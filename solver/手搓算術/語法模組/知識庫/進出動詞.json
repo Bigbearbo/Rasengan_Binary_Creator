@@ -1,0 +1,16 @@
+{
+ "_meta": {
+  "說明": "場所／容器（bus、cart、theater、barn、basket、book）或持有人的量「進來／出去」的動詞片語（原形；比對時句子先還原動詞）。英文讀解._二八前後未知 查這份，查不到再查 _動類（得／失／到場／離場詞表）。",
+  "依據": "NIM 變形 讀英文十三-上下車-on（boarded／took seats／were placed on／were checked out／went outside）；外池 asdiv-0015 were removed、mawps-iibk blew away、asdiv-0136 come to join them。",
+  "建立": "讀英文線第二十八任 2026-12-03；讀英文線第三十任 補 出：spill、swim away、walk away、get out of、die、melt、fly south（外池 兩數剩 族）"
+ },
+ "進": ["board", "get on", "get in", "climb on", "climb in", "take seat", "take seats", "enter", "come in", "come to join", "join", "arrive",
+        "be placed back on", "be placed on", "be put on", "be added to", "be returned", "add", "get more"],
+ "觀察": ["look at", "flip through", "leaf through", "count", "examine", "inspect", "admire", "study", "check", "sort", "clean", "polish", "read through"],
+ "放回": ["put them back", "putting them back", "put it back", "putting it back", "returned them", "returning them", "placed them back", "placing them back"],
+ "出": ["get off", "get out", "go outside", "go out", "go home", "leave", "blow away", "be removed", "be removed from", "be checked out",
+        "check out", "be taken out", "be taken", "fly away", "run away", "be sold", "be eaten", "be used", "be given away",
+        "spill", "swim away", "walk away", "get out of", "die", "melt", "fly south",
+        "trade away", "swap away", "give away", "dig up"],
+ "_補": "讀英文線第三十一任 12-04：出 補 trade away／swap away／give away／dig up（trade／swap／exchange 單獨不再當失，方向不明＝拒；主 agent 急件 NIM 二九-目標缺口-1）"
+}

@@ -1,0 +1,13 @@
+{
+ "_meta": {
+  "說明": "事件句的主詞不是帳上的主人（a storm／customers／a delivery truck／the gardener）時，它跟帳上唯一持有那個物的主人 P 是什麼關係。英文讀解._二六施事 查這份；查不到就照舊（主詞自己開帳）。",
+  "依據": "NIM 變形 讀英文二十-晉升反例-bakery It／讀英文十九-NIM反例-bakery（A storm broke 15 roses and the gardener planted 20 new rose bushes；customers purchased 45 screws, and then a delivery truck brought 60 more screws）。",
+  "建立": "讀英文線第二十六任 2026-12-03",
+  "角色": "代理＝替 P 做事（動作照原方向記到 P）；買方＝從 P 買走／借走（得類動詞 → P 減）；供應＝送來給 P（不論動詞方向 → P 加）；外力＝天災、小偷或動物（broke／destroyed／took／ate／stole → P 減）。",
+  "代理字尾": "另外：主詞是 P 的職稱（P 去字尾後的字根＋er／ian／ist／or，garden→gardener、library→librarian、bakery→baker、farm→farmer），或主詞＝P 的中心詞（the store ↔ toy store）→ 代理。"
+ },
+ "代理": ["owner", "manager", "staff", "worker", "employee", "clerk", "shopkeeper", "cashier", "assistant", "volunteer", "crew", "team", "caretaker", "keeper"],
+ "買方": ["customer", "shopper", "buyer", "client", "patron", "visitor", "student", "reader", "borrower"],
+ "供應": ["supplier", "vendor", "truck", "delivery truck", "van", "delivery", "shipment", "driver", "courier", "deliveryman", "distributor", "wholesaler", "factory", "mailman", "donation", "donor", "sponsor"],
+ "外力": ["storm", "fire", "flood", "wind", "rain", "hail", "frost", "hurricane", "tornado", "earthquake", "pest", "bug", "insect", "deer", "rabbit", "squirrel", "bird", "mouse", "rat", "disease", "heat", "drought", "snow", "thief", "burglar", "fox", "wolf", "coyote", "hawk", "raccoon", "accident", "leak", "mold", "crash"]
+}

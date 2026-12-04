@@ -1,0 +1,21 @@
+{
+ "_meta": {
+  "說明": "二分屬性：一組屬性只有兩個值（新／舊、熟／生…）。題目明說是非預設值的那部分是子集；問另一邊（預設值）就用補集。這裡只放值的兩邊；預設值是常識，只寫在 常識\\常識預設.json 的「二分值」（例：買來是新的 → new／good），不在這裡重複。",
+  "依據": "使用者 12-03 09:49 裁定 asdiv-2000：「這種預設就是有兩分概念，算是常識，買東西，題目沒說，預設成新的，15本是舊的（題目給的額外資訊）」；ripe／unripe（svamp-238、365）同一族",
+  "初版": "讀英文線第十四任 2026-12-03；第十五任 12-03 把預設搬到 常識預設.json（同一份資料不存兩處）",
+  "讀它的程式": ["英文讀解.py _二分表／_二分對"],
+  "欄位": {
+   "值": "兩個值（各自的英文說法，第一個是正規名）"
+  }
+ },
+ "屬性": [
+  {"名": "新舊", "值": [["new", "brand-new", "brand new", "unused"], ["used", "old", "second-hand", "secondhand", "pre-owned"]]},
+  {"名": "熟生（果實）", "值": [["ripe"], ["unripe"]]},
+  {"名": "熟生（烹煮）", "值": [["cooked"], ["uncooked", "raw"]]},
+  {"名": "好壞", "值": [["good", "intact", "unbroken", "working", "functional", "usable"], ["broken", "damaged", "bad", "cracked", "rotten"]]},
+  {"名": "性別", "值": [["male", "males"], ["female", "females"]], "開關": "二分人物", "說明": "讀英文線第十八任（主 agent 轉 A1：1702、1041）：沒有預設值，題目明說一邊、問另一邊 → 補集"},
+  {"名": "成幼", "值": [["adult", "adults", "grown-up", "grown-ups"], ["child", "children", "kid", "kids", "juvenile", "juveniles"]], "開關": "二分人物", "說明": "同上；juvenile 見使用者例六（adult females＝非 juveniles）"},
+  {"名": "出席", "值": [["attend", "show", "show up", "come", "go", "turn up"], ["not attend", "not show", "not show up", "not come", "not go", "not turn up", "absent", "no-show"]], "開關": "二分A1四十一", "說明": "A1 第四十一任（train-330）：出席／缺席；否定 don't V 先正規成 not V。題目說缺席的 P%、問會到的 → 補集。讀它的：英文樣板_A1四十一.百分比補集"},
+  {"名": "門檻上下", "值": [["and above", "or above", "or higher", "or more", "at least", "above"], ["below", "under", "less than", "lower than"]], "開關": "二分A1四十一", "說明": "A1 第四十一任（train-35）：同一個門檻的上下兩邊（below B ↔ B and above）。讀它的：英文樣板_A1四十一.百分比補集"}
+ ]
+}

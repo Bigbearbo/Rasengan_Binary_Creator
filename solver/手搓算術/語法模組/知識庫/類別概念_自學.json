@@ -1,0 +1,585 @@
+{
+ "_meta": {
+  "說明": "自己學的類別關係：從正版卡批次 1～24 挖的（問句問 how many Z、算式是幾種東西相加 → 每種東西是 Z 的一種）。分層\\圈.py 最先查這裡，再查 類別概念.json，都沒有才現查 WordNet。重建：讀題統合v2_視窗Claude\\自學類別\\挖.py",
+  "使用者原話": "11-30 04:07「那我們應該建立自己的版本，沒有才查wordnet，正卡上有很多資訊，加上題目，很適合拿來研究和給程式找規律」",
+  "建的人": "視窗Claude",
+  "日期": "2026-11-30",
+  "注意": "WordNet 欄只是對照：不一致的不一定錯（trombone → person 是題目的用法）。每筆只出現一兩次，還沒人工看過。"
+ },
+ "關係": [
+  {
+   "小": "toy car",
+   "大": "car",
+   "次": 3,
+   "例": [
+    "train-2404",
+    "train-210"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "black pen",
+   "大": "pen",
+   "次": 3,
+   "例": [
+    "train-3330",
+    "train-3352"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "red pen",
+   "大": "pen",
+   "次": 3,
+   "例": [
+    "train-3330",
+    "train-3352"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "yellow highlighter",
+   "大": "highlighter",
+   "次": 2,
+   "例": [
+    "train-1683"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "blue highlighter",
+   "大": "highlighter",
+   "次": 2,
+   "例": [
+    "train-1683"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "pink highlighter",
+   "大": "highlighter",
+   "次": 2,
+   "例": [
+    "train-1683"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "yellow block",
+   "大": "block",
+   "次": 2,
+   "例": [
+    "train-1838"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "blue block",
+   "大": "block",
+   "次": 2,
+   "例": [
+    "train-1838"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "red block",
+   "大": "block",
+   "次": 2,
+   "例": [
+    "train-1838"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "flower sticker",
+   "大": "sticker",
+   "次": 2,
+   "例": [
+    "train-2290"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "animal sticker",
+   "大": "sticker",
+   "次": 2,
+   "例": [
+    "train-2290"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "cow",
+   "大": "animal",
+   "次": 2,
+   "例": [
+    "train-2593",
+    "train-2710"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "pig",
+   "大": "animal",
+   "次": 2,
+   "例": [
+    "train-2593",
+    "train-2710"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "poetry book",
+   "大": "book",
+   "次": 2,
+   "例": [
+    "train-97"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "romance book",
+   "大": "book",
+   "次": 2,
+   "例": [
+    "train-97"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "history book",
+   "大": "book",
+   "次": 2,
+   "例": [
+    "train-97"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "orange",
+   "大": "fruit",
+   "次": 2,
+   "例": [
+    "train-3318",
+    "train-1066"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "apple",
+   "大": "fruit",
+   "次": 2,
+   "例": [
+    "train-3318",
+    "train-1066"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "hit song",
+   "大": "song",
+   "次": 2,
+   "例": [
+    "train-3348"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "blue pen",
+   "大": "pen",
+   "次": 2,
+   "例": [
+    "train-3352"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "conch shell",
+   "大": "shell",
+   "次": 2,
+   "例": [
+    "train-594"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "limpet shell",
+   "大": "shell",
+   "次": 2,
+   "例": [
+    "train-594"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "oyster shell",
+   "大": "shell",
+   "次": 2,
+   "例": [
+    "train-594"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "ladybug",
+   "大": "insect",
+   "次": 1,
+   "例": [
+    "train-1388"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "ant",
+   "大": "insect",
+   "次": 1,
+   "例": [
+    "train-1388"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "duck",
+   "大": "bird",
+   "次": 1,
+   "例": [
+    "train-1394"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "chicken",
+   "大": "bird",
+   "次": 1,
+   "例": [
+    "train-1394"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "out of school friend",
+   "大": "person",
+   "次": 1,
+   "例": [
+    "train-1503"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "sister",
+   "大": "person",
+   "次": 1,
+   "例": [
+    "train-1503"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "parent",
+   "大": "person",
+   "次": 1,
+   "例": [
+    "train-1503"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "classmate",
+   "大": "person",
+   "次": 1,
+   "例": [
+    "train-1503"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "pair of shorts",
+   "大": "clothes",
+   "次": 1,
+   "例": [
+    "train-1698"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "shorts",
+   "大": "clothes",
+   "次": 1,
+   "例": [
+    "train-1698"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "white shirt",
+   "大": "clothes",
+   "次": 1,
+   "例": [
+    "train-1698"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "colored shirt",
+   "大": "clothes",
+   "次": 1,
+   "例": [
+    "train-1698"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "pair of pants",
+   "大": "clothes",
+   "次": 1,
+   "例": [
+    "train-1698"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "bottled water",
+   "大": "item",
+   "次": 1,
+   "例": [
+    "train-1824"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "dressed chicken",
+   "大": "item",
+   "次": 1,
+   "例": [
+    "train-1824"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "bottle of water",
+   "大": "item",
+   "次": 1,
+   "例": [
+    "train-1824"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "burr",
+   "大": "object",
+   "次": 1,
+   "例": [
+    "train-1954"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "tick",
+   "大": "object",
+   "次": 1,
+   "例": [
+    "train-1954"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "violinist",
+   "大": "person",
+   "次": 1,
+   "例": [
+    "train-2283"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "trombone",
+   "大": "person",
+   "次": 1,
+   "例": [
+    "train-2283"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "french horn",
+   "大": "person",
+   "次": 1,
+   "例": [
+    "train-2283"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "flute player",
+   "大": "person",
+   "次": 1,
+   "例": [
+    "train-2283"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "contrabassist",
+   "大": "person",
+   "次": 1,
+   "例": [
+    "train-2283"
+   ],
+   "WordNet": "WordNet 沒有這個詞"
+  },
+  {
+   "小": "trumpet",
+   "大": "person",
+   "次": 1,
+   "例": [
+    "train-2283"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "clarinet",
+   "大": "person",
+   "次": 1,
+   "例": [
+    "train-2283"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "cellist",
+   "大": "person",
+   "次": 1,
+   "例": [
+    "train-2283"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "sheep",
+   "大": "animal",
+   "次": 1,
+   "例": [
+    "train-2593"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "goat",
+   "大": "animal",
+   "次": 1,
+   "例": [
+    "train-2710"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "cucumber",
+   "大": "vegetable",
+   "次": 1,
+   "例": [
+    "train-76"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "pepper",
+   "大": "vegetable",
+   "次": 1,
+   "例": [
+    "train-76"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "potato",
+   "大": "vegetable",
+   "次": 1,
+   "例": [
+    "train-76"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "additional can",
+   "大": "milk",
+   "次": 1,
+   "例": [
+    "train-80"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "can",
+   "大": "milk",
+   "次": 1,
+   "例": [
+    "train-80"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "question correct",
+   "大": "question",
+   "次": 1,
+   "例": [
+    "train-3198"
+   ],
+   "WordNet": "WordNet 沒有這個詞"
+  },
+  {
+   "小": "question wrong",
+   "大": "question",
+   "次": 1,
+   "例": [
+    "train-3198"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "banana",
+   "大": "fruit",
+   "次": 1,
+   "例": [
+    "train-3318"
+   ],
+   "WordNet": "一致"
+  },
+  {
+   "小": "drank sparkling water",
+   "大": "bottle",
+   "次": 1,
+   "例": [
+    "train-921"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "drank soda",
+   "大": "bottle",
+   "次": 1,
+   "例": [
+    "train-921"
+   ],
+   "WordNet": "不一致"
+  },
+  {
+   "小": "consumed",
+   "大": "bottle",
+   "次": 1,
+   "例": [
+    "train-921"
+   ],
+   "WordNet": "WordNet 沒有這個詞"
+  },
+  {
+   "小": "polka-dot print blanket",
+   "大": "blanket",
+   "次": 1,
+   "例": [
+    "train-1092"
+   ],
+   "WordNet": "一致"
+  }
+ ]
+}

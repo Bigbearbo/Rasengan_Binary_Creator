@@ -1,3 +1,13 @@
+## 2026-12 解題程式（Python 規則讀題）/ 2026-12 word-problem solver (rule-based Python)
+
+**中文**：2026 年 12 月起，這個倉庫也放了「手搓左腦1號」v1.0 解題程式（[`solver/`](solver/)）。它是純 Python 規則程式，解題路徑上沒有神經網路：一句一句讀英文數學應用題，把每句讀成事件記進帳本，再由帳本算出答案，並用白話說出每句讀到了什麼；讀不懂、缺資訊或答案靠不住就拒答，並指出卡在哪一句。內容與 Hugging Face 模型倉庫 [Bigbearbo/handwired-left-brain-1](https://huggingface.co/Bigbearbo/handwired-left-brain-1)（tag `v1.0-20261205`）的 `solver/` 相同，可以在 [HF Space 線上試用](https://huggingface.co/spaces/Bigbearbo/handwired-left-brain-1-gradio)。
+
+**English**: Since December 2026 this repository also contains the HandWired-LeftBrain-1 v1.0 word-problem solver ([`solver/`](solver/)). It is a pure-Python rule program with no neural network on the solving path: it reads an English math word problem sentence by sentence, records each sentence as events in a ledger, computes the answer from the ledger, and explains in plain words what it read; when it cannot read a sentence, information is missing, or the answer is not trustworthy, it refuses and points at the sentence where it got stuck. The files are the same as `solver/` in the Hugging Face model repo [Bigbearbo/handwired-left-brain-1](https://huggingface.co/Bigbearbo/handwired-left-brain-1) (tag `v1.0-20261205`); try it in the [HF Space demo](https://huggingface.co/spaces/Bigbearbo/handwired-left-brain-1-gradio).
+
+**誰在做、怎麼分工 / Who builds it**：見 [TEAM.md](TEAM.md)——專案主持人、終端機 Claude 總指揮、Claude 子代理線長、Codex、ChatGPT、Gemini 與免費模型怎麼分工，以及兩件真實失誤怎麼被抓到、怎麼修。See [TEAM.md](TEAM.md) for the roles, the workflow, and two real mistakes and how they were fixed. 執行方式 / How to run: `cd solver && pip install -r requirements.txt && python run.py "<problem text>"`。下方是本倉庫原有的螺旋語與倉鼠內容，全部保留；本次更新前的 main 封存在 tag `archive/main-before-20261205` 與分支 `archive/main-20261205`。The original Spiral Language / Hamster content follows unchanged; the previous `main` is archived at tag `archive/main-before-20261205` and branch `archive/main-20261205`.
+
+---
+
 #  倉鼠極簡操作記憶體式遊戲分散式擴容擴層螺旋語世界
 
 This document is structured from simple to complex, allowing for gradual understanding of the Hamster World design. If you’re short on time, feel free to input sections (e.g., lines 100–300) into an AI tool for translation, summarization, or key point extraction.

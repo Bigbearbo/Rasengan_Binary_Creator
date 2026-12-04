@@ -1,0 +1,1758 @@
+{
+ "說明": "綁定掃描.py --定政策 產生（A1 第四十二任）：某族某核對在現在答對的種子題上 0 誤拒才開；人工可改。",
+ "*": {
+  "人": true
+ },
+ "族": {
+  "A1二九:面積周長": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1二九:最大公因數": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十一:關係量": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十七:關係網": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": false,
+   "認": false,
+   "零": true
+  },
+  "A1三十三:A1三十六:時序帳": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": false,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十:剩餘鏈": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:時間軸量": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十八:比例分配": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": false,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1二九:代數": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:速度面積": {
+   "人": true,
+   "物": false,
+   "單位": false,
+   "主": false,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:乘積鏈": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十一:屬性個數": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十四:關係鏈": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:倍量合計": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": true
+  },
+  "A1三十二:和約束": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:容量進位": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:清單合計": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:年齡時間軸": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十二:百分比佔比": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:百分比問部分": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:期間鏈合計": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十:量綱鏈": {
+   "人": true,
+   "物": false,
+   "單位": false,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十七:部分補集": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": true
+  },
+  "A1三十二:段加總": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十二:時序帳": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:速率變慢": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:關係總和反推": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十一:年齡差": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十七:清單合計": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十七:剩餘比例鏈": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十六:剩餘鏈分項": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:扣其餘": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": false,
+   "認": false,
+   "零": true
+  },
+  "A1三十三:A1四十:兩期倍量": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:關係合計": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": true
+  },
+  "A1三十:正比二量": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十七:單價清單": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:清單單價合計": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十九:和關係": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:同率比例": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:面積塗層": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:平分": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:預算剩下": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十五:兩類移出": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十四:和比": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十:總和倍數": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1四十一:百分比補集": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十:頻率期間": {
+   "人": true,
+   "物": true,
+   "單位": false,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1二九:比例": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十一:百分比補集": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十一:每期模擬": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十七:每項率合計": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:需求缺口": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:關係鏈換單位": {
+   "人": true,
+   "物": true,
+   "單位": false,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:勝率": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:百分比分割差": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:年齡說法重讀": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:分數預算其餘": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十二:件量和": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:連續子集": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:倍加反推": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十八:屬性關係網": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:每種多N": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": false,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十四:反推起始": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": false,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十四:列舉平均": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十四:清單買價": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1四十:率差": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:找零": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十七:每日倍增": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十七:乘積鏈": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:容器移出帳": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:比值式": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": false,
+   "認": false,
+   "零": true
+  },
+  "A1三十三:A1三十九:總量減分項": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": false,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:總量減每份": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:週費差年": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:盒裝合計": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:填到分數": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:需求減已做": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:折扣省錢": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十九:分裂期數": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:每時賺": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:折扣單價": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十八:最小成本組合": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十八:價量對位": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十八:分項合計換單位": {
+   "人": true,
+   "物": true,
+   "單位": false,
+   "主": true,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:除一例外": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十四:找零": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十:單率多段": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:率做後剩": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十三:縮短百分比": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十二:月份日量": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十二:求速率換單位": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十七:繞圈合計": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:說法改寫": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:式差問": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:比例反推": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:子集鏈": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:等分用掉": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:百分比餘集": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:每件用料": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十二:每份": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十五:單位換算": {
+   "人": true,
+   "物": false,
+   "單位": false,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:百分比否定": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:連續剩下": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:倍數合計": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:速率流入": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:倍速工時": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:往返": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:反向距離": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:成對": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:分期省": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:每期倍增": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:存減用": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:固定加面積": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:分給買": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:比例其餘": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:買賣利潤": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:倍價合買": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:倍數合計二": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:需求差": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:缺項": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:均攤": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:鏈加總": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十八:量綱乘積": {
+   "人": true,
+   "物": false,
+   "單位": false,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十八:分段率": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十八:帳後率": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十八:日段合計": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十八:總額反推單價": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:時點屬性": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:子集生產": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:失敗其餘賣": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十六:關係平均": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:週次時長合計": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:租時日價": {
+   "人": true,
+   "物": true,
+   "單位": false,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:週日均高": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:留下平分": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:部分免費": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十六:單重合計": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十六:關係鏈問一": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": false,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十四:撐多久": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十四:週平均": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十四:兩期合計": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十四:百分比合計": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十四:需求另欄": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十四:比例分配": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十:利潤反推": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:子集之子集": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1四十一:容器乘積": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:目標平均": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1四十一:關係鏈合計": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:缺項補足": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:份數差": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:率反推時數": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1四十一:學剩每日": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1四十一:工時件數": {
+   "人": true,
+   "物": false,
+   "單位": false,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:分組價": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:分裝箱": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:百分比差": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": false,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:百分比補集反推": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:同人兩類合計": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:分數加入": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:包內分數": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十一:差額": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十三:部分免費寬": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1四十二:買齊差額": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十二:件數乘長換單位": {
+   "人": true,
+   "物": false,
+   "單位": false,
+   "主": true,
+   "孤": false,
+   "名": false,
+   "認": false,
+   "零": false
+  },
+  "A1三十:單量增減": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十:列平均": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十七:乘積速率": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": false,
+   "名": true,
+   "認": true,
+   "零": false
+  },
+  "A1三十三:A1三十七:等量分送": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:和差": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:每件利潤": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:隔期加薪": {
+   "人": true,
+   "物": false,
+   "單位": false,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1三十五:各件百分比": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1二九:成堆列量": {
+   "人": true,
+   "物": false,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  },
+  "A1三十三:A1四十四:說法重讀": {
+   "人": true,
+   "物": true,
+   "單位": true,
+   "主": true,
+   "孤": true,
+   "名": true,
+   "認": true,
+   "零": true
+  }
+ }
+}

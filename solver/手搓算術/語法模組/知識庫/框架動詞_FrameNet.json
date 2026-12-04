@@ -1,0 +1,652 @@
+{
+ "說明": "讀英文四二（12-05）：FrameNet 1.7（nltk）持有／交易／增減框架的動詞 → 帳的方向。「上線」由 英文讀解._動類 在得／失詞表都查不到時才查（開關 --不要讀解_四二框架動詞）；「候選」＝FrameNet 有、我們得失表沒有的動詞，只是候選，沒上線，要逐個看例句再搬。",
+ "依據": "任務：拿 FrameNet 對照 分層\\動詞概念收表.py 產出的 知識庫\\概念說法_候選_從正版卡.json；方向依框架：Ingestion／Expend_resource／Giving／Commerce_sell／Losing＝失，Amassing／Getting＝得。",
+ "上線": {
+  "consume": {
+   "方向": "-",
+   "框架": [
+    "Expend_resource",
+    "Ingestion"
+   ]
+  },
+  "devour": {
+   "方向": "-",
+   "框架": [
+    "Expend_resource",
+    "Ingestion",
+    "Reading_perception"
+   ]
+  },
+  "gobble": {
+   "方向": "-",
+   "框架": [
+    "Ingestion",
+    "Make_noise"
+   ]
+  },
+  "munch": {
+   "方向": "-",
+   "框架": [
+    "Ingestion"
+   ]
+  },
+  "nibble": {
+   "方向": "-",
+   "框架": [
+    "Ingestion"
+   ]
+  },
+  "gulp": {
+   "方向": "-",
+   "框架": [
+    "Ingestion"
+   ]
+  },
+  "guzzle": {
+   "方向": "-",
+   "框架": [
+    "Ingestion"
+   ]
+  },
+  "slurp": {
+   "方向": "-",
+   "框架": [
+    "Ingestion"
+   ]
+  },
+  "sip": {
+   "方向": "-",
+   "框架": [
+    "Ingestion"
+   ]
+  },
+  "ingest": {
+   "方向": "-",
+   "框架": [
+    "Ingestion"
+   ]
+  },
+  "squander": {
+   "方向": "-",
+   "框架": [
+    "Expend_resource",
+    "Frugality"
+   ]
+  },
+  "expend": {
+   "方向": "-",
+   "框架": [
+    "Expend_resource"
+   ]
+  },
+  "deplete": {
+   "方向": "-",
+   "框架": [
+    "Expend_resource"
+   ]
+  },
+  "auction": {
+   "方向": "-",
+   "框架": [
+    "Commerce_sell"
+   ]
+  },
+  "vend": {
+   "方向": "-",
+   "框架": [
+    "Commerce_sell"
+   ]
+  },
+  "misplace": {
+   "方向": "-",
+   "框架": [
+    "Losing"
+   ]
+  },
+  "amass": {
+   "方向": "+",
+   "框架": [
+    "Amassing",
+    "Come_together",
+    "Gathering_up"
+   ]
+  },
+  "hoard": {
+   "方向": "+",
+   "框架": [
+    "Amassing",
+    "Stinginess"
+   ]
+  },
+  "accumulate": {
+   "方向": "+",
+   "框架": [
+    "Amassing"
+   ]
+  },
+  "procure": {
+   "方向": "+",
+   "框架": [
+    "Getting"
+   ]
+  }
+ },
+ "候選": {
+  "Getting": [
+   "secure"
+  ],
+  "Giving": [
+   "advance",
+   "bequeath",
+   "contribute",
+   "endow",
+   "foist",
+   "gift",
+   "hand",
+   "treat",
+   "will"
+  ],
+  "Commerce_sell": [
+   "retail"
+  ],
+  "Commerce_pay": [
+   "disburse"
+  ],
+  "Earnings_and_losses": [
+   "net",
+   "pull"
+  ],
+  "Possession": [
+   "belong",
+   "lack",
+   "possess"
+  ],
+  "Receiving": [
+   "accept"
+  ],
+  "Taking": [
+   "commandeer",
+   "seize"
+  ],
+  "Theft": [
+   "abstract",
+   "bag",
+   "cop",
+   "embezzle",
+   "filch",
+   "flog",
+   "lift",
+   "misappropriate",
+   "nick",
+   "pickpocket",
+   "pilfer",
+   "pinch",
+   "purloin",
+   "rustle",
+   "shoplift",
+   "snatch",
+   "snitch",
+   "swipe",
+   "thieve"
+  ],
+  "Supply": [
+   "afford",
+   "equip",
+   "fuel",
+   "furnish",
+   "issue",
+   "outfit",
+   "provide",
+   "provision",
+   "supply"
+  ],
+  "Ingestion": [
+   "breakfast",
+   "dine",
+   "down",
+   "feast",
+   "imbibe",
+   "lap",
+   "lunch",
+   "nosh",
+   "nurse",
+   "quaff",
+   "snack",
+   "sup",
+   "swig",
+   "swill",
+   "tuck"
+  ],
+  "Expend_resource": [
+   "exhaust"
+  ],
+  "Abandonment": [
+   "abandon",
+   "forget"
+  ],
+  "Lending": [
+   "loan"
+  ],
+  "Change_position_on_a_scale": [
+   "advance",
+   "balloon",
+   "contract",
+   "decline",
+   "decrease",
+   "diminish",
+   "dip",
+   "dwindle",
+   "edge",
+   "explode",
+   "fall",
+   "fluctuate",
+   "lower",
+   "mushroom",
+   "plummet",
+   "reach",
+   "rise",
+   "rocket",
+   "shift",
+   "skyrocket",
+   "slide",
+   "soar",
+   "swell",
+   "swing",
+   "triple",
+   "tumble"
+  ],
+  "Cause_change_of_position_on_a_scale": [
+   "crank",
+   "curtail",
+   "decrease",
+   "diminish",
+   "enhance",
+   "lift",
+   "lower",
+   "promote",
+   "push",
+   "raise",
+   "slash",
+   "swell"
+  ],
+  "Gathering_up": [
+   "assemble",
+   "convene",
+   "herd"
+  ],
+  "Becoming_aware": [
+   "descry",
+   "detect",
+   "discern",
+   "discover",
+   "encounter",
+   "espy",
+   "learn",
+   "locate",
+   "note",
+   "observe",
+   "perceive",
+   "recognize",
+   "register",
+   "spot"
+  ],
+  "Removing": [
+   "amputate",
+   "clear",
+   "confiscate",
+   "disgorge",
+   "dislodge",
+   "drain",
+   "dust",
+   "eject",
+   "eliminate",
+   "empty",
+   "evacuate",
+   "evict",
+   "excise",
+   "expel",
+   "expunge",
+   "expurgate",
+   "extract",
+   "file",
+   "flush",
+   "oust",
+   "pluck",
+   "prise",
+   "purge",
+   "rinse",
+   "rip",
+   "roust",
+   "scrape",
+   "shave",
+   "skim",
+   "snatch",
+   "strip",
+   "swipe",
+   "tear",
+   "unload",
+   "weed",
+   "withdraw"
+  ],
+  "Placing": [
+   "archive",
+   "bag",
+   "bestow",
+   "billet",
+   "bin",
+   "bottle",
+   "box",
+   "brush",
+   "cage",
+   "cram",
+   "crate",
+   "dab",
+   "daub",
+   "deposit",
+   "drape",
+   "drizzle",
+   "dust",
+   "embed",
+   "emplace",
+   "enclose",
+   "file",
+   "gag",
+   "garage",
+   "hang",
+   "heap",
+   "immerse",
+   "implant",
+   "inject",
+   "insert",
+   "jam",
+   "lean",
+   "load",
+   "lodge",
+   "pack",
+   "package",
+   "park",
+   "perch",
+   "pile",
+   "place",
+   "plunge",
+   "pocket",
+   "position",
+   "pot",
+   "rest",
+   "rub",
+   "set",
+   "sheathe",
+   "shelve",
+   "shoulder",
+   "shower",
+   "sit",
+   "situate",
+   "smear",
+   "stable",
+   "stash",
+   "stick",
+   "stow",
+   "stuff",
+   "tuck",
+   "warehouse",
+   "wrap"
+  ],
+  "Filling": [
+   "accessorize",
+   "adorn",
+   "anoint",
+   "asphalt",
+   "brush",
+   "butter",
+   "coat",
+   "cram",
+   "crowd",
+   "dab",
+   "daub",
+   "douse",
+   "drape",
+   "dress",
+   "drizzle",
+   "dust",
+   "embellish",
+   "flood",
+   "gild",
+   "glaze",
+   "hang",
+   "heap",
+   "inject",
+   "jam",
+   "load",
+   "pack",
+   "panel",
+   "pave",
+   "pile",
+   "plank",
+   "plaster",
+   "pump",
+   "scatter",
+   "seed",
+   "shower",
+   "smear",
+   "sow",
+   "spatter",
+   "splash",
+   "splatter",
+   "spray",
+   "spread",
+   "sprinkle",
+   "squirt",
+   "strew",
+   "stuff",
+   "suffuse",
+   "surface",
+   "tile",
+   "varnish",
+   "wallpaper",
+   "wax",
+   "wrap",
+   "yoke"
+  ],
+  "Emptying": [
+   "bone",
+   "cleanse",
+   "clear",
+   "core",
+   "debone",
+   "debug",
+   "decontaminate",
+   "deforest",
+   "defrost",
+   "degrease",
+   "delouse",
+   "denude",
+   "descale",
+   "devein",
+   "disarm",
+   "disembowel",
+   "divest",
+   "drain",
+   "empty",
+   "evacuate",
+   "eviscerate",
+   "expunge",
+   "expurgate",
+   "flush",
+   "gut",
+   "peel",
+   "pit",
+   "purge",
+   "scalp",
+   "seed",
+   "skin",
+   "stalk",
+   "stone",
+   "strip",
+   "unload",
+   "void",
+   "weed"
+  ],
+  "Manufacturing": [
+   "fabricate",
+   "manufacture"
+  ],
+  "Cooking_creation": [
+   "concoct",
+   "cook",
+   "fix",
+   "fry",
+   "grill",
+   "prepare",
+   "roast"
+  ],
+  "Building": [
+   "assemble",
+   "construct",
+   "erect",
+   "fashion",
+   "glue",
+   "raise",
+   "weld"
+  ],
+  "Exchange": [
+   "change",
+   "exchange",
+   "swap",
+   "switch"
+  ],
+  "Transfer": [
+   "transfer"
+  ],
+  "Sending": [
+   "barge",
+   "dispatch",
+   "export",
+   "express",
+   "fax",
+   "forward",
+   "post",
+   "refer",
+   "route",
+   "telex",
+   "wire"
+  ],
+  "Bringing": [
+   "airlift",
+   "bear",
+   "bike",
+   "bus",
+   "cart",
+   "convey",
+   "ferry",
+   "fetch",
+   "haul",
+   "hump",
+   "jet",
+   "lug",
+   "motor",
+   "paddle",
+   "row",
+   "schlep",
+   "shuttle",
+   "tote",
+   "transport",
+   "truck",
+   "trundle",
+   "wheel"
+  ],
+  "Dispersal": [
+   "disperse",
+   "disseminate",
+   "dissolve",
+   "distribute",
+   "scatter",
+   "spread",
+   "sprinkle",
+   "strew"
+  ],
+  "Destroying": [
+   "annihilate",
+   "blast",
+   "demolish",
+   "devastate",
+   "dismantle",
+   "level",
+   "obliterate",
+   "raze",
+   "ruin",
+   "unmake",
+   "vaporize"
+  ],
+  "Damaging": [
+   "chip",
+   "damage",
+   "deface",
+   "dent",
+   "key",
+   "mar",
+   "nick",
+   "rend",
+   "rip",
+   "sabotage",
+   "scrape",
+   "scratch",
+   "tear",
+   "vandalise"
+  ],
+  "Cause_to_fragment": [
+   "chip",
+   "cleave",
+   "dissect",
+   "dissolve",
+   "fracture",
+   "fragment",
+   "rend",
+   "rip",
+   "rive",
+   "shatter",
+   "shiver",
+   "sliver",
+   "smash",
+   "snap",
+   "splinter",
+   "tear"
+  ],
+  "Agriculture": [
+   "cultivate",
+   "farm"
+  ],
+  "Finish_competition": [
+   "fold"
+  ],
+  "Locating": [
+   "locate"
+  ],
+  "Retaining": [
+   "retain"
+  ],
+  "Storing": [
+   "cache",
+   "cellar",
+   "stock",
+   "store",
+   "warehouse"
+  ],
+  "Hunting": [
+   "fish",
+   "hunt",
+   "seal"
+  ],
+  "Rewards_and_punishments": [
+   "discipline",
+   "punish",
+   "recompense",
+   "reward"
+  ],
+  "Fining": [
+   "amerce",
+   "fine",
+   "mulct",
+   "ticket"
+  ]
+ }
+}

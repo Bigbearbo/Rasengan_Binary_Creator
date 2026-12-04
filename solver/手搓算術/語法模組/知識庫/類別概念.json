@@ -1,0 +1,7534 @@
+{
+ "_meta": {
+  "說明": "類別概念：程式自己懂的基本類別和學到的成員。類別表、關係表是手定的概念；成員由 WordNet 第一義教一次存下來（建類別概念.py）。分層\\圈.py 先查這裡，沒學到的詞才現查 WordNet。",
+  "使用者原話": "11-30 04:01「有些概念可以裝到螺旋語層，例如人，工作，職業，動物，這些，不用完全用查的，該學的本來就該學」",
+  "建的人": "視窗Claude",
+  "日期": "2026-11-30",
+  "成員來源": "知識庫\\名詞類別_WordNet.json 裡 GSM 開發題出現過的名詞（查法＝全詞），WordNet 3.0 第一義、不含專有名詞"
+ },
+ "類別": {
+  "人": {
+   "en": [
+    "person",
+    "people",
+    "human",
+    "individual"
+   ],
+   "上": null,
+   "成員數": 539,
+   "成員": {
+    "friend": {
+     "義": "friend.n.01",
+     "題數": 356
+    },
+    "student": {
+     "義": "student.n.01",
+     "題數": 213
+    },
+    "brother": {
+     "義": "brother.n.01",
+     "題數": 151
+    },
+    "child": {
+     "義": "child.n.01",
+     "題數": 126
+    },
+    "sister": {
+     "義": "sister.n.01",
+     "題數": 121
+    },
+    "mother": {
+     "義": "mother.n.01",
+     "題數": 84
+    },
+    "boy": {
+     "義": "male_child.n.01",
+     "題數": 78
+    },
+    "tom": {
+     "義": "tom.n.01",
+     "題數": 78
+    },
+    "girl": {
+     "義": "girl.n.01",
+     "題數": 76
+    },
+    "customer": {
+     "義": "customer.n.01",
+     "題數": 73
+    },
+    "teacher": {
+     "義": "teacher.n.01",
+     "題數": 71
+    },
+    "parent": {
+     "義": "parent.n.01",
+     "題數": 68
+    },
+    "kid": {
+     "義": "child.n.01",
+     "題數": 61
+    },
+    "adult": {
+     "義": "adult.n.01",
+     "題數": 59
+    },
+    "mom": {
+     "義": "ma.n.01",
+     "題數": 57
+    },
+    "member": {
+     "義": "member.n.01",
+     "題數": 56
+    },
+    "guest": {
+     "義": "guest.n.01",
+     "題數": 51
+    },
+    "father": {
+     "義": "father.n.01",
+     "題數": 50
+    },
+    "farmer": {
+     "義": "farmer.n.01",
+     "題數": 46
+    },
+    "player": {
+     "義": "player.n.01",
+     "題數": 46
+    },
+    "son": {
+     "義": "son.n.01",
+     "題數": 46
+    },
+    "dad": {
+     "義": "dad.n.01",
+     "題數": 38
+    },
+    "jerry": {
+     "義": "kraut.n.01",
+     "題數": 37
+    },
+    "man": {
+     "義": "man.n.01",
+     "題數": 37
+    },
+    "neighbor": {
+     "義": "neighbor.n.01",
+     "題數": 37
+    },
+    "daughter": {
+     "義": "daughter.n.01",
+     "題數": 33
+    },
+    "employee": {
+     "義": "employee.n.01",
+     "題數": 33
+    },
+    "woman": {
+     "義": "woman.n.01",
+     "題數": 32
+    },
+    "baby": {
+     "義": "baby.n.01",
+     "題數": 29
+    },
+    "owner": {
+     "義": "owner.n.01",
+     "題數": 28
+    },
+    "sibling": {
+     "義": "sibling.n.01",
+     "題數": 27
+    },
+    "wife": {
+     "義": "wife.n.01",
+     "題數": 25
+    },
+    "husband": {
+     "義": "husband.n.01",
+     "題數": 23
+    },
+    "doctor": {
+     "義": "doctor.n.01",
+     "題數": 22
+    },
+    "frank": {
+     "義": "frank.n.01",
+     "題數": 21
+    },
+    "passenger": {
+     "義": "passenger.n.01",
+     "題數": 21
+    },
+    "brownie": {
+     "義": "brownie.n.01",
+     "題數": 20
+    },
+    "cousin": {
+     "義": "cousin.n.01",
+     "題數": 19
+    },
+    "aunt": {
+     "義": "aunt.n.01",
+     "題數": 18
+    },
+    "client": {
+     "義": "client.n.01",
+     "題數": 18
+    },
+    "uncle": {
+     "義": "uncle.n.01",
+     "題數": 17
+    },
+    "bobby": {
+     "義": "bobby.n.01",
+     "題數": 16
+    },
+    "grandmother": {
+     "義": "grandma.n.01",
+     "題數": 16
+    },
+    "someone": {
+     "義": "person.n.01",
+     "題數": 15
+    },
+    "winner": {
+     "義": "winner.n.01",
+     "題數": 15
+    },
+    "johnny": {
+     "義": "rebel.n.01",
+     "題數": 14
+    },
+    "classmate": {
+     "義": "schoolmate.n.01",
+     "題數": 13
+    },
+    "white": {
+     "義": "white.n.01",
+     "題數": 13
+    },
+    "baker": {
+     "義": "baker.n.01",
+     "題數": 12
+    },
+    "fundraiser": {
+     "義": "fundraiser.n.01",
+     "題數": 12
+    },
+    "grandma": {
+     "義": "grandma.n.01",
+     "題數": 12
+    },
+    "buyer": {
+     "義": "buyer.n.01",
+     "題數": 11
+    },
+    "cashier": {
+     "義": "teller.n.03",
+     "題數": 11
+    },
+    "coach": {
+     "義": "coach.n.01",
+     "題數": 11
+    },
+    "worker": {
+     "義": "worker.n.01",
+     "題數": 11
+    },
+    "artist": {
+     "義": "artist.n.01",
+     "題數": 10
+    },
+    "lady": {
+     "義": "lady.n.01",
+     "題數": 10
+    },
+    "manager": {
+     "義": "director.n.01",
+     "題數": 10
+    },
+    "runner": {
+     "義": "smuggler.n.01",
+     "題數": 10
+    },
+    "coaster": {
+     "義": "coaster.n.01",
+     "題數": 9
+    },
+    "collector": {
+     "義": "collector.n.01",
+     "題數": 9
+    },
+    "hot_dog": {
+     "義": "hotdog.n.01",
+     "題數": 9
+    },
+    "master": {
+     "義": "maestro.n.01",
+     "題數": 9
+    },
+    "chef": {
+     "義": "chef.n.01",
+     "題數": 8
+    },
+    "donna": {
+     "義": "donna.n.01",
+     "題數": 8
+    },
+    "grader": {
+     "義": "grader.n.01",
+     "題數": 8
+    },
+    "grandchild": {
+     "義": "grandchild.n.01",
+     "題數": 8
+    },
+    "grandparent": {
+     "義": "grandparent.n.01",
+     "題數": 8
+    },
+    "leo": {
+     "義": "leo.n.01",
+     "題數": 8
+    },
+    "supplier": {
+     "義": "supplier.n.01",
+     "題數": 8
+    },
+    "visitor": {
+     "義": "visitor.n.01",
+     "題數": 8
+    },
+    "waiter": {
+     "義": "waiter.n.01",
+     "題數": 8
+    },
+    "amazon": {
+     "義": "amazon.n.01",
+     "題數": 7
+    },
+    "athlete": {
+     "義": "athlete.n.01",
+     "題數": 7
+    },
+    "clerk": {
+     "義": "clerk.n.01",
+     "題數": 7
+    },
+    "homeless": {
+     "義": "homeless.n.01",
+     "題數": 7
+    },
+    "hunter": {
+     "義": "hunter.n.01",
+     "題數": 7
+    },
+    "junior": {
+     "義": "junior.n.01",
+     "題數": 7
+    },
+    "patient": {
+     "義": "patient.n.01",
+     "題數": 7
+    },
+    "seller": {
+     "義": "seller.n.01",
+     "題數": 7
+    },
+    "senior": {
+     "義": "senior.n.01",
+     "題數": 7
+    },
+    "taco": {
+     "義": "greaser.n.01",
+     "題數": 7
+    },
+    "tiger": {
+     "義": "tiger.n.01",
+     "題數": 7
+    },
+    "attendee": {
+     "義": "attendant.n.02",
+     "題數": 6
+    },
+    "don": {
+     "義": "don.n.01",
+     "題數": 6
+    },
+    "grandfather": {
+     "義": "grandfather.n.01",
+     "題數": 6
+    },
+    "hotdog": {
+     "義": "hotdog.n.01",
+     "題數": 6
+    },
+    "mechanic": {
+     "義": "machinist.n.01",
+     "題數": 6
+    },
+    "partner": {
+     "義": "spouse.n.01",
+     "題數": 6
+    },
+    "president": {
+     "義": "president.n.01",
+     "題數": 6
+    },
+    "singer": {
+     "義": "singer.n.01",
+     "題數": 6
+    },
+    "teammate": {
+     "義": "teammate.n.01",
+     "題數": 6
+    },
+    "vendor": {
+     "義": "seller.n.01",
+     "題數": 6
+    },
+    "vet": {
+     "義": "veterinarian.n.01",
+     "題數": 6
+    },
+    "washer": {
+     "義": "washer.n.01",
+     "題數": 6
+    },
+    "calculator": {
+     "義": "calculator.n.01",
+     "題數": 5
+    },
+    "citizen": {
+     "義": "citizen.n.01",
+     "題數": 5
+    },
+    "extra": {
+     "義": "supernumerary.n.02",
+     "題數": 5
+    },
+    "fisherman": {
+     "義": "fisherman.n.01",
+     "題數": 5
+    },
+    "king": {
+     "義": "king.n.01",
+     "題數": 5
+    },
+    "opponent": {
+     "義": "opposition.n.04",
+     "題數": 5
+    },
+    "printer": {
+     "義": "printer.n.01",
+     "題數": 5
+    },
+    "rep": {
+     "義": "rep.n.01",
+     "題數": 5
+    },
+    "salesman": {
+     "義": "salesman.n.01",
+     "題數": 5
+    },
+    "shopper": {
+     "義": "shopper.n.01",
+     "題數": 5
+    },
+    "smoothie": {
+     "義": "smoothie.n.01",
+     "題數": 5
+    },
+    "soldier": {
+     "義": "soldier.n.01",
+     "題數": 5
+    },
+    "ted": {
+     "義": "ted.n.01",
+     "題數": 5
+    },
+    "twin": {
+     "義": "twin.n.01",
+     "題數": 5
+    },
+    "voter": {
+     "義": "voter.n.01",
+     "題數": 5
+    },
+    "bart": {
+     "義": "baronet.n.01",
+     "題數": 4
+    },
+    "browser": {
+     "義": "browser.n.01",
+     "題數": 4
+    },
+    "clown": {
+     "義": "clown.n.01",
+     "題數": 4
+    },
+    "colleague": {
+     "義": "colleague.n.01",
+     "題數": 4
+    },
+    "competitor": {
+     "義": "rival.n.01",
+     "題數": 4
+    },
+    "dentist": {
+     "義": "dentist.n.01",
+     "題數": 4
+    },
+    "elder": {
+     "義": "elder.n.01",
+     "題數": 4
+    },
+    "engineer": {
+     "義": "engineer.n.01",
+     "題數": 4
+    },
+    "fabian": {
+     "義": "fabian.n.01",
+     "題數": 4
+    },
+    "freelancer": {
+     "義": "freelancer.n.01",
+     "題數": 4
+    },
+    "german": {
+     "義": "german.n.01",
+     "題數": 4
+    },
+    "grandpa": {
+     "義": "grandfather.n.01",
+     "題數": 4
+    },
+    "guy": {
+     "義": "guy.n.01",
+     "題數": 4
+    },
+    "lawyer": {
+     "義": "lawyer.n.01",
+     "題數": 4
+    },
+    "librarian": {
+     "義": "librarian.n.01",
+     "題數": 4
+    },
+    "lulu": {
+     "義": "smasher.n.02",
+     "題數": 4
+    },
+    "maya": {
+     "義": "mayan.n.01",
+     "題數": 4
+    },
+    "miss": {
+     "義": "girl.n.01",
+     "題數": 4
+    },
+    "nephew": {
+     "義": "nephew.n.01",
+     "題數": 4
+    },
+    "niece": {
+     "義": "niece.n.01",
+     "題數": 4
+    },
+    "pirate": {
+     "義": "plagiarist.n.01",
+     "題數": 4
+    },
+    "plumber": {
+     "義": "plumber.n.01",
+     "題數": 4
+    },
+    "roommate": {
+     "義": "roommate.n.01",
+     "題數": 4
+    },
+    "shepherd": {
+     "義": "shepherd.n.01",
+     "題數": 4
+    },
+    "shrimp": {
+     "義": "runt.n.01",
+     "題數": 4
+    },
+    "valentine": {
+     "義": "valentine.n.01",
+     "題數": 4
+    },
+    "victor": {
+     "義": "victor.n.01",
+     "題數": 4
+    },
+    "waitress": {
+     "義": "waitress.n.01",
+     "題數": 4
+    },
+    "whale": {
+     "義": "giant.n.04",
+     "題數": 4
+    },
+    "babysitter": {
+     "義": "babysitter.n.01",
+     "題數": 3
+    },
+    "boss": {
+     "義": "foreman.n.01",
+     "題數": 3
+    },
+    "boyfriend": {
+     "義": "boyfriend.n.01",
+     "題數": 3
+    },
+    "camper": {
+     "義": "camper.n.01",
+     "題數": 3
+    },
+    "captain": {
+     "義": "captain.n.01",
+     "題數": 3
+    },
+    "cardinal": {
+     "義": "cardinal.n.01",
+     "題數": 3
+    },
+    "chaperone": {
+     "義": "chaperon.n.01",
+     "題數": 3
+    },
+    "cobbler": {
+     "義": "cobbler.n.01",
+     "題數": 3
+    },
+    "comic": {
+     "義": "comedian.n.01",
+     "題數": 3
+    },
+    "contestant": {
+     "義": "contestant.n.01",
+     "題數": 3
+    },
+    "dane": {
+     "義": "dane.n.01",
+     "題數": 3
+    },
+    "dean": {
+     "義": "dean.n.01",
+     "題數": 3
+    },
+    "designer": {
+     "義": "interior_designer.n.01",
+     "題數": 3
+    },
+    "drummer": {
+     "義": "drummer.n.01",
+     "題數": 3
+    },
+    "duke": {
+     "義": "duke.n.01",
+     "題數": 3
+    },
+    "entrepreneur": {
+     "義": "entrepreneur.n.01",
+     "題數": 3
+    },
+    "expert": {
+     "義": "expert.n.01",
+     "題數": 3
+    },
+    "firefighter": {
+     "義": "fireman.n.04",
+     "題數": 3
+    },
+    "follower": {
+     "義": "follower.n.01",
+     "題數": 3
+    },
+    "football_player": {
+     "義": "football_player.n.01",
+     "題數": 3
+    },
+    "freelance": {
+     "義": "freelancer.n.01",
+     "題數": 3
+    },
+    "granddaughter": {
+     "義": "granddaughter.n.01",
+     "題數": 3
+    },
+    "guard": {
+     "義": "guard.n.01",
+     "題數": 3
+    },
+    "hood": {
+     "義": "hood.n.01",
+     "題數": 3
+    },
+    "host": {
+     "義": "host.n.01",
+     "題數": 3
+    },
+    "jumper": {
+     "義": "jumper.n.01",
+     "題數": 3
+    },
+    "kindergartner": {
+     "義": "preschooler.n.01",
+     "題數": 3
+    },
+    "little_sister": {
+     "義": "little_sister.n.01",
+     "題數": 3
+    },
+    "mickey": {
+     "義": "paddy.n.01",
+     "題數": 3
+    },
+    "missy": {
+     "義": "girl.n.01",
+     "題數": 3
+    },
+    "officer": {
+     "義": "military_officer.n.01",
+     "題數": 3
+    },
+    "organizer": {
+     "義": "organizer.n.01",
+     "題數": 3
+    },
+    "painter": {
+     "義": "painter.n.01",
+     "題數": 3
+    },
+    "pilot": {
+     "義": "pilot.n.01",
+     "題數": 3
+    },
+    "rancher": {
+     "義": "rancher.n.01",
+     "題數": 3
+    },
+    "relative": {
+     "義": "relative.n.01",
+     "題數": 3
+    },
+    "resident": {
+     "義": "resident.n.01",
+     "題數": 3
+    },
+    "rex": {
+     "義": "king.n.01",
+     "題數": 3
+    },
+    "saleswoman": {
+     "義": "salesgirl.n.01",
+     "題數": 3
+    },
+    "scientist": {
+     "義": "scientist.n.01",
+     "題數": 3
+    },
+    "specialist": {
+     "義": "specialist.n.01",
+     "題數": 3
+    },
+    "surfer": {
+     "義": "surfer.n.01",
+     "題數": 3
+    },
+    "toddler": {
+     "義": "toddler.n.01",
+     "題數": 3
+    },
+    "tourist": {
+     "義": "tourist.n.01",
+     "題數": 3
+    },
+    "trader": {
+     "義": "trader.n.01",
+     "題數": 3
+    },
+    "trainer": {
+     "義": "trainer.n.01",
+     "題數": 3
+    },
+    "vegan": {
+     "義": "vegan.n.01",
+     "題數": 3
+    },
+    "volunteer": {
+     "義": "volunteer.n.01",
+     "題數": 3
+    },
+    "actor": {
+     "義": "actor.n.01",
+     "題數": 2
+    },
+    "alien": {
+     "義": "foreigner.n.01",
+     "題數": 2
+    },
+    "applicant": {
+     "義": "applicant.n.01",
+     "題數": 2
+    },
+    "archer": {
+     "義": "archer.n.01",
+     "題數": 2
+    },
+    "assistant": {
+     "義": "assistant.n.01",
+     "題數": 2
+    },
+    "astronaut": {
+     "義": "astronaut.n.01",
+     "題數": 2
+    },
+    "attendant": {
+     "義": "attendant.n.01",
+     "題數": 2
+    },
+    "beautician": {
+     "義": "beautician.n.01",
+     "題數": 2
+    },
+    "best_friend": {
+     "義": "best_friend.n.01",
+     "題數": 2
+    },
+    "blacksmith": {
+     "義": "blacksmith.n.01",
+     "題數": 2
+    },
+    "blonde": {
+     "義": "blond.n.01",
+     "題數": 2
+    },
+    "boxer": {
+     "義": "boxer.n.01",
+     "題數": 2
+    },
+    "buddy": {
+     "義": "buddy.n.01",
+     "題數": 2
+    },
+    "burmese": {
+     "義": "burmese.n.01",
+     "題數": 2
+    },
+    "candidate": {
+     "義": "campaigner.n.01",
+     "題數": 2
+    },
+    "carpenter": {
+     "義": "carpenter.n.01",
+     "題數": 2
+    },
+    "caterer": {
+     "義": "caterer.n.01",
+     "題數": 2
+    },
+    "champion": {
+     "義": "champion.n.01",
+     "題數": 2
+    },
+    "cheerleader": {
+     "義": "cheerleader.n.01",
+     "題數": 2
+    },
+    "colleen": {
+     "義": "colleen.n.01",
+     "題數": 2
+    },
+    "conductor": {
+     "義": "conductor.n.01",
+     "題數": 2
+    },
+    "contractor": {
+     "義": "contractor.n.01",
+     "題數": 2
+    },
+    "cook": {
+     "義": "cook.n.01",
+     "題數": 2
+    },
+    "cowboy": {
+     "義": "cowboy.n.01",
+     "題數": 2
+    },
+    "cub": {
+     "義": "cub.n.01",
+     "題數": 2
+    },
+    "dakota": {
+     "義": "dakota.n.01",
+     "題數": 2
+    },
+    "dancer": {
+     "義": "dancer.n.01",
+     "題數": 2
+    },
+    "debtor": {
+     "義": "debtor.n.01",
+     "題數": 2
+    },
+    "developer": {
+     "義": "developer.n.01",
+     "題數": 2
+    },
+    "diver": {
+     "義": "diver.n.01",
+     "題數": 2
+    },
+    "eater": {
+     "義": "eater.n.01",
+     "題數": 2
+    },
+    "eldest": {
+     "義": "firstborn.n.01",
+     "題數": 2
+    },
+    "fiancee": {
+     "義": "fiancee.n.01",
+     "題數": 2
+    },
+    "florist": {
+     "義": "florist.n.01",
+     "題數": 2
+    },
+    "goalie": {
+     "義": "goalkeeper.n.01",
+     "題數": 2
+    },
+    "governor": {
+     "義": "governor.n.01",
+     "題數": 2
+    },
+    "grandson": {
+     "義": "grandson.n.01",
+     "題數": 2
+    },
+    "granger": {
+     "義": "farmer.n.01",
+     "題數": 2
+    },
+    "granny": {
+     "義": "grandma.n.01",
+     "題數": 2
+    },
+    "harper": {
+     "義": "harpist.n.01",
+     "題數": 2
+    },
+    "hog": {
+     "義": "hog.n.01",
+     "題數": 2
+    },
+    "indian": {
+     "義": "indian.n.01",
+     "題數": 2
+    },
+    "instructor": {
+     "義": "teacher.n.01",
+     "題數": 2
+    },
+    "intern": {
+     "義": "intern.n.01",
+     "題數": 2
+    },
+    "investor": {
+     "義": "investor.n.01",
+     "題數": 2
+    },
+    "landlord": {
+     "義": "landlord.n.01",
+     "題數": 2
+    },
+    "loan_shark": {
+     "義": "usurer.n.01",
+     "題數": 2
+    },
+    "lolita": {
+     "義": "lolita.n.01",
+     "題數": 2
+    },
+    "loser": {
+     "義": "loser.n.01",
+     "題數": 2
+    },
+    "lovely": {
+     "義": "cover_girl.n.01",
+     "題數": 2
+    },
+    "magician": {
+     "義": "magician.n.01",
+     "題數": 2
+    },
+    "mari": {
+     "義": "cheremis.n.01",
+     "題數": 2
+    },
+    "mayor": {
+     "義": "mayor.n.01",
+     "題數": 2
+    },
+    "merchant": {
+     "義": "merchant.n.01",
+     "題數": 2
+    },
+    "miami": {
+     "義": "miami.n.01",
+     "題數": 2
+    },
+    "monitor": {
+     "義": "proctor.n.01",
+     "題數": 2
+    },
+    "musician": {
+     "義": "musician.n.01",
+     "題數": 2
+    },
+    "nerd": {
+     "義": "swot.n.01",
+     "題數": 2
+    },
+    "nurse": {
+     "義": "nurse.n.01",
+     "題數": 2
+    },
+    "official": {
+     "義": "official.n.01",
+     "題數": 2
+    },
+    "pal": {
+     "義": "buddy.n.01",
+     "題數": 2
+    },
+    "participant": {
+     "義": "participant.n.01",
+     "題數": 2
+    },
+    "piper": {
+     "義": "piper.n.01",
+     "題數": 2
+    },
+    "pitcher": {
+     "義": "pitcher.n.01",
+     "題數": 2
+    },
+    "planter": {
+     "義": "planter.n.01",
+     "題數": 2
+    },
+    "poet": {
+     "義": "poet.n.01",
+     "題數": 2
+    },
+    "porter": {
+     "義": "porter.n.01",
+     "題數": 2
+    },
+    "professional": {
+     "義": "professional.n.01",
+     "題數": 2
+    },
+    "pupil": {
+     "義": "student.n.01",
+     "題數": 2
+    },
+    "quarterback": {
+     "義": "quarterback.n.01",
+     "題數": 2
+    },
+    "reader": {
+     "義": "reader.n.01",
+     "題數": 2
+    },
+    "representative": {
+     "義": "representative.n.01",
+     "題數": 2
+    },
+    "retailer": {
+     "義": "retailer.n.01",
+     "題數": 2
+    },
+    "rider": {
+     "義": "rider.n.01",
+     "題數": 2
+    },
+    "rival": {
+     "義": "rival.n.01",
+     "題數": 2
+    },
+    "roman": {
+     "義": "roman.n.01",
+     "題數": 2
+    },
+    "sailor": {
+     "義": "sailor.n.01",
+     "題數": 2
+    },
+    "sawyer": {
+     "義": "sawyer.n.01",
+     "題數": 2
+    },
+    "scorpion": {
+     "義": "scorpio.n.01",
+     "題數": 2
+    },
+    "scout": {
+     "義": "lookout.n.01",
+     "題數": 2
+    },
+    "secretary": {
+     "義": "secretary.n.01",
+     "題數": 2
+    },
+    "shopkeeper": {
+     "義": "shopkeeper.n.01",
+     "題數": 2
+    },
+    "subscriber": {
+     "義": "subscriber.n.01",
+     "題數": 2
+    },
+    "sucker": {
+     "義": "chump.n.01",
+     "題數": 2
+    },
+    "tailor": {
+     "義": "tailor.n.01",
+     "題數": 2
+    },
+    "teenager": {
+     "義": "adolescent.n.01",
+     "題數": 2
+    },
+    "toaster": {
+     "義": "toaster.n.01",
+     "題數": 2
+    },
+    "tory": {
+     "義": "tory.n.01",
+     "題數": 2
+    },
+    "trailer": {
+     "義": "dawdler.n.01",
+     "題數": 2
+    },
+    "accountant": {
+     "義": "accountant.n.01",
+     "題數": 1
+    },
+    "activist": {
+     "義": "militant.n.01",
+     "題數": 1
+    },
+    "actress": {
+     "義": "actress.n.01",
+     "題數": 1
+    },
+    "actuary": {
+     "義": "statistician.n.02",
+     "題數": 1
+    },
+    "administrator": {
+     "義": "administrator.n.01",
+     "題數": 1
+    },
+    "adonis": {
+     "義": "adonis.n.01",
+     "題數": 1
+    },
+    "adult_female": {
+     "義": "woman.n.01",
+     "題數": 1
+    },
+    "alaskan": {
+     "義": "alaskan.n.01",
+     "題數": 1
+    },
+    "albino": {
+     "義": "albino.n.01",
+     "題數": 1
+    },
+    "alto": {
+     "義": "alto.n.01",
+     "題數": 1
+    },
+    "american": {
+     "義": "american.n.01",
+     "題數": 1
+    },
+    "apprentice": {
+     "義": "apprentice.n.01",
+     "題數": 1
+    },
+    "archaeologist": {
+     "義": "archeologist.n.01",
+     "題數": 1
+    },
+    "art_student": {
+     "義": "art_student.n.01",
+     "題數": 1
+    },
+    "aryan": {
+     "義": "aryan.n.01",
+     "題數": 1
+    },
+    "asian": {
+     "義": "asian.n.01",
+     "題數": 1
+    },
+    "auctioneer": {
+     "義": "auctioneer.n.01",
+     "題數": 1
+    },
+    "auntie": {
+     "義": "aunt.n.01",
+     "題數": 1
+    },
+    "author": {
+     "義": "writer.n.01",
+     "題數": 1
+    },
+    "bachelor": {
+     "義": "bachelor.n.01",
+     "題數": 1
+    },
+    "backer": {
+     "義": "angel.n.03",
+     "題數": 1
+    },
+    "bartender": {
+     "義": "bartender.n.01",
+     "題數": 1
+    },
+    "batter": {
+     "義": "batter.n.01",
+     "題數": 1
+    },
+    "beau": {
+     "義": "boyfriend.n.01",
+     "題數": 1
+    },
+    "belle": {
+     "義": "belle.n.01",
+     "題數": 1
+    },
+    "bidder": {
+     "義": "bidder.n.01",
+     "題數": 1
+    },
+    "blogger": {
+     "義": "blogger.n.01",
+     "題數": 1
+    },
+    "board_member": {
+     "義": "board_member.n.01",
+     "題數": 1
+    },
+    "bodyguard": {
+     "義": "bodyguard.n.01",
+     "題數": 1
+    },
+    "bookseller": {
+     "義": "bookseller.n.01",
+     "題數": 1
+    },
+    "borrower": {
+     "義": "borrower.n.01",
+     "題數": 1
+    },
+    "bowler": {
+     "義": "bowler.n.01",
+     "題數": 1
+    },
+    "breeder": {
+     "義": "breeder.n.01",
+     "題數": 1
+    },
+    "bride": {
+     "義": "bride.n.01",
+     "題數": 1
+    },
+    "bridesmaid": {
+     "義": "bridesmaid.n.01",
+     "題數": 1
+    },
+    "broker": {
+     "義": "agent.n.04",
+     "題數": 1
+    },
+    "bunny": {
+     "義": "bunny.n.01",
+     "題數": 1
+    },
+    "burglar": {
+     "義": "burglar.n.01",
+     "題數": 1
+    },
+    "butterfingers": {
+     "義": "butterfingers.n.01",
+     "題數": 1
+    },
+    "cannoneer": {
+     "義": "artilleryman.n.01",
+     "題數": 1
+    },
+    "cayuga": {
+     "義": "cayuga.n.01",
+     "題數": 1
+    },
+    "cellist": {
+     "義": "cellist.n.01",
+     "題數": 1
+    },
+    "chess_player": {
+     "義": "chess_player.n.01",
+     "題數": 1
+    },
+    "chief": {
+     "義": "head.n.04",
+     "題數": 1
+    },
+    "christian": {
+     "義": "christian.n.01",
+     "題數": 1
+    },
+    "codger": {
+     "義": "codger.n.01",
+     "題數": 1
+    },
+    "college_student": {
+     "義": "college_student.n.01",
+     "題數": 1
+    },
+    "composer": {
+     "義": "composer.n.01",
+     "題數": 1
+    },
+    "confectioner": {
+     "義": "confectioner.n.01",
+     "題數": 1
+    },
+    "construction_worker": {
+     "義": "construction_worker.n.01",
+     "題數": 1
+    },
+    "coon": {
+     "義": "coon.n.01",
+     "題數": 1
+    },
+    "counselor": {
+     "義": "counselor.n.01",
+     "題數": 1
+    },
+    "courier": {
+     "義": "messenger.n.01",
+     "題數": 1
+    },
+    "cowgirl": {
+     "義": "cowgirl.n.01",
+     "題數": 1
+    },
+    "craftsman": {
+     "義": "craftsman.n.01",
+     "題數": 1
+    },
+    "crank": {
+     "義": "grouch.n.01",
+     "題數": 1
+    },
+    "creditor": {
+     "義": "creditor.n.01",
+     "題數": 1
+    },
+    "custodian": {
+     "義": "custodian.n.01",
+     "題數": 1
+    },
+    "cutter": {
+     "義": "stonecutter.n.01",
+     "題數": 1
+    },
+    "dealer": {
+     "義": "trader.n.01",
+     "題數": 1
+    },
+    "defender": {
+     "義": "defender.n.01",
+     "題數": 1
+    },
+    "delegate": {
+     "義": "delegate.n.01",
+     "題數": 1
+    },
+    "dermatologist": {
+     "義": "dermatologist.n.01",
+     "題數": 1
+    },
+    "dietitian": {
+     "義": "dietician.n.01",
+     "題數": 1
+    },
+    "diner": {
+     "義": "diner.n.01",
+     "題數": 1
+    },
+    "doc": {
+     "義": "doctor.n.01",
+     "題數": 1
+    },
+    "donor": {
+     "義": "donor.n.01",
+     "題數": 1
+    },
+    "draper": {
+     "義": "draper.n.01",
+     "題數": 1
+    },
+    "dropout": {
+     "義": "dropout.n.01",
+     "題數": 1
+    },
+    "earl": {
+     "義": "earl.n.01",
+     "題數": 1
+    },
+    "electrician": {
+     "義": "electrician.n.01",
+     "題數": 1
+    },
+    "employer": {
+     "義": "employer.n.01",
+     "題數": 1
+    },
+    "entertainer": {
+     "義": "entertainer.n.01",
+     "題數": 1
+    },
+    "equal": {
+     "義": "peer.n.01",
+     "題數": 1
+    },
+    "eskimo": {
+     "義": "eskimo.n.01",
+     "題數": 1
+    },
+    "ex": {
+     "義": "ex-husband.n.01",
+     "題數": 1
+    },
+    "executive": {
+     "義": "executive.n.01",
+     "題數": 1
+    },
+    "exterminator": {
+     "義": "exterminator.n.01",
+     "題數": 1
+    },
+    "farmhand": {
+     "義": "farmhand.n.01",
+     "題數": 1
+    },
+    "fellow": {
+     "義": "chap.n.01",
+     "題數": 1
+    },
+    "female_person": {
+     "義": "female.n.02",
+     "題數": 1
+    },
+    "finisher": {
+     "義": "closer.n.02",
+     "題數": 1
+    },
+    "first_cousin": {
+     "義": "cousin.n.01",
+     "題數": 1
+    },
+    "first_lady": {
+     "義": "first_lady.n.01",
+     "題數": 1
+    },
+    "fisher": {
+     "義": "fisherman.n.01",
+     "題數": 1
+    },
+    "fishmonger": {
+     "義": "fishmonger.n.01",
+     "題數": 1
+    },
+    "fixer": {
+     "義": "fixer.n.01",
+     "題數": 1
+    },
+    "fool": {
+     "義": "fool.n.01",
+     "題數": 1
+    },
+    "forward": {
+     "義": "forward.n.01",
+     "題數": 1
+    },
+    "freshman": {
+     "義": "freshman.n.01",
+     "題數": 1
+    },
+    "gardener": {
+     "義": "gardener.n.01",
+     "題數": 1
+    },
+    "geordie": {
+     "義": "geordie.n.01",
+     "題數": 1
+    },
+    "girl_scout": {
+     "義": "girl_scout.n.01",
+     "題數": 1
+    },
+    "girlfriend": {
+     "義": "girlfriend.n.01",
+     "題數": 1
+    },
+    "goalkeeper": {
+     "義": "goalkeeper.n.01",
+     "題數": 1
+    },
+    "golfer": {
+     "義": "golfer.n.01",
+     "題數": 1
+    },
+    "grandmaster": {
+     "義": "grandmaster.n.01",
+     "題數": 1
+    },
+    "groom": {
+     "義": "groom.n.01",
+     "題數": 1
+    },
+    "grower": {
+     "義": "agriculturist.n.01",
+     "題數": 1
+    },
+    "gunner": {
+     "義": "artilleryman.n.01",
+     "題數": 1
+    },
+    "gymnast": {
+     "義": "gymnast.n.01",
+     "題數": 1
+    },
+    "gynecologist": {
+     "義": "gynecologist.n.01",
+     "題數": 1
+    },
+    "hairstylist": {
+     "義": "hairdresser.n.01",
+     "題數": 1
+    },
+    "haji": {
+     "義": "hajji.n.02",
+     "題數": 1
+    },
+    "hakeem": {
+     "義": "hakim.n.02",
+     "題數": 1
+    },
+    "hammerhead": {
+     "義": "dunce.n.01",
+     "題數": 1
+    },
+    "hanger": {
+     "義": "hanger.n.01",
+     "題數": 1
+    },
+    "hard_hat": {
+     "義": "construction_worker.n.01",
+     "題數": 1
+    },
+    "helper": {
+     "義": "assistant.n.01",
+     "題數": 1
+    },
+    "hermit": {
+     "義": "anchorite.n.01",
+     "題數": 1
+    },
+    "hiker": {
+     "義": "hiker.n.01",
+     "題數": 1
+    },
+    "housewife": {
+     "義": "housewife.n.01",
+     "題數": 1
+    },
+    "hugger": {
+     "義": "hugger.n.01",
+     "題數": 1
+    },
+    "illustrator": {
+     "義": "illustrator.n.01",
+     "題數": 1
+    },
+    "inspector": {
+     "義": "inspector.n.01",
+     "題數": 1
+    },
+    "insurance_agent": {
+     "義": "insurance_broker.n.01",
+     "題數": 1
+    },
+    "invalid": {
+     "義": "invalid.n.01",
+     "題數": 1
+    },
+    "inventor": {
+     "義": "inventor.n.01",
+     "題數": 1
+    },
+    "ironman": {
+     "義": "iron_man.n.01",
+     "題數": 1
+    },
+    "janitor": {
+     "義": "janitor.n.01",
+     "題數": 1
+    },
+    "jockey": {
+     "義": "jockey.n.01",
+     "題數": 1
+    },
+    "joker": {
+     "義": "joker.n.01",
+     "題數": 1
+    },
+    "judge": {
+     "義": "judge.n.01",
+     "題數": 1
+    },
+    "juvenile": {
+     "義": "juvenile.n.01",
+     "題數": 1
+    },
+    "kiddy": {
+     "義": "kiddy.n.01",
+     "題數": 1
+    },
+    "kindergartener": {
+     "義": "preschooler.n.01",
+     "題數": 1
+    },
+    "lamplighter": {
+     "義": "lamplighter.n.01",
+     "題數": 1
+    },
+    "lao": {
+     "義": "lao.n.01",
+     "題數": 1
+    },
+    "lassie": {
+     "義": "lass.n.01",
+     "題數": 1
+    },
+    "lefty": {
+     "義": "left-hander.n.02",
+     "題數": 1
+    },
+    "lineman": {
+     "義": "lineman.n.01",
+     "題數": 1
+    },
+    "little_brother": {
+     "義": "little_brother.n.01",
+     "題數": 1
+    },
+    "logger": {
+     "義": "lumberman.n.01",
+     "題數": 1
+    },
+    "lover": {
+     "義": "lover.n.01",
+     "題數": 1
+    },
+    "lumberjack": {
+     "義": "lumberman.n.01",
+     "題數": 1
+    },
+    "macaroni": {
+     "義": "macaroni.n.01",
+     "題數": 1
+    },
+    "maestro": {
+     "義": "maestro.n.01",
+     "題數": 1
+    },
+    "mailman": {
+     "義": "mailman.n.01",
+     "題數": 1
+    },
+    "maker": {
+     "義": "maker.n.01",
+     "題數": 1
+    },
+    "malik": {
+     "義": "malik.n.01",
+     "題數": 1
+    },
+    "mama": {
+     "義": "ma.n.01",
+     "題數": 1
+    },
+    "married": {
+     "義": "married.n.01",
+     "題數": 1
+    },
+    "married_man": {
+     "義": "husband.n.01",
+     "題數": 1
+    },
+    "married_woman": {
+     "義": "wife.n.01",
+     "題數": 1
+    },
+    "massager": {
+     "義": "massager.n.01",
+     "題數": 1
+    },
+    "mate": {
+     "義": "mate.n.01",
+     "題數": 1
+    },
+    "mater": {
+     "義": "mater.n.01",
+     "題數": 1
+    },
+    "mexican": {
+     "義": "mexican.n.01",
+     "題數": 1
+    },
+    "millionaire": {
+     "義": "millionaire.n.01",
+     "題數": 1
+    },
+    "miner": {
+     "義": "miner.n.01",
+     "題數": 1
+    },
+    "mojave": {
+     "義": "mohave.n.01",
+     "題數": 1
+    },
+    "mover": {
+     "義": "mover.n.01",
+     "題數": 1
+    },
+    "namesake": {
+     "義": "namesake.n.01",
+     "題數": 1
+    },
+    "neighbour": {
+     "義": "neighbor.n.01",
+     "題數": 1
+    },
+    "newborn": {
+     "義": "neonate.n.01",
+     "題數": 1
+    },
+    "newcomer": {
+     "義": "newcomer.n.01",
+     "題數": 1
+    },
+    "ninja": {
+     "義": "ninja.n.01",
+     "題數": 1
+    },
+    "nobody": {
+     "義": "cipher.n.04",
+     "題數": 1
+    },
+    "novice": {
+     "義": "novitiate.n.02",
+     "題數": 1
+    },
+    "ornithologist": {
+     "義": "ornithologist.n.01",
+     "題數": 1
+    },
+    "outsider": {
+     "義": "foreigner.n.02",
+     "題數": 1
+    },
+    "paddy": {
+     "義": "paddy.n.01",
+     "題數": 1
+    },
+    "papa": {
+     "義": "dad.n.01",
+     "題數": 1
+    },
+    "pastor": {
+     "義": "curate.n.01",
+     "題數": 1
+    },
+    "patron": {
+     "義": "patron.n.01",
+     "題數": 1
+    },
+    "patsy": {
+     "義": "chump.n.01",
+     "題數": 1
+    },
+    "persian": {
+     "義": "irani.n.01",
+     "題數": 1
+    },
+    "pianist": {
+     "義": "pianist.n.01",
+     "題數": 1
+    },
+    "picker": {
+     "義": "picker.n.01",
+     "題數": 1
+    },
+    "pima": {
+     "義": "pima.n.01",
+     "題數": 1
+    },
+    "planner": {
+     "義": "planner.n.01",
+     "題數": 1
+    },
+    "policeman": {
+     "義": "policeman.n.01",
+     "題數": 1
+    },
+    "ponce": {
+     "義": "ponce.n.01",
+     "題數": 1
+    },
+    "pop": {
+     "義": "dad.n.01",
+     "題數": 1
+    },
+    "poser": {
+     "義": "poseur.n.01",
+     "題數": 1
+    },
+    "predator": {
+     "義": "marauder.n.01",
+     "題數": 1
+    },
+    "prince": {
+     "義": "prince.n.01",
+     "題數": 1
+    },
+    "princess": {
+     "義": "princess.n.01",
+     "題數": 1
+    },
+    "professor": {
+     "義": "professor.n.01",
+     "題數": 1
+    },
+    "programmer": {
+     "義": "programmer.n.01",
+     "題數": 1
+    },
+    "provider": {
+     "義": "supplier.n.01",
+     "題數": 1
+    },
+    "psychiatrist": {
+     "義": "psychiatrist.n.01",
+     "題數": 1
+    },
+    "psychologist": {
+     "義": "psychologist.n.01",
+     "題數": 1
+    },
+    "quiche": {
+     "義": "quiche.n.01",
+     "題數": 1
+    },
+    "ranger": {
+     "義": "texas_ranger.n.01",
+     "題數": 1
+    },
+    "receptionist": {
+     "義": "receptionist.n.01",
+     "題數": 1
+    },
+    "regular": {
+     "義": "regular.n.01",
+     "題數": 1
+    },
+    "reporter": {
+     "義": "reporter.n.01",
+     "題數": 1
+    },
+    "researcher": {
+     "義": "research_worker.n.01",
+     "題數": 1
+    },
+    "respondent": {
+     "義": "respondent.n.01",
+     "題數": 1
+    },
+    "roofer": {
+     "義": "roofer.n.01",
+     "題數": 1
+    },
+    "roomer": {
+     "義": "lodger.n.01",
+     "題數": 1
+    },
+    "roper": {
+     "義": "roper.n.01",
+     "題數": 1
+    },
+    "router": {
+     "義": "router.n.01",
+     "題數": 1
+    },
+    "rover": {
+     "義": "wanderer.n.01",
+     "題數": 1
+    },
+    "runt": {
+     "義": "runt.n.01",
+     "題數": 1
+    },
+    "sage": {
+     "義": "sage.n.01",
+     "題數": 1
+    },
+    "salesperson": {
+     "義": "salesperson.n.01",
+     "題數": 1
+    },
+    "sami": {
+     "義": "lapp.n.01",
+     "題數": 1
+    },
+    "scalper": {
+     "義": "scalper.n.01",
+     "題數": 1
+    },
+    "scammer": {
+     "義": "swindler.n.01",
+     "題數": 1
+    },
+    "scotsman": {
+     "義": "scot.n.01",
+     "題數": 1
+    },
+    "screw": {
+     "義": "prison_guard.n.01",
+     "題數": 1
+    },
+    "seamstress": {
+     "義": "dressmaker.n.01",
+     "題數": 1
+    },
+    "security_guard": {
+     "義": "watchman.n.01",
+     "題數": 1
+    },
+    "senior_citizen": {
+     "義": "oldster.n.01",
+     "題數": 1
+    },
+    "server": {
+     "義": "waiter.n.01",
+     "題數": 1
+    },
+    "setter": {
+     "義": "compositor.n.01",
+     "題數": 1
+    },
+    "sheriff": {
+     "義": "sheriff.n.01",
+     "題數": 1
+    },
+    "shipmate": {
+     "義": "shipmate.n.01",
+     "題數": 1
+    },
+    "shrink": {
+     "義": "psychiatrist.n.01",
+     "題數": 1
+    },
+    "simeon": {
+     "義": "simeon.n.01",
+     "題數": 1
+    },
+    "skier": {
+     "義": "skier.n.01",
+     "題數": 1
+    },
+    "skipper": {
+     "義": "skipper.n.01",
+     "題數": 1
+    },
+    "snapper": {
+     "義": "center.n.10",
+     "題數": 1
+    },
+    "solver": {
+     "義": "problem_solver.n.01",
+     "題數": 1
+    },
+    "sophomore": {
+     "義": "sophomore.n.01",
+     "題數": 1
+    },
+    "spectator": {
+     "義": "spectator.n.01",
+     "題數": 1
+    },
+    "spouse": {
+     "義": "spouse.n.01",
+     "題數": 1
+    },
+    "staff_member": {
+     "義": "staff_member.n.01",
+     "題數": 1
+    },
+    "straight": {
+     "義": "heterosexual.n.01",
+     "題數": 1
+    },
+    "striker": {
+     "義": "striker.n.01",
+     "題數": 1
+    },
+    "stud": {
+     "義": "stud.n.01",
+     "題數": 1
+    },
+    "stuffer": {
+     "義": "taxidermist.n.01",
+     "題數": 1
+    },
+    "stylist": {
+     "義": "stylist.n.01",
+     "題數": 1
+    },
+    "supervisor": {
+     "義": "supervisor.n.01",
+     "題數": 1
+    },
+    "supporter": {
+     "義": "supporter.n.01",
+     "題數": 1
+    },
+    "surveyor": {
+     "義": "surveyor.n.01",
+     "題數": 1
+    },
+    "survivor": {
+     "義": "survivor.n.01",
+     "題數": 1
+    },
+    "swimmer": {
+     "義": "swimmer.n.01",
+     "題數": 1
+    },
+    "tart": {
+     "義": "prostitute.n.01",
+     "題數": 1
+    },
+    "technician": {
+     "義": "technician.n.01",
+     "題數": 1
+    },
+    "tenant": {
+     "義": "tenant.n.01",
+     "題數": 1
+    },
+    "thrower": {
+     "義": "throwster.n.01",
+     "題數": 1
+    },
+    "tipper": {
+     "義": "tipper.n.01",
+     "題數": 1
+    },
+    "titan": {
+     "義": "colossus.n.02",
+     "題數": 1
+    },
+    "tracker": {
+     "義": "tracker.n.01",
+     "題數": 1
+    },
+    "traveler": {
+     "義": "traveler.n.01",
+     "題數": 1
+    },
+    "treasurer": {
+     "義": "treasurer.n.01",
+     "題數": 1
+    },
+    "tree_hugger": {
+     "義": "tree_hugger.n.01",
+     "題數": 1
+    },
+    "trombone_player": {
+     "義": "trombonist.n.01",
+     "題數": 1
+    },
+    "trumpeter": {
+     "義": "trumpeter.n.01",
+     "題數": 1
+    },
+    "tumbler": {
+     "義": "tumbler.n.01",
+     "題數": 1
+    },
+    "undergrad": {
+     "義": "undergraduate.n.01",
+     "題數": 1
+    },
+    "user": {
+     "義": "user.n.01",
+     "題數": 1
+    },
+    "varmint": {
+     "義": "vermin.n.01",
+     "題數": 1
+    },
+    "veteran": {
+     "義": "veteran.n.01",
+     "題數": 1
+    },
+    "veterinarian": {
+     "義": "veterinarian.n.01",
+     "題數": 1
+    },
+    "victim": {
+     "義": "victim.n.01",
+     "題數": 1
+    },
+    "viewer": {
+     "義": "spectator.n.01",
+     "題數": 1
+    },
+    "violinist": {
+     "義": "violinist.n.01",
+     "題數": 1
+    },
+    "vip": {
+     "義": "very_important_person.n.01",
+     "題數": 1
+    },
+    "virgo": {
+     "義": "virgo.n.01",
+     "題數": 1
+    },
+    "voucher": {
+     "義": "voucher.n.01",
+     "題數": 1
+    },
+    "wally": {
+     "義": "wally.n.01",
+     "題數": 1
+    },
+    "warden": {
+     "義": "warden.n.01",
+     "題數": 1
+    },
+    "watcher": {
+     "義": "spectator.n.01",
+     "題數": 1
+    },
+    "weasel": {
+     "義": "weasel.n.01",
+     "題數": 1
+    },
+    "wight": {
+     "義": "creature.n.02",
+     "題數": 1
+    },
+    "witch": {
+     "義": "enchantress.n.02",
+     "題數": 1
+    },
+    "wizard": {
+     "義": "ace.n.03",
+     "題數": 1
+    },
+    "wolverine": {
+     "義": "michigander.n.01",
+     "題數": 1
+    },
+    "woodworker": {
+     "義": "woodworker.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "職業": {
+   "en": [
+    "worker",
+    "employee",
+    "staff",
+    "professional",
+    "job",
+    "occupation"
+   ],
+   "上": "人",
+   "成員數": 87,
+   "成員": {
+    "teacher": {
+     "義": "teacher.n.01",
+     "題數": 71
+    },
+    "doctor": {
+     "義": "doctor.n.01",
+     "題數": 22
+    },
+    "johnny": {
+     "義": "rebel.n.01",
+     "題數": 14
+    },
+    "chef": {
+     "義": "chef.n.01",
+     "題數": 8
+    },
+    "waiter": {
+     "義": "waiter.n.01",
+     "題數": 8
+    },
+    "clerk": {
+     "義": "clerk.n.01",
+     "題數": 7
+    },
+    "hunter": {
+     "義": "hunter.n.01",
+     "題數": 7
+    },
+    "mechanic": {
+     "義": "machinist.n.01",
+     "題數": 6
+    },
+    "vet": {
+     "義": "veterinarian.n.01",
+     "題數": 6
+    },
+    "washer": {
+     "義": "washer.n.01",
+     "題數": 6
+    },
+    "fisherman": {
+     "義": "fisherman.n.01",
+     "題數": 5
+    },
+    "printer": {
+     "義": "printer.n.01",
+     "題數": 5
+    },
+    "salesman": {
+     "義": "salesman.n.01",
+     "題數": 5
+    },
+    "soldier": {
+     "義": "soldier.n.01",
+     "題數": 5
+    },
+    "dentist": {
+     "義": "dentist.n.01",
+     "題數": 4
+    },
+    "freelancer": {
+     "義": "freelancer.n.01",
+     "題數": 4
+    },
+    "lawyer": {
+     "義": "lawyer.n.01",
+     "題數": 4
+    },
+    "librarian": {
+     "義": "librarian.n.01",
+     "題數": 4
+    },
+    "plumber": {
+     "義": "plumber.n.01",
+     "題數": 4
+    },
+    "waitress": {
+     "義": "waitress.n.01",
+     "題數": 4
+    },
+    "captain": {
+     "義": "captain.n.01",
+     "題數": 3
+    },
+    "freelance": {
+     "義": "freelancer.n.01",
+     "題數": 3
+    },
+    "officer": {
+     "義": "military_officer.n.01",
+     "題數": 3
+    },
+    "pilot": {
+     "義": "pilot.n.01",
+     "題數": 3
+    },
+    "saleswoman": {
+     "義": "salesgirl.n.01",
+     "題數": 3
+    },
+    "volunteer": {
+     "義": "volunteer.n.01",
+     "題數": 3
+    },
+    "assistant": {
+     "義": "assistant.n.01",
+     "題數": 2
+    },
+    "attendant": {
+     "義": "attendant.n.01",
+     "題數": 2
+    },
+    "beautician": {
+     "義": "beautician.n.01",
+     "題數": 2
+    },
+    "blacksmith": {
+     "義": "blacksmith.n.01",
+     "題數": 2
+    },
+    "carpenter": {
+     "義": "carpenter.n.01",
+     "題數": 2
+    },
+    "cook": {
+     "義": "cook.n.01",
+     "題數": 2
+    },
+    "cowboy": {
+     "義": "cowboy.n.01",
+     "題數": 2
+    },
+    "instructor": {
+     "義": "teacher.n.01",
+     "題數": 2
+    },
+    "intern": {
+     "義": "intern.n.01",
+     "題數": 2
+    },
+    "lovely": {
+     "義": "cover_girl.n.01",
+     "題數": 2
+    },
+    "nurse": {
+     "義": "nurse.n.01",
+     "題數": 2
+    },
+    "official": {
+     "義": "official.n.01",
+     "題數": 2
+    },
+    "porter": {
+     "義": "porter.n.01",
+     "題數": 2
+    },
+    "sailor": {
+     "義": "sailor.n.01",
+     "題數": 2
+    },
+    "sawyer": {
+     "義": "sawyer.n.01",
+     "題數": 2
+    },
+    "bartender": {
+     "義": "bartender.n.01",
+     "題數": 1
+    },
+    "bridesmaid": {
+     "義": "bridesmaid.n.01",
+     "題數": 1
+    },
+    "bunny": {
+     "義": "bunny.n.01",
+     "題數": 1
+    },
+    "cannoneer": {
+     "義": "artilleryman.n.01",
+     "題數": 1
+    },
+    "construction_worker": {
+     "義": "construction_worker.n.01",
+     "題數": 1
+    },
+    "cowgirl": {
+     "義": "cowgirl.n.01",
+     "題數": 1
+    },
+    "craftsman": {
+     "義": "craftsman.n.01",
+     "題數": 1
+    },
+    "cutter": {
+     "義": "stonecutter.n.01",
+     "題數": 1
+    },
+    "dermatologist": {
+     "義": "dermatologist.n.01",
+     "題數": 1
+    },
+    "doc": {
+     "義": "doctor.n.01",
+     "題數": 1
+    },
+    "electrician": {
+     "義": "electrician.n.01",
+     "題數": 1
+    },
+    "farmhand": {
+     "義": "farmhand.n.01",
+     "題數": 1
+    },
+    "fisher": {
+     "義": "fisherman.n.01",
+     "題數": 1
+    },
+    "gunner": {
+     "義": "artilleryman.n.01",
+     "題數": 1
+    },
+    "gynecologist": {
+     "義": "gynecologist.n.01",
+     "題數": 1
+    },
+    "hairstylist": {
+     "義": "hairdresser.n.01",
+     "題數": 1
+    },
+    "hakeem": {
+     "義": "hakim.n.02",
+     "題數": 1
+    },
+    "hanger": {
+     "義": "hanger.n.01",
+     "題數": 1
+    },
+    "hard_hat": {
+     "義": "construction_worker.n.01",
+     "題數": 1
+    },
+    "helper": {
+     "義": "assistant.n.01",
+     "題數": 1
+    },
+    "judge": {
+     "義": "judge.n.01",
+     "題數": 1
+    },
+    "lamplighter": {
+     "義": "lamplighter.n.01",
+     "題數": 1
+    },
+    "logger": {
+     "義": "lumberman.n.01",
+     "題數": 1
+    },
+    "lumberjack": {
+     "義": "lumberman.n.01",
+     "題數": 1
+    },
+    "mailman": {
+     "義": "mailman.n.01",
+     "題數": 1
+    },
+    "mate": {
+     "義": "mate.n.01",
+     "題數": 1
+    },
+    "miner": {
+     "義": "miner.n.01",
+     "題數": 1
+    },
+    "mover": {
+     "義": "mover.n.01",
+     "題數": 1
+    },
+    "professor": {
+     "義": "professor.n.01",
+     "題數": 1
+    },
+    "psychiatrist": {
+     "義": "psychiatrist.n.01",
+     "題數": 1
+    },
+    "receptionist": {
+     "義": "receptionist.n.01",
+     "題數": 1
+    },
+    "roofer": {
+     "義": "roofer.n.01",
+     "題數": 1
+    },
+    "roper": {
+     "義": "roper.n.01",
+     "題數": 1
+    },
+    "router": {
+     "義": "router.n.01",
+     "題數": 1
+    },
+    "salesperson": {
+     "義": "salesperson.n.01",
+     "題數": 1
+    },
+    "server": {
+     "義": "waiter.n.01",
+     "題數": 1
+    },
+    "setter": {
+     "義": "compositor.n.01",
+     "題數": 1
+    },
+    "shrink": {
+     "義": "psychiatrist.n.01",
+     "題數": 1
+    },
+    "staff_member": {
+     "義": "staff_member.n.01",
+     "題數": 1
+    },
+    "stuffer": {
+     "義": "taxidermist.n.01",
+     "題數": 1
+    },
+    "technician": {
+     "義": "technician.n.01",
+     "題數": 1
+    },
+    "thrower": {
+     "義": "throwster.n.01",
+     "題數": 1
+    },
+    "tracker": {
+     "義": "tracker.n.01",
+     "題數": 1
+    },
+    "veteran": {
+     "義": "veteran.n.01",
+     "題數": 1
+    },
+    "veterinarian": {
+     "義": "veterinarian.n.01",
+     "題數": 1
+    },
+    "woodworker": {
+     "義": "woodworker.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "樂手": {
+   "en": [
+    "musician",
+    "player",
+    "performer"
+   ],
+   "上": "職業",
+   "成員數": 12,
+   "成員": {
+    "singer": {
+     "義": "singer.n.01",
+     "題數": 6
+    },
+    "drummer": {
+     "義": "drummer.n.01",
+     "題數": 3
+    },
+    "conductor": {
+     "義": "conductor.n.01",
+     "題數": 2
+    },
+    "harper": {
+     "義": "harpist.n.01",
+     "題數": 2
+    },
+    "piper": {
+     "義": "piper.n.01",
+     "題數": 2
+    },
+    "alto": {
+     "義": "alto.n.01",
+     "題數": 1
+    },
+    "cellist": {
+     "義": "cellist.n.01",
+     "題數": 1
+    },
+    "composer": {
+     "義": "composer.n.01",
+     "題數": 1
+    },
+    "pianist": {
+     "義": "pianist.n.01",
+     "題數": 1
+    },
+    "trombone_player": {
+     "義": "trombonist.n.01",
+     "題數": 1
+    },
+    "trumpeter": {
+     "義": "trumpeter.n.01",
+     "題數": 1
+    },
+    "violinist": {
+     "義": "violinist.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "親屬": {
+   "en": [
+    "relative",
+    "family member",
+    "family"
+   ],
+   "上": "人",
+   "成員數": 45,
+   "成員": {
+    "brother": {
+     "義": "brother.n.01",
+     "題數": 151
+    },
+    "sister": {
+     "義": "sister.n.01",
+     "題數": 121
+    },
+    "mother": {
+     "義": "mother.n.01",
+     "題數": 84
+    },
+    "parent": {
+     "義": "parent.n.01",
+     "題數": 68
+    },
+    "mom": {
+     "義": "ma.n.01",
+     "題數": 57
+    },
+    "father": {
+     "義": "father.n.01",
+     "題數": 50
+    },
+    "son": {
+     "義": "son.n.01",
+     "題數": 46
+    },
+    "dad": {
+     "義": "dad.n.01",
+     "題數": 38
+    },
+    "daughter": {
+     "義": "daughter.n.01",
+     "題數": 33
+    },
+    "baby": {
+     "義": "baby.n.01",
+     "題數": 29
+    },
+    "sibling": {
+     "義": "sibling.n.01",
+     "題數": 27
+    },
+    "wife": {
+     "義": "wife.n.01",
+     "題數": 25
+    },
+    "husband": {
+     "義": "husband.n.01",
+     "題數": 23
+    },
+    "cousin": {
+     "義": "cousin.n.01",
+     "題數": 19
+    },
+    "aunt": {
+     "義": "aunt.n.01",
+     "題數": 18
+    },
+    "uncle": {
+     "義": "uncle.n.01",
+     "題數": 17
+    },
+    "grandmother": {
+     "義": "grandma.n.01",
+     "題數": 16
+    },
+    "grandma": {
+     "義": "grandma.n.01",
+     "題數": 12
+    },
+    "grandchild": {
+     "義": "grandchild.n.01",
+     "題數": 8
+    },
+    "grandparent": {
+     "義": "grandparent.n.01",
+     "題數": 8
+    },
+    "grandfather": {
+     "義": "grandfather.n.01",
+     "題數": 6
+    },
+    "partner": {
+     "義": "spouse.n.01",
+     "題數": 6
+    },
+    "twin": {
+     "義": "twin.n.01",
+     "題數": 5
+    },
+    "grandpa": {
+     "義": "grandfather.n.01",
+     "題數": 4
+    },
+    "nephew": {
+     "義": "nephew.n.01",
+     "題數": 4
+    },
+    "niece": {
+     "義": "niece.n.01",
+     "題數": 4
+    },
+    "granddaughter": {
+     "義": "granddaughter.n.01",
+     "題數": 3
+    },
+    "little_sister": {
+     "義": "little_sister.n.01",
+     "題數": 3
+    },
+    "eldest": {
+     "義": "firstborn.n.01",
+     "題數": 2
+    },
+    "grandson": {
+     "義": "grandson.n.01",
+     "題數": 2
+    },
+    "granny": {
+     "義": "grandma.n.01",
+     "題數": 2
+    },
+    "auntie": {
+     "義": "aunt.n.01",
+     "題數": 1
+    },
+    "bride": {
+     "義": "bride.n.01",
+     "題數": 1
+    },
+    "first_cousin": {
+     "義": "cousin.n.01",
+     "題數": 1
+    },
+    "housewife": {
+     "義": "housewife.n.01",
+     "題數": 1
+    },
+    "little_brother": {
+     "義": "little_brother.n.01",
+     "題數": 1
+    },
+    "mama": {
+     "義": "ma.n.01",
+     "題數": 1
+    },
+    "married_man": {
+     "義": "husband.n.01",
+     "題數": 1
+    },
+    "married_woman": {
+     "義": "wife.n.01",
+     "題數": 1
+    },
+    "mater": {
+     "義": "mater.n.01",
+     "題數": 1
+    },
+    "newborn": {
+     "義": "neonate.n.01",
+     "題數": 1
+    },
+    "papa": {
+     "義": "dad.n.01",
+     "題數": 1
+    },
+    "pop": {
+     "義": "dad.n.01",
+     "題數": 1
+    },
+    "simeon": {
+     "義": "simeon.n.01",
+     "題數": 1
+    },
+    "spouse": {
+     "義": "spouse.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "小孩": {
+   "en": [
+    "child",
+    "kid",
+    "children"
+   ],
+   "上": "人",
+   "成員數": 10,
+   "成員": {
+    "son": {
+     "義": "son.n.01",
+     "題數": 46
+    },
+    "daughter": {
+     "義": "daughter.n.01",
+     "題數": 33
+    },
+    "baby": {
+     "義": "baby.n.01",
+     "題數": 29
+    },
+    "kindergartner": {
+     "義": "preschooler.n.01",
+     "題數": 3
+    },
+    "toddler": {
+     "義": "toddler.n.01",
+     "題數": 3
+    },
+    "teenager": {
+     "義": "adolescent.n.01",
+     "題數": 2
+    },
+    "juvenile": {
+     "義": "juvenile.n.01",
+     "題數": 1
+    },
+    "kiddy": {
+     "義": "kiddy.n.01",
+     "題數": 1
+    },
+    "kindergartener": {
+     "義": "preschooler.n.01",
+     "題數": 1
+    },
+    "newborn": {
+     "義": "neonate.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "動物": {
+   "en": [
+    "animal",
+    "creature",
+    "pet"
+   ],
+   "上": null,
+   "成員數": 232,
+   "成員": {
+    "dog": {
+     "義": "dog.n.01",
+     "題數": 168
+    },
+    "fish": {
+     "義": "fish.n.01",
+     "題數": 87
+    },
+    "cat": {
+     "義": "cat.n.01",
+     "題數": 74
+    },
+    "bird": {
+     "義": "bird.n.01",
+     "題數": 41
+    },
+    "female": {
+     "義": "female.n.01",
+     "題數": 38
+    },
+    "cow": {
+     "義": "cow.n.01",
+     "題數": 37
+    },
+    "cows": {
+     "義": "cattle.n.01",
+     "題數": 32
+    },
+    "male": {
+     "義": "male.n.01",
+     "題數": 29
+    },
+    "beef": {
+     "義": "beef.n.01",
+     "題數": 19
+    },
+    "duck": {
+     "義": "duck.n.01",
+     "題數": 19
+    },
+    "horse": {
+     "義": "horse.n.01",
+     "題數": 17
+    },
+    "pig": {
+     "義": "hog.n.03",
+     "題數": 17
+    },
+    "rabbit": {
+     "義": "rabbit.n.01",
+     "題數": 17
+    },
+    "goat": {
+     "義": "goat.n.01",
+     "題數": 16
+    },
+    "piggy": {
+     "義": "piglet.n.01",
+     "題數": 16
+    },
+    "snake": {
+     "義": "snake.n.01",
+     "題數": 16
+    },
+    "frog": {
+     "義": "frog.n.01",
+     "題數": 15
+    },
+    "sheep": {
+     "義": "sheep.n.01",
+     "題數": 15
+    },
+    "giant": {
+     "義": "giant.n.01",
+     "題數": 14
+    },
+    "kitten": {
+     "義": "kitten.n.01",
+     "題數": 14
+    },
+    "shark": {
+     "義": "shark.n.01",
+     "題數": 13
+    },
+    "goldfish": {
+     "義": "goldfish.n.01",
+     "題數": 12
+    },
+    "elephant": {
+     "義": "elephant.n.01",
+     "題數": 11
+    },
+    "hen": {
+     "義": "hen.n.01",
+     "題數": 11
+    },
+    "spider": {
+     "義": "spider.n.01",
+     "題數": 11
+    },
+    "squirrel": {
+     "義": "squirrel.n.01",
+     "題數": 11
+    },
+    "ant": {
+     "義": "ant.n.01",
+     "題數": 10
+    },
+    "lion": {
+     "義": "lion.n.01",
+     "題數": 9
+    },
+    "cattle": {
+     "義": "cattle.n.01",
+     "題數": 8
+    },
+    "insect": {
+     "義": "insect.n.01",
+     "題數": 8
+    },
+    "parrot": {
+     "義": "parrot.n.01",
+     "題數": 8
+    },
+    "rooster": {
+     "義": "cock.n.04",
+     "題數": 8
+    },
+    "butterfly": {
+     "義": "butterfly.n.01",
+     "題數": 7
+    },
+    "guppy": {
+     "義": "guppy.n.01",
+     "題數": 7
+    },
+    "lizard": {
+     "義": "lizard.n.01",
+     "題數": 7
+    },
+    "molly": {
+     "義": "mollie.n.01",
+     "題數": 7
+    },
+    "poodle": {
+     "義": "poodle.n.01",
+     "題數": 7
+    },
+    "bug": {
+     "義": "bug.n.01",
+     "題數": 6
+    },
+    "gecko": {
+     "義": "gecko.n.01",
+     "題數": 6
+    },
+    "monkey": {
+     "義": "monkey.n.01",
+     "題數": 6
+    },
+    "salmon": {
+     "義": "salmon.n.01",
+     "題數": 6
+    },
+    "worm": {
+     "義": "worm.n.01",
+     "題數": 6
+    },
+    "bear": {
+     "義": "bear.n.01",
+     "題數": 5
+    },
+    "crab": {
+     "義": "crab.n.01",
+     "題數": 5
+    },
+    "dolphin": {
+     "義": "dolphinfish.n.02",
+     "題數": 5
+    },
+    "flea": {
+     "義": "flea.n.01",
+     "題數": 5
+    },
+    "fox": {
+     "義": "fox.n.01",
+     "題數": 5
+    },
+    "giraffe": {
+     "義": "giraffe.n.01",
+     "題數": 5
+    },
+    "goose": {
+     "義": "goose.n.01",
+     "題數": 5
+    },
+    "oyster": {
+     "義": "oyster.n.01",
+     "題數": 5
+    },
+    "robin": {
+     "義": "robin.n.01",
+     "題數": 5
+    },
+    "zebra": {
+     "義": "zebra.n.01",
+     "題數": 5
+    },
+    "bee": {
+     "義": "bee.n.01",
+     "題數": 4
+    },
+    "cricket": {
+     "義": "cricket.n.01",
+     "題數": 4
+    },
+    "deer": {
+     "義": "deer.n.01",
+     "題數": 4
+    },
+    "eagle": {
+     "義": "eagle.n.01",
+     "題數": 4
+    },
+    "human": {
+     "義": "homo.n.02",
+     "題數": 4
+    },
+    "humans": {
+     "義": "world.n.08",
+     "題數": 4
+    },
+    "penguin": {
+     "義": "penguin.n.01",
+     "題數": 4
+    },
+    "rhino": {
+     "義": "rhinoceros.n.01",
+     "題數": 4
+    },
+    "toad": {
+     "義": "frog.n.01",
+     "題數": 4
+    },
+    "turkey": {
+     "義": "turkey.n.01",
+     "題數": 4
+    },
+    "bull": {
+     "義": "bull.n.01",
+     "題數": 3
+    },
+    "camel": {
+     "義": "camel.n.01",
+     "題數": 3
+    },
+    "caterpillar": {
+     "義": "caterpillar.n.01",
+     "題數": 3
+    },
+    "dinosaur": {
+     "義": "dinosaur.n.01",
+     "題數": 3
+    },
+    "falcon": {
+     "義": "falcon.n.01",
+     "題數": 3
+    },
+    "fly": {
+     "義": "fly.n.01",
+     "題數": 3
+    },
+    "gorilla": {
+     "義": "gorilla.n.01",
+     "題數": 3
+    },
+    "hare": {
+     "義": "hare.n.01",
+     "題數": 3
+    },
+    "hawk": {
+     "義": "hawk.n.01",
+     "題數": 3
+    },
+    "kangaroo": {
+     "義": "kangaroo.n.01",
+     "題數": 3
+    },
+    "koala": {
+     "義": "koala.n.01",
+     "題數": 3
+    },
+    "mosquito": {
+     "義": "mosquito.n.01",
+     "題數": 3
+    },
+    "panda": {
+     "義": "giant_panda.n.01",
+     "題數": 3
+    },
+    "parakeet": {
+     "義": "parakeet.n.01",
+     "題數": 3
+    },
+    "pelican": {
+     "義": "pelican.n.01",
+     "題數": 3
+    },
+    "piglet": {
+     "義": "piglet.n.01",
+     "題數": 3
+    },
+    "rat": {
+     "義": "rat.n.01",
+     "題數": 3
+    },
+    "retriever": {
+     "義": "retriever.n.01",
+     "題數": 3
+    },
+    "snail": {
+     "義": "snail.n.01",
+     "題數": 3
+    },
+    "tadpole": {
+     "義": "tadpole.n.01",
+     "題數": 3
+    },
+    "angelfish": {
+     "義": "angelfish.n.01",
+     "題數": 2
+    },
+    "bat": {
+     "義": "bat.n.01",
+     "題數": 2
+    },
+    "beetle": {
+     "義": "beetle.n.01",
+     "題數": 2
+    },
+    "blue_jay": {
+     "義": "blue_jay.n.01",
+     "題數": 2
+    },
+    "bluebird": {
+     "義": "fairy_bluebird.n.01",
+     "題數": 2
+    },
+    "border_collie": {
+     "義": "border_collie.n.01",
+     "題數": 2
+    },
+    "cheetah": {
+     "義": "cheetah.n.01",
+     "題數": 2
+    },
+    "chick": {
+     "義": "chick.n.01",
+     "題數": 2
+    },
+    "collie": {
+     "義": "collie.n.01",
+     "題數": 2
+    },
+    "conch": {
+     "義": "conch.n.01",
+     "題數": 2
+    },
+    "cougar": {
+     "義": "cougar.n.01",
+     "題數": 2
+    },
+    "crow": {
+     "義": "crow.n.01",
+     "題數": 2
+    },
+    "dachshund": {
+     "義": "dachshund.n.01",
+     "題數": 2
+    },
+    "feeder": {
+     "義": "feeder.n.01",
+     "題數": 2
+    },
+    "firefly": {
+     "義": "firefly.n.01",
+     "題數": 2
+    },
+    "hamster": {
+     "義": "hamster.n.01",
+     "題數": 2
+    },
+    "hyena": {
+     "義": "hyena.n.01",
+     "題數": 2
+    },
+    "jaguar": {
+     "義": "jaguar.n.01",
+     "題數": 2
+    },
+    "ladybug": {
+     "義": "ladybug.n.01",
+     "題數": 2
+    },
+    "lamb": {
+     "義": "lamb.n.01",
+     "題數": 2
+    },
+    "lioness": {
+     "義": "lioness.n.01",
+     "題數": 2
+    },
+    "llama": {
+     "義": "llama.n.01",
+     "題數": 2
+    },
+    "minnow": {
+     "義": "minnow.n.01",
+     "題數": 2
+    },
+    "owl": {
+     "義": "owl.n.01",
+     "題數": 2
+    },
+    "peregrine": {
+     "義": "peregrine.n.01",
+     "題數": 2
+    },
+    "peregrine_falcon": {
+     "義": "peregrine.n.01",
+     "題數": 2
+    },
+    "pigeon": {
+     "義": "pigeon.n.01",
+     "題數": 2
+    },
+    "pup": {
+     "義": "pup.n.01",
+     "題數": 2
+    },
+    "python": {
+     "義": "python.n.01",
+     "題數": 2
+    },
+    "queen": {
+     "義": "queen.n.01",
+     "題數": 2
+    },
+    "tarantula": {
+     "義": "european_wolf_spider.n.01",
+     "題數": 2
+    },
+    "terrier": {
+     "義": "terrier.n.01",
+     "題數": 2
+    },
+    "tiger_shark": {
+     "義": "tiger_shark.n.01",
+     "題數": 2
+    },
+    "wolf": {
+     "義": "wolf.n.01",
+     "題數": 2
+    },
+    "anaconda": {
+     "義": "anaconda.n.01",
+     "題數": 1
+    },
+    "andrena": {
+     "義": "andrena.n.01",
+     "題數": 1
+    },
+    "antelope": {
+     "義": "antelope.n.01",
+     "題數": 1
+    },
+    "arctic_fox": {
+     "義": "arctic_fox.n.01",
+     "題數": 1
+    },
+    "bald_eagle": {
+     "義": "bald_eagle.n.01",
+     "題數": 1
+    },
+    "beagle": {
+     "義": "beagle.n.01",
+     "題數": 1
+    },
+    "beast": {
+     "義": "animal.n.01",
+     "題數": 1
+    },
+    "bedbug": {
+     "義": "bedbug.n.01",
+     "題數": 1
+    },
+    "bee_eater": {
+     "義": "bee_eater.n.01",
+     "題數": 1
+    },
+    "big_cat": {
+     "義": "big_cat.n.01",
+     "題數": 1
+    },
+    "black_bear": {
+     "義": "asiatic_black_bear.n.01",
+     "題數": 1
+    },
+    "black_cat": {
+     "義": "fisher.n.02",
+     "題數": 1
+    },
+    "black_duck": {
+     "義": "black_duck.n.01",
+     "題數": 1
+    },
+    "blackbird": {
+     "義": "new_world_blackbird.n.01",
+     "題數": 1
+    },
+    "bluegill": {
+     "義": "bluegill.n.01",
+     "題數": 1
+    },
+    "boar": {
+     "義": "wild_boar.n.01",
+     "題數": 1
+    },
+    "brant": {
+     "義": "brant.n.01",
+     "題數": 1
+    },
+    "brent": {
+     "義": "brant.n.01",
+     "題數": 1
+    },
+    "bronco": {
+     "義": "bronco.n.01",
+     "題數": 1
+    },
+    "brown_bear": {
+     "義": "brown_bear.n.01",
+     "題數": 1
+    },
+    "buffalo": {
+     "義": "american_bison.n.01",
+     "題數": 1
+    },
+    "bulldog": {
+     "義": "bulldog.n.01",
+     "題數": 1
+    },
+    "calf": {
+     "義": "calf.n.01",
+     "題數": 1
+    },
+    "centipede": {
+     "義": "centipede.n.01",
+     "題數": 1
+    },
+    "charger": {
+     "義": "charger.n.01",
+     "題數": 1
+    },
+    "chimp": {
+     "義": "chimpanzee.n.01",
+     "題數": 1
+    },
+    "chipmunk": {
+     "義": "chipmunk.n.01",
+     "題數": 1
+    },
+    "clam": {
+     "義": "clam.n.01",
+     "題數": 1
+    },
+    "cockatiel": {
+     "義": "cockateel.n.01",
+     "題數": 1
+    },
+    "colt": {
+     "義": "colt.n.01",
+     "題數": 1
+    },
+    "coyote": {
+     "義": "coyote.n.01",
+     "題數": 1
+    },
+    "dairy_cow": {
+     "義": "dairy_cattle.n.01",
+     "題數": 1
+    },
+    "doberman": {
+     "義": "doberman.n.01",
+     "題數": 1
+    },
+    "dove": {
+     "義": "dove.n.01",
+     "題數": 1
+    },
+    "elk": {
+     "義": "elk.n.01",
+     "題數": 1
+    },
+    "ferret": {
+     "義": "black-footed_ferret.n.01",
+     "題數": 1
+    },
+    "finch": {
+     "義": "finch.n.01",
+     "題數": 1
+    },
+    "flamingo": {
+     "義": "flamingo.n.01",
+     "題數": 1
+    },
+    "french_bulldog": {
+     "義": "french_bulldog.n.01",
+     "題數": 1
+    },
+    "gazelle": {
+     "義": "gazelle.n.01",
+     "題數": 1
+    },
+    "gerbil": {
+     "義": "gerbil.n.01",
+     "題數": 1
+    },
+    "german_shepherd": {
+     "義": "german_shepherd.n.01",
+     "題數": 1
+    },
+    "golden_retriever": {
+     "義": "golden_retriever.n.01",
+     "題數": 1
+    },
+    "grasshopper": {
+     "義": "grasshopper.n.01",
+     "題數": 1
+    },
+    "great_dane": {
+     "義": "great_dane.n.01",
+     "題數": 1
+    },
+    "great_white_shark": {
+     "義": "great_white_shark.n.01",
+     "題數": 1
+    },
+    "green_turtle": {
+     "義": "green_turtle.n.01",
+     "題數": 1
+    },
+    "hammerhead_shark": {
+     "義": "hammerhead.n.03",
+     "題數": 1
+    },
+    "hatchling": {
+     "義": "hatchling.n.01",
+     "題數": 1
+    },
+    "hawksbill": {
+     "義": "hawksbill_turtle.n.01",
+     "題數": 1
+    },
+    "hawksbill_turtle": {
+     "義": "hawksbill_turtle.n.01",
+     "題數": 1
+    },
+    "hedgehog": {
+     "義": "porcupine.n.01",
+     "題數": 1
+    },
+    "hermit_crab": {
+     "義": "hermit_crab.n.01",
+     "題數": 1
+    },
+    "hippopotamus": {
+     "義": "hippopotamus.n.01",
+     "題數": 1
+    },
+    "hornet": {
+     "義": "hornet.n.01",
+     "題數": 1
+    },
+    "hummingbird": {
+     "義": "hummingbird.n.01",
+     "題數": 1
+    },
+    "husky": {
+     "義": "eskimo_dog.n.01",
+     "題數": 1
+    },
+    "iguana": {
+     "義": "common_iguana.n.01",
+     "題數": 1
+    },
+    "jellyfish": {
+     "義": "portuguese_man-of-war.n.01",
+     "題數": 1
+    },
+    "kingfisher": {
+     "義": "kingfisher.n.01",
+     "題數": 1
+    },
+    "koala_bear": {
+     "義": "koala.n.01",
+     "題數": 1
+    },
+    "larva": {
+     "義": "larva.n.01",
+     "題數": 1
+    },
+    "leech": {
+     "義": "leech.n.01",
+     "題數": 1
+    },
+    "lion_cub": {
+     "義": "lion_cub.n.01",
+     "題數": 1
+    },
+    "livestock": {
+     "義": "livestock.n.01",
+     "題數": 1
+    },
+    "louse": {
+     "義": "louse.n.01",
+     "題數": 1
+    },
+    "maggot": {
+     "義": "maggot.n.01",
+     "題數": 1
+    },
+    "magpie": {
+     "義": "magpie.n.01",
+     "題數": 1
+    },
+    "malaria_mosquito": {
+     "義": "malarial_mosquito.n.01",
+     "題數": 1
+    },
+    "mallard": {
+     "義": "mallard.n.01",
+     "題數": 1
+    },
+    "meerkat": {
+     "義": "meerkat.n.01",
+     "題數": 1
+    },
+    "mouse": {
+     "義": "mouse.n.01",
+     "題數": 1
+    },
+    "milk_cow": {
+     "義": "dairy_cattle.n.01",
+     "題數": 1
+    },
+    "millipede": {
+     "義": "millipede.n.01",
+     "題數": 1
+    },
+    "miniature_poodle": {
+     "義": "miniature_poodle.n.01",
+     "題數": 1
+    },
+    "moose": {
+     "義": "elk.n.01",
+     "題數": 1
+    },
+    "moray": {
+     "義": "moray.n.01",
+     "題數": 1
+    },
+    "moray_eel": {
+     "義": "moray.n.01",
+     "題數": 1
+    },
+    "muscovy_duck": {
+     "義": "muscovy_duck.n.01",
+     "題數": 1
+    },
+    "mustang": {
+     "義": "mustang.n.01",
+     "題數": 1
+    },
+    "pachyderm": {
+     "義": "pachyderm.n.01",
+     "題數": 1
+    },
+    "persian_cat": {
+     "義": "persian_cat.n.01",
+     "題數": 1
+    },
+    "polar_bear": {
+     "義": "ice_bear.n.01",
+     "題數": 1
+    },
+    "pollywog": {
+     "義": "tadpole.n.01",
+     "題數": 1
+    },
+    "pony": {
+     "義": "pony.n.01",
+     "題數": 1
+    },
+    "poultry": {
+     "義": "domestic_fowl.n.01",
+     "題數": 1
+    },
+    "pug": {
+     "義": "pug.n.01",
+     "題數": 1
+    },
+    "puppy": {
+     "義": "puppy.n.01",
+     "題數": 1
+    },
+    "queen_bee": {
+     "義": "queen_bee.n.01",
+     "題數": 1
+    },
+    "raptor": {
+     "義": "bird_of_prey.n.01",
+     "題數": 1
+    },
+    "rattlesnake": {
+     "義": "rattlesnake.n.01",
+     "題數": 1
+    },
+    "red_deer": {
+     "義": "red_deer.n.01",
+     "題數": 1
+    },
+    "reindeer": {
+     "義": "caribou.n.01",
+     "題數": 1
+    },
+    "reptile": {
+     "義": "reptile.n.01",
+     "題數": 1
+    },
+    "rhode_island_red": {
+     "義": "rhode_island_red.n.01",
+     "題數": 1
+    },
+    "rodent": {
+     "義": "rodent.n.01",
+     "題數": 1
+    },
+    "rottweiler": {
+     "義": "rottweiler.n.01",
+     "題數": 1
+    },
+    "sand_dollar": {
+     "義": "sand_dollar.n.01",
+     "題數": 1
+    },
+    "schnauzer": {
+     "義": "schnauzer.n.01",
+     "題數": 1
+    },
+    "seagull": {
+     "義": "gull.n.02",
+     "題數": 1
+    },
+    "sheepdog": {
+     "義": "shepherd_dog.n.01",
+     "題數": 1
+    },
+    "sparrow": {
+     "義": "sparrow.n.01",
+     "題數": 1
+    },
+    "standard_poodle": {
+     "義": "standard_poodle.n.01",
+     "題數": 1
+    },
+    "starfish": {
+     "義": "starfish.n.01",
+     "題數": 1
+    },
+    "stingray": {
+     "義": "stingray.n.01",
+     "題數": 1
+    },
+    "swan": {
+     "義": "swan.n.01",
+     "題數": 1
+    },
+    "swordtail": {
+     "義": "swordtail.n.01",
+     "題數": 1
+    },
+    "tetra": {
+     "義": "tetra.n.01",
+     "題數": 1
+    },
+    "toy_poodle": {
+     "義": "toy_poodle.n.01",
+     "題數": 1
+    },
+    "vampire_bat": {
+     "義": "vampire_bat.n.01",
+     "題數": 1
+    },
+    "warthog": {
+     "義": "warthog.n.01",
+     "題數": 1
+    },
+    "weevil": {
+     "義": "weevil.n.01",
+     "題數": 1
+    },
+    "western_rattlesnake": {
+     "義": "prairie_rattlesnake.n.01",
+     "題數": 1
+    },
+    "wild_dog": {
+     "義": "wild_dog.n.01",
+     "題數": 1
+    },
+    "wombat": {
+     "義": "wombat.n.01",
+     "題數": 1
+    },
+    "young": {
+     "義": "young.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "鳥": {
+   "en": [
+    "bird"
+   ],
+   "上": "動物",
+   "成員數": 42,
+   "成員": {
+    "duck": {
+     "義": "duck.n.01",
+     "題數": 19
+    },
+    "hen": {
+     "義": "hen.n.01",
+     "題數": 11
+    },
+    "parrot": {
+     "義": "parrot.n.01",
+     "題數": 8
+    },
+    "rooster": {
+     "義": "cock.n.04",
+     "題數": 8
+    },
+    "goose": {
+     "義": "goose.n.01",
+     "題數": 5
+    },
+    "robin": {
+     "義": "robin.n.01",
+     "題數": 5
+    },
+    "eagle": {
+     "義": "eagle.n.01",
+     "題數": 4
+    },
+    "penguin": {
+     "義": "penguin.n.01",
+     "題數": 4
+    },
+    "turkey": {
+     "義": "turkey.n.01",
+     "題數": 4
+    },
+    "falcon": {
+     "義": "falcon.n.01",
+     "題數": 3
+    },
+    "hawk": {
+     "義": "hawk.n.01",
+     "題數": 3
+    },
+    "parakeet": {
+     "義": "parakeet.n.01",
+     "題數": 3
+    },
+    "pelican": {
+     "義": "pelican.n.01",
+     "題數": 3
+    },
+    "blue_jay": {
+     "義": "blue_jay.n.01",
+     "題數": 2
+    },
+    "bluebird": {
+     "義": "fairy_bluebird.n.01",
+     "題數": 2
+    },
+    "chick": {
+     "義": "chick.n.01",
+     "題數": 2
+    },
+    "crow": {
+     "義": "crow.n.01",
+     "題數": 2
+    },
+    "owl": {
+     "義": "owl.n.01",
+     "題數": 2
+    },
+    "peregrine": {
+     "義": "peregrine.n.01",
+     "題數": 2
+    },
+    "peregrine_falcon": {
+     "義": "peregrine.n.01",
+     "題數": 2
+    },
+    "pigeon": {
+     "義": "pigeon.n.01",
+     "題數": 2
+    },
+    "bald_eagle": {
+     "義": "bald_eagle.n.01",
+     "題數": 1
+    },
+    "bee_eater": {
+     "義": "bee_eater.n.01",
+     "題數": 1
+    },
+    "black_duck": {
+     "義": "black_duck.n.01",
+     "題數": 1
+    },
+    "blackbird": {
+     "義": "new_world_blackbird.n.01",
+     "題數": 1
+    },
+    "brant": {
+     "義": "brant.n.01",
+     "題數": 1
+    },
+    "brent": {
+     "義": "brant.n.01",
+     "題數": 1
+    },
+    "cockatiel": {
+     "義": "cockateel.n.01",
+     "題數": 1
+    },
+    "dove": {
+     "義": "dove.n.01",
+     "題數": 1
+    },
+    "finch": {
+     "義": "finch.n.01",
+     "題數": 1
+    },
+    "flamingo": {
+     "義": "flamingo.n.01",
+     "題數": 1
+    },
+    "hummingbird": {
+     "義": "hummingbird.n.01",
+     "題數": 1
+    },
+    "kingfisher": {
+     "義": "kingfisher.n.01",
+     "題數": 1
+    },
+    "magpie": {
+     "義": "magpie.n.01",
+     "題數": 1
+    },
+    "mallard": {
+     "義": "mallard.n.01",
+     "題數": 1
+    },
+    "muscovy_duck": {
+     "義": "muscovy_duck.n.01",
+     "題數": 1
+    },
+    "poultry": {
+     "義": "domestic_fowl.n.01",
+     "題數": 1
+    },
+    "raptor": {
+     "義": "bird_of_prey.n.01",
+     "題數": 1
+    },
+    "rhode_island_red": {
+     "義": "rhode_island_red.n.01",
+     "題數": 1
+    },
+    "seagull": {
+     "義": "gull.n.02",
+     "題數": 1
+    },
+    "sparrow": {
+     "義": "sparrow.n.01",
+     "題數": 1
+    },
+    "swan": {
+     "義": "swan.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "魚": {
+   "en": [
+    "fish"
+   ],
+   "上": "動物",
+   "成員數": 17,
+   "成員": {
+    "shark": {
+     "義": "shark.n.01",
+     "題數": 13
+    },
+    "goldfish": {
+     "義": "goldfish.n.01",
+     "題數": 12
+    },
+    "guppy": {
+     "義": "guppy.n.01",
+     "題數": 7
+    },
+    "molly": {
+     "義": "mollie.n.01",
+     "題數": 7
+    },
+    "salmon": {
+     "義": "salmon.n.01",
+     "題數": 6
+    },
+    "dolphin": {
+     "義": "dolphinfish.n.02",
+     "題數": 5
+    },
+    "angelfish": {
+     "義": "angelfish.n.01",
+     "題數": 2
+    },
+    "minnow": {
+     "義": "minnow.n.01",
+     "題數": 2
+    },
+    "tiger_shark": {
+     "義": "tiger_shark.n.01",
+     "題數": 2
+    },
+    "bluegill": {
+     "義": "bluegill.n.01",
+     "題數": 1
+    },
+    "great_white_shark": {
+     "義": "great_white_shark.n.01",
+     "題數": 1
+    },
+    "hammerhead_shark": {
+     "義": "hammerhead.n.03",
+     "題數": 1
+    },
+    "moray": {
+     "義": "moray.n.01",
+     "題數": 1
+    },
+    "moray_eel": {
+     "義": "moray.n.01",
+     "題數": 1
+    },
+    "stingray": {
+     "義": "stingray.n.01",
+     "題數": 1
+    },
+    "swordtail": {
+     "義": "swordtail.n.01",
+     "題數": 1
+    },
+    "tetra": {
+     "義": "tetra.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "昆蟲": {
+   "en": [
+    "insect",
+    "bug"
+   ],
+   "上": "動物",
+   "成員數": 19,
+   "成員": {
+    "ant": {
+     "義": "ant.n.01",
+     "題數": 10
+    },
+    "butterfly": {
+     "義": "butterfly.n.01",
+     "題數": 7
+    },
+    "flea": {
+     "義": "flea.n.01",
+     "題數": 5
+    },
+    "bee": {
+     "義": "bee.n.01",
+     "題數": 4
+    },
+    "cricket": {
+     "義": "cricket.n.01",
+     "題數": 4
+    },
+    "fly": {
+     "義": "fly.n.01",
+     "題數": 3
+    },
+    "mosquito": {
+     "義": "mosquito.n.01",
+     "題數": 3
+    },
+    "beetle": {
+     "義": "beetle.n.01",
+     "題數": 2
+    },
+    "firefly": {
+     "義": "firefly.n.01",
+     "題數": 2
+    },
+    "ladybug": {
+     "義": "ladybug.n.01",
+     "題數": 2
+    },
+    "queen": {
+     "義": "queen.n.01",
+     "題數": 2
+    },
+    "andrena": {
+     "義": "andrena.n.01",
+     "題數": 1
+    },
+    "bedbug": {
+     "義": "bedbug.n.01",
+     "題數": 1
+    },
+    "grasshopper": {
+     "義": "grasshopper.n.01",
+     "題數": 1
+    },
+    "hornet": {
+     "義": "hornet.n.01",
+     "題數": 1
+    },
+    "louse": {
+     "義": "louse.n.01",
+     "題數": 1
+    },
+    "malaria_mosquito": {
+     "義": "malarial_mosquito.n.01",
+     "題數": 1
+    },
+    "queen_bee": {
+     "義": "queen_bee.n.01",
+     "題數": 1
+    },
+    "weevil": {
+     "義": "weevil.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "食物": {
+   "en": [
+    "food"
+   ],
+   "上": null,
+   "成員數": 312,
+   "成員": {
+    "apple": {
+     "義": "apple.n.01",
+     "題數": 136
+    },
+    "candy": {
+     "義": "candy.n.01",
+     "題數": 95
+    },
+    "orange": {
+     "義": "orange.n.01",
+     "題數": 85
+    },
+    "cookie": {
+     "義": "cookie.n.01",
+     "題數": 84
+    },
+    "eggs": {
+     "義": "egg.n.02",
+     "題數": 76
+    },
+    "chicken": {
+     "義": "chicken.n.01",
+     "題數": 73
+    },
+    "dinner": {
+     "義": "dinner.n.01",
+     "題數": 72
+    },
+    "lunch": {
+     "義": "lunch.n.01",
+     "題數": 72
+    },
+    "pizza": {
+     "義": "pizza.n.01",
+     "題數": 70
+    },
+    "chocolate": {
+     "義": "cocoa.n.01",
+     "題數": 64
+    },
+    "bread": {
+     "義": "bread.n.01",
+     "題數": 50
+    },
+    "meal": {
+     "義": "meal.n.01",
+     "題數": 50
+    },
+    "milk": {
+     "義": "milk.n.01",
+     "題數": 49
+    },
+    "sandwich": {
+     "義": "sandwich.n.01",
+     "題數": 45
+    },
+    "pie": {
+     "義": "pie.n.01",
+     "題數": 44
+    },
+    "coffee": {
+     "義": "coffee.n.01",
+     "題數": 42
+    },
+    "vegetable": {
+     "義": "vegetable.n.01",
+     "題數": 39
+    },
+    "breakfast": {
+     "義": "breakfast.n.01",
+     "題數": 36
+    },
+    "cheese": {
+     "義": "cheese.n.01",
+     "題數": 33
+    },
+    "butter": {
+     "義": "butter.n.01",
+     "題數": 31
+    },
+    "strawberry": {
+     "義": "strawberry.n.01",
+     "題數": 31
+    },
+    "juice": {
+     "義": "juice.n.01",
+     "題數": 30
+    },
+    "sugar": {
+     "義": "sugar.n.01",
+     "題數": 29
+    },
+    "snack": {
+     "義": "bite.n.04",
+     "題數": 28
+    },
+    "tomato": {
+     "義": "tomato.n.01",
+     "題數": 28
+    },
+    "cupcake": {
+     "義": "cupcake.n.01",
+     "題數": 27
+    },
+    "loaf": {
+     "義": "loaf_of_bread.n.01",
+     "題數": 26
+    },
+    "bean": {
+     "義": "bean.n.01",
+     "題數": 25
+    },
+    "flour": {
+     "義": "flour.n.01",
+     "題數": 22
+    },
+    "meat": {
+     "義": "meat.n.01",
+     "題數": 22
+    },
+    "salad": {
+     "義": "salad.n.01",
+     "題數": 22
+    },
+    "candy_bar": {
+     "義": "candy_bar.n.01",
+     "題數": 21
+    },
+    "grape": {
+     "義": "grape.n.01",
+     "題數": 20
+    },
+    "steak": {
+     "義": "steak.n.01",
+     "題數": 18
+    },
+    "potato": {
+     "義": "potato.n.01",
+     "題數": 17
+    },
+    "jelly": {
+     "義": "gelatin.n.02",
+     "題數": 16
+    },
+    "soup": {
+     "義": "soup.n.01",
+     "題數": 15
+    },
+    "lollipop": {
+     "義": "ice_lolly.n.01",
+     "題數": 14
+    },
+    "muffin": {
+     "義": "muffin.n.01",
+     "題數": 14
+    },
+    "hamburger": {
+     "義": "hamburger.n.01",
+     "題數": 13
+    },
+    "lemon": {
+     "義": "lemon.n.01",
+     "題數": 13
+    },
+    "lemonade": {
+     "義": "lemonade.n.01",
+     "題數": 13
+    },
+    "tea": {
+     "義": "tea.n.01",
+     "題數": 13
+    },
+    "berry": {
+     "義": "berry.n.01",
+     "題數": 12
+    },
+    "dessert": {
+     "義": "dessert.n.01",
+     "題數": 12
+    },
+    "donut": {
+     "義": "doughnut.n.02",
+     "題數": 12
+    },
+    "pear": {
+     "義": "pear.n.01",
+     "題數": 12
+    },
+    "chocolate_bar": {
+     "義": "chocolate_bar.n.01",
+     "題數": 11
+    },
+    "coconut": {
+     "義": "coconut.n.01",
+     "題數": 11
+    },
+    "cracker": {
+     "義": "cracker.n.01",
+     "題數": 11
+    },
+    "sauce": {
+     "義": "sauce.n.01",
+     "題數": 11
+    },
+    "cheesecake": {
+     "義": "cheesecake.n.01",
+     "題數": 10
+    },
+    "ham": {
+     "義": "ham.n.01",
+     "題數": 10
+    },
+    "ice_cream": {
+     "義": "ice_cream.n.01",
+     "題數": 10
+    },
+    "pancake": {
+     "義": "pancake.n.01",
+     "題數": 10
+    },
+    "trout": {
+     "義": "trout.n.01",
+     "題數": 10
+    },
+    "dough": {
+     "義": "dough.n.01",
+     "題數": 9
+    },
+    "jelly_bean": {
+     "義": "jelly_bean.n.01",
+     "題數": 9
+    },
+    "rice": {
+     "義": "rice.n.01",
+     "題數": 9
+    },
+    "appetizer": {
+     "義": "appetizer.n.01",
+     "題數": 8
+    },
+    "gum": {
+     "義": "chewing_gum.n.01",
+     "題數": 8
+    },
+    "pasta": {
+     "義": "pasta.n.01",
+     "題數": 8
+    },
+    "pastry": {
+     "義": "pastry.n.01",
+     "題數": 8
+    },
+    "pepperoni": {
+     "義": "pepperoni.n.01",
+     "題數": 8
+    },
+    "sausage": {
+     "義": "sausage.n.01",
+     "題數": 8
+    },
+    "apple_pie": {
+     "義": "apple_pie.n.01",
+     "題數": 7
+    },
+    "bacon": {
+     "義": "bacon.n.01",
+     "題數": 7
+    },
+    "diet": {
+     "義": "diet.n.01",
+     "題數": 7
+    },
+    "peanut_butter": {
+     "義": "peanut_butter.n.01",
+     "題數": 7
+    },
+    "avocado": {
+     "義": "avocado.n.01",
+     "題數": 6
+    },
+    "chocolate_chip_cookie": {
+     "義": "chocolate_chip_cookie.n.01",
+     "題數": 6
+    },
+    "croissant": {
+     "義": "crescent_roll.n.01",
+     "題數": 6
+    },
+    "fries": {
+     "義": "french_fries.n.01",
+     "題數": 6
+    },
+    "honey": {
+     "義": "honey.n.01",
+     "題數": 6
+    },
+    "latte": {
+     "義": "caffe_latte.n.01",
+     "題數": 6
+    },
+    "omelet": {
+     "義": "omelet.n.01",
+     "題數": 6
+    },
+    "patty": {
+     "義": "patty.n.01",
+     "題數": 6
+    },
+    "vinegar": {
+     "義": "vinegar.n.01",
+     "題數": 6
+    },
+    "biscuit": {
+     "義": "biscuit.n.01",
+     "題數": 5
+    },
+    "brew": {
+     "義": "brew.n.01",
+     "題數": 5
+    },
+    "caramel": {
+     "義": "caramel.n.01",
+     "題數": 5
+    },
+    "eggplant": {
+     "義": "eggplant.n.01",
+     "題數": 5
+    },
+    "feed": {
+     "義": "feed.n.01",
+     "題數": 5
+    },
+    "fudge": {
+     "義": "fudge.n.01",
+     "題數": 5
+    },
+    "green_bean": {
+     "義": "green_bean.n.01",
+     "題數": 5
+    },
+    "lasagna": {
+     "義": "lasagna.n.01",
+     "題數": 5
+    },
+    "marshmallow": {
+     "義": "marshmallow.n.01",
+     "題數": 5
+    },
+    "popsicle": {
+     "義": "ice_lolly.n.01",
+     "題數": 5
+    },
+    "pretzel": {
+     "義": "pretzel.n.01",
+     "題數": 5
+    },
+    "syrup": {
+     "義": "syrup.n.01",
+     "題數": 5
+    },
+    "wine": {
+     "義": "wine.n.01",
+     "題數": 5
+    },
+    "chips": {
+     "義": "french_fries.n.01",
+     "題數": 4
+    },
+    "dog_food": {
+     "義": "dog_food.n.01",
+     "題數": 4
+    },
+    "eel": {
+     "義": "eel.n.01",
+     "題數": 4
+    },
+    "entree": {
+     "義": "entree.n.01",
+     "題數": 4
+    },
+    "french_fries": {
+     "義": "french_fries.n.01",
+     "題數": 4
+    },
+    "jonathan": {
+     "義": "jonathan.n.01",
+     "題數": 4
+    },
+    "meatball": {
+     "義": "meatball.n.01",
+     "題數": 4
+    },
+    "oatmeal": {
+     "義": "oatmeal.n.01",
+     "題數": 4
+    },
+    "pickle": {
+     "義": "pickle.n.01",
+     "題數": 4
+    },
+    "potato_chip": {
+     "義": "chip.n.04",
+     "題數": 4
+    },
+    "raisin": {
+     "義": "raisin.n.01",
+     "題數": 4
+    },
+    "soft_drink": {
+     "義": "soft_drink.n.01",
+     "題數": 4
+    },
+    "spaghetti": {
+     "義": "spaghetti.n.01",
+     "題數": 4
+    },
+    "treat": {
+     "義": "dainty.n.01",
+     "題數": 4
+    },
+    "yogurt": {
+     "義": "yogurt.n.01",
+     "題數": 4
+    },
+    "bagel": {
+     "義": "bagel.n.01",
+     "題數": 3
+    },
+    "birdseed": {
+     "義": "bird_feed.n.01",
+     "題數": 3
+    },
+    "brie": {
+     "義": "brie.n.01",
+     "題數": 3
+    },
+    "bun": {
+     "義": "bun.n.01",
+     "題數": 3
+    },
+    "candy_cane": {
+     "義": "candy_cane.n.01",
+     "題數": 3
+    },
+    "cheeseburger": {
+     "義": "cheeseburger.n.01",
+     "題數": 3
+    },
+    "cotton_candy": {
+     "義": "cotton_candy.n.01",
+     "題數": 3
+    },
+    "cream_cheese": {
+     "義": "cream_cheese.n.01",
+     "題數": 3
+    },
+    "espresso": {
+     "義": "espresso.n.01",
+     "題數": 3
+    },
+    "fruit_juice": {
+     "義": "fruit_juice.n.01",
+     "題數": 3
+    },
+    "fruit_salad": {
+     "義": "fruit_salad.n.01",
+     "題數": 3
+    },
+    "granola": {
+     "義": "granola.n.01",
+     "題數": 3
+    },
+    "ground_beef": {
+     "義": "ground_beef.n.01",
+     "題數": 3
+    },
+    "kibble": {
+     "義": "kibble.n.01",
+     "題數": 3
+    },
+    "loaf_of_bread": {
+     "義": "loaf_of_bread.n.01",
+     "題數": 3
+    },
+    "melon": {
+     "義": "melon.n.01",
+     "題數": 3
+    },
+    "oreo": {
+     "義": "oreo.n.01",
+     "題數": 3
+    },
+    "pea": {
+     "義": "pea.n.01",
+     "題數": 3
+    },
+    "pork": {
+     "義": "pork.n.01",
+     "題數": 3
+    },
+    "pumpkin_pie": {
+     "義": "pumpkin_pie.n.01",
+     "題數": 3
+    },
+    "sugar_cookie": {
+     "義": "sugar_cookie.n.01",
+     "題數": 3
+    },
+    "sundae": {
+     "義": "ice-cream_sundae.n.01",
+     "題數": 3
+    },
+    "vitamin": {
+     "義": "vitamin.n.01",
+     "題數": 3
+    },
+    "alcohol": {
+     "義": "alcohol.n.01",
+     "題數": 2
+    },
+    "applesauce": {
+     "義": "applesauce.n.01",
+     "題數": 2
+    },
+    "bacon_strip": {
+     "義": "bacon_strip.n.01",
+     "題數": 2
+    },
+    "baguette": {
+     "義": "baguet.n.01",
+     "題數": 2
+    },
+    "blueberry_pie": {
+     "義": "blueberry_pie.n.01",
+     "題數": 2
+    },
+    "brandy": {
+     "義": "brandy.n.01",
+     "題數": 2
+    },
+    "cabbage": {
+     "義": "cabbage.n.01",
+     "題數": 2
+    },
+    "cappuccino": {
+     "義": "cappuccino.n.01",
+     "題數": 2
+    },
+    "catfish": {
+     "義": "catfish.n.01",
+     "題數": 2
+    },
+    "cheese_pizza": {
+     "義": "cheese_pizza.n.01",
+     "題數": 2
+    },
+    "chili": {
+     "義": "chili.n.01",
+     "題數": 2
+    },
+    "chocolate_cake": {
+     "義": "chocolate_cake.n.01",
+     "題數": 2
+    },
+    "chocolate_egg": {
+     "義": "chocolate_egg.n.01",
+     "題數": 2
+    },
+    "chuck": {
+     "義": "chow.n.02",
+     "題數": 2
+    },
+    "cider": {
+     "義": "cider.n.01",
+     "題數": 2
+    },
+    "cold_cuts": {
+     "義": "cold_cuts.n.01",
+     "題數": 2
+    },
+    "cookout": {
+     "義": "cookout.n.01",
+     "題數": 2
+    },
+    "curry": {
+     "義": "curry.n.01",
+     "題數": 2
+    },
+    "custard": {
+     "義": "custard.n.01",
+     "題數": 2
+    },
+    "duckling": {
+     "義": "duckling.n.01",
+     "題數": 2
+    },
+    "easter_egg": {
+     "義": "easter_egg.n.01",
+     "題數": 2
+    },
+    "french_bread": {
+     "義": "french_bread.n.01",
+     "題數": 2
+    },
+    "granola_bar": {
+     "義": "granola_bar.n.01",
+     "題數": 2
+    },
+    "guacamole": {
+     "義": "guacamole.n.01",
+     "題數": 2
+    },
+    "ham_sandwich": {
+     "義": "ham_sandwich.n.01",
+     "題數": 2
+    },
+    "hay": {
+     "義": "hay.n.01",
+     "題數": 2
+    },
+    "hot_sauce": {
+     "義": "hot_sauce.n.01",
+     "題數": 2
+    },
+    "iced_coffee": {
+     "義": "iced_coffee.n.01",
+     "題數": 2
+    },
+    "iced_tea": {
+     "義": "ice_tea.n.01",
+     "題數": 2
+    },
+    "jam": {
+     "義": "jam.n.01",
+     "題數": 2
+    },
+    "jerky": {
+     "義": "jerky.n.01",
+     "題數": 2
+    },
+    "ketchup": {
+     "義": "catsup.n.01",
+     "題數": 2
+    },
+    "lobster": {
+     "義": "lobster.n.01",
+     "題數": 2
+    },
+    "macaroon": {
+     "義": "macaroon.n.01",
+     "題數": 2
+    },
+    "marge": {
+     "義": "margarine.n.01",
+     "題數": 2
+    },
+    "marinara": {
+     "義": "marinara.n.01",
+     "題數": 2
+    },
+    "meat_pie": {
+     "義": "meat_pie.n.01",
+     "題數": 2
+    },
+    "multivitamin": {
+     "義": "multivitamin.n.01",
+     "題數": 2
+    },
+    "nacho": {
+     "義": "nacho.n.01",
+     "題數": 2
+    },
+    "noodle": {
+     "義": "noodle.n.01",
+     "題數": 2
+    },
+    "orange_juice": {
+     "義": "orange_juice.n.01",
+     "題數": 2
+    },
+    "pasta_sauce": {
+     "義": "spaghetti_sauce.n.01",
+     "題數": 2
+    },
+    "radish": {
+     "義": "radish.n.01",
+     "題數": 2
+    },
+    "salami": {
+     "義": "salami.n.01",
+     "題數": 2
+    },
+    "sherry": {
+     "義": "sherry.n.01",
+     "題數": 2
+    },
+    "spam": {
+     "義": "spam.n.01",
+     "題數": 2
+    },
+    "sushi": {
+     "義": "sushi.n.01",
+     "題數": 2
+    },
+    "toast": {
+     "義": "toast.n.01",
+     "題數": 2
+    },
+    "veggie": {
+     "義": "vegetable.n.01",
+     "題數": 2
+    },
+    "waffle": {
+     "義": "waffle.n.01",
+     "題數": 2
+    },
+    "whole_milk": {
+     "義": "whole_milk.n.01",
+     "題數": 2
+    },
+    "apple_juice": {
+     "義": "apple_juice.n.01",
+     "題數": 1
+    },
+    "banana_split": {
+     "義": "banana_split.n.01",
+     "題數": 1
+    },
+    "beef_jerky": {
+     "義": "beef_jerky.n.01",
+     "題數": 1
+    },
+    "beef_tenderloin": {
+     "義": "beef_tenderloin.n.01",
+     "題數": 1
+    },
+    "beer": {
+     "義": "beer.n.01",
+     "題數": 1
+    },
+    "beverage": {
+     "義": "beverage.n.01",
+     "題數": 1
+    },
+    "bisque": {
+     "義": "bisque.n.01",
+     "題數": 1
+    },
+    "black_bean": {
+     "義": "black_bean.n.01",
+     "題數": 1
+    },
+    "blackberry": {
+     "義": "blackberry.n.01",
+     "題數": 1
+    },
+    "blowfish": {
+     "義": "blowfish.n.01",
+     "題數": 1
+    },
+    "blue_cheese": {
+     "義": "bleu.n.01",
+     "題數": 1
+    },
+    "bottled_water": {
+     "義": "bottled_water.n.01",
+     "題數": 1
+    },
+    "broth": {
+     "義": "broth.n.01",
+     "題數": 1
+    },
+    "brown_sugar": {
+     "義": "brown_sugar.n.01",
+     "題數": 1
+    },
+    "burrito": {
+     "義": "burrito.n.01",
+     "題數": 1
+    },
+    "butter_cookie": {
+     "義": "butter_cookie.n.01",
+     "題數": 1
+    },
+    "candied_apple": {
+     "義": "candied_apple.n.01",
+     "題數": 1
+    },
+    "candy_egg": {
+     "義": "candy_egg.n.01",
+     "題數": 1
+    },
+    "carrot_stick": {
+     "義": "carrot_stick.n.01",
+     "題數": 1
+    },
+    "cat_food": {
+     "義": "cat_food.n.01",
+     "題數": 1
+    },
+    "caviar": {
+     "義": "caviar.n.01",
+     "題數": 1
+    },
+    "champagne": {
+     "義": "champagne.n.01",
+     "題數": 1
+    },
+    "cheddar_cheese": {
+     "義": "cheddar.n.02",
+     "題數": 1
+    },
+    "chicken_salad": {
+     "義": "chicken_salad.n.01",
+     "題數": 1
+    },
+    "chicken_stock": {
+     "義": "chicken_broth.n.01",
+     "題數": 1
+    },
+    "chocolate_candy": {
+     "義": "chocolate_candy.n.01",
+     "題數": 1
+    },
+    "chocolate_ice_cream": {
+     "義": "chocolate_ice_cream.n.01",
+     "題數": 1
+    },
+    "chocolate_kiss": {
+     "義": "chocolate_kiss.n.01",
+     "題數": 1
+    },
+    "chocolate_milk": {
+     "義": "chocolate_milk.n.01",
+     "題數": 1
+    },
+    "chocolate_syrup": {
+     "義": "chocolate_sauce.n.01",
+     "題數": 1
+    },
+    "chocolate_truffle": {
+     "義": "truffle.n.03",
+     "題數": 1
+    },
+    "cisco": {
+     "義": "lake_herring.n.01",
+     "題數": 1
+    },
+    "citrus": {
+     "義": "citrus.n.01",
+     "題數": 1
+    },
+    "cocktail": {
+     "義": "cocktail.n.01",
+     "題數": 1
+    },
+    "cocoa": {
+     "義": "cocoa.n.01",
+     "題數": 1
+    },
+    "coconut_macaroon": {
+     "義": "coconut_macaroon.n.01",
+     "題數": 1
+    },
+    "colbert": {
+     "義": "colbert.n.01",
+     "題數": 1
+    },
+    "condiment": {
+     "義": "condiment.n.01",
+     "題數": 1
+    },
+    "cottage_pie": {
+     "義": "cottage_pie.n.01",
+     "題數": 1
+    },
+    "couscous": {
+     "義": "couscous.n.01",
+     "題數": 1
+    },
+    "crape": {
+     "義": "crape.n.01",
+     "題數": 1
+    },
+    "crouton": {
+     "義": "crouton.n.01",
+     "題數": 1
+    },
+    "deviled_egg": {
+     "義": "deviled_egg.n.01",
+     "題數": 1
+    },
+    "dog_biscuit": {
+     "義": "dog_biscuit.n.01",
+     "題數": 1
+    },
+    "dressing": {
+     "義": "dressing.n.01",
+     "題數": 1
+    },
+    "dried_fruit": {
+     "義": "dried_fruit.n.01",
+     "題數": 1
+    },
+    "drinking_water": {
+     "義": "drinking_water.n.01",
+     "題數": 1
+    },
+    "drip_coffee": {
+     "義": "drip_coffee.n.01",
+     "題數": 1
+    },
+    "edible": {
+     "義": "comestible.n.01",
+     "題數": 1
+    },
+    "egg_roll": {
+     "義": "egg_roll.n.01",
+     "題數": 1
+    },
+    "egg_white": {
+     "義": "egg_white.n.01",
+     "題數": 1
+    },
+    "filet": {
+     "義": "fillet.n.01",
+     "題數": 1
+    },
+    "fillet": {
+     "義": "fillet.n.01",
+     "題數": 1
+    },
+    "forage": {
+     "義": "eatage.n.01",
+     "題數": 1
+    },
+    "fruit_drink": {
+     "義": "fruit_drink.n.01",
+     "題數": 1
+    },
+    "fruit_punch": {
+     "義": "fruit_punch.n.01",
+     "題數": 1
+    },
+    "garlic_clove": {
+     "義": "clove.n.03",
+     "題數": 1
+    },
+    "gingerbread": {
+     "義": "gingerbread.n.01",
+     "題數": 1
+    },
+    "goody": {
+     "義": "dainty.n.01",
+     "題數": 1
+    },
+    "graham_cracker": {
+     "義": "graham_cracker.n.01",
+     "題數": 1
+    },
+    "grape_jelly": {
+     "義": "grape_jelly.n.01",
+     "題數": 1
+    },
+    "greens": {
+     "義": "greens.n.01",
+     "題數": 1
+    },
+    "hash": {
+     "義": "hash.n.01",
+     "題數": 1
+    },
+    "herring": {
+     "義": "herring.n.01",
+     "題數": 1
+    },
+    "honeydew": {
+     "義": "honeydew.n.01",
+     "題數": 1
+    },
+    "hummus": {
+     "義": "hummus.n.01",
+     "題數": 1
+    },
+    "hushpuppy": {
+     "義": "hush_puppy.n.01",
+     "題數": 1
+    },
+    "jalapeno_pepper": {
+     "義": "jalapeno.n.02",
+     "題數": 1
+    },
+    "jello": {
+     "義": "jello.n.01",
+     "題數": 1
+    },
+    "kabob": {
+     "義": "kabob.n.01",
+     "題數": 1
+    },
+    "kebab": {
+     "義": "kabob.n.01",
+     "題數": 1
+    },
+    "key_lime": {
+     "義": "key_lime.n.01",
+     "題數": 1
+    },
+    "kosher": {
+     "義": "kosher.n.01",
+     "題數": 1
+    },
+    "layer_cake": {
+     "義": "layer_cake.n.01",
+     "題數": 1
+    },
+    "leftovers": {
+     "義": "leftovers.n.01",
+     "題數": 1
+    },
+    "lemon_juice": {
+     "義": "lemon_juice.n.01",
+     "題數": 1
+    },
+    "lentil": {
+     "義": "lentil.n.01",
+     "題數": 1
+    },
+    "limpet": {
+     "義": "limpet.n.01",
+     "題數": 1
+    },
+    "liquor": {
+     "義": "liquor.n.01",
+     "題數": 1
+    },
+    "luncheon": {
+     "義": "lunch.n.01",
+     "題數": 1
+    },
+    "lychee": {
+     "義": "litchi.n.02",
+     "題數": 1
+    },
+    "marc": {
+     "義": "marc.n.01",
+     "題數": 1
+    },
+    "margarita": {
+     "義": "margarita.n.01",
+     "題數": 1
+    },
+    "mayo": {
+     "義": "mayonnaise.n.01",
+     "題數": 1
+    },
+    "mix": {
+     "義": "mix.n.01",
+     "題數": 1
+    },
+    "omelette": {
+     "義": "omelet.n.01",
+     "題數": 1
+    },
+    "orange_soda": {
+     "義": "orange_soda.n.01",
+     "題數": 1
+    },
+    "parmesan": {
+     "義": "parmesan.n.01",
+     "題數": 1
+    },
+    "passion_fruit": {
+     "義": "passion_fruit.n.01",
+     "題數": 1
+    },
+    "pastrami": {
+     "義": "pastrami.n.01",
+     "題數": 1
+    },
+    "penne": {
+     "義": "penne.n.01",
+     "題數": 1
+    },
+    "pepperoni_pizza": {
+     "義": "pepperoni_pizza.n.01",
+     "題數": 1
+    },
+    "pie_crust": {
+     "義": "pie_crust.n.01",
+     "題數": 1
+    },
+    "pineapple_juice": {
+     "義": "pineapple_juice.n.01",
+     "題數": 1
+    },
+    "potion": {
+     "義": "potion.n.01",
+     "題數": 1
+    },
+    "potluck": {
+     "義": "potluck.n.01",
+     "題數": 1
+    },
+    "produce": {
+     "義": "produce.n.01",
+     "題數": 1
+    },
+    "provisions": {
+     "義": "commissariat.n.01",
+     "題數": 1
+    },
+    "pudding": {
+     "義": "pudding.n.01",
+     "題數": 1
+    },
+    "puree": {
+     "義": "puree.n.01",
+     "題數": 1
+    },
+    "quesadilla": {
+     "義": "quesadilla.n.01",
+     "題數": 1
+    },
+    "rabbit_food": {
+     "義": "raw_vegetable.n.01",
+     "題數": 1
+    },
+    "ratatouille": {
+     "義": "ratatouille.n.01",
+     "題數": 1
+    },
+    "ration": {
+     "義": "ration.n.01",
+     "題數": 1
+    },
+    "ravioli": {
+     "義": "ravioli.n.01",
+     "題數": 1
+    },
+    "red_snapper": {
+     "義": "red_snapper.n.01",
+     "題數": 1
+    },
+    "red_wine": {
+     "義": "red_wine.n.01",
+     "題數": 1
+    },
+    "refreshment": {
+     "義": "refreshment.n.01",
+     "題數": 1
+    },
+    "rickey": {
+     "義": "rickey.n.01",
+     "題數": 1
+    },
+    "roast": {
+     "義": "roast.n.01",
+     "題數": 1
+    },
+    "roe": {
+     "義": "roe.n.01",
+     "題數": 1
+    },
+    "rum": {
+     "義": "rum.n.01",
+     "題數": 1
+    },
+    "salad_dressing": {
+     "義": "dressing.n.01",
+     "題數": 1
+    },
+    "salsa": {
+     "義": "salsa.n.01",
+     "題數": 1
+    },
+    "samosa": {
+     "義": "samosa.n.01",
+     "題數": 1
+    },
+    "seafood": {
+     "義": "seafood.n.01",
+     "題數": 1
+    },
+    "shepherd's_pie": {
+     "義": "shepherd's_pie.n.01",
+     "題數": 1
+    },
+    "sour": {
+     "義": "sour.n.01",
+     "題數": 1
+    },
+    "sour_cream": {
+     "義": "sour_cream.n.01",
+     "題數": 1
+    },
+    "sourball": {
+     "義": "sourball.n.01",
+     "題數": 1
+    },
+    "sourdough_bread": {
+     "義": "sour_bread.n.01",
+     "題數": 1
+    },
+    "spirits": {
+     "義": "liquor.n.01",
+     "題數": 1
+    },
+    "string_cheese": {
+     "義": "string_cheese.n.01",
+     "題數": 1
+    },
+    "swiss_cheese": {
+     "義": "swiss_cheese.n.01",
+     "題數": 1
+    },
+    "swordfish": {
+     "義": "swordfish.n.01",
+     "題數": 1
+    },
+    "tortilla": {
+     "義": "tortilla.n.01",
+     "題數": 1
+    },
+    "tortilla_chip": {
+     "義": "tortilla_chip.n.01",
+     "題數": 1
+    },
+    "vitamin_a": {
+     "義": "vitamin_a.n.01",
+     "題數": 1
+    },
+    "vodka": {
+     "義": "vodka.n.01",
+     "題數": 1
+    },
+    "white_bread": {
+     "義": "white_bread.n.01",
+     "題數": 1
+    },
+    "windfall": {
+     "義": "windfall.n.01",
+     "題數": 1
+    },
+    "yolk": {
+     "義": "egg_yolk.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "水果": {
+   "en": [
+    "fruit"
+   ],
+   "上": "食物",
+   "成員數": 19,
+   "成員": {
+    "apple": {
+     "義": "apple.n.01",
+     "題數": 136
+    },
+    "orange": {
+     "義": "orange.n.01",
+     "題數": 85
+    },
+    "strawberry": {
+     "義": "strawberry.n.01",
+     "題數": 31
+    },
+    "grape": {
+     "義": "grape.n.01",
+     "題數": 20
+    },
+    "lemon": {
+     "義": "lemon.n.01",
+     "題數": 13
+    },
+    "berry": {
+     "義": "berry.n.01",
+     "題數": 12
+    },
+    "pear": {
+     "義": "pear.n.01",
+     "題數": 12
+    },
+    "avocado": {
+     "義": "avocado.n.01",
+     "題數": 6
+    },
+    "jonathan": {
+     "義": "jonathan.n.01",
+     "題數": 4
+    },
+    "raisin": {
+     "義": "raisin.n.01",
+     "題數": 4
+    },
+    "melon": {
+     "義": "melon.n.01",
+     "題數": 3
+    },
+    "blackberry": {
+     "義": "blackberry.n.01",
+     "題數": 1
+    },
+    "citrus": {
+     "義": "citrus.n.01",
+     "題數": 1
+    },
+    "dried_fruit": {
+     "義": "dried_fruit.n.01",
+     "題數": 1
+    },
+    "honeydew": {
+     "義": "honeydew.n.01",
+     "題數": 1
+    },
+    "key_lime": {
+     "義": "key_lime.n.01",
+     "題數": 1
+    },
+    "lychee": {
+     "義": "litchi.n.02",
+     "題數": 1
+    },
+    "passion_fruit": {
+     "義": "passion_fruit.n.01",
+     "題數": 1
+    },
+    "windfall": {
+     "義": "windfall.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "蔬菜": {
+   "en": [
+    "vegetable",
+    "veggie"
+   ],
+   "上": "食物",
+   "成員數": 16,
+   "成員": {
+    "tomato": {
+     "義": "tomato.n.01",
+     "題數": 28
+    },
+    "bean": {
+     "義": "bean.n.01",
+     "題數": 25
+    },
+    "potato": {
+     "義": "potato.n.01",
+     "題數": 17
+    },
+    "fries": {
+     "義": "french_fries.n.01",
+     "題數": 6
+    },
+    "eggplant": {
+     "義": "eggplant.n.01",
+     "題數": 5
+    },
+    "green_bean": {
+     "義": "green_bean.n.01",
+     "題數": 5
+    },
+    "chips": {
+     "義": "french_fries.n.01",
+     "題數": 4
+    },
+    "french_fries": {
+     "義": "french_fries.n.01",
+     "題數": 4
+    },
+    "pea": {
+     "義": "pea.n.01",
+     "題數": 3
+    },
+    "cabbage": {
+     "義": "cabbage.n.01",
+     "題數": 2
+    },
+    "radish": {
+     "義": "radish.n.01",
+     "題數": 2
+    },
+    "black_bean": {
+     "義": "black_bean.n.01",
+     "題數": 1
+    },
+    "greens": {
+     "義": "greens.n.01",
+     "題數": 1
+    },
+    "jalapeno_pepper": {
+     "義": "jalapeno.n.02",
+     "題數": 1
+    },
+    "lentil": {
+     "義": "lentil.n.01",
+     "題數": 1
+    },
+    "rabbit_food": {
+     "義": "raw_vegetable.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "飲料": {
+   "en": [
+    "drink",
+    "beverage"
+   ],
+   "上": "食物",
+   "成員數": 43,
+   "成員": {
+    "chocolate": {
+     "義": "cocoa.n.01",
+     "題數": 64
+    },
+    "milk": {
+     "義": "milk.n.01",
+     "題數": 49
+    },
+    "coffee": {
+     "義": "coffee.n.01",
+     "題數": 42
+    },
+    "lemonade": {
+     "義": "lemonade.n.01",
+     "題數": 13
+    },
+    "tea": {
+     "義": "tea.n.01",
+     "題數": 13
+    },
+    "latte": {
+     "義": "caffe_latte.n.01",
+     "題數": 6
+    },
+    "brew": {
+     "義": "brew.n.01",
+     "題數": 5
+    },
+    "wine": {
+     "義": "wine.n.01",
+     "題數": 5
+    },
+    "soft_drink": {
+     "義": "soft_drink.n.01",
+     "題數": 4
+    },
+    "espresso": {
+     "義": "espresso.n.01",
+     "題數": 3
+    },
+    "fruit_juice": {
+     "義": "fruit_juice.n.01",
+     "題數": 3
+    },
+    "alcohol": {
+     "義": "alcohol.n.01",
+     "題數": 2
+    },
+    "brandy": {
+     "義": "brandy.n.01",
+     "題數": 2
+    },
+    "cappuccino": {
+     "義": "cappuccino.n.01",
+     "題數": 2
+    },
+    "cider": {
+     "義": "cider.n.01",
+     "題數": 2
+    },
+    "iced_coffee": {
+     "義": "iced_coffee.n.01",
+     "題數": 2
+    },
+    "iced_tea": {
+     "義": "ice_tea.n.01",
+     "題數": 2
+    },
+    "orange_juice": {
+     "義": "orange_juice.n.01",
+     "題數": 2
+    },
+    "sherry": {
+     "義": "sherry.n.01",
+     "題數": 2
+    },
+    "whole_milk": {
+     "義": "whole_milk.n.01",
+     "題數": 2
+    },
+    "apple_juice": {
+     "義": "apple_juice.n.01",
+     "題數": 1
+    },
+    "beer": {
+     "義": "beer.n.01",
+     "題數": 1
+    },
+    "bottled_water": {
+     "義": "bottled_water.n.01",
+     "題數": 1
+    },
+    "champagne": {
+     "義": "champagne.n.01",
+     "題數": 1
+    },
+    "chocolate_milk": {
+     "義": "chocolate_milk.n.01",
+     "題數": 1
+    },
+    "cocktail": {
+     "義": "cocktail.n.01",
+     "題數": 1
+    },
+    "cocoa": {
+     "義": "cocoa.n.01",
+     "題數": 1
+    },
+    "drinking_water": {
+     "義": "drinking_water.n.01",
+     "題數": 1
+    },
+    "drip_coffee": {
+     "義": "drip_coffee.n.01",
+     "題數": 1
+    },
+    "fruit_drink": {
+     "義": "fruit_drink.n.01",
+     "題數": 1
+    },
+    "fruit_punch": {
+     "義": "fruit_punch.n.01",
+     "題數": 1
+    },
+    "liquor": {
+     "義": "liquor.n.01",
+     "題數": 1
+    },
+    "marc": {
+     "義": "marc.n.01",
+     "題數": 1
+    },
+    "margarita": {
+     "義": "margarita.n.01",
+     "題數": 1
+    },
+    "orange_soda": {
+     "義": "orange_soda.n.01",
+     "題數": 1
+    },
+    "pineapple_juice": {
+     "義": "pineapple_juice.n.01",
+     "題數": 1
+    },
+    "potion": {
+     "義": "potion.n.01",
+     "題數": 1
+    },
+    "red_wine": {
+     "義": "red_wine.n.01",
+     "題數": 1
+    },
+    "rickey": {
+     "義": "rickey.n.01",
+     "題數": 1
+    },
+    "rum": {
+     "義": "rum.n.01",
+     "題數": 1
+    },
+    "sour": {
+     "義": "sour.n.01",
+     "題數": 1
+    },
+    "spirits": {
+     "義": "liquor.n.01",
+     "題數": 1
+    },
+    "vodka": {
+     "義": "vodka.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "植物": {
+   "en": [
+    "plant"
+   ],
+   "上": null,
+   "成員數": 153,
+   "成員": {
+    "tree": {
+     "義": "tree.n.01",
+     "題數": 101
+    },
+    "flower": {
+     "義": "flower.n.01",
+     "題數": 61
+    },
+    "rose": {
+     "義": "rose.n.01",
+     "題數": 37
+    },
+    "banana": {
+     "義": "banana.n.01",
+     "題數": 32
+    },
+    "corn": {
+     "義": "corn.n.01",
+     "題數": 22
+    },
+    "mango": {
+     "義": "mango.n.01",
+     "題數": 16
+    },
+    "daisy": {
+     "義": "daisy.n.01",
+     "題數": 15
+    },
+    "peach": {
+     "義": "peach.n.01",
+     "題數": 15
+    },
+    "popcorn": {
+     "義": "popcorn.n.01",
+     "題數": 13
+    },
+    "blueberry": {
+     "義": "blueberry.n.01",
+     "題數": 12
+    },
+    "grass": {
+     "義": "grass.n.01",
+     "題數": 12
+    },
+    "watermelon": {
+     "義": "watermelon.n.01",
+     "題數": 12
+    },
+    "pumpkin": {
+     "義": "pumpkin.n.01",
+     "題數": 10
+    },
+    "cereal": {
+     "義": "cereal.n.01",
+     "題數": 9
+    },
+    "cucumber": {
+     "義": "cucumber.n.01",
+     "題數": 9
+    },
+    "vanilla": {
+     "義": "vanilla.n.01",
+     "題數": 9
+    },
+    "sunflower": {
+     "義": "sunflower.n.01",
+     "題數": 8
+    },
+    "tulip": {
+     "義": "tulip.n.01",
+     "題數": 8
+    },
+    "apple_tree": {
+     "義": "apple_tree.n.01",
+     "題數": 7
+    },
+    "basil": {
+     "義": "basil.n.01",
+     "題數": 7
+    },
+    "bush": {
+     "義": "shrub.n.01",
+     "題數": 7
+    },
+    "raspberry": {
+     "義": "raspberry.n.01",
+     "題數": 7
+    },
+    "almond": {
+     "義": "almond.n.01",
+     "題數": 6
+    },
+    "erica": {
+     "義": "erica.n.01",
+     "題數": 6
+    },
+    "fern": {
+     "義": "fern.n.01",
+     "題數": 6
+    },
+    "jasmine": {
+     "義": "jasmine.n.01",
+     "題數": 6
+    },
+    "pine": {
+     "義": "pine.n.01",
+     "題數": 6
+    },
+    "tomato_plant": {
+     "義": "tomato.n.02",
+     "題數": 6
+    },
+    "veronica": {
+     "義": "veronica.n.01",
+     "題數": 6
+    },
+    "broccoli": {
+     "義": "broccoli.n.01",
+     "題數": 5
+    },
+    "carnation": {
+     "義": "carnation.n.01",
+     "題數": 5
+    },
+    "chess": {
+     "義": "chess.n.01",
+     "題數": 5
+    },
+    "cole": {
+     "義": "kale.n.02",
+     "題數": 5
+    },
+    "holly": {
+     "義": "holly.n.01",
+     "題數": 5
+    },
+    "ivy": {
+     "義": "ivy.n.01",
+     "題數": 5
+    },
+    "pepper": {
+     "義": "pepper.n.01",
+     "題數": 5
+    },
+    "pineapple": {
+     "義": "pineapple.n.01",
+     "題數": 5
+    },
+    "tuna": {
+     "義": "tuna.n.01",
+     "題數": 5
+    },
+    "weed": {
+     "義": "weed.n.01",
+     "題數": 5
+    },
+    "asparagus": {
+     "義": "asparagus.n.01",
+     "題數": 4
+    },
+    "dandelion": {
+     "義": "dandelion.n.01",
+     "題數": 4
+    },
+    "garlic": {
+     "義": "garlic.n.01",
+     "題數": 4
+    },
+    "ginger": {
+     "義": "ginger.n.01",
+     "題數": 4
+    },
+    "hazel": {
+     "義": "hazel.n.01",
+     "題數": 4
+    },
+    "iris": {
+     "義": "iris.n.01",
+     "題數": 4
+    },
+    "myrtle": {
+     "義": "myrtle.n.01",
+     "題數": 4
+    },
+    "pine_tree": {
+     "義": "pine.n.01",
+     "題數": 4
+    },
+    "plum": {
+     "義": "plum.n.01",
+     "題數": 4
+    },
+    "timothy": {
+     "義": "timothy.n.01",
+     "題數": 4
+    },
+    "alexander": {
+     "義": "alexander.n.01",
+     "題數": 3
+    },
+    "bell_pepper": {
+     "義": "sweet_pepper.n.01",
+     "題數": 3
+    },
+    "benny": {
+     "義": "sesame.n.01",
+     "題數": 3
+    },
+    "clover": {
+     "義": "clover.n.01",
+     "題數": 3
+    },
+    "flowering_plant": {
+     "義": "angiosperm.n.01",
+     "題數": 3
+    },
+    "heather": {
+     "義": "heather.n.01",
+     "題數": 3
+    },
+    "herb": {
+     "義": "herb.n.01",
+     "題數": 3
+    },
+    "kiwi": {
+     "義": "chinese_gooseberry.n.01",
+     "題數": 3
+    },
+    "milo": {
+     "義": "milo.n.01",
+     "題數": 3
+    },
+    "orange_tree": {
+     "義": "orange.n.03",
+     "題數": 3
+    },
+    "orchid": {
+     "義": "orchid.n.01",
+     "題數": 3
+    },
+    "papaya": {
+     "義": "papaya.n.01",
+     "題數": 3
+    },
+    "parsley": {
+     "義": "parsley.n.01",
+     "題數": 3
+    },
+    "peach_tree": {
+     "義": "peach.n.01",
+     "題數": 3
+    },
+    "seedling": {
+     "義": "seedling.n.01",
+     "題數": 3
+    },
+    "violet": {
+     "義": "violet.n.01",
+     "題數": 3
+    },
+    "zucchini": {
+     "義": "zucchini.n.01",
+     "題數": 3
+    },
+    "apricot": {
+     "義": "apricot.n.01",
+     "題數": 2
+    },
+    "blackjack": {
+     "義": "blackjack_oak.n.01",
+     "題數": 2
+    },
+    "cassie": {
+     "義": "huisache.n.01",
+     "題數": 2
+    },
+    "celery": {
+     "義": "celery.n.01",
+     "題數": 2
+    },
+    "coconut_tree": {
+     "義": "coconut.n.03",
+     "題數": 2
+    },
+    "cranberry": {
+     "義": "cranberry.n.01",
+     "題數": 2
+    },
+    "daphne": {
+     "義": "daphne.n.01",
+     "題數": 2
+    },
+    "fruit_tree": {
+     "義": "fruit_tree.n.01",
+     "題數": 2
+    },
+    "lilac": {
+     "義": "lilac.n.01",
+     "題數": 2
+    },
+    "mum": {
+     "義": "florist's_chrysanthemum.n.01",
+     "題數": 2
+    },
+    "oat": {
+     "義": "oat.n.01",
+     "題數": 2
+    },
+    "pistachio": {
+     "義": "pistachio.n.01",
+     "題數": 2
+    },
+    "plum_tree": {
+     "義": "plum.n.01",
+     "題數": 2
+    },
+    "rosemary": {
+     "義": "rosemary.n.01",
+     "題數": 2
+    },
+    "sapling": {
+     "義": "sapling.n.01",
+     "題數": 2
+    },
+    "spinach": {
+     "義": "spinach.n.01",
+     "題數": 2
+    },
+    "vine": {
+     "義": "vine.n.01",
+     "題數": 2
+    },
+    "white_bead": {
+     "義": "white_baneberry.n.01",
+     "題數": 2
+    },
+    "annual": {
+     "義": "annual.n.01",
+     "題數": 1
+    },
+    "artichoke": {
+     "義": "artichoke.n.01",
+     "題數": 1
+    },
+    "aspen": {
+     "義": "aspen.n.01",
+     "題數": 1
+    },
+    "azalea": {
+     "義": "azalea.n.01",
+     "題數": 1
+    },
+    "bennet": {
+     "義": "bennet.n.01",
+     "題數": 1
+    },
+    "black_bead": {
+     "義": "cat's-claw.n.01",
+     "題數": 1
+    },
+    "bonsai": {
+     "義": "bonsai.n.01",
+     "題數": 1
+    },
+    "briar": {
+     "義": "sweetbrier.n.01",
+     "題數": 1
+    },
+    "butternut": {
+     "義": "butternut.n.01",
+     "題數": 1
+    },
+    "cantaloupe": {
+     "義": "cantaloupe.n.01",
+     "題數": 1
+    },
+    "cat's_feet": {
+     "義": "cat's_foot.n.01",
+     "題數": 1
+    },
+    "cauliflower": {
+     "義": "cauliflower.n.01",
+     "題數": 1
+    },
+    "cedar": {
+     "義": "cedar.n.01",
+     "題數": 1
+    },
+    "cherry_tomato": {
+     "義": "cherry_tomato.n.01",
+     "題數": 1
+    },
+    "cherry_tree": {
+     "義": "cherry.n.02",
+     "題數": 1
+    },
+    "chive": {
+     "義": "chives.n.01",
+     "題數": 1
+    },
+    "chives": {
+     "義": "chives.n.01",
+     "題數": 1
+    },
+    "christmas_tree": {
+     "義": "christmas_bush.n.01",
+     "題數": 1
+    },
+    "clementine": {
+     "義": "clementine.n.01",
+     "題數": 1
+    },
+    "climber": {
+     "義": "climber.n.01",
+     "題數": 1
+    },
+    "coco": {
+     "義": "coconut.n.03",
+     "題數": 1
+    },
+    "creeping_jenny": {
+     "義": "moneywort.n.01",
+     "題數": 1
+    },
+    "crepe_myrtle": {
+     "義": "crape_myrtle.n.01",
+     "題數": 1
+    },
+    "crocus": {
+     "義": "crocus.n.01",
+     "題數": 1
+    },
+    "cypress_tree": {
+     "義": "cypress.n.02",
+     "題數": 1
+    },
+    "daffodil": {
+     "義": "daffodil.n.01",
+     "題數": 1
+    },
+    "evergreen": {
+     "義": "evergreen.n.01",
+     "題數": 1
+    },
+    "gardenia": {
+     "義": "gardenia.n.01",
+     "題數": 1
+    },
+    "geranium": {
+     "義": "geranium.n.01",
+     "題數": 1
+    },
+    "grapefruit": {
+     "義": "grapefruit.n.01",
+     "題數": 1
+    },
+    "heath": {
+     "義": "heath.n.01",
+     "題數": 1
+    },
+    "hibiscus": {
+     "義": "hibiscus.n.01",
+     "題數": 1
+    },
+    "hot_pepper": {
+     "義": "tabasco_pepper.n.01",
+     "題數": 1
+    },
+    "hydrangea": {
+     "義": "hydrangea.n.01",
+     "題數": 1
+    },
+    "jalapeno": {
+     "義": "cayenne.n.01",
+     "題數": 1
+    },
+    "juniper": {
+     "義": "retem.n.01",
+     "題數": 1
+    },
+    "laurel": {
+     "義": "laurel.n.01",
+     "題數": 1
+    },
+    "lavender": {
+     "義": "lavender.n.01",
+     "題數": 1
+    },
+    "lily": {
+     "義": "lily.n.01",
+     "題數": 1
+    },
+    "lily_of_the_valley": {
+     "義": "lily_of_the_valley.n.01",
+     "題數": 1
+    },
+    "lingonberry": {
+     "義": "cowberry.n.01",
+     "題數": 1
+    },
+    "maize": {
+     "義": "corn.n.01",
+     "題數": 1
+    },
+    "mango_tree": {
+     "義": "mango.n.01",
+     "題數": 1
+    },
+    "marigold": {
+     "義": "marigold.n.01",
+     "題數": 1
+    },
+    "mirasol": {
+     "義": "common_sunflower.n.01",
+     "題數": 1
+    },
+    "mustard": {
+     "義": "mustard.n.01",
+     "題數": 1
+    },
+    "narcissus": {
+     "義": "narcissus.n.01",
+     "題數": 1
+    },
+    "oregano": {
+     "義": "oregano.n.01",
+     "題數": 1
+    },
+    "ornamental": {
+     "義": "ornamental.n.01",
+     "題數": 1
+    },
+    "palm_tree": {
+     "義": "palm.n.03",
+     "題數": 1
+    },
+    "pawpaw": {
+     "義": "papaya.n.01",
+     "題數": 1
+    },
+    "pomelo": {
+     "義": "pomelo.n.01",
+     "題數": 1
+    },
+    "purple_clover": {
+     "義": "red_clover.n.01",
+     "題數": 1
+    },
+    "reed": {
+     "義": "reed.n.01",
+     "題數": 1
+    },
+    "snapdragon": {
+     "義": "snapdragon.n.01",
+     "題數": 1
+    },
+    "snowball": {
+     "義": "snowball.n.01",
+     "題數": 1
+    },
+    "spider_plant": {
+     "義": "spider_flower.n.01",
+     "題數": 1
+    },
+    "succulent": {
+     "義": "succulent.n.01",
+     "題數": 1
+    },
+    "sweet_potato": {
+     "義": "sweet_potato.n.01",
+     "題數": 1
+    },
+    "tangerine": {
+     "義": "tangerine.n.01",
+     "題數": 1
+    },
+    "thyme": {
+     "義": "thyme.n.01",
+     "題數": 1
+    },
+    "turnip": {
+     "義": "turnip.n.01",
+     "題數": 1
+    },
+    "verbena": {
+     "義": "verbena.n.01",
+     "題數": 1
+    },
+    "walnut_tree": {
+     "義": "walnut.n.03",
+     "題數": 1
+    },
+    "watermelon_vine": {
+     "義": "watermelon.n.01",
+     "題數": 1
+    },
+    "white_daisy": {
+     "義": "oxeye_daisy.n.02",
+     "題數": 1
+    },
+    "wildflower": {
+     "義": "wildflower.n.01",
+     "題數": 1
+    },
+    "willow": {
+     "義": "willow.n.01",
+     "題數": 1
+    },
+    "winter_melon": {
+     "義": "winter_melon.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "花": {
+   "en": [
+    "flower"
+   ],
+   "上": "植物",
+   "成員數": 17,
+   "成員": {
+    "daisy": {
+     "義": "daisy.n.01",
+     "題數": 15
+    },
+    "vanilla": {
+     "義": "vanilla.n.01",
+     "題數": 9
+    },
+    "sunflower": {
+     "義": "sunflower.n.01",
+     "題數": 8
+    },
+    "veronica": {
+     "義": "veronica.n.01",
+     "題數": 6
+    },
+    "carnation": {
+     "義": "carnation.n.01",
+     "題數": 5
+    },
+    "blossom": {
+     "義": "flower.n.02",
+     "題數": 3
+    },
+    "flowering_plant": {
+     "義": "angiosperm.n.01",
+     "題數": 3
+    },
+    "orchid": {
+     "義": "orchid.n.01",
+     "題數": 3
+    },
+    "mum": {
+     "義": "florist's_chrysanthemum.n.01",
+     "題數": 2
+    },
+    "chrysanthemum": {
+     "義": "chrysanthemum.n.01",
+     "題數": 1
+    },
+    "marigold": {
+     "義": "marigold.n.01",
+     "題數": 1
+    },
+    "mirasol": {
+     "義": "common_sunflower.n.01",
+     "題數": 1
+    },
+    "snapdragon": {
+     "義": "snapdragon.n.01",
+     "題數": 1
+    },
+    "snowball": {
+     "義": "snowball.n.01",
+     "題數": 1
+    },
+    "verbena": {
+     "義": "verbena.n.01",
+     "題數": 1
+    },
+    "white_daisy": {
+     "義": "oxeye_daisy.n.02",
+     "題數": 1
+    },
+    "wildflower": {
+     "義": "wildflower.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "樹": {
+   "en": [
+    "tree"
+   ],
+   "上": "植物",
+   "成員數": 38,
+   "成員": {
+    "mango": {
+     "義": "mango.n.01",
+     "題數": 16
+    },
+    "peach": {
+     "義": "peach.n.01",
+     "題數": 15
+    },
+    "apple_tree": {
+     "義": "apple_tree.n.01",
+     "題數": 7
+    },
+    "almond": {
+     "義": "almond.n.01",
+     "題數": 6
+    },
+    "pine": {
+     "義": "pine.n.01",
+     "題數": 6
+    },
+    "holly": {
+     "義": "holly.n.01",
+     "題數": 5
+    },
+    "hazel": {
+     "義": "hazel.n.01",
+     "題數": 4
+    },
+    "pine_tree": {
+     "義": "pine.n.01",
+     "題數": 4
+    },
+    "plum": {
+     "義": "plum.n.01",
+     "題數": 4
+    },
+    "orange_tree": {
+     "義": "orange.n.03",
+     "題數": 3
+    },
+    "papaya": {
+     "義": "papaya.n.01",
+     "題數": 3
+    },
+    "peach_tree": {
+     "義": "peach.n.01",
+     "題數": 3
+    },
+    "apricot": {
+     "義": "apricot.n.01",
+     "題數": 2
+    },
+    "blackjack": {
+     "義": "blackjack_oak.n.01",
+     "題數": 2
+    },
+    "cassie": {
+     "義": "huisache.n.01",
+     "題數": 2
+    },
+    "coconut_tree": {
+     "義": "coconut.n.03",
+     "題數": 2
+    },
+    "fruit_tree": {
+     "義": "fruit_tree.n.01",
+     "題數": 2
+    },
+    "pistachio": {
+     "義": "pistachio.n.01",
+     "題數": 2
+    },
+    "plum_tree": {
+     "義": "plum.n.01",
+     "題數": 2
+    },
+    "sapling": {
+     "義": "sapling.n.01",
+     "題數": 2
+    },
+    "aspen": {
+     "義": "aspen.n.01",
+     "題數": 1
+    },
+    "bonsai": {
+     "義": "bonsai.n.01",
+     "題數": 1
+    },
+    "butternut": {
+     "義": "butternut.n.01",
+     "題數": 1
+    },
+    "cedar": {
+     "義": "cedar.n.01",
+     "題數": 1
+    },
+    "cherry_tree": {
+     "義": "cherry.n.02",
+     "題數": 1
+    },
+    "christmas_tree": {
+     "義": "christmas_bush.n.01",
+     "題數": 1
+    },
+    "clementine": {
+     "義": "clementine.n.01",
+     "題數": 1
+    },
+    "coco": {
+     "義": "coconut.n.03",
+     "題數": 1
+    },
+    "cypress_tree": {
+     "義": "cypress.n.02",
+     "題數": 1
+    },
+    "grapefruit": {
+     "義": "grapefruit.n.01",
+     "題數": 1
+    },
+    "laurel": {
+     "義": "laurel.n.01",
+     "題數": 1
+    },
+    "mango_tree": {
+     "義": "mango.n.01",
+     "題數": 1
+    },
+    "palm_tree": {
+     "義": "palm.n.03",
+     "題數": 1
+    },
+    "pawpaw": {
+     "義": "papaya.n.01",
+     "題數": 1
+    },
+    "pomelo": {
+     "義": "pomelo.n.01",
+     "題數": 1
+    },
+    "tangerine": {
+     "義": "tangerine.n.01",
+     "題數": 1
+    },
+    "walnut_tree": {
+     "義": "walnut.n.03",
+     "題數": 1
+    },
+    "willow": {
+     "義": "willow.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "樂器": {
+   "en": [
+    "instrument",
+    "musical instrument"
+   ],
+   "上": null,
+   "成員數": 19,
+   "成員": {
+    "piano": {
+     "義": "piano.n.01",
+     "題數": 9
+    },
+    "guitar": {
+     "義": "guitar.n.01",
+     "題數": 8
+    },
+    "bones": {
+     "義": "bones.n.01",
+     "題數": 7
+    },
+    "trumpet": {
+     "義": "cornet.n.01",
+     "題數": 7
+    },
+    "clarinet": {
+     "義": "clarinet.n.01",
+     "題數": 6
+    },
+    "drum": {
+     "義": "drum.n.01",
+     "題數": 5
+    },
+    "flute": {
+     "義": "flute.n.01",
+     "題數": 4
+    },
+    "trombone": {
+     "義": "trombone.n.01",
+     "題數": 4
+    },
+    "french_horn": {
+     "義": "french_horn.n.01",
+     "題數": 3
+    },
+    "violin": {
+     "義": "violin.n.01",
+     "題數": 3
+    },
+    "cello": {
+     "義": "cello.n.01",
+     "題數": 2
+    },
+    "musical_instrument": {
+     "義": "musical_instrument.n.01",
+     "題數": 2
+    },
+    "woodwind": {
+     "義": "woodwind.n.01",
+     "題數": 2
+    },
+    "brass_instrument": {
+     "義": "brass.n.02",
+     "題數": 1
+    },
+    "contrabass": {
+     "義": "bass_fiddle.n.01",
+     "題數": 1
+    },
+    "harp": {
+     "義": "harp.n.01",
+     "題數": 1
+    },
+    "saxophone": {
+     "義": "sax.n.02",
+     "題數": 1
+    },
+    "tuba": {
+     "義": "bass_horn.n.01",
+     "題數": 1
+    },
+    "ukulele": {
+     "義": "uke.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "交通工具": {
+   "en": [
+    "vehicle"
+   ],
+   "上": null,
+   "成員數": 65,
+   "成員": {
+    "car": {
+     "義": "car.n.01",
+     "題數": 181
+    },
+    "tank": {
+     "義": "tank.n.01",
+     "題數": 52
+    },
+    "bike": {
+     "義": "motorcycle.n.01",
+     "題數": 46
+    },
+    "truck": {
+     "義": "truck.n.01",
+     "題數": 42
+    },
+    "sam": {
+     "義": "surface-to-air_missile.n.01",
+     "題數": 36
+    },
+    "bicycle": {
+     "義": "bicycle.n.01",
+     "題數": 26
+    },
+    "balloon": {
+     "義": "balloon.n.01",
+     "題數": 24
+    },
+    "plane": {
+     "義": "airplane.n.01",
+     "題數": 16
+    },
+    "ship": {
+     "義": "ship.n.01",
+     "題數": 16
+    },
+    "boat": {
+     "義": "boat.n.01",
+     "題數": 13
+    },
+    "airplane": {
+     "義": "airplane.n.01",
+     "題數": 10
+    },
+    "tricycle": {
+     "義": "tricycle.n.01",
+     "題數": 8
+    },
+    "motorcycle": {
+     "義": "motorcycle.n.01",
+     "題數": 7
+    },
+    "pickup": {
+     "義": "pickup.n.01",
+     "題數": 6
+    },
+    "sailboat": {
+     "義": "sailboat.n.01",
+     "題數": 6
+    },
+    "carriage": {
+     "義": "passenger_car.n.01",
+     "題數": 5
+    },
+    "cart": {
+     "義": "cart.n.01",
+     "題數": 5
+    },
+    "skateboard": {
+     "義": "skateboard.n.01",
+     "題數": 5
+    },
+    "spacecraft": {
+     "義": "spacecraft.n.01",
+     "題數": 5
+    },
+    "tractor": {
+     "義": "tractor.n.01",
+     "題數": 5
+    },
+    "gig": {
+     "義": "gig.n.01",
+     "題數": 4
+    },
+    "auto": {
+     "義": "car.n.01",
+     "題數": 3
+    },
+    "pickup_truck": {
+     "義": "pickup.n.01",
+     "題數": 3
+    },
+    "suv": {
+     "義": "sport_utility.n.01",
+     "題數": 3
+    },
+    "taxi": {
+     "義": "cab.n.03",
+     "題數": 3
+    },
+    "unicycle": {
+     "義": "unicycle.n.01",
+     "題數": 3
+    },
+    "ambulance": {
+     "義": "ambulance.n.01",
+     "題數": 2
+    },
+    "bumper_car": {
+     "義": "bumper_car.n.01",
+     "題數": 2
+    },
+    "cargo_ship": {
+     "義": "cargo_ship.n.01",
+     "題數": 2
+    },
+    "jet": {
+     "義": "jet.n.01",
+     "題數": 2
+    },
+    "limo": {
+     "義": "limousine.n.01",
+     "題數": 2
+    },
+    "lorry": {
+     "義": "lorry.n.01",
+     "題數": 2
+    },
+    "motorbike": {
+     "義": "minibike.n.01",
+     "題數": 2
+    },
+    "rowboat": {
+     "義": "dinghy.n.01",
+     "題數": 2
+    },
+    "speedboat": {
+     "義": "speedboat.n.01",
+     "題數": 2
+    },
+    "starship": {
+     "義": "starship.n.01",
+     "題數": 2
+    },
+    "automobile": {
+     "義": "car.n.01",
+     "題數": 1
+    },
+    "boxcar": {
+     "義": "boxcar.n.01",
+     "題數": 1
+    },
+    "buggy": {
+     "義": "buggy.n.01",
+     "題數": 1
+    },
+    "canoe": {
+     "義": "canoe.n.01",
+     "題數": 1
+    },
+    "chariot": {
+     "義": "chariot.n.01",
+     "題數": 1
+    },
+    "coal_car": {
+     "義": "coal_car.n.01",
+     "題數": 1
+    },
+    "convertible": {
+     "義": "convertible.n.01",
+     "題數": 1
+    },
+    "cruise_ship": {
+     "義": "cruise_ship.n.01",
+     "題數": 1
+    },
+    "destroyer": {
+     "義": "destroyer.n.01",
+     "題數": 1
+    },
+    "dirt_bike": {
+     "義": "trail_bike.n.01",
+     "題數": 1
+    },
+    "dreadnought": {
+     "義": "dreadnought.n.01",
+     "題數": 1
+    },
+    "fishing_boat": {
+     "義": "fishing_boat.n.01",
+     "題數": 1
+    },
+    "golf_cart": {
+     "義": "golfcart.n.01",
+     "題數": 1
+    },
+    "helicopter": {
+     "義": "helicopter.n.01",
+     "題數": 1
+    },
+    "jeep": {
+     "義": "jeep.n.01",
+     "題數": 1
+    },
+    "limousine": {
+     "義": "limousine.n.01",
+     "題數": 1
+    },
+    "motorboat": {
+     "義": "motorboat.n.01",
+     "題數": 1
+    },
+    "mountain_bike": {
+     "義": "mountain_bike.n.01",
+     "題數": 1
+    },
+    "passenger_car": {
+     "義": "passenger_car.n.01",
+     "題數": 1
+    },
+    "rocket": {
+     "義": "rocket.n.01",
+     "題數": 1
+    },
+    "shay": {
+     "義": "chaise.n.02",
+     "題數": 1
+    },
+    "sled": {
+     "義": "sled.n.01",
+     "題數": 1
+    },
+    "space_shuttle": {
+     "義": "space_shuttle.n.01",
+     "題數": 1
+    },
+    "spaceship": {
+     "義": "starship.n.01",
+     "題數": 1
+    },
+    "sports_car": {
+     "義": "sports_car.n.01",
+     "題數": 1
+    },
+    "tractor_trailer": {
+     "義": "trailer_truck.n.01",
+     "題數": 1
+    },
+    "trolley": {
+     "義": "streetcar.n.01",
+     "題數": 1
+    },
+    "wheelbarrow": {
+     "義": "barrow.n.03",
+     "題數": 1
+    },
+    "yacht": {
+     "義": "yacht.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "船": {
+   "en": [
+    "vessel",
+    "boat",
+    "ship"
+   ],
+   "上": "交通工具",
+   "成員數": 12,
+   "成員": {
+    "sailboat": {
+     "義": "sailboat.n.01",
+     "題數": 6
+    },
+    "gig": {
+     "義": "gig.n.01",
+     "題數": 4
+    },
+    "cargo_ship": {
+     "義": "cargo_ship.n.01",
+     "題數": 2
+    },
+    "rowboat": {
+     "義": "dinghy.n.01",
+     "題數": 2
+    },
+    "speedboat": {
+     "義": "speedboat.n.01",
+     "題數": 2
+    },
+    "canoe": {
+     "義": "canoe.n.01",
+     "題數": 1
+    },
+    "cruise_ship": {
+     "義": "cruise_ship.n.01",
+     "題數": 1
+    },
+    "destroyer": {
+     "義": "destroyer.n.01",
+     "題數": 1
+    },
+    "dreadnought": {
+     "義": "dreadnought.n.01",
+     "題數": 1
+    },
+    "fishing_boat": {
+     "義": "fishing_boat.n.01",
+     "題數": 1
+    },
+    "motorboat": {
+     "義": "motorboat.n.01",
+     "題數": 1
+    },
+    "yacht": {
+     "義": "yacht.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "衣物": {
+   "en": [
+    "clothing",
+    "clothes",
+    "garment"
+   ],
+   "上": null,
+   "成員數": 57,
+   "成員": {
+    "shirt": {
+     "義": "shirt.n.01",
+     "題數": 73
+    },
+    "jean": {
+     "義": "jean.n.01",
+     "題數": 26
+    },
+    "pants": {
+     "義": "bloomers.n.01",
+     "題數": 22
+    },
+    "sock": {
+     "義": "sock.n.01",
+     "題數": 21
+    },
+    "laundry": {
+     "義": "laundry.n.01",
+     "題數": 19
+    },
+    "hat": {
+     "義": "hat.n.01",
+     "題數": 15
+    },
+    "turtle": {
+     "義": "turtleneck.n.01",
+     "題數": 14
+    },
+    "coat": {
+     "義": "coat.n.01",
+     "題數": 13
+    },
+    "cap": {
+     "義": "cap.n.01",
+     "題數": 11
+    },
+    "dress": {
+     "義": "dress.n.01",
+     "題數": 11
+    },
+    "sweater": {
+     "義": "sweater.n.01",
+     "題數": 11
+    },
+    "shorts": {
+     "義": "short_pants.n.01",
+     "題數": 9
+    },
+    "scarf": {
+     "義": "scarf.n.01",
+     "題數": 8
+    },
+    "weeds": {
+     "義": "weeds.n.01",
+     "題數": 7
+    },
+    "hose": {
+     "義": "hosiery.n.01",
+     "題數": 6
+    },
+    "jacket": {
+     "義": "jacket.n.01",
+     "題數": 6
+    },
+    "mini": {
+     "義": "miniskirt.n.01",
+     "題數": 6
+    },
+    "suit": {
+     "義": "suit.n.01",
+     "題數": 5
+    },
+    "tie": {
+     "義": "necktie.n.01",
+     "題數": 5
+    },
+    "uniform": {
+     "義": "uniform.n.01",
+     "題數": 5
+    },
+    "blouse": {
+     "義": "blouse.n.01",
+     "題數": 4
+    },
+    "mask": {
+     "義": "mask.n.01",
+     "題數": 4
+    },
+    "stocking": {
+     "義": "stocking.n.01",
+     "題數": 4
+    },
+    "tails": {
+     "義": "dress_suit.n.01",
+     "題數": 4
+    },
+    "apron": {
+     "義": "apron.n.01",
+     "題數": 3
+    },
+    "costume": {
+     "義": "costume.n.01",
+     "題數": 3
+    },
+    "dress_shirt": {
+     "義": "dress_shirt.n.01",
+     "題數": 3
+    },
+    "mack": {
+     "義": "macintosh.n.02",
+     "題數": 3
+    },
+    "wig": {
+     "義": "wig.n.01",
+     "題數": 3
+    },
+    "beanie": {
+     "義": "beanie.n.01",
+     "題數": 2
+    },
+    "drawers": {
+     "義": "drawers.n.01",
+     "題數": 2
+    },
+    "mac": {
+     "義": "macintosh.n.02",
+     "題數": 2
+    },
+    "mitten": {
+     "義": "mitten.n.01",
+     "題數": 2
+    },
+    "robe": {
+     "義": "robe.n.01",
+     "題數": 2
+    },
+    "trouser": {
+     "義": "trouser.n.01",
+     "題數": 2
+    },
+    "vest": {
+     "義": "vest.n.01",
+     "題數": 2
+    },
+    "accessory": {
+     "義": "accessory.n.01",
+     "題數": 1
+    },
+    "bathing_suit": {
+     "義": "swimsuit.n.01",
+     "題數": 1
+    },
+    "boa": {
+     "義": "feather_boa.n.01",
+     "題數": 1
+    },
+    "bodice": {
+     "義": "bodice.n.01",
+     "題數": 1
+    },
+    "bonnet": {
+     "義": "bonnet.n.01",
+     "題數": 1
+    },
+    "corset": {
+     "義": "corset.n.01",
+     "題數": 1
+    },
+    "derby": {
+     "義": "bowler_hat.n.01",
+     "題數": 1
+    },
+    "diaper": {
+     "義": "diaper.n.01",
+     "題數": 1
+    },
+    "lab_coat": {
+     "義": "lab_coat.n.01",
+     "題數": 1
+    },
+    "legging": {
+     "義": "legging.n.01",
+     "題數": 1
+    },
+    "mending": {
+     "義": "mending.n.01",
+     "題數": 1
+    },
+    "overskirt": {
+     "義": "overskirt.n.01",
+     "題數": 1
+    },
+    "pajama": {
+     "義": "pajama.n.01",
+     "題數": 1
+    },
+    "petticoat": {
+     "義": "petticoat.n.01",
+     "題數": 1
+    },
+    "pillbox": {
+     "義": "pillbox.n.01",
+     "題數": 1
+    },
+    "polo_shirt": {
+     "義": "polo_shirt.n.01",
+     "題數": 1
+    },
+    "saree": {
+     "義": "sari.n.01",
+     "題數": 1
+    },
+    "slacks": {
+     "義": "slacks.n.01",
+     "題數": 1
+    },
+    "underwear": {
+     "義": "underwear.n.01",
+     "題數": 1
+    },
+    "wrap": {
+     "義": "wrap.n.01",
+     "題數": 1
+    },
+    "wrapper": {
+     "義": "negligee.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "玩具": {
+   "en": [
+    "toy"
+   ],
+   "上": null,
+   "成員數": 11,
+   "成員": {
+    "doll": {
+     "義": "doll.n.01",
+     "題數": 13
+    },
+    "lego": {
+     "義": "lego.n.01",
+     "題數": 8
+    },
+    "teddy": {
+     "義": "teddy.n.01",
+     "題數": 4
+    },
+    "frisbee": {
+     "義": "frisbee.n.01",
+     "題數": 3
+    },
+    "jumping_jack": {
+     "義": "jumping_jack.n.01",
+     "題數": 2
+    },
+    "catapult": {
+     "義": "slingshot.n.01",
+     "題數": 1
+    },
+    "lego_set": {
+     "義": "lego.n.01",
+     "題數": 1
+    },
+    "pinata": {
+     "義": "pinata.n.01",
+     "題數": 1
+    },
+    "teddy_bear": {
+     "義": "teddy.n.01",
+     "題數": 1
+    },
+    "toy_soldier": {
+     "義": "toy_soldier.n.01",
+     "題數": 1
+    },
+    "trapeze": {
+     "義": "trapeze.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "家具": {
+   "en": [
+    "furniture"
+   ],
+   "上": null,
+   "成員數": 23,
+   "成員": {
+    "chair": {
+     "義": "chair.n.01",
+     "題數": 28
+    },
+    "bed": {
+     "義": "bed.n.01",
+     "題數": 27
+    },
+    "desk": {
+     "義": "desk.n.01",
+     "題數": 13
+    },
+    "counter": {
+     "義": "counter.n.01",
+     "題數": 9
+    },
+    "bench": {
+     "義": "bench.n.01",
+     "題數": 7
+    },
+    "cabinet": {
+     "義": "cabinet.n.01",
+     "題數": 6
+    },
+    "booth": {
+     "義": "booth.n.01",
+     "題數": 4
+    },
+    "wardrobe": {
+     "義": "wardrobe.n.01",
+     "題數": 4
+    },
+    "couch": {
+     "義": "sofa.n.01",
+     "題數": 3
+    },
+    "sofa": {
+     "義": "sofa.n.01",
+     "題數": 3
+    },
+    "bookcase": {
+     "義": "bookcase.n.01",
+     "題數": 2
+    },
+    "coffee_table": {
+     "義": "coffee_table.n.01",
+     "題數": 2
+    },
+    "rocking_chair": {
+     "義": "rocking_chair.n.01",
+     "題數": 2
+    },
+    "armchair": {
+     "義": "armchair.n.01",
+     "題數": 1
+    },
+    "buffet": {
+     "義": "buffet.n.01",
+     "題數": 1
+    },
+    "chest_of_drawers": {
+     "義": "chest_of_drawers.n.01",
+     "題數": 1
+    },
+    "console": {
+     "義": "console_table.n.01",
+     "題數": 1
+    },
+    "dresser": {
+     "義": "chest_of_drawers.n.01",
+     "題數": 1
+    },
+    "lawn_chair": {
+     "義": "lawn_chair.n.01",
+     "題數": 1
+    },
+    "sectional": {
+     "義": "sectional.n.01",
+     "題數": 1
+    },
+    "stool": {
+     "義": "stool.n.01",
+     "題數": 1
+    },
+    "wheelchair": {
+     "義": "wheelchair.n.01",
+     "題數": 1
+    },
+    "window_seat": {
+     "義": "window_seat.n.01",
+     "題數": 1
+    }
+   }
+  },
+  "建築": {
+   "en": [
+    "building"
+   ],
+   "上": null,
+   "成員數": 33,
+   "成員": {
+    "house": {
+     "義": "house.n.01",
+     "題數": 185
+    },
+    "restaurant": {
+     "義": "restaurant.n.01",
+     "題數": 51
+    },
+    "garage": {
+     "義": "garage.n.01",
+     "題數": 20
+    },
+    "theater": {
+     "義": "theater.n.01",
+     "題數": 18
+    },
+    "hotel": {
+     "義": "hotel.n.01",
+     "題數": 15
+    },
+    "cafeteria": {
+     "義": "cafeteria.n.01",
+     "題數": 13
+    },
+    "cafe": {
+     "義": "cafe.n.01",
+     "題數": 10
+    },
+    "hospital": {
+     "義": "hospital.n.01",
+     "題數": 10
+    },
+    "castle": {
+     "義": "palace.n.01",
+     "題數": 6
+    },
+    "barn": {
+     "義": "barn.n.01",
+     "題數": 4
+    },
+    "cottage": {
+     "義": "bungalow.n.01",
+     "題數": 4
+    },
+    "casino": {
+     "義": "casino.n.01",
+     "題數": 3
+    },
+    "coffee_shop": {
+     "義": "cafe.n.01",
+     "題數": 3
+    },
+    "coop": {
+     "義": "chicken_coop.n.01",
+     "題數": 3
+    },
+    "grill": {
+     "義": "grillroom.n.01",
+     "題數": 2
+    },
+    "inn": {
+     "義": "hostel.n.01",
+     "題數": 2
+    },
+    "movie_theater": {
+     "義": "cinema.n.02",
+     "題數": 2
+    },
+    "palace": {
+     "義": "palace.n.01",
+     "題數": 2
+    },
+    "skyscraper": {
+     "義": "skyscraper.n.01",
+     "題數": 2
+    },
+    "theatre": {
+     "義": "theater.n.01",
+     "題數": 2
+    },
+    "apartment_building": {
+     "義": "apartment_building.n.01",
+     "題數": 1
+    },
+    "bowling_alley": {
+     "義": "bowling_alley.n.01",
+     "題數": 1
+    },
+    "carriage_house": {
+     "義": "coach_house.n.01",
+     "題數": 1
+    },
+    "community_center": {
+     "義": "community_center.n.01",
+     "題數": 1
+    },
+    "conference_center": {
+     "義": "conference_center.n.01",
+     "題數": 1
+    },
+    "courthouse": {
+     "義": "courthouse.n.01",
+     "題數": 1
+    },
+    "hostel": {
+     "義": "hostel.n.01",
+     "題數": 1
+    },
+    "lunchroom": {
+     "義": "lunchroom.n.01",
+     "題數": 1
+    },
+    "motel": {
+     "義": "motel.n.01",
+     "題數": 1
+    },
+    "opera_house": {
+     "義": "opera.n.03",
+     "題數": 1
+    },
+    "rink": {
+     "義": "rink.n.01",
+     "題數": 1
+    },
+    "stable": {
+     "義": "stable.n.01",
+     "題數": 1
+    },
+    "town_hall": {
+     "義": "town_hall.n.01",
+     "題數": 1
+    }
+   }
+  }
+ },
+ "關係": [
+  {
+   "甲": "樂器",
+   "邊": "代稱",
+   "乙": "樂手",
+   "說明": "樂團、樂隊的題目裡，樂器的數量常常就是樂手的人數"
+  }
+ ]
+}

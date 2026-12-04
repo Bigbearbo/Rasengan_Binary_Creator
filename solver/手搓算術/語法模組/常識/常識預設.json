@@ -1,0 +1,52 @@
+{
+ "_meta": {
+  "說明": "常識預設：題目沒說時才用的預設（題內明說的一律優先）。每題都可呼叫 常識\\常識預設.py 的 套用(題目)，回這題用得到的預設；個別查用 預設(鍵)／關係(名)／屬性預設(物, 屬性)。用到預設的步驟要標【常識預設：鍵】。",
+  "依據": "使用者 12-03 09:55：「題目沒說，預設每題同分，這種預設也是常識的一部分，可能弄成一塊叫常識預設？每次呼叫」「考試＝題目集，通常滿分 100，這是考試跟題目之間的關係，寫好關係應該就可以了」「普通動物 4 隻腳，鳥類 2 隻腳，外部應該可以問動物的分類」",
+  "建立": "Claude子代理-A1線第三十一任 2026-12-03",
+  "新增規則": "只收「題目沒說時大家都會這樣假設」的預設；有統一值的類別事實放 常識\\集合_事實.json，不放這裡。"
+ },
+ "預設": {
+  "每題同分": {"值": true, "說明": "考試、測驗沒說配分時，每題分數相同 → 得分比例＝答對題數÷總題數", "線索式": "\\b(quiz|test|exam|examination|assessment)\\b"},
+  "滿分": {"值": 100, "單位": "point", "說明": "考試沒說滿分時，滿分 100（百分制）", "線索式": "\\b(quiz|test|exam|examination|score|scored|grade)\\b"},
+  "買來是新的": {"值": true, "說明": "買來的東西是新的、完整的、可以用（沒說壞掉就不壞）", "線索式": "\\b(buy|buys|bought|purchase|purchased)\\b",
+   "二分值": [{"值": "new", "情境": ["buy", "purchase", "get", "order"]}, {"值": "good", "情境": ["buy", "purchase", "get", "order", "receive"]}],
+   "二分值說明": "讀英文線第十五任：二分屬性（知識庫\\二分屬性.json 只放值的兩邊）的預設值只寫在這裡；情境＝預設成立的動詞原形。英文讀解 _二分表 讀這兩處組起來。"},
+  "起始量為零": {"值": 0, "說明": "沒提到的起始量預設為 0 或空（使用者 12-03；例七 Roman 的錢）"},
+  "容器起始為空": {"值": 0, "說明": "容器沒說起始量時預設 empty（例九 Grace 的水池）", "線索式": "\\b(fill|fills|filling|filled|pool|tank|bucket|jar)\\b"}
+ },
+ "詞常識": {
+  "_說明": "A1 第三十四任（主 agent：說法表只留一份，常識列不屬於說法表）：從 說法表_A1三十三.jsonl 搬來的常識列。鍵＝「類:英文詞」。讀法 常識預設.詞常識(鍵)。",
+  "事件名:eat": {"值": "meal", "說明": "吃一次＝一餐（eat N times a day → meal/day）", "例": "They each eat 3 times a day"},
+  "人數:parents": {"值": 2, "說明": "parents＝2 人", "例": "Tom invites his parents and 3 siblings"},
+  "人數:grandparents": {"值": 4, "說明": "grandparents＝4 人（雙方祖父母）", "例": "invites his grandparents"}
+ },
+ "屬性預設": {
+  "腳數": {"類": "animal", "值": 4, "說明": "普通動物 4 隻腳。只在 集合.屬性 查不到統一值（animal 層 值 null）時才用；鳥類 2、昆蟲 6 等有值的子類由 集合 繼承先答，這裡不覆蓋。"}
+ },
+ "關係": {
+  "考試": {
+   "說明": "考試＝題目的集合；每題分數＝滿分÷題數（每題同分）；對的比例＝對題數÷總題數；錯的比例＝1−對的比例。題目給的百分比預設是『對的比例』（得分）。",
+   "考試詞": ["quiz", "test", "exam", "examination", "assessment"],
+   "成員詞": ["item", "question", "problem", "part"],
+   "對詞": ["correct", "correctly", "right", "rightly"],
+   "錯詞": ["mistake", "error", "wrong", "incorrect", "incorrectly", "miss", "missed", "fail", "failed", "wrongly"],
+   "得分動詞": ["obtained", "scored", "got", "gets", "scores", "received", "earned", "answered", "made"],
+   "百分比預設指": "對的比例",
+   "式": {"對的比例": "對題數/總題數", "錯的比例": "1-對的比例", "每題分數": "滿分/總題數"}
+  },
+  "利潤": {
+   "說明": "A1 第三十五任（主 agent 12-03 :47 train-715）：profit＝收入−成本；每件利潤＝售價−每件成本；總利潤＝每件利潤×件數。",
+   "利潤詞": ["profit", "net profit"],
+   "式": {"利潤": "收入-成本", "每件利潤": "售價-每件成本", "總利潤": "每件利潤*件數"}
+  },
+  "週期": {
+   "說明": "A1 第三十五任（主 agent 12-03 :47 train-2798；使用者 09:32 速率＝隨時間重複發生的事件）：every other day＝週期 2 天、每期 1 次；期間 D 天內發生 D÷週期 次（整除才答）。",
+   "週期詞": {"every day": 1, "every other day": 2, "every second day": 2, "every third day": 3, "every fourth day": 4,
+            "every other week": 2, "every week": 1}
+  },
+  "加薪": {
+   "說明": "A1 第三十五任（train-2798）：a P% raise from (his) former $W → 新量＝舊量×(1＋P%)；加的基準是 former（舊量）。",
+   "式": {"新量": "舊量*(1+P)"}
+  }
+ }
+}

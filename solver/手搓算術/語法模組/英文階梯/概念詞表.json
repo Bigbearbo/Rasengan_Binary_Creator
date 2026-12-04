@@ -1,0 +1,1015 @@
+{
+ "說明": "建 概念詞表.json（讀英文線第二任 12-03；使用者 03:07「用到的概念也少，很多概念還能對到不同的英文詞，例如總共」）。",
+ "掃描句數": 3088,
+ "概念": {
+  "主詞群": {
+   "說明": "A and B／they／both／each other：把兩個主詞合成一組，they＝A＋B",
+   "詞數": 6,
+   "蓋到句數": 698,
+   "詞": [
+    {
+     "詞": "each of them",
+     "句數": 4
+    },
+    {
+     "詞": "together",
+     "句數": 21
+    },
+    {
+     "詞": "the two",
+     "句數": 4
+    },
+    {
+     "詞": "they",
+     "句數": 115
+    },
+    {
+     "詞": "both",
+     "句數": 7
+    },
+    {
+     "詞": "and",
+     "句數": 603
+    }
+   ],
+   "例": [
+    "Paul made 68 dollars mowing lawns and 13 dollars weed eating.",
+    "How many Marbles does Darrell have together?",
+    "Greg and Sharon own neighboring cornfields."
+   ]
+  },
+  "時間點": {
+   "說明": "把一題切成先後時段（每段先小計）",
+   "詞數": 20,
+   "蓋到句數": 447,
+   "詞": [
+    {
+     "詞": "the (?:first|second|third) (?:day|morning|week|month|year)",
+     "句數": 12
+    },
+    {
+     "詞": "the (?:next|following) (?:day|morning|week|month|year)",
+     "句數": 7
+    },
+    {
+     "詞": "on (?:mon|tues|wednes|thurs|fri|satur|sun)day",
+     "句數": 28
+    },
+    {
+     "詞": "last (?:week|month|year)",
+     "句數": 9
+    },
+    {
+     "詞": "at the end of the \\w+",
+     "句數": 5
+    },
+    {
+     "詞": "in the afternoon",
+     "句數": 18
+    },
+    {
+     "詞": "in the morning",
+     "句數": 20
+    },
+    {
+     "詞": "in the evening",
+     "句數": 7
+    },
+    {
+     "詞": "after that",
+     "句數": 3
+    },
+    {
+     "詞": "yesterday",
+     "句數": 8
+    },
+    {
+     "詞": "tomorrow",
+     "句數": 0
+    },
+    {
+     "詞": "at night",
+     "句數": 2
+    },
+    {
+     "詞": "finally",
+     "句數": 3
+    },
+    {
+     "詞": "before",
+     "句數": 25
+    },
+    {
+     "詞": "today",
+     "句數": 14
+    },
+    {
+     "詞": "after",
+     "句數": 65
+    },
+    {
+     "詞": "later",
+     "句數": 21
+    },
+    {
+     "詞": "then",
+     "句數": 82
+    },
+    {
+     "詞": "next",
+     "句數": 16
+    },
+    {
+     "詞": "now",
+     "句數": 147
+    }
+   ],
+   "例": [
+    "Now Kenneth has 65 raspberry.",
+    "Now Trisha has 108 Box.",
+    "Now Daniel has 165 Flower."
+   ]
+  },
+  "同時": {
+   "說明": "一句拆成兩個子句，同一時點",
+   "詞數": 6,
+   "蓋到句數": 103,
+   "詞": [
+    {
+     "詞": "and at the same time",
+     "句數": 0
+    },
+    {
+     "詞": "at the same time",
+     "句數": 5
+    },
+    {
+     "詞": "meanwhile",
+     "句數": 0
+    },
+    {
+     "詞": "whereas",
+     "句數": 0
+    },
+    {
+     "詞": "while",
+     "句數": 26
+    },
+    {
+     "詞": "as",
+     "句數": 74
+    }
+   ],
+   "例": [
+    "While playing a game Edward had fifteen lives.",
+    "While organizing her files, Bianca deleted 2 pictures, 8 songs and 7 text files.",
+    "While shopping, Maria bought 35 green towels and 21 white towels."
+   ]
+  },
+  "倍數": {
+   "說明": "N 倍：twice as much as X → X 的 2 倍",
+   "詞數": 6,
+   "蓋到句數": 49,
+   "詞": [
+    {
+     "詞": "(?:two|three|four|five|six|seven|eight|nine|ten|\\d+) times (?:as (?:much|many|long|tall|big|old|heavy|fast) as|more than|the (?:number|amount|size|age))",
+     "句數": 8
+    },
+    {
+     "詞": "half (?:as (?:much|many|long) as|of)",
+     "句數": 15
+    },
+    {
+     "詞": "times as (?:much|many|long) as",
+     "句數": 0
+    },
+    {
+     "詞": "triple",
+     "句數": 0
+    },
+    {
+     "詞": "double",
+     "句數": 1
+    },
+    {
+     "詞": "twice",
+     "句數": 27
+    }
+   ],
+   "例": [
+    "In the first half of a trivia game Kaleb scored forty-three points.",
+    "If the first half of the building has 145 stories and the second half has 255 stories.",
+    "He put half of the apples aside for a pie he would make later."
+   ]
+  },
+  "比較": {
+   "說明": "N fewer/more/less than X → X 減／加 N",
+   "詞數": 7,
+   "蓋到句數": 172,
+   "詞": [
+    {
+     "詞": "\\d+ (?:fewer|less|more|greater|smaller|lower|higher) \\w* ?than",
+     "句數": 34
+    },
+    {
+     "詞": "(?:fewer|less|more|greater|older|younger|taller|shorter) than",
+     "句數": 22
+    },
+    {
+     "詞": "\\d+ (?:fewer|less|more)",
+     "句數": 135
+    },
+    {
+     "詞": "(?:the )?same as",
+     "句數": 1
+    },
+    {
+     "詞": "as much as",
+     "句數": 3
+    },
+    {
+     "詞": "as many as",
+     "句數": 1
+    },
+    {
+     "詞": "difference",
+     "句數": 23
+    }
+   ],
+   "例": [
+    "Beverly gave him 145 more.",
+    "Jose gave him 6 more.",
+    "Michael gave him 138 more."
+   ]
+  },
+  "總共": {
+   "說明": "把各部分加總的詞",
+   "詞數": 14,
+   "蓋到句數": 270,
+   "詞": [
+    {
+     "詞": "how many (?:\\w+ )?(?:are there|in all)",
+     "句數": 21
+    },
+    {
+     "詞": "in the whole",
+     "句數": 0
+    },
+    {
+     "詞": "all together",
+     "句數": 1
+    },
+    {
+     "詞": "altogether",
+     "句數": 15
+    },
+    {
+     "詞": "together",
+     "句數": 21
+    },
+    {
+     "詞": "combined",
+     "句數": 8
+    },
+    {
+     "詞": "in total",
+     "句數": 24
+    },
+    {
+     "詞": "overall",
+     "句數": 0
+    },
+    {
+     "詞": "in both",
+     "句數": 0
+    },
+    {
+     "詞": "in all",
+     "句數": 30
+    },
+    {
+     "詞": "total",
+     "句數": 167
+    },
+    {
+     "詞": "join",
+     "句數": 8
+    },
+    {
+     "詞": "sum",
+     "句數": 2
+    },
+    {
+     "詞": "add",
+     "句數": 13
+    }
+   ],
+   "例": [
+    "If total 72 cherry Christa procure.",
+    "If total 45 peach Joseph take.",
+    "If total 35 Press Emanuel obtain."
+   ]
+  },
+  "規格": {
+   "說明": "每個容器／單位的量：in N-pound packages、each holds、per",
+   "詞數": 7,
+   "蓋到句數": 397,
+   "詞": [
+    {
+     "詞": "\\d+-\\w+ (?:packages?|bags?|boxes|packs?|bottles?|cartons?|crates?|cases?)",
+     "句數": 0
+    },
+    {
+     "詞": "each (?:holds?|has|contains?|costs?|weighs?|bag|box|package|pack)",
+     "句數": 34
+    },
+    {
+     "詞": "a (?:piece|pack|bag|box|package|bottle)",
+     "句數": 20
+    },
+    {
+     "詞": "for each",
+     "句數": 3
+    },
+    {
+     "詞": "every",
+     "句數": 43
+    },
+    {
+     "詞": "each",
+     "句數": 307
+    },
+    {
+     "詞": "per",
+     "句數": 38
+    }
+   ],
+   "例": [
+    "how many cherry in each bag?",
+    "He cut up each orange into 6 slices .",
+    "how many peach in each bag?"
+   ]
+  },
+  "容器": {
+   "說明": "N 個容器 of 物：bags of cherry；每個容器的量＝總數÷容器數",
+   "詞數": 12,
+   "蓋到句數": 282,
+   "詞": [
+    {
+     "詞": "packages?",
+     "句數": 11
+    },
+    {
+     "詞": "bottles?",
+     "句數": 37
+    },
+    {
+     "詞": "baskets?",
+     "句數": 20
+    },
+    {
+     "詞": "cartons?",
+     "句數": 5
+    },
+    {
+     "詞": "crates?",
+     "句數": 0
+    },
+    {
+     "詞": "cases?",
+     "句數": 3
+    },
+    {
+     "詞": "packs?",
+     "句數": 12
+    },
+    {
+     "詞": "bags?",
+     "句數": 75
+    },
+    {
+     "詞": "cans?",
+     "句數": 66
+    },
+    {
+     "詞": "jars?",
+     "句數": 5
+    },
+    {
+     "詞": "boxes",
+     "句數": 31
+    },
+    {
+     "詞": "box",
+     "句數": 36
+    }
+   ],
+   "例": [
+    "Christa procure 6 bags of cherry .",
+    "how many cherry in each bag?",
+    "Joseph take 3 bags of peach ."
+   ]
+  },
+  "增加動詞": {
+   "說明": "S VERB N more（沒寫物）：量增加的動詞",
+   "詞數": 14,
+   "蓋到句數": 240,
+   "詞": [
+    {
+     "詞": "collected",
+     "句數": 6
+    },
+    {
+     "詞": "received",
+     "句數": 19
+    },
+    {
+     "詞": "earned",
+     "句數": 9
+    },
+    {
+     "詞": "bought",
+     "句數": 58
+    },
+    {
+     "詞": "picked",
+     "句數": 17
+    },
+    {
+     "詞": "gained",
+     "句數": 2
+    },
+    {
+     "詞": "found",
+     "句數": 23
+    },
+    {
+     "詞": "added",
+     "句數": 13
+    },
+    {
+     "詞": "saved",
+     "句數": 6
+    },
+    {
+     "詞": "earns",
+     "句數": 6
+    },
+    {
+     "詞": "gets",
+     "句數": 10
+    },
+    {
+     "詞": "made",
+     "句數": 31
+    },
+    {
+     "詞": "won",
+     "句數": 4
+    },
+    {
+     "詞": "got",
+     "句數": 38
+    }
+   ],
+   "例": [
+    "Paul made 68 dollars mowing lawns and 13 dollars weed eating.",
+    "Edward earned 4 dollars for each lawn he mowed.",
+    "A restaurant made 9 hamburgers to serve during lunch ."
+   ]
+  },
+  "製作加總": {
+   "說明": "例四 train-870：make／prepare X 由各步驟（assemble、bake、decorate）組成，問「製作」＝各步驟加總（同動詞加總）",
+   "詞數": 12,
+   "蓋到句數": 128,
+   "詞": [
+    {
+     "詞": "it takes",
+     "句數": 14
+    },
+    {
+     "詞": "assemble",
+     "句數": 0
+    },
+    {
+     "詞": "decorate",
+     "句數": 0
+    },
+    {
+     "詞": "prepare",
+     "句數": 6
+    },
+    {
+     "詞": "making",
+     "句數": 9
+    },
+    {
+     "詞": "steps?",
+     "句數": 2
+    },
+    {
+     "詞": "makes",
+     "句數": 6
+    },
+    {
+     "詞": "build",
+     "句數": 3
+    },
+    {
+     "詞": "takes",
+     "句數": 27
+    },
+    {
+     "詞": "cook",
+     "句數": 1
+    },
+    {
+     "詞": "bake",
+     "句數": 5
+    },
+    {
+     "詞": "make",
+     "句數": 74
+    }
+   ],
+   "例": [
+    "How many orange slices did Sheri make?",
+    "How many coconut slices did Robert make?",
+    "How many fig slices did Victor make?"
+   ]
+  },
+  "平常值覆寫": {
+   "說明": "例四：usually／normally＝預設值；One day … twice as long as usually 只覆寫那一天的那一個步驟，問 On that day 用覆寫後的值，其他步驟照平常",
+   "詞數": 12,
+   "蓋到句數": 36,
+   "詞": [
+    {
+     "詞": "as long as usually",
+     "句數": 0
+    },
+    {
+     "詞": "on that day",
+     "句數": 4
+    },
+    {
+     "詞": "on average",
+     "句數": 5
+    },
+    {
+     "詞": "than usual",
+     "句數": 0
+    },
+    {
+     "詞": "typically",
+     "句數": 0
+    },
+    {
+     "詞": "this time",
+     "句數": 1
+    },
+    {
+     "詞": "normally",
+     "句數": 1
+    },
+    {
+     "詞": "as usual",
+     "句數": 0
+    },
+    {
+     "詞": "that day",
+     "句數": 12
+    },
+    {
+     "詞": "one day",
+     "句數": 3
+    },
+    {
+     "詞": "usually",
+     "句數": 0
+    },
+    {
+     "詞": "today",
+     "句數": 14
+    }
+   ],
+   "例": [
+    "Today, I read 17 pages.",
+    "How many paper clips did she use today?",
+    "There, Rachel learned that 583 visitors came to the palace that day."
+   ]
+  },
+  "虛主詞": {
+   "說明": "例四：It takes … 的 It 是虛主詞，指上一句的製作活動（不是新主體）",
+   "詞數": 5,
+   "蓋到句數": 22,
+   "詞": [
+    {
+     "詞": "it weighs",
+     "句數": 0
+    },
+    {
+     "詞": "it takes",
+     "句數": 14
+    },
+    {
+     "詞": "it costs",
+     "句數": 1
+    },
+    {
+     "詞": "it took",
+     "句數": 6
+    },
+    {
+     "詞": "it cost",
+     "句數": 1
+    }
+   ],
+   "例": [
+    "It took Amanda 3 hours to stroll to Kimberly's house at 2 miles per hour.",
+    "It takes him 20 minutes to eat.",
+    "It takes 20 minutes to cook pizza."
+   ]
+  },
+  "屬性函數": {
+   "說明": "例五 train-983：屬性當函數 tall(x)，比較句寫成函數間的等式（tall(A)＝tall(B)＋N）",
+   "詞數": 11,
+   "蓋到句數": 17,
+   "詞": [
+    {
+     "詞": "shorter than",
+     "句數": 1
+    },
+    {
+     "詞": "heavier than",
+     "句數": 0
+    },
+    {
+     "詞": "younger than",
+     "句數": 0
+    },
+    {
+     "詞": "lighter than",
+     "句數": 0
+    },
+    {
+     "詞": "longer than",
+     "句數": 3
+    },
+    {
+     "詞": "taller than",
+     "句數": 2
+    },
+    {
+     "詞": "older than",
+     "句數": 1
+    },
+    {
+     "詞": "as tall as",
+     "句數": 0
+    },
+    {
+     "詞": "as long as",
+     "句數": 0
+    },
+    {
+     "詞": "height",
+     "句數": 4
+    },
+    {
+     "詞": "tall",
+     "句數": 7
+    }
+   ],
+   "例": [
+    "Rob is very fond of tall structures.",
+    "Cesar's toothbrush is 1 centimeter longer than Mindy's.",
+    "Jimmy's bed is 20 cm longer than Emily's."
+   ]
+  },
+  "符號單位": {
+   "說明": "例五：\" 是英吋、' 是英尺；只寫一次的單位整題沿用，問句指定單位時最後才換算",
+   "詞數": 9,
+   "蓋到句數": 81,
+   "詞": [
+    {
+     "詞": "centimeters?",
+     "句數": 5
+    },
+    {
+     "詞": "inch(?:es)?",
+     "句數": 23
+    },
+    {
+     "詞": "meters?",
+     "句數": 9
+    },
+    {
+     "詞": "yards?",
+     "句數": 8
+    },
+    {
+     "詞": "feet",
+     "句數": 25
+    },
+    {
+     "詞": "foot",
+     "句數": 1
+    },
+    {
+     "詞": "in\\.",
+     "句數": 2
+    },
+    {
+     "詞": "cm",
+     "句數": 4
+    },
+    {
+     "詞": "ft",
+     "句數": 6
+    }
+   ],
+   "例": [
+    "If her hair grows 4 more inches, how long will it be?",
+    "Isabella's hair is 18 inches long.",
+    "By the end of the year her hair is 24 inches long."
+   ]
+  },
+  "一半其餘": {
+   "說明": "例六 train-1009：Half＝0.5A、The rest＝(1−0.5)A；比例與其餘互補",
+   "詞數": 9,
+   "蓋到句數": 81,
+   "詞": [
+    {
+     "詞": "the other half",
+     "句數": 0
+    },
+    {
+     "詞": "the remaining",
+     "句數": 12
+    },
+    {
+     "詞": "half(?: of)?",
+     "句數": 34
+    },
+    {
+     "詞": "the others",
+     "句數": 0
+    },
+    {
+     "詞": "a quarter",
+     "句數": 1
+    },
+    {
+     "詞": "the rest",
+     "句數": 18
+    },
+    {
+     "詞": "a third",
+     "句數": 1
+    },
+    {
+     "詞": "others",
+     "句數": 1
+    },
+    {
+     "詞": "\\d+%",
+     "句數": 17
+    }
+   ],
+   "例": [
+    "She ate 12 pieces then placed the rest into piles with 5 in each pile.",
+    "Some of the butterflies were red and others were orange.",
+    "A quarter equals $0.25."
+   ]
+  },
+  "補集": {
+   "說明": "例六：adult females＝非 juveniles 的母體子集；不認得的名詞先當代號，補集要靠猜測補位或 WordNet 互補關係確認",
+   "詞數": 12,
+   "蓋到句數": 57,
+   "詞": [
+    {
+     "詞": "juveniles?",
+     "句數": 0
+    },
+    {
+     "詞": "other than",
+     "句數": 0
+    },
+    {
+     "詞": "females?",
+     "句數": 0
+    },
+    {
+     "詞": "non-\\w+",
+     "句數": 0
+    },
+    {
+     "詞": "not \\w+",
+     "句數": 11
+    },
+    {
+     "詞": "adults?",
+     "句數": 9
+    },
+    {
+     "詞": "males?",
+     "句數": 0
+    },
+    {
+     "詞": "except",
+     "句數": 1
+    },
+    {
+     "詞": "girls",
+     "句數": 22
+    },
+    {
+     "詞": "women",
+     "句數": 3
+    },
+    {
+     "詞": "boys",
+     "句數": 25
+    },
+    {
+     "詞": "men",
+     "句數": 1
+    }
+   ],
+   "例": [
+    "The schools debate team had 28 boys and 4 girls on it.",
+    "In a school, there are 542 girls and 387 boys.",
+    "There were 28 girls and 35 boys on the playground at recess."
+   ]
+  },
+  "來源序數": {
+   "說明": "first／second／third + 名詞：有序的來源或對象",
+   "詞數": 6,
+   "蓋到句數": 117,
+   "詞": [
+    {
+     "詞": "second",
+     "句數": 36
+    },
+    {
+     "詞": "fourth",
+     "句數": 4
+    },
+    {
+     "詞": "fifth",
+     "句數": 1
+    },
+    {
+     "詞": "third",
+     "句數": 17
+    },
+    {
+     "詞": "first",
+     "句數": 78
+    },
+    {
+     "詞": "last",
+     "句數": 17
+    }
+   ],
+   "例": [
+    "If he only spent 9 dollar a week, how long would the money last him?",
+    "How many peach did Raymond have in the first?",
+    "How many Mango did Howard have in the first?"
+   ]
+  },
+  "未知": {
+   "說明": "沒說的數量，要命名成 a、b…",
+   "詞數": 9,
+   "蓋到句數": 1066,
+   "詞": [
+    {
+     "詞": "a certain (?:number|amount)",
+     "句數": 0
+    },
+    {
+     "詞": "how many more",
+     "句數": 81
+    },
+    {
+     "詞": "a number of",
+     "句數": 0
+    },
+    {
+     "詞": "some more",
+     "句數": 25
+    },
+    {
+     "詞": "how much",
+     "句數": 124
+    },
+    {
+     "詞": "how many",
+     "句數": 775
+    },
+    {
+     "詞": "several",
+     "句數": 2
+    },
+    {
+     "詞": "a few",
+     "句數": 2
+    },
+    {
+     "詞": "some",
+     "句數": 188
+    }
+   ],
+   "例": [
+    "how many cherry in each bag?",
+    "How many orange slices did Sheri make?",
+    "Kenneth had some raspberry."
+   ]
+  },
+  "未完成移轉": {
+   "說明": "不是獨立概念（使用者 05:53）：＝「給」＋時間＋事件的組合。欠（owe／owed／owing）＝給、時間點未到（未完成）、隱含之前有交易事件 E0；約好（promise／plan to／will／going to／agree to…）＝給、時間點在未來、不隱含前交易。問現在不進帳本，問履行之後才執行給（英文讀解._讀承諾／_履行承諾；讀英文線第五任 12-03）",
+   "組合": {"欠": {"動作": "給", "時間": "未到（未完成）", "前事件": "E0（借／買了沒付）"}, "約好": {"動作": "給", "時間": "未來", "前事件": "無"}},
+   "詞數": 20,
+   "蓋到句數": 296,
+   "詞": [
+    {"詞": "(?:is|are|was|were|am) going to", "句數": 4},
+    {"詞": "intend(?:s|ed)? to", "句數": 0},
+    {"詞": "expect(?:s|ed)? to", "句數": 0},
+    {"詞": "plan(?:s|ned)? to", "句數": 2},
+    {"詞": "promis(?:e|es|ed)", "句數": 1},
+    {"詞": "need(?:s|ed)? to", "句數": 39},
+    {"詞": "agree(?:s|d)? to", "句數": 2},
+    {"詞": "want(?:s|ed)? to", "句數": 82},
+    {"詞": "hope(?:s|d)? to", "句數": 0},
+    {"詞": "offer(?:s|ed)?", "句數": 2},
+    {"詞": "pledge(?:s|d)?", "句數": 0},
+    {"詞": "owe(?:s|d)?", "句數": 0},
+    {"詞": "should", "句數": 11},
+    {"詞": "could", "句數": 14},
+    {"詞": "might", "句數": 0},
+    {"詞": "would", "句數": 86},
+    {"詞": "owing", "句數": 0},
+    {"詞": "must", "句數": 5},
+    {"詞": "will", "句數": 100},
+    {"詞": "may", "句數": 0}
+   ],
+   "例": [
+    "Candy wants to sunder 431 Bananas among 23 friends.",
+    "How many would each friend acquire?",
+    "If he only spent 9 dollar a week, how long would the money last him?"
+   ]
+  },
+  "剩下": {
+   "說明": "扣掉之後剩的量",
+   "詞數": 10,
+   "蓋到句數": 161,
+   "詞": [
+    {
+     "詞": "remain(?:s|ed)?",
+     "句數": 3
+    },
+    {
+     "詞": "does not have",
+     "句數": 0
+    },
+    {
+     "詞": "remaining",
+     "句數": 14
+    },
+    {
+     "詞": "left over",
+     "句數": 4
+    },
+    {
+     "詞": "still has",
+     "句數": 1
+    },
+    {
+     "詞": "the rest",
+     "句數": 18
+    },
+    {
+     "詞": "are left",
+     "句數": 7
+    },
+    {
+     "詞": "leftover",
+     "句數": 0
+    },
+    {
+     "詞": "is left",
+     "句數": 2
+    },
+    {
+     "詞": "left",
+     "句數": 126
+    }
+   ],
+   "例": [
+    "Now How many peach Randall have left over?",
+    "She ate 12 pieces then placed the rest into piles with 5 in each pile.",
+    "How many cookies do you have left?"
+   ]
+  }
+ }
+}

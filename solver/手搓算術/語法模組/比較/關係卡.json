@@ -1,0 +1,13 @@
+{
+  "schema": "comparison-cards-v1",
+  "origin": {
+    "concept": "MathWorld Comparison, section 3.2.3",
+    "paper": "https://aclanthology.org/2023.findings-acl.579/",
+    "upstream_commit": "345ba75ba83e00ddedfa6cc1bc1048fc5a030ccd",
+    "implementation": "視窗ChatGPT 2026-11-25; independently authored adapter"
+  },
+  "cards": {
+    "add": {"left": "target", "right": ["add", "source", "quantity"]},
+    "mul": {"left": "target", "right": ["mul", "source", "quantity"]}
+  }
+}

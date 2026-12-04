@@ -1,0 +1,24 @@
+{
+  "說明": "Claude 子代理（語法模組化）2026-11-25。共用轉換表（H:\\Agent共用\\專案\\手搓算術\\轉換庫\\轉換表.json）還沒有貨幣維度，先補在這裡；合併時建議搬進轉換表的「單位」「單位英文」兩欄，這份就刪掉。quarter 不收（會跟『四分之一』『一刻鐘』撞），要收得先有題內語境策略。",
+  "單位": {
+    "美元貨幣": {"美分": 1, "五分鎳幣": 5, "一角硬幣": 10, "美元": 100}
+  },
+  "單位英文": {
+    "cent": "美分", "cents": "美分", "penny": "美分", "pennies": "美分",
+    "nickel": "五分鎳幣", "nickels": "五分鎳幣",
+    "dime": "一角硬幣", "dimes": "一角硬幣",
+    "dollar": "美元", "dollars": "美元", "usd": "美元",
+    "kg": "公斤", "kgs": "公斤", "ml": "毫升", "cm": "公分",
+    "metre": "公尺", "metres": "公尺", "centimetre": "公分", "centimetres": "公分",
+    "litre": "公升", "litres": "公升", "millilitre": "毫升", "millilitres": "毫升"
+  },
+  "顯示英文": {
+    "美分": ["cent", "cents"], "五分鎳幣": ["nickel", "nickels"], "一角硬幣": ["dime", "dimes"], "美元": ["dollar", "dollars"],
+    "公釐": ["millimeter", "millimeters"], "公分": ["centimeter", "centimeters"], "公尺": ["meter", "meters"], "公里": ["kilometer", "kilometers"],
+    "英寸": ["inch", "inches"], "英尺": ["foot", "feet"], "碼": ["yard", "yards"], "英里": ["mile", "miles"],
+    "克": ["gram", "grams"], "公斤": ["kilogram", "kilograms"], "盎司": ["ounce", "ounces"], "磅": ["pound", "pounds"],
+    "毫升": ["milliliter", "milliliters"], "公升": ["liter", "liters"], "杯": ["cup", "cups"], "品脫": ["pint", "pints"], "夸脫": ["quart", "quarts"], "加侖": ["gallon", "gallons"],
+    "秒": ["second", "seconds"], "分": ["minute", "minutes"], "時": ["hour", "hours"], "天": ["day", "days"], "週": ["week", "weeks"],
+    "個": ["item", "items"], "雙": ["pair", "pairs"], "打": ["dozen", "dozen"]
+  }
+}

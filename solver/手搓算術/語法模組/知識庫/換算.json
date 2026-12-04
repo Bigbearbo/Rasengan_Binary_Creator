@@ -1,0 +1,5170 @@
+{
+ "_meta": {
+  "說明": "常用「詞＋語境＋換算」知識庫（193 筆）。核心（程式腦）只用自己的語言算；讀到不認得的量詞先查這裡：照「線索」判斷是哪一個語境，再套「換算」。線索都不中、或同時中兩個語境 → 不猜，回『缺知識』拒答。",
+  "依據": "使用者 11-25 17:49「quarter這些就放知識庫，模擬核心用他自己的語言來運算，就像他不用知道半斤是幾公斤，有換算器即可」；17:52「基礎英文詞，核心沒收的都拿去知識庫」",
+  "建立": "Claude子代理（基礎詞知識庫）2026-11-25（#328）",
+  "已在單位表": "標 已在單位表＝true 的筆不重抄數值，數值以 ../../轉換庫/轉換表.json（單位）或 ../單位/補充表.json（美元貨幣）為準；這裡只補語境線索",
+  "欄位": "詞（含常見變形）、語境、換算（值＋單位；比例類寫 比例）、線索（同句或同題出現就支持此語境）、反線索（出現就不是此語境）、來源、已在單位表",
+  "機器線索（B8）": "程式腦（B8 知識庫接線）只用有「線索式」的筆：線索式任一中、且式全中、反線索式都沒中＝這個語境。同一詞剛好一個語境中、而且有「值＋單位」→ 自動補 題內單位（defunit）；多個語境都中、或核心不認得的詞一個都沒中 → 拒答「缺知識：X 的語境」；挑到的語境沒有可算的換算（比例、英鎊）→ 拒答「缺知識」。正規式不分大小寫；(?-i:…) 局部分大小寫。Claude子代理（程式腦B8）2026-11-25",
+  "全背（#328）": "Claude子代理（知識庫全背）2026-11-25：41 號起由 建換算全背.py 產生，只收定義型標準換算（NIST／SI／UK 法定／US Mint／詞典）。欄位多了 多義、狀態（標準定義／未驗證／已驗證／可疑）、近似＋替代值；近似筆的語境寫「近似」，程式腦用到時標註會帶出。依據：使用者 11-25 21:02「資料多全部背起來就搞定了」、21:04「能搜到的全背下，或是題型遇到了再加入知識庫」",
+  "更新": "2026-11-25 21:13",
+  "遇到再加（#328 第二段，還沒做）": "方案已定、工具留第二段（使用者 21:12「先加重要結構，之後再補上長尾…分開蓋就很自然了」）：待補.py 讀程式腦拒答紀錄（缺知識）→ 待補.jsonl；補詞.py 用 DeepSeek 提定義型候選，直接收進來（狀態＝未驗證、來源＝自動補、提出時間），語境字串尾巴加「｜未驗證」讓程式腦標註帶出；回驗.py 之後批次回頭跑開發題，用到且算對→已驗證＋驗證題號，算錯→可疑＋反例題號。依據：使用者 11-25 21:06「不用跑到一題過，該加入的先加，可以之後再回來跑」"
+ },
+ "換算": [
+  {
+   "id": 1,
+   "詞": [
+    "quarter",
+    "quarters"
+   ],
+   "語境": "錢（25 美分硬幣）",
+   "換算": {
+    "值": "25",
+    "單位": "cent"
+   },
+   "線索": [
+    "同句有 pay／paid／cost／costs／spend／$／cent(s)／coin(s)／dime(s)／nickel(s)／penny／pennies／change／piggy bank",
+    "數詞＋複數 quarters（3 quarters）"
+   ],
+   "反線索": [
+    "a quarter of＋名詞",
+    "quarter of an hour／quarter past／quarter to",
+    "first/second quarter（季度、比賽節次）"
+   ],
+   "來源": "常識：美國 25 美分硬幣（US Mint quarter dollar）",
+   "已在單位表": false,
+   "線索式": [
+    "\\$|\\b(pay|pays|paid|paying|cost|costs|spend|spends|spent|cents?|coins?|dimes?|nickels?|penny|pennies|change|piggy bank|dollars?|bank|save|saved|saves)\\b",
+    "\\b(\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty)\\s+quarters\\b"
+   ],
+   "反線索式": [
+    "\\bquarters? of (an|a|the|his|her|their|its|them|it|all|each)\\b",
+    "\\bquarter (past|to)\\b",
+    "\\b(first|second|third|fourth|last) quarter\\b",
+    "\\bquarterly\\b"
+   ]
+  },
+  {
+   "id": 2,
+   "詞": [
+    "quarter"
+   ],
+   "語境": "時間（一刻鐘）",
+   "換算": {
+    "值": "15",
+    "單位": "minute"
+   },
+   "線索": [
+    "a quarter of an hour",
+    "quarter past／quarter to＋鐘點",
+    "three quarters of an hour"
+   ],
+   "反線索": [
+    "同句有錢的線索"
+   ],
+   "來源": "常識：1 hour 的四分之一＝15 分鐘",
+   "已在單位表": false,
+   "線索式": [
+    "\\bquarters? of an hour\\b",
+    "\\bquarter (past|to)\\b"
+   ],
+   "反線索式": [
+    "\\$|\\b(cents?|coins?|pay|paid|cost|costs|dimes?)\\b"
+   ]
+  },
+  {
+   "id": 3,
+   "詞": [
+    "quarter",
+    "quarters"
+   ],
+   "語境": "比例（四分之一）",
+   "換算": {
+    "比例": "1/4"
+   },
+   "線索": [
+    "a quarter of the／of his／of her＋名詞（a quarter of the pizza）",
+    "one quarter／three quarters＋of",
+    "quarter of them"
+   ],
+   "反線索": [
+    "of an hour",
+    "錢的線索＋數詞複數"
+   ],
+   "來源": "常識：quarter＝四分之一",
+   "已在單位表": false,
+   "線索式": [
+    "\\bquarters? of (the|his|her|their|its|them|it|all|each)\\b",
+    "\\b(one|three) quarters? of\\b"
+   ],
+   "反線索式": [
+    "\\bof an hour\\b",
+    "\\bof the year\\b"
+   ]
+  },
+  {
+   "id": 4,
+   "詞": [
+    "quarter",
+    "quarters"
+   ],
+   "語境": "季度（3 個月）",
+   "換算": {
+    "值": "3",
+    "單位": "month"
+   },
+   "線索": [
+    "quarter of the year",
+    "first／second／third／fourth quarter＋sales／profit／revenue／year",
+    "quarterly"
+   ],
+   "反線索": [
+    "game／match／basketball／football（比賽節次，不換算成月）"
+   ],
+   "來源": "常識：一年 4 季，每季 3 個月",
+   "已在單位表": false,
+   "線索式": [
+    "\\bquarter of the year\\b",
+    "\\b(first|second|third|fourth) quarter\\b",
+    "\\bquarterly\\b"
+   ],
+   "反線索式": [
+    "\\b(game|match|basketball|football)\\b"
+   ]
+  },
+  {
+   "id": 5,
+   "詞": [
+    "half-dollar",
+    "half dollar",
+    "half-dollars",
+    "half dollars"
+   ],
+   "語境": "錢（50 美分硬幣）",
+   "換算": {
+    "值": "50",
+    "單位": "cent"
+   },
+   "線索": [
+    "coin(s)",
+    "數詞＋half-dollars"
+   ],
+   "反線索": [
+    "half a dollar 指金額時也是 50 cent，但不是硬幣個數"
+   ],
+   "來源": "常識：美國 half dollar 硬幣",
+   "已在單位表": false,
+   "線索式": [
+    "\\bhalf[- ]dollars?\\b"
+   ]
+  },
+  {
+   "id": 6,
+   "詞": [
+    "nickel",
+    "nickels"
+   ],
+   "語境": "錢（5 美分硬幣）",
+   "換算": {
+    "值": "5",
+    "單位": "cent"
+   },
+   "線索": [
+    "coin(s)",
+    "cent(s)"
+   ],
+   "反線索": [
+    "nickel 當金屬（made of nickel）"
+   ],
+   "來源": "常識：美國 5 美分硬幣",
+   "已在單位表": true,
+   "單位表位置": "../單位/補充表.json 美元貨幣",
+   "線索式": [
+    "\\bnickels?\\b"
+   ],
+   "反線索式": [
+    "\\bmade of nickel\\b"
+   ]
+  },
+  {
+   "id": 7,
+   "詞": [
+    "dime",
+    "dimes"
+   ],
+   "語境": "錢（10 美分硬幣）",
+   "換算": {
+    "值": "10",
+    "單位": "cent"
+   },
+   "線索": [
+    "coin(s)",
+    "cent(s)"
+   ],
+   "反線索": [],
+   "來源": "常識：美國 10 美分硬幣",
+   "已在單位表": true,
+   "單位表位置": "../單位/補充表.json 美元貨幣",
+   "線索式": [
+    "\\bdimes?\\b"
+   ]
+  },
+  {
+   "id": 8,
+   "詞": [
+    "penny",
+    "pennies"
+   ],
+   "語境": "錢（1 美分）",
+   "換算": {
+    "值": "1",
+    "單位": "cent"
+   },
+   "線索": [
+    "coin(s)",
+    "cent(s)",
+    "piggy bank"
+   ],
+   "反線索": [
+    "Penny 大寫且當主詞（人名）"
+   ],
+   "來源": "常識：美國 1 美分",
+   "已在單位表": true,
+   "單位表位置": "../單位/補充表.json 美元貨幣",
+   "線索式": [
+    "\\bpenn(y|ies)\\b"
+   ],
+   "反線索式": [
+    "(?-i:\\bPenny\\b)"
+   ]
+  },
+  {
+   "id": 9,
+   "詞": [
+    "dollar",
+    "dollars",
+    "$"
+   ],
+   "語境": "錢",
+   "換算": {
+    "值": "100",
+    "單位": "cent"
+   },
+   "線索": [
+    "$ 符號",
+    "dollar(s)"
+   ],
+   "反線索": [],
+   "來源": "常識：1 美元＝100 美分",
+   "已在單位表": true,
+   "單位表位置": "../單位/補充表.json 美元貨幣",
+   "線索式": [
+    "\\$|\\bdollars?\\b"
+   ],
+   "且式": [
+    "\\bcents?\\b"
+   ]
+  },
+  {
+   "id": 10,
+   "詞": [
+    "dozen",
+    "dozens"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "12",
+    "單位": "個"
+   },
+   "線索": [
+    "a dozen／數詞＋dozen"
+   ],
+   "反線索": [
+    "dozens of（只表示很多，不能換成確定數）"
+   ],
+   "來源": "常識：1 dozen＝12",
+   "已在單位表": true,
+   "單位表位置": "../../轉換庫/轉換表.json 個數",
+   "線索式": [
+    "\\bdozens?\\b"
+   ],
+   "反線索式": [
+    "\\bdozens of\\b"
+   ]
+  },
+  {
+   "id": 11,
+   "詞": [
+    "half a dozen",
+    "half-dozen",
+    "half dozen"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "6",
+    "單位": "個"
+   },
+   "線索": [
+    "half a dozen＋名詞"
+   ],
+   "反線索": [],
+   "來源": "常識：dozen 的一半",
+   "已在單位表": false,
+   "線索式": [
+    "\\bhalf[- ]a[- ]dozen\\b",
+    "\\bhalf[- ]dozen\\b"
+   ]
+  },
+  {
+   "id": 12,
+   "詞": [
+    "baker's dozen"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "13",
+    "單位": "個"
+   },
+   "線索": [
+    "baker's dozen"
+   ],
+   "反線索": [],
+   "來源": "常識：baker's dozen＝13（Merriam-Webster 可查）",
+   "已在單位表": false,
+   "線索式": [
+    "\\bbaker'?s dozen\\b"
+   ]
+  },
+  {
+   "id": 13,
+   "詞": [
+    "score",
+    "scores"
+   ],
+   "語境": "個數（二十）",
+   "換算": {
+    "值": "20",
+    "單位": "個"
+   },
+   "線索": [
+    "a score of＋名詞",
+    "數詞＋score（four score）",
+    "score and"
+   ],
+   "反線索": [
+    "test／game／points／scored／highest score（分數，最常見，不換算）"
+   ],
+   "來源": "常識：score＝20（古用法）",
+   "已在單位表": false,
+   "線索式": [
+    "\\ba score of\\b",
+    "\\b(\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty) score\\b"
+   ],
+   "反線索式": [
+    "\\b(test|game|points?|scored|highest|quiz|exam|team)\\b"
+   ]
+  },
+  {
+   "id": 14,
+   "詞": [
+    "pair",
+    "pairs"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "2",
+    "單位": "個"
+   },
+   "線索": [
+    "pair(s) of＋shoes／socks／gloves／earrings",
+    "數詞＋pairs"
+   ],
+   "反線索": [
+    "a pair of pants／scissors／glasses：1 件物品，不是 2 件"
+   ],
+   "來源": "常識：1 pair＝2",
+   "已在單位表": true,
+   "單位表位置": "../../轉換庫/轉換表.json 個數（雙）",
+   "線索式": [
+    "\\bpairs? of (shoes|socks|gloves|earrings|boots|sneakers|mittens|slippers|sandals)\\b"
+   ],
+   "反線索式": [
+    "\\bpairs? of (pants|scissors|glasses|jeans|shorts|trousers|sunglasses|tights|pliers|goggles)\\b"
+   ]
+  },
+  {
+   "id": 15,
+   "詞": [
+    "couple"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "2",
+    "單位": "個"
+   },
+   "線索": [
+    "a couple of＋名詞",
+    "a married couple／the couple（2 人）"
+   ],
+   "反線索": [
+    "a couple of 在口語可指「幾個」；題目要精確數時仍取 2，並標記低信心"
+   ],
+   "來源": "常識：couple＝2",
+   "已在單位表": false
+  },
+  {
+   "id": 16,
+   "詞": [
+    "gross"
+   ],
+   "語境": "個數（十二打）",
+   "換算": {
+    "值": "144",
+    "單位": "個"
+   },
+   "線索": [
+    "a gross of＋名詞",
+    "數詞＋gross＋of"
+   ],
+   "反線索": [
+    "gross income／gross profit／gross pay（總額，不換算）"
+   ],
+   "來源": "常識：1 gross＝12 dozen＝144",
+   "已在單位表": false,
+   "線索式": [
+    "\\bgross of\\b"
+   ],
+   "反線索式": [
+    "\\bgross (income|profit|pay|salary|sales|earnings)\\b"
+   ]
+  },
+  {
+   "id": 17,
+   "詞": [
+    "fortnight",
+    "fortnights"
+   ],
+   "語境": "時間",
+   "換算": {
+    "值": "14",
+    "單位": "day"
+   },
+   "線索": [
+    "fortnight"
+   ],
+   "反線索": [],
+   "來源": "常識：fortnight＝two weeks",
+   "已在單位表": false,
+   "線索式": [
+    "\\bfortnights?\\b"
+   ]
+  },
+  {
+   "id": 18,
+   "詞": [
+    "week",
+    "weeks"
+   ],
+   "語境": "時間",
+   "換算": {
+    "值": "7",
+    "單位": "day"
+   },
+   "線索": [
+    "week(s)"
+   ],
+   "反線索": [
+    "school week／work week（多半 5 天，題目會說）"
+   ],
+   "來源": "常識",
+   "已在單位表": true,
+   "單位表位置": "../../轉換庫/轉換表.json 時間（週）",
+   "線索式": [
+    "\\bweeks?\\b|\\bweekly\\b"
+   ],
+   "反線索式": [
+    "\\b(school|work|working) weeks?\\b"
+   ]
+  },
+  {
+   "id": 19,
+   "詞": [
+    "weekend",
+    "weekends"
+   ],
+   "語境": "時間",
+   "換算": {
+    "值": "2",
+    "單位": "day"
+   },
+   "線索": [
+    "weekend",
+    "Saturday and Sunday"
+   ],
+   "反線索": [
+    "long weekend（3 天，題目通常會說）"
+   ],
+   "來源": "常識：週末＝星期六＋星期日",
+   "已在單位表": false,
+   "線索式": [
+    "\\bweekends?\\b"
+   ],
+   "反線索式": [
+    "\\blong weekend\\b"
+   ]
+  },
+  {
+   "id": 20,
+   "詞": [
+    "weekday",
+    "weekdays"
+   ],
+   "語境": "時間",
+   "換算": {
+    "值": "5",
+    "單位": "day／week"
+   },
+   "線索": [
+    "every weekday",
+    "on weekdays"
+   ],
+   "反線索": [],
+   "來源": "常識：週一到週五",
+   "已在單位表": false
+  },
+  {
+   "id": 21,
+   "詞": [
+    "year",
+    "years"
+   ],
+   "語境": "時間（月）",
+   "換算": {
+    "值": "12",
+    "單位": "month"
+   },
+   "線索": [
+    "month(s) 同題出現",
+    "monthly"
+   ],
+   "反線索": [],
+   "來源": "常識",
+   "已在單位表": false,
+   "線索式": [
+    "\\bmonths?\\b|\\bmonthly\\b"
+   ]
+  },
+  {
+   "id": 22,
+   "詞": [
+    "year",
+    "years"
+   ],
+   "語境": "時間（天，平年）",
+   "換算": {
+    "值": "365",
+    "單位": "day"
+   },
+   "線索": [
+    "day(s)／daily 同題出現"
+   ],
+   "反線索": [
+    "leap year（366）",
+    "題目說 assume 360 days 等題內單位優先"
+   ],
+   "來源": "常識：平年 365 天",
+   "已在單位表": false,
+   "線索式": [
+    "\\bdays?\\b|\\bdaily\\b"
+   ],
+   "反線索式": [
+    "\\bleap year\\b",
+    "\\bassume\\b"
+   ]
+  },
+  {
+   "id": 23,
+   "詞": [
+    "leap year",
+    "leap years"
+   ],
+   "語境": "時間",
+   "換算": {
+    "值": "366",
+    "單位": "day"
+   },
+   "線索": [
+    "leap year",
+    "February 29"
+   ],
+   "反線索": [],
+   "來源": "常識：閏年 366 天，二月 29 天",
+   "已在單位表": false,
+   "線索式": [
+    "\\bleap years?\\b"
+   ]
+  },
+  {
+   "id": 24,
+   "詞": [
+    "year",
+    "years"
+   ],
+   "語境": "時間（週）",
+   "換算": {
+    "值": "52",
+    "單位": "week"
+   },
+   "線索": [
+    "week(s)／weekly 同題出現"
+   ],
+   "反線索": [
+    "365／7＝52.14；GSM8K 慣例取 52，題目另說就照題目"
+   ],
+   "來源": "常識（約數）",
+   "已在單位表": false,
+   "線索式": [
+    "\\bweeks?\\b|\\bweekly\\b"
+   ]
+  },
+  {
+   "id": 25,
+   "詞": [
+    "decade",
+    "decades"
+   ],
+   "語境": "時間",
+   "換算": {
+    "值": "10",
+    "單位": "year"
+   },
+   "線索": [
+    "decade"
+   ],
+   "反線索": [],
+   "來源": "常識",
+   "已在單位表": false,
+   "線索式": [
+    "\\bdecades?\\b"
+   ]
+  },
+  {
+   "id": 26,
+   "詞": [
+    "century",
+    "centuries"
+   ],
+   "語境": "時間",
+   "換算": {
+    "值": "100",
+    "單位": "year"
+   },
+   "線索": [
+    "century"
+   ],
+   "反線索": [
+    "the 19th century（年代，不是長度）"
+   ],
+   "來源": "常識",
+   "已在單位表": false,
+   "線索式": [
+    "\\bcentur(y|ies)\\b"
+   ],
+   "反線索式": [
+    "\\b\\d+(st|nd|rd|th) century\\b"
+   ]
+  },
+  {
+   "id": 27,
+   "詞": [
+    "hour／minute／second／day"
+   ],
+   "語境": "時間",
+   "換算": {
+    "值": "hour=60 minute, minute=60 second, day=24 hour",
+    "單位": "—"
+   },
+   "線索": [
+    "時間單位詞"
+   ],
+   "反線索": [
+    "second＝第二（序數）：the second／a second time／second place"
+   ],
+   "來源": "常識",
+   "已在單位表": true,
+   "單位表位置": "../../轉換庫/轉換表.json 時間"
+  },
+  {
+   "id": 28,
+   "詞": [
+    "pound",
+    "pounds",
+    "lb",
+    "lbs"
+   ],
+   "語境": "重量",
+   "換算": {
+    "值": "16",
+    "單位": "ounce"
+   },
+   "線索": [
+    "weigh(s)／heavy／of flour／of meat／per pound",
+    "lb"
+   ],
+   "反線索": [
+    "£／sterling／British／付錢動詞直接接 pounds → 英鎊（錢，不換算成 ounce）"
+   ],
+   "來源": "常識：1 lb＝16 oz",
+   "已在單位表": true,
+   "單位表位置": "../../轉換庫/轉換表.json 重量英制",
+   "線索式": [
+    "\\bweigh(s|ed|ing)?\\b|\\bheavy\\b|\\bpounds? of\\b|\\bper pound\\b|\\blbs?\\b|\\bounces?\\b"
+   ],
+   "反線索式": [
+    "£|\\bsterling\\b|\\bBritish\\b"
+   ]
+  },
+  {
+   "id": 29,
+   "詞": [
+    "ton",
+    "tons"
+   ],
+   "語境": "重量（美制短噸）",
+   "換算": {
+    "值": "2000",
+    "單位": "pound"
+   },
+   "線索": [
+    "ton(s) 同題有 pound(s)",
+    "weigh"
+   ],
+   "反線索": [
+    "tons of（很多，不換算）",
+    "metric ton／tonne＝1000 kg"
+   ],
+   "來源": "常識：US short ton＝2000 lb",
+   "已在單位表": false,
+   "線索式": [
+    "\\bpounds?\\b|\\bweigh(s|ed)?\\b"
+   ],
+   "反線索式": [
+    "\\btons of\\b",
+    "\\bmetric\\b",
+    "\\btonnes?\\b"
+   ]
+  },
+  {
+   "id": 30,
+   "詞": [
+    "gallon／quart／pint／cup"
+   ],
+   "語境": "容量（美制）",
+   "換算": {
+    "值": "gallon=4 quart=8 pint=16 cup",
+    "單位": "—"
+   },
+   "線索": [
+    "液體、容器"
+   ],
+   "反線索": [
+    "cup 當容器（a cup of coffee）時是 1 杯，不換算"
+   ],
+   "來源": "常識：US customary",
+   "已在單位表": true,
+   "單位表位置": "../../轉換庫/轉換表.json 容量英制"
+  },
+  {
+   "id": 31,
+   "詞": [
+    "cup",
+    "cups"
+   ],
+   "語境": "容量（量杯）",
+   "換算": {
+    "值": "8",
+    "單位": "fluid ounce"
+   },
+   "線索": [
+    "fluid ounce／fl oz 同題出現"
+   ],
+   "反線索": [
+    "cup of coffee 計件"
+   ],
+   "來源": "常識：US cup＝8 fl oz",
+   "已在單位表": false
+  },
+  {
+   "id": 32,
+   "詞": [
+    "tablespoon",
+    "tablespoons",
+    "tbsp"
+   ],
+   "語境": "容量（廚房）",
+   "換算": {
+    "值": "3",
+    "單位": "teaspoon"
+   },
+   "線索": [
+    "teaspoon 同題出現"
+   ],
+   "反線索": [],
+   "來源": "常識：1 tbsp＝3 tsp；1 cup＝16 tbsp",
+   "已在單位表": false
+  },
+  {
+   "id": 33,
+   "詞": [
+    "foot／inch／yard／mile"
+   ],
+   "語境": "長度（英制）",
+   "換算": {
+    "值": "foot=12 inch, yard=3 feet, mile=5280 feet",
+    "單位": "—"
+   },
+   "線索": [
+    "長度、距離"
+   ],
+   "反線索": [
+    "foot＝腳（on foot／his foot）",
+    "yard＝院子（in the yard／backyard）"
+   ],
+   "來源": "常識",
+   "已在單位表": true,
+   "單位表位置": "../../轉換庫/轉換表.json 長度英制"
+  },
+  {
+   "id": 34,
+   "詞": [
+    "percent",
+    "per cent",
+    "%"
+   ],
+   "語境": "比例",
+   "換算": {
+    "比例": "1/100"
+   },
+   "線索": [
+    "% 符號",
+    "percent"
+   ],
+   "反線索": [],
+   "來源": "常識",
+   "已在單位表": false
+  },
+  {
+   "id": 35,
+   "詞": [
+    "half"
+   ],
+   "語境": "比例",
+   "換算": {
+    "比例": "1/2"
+   },
+   "線索": [
+    "half of／half the／and a half"
+   ],
+   "反線索": [
+    "half past＋鐘點（30 分鐘）",
+    "half-dollar（硬幣，見 5）"
+   ],
+   "來源": "常識",
+   "已在單位表": false
+  },
+  {
+   "id": 36,
+   "詞": [
+    "pound",
+    "pounds"
+   ],
+   "語境": "錢（英鎊）",
+   "換算": {
+    "貨幣": "GBP"
+   },
+   "線索": [
+    "£／sterling／British pounds",
+    "付錢動詞直接接數詞＋pounds（paid 5 pounds）"
+   ],
+   "反線索": [],
+   "線索式": [
+    "£|\\bsterling\\b|\\bBritish pounds?\\b",
+    "\\b(pay|pays|paid|cost|costs|spend|spends|spent|earn|earns|earned|charge|charges|charged)\\s+(\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty)\\s+pounds?\\b"
+   ],
+   "來源": "常識：英國貨幣；匯率會變，知識庫不放（遇到要換成美元 → 缺知識）",
+   "已在單位表": false,
+   "建立": "B8"
+  },
+  {
+   "id": 37,
+   "詞": [
+    "day",
+    "days"
+   ],
+   "語境": "時間（小時）",
+   "換算": {
+    "值": "24",
+    "單位": "hour"
+   },
+   "線索": [
+    "hour(s) 同題出現"
+   ],
+   "反線索": [
+    "school day／work day（題目會說幾小時）"
+   ],
+   "線索式": [
+    "\\bhours?\\b|\\bhourly\\b"
+   ],
+   "反線索式": [
+    "\\b(school|work|working|business) days?\\b"
+   ],
+   "來源": "常識：1 天＝24 小時",
+   "已在單位表": true,
+   "單位表位置": "../../轉換庫/轉換表.json 時間",
+   "建立": "B8"
+  },
+  {
+   "id": 38,
+   "詞": [
+    "foot",
+    "feet"
+   ],
+   "語境": "長度（英寸）",
+   "換算": {
+    "值": "12",
+    "單位": "inch"
+   },
+   "線索": [
+    "inch(es) 同題出現"
+   ],
+   "反線索": [
+    "on foot／his foot（腳）"
+   ],
+   "線索式": [
+    "\\binch(es)?\\b"
+   ],
+   "反線索式": [
+    "\\bon foot\\b",
+    "\\b(his|her|my|your|their|left|right) foot\\b"
+   ],
+   "來源": "常識：1 ft＝12 in",
+   "已在單位表": true,
+   "單位表位置": "../../轉換庫/轉換表.json 長度英制",
+   "建立": "B8"
+  },
+  {
+   "id": 39,
+   "詞": [
+    "hour",
+    "hours"
+   ],
+   "語境": "時間（分鐘）",
+   "換算": {
+    "值": "60",
+    "單位": "minute"
+   },
+   "線索": [
+    "minute(s) 同題出現"
+   ],
+   "反線索": [],
+   "線索式": [
+    "\\bminutes?\\b"
+   ],
+   "來源": "常識：1 小時＝60 分鐘",
+   "已在單位表": true,
+   "單位表位置": "../../轉換庫/轉換表.json 時間",
+   "建立": "B8"
+  },
+  {
+   "id": 40,
+   "詞": [
+    "quart",
+    "quarts"
+   ],
+   "語境": "容量（液量盎司）",
+   "換算": {
+    "值": "32",
+    "單位": "ounce"
+   },
+   "線索": [
+    "ounce(s)／oz 同題出現"
+   ],
+   "反線索": [],
+   "線索式": [
+    "\\bounces?\\b|\\boz\\b"
+   ],
+   "來源": "常識：US 1 quart＝32 fl oz",
+   "已在單位表": false,
+   "建立": "B8"
+  },
+  {
+   "id": 41,
+   "詞": [
+    "ft",
+    "ft."
+   ],
+   "語境": "長度（英尺縮寫）",
+   "換算": {
+    "值": "1",
+    "單位": "foot"
+   },
+   "線索": [
+    "數詞＋ft"
+   ],
+   "反線索": [
+    "ft 在地名縮寫（Ft. Worth）"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:ft)\\b"
+   ],
+   "反線索式": [
+    "(?-i:\\bFt\\.)"
+   ]
+  },
+  {
+   "id": 42,
+   "詞": [
+    "yd",
+    "yds"
+   ],
+   "語境": "長度（碼縮寫）",
+   "換算": {
+    "值": "1",
+    "單位": "yard"
+   },
+   "線索": [
+    "數詞＋yd"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:yds?)\\b"
+   ]
+  },
+  {
+   "id": 43,
+   "詞": [
+    "mi"
+   ],
+   "語境": "長度（英里縮寫）",
+   "換算": {
+    "值": "1",
+    "單位": "mile"
+   },
+   "線索": [
+    "數詞＋mi"
+   ],
+   "反線索": [
+    "mi 當音名或人名"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:mi)\\b"
+   ]
+  },
+  {
+   "id": 44,
+   "詞": [
+    "in",
+    "in."
+   ],
+   "語境": "長度（英寸縮寫）",
+   "換算": {
+    "值": "1",
+    "單位": "inch"
+   },
+   "線索": [
+    "數詞＋in.（5 in.）"
+   ],
+   "反線索": [
+    "介系詞 in（最常見）"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "備註": "in 太常當介系詞，不給線索式；讀題器看到「5 in.」應直接寫 inch"
+  },
+  {
+   "id": 45,
+   "詞": [
+    "millimetre",
+    "millimetres"
+   ],
+   "語境": "長度（英式拼法）",
+   "換算": {
+    "值": "1",
+    "單位": "millimeter"
+   },
+   "線索": [
+    "millimetre"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bmillimetres?\\b"
+   ]
+  },
+  {
+   "id": 46,
+   "詞": [
+    "kilometre",
+    "kilometres"
+   ],
+   "語境": "長度（英式拼法）",
+   "換算": {
+    "值": "1",
+    "單位": "kilometer"
+   },
+   "線索": [
+    "kilometre"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bkilometres?\\b"
+   ]
+  },
+  {
+   "id": 47,
+   "詞": [
+    "decimeter",
+    "decimeters",
+    "decimetre",
+    "dm"
+   ],
+   "語境": "長度（公制）",
+   "換算": {
+    "值": "10",
+    "單位": "centimeter"
+   },
+   "線索": [
+    "decimeter"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bdecimet(er|re)s?\\b"
+   ]
+  },
+  {
+   "id": 48,
+   "詞": [
+    "micrometer",
+    "micrometers",
+    "micron",
+    "microns",
+    "µm"
+   ],
+   "語境": "長度（公制）",
+   "換算": {
+    "值": "0.001",
+    "單位": "millimeter"
+   },
+   "線索": [
+    "micrometer／micron"
+   ],
+   "反線索": [
+    "micrometer 當儀器（螺旋測微器）"
+   ],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:micrometers?|microns?)\\b"
+   ]
+  },
+  {
+   "id": 49,
+   "詞": [
+    "nautical mile",
+    "nautical miles",
+    "nmi"
+   ],
+   "語境": "長度（海里）",
+   "換算": {
+    "值": "1852",
+    "單位": "meter"
+   },
+   "線索": [
+    "nautical mile"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位（海里＝1852 m）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bnautical miles?\\b"
+   ]
+  },
+  {
+   "id": 50,
+   "詞": [
+    "furlong",
+    "furlongs"
+   ],
+   "語境": "長度",
+   "換算": {
+    "值": "220",
+    "單位": "yard"
+   },
+   "線索": [
+    "furlong（賽馬）"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bfurlongs?\\b"
+   ]
+  },
+  {
+   "id": 51,
+   "詞": [
+    "rod",
+    "rods",
+    "pole",
+    "perch"
+   ],
+   "語境": "長度（測量）",
+   "換算": {
+    "值": "16.5",
+    "單位": "foot"
+   },
+   "線索": [
+    "rod（測量）"
+   ],
+   "反線索": [
+    "fishing rod／curtain rod（物品）",
+    "pole 當桿子"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 52,
+   "詞": [
+    "chain",
+    "chains"
+   ],
+   "語境": "長度（測量鏈）",
+   "換算": {
+    "值": "66",
+    "單位": "foot"
+   },
+   "線索": [
+    "chain（土地測量）"
+   ],
+   "反線索": [
+    "項鍊、連鎖店、鐵鏈（最常見）"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 53,
+   "詞": [
+    "fathom",
+    "fathoms"
+   ],
+   "語境": "長度（水深）",
+   "換算": {
+    "值": "6",
+    "單位": "foot"
+   },
+   "線索": [
+    "fathom（水深）"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bfathoms?\\b"
+   ]
+  },
+  {
+   "id": 54,
+   "詞": [
+    "hand",
+    "hands"
+   ],
+   "語境": "長度（馬高）",
+   "換算": {
+    "值": "4",
+    "單位": "inch"
+   },
+   "線索": [
+    "數詞＋hands high（馬）"
+   ],
+   "反線索": [
+    "手（最常見）"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b\\d+\\s+hands?\\s+(high|tall)\\b"
+   ]
+  },
+  {
+   "id": 55,
+   "詞": [
+    "league",
+    "leagues"
+   ],
+   "語境": "長度（里格）",
+   "換算": {
+    "值": "3",
+    "單位": "mile"
+   },
+   "線索": [
+    "leagues under the sea"
+   ],
+   "反線索": [
+    "聯盟（最常見）"
+   ],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "近似": true,
+   "替代值": [
+    "約 3 mile（英制陸上里格）",
+    "3 nautical mile（海上里格）"
+   ]
+  },
+  {
+   "id": 56,
+   "詞": [
+    "light-year",
+    "light-years",
+    "light year"
+   ],
+   "語境": "長度（天文）",
+   "換算": {
+    "值": "9460730472580800",
+    "單位": "meter"
+   },
+   "線索": [
+    "light-year"
+   ],
+   "反線索": [],
+   "來源": "IAU（國際天文聯合會）定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\blight[- ]years?\\b"
+   ]
+  },
+  {
+   "id": 57,
+   "詞": [
+    "mil",
+    "mils",
+    "thou"
+   ],
+   "語境": "長度（千分之一英寸）",
+   "換算": {
+    "值": "0.001",
+    "單位": "inch"
+   },
+   "線索": [
+    "mil（線材厚度）"
+   ],
+   "反線索": [
+    "mil 當百萬（口語）"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 58,
+   "詞": [
+    "square foot",
+    "square feet",
+    "sq ft",
+    "ft²"
+   ],
+   "語境": "面積",
+   "換算": {
+    "值": "144",
+    "單位": "square inch"
+   },
+   "線索": [
+    "square feet"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bsquare (foot|feet)\\b|\\bsq\\.? ?ft\\b"
+   ],
+   "且式": [
+    "\\bsquare inch(es)?\\b"
+   ]
+  },
+  {
+   "id": 59,
+   "詞": [
+    "square yard",
+    "square yards",
+    "sq yd"
+   ],
+   "語境": "面積",
+   "換算": {
+    "值": "9",
+    "單位": "square foot"
+   },
+   "線索": [
+    "square yard"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bsquare yards?\\b"
+   ],
+   "且式": [
+    "\\bsquare (foot|feet)\\b"
+   ]
+  },
+  {
+   "id": 60,
+   "詞": [
+    "acre",
+    "acres"
+   ],
+   "語境": "面積（英畝）",
+   "換算": {
+    "值": "43560",
+    "單位": "square foot"
+   },
+   "線索": [
+    "acre＋square feet 同題"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bsquare (foot|feet)\\b"
+   ]
+  },
+  {
+   "id": 61,
+   "詞": [
+    "acre",
+    "acres"
+   ],
+   "語境": "面積（英畝，對公頃）",
+   "換算": {
+    "值": "0.40468564224",
+    "單位": "hectare"
+   },
+   "線索": [
+    "acre＋hectare 同題"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bhectares?\\b"
+   ]
+  },
+  {
+   "id": 62,
+   "詞": [
+    "square mile",
+    "square miles",
+    "sq mi"
+   ],
+   "語境": "面積",
+   "換算": {
+    "值": "640",
+    "單位": "acre"
+   },
+   "線索": [
+    "square mile"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bsquare miles?\\b"
+   ],
+   "且式": [
+    "\\bacres?\\b"
+   ]
+  },
+  {
+   "id": 63,
+   "詞": [
+    "hectare",
+    "hectares",
+    "ha"
+   ],
+   "語境": "面積（公頃）",
+   "換算": {
+    "值": "10000",
+    "單位": "square meter"
+   },
+   "線索": [
+    "hectare"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bhectares?\\b"
+   ],
+   "且式": [
+    "\\bsquare met(er|re)s?\\b"
+   ]
+  },
+  {
+   "id": 64,
+   "詞": [
+    "square kilometer",
+    "square kilometers",
+    "km²"
+   ],
+   "語境": "面積",
+   "換算": {
+    "值": "100",
+    "單位": "hectare"
+   },
+   "線索": [
+    "square kilometer"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bsquare kilomet(er|re)s?\\b"
+   ],
+   "且式": [
+    "\\bhectares?\\b"
+   ]
+  },
+  {
+   "id": 65,
+   "詞": [
+    "square meter",
+    "square meters",
+    "m²",
+    "sq m"
+   ],
+   "語境": "面積",
+   "換算": {
+    "值": "10000",
+    "單位": "square centimeter"
+   },
+   "線索": [
+    "square meter"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bsquare met(er|re)s?\\b"
+   ],
+   "且式": [
+    "\\bsquare centimet(er|re)s?\\b"
+   ]
+  },
+  {
+   "id": 66,
+   "詞": [
+    "tonne",
+    "tonnes",
+    "metric ton",
+    "metric tons",
+    "t"
+   ],
+   "語境": "重量（公噸）",
+   "換算": {
+    "值": "1000",
+    "單位": "kilogram"
+   },
+   "線索": [
+    "tonne／metric ton"
+   ],
+   "反線索": [
+    "t 單字母太常撞"
+   ],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\btonnes?\\b|\\bmetric tons?\\b"
+   ]
+  },
+  {
+   "id": 67,
+   "詞": [
+    "long ton",
+    "long tons",
+    "imperial ton"
+   ],
+   "語境": "重量（英制長噸）",
+   "換算": {
+    "值": "2240",
+    "單位": "pound"
+   },
+   "線索": [
+    "long ton"
+   ],
+   "反線索": [],
+   "來源": "英國 Weights and Measures Act 1985 附表 1",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\blong tons?\\b"
+   ]
+  },
+  {
+   "id": 68,
+   "詞": [
+    "stone",
+    "stones",
+    "st"
+   ],
+   "語境": "重量（英石）",
+   "換算": {
+    "值": "14",
+    "單位": "pound"
+   },
+   "線索": [
+    "數詞＋stone（體重，英國）"
+   ],
+   "反線索": [
+    "stones 當石頭（最常見）"
+   ],
+   "來源": "英國 Weights and Measures Act 1985 附表 1",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:stones?)\\b(?!\\s+(?:of|in|on|from))"
+   ],
+   "反線索式": [
+    "\\b(throw|threw|rocks?|pebbles?|garden|wall|skipping)\\b"
+   ]
+  },
+  {
+   "id": 69,
+   "詞": [
+    "hundredweight",
+    "cwt"
+   ],
+   "語境": "重量（美制短擔）",
+   "換算": {
+    "值": "100",
+    "單位": "pound"
+   },
+   "線索": [
+    "hundredweight（美國）"
+   ],
+   "反線索": [
+    "英國 hundredweight＝112 lb"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bhundredweights?\\b"
+   ],
+   "備註": "英制長擔 112 pound"
+  },
+  {
+   "id": 70,
+   "詞": [
+    "milligram",
+    "milligrams",
+    "mg"
+   ],
+   "語境": "重量（毫克）",
+   "換算": {
+    "值": "0.001",
+    "單位": "gram"
+   },
+   "線索": [
+    "數詞＋mg（藥量）"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:mg|milligrams?)\\b"
+   ]
+  },
+  {
+   "id": 71,
+   "詞": [
+    "microgram",
+    "micrograms",
+    "mcg",
+    "µg"
+   ],
+   "語境": "重量（微克）",
+   "換算": {
+    "值": "0.001",
+    "單位": "milligram"
+   },
+   "線索": [
+    "mcg（藥量）"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:mcg|micrograms?)\\b"
+   ]
+  },
+  {
+   "id": 72,
+   "詞": [
+    "kilo",
+    "kilos"
+   ],
+   "語境": "重量（公斤口語）",
+   "換算": {
+    "值": "1",
+    "單位": "kilogram"
+   },
+   "線索": [
+    "數詞＋kilos（of rice）"
+   ],
+   "反線索": [
+    "kilo- 當前綴"
+   ],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:kilos?)\\b"
+   ]
+  },
+  {
+   "id": 73,
+   "詞": [
+    "carat",
+    "carats",
+    "ct"
+   ],
+   "語境": "重量（克拉，寶石）",
+   "換算": {
+    "值": "200",
+    "單位": "milligram"
+   },
+   "線索": [
+    "carat diamond"
+   ],
+   "反線索": [
+    "karat（黃金純度，24 karat＝純金）"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:carats?)\\b"
+   ]
+  },
+  {
+   "id": 74,
+   "詞": [
+    "karat",
+    "karats",
+    "kt"
+   ],
+   "語境": "純度（黃金）",
+   "換算": {
+    "比例": "1/24"
+   },
+   "線索": [
+    "18 karat gold"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 75,
+   "詞": [
+    "grain",
+    "grains",
+    "gr"
+   ],
+   "語境": "重量（格令）",
+   "換算": {
+    "值": "64.79891",
+    "單位": "milligram"
+   },
+   "線索": [
+    "grain（火藥、藥）"
+   ],
+   "反線索": [
+    "grain of rice／sand（顆粒，最常見）"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 76,
+   "詞": [
+    "ounce",
+    "ounces",
+    "oz"
+   ],
+   "語境": "重量（對克，近似）",
+   "換算": {
+    "值": "28.349523125",
+    "單位": "gram"
+   },
+   "線索": [
+    "ounce＋gram 同題"
+   ],
+   "反線索": [
+    "fl oz（容量）"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bgrams?\\b"
+   ],
+   "反線索式": [
+    "\\bfl\\.? ?oz\\b|\\bfluid ounces?\\b"
+   ]
+  },
+  {
+   "id": 77,
+   "詞": [
+    "pound",
+    "pounds",
+    "lb",
+    "lbs"
+   ],
+   "語境": "重量（對公斤）",
+   "換算": {
+    "值": "0.45359237",
+    "單位": "kilogram"
+   },
+   "線索": [
+    "pound＋kilogram 同題"
+   ],
+   "反線索": [
+    "英鎊"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表（國際磅定義）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bkilo(gram)?s?\\b|\\bkg\\b"
+   ],
+   "反線索式": [
+    "£|\\bsterling\\b"
+   ]
+  },
+  {
+   "id": 78,
+   "詞": [
+    "fluid ounce",
+    "fluid ounces",
+    "fl oz",
+    "fl. oz."
+   ],
+   "語境": "容量（美制液量盎司）",
+   "換算": {
+    "值": "2",
+    "單位": "tablespoon"
+   },
+   "線索": [
+    "fl oz"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bfluid ounces?\\b|\\bfl\\.? ?oz\\b"
+   ],
+   "且式": [
+    "\\btablespoons?\\b|\\btbsp\\b"
+   ]
+  },
+  {
+   "id": 79,
+   "詞": [
+    "cup",
+    "cups"
+   ],
+   "語境": "容量（量杯對湯匙）",
+   "換算": {
+    "值": "16",
+    "單位": "tablespoon"
+   },
+   "線索": [
+    "cup＋tablespoon 同題"
+   ],
+   "反線索": [
+    "a cup of coffee 計件"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\btablespoons?\\b|\\btbsp\\b"
+   ]
+  },
+  {
+   "id": 80,
+   "詞": [
+    "cup",
+    "cups"
+   ],
+   "語境": "容量（量杯對茶匙）",
+   "換算": {
+    "值": "48",
+    "單位": "teaspoon"
+   },
+   "線索": [
+    "cup＋teaspoon 同題，沒有 tablespoon"
+   ],
+   "反線索": [
+    "a cup of coffee 計件"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bteaspoons?\\b|\\btsp\\b"
+   ],
+   "反線索式": [
+    "\\btablespoons?\\b|\\btbsp\\b"
+   ]
+  },
+  {
+   "id": 81,
+   "詞": [
+    "tablespoon",
+    "tablespoons",
+    "tbsp",
+    "tbs",
+    "T"
+   ],
+   "語境": "容量（湯匙對茶匙）",
+   "換算": {
+    "值": "3",
+    "單位": "teaspoon"
+   },
+   "線索": [
+    "tablespoon＋teaspoon 同題"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bteaspoons?\\b|\\btsp\\b"
+   ]
+  },
+  {
+   "id": 82,
+   "詞": [
+    "teaspoon",
+    "teaspoons",
+    "tsp",
+    "t"
+   ],
+   "語境": "容量（茶匙對毫升，近似）",
+   "換算": {
+    "值": "4.92892159375",
+    "單位": "milliliter"
+   },
+   "線索": [
+    "teaspoon＋ml 同題"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bmillilit(er|re)s?\\b|\\bml\\b"
+   ],
+   "近似": true,
+   "替代值": [
+    "5 ml（量匙慣用）"
+   ]
+  },
+  {
+   "id": 83,
+   "詞": [
+    "gallon",
+    "gallons",
+    "gal"
+   ],
+   "語境": "容量（美制加侖對液量盎司）",
+   "換算": {
+    "值": "128",
+    "單位": "ounce"
+   },
+   "線索": [
+    "gallon＋ounce 同題"
+   ],
+   "反線索": [
+    "英制 gallon＝160 imperial fl oz"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bounces?\\b|\\boz\\b"
+   ],
+   "反線索式": [
+    "\\bweigh|\\bpounds?\\b|\\blbs?\\b"
+   ]
+  },
+  {
+   "id": 84,
+   "詞": [
+    "gallon",
+    "gallons",
+    "gal"
+   ],
+   "語境": "容量（美制加侖對公升，近似）",
+   "換算": {
+    "值": "3.785411784",
+    "單位": "liter"
+   },
+   "線索": [
+    "gallon＋liter 同題"
+   ],
+   "反線索": [
+    "英制 gallon＝4.54609 L"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\blit(er|re)s?\\b"
+   ]
+  },
+  {
+   "id": 85,
+   "詞": [
+    "imperial gallon",
+    "imperial gallons"
+   ],
+   "語境": "容量（英制加侖）",
+   "換算": {
+    "值": "4.54609",
+    "單位": "liter"
+   },
+   "線索": [
+    "imperial gallon"
+   ],
+   "反線索": [],
+   "來源": "英國 Weights and Measures Act 1985 附表 1",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bimperial gallons?\\b"
+   ]
+  },
+  {
+   "id": 86,
+   "詞": [
+    "pint",
+    "pints"
+   ],
+   "語境": "容量（美制品脫對液量盎司）",
+   "換算": {
+    "值": "16",
+    "單位": "ounce"
+   },
+   "線索": [
+    "pint＋ounce 同題"
+   ],
+   "反線索": [
+    "英制 pint＝20 imperial fl oz"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bounces?\\b|\\boz\\b"
+   ],
+   "反線索式": [
+    "\\bweigh|\\bpounds?\\b"
+   ]
+  },
+  {
+   "id": 87,
+   "詞": [
+    "cc",
+    "cubic centimeter",
+    "cubic centimeters",
+    "cm³"
+   ],
+   "語境": "容量",
+   "換算": {
+    "值": "1",
+    "單位": "milliliter"
+   },
+   "線索": [
+    "cc（引擎、藥）"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:cc|cubic centimet(?:er|re)s?)\\b"
+   ]
+  },
+  {
+   "id": 88,
+   "詞": [
+    "cubic foot",
+    "cubic feet",
+    "cu ft",
+    "ft³"
+   ],
+   "語境": "容量（立方英尺對加侖，近似）",
+   "換算": {
+    "值": "7.48051948",
+    "單位": "gallon"
+   },
+   "線索": [
+    "cubic feet＋gallon 同題"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bgallons?\\b"
+   ],
+   "且式": [
+    "\\bcubic (foot|feet)\\b"
+   ],
+   "近似": true,
+   "替代值": [
+    "約 7.5 gallon"
+   ]
+  },
+  {
+   "id": 89,
+   "詞": [
+    "cubic meter",
+    "cubic meters",
+    "m³"
+   ],
+   "語境": "容量",
+   "換算": {
+    "值": "1000",
+    "單位": "liter"
+   },
+   "線索": [
+    "cubic meter＋liter"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\blit(er|re)s?\\b"
+   ],
+   "且式": [
+    "\\bcubic met(er|re)s?\\b"
+   ]
+  },
+  {
+   "id": 90,
+   "詞": [
+    "peck",
+    "pecks"
+   ],
+   "語境": "容量（乾量）",
+   "換算": {
+    "值": "8",
+    "單位": "quart"
+   },
+   "線索": [
+    "peck of apples"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表（乾量 quart）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bpecks?\\b"
+   ]
+  },
+  {
+   "id": 91,
+   "詞": [
+    "bushel",
+    "bushels",
+    "bu"
+   ],
+   "語境": "容量（乾量）",
+   "換算": {
+    "值": "4",
+    "單位": "peck"
+   },
+   "線索": [
+    "bushel of apples／corn"
+   ],
+   "反線索": [
+    "穀物 bushel 依重量另有定義（如小麥 60 lb）"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bpecks?\\b"
+   ]
+  },
+  {
+   "id": 92,
+   "詞": [
+    "barrel",
+    "barrels",
+    "bbl"
+   ],
+   "語境": "容量（石油桶）",
+   "換算": {
+    "值": "42",
+    "單位": "gallon"
+   },
+   "線索": [
+    "barrels of oil／crude"
+   ],
+   "反線索": [
+    "一般木桶／水桶（容器，題目自訂）"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表（石油桶）",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bbarrels? of (crude|oil|petroleum)\\b|\\bbbl\\b"
+   ]
+  },
+  {
+   "id": 93,
+   "詞": [
+    "gill",
+    "gills"
+   ],
+   "語境": "容量",
+   "換算": {
+    "值": "4",
+    "單位": "ounce"
+   },
+   "線索": [
+    "gill（舊液量）"
+   ],
+   "反線索": [
+    "鰓"
+   ],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 94,
+   "詞": [
+    "dash",
+    "pinch"
+   ],
+   "語境": "容量（烹飪少量）",
+   "換算": {
+    "說明": "沒有標準值（約 1/8～1/16 茶匙）"
+   },
+   "線索": [
+    "a pinch of salt"
+   ],
+   "反線索": [],
+   "來源": "烹飪慣用，無官方定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "近似": true,
+   "替代值": [
+    "pinch≈1/16 tsp",
+    "dash≈1/8 tsp"
+   ]
+  },
+  {
+   "id": 95,
+   "詞": [
+    "sec",
+    "secs",
+    "s"
+   ],
+   "語境": "時間（秒縮寫）",
+   "換算": {
+    "值": "1",
+    "單位": "second"
+   },
+   "線索": [
+    "數詞＋sec"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:secs?)\\b"
+   ]
+  },
+  {
+   "id": 96,
+   "詞": [
+    "min",
+    "mins"
+   ],
+   "語境": "時間（分縮寫）",
+   "換算": {
+    "值": "1",
+    "單位": "minute"
+   },
+   "線索": [
+    "數詞＋min"
+   ],
+   "反線索": [
+    "min 當 minimum"
+   ],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:mins?)\\b"
+   ]
+  },
+  {
+   "id": 97,
+   "詞": [
+    "hr",
+    "hrs",
+    "h"
+   ],
+   "語境": "時間（時縮寫）",
+   "換算": {
+    "值": "1",
+    "單位": "hour"
+   },
+   "線索": [
+    "數詞＋hr"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:hrs?)\\b"
+   ]
+  },
+  {
+   "id": 98,
+   "詞": [
+    "millisecond",
+    "milliseconds",
+    "ms"
+   ],
+   "語境": "時間",
+   "換算": {
+    "值": "0.001",
+    "單位": "second"
+   },
+   "線索": [
+    "millisecond"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bmilliseconds?\\b"
+   ]
+  },
+  {
+   "id": 99,
+   "詞": [
+    "half hour",
+    "half an hour",
+    "half-hour",
+    "half-hours"
+   ],
+   "語境": "時間",
+   "換算": {
+    "值": "30",
+    "單位": "minute"
+   },
+   "線索": [
+    "half an hour"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bhalf[- ](an[- ])?hours?\\b"
+   ]
+  },
+  {
+   "id": 100,
+   "詞": [
+    "month",
+    "months"
+   ],
+   "語境": "時間（月≈30 天，近似）",
+   "換算": {
+    "值": "30",
+    "單位": "day"
+   },
+   "線索": [
+    "month＋day(s) 同題"
+   ],
+   "反線索": [
+    "題目給月份名（February）或說 assume … days 時照題目"
+   ],
+   "來源": "曆法：月有 28～31 天；30 天為慣用近似",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bdays?\\b|\\bdaily\\b"
+   ],
+   "反線索式": [
+    "\\bweeks?\\b|\\bweekly\\b",
+    "\\bassume\\b",
+    "\\b(January|February|March|April|May|June|July|August|September|October|November|December)\\b"
+   ],
+   "近似": true,
+   "替代值": [
+    "28（平年二月）",
+    "29（閏年二月）",
+    "31",
+    "30.4375（365.25/12 平均）"
+   ]
+  },
+  {
+   "id": 101,
+   "詞": [
+    "month",
+    "months"
+   ],
+   "語境": "時間（月≈4 週，近似）",
+   "換算": {
+    "值": "4",
+    "單位": "week"
+   },
+   "線索": [
+    "month＋week(s) 同題"
+   ],
+   "反線索": [
+    "題目說 assume …"
+   ],
+   "來源": "GSM8K 慣用近似；精確平均 52/12≈4.33 週",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bweeks?\\b|\\bweekly\\b"
+   ],
+   "反線索式": [
+    "\\bdays?\\b|\\bdaily\\b",
+    "\\bassume\\b"
+   ],
+   "近似": true,
+   "替代值": [
+    "4.33（52/12）",
+    "4.345（30.4375/7）"
+   ]
+  },
+  {
+   "id": 102,
+   "詞": [
+    "millennium",
+    "millennia"
+   ],
+   "語境": "時間",
+   "換算": {
+    "值": "1000",
+    "單位": "year"
+   },
+   "線索": [
+    "millennium"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bmillenni(um|a)\\b"
+   ]
+  },
+  {
+   "id": 103,
+   "詞": [
+    "semester",
+    "semesters"
+   ],
+   "語境": "時間（學期）",
+   "換算": {
+    "說明": "依學校而定（約 15～18 週）"
+   },
+   "線索": [
+    "semester"
+   ],
+   "反線索": [],
+   "來源": "無統一定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "近似": true,
+   "替代值": [
+    "約 4～5 個月"
+   ],
+   "備註": "不是定義型，題目會給；這筆只為了讓程式腦知道「查到了、但不能算」"
+  },
+  {
+   "id": 104,
+   "詞": [
+    "semiannual",
+    "semiannually",
+    "semi-annual",
+    "biannual",
+    "biannually"
+   ],
+   "語境": "時間（半年一次）",
+   "換算": {
+    "值": "6",
+    "單位": "month"
+   },
+   "線索": [
+    "semiannual payment"
+   ],
+   "反線索": [
+    "biannual 偶有人當 biennial（兩年一次）"
+   ],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 105,
+   "詞": [
+    "biennial",
+    "biennially"
+   ],
+   "語境": "時間（兩年一次）",
+   "換算": {
+    "值": "24",
+    "單位": "month"
+   },
+   "線索": [
+    "biennial"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 106,
+   "詞": [
+    "biweekly",
+    "bi-weekly"
+   ],
+   "語境": "時間（多義：兩週一次／一週兩次）",
+   "換算": {
+    "說明": "多義"
+   },
+   "線索": [
+    "biweekly paycheck 多半是兩週一次"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義（兩義皆收）",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "近似": true,
+   "替代值": [
+    "每 14 天一次",
+    "每週 2 次"
+   ]
+  },
+  {
+   "id": 107,
+   "詞": [
+    "bimonthly",
+    "bi-monthly"
+   ],
+   "語境": "時間（多義：兩月一次／一月兩次）",
+   "換算": {
+    "說明": "多義"
+   },
+   "線索": [],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義（兩義皆收）",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "近似": true,
+   "替代值": [
+    "每 2 個月一次",
+    "每月 2 次"
+   ]
+  },
+  {
+   "id": 108,
+   "詞": [
+    "quarter-hour",
+    "quarter hour"
+   ],
+   "語境": "時間",
+   "換算": {
+    "值": "15",
+    "單位": "minute"
+   },
+   "線索": [
+    "quarter-hour"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bquarter[- ]hours?\\b"
+   ]
+  },
+  {
+   "id": 109,
+   "詞": [
+    "year",
+    "years"
+   ],
+   "語境": "時間（年對小時）",
+   "換算": {
+    "值": "8760",
+    "單位": "hour"
+   },
+   "線索": [
+    "year＋hour 同題，沒有 day"
+   ],
+   "反線索": [
+    "閏年 8784"
+   ],
+   "來源": "曆法：平年 365×24",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bhours?\\b"
+   ],
+   "反線索式": [
+    "\\bdays?\\b|\\bdaily\\b|\\bleap\\b"
+   ]
+  },
+  {
+   "id": 110,
+   "詞": [
+    "day",
+    "days"
+   ],
+   "語境": "時間（天對分鐘）",
+   "換算": {
+    "值": "1440",
+    "單位": "minute"
+   },
+   "線索": [
+    "day＋minute 同題，沒有 hour"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bminutes?\\b"
+   ],
+   "反線索式": [
+    "\\bhours?\\b",
+    "\\b(school|work|working|business) days?\\b"
+   ]
+  },
+  {
+   "id": 111,
+   "詞": [
+    "¢"
+   ],
+   "語境": "錢（美分符號）",
+   "換算": {
+    "值": "1",
+    "單位": "cent"
+   },
+   "線索": [
+    "數字＋¢"
+   ],
+   "反線索": [],
+   "來源": "美國鑄幣局（US Mint）硬幣規格",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\d\\s*¢"
+   ]
+  },
+  {
+   "id": 112,
+   "詞": [
+    "buck",
+    "bucks"
+   ],
+   "語境": "錢（美元口語）",
+   "換算": {
+    "值": "100",
+    "單位": "cent"
+   },
+   "線索": [
+    "數詞＋bucks"
+   ],
+   "反線索": [
+    "buck＝公鹿（deer）"
+   ],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:bucks?)\\b"
+   ],
+   "反線索式": [
+    "\\b(deer|antlers?|hunt)\\b"
+   ],
+   "且式": [
+    "\\bcents?\\b"
+   ]
+  },
+  {
+   "id": 113,
+   "詞": [
+    "grand"
+   ],
+   "語境": "錢（千元口語）",
+   "換算": {
+    "值": "1000",
+    "單位": "dollar"
+   },
+   "線索": [
+    "數詞＋grand（20 grand）"
+   ],
+   "反線索": [
+    "grand 當形容詞（grand prize、grandmother）"
+   ],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b\\d+\\s+grand\\b(?!\\s*(prize|total|opening|piano|canyon|slam))"
+   ]
+  },
+  {
+   "id": 114,
+   "詞": [
+    "dollar coin",
+    "dollar coins",
+    "loonie"
+   ],
+   "語境": "錢（1 元硬幣）",
+   "換算": {
+    "值": "100",
+    "單位": "cent"
+   },
+   "線索": [
+    "dollar coin"
+   ],
+   "反線索": [
+    "loonie 是加幣"
+   ],
+   "來源": "美國鑄幣局（US Mint）硬幣規格",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bdollar coins?\\b"
+   ]
+  },
+  {
+   "id": 115,
+   "詞": [
+    "half-dime"
+   ],
+   "語境": "錢（舊 5 美分）",
+   "換算": {
+    "值": "5",
+    "單位": "cent"
+   },
+   "線索": [],
+   "反線索": [],
+   "來源": "美國鑄幣局（US Mint）硬幣規格",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 116,
+   "詞": [
+    "eagle"
+   ],
+   "語境": "錢（10 元金幣，舊）",
+   "換算": {
+    "值": "10",
+    "單位": "dollar"
+   },
+   "線索": [
+    "gold eagle coin"
+   ],
+   "反線索": [
+    "老鷹（最常見）"
+   ],
+   "來源": "美國鑄幣局（US Mint）硬幣規格",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 117,
+   "詞": [
+    "bill",
+    "bills"
+   ],
+   "語境": "錢（紙鈔面額）",
+   "換算": {
+    "說明": "面額寫在詞前（a 5-dollar bill＝5 dollar、a twenty＝20 dollar）"
+   },
+   "線索": [
+    "X-dollar bill",
+    "$X bill"
+   ],
+   "反線索": [
+    "帳單（electric bill）"
+   ],
+   "來源": "美國財政部紙鈔面額 1/2/5/10/20/50/100",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 118,
+   "詞": [
+    "fiver"
+   ],
+   "語境": "錢（5 元鈔口語）",
+   "換算": {
+    "值": "5",
+    "單位": "dollar"
+   },
+   "線索": [
+    "a fiver"
+   ],
+   "反線索": [
+    "英國 fiver＝5 英鎊"
+   ],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 119,
+   "詞": [
+    "tenner"
+   ],
+   "語境": "錢（10 元鈔口語）",
+   "換算": {
+    "值": "10",
+    "單位": "dollar"
+   },
+   "線索": [
+    "a tenner"
+   ],
+   "反線索": [
+    "英國 tenner＝10 英鎊"
+   ],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 120,
+   "詞": [
+    "C-note",
+    "C-notes"
+   ],
+   "語境": "錢（百元鈔口語）",
+   "換算": {
+    "值": "100",
+    "單位": "dollar"
+   },
+   "線索": [
+    "C-note"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bC-notes?\\b"
+   ]
+  },
+  {
+   "id": 121,
+   "詞": [
+    "pence",
+    "penny (UK)",
+    "p"
+   ],
+   "語境": "錢（英國便士）",
+   "換算": {
+    "比例": "1/100 pound sterling"
+   },
+   "線索": [
+    "pence"
+   ],
+   "反線索": [],
+   "來源": "英格蘭銀行：1 pound＝100 pence",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 122,
+   "詞": [
+    "euro cent",
+    "euro cents"
+   ],
+   "語境": "錢（歐分）",
+   "換算": {
+    "比例": "1/100 euro"
+   },
+   "線索": [
+    "euro cents"
+   ],
+   "反線索": [],
+   "來源": "歐洲央行",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 123,
+   "詞": [
+    "euro",
+    "euros",
+    "€"
+   ],
+   "語境": "錢（歐元）",
+   "換算": {
+    "值": "100",
+    "單位": "euro cent"
+   },
+   "線索": [
+    "€",
+    "euros"
+   ],
+   "反線索": [
+    "換成美元要匯率（會變，不收）"
+   ],
+   "來源": "歐洲央行",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 124,
+   "詞": [
+    "yen",
+    "¥"
+   ],
+   "語境": "錢（日圓）",
+   "換算": {
+    "說明": "匯率會變，不收"
+   },
+   "線索": [
+    "yen"
+   ],
+   "反線索": [],
+   "來源": "日本銀行",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 125,
+   "詞": [
+    "ream",
+    "reams"
+   ],
+   "語境": "個數（紙張一令）",
+   "換算": {
+    "值": "500",
+    "單位": "sheet"
+   },
+   "線索": [
+    "ream of paper"
+   ],
+   "反線索": [
+    "舊制 480 張"
+   ],
+   "來源": "ISO／現代紙業慣例：1 ream＝500 sheets",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\breams?\\b"
+   ],
+   "近似": true,
+   "替代值": [
+    "480（舊制 short ream）",
+    "516（印刷 perfect ream）"
+   ]
+  },
+  {
+   "id": 126,
+   "詞": [
+    "quire",
+    "quires"
+   ],
+   "語境": "個數（紙張一刀）",
+   "換算": {
+    "值": "25",
+    "單位": "sheet"
+   },
+   "線索": [
+    "quire of paper"
+   ],
+   "反線索": [
+    "舊制 24 張"
+   ],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bquires?\\b"
+   ],
+   "近似": true,
+   "替代值": [
+    "24（舊制）"
+   ]
+  },
+  {
+   "id": 127,
+   "詞": [
+    "great gross"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "1728",
+    "單位": "個"
+   },
+   "線索": [
+    "great gross"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義（12 gross）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bgreat gross\\b"
+   ]
+  },
+  {
+   "id": 128,
+   "詞": [
+    "dozen dozen"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "144",
+    "單位": "個"
+   },
+   "線索": [],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 129,
+   "詞": [
+    "brace"
+   ],
+   "語境": "個數（一對，獵物）",
+   "換算": {
+    "值": "2",
+    "單位": "個"
+   },
+   "線索": [
+    "a brace of pheasants"
+   ],
+   "反線索": [
+    "牙套、支架"
+   ],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bbraces? of\\b"
+   ]
+  },
+  {
+   "id": 130,
+   "詞": [
+    "duo",
+    "duos"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "2",
+    "單位": "個"
+   },
+   "線索": [
+    "a duo"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 131,
+   "詞": [
+    "trio",
+    "trios"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "3",
+    "單位": "個"
+   },
+   "線索": [
+    "a trio of"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\btrios? of\\b"
+   ]
+  },
+  {
+   "id": 132,
+   "詞": [
+    "quartet",
+    "quartets"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "4",
+    "單位": "個"
+   },
+   "線索": [
+    "a quartet"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bquartets? of\\b"
+   ]
+  },
+  {
+   "id": 133,
+   "詞": [
+    "quintet",
+    "quintets"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "5",
+    "單位": "個"
+   },
+   "線索": [],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bquintets? of\\b"
+   ]
+  },
+  {
+   "id": 134,
+   "詞": [
+    "sextet",
+    "sextets"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "6",
+    "單位": "個"
+   },
+   "線索": [],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bsextets? of\\b"
+   ]
+  },
+  {
+   "id": 135,
+   "詞": [
+    "octet",
+    "octets"
+   ],
+   "語境": "個數",
+   "換算": {
+    "值": "8",
+    "單位": "個"
+   },
+   "線索": [],
+   "反線索": [
+    "電腦 octet＝8 bit"
+   ],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 136,
+   "詞": [
+    "twins"
+   ],
+   "語境": "個數（雙胞胎）",
+   "換算": {
+    "值": "2",
+    "單位": "個"
+   },
+   "線索": [
+    "a set of twins"
+   ],
+   "反線索": [
+    "Twins 球隊"
+   ],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(set|pair) of twins\\b"
+   ]
+  },
+  {
+   "id": 137,
+   "詞": [
+    "triplets"
+   ],
+   "語境": "個數（三胞胎）",
+   "換算": {
+    "值": "3",
+    "單位": "個"
+   },
+   "線索": [
+    "triplets"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\btriplets\\b"
+   ]
+  },
+  {
+   "id": 138,
+   "詞": [
+    "quadruplets",
+    "quads"
+   ],
+   "語境": "個數（四胞胎）",
+   "換算": {
+    "值": "4",
+    "單位": "個"
+   },
+   "線索": [],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bquadruplets\\b"
+   ]
+  },
+  {
+   "id": 139,
+   "詞": [
+    "hat trick",
+    "hat-trick"
+   ],
+   "語境": "個數（一場三進球）",
+   "換算": {
+    "值": "3",
+    "單位": "個"
+   },
+   "線索": [
+    "scored a hat trick"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bhat[- ]tricks?\\b"
+   ]
+  },
+  {
+   "id": 140,
+   "詞": [
+    "six-pack",
+    "six pack",
+    "sixpack"
+   ],
+   "語境": "個數（六罐裝）",
+   "換算": {
+    "值": "6",
+    "單位": "個"
+   },
+   "線索": [
+    "six-pack of soda"
+   ],
+   "反線索": [
+    "腹肌"
+   ],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bsix[- ]?packs? of\\b"
+   ]
+  },
+  {
+   "id": 141,
+   "詞": [
+    "twelve-pack",
+    "12-pack"
+   ],
+   "語境": "個數（十二罐裝）",
+   "換算": {
+    "值": "12",
+    "單位": "個"
+   },
+   "線索": [],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(twelve|12)[- ]packs? of\\b"
+   ]
+  },
+  {
+   "id": 142,
+   "詞": [
+    "deck",
+    "decks"
+   ],
+   "語境": "個數（一副撲克牌）",
+   "換算": {
+    "值": "52",
+    "單位": "card"
+   },
+   "線索": [
+    "deck of cards"
+   ],
+   "反線索": [
+    "含鬼牌 54",
+    "船甲板、露臺"
+   ],
+   "來源": "標準撲克牌（不含鬼牌）",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bdecks? of (playing )?cards\\b"
+   ],
+   "近似": true,
+   "替代值": [
+    "54（含 2 張鬼牌）"
+   ]
+  },
+  {
+   "id": 143,
+   "詞": [
+    "die",
+    "dice"
+   ],
+   "語境": "面數（骰子）",
+   "換算": {
+    "值": "6",
+    "單位": "face"
+   },
+   "線索": [
+    "a die／dice"
+   ],
+   "反線索": [
+    "die＝死亡；D&D 多面骰（d20）"
+   ],
+   "來源": "標準六面骰",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 144,
+   "詞": [
+    "dozen",
+    "dozens"
+   ],
+   "語境": "個數（對 baker's dozen 以外）",
+   "換算": {
+    "值": "12",
+    "單位": "個"
+   },
+   "線索": [],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義",
+   "已在單位表": true,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 145,
+   "詞": [
+    "third",
+    "thirds"
+   ],
+   "語境": "比例",
+   "換算": {
+    "比例": "1/3"
+   },
+   "線索": [
+    "a third of",
+    "two thirds"
+   ],
+   "反線索": [
+    "序數 the third day"
+   ],
+   "來源": "常識",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 146,
+   "詞": [
+    "fourth",
+    "fourths"
+   ],
+   "語境": "比例",
+   "換算": {
+    "比例": "1/4"
+   },
+   "線索": [
+    "a fourth of"
+   ],
+   "反線索": [
+    "序數"
+   ],
+   "來源": "常識",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 147,
+   "詞": [
+    "fifth",
+    "fifths"
+   ],
+   "語境": "比例",
+   "換算": {
+    "比例": "1/5"
+   },
+   "線索": [
+    "a fifth of",
+    "two-fifths"
+   ],
+   "反線索": [
+    "序數",
+    "a fifth（酒瓶 750 ml，美國口語）"
+   ],
+   "來源": "常識",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 148,
+   "詞": [
+    "tenth",
+    "tenths"
+   ],
+   "語境": "比例",
+   "換算": {
+    "比例": "1/10"
+   },
+   "線索": [
+    "a tenth of"
+   ],
+   "反線索": [
+    "序數"
+   ],
+   "來源": "常識",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 149,
+   "詞": [
+    "permille",
+    "per mille",
+    "‰"
+   ],
+   "語境": "比例",
+   "換算": {
+    "比例": "1/1000"
+   },
+   "線索": [
+    "‰"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 150,
+   "詞": [
+    "basis point",
+    "basis points",
+    "bp",
+    "bps"
+   ],
+   "語境": "比例（金融）",
+   "換算": {
+    "比例": "1/10000"
+   },
+   "線索": [
+    "basis points"
+   ],
+   "反線索": [
+    "bps＝bits per second"
+   ],
+   "來源": "金融慣例：1 bp＝0.01%",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 151,
+   "詞": [
+    "byte",
+    "bytes",
+    "B"
+   ],
+   "語境": "資料量",
+   "換算": {
+    "值": "8",
+    "單位": "bit"
+   },
+   "線索": [
+    "byte＋bit 同題"
+   ],
+   "反線索": [],
+   "來源": "IEC 80000-13",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bbits?\\b"
+   ],
+   "且式": [
+    "\\bbytes?\\b"
+   ]
+  },
+  {
+   "id": 152,
+   "詞": [
+    "kilobyte",
+    "kilobytes",
+    "KB",
+    "kB"
+   ],
+   "語境": "資料量（十進位）",
+   "換算": {
+    "值": "1000",
+    "單位": "byte"
+   },
+   "線索": [
+    "KB"
+   ],
+   "反線索": [
+    "二進位慣用 1024（KiB）"
+   ],
+   "來源": "IEC 80000-13（SI 前綴）",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bbytes?\\b"
+   ],
+   "近似": true,
+   "替代值": [
+    "1024（KiB 慣用）"
+   ]
+  },
+  {
+   "id": 153,
+   "詞": [
+    "megabyte",
+    "megabytes",
+    "MB"
+   ],
+   "語境": "資料量（十進位）",
+   "換算": {
+    "值": "1000",
+    "單位": "kilobyte"
+   },
+   "線索": [
+    "MB＋KB 同題"
+   ],
+   "反線索": [
+    "1024"
+   ],
+   "來源": "IEC 80000-13",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bkilobytes?\\b|\\bKB\\b"
+   ],
+   "近似": true,
+   "替代值": [
+    "1024（MiB 慣用）"
+   ]
+  },
+  {
+   "id": 154,
+   "詞": [
+    "gigabyte",
+    "gigabytes",
+    "GB",
+    "gigs",
+    "gig"
+   ],
+   "語境": "資料量（十進位）",
+   "換算": {
+    "值": "1000",
+    "單位": "megabyte"
+   },
+   "線索": [
+    "GB＋MB 同題"
+   ],
+   "反線索": [
+    "1024；gig＝演出"
+   ],
+   "來源": "IEC 80000-13",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bmegabytes?\\b|\\bMB\\b"
+   ],
+   "近似": true,
+   "替代值": [
+    "1024（GiB 慣用）"
+   ]
+  },
+  {
+   "id": 155,
+   "詞": [
+    "terabyte",
+    "terabytes",
+    "TB"
+   ],
+   "語境": "資料量（十進位）",
+   "換算": {
+    "值": "1000",
+    "單位": "gigabyte"
+   },
+   "線索": [
+    "TB＋GB 同題"
+   ],
+   "反線索": [
+    "1024"
+   ],
+   "來源": "IEC 80000-13",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bgigabytes?\\b|\\bGB\\b"
+   ],
+   "近似": true,
+   "替代值": [
+    "1024（TiB 慣用）"
+   ]
+  },
+  {
+   "id": 156,
+   "詞": [
+    "megabit",
+    "megabits",
+    "Mb",
+    "Mbps"
+   ],
+   "語境": "資料量",
+   "換算": {
+    "值": "0.125",
+    "單位": "megabyte"
+   },
+   "線索": [
+    "megabit＋megabyte 同題"
+   ],
+   "反線索": [],
+   "來源": "IEC 80000-13（8 bit＝1 byte）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bmegabytes?\\b"
+   ],
+   "且式": [
+    "\\bmegabits?\\b"
+   ]
+  },
+  {
+   "id": 157,
+   "詞": [
+    "mph"
+   ],
+   "語境": "速率",
+   "換算": {
+    "值": "1",
+    "單位": "mile per hour"
+   },
+   "線索": [
+    "數詞＋mph"
+   ],
+   "反線索": [],
+   "來源": "NIST Handbook 44（2024）附錄 C 一般換算表",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:mph)\\b"
+   ]
+  },
+  {
+   "id": 158,
+   "詞": [
+    "kph",
+    "km/h",
+    "kmh"
+   ],
+   "語境": "速率",
+   "換算": {
+    "值": "1",
+    "單位": "kilometer per hour"
+   },
+   "線索": [
+    "數詞＋kph"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:kph|kmh)\\b"
+   ]
+  },
+  {
+   "id": 159,
+   "詞": [
+    "knot",
+    "knots"
+   ],
+   "語境": "速率（節）",
+   "換算": {
+    "值": "1852",
+    "單位": "meter per hour"
+   },
+   "線索": [
+    "船速 knots"
+   ],
+   "反線索": [
+    "打結（tie a knot）"
+   ],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位（1 kn＝1 nmi/h）",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 160,
+   "詞": [
+    "wpm"
+   ],
+   "語境": "速率（打字）",
+   "換算": {
+    "值": "1",
+    "單位": "word per minute"
+   },
+   "線索": [
+    "數詞＋wpm"
+   ],
+   "反線索": [],
+   "來源": "慣用縮寫",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:wpm)\\b"
+   ]
+  },
+  {
+   "id": 161,
+   "詞": [
+    "rpm"
+   ],
+   "語境": "轉速",
+   "換算": {
+    "值": "1",
+    "單位": "revolution per minute"
+   },
+   "線索": [
+    "數詞＋rpm"
+   ],
+   "反線索": [],
+   "來源": "慣用縮寫",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:rpm)\\b"
+   ]
+  },
+  {
+   "id": 162,
+   "詞": [
+    "kilowatt",
+    "kilowatts",
+    "kW"
+   ],
+   "語境": "功率",
+   "換算": {
+    "值": "1000",
+    "單位": "watt"
+   },
+   "線索": [
+    "kilowatt＋watt 同題"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bwatts?\\b"
+   ],
+   "且式": [
+    "\\bkilowatts?\\b|\\bkW\\b"
+   ]
+  },
+  {
+   "id": 163,
+   "詞": [
+    "kilowatt-hour",
+    "kilowatt-hours",
+    "kWh"
+   ],
+   "語境": "能量",
+   "換算": {
+    "值": "1000",
+    "單位": "watt-hour"
+   },
+   "線索": [
+    "kWh＋watt-hour 同題"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bwatt[- ]hours?\\b|\\bWh\\b"
+   ],
+   "且式": [
+    "\\bkilowatt[- ]hours?\\b|\\bkWh\\b"
+   ]
+  },
+  {
+   "id": 164,
+   "詞": [
+    "kilocalorie",
+    "kilocalories",
+    "kcal",
+    "Calorie",
+    "Calories"
+   ],
+   "語境": "能量（食物大卡）",
+   "換算": {
+    "值": "1000",
+    "單位": "calorie"
+   },
+   "線索": [
+    "kcal"
+   ],
+   "反線索": [
+    "食品標示的 calorie 通常就是 kcal"
+   ],
+   "來源": "NIST SP 811（熱化學卡）；食品標示 Calorie＝kcal",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 165,
+   "詞": [
+    "Fahrenheit",
+    "°F"
+   ],
+   "語境": "溫度（華氏）",
+   "換算": {
+    "說明": "不是倍率：°F＝°C×9/5＋32；溫差 1°C＝1.8°F"
+   },
+   "線索": [
+    "degrees Fahrenheit"
+   ],
+   "反線索": [],
+   "來源": "NIST SP 811（2008）附錄 B",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 166,
+   "詞": [
+    "Celsius",
+    "centigrade",
+    "°C"
+   ],
+   "語境": "溫度（攝氏）",
+   "換算": {
+    "說明": "不是倍率：°C＝(°F−32)×5/9；K＝°C＋273.15"
+   },
+   "線索": [
+    "degrees Celsius"
+   ],
+   "反線索": [],
+   "來源": "NIST SP 811（2008）附錄 B",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 167,
+   "詞": [
+    "dozen eggs carton"
+   ],
+   "語境": "個數（蛋盒）",
+   "換算": {
+    "說明": "容器，題目自訂（常見 12，但不收）"
+   },
+   "線索": [],
+   "反線索": [],
+   "來源": "情境型，不收數值",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "備註": "示範：容器容量屬情境型，不進計算"
+  },
+  {
+   "id": 168,
+   "詞": [
+    "degree",
+    "degrees",
+    "°"
+   ],
+   "語境": "角度（圓周）",
+   "換算": {
+    "說明": "一圈＝360 degree；直角＝90；平角＝180"
+   },
+   "線索": [
+    "angle／turn／rotate／circle"
+   ],
+   "反線索": [
+    "溫度（degrees Fahrenheit／Celsius）",
+    "學位（a degree in…）"
+   ],
+   "來源": "幾何定義",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 169,
+   "詞": [
+    "watt",
+    "watts",
+    "W"
+   ],
+   "語境": "功率",
+   "換算": {
+    "說明": "SI 功率單位（1 W＝1 J/s）；kW＝1000 W"
+   },
+   "線索": [
+    "watt bulb"
+   ],
+   "反線索": [],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 170,
+   "詞": [
+    "atm",
+    "atmosphere",
+    "atmospheres"
+   ],
+   "語境": "壓力（標準大氣壓）",
+   "換算": {
+    "值": "101325",
+    "單位": "pascal"
+   },
+   "線索": [
+    "數詞＋atm"
+   ],
+   "反線索": [
+    "the atmosphere（大氣，最常見）"
+   ],
+   "來源": "BIPM SI 手冊第 9 版（2019）表 7 前綴／表 8 非 SI 單位",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:atm)\\b"
+   ]
+  },
+  {
+   "id": 171,
+   "詞": [
+    "pace",
+    "paces"
+   ],
+   "語境": "長度（步）",
+   "換算": {
+    "值": "2.5",
+    "單位": "foot"
+   },
+   "線索": [
+    "數詞＋paces"
+   ],
+   "反線索": [
+    "at a pace of（速度）"
+   ],
+   "來源": "Merriam-Webster 詞典定義（步幅約 2.5 ft；羅馬 pace＝5 ft 雙步）",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "近似": true,
+   "替代值": [
+    "5 foot（雙步）",
+    "30 inch"
+   ]
+  },
+  {
+   "id": 172,
+   "詞": [
+    "parsec",
+    "parsecs"
+   ],
+   "語境": "長度（天文）",
+   "換算": {
+    "值": "3.26156",
+    "單位": "light-year"
+   },
+   "線索": [
+    "parsec"
+   ],
+   "反線索": [],
+   "來源": "IAU 定義（近似）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bparsecs?\\b"
+   ],
+   "近似": true,
+   "替代值": [
+    "30856775814913673 meter（精確）"
+   ]
+  },
+  {
+   "id": 173,
+   "詞": [
+    "mark",
+    "marks",
+    "Deutsche Mark",
+    "DM"
+   ],
+   "語境": "錢（舊德國馬克）",
+   "換算": {
+    "值": "100",
+    "單位": "pfennig"
+   },
+   "線索": [
+    "pfennig 同題"
+   ],
+   "反線索": [
+    "分數（marks＝成績），最常見"
+   ],
+   "來源": "德國聯邦銀行（舊制，2002 停用）",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "線索式": [
+    "\\bpfennigs?\\b"
+   ]
+  },
+  {
+   "id": 174,
+   "詞": [
+    "pfennig",
+    "pfennigs"
+   ],
+   "語境": "錢（德國分尼）",
+   "換算": {
+    "比例": "1/100 mark"
+   },
+   "線索": [
+    "pfennig"
+   ],
+   "反線索": [],
+   "來源": "德國聯邦銀行（舊制）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 175,
+   "詞": [
+    "peseta",
+    "pesetas"
+   ],
+   "語境": "錢（舊西班牙幣）",
+   "換算": {
+    "值": "100",
+    "單位": "centimo"
+   },
+   "線索": [
+    "peseta"
+   ],
+   "反線索": [],
+   "來源": "西班牙銀行（舊制，2002 停用）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背",
+   "備註": "換成別的幣要匯率，不收"
+  },
+  {
+   "id": 176,
+   "詞": [
+    "leu",
+    "lei"
+   ],
+   "語境": "錢（羅馬尼亞列伊）",
+   "換算": {
+    "值": "100",
+    "單位": "ban"
+   },
+   "線索": [
+    "lei"
+   ],
+   "反線索": [
+    "lei＝花環（夏威夷）"
+   ],
+   "來源": "羅馬尼亞國家銀行",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 177,
+   "詞": [
+    "lari",
+    "tetri"
+   ],
+   "語境": "錢（喬治亞拉里）",
+   "換算": {
+    "值": "100",
+    "單位": "tetri"
+   },
+   "線索": [
+    "tetri"
+   ],
+   "反線索": [],
+   "來源": "喬治亞國家銀行（1 lari＝100 tetri）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 178,
+   "詞": [
+    "triangle",
+    "triangles"
+   ],
+   "語境": "邊數",
+   "換算": {
+    "值": "3",
+    "單位": "side"
+   },
+   "線索": [
+    "sides／corners／angles"
+   ],
+   "反線索": [],
+   "來源": "幾何定義（多邊形邊數）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 179,
+   "詞": [
+    "square",
+    "squares",
+    "rectangle",
+    "rectangles",
+    "quadrilateral"
+   ],
+   "語境": "邊數",
+   "換算": {
+    "值": "4",
+    "單位": "side"
+   },
+   "線索": [
+    "sides／corners"
+   ],
+   "反線索": [
+    "square＝平方（square feet）、廣場"
+   ],
+   "來源": "幾何定義（多邊形邊數）",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 180,
+   "詞": [
+    "pentagon",
+    "pentagons"
+   ],
+   "語境": "邊數",
+   "換算": {
+    "值": "5",
+    "單位": "side"
+   },
+   "線索": [
+    "sides"
+   ],
+   "反線索": [],
+   "來源": "幾何定義（多邊形邊數）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 181,
+   "詞": [
+    "hexagon",
+    "hexagons"
+   ],
+   "語境": "邊數",
+   "換算": {
+    "值": "6",
+    "單位": "side"
+   },
+   "線索": [
+    "sides"
+   ],
+   "反線索": [],
+   "來源": "幾何定義（多邊形邊數）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 182,
+   "詞": [
+    "octagon",
+    "octagons"
+   ],
+   "語境": "邊數",
+   "換算": {
+    "值": "8",
+    "單位": "side"
+   },
+   "線索": [
+    "sides"
+   ],
+   "反線索": [],
+   "來源": "幾何定義（多邊形邊數）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 183,
+   "詞": [
+    "decagon"
+   ],
+   "語境": "邊數",
+   "換算": {
+    "值": "10",
+    "單位": "side"
+   },
+   "線索": [
+    "sides"
+   ],
+   "反線索": [],
+   "來源": "幾何定義（多邊形邊數）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 184,
+   "詞": [
+    "cube",
+    "cubes"
+   ],
+   "語境": "面數",
+   "換算": {
+    "值": "6",
+    "單位": "face"
+   },
+   "線索": [
+    "faces"
+   ],
+   "反線索": [
+    "ice cube（冰塊）"
+   ],
+   "來源": "幾何定義（多邊形邊數）",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 185,
+   "詞": [
+    "bicycle",
+    "bicycles",
+    "bike",
+    "bikes"
+   ],
+   "語境": "輪數",
+   "換算": {
+    "值": "2",
+    "單位": "wheel"
+   },
+   "線索": [
+    "wheels"
+   ],
+   "反線索": [
+    "motorbike 也是 2"
+   ],
+   "來源": "Merriam-Webster 詞典定義（bi-＝2）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 186,
+   "詞": [
+    "tricycle",
+    "tricycles",
+    "trike"
+   ],
+   "語境": "輪數",
+   "換算": {
+    "值": "3",
+    "單位": "wheel"
+   },
+   "線索": [
+    "wheels"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義（tri-＝3）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 187,
+   "詞": [
+    "unicycle",
+    "unicycles"
+   ],
+   "語境": "輪數",
+   "換算": {
+    "值": "1",
+    "單位": "wheel"
+   },
+   "線索": [
+    "wheels"
+   ],
+   "反線索": [],
+   "來源": "Merriam-Webster 詞典定義（uni-＝1）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 188,
+   "詞": [
+    "spider",
+    "spiders"
+   ],
+   "語境": "腳數",
+   "換算": {
+    "值": "8",
+    "單位": "leg"
+   },
+   "線索": [
+    "legs"
+   ],
+   "反線索": [],
+   "來源": "生物學：蛛形綱 8 足",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 189,
+   "詞": [
+    "insect",
+    "insects",
+    "ant",
+    "ants",
+    "bee",
+    "bees",
+    "beetle",
+    "beetles"
+   ],
+   "語境": "腳數",
+   "換算": {
+    "值": "6",
+    "單位": "leg"
+   },
+   "線索": [
+    "legs"
+   ],
+   "反線索": [],
+   "來源": "生物學：昆蟲 6 足",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 190,
+   "詞": [
+    "chicken",
+    "chickens",
+    "duck",
+    "ducks",
+    "bird",
+    "birds",
+    "hen",
+    "hens",
+    "goose",
+    "geese",
+    "turkey",
+    "turkeys",
+    "ostrich"
+   ],
+   "語境": "腳數",
+   "換算": {
+    "值": "2",
+    "單位": "leg"
+   },
+   "線索": [
+    "legs"
+   ],
+   "反線索": [
+    "殘疾或題目另說"
+   ],
+   "來源": "生物學：鳥類 2 足",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 191,
+   "詞": [
+    "cow",
+    "cows",
+    "horse",
+    "horses",
+    "dog",
+    "dogs",
+    "cat",
+    "cats",
+    "pig",
+    "pigs",
+    "sheep",
+    "goat",
+    "goats",
+    "lamb",
+    "lambs"
+   ],
+   "語境": "腳數",
+   "換算": {
+    "值": "4",
+    "單位": "leg"
+   },
+   "線索": [
+    "legs"
+   ],
+   "反線索": [
+    "題目另說"
+   ],
+   "來源": "生物學：四足哺乳類",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 192,
+   "詞": [
+    "octopus",
+    "octopuses"
+   ],
+   "語境": "腕數",
+   "換算": {
+    "值": "8",
+    "單位": "arm"
+   },
+   "線索": [
+    "arms／tentacles"
+   ],
+   "反線索": [],
+   "來源": "生物學（octo-＝8）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 193,
+   "詞": [
+    "clock"
+   ],
+   "語境": "鐘面",
+   "換算": {
+    "值": "12",
+    "單位": "hour"
+   },
+   "線索": [
+    "clock face"
+   ],
+   "反線索": [
+    "24 小時制"
+   ],
+   "來源": "鐘面 12 小時刻度",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "全背"
+  },
+  {
+   "id": 194,
+   "詞": [
+    "per annum",
+    "annum"
+   ],
+   "語境": "時間別名（per annum＝每年）｜未驗證",
+   "換算": {
+    "值": "1",
+    "單位": "year"
+   },
+   "線索": [
+    "per annum／a year 的拉丁說法，多半接利率"
+   ],
+   "反線索": [],
+   "來源": "讀法收割",
+   "題號": [
+    "train-154"
+   ],
+   "收割例": "「…simple interest at the rate of 10% per annum」→ rate(ariella, usd, 10/100, year)",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "未驗證",
+   "建立": "Claude 子代理（讀法收割）2026-11-25"
+  },
+  {
+   "id": 195,
+   "詞": [
+    "hourly"
+   ],
+   "語境": "速率別名（hourly＝每小時）｜未驗證",
+   "換算": {
+    "值": "1",
+    "單位": "hour"
+   },
+   "線索": [
+    "hourly rate／hourly wage"
+   ],
+   "反線索": [],
+   "來源": "讀法收割",
+   "題號": [
+    "train-2583"
+   ],
+   "收割例": "「…if her hourly rate is $25」→ rate(cindy, usd, 25, hour)",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "未驗證",
+   "建立": "Claude 子代理（讀法收割）2026-11-25"
+  },
+  {
+   "id": 196,
+   "詞": [
+    "daily"
+   ],
+   "語境": "速率別名（daily＝每天）｜未驗證",
+   "換算": {
+    "值": "1",
+    "單位": "day"
+   },
+   "線索": [
+    "daily average／daily intake"
+   ],
+   "反線索": [],
+   "來源": "讀法收割",
+   "題號": [
+    "train-89"
+   ],
+   "收割例": "「…40% higher than the daily average」→ rate(krystian, book, …, day)",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "未驗證",
+   "建立": "Claude 子代理（讀法收割）2026-11-25"
+  },
+  {
+   "id": 197,
+   "詞": [
+    "halves"
+   ],
+   "語境": "比例（一整個＝2 halves）｜未驗證",
+   "換算": {
+    "值": "2",
+    "單位": "half",
+    "說明": "每 1 個整體 = 2 個 half（half 見 #35）"
+   },
+   "線索": [
+    "divided into halves／cut in halves"
+   ],
+   "反線索": [],
+   "來源": "讀法收割",
+   "題號": [
+    "train-1774"
+   ],
+   "收割例": "「every apple pie can be quickly divided into halves」→ rate(-, half, 2, apple pie)",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "未驗證",
+   "建立": "Claude 子代理（讀法收割）2026-11-25"
+  },
+  {
+   "id": 198,
+   "詞": [
+    "twice"
+   ],
+   "語境": "倍數詞（×2）｜未驗證",
+   "換算": {
+    "比例": "2"
+   },
+   "線索": [
+    "twice as many／twice as much／twice the"
+   ],
+   "反線索": [
+    "twice a week（次數，不是倍數）"
+   ],
+   "來源": "讀法收割",
+   "題號": [
+    "train-10",
+    "train-34",
+    "train-88",
+    "train-93",
+    "train-109",
+    "train-127"
+   ],
+   "收割次數": 134,
+   "收割例": "「Tony got twice as much as Ken」→ times(tony, ken, usd, 2)",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "未驗證",
+   "建立": "Claude 子代理（讀法收割）2026-11-25"
+  },
+  {
+   "id": 199,
+   "詞": [
+    "thrice"
+   ],
+   "語境": "倍數詞（×3）｜未驗證",
+   "換算": {
+    "比例": "3"
+   },
+   "線索": [
+    "thrice as many／thrice as much"
+   ],
+   "反線索": [
+    "thrice a day（次數）"
+   ],
+   "來源": "讀法收割",
+   "題號": [
+    "train-702",
+    "train-831",
+    "train-865",
+    "train-1345",
+    "train-1684",
+    "train-1794"
+   ],
+   "收割次數": 10,
+   "收割例": "「Sam has thrice as many as Sid」→ times(sam, sid, popsicle stick, 3)",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "未驗證",
+   "建立": "Claude 子代理（讀法收割）2026-11-25"
+  },
+  {
+   "id": 200,
+   "詞": [
+    "double",
+    "doubled",
+    "doubles"
+   ],
+   "語境": "倍數詞（×2；doubled＝變成原本兩倍）｜未驗證",
+   "換算": {
+    "比例": "2"
+   },
+   "線索": [
+    "double the／doubled its previous／doubled the"
+   ],
+   "反線索": [
+    "double room／double-decker（名詞，不是倍數）"
+   ],
+   "來源": "讀法收割",
+   "題號": [
+    "train-452",
+    "train-500",
+    "train-953",
+    "train-1996",
+    "train-2092",
+    "train-2525",
+    "train-1413",
+    "train-3830"
+   ],
+   "收割次數": 10,
+   "收割例": "「The clinic … has recently doubled its previous number of 26 patients」→ have(clinic, patient, mul(2, ref(clinic, patient, previous)), now)",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "未驗證",
+   "建立": "Claude 子代理（讀法收割）2026-11-25"
+  },
+  {
+   "id": 201,
+   "詞": [
+    "triple",
+    "tripled",
+    "triples"
+   ],
+   "語境": "倍數詞（×3；tripled＝變成原本三倍）｜未驗證",
+   "換算": {
+    "比例": "3"
+   },
+   "線索": [
+    "triple the／tripled during"
+   ],
+   "反線索": [
+    "triple jump（名詞）"
+   ],
+   "來源": "讀法收割",
+   "題號": [
+    "train-2587",
+    "train-3809",
+    "train-5985",
+    "train-6501",
+    "train-3613"
+   ],
+   "收割次數": 5,
+   "收割例": "「The balance of Pam's bank account tripled during the year」→ have(pam, usd, mul(3, ref(pam, usd, original)), now)",
+   "已在單位表": false,
+   "多義": true,
+   "狀態": "未驗證",
+   "建立": "Claude 子代理（讀法收割）2026-11-25"
+  },
+  {
+   "id": 202,
+   "詞": [
+    "arm",
+    "arms"
+   ],
+   "語境": "身體部位數的預設（一般人 2 隻手臂）｜未驗證｜預設值",
+   "換算": {
+    "每": "person",
+    "值": "2",
+    "單位": "arm"
+   },
+   "線索": [
+    "題目問手臂／袖子／手環數，卻沒寫每人幾隻"
+   ],
+   "反線索": [
+    "題目已寫每人幾隻手臂",
+    "章魚／機器人等非人"
+   ],
+   "來源": "電腦Codex v10 核分（train-4869「典型人有兩隻手臂」）",
+   "題號": [
+    "train-4869"
+   ],
+   "備註": "預設值型常識：沒有線索式，程式腦不會自動套用；用到時答案要標「用了預設值」。正式模式是否允許預設值待混合讀題影子結果一起決定。Claude 11-26 01:5x 照使用者 21:06「先加後驗」加入。"
+  },
+  {
+   "id": 203,
+   "詞": [
+    "motorcycle",
+    "motorcycles",
+    "motorbike",
+    "motorbikes"
+   ],
+   "語境": "輪數",
+   "換算": {
+    "值": "2",
+    "單位": "wheel"
+   },
+   "線索": [
+    "wheels"
+   ],
+   "反線索": [],
+   "來源": "常識（使用者 11-26 05:55：二輪＝腳踏車、機車；三輪＝三輪車；4 輪正常車子）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "Claude 11-26"
+  },
+  {
+   "id": 204,
+   "詞": [
+    "car",
+    "cars"
+   ],
+   "語境": "輪數",
+   "換算": {
+    "值": "4",
+    "單位": "wheel"
+   },
+   "線索": [
+    "wheels"
+   ],
+   "反線索": [],
+   "來源": "常識（使用者 11-26 05:55：二輪＝腳踏車、機車；三輪＝三輪車；4 輪正常車子）",
+   "已在單位表": false,
+   "多義": false,
+   "狀態": "標準定義",
+   "建立": "Claude 11-26"
+  },
+  {"id": 205, "詞": ["january"], "語境": "時間（月份天數）", "換算": {"值": "31", "單位": "day"}, "線索": ["in January／the month of January"], "反線索": [], "來源": "常識：月份天數（使用者 12-03 09:59「這個常識的確我國小也背過，直接寫進知識庫」）", "已在單位表": false, "多義": false, "狀態": "標準定義", "建立": "A1線第三十一任 12-03（train-945）"},
+  {"id": 206, "詞": ["february"], "語境": "時間（月份天數）", "換算": {"值": "28", "單位": "day"}, "線索": ["in February／the month of February"], "反線索": ["leap year／閏年（29 天，題目會說）"], "來源": "常識：月份天數；2 月預設 28 天（使用者 12-03 09:59）", "已在單位表": false, "多義": false, "狀態": "標準定義", "建立": "A1線第三十一任 12-03（train-945）"},
+  {"id": 207, "詞": ["march"], "語境": "時間（月份天數）", "換算": {"值": "31", "單位": "day"}, "線索": ["in March／the month of March"], "反線索": ["march 當動詞（行軍）"], "來源": "常識：月份天數（使用者 12-03 09:59）", "已在單位表": false, "多義": false, "狀態": "標準定義", "建立": "A1線第三十一任 12-03（train-945）"},
+  {"id": 208, "詞": ["april"], "語境": "時間（月份天數）", "換算": {"值": "30", "單位": "day"}, "線索": ["in April／the month of April"], "反線索": [], "來源": "常識：月份天數（使用者 12-03 09:59）", "已在單位表": false, "多義": false, "狀態": "標準定義", "建立": "A1線第三十一任 12-03（train-945）"},
+  {"id": 209, "詞": ["may"], "語境": "時間（月份天數）", "換算": {"值": "31", "單位": "day"}, "線索": ["in May／the month of May（大寫）"], "反線索": ["助動詞 may（小寫、句中）"], "來源": "常識：月份天數（使用者 12-03 09:59）", "已在單位表": false, "多義": true, "狀態": "標準定義", "建立": "A1線第三十一任 12-03（train-945）"},
+  {"id": 210, "詞": ["june"], "語境": "時間（月份天數）", "換算": {"值": "30", "單位": "day"}, "線索": ["in June／the month of June"], "反線索": [], "來源": "常識：月份天數（使用者 12-03 09:59）", "已在單位表": false, "多義": false, "狀態": "標準定義", "建立": "A1線第三十一任 12-03（train-945）"},
+  {"id": 211, "詞": ["july"], "語境": "時間（月份天數）", "換算": {"值": "31", "單位": "day"}, "線索": ["in July／the month of July"], "反線索": [], "來源": "常識：月份天數（使用者 12-03 09:59）", "已在單位表": false, "多義": false, "狀態": "標準定義", "建立": "A1線第三十一任 12-03（train-945）"},
+  {"id": 212, "詞": ["august"], "語境": "時間（月份天數）", "換算": {"值": "31", "單位": "day"}, "線索": ["in August／the month of August"], "反線索": [], "來源": "常識：月份天數（使用者 12-03 09:59）", "已在單位表": false, "多義": false, "狀態": "標準定義", "建立": "A1線第三十一任 12-03（train-945）"},
+  {"id": 213, "詞": ["september"], "語境": "時間（月份天數）", "換算": {"值": "30", "單位": "day"}, "線索": ["in September／the month of September"], "反線索": [], "來源": "常識：月份天數（使用者 12-03 09:59）", "已在單位表": false, "多義": false, "狀態": "標準定義", "建立": "A1線第三十一任 12-03（train-945）"},
+  {"id": 214, "詞": ["october"], "語境": "時間（月份天數）", "換算": {"值": "31", "單位": "day"}, "線索": ["in October／the month of October"], "反線索": [], "來源": "常識：月份天數（使用者 12-03 09:59）", "已在單位表": false, "多義": false, "狀態": "標準定義", "建立": "A1線第三十一任 12-03（train-945）"},
+  {"id": 215, "詞": ["november"], "語境": "時間（月份天數）", "換算": {"值": "30", "單位": "day"}, "線索": ["in November／the month of November"], "反線索": [], "來源": "常識：月份天數（使用者 12-03 09:59）", "已在單位表": false, "多義": false, "狀態": "標準定義", "建立": "A1線第三十一任 12-03（train-945）"},
+  {"id": 216, "詞": ["december"], "語境": "時間（月份天數）", "換算": {"值": "31", "單位": "day"}, "線索": ["in December／the month of December"], "反線索": [], "來源": "常識：月份天數（使用者 12-03 09:59）", "已在單位表": false, "多義": false, "狀態": "標準定義", "建立": "A1線第三十一任 12-03（train-945）"}
+ ]
+}
