@@ -10,7 +10,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  解題:
+  solve:
+    name: 解題
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -50,8 +51,10 @@ jobs:
         name: 解題結果
         path: solver/結果.txt
 
-  C++原型編譯:
+  cpp:
     # 倉鼠 VM 與螺旋編碼器的單檔原型：只檢查能不能編譯，不擋主檢查
+    # （job id 只能用英數；中文放 name）
+    name: C++ 原型編譯
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
