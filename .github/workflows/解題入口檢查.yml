@@ -1,0 +1,69 @@
+# 解題入口檢查：跟團隊的解題入口同一個樣子——把題目丟進去，看它讀到什麼、答對幾題。
+# 舊的 CMake 範本（這個專案沒有 CMakeLists.txt，每次都失敗）搬到 .github/舊工作流紀念/ 了。
+name: 解題入口檢查
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  解題:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: 裝套件
+      run: pip install -r solver/requirements.txt
+
+    - name: 跑範例題（solver/範例題.txt）
+      working-directory: solver
+      env:
+        PYTHONIOENCODING: utf-8
+      run: |
+        python -B -X utf8 run.py 範例題.txt | tee 結果.txt
+        {
+          echo '## 解題入口檢查'
+          echo
+          sed -n '3p' 結果.txt
+          echo
+          echo '<details><summary>逐題結果</summary>'
+          echo
+          echo '```'
+          cat 結果.txt
+          echo '```'
+          echo '</details>'
+        } >> "$GITHUB_STEP_SUMMARY"
+        # 只擋「答錯」：拒答是誠實的不會，不算失敗
+        if grep -qE '錯 [1-9]' 結果.txt; then echo "有答錯的題"; exit 1; fi
+
+    - name: 存結果
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: 解題結果
+        path: solver/結果.txt
+
+  C++原型編譯:
+    # 倉鼠 VM 與螺旋編碼器的單檔原型：只檢查能不能編譯，不擋主檢查
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+    - uses: actions/checkout@v4
+    - name: 編譯
+      run: |
+        rc=0
+        for f in Hamu_VM_v0.1.cpp spiral_encoder.cpp Spiral_encoder_math_gen.cpp; do
+          if g++ -std=c++17 -O1 -o "/tmp/${f%.cpp}" "$f"; then
+            echo "- ✅ $f" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- ❌ $f" >> "$GITHUB_STEP_SUMMARY"; rc=1
+          fi
+        done
+        exit $rc

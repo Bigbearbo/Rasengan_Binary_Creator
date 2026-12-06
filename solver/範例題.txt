@@ -1,0 +1,14 @@
+A tank starts with 21 liters of water. 9 liters leak out. How many liters of water are left in the tank?
+答案: 12
+
+Tom has 3 apples. He buys 4 more apples. How many apples does Tom have now?
+答案: 7
+
+A chess club has 3 members. If 4 new members are enrolled, how many total members does the chess club have?
+答案: 7
+
+Sara has 5 boxes. Each box holds 6 pencils. How many pencils does Sara have?
+答案: 30
+
+Mia had 40 stickers. She gave 15 stickers to her friend. How many stickers does Mia have left?
+答案: 25
