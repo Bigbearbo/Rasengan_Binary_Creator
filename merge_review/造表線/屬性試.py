@@ -1,0 +1,14 @@
+# -*- coding: utf-8 -*-
+import sys, os
+sys.path.insert(0, os.environ['語法模組'])
+sys.path.insert(0, '.')
+import 補丁, 造表2 as Z2
+題 = [('Amy is 15 years old. Mark is 7 years older than Amy. How old is Mark?', 22), ('Mark is 7 years older than Amy, who is 15. How old is Mark?', 22), ("Kaydence's father is 60 years old. Kaydence's mother is 2 years younger than Kaydence's father. How old is Kaydence's mother?", 58), ('Omi is twice as old as Kimiko. Kimiko is 28 years old. Arlette is 10 years younger than Kimiko. What is the sum of their ages?', 102), ('Janet is 62 centimeters tall. Charlene is twice as tall as Janet. How tall is Charlene?', 124), ('Tom weighs 150 pounds. Jim weighs 20 pounds more than Tom. How much does Jim weigh?', 170), ('Sue had some stickers. She gave 5 stickers to Leo. Now Sue has 12 stickers. How many stickers did Sue have at first?', 17), ('Ben bought 8 marbles. Then Ben lost 3 marbles. Now Ben has 20 marbles. How many marbles did Ben have originally?', 15), ('Amy is 15 years old. Mark has 7 apples. How old is Mark?', None), ('Rachel is 4 years older than Leah. The sum of their ages is 34. How old is Rachel?', 19), ("Gabriel is 3 years younger than Frank. The current total of their ages right now is 17. What is Frank's age?", 10), ('Kiarra is twice as old as Bea. Job is 3 times older than Bea. Figaro is 7 years older than Job. Harry is half as old as Figaro. If Kiarra is 30, how old is Harry?', 26), ('Kaylin is 5 years younger than Sarah, who is twice as old as Eli, who is 9 years older than Freyja. If Freyja is 10 years old, how old is Kaylin?', 33), ('Mark is 7 years older than Amy, who is 15. How old will Mark be in 5 years?', 27), ("Rachel is twice as old as Rona. Collete's age is half the age of Rona's. Rona is 8 years old. What is the sum of their ages?", 28), ('In 5 years, Raven will be 4 times as old as Phoebe. Phoebe is currently 10 years old. How old is Raven?', 55), ('In 10 years, Cornelia will be 3 times as old as Kilee is now. Kilee is 20 years old. How old is Cornelia now?', 50), ('Christian is twice as old as Brian. In 8 more years, Brian will be 40 years old. How old will Christian be in 8 years?', 72), ('Audrey is 7 years older than Heracles. In 3 years, Audrey will be twice as old as Heracles is now. How old is Heracles now?', 10), ('In 6 years, Carla will be 30 years old. The sum of the current ages of Carla and Louis is 55. How old is Louis now?', 31), ('3 years ago, James was 27 years old. Matt is 5 years older than James. How old is Matt?', 35)]
+if __name__ == '__main__':
+    n = 0
+    for q, a in 題:
+        v, t = Z2.解(q)
+        ok = v is None and a is None or (v is not None and a is not None and (float(v) == a))
+        n += ok
+        print('對' if ok else '錯', v, a, '|', q[:60], '' if ok else '| ' + t[:260].replace(chr(10), ' / '))
+    print(n, '/', len(題))
