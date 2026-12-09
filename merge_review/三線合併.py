@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import 數詞 as _數詞表
 from fractions import Fraction as F
 import json
 import math
@@ -27,7 +28,7 @@ def _句們(題文):
     except Exception:
         ss = [s for s in re.split('(?<=[.!?])\\s+', str(題文).strip()) if s]
         return [{'句號': i + 1, '原文': s, '狀態': '?'} for i, s in enumerate(ss)]
-_數字詞 = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'half': F(1, 2), 'twice': 2, 'dozen': 12}
+_數字詞 = {**_數詞表.一到(12), 'half': _數詞表.倍數詞['half'], 'twice': _數詞表.倍數詞['twice'], 'dozen': _數詞表.倍['dozen']}
 
 def _數們(s):
     out = [F(x.replace(',', '')) for x in re.findall('(?<![\\w.])\\d[\\d,]*(?:\\.\\d+)?(?:/\\d+)?', s)]
@@ -1322,6 +1323,8 @@ def _來源核對現役(事, 合):
             未明.append(f"缺來源:{g['格']}")
             continue
         if '英文線 每份×份數' in (g.get('來源們') or []):
+            continue
+        if g.get('句改寫') and g.get('用數') and all((F(str(u)) in _數們(句[h]) for u in g['用數'])):
             continue
         try:
             v = F(str(g['量']))

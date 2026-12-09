@@ -5,7 +5,8 @@ import 詞形通用 as G
 import 子句拆 as _拆
 import 問句提量 as _提
 import 動向字典 as _向
-_數字 = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'a': 1, 'an': 1}
+import 數詞 as _數詞表
+_數字 = {**_數詞表.一到(12), **_數詞表.冠}
 _N = '(?P<N>\\$?\\d[\\d,]*(?:\\.\\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)'
 _分 = '(?P<f>\\d+/\\d+|half|a third|one third|one-third|a quarter|one quarter|one-quarter|a fourth|one fourth|two thirds|two-thirds|three quarters|three-quarters|three fourths|\\d+%|\\d+ percent)'
 _分值 = {'half': F(1, 2), 'a third': F(1, 3), 'one third': F(1, 3), 'one-third': F(1, 3), 'a quarter': F(1, 4), 'one quarter': F(1, 4), 'one-quarter': F(1, 4), 'a fourth': F(1, 4), 'one fourth': F(1, 4), 'two thirds': F(2, 3), 'two-thirds': F(2, 3), 'three quarters': F(3, 4), 'three-quarters': F(3, 4), 'three fourths': F(3, 4)}

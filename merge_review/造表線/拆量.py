@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 import re
 import 詞形通用 as G
+import 數詞 as _數詞表
 _介 = {'in', 'on', 'at', 'from', 'to', 'for', 'during', 'with', 'by', 'into', 'over', 'after', 'before', 'of', 'per', 'every', 'each', 'a', 'an'}
 _尾介 = {'in', 'on', 'at', 'from', 'to', 'for', 'during', 'with', 'by', 'into', 'over', 'after', 'before'}
-_數字詞 = {'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'twice', 'half'}
+_數字詞 = set(_數詞表.一到(12)) | {'twice', 'half'}
 
 def _是數(r):
     return r['詞性'] == '數' or re.fullmatch('\\$?\\d[\\d,]*(?:\\.\\d+)?%?', r['原字']) is not None

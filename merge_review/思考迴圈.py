@@ -13,6 +13,7 @@ import 思考迴圈_目標 as G
 import 思考迴圈_時點 as 時點
 import 思考迴圈_百分 as 百分
 import 思考迴圈_價目 as 價目
+import 數詞 as _數詞表
 螺旋宣告 = {'名': '思考迴圈（手段目的分析：工具登記＋往回鏈＋每步一句英文＋讀回核對）', '檔': '語法模組\\思考迴圈.py', '吃': ['題文（主讀法拒答的題）'], '算': ['格（主體, 單位, 事件）', '目標格', '工具：需要→產出', '往回鏈子目標'], '守': ['每步讀回一致才採用', '題中每個數都要讀進格、都要用到（資訊守恆）'], '註': '#425 第一任'}
 
 def 開():
@@ -83,7 +84,7 @@ def _量說(v, 單):
         a, b = 單.split('/')
         return f'{_量說(v, a)} per {b}'
     return f'{_數字串(v)} {(單 if F(v) == 1 else _複(單))}'
-_數詞 = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'fifteen': 15, 'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'hundred': 100}
+_數詞 = {**_數詞表.一到(12), 'fifteen': 15, 'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'hundred': 100}
 for _t, _v in (('sixty', 60), ('seventy', 70), ('eighty', 80), ('ninety', 90), ('thirteen', 13), ('fourteen', 14), ('sixteen', 16), ('seventeen', 17), ('eighteen', 18), ('nineteen', 19), ('zero', 0)):
     _數詞[_t] = _v
 for _t in ('twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'):

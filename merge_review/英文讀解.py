@@ -34,6 +34,7 @@ import 拆解前處理 as _拆層
 import 句號判定 as _句號判定
 import 句子成分 as _句成
 import 剖句記錄 as _剖記
+import 數詞 as _數詞表
 _剖記.裝()
 _拆解旗 = []
 型們 = ('頻率動詞加總', '序數規格', '群組時段', '步驟覆寫', '屬性函數', '子集補集', '價值交易')
@@ -12584,7 +12585,7 @@ def _三四單帳流(q):
 
 def _三五開(名):
     return os.environ.get('英文讀解_三五無') != '1' and 開(名)
-_三五子 = {'a': 1, 'an': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9}
+_三五子 = {**_數詞表.冠, **_數詞表.一到(9)}
 _三五母 = {'half': 2, 'halve': 2, 'third': 3, 'fourth': 4, 'quarter': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10, 'twelfth': 12}
 _三五分式 = '(?:(?:a|an|one|two|three|four|five|six|seven|eight|nine|\\d+)[- ])?(?:half|halves|thirds?|fourths?|quarters?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?|twelfths?)'
 
@@ -14887,7 +14888,7 @@ def _四五是動詞(w):
 _四四主 = '(?:[A-Z][a-z]+(?: [A-Z][a-z]+)?|[Hh]e|[Ss]he|[Tt]hey|[Ww]e|I|[Tt]he [a-z]+(?: [a-z]+)?)'
 _四四數 = '(?:\\d+(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)'
 _四四價 = '(?:for|at) \\$\\d+(?:\\.\\d+)?(?: each| apiece| a piece| per [a-z]+)'
-_四四字數 = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'fifteen': 15, 'twenty': 20, 'twenty-five': 25, 'thirty': 30, 'forty': 40, 'fifty': 50}
+_四四字數 = {**_數詞表.一到(12), 'fifteen': 15, 'twenty': 20, 'twenty-five': 25, 'thirty': 30, 'forty': 40, 'fifty': 50}
 _倍差as數 = '(?:\\d+(?:\\.\\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)'
 _倍差as介 = ('to', 'for', 'in', 'at', 'on', 'from', 'of', 'with')
 _倍差asRE = re.compile('(?:^|(?<=[.!?] ))(?P<pre>(?!If |When |How |What )[A-Z][^.!?]*? )(?P<x>' + _倍差as數 + ') (?P<d>more|fewer|less) than (?P<k>(?:' + _倍差as數 + ') times|twice|double|triple|thrice|half) the number of (?P<A>[a-z][a-z \\-]*?) as (?:(?:it|he|she|they|we|[A-Z][a-z]+|the [a-z]+(?: [a-z]+)?) (?:did|does|do|had|has|have|was|were|is|are) )?(?P<B>[a-z][a-z \\-]*?)\\.')

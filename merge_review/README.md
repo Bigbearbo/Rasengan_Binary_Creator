@@ -1,12 +1,12 @@
 # merge_review：造表線合併審查包
 
-來源：主線私有倉 commit `16ba8baa9`，只取 git HEAD 的版本。註解和 docstring 已經去掉，程式行為不變。
+來源：主線私有倉 commit `16b3bd0e0`，只取 git HEAD 的版本。註解和 docstring 已經去掉，程式行為不變。
 
 - `造表線/`：視窗Claude（Fable）的造表2，正在跟主線英文讀解合併，目前是合併中的快照。
 - 其他檔：主線英文讀解、事件框架、三線合併等，是要接進造表的那一端。
 - 不含任何題庫、保留題、量測紀錄。
 
-共 72 個檔。沒帶的：造表線/GPT量保留.py、英文讀解_事件起點.py（HEAD 沒有）、讀解轉倉鼠_關係.py（HEAD 沒有）
+共 78 個檔。沒帶的：造表線/GPT外測試.py、造表線/GPT量保留.py、英文讀解_事件起點.py（HEAD 沒有）、讀解轉倉鼠_關係.py（HEAD 沒有）
 
 ## 全部檔案的 Raw 網址
 
@@ -29,6 +29,8 @@ GPT 12-10 03:15 回報：GitHub 的目錄頁讀不到，但 Raw 網址讀得到�
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E4%B8%BB%E5%88%87%E8%A9%A6.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E4%B8%BB%E5%88%87%E8%A9%A6%E4%BA%8C.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E4%B8%BB%E8%A9%9E%E9%A1%9E.py
+- https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E4%BA%8B%E5%AF%A6%E8%A1%A8.py
+- https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E4%BA%8B%E5%AF%A6%E9%87%8F.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E4%BA%A4%E6%98%93%E8%A9%A6.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E5%85%A5%E5%8F%A3.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E5%85%A8%E9%87%8F.py
@@ -53,7 +55,10 @@ GPT 12-10 03:15 回報：GitHub 的目錄頁讀不到，但 Raw 網址讀得到�
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E6%8E%9B%E6%8E%A5%E5%B0%8D%E7%85%A7.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E6%8F%9B%E7%AE%97%E8%A9%A6.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E6%99%82%E9%96%93%E8%A9%A6.py
+- https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E6%9C%AA%E5%AF%A6%E7%8F%BE%E8%A9%A6.py
+- https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E6%9C%AA%E7%9F%A5%E9%87%8F%E8%A9%A6.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E6%A1%86%E6%9E%B6%E9%87%8F.py
+- https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E6%A8%B9%E5%9B%9E%E6%AD%B8.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E6%AD%B8%E9%A1%9E.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E7%8E%87%E8%A9%A6.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E7%9B%B2%E8%A9%A610.py
@@ -83,4 +88,5 @@ GPT 12-10 03:15 回報：GitHub 的目錄頁讀不到，但 Raw 網址讀得到�
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E9%8C%AF%E5%8D%81%E5%9B%9B.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E9%9B%99%E5%AD%90%E5%8F%8D%E4%BE%8B.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E9%9B%99%E5%AD%90%E5%8F%8D%E4%BE%8B%E4%B8%89.py
+- https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E9%9B%99%E5%AD%90%E5%8F%8D%E4%BE%8B%E5%9B%9B.py
 - https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/merge_review/%E9%80%A0%E8%A1%A8%E7%B7%9A/%E9%BB%9E%E5%90%8D%E5%9C%96.py

@@ -10,7 +10,20 @@ def _樹(q):
         v, 表 = Z.解(q)
     except Exception as e:
         return {'答': None, '拒因': '樹例外 ' + repr(e)[:60], '表': None, '通報': [], '走過': []}
-    return {'答': v, '拒因': '' if v is not None else str(表 or '')[:80], '表': 表 if v is not None else None, '通報': list(Z.通報記), '走過': [list(x) for x in Z.走過], '列源': [(a, list(b)) for a, b in getattr(Z, '列源', [])]}
+    return {'答': v, '拒因': '' if v is not None else str(表 or '')[:80], '表': 表 if v is not None else None, '通報': list(Z.通報記), '走過': [list(x) for x in Z.走過], '列源': [(a, list(b)) for a, b in getattr(Z, '列源', [])], '句態': dict(getattr(Z, '句態記', {})), '未實現': list(getattr(Z, '未實現列', []))}
+
+def 事實(q, 樹=None):
+    import 事實表
+    樹 = 樹 or _樹(q)
+    if not 樹.get('表'):
+        return []
+    try:
+        import 三線合併 as T
+        句們 = T._句們(q)
+    except Exception:
+        句們 = []
+    源 = 來源(q, 樹['表'], 樹.get('列源'), 句們) if 句們 else []
+    return 事實表.自表(樹['表'], 樹.get('列源'), 樹.get('句態'), 樹.get('未實現'), 句們, 源)
 
 def _主(q):
     try:

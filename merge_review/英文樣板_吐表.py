@@ -2,8 +2,9 @@
 import re
 from fractions import Fraction as F
 import 事實旁路 as FB
+import 數詞 as _數詞表
 _分母 = {'half': 2, 'halves': 2, 'third': 3, 'fourth': 4, 'quarter': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10}
-_分子 = {'a': 1, 'an': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9}
+_分子 = {**_數詞表.冠, **_數詞表.一到(9)}
 
 def _給數(q):
     s = FB.數集(q)

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import 數詞 as _數詞表
 import copy
 import itertools
 import json
@@ -102,7 +103,7 @@ def _整句假設(句):
         if r.get('整句') and re.match('(?i)^\\s*' + re.escape(r['詞']) + '\\b', 句) and (not r.get('需') or re.search('(?i)\\b' + re.escape(r['需']) + '\\b', 句)):
             return r['類']
     return None
-_數詞 = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19, 'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90, 'hundred': 100, 'dozen': 12}
+_數詞 = _數詞表.整數詞(百=True, 千=False, 打=True)
 _分數詞 = [('one-half', '1/2'), ('one half', '1/2'), ('a half', '1/2'), ('half', '1/2'), ('two-thirds', '2/3'), ('two thirds', '2/3'), ('one-third', '1/3'), ('one third', '1/3'), ('a third', '1/3'), ('three-quarters', '3/4'), ('three quarters', '3/4'), ('three-fourths', '3/4'), ('one-fourth', '1/4'), ('one fourth', '1/4'), ('one-quarter', '1/4'), ('one quarter', '1/4'), ('a quarter', '1/4'), ('a fourth', '1/4'), ('one-fifth', '1/5'), ('a fifth', '1/5')]
 _分母數 = {'half': 2, 'halve': 2, 'third': 3, 'quarter': 4, 'fourth': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10}
 _N = '\\d+(?:\\.\\d+)?'

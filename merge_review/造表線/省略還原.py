@@ -638,6 +638,7 @@ def 問句還原(句們):
     q2 = re.sub('\\b(?:do|did) both ' + _人群 + '\\b', lambda m_: m_.group(0).split()[0] + ' they', q2)
     q = q2
     q = re.sub('^(How (?:many|much) [a-z][a-z \\-]*?) (?:are|is|were|was) still (in|on|at|inside)\\b', '\\1 are left \\2', q)
+    q = re.sub('^(How (?:many|much) [a-z][a-z \\-]*? (?:does|did|do|will) .+?) (?:keep|still have|have left over|end up with|have remaining)\\?$', '\\1 have left?', q)
     q = re.sub('^(How (?:many|much) [a-z][a-z \\-]*?) (?:remain|remains|will remain|are remaining)( altogether| in total| in all)?( (?:in|on|at|inside) .*)?\\?$', lambda m_: f"{m_.group(1)} are left{m_.group(3) or ''}{m_.group(2) or ''}?", q)
     if q != 原 or (len(句們) and 句們[-1] == ''):
         記.append(('問句·換成 How many 的說法', 原, q))
@@ -702,6 +703,18 @@ def 單位歸一(句們):
             新[i_] = re.sub('\\b(\\d[\\d,.]*) (?:' + 大 + '),? (?:and )?(\\d[\\d,.]*) (?:' + 小 + ')\\b', 合, 新[i_])
             新[i_] = re.sub('\\b(\\d[\\d,.]*) (?:' + 大 + ')\\b(?!-)', 換, 新[i_])
     return (新, 記)
+
+def 補them(句, 上文物):
+    if not 上文物 or not isinstance(上文物, dict) or (not 上文物.get('頭')):
+        return (句, [])
+    名 = ' '.join(list(上文物.get('修') or []) + [上文物['頭']] + list(上文物.get('尾') or []))
+    記 = []
+
+    def 換(m):
+        記.append(('them 指回上文的數量名詞', m.group(0), f'{m.group(1)} {名}'))
+        return f'{m.group(1)} {名}'
+    新 = re.sub('(?<![\\w$.])(\\d[\\d,]*(?:\\.\\d+)?) of (?:them|those|these)\\b(?! [a-z]+s?\\b(?<!\\band)(?<!\\bto)(?<!\\bin)(?<!\\bon)(?<!\\bat)(?<!\\bfor)(?<!\\blater)(?<!\\bthen))', 換, 句)
+    return (新, 記) if 記 else (句, [])
 
 def 補物質(句們):
     記 = []

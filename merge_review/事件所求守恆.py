@@ -3,6 +3,7 @@ import os
 import re
 import threading
 from fractions import Fraction
+import 數詞 as _數詞表
 _關 = ('0', 'false', 'False')
 _本 = threading.local()
 
@@ -20,7 +21,7 @@ def _行們(節):
 def _行正(d):
     import 概念詞
     return 概念詞._行正規(d)
-_字數 = {'a': 1, 'an': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19, 'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'dozen': 12}
+_字數 = {**_數詞表.冠, **_數詞表.一到(19), 'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'dozen': 12}
 _數字 = '(?:\\d+(?:,\\d{3})*(?:\\.\\d+)?)'
 _數詞 = '(?:' + _數字 + '|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty)'
 
