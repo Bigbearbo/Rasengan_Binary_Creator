@@ -10,7 +10,7 @@ def _樹(q):
         v, 表 = Z.解(q)
     except Exception as e:
         return {'答': None, '拒因': '樹例外 ' + repr(e)[:60], '表': None, '通報': [], '走過': []}
-    return {'答': v, '拒因': '' if v is not None else str(表 or '')[:80], '表': 表 if v is not None else None, '通報': list(Z.通報記), '走過': [list(x) for x in Z.走過], '列源': [(a, list(b)) for a, b in getattr(Z, '列源', [])], '句態': dict(getattr(Z, '句態記', {})), '未實現': list(getattr(Z, '未實現列', []))}
+    return {'答': v, '拒因': '' if v is not None else str(表 or '')[:80], '表': 表 if v is not None else None, '通報': list(Z.通報記), '走過': [list(x) for x in Z.走過], '列源': [(a, list(b)) for a, b in getattr(Z, '列源', [])], '句態': dict(getattr(Z, '句態記', {})), '未實現': list(getattr(Z, '未實現列', [])), '列源號': dict(getattr(Z, '列源號', {})), '原句們': list(getattr(Z, '原句們', []))}
 
 def 事實(q, 樹=None):
     import 事實表
@@ -22,8 +22,18 @@ def 事實(q, 樹=None):
         句們 = T._句們(q)
     except Exception:
         句們 = []
-    源 = 來源(q, 樹['表'], 樹.get('列源'), 句們) if 句們 else []
-    return 事實表.自表(樹['表'], 樹.get('列源'), 樹.get('句態'), 樹.get('未實現'), 句們, 源)
+    源 = 來源(q, 樹['表'], 樹.get('列源'), 句們, 樹.get('列源號'), 樹.get('原句們')) if 句們 else []
+    事 = 事實表.自表(樹['表'], 樹.get('列源'), 樹.get('句態'), 樹.get('未實現'), 句們, 源)
+    原句們, 列源號 = (樹.get('原句們') or [], 樹.get('列源號') or {})
+    if 句們 and len(原句們) == len(句們):
+        子號 = {}
+        for k, (子句, _行) in enumerate(樹.get('列源') or []):
+            if 列源號.get(k) is not None:
+                子號.setdefault(子句, 句們[列源號[k] - 1]['句號'])
+        for r in 事:
+            if r['句號'] is None and r['子句'] in 子號:
+                r['句號'] = 子號[r['子句']]
+    return 事
 
 def _主(q):
     try:
@@ -39,7 +49,7 @@ def _數們(s):
     import re
     return set(re.findall('\\d+(?:\\.\\d+)?', re.sub('(?<=\\d),(?=\\d{3})', '', s)))
 
-def 來源(q, 表, 列源, 句們):
+def 來源(q, 表, 列源, 句們, 列源號=None, 原句們=None):
     import re
     try:
         import 英文讀解 as E
@@ -49,8 +59,28 @@ def 來源(q, 表, 列源, 句們):
         def 數字詞(s):
             return s
     原 = [(r['句號'], 數字詞(r['原文'])) for r in 句們]
+    樹到主 = {}
+    if 原句們:
+        if len(原句們) == len(句們):
+            樹到主 = {i + 1: 句們[i]['句號'] for i in range(len(原句們))}
+        else:
+            for i, t0 in enumerate(原句們, 1):
+                w0, n0 = (set(re.findall('[a-z]+', 數字詞(t0).lower())), _數們(數字詞(t0)))
+                best, bs = (None, 0)
+                for h, t in 原:
+                    sc = len(n0 & _數們(t)) * 10 + len(w0 & set(re.findall('[a-z]+', t.lower())))
+                    if sc > bs:
+                        best, bs = (h, sc)
+                樹到主[i] = best
+    子句號 = {}
+    for k, (子句, _行們) in enumerate(列源 or []):
+        號 = (列源號 or {}).get(k)
+        if 號 is not None and 樹到主.get(號) is not None:
+            子句號.setdefault(子句, 樹到主[號])
 
     def 對(子句):
+        if 子句 in 子句號:
+            return 子句號[子句]
         n, w = (_數們(子句), set(re.findall('[a-z]+', 子句.lower())))
         best, bs = (None, 0)
         for h, t in 原:
@@ -59,8 +89,9 @@ def 來源(q, 表, 列源, 句們):
                 best, bs = (h, sc)
         return best
     行源 = {}
-    for 子句, 行們 in 列源 or []:
-        h = 對(子句)
+    for k, (子句, 行們) in enumerate(列源 or []):
+        號 = (列源號 or {}).get(k)
+        h = 樹到主.get(號) if 號 is not None and 樹到主.get(號) is not None else 對(子句)
         for L in 行們:
             行源.setdefault(str(L).split('#')[0].strip(), (h, 子句))
     out = []
@@ -85,11 +116,11 @@ def 來源(q, 表, 列源, 句們):
             out.append({'line': i, 'origin': {'event_id': 對(c)}, '子句': c, '晚寫': True, '配對': '順序'})
     return out
 
-def 主驗(q, 表, 值, 列源=None):
+def 主驗(q, 表, 值, 列源=None, 列源號=None, 原句們=None):
     try:
         import 三線合併 as T
         句們 = T._句們(q)
-        源 = 來源(q, 表, 列源, 句們)
+        源 = 來源(q, 表, 列源, 句們, 列源號, 原句們)
         名, 格們 = T._格自表(表, None, 源) if 源 else T._格自表(表, 句們)
         句文 = {r['句號']: r['原文'] for r in 句們}
         for g in 格們:
@@ -156,7 +187,7 @@ def 解(q, 掛接=None, 對照=None):
     驗 = None
     驗檔 = os.environ.get('造表線_驗證', '通報')
     if 樹 and 樹['答'] is not None and (驗檔 != '關'):
-        驗 = 主驗(q, 樹['表'], 樹['答'], 樹.get('列源'))
+        驗 = 主驗(q, 樹['表'], 樹['答'], 樹.get('列源'), 樹.get('列源號'), 樹.get('原句們'))
         if 驗檔 == '擋' and 驗['判'] == '不過':
             樹 = dict(樹, 答=None, 拒因='主驗不過：' + 驗['因'])
             if 主 is None and 檔 in ('樹先', '主線先', '對照'):

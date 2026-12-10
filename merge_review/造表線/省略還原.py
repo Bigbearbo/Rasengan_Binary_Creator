@@ -1,13 +1,8 @@
 # -*- coding: utf-8 -*-
 import re
 import 詞形通用 as G
-功能詞 = {'to', 'for', 'in', 'on', 'at', 'from', 'with', 'by', 'and', 'or', 'but', 'than', 'as', 'of', 'into', 'onto', 'off', 'out', 'away', 'back', 'up', 'down', 'over', 'more', 'less', 'fewer', 'each', 'per', 'every', 'a', 'an', 'the', 'is', 'are', 'was', 'were', 'that', 'which', 'who', 'when', 'while', 'after', 'before', 'so', 'because', 'if', 'then', 'now', 'today', 'yesterday', 'tomorrow', 'there', 'here', 'also', 'too', 'only', 'left', 'total', 'altogether', 'together', 'apiece', 'already', 'still', 'again', 'later', 'ago', 'last', 'next', 'this', 'these', 'those', 'his', 'her', 'their', 'its', 'he', 'she', 'they', 'it', 'him', 'them', 'times', 'percent', 'dozen', 'hundred', 'thousand', 'million', 'am', 'pm', 'not', 'just', 'both', 'all', 'some', 'any', 'no', 'without', 'during', 'until', 'since', 'about', 'around', 'through', 'across', 'within', 'between', 'among', 'against', 'toward', 'towards', 'under', 'above', 'below', 'near', 'behind', 'beside', 'along', 'other', 'others', 'another', 'one', 'ones', 'st', 'nd', 'rd', 'th', 'will', 'can', 'could', 'would', 'should', 'may', 'might', 'must', 'do', 'does', 'did', 'has', 'have', 'had', 'be', 'been', 'being', 'throughout', 'beside', 'besides', 'alongside', 'inside', 'outside', 'underneath', 'afterward', 'afterwards', 'beforehand', 'apiece', 'respectively'}
-時間詞 = {'second', 'minute', 'hour', 'day', 'week', 'month', 'year', 'night', 'morning', 'time', 'seconds', 'minutes', 'hours', 'days', 'weeks', 'months', 'years', 'nights', 'mornings', 'times', 'am', 'pm', "o'clock"}
-單位詞 = {'pounds', 'pound', 'ounces', 'ounce', 'kg', 'grams', 'gram', 'liters', 'liter', 'gallons', 'gallon', 'feet', 'foot', 'inches', 'inch', 'meters', 'meter', 'miles', 'mile', 'km', 'cm', 'mm', 'yards', 'yard', 'dollars', 'dollar', 'cents', 'cent', 'degrees', 'percent', 'points', 'lbs', 'lb', 'oz', 'ml', 'tons', 'ton', 'acres', 'mph'}
+from 英文讀解_省略還原 import 功能詞, 時間詞, 單位詞, _是數
 形容詞 = {'red', 'blue', 'green', 'yellow', 'pink', 'black', 'white', 'purple', 'orange', 'brown', 'gray', 'grey', 'large', 'small', 'big', 'little', 'medium', 'tiny', 'huge', 'new', 'old', 'young', 'tall', 'short', 'long', 'wide', 'heavy', 'light', 'male', 'female', 'ripe', 'rotten', 'broken', 'good', 'bad', 'full', 'empty', 'different', 'same', 'extra', 'whole', 'wooden', 'plastic', 'golden', 'silver', 'striped', 'plain', 'fresh', 'regular', 'special'}
-
-def _是數(r):
-    return bool(re.fullmatch('\\d[\\d,]*(?:\\.\\d+)?', r['原字']))
 
 def _像名(r, 下一個=None):
     w = r['原字']
@@ -20,8 +15,16 @@ def _像名(r, 下一個=None):
     if r['詞性'] == 'v' and re.search('(?:ed|ing)$', w) and (下一個 is not None) and (下一個['詞性'] == 'n'):
         return True
     return False
+補物版 = __import__('os').environ.get('造表線_補物版', '主線')
 
 def 補物(句, 上文物=None, _跨句=None):
+    if 補物版 != '主線':
+        return 補物_樹(句, 上文物, _跨句)
+    import 英文讀解_省略還原 as _主省
+    新, 末, 記 = _主省.補物(句, 上文物, _跨句, 帶修飾=True)
+    return (新, 末, [tuple(r_[:3]) for r_ in 記])
+
+def 補物_樹(句, 上文物=None, _跨句=None):
     try:
         R = G.讀句(句)
     except Exception:
@@ -62,9 +65,9 @@ def 補物(句, 上文物=None, _跨句=None):
     各位 = {}
     短省略 = bool(re.match('^(?:[A-Z][a-z]+|He|She|They|It) (?:also |then |only |just )?[a-z]+ (?:another |an additional |only )?\\d[\\d,.]*(?: more| fewer| less)?(?: (?:to|for|from|on|in|at) [A-Za-z ]+)?\\.?$', 句.strip())) or bool(re.match('^\\d[\\d,.]* (?:are|were|is|was) ', 句.strip()))
     if _跨句 is None and (not 短省略) and (上文物 is not None):
-        試新, 試末, 試記 = 補物(句, 上文物, _跨句=False)
+        試新, 試末, 試記 = 補物_樹(句, 上文物, _跨句=False)
         if 試末 is 上文物 and (not 試記):
-            return 補物(句, 上文物, _跨句=True)
+            return 補物_樹(句, 上文物, _跨句=True)
         return (試新, 試末, 試記)
     if 短省略 or _跨句:
         末物 = dict(上文物, 同句=False) if 上文物 else None
@@ -225,7 +228,7 @@ def 補受代(短句們):
         if mi and (mi.group(2) in ('him', 'her') or mi.group(2) not in _非人名):
             收 = mi.group(2)
             if 收 in ('him', 'her'):
-                收 = 前受 if 前受 and 前受 != 主 else 前主 if 前主 and 前主 != 主 else _另一人(主)
+                收 = 前受 if 前受 and 前受 != 主 else _另一人(主) or (前主 if 前主 and 前主 != 主 and (len([p for p in dict.fromkeys(人史) if p != 主]) <= 1) else None)
             if 收 and mi.group(2) != 'them':
                 身 = 身[:mi.start()] + f'{mi.group(1)} {mi.group(3)} to {收}' + 身[mi.end():]
                 t = 身 + '.'
@@ -233,7 +236,7 @@ def 補受代(短句們):
                 名們 = [收]
         mp = re.search('(?<= )(him|her|them)(?=$| (?:and|or|to|for|in|on|at|from|with|by|than|as|is|was|has|had|does|did|now|today|back)\\b|[,;])', 身)
         if mp and (not 名們):
-            指 = 前受 if 前受 and 前受 != 主 else 前主 if 前主 and 前主 != 主 else _另一人(主)
+            指 = 前受 if 前受 and 前受 != 主 else _另一人(主) or (前主 if 前主 and 前主 != 主 and (len([p for p in dict.fromkeys(人史) if p != 主]) <= 1) else None)
             if 指 and mp.group(1) != 'them':
                 t = 身[:mp.start()] + 指 + 身[mp.end():] + '.'
                 記.append(('受詞代名詞', 身, f'{mp.group(1)} → {指}'))
@@ -596,12 +599,15 @@ def 問句還原(句們):
         同 = [x for x in 中 if _單名(x[2].split()[-1]) == 頭問]
         if len(中) == 1 and len(同) == 1 and (同[0][1] > 0):
             i_, n_, X_, T_ = 同[0]
-            from fractions import Fraction as _F
-            p_ = _F(T_) / n_
-            if p_.denominator in (1, 2, 4, 5, 10, 20, 25, 50, 100):
-                價字 = str(p_.numerator) if p_.denominator == 1 else f'{float(p_):.2f}'
-                新句 = f'Each {_單名(X_.split()[-1])} costs ${價字}.'
-                記.append(('總價÷個數＝單價', 句們[i_], 新句, f'{T_}÷{n_}'))
+            新句 = f'{n_} {X_} cost ${T_} in total.'
+            記.append(('總價和個數寫成一句事實（單價留給表去算）', 句們[i_], 新句, ''))
+            句們[i_] = 新句
+    for i_, s_ in enumerate(句們[:-1]):
+        mt = re.match('^(?:At [^,]+, )?(?:A |One )?(?:pack|box|bag|set|bundle|case|crate|tray|carton) of (\\d+) (?:identical |matching |equal |same-size )?([a-z][a-z \\-]*?) costs? \\$(\\d[\\d.]*)(?: altogether| in total| in all| total)?\\.?$', s_) or re.match('^(?:At [^,]+, )?(\\d+) (?:identical |matching |equal |same-size )?([a-z][a-z \\-]*?) costs? \\$(\\d[\\d.]*)(?: altogether| in total| in all| total)?\\.?$', s_)
+        if mt and int(mt.group(1)) > 1 and (not re.search('\\beach\\b|\\bapiece\\b|\\bper\\b', s_)):
+            新句 = f"{mt.group(1)} {re.sub(' of .*$', '', mt.group(2))} cost ${mt.group(3)} in total."
+            if 新句 != s_:
+                記.append(('總價和個數寫成一句事實（單價留給表去算）', s_, 新句, ''))
                 句們[i_] = 新句
     m = re.match('^(?:At (?:the same|this|that) (?:price|rate)(?: per [a-z]+)?, )?[Hh]ow much (?:do|does|would|will|did) (\\d+) (?:of (?:these|those|the) |such |more )?([a-z][a-z \\-]*?) cost\\?$', q) or re.match('^How much (?:does|would|will|did) it cost to buy (\\d+) (?:of (?:these|those|the) |such |more )?([a-z][a-z \\-]*?)\\?$', q)
     if m and (not any((s.endswith('?') for s in 句們[:-1]))):
@@ -637,6 +643,18 @@ def 問句還原(句們):
     q2 = re.sub('\\b(?:the|all) (?:two|three|four|five|six|\\d+) ' + _人群 + '\\b', 'they', q)
     q2 = re.sub('\\b(?:do|did) both ' + _人群 + '\\b', lambda m_: m_.group(0).split()[0] + ' they', q2)
     q = q2
+    m多 = re.match('^How much ([a-z]+) (is|are|was|were|does|did|will|remains?|is left)\\b(.*)$', q)
+    if m多:
+        單們 = {u_.rstrip('s') for s_ in 句們[:-1] for u_ in re.findall('\\d[\\d,.]* ([a-z]+) of ' + re.escape(m多.group(1)) + '\\b', s_)}
+        if len(單們) == 1:
+            u_ = 單們.pop()
+            助 = {'is': 'are', 'was': 'were'}.get(m多.group(2), m多.group(2))
+            新q = f'How many {u_}s of {m多.group(1)} {助}{m多.group(3)}'
+            記.append(('問句·How much X → How many 單位 of X', q, 新q))
+            q = 新q
+    q = re.sub('^What (?:is|was) the (?:total|combined) number of ([a-z][a-z \\-]*?) ([a-z]+(?:ed|en|t|wn|de|ld)) by ([A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+)\\?$', 'How many \\1 were \\2 by \\3 in total?', q)
+    q = re.sub('^(How many [a-z][a-z \\-]*? (?:are|were|is|was) (?:left|remaining|still) (?:in|on|at|inside) (?:the |all (?:of )?the |all )?(?:\\d+ |two |three |four |five |six )?[a-z]+(?: [a-z]+)?) (?:altogether|in total|in all|combined)\\?$', '\\1?', q)
+    q = re.sub('^(How many [a-z][a-z \\-]*?) (?:are|were) (?:there )?(?:in|on|at) (?:the |both |all (?:of )?the )?(?:two|three|2|3|both) [a-z]+ (?:in all|in total|altogether|combined|together)\\?$', '\\1 are there in total?', q)
     q = re.sub('^(How (?:many|much) [a-z][a-z \\-]*?) (?:are|is|were|was) still (in|on|at|inside)\\b', '\\1 are left \\2', q)
     q = re.sub('^(How (?:many|much) [a-z][a-z \\-]*? (?:does|did|do|will) .+?) (?:keep|still have|have left over|end up with|have remaining)\\?$', '\\1 have left?', q)
     q = re.sub('^(How (?:many|much) [a-z][a-z \\-]*?) (?:remain|remains|will remain|are remaining)( altogether| in total| in all)?( (?:in|on|at|inside) .*)?\\?$', lambda m_: f"{m_.group(1)} are left{m_.group(3) or ''}{m_.group(2) or ''}?", q)
@@ -703,6 +721,331 @@ def 單位歸一(句們):
             新[i_] = re.sub('\\b(\\d[\\d,.]*) (?:' + 大 + '),? (?:and )?(\\d[\\d,.]*) (?:' + 小 + ')\\b', 合, 新[i_])
             新[i_] = re.sub('\\b(\\d[\\d,.]*) (?:' + 大 + ')\\b(?!-)', 換, 新[i_])
     return (新, 記)
+_倍K = '(?:twice|thrice|double|triple|half|\\\\d+(?:\\\\.\\\\d+)?(?:/\\\\d+)? times|(?:two|three|four|five|six|seven|eight|nine|ten) times)'
+
+def 補倍數(句們):
+    K = _倍K.replace('\\\\', '\\')
+    記 = []
+    出 = []
+
+    def 末名(前文):
+        ms = re.findall('(?<![\\w$.])\\d[\\d,]*(?:\\.\\d+)? ((?:[a-z\\-]+ ){0,3}?[a-z\\-]+?)(?=[,.?]|$| (?:in|on|at|for|from|to|than|and|were|was|are|is|as|across|by|each|per|into|altogether|together|combined)\\b)', 前文)
+        for x in reversed(ms):
+            x = re.sub('^(?:more|fewer|less|additional|extra|other|new) ', '', x).strip()
+            if x and x.split()[-1] not in ('times', 'percent', 'more', 'fewer', 'less', 'of', 'total'):
+                return x
+        return None
+    名們 = []
+    for i_, s in enumerate(句們[:-1]):
+        原 = s
+        t = s.rstrip('.')
+        前文 = ' '.join(出)
+        if not re.search('\\d', t) and re.search('\\b(?:no|not|never|none|without)\\b[^.]*\\btwice\\b|\\btwice\\b[^.]*\\b(?:no|not|never)\\b', t, flags=re.I) and (not re.search('\\btwice as\\b', t)):
+            記.append(('twice＝兩次（說沒有重複算），不是倍數：拿掉這句', 原, ''))
+            continue
+        片 = None
+        m = re.match('^(?P<頭>.+? (?P<V>[a-z]+) ' + K + ' as (?:many|much)(?P<X> [a-z][a-z \\-]*?)? as (?P<B>[A-Z][a-z]+)), who (?P<V2>[a-z]+) (?P<N>\\d[\\d,]*)(?P<X2> [a-z][a-z \\-]*?)?$', t)
+        if m:
+            物 = (m.group('X2') or m.group('X') or '').strip() or 末名(前文) or ''
+            片 = [f"{m.group('B')} {m.group('V2')} {m.group('N')} {物}".strip() + '.', m.group('頭') + '.']
+        if 片 is None:
+            m = re.match('^(?P<K>' + K + ') as (?:many|much)(?P<X> [a-z][a-z \\-]*?)? (?:were|was|are|is) (?P<V>[a-z]+) by (?P<B>[A-Z][a-z]+) as by (?P<A>[A-Z][a-z]+)$', t, flags=re.I)
+            if m:
+                片 = [f"{m.group('B')} {m.group('V')} {m.group('K').lower()} as many{m.group('X') or ''} as {m.group('A')}."]
+        if 片 is None:
+            m = re.match("^In (?P<B>[A-Z][a-z]+)'s (?P<P>[a-z]+),? there (?:are|were|is|was) (?P<K>" + K + ") as (?:many|much) (?P<X>[a-z][a-z \\-]*?) as in (?P<A>[A-Z][a-z]+)'s(?: (?P=P))?$", t)
+            if m:
+                片 = [f"{m.group('B')}'s {m.group('P')} has {m.group('K')} as many {m.group('X')} as {m.group('A')}'s {m.group('P')}."]
+        if 片 is None:
+            m = re.match('^The (?:entry|count|number|amount|total|value|figure|tally|quantity) (?:for|of|in|at|on) (?P<B>(?:the )?[A-Za-z]+(?: [A-Z][a-z]+)?) is (?P<K>' + K + ')(?: as (?:many|much|large|big) as)? (?:the (?:entry|count|number|amount|total|value|figure|tally|quantity) (?:for|of|in|at|on)|that (?:for|of|in|at|on)) (?P<A>(?:the )?[A-Za-z]+(?: [A-Z][a-z]+)?)$', t)
+            if m:
+                片 = [f"{m.group('B')} has {m.group('K')} as many as {m.group('A')}."]
+        if 片 is None:
+            m = re.match('^(?P<頭>(?P<A>(?:At [^,]+, )?(?:[A-Z][a-z]+|(?:the|a|an) [a-z]+(?: [a-z]+)?)) (?P<V>[a-z]+) (?P<N>\\d[\\d,]*) (?P<X>[a-z][a-z \\-]*?)), which (?:is|was|are|were) (?P<D>\\d[\\d,]*) (?P<向>more|fewer|less) than (?P<B>[A-Z][a-z]+|(?:the |a |an )[a-z]+(?: (?!has\\b|have\\b|had\\b|does\\b|did\\b|is\\b|was\\b)[a-z]+)?)(?: [a-z]+)?$', t)
+            if m:
+                主_ = re.sub('^At [^,]+, ', '', m.group('A'))
+                主_ = 主_[:1].upper() + 主_[1:]
+                片 = [m.group('頭') + '.', f"{主_} {m.group('V')} {m.group('D')} {m.group('向')} {m.group('X')} than {m.group('B')}."]
+        if 片 is None:
+            片 = [s]
+        新片 = []
+        for p in 片:
+            mp = re.search('\\b(' + K + ') as (many|much) as\\b', p)
+            if mp:
+                物 = 末名(前文 + ' ' + p[:mp.start()])
+                if 物:
+                    p = p[:mp.start()] + f'{mp.group(1)} as {mp.group(2)} {物} as' + p[mp.end():]
+            p = re.sub("\\b(as|than) ([A-Z][a-z]+)'s ([a-z]+)\\b(?=\\.?$)", '\\1 the \\3 of \\2', p)
+            新片.append(p)
+        片 = 新片
+        if len(片) == 1:
+            m = re.match('^(?:Together,? (?P<S>they|[A-Z][a-z]+(?: [A-Z][a-z]+)? and [A-Z][a-z]+(?: [A-Z][a-z]+)?)|(?P<S2>They|[A-Z][a-z]+(?: [A-Z][a-z]+)? and [A-Z][a-z]+(?: [A-Z][a-z]+)?) together) (?P<V>have|had|own|owned|hold|held) (?:a total of )?(?P<N>\\d[\\d,]*) (?P<X>[a-z][a-z \\-]*?)(?: in total| altogether| in all| combined)?\\.?$', 片[0])
+            if m:
+                主 = m.group('S') or m.group('S2')
+                if 主.lower() == 'they':
+                    主 = f'{名們[-2]} and {名們[-1]}' if len(名們) >= 2 and len(set(名們)) == 2 else None
+                if 主:
+                    片 = [f"{主} {m.group('V')} {m.group('N')} {m.group('X')} in total."]
+        for p in 片:
+            mm = re.match('^(?P<A>[A-Z][a-z]+(?: [A-Z][a-z]+)?) [a-z]+ ' + K + ' as (?:many|much) .*? as (?:the )?(?P<B>[A-Z][a-z]+(?: [A-Z][a-z]+)?)\\.?$', p)
+            if mm:
+                名們 = [x for x in 名們 if x not in (mm.group('A'), mm.group('B'))] + [mm.group('A'), mm.group('B')]
+        if 片 != [原]:
+            記.append(('倍數比較的說法還原', 原, ' '.join(片)))
+        出 += 片
+    return (出 + [句們[-1]], 記) if 記 else (句們, [])
+屬性比式 = re.compile('^(?P<頭>(?:Each|Every) (?P<B>[a-z]+) (?:has|have|had)) (?:(?P<K>twice|double|thrice|triple|\\d+ times) as many (?P<E>[a-z]+) as|(?P<D>\\d[\\d,]*) (?P<向>more|fewer|less) (?P<E2>[a-z]+) than) (?:a|an|each|every|one) (?P<A>[a-z]+)\\.?$')
+
+def 補屬性(句們):
+    記 = []
+    新 = list(句們)
+    類 = {}
+
+    def 單(w):
+        return w[:-1] if w.endswith('s') and (not w.endswith('ss')) else w
+    for i_, s in enumerate(新[:-1]):
+        原 = s
+
+        def 叫(m):
+            類[單(m.group('X').lower())] = 單(m.group('C').lower())
+            return f"{m.group('N')} {m.group('X')}"
+        s = re.sub('\\b(?P<N>\\d[\\d,]*|[Ee]ach|[Ee]very) (?P<C>[a-z]+) (?:called|named|known as) (?:an? )?(?P<X>[a-z]+)\\b', 叫, s)
+        if s != 原:
+            記.append(('叫做 X 的某類＝X', 原, s))
+            新[i_] = s
+    屬 = {}
+    for s in 新[:-1]:
+        for m in re.finditer('\\b(?:Each|Every|each|every) ([a-z]+) (?:has|have|had) (\\d[\\d,]*(?:\\.\\d+)?) ([a-z]+)\\b(?! (?:more|fewer|less|times)\\b)', s):
+            屬[單(m.group(1)), 單(m.group(3))] = m.group(2).replace(',', '')
+    for i_, s in enumerate(新[:-1]):
+        m = 屬性比式.match(s)
+        if not m:
+            continue
+        E = 單(m.group('E') or m.group('E2'))
+        if 屬.get((單(m.group('A')), E)) is None:
+            continue
+        屬[單(m.group('B')), E] = '?'
+    q = 新[-1]
+    群 = {a for a, _e in 屬} | set(類.values())
+    m = re.match('^How many (?P<E>[a-z]+) do (?:all (?:of )?)?(?:the |these |those )?(?P<G>[a-z]+)(?: have| have altogether| have in total| have in all| have combined| have together)(?: altogether| in total| in all| combined)?\\?$', q)
+    if m and 屬 and (單(m.group('G')) in 群) and any((單(m.group('E')) == e for _a, e in 屬)):
+        問的 = 單(m.group('G'))
+        個體們 = {a for a, e in 屬 if e == 單(m.group('E'))}
+        if 問的 in 類.values() and all((類.get(a) == 問的 for a in 個體們)) or (問的 in 個體們 and len(個體們) == 1):
+            新[-1] = f"How many {m.group('E')} are there in total?"
+            記.append(('問全部個體的屬性合計', q, 新[-1]))
+    return (新, 記) if 記 else (句們, [])
+
+def _單頭(w):
+    w = w.lower()
+    return w[:-2] if w.endswith(('ches', 'shes', 'xes', 'sses')) else w[:-1] if w.endswith('s') and (not w.endswith('ss')) else w
+
+def _數名們(文):
+    out = []
+    for m in re.finditer('(?<![\\w$.])\\d[\\d,]*(?:\\.\\d+)? ((?:[a-z\\-]+ ){0,3}?[a-z\\-]+?)(?=[,.?;]|$| (?:in|on|at|for|from|to|than|and|or|then|but|into|with|while|who|that|each|per)\\b)', 文):
+        ws = [w for w in m.group(1).split() if w not in ('more', 'fewer', 'less', 'additional', 'extra', 'other', 'new', 'of')]
+        if not ws or ws[-1] in ('times', 'percent', 'more', 'left', 'total') or any((w in 功能詞 or w in 時間詞 for w in ws)):
+            continue
+        try:
+            if G.讀句('They ' + ws[-1])[1]['詞性'] == 'v' and (not ws[-1].endswith('s')):
+                continue
+        except Exception:
+            pass
+        out.append((ws[:-1], ws[-1]))
+    return out
+
+def _是吃的(頭):
+    try:
+        from nltk.corpus import wordnet as wn
+        return any((x.lexname() in ('noun.food', 'noun.plant') for x in wn.synsets(_單頭(頭), 'n')[:3]))
+    except Exception:
+        return False
+
+def 核補物(原句, 新句, 記, 前句=None):
+    核 = []
+    新記 = []
+    for r in 記:
+        類, 填, 名 = (r[0], r[1], r[2])
+        if 類.startswith('物·清單共用後面'):
+            有修 = len(填.split()) >= 2
+            位 = 新句.find(f'{填} {名}')
+            後 = 新句[位 + len(填) + len(名) + 1:] if 位 >= 0 else ''
+            m捐 = re.search('(\\d[\\d,]*) ((?:[a-z\\-]+ )*)' + re.escape(名.split()[-1]) + '\\b(?=[,.;?]|$| and\\b| or\\b| for\\b| to\\b| from\\b| in\\b| on\\b| at\\b)', 後)
+            if not m捐 and (not 有修):
+                新句 = 新句.replace(f'{填} {名}', 填, 1) if 位 >= 0 else 新句
+                核.append(('清單往後借到的不是名詞，不補', 填, 名))
+                continue
+            對稱 = bool(m捐 and m捐.group(2).strip()) if 有修 else bool(re.match('^ (?:and|or) \\d', 後) or (m捐 and (not m捐.group(2).strip())))
+            if 對稱:
+                新記.append(r)
+                continue
+            新句 = 新句.replace(f'{填} {名}', 填, 1) if 位 >= 0 else 新句
+            if 有修:
+                前段 = 新句[:位] if 位 >= 0 else ''
+                候 = [c for c in _數名們(前段) if c[0]] or [c for c in _數名們(前句 or '') if c[0]]
+                頭們 = {_單頭(h) for _m, h in 候}
+                if len(頭們) == 1:
+                    頭 = 候[-1][1]
+                    新句 = 新句.replace(填, f'{填} {頭}', 1)
+                    新記.append(('物·修飾後面省略的名詞（往前找同樣有修飾的）', 填, 頭))
+                    核.append(('清單往後借不對稱，改往前', 填, 頭))
+                    continue
+            核.append(('清單往後借不對稱，不補', 填, 名))
+            continue
+        if 類 == '未補':
+            m位 = re.search('(?<![\\w$.])' + re.escape(填) + '(?!\\w)', 新句)
+            if not m位:
+                continue
+            前段 = 新句[:m位.start()]
+            帶修 = len(填.split()) >= 2 and 填.split()[-1] not in ('more', 'fewer', 'less', 'additional', 'extra', 'other', 'new')
+            新名 = None
+            if 帶修:
+                候 = [c for c in _數名們(前段) if c[0]] or [c for c in _數名們(前句 or '') if c[0]]
+                if len({_單頭(h) for _m, h in 候}) == 1:
+                    新名 = 候[-1][1]
+            else:
+                候 = _數名們(前段) or _數名們(前句 or '')
+                頭們 = []
+                for _m, h in 候:
+                    if _單頭(h) not in [_單頭(x) for x in 頭們]:
+                        頭們.append(h)
+                其餘 = 新句[m位.end():].lower()
+                提到 = [h for h in 頭們 if re.search('\\b' + re.escape(_單頭(h)) + 's?\\b', 其餘)]
+                選 = 提到[0] if len(提到) == 1 else None
+                if 選 is None and re.search('\\b(?:ate|eats?|eaten|drank|drinks?|drunk|chew(?:s|ed)?|swallow(?:s|ed)?|tast(?:es|ed)|baked?|cook(?:s|ed)?)\\b', 原句.lower()):
+                    吃 = [h for h in 頭們 if _是吃的(h)]
+                    選 = 吃[0] if len(吃) == 1 else None
+                if 選 is not None:
+                    新名 = ' '.join(list(next((m_ for m_, h in reversed(候) if h == 選), [])) + [選])
+            if 新名 is None:
+                核.append(('先行詞有兩個以上、挑不出來，不補', 填, 名))
+                continue
+            新句 = 新句[:m位.end()] + ' ' + 新名 + 新句[m位.end():]
+            新記.append(('物', 填, 新名))
+            核.append(('先行詞有兩個以上，照修飾／動詞／句裡提到的挑', 填, 新名))
+            continue
+        if 類 == '物':
+            數 = 填.split()[0]
+            m位 = re.search('(?<![\\w$.])' + re.escape(填) + '\\b', 原句)
+            前段 = 原句[:m位.start()] if m位 else ''
+            同句候 = _數名們(前段)
+            候 = 同句候 or _數名們(前句 or '')
+            頭們 = []
+            for _m, h in 候:
+                if _單頭(h) not in [_單頭(x) for x in 頭們]:
+                    頭們.append(h)
+            if len(頭們) <= 1:
+                新記.append(r)
+                continue
+            其餘 = (原句[m位.end():] if m位 else 原句).lower()
+            提到 = [h for h in 頭們 if re.search('\\b' + re.escape(_單頭(h)) + 's?\\b', 其餘)]
+            選 = None
+            if len(提到) == 1:
+                選 = 提到[0]
+            elif re.search('\\b(?:ate|eats?|eaten|drank|drinks?|drunk|chew(?:s|ed)?|swallow(?:s|ed)?|tast(?:es|ed)|baked?|cook(?:s|ed)?)\\b', 原句.lower()):
+                吃 = [h for h in 頭們 if _是吃的(h)]
+                if len(吃) == 1:
+                    選 = 吃[0]
+            if 選 is None:
+                新句 = 新句.replace(f'{填} {名}', 填, 1)
+                核.append(('先行詞有兩個以上、挑不出來，不補', 填, ' / '.join(頭們)))
+                continue
+            if _單頭(選) == _單頭(名.split()[-1]):
+                新記.append(r)
+                continue
+            修 = next((m_ for m_, h in reversed(候) if h == 選), [])
+            新名 = ' '.join(list(修) + [選])
+            新句 = 新句.replace(f'{填} {名}', f'{填} {新名}', 1)
+            新記.append(('物', 填, 新名))
+            核.append(('先行詞有兩個以上，照動詞／句裡提到的挑', 填, 新名))
+            continue
+        新記.append(r)
+    m = re.search('\\b(\\d[\\d,]*) ([a-z\\-]+) ([a-z\\-]+s)\\b(,? and|,) (\\d[\\d,]*) ([a-z\\-]+)(?=[.,;]|$)', 新句)
+    if m and m.group(5) not in ('1', 'one') and (not m.group(6).endswith('s')) and (m.group(6) not in ('more', 'fewer', 'less', 'left', 'each', 'total', 'extra', 'dozen', 'percent', 'times')):
+        新句 = 新句[:m.end()] + ' ' + m.group(3) + 新句[m.end():]
+        新記.append(('物·修飾後面省略的名詞（前一項是修飾＋名詞）', f'{m.group(5)} {m.group(6)}', m.group(3)))
+        核.append(('單數的字當修飾，補上前一項的名詞', f'{m.group(5)} {m.group(6)}', m.group(3)))
+    return (新句, 新記, 核)
+_關係人 = '(?:friends?|brothers?|sisters?|mom|mum|mother|dad|father|parents?|cousins?|uncle|aunt|grandmother|grandma|grandfather|grandpa|grandparents?|sons?|daughters?|children|kids?|wife|husband|neighbou?rs?|teachers?|classmates?|family|siblings?|roommates?|boss|coworkers?|nephews?|nieces?|students?|teammates?|partner|coach|babysitter|twin|girlfriend|boyfriend|buddy|buddies|colleagues?)'
+_關係修 = '(?:(?:best|little|big|older|younger|oldest|youngest|new|old|own|other|twin|elder|dear|good|close|next-door) )*'
+所有格名 = {}
+
+def 補所有格人(短, 問句=None):
+    非人 = {'The', 'A', 'An', 'There', 'Each', 'Every', 'On', 'In', 'At', 'After', 'Before', 'Then', 'Later', 'If', 'When', 'It', 'They', 'He', 'She', 'We', 'Together', 'All', 'Some', 'Both', 'One', 'Two', 'Three', 'How', 'What', 'During', 'For', 'From', 'With', 'By', 'This', 'That', 'These', 'Those', 'Now', 'Yesterday', 'Today', 'Tomorrow', 'Last', 'Next', 'Half', 'Twice'}
+    記 = []
+    出 = []
+    人們 = []
+    上主 = None
+    別名 = {}
+
+    def 記號(主人, 關係):
+        關係 = 關係.lower()
+        if (關係, 主人) in 別名:
+            return 別名[關係, 主人]
+        t = 主人 + 's' + re.sub('[^a-z]', '', 關係)
+        所有格名[t] = (關係, 主人)
+        return t
+
+    def 換(句, 主人, 起=0):
+
+        def f(m):
+            if 主人 is None:
+                return m.group(0)
+            if m.group('名'):
+                別名[m.group('R').lower(), 主人] = m.group('名').strip()
+                return m.group('名').strip()
+            return 記號(主人, m.group('R'))
+        return 句[:起] + re.sub('\\b(?:his|her|their) ' + _關係修 + '(?P<R>' + _關係人 + ")\\b(?P<名> [A-Z][a-z]+)?(?!'s)", f, 句[起:])
+
+    def 明說(句):
+
+        def f(m):
+            if m.group('O') in 非人:
+                return m.group(0)
+            return 記號(m.group('O'), m.group('R'))
+        return re.sub("\\b(?P<O>[A-Z][a-z]+)'s " + _關係修 + '(?P<R>' + _關係人 + ")\\b(?!'s)", f, 句)
+    for s in 短:
+        原 = s
+        s = 明說(s)
+        m首 = re.match('^(?:His|Her|Their) ' + _關係修 + '(?P<R>' + _關係人 + ")\\b(?P<名> [A-Z][a-z]+)?(?!'s)", s)
+        if m首:
+            if 上主 is not None and len(set(人們)) <= 1:
+                if m首.group('名'):
+                    別名[m首.group('R').lower(), 上主] = m首.group('名').strip()
+                    頭 = m首.group('名').strip()
+                else:
+                    頭 = 記號(上主, m首.group('R'))
+                s = 頭 + s[m首.end():]
+                子主 = 頭
+                s = 換(s, 上主, len(頭))
+            else:
+                子主 = None
+        else:
+            m主 = re.match('^([A-Z][a-z]+)\\b', s)
+            子主 = m主.group(1) if m主 and m主.group(1) not in 非人 else None
+            s = 換(s, 子主 if 子主 else 上主, len(子主) if 子主 else 0)
+            if 子主 and 子主 not in 所有格名:
+                上主 = 子主
+                人們.append(子主)
+        if s != 原:
+            記.append(('所有格的人（his／her＋關係）換成專屬的名字', 原, s))
+        出.append(s)
+    新問 = 問句
+    if 問句:
+        q = 明說(問句)
+
+        def fq(m):
+            R = m.group('R').lower()
+            有 = sorted({t for t, (r_, o_) in 所有格名.items() if re.sub('[^a-z]', '', r_) == re.sub('[^a-z]', '', R) and any((t in x for x in 出))}) + [v for (r_, o_), v in 別名.items() if r_ == R]
+            有 = list(dict.fromkeys(有))
+            if len(有) == 1:
+                return 有[0]
+            return m.group(0)
+        q = re.sub('\\b(?:his|her|their) ' + _關係修 + '(?P<R>' + _關係人 + ")\\b(?!'s)", fq, q)
+        if q != 問句:
+            記.append(('所有格的人（his／her＋關係）換成專屬的名字', 問句, q))
+            新問 = q
+    return (出, 新問, 記)
 
 def 補them(句, 上文物):
     if not 上文物 or not isinstance(上文物, dict) or (not 上文物.get('頭')):

@@ -8,6 +8,7 @@ try:
     import 補丁
 except Exception:
     pass
+import 英文讀解_省略還原
 import 造表2 as Z
 哪 = sys.argv[1]
 出 = f'樹回歸_{哪}.jsonl'

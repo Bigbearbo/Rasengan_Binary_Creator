@@ -2,8 +2,10 @@
 import os
 import re
 功能詞 = {'to', 'for', 'in', 'on', 'at', 'from', 'with', 'by', 'and', 'or', 'but', 'than', 'as', 'of', 'into', 'onto', 'off', 'out', 'away', 'back', 'up', 'down', 'over', 'more', 'less', 'fewer', 'each', 'per', 'every', 'a', 'an', 'the', 'is', 'are', 'was', 'were', 'that', 'which', 'who', 'when', 'while', 'after', 'before', 'so', 'because', 'if', 'then', 'now', 'today', 'yesterday', 'tomorrow', 'there', 'here', 'also', 'too', 'only', 'left', 'total', 'altogether', 'together', 'apiece', 'already', 'still', 'again', 'later', 'ago', 'last', 'next', 'this', 'these', 'those', 'his', 'her', 'their', 'its', 'he', 'she', 'they', 'it', 'him', 'them', 'times', 'percent', 'dozen', 'hundred', 'thousand', 'million', 'am', 'pm', 'not', 'just', 'both', 'all', 'some', 'any', 'no', 'without', 'during', 'until', 'since', 'about', 'around', 'through', 'across', 'within', 'between', 'among', 'against', 'toward', 'towards', 'under', 'above', 'below', 'near', 'behind', 'beside', 'along', 'other', 'others', 'another', 'one', 'ones', 'st', 'nd', 'rd', 'th', 'will', 'can', 'could', 'would', 'should', 'may', 'might', 'must', 'do', 'does', 'did', 'has', 'have', 'had', 'be', 'been', 'being'}
+功能詞 |= {'afterward', 'afterwards', 'alongside', 'beforehand', 'besides', 'inside', 'outside', 'respectively', 'throughout', 'underneath'}
 時間詞 = {'second', 'minute', 'hour', 'day', 'week', 'month', 'year', 'night', 'morning', 'time', 'seconds', 'minutes', 'hours', 'days', 'weeks', 'months', 'years', 'nights', 'mornings', 'times', 'am', 'pm', "o'clock"}
 單位詞 = {'pounds', 'pound', 'ounces', 'ounce', 'kg', 'grams', 'gram', 'liters', 'liter', 'gallons', 'gallon', 'feet', 'foot', 'inches', 'inch', 'meters', 'meter', 'miles', 'mile', 'km', 'cm', 'mm', 'yards', 'yard', 'dollars', 'dollar', 'cents', 'cent', 'degrees', 'percent', 'points', 'lbs', 'lb', 'oz', 'ml', 'tons', 'ton', 'acres', 'mph'}
+帶修飾 = os.environ.get('英文讀解_補物帶修飾', '0') not in ('0', 'False', 'false')
 
 def 開():
     try:
@@ -21,7 +23,9 @@ def _複數(w):
     from nltk.corpus import wordnet as wn
     import 還原 as _H
     名 = wn.synsets(w, 'n')
-    return w in 單位詞 or (wn.morphy(w, 'n') or w) != w or w in _H.表()['名詞例外'] or (bool(名) and 名[0].lexname() == 'noun.animal')
+    if w in 單位詞 or (wn.morphy(w, 'n') or w) != w or w in _H.表()['名詞例外'] or (bool(名) and 名[0].lexname() == 'noun.animal'):
+        return True
+    return len(w) > 3 and w.endswith('s') and (not w.endswith(('ss', 'us', 'is', 'as', 'os'))) and bool(wn.synsets(w[:-1], 'n'))
 
 def _是數(r):
     return bool(re.fullmatch('\\d[\\d,]*(?:\\.\\d+)?', r['原字']))
@@ -41,7 +45,8 @@ def _像名(r, 下一個=None):
     from nltk.corpus import wordnet as wn
     return 下一個['原字'].lower() in ('and', 'or', ',') and bool(wn.synsets(w.lower(), 'a') or wn.synsets(w.lower(), 's'))
 
-def 補物(句, 上文物=None, _跨句=None):
+def 補物(句, 上文物=None, _跨句=None, 帶修飾=None):
+    帶修飾 = globals()['帶修飾'] if 帶修飾 is None else 帶修飾
     import 詞形通用 as G
     try:
         R = G.讀句(句)
@@ -97,10 +102,24 @@ def 補物(句, 上文物=None, _跨句=None):
         return {wn.morphy(d['頭'].lower(), 'n') or d['頭'].lower() for d in 已登}
     短省略 = bool(re.match('^(?:[A-Z][a-z]+|He|She|They|It) (?:also |then |only |just )?[a-z]+ (?:another |an additional |only )?\\d[\\d,.]*(?: more| fewer| less)?(?: (?:to|for|from|on|in|at) [A-Za-z ]+)?\\.?$', 句.strip())) or bool(re.match('^\\d[\\d,.]* (?:are|were|is|was) ', 句.strip()))
     if _跨句 is None and (not 短省略) and (上文物 is not None):
-        試新, 試末, 試記 = 補物(句, 上文物, _跨句=False)
-        己名 = any((R[k]['詞性'] == 'n' and W[k][:1].islower() and (not {'to', 'for', 'from', 'in', 'on', 'at', 'with', 'into', 'of', 'during', 'before', 'after', 'until', 'by'} & set(低[max(0, k - 3):k])) for k in range(n)))
+        試新, 試末, 試記 = 補物(句, 上文物, _跨句=False, 帶修飾=帶修飾)
+
+        def _己(k):
+            if R[k]['詞性'] != 'n' or not W[k][:1].islower() or 低[k] in 功能詞 or (低[k] in 時間詞) or (_位(k) != '受'):
+                return False
+            h = k - 1
+            import 數詞 as _數詞表
+            字數 = _數詞表.整數詞()
+            while h >= 0 and (_像名(R[h]) and W[h][:1].islower() and (低[h] not in 字數) or 低[h] in ("'s", "'", '-')) and (not _是數(R[h])):
+                h -= 1
+            if h < 0 or (低[h] not in ('a', 'an', 'the', 'some', 'his', 'her', 'their', 'my', 'our', 'its') and (not _是數(R[h])) and (低[h] not in 字數)):
+                return False
+            while h >= 0 and (低[h] in ('a', 'an', 'the', 'some', 'his', 'her', 'their', 'my', 'our', 'its', "'s", "'", 'another', 'each', 'every') or _是數(R[h]) or 低[h] in 字數) or (h >= 0 and re.fullmatch('[A-Z][a-z]+', W[h]) and (h + 1 < n) and (低[h + 1] in ("'s", "'"))):
+                h -= 1
+            return not (h >= 0 and 低[h] in ('to', 'for', 'from', 'in', 'on', 'at', 'with', 'into', 'of', 'during', 'before', 'after', 'until', 'by', 'than', 'as', 'throughout', 'over', 'across', 'through', 'around', 'near', 'under', 'behind', 'beside', 'inside', 'outside', 'onto', 'per'))
+        己名 = any((_己(k) for k in range(n)))
         if 試末 is 上文物 and (not [x for x in 試記 if x[0] != '未補']) and (not 己名):
-            return 補物(句, 上文物, _跨句=True)
+            return 補物(句, 上文物, _跨句=True, 帶修飾=帶修飾)
         return (試新, 試末, 試記)
     if 短省略 or _跨句:
         末物 = dict(上文物, 同句=False) if 上文物 else None
@@ -127,6 +146,10 @@ def 補物(句, 上文物=None, _跨句=None):
             j += 1
             if 低[j - 1] in 單位詞:
                 break
+        複前 = [x for x in 形們[:-1] if _複數(低[x])]
+        if 複前 and (not _複數(低[形們[-1]])):
+            形們 = 形們[:形們.index(複前[-1]) + 1]
+            j = 形們[-1] + 1
         有名 = bool(形們) and (R[形們[-1]]['詞性'] in ('n', '其他') or len(形們) >= 2)
         if 形們 and _修(形們[-1], i):
             有名 = False
@@ -141,7 +164,7 @@ def 補物(句, 上文物=None, _跨句=None):
                     while k < n and _像名(R[k], R[k + 1] if k + 1 < n else None):
                         尾.append(W[k])
                         k += 1
-                末物 = {'頭': W[形們[-1]], '尾': ['of'] + 尾 if 尾 else [], '位': _位(i), '同句': True}
+                末物 = {'頭': W[形們[-1]], '尾': ['of'] + 尾 if 尾 else [], '位': _位(i), '同句': True, '修': [W[x] for x in 形們[:-1] if 低[x] not in ('more', 'extra', 'additional', 'other', 'new', 'such', 'fewer', 'less')]}
                 if j < n and R[j]['詞性'] in ('v', '助') and (not _純形(低[j])):
                     末物['位'] = '主'
                 if 末物['位'] == '承' and 各位:
@@ -161,7 +184,7 @@ def 補物(句, 上文物=None, _跨句=None):
             末物 = {'頭': W[k], '尾': [], '位': _位(i), '同句': True}
             各位[末物['位']] = 末物
             已登.append(末物)
-        可補 = 末物 is not None and (j >= n or 後 in ('.', ',', '?', '!', ';', 'to', 'for', 'from', 'in', 'on', 'at', 'into', 'and', 'or', 'but', 'than', 'each', 'apiece', 'away', 'back', 'left', 'with', 'while', 'before', 'after', 'of') or (後 in ('are', 'were', 'is', 'was') and (i == 0 or W[i - 1] == ',')))
+        可補 = 末物 is not None and (j >= n or 後 in ('.', ',', '?', '!', ';', 'to', 'for', 'from', 'in', 'on', 'at', 'into', 'and', 'or', 'but', 'than', 'each', 'apiece', 'away', 'back', 'left', 'with', 'while', 'before', 'after', 'of', 'throughout', 'during') or (後 in ('are', 'were', 'is', 'was') and (i == 0 or W[i - 1] == ',')))
         if 可補 and (後 == 'of' or (i + 1 < n and 低[i + 1] in ('am', 'pm'))):
             可補 = False
         if 可補 and i > 0 and (低[i - 1] in ('is', 'was', 'are', 'were', 'be', 'turned', 'turns', 'to', 'of', 'age', 'aged', 'number', 'than', 'athlete', 'player', 'team', 'group', 'day', 'week', 'grade', 'level', 'room', 'page', 'chapter', 'step', 'bag', 'box')):
@@ -175,7 +198,15 @@ def 補物(句, 上文物=None, _跨句=None):
             from nltk.corpus import wordnet as wn
             後頭 = wn.morphy(後名.split()[-1], 'n') or 後名.split()[-1]
             前頭 = _頭集() | ({wn.morphy(上文物['頭'].lower(), 'n') or 上文物['頭'].lower()} if 上文物 and 上文物.get('頭') else set())
-            if 前頭 - {後頭}:
+            k0, 數們 = (i, 1)
+            while k0 >= 2 and W[k0 - 1] == ',' and _是數(R[k0 - 2]):
+                k0 -= 2
+            k1 = i + 1
+            while k1 < n and (W[k1] == ',' or 低[k1] in ('and', 'or') or _是數(R[k1])):
+                數們 += 1 if _是數(R[k1]) else 0
+                k1 += 1
+            純列 = (k0 == 0 or W[k0 - 1] != ',') and (i - k0) // 2 + 數們 >= 3 and (j == i + 1)
+            if 前頭 - {後頭} and (not 純列):
                 後名 = None
                 歧 = ('未補', ' '.join(W[i:j]), '／'.join(sorted(前頭 | {後頭})), '不唯一')
         if 後名 is None and j < n and (低[j] == 'than'):
@@ -200,7 +231,7 @@ def 補物(句, 上文物=None, _跨句=None):
                 else:
                     可補 = False
         if 可補:
-            補 = [末物['頭']] if 形們 else [末物['頭']] + 末物['尾']
+            補 = [末物['頭']] if 形們 else (list(末物.get('修') or []) if 帶修飾 else []) + [末物['頭']] + 末物['尾']
             出 += W[i + 1:j] + 補
             記.append(('物', ' '.join(W[i:j]), ' '.join(補), '同句' if 末物.get('同句') else '上句'))
             i = j

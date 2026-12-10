@@ -78,6 +78,13 @@ class 表:
     def 體(s, 字, 類='人'):
         k = 字.strip()
         k = re.sub('^(?:the|a|an|his|her|their) ', '', k, flags=re.I).lower()
+        m所 = re.fullmatch("([a-z]+)'s? ([a-z]+(?: [a-z]+)?)", k) if "'" in k else None
+        if m所:
+            k = f'{m所.group(2)} of {m所.group(1)}'
+        if k not in s.名 and 類 == '位置' and (' ' not in k):
+            同頭 = [k2 for k2, v2 in s.名.items() if v2[1] == '位置' and k2.split()[-1] == k and (not k2.startswith('物:'))]
+            if len(同頭) == 1:
+                return s.名[同頭[0]][0]
         if k not in s.名:
             s.名[k] = (f"{('處' if 類 == '位置' else '人')}{len(s.名) + 1}", 類)
         return s.名[k][0]

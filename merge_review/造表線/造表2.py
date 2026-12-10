@@ -14,10 +14,62 @@ def _枝(幹, 枝):
     if (幹, 枝) not in 走過:
         走過.append((幹, 枝))
 模式 = '正常'
+問剩定方向 = False
 列源 = []
+原句們 = []
+列源號 = {}
+_當前句號 = [None]
+
+def _跟(狀, 新):
+    舊, 舊源 = 狀
+    新 = list(新)
+    if len(新) == len(舊):
+        狀[0] = 新
+        return
+    import difflib
+    源 = []
+
+    def 字(x):
+        return set(re.findall('[a-z]+|\\d+', x.lower()))
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, 舊, 新, autojunk=False).get_opcodes():
+        if tag == 'equal':
+            源 += 舊源[i1:i2]
+        elif tag == 'delete':
+            continue
+        elif tag == 'insert':
+            源 += [舊源[i1 - 1] if i1 > 0 else 舊源[i1] if i1 < len(舊源) else None] * (j2 - j1)
+        elif i2 - i1 == j2 - j1:
+            源 += 舊源[i1:i2]
+        elif i2 - i1 == 1:
+            源 += [舊源[i1]] * (j2 - j1)
+        else:
+            for j in range(j1, j2):
+                best = max(range(i1, i2), key=lambda i: len(字(舊[i]) & 字(新[j])))
+                源.append(舊源[best])
+    狀[0], 狀[1] = (新, 源)
 未實現列 = []
 句態記 = {}
 放過記 = []
+
+def _寫搬(T, 甲, 乙, o, 量):
+    位 = {v_[0] for v_ in T.名.values() if v_[1] == '位置'}
+    名 = 量.split('=')[0]
+    if 甲 == '外' or 乙 == '外':
+        另 = 乙 if 甲 == '外' else 甲
+        T.行.append(f"t{T.t} {('移動' if 另 in 位 else '移轉')}({甲} -> {乙}, {o}, {量})")
+    elif (甲 in 位) == (乙 in 位):
+        T.行.append(f"t{T.t} {('移動' if 甲 in 位 else '移轉')}({甲} -> {乙}, {o}, {量})")
+    else:
+        T.行.append(f"t{T.t} {('移動' if 甲 in 位 else '移轉')}({甲} -> 外, {o}, {量})")
+        T.行.append(f"t{T.t} {('移動' if 乙 in 位 else '移轉')}(外 -> {乙}, {o}, {名})")
+
+def _存帳(T):
+    import copy
+    return {k_: copy.deepcopy(v_) for k_, v_ in T.__dict__.items()}
+
+def _還帳(T, 存):
+    T.__dict__.clear()
+    T.__dict__.update(存)
 
 def _守(名, 訊=''):
     if 模式 == '正常':
@@ -175,7 +227,7 @@ def 取格(s):
             if j < n and W[j] in ('more', 'less', 'fewer') and (not 物):
                 d = W[j]
                 j += 1
-                while j < n and R[j]['詞性'] in ('形', 'n') and (not R[j]['原字'][:1].isupper()):
+                while j < n and (R[j]['詞性'] in ('形', 'n') or (R[j]['詞性'] == '其他' and W[j].isalpha() and (W[j] not in ('than', 'as', 'and', 'but', 'or', 'of')) and (W[j] not in _後詞))) and (not R[j]['原字'][:1].isupper()):
                     物.append(W[j])
                     j += 1
                 g['物'] = ' '.join(物)
@@ -244,11 +296,12 @@ def 取格(s):
                     g['受'] = 片[-1]['原字']
                 elif W[j] == 'from' and 片 and 片[-1]['原字'][:1].isupper():
                     g['源'] = 片[-1]['原字']
-                elif W[j] in ('in', 'on', 'at', 'into', 'from', 'off') and 片 and (片[-1]['原字'].lower() not in _時詞):
+                elif (W[j] in ('in', 'on', 'at', 'into', 'from', 'off') or (W[j] in ('to', 'onto') and g.get('源處'))) and 片 and (片[-1]['原字'].lower() not in _時詞):
                     if W[j] == 'from':
                         g['源處'] = _主類.清處(字)
                     elif W[j] in ('into', 'in', 'to', 'onto') and g.get('源處'):
                         g['去處'] = _主類.清處(字)
+                        g['去處介'] = W[j]
                     g['處'] = _主類.清處(字)
                 j = e
             用 |= set(range(k - (1 if 值.startswith('$') else 0), j))
@@ -287,6 +340,81 @@ def _寫(T, s):
         T.買.append({'e': T.買[-1]['e'], '總': Fraction(m費.group(1)), '向': '花'})
         _枝('交易', '一次性的費用')
         return
+    import 省略還原 as _還屬
+    m屬比_ = _還屬.屬性比式.match(s)
+    if m屬比_:
+
+        def _單頭_(w_):
+            w_ = w_.split()[-1]
+            return w_[:-1] if w_.endswith('s') and (not w_.endswith('ss')) else w_
+        E_ = m屬比_.group('E') or m屬比_.group('E2')
+        基們_ = [e_ for e_ in T.每 if _單頭_(e_['A']) == _單頭_(m屬比_.group('A')) and _單頭_(e_['B']) == _單頭_(E_)]
+        if len(基們_) != 1:
+            raise Z.放棄('個體的屬性比較：對照的那種個體每個有幾個還不知道：' + m屬比_.group('A'))
+        基_ = 基們_[0]
+        if not isinstance(基_['N'], str):
+            if m屬比_.group('D') and m屬比_.group('向') != 'more' and (Fraction(m屬比_.group('D').replace(',', '')) >= 基_['N']):
+                raise Z.放棄('個體的屬性比較：少掉的比原本的還多')
+            x基_ = T.新(基_['N'])
+            T.行.append(f"量 {x基_.split('=')[0]} = {x基_.split('=')[1]}")
+            基_['N'] = x基_.split('=')[0]
+        y屬_ = T.新()
+        T.行.append(f'量 {y屬_} = ?')
+        o屬_ = T.物(E_)[0]
+        if m屬比_.group('K'):
+            k_ = {'twice': 2, 'double': 2, 'thrice': 3, 'triple': 3}.get(m屬比_.group('K')) or int(m屬比_.group('K').split()[0])
+            T.行.append(f"t0 比較({y屬_}, {基_['N']}, {o屬_}, 倍 {T.新(k_)})")
+        else:
+            d_ = T.新(Fraction(m屬比_.group('D').replace(',', '')))
+            T.行.append(f"t0 比較({y屬_}, {基_['N']}, {o屬_}, 差 {d_})" if m屬比_.group('向') == 'more' else f"t0 比較({基_['N']}, {y屬_}, {o屬_}, 差 {d_})")
+        T.每.append({'A': Z._物(m屬比_.group('B')), 'B': Z._物(E_), 'N': y屬_, 'B全': T.物(E_)[1]})
+        _枝('換算', '每 A 有的 B 跟另一種個體比（每份量是未知數）')
+        T.末物 = Z._物(E_)
+        return
+    m總價_ = re.match('^(?P<N>\\d+) (?P<X>[a-z][a-z \\-]*?) costs? \\$(?P<T>\\d[\\d.]*) in total\\.?$', s)
+    m價比_ = re.match('^(?:A|An|One|Each|The|Every) (?P<X>[a-z][a-z \\-]*?) costs? \\$(?P<D>\\d[\\d.]*) (?P<向>more|less) than (?:a|an|one|each|the|every) (?P<Y>[a-z][a-z \\-]*?)\\.?$', s)
+    if m總價_ or m價比_:
+        if not hasattr(T, '價'):
+            T.價, T.買 = ({}, [])
+        單_ = T.物('unit')[0]
+        y價_ = T.新()
+        if m總價_:
+            x總_ = T.新(Fraction(m總價_.group('T')))
+            T.行.append(f"量 {x總_.split('=')[0]} = {x總_.split('=')[1]}")
+            T.行.append(f'量 {y價_} = ?')
+            T.行.append(f"t0 比較({x總_.split('=')[0]}, {y價_}, {單_}, 倍 {int(m總價_.group('N'))})")
+            T.價[_價名(T, m總價_.group('X'))] = y價_
+            _枝('交易', '價格·總價和個數（單價是未知數）')
+        else:
+            乙名_ = _價名(T, m價比_.group('Y'))
+            p乙_ = _價(T, 乙名_)
+            T.價被比 = getattr(T, '價被比', set()) | {乙名_} | {k_ for k_ in T.價 if k_.split()[-1] == 乙名_.split()[-1]}
+            if p乙_ is None:
+                raise Z.放棄('價格跟價格比：對照的東西還沒有價錢：' + m價比_.group('Y'))
+            if not isinstance(p乙_, str):
+                x乙_ = T.新(p乙_)
+                T.行.append(f"量 {x乙_.split('=')[0]} = {x乙_.split('=')[1]}")
+                p乙_ = x乙_.split('=')[0]
+            T.行.append(f'量 {y價_} = ?')
+            k差_ = T.新(Fraction(m價比_.group('D')))
+            T.行.append(f't0 比較({y價_}, {p乙_}, {單_}, 差 {k差_})' if m價比_.group('向') == 'more' else f't0 比較({p乙_}, {y價_}, {單_}, 差 {k差_})')
+            T.價[_價名(T, m價比_.group('X'))] = y價_
+            T.價比讀了 = getattr(T, '價比讀了', 0) + 1
+            _枝('交易', '價格·跟另一個價格比（單價是未知數）')
+        return
+    s = re.sub('^((?!(?:She|He|They|It|We|You)\\b)[A-Z][a-z]+) (?:then|also|later|next|finally|soon|afterwards|subsequently) (?=[a-z]+(?:s|ed|t|ve|de|ld|ok|ought|ound|ave|ot)\\b)', '\\1 ', s)
+    m合_ = re.match('^(?P<L>[A-Z][a-z]+(?: [A-Z][a-z]+)?(?:, [A-Z][a-z]+(?: [A-Z][a-z]+)?)*,? and [A-Z][a-z]+(?: [A-Z][a-z]+)?) (?:have|had|own|owned|hold|held) (?P<頭>a total of |a combined total of |a combined )?(?P<N>\\d[\\d,]*) (?P<X>[a-z][a-z \\-]*?)(?P<尾> in total| altogether| together| combined| in all| between them)?\\.?$', s)
+    if m合_ and (m合_.group('頭') or m合_.group('尾')):
+        名合_ = [x_.strip() for x_ in re.split(',? and |, ', m合_.group('L')) if x_.strip()]
+        o合_, on合_ = T.物(m合_.group('X'))
+        格合_ = []
+        for 名_ in 名合_:
+            e合_ = T.體(名_)
+            T.記持(on合_, e合_)
+            格合_.append(f'{e合_}.{o合_}')
+        T.行.append(f"t0 加總({T.新(Z._數(m合_.group('N')))}, " + ', '.join(格合_) + ')')
+        _枝('量', '合計的事實（幾個人加起來有 N）')
+        return
     s = re.sub('^(.+?) (?:is|are|was|were) left with (\\d)', '\\1 has \\2', s)
     s = re.sub('^((?:[A-Z][a-z]+|He|She|They) (?:now |still )?(?:has|have|had) (?:only )?\\d[\\d,.]* [a-z][a-z \\-]*?) (?:left|remaining|left over)\\.?$', '\\1.', s)
     if '$' in s:
@@ -305,6 +433,25 @@ def _寫(T, s):
             T.行.append(f't0 量({e_}, {o_}, {y_})')
             T.記持(on_, e_)
             _枝('量', '有、但沒說多少（寫成未知數）')
+            return
+        m全_ = re.match('^(?:All(?: of)? (?:the |of the )?|The entire |The whole )(?P<O>[a-z][a-z ]*?) (?:from|in|inside) (?:the |a |an )?(?P<A>[a-z]+(?: [a-z]+)?) (?:is|are|was|were|gets?|got) (?:then )?(?:poured|moved|transferred|emptied|put|placed|dumped|tipped|added|combined) (?:into|to|in|onto|with) (?:the |a |an )?(?P<B>[a-z]+(?: [a-z]+)?)\\b', s) or re.match('^(?:[A-Z][a-z]+|He|She|They) (?:then )?(?:pours?|poured|moves?|moved|transfers?|transferred|empties|emptied|puts?|dumps?|dumped|tips?|tipped) (?:all(?: of)? (?:the )?|the entire |the whole )(?P<O>[a-z][a-z ]*?) (?:from|in|inside) (?:the |a |an )?(?P<A>[a-z]+(?: [a-z]+)?) (?:into|to|in|onto) (?:the |a |an )?(?P<B>[a-z]+(?: [a-z]+)?)\\b', s)
+        if m全_:
+            甲_ = T.名.get(m全_.group('A').lower()) or T.名.get(m全_.group('A').lower().split()[-1])
+            乙_ = T.名.get(m全_.group('B').lower()) or T.名.get(m全_.group('B').lower().split()[0])
+            頭全_ = m全_.group('O').split()[-1]
+            候全_ = [k_ for k_, hs_ in T.持.items() if 甲_ and 甲_[0] in hs_ and (k_ == m全_.group('O') or 頭全_ in k_.split() or 頭全_.rstrip('s') in k_.split())]
+            if not 甲_ or not 乙_ or len(候全_) != 1 or (甲_[0] == 乙_[0]):
+                raise Z.放棄('全部移過去：來源或目的不在帳上：' + s[:50])
+            on全_ = 候全_[0]
+            o全_ = T.名['物:' + on全_][0]
+            y全_ = T.新()
+            前全_ = T.t
+            T.t += 1
+            T.行.append(f'量 {y全_} = ?')
+            T.行.append(f't{T.t} 比較({甲_[0]}.{o全_}@t{前全_}, {y全_}, {o全_}, 倍 1)')
+            _寫搬(T, 甲_[0], 乙_[0], o全_, y全_)
+            T.記持(on全_, 乙_[0])
+            _枝('事件', '全部移過去（整格搬到另一個容器）')
             return
         if re.search('\\b(?:some|several|a few|many|a lot of|lots of|a number of|an unknown number of|a bunch of|a handful of|numerous|plenty of|a bit of|a little)\\b(?! (?:time|times|day|days|years?|people say|of the time)\\b)', 低) and (not re.match('^(?:there (?:is|are|was|were) |it (?:is|was) )?(?:some|many) (?:people|friends|kids|children|students) (?:think|say|believe|like)\\b', 低)):
             片們_ = [p_.strip() for p_ in re.split(',\\s*(?:and )?| and (?=some\\b|many\\b|several\\b)', 低.rstrip('.')) if p_.strip()]
@@ -519,8 +666,20 @@ def _寫(T, s):
                 新格.append(g)
                 i += 1
             if 賣句:
+                for g in 新格:
+                    if g.get('_買') is not None and g['類'] == '量' and g['物'] and T.每 and (e_ not in T.持.get(Z._物(g['物']), [])):
+                        _每乘2(T, Z._物(g['物']))
                 留 = []
                 for g in 新格:
+                    唯一_ = T.持.get(Z._物(g['物']), []) if g.get('_買') is not None and g['類'] == '量' and g['物'] else []
+                    if len(唯一_) == 1 and 唯一_[0] != e_ and any((val == (唯一_[0], '位置') for val in T.名.values())):
+                        o1_, _on1 = T.物(g['物'])
+                        T.t += 1
+                        x1_ = T.新(Z._數(g['值']))
+                        _寫搬(T, 唯一_[0], '外', o1_, x1_)
+                        T.買.append(dict(g['_買'], on=Z._物(g['物']), n=x1_.split('=')[0]))
+                        _枝('交易', '賣·賣的是唯一放著這個東西的地方的')
+                        continue
                     if g.get('_買') is not None and g['類'] == '量' and g['物'] and (e_ not in T.持.get(Z._物(g['物']), [])):
                         _枝('交易', '賣·沒有存貨帳→賣出帳')
                         o_, on_ = T.物('sold ' + g['物'])
@@ -615,8 +774,16 @@ def _寫(T, s):
             e = None
         if g['類'] == '分':
             方 = Z._方向(動原)
-            if 方 not in ('+', '-') and getattr(T, '問剩', False) and (動原 not in Z._不定向):
+            if 方 not in ('+', '-') and 問剩定方向 and getattr(T, '問剩', False) and (動原 not in Z._不定向):
                 方 = '-'
+            if 方 not in ('+', '-') and 動原 not in Z._不定向 and re.search("\\b(?:to|into|onto) (?:the |a |an |his |her |their |its |one |another |[a-z]+'s )?[a-z]+", s):
+                方 = '-'
+                _枝('分數事件', '有去處的動作')
+            if 方 not in ('+', '-'):
+                m小_ = re.search('\\b(?:get|gets|got|step|steps|stepped|climb|climbs|climbed|walk|walks|walked|go|goes|went|come|comes|came|move|moves|moved|hop|hops|hopped|run|runs|ran|fly|flies|flew|drive|drives|drove) (off|out|away|on|in|aboard)\\b', s.lower())
+                if m小_:
+                    方 = '-' if m小_.group(1) in ('off', 'out', 'away') else '+'
+                    _枝('分數事件', '方向看小品（get off／get on）')
             if 方 not in ('+', '-'):
                 raise Z.放棄('分數事件的動詞方向不知：' + 動原)
             Rn = g['R']
@@ -626,6 +793,8 @@ def _寫(T, s):
                 if not T.末物:
                     raise Z.放棄('分數指代沒有前文的物')
                 o, on = T.物(T.末物)
+            elif Rn in ('money', 'savings', 'cash', 'allowance', 'earnings', 'paycheck', 'salary') and any((k_.split()[-1] == 'dollar' for k_ in T.持)):
+                o, on = T.物('dollar')
             else:
                 o, on = T.物(Rn)
             持 = T.持.get(on, [])
@@ -638,7 +807,7 @@ def _寫(T, s):
             T.t += 1
             _枝('分數事件', '失去幾分之幾' if 方 == '-' else '得到幾分之幾')
             T.行.append(f"t{T.t} 比較({主體}.{o}@t{前}, {y}, {o}, 倍 {1 / g['f']})")
-            T.行.append(f't{T.t} ' + (f'移轉({主體} -> 外, {o}, {y})' if 方 == '-' else f'移轉(外 -> {主體}, {o}, {y})'))
+            _寫搬(T, 主體 if 方 == '-' else '外', '外' if 方 == '-' else 主體, o, y)
             continue
         if not g['物'] and (not g['值'].startswith('$')):
             if not T.末物 or 舊頂替 is False:
@@ -685,6 +854,27 @@ def _寫(T, s):
             if 動原 not in _狀態動:
                 參 = getattr(T, '事', {}).get((b, 動原))
                 if not 參 or 參['on'].split()[-1] != on.split()[-1]:
+                    自 = getattr(T, '事', {}).get((e, 動原))
+                    if 自 and 自['on'].split()[-1] == on.split()[-1] and (g['型'] == '差') and (not any((re.search('移[轉動]\\((?:外 -> ' + re.escape(b) + '|' + re.escape(b) + ' -> )', L_) for L_ in T.行))):
+                        _枝('比較', '事件量比較·對照的人還沒有事件（反過來建）')
+                        y反_ = T.新()
+                        T.行.append(f'量 {y反_} = ?')
+                        T.t += 1
+                        k反_ = T.新(Z._數(g['值']))
+                        if g['向'] == 'more':
+                            T.行.append(f"t{T.t} 比較({自['變']}, {y反_}, {自['o']}, 差 {k反_})")
+                        else:
+                            T.行.append(f"t{T.t} 比較({y反_}, {自['變']}, {自['o']}, 差 {k反_})")
+                        T.行.append(f"t{T.t} {自['移']}({b} -> 外, {自['o']}, {y反_})" if 自['方'] == '-' else f"t{T.t} {自['移']}(外 -> {b}, {自['o']}, {y反_})")
+                        T.記持(自['on'], b)
+                        T.事[b, 動原] = dict(自, 變=y反_, 誰=b, 主體=b, 反=True)
+                        if not hasattr(T, '事列'):
+                            T.事列 = {}
+                        T.事列.setdefault((b, 動原, 自['on']), []).append((y反_, 自['方']))
+                        if not hasattr(T, '事數'):
+                            T.事數 = {}
+                        T.事數[b, 動原, 自['on']] = T.事數.get((b, 動原, 自['on']), 0) + 1
+                        continue
                     raise Z.放棄('事件比較找不到對照的事件：' + 動原)
                 _事比(T, e, 動原, 參, g)
                 continue
@@ -742,6 +932,14 @@ def _寫(T, s):
             if 方 is None and 動原 in _活動動:
                 方 = '+'
             if 方 is None:
+                m流_ = re.search('\\b(?:flows?|flowed|drains?|drained|leaks?|leaked|runs?|ran|pours?|poured|pumps?|pumped|drips?|dripped|escapes?|escaped) (out|away|off|in|into)\\b', s.lower())
+                持流_ = T.持.get(on, [])
+                if m流_ and (e in 持流_ or len(持流_) == 1):
+                    方 = '-' if m流_.group(1) in ('out', 'away', 'off') else '+'
+                    if e not in 持流_:
+                        e = 持流_[0]
+                    _枝('率', '流進／流出（方向看小品，帳主是裝著它的容器）')
+            if 方 is None:
                 raise Z.放棄('率的動詞方向不知：' + 動原)
             _枝('率', '每單位時間／每個')
             r = {'主': e, '物': o, '物名': on, '值': v, 'U': g['每'], '方': 方, '用': False, '單': bool(re.search('\\bin (?:a|an|one) (?:day|week|month|year|hour|minute)\\b', s))}
@@ -782,6 +980,14 @@ def _寫(T, s):
             方 = '+'
         elif 動原 in ('bring', 'carry', 'take') and e in T.持.get(on, []) and re.search('\\b(?:to|into) (?:the |a |an |his |her |their )?[a-z]+', s.lower()) and (not re.search('\\b(?:more|another|extra|additional|home)\\b', s.lower())) and (not g.get('受')):
             raise Z.放棄('帶去某處：他本來就有這個東西，帶過去不知道是多了還是只是拿著')
+        m自處_ = re.search('\\bfrom (?:the |his |her |their |my )?([a-z]+(?: [a-z]+)?)\\b', s.lower())
+        if m自處_ and 方 == '+' and (not g.get('受')):
+            處鍵_ = next((k_ for k_ in (m自處_.group(1), m自處_.group(1).split()[-1], m自處_.group(1).split()[0]) if getattr(T, '處屬', {}).get(k_) == e), None)
+            if 處鍵_ and e in T.持.get(on, []):
+                方 = '-'
+                _枝('事件', '從自己的地方拿走（那裡少了）')
+        if 動原 in ('take', 'grab', 'steal', 'borrow', 'snatch', 'swipe') and 方 == '+' and (not m自處_) and (not g.get('受')) and (not g.get('源')) and (not re.search('\\b(?:more|another|additional|extra|new)\\b', s.lower())) and any((h_ != e for k_, hs_ in T.持.items() if k_.split()[-1:] == on.split()[-1:] and k_ not in getattr(T, '活', {}) for h_ in hs_)) and any((re.match('^t\\d+ 量\\(' + re.escape(e) + ', ', L_) for L_ in T.行)):
+            raise Z.放棄('拿走：沒說從哪裡拿，別人也有這樣東西：' + s[:50])
         if not T.持.get(on) and T.每 and (動原 in _活動動 or 動原 in ('take', 'remove', 'pick', 'pull', 'sell', 'give', 'use', 'eat', 'lose', 'move', 'donate', 'send')):
             _每乘2(T, on)
         if 動原 in ('eat', 'drink', 'use', 'chew', 'consume', 'burn') and T.持.get(on):
@@ -805,12 +1011,19 @@ def _寫(T, s):
                 方 = '+'
             else:
                 raise Z.放棄('錢的方向不知：' + 動原)
-        if 方 not in ('+', '-') and getattr(T, '問剩', False) and (動原 not in Z._不定向):
+        if 方 not in ('+', '-') and 問剩定方向 and getattr(T, '問剩', False) and (動原 not in Z._不定向):
             方 = '-'
         if 方 not in ('+', '-') and (動原 in getattr(T, '問詞', ()) or 動字.split()[-1] in getattr(T, '問詞', ())) and (not g.get('受')) and (not g.get('源')):
             方 = '+'
             T.累計 = getattr(T, '累計', 0) + 1
             _枝('事件', '累計（問句用同一個動詞）')
+        if 方 not in ('+', '-') and 動原 not in Z._不定向 and (動原 not in _活動動):
+            後_ = s[s.find(動字) + len(動字):] if 動字 in s else ''
+            if g.get('受') or re.search("\\b(?:to|into|onto) (?:the |a |an |his |her |their |its |one |another |[a-z]+'s )?[a-z]+", 後_):
+                方 = '-'
+                _枝('事件', '有去處的動作（V N to 某人某處）')
+            elif re.search('\\bout\\b', 後_):
+                方 = '-'
         if 方 not in ('+', '-'):
             raise Z.放棄('動詞方向不知：' + 動原)
         對 = None
@@ -878,7 +1091,7 @@ def _寫(T, s):
         if 對 and g.get('受') and (方 == '-') and (e not in 持) and (not 堆) and (對 != e) and (not 同頭有帳_ and (not getattr(T, '有不定量', False)) or (not re.match('^[A-Z][a-z]+$', 主 or '') and 持)):
             主體_收 = 對
             x收_ = T.新(v)
-            T.行.append(f"t{T.t} {('移動' if any((val == (主體_收, '位置') for val in T.名.values())) else '移轉')}(外 -> {主體_收}, {o}, {x收_})")
+            _寫搬(T, '外', 主體_收, o, x收_)
             T.記持(on, 主體_收)
             if not hasattr(T, '事數'):
                 T.事數 = {}
@@ -894,6 +1107,10 @@ def _寫(T, s):
             continue
         if not 堆 and (not 對) and (e not in 持) and 持 and (方 == '-') and (動原 in ('give', 'send', 'lend', 'hand', 'pass', 'donate', 'share', 'offer', 'pay', 'owe')):
             raise Z.放棄('給東西的人自己沒有這個東西的帳（不能拿別人的帳來扣）：' + 動原)
+        if g.get('源處') and g.get('去處') and (g.get('去處介') in ('to', 'onto')) and (not 對):
+            kb0_ = re.sub('^(?:of )?(?:the|a|an|his|her|their) ', '', g['去處'].lower())
+            if not (kb0_ in T.名 and T.名[kb0_][0] in 持):
+                g.pop('去處')
         if g.get('源處') and g.get('去處') and (not 對):
             ka_, kb_ = (re.sub('^(?:of )?(?:the|a|an|his|her|their) ', '', g[x].lower()) for x in ('源處', '去處'))
             if ka_ in T.名 and kb_ in T.名 and (T.名[ka_][0] in 持) and (T.名[kb_][0] in 持) and (T.名[ka_][0] != T.名[kb_][0]):
@@ -901,15 +1118,18 @@ def _寫(T, s):
                 位們_ = {val[0] for val in T.名.values() if val[1] == '位置'}
                 T.t += 1
                 x_ = T.新(v)
-                if (a_ in 位們_) == (b_ in 位們_):
-                    T.行.append(f"t{T.t} {('移動' if a_ in 位們_ else '移轉')}({a_} -> {b_}, {o}, {x_})")
-                else:
-                    變_ = x_.split('=')[0]
-                    T.行.append(f"t{T.t} {('移動' if a_ in 位們_ else '移轉')}({a_} -> 外, {o}, {x_})")
-                    T.行.append(f"t{T.t} {('移動' if b_ in 位們_ else '移轉')}(外 -> {b_}, {o}, {變_})")
+                _寫搬(T, a_, b_, o, x_)
                 _枝('事件', '從 A 搬到 B（兩端都有帳）')
                 continue
             raise Z.放棄('從哪裡搬到哪裡：兩端要都有這個東西的帳')
+        if g.get('源處') and (not g.get('去處')) and (not g.get('受')) and (e in 持) and (動原 in ('take', 'remove', 'pick', 'pull', 'grab', 'collect', 'get', 'borrow', 'fetch', 'bring')):
+            ka2_ = re.sub('^(?:of )?(?:the|a|an|his|her|their) ', '', g['源處'].lower())
+            if ka2_ in T.名 and T.名[ka2_][1] == '位置' and (T.名[ka2_][0] in 持) and (T.名[ka2_][0] != e) and (getattr(T, '處屬', {}).get(ka2_) != e):
+                T.t += 1
+                x2_ = T.新(v)
+                _寫搬(T, T.名[ka2_][0], e, o, x2_)
+                _枝('事件', '從別的地方拿到自己這裡（那裡少、這裡多）')
+                continue
         源是人_ = bool(g.get('源處')) and _主類.判('The ' + re.sub('^(?:of )?(?:the|a|an|his|her|their) ', '', g['源處'].lower()))['類'] == '人'
         if g.get('源處') and (not 源是人_) and (not g.get('去處')) and (not 對 or 對 in 持) and (not g.get('受')) and (not g.get('源')) and (not 堆) and (e not in 持) and 持 and (動原 in ('take', 'remove', 'pick', 'pull', 'grab', 'collect', 'draw', 'borrow', 'lift', 'scoop', 'unload', 'empty', 'get')):
             ka_ = re.sub('^(?:of )?(?:the|a|an|his|her|their) ', '', g['源處'].lower())
@@ -918,12 +1138,12 @@ def _寫(T, s):
             if 源_ is None:
                 raise Z.放棄('從某處拿走：不知道是哪個帳少了')
             T.t += 1
-            T.行.append(f"t{T.t} {('移動' if 源_ in 位們_ else '移轉')}({源_} -> 外, {o}, {T.新(v)})")
-            _枝('事件', '從某處拿走（那個地方少）')
+            _寫搬(T, 源_, 對 if 對 and 對 in 持 and (對 != 源_) else '外', o, T.新(v))
+            _枝('事件', '從某處拿走（那個地方少）' + ('·去處有帳（那裡多）' if 對 and 對 in 持 and (對 != 源_) else ''))
             continue
         if 動原 in ('buy', 'purchase', 'take', 'order') and (not 對) and (not 堆) and (e not in 持) and (len(持) == 1) and re.match('^(?:The |A |An |Some |Several |Many |\\d+ )?(?:customers?|buyers?|shoppers?|clients?|visitors?|guests?|people|students?|children|kids)$', (主 or '').strip(), flags=re.I):
             位們_ = {val[0] for val in T.名.values() if val[1] == '位置'}
-            T.行.append(f"t{T.t} {('移動' if 持[0] in 位們_ else '移轉')}({持[0]} -> 外, {o}, {T.新(v)})")
+            _寫搬(T, 持[0], '外', o, T.新(v))
             _枝('事件', '顧客從唯一的持有者買走')
             continue
         主體 = 堆 if 堆 else e if e in 持 or not 持 or 對 else 堆持[0] if len(堆持) == 1 else e
@@ -942,21 +1162,24 @@ def _寫(T, s):
                 主體 = T.名[kk][0]
         if 主體 not in 持 and len(堆持) >= 2 and (not 對) and (not (方 == '+' and 主體 == e and any((val == (e, '人') for val in T.名.values())))):
             raise Z.放棄('事件的主體不是持有者，而且有好幾個持有者')
+        if 方 == '+' and 對 and g.get('源') and (not re.search("'s?$|s'$", str(g.get('源')).strip())) and any((val == (對, '人') for val in T.名.values())) and (not any((對 in hs_ for k_, hs_ in T.持.items() if k_.split()[-1:] == on.split()[-1:]))):
+            對 = None
         移 = '移動' if any((val == (主體, '位置') or (對 and val == (對, '位置')) for val in T.名.values())) else '移轉'
         _細 = '·買' if 動原 in _買動 else '·收到／撿到' if 動原 in ('receive', 'win', 'find', 'collect', 'pick', 'catch', 'earn', 'gather', 'take', 'borrow', 'inherit') else '·做出來' if 動原 in ('make', 'bake', 'build', 'produce', 'grow', 'plant', 'write', 'draw', 'cook', 'create', 'sew', 'knit', 'paint', 'print', 'lay') else '·加進去' if 動原 in ('add', 'put', 'place', 'pour', 'bring', 'join', 'arrive', 'enter', 'come', 'board') else '·其他動詞'
         if 動原 in _買動 and 方 == '+' and (not g.get('受')) and (not g.get('源')):
             _枝('交易', '買·東西進帳')
         else:
             _枝('事件', ('給人' if g.get('受') else '從人得到' if g.get('源') else '失去' if 方 == '-' else '活動量（做了多少）' if on in getattr(T, '活', {}) else '得到' + _細) + ('·地點' if 移 == '移動' else ''))
+        反前_ = getattr(T, '事', {}).get((e, 動原))
+        if 反前_ and 反前_.get('反') and (反前_['on'].split()[-1:] == on.split()[-1:]) and (方 == 反前_['方']) and (not 對) and (not g.get('受')):
+            T.t += 1
+            T.行.append(f"t{T.t} 比較({反前_['變']}, {T.新(v)}, {o}, 倍 1)")
+            反前_['反'] = False
+            _枝('事件', '同一件事的數字（前面是由比較定的未知數）')
+            continue
         x = T.新(v)
         位們 = {val[0] for val in T.名.values() if val[1] == '位置'}
-        if 對 and (主體 in 位們) != (對 in 位們):
-            出, 入 = (主體, 對) if 方 == '-' else (對, 主體)
-            變名 = x.split('=')[0]
-            T.行.append(f"t{T.t} {('移動' if 出 in 位們 else '移轉')}({出} -> 外, {o}, {x})")
-            T.行.append(f"t{T.t} {('移動' if 入 in 位們 else '移轉')}(外 -> {入}, {o}, {變名})")
-        else:
-            T.行.append(f"t{T.t} {移}({主體} -> {對 or '外'}, {o}, {x})" if 方 == '-' else f"t{T.t} {移}({對 or '外'} -> {主體}, {o}, {x})")
+        _寫搬(T, 主體 if 方 == '-' else 對 or '外', 對 or '外' if 方 == '-' else 主體, o, x)
         if not hasattr(T, '事'):
             T.事 = {}
         if g.get('_買'):
@@ -989,7 +1212,7 @@ def _每乘2(T, on, 只=None):
             for h in list(T.持[鍵[0]]):
                 if e.get('限') and h != e['限'] or (只 and h not in 只 and (not e.get('限'))):
                     continue
-                T.行.append(f"t{T.t} 重複({h}.{ak}@t{T.t - 1}, 移轉(外 -> {h}, {ok}, {T.新(e['N'])}))")
+                T.行.append(f"t{T.t} 重複({h}.{ak}@t{T.t - 1}, 移轉(外 -> {h}, {ok}, {(e['N'] if isinstance(e['N'], str) else T.新(e['N']))}))")
                 T.記持(on2, h)
                 寫了 = True
             if not 寫了:
@@ -1160,7 +1383,7 @@ def _屬性0(T, s):
 第二讀 = False
 舊指代 = False
 舊頂替 = False
-點名通報 = '過去事件'
+點名通報 = '全部'
 通報記 = []
 追蹤 = None
 追蹤帳 = None
@@ -1437,7 +1660,7 @@ def _出買(T, 花費, 向='花'):
                 raise Z.放棄('買的東西不知道價錢：' + b['on'])
             y = T.新()
             T.行.append(f'量 {y} = ?')
-            T.行.append(f"t{T.t} 比較({y}, {b['n']}, {o花}, 倍 {T.新(p)})")
+            T.行.append(f"t{T.t} 比較({y}, {b['n']}, {o花}, 倍 {(p if isinstance(p, str) else T.新(p))})")
             T.價用 = True
         T.行.append(f"t{T.t} 移轉(外 -> {b['e']}, {o花}, {y})" if 花費 or 向 == '賺' else f"t{T.t} 移轉({b['e']} -> 外, {o花}, {y})")
         T.記持(on花, b['e'])
@@ -1506,6 +1729,7 @@ def _寫態(T, s):
                 寫的_.append(f"未實現 {數_.replace(',', '')}")
         未實現列.extend(寫的_)
         列源.append((s, list(寫的_)))
+        列源號[len(列源) - 1] = _當前句號[0]
         T.否定態 = getattr(T, '否定態', {})
         T.否定態[s] = '差點' if m否.group('差') else '否定'
         _枝('態', '沒實現的事（' + ('差點' if m否.group('差') else '否定／決定不做') + '）：讀到、不進帳')
@@ -1780,7 +2004,7 @@ def _問2身(T, s):
                     T.行.append(f'量 {y} = ?')
                     前 = T.t
                     T.t += 1
-                    T.行.append(f"t{T.t} 比較({主_}.{ob}@t{前}, {y}, {T.物('unit')[0]}, 倍 {T.新(e['N'])})")
+                    T.行.append(f"t{T.t} 比較({主_}.{ob}@t{前}, {y}, {T.物('unit')[0]}, 倍 {(e['N'] if isinstance(e['N'], str) else T.新(e['N']))})")
                     e['用'] = True
                     _枝('換算', '問句·反方向（有 B 問做得出幾個 A）')
                     return [f'問 {y}']
@@ -2017,6 +2241,7 @@ def 造(q):
     except Exception:
         pass
     q = re.sub('\\$\\.(\\d)', '$0.\\1', q)
+    q = re.sub('(\\$\\d[\\d,.]*\\d|\\$\\d)( and |, )(\\d[\\d,.]*)( more\\b)(?! [a-z]+s\\b)', '\\1\\2$\\3\\4', q)
     q = re.sub('(?<![\\d.])\\.(\\d)', '0.\\1', q)
     q = re.sub('(\\$\\d[\\d,.]*\\d|\\$\\d)/([a-z]+)', '\\1 per \\2', q)
     q = re.sub('(?<![\\d.,$])(\\d[\\d,]*(?:\\.\\d+)?) dollars?\\b(?! (?:bills?|coins?|stores?|notes?))', '$\\1', q)
@@ -2026,6 +2251,9 @@ def 造(q):
     句 = re.split('(?<=[.?!]) (?=[A-Z$\\d])', re.sub('\\s+', ' ', q1).strip())
     del 走過[:]
     del 列源[:]
+    列源號.clear()
+    原句們[:] = list(句)
+    源狀_ = [list(句), list(range(1, len(句) + 1))]
     del 未實現列[:]
     句態記.clear()
     del 還原記[:]
@@ -2033,14 +2261,27 @@ def 造(q):
     try:
         import 省略還原 as _還u
         句, 記u_ = _還u.單位歸一(句)
+        _跟(源狀_, 句)
         if 記u_:
             還原記.extend(((r_[1], r_[2], r_) for r_ in 記u_))
             _枝('還原', '單位歸一（大單位換成小單位）')
         句, 記x_ = _還u.補說法(句)
+        _跟(源狀_, 句)
         if 記x_:
             還原記.extend(((r_[1], r_[2], r_) for r_ in 記x_))
             _枝('還原', '換個說法的事實句')
+        句, 記b_ = _還u.補倍數(句)
+        _跟(源狀_, 句)
+        if 記b_:
+            還原記.extend(((r_[1], r_[2], r_) for r_ in 記b_))
+            _枝('還原', '倍數比較的說法（收成 甲 V K as many X as 乙）')
+        句, 記a_ = _還u.補屬性(句)
+        _跟(源狀_, 句)
+        if 記a_:
+            還原記.extend(((r_[1], r_[2], r_) for r_ in 記a_))
+            _枝('還原', '個體的屬性（叫做 X 的某類／屬性比較代入／問屬性合計）')
         句, 記w_ = _還u.補修飾(句)
+        _跟(源狀_, 句)
         if 記w_:
             還原記.extend(((r_[1], r_[2], r_) for r_ in 記w_))
             _枝('還原', '後面省掉的修飾（ticket sleeves … sleeves）')
@@ -2052,7 +2293,9 @@ def 造(q):
                 _枝('還原', 'respectively（名單和數字一對一）')
             句r_ += 新r_
         句 = 句r_ + [句[-1]]
+        _跟(源狀_, 句)
         句, 記v_ = _還u.補物質(句)
+        _跟(源狀_, 句)
         if 記v_:
             還原記.extend(((r_[1], r_[2], r_) for r_ in 記v_))
             _枝('還原', '單位後面省略的物質')
@@ -2061,6 +2304,7 @@ def 造(q):
     try:
         import 省略還原 as _還q
         句, 記q_ = _還q.問句還原(句)
+        _跟(源狀_, 句)
         if 記q_:
             還原記.extend(((r_[1], r_[2], r_) for r_ in 記q_))
             _枝('還原', '問句的說法')
@@ -2087,6 +2331,7 @@ def 造(q):
                 _枝('還原', 'each（' + 記e_[0][0].split('·')[-1] + '）')
             句e_ += 新們_
         句 = 句e_ + [句[-1]]
+        _跟(源狀_, 句)
         for i_, s_ in enumerate(句[:-1]):
             s_, 記o_ = _還.補代名詞ones(s_)
             if 記o_:
@@ -2094,12 +2339,41 @@ def 造(q):
                 句[i_] = s_
                 _枝('還原', 'ones 指回名詞')
             前數_ = len(re.findall('(?<![\\w.])\\d[\\d,]*(?:\\.\\d+)?', 句[i_ - 1])) if i_ else 0
-            新t_, 記t_ = _還.補them(s_, 末物_) if 前數_ == 1 else (s_, [])
+            末them_ = 末物_
+            if 前數_ != 1 and i_ and re.search('\\d of (?:them|those|these)\\b', s_):
+                try:
+                    候t_ = _還._數名們(句[i_ - 1])
+                    頭t_ = list(dict.fromkeys((_還._單頭(h_) for _m, h_ in 候t_)))
+                    裝t_ = [a_ for a_ in 頭t_ if any((re.search('\\b' + re.escape(a_) + '(?:es|s)? of (?:[a-z\\-]+ ){0,2}' + re.escape(b_), 句[i_ - 1]) or re.search('\\b(?:in|per|to) (?:each|every|a|an|one) ' + re.escape(a_) + '\\b', 句[i_ - 1]) for b_ in 頭t_ if b_ != a_))]
+                    剩t_ = [h_ for h_ in 頭t_ if h_ not in 裝t_]
+                    if len(剩t_) == 1 and len(頭t_) >= 2:
+                        修t_, 原頭t_ = next(((m_, h_) for m_, h_ in reversed(候t_) if _還._單頭(h_) == 剩t_[0]), ([], 剩t_[0]))
+                        末them_ = {'頭': 原頭t_ if 原頭t_.endswith('s') else 原頭t_ + 's', '修': list(修t_), '尾': []}
+                        前數_ = 1
+                except Exception:
+                    pass
+            新t_, 記t_ = _還.補them(s_, 末them_) if 前數_ == 1 else (s_, [])
             if 記t_:
                 還原記.extend(((s_, 新t_, r_) for r_ in 記t_))
                 句[i_] = s_ = 新t_
                 _枝('還原', 'N of them 指回上文的名詞')
+            前末物_ = 末物_
             新_, 末物_, 記_ = _還.補物(s_, 末物_)
+            try:
+                新核_, 記核_, 核_ = _還.核補物(s_, 新_, 記_, 句[i_ - 1] if i_ else None)
+            except Exception:
+                新核_, 記核_, 核_ = (新_, 記_, [])
+            if 核_:
+                新_, 記_ = (新核_, 記核_)
+                還原記.extend(((s_, 新_, ('核補物',) + tuple(k_)) for k_ in 核_))
+                _枝('還原', '補名詞前先核（先行詞有兩個以上要有理由）')
+                try:
+                    _新2, 末物_, _記2 = _還.補物(新_, 前末物_)
+                except Exception:
+                    pass
+                if 新_ == s_ and (not 記_):
+                    記_ = [('核補物', '', '')]
+            記_ = [r_ for r_ in 記_ if r_[0] != '未補']
             if 記_:
                 句[i_] = 新_
                 還原記.extend(((s_, 新_, r_) for r_ in 記_))
@@ -2139,12 +2413,17 @@ def 造(q):
             _枝('還原', '問句省略的名詞')
     except Exception:
         _還 = None
+    _跟(源狀_, 句)
     短 = []
-    for s in 句[:-1]:
+    短源_ = []
+    for i_s, s in enumerate(句[:-1]):
         p, _說 = _拆.拆(s)
         短 += p
+        短源_ += [源狀_[1][i_s] if i_s < len(源狀_[1]) else None] * len(p)
     短2 = []
-    for s in 短:
+    短2源_ = []
+    for i_s, s in enumerate(短):
+        n短2_ = len(短2)
         try:
             片 = _再拆(s)
             for _ in range(3):
@@ -2157,6 +2436,7 @@ def 造(q):
             短2 += 片
         except Exception:
             短2.append(s)
+        短2源_ += [短源_[i_s]] * (len(短2) - n短2_)
     if 舊指代 or _還 is None:
         短 = _指代(短2)
     else:
@@ -2164,6 +2444,31 @@ def 造(q):
         if 記_:
             還原記.extend(((r_[1], r_[1], r_) for r_ in 記_))
             _枝('還原', '主詞位置的代名詞（指回前一個子句的主詞）')
+    try:
+        非人首_ = {'The', 'A', 'An', 'There', 'Each', 'Every', 'On', 'In', 'At', 'After', 'Before', 'Then', 'Later', 'If', 'When', 'It', 'They', 'He', 'She', 'We', 'All', 'Some', 'Both', 'During', 'For', 'From', 'With', 'By', 'This', 'That', 'These', 'Those', 'Now', 'Half', 'Twice', 'Together', 'How', 'What'}
+        名首們_ = []
+        for 原_ in 原句們[:-1]:
+            m首_ = re.match('^(?:(?:On|In|At|After|Before|During|Every|Each|Last|This|Then|Later|Yesterday|Today) [^,]{1,30}, )?([A-Z][a-z]+) (?!and\\b)[a-z]+', 原_)
+            if m首_ and m首_.group(1) not in 非人首_:
+                名首們_.append(m首_.group(1))
+        if len(set(名首們_)) == 1 and (not any((re.match('^' + re.escape(名首們_[0]) + '\\b', c_) for c_ in 短))):
+            for k_, c_ in enumerate(短):
+                if re.match('^(?:She|He) (?:then |also |later )?[a-z]', c_):
+                    短[k_] = 名首們_[0] + c_[c_.index(' '):]
+                    還原記.append((c_, 短[k_], ('主詞代名詞', c_, '指回原題唯一的人名（還原後主詞不見了）')))
+                    _枝('還原', '主詞代名詞指回原題唯一的人名')
+    except Exception:
+        pass
+    if _還 is not None:
+        try:
+            短所_, 問所_, 記所_ = _還.補所有格人(短, 句[-1])
+            if 記所_ and len(短所_) == len(短):
+                短 = 短所_
+                句[-1] = 問所_
+                還原記.extend(((r_[1], r_[2], r_) for r_ in 記所_))
+                _枝('還原', '所有格的人（他的朋友、她的媽媽）')
+        except Exception:
+            pass
     if _還 is not None:
         try:
             短, 記_ = _還.補比較(短)
@@ -2174,6 +2479,15 @@ def 造(q):
             if 記_:
                 還原記.extend(((r_[1], r_[1], r_) for r_ in 記_))
                 _枝('還原', '受詞位置的代名詞（指回同位置的人）')
+        except Exception:
+            pass
+        try:
+            短所_, 問所_, 記所_ = _還.補所有格人(短, 句[-1])
+            if 記所_ and len(短所_) == len(短):
+                短 = 短所_
+                句[-1] = 問所_
+                還原記.extend(((r_[1], r_[2], r_) for r_ in 記所_))
+                _枝('還原', '所有格的人（他的朋友、她的媽媽）')
         except Exception:
             pass
     T = Z.表()
@@ -2188,26 +2502,31 @@ def 造(q):
     免點名.clear()
     後加[0] = 0
     try:
-        for s in 短:
+        子狀_ = [list(短2), list(短2源_)]
+        _跟(子狀_, 短)
+        for 短位_, s in enumerate(短):
+            _當前句號[0] = 子狀_[1][短位_] if 短位_ < len(子狀_[1]) else None
             if 追蹤 is not None:
                 n0 = len(T.行)
                 b0 = 追蹤帳(T) if 追蹤帳 else None
+                存句_ = _存帳(T)
                 try:
                     _寫態(T, s)
                     追蹤.append((s, list(T.行[n0:]), b0, 追蹤帳(T) if 追蹤帳 else None, '', dict(T.名)))
                 except Exception as e_:
-                    del T.行[n0:]
+                    _還帳(T, 存句_)
                     追蹤.append((s, [], None, None, str(e_)[:60] or repr(e_)[:60], dict(T.名)))
                 continue
             if 模式 == '全放':
                 n0, t0_ = (len(T.行), T.t)
+                存句_ = _存帳(T)
                 try:
                     _寫態(T, s)
                 except Z.放棄 as e:
-                    del T.行[n0:]
+                    _還帳(T, 存句_)
                     放過記.append('跳句:' + re.sub('[：（].*', '', str(e)))
                 except Exception:
-                    del T.行[n0:]
+                    _還帳(T, 存句_)
                     放過記.append('跳句:例外')
             else:
                 n0_ = len(T.行)
@@ -2215,6 +2534,7 @@ def 造(q):
                     _寫態(T, s)
                 finally:
                     列源.append((s, list(T.行[n0_:])))
+                    列源號[len(列源) - 1] = _當前句號[0]
                     try:
                         句態記[s] = getattr(T, '否定態', {}).get(s) or ('預期' if any((L_ in (getattr(T, '預期列', None) or []) for L_ in T.行[n0_:])) else 句態(s))
                     except Exception:
@@ -2244,6 +2564,31 @@ def 造(q):
                 T.買 = [b_ for b_ in T.買 if not b_.get('預期')]
             _枝('態', '問現在／過去：預期事件不算')
         全文_ = ' '.join(句)
+        for c_ in 短:
+            if re.search('\\b(?:to|from|with|for) (?:him|her)(?:[.,;]|$| (?:and|or|in|on|at|as|than|now|today|back|every|each|per|after|before|so|too|again)\\b)', c_):
+                _守('受詞代名詞指不回去（不知道是誰）', c_[:50])
+            if re.search('\\b(?:[Hh]is|[Hh]er|[Tt]heir) ' + _還._關係修 + _還._關係人 + "\\b(?!'s)", c_) if _還 is not None else False:
+                _守('所有格的人不知道是誰的（前面有兩個以上的人）', c_[:50])
+            if re.search('(?<![\\w$.])\\d[\\d,]* of (?:them|those|these)(?:[.,;]|$| (?!(?:[a-z]+s)\\b))', c_):
+                _守('N of them 指不回去（前面有兩種以上的東西）', c_[:50])
+        try:
+            名物_ = {v_[0]: k_[2:] for k_, v_ in T.名.items() if k_.startswith('物:')}
+            量_ = {}
+            for L_ in T.行:
+                m量_ = re.match('^t0 量\\((\\S+?), (物\\d+), x\\d+=(\\d+(?:\\.\\d+)?)\\)', L_)
+                if m量_:
+                    量_[m量_.group(1), 名物_.get(m量_.group(2), '')] = Fraction(m量_.group(3))
+            for (e_, n_), H_ in list(量_.items()):
+                if ' ' in n_ or not n_:
+                    continue
+                那_ = T.名.get('那裡', (None,))[0]
+                部_ = [v_ for (e2_, n2_), v_ in 量_.items() if (e2_ == e_ or 那_ in (e2_, e_)) and n2_ != n_ and (n2_.split()[-1] == n_)]
+                if len(部_) >= 2 and sum(部_) > H_:
+                    _守('部分加起來比整體多（條件對不上）', f'{n_}：{H_} 對 {sum(部_)}')
+        except Z.放棄:
+            raise
+        except Exception:
+            pass
         if re.search('\\b\\d[\\d.,]* times (?:more|as many more)\\b', 全文_):
             _守('N times more：有兩種讀法（×N 或 ×(N+1)）')
         if re.search('\\b(?:weekdays?|weekends?)\\b', 全文_) and (T.率 or any(('重複(' in L for L in T.行))):
@@ -2251,7 +2596,7 @@ def 造(q):
         for i_, s_ in enumerate(句[:-1]):
             if not re.search('\\d', s_) and re.search('\\b(?:back|again|return(?:s|ed)?|refund(?:s|ed)?|split(?:s)?|share(?:s|d)?|another|except|both ways|round trip|each way)\\b', s_):
                 _守('沒有數字但會改變數量的句子沒讀到', s_[:50])
-        if re.search('\\bcosts? \\$\\d[\\d.,]* (?:more|less) than\\b|\\bis \\$\\d[\\d.,]* (?:more expensive|cheaper|more|less) than\\b', 全文_):
+        if re.search('\\bcosts? \\$\\d[\\d.,]* (?:more|less) than\\b|\\bis \\$\\d[\\d.,]* (?:more expensive|cheaper|more|less) than\\b', 全文_) and len(re.findall('\\bcosts? \\$\\d[\\d.,]* (?:more|less) than\\b|\\bis \\$\\d[\\d.,]* (?:more expensive|cheaper|more|less) than\\b', 全文_)) != getattr(T, '價比讀了', 0):
             _守('價格跟價格比（costs $N more than …）：這版還不會讀')
         if re.search('\\bleaving \\d[\\d,.]* ', 全文_):
             _守('leaving N：是做完之後剩下的狀態，這版沒讀')
@@ -2270,6 +2615,8 @@ def 造(q):
                 if not _在帳(n_):
                     _守('題目裡的金額沒被讀進表裡', '$' + n_)
         for k_ in getattr(T, '價', {}) or {}:
+            if k_ in getattr(T, '價被比', ()):
+                continue
             買名_ = [str(b_.get('on', '')) for b_ in getattr(T, '買', []) or []]
             if 買名_ and k_ in ('that', 'which', 'it', 'this', 'one', 'each') or (買名_ and (not any((k_ == o_ or k_.split()[-1] == o_.split()[-1] for o_ in 買名_ if o_))) and (not re.search('\\b' + re.escape(k_.split()[-1]) + 's?\\b', 句[-1].lower()))):
                 _守('有價格沒有對應的購買（也沒被問到）', k_)
