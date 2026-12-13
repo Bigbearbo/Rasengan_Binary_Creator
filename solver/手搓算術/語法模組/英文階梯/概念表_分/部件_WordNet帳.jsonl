@@ -1,0 +1,129 @@
+{"詞": "accelerator", "整體": ["airplane", "car", "plane"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "arc", "整體": ["circle"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "arm", "整體": ["body", "chair", "octopus", "person", "robot", "starfish"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "back", "整體": ["chair"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "ball", "整體": ["hand"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "base", "整體": ["box", "lamp"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "bay", "整體": ["ship"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "beak", "整體": ["bird"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "beard", "整體": ["face"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "bedstead", "整體": ["bed"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "binding", "整體": ["book"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "blade", "整體": ["knife"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "branch", "整體": ["tree"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "breast", "整體": ["chicken"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "brow", "整體": ["face"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "buffer", "整體": ["car"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "car door", "整體": ["car"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "cartwheel", "整體": ["cart"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "cavity", "整體": ["body"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "ceiling", "整體": ["room"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "chain", "整體": ["bicycle", "bike"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "cheek", "整體": ["face"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "chin", "整體": ["face"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "circulatory system", "整體": ["body"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "classroom", "整體": ["school"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "coattail", "整體": ["coat"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "corner", "整體": ["box", "building", "cube", "rectangle", "room", "square", "table", "triangle"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "court", "整體": ["building"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "crown", "整體": ["tree"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "deck", "整體": ["ship"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "door", "整體": ["car", "house", "room", "truck"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "drawer", "整體": ["desk"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "ear", "整體": ["cat", "dog", "person", "rabbit"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "edge", "整體": ["box", "cube", "triangle"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "elevator", "整體": ["building"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "eye", "整體": ["cat", "dog", "face", "person", "robot", "spider"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "eyebrow", "整體": ["face"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "face", "整體": ["animal", "clock", "person"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "farmhouse", "整體": ["farm"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "feather", "整體": ["bird"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "feature", "整體": ["face"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "fender", "整體": ["car"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "finger", "整體": ["hand", "robot"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "flag", "整體": ["dog"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "floor", "整體": ["building", "room"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "floorboard", "整體": ["car"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "flower", "整體": ["plant"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "funnel", "整體": ["ship"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "grille", "整體": ["car"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "hand", "整體": ["clock", "person", "robot"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "handle", "整體": ["cart", "umbrella"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "handlebar", "整體": ["bicycle", "bike"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "head", "整體": ["animal", "body"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "heel", "整體": ["foot"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "helm", "整體": ["ship"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "hood", "整體": ["airplane", "car", "plane", "plant"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "horseback", "整體": ["horse"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "hour hand", "整體": ["clock"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "human body", "整體": ["person"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "inch", "整體": ["foot"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "jaw", "整體": ["face"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "jowl", "整體": ["face"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "leaf", "整體": ["flower", "plant", "tree"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "leg", "整體": ["bed", "bird", "body", "cat", "chair", "desk", "dog", "insect", "person", "spider", "table"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "library", "整體": ["house"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "lid", "整體": ["box"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "limb", "整體": ["tree"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "lobe", "整體": ["leaf"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "lock", "整體": ["door"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "loft", "整體": ["house"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "log", "整體": ["ship"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "minute hand", "整體": ["clock"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "mouth", "整體": ["bottle", "face"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "movement", "整體": ["clock"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "mudguard", "整體": ["bicycle", "bike", "motorcycle"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "neck", "整體": ["body"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "nervous system", "整體": ["body"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "nose", "整體": ["face"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "oyster", "整體": ["bird"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "page", "整體": ["book"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "palm", "整體": ["hand"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "pane", "整體": ["window"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "personality", "整體": ["person"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "petal", "整體": ["flower"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "point", "整體": ["knife", "pencil", "star", "triangle"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "poll", "整體": ["cow", "horse"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "porch", "整體": ["house"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "pork", "整體": ["pig"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "rear window", "整體": ["car"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "reverse", "整體": ["car"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "rib", "整體": ["umbrella"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "roof", "整體": ["building", "bus", "car", "truck"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "room", "整體": ["building"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "running board", "整體": ["car"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "sash", "整體": ["window"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "seat", "整體": ["bicycle", "bike", "bus", "car", "chair"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "shaft", "整體": ["building"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "sheet", "整體": ["ship"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "shelf", "整體": ["cabinet"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "shirtfront", "整體": ["shirt"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "shirtsleeve", "整體": ["shirt"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "side", "整體": ["box", "cube", "hexagon", "pentagon", "rectangle", "square", "triangle"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "signature", "整體": ["book"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "sole", "整體": ["foot"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "spine", "整體": ["book"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "stairway", "整體": ["building"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "stamen", "整體": ["flower"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "stem", "整體": ["flower", "plant"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "stern", "整體": ["ship"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "study", "整體": ["house"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "stump", "整體": ["tree"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "suspension", "整體": ["car"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "tabletop", "整體": ["table"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "tail", "整體": ["bird", "cat", "dog", "fish", "plane"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "tailgate", "整體": ["truck"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "tine", "整體": ["fork"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "tire", "整體": ["bicycle", "bike", "car", "truck"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "toe", "整體": ["foot", "person"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "top", "整體": ["ship"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "torso", "整體": ["body"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "trunk", "整體": ["body", "tree"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "vertex", "整體": ["cube", "square", "triangle"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "wagon wheel", "整體": ["wagon"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "wall", "整體": ["building", "room"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "wheel", "整體": ["bicycle", "bike", "car", "cart", "tricycle", "truck", "wagon"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "window", "整體": ["building", "bus", "car", "house", "room"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}
+{"詞": "windowpane", "整體": ["window"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "windshield", "整體": ["airplane", "plane"], "來源": "WordNet part_holonyms/part_meronyms"}
+{"詞": "wing", "整體": ["airplane", "bee", "bird", "butterfly", "insect", "plane"], "來源": "WordNet part_holonyms/part_meronyms＋手補"}

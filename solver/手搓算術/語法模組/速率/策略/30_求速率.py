@@ -1,7 +1,7 @@
-"""Uniform rate relation strategy for query rate; no imports."""
-NAME = "rate_value"
+# -*- coding: utf-8 -*-
+NAME = 'rate_value'
 PRIORITY = 30
-EXAMPLES = [{"name": "dispatch_rate", "query": "rate"}]
+EXAMPLES = [{'name': 'dispatch_rate', 'query': 'rate'}]
 
 def match(query):
-    return query == "rate"
+    return query == 'rate'

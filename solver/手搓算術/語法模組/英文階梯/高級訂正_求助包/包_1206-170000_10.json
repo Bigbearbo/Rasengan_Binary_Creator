@@ -1,0 +1,29 @@
+[
+ {
+  "題號": "train-4965",
+  "卡住的句": "The first shirt costs $6 more than the second shirt",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"The first shirt costs $6 more than the second shirt.\"\n",
+  "題": "John buys 2 shirts. The first shirt costs $6 more than the second shirt. If the first shirt costs $15, how much, in dollars, did the shirts cost in total?",
+  "錯型": "模型卡改寫被擋：填不出",
+  "免費層的卡": [
+   "名: 比較差值轉加減",
+   "當: 有(L)",
+   "  L = The first <物> costs $<N> more than the second <物>.",
+   "則: L ⇒ The second <物> costs $(<N>−<N1>). The first <物> costs $<N>.",
+   "例: The first book costs $8 more than the second book. The second book costs $12. How much did both books cost? => 32",
+   "例: The first shirt costs $6 more than the second shirt. The second shirt costs $14. What is the total cost? => 34",
+   "反例: The first shirt costs $6 less than the second shirt."
+  ],
+  "免費層的失敗": {
+   "成立": true,
+   "錯": "則 L 填不出（缺槽位或算式不是整數）",
+   "命中": "[{'句型': 'L', '句': 2, '起': 0, '訖': 51, '段': 'The first shirt costs $6 more than the second shirt', '槽': {'物': 'shirt', 'N': '6'}}]"
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ }
+]

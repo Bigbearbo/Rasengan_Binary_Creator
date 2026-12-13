@@ -1,0 +1,6 @@
+{"名": "every→each", "原": "\\b([Ee])very one of\\b", "換": "\\1ach of", "依據": ""}
+{"名": "every→each(單)", "原": "\\bevery (?=[a-z]+\\b(?! \\d))", "換": "each ", "依據": ""}
+{"名": "a total of N→N", "原": "\\ba total of (?=\\$?\\d)", "換": "", "依據": ""}
+{"名": "exactly→(拿掉)", "原": "\\b(?:exactly|just) (?=\\$?\\d)", "換": "", "依據": ""}
+{"名": "How many U long→How long", "原": "\\bHow many ([a-z]+) (long|tall|wide|high|deep) (is|are|was|were) ", "換": "How \\2 \\3 ", "同單位": 1, "依據": ""}
+{"名": "How many U does X weigh→How much", "原": "\\bHow many ([a-z]+) (does|do|did) ([^?]*?) (weigh|hold|measure)\\?", "換": "How much \\2 \\3 \\4?", "同單位": 1, "依據": ""}

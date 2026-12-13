@@ -1,0 +1,12 @@
+{"概念": "比率", "詞": "比率·分數基準現帳", "細類": "節點", "上位": [], "排除": [], "條件": "分數片語 of X 的 X 指「目前剩下的那堆」→ 基準＝現帳（前面扣過的要先扣）", "例": "one-third of her remaining money／2/5 of what is left／half of the rest", "來源": "讀英文十八任 12-08（ 同構異路；weak1208-05 A1三十七 寫死清單漏 her remaining money 答 100）"}
+{"概念": "比率", "詞": "比率·分數基準原量", "細類": "節點", "上位": [], "排除": [], "條件": "X 明講是原本／起始的量 → 基準＝起點（不管前面扣過幾次）", "例": "one-fourth of the original amount", "來源": "讀英文十八任 12-08"}
+{"概念": "比率", "詞": "比率·分數基準整體", "細類": "節點", "上位": [], "排除": [], "條件": "X 是所有格＋總稱（her money／his salary）或代名詞 it／them → 沒指明；第一個分數＝起點，之後由樣板決定（多半拒）", "例": "one-fourth of her money", "來源": "讀英文十八任 12-08"}
+{"概念": "比率", "詞": "what (?:is|was|'s|has|had) (?:left|remained|remaining)", "細類": "比率·分數基準現帳", "正規": true}
+{"概念": "比率", "詞": "what (?:remains|remained|is remaining|was remaining)", "細類": "比率·分數基準現帳", "正規": true}
+{"概念": "比率", "詞": "(?:the|his|her|their|its|my|our|your) (?:remaining|rest|remainder|leftover)(?: of (?:the|his|her|their|its|my|our|your) [a-z]+| (?!of\\b|on\\b|for\\b|to\\b|in\\b|and\\b)[a-z]+)?", "細類": "比率·分數基準現帳", "正規": true}
+{"概念": "比率", "詞": "(?:the|his|her|their|its) (?:amount|money|[a-z]+) (?:left|remaining)(?: after the deductions| from (?:mon|tues|wednes|thurs|fri|satur|sun)day)?", "細類": "比率·分數基準現帳", "正規": true}
+{"概念": "比率", "詞": "(?:the|his|her|their|its) (?:original|initial|starting) (?:amount|number|total|[a-z]+)", "細類": "比率·分數基準原量", "正規": true}
+{"概念": "比率", "詞": "(?:the|his|her|their|its) (?:money|amount|total|savings|allowance|paycheck|salary|earnings|[a-z]+)", "細類": "比率·分數基準整體", "正規": true}
+{"概念": "比率", "詞": "(?:it|them|that|those|these)", "細類": "比率·分數基準整體", "正規": true}
+{"概念": "比率", "詞": "(?:the |those |these )?(?:remaining|rest|remainder|leftover|left)\\b", "細類": "比率·分數基準現帳", "正規": true, "條件": "裸 remaining／the rest（後面沒名詞）", "例": "40% of the remaining exploded", "來源": "讀英文十九任 12-08 收編 A1四十八._剩指57（連續剩餘 第三份清單）"}
+{"概念": "比率", "詞": "(?:the |those )?[a-z]+ (?:that|which|who) (?:had not|hadn't|have not|haven't|were not|weren't|did not|didn't|remain|remained|were left|are left)\\b", "細類": "比率·分數基準現帳", "正規": true, "條件": "關係子句指還沒被扣的那堆", "例": "50% of the volcanoes that hadn't already erupted", "來源": "讀英文十九任 12-08 收編 A1四十八._剩指57"}

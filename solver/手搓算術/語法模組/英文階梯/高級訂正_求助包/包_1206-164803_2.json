@@ -1,0 +1,77 @@
+[
+ {
+  "題號": "train-1263",
+  "卡住的句": "He started with 50 state quarters his parents gave him",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"He started with 50 state quarters his parents gave him.\"\n",
+  "題": "Phil has a coin collection he likes to add to.  He started with 50 state quarters his parents gave him.  Over the next year he doubled this.  The following year he collected 3 each month.  The year after that he collected 1 every third month.  The year after that he lost a quarter of them when he misplaced his collection.  How many did he have left after losing some?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 起始狀態含贈與",
+   "當: 有(L)",
+   "  L = <人> started with <N> <物> <人> gave <他/她/他們>.",
+   "則: L ⇒ <人> had <N> <物>. <人> gave <N> <物> to <人>.",
+   "例: Tom started with 30 stickers his sister gave him. He bought 10 more. How many stickers does he have now? => Tom had 30 stickers. His sister gave 30 stickers to him. He bought 10 more. How many stickers does he have now? => 40",
+   "例: Anna started with 15 books her uncle gave her. She lost 4. How many books does she have? => Anna had 15 books. Her uncle gave 15 books to her. She lost 4. How many books does she have? => 11",
+   "例: He started with 50 state quarters his parents gave him. He spent 10. How many does he have? => He had 50 state quarters. His parents gave 50 state quarters to him. He spent 10. How many does he have? => 40",
+   "反例: He started with 50 state quarters his parents gave him and then doubled them.",
+   "反例: He started with 50 quarters and then doubled them."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-1451",
+  "卡住的句": "Denny, an Instagram influencer, has 100000 followers and gets 1000 new followers every day",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"Denny, an Instagram influencer, has 100000 followers and gets 1000 new followers every day.\"\n",
+  "題": "Denny, an Instagram influencer, has 100000 followers and gets 1000 new followers every day. How many followers will he have if 20000 people unfollowed him in a year?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 拆並列動作",
+   "當: 有(L)",
+   "  L = <人> has <N> <物> and gets <M> new <物> every <時間>.",
+   "則: L ⇒ <人> has <N> <物>. <人> gets <M> <物> every <時間>.",
+   "反例: Denny has 100000 followers and gets 1000 new followers every day because he posts daily."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-1453",
+  "卡住的句": "A shopkeeper has just received a 2 kilogram box of chocolate",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"A shopkeeper has just received a 2 kilogram box of chocolate.\"\n",
+  "題": "A chocolate bar weighs 125 g. A shopkeeper has just received a 2 kilogram box of chocolate. How many bars does this represent?",
+  "錯型": "模型卡改寫被擋：守恆",
+  "免費層的卡": [
+   "名: 收到箱裝品",
+   "當: 有(L)",
+   "  L = <人> has just received a <N> kilogram box of <物>.",
+   "則: L ⇒ <人> has <N>000 grams of <物>.",
+   "反例: A shopkeeper has just received a box of chocolate."
+  ],
+  "免費層的失敗": {
+   "成立": true,
+   "錯": "改寫不守恆：丟了數 2；冒出沒出處的數 2000",
+   "命中": "[{'句型': 'L', '句': 2, '起': 0, '訖': 60, '段': 'A shopkeeper has just received a 2 kilogram box of chocolate', '槽': {'人': 'A shopkeeper', 'N': '2', '物': 'chocolate'}}]"
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ }
+]

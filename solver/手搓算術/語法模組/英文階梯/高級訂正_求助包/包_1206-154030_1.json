@@ -1,0 +1,72 @@
+[
+ {
+  "題號": "train-92",
+  "卡住的句": "They both decide to work as babysitters and save half of what they've earned for their trip",
+  "題": "Sally and Bob have made plans to go on a trip at the end of the year. They both decide to work as babysitters and save half of what they've earned for their trip. If Sally makes $6 per day and Bob makes $4 per day, how much money will they both have saved for their trip after a year?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 多人收入儲蓄率",
+   "當: 有(L)",
+   "  L = <人1> and <人2> <句> work <句> save <K>% of what they earn",
+   "則: L ⇒ <人1> works. <人1> saves <K>% of what <人1> earns. <人2> works. <人2> saves <K>% of what <人2> earns.",
+   "例: Alice and Bob decide to work and save 50% of what they earn. Alice makes $10 per day. Bob makes $20 per day. How much does Alice save per day? => 5",
+   "例: They both decide to work as babysitters and save 50% of what they earn. Alice makes $10 per day. Bob makes $20 per day. How much does Alice save per day? => 5",
+   "反例: They decided to save half of their allowance."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-1034",
+  "卡住的句": "When Betty makes cheesecake, she sweetens it with a ratio of one part sugar to 4 parts cream cheese, and she flavors it with one teaspoon of vanilla for every 2 cups of cream cheese",
+  "題": "When Betty makes cheesecake, she sweetens it with a ratio of one part sugar to four parts cream cheese, and she flavors it with one teaspoon of vanilla for every two cups of cream cheese. For every one teaspoon of vanilla, she uses two eggs. She used two cups of sugar in her latest cheesecake. How many eggs did she use?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 比例轉換拆兩句",
+   "當: 有(L)",
+   "  L = <人> <K1> <物1> with a ratio of <N> part(s) <物1> to <M> part(s) <物2>, and <人> <K2> <物3> <句1> for every <K> <物2>",
+   "則: L ⇒ <人> <物1> <K1> with a ratio of <N> part(s) <物1> to <M> part(s) <物2>. <人> <K2> <物3> <句1> for every <K> <物2>.",
+   "反例: The ratio of boys to girls in the class is 3 to 4."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-2058",
+  "卡住的句": "Jay scored 6 more than Tobee and Sean scored 2 less than the points of Tobee and Jay together",
+  "題": "In a basketball game, Tobee scored 4 points. Jay scored 6 more than Tobee and Sean scored 2 less than the points of Tobee and Jay together. If Tobee, Jay, and Sean are on the same team, how many points did they score for their team?",
+  "錯型": "模型卡改寫被擋：填不出",
+  "免費層的卡": [
+   "名: 拆分並改寫連續比較句",
+   "當: 有(L)",
+   "  L = <人1> <V> <N> more than <人2> and <人3> <V> <M> less than the <物> of <人2> and <人1> together",
+   "則: L ⇒ <人1> <V> (<人2的<物>>+<N>) <物>. <人3> <V> (<人2的<物>>+<人1的<物>>−<M>) <物>.",
+   "例子: Jay scored 6 more than Tobee and Sean scored 2 less than the points of Tobee and Jay together => Jay scored (Tobee的points+6) points. Sean scored (Tobee的points+Jay的points−2) points."
+  ],
+  "免費層的失敗": {
+   "成立": true,
+   "錯": "則 L 填不出（缺槽位或算式不是整數）",
+   "命中": "[{'句型': 'L', '句': 2, '起': 0, '訖': 93, '段': 'Jay scored 6 more than Tobee and Sean scored 2 less than the points of Tobee and Jay together', '槽': {'人1': 'Jay', 'V': 'scored', 'N': '6', '人2': 'Tobee', '"
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ }
+]

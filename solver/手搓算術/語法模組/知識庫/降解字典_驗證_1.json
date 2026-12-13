@@ -1,0 +1,3321 @@
+{
+ "動-obtain→get": {
+  "id": "動-obtain→get",
+  "題數": 3,
+  "取樣": 3,
+  "原對": 1,
+  "原拒": 2,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-1077：Louie obtained 80% on a math quiz.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom got 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom got 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The obtain of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the obtains the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 1
+ },
+ "動-gain→get": {
+  "id": "動-gain→get",
+  "題數": 7,
+  "取樣": 7,
+  "原對": 0,
+  "原拒": 7,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-87：How much more is it worth after gaining the weight?",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom got 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom got 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The gain of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the gains the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-gather→get": {
+  "id": "動-gather→get",
+  "題數": 3,
+  "取樣": 3,
+  "原對": 0,
+  "原拒": 3,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-2623：But rather than go to all that trouble, Tom Sawyer has traded various toys and treasures of his with his friends until he has gathered 8 yellow, 3 red, and 7 blue tickets.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom got 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom got 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The gather of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the gathers the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-earn→get": {
+  "id": "動-earn→get",
+  "題數": 104,
+  "取樣": 30,
+  "原對": 4,
+  "原拒": 26,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-1：Weng earns $12 an hour for babysitting.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom got 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom got 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The earn of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the earns the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 4
+ },
+ "動-find→get": {
+  "id": "動-find→get",
+  "題數": 66,
+  "取樣": 30,
+  "原對": 3,
+  "原拒": 27,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-1883",
+    "拒"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-102：Ellie has found an old bicycle in a field and thinks it just needs some oil to work well again.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom got 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom got 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The find of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the finds the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 1 題（例 ('train-1883', '拒')）"
+  ],
+  "原對驗題數": 3
+ },
+ "動-pick→get": {
+  "id": "動-pick→get",
+  "題數": 58,
+  "取樣": 30,
+  "原對": 2,
+  "原拒": 27,
+  "原錯": 1,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-249：Caleb picked a handful of dandelion puffs.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom got 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom got 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The pick of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the picks the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 2
+ },
+ "動-download→get": {
+  "id": "動-download→get",
+  "題數": 6,
+  "取樣": 6,
+  "原對": 0,
+  "原拒": 6,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-27：After downloading 800 files, he deleted 70% of them because they were not helpful.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom got 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom got 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The download of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the downloads the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-employ→get": {
+  "id": "動-employ→get",
+  "題數": 1,
+  "取樣": 1,
+  "原對": 0,
+  "原拒": 1,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-7063：It is known that Facebook employs 3300 employees; one-third are men, and of the women, 1200 are not mothers.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom got 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom got 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The employ of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the employs the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-borrow→get": {
+  "id": "動-borrow→get",
+  "題數": 8,
+  "取樣": 8,
+  "原對": 1,
+  "原拒": 7,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-89：He borrows an average of 40 books every day.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom got 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom got 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The borrow of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the borrows the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 1
+ },
+ "動-fetch→get": {
+  "id": "動-fetch→get",
+  "題數": 0,
+  "取樣": 0,
+  "原對": 0,
+  "原拒": 0,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom got 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom got 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The fetch of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the fetches the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "train 非保留題裡沒出現這個說法（無從驗證）"
+  ],
+  "原對驗題數": 0
+ },
+ "動-score→get": {
+  "id": "動-score→get",
+  "題數": 55,
+  "取樣": 30,
+  "原對": 2,
+  "原拒": 28,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-497：For his last week, in the first game he scored 30 points and in the second game he scored 28 points.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom got 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom got 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The score of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the scores the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 2
+ },
+ "動-accumulate→get": {
+  "id": "動-accumulate→get",
+  "題數": 2,
+  "取樣": 2,
+  "原對": 0,
+  "原拒": 2,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-3063：Roger, the oldest one, said that he has the same amount of experience in years as all four of the others combined and that his retirement should come when he accumulates 50 years of experience.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom got 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom got 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The accumulate of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the accumulates the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-order→buy": {
+  "id": "動-order→buy",
+  "題數": 64,
+  "取樣": 30,
+  "原對": 7,
+  "原拒": 23,
+  "原錯": 0,
+  "救題": 1,
+  "救題題號": [
+   "train-3854"
+  ],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-93：He orders 1000 pounds of beef for $8 per pound.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom bought 5 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom bought 7 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The order of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the orders the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 7
+ },
+ "動-kill→lose": {
+  "id": "動-kill→lose",
+  "題數": 3,
+  "取樣": 3,
+  "原對": 0,
+  "原拒": 3,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-142：One spray kills 50% of germs, and another spray kills 25% of germs.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom lost 5 marbles. How many marbles does Tom have left?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom lost 7 marbles. How many marbles does Tom have left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The kill of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the kills the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-leak→lose": {
+  "id": "動-leak→lose",
+  "題數": 0,
+  "取樣": 0,
+  "原對": 0,
+  "原拒": 0,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom lost 5 marbles. How many marbles does Tom have left?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom lost 7 marbles. How many marbles does Tom have left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The leak of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the leaks the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "train 非保留題裡沒出現這個說法（無從驗證）"
+  ],
+  "原對驗題數": 0
+ },
+ "動-drop→lose": {
+  "id": "動-drop→lose",
+  "題數": 25,
+  "取樣": 25,
+  "原對": 2,
+  "原拒": 23,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-358：He takes out 12 marbles to play a game with, but he accidentally drops them and 1/2 the marbles get lost.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom lost 5 marbles. How many marbles does Tom have left?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom lost 7 marbles. How many marbles does Tom have left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The drop of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the drops the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 2
+ },
+ "動-break→lose": {
+  "id": "動-break→lose",
+  "題數": 11,
+  "取樣": 11,
+  "原對": 2,
+  "原拒": 9,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-1965",
+    "拒"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-1157：How many more pairs of underwear can he add to the wash and not break the rule?",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom lost 5 marbles. How many marbles does Tom have left?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom lost 7 marbles. How many marbles does Tom have left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The break of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the breaks the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 1 題（例 ('train-1965', '拒')）"
+  ],
+  "原對驗題數": 2
+ },
+ "動-discard→give_away": {
+  "id": "動-discard→give_away",
+  "題數": 0,
+  "取樣": 0,
+  "原對": 0,
+  "原拒": 0,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom gave away 5 marbles to Ann. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom gave away 7 marbles to Ann. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The discard of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the discards the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "train 非保留題裡沒出現這個說法（無從驗證）"
+  ],
+  "原對驗題數": 0
+ },
+ "動-throw→give_away": {
+  "id": "動-throw→give_away",
+  "題數": 18,
+  "取樣": 18,
+  "原對": 2,
+  "原拒": 15,
+  "原錯": 1,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-1019",
+    "拒"
+   ],
+   [
+    "train-2303",
+    "拒"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-678：Belinda can throw a ball at a speed of 20 feet/second.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom gave away 5 marbles to Ann. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom gave away 7 marbles to Ann. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The throw of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the throws the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 2 題（例 ('train-1019', '拒')）"
+  ],
+  "原對驗題數": 2
+ },
+ "動-provide→give": {
+  "id": "動-provide→give",
+  "題數": 6,
+  "取樣": 6,
+  "原對": 0,
+  "原拒": 6,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-1622：Every lemon provides 4 tablespoons of lemon juice.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom gave 5 marbles to Ann. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom gave 7 marbles to Ann. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The provide of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the provides the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-supply→give": {
+  "id": "動-supply→give",
+  "題數": 2,
+  "取樣": 2,
+  "原對": 0,
+  "原拒": 2,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-4638：Danica will supply a package of paper plates for $4.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom gave 5 marbles to Ann. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom gave 7 marbles to Ann. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The supply of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the supplies the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-hand→give": {
+  "id": "動-hand→give",
+  "題數": 3,
+  "取樣": 3,
+  "原對": 0,
+  "原拒": 3,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-1950：He hands the cashier $20 and gets $4 back as change.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom gave 5 marbles to Ann. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom gave 7 marbles to Ann. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The hand of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the hands the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-send→give": {
+  "id": "動-send→give",
+  "題數": 16,
+  "取樣": 16,
+  "原對": 2,
+  "原拒": 13,
+  "原錯": 1,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-3463",
+    "拒"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-151：Keiko sent 111 text messages last week.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom gave 5 marbles to Ann. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom gave 7 marbles to Ann. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The send of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the sends the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 1 題（例 ('train-3463', '拒')）"
+  ],
+  "原對驗題數": 2
+ },
+ "動-ship→give": {
+  "id": "動-ship→give",
+  "題數": 2,
+  "取樣": 2,
+  "原對": 0,
+  "原拒": 2,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-4590：Last week, a farmer shipped 10 boxes of pomelos which had 240 pomelos in all.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom gave 5 marbles to Ann. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom gave 7 marbles to Ann. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The ship of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the ships the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-pass→give": {
+  "id": "動-pass→give",
+  "題數": 6,
+  "取樣": 6,
+  "原對": 0,
+  "原拒": 6,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-107：During the week, most cars pass it on Tuesday - 25.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom gave 5 marbles to Ann. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom gave 7 marbles to Ann. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The pass of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the passes the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-grant→give": {
+  "id": "動-grant→give",
+  "題數": 1,
+  "取樣": 1,
+  "原對": 0,
+  "原拒": 1,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-6378：The tooth fairy left Grant $20 when he lost his first tooth.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom gave 5 marbles to Ann. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom gave 7 marbles to Ann. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 2,
+  "反例": [
+   {
+    "句": "The grant of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the grants the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-bake→make": {
+  "id": "動-bake→make",
+  "題數": 40,
+  "取樣": 30,
+  "原對": 5,
+  "原拒": 24,
+  "原錯": 1,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-378：In a day, she can bake an average of twenty cupcakes, ten packets of cookies, and twenty packets of biscuits.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 12 cakes on Monday and 5 cakes on Tuesday. How many cakes did Tom make in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 30 cakes on Monday and 7 cakes on Tuesday. How many cakes did Tom make in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The bake of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the bakes the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 5
+ },
+ "動-prepare→make": {
+  "id": "動-prepare→make",
+  "題數": 8,
+  "取樣": 8,
+  "原對": 0,
+  "原拒": 7,
+  "原錯": 1,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-842：Antonio is preparing a meal of spaghetti and meatballs for his family.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 12 cakes on Monday and 5 cakes on Tuesday. How many cakes did Tom make in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 30 cakes on Monday and 7 cakes on Tuesday. How many cakes did Tom make in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The prepare of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the prepares the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-construct→make": {
+  "id": "動-construct→make",
+  "題數": 3,
+  "取樣": 3,
+  "原對": 0,
+  "原拒": 3,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-331：A roadwork company is paving a newly constructed 16-mile road.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 12 cakes on Monday and 5 cakes on Tuesday. How many cakes did Tom make in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 30 cakes on Monday and 7 cakes on Tuesday. How many cakes did Tom make in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The construct of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the constructs the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-create→make": {
+  "id": "動-create→make",
+  "題數": 17,
+  "取樣": 17,
+  "原對": 5,
+  "原拒": 12,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-7：Ken created a care package to send to his brother, who was away at boarding school.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 12 cakes on Monday and 5 cakes on Tuesday. How many cakes did Tom make in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 30 cakes on Monday and 7 cakes on Tuesday. How many cakes did Tom make in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The create of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the creates the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 5
+ },
+ "動-sew→make": {
+  "id": "動-sew→make",
+  "題數": 6,
+  "取樣": 6,
+  "原對": 1,
+  "原拒": 5,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-1866：She can sew 4 stitches/minute.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 12 cakes on Monday and 5 cakes on Tuesday. How many cakes did Tom make in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 30 cakes on Monday and 7 cakes on Tuesday. How many cakes did Tom make in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The sew of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the sews the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 1
+ },
+ "動-paint→make": {
+  "id": "動-paint→make",
+  "題數": 22,
+  "取樣": 22,
+  "原對": 4,
+  "原拒": 18,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-640",
+    "拒"
+   ],
+   [
+    "train-1356",
+    "拒"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-346：Lucille is painting her room.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 12 cakes on Monday and 5 cakes on Tuesday. How many cakes did Tom make in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 30 cakes on Monday and 7 cakes on Tuesday. How many cakes did Tom make in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The paint of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the paints the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 2 題（例 ('train-640', '拒')）"
+  ],
+  "原對驗題數": 4
+ },
+ "動-draw→make": {
+  "id": "動-draw→make",
+  "題數": 9,
+  "取樣": 9,
+  "原對": 1,
+  "原拒": 8,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-533：Each child drew two jelly beans out of the bag.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 12 cakes on Monday and 5 cakes on Tuesday. How many cakes did Tom make in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 30 cakes on Monday and 7 cakes on Tuesday. How many cakes did Tom make in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The draw of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the draws the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 1
+ },
+ "動-fry→make": {
+  "id": "動-fry→make",
+  "題數": 1,
+  "取樣": 1,
+  "原對": 0,
+  "原拒": 1,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-1787：She fries 3 sausages then scrambles 6 eggs and cooks each item of food separately.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 12 cakes on Monday and 5 cakes on Tuesday. How many cakes did Tom make in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 30 cakes on Monday and 7 cakes on Tuesday. How many cakes did Tom make in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The fry of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the fries the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-grow→make": {
+  "id": "動-grow→make",
+  "題數": 20,
+  "取樣": 20,
+  "原對": 3,
+  "原拒": 17,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-483",
+    "拒"
+   ],
+   [
+    "train-6693",
+    "拒"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-304：Farmer Bob grows 3 acres of corn, 9 acres of cotton, and 12 acres of beans.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 12 cakes on Monday and 5 cakes on Tuesday. How many cakes did Tom make in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 30 cakes on Monday and 7 cakes on Tuesday. How many cakes did Tom make in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The grow of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the grows the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 2 題（例 ('train-483', '拒')）"
+  ],
+  "原對驗題數": 3
+ },
+ "動-manufacture→make": {
+  "id": "動-manufacture→make",
+  "題數": 3,
+  "取樣": 3,
+  "原對": 1,
+  "原拒": 2,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-859：The gummy bear factory manufactures 300 gummy bears a minute.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 12 cakes on Monday and 5 cakes on Tuesday. How many cakes did Tom make in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 30 cakes on Monday and 7 cakes on Tuesday. How many cakes did Tom make in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The manufacture of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the manufactures the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 1
+ },
+ "動-type→make": {
+  "id": "動-type→make",
+  "題數": 11,
+  "取樣": 11,
+  "原對": 3,
+  "原拒": 8,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-103：Janice can type 6 sentences per minute.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 12 cakes on Monday and 5 cakes on Tuesday. How many cakes did Tom make in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 30 cakes on Monday and 7 cakes on Tuesday. How many cakes did Tom make in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The type of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the types the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 3
+ },
+ "動-compose→make": {
+  "id": "動-compose→make",
+  "題數": 1,
+  "取樣": 1,
+  "原對": 0,
+  "原拒": 1,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-2573：Bill composes 20 total math questions for money.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 12 cakes on Monday and 5 cakes on Tuesday. How many cakes did Tom make in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom made 30 cakes on Monday and 7 cakes on Tuesday. How many cakes did Tom make in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The compose of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the composes the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-drink→eat": {
+  "id": "動-drink→eat",
+  "題數": 56,
+  "取樣": 30,
+  "原對": 4,
+  "原拒": 26,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-38：She knows her mom drinks an 8-ounce cup of tea and uses one ounce of tea.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 apples. Tom ate 5 apples. How many apples does Tom have left?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 apples. Tom ate 7 apples. How many apples does Tom have left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The drink of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the drinks the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 4
+ },
+ "動-munch→eat": {
+  "id": "動-munch→eat",
+  "題數": 0,
+  "取樣": 0,
+  "原對": 0,
+  "原拒": 0,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 apples. Tom ate 5 apples. How many apples does Tom have left?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 apples. Tom ate 7 apples. How many apples does Tom have left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The munch of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the munches the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "train 非保留題裡沒出現這個說法（無從驗證）"
+  ],
+  "原對驗題數": 0
+ },
+ "動-consume→use": {
+  "id": "動-consume→use",
+  "題數": 18,
+  "取樣": 18,
+  "原對": 3,
+  "原拒": 14,
+  "原錯": 1,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-3461",
+    "2→3"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-10：Over three hundred years, it has consumed 847 people.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 apples. Tom used 5 apples. How many apples does Tom have left?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 apples. Tom used 7 apples. How many apples does Tom have left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The consume of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the consumes the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 1 題（例 ('train-3461', '2→3')）"
+  ],
+  "原對驗題數": 3
+ },
+ "動-expend→spend": {
+  "id": "動-expend→spend",
+  "題數": 0,
+  "取樣": 0,
+  "原對": 0,
+  "原拒": 0,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "",
+  "卡": [
+   {
+    "數字": [
+     20,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has $20. Tom spent $5. How much money does Tom have left?"
+   },
+   {
+    "數字": [
+     50,
+     8
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has $50. Tom spent $8. How much money does Tom have left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The expend of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the expends the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "train 非保留題裡沒出現這個說法（無從驗證）"
+  ],
+  "原對驗題數": 0
+ },
+ "動-allocate→spend": {
+  "id": "動-allocate→spend",
+  "題數": 1,
+  "取樣": 1,
+  "原對": 0,
+  "原拒": 1,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-2458：He allocated 20% of his total earnings to savings and the rest of the money to his monthly expenses.",
+  "卡": [
+   {
+    "數字": [
+     20,
+     5
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has $20. Tom spent $5. How much money does Tom have left?"
+   },
+   {
+    "數字": [
+     50,
+     8
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has $50. Tom spent $8. How much money does Tom have left?"
+   }
+  ],
+  "卡救": 2,
+  "反例": [
+   {
+    "句": "The allocate of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the allocates the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "動-possess→have": {
+  "id": "動-possess→have",
+  "題數": 0,
+  "取樣": 0,
+  "原對": 0,
+  "原拒": 0,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Ann has 12 marbles. Tom has 5 marbles. How many marbles do Ann and Tom have in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Ann has 30 marbles. Tom has 7 marbles. How many marbles do Ann and Tom have in total?"
+   }
+  ],
+  "卡救": 2,
+  "反例": [
+   {
+    "句": "The possess of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the possesses the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "train 非保留題裡沒出現這個說法（無從驗證）"
+  ],
+  "原對驗題數": 0
+ },
+ "動-carry→have": {
+  "id": "動-carry→have",
+  "題數": 29,
+  "取樣": 29,
+  "原對": 5,
+  "原拒": 24,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-787",
+    "拒"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-512：Elysse can carry 3 bags of groceries into her home with each trip from the car.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Ann has 12 marbles. Tom has 5 marbles. How many marbles do Ann and Tom have in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Ann has 30 marbles. Tom has 7 marbles. How many marbles do Ann and Tom have in total?"
+   }
+  ],
+  "卡救": 2,
+  "反例": [
+   {
+    "句": "The carry of 5 items was fine.",
+    "不動": true
+   },
+   {
+    "句": "All the carries the store sold were nice.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 1 題（例 ('train-787', '拒')）"
+  ],
+  "原對驗題數": 5
+ },
+ "片-half-dozen": {
+  "id": "片-half-dozen",
+  "題數": 8,
+  "取樣": 8,
+  "原對": 1,
+  "原拒": 7,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-750：Jamal bought 4 half dozen colored crayons at $2 per crayon.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 eggs. Tom buys 6 eggs. How many eggs does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 eggs. Tom buys 6 eggs. How many eggs does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Tom has half of a dozen-egg carton.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 1
+ },
+ "片-twice": {
+  "id": "片-twice",
+  "題數": 726,
+  "取樣": 30,
+  "原對": 5,
+  "原拒": 25,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-2：Her parents decided to give her $15 for that purpose, and her grandparents twice as much as her parents.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Ann has 12 apples. Tom has 2 times as many apples as Ann. How many apples does Tom have?"
+   },
+   {
+    "數字": [
+     30,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Ann has 30 apples. Tom has 2 times as many apples as Ann. How many apples does Tom have?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Ann has 2 times 5 apples.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 5
+ },
+ "片-double-the": {
+  "id": "片-double-the",
+  "題數": 16,
+  "取樣": 16,
+  "原對": 0,
+  "原拒": 15,
+  "原錯": 1,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-43：Experts predicted that each following earthquake would have double the number of collapsing buildings as the previous one, since each one would make the foundations less stable.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Ann has 12 apples. Tom has 2 times the number of apples Ann has. How many apples does Tom "
+   },
+   {
+    "數字": [
+     30,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Ann has 30 apples. Tom has 2 times the number of apples Ann has. How many apples does Tom "
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Ann had to double check the number of apples.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "片-couple-of": {
+  "id": "片-couple-of",
+  "題數": 4,
+  "取樣": 4,
+  "原對": 1,
+  "原拒": 3,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-144",
+    "拒"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-144：A couple of hours later, 7 packages arrived from the second butcher.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     0
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom buys 2 marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     0
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom buys 2 marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 2,
+  "反例": [
+   {
+    "句": "The couple of them got married.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 1 題（例 ('train-144', '拒')）"
+  ],
+  "原對驗題數": 1
+ },
+ "片-frac-of": {
+  "id": "片-frac-of",
+  "題數": 243,
+  "取樣": 30,
+  "原對": 5,
+  "原拒": 24,
+  "原錯": 1,
+  "救題": 1,
+  "救題題號": [
+   "train-968"
+  ],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-49：Ben got a late start and only collected a third of what Laurie did.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 apples. Tom gives away 1/3 of his apples. How many apples does Tom have left?"
+   },
+   {
+    "數字": [
+     30,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 apples. Tom gives away 1/3 of his apples. How many apples does Tom have left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Tom has a quarter in his pocket.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 5
+ },
+ "片-for-every": {
+  "id": "片-for-every",
+  "題數": 97,
+  "取樣": 30,
+  "原對": 0,
+  "原拒": 30,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-40：Benson bought 12 tickets and received a 5% discount for every ticket bought that exceeds 10.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom earns $5 for each hour. Tom works 12 hours. How much does Tom earn?"
+   },
+   {
+    "數字": [
+     30,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom earns $5 for each hour. Tom works 30 hours. How much does Tom earn?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Tom earns $5 for every 2 hours.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "片-altogether": {
+  "id": "片-altogether",
+  "題數": 210,
+  "取樣": 30,
+  "原對": 9,
+  "原拒": 21,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-6471",
+    "31→9"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-0：How many clips did Natalia sell altogether in April and May?",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 apples. Ann has 5 apples. How many apples do they have in total?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 apples. Ann has 7 apples. How many apples do they have in total?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Tom put the toys all in one box.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 1 題（例 ('train-6471', '31→9')）"
+  ],
+  "原對驗題數": 9
+ },
+ "片-have-remaining": {
+  "id": "片-have-remaining",
+  "題數": 16,
+  "取樣": 16,
+  "原對": 1,
+  "原拒": 15,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-549：If after a month 40% of the chairs are damaged and have to be disposed of, calculate the total number of legs of furniture Kenzo has remaining in his company.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 apples. Tom eats 5 apples. How many apples does Tom have left?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 apples. Tom eats 7 apples. How many apples does Tom have left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The remaining apples were red.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 1
+ },
+ "片-left-over": {
+  "id": "片-left-over",
+  "題數": 31,
+  "取樣": 30,
+  "原對": 7,
+  "原拒": 23,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-120：How much money will she have left over after she buys her bike?",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 apples. Tom eats 5 apples. How many apples are left?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 apples. Tom eats 7 apples. How many apples are left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Tom walked over to the left.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 7
+ },
+ "片-currently": {
+  "id": "片-currently",
+  "題數": 96,
+  "取樣": 30,
+  "原對": 7,
+  "原拒": 23,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-248：The magazine is currently running a promotion for $0.25 off each twice-a-month issue when signing up for the 18-month subscription.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom had 12 apples. Tom bought 5 more apples. How many apples does Tom now have?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom had 30 apples. Tom bought 7 more apples. How many apples does Tom now have?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The water current is strong.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 7
+ },
+ "片-a-total-of": {
+  "id": "片-a-total-of",
+  "題數": 164,
+  "取樣": 30,
+  "原對": 4,
+  "原拒": 25,
+  "原錯": 1,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-940",
+    "拒"
+   ],
+   [
+    "train-2097",
+    "拒"
+   ],
+   [
+    "train-1517",
+    "拒"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-28：If there are a total of 20 gnomes on the street, how many gnomes does the fifth house have?",
+  "卡": [
+   {
+    "數字": [
+     12,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 apples. Tom buys 5 more apples. How many apples does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     7
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 apples. Tom buys 7 more apples. How many apples does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "The total of the bill was fine.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 3 題（例 ('train-940', '拒')）"
+  ],
+  "原對驗題數": 4
+ },
+ "片-have-to": {
+  "id": "片-have-to",
+  "題數": 290,
+  "取樣": 30,
+  "原對": 1,
+  "原拒": 28,
+  "原錯": 1,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-27：Brennan was researching his school project and had to download files from the internet to his computer to use for reference.",
+  "卡": [
+   {
+    "數字": [
+     50,
+     20
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom needs to read 50 pages. Tom has read 20 pages. How many pages does Tom still need to r"
+   },
+   {
+    "數字": [
+     80,
+     30
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom needs to read 80 pages. Tom has read 30 pages. How many pages does Tom still need to r"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Tom has two apples to share.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 1
+ },
+ "片-charge-cost": {
+  "id": "片-charge-cost",
+  "題數": 2,
+  "取樣": 2,
+  "原對": 0,
+  "原拒": 2,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-1933：The dentist charges $70 for a cleaning and $120 for a filling.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Each pen costs $3. Tom buys 12 pens. How much does Tom pay?"
+   },
+   {
+    "數字": [
+     30,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Each pen costs $3. Tom buys 30 pens. How much does Tom pay?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Tom charged the battery for 2 hours.",
+    "不動": true
+   },
+   {
+    "句": "Tom charged the phone.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "片-sells-for": {
+  "id": "片-sells-for",
+  "題數": 31,
+  "取樣": 30,
+  "原對": 3,
+  "原拒": 27,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-3036",
+    "拒"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-316：The selling price of a bicycle that had sold for $220 last year was increased by 15%.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Each pen costs $3. Tom buys 12 pens. How much does Tom pay?"
+   },
+   {
+    "數字": [
+     30,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Each pen costs $3. Tom buys 30 pens. How much does Tom pay?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Tom sells it for $5.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 1 題（例 ('train-3036', '拒')）"
+  ],
+  "原對驗題數": 3
+ },
+ "片-scale-words": {
+  "id": "片-scale-words",
+  "題數": 21,
+  "取樣": 21,
+  "原對": 5,
+  "原拒": 16,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [
+   [
+    "train-3031",
+    "拒"
+   ]
+  ],
+  "拒變錯": [],
+  "出處": "train-10：Over three hundred years, it has consumed 847 people.",
+  "卡": [
+   {
+    "數字": [
+     3,
+     5
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 300 marbles. Tom loses 5 marbles. How many marbles does Tom have left?"
+   },
+   {
+    "數字": [
+     5,
+     7
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 500 marbles. Tom loses 7 marbles. How many marbles does Tom have left?"
+   }
+  ],
+  "卡救": 2,
+  "反例": [
+   {
+    "句": "Tom has a hundredth place.",
+    "不動": true
+   }
+  ],
+  "狀態": "待人修",
+  "原因": [
+   "原本答對的題替換後變了 1 題（例 ('train-3031', '拒')）"
+  ],
+  "原對驗題數": 5
+ },
+ "片-hour-and-half": {
+  "id": "片-hour-and-half",
+  "題數": 2,
+  "取樣": 2,
+  "原對": 0,
+  "原拒": 2,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-2814：Her shopping trip took an hour and a half.",
+  "卡": [
+   {
+    "數字": [
+     2,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom reads for 90 minutes each day for 2 days. How many minutes does Tom read?"
+   },
+   {
+    "數字": [
+     4,
+     0
+    ],
+    "改了": true,
+    "原卡對": false,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom reads for 90 minutes each day for 4 days. How many minutes does Tom read?"
+   }
+  ],
+  "卡救": 1,
+  "反例": [
+   {
+    "句": "Tom waited an hour and then left.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "片-numwords": {
+  "id": "片-numwords",
+  "題數": 1620,
+  "取樣": 30,
+  "原對": 3,
+  "原拒": 27,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-5：He planted plants of three different colors in it.",
+  "卡": [
+   {
+    "數字": [
+     12,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 12 marbles. Tom buys 3 more marbles. How many marbles does Tom have now?"
+   },
+   {
+    "數字": [
+     30,
+     0
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "Tom has 30 marbles. Tom buys 3 more marbles. How many marbles does Tom have now?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Tom is twenty-five years old.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 3
+ },
+ "片-individuals": {
+  "id": "片-individuals",
+  "題數": 2,
+  "取樣": 2,
+  "原對": 0,
+  "原拒": 2,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-2457：A colony of bees can contain up to 80000 individuals.",
+  "卡": [
+   {
+    "數字": [
+     30,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "There are 30 people in a room. 5 people leave. How many people are left?"
+   },
+   {
+    "數字": [
+     24,
+     6
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "There are 24 people in a room. 6 people leave. How many people are left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Each individual task is easy.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 0
+ },
+ "片-kids": {
+  "id": "片-kids",
+  "題數": 49,
+  "取樣": 30,
+  "原對": 4,
+  "原拒": 26,
+  "原錯": 0,
+  "救題": 0,
+  "救題題號": [],
+  "原對變": [],
+  "拒變錯": [],
+  "出處": "train-140：She denied 20% of the 120 kids from Riverside High, 70% of the 90 kids from West Side High, and half the 50 kids from Mountaintop High.",
+  "卡": [
+   {
+    "數字": [
+     30,
+     5
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "There are 30 children in a room. 5 children leave. How many children are left?"
+   },
+   {
+    "數字": [
+     24,
+     6
+    ],
+    "改了": true,
+    "原卡對": true,
+    "降後對": true,
+    "基準會": true,
+    "降後": "There are 24 children in a room. 6 children leave. How many children are left?"
+   }
+  ],
+  "卡救": 0,
+  "反例": [
+   {
+    "句": "Tom kidded around.",
+    "不動": true
+   }
+  ],
+  "狀態": "可用",
+  "原因": [],
+  "原對驗題數": 4
+ }
+}

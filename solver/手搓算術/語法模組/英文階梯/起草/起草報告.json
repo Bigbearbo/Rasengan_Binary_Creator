@@ -1,0 +1,1202 @@
+{
+ "題數": 30,
+ "報": {
+  "拆解答對": 25,
+  "有拆解": 30,
+  "找到分歧": 25,
+  "作廢": 5,
+  "分類": {
+   "資訊丟失": 3,
+   "缺句型": 18,
+   "讀錯": 1,
+   "猜錯": 2,
+   "缺常識": 1
+  },
+  "首分歧句": {
+   "第N句": 21,
+   "問句／答案": 4
+  }
+ },
+ "起草總秒": 1316.8,
+ "每題起草秒": 43.9,
+ "每題對照秒": 2.82,
+ "逐題": [
+  {
+   "題號": "asdiv-nluds-0329",
+   "作廢": false,
+   "第一分歧": [
+    2,
+    "資訊丟失",
+    "進帳 635 lbs, 276 lbs",
+    "沒讀進 635；沒答：問句的條件讀不出：If he needs 635 lbs of metal and he has 276 lbs in storage"
+   ],
+   "分歧數": 2,
+   "拆解": {
+    "題號": "asdiv-nluds-0329",
+    "標答": "359",
+    "題": "While heating the wings, Charlie decided to make metal supports for the wings. If he needs 635 lbs of metal and he has 276 lbs in storage, how much additional metal does he need to buy?",
+    "句": {
+     "1": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "Charlie decided to make metal supports while heating wings",
+      "常識": ""
+     },
+     "2": {
+      "進": "635 lbs, 276 lbs",
+      "不進": "",
+      "指": "",
+      "短": "需要 635 lbs 金屬；已有 276 lbs；求額外需要量",
+      "常識": "減法"
+     }
+    },
+    "問": {
+     "短": "額外需要的金屬重量 (lbs)"
+    },
+    "式": "635-276",
+    "答": "359",
+    "猜": []
+   }
+  },
+  {
+   "題號": "mawps-BK2VtNcagCGItobN",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "資訊丟失",
+    "進帳 22 friend",
+    "沒讀進 22；短句：承諾（未完成移轉，不進帳本）：Roman wants to share some press among 22 friends"
+   ],
+   "分歧數": 2,
+   "拆解": {
+    "題號": "mawps-BK2VtNcagCGItobN",
+    "標答": "330",
+    "題": "Roman wants to share some Press among 22 friends.If each friend get 15 Press, then how many Press john would have?",
+    "句": {
+     "1": {
+      "進": "22 friend",
+      "不進": "",
+      "指": "",
+      "短": "Roman 想與 22 位朋友分享 Press",
+      "常識": ""
+     },
+     "2": {
+      "進": "15 Press",
+      "不進": "",
+      "指": "",
+      "短": "每位朋友得到 15 Press；求總 Press 數",
+      "常識": "乘法"
+     }
+    },
+    "問": {
+     "短": "總 Press 數"
+    },
+    "式": "22*15",
+    "答": "330",
+    "猜": []
+   }
+  },
+  {
+   "題號": "svamp-chal-922",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺句型",
+    "進帳 44 camper, 39 camper, 31 camper；44 camper 早上划船；39 camper 下午；31 camper 晚上",
+    "第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：44 campers went rowing in the morning 39 campers went rowing in the afternoon and 3"
+   ],
+   "分歧數": 2,
+   "拆解": {
+    "題號": "svamp-chal-922",
+    "標答": "5",
+    "題": "44 campers went rowing in the morning 39 campers went rowing in the afternoon and 31 campers went rowing in the evening. How many more campers went rowing in the morning than in the afternoon?",
+    "句": {
+     "1": {
+      "進": "44 camper, 39 camper, 31 camper",
+      "不進": "",
+      "指": "",
+      "短": "44 camper 早上划船；39 camper 下午；31 camper 晚上",
+      "常識": ""
+     },
+     "2": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：早上比下午多幾位",
+      "常識": "減法"
+     }
+    },
+    "問": {
+     "短": "早上與下午的差額 (人數)"
+    },
+    "式": "44-39",
+    "答": "5",
+    "猜": []
+   }
+  },
+  {
+   "題號": "asdiv-nluds-2204",
+   "作廢": false,
+   "第一分歧": [
+    0,
+    "缺句型",
+    "問：可製作的袋子數；式 (34+29)/7；答 9",
+    "拒答：問句讀不出所求"
+   ],
+   "分歧數": 1,
+   "拆解": {
+    "題號": "asdiv-nluds-2204",
+    "標答": "9",
+    "題": "Chloe was making baggies of cookies with seven cookies in each bag. If she had thirty-four chocolate chip cookies and twenty-nine oatmeal cookies, how many baggies could she make?",
+    "句": {
+     "1": {
+      "進": "7 cookie",
+      "不進": "",
+      "指": "",
+      "短": "每袋 7 個餅乾",
+      "常識": ""
+     },
+     "2": {
+      "進": "34 cookie, 29 cookie",
+      "不進": "",
+      "指": "",
+      "短": "有 34 個巧克力餅乾；29 個燕麥餅乾；求可製作多少袋",
+      "常識": "總和；整除；向下取整"
+     }
+    },
+    "問": {
+     "短": "可製作的袋子數"
+    },
+    "式": "(34+29)/7",
+    "答": "9",
+    "猜": []
+   }
+  },
+  {
+   "題號": "svamp-chal-333",
+   "作廢": true,
+   "拆解答": "0.003",
+   "標答": "332"
+  },
+  {
+   "題號": "asdiv-nluds-1363",
+   "作廢": false,
+   "第一分歧": [
+    0,
+    "缺句型",
+    "問：A 放入的球數；式 24-6；答 18",
+    "拒答：問句讀不出所求"
+   ],
+   "分歧數": 1,
+   "拆解": {
+    "題號": "asdiv-nluds-1363",
+    "標答": "18",
+    "題": "There were 6 soccer balls in the bag. Coach B. found several additional soccer balls, and placed them in the bag. There are now 24 balls in the bag. How many soccer balls did he pick up?",
+    "句": {
+     "1": {
+      "進": "6 soccer ball",
+      "不進": "",
+      "指": "",
+      "短": "時間點1：袋子裡有 6 個球",
+      "常識": ""
+     },
+     "2": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "（Coach 的句點被切開，沒有數）",
+      "常識": ""
+     },
+     "3": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "A=Coach；A 發現一些球並放入袋子",
+      "常識": ""
+     },
+     "4": {
+      "進": "24 ball",
+      "不進": "",
+      "指": "",
+      "短": "時間點2：袋子裡有 24 個球",
+      "常識": ""
+     },
+     "5": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：A 放入多少球",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "A 放入的球數"
+    },
+    "式": "24-6",
+    "答": "18",
+    "猜": [
+     "預期事件當成已達成，所有球都放在袋子裡"
+    ]
+   }
+  },
+  {
+   "題號": "asdiv-nluds-0319",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "資訊丟失",
+    "進帳 974 foot",
+    "沒讀進 974；沒答：沒有可讀的句子"
+   ],
+   "分歧數": 3,
+   "拆解": {
+    "題號": "asdiv-nluds-0319",
+    "標答": "386",
+    "題": "If the cave is 974 feet deep and they are already at 588 feet, how much farther until they reach the end of the cave?",
+    "句": {
+     "1": {
+      "進": "974 foot",
+      "不進": "",
+      "指": "",
+      "短": "洞穴深度 974 英尺",
+      "常識": ""
+     },
+     "2": {
+      "進": "588 foot",
+      "不進": "",
+      "指": "",
+      "短": "已經到達 588 英尺",
+      "常識": ""
+     },
+     "3": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：還有多少距離",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "剩餘距離"
+    },
+    "式": "974-588",
+    "答": "386",
+    "猜": [
+     "預期事件當成已達成，所有距離都在同一方向"
+    ]
+   }
+  },
+  {
+   "題號": "svamp-chal-13",
+   "作廢": true,
+   "拆解答": "826",
+   "標答": "926"
+  },
+  {
+   "題號": "svamp-chal-943",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺句型",
+    "進帳 14 movie, 15 book；電影有 14 部，書有 15 本",
+    "第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：There are 14 different movies and 15 different books in the ' crazy silly school ' "
+   ],
+   "分歧數": 3,
+   "拆解": {
+    "題號": "svamp-chal-943",
+    "標答": "1",
+    "題": "There are 14 different movies and 15 different books in the ' crazy silly school ' series. If you read 11 of the books and watched 40 of the movies. How many more books than movies are there in the ' crazy silly school ' series?",
+    "句": {
+     "1": {
+      "進": "14 movie, 15 book",
+      "不進": "",
+      "指": "",
+      "短": "電影有 14 部，書有 15 本",
+      "常識": ""
+     },
+     "2": {
+      "進": "11 book, 40 movie",
+      "不進": "",
+      "指": "",
+      "短": "讀了 11 本書，看了 40 部電影",
+      "常識": ""
+     },
+     "3": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：書比電影多多少",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "書比電影多的數量"
+    },
+    "式": "15-14",
+    "答": "1",
+    "猜": [
+     "讀的書和看的電影不影響總數"
+    ]
+   }
+  },
+  {
+   "題號": "svamp-chal-607",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺句型",
+    "進帳 4 hour, 6 hour；Ryan 每天花 4 小時學英文和 6 小時學中文",
+    "第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Every day Ryan spends 4 hours on learning english and 6 hours on learning chinese"
+   ],
+   "分歧數": 3,
+   "拆解": {
+    "題號": "svamp-chal-607",
+    "標答": "10",
+    "題": "Every day Ryan spends 4 hours on learning english and 6 hours on learning chinese. If he learns for 86 days. How many hours does he spend on learning english and chinese each day?",
+    "句": {
+     "1": {
+      "進": "4 hour, 6 hour",
+      "不進": "",
+      "指": "",
+      "短": "Ryan 每天花 4 小時學英文和 6 小時學中文",
+      "常識": ""
+     },
+     "2": {
+      "進": "86 day",
+      "不進": "",
+      "指": "",
+      "短": "Ryan 學習 86 天",
+      "常識": ""
+     },
+     "3": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：Ryan 每天花多少小時學英文和中文",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "Ryan 每天花的總小時數"
+    },
+    "式": "4+6",
+    "答": "10",
+    "猜": [
+     "每天的學習時間不變"
+    ]
+   }
+  },
+  {
+   "題號": "mawps-urruc8mT5HJAlo2C",
+   "作廢": true,
+   "拆解答": "2.655172414",
+   "標答": "77/29"
+  },
+  {
+   "題號": "svamp-chal-671",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺句型",
+    "進帳 7 kid；A=Julia 和 7 個小孩玩 tag；指代 Julia=Julia",
+    "第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Julia played tag with 7 kids on monday and 13 kids on tuesday"
+   ],
+   "分歧數": 3,
+   "拆解": {
+    "題號": "svamp-chal-671",
+    "標答": "20",
+    "題": "Julia played tag with 7 kids on monday and 13 kids on tuesday. She played cards wtih 20 kids on wednesday. How many kids did she play tag with altogether?",
+    "句": {
+     "1": {
+      "進": "7 kid",
+      "不進": "",
+      "指": "Julia=Julia",
+      "短": "A=Julia 和 7 個小孩玩 tag",
+      "常識": ""
+     },
+     "2": {
+      "進": "13 kid",
+      "不進": "",
+      "指": "",
+      "短": "A 和 13 個小孩玩 tag",
+      "常識": ""
+     },
+     "3": {
+      "進": "",
+      "不進": "20 kid（與 tag 無關）",
+      "指": "",
+      "短": "問：A 玩 tag 的小孩總數",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "A 玩 tag 的小孩數"
+    },
+    "式": "7+13",
+    "答": "20",
+    "猜": [
+     "與 tag 有關的遊戲"
+    ]
+   }
+  },
+  {
+   "題號": "asdiv-nluds-1042",
+   "作廢": false,
+   "第一分歧": [
+    2,
+    "缺句型",
+    "進帳 98 inch；A 和 B 的身高總和為 98；常識 \" 是英吋",
+    "第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：Their total height is 98 inches"
+   ],
+   "分歧數": 3,
+   "拆解": {
+    "題號": "asdiv-nluds-1042",
+    "標答": "59",
+    "題": "Ted and Fred measured their height. Their total height is 98 inches. Ted is 39 inches tall. How tall is Fred?",
+    "句": {
+     "1": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "A=Ted，B=Fred",
+      "常識": ""
+     },
+     "2": {
+      "進": "98 inch",
+      "不進": "",
+      "指": "",
+      "短": "A 和 B 的身高總和為 98",
+      "常識": "\" 是英吋"
+     },
+     "3": {
+      "進": "39 inch",
+      "不進": "",
+      "指": "Ted=A",
+      "短": "A 的身高為 39",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "B 的身高"
+    },
+    "式": "98-39",
+    "答": "59",
+    "猜": [
+     "身高單位相同"
+    ]
+   }
+  },
+  {
+   "題號": "asdiv-nluds-1233",
+   "作廢": false,
+   "第一分歧": [
+    0,
+    "缺句型",
+    "問：最後一個行李艙有多少個行李；式 41%5；答 1",
+    "拒答：問句讀不出所求"
+   ],
+   "分歧數": 1,
+   "拆解": {
+    "題號": "asdiv-nluds-1233",
+    "標答": "1",
+    "題": "An airline has 41 pieces of luggage to put away. If each luggage compartment will hold 5 pieces of luggage, how many will be in the compartment that isn't full?",
+    "句": {
+     "1": {
+      "進": "41 piece of luggage",
+      "不進": "",
+      "指": "",
+      "短": "有 41 個行李",
+      "常識": ""
+     },
+     "2": {
+      "進": "5 piece of luggage",
+      "不進": "",
+      "指": "",
+      "短": "每個行李艙可放 5 個行李",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "最後一個行李艙有多少個行李"
+    },
+    "式": "41%5",
+    "答": "1",
+    "猜": [
+     "最後一個行李艙不滿"
+    ]
+   }
+  },
+  {
+   "題號": "asdiv-nluds-1017",
+   "作廢": false,
+   "第一分歧": [
+    0,
+    "讀錯",
+    "問：B 得到的糖果比 A 多多少；式 92-74；答 18",
+    "拒答：資訊丟失（交付檢查）：數字 74 沒被答案用到（擾動驗：改它答案不變；通報、不擋）"
+   ],
+   "分歧數": 1,
+   "拆解": {
+    "題號": "asdiv-nluds-1017",
+    "標答": "18",
+    "題": "Frankie and Max went trick-or-treating. Frankie got 74 pieces of candy. Max got 92 pieces of candy. How many more pieces of candy did Max get?",
+    "句": {
+     "1": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "A=Frankie，B=Max",
+      "常識": ""
+     },
+     "2": {
+      "進": "74 piece of candy",
+      "不進": "",
+      "指": "Frankie=A",
+      "短": "A 得到 74 個糖果",
+      "常識": ""
+     },
+     "3": {
+      "進": "92 piece of candy",
+      "不進": "",
+      "指": "Max=B",
+      "短": "B 得到 92 個糖果",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "B 得到的糖果比 A 多多少"
+    },
+    "式": "92-74",
+    "答": "18",
+    "猜": [
+     "糖果數量為整數"
+    ]
+   }
+  },
+  {
+   "題號": "asdiv-nluds-0919",
+   "作廢": false,
+   "第一分歧": [
+    2,
+    "猜錯",
+    "（拆解沒寫猜測）",
+    "【推測】代名詞 her 有 2 個同性別人選，指回最近提到的 family"
+   ],
+   "分歧數": 7,
+   "拆解": {
+    "題號": "asdiv-nluds-0919",
+    "標答": "18",
+    "題": "Maura collects seashells every summer. Her family stays at the beach house for 21 days. This summer, Maura found 75 seashells. She gave some to her little sister. Maura then had 57 seashells. How many seashells did Maura give to her sister?",
+    "句": {
+     "1": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "A=Maura",
+      "常識": ""
+     },
+     "2": {
+      "進": "21 day",
+      "不進": "",
+      "指": "",
+      "短": "A 的家庭在 beach house 21 天",
+      "常識": ""
+     },
+     "3": {
+      "進": "75 seashell",
+      "不進": "",
+      "指": "",
+      "短": "A 發現 75 個 seashell",
+      "常識": ""
+     },
+     "4": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "A 給 sister 一些 seashell",
+      "常識": ""
+     },
+     "5": {
+      "進": "57 seashell",
+      "不進": "",
+      "指": "",
+      "短": "A 剩 57 個 seashell",
+      "常識": ""
+     },
+     "6": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：A 給 sister 多少 seashell",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "A 給 sister 的 seashell 數"
+    },
+    "式": "75-57",
+    "答": "18",
+    "猜": []
+   }
+  },
+  {
+   "題號": "asdiv-nluds-0758",
+   "作廢": true,
+   "拆解答": "12.357142857142858",
+   "標答": "13"
+  },
+  {
+   "題號": "asdiv-nluds-2206",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺句型",
+    "進帳 5 point；A=Wendy，找到 treasure 得 5 分",
+    "第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Wendy was playing a video game where she scores 5 points for each treasure she find"
+   ],
+   "分歧數": 2,
+   "拆解": {
+    "題號": "asdiv-nluds-2206",
+    "標答": "35",
+    "題": "Wendy was playing a video game where she scores five points for each treasure she finds. If she found four treasures on the first level and three on the second, what would her score be?",
+    "句": {
+     "1": {
+      "進": "5 point",
+      "不進": "",
+      "指": "",
+      "短": "A=Wendy，找到 treasure 得 5 分",
+      "常識": ""
+     },
+     "2": {
+      "進": "4 treasure",
+      "不進": "",
+      "指": "",
+      "短": "A 在第一級找到 4 個 treasure",
+      "常識": ""
+     },
+     "3": {
+      "進": "3 treasure",
+      "不進": "",
+      "指": "",
+      "短": "A 在第二級找到 3 個 treasure",
+      "常識": ""
+     },
+     "4": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：A 的分數",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "A 的分數"
+    },
+    "式": "5*(4+3)",
+    "答": "35",
+    "猜": []
+   }
+  },
+  {
+   "題號": "svamp-chal-787",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺句型",
+    "A=一些 children",
+    "第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Some children were riding on the bus"
+   ],
+   "分歧數": 4,
+   "拆解": {
+    "題號": "svamp-chal-787",
+    "標答": "39",
+    "題": "Some children were riding on the bus. At the bus stop 2 more children got on the bus. Then there were 41 children altogether on the bus. How many children were riding on the bus before the bus stop?",
+    "句": {
+     "1": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "A=一些 children",
+      "常識": ""
+     },
+     "2": {
+      "進": "2 child",
+      "不進": "",
+      "指": "",
+      "短": "2 個 child 上車",
+      "常識": ""
+     },
+     "3": {
+      "進": "41 child",
+      "不進": "",
+      "指": "",
+      "短": "總共 41 個 child",
+      "常識": ""
+     },
+     "4": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：最初的 child 數",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "最初的 child 數"
+    },
+    "式": "41-2",
+    "答": "39",
+    "猜": []
+   }
+  },
+  {
+   "題號": "asdiv-nluds-1922",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺常識",
+    "進帳 74 kilogram；A=Jessie，體重 74 kg",
+    "動詞 weighted 不在得／失詞表：jessie weighted n1(74) kilogram（方向不明，只記動詞量）"
+   ],
+   "分歧數": 3,
+   "拆解": {
+    "題號": "asdiv-nluds-1922",
+    "標答": "7",
+    "題": "Jessie weighted seventy-four kilograms. After she started to go jogging everyday, now she weights sixty-seven kilograms. How much weight did she lose in the past?",
+    "句": {
+     "1": {
+      "進": "74 kilogram",
+      "不進": "",
+      "指": "",
+      "短": "A=Jessie，體重 74 kg",
+      "常識": ""
+     },
+     "2": {
+      "進": "67 kilogram",
+      "不進": "",
+      "指": "",
+      "短": "A 體重 67 kg",
+      "常識": ""
+     },
+     "3": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：A 減掉的體重",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "A 減掉的體重"
+    },
+    "式": "74-67",
+    "答": "7",
+    "猜": [
+     "體重單位拼錯，應為 kilograms"
+    ]
+   }
+  },
+  {
+   "題號": "asdiv-nluds-1538",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺句型",
+    "進帳 849 chocolate bar；A=Tom；目標：賣 849 chocolate bar 以贏 trip",
+    "第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Tom has to sell 800 49 chocolate bars to win a trip"
+   ],
+   "分歧數": 2,
+   "拆解": {
+    "題號": "asdiv-nluds-1538",
+    "標答": "170",
+    "題": "Tom has to sell eight hundred forty-nine chocolate bars to win a trip. If each box contains five chocolate bars, how many boxes will he need to sell to win the trip?",
+    "句": {
+     "1": {
+      "進": "849 chocolate bar",
+      "不進": "",
+      "指": "",
+      "短": "A=Tom；目標：賣 849 chocolate bar 以贏 trip",
+      "常識": ""
+     },
+     "2": {
+      "進": "5 chocolate bar",
+      "不進": "",
+      "指": "",
+      "短": "每 box 含 5 chocolate bar（率）；問：需要幾 box",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "需要的 box 數量"
+    },
+    "式": "ceil(849/5)",
+    "答": "170",
+    "猜": [
+     "需將不整除的結果向上取整，因為不能賣半個盒子"
+    ]
+   }
+  },
+  {
+   "題號": "svamp-chal-236",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺句型",
+    "進帳 253 crayon；A=Paul；得到 253 crayon",
+    "第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Paul got a box of 253 crayons for his birthday"
+   ],
+   "分歧數": 4,
+   "拆解": {
+    "題號": "svamp-chal-236",
+    "標答": "183",
+    "題": "Paul got a box of 253 crayons for his birthday. By the end of the school year he had either lost or given away 70 of them. How many crayons did he have left by the end of the school year?",
+    "句": {
+     "1": {
+      "進": "253 crayon",
+      "不進": "",
+      "指": "",
+      "短": "A=Paul；得到 253 crayon",
+      "常識": ""
+     },
+     "2": {
+      "進": "70 crayon",
+      "不進": "",
+      "指": "He=Paul",
+      "短": "A=Paul；失去或送出 70 crayon",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "剩餘的 crayon 數量"
+    },
+    "式": "253-70",
+    "答": "183",
+    "猜": []
+   }
+  },
+  {
+   "題號": "asdiv-nluds-0262",
+   "作廢": false,
+   "第一分歧": [
+    2,
+    "缺句型",
+    "進帳 472 box, 288 box；nursing home 收到 472 box vitamins 以及 288 box supplements",
+    "第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：There he 472 boxes of vitamins and 288 boxes of supplements"
+   ],
+   "分歧數": 2,
+   "拆解": {
+    "題號": "asdiv-nluds-0262",
+    "標答": "760",
+    "題": "Next on his list is the nursing home near his office. There he 472 boxes of vitamins and 288 boxes of supplements. How many boxes of medicine did the nursing home receive from Mr. Anderson?",
+    "句": {
+     "1": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "（描述）",
+      "常識": ""
+     },
+     "2": {
+      "進": "472 box, 288 box",
+      "不進": "",
+      "指": "",
+      "短": "nursing home 收到 472 box vitamins 以及 288 box supplements",
+      "常識": ""
+     },
+     "3": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：總共多少 box medicine",
+      "常識": ""
+     },
+     "4": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "（人名）",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "medicine 總箱數"
+    },
+    "式": "472+288",
+    "答": "760",
+    "猜": [
+     "將 vitamins 與 supplements 視為同類 medicine"
+    ]
+   }
+  },
+  {
+   "題號": "asdiv-nluds-1771",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺句型",
+    "進帳 3 page；A=Vanessa；需完成 3 page homework",
+    "第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Vanessa had to complete 3 pages of homework"
+   ],
+   "分歧數": 2,
+   "拆解": {
+    "題號": "asdiv-nluds-1771",
+    "標答": "12",
+    "題": "Vanessa had to complete 3 pages of homework. Each page had 4 problems on it. How many problems did she have to complete total?",
+    "句": {
+     "1": {
+      "進": "3 page",
+      "不進": "",
+      "指": "",
+      "短": "A=Vanessa；需完成 3 page homework",
+      "常識": ""
+     },
+     "2": {
+      "進": "4 problem",
+      "不進": "",
+      "指": "",
+      "短": "每 page 含 4 problem（率）",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "總問題數"
+    },
+    "式": "3*4",
+    "答": "12",
+    "猜": []
+   }
+  },
+  {
+   "題號": "asdiv-nluds-1785",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺句型",
+    "進帳 6 song；A=Emily；擁有 6 song",
+    "第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Emily owned 6 songs by her favorite artists"
+   ],
+   "分歧數": 4,
+   "拆解": {
+    "題號": "asdiv-nluds-1785",
+    "標答": "13",
+    "題": "Emily owned 6 songs by her favorite artists. Later on she bought 7 more songs. How many songs did she have totaled?",
+    "句": {
+     "1": {
+      "進": "6 song",
+      "不進": "",
+      "指": "",
+      "短": "A=Emily；擁有 6 song",
+      "常識": ""
+     },
+     "2": {
+      "進": "7 song",
+      "不進": "",
+      "指": "she=Emily",
+      "短": "A=Emily；又買了 7 song",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "總 song 數量"
+    },
+    "式": "6+7",
+    "答": "13",
+    "猜": []
+   }
+  },
+  {
+   "題號": "asdiv-nluds-2127",
+   "作廢": false,
+   "第一分歧": [
+    2,
+    "缺句型",
+    "進帳 $2；事件：A 賣 toy 得 $2；時間點2：A 得 $2；指代 He=Henry",
+    "第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：Later he sold some of his old toys and got another $2"
+   ],
+   "分歧數": 2,
+   "拆解": {
+    "題號": "asdiv-nluds-2127",
+    "標答": "56",
+    "題": "Henry had $54. Later he sold some of his old toys and got another $2. How much money does he have total?",
+    "句": {
+     "1": {
+      "進": "$54",
+      "不進": "",
+      "指": "",
+      "短": "時間點1：A=Henry 有 $54",
+      "常識": ""
+     },
+     "2": {
+      "進": "$2",
+      "不進": "",
+      "指": "He=Henry",
+      "短": "事件：A 賣 toy 得 $2；時間點2：A 得 $2",
+      "常識": ""
+     },
+     "3": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：A 的總金額",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "A 的總金額"
+    },
+    "式": "54+2",
+    "答": "56",
+    "猜": []
+   }
+  },
+  {
+   "題號": "asdiv-nluds-0299",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺句型",
+    "進帳 $17.00；A=Jasmine；chips 的折扣 $17.00",
+    "第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Jasmine also bought some chips for her friends in which she got for a discount of $"
+   ],
+   "分歧數": 3,
+   "拆解": {
+    "題號": "asdiv-nluds-0299",
+    "標答": "18",
+    "題": "Jasmine also bought some chips for her friends in which she got for a discount of $17.00. If the chips originally cost $35.00, how much did she actually spend on chips?",
+    "句": {
+     "1": {
+      "進": "$17.00",
+      "不進": "",
+      "指": "",
+      "短": "A=Jasmine；chips 的折扣 $17.00",
+      "常識": ""
+     },
+     "2": {
+      "進": "$35.00",
+      "不進": "",
+      "指": "",
+      "短": "chips 原價 $35.00",
+      "常識": ""
+     },
+     "3": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：A 花在 chips 的金額",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "A 花在 chips 的金額"
+    },
+    "式": "35-17",
+    "答": "18",
+    "猜": []
+   }
+  },
+  {
+   "題號": "svamp-chal-592",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "猜錯",
+    "（拆解沒寫猜測）",
+    "【推測】代名詞 he：整題前文沒有人名 → 當成題目裡唯一的人（代號 he）"
+   ],
+   "分歧數": 4,
+   "拆解": {
+    "題號": "svamp-chal-592",
+    "標答": "5",
+    "題": "He then went to see the oranges being harvested. He found out that they harvest 16 sacks per day and that each sack containes 57 oranges. How many days will it take to harvest 80 sacks of oranges?",
+    "句": {
+     "1": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "（沒有數據的句子）",
+      "常識": ""
+     },
+     "2": {
+      "進": "16 sack, 57 orange",
+      "不進": "",
+      "指": "",
+      "短": "每天 harvest 16 個 sack，每個 sack 有 57 個 orange",
+      "常識": ""
+     },
+     "3": {
+      "進": "80 sack",
+      "不進": "",
+      "指": "",
+      "短": "問：需要幾天 harvest 80 個 sack",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "需要幾天 harvest 80 個 sack"
+    },
+    "式": "80/16",
+    "答": "5",
+    "猜": []
+   }
+  },
+  {
+   "題號": "asdiv-nluds-0652",
+   "作廢": true,
+   "拆解答": "44",
+   "標答": "48"
+  },
+  {
+   "題號": "svamp-chal-674",
+   "作廢": false,
+   "第一分歧": [
+    1,
+    "缺句型",
+    "進帳 18 seat；Ferris wheel 有 18 個 seat",
+    "第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：The Ferris wheel in paradise park has 18 seats"
+   ],
+   "分歧數": 3,
+   "拆解": {
+    "題號": "svamp-chal-674",
+    "標答": "120",
+    "題": "The Ferris wheel in paradise park has 18 seats. Each seat can hold 15 people. If 10 seats are broken. How many people can ride the Ferris wheel at the same time?",
+    "句": {
+     "1": {
+      "進": "18 seat",
+      "不進": "",
+      "指": "",
+      "短": "Ferris wheel 有 18 個 seat",
+      "常識": ""
+     },
+     "2": {
+      "進": "15 people",
+      "不進": "",
+      "指": "",
+      "短": "每個 seat 可以坐 15 個人",
+      "常識": ""
+     },
+     "3": {
+      "進": "10 seat",
+      "不進": "",
+      "指": "",
+      "短": "10 個 seat 壞了",
+      "常識": ""
+     },
+     "4": {
+      "進": "",
+      "不進": "",
+      "指": "",
+      "短": "問：Ferris wheel 可以坐多少人",
+      "常識": ""
+     }
+    },
+    "問": {
+     "短": "Ferris wheel 可以坐多少人"
+    },
+    "式": "(18-10)*15",
+    "答": "120",
+    "猜": []
+   }
+  }
+ ]
+}

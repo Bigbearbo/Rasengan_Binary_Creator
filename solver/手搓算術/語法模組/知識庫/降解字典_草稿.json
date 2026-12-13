@@ -1,0 +1,4293 @@
+{
+ "規則": [
+  {
+   "id": "動-receive→get",
+   "型": "動詞",
+   "原": "receive",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "receives",
+     "received",
+     "received",
+     "receiving"
+    ]
+   },
+   "反例": [
+    "The receive of 5 items was fine.",
+    "All the receives the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-obtain→get",
+   "型": "動詞",
+   "原": "obtain",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "obtains",
+     "obtained",
+     "obtained",
+     "obtaining"
+    ]
+   },
+   "反例": [
+    "The obtain of 5 items was fine.",
+    "All the obtains the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-acquire→get",
+   "型": "動詞",
+   "原": "acquire",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "acquires",
+     "acquired",
+     "acquired",
+     "acquiring"
+    ]
+   },
+   "反例": [
+    "The acquire of 5 items was fine.",
+    "All the acquires the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-gain→get",
+   "型": "動詞",
+   "原": "gain",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "gains",
+     "gained",
+     "gained",
+     "gaining"
+    ]
+   },
+   "反例": [
+    "The gain of 5 items was fine.",
+    "All the gains the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-collect→get",
+   "型": "動詞",
+   "原": "collect",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "collects",
+     "collected",
+     "collected",
+     "collecting"
+    ]
+   },
+   "反例": [
+    "The collect of 5 items was fine.",
+    "All the collects the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-gather→get",
+   "型": "動詞",
+   "原": "gather",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "gathers",
+     "gathered",
+     "gathered",
+     "gathering"
+    ]
+   },
+   "反例": [
+    "The gather of 5 items was fine.",
+    "All the gathers the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-harvest→get",
+   "型": "動詞",
+   "原": "harvest",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "harvests",
+     "harvested",
+     "harvested",
+     "harvesting"
+    ]
+   },
+   "反例": [
+    "The harvest of 5 items was fine.",
+    "All the harvests the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-earn→get",
+   "型": "動詞",
+   "原": "earn",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "earns",
+     "earned",
+     "earned",
+     "earning"
+    ]
+   },
+   "反例": [
+    "The earn of 5 items was fine.",
+    "All the earns the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-win→get",
+   "型": "動詞",
+   "原": "win",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "wins",
+     "won",
+     "won",
+     "winning"
+    ]
+   },
+   "反例": [
+    "The win of 5 items was fine.",
+    "All the wins the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-find→get",
+   "型": "動詞",
+   "原": "find",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "finds",
+     "found",
+     "found",
+     "finding"
+    ]
+   },
+   "反例": [
+    "The find of 5 items was fine.",
+    "All the finds the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-catch→get",
+   "型": "動詞",
+   "原": "catch",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "catches",
+     "caught",
+     "caught",
+     "catching"
+    ]
+   },
+   "反例": [
+    "The catch of 5 items was fine.",
+    "All the catches the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-pick→get",
+   "型": "動詞",
+   "原": "pick",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "picks",
+     "picked",
+     "picked",
+     "picking"
+    ]
+   },
+   "反例": [
+    "The pick of 5 items was fine.",
+    "All the picks the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-hire→get",
+   "型": "動詞",
+   "原": "hire",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "hires",
+     "hired",
+     "hired",
+     "hiring"
+    ]
+   },
+   "反例": [
+    "The hire of 5 items was fine.",
+    "All the hires the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-download→get",
+   "型": "動詞",
+   "原": "download",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "downloads",
+     "downloaded",
+     "downloaded",
+     "downloading"
+    ]
+   },
+   "反例": [
+    "The download of 5 items was fine.",
+    "All the downloads the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-discover→get",
+   "型": "動詞",
+   "原": "discover",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "discovers",
+     "discovered",
+     "discovered",
+     "discovering"
+    ]
+   },
+   "反例": [
+    "The discover of 5 items was fine.",
+    "All the discovers the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-employ→get",
+   "型": "動詞",
+   "原": "employ",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "employs",
+     "employed",
+     "employed",
+     "employing"
+    ]
+   },
+   "反例": [
+    "The employ of 5 items was fine.",
+    "All the employs the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-inherit→get",
+   "型": "動詞",
+   "原": "inherit",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "inherits",
+     "inherited",
+     "inherited",
+     "inheriting"
+    ]
+   },
+   "反例": [
+    "The inherit of 5 items was fine.",
+    "All the inherits the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-borrow→get",
+   "型": "動詞",
+   "原": "borrow",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "borrows",
+     "borrowed",
+     "borrowed",
+     "borrowing"
+    ]
+   },
+   "反例": [
+    "The borrow of 5 items was fine.",
+    "All the borrows the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-secure→get",
+   "型": "動詞",
+   "原": "secure",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "secures",
+     "secured",
+     "secured",
+     "securing"
+    ]
+   },
+   "反例": [
+    "The secure of 5 items was fine.",
+    "All the secures the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-fetch→get",
+   "型": "動詞",
+   "原": "fetch",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "fetches",
+     "fetched",
+     "fetched",
+     "fetching"
+    ]
+   },
+   "反例": [
+    "The fetch of 5 items was fine.",
+    "All the fetches the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-grab→get",
+   "型": "動詞",
+   "原": "grab",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "grabs",
+     "grabbed",
+     "grabbed",
+     "grabbing"
+    ]
+   },
+   "反例": [
+    "The grab of 5 items was fine.",
+    "All the grabs the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-score→get",
+   "型": "動詞",
+   "原": "score",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "scores",
+     "scored",
+     "scored",
+     "scoring"
+    ]
+   },
+   "反例": [
+    "The score of 5 items was fine.",
+    "All the scores the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-raise→get",
+   "型": "動詞",
+   "原": "raise",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "raises",
+     "raised",
+     "raised",
+     "raising"
+    ]
+   },
+   "反例": [
+    "The raise of 5 items was fine.",
+    "All the raises the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-accumulate→get",
+   "型": "動詞",
+   "原": "accumulate",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "得",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "accumulates",
+     "accumulated",
+     "accumulated",
+     "accumulating"
+    ]
+   },
+   "反例": [
+    "The accumulate of 5 items was fine.",
+    "All the accumulates the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-purchase→buy",
+   "型": "動詞",
+   "原": "purchase",
+   "降": "buy",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "買",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "purchases",
+     "purchased",
+     "purchased",
+     "purchasing"
+    ]
+   },
+   "反例": [
+    "The purchase of 5 items was fine.",
+    "All the purchases the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-order→buy",
+   "型": "動詞",
+   "原": "order",
+   "降": "buy",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "買",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "orders",
+     "ordered",
+     "ordered",
+     "ordering"
+    ]
+   },
+   "反例": [
+    "The order of 5 items was fine.",
+    "All the orders the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-auction→sell",
+   "型": "動詞",
+   "原": "auction",
+   "降": "sell",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "賣",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "auctions",
+     "auctioned",
+     "auctioned",
+     "auctioning"
+    ]
+   },
+   "反例": [
+    "The auction of 5 items was fine.",
+    "All the auctions the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-kill→lose",
+   "型": "動詞",
+   "原": "kill",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "失",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "kills",
+     "killed",
+     "killed",
+     "killing"
+    ]
+   },
+   "反例": [
+    "The kill of 5 items was fine.",
+    "All the kills the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-tear→lose",
+   "型": "動詞",
+   "原": "tear",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "失",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "tears",
+     "teared",
+     "teared",
+     "tearing"
+    ]
+   },
+   "反例": [
+    "The tear of 5 items was fine.",
+    "All the tears the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-leak→lose",
+   "型": "動詞",
+   "原": "leak",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "失",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "leaks",
+     "leaked",
+     "leaked",
+     "leaking"
+    ]
+   },
+   "反例": [
+    "The leak of 5 items was fine.",
+    "All the leaks the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-misplace→lose",
+   "型": "動詞",
+   "原": "misplace",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "失",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "misplaces",
+     "misplaced",
+     "misplaced",
+     "misplacing"
+    ]
+   },
+   "反例": [
+    "The misplace of 5 items was fine.",
+    "All the misplaces the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-drop→lose",
+   "型": "動詞",
+   "原": "drop",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "失",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "drops",
+     "dropped",
+     "dropped",
+     "dropping"
+    ]
+   },
+   "反例": [
+    "The drop of 5 items was fine.",
+    "All the drops the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-waste→lose",
+   "型": "動詞",
+   "原": "waste",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "失",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "wastes",
+     "wasted",
+     "wasted",
+     "wasting"
+    ]
+   },
+   "反例": [
+    "The waste of 5 items was fine.",
+    "All the wastes the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-break→lose",
+   "型": "動詞",
+   "原": "break",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "失",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "breaks",
+     "broke",
+     "broken",
+     "breaking"
+    ]
+   },
+   "反例": [
+    "The break of 5 items was fine.",
+    "All the breaks the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-squander→lose",
+   "型": "動詞",
+   "原": "squander",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "失",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "squanders",
+     "squandered",
+     "squandered",
+     "squandering"
+    ]
+   },
+   "反例": [
+    "The squander of 5 items was fine.",
+    "All the squanders the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-discard→give_away",
+   "型": "動詞",
+   "原": "discard",
+   "降": "give away",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "discards",
+     "discarded",
+     "discarded",
+     "discarding"
+    ]
+   },
+   "反例": [
+    "The discard of 5 items was fine.",
+    "All the discards the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-toss→give_away",
+   "型": "動詞",
+   "原": "toss",
+   "降": "give away",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "tosses",
+     "tossed",
+     "tossed",
+     "tossing"
+    ]
+   },
+   "反例": [
+    "The toss of 5 items was fine.",
+    "All the tosses the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-throw→give_away",
+   "型": "動詞",
+   "原": "throw",
+   "降": "give away",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "throws",
+     "threw",
+     "thrown",
+     "throwing"
+    ]
+   },
+   "反例": [
+    "The throw of 5 items was fine.",
+    "All the throws the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-contribute→give",
+   "型": "動詞",
+   "原": "contribute",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "contributes",
+     "contributed",
+     "contributed",
+     "contributing"
+    ]
+   },
+   "反例": [
+    "The contribute of 5 items was fine.",
+    "All the contributes the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-provide→give",
+   "型": "動詞",
+   "原": "provide",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "provides",
+     "provided",
+     "provided",
+     "providing"
+    ]
+   },
+   "反例": [
+    "The provide of 5 items was fine.",
+    "All the provides the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-award→give",
+   "型": "動詞",
+   "原": "award",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "awards",
+     "awarded",
+     "awarded",
+     "awarding"
+    ]
+   },
+   "反例": [
+    "The award of 5 items was fine.",
+    "All the awards the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-supply→give",
+   "型": "動詞",
+   "原": "supply",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "supplies",
+     "supplied",
+     "supplied",
+     "supplying"
+    ]
+   },
+   "反例": [
+    "The supply of 5 items was fine.",
+    "All the supplies the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-donate→give",
+   "型": "動詞",
+   "原": "donate",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "donates",
+     "donated",
+     "donated",
+     "donating"
+    ]
+   },
+   "反例": [
+    "The donate of 5 items was fine.",
+    "All the donates the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-hand→give",
+   "型": "動詞",
+   "原": "hand",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "hands",
+     "handed",
+     "handed",
+     "handing"
+    ]
+   },
+   "反例": [
+    "The hand of 5 items was fine.",
+    "All the hands the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-lend→give",
+   "型": "動詞",
+   "原": "lend",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "lends",
+     "lent",
+     "lent",
+     "lending"
+    ]
+   },
+   "反例": [
+    "The lend of 5 items was fine.",
+    "All the lends the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-send→give",
+   "型": "動詞",
+   "原": "send",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "sends",
+     "sent",
+     "sent",
+     "sending"
+    ]
+   },
+   "反例": [
+    "The send of 5 items was fine.",
+    "All the sends the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-mail→give",
+   "型": "動詞",
+   "原": "mail",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "mails",
+     "mailed",
+     "mailed",
+     "mailing"
+    ]
+   },
+   "反例": [
+    "The mail of 5 items was fine.",
+    "All the mails the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-ship→give",
+   "型": "動詞",
+   "原": "ship",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "ships",
+     "shipped",
+     "shipped",
+     "shipping"
+    ]
+   },
+   "反例": [
+    "The ship of 5 items was fine.",
+    "All the ships the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-deliver→give",
+   "型": "動詞",
+   "原": "deliver",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "delivers",
+     "delivered",
+     "delivered",
+     "delivering"
+    ]
+   },
+   "反例": [
+    "The deliver of 5 items was fine.",
+    "All the delivers the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-pass→give",
+   "型": "動詞",
+   "原": "pass",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "passes",
+     "passed",
+     "passed",
+     "passing"
+    ]
+   },
+   "反例": [
+    "The pass of 5 items was fine.",
+    "All the passes the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-offer→give",
+   "型": "動詞",
+   "原": "offer",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "offers",
+     "offered",
+     "offered",
+     "offering"
+    ]
+   },
+   "反例": [
+    "The offer of 5 items was fine.",
+    "All the offers the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-grant→give",
+   "型": "動詞",
+   "原": "grant",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "給",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "grants",
+     "granted",
+     "granted",
+     "granting"
+    ]
+   },
+   "反例": [
+    "The grant of 5 items was fine.",
+    "All the grants the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-produce→make",
+   "型": "動詞",
+   "原": "produce",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "produces",
+     "produced",
+     "produced",
+     "producing"
+    ]
+   },
+   "反例": [
+    "The produce of 5 items was fine.",
+    "All the produces the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-bake→make",
+   "型": "動詞",
+   "原": "bake",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "bakes",
+     "baked",
+     "baked",
+     "baking"
+    ]
+   },
+   "反例": [
+    "The bake of 5 items was fine.",
+    "All the bakes the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-cook→make",
+   "型": "動詞",
+   "原": "cook",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "cooks",
+     "cooked",
+     "cooked",
+     "cooking"
+    ]
+   },
+   "反例": [
+    "The cook of 5 items was fine.",
+    "All the cooks the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-prepare→make",
+   "型": "動詞",
+   "原": "prepare",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "prepares",
+     "prepared",
+     "prepared",
+     "preparing"
+    ]
+   },
+   "反例": [
+    "The prepare of 5 items was fine.",
+    "All the prepares the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-build→make",
+   "型": "動詞",
+   "原": "build",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "builds",
+     "built",
+     "built",
+     "building"
+    ]
+   },
+   "反例": [
+    "The build of 5 items was fine.",
+    "All the builds the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-construct→make",
+   "型": "動詞",
+   "原": "construct",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "constructs",
+     "constructed",
+     "constructed",
+     "constructing"
+    ]
+   },
+   "反例": [
+    "The construct of 5 items was fine.",
+    "All the constructs the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-assemble→make",
+   "型": "動詞",
+   "原": "assemble",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "assembles",
+     "assembled",
+     "assembled",
+     "assembling"
+    ]
+   },
+   "反例": [
+    "The assemble of 5 items was fine.",
+    "All the assembles the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-create→make",
+   "型": "動詞",
+   "原": "create",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "creates",
+     "created",
+     "created",
+     "creating"
+    ]
+   },
+   "反例": [
+    "The create of 5 items was fine.",
+    "All the creates the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-craft→make",
+   "型": "動詞",
+   "原": "craft",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "crafts",
+     "crafted",
+     "crafted",
+     "crafting"
+    ]
+   },
+   "反例": [
+    "The craft of 5 items was fine.",
+    "All the crafts the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-sew→make",
+   "型": "動詞",
+   "原": "sew",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "sews",
+     "sewed",
+     "sewn",
+     "sewing"
+    ]
+   },
+   "反例": [
+    "The sew of 5 items was fine.",
+    "All the sews the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-knit→make",
+   "型": "動詞",
+   "原": "knit",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "knits",
+     "knitted",
+     "knitted",
+     "knitting"
+    ]
+   },
+   "反例": [
+    "The knit of 5 items was fine.",
+    "All the knits the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-paint→make",
+   "型": "動詞",
+   "原": "paint",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "paints",
+     "painted",
+     "painted",
+     "painting"
+    ]
+   },
+   "反例": [
+    "The paint of 5 items was fine.",
+    "All the paints the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-print→make",
+   "型": "動詞",
+   "原": "print",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "prints",
+     "printed",
+     "printed",
+     "printing"
+    ]
+   },
+   "反例": [
+    "The print of 5 items was fine.",
+    "All the prints the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-draw→make",
+   "型": "動詞",
+   "原": "draw",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "draws",
+     "drew",
+     "drawn",
+     "drawing"
+    ]
+   },
+   "反例": [
+    "The draw of 5 items was fine.",
+    "All the draws the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-write→make",
+   "型": "動詞",
+   "原": "write",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "writes",
+     "wrote",
+     "written",
+     "writing"
+    ]
+   },
+   "反例": [
+    "The write of 5 items was fine.",
+    "All the writes the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-fry→make",
+   "型": "動詞",
+   "原": "fry",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "fries",
+     "fried",
+     "fried",
+     "frying"
+    ]
+   },
+   "反例": [
+    "The fry of 5 items was fine.",
+    "All the fries the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-brew→make",
+   "型": "動詞",
+   "原": "brew",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "brews",
+     "brewed",
+     "brewed",
+     "brewing"
+    ]
+   },
+   "反例": [
+    "The brew of 5 items was fine.",
+    "All the brews the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-grow→make",
+   "型": "動詞",
+   "原": "grow",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "grows",
+     "grew",
+     "grown",
+     "growing"
+    ]
+   },
+   "反例": [
+    "The grow of 5 items was fine.",
+    "All the grows the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-generate→make",
+   "型": "動詞",
+   "原": "generate",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "generates",
+     "generated",
+     "generated",
+     "generating"
+    ]
+   },
+   "反例": [
+    "The generate of 5 items was fine.",
+    "All the generates the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-manufacture→make",
+   "型": "動詞",
+   "原": "manufacture",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "manufactures",
+     "manufactured",
+     "manufactured",
+     "manufacturing"
+    ]
+   },
+   "反例": [
+    "The manufacture of 5 items was fine.",
+    "All the manufactures the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-yield→make",
+   "型": "動詞",
+   "原": "yield",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "yields",
+     "yielded",
+     "yielded",
+     "yielding"
+    ]
+   },
+   "反例": [
+    "The yield of 5 items was fine.",
+    "All the yields the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-type→make",
+   "型": "動詞",
+   "原": "type",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "types",
+     "typed",
+     "typed",
+     "typing"
+    ]
+   },
+   "反例": [
+    "The type of 5 items was fine.",
+    "All the types the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-design→make",
+   "型": "動詞",
+   "原": "design",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "designs",
+     "designed",
+     "designed",
+     "designing"
+    ]
+   },
+   "反例": [
+    "The design of 5 items was fine.",
+    "All the designs the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-compose→make",
+   "型": "動詞",
+   "原": "compose",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "做",
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "composes",
+     "composed",
+     "composed",
+     "composing"
+    ]
+   },
+   "反例": [
+    "The compose of 5 items was fine.",
+    "All the composes the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-consume→eat",
+   "型": "動詞",
+   "原": "consume",
+   "降": "eat",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "用",
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "consumes",
+     "consumed",
+     "consumed",
+     "consuming"
+    ]
+   },
+   "反例": [
+    "The consume of 5 items was fine.",
+    "All the consumes the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-drink→eat",
+   "型": "動詞",
+   "原": "drink",
+   "降": "eat",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "用",
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "drinks",
+     "drank",
+     "drunk",
+     "drinking"
+    ]
+   },
+   "反例": [
+    "The drink of 5 items was fine.",
+    "All the drinks the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-devour→eat",
+   "型": "動詞",
+   "原": "devour",
+   "降": "eat",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "用",
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "devours",
+     "devoured",
+     "devoured",
+     "devouring"
+    ]
+   },
+   "反例": [
+    "The devour of 5 items was fine.",
+    "All the devours the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-munch→eat",
+   "型": "動詞",
+   "原": "munch",
+   "降": "eat",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "用",
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "munches",
+     "munched",
+     "munched",
+     "munching"
+    ]
+   },
+   "反例": [
+    "The munch of 5 items was fine.",
+    "All the munches the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-utilize→use",
+   "型": "動詞",
+   "原": "utilize",
+   "降": "use",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "用",
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "utilizes",
+     "utilized",
+     "utilized",
+     "utilizing"
+    ]
+   },
+   "反例": [
+    "The utilize of 5 items was fine.",
+    "All the utilizes the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-consume→use",
+   "型": "動詞",
+   "原": "consume",
+   "降": "use",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "用",
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "consumes",
+     "consumed",
+     "consumed",
+     "consuming"
+    ]
+   },
+   "反例": [
+    "The consume of 5 items was fine.",
+    "All the consumes the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-invest→spend",
+   "型": "動詞",
+   "原": "invest",
+   "降": "spend",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "數字動詞表",
+   "類別": "花",
+   "卡": {
+    "模板": "Tom has ${a}. Tom {V} ${b}. How much money does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      20,
+      5
+     ],
+     [
+      50,
+      8
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "invests",
+     "invested",
+     "invested",
+     "investing"
+    ]
+   },
+   "反例": [
+    "The invest of 5 items was fine.",
+    "All the invests the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-expend→spend",
+   "型": "動詞",
+   "原": "expend",
+   "降": "spend",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "花",
+   "卡": {
+    "模板": "Tom has ${a}. Tom {V} ${b}. How much money does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      20,
+      5
+     ],
+     [
+      50,
+      8
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "expends",
+     "expended",
+     "expended",
+     "expending"
+    ]
+   },
+   "反例": [
+    "The expend of 5 items was fine.",
+    "All the expends the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-devote→spend",
+   "型": "動詞",
+   "原": "devote",
+   "降": "spend",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "花",
+   "卡": {
+    "模板": "Tom has ${a}. Tom {V} ${b}. How much money does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      20,
+      5
+     ],
+     [
+      50,
+      8
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "devotes",
+     "devoted",
+     "devoted",
+     "devoting"
+    ]
+   },
+   "反例": [
+    "The devote of 5 items was fine.",
+    "All the devotes the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-allocate→spend",
+   "型": "動詞",
+   "原": "allocate",
+   "降": "spend",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "花",
+   "卡": {
+    "模板": "Tom has ${a}. Tom {V} ${b}. How much money does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      20,
+      5
+     ],
+     [
+      50,
+      8
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "allocates",
+     "allocated",
+     "allocated",
+     "allocating"
+    ]
+   },
+   "反例": [
+    "The allocate of 5 items was fine.",
+    "All the allocates the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-own→have",
+   "型": "動詞",
+   "原": "own",
+   "降": "have",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "有",
+   "卡": {
+    "模板": "Ann has {a} marbles. Tom {V} {b} marbles. How many marbles do Ann and Tom have in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": true,
+    "形": [
+     "owns",
+     "owned",
+     "owned",
+     "owning"
+    ]
+   },
+   "反例": [
+    "The own of 5 items was fine.",
+    "All the owns the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-possess→have",
+   "型": "動詞",
+   "原": "possess",
+   "降": "have",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "有",
+   "卡": {
+    "模板": "Ann has {a} marbles. Tom {V} {b} marbles. How many marbles do Ann and Tom have in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": true,
+    "形": [
+     "possesses",
+     "possessed",
+     "possessed",
+     "possessing"
+    ]
+   },
+   "反例": [
+    "The possess of 5 items was fine.",
+    "All the possesses the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-contain→have",
+   "型": "動詞",
+   "原": "contain",
+   "降": "have",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "有",
+   "卡": {
+    "模板": "Ann has {a} marbles. Tom {V} {b} marbles. How many marbles do Ann and Tom have in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": true,
+    "形": [
+     "contains",
+     "contained",
+     "contained",
+     "containing"
+    ]
+   },
+   "反例": [
+    "The contain of 5 items was fine.",
+    "All the contains the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-carry→have",
+   "型": "動詞",
+   "原": "carry",
+   "降": "have",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "有",
+   "卡": {
+    "模板": "Ann has {a} marbles. Tom {V} {b} marbles. How many marbles do Ann and Tom have in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": true,
+    "形": [
+     "carries",
+     "carried",
+     "carried",
+     "carrying"
+    ]
+   },
+   "反例": [
+    "The carry of 5 items was fine.",
+    "All the carries the store sold were nice."
+   ]
+  },
+  {
+   "id": "動-require→need",
+   "型": "動詞",
+   "原": "require",
+   "降": "need",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "來源": "手擬同義",
+   "類別": "用",
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "requires",
+     "required",
+     "required",
+     "requiring"
+    ]
+   },
+   "反例": [
+    "The require of 5 items was fine.",
+    "All the requires the store sold were nice."
+   ]
+  },
+  {
+   "id": "片-half-dozen",
+   "型": "片語",
+   "原": "half a dozen",
+   "模式": "\\bhalf (?:a )?dozen\\b",
+   "降": "6",
+   "領域": "數學應用題",
+   "函式": "half_dozen",
+   "條件": "half a dozen／half dozen → 6",
+   "卡": {
+    "模板": "Tom has {a} eggs. Tom buys half a dozen eggs. How many eggs does Tom have now?",
+    "答式": "a+6",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom has half of a dozen-egg carton."
+   ]
+  },
+  {
+   "id": "片-dozen",
+   "型": "片語",
+   "原": "a dozen／N dozen",
+   "模式": "\\b(an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\d+(?:\\.\\d+)?)\\s+dozen\\b",
+   "降": "",
+   "領域": "數學應用題",
+   "函式": "dozen",
+   "條件": "dozen 前面是數詞／數字 → ×12",
+   "卡": {
+    "模板": "Tom buys {a} dozen eggs. Tom eats {b} eggs. How many eggs does Tom have left?",
+    "答式": "a*12-b",
+    "數字組": [
+     [
+      3,
+      5
+     ],
+     [
+      5,
+      7
+     ]
+    ]
+   },
+   "反例": [
+    "The dozens of people came."
+   ]
+  },
+  {
+   "id": "片-twice",
+   "型": "片語",
+   "原": "twice",
+   "模式": "\\btwice\\b",
+   "降": "2 times",
+   "領域": "數學應用題",
+   "條件": "twice → 2 times（twice as many as／twice a day／twice the）",
+   "卡": {
+    "模板": "Ann has {a} apples. Tom has twice as many apples as Ann. How many apples does Tom have?",
+    "答式": "a*2",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Ann has 2 times 5 apples."
+   ]
+  },
+  {
+   "id": "片-thrice",
+   "型": "片語",
+   "原": "thrice",
+   "模式": "\\bthrice\\b",
+   "降": "3 times",
+   "領域": "數學應用題",
+   "條件": "thrice → 3 times",
+   "卡": {
+    "模板": "Ann has {a} apples. Tom has thrice as many apples as Ann. How many apples does Tom have?",
+    "答式": "a*3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Ann has 3 times 5 apples."
+   ]
+  },
+  {
+   "id": "片-double-the",
+   "型": "片語",
+   "原": "double the number of",
+   "模式": "\\bdouble the (number|amount) of\\b",
+   "降": "2 times the \\1 of",
+   "領域": "數學應用題",
+   "條件": "double the number/amount of → 2 times the …",
+   "卡": {
+    "模板": "Ann has {a} apples. Tom has double the number of apples Ann has. How many apples does Tom have?",
+    "答式": "a*2",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Ann had to double check the number of apples."
+   ]
+  },
+  {
+   "id": "片-triple-the",
+   "型": "片語",
+   "原": "triple the number of",
+   "模式": "\\btriple the (number|amount) of\\b",
+   "降": "3 times the \\1 of",
+   "領域": "數學應用題",
+   "條件": "triple the number/amount of → 3 times the …",
+   "卡": {
+    "模板": "Ann has {a} apples. Tom has triple the number of apples Ann has. How many apples does Tom have?",
+    "答式": "a*3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Ann had to triple check the number of apples."
+   ]
+  },
+  {
+   "id": "片-couple-of",
+   "型": "片語",
+   "原": "a couple of",
+   "模式": "\\ba couple of\\b",
+   "降": "2",
+   "領域": "數學應用題",
+   "條件": "a couple of → 2（後面是複數名詞）",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom buys a couple of marbles. How many marbles does Tom have now?",
+    "答式": "a+2",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "The couple of them got married."
+   ]
+  },
+  {
+   "id": "片-pair-of",
+   "型": "片語",
+   "原": "a pair of",
+   "模式": "\\ba pair of\\b",
+   "降": "2",
+   "領域": "數學應用題",
+   "條件": "a pair of → 2（風險：a pair of shoes 常是 1 雙；靠驗證決定）",
+   "卡": {
+    "模板": "Tom has {a} socks. Tom buys a pair of socks. How many socks does Tom have now?",
+    "答式": "a+2",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom bought a pair of shoes for $30."
+   ]
+  },
+  {
+   "id": "片-frac-of",
+   "型": "片語",
+   "原": "a third of／a quarter of／three quarters of …",
+   "模式": "\\b(an?|one|two|three|four|five)[- ](half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?)(?= of\\b)",
+   "降": "",
+   "領域": "數學應用題",
+   "函式": "frac",
+   "條件": "a third of／three quarters of／one-fourth of → 1/3 of／3/4 of／1/4 of（後面一定接 of，避開硬幣 a quarter）",
+   "卡": {
+    "模板": "Tom has {a} apples. Tom gives away a third of his apples. How many apples does Tom have left?",
+    "答式": "a*2/3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom has a quarter in his pocket."
+   ]
+  },
+  {
+   "id": "片-dollar-per",
+   "型": "片語",
+   "原": "$N per X",
+   "模式": "(\\$\\d+(?:\\.\\d+)?)\\s+per\\s+(\\w+)",
+   "降": "\\1 for each \\2",
+   "領域": "數學應用題",
+   "條件": "只限 $金額 per 單位（miles per hour 這類速率單位不動）",
+   "卡": {
+    "模板": "Tom buys {a} pounds of apples at $2 per pound. How much does Tom pay?",
+    "答式": "a*2",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom drives 60 miles per hour for 2 hours."
+   ]
+  },
+  {
+   "id": "片-for-every",
+   "型": "片語",
+   "原": "for every",
+   "模式": "\\bfor every\\b(?! (?:\\d|other|few|one|two|three|four|five|six|seven|eight|nine|ten)\\b)",
+   "降": "for each",
+   "領域": "數學應用題",
+   "條件": "for every X → for each X（後面不是數字）",
+   "卡": {
+    "模板": "Tom earns $5 for every hour. Tom works {a} hours. How much does Tom earn?",
+    "答式": "a*5",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom earns $5 for every 2 hours."
+   ]
+  },
+  {
+   "id": "片-every",
+   "型": "片語",
+   "原": "every X",
+   "模式": "\\bevery\\b(?! (?:\\d|other|few|one|two|three|four|five|six|seven|eight|nine|ten)\\b)",
+   "降": "each",
+   "領域": "數學應用題",
+   "條件": "every X → each X（後面不是數字／other）",
+   "卡": {
+    "模板": "Tom earns $5 every hour. Tom works {a} hours. How much does Tom earn?",
+    "答式": "a*5",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom earns $5 every 2 hours."
+   ]
+  },
+  {
+   "id": "片-altogether",
+   "型": "片語",
+   "原": "altogether／in all／all together",
+   "模式": "\\b(?:altogether|all together|in all)\\b",
+   "降": "in total",
+   "領域": "數學應用題",
+   "條件": "altogether／in all／all together → in total",
+   "卡": {
+    "模板": "Tom has {a} apples. Ann has {b} apples. How many apples do they have altogether?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   },
+   "反例": [
+    "Tom put the toys all in one box."
+   ]
+  },
+  {
+   "id": "片-combined",
+   "型": "片語",
+   "原": "combined（句尾）",
+   "模式": "\\bcombined(?=\\s*[?.,])",
+   "降": "in total",
+   "領域": "數學應用題",
+   "條件": "句尾／逗號前的 combined → in total",
+   "卡": {
+    "模板": "Tom has {a} apples. Ann has {b} apples. How many apples do they have combined?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   },
+   "反例": [
+    "Tom combined the flour and the eggs."
+   ]
+  },
+  {
+   "id": "片-have-remaining",
+   "型": "片語",
+   "原": "have remaining",
+   "模式": "\\b(have|has|had) remaining\\b",
+   "降": "\\1 left",
+   "領域": "數學應用題",
+   "條件": "have remaining → have left",
+   "卡": {
+    "模板": "Tom has {a} apples. Tom eats {b} apples. How many apples does Tom have remaining?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   },
+   "反例": [
+    "The remaining apples were red."
+   ]
+  },
+  {
+   "id": "片-are-remaining",
+   "型": "片語",
+   "原": "is/are remaining",
+   "模式": "\\b(is|are|was|were) remaining\\b",
+   "降": "\\1 left",
+   "領域": "數學應用題",
+   "條件": "be remaining → be left",
+   "卡": {
+    "模板": "Tom has {a} apples. Tom eats {b} apples. How many apples are remaining?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   },
+   "反例": [
+    "The remaining apples were red."
+   ]
+  },
+  {
+   "id": "片-left-over",
+   "型": "片語",
+   "原": "left over",
+   "模式": "\\bleft over\\b",
+   "降": "left",
+   "領域": "數學應用題",
+   "條件": "left over → left",
+   "卡": {
+    "模板": "Tom has {a} apples. Tom eats {b} apples. How many apples are left over?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   },
+   "反例": [
+    "Tom walked over to the left."
+   ]
+  },
+  {
+   "id": "片-end-up-with",
+   "型": "片語",
+   "原": "ends up with",
+   "模式": "\\b(ends?|ended) up with\\b",
+   "降": "{1}",
+   "領域": "數學應用題",
+   "映射組": {
+    "1": {
+     "ends": "has",
+     "end": "have",
+     "ended": "had"
+    }
+   },
+   "條件": "ends up with → has",
+   "卡": {
+    "模板": "Tom has {a} apples. Tom buys {b} more apples. How many apples does Tom end up with?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   },
+   "反例": [
+    "The road ends up on the hill."
+   ]
+  },
+  {
+   "id": "片-currently",
+   "型": "片語",
+   "原": "currently／presently／at present",
+   "模式": "\\b(?:currently|presently|at present|at the moment)\\b",
+   "降": "now",
+   "領域": "數學應用題",
+   "條件": "currently → now",
+   "卡": {
+    "模板": "Tom had {a} apples. Tom bought {b} more apples. How many apples does Tom currently have?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   },
+   "反例": [
+    "The water current is strong."
+   ]
+  },
+  {
+   "id": "片-initially",
+   "型": "片語",
+   "原": "initially／originally",
+   "模式": "\\b(?:initially|originally)\\b",
+   "降": "at first",
+   "領域": "數學應用題",
+   "條件": "initially／originally → at first",
+   "卡": {
+    "模板": "Tom initially had {a} apples. Tom bought {b} more apples. How many apples does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   },
+   "反例": [
+    "The original plan was good."
+   ]
+  },
+  {
+   "id": "片-a-total-of",
+   "型": "片語",
+   "原": "a total of",
+   "模式": "\\ba total of\\s+",
+   "降": "",
+   "領域": "數學應用題",
+   "條件": "a total of N → N",
+   "卡": {
+    "模板": "Tom has a total of {a} apples. Tom buys {b} more apples. How many apples does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   },
+   "反例": [
+    "The total of the bill was fine."
+   ]
+  },
+  {
+   "id": "片-out-of",
+   "型": "片語",
+   "原": "N out of M",
+   "模式": "\\b(\\d+) out of (\\d+)\\b",
+   "降": "\\1 of the \\2",
+   "領域": "數學應用題",
+   "條件": "只限 數字 out of 數字（ran out of paint 不動）",
+   "卡": {
+    "模板": "There are {b} marbles. {a} out of {b} marbles are red. How many marbles are not red?",
+    "答式": "b-a",
+    "數字組": [
+     [
+      12,
+      20
+     ],
+     [
+      15,
+      40
+     ]
+    ]
+   },
+   "反例": [
+    "Tom ran out of paint."
+   ]
+  },
+  {
+   "id": "片-have-to",
+   "型": "片語",
+   "原": "has to／have to",
+   "模式": "\\b(has|have|had) to\\b",
+   "降": "{1} to",
+   "領域": "數學應用題",
+   "映射組": {
+    "1": {
+     "has": "needs",
+     "have": "need",
+     "had": "needed"
+    }
+   },
+   "條件": "has to → needs to",
+   "卡": {
+    "模板": "Tom has to read {a} pages. Tom has read {b} pages. How many pages does Tom still need to read?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      50,
+      20
+     ],
+     [
+      80,
+      30
+     ]
+    ]
+   },
+   "反例": [
+    "Tom has two apples to share."
+   ]
+  },
+  {
+   "id": "片-spends-half-of-that",
+   "型": "片語",
+   "原": "spends half of that on X",
+   "模式": "\\b(spends?|spent) (half|a third|a quarter|\\d+/\\d+|one[- ]half|one[- ]third|one[- ]fourth|one[- ]quarter) of (?:that|it|this|his money|her money|the rest|the remainder) on\\b",
+   "降": "{1} {2} of the money for",
+   "領域": "數學應用題",
+   "映射組": {
+    "1": {
+     "spends": "uses",
+     "spend": "use",
+     "spent": "used"
+    }
+   },
+   "條件": "spends half of that on X → uses half of the money for X（ 例）",
+   "卡": {
+    "模板": "Tom has ${a}. Tom spends half of that on food. How much money does Tom have left?",
+    "答式": "a/2",
+    "數字組": [
+     [
+      20,
+      0
+     ],
+     [
+      50,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom spends half of the day on homework."
+   ]
+  },
+  {
+   "id": "片-charge-cost",
+   "型": "片語",
+   "原": "A shop charges $N for each X",
+   "模式": "\\b(?:the|a|an) \\w+ (charges|charged|charge) (\\$[\\d.]+) (?:for|per) (?:a|an|each|one|every) (\\w+)",
+   "降": "each {3} {1} {2}",
+   "領域": "數學應用題",
+   "映射組": {
+    "1": {
+     "charges": "costs",
+     "charge": "cost",
+     "charged": "cost"
+    }
+   },
+   "條件": "charge＋$N → cost（charge the battery 不動）",
+   "卡": {
+    "模板": "A shop charges $3 for each pen. Tom buys {a} pens. How much does Tom pay?",
+    "答式": "a*3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom charged the battery for 2 hours.",
+    "Tom charged the phone."
+   ]
+  },
+  {
+   "id": "片-priced-at",
+   "型": "片語",
+   "原": "is priced at／is worth／is sold for",
+   "模式": "\\b(is|are|was|were) (?:priced at|sold for|worth)(?= \\$)",
+   "降": "{1}",
+   "領域": "數學應用題",
+   "映射組": {
+    "1": {
+     "is": "costs",
+     "are": "cost",
+     "was": "cost",
+     "were": "cost"
+    }
+   },
+   "條件": "is priced at $N → costs $N",
+   "卡": {
+    "模板": "Each pen is priced at $3. Tom buys {a} pens. How much does Tom pay?",
+    "答式": "a*3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "The pen is worth keeping."
+   ]
+  },
+  {
+   "id": "片-sells-for",
+   "型": "片語",
+   "原": "sells for $N",
+   "模式": "\\b(sells|sell|sold) for (?=\\$)",
+   "降": "{1} ",
+   "領域": "數學應用題",
+   "映射組": {
+    "1": {
+     "sells": "costs",
+     "sell": "cost",
+     "sold": "cost"
+    }
+   },
+   "條件": "X sells for $N → X costs $N（He sells it for $5 不動）",
+   "卡": {
+    "模板": "Each pen sells for $3. Tom buys {a} pens. How much does Tom pay?",
+    "答式": "a*3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom sells it for $5."
+   ]
+  },
+  {
+   "id": "片-bucks",
+   "型": "片語",
+   "原": "bucks",
+   "模式": "\\bbucks\\b",
+   "降": "dollars",
+   "領域": "數學應用題",
+   "條件": "N bucks → N dollars",
+   "卡": {
+    "模板": "Tom has {a} bucks. Tom spends {b} dollars. How many dollars does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      20,
+      5
+     ],
+     [
+      50,
+      8
+     ]
+    ]
+   },
+   "反例": [
+    "The bucks ran into the forest."
+   ]
+  },
+  {
+   "id": "片-scale-words",
+   "型": "片語",
+   "原": "N hundred／thousand／million",
+   "模式": "\\b(an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\d+(?:\\.\\d+)?)\\s+(hundred|thousand|million)\\b",
+   "降": "",
+   "領域": "數學應用題",
+   "函式": "scale",
+   "條件": "N hundred／thousand／million → 數字",
+   "卡": {
+    "模板": "Tom has {a} hundred marbles. Tom loses {b} marbles. How many marbles does Tom have left?",
+    "答式": "a*100-b",
+    "數字組": [
+     [
+      3,
+      5
+     ],
+     [
+      5,
+      7
+     ]
+    ]
+   },
+   "反例": [
+    "Tom has a hundredth place."
+   ]
+  },
+  {
+   "id": "片-half-an-hour",
+   "型": "片語",
+   "原": "half an hour",
+   "模式": "\\bhalf an hour\\b",
+   "降": "30 minutes",
+   "領域": "數學應用題",
+   "條件": "half an hour → 30 minutes",
+   "卡": {
+    "模板": "Tom reads for half an hour each day for {a} days. How many minutes does Tom read?",
+    "答式": "a*30",
+    "數字組": [
+     [
+      4,
+      0
+     ],
+     [
+      6,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom waited an hour."
+   ]
+  },
+  {
+   "id": "片-hour-and-half",
+   "型": "片語",
+   "原": "an hour and a half",
+   "模式": "\\b(?:an|1) hour and a half\\b",
+   "降": "90 minutes",
+   "領域": "數學應用題",
+   "條件": "an hour and a half → 90 minutes",
+   "卡": {
+    "模板": "Tom reads for an hour and a half each day for {a} days. How many minutes does Tom read?",
+    "答式": "a*90",
+    "數字組": [
+     [
+      2,
+      0
+     ],
+     [
+      4,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom waited an hour and then left."
+   ]
+  },
+  {
+   "id": "片-once-a",
+   "型": "片語",
+   "原": "once a week",
+   "模式": "\\bonce (a|per|each|every) ",
+   "降": "1 time \\1 ",
+   "領域": "數學應用題",
+   "條件": "once a week → 1 time a week",
+   "卡": {
+    "模板": "Tom runs once a week. How many times does Tom run in {a} weeks?",
+    "答式": "a",
+    "數字組": [
+     [
+      4,
+      0
+     ],
+     [
+      6,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom was once a student."
+   ]
+  },
+  {
+   "id": "片-numwords",
+   "型": "片語",
+   "原": "two／three…twelve／tens",
+   "模式": "(?<!-)\\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\\b(?!-)(?!\\s+of\\b)",
+   "降": "",
+   "領域": "數學應用題",
+   "函式": "numword",
+   "條件": "數詞 → 阿拉伯數字（two of 不動；twenty-five 不動）",
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom buys three more marbles. How many marbles does Tom have now?",
+    "答式": "a+3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   },
+   "反例": [
+    "Tom is twenty-five years old."
+   ]
+  },
+  {
+   "id": "片-pupils",
+   "型": "片語",
+   "原": "pupil(s)",
+   "模式": "\\bpupils?\\b",
+   "降": "student",
+   "領域": "數學應用題",
+   "函式": null,
+   "條件": "pupil → student（複數保留 s）",
+   "卡": {
+    "模板": "There are {a} pupils in a class. {b} pupils leave. How many pupils are left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      30,
+      5
+     ],
+     [
+      24,
+      6
+     ]
+    ]
+   },
+   "反例": [
+    "The pupil of the eye is dark."
+   ],
+   "保留複數": true
+  },
+  {
+   "id": "片-individuals",
+   "型": "片語",
+   "原": "individuals",
+   "模式": "\\bindividuals\\b",
+   "降": "people",
+   "領域": "數學應用題",
+   "條件": "individuals → people",
+   "卡": {
+    "模板": "There are {a} individuals in a room. {b} individuals leave. How many individuals are left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      30,
+      5
+     ],
+     [
+      24,
+      6
+     ]
+    ]
+   },
+   "反例": [
+    "Each individual task is easy."
+   ]
+  },
+  {
+   "id": "片-automobiles",
+   "型": "片語",
+   "原": "automobiles／vehicles",
+   "模式": "\\b(?:automobiles|vehicles)\\b",
+   "降": "cars",
+   "領域": "數學應用題",
+   "條件": "automobiles／vehicles → cars",
+   "卡": {
+    "模板": "There are {a} automobiles in a lot. {b} automobiles leave. How many automobiles are left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      30,
+      5
+     ],
+     [
+      24,
+      6
+     ]
+    ]
+   },
+   "反例": [
+    "The automobile industry is large."
+   ]
+  },
+  {
+   "id": "片-kids",
+   "型": "片語",
+   "原": "kids",
+   "模式": "\\bkids\\b",
+   "降": "children",
+   "領域": "數學應用題",
+   "條件": "kids → children",
+   "卡": {
+    "模板": "There are {a} kids in a room. {b} kids leave. How many kids are left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      30,
+      5
+     ],
+     [
+      24,
+      6
+     ]
+    ]
+   },
+   "反例": [
+    "Tom kidded around."
+   ]
+  }
+ ]
+}

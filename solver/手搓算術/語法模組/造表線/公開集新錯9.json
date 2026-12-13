@@ -1,0 +1,47 @@
+{
+ "ext1208-11": {
+  "題目": "Emma had 75 apples. She gave 18 apples to Lucy. Lucy then gave 7 apples back to Emma. Emma bought another 12 apples. How many apples does Emma have now?",
+  "標答": "76",
+  "來源": "Kaggle 公開集（終端機 Claude 2026-12-10 14:01 回報：開族先後新錯）"
+ },
+ "ext1208-51": {
+  "題目": "Oliver started with 54 marbles. Of these, he gave 17 to Henry. Henry later returned 9 marbles to Oliver. How many marbles does Oliver have now?",
+  "標答": "46",
+  "來源": "Kaggle 公開集（終端機 Claude 2026-12-10 14:01 回報：開族先後新錯）"
+ },
+ "ext1208-11-v2": {
+  "題目": "Emma had 75 apples. 18 apples were given to Lucy by Emma, and 7 apples were given back to Emma by Lucy. Emma bought another 12 apples. How many apples are held by Emma now?",
+  "標答": "76",
+  "來源": "Kaggle 公開集（終端機 Claude 2026-12-10 14:01 回報：開族先後新錯）"
+ },
+ "ext1208-11-v3": {
+  "題目": "Emma, who had 75 apples, gave 18 apples to Lucy, who then gave 7 apples back to Emma. Emma bought another 12 apples. How many apples does Emma have now?",
+  "標答": "76",
+  "來源": "Kaggle 公開集（終端機 Claude 2026-12-10 14:01 回報：開族先後新錯）"
+ },
+ "ext1208-20-v1": {
+  "題目": "After Alice gives 8 beads to Bob, how many beads does Bob have now, if Alice started with 30 beads and Bob had fewer beads than Alice?",
+  "標答": "拒",
+  "來源": "Kaggle 公開集（終端機 Claude 2026-12-10 14:01 回報：開族先後新錯）"
+ },
+ "ext1208-20-v3": {
+  "題目": "Alice has 30 beads, and Bob has fewer beads than Alice. Alice gives 8 beads to Bob. How many beads does Bob have now?",
+  "標答": "拒",
+  "來源": "Kaggle 公開集（終端機 Claude 2026-12-10 14:01 回報：開族先後新錯）"
+ },
+ "ext1208-51-v4": {
+  "題目": "Sarah started with 82 stickers. Of these, she gave 23 to Tom. Tom later returned 11 stickers to Sarah. How many stickers does Sarah have now?",
+  "標答": "70",
+  "來源": "Kaggle 公開集（終端機 Claude 2026-12-10 14:01 回報：開族先後新錯）"
+ },
+ "evt1208-04": {
+  "題目": "Alice has 24 marbles, and Bob has 10 marbles. Alice gives Bob 6 of hers. Bob then gives Charlie 4 marbles. How many marbles does Bob have now?",
+  "標答": 12,
+  "來源": "Kaggle 公開集（終端機 Claude 2026-12-10 14:01 回報：開族先後新錯）"
+ },
+ "ext1208-39-nimp": {
+  "題目": "Jack has 40 dollars. Mary, who had 25 dollars before receiving the money, is given 15 dollars by Jack, and Peter gives Jack 15 dollars. How much money does Jack have now?",
+  "標答": "40",
+  "來源": "Kaggle 公開集（終端機 Claude 2026-12-10 14:01 回報：開族先後新錯）"
+ }
+}

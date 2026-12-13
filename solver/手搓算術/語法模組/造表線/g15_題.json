@@ -1,0 +1,285 @@
+{
+ "來源": "Gemini 2026-12-10 出的「速率時間」反例（1210-190826-gemini-速率時間反例；終端機 Claude 回報）",
+ "題": [
+  {
+   "id": "g15-01",
+   "kind": "simple",
+   "problem": "Maya paints 4 wooden birdhouses per hour. She works steadily at this pace for 5 hours on Saturday. How many birdhouses does Maya paint in total?",
+   "answer": 20,
+   "trap": "hourly rate over multiple hours"
+  },
+  {
+   "id": "g15-02",
+   "kind": "simple",
+   "problem": "A bakery machine wraps 3 loaves of bread every minute. The machine runs without stopping for 2 hours. How many loaves of bread does it wrap?",
+   "answer": 360,
+   "trap": "minute rate over hours"
+  },
+  {
+   "id": "g15-03",
+   "kind": "simple",
+   "problem": "Liam reads 18 pages of his science book in half an hour. He reads at the same speed for 3 hours over the weekend. How many pages does Liam read altogether?",
+   "answer": 108,
+   "trap": "half-hour rate over hours"
+  },
+  {
+   "id": "g15-04",
+   "kind": "simple",
+   "problem": "A garden hose fills 5 buckets of water every 15 minutes. Nora leaves the hose running at the same flow for 2 hours. How many buckets of water does the hose fill?",
+   "answer": 40,
+   "trap": "15-minute rate over hours"
+  },
+  {
+   "id": "g15-05",
+   "kind": "simple",
+   "problem": "A small cafe sells 25 blueberry muffins each day. It stays open every day for 3 weeks. How many blueberry muffins does the cafe sell during those 3 weeks?",
+   "answer": 525,
+   "trap": "daily rate over weeks"
+  },
+  {
+   "id": "g15-06",
+   "kind": "simple",
+   "problem": "Grandpa collects 14 eggs from his hens per week. He keeps collecting at that exact rate for 28 days. How many eggs does Grandpa collect in all?",
+   "answer": 56,
+   "trap": "weekly rate over days"
+  },
+  {
+   "id": "g15-07",
+   "kind": "simple",
+   "problem": "A toy train travels 60 meters per hour on a loop track. Omar lets the train run for 45 minutes. How many meters does the toy train travel?",
+   "answer": 45,
+   "trap": "hourly rate over 45 minutes"
+  },
+  {
+   "id": "g15-08",
+   "kind": "simple",
+   "problem": "Owen practices 12 piano scales each day. He practices every day from Monday to Friday. How many piano scales does Owen practice that week?",
+   "answer": 60,
+   "trap": "daily rate Monday to Friday"
+  },
+  {
+   "id": "g15-09",
+   "kind": "simple",
+   "problem": "A printer prints 24 flyers per hour. It runs continuously for 150 minutes to prepare for a school fair. How many flyers does the printer produce?",
+   "answer": 60,
+   "trap": "hourly rate over 150 minutes"
+  },
+  {
+   "id": "g15-10",
+   "kind": "simple",
+   "problem": "Zoe walks her dog for half an hour each morning. She keeps up this routine every day for 2 weeks. How many total minutes does Zoe spend walking her dog?",
+   "answer": 420,
+   "trap": "half-hour daily over weeks to minutes"
+  },
+  {
+   "id": "g15-11",
+   "kind": "simple",
+   "problem": "A recycling truck picks up 15 bins each day. It completes its route for 9 days in a row. How many bins does the truck pick up in total?",
+   "answer": 135,
+   "trap": "daily rate over days"
+  },
+  {
+   "id": "g15-12",
+   "kind": "simple",
+   "problem": "Caleb spends 45 minutes each afternoon building model airplanes. He works on his models every day for 8 days. How many hours in total does Caleb spend building model airplanes?",
+   "answer": 6,
+   "trap": "minutes per day to total hours"
+  },
+  {
+   "id": "g15-13",
+   "kind": "simple",
+   "problem": "A water fountain sprays 6 liters of water per minute. The park staff turns it on for 14 minutes before lunch. How many liters of water does the fountain spray?",
+   "answer": 84,
+   "trap": "minute rate over minutes"
+  },
+  {
+   "id": "g15-14",
+   "kind": "simple",
+   "problem": "A weather station records 5 measurements every 2 hours. It operates nonstop for 1 full day of 24 hours. How many measurements does the weather station record?",
+   "answer": 60,
+   "trap": "2-hour rate over 24-hour day"
+  },
+  {
+   "id": "g15-15",
+   "kind": "frequency",
+   "problem": "Tessa waters her tomato plants with 4 liters of water every other day. She follows this schedule for 12 days. How many liters of water does Tessa use in total?",
+   "answer": 24,
+   "trap": "every other day over 12 days"
+  },
+  {
+   "id": "g15-16",
+   "kind": "frequency",
+   "problem": "A swim coach has his team swim 16 laps 3 times a week. The team keeps this routine for 5 weeks. How many laps does a swimmer complete altogether?",
+   "answer": 240,
+   "trap": "3 times a week over 5 weeks"
+  },
+  {
+   "id": "g15-17",
+   "kind": "frequency",
+   "problem": "Ben reads 20 minutes each weekday after school. He does this for 4 weeks without missing a weekday. How many total minutes does Ben spend reading?",
+   "answer": 400,
+   "trap": "each weekday over 4 weeks"
+  },
+  {
+   "id": "g15-18",
+   "kind": "frequency",
+   "problem": "Clara takes a 45-minute violin lesson twice a week. She attends every lesson for 4 weeks. How many hours does Clara spend in violin lessons?",
+   "answer": 6,
+   "trap": "twice a week with minute-to-hour conversion"
+  },
+  {
+   "id": "g15-19",
+   "kind": "frequency",
+   "problem": "A baker bakes 30 sourdough loaves every 2 days. He follows this exact schedule for 2 weeks. How many sourdough loaves does the baker make?",
+   "answer": 210,
+   "trap": "every 2 days over 2 weeks"
+  },
+  {
+   "id": "g15-20",
+   "kind": "frequency",
+   "problem": "A zookeeper feeds a seal 9 fish every 3 days. She keeps this feeding schedule for 18 days. How many fish does the seal eat during those 18 days?",
+   "answer": 54,
+   "trap": "every 3 days over 18 days"
+  },
+  {
+   "id": "g15-21",
+   "kind": "frequency",
+   "problem": "Leo gives his puppy 2 dog biscuits every morning and 2 dog biscuits every evening. He does this every day for 1 week. How many dog biscuits does the puppy get in that week?",
+   "answer": 28,
+   "trap": "twice daily over 1 week"
+  },
+  {
+   "id": "g15-22",
+   "kind": "frequency",
+   "problem": "Elena practices basketball for half an hour 4 times a week. She follows this practice plan for 3 weeks. How many minutes does Elena practice basketball in total?",
+   "answer": 360,
+   "trap": "4 times a week for half an hour"
+  },
+  {
+   "id": "g15-23",
+   "kind": "frequency",
+   "problem": "Sam helps wash 6 cars each Saturday and 6 cars each Sunday. He works every weekend for 5 weeks. How many cars does Sam help wash in all?",
+   "answer": 60,
+   "trap": "weekend-only frequency over weeks"
+  },
+  {
+   "id": "g15-24",
+   "kind": "frequency",
+   "problem": "A school library receives a box of 25 new books once every 2 weeks. It receives deliveries on this schedule for 8 weeks. How many new books does the library receive?",
+   "answer": 100,
+   "trap": "biweekly frequency over 8 weeks"
+  },
+  {
+   "id": "g15-25",
+   "kind": "combined",
+   "problem": "In the morning, Ava picks 8 baskets of apples per hour for 3 hours. In the afternoon, she picks 6 baskets of pears per hour for 2 hours. How many baskets of fruit does Ava pick in total?",
+   "answer": 36,
+   "trap": "sum of two hourly activities"
+  },
+  {
+   "id": "g15-26",
+   "kind": "combined",
+   "problem": "Daniel solves 10 math puzzles each weekday from Monday to Friday. On Saturday and Sunday, he solves 15 math puzzles each day. How many more math puzzles does Daniel solve on the weekdays than on the weekend?",
+   "answer": 20,
+   "trap": "difference between weekday and weekend rates"
+  },
+  {
+   "id": "g15-27",
+   "kind": "combined",
+   "problem": "A chef chops 4 onions per minute for 15 minutes. After a short break, she peels 30 potatoes per hour for 2 hours. How many vegetables does the chef prepare altogether?",
+   "answer": 120,
+   "trap": "minute rate plus hour rate"
+  },
+  {
+   "id": "g15-28",
+   "kind": "combined",
+   "problem": "Hannah rides her bike 5 miles 3 times a week for 4 weeks. During the same 4 weeks, she jogs 3 miles 4 times a week. How many more miles does Hannah bike than jog?",
+   "answer": 12,
+   "trap": "difference of two weekly frequencies"
+  },
+  {
+   "id": "g15-29",
+   "kind": "combined",
+   "problem": "Liam practices drums for half an hour each day from Monday to Friday. He also practices guitar for 45 minutes on Saturday and 45 minutes on Sunday. How many minutes does Liam spend practicing music that week?",
+   "answer": 240,
+   "trap": "half-hour weekdays plus 45-min weekend"
+  },
+  {
+   "id": "g15-30",
+   "kind": "combined",
+   "problem": "A small cafe brews 20 liters of iced tea every day for 2 weeks. Over the same 2 weeks, it brews 15 liters of lemonade every 2 days. How many more liters of iced tea than lemonade does the cafe brew?",
+   "answer": 175,
+   "trap": "daily vs every-2-days difference"
+  },
+  {
+   "id": "g15-31",
+   "kind": "combined",
+   "problem": "A tutor teaches 45-minute math sessions twice a week for 4 weeks. She also teaches 30-minute reading sessions 3 times a week for the same 4 weeks. How many total hours does the tutor teach during those 4 weeks?",
+   "answer": 12,
+   "trap": "two session lengths to total hours"
+  },
+  {
+   "id": "g15-32",
+   "kind": "combined",
+   "problem": "Machine A stamps 40 labels per hour and runs for 2 hours. Machine B stamps 60 labels per hour and runs for 45 minutes. How many more labels does Machine A stamp than Machine B?",
+   "answer": 35,
+   "trap": "hourly rates over hours vs 45 minutes"
+  },
+  {
+   "id": "g15-33",
+   "kind": "trap",
+   "problem": "Maya saves 12 dollars every week from her allowance. She puts the money in a jar for a few weeks to buy a gift. How much money does Maya have in the jar?",
+   "answer": "REFUSE",
+   "trap": "ambiguous duration a few weeks"
+  },
+  {
+   "id": "g15-34",
+   "kind": "trap",
+   "problem": "Noah walks 3 miles on days when he goes to the park. During 4 weeks in the spring, he sometimes walks on weekends and sometimes stays home. How many miles does Noah walk in total?",
+   "answer": "REFUSE",
+   "trap": "ambiguous frequency sometimes"
+  },
+  {
+   "id": "g15-35",
+   "kind": "trap",
+   "problem": "A baker decorates cupcakes steadily for 3 hours before the party starts. By the end, all the cupcakes are arranged on trays. How many cupcakes does the baker decorate?",
+   "answer": "REFUSE",
+   "trap": "missing rate per hour"
+  },
+  {
+   "id": "g15-36",
+   "kind": "trap",
+   "problem": "A garden sprinkler sprays 8 liters of water every minute. Mia turns it on to water the front lawn before dinner. How many liters of water does the sprinkler spray?",
+   "answer": "REFUSE",
+   "trap": "missing duration"
+  },
+  {
+   "id": "g15-37",
+   "kind": "trap",
+   "problem": "Olivia reads several chapters of her novel every evening before bed. She keeps this habit every night for 2 weeks. How many chapters does Olivia read in total?",
+   "answer": "REFUSE",
+   "trap": "ambiguous rate several"
+  },
+  {
+   "id": "g15-38",
+   "kind": "trap",
+   "problem": "Ethan practices soccer for 30 minutes every day during the month of February. He never misses a single day of practice that month. How many minutes does Ethan practice in February?",
+   "answer": "REFUSE",
+   "trap": "unspecified year for February"
+  },
+  {
+   "id": "g15-39",
+   "kind": "trap",
+   "problem": "Grace waters her indoor ferns with 2 cups of water every few days. She takes care of the ferns this way for 3 weeks. How many cups of water does she use?",
+   "answer": "REFUSE",
+   "trap": "ambiguous frequency every few days"
+  },
+  {
+   "id": "g15-40",
+   "kind": "trap",
+   "problem": "A cyclist rides at 15 kilometers per hour for 2 hours in the morning. In the afternoon, she rides at 12 kilometers per hour for a little while before sunset. How many kilometers does the cyclist ride in total?",
+   "answer": "REFUSE",
+   "trap": "ambiguous duration a little while"
+  }
+ ]
+}

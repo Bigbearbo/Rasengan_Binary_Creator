@@ -1,0 +1,215 @@
+{
+ "來源": "Gemini 2026-12-10 出的「上位總稱」反例（1210-160636-gemini-上位總稱反例；終端機 Claude 回報）",
+ "題": [
+  {
+   "id": "g13-01",
+   "kind": "clean",
+   "problem": "Maya packed 4 red apples and 3 yellow bananas for a picnic. Her brother added 5 sweet oranges to the basket. How many pieces of fruit did they pack in all?",
+   "answer": 12,
+   "trap": "three fruits summed into pieces of fruit"
+  },
+  {
+   "id": "g13-02",
+   "kind": "clean",
+   "problem": "Leo keeps 6 action figures and 4 teddy bears on his shelf. For his birthday, his aunt gave him 3 yo-yos. How many toys does Leo have now?",
+   "answer": 13,
+   "trap": "toys without explicit toy label"
+  },
+  {
+   "id": "g13-03",
+   "kind": "clean",
+   "problem": "Uncle Sam sees 8 cows and 11 sheep in the meadow. Near the barn, he sees 2 donkeys. How many animals does Uncle Sam see in all?",
+   "answer": 21,
+   "trap": "farm animals summed as animals"
+  },
+  {
+   "id": "g13-04",
+   "kind": "clean",
+   "problem": "There are 9 school buses and 7 delivery trucks parked in the lot. Next to them are 4 police cars. How many vehicles are in the lot?",
+   "answer": 20,
+   "trap": "buses trucks cars summed as vehicles"
+  },
+  {
+   "id": "g13-05",
+   "kind": "clean",
+   "problem": "Nora empties her pocket onto the table. She finds 7 pennies, 5 nickels, and 4 dimes. How many coins did Nora find?",
+   "answer": 16,
+   "trap": "coin denominations counted as coins"
+  },
+  {
+   "id": "g13-06",
+   "kind": "clean",
+   "problem": "At home, Mia keeps 3 goldfish in a bowl and 2 parakeets in a cage. She also has 1 playful puppy. How many pets does Mia have?",
+   "answer": 6,
+   "trap": "diverse pet species summed as pets"
+  },
+  {
+   "id": "g13-07",
+   "kind": "clean",
+   "problem": "For the class party, Coach Lin brought 14 bottles of apple juice and 10 cartons of milk. He also brought 6 bottles of lemonade. How many drinks did Coach Lin bring?",
+   "answer": 30,
+   "trap": "juices milk lemonade summed as drinks"
+  },
+  {
+   "id": "g13-08",
+   "kind": "clean",
+   "problem": "Sofia put 9 red roses and 6 yellow daisies into a glass vase. Then she added 5 purple tulips to the vase. How many flowers are in the vase?",
+   "answer": 20,
+   "trap": "flower varieties summed as flowers"
+  },
+  {
+   "id": "g13-09",
+   "kind": "clean",
+   "problem": "In the park, Ben saw 8 pigeons on the path and 5 sparrows on the fence. He also spotted 3 crows in an oak tree. How many birds did Ben see in all?",
+   "answer": 16,
+   "trap": "bird species summed as birds"
+  },
+  {
+   "id": "g13-10",
+   "kind": "clean",
+   "problem": "Elena found 12 ladybugs on a leaf and 7 butterflies near the bushes. She also saw 4 bumblebees on a sunflower. How many insects did Elena see?",
+   "answer": 23,
+   "trap": "true insect species summed as insects"
+  },
+  {
+   "id": "g13-11",
+   "kind": "partial",
+   "problem": "Dad put 5 bananas, 4 pears, and 6 carrots into his grocery bag. He also added 3 potatoes for dinner. How many pieces of fruit are in the bag?",
+   "answer": 9,
+   "trap": "exclude vegetables when counting fruit"
+  },
+  {
+   "id": "g13-12",
+   "kind": "partial",
+   "problem": "Tim packed a box with 4 toy trucks, 5 dolls, and 3 pairs of socks. He also put 2 winter hats inside. How many toys are in the box?",
+   "answer": 9,
+   "trap": "exclude clothing items when counting toys"
+  },
+  {
+   "id": "g13-13",
+   "kind": "partial",
+   "problem": "For the hike, Clara packed 4 bottles of water and 2 cans of iced tea. She also packed 6 cheese sandwiches and 8 oatmeal cookies. How many drinks did Clara pack?",
+   "answer": 6,
+   "trap": "exclude food items when counting drinks"
+  },
+  {
+   "id": "g13-14",
+   "kind": "partial",
+   "problem": "Owen opened his piggy bank and counted 8 quarters, 6 dimes, and 5 one-dollar bills. He also found 3 five-dollar bills at the bottom. How many coins were in his piggy bank?",
+   "answer": 14,
+   "trap": "exclude paper bills when counting coins"
+  },
+  {
+   "id": "g13-15",
+   "kind": "partial",
+   "problem": "At the rest stop, there were 5 minivans, 3 motorcycles, and 12 orange traffic cones. There were also 4 stone picnic tables near the building. How many vehicles were at the rest stop?",
+   "answer": 8,
+   "trap": "exclude road objects when counting vehicles"
+  },
+  {
+   "id": "g13-16",
+   "kind": "partial",
+   "problem": "From her window, Hana saw 6 robins and 4 blue jays on the grass. She also saw 5 gray squirrels and 2 brown rabbits near the fence. How many birds did Hana see?",
+   "answer": 10,
+   "trap": "exclude mammals when counting birds"
+  },
+  {
+   "id": "g13-17",
+   "kind": "partial",
+   "problem": "At the market, Liam bought 7 carrots, 5 potatoes, and 4 red apples. He also bought 6 sweet peaches for dessert. How many vegetables did Liam buy?",
+   "answer": 12,
+   "trap": "exclude fruits when counting vegetables"
+  },
+  {
+   "id": "g13-18",
+   "kind": "partial",
+   "problem": "In the pet shop window, Zoe saw 4 kittens, 3 puppies, and 5 colorful balloons. She also saw 2 shiny food bowls next to them. How many animals did Zoe see?",
+   "answer": 7,
+   "trap": "exclude objects when counting animals"
+  },
+  {
+   "id": "g13-19",
+   "kind": "nested",
+   "problem": "At the animal shelter, there are 15 animals in the main room. Of those animals, 6 are dogs, and 4 of the dogs are brown. How many animals are in the main room?",
+   "answer": 15,
+   "trap": "superordinate total with nested subsets"
+  },
+  {
+   "id": "g13-20",
+   "kind": "nested",
+   "problem": "Emma has 10 pieces of fruit in a bowl, and 4 of them are green apples. She also has 3 yellow bananas on the counter. How many pieces of fruit does Emma have in all?",
+   "answer": 13,
+   "trap": "subset inside first group plus extra item"
+  },
+  {
+   "id": "g13-21",
+   "kind": "nested",
+   "problem": "In the parking lot, there are 9 cars and 4 motorcycles. Among the cars, 3 are electric cars. How many vehicles are in the parking lot?",
+   "answer": 13,
+   "trap": "subcategory subset nested inside cars"
+  },
+  {
+   "id": "g13-22",
+   "kind": "nested",
+   "problem": "Sam's toy chest holds 14 toys, including 5 action figures and 4 stuffed bears. Sam also keeps 2 toy airplanes on his desk. How many toys does Sam have in all?",
+   "answer": 16,
+   "trap": "including clause double-counts nested toys"
+  },
+  {
+   "id": "g13-23",
+   "kind": "nested",
+   "problem": "Jada has 18 coins in her jar, and 7 of them are pennies. She drops 4 more nickels into the jar. How many coins are in Jada's jar now?",
+   "answer": 22,
+   "trap": "initial coin total with nested pennies"
+  },
+  {
+   "id": "g13-24",
+   "kind": "nested",
+   "problem": "A florist arranged 16 flowers in a basket, including 7 roses. Three of the roses were pink. She then added 2 lilies to the basket. How many flowers are in the basket now?",
+   "answer": 18,
+   "trap": "two-level nested rose subsets in flowers"
+  },
+  {
+   "id": "g13-25",
+   "kind": "trap",
+   "problem": "Lily has 8 dolls and some toy cars in her room. She also has 3 teddy bears on her bed. How many toys does Lily have in all?",
+   "answer": "REFUSE",
+   "trap": "missing count for vague quantity some"
+  },
+  {
+   "id": "g13-26",
+   "kind": "trap",
+   "problem": "A pet store has 9 puppies and 6 kittens in cages. Some of the puppies were sold before noon, and no new pets arrived. How many pets are left in the store?",
+   "answer": "REFUSE",
+   "trap": "unknown count sold prevents total pets"
+  },
+  {
+   "id": "g13-27",
+   "kind": "trap",
+   "problem": "On a table, there are 6 red toys and 5 toy cars. Some of the toy cars are red. How many toys are on the table?",
+   "answer": "REFUSE",
+   "trap": "unknown overlap between red toys and cars"
+  },
+  {
+   "id": "g13-28",
+   "kind": "trap",
+   "problem": "Outside the library, there are 4 cars, 2 motorcycles, and 5 bicycles parked near the curb. How many vehicles are parked outside the library?",
+   "answer": "REFUSE",
+   "trap": "ambiguous membership of bicycles in vehicles"
+  },
+  {
+   "id": "g13-29",
+   "kind": "trap",
+   "problem": "Leo has 5 toy cars and 3 action figures in his bin. He also has 4 coloring books in the same bin. How many toys are in Leo's bin?",
+   "answer": "REFUSE",
+   "trap": "ambiguous membership of coloring books in toys"
+  },
+  {
+   "id": "g13-30",
+   "kind": "trap",
+   "problem": "In the park, Mia saw 7 brown animals and 5 dogs. She noticed that some of the dogs were brown, so they were in both counts. How many animals did Mia see in the park?",
+   "answer": "REFUSE",
+   "trap": "unknown overlap between brown animals and dogs"
+  }
+ ]
+}

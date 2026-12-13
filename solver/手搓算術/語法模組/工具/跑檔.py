@@ -1,0 +1,146 @@
+# -*- coding: utf-8 -*-
+import collections
+import json
+import os
+import re
+import sys
+from fractions import Fraction
+MOD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+題欄 = ('題', 'question', 'problem', 'text', 'Problem', 'Question', '文', '題文')
+答欄 = ('標答', 'answer', 'label', 'gold', '期望', 'Answer', '標')
+類欄 = ('類', 'type', 'category', 'Type')
+
+def _參(a, 名, 預設=None):
+    return a[a.index(名) + 1] if 名 in a and a.index(名) + 1 < len(a) else 預設
+
+def 讀檔(p):
+    out = []
+    if p.lower().endswith(('.jsonl', '.json')):
+        原 = open(p, encoding='utf-8-sig').read()
+        try:
+            物們 = json.loads(原)
+            物們 = 物們 if isinstance(物們, list) else [物們]
+        except ValueError:
+            物們 = [json.loads(l) for l in 原.splitlines() if l.strip()]
+        for i, d in enumerate(物們, 1):
+            if 'Body' in d and 'Question' in d:
+                文 = f"{d['Body']} {d['Question']}"
+            else:
+                文 = next((d[k] for k in 題欄 if d.get(k)), None)
+            答 = next((d[k] for k in 答欄 if d.get(k) not in (None, '')), None)
+            if isinstance(答, str) and '####' in 答:
+                答 = 答.split('####')[-1].strip()
+            out.append({'號': d.get('題號') or d.get('id') or d.get('ID') or d.get('k') or i, '文': 文, '標': 答, '類': next((d[k] for k in 類欄 if d.get(k)), '')})
+    else:
+        塊們 = re.split('\\n\\s*(?:---+)?\\s*\\n', open(p, encoding='utf-8-sig').read())
+        for i, 塊 in enumerate((b for b in 塊們 if b.strip()), 1):
+            標 = None
+            行們 = []
+            for 行 in 塊.strip().splitlines():
+                m = re.match('\\s*(?:Answer|答案)\\s*[:：]\\s*(.+)', 行)
+                if m:
+                    標 = m.group(1).strip()
+                else:
+                    行們.append(行)
+            out.append({'號': i, '文': ' '.join(行們).strip(), '標': 標, '類': ''})
+    return [t for t in out if t['文']]
+
+def 路分類(r):
+    if r.get('欄') != '主':
+        return ''
+    if r.get('路') == '造表線':
+        return '樹'
+    步 = '\n'.join((str(x) for x in r.get('步驟') or []))
+    m = re.search('大修 概念觸發·整題解：([^）\\n]+)）', 步)
+    if m:
+        return '概念:' + m.group(1).split('（')[0]
+    m = re.search('［拆解第 8 步·樣板量寫成短句', 步)
+    if m:
+        return '拆解8:樣板回寫'
+    m = re.findall('（拆解第 8 步(?:·([^）\\n]+))?）', 步)
+    if m:
+        return '拆解8:' + (next((x for x in m if x), '') or '短句')
+    if '【網】解' in 步:
+        return '關係網'
+    樣 = re.findall('（([^（）\\n]{1,60}?樣板)）', 步)
+    if 樣:
+        return '樣板:' + 樣[-1]
+    return '其他:' + str(r.get('路') or '')
+
+def _同(a, b):
+    try:
+        return Fraction(str(a).replace(',', '').replace('$', '')) == Fraction(str(b).replace(',', '').replace('$', ''))
+    except (ValueError, ZeroDivisionError):
+        return str(a).strip().lower() == str(b).strip().lower()
+
+def main(a):
+    if not a or a[0] in ('-h', '--help'):
+        print(__doc__)
+        return
+    檔 = a[0]
+    開 = {}
+    if '--開關' in a:
+        for x in a[a.index('--開關') + 1:]:
+            if x.startswith('--'):
+                break
+            k, _, v = x.partition('=')
+            開[k] = v
+    os.environ.update({'結果沿用': '0', '引擎後備秒': '0', **開})
+    sys.path.insert(0, MOD)
+    os.chdir(MOD)
+    import 引擎
+    題們 = 讀檔(os.path.abspath(os.path.join(os.environ.get('PWD_原', os.getcwd()), 檔)) if not os.path.isabs(檔) else 檔)
+    if _參(a, '--前'):
+        題們 = 題們[:int(_參(a, '--前'))]
+    計, 類計, 錯例, 出 = (collections.Counter(), collections.defaultdict(collections.Counter), [], [])
+    拒因計 = collections.Counter()
+    for t in 題們:
+        try:
+            r = 引擎.解(t['文'])
+            欄, 答 = (r.get('欄'), r.get('答'))
+            因 = str(r.get('拒因') or '')
+        except Exception as e:
+            欄, 答, 因 = ('例外', None, type(e).__name__)
+            r = {}
+        路 = 路分類(r)
+        if str(t['標']).strip() == '爭議':
+            判 = '爭議答' if 欄 == '主' and 答 is not None else '爭議拒'
+        elif 欄 == '主' and 答 is not None and (t['標'] is not None) and ('、' in str(t['標'])):
+            要, 答們 = (str(t['標']).split('、'), r.get('答們') or [])
+            判 = '對' if len(答們) >= len(要) and all((_同(x, y) for x, y in zip(答們, 要))) else '錯'
+        elif 欄 == '主' and 答 is not None:
+            判 = '答' if t['標'] is None else '對' if _同(答, t['標']) else '錯'
+        else:
+            判 = '例外' if 欄 == '例外' else '拒'
+        計[判] += 1
+        類計[t['類']][判] += 1
+        if 判 == '拒':
+            拒因計[re.split('[：:（(，,；;\\n]', 因.strip())[0][:24] or '（沒寫拒因）'] += 1
+        if 判 == '錯':
+            錯例.append((t['號'], t['文'][:120], 答, t['標']))
+        句數 = max(1, len([s for s in re.split('(?<=[.?!])\\s+', t['文'].strip()) if s]))
+        m句 = re.search('第\\s*(\\d+)\\s*句讀不出', 因)
+        讀到 = 句數 if 欄 in ('主', '通報') else int(m句.group(1)) - 1 if m句 else None
+        出.append({'號': t['號'], '類': t['類'], '判': 判, '答': None if 答 is None else str(答), '標': t['標'], '欄': 欄, '拒因': 因[:160], '句數': 句數, '讀到句': 讀到, '路': 路, '標註': [[k['句'], k['子'], k['概念們']] for k in (r.get('概念標註') or {}).get('子句們', [])], '指紋': __import__('hashlib').sha1(f"{t['文']}\x00{t['標']}".encode('utf-8')).hexdigest()[:12]})
+    print(f'{os.path.basename(檔)}：{len(題們)} 題 {dict(計)}' + (f'｜開關 {開}' if 開 else ''))
+    if len(類計) > 1:
+        for k, c in sorted(類計.items()):
+            print(f"  {k or '（無類）'}: {dict(c)}")
+    對路 = collections.Counter((x['路'].split(':')[0] for x in 出 if x['判'] == '對'))
+    if 對路:
+        print(f"  概念化：對題中走概念層 {對路['概念']}/{sum(對路.values())}（{100 * 對路['概念'] / sum(對路.values()):.1f}%）｜" + '、'.join((f'{k} {v}' for k, v in 對路.most_common())))
+    子們 = [k for x in 出 for k in x['標註']]
+    if 子們:
+        必定 = ('字積木', '時點', '所求')
+        有 = sum((1 for _i, _j, cs in 子們 if any((c.split('·')[0] not in 必定 for c in cs))))
+        觸 = collections.Counter((c if not c.startswith('字積木') else '字積木' for _i, _j, cs in 子們 for c in cs))
+        print(f'  概念標註：子句 {len(子們)}、被概念標到 {有}（{100 * 有 / len(子們):.1f}%）｜' + '、'.join((f'{k} {v}' for k, v in 觸.most_common(14))))
+    if 拒因計:
+        print('  拒因前幾名：' + '；'.join((f'{k} {v}' for k, v in 拒因計.most_common(8))))
+    for x in 錯例[:int(_參(a, '--印錯', 0) or 0)]:
+        print('  錯', x)
+    if _參(a, '--出'):
+        open(_參(a, '--出'), 'w', encoding='utf-8').write('\n'.join((json.dumps(x, ensure_ascii=False) for x in 出)) + '\n')
+if __name__ == '__main__':
+    os.environ.setdefault('PWD_原', os.getcwd())
+    main(sys.argv[1:])

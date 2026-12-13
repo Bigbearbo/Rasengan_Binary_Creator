@@ -1,0 +1,104 @@
+[
+ {
+  "題": "A family bought 2 adult tickets. Later they bought 1 more adult ticket. How many adult tickets did they buy in all?",
+  "標": 3,
+  "錯答": 5,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "Ann gave Tom 5 apples. Ben gave Tom 2 more. How many apples did Ben give Tom?",
+  "標": 2,
+  "錯答": 7,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "Tom put 14 marbles in the blue box and 7 marbles in the red box. Then he moved 3 marbles from the blue box to the red box. How many marbles are in the red box now?",
+  "標": 10,
+  "錯答": 7,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "Bram put 17 toy drums into an otherwise empty bin. Tessa then put 24 more toy drums into that bin. How many toy drums are in the bin now?",
+  "標": 41,
+  "錯答": 58,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "Lin's greenhouse has 54 mint plants. It has 17 fewer thyme plants than mint plants. How many mint and thyme plants are in the greenhouse altogether?",
+  "標": 91,
+  "錯答": 54,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "A hanging rack has 34 paint aprons on it. Bram takes 12 paint aprons off a rolling cart and hangs them on the rack. How many paint aprons are on the rack now?",
+  "標": 46,
+  "錯答": 22,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "Bodil placed 36 shells in a display, and Kian added 27 shells. Merit then added 4 bags of shells, each containing 9 shells. How many shells did the three people put in the display altogether?",
+  "標": 99,
+  "錯答": 630,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "Marcus had 18 pebbles. He skipped half of them across the lake, but Freddy gave him another 30 pebbles. How many pebbles does Marcus have now?",
+  "標": 39,
+  "錯答": 48,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "Rhea has 96 puzzle cards. She puts one fourth of all the cards in an orange folder and one third of all the cards in a gray folder. She leaves the other cards on her desk. How many cards does she leave on her desk?",
+  "標": 40,
+  "錯答": 160,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "A machine produces 80 toys per hour for 5 hours. The machine produces 400 toys in total. Ten percent of these toys are defective. How many toys are not defective?",
+  "標": 360,
+  "錯答": 720,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "Maren packs 8 striped buttons and 5 plain buttons into each of 4 pouches. She then takes 7 buttons out of one pouch. How many buttons are left in the 4 pouches altogether?",
+  "標": 45,
+  "錯答": 59,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "Kezi had 58 glass pebbles in a jar. She gave 17 to Dax, and then he gave her 12 different pebbles that she put in the jar. How many pebbles are in Kezi's jar now?",
+  "標": 53,
+  "錯答": 29,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "Bo drew 14 maps, Sela drew 22, and Inez drew 17. Oz brought 11 maps that he had drawn at home. How many maps did the four children draw altogether?",
+  "標": 64,
+  "錯答": 53,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "Bryn has 70 buttons. She shares 63 buttons equally among 9 students. How many buttons does Bryn have left?",
+  "標": 7,
+  "錯答": 70,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "A museum has 5 cabinets. Each cabinet has 4 shelves, and each shelf holds 6 birds. How many birds are in one cabinet?",
+  "標": 24,
+  "錯答": 120,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "Maren had 58 seed packets. She gave 17 to her neighbor, and then her aunt gave her 24 more. How many seed packets does Maren have now?",
+  "標": 65,
+  "錯答": 41,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ },
+ {
+  "題": "A rack has 34 aprons. Bram takes 12 aprons from a cart. How many aprons are on the rack now?",
+  "標": 34,
+  "錯答": 22,
+  "來源": "2026-12-10 造表線 v74～v79 途中樹答錯過的題（視窗Claude 記的；錯答是當時樹給的）"
+ }
+]

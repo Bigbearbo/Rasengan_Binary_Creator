@@ -1,0 +1,3436 @@
+{
+ "_meta": {
+  "說明": "數字動詞表第一任 12-05：train 非保留題（6526 題，經 取題.是保留 過濾）中「動詞後 5 詞內接數字或 a/an＋名詞」的動詞，取 lemma 頻率前 300，扣掉引擎已會（294 個）後的未會動詞。只是候選表，未接進引擎；接線前要用 train 隨機尺量淨效益。多義的不硬分。",
+  "已會來源": "進出動詞.json、框架動詞_FrameNet.json(上線)、英文讀解／英文樣板／句卡模板／場景句／單句題 內名稱含 動/得/失/增/減/買/賣/給/不規 的詞集（ast 掃出，WordNet 取原形）",
+  "規則": "類別：得失給收買賣、做／產出、消耗、乘倍、平分、比較、移位、無數量意義；一詞多義標「多義：要看結構」",
+  "統計": {
+   "已會": 294,
+   "未會": 118,
+   "多義": 19,
+   "已分類（非多義）": 99
+  },
+  "小驗基線": {
+   "題型": "X 有 20 個，動詞 6 個 to／from Y，問 X 剩幾個（引擎 12-05 現況；未接線）",
+   "結果": [
+    {
+     "動詞": "contribute",
+     "期望": 14,
+     "引擎答": "14",
+     "欄": "主",
+     "路": "英文讀解",
+     "拒因": ""
+    },
+    {
+     "動詞": "provide",
+     "期望": 14,
+     "引擎答": "None",
+     "欄": "拒",
+     "路": null,
+     "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：He provided 6 marbles "
+    },
+    {
+     "動詞": "award",
+     "期望": 14,
+     "引擎答": "None",
+     "欄": "拒",
+     "路": null,
+     "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：He awarded 6 marbles t"
+    },
+    {
+     "動詞": "supply",
+     "期望": 14,
+     "引擎答": "None",
+     "欄": "拒",
+     "路": null,
+     "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：He supplied 6 marbles "
+    },
+    {
+     "動詞": "tip",
+     "期望": 14,
+     "引擎答": "None",
+     "欄": "拒",
+     "路": null,
+     "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：He tipped 6 dollars to"
+    },
+    {
+     "動詞": "kill",
+     "期望": 14,
+     "引擎答": "14",
+     "欄": "主",
+     "路": "英文讀解",
+     "拒因": ""
+    },
+    {
+     "動詞": "leak",
+     "期望": 14,
+     "引擎答": "26",
+     "欄": "主",
+     "路": "英文讀解",
+     "拒因": ""
+    },
+    {
+     "動詞": "tear",
+     "期望": 14,
+     "引擎答": "14",
+     "欄": "主",
+     "路": "英文讀解",
+     "拒因": ""
+    },
+    {
+     "動詞": "obtain",
+     "期望": 26,
+     "引擎答": "26",
+     "欄": "主",
+     "路": "英文讀解",
+     "拒因": ""
+    },
+    {
+     "動詞": "discover",
+     "期望": 26,
+     "引擎答": "None",
+     "欄": "拒",
+     "路": null,
+     "拒因": "生字 discover 方向多解（失去、得到）；後備逾時（5 秒；停在程式讀題）"
+    }
+   ],
+   "小結": "10 題：對 4（contribute／kill／tear／obtain）、錯 1（leak 答 26，方向判反）、拒 5（provide／award／supply／tip 句型沒對上、discover 方向多解）。注意：contribute／kill／tear／obtain 雖不在 已會名單（名稱掃描），引擎已經會讀＝已會名單只算「明列詞集」，低估實際能力。"
+  }
+ },
+ "decide": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Deciding",
+    "Eventive_cognizer_affecting"
+   ],
+   "WordNet": [
+    "verb.cognition:reach, make, or come to a decision about something",
+    "verb.cognition:bring to an end; settle conclusively"
+   ],
+   "備註": "decide to + 動詞，本身不改量"
+  },
+  "頻率": 131,
+  "題數": 129,
+  "例": [
+   {
+    "題號": "train-1363",
+    "句": "Later that day she made 2 more dozen cupcakes and decided to eat 4 more."
+   },
+   {
+    "題號": "train-1395",
+    "句": "A friend of Mike's, Steve, saw this and also decided to buy a DVD of the movie, but it was already sold out."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "produce": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Behind_the_scenes",
+    "Cause_to_start",
+    "Condition_symptom_relation",
+    "Creating",
+    "Intentionally_create"
+   ],
+   "WordNet": [
+    "verb.creation:bring forth or yield",
+    "verb.creation:create or manufacture a man-made product"
+   ],
+   "備註": ""
+  },
+  "頻率": 73,
+  "題數": 50,
+  "例": [
+   {
+    "題號": "train-1851",
+    "句": "If each plant produces 3 tomatoes, how many tomatoes will she have in total?"
+   },
+   {
+    "題號": "train-1961",
+    "句": "The chocolate factory produces 50 candies per hour."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "plan": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Making_arrangements",
+    "Purpose"
+   ],
+   "WordNet": [
+    "verb.cognition:have the will and intention to carry out some acti",
+    "verb.cognition:make plans for something"
+   ],
+   "備註": "plan to 意圖，不改量"
+  },
+  "頻率": 58,
+  "題數": 53,
+  "例": [
+   {
+    "題號": "train-2710",
+    "句": "The farmer planned on adding 3 cows, 5 pigs, and 2 goats."
+   },
+   {
+    "題號": "train-66",
+    "句": "Tara has been planning to buy a laptop which costs $1000."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "paint": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Communicate_categorization",
+    "Create_physical_artwork",
+    "Create_representation",
+    "Filling"
+   ],
+   "WordNet": [
+    "verb.creation:make a painting",
+    "verb.contact:apply paint to; coat with paint"
+   ],
+   "備註": "paint N pictures/walls 完成量"
+  },
+  "頻率": 52,
+  "題數": 29,
+  "例": [
+   {
+    "題號": "train-1356",
+    "句": "He paints 3/5 of the rooms in the house green and paints the rest of the rooms with purple color."
+   },
+   {
+    "題號": "train-1538",
+    "句": "On the first day, he paints 2 paintings."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "offer": {
+  "類": "多義：要看結構",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Offering"
+   ],
+   "WordNet": [
+    "verb.possession:make available or accessible, provide or furnish",
+    "verb.possession:present for acceptance or rejection"
+   ],
+   "備註": "offer N 價格／offer to give 給"
+  },
+  "頻率": 52,
+  "題數": 49,
+  "例": [
+   {
+    "題號": "train-1657",
+    "句": "Sheila has offered to pay five times Purity’s share of the rent."
+   },
+   {
+    "題號": "train-1677",
+    "句": "A fast-food chain offers free delivery for a minimum purchase of $18."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true,
+  "常見小品詞": {
+   "off": 2
+  }
+ },
+ "raise": {
+  "類": "多義：要看結構",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Building",
+    "Causation",
+    "Cause_change_of_position_on_a_scale",
+    "Growing_food"
+   ],
+   "WordNet": [
+    "verb.change:raise the level or amount of something",
+    "verb.motion:raise from a lower to a higher position"
+   ],
+   "備註": "raise money 得／raise price 乘倍／raise N animals 做"
+  },
+  "頻率": 41,
+  "題數": 30,
+  "例": [
+   {
+    "題號": "train-1367",
+    "句": "He needs to raise $12000 to get his business off the ground."
+   },
+   {
+    "題號": "train-943",
+    "句": "Javier is selling donuts to raise money for a new game."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true
+ },
+ "turn": {
+  "類": "多義：要看結構",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Becoming",
+    "Cause_change",
+    "Cause_to_move_in_place",
+    "Change_direction",
+    "Contingency"
+   ],
+   "WordNet": [
+    "verb.motion:change orientation or direction, also in the abstr",
+    "verb.change:undergo a transformation or a change of position o"
+   ],
+   "備註": "turn N years old 比較／turn into 轉換"
+  },
+  "頻率": 36,
+  "題數": 32,
+  "例": [
+   {
+    "題號": "train-1815",
+    "句": "When he turns 10 he decides to plant a new row of trees every year on his birthday."
+   },
+   {
+    "題號": "train-2269",
+    "句": "The number of students who didn't turn up for the class on the second day was twice the number of students who didn't turn up on the third day."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true,
+  "常見小品詞": {
+   "around": 2,
+   "up": 1,
+   "over": 1
+  }
+ },
+ "hire": {
+  "類": "得",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Hiring",
+    "Renting"
+   ],
+   "WordNet": [
+    "verb.social:engage or hire for work",
+    "verb.social:hold under a lease or rental agreement; of goods a"
+   ],
+   "備註": "雇 N 人"
+  },
+  "頻率": 34,
+  "題數": 27,
+  "例": [
+   {
+    "題號": "train-2272",
+    "句": "A company hires employees on a contract basis, depending on the availability of work."
+   },
+   {
+    "題號": "train-2272",
+    "句": "In a particular month, they hired 200 more employees on the first week than on the second week, and 150 fewer employees on the second week than on the third week."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "open": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Activity_start",
+    "Body_movement",
+    "Closure"
+   ],
+   "WordNet": [
+    "verb.contact:cause to open or to become open",
+    "verb.social:start to operate or function or cause to start ope"
+   ],
+   "備註": "open at 9 時間"
+  },
+  "頻率": 32,
+  "題數": 29,
+  "例": [
+   {
+    "題號": "train-1511",
+    "句": "Janice opened an art book that she had found in the library and found 5 drawings on the first page."
+   },
+   {
+    "題號": "train-1511",
+    "句": "After opening the first ten pages, she realized that the number of drawings on each page increased by five after every page."
+   }
+  ],
+  "狀態": "候選",
+  "常見小品詞": {
+   "up": 8
+  }
+ },
+ "type": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Text_creation"
+   ],
+   "WordNet": [
+    "verb.communication:write by means of a keyboard with types",
+    "verb.cognition:identify as belonging to a certain type"
+   ],
+   "備註": "type N words 產出量"
+  },
+  "頻率": 28,
+  "題數": 14,
+  "例": [
+   {
+    "題號": "train-1372",
+    "句": "Micah can type 20 words per minute and Isaiah can type 40 words per minute."
+   },
+   {
+    "題號": "train-1372",
+    "句": "Micah can type 20 words per minute and Isaiah can type 40 words per minute."
+   }
+  ],
+  "狀態": "候選",
+  "常見小品詞": {
+   "out": 1
+  }
+ },
+ "wash": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Filling",
+    "Grooming",
+    "Removing"
+   ],
+   "WordNet": [
+    "verb.contact:clean with some chemical process",
+    "verb.body:cleanse (one's body) with soap and water"
+   ],
+   "備註": "wash N cars 工作量"
+  },
+  "頻率": 28,
+  "題數": 19,
+  "例": [
+   {
+    "題號": "train-1681",
+    "句": "Jake can wash his car with 1 bottle of car wash soap 4 times."
+   },
+   {
+    "題號": "train-1681",
+    "句": "If each bottle costs $4.00, and he washes his car once a week for 20 weeks, how much does he spend on car soap?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "mow": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.contact:cut with a blade or mower",
+    "verb.body:make a sad face and thrust out one's lower lip"
+   ],
+   "備註": "mow N lawns 工作量"
+  },
+  "頻率": 28,
+  "題數": 19,
+  "例": [
+   {
+    "題號": "train-2141",
+    "句": "Jerry mows 8 acres of lawn each week."
+   },
+   {
+    "題號": "train-2141",
+    "句": "He mows the rest with a push mower that can cut 1 acre an hour."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "average": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.stative:amount to or come to an average, without loss or g",
+    "verb.social:achieve or reach on average"
+   ],
+   "備註": "統計用語 average N"
+  },
+  "頻率": 27,
+  "題數": 17,
+  "例": [
+   {
+    "題號": "train-50",
+    "句": "How many chores does he need to average a month to save up for his supplies?"
+   },
+   {
+    "題號": "train-497",
+    "句": "He gets $10,000 if he averages 30 or more points a game and $8,000 if he averages under 30 points a game."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "rain": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Mass_motion",
+    "Precipitation"
+   ],
+   "WordNet": [
+    "verb.weather:precipitate as rain"
+   ],
+   "備註": "rain N inches 氣象量，非庫存"
+  },
+  "頻率": 27,
+  "題數": 12,
+  "例": [
+   {
+    "題號": "train-486",
+    "句": "She sees that it rained 2 inches on Monday morning and 1 more inch later that day."
+   },
+   {
+    "題號": "train-486",
+    "句": "It did not rain on Wednesday but on Thursday it rained 1 inch."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "end": {
+  "類": "多義：要看結構",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Cause_to_end",
+    "Process_end"
+   ],
+   "WordNet": [
+    "verb.stative:have an end, in a temporal, spatial, or quantitati",
+    "verb.change:bring to an end or halt"
+   ],
+   "備註": "end with N left 剩／end the day"
+  },
+  "頻率": 25,
+  "題數": 25,
+  "例": [
+   {
+    "題號": "train-1363",
+    "句": "The next 2 came out perfectly and she ended up eating 5 cupcakes right away."
+   },
+   {
+    "題號": "train-1948",
+    "句": "At the close of business she ended up making $50."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true,
+  "常見小品詞": {
+   "up": 19
+  }
+ },
+ "manage": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Being_in_control",
+    "Operating_a_system",
+    "Success_or_failure",
+    "Successful_action"
+   ],
+   "WordNet": [
+    "verb.social:be successful; achieve a goal",
+    "verb.social:be in charge of, act on, or dispose of"
+   ],
+   "備註": "manage to + 動詞，助動"
+  },
+  "頻率": 25,
+  "題數": 22,
+  "例": [
+   {
+    "題號": "train-2392",
+    "句": "He manages to build 60 computers a month."
+   },
+   {
+    "題號": "train-2743",
+    "句": "They are offering an 80% discount and manage to sell 90% of the items."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "practice": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Practice"
+   ],
+   "WordNet": [
+    "verb.social:carry out or practice; as of jobs and professions",
+    "verb.cognition:learn by repetition"
+   ],
+   "備註": "practice N hours 時間量"
+  },
+  "頻率": 23,
+  "題數": 13,
+  "例": [
+   {
+    "題號": "train-25",
+    "句": "Ralph is going to practice playing tennis with a tennis ball machine that shoots out tennis balls for Ralph to hit."
+   },
+   {
+    "題號": "train-46",
+    "句": "Carolyn practices the piano for 20 minutes a day and the violin for three times as long."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "prepare": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Activity_prepare",
+    "Cooking_creation"
+   ],
+   "WordNet": [
+    "verb.change:make ready or suitable or equip in advance for a p",
+    "verb.creation:prepare for eating by applying heat"
+   ],
+   "備註": "prepare N meals"
+  },
+  "頻率": 22,
+  "題數": 21,
+  "例": [
+   {
+    "題號": "train-1553",
+    "句": "A soccer team had 24 players prepared for a soccer game."
+   },
+   {
+    "題號": "train-2104",
+    "句": "If he needs to chop up four peppers, two onions, and also grates cheese for cooking each of five omelets, how long will he spend preparing for and cooking the five omelets?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "agree": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Agree_or_refuse_to_act",
+    "Be_in_agreement_on_assessment",
+    "Compatibility",
+    "Make_agreement_on_action"
+   ],
+   "WordNet": [
+    "verb.communication:be in accord; be in agreement",
+    "verb.communication:consent or assent to a condition, or agree to do s"
+   ],
+   "備註": ""
+  },
+  "頻率": 21,
+  "題數": 20,
+  "例": [
+   {
+    "題號": "train-1385",
+    "句": "The neighbor behind him agreed to pay for half of their shared side of his fence, and the neighbor on his left agreed to pay for a third of their shared side."
+   },
+   {
+    "題號": "train-1668",
+    "句": "A local rock collector agrees to pay him $4 for every pound of rocks."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "lay": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Giving_birth",
+    "Placing",
+    "Sex"
+   ],
+   "WordNet": [
+    "verb.contact:put into a certain place or abstract location",
+    "verb.contact:put in a horizontal position"
+   ],
+   "備註": "hens lay N eggs"
+  },
+  "頻率": 21,
+  "題數": 18,
+  "例": [
+   {
+    "題號": "train-1805",
+    "句": "After a month, the doves laid 3 eggs each."
+   },
+   {
+    "題號": "train-2098",
+    "句": "Every morning, around 8 a.m., Ms. Mosel goes to collect the eggs because, every morning, each hen lays one."
+   }
+  ],
+  "狀態": "候選",
+  "常見小品詞": {
+   "off": 1,
+   "out": 1
+  }
+ },
+ "try": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Attempt",
+    "Attempt_means",
+    "Tasting",
+    "Try_defendant",
+    "Trying_out"
+   ],
+   "WordNet": [
+    "verb.social:make an effort or attempt",
+    "verb.social:put to the test, as for its quality, or give exper"
+   ],
+   "備註": ""
+  },
+  "頻率": 21,
+  "題數": 19,
+  "例": [
+   {
+    "題號": "train-1984",
+    "句": "Jacob is trying to eat less than 1800 calories a day."
+   },
+   {
+    "題號": "train-3006",
+    "句": "She was able to try a 1/4 of the flavors 2 years ago and double that amount last year."
+   }
+  ],
+  "狀態": "候選",
+  "常見小品詞": {
+   "out": 1
+  }
+ },
+ "reach": {
+  "類": "多義：要看結構",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Arriving",
+    "Body_movement",
+    "Change_position_on_a_scale",
+    "Contacting",
+    "Path_shape"
+   ],
+   "WordNet": [
+    "verb.motion:reach a destination, either real or abstract",
+    "verb.motion:reach a point in time, or a certain state or level"
+   ],
+   "備註": "reach N 數量達到 比較／reach home 移位"
+  },
+  "頻率": 20,
+  "題數": 17,
+  "例": [
+   {
+    "題號": "train-3042",
+    "句": "What's the average minimum speed that Andy needs to drive to reach Los Angeles in 11 hours?"
+   },
+   {
+    "題號": "train-265",
+    "句": "Barry can reach apples that are 5 feet high."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true
+ },
+ "follow": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Compliance",
+    "Cotheme",
+    "Grasp",
+    "Relative_time"
+   ],
+   "WordNet": [
+    "verb.motion:to travel behind, go after, come after",
+    "verb.stative:be later in time"
+   ],
+   "備註": ""
+  },
+  "頻率": 18,
+  "題數": 18,
+  "例": [
+   {
+    "題號": "train-1544",
+    "句": "He chooses to allocate this amount as follows: 1/22 for the kitchen, 1/4 for holidays and 1/8 for Christmas gifts for his 3 children."
+   },
+   {
+    "題號": "train-3018",
+    "句": "She followed the instructions for one week, but in the second week, she forgot twice on one day."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "answer": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Communication_response"
+   ],
+   "WordNet": [
+    "verb.communication:react verbally",
+    "verb.cognition:respond to a signal"
+   ],
+   "備註": "answer N questions 完成量"
+  },
+  "頻率": 18,
+  "題數": 10,
+  "例": [
+   {
+    "題號": "train-3299",
+    "句": "She knows each short-answer question takes 3 minutes to answer, each paragraph takes 15 minutes to write, and each essay takes an hour to write."
+   },
+   {
+    "題號": "train-626",
+    "句": "She has answered 16 out of 80 questions."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "stop": {
+  "類": "多義：要看結構",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Activity_stop",
+    "Halt",
+    "Preventing_or_letting",
+    "Process_stop",
+    "Thwarting"
+   ],
+   "WordNet": [
+    "verb.motion:come to a halt, stop moving",
+    "verb.stative:put an end to a state or an activity"
+   ],
+   "備註": "stop at N 位置／stop buying 無"
+  },
+  "頻率": 17,
+  "題數": 14,
+  "例": [
+   {
+    "題號": "train-1349",
+    "句": "He continued for another 15 miles at a constant speed, only stopping for a while for rest before covering the remaining 18 miles."
+   },
+   {
+    "題號": "train-1493",
+    "句": "They stop at a McDonald's and then continue the rest of the journey for 300 miles."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true
+ },
+ "chop": {
+  "類": "多義：要看結構",
+  "方向": "-",
+  "依據": {
+   "FrameNet": [
+    "Cause_harm",
+    "Cutting"
+   ],
+   "WordNet": [
+    "verb.contact:cut into pieces",
+    "verb.motion:move suddenly"
+   ],
+   "備註": "chop N trees 失／chop N pieces 平分"
+  },
+  "頻率": 17,
+  "題數": 11,
+  "例": [
+   {
+    "題號": "train-2104",
+    "句": "It takes him 3 minutes to chop a pepper, 4 minutes to chop an onion, and 1 minute to grate enough cheese for one omelet."
+   },
+   {
+    "題號": "train-2104",
+    "句": "It takes him 3 minutes to chop a pepper, 4 minutes to chop an onion, and 1 minute to grate enough cheese for one omelet."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true,
+  "常見小品詞": {
+   "up": 2
+  }
+ },
+ "call": {
+  "類": "多義：要看結構",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Claim_ownership",
+    "Communication_means",
+    "Contacting",
+    "Deserving",
+    "Labeling"
+   ],
+   "WordNet": [
+    "verb.communication:assign a specified (usually proper) proper name to",
+    "verb.communication:ascribe a quality to or give a name of a common no"
+   ],
+   "備註": "call N people 次數／call 命名"
+  },
+  "頻率": 17,
+  "題數": 15,
+  "例": [
+   {
+    "題號": "train-2250",
+    "句": "For one serving of hummus, the recipe calls for 1 cup of chickpeas."
+   },
+   {
+    "題號": "train-2852",
+    "句": "He's making a recipe that calls for 2 teaspoons of salt and 8 oz of parmesan cheese."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true
+ },
+ "ask": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Questioning",
+    "Request"
+   ],
+   "WordNet": [
+    "verb.communication:inquire about",
+    "verb.communication:make a request or demand for something to somebody"
+   ],
+   "備註": ""
+  },
+  "頻率": 17,
+  "題數": 14,
+  "例": [
+   {
+    "題號": "train-2437",
+    "句": "At the end of the week, she goes to the bank and asks for as many $5 bills as her account can give her."
+   },
+   {
+    "題號": "train-3190",
+    "句": "He has also asked for 4 specific boxwoods shaped into spheres."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "invest": {
+  "類": "失",
+  "方向": "-",
+  "依據": {
+   "FrameNet": [
+    "Besieging"
+   ],
+   "WordNet": [
+    "verb.possession:make an investment",
+    "verb.social:give qualities or abilities to"
+   ],
+   "備註": "invest $N 拿出錢"
+  },
+  "頻率": 16,
+  "題數": 11,
+  "例": [
+   {
+    "題號": "train-1342",
+    "句": "James invests $2000 a week into his bank account."
+   },
+   {
+    "題號": "train-1540",
+    "句": "Sam invested $10,000 and earned 20% interest compounded for 3 years."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "realize": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Coming_to_believe"
+   ],
+   "WordNet": [
+    "verb.cognition:be fully aware or cognizant of",
+    "verb.cognition:perceive (an idea or situation) mentally"
+   ],
+   "備註": ""
+  },
+  "頻率": 16,
+  "題數": 16,
+  "例": [
+   {
+    "題號": "train-1531",
+    "句": "He realizes first he has to get in shape to do it and it takes him 2 years of working out to get healthy enough to take up mountain climbing."
+   },
+   {
+    "題號": "train-2261",
+    "句": "They realized Greg had four times less gold than Katie when Mrs. Scarlet opened the chests."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "host": {
+  "類": "多義：要看結構",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Provide_lodging"
+   ],
+   "WordNet": [
+    "verb.consumption:be the host of or for"
+   ],
+   "備註": "host N guests 容納／host an event"
+  },
+  "頻率": 16,
+  "題數": 16,
+  "例": [
+   {
+    "題號": "train-1830",
+    "句": "Chad is hosting a BBQ on the hottest day of the year, where there will be a total of 15 people."
+   },
+   {
+    "題號": "train-2853",
+    "句": "Tim host a show and they film multiple episodes per day."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true,
+  "常見小品詞": {
+   "out": 1
+  }
+ },
+ "rid": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Emptying"
+   ],
+   "WordNet": [
+    "verb.possession:relieve from"
+   ],
+   "備註": "get rid of 才有意義，rid 單獨出現是詞組殘片；應歸 get rid of＝失"
+  },
+  "頻率": 16,
+  "題數": 14,
+  "例": [
+   {
+    "題號": "train-2256",
+    "句": "If Carson rides the roller coaster 4 times and the tilt-a-whirl once, how many times can he ride the giant slide?"
+   },
+   {
+    "題號": "train-2843",
+    "句": "Greg is riding his bike around town and notices that each block he rides, his wheels rotate 200 times."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "rise": {
+  "類": "多義：要看結構",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Change_position_on_a_scale",
+    "Change_posture",
+    "Dough_rising",
+    "Getting_up",
+    "Motion_directional"
+   ],
+   "WordNet": [
+    "verb.motion:move upward",
+    "verb.change:increase in value or to a higher point"
+   ],
+   "備註": "rise by N 增量／rise to N 水平"
+  },
+  "頻率": 16,
+  "題數": 14,
+  "例": [
+   {
+    "題號": "train-2719",
+    "句": "It takes 3 hours to rise 1 ball of dough, and then another 2 hours to bake it."
+   },
+   {
+    "題號": "train-3216",
+    "句": "If Kyle wants to give his mother a bouquet with twice as many roses as last year and the grocery store sells one rose for $3, how much would Kyle have to spend?"
+   }
+  ],
+  "狀態": "候選",
+  "多義": true
+ },
+ "assume": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Adopt_selection"
+   ],
+   "WordNet": [
+    "verb.cognition:take to be the case or to be true; accept without ",
+    "verb.social:take on titles, offices, duties, responsibilities"
+   ],
+   "備註": ""
+  },
+  "頻率": 16,
+  "題數": 16,
+  "例": [
+   {
+    "題號": "train-611",
+    "句": "Assuming the pizza started with 40 evenly spread slices of pepperoni, how many slices of it are on the slice Lard gives Jelly if 1 of them falls off the slice when Lard picks it up?"
+   },
+   {
+    "題號": "train-532",
+    "句": "How many golf balls do they purchase in total, assuming 12 golf balls are 1 dozen?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "bear": {
+  "類": "多義：要看結構",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Bringing",
+    "Change_direction",
+    "Giving_birth",
+    "Path_shape",
+    "Tolerating"
+   ],
+   "WordNet": [
+    "verb.stative:have",
+    "verb.body:cause to be born"
+   ],
+   "備註": "bear fruit 產出／bear in mind"
+  },
+  "頻率": 14,
+  "題數": 13,
+  "例": [
+   {
+    "題號": "train-2245",
+    "句": "If lion cubs are born at the rate of 5 per month and lions die at the rate of 1 per month, how many lions will there be in Londolozi after 1 year?"
+   },
+   {
+    "題號": "train-615",
+    "句": "She knows her grandmother's older brother was born in 1932, her older sister was born in 1936, and the gap between her grandmother and her sister is twice the gap between the older brother and the older sister."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true
+ },
+ "suppose": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Opinion"
+   ],
+   "WordNet": [
+    "verb.communication:express a supposition",
+    "verb.cognition:expect, believe, or suppose"
+   ],
+   "備註": ""
+  },
+  "頻率": 13,
+  "題數": 13,
+  "例": [
+   {
+    "題號": "train-1694",
+    "句": "If Carson is supposed to circle the warehouse 10 times, but gets tired and skips 2 times, how far does he walk in one night?"
+   },
+   {
+    "題號": "train-600",
+    "句": "If he is supposed to type a document with 810 words, how many minutes will it take him to finish typing the document?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "download": {
+  "類": "得",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.possession:transfer a file or program from a central computer"
+   ],
+   "備註": "download N songs"
+  },
+  "頻率": 13,
+  "題數": 8,
+  "例": [
+   {
+    "題號": "train-1981",
+    "句": "She downloads 10 songs in the morning."
+   },
+   {
+    "題號": "train-2111",
+    "句": "James spends 10 minutes downloading a game, half as long installing it, and triple that combined amount of time going through the tutorial."
+   }
+  ],
+  "狀態": "候選",
+  "常見小品詞": {
+   "up": 1
+  }
+ },
+ "calculate": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.cognition:make a mathematical calculation or computation",
+    "verb.cognition:judge to be probable"
+   ],
+   "備註": "題目要求算，不改量"
+  },
+  "頻率": 13,
+  "題數": 13,
+  "例": [
+   {
+    "題號": "train-1990",
+    "句": "Calculate the year that the third car was made."
+   },
+   {
+    "題號": "train-1873",
+    "句": "If Jeremy's age is 40, calculate Sophia's age three years from now?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "learn": {
+  "類": "得",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Becoming_aware",
+    "Coming_to_believe",
+    "Education_teaching",
+    "Memorization"
+   ],
+   "WordNet": [
+    "verb.cognition:gain knowledge or skills",
+    "verb.cognition:get to know or become aware of, usually accidental"
+   ],
+   "備註": "learn N words 知識量；多見於技能"
+  },
+  "頻率": 13,
+  "題數": 11,
+  "例": [
+   {
+    "題號": "train-2411",
+    "句": "How many words does he need to learn a day?"
+   },
+   {
+    "題號": "train-3332",
+    "句": "Nancy and Jason are learning to dance for the first time."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "contribute": {
+  "類": "給",
+  "方向": "轉移",
+  "依據": {
+   "FrameNet": [
+    "Condition_symptom_relation",
+    "Giving"
+   ],
+   "WordNet": [
+    "verb.possession:bestow a quality on",
+    "verb.possession:contribute to some cause"
+   ],
+   "備註": "contribute $N 給團體"
+  },
+  "頻率": 13,
+  "題數": 11,
+  "例": [
+   {
+    "題號": "train-3291",
+    "句": "Altogether, everyone has promised to contribute $400, and Rick has actually received $285."
+   },
+   {
+    "題號": "train-3498",
+    "句": "His three friends decided to contribute an equal amount of money to throw him a party."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "discover": {
+  "類": "得",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Achieving_first",
+    "Becoming_aware"
+   ],
+   "WordNet": [
+    "verb.perception:discover or determine the existence, presence, or ",
+    "verb.cognition:get to know or become aware of, usually accidental"
+   ],
+   "備註": "同 find"
+  },
+  "頻率": 12,
+  "題數": 12,
+  "例": [
+   {
+    "題號": "train-1388",
+    "句": "Ming discovers 8 ladybugs in the sandbox, and watches 2 of them fly away."
+   },
+   {
+    "題號": "train-2119",
+    "句": "A class of 12 students was about to share 108 oranges equally among themselves when it was discovered that 36 of the oranges were bad and had to be thrown away."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "yield": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Creating",
+    "Giving_in",
+    "Surrendering_possession"
+   ],
+   "WordNet": [
+    "verb.possession:be the cause or source of",
+    "verb.change:end resistance, as under pressure or force"
+   ],
+   "備註": "yield N 產量"
+  },
+  "頻率": 12,
+  "題數": 10,
+  "例": [
+   {
+    "題號": "train-2576",
+    "句": "Every gallon of lemonade would yield 16 glasses."
+   },
+   {
+    "題號": "train-3496",
+    "句": "Each tomato plant yields 20 pieces of tomatoes."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "fix": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Activity_prepare",
+    "Attaching",
+    "Bail_decision",
+    "Cooking_creation",
+    "Resolve_problem"
+   ],
+   "WordNet": [
+    "verb.change:restore by replacing a part or putting together wh",
+    "verb.contact:cause to be firmly attached"
+   ],
+   "備註": "fix N things 完成量"
+  },
+  "頻率": 11,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-2564",
+    "句": "John decides to fix a racecar."
+   },
+   {
+    "題號": "train-2564",
+    "句": "It cost $20,000 to fix but he gets a 20% discount."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "apply": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Come_into_effect",
+    "Using"
+   ],
+   "WordNet": [
+    "verb.consumption:put into service; make work or employ for a partic",
+    "verb.stative:be pertinent or relevant or applicable"
+   ],
+   "備註": ""
+  },
+  "頻率": 11,
+  "題數": 10,
+  "例": [
+   {
+    "題號": "train-8",
+    "句": "Alexis is applying for a new job and bought a new set of business clothes to wear to the interview."
+   },
+   {
+    "題號": "train-3035",
+    "句": "If she is applying to 6 colleges, how many hours will she need to babysit to cover the application fees?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "provide": {
+  "類": "給",
+  "方向": "轉移",
+  "依據": {
+   "FrameNet": [
+    "Supply"
+   ],
+   "WordNet": [
+    "verb.possession:give something useful or necessary to",
+    "verb.consumption:give what is desired or needed, especially support"
+   ],
+   "備註": "provide N 給別人"
+  },
+  "頻率": 11,
+  "題數": 11,
+  "例": [
+   {
+    "題號": "train-66",
+    "句": "A computer shop accepts payment in installments of $65 per month provided that a 20% down payment is made."
+   },
+   {
+    "題號": "train-3331",
+    "句": "The moving company has helpfully provided Hasan with a digital scale that will alert him if a package is too heavy."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "train": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Education_teaching"
+   ],
+   "WordNet": [
+    "verb.cognition:create by training and teaching",
+    "verb.cognition:undergo training or instruction in preparation for"
+   ],
+   "備註": "train N hours 時間量"
+  },
+  "頻率": 11,
+  "題數": 9,
+  "例": [
+   {
+    "題號": "train-3011",
+    "句": "He trained for 5 hours every day for a month (30 days)."
+   },
+   {
+    "題號": "train-3011",
+    "句": "If he continues to train for the next 12 days, how many hours will he spend on training in total?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "groom": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Grooming"
+   ],
+   "WordNet": [
+    "verb.social:educate for a future role or function",
+    "verb.body:give a neat appearance to"
+   ],
+   "備註": "groom N dogs 工作量"
+  },
+  "頻率": 11,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-3863",
+    "句": "It takes 2.5 hours to groom a dog and 0.5 hours to groom a cat."
+   },
+   {
+    "題號": "train-3863",
+    "句": "It takes 2.5 hours to groom a dog and 0.5 hours to groom a cat."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "replace": {
+  "類": "多義：要看結構",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Replacing",
+    "Take_place_of"
+   ],
+   "WordNet": [
+    "verb.change:substitute a person or thing for (another that is ",
+    "verb.social:take the place or move into the position of"
+   ],
+   "備註": "replace N items 失舊得新"
+  },
+  "頻率": 10,
+  "題數": 9,
+  "例": [
+   {
+    "題號": "train-1539",
+    "句": "The other buyer agreed to pay the price if Chris replaced the headlights for $80 and the tires for three times as much."
+   },
+   {
+    "題號": "train-1905",
+    "句": "Edward the plumber is replacing a pipe in a bathroom wall."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true
+ },
+ "consist": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Medical_intervention"
+   ],
+   "WordNet": [
+    "verb.stative:originate (in)",
+    "verb.stative:have its essential character; be comprised or cont"
+   ],
+   "備註": "consist of N 構成"
+  },
+  "頻率": 10,
+  "題數": 10,
+  "例": [
+   {
+    "題號": "train-2094",
+    "句": "The family consists of 2 adults and 2 children."
+   },
+   {
+    "題號": "train-356",
+    "句": "They played a total of five rounds each consisting of five questions."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "continue": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Activity_ongoing",
+    "Process_continue"
+   ],
+   "WordNet": [
+    "verb.stative:continue a certain state, condition, or activity",
+    "verb.communication:continue talking;  he continued,"
+   ],
+   "備註": ""
+  },
+  "頻率": 9,
+  "題數": 9,
+  "例": [
+   {
+    "題號": "train-1349",
+    "句": "He continued for another 15 miles at a constant speed, only stopping for a while for rest before covering the remaining 18 miles."
+   },
+   {
+    "題號": "train-2001",
+    "句": "She takes a bathroom break, and then she continues driving for 3 hours at 50 mph."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "kill": {
+  "類": "失",
+  "方向": "-",
+  "依據": {
+   "FrameNet": [
+    "Change_operational_state",
+    "Erasing",
+    "Experiencer_obj",
+    "Killing",
+    "Process_stop"
+   ],
+   "WordNet": [
+    "verb.contact:cause to die; put to death, usually intentionally ",
+    "verb.social:thwart the passage of"
+   ],
+   "備註": "kill N animals"
+  },
+  "頻率": 9,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-1402",
+    "句": "Dan is digging graves for a family killed by COVID-19."
+   },
+   {
+    "題號": "train-2733",
+    "句": "Every year 20 ducks from a flock are killed but another 30 are born."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "allow": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Prevent_or_allow_possession",
+    "Preventing_or_letting",
+    "Prohibiting_or_licensing",
+    "Statement"
+   ],
+   "WordNet": [
+    "verb.social:make it possible through a specific action or lack",
+    "verb.communication:consent to, give permission"
+   ],
+   "備註": ""
+  },
+  "頻率": 9,
+  "題數": 9,
+  "例": [
+   {
+    "題號": "train-77",
+    "句": "He is on a diet that allows him to lose 3 kg per month until the day of the fight."
+   },
+   {
+    "題號": "train-3489",
+    "句": "His paper shredder will only allow him to shred 6 pages at a time."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "express": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Encoding",
+    "Expressing_publicly",
+    "Sending"
+   ],
+   "WordNet": [
+    "verb.communication:give expression to",
+    "verb.communication:articulate; either verbally or with a cry, shout, "
+   ],
+   "備註": ""
+  },
+  "頻率": 9,
+  "題數": 9,
+  "例": [
+   {
+    "題號": "train-4720",
+    "句": "If Cara picks a marble at random, what are the odds it's blue (expressed as a percentage)?"
+   },
+   {
+    "題號": "train-675",
+    "句": "Expressed as a percentage, how much more likely is it that Andy loses both lawsuits compared to winning both of them?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "frost": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.contact:decorate with frosting",
+    "verb.contact:provide with a rough or speckled surface or appear"
+   ],
+   "備註": "frost N cupcakes 工作量"
+  },
+  "頻率": 9,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-542",
+    "句": "If it takes 2 cans of frosting to frost a single cake, how many cans of frosting does Bob need to frost the remaining cakes?"
+   },
+   {
+    "題號": "train-542",
+    "句": "If it takes 2 cans of frosting to frost a single cake, how many cans of frosting does Bob need to frost the remaining cakes?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "treat": {
+  "類": "多義：要看結構",
+  "方向": "轉移",
+  "依據": {
+   "FrameNet": [
+    "Communicate_categorization",
+    "Cure",
+    "Giving",
+    "Medical_intervention",
+    "Processing_materials"
+   ],
+   "WordNet": [
+    "verb.social:interact in a certain way",
+    "verb.change:subject to a process or treatment, with the aim of"
+   ],
+   "備註": "treat N people to 付錢／treat 治療"
+  },
+  "頻率": 8,
+  "題數": 8,
+  "例": [
+   {
+    "題號": "train-1549",
+    "句": "After that, she grabs 1 1/2 pounds of chicken breasts and treats herself to 8 ounces of fresh raspberries and 8 ounces of fresh blueberries."
+   },
+   {
+    "題號": "train-2855",
+    "句": "For 6 weeks in the summer, Erica treats herself to 1 ice cream cone from the ice cream truck."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true
+ },
+ "celebrate": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.social:behave as expected during of holidays or rites",
+    "verb.social:have a celebration"
+   ],
+   "備註": ""
+  },
+  "頻率": 8,
+  "題數": 8,
+  "例": [
+   {
+    "題號": "train-1661",
+    "句": "Tim and Donna will celebrate their 20th wedding anniversary in 2025."
+   },
+   {
+    "題號": "train-2115",
+    "句": "After playing football, the children came to eat and celebrate Aku's 10th birthday, each eating an equal number of all the cookies."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "organize": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Making_arrangements"
+   ],
+   "WordNet": [
+    "verb.social:create (as an entity)",
+    "verb.social:cause to be structured or ordered or operating acc"
+   ],
+   "備註": "organize N items 分堆，不改總量"
+  },
+  "頻率": 8,
+  "題數": 8,
+  "例": [
+   {
+    "題號": "train-2271",
+    "句": "Last year, Peter organized a Fun Run for his community project and 200 people signed up."
+   },
+   {
+    "題號": "train-2867",
+    "句": "Micah, Dean, and Jake are all training for a marathon organized by a local NGO to support children in their town who have cancer."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "exercise": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Exercising",
+    "Using"
+   ],
+   "WordNet": [
+    "verb.consumption:put to use",
+    "verb.social:carry out or practice; as of jobs and professions"
+   ],
+   "備註": "exercise N minutes 時間量"
+  },
+  "頻率": 8,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-2854",
+    "句": "Javier exercised for 50 minutes every day for one week."
+   },
+   {
+    "題號": "train-2854",
+    "句": "Sanda exercised for 90 minutes on each of three days."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "inflate": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Cause_expansion",
+    "Expansion"
+   ],
+   "WordNet": [
+    "verb.change:exaggerate or make bigger",
+    "verb.change:fill with gas or air"
+   ],
+   "備註": "inflate N balloons 完成量"
+  },
+  "頻率": 8,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-3167",
+    "句": "Alexia and Ermias are inflating balls, with Alexia inflating 20 balls and Ermias inflating 5 more balls than Alexia."
+   },
+   {
+    "題號": "train-3167",
+    "句": "Alexia and Ermias are inflating balls, with Alexia inflating 20 balls and Ermias inflating 5 more balls than Alexia."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "close": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Body_movement",
+    "Closure",
+    "Locale_closure"
+   ],
+   "WordNet": [
+    "verb.contact:move so that an opening or passage is obstructed; ",
+    "verb.contact:become closed"
+   ],
+   "備註": "close at 5 時間"
+  },
+  "頻率": 8,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-3487",
+    "句": "How much does he spend in a week if he is closed 3 days a week?"
+   },
+   {
+    "題號": "train-708",
+    "句": "He is amused by letting the water run for 1 minute, then closing the water supply for 1 minute, and so on alternating opening and closing the water supply."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "mix": {
+  "類": "多義：要看結構",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Amalgamation",
+    "Cause_to_amalgamate"
+   ],
+   "WordNet": [
+    "verb.change:mix together different elements",
+    "verb.social:open (a place) to members of all races and ethnic "
+   ],
+   "備註": "mix N cups 合併／mix 配方"
+  },
+  "頻率": 8,
+  "題數": 8,
+  "例": [
+   {
+    "題號": "train-308",
+    "句": "Jason is mixing a batch of black paint."
+   },
+   {
+    "題號": "train-3668",
+    "句": "In every batch of mud that he mixes, he adds three sprigs of mint, and he adds two green tea leaves for every sprig of mint."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true
+ },
+ "shop": {
+  "類": "多義：要看結構",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Shopping"
+   ],
+   "WordNet": [
+    "verb.possession:do one's shopping",
+    "verb.social:do one's shopping at; do business with; be a custo"
+   ],
+   "備註": "shop for N 買的前導／shop N hours"
+  },
+  "頻率": 8,
+  "題數": 8,
+  "例": [
+   {
+    "題號": "train-24",
+    "句": "She does her shopping only at a specific store where she is allowed a credit of $100, which must be paid in full before her next shopping trip."
+   },
+   {
+    "題號": "train-386",
+    "句": "Daniela goes shopping during a sale."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true
+ },
+ "tip": {
+  "類": "給",
+  "方向": "轉移",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.motion:cause to tilt",
+    "verb.change:mark with a tip"
+   ],
+   "備註": "tip $N 給服務員"
+  },
+  "頻率": 8,
+  "題數": 7,
+  "例": [
+   {
+    "題號": "train-820",
+    "句": "They tip 20%."
+   },
+   {
+    "題號": "train-1188",
+    "句": "Abra Company orders 18 sandwiches from Preston and also tips him 10%."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "distribute": {
+  "類": "多義：要看結構",
+  "方向": "轉移",
+  "依據": {
+   "FrameNet": [
+    "Dispersal"
+   ],
+   "WordNet": [
+    "verb.possession:administer or bestow, as in small portions",
+    "verb.contact:distribute or disperse widely"
+   ],
+   "備註": "distribute N among 平分／distribute N to 給"
+  },
+  "頻率": 8,
+  "題數": 7,
+  "例": [
+   {
+    "題號": "train-2481",
+    "句": "He sold half of it at the market and distributed the rest evenly among 8 of his neighbors."
+   },
+   {
+    "題號": "train-5187",
+    "句": "Dr. Igor takes all of the solution and then evenly distributes it into 3 beakers."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true
+ },
+ "promise": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Commitment",
+    "Omen"
+   ],
+   "WordNet": [
+    "verb.communication:make a promise or commitment",
+    "verb.communication:promise to undertake or give"
+   ],
+   "備註": "promise to 意圖"
+  },
+  "頻率": 7,
+  "題數": 7,
+  "例": [
+   {
+    "題號": "train-1828",
+    "句": "The fund promised a yearly interest rate of 10%."
+   },
+   {
+    "題號": "train-3291",
+    "句": "Altogether, everyone has promised to contribute $400, and Rick has actually received $285."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "recommend": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Attempt_suasion"
+   ],
+   "WordNet": [
+    "verb.communication:push for something",
+    "verb.communication:express a good opinion of"
+   ],
+   "備註": ""
+  },
+  "頻率": 7,
+  "題數": 7,
+  "例": [
+   {
+    "題號": "train-1981",
+    "句": "Later on that day, she finds 15 more songs she likes so she downloads them, and at night a friend of hers recommends 3 more songs she also downloads."
+   },
+   {
+    "題號": "train-3452",
+    "句": "The American Academy of Pediatrics recommended no more than 2 hours of screen time each day for children."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "leak": {
+  "類": "失",
+  "方向": "-",
+  "依據": {
+   "FrameNet": [
+    "Fluidic_motion",
+    "Reveal_secret"
+   ],
+   "WordNet": [
+    "verb.communication:tell anonymously",
+    "verb.communication:be leaked"
+   ],
+   "備註": "leak N gallons"
+  },
+  "頻率": 7,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-1985",
+    "句": "The basin leaks water at 4 gallons per second."
+   },
+   {
+    "題號": "train-583",
+    "句": "The medium-sized hole leaks water at one-half the rate of the largest hole."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "compare": {
+  "類": "比較",
+  "方向": "=",
+  "依據": {
+   "FrameNet": [
+    "Evaluative_comparison"
+   ],
+   "WordNet": [
+    "verb.cognition:examine and note the similarities or differences o",
+    "verb.stative:be comparable"
+   ],
+   "備註": ""
+  },
+  "頻率": 7,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-2112",
+    "句": "How many additional miles did Kona drive round trip to the bakery stop, compared to a round trip without the bakery stop?"
+   },
+   {
+    "題號": "train-2542",
+    "句": "How many additional pots are produced in the last hour of the day, compared to the first?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "consider": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Categorization",
+    "Cogitation"
+   ],
+   "WordNet": [
+    "verb.cognition:deem to be",
+    "verb.perception:give careful consideration to"
+   ],
+   "備註": ""
+  },
+  "頻率": 7,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-2905",
+    "句": "Considering the pencil is 12 centimeters long, what is the total length of the rubber, the pen, and the pencil altogether?"
+   },
+   {
+    "題號": "train-3202",
+    "句": "Milly is considering switching to a new babysitter who charges $12/hour, but also charges an extra $3 for each time the kids scream at her."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "repair": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Self_motion"
+   ],
+   "WordNet": [
+    "verb.change:restore by replacing a part or putting together wh",
+    "verb.possession:make amends for; pay compensation for"
+   ],
+   "備註": "repair N 完成量"
+  },
+  "頻率": 7,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-2794",
+    "句": "John repairs 5 cars."
+   },
+   {
+    "題號": "train-5132",
+    "句": "How much money did he earn if he changed the oil of 5 cars, repaired 10 cars, and washed 15 cars?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "knit": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.creation:make (textiles) by knitting",
+    "verb.creation:tie or link together"
+   ],
+   "備註": "knit N scarves"
+  },
+  "頻率": 7,
+  "題數": 3,
+  "例": [
+   {
+    "題號": "train-292",
+    "句": "May can knit 3 scarves using one yarn."
+   },
+   {
+    "題號": "train-4864",
+    "句": "Martha is knitting winter clothes for her 3 grandchildren, who are all the same size (identical triplets.)"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "print": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Text_creation"
+   ],
+   "WordNet": [
+    "verb.creation:put into print",
+    "verb.creation:write as if with print; not cursive"
+   ],
+   "備註": "print N pages"
+  },
+  "頻率": 7,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-300",
+    "句": "It costs $.10 to print one page."
+   },
+   {
+    "題號": "train-300",
+    "句": "Jenny wants to print 7 copies of her 25-page essay."
+   }
+  ],
+  "狀態": "候選",
+  "常見小品詞": {
+   "out": 1
+  }
+ },
+ "cause": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Causation",
+    "Condition_symptom_relation"
+   ],
+   "WordNet": [
+    "verb.creation:give rise to; cause to happen or occur, not always",
+    "verb.communication:cause to do; cause to act in a specified manner"
+   ],
+   "備註": ""
+  },
+  "頻率": 7,
+  "題數": 7,
+  "例": [
+   {
+    "題號": "train-593",
+    "句": "A big snowstorm caused a large amount of snow to fall onto Grandpa's farm, and the wind caused the snow to pile up into a drift."
+   },
+   {
+    "題號": "train-43",
+    "句": "An earthquake caused four buildings to collapse."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "fry": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Absorb_heat",
+    "Apply_heat",
+    "Cooking_creation"
+   ],
+   "WordNet": [
+    "verb.stative:be excessively hot",
+    "verb.change:cook on a hot surface using fat"
+   ],
+   "備註": "fry N eggs"
+  },
+  "頻率": 7,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-796",
+    "句": "Carla can cook a batch of waffles in 10 minutes and chicken-fried steak in 6 minutes."
+   },
+   {
+    "題號": "train-820",
+    "句": "He is with his friend, who orders chicken fried steak for $14."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "expect": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Expectation",
+    "Opinion"
+   ],
+   "WordNet": [
+    "verb.cognition:regard something as probable or likely",
+    "verb.communication:consider obligatory; request and expect"
+   ],
+   "備註": "expect N 預期，非事實"
+  },
+  "頻率": 7,
+  "題數": 7,
+  "例": [
+   {
+    "題號": "train-1215",
+    "句": "How many 1L cartons of milk does Brian need to buy if each person is expected to eat 2 servings?"
+   },
+   {
+    "題號": "train-330",
+    "句": "She expects 220 people to attend the wedding, but she has been told that approximately 5% typically don't show."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "dry": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Becoming_dry",
+    "Cause_to_be_dry",
+    "Preserving"
+   ],
+   "WordNet": [
+    "verb.change:remove the moisture from and make dry",
+    "verb.change:become dry or drier"
+   ],
+   "備註": "dry N hours 時間量"
+  },
+  "頻率": 7,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-1230",
+    "句": "It takes 20 minutes to apply each coat and 20 minutes for each coat to dry before applying the next one."
+   },
+   {
+    "題號": "train-1565",
+    "句": "She applies a base coat that takes 2 minutes to dry, two color coats that take 3 minutes each to dry, and a clear top coat that takes 5 minutes to dry."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "color": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.change:add color to",
+    "verb.communication:affect as in thought or feeling"
+   ],
+   "備註": ""
+  },
+  "頻率": 7,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-355",
+    "句": "She colors 4 rows of 6 squares in the middle of the grid with red."
+   },
+   {
+    "題號": "train-355",
+    "句": "She colors all squares on the first 2 and last 2 rows with blue."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "employ": {
+  "類": "得",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Employing",
+    "Using"
+   ],
+   "WordNet": [
+    "verb.consumption:put into service; make work or employ for a partic",
+    "verb.social:engage or hire for work"
+   ],
+   "備註": "employ N workers"
+  },
+  "頻率": 6,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-1552",
+    "句": "How many men does he employ if there are 20 fewer men than women and 180 people working for Lauryn?"
+   },
+   {
+    "題號": "train-1132",
+    "句": "In a factory that employed 852 people, 25% more workers have just been hired."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "represent": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Cause_to_perceive",
+    "Communicate_categorization"
+   ],
+   "WordNet": [
+    "verb.stative:take the place of or be parallel or equivalent to",
+    "verb.communication:express indirectly by an image, form, or model; be"
+   ],
+   "備註": ""
+  },
+  "頻率": 6,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-2002",
+    "句": "The United States flag has 50 stars, one for every state in the union, and 13 stripes, which represent the original 13 colonies."
+   },
+   {
+    "題號": "train-441",
+    "句": "The remaining invitations represent 20% of the total previously mentioned."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "assign": {
+  "類": "多義：要看結構",
+  "方向": "轉移",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.social:give an assignment to (a person) to a post, or ass",
+    "verb.possession:give out"
+   ],
+   "備註": "assign N 分給／assign tasks"
+  },
+  "頻率": 6,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-2698",
+    "句": "Since all the rooms in the house have different numbers and sizes of walls in them, they figure the fairest way to divide up the work is to count all the walls in the house and assign an equal number to each person."
+   },
+   {
+    "題號": "train-3299",
+    "句": "If Karen assigns 2 essays and 5 paragraphs, how many short-answer questions should she assign if she wants to assign 4 hours of homework total?"
+   }
+  ],
+  "狀態": "候選",
+  "多義": true
+ },
+ "amount": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Amounting_to",
+    "Being_in_category"
+   ],
+   "WordNet": [
+    "verb.stative:be tantamount or equivalent to",
+    "verb.stative:add up in number or quantity"
+   ],
+   "備註": "amount to N＝總和等於，不是事件"
+  },
+  "頻率": 6,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-29",
+    "句": "Her salary was recently increased by $600 so now her rent and utilities only amount to 25% of her monthly income."
+   },
+   {
+    "題號": "train-2859",
+    "句": "He then gave a tip which amounts to 1/7 of the total cost of his order."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "perform": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Intentionally_act"
+   ],
+   "WordNet": [
+    "verb.creation:carry out or perform an action",
+    "verb.social:perform a function"
+   ],
+   "備註": "perform N shows 完成量"
+  },
+  "頻率": 6,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-3187",
+    "句": "Summer performs 5 sun salutation yoga poses as soon as she gets out of bed, on the weekdays."
+   },
+   {
+    "題號": "train-3187",
+    "句": "How many sun salutations will she perform throughout an entire year?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "listen": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Perception_active",
+    "Seeking"
+   ],
+   "WordNet": [
+    "verb.perception:hear with intention",
+    "verb.perception:listen and pay attention"
+   ],
+   "備註": ""
+  },
+  "頻率": 6,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-3333",
+    "句": "It takes her 2 days to listen to 1 record."
+   },
+   {
+    "題號": "train-347",
+    "句": "Jeremy listened to five fewer songs yesterday than today."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "spread": {
+  "類": "多義：要看結構",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Dispersal",
+    "Expansion",
+    "Filling"
+   ],
+   "WordNet": [
+    "verb.contact:distribute or disperse widely",
+    "verb.contact:become distributed or widespread"
+   ],
+   "備註": "spread N over 平分／spread 擴散"
+  },
+  "頻率": 6,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-3457",
+    "句": "He wants to spread this equally across 5 chests."
+   },
+   {
+    "題號": "train-485",
+    "句": "He works 35 hours a week, spread equally over 5 workdays."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true,
+  "常見小品詞": {
+   "out": 2
+  }
+ },
+ "construct": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Building"
+   ],
+   "WordNet": [
+    "verb.creation:make by combining materials and parts",
+    "verb.creation:put together out of artificial or natural componen"
+   ],
+   "備註": ""
+  },
+  "頻率": 6,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-331",
+    "句": "A roadwork company is paving a newly constructed 16-mile road."
+   },
+   {
+    "題號": "train-1220",
+    "句": "A company was contracted to construct three buildings, with the second building being two times as tall as the first building."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "obtain": {
+  "類": "得",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Getting"
+   ],
+   "WordNet": [
+    "verb.possession:come into possession of",
+    "verb.change:receive a specified treatment (abstract)"
+   ],
+   "備註": "同 get"
+  },
+  "頻率": 6,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-1077",
+    "句": "Louie obtained 80% on a math quiz."
+   },
+   {
+    "題號": "train-1917",
+    "句": "A secretary who has been working for 6 years and who earns €10,000 a month has obtained a salary increase of 2%."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "house": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Containing",
+    "Provide_lodging"
+   ],
+   "WordNet": [
+    "verb.stative:contain or cover",
+    "verb.social:provide housing for"
+   ],
+   "備註": "houses N people 容量"
+  },
+  "頻率": 6,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-224",
+    "句": "A library cabinet houses five ancient scrolls."
+   },
+   {
+    "題號": "train-1183",
+    "句": "A small zoo houses a variety of 68 wild animals."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "help": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Assistance"
+   ],
+   "WordNet": [
+    "verb.social:give help or assistance; be of service",
+    "verb.body:improve the condition of"
+   ],
+   "備註": "help N people 對象數"
+  },
+  "頻率": 6,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-399",
+    "句": "When he helps, they put together 2 complete widgets every 15 minutes."
+   },
+   {
+    "題號": "train-399",
+    "句": "Jack was able to help out for 4 hours before he had to go back to the loading dock to unload a new shipment of widget materials."
+   }
+  ],
+  "狀態": "候選",
+  "常見小品詞": {
+   "out": 2
+  }
+ },
+ "involve": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.stative:connect closely and often incriminatingly",
+    "verb.stative:engage as a participant"
+   ],
+   "備註": ""
+  },
+  "頻率": 6,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-774",
+    "句": "The first job involves fixing three toilets and three sinks at an apartment complex."
+   },
+   {
+    "題號": "train-774",
+    "句": "The second involves two toilets and five sinks at a different apartment complex."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "rest": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Placing",
+    "State_continue"
+   ],
+   "WordNet": [
+    "verb.contact:not move; be in a resting position",
+    "verb.communication:take a short break from one's activities in order "
+   ],
+   "備註": "rest N hours 時間量"
+  },
+  "頻率": 6,
+  "題數": 6,
+  "例": [
+   {
+    "題號": "train-2526",
+    "句": "He rested for a while, then ran 500 more meters."
+   },
+   {
+    "題號": "train-3728",
+    "句": "It takes him 30 minutes to knead the dough, twice as long to let it rest, and 1/10th the combined kneading and resting time to assemble the calzones."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "install": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Change_of_leadership",
+    "Installing"
+   ],
+   "WordNet": [
+    "verb.contact:set up for use",
+    "verb.social:put into an office or a position"
+   ],
+   "備註": "install N 完成量"
+  },
+  "頻率": 5,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-1347",
+    "句": "He then installs 5 more cabinets."
+   },
+   {
+    "題號": "train-1186",
+    "句": "John decides to install a ramp in his house."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "sharpen": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Cause_to_be_sharp"
+   ],
+   "WordNet": [
+    "verb.contact:make sharp or sharper",
+    "verb.change:make crisp or more crisp and precise"
+   ],
+   "備註": "sharpen N pencils 完成量"
+  },
+  "頻率": 5,
+  "題數": 3,
+  "例": [
+   {
+    "題號": "train-1514",
+    "句": "Carla spends 10 minutes sharpening her knife and 3 times that amount of time peeling vegetables."
+   },
+   {
+    "題號": "train-3656",
+    "句": "A hand-crank pencil sharpener can sharpen one pencil every forty-five seconds."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "log": {
+  "類": "多義：要看結構",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.communication:enter into a log, as on ships and planes",
+    "verb.contact:cut lumber, as in woods and forests"
+   ],
+   "備註": "log N hours 記錄時間／log 砍伐"
+  },
+  "頻率": 5,
+  "題數": 3,
+  "例": [
+   {
+    "題號": "train-1686",
+    "句": "Every day, Bob logs 10 hours of work in his office."
+   },
+   {
+    "題號": "train-1686",
+    "句": "If he works for five days a week, calculate the total number of hours he logs in a month."
+   }
+  ],
+  "狀態": "候選",
+  "多義": true,
+  "常見小品詞": {
+   "in": 1
+  }
+ },
+ "land": {
+  "類": "移位",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Cause_to_land",
+    "Vehicle_landing"
+   ],
+   "WordNet": [
+    "verb.motion:reach or come to rest",
+    "verb.motion:cause to come to the ground"
+   ],
+   "備註": "land N 飛機降落，所有權不變"
+  },
+  "頻率": 5,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-1692",
+    "句": "If the journey from New Orleans to New York took 3/4 times as much time as she takes to travel from New York to San Francisco, and she lands in San Francisco 24 hours later after departing from New York, calculate the total time she took to reach San Francisco from New Orleans?"
+   },
+   {
+    "題號": "train-1231",
+    "句": "Traveling nonstop, the first spacecraft landed in Dallas at 3:30 pm, while the second spacecraft landed in Dallas thirty minutes later."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "spit": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.body:expel or eject (saliva or phlegm or sputum) from t",
+    "verb.communication:utter with anger or contempt"
+   ],
+   "備註": ""
+  },
+  "頻率": 5,
+  "題數": 2,
+  "例": [
+   {
+    "題號": "train-1796",
+    "句": "He was able to make the fish spit two out."
+   },
+   {
+    "題號": "train-2156",
+    "句": "Billy can spit a watermelon seed 30 inches."
+   }
+  ],
+  "狀態": "候選",
+  "常見小品詞": {
+   "out": 1
+  }
+ },
+ "display": {
+  "類": "移位",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.perception:to show, make visible or apparent",
+    "verb.social:attract attention by displaying some body part or "
+   ],
+   "備註": "display N items 擺出"
+  },
+  "頻率": 5,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-1990",
+    "句": "Three old cars displayed in an auction event have different manufacture dates."
+   },
+   {
+    "題號": "train-1292",
+    "句": "If it takes 6 fireworks to display a number and 5 fireworks to display a letter, how many fireworks are lit during the display?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "race": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.motion:move fast",
+    "verb.competition:compete in a race"
+   ],
+   "備註": "race N miles 距離"
+  },
+  "頻率": 5,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-2117",
+    "句": "Two friends are racing three miles."
+   },
+   {
+    "題號": "train-405",
+    "句": "If each boat is 3 feet across and they must have at least 2 feet between them or the riverbank, how many boats can race in a river that is 42 feet across?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "exceed": {
+  "類": "比較",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Surpassing"
+   ],
+   "WordNet": [
+    "verb.stative:be greater in scope or size than some standard",
+    "verb.stative:be superior or better than some standard"
+   ],
+   "備註": "exceed N＝比 N 多"
+  },
+  "頻率": 5,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-2133",
+    "句": "If the purchase price of the first one exceeds the other by $127, what is the purchase price of the first commodity?"
+   },
+   {
+    "題號": "train-40",
+    "句": "Mr. Benson bought 12 tickets and received a 5% discount for every ticket bought that exceeds 10."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "hunt": {
+  "類": "得",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Hunting",
+    "Seeking"
+   ],
+   "WordNet": [
+    "verb.competition:pursue for food or sport (as of wild animals)",
+    "verb.motion:pursue or chase relentlessly"
+   ],
+   "備註": "hunt N animals"
+  },
+  "頻率": 5,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-2419",
+    "句": "She hunts rabbits, which are five pounds each."
+   },
+   {
+    "題號": "train-3502",
+    "句": "He hunts 5 crickets every morning and three times that over the afternoon and evening, munching on leafy greens and other vegetation in between."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "book": {
+  "類": "買",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Arrest",
+    "Reserving"
+   ],
+   "WordNet": [
+    "verb.cognition:engage for a performance",
+    "verb.social:arrange for and reserve (something for someone els"
+   ],
+   "備註": "book N tickets／rooms"
+  },
+  "頻率": 5,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-2880",
+    "句": "A nail salon was completely booked at 2 pm for manicures."
+   },
+   {
+    "題號": "train-84",
+    "句": "Hans booked a room in a hotel."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "locate": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Becoming_aware",
+    "Locating"
+   ],
+   "WordNet": [
+    "verb.possession:discover the location of; determine the place of; ",
+    "verb.stative:determine or indicate the place, site, or limits o"
+   ],
+   "備註": ""
+  },
+  "頻率": 5,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-2891",
+    "句": "The base of a hill located beside a river is 300m above the seabed."
+   },
+   {
+    "題號": "train-5113",
+    "句": "If the building materials were located 200 miles from where they were building the nest, what is the total distance the birds covered in the trips?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "stuff": {
+  "類": "移位",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Filling",
+    "Placing"
+   ],
+   "WordNet": [
+    "verb.contact:cram into a cavity",
+    "verb.motion:press or force"
+   ],
+   "備註": "stuff N into 裝入容器"
+  },
+  "頻率": 5,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-3347",
+    "句": "Barbara will sell her stuffed animals for $2 each while Trish will sell them for $1.50 each."
+   },
+   {
+    "題號": "train-502",
+    "句": "At a garage sale, Tish bought 4 items: a red horseshoe magnet, two stuffed animals, and a large sticker which read, \"Why can't teachers solve their own math problems?\""
+   }
+  ],
+  "狀態": "候選"
+ },
+ "assemble": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Assemble",
+    "Building",
+    "Come_together",
+    "Creating",
+    "Gathering_up"
+   ],
+   "WordNet": [
+    "verb.creation:create by putting components or members together",
+    "verb.social:collect in one place"
+   ],
+   "備註": "assemble N 完成量"
+  },
+  "頻率": 5,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-870",
+    "句": "It usually takes Matthew 1 hour to assemble ingredients, 1.5 hours to bake the cakes, and another 1 hour to decorate each cake with cinnamon sprinkles."
+   },
+   {
+    "題號": "train-399",
+    "句": "He can assemble 1 widget every 10 minutes."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "wrap": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Filling",
+    "Placing"
+   ],
+   "WordNet": [
+    "verb.contact:arrange or fold as a cover or protection",
+    "verb.contact:arrange or or coil around"
+   ],
+   "備註": "wrap N gifts 完成量"
+  },
+  "頻率": 5,
+  "題數": 3,
+  "例": [
+   {
+    "題號": "train-302",
+    "句": "Carrie is wrapping three birthday presents."
+   },
+   {
+    "題號": "train-4989",
+    "句": "If Edmund has 90 inches of gift wrapper per day, how many gift boxes will he be able to wrap every 3 days?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "award": {
+  "類": "給",
+  "方向": "轉移",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.possession:give, especially as an honor or reward",
+    "verb.possession:give as judged due or on the basis of merit"
+   ],
+   "備註": "award N 給得獎者"
+  },
+  "頻率": 5,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-602",
+    "句": "A publishing house decides to create a contest for new writers and will award a total of $800 in prizes to the 18 novels with the most votes."
+   },
+   {
+    "題號": "train-356",
+    "句": "Students at Highridge High earn 2 points for each correct answer during a quiz bowl If a student correctly answers all the questions in a round, the student is awarded an additional 4 point bonus."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "brew": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.creation:prepare by brewing",
+    "verb.change:sit or let sit in boiling water so as to extract t"
+   ],
+   "備註": "brew N gallons"
+  },
+  "頻率": 5,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-910",
+    "句": "John buys 1/2 gallon jugs of cold brew coffee every 4 days."
+   },
+   {
+    "題號": "train-252",
+    "句": "Each lb. of coffee will brew about 40 cups of coffee."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "process": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [
+    "Processing_materials"
+   ],
+   "WordNet": [
+    "verb.change:subject to a process or treatment, with the aim of",
+    "verb.social:deal with in a routine way"
+   ],
+   "備註": "process N 處理量"
+  },
+  "頻率": 5,
+  "題數": 3,
+  "例": [
+   {
+    "題號": "train-548",
+    "句": "The first center processes 10000 packages per day, and the second center processes three times that volume."
+   },
+   {
+    "題號": "train-548",
+    "句": "The first center processes 10000 packages per day, and the second center processes three times that volume."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "seat": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Capacity"
+   ],
+   "WordNet": [
+    "verb.contact:show to a seat; assign a seat for",
+    "verb.stative:be able to seat"
+   ],
+   "備註": "seats N 容量"
+  },
+  "頻率": 5,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-563",
+    "句": "The roller coaster has 7 cars, and each car seats 2 people."
+   },
+   {
+    "題號": "train-589",
+    "句": "A rectangular table seats 10 pupils while a square table seats 4 pupils."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "participate": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Participation"
+   ],
+   "WordNet": [
+    "verb.social:share in something",
+    "verb.competition:become a participant; be involved in"
+   ],
+   "備註": ""
+  },
+  "頻率": 5,
+  "題數": 5,
+  "例": [
+   {
+    "題號": "train-2781",
+    "句": "When Patrick, Manu, and Amy participate in a race they realize that Patrick finishes the race in 60 seconds."
+   },
+   {
+    "題號": "train-3252",
+    "句": "If each musician only participates in one group, how many musicians total are there in the orchestra, the band, and the choir?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "supply": {
+  "類": "給",
+  "方向": "轉移",
+  "依據": {
+   "FrameNet": [
+    "Supply"
+   ],
+   "WordNet": [
+    "verb.possession:give something useful or necessary to",
+    "verb.social:circulate or distribute or equip with"
+   ],
+   "備註": "supply N 給別人"
+  },
+  "頻率": 5,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-3521",
+    "句": "Will's breakfast supplied him 900 calories of energy."
+   },
+   {
+    "題號": "train-4616",
+    "句": "How many sacks of strawberries does he need to supply all the bakeries in 4 weeks?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "iron": {
+  "類": "做／產出",
+  "方向": "+",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.contact:press and smooth with a heated iron"
+   ],
+   "備註": "iron N shirts 工作量"
+  },
+  "頻率": 5,
+  "題數": 2,
+  "例": [
+   {
+    "題號": "train-3572",
+    "句": "Eliza can iron a blouse in 15 minutes and a dress in 20 minutes."
+   },
+   {
+    "題號": "train-3572",
+    "句": "If she spends 2 hours ironing blouses and 3 hours ironing dresses, how many pieces of clothes did she iron?"
+   }
+  ],
+  "狀態": "候選"
+ },
+ "fence": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [
+    "verb.contact:enclose with a fence",
+    "verb.possession:receive stolen goods"
+   ],
+   "備註": ""
+  },
+  "頻率": 4,
+  "題數": 3,
+  "例": [
+   {
+    "題號": "train-1385",
+    "句": "Cole wants to fence his backyard on three sides."
+   },
+   {
+    "題號": "train-253",
+    "句": "A rectangular plot of private property is fenced in by a chain-link fence."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "unload": {
+  "類": "移位",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Emptying",
+    "Removing"
+   ],
+   "WordNet": [
+    "verb.contact:leave or unload",
+    "verb.contact:take the load off (a container or vehicle)"
+   ],
+   "備註": "unload N 卸下，所有權不變"
+  },
+  "頻率": 4,
+  "題數": 3,
+  "例": [
+   {
+    "題號": "train-1501",
+    "句": "10% of the weight gets unloaded at the first store, and 20% of the remaining load is removed at the second store."
+   },
+   {
+    "題號": "train-399",
+    "句": "Jack was able to help out for 4 hours before he had to go back to the loading dock to unload a new shipment of widget materials."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "intend": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Purpose"
+   ],
+   "WordNet": [
+    "verb.cognition:have in mind as a purpose",
+    "verb.cognition:design or destine"
+   ],
+   "備註": "intend to 意圖"
+  },
+  "頻率": 4,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-1534",
+    "句": "35% of them are intended for children and 104 of them are for adults."
+   },
+   {
+    "題號": "train-1460",
+    "句": "A man intends to complete a journey of 24 km in 8 hours."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "tie": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Attaching",
+    "Closure",
+    "Finish_competition",
+    "Inhibit_movement",
+    "Knot_creation"
+   ],
+   "WordNet": [
+    "verb.contact:fasten or secure with a rope, string, or cord",
+    "verb.competition:finish a game with an equal number of points, goal"
+   ],
+   "備註": "tie N knots／tie for"
+  },
+  "頻率": 4,
+  "題數": 3,
+  "例": [
+   {
+    "題號": "train-1541",
+    "句": "She ties 8 bunches of flowers with 9 flowers in each bunch."
+   },
+   {
+    "題號": "train-938",
+    "句": "Matches won score 3 points for the winning team and tied matches score 1 point for both teams."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "marry": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [
+    "Forming_relationships"
+   ],
+   "WordNet": [
+    "verb.social:take in marriage",
+    "verb.social:perform a marriage ceremony"
+   ],
+   "備註": ""
+  },
+  "頻率": 4,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-1661",
+    "句": "They started dating 3 years before they got married and met 2 years before that."
+   },
+   {
+    "題號": "train-3194",
+    "句": "At a birthday party, 30% of the guests are married, 50% are single, and the rest are children."
+   }
+  ],
+  "狀態": "候選"
+ },
+ "tear": {
+  "類": "失",
+  "方向": "-",
+  "依據": {
+   "FrameNet": [
+    "Cause_to_fragment",
+    "Damaging",
+    "Experience_bodily_harm",
+    "Removing"
+   ],
+   "WordNet": [
+    "verb.contact:separate or cause to separate abruptly",
+    "verb.contact:to separate or be separated by force"
+   ],
+   "備註": "tear N pages"
+  },
+  "頻率": 4,
+  "題數": 3,
+  "例": [
+   {
+    "題號": "train-1844",
+    "句": "Miggy accidentally tore off 5 hats."
+   },
+   {
+    "題號": "train-707",
+    "句": "To make the breadcrumbs Melanie is going to tear 2 slices of bread into smaller pieces and then add them to a blender to grind them into fine crumbs."
+   }
+  ],
+  "狀態": "候選",
+  "常見小品詞": {
+   "off": 1
+  }
+ },
+ "babysit": {
+  "類": "無數量意義",
+  "方向": "0",
+  "依據": {
+   "FrameNet": [],
+   "WordNet": [],
+   "備註": "babysit N hours 時間量"
+  },
+  "頻率": 4,
+  "題數": 4,
+  "例": [
+   {
+    "題號": "train-1989",
+    "句": "She was also able to babysit and made $31."
+   },
+   {
+    "題號": "train-2234",
+    "句": "Susie babysits every day for 3 hours a day at the rate of $10 per hour."
+   }
+  ],
+  "狀態": "候選"
+ }
+}

@@ -1,0 +1,14 @@
+{"詞": "量·批量名詞", "概念": "量", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "一批進貨的量詞（a delivery／shipment／batch of Q X）＝就是 Q X 本身；動詞 arrived／came in／was delivered＝帳外進來（事件框架_句構 ⑰ 改寫成 Q X arrived）", "例": "Ben's flower stand had 30 roses. Shoppers bought 12 roses. Later, a delivery of 20 fresh roses arrived. How many roses does the stand have now?", "來源": "讀英文三十一任 12-08（刪 英文讀解._三八店流：族卡 店流-1 拒）"}
+{"詞": "delivery", "概念": "量", "細類": "量·批量名詞"}
+{"詞": "shipment", "概念": "量", "細類": "量·批量名詞"}
+{"詞": "batch", "概念": "量", "細類": "量·批量名詞"}
+{"詞": "load", "概念": "量", "細類": "量·批量名詞"}
+{"詞": "order", "概念": "量", "細類": "量·批量名詞"}
+{"詞": "supply", "概念": "量", "細類": "量·批量名詞"}
+{"詞": "量·添加形容", "概念": "量", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "新進的同一種物前面的形容詞（20 fresh roses／15 new books）不分帳：問句沒提這個形容詞時拿掉，記回同一本帳", "例": "A flower stand had 30 roses. Later, the stand received 20 fresh roses. How many roses does the stand have now?", "來源": "讀英文三十一任 12-08（received 20 fresh roses 被當成另一本帳，答 30）"}
+{"詞": "fresh", "概念": "量", "細類": "量·添加形容"}
+{"詞": "new", "概念": "量", "細類": "量·添加形容"}
+{"詞": "brand new", "概念": "量", "細類": "量·添加形容"}
+{"詞": "brand-new", "概念": "量", "細類": "量·添加形容"}
+{"詞": "extra", "概念": "量", "細類": "量·添加形容"}
+{"詞": "additional", "概念": "量", "細類": "量·添加形容"}

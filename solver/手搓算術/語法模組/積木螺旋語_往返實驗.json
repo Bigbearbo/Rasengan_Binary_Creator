@@ -1,0 +1,1421 @@
+{
+ "題組": [
+  {
+   "名": "A 蛋",
+   "原": {
+    "英文": "Mia has 10 eggs. Mia gives 3 eggs to Tom. How many eggs does Mia have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 mia egg 10 個))   ;; #1「Mia has 10 eggs.」",
+     "(事件 e1 (移轉 mia tom egg 3 個))   ;; #2「Mia gives 3 eggs to Tom.」",
+     "(所求 (餘量 mia egg (後 e1)))   ;; #3「How many eggs does Mia have now?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 mia.egg －3；tom.egg ＋3"
+     ],
+     "符號式": [
+      "mia.egg@後e1 ＝ mia.egg@起 － 3",
+      "tom.egg@後e1 ＝ tom.egg@起 ＋ 3"
+     ],
+     "慣例": [
+      "tom.egg@起＝0（收方期初沒提到）"
+     ],
+     "帳": {
+      "mia.egg@後e1": "7",
+      "mia.egg@起": "10",
+      "tom.egg@後e1": "3",
+      "tom.egg@起": "0"
+     }
+    },
+    "所求格": "mia.egg@後e1",
+    "時脈答": "7",
+    "方言卡": [
+     "have(mia, egg, 10, start).",
+     "give(mia, tom, egg, 3, e1).",
+     "ask(have(mia, egg, ?, after e1))."
+    ],
+    "守恆帳本": "7",
+    "答": "7",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"mia\", \"tom\", \"egg\"], \"3\"]], \"序\": [], \"狀態\": [[\"mia\", \"egg\", \"10\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"mia\\\", \\\"egg\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+   },
+   "換說法": [
+    {
+     "英文": "Mia has 10 eggs. Tom receives 3 eggs from Mia. How many eggs are left with Mia?",
+     "題目卡": [
+      "(狀態 (起) (擁有 mia egg 10 個))   ;; #1「Mia has 10 eggs.」",
+      "(事件 e1 (移轉 mia tom egg 3 個))   ;; #2「Tom receives 3 eggs from Mia.」",
+      "(所求 (餘量 mia egg (後 e1)))   ;; #3「How many eggs are left with Mia?」"
+     ],
+     "時脈": {
+      "亮": [
+       "移轉:e1"
+      ],
+      "提交": [
+       "移轉 e1 mia.egg －3；tom.egg ＋3"
+      ],
+      "符號式": [
+       "mia.egg@後e1 ＝ mia.egg@起 － 3",
+       "tom.egg@後e1 ＝ tom.egg@起 ＋ 3"
+      ],
+      "慣例": [
+       "tom.egg@起＝0（收方期初沒提到）"
+      ],
+      "帳": {
+       "mia.egg@後e1": "7",
+       "mia.egg@起": "10",
+       "tom.egg@後e1": "3",
+       "tom.egg@起": "0"
+      }
+     },
+     "所求格": "mia.egg@後e1",
+     "時脈答": "7",
+     "方言卡": [
+      "have(mia, egg, 10, start).",
+      "give(mia, tom, egg, 3, e1).",
+      "ask(have(mia, egg, ?, after e1))."
+     ],
+     "守恆帳本": "7",
+     "答": "7",
+     "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"mia\", \"tom\", \"egg\"], \"3\"]], \"序\": [], \"狀態\": [[\"mia\", \"egg\", \"10\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"mia\\\", \\\"egg\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+    },
+    {
+     "英文": "At first, Mia had 10 eggs. She handed Tom 3 eggs. How many eggs does Mia have left?",
+     "題目卡": [
+      "(狀態 (起) (擁有 mia egg 10 個))   ;; #1「At first, Mia had 10 eggs.」",
+      "(事件 e1 (移轉 mia tom egg 3 個))   ;; #2「She handed Tom 3 eggs.」",
+      "(所求 (餘量 mia egg (後 e1)))   ;; #3「How many eggs does Mia have left?」"
+     ],
+     "時脈": {
+      "亮": [
+       "移轉:e1"
+      ],
+      "提交": [
+       "移轉 e1 mia.egg －3；tom.egg ＋3"
+      ],
+      "符號式": [
+       "mia.egg@後e1 ＝ mia.egg@起 － 3",
+       "tom.egg@後e1 ＝ tom.egg@起 ＋ 3"
+      ],
+      "慣例": [
+       "tom.egg@起＝0（收方期初沒提到）"
+      ],
+      "帳": {
+       "mia.egg@後e1": "7",
+       "mia.egg@起": "10",
+       "tom.egg@後e1": "3",
+       "tom.egg@起": "0"
+      }
+     },
+     "所求格": "mia.egg@後e1",
+     "時脈答": "7",
+     "方言卡": [
+      "have(mia, egg, 10, start).",
+      "give(mia, tom, egg, 3, e1).",
+      "ask(have(mia, egg, ?, after e1))."
+     ],
+     "守恆帳本": "7",
+     "答": "7",
+     "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"mia\", \"tom\", \"egg\"], \"3\"]], \"序\": [], \"狀態\": [[\"mia\", \"egg\", \"10\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"mia\\\", \\\"egg\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+    }
+   ],
+   "倒敘": [
+    {
+     "英文": "Mia gave 3 eggs to Tom. Before that, Mia had 10 eggs. How many eggs does Mia have now?",
+     "題目卡": [
+      "(事件 e1 (移轉 mia tom egg 3 個))   ;; #1「Mia gave 3 eggs to Tom.」",
+      "(狀態 (起) (擁有 mia egg 10 個))   ;; #2「Before that, Mia had 10 eggs.」",
+      "(所求 (餘量 mia egg (後 e1)))   ;; #3「How many eggs does Mia have now?」"
+     ],
+     "時脈": {
+      "亮": [
+       "移轉:e1"
+      ],
+      "提交": [
+       "移轉 e1 mia.egg －3；tom.egg ＋3"
+      ],
+      "符號式": [
+       "mia.egg@後e1 ＝ mia.egg@起 － 3",
+       "tom.egg@後e1 ＝ tom.egg@起 ＋ 3"
+      ],
+      "慣例": [
+       "tom.egg@起＝0（收方期初沒提到）"
+      ],
+      "帳": {
+       "mia.egg@後e1": "7",
+       "mia.egg@起": "10",
+       "tom.egg@後e1": "3",
+       "tom.egg@起": "0"
+      }
+     },
+     "所求格": "mia.egg@後e1",
+     "時脈答": "7",
+     "方言卡": [
+      "have(mia, egg, 10, start).",
+      "give(mia, tom, egg, 3, e1).",
+      "ask(have(mia, egg, ?, after e1))."
+     ],
+     "守恆帳本": "7",
+     "答": "7",
+     "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"mia\", \"tom\", \"egg\"], \"3\"]], \"序\": [], \"狀態\": [[\"mia\", \"egg\", \"10\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"mia\\\", \\\"egg\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+    }
+   ],
+   "問前": {
+    "英文": "Mia has 10 eggs. Mia gives 3 eggs to Tom. How many eggs did Mia have before she gave them away?",
+    "題目卡": [
+     "(狀態 (起) (擁有 mia egg 10 個))   ;; #1「Mia has 10 eggs.」",
+     "(事件 e1 (移轉 mia tom egg 3 個))   ;; #2「Mia gives 3 eggs to Tom.」",
+     "(所求 (餘量 mia egg (前 e1)))   ;; #3「How many eggs did Mia have before she gave them away?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 mia.egg －3；tom.egg ＋3"
+     ],
+     "符號式": [
+      "mia.egg@後e1 ＝ mia.egg@起 － 3",
+      "tom.egg@後e1 ＝ tom.egg@起 ＋ 3"
+     ],
+     "慣例": [
+      "tom.egg@起＝0（收方期初沒提到）"
+     ],
+     "帳": {
+      "mia.egg@後e1": "7",
+      "mia.egg@起": "10",
+      "tom.egg@後e1": "3",
+      "tom.egg@起": "0"
+     }
+    },
+    "所求格": "mia.egg@起",
+    "時脈答": "10",
+    "方言卡": [
+     "have(mia, egg, 10, start).",
+     "give(mia, tom, egg, 3, e1).",
+     "ask(have(mia, egg, ?, before e1))."
+    ],
+    "守恆帳本": "10",
+    "答": "10",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"mia\", \"tom\", \"egg\"], \"3\"]], \"序\": [], \"狀態\": [[\"mia\", \"egg\", \"10\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"mia\\\", \\\"egg\\\", [\\\"前\\\", \\\"e1\\\"]]\"]}"
+   },
+   "錯單位": {
+    "英文": "Mia has 10 eggs. Mia gives 3 liters of eggs to Tom. How many eggs does Mia have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 mia egg 10 個))   ;; #1「Mia has 10 eggs.」",
+     "(事件 e1 (移轉 mia tom egg 3 liter))   ;; #2「Mia gives 3 liters of eggs to Tom.」",
+     "(所求 (餘量 mia egg (後 e1)))   ;; #3「How many eggs does Mia have now?」"
+    ],
+    "答": "拒：錯單位：mia 的 egg 帳是 個（個數），這裡寫 liter（容量）"
+   },
+   "可換單位": {
+    "英文": "Mia has 30 eggs. Mia gives 2 dozen eggs to Tom. How many eggs does Mia have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 mia egg 30 個))   ;; #1「Mia has 30 eggs.」",
+     "(事件 e1 (移轉 mia tom egg 2 dozen))   ;; #2「Mia gives 2 dozen eggs to Tom.」",
+     "(所求 (餘量 mia egg (後 e1)))   ;; #3「How many eggs does Mia have now?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 mia.egg －24；tom.egg ＋24"
+     ],
+     "符號式": [
+      "mia.egg@後e1 ＝ mia.egg@起 － 24",
+      "tom.egg@後e1 ＝ tom.egg@起 ＋ 24"
+     ],
+     "慣例": [
+      "tom.egg@起＝0（收方期初沒提到）"
+     ],
+     "帳": {
+      "mia.egg@後e1": "6",
+      "mia.egg@起": "30",
+      "tom.egg@後e1": "24",
+      "tom.egg@起": "0"
+     }
+    },
+    "所求格": "mia.egg@後e1",
+    "時脈答": "6",
+    "方言卡": [
+     "have(mia, egg, 30, start).",
+     "give(mia, tom, egg, 24, e1).",
+     "ask(have(mia, egg, ?, after e1))."
+    ],
+    "守恆帳本": "6",
+    "答": "6",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"mia\", \"tom\", \"egg\"], \"24\"]], \"序\": [], \"狀態\": [[\"mia\", \"egg\", \"30\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"mia\\\", \\\"egg\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+   }
+  },
+  {
+   "名": "B 果汁",
+   "原": {
+    "英文": "Ken has 8 liters of juice. Ken gives 3 liters of juice to Amy. How many liters of juice does Ken have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 ken juice 8 liter))   ;; #1「Ken has 8 liters of juice.」",
+     "(事件 e1 (移轉 ken amy juice 3 liter))   ;; #2「Ken gives 3 liters of juice to Amy.」",
+     "(所求 (餘量 ken juice (後 e1)))   ;; #3「How many liters of juice does Ken have now?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 ken.juice －3；amy.juice ＋3"
+     ],
+     "符號式": [
+      "ken.juice@後e1 ＝ ken.juice@起 － 3",
+      "amy.juice@後e1 ＝ amy.juice@起 ＋ 3"
+     ],
+     "慣例": [
+      "amy.juice@起＝0（收方期初沒提到）"
+     ],
+     "帳": {
+      "ken.juice@後e1": "5",
+      "ken.juice@起": "8",
+      "amy.juice@後e1": "3",
+      "amy.juice@起": "0"
+     }
+    },
+    "所求格": "ken.juice@後e1",
+    "時脈答": "5",
+    "方言卡": [
+     "have(ken, juice, 8, start).",
+     "give(ken, amy, juice, 3, e1).",
+     "ask(have(ken, juice, ?, after e1))."
+    ],
+    "守恆帳本": "5",
+    "答": "5",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"ken\", \"amy\", \"juice\"], \"3\"]], \"序\": [], \"狀態\": [[\"ken\", \"juice\", \"8\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"ken\\\", \\\"juice\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+   },
+   "換說法": [
+    {
+     "英文": "Ken has 8 liters of juice. Amy gets 3 liters of juice from Ken. How much juice does Ken have now?",
+     "題目卡": [
+      "(狀態 (起) (擁有 ken juice 8 liter))   ;; #1「Ken has 8 liters of juice.」",
+      "(事件 e1 (移轉 ken amy juice 3 liter))   ;; #2「Amy gets 3 liters of juice from Ken.」",
+      "(所求 (餘量 ken juice (後 e1)))   ;; #3「How much juice does Ken have now?」"
+     ],
+     "時脈": {
+      "亮": [
+       "移轉:e1"
+      ],
+      "提交": [
+       "移轉 e1 ken.juice －3；amy.juice ＋3"
+      ],
+      "符號式": [
+       "ken.juice@後e1 ＝ ken.juice@起 － 3",
+       "amy.juice@後e1 ＝ amy.juice@起 ＋ 3"
+      ],
+      "慣例": [
+       "amy.juice@起＝0（收方期初沒提到）"
+      ],
+      "帳": {
+       "ken.juice@後e1": "5",
+       "ken.juice@起": "8",
+       "amy.juice@後e1": "3",
+       "amy.juice@起": "0"
+      }
+     },
+     "所求格": "ken.juice@後e1",
+     "時脈答": "5",
+     "方言卡": [
+      "have(ken, juice, 8, start).",
+      "give(ken, amy, juice, 3, e1).",
+      "ask(have(ken, juice, ?, after e1))."
+     ],
+     "守恆帳本": "5",
+     "答": "5",
+     "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"ken\", \"amy\", \"juice\"], \"3\"]], \"序\": [], \"狀態\": [[\"ken\", \"juice\", \"8\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"ken\\\", \\\"juice\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+    }
+   ],
+   "倒敘": [
+    {
+     "英文": "Ken passed 3 liters of juice to Amy. Before that, Ken had 8 liters of juice. How much juice does Ken have now?",
+     "題目卡": [
+      "(事件 e1 (移轉 ken amy juice 3 liter))   ;; #1「Ken passed 3 liters of juice to Amy.」",
+      "(狀態 (起) (擁有 ken juice 8 liter))   ;; #2「Before that, Ken had 8 liters of juice.」",
+      "(所求 (餘量 ken juice (後 e1)))   ;; #3「How much juice does Ken have now?」"
+     ],
+     "時脈": {
+      "亮": [
+       "移轉:e1"
+      ],
+      "提交": [
+       "移轉 e1 ken.juice －3；amy.juice ＋3"
+      ],
+      "符號式": [
+       "ken.juice@後e1 ＝ ken.juice@起 － 3",
+       "amy.juice@後e1 ＝ amy.juice@起 ＋ 3"
+      ],
+      "慣例": [
+       "amy.juice@起＝0（收方期初沒提到）"
+      ],
+      "帳": {
+       "ken.juice@後e1": "5",
+       "ken.juice@起": "8",
+       "amy.juice@後e1": "3",
+       "amy.juice@起": "0"
+      }
+     },
+     "所求格": "ken.juice@後e1",
+     "時脈答": "5",
+     "方言卡": [
+      "have(ken, juice, 8, start).",
+      "give(ken, amy, juice, 3, e1).",
+      "ask(have(ken, juice, ?, after e1))."
+     ],
+     "守恆帳本": "5",
+     "答": "5",
+     "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"ken\", \"amy\", \"juice\"], \"3\"]], \"序\": [], \"狀態\": [[\"ken\", \"juice\", \"8\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"ken\\\", \\\"juice\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+    }
+   ],
+   "問前": {
+    "英文": "Ken has 8 liters of juice. Ken gives 3 liters of juice to Amy. How much juice did Ken have at first?",
+    "題目卡": [
+     "(狀態 (起) (擁有 ken juice 8 liter))   ;; #1「Ken has 8 liters of juice.」",
+     "(事件 e1 (移轉 ken amy juice 3 liter))   ;; #2「Ken gives 3 liters of juice to Amy.」",
+     "(所求 (餘量 ken juice (前 e1)))   ;; #3「How much juice did Ken have at first?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 ken.juice －3；amy.juice ＋3"
+     ],
+     "符號式": [
+      "ken.juice@後e1 ＝ ken.juice@起 － 3",
+      "amy.juice@後e1 ＝ amy.juice@起 ＋ 3"
+     ],
+     "慣例": [
+      "amy.juice@起＝0（收方期初沒提到）"
+     ],
+     "帳": {
+      "ken.juice@後e1": "5",
+      "ken.juice@起": "8",
+      "amy.juice@後e1": "3",
+      "amy.juice@起": "0"
+     }
+    },
+    "所求格": "ken.juice@起",
+    "時脈答": "8",
+    "方言卡": [
+     "have(ken, juice, 8, start).",
+     "give(ken, amy, juice, 3, e1).",
+     "ask(have(ken, juice, ?, before e1))."
+    ],
+    "守恆帳本": "8",
+    "答": "8",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"ken\", \"amy\", \"juice\"], \"3\"]], \"序\": [], \"狀態\": [[\"ken\", \"juice\", \"8\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"ken\\\", \\\"juice\\\", [\\\"前\\\", \\\"e1\\\"]]\"]}"
+   },
+   "錯單位": {
+    "英文": "Ken has 8 liters of juice. Ken gives 3 kilograms of juice to Amy. How much juice does Ken have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 ken juice 8 liter))   ;; #1「Ken has 8 liters of juice.」",
+     "(事件 e1 (移轉 ken amy juice 3 kilogram))   ;; #2「Ken gives 3 kilograms of juice to Amy.」",
+     "(所求 (餘量 ken juice (後 e1)))   ;; #3「How much juice does Ken have now?」"
+    ],
+    "答": "拒：錯單位：ken 的 juice 帳是 liter（容量），這裡寫 kilogram（重量）"
+   },
+   "可換單位": {
+    "英文": "Ken has 8 liters of juice. Ken gives 3000 milliliters of juice to Amy. How much juice does Ken have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 ken juice 8 liter))   ;; #1「Ken has 8 liters of juice.」",
+     "(事件 e1 (移轉 ken amy juice 3000 milliliter))   ;; #2「Ken gives 3000 milliliters of juice to Amy.」",
+     "(所求 (餘量 ken juice (後 e1)))   ;; #3「How much juice does Ken have now?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 ken.juice －3；amy.juice ＋3"
+     ],
+     "符號式": [
+      "ken.juice@後e1 ＝ ken.juice@起 － 3",
+      "amy.juice@後e1 ＝ amy.juice@起 ＋ 3"
+     ],
+     "慣例": [
+      "amy.juice@起＝0（收方期初沒提到）"
+     ],
+     "帳": {
+      "ken.juice@後e1": "5",
+      "ken.juice@起": "8",
+      "amy.juice@後e1": "3",
+      "amy.juice@起": "0"
+     }
+    },
+    "所求格": "ken.juice@後e1",
+    "時脈答": "5",
+    "方言卡": [
+     "have(ken, juice, 8, start).",
+     "give(ken, amy, juice, 3, e1).",
+     "ask(have(ken, juice, ?, after e1))."
+    ],
+    "守恆帳本": "5",
+    "答": "5",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"ken\", \"amy\", \"juice\"], \"3\"]], \"序\": [], \"狀態\": [[\"ken\", \"juice\", \"8\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"ken\\\", \\\"juice\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+   }
+  },
+  {
+   "名": "C 錢",
+   "原": {
+    "英文": "Lily has 50 dollars. Lily gives 20 dollars to Sam. How many dollars does Lily have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 lily money 50 dollar))   ;; #1「Lily has 50 dollars.」",
+     "(事件 e1 (移轉 lily sam money 20 dollar))   ;; #2「Lily gives 20 dollars to Sam.」",
+     "(所求 (餘量 lily money (後 e1)))   ;; #3「How many dollars does Lily have now?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 lily.money －20；sam.money ＋20"
+     ],
+     "符號式": [
+      "lily.money@後e1 ＝ lily.money@起 － 20",
+      "sam.money@後e1 ＝ sam.money@起 ＋ 20"
+     ],
+     "慣例": [
+      "sam.money@起＝0（收方期初沒提到）"
+     ],
+     "帳": {
+      "lily.money@後e1": "30",
+      "lily.money@起": "50",
+      "sam.money@後e1": "20",
+      "sam.money@起": "0"
+     }
+    },
+    "所求格": "lily.money@後e1",
+    "時脈答": "30",
+    "方言卡": [
+     "have(lily, money, 50, start).",
+     "give(lily, sam, money, 20, e1).",
+     "ask(have(lily, money, ?, after e1))."
+    ],
+    "守恆帳本": "30",
+    "答": "30",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"lily\", \"sam\", \"money\"], \"20\"]], \"序\": [], \"狀態\": [[\"lily\", \"money\", \"50\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"lily\\\", \\\"money\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+   },
+   "換說法": [
+    {
+     "英文": "Lily has 50 dollars. Sam receives 20 dollars from Lily. How many dollars does Lily have left?",
+     "題目卡": [
+      "(狀態 (起) (擁有 lily money 50 dollar))   ;; #1「Lily has 50 dollars.」",
+      "(事件 e1 (移轉 lily sam money 20 dollar))   ;; #2「Sam receives 20 dollars from Lily.」",
+      "(所求 (餘量 lily money (後 e1)))   ;; #3「How many dollars does Lily have left?」"
+     ],
+     "時脈": {
+      "亮": [
+       "移轉:e1"
+      ],
+      "提交": [
+       "移轉 e1 lily.money －20；sam.money ＋20"
+      ],
+      "符號式": [
+       "lily.money@後e1 ＝ lily.money@起 － 20",
+       "sam.money@後e1 ＝ sam.money@起 ＋ 20"
+      ],
+      "慣例": [
+       "sam.money@起＝0（收方期初沒提到）"
+      ],
+      "帳": {
+       "lily.money@後e1": "30",
+       "lily.money@起": "50",
+       "sam.money@後e1": "20",
+       "sam.money@起": "0"
+      }
+     },
+     "所求格": "lily.money@後e1",
+     "時脈答": "30",
+     "方言卡": [
+      "have(lily, money, 50, start).",
+      "give(lily, sam, money, 20, e1).",
+      "ask(have(lily, money, ?, after e1))."
+     ],
+     "守恆帳本": "30",
+     "答": "30",
+     "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"lily\", \"sam\", \"money\"], \"20\"]], \"序\": [], \"狀態\": [[\"lily\", \"money\", \"50\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"lily\\\", \\\"money\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+    }
+   ],
+   "倒敘": [
+    {
+     "英文": "Lily sent 20 dollars to Sam. Before that, Lily had 50 dollars. How many dollars does Lily have now?",
+     "題目卡": [
+      "(事件 e1 (移轉 lily sam money 20 dollar))   ;; #1「Lily sent 20 dollars to Sam.」",
+      "(狀態 (起) (擁有 lily money 50 dollar))   ;; #2「Before that, Lily had 50 dollars.」",
+      "(所求 (餘量 lily money (後 e1)))   ;; #3「How many dollars does Lily have now?」"
+     ],
+     "時脈": {
+      "亮": [
+       "移轉:e1"
+      ],
+      "提交": [
+       "移轉 e1 lily.money －20；sam.money ＋20"
+      ],
+      "符號式": [
+       "lily.money@後e1 ＝ lily.money@起 － 20",
+       "sam.money@後e1 ＝ sam.money@起 ＋ 20"
+      ],
+      "慣例": [
+       "sam.money@起＝0（收方期初沒提到）"
+      ],
+      "帳": {
+       "lily.money@後e1": "30",
+       "lily.money@起": "50",
+       "sam.money@後e1": "20",
+       "sam.money@起": "0"
+      }
+     },
+     "所求格": "lily.money@後e1",
+     "時脈答": "30",
+     "方言卡": [
+      "have(lily, money, 50, start).",
+      "give(lily, sam, money, 20, e1).",
+      "ask(have(lily, money, ?, after e1))."
+     ],
+     "守恆帳本": "30",
+     "答": "30",
+     "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"lily\", \"sam\", \"money\"], \"20\"]], \"序\": [], \"狀態\": [[\"lily\", \"money\", \"50\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"lily\\\", \\\"money\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+    }
+   ],
+   "問前": {
+    "英文": "Lily has 50 dollars. Lily gives 20 dollars to Sam. How many dollars did Lily have before she gave them?",
+    "題目卡": [
+     "(狀態 (起) (擁有 lily money 50 dollar))   ;; #1「Lily has 50 dollars.」",
+     "(事件 e1 (移轉 lily sam money 20 dollar))   ;; #2「Lily gives 20 dollars to Sam.」",
+     "(所求 (餘量 lily money (前 e1)))   ;; #3「How many dollars did Lily have before she gave them?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 lily.money －20；sam.money ＋20"
+     ],
+     "符號式": [
+      "lily.money@後e1 ＝ lily.money@起 － 20",
+      "sam.money@後e1 ＝ sam.money@起 ＋ 20"
+     ],
+     "慣例": [
+      "sam.money@起＝0（收方期初沒提到）"
+     ],
+     "帳": {
+      "lily.money@後e1": "30",
+      "lily.money@起": "50",
+      "sam.money@後e1": "20",
+      "sam.money@起": "0"
+     }
+    },
+    "所求格": "lily.money@起",
+    "時脈答": "50",
+    "方言卡": [
+     "have(lily, money, 50, start).",
+     "give(lily, sam, money, 20, e1).",
+     "ask(have(lily, money, ?, before e1))."
+    ],
+    "守恆帳本": "50",
+    "答": "50",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"lily\", \"sam\", \"money\"], \"20\"]], \"序\": [], \"狀態\": [[\"lily\", \"money\", \"50\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"lily\\\", \\\"money\\\", [\\\"前\\\", \\\"e1\\\"]]\"]}"
+   },
+   "錯單位": {
+    "英文": "Lily has 50 dollars. Lily gives 20 kilograms to Sam. How many dollars does Lily have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 lily money 50 dollar))   ;; #1「Lily has 50 dollars.」",
+     "(事件 e1 (移轉 lily sam money 20 kilogram))   ;; #2「Lily gives 20 kilograms to Sam.」",
+     "(所求 (餘量 lily money (後 e1)))   ;; #3「How many dollars does Lily have now?」"
+    ],
+    "答": "拒：錯單位：lily 的 money 帳是 dollar（錢），這裡寫 kilogram（重量）"
+   },
+   "可換單位": {
+    "英文": "Lily has 50 dollars. Lily gives 2000 cents to Sam. How many dollars does Lily have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 lily money 50 dollar))   ;; #1「Lily has 50 dollars.」",
+     "(事件 e1 (移轉 lily sam money 2000 cent))   ;; #2「Lily gives 2000 cents to Sam.」",
+     "(所求 (餘量 lily money (後 e1)))   ;; #3「How many dollars does Lily have now?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 lily.money －20；sam.money ＋20"
+     ],
+     "符號式": [
+      "lily.money@後e1 ＝ lily.money@起 － 20",
+      "sam.money@後e1 ＝ sam.money@起 ＋ 20"
+     ],
+     "慣例": [
+      "sam.money@起＝0（收方期初沒提到）"
+     ],
+     "帳": {
+      "lily.money@後e1": "30",
+      "lily.money@起": "50",
+      "sam.money@後e1": "20",
+      "sam.money@起": "0"
+     }
+    },
+    "所求格": "lily.money@後e1",
+    "時脈答": "30",
+    "方言卡": [
+     "have(lily, money, 50, start).",
+     "give(lily, sam, money, 20, e1).",
+     "ask(have(lily, money, ?, after e1))."
+    ],
+    "守恆帳本": "30",
+    "答": "30",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"lily\", \"sam\", \"money\"], \"20\"]], \"序\": [], \"狀態\": [[\"lily\", \"money\", \"50\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"lily\\\", \\\"money\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+   }
+  },
+  {
+   "名": "D 貼紙（問收方）",
+   "原": {
+    "英文": "Leo has 4 stickers. Nina has 12 stickers. Nina gives 5 stickers to Leo. How many stickers does Leo have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 leo sticker 4 個))   ;; #1「Leo has 4 stickers.」",
+     "(狀態 (起) (擁有 nina sticker 12 個))   ;; #2「Nina has 12 stickers.」",
+     "(事件 e1 (移轉 nina leo sticker 5 個))   ;; #3「Nina gives 5 stickers to Leo.」",
+     "(所求 (餘量 leo sticker (後 e1)))   ;; #4「How many stickers does Leo have now?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 nina.sticker －5；leo.sticker ＋5"
+     ],
+     "符號式": [
+      "nina.sticker@後e1 ＝ nina.sticker@起 － 5",
+      "leo.sticker@後e1 ＝ leo.sticker@起 ＋ 5"
+     ],
+     "慣例": [],
+     "帳": {
+      "nina.sticker@後e1": "7",
+      "nina.sticker@起": "12",
+      "leo.sticker@後e1": "9",
+      "leo.sticker@起": "4"
+     }
+    },
+    "所求格": "leo.sticker@後e1",
+    "時脈答": "9",
+    "方言卡": [
+     "have(leo, sticker, 4, start).",
+     "have(nina, sticker, 12, start).",
+     "give(nina, leo, sticker, 5, e1).",
+     "ask(have(leo, sticker, ?, after e1))."
+    ],
+    "守恆帳本": "9",
+    "答": "9",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"nina\", \"leo\", \"sticker\"], \"5\"]], \"序\": [], \"狀態\": [[\"leo\", \"sticker\", \"4\", \"[\\\"起\\\"]\"], [\"nina\", \"sticker\", \"12\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"leo\\\", \\\"sticker\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+   },
+   "換說法": [
+    {
+     "英文": "Leo has 4 stickers. Nina has 12 stickers. Leo gets 5 stickers from Nina. How many stickers does Leo have now?",
+     "題目卡": [
+      "(狀態 (起) (擁有 leo sticker 4 個))   ;; #1「Leo has 4 stickers.」",
+      "(狀態 (起) (擁有 nina sticker 12 個))   ;; #2「Nina has 12 stickers.」",
+      "(事件 e1 (移轉 nina leo sticker 5 個))   ;; #3「Leo gets 5 stickers from Nina.」",
+      "(所求 (餘量 leo sticker (後 e1)))   ;; #4「How many stickers does Leo have now?」"
+     ],
+     "時脈": {
+      "亮": [
+       "移轉:e1"
+      ],
+      "提交": [
+       "移轉 e1 nina.sticker －5；leo.sticker ＋5"
+      ],
+      "符號式": [
+       "nina.sticker@後e1 ＝ nina.sticker@起 － 5",
+       "leo.sticker@後e1 ＝ leo.sticker@起 ＋ 5"
+      ],
+      "慣例": [],
+      "帳": {
+       "nina.sticker@後e1": "7",
+       "nina.sticker@起": "12",
+       "leo.sticker@後e1": "9",
+       "leo.sticker@起": "4"
+      }
+     },
+     "所求格": "leo.sticker@後e1",
+     "時脈答": "9",
+     "方言卡": [
+      "have(leo, sticker, 4, start).",
+      "have(nina, sticker, 12, start).",
+      "give(nina, leo, sticker, 5, e1).",
+      "ask(have(leo, sticker, ?, after e1))."
+     ],
+     "守恆帳本": "9",
+     "答": "9",
+     "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"nina\", \"leo\", \"sticker\"], \"5\"]], \"序\": [], \"狀態\": [[\"leo\", \"sticker\", \"4\", \"[\\\"起\\\"]\"], [\"nina\", \"sticker\", \"12\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"leo\\\", \\\"sticker\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+    }
+   ],
+   "倒敘": [
+    {
+     "英文": "Nina gave Leo 5 stickers. Before that, Leo had 4 stickers. Before that, Nina had 12 stickers. How many stickers does Leo have now?",
+     "題目卡": [
+      "(事件 e1 (移轉 nina leo sticker 5 個))   ;; #1「Nina gave Leo 5 stickers.」",
+      "(狀態 (起) (擁有 leo sticker 4 個))   ;; #2「Before that, Leo had 4 stickers.」",
+      "(狀態 (起) (擁有 nina sticker 12 個))   ;; #3「Before that, Nina had 12 stickers.」",
+      "(所求 (餘量 leo sticker (後 e1)))   ;; #4「How many stickers does Leo have now?」"
+     ],
+     "時脈": {
+      "亮": [
+       "移轉:e1"
+      ],
+      "提交": [
+       "移轉 e1 nina.sticker －5；leo.sticker ＋5"
+      ],
+      "符號式": [
+       "nina.sticker@後e1 ＝ nina.sticker@起 － 5",
+       "leo.sticker@後e1 ＝ leo.sticker@起 ＋ 5"
+      ],
+      "慣例": [],
+      "帳": {
+       "nina.sticker@後e1": "7",
+       "nina.sticker@起": "12",
+       "leo.sticker@後e1": "9",
+       "leo.sticker@起": "4"
+      }
+     },
+     "所求格": "leo.sticker@後e1",
+     "時脈答": "9",
+     "方言卡": [
+      "have(leo, sticker, 4, start).",
+      "have(nina, sticker, 12, start).",
+      "give(nina, leo, sticker, 5, e1).",
+      "ask(have(leo, sticker, ?, after e1))."
+     ],
+     "守恆帳本": "9",
+     "答": "9",
+     "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"nina\", \"leo\", \"sticker\"], \"5\"]], \"序\": [], \"狀態\": [[\"leo\", \"sticker\", \"4\", \"[\\\"起\\\"]\"], [\"nina\", \"sticker\", \"12\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"leo\\\", \\\"sticker\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+    }
+   ],
+   "問前": {
+    "英文": "Leo has 4 stickers. Nina has 12 stickers. Nina gives 5 stickers to Leo. How many stickers did Leo have at first?",
+    "題目卡": [
+     "(狀態 (起) (擁有 leo sticker 4 個))   ;; #1「Leo has 4 stickers.」",
+     "(狀態 (起) (擁有 nina sticker 12 個))   ;; #2「Nina has 12 stickers.」",
+     "(事件 e1 (移轉 nina leo sticker 5 個))   ;; #3「Nina gives 5 stickers to Leo.」",
+     "(所求 (餘量 leo sticker (前 e1)))   ;; #4「How many stickers did Leo have at first?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 nina.sticker －5；leo.sticker ＋5"
+     ],
+     "符號式": [
+      "nina.sticker@後e1 ＝ nina.sticker@起 － 5",
+      "leo.sticker@後e1 ＝ leo.sticker@起 ＋ 5"
+     ],
+     "慣例": [],
+     "帳": {
+      "nina.sticker@後e1": "7",
+      "nina.sticker@起": "12",
+      "leo.sticker@後e1": "9",
+      "leo.sticker@起": "4"
+     }
+    },
+    "所求格": "leo.sticker@起",
+    "時脈答": "4",
+    "方言卡": [
+     "have(leo, sticker, 4, start).",
+     "have(nina, sticker, 12, start).",
+     "give(nina, leo, sticker, 5, e1).",
+     "ask(have(leo, sticker, ?, before e1))."
+    ],
+    "守恆帳本": "4",
+    "答": "4",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"nina\", \"leo\", \"sticker\"], \"5\"]], \"序\": [], \"狀態\": [[\"leo\", \"sticker\", \"4\", \"[\\\"起\\\"]\"], [\"nina\", \"sticker\", \"12\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"leo\\\", \\\"sticker\\\", [\\\"前\\\", \\\"e1\\\"]]\"]}"
+   },
+   "錯單位": {
+    "英文": "Leo has 4 stickers. Nina gives 5 grams of stickers to Leo. How many stickers does Leo have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 leo sticker 4 個))   ;; #1「Leo has 4 stickers.」",
+     "(事件 e1 (移轉 nina leo sticker 5 gram))   ;; #2「Nina gives 5 grams of stickers to Leo.」",
+     "(所求 (餘量 leo sticker (後 e1)))   ;; #3「How many stickers does Leo have now?」"
+    ],
+    "答": "拒：錯單位：leo 的 sticker 帳是 個（個數），這裡寫 gram（重量）"
+   }
+  },
+  {
+   "名": "E 彈珠",
+   "原": {
+    "英文": "Ben has 25 marbles. Ben gives 9 marbles to Zoe. How many marbles does Ben have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 ben marble 25 個))   ;; #1「Ben has 25 marbles.」",
+     "(事件 e1 (移轉 ben zoe marble 9 個))   ;; #2「Ben gives 9 marbles to Zoe.」",
+     "(所求 (餘量 ben marble (後 e1)))   ;; #3「How many marbles does Ben have now?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 ben.marble －9；zoe.marble ＋9"
+     ],
+     "符號式": [
+      "ben.marble@後e1 ＝ ben.marble@起 － 9",
+      "zoe.marble@後e1 ＝ zoe.marble@起 ＋ 9"
+     ],
+     "慣例": [
+      "zoe.marble@起＝0（收方期初沒提到）"
+     ],
+     "帳": {
+      "ben.marble@後e1": "16",
+      "ben.marble@起": "25",
+      "zoe.marble@後e1": "9",
+      "zoe.marble@起": "0"
+     }
+    },
+    "所求格": "ben.marble@後e1",
+    "時脈答": "16",
+    "方言卡": [
+     "have(ben, marble, 25, start).",
+     "give(ben, zoe, marble, 9, e1).",
+     "ask(have(ben, marble, ?, after e1))."
+    ],
+    "守恆帳本": "16",
+    "答": "16",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"ben\", \"zoe\", \"marble\"], \"9\"]], \"序\": [], \"狀態\": [[\"ben\", \"marble\", \"25\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"ben\\\", \\\"marble\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+   },
+   "換說法": [
+    {
+     "英文": "Ben owns 25 marbles. Zoe received 9 marbles from Ben. How many marbles are left with Ben?",
+     "題目卡": [
+      "(狀態 (起) (擁有 ben marble 25 個))   ;; #1「Ben owns 25 marbles.」",
+      "(事件 e1 (移轉 ben zoe marble 9 個))   ;; #2「Zoe received 9 marbles from Ben.」",
+      "(所求 (餘量 ben marble (後 e1)))   ;; #3「How many marbles are left with Ben?」"
+     ],
+     "時脈": {
+      "亮": [
+       "移轉:e1"
+      ],
+      "提交": [
+       "移轉 e1 ben.marble －9；zoe.marble ＋9"
+      ],
+      "符號式": [
+       "ben.marble@後e1 ＝ ben.marble@起 － 9",
+       "zoe.marble@後e1 ＝ zoe.marble@起 ＋ 9"
+      ],
+      "慣例": [
+       "zoe.marble@起＝0（收方期初沒提到）"
+      ],
+      "帳": {
+       "ben.marble@後e1": "16",
+       "ben.marble@起": "25",
+       "zoe.marble@後e1": "9",
+       "zoe.marble@起": "0"
+      }
+     },
+     "所求格": "ben.marble@後e1",
+     "時脈答": "16",
+     "方言卡": [
+      "have(ben, marble, 25, start).",
+      "give(ben, zoe, marble, 9, e1).",
+      "ask(have(ben, marble, ?, after e1))."
+     ],
+     "守恆帳本": "16",
+     "答": "16",
+     "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"ben\", \"zoe\", \"marble\"], \"9\"]], \"序\": [], \"狀態\": [[\"ben\", \"marble\", \"25\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"ben\\\", \\\"marble\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+    }
+   ],
+   "倒敘": [
+    {
+     "英文": "Ben gave Zoe 9 marbles. Before that, he had 25 marbles. How many marbles does Ben have now?",
+     "題目卡": [
+      "(事件 e1 (移轉 ben zoe marble 9 個))   ;; #1「Ben gave Zoe 9 marbles.」",
+      "(狀態 (起) (擁有 ben marble 25 個))   ;; #2「Before that, he had 25 marbles.」",
+      "(所求 (餘量 ben marble (後 e1)))   ;; #3「How many marbles does Ben have now?」"
+     ],
+     "時脈": {
+      "亮": [
+       "移轉:e1"
+      ],
+      "提交": [
+       "移轉 e1 ben.marble －9；zoe.marble ＋9"
+      ],
+      "符號式": [
+       "ben.marble@後e1 ＝ ben.marble@起 － 9",
+       "zoe.marble@後e1 ＝ zoe.marble@起 ＋ 9"
+      ],
+      "慣例": [
+       "zoe.marble@起＝0（收方期初沒提到）"
+      ],
+      "帳": {
+       "ben.marble@後e1": "16",
+       "ben.marble@起": "25",
+       "zoe.marble@後e1": "9",
+       "zoe.marble@起": "0"
+      }
+     },
+     "所求格": "ben.marble@後e1",
+     "時脈答": "16",
+     "方言卡": [
+      "have(ben, marble, 25, start).",
+      "give(ben, zoe, marble, 9, e1).",
+      "ask(have(ben, marble, ?, after e1))."
+     ],
+     "守恆帳本": "16",
+     "答": "16",
+     "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"ben\", \"zoe\", \"marble\"], \"9\"]], \"序\": [], \"狀態\": [[\"ben\", \"marble\", \"25\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"ben\\\", \\\"marble\\\", [\\\"後\\\", \\\"e1\\\"]]\"]}"
+    }
+   ],
+   "問前": {
+    "英文": "Ben has 25 marbles. Ben gives 9 marbles to Zoe. How many marbles did Ben have in the beginning?",
+    "題目卡": [
+     "(狀態 (起) (擁有 ben marble 25 個))   ;; #1「Ben has 25 marbles.」",
+     "(事件 e1 (移轉 ben zoe marble 9 個))   ;; #2「Ben gives 9 marbles to Zoe.」",
+     "(所求 (餘量 ben marble (前 e1)))   ;; #3「How many marbles did Ben have in the beginning?」"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1"
+     ],
+     "提交": [
+      "移轉 e1 ben.marble －9；zoe.marble ＋9"
+     ],
+     "符號式": [
+      "ben.marble@後e1 ＝ ben.marble@起 － 9",
+      "zoe.marble@後e1 ＝ zoe.marble@起 ＋ 9"
+     ],
+     "慣例": [
+      "zoe.marble@起＝0（收方期初沒提到）"
+     ],
+     "帳": {
+      "ben.marble@後e1": "16",
+      "ben.marble@起": "25",
+      "zoe.marble@後e1": "9",
+      "zoe.marble@起": "0"
+     }
+    },
+    "所求格": "ben.marble@起",
+    "時脈答": "25",
+    "方言卡": [
+     "have(ben, marble, 25, start).",
+     "give(ben, zoe, marble, 9, e1).",
+     "ask(have(ben, marble, ?, before e1))."
+    ],
+    "守恆帳本": "25",
+    "答": "25",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"ben\", \"zoe\", \"marble\"], \"9\"]], \"序\": [], \"狀態\": [[\"ben\", \"marble\", \"25\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"ben\\\", \\\"marble\\\", [\\\"前\\\", \\\"e1\\\"]]\"]}"
+   },
+   "錯單位": {
+    "英文": "Ben has 25 marbles. Ben gives 9 liters of marbles to Zoe. How many marbles does Ben have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 ben marble 25 個))   ;; #1「Ben has 25 marbles.」",
+     "(事件 e1 (移轉 ben zoe marble 9 liter))   ;; #2「Ben gives 9 liters of marbles to Zoe.」",
+     "(所求 (餘量 ben marble (後 e1)))   ;; #3「How many marbles does Ben have now?」"
+    ],
+    "答": "拒：錯單位：ben 的 marble 帳是 個（個數），這裡寫 liter（容量）"
+   }
+  },
+  {
+   "名": "F 送→買",
+   "原": {
+    "英文": "Mia has 10 eggs. Mia gives Leo 3 eggs. Then she buys 2 eggs. How many eggs does Mia have now?",
+    "題目卡": [
+     "(狀態 (起) (擁有 mia egg 10 個))   ;; #1「Mia has 10 eggs.」",
+     "(事件 e1 (移轉 mia leo egg 3 個))   ;; #2「Mia gives Leo 3 eggs.」",
+     "(事件 e2 (購買 mia egg 2 個))   ;; #3「Then she buys 2 eggs.」",
+     "(所求 (餘量 mia egg (後 e2)))   ;; #4「How many eggs does Mia have now?」",
+     "(序 e1 < e2)   ;; （敘述順序或時序字）"
+    ],
+    "時脈": {
+     "亮": [
+      "移轉:e1",
+      "購買:e2"
+     ],
+     "提交": [
+      "移轉 e1 mia.egg －3；leo.egg ＋3",
+      "購買 e2 mia.egg ＋2"
+     ],
+     "符號式": [
+      "mia.egg@後e1 ＝ mia.egg@起 － 3",
+      "leo.egg@後e1 ＝ leo.egg@起 ＋ 3",
+      "mia.egg@後e2 ＝ mia.egg@後e1 ＋ 2"
+     ],
+     "慣例": [
+      "leo.egg@起＝0（收方期初沒提到）"
+     ],
+     "帳": {
+      "mia.egg@後e1": "7",
+      "mia.egg@起": "10",
+      "leo.egg@後e1": "3",
+      "leo.egg@起": "0",
+      "mia.egg@後e2": "9"
+     }
+    },
+    "所求格": "mia.egg@後e2",
+    "時脈答": "9",
+    "方言卡": [
+     "have(mia, egg, 10, start).",
+     "give(mia, leo, egg, 3, e1).",
+     "buy(mia, egg, 2, e2).",
+     "ask(have(mia, egg, ?, after e2))."
+    ],
+    "守恆帳本": "9",
+    "答": "9",
+    "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"mia\", \"leo\", \"egg\"], \"3\"], [\"e2\", \"購買\", [\"mia\", \"egg\"], \"2\"]], \"序\": [[\"e1\", \"<\", \"e2\"]], \"狀態\": [[\"mia\", \"egg\", \"10\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"mia\\\", \\\"egg\\\", [\\\"後\\\", \\\"e2\\\"]]\"]}"
+   },
+   "換說法": [],
+   "倒敘": [
+    {
+     "英文": "Mia has 10 eggs. Before Mia bought 2 eggs, she gave Leo 3 eggs. How many eggs does Mia have now?",
+     "題目卡": [
+      "(狀態 (起) (擁有 mia egg 10 個))   ;; #1「Mia has 10 eggs.」",
+      "(事件 e2 (購買 mia egg 2 個))   ;; #2「Before Mia bought 2 eggs, she gave Leo 3 eggs.」",
+      "(事件 e1 (移轉 mia leo egg 3 個))   ;; #2「Before Mia bought 2 eggs, she gave Leo 3 eggs.」",
+      "(所求 (餘量 mia egg (後 e2)))   ;; #3「How many eggs does Mia have now?」",
+      "(序 e1 < e2)   ;; （敘述順序或時序字）"
+     ],
+     "時脈": {
+      "亮": [
+       "移轉:e1",
+       "購買:e2"
+      ],
+      "提交": [
+       "移轉 e1 mia.egg －3；leo.egg ＋3",
+       "購買 e2 mia.egg ＋2"
+      ],
+      "符號式": [
+       "mia.egg@後e1 ＝ mia.egg@起 － 3",
+       "leo.egg@後e1 ＝ leo.egg@起 ＋ 3",
+       "mia.egg@後e2 ＝ mia.egg@後e1 ＋ 2"
+      ],
+      "慣例": [
+       "leo.egg@起＝0（收方期初沒提到）"
+      ],
+      "帳": {
+       "mia.egg@後e1": "7",
+       "mia.egg@起": "10",
+       "leo.egg@後e1": "3",
+       "leo.egg@起": "0",
+       "mia.egg@後e2": "9"
+      }
+     },
+     "所求格": "mia.egg@後e2",
+     "時脈答": "9",
+     "方言卡": [
+      "have(mia, egg, 10, start).",
+      "give(mia, leo, egg, 3, e1).",
+      "buy(mia, egg, 2, e2).",
+      "ask(have(mia, egg, ?, after e2))."
+     ],
+     "守恆帳本": "9",
+     "答": "9",
+     "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"mia\", \"leo\", \"egg\"], \"3\"], [\"e2\", \"購買\", [\"mia\", \"egg\"], \"2\"]], \"序\": [[\"e1\", \"<\", \"e2\"]], \"狀態\": [[\"mia\", \"egg\", \"10\", \"[\\\"起\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"mia\\\", \\\"egg\\\", [\\\"後\\\", \\\"e2\\\"]]\"]}"
+    }
+   ]
+  }
+ ],
+ "檢查": [
+  {
+   "項": "A 蛋 換說法同關係同答",
+   "過": true,
+   "說": "Mia has 10 eggs. Tom receives 3 eggs from Mia. How many eggs are left with Mia? → 7（原 7）"
+  },
+  {
+   "項": "A 蛋 換說法同關係同答",
+   "過": true,
+   "說": "At first, Mia had 10 eggs. She handed Tom 3 eggs. How many eggs does Mia have left? → 7（原 7）"
+  },
+  {
+   "項": "A 蛋 倒敘同關係同答",
+   "過": true,
+   "說": "Mia gave 3 eggs to Tom. Before that, Mia had 10 eggs. How many eggs does Mia have now? → 7（原 7）"
+  },
+  {
+   "項": "A 蛋 問前／問後不同帳格",
+   "過": true,
+   "說": "前 mia.egg@起＝10；後 mia.egg@後e1＝7"
+  },
+  {
+   "項": "A 蛋 錯單位要擋",
+   "過": true,
+   "說": "拒：錯單位：mia 的 egg 帳是 個（個數），這裡寫 liter（容量）"
+  },
+  {
+   "項": "A 蛋 可換單位不誤擋",
+   "過": true,
+   "說": "Mia has 30 eggs. Mia gives 2 dozen eggs to Tom. How many eggs does Mia have now? → 6（期 6）"
+  },
+  {
+   "項": "A 蛋 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Mia has 10 eggs. Mia gives 3 eggs to Tom… 時脈 7／帳本 7"
+  },
+  {
+   "項": "A 蛋 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Mia has 10 eggs. Tom receives 3 eggs fro… 時脈 7／帳本 7"
+  },
+  {
+   "項": "A 蛋 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "At first, Mia had 10 eggs. She handed To… 時脈 7／帳本 7"
+  },
+  {
+   "項": "A 蛋 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Mia gave 3 eggs to Tom. Before that, Mia… 時脈 7／帳本 7"
+  },
+  {
+   "項": "A 蛋 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Mia has 10 eggs. Mia gives 3 eggs to Tom… 時脈 10／帳本 10"
+  },
+  {
+   "項": "B 果汁 換說法同關係同答",
+   "過": true,
+   "說": "Ken has 8 liters of juice. Amy gets 3 liters of juice from Ken. How much juice does Ken have now? → 5（原 5）"
+  },
+  {
+   "項": "B 果汁 倒敘同關係同答",
+   "過": true,
+   "說": "Ken passed 3 liters of juice to Amy. Before that, Ken had 8 liters of juice. How much juice does Ken have now? → 5（原 5）"
+  },
+  {
+   "項": "B 果汁 問前／問後不同帳格",
+   "過": true,
+   "說": "前 ken.juice@起＝8；後 ken.juice@後e1＝5"
+  },
+  {
+   "項": "B 果汁 錯單位要擋",
+   "過": true,
+   "說": "拒：錯單位：ken 的 juice 帳是 liter（容量），這裡寫 kilogram（重量）"
+  },
+  {
+   "項": "B 果汁 可換單位不誤擋",
+   "過": true,
+   "說": "Ken has 8 liters of juice. Ken gives 3000 milliliters of juice to Amy. How much juice does Ken have now? → 5（期 5）"
+  },
+  {
+   "項": "B 果汁 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Ken has 8 liters of juice. Ken gives 3 l… 時脈 5／帳本 5"
+  },
+  {
+   "項": "B 果汁 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Ken has 8 liters of juice. Amy gets 3 li… 時脈 5／帳本 5"
+  },
+  {
+   "項": "B 果汁 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Ken passed 3 liters of juice to Amy. Bef… 時脈 5／帳本 5"
+  },
+  {
+   "項": "B 果汁 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Ken has 8 liters of juice. Ken gives 3 l… 時脈 8／帳本 8"
+  },
+  {
+   "項": "C 錢 換說法同關係同答",
+   "過": true,
+   "說": "Lily has 50 dollars. Sam receives 20 dollars from Lily. How many dollars does Lily have left? → 30（原 30）"
+  },
+  {
+   "項": "C 錢 倒敘同關係同答",
+   "過": true,
+   "說": "Lily sent 20 dollars to Sam. Before that, Lily had 50 dollars. How many dollars does Lily have now? → 30（原 30）"
+  },
+  {
+   "項": "C 錢 問前／問後不同帳格",
+   "過": true,
+   "說": "前 lily.money@起＝50；後 lily.money@後e1＝30"
+  },
+  {
+   "項": "C 錢 錯單位要擋",
+   "過": true,
+   "說": "拒：錯單位：lily 的 money 帳是 dollar（錢），這裡寫 kilogram（重量）"
+  },
+  {
+   "項": "C 錢 可換單位不誤擋",
+   "過": true,
+   "說": "Lily has 50 dollars. Lily gives 2000 cents to Sam. How many dollars does Lily have now? → 30（期 30）"
+  },
+  {
+   "項": "C 錢 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Lily has 50 dollars. Lily gives 20 dolla… 時脈 30／帳本 30"
+  },
+  {
+   "項": "C 錢 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Lily has 50 dollars. Sam receives 20 dol… 時脈 30／帳本 30"
+  },
+  {
+   "項": "C 錢 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Lily sent 20 dollars to Sam. Before that… 時脈 30／帳本 30"
+  },
+  {
+   "項": "C 錢 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Lily has 50 dollars. Lily gives 20 dolla… 時脈 50／帳本 50"
+  },
+  {
+   "項": "D 貼紙（問收方） 換說法同關係同答",
+   "過": true,
+   "說": "Leo has 4 stickers. Nina has 12 stickers. Leo gets 5 stickers from Nina. How many stickers does Leo have now? → 9（原 9）"
+  },
+  {
+   "項": "D 貼紙（問收方） 倒敘同關係同答",
+   "過": true,
+   "說": "Nina gave Leo 5 stickers. Before that, Leo had 4 stickers. Before that, Nina had 12 stickers. How many stickers does Leo have now? → 9（原 9）"
+  },
+  {
+   "項": "D 貼紙（問收方） 問前／問後不同帳格",
+   "過": true,
+   "說": "前 leo.sticker@起＝4；後 leo.sticker@後e1＝9"
+  },
+  {
+   "項": "D 貼紙（問收方） 錯單位要擋",
+   "過": true,
+   "說": "拒：錯單位：leo 的 sticker 帳是 個（個數），這裡寫 gram（重量）"
+  },
+  {
+   "項": "D 貼紙（問收方） 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Leo has 4 stickers. Nina has 12 stickers… 時脈 9／帳本 9"
+  },
+  {
+   "項": "D 貼紙（問收方） 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Leo has 4 stickers. Nina has 12 stickers… 時脈 9／帳本 9"
+  },
+  {
+   "項": "D 貼紙（問收方） 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Nina gave Leo 5 stickers. Before that, L… 時脈 9／帳本 9"
+  },
+  {
+   "項": "D 貼紙（問收方） 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Leo has 4 stickers. Nina has 12 stickers… 時脈 4／帳本 4"
+  },
+  {
+   "項": "E 彈珠 換說法同關係同答",
+   "過": true,
+   "說": "Ben owns 25 marbles. Zoe received 9 marbles from Ben. How many marbles are left with Ben? → 16（原 16）"
+  },
+  {
+   "項": "E 彈珠 倒敘同關係同答",
+   "過": true,
+   "說": "Ben gave Zoe 9 marbles. Before that, he had 25 marbles. How many marbles does Ben have now? → 16（原 16）"
+  },
+  {
+   "項": "E 彈珠 問前／問後不同帳格",
+   "過": true,
+   "說": "前 ben.marble@起＝25；後 ben.marble@後e1＝16"
+  },
+  {
+   "項": "E 彈珠 錯單位要擋",
+   "過": true,
+   "說": "拒：錯單位：ben 的 marble 帳是 個（個數），這裡寫 liter（容量）"
+  },
+  {
+   "項": "E 彈珠 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Ben has 25 marbles. Ben gives 9 marbles … 時脈 16／帳本 16"
+  },
+  {
+   "項": "E 彈珠 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Ben owns 25 marbles. Zoe received 9 marb… 時脈 16／帳本 16"
+  },
+  {
+   "項": "E 彈珠 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Ben gave Zoe 9 marbles. Before that, he … 時脈 16／帳本 16"
+  },
+  {
+   "項": "E 彈珠 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Ben has 25 marbles. Ben gives 9 marbles … 時脈 25／帳本 25"
+  },
+  {
+   "項": "F 送→買 倒敘同關係同答",
+   "過": true,
+   "說": "Mia has 10 eggs. Before Mia bought 2 eggs, she gave Leo 3 eggs. How many eggs does Mia have now? → 9（原 9）"
+  },
+  {
+   "項": "F 送→買 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Mia has 10 eggs. Mia gives Leo 3 eggs. T… 時脈 9／帳本 9"
+  },
+  {
+   "項": "F 送→買 時脈帳＝守恆帳本",
+   "過": true,
+   "說": "Mia has 10 eggs. Before Mia bought 2 egg… 時脈 9／帳本 9"
+  },
+  {
+   "項": "F 倒敘排出送→買",
+   "過": true,
+   "說": "(狀態 (起) (擁有 mia egg 10 個))   ;; #1「Mia has 10 eggs.」\n(事件 e2 (購買 mia egg 2 個))   ;; #2「Before Mia bought 2 eggs, she gave Leo 3 eggs.」\n(事件 e1 (移轉 mia leo egg 3 個))   ;; #2「Before Mia bought 2 eggs, she gave Leo 3 eggs.」\n(所求 (餘量 mia egg (後 e2)))   ;; #3「How many eggs does Mia have now?」\n(序 e1 < e2)   ;; （敘述順序或時序字）"
+  },
+  {
+   "項": "符號占格：期初未知先留符號、反解出 10",
+   "過": true,
+   "說": "['mia.egg@後e1 ＝ mia.egg@起 － 3', 'tom.egg@後e1 ＝ tom.egg@起 ＋ 3'] → 10"
+  },
+  {
+   "項": "沒登記的句型 fail-closed",
+   "過": true,
+   "說": "拒：句型沒登記（fail-closed）：Mia throws 3 eggs at Tom"
+  }
+ ],
+ "符號占格": {
+  "英文": "Mia gave 3 eggs to Tom. Now she has 7 eggs. How many eggs did Mia have at first?",
+  "題目卡": [
+   "(事件 e1 (移轉 mia tom egg 3 個))   ;; #1「Mia gave 3 eggs to Tom.」",
+   "(狀態 (末) (擁有 mia egg 7 個))   ;; #2「Now she has 7 eggs.」",
+   "(所求 (餘量 mia egg (前 e1)))   ;; #3「How many eggs did Mia have at first?」"
+  ],
+  "時脈": {
+   "亮": [
+    "移轉:e1"
+   ],
+   "提交": [
+    "移轉 e1 mia.egg －3；tom.egg ＋3"
+   ],
+   "符號式": [
+    "mia.egg@後e1 ＝ mia.egg@起 － 3",
+    "tom.egg@後e1 ＝ tom.egg@起 ＋ 3"
+   ],
+   "慣例": [
+    "tom.egg@起＝0（收方期初沒提到）"
+   ],
+   "帳": {
+    "mia.egg@後e1": "7",
+    "mia.egg@起": "10",
+    "tom.egg@後e1": "3",
+    "tom.egg@起": "0"
+   }
+  },
+  "所求格": "mia.egg@起",
+  "時脈答": "10",
+  "方言卡": [
+   "have(mia, egg, 7, end).",
+   "give(mia, tom, egg, 3, e1).",
+   "ask(have(mia, egg, ?, before e1))."
+  ],
+  "守恆帳本": "10",
+  "答": "10",
+  "事件關係": "{\"事件\": [[\"e1\", \"移轉\", [\"mia\", \"tom\", \"egg\"], \"3\"]], \"序\": [], \"狀態\": [[\"mia\", \"egg\", \"7\", \"[\\\"末\\\"]\"]], \"所求\": [\"[\\\"餘量\\\", \\\"mia\\\", \\\"egg\\\", [\\\"前\\\", \\\"e1\\\"]]\"]}"
+ },
+ "擋下": [
+  {
+   "英文": "Mia has 10 eggs. Mia throws 3 eggs at Tom. How many eggs does Mia have now?",
+   "答": "拒：句型沒登記（fail-closed）：Mia throws 3 eggs at Tom"
+  }
+ ],
+ "摘要": "51/51 過"
+}

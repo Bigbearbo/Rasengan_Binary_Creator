@@ -1,0 +1,29 @@
+{
+ "_說明": "主線通用字卡補丁（大修 ⑥ 12-12）：WordNet 連不起來的通用英文關係。來源＝科目區\\程式語言\\交件\\給主線.jsonl（換字-01／03／05）。程式專科（return／yield、asc↔desc、領域義）留在 科目區\\程式語言\\詞\\字卡帳補丁.json，查(領域=\"程式\") 才併。「得分」組（earn／get／receive→score）只在表頭有 score／points 欄時成立，判斷在讀者端（比對表頭），這裡只登記關係。",
+ "同義": {
+  "costly": [
+   "expensive"
+  ],
+  "pricey": [
+   "expensive"
+  ],
+  "pricy": [
+   "expensive"
+  ],
+  "earn": [
+   "score"
+  ],
+  "get": [
+   "score"
+  ],
+  "receive": [
+   "score"
+  ]
+ },
+ "派生": {
+  "weigh": [
+   "weight"
+  ]
+ },
+ "反義": {}
+}

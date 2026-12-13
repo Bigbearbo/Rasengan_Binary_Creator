@@ -1,0 +1,14 @@
+{"詞": "時點·位移未知", "概念": "時點", "細類": "節點", "上位": ["時點·之後"], "排除": ["after", "upon"], "例外們": [], "槽位對應": {"向": "1", "所求": "時長未知 x（單位＝how many 後面那個時間單位）", "帳": "問句裡的比較條件綁在「現在＋x」那個時點：每本帳 ＋ 率×x（年齡帳率＝量·年齡 的 每年 1；速率帳查 W.率），比較句寫成帳上一條方程，所求＝x"}, "條件": "問句以「in／after how many U」或「how many U from now／later」開頭：所求不是量，是時點位移 x（之後那一側）。基底 時點·之後 的 after／upon 是「事件後」，這裡排除，只繼承「之後」的概念", "例": "The father is currently 36 years old and his son is 12 years old. In how many years will the father's age be twice the son's age? → 36＋x＝2(12＋x) → x＝12", "來源": "概念上提五任 12-08（核心詞層試拆第二十七輪 ext1208-09-v3）"}
+{"詞": "in how many [a-z]+", "概念": "時點", "細類": "時點·位移未知", "正規": true, "條件": "時長未知（之後）", "例": "In how many years will …", "來源": "概念上提五任 12-08"}
+{"詞": "after how many [a-z]+", "概念": "時點", "細類": "時點·位移未知", "正規": true, "條件": "時長未知（之後）", "例": "After how many days will …", "來源": "概念上提五任 12-08"}
+{"詞": "how many [a-z]+ from now", "概念": "時點", "細類": "時點·位移未知", "正規": true, "條件": "時長未知（之後）", "例": "How many years from now will …", "來源": "概念上提五任 12-08"}
+{"詞": "how many [a-z]+ later", "概念": "時點", "細類": "時點·位移未知", "正規": true, "條件": "時長未知（之後）", "例": "How many years later will …", "來源": "概念上提五任 12-08"}
+{"詞": "時點·位移未知·之前", "概念": "時點", "細類": "節點", "上位": ["時點·之前"], "排除": ["before", "prior to"], "例外們": [], "槽位對應": {"向": "-1", "所求": "時長未知 x（過去那一側：每本帳 − 率×x）"}, "條件": "問句以「how many U ago／earlier」開頭：x 是往回推的年數（x 取正值，帳減率×x）。基底 時點·之前 的 before／prior to 是「事件前」，這裡排除", "例": "The father is 40 and his son is 16. How many years ago was the father three times as old as his son? → 40−x＝3(16−x) → x＝4", "來源": "概念上提五任 12-08（ext1208-09-v3 的 years ago 一側）"}
+{"詞": "how many [a-z]+ ago", "概念": "時點", "細類": "時點·位移未知·之前", "正規": true, "條件": "時長未知（之前）", "例": "How many years ago was …", "來源": "概念上提五任 12-08"}
+{"詞": "how many [a-z]+ earlier", "概念": "時點", "細類": "時點·位移未知·之前", "正規": true, "條件": "時長未知（之前）", "例": "How many years earlier was …", "來源": "概念上提五任 12-08"}
+{"詞": "時點·已敘事件", "概念": "時點", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "問句尾的時間子句（when／once／after S V …），S V … 是題身已敘述的事件 → 那件事之後＝現在", "例": "A technician puts 5 more rollers in the cabinet and closes the door. How many rollers are in the cabinet when the technician closes the door?", "來源": "讀英文三十六任 12-09（AUTH07 307）"}
+{"詞": "when", "概念": "時點", "細類": "時點·已敘事件"}
+{"詞": "once", "概念": "時點", "細類": "時點·已敘事件"}
+{"詞": "after", "概念": "時點", "細類": "時點·已敘事件"}
+{"詞": "as soon as", "概念": "時點", "細類": "時點·已敘事件"}
+{"詞": "by the time", "概念": "時點", "細類": "時點·已敘事件"}

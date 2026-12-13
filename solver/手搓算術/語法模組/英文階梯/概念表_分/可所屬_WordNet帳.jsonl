@@ -1,0 +1,832 @@
+{"詞": "boy", "類": "人", "來源": "手列"}
+{"詞": "girl", "類": "人", "來源": "手列"}
+{"詞": "kid", "類": "人", "來源": "手列"}
+{"詞": "child", "類": "人", "來源": "手列"}
+{"詞": "student", "類": "人", "來源": "手列"}
+{"詞": "teacher", "類": "人", "來源": "手列"}
+{"詞": "friend", "類": "人", "來源": "手列"}
+{"詞": "mom", "類": "人", "來源": "手列"}
+{"詞": "dad", "類": "人", "來源": "手列"}
+{"詞": "mother", "類": "人", "來源": "手列"}
+{"詞": "father", "類": "人", "來源": "手列"}
+{"詞": "sister", "類": "人", "來源": "手列"}
+{"詞": "brother", "類": "人", "來源": "手列"}
+{"詞": "grandma", "類": "人", "來源": "手列"}
+{"詞": "grandpa", "類": "人", "來源": "手列"}
+{"詞": "grandmother", "類": "人", "來源": "手列"}
+{"詞": "grandfather", "類": "人", "來源": "手列"}
+{"詞": "aunt", "類": "人", "來源": "手列"}
+{"詞": "uncle", "類": "人", "來源": "手列"}
+{"詞": "cousin", "類": "人", "來源": "手列"}
+{"詞": "baby", "類": "人", "來源": "手列"}
+{"詞": "man", "類": "人", "來源": "手列"}
+{"詞": "woman", "類": "人", "來源": "手列"}
+{"詞": "lady", "類": "人", "來源": "手列"}
+{"詞": "gentleman", "類": "人", "來源": "手列"}
+{"詞": "neighbor", "類": "人", "來源": "手列"}
+{"詞": "classmate", "類": "人", "來源": "手列"}
+{"詞": "farmer", "類": "人", "來源": "手列"}
+{"詞": "baker", "類": "人", "來源": "手列"}
+{"詞": "chef", "類": "人", "來源": "手列"}
+{"詞": "doctor", "類": "人", "來源": "手列"}
+{"詞": "nurse", "類": "人", "來源": "手列"}
+{"詞": "player", "類": "人", "來源": "手列"}
+{"詞": "coach", "類": "人", "來源": "手列"}
+{"詞": "captain", "類": "人", "來源": "手列"}
+{"詞": "driver", "類": "人", "來源": "手列"}
+{"詞": "worker", "類": "人", "來源": "手列"}
+{"詞": "son", "類": "人", "來源": "手列"}
+{"詞": "daughter", "類": "人", "來源": "手列"}
+{"詞": "parent", "類": "人", "來源": "手列"}
+{"詞": "person", "類": "人", "來源": "手列"}
+{"詞": "people", "類": "人", "來源": "手列"}
+{"詞": "youth", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "soldier", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "wife", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "officer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "fellow", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "member", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "patient", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "husband", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "employee", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "comrade", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "manager", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "lieutenant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "author", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "artist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "old man", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "writer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "general", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "fool", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "companion", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "guy", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "colonel", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "prime minister", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "president", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "hero", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "petitioner", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "reader", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "director", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "citizen", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "liberal", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "detective", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "secretary", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "official", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "guest", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "candidate", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "customer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "owner", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "host", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "composer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "leader", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "papa", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "bastard", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "pa", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "king", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "expert", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "observer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "specialist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "guard", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "historian", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "salesman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "cop", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "slave", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "sir", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "hearing officer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "professor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "pitcher", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "stockholder", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "musician", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "young man", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "master", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "veteran", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "editor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "ma", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "linguist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "philosopher", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "representative", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "producer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "psychologist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "partner", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "stranger", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "champion", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "nigger", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "painter", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "lawyer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "priest", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "catcher", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "actor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "foe", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "employer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "rebel", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "poet", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "quack", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "witness", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "applicant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "engineer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "spectator", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "politician", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "commander", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "rider", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "clergyman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "maid", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "victim", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "murderer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "teenager", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "prisoner", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "speaker", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "private eye", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "criminal", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "private", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "redcoat", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "collector", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "amateur", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "carrier", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "boss", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "old woman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "proprietor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "policeman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "private detective", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "communist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "relative", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "antagonist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "adult", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "fighter", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "reporter", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "client", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "mate", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "investigator", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "consumer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "dealer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "businessman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "settler", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "interior designer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "deputy", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "taxpayer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "camper", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "apprentice", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "minister", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "trooper", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "mule driver", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "vice president", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "thief", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "lover", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "republican", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "judge", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "analyst", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "therapist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "servant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "architect", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "listener", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "banker", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "cowboy", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "pupil", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "mayor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "clerk", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "educator", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "governor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "theologian", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "sergeant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "pastor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "halfback", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "corporal", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "surgeon", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "scholar", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "killer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "bodybuilder", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "registrant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "dancer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "common man", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "administrator", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "performer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "maker", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "claimant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "visitor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "colleague", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "merchant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "nephew", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "ballplayer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "marksman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "conductor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "old boy", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "attorney", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "critic", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "martyr", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "legislator", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "chairman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "rookie", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "preacher", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "cyclist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "carpenter", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "follower", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "scientist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "associate", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "trustee", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "propagandist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "competitor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "athlete", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "assistant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "planter", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "hunter", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "skirmisher", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "buddy", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "messenger", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "foreigner", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "donor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "voter", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "ambassador", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "cook", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "peasant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "sheriff", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "potter", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "physician", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "junior", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "ward", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "successor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "resident", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "occupant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "sweetheart", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "nazi", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "distributor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "positivist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "chief", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "runner", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "entrepreneur", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "novelist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "assassin", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "sportsman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "fisherman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "rabbi", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "pope", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "graduate", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "horseman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "babe", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "receptionist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "pilot", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "senator", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "quarterback", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "bishop", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "mama", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "ruler", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "southpaw", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "interpreter", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "survivor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "sovereign", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "correspondent", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "neutralist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "democrat", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "witch", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "magician", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "genius", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "skilled worker", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "professional", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "contractor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "virgin", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "chemist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "lad", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "monk", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "gymnast", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "coroner", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "teamster", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "hostess", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "reactionary", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "traditionalist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "rancher", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "prey", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "immigrant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "commissioner", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "grocer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "trader", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "retailer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "housewife", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "attorney general", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "marshal", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "laborer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "pianist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "soloist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "counsel", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "instructor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "refugee", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "archbishop", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "robber", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "mamma", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "peer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "inhabitant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "waiter", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "coward", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "compulsive", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "planner", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "appointee", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "opponent", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "user", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "grownup", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "dear", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "bearer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "sponsor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "predecessor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "white man", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "offspring", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "guardian", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "prophet", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "kidnapper", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "guide", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "idiot", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "volunteer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "youngster", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "developer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "passenger", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "tenant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "inmate", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "patron", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "journalist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "lyricist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "playwright", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "countryman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "ordinary", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "old maid", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "lifter", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "inspector", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "decorator", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "lunkhead", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "aide", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "sailor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "mistress", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "comedian", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "widow", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "miss", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "young woman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "defendant", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "maniac", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "statesman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "executive", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "economist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "fiend", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "sinner", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "patronne", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "diplomat", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "rifleman", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "counselor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "factory worker", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "prosecutor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "gunner", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "young girl", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "drunk", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "watercolorist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "picket", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "superintendent", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "oyabun", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "deacon", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "jimdandy", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "recruit", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "traitor", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "police chief", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "outfielder", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "commanding officer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "school superintendent", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "shortstop", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "color bearer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "ghoul", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "sophomore", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "stepmother", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "psychiatrist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "brigadier", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "dweller", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "native", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "experimenter", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "warrior", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "individualist", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "explorer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "pursuer", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "convert", "類": "人", "來源": "WordNet 上位詞 person.n.01"}
+{"詞": "dog", "類": "動物", "來源": "手列"}
+{"詞": "cat", "類": "動物", "來源": "手列"}
+{"詞": "bird", "類": "動物", "來源": "手列"}
+{"詞": "fish", "類": "動物", "來源": "手列"}
+{"詞": "horse", "類": "動物", "來源": "手列"}
+{"詞": "cow", "類": "動物", "來源": "手列"}
+{"詞": "pig", "類": "動物", "來源": "手列"}
+{"詞": "sheep", "類": "動物", "來源": "手列"}
+{"詞": "chicken", "類": "動物", "來源": "手列"}
+{"詞": "duck", "類": "動物", "來源": "手列"}
+{"詞": "rabbit", "類": "動物", "來源": "手列"}
+{"詞": "hamster", "類": "動物", "來源": "手列"}
+{"詞": "turtle", "類": "動物", "來源": "手列"}
+{"詞": "frog", "類": "動物", "來源": "手列"}
+{"詞": "monkey", "類": "動物", "來源": "手列"}
+{"詞": "lion", "類": "動物", "來源": "手列"}
+{"詞": "tiger", "類": "動物", "來源": "手列"}
+{"詞": "elephant", "類": "動物", "來源": "手列"}
+{"詞": "bear", "類": "動物", "來源": "手列"}
+{"詞": "squirrel", "類": "動物", "來源": "手列"}
+{"詞": "mouse", "類": "動物", "來源": "手列"}
+{"詞": "parrot", "類": "動物", "來源": "手列"}
+{"詞": "spider", "類": "動物", "來源": "手列"}
+{"詞": "insect", "類": "動物", "來源": "手列"}
+{"詞": "animal", "類": "動物", "來源": "手列"}
+{"詞": "pet", "類": "動物", "來源": "手列"}
+{"詞": "puppy", "類": "動物", "來源": "手列"}
+{"詞": "kitten", "類": "動物", "來源": "手列"}
+{"詞": "cattle", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "hen", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "female", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "queen", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "human being", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "snake", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "bee", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "anaconda", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "bumblebee", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "giant", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "male", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "fly", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "beef", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "livestock", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "andrena", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "buckskin", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "young", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "calf", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "larva", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "ant", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "honeybee", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "boa constrictor", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "rattlesnake", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "antelope", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "goat", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "oxen", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "worm", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "lamb", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "bull", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "serpent", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "rat", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "human", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "mount", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "cows", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "toad", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "vulture", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "grasshopper", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "peacock", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "fox", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "amethystine python", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "bronc", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "dairy cattle", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "dairy cow", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "colt", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "mammal", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "snail", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "hound", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "bat", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "owl", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "moth", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "turkey", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "pigeon", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "fish hawk", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "drone", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "alkali bee", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "rooster", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "goose", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "crow", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "mule", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "python", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "pony", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "buffalo", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "charger", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "chick", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "maggot", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "gelding", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "louse", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "clam", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "pheasant", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "terrier", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "poultry", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "woodpecker", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "hawk", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "mosquito", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "worker bee", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "fox terrier", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "bloodhound", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "armadillo", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "possum", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "falcon", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "rhino", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "garter snake", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "hoop snake", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "dove", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "nightingale", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "locust", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "deer", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "panther", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "rattler", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "ribbon snake", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "mare", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "rock python", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "beef cattle", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "whiteface", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "domestic animal", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "feeder", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "filly", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "vertebrate", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "caterpillar", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "tadpole", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "game bird", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "stray", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "reptile", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "nestling", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "pup", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "silkworm", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "alley cat", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "cur", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "salamander", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "flea", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "beetle", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "bug", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "oyster", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "hookworm", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "leech", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "hound dog", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "anteater", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "fowl", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "eagle", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "gamecock", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "sea bird", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "swan", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "sparrow", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "cockatoo", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "parakeet", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "cricket", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "crab", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "cockroach", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "cicada", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "leafhopper", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "liver fluke", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "spaniel", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "salmon", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "porcupine", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "prairie dog", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "ape", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "lizard", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "harpy eagle", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "mining bee", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "horn fly", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "shark", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "rhinoceros", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "wild dog", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "wolf", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "hare", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "walrus", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "seahorse", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "lined snake", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "turkey cock", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "magpie", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "jackdaw", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "coyote", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "joint snake", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "cottonmouth", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "broody hen", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "seagull", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "bluefish", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "wild horse", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "ocelot", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "modern man", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "prairie rattlesnake", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "sidewinder", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "crowbait", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "dun", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "ox", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "water buffalo", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "steed", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "carabao", "類": "動物", "來源": "WordNet 上位詞 animal.n.01"}
+{"詞": "store", "類": "組織店", "來源": "手列"}
+{"詞": "shop", "類": "組織店", "來源": "手列"}
+{"詞": "bakery", "類": "組織店", "來源": "手列"}
+{"詞": "school", "類": "組織店", "來源": "手列"}
+{"詞": "library", "類": "組織店", "來源": "手列"}
+{"詞": "class", "類": "組織店", "來源": "手列"}
+{"詞": "team", "類": "組織店", "來源": "手列"}
+{"詞": "club", "類": "組織店", "來源": "手列"}
+{"詞": "company", "類": "組織店", "來源": "手列"}
+{"詞": "restaurant", "類": "組織店", "來源": "手列"}
+{"詞": "market", "類": "組織店", "來源": "手列"}
+{"詞": "supermarket", "類": "組織店", "來源": "手列"}
+{"詞": "farm", "類": "組織店", "來源": "手列"}
+{"詞": "zoo", "類": "組織店", "來源": "手列"}
+{"詞": "museum", "類": "組織店", "來源": "手列"}
+{"詞": "bank", "類": "組織店", "來源": "手列"}
+{"詞": "hospital", "類": "組織店", "來源": "手列"}
+{"詞": "classroom", "類": "組織店", "來源": "手列"}
+{"詞": "regiment", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "family", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "church", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "country", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "government", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "business", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "enemy", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "industry", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "army", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "party", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "board", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "nation", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "mission", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "corporation", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "branch", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "high school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "men", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "police", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "battery", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "institution", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "union", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "commission", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "department", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "personnel", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "troops", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "agency", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "firm", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "division", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "association", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "staff", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "manufacturer", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "crew", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "brigade", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "committee", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "troop", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "business concern", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "musketry", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "infantry", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "railroad", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "squad", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "orchestra", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "patrol", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "league", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "federal government", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "posse", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "authorities", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "gang", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "denomination", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "navy", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "outfit", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "household", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "fellowship", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "council", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "utility", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "platoon", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "cavalry", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "publisher", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "appeal board", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "academy", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "armed forces", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "corps", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "circus", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "ensemble", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "state government", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "militia", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "reserves", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "partnership", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "town meeting", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "day school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "alignment", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "charity", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "manpower", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "cooperative", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "cult", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "bureau", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "major league", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "public school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "insurance company", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "ally", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "vocational school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "sales force", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "labor union", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "regime", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "military force", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "task force", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "military personnel", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "football team", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "regular army", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "big league", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "minor league", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "private school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "day watch", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "ball club", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "medical school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "post office", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "subway", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "family business", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "police department", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "troupe", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "educational institution", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "instrumentality", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "management personnel", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "soldiery", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "citizens committee", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "choir", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "pipeline company", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "cadre", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "air force", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "majors", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "sorority", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "fraternity", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "welfare state", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "secondary school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "great power", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "battalion", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "squadron", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "advertising agency", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "seminary", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "preparatory school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "prep school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "junior high", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "school board", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "railway", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "purchasing department", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "coalition", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "political party", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "fire company", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "delegation", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "ballet company", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "political unit", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "military unit", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "police force", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "paramilitary organization", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "military", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "military service", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "armed service", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "work force", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "legion", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "institute", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "world organization", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "bloc", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "bastion", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "commercial enterprise", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "collective", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "business organization", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "local government", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "jazz group", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "combo", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "big band", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "symphony orchestra", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "lending institution", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "clearing house", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "broadcasting company", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "think factory", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "removal firm", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "sect", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "religious order", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "basketball team", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "foster home", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "full complement", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "country club", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "brokerage", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "business firm", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "processor", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "kindergarten", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "technical school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "training school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "grade school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "elementary school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "dancing school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "secretarial school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "graduate school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "insurance firm", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "public utility", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "bus company", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "subcommittee", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "city council", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "world council", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "vanguard", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "farm club", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "oil business", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "automobile industry", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "consulting firm", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "senior high", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "highschool", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "trade school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "law school", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "community college", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "marriage mart", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "power company", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "light company", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "telephone company", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "phone company", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "executive branch", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "provost guard", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "rearguard", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "railway system", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "transit line", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "federal department", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "local department", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "metro", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "trolley line", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "bus line", "類": "組織店", "來源": "WordNet 上位詞 organization.n.01"}
+{"詞": "drugstore", "類": "組織店", "來源": "WordNet 上位詞 store.n.01"}
+{"詞": "hardware store", "類": "組織店", "來源": "WordNet 上位詞 store.n.01"}
+{"詞": "dress shop", "類": "組織店", "來源": "WordNet 上位詞 store.n.01"}
+{"詞": "commissary", "類": "組織店", "來源": "WordNet 上位詞 store.n.01"}
+{"詞": "candy store", "類": "組織店", "來源": "WordNet 上位詞 store.n.01"}
+{"詞": "haberdashery", "類": "組織店", "來源": "WordNet 上位詞 store.n.01"}
+{"詞": "haberdashery store", "類": "組織店", "來源": "WordNet 上位詞 store.n.01"}
+{"詞": "chain store", "類": "組織店", "來源": "WordNet 上位詞 store.n.01"}
+{"詞": "shoe store", "類": "組織店", "來源": "WordNet 上位詞 store.n.01"}
+{"詞": "bazaar", "類": "組織店", "來源": "WordNet 上位詞 store.n.01"}
+{"詞": "robot", "類": "機器人", "來源": "手列"}
+{"詞": "robot dog", "類": "機器人", "來源": "手列"}
+{"詞": "robot cat", "類": "機器人", "來源": "手列"}
+{"詞": "android", "類": "機器人", "來源": "手列"}
+{"詞": "droid", "類": "機器人", "來源": "手列"}

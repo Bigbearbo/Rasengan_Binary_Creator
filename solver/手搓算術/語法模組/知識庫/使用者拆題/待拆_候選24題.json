@@ -1,0 +1,122 @@
+[
+ [
+  "讀題:數字無出處:引用別句的數（跨句）",
+  "train-35",
+  "Mr. Sanchez found out that 40% of his Grade 5  students got a final grade below B. How many of his students got a final grade of B and above if he has 60 students in Grade 5?"
+ ],
+ [
+  "讀題:數字無出處:引用別句的數（跨句）",
+  "train-38",
+  "Artemis is making tea for a party. She knows her mom drinks an 8-ounce cup of tea and uses one ounce of tea. She will use this same ratio for the party. The party has 12 people there and each of them wants a 6-ounce cup of tea. How many ounces of tea does she need?"
+ ],
+ [
+  "讀題:數字無出處:其他",
+  "train-90",
+  "Herman likes to feed the birds in December, January and February.  He feeds them 1/2 cup in the morning and 1/2 cup in the afternoon.  How many cups of food will he need for all three months?"
+ ],
+ [
+  "讀題:數字無出處:其他",
+  "train-140",
+  "Fern is checking IDs to get into an R-rated movie. She denied 20% of the 120 kids from Riverside High, 70% of the 90 kids from West Side High, and half the 50 kids from Mountaintop High. How many kids got into the movie?"
+ ],
+ [
+  "條件矛盾（多半是卡寫重／寫錯時點）",
+  "train-68",
+  "The ratio of coins that Elsa has to that which Amalie has is 10:45. If the total number of coins they have is 440, and Amalie spends 3/4 of what she has on toys, how many will she remain with?"
+ ],
+ [
+  "條件矛盾（多半是卡寫重／寫錯時點）",
+  "train-86",
+  "Peter goes to the store to buy a soda. The soda costs $.25 an ounce. He brought $2 with him and leaves with $.50. How many ounces of soda did he buy?"
+ ],
+ [
+  "守門:純字面運算",
+  "train-2",
+  "Betty is saving money for a new wallet which costs $100. Betty has only half of the money she needs. Her parents decided to give her $15 for that purpose, and her grandparents twice as much as her parents. How much more money does Betty need to buy the wallet?"
+ ],
+ [
+  "守門:純字面運算",
+  "train-17",
+  "In a truck, there are 26 pink hard hats, 15 green hard hats, and 24 yellow hard hats.  If Carl takes away 4 pink hard hats, and John takes away 6 pink hard hats and twice as many green hard hats as the number of pink hard hats that he removed, then calculate the total number of hard hats that remained in the truck."
+ ],
+ [
+  "讀題:數字無出處:隱含數（詞→數）",
+  "train-18",
+  "It takes Roque two hours to walk to work and one hour to ride his bike to work. Roque walks to and from work three times a week and rides his bike to and from work twice a week. How many hours in total does he take to get to and from work a week with walking and biking?"
+ ],
+ [
+  "讀題:數字無出處:隱含數（詞→數）",
+  "train-19",
+  "Tim rides his bike back and forth to work for each of his 5 workdays.  His work is 20 miles away.  He also goes for a weekend bike ride of 200 miles.    If he can bike at 25 mph how much time does he spend biking a week?"
+ ],
+ [
+  "守門:速率分母",
+  "train-137",
+  "3 families of 4 people shared a vacation rental for 7 days.  Everyone uses 1 oversized beach towel a day before getting a new one.  The washing machine can hold 14 oversized beach towels per load.  How many loads of laundry will it take to wash all the oversized beach towels?"
+ ],
+ [
+  "守門:速率分母",
+  "train-176",
+  "A store sells 20 packets of 100 grams of sugar every week. How many kilograms of sugar does it sell every week?"
+ ],
+ [
+  "資料不足:量沒有值（沒有句子接到）",
+  "train-5",
+  "Mark has a garden with flowers. He planted plants of three different colors in it. Ten of them are yellow, and there are 80% more of those in purple. There are only 25% as many green flowers as there are yellow and purple flowers. How many flowers does Mark have in his garden?"
+ ],
+ [
+  "資料不足:量沒有值（沒有句子接到）",
+  "train-33",
+  "To make pizza, together with other ingredients, Kimber needs 10 cups of water, 16 cups of flour, and 1/2 times as many teaspoons of salt as the number of cups of flour. Calculate the combined total number of cups of water, flour, and teaspoons of salt that she needs to make the pizza."
+ ],
+ [
+  "讀題:數字無出處:LLM 先算好（該交組合層）",
+  "train-58",
+  "A Statistics student wants to find out the average daily allowance of the middle school students. According to his survey, 2/3 of the students receive an average of $6 allowance per day while the rest gets an average of $4 a day. If he surveyed 60 students, what is the total amount of money those 60 students get in a day?"
+ ],
+ [
+  "讀題:數字無出處:LLM 先算好（該交組合層）",
+  "train-102",
+  "Ellie has found an old bicycle in a field and thinks it just needs some oil to work well again.  She needs 10ml of oil to fix each wheel and will need another 5ml of oil to fix the rest of the bike. How much oil does she need in total to fix the bike?"
+ ],
+ [
+  "讀題:格式:",
+  "train-22",
+  "Samantha’s last name has three fewer letters than Bobbie’s last name. If Bobbie took two letters off her last name, she would have a last name twice the length of Jamie’s. Jamie’s full name is Jamie Grey. How many letters are in Samantha’s last name?"
+ ],
+ [
+  "讀題:格式:",
+  "train-31",
+  "Noah is a painter. He paints pictures and sells them at the park. He charges $60 for a large painting and $30 for a small painting. Last month he sold eight large paintings and four small paintings. If he sold twice as much this month, how much is his sales for this month?"
+ ],
+ [
+  "答案守門:有字面數沒用到（have 句的數沒進答案）",
+  "train-63",
+  "Shawna's workout goal is 30 situps. On Monday, Shawna was only able to do 12 situps, so she decided that she would make up for the rest on Tuesday. However, she was only able to do 19 situps on Tuesday. How many situps would Shawna have to do on Wednesday to meet her minimum goal and make up for the ones she didn't do?"
+ ],
+ [
+  "答案守門:有字面數沒用到（have 句的數沒進答案）",
+  "train-125",
+  "Haley grows at the rate of 3 inches every year. If she is currently 20 inches tall, what will be her height after 10 years?"
+ ],
+ [
+  "守門:角色無出處",
+  "train-45",
+  "It's Ava's birthday party. Her parents bought a unicorn piñata for $13 and filled it with all of her favorite treats. They bought 4 bags of Reese's for $9 per bag, 3 bags of Snickers for $5 per bag, and 5 bags of Skittles for $7 per bag. How much did the unicorn piñata and the treats cost altogether?"
+ ],
+ [
+  "守門:角色無出處",
+  "train-353",
+  "On Friday, Remy paid Sally’s Woodworking LLC a total of $20,700 for 150 pieces of furniture. Later that evening, the company’s accountant discovered that a new intern in the sales department had overcharged Remy. If the cost of a piece of furniture is $134, how much money will Sally’s Woodworking LLC reimburse Remy?"
+ ],
+ [
+  "守門:比例份基準不明",
+  "train-291",
+  "Mary used 15 gallons of fuel this week. Last week she used 20% less. How much fuel did she use in total for the two weeks?"
+ ],
+ [
+  "守門:比例份基準不明",
+  "train-319",
+  "Natalie's sister had 8 small diaries in her locker. Last summer she bought double the number of diaries she had and then lost 1/4 of what she had. How many diaries does Natalie's sister have now?"
+ ]
+]

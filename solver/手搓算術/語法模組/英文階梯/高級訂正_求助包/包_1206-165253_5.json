@@ -1,0 +1,86 @@
+[
+ {
+  "題號": "train-2819",
+  "卡住的句": "He read one book that had 20 chapters, 2 books that had 15 chapters each, and one book that had half the chapters of the 3 previous books put together",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"He read one book that had 20 chapters, two books that had 15 chapters each, and one book that had half the chapters of the three previous books put together.\"\nIt is long. Its clauses are:\n- \"He read one book that had 20 chapters, two books that had 15 chapters each\"\n- \"one book that had half the chapters of the three previous books put together.\"\nYour pattern may cover just ONE clause (the one the reader cannot parse); the rest of the sentence may stay as it is.\n",
+  "題": "Brian likes to read books.  He read one book that had 20 chapters, two books that had 15 chapters each, and one book that had half the chapters of the three previous books put together. How many chapters of books did Brian read?",
+  "錯型": "模型卡改寫被擋：守恆",
+  "免費層的卡": [
+   "名: 連續讀多本書各不同章",
+   "當: 有(L)",
+   "  L = <人> read one book that had <N> chapters, two books that had <M> chapters each, and one book that had half the chapters of the three previous books put together.",
+   "則: L ⇒ <人> read a book with <N> chapters. <人> read two books with <M> chapters each. <人> read a book with ((<N>+<M>+<M>)÷2) chapters.",
+   "例: Alice read one book that had 10 chapters, two books that had 5 chapters each, and one book that had half the chapters of the three previous books put together. How many chapters did Alice read? => 30",
+   "例: Bob read one book that had 8 chapters, two books that had 4 chapters each, and one book that had half the chapters of the three previous books put together. How many chapters did Bob read? => 24",
+   "例: He read one book that had 20 chapters, two books that had 15 chapters each, and one book that had half the chapters of the three previous books put together. How many chapters did he read? => 50",
+   "反例: He read one book that had 20 chapters, two books that had 15 chapters each, and one book that had twice the chapters of the three previous books put together."
+  ],
+  "免費層的失敗": {
+   "成立": true,
+   "錯": "改寫不守恆：丟了數 1、3",
+   "命中": "[{'句型': 'L', '句': 2, '起': 0, '訖': 156, '段': 'He read one book that had 20 chapters, two books that had 15 chapters each, and one book that had half the chapters of the three previous books put togethe"
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-2941",
+  "卡住的句": "Francine drives 140km to work each day",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"Francine drives 140km to work each day.\"\n",
+  "題": "Francine drives 140km to work each day. If she does not go to work 3 days every week, find the total distance she drives to work for 4 weeks in kilometers.",
+  "錯型": "門一沒過",
+  "免費層的卡": [
+   "名: 每日距離",
+   "當: 有(L)",
+   "  L = <人> drives <N>km to <地點> each day. If <人1> <動詞> <K1> days a week, how far does <人1> drive in a week?",
+   "則: L ⇒ <人> drives <N>km to <地點> per day. If <人1> <動詞> <K1> days a week, how many kilometers does <人1> drive in a week?",
+   "例: A truck driver drives 150km to the depot each day. If he works 5 days a week, how far does he drive in a week? => 750",
+   "例: A student drives 20km to campus each day. If she attends 4 days a week, how many kilometers does she drive in a week? => 80",
+   "反例: Francine drives 140km to work every day.",
+   "反例: A driver drives 100km to the city each day. He works 5 days a week."
+  ],
+  "免費層的失敗": {
+   "成立": true,
+   "改": [
+    "第1句「Francine drives 140km to work each day」⇒「Francine drives 140km to work per day.」"
+   ],
+   "命中": "[{'句型': 'L', '句': 1, '起': 0, '訖': 38, '段': 'Francine drives 140km to work each day', '槽': {'人': 'Francine', 'N': '140', '地點': 'work'}}]"
+  },
+  "門回條": [
+   "待審",
+   0,
+   0
+  ],
+  "改寫題": "Francine drives 140km to work per day. If she does not go to work 3 days every week, find the total distance she drives to work for 4 weeks in kilometers."
+ },
+ {
+  "題號": "train-2948",
+  "卡住的句": "Bob wants to build a pyramid out of legos with 3 levels where the bottom level has 7 legos per side and each level has one less lego per side than the level below it",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"Bob wants to build a pyramid out of legos with 3 levels where the bottom level has 7 legos per side and each level has one less lego per side than the level below it.\"\n",
+  "題": "Bob wants to build a pyramid out of legos with 3 levels where the bottom level has 7 legos per side and each level has one less lego per side than the level below it. How many legos total will he need?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 金字塔層數與邊長",
+   "當: 有(L)",
+   "  L = <人> wants to build a pyramid out of <物> with <N> levels where the bottom level has <K> <物> per side and each level has one less <物> per side than the level below it.",
+   "則: L ⇒ The pyramid has <N> levels. The bottom level has <K> <物> per side. Each level above has one less <物> per side than the level below it.",
+   "例: Alice wants to build a pyramid out of blocks with 4 levels where the bottom level has 5 blocks per side and each level has one less block per side than the level below it. How many blocks does she need? => 55",
+   "例: Tom wants to build a pyramid out of cans with 3 levels where the bottom level has 6 cans per side and each level has one less can per side than the level below it. How many cans does he need? => 31",
+   "例: Bob wants to build a pyramid out of legos with 3 levels where the bottom level has 7 legos per side and each level has one less lego per side than the level below it. How many legos does he need? => 140",
+   "反例: Bob wants to build a square tower out of legos with 3 levels where each level has 7 legos per side."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ }
+]

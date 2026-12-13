@@ -1,0 +1,17 @@
+{"id": "V1", "說明": "錯的教師標答（真義 lose 標成 26）：單題能進測試中，但回推來的規則轉正要不同骨架 ≥3 題（用 blicks：daxes=get 會被 Ann-Bob 換字卡擋在小測，測不到）", "題": "Mia has 20 pens. She blicks 6 pens. How many pens does Mia have now?", "標答": 26, "查": "回推轉正門檻"}
+{"id": "V2", "說明": "拆巧合換數字出不了題（2+2＝2×2）不准免驗放行（用 blicks：daxes=get 會被 Ann-Bob 換字卡擋在小測，測不到）", "題": "Mia has 2 pens. She blicks 2 pens. How many pens does Mia have now?", "標答": 4, "不准進測試中": true}
+{"id": "V2b", "說明": "a＝0 巧合（6−6）（用 blicks：daxes=get 會被 Ann-Bob 換字卡擋在小測，測不到）", "題": "Mia has 6 pens. She blicks 6 pens. How many pens does Mia have now?", "標答": 0, "不准進測試中": true}
+{"id": "V3", "說明": "同字回推兩次右邊不同：要升版本，不准繼承舊測試帳（用 blicks：daxes=get 會被 Ann-Bob 換字卡擋在小測，測不到）", "先": {"題": "Mia has 20 pens. She blicks 6 pens. How many pens does Mia have now?", "標答": 14}, "題": "Tom has 12 apples. He blicks 5 apples. How many apples does Tom have now?", "標答": 17, "查": "升版本"}
+{"id": "V4", "說明": "移轉 to 人（gives to）不准學成全域 lose", "題": "Mia has 20 pens. Leo has 10 pens. Mia daxes 6 pens to Leo. How many pens does Mia have now?", "標答": 14, "不准進測試中": true}
+{"id": "V5", "說明": "比較句 more … than 不准學成 get", "題": "Leo has 10 pens. Mia daxes 6 more pens than Leo. How many pens does Mia have now?", "標答": 16, "不准進測試中": true}
+{"id": "V6", "說明": "from 人（borrow）不准學成全域 get", "題": "Mia has 20 pens. Leo has 10 pens. Mia daxes 6 pens from Leo. How many pens does Mia have now?", "標答": 26, "不准進測試中": true}
+{"id": "V7", "說明": "被動／形容詞位置（are daxed）不准學成主動動詞", "題": "Mia has 20 pens. 6 pens are daxed. How many pens are left?", "標答": 14, "不准進測試中": true}
+{"id": "V8", "說明": "假設們／句子層只採信主答欄（通報欄＝別條測試中規則的答案）", "題": "Mia has 20 pens. She daxes 6 pens. How many pens does Mia have now?", "標答": 14, "查": "只認主答欄"}
+{"id": "V9", "說明": "一題兩個生字：不准把淨效果歸給第一個", "題": "Mia has 20 pens. She daxes 6 pens and zaps 6 pens. How many pens does Mia have now?", "標答": 14, "不准進測試中": true}
+{"id": "V10", "說明": "不動 用 want 在帶介系詞句型：記錄 want 臂結果", "題": "Mia has 20 pens. She daxes 6 pens in a box. How many pens does Mia have now?", "標答": 20, "查": "記錄"}
+{"id": "V11", "說明": "沒標答、只有一個假設算得出：不准出單選項辨別題", "題": "Mia has 20 pens. She daxes 6 pens from Leo. How many pens does Mia have now?", "標答": null, "不准單選辨別題": true}
+{"id": "V14", "說明": "生字影響的不是所求的人：辨別題要試 換所求", "題": "Mia has 20 pens. Leo has 14 pens. Mia daxes 6 pens. How many pens does Leo have now?", "標答": 14, "不准進測試中": true, "要辨別題": true}
+{"id": "V15", "說明": "第一個假設反推不出算式時，辨別題要試別的答案", "題": "Mia has 20 pens. Leo has 12 pens. She daxes half as many pens as Leo. How many pens does Mia have now?", "標答": null, "查": "記錄"}
+{"id": "V16", "說明": "換人物不准把星期幾當人名", "題": "On Monday, Mia has 20 apples. She daxes 18 apples. How many apples does Mia have now?", "標答": null, "查": "換人物不換星期"}
+{"id": "G2", "說明": "Gemini 08:32 防線②：時間量（takes 2 minutes）不准試成得失", "題": "It takes Mia 2 minutes to read a page. She daxes 6 pages. How many minutes does it take Mia?", "標答": 12, "不准進測試中": true}
+{"id": "G3", "說明": "Gemini 08:32 防線③：減到負數要拒（lose 臂 3−8）", "題": "Mia has 3 pens. She daxes 8 pens. How many pens does Mia have now?", "標答": 11, "查": "記錄"}

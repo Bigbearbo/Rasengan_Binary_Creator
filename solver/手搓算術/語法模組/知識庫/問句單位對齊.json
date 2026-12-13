@@ -1,0 +1,403 @@
+{
+ "_meta": {
+  "說明": "問句名詞片語 → 題中物／單位 的對齊表（英文讀解_問句單位.問句單位對齊 讀）。複數走 語形\\構詞.單數；這裡只放同義、維度詞、上位詞、泛物。",
+  "建立": "",
+  "併入": "思考迴圈_目標.py 五任 _錢詞／_維詞／_泛物（原檔不動，內容併進這裡）",
+  "規則": "對齊結果必須是題中清單裡唯一的一個；多個候選（上位詞同時對到 apple、banana）回 None＝那是合計，不是對齊"
+ },
+ "同義": {
+  "dollar": [
+   "dollar",
+   "dollars",
+   "$",
+   "money",
+   "cash",
+   "value",
+   "cost",
+   "costs",
+   "price",
+   "bill",
+   "salary",
+   "earnings",
+   "earning",
+   "pay",
+   "payment",
+   "payments",
+   "expenses",
+   "expense",
+   "income",
+   "profit",
+   "revenue",
+   "budget",
+   "fee",
+   "fees",
+   "wage",
+   "wages",
+   "worth",
+   "savings",
+   "rent",
+   "fare",
+   "tip",
+   "tips",
+   "charge",
+   "sales",
+   "debt",
+   "allowance",
+   "spending",
+   "sum",
+   "bucks",
+   "buck"
+  ],
+  "cent": [
+   "cent",
+   "cents",
+   "¢"
+  ],
+  "child": [
+   "child",
+   "children",
+   "kid",
+   "kids"
+  ],
+  "hour": [
+   "hour",
+   "hours",
+   "hr",
+   "hrs"
+  ],
+  "minute": [
+   "minute",
+   "minutes",
+   "min",
+   "mins"
+  ],
+  "item": [
+   "item",
+   "items",
+   "piece",
+   "pieces"
+  ]
+ },
+ "維詞": {
+  "weight": [
+   "重量英制",
+   "重量公制"
+  ],
+  "distance": [
+   "長度英制",
+   "長度公制"
+  ],
+  "length": [
+   "長度英制",
+   "長度公制"
+  ],
+  "height": [
+   "長度英制",
+   "長度公制"
+  ],
+  "time": [
+   "時間"
+  ],
+  "duration": [
+   "時間"
+  ],
+  "volume": [
+   "容量英制",
+   "容量公制"
+  ],
+  "capacity": [
+   "容量英制",
+   "容量公制"
+  ]
+ },
+ "維度單位": {
+  "重量英制": [
+   "pound",
+   "ounce",
+   "ton",
+   "lb"
+  ],
+  "重量公制": [
+   "kilogram",
+   "gram",
+   "kg",
+   "g",
+   "milligram",
+   "tonne"
+  ],
+  "長度英制": [
+   "inch",
+   "foot",
+   "feet",
+   "yard",
+   "mile"
+  ],
+  "長度公制": [
+   "meter",
+   "metre",
+   "centimeter",
+   "kilometer",
+   "millimeter",
+   "cm",
+   "km",
+   "mm"
+  ],
+  "時間": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "容量英制": [
+   "gallon",
+   "quart",
+   "pint",
+   "cup",
+   "fluid ounce"
+  ],
+  "容量公制": [
+   "liter",
+   "litre",
+   "milliliter",
+   "ml"
+  ]
+ },
+ "泛物": [
+  "items",
+  "item",
+  "things",
+  "thing",
+  "objects",
+  "object",
+  "pieces"
+ ],
+ "上位": {
+  "fruit": [
+   "apple",
+   "banana",
+   "orange",
+   "pear",
+   "peach",
+   "grape",
+   "strawberry",
+   "mango",
+   "kiwi",
+   "lemon",
+   "lime",
+   "cherry",
+   "plum",
+   "pineapple",
+   "watermelon",
+   "melon",
+   "blueberry",
+   "raspberry",
+   "blackberry",
+   "apricot",
+   "coconut",
+   "papaya",
+   "avocado",
+   "grapefruit",
+   "tangerine",
+   "fig",
+   "quince"
+  ],
+  "vegetable": [
+   "carrot",
+   "potato",
+   "tomato",
+   "onion",
+   "cucumber",
+   "pepper",
+   "lettuce",
+   "cabbage",
+   "broccoli",
+   "zucchini",
+   "eggplant",
+   "pumpkin",
+   "squash",
+   "celery",
+   "spinach",
+   "bean",
+   "pea",
+   "corn",
+   "radish",
+   "beet",
+   "turnip"
+  ],
+  "animal": [
+   "dog",
+   "cat",
+   "cow",
+   "pig",
+   "horse",
+   "sheep",
+   "goat",
+   "chicken",
+   "duck",
+   "rabbit",
+   "hamster",
+   "bird",
+   "fish",
+   "frog",
+   "turtle",
+   "lion",
+   "tiger",
+   "bear",
+   "monkey",
+   "elephant",
+   "giraffe",
+   "zebra",
+   "goose",
+   "mouse",
+   "snake",
+   "deer",
+   "fox",
+   "wolf",
+   "dolphin",
+   "whale",
+   "penguin"
+  ],
+  "pet": [
+   "dog",
+   "cat",
+   "fish",
+   "rabbit",
+   "hamster",
+   "bird",
+   "turtle",
+   "parrot",
+   "goldfish",
+   "puppy",
+   "kitten",
+   "guinea pig",
+   "snake",
+   "lizard"
+  ],
+  "bird": [
+   "chicken",
+   "duck",
+   "goose",
+   "parrot",
+   "pigeon",
+   "penguin",
+   "owl",
+   "eagle",
+   "crow",
+   "robin",
+   "sparrow",
+   "swan",
+   "turkey",
+   "flamingo"
+  ],
+  "flower": [
+   "rose",
+   "tulip",
+   "daisy",
+   "lily",
+   "sunflower",
+   "orchid",
+   "daffodil",
+   "carnation",
+   "violet",
+   "marigold"
+  ],
+  "vehicle": [
+   "car",
+   "truck",
+   "bus",
+   "bike",
+   "bicycle",
+   "motorcycle",
+   "van",
+   "tricycle",
+   "scooter"
+  ],
+  "coin": [
+   "penny",
+   "nickel",
+   "dime",
+   "quarter"
+  ],
+  "drink": [
+   "soda",
+   "juice",
+   "water",
+   "milk",
+   "coffee",
+   "tea",
+   "lemonade",
+   "smoothie"
+  ],
+  "beverage": [
+   "soda",
+   "juice",
+   "water",
+   "milk",
+   "coffee",
+   "tea",
+   "lemonade",
+   "smoothie"
+  ],
+  "dessert": [
+   "cookie",
+   "cake",
+   "cupcake",
+   "pie",
+   "brownie",
+   "muffin",
+   "donut",
+   "doughnut",
+   "pudding",
+   "ice cream",
+   "cheesecake"
+  ],
+  "pastry": [
+   "croissant",
+   "muffin",
+   "donut",
+   "doughnut",
+   "pie",
+   "tart",
+   "danish",
+   "scone"
+  ],
+  "instrument": [
+   "violin",
+   "flute",
+   "guitar",
+   "drum",
+   "piano",
+   "trumpet",
+   "cello",
+   "clarinet",
+   "saxophone",
+   "trombone",
+   "harp"
+  ],
+  "student": [
+   "boy",
+   "girl"
+  ],
+  "people": [
+   "man",
+   "woman",
+   "boy",
+   "girl",
+   "adult",
+   "child",
+   "kid"
+  ],
+  "person": [
+   "man",
+   "woman",
+   "boy",
+   "girl",
+   "adult",
+   "child",
+   "kid"
+  ]
+ }
+}

@@ -1,0 +1,285 @@
+{
+ "來源": "Gemini 2026-12-10 出的「比較說法」反例（1210-190708-gemini-比較說法反例；終端機 Claude 回報）",
+ "題": [
+  {
+   "id": "g14-01",
+   "kind": "forward",
+   "problem": "Maya collected 14 seashells on the beach. Her brother Liam collected 3 more seashells than Maya. How many seashells did Liam collect?",
+   "answer": 17,
+   "trap": "forward '3 more than' addition"
+  },
+  {
+   "id": "g14-02",
+   "kind": "forward",
+   "problem": "A bakery baked 25 blueberry muffins on Monday morning. On Tuesday morning, the bakery baked 3 fewer blueberry muffins than on Monday. How many blueberry muffins did the bakery bake on Tuesday?",
+   "answer": 22,
+   "trap": "forward '3 fewer than' subtraction"
+  },
+  {
+   "id": "g14-03",
+   "kind": "forward",
+   "problem": "Noah read 9 comic books during winter break. His cousin Priya read twice as many comic books as Noah. How many comic books did Priya read?",
+   "answer": 18,
+   "trap": "forward 'twice as many as' multiplication"
+  },
+  {
+   "id": "g14-04",
+   "kind": "forward",
+   "problem": "Elena planted 28 tulip bulbs in her backyard garden. Her neighbor Marcus planted half as many tulip bulbs as Elena. How many tulip bulbs did Marcus plant?",
+   "answer": 14,
+   "trap": "forward 'half as many as' division"
+  },
+  {
+   "id": "g14-05",
+   "kind": "forward",
+   "problem": "A small fish tank holds 6 goldfish. A large tank at the pet store holds 3 times as many goldfish as the small tank. How many goldfish does the large tank hold?",
+   "answer": 18,
+   "trap": "forward '3 times as many' multiplication"
+  },
+  {
+   "id": "g14-06",
+   "kind": "forward",
+   "problem": "Owen scored 23 points in the first basketball game. His score in the second game is 5 less than his score in the first game. How many points did Owen score in the second game?",
+   "answer": 18,
+   "trap": "forward 'is 5 less than' subtraction"
+  },
+  {
+   "id": "g14-07",
+   "kind": "forward",
+   "problem": "Chloe keeps 16 glass marbles in a velvet pouch. Victor has 4 more marbles than Chloe does. How many marbles does Victor have?",
+   "answer": 20,
+   "trap": "forward 'has 4 more ... than ... does' ellipsis"
+  },
+  {
+   "id": "g14-08",
+   "kind": "forward",
+   "problem": "Hannah is 11 years old today. Her cousin Daniel is 6 years older than Hannah. How old is Daniel?",
+   "answer": 17,
+   "trap": "forward 'older than' age addition"
+  },
+  {
+   "id": "g14-09",
+   "kind": "forward",
+   "problem": "Grandpa Arthur is 74 years old. His sister Clara is 8 years younger than Arthur. How old is Clara?",
+   "answer": 66,
+   "trap": "forward 'younger than' age subtraction"
+  },
+  {
+   "id": "g14-10",
+   "kind": "forward",
+   "problem": "A sunflower in Hazel's yard is 115 centimeters tall. A rosebush next to the fence is shorter than the sunflower by 38 centimeters. How tall is the rosebush in centimeters?",
+   "answer": 77,
+   "trap": "forward 'shorter than ... by' subtraction"
+  },
+  {
+   "id": "g14-11",
+   "kind": "forward",
+   "problem": "A wooden bookshelf in the library is 140 centimeters tall. The metal cabinet beside it is taller than the wooden bookshelf by 25 centimeters. How tall is the metal cabinet in centimeters?",
+   "answer": 165,
+   "trap": "forward 'taller than ... by' addition"
+  },
+  {
+   "id": "g14-12",
+   "kind": "forward",
+   "problem": "Nadia painted 12 watercolor postcards on Saturday. On Sunday, she painted 5 more postcards than she painted on Saturday. What is the total number of postcards Nadia painted over the weekend?",
+   "answer": 29,
+   "trap": "forward comparison with nominalized total question"
+  },
+  {
+   "id": "g14-13",
+   "kind": "forward",
+   "problem": "A chef placed 32 strawberries into a large bowl and put some blueberries into a small bowl. The difference between the number of strawberries and the number of blueberries is 9, and there are fewer blueberries than strawberries. How many blueberries are in the small bowl?",
+   "answer": 23,
+   "trap": "forward 'difference between' with direction qualifier"
+  },
+  {
+   "id": "g14-14",
+   "kind": "forward",
+   "problem": "Keiko folded 8 paper cranes before lunch. After lunch, she folded 4 times as many paper cranes as she folded before lunch. What is the total number of paper cranes Keiko folded?",
+   "answer": 40,
+   "trap": "forward multiplicative comparison with nominalized total"
+  },
+  {
+   "id": "g14-15",
+   "kind": "reverse",
+   "problem": "Tariq has 7 more postage stamps than Sofia. Tariq has 19 postage stamps in his album. How many postage stamps does Sofia have?",
+   "answer": 12,
+   "trap": "reverse 'more than' requires subtraction"
+  },
+  {
+   "id": "g14-16",
+   "kind": "reverse",
+   "problem": "A blue jar holds 6 fewer buttons than a red jar. There are 21 buttons inside the blue jar. How many buttons are in the red jar?",
+   "answer": 27,
+   "trap": "reverse 'fewer than' requires addition"
+  },
+  {
+   "id": "g14-17",
+   "kind": "reverse",
+   "problem": "Darius packed twice as many sandwiches as Nora for the hike. Darius packed 16 sandwiches. How many sandwiches did Nora pack?",
+   "answer": 8,
+   "trap": "reverse 'twice as many as' requires division"
+  },
+  {
+   "id": "g14-18",
+   "kind": "reverse",
+   "problem": "Grace collected half as many acorns as Benji in the woods. Grace collected 13 acorns. How many acorns did Benji collect?",
+   "answer": 26,
+   "trap": "reverse 'half as many as' requires multiplication"
+  },
+  {
+   "id": "g14-19",
+   "kind": "reverse",
+   "problem": "A green notebook has 3 times as many pages as a yellow booklet. The green notebook has 96 pages. How many pages does the yellow booklet have?",
+   "answer": 32,
+   "trap": "reverse '3 times as many as' requires division"
+  },
+  {
+   "id": "g14-20",
+   "kind": "reverse",
+   "problem": "The price of a paperback novel is 5 dollars less than the price of a hardcover dictionary. The paperback novel costs 14 dollars. How many dollars does the hardcover dictionary cost?",
+   "answer": 19,
+   "trap": "reverse 'is 5 less than' requires addition"
+  },
+  {
+   "id": "g14-21",
+   "kind": "reverse",
+   "problem": "Yuna has 4 more colored pencils than Mateo does. Right now, Yuna counts 22 colored pencils in her pencil case. How many colored pencils does Mateo have?",
+   "answer": 18,
+   "trap": "reverse 'has 4 more ... than ... does' ellipsis"
+  },
+  {
+   "id": "g14-22",
+   "kind": "reverse",
+   "problem": "Rafael is 9 years older than his cousin Nina. Rafael turns 24 years old this month. How old is Nina?",
+   "answer": 15,
+   "trap": "reverse 'older than' requires subtraction"
+  },
+  {
+   "id": "g14-23",
+   "kind": "reverse",
+   "problem": "A cedar plank is shorter than a birch plank by 17 inches. The cedar plank measures 45 inches long. How many inches long is the birch plank?",
+   "answer": 62,
+   "trap": "reverse 'shorter than ... by' requires addition"
+  },
+  {
+   "id": "g14-24",
+   "kind": "reverse",
+   "problem": "A maple tree in front of the school is taller than a dogwood tree by 12 feet. The maple tree is 35 feet tall. How tall is the dogwood tree in feet?",
+   "answer": 23,
+   "trap": "reverse 'taller than ... by' requires subtraction"
+  },
+  {
+   "id": "g14-25",
+   "kind": "chain",
+   "problem": "Kendra baked 18 oatmeal cookies for the bake sale. Devon baked 6 more oatmeal cookies than Kendra, and Rosa baked 4 fewer oatmeal cookies than Devon. How many oatmeal cookies did Rosa bake?",
+   "answer": 20,
+   "trap": "3-person forward additive chain"
+  },
+  {
+   "id": "g14-26",
+   "kind": "chain",
+   "problem": "Samir has 9 more bottle caps than Tessa. Tessa has 5 fewer bottle caps than Vikram. If Samir has 31 bottle caps, how many bottle caps does Vikram have?",
+   "answer": 27,
+   "trap": "3-person double-reverse additive chain"
+  },
+  {
+   "id": "g14-27",
+   "kind": "chain",
+   "problem": "Hector picked 7 ripe peaches from the orchard. His sister Iris picked twice as many peaches as Hector, and their friend Julian picked 5 more peaches than Iris. How many peaches did Julian pick?",
+   "answer": 19,
+   "trap": "3-person multiplicative then additive chain"
+  },
+  {
+   "id": "g14-28",
+   "kind": "chain",
+   "problem": "Claire drew 3 times as many stars as Lucas in her sketchbook. Lucas drew 4 fewer stars than Phoebe. Claire drew 24 stars, so how many stars did Phoebe draw?",
+   "answer": 12,
+   "trap": "3-person reverse multiplicative and subtraction chain"
+  },
+  {
+   "id": "g14-29",
+   "kind": "chain",
+   "problem": "Aisha is 8 years old. Her brother Malik is twice as old as Aisha, and their cousin Zuri is 5 years younger than Malik. What is the difference between Zuri's age and Aisha's age?",
+   "answer": 3,
+   "trap": "3-person age chain with difference question"
+  },
+  {
+   "id": "g14-30",
+   "kind": "chain",
+   "problem": "Eli collected 12 pinecones on the trail. His friend Ruby collected half as many pinecones as Eli, and their classmate Omar collected 5 more pinecones than Ruby. What is the total number of pinecones the three children collected?",
+   "answer": 29,
+   "trap": "3-person chain with nominalized total question"
+  },
+  {
+   "id": "g14-31",
+   "kind": "chain",
+   "problem": "Nolan is 138 centimeters tall. Nolan is taller than his sister Gemma by 14 centimeters, and their cousin Felix is taller than Gemma by 9 centimeters. How tall is Felix in centimeters?",
+   "answer": 133,
+   "trap": "3-person height chain via unasked middle person"
+  },
+  {
+   "id": "g14-32",
+   "kind": "chain",
+   "problem": "Camila has 6 more stickers than Andre does. Andre has half as many stickers as Brianna. Brianna has 34 stickers. How many stickers does Camila have?",
+   "answer": 23,
+   "trap": "3-person reverse-order sentence chain"
+  },
+  {
+   "id": "g14-33",
+   "kind": "trap",
+   "problem": "Lydia has 8 more river stones than Jonah. Earlier that morning, Jonah packed 3 juice boxes in his backpack. How many river stones does Lydia have?",
+   "answer": "REFUSE",
+   "trap": "missing reference amount with unrelated number distractor"
+  },
+  {
+   "id": "g14-34",
+   "kind": "trap",
+   "problem": "Mina picked 15 ripe cherries from the orchard tree. Her brother Theo picked more cherries than Mina did. How many cherries did Theo pick?",
+   "answer": "REFUSE",
+   "trap": "'more' comparison with no numeric amount"
+  },
+  {
+   "id": "g14-35",
+   "kind": "trap",
+   "problem": "A bookstore displays 40 mystery novels on the top shelf. The bottom shelf holds fewer mystery novels than the top shelf. How many mystery novels are on the bottom shelf?",
+   "answer": "REFUSE",
+   "trap": "'fewer' comparison with no numeric amount"
+  },
+  {
+   "id": "g14-36",
+   "kind": "trap",
+   "problem": "Derek solved 5 more math puzzles than Kira. Kira solved 3 fewer math puzzles than Evan. How many math puzzles did Derek solve?",
+   "answer": "REFUSE",
+   "trap": "chain with two deltas and no anchor amount"
+  },
+  {
+   "id": "g14-37",
+   "kind": "trap",
+   "problem": "Bianca owns twice as many board games as Gavin does. Trevor owns 10 board games in his closet. How many board games does Bianca own?",
+   "answer": "REFUSE",
+   "trap": "multiplicative comparison with missing reference"
+  },
+  {
+   "id": "g14-38",
+   "kind": "trap",
+   "problem": "Leo is 12 years old and plays soccer on Saturdays. His cousin Wyatt is older than Leo, and Wyatt has 2 soccer jerseys. How old is Wyatt?",
+   "answer": "REFUSE",
+   "trap": "'older than' with no numeric age difference"
+  },
+  {
+   "id": "g14-39",
+   "kind": "trap",
+   "problem": "An oak table in the dining room is 60 inches long, and a cloth runner on top is 18 inches wide. A walnut table in the hallway is shorter than the oak table. How many inches long is the walnut table?",
+   "answer": "REFUSE",
+   "trap": "'shorter than' with no numeric amount"
+  },
+  {
+   "id": "g14-40",
+   "kind": "trap",
+   "problem": "The number of red balloons at the party is 9 less than the number of blue balloons. There are also 14 yellow balloons tied to the mailbox. How many red balloons are at the party?",
+   "answer": "REFUSE",
+   "trap": "'less than' comparison with missing reference"
+  }
+ ]
+}

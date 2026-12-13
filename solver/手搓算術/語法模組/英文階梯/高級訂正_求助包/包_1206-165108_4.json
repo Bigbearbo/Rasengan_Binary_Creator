@@ -1,0 +1,81 @@
+[
+ {
+  "題號": "train-2313",
+  "卡住的句": "In 8 more years, Brian will be 40 years old",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"In eight more years, Brian will be 40 years old.\"\n",
+  "題": "Christian is twice as old as Brian. In eight more years, Brian will be 40 years old. How old will Christian be in eight years?",
+  "錯型": "模型卡改寫被擋：守恆",
+  "免費層的卡": [
+   "名: 未來時間推回現在年齡",
+   "當: 有(L)",
+   "  L = In <N> more years, <人> will be <M> years old.",
+   "則: L ⇒ <人> is (<M> - <N>) years old now.",
+   "例: In 5 more years, Alice will be 20 years old. How old is Alice now? => 15",
+   "例: In 10 more years, Bob will be 50 years old. What is Bob's current age? => 40",
+   "反例: In 5 years, Alice was 20 years old."
+  ],
+  "免費層的失敗": {
+   "成立": true,
+   "錯": "改寫不守恆：相鄰重複詞「brian brian」",
+   "命中": "[{'句型': 'L', '句': 2, '起': 0, '訖': 47, '段': 'In eight more years, Brian will be 40 years old', '槽': {'N': 'eight', '人': 'Brian', 'M': '40'}}]"
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-2615",
+  "卡住的句": "6 bottles of 2 liters of water cost $12",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"Six bottles of 2 liters of water cost $12.\"\n",
+  "題": "Six bottles of 2 liters of water cost $12. What is the price of 1 liter of water?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 批次單價拆含量",
+   "當: 有(L)",
+   "  L = <N> bottles of <M> liters of <句> cost $<K>.",
+   "則: L ⇒ There are <N> bottles. Each bottle has <M> liters of <句>. Total cost is $<K>.",
+   "例: 6 bottles of 2 liters of water cost $12. => 1",
+   "反例: Six bottles of water cost $12."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-2682",
+  "卡住的句": "John uses a 75-watt electric fan for 8 hours a day",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"John uses a 75-watt electric fan for 8 hours a day.\"\n",
+  "題": "John uses a 75-watt electric fan for 8 hours a day. How much kWh of electric energy does he consume per month (30 days) for using the electric fan?",
+  "錯型": "門一沒過",
+  "免費層的卡": [
+   "名: 功率時長轉能量",
+   "當: 有(L)",
+   "  L = <人> uses a <N>-watt <物> for <M> hours a day. How much energy in watt-hours does <人> use daily?",
+   "或 L = <人> uses a <N>-watt <物> for <M> hours a day. How many watt-hours does the <物> consume per day?",
+   "則: L ⇒ <人> has a <物> with power <N> watts. <人> uses the <物> for <M> hours each day. Energy = <N> × <M> watt-hours.",
+   "反例: John uses a 75-watt electric fan for 8 hours a day and a 40-watt light for 4 hours a day."
+  ],
+  "免費層的失敗": {
+   "成立": true,
+   "改": [
+    "第1句「John uses a 75-watt electric fan for 8 hours a day」⇒「John has a electric fan with power 75 watts. John uses the electric fan for 8 hours each day.」"
+   ],
+   "命中": "[{'句型': 'L', '句': 1, '起': 0, '訖': 50, '段': 'John uses a 75-watt electric fan for 8 hours a day', '槽': {'人': 'John', 'N': '75', '物': 'electric fan', 'M': '8'}}]"
+  },
+  "門回條": [
+   "待審",
+   0,
+   0
+  ],
+  "改寫題": "John has a electric fan with power 75 watts. John uses the electric fan for 8 hours each day. How much kWh of electric energy does he consume per month (30 days) for using the electric fan?"
+ }
+]

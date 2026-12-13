@@ -1,0 +1,915 @@
+{
+ "說明": "英文難度階梯（12-03 Claude子代理-英文階梯；）",
+ "時間": "",
+ "表": [
+  {
+   "階": "MAWPS",
+   "題數": 5,
+   "平均字數": 19.2,
+   "每題平均句數（不含問句）": 1.6,
+   "逐句讀出": 3,
+   "逐句總數": 8,
+   "逐句讀出率%": 37.5,
+   "衝突句": 0,
+   "整題每句讀出": 0,
+   "整題全讀率%": 0.0,
+   "整題全讀且問句讀出%": 0.0,
+   "問句讀出%": 40.0,
+   "對": 0,
+   "錯": 0,
+   "拒": 5,
+   "無標答": 0,
+   "讀不出前10句型": [
+    {
+     "句型": "if total # w N w .",
+     "句數": 2,
+     "例句": "If total 72 cherry Christa procure."
+    },
+    {
+     "句型": "he w each w # w .",
+     "句數": 1,
+     "例句": "He cut up each orange into 6 slices ."
+    },
+    {
+     "句型": "N w # from w .",
+     "句數": 1,
+     "例句": "Latisha took 63 from him."
+    },
+    {
+     "句型": "N w to w # bananas w # w .",
+     "句數": 1,
+     "例句": "Candy wants to sunder 431 Bananas among 23 friends."
+    }
+   ],
+   "未讀句型總類數": 4
+  },
+  {
+   "階": "ASDiv 1-2年級",
+   "題數": 5,
+   "平均字數": 20.4,
+   "每題平均句數（不含問句）": 1.8,
+   "逐句讀出": 5,
+   "逐句總數": 9,
+   "逐句讀出率%": 55.6,
+   "衝突句": 0,
+   "整題每句讀出": 2,
+   "整題全讀率%": 40.0,
+   "整題全讀且問句讀出%": 40.0,
+   "問句讀出%": 100.0,
+   "對": 3,
+   "錯": 0,
+   "拒": 2,
+   "無標答": 0,
+   "讀不出前10句型": [
+    {
+     "句型": "N w and w are in the basket .",
+     "句數": 1,
+     "例句": "Seven red apples and two green apples are in the basket."
+    },
+    {
+     "句型": "# w and w are in the basket .",
+     "句數": 1,
+     "例句": "14 red plums and four green plums are in the basket."
+    },
+    {
+     "句型": "N oranges were w from the basket .",
+     "句數": 1,
+     "例句": "Five oranges were taken from the basket."
+    },
+    {
+     "句型": "now there are w oranges .",
+     "句數": 1,
+     "例句": "Now there are three oranges."
+    }
+   ],
+   "未讀句型總類數": 4
+  },
+  {
+   "階": "ASDiv 3-4年級",
+   "題數": 5,
+   "平均字數": 47.2,
+   "每題平均句數（不含問句）": 2.0,
+   "逐句讀出": 7,
+   "逐句總數": 10,
+   "逐句讀出率%": 70.0,
+   "衝突句": 0,
+   "整題每句讀出": 2,
+   "整題全讀率%": 40.0,
+   "整題全讀且問句讀出%": 40.0,
+   "問句讀出%": 100.0,
+   "對": 0,
+   "錯": 1,
+   "拒": 4,
+   "無標答": 0,
+   "讀不出前10句型": [
+    {
+     "句型": "N w # eggs around the club house , # eggs around the w park and # eggs in the town hall garden .",
+     "句數": 1,
+     "例句": "They hid 55 eggs around the club house, 33 eggs around the village park and 22 eggs in the town hall garden."
+    },
+    {
+     "句型": "N , w of the w N w , found # eggs around the club house , # eggs around the park and # eggs in the town hall garden .",
+     "句數": 1,
+     "例句": "Joe, one of the best Easter egg hunters, found 12 eggs around the club house, 5 eggs around the park and 3 eggs in the town hall garden."
+    },
+    {
+     "句型": "the w N and N were w to w # eggs around the club house , # eggs in the town hall garden and # more around the park .",
+     "句數": 1,
+     "例句": "The twins Ellie and Amy were able to locate 10 eggs around the club house, 4 eggs in the town hall garden and 6 more around the park."
+    }
+   ],
+   "未讀句型總類數": 3
+  },
+  {
+   "階": "SVAMP",
+   "題數": 5,
+   "平均字數": 34.2,
+   "每題平均句數（不含問句）": 2.2,
+   "逐句讀出": 3,
+   "逐句總數": 11,
+   "逐句讀出率%": 27.3,
+   "衝突句": 0,
+   "整題每句讀出": 1,
+   "整題全讀率%": 20.0,
+   "整題全讀且問句讀出%": 0.0,
+   "問句讀出%": 80.0,
+   "對": 0,
+   "錯": 0,
+   "拒": 5,
+   "無標答": 0,
+   "讀不出前10句型": [
+    {
+     "句型": "in a w there are # more w than w .",
+     "句數": 1,
+     "例句": "In a school there are 458 more girls than boys."
+    },
+    {
+     "句型": "if there are # w .",
+     "句數": 1,
+     "例句": "If there are 692 girls."
+    },
+    {
+     "句型": "the bananas in N w are w of w #",
+     "句數": 1,
+     "例句": "The bananas in Philip's collection are organized into groups of size 18."
+    },
+    {
+     "句型": "if there are a total of # bananas in N w .",
+     "句數": 1,
+     "例句": "If there are a total of 180 bananas in Philip's banana collection."
+    },
+    {
+     "句型": "# more birds w to w .",
+     "句數": 1,
+     "例句": "4 more birds came to join them."
+    },
+    {
+     "句型": "if there are a total of # birds on the w now .",
+     "句數": 1,
+     "例句": "If there are a total of 5 birds on the fence now."
+    },
+    {
+     "句型": "N of the w N w the w to w of w from a total of # w .",
+     "句數": 1,
+     "例句": "Because of the decision Sofia asked the students to suggest specific types of food from a total of 66 choices."
+    },
+    {
+     "句型": "if # w # w to the w and the w .",
+     "句數": 1,
+     "例句": "If 450 students suggested adding mashed potatoes 38 suggested adding bacon to the menu and the rest did not participate."
+    }
+   ],
+   "未讀句型總類數": 8
+  },
+  {
+   "階": "GSM8K 開發",
+   "題數": 5,
+   "平均字數": 44.6,
+   "每題平均句數（不含問句）": 2.2,
+   "逐句讀出": 5,
+   "逐句總數": 11,
+   "逐句讀出率%": 45.5,
+   "衝突句": 0,
+   "整題每句讀出": 1,
+   "整題全讀率%": 20.0,
+   "整題全讀且問句讀出%": 20.0,
+   "問句讀出%": 60.0,
+   "對": 0,
+   "錯": 0,
+   "拒": 5,
+   "無標答": 0,
+   "讀不出前10句型": [
+    {
+     "句型": "N has w a w as many paintings as w .",
+     "句數": 1,
+     "例句": "Marcus has received a commission for as many paintings as possible."
+    },
+    {
+     "句型": "N w some of the paintings as w as w is w to w a w .",
+     "句數": 1,
+     "例句": "Marcus plans out his drawings so that his client can receive some of the paintings as soon as possible but it is still going to take a long time."
+    },
+    {
+     "句型": "on the w day , he w # paintings .",
+     "句數": 1,
+     "例句": "On the first day, he paints 2 paintings."
+    },
+    {
+     "句型": "the w day , w found w # and the w day , w found twice the w from the w .",
+     "句數": 1,
+     "例句": "The next day, she found another 7, and the following day, she found twice the number she got from the first two days."
+    },
+    {
+     "句型": "N w # # and # in her w .",
+     "句數": 1,
+     "例句": "Malou got 91, 90, and 92 in her three quizzes."
+    },
+    {
+     "句型": "on the # w , he w # w each and on the # w , he w as w as he w the w .",
+     "句數": 1,
+     "例句": "On the 2 tall hills, he sleds down them 4 times each and on the 3 small hills, he sled down them half as often as he sleds down the tall hills."
+    }
+   ],
+   "未讀句型總類數": 6
+  }
+ ],
+ "錯題": {
+  "MAWPS": [],
+  "ASDiv 1-2年級": [],
+  "ASDiv 3-4年級": [
+   {
+    "題號": "asdiv-nluds-0210",
+    "題": "On the actual day of Annie's birthday, almost everyone in her class came to surprise her. If Annie has 15 girl classmates, 20 boy classmates and 3 teachers in her class, how many people attended her birthday party?",
+    "標答": "38",
+    "答": "23",
+    "路由": "逐句多路",
+    "讀出行": [
+     "have(annie, girl classmate, 15, start). \"Annie has 15 girl classmates.\" #2",
+     "have(annie, boy, 20, start). \"Annie has 20 boy classmates.\" #3",
+     "have(annie, teacher, 3, start). \"Annie has 3 teachers in her class.\" #4",
+     "ask(quantity(?, person, \"How many people attended her birthday party ?\")). \"How many people attended her birthday party?\" #5"
+    ]
+   }
+  ],
+  "SVAMP": [],
+  "GSM8K 開發": []
+ },
+ "逐題": {
+  "MAWPS": [
+   {
+    "句": [
+     {
+      "原句": "If total 72 cherry Christa procure.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": false,
+    "拒因": "第 2 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "mawps-QNCV2pJBwemAkQQZ",
+    "題": "Christa procure 6 bags of cherry . how many cherry in each bag? If total 72 cherry Christa procure.",
+    "標答": "12"
+   },
+   {
+    "句": [
+     {
+      "原句": "Sheri had 34 orange .",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "He cut up each orange into 6 slices .",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 2 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [
+     "have(sheri, orange, 34, start). \"Sheri had 34 orange .\" #1"
+    ],
+    "題號": "mawps-SeL342Go14ZWIRtm",
+    "題": "Sheri had 34 orange . He cut up each orange into 6 slices . How many orange slices did Sheri make?",
+    "標答": "204"
+   },
+   {
+    "句": [
+     {
+      "原句": "Kenneth had some raspberry.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "Latisha took 63 from him.",
+      "判": "沒讀出",
+      "路": []
+     },
+     {
+      "原句": "Now Kenneth has 65 raspberry.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 2 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [
+     "have(kenneth, raspberry, 65, start). \"Kenneth has 65 raspberry now.\" #3"
+    ],
+    "題號": "mawps-Fo2mJItkZwfVeYcP",
+    "題": "Kenneth had some raspberry. Latisha took 63 from him. Now Kenneth has 65 raspberry. How many raspberry Kenneth had to begin with?",
+    "標答": "128"
+   },
+   {
+    "句": [
+     {
+      "原句": "If total 45 peach Joseph take.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": false,
+    "拒因": "第 2 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "mawps-kdE75k7CzGRFAlsh",
+    "題": "Joseph take 3 bags of peach . how many peach in each bag? If total 45 peach Joseph take.",
+    "標答": "15"
+   },
+   {
+    "句": [
+     {
+      "原句": "Candy wants to sunder 431 Bananas among 23 friends.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": false,
+    "拒因": "第 1 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "mawps-GZJiFJLuw04j4qQU",
+    "題": "Candy wants to sunder 431 Bananas among 23 friends. How many would each friend acquire?",
+    "標答": "431/23"
+   }
+  ],
+  "ASDiv 1-2年級": [
+   {
+    "句": [
+     {
+      "原句": "Seven red apples and two green apples are in the basket.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 1 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "asdiv-nluds-0001",
+    "題": "Seven red apples and two green apples are in the basket. How many apples are in the basket?",
+    "標答": "9"
+   },
+   {
+    "句": [
+     {
+      "原句": "Ellen has six more balls than Marin.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "Marin has nine balls.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     }
+    ],
+    "問句讀出": true,
+    "拒因": null,
+    "判": "對",
+    "答": "15",
+    "路由": "逐句多路",
+    "讀出行": [
+     "differ(ellen, marin, ball, 6). \"Ellen has six more balls than Marin.\" #1",
+     "have(marin, ball, 9, start). \"Marin has nine balls.\" #2",
+     "ask(have(ellen, ball, ?, now)). \"How many balls does Ellen have?\" #3"
+    ],
+    "題號": "asdiv-nluds-0002",
+    "題": "Ellen has six more balls than Marin. Marin has nine balls. How many balls does Ellen have?",
+    "標答": "15"
+   },
+   {
+    "句": [
+     {
+      "原句": "14 red plums and four green plums are in the basket.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 1 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "asdiv-nluds-0009",
+    "題": "14 red plums and four green plums are in the basket. How many plums are in the basket?",
+    "標答": "18"
+   },
+   {
+    "句": [
+     {
+      "原句": "Some oranges were in the basket.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "Five oranges were taken from the basket.",
+      "判": "沒讀出",
+      "路": []
+     },
+     {
+      "原句": "Now there are three oranges.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 2 句沒有一路讀出",
+    "判": "對",
+    "答": "8",
+    "路由": "規則先答",
+    "讀出行": [],
+    "題號": "asdiv-nluds-0016",
+    "題": "Some oranges were in the basket. Five oranges were taken from the basket. Now there are three oranges. How many oranges were in the basket before some of the oranges were taken?",
+    "標答": "8"
+   },
+   {
+    "句": [
+     {
+      "原句": "Jake has six fewer peaches than Steven.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "Steven has 13 peaches.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     }
+    ],
+    "問句讀出": true,
+    "拒因": null,
+    "判": "對",
+    "答": "7",
+    "路由": "逐句多路",
+    "讀出行": [
+     "differ(jake, steven, peach, -6). \"Jake has six fewer peaches than Steven.\" #1",
+     "have(steven, peach, 13, start). \"Steven has 13 peaches.\" #2",
+     "ask(have(jake, peach, ?, now)). \"How many peaches does Jake have?\" #3"
+    ],
+    "題號": "asdiv-nluds-0017",
+    "題": "Jake has six fewer peaches than Steven. Steven has 13 peaches. How many peaches does Jake have?",
+    "標答": "7"
+   }
+  ],
+  "ASDiv 3-4年級": [
+   {
+    "句": [
+     {
+      "原句": "Annie is about to celebrate her birthday next week so her friends decided to throw her a surprise birthday party.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "Jessica, Annie's best friend, is hosting the party.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "She plans on making pizza for everyone.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "問句前段沒讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "asdiv-nluds-0206",
+    "題": "Annie is about to celebrate her birthday next week so her friends decided to throw her a surprise birthday party. Jessica, Annie's best friend, is hosting the party. She plans on making pizza for everyone. If she bought 15 pieces of pepperoni, 10 pieces of salami and 30 pieces of bacon as meat ingredients, how many pieces of meat did she buy in total?",
+    "標答": "55"
+   },
+   {
+    "句": [
+     {
+      "原句": "On the actual day of Annie's birthday, almost everyone in her class came to surprise her.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "Annie has 15 girl classmates, 20 boy classmates and 3 teachers in her class.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     }
+    ],
+    "問句讀出": true,
+    "拒因": null,
+    "判": "錯",
+    "答": "23",
+    "路由": "逐句多路",
+    "讀出行": [
+     "have(annie, girl classmate, 15, start). \"Annie has 15 girl classmates.\" #2",
+     "have(annie, boy, 20, start). \"Annie has 20 boy classmates.\" #3",
+     "have(annie, teacher, 3, start). \"Annie has 3 teachers in her class.\" #4",
+     "ask(quantity(?, person, \"How many people attended her birthday party ?\")). \"How many people attended her birthday party?\" #5"
+    ],
+    "題號": "asdiv-nluds-0210",
+    "題": "On the actual day of Annie's birthday, almost everyone in her class came to surprise her. If Annie has 15 girl classmates, 20 boy classmates and 3 teachers in her class, how many people attended her birthday party?",
+    "標答": "38"
+   },
+   {
+    "句": [
+     {
+      "原句": "It is Easter time and the kids in the neighborhood of Easterville are very excited about the annual Easter egg hunt.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "The parents have decided to hide the eggs in a lot of different places.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "They hid 55 eggs around the club house, 33 eggs around the village park and 22 eggs in the town hall garden.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 3 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "asdiv-nluds-0216",
+    "題": "It is Easter time and the kids in the neighborhood of Easterville are very excited about the annual Easter egg hunt. The parents have decided to hide the eggs in a lot of different places. They hid 55 eggs around the club house, 33 eggs around the village park and 22 eggs in the town hall garden. How many eggs were hidden in total?",
+    "標答": "110"
+   },
+   {
+    "句": [
+     {
+      "原句": "Joe, one of the best Easter egg hunters, found 12 eggs around the club house, 5 eggs around the park and 3 eggs in the town hall garden.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 1 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "asdiv-nluds-0217",
+    "題": "Joe, one of the best Easter egg hunters, found 12 eggs around the club house, 5 eggs around the park and 3 eggs in the town hall garden. How many eggs did Joe find?",
+    "標答": "20"
+   },
+   {
+    "句": [
+     {
+      "原句": "The twins Ellie and Amy were able to locate 10 eggs around the club house, 4 eggs in the town hall garden and 6 more around the park.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 1 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "asdiv-nluds-0218",
+    "題": "The twins Ellie and Amy were able to locate 10 eggs around the club house, 4 eggs in the town hall garden and 6 more around the park. How many eggs do they have in total?",
+    "標答": "20"
+   }
+  ],
+  "SVAMP": [
+   {
+    "句": [
+     {
+      "原句": "Paco had 41 cookies.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "He gave 9 cookies to his friend and ate 18 cookies.",
+      "判": "讀出",
+      "路": [
+       "份額"
+      ]
+     }
+    ],
+    "問句讀出": false,
+    "拒因": "問句：問句疑點：more沒對象",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [
+     "have(paco, cookie, 41, start). \"Paco had 41 cookies.\" #1",
+     "transfer(paco, friend, cookie, 9, -). \"He gave 9 cookies to his friend.\" #2",
+     "change(paco, cookie, -18, -). \"He ate 18 cookies.\" #3"
+    ],
+    "題號": "svamp-chal-8",
+    "題": "Paco had 41 cookies. He gave 9 cookies to his friend and ate 18 cookies. How many more cookies did he eat than those he gave to his friend?",
+    "標答": "9"
+   },
+   {
+    "句": [
+     {
+      "原句": "In a school there are 458 more girls than boys.",
+      "判": "沒讀出",
+      "路": []
+     },
+     {
+      "原句": "If there are 692 girls.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 1 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "svamp-chal-13",
+    "題": "In a school there are 458 more girls than boys. If there are 692 girls. How many pupils are there in that school?",
+    "標答": "926"
+   },
+   {
+    "句": [
+     {
+      "原句": "The bananas in Philip's collection are organized into groups of size 18.",
+      "判": "沒讀出",
+      "路": []
+     },
+     {
+      "原句": "If there are a total of 180 bananas in Philip's banana collection.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 1 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "svamp-chal-23",
+    "題": "The bananas in Philip's collection are organized into groups of size 18. If there are a total of 180 bananas in Philip's banana collection. How many groups are there?",
+    "標答": "10"
+   },
+   {
+    "句": [
+     {
+      "原句": "There were some birds sitting on the fence.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "4 more birds came to join them.",
+      "判": "沒讀出",
+      "路": []
+     },
+     {
+      "原句": "If there are a total of 5 birds on the fence now.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 2 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "svamp-chal-24",
+    "題": "There were some birds sitting on the fence. 4 more birds came to join them. If there are a total of 5 birds on the fence now. How many birds had been sitting on the fence at the start?",
+    "標答": "1"
+   },
+   {
+    "句": [
+     {
+      "原句": "Because of the decision Sofia asked the students to suggest specific types of food from a total of 66 choices.",
+      "判": "沒讀出",
+      "路": []
+     },
+     {
+      "原句": "If 450 students suggested adding mashed potatoes 38 suggested adding bacon to the menu and the rest did not participate.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 1 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "svamp-chal-27",
+    "題": "Because of the decision Sofia asked the students to suggest specific types of food from a total of 66 choices. If 450 students suggested adding mashed potatoes 38 suggested adding bacon to the menu and the rest did not participate. How many students participated in the suggestion of new food items?",
+    "標答": "488"
+   }
+  ],
+  "GSM8K 開發": [
+   {
+    "句": [
+     {
+      "原句": "Marcus has received a commission for as many paintings as possible.",
+      "判": "沒讀出",
+      "路": []
+     },
+     {
+      "原句": "Marcus plans out his drawings so that his client can receive some of the paintings as soon as possible but it is still going to take a long time.",
+      "判": "沒讀出",
+      "路": []
+     },
+     {
+      "原句": "On the first day, he paints 2 paintings.",
+      "判": "沒讀出",
+      "路": []
+     },
+     {
+      "原句": "He then paints every day and each day, he paints twice as many paintings as he painted the day before.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 1 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [
+     "times(marcus, marcus, painting, 2). \"He paints twice as many paintings as he painted the day before.\" #6"
+    ],
+    "題號": "train-1538",
+    "題": "Marcus has received a commission for as many paintings as possible. Marcus plans out his drawings so that his client can receive some of the paintings as soon as possible but it is still going to take a long time. On the first day, he paints 2 paintings. He then paints every day and each day, he paints twice as many paintings as he painted the day before. If he paints for 5 days, how many paintings will he have painted in total?",
+    "標答": "62"
+   },
+   {
+    "句": [
+     {
+      "原句": "Nala found 5 seashells at the beach.",
+      "判": "讀出",
+      "路": [
+       "場景"
+      ]
+     },
+     {
+      "原句": "The next day, she found another 7, and the following day, she found twice the number she got from the first two days.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "第 2 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [
+     "change(nala, seashell, 5, -). \"Nala found 5 seashells at the beach.\" #1"
+    ],
+    "題號": "train-1207",
+    "題": "Nala found 5 seashells at the beach. The next day, she found another 7, and the following day, she found twice the number she got from the first two days. How many seashells does Nala have?",
+    "標答": "36"
+   },
+   {
+    "句": [
+     {
+      "原句": "Malou got 91, 90, and 92 in her three quizzes.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": false,
+    "拒因": "第 1 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "train-1809",
+    "題": "Malou got 91, 90, and 92 in her three quizzes. What is her average score?",
+    "標答": "91"
+   },
+   {
+    "句": [
+     {
+      "原句": "Wilson decides to go sledding on some nearby hills.",
+      "判": "讀出",
+      "路": [
+       "構式"
+      ]
+     },
+     {
+      "原句": "On the 2 tall hills, he sleds down them 4 times each and on the 3 small hills, he sled down them half as often as he sleds down the tall hills.",
+      "判": "沒讀出",
+      "路": []
+     }
+    ],
+    "問句讀出": false,
+    "拒因": "第 2 句沒有一路讀出",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [],
+    "題號": "train-2428",
+    "題": "Wilson decides to go sledding on some nearby hills. On the 2 tall hills, he sleds down them 4 times each and on the 3 small hills, he sled down them half as often as he sleds down the tall hills. How many times did he sled down the hills?",
+    "標答": "14"
+   },
+   {
+    "句": [
+     {
+      "原句": "Sun City has 1000 more than twice as many people as Roseville City.",
+      "判": "讀出",
+      "路": [
+       "W109"
+      ]
+     },
+     {
+      "原句": "Roseville city has 500 less than thrice as many people as Willowdale city.",
+      "判": "讀出",
+      "路": [
+       "W109"
+      ]
+     }
+    ],
+    "問句讀出": true,
+    "拒因": "解題器：insufficient/underdetermined",
+    "判": "拒",
+    "答": null,
+    "路由": "拒（混合段不跑）",
+    "讀出行": [
+     "differ(sun city, times(?, roseville city, people, 2), people, 1000). \"Sun City has 1000 more than twice as many people as Roseville City.\" #1",
+     "differ(roseville city, times(?, willowdale city, people, 3), people, -500). \"Roseville city has 500 less than thrice as many people as Willowdale city.\" #2",
+     "have(city, person, 2000, start). \"If Willowdale city has 2000 people, how many people live in Sun City?\" #3",
+     "ask(have(sun city, person, ?, -)). \"If Willowdale city has 2000 people, how many people live in Sun City?\" #3"
+    ],
+    "題號": "train-2264",
+    "題": "Sun City has 1000 more than twice as many people as Roseville City. Roseville city has 500 less than thrice as many people as Willowdale city. If Willowdale city has 2000 people, how many people live in Sun City?",
+    "標答": "12000"
+   }
+  ]
+ }
+}

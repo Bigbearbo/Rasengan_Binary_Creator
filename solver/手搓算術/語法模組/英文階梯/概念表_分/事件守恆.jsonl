@@ -1,0 +1,49 @@
+{"詞": "運算·每·比·週期", "概念": "運算", "細類": "節點", "上位": ["運算·每·比"], "排除": ["per", "to every", "to each", "out of every", "in every"], "例外們": [], "槽位對應": {"公式": "贈數＝floor(買數÷N)×M；所求含贈＝買數＋贈數", "標記": "量·贈品"}, "條件": "週期條件（樹枝，掛在 運算·每·比）：同一句有 for every N X（買／付費的量）＋ 量·贈品 標記的 M X → 每滿 N 個送 M 個，不足一組不送。兩邊同物，所以不是比例分配而是整組計數（floor）", "例": "For every 3 notebooks a customer buys, the customer gets 1 additional notebook for free. Jack pays 42 dollars (7 each) → 6＋floor(6÷3)×1＝8", "積木": "事件所求守恆.週期條件", "來源": "GPT外測修正一任 12-09（#447；GPT 外測 3／5／6 題：買三送一、買四送二、買五送一）"}
+{"詞": "with every", "概念": "運算", "細類": "運算·每·比·週期", "條件": "只在週期贈送（同句有 量·贈品）用；不放進 運算·每·比 本幹（with every 一般不是比例）", "來源": "GPT外測修正一任 12-09"}
+{"詞": "量·贈品", "概念": "量", "細類": "節點", "上位": [], "排除": [], "例外們": [], "槽位對應": {"付費": "否"}, "條件": "贈品標記：修飾物品的交易屬性（不用付錢的那幾個），不是物品名詞", "例": "1 free apple／2 extra pencils for free／1 additional notebook", "來源": "GPT外測修正一任 12-09（#447；GPT：free、extra、additional 應修飾物品與交易屬性）"}
+{"詞": "free", "概念": "量", "細類": "量·贈品", "來源": "GPT外測修正一任 12-09"}
+{"詞": "for free", "概念": "量", "細類": "量·贈品", "來源": "GPT外測修正一任 12-09"}
+{"詞": "free of charge", "概念": "量", "細類": "量·贈品", "來源": "GPT外測修正一任 12-09"}
+{"詞": "at no cost", "概念": "量", "細類": "量·贈品", "來源": "GPT外測修正一任 12-09"}
+{"詞": "at no charge", "概念": "量", "細類": "量·贈品", "來源": "GPT外測修正一任 12-09"}
+{"詞": "extra", "概念": "量", "細類": "量·贈品", "來源": "GPT外測修正一任 12-09"}
+{"詞": "additional", "概念": "量", "細類": "量·贈品", "來源": "GPT外測修正一任 12-09"}
+{"詞": "bonus", "概念": "量", "細類": "量·贈品", "來源": "GPT外測修正一任 12-09"}
+{"詞": "complimentary", "概念": "量", "細類": "量·贈品", "來源": "GPT外測修正一任 12-09"}
+{"詞": "運算·條件·門檻", "概念": "運算", "細類": "節點", "上位": [], "排除": [], "例外們": [], "槽位對應": {"判斷量": "原始總價", "成立時": "支付減折扣", "不成立時": "不執行（已檢查未觸發，守恆時不算漏用）"}, "條件": "條件事件：if 總價 比較 門檻 → 才執行附帶事件（折扣）。說法的 槽位對應.比 是比較符號；先算判斷量再比，未觸發時折扣數算「已檢查」", "例": "A customer gets a discount of 10 dollars if the total price is at least 50 dollars. Susan buys 4 notebooks (12 each) → 48 < 50 未觸發 → 48", "積木": "事件所求守恆.條件事件", "來源": "GPT外測修正一任 12-09（#447；GPT 外測 7／8 題：滿額折扣成立／不成立）"}
+{"詞": "if the (?:total |whole |full )?(?:price|cost|bill|amount|purchase|order)(?: of (?:the|her|his|their|a|an) (?:purchase|order|items?))? (?:is|comes to|reaches|totals) (?:at least|no less than|not less than)", "概念": "運算", "細類": "運算·條件·門檻", "正規": true, "槽位對應": {"比": ">="}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "if the (?:total |whole |full )?(?:price|cost|bill|amount|purchase|order)(?: of (?:the|her|his|their|a|an) (?:purchase|order|items?))? (?:is|comes to|totals) (?:more than|over|greater than|above|higher than)", "概念": "運算", "細類": "運算·條件·門檻", "正規": true, "槽位對應": {"比": ">"}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "if (?:the customer|a customer|customers|someone|you|they|he|she) (?:spends?|pays?|buys?) (?:at least|no less than)", "概念": "運算", "細類": "運算·條件·門檻", "正規": true, "槽位對應": {"比": ">="}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "if (?:the customer|a customer|customers|someone|you|they|he|she) (?:spends?|pays?|buys?) (?:more than|over)", "概念": "運算", "細類": "運算·條件·門檻", "正規": true, "槽位對應": {"比": ">"}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "on (?:orders|purchases) of (?:at least|no less than)", "概念": "運算", "細類": "運算·條件·門檻", "正規": true, "槽位對應": {"比": ">="}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "on (?:orders|purchases) (?:of )?(?:over|more than|above)", "概念": "運算", "細類": "運算·條件·門檻", "正規": true, "槽位對應": {"比": ">"}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "移轉·逆·退款", "概念": "量", "細類": "節點", "上位": [], "排除": [], "例外們": [], "槽位對應": {"參照": "前一筆同物付款事件", "退款額": "參照付款 × 比例（full＝1、half＝1/2）；明寫 refund of N 就用 N"}, "條件": "逆事件：return(s) the X ＋ refund → 參照前面「buys the X for P」那一筆付款，退回 P×比例。沒有數字也算事件句：沒進帳就違反事件守恆", "例": "Jack has 100 dollars. He buys a toy for 45 dollars. He returns the toy and receives a full refund. Then he buys a book for 18 dollars. → 100−45＋45−18＝82", "積木": "事件所求守恆.逆事件", "來源": "GPT外測修正一任 12-09（#447；GPT 外測第 4 題：full refund 要回溯先前付款）"}
+{"詞": "full refund", "概念": "量", "細類": "移轉·逆·退款", "槽位對應": {"比例": "1"}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "complete refund", "概念": "量", "細類": "移轉·逆·退款", "槽位對應": {"比例": "1"}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "all (?:of )?(?:his|her|their|the) money back", "概念": "量", "細類": "移轉·逆·退款", "正規": true, "槽位對應": {"比例": "1"}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "(?:his|her|their|the) money back", "概念": "量", "細類": "移轉·逆·退款", "正規": true, "槽位對應": {"比例": "1"}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "half refund", "概念": "量", "細類": "移轉·逆·退款", "槽位對應": {"比例": "1/2"}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "refund", "概念": "量", "細類": "移轉·逆·退款", "槽位對應": {"比例": "?"}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "refunded", "概念": "量", "細類": "移轉·逆·退款", "槽位對應": {"比例": "?"}, "來源": "GPT外測修正一任 12-09"}
+{"詞": "移轉·方向待定·歸還", "概念": "量", "細類": "節點", "上位": [], "樹幹": "移轉·方向待定", "排除": [], "例外們": ["\\b(?:returned|given back|brought back|sent back) (?:to|from|by)\\b"], "槽位對應": {"方向": "?"}, "條件": "被動歸還沒寫去處（N X are returned／were brought back，沒有 to／from／by）：方向不確定 → 標「疑」，不准猜成持有者減少（樹枝掛 移轉·方向待定；上位不連，避免把整串方向待定動詞併進來）", "例": "If 12 more books are returned on Wednesday, how many books will the library have? → 讀成 −12＝疑", "積木": "事件所求守恆.事件守恆", "來源": "GPT外測修正一任 12-09（#447；GPT 外測第 2 題）"}
+{"詞": "(?:is|are|was|were|be|been|being|get|gets|got) (?:\\w+ )?(?:returned|given back|brought back|sent back)", "概念": "量", "細類": "移轉·方向待定·歸還", "正規": true, "來源": "GPT外測修正一任 12-09"}
+{"詞": "守恆·所求·餘數", "概念": "守恆", "細類": "節點", "上位": [], "排除": [], "例外們": [], "槽位對應": {"格": "餘數（0 ≤ 答 < 每份量）"}, "條件": "所求守恆：問句問分裝後剩下的（left over／left unpacked／not packed），題中有每份量 N（into each C／bags of N／N per C）→ 答案格是餘數，必須 0 ≤ 答 < N", "例": "53 pencils, 6 pencils into each box, how many are left over → 5（不是 53−6＝47）", "積木": "事件所求守恆.所求守恆", "來源": "GPT外測修正一任 12-09（#447；GPT 外測第 1、10 題）"}
+{"詞": "left over", "概念": "守恆", "細類": "守恆·所求·餘數", "來源": "GPT外測修正一任 12-09"}
+{"詞": "leftover", "概念": "守恆", "細類": "守恆·所求·餘數", "來源": "GPT外測修正一任 12-09"}
+{"詞": "left unpacked", "概念": "守恆", "細類": "守恆·所求·餘數", "來源": "GPT外測修正一任 12-09"}
+{"詞": "remain unpacked", "概念": "守恆", "細類": "守恆·所求·餘數", "來源": "GPT外測修正一任 12-09"}
+{"詞": "(?:are|is|were|was|will be) (?:not|n't) (?:packed|boxed|bagged|put in (?:a )?(?:box|bag)(?:es|s)?)", "概念": "守恆", "細類": "守恆·所求·餘數", "正規": true, "來源": "GPT外測修正一任 12-09"}
+{"詞": "守恆·每份量", "概念": "守恆", "細類": "節點", "上位": [], "排除": [], "例外們": [], "槽位對應": {}, "條件": "分裝的每份量 N（給 守恆·所求·餘數 用；捕捉群組 1＝N）", "來源": "GPT外測修正一任 12-09"}
+{"詞": "(\\d+) [a-z]+ (?:into|in|inside|to|per|for) (?:each|every|a|one) (?:box|bag|basket|pack|package|crate|carton|jar|bundle|row|group|team|tray|plate|bowl|cup|shelf|vase|envelope|container|case|bucket|bin|stack|pile)\\b", "概念": "守恆", "細類": "守恆·每份量", "正規": true, "來源": "GPT外測修正一任 12-09"}
+{"詞": "(?:into |in )?(?:boxes|bags|baskets|packs|packages|crates|cartons|jars|bundles|rows|groups|teams|trays|plates|bowls|cups|shelves|vases|envelopes|containers|cases|buckets|bins|stacks|piles) (?:of|with|holding|containing|that hold|that each hold) (\\d+)\\b", "概念": "守恆", "細類": "守恆·每份量", "正規": true, "來源": "GPT外測修正一任 12-09"}
+{"詞": "守恆·所求·含贈", "概念": "守恆", "細類": "節點", "上位": [], "排除": [], "例外們": ["\\bhow many (?:free|extra|additional|bonus)\\b", "\\bhow much\\b"], "槽位對應": {"格": "付費數＋贈品數"}, "條件": "所求守恆：問句問一共拿到／帶回家（in total／take home／receive／end up with），題中有 運算·每·比·週期 → 答案＝付費數＋贈品數，不是付費數", "例": "how many notebooks does he receive in total → 6＋2＝8", "積木": "事件所求守恆.所求守恆", "來源": "GPT外測修正一任 12-09（#447；GPT 外測第 3／5／6 題）"}
+{"詞": "in total", "概念": "守恆", "細類": "守恆·所求·含贈", "來源": "GPT外測修正一任 12-09"}
+{"詞": "altogether", "概念": "守恆", "細類": "守恆·所求·含贈", "來源": "GPT外測修正一任 12-09"}
+{"詞": "in all", "概念": "守恆", "細類": "守恆·所求·含贈", "來源": "GPT外測修正一任 12-09"}
+{"詞": "take home", "概念": "守恆", "細類": "守恆·所求·含贈", "詞類": "動詞", "來源": "GPT外測修正一任 12-09"}
+{"詞": "carry home", "概念": "守恆", "細類": "守恆·所求·含贈", "詞類": "動詞", "來源": "GPT外測修正一任 12-09"}
+{"詞": "bring home", "概念": "守恆", "細類": "守恆·所求·含贈", "詞類": "動詞", "來源": "GPT外測修正一任 12-09"}
+{"詞": "end up with", "概念": "守恆", "細類": "守恆·所求·含贈", "詞類": "動詞", "來源": "GPT外測修正一任 12-09"}
+{"詞": "receive", "概念": "守恆", "細類": "守恆·所求·含贈", "詞類": "動詞", "來源": "GPT外測修正一任 12-09"}
+{"詞": "get", "概念": "守恆", "細類": "守恆·所求·含贈", "詞類": "動詞", "來源": "GPT外測修正一任 12-09"}
+{"詞": "have", "概念": "守恆", "細類": "守恆·所求·含贈", "詞類": "動詞", "來源": "GPT外測修正一任 12-09"}

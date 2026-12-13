@@ -1,52 +1,506 @@
 {
  "_meta": {
   "說明": "常識預設：題目沒說時才用的預設（題內明說的一律優先）。每題都可呼叫 常識\\常識預設.py 的 套用(題目)，回這題用得到的預設；個別查用 預設(鍵)／關係(名)／屬性預設(物, 屬性)。用到預設的步驟要標【常識預設：鍵】。",
-  "依據": "使用者 12-03 09:55：「題目沒說，預設每題同分，這種預設也是常識的一部分，可能弄成一塊叫常識預設？每次呼叫」「考試＝題目集，通常滿分 100，這是考試跟題目之間的關係，寫好關係應該就可以了」「普通動物 4 隻腳，鳥類 2 隻腳，外部應該可以問動物的分類」",
-  "建立": "Claude子代理-A1線第三十一任 2026-12-03",
+  "依據": "",
+  "建立": "",
   "新增規則": "只收「題目沒說時大家都會這樣假設」的預設；有統一值的類別事實放 常識\\集合_事實.json，不放這裡。"
  },
  "預設": {
-  "每題同分": {"值": true, "說明": "考試、測驗沒說配分時，每題分數相同 → 得分比例＝答對題數÷總題數", "線索式": "\\b(quiz|test|exam|examination|assessment)\\b"},
-  "滿分": {"值": 100, "單位": "point", "說明": "考試沒說滿分時，滿分 100（百分制）", "線索式": "\\b(quiz|test|exam|examination|score|scored|grade)\\b"},
-  "買來是新的": {"值": true, "說明": "買來的東西是新的、完整的、可以用（沒說壞掉就不壞）", "線索式": "\\b(buy|buys|bought|purchase|purchased)\\b",
-   "二分值": [{"值": "new", "情境": ["buy", "purchase", "get", "order"]}, {"值": "good", "情境": ["buy", "purchase", "get", "order", "receive"]}],
-   "二分值說明": "讀英文線第十五任：二分屬性（知識庫\\二分屬性.json 只放值的兩邊）的預設值只寫在這裡；情境＝預設成立的動詞原形。英文讀解 _二分表 讀這兩處組起來。"},
-  "起始量為零": {"值": 0, "說明": "沒提到的起始量預設為 0 或空（使用者 12-03；例七 Roman 的錢）"},
-  "容器起始為空": {"值": 0, "說明": "容器沒說起始量時預設 empty（例九 Grace 的水池）", "線索式": "\\b(fill|fills|filling|filled|pool|tank|bucket|jar)\\b"}
+  "每題同分": {
+   "值": true,
+   "說明": "考試、測驗沒說配分時，每題分數相同 → 得分比例＝答對題數÷總題數",
+   "線索式": "\\b(quiz|test|exam|examination|assessment)\\b"
+  },
+  "滿分": {
+   "值": 100,
+   "單位": "point",
+   "說明": "考試沒說滿分時，滿分 100（百分制）",
+   "線索式": "\\b(quiz|test|exam|examination|score|scored|grade)\\b"
+  },
+  "買來是新的": {
+   "值": true,
+   "說明": "買來的東西是新的、完整的、可以用（沒說壞掉就不壞）",
+   "線索式": "\\b(buy|buys|bought|purchase|purchased)\\b",
+   "二分值": [
+    {
+     "值": "new",
+     "情境": [
+      "buy",
+      "purchase",
+      "get",
+      "order"
+     ]
+    },
+    {
+     "值": "good",
+     "情境": [
+      "buy",
+      "purchase",
+      "get",
+      "order",
+      "receive"
+     ]
+    }
+   ],
+   "二分值說明": "讀英文線第十五任：二分屬性（知識庫\\二分屬性.json 只放值的兩邊）的預設值只寫在這裡；情境＝預設成立的動詞原形。英文讀解 _二分表 讀這兩處組起來。"
+  },
+  "起始量為零": {
+   "值": 0,
+   "說明": "沒提到的起始量預設為 0 或空（；例七 Roman 的錢）"
+  },
+  "收方起始量為零": {
+   "值": 0,
+   "開": true,
+   "省略種類": "收方起始量",
+   "原句": "Sam has 32 toys. He gave 11 toys to his cousin. How many toys does his cousin have now?",
+   "說明": "守門改通報線第一任 12-07（、09:51 守門＋判斷題目沒錯＝確認）：收方只在別人 give 給他時出現、起點沒寫 → 起點 0，答收到的量（11）。起始量為零 的收方特例；原 A1七五 收方守門改只通報（②規範省略）。",
+   "只有一種讀法": "題目沒給收方任何起始資訊，也沒有「原本有一些」的字（more／already／some），沒有第二個可算的數；照使用者起始預設 0 只能得 11。"
+  },
+  "期換算因子": {
+   "開": true,
+   "省略種類": "期換算因子（題目沒寫 1 週幾天）",
+   "原句": "She earns $20 per day. How much does she earn per week?（讀英文五六回報 期錯配型）",
+   "值": {
+    "day/hour": 24,
+    "hour/minute": 60,
+    "minute/second": 60,
+    "week/day": 7,
+    "year/month": 12,
+    "year/week": 52,
+    "year/day": 365
+   },
+   "說明": "守門改通報線第一任 12-07（09:48 ②規範省略、09:51 直接登記）：題身率 per <期>、問句問另一個期，題目沒寫換算 → 用日曆定義的換算因子。只收定義固定的；月（30 天／4 週／4.33 週）長度不定不收。",
+   "只有一種讀法": "這些是日曆／時間單位的定義，沒有第二種值。限制：題目寫 weekday／work day／school day／Monday…（工作天）時不適用，照題目給的天數。"
+  },
+  "同工同酬": {
+   "值": "同一份工作每次（每小時）收費相同",
+   "開": true,
+   "省略種類": "費率（每次收費）",
+   "原句": "Zoe made a total of $8,000 cleaning pools and babysitting. She babysat Julie three times as often as she babysat Zachary. The number of times she babysat Zachary was 1/5 the number of times she babysat Chloe. If Zoe made $600 babysitting Zachary, how much did she earn from pool cleaning?（train-2750，標答 2600）",
+   "說明": "概念子檔線第十一任 12-07（核心詞層試拆第四輪 2750； 守門偵測到省略＋題目沒錯＋只有一種讀法＝確認，直接登記、預設開）：比較網算的是次數（times／hours），所求是錢；題目沒寫每次收費 → 同一份工作（同字根動詞 babysat↔babysitting）每次收費相同 → 錢＝次數×同一費率 → 錢的比＝次數的比。用法：事實表句型.讀同工表 把 比較(A, B, 次數, 倍 k) 寫成 比較(A, B, 錢, 倍 k)；開關 同工同酬（=0 關）。",
+   "只有一種讀法": "題目只給一個人的金額（$600）和次數比，沒給任何單價或「不同人收費不同」的線索；若費率不同，題目缺量、無解，所以唯一能算的讀法就是同一費率（標答 2600 也是這個讀法）。限制：題目明寫不同單價（charges $10 for Julie and $15 for Chloe）時題內值優先，不用預設；不同工作（babysitting vs cleaning pools）不同酬。"
+  },
+  "群組名合計": {
+   "值": "合計問句的群組名（the friends／the kids…）＝前文做同一事件的所有人",
+   "開": true,
+   "省略種類": "集合指涉（群組成員）",
+   "原句": "Tabitha and her friends were excited to go to the Christmas parade … Tabitha caught 22 pieces of candy. Stan caught 13 pieces. Julie caught half the amount of candy as Tabitha caught and Carlos caught twice as much candy as Stan. How many pieces in total did the friends catch?（train-812，標答 72；量詞歸名另救 train-7399 How many pieces of fruit 標答 28）",
+   "說明": "概念子檔線第十二任 12-07（核心詞層試拆第五輪 812； 守門偵測到省略＋題目沒錯＋只有一種讀法＝確認，直接登記、預設開）：問句主詞是群組名、問合計 → 群組＝陳述裡「Name 〈同一動詞〉」的所有人（動詞比原形：caught↔catch），含開頭帶隊的 Tabitha；沒做這件事的人（Julie bought…）不算進群組。用法：英文樣板_A1四十七._群組名成員（關係網通用 人模式合計）；同開關另收量詞歸名：N pieces of X＝X 以塊計數，後文裸 N pieces／問 how many pieces 指回同一個 X（裸數單位 07:06 的延伸）。開關 群組名合計（=0 關）。",
+   "只有一種讀法": "題目問的是「接到糖果的人共接到多少」，前文每個被點名的人都做了 caught，沒有任何人被排除的線索；若 the friends 不含 Tabitha，題目要另說明，否則就是把同一事件的參與者拆開，不合一般讀法（標答 72 也是含她的讀法）。限制：問句點名人（Theo and Priya）照點名；陳述裡沒做同一動詞的人不算；問 they 不走本預設（照舊合計）。"
+  },
+  "容器起始為空": {
+   "值": 0,
+   "說明": "容器沒說起始量時預設 empty（例九 Grace 的水池）",
+   "線索式": "\\b(fill|fills|filling|filled|pool|tank|bucket|jar)\\b"
+  },
+  "裸數單位": {
+   "值": "個體",
+   "說明": "＋07:08「我的概念不是對應支，而是對應鉛筆，鉛筆再去對應基本單位詞“支”」：裸數（數字後沒寫量詞）掛在名詞本身＝量（主體, 什麼=鉛筆, 值=9, 單位=個體, 時點）；不繼承前面出現過的量詞（dozen、pack、box…）。dozen／pack 是換算，換算後仍是鉛筆的個體數（9 dozen＝108 個體）；量詞每單位件數見 量詞（null＝題目要另給，沒給＝缺量）。基本單位詞（支／顆／公升）是名詞的屬性，見 屬性預設.基本單位詞，不寫進事實。不可數名詞沒有個體：基本單位＝度量單位，題目沒寫單位 → 拒答。讀法 常識預設.裸數單位(數, 後字)／常識預設.基本單位詞(名詞)。",
+   "量詞": {
+    "dozen": 12,
+    "dozens": 12,
+    "score": 20,
+    "pair": 2,
+    "pairs": 2,
+    "gross": 144,
+    "pack": null,
+    "packs": null,
+    "box": null,
+    "boxes": null,
+    "bag": null,
+    "bags": null,
+    "case": null,
+    "cases": null,
+    "carton": null,
+    "cartons": null,
+    "bundle": null,
+    "bundles": null
+   }
+  },
+  "K倍多於": {
+   "值": "×K",
+   "開": true,
+   "省略種類": "倍數比較的基準（K times more than 是乘 K 還是乘 K+1）",
+   "原句": "it sold for $1000 less than five times more than he had made on his previous painting. If he received $44,000 … how much … previous painting?（train-3311，標答 9000＝(44000+1000)÷5）",
+   "說明": "讀英文架構線第七任 12-07 登記（第六任 faa8ad8bd 英文讀解_事件句正規._比較逆求 已照這條算）：five times more than X＝5×X，不是 X＋5X。依據： 裁定 train-321「用常用讀法…10 times more than＝10 倍」；12-05 00:22「N times more than 預設 ×N，×(N+1) 也收」；GSM8K／ASDiv 標答一律 ×K（train-3311、train-321、asdiv-nluds-0397、0398）。×(K+1) 的題照 標答修正.jsonl 列爭議（兩值都收），主答一律 ×K。",
+   "只有一種讀法": "口語與教科書題庫一致當 ×K；×(K+1) 是字面算術讀法，使用者已裁定只當爭議的可接受值、不當主答。",
+   "例": [
+    "five times more than 9000 → 45000",
+    "10 times more money than Fred (1000) → 10000",
+    "4 times more flying robots than Tom (3) → 12"
+   ]
+  }
  },
  "詞常識": {
-  "_說明": "A1 第三十四任（主 agent：說法表只留一份，常識列不屬於說法表）：從 說法表_A1三十三.jsonl 搬來的常識列。鍵＝「類:英文詞」。讀法 常識預設.詞常識(鍵)。",
-  "事件名:eat": {"值": "meal", "說明": "吃一次＝一餐（eat N times a day → meal/day）", "例": "They each eat 3 times a day"},
-  "人數:parents": {"值": 2, "說明": "parents＝2 人", "例": "Tom invites his parents and 3 siblings"},
-  "人數:grandparents": {"值": 4, "說明": "grandparents＝4 人（雙方祖父母）", "例": "invites his grandparents"}
+  "_說明": "A1 第三十四任（說法表只留一份，常識列不屬於說法表）：從 說法表_A1三十三.jsonl 搬來的常識列。鍵＝「類:英文詞」。讀法 常識預設.詞常識(鍵)。",
+  "事件名:eat": {
+   "值": "meal",
+   "說明": "吃一次＝一餐（eat N times a day → meal/day）",
+   "例": "They each eat 3 times a day"
+  },
+  "人數:parents": {
+   "值": 2,
+   "說明": "parents＝2 人",
+   "例": "Tom invites his parents and 3 siblings"
+  },
+  "人數:grandparents": {
+   "值": 4,
+   "說明": "grandparents＝4 人（雙方祖父母）",
+   "例": "invites his grandparents"
+  }
  },
  "屬性預設": {
-  "腳數": {"類": "animal", "值": 4, "說明": "普通動物 4 隻腳。只在 集合.屬性 查不到統一值（animal 層 值 null）時才用；鳥類 2、昆蟲 6 等有值的子類由 集合 繼承先答，這裡不覆蓋。"}
+  "名詞屬性": {
+   "類": null,
+   "值": null,
+   "說明": "#423 概念子檔線第四任（＋07:10「可否數，可否切」，03:06 題註 可數／不可數／可分割）：名詞 → 三欄 [可數, 可切, 基本單位詞, 切開後(可省)]。名詞的屬性，不寫進事實行；因果模擬讀 名 行沒寫標籤時照這三欄守門：可數且不可切 → 值要整數（2.5 個人拒）；可切 → 允許分數；不可數 → 沒有個體，基本單位是度量單位，題目沒寫單位（名 行沒有 單位=…）就拒。查不到 → 未知，不猜（不加守門）。讀法 常識預設.名詞屬性(名詞)／基本單位詞(名詞)。",
+   "表": {
+    "pencil": [
+     true,
+     false,
+     "支"
+    ],
+    "pen": [
+     true,
+     false,
+     "支"
+    ],
+    "apple": [
+     true,
+     true,
+     "顆",
+     "片"
+    ],
+    "orange": [
+     true,
+     true,
+     "顆",
+     "片"
+    ],
+    "egg": [
+     true,
+     false,
+     "顆"
+    ],
+    "marble": [
+     true,
+     false,
+     "顆"
+    ],
+    "book": [
+     true,
+     false,
+     "本"
+    ],
+    "notebook": [
+     true,
+     false,
+     "本"
+    ],
+    "sticker": [
+     true,
+     false,
+     "張"
+    ],
+    "card": [
+     true,
+     false,
+     "張"
+    ],
+    "flower": [
+     true,
+     false,
+     "朵"
+    ],
+    "car": [
+     true,
+     false,
+     "輛"
+    ],
+    "person": [
+     true,
+     false,
+     "個人"
+    ],
+    "people": [
+     true,
+     false,
+     "個人"
+    ],
+    "student": [
+     true,
+     false,
+     "個人"
+    ],
+    "child": [
+     true,
+     false,
+     "個人"
+    ],
+    "children": [
+     true,
+     false,
+     "個人"
+    ],
+    "friend": [
+     true,
+     false,
+     "個人"
+    ],
+    "worker": [
+     true,
+     false,
+     "個人"
+    ],
+    "dog": [
+     true,
+     false,
+     "隻"
+    ],
+    "cat": [
+     true,
+     false,
+     "隻"
+    ],
+    "fish": [
+     true,
+     false,
+     "條"
+    ],
+    "goldfish": [
+     true,
+     false,
+     "條"
+    ],
+    "pizza": [
+     true,
+     true,
+     "個",
+     "片"
+    ],
+    "pie": [
+     true,
+     true,
+     "個",
+     "片"
+    ],
+    "cake": [
+     true,
+     true,
+     "個",
+     "片"
+    ],
+    "bread": [
+     true,
+     true,
+     "條",
+     "片"
+    ],
+    "cookie": [
+     true,
+     true,
+     "片",
+     "塊"
+    ],
+    "sandwich": [
+     true,
+     true,
+     "個",
+     "半"
+    ],
+    "water": [
+     false,
+     true,
+     "公升"
+    ],
+    "milk": [
+     false,
+     true,
+     "公升"
+    ],
+    "juice": [
+     false,
+     true,
+     "公升"
+    ],
+    "paint": [
+     false,
+     true,
+     "公升"
+    ],
+    "sand": [
+     false,
+     true,
+     "公斤"
+    ],
+    "flour": [
+     false,
+     true,
+     "公斤"
+    ],
+    "rice": [
+     false,
+     true,
+     "公斤"
+    ],
+    "sugar": [
+     false,
+     true,
+     "公斤"
+    ]
+   }
+  },
+  "可切條件": {
+   "類": null,
+   "值": null,
+   "說明": "#423 概念子檔線第十任（）：可切＝預設值＋題目條件覆寫。虛擬概念：只有 常識預設.可切判定(名詞, 題文) 讀這區，還沒接進解題（名詞屬性 表、名詞標、因果模擬守門都不讀這區；分不完照 12-03 捨去）。預設 先查本區 預設表，再查 名詞屬性 表 的可切欄；覆寫依據三類：工具（knife…）、切的動作（cut／slice／halves…）、型態改變（juice／puree…）。",
+   "預設表": {
+    "kiwi": false,
+    "banana": false,
+    "grape": false,
+    "strawberry": false,
+    "cherry": false,
+    "plum": false,
+    "peach": false,
+    "pear": false,
+    "mango": false,
+    "lemon": false
+   },
+   "覆寫": {
+    "工具": [
+     "knife",
+     "knives",
+     "cutter",
+     "slicer",
+     "scissors",
+     "blender",
+     "juicer",
+     "grater",
+     "peeler"
+    ],
+    "切的動作": [
+     "cut",
+     "cuts",
+     "cutting",
+     "slice",
+     "slices",
+     "sliced",
+     "slicing",
+     "chop",
+     "chops",
+     "chopped",
+     "dice",
+     "diced",
+     "halve",
+     "halves",
+     "halved",
+     "quartered",
+     "into pieces",
+     "in half",
+     "into halves",
+     "into quarters"
+    ],
+    "型態改變": [
+     "juice",
+     "juiced",
+     "puree",
+     "pureed",
+     "mash",
+     "mashed",
+     "smoothie",
+     "jam",
+     "blend",
+     "blended"
+    ]
+   }
+  },
+  "腳數": {
+   "類": "animal",
+   "值": 4,
+   "說明": "普通動物 4 隻腳。只在 集合.屬性 查不到統一值（animal 層 值 null）時才用；鳥類 2、昆蟲 6 等有值的子類由 集合 繼承先答，這裡不覆蓋。"
+  }
  },
  "關係": {
   "考試": {
    "說明": "考試＝題目的集合；每題分數＝滿分÷題數（每題同分）；對的比例＝對題數÷總題數；錯的比例＝1−對的比例。題目給的百分比預設是『對的比例』（得分）。",
-   "考試詞": ["quiz", "test", "exam", "examination", "assessment"],
-   "成員詞": ["item", "question", "problem", "part"],
-   "對詞": ["correct", "correctly", "right", "rightly"],
-   "錯詞": ["mistake", "error", "wrong", "incorrect", "incorrectly", "miss", "missed", "fail", "failed", "wrongly"],
-   "得分動詞": ["obtained", "scored", "got", "gets", "scores", "received", "earned", "answered", "made"],
+   "考試詞": [
+    "quiz",
+    "test",
+    "exam",
+    "examination",
+    "assessment"
+   ],
+   "成員詞": [
+    "item",
+    "question",
+    "problem",
+    "part"
+   ],
+   "對詞": [
+    "correct",
+    "correctly",
+    "right",
+    "rightly"
+   ],
+   "錯詞": [
+    "mistake",
+    "error",
+    "wrong",
+    "incorrect",
+    "incorrectly",
+    "miss",
+    "missed",
+    "fail",
+    "failed",
+    "wrongly"
+   ],
+   "得分動詞": [
+    "obtained",
+    "scored",
+    "got",
+    "gets",
+    "scores",
+    "received",
+    "earned",
+    "answered",
+    "made"
+   ],
    "百分比預設指": "對的比例",
-   "式": {"對的比例": "對題數/總題數", "錯的比例": "1-對的比例", "每題分數": "滿分/總題數"}
+   "式": {
+    "對的比例": "對題數/總題數",
+    "錯的比例": "1-對的比例",
+    "每題分數": "滿分/總題數"
+   }
   },
   "利潤": {
-   "說明": "A1 第三十五任（主 agent 12-03 :47 train-715）：profit＝收入−成本；每件利潤＝售價−每件成本；總利潤＝每件利潤×件數。",
-   "利潤詞": ["profit", "net profit"],
-   "式": {"利潤": "收入-成本", "每件利潤": "售價-每件成本", "總利潤": "每件利潤*件數"}
+   "說明": "A1 第三十五任（ :47 train-715）：profit＝收入−成本；每件利潤＝售價−每件成本；總利潤＝每件利潤×件數。",
+   "利潤詞": [
+    "profit",
+    "net profit"
+   ],
+   "式": {
+    "利潤": "收入-成本",
+    "每件利潤": "售價-每件成本",
+    "總利潤": "每件利潤*件數"
+   }
   },
   "週期": {
-   "說明": "A1 第三十五任（主 agent 12-03 :47 train-2798；使用者 09:32 速率＝隨時間重複發生的事件）：every other day＝週期 2 天、每期 1 次；期間 D 天內發生 D÷週期 次（整除才答）。",
-   "週期詞": {"every day": 1, "every other day": 2, "every second day": 2, "every third day": 3, "every fourth day": 4,
-            "every other week": 2, "every week": 1}
+   "說明": "A1 第三十五任（ :47 train-2798； 速率＝隨時間重複發生的事件）：every other day＝週期 2 天、每期 1 次；期間 D 天內發生 D÷週期 次（整除才答）。",
+   "週期詞": {
+    "every day": 1,
+    "every other day": 2,
+    "every second day": 2,
+    "every third day": 3,
+    "every fourth day": 4,
+    "every other week": 2,
+    "every week": 1
+   }
   },
   "加薪": {
    "說明": "A1 第三十五任（train-2798）：a P% raise from (his) former $W → 新量＝舊量×(1＋P%)；加的基準是 former（舊量）。",
-   "式": {"新量": "舊量*(1+P)"}
+   "式": {
+    "新量": "舊量*(1+P)"
+   }
   }
  }
 }

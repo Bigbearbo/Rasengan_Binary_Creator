@@ -1,0 +1,926 @@
+[
+ {
+  "題號": "gpt1207a-012",
+  "題": "A rooftop garden has 64 lettuce plants. It has 21 fewer pepper plants than lettuce plants. How many pepper plants does it have?",
+  "主源": "A1吐表:差比較·兩數比較句",
+  "主表": "# 來源：A1吐表:差比較·兩數比較句（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 比較句主詞 ; 人\n名 人2 = lettuce plants ; 人\n名 物1 = 件 ; 可數 不可分\nt0 量(人2, 物1, 64)\nt0 比較(人2.物1@t0, 人1.物1@t0, 量, 差 21)\n問 人1.物1@t0\n",
+  "樹表": "名 處1 = rooftop garden ; 位置\n名 物2 = lettuce plant ; 可數 不可分\n名 物3 = pepper plant ; 可數 不可分\nt0 量(處1, 物2, x1=64)\nt0 比較(處1.物2, 處1.物3, 物3, 差 x2=21)\n問 處1.物3 @ t0"
+ },
+ {
+  "題號": "gpt1207a-029",
+  "題": "A laminator seals 156 cards in 12 minutes at a constant rate. How many cards does it seal per minute?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：card/minute\n量 q1 = 156 ; 156 card\n量 q2 = 12 ; 12 minute\n問 q1 / ( q2 )\n",
+  "樹表": "名 處1 = mover ; 位置\n名 物2 = amount ; 可數 不可分\n名 物3 = time ; 可數 不可分\n名 物4 = rate ; 可數 不可分\n量 y3 = ?\nt0 比較(x1=156, y3, 物2, 倍 x2=12)\n問 y3"
+ },
+ {
+  "題號": "gpt1207b-011",
+  "題": "Runa picked 51 plums. Dario picked 18 fewer plums than Runa. How many plums did Dario pick?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Runa ; 人\n名 人2 = Dario ; 人\n名 物1 = plum ; 可數 不可分\nt0 量(人1, 物1, 51)\nt0 比較(人2, 人1, 物1, 差 -18)\n問 人2.物1\n",
+  "樹表": "名 人1 = runa ; 人\n名 物2 = plum ; 可數 不可分\n名 人3 = dario ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=51)\n量 y2 = ?\nt2 比較(x1, y2, 物2, 差 x3=18)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt1207b-016",
+  "題": "A greenhouse has 84 seedlings. Exactly 25 percent of them are basil. How many seedlings are basil?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = seedling ; 可數 不可分\n名 物2 = basil ; 可數 不可分\nt0 量(人1, 物1, 84)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = greenhouse ; 位置\n名 物2 = seedling ; 可數 不可分\nt0 量(處1, 物2, x1=84)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=1/4)\n問 y2"
+ },
+ {
+  "題號": "gpt1207c-010",
+  "題": "Faye puts 108 seed packets into 12 baskets, with the same number in every basket and none left over. How many packets are in each basket?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：packet/basket\n量 q1 = 108 ; 108 packet\n量 q2 = 12 ; 12 basket\n問 q1 / ( q2 )\n",
+  "樹表": "名 物1 = seed packet ; 可數 不可分\n量 x1 = 108\n量 y2 = ?\nt0 比較(x1, y2, 物1, 倍 x3=12)\n問 y2"
+ },
+ {
+  "題號": "gpt1207c-012",
+  "題": "Alden collected 67 pinecones. Suki collected 23 fewer pinecones than Alden. How many pinecones did Suki collect?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Alden ; 人\n名 人2 = Suki ; 人\n名 物1 = pinecone ; 可數 不可分\nt0 量(人1, 物1, 67)\nt0 比較(人2, 人1, 物1, 差 -23)\n問 人2.物1\n",
+  "樹表": "名 人1 = alden ; 人\n名 物2 = pinecone ; 可數 不可分\n名 人3 = suki ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=67)\n量 y2 = ?\nt2 比較(x1, y2, 物2, 差 x3=23)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt1207c-014",
+  "題": "The east garden has 95 tulips, and the west garden has 61 tulips. How many more tulips does the east garden have than the west garden?",
+  "主源": "A1吐表:差比較·兩數比差",
+  "主表": "# 來源：A1吐表:差比較·兩數比差（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = 甲量 ; 可數 不可分\n名 物2 = 乙量 ; 可數 不可分\nt0 量(人1, 物1, 95)\nt0 量(人1, 物2, 61)\n問 人1.物1@t0 - 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt1207c-017",
+  "題": "A school survey received 65 responses. Exactly 40 percent of the responses picked the aquarium from a list of field trip choices. How many responses picked the aquarium?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = response ; 可數 不可分\n名 物2 = of the responses picked the aquarium from a list of field trip choices ; 可數 不可分\nt0 量(人1, 物1, 65)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 2/5)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt1207d-014",
+  "題": "Lumi has 24 clay charms. Ivo has 7 fewer clay charms than Lumi, and Tessa has twice as many as Ivo. How many clay charms does Tessa have?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Lumi ; 人\n名 人2 = Ivo ; 人\n名 人3 = Tessa ; 人\n名 物1 = clay ; 可數 不可分\nt0 量(人1, 物1, 24)\nt0 比較(人2, 人1, 物1, 差 -7)\nt0 比較(人3, 人2, 物1, 倍 2)\n問 人3.物1\n",
+  "樹表": "名 人1 = lumi ; 人\n名 物2 = clay charm ; 可數 不可分\n名 人3 = ivo ; 人\n名 人4 = tessa ; 人\nt0 量(人1, 物2, x1=24)\nt0 比較(人1, 人3, 物2, 差 x2=7)\nt0 比較(人4, 人3, 物2, 倍 x3=2)\n問 人4.物2 @ t0"
+ },
+ {
+  "題號": "gpt1207d-029",
+  "題": "Suri cycles 36 kilometers at a steady speed of 12 kilometers per hour. She does not stop along the way. How many hours does the ride take?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 12 ; kilometer^1 hour^-1\n名 人1 = 帳主 ; 人\n名 物1 = kilometer ; 可分\nt0 量(人1, 物1, 36)\n問 人1.物1@t0 / q1\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt1207e-007",
+  "題": "Safiya sets up 9 tables. She puts 3 trays on each table and 4 clay charms on each tray. How many clay charms does she put out altogether?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：charm\n量 q1 = 9 ; 9 table\n量 q2 = 3 ; 3 tray\n量 q3 = 4 ; 4 charm\n問 q1 * q2 * q3\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt1207e-014",
+  "題": "Veda made 16 leaf prints. Jori made 3 times as many leaf prints as Veda. Cato made 11 fewer leaf prints than Jori. How many leaf prints did Cato make?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Veda ; 人\n名 人2 = Jori ; 人\n名 人3 = Cato ; 人\n名 物1 = leaf ; 可數 不可分\nt0 量(人1, 物1, 16)\nt0 比較(人2, 人1, 物1, 倍 3)\nt0 比較(人3, 人2, 物1, 差 -11)\n問 人3.物1\n",
+  "樹表": "名 人1 = veda ; 人\n名 物2 = leaf print ; 可數 不可分\n名 人3 = jori ; 人\n名 人4 = cato ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人4, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=16)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 倍 x3=3)\nt2 移轉(外 -> 人3, 物2, y2)\n量 y4 = ?\nt3 比較(y2, y4, 物2, 差 x5=11)\nt3 移轉(外 -> 人4, 物2, y4)\n問 人4.物2 @ t3"
+ },
+ {
+  "題號": "gpt1207e-015",
+  "題": "Leena has 68 fabric squares. Exactly one-fourth of them are teal. How many teal fabric squares does she have?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = fabric ; 可數 不可分\n名 物2 = teal ; 可數 不可分\nt0 量(人1, 物1, 68)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 人1 = leena ; 人\n名 物2 = fabric square ; 可數 不可分\nt0 量(人1, 物2, x1=68)\n量 y2 = ?\nt0 比較(y2, 人1.物2@t0, 物2, 倍 x3=1/4)\n問 y2"
+ },
+ {
+  "題號": "gpt1207e-029",
+  "題": "Mei walks 42 meters each minute at a steady pace. How many minutes does she take to walk 294 meters?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 42 ; meter^1 minute^-1\n名 人1 = 帳主 ; 人\n名 物1 = meter ; 可分\nt0 量(人1, 物1, 294)\n問 人1.物1@t0 / q1\n",
+  "樹表": "名 處1 = mover ; 位置\n名 物2 = amount ; 可數 不可分\n名 物3 = time ; 可數 不可分\n名 物4 = rate ; 可數 不可分\n量 x1 = 42\n量 y2 = ?\nt0 比較(x3=294, x1, 物2, 倍 y2)\n問 y2"
+ },
+ {
+  "題號": "gpt監1207-01-006",
+  "題": "Perrin collected 63 acorns for a craft project. Zadie collected 19 fewer acorns than Perrin. How many acorns did Zadie collect?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Perrin ; 人\n名 人2 = Zadie ; 人\n名 物1 = acorn ; 可數 不可分\nt0 量(人1, 物1, 63)\nt0 比較(人2, 人1, 物1, 差 -19)\n問 人2.物1\n",
+  "樹表": "名 人1 = perrin ; 人\n名 物2 = acorn ; 可數 不可分\n名 人3 = zadie ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=63)\n量 y2 = ?\nt2 比較(x1, y2, 物2, 差 x3=19)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1207-04-004",
+  "題": "Mira made 36 paper lanterns. Kellan made 11 more paper lanterns than Mira. How many paper lanterns did Kellan make?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Mira ; 人\n名 人2 = Kellan ; 人\n名 物1 = paper ; 可數 不可分\nt0 量(人1, 物1, 36)\nt0 比較(人2, 人1, 物1, 差 11)\n問 人2.物1\n",
+  "樹表": "名 人1 = mira ; 人\n名 物2 = paper lantern ; 可數 不可分\n名 人3 = kellan ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=36)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=11)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1207-04-005",
+  "題": "A choir has 35 members. Exactly 2/5 of the members wear green scarves at a concert. How many members wear green scarves?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = member ; 可數 不可分\n名 物2 = of the members wear green scarves at a concert ; 可數 不可分\nt0 量(人1, 物1, 35)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 2/5)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = choir ; 位置\n名 物2 = member ; 可數 不可分\nt0 量(處1, 物2, x1=35)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=2/5)\n問 y2"
+ },
+ {
+  "題號": "gpt監1207-04-015",
+  "題": "Pavel has 58 smooth stones. Zuri has 19 fewer smooth stones than Pavel. How many smooth stones does Zuri have?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Pavel ; 人\n名 人2 = Zuri ; 人\n名 物1 = smooth ; 可數 不可分\nt0 量(人1, 物1, 58)\nt0 比較(人2, 人1, 物1, 差 -19)\n問 人2.物1\n",
+  "樹表": "名 人1 = pavel ; 人\n名 物2 = smooth stone ; 可數 不可分\n名 人3 = zuri ; 人\nt0 量(人1, 物2, x1=58)\nt0 比較(人1, 人3, 物2, 差 x2=19)\n問 人3.物2 @ t0"
+ },
+ {
+  "題號": "gpt監1207-05-009",
+  "題": "Noemi places 84 ceramic tiles into 7 bins, with the same number in each bin and none left over. How many tiles does she put in each bin?",
+  "主源": "A1吐表:總量分配·分裝帳",
+  "主表": "# 來源：A1吐表:總量分配·分裝帳（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 物1 = 件 ; 可數 不可分\n名 人1 = 帳主 ; 人\n量 k1 = 7 ; 份數\nt0 量(人1, 物1, 84)\n問 人1.物1@t0 / k1\n",
+  "樹表": "名 物1 = ceramic tile ; 可數 不可分\n量 x1 = 84\n量 y2 = ?\nt0 比較(x1, y2, 物1, 倍 x3=7)\n問 y2"
+ },
+ {
+  "題號": "gpt監1207-05-011",
+  "題": "Juniper counted 38 maple leaves. She counted 14 more maple leaves than linden leaves. How many linden leaves did she count?",
+  "主源": "A1吐表:差比較·兩數比較句",
+  "主表": "# 來源：A1吐表:差比較·兩數比較句（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 比較句主詞 ; 人\n名 人2 = linden leaves ; 人\n名 物1 = 件 ; 可數 不可分\nt0 量(人1, 物1, 38)\nt0 比較(人1.物1@t0, 人2.物1@t0, 量, 差 14)\n問 人2.物1@t0\n",
+  "樹表": "名 人1 = juniper ; 人\n名 物2 = maple leaf ; 可數 不可分\n名 物3 = count maple leaf ; 可數 不可分\n名 物4 = linden leaf ; 可數 不可分\n名 物5 = count linden leaf ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=38)\n量 y2 = ?\nt0 量(人1, 物5, y2)\nt1 比較(人1.物3, 人1.物5, 物5, 差 x3=14)\n問 人1.物5 @ t1"
+ },
+ {
+  "題號": "gpt監1208-01-008",
+  "題": "A maker packs 11 wooden wheels in each pouch and 4 pouches in each carton. Umair ships 3 full cartons. How many wooden wheels does he ship?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：wheel\n量 q1 = 11 ; 11 wheel\n量 q2 = 4 ; 4 pouch\n量 q3 = 3 ; 3 carton\n問 q1 * q2 * q3\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-01-020",
+  "題": "Sorin printed 84 bookmarks. Of those bookmarks, 25 percent had a picture of a fern. How many did not have a picture of a fern?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = bookmark ; 可數 不可分\n名 物2 = had a picture of a fern ; 可數 不可分\nt0 量(人1, 物1, 84)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物1@t0 - 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-01-031",
+  "題": "A pump moves 156 liters of water in 12 minutes at a constant rate. How many liters does it move per minute?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：liter/minute\n量 q1 = 156 ; 156 liter\n量 q2 = 12 ; 12 minute\n問 q1 / ( q2 )\n",
+  "樹表": "名 處1 = mover ; 位置\n名 物2 = amount ; 可數 不可分\n名 物3 = time ; 可數 不可分\n名 物4 = rate ; 可數 不可分\n量 y3 = ?\nt0 比較(x1=156, y3, 物2, 倍 x2=12)\n問 y3"
+ },
+ {
+  "題號": "gpt監1208-02-005",
+  "題": "Liora sets out 8 trays of seedlings. Each tray holds 14 seedlings. How many seedlings does she set out?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 14 ; seedling^1 tray^-1\n名 人1 = 帳主 ; 人\n名 物1 = tray ; 可分\nt0 量(人1, 物1, 8)\n問 q1 * 人1.物1@t0\n",
+  "樹表": "名 人1 = liora ; 人\n名 物2 = tray ; 可數 不可分\n名 物3 = set tray ; 可數 不可分\n名 物4 = seedling ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=8)\nt2 重複(人1.物3@t1, 移轉(外 -> 人1, 物4, x2=14))\n問 人1.物4 @ t2"
+ },
+ {
+  "題號": "gpt監1208-02-017",
+  "題": "A drawer holds 44 envelopes. Exactly 3/11 of them are blue. How many envelopes are blue?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = envelope ; 可數 不可分\n名 物2 = blue ; 可數 不可分\nt0 量(人1, 物1, 44)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 3/11)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = drawer ; 位置\n名 物2 = envelope ; 可數 不可分\nt0 量(處1, 物2, x1=44)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=3/11)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-02-018",
+  "題": "A garden shop has 140 flowerpots. Exactly 20 percent of them are green. How many flowerpots are not green?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = flowerpot ; 可數 不可分\n名 物2 = green ; 可數 不可分\nt0 量(人1, 物1, 140)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/5)   # 關=部分\n問 人1.物1@t0 - 人1.物2@t0\n",
+  "樹表": "名 處1 = garden shop ; 位置\n名 物2 = flowerpot ; 可數 不可分\nt0 量(處1, 物2, x1=140)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=1/5)\n量 y4 = ?\nt0 比較(處1.物2@t0, y4, 物2, 差 y2)\n問 y4"
+ },
+ {
+  "題號": "gpt監1208-03-017",
+  "題": "Soren shares 78 glass tiles equally among 6 craft teams, with none left over. How many tiles does each team receive?",
+  "主源": "A1吐表:總量分配·分裝帳",
+  "主表": "# 來源：A1吐表:總量分配·分裝帳（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 物1 = 件 ; 可數 不可分\n名 人1 = 帳主 ; 人\n量 k1 = 6 ; 份數\nt0 量(人1, 物1, 78)\n問 人1.物1@t0 / k1\n",
+  "樹表": "名 物1 = glass tile ; 可數 不可分\n量 x1 = 78\n量 y2 = ?\nt0 比較(x1, y2, 物1, 倍 x3=6)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-04-005",
+  "題": "Maelle makes 8 bead strings. Each string has 16 wooden beads. How many wooden beads does she use?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 16 ; bead^1 string^-1\n名 人1 = 帳主 ; 人\n名 物1 = string ; 可分\nt0 量(人1, 物1, 8)\n問 q1 * 人1.物1@t0\n",
+  "樹表": "名 人1 = maelle ; 人\n名 物2 = bead string ; 可數 不可分\n名 物3 = wooden bead ; 可數 不可分\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=8)\nt2 重複(人1.物2@t1, 移轉(外 -> 人1, 物3, x2=16))\n問 人1.物3 @ t2"
+ },
+ {
+  "題號": "gpt監1208-04-009",
+  "題": "Cleo picked 37 apricots, which was 8 fewer than Mina picked. How many apricots did Mina pick?",
+  "主源": "A1吐表:差比較·兩數比較句",
+  "主表": "# 來源：A1吐表:差比較·兩數比較句（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 比較句主詞 ; 人\n名 人2 = Mina picked ; 人\n名 物1 = 件 ; 可數 不可分\nt0 量(人1, 物1, 37)\nt0 比較(人2.物1@t0, 人1.物1@t0, 量, 差 8)\n問 人2.物1@t0\n",
+  "樹表": "名 人1 = cleo ; 人\n名 物2 = apricot ; 可數 不可分\n名 人3 = mina ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=37)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=8)\nt2 移轉(外 -> 人3, 物2, y2)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-04-011",
+  "題": "A sheet of stickers has 36 stars. Exactly 2/3 of the stars are blue. How many blue stars are on the sheet?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = star ; 可數 不可分\n名 物2 = blue ; 可數 不可分\nt0 量(人1, 物1, 36)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 2/3)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = sheet of stickers ; 位置\n名 物2 = star ; 可數 不可分\nt0 量(處1, 物2, x1=36)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=2/3)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-04-013",
+  "題": "A music club has 60 songbooks. Exactly 35 percent of them have green covers. How many songbooks have green covers?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = songbook ; 可數 不可分\n名 物2 = have green covers ; 可數 不可分\nt0 量(人1, 物1, 60)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 7/20)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = music club ; 位置\n名 物2 = songbook ; 可數 不可分\nt0 量(處1, 物2, x1=60)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=7/20)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-04-021",
+  "題": "A conveyor belt carries 18 parcels past a scanner each minute. At that rate, how many minutes will it take for 126 parcels to pass the scanner?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：minute\n量 q1 = 18 ; 18 parcel\n量 q2 = 126 ; 126 parcel\n問 q2 / ( q1 )\n",
+  "樹表": "名 處1 = mover ; 位置\n名 物2 = amount ; 可數 不可分\n名 物3 = time ; 可數 不可分\n名 物4 = rate ; 可數 不可分\n量 x1 = 18\n量 y2 = ?\nt0 比較(x3=126, x1, 物2, 倍 y2)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-05-015",
+  "題": "Farah builds 8 pinwheels. Each pinwheel needs 3 paper blades. How many paper blades does she need in all?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 3 ; blade^1 pinwheel^-1\n名 人1 = 帳主 ; 人\n名 物1 = pinwheel ; 可分\nt0 量(人1, 物1, 8)\n問 q1 * 人1.物1@t0\n",
+  "樹表": "名 人1 = farah ; 人\n名 物2 = pinwheel ; 可數 不可分\n名 物3 = paper blade ; 可數 不可分\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=8)\nt2 重複(人1.物2@t1, 移轉(外 -> 人1, 物3, x2=3))\n問 人1.物3 @ t2"
+ },
+ {
+  "題號": "gpt監1208-05-020",
+  "題": "Neve finds 26 smooth pebbles on a walk. Idris finds 17 more pebbles than Neve. How many pebbles does Idris find?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Neve ; 人\n名 人2 = Idris ; 人\n名 物1 = pebble ; 可數 不可分\nt0 量(人1, 物1, 26)\nt0 比較(人2, 人1, 物1, 差 17)\n問 人2.物1\n",
+  "樹表": "名 人1 = neve ; 人\n名 物2 = smooth pebble ; 可數 不可分\n名 人3 = idris ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=26)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=17)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1208-05-024",
+  "題": "Exactly 25% of the 68 tulip bulbs in Leif's garden bed are yellow tulip bulbs. How many of the bulbs are not yellow tulip bulbs?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = tulip ; 可數 不可分\n名 物2 = of the 68 tulip bulbs in Leif's garden bed are yellow tulip bulbs ; 可數 不可分\nt0 量(人1, 物1, 68)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物1@t0 - 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-06-015",
+  "題": "For a weaving class, Hadi sets out 21 kits. Each kit contains 6 strips of colored paper. How many strips does Hadi set out?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 6 ; strip^1 kit^-1\n名 人1 = 帳主 ; 人\n名 物1 = kit ; 可分\nt0 量(人1, 物1, 21)\n問 q1 * 人1.物1@t0\n",
+  "樹表": "名 人1 = hadi ; 人\n名 物2 = kit ; 可數 不可分\n名 物3 = set kit ; 可數 不可分\n名 物4 = paper ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=21)\nt2 重複(人1.物3@t1, 移轉(外 -> 人1, 物4, x2=6))\n問 人1.物4 @ t2"
+ },
+ {
+  "題號": "gpt監1208-08-025",
+  "題": "A box holds 60 kite tails. Exactly 35% of the tails are striped, and the rest are plain. How many plain tails are in the box?",
+  "主源": "A1四十七:其餘分割",
+  "主表": "# 來源：A1四十七 合計句·其餘分割（整體＝各部分＋其餘；求解前吐表，計算交因果模擬）\n量 T1 = 60 ; 整體 kite\n量 a1 = ? ; striped\nt0 比較(a1, T1, 數量, 倍 7/20)\n量 r1 = ? ; 其餘\nt0 加總(T1, a1, r1)\n問 r1\n",
+  "樹表": "名 處1 = box ; 位置\n名 物2 = kite tail ; 可數 不可分\n名 物3 = tail ; 可數 不可分\nt0 量(處1, 物2, x1=60)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=7/20)\n量 y4 = ?\nt0 比較(處1.物2@t0, y4, 物2, 差 y2)\n問 y4"
+ },
+ {
+  "題號": "gpt監1208-09-015",
+  "題": "A pottery shelf holds 64 cups. Exactly 25 percent of them have striped handles. How many cups have striped handles?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = cup ; 可數 不可分\n名 物2 = have striped handles ; 可數 不可分\nt0 量(人1, 物1, 64)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = pottery shelf ; 位置\n名 物2 = cup ; 可數 不可分\nt0 量(處1, 物2, x1=64)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=1/4)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-10-020",
+  "題": "Rowan has 18 seashells. Inez has 7 more seashells than Rowan. How many seashells does Inez have?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Rowan ; 人\n名 人2 = Inez ; 人\n名 物1 = seashell ; 可數 不可分\nt0 量(人1, 物1, 18)\nt0 比較(人2, 人1, 物1, 差 7)\n問 人2.物1\n",
+  "樹表": "名 人1 = rowan ; 人\n名 物2 = seashell ; 可數 不可分\n名 人3 = inez ; 人\nt0 量(人1, 物2, x1=18)\nt0 比較(人3, 人1, 物2, 差 x2=7)\n問 人3.物2 @ t0"
+ },
+ {
+  "題號": "gpt監1208-10-024",
+  "題": "A choir has 120 music folders. Exactly 25 percent of the folders need new labels. How many folders need new labels?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = music ; 可數 不可分\n名 物2 = of the folders need new labels ; 可數 不可分\nt0 量(人1, 物1, 120)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-10-037",
+  "題": "A sack of oats weighs 6000 grams. How many kilograms does it weigh?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：kilogram\n量 q1 = 6000 ; 6000 gram\n量 q2 = 1000 ; 1000gram/kilogram\n問 q1 / ( q2 )\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-11-010",
+  "題": "Maris collects 34 oak leaves. Finn collects 12 more oak leaves than Maris. How many oak leaves does Finn collect?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Maris ; 人\n名 人2 = Finn ; 人\n名 物1 = oak ; 可數 不可分\nt0 量(人1, 物1, 34)\nt0 比較(人2, 人1, 物1, 差 12)\n問 人2.物1\n",
+  "樹表": "名 人1 = maris ; 人\n名 物2 = oak leaf ; 可數 不可分\n名 人3 = finn ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=34)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=12)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1208-11-011",
+  "題": "Oona has 57 blue tiles. She has 19 fewer blue tiles than Ellis. How many blue tiles does Ellis have?",
+  "主源": "A1吐表:差比較·兩數比較句",
+  "主表": "# 來源：A1吐表:差比較·兩數比較句（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 比較句主詞 ; 人\n名 人2 = Ellis ; 人\n名 物1 = 件 ; 可數 不可分\nt0 量(人1, 物1, 57)\nt0 比較(人2.物1@t0, 人1.物1@t0, 量, 差 19)\n問 人2.物1@t0\n",
+  "樹表": "名 人1 = oona ; 人\n名 物2 = blue tile ; 可數 不可分\n名 人3 = ellis ; 人\nt0 量(人1, 物2, x1=57)\nt0 比較(人3, 人1, 物2, 差 x2=19)\n問 人3.物2 @ t0"
+ },
+ {
+  "題號": "gpt監1208-11-013",
+  "題": "Elsa puts 3/8 of her 64 glass pebbles in a jar. How many pebbles does she put in the jar?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = glass ; 可數 不可分\n名 物2 = of her 64 glass pebbles in a jar ; 可數 不可分\nt0 量(人1, 物1, 64)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 3/8)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-11-023",
+  "題": "A toy train travels 72 meters in 8 minutes at a constant speed. How many meters does it travel per minute?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：meter/minute\n量 q1 = 72 ; 72 meter\n量 q2 = 8 ; 8 minute\n問 q1 / ( q2 )\n",
+  "樹表": "名 處1 = mover ; 位置\n名 物2 = amount ; 可數 不可分\n名 物3 = time ; 可數 不可分\n名 物4 = rate ; 可數 不可分\n量 y3 = ?\nt0 比較(x1=72, y3, 物2, 倍 x2=8)\n問 y3"
+ },
+ {
+  "題號": "gpt監1208-12-024",
+  "題": "Tess used 3/8 of a spool's 56 meters of ribbon. How many meters of ribbon did she use?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = meter ; 可數 不可分\n名 物2 = of a spool's 56 meters of ribbon ; 可數 不可分\nt0 量(人1, 物1, 56)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 3/8)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-13-028",
+  "題": "Dario buys 7 bundles of bamboo stakes at 8 dollars per bundle and 3 bags of mulch at 11 dollars per bag. What is the total cost in dollars?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：dollar\n量 q1 = 7 ; 7 bundle\n量 q2 = 8 ; 8 dollar\n量 q3 = 3 ; 3 bag\n量 q4 = 11 ; 11 dollar\n問 ( q1 * q2 + q3 * q4 )\n",
+  "樹表": "名 人1 = dario ; 人\n名 物2 = bundle ; 可數 不可分\n名 物3 = bag ; 可數 不可分\n名 物4 = spend ; 可數 不可分\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=7)\nt2 移轉(外 -> 人1, 物3, x2=3)\n量 y3 = ?\nt3 比較(y3, x1, 物4, 倍 x4=8)\nt3 移轉(外 -> 人1, 物4, y3)\n量 y5 = ?\nt4 比較(y5, x2, 物4, 倍 x6=11)\nt4 移轉(外 -> 人1, 物4, y5)\n問 人1.物4 @ t4"
+ },
+ {
+  "題號": "gpt監1208-13-037",
+  "題": "A sack contains 6 kilograms of rice. How many grams of rice are in the sack?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：gram\n量 q1 = 6 ; 6 kilogram\n量 q2 = 1000 ; 1000gram/kilogram\n問 q1 * q2\n",
+  "樹表": "名 處1 = sack ; 位置\n名 物2 = rice gram ; 可數 不可分\nt0 量(處1, 物2, x1=6000)\n問 處1.物2 @ t0"
+ },
+ {
+  "題號": "gpt監1208-15-014",
+  "題": "Elin has 45 felt circles. Exactly two fifths of them are blue. How many blue felt circles does Elin have?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Elin ; 人\n名 人2 = Exactly ; 人\n名 物1 = blue ; 可數 不可分\nt0 量(人1, 物1, 45)\nt0 量(人2, 物1, 2)\n問 人1.物1\n",
+  "樹表": "名 人1 = elin ; 人\n名 物2 = felt circle ; 可數 不可分\nt0 量(人1, 物2, x1=45)\n量 y2 = ?\nt0 比較(y2, 人1.物2@t0, 物2, 倍 x3=2/5)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-16-011",
+  "題": "Anika has 28 postcards. Bram has 13 more postcards than Anika. How many postcards does Bram have?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Anika ; 人\n名 人2 = Bram ; 人\n名 物1 = postcard ; 可數 不可分\nt0 量(人1, 物1, 28)\nt0 比較(人2, 人1, 物1, 差 13)\n問 人2.物1\n",
+  "樹表": "名 人1 = anika ; 人\n名 物2 = postcard ; 可數 不可分\n名 人3 = bram ; 人\nt0 量(人1, 物2, x1=28)\nt0 比較(人3, 人1, 物2, 差 x2=13)\n問 人3.物2 @ t0"
+ },
+ {
+  "題號": "gpt監1208-16-016",
+  "題": "A garden center has 64 flowerpots on display. Of those flowerpots, 25% are blue. How many flowerpots on display are not blue?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = flowerpot ; 可數 不可分\n名 物2 = blue ; 可數 不可分\nt0 量(人1, 物1, 64)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物1@t0 - 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-17-019",
+  "題": "Otis shares 117 clean paintbrushes equally among 9 art tables, with no brushes left over. How many paintbrushes does each table get?",
+  "主源": "A1吐表:總量分配·分裝帳",
+  "主表": "# 來源：A1吐表:總量分配·分裝帳（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 物1 = 件 ; 可數 不可分\n名 人1 = 帳主 ; 人\n量 k1 = 9 ; 份數\nt0 量(人1, 物1, 117)\n問 人1.物1@t0 / k1\n",
+  "樹表": "名 物1 = paintbrush ; 可數 不可分\n量 x1 = 117\n量 y2 = ?\nt0 比較(x1, y2, 物1, 倍 x3=9)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-17-025",
+  "題": "Of the 80 scooters at a rental shop, 35 percent have bells. How many of the scooters have bells?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = scooter ; 可數 不可分\n名 物2 = have bells ; 可數 不可分\nt0 量(人1, 物1, 80)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 7/20)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-18-010",
+  "題": "Ivo has 45 red tiles and 63 blue tiles. He puts all the tiles into 9 trays so that every tray gets the same number of red tiles and the same number of blue tiles as each other tray. How many tiles in total go in each tray?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：tile/tray\n量 q1 = 45 ; 45 tile\n量 q2 = 63 ; 63 tile\n量 q3 = 9 ; 9 tray\n問 ( q1 + q2 ) / ( q3 )\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-18-017",
+  "題": "Galen orders 14 rolls of masking tape at $3 per roll and 5 paint trays at $4 per tray. What is the total cost in dollars?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：dollar\n量 q1 = 14 ; 14 roll\n量 q2 = 3 ; $3\n量 q3 = 5 ; 5 tray\n量 q4 = 4 ; $4\n問 ( q1 * q2 + q3 * q4 )\n",
+  "樹表": "名 人1 = galen ; 人\n名 物2 = roll ; 可數 不可分\n名 物3 = paint tray ; 可數 不可分\n名 物4 = spend ; 可數 不可分\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=14)\nt2 移轉(外 -> 人1, 物3, x2=5)\n量 y3 = ?\nt3 比較(y3, x1, 物4, 倍 x4=3)\nt3 移轉(外 -> 人1, 物4, y3)\n量 y5 = ?\nt4 比較(y5, x2, 物4, 倍 x6=4)\nt4 移轉(外 -> 人1, 物4, y5)\n問 人1.物4 @ t4"
+ },
+ {
+  "題號": "gpt監1208-19-022",
+  "題": "Tamsin baked 34 oat rolls. Farah baked 11 fewer oat rolls than Tamsin. How many oat rolls did Farah bake?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Tamsin ; 人\n名 人2 = Farah ; 人\n名 物1 = oat ; 可數 不可分\nt0 量(人1, 物1, 34)\nt0 比較(人2, 人1, 物1, 差 -11)\n問 人2.物1\n",
+  "樹表": "名 人1 = tamsin ; 人\n名 物2 = oat roll ; 可數 不可分\n名 人3 = farah ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=34)\n量 y2 = ?\nt2 比較(x1, y2, 物2, 差 x3=11)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1208-19-037",
+  "題": "There are 4 kilograms of dry beans in a sack. How many grams of dry beans are in the sack?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：gram\n量 q1 = 4 ; 4 kilogram\n量 q2 = 1000 ; 1000gram/kilogram\n問 q1 * q2\n",
+  "樹表": "名 處1 = sack ; 位置\n名 物2 = dry beans gram ; 可數 不可分\nt0 量(處1, 物2, x1=4000)\n問 處1.物2 @ t0"
+ },
+ {
+  "題號": "gpt監1208-21-014",
+  "題": "Oren hangs 6 strings of wooden lanterns. Each string holds 13 lanterns. How many wooden lanterns does he hang in all?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 13 ; lantern^1 string^-1\n名 人1 = 帳主 ; 人\n名 物1 = string ; 可分\nt0 量(人1, 物1, 6)\n問 q1 * 人1.物1@t0\n",
+  "樹表": "名 人1 = oren ; 人\n名 物2 = string ; 可數 不可分\n名 物3 = hang string ; 可數 不可分\n名 物4 = lantern ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=6)\nt2 重複(人1.物3@t1, 移轉(外 -> 人1, 物4, x2=13))\n問 人1.物4 @ t2"
+ },
+ {
+  "題號": "gpt監1208-21-019",
+  "題": "Suki collects 37 smooth pebbles. Selim collects 16 more smooth pebbles than Suki. How many smooth pebbles does Selim collect?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Suki ; 人\n名 人2 = Selim ; 人\n名 物1 = smooth ; 可數 不可分\nt0 量(人1, 物1, 37)\nt0 比較(人2, 人1, 物1, 差 16)\n問 人2.物1\n",
+  "樹表": "名 人1 = suki ; 人\n名 物2 = smooth pebble ; 可數 不可分\n名 人3 = selim ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=37)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=16)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1208-21-020",
+  "題": "Niko makes 62 paper pinwheels. Olena makes 18 fewer paper pinwheels than Niko. How many paper pinwheels does Olena make?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Niko ; 人\n名 人2 = Olena ; 人\n名 物1 = paper ; 可數 不可分\nt0 量(人1, 物1, 62)\nt0 比較(人2, 人1, 物1, 差 -18)\n問 人2.物1\n",
+  "樹表": "名 人1 = niko ; 人\n名 物2 = paper pinwheel ; 可數 不可分\n名 人3 = olena ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=62)\n量 y2 = ?\nt2 比較(x1, y2, 物2, 差 x3=18)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1208-21-023",
+  "題": "Malik has 88 bamboo plant labels. He paints 25 percent of them blue. How many bamboo plant labels does he paint blue?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = bamboo ; 可數 不可分\n名 物2 = blue ; 可數 不可分\nt0 量(人1, 物1, 88)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-22-021",
+  "題": "Calix made 23 paper pinwheels. Junia made 11 more than Calix. How many paper pinwheels did Junia make?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Calix ; 人\n名 人2 = Junia ; 人\n名 物1 = paper ; 可數 不可分\nt0 量(人1, 物1, 23)\nt0 比較(人2, 人1, 物1, 差 11)\n問 人2.物1\n",
+  "樹表": "名 人1 = calix ; 人\n名 物2 = paper pinwheel ; 可數 不可分\n名 人3 = junia ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=23)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=11)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1208-22-025",
+  "題": "A class received 140 packets of seeds. Exactly 30 percent of the packets contain basil seeds. How many packets contain basil seeds?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = packet ; 可數 不可分\n名 物2 = of the packets contain basil seeds ; 可數 不可分\nt0 量(人1, 物1, 140)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 3/10)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = class ; 位置\n名 物2 = packet ; 可數 不可分\nt0 量(處1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移動(外 -> 處1, 物2, x1=140)\n量 y2 = ?\nt1 比較(y2, 處1.物2@t1, 物2, 倍 x3=3/10)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-22-028",
+  "題": "A box of 6 identical luggage tags costs 54 dollars. What is the cost in dollars per tag?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：dollar/tag\n量 q1 = 6 ; 6 tag\n量 q2 = 54 ; 54 dollar\n問 q2 / ( q1 )\n",
+  "樹表": "名 物1 = unit ; 可數 不可分\n名 物2 = luggage tag ; 可數 不可分\n名 人3 = zzbuyer ; 人\n名 物4 = tag ; 可數 不可分\n名 物5 = spend ; 可數 不可分\nt0 量(人3, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物5, 0)        # 【預設】沒說起始量，從 0 算起\n量 x2 = 54\n量 y1 = ?\nt0 比較(x2, y1, 物1, 倍 6)\nt1 移轉(外 -> 人3, 物4, x3=1)\n量 y4 = ?\nt2 比較(y4, x3, 物5, 倍 y1)\nt2 移轉(外 -> 人3, 物5, y4)\n問 人3.物5 @ t2"
+ },
+ {
+  "題號": "gpt監1208-23-007",
+  "題": "Alba shares 72 wooden counters equally among 8 players, with none left over. How many counters does each player receive?",
+  "主源": "A1吐表:總量分配·分裝帳",
+  "主表": "# 來源：A1吐表:總量分配·分裝帳（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 物1 = 件 ; 可數 不可分\n名 人1 = 帳主 ; 人\n量 k1 = 8 ; 份數\nt0 量(人1, 物1, 72)\n問 人1.物1@t0 / k1\n",
+  "樹表": "名 物1 = wooden counter ; 可數 不可分\n量 x1 = 72\n量 y2 = ?\nt0 比較(x1, y2, 物1, 倍 x3=8)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-23-014",
+  "題": "Of the 80 folding chairs in a hall, 25% have blue seats. How many of the chairs do not have blue seats?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = folding ; 可數 不可分\n名 物2 = have blue seats ; 可數 不可分\nt0 量(人1, 物1, 80)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物1@t0 - 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-24-020",
+  "題": "Niko collected 58 pinecones. Zadie collected 16 more pinecones than Niko. How many pinecones did Zadie collect?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Niko ; 人\n名 人2 = Zadie ; 人\n名 物1 = pinecone ; 可數 不可分\nt0 量(人1, 物1, 58)\nt0 比較(人2, 人1, 物1, 差 16)\n問 人2.物1\n",
+  "樹表": "名 人1 = niko ; 人\n名 物2 = pinecone ; 可數 不可分\n名 人3 = zadie ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=58)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=16)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1208-25-001",
+  "題": "Mireya filled 6 crates. She put 4 trays in each crate and 7 plums on each tray. How many plums did she pack altogether?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：plum\n量 q1 = 6 ; 6 crate\n量 q2 = 4 ; 4 tray\n量 q3 = 7 ; 7 plum\n問 q1 * q2 * q3\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-25-016",
+  "題": "Teo prints 13 copies of a trail map. Each copy uses 4 sheets of paper. How many sheets does he use?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 4 ; sheet^1 copy^-1\n名 人1 = 帳主 ; 人\n名 物1 = copy ; 可分\nt0 量(人1, 物1, 13)\n問 q1 * 人1.物1@t0\n",
+  "樹表": "名 人1 = teo ; 人\n名 物2 = copy ; 可數 不可分\n名 物3 = print copy ; 可數 不可分\n名 物4 = paper ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=13)\nt2 重複(人1.物3@t1, 移轉(外 -> 人1, 物4, x2=4))\n問 人1.物4 @ t2"
+ },
+ {
+  "題號": "gpt監1208-25-017",
+  "題": "Aveline puts 96 acorns into 8 jars, with the same number in every jar and none left over. How many acorns are in each jar?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：acorn/jar\n量 q1 = 96 ; 96 acorn\n量 q2 = 8 ; 8 jar\n問 q1 / ( q2 )\n",
+  "樹表": "名 物1 = acorn ; 可數 不可分\n量 x1 = 96\n量 y2 = ?\nt0 比較(x1, y2, 物1, 倍 x3=8)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-25-020",
+  "題": "Quin picked 37 apricots. Rhea picked 15 more apricots than Quin. How many apricots did Rhea pick?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Quin ; 人\n名 人2 = Rhea ; 人\n名 物1 = apricot ; 可數 不可分\nt0 量(人1, 物1, 37)\nt0 比較(人2, 人1, 物1, 差 15)\n問 人2.物1\n",
+  "樹表": "名 人1 = quin ; 人\n名 物2 = apricot ; 可數 不可分\n名 人3 = rhea ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=37)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=15)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1208-26-022",
+  "題": "At the school concert, the front section has 46 seats, which is 17 fewer than the back section has. How many seats are in the back section?",
+  "主源": "A1吐表:差比較·兩數比較句",
+  "主表": "# 來源：A1吐表:差比較·兩數比較句（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 比較句主詞 ; 人\n名 人2 = the back section has ; 人\n名 物1 = 件 ; 可數 不可分\nt0 量(人1, 物1, 46)\nt0 比較(人2.物1@t0, 人1.物1@t0, 量, 差 17)\n問 人2.物1@t0\n",
+  "樹表": "名 處1 = front section ; 位置\n名 物2 = seat ; 可數 不可分\n名 人3 = back section ; 人\nt0 量(處1, 物2, x1=46)\nt0 比較(人3, 處1, 物2, 差 x2=17)\n問 人3.物2 @ t0"
+ },
+ {
+  "題號": "gpt監1208-26-024",
+  "題": "A gardener planted 140 bulbs. If 30% of them are tulip bulbs, how many of the bulbs are not tulip bulbs?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = bulb ; 可數 不可分\n名 物2 = tulip bulbs ; 可數 不可分\nt0 量(人1, 物1, 140)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 3/10)   # 關=部分\n問 人1.物1@t0 - 人1.物2@t0\n",
+  "樹表": "名 人1 = gardener ; 人\n名 物2 = bulb ; 可數 不可分\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=140)\n量 y2 = ?\nt1 比較(y2, 人1.物2@t1, 物2, 倍 x3=3/10)\n量 y4 = ?\nt1 比較(人1.物2@t1, y4, 物2, 差 y2)\n問 y4"
+ },
+ {
+  "題號": "gpt監1208-27-014",
+  "題": "Bram sets out 8 trays of clay magnets. Each tray holds 13 magnets. How many clay magnets does Bram set out?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 13 ; magnet^1 tray^-1\n名 人1 = 帳主 ; 人\n名 物1 = tray ; 可分\nt0 量(人1, 物1, 8)\n問 q1 * 人1.物1@t0\n",
+  "樹表": "名 人1 = bram ; 人\n名 物2 = tray ; 可數 不可分\n名 物3 = set tray ; 可數 不可分\n名 物4 = magnet ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=8)\nt2 重複(人1.物3@t1, 移轉(外 -> 人1, 物4, x2=13))\n問 人1.物4 @ t2"
+ },
+ {
+  "題號": "gpt監1208-27-023",
+  "題": "Hugo has 56 blank bookmarks. He paints 3/8 of them green. How many bookmarks does he paint green?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = blank ; 可數 不可分\n名 物2 = green ; 可數 不可分\nt0 量(人1, 物1, 56)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 3/8)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-27-024",
+  "題": "Zadie planted 80 bulbs. By Monday, 25% of them had sprouted. How many of the bulbs had not sprouted by Monday?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = bulb ; 可數 不可分\n名 物2 = had sprouted ; 可數 不可分\nt0 量(人1, 物1, 80)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物1@t0 - 人1.物2@t0\n",
+  "樹表": "名 人1 = zadie ; 人\n名 物2 = bulb ; 可數 不可分\n名 人3 = by monday ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=80)\n量 y2 = ?\nt1 比較(y2, 人1.物2@t1, 物2, 倍 x3=1/4)\n量 y4 = ?\nt1 比較(人1.物2@t1, y4, 物2, 差 y2)\n問 y4"
+ },
+ {
+  "題號": "gpt監1208-28-035",
+  "題": "A conveyor belt moves at a steady rate of 7 meters per minute. How many minutes does a package on the belt take to travel 91 meters?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 7 ; meter^1 minute^-1\n名 人1 = 帳主 ; 人\n名 物1 = meter ; 可分\nt0 量(人1, 物1, 91)\n問 人1.物1@t0 / q1\n",
+  "樹表": "名 處1 = mover ; 位置\n名 物2 = amount ; 可數 不可分\n名 物3 = time ; 可數 不可分\n名 物4 = rate ; 可數 不可分\n量 x1 = 7\n量 y2 = ?\nt0 比較(x3=91, x1, 物2, 倍 y2)\n問 y2"
+ },
+ {
+  "題號": "gpt監1208-29-015",
+  "題": "Cato is putting up 15 strings of lanterns. Each string has 6 lanterns. How many lanterns is he putting up?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 6 ; lantern^1 string^-1\n名 人1 = 帳主 ; 人\n名 物1 = string ; 可分\nt0 量(人1, 物1, 15)\n問 q1 * 人1.物1@t0\n",
+  "樹表": "名 人1 = cato ; 人\n名 物2 = string ; 可數 不可分\n名 物3 = lantern ; 可數 不可分\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=15)\nt2 重複(人1.物2@t1, 移轉(外 -> 人1, 物3, x2=6))\n問 人1.物3 @ t2"
+ },
+ {
+  "題號": "gpt監1208-29-021",
+  "題": "Marek collected 73 pine cones. Sela collected 16 more pine cones than Marek. How many pine cones did Sela collect?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Marek ; 人\n名 人2 = Sela ; 人\n名 物1 = pine ; 可數 不可分\nt0 量(人1, 物1, 73)\nt0 比較(人2, 人1, 物1, 差 16)\n問 人2.物1\n",
+  "樹表": "名 人1 = marek ; 人\n名 物2 = pine cone ; 可數 不可分\n名 人3 = sela ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=73)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=16)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1208-29-050",
+  "題": "On Saturday, Etta made 14 bookmarks and Ravi made 23. On Sunday, Hollis made 17 bookmarks and Nuri made 26. How many bookmarks did the four people make over the two days?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Etta ; 人\n名 人2 = Ravi ; 人\n名 人3 = Hollis ; 人\n名 人4 = Nuri ; 人\n名 物1 = bookmark ; 可數 不可分\nt0 量(人1, 物1, 14)\nt0 量(人2, 物1, 23)\nt0 量(人3, 物1, 17)\nt0 量(人4, 物1, 26)\n問 人1.物1 + 人2.物1 + 人3.物1 + 人4.物1\n",
+  "樹表": "名 人1 = etta ; 人\n名 物2 = bookmark ; 可數 不可分\n名 人3 = ravi ; 人\n名 人4 = hollis ; 人\n名 人5 = nuri ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人4, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人5, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=14)\nt2 移轉(外 -> 人3, 物2, x2=23)\nt3 移轉(外 -> 人4, 物2, x3=17)\nt4 移轉(外 -> 人5, 物2, x4=26)\nt4 加總(y5=?, 人1.物2, 人3.物2, 人4.物2, 人5.物2)\n問 y5"
+ },
+ {
+  "題號": "gpt監1208-31-016",
+  "題": "Yuri lays out a quilt pattern with 11 rows of fabric squares. Each row has 14 squares. How many fabric squares are in the pattern?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 14 ; square^1 row^-1\n名 人1 = 帳主 ; 人\n名 物1 = row ; 可分\nt0 量(人1, 物1, 11)\n問 q1 * 人1.物1@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-31-020",
+  "題": "Suki collects 26 pinecones for a nature table. Dario collects 17 more pinecones than Suki. How many pinecones does Dario collect?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Suki ; 人\n名 人2 = Dario ; 人\n名 物1 = pinecone ; 可數 不可分\nt0 量(人1, 物1, 26)\nt0 比較(人2, 人1, 物1, 差 17)\n問 人2.物1\n",
+  "樹表": "名 人1 = suki ; 人\n名 物2 = pinecone ; 可數 不可分\n名 人3 = dario ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=26)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=17)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1208-32-014",
+  "題": "Zella is sewing 16 fabric pennants. Each pennant needs 7 stitches along its top edge. How many stitches will she make along the top edges altogether?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：stitch\n量 q1 = 16 ; 16 pennant\n量 q2 = 7 ; 7 stitch\n問 q1 * q2\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-32-025",
+  "題": "A board game club surveyed 68 members. Exactly 25 percent chose the space game as their favorite. How many members chose the space game?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = member ; 可數 不可分\n名 物2 = chose the space game as their favorite ; 可數 不可分\nt0 量(人1, 物1, 68)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1208-33-020",
+  "題": "Soren collected 43 pinecones. Leona collected 16 fewer pinecones than Soren. How many pinecones did Leona collect?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Soren ; 人\n名 人2 = Leona ; 人\n名 物1 = pinecone ; 可數 不可分\nt0 量(人1, 物1, 43)\nt0 比較(人2, 人1, 物1, 差 -16)\n問 人2.物1\n",
+  "樹表": "名 人1 = soren ; 人\n名 物2 = pinecone ; 可數 不可分\n名 人3 = leona ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=43)\n量 y2 = ?\nt2 比較(x1, y2, 物2, 差 x3=16)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1208-33-024",
+  "題": "The school pottery club made 76 cups. Exactly 25 percent of them were painted yellow. How many cups were not painted yellow?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = cup ; 可數 不可分\n名 物2 = painted yellow ; 可數 不可分\nt0 量(人1, 物1, 76)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物1@t0 - 人1.物2@t0\n",
+  "樹表": "名 處1 = school pottery club ; 位置\n名 物2 = cup ; 可數 不可分\nt0 量(處1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移動(外 -> 處1, 物2, x1=76)\n量 y2 = ?\nt1 比較(y2, 處1.物2@t1, 物2, 倍 x3=1/4)\n量 y4 = ?\nt1 比較(處1.物2@t1, y4, 物2, 差 y2)\n問 y4"
+ },
+ {
+  "題號": "gpt監1208-34-013",
+  "題": "An orchard has 160 trees. Of those trees, 25 percent are pear trees. How many trees in the orchard are not pear trees?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = tree ; 可數 不可分\n名 物2 = pear trees ; 可數 不可分\nt0 量(人1, 物1, 160)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物1@t0 - 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-01-014",
+  "題": "Zadie hangs 8 strings of paper lanterns. Each string holds 7 lanterns. How many lanterns does she hang?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 7 ; lantern^1 string^-1\n名 人1 = 帳主 ; 人\n名 物1 = string ; 可分\nt0 量(人1, 物1, 8)\n問 q1 * 人1.物1@t0\n",
+  "樹表": "名 人1 = zadie ; 人\n名 物2 = string ; 可數 不可分\n名 物3 = hang string ; 可數 不可分\n名 物4 = lantern ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=8)\nt2 重複(人1.物3@t1, 移轉(外 -> 人1, 物4, x2=7))\n問 人1.物4 @ t2"
+ },
+ {
+  "題號": "gpt監1209-03-015",
+  "題": "Elowen checked 92 library book covers. Exactly 25 percent of the covers needed repair. How many covers needed repair?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = library ; 可數 不可分\n名 物2 = of the covers needed repair ; 可數 不可分\nt0 量(人1, 物1, 92)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-04-014",
+  "題": "Xavi sets out 8 trays of lemon buns. Each tray holds 11 buns. How many lemon buns does he set out?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 11 ; bun^1 tray^-1\n名 人1 = 帳主 ; 人\n名 物1 = tray ; 可分\nt0 量(人1, 物1, 8)\n問 q1 * 人1.物1@t0\n",
+  "樹表": "名 人1 = xavi ; 人\n名 物2 = tray ; 可數 不可分\n名 物3 = set tray ; 可數 不可分\n名 物4 = bun ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=8)\nt2 重複(人1.物3@t1, 移轉(外 -> 人1, 物4, x2=11))\n問 人1.物4 @ t2"
+ },
+ {
+  "題號": "gpt監1209-04-025",
+  "題": "A greenhouse has 120 potted herbs. Twenty-five percent of them are mint, and the rest are basil. How many pots of basil are there?",
+  "主源": "A1四十七:其餘分割",
+  "主表": "# 來源：A1四十七 合計句·其餘分割（整體＝各部分＋其餘；求解前吐表，計算交因果模擬）\n量 T1 = 120 ; 整體 potted\n量 a1 = ? ; mint\nt0 比較(a1, T1, 數量, 倍 1/4)\n量 r1 = ? ; 其餘\nt0 加總(T1, a1, r1)\n問 r1\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-06-011",
+  "題": "Etta found 54 flat pebbles. Remy found 16 fewer flat pebbles than Etta. How many flat pebbles did Remy find?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Etta ; 人\n名 人2 = Remy ; 人\n名 物1 = flat ; 可數 不可分\nt0 量(人1, 物1, 54)\nt0 比較(人2, 人1, 物1, 差 -16)\n問 人2.物1\n",
+  "樹表": "名 人1 = etta ; 人\n名 物2 = flat pebble ; 可數 不可分\n名 人3 = remy ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=54)\n量 y2 = ?\nt2 比較(x1, y2, 物2, 差 x3=16)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1209-07-015",
+  "題": "Ezra sets out 6 racks of spice jars. Every rack has 4 rows, and every row holds 9 jars. How many jars does he set out?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：jar\n量 q1 = 6 ; 6 rack\n量 q2 = 4 ; 4 row\n量 q3 = 9 ; 9 jar\n問 q1 * q2 * q3\n",
+  "樹表": "名 人1 = ezra ; 人\n名 物2 = rack ; 可數 不可分\n名 物3 = set rack ; 可數 不可分\n名 物4 = row ; 可數 不可分\n名 物5 = jar ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物5, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=6)\nt2 重複(人1.物3@t1, 移轉(外 -> 人1, 物4, x2=4))\nt3 重複(人1.物4@t2, 移轉(外 -> 人1, 物5, x3=9))\n問 人1.物5 @ t3"
+ },
+ {
+  "題號": "gpt監1209-08-014",
+  "題": "A puppet show has 80 seats, and 15 percent of them are empty. How many seats are empty?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = seat ; 可數 不可分\n名 物2 = empty ; 可數 不可分\nt0 量(人1, 物1, 80)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 3/20)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = puppet show ; 位置\n名 物2 = seat ; 可數 不可分\nt0 量(處1, 物2, x1=80)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=3/20)\n問 y2"
+ },
+ {
+  "題號": "gpt監1209-08-044",
+  "題": "Etta's display consists of 7 rows of paper lanterns, with 5 lanterns in every row, plus 4 columns of paper lanterns on a separate wall, with 11 lanterns in every column. How many paper lanterns make up the display?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：lantern\n量 q1 = 7 ; 7 row\n量 q2 = 5 ; 5 lantern\n量 q3 = 4 ; 4 column\n量 q4 = 11 ; 11 lantern\n問 ( q1 * q2 + q3 * q4 )\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-09-010",
+  "題": "Bram logged 68 bird sightings this spring. That was 23 more sightings than Jessa logged. How many sightings did Jessa log?",
+  "主源": "A1吐表:差比較·兩數比較句",
+  "主表": "# 來源：A1吐表:差比較·兩數比較句（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 比較句主詞 ; 人\n名 人2 = Jessa logged ; 人\n名 物1 = 件 ; 可數 不可分\nt0 量(人1, 物1, 68)\nt0 比較(人1.物1@t0, 人2.物1@t0, 量, 差 23)\n問 人2.物1@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-09-011",
+  "題": "Mei collected 39 pinecones, which is 18 fewer than Tova collected. How many pinecones did Tova collect?",
+  "主源": "A1吐表:差比較·兩數比較句",
+  "主表": "# 來源：A1吐表:差比較·兩數比較句（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 比較句主詞 ; 人\n名 人2 = Tova collected ; 人\n名 物1 = 件 ; 可數 不可分\nt0 量(人1, 物1, 39)\nt0 比較(人2.物1@t0, 人1.物1@t0, 量, 差 18)\n問 人2.物1@t0\n",
+  "樹表": "名 人1 = mei ; 人\n名 物2 = pinecone ; 可數 不可分\n名 人3 = tova ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=39)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=18)\nt2 移轉(外 -> 人3, 物2, y2)\n問 y2"
+ },
+ {
+  "題號": "gpt監1209-09-013",
+  "題": "A basket holds 56 pears. Exactly 3/8 of the pears are green, and all the others are yellow. How many pears are yellow?",
+  "主源": "A1四十七:其餘分割",
+  "主表": "# 來源：A1四十七 合計句·其餘分割（整體＝各部分＋其餘；求解前吐表，計算交因果模擬）\n量 T1 = 56 ; 整體 pear\n量 a1 = ? ; green\nt0 比較(a1, T1, 數量, 倍 3/8)\n量 r1 = ? ; 其餘\nt0 加總(T1, a1, r1)\n問 r1\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-09-014",
+  "題": "The craft club made 90 bookmarks. Exactly 30% of them have tassels. How many bookmarks have tassels?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = bookmark ; 可數 不可分\n名 物2 = have tassels ; 可數 不可分\nt0 量(人1, 物1, 90)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 3/10)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = craft club ; 位置\n名 物2 = bookmark ; 可數 不可分\nt0 量(處1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移動(外 -> 處1, 物2, x1=90)\n量 y2 = ?\nt1 比較(y2, 處1.物2@t1, 物2, 倍 x3=3/10)\n問 y2"
+ },
+ {
+  "題號": "gpt監1209-09-041",
+  "題": "There are 7 cases in Cassian's shipment of paint jars, with 4 boxes in every case and 5 jars in every box. How many paint jars are in the shipment?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：jar\n量 q1 = 7 ; 7 case\n量 q2 = 4 ; 4 box\n量 q3 = 5 ; 5 jar\n問 q1 * q2 * q3\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-10-022",
+  "題": "Nahla found 62 pinecones on a walk. Felix found 24 fewer pinecones than Nahla. How many pinecones did Felix find?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Nahla ; 人\n名 人2 = Felix ; 人\n名 物1 = pinecone ; 可數 不可分\nt0 量(人1, 物1, 62)\nt0 比較(人2, 人1, 物1, 差 -24)\n問 人2.物1\n",
+  "樹表": "名 人1 = nahla ; 人\n名 物2 = pinecone ; 可數 不可分\n名 人3 = felix ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=62)\n量 y2 = ?\nt2 比較(x1, y2, 物2, 差 x3=24)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1209-11-011",
+  "題": "Mireya brought 68 clay charms to a craft swap. She gave away 23 charms, then received 16 charms from another table. How many clay charms did she have after the swap?",
+  "主源": "使用者規則一:物品族",
+  "主表": "# 來源：使用者規則一:物品族（樣板旁路；帳鏈：一個時點一筆移轉）\n名 人1 = 帳主 ; 人\n名 物1 = clay charm ; 可數 不可分\nt0 量(人1, 物1, 68)\nt1 移轉(人1 -> 外, 物1, 23)\nt2 移轉(外 -> 人1, 物1, 16)\n問 人1.物1@t2\n",
+  "樹表": "名 人1 = mireya ; 人\n名 物2 = clay charm ; 可數 不可分\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=68)\nt2 移轉(人1 -> 外, 物2, x2=23)\nt3 移轉(外 -> 人1, 物2, x3=16)\n問 人1.物2 @ t3"
+ },
+ {
+  "題號": "gpt監1209-11-020",
+  "題": "Arden has 54 puzzle tiles. Lyra has 19 fewer puzzle tiles than Arden. How many puzzle tiles does Lyra have?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Arden ; 人\n名 人2 = Lyra ; 人\n名 物1 = puzzle ; 可數 不可分\nt0 量(人1, 物1, 54)\nt0 比較(人2, 人1, 物1, 差 -19)\n問 人2.物1\n",
+  "樹表": "名 人1 = arden ; 人\n名 物2 = puzzle tile ; 可數 不可分\n名 人3 = lyra ; 人\nt0 量(人1, 物2, x1=54)\nt0 比較(人1, 人3, 物2, 差 x2=19)\n問 人3.物2 @ t0"
+ },
+ {
+  "題號": "gpt監1209-11-024",
+  "題": "Omid counted 140 trail markers on a map. Exactly 30% of them mark water stops. How many trail markers do not mark water stops?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = trail ; 可數 不可分\n名 物2 = mark water stops ; 可數 不可分\nt0 量(人1, 物1, 140)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 3/10)   # 關=部分\n問 人1.物1@t0 - 人1.物2@t0\n",
+  "樹表": "名 人1 = omid ; 人\n名 物2 = trail marker ; 可數 不可分\n名 物3 = count trail marker ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=140)\n量 y2 = ?\nt1 比較(y2, 人1.物3@t1, 物3, 倍 x3=3/10)\n量 y4 = ?\nt1 比較(人1.物3@t1, y4, 物3, 差 y2)\n問 y4"
+ },
+ {
+  "題號": "gpt監1209-11-032",
+  "題": "Marin cycles 48 kilometers at a steady speed of 12 kilometers per hour. How many hours does the ride take?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 12 ; kilometer^1 hour^-1\n名 人1 = 帳主 ; 人\n名 物1 = kilometer ; 可分\nt0 量(人1, 物1, 48)\n問 人1.物1@t0 / q1\n",
+  "樹表": "名 處1 = mover ; 位置\n名 物2 = amount ; 可數 不可分\n名 物3 = time ; 可數 不可分\n名 物4 = rate ; 可數 不可分\n量 x1 = 12\n量 y2 = ?\nt0 比較(x3=48, x1, 物2, 倍 y2)\n問 y2"
+ },
+ {
+  "題號": "gpt監1209-12-009",
+  "題": "Sabine made 62 tassels. Kofi made 27 fewer tassels than Sabine. How many tassels did Kofi make?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Sabine ; 人\n名 人2 = Kofi ; 人\n名 物1 = tassel ; 可數 不可分\nt0 量(人1, 物1, 62)\nt0 比較(人2, 人1, 物1, 差 -27)\n問 人2.物1\n",
+  "樹表": "名 人1 = sabine ; 人\n名 物2 = tassel ; 可數 不可分\n名 人3 = kofi ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=62)\n量 y2 = ?\nt2 比較(x1, y2, 物2, 差 x3=27)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1209-12-013",
+  "題": "A costume shop has 135 masks on display. Exactly 20 percent of them are painted blue. How many of the masks are blue?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = mask ; 可數 不可分\n名 物2 = painted blue ; 可數 不可分\nt0 量(人1, 物1, 135)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/5)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = costume shop ; 位置\n名 物2 = mask ; 可數 不可分\nt0 量(處1, 物2, x1=135)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=1/5)\n問 y2"
+ },
+ {
+  "題號": "gpt監1209-12-016",
+  "題": "Rafi orders 3 herb planters at $7 each and 4 plant labels at $6 each. How many dollars does the order cost in all?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：dollar\n量 q1 = 3 ; 3 planter\n量 q2 = 7 ; $7\n量 q3 = 4 ; 4 label\n量 q4 = 6 ; $6\n問 ( q1 * q2 + q3 * q4 )\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-13-037",
+  "題": "A sack of birdseed weighs 6 kilograms. How many grams does it weigh?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：gram\n量 q1 = 6 ; 6 kilogram\n量 q2 = 1000 ; 1000gram/kilogram\n問 q1 * q2\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-14-016",
+  "題": "Pavel sets out 11 trays of plum dumplings. Each tray holds 14 dumplings. How many dumplings does he set out?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 14 ; dumpling^1 tray^-1\n名 人1 = 帳主 ; 人\n名 物1 = tray ; 可分\nt0 量(人1, 物1, 11)\n問 q1 * 人1.物1@t0\n",
+  "樹表": "名 人1 = pavel ; 人\n名 物2 = tray ; 可數 不可分\n名 物3 = set tray ; 可數 不可分\n名 物4 = dumpling ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=11)\nt2 重複(人1.物3@t1, 移轉(外 -> 人1, 物4, x2=14))\n問 人1.物4 @ t2"
+ },
+ {
+  "題號": "gpt監1209-14-035",
+  "題": "Levon weighs a sack of potting mix on a scale that shows 6000 grams. What is the weight in kilograms?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：kilogram\n量 q1 = 6000 ; 6000 gram\n量 q2 = 1000 ; 1000gram/kilogram\n問 q1 / ( q2 )\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-15-021",
+  "題": "Rafi collected 81 fallen pine cones. Ingrid collected 26 fewer pine cones than Rafi. How many pine cones did Ingrid collect?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Rafi ; 人\n名 人2 = Ingrid ; 人\n名 物1 = pine ; 可數 不可分\nt0 量(人1, 物1, 81)\nt0 比較(人2, 人1, 物1, 差 -26)\n問 人2.物1\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-15-024",
+  "題": "Beck checks 75 sundials in a garden. Exactly 20 percent of them need cleaning. How many sundials need cleaning?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = sundial ; 可數 不可分\n名 物2 = need cleaning ; 可數 不可分\nt0 量(人1, 物1, 75)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/5)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-15-025",
+  "題": "Luis has 56 picture cards. Three eighths of the cards show birds, and all the rest show fish. How many cards show fish?",
+  "主源": "A1四十七:其餘分割",
+  "主表": "# 來源：A1四十七 合計句·其餘分割（整體＝各部分＋其餘；求解前吐表，計算交因果模擬）\n量 T1 = 56 ; 整體 picture\n量 a1 = ? ; bird/show\nt0 比較(a1, T1, 數量, 倍 3/8)\n量 r1 = ? ; 其餘\nt0 加總(T1, a1, r1)\n問 r1\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-17-015",
+  "題": "Luz sets out 7 trays of oat crackers. Each tray holds 24 crackers. How many oat crackers does she set out?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 24 ; cracker^1 tray^-1\n名 人1 = 帳主 ; 人\n名 物1 = tray ; 可分\nt0 量(人1, 物1, 7)\n問 q1 * 人1.物1@t0\n",
+  "樹表": "名 人1 = luz ; 人\n名 物2 = tray ; 可數 不可分\n名 物3 = set tray ; 可數 不可分\n名 物4 = cracker ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=7)\nt2 重複(人1.物3@t1, 移轉(外 -> 人1, 物4, x2=24))\n問 人1.物4 @ t2"
+ },
+ {
+  "題號": "gpt監1209-17-024",
+  "題": "Zuri strings 65 beads for a wall hanging. Exactly 2/5 of the beads are striped. How many striped beads does she string?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = bead ; 可數 不可分\n名 物2 = striped ; 可數 不可分\nt0 量(人1, 物1, 65)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 2/5)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 人1 = zuri ; 人\n名 物2 = bead ; 可數 不可分\n名 物3 = string bead ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=65)\n量 y2 = ?\nt1 比較(y2, 人1.物3@t1, 物3, 倍 x3=2/5)\n問 y2"
+ },
+ {
+  "題號": "gpt監1209-17-025",
+  "題": "Tobin checks 84 library bookmarks. Exactly 25% of them show a mountain. How many bookmarks show a mountain?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = library ; 可數 不可分\n名 物2 = show a mountain ; 可數 不可分\nt0 量(人1, 物1, 84)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 1/4)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-17-035",
+  "題": "Cleo paddles 85 meters along a marked course in 5 minutes. She travels the same distance in each minute. How many meters does she paddle per minute?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：meter/minute\n量 q1 = 85 ; 85 meter\n量 q2 = 5 ; 5 minute\n問 q1 / ( q2 )\n",
+  "樹表": "名 處1 = mover ; 位置\n名 物2 = amount ; 可數 不可分\n名 物3 = time ; 可數 不可分\n名 物4 = rate ; 可數 不可分\n量 y3 = ?\nt0 比較(x1=85, y3, 物2, 倍 x2=5)\n問 y3"
+ },
+ {
+  "題號": "gpt監1209-19-024",
+  "題": "Della has 44 skeins of yarn. Exactly 3/4 of the skeins are wool. How many of her skeins are wool?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = skein ; 可數 不可分\n名 物2 = wool ; 可數 不可分\nt0 量(人1, 物1, 44)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 3/4)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-19-025",
+  "題": "A fruit stand has 140 pears. Exactly 30 percent of them are ripe. How many pears are ripe?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = pear ; 可數 不可分\n名 物2 = ripe ; 可數 不可分\nt0 量(人1, 物1, 140)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 3/10)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = fruit stand ; 位置\n名 物2 = pear ; 可數 不可分\nt0 量(處1, 物2, x1=140)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=3/10)\n問 y2"
+ },
+ {
+  "題號": "gpt監1209-19-028",
+  "題": "Greta buys 3 rolls of twine at $7 per roll and 4 garden stakes at $11 per stake. How many dollars does she pay in all?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：dollar\n量 q1 = 3 ; 3 roll\n量 q2 = 7 ; $7\n量 q3 = 4 ; 4 stake\n量 q4 = 11 ; $11\n問 ( q1 * q2 + q3 * q4 )\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-20-015",
+  "題": "Sana sets up 8 shelves. She puts 4 trays on each shelf and 9 seedlings on each tray. How many seedlings does she set out?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：seedling\n量 q1 = 8 ; 8 shelf\n量 q2 = 4 ; 4 tray\n量 q3 = 9 ; 9 seedling\n問 q1 * q2 * q3\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-20-024",
+  "題": "A basket holds 56 pears. Exactly 3/8 of them are ripe. How many ripe pears are in the basket?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = pear ; 可數 不可分\n名 物2 = ripe ; 可數 不可分\nt0 量(人1, 物1, 56)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 3/8)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = basket ; 位置\n名 物2 = pear ; 可數 不可分\nt0 量(處1, 物2, x1=56)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=3/8)\n問 y2"
+ },
+ {
+  "題號": "gpt監1209-20-037",
+  "題": "A sack holds 4 kilograms of birdseed. How many grams of birdseed are in the sack?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：gram\n量 q1 = 4 ; 4 kilogram\n量 q2 = 1000 ; 1000gram/kilogram\n問 q1 * q2\n",
+  "樹表": "名 處1 = sack ; 位置\n名 物2 = birdseed gram ; 可數 不可分\nt0 量(處1, 物2, x1=4000)\n問 處1.物2 @ t0"
+ },
+ {
+  "題號": "gpt監1209-21-021",
+  "題": "A rooftop garden has 91 basil plants. It has 27 fewer mint plants than basil plants. How many mint plants does it have?",
+  "主源": "A1吐表:差比較·兩數比較句",
+  "主表": "# 來源：A1吐表:差比較·兩數比較句（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 比較句主詞 ; 人\n名 人2 = basil plants ; 人\n名 物1 = 件 ; 可數 不可分\nt0 量(人2, 物1, 91)\nt0 比較(人2.物1@t0, 人1.物1@t0, 量, 差 27)\n問 人1.物1@t0\n",
+  "樹表": "名 處1 = rooftop garden ; 位置\n名 物2 = basil plant ; 可數 不可分\n名 物3 = mint plant ; 可數 不可分\nt0 量(處1, 物2, x1=91)\nt0 比較(處1.物2, 處1.物3, 物3, 差 x2=27)\n問 處1.物3 @ t0"
+ },
+ {
+  "題號": "gpt監1209-21-024",
+  "題": "A shelf holds 120 seed packets. Exactly 35% of the packets contain flower seeds. How many packets contain flower seeds?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = seed ; 可數 不可分\n名 物2 = of the packets contain flower seeds ; 可數 不可分\nt0 量(人1, 物1, 120)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 7/20)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": "名 處1 = shelf ; 位置\n名 物2 = seed packet ; 可數 不可分\n名 物3 = packet ; 可數 不可分\nt0 量(處1, 物2, x1=120)\n量 y2 = ?\nt0 比較(y2, 處1.物2@t0, 物2, 倍 x3=7/20)\n問 y2"
+ },
+ {
+  "題號": "gpt監1209-22-010",
+  "題": "Suri photographed 54 dragonflies during a summer survey. She photographed 16 more dragonflies than Bram did. How many dragonflies did Bram photograph?",
+  "主源": "A1吐表:差比較·兩數比較句",
+  "主表": "# 來源：A1吐表:差比較·兩數比較句（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 比較句主詞 ; 人\n名 人2 = Bram did ; 人\n名 物1 = 件 ; 可數 不可分\nt0 量(人1, 物1, 54)\nt0 比較(人1.物1@t0, 人2.物1@t0, 量, 差 16)\n問 人2.物1@t0\n",
+  "樹表": "名 人1 = suri ; 人\n名 物2 = dragonfly ; 可數 不可分\n名 物3 = photograph dragonfly ; 可數 不可分\n名 人4 = bram ; 人\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人4, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物3, x1=54)\n量 y2 = ?\nt2 比較(x1, y2, 物3, 差 x3=16)\nt2 移轉(外 -> 人4, 物3, y2)\n問 人4.物3 @ t2"
+ },
+ {
+  "題號": "gpt監1209-22-011",
+  "題": "Pia made 23 paper lanterns. Omar made 9 fewer lanterns than Pia. How many lanterns did Omar make?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Pia ; 人\n名 人2 = Omar ; 人\n名 物1 = lantern ; 可數 不可分\nt0 量(人1, 物1, 23)\nt0 比較(人2, 人1, 物1, 差 -9)\n問 人2.物1\n",
+  "樹表": "名 人1 = pia ; 人\n名 物2 = paper lantern ; 可數 不可分\n名 人3 = omar ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=23)\n量 y2 = ?\nt2 比較(x1, y2, 物2, 差 x3=9)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "gpt監1209-22-014",
+  "題": "A greenhouse has 72 pots of herbs. Exactly 5/8 of the pots contain basil. How many pots contain basil?",
+  "主源": "A1吐表:部分比例·分數鏈",
+  "主表": "# 來源：A1吐表:部分比例·分數鏈（讀英文四十五任：樣板讀法行 → 事實表；計算交因果模擬）\n名 人1 = 帳主 ; 人\n名 物1 = pot ; 可數 不可分\n名 物2 = of the pots contain basil ; 可數 不可分\nt0 量(人1, 物1, 72)\nt0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 5/8)   # 關=部分\n問 人1.物2@t0\n",
+  "樹表": null
+ },
+ {
+  "題號": "gpt監1209-22-024",
+  "題": "An aquarium pump moves water at a steady rate of 8 liters per minute. How many minutes does it take to move 104 liters?",
+  "主源": "A1四十七:量綱鏈54",
+  "主表": "# 來源：A1四十七 率乘量·量綱鏈54（每個量帶單位，率相乘、單位消成所求；求解前吐表，計算交因果模擬）\n量 q1 = 8 ; liter^1 minute^-1\n名 人1 = 帳主 ; 人\n名 物1 = liter ; 可分\nt0 量(人1, 物1, 104)\n問 人1.物1@t0 / q1\n",
+  "樹表": "名 處1 = mover ; 位置\n名 物2 = amount ; 可數 不可分\n名 物3 = time ; 可數 不可分\n名 物4 = rate ; 可數 不可分\n量 x1 = 8\n量 y2 = ?\nt0 比較(x3=104, x1, 物2, 倍 y2)\n問 y2"
+ },
+ {
+  "題號": "gpt監1209-25-017",
+  "題": "Cleo puts 108 shells into 12 pouches so that every pouch contains the same number and no shells are left out. How many shells are in each pouch?",
+  "主源": "A1八七:通用問句",
+  "主表": "# 來源：A1八七 通用問句（唯一路徑：量之間的 ＋×÷，求解前吐表）\n# 所求單位：shell/pouch\n量 q1 = 108 ; 108 shell\n量 q2 = 12 ; 12 pouch\n問 q1 / ( q2 )\n",
+  "樹表": "名 物1 = shell ; 可數 不可分\n量 x1 = 108\n量 y2 = ?\nt0 比較(x1, y2, 物1, 倍 x3=12)\n問 y2"
+ },
+ {
+  "題號": "gpt監1209-25-019",
+  "題": "Etta collected 36 pine cones. Malik collected 19 more pine cones than Etta. How many pine cones did Malik collect?",
+  "主源": "A1吐表:關係量",
+  "主表": "# 來源：A1三十一 關係量（樣板旁路）\n名 人1 = Etta ; 人\n名 人2 = Malik ; 人\n名 物1 = pine ; 可數 不可分\nt0 量(人1, 物1, 36)\nt0 比較(人2, 人1, 物1, 差 19)\n問 人2.物1\n",
+  "樹表": "名 人1 = etta ; 人\n名 物2 = pine cone ; 可數 不可分\n名 人3 = malik ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=36)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=19)\nt2 移轉(外 -> 人3, 物2, y2)\n問 人3.物2 @ t2"
+ }
+]

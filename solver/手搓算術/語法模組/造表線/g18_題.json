@@ -1,0 +1,425 @@
+{
+ "來源": "Gemini 2026-12-11 01:17 干擾事件反例 g18（ai-call/jobs/1211-011726-gemini-干擾事件反例/answer.md）",
+ "題": [
+  {
+   "id": "g18-01",
+   "kind": "unrelated-number",
+   "problem": "Maya picked 14 ripe strawberries from her garden in the morning. She walked past 3 wooden benches on her way back to the house. Later, she ate 5 of the strawberries as a snack. How many strawberries does Maya have left?",
+   "answer": 9,
+   "distractor": "She walked past 3 wooden benches on her way back to the house."
+  },
+  {
+   "id": "g18-02",
+   "kind": "unrelated-number",
+   "problem": "Liam had 22 toy cars lined up on his bedroom rug. His older sister is 12 years old. Before dinner, Liam gave 7 toy cars to his cousin and put the rest in a bin. How many toy cars did Liam put in the bin?",
+   "answer": 15,
+   "distractor": "His older sister is 12 years old."
+  },
+  {
+   "id": "g18-03",
+   "kind": "unrelated-number",
+   "problem": "A baker made 18 blueberry muffins before sunrise. The bakery opens at 7 o'clock every morning. After lunch, the baker made 12 more blueberry muffins. How many blueberry muffins did the baker make in total?",
+   "answer": 30,
+   "distractor": "The bakery opens at 7 o'clock every morning."
+  },
+  {
+   "id": "g18-04",
+   "kind": "unrelated-number",
+   "problem": "Noah collected 25 smooth pebbles near the creek. The creek is 4 miles from his school. On the trail home, he found 9 more pebbles and dropped 6 of them in the grass. How many pebbles did Noah bring home?",
+   "answer": 28,
+   "distractor": "The creek is 4 miles from his school."
+  },
+  {
+   "id": "g18-05",
+   "kind": "unrelated-number",
+   "problem": "Elena packed 4 boxes with 6 granola bars in each box. She also packed 8 bottles of water for the trip. How many granola bars did Elena pack in total?",
+   "answer": 24,
+   "distractor": "She also packed 8 bottles of water for the trip."
+  },
+  {
+   "id": "g18-06",
+   "kind": "unrelated-number",
+   "problem": "Owen had 36 stickers in his notebook. He bought a small ruler for 2 dollars at the school fair. Then he gave 11 stickers to his desk partner and earned 5 new stickers from his teacher. How many stickers does Owen have now?",
+   "answer": 30,
+   "distractor": "He bought a small ruler for 2 dollars at the school fair."
+  },
+  {
+   "id": "g18-07",
+   "kind": "unrelated-number",
+   "problem": "Clara read 19 pages of her mystery book on Tuesday. Her bedside lamp has 3 brightness settings. On Wednesday, she read 23 more pages of the same book. How many pages did Clara read across both days?",
+   "answer": 42,
+   "distractor": "Her bedside lamp has 3 brightness settings."
+  },
+  {
+   "id": "g18-08",
+   "kind": "unrelated-number",
+   "problem": "A gardener planted 5 rows of carrot seeds with 8 seeds in each row. A tall oak tree stands 15 feet away from the garden fence. None of the rows were washed away by the rain. How many carrot seeds did the gardener plant altogether?",
+   "answer": 40,
+   "distractor": "A tall oak tree stands 15 feet away from the garden fence."
+  },
+  {
+   "id": "g18-09",
+   "kind": "unrelated-number",
+   "problem": "Ben saved 45 coins in his clay jar over the summer. His family lives on Floor 6 of a brick apartment building. In September, Ben spent 18 of those coins on a comic book. How many coins are left in Ben's clay jar?",
+   "answer": 27,
+   "distractor": "His family lives on Floor 6 of a brick apartment building."
+  },
+  {
+   "id": "g18-10",
+   "kind": "unrelated-number",
+   "problem": "A classroom library had 32 picture books on Monday morning. Outside the window, 4 sparrows sat on a branch. By Friday, students had borrowed 14 picture books, and the teacher added 9 new ones. How many picture books were in the classroom library on Friday?",
+   "answer": 27,
+   "distractor": "Outside the window, 4 sparrows sat on a branch."
+  },
+  {
+   "id": "g18-11",
+   "kind": "unrelated-number",
+   "problem": "Sofia bought 3 packs of colored pencils with 10 pencils in each pack. She rode Bus 17 from the mall back to her street. Then she shared 6 colored pencils with her little brother. How many colored pencils does Sofia have left?",
+   "answer": 24,
+   "distractor": "She rode Bus 17 from the mall back to her street."
+  },
+  {
+   "id": "g18-12",
+   "kind": "unrelated-number",
+   "problem": "A farmer filled 28 baskets with red apples before noon. His barn was painted 5 years ago. After lunch, he sold 13 baskets at the roadside stand. How many baskets of red apples does the farmer still have?",
+   "answer": 15,
+   "distractor": "His barn was painted 5 years ago."
+  },
+  {
+   "id": "g18-13",
+   "kind": "unrelated-number",
+   "problem": "Nora folded 24 paper cranes for a school display. Her art class lasts 45 minutes on Thursdays. After school, she folded 11 more paper cranes at her kitchen table. How many paper cranes did Nora fold in all?",
+   "answer": 35,
+   "distractor": "Her art class lasts 45 minutes on Thursdays."
+  },
+  {
+   "id": "g18-14",
+   "kind": "unrelated-number",
+   "problem": "A pet shop had 16 goldfish swimming in a big glass tank. A yellow sign on the wall listed 9 rules for feeding fish. That afternoon, the shop sold 7 goldfish and received 12 new goldfish from a breeder. How many goldfish were in the tank at the end of the day?",
+   "answer": 21,
+   "distractor": "A yellow sign on the wall listed 9 rules for feeding fish."
+  },
+  {
+   "id": "g18-15",
+   "kind": "unrelated-number",
+   "problem": "Ethan baked 36 oatmeal cookies and arranged them evenly onto 4 cooling racks. The kitchen clock chimed at 5 o'clock. How many oatmeal cookies did Ethan place on each cooling rack?",
+   "answer": 9,
+   "distractor": "The kitchen clock chimed at 5 o'clock."
+  },
+  {
+   "id": "g18-16",
+   "kind": "unrelated-number",
+   "problem": "Zoe collected 42 seashells along the wet sand. She also noticed 6 sailboats drifting near the horizon. When she sorted her bag, she threw back 15 cracked seashells. How many seashells did Zoe keep?",
+   "answer": 27,
+   "distractor": "She also noticed 6 sailboats drifting near the horizon."
+  },
+  {
+   "id": "g18-17",
+   "kind": "unrelated-number",
+   "problem": "Leo has 17 baseball cards in a blue folder. His dog is 4 years old and loves chasing tennis balls. On his birthday, Leo got 8 more baseball cards from his uncle. How many baseball cards does Leo have now?",
+   "answer": 25,
+   "distractor": "His dog is 4 years old and loves chasing tennis balls."
+  },
+  {
+   "id": "g18-18",
+   "kind": "unrelated-number",
+   "problem": "Hannah strung 50 glass beads onto a necklace wire. Her grandmother's house is 12 blocks away from the craft store. Before tying the clasp, Hannah removed 14 beads because the wire felt too heavy. How many glass beads remained on the necklace?",
+   "answer": 36,
+   "distractor": "Her grandmother's house is 12 blocks away from the craft store."
+  },
+  {
+   "id": "g18-19",
+   "kind": "unrelated-number",
+   "problem": "A coach set up 6 cones in each of 3 lanes on the grassy field. A water cooler near the fence held 10 paper cups. Then the coach added 4 extra cones to the field for a final drill. How many cones are on the field now?",
+   "answer": 22,
+   "distractor": "A water cooler near the fence held 10 paper cups."
+  },
+  {
+   "id": "g18-20",
+   "kind": "unrelated-number",
+   "problem": "Caleb had 29 marbles in a drawstring pouch. His desk drawer held 2 spare erasers. During recess, he lost 8 marbles and won 3 marbles in a friendly game. How many marbles are in Caleb's pouch after recess?",
+   "answer": 24,
+   "distractor": "His desk drawer held 2 spare erasers."
+  },
+  {
+   "id": "g18-21",
+   "kind": "other-owner",
+   "problem": "Anna had 16 markers in her art kit. Her classmate Victor bought 9 markers and lost 2 of them at recess. After school, Anna bought 7 new markers to add to her kit. How many markers does Anna have now?",
+   "answer": 23,
+   "distractor": "Her classmate Victor bought 9 markers and lost 2 of them at recess."
+  },
+  {
+   "id": "g18-22",
+   "kind": "other-owner",
+   "problem": "Sam picked 27 cherries from the backyard tree. His brother Max picked 15 cherries and ate 4 right away. Sam later put 9 of his cherries into a pie. How many cherries does Sam have left?",
+   "answer": 18,
+   "distractor": "His brother Max picked 15 cherries and ate 4 right away."
+  },
+  {
+   "id": "g18-23",
+   "kind": "other-owner",
+   "problem": "Grace collected 14 silver coins for her album. Her cousin Ryan found 11 silver coins in an old tin box and spent 3 of them. Grace's aunt later gave Grace 6 more silver coins. How many silver coins does Grace have in all?",
+   "answer": 20,
+   "distractor": "Her cousin Ryan found 11 silver coins in an old tin box and spent 3 of them."
+  },
+  {
+   "id": "g18-24",
+   "kind": "other-owner",
+   "problem": "Lucas built 8 paper airplanes before lunch. His neighbor Mia built 12 paper airplanes and threw 5 across the yard. Lucas then built 6 more paper airplanes in the afternoon. How many paper airplanes did Lucas build in total?",
+   "answer": 14,
+   "distractor": "His neighbor Mia built 12 paper airplanes and threw 5 across the yard."
+  },
+  {
+   "id": "g18-25",
+   "kind": "other-owner",
+   "problem": "Ruby had 35 puzzle pieces on her desk. Her friend David had 20 puzzle pieces and gave 6 of his pieces to his sister. Ruby found 8 missing puzzle pieces under her chair and added them to her desk. How many puzzle pieces does Ruby have on her desk now?",
+   "answer": 43,
+   "distractor": "Her friend David had 20 puzzle pieces and gave 6 of his pieces to his sister."
+  },
+  {
+   "id": "g18-26",
+   "kind": "other-owner",
+   "problem": "Isaac planted 18 tulip bulbs along the front walkway. His uncle planted 24 tulip bulbs in a separate backyard plot. Three of Isaac's tulip bulbs were dug up by a squirrel. How many tulip bulbs remained in Isaac's walkway?",
+   "answer": 15,
+   "distractor": "His uncle planted 24 tulip bulbs in a separate backyard plot."
+  },
+  {
+   "id": "g18-27",
+   "kind": "other-owner",
+   "problem": "Chloe baked 24 chocolate cupcakes for the bake sale. Her neighbor Nina baked 18 chocolate cupcakes and dropped 2 on the floor. Chloe packed her cupcakes into boxes of 6 with none left over. How many boxes did Chloe fill with her cupcakes?",
+   "answer": 4,
+   "distractor": "Her neighbor Nina baked 18 chocolate cupcakes and dropped 2 on the floor."
+  },
+  {
+   "id": "g18-28",
+   "kind": "other-owner",
+   "problem": "Oliver caught 13 fireflies in his glass jar. His sister Emma caught 9 fireflies and released 4 before bedtime. Oliver caught 5 more fireflies and later let 2 fly away. How many fireflies are in Oliver's jar?",
+   "answer": 16,
+   "distractor": "His sister Emma caught 9 fireflies and released 4 before bedtime."
+  },
+  {
+   "id": "g18-29",
+   "kind": "other-owner",
+   "problem": "Tessa earned 30 gold stars on her reading chart. Her teammate Kevin earned 22 gold stars and traded 5 for a bookmark. Tessa earned 12 more gold stars during the next week. How many gold stars does Tessa have on her chart?",
+   "answer": 42,
+   "distractor": "Her teammate Kevin earned 22 gold stars and traded 5 for a bookmark."
+  },
+  {
+   "id": "g18-30",
+   "kind": "other-owner",
+   "problem": "Henry saved 48 dollars from mowing lawns. His friend Paul saved 35 dollars and spent 15 dollars on a skateboard helmet. Henry spent 19 dollars on a new backpack. How much money does Henry have left?",
+   "answer": 29,
+   "distractor": "His friend Paul saved 35 dollars and spent 15 dollars on a skateboard helmet."
+  },
+  {
+   "id": "g18-31",
+   "kind": "other-owner",
+   "problem": "Ella checked out 7 library books on Monday. Her classmate Jonah checked out 10 library books and returned 3 on Wednesday. Ella returned 2 books on Thursday and checked out 4 new ones. How many library books does Ella have now?",
+   "answer": 9,
+   "distractor": "Her classmate Jonah checked out 10 library books and returned 3 on Wednesday."
+  },
+  {
+   "id": "g18-32",
+   "kind": "other-owner",
+   "problem": "Jack gathered 32 acorns under the oak tree. His twin sister Lily gathered 26 acorns and left 8 on the porch. Jack put 14 of his acorns into a craft bowl and kept the rest in his pocket. How many acorns are left in Jack's pocket?",
+   "answer": 18,
+   "distractor": "His twin sister Lily gathered 26 acorns and left 8 on the porch."
+  },
+  {
+   "id": "g18-33",
+   "kind": "other-owner",
+   "problem": "Ava made 3 bracelets with 9 beads on each bracelet. Her friend Zoe made 4 bracelets with 8 beads on each bracelet. Ava did not lose any beads from her bracelets. How many beads did Ava use in total?",
+   "answer": 27,
+   "distractor": "Her friend Zoe made 4 bracelets with 8 beads on each bracelet."
+  },
+  {
+   "id": "g18-34",
+   "kind": "other-owner",
+   "problem": "Dylan scored 15 points in the first half of the basketball game. His teammate Marco scored 18 points during the entire game. In the second half, Dylan scored 11 more points. How many points did Dylan score in the game?",
+   "answer": 26,
+   "distractor": "His teammate Marco scored 18 points during the entire game."
+  },
+  {
+   "id": "g18-35",
+   "kind": "other-owner",
+   "problem": "Mila had 40 sheets of origami paper in her folder. Her cousin Dan had 25 sheets of origami paper and used 9 sheets for paper boats. Mila used 13 sheets to fold stars and got 6 more sheets from her teacher. How many sheets of origami paper does Mila have now?",
+   "answer": 33,
+   "distractor": "Her cousin Dan had 25 sheets of origami paper and used 9 sheets for paper boats."
+  },
+  {
+   "id": "g18-36",
+   "kind": "other-place",
+   "problem": "There were 19 spoons in the kitchen drawer. Another 14 spoons sat in a drying rack beside the sink. Mom took 6 spoons out of the kitchen drawer to set the table. How many spoons are left in the kitchen drawer?",
+   "answer": 13,
+   "distractor": "Another 14 spoons sat in a drying rack beside the sink."
+  },
+  {
+   "id": "g18-37",
+   "kind": "other-place",
+   "problem": "A red crate in the garage holds 24 tennis balls. A green bucket by the porch holds 15 tennis balls and 3 of them are flat. Dad puts 8 more tennis balls into the red crate. How many tennis balls are in the red crate now?",
+   "answer": 32,
+   "distractor": "A green bucket by the porch holds 15 tennis balls and 3 of them are flat."
+  },
+  {
+   "id": "g18-38",
+   "kind": "other-place",
+   "problem": "The top shelf of a bookcase held 28 comic books. The bottom shelf held 31 comic books and 5 of them were borrowed last night. Mia placed 7 new comic books onto the top shelf. How many comic books are on the top shelf now?",
+   "answer": 35,
+   "distractor": "The bottom shelf held 31 comic books and 5 of them were borrowed last night."
+  },
+  {
+   "id": "g18-39",
+   "kind": "other-place",
+   "problem": "A glass bowl on the counter had 16 ripe oranges. A woven basket in the pantry had 12 oranges. Jonah squeezed 5 oranges from the glass bowl to make juice and put 4 fresh oranges into the bowl. How many oranges are in the glass bowl now?",
+   "answer": 15,
+   "distractor": "A woven basket in the pantry had 12 oranges."
+  },
+  {
+   "id": "g18-40",
+   "kind": "other-place",
+   "problem": "There are 30 ducks swimming in the north pond. Across the park, 18 ducks are resting beside the south pond. Later, 11 ducks fly away from the north pond. How many ducks remain in the north pond?",
+   "answer": 19,
+   "distractor": "Across the park, 18 ducks are resting beside the south pond."
+  },
+  {
+   "id": "g18-41",
+   "kind": "other-place",
+   "problem": "A blue backpack holds 12 notebooks. A gray locker down the hall holds 9 notebooks and 2 folders. Leo takes 4 notebooks out of his blue backpack and puts 3 new notebooks inside it. How many notebooks are in the blue backpack now?",
+   "answer": 11,
+   "distractor": "A gray locker down the hall holds 9 notebooks and 2 folders."
+  },
+  {
+   "id": "g18-42",
+   "kind": "other-place",
+   "problem": "The front vase held 21 yellow daisies. The hallway vase held 14 yellow daisies before 3 wilted. Aunt Mae added 6 fresh yellow daisies to the front vase. How many yellow daisies are in the front vase now?",
+   "answer": 27,
+   "distractor": "The hallway vase held 14 yellow daisies before 3 wilted."
+  },
+  {
+   "id": "g18-43",
+   "kind": "other-place",
+   "problem": "A wooden chest in the attic contains 45 silver buttons. A tin can in the sewing room contains 27 silver buttons. Grandma took 17 silver buttons from the wooden chest to mend winter coats. How many silver buttons are left in the wooden chest?",
+   "answer": 28,
+   "distractor": "A tin can in the sewing room contains 27 silver buttons."
+  },
+  {
+   "id": "g18-44",
+   "kind": "other-place",
+   "problem": "There were 34 bicycles parked in the east bike rack at school. Another 22 bicycles were parked in the west bike rack. After the bell rang, 9 more bicycles arrived at the east bike rack and 4 left it. How many bicycles are in the east bike rack now?",
+   "answer": 39,
+   "distractor": "Another 22 bicycles were parked in the west bike rack."
+  },
+  {
+   "id": "g18-45",
+   "kind": "other-place",
+   "problem": "The bakery display tray held 32 cinnamon rolls. A metal rack in the kitchen held 20 cinnamon rolls ready to cool. Customers bought 14 cinnamon rolls from the bakery display tray. How many cinnamon rolls are left on the display tray?",
+   "answer": 18,
+   "distractor": "A metal rack in the kitchen held 20 cinnamon rolls ready to cool."
+  },
+  {
+   "id": "g18-46",
+   "kind": "other-place",
+   "problem": "A cardboard box in the closet holds 40 plastic blocks. A plastic tub on the playroom floor holds 25 plastic blocks. Eva dumped 12 blocks out of the cardboard box and added 5 new blocks to the box. How many plastic blocks are in the cardboard box now?",
+   "answer": 33,
+   "distractor": "A plastic tub on the playroom floor holds 25 plastic blocks."
+  },
+  {
+   "id": "g18-47",
+   "kind": "other-place",
+   "problem": "The first row of the school auditorium has 18 empty seats. The second row has 15 empty seats and 7 taken seats. Five students sat down in the first row before the play began. How many empty seats are left in the first row?",
+   "answer": 13,
+   "distractor": "The second row has 15 empty seats and 7 taken seats."
+  },
+  {
+   "id": "g18-48",
+   "kind": "other-place",
+   "problem": "A small birdhouse by the maple tree has 6 speckled eggs inside. A stone nest on the barn ledge has 4 speckled eggs. Two more speckled eggs were laid in the small birdhouse, and none hatched yet. How many speckled eggs are in the small birdhouse?",
+   "answer": 8,
+   "distractor": "A stone nest on the barn ledge has 4 speckled eggs."
+  },
+  {
+   "id": "g18-49",
+   "kind": "other-place",
+   "problem": "A large aquarium in the lobby holds 29 clownfish. A smaller tank in the office holds 11 clownfish. Workers moved 7 new clownfish from a delivery bag into the large aquarium. How many clownfish are in the large aquarium now?",
+   "answer": 36,
+   "distractor": "A smaller tank in the office holds 11 clownfish."
+  },
+  {
+   "id": "g18-50",
+   "kind": "other-place",
+   "problem": "The left pocket of Sam's coat held 23 smooth chestnuts. The right pocket held 16 smooth chestnuts and 2 acorns. Sam dropped 8 chestnuts from his left pocket while climbing a fence. How many chestnuts remain in the left pocket of Sam's coat?",
+   "answer": 15,
+   "distractor": "The right pocket held 16 smooth chestnuts and 2 acorns."
+  },
+  {
+   "id": "g18-51",
+   "kind": "control",
+   "problem": "Lily picked 17 daisies from the meadow in the morning. Later, she picked 9 more daisies near the fence. She gave 6 daisies to her grandmother before dinner. How many daisies does Lily have left?",
+   "answer": 20,
+   "distractor": ""
+  },
+  {
+   "id": "g18-52",
+   "kind": "control",
+   "problem": "A toy store had 44 wooden trains on a shelf. On Saturday morning, customers bought 16 wooden trains. Before closing, the store clerk placed 8 new wooden trains on the shelf. How many wooden trains were on the shelf at closing?",
+   "answer": 36,
+   "distractor": ""
+  },
+  {
+   "id": "g18-53",
+   "kind": "control",
+   "problem": "Mason arranged 5 trays of cupcakes for a class party. Each tray held 7 cupcakes. By the end of the party, the students had eaten 21 cupcakes. How many cupcakes were left over?",
+   "answer": 14,
+   "distractor": ""
+  },
+  {
+   "id": "g18-54",
+   "kind": "control",
+   "problem": "A gardener watered 26 tomato plants on Monday. On Tuesday, she planted 12 more tomato plants in the sunny patch. None of the plants wilted during the week. How many tomato plants does the gardener have in total?",
+   "answer": 38,
+   "distractor": ""
+  },
+  {
+   "id": "g18-55",
+   "kind": "control",
+   "problem": "A teacher had 48 markers in a plastic bin. She divided all the markers equally among 6 table groups. Each table group kept its markers in a cup. How many markers did each table group receive?",
+   "answer": 8,
+   "distractor": ""
+  },
+  {
+   "id": "g18-56",
+   "kind": "control",
+   "problem": "Nadia had 33 bookmarks in her desk drawer. She gave 9 bookmarks to friends at the library club. Then her mom bought her a pack of 12 new bookmarks. How many bookmarks does Nadia have now?",
+   "answer": 36,
+   "distractor": ""
+  },
+  {
+   "id": "g18-57",
+   "kind": "control",
+   "problem": "A baker put 36 rolls into paper bags with 4 rolls in each bag. All of the rolls fit neatly without any extras. That morning, he sold 5 of those bags to early customers. How many bags of rolls does the baker have left?",
+   "answer": 4,
+   "distractor": ""
+  },
+  {
+   "id": "g18-58",
+   "kind": "control",
+   "problem": "Ethan collected 29 bottle caps during the summer. In the fall, he found 15 more bottle caps behind the bleachers. He traded 10 bottle caps to a friend for a small compass. How many bottle caps does Ethan have now?",
+   "answer": 34,
+   "distractor": ""
+  },
+  {
+   "id": "g18-59",
+   "kind": "control",
+   "problem": "A fruit stand started the day with 52 ripe peaches. In the morning, shoppers bought 18 peaches. In the afternoon, shoppers bought 14 more peaches. How many peaches remained at the fruit stand?",
+   "answer": 20,
+   "distractor": ""
+  },
+  {
+   "id": "g18-60",
+   "kind": "control",
+   "problem": "Julia stacked 4 boxes of chalk onto the supply cart. Each box held 12 sticks of chalk. Before art class, she removed 7 sticks of chalk for the chalkboard. How many sticks of chalk remained on the supply cart?",
+   "answer": 41,
+   "distractor": ""
+  }
+ ]
+}

@@ -1,0 +1,1702 @@
+[
+ {
+  "題號": "g11-A01",
+  "題": "Nora had 84 photos on her tablet. She deleted thirty-one of them because they were blurry, and then took 15 new photos. How many photos are on her tablet now?",
+  "標答": 68,
+  "區": "給與還",
+  "樹": "答",
+  "值": "68",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-A02",
+  "題": "Owen had forty-three files in his work folder before he removed 18 old files and added twenty-two new ones. How many files are in Owen's folder now?",
+  "標答": 47,
+  "區": "其他",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數量沒有物名",
+  "依": ""
+ },
+ {
+  "題號": "g11-A03",
+  "題": "Clara baked twenty-five blueberry muffins in the morning and a dozen chocolate muffins in the afternoon. She sold 19 muffins at the school fair. How many muffins did Clara have left?",
+  "標答": 18,
+  "區": "給與還",
+  "樹": "答",
+  "值": "18",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-A04",
+  "題": "A bakery started the day with two dozen bagels on the rack. A customer bought 9 bagels, and the baker later brought out thirty-six more bagels. How many bagels are on the rack now?",
+  "標答": 51,
+  "區": "給與還",
+  "樹": "答",
+  "值": "51",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-A05",
+  "題": "The library had one hundred and five comic books on Monday. During the week, visitors borrowed twenty-eight comic books, and the librarian added 14 new comic books to the shelf. How many comic books are on the shelf at the end of the week?",
+  "標答": 91,
+  "區": "給與還",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的地方原本有多少沒說，而同一種東西別處有明說的量（可能是同一本帳）",
+  "依": "題文"
+ },
+ {
+  "題號": "g11-A06",
+  "題": "Marcus collected sixty-four pinecones during a hike. He gave away twenty-nine pinecones to his classmates and threw away seventeen broken ones. How many pinecones does Marcus still have?",
+  "標答": 18,
+  "區": "給與還",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數量沒有物名",
+  "依": "題文"
+ },
+ {
+  "題號": "g11-A07",
+  "題": "A hardware store stocked two hundred fifteen bolts in a bin, then workers used up seventy-six bolts and sold 48 bolts. How many bolts are left in the bin?",
+  "標答": 91,
+  "區": "給與還",
+  "樹": "拒",
+  "值": null,
+  "拒因": "動詞方向不知：stock",
+  "依": "拒因"
+ },
+ {
+  "題號": "g11-A08",
+  "題": "Priya bought half a dozen lemons and fifty-four limes for a lemonade stand. She used up 17 limes and all of the lemons by noon. How many limes does Priya have remaining?",
+  "標答": 37,
+  "區": "給與還",
+  "樹": "答",
+  "值": "37",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-A09",
+  "題": "Maya kept some trading cards in a tin box. She gave away twenty-four cards to her cousin and threw away a dozen bent cards. How many trading cards are left in Maya's tin box?",
+  "標答": "REFUSE",
+  "區": "給與還",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問剩下的，但有一筆「throw」沒扣到存量：throw card",
+  "依": "題文"
+ },
+ {
+  "題號": "g11-A10",
+  "題": "Julian picked ninety-two strawberries in the garden. He ate eighteen strawberries right away and packed 35 into lunchboxes. How many strawberries were left over?",
+  "標答": 39,
+  "區": "給與還",
+  "樹": "答",
+  "值": "39",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-A11",
+  "題": "A print shop had one hundred and twelve envelopes in a drawer. An assistant used up forty-seven envelopes for morning invoices. Later, a delivery brought 60 more envelopes to the drawer. How many envelopes are in the drawer now?",
+  "標答": 125,
+  "區": "給與還",
+  "樹": "答",
+  "值": "125",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-A12",
+  "題": "Tessa owned 75 beads before craft club started. She gave away thirty-eight beads to friends and lost four beads under the table. How many beads does Tessa have now?",
+  "標答": 33,
+  "區": "給與還",
+  "樹": "答",
+  "值": "33",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-A13",
+  "題": "Devon made eighty-six paper cranes on Friday. On Saturday, he folded nineteen more cranes. On Sunday, he donated 40 cranes to a hospital and gave eleven to his aunt. How many paper cranes does Devon have left?",
+  "標答": 54,
+  "區": "給與還",
+  "樹": "拒",
+  "值": null,
+  "拒因": "動詞方向不知：fold",
+  "依": "題文"
+ },
+ {
+  "題號": "g11-A14",
+  "題": "A florist started with three hundred and forty roses in the cooler. She sold seventy-nine roses in the morning and threw away 26 wilted roses at closing time. How many roses stayed in the cooler?",
+  "標答": 235,
+  "區": "給與還",
+  "樹": "答",
+  "值": "235",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-A15",
+  "題": "Liam printed one hundred and eight flyers for the science club. He handed out sixty-five flyers at the gate and gave some more to teachers in the hallway. How many flyers does Liam still have?",
+  "標答": "REFUSE",
+  "區": "給與還",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有量詞、沒說多少：Liam gave some more to teachers in the hallway.",
+  "依": "題文"
+ },
+ {
+  "題號": "g11-B01",
+  "題": "There are 4 red boxes and 3 blue boxes on a desk. Each box holds 6 marbles. How many marbles are in the boxes altogether?",
+  "標答": 42,
+  "區": "每份幾個",
+  "樹": "答",
+  "值": "42",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-B02",
+  "題": "Kendra packed 2 small bags and 5 large bags for a picnic. Every bag holds 3 apples. How many apples did Kendra pack in the bags?",
+  "標答": 21,
+  "區": "每份幾個",
+  "樹": "答",
+  "值": "21",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-B03",
+  "題": "There are 5 oak crates and 4 pine crates in a barn. Each oak crate holds 6 melons, and each pine crate holds 2 melons. How many melons are in all the crates?",
+  "標答": 38,
+  "區": "每份幾個",
+  "樹": "答",
+  "值": "38",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-B04",
+  "題": "Mateo filled 6 glass bottles with 4 liters of water each. He also filled 3 plastic bottles with 2 liters of water each. How many liters of water are in all the bottles?",
+  "標答": 30,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "動詞方向不知：fill",
+  "依": "題文"
+ },
+ {
+  "題號": "g11-B05",
+  "題": "A chef placed 3 round trays and 5 square trays on a cart. Every tray holds 8 rolls. Then servers removed 7 rolls from one square tray. How many rolls remain on the trays?",
+  "標答": 57,
+  "區": "形狀",
+  "樹": "拒",
+  "值": null,
+  "拒因": "從某處拿走：不知道是哪個帳少了",
+  "依": "題文"
+ },
+ {
+  "題號": "g11-B06",
+  "題": "Sofia bought 4 green folders and 6 yellow folders. Each folder has 9 worksheets inside. She threw away 8 worksheets from the yellow folders. How many worksheets are left in the folders?",
+  "標答": 82,
+  "區": "每份幾個",
+  "樹": "答",
+  "值": "82",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-B07",
+  "題": "There are 7 tall jars and 2 short jars on a shelf. Every tall jar holds 5 buttons, and every short jar holds 9 buttons. How many buttons are in the jars in total?",
+  "標答": 53,
+  "區": "每份幾個",
+  "樹": "答",
+  "值": "53",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g11-B08",
+  "題": "There are 4 copper buckets and 5 tin buckets in the shed. Each copper bucket holds 8 nails. How many nails are in all the buckets in the shed?",
+  "標答": "REFUSE",
+  "區": "其他",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問全部的 bucket，但其中一種（tin bucket）每個有幾個沒說",
+  "依": ""
+ },
+ {
+  "題號": "g11-B09",
+  "題": "A teacher stacked 3 thin binders and 4 thick binders on a table. Every binder holds 10 flashcards, and then she added 6 extra flashcards to one binder. How many flashcards are in the binders now?",
+  "標答": 76,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（動詞：動詞:thin）：A teacher stacked 3 thin binders and 4 thick binde",
+  "依": "拒因"
+ },
+ {
+  "題號": "g11-B10",
+  "題": "Victor loaded 5 cardboard cartons and 3 wooden cartons onto a truck. Each carton holds 7 mugs. At the first stop, he sold 11 mugs from the cartons. How many mugs are still in the cartons?",
+  "標答": 45,
+  "區": "其他",
+  "樹": "拒",
+  "值": null,
+  "拒因": "模擬不答：第10行 移轉值 -35 是負的（方向寫反或角色綁錯）：t3 重複(人1.物2@t2, 移轉(外 -> 人1, 物4, ",
+  "依": ""
+ },
+ {
+  "題號": "g11-B11",
+  "題": "There are 6 black cases and 2 white cases in a studio. Each black case holds 5 flutes, while each white case holds 4 flutes. After a concert, 3 flutes were removed from a black case. How many flutes remain in the cases?",
+  "標答": 35,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（each：each while）：While each white case holds 4 flutes.",
+  "依": "題文"
+ },
+ {
+  "題號": "g11-B12",
+  "題": "Hana set out 4 clay pots, 3 metal pots, and 2 ceramic pots on the patio; every pot holds 4 ferns. How many ferns are in all the pots?",
+  "標答": 36,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "模擬不答：第13行 移轉值 -16 是負的（方向寫反或角色綁錯）：t4 重複(人1.物2@t3, 移轉(外 -> 人1, 物5, ",
+  "依": "題文"
+ },
+ {
+  "題號": "g11-B13",
+  "題": "A librarian filled 8 blue bins and 4 orange bins with books. Each blue bin holds 9 books, and each orange bin holds 6 books. Then students borrowed 10 books from the bins. How many books remain in the bins?",
+  "標答": 86,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "從某處拿走：不知道是哪個帳少了",
+  "依": "題文"
+ },
+ {
+  "題號": "g11-B14",
+  "題": "There are 9 front lockers and 5 back lockers in the gym; each locker holds 4 towels. A coach used up 12 towels from the lockers after practice. How many towels are left in the lockers?",
+  "標答": 44,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "事件的主體不是持有者，而且有好幾個持有者",
+  "依": "題文"
+ },
+ {
+  "題號": "g11-B15",
+  "題": "A baker packed 3 large tins and 4 small tins for a bake sale. Every small tin holds 8 cookies. After the baker sold 5 cookies from one small tin, how many cookies remain in all the tins?",
+  "標答": "REFUSE",
+  "區": "給與還",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數量當主詞的事件：持有者或方向不明",
+  "依": "拒因"
+ },
+ {
+  "題號": "g12-01",
+  "題": "There are 14 marbles in the glass jar and 9 marbles in the tin box. Mia puts 6 more marbles into the glass jar. How many marbles are in the glass jar now?",
+  "標答": 20,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "20",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-02",
+  "題": "The top shelf holds 18 storybooks and the bottom shelf holds 11 storybooks. Leo takes out 5 storybooks from the top shelf to read. How many storybooks are left on the top shelf?",
+  "標答": 13,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "13",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-03",
+  "題": "A wooden crate has 24 apples and a plastic bin has 15 apples. Workers load 12 more apples into the plastic bin. How many apples are in the plastic bin now?",
+  "標答": 27,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "27",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-04",
+  "題": "There are 30 chairs in Room A and 22 chairs in Room B. The janitor removes 8 chairs from Room B for repairs. How many chairs remain in Room B?",
+  "標答": 14,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "14",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-05",
+  "題": "A tall pitcher holds 16 ounces of water and a wide bowl holds 10 ounces of water. Nora pours 7 more ounces of water into the wide bowl. Then she pours 4 more ounces of water into the tall pitcher. How many ounces of water are in the wide bowl now?",
+  "標答": 17,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "17",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-06",
+  "題": "There are 25 blankets stored in the hall closet and 13 blankets in the attic trunk. Ben stores 9 more blankets in the hall closet. Later, his sister takes out 4 blankets from the hall closet. How many blankets are in the hall closet now?",
+  "標答": 30,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "30",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-07",
+  "題": "A delivery van starts with 42 boxes in its cargo bay. At the first stop, the driver unloads 17 boxes from the cargo bay. At the second stop, the driver unloads 9 more boxes from the cargo bay. How many boxes are still in the cargo bay?",
+  "標答": 16,
+  "區": "場所放置",
+  "樹": "拒",
+  "值": null,
+  "拒因": "從某處拿走：不知道是哪個帳少了",
+  "依": "拒因"
+ },
+ {
+  "題號": "g12-08",
+  "題": "There are 19 spoons in the left drawer and 12 spoons in the right drawer. Dad places 8 clean spoons into the right drawer. Then Mom places 5 more clean spoons into the left drawer. How many spoons are in the left drawer now?",
+  "標答": 24,
+  "區": "問句",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問句這版不認：How many spoons are in the left drawer now?",
+  "依": "拒因"
+ },
+ {
+  "題號": "g12-09",
+  "題": "The kitchen pantry holds 28 cans of soup and the basement shelf holds 14 cans of soup. Emma takes 6 cans of soup out of the kitchen pantry for dinner. How many cans of soup are on the basement shelf?",
+  "標答": 14,
+  "區": "給與還",
+  "樹": "答",
+  "值": "14",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-10",
+  "題": "There are 8 paintbrushes in the red cup and 15 paintbrushes in the green cup. Ava puts 4 new paintbrushes into the red cup and takes 3 paintbrushes out of the green cup. How many paintbrushes are in the green cup now?",
+  "標答": 12,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "12",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-11",
+  "題": "There are 20 stickers in the yellow folder and 9 stickers in the purple folder. Sam moves 6 stickers from the yellow folder to the purple folder. How many stickers are in the purple folder now?",
+  "標答": 15,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "15",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-12",
+  "題": "The east room has 32 folding chairs and the west room has 18 folding chairs. Helpers transfer 11 folding chairs from the east room into the west room. How many folding chairs are in the east room now?",
+  "標答": 21,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "21",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-13",
+  "題": "Jar A holds 15 ounces of juice and Jar B holds 22 ounces of juice. Maya pours 7 ounces of juice from Jar B into Jar A. How many ounces of juice are in Jar A now?",
+  "標答": 22,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "22",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-14",
+  "題": "There are 17 muffins on the silver tray and 13 muffins on the white plate. The baker moves 5 muffins from the silver tray onto the white plate. How many muffins are on the silver tray and the white plate altogether?",
+  "標答": 30,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "30",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-15",
+  "題": "A wooden basket contains 26 lemons and a mesh bag contains 14 lemons. Eli takes 8 lemons out of the wooden basket and puts them into the mesh bag. How many lemons are in the mesh bag now?",
+  "標答": 22,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "22",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-16",
+  "題": "The upper rack holds 24 mugs and the lower rack holds 16 mugs. Noah moves 9 mugs from the upper rack to the lower rack. Then he puts 5 more mugs from the dishwasher onto the lower rack. How many mugs are on the lower rack now?",
+  "標答": 30,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "30",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-17",
+  "題": "There are 28 toy cars in the big bin and 12 toy cars in the small bin. Chloe transfers 10 toy cars from the big bin to the small bin. Later, she transfers 4 toy cars from the small bin back to the big bin. How many toy cars are in the big bin now?",
+  "標答": 22,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "22",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-18",
+  "題": "Room 1 has 19 textbooks and Room 2 has 25 textbooks. The teacher moves 6 textbooks from Room 2 into Room 1. How many textbooks are in Room 1 and Room 2 in total?",
+  "標答": 44,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "44",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-19",
+  "題": "There are 16 pencils in the desk drawer, 11 pencils in the pencil case, and 24 pencils in the supply cabinet. Tara puts 5 more pencils into the desk drawer. How many pencils are in the desk drawer now?",
+  "標答": 21,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "21",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-20",
+  "題": "The garage shelf holds 19 paint cans, the shed holds 12 paint cans, and the porch box holds 7 paint cans. Owen moves 4 paint cans from the shed into the garage shelf. How many paint cans are in the porch box?",
+  "標答": 7,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "7",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-21",
+  "題": "There are 22 cookies in the glass jar and 15 cookies on the blue plate. Meanwhile, 18 cookies are cooling on the wire rack. Grace takes 6 cookies out of the glass jar and puts them on the blue plate. How many cookies are on the blue plate now?",
+  "標答": 21,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "21",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-22",
+  "題": "A storage room contains 35 cardboard boxes, an office holds 14 cardboard boxes, and a hallway closet holds 9 cardboard boxes. Workers unload 12 cardboard boxes from a truck into the office. Then they move 5 cardboard boxes from the storage room to the hallway closet. How many cardboard boxes are in the office now?",
+  "標答": 26,
+  "區": "場所放置",
+  "樹": "拒",
+  "值": null,
+  "拒因": "代名詞指不回去（不替代名詞開帳）：they",
+  "依": "題文"
+ },
+ {
+  "題號": "g12-23",
+  "題": "There are 18 bowls in the upper cabinet, 20 bowls in the lower cabinet, and 10 bowls on the dining table. Liam places 7 bowls from the dining table into the lower cabinet. How many bowls remain in the upper cabinet?",
+  "標答": 18,
+  "區": "場所放置",
+  "樹": "答",
+  "值": "18",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g12-24",
+  "題": "The school library has 40 magazines on the display stand, 25 magazines on the wooden cart, and 15 magazines in the back room. Hannah stores 8 new magazines in the back room. She also takes 6 magazines off the display stand. How many magazines are on the display stand now?",
+  "標答": 34,
+  "區": "其他",
+  "樹": "拒",
+  "值": null,
+  "拒因": "模擬不答：方程矛盾",
+  "依": ""
+ },
+ {
+  "題號": "g12-25",
+  "題": "There are some coins in the metal jar and 12 coins in the leather pouch. Kevin puts 5 more coins into the metal jar. How many coins are in the metal jar now?",
+  "標答": "REFUSE",
+  "區": "場所放置",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的地方原本有多少沒說，而同一種東西別處有明說的量（可能是同一本帳）",
+  "依": "題文"
+ },
+ {
+  "題號": "g12-26",
+  "題": "There are 16 apples in the green crate. Rosa moves 7 apples from the green crate into the brown basket. How many apples are in the brown basket now?",
+  "標答": "REFUSE",
+  "區": "場所放置",
+  "樹": "拒",
+  "值": null,
+  "拒因": "從哪裡搬到哪裡：兩端要都有這個東西的帳",
+  "依": "題文"
+ },
+ {
+  "題號": "g12-27",
+  "題": "There are 10 blocks in the red box and 14 blocks in the blue box. Tyler puts 6 more blocks into one of the boxes. How many blocks are in the blue box now?",
+  "標答": "REFUSE",
+  "區": "場所放置",
+  "樹": "拒",
+  "值": null,
+  "拒因": "搬到／搬出哪一個地方不知道（one of the／either）：Tyler puts 6 more blocks into one of the boxes.",
+  "依": "題文"
+ },
+ {
+  "題號": "g12-28",
+  "題": "The top shelf holds 15 mugs and the middle shelf holds 9 mugs. Priya moves 4 mugs from the counter to either the top shelf or the middle shelf. How many mugs are on the top shelf now?",
+  "標答": "REFUSE",
+  "區": "場所放置",
+  "樹": "拒",
+  "值": null,
+  "拒因": "搬到／搬出哪一個地方不知道（one of the／either）：Priya moves 4 mugs from the counter to either t",
+  "依": "題文"
+ },
+ {
+  "題號": "g12-29",
+  "題": "There are 20 candies in the round jar and 12 candies in the square jar. Zoe takes 5 candies out of one of the jars and eats them. How many candies are left in the round jar?",
+  "標答": "REFUSE",
+  "區": "形狀",
+  "樹": "拒",
+  "值": null,
+  "拒因": "搬到／搬出哪一個地方不知道（one of the／either）：Zoe takes 5 candies out of one of the jars.",
+  "依": "題文"
+ },
+ {
+  "題號": "g12-30",
+  "題": "There are 8 books on the study desk and some books on the window ledge. Marco moves all the books from the window ledge onto the study desk. How many books are on the study desk now?",
+  "標答": "REFUSE",
+  "區": "場所放置",
+  "樹": "拒",
+  "值": null,
+  "拒因": "全部移過去：來源或目的不在帳上：Marco moves all the books from the window ledge on",
+  "依": "題文"
+ },
+ {
+  "題號": "g13-01",
+  "題": "Maya packed 4 red apples and 3 yellow bananas for a picnic. Her brother added 5 sweet oranges to the basket. How many pieces of fruit did they pack in all?",
+  "標答": 12,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的物沒有帳",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-02",
+  "題": "Leo keeps 6 action figures and 4 teddy bears on his shelf. For his birthday, his aunt gave him 3 yo-yos. How many toys does Leo have now?",
+  "標答": 13,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數量當主詞的事件：持有者或方向不明",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-03",
+  "題": "Uncle Sam sees 8 cows and 11 sheep in the meadow. Near the barn, he sees 2 donkeys. How many animals does Uncle Sam see in all?",
+  "標答": 21,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的物沒有帳",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-04",
+  "題": "There are 9 school buses and 7 delivery trucks parked in the lot. Next to them are 4 police cars. How many vehicles are in the lot?",
+  "標答": 20,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數量當主詞的事件：持有者或方向不明",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-05",
+  "題": "Nora empties her pocket onto the table. She finds 7 pennies, 5 nickels, and 4 dimes. How many coins did Nora find?",
+  "標答": 16,
+  "區": "給與還",
+  "樹": "答",
+  "值": "16",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g13-06",
+  "題": "At home, Mia keeps 3 goldfish in a bowl and 2 parakeets in a cage. She also has 1 playful puppy. How many pets does Mia have?",
+  "標答": 6,
+  "區": "其他",
+  "樹": "答",
+  "值": "6",
+  "拒因": "",
+  "依": "表"
+ },
+ {
+  "題號": "g13-07",
+  "題": "For the class party, Coach Lin brought 14 bottles of apple juice and 10 cartons of milk. He also brought 6 bottles of lemonade. How many drinks did Coach Lin bring?",
+  "標答": 30,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "代名詞指不回去（不替代名詞開帳）：he",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-08",
+  "題": "Sofia put 9 red roses and 6 yellow daisies into a glass vase. Then she added 5 purple tulips to the vase. How many flowers are in the vase?",
+  "標答": 20,
+  "區": "給與還",
+  "樹": "答",
+  "值": "20",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g13-09",
+  "題": "In the park, Ben saw 8 pigeons on the path and 5 sparrows on the fence. He also spotted 3 crows in an oak tree. How many birds did Ben see in all?",
+  "標答": 16,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的物沒有帳",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-10",
+  "題": "Elena found 12 ladybugs on a leaf and 7 butterflies near the bushes. She also saw 4 bumblebees on a sunflower. How many insects did Elena see?",
+  "標答": 23,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "清單裡有沒寫數字的項",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-11",
+  "題": "Dad put 5 bananas, 4 pears, and 6 carrots into his grocery bag. He also added 3 potatoes for dinner. How many pieces of fruit are in the bag?",
+  "標答": 9,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的物沒有帳",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-12",
+  "題": "Tim packed a box with 4 toy trucks, 5 dolls, and 3 pairs of socks. He also put 2 winter hats inside. How many toys are in the box?",
+  "標答": 9,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "動詞方向不知：pack",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-13",
+  "題": "For the hike, Clara packed 4 bottles of water and 2 cans of iced tea. She also packed 6 cheese sandwiches and 8 oatmeal cookies. How many drinks did Clara pack?",
+  "標答": 6,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "沒有動詞：2 cans.",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-14",
+  "題": "Owen opened his piggy bank and counted 8 quarters, 6 dimes, and 5 one-dollar bills. He also found 3 five-dollar bills at the bottom. How many coins were in his piggy bank?",
+  "標答": 14,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數字當形容詞（60-pound backpack、500-page book）：Owen found 3 5-dollar bills at the botto",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-15",
+  "題": "At the rest stop, there were 5 minivans, 3 motorcycles, and 12 orange traffic cones. There were also 4 stone picnic tables near the building. How many vehicles were at the rest stop?",
+  "標答": 8,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問句這版不認（有擋字）：How many vehicles were at the rest stop?",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-16",
+  "題": "From her window, Hana saw 6 robins and 4 blue jays on the grass. She also saw 5 gray squirrels and 2 brown rabbits near the fence. How many birds did Hana see?",
+  "標答": 10,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "代名詞指不回去（不替代名詞開帳）：she",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-17",
+  "題": "At the market, Liam bought 7 carrots, 5 potatoes, and 4 red apples. He also bought 6 sweet peaches for dessert. How many vegetables did Liam buy?",
+  "標答": 12,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的物沒有帳",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-18",
+  "題": "In the pet shop window, Zoe saw 4 kittens, 3 puppies, and 5 colorful balloons. She also saw 2 shiny food bowls next to them. How many animals did Zoe see?",
+  "標答": 7,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的物沒有帳",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-19",
+  "題": "At the animal shelter, there are 15 animals in the main room. Of those animals, 6 are dogs, and 4 of the dogs are brown. How many animals are in the main room?",
+  "標答": 15,
+  "區": "其他",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數量沒有物名",
+  "依": ""
+ },
+ {
+  "題號": "g13-20",
+  "題": "Emma has 10 pieces of fruit in a bowl, and 4 of them are green apples. She also has 3 yellow bananas on the counter. How many pieces of fruit does Emma have in all?",
+  "標答": 13,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數量當主詞的事件：持有者或方向不明",
+  "依": "題文"
+ },
+ {
+  "題號": "g13-21",
+  "題": "In the parking lot, there are 9 cars and 4 motorcycles. Among the cars, 3 are electric cars. How many vehicles are in the parking lot?",
+  "標答": 13,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的地方沒有帳：parking lot",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-22",
+  "題": "Sam's toy chest holds 14 toys, including 5 action figures and 4 stuffed bears. Sam also keeps 2 toy airplanes on his desk. How many toys does Sam have in all?",
+  "標答": 16,
+  "區": "給與還",
+  "樹": "拒",
+  "值": null,
+  "拒因": "動詞方向不知：toy",
+  "依": "拒因"
+ },
+ {
+  "題號": "g13-23",
+  "題": "Jada has 18 coins in her jar, and 7 of them are pennies. She drops 4 more nickels into the jar. How many coins are in Jada's jar now?",
+  "標答": 22,
+  "區": "其他",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數量沒有物名",
+  "依": ""
+ },
+ {
+  "題號": "g13-24",
+  "題": "A florist arranged 16 flowers in a basket, including 7 roses. Three of the roses were pink. She then added 2 lilies to the basket. How many flowers are in the basket now?",
+  "標答": 18,
+  "區": "給與還",
+  "樹": "拒",
+  "值": null,
+  "拒因": "動詞方向不知：arrange",
+  "依": "拒因"
+ },
+ {
+  "題號": "g13-25",
+  "題": "Lily has 8 dolls and some toy cars in her room. She also has 3 teddy bears on her bed. How many toys does Lily have in all?",
+  "標答": "REFUSE",
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "清單裡有沒寫數字的項",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-26",
+  "題": "A pet store has 9 puppies and 6 kittens in cages. Some of the puppies were sold before noon, and no new pets arrived. How many pets are left in the store?",
+  "標答": "REFUSE",
+  "區": "給與還",
+  "樹": "拒",
+  "值": null,
+  "拒因": "模擬不答：未定：還缺 y4",
+  "依": "拒因"
+ },
+ {
+  "題號": "g13-27",
+  "題": "On a table, there are 6 red toys and 5 toy cars. Some of the toy cars are red. How many toys are on the table?",
+  "標答": "REFUSE",
+  "區": "其他",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有量詞、沒說多少：Some of the toy cars are red.",
+  "依": ""
+ },
+ {
+  "題號": "g13-28",
+  "題": "Outside the library, there are 4 cars, 2 motorcycles, and 5 bicycles parked near the curb. How many vehicles are parked outside the library?",
+  "標答": "REFUSE",
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數量當主詞的事件：持有者或方向不明",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-29",
+  "題": "Leo has 5 toy cars and 3 action figures in his bin. He also has 4 coloring books in the same bin. How many toys are in Leo's bin?",
+  "標答": "REFUSE",
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的物沒有帳",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g13-30",
+  "題": "In the park, Mia saw 7 brown animals and 5 dogs. She noticed that some of the dogs were brown, so they were in both counts. How many animals did Mia see in the park?",
+  "標答": "REFUSE",
+  "區": "其他",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有量詞、沒說多少：Mia noticed that some of the dogs were brown, so t",
+  "依": ""
+ },
+ {
+  "題號": "g14-01",
+  "題": "Maya collected 14 seashells on the beach. Her brother Liam collected 3 more seashells than Maya. How many seashells did Liam collect?",
+  "標答": 17,
+  "區": "比較說法",
+  "樹": "答",
+  "值": "17",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g14-02",
+  "題": "A bakery baked 25 blueberry muffins on Monday morning. On Tuesday morning, the bakery baked 3 fewer blueberry muffins than on Monday. How many blueberry muffins did the bakery bake on Tuesday?",
+  "標答": 22,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的人沒有帳",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-03",
+  "題": "Noah read 9 comic books during winter break. His cousin Priya read twice as many comic books as Noah. How many comic books did Priya read?",
+  "標答": 18,
+  "區": "比較說法",
+  "樹": "答",
+  "值": "18",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g14-04",
+  "題": "Elena planted 28 tulip bulbs in her backyard garden. Her neighbor Marcus planted half as many tulip bulbs as Elena. How many tulip bulbs did Marcus plant?",
+  "標答": 14,
+  "區": "比較說法",
+  "樹": "答",
+  "值": "14",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g14-05",
+  "題": "A small fish tank holds 6 goldfish. A large tank at the pet store holds 3 times as many goldfish as the small tank. How many goldfish does the large tank hold?",
+  "標答": 18,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "模擬不答：未定：還缺 y3",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-06",
+  "題": "Owen scored 23 points in the first basketball game. His score in the second game is 5 less than his score in the first game. How many points did Owen score in the second game?",
+  "標答": 18,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數量沒有物名",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-07",
+  "題": "Chloe keeps 16 glass marbles in a velvet pouch. Victor has 4 more marbles than Chloe does. How many marbles does Victor have?",
+  "標答": 20,
+  "區": "比較說法",
+  "樹": "答",
+  "值": "20",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g14-08",
+  "題": "Hannah is 11 years old today. Her cousin Daniel is 6 years older than Hannah. How old is Daniel?",
+  "標答": 17,
+  "區": "每份幾個",
+  "樹": "答",
+  "值": "17",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g14-09",
+  "題": "Grandpa Arthur is 74 years old. His sister Clara is 8 years younger than Arthur. How old is Clara?",
+  "標答": 66,
+  "區": "給與還",
+  "樹": "拒",
+  "值": null,
+  "拒因": "模擬不答：未定：還缺 人3.物5@t0",
+  "依": "拒因"
+ },
+ {
+  "題號": "g14-10",
+  "題": "A sunflower in Hazel's yard is 115 centimeters tall. A rosebush next to the fence is shorter than the sunflower by 38 centimeters. How tall is the rosebush in centimeters?",
+  "標答": 77,
+  "區": "句型還原",
+  "樹": "拒",
+  "值": null,
+  "拒因": "主詞不像一個主體：A rosebush next to the fence",
+  "依": "拒因"
+ },
+ {
+  "題號": "g14-11",
+  "題": "A wooden bookshelf in the library is 140 centimeters tall. The metal cabinet beside it is taller than the wooden bookshelf by 25 centimeters. How tall is the metal cabinet in centimeters?",
+  "標答": 165,
+  "區": "句型還原",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（than：than）：The metal cabinet beside it is taller than the woo",
+  "依": "拒因"
+ },
+ {
+  "題號": "g14-12",
+  "題": "Nadia painted 12 watercolor postcards on Saturday. On Sunday, she painted 5 more postcards than she painted on Saturday. What is the total number of postcards Nadia painted over the weekend?",
+  "標答": 29,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "比較的對象看不懂：she painted on Saturday",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-13",
+  "題": "A chef placed 32 strawberries into a large bowl and put some blueberries into a small bowl. The difference between the number of strawberries and the number of blueberries is 9, and there are fewer blueberries than strawberries. How many blueberries are in the small bowl?",
+  "標答": 23,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（difference：difference than 動詞:are）：The difference between the number o",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-14",
+  "題": "Keiko folded 8 paper cranes before lunch. After lunch, she folded 4 times as many paper cranes as she folded before lunch. What is the total number of paper cranes Keiko folded?",
+  "標答": 40,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "主詞不像一個主體：After lunch , Keiko",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-15",
+  "題": "Tariq has 7 more postage stamps than Sofia. Tariq has 19 postage stamps in his album. How many postage stamps does Sofia have?",
+  "標答": 12,
+  "區": "比較說法",
+  "樹": "答",
+  "值": "12",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g14-16",
+  "題": "A blue jar holds 6 fewer buttons than a red jar. There are 21 buttons inside the blue jar. How many buttons are in the red jar?",
+  "標答": 27,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "模擬不答：未定：還缺 處1.物2@t0",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-17",
+  "題": "Darius packed twice as many sandwiches as Nora for the hike. Darius packed 16 sandwiches. How many sandwiches did Nora pack?",
+  "標答": 8,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "比較的對象看不懂：Nora for the hike",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-18",
+  "題": "Grace collected half as many acorns as Benji in the woods. Grace collected 13 acorns. How many acorns did Benji collect?",
+  "標答": 26,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "事件比較找不到對照的事件：collect",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-19",
+  "題": "A green notebook has 3 times as many pages as a yellow booklet. The green notebook has 96 pages. How many pages does the yellow booklet have?",
+  "標答": 32,
+  "區": "比較說法",
+  "樹": "答",
+  "值": "32",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g14-20",
+  "題": "The price of a paperback novel is 5 dollars less than the price of a hardcover dictionary. The paperback novel costs 14 dollars. How many dollars does the hardcover dictionary cost?",
+  "標答": 19,
+  "區": "價錢交易",
+  "樹": "拒",
+  "值": null,
+  "拒因": "比較的對象看不懂：the price of a hardcover dicti",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-21",
+  "題": "Yuna has 4 more colored pencils than Mateo does. Right now, Yuna counts 22 colored pencils in her pencil case. How many colored pencils does Mateo have?",
+  "標答": 18,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "動詞方向不知：count",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-22",
+  "題": "Rafael is 9 years older than his cousin Nina. Rafael turns 24 years old this month. How old is Nina?",
+  "標答": 15,
+  "區": "其他",
+  "樹": "拒",
+  "值": null,
+  "拒因": "時間量這版不寫：Rafael turns 24 years old this month.",
+  "依": ""
+ },
+ {
+  "題號": "g14-23",
+  "題": "A cedar plank is shorter than a birch plank by 17 inches. The cedar plank measures 45 inches long. How many inches long is the birch plank?",
+  "標答": 62,
+  "區": "句型還原",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（than：than）：A cedar plank is shorter than a birch plank by 17 ",
+  "依": "拒因"
+ },
+ {
+  "題號": "g14-24",
+  "題": "A maple tree in front of the school is taller than a dogwood tree by 12 feet. The maple tree is 35 feet tall. How tall is the dogwood tree in feet?",
+  "標答": 23,
+  "區": "句型還原",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（than：than）：A maple tree in front of the school is taller than",
+  "依": "拒因"
+ },
+ {
+  "題號": "g14-25",
+  "題": "Kendra baked 18 oatmeal cookies for the bake sale. Devon baked 6 more oatmeal cookies than Kendra, and Rosa baked 4 fewer oatmeal cookies than Devon. How many oatmeal cookies did Rosa bake?",
+  "標答": 20,
+  "區": "比較說法",
+  "樹": "答",
+  "值": "20",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g14-26",
+  "題": "Samir has 9 more bottle caps than Tessa. Tessa has 5 fewer bottle caps than Vikram. If Samir has 31 bottle caps, how many bottle caps does Vikram have?",
+  "標答": 27,
+  "區": "比較說法",
+  "樹": "答",
+  "值": "27",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g14-27",
+  "題": "Hector picked 7 ripe peaches from the orchard. His sister Iris picked twice as many peaches as Hector, and their friend Julian picked 5 more peaches than Iris. How many peaches did Julian pick?",
+  "標答": 19,
+  "區": "比較說法",
+  "樹": "答",
+  "值": "19",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g14-28",
+  "題": "Claire drew 3 times as many stars as Lucas in her sketchbook. Lucas drew 4 fewer stars than Phoebe. Claire drew 24 stars, so how many stars did Phoebe draw?",
+  "標答": 12,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "事件比較找不到對照的事件：draw",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-29",
+  "題": "Aisha is 8 years old. Her brother Malik is twice as old as Aisha, and their cousin Zuri is 5 years younger than Malik. What is the difference between Zuri's age and Aisha's age?",
+  "標答": 3,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問句這版不認：What is the difference between Zuri's age and Aisha's age?",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-30",
+  "題": "Eli collected 12 pinecones on the trail. His friend Ruby collected half as many pinecones as Eli, and their classmate Omar collected 5 more pinecones than Ruby. What is the total number of pinecones the three children collected?",
+  "標答": 29,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問句這版不認：What is the total number of pinecones they collected?",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-31",
+  "題": "Nolan is 138 centimeters tall. Nolan is taller than his sister Gemma by 14 centimeters, and their cousin Felix is taller than Gemma by 9 centimeters. How tall is Felix in centimeters?",
+  "標答": 133,
+  "區": "句型還原",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（than：than）：Nolan is taller than Gemma by 14 centimeters.",
+  "依": "拒因"
+ },
+ {
+  "題號": "g14-32",
+  "題": "Camila has 6 more stickers than Andre does. Andre has half as many stickers as Brianna. Brianna has 34 stickers. How many stickers does Camila have?",
+  "標答": 23,
+  "區": "比較說法",
+  "樹": "答",
+  "值": "23",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g14-33",
+  "題": "Lydia has 8 more river stones than Jonah. Earlier that morning, Jonah packed 3 juice boxes in his backpack. How many river stones does Lydia have?",
+  "標答": "REFUSE",
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（that：that）：Earlier that morning, Jonah packed 3 juice boxes i",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-34",
+  "題": "Mina picked 15 ripe cherries from the orchard tree. Her brother Theo picked more cherries than Mina did. How many cherries did Theo pick?",
+  "標答": "REFUSE",
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的人沒有帳",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-35",
+  "題": "A bookstore displays 40 mystery novels on the top shelf. The bottom shelf holds fewer mystery novels than the top shelf. How many mystery novels are on the bottom shelf?",
+  "標答": "REFUSE",
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的地方沒有帳：bottom shelf",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-36",
+  "題": "Derek solved 5 more math puzzles than Kira. Kira solved 3 fewer math puzzles than Evan. How many math puzzles did Derek solve?",
+  "標答": "REFUSE",
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "事件比較找不到對照的事件：solve",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-37",
+  "題": "Bianca owns twice as many board games as Gavin does. Trevor owns 10 board games in his closet. How many board games does Bianca own?",
+  "標答": "REFUSE",
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "模擬不答：未定：還缺 人3.物2@t0",
+  "依": "題文"
+ },
+ {
+  "題號": "g14-38",
+  "題": "Leo is 12 years old and plays soccer on Saturdays. His cousin Wyatt is older than Leo, and Wyatt has 2 soccer jerseys. How old is Wyatt?",
+  "標答": "REFUSE",
+  "區": "問句",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問句這版不認：How old is Wyatt?",
+  "依": "拒因"
+ },
+ {
+  "題號": "g14-39",
+  "題": "An oak table in the dining room is 60 inches long, and a cloth runner on top is 18 inches wide. A walnut table in the hallway is shorter than the oak table. How many inches long is the walnut table?",
+  "標答": "REFUSE",
+  "區": "問句",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問句這版不認（有擋字）：How many inches long is the walnut table?",
+  "依": "拒因"
+ },
+ {
+  "題號": "g14-40",
+  "題": "The number of red balloons at the party is 9 less than the number of blue balloons. There are also 14 yellow balloons tied to the mailbox. How many red balloons are at the party?",
+  "標答": "REFUSE",
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數量沒有物名",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-01",
+  "題": "Maya paints 4 wooden birdhouses per hour. She works steadily at this pace for 5 hours on Saturday. How many birdhouses does Maya paint in total?",
+  "標答": 20,
+  "區": "速率時間",
+  "樹": "答",
+  "值": "20",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g15-02",
+  "題": "A bakery machine wraps 3 loaves of bread every minute. The machine runs without stopping for 2 hours. How many loaves of bread does it wrap?",
+  "標答": 360,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "率的動詞方向不知：wrap",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-03",
+  "題": "Liam reads 18 pages of his science book in half an hour. He reads at the same speed for 3 hours over the weekend. How many pages does Liam read altogether?",
+  "標答": 108,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（half：half）：Liam reads 18 pages of his science book in half an",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-04",
+  "題": "A garden hose fills 5 buckets of water every 15 minutes. Nora leaves the hose running at the same flow for 2 hours. How many buckets of water does the hose fill?",
+  "標答": 40,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（every：every）：A garden hose fills 5 buckets every 15 minutes.",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-05",
+  "題": "A small cafe sells 25 blueberry muffins each day. It stays open every day for 3 weeks. How many blueberry muffins does the cafe sell during those 3 weeks?",
+  "標答": 525,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（every：every）：It stays open every day for 3 weeks.",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-06",
+  "題": "Grandpa collects 14 eggs from his hens per week. He keeps collecting at that exact rate for 28 days. How many eggs does Grandpa collect in all?",
+  "標答": 56,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（that：that）：Grandpa keeps collecting at that exact rate for 28",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-07",
+  "題": "A toy train travels 60 meters per hour on a loop track. Omar lets the train run for 45 minutes. How many meters does the toy train travel?",
+  "標答": 45,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "時間量這版不寫：Omar lets the train run for 45 minutes.",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-08",
+  "題": "Owen practices 12 piano scales each day. He practices every day from Monday to Friday. How many piano scales does Owen practice that week?",
+  "標答": 60,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有率沒套上時段",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-09",
+  "題": "A printer prints 24 flyers per hour. It runs continuously for 150 minutes to prepare for a school fair. How many flyers does the printer produce?",
+  "標答": 60,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（動詞：動詞:prepare）：It runs continuously for 150 minutes to prepare fo",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-10",
+  "題": "Zoe walks her dog for half an hour each morning. She keeps up this routine every day for 2 weeks. How many total minutes does Zoe spend walking her dog?",
+  "標答": 420,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（half：half each）：Zoe walks her dog for half an hour each morning.",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-11",
+  "題": "A recycling truck picks up 15 bins each day. It completes its route for 9 days in a row. How many bins does the truck pick up in total?",
+  "標答": 135,
+  "區": "速率時間",
+  "樹": "答",
+  "值": "135",
+  "拒因": "",
+  "依": "枝"
+ },
+ {
+  "題號": "g15-12",
+  "題": "Caleb spends 45 minutes each afternoon building model airplanes. He works on his models every day for 8 days. How many hours in total does Caleb spend building model airplanes?",
+  "標答": 6,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（every：every）：Caleb works on his models every day for 8 days.",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-13",
+  "題": "A water fountain sprays 6 liters of water per minute. The park staff turns it on for 14 minutes before lunch. How many liters of water does the fountain spray?",
+  "標答": 84,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "率的動詞方向不知：spray",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-14",
+  "題": "A weather station records 5 measurements every 2 hours. It operates nonstop for 1 full day of 24 hours. How many measurements does the weather station record?",
+  "標答": 60,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（every：every）：A weather station records 5 measurements every 2 h",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-15",
+  "題": "Tessa waters her tomato plants with 4 liters of water every other day. She follows this schedule for 12 days. How many liters of water does Tessa use in total?",
+  "標答": 24,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（every：every）：Tessa waters her tomato plants with 4 water liters",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-16",
+  "題": "A swim coach has his team swim 16 laps 3 times a week. The team keeps this routine for 5 weeks. How many laps does a swimmer complete altogether?",
+  "標答": 240,
+  "區": "句型還原",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（times：times）：A swim coach has his team swim 16 laps 3 times a w",
+  "依": "拒因"
+ },
+ {
+  "題號": "g15-17",
+  "題": "Ben reads 20 minutes each weekday after school. He does this for 4 weeks without missing a weekday. How many total minutes does Ben spend reading?",
+  "標答": 400,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "時間量這版不寫：Ben does this for 4 weeks without missing a weekda",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-18",
+  "題": "Clara takes a 45-minute violin lesson twice a week. She attends every lesson for 4 weeks. How many hours does Clara spend in violin lessons?",
+  "標答": 6,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數字當形容詞（60-pound backpack、500-page book）：Clara takes a 45-minute violin lesson tw",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-19",
+  "題": "A baker bakes 30 sourdough loaves every 2 days. He follows this exact schedule for 2 weeks. How many sourdough loaves does the baker make?",
+  "標答": 210,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（every：every）：A baker bakes 30 sourdough loaves every 2 days.",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-20",
+  "題": "A zookeeper feeds a seal 9 fish every 3 days. She keeps this feeding schedule for 18 days. How many fish does the seal eat during those 18 days?",
+  "標答": 54,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（every：every）：A zookeeper feeds a seal 9 fish every 3 days.",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-21",
+  "題": "Leo gives his puppy 2 dog biscuits every morning and 2 dog biscuits every evening. He does this every day for 1 week. How many dog biscuits does the puppy get in that week?",
+  "標答": 28,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（every：every）：Leo does this every day for 1 week.",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-22",
+  "題": "Elena practices basketball for half an hour 4 times a week. She follows this practice plan for 3 weeks. How many minutes does Elena practice basketball in total?",
+  "標答": 360,
+  "區": "句型還原",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（half：half times）：Elena practices basketball for half an hour 4 time",
+  "依": "拒因"
+ },
+ {
+  "題號": "g15-23",
+  "題": "Sam helps wash 6 cars each Saturday and 6 cars each Sunday. He works every weekend for 5 weeks. How many cars does Sam help wash in all?",
+  "標答": 60,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "率的動詞方向不知：help",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-24",
+  "題": "A school library receives a box of 25 new books once every 2 weeks. It receives deliveries on this schedule for 8 weeks. How many new books does the library receive?",
+  "標答": 100,
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（every：every）：A school library receives a box of 25 new books on",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-25",
+  "題": "In the morning, Ava picks 8 baskets of apples per hour for 3 hours. In the afternoon, she picks 6 baskets of pears per hour for 2 hours. How many baskets of fruit does Ava pick in total?",
+  "標答": 36,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "問的是總稱（fruit），答的只是其中一種（pear），同一個帳主還有別種",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g15-26",
+  "題": "Daniel solves 10 math puzzles each weekday from Monday to Friday. On Saturday and Sunday, he solves 15 math puzzles each day. How many more math puzzles does Daniel solve on the weekdays than on the weekend?",
+  "標答": 20,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "代名詞指不回去（不替代名詞開帳）：he",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-27",
+  "題": "A chef chops 4 onions per minute for 15 minutes. After a short break, she peels 30 potatoes per hour for 2 hours. How many vegetables does the chef prepare altogether?",
+  "標答": 120,
+  "區": "上位總稱",
+  "樹": "拒",
+  "值": null,
+  "拒因": "主詞不像一個主體：After a short break , The chef",
+  "依": "題文（問句問總稱、題身沒有這個字）"
+ },
+ {
+  "題號": "g15-28",
+  "題": "Hannah rides her bike 5 miles 3 times a week for 4 weeks. During the same 4 weeks, she jogs 3 miles 4 times a week. How many more miles does Hannah bike than jog?",
+  "標答": 12,
+  "區": "句型還原",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（times：times）：Hannah rides her bike 5 miles 3 times a week for 4",
+  "依": "拒因"
+ },
+ {
+  "題號": "g15-29",
+  "題": "Liam practices drums for half an hour each day from Monday to Friday. He also practices guitar for 45 minutes on Saturday and 45 minutes on Sunday. How many minutes does Liam spend practicing music that week?",
+  "標答": 240,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（half：half each）：Liam practices drums for half an hour each day fro",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-30",
+  "題": "A small cafe brews 20 liters of iced tea every day for 2 weeks. Over the same 2 weeks, it brews 15 liters of lemonade every 2 days. How many more liters of iced tea than lemonade does the cafe brew?",
+  "標答": 175,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（same：same every）：Over the same 2 weeks, it brews 15 lemonade liters",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-31",
+  "題": "A tutor teaches 45-minute math sessions twice a week for 4 weeks. She also teaches 30-minute reading sessions 3 times a week for the same 4 weeks. How many total hours does the tutor teach during those 4 weeks?",
+  "標答": 12,
+  "區": "比較說法",
+  "樹": "拒",
+  "值": null,
+  "拒因": "數字當形容詞（60-pound backpack、500-page book）：A tutor teaches 45-minute math sessions ",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-32",
+  "題": "Machine A stamps 40 labels per hour and runs for 2 hours. Machine B stamps 60 labels per hour and runs for 45 minutes. How many more labels does Machine A stamp than Machine B?",
+  "標答": 35,
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "沒有動詞：Machine A stamps 40 labels per hour and runs for 2",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-33",
+  "題": "Maya saves 12 dollars every week from her allowance. She puts the money in a jar for a few weeks to buy a gift. How much money does Maya have in the jar?",
+  "標答": "REFUSE",
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有量詞、沒說多少：Maya puts the money in a jar for a few weeks to bu",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-34",
+  "題": "Noah walks 3 miles on days when he goes to the park. During 4 weeks in the spring, he sometimes walks on weekends and sometimes stays home. How many miles does Noah walk in total?",
+  "標答": "REFUSE",
+  "區": "句型還原",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（動詞：動詞:goes）：Noah walks 3 miles on days when he goes to the par",
+  "依": "拒因"
+ },
+ {
+  "題號": "g15-35",
+  "題": "A baker decorates cupcakes steadily for 3 hours before the party starts. By the end, all the cupcakes are arranged on trays. How many cupcakes does the baker decorate?",
+  "標答": "REFUSE",
+  "區": "其他",
+  "樹": "拒",
+  "值": null,
+  "拒因": "時間量這版不寫：A baker decorates cupcakes steadily for 3 hours be",
+  "依": ""
+ },
+ {
+  "題號": "g15-36",
+  "題": "A garden sprinkler sprays 8 liters of water every minute. Mia turns it on to water the front lawn before dinner. How many liters of water does the sprinkler spray?",
+  "標答": "REFUSE",
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "率的動詞方向不知：spray",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-37",
+  "題": "Olivia reads several chapters of her novel every evening before bed. She keeps this habit every night for 2 weeks. How many chapters does Olivia read in total?",
+  "標答": "REFUSE",
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有量詞、沒說多少：Olivia reads several chapters of her novel every e",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-38",
+  "題": "Ethan practices soccer for 30 minutes every day during the month of February. He never misses a single day of practice that month. How many minutes does Ethan practice in February?",
+  "標答": "REFUSE",
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有率沒套上時段",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-39",
+  "題": "Grace waters her indoor ferns with 2 cups of water every few days. She takes care of the ferns this way for 3 weeks. How many cups of water does she use?",
+  "標答": "REFUSE",
+  "區": "每份幾個",
+  "樹": "拒",
+  "值": null,
+  "拒因": "有記號沒被格子取走（every：every）：Grace waters her indoor ferns with 2 water cups ev",
+  "依": "題文"
+ },
+ {
+  "題號": "g15-40",
+  "題": "A cyclist rides at 15 kilometers per hour for 2 hours in the morning. In the afternoon, she rides at 12 kilometers per hour for a little while before sunset. How many kilometers does the cyclist ride in total?",
+  "標答": "REFUSE",
+  "區": "速率時間",
+  "樹": "拒",
+  "值": null,
+  "拒因": "沒有動詞：A cyclist rides at 15 kilometers per hour for 2 ho",
+  "依": "題文"
+ }
+]

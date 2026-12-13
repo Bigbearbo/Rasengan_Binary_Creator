@@ -1,0 +1,74 @@
+[
+ {
+  "題號": "train-47",
+  "卡住的句": "The file, 90 megabytes in size, downloads at the rate of 5 megabytes per second for its first 60 megabytes, and then 10 megabytes per second thereafter",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"The file, 90 megabytes in size, downloads at the rate of 5 megabytes per second for its first 60 megabytes, and then 10 megabytes per second thereafter.\"\nIt is long. Its clauses are:\n- \"The file, 90 megabytes in size, downloads at the rate of 5 megabytes per second for its first 60 megabytes\"\n- \"then 10 megabytes per second thereafter.\"\nYour pattern may cover just ONE clause (the one the reader cannot parse); the rest of the sentence may stay as it is.\n",
+  "題": "The file, 90 megabytes in size, downloads at the rate of 5 megabytes per second for its first 60 megabytes, and then 10 megabytes per second thereafter. How long, in seconds, does it take to download entirely?",
+  "錯型": "門一沒過",
+  "免費層的卡": [
+   "名: 速率分段下載",
+   "當: 有(L)",
+   "  L = <K4>, <N> <K5> in size, downloads at the rate of <K2> <K5> per second for its first <K1> <K5>, and then <K3> <K5> per second thereafter. How many seconds does it take to download <K4> entirely?",
+   "則: L ⇒ <K4> has <N> <K5>. <K4> downloads <K1> <K5> at <K2> <K5> per second. <K4> downloads (<N>−<K1>) <K5> at <K3> <K5> per second.",
+   "例: A video, 60 megabytes in size, downloads at the rate of 2 megabytes per second for its first 20 megabytes, and then 5 megabytes per second thereafter. How many seconds does it take to download the video entirely? => 18",
+   "例: A program, 80 megabytes in size, downloads at the rate of 4 megabytes per second for its first 40 megabytes, and then 8 megabytes per second thereafter. How many seconds does it take to download the program entirely? => 15",
+   "反例: The file, 90 megabytes in size, downloads at 5 megabytes per second.",
+   "反例: A video, 60 megabytes in size, downloads at the rate of 2 megabytes per second for its first 20 megabytes, and then 5 megabytes per second thereafter. What is the file size?",
+   "反例: A video, 60 megabytes in size, downloads at the rate of 2 megabytes per second for its first 20 megabytes, and then 5 megabytes per second thereafter. What is the average speed?",
+   "反例: A video, 60 megabytes in size, downloads at the rate of 2 megabytes per second for its first 20 megabytes, and then 5 megabytes per second thereafter. How long to download the first half?"
+  ],
+  "免費層的失敗": {
+   "成立": true,
+   "改": [
+    "第1句「file, 90 megabytes in size, downloads at the rate of 5 megabytes per second for its first 60 megabytes, and then 10 megabytes per second thereafter」⇒「file has 90 megabytes. file downloads 60 megabytes at 5 megabytes per second. file downloads 30 megabytes at 10 megabytes per second.」"
+   ],
+   "命中": "[{'句型': 'L', '句': 1, '起': 4, '訖': 151, '段': 'file, 90 megabytes in size, downloads at the rate of 5 megabytes per second for its first 60 megabytes, and then 10 megabytes per second thereafter', '槽': "
+  },
+  "門回條": [
+   "待審",
+   0,
+   0
+  ],
+  "改寫題": "The file has 90 megabytes. File downloads 60 megabytes at 5 megabytes per second. File downloads 30 megabytes at 10 megabytes per second. How long, in seconds, does it take to download entirely?"
+ },
+ {
+  "題號": "train-92",
+  "卡住的句": "They both decide to work as babysitters and save half of what they've earned for their trip",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"They both decide to work as babysitters and save half of what they've earned for their trip.\"\n",
+  "題": "Sally and Bob have made plans to go on a trip at the end of the year. They both decide to work as babysitters and save half of what they've earned for their trip. If Sally makes $6 per day and Bob makes $4 per day, how much money will they both have saved for their trip after a year?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 分數存下",
+   "當: 有(L)",
+   "  L = <人1> and <人2> decide to work as babysitters and save half of what they've earned for their trip.",
+   "則: L ⇒ <人1> works as a babysitter. <人2> works as a babysitter. <人1> earns $<N> per day. <人2> earns $<M> per day. <人1> saves half of what <人1> earned. <人2> saves half of what <人2> earned.",
+   "例: Ann and Ben decide to work as babysitters and save half of what they've earned for their trip. Ann makes $10 per day. Ben makes $6 per day. How much does Ann save in 2 days? => 10",
+   "例: Tom and Jerry decide to work as babysitters and save half of what they've earned for their trip. Tom makes $8 per day. Jerry makes $4 per day. How much does Jerry save in 5 days? => 10",
+   "反例: They both decide to work as babysitters and spend half of what they've earned on games."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-1034",
+  "卡住的句": "When Betty makes cheesecake, she sweetens it with a ratio of one part sugar to 4 parts cream cheese, and she flavors it with one teaspoon of vanilla for every 2 cups of cream cheese",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"When Betty makes cheesecake, she sweetens it with a ratio of one part sugar to four parts cream cheese, and she flavors it with one teaspoon of vanilla for every two cups of cream cheese.\"\nIt is long. Its clauses are:\n- \"When Betty makes cheesecake, she sweetens it with a ratio of one part sugar to four parts cream cheese\"\n- \"she flavors it with one teaspoon of vanilla for every two cups of cream cheese.\"\nYour pattern may cover just ONE clause (the one the reader cannot parse); the rest of the sentence may stay as it is.\n",
+  "題": "When Betty makes cheesecake, she sweetens it with a ratio of one part sugar to four parts cream cheese, and she flavors it with one teaspoon of vanilla for every two cups of cream cheese. For every one teaspoon of vanilla, she uses two eggs. She used two cups of sugar in her latest cheesecake. How many eggs did she use?",
+  "錯型": "模型卡編不出",
+  "免費層的卡": [],
+  "免費層的失敗": {},
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": null
+ }
+]

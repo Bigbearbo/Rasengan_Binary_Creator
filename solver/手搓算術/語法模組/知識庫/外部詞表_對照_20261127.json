@@ -1,0 +1,2153 @@
+{
+ "_meta": {
+  "建立": "",
+  "說明": "外部詞表吸收 v1 步驟 3 對照驗收；不改 程式腦.py、不改 換算.json"
+ },
+ "Pint": {
+  "候選筆數": 98,
+  "換算.json 可對到 pint 的對數": 93,
+  "衝突": [
+   {
+    "換算.json id": 22,
+    "語境": "時間（天，平年）",
+    "詞": "year",
+    "單位": "day",
+    "換算.json 值": "365",
+    "Pint 值": "365.25",
+    "說明": "Pint year＝儒略年 365.25 天；GSM8K 慣例 365（換算.json 對）"
+   },
+   {
+    "換算.json id": 24,
+    "語境": "時間（週）",
+    "詞": "year",
+    "單位": "week",
+    "換算.json 值": "52",
+    "Pint 值": "52.178571429",
+    "說明": "Pint 用 365.25/7；GSM8K 慣例 52 週"
+   },
+   {
+    "換算.json id": 50,
+    "語境": "長度",
+    "詞": "furlong",
+    "單位": "yard",
+    "換算.json 值": "220",
+    "Pint 值": "220.000440001",
+    "說明": "Pint 0.25 用『美國測量英尺』（survey foot＝1200/3937 m）定義此單位；2023 起 NIST 已廢，換算.json 用國際英尺的值對（GSM8K 也是）"
+   },
+   {
+    "換算.json id": 51,
+    "語境": "長度（測量）",
+    "詞": "rod",
+    "單位": "foot",
+    "換算.json 值": "16.5",
+    "Pint 值": "16.500033",
+    "說明": "Pint 0.25 用『美國測量英尺』（survey foot＝1200/3937 m）定義此單位；2023 起 NIST 已廢，換算.json 用國際英尺的值對（GSM8K 也是）"
+   },
+   {
+    "換算.json id": 52,
+    "語境": "長度（測量鏈）",
+    "詞": "chain",
+    "單位": "foot",
+    "換算.json 值": "66",
+    "Pint 值": "66.000132",
+    "說明": "Pint 0.25 用『美國測量英尺』（survey foot＝1200/3937 m）定義此單位；2023 起 NIST 已廢，換算.json 用國際英尺的值對（GSM8K 也是）"
+   },
+   {
+    "換算.json id": 53,
+    "語境": "長度（水深）",
+    "詞": "fathom",
+    "單位": "foot",
+    "換算.json 值": "6",
+    "Pint 值": "6.000012",
+    "說明": "Pint 0.25 用『美國測量英尺』（survey foot＝1200/3937 m）定義此單位；2023 起 NIST 已廢，換算.json 用國際英尺的值對（GSM8K 也是）"
+   },
+   {
+    "換算.json id": 55,
+    "語境": "長度（里格）",
+    "詞": "league",
+    "單位": "mile",
+    "換算.json 值": "3",
+    "Pint 值": "3.000006",
+    "說明": "Pint 0.25 用『美國測量英尺』（survey foot＝1200/3937 m）定義此單位；2023 起 NIST 已廢，換算.json 用國際英尺的值對（GSM8K 也是）"
+   },
+   {
+    "換算.json id": 60,
+    "語境": "面積（英畝）",
+    "詞": "acre",
+    "單位": "square_foot",
+    "換算.json 值": "43560",
+    "Pint 值": "43560.174240523",
+    "說明": "Pint 0.25 用『美國測量英尺』（survey foot＝1200/3937 m）定義此單位；2023 起 NIST 已廢，換算.json 用國際英尺的值對（GSM8K 也是）"
+   },
+   {
+    "換算.json id": 61,
+    "語境": "面積（英畝，對公頃）",
+    "詞": "acre",
+    "單位": "hectare",
+    "換算.json 值": "0.40468564224",
+    "Pint 值": "0.404687261",
+    "說明": "Pint 0.25 用『美國測量英尺』（survey foot＝1200/3937 m）定義此單位；2023 起 NIST 已廢，換算.json 用國際英尺的值對（GSM8K 也是）"
+   },
+   {
+    "換算.json id": 62,
+    "語境": "面積",
+    "詞": "square_mile",
+    "單位": "acre",
+    "換算.json 值": "640",
+    "Pint 值": "639.997440003",
+    "說明": "Pint 0.25 用『美國測量英尺』（survey foot＝1200/3937 m）定義此單位；2023 起 NIST 已廢，換算.json 用國際英尺的值對（GSM8K 也是）（acre 端）"
+   },
+   {
+    "換算.json id": 90,
+    "語境": "容量（乾量）",
+    "詞": "peck",
+    "單位": "quart",
+    "換算.json 值": "8",
+    "Pint 值": "9.309177489",
+    "說明": "對照時 quart 被當成液量 quart；乾量 dry quart 換算 Pint＝8，跟 換算.json 一致（非真衝突）"
+   },
+   {
+    "換算.json id": 92,
+    "語境": "容量（石油桶）",
+    "詞": "barrel",
+    "單位": "gallon",
+    "換算.json 值": "42",
+    "Pint 值": "31.5",
+    "說明": "Pint barrel＝美制液量桶 31.5 gal；換算.json 是石油桶 42 gal（Pint 叫 oil_barrel，值相同）"
+   },
+   {
+    "換算.json id": 100,
+    "語境": "時間（月≈30 天，近似）",
+    "詞": "month",
+    "單位": "day",
+    "換算.json 值": "30",
+    "Pint 值": "30.4375",
+    "說明": "Pint month＝year/12＝30.4375 天；GSM8K 慣例 30（換算.json 已標近似）"
+   },
+   {
+    "換算.json id": 101,
+    "語境": "時間（月≈4 週，近似）",
+    "詞": "month",
+    "單位": "week",
+    "換算.json 值": "4",
+    "Pint 值": "4.348214286",
+    "說明": "Pint 4.348…；GSM8K 慣例 4（換算.json 已標近似）"
+   },
+   {
+    "換算.json id": 109,
+    "語境": "時間（年對小時）",
+    "詞": "year",
+    "單位": "hour",
+    "換算.json 值": "8760",
+    "Pint 值": "8766",
+    "說明": "同上（365.25×24）"
+   },
+   {
+    "換算.json id": 172,
+    "語境": "長度（天文）",
+    "詞": "parsec",
+    "單位": "light_year",
+    "換算.json 值": "3.26156",
+    "Pint 值": "3.261563777",
+    "說明": "換算.json 只留 6 位有效數字（近似），Pint 3.2615637…；非實質衝突"
+   }
+  ],
+  "排除（儒略年）": [
+   {
+    "詞": "month",
+    "單位": "second",
+    "Pint 值": "2629800",
+    "原因": "Pint 儒略年（365.25 天）"
+   },
+   {
+    "詞": "month",
+    "單位": "minute",
+    "Pint 值": "43830",
+    "原因": "Pint 儒略年（365.25 天）"
+   },
+   {
+    "詞": "month",
+    "單位": "hour",
+    "Pint 值": "730.5",
+    "原因": "Pint 儒略年（365.25 天）"
+   },
+   {
+    "詞": "year",
+    "單位": "minute",
+    "Pint 值": "525960",
+    "原因": "Pint 儒略年（365.25 天）"
+   },
+   {
+    "詞": "century",
+    "單位": "hour",
+    "Pint 值": "876600",
+    "原因": "Pint 儒略年（365.25 天）"
+   },
+   {
+    "詞": "century",
+    "單位": "day",
+    "Pint 值": "36525",
+    "原因": "Pint 儒略年（365.25 天）"
+   },
+   {
+    "詞": "millennium",
+    "單位": "hour",
+    "Pint 值": "8766000",
+    "原因": "Pint 儒略年（365.25 天）"
+   },
+   {
+    "詞": "millennium",
+    "單位": "day",
+    "Pint 值": "365250",
+    "原因": "Pint 儒略年（365.25 天）"
+   }
+  ],
+  "缺知識題": 112,
+  "可補題數": 0,
+  "缺知識種類": {
+   "語境": 82,
+   "換算對": 4,
+   "查不到": 23,
+   "量詞組": 3
+  },
+  "缺知識明細": [
+   {
+    "題": "train-134",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "A couple with two children, ages 6 and 10 years old, decided to go to an amusement park."
+   },
+   {
+    "題": "train-208",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "John puts $25 in his piggy bank every month for 2 years to save up for a vacation."
+   },
+   {
+    "題": "train-235",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Max always gets the gifts he asks for, and asks for these same gifts every year for 5 years."
+   },
+   {
+    "題": "train-255",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "This year Bush will be 12 years old."
+   },
+   {
+    "題": "train-275",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Hansel makes $30,000 a year and just received a 10% raise."
+   },
+   {
+    "題": "train-332",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Dorothy earns $60000 a year from her work."
+   },
+   {
+    "題": "train-404",
+    "簽名": "缺知識:acre 語境",
+    "種類": "語境",
+    "詞": "acre",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "A hay farmer harvested 560 bales of hay from 5 acres of grass per month last year."
+   },
+   {
+    "題": "train-460",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "John gets a bonus that's the same percentage every year."
+   },
+   {
+    "題": "train-599",
+    "簽名": "缺知識:quarter→cent",
+    "種類": "換算對",
+    "詞": "quarter",
+    "可補": false,
+    "說明": "Pint 沒有硬幣（quarter 是錢，不是單位）",
+    "原文": "John pays for a candy bar with 4 quarters, 3 dimes, and a nickel."
+   },
+   {
+    "題": "train-617",
+    "簽名": "缺知識:mph 語境",
+    "種類": "語境",
+    "詞": "mph",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "He was going 75 miles per hour in a 30 mile per hour zone."
+   },
+   {
+    "題": "train-697",
+    "簽名": "缺知識:night",
+    "種類": "查不到",
+    "詞": "night",
+    "可補": false,
+    "說明": "Pint 沒有此詞",
+    "原文": "Joey studies for his SAT exams 2 hours per night 5 nights a week."
+   },
+   {
+    "題": "train-764",
+    "簽名": "缺知識:calorie",
+    "種類": "查不到",
+    "詞": "calorie",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（[mass] * [length] ** 2 / [time] ** 2）",
+    "原文": "A dietitian ate three-fourths of her lunch during her lunch break."
+   },
+   {
+    "題": "train-871",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "In 2021, Wayne is 37 years old."
+   },
+   {
+    "題": "train-916",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "The sum of their ages is 140, and Asaf is 50 years old."
+   },
+   {
+    "題": "train-961",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Johnny TV makes 25 percent more movies than L&J Productions each year."
+   },
+   {
+    "題": "train-1033",
+    "簽名": "缺知識:calorie",
+    "種類": "查不到",
+    "詞": "calorie",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（[mass] * [length] ** 2 / [time] ** 2）",
+    "原文": "He burned 300 calories an hour walking."
+   },
+   {
+    "題": "train-1201",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Twice Betty's age is the cost of a pack of nuts."
+   },
+   {
+    "題": "train-1271",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Dorothy is 15 years old and wants to go to a museum with her family."
+   },
+   {
+    "題": "train-1322",
+    "簽名": "缺知識:square foot 語境",
+    "種類": "語境",
+    "詞": "square foot",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "He knows it will cost $5 per square foot of space that he needs and he needs 12 square feet for every seat in his theater."
+   },
+   {
+    "題": "train-1583",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "James can buy a new computer for $600 and have it last 6 years, or buy 2 used computers for $200 each that each last 3 years."
+   },
+   {
+    "題": "train-1661",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Tim and Donna will celebrate their 20th wedding anniversary in 2025."
+   },
+   {
+    "題": "train-1710",
+    "簽名": "缺知識:degree",
+    "種類": "查不到",
+    "詞": "degree",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（dimensionless）",
+    "原文": "Over the past five years, on July 4th, the high temperature for Washington, DC has been: 90 degrees in 2020, 90 degrees in 2019, 90 degrees in 2018, 79 degrees "
+   },
+   {
+    "題": "train-1752",
+    "簽名": "缺知識:mark 語境",
+    "種類": "語境",
+    "詞": "mark",
+    "可補": false,
+    "說明": "Pint 沒有此詞",
+    "原文": "In a 50-question test with two marks for each question, Meghan learned that she scored 20 marks less than her friend Jose, who scored 40 more marks than their f"
+   },
+   {
+    "題": "train-1834",
+    "簽名": "缺知識:night",
+    "種類": "查不到",
+    "詞": "night",
+    "可補": false,
+    "說明": "Pint 沒有此詞",
+    "原文": "The first 3 days he stays in a hostel, where he is charged $15 per night."
+   },
+   {
+    "題": "train-1841",
+    "簽名": "缺知識:quarter→dollar",
+    "種類": "換算對",
+    "詞": "quarter",
+    "可補": false,
+    "說明": "Pint 沒有硬幣（quarter 是錢，不是單位）",
+    "原文": "He trades for 20 quarters with dimes and 20 quarters with nickels."
+   },
+   {
+    "題": "train-1878",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Emma is 7 years old."
+   },
+   {
+    "題": "train-1984",
+    "簽名": "缺知識:calorie",
+    "種類": "查不到",
+    "詞": "calorie",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（[mass] * [length] ** 2 / [time] ** 2）",
+    "原文": "Jacob is trying to eat less than 1800 calories a day."
+   },
+   {
+    "題": "train-2023",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "If Beth is 18 years old and her little sister is 5, in how many years would she be twice her sister's age?"
+   },
+   {
+    "題": "train-2027",
+    "簽名": "缺知識:degree",
+    "種類": "查不到",
+    "詞": "degree",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（dimensionless）",
+    "原文": "The average temperature in Orlando in a particular week was 60 degrees."
+   },
+   {
+    "題": "train-2041",
+    "簽名": "缺知識:cubic foot 語境",
+    "種類": "語境",
+    "詞": "cubic foot",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "A cubic foot of sand weighs 3 pounds."
+   },
+   {
+    "題": "train-2126",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Adam teaches 50 students a year."
+   },
+   {
+    "題": "train-2141",
+    "簽名": "缺知識:acre 語境",
+    "種類": "語境",
+    "詞": "acre",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Jerry mows 8 acres of lawn each week."
+   },
+   {
+    "題": "train-2163",
+    "簽名": "缺知識:hand 語境",
+    "種類": "語境",
+    "詞": "hand",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "He owns three fewer trumpets than he has fingers, and two more guitars than he has hands."
+   },
+   {
+    "題": "train-2356",
+    "簽名": "缺知識:unit",
+    "種類": "查不到",
+    "詞": "unit",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（[luminosity] / [length] ** 2）",
+    "原文": "The apples were two times cheaper than the oranges."
+   },
+   {
+    "題": "train-2610",
+    "簽名": "缺知識:量詞組換算（pair／dozen…）",
+    "種類": "量詞組",
+    "詞": "量詞組換算（pair／dozen…）",
+    "可補": false,
+    "說明": "Pint 沒有 dozen／pair（無因次量詞不收）",
+    "原文": "If he sells a dozen eggs for $3, how much money would he make in 8 weeks?"
+   },
+   {
+    "題": "train-2760",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Joel is 5 years old and his dad is 32 years old."
+   },
+   {
+    "題": "train-2816",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "A frog lays 800 eggs a year."
+   },
+   {
+    "題": "train-2851",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Aaron, Henry's brother, is 15 years old."
+   },
+   {
+    "題": "train-2880",
+    "簽名": "缺知識:finger",
+    "種類": "查不到",
+    "詞": "finger",
+    "可補": false,
+    "說明": "Pint 沒有此詞",
+    "原文": "If there are 210 fingers in the salon at 2 pm, and everyone has 10 fingers, how many people in the salon are not clients?"
+   },
+   {
+    "題": "train-3015",
+    "簽名": "缺知識:quarter→dollar",
+    "種類": "換算對",
+    "詞": "quarter",
+    "可補": false,
+    "說明": "Pint 沒有硬幣（quarter 是錢，不是單位）",
+    "原文": "Sam has 19 dimes and 6 quarters."
+   },
+   {
+    "題": "train-3016",
+    "簽名": "缺知識:cubic foot 語境",
+    "種類": "語境",
+    "詞": "cubic foot",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Gary needs to buy one quart of chlorine for every 120 cubic feet of water in his pool."
+   },
+   {
+    "題": "train-3063",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Roger, the oldest one, said that he has the same amount of experience in years as all four of the others combined and that his retirement should come when he ac"
+   },
+   {
+    "題": "train-3111",
+    "簽名": "缺知識:square foot 語境",
+    "種類": "語境",
+    "詞": "square foot",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "His former rent was $2 per square foot for a 750 square foot apartment."
+   },
+   {
+    "題": "train-3267",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "His grandfather is turning 79 years old."
+   },
+   {
+    "題": "train-3277",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "The minimum age required to be employed at a company is 25 years."
+   },
+   {
+    "題": "train-3430",
+    "簽名": "缺知識:night",
+    "種類": "查不到",
+    "詞": "night",
+    "可補": false,
+    "說明": "Pint 沒有此詞",
+    "原文": "Samantha sleeps an average of 8 hours a night."
+   },
+   {
+    "題": "train-3467",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "George is about to celebrate his 25th birthday."
+   },
+   {
+    "題": "train-3518",
+    "簽名": "缺知識:square foot 語境",
+    "種類": "語境",
+    "詞": "square foot",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "If Martha can paint 40 square feet per hour, how many hours will it take her to paint the kitchen?"
+   },
+   {
+    "題": "train-3524",
+    "簽名": "缺知識:量詞組換算（pair／dozen…）",
+    "種類": "量詞組",
+    "詞": "量詞組換算（pair／dozen…）",
+    "可補": false,
+    "說明": "Pint 沒有 dozen／pair（無因次量詞不收）",
+    "原文": "The first pair of dumbbells are 3 lb weights, the second pair is 5 lb weights and the third is 8 lb pounds."
+   },
+   {
+    "題": "train-3583",
+    "簽名": "缺知識:square meter 語境",
+    "種類": "語境",
+    "詞": "square meter",
+    "可補": false,
+    "說明": "Pint 沒有此詞",
+    "原文": "Each square meter needs three times as much seed as fertilizer."
+   },
+   {
+    "題": "train-3745",
+    "簽名": "缺知識:degree",
+    "種類": "查不到",
+    "詞": "degree",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（dimensionless）",
+    "原文": "It needs to be at 100 degrees before it is ready to eat."
+   },
+   {
+    "題": "train-3787",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Jason joined the military when he turned 18."
+   },
+   {
+    "題": "train-3817",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Every year, Mabel gets as many quarters as she is years old."
+   },
+   {
+    "題": "train-3844",
+    "簽名": "缺知識:量詞組換算（pair／dozen…）",
+    "種類": "量詞組",
+    "詞": "量詞組換算（pair／dozen…）",
+    "可補": false,
+    "說明": "Pint 沒有 dozen／pair（無因次量詞不收）",
+    "原文": "The couple registered for 2 steak knife sets and each set contains 4 steak knives."
+   },
+   {
+    "題": "train-3913",
+    "簽名": "缺知識:mbp 語境",
+    "種類": "語境",
+    "詞": "mbp",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Marites is planning to upgrade her service and choosing between 20 Mbps and 30 Mbps."
+   },
+   {
+    "題": "train-3948",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "John started weightlifting when he was 16."
+   },
+   {
+    "題": "train-3988",
+    "簽名": "缺知識:night",
+    "種類": "查不到",
+    "詞": "night",
+    "可補": false,
+    "說明": "Pint 沒有此詞",
+    "原文": "Moksi took him and his fiancee to a luxurious hotel for two nights at $4000 per night."
+   },
+   {
+    "題": "train-4075",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "If Hurley is 14 years old, what are their combined ages 40 years from now?"
+   },
+   {
+    "題": "train-4178",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "How long did it take him to do everything?"
+   },
+   {
+    "題": "train-4196",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "A gecko lays 30 eggs per year."
+   },
+   {
+    "題": "train-4240",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Diane is 16 years old now."
+   },
+   {
+    "題": "train-4257",
+    "簽名": "缺知識:calorie",
+    "種類": "查不到",
+    "詞": "calorie",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（[mass] * [length] ** 2 / [time] ** 2）",
+    "原文": "Each burger has a total of 20 calories."
+   },
+   {
+    "題": "train-4269",
+    "簽名": "缺知識:acre 語境",
+    "種類": "語境",
+    "詞": "acre",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "He buys 30 acres of land for $20 an acre."
+   },
+   {
+    "題": "train-4282",
+    "簽名": "缺知識:square meter 語境",
+    "種類": "語境",
+    "詞": "square meter",
+    "可補": false,
+    "說明": "Pint 沒有此詞",
+    "原文": "Rohan owns a 20-square meter coconut farm."
+   },
+   {
+    "題": "train-4336",
+    "簽名": "缺知識:calorie",
+    "種類": "查不到",
+    "詞": "calorie",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（[mass] * [length] ** 2 / [time] ** 2）",
+    "原文": "Running for 2 hours, Jonah burnt 30 calories every hour."
+   },
+   {
+    "題": "train-4472",
+    "簽名": "缺知識:calorie",
+    "種類": "查不到",
+    "詞": "calorie",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（[mass] * [length] ** 2 / [time] ** 2）",
+    "原文": "Crackers contain 15 calories each and cookies contain 50 calories each."
+   },
+   {
+    "題": "train-4513",
+    "簽名": "缺知識:bushel 語境",
+    "種類": "語境",
+    "詞": "bushel",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "He buys individual apples from farmers at a cost of $12 per bushel, and sells them to the stores at a price of $0.40 per apple."
+   },
+   {
+    "題": "train-4533",
+    "簽名": "缺知識:acre 語境",
+    "種類": "語境",
+    "詞": "acre",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "He bought 200 acres for $70 per acre."
+   },
+   {
+    "題": "train-4560",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "James writes a comic every other day for 4 years."
+   },
+   {
+    "題": "train-4569",
+    "簽名": "缺知識:acre 語境",
+    "種類": "語境",
+    "詞": "acre",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Each cow eats 2 acres of grass per month, and each sheep eats 1 acre of grass per month."
+   },
+   {
+    "題": "train-4576",
+    "簽名": "缺知識:night",
+    "種類": "查不到",
+    "詞": "night",
+    "可補": false,
+    "說明": "Pint 沒有此詞",
+    "原文": "He does this for 30 nights straight."
+   },
+   {
+    "題": "train-4593",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Brittany uses 1/4 ounce of shampoo to wash her hair every other day."
+   },
+   {
+    "題": "train-4756",
+    "簽名": "缺知識:degree",
+    "種類": "查不到",
+    "詞": "degree",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（dimensionless）",
+    "原文": "For each tree planted, the temperature drops .1 degree."
+   },
+   {
+    "題": "train-4841",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "There is one champion per year."
+   },
+   {
+    "題": "train-4886",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Tom dances 4 times a week for 2 hours at a time and does this every year for 10 years."
+   },
+   {
+    "題": "train-4934",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Emma's investment is supposed to yield 15% of the capital annually while Briana's should yield 10% annually."
+   },
+   {
+    "題": "train-4969",
+    "簽名": "缺知識:square foot 語境",
+    "種類": "語境",
+    "詞": "square foot",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "She also needs to make a bodice that uses 2 square feet of material for the shirt and 5 square feet of fabric for each of the sleeves."
+   },
+   {
+    "題": "train-5041",
+    "簽名": "缺知識:square foot 語境",
+    "種類": "語境",
+    "詞": "square foot",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Yanni has 5 paintings that combined, take up 200 square feet."
+   },
+   {
+    "題": "train-5143",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "If I'm 4 times older than Billy currently, and Billy is 4 years old, how old was I when Billy was born?"
+   },
+   {
+    "題": "train-5154",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Thomas is 6 years old."
+   },
+   {
+    "題": "train-5155",
+    "簽名": "缺知識:teaspoon 語境",
+    "種類": "語境",
+    "詞": "teaspoon",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "After 2 of each cutlery is added to the drawer, how many pieces of cutlery are there in all?"
+   },
+   {
+    "題": "train-5204",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "John spent 3 years of his life exploring the jungle."
+   },
+   {
+    "題": "train-5416",
+    "簽名": "缺知識:sq ft 語境",
+    "種類": "語境",
+    "詞": "sq ft",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "The size of a bathroom is 96 sq ft."
+   },
+   {
+    "題": "train-5511",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Ember is half as old as Nate who is 14."
+   },
+   {
+    "題": "train-5513",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Scheme A will yield 30% of the capital within a year, and scheme B will yield 50% of the capital within a year."
+   },
+   {
+    "題": "train-5533",
+    "簽名": "缺知識:acre 語境",
+    "種類": "語境",
+    "詞": "acre",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "He bought 4 acres at $1,863 per acre."
+   },
+   {
+    "題": "train-5595",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "When Matty was born, the cost of a ticket to Mars was $1,000,000."
+   },
+   {
+    "題": "train-5617",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "How long is it before Kayla can reach the minimum age of driving of her state, which is 18, if she is currently half the age of her sister Kimiko who is 26 year"
+   },
+   {
+    "題": "train-5692",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Five years ago, the sum of Sebastian's age and his sister's age was 3/4 of their father's age."
+   },
+   {
+    "題": "train-5733",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "The total number of years in a century is the same as the number of marbles Gideon has."
+   },
+   {
+    "題": "train-5804",
+    "簽名": "缺知識:night",
+    "種類": "查不到",
+    "詞": "night",
+    "可補": false,
+    "說明": "Pint 沒有此詞",
+    "原文": "Typically, Ziggy gets 30 song requests every night."
+   },
+   {
+    "題": "train-6148",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Lara was 9 years old 7 years ago."
+   },
+   {
+    "題": "train-6179",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Sarah is 9 years old."
+   },
+   {
+    "題": "train-6367",
+    "簽名": "缺知識:barrel 語境",
+    "種類": "語境",
+    "詞": "barrel",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "One day a client came to his shop and bought a barrel for $90."
+   },
+   {
+    "題": "train-6398",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Since 1989, Lily has treated herself to 1 hydrangea plant, each year."
+   },
+   {
+    "題": "train-6518",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Each year Dani gets 4 pairs of two pants each as pay winning the best Amazon buyer of the season."
+   },
+   {
+    "題": "train-6573",
+    "簽名": "缺知識:degree",
+    "種類": "查不到",
+    "詞": "degree",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（dimensionless）",
+    "原文": "First he needs to raise the temperature of the candy mixture from 60 degrees to 240 degrees."
+   },
+   {
+    "題": "train-6640",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "If each call lasts 30 minutes and he is charged $0.05 per call minute, how much would he be billed if he makes the calls for a year?"
+   },
+   {
+    "題": "train-6699",
+    "簽名": "缺知識:cubic foot 語境",
+    "種類": "語境",
+    "詞": "cubic foot",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "The final expense is 100 cubic feet of soil sold for $5 per cubic foot."
+   },
+   {
+    "題": "train-6701",
+    "簽名": "缺知識:night",
+    "種類": "查不到",
+    "詞": "night",
+    "可補": false,
+    "說明": "Pint 沒有此詞",
+    "原文": "From Sunday to Thursday, Prudence sleeps 6 hours a night."
+   },
+   {
+    "題": "train-6732",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "For 3 years, he made $30,000/year, then he got a 20% raise for the next four years."
+   },
+   {
+    "題": "train-6850",
+    "簽名": "缺知識:night",
+    "種類": "查不到",
+    "詞": "night",
+    "可補": false,
+    "說明": "Pint 沒有此詞",
+    "原文": "Dave breaks 2 guitar strings per night when playing live."
+   },
+   {
+    "題": "train-6854",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "A TV show has been going on for 14 years."
+   },
+   {
+    "題": "train-6907",
+    "簽名": "缺知識:quarter 語境",
+    "種類": "語境",
+    "詞": "quarter",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "She gives the birds a bath once every 4 months."
+   },
+   {
+    "題": "train-7025",
+    "簽名": "缺知識:calorie",
+    "種類": "查不到",
+    "詞": "calorie",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（[mass] * [length] ** 2 / [time] ** 2）",
+    "原文": "Voldemort had his dinner and ate a piece of cake that has 110 calories."
+   },
+   {
+    "題": "train-7145",
+    "簽名": "缺知識:cubic centimeter 語境",
+    "種類": "語境",
+    "詞": "cubic centimeter",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "The density of gold is 19 grams per cubic centimeter."
+   },
+   {
+    "題": "train-7248",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "He will be 3 times older than he was when he was three."
+   },
+   {
+    "題": "train-7290",
+    "簽名": "缺知識:unit",
+    "種類": "查不到",
+    "詞": "unit",
+    "可補": false,
+    "說明": "Pint 有此單位但不在五個量綱（[luminosity] / [length] ** 2）",
+    "原文": "A building has 300 units."
+   },
+   {
+    "題": "train-7301",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Holly gets 26 paychecks per year."
+   },
+   {
+    "題": "train-7377",
+    "簽名": "缺知識:quarter→dollar",
+    "種類": "換算對",
+    "詞": "quarter",
+    "可補": false,
+    "說明": "Pint 沒有硬幣（quarter 是錢，不是單位）",
+    "原文": "Darrel has 76 quarters, 85 dimes, 20 nickels and 150 pennies."
+   },
+   {
+    "題": "train-7379",
+    "簽名": "缺知識:hectare 語境",
+    "種類": "語境",
+    "詞": "hectare",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "A man divides 3 hectares of land evenly among his 8 sons."
+   },
+   {
+    "題": "train-7389",
+    "簽名": "缺知識:year 語境",
+    "種類": "語境",
+    "詞": "year",
+    "可補": false,
+    "說明": "Pint 有此詞，但缺的是『語境線索』，候選沒有線索式，補不了",
+    "原文": "Teresa is 59 and her husband Morio is 71 years old."
+   }
+  ]
+ },
+ "pet_vs_petbed": {
+  "train-4028 原文": "Lucas wants to get a dog but his parents think he already has too many pets and won't have enough space. He already has 12 pet beds in his room but manages to fit another 8 pet beds. His parents argue that each pet is going to need 2 beds each to feel comfortable. According to his parent's argument, how many pets does Lucas have enough room for?",
+  "查表": {
+   "pet": {
+    "lemma": "pet",
+    "類別": "動物",
+    "查法": "全詞",
+    "義": "pet.n.01",
+    "is_a": [
+     "animal.n.01",
+     "organism.n.01",
+     "living_thing.n.01",
+     "whole.n.02"
+    ],
+    "多義": true,
+    "其他義類別": [
+     "人",
+     "抽象"
+    ],
+    "義數": 4
+   },
+   "pet bed": {
+    "lemma": "bed",
+    "類別": "可數人造物",
+    "查法": "中心詞",
+    "義": "bed.n.01",
+    "is_a": [
+     "bedroom_furniture.n.01",
+     "furniture.n.01",
+     "furnishing.n.02",
+     "instrumentality.n.03"
+    ],
+    "多義": true,
+    "其他義類別": [
+     "地點",
+     "其他實體"
+    ],
+    "義數": 8
+   },
+   "pets": {
+    "lemma": "pet",
+    "類別": "動物",
+    "查法": "全詞",
+    "義": "pet.n.01",
+    "is_a": [
+     "animal.n.01",
+     "organism.n.01",
+     "living_thing.n.01",
+     "whole.n.02"
+    ],
+    "多義": true,
+    "其他義類別": [
+     "人",
+     "抽象"
+    ],
+    "義數": 4
+   },
+   "dog": {
+    "lemma": "dog",
+    "類別": "動物",
+    "查法": "全詞",
+    "義": "dog.n.01",
+    "is_a": [
+     "domestic_animal.n.01",
+     "animal.n.01",
+     "organism.n.01",
+     "living_thing.n.01"
+    ],
+    "多義": true,
+    "其他義類別": [
+     "人",
+     "食物",
+     "可數人造物"
+    ],
+    "義數": 7
+   },
+   "cat": {
+    "lemma": "cat",
+    "類別": "動物",
+    "查法": "全詞",
+    "義": "cat.n.01",
+    "is_a": [
+     "feline.n.01",
+     "carnivore.n.01",
+     "placental.n.01",
+     "mammal.n.01"
+    ],
+    "多義": true,
+    "其他義類別": [
+     "人",
+     "物質",
+     "可數人造物"
+    ],
+    "義數": 8
+   },
+   "dog bed": {
+    "lemma": "bed",
+    "類別": "可數人造物",
+    "查法": "中心詞",
+    "義": "bed.n.01",
+    "is_a": [
+     "bedroom_furniture.n.01",
+     "furniture.n.01",
+     "furnishing.n.02",
+     "instrumentality.n.03"
+    ],
+    "多義": true,
+    "其他義類別": [
+     "地點",
+     "其他實體"
+    ],
+    "義數": 8
+   },
+   "fish tank": {
+    "lemma": "fish_tank",
+    "類別": "可數人造物",
+    "查法": "全詞",
+    "義": "aquarium.n.01",
+    "is_a": [
+     "tank.n.02",
+     "vessel.n.03",
+     "container.n.01",
+     "instrumentality.n.03"
+    ],
+    "義數": 1
+   },
+   "chicken": {
+    "lemma": "chicken",
+    "類別": "食物",
+    "查法": "全詞",
+    "義": "chicken.n.01",
+    "is_a": [
+     "poultry.n.02",
+     "bird.n.02",
+     "meat.n.01",
+     "food.n.02"
+    ],
+    "多義": true,
+    "其他義類別": [
+     "動物",
+     "人",
+     "抽象"
+    ],
+    "義數": 4
+   },
+   "kid": {
+    "lemma": "kid",
+    "類別": "人",
+    "查法": "全詞",
+    "義": "child.n.01",
+    "is_a": [
+     "juvenile.n.01",
+     "person.n.01",
+     "causal_agent.n.01",
+     "physical_entity.n.01"
+    ],
+    "多義": true,
+    "其他義類別": [
+     "物質",
+     "動物"
+    ],
+    "義數": 5
+   }
+  },
+  "member(U=pet) 試算": {
+   "pet bed": {
+    "WordNet 在 pet.n.01 下": false,
+    "類別": "可數人造物",
+    "查法": "中心詞",
+    "類別同 pet（動物）": false
+   },
+   "dog": {
+    "WordNet 在 pet.n.01 下": false,
+    "類別": "動物",
+    "查法": "全詞",
+    "類別同 pet（動物）": true
+   },
+   "cat": {
+    "WordNet 在 pet.n.01 下": false,
+    "類別": "動物",
+    "查法": "全詞",
+    "類別同 pet（動物）": true
+   },
+   "hamster": {
+    "WordNet 在 pet.n.01 下": false,
+    "類別": "動物",
+    "查法": "全詞",
+    "類別同 pet（動物）": true
+   },
+   "dog bed": {
+    "WordNet 在 pet.n.01 下": false,
+    "類別": "可數人造物",
+    "查法": "中心詞",
+    "類別同 pet（動物）": false
+   },
+   "fish tank": {
+    "WordNet 在 pet.n.01 下": false,
+    "類別": "可數人造物",
+    "查法": "全詞",
+    "類別同 pet（動物）": false
+   },
+   "goldfish": {
+    "WordNet 在 pet.n.01 下": false,
+    "類別": "動物",
+    "查法": "全詞",
+    "類別同 pet（動物）": true
+   }
+  }
+ },
+ "IS_A": {
+  "一致（第一義）": 23,
+  "一致（任一義）": 23,
+  "共": 23,
+  "明細": [
+   {
+    "詞": "patient",
+    "程式腦": "person",
+    "WordNet 第一義": "patient.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "student",
+    "程式腦": "person",
+    "WordNet 第一義": "student.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "child",
+    "程式腦": "person",
+    "WordNet 第一義": "child.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "kid",
+    "程式腦": "person",
+    "WordNet 第一義": "child.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "adult",
+    "程式腦": "person",
+    "WordNet 第一義": "adult.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "worker",
+    "程式腦": "person",
+    "WordNet 第一義": "worker.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "employee",
+    "程式腦": "person",
+    "WordNet 第一義": "employee.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "guest",
+    "程式腦": "person",
+    "WordNet 第一義": "guest.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "customer",
+    "程式腦": "person",
+    "WordNet 第一義": "customer.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "man",
+    "程式腦": "person",
+    "WordNet 第一義": "man.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "woman",
+    "程式腦": "person",
+    "WordNet 第一義": "woman.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "boy",
+    "程式腦": "person",
+    "WordNet 第一義": "male_child.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "girl",
+    "程式腦": "person",
+    "WordNet 第一義": "girl.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "teacher",
+    "程式腦": "person",
+    "WordNet 第一義": "teacher.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "member",
+    "程式腦": "person",
+    "WordNet 第一義": "member.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "visitor",
+    "程式腦": "person",
+    "WordNet 第一義": "visitor.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "passenger",
+    "程式腦": "person",
+    "WordNet 第一義": "passenger.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "player",
+    "程式腦": "person",
+    "WordNet 第一義": "player.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "people",
+    "程式腦": "person",
+    "WordNet 第一義": "people.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "resident",
+    "程式腦": "person",
+    "WordNet 第一義": "resident.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "client",
+    "程式腦": "person",
+    "WordNet 第一義": "client.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "participant",
+    "程式腦": "person",
+    "WordNet 第一義": "participant.n.01",
+    "第一義是 person": true,
+    "任一義是 person": true
+   },
+   {
+    "詞": "attendee",
+    "程式腦": "person",
+    "WordNet 第一義": "attendant.n.02",
+    "第一義是 person": true,
+    "任一義是 person": true
+   }
+  ]
+ },
+ "B12_COLLECTIVE": {
+  "一致": 18,
+  "共": 20,
+  "明細": [
+   {
+    "集合詞": "animal",
+    "第一義": "animal.n.01",
+    "取用義": "animal.n.01",
+    "類別": "動物",
+    "下位詞總數": 3998,
+    "開發題物件槽名詞落在下面": 161,
+    "例": [
+     "dog",
+     "fish",
+     "cat",
+     "cow",
+     "bird",
+     "puppy",
+     "duck",
+     "goat",
+     "sheep",
+     "pig"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "bird",
+    "第一義": "bird.n.01",
+    "取用義": "bird.n.01",
+    "類別": "動物",
+    "下位詞總數": 871,
+    "開發題物件槽名詞落在下面": 27,
+    "例": [
+     "duck",
+     "hen",
+     "rooster",
+     "parrot",
+     "penguin",
+     "turkey",
+     "goose",
+     "owl",
+     "parakeet",
+     "crow"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "pet",
+    "第一義": "pet.n.01",
+    "取用義": "pet.n.01",
+    "類別": "動物",
+    "下位詞總數": 0,
+    "開發題物件槽名詞落在下面": 0,
+    "例": [],
+    "一致": false
+   },
+   {
+    "集合詞": "kid",
+    "第一義": "child.n.01",
+    "取用義": "child.n.01",
+    "類別": "人",
+    "下位詞總數": 26,
+    "開發題物件槽名詞落在下面": 5,
+    "例": [
+     "child",
+     "children",
+     "toddler",
+     "kindergartner",
+     "kindergartener"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "child",
+    "第一義": "child.n.01",
+    "取用義": "child.n.01",
+    "類別": "人",
+    "下位詞總數": 26,
+    "開發題物件槽名詞落在下面": 5,
+    "例": [
+     "kid",
+     "children",
+     "toddler",
+     "kindergartner",
+     "kindergartener"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "fruit",
+    "第一義": "fruit.n.01",
+    "取用義": "fruit.n.01",
+    "類別": "植物",
+    "下位詞總數": 320,
+    "開發題物件槽名詞落在下面": 25,
+    "例": [
+     "apple",
+     "orange",
+     "seed",
+     "strawberry",
+     "grape",
+     "pear",
+     "lemon",
+     "avocado",
+     "nut",
+     "peanut"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "vegetable",
+    "第一義": "vegetable.n.01",
+    "取用義": "vegetable.n.01",
+    "類別": "食物",
+    "下位詞總數": 175,
+    "開發題物件槽名詞落在下面": 14,
+    "例": [
+     "tomato",
+     "potato",
+     "green bean",
+     "eggplant",
+     "fries",
+     "french fries",
+     "bean",
+     "pea",
+     "cabbage",
+     "potatoes"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "student",
+    "第一義": "student.n.01",
+    "取用義": "student.n.01",
+    "類別": "人",
+    "下位詞總數": 32,
+    "開發題物件槽名詞落在下面": 3,
+    "例": [
+     "senior",
+     "pupil",
+     "art student"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "vehicle",
+    "第一義": "vehicle.n.01",
+    "取用義": "vehicle.n.01",
+    "類別": "可數人造物",
+    "下位詞總數": 519,
+    "開發題物件槽名詞落在下面": 39,
+    "例": [
+     "car",
+     "balloon",
+     "truck",
+     "bicycle",
+     "bike",
+     "tank",
+     "tricycle",
+     "motorcycle",
+     "unicycle",
+     "suv"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "firework",
+    "第一義": "firework.n.01",
+    "取用義": "firework.n.01",
+    "類別": "物質",
+    "下位詞總數": 13,
+    "開發題物件槽名詞落在下面": 1,
+    "例": [
+     "firecracker"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "flower",
+    "第一義": "flower.n.01",
+    "取用義": "flower.n.01",
+    "類別": "植物",
+    "下位詞總數": 467,
+    "開發題物件槽名詞落在下面": 7,
+    "例": [
+     "daisy",
+     "carnation",
+     "sunflower",
+     "orchid",
+     "vanilla",
+     "snapdragon",
+     "marigold"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "toy",
+    "第一義": "plaything.n.01",
+    "取用義": "plaything.n.01",
+    "類別": "可數人造物",
+    "下位詞總數": 50,
+    "開發題物件槽名詞落在下面": 8,
+    "例": [
+     "doll",
+     "lego",
+     "jumping jack",
+     "lego set",
+     "frisbee",
+     "teddy",
+     "toy soldier",
+     "catapult"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "fish",
+    "第一義": "fish.n.01",
+    "取用義": "fish.n.01",
+    "類別": "動物",
+    "下位詞總數": 617,
+    "開發題物件槽名詞落在下面": 12,
+    "例": [
+     "goldfish",
+     "guppy",
+     "shark",
+     "salmon",
+     "dolphin",
+     "angelfish",
+     "minnow",
+     "stingray",
+     "swordtail",
+     "tetra"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "creature",
+    "第一義": "animal.n.01",
+    "取用義": "animal.n.01",
+    "類別": "動物",
+    "下位詞總數": 3998,
+    "開發題物件槽名詞落在下面": 162,
+    "例": [
+     "dog",
+     "fish",
+     "cat",
+     "animal",
+     "cow",
+     "bird",
+     "puppy",
+     "duck",
+     "goat",
+     "sheep"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "insect",
+    "第一義": "insect.n.01",
+    "取用義": "insect.n.01",
+    "類別": "動物",
+    "下位詞總數": 454,
+    "開發題物件槽名詞落在下面": 15,
+    "例": [
+     "ant",
+     "butterfly",
+     "bug",
+     "bee",
+     "cricket",
+     "fly",
+     "ladybug",
+     "flea",
+     "beetle",
+     "malaria mosquito"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "plant",
+    "第一義": "plant.n.01",
+    "取用義": "plant.n.01",
+    "類別": "可數人造物",
+    "下位詞總數": 35,
+    "開發題物件槽名詞落在下面": 1,
+    "例": [
+     "factory"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "tree",
+    "第一義": "tree.n.01",
+    "取用義": "tree.n.01",
+    "類別": "植物",
+    "下位詞總數": 1013,
+    "開發題物件槽名詞落在下面": 25,
+    "例": [
+     "peach",
+     "mango",
+     "apple tree",
+     "pine tree",
+     "peach tree",
+     "orange tree",
+     "pine",
+     "plum",
+     "coconut tree",
+     "sapling"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "dessert",
+    "第一義": "dessert.n.01",
+    "取用義": "dessert.n.01",
+    "類別": "食物",
+    "下位詞總數": 62,
+    "開發題物件槽名詞落在下面": 6,
+    "例": [
+     "lollipop",
+     "ice cream",
+     "sundae",
+     "popsicle",
+     "chocolate ice cream",
+     "banana split"
+    ],
+    "一致": true
+   },
+   {
+    "集合詞": "snack",
+    "第一義": "bite.n.04",
+    "取用義": "bite.n.04",
+    "類別": "食物",
+    "下位詞總數": 3,
+    "開發題物件槽名詞落在下面": 0,
+    "例": [],
+    "一致": false
+   },
+   {
+    "集合詞": "drink",
+    "第一義": "drink.n.01",
+    "取用義": "drink.n.01",
+    "類別": "抽象",
+    "下位詞總數": 23,
+    "開發題物件槽名詞落在下面": 1,
+    "例": [
+     "milkshake"
+    ],
+    "一致": true
+   }
+  ]
+ },
+ "覆蓋率": {
+  "全部名詞（型）": {
+   "詞數": 17137,
+   "有類別": 14616,
+   "覆蓋率": 0.8529
+  },
+  "全部名詞（去專名）": {
+   "詞數": 15706,
+   "有類別": 14616,
+   "覆蓋率": 0.9306
+  },
+  "專名數": 1431,
+  "讀題參數（型）": {
+   "詞數": 16609,
+   "有類別": 13973,
+   "覆蓋率": 0.8413
+  },
+  "物件槽（型）": {
+   "詞數": 5873,
+   "有類別": 5579,
+   "覆蓋率": 0.9499
+  },
+  "物件槽（按題數加權）": {
+   "詞數": 5873,
+   "有類別": null,
+   "覆蓋率": 0.9071
+  },
+  "物件槽（按題數加權，去 usd／eur 貨幣碼）": {
+   "詞數": 5805,
+   "有類別": null,
+   "覆蓋率": 0.9831
+  },
+  "查法": {
+   "全詞": 5547,
+   "查不到": 2521,
+   "中心詞": 9069
+  },
+  "多義": 8068
+ },
+ "物件槽未知前 40": [
+  [
+   "usd",
+   1481
+  ],
+  [
+   "each",
+   12
+  ],
+  [
+   "oz",
+   12
+  ],
+  [
+   "eur",
+   8
+  ],
+  [
+   "jellybean",
+   6
+  ],
+  [
+   "iphone",
+   4
+  ],
+  [
+   "gumball",
+   4
+  ],
+  [
+   "push-up",
+   3
+  ],
+  [
+   "tshirt",
+   3
+  ],
+  [
+   "s'more",
+   3
+  ],
+  [
+   "smartphone",
+   3
+  ],
+  [
+   "sqft",
+   3
+  ],
+  [
+   "situp",
+   2
+  ],
+  [
+   "lawnmower",
+   2
+  ],
+  [
+   "kwh",
+   2
+  ],
+  [
+   "student absent",
+   2
+  ],
+  [
+   "milking",
+   2
+  ],
+  [
+   "sit-up",
+   2
+  ],
+  [
+   "whiteboard",
+   2
+  ],
+  [
+   "macaron",
+   2
+  ],
+  [
+   "app",
+   2
+  ],
+  [
+   "sharpening",
+   2
+  ],
+  [
+   "calorie burned",
+   2
+  ],
+  [
+   "keychain",
+   2
+  ],
+  [
+   "rollercoaster",
+   2
+  ],
+  [
+   "red jellybean",
+   2
+  ],
+  [
+   "vacuuming",
+   2
+  ],
+  [
+   "down payment usd",
+   1
+  ],
+  [
+   "clownfish",
+   1
+  ],
+  [
+   "planted",
+   1
+  ],
+  [
+   "car sold receive",
+   1
+  ],
+  [
+   "buick",
+   1
+  ],
+  [
+   "ny striploin",
+   1
+  ],
+  [
+   "truckload",
+   1
+  ],
+  [
+   "wednesday missed",
+   1
+  ],
+  [
+   "friday missed",
+   1
+  ],
+  [
+   "mowing usd",
+   1
+  ],
+  [
+   "gift usd",
+   1
+  ],
+  [
+   "game usd",
+   1
+  ],
+  [
+   "odd job usd",
+   1
+  ]
+ ]
+}

@@ -1,0 +1,81 @@
+[
+ {
+  "題號": "train-3062",
+  "卡住的句": "One serving of soup has 1 cup of vegetables and 2.5 cups of broth",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"One serving of soup has 1 cup of vegetables and 2.5 cups of broth.\"\n",
+  "題": "One serving of soup has 1 cup of vegetables and 2.5 cups of broth. How many pints of vegetables and broth combined would be needed for 8 servings?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 拆併與單位",
+   "當: 有(L)",
+   "  L = <句> has <K1:num> <單位1> <物1> and <K2:num> <單位2> <物2>.",
+   "則: L ⇒ <句> has <K1> <單位1> <物1>. <句> has <K2> <單位2> <物2>."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-3122",
+  "卡住的句": "Each basket was worth 3 points",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"Each basket was worth 3 points.\"\n",
+  "題": "Matthew and his brother Shawn played swimming-pool-basketball. Each basket was worth 3 points. Matthew scored 9 points. Shawn scored 6 points. What is the total number of baskets made during this game?",
+  "錯型": "門一沒過",
+  "免費層的卡": [
+   "名: 單價拆總量",
+   "當: 有(L)",
+   "  L = Each <物> was worth <N1> points.",
+   "且: 下一句句首 = \"The\" 且 含 <物> 且 含 \"scored\"",
+   "則: L ⇒ Each <物> gives <N1> points.",
+   "條: <物> ≠ \"basket\"",
+   "例: Each correct answer was worth 5 points. The student got 4 correct answers. How many points did the student score? => 20",
+   "例: Each goal was worth 2 points. The team scored 3 goals. How many points did the team score? => 6",
+   "反例: Each basket was worth 3 points and 2 rebounds."
+  ],
+  "免費層的失敗": {
+   "成立": true,
+   "改": [
+    "第2句「Each basket was worth 3 points」⇒「Each basket gives 3 points.」"
+   ],
+   "命中": "[{'句型': 'L', '句': 2, '起': 0, '訖': 30, '段': 'Each basket was worth 3 points', '槽': {'物': 'basket', 'N': '3'}}]"
+  },
+  "門回條": [
+   "待審",
+   0,
+   0
+  ],
+  "改寫題": "Matthew and his brother Shawn played swimming-pool-basketball. Each basket gives 3 points. Matthew scored 9 points. Shawn scored 6 points. What is the total number of baskets made during this game?"
+ },
+ {
+  "題號": "train-3556",
+  "卡住的句": "Kathleen saved $21 in June, $46 in July, and $45 in August",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"Kathleen saved $21 in June, $46 in July, and $45 in August.\"\n",
+  "題": "Kathleen saved $21 in June, $46 in July, and $45 in August. Then Kathleen spent $12 on school supplies and $54 on new clothes. Kathleen’s aunt said she would give Kathleen $25 if Kathleen saves more than $125.  How much money does Kathleen have left?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 多時間累加存款",
+   "當: 有(L)",
+   "  L = <人> saved $<N> in <時間>, $<M> in <時間>, and $<K> in <時間>.",
+   "則: L ⇒ <人> saved $<N>. <人> saved $<M>. <人> saved $<K>.",
+   "例: Mary saved $10 in January, $20 in February, and $30 in March. How much did she save? => 60",
+   "例: Tom saved $5 on Monday, $15 on Tuesday, and $25 on Wednesday. What is his total savings? => 45",
+   "例: Kathleen saved $21 in June, $46 in July, and $45 in August. How much did she save? => 112",
+   "反例: Kathleen saved money in June, July, and August."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ }
+]

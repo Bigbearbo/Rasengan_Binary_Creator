@@ -1,0 +1,71 @@
+{"詞": "句構·問句接詞", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "問句句首的接續詞（And how many …?／So how many …?）不帶意思，拿掉", "例": "Then Dana gives 4 stickers to Felix. And how many stickers does Felix have now?", "來源": "讀英文二十六任 12-08（收編 _三六問 四一問句接詞）"}
+{"詞": "and", "概念": "句構", "細類": "句構·問句接詞"}
+{"詞": "so", "概念": "句構", "細類": "句構·問句接詞"}
+{"詞": "then", "概念": "句構", "細類": "句構·問句接詞"}
+{"詞": "now", "概念": "句構", "細類": "句構·問句接詞"}
+{"詞": "句構·問句條件", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": ["\\b(?:would|will|could|should|might)\\b"], "條件": "問句前後掛的條件子句是已知事實（If each tray contains 6 muffins, how many …?／… if Mary had 8 apples at first?）：拆成陳述句；問句前置的放在問句前，帶 at first／originally 的起點句放題首", "例": "If each bucket holds 9 seashells, how many seashells does Sofia still have?", "來源": "讀英文二十六任 12-08（收編 _三六單帳鏈 if each、帳鏈延伸 問句條件起點）"}
+{"詞": "if", "概念": "句構", "細類": "句構·問句條件"}
+{"詞": "given that", "概念": "句構", "細類": "句構·問句條件"}
+{"詞": "assuming", "概念": "句構", "細類": "句構·問句條件"}
+{"詞": "句構·問句前事件", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "問句前的分詞子句（After giving 7 marbles to Liam, how many …?）＝最後一個事件：拆成問句主詞的過去式陳述句接在帳尾", "例": "Nora begins with 22 stickers. After receiving 13 more, how many stickers does she have?", "來源": "讀英文二十六任 12-08（收編 _三六單帳鏈 After giving／四一問前事件）"}
+{"詞": "after", "概念": "句構", "細類": "句構·問句前事件"}
+{"詞": "持有·起點", "概念": "量", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "S starts with／begins with N X＝事件前的持有（跟 has 同一本帳；容器主詞 A tank starts with 32 liters＝容器存量）", "例": "Leo starts with 50 stamps, puts aside 10, …", "來源": "讀英文二十六任 12-08（收編 _三六段 起點）"}
+{"詞": "start with", "概念": "量", "細類": "持有·起點", "詞類": "動詞"}
+{"詞": "begin with", "概念": "量", "細類": "持有·起點", "詞類": "動詞"}
+{"詞": "量·收入", "概念": "量", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "問句問賣出所得（What is the total revenue?／How much total revenue does Milo make?）＝事件框架 SELL 收入合計", "例": "Ava … sells all the rest at 3 dollars each. What is the total revenue?", "來源": "讀英文二十六任 12-08（收編 _三六問 total revenue）"}
+{"詞": "revenue", "概念": "量", "細類": "量·收入"}
+{"詞": "income", "概念": "量", "細類": "量·收入"}
+{"詞": "sales", "概念": "量", "細類": "量·收入"}
+{"詞": "句構·每件容器", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "S V K C with N X on／in each C＝K 個容器、每個裝 N X：拆成「S V K C. Each C contains N X.」（後半句省略主詞的補回主詞）", "例": "Ava bakes 6 trays with 12 muffins on each tray, sets aside 2 muffins, …", "來源": "讀英文二十六任 12-08（收編 _三六段 排列／帳鏈延伸 ③）"}
+{"詞": "on each", "概念": "句構", "細類": "句構·每件容器"}
+{"詞": "in each", "概念": "句構", "細類": "句構·每件容器"}
+{"詞": "inside each", "概念": "句構", "細類": "句構·每件容器"}
+{"詞": "量·每件含量動詞", "概念": "量", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "Each C V N X＝每個容器裝／重 N X（容器件數帳 × N 換成 X 的帳）", "例": "Each bag weighs 5 kilograms.／Each box contains 15 apples.", "來源": "讀英文二十六任 12-08（收編 帳鏈延伸 ② 容器率）"}
+{"詞": "contain", "概念": "量", "細類": "量·每件含量動詞", "詞類": "動詞"}
+{"詞": "hold", "概念": "量", "細類": "量·每件含量動詞", "詞類": "動詞"}
+{"詞": "have", "概念": "量", "細類": "量·每件含量動詞", "詞類": "動詞"}
+{"詞": "weigh", "概念": "量", "細類": "量·每件含量動詞", "詞類": "動詞"}
+{"詞": "句構·代詞狀態", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "句尾「and they／it＋一個過去式動詞」只說剛才那些物的狀態（掉了而且破了），不是另一個事件：拿掉", "例": "He dropped 3 eggs on the floor and they broke.", "來源": "讀英文二十六任 12-08（收編 _四一段 dropped）"}
+{"詞": ",? and (?:they|it) [a-z]+ed(?=\\.)", "概念": "句構", "細類": "句構·代詞狀態", "正規": true}
+{"詞": ",? and (?:they|it) (?:broke|spoiled|split|burst|tore)(?=\\.)", "概念": "句構", "細類": "句構·代詞狀態", "正規": true}
+{"詞": "句構·序數段", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "句首／句中的序數時段片語（During the first hour, ／in the second round）只標事件先後，不改量：拿掉（事件照句子順序進帳）", "例": "During the first hour, 40 people came in and 12 people left.", "來源": "讀英文二十六任 12-08（收編 _四一段 進出／得分）"}
+{"詞": "(?:^|(?<=, )|(?<=and ))(?:[Dd]uring|[Ii]n|[Oo]n|[Aa]t) the (?:first|second|third|fourth|fifth|last|final|next) [a-z]+,? ", "概念": "句構", "細類": "句構·序數段", "正規": true}
+{"詞": "句構·背景進行", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": ["\\d"], "條件": "沒有數量的進行式背景句（Leo was playing a quiz game.）只交代場景，不是事件：整句拿掉", "例": "Emily was playing a trivia game. In the first round she scored 16 points …", "來源": "讀英文二十六任 12-08（收編 _四一段 得分）"}
+{"詞": "^(?:[A-Z][a-z]+|He|She|They) (?:was|were|is|are) [a-z]+ing (?:a|an|the) [a-z ]+\\.$", "概念": "句構", "細類": "句構·背景進行", "正規": true}
+{"詞": "場所·開張", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "A new C opened (up)＝新場所，裡面的人數從 0 開始（之後 N people came in／left 進出這本帳）", "例": "A new store opened up at the mall. During the first hour, 94 people came in and 27 people left.", "來源": "讀英文二十六任 12-08（收編 _四一段 進出）"}
+{"詞": "open", "概念": "句構", "細類": "場所·開張", "詞類": "動詞"}
+{"詞": "open up", "概念": "句構", "細類": "場所·開張", "詞類": "動詞"}
+{"詞": "量·長度形容", "概念": "量", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "S is N U long＝S 這個物的長度帳＝N U（之後 shortened by P%／cut off N U 改這本帳；問 How long is S）", "例": "A rope is 20 meters long. It was shortened by 30%.", "來源": "讀英文二十六任 12-08（收編 _四一段 長度）"}
+{"詞": "long", "概念": "量", "細類": "量·長度形容"}
+{"詞": "tall", "概念": "量", "細類": "量·長度形容"}
+{"詞": "high", "概念": "量", "細類": "量·長度形容"}
+{"詞": "wide", "概念": "量", "細類": "量·長度形容"}
+{"詞": "deep", "概念": "量", "細類": "量·長度形容"}
+{"詞": "句構·同批限定", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "物名後的「同一批」限定（the eggs collected that day／eggs from those two days）只說是同一批，不改量：拿掉", "例": "He sells 58 of the eggs collected that day. How many eggs from that day does he have left?", "來源": "讀英文二十六任 12-08（收編 帳鏈延伸 二任 時段限定）"}
+{"詞": " [a-z]+ed (?:that|this|over the|during the) (?:[a-z]+ )?(?:day|days|week|weeks|morning|month)\\b", "概念": "句構", "細類": "句構·同批限定", "正規": true}
+{"詞": " from (?:that|those|these|the) (?:[a-z]+ |\\d+ )?(?:day|days|week|weeks|morning|month)\\b", "概念": "句構", "細類": "句構·同批限定", "正規": true}
+{"詞": "量·費用", "概念": "量", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "pays a N-dollar fee／a fee of N dollars＝付 N dollars（費用名只說用途，不改量）", "例": "and then pays a 10-dollar fee", "來源": "讀英文二十七任 12-08（單帳鏈-5）"}
+{"詞": "fee", "概念": "量", "細類": "量·費用"}
+{"詞": "charge", "概念": "量", "細類": "量·費用"}
+{"詞": "tax", "概念": "量", "細類": "量·費用"}
+{"詞": "fine", "概念": "量", "細類": "量·費用"}
+{"詞": "tip", "概念": "量", "細類": "量·費用"}
+{"詞": "量·所得", "概念": "量", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "What are S's earnings?＝S 的錢帳（從賺進來開帳）；改成 How much money does S have?", "例": "What are Ben's earnings after the fee?", "來源": "讀英文二十七任 12-08（單帳鏈-5）"}
+{"詞": "earnings", "概念": "量", "細類": "量·所得"}
+{"詞": "net earnings", "概念": "量", "細類": "量·所得"}
+{"詞": "pay", "概念": "量", "細類": "量·所得"}
+{"詞": "wages", "概念": "量", "細類": "量·所得"}
+{"詞": "量·距離", "概念": "量", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "What is the total distance (traveled)?＝前文唯一 S V N <長度單位> 各段合計；改成 How many U does S V in total?", "例": "Sam drives 60 miles per hour for 2 hours and then 45 miles per hour for 3 hours. What is the total distance traveled?", "來源": "讀英文二十七任 12-08（單帳鏈-8）"}
+{"詞": "distance", "概念": "量", "細類": "量·距離"}
+{"詞": "句構·被動助動", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "N X <助動> V-ed（主詞是物、施事省略或在 by 後）；助動後的分詞查 移轉_動詞列／概念表定方向（給方＝主詞 → 持有方付出；收方＝主詞 → 持有方收進）", "例": "6 sheep are sold.／5 candies are eaten by Jack.／7 apples were given back to Emma by Lucy.", "來源": "讀英文三十三任 12-08（A1八七 DP 准加 6 sheep are sold 當 +6）"}
+{"詞": "is", "概念": "句構", "細類": "句構·被動助動"}
+{"詞": "are", "概念": "句構", "細類": "句構·被動助動"}
+{"詞": "was", "概念": "句構", "細類": "句構·被動助動"}
+{"詞": "were", "概念": "句構", "細類": "句構·被動助動"}
+{"詞": "has been", "概念": "句構", "細類": "句構·被動助動"}
+{"詞": "have been", "概念": "句構", "細類": "句構·被動助動"}
+{"詞": "had been", "概念": "句構", "細類": "句構·被動助動"}
+{"詞": "are then", "概念": "句構", "細類": "句構·被動助動"}
+{"詞": "were then", "概念": "句構", "細類": "句構·被動助動"}
+{"詞": "is then", "概念": "句構", "細類": "句構·被動助動"}
+{"詞": "was then", "概念": "句構", "細類": "句構·被動助動"}

@@ -1,0 +1,62 @@
+[
+ {
+  "題號": "train-1588",
+  "卡住的句": "(Remember you can find the area of a triangle by dividing the area of a square with the same height and length by 2)",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"(Remember you can find the area of a triangle by dividing the area of a square with the same height and length by 2).\"\n",
+  "題": "Mary is making a model sailboat. She wants to add three sails: a rectangular sail that measures 5 inches by 8 inches and two right triangular sails, one that's 3 inches long at the bottom and 4 inches tall and one that's 4 inches long at the bottom and 6 inches tall. (Remember you can find the area of a triangle by dividing the area of a square with the same height and length by 2). How many square inches of canvas does she need total?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 正方形面積",
+   "當: 有(L)",
+   "  L = (A square has length <N> and width <N>).",
+   "則: L ⇒ Its area is (<N×N>).",
+   "反例: (A rectangle has length 4 and width 2)."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-2058",
+  "卡住的句": "Jay scored 6 more than Tobee and Sean scored 2 less than the points of Tobee and Jay together",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"Jay scored 6 more than Tobee and Sean scored 2 less than the points of Tobee and Jay together.\"\n",
+  "題": "In a basketball game, Tobee scored 4 points. Jay scored 6 more than Tobee and Sean scored 2 less than the points of Tobee and Jay together. If Tobee, Jay, and Sean are on the same team, how many points did they score for their team?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 拆比較連句",
+   "當: 有(L)",
+   "  L = <人1> scored <K1> more than <人2> and <人3> scored <K2> less than <人1> and <人2> together",
+   "則: L ⇒ <人1> scored (<人2>+<K1>) points. <人3> scored (<人1>+<人2>−<K2>) points."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-2186",
+  "卡住的句": "At first, he was driving at 80 miles/hour for about 6 hours, then the speed limit changed and he had to slow down to 60 miles/hour, and so he drove at this speed for 4 hours",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"At first, he was driving at 80 miles/hour for about 6 hours, then the speed limit changed and he had to slow down to 60 miles/hour, and so he drove at this speed for 4 hours.\"\nIt is long. Its clauses are:\n- \"At first, he was driving at 80 miles/hour for about 6 hours\"\n- \"the speed limit changed and he had to slow down to 60 miles/hour\"\n- \"so he drove at this speed for 4 hours.\"\nYour pattern may cover just ONE clause (the one the reader cannot parse); the rest of the sentence may stay as it is.\n",
+  "題": "Jeff was driving to the capital city to attend a conference. At first, he was driving at 80 miles/hour for about 6 hours, then the speed limit changed and he had to slow down to 60 miles/hour, and so he drove at this speed for 4 hours. Then he made a stop at a gas station. Once the car was full of gas, he drove at 40 miles/hour the rest of the trip for 2 hours. How many miles did he travel?",
+  "錯型": "模型卡編不出",
+  "免費層的卡": [],
+  "免費層的失敗": {},
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": null
+ }
+]

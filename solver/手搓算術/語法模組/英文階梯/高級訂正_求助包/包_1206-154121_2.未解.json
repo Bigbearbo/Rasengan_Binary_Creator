@@ -1,0 +1,51 @@
+[
+ {
+  "題號": "train-2186",
+  "卡住的句": "At first, he was driving at 80 miles/hour for about 6 hours, then the speed limit changed and he had to slow down to 60 miles/hour, and so he drove at this speed for 4 hours",
+  "題": "Jeff was driving to the capital city to attend a conference. At first, he was driving at 80 miles/hour for about 6 hours, then the speed limit changed and he had to slow down to 60 miles/hour, and so he drove at this speed for 4 hours. Then he made a stop at a gas station. Once the car was full of gas, he drove at 40 miles/hour the rest of the trip for 2 hours. How many miles did he travel?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 速率時段拆句",
+   "當: 有(L)",
+   "  L = <人> was <V>ing at <N1> <單位> for <N2> <時間> then <其它>",
+   "則: L ⇒ <人> <V>ed at <N1> <單位> for <N2> <時間>.",
+   "反例: At first, he was driving at 80 miles/hour for about 6 hours, then the speed limit changed and he had to slow down to 60 miles/hour, and so he drove at this speed for 4 hours => At first, he drove at 80 miles/hour for about 6 hours."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": "",
+  "層結果": "三道門 待審 門{'一': False, '二': True, '三': True} 救1 害0"
+ },
+ {
+  "題號": "train-2313",
+  "卡住的句": "In 8 more years, Brian will be 40 years old",
+  "題": "Christian is twice as old as Brian. In eight more years, Brian will be 40 years old. How old will Christian be in eight years?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 未來時間推回現在年齡",
+   "當: 有(L)",
+   "  L = In <K> more years, <人> will be <N> years old. How old is <人> now?",
+   "則: L ⇒ <人> is (<N> − <K>) years old now.",
+   "例: In 5 more years, Alice will be 20 years old. How old is Alice now? => 15",
+   "例: In 12 more years, Tom will be 35 years old. How old is Tom now? => 23",
+   "反例: In 8 years, Brian was 40 years old.",
+   "反例: In 8 more years, Brian will be 40 years old."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": "",
+  "層結果": "例配不上自己的卡"
+ }
+]

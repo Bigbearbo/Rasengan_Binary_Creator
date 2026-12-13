@@ -1,0 +1,5983 @@
+{
+ "_meta": {
+  "說明": "規則登記表（#340 自補規則）：程式腦自己補的、人寫的規則一條一筆。程式腦（程式腦.py rule_on）只套 開關＝開、狀態不是撤、依賴也都開 的規則。",
+  "依據": "",
+  "建立": "",
+  "誰能改": "走 git（__internal__/Agent共用）。自補規則.py 自動登記（來源＝自動補、狀態＝未審／依賴未審）；人審時只改 狀態（轉正／撤）與 開關，不要手改統計。撤回：狀態改撤，依賴它的規則由 自補規則.py 標待重驗。",
+  "欄位": {
+   "id": "R340-xx（機制）／K-<詞>-<線索情況>（知識）／S-…（句型）／C-…（組合）",
+   "類型": "知識／句型／組合",
+   "內容": "知識＝知識卡（選義：{種類: 選義, 詞, 線索中: [換算.json 義 id…]（[]＝線索都沒中）, 選: 義 id, 反線索式?}）；句型／組合＝積木語言（白名單基本動作）；機制＝{種類: 機制, 說明}",
+   "來源": "人寫／自動補",
+   "版本": "整數，內容改一次 +1",
+   "開關": "開／關",
+   "依賴": "上游規則 id 清單（上游沒開，這條也不套）",
+   "狀態": "未審／依賴未審（上游未轉正）／轉正／撤／待重驗",
+   "統計": "單條前後對照（只切這一條、同批題前後各跑一次；GSM8K train 開發題，扣 107 保留指紋／固定 300／盲測／test）：受影響、救題（拒→對）、新錯（拒→錯）、改壞（對→錯或拒）、淨效益＝救題−新錯−改壞、量測時間、程式腦版本",
+   "審查卡": "觸發線索、反線索、例（2～3 個：題號、原句、資訊句、答、對錯）"
+  },
+  "怎麼切": "python -B -X utf8 重試受影響題.py 全部 --只切 <規則id> [--查退步]；整輪：python -B -X utf8 自補規則.py 一輪",
+  "最後一輪": "11-26 22:46｜Claude子代理（#340 自補規則 v0）｜程式腦 工作區｜自補規則.py 一輪",
+  "S344-Q": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句＝未知數 42 條（類型＝句型）"
+ },
+ "規則": [
+  {
+   "id": "R340-01",
+   "類型": "組合",
+   "內容": {
+    "種類": "機制",
+    "說明": "未知數先跑：程式腦資料不足（線性投影也解不出）時，把仍自由的量依序釘成三組不同大數再解；三組同答＝答案與它無關，直接答，標「與 X 無關」"
+   },
+   "來源": "人寫",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "撤（待補唯一性證明）",
+   "統計": {
+    "有變": 6,
+    "救題": 6,
+    "新錯": 0,
+    "改壞": 0,
+    "修正": 0,
+    "其他": {},
+    "依原缺塊數": {
+     "救題｜原缺1": 6
+    },
+    "淨效益": 6,
+    "受影響": 6447,
+    "量測": "11-26 22:46｜程式腦 工作區｜單條前後對照（其他規則照當時狀態）"
+   },
+   "審查卡": {
+    "觸發線索": "拒答原因＝解題器 insufficient；釘住自由量後解得出",
+    "反線索": "三組值答案不同（真的相依）→ 照拒",
+    "例": [
+     {
+      "題": "v5|train-2812",
+      "原文": "A magazine costs $3 each. Jewel bought 10 magazines to be sold at $3.50 each. How much will be Jewel gain from selling these?",
+      "資訊句": [
+       "price(magazine, 3, magazine). \"A magazine costs $3 each.\" #1",
+       "have(jewel, magazine, 10, start). \"Jewel bought 10 magazines to be sold at $3.50 each.\" #2",
+       "sell(jewel, magazine, have(jewel, magazine, ?, -), 3.50). \"Jewel bought 10 magazines to be sold at $3.50 each.\" #2",
+       "cost(jewel, magazine, mul(have(jewel, magazine, ?, -), price(magazine, ?, magazine))). \"Jewel bought 10 magazines to be sold at $3.50 each.\" #2",
+       "ask(profit(jewel, -)). \"How much will be Jewel gain from selling these?\" #3"
+      ],
+      "答": "5",
+      "標答": "5",
+      "判": "對",
+      "猜測": null,
+      "無關": [
+       "jewel/dollar@0"
+      ]
+     },
+     {
+      "題": "v5|train-3743",
+      "原文": "Calum runs a nightclub and decides to run a disco night to attract different customers. He is planning the event and is calculating how much he can spend on each item without spending more than he has budgeted. He only n",
+      "資訊句": [
+       "have(calum, disco ball, 4, start). \"He only needs to buy 4 disco balls and 10 boxes of food.\" #3",
+       "have(calum, box of food, 10, start). \"He only needs to buy 4 disco balls and 10 boxes of food.\" #3",
+       "price(box of food, 25, box of food). \"Each box of food costs $25.\" #4",
+       "have(calum, usd, 330, start). \"Calum’s budget for the disco balls and food is $330.\" #5",
+       "ask(div(sub(have(calum, usd, ?, -), mul(have(calum, box of food, ?, -), price(box of food, ?, box of food))), have(calum, disco ball, ?, -))). \"How much, in dollars, can Calum afford to spend on each disco ball?\" #6"
+      ],
+      "答": "20",
+      "標答": "20",
+      "判": "對",
+      "猜測": null,
+      "無關": [
+       "disco ball/dollar@0"
+      ]
+     },
+     {
+      "題": "v5|train-4533",
+      "原文": "Mike decides to develop a plot of land. He bought 200 acres for $70 per acre. After development, he sold half of the acreage for $200 per acre. How much profit did he make?",
+      "資訊句": [
+       "have(mike, acre, 200, start). \"He bought 200 acres for $70 per acre.\" #2",
+       "price(acre, 70, acre). \"He bought 200 acres for $70 per acre.\" #2",
+       "sell(mike, acre, mul(1/2, have(mike, acre, ?, -)), 200). \"After development, he sold half of the acreage for $200 per acre.\" #3",
+       "cost(mike, acre, mul(have(mike, acre, ?, -), price(acre, ?, acre))). \"After development, he sold half of the acreage for $200 per acre.\" #3",
+       "ask(profit(mike, -)). \"How much profit did he make?\" #4"
+      ],
+      "答": "6000",
+      "標答": "6000",
+      "判": "對",
+      "猜測": null,
+      "無關": [
+       "mike/dollar@0"
+      ]
+     }
+    ]
+   },
+   "審查紀錄": [
+    "11-26 23:4x Claude：電腦Codex #342 v1 重現反例——三個探針都回 1，另一組合法輸入得 1,986,994；『三點探針看答案不變』不能證明與未知數無關。照先關；改成用方程組消去法證明未知數係數為 0 後再開。"
+   ]
+  },
+  {
+   "id": "R340-02",
+   "類型": "組合",
+   "內容": {
+    "種類": "機制",
+    "說明": "猜了再驗（知識庫多義）：缺知識「X 的語境」時，候選只取知識庫各義＋替代值，逐一補成題內單位再解；整數、非負、解得出才留；唯一／多個同答 → 答（標猜測）；不同答 → 歧義拒答"
+   },
+   "來源": "人寫",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "有變": 1,
+    "救題": 1,
+    "新錯": 0,
+    "改壞": 0,
+    "修正": 0,
+    "其他": {},
+    "依原缺塊數": {
+     "救題｜原缺1": 1
+    },
+    "淨效益": 1,
+    "受影響": 6447,
+    "量測": "11-26 22:46｜程式腦 工作區｜單條前後對照（其他規則照當時狀態）"
+   },
+   "審查卡": {
+    "觸發線索": "缺知識：X 的語境（線索都沒中或多義同時中）",
+    "反線索": "還有別種缺知識（查不到、比例類）→ 不猜",
+    "例": [
+     {
+      "題": "v5|train-2942",
+      "原文": "Gunther just financed a John Deere tractor through the dealership. If his monthly payment is $150.00 a month, for 5 years, with no interest, how much did he finance the tractor for?",
+      "資訊句": [
+       "rate(gunther, usd, 150.00, month). \"If his monthly payment is $150.00 a month, for 5 years, with no interest, how much did he finance the tractor for?\" #2",
+       "duration(gunther, loan, 5, year). \"If his monthly payment is $150.00 a month, for 5 years, with no interest, how much did he finance the tractor for?\" #2",
+       "ask(output(gunther, usd)). \"If his monthly payment is $150.00 a month, for 5 years, with no interest, how much did he finance the tractor for?\" #2"
+      ],
+      "答": "9000",
+      "標答": "9000",
+      "判": "對",
+      "猜測": [
+       "month＝30 day（時間（月≈30 天，近似））→9000",
+       "month＝28 day（時間（月≈30 天，近似）｜替代值）→9000",
+       "month＝29 day（時間（月≈30 天，近似）｜替代值）→9000",
+       "month＝31 day（時間（月≈30 天，近似）｜替代值）→9000"
+      ],
+      "無關": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "K-month-無線索-選100",
+   "類型": "知識",
+   "內容": {
+    "種類": "選義",
+    "詞": "month",
+    "線索中": [],
+    "選": 100
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [
+    "R340-02"
+   ],
+   "狀態": "依賴未審",
+   "統計": {
+    "有變": 1,
+    "救題": 1,
+    "新錯": 0,
+    "改壞": 0,
+    "修正": 0,
+    "其他": {},
+    "依原缺塊數": {
+     "救題｜原缺1": 1
+    },
+    "淨效益": 1,
+    "受影響": 6447,
+    "量測": "11-26 22:46｜程式腦 工作區｜單條前後對照"
+   },
+   "審查卡": {
+    "觸發線索": "month 在題裡，知識庫線索都沒中（多義或缺語境）",
+    "反線索": "題目自己寫了換算（題內單位優先）；其他義的線索唯一命中",
+    "例": [
+     {
+      "題": "v5|train-2106",
+      "原文": "Together Felipe and Emilio needed a combined time of 7.5 years to build their homes. Felipe finished in half the time of Emilio. How many months did it take Felipe to build his house?",
+      "資訊句": [
+       "have(felipe, year, ?felipe years, -). \"Together Felipe and Emilio needed a combined time of 7.5 years to build their homes.\" #1",
+       "have(emilio, year, ?emilio years, -). \"Together Felipe and Emilio needed a combined time of 7.5 years to build their homes.\" #1",
+       "partof(combined time, [felipe, emilio], year). \"Together Felipe and Emilio needed a combined time of 7.5 years to build their homes.\" #1",
+       "have(combined time, year, 7.5, -). \"Together Felipe and Emilio needed a combined time of 7.5 years to build their homes.\" #1",
+       "times(felipe, emilio, year, 1/2). \"Felipe finished in half the time of Emilio.\" #2",
+       "ask(convert(have(felipe, year, ?, -), year, month)). \"How many months did it take Felipe to build his house?\" #3"
+      ],
+      "答": "30",
+      "標答": "30",
+      "判": "對",
+      "猜測": null,
+      "無關": null
+     }
+    ]
+   },
+   "建立": ""
+  },
+  {
+   "id": "S-缺一塊-than先倍數",
+   "類型": "句型",
+   "內容": {
+    "種類": "讀題層定點重寫（寫法規律）",
+    "觸發": "條件矛盾；同一句同時寫了 differ(x, y, item, ±N) 和 times(x, y, item, k)（N fewer/less/more than k times）",
+    "寫法": "合成一行 differ(x, times(?, y, item, k), item, ±N)（than 先做倍數，降級表 15）",
+    "說明": "讀題層規則，程式腦不讀這筆（rule_on 不會用到）；要接線得放在 讀題_LLM 的 build 之後、程式腦之前，可不叫 LLM 直接改寫"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "救題": 6,
+    "新錯": 0,
+    "改壞": 0,
+    "淨效益": 6,
+    "受影響": 1357,
+    "量測": "11-26 23:2x｜程式腦 HEAD d5817d9b｜缺一塊全掃.py（DeepSeek 定點重寫；放行＝收斂）；只數改寫後出現這個寫法的題",
+    "續補（R340-01 關後）": {
+     "救題": 4,
+     "新錯": 0,
+     "改壞": 0,
+     "題": [
+      "train-1433",
+      "train-3311",
+      "train-3897",
+      "train-7286"
+     ],
+     "說明": "4684、5458 在 R340-01 關閉＋共用檔換版後重掃，缺口不再是讀題層（變成 4684 多塊、5458 守門:比較差的差又引用基準），沒有再補，照實記掉回拒答",
+     "量測": "11-27 00:0x｜缺一塊續補.py r1+r2（重寫保資訊守門開；google 免費池）"
+    }
+   },
+   "審查卡": {
+    "觸發線索": "原句有 fewer/less/more than + twice/N times；兩行各寫一半 → 程式腦判條件矛盾",
+    "反線索": "than 後面不是倍數（5 more than Tom）；兩行講的是不同的兩件事",
+    "例": [
+     {
+      "題": "v7|train-1433",
+      "原句": "Hank Aaron has 175 fewer than twice the number that Dave Winfield has.",
+      "原行": "differ(hank aaron, dave winfield, home run, -175). times(hank aaron, dave winfield, home run, 2).",
+      "新行": "differ(hank aaron, times(?, dave winfield, home run, 2), home run, -175).",
+      "答": "465",
+      "判": "對"
+     },
+     {
+      "題": "v7|train-3311",
+      "原句": "it sold for $1000 less than five times more than he had made on his previous painting.",
+      "原行": "differ(most recent, previous painting, usd, -1000). times(most recent, previous painting, usd, 5).",
+      "新行": "differ(most recent, times(?, previous painting, usd, 5), usd, -1000).",
+      "答": "9000",
+      "判": "對"
+     }
+    ]
+   },
+   "建立": "",
+   "審查紀錄": [
+    "11-27 00:1x Claude子代理（缺一塊續補）：錯因歸類沒有任何新錯是這條造成的；R340-01 關後 6→4 救題、0 錯。開關維持關（讀題層規則，未接線）。"
+   ]
+  },
+  {
+   "id": "G-缺一塊-重寫保資訊",
+   "類型": "守門",
+   "內容": {
+    "種類": "讀題層定點重寫的守門（獨立檔 資訊句\\重寫保資訊守門.py）",
+    "說明": "定點重寫後，新行丟了原行的句中數字／隱含數詞的值（every other、half、twice、dozen…）／rate 的時間單位（a day）／price 的每單位（a plate）／have(start) 改成 change，就不收這次重寫"
+   },
+   "來源": "人寫",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "救題": 0,
+    "新錯": -6,
+    "改壞": 0,
+    "淨效益": "擋 6 錯、擋 0 對（第 1 輪 57 題作答離線驗）",
+    "擋下次數": {
+     "數": 95,
+     "詞": 34,
+     "時點": 9,
+     "時間": 4,
+     "每單位": 2
+    },
+    "量測": "11-27 00:0x｜缺一塊續補.py r1+r2；不在程式腦內，程式腦不讀這筆"
+   },
+   "審查卡": {
+    "觸發線索": "重寫錯 2798（every other day 的 1/2 丟掉）、3164（start→change）、3990（a plate→cent）、5296（a day 丟掉）、6002（1/2 丟掉）、3027（12 months/year 丟掉）",
+    "反線索": "rate 方向修正（per-unit 合法換成另一個）不算丟；新行換成同義月份名（2708）不擋"
+   },
+   "建立": ""
+  },
+  {
+   "id": "X-缺一塊-改寫仍拒換放行資格",
+   "類型": "機制",
+   "內容": {
+    "種類": "讀題層定點重寫的副作用（已關）",
+    "說明": "一讀改寫後仍拒答，但拒答原因從擋放行的換成不擋的（常見：有字面數沒用到），另一讀就單讀放行。關掉＝改寫後仍拒，放行裁定用改寫前那一讀"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "撤",
+   "統計": {
+    "救題": 6,
+    "新錯": 2,
+    "改壞": 0,
+    "淨效益": 4,
+    "錯": [
+     "train-1719",
+     "train-4626"
+    ],
+    "對": [
+     "train-1093",
+     "train-1872",
+     "train-1888",
+     "train-3833",
+     "train-3945",
+     "train-6056"
+    ],
+    "量測": "11-26 23:5x｜缺一塊續補.py r1 前後對照"
+   },
+   "審查紀錄": [
+    "11-27 00:0x Claude子代理（缺一塊續補）：錯率 25%，兩錯都是這條路放行的單讀（A 讀錯利息先後、A 讀錯差額），照使用者「規則錯那就不行」關掉"
+   ],
+   "建立": ""
+  },
+  {
+   "id": "S344-001",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈…*〉",
+    "骨架層級": "極",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 23,
+    "學習集題數": 20,
+    "命中": 833,
+    "字面一致": 801,
+    "一致或代回等價": 814,
+    "一致率": 0.9772,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈…*〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-7",
+      "原句": "Ken created a care package to send to his brother, who was away at boarding school.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-7",
+      "原句": "Ken created a care package to send to his brother, who was away at boarding school.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-002",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈動〉",
+    "骨架層級": "任",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 445,
+    "字面一致": 420,
+    "一致或代回等價": 429,
+    "一致率": 0.964,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈動〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-7",
+      "原句": "Ken created a care package to send to his brother, who was away at boarding school.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-10",
+      "原句": "Ships have been built larger over time, so each new ship has twice as many people as the last ship.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-003",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈…*〉 to 〈…*〉",
+    "骨架層級": "極",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 5,
+    "學習集題數": 5,
+    "命中": 81,
+    "字面一致": 81,
+    "一致或代回等價": 81,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈…*〉 to 〈…*〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-7",
+      "原句": "Ken created a care package to send to his brother, who was away at boarding school.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-73",
+      "原句": "It is Roger’s turn to provide a snack for the baseball team after the game and he has decided to bring trail mix.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-004",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 〈動〉 〈數1〉 〈單位1〉",
+    "骨架層級": "類",
+    "資訊句模板": [
+     "have(〈人1〉, 〈單位1〉, 〈數1〉, -)"
+    ],
+    "允許動詞": [
+     "drink@過",
+     "drive@過",
+     "find@現",
+     "gain@過",
+     "lose@過",
+     "receive@過",
+     "run@現",
+     "run@過",
+     "sleep@現",
+     "take@現",
+     "take@過",
+     "weigh@現"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 18,
+    "學習集題數": 17,
+    "命中": 18,
+    "字面一致": 18,
+    "一致或代回等價": 18,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 〈動〉 〈數1〉 〈單位1〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-660",
+      "原句": "Abe finds 4 ants on the sidewalk.",
+      "槽值": {
+       "人1": "abe",
+       "數1": "4",
+       "單位1": "ant"
+      },
+      "DeepSeek": [
+       "have(abe, ant, 4, -)"
+      ]
+     },
+     {
+      "題": "train-1489",
+      "原句": "Seth lost 17.5 pounds.",
+      "槽值": {
+       "人1": "seth",
+       "數1": "35/2",
+       "單位1": "pound"
+      },
+      "DeepSeek": [
+       "have(seth, pound, 17.5, -)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-005",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "each",
+    "骨架層級": "細",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 7,
+    "學習集題數": 7,
+    "命中": 16,
+    "字面一致": 13,
+    "一致或代回等價": 16,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "each",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-896",
+      "原句": "There are corresponding points given for each round.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-1202",
+      "原句": "A man is trying to maximize the amount of money he saves each month.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-006",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 has $ 〈數1〉",
+    "骨架層級": "細",
+    "資訊句模板": [
+     "have(〈人1〉, usd, 〈數1〉, start)"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 15,
+    "學習集題數": 14,
+    "命中": 15,
+    "字面一致": 15,
+    "一致或代回等價": 15,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 has $ 〈數1〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-202",
+      "原句": "Susie has $200 in her piggy bank.",
+      "槽值": {
+       "人1": "susie",
+       "數1": "200"
+      },
+      "DeepSeek": [
+       "have(susie, usd, 200, start)"
+      ]
+     },
+     {
+      "題": "train-843",
+      "原句": "Randy has $30.",
+      "槽值": {
+       "人1": "randy",
+       "數1": "30"
+      },
+      "DeepSeek": [
+       "have(randy, usd, 30, start)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-007",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "each 〈物1〉 has 〈數1〉 〈物2〉",
+    "骨架層級": "細",
+    "資訊句模板": [
+     "rate(-, 〈物2〉, 〈數1〉, 〈物1〉)"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 8,
+    "學習集題數": 7,
+    "命中": 13,
+    "字面一致": 10,
+    "一致或代回等價": 13,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": 1.0,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "each 〈物1〉 has 〈數1〉 〈物2〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-1926",
+      "原句": "Each box has 6 pouches in it.",
+      "槽值": {
+       "物1": "box",
+       "數1": "6",
+       "物2": "pouch"
+      },
+      "DeepSeek": [
+       "rate(-, pouch, 6, box)"
+      ]
+     },
+     {
+      "題": "train-2753",
+      "原句": "Each spider has 8 eyes.",
+      "槽值": {
+       "物1": "spider",
+       "數1": "8",
+       "物2": "eye"
+      },
+      "DeepSeek": [
+       "rate(-, eye, 8, spider)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-008",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 are 〈…*〉",
+    "骨架層級": "極",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 10,
+    "字面一致": 9,
+    "一致或代回等價": 10,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 are 〈…*〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-718",
+      "原句": "Jake and Penny are hunting snakes.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-989",
+      "原句": "Caleb and Cynthia are filling up their inflatable pool with water using buckets.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-009",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "every",
+    "骨架層級": "細",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 6,
+    "學習集題數": 6,
+    "命中": 9,
+    "字面一致": 9,
+    "一致或代回等價": 9,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "every",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-814",
+      "原句": "Every Sunday, Sean picks up 1 almond croissant and 1 salami and cheese croissant that are $4.50 each.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-870",
+      "原句": "Matthew, the baker, arrives at work early every morning to make his famous caramel-apple coffee cakes for the day.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-010",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "week",
+    "骨架層級": "細",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 6,
+    "學習集題數": 5,
+    "命中": 8,
+    "字面一致": 8,
+    "一致或代回等價": 8,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "week",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-1625",
+      "原句": "Last week, the price of a movie ticket was $100.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-1709",
+      "原句": "Last week, 300 messages were sent by the members on Monday, 200 messages on Tuesday, 300 more messages on Wednesday than the previous day, and two times as many messages on Thursday as there were on Wednesday.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-011",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 is 〈數1〉 〈單位1〉 older than 〈人2〉",
+    "骨架層級": "細",
+    "資訊句模板": [
+     "differ(〈人1〉, 〈人2〉, 〈單位1〉, 〈數1〉)"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 6,
+    "學習集題數": 6,
+    "命中": 7,
+    "字面一致": 6,
+    "一致或代回等價": 7,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 is 〈數1〉 〈單位1〉 older than 〈人2〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-85",
+      "原句": "Then, Leon is 2 months older than Aivo.",
+      "槽值": {
+       "人1": "leon",
+       "數1": "2",
+       "單位1": "month",
+       "人2": "aivo"
+      },
+      "DeepSeek": [
+       "differ(leon, aivo, month, 2)"
+      ]
+     },
+     {
+      "題": "train-741",
+      "原句": "Angelina is 4 years older than Justin is now.",
+      "槽值": {
+       "人1": "angelina",
+       "數1": "4",
+       "單位1": "year",
+       "人2": "justin"
+      },
+      "DeepSeek": [
+       "differ(angelina, justin, year, 4)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-012",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈代〉 〈…*〉 ?",
+    "骨架層級": "極",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 8,
+    "學習集題數": 8,
+    "命中": 6,
+    "字面一致": 6,
+    "一致或代回等價": 6,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈代〉 〈…*〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-515",
+      "原句": "If the temperature is 8 degrees, what is the percentage chance of Annie getting into a serious accident if she drives?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-889",
+      "原句": "How many weeks does she have to work before she can purchase the iPhone?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-013",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "how much 〈…〉 does 〈人1〉 have 〈動〉 ?",
+    "骨架層級": "任",
+    "資訊句模板": [
+     "ask(have(〈人1〉, usd, ?, now))"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 5,
+    "學習集題數": 5,
+    "命中": 5,
+    "字面一致": 5,
+    "一致或代回等價": 5,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "how much 〈…〉 does 〈人1〉 have 〈動〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-423",
+      "原句": "How much money does Mom have left?",
+      "槽值": {
+       "人1": "mom"
+      },
+      "DeepSeek": [
+       "ask(have(mom, usd, ?, now))"
+      ]
+     },
+     {
+      "題": "train-1599",
+      "原句": "How much money does Natalie have left?",
+      "槽值": {
+       "人1": "natalie"
+      },
+      "DeepSeek": [
+       "ask(have(natalie, usd, ?, now))"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-014",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "full",
+    "骨架層級": "細",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集題數": 4,
+    "命中": 5,
+    "字面一致": 5,
+    "一致或代回等價": 5,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "full",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-24",
+      "原句": "She does her shopping only at a specific store where she is allowed a credit of $100, which must be paid in full before her next shopping trip.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-998",
+      "原句": "When full, the pool holds 60 gallons of water.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-015",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "average",
+    "骨架層級": "細",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集題數": 3,
+    "命中": 5,
+    "字面一致": 5,
+    "一致或代回等價": 5,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "average",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-664",
+      "原句": "On average, dogs live 4 times as long as hamsters live.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-896",
+      "原句": "The math questions in a contest are divided into three rounds: easy, average, and hard.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-016",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 had $ 〈數1〉",
+    "骨架層級": "細",
+    "資訊句模板": [
+     "have(〈人1〉, usd, 〈數1〉, start)"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 5,
+    "學習集題數": 5,
+    "命中": 5,
+    "字面一致": 5,
+    "一致或代回等價": 5,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 had $ 〈數1〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-901",
+      "原句": "Sandi had $600.",
+      "槽值": {
+       "人1": "sandi",
+       "數1": "600"
+      },
+      "DeepSeek": [
+       "have(sandi, usd, 600, start)"
+      ]
+     },
+     {
+      "題": "train-2161",
+      "原句": "On Saturday morning, Renata had $10 to spend.",
+      "槽值": {
+       "人1": "renata",
+       "數1": "10"
+      },
+      "DeepSeek": [
+       "have(renata, usd, 10, start)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-017",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 ?",
+    "骨架層級": "細",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集題數": 4,
+    "命中": 5,
+    "字面一致": 5,
+    "一致或代回等價": 5,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-2157",
+      "原句": "If Rona is 8 years old, what is the difference between the age of Collete and Rachel?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-3132",
+      "原句": "How many more centimeters of snow did Billy Mountain and Mount Pilot have then Bald Mountain?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-018",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "how much 〈…〉 does 〈人1〉 have 〈動〉 ?",
+    "骨架層級": "類",
+    "資訊句模板": [
+     "ask(have(〈人1〉, usd, ?, now))"
+    ],
+    "允許動詞": [
+     "leave@過",
+     "remain@進"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 5,
+    "學習集題數": 5,
+    "命中": 5,
+    "字面一致": 5,
+    "一致或代回等價": 5,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "how much 〈…〉 does 〈人1〉 have 〈動〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-423",
+      "原句": "How much money does Mom have left?",
+      "槽值": {
+       "人1": "mom"
+      },
+      "DeepSeek": [
+       "ask(have(mom, usd, ?, now))"
+      ]
+     },
+     {
+      "題": "train-1599",
+      "原句": "How much money does Natalie have left?",
+      "槽值": {
+       "人1": "natalie"
+      },
+      "DeepSeek": [
+       "ask(have(natalie, usd, ?, now))"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-019",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈時1〉 〈代〉 〈動〉 〈數1〉 〈物1〉",
+    "骨架層級": "類",
+    "資訊句模板": [
+     "have(〈時1〉, 〈物1〉, 〈數1〉, start)"
+    ],
+    "允許動詞": [
+     "bake@過",
+     "make@現",
+     "pull@過",
+     "sell@現",
+     "wash@過"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 5,
+    "學習集題數": 5,
+    "命中": 5,
+    "字面一致": 2,
+    "一致或代回等價": 5,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": 1.0,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈時1〉 〈代〉 〈動〉 〈數1〉 〈物1〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-1299",
+      "原句": "On Tuesday she pulled 25 weeds.",
+      "槽值": {
+       "時1": "tuesday",
+       "數1": "25",
+       "物1": "weed"
+      },
+      "DeepSeek": [
+       "have(tuesday, weed, 25, -)"
+      ]
+     },
+     {
+      "題": "train-3177",
+      "原句": "On Wednesday he washed six loads of clothes.",
+      "槽值": {
+       "時1": "wednesday",
+       "數1": "6",
+       "物1": "load of clothes"
+      },
+      "DeepSeek": [
+       "have(wednesday, load, 6, start)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-020",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "how many did 〈人1〉 〈動〉 ?",
+    "骨架層級": "任",
+    "資訊句模板": [
+     "ask(have(〈人1〉, 〈前文物〉, ?, now))"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 4,
+    "字面一致": 3,
+    "一致或代回等價": 4,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "how many did 〈人1〉 〈動〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-109",
+      "原句": "How many did Alyssa eat?",
+      "槽值": {
+       "人1": "alyssa"
+      },
+      "DeepSeek": [
+       "ask(have(alyssa, chicken nugget, ?, now))"
+      ]
+     },
+     {
+      "題": "train-740",
+      "原句": "If Barry bought 12 pretzels, how many did Angie buy?",
+      "槽值": {
+       "人1": "angie"
+      },
+      "DeepSeek": [
+       "ask(have(angie, pretzel, ?, -))"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-021",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈…*〉 as",
+    "骨架層級": "極",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 4,
+    "字面一致": 4,
+    "一致或代回等價": 4,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈…*〉 as",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-2753",
+      "原句": "Nina enjoys keeping insects as pets.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-4171",
+      "原句": "William washes cars as a side job.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-022",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈…*〉 all",
+    "骨架層級": "極",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 4,
+    "字面一致": 4,
+    "一致或代回等價": 4,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈…*〉 all",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-3646",
+      "原句": "Barney's grocery store sold out all of its items at the beginning of the pandemic, so they ordered extra items to restock the shelves.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-5845",
+      "原句": "If Didi sold all the slices, how much money did she raise?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-023",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "how much 〈…〉 does 〈人1〉 have leave@過 ?",
+    "骨架層級": "粗",
+    "資訊句模板": [
+     "ask(have(〈人1〉, usd, ?, now))"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集題數": 4,
+    "命中": 4,
+    "字面一致": 4,
+    "一致或代回等價": 4,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "how much 〈…〉 does 〈人1〉 have leave@過 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-423",
+      "原句": "How much money does Mom have left?",
+      "槽值": {
+       "人1": "mom"
+      },
+      "DeepSeek": [
+       "ask(have(mom, usd, ?, now))"
+      ]
+     },
+     {
+      "題": "train-1599",
+      "原句": "How much money does Natalie have left?",
+      "槽值": {
+       "人1": "natalie"
+      },
+      "DeepSeek": [
+       "ask(have(natalie, usd, ?, now))"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-024",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 weigh@現 〈數1〉 〈單位1〉",
+    "骨架層級": "粗",
+    "資訊句模板": [
+     "have(〈人1〉, 〈單位1〉, 〈數1〉, -)"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集題數": 4,
+    "命中": 4,
+    "字面一致": 4,
+    "一致或代回等價": 4,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 weigh@現 〈數1〉 〈單位1〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-2393",
+      "原句": "Robbie weighs 100 pounds.",
+      "槽值": {
+       "人1": "robbie",
+       "數1": "100",
+       "單位1": "pound"
+      },
+      "DeepSeek": [
+       "have(robbie, pound, 100, now)"
+      ]
+     },
+     {
+      "題": "train-3906",
+      "原句": "If Haley weighs 103 pounds, how many pounds do Verna and Sherry weigh together?",
+      "槽值": {
+       "人1": "haley",
+       "數1": "103",
+       "單位1": "pound"
+      },
+      "DeepSeek": [
+       "have(haley, pound, 103, -)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-025",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "other",
+    "骨架層級": "細",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 4,
+    "字面一致": 4,
+    "一致或代回等價": 4,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "other",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-84",
+      "原句": "Considering there are no other guests, in how many different rooms could Hans be checked in?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-3040",
+      "原句": "His other cousin, Jenny, is 2 years older than Rommel.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-026",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "how much money does 〈人1〉 have left ?",
+    "骨架層級": "細",
+    "資訊句模板": [
+     "ask(have(〈人1〉, usd, ?, now))"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集題數": 4,
+    "命中": 4,
+    "字面一致": 4,
+    "一致或代回等價": 4,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "how much money does 〈人1〉 have left ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-423",
+      "原句": "How much money does Mom have left?",
+      "槽值": {
+       "人1": "mom"
+      },
+      "DeepSeek": [
+       "ask(have(mom, usd, ?, now))"
+      ]
+     },
+     {
+      "題": "train-1599",
+      "原句": "How much money does Natalie have left?",
+      "槽值": {
+       "人1": "natalie"
+      },
+      "DeepSeek": [
+       "ask(have(natalie, usd, ?, now))"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-027",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 weighs 〈數1〉 〈單位1〉",
+    "骨架層級": "細",
+    "資訊句模板": [
+     "have(〈人1〉, 〈單位1〉, 〈數1〉, -)"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集題數": 4,
+    "命中": 4,
+    "字面一致": 4,
+    "一致或代回等價": 4,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 weighs 〈數1〉 〈單位1〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-2393",
+      "原句": "Robbie weighs 100 pounds.",
+      "槽值": {
+       "人1": "robbie",
+       "數1": "100",
+       "單位1": "pound"
+      },
+      "DeepSeek": [
+       "have(robbie, pound, 100, now)"
+      ]
+     },
+     {
+      "題": "train-3906",
+      "原句": "If Haley weighs 103 pounds, how many pounds do Verna and Sherry weigh together?",
+      "槽值": {
+       "人1": "haley",
+       "數1": "103",
+       "單位1": "pound"
+      },
+      "DeepSeek": [
+       "have(haley, pound, 103, -)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-028",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 〈動〉 〈數1〉 〈物1〉 and 〈數2〉 〈物2〉",
+    "骨架層級": "類",
+    "資訊句模板": [
+     "have(〈人1〉, 〈物1〉, 〈數1〉, start)",
+     "have(〈人1〉, 〈物2〉, 〈數2〉, start)"
+    ],
+    "允許動詞": [
+     "borrow@過",
+     "purchase@過",
+     "read@原"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 4,
+    "字面一致": 3,
+    "一致或代回等價": 4,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": 1.0,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 〈動〉 〈數1〉 〈物1〉 and 〈數2〉 〈物2〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-3242",
+      "原句": "Jane purchased 15 ice cream cones and 5 cups of pudding.",
+      "槽值": {
+       "人1": "jane",
+       "數1": "15",
+       "物1": "ice cream cone",
+       "數2": "5",
+       "物2": "cup of pudding"
+      },
+      "DeepSeek": [
+       "have(jane, ice cream cone, 15, start)",
+       "have(jane, cup of pudding, 5, start)"
+      ]
+     },
+     {
+      "題": "train-3639",
+      "原句": "George purchased 3 small and 2 large pizzas.",
+      "槽值": {
+       "人1": "george",
+       "數1": "3",
+       "物1": "small",
+       "數2": "2",
+       "物2": "large pizza"
+      },
+      "DeepSeek": [
+       "have(george, small pizza, 3, start)",
+       "have(george, large pizza, 2, start)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-029",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 〈動〉 〈數1〉 time as many 〈物1〉 as 〈人2〉",
+    "骨架層級": "任",
+    "資訊句模板": [
+     "times(〈人1〉, 〈人2〉, 〈物1〉, 〈數1〉)"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": 1.0,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 〈動〉 〈數1〉 time as many 〈物1〉 as 〈人2〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-49",
+      "原句": "Alan collected four times as many shells as Ben did.",
+      "槽值": {
+       "人1": "alan",
+       "數1": "4",
+       "物1": "shell",
+       "人2": "ben"
+      },
+      "DeepSeek": [
+       "times(alan, ben, shell, 4)"
+      ]
+     },
+     {
+      "題": "train-2205",
+      "原句": "Susan picked 3 times as many apples as Frank.",
+      "槽值": {
+       "人1": "susan",
+       "數1": "3",
+       "物1": "apple",
+       "人2": "frank"
+      },
+      "DeepSeek": [
+       "times(susan, frank, apple, 3)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-030",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 〈動〉 〈…〉 for $ 〈數1〉",
+    "骨架層級": "任",
+    "資訊句模板": [
+     "have(〈人1〉, usd, 〈數1〉, start)"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 〈動〉 〈…〉 for $ 〈數1〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-1000",
+      "原句": "John buys a heating pad for $30.",
+      "槽值": {
+       "人1": "john",
+       "數1": "30"
+      },
+      "DeepSeek": [
+       "have(john, usd, 30, start)"
+      ]
+     },
+     {
+      "題": "train-1919",
+      "原句": "Roger bought a house for $100,000.",
+      "槽值": {
+       "人1": "roger",
+       "數1": "100000"
+      },
+      "DeepSeek": [
+       "have(roger, usd, 100000, start)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-031",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈動〉 〈…〉 ?",
+    "骨架層級": "任",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈動〉 〈…〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-1642",
+      "原句": "If one page contains 260 words, how many pages do Johnny, Madeline, and Timothy's essays fill?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-1647",
+      "原句": "In total, how many times did Sarah and Ellie see their reflections?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-032",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈代〉 〈動〉 〈…〉 ?",
+    "骨架層級": "任",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈代〉 〈動〉 〈…〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-2731",
+      "原句": "How many laps did Jeff have remaining when he took the break?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-2846",
+      "原句": "If he works 9 hours, how much money will be left over after he makes his purchases?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-033",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈動〉 〈數1〉 〈物1〉 〈…〉 〈時1〉 and 〈數2〉 〈物1〉 〈…〉 〈時2〉",
+    "骨架層級": "任",
+    "資訊句模板": [
+     "have(〈時1〉, 〈物1〉, 〈數1〉, -)",
+     "have(〈時2〉, 〈物1〉, 〈數2〉, -)"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": 1.0,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈動〉 〈數1〉 〈物1〉 〈…〉 〈時1〉 and 〈數2〉 〈物1〉 〈…〉 〈時2〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-3814",
+      "原句": "Andre catches 8 ladybugs on Monday and 5 ladybugs on Tuesday.",
+      "槽值": {
+       "數1": "8",
+       "物1": "ladybug",
+       "時1": "monday",
+       "數2": "5",
+       "時2": "tuesday"
+      },
+      "DeepSeek": [
+       "have(monday, ladybug, 8, start)",
+       "have(tuesday, ladybug, 5, start)"
+      ]
+     },
+     {
+      "題": "train-4650",
+      "原句": "Sally eats 2 sandwiches on Saturday and 1 sandwich on Sunday.",
+      "槽值": {
+       "數1": "2",
+       "物1": "sandwich",
+       "時1": "saturday",
+       "數2": "1",
+       "時2": "sunday"
+      },
+      "DeepSeek": [
+       "have(saturday, sandwich, 2, -)",
+       "have(sunday, sandwich, 1, -)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-034",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈動〉 together ?",
+    "骨架層級": "任",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈動〉 together ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-3906",
+      "原句": "If Haley weighs 103 pounds, how many pounds do Verna and Sherry weigh together?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-5675",
+      "原句": "How many games did the Bulls and the Heat win together?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-035",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈動〉 in total ?",
+    "骨架層級": "任",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈動〉 in total ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-4947",
+      "原句": "If each winning number is worth $20 then how much money, in dollars, has Tony won in total?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-5125",
+      "原句": "How many kilometers did Mercedes and Davonte run in total?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-036",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "how many more 〈單位1〉 〈…*〉 〈人1〉 〈…*〉 than 〈人2〉 ?",
+    "骨架層級": "極",
+    "資訊句模板": [
+     "ask(differ(〈人1〉, 〈人2〉, 〈單位1〉, ?))"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "how many more 〈單位1〉 〈…*〉 〈人1〉 〈…*〉 than 〈人2〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-1247",
+      "原句": "How many more cards did Ellis get than Orion?",
+      "槽值": {
+       "單位1": "card",
+       "人1": "ellis",
+       "人2": "orion"
+      },
+      "DeepSeek": [
+       "ask(differ(ellis, orion, card, ?))"
+      ]
+     },
+     {
+      "題": "train-2977",
+      "原句": "How many more minutes can Tina jump rope than Cindy?",
+      "槽值": {
+       "單位1": "minute",
+       "人1": "tina",
+       "人2": "cindy"
+      },
+      "DeepSeek": [
+       "ask(differ(tina, cindy, minute, ?))"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-037",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 have 〈…*〉 ?",
+    "骨架層級": "極",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 have 〈…*〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-2747",
+      "原句": "How many stamps do Kylie and Nelly have together?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-6516",
+      "原句": "How many tickets do Tate and Peyton have together?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-038",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 〈…*〉 half as many as 〈人2〉",
+    "骨架層級": "極",
+    "資訊句模板": [
+     "times(〈人1〉, 〈人2〉, 〈前文物〉, 1/2)"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 〈…*〉 half as many as 〈人2〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-3739",
+      "原句": "Brandon could hold half as many as Michael.",
+      "槽值": {
+       "人1": "brandon",
+       "人2": "michael"
+      },
+      "DeepSeek": [
+       "times(brandon, michael, marshmallow, 1/2)"
+      ]
+     },
+     {
+      "題": "train-3794",
+      "原句": "Sue made half as many as Kendra.",
+      "槽值": {
+       "人1": "sue",
+       "人2": "kendra"
+      },
+      "DeepSeek": [
+       "times(sue, kendra, button, 1/2)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-039",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 〈…*〉 〈數1〉 〈單位1〉 less than 〈人2〉",
+    "骨架層級": "極",
+    "資訊句模板": [
+     "differ(〈人1〉, 〈人2〉, 〈單位1〉, -〈數1〉)"
+    ],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 〈…*〉 〈數1〉 〈單位1〉 less than 〈人2〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-4244",
+      "原句": "Ray took 6 chickens less than Mary.",
+      "槽值": {
+       "人1": "ray",
+       "數1": "6",
+       "單位1": "chicken",
+       "人2": "mary"
+      },
+      "DeepSeek": [
+       "differ(ray, mary, chicken, -6)"
+      ]
+     },
+     {
+      "題": "train-4689",
+      "原句": "Trisha collects 4 dozen less than Benjamin.",
+      "槽值": {
+       "人1": "trisha",
+       "數1": "4",
+       "單位1": "dozen",
+       "人2": "benjamin"
+      },
+      "DeepSeek": [
+       "differ(trisha, benjamin, dozen, -4)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-040",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈…*〉 total ?",
+    "骨架層級": "極",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈…*〉 total ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-4947",
+      "原句": "If each winning number is worth $20 then how much money, in dollars, has Tony won in total?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-5125",
+      "原句": "How many kilometers did Mercedes and Davonte run in total?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-041",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈…〉 ?",
+    "骨架層級": "粗",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈…〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-258",
+      "原句": "If Anne is 80cm tall, what is the height difference between Bella and Anne's sister?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-569",
+      "原句": "What is the total amount of weight, in pounds, of Harry's custom creation?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-042",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈數1〉 〈…〉 ?",
+    "骨架層級": "粗",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈數1〉 〈…〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-1654",
+      "原句": "How much fencing is Bob going to need to fence in his garden, taking into account the two gates?",
+      "槽值": {
+       "數1": "2"
+      },
+      "DeepSeek": []
+     },
+     {
+      "題": "train-5833",
+      "原句": "How much do you need to pay for three shirts, two pairs of jeans, and four hats?",
+      "槽值": {
+       "數1": "4"
+      },
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-043",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 have together ?",
+    "骨架層級": "細",
+    "資訊句模板": [],
+    "允許動詞": null,
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 have together ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-2747",
+      "原句": "How many stamps do Kylie and Nelly have together?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-6516",
+      "原句": "How many tickets do Tate and Peyton have together?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-044",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 〈動〉 〈數1〉 time as many 〈物1〉 as 〈人2〉",
+    "骨架層級": "類",
+    "資訊句模板": [
+     "times(〈人1〉, 〈人2〉, 〈物1〉, 〈數1〉)"
+    ],
+    "允許動詞": [
+     "collect@過",
+     "hunt@現",
+     "pick@過"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": 1.0,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 〈動〉 〈數1〉 time as many 〈物1〉 as 〈人2〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-49",
+      "原句": "Alan collected four times as many shells as Ben did.",
+      "槽值": {
+       "人1": "alan",
+       "數1": "4",
+       "物1": "shell",
+       "人2": "ben"
+      },
+      "DeepSeek": [
+       "times(alan, ben, shell, 4)"
+      ]
+     },
+     {
+      "題": "train-2205",
+      "原句": "Susan picked 3 times as many apples as Frank.",
+      "槽值": {
+       "人1": "susan",
+       "數1": "3",
+       "物1": "apple",
+       "人2": "frank"
+      },
+      "DeepSeek": [
+       "times(susan, frank, apple, 3)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-045",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "how many did 〈人1〉 〈動〉 ?",
+    "骨架層級": "類",
+    "資訊句模板": [
+     "ask(have(〈人1〉, 〈前文物〉, ?, now))"
+    ],
+    "允許動詞": [
+     "eat@原",
+     "make@原"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "how many did 〈人1〉 〈動〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-109",
+      "原句": "How many did Alyssa eat?",
+      "槽值": {
+       "人1": "alyssa"
+      },
+      "DeepSeek": [
+       "ask(have(alyssa, chicken nugget, ?, now))"
+      ]
+     },
+     {
+      "題": "train-865",
+      "原句": "If Mike ate 20 chocolate squares, how many did Jenny eat?",
+      "槽值": {
+       "人1": "jenny"
+      },
+      "DeepSeek": [
+       "ask(have(jenny, chocolate square, ?, now))"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-046",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈代〉 〈動〉 half",
+    "骨架層級": "類",
+    "資訊句模板": [],
+    "允許動詞": [
+     "donate@過",
+     "lose@過",
+     "save@過"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈代〉 〈動〉 half",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-2900",
+      "原句": "He donated half of his winnings back to the charity, then spent $2 on a hot dog to celebrate his win.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-3072",
+      "原句": "She lost half of them, so she bought a new set of 20 crayons.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-047",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈人1〉 〈動〉 〈…〉 for $ 〈數1〉",
+    "骨架層級": "類",
+    "資訊句模板": [
+     "have(〈人1〉, usd, 〈數1〉, start)"
+    ],
+    "允許動詞": [
+     "buy@現",
+     "buy@過",
+     "purchase@過"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": null,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈人1〉 〈動〉 〈…〉 for $ 〈數1〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-1000",
+      "原句": "John buys a heating pad for $30.",
+      "槽值": {
+       "人1": "john",
+       "數1": "30"
+      },
+      "DeepSeek": [
+       "have(john, usd, 30, start)"
+      ]
+     },
+     {
+      "題": "train-1919",
+      "原句": "Roger bought a house for $100,000.",
+      "槽值": {
+       "人1": "roger",
+       "數1": "100000"
+      },
+      "DeepSeek": [
+       "have(roger, usd, 100000, start)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-048",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈代〉 〈動〉",
+    "骨架層級": "類",
+    "資訊句模板": [],
+    "允許動詞": [
+     "leave@過",
+     "rest@過"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈代〉 〈動〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-2238",
+      "原句": "Before he left the farm, he sold his neighbor 12 chickens.",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-2526",
+      "原句": "He rested for a while, then ran 500 more meters.",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-049",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈動〉 〈…〉 ?",
+    "骨架層級": "類",
+    "資訊句模板": [],
+    "允許動詞": [
+     "bring@原",
+     "essay@現",
+     "see@原"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈動〉 〈…〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-1642",
+      "原句": "If one page contains 260 words, how many pages do Johnny, Madeline, and Timothy's essays fill?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-1647",
+      "原句": "In total, how many times did Sarah and Ellie see their reflections?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-050",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "how many 〈物1〉 did 〈人1〉 〈動〉 ?",
+    "骨架層級": "類",
+    "資訊句模板": [
+     "ask(have(〈人1〉, 〈物1〉, ?, now))"
+    ],
+    "允許動詞": [
+     "read@原",
+     "score@原",
+     "win@原"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": 1.0,
+     "換物": 1.0,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物1〉 did 〈人1〉 〈動〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-4942",
+      "原句": "How many points did Jessie score?",
+      "槽值": {
+       "物1": "point",
+       "人1": "jessie"
+      },
+      "DeepSeek": [
+       "ask(have(jessie, point, ?, now))"
+      ]
+     },
+     {
+      "題": "train-6361",
+      "原句": "How many pages did Sam read?",
+      "槽值": {
+       "物1": "page",
+       "人1": "sam"
+      },
+      "DeepSeek": [
+       "ask(have(sam, page, ?, now))"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-051",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈代〉 〈動〉 〈…〉 ?",
+    "骨架層級": "類",
+    "資訊句模板": [],
+    "允許動詞": [
+     "make@現",
+     "take@現",
+     "take@過"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈代〉 〈動〉 〈…〉 ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-2731",
+      "原句": "How many laps did Jeff have remaining when he took the break?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-2846",
+      "原句": "If he works 9 hours, how much money will be left over after he makes his purchases?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-052",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈動〉 〈數1〉 〈物1〉 〈…〉 〈時1〉 and 〈數2〉 〈物1〉 〈…〉 〈時2〉",
+    "骨架層級": "類",
+    "資訊句模板": [
+     "have(〈時1〉, 〈物1〉, 〈數1〉, -)",
+     "have(〈時2〉, 〈物1〉, 〈數2〉, -)"
+    ],
+    "允許動詞": [
+     "catch@現",
+     "eat@現"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": 1.0,
+     "換數": 1.0
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈動〉 〈數1〉 〈物1〉 〈…〉 〈時1〉 and 〈數2〉 〈物1〉 〈…〉 〈時2〉",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-3814",
+      "原句": "Andre catches 8 ladybugs on Monday and 5 ladybugs on Tuesday.",
+      "槽值": {
+       "數1": "8",
+       "物1": "ladybug",
+       "時1": "monday",
+       "數2": "5",
+       "時2": "tuesday"
+      },
+      "DeepSeek": [
+       "have(monday, ladybug, 8, start)",
+       "have(tuesday, ladybug, 5, start)"
+      ]
+     },
+     {
+      "題": "train-4650",
+      "原句": "Sally eats 2 sandwiches on Saturday and 1 sandwich on Sunday.",
+      "槽值": {
+       "數1": "2",
+       "物1": "sandwich",
+       "時1": "saturday",
+       "數2": "1",
+       "時2": "sunday"
+      },
+      "DeepSeek": [
+       "have(saturday, sandwich, 2, -)",
+       "have(sunday, sandwich, 1, -)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-053",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈動〉 together ?",
+    "骨架層級": "類",
+    "資訊句模板": [],
+    "允許動詞": [
+     "climb@原",
+     "weigh@原",
+     "win@原"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈動〉 together ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-3906",
+      "原句": "If Haley weighs 103 pounds, how many pounds do Verna and Sherry weigh together?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-5675",
+      "原句": "How many games did the Bulls and the Heat win together?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-054",
+   "類型": "句型",
+   "內容": {
+    "種類": "句型骨架",
+    "骨架": "〈名〉 〈動〉 in total ?",
+    "骨架層級": "類",
+    "資訊句模板": [],
+    "允許動詞": [
+     "run@原",
+     "use@原",
+     "win@過"
+    ],
+    "比對": "吸收讀題\\吸收.py match_chunk（子句塊裡一段；前後剩下的不能有數／$／%／?／倍數詞）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集題數": 3,
+    "命中": 3,
+    "字面一致": 3,
+    "一致或代回等價": 3,
+    "一致率": 1.0,
+    "反例": {
+     "換人": null,
+     "換物": null,
+     "換數": null
+    },
+    "救題": 0,
+    "說明": "整題救題 0：驗收題沒有一題能整題只靠程式讀完（問句讀不出），見 報告\\吸收DeepSeek-v1-20261126.md",
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "〈名〉 〈動〉 in total ?",
+    "反線索": "前後剩下的詞含數／$／%／?／倍數詞就不套",
+    "例": [
+     {
+      "題": "train-4947",
+      "原句": "If each winning number is worth $20 then how much money, in dollars, has Tony won in total?",
+      "槽值": {},
+      "DeepSeek": []
+     },
+     {
+      "題": "train-5125",
+      "原句": "How many kilometers did Mercedes and Davonte run in total?",
+      "槽值": {},
+      "DeepSeek": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-跳過",
+   "類型": "句型",
+   "內容": {
+    "種類": "通用跳過",
+    "說明": "子句塊（含併起來的子句）沒有數、$、%、?，也沒有倍數詞／量詞／問詞（SKIPBAD）→ 不寫資訊句；骨架規則都沒中才套"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "命中": 838,
+    "一致或代回等價": 819,
+    "一致率": 0.9773,
+    "救題": 0,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "敘事句（Ken created a care package…）",
+    "反線索": "“pound of watermelon” 這類隱含 1 的句子會漏（反例 12 條在 吸收結果 json）",
+    "例": [
+     {
+      "題號": "train-84",
+      "子句": "last floor is unavailable for guests",
+      "DeepSeek": [
+       "change(hotel, floor, -1, -)"
+      ]
+     },
+     {
+      "題號": "train-515",
+      "子句": "she'll have serious accident",
+      "DeepSeek": [
+       "branch(skid, serious accident, otherwise, -)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C344-01",
+   "類型": "組合",
+   "內容": {
+    "種類": "組合候選",
+    "形狀": "change(X…,neg(share(X…)),X)",
+    "說明": "DeepSeek 在讀題時就把計算寫進資訊句（多半在問句 ask 裡）；要程式腦自己組出來，規則讀題才讀得了問句"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "候選（交主線，程式腦沒改）",
+   "統計": {
+    "學習集題數": 82,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "change(X…,neg(share(X…)),X)",
+    "反線索": "",
+    "例": [
+     {
+      "原句": "Her boss told her that this commercial is too long to air and told her to shorten the commercial by 30%.",
+      "資訊句": "change(〈物1〉, 〈前文物〉, neg(share(now, ?, 〈數1〉/100)), -)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C344-02",
+   "類型": "組合",
+   "內容": {
+    "種類": "組合候選",
+    "形狀": "have(X…,mul(X,ref(X…)),X)",
+    "說明": "DeepSeek 在讀題時就把計算寫進資訊句（多半在問句 ask 裡）；要程式腦自己組出來，規則讀題才讀得了問句"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "候選（交主線，程式腦沒改）",
+   "統計": {
+    "學習集題數": 62,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "have(X…,mul(X,ref(X…)),X)",
+    "反線索": "",
+    "例": [
+     {
+      "原句": "Then, he added enough brownies to cause the weight to triple.",
+      "資訊句": "have(〈前文主〉, 〈前文物〉, mul(3, ref(〈前文主〉, 〈前文物〉, previous)), now)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C344-03",
+   "類型": "組合",
+   "內容": {
+    "種類": "組合候選",
+    "形狀": "ask(add(mul(have(X…),rate(X…)),mul(have(X…),rate(X…))))",
+    "說明": "DeepSeek 在讀題時就把計算寫進資訊句（多半在問句 ask 裡）；要程式腦自己組出來，規則讀題才讀得了問句"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "候選（交主線，程式腦沒改）",
+   "統計": {
+    "學習集題數": 28,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "ask(add(mul(have(X…),rate(X…)),mul(have(X…),rate(X…))))",
+    "反線索": "",
+    "例": [
+     {
+      "原句": "If after a month 40% of the chairs are damaged and have to be disposed of, calculate the total number of legs of furniture Kenzo has remaini",
+      "資訊句": "ask(add(mul(have(〈人1〉, office chair, ?, now), rate(-, 〈單位1〉, ?, office chair)), mul(have(〈人1〉, round table, ?, now), rate(-, 〈單位1〉, ?, round table))))"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C344-04",
+   "類型": "組合",
+   "內容": {
+    "種類": "組合候選",
+    "形狀": "change(X…,neg(X),X)",
+    "說明": "DeepSeek 在讀題時就把計算寫進資訊句（多半在問句 ask 裡）；要程式腦自己組出來，規則讀題才讀得了問句"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "候選（交主線，程式腦沒改）",
+   "統計": {
+    "學習集題數": 27,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "change(X…,neg(X),X)",
+    "反線索": "",
+    "例": [
+     {
+      "原句": "That week she spent the full credit limit and paid $15 of it on Tuesday and $23 of it on Thursday.",
+      "資訊句": "change(〈前文人〉, usd, neg(〈數1〉), -)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C344-05",
+   "類型": "組合",
+   "內容": {
+    "種類": "組合候選",
+    "形狀": "have(X…,mul(X,have(X…)),X)",
+    "說明": "DeepSeek 在讀題時就把計算寫進資訊句（多半在問句 ask 裡）；要程式腦自己組出來，規則讀題才讀得了問句"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "候選（交主線，程式腦沒改）",
+   "統計": {
+    "學習集題數": 23,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "have(X…,mul(X,have(X…)),X)",
+    "反線索": "",
+    "例": [
+     {
+      "原句": "The second present needs three-quarters of that amount.",
+      "資訊句": "have(〈物1〉, 〈前文物〉, mul(3/4, have(〈前文主〉, 〈前文物〉, ?, -)), -)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C344-06",
+   "類型": "組合",
+   "內容": {
+    "種類": "組合候選",
+    "形狀": "ask(add(mul(have(X…),price(X…)),mul(have(X…),price(X…))))",
+    "說明": "DeepSeek 在讀題時就把計算寫進資訊句（多半在問句 ask 裡）；要程式腦自己組出來，規則讀題才讀得了問句"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "候選（交主線，程式腦沒改）",
+   "統計": {
+    "學習集題數": 22,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "ask(add(mul(have(X…),price(X…)),mul(have(X…),price(X…))))",
+    "反線索": "",
+    "例": [
+     {
+      "原句": "If each color cartridge costs $32 and each black-and-white cartridge costs $27, how much does he pay total?",
+      "資訊句": "ask(add(mul(have(〈前文人〉, color cartridge, ?, -), price(color cartridge, ?, cartridge)), mul(have(〈前文人〉, 〈前文物〉, ?, -), price(〈前文物〉, ?, cartridge))))"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C344-07",
+   "類型": "組合",
+   "內容": {
+    "種類": "組合候選",
+    "形狀": "transfer(X…,mul(X,have(X…)),X)",
+    "說明": "DeepSeek 在讀題時就把計算寫進資訊句（多半在問句 ask 裡）；要程式腦自己組出來，規則讀題才讀得了問句"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "候選（交主線，程式腦沒改）",
+   "統計": {
+    "學習集題數": 15,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "transfer(X…,mul(X,have(X…)),X)",
+    "反線索": "",
+    "例": [
+     {
+      "原句": "Megan gives Emily double the number she has.",
+      "資訊句": "transfer(〈人1〉, 〈人2〉, 〈前文物〉, mul(2, have(〈人2〉, 〈前文物〉, ?, start)), -)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C344-08",
+   "類型": "組合",
+   "內容": {
+    "種類": "組合候選",
+    "形狀": "ask(div(have(X…),rate(X…)))",
+    "說明": "DeepSeek 在讀題時就把計算寫進資訊句（多半在問句 ask 裡）；要程式腦自己組出來，規則讀題才讀得了問句"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "候選（交主線，程式腦沒改）",
+   "統計": {
+    "學習集題數": 14,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "ask(div(have(X…),rate(X…)))",
+    "反線索": "",
+    "例": [
+     {
+      "原句": "How many trips will it take them to carry 30 bags of groceries?",
+      "資訊句": "ask(div(have(〈物3〉, 〈物2〉, ?, start), rate(〈前文主〉, 〈物2〉, ?, 〈物1〉)))"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C344-09",
+   "類型": "組合",
+   "內容": {
+    "種類": "組合候選",
+    "形狀": "price(X,mul(X,price(X…)),X)",
+    "說明": "DeepSeek 在讀題時就把計算寫進資訊句（多半在問句 ask 裡）；要程式腦自己組出來，規則讀題才讀得了問句"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "候選（交主線，程式腦沒改）",
+   "統計": {
+    "學習集題數": 12,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "price(X,mul(X,price(X…)),X)",
+    "反線索": "",
+    "例": [
+     {
+      "原句": "He bought some bread for $2, butter for $3, and juice for two times the price of the bread.",
+      "資訊句": "price(〈物3〉, mul(〈數1〉, price(〈物1〉, ?, 〈物1〉)), 〈物3〉)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C344-10",
+   "類型": "組合",
+   "內容": {
+    "種類": "組合候選",
+    "形狀": "ask(add(have(X…),have(X…)))",
+    "說明": "DeepSeek 在讀題時就把計算寫進資訊句（多半在問句 ask 裡）；要程式腦自己組出來，規則讀題才讀得了問句"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "候選（交主線，程式腦沒改）",
+   "統計": {
+    "學習集題數": 12,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "ask(add(have(X…),have(X…)))",
+    "反線索": "",
+    "例": [
+     {
+      "原句": "If Betty's account balance is $3,456, what is the combined balance of both Gina's accounts?",
+      "資訊句": "ask(add(have(〈前文物〉, usd, ?, -), have(〈前文物〉, usd, ?, -)))"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C344-11",
+   "類型": "組合",
+   "內容": {
+    "種類": "組合候選",
+    "形狀": "rate(X…,mul(X,rate(X…)),X)",
+    "說明": "DeepSeek 在讀題時就把計算寫進資訊句（多半在問句 ask 裡）；要程式腦自己組出來，規則讀題才讀得了問句"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "候選（交主線，程式腦沒改）",
+   "統計": {
+    "學習集題數": 12,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "rate(X…,mul(X,rate(X…)),X)",
+    "反線索": "",
+    "例": [
+     {
+      "原句": "From Tuesday to Thursday he ran 50% faster than on Monday.",
+      "資訊句": "rate(wednesday, 〈前文物〉, mul(3/2, rate(〈時3〉, 〈前文物〉, ?, hour)), hour)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C344-12",
+   "類型": "組合",
+   "內容": {
+    "種類": "組合候選",
+    "形狀": "ask(add(add(mul(have(X…),rate(X…)),mul(have(X…),rate(X…))),mul(have(X…),rate(X…))))",
+    "說明": "DeepSeek 在讀題時就把計算寫進資訊句（多半在問句 ask 裡）；要程式腦自己組出來，規則讀題才讀得了問句"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "關",
+   "依賴": [],
+   "狀態": "候選（交主線，程式腦沒改）",
+   "統計": {
+    "學習集題數": 11,
+    "量測": "11-27｜Claude子代理（吸收DeepSeek）｜吸收.py（學 80%＝1,263 題，驗 20%＝314 題）"
+   },
+   "審查卡": {
+    "觸發線索": "ask(add(add(mul(have(X…),rate(X…)),mul(have(X…),rate(X…))),mul(have(X…),rate(X…))))",
+    "反線索": "",
+    "例": [
+     {
+      "原句": "Suppose Kim got 6 correct answers in the easy; 2 correct answers in the average; and 4 correct answers in the difficult round, what are her ",
+      "資訊句": "ask(add(add(mul(have(〈前文人〉, easy question, ?, -), rate(-, 〈物1〉, ?, easy question)), mul(have(〈前文人〉, average question, ?, -), rate(-, 〈物1〉, ?, average question))), mul(have(〈前文人〉, 〈前文物〉, ?, -), rate(-, 〈物1〉, ?, 〈前文物〉))))"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q01",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "細",
+    "骨架": "how 〈物〉 be 〈人〉 ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 13,
+    "學習集有答": 13,
+    "學習集答對": 13,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "對": 1
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how 〈物〉 be 〈人〉 ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-807",
+      "問句": "How old is David?",
+      "未知數定義": "have(david, year, ?, now)",
+      "值": "7"
+     },
+     {
+      "題號": "train-887",
+      "問句": "If Tyson is 20, how old is Kyle?",
+      "未知數定義": "have(kyle, year, ?, now)",
+      "值": "25"
+     },
+     {
+      "題號": "train-960",
+      "問句": "How old was Greg?",
+      "未知數定義": "have(greg, year, ?, now)",
+      "值": "16"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q02",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "細",
+    "骨架": "how many 〈物〉 do 〈人〉 have ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 14,
+    "學習集有答": 12,
+    "學習集答對": 12,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "對": 5
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 do 〈人〉 have ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-834",
+      "問句": "How many green marbles does Eric have?",
+      "未知數定義": "have(eric, green marble, ?, now)",
+      "值": "2"
+     },
+     {
+      "題號": "train-1050",
+      "問句": "How many photos does Tom have?",
+      "未知數定義": "have(tom, photo, ?, now)",
+      "值": "38"
+     },
+     {
+      "題號": "train-1337",
+      "問句": "How many shoes does Bobby have?",
+      "未知數定義": "have(bobby, shoe, ?, now)",
+      "值": "27"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q03",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "細",
+    "骨架": "how much money do 〈人〉 have leave ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 6,
+    "學習集有答": 6,
+    "學習集答對": 6,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how much money do 〈人〉 have leave ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-111",
+      "問句": "How much money did Paul have left?",
+      "未知數定義": "have(paul, usd, ?, now)",
+      "值": "6"
+     },
+     {
+      "題號": "train-423",
+      "問句": "How much money does Mom have left?",
+      "未知數定義": "have(mom, usd, ?, now)",
+      "值": "28"
+     },
+     {
+      "題號": "train-1599",
+      "問句": "How much money does Natalie have left?",
+      "未知數定義": "have(natalie, usd, ?, now)",
+      "值": "8"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q04",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "細",
+    "骨架": "how 〈物〉 be 〈人〉 now ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 5,
+    "學習集有答": 5,
+    "學習集答對": 5,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "對": 1
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how 〈物〉 be 〈人〉 now ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-3858",
+      "問句": "How old is Bethany now?",
+      "未知數定義": "have(bethany, year, ?, now)",
+      "值": "19"
+     },
+     {
+      "題號": "train-4790",
+      "問句": "If Rehana is currently 25 years old, and Jacob, Rehana's brother, is 3/5 of Phoebe's current age, how old is Jacob now?",
+      "未知數定義": "have(jacob, year, ?, now)",
+      "值": "3"
+     },
+     {
+      "題號": "train-5325",
+      "問句": "If Ron's age now is 43, how old is Maurice now?",
+      "未知數定義": "have(maurice, year, ?, now)",
+      "值": "7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q05",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "細",
+    "骨架": "how many 〈物〉 do 〈人〉 have leave ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 5,
+    "學習集有答": 4,
+    "學習集答對": 4,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "對": 2
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 do 〈人〉 have leave ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-514",
+      "問句": "How many stickers does Clara have left?",
+      "未知數定義": "have(clara, sticker, ?, now)",
+      "值": "45"
+     },
+     {
+      "題號": "train-765",
+      "問句": "How many peaches does Brenda have left?",
+      "未知數定義": "have(brenda, peach, ?, now)",
+      "值": "135"
+     },
+     {
+      "題號": "train-931",
+      "問句": "How many cards does Malcom have left?",
+      "未知數定義": "have(malcom, card, ?, now)",
+      "值": "14"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q06",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "細",
+    "骨架": "how many 〈物〉 do 〈團〉 have altogether ?",
+    "未知數定義種": "團合計",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集有答": 4,
+    "學習集答對": 4,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 do 〈團〉 have altogether ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-5394",
+      "問句": "How many dolls do they have altogether?",
+      "未知數定義": "partof(?, [hannah, sister], doll)",
+      "值": "48"
+     },
+     {
+      "題號": "train-6099",
+      "問句": "If their grandmother has 50 dolls, how many dolls do they have altogether?",
+      "未知數定義": "partof(?, [rene, sister, grandmother], doll)",
+      "值": "258"
+     },
+     {
+      "題號": "train-6245",
+      "問句": "How many acorns do they have altogether?",
+      "未知數定義": "partof(?, [shawna, sheila, danny], acorn)",
+      "值": "80"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q07",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "細",
+    "骨架": "how many 〈物〉 do 〈人〉 have in total ?",
+    "未知數定義種": "數量",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 do 〈人〉 have in total ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-114",
+      "問句": "How many pets does Ed have in total?",
+      "未知數定義": "quantity(?, pet, \"How many pets does Ed have in total ?\")",
+      "值": "15"
+     },
+     {
+      "題號": "train-4406",
+      "問句": "If each flower has 4 petals, how many petals does Collin have in total?",
+      "未知數定義": "quantity(?, petal, \"how many petals does Collin have in total ?\")",
+      "值": "144"
+     },
+     {
+      "題號": "train-4431",
+      "問句": "If Kristin has 2 bell peppers and 20 green beans, how many vegetables does Jaylen have in total?",
+      "未知數定義": "quantity(?, vegetable, \"how many vegetables does Jaylen have in total ?\")",
+      "值": "18"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q08",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "細",
+    "骨架": "how many 〈物〉 be there in 〈人〉 ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 be there in 〈人〉 ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-1142",
+      "問句": "How many shark sightings are there in Cape May?",
+      "未知數定義": "have(cape may, shark sighting, ?, now)",
+      "值": "7"
+     },
+     {
+      "題號": "train-5089",
+      "問句": "If Daytona Beach has 12 sharks, how many sharks are there in Cape May?",
+      "未知數定義": "have(cape may, shark, ?, now)",
+      "值": "32"
+     },
+     {
+      "題號": "train-7105",
+      "問句": "If Richmond has 3000 people, how many people are there in Beacon?",
+      "未知數定義": "have(beacon, person, ?, now)",
+      "值": "500"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q09",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "細",
+    "骨架": "how many mile do 〈人〉 run ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many mile do 〈人〉 run ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-2222",
+      "問句": "How many miles did Selena run?",
+      "未知數定義": "have(selena, mile, ?, now)",
+      "值": "24"
+     },
+     {
+      "題號": "train-2242",
+      "問句": "If Xavier runs 84 miles, how many miles does Cole run?",
+      "未知數定義": "have(cole, mile, ?, now)",
+      "值": "7"
+     },
+     {
+      "題號": "train-5683",
+      "問句": "How many miles did Harriet run?",
+      "未知數定義": "have(harriet, mile, ?, now)",
+      "值": "48"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q10",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "細",
+    "骨架": "how many 〈物〉 be there in total ?",
+    "未知數定義種": "團合計",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 be there in total ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-3054",
+      "問句": "How many people are there in total?",
+      "未知數定義": "partof(?, [john, mother side], person)",
+      "值": "23"
+     },
+     {
+      "題號": "train-4894",
+      "問句": "How many students are there in total?",
+      "未知數定義": "partof(?, [3rd grade, 4th grade, 2nd grade boys, 2nd grade girls], student)",
+      "值": "86"
+     },
+     {
+      "題號": "train-6337",
+      "問句": "If the gold and silver balloons were added to 150 black balloons, how many balloons are there in total?",
+      "未知數定義": "partof(?, [gold, silver, black], balloon)",
+      "值": "573"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q11",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "細",
+    "骨架": "how many 〈物〉 be leave in 〈物〉 ?",
+    "未知數定義種": "團擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "對": 1
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 be leave in 〈物〉 ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-5013",
+      "問句": "How many staplers are left in the stapler?",
+      "未知數定義": "have(stapler, stapler, ?, now)",
+      "值": "14"
+     },
+     {
+      "題號": "train-5072",
+      "問句": "How many butterflies are left in the garden?",
+      "未知數定義": "have(erica, butterfly, ?, now)",
+      "值": "6"
+     },
+     {
+      "題號": "train-6980",
+      "問句": "How many donuts are left in the box?",
+      "未知數定義": "have(bill, donut, ?, now)",
+      "值": "22"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q12",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how 〈物〉 be 〈人〉 ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 13,
+    "學習集有答": 13,
+    "學習集答對": 13,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how 〈物〉 be 〈人〉 ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-807",
+      "問句": "How old is David?",
+      "未知數定義": "have(david, year, ?, now)",
+      "值": "7"
+     },
+     {
+      "題號": "train-887",
+      "問句": "If Tyson is 20, how old is Kyle?",
+      "未知數定義": "have(kyle, year, ?, now)",
+      "值": "25"
+     },
+     {
+      "題號": "train-960",
+      "問句": "How old was Greg?",
+      "未知數定義": "have(greg, year, ?, now)",
+      "值": "16"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q13",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how many 〈物〉 do 〈人〉 have ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 14,
+    "學習集有答": 12,
+    "學習集答對": 12,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 do 〈人〉 have ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-834",
+      "問句": "How many green marbles does Eric have?",
+      "未知數定義": "have(eric, green marble, ?, now)",
+      "值": "2"
+     },
+     {
+      "題號": "train-1050",
+      "問句": "How many photos does Tom have?",
+      "未知數定義": "have(tom, photo, ?, now)",
+      "值": "38"
+     },
+     {
+      "題號": "train-1337",
+      "問句": "How many shoes does Bobby have?",
+      "未知數定義": "have(bobby, shoe, ?, now)",
+      "值": "27"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q14",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how many 〈物〉 do 〈人〉 〈動〉 ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 16,
+    "學習集有答": 8,
+    "學習集答對": 8,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "對": 6
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 do 〈人〉 〈動〉 ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-693",
+      "問句": "How many roses did Ian keep?",
+      "未知數定義": "have(ian, rose, ?, now)",
+      "值": "1"
+     },
+     {
+      "題號": "train-821",
+      "問句": "How many pickle slices does Ron eat?",
+      "未知數定義": "have(ron, pickle slice, ?, now)",
+      "值": "24"
+     },
+     {
+      "題號": "train-2691",
+      "問句": "If Kyle and Tasha caught the same number of fish and Carla caught 8, how many fish did Kyle catch?",
+      "未知數定義": "have(kyle, fish, ?, now)",
+      "值": "14"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q15",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how much money do 〈人〉 have 〈動〉 ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 7,
+    "學習集有答": 7,
+    "學習集答對": 7,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how much money do 〈人〉 have 〈動〉 ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-111",
+      "問句": "How much money did Paul have left?",
+      "未知數定義": "have(paul, usd, ?, now)",
+      "值": "6"
+     },
+     {
+      "題號": "train-423",
+      "問句": "How much money does Mom have left?",
+      "未知數定義": "have(mom, usd, ?, now)",
+      "值": "28"
+     },
+     {
+      "題號": "train-1599",
+      "問句": "How much money does Natalie have left?",
+      "未知數定義": "have(natalie, usd, ?, now)",
+      "值": "8"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q16",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how 〈物〉 be 〈人〉 now ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 5,
+    "學習集有答": 5,
+    "學習集答對": 5,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how 〈物〉 be 〈人〉 now ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-3858",
+      "問句": "How old is Bethany now?",
+      "未知數定義": "have(bethany, year, ?, now)",
+      "值": "19"
+     },
+     {
+      "題號": "train-4790",
+      "問句": "If Rehana is currently 25 years old, and Jacob, Rehana's brother, is 3/5 of Phoebe's current age, how old is Jacob now?",
+      "未知數定義": "have(jacob, year, ?, now)",
+      "值": "3"
+     },
+     {
+      "題號": "train-5325",
+      "問句": "If Ron's age now is 43, how old is Maurice now?",
+      "未知數定義": "have(maurice, year, ?, now)",
+      "值": "7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q17",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how many do 〈人〉 〈動〉 ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 6,
+    "學習集有答": 4,
+    "學習集答對": 4,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "對": 1
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many do 〈人〉 〈動〉 ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-49",
+      "問句": "If Laurie collected 36 shells how many did Alan collect?",
+      "未知數定義": "have(alan, shell, ?, now)",
+      "值": "48"
+     },
+     {
+      "題號": "train-740",
+      "問句": "If Barry bought 12 pretzels, how many did Angie buy?",
+      "未知數定義": "have(angie, pretzel, ?, now)",
+      "值": "18"
+     },
+     {
+      "題號": "train-3794",
+      "問句": "How many did Sue make?",
+      "未知數定義": "have(sue, button, ?, now)",
+      "值": "22"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q18",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how many 〈物〉 do 〈人〉 have 〈動〉 ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 6,
+    "學習集有答": 4,
+    "學習集答對": 4,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 do 〈人〉 have 〈動〉 ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-514",
+      "問句": "How many stickers does Clara have left?",
+      "未知數定義": "have(clara, sticker, ?, now)",
+      "值": "45"
+     },
+     {
+      "題號": "train-765",
+      "問句": "How many peaches does Brenda have left?",
+      "未知數定義": "have(brenda, peach, ?, now)",
+      "值": "135"
+     },
+     {
+      "題號": "train-931",
+      "問句": "How many cards does Malcom have left?",
+      "未知數定義": "have(malcom, card, ?, now)",
+      "值": "14"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q19",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how many mile do 〈人〉 〈動〉 ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集有答": 4,
+    "學習集答對": 4,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many mile do 〈人〉 〈動〉 ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-565",
+      "問句": "How many miles does Michelle drive?",
+      "未知數定義": "have(michelle, mile, ?, now)",
+      "值": "294"
+     },
+     {
+      "題號": "train-2222",
+      "問句": "How many miles did Selena run?",
+      "未知數定義": "have(selena, mile, ?, now)",
+      "值": "24"
+     },
+     {
+      "題號": "train-2242",
+      "問句": "If Xavier runs 84 miles, how many miles does Cole run?",
+      "未知數定義": "have(cole, mile, ?, now)",
+      "值": "7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q20",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how many 〈物〉 do 〈團〉 have altogether ?",
+    "未知數定義種": "團合計",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集有答": 4,
+    "學習集答對": 4,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 do 〈團〉 have altogether ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-5394",
+      "問句": "How many dolls do they have altogether?",
+      "未知數定義": "partof(?, [hannah, sister], doll)",
+      "值": "48"
+     },
+     {
+      "題號": "train-6099",
+      "問句": "If their grandmother has 50 dolls, how many dolls do they have altogether?",
+      "未知數定義": "partof(?, [rene, sister, grandmother], doll)",
+      "值": "258"
+     },
+     {
+      "題號": "train-6245",
+      "問句": "How many acorns do they have altogether?",
+      "未知數定義": "partof(?, [shawna, sheila, danny], acorn)",
+      "值": "80"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q21",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how many 〈物〉 do 〈人〉 have in total ?",
+    "未知數定義種": "數量",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 do 〈人〉 have in total ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-114",
+      "問句": "How many pets does Ed have in total?",
+      "未知數定義": "quantity(?, pet, \"How many pets does Ed have in total ?\")",
+      "值": "15"
+     },
+     {
+      "題號": "train-4406",
+      "問句": "If each flower has 4 petals, how many petals does Collin have in total?",
+      "未知數定義": "quantity(?, petal, \"how many petals does Collin have in total ?\")",
+      "值": "144"
+     },
+     {
+      "題號": "train-4431",
+      "問句": "If Kristin has 2 bell peppers and 20 green beans, how many vegetables does Jaylen have in total?",
+      "未知數定義": "quantity(?, vegetable, \"how many vegetables does Jaylen have in total ?\")",
+      "值": "18"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q22",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how many 〈物〉 be 〈動〉 in 〈物〉 ?",
+    "未知數定義種": "團擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 5,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 be 〈動〉 in 〈物〉 ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-5013",
+      "問句": "How many staplers are left in the stapler?",
+      "未知數定義": "have(stapler, stapler, ?, now)",
+      "值": "14"
+     },
+     {
+      "題號": "train-5072",
+      "問句": "How many butterflies are left in the garden?",
+      "未知數定義": "have(erica, butterfly, ?, now)",
+      "值": "6"
+     },
+     {
+      "題號": "train-6980",
+      "問句": "How many donuts are left in the box?",
+      "未知數定義": "have(bill, donut, ?, now)",
+      "值": "22"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q23",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how many 〈物〉 be there in 〈人〉 ?",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 be there in 〈人〉 ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-1142",
+      "問句": "How many shark sightings are there in Cape May?",
+      "未知數定義": "have(cape may, shark sighting, ?, now)",
+      "值": "7"
+     },
+     {
+      "題號": "train-5089",
+      "問句": "If Daytona Beach has 12 sharks, how many sharks are there in Cape May?",
+      "未知數定義": "have(cape may, shark, ?, now)",
+      "值": "32"
+     },
+     {
+      "題號": "train-7105",
+      "問句": "If Richmond has 3000 people, how many people are there in Beacon?",
+      "未知數定義": "have(beacon, person, ?, now)",
+      "值": "500"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q24",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how many more 〈物〉 do 〈人〉 〈動〉 than 〈人〉 ?",
+    "未知數定義種": "差",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many more 〈物〉 do 〈人〉 〈動〉 than 〈人〉 ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-1247",
+      "問句": "How many more cards did Ellis get than Orion?",
+      "未知數定義": "differ(ellis, orion, card, ?)",
+      "值": "50"
+     },
+     {
+      "題號": "train-1663",
+      "問句": "How many more novels did Jordan read than Alexandre?",
+      "未知數定義": "differ(jordan, alexandre, novel, ?)",
+      "值": "108"
+     },
+     {
+      "題號": "train-4244",
+      "問句": "If Ray took 10 chickens, how many more chickens did John take than Ray?",
+      "未知數定義": "differ(john, ray, chicken, ?)",
+      "值": "11"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q25",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how many 〈物〉 be there in total ?",
+    "未知數定義種": "團合計",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 be there in total ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-3054",
+      "問句": "How many people are there in total?",
+      "未知數定義": "partof(?, [john, mother side], person)",
+      "值": "23"
+     },
+     {
+      "題號": "train-4894",
+      "問句": "How many students are there in total?",
+      "未知數定義": "partof(?, [3rd grade, 4th grade, 2nd grade boys, 2nd grade girls], student)",
+      "值": "86"
+     },
+     {
+      "題號": "train-6337",
+      "問句": "If the gold and silver balloons were added to 150 black balloons, how many balloons are there in total?",
+      "未知數定義": "partof(?, [gold, silver, black], balloon)",
+      "值": "573"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q26",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "粗",
+    "骨架": "how many 〈物〉 do 〈人〉 and 〈人〉 〈動〉 together ?",
+    "未知數定義種": "團合計",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 3,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "how many 〈物〉 do 〈人〉 and 〈人〉 〈動〉 together ?",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-3906",
+      "問句": "If Haley weighs 103 pounds, how many pounds do Verna and Sherry weigh together?",
+      "未知數定義": "partof(?, [verna, sherry], pound)",
+      "值": "360"
+     },
+     {
+      "題號": "train-5675",
+      "問句": "How many games did the Bulls and the Heat win together?",
+      "未知數定義": "partof(?, [chicago bulls, miami heat], game)",
+      "值": "145"
+     },
+     {
+      "題號": "train-6904",
+      "問句": "How many stairs did Julia and Jonny climb together?",
+      "未知數定義": "partof(?, [julia, jonny], stair)",
+      "值": "1685"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q27",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|無|合計+團|",
+    "未知數定義種": "團合計",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 21,
+    "學習集有答": 19,
+    "學習集答對": 18,
+    "一致率（有答中答對）": 0.947,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "對": 8
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|無|合計+團|",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-1168",
+      "問句": "How many tulips were they able to get in total?",
+      "未知數定義": "partof(?, [arwen, elrond], tulip)",
+      "值": "60"
+     },
+     {
+      "題號": "train-2339",
+      "問句": "How many shirts do they have in total?",
+      "未知數定義": "partof(?, [hazel, razel], shirt)",
+      "值": "18"
+     },
+     {
+      "題號": "train-3342",
+      "問句": "If Don eats 80 pizzas, how many pizzas do they both eat altogether?",
+      "未知數定義": "partof(?, [daria, don], pizza)",
+      "值": "280"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q28",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:距離|長|主||",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 9,
+    "學習集有答": 8,
+    "學習集答對": 8,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:距離|長|主||",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-718",
+      "問句": "If the two snakes have a combined length of 70 inches, how long is Jake's snake?",
+      "未知數定義": "have(jake, inch, ?, now)",
+      "值": "41"
+     },
+     {
+      "題號": "train-1318",
+      "問句": "How tall is Ruby?",
+      "未知數定義": "have(ruby, centimeter, ?, now)",
+      "值": "192"
+     },
+     {
+      "題號": "train-1330",
+      "問句": "If Roy is 36 inches tall, how tall is Sara?",
+      "未知數定義": "have(sara, inch, ?, now)",
+      "值": "45"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q29",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|主|省略物|",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 13,
+    "學習集有答": 7,
+    "學習集答對": 7,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|主|省略物|",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-49",
+      "問句": "If Laurie collected 36 shells how many did Alan collect?",
+      "未知數定義": "have(alan, shell, ?, now)",
+      "值": "48"
+     },
+     {
+      "題號": "train-740",
+      "問句": "If Barry bought 12 pretzels, how many did Angie buy?",
+      "未知數定義": "have(angie, pretzel, ?, now)",
+      "值": "18"
+     },
+     {
+      "題號": "train-1137",
+      "問句": "If there are 52 Oreos total, how many does James have?",
+      "未知數定義": "have(james, oreo, ?, now)",
+      "值": "43"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q30",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|主|差+對象|",
+    "未知數定義種": "差",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 7,
+    "學習集有答": 6,
+    "學習集答對": 6,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "對": 1
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|主|差+對象|",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-1108",
+      "問句": "If Ann has 60 cards, how many more cards does Ann have more than Anton?",
+      "未知數定義": "differ(ann, anton, card, ?)",
+      "值": "30"
+     },
+     {
+      "題號": "train-1247",
+      "問句": "How many more cards did Ellis get than Orion?",
+      "未知數定義": "differ(ellis, orion, card, ?)",
+      "值": "50"
+     },
+     {
+      "題號": "train-1663",
+      "問句": "How many more novels did Jordan read than Alexandre?",
+      "未知數定義": "differ(jordan, alexandre, novel, ?)",
+      "值": "108"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q31",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|主|合計|",
+    "未知數定義種": "數量",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 20,
+    "學習集有答": 5,
+    "學習集答對": 5,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|主|合計|",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-114",
+      "問句": "How many pets does Ed have in total?",
+      "未知數定義": "quantity(?, pet, \"How many pets does Ed have in total ?\")",
+      "值": "15"
+     },
+     {
+      "題號": "train-4406",
+      "問句": "If each flower has 4 petals, how many petals does Collin have in total?",
+      "未知數定義": "quantity(?, petal, \"how many petals does Collin have in total ?\")",
+      "值": "144"
+     },
+     {
+      "題號": "train-4431",
+      "問句": "If Kristin has 2 bell peppers and 20 green beans, how many vegetables does Jaylen have in total?",
+      "未知數定義": "quantity(?, vegetable, \"how many vegetables does Jaylen have in total ?\")",
+      "值": "18"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q32",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|主|起|",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 8,
+    "學習集有答": 5,
+    "學習集答對": 5,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|主|起|",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-1497",
+      "問句": "How many games did Neil have at first?",
+      "未知數定義": "have(neil, game, ?, start)",
+      "值": "2"
+     },
+     {
+      "題號": "train-1640",
+      "問句": "If Taquon and Mack each had 171 pieces of candy, how many pieces of candy did Jafari start with?",
+      "未知數定義": "have(jafari, candy, ?, start)",
+      "值": "76"
+     },
+     {
+      "題號": "train-1969",
+      "問句": "How many berries did Steve start with?",
+      "未知數定義": "have(steve, berry, ?, start)",
+      "值": "21"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q33",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|無|合計+存在|",
+    "未知數定義種": "團合計",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 9,
+    "學習集有答": 5,
+    "學習集答對": 5,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|無|合計+存在|",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-3054",
+      "問句": "How many people are there in total?",
+      "未知數定義": "partof(?, [john, mother side], person)",
+      "值": "23"
+     },
+     {
+      "題號": "train-4894",
+      "問句": "How many students are there in total?",
+      "未知數定義": "partof(?, [3rd grade, 4th grade, 2nd grade boys, 2nd grade girls], student)",
+      "值": "86"
+     },
+     {
+      "題號": "train-5344",
+      "問句": "If there are 4000 students who wish to go on the scavenger hunting trip, how many students are there altogether?",
+      "未知數定義": "partof(?, [skiing, scavenger hunting], student)",
+      "值": "12000"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q34",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:距離|長|名||",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 7,
+    "學習集有答": 4,
+    "學習集答對": 4,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:距離|長|名||",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-3000",
+      "問句": "How long is the pole?",
+      "未知數定義": "have(pole, meter, ?, now)",
+      "值": "14"
+     },
+     {
+      "題號": "train-5206",
+      "問句": "How tall is the cow manure plant in inches?",
+      "未知數定義": "have(cow manure plant, inch, ?, now)",
+      "值": "90"
+     },
+     {
+      "題號": "train-5560",
+      "問句": "How tall is the smallest tree?",
+      "未知數定義": "have(smallest tree, foot, ?, now)",
+      "值": "12"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q35",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|無|存在|",
+    "未知數定義種": "團擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 8,
+    "學習集有答": 4,
+    "學習集答對": 4,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "錯": 1,
+     "對": 1
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|無|存在|",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-524",
+      "問句": "How many books are there now?",
+      "未知數定義": "have(library, book, ?, now)",
+      "值": "234"
+     },
+     {
+      "題號": "train-2933",
+      "問句": "How many books are there now?",
+      "未知數定義": "have(library, book, ?, now)",
+      "值": "29"
+     },
+     {
+      "題號": "train-4641",
+      "問句": "How many children were there?",
+      "未知數定義": "have(match, child, ?, now)",
+      "值": "2500"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q36",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|長|無|合計|問段帶數",
+    "未知數定義種": "團合計",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 9,
+    "學習集有答": 4,
+    "學習集答對": 4,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|長|無|合計|問段帶數",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-586",
+      "問句": "Calculate the total number of miles the two friends run together.",
+      "未知數定義": "partof(?, [sam, harvey], mile)",
+      "值": "32"
+     },
+     {
+      "題號": "train-1822",
+      "問句": "What is the total distance the ship has traveled in the three days?",
+      "未知數定義": "partof(?, [first day, second day, third day], mile)",
+      "值": "810"
+     },
+     {
+      "題號": "train-2707",
+      "問句": "How many kilometers did the 2 men drive in total?",
+      "未知數定義": "partof(?, [renaldo, ernesto], kilometer)",
+      "值": "27"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q37",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|主|差+對象|問段帶數",
+    "未知數定義種": "差",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集有答": 4,
+    "學習集答對": 4,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|主|差+對象|問段帶數",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-1652",
+      "問句": "If Jimmy has 32 sheets, how many more sheets will Jimmy have than Tommy if his friend Ashton gives him 40 sheets.",
+      "未知數定義": "differ(jimmy, tommy, sheet, ?)",
+      "值": "30"
+     },
+     {
+      "題號": "train-2864",
+      "問句": "How many more turtles does Trey have than Kristen, if Kristen has 12?",
+      "未知數定義": "differ(trey, kristen, turtle, ?)",
+      "值": "9"
+     },
+     {
+      "題號": "train-3884",
+      "問句": "How many more eggs did Cheryl find than the other three children found?",
+      "未知數定義": "differ(cheryl, other, egg, ?)",
+      "值": "29"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q38",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|主||問段帶數",
+    "未知數定義種": "數量",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 14,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "錯": 1
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|主||問段帶數",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-3384",
+      "問句": "How many bottles would Barry need to buy to have enough servings to last for 180 days?",
+      "未知數定義": "quantity(?, bottle, \"How many bottles would Barry need to buy to have enough servings to last for 180 days ?\")",
+      "值": "6"
+     },
+     {
+      "題號": "train-4276",
+      "問句": "If each rose produces 8 petals, and there are 12 roses per bush, how many bushes will Fern have to harvest to make 20 12-ounce bottles of perfume?",
+      "未知數定義": "quantity(?, bush, \"how many bushes will Fern have to harvest to make 20 12 - ounce bottles of perfume ?\")",
+      "值": "800"
+     },
+     {
+      "題號": "train-6530",
+      "問句": "How many pictures did Charles draw when he came back from work knowing that he has 2 papers left?",
+      "未知數定義": "quantity(?, picture, \"How many pictures did Charles draw when he came back from work knowing that he has 2 papers left ?\")",
+      "值": "6"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q39",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|名||",
+    "未知數定義種": "擁有",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 15,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {},
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|名||",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-2284",
+      "問句": "How many students does the third studio have?",
+      "未知數定義": "have(third studio, student, ?, now)",
+      "值": "131"
+     },
+     {
+      "題號": "train-2367",
+      "問句": "How many meals does the chef have for dinner, assuming he can use the remaining lunch meals as well?",
+      "未知數定義": "have(chef, meal, ?, now)",
+      "值": "10"
+     },
+     {
+      "題號": "train-3754",
+      "問句": "How many teeth does a great white shark have?",
+      "未知數定義": "have(great white shark, tooth, ?, now)",
+      "值": "420"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q40",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|名|合計+存在|",
+    "未知數定義種": "團合計",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 8,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "錯": 1
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|名|合計+存在|",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-1088",
+      "問句": "If their cows are taken to a ranch to graze together, how many cows will be in the ranch altogether?",
+      "未知數定義": "partof(?, [we the people, happy good healthy family], cow)",
+      "值": "70"
+     },
+     {
+      "題號": "train-2294",
+      "問句": "How many oranges are there in all the buckets?",
+      "未知數定義": "partof(?, [first bucket, second bucket, third bucket], orange)",
+      "值": "89"
+     },
+     {
+      "題號": "train-2810",
+      "問句": "How many crayons total are in the box?",
+      "未知數定義": "partof(?, [red crayon, blue crayon], crayon)",
+      "值": "15"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q41",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|無|合計+存在|問段帶數",
+    "未知數定義種": "團合計",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "對": 2
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|無|合計+存在|問段帶數",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-1526",
+      "問句": "If Newport Beach has 22 sharks, how many sharks are there in total on the two beaches?",
+      "未知數定義": "partof(?, [dana point, newport], shark)",
+      "值": "110"
+     },
+     {
+      "題號": "train-2021",
+      "問句": "How many fruit salads are there in total in the two restaurants?",
+      "未知數定義": "partof(?, [angel, alaya], fruit salad)",
+      "值": "600"
+     },
+     {
+      "題號": "train-5512",
+      "問句": "How many turtles are there altogether if Kristen has 12?",
+      "未知數定義": "partof(?, [trey, kris, kristen], turtle)",
+      "值": "30"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S344-Q42",
+   "類型": "句型",
+   "內容": {
+    "種類": "問句→未知數",
+    "骨架層級": "框",
+    "骨架": "框:數量|物|主|合計+團列|",
+    "未知數定義種": "團合計",
+    "說明": "問句只指出未知數 x 是哪個量（誰／什麼／哪個時點），不帶算法；算法交程式腦（）",
+    "比對": "吸收讀題\\問句未知數.py read_frame＋targets（細→粗→框）"
+   },
+   "來源": "自動補",
+   "版本": 1,
+   "開關": "開",
+   "依賴": [],
+   "狀態": "未審",
+   "統計": {
+    "學習集出現": 4,
+    "學習集有答": 3,
+    "學習集答對": 3,
+    "一致率（有答中答對）": 1.0,
+    "驗收（陳述DeepSeek＋嚴格）": {
+     "對": 4
+    },
+    "量測": "11-27｜Claude子代理（吸收DeepSeek v2：問句＝未知數）｜問句未知數.py（學 80%＝1,263 題，驗 20%＝314 題，同 v1 切法）"
+   },
+   "審查卡": {
+    "觸發線索": "框:數量|物|主|合計+團列|",
+    "反線索": "框有疑點（問段帶數、每／平均、more 沒對象）且沒有學到的規則 → 拒",
+    "例": [
+     {
+      "題號": "train-2747",
+      "問句": "How many stamps do Kylie and Nelly have together?",
+      "未知數定義": "partof(?, [kylie, nelly], stamp)",
+      "值": "112"
+     },
+     {
+      "題號": "train-6516",
+      "問句": "How many tickets do Tate and Peyton have together?",
+      "未知數定義": "partof(?, [tate, peyton], ticket)",
+      "值": "51"
+     },
+     {
+      "題號": "train-6904",
+      "問句": "How many stairs did Julia and Jonny climb together?",
+      "未知數定義": "partof(?, [julia, jonny], stair)",
+      "值": "1685"
+     }
+    ]
+   }
+  }
+ ]
+}

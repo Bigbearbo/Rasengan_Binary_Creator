@@ -1,0 +1,8893 @@
+{
+ "_meta": {
+  "說明": "降解字典：把 GSM8K train 出現、引擎還不會的字詞／片語，改寫成引擎已會讀的簡單說法；讀題前先替換一次。模組 英文讀解_降解.py，開關 降解字典（預設關）。只有 狀態＝可用 且 救題≥1 的筆會被套用。",
+  "產生": "建降解字典.py（草稿）→ 驗降解字典.py（自動驗證）；12-05 降解字典第一任",
+  "統計": {
+   "筆": 128,
+   "可用": 89,
+   "可用且有救題": 3,
+   "待人修": 39
+  }
+ },
+ "規則": [
+  {
+   "id": "片-numwords",
+   "型": "片語",
+   "原": "two／three…twelve／tens",
+   "降": "",
+   "領域": "數學應用題",
+   "條件": "數詞 → 阿拉伯數字（two of 不動；twenty-five 不動）",
+   "模式": "(?<!-)\\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\\b(?!-)(?!\\s+of\\b)",
+   "函式": "numword",
+   "左句型": "two／three…twelve／tens",
+   "右句型": "numword",
+   "左": "two／three…twelve／tens",
+   "右英": "numword",
+   "槽位": [],
+   "出處": "train-5：He planted plants of three different colors in it.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1620,
+    "取樣": 30,
+    "原對": 3,
+    "原拒": 27,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Tom is twenty-five years old."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom buys three more marbles. How many marbles does Tom have now?",
+    "答式": "a+3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-twice",
+   "型": "片語",
+   "原": "twice",
+   "降": "2 times",
+   "領域": "數學應用題",
+   "條件": "twice → 2 times（twice as many as／twice a day／twice the）",
+   "模式": "\\btwice\\b",
+   "左句型": "twice",
+   "右句型": "2 times",
+   "左": "twice",
+   "右英": "2 times",
+   "槽位": [],
+   "出處": "train-2：Her parents decided to give her $15 for that purpose, and her grandparents twice as much as her parents.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 726,
+    "取樣": 30,
+    "原對": 5,
+    "原拒": 25,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Ann has 2 times 5 apples."
+   ],
+   "卡": {
+    "模板": "Ann has {a} apples. Tom has twice as many apples as Ann. How many apples does Tom have?",
+    "答式": "a*2",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-every",
+   "型": "片語",
+   "原": "every X",
+   "降": "each",
+   "領域": "數學應用題",
+   "條件": "every X → each X（後面不是數字／other）",
+   "模式": "\\bevery\\b(?! (?:\\d|other|few|one|two|three|four|five|six|seven|eight|nine|ten)\\b)",
+   "左句型": "every X",
+   "右句型": "each",
+   "左": "every X",
+   "右英": "each",
+   "槽位": [],
+   "出處": "train-9：If she works 10 hours every day for 5 days, how much money does she make?",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 479,
+    "取樣": 30,
+    "原對": 3,
+    "原拒": 27,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Tom earns $5 every 2 hours."
+   ],
+   "卡": {
+    "模板": "Tom earns $5 every hour. Tom works {a} hours. How much does Tom earn?",
+    "答式": "a*5",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-have-to",
+   "型": "片語",
+   "原": "has to／have to",
+   "降": "{1} to",
+   "領域": "數學應用題",
+   "條件": "has to → needs to",
+   "模式": "\\b(has|have|had) to\\b",
+   "映射組": {
+    "1": {
+     "has": "needs",
+     "have": "need",
+     "had": "needed"
+    }
+   },
+   "左句型": "has to／have to",
+   "右句型": "{1} to",
+   "左": "has to／have to",
+   "右英": "{1} to",
+   "槽位": [
+    "1"
+   ],
+   "出處": "train-27：Brennan was researching his school project and had to download files from the internet to his computer to use for reference.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 290,
+    "取樣": 30,
+    "原對": 1,
+    "原拒": 28,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       50,
+       20
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       80,
+       30
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Tom has two apples to share."
+   ],
+   "卡": {
+    "模板": "Tom has to read {a} pages. Tom has read {b} pages. How many pages does Tom still need to read?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      50,
+      20
+     ],
+     [
+      80,
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-dollar-per",
+   "型": "片語",
+   "原": "$N per X",
+   "降": "\\1 for each \\2",
+   "領域": "數學應用題",
+   "條件": "只限 $金額 per 單位（miles per hour 這類速率單位不動）",
+   "模式": "(\\$\\d+(?:\\.\\d+)?)\\s+per\\s+(\\w+)",
+   "左句型": "$N per X",
+   "右句型": "\\1 for each \\2",
+   "左": "$N per X",
+   "右英": "\\1 for each \\2",
+   "槽位": [
+    "1",
+    "2"
+   ],
+   "出處": "train-44：He has a budget of $1000 per semester.",
+   "狀態": "待人修",
+   "救題": 1,
+   "驗證": {
+    "題數": 251,
+    "取樣": 30,
+    "原對": 4,
+    "原拒": 26,
+    "原錯": 0,
+    "救題題號": [
+     "train-7223"
+    ],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 3 題（例 ('train-2253', '拒')）"
+   ],
+   "反例": [
+    "Tom drives 60 miles per hour for 2 hours."
+   ],
+   "卡": {
+    "模板": "Tom buys {a} pounds of apples at $2 per pound. How much does Tom pay?",
+    "答式": "a*2",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-frac-of",
+   "型": "片語",
+   "原": "a third of／a quarter of／three quarters of …",
+   "降": "",
+   "領域": "數學應用題",
+   "條件": "a third of／three quarters of／one-fourth of → 1/3 of／3/4 of／1/4 of（後面一定接 of，避開硬幣 a quarter）",
+   "模式": "\\b(an?|one|two|three|four|five)[- ](half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?)(?= of\\b)",
+   "函式": "frac",
+   "左句型": "a third of／a quarter of／three quarters of …",
+   "右句型": "frac",
+   "左": "a third of／a quarter of／three quarters of …",
+   "右英": "frac",
+   "槽位": [],
+   "出處": "train-49：Ben got a late start and only collected a third of what Laurie did.",
+   "狀態": "可用",
+   "救題": 1,
+   "驗證": {
+    "題數": 243,
+    "取樣": 30,
+    "原對": 5,
+    "原拒": 24,
+    "原錯": 1,
+    "救題題號": [
+     "train-968"
+    ],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Tom has a quarter in his pocket."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Tom gives away a third of his apples. How many apples does Tom have left?",
+    "答式": "a*2/3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-altogether",
+   "型": "片語",
+   "原": "altogether／in all／all together",
+   "降": "in total",
+   "領域": "數學應用題",
+   "條件": "altogether／in all／all together → in total",
+   "模式": "\\b(?:altogether|all together|in all)\\b",
+   "左句型": "altogether／in all／all together",
+   "右句型": "in total",
+   "左": "altogether／in all／all together",
+   "右英": "in total",
+   "槽位": [],
+   "出處": "train-0：How many clips did Natalia sell altogether in April and May?",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 210,
+    "取樣": 30,
+    "原對": 9,
+    "原拒": 21,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-6471', '31→9')）"
+   ],
+   "反例": [
+    "Tom put the toys all in one box."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Ann has {b} apples. How many apples do they have altogether?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-a-total-of",
+   "型": "片語",
+   "原": "a total of",
+   "降": "",
+   "領域": "數學應用題",
+   "條件": "a total of N → N",
+   "模式": "\\ba total of\\s+",
+   "左句型": "a total of",
+   "右句型": "",
+   "左": "a total of",
+   "右英": "",
+   "槽位": [],
+   "出處": "train-28：If there are a total of 20 gnomes on the street, how many gnomes does the fifth house have?",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 164,
+    "取樣": 30,
+    "原對": 4,
+    "原拒": 25,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 3 題（例 ('train-940', '拒')）"
+   ],
+   "反例": [
+    "The total of the bill was fine."
+   ],
+   "卡": {
+    "模板": "Tom has a total of {a} apples. Tom buys {b} more apples. How many apples does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-contain→have",
+   "型": "動詞",
+   "原": "contain",
+   "降": "have",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "contain",
+   "右句型": "have",
+   "左": "contain",
+   "右英": "have",
+   "槽位": [],
+   "出處": "train-216：After 4 years, the bank was opened and it contained $450 in change.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 108,
+    "取樣": 30,
+    "原對": 5,
+    "原拒": 24,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-762', '拒')）"
+   ],
+   "反例": [
+    "The contain of 5 items was fine.",
+    "All the contains the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Ann has {a} marbles. Tom {V} {b} marbles. How many marbles do Ann and Tom have in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": true,
+    "形": [
+     "contains",
+     "contained",
+     "contained",
+     "containing"
+    ]
+   }
+  },
+  {
+   "id": "動-earn→get",
+   "型": "動詞",
+   "原": "earn",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "earn",
+   "右句型": "get",
+   "左": "earn",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-1：Weng earns $12 an hour for babysitting.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 104,
+    "取樣": 30,
+    "原對": 4,
+    "原拒": 26,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The earn of 5 items was fine.",
+    "All the earns the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "earns",
+     "earned",
+     "earned",
+     "earning"
+    ]
+   }
+  },
+  {
+   "id": "片-for-every",
+   "型": "片語",
+   "原": "for every",
+   "降": "for each",
+   "領域": "數學應用題",
+   "條件": "for every X → for each X（後面不是數字）",
+   "模式": "\\bfor every\\b(?! (?:\\d|other|few|one|two|three|four|five|six|seven|eight|nine|ten)\\b)",
+   "左句型": "for every",
+   "右句型": "for each",
+   "左": "for every",
+   "右英": "for each",
+   "槽位": [],
+   "出處": "train-40：Benson bought 12 tickets and received a 5% discount for every ticket bought that exceeds 10.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 97,
+    "取樣": 30,
+    "原對": 0,
+    "原拒": 30,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Tom earns $5 for every 2 hours."
+   ],
+   "卡": {
+    "模板": "Tom earns $5 for every hour. Tom works {a} hours. How much does Tom earn?",
+    "答式": "a*5",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-receive→get",
+   "型": "動詞",
+   "原": "receive",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "receive",
+   "右句型": "get",
+   "左": "receive",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-58：According to his survey, 2/3 of the students receive an average of $6 allowance per day while the rest gets an average of $4 a day.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 96,
+    "取樣": 30,
+    "原對": 4,
+    "原拒": 26,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The receive of 5 items was fine.",
+    "All the receives the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "receives",
+     "received",
+     "received",
+     "receiving"
+    ]
+   }
+  },
+  {
+   "id": "片-currently",
+   "型": "片語",
+   "原": "currently／presently／at present",
+   "降": "now",
+   "領域": "數學應用題",
+   "條件": "currently → now",
+   "模式": "\\b(?:currently|presently|at present|at the moment)\\b",
+   "左句型": "currently／presently／at present",
+   "右句型": "now",
+   "左": "currently／presently／at present",
+   "右英": "now",
+   "槽位": [],
+   "出處": "train-248：The magazine is currently running a promotion for $0.25 off each twice-a-month issue when signing up for the 18-month subscription.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 96,
+    "取樣": 30,
+    "原對": 7,
+    "原拒": 23,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The water current is strong."
+   ],
+   "卡": {
+    "模板": "Tom had {a} apples. Tom bought {b} more apples. How many apples does Tom currently have?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-dozen",
+   "型": "片語",
+   "原": "a dozen／N dozen",
+   "降": "",
+   "領域": "數學應用題",
+   "條件": "dozen 前面是數詞／數字 → ×12",
+   "模式": "\\b(an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\d+(?:\\.\\d+)?)\\s+dozen\\b",
+   "函式": "dozen",
+   "左句型": "a dozen／N dozen",
+   "右句型": "dozen",
+   "左": "a dozen／N dozen",
+   "右英": "dozen",
+   "槽位": [],
+   "出處": "train-170：When Katherine is two dozen years old, how old will Mel be in years?",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 78,
+    "取樣": 30,
+    "原對": 7,
+    "原拒": 23,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       3,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       5,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The dozens of people came."
+   ],
+   "卡": {
+    "模板": "Tom buys {a} dozen eggs. Tom eats {b} eggs. How many eggs does Tom have left?",
+    "答式": "a*12-b",
+    "數字組": [
+     [
+      3,
+      5
+     ],
+     [
+      5,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-find→get",
+   "型": "動詞",
+   "原": "find",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "find",
+   "右句型": "get",
+   "左": "find",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-102：Ellie has found an old bicycle in a field and thinks it just needs some oil to work well again.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 66,
+    "取樣": 30,
+    "原對": 3,
+    "原拒": 27,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-1883', '拒')）"
+   ],
+   "反例": [
+    "The find of 5 items was fine.",
+    "All the finds the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "finds",
+     "found",
+     "found",
+     "finding"
+    ]
+   }
+  },
+  {
+   "id": "動-order→buy",
+   "型": "動詞",
+   "原": "order",
+   "降": "buy",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "order",
+   "右句型": "buy",
+   "左": "order",
+   "右英": "buy",
+   "槽位": [],
+   "出處": "train-93：He orders 1000 pounds of beef for $8 per pound.",
+   "狀態": "可用",
+   "救題": 1,
+   "驗證": {
+    "題數": 64,
+    "取樣": 30,
+    "原對": 7,
+    "原拒": 23,
+    "原錯": 0,
+    "救題題號": [
+     "train-3854"
+    ],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The order of 5 items was fine.",
+    "All the orders the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "orders",
+     "ordered",
+     "ordered",
+     "ordering"
+    ]
+   }
+  },
+  {
+   "id": "動-own→have",
+   "型": "動詞",
+   "原": "own",
+   "降": "have",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "own",
+   "右句型": "have",
+   "左": "own",
+   "右英": "have",
+   "槽位": [],
+   "出處": "train-129：Dan owns an ice cream shop and every sixth customer gets a free ice cream cone.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 61,
+    "取樣": 30,
+    "原對": 6,
+    "原拒": 24,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The own of 5 items was fine.",
+    "All the owns the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Ann has {a} marbles. Tom {V} {b} marbles. How many marbles do Ann and Tom have in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": true,
+    "形": [
+     "owns",
+     "owned",
+     "owned",
+     "owning"
+    ]
+   }
+  },
+  {
+   "id": "動-collect→get",
+   "型": "動詞",
+   "原": "collect",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "collect",
+   "右句型": "get",
+   "左": "collect",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-26：He collects 2 liters of seawater in an old bucket.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 58,
+    "取樣": 30,
+    "原對": 4,
+    "原拒": 26,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The collect of 5 items was fine.",
+    "All the collects the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "collects",
+     "collected",
+     "collected",
+     "collecting"
+    ]
+   }
+  },
+  {
+   "id": "動-pick→get",
+   "型": "動詞",
+   "原": "pick",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "pick",
+   "右句型": "get",
+   "左": "pick",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-249：Caleb picked a handful of dandelion puffs.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 58,
+    "取樣": 30,
+    "原對": 2,
+    "原拒": 27,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The pick of 5 items was fine.",
+    "All the picks the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "picks",
+     "picked",
+     "picked",
+     "picking"
+    ]
+   }
+  },
+  {
+   "id": "動-drink→eat",
+   "型": "動詞",
+   "原": "drink",
+   "降": "eat",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "drink",
+   "右句型": "eat",
+   "左": "drink",
+   "右英": "eat",
+   "槽位": [],
+   "出處": "train-38：She knows her mom drinks an 8-ounce cup of tea and uses one ounce of tea.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 56,
+    "取樣": 30,
+    "原對": 4,
+    "原拒": 26,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The drink of 5 items was fine.",
+    "All the drinks the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "drinks",
+     "drank",
+     "drunk",
+     "drinking"
+    ]
+   }
+  },
+  {
+   "id": "動-score→get",
+   "型": "動詞",
+   "原": "score",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "score",
+   "右句型": "get",
+   "左": "score",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-497：For his last week, in the first game he scored 30 points and in the second game he scored 28 points.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 55,
+    "取樣": 30,
+    "原對": 2,
+    "原拒": 28,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The score of 5 items was fine.",
+    "All the scores the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "scores",
+     "scored",
+     "scored",
+     "scoring"
+    ]
+   }
+  },
+  {
+   "id": "片-initially",
+   "型": "片語",
+   "原": "initially／originally",
+   "降": "at first",
+   "領域": "數學應用題",
+   "條件": "initially／originally → at first",
+   "模式": "\\b(?:initially|originally)\\b",
+   "左句型": "initially／originally",
+   "右句型": "at first",
+   "左": "initially／originally",
+   "右英": "at first",
+   "槽位": [],
+   "出處": "train-249：How many dandelion puffs did each friend receive if he originally picked 40 dandelion puffs?",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 55,
+    "取樣": 30,
+    "原對": 0,
+    "原拒": 30,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The original plan was good."
+   ],
+   "卡": {
+    "模板": "Tom initially had {a} apples. Tom bought {b} more apples. How many apples does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-combined",
+   "型": "片語",
+   "原": "combined（句尾）",
+   "降": "in total",
+   "領域": "數學應用題",
+   "條件": "句尾／逗號前的 combined → in total",
+   "模式": "\\bcombined(?=\\s*[?.,])",
+   "左句型": "combined（句尾）",
+   "右句型": "in total",
+   "左": "combined（句尾）",
+   "右英": "in total",
+   "槽位": [],
+   "出處": "train-114：Ed has 2 dogs, 3 cats and twice as many fish as cats and dogs combined.",
+   "狀態": "待人修",
+   "救題": 1,
+   "驗證": {
+    "題數": 53,
+    "取樣": 30,
+    "原對": 3,
+    "原拒": 25,
+    "原錯": 2,
+    "救題題號": [
+     "train-150"
+    ],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-6554', '10→25')）"
+   ],
+   "反例": [
+    "Tom combined the flour and the eggs."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Ann has {b} apples. How many apples do they have combined?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-kids",
+   "型": "片語",
+   "原": "kids",
+   "降": "children",
+   "領域": "數學應用題",
+   "條件": "kids → children",
+   "模式": "\\bkids\\b",
+   "左句型": "kids",
+   "右句型": "children",
+   "左": "kids",
+   "右英": "children",
+   "槽位": [],
+   "出處": "train-140：She denied 20% of the 120 kids from Riverside High, 70% of the 90 kids from West Side High, and half the 50 kids from Mountaintop High.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 49,
+    "取樣": 30,
+    "原對": 4,
+    "原拒": 26,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       30,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       24,
+       6
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Tom kidded around."
+   ],
+   "卡": {
+    "模板": "There are {a} kids in a room. {b} kids leave. How many kids are left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      30,
+      5
+     ],
+     [
+      24,
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-pair-of",
+   "型": "片語",
+   "原": "a pair of",
+   "降": "2",
+   "領域": "數學應用題",
+   "條件": "a pair of → 2（風險：a pair of shoes 常是 1 雙；靠驗證決定）",
+   "模式": "\\ba pair of\\b",
+   "左句型": "a pair of",
+   "右句型": "2",
+   "左": "a pair of",
+   "右英": "2",
+   "槽位": [],
+   "出處": "train-8：She also purchased a pair of shoes, but lost the receipt for them.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 44,
+    "取樣": 30,
+    "原對": 6,
+    "原拒": 24,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": false
+   },
+   "原因": [
+    "原本答對的題替換後變了 5 題（例 ('train-1398', '拒')）",
+    "反例被誤改：Tom bought a pair of shoes for $30. → Tom bought 2 shoes for $30."
+   ],
+   "反例": [
+    "Tom bought a pair of shoes for $30."
+   ],
+   "卡": {
+    "模板": "Tom has {a} socks. Tom buys a pair of socks. How many socks does Tom have now?",
+    "答式": "a+2",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-catch→get",
+   "型": "動詞",
+   "原": "catch",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "catch",
+   "右句型": "get",
+   "左": "catch",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-185：Caleb caught 2 trouts and his dad caught three times as much as Caleb.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 41,
+    "取樣": 30,
+    "原對": 4,
+    "原拒": 25,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The catch of 5 items was fine.",
+    "All the catches the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "catches",
+     "caught",
+     "caught",
+     "catching"
+    ]
+   }
+  },
+  {
+   "id": "動-produce→make",
+   "型": "動詞",
+   "原": "produce",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "produce",
+   "右句型": "make",
+   "左": "produce",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-76：A garden produced 237 potatoes, 60 fewer cucumbers and twice as many peppers than the cucumbers.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 40,
+    "取樣": 30,
+    "原對": 3,
+    "原拒": 27,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The produce of 5 items was fine.",
+    "All the produces the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "produces",
+     "produced",
+     "produced",
+     "producing"
+    ]
+   }
+  },
+  {
+   "id": "動-bake→make",
+   "型": "動詞",
+   "原": "bake",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "bake",
+   "右句型": "make",
+   "左": "bake",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-378：In a day, she can bake an average of twenty cupcakes, ten packets of cookies, and twenty packets of biscuits.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 40,
+    "取樣": 30,
+    "原對": 5,
+    "原拒": 24,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The bake of 5 items was fine.",
+    "All the bakes the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "bakes",
+     "baked",
+     "baked",
+     "baking"
+    ]
+   }
+  },
+  {
+   "id": "動-build→make",
+   "型": "動詞",
+   "原": "build",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "build",
+   "右句型": "make",
+   "左": "build",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-260：How long are the shadows from the building 6 hours past noon in inches?",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 37,
+    "取樣": 30,
+    "原對": 2,
+    "原拒": 27,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The build of 5 items was fine.",
+    "All the builds the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "builds",
+     "built",
+     "built",
+     "building"
+    ]
+   }
+  },
+  {
+   "id": "動-offer→give",
+   "型": "動詞",
+   "原": "offer",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "offer",
+   "右句型": "give",
+   "左": "offer",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-123：A bulk warehouse is offering 48 cans of sparkling water for $12.00 a case.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 36,
+    "取樣": 30,
+    "原對": 2,
+    "原拒": 28,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The offer of 5 items was fine.",
+    "All the offers the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "offers",
+     "offered",
+     "offered",
+     "offering"
+    ]
+   }
+  },
+  {
+   "id": "動-win→get",
+   "型": "動詞",
+   "原": "win",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "win",
+   "右句型": "get",
+   "左": "win",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-148：Winwin won $50 in a lottery.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 33,
+    "取樣": 30,
+    "原對": 5,
+    "原拒": 25,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The win of 5 items was fine.",
+    "All the wins the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "wins",
+     "won",
+     "won",
+     "winning"
+    ]
+   }
+  },
+  {
+   "id": "片-left-over",
+   "型": "片語",
+   "原": "left over",
+   "降": "left",
+   "領域": "數學應用題",
+   "條件": "left over → left",
+   "模式": "\\bleft over\\b",
+   "左句型": "left over",
+   "右句型": "left",
+   "左": "left over",
+   "右英": "left",
+   "槽位": [],
+   "出處": "train-120：How much money will she have left over after she buys her bike?",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 31,
+    "取樣": 30,
+    "原對": 7,
+    "原拒": 23,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Tom walked over to the left."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Tom eats {b} apples. How many apples are left over?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-sells-for",
+   "型": "片語",
+   "原": "sells for $N",
+   "降": "{1} ",
+   "領域": "數學應用題",
+   "條件": "X sells for $N → X costs $N（He sells it for $5 不動）",
+   "模式": "\\b(sells|sell|sold) for (?=\\$)",
+   "映射組": {
+    "1": {
+     "sells": "costs",
+     "sell": "cost",
+     "sold": "cost"
+    }
+   },
+   "左句型": "sells for $N",
+   "右句型": "{1} ",
+   "左": "sells for $N",
+   "右英": "{1} ",
+   "槽位": [
+    "1"
+   ],
+   "出處": "train-316：The selling price of a bicycle that had sold for $220 last year was increased by 15%.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 31,
+    "取樣": 30,
+    "原對": 3,
+    "原拒": 27,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-3036', '拒')）"
+   ],
+   "反例": [
+    "Tom sells it for $5."
+   ],
+   "卡": {
+    "模板": "Each pen sells for $3. Tom buys {a} pens. How much does Tom pay?",
+    "答式": "a*3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-purchase→buy",
+   "型": "動詞",
+   "原": "purchase",
+   "降": "buy",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "purchase",
+   "右句型": "buy",
+   "左": "purchase",
+   "右英": "buy",
+   "槽位": [],
+   "出處": "train-80：Jennifer purchased 40 cans of milk at the store before meeting her classmate Mark, who was also buying milk.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 29,
+    "取樣": 29,
+    "原對": 3,
+    "原拒": 26,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The purchase of 5 items was fine.",
+    "All the purchases the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "purchases",
+     "purchased",
+     "purchased",
+     "purchasing"
+    ]
+   }
+  },
+  {
+   "id": "動-write→make",
+   "型": "動詞",
+   "原": "write",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "write",
+   "右句型": "make",
+   "左": "write",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-4：James writes a 3-page letter to 2 different friends twice a week.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 29,
+    "取樣": 29,
+    "原對": 3,
+    "原拒": 25,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The write of 5 items was fine.",
+    "All the writes the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "writes",
+     "wrote",
+     "written",
+     "writing"
+    ]
+   }
+  },
+  {
+   "id": "動-carry→have",
+   "型": "動詞",
+   "原": "carry",
+   "降": "have",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "carry",
+   "右句型": "have",
+   "左": "carry",
+   "右英": "have",
+   "槽位": [],
+   "出處": "train-512：Elysse can carry 3 bags of groceries into her home with each trip from the car.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 29,
+    "取樣": 29,
+    "原對": 5,
+    "原拒": 24,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-787', '拒')）"
+   ],
+   "反例": [
+    "The carry of 5 items was fine.",
+    "All the carries the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Ann has {a} marbles. Tom {V} {b} marbles. How many marbles do Ann and Tom have in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": true,
+    "形": [
+     "carries",
+     "carried",
+     "carried",
+     "carrying"
+    ]
+   }
+  },
+  {
+   "id": "片-thrice",
+   "型": "片語",
+   "原": "thrice",
+   "降": "3 times",
+   "領域": "數學應用題",
+   "條件": "thrice → 3 times",
+   "模式": "\\bthrice\\b",
+   "左句型": "thrice",
+   "右句型": "3 times",
+   "左": "thrice",
+   "右英": "3 times",
+   "槽位": [],
+   "出處": "train-702：She then went to another shop and spent thrice as much as she spent on a shirt.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 28,
+    "取樣": 28,
+    "原對": 8,
+    "原拒": 20,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Ann has 3 times 5 apples."
+   ],
+   "卡": {
+    "模板": "Ann has {a} apples. Tom has thrice as many apples as Ann. How many apples does Tom have?",
+    "答式": "a*3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-drop→lose",
+   "型": "動詞",
+   "原": "drop",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "drop",
+   "右句型": "lose",
+   "左": "drop",
+   "右英": "lose",
+   "槽位": [],
+   "出處": "train-358：He takes out 12 marbles to play a game with, but he accidentally drops them and 1/2 the marbles get lost.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 25,
+    "取樣": 25,
+    "原對": 2,
+    "原拒": 23,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The drop of 5 items was fine.",
+    "All the drops the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "drops",
+     "dropped",
+     "dropped",
+     "dropping"
+    ]
+   }
+  },
+  {
+   "id": "動-donate→give",
+   "型": "動詞",
+   "原": "donate",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "donate",
+   "右句型": "give",
+   "左": "donate",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-560：The local bookstore donated 48 boxes of erasers.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 24,
+    "取樣": 24,
+    "原對": 3,
+    "原拒": 21,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-2725', '拒')）"
+   ],
+   "反例": [
+    "The donate of 5 items was fine.",
+    "All the donates the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "donates",
+     "donated",
+     "donated",
+     "donating"
+    ]
+   }
+  },
+  {
+   "id": "動-paint→make",
+   "型": "動詞",
+   "原": "paint",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "paint",
+   "右句型": "make",
+   "左": "paint",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-346：Lucille is painting her room.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 22,
+    "取樣": 22,
+    "原對": 4,
+    "原拒": 18,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 2 題（例 ('train-640', '拒')）"
+   ],
+   "反例": [
+    "The paint of 5 items was fine.",
+    "All the paints the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "paints",
+     "painted",
+     "painted",
+     "painting"
+    ]
+   }
+  },
+  {
+   "id": "片-priced-at",
+   "型": "片語",
+   "原": "is priced at／is worth／is sold for",
+   "降": "{1}",
+   "領域": "數學應用題",
+   "條件": "is priced at $N → costs $N",
+   "模式": "\\b(is|are|was|were) (?:priced at|sold for|worth)(?= \\$)",
+   "映射組": {
+    "1": {
+     "is": "costs",
+     "are": "cost",
+     "was": "cost",
+     "were": "cost"
+    }
+   },
+   "左句型": "is priced at／is worth／is sold for",
+   "右句型": "{1}",
+   "左": "is priced at／is worth／is sold for",
+   "右英": "{1}",
+   "槽位": [
+    "1"
+   ],
+   "出處": "train-334：The heavy cream is sold for $4.00 for a 4 cup container.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 21,
+    "取樣": 21,
+    "原對": 1,
+    "原拒": 20,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The pen is worth keeping."
+   ],
+   "卡": {
+    "模板": "Each pen is priced at $3. Tom buys {a} pens. How much does Tom pay?",
+    "答式": "a*3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-scale-words",
+   "型": "片語",
+   "原": "N hundred／thousand／million",
+   "降": "",
+   "領域": "數學應用題",
+   "條件": "N hundred／thousand／million → 數字",
+   "模式": "\\b(an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\d+(?:\\.\\d+)?)\\s+(hundred|thousand|million)\\b",
+   "函式": "scale",
+   "左句型": "N hundred／thousand／million",
+   "右句型": "scale",
+   "左": "N hundred／thousand／million",
+   "右英": "scale",
+   "槽位": [],
+   "出處": "train-10：Over three hundred years, it has consumed 847 people.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 21,
+    "取樣": 21,
+    "原對": 5,
+    "原拒": 16,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       3,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       5,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-3031', '拒')）"
+   ],
+   "反例": [
+    "Tom has a hundredth place."
+   ],
+   "卡": {
+    "模板": "Tom has {a} hundred marbles. Tom loses {b} marbles. How many marbles does Tom have left?",
+    "答式": "a*100-b",
+    "數字組": [
+     [
+      3,
+      5
+     ],
+     [
+      5,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-grow→make",
+   "型": "動詞",
+   "原": "grow",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "grow",
+   "右句型": "make",
+   "左": "grow",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-304：Farmer Bob grows 3 acres of corn, 9 acres of cotton, and 12 acres of beans.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 20,
+    "取樣": 20,
+    "原對": 3,
+    "原拒": 17,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 2 題（例 ('train-483', '拒')）"
+   ],
+   "反例": [
+    "The grow of 5 items was fine.",
+    "All the grows the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "grows",
+     "grew",
+     "grown",
+     "growing"
+    ]
+   }
+  },
+  {
+   "id": "動-require→need",
+   "型": "動詞",
+   "原": "require",
+   "降": "need",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "require",
+   "右句型": "need",
+   "左": "require",
+   "右英": "need",
+   "槽位": [],
+   "出處": "train-935：If one loaf of bread requires 200g of flour, how many loaves can Jim bake?",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 19,
+    "取樣": 19,
+    "原對": 4,
+    "原拒": 14,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": false,
+      "基準會": false
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": false,
+      "基準會": false
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-3442', '拒')）"
+   ],
+   "反例": [
+    "The require of 5 items was fine.",
+    "All the requires the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "requires",
+     "required",
+     "required",
+     "requiring"
+    ]
+   }
+  },
+  {
+   "id": "動-hire→get",
+   "型": "動詞",
+   "原": "hire",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "hire",
+   "右句型": "get",
+   "左": "hire",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-310：Janet hires six employees.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 18,
+    "取樣": 18,
+    "原對": 1,
+    "原拒": 16,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The hire of 5 items was fine.",
+    "All the hires the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "hires",
+     "hired",
+     "hired",
+     "hiring"
+    ]
+   }
+  },
+  {
+   "id": "動-raise→get",
+   "型": "動詞",
+   "原": "raise",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "raise",
+   "右句型": "get",
+   "左": "raise",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-568：John pays for half the cost of raising a child.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 18,
+    "取樣": 18,
+    "原對": 0,
+    "原拒": 18,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The raise of 5 items was fine.",
+    "All the raises the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "raises",
+     "raised",
+     "raised",
+     "raising"
+    ]
+   }
+  },
+  {
+   "id": "動-throw→give_away",
+   "型": "動詞",
+   "原": "throw",
+   "降": "give away",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "throw",
+   "右句型": "give away",
+   "左": "throw",
+   "右英": "give away",
+   "槽位": [],
+   "出處": "train-678：Belinda can throw a ball at a speed of 20 feet/second.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 18,
+    "取樣": 18,
+    "原對": 2,
+    "原拒": 15,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 2 題（例 ('train-1019', '拒')）"
+   ],
+   "反例": [
+    "The throw of 5 items was fine.",
+    "All the throws the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "throws",
+     "threw",
+     "thrown",
+     "throwing"
+    ]
+   }
+  },
+  {
+   "id": "動-consume→eat",
+   "型": "動詞",
+   "原": "consume",
+   "降": "eat",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "consume",
+   "右句型": "eat",
+   "左": "consume",
+   "右英": "eat",
+   "槽位": [],
+   "出處": "train-10：Over three hundred years, it has consumed 847 people.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 18,
+    "取樣": 18,
+    "原對": 3,
+    "原拒": 14,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-3461', '2→3')）"
+   ],
+   "反例": [
+    "The consume of 5 items was fine.",
+    "All the consumes the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "consumes",
+     "consumed",
+     "consumed",
+     "consuming"
+    ]
+   }
+  },
+  {
+   "id": "動-consume→use",
+   "型": "動詞",
+   "原": "consume",
+   "降": "use",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "consume",
+   "右句型": "use",
+   "左": "consume",
+   "右英": "use",
+   "槽位": [],
+   "出處": "train-10：Over three hundred years, it has consumed 847 people.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 18,
+    "取樣": 18,
+    "原對": 3,
+    "原拒": 14,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-3461', '2→3')）"
+   ],
+   "反例": [
+    "The consume of 5 items was fine.",
+    "All the consumes the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "consumes",
+     "consumed",
+     "consumed",
+     "consuming"
+    ]
+   }
+  },
+  {
+   "id": "動-create→make",
+   "型": "動詞",
+   "原": "create",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "create",
+   "右句型": "make",
+   "左": "create",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-7：Ken created a care package to send to his brother, who was away at boarding school.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 17,
+    "取樣": 17,
+    "原對": 5,
+    "原拒": 12,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The create of 5 items was fine.",
+    "All the creates the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "creates",
+     "created",
+     "created",
+     "creating"
+    ]
+   }
+  },
+  {
+   "id": "片-once-a",
+   "型": "片語",
+   "原": "once a week",
+   "降": "1 time \\1 ",
+   "領域": "數學應用題",
+   "條件": "once a week → 1 time a week",
+   "模式": "\\bonce (a|per|each|every) ",
+   "左句型": "once a week",
+   "右句型": "1 time \\1 ",
+   "左": "once a week",
+   "右英": "1 time \\1 ",
+   "槽位": [
+    "1"
+   ],
+   "出處": "train-10：A deep-sea monster rises from the waters once every hundred years to feast on a ship and sate its hunger.",
+   "狀態": "待人修",
+   "救題": 1,
+   "驗證": {
+    "題數": 17,
+    "取樣": 17,
+    "原對": 1,
+    "原拒": 16,
+    "原錯": 0,
+    "救題題號": [
+     "train-3701"
+    ],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       4,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       6,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": false
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-1681', '拒')）",
+    "反例被誤改：Tom was once a student. → Tom was 1 time a student."
+   ],
+   "反例": [
+    "Tom was once a student."
+   ],
+   "卡": {
+    "模板": "Tom runs once a week. How many times does Tom run in {a} weeks?",
+    "答式": "a",
+    "數字組": [
+     [
+      4,
+      0
+     ],
+     [
+      6,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-harvest→get",
+   "型": "動詞",
+   "原": "harvest",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "harvest",
+   "右句型": "get",
+   "左": "harvest",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-404：A hay farmer harvested 560 bales of hay from 5 acres of grass per month last year.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 16,
+    "取樣": 16,
+    "原對": 3,
+    "原拒": 12,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-1813', '拒')）"
+   ],
+   "反例": [
+    "The harvest of 5 items was fine.",
+    "All the harvests the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "harvests",
+     "harvested",
+     "harvested",
+     "harvesting"
+    ]
+   }
+  },
+  {
+   "id": "動-send→give",
+   "型": "動詞",
+   "原": "send",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "send",
+   "右句型": "give",
+   "左": "send",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-151：Keiko sent 111 text messages last week.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 16,
+    "取樣": 16,
+    "原對": 2,
+    "原拒": 13,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-3463', '拒')）"
+   ],
+   "反例": [
+    "The send of 5 items was fine.",
+    "All the sends the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "sends",
+     "sent",
+     "sent",
+     "sending"
+    ]
+   }
+  },
+  {
+   "id": "片-double-the",
+   "型": "片語",
+   "原": "double the number of",
+   "降": "2 times the \\1 of",
+   "領域": "數學應用題",
+   "條件": "double the number/amount of → 2 times the …",
+   "模式": "\\bdouble the (number|amount) of\\b",
+   "左句型": "double the number of",
+   "右句型": "2 times the \\1 of",
+   "左": "double the number of",
+   "右英": "2 times the \\1 of",
+   "槽位": [
+    "1"
+   ],
+   "出處": "train-43：Experts predicted that each following earthquake would have double the number of collapsing buildings as the previous one, since each one would make the foundations less stable.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 16,
+    "取樣": 16,
+    "原對": 0,
+    "原拒": 15,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Ann had to double check the number of apples."
+   ],
+   "卡": {
+    "模板": "Ann has {a} apples. Tom has double the number of apples Ann has. How many apples does Tom have?",
+    "答式": "a*2",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-have-remaining",
+   "型": "片語",
+   "原": "have remaining",
+   "降": "\\1 left",
+   "領域": "數學應用題",
+   "條件": "have remaining → have left",
+   "模式": "\\b(have|has|had) remaining\\b",
+   "左句型": "have remaining",
+   "右句型": "\\1 left",
+   "左": "have remaining",
+   "右英": "\\1 left",
+   "槽位": [
+    "1"
+   ],
+   "出處": "train-549：If after a month 40% of the chairs are damaged and have to be disposed of, calculate the total number of legs of furniture Kenzo has remaining in his company.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 16,
+    "取樣": 16,
+    "原對": 1,
+    "原拒": 15,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The remaining apples were red."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Tom eats {b} apples. How many apples does Tom have remaining?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-automobiles",
+   "型": "片語",
+   "原": "automobiles／vehicles",
+   "降": "cars",
+   "領域": "數學應用題",
+   "條件": "automobiles／vehicles → cars",
+   "模式": "\\b(?:automobiles|vehicles)\\b",
+   "左句型": "automobiles／vehicles",
+   "右句型": "cars",
+   "左": "automobiles／vehicles",
+   "右英": "cars",
+   "槽位": [],
+   "出處": "train-328：A third of the vehicles are motorcycles, and a quarter of the cars have a spare tire included.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 15,
+    "取樣": 15,
+    "原對": 1,
+    "原拒": 14,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       30,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       24,
+       6
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The automobile industry is large."
+   ],
+   "卡": {
+    "模板": "There are {a} automobiles in a lot. {b} automobiles leave. How many automobiles are left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      30,
+      5
+     ],
+     [
+      24,
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-are-remaining",
+   "型": "片語",
+   "原": "is/are remaining",
+   "降": "\\1 left",
+   "領域": "數學應用題",
+   "條件": "be remaining → be left",
+   "模式": "\\b(is|are|was|were) remaining\\b",
+   "左句型": "is/are remaining",
+   "右句型": "\\1 left",
+   "左": "is/are remaining",
+   "右英": "\\1 left",
+   "槽位": [
+    "1"
+   ],
+   "出處": "train-307：If Rick has already eaten 5 servings of cheese, how many calories are remaining in the block?",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 13,
+    "取樣": 13,
+    "原對": 1,
+    "原拒": 12,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The remaining apples were red."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Tom eats {b} apples. How many apples are remaining?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-half-an-hour",
+   "型": "片語",
+   "原": "half an hour",
+   "降": "30 minutes",
+   "領域": "數學應用題",
+   "條件": "half an hour → 30 minutes",
+   "模式": "\\bhalf an hour\\b",
+   "左句型": "half an hour",
+   "右句型": "30 minutes",
+   "左": "half an hour",
+   "右英": "30 minutes",
+   "槽位": [],
+   "出處": "train-141：Larry spends half an hour twice a day walking and playing with his dog.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 12,
+    "取樣": 12,
+    "原對": 0,
+    "原拒": 12,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       4,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       6,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Tom waited an hour."
+   ],
+   "卡": {
+    "模板": "Tom reads for half an hour each day for {a} days. How many minutes does Tom read?",
+    "答式": "a*30",
+    "數字組": [
+     [
+      4,
+      0
+     ],
+     [
+      6,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-break→lose",
+   "型": "動詞",
+   "原": "break",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "break",
+   "右句型": "lose",
+   "左": "break",
+   "右英": "lose",
+   "槽位": [],
+   "出處": "train-1157：How many more pairs of underwear can he add to the wash and not break the rule?",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 11,
+    "取樣": 11,
+    "原對": 2,
+    "原拒": 9,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-1965', '拒')）"
+   ],
+   "反例": [
+    "The break of 5 items was fine.",
+    "All the breaks the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "breaks",
+     "broke",
+     "broken",
+     "breaking"
+    ]
+   }
+  },
+  {
+   "id": "動-deliver→give",
+   "型": "動詞",
+   "原": "deliver",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "deliver",
+   "右句型": "give",
+   "左": "deliver",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-144：The following morning, the first butcher delivered 10 packages.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 11,
+    "取樣": 11,
+    "原對": 1,
+    "原拒": 10,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The deliver of 5 items was fine.",
+    "All the delivers the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "delivers",
+     "delivered",
+     "delivered",
+     "delivering"
+    ]
+   }
+  },
+  {
+   "id": "動-type→make",
+   "型": "動詞",
+   "原": "type",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "type",
+   "右句型": "make",
+   "左": "type",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-103：Janice can type 6 sentences per minute.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 11,
+    "取樣": 11,
+    "原對": 3,
+    "原拒": 8,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The type of 5 items was fine.",
+    "All the types the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "types",
+     "typed",
+     "typed",
+     "typing"
+    ]
+   }
+  },
+  {
+   "id": "片-end-up-with",
+   "型": "片語",
+   "原": "ends up with",
+   "降": "{1}",
+   "領域": "數學應用題",
+   "條件": "ends up with → has",
+   "模式": "\\b(ends?|ended) up with\\b",
+   "映射組": {
+    "1": {
+     "ends": "has",
+     "end": "have",
+     "ended": "had"
+    }
+   },
+   "左句型": "ends up with",
+   "右句型": "{1}",
+   "左": "ends up with",
+   "右英": "{1}",
+   "槽位": [
+    "1"
+   ],
+   "出處": "train-113：How many marbles does Baez end up with?",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 11,
+    "取樣": 11,
+    "原對": 1,
+    "原拒": 10,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-3043', '拒')）"
+   ],
+   "反例": [
+    "The road ends up on the hill."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Tom buys {b} more apples. How many apples does Tom end up with?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-grab→get",
+   "型": "動詞",
+   "原": "grab",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "grab",
+   "右句型": "get",
+   "左": "grab",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-1293：Irene grabs 5 shirts from the $17 rack.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 9,
+    "取樣": 9,
+    "原對": 3,
+    "原拒": 6,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The grab of 5 items was fine.",
+    "All the grabs the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "grabs",
+     "grabbed",
+     "grabbed",
+     "grabbing"
+    ]
+   }
+  },
+  {
+   "id": "動-draw→make",
+   "型": "動詞",
+   "原": "draw",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "draw",
+   "右句型": "make",
+   "左": "draw",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-533：Each child drew two jelly beans out of the bag.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 9,
+    "取樣": 9,
+    "原對": 1,
+    "原拒": 8,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The draw of 5 items was fine.",
+    "All the draws the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "draws",
+     "drew",
+     "drawn",
+     "drawing"
+    ]
+   }
+  },
+  {
+   "id": "片-spends-half-of-that",
+   "型": "片語",
+   "原": "spends half of that on X",
+   "降": "{1} {2} of the money for",
+   "領域": "數學應用題",
+   "條件": "spends half of that on X → uses half of the money for X（ 例）",
+   "模式": "\\b(spends?|spent) (half|a third|a quarter|\\d+/\\d+|one[- ]half|one[- ]third|one[- ]fourth|one[- ]quarter) of (?:that|it|this|his money|her money|the rest|the remainder) on\\b",
+   "映射組": {
+    "1": {
+     "spends": "uses",
+     "spend": "use",
+     "spent": "used"
+    }
+   },
+   "左句型": "spends half of that on X",
+   "右句型": "{1} {2} of the money for",
+   "左": "spends half of that on X",
+   "右英": "{1} {2} of the money for",
+   "槽位": [
+    "1",
+    "2"
+   ],
+   "出處": "train-180：He spends half of that on his textbooks, and he spends a quarter of what is left on his school supplies.",
+   "狀態": "可用",
+   "救題": 1,
+   "驗證": {
+    "題數": 9,
+    "取樣": 9,
+    "原對": 5,
+    "原拒": 4,
+    "原錯": 0,
+    "救題題號": [
+     "train-180"
+    ],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       20,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       50,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Tom spends half of the day on homework."
+   ],
+   "卡": {
+    "模板": "Tom has ${a}. Tom spends half of that on food. How much money does Tom have left?",
+    "答式": "a/2",
+    "數字組": [
+     [
+      20,
+      0
+     ],
+     [
+      50,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-borrow→get",
+   "型": "動詞",
+   "原": "borrow",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "borrow",
+   "右句型": "get",
+   "左": "borrow",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-89：He borrows an average of 40 books every day.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 8,
+    "取樣": 8,
+    "原對": 1,
+    "原拒": 7,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The borrow of 5 items was fine.",
+    "All the borrows the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "borrows",
+     "borrowed",
+     "borrowed",
+     "borrowing"
+    ]
+   }
+  },
+  {
+   "id": "動-prepare→make",
+   "型": "動詞",
+   "原": "prepare",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "prepare",
+   "右句型": "make",
+   "左": "prepare",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-842：Antonio is preparing a meal of spaghetti and meatballs for his family.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 8,
+    "取樣": 8,
+    "原對": 0,
+    "原拒": 7,
+    "原錯": 1,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The prepare of 5 items was fine.",
+    "All the prepares the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "prepares",
+     "prepared",
+     "prepared",
+     "preparing"
+    ]
+   }
+  },
+  {
+   "id": "動-yield→make",
+   "型": "動詞",
+   "原": "yield",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "yield",
+   "右句型": "make",
+   "左": "yield",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-904：Each key lime yields 1 tablespoon of juice.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 8,
+    "取樣": 8,
+    "原對": 0,
+    "原拒": 8,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The yield of 5 items was fine.",
+    "All the yields the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "yields",
+     "yielded",
+     "yielded",
+     "yielding"
+    ]
+   }
+  },
+  {
+   "id": "動-invest→spend",
+   "型": "動詞",
+   "原": "invest",
+   "降": "spend",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "invest",
+   "右句型": "spend",
+   "左": "invest",
+   "右英": "spend",
+   "槽位": [],
+   "出處": "train-1342：James invests $2000 a week into his bank account.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 8,
+    "取樣": 8,
+    "原對": 1,
+    "原拒": 7,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       20,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       50,
+       8
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-1988', '拒')）"
+   ],
+   "反例": [
+    "The invest of 5 items was fine.",
+    "All the invests the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has ${a}. Tom {V} ${b}. How much money does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      20,
+      5
+     ],
+     [
+      50,
+      8
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "invests",
+     "invested",
+     "invested",
+     "investing"
+    ]
+   }
+  },
+  {
+   "id": "片-half-dozen",
+   "型": "片語",
+   "原": "half a dozen",
+   "降": "6",
+   "領域": "數學應用題",
+   "條件": "half a dozen／half dozen → 6",
+   "模式": "\\bhalf (?:a )?dozen\\b",
+   "函式": "half_dozen",
+   "左句型": "half a dozen",
+   "右句型": "6",
+   "左": "half a dozen",
+   "右英": "6",
+   "槽位": [],
+   "出處": "train-750：Jamal bought 4 half dozen colored crayons at $2 per crayon.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 8,
+    "取樣": 8,
+    "原對": 1,
+    "原拒": 7,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Tom has half of a dozen-egg carton."
+   ],
+   "卡": {
+    "模板": "Tom has {a} eggs. Tom buys half a dozen eggs. How many eggs does Tom have now?",
+    "答式": "a+6",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-gain→get",
+   "型": "動詞",
+   "原": "gain",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "gain",
+   "右句型": "get",
+   "左": "gain",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-87：How much more is it worth after gaining the weight?",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 7,
+    "取樣": 7,
+    "原對": 0,
+    "原拒": 7,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The gain of 5 items was fine.",
+    "All the gains the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "gains",
+     "gained",
+     "gained",
+     "gaining"
+    ]
+   }
+  },
+  {
+   "id": "動-contribute→give",
+   "型": "動詞",
+   "原": "contribute",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "contribute",
+   "右句型": "give",
+   "左": "contribute",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-999：Aside from that, each of her students contributed $5 each.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 7,
+    "取樣": 7,
+    "原對": 0,
+    "原拒": 7,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The contribute of 5 items was fine.",
+    "All the contributes the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "contributes",
+     "contributed",
+     "contributed",
+     "contributing"
+    ]
+   }
+  },
+  {
+   "id": "片-triple-the",
+   "型": "片語",
+   "原": "triple the number of",
+   "降": "3 times the \\1 of",
+   "領域": "數學應用題",
+   "條件": "triple the number/amount of → 3 times the …",
+   "模式": "\\btriple the (number|amount) of\\b",
+   "左句型": "triple the number of",
+   "右句型": "3 times the \\1 of",
+   "左": "triple the number of",
+   "右英": "3 times the \\1 of",
+   "槽位": [
+    "1"
+   ],
+   "出處": "train-1060：One day, she bought 12 pairs of earrings, and gave half of them to Alissa, making Alissa's total number of collections to be triple the number of earrings she was given.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 7,
+    "取樣": 7,
+    "原對": 1,
+    "原拒": 6,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Ann had to triple check the number of apples."
+   ],
+   "卡": {
+    "模板": "Ann has {a} apples. Tom has triple the number of apples Ann has. How many apples does Tom have?",
+    "答式": "a*3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-download→get",
+   "型": "動詞",
+   "原": "download",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "download",
+   "右句型": "get",
+   "左": "download",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-27：After downloading 800 files, he deleted 70% of them because they were not helpful.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 6,
+    "取樣": 6,
+    "原對": 0,
+    "原拒": 6,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The download of 5 items was fine.",
+    "All the downloads the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "downloads",
+     "downloaded",
+     "downloaded",
+     "downloading"
+    ]
+   }
+  },
+  {
+   "id": "動-discover→get",
+   "型": "動詞",
+   "原": "discover",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "discover",
+   "右句型": "get",
+   "左": "discover",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-660：Duke discovers half as many ants as Abe.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 6,
+    "取樣": 6,
+    "原對": 0,
+    "原拒": 6,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The discover of 5 items was fine.",
+    "All the discovers the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "discovers",
+     "discovered",
+     "discovered",
+     "discovering"
+    ]
+   }
+  },
+  {
+   "id": "動-provide→give",
+   "型": "動詞",
+   "原": "provide",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "provide",
+   "右句型": "give",
+   "左": "provide",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-1622：Every lemon provides 4 tablespoons of lemon juice.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 6,
+    "取樣": 6,
+    "原對": 0,
+    "原拒": 6,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The provide of 5 items was fine.",
+    "All the provides the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "provides",
+     "provided",
+     "provided",
+     "providing"
+    ]
+   }
+  },
+  {
+   "id": "動-pass→give",
+   "型": "動詞",
+   "原": "pass",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "pass",
+   "右句型": "give",
+   "左": "pass",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-107：During the week, most cars pass it on Tuesday - 25.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 6,
+    "取樣": 6,
+    "原對": 0,
+    "原拒": 6,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The pass of 5 items was fine.",
+    "All the passes the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "passes",
+     "passed",
+     "passed",
+     "passing"
+    ]
+   }
+  },
+  {
+   "id": "動-cook→make",
+   "型": "動詞",
+   "原": "cook",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "cook",
+   "右句型": "make",
+   "左": "cook",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-371：He has already cooked 40 hamburgers.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 6,
+    "取樣": 6,
+    "原對": 0,
+    "原拒": 6,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The cook of 5 items was fine.",
+    "All the cooks the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "cooks",
+     "cooked",
+     "cooked",
+     "cooking"
+    ]
+   }
+  },
+  {
+   "id": "動-sew→make",
+   "型": "動詞",
+   "原": "sew",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "sew",
+   "右句型": "make",
+   "左": "sew",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-1866：She can sew 4 stitches/minute.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 6,
+    "取樣": 6,
+    "原對": 1,
+    "原拒": 5,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The sew of 5 items was fine.",
+    "All the sews the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "sews",
+     "sewed",
+     "sewn",
+     "sewing"
+    ]
+   }
+  },
+  {
+   "id": "動-award→give",
+   "型": "動詞",
+   "原": "award",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "award",
+   "右句型": "give",
+   "左": "award",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-356：Students at Highridge High earn 2 points for each correct answer during a quiz bowl If a student correctly answers all the questions in a round, the student is awarded an additional 4 point bonus.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 4,
+    "取樣": 4,
+    "原對": 0,
+    "原拒": 4,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The award of 5 items was fine.",
+    "All the awards the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "awards",
+     "awarded",
+     "awarded",
+     "awarding"
+    ]
+   }
+  },
+  {
+   "id": "動-print→make",
+   "型": "動詞",
+   "原": "print",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "print",
+   "右句型": "make",
+   "左": "print",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-985：If he prints 42 pages, how many are neither crumpled or blurred?",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 4,
+    "取樣": 4,
+    "原對": 1,
+    "原拒": 3,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The print of 5 items was fine.",
+    "All the prints the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "prints",
+     "printed",
+     "printed",
+     "printing"
+    ]
+   }
+  },
+  {
+   "id": "片-couple-of",
+   "型": "片語",
+   "原": "a couple of",
+   "降": "2",
+   "領域": "數學應用題",
+   "條件": "a couple of → 2（後面是複數名詞）",
+   "模式": "\\ba couple of\\b",
+   "左句型": "a couple of",
+   "右句型": "2",
+   "左": "a couple of",
+   "右英": "2",
+   "槽位": [],
+   "出處": "train-144：A couple of hours later, 7 packages arrived from the second butcher.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 4,
+    "取樣": 4,
+    "原對": 1,
+    "原拒": 3,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "原本答對的題替換後變了 1 題（例 ('train-144', '拒')）"
+   ],
+   "反例": [
+    "The couple of them got married."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom buys a couple of marbles. How many marbles does Tom have now?",
+    "答式": "a+2",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-obtain→get",
+   "型": "動詞",
+   "原": "obtain",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "obtain",
+   "右句型": "get",
+   "左": "obtain",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-1077：Louie obtained 80% on a math quiz.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 3,
+    "取樣": 3,
+    "原對": 1,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The obtain of 5 items was fine.",
+    "All the obtains the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "obtains",
+     "obtained",
+     "obtained",
+     "obtaining"
+    ]
+   }
+  },
+  {
+   "id": "動-gather→get",
+   "型": "動詞",
+   "原": "gather",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "gather",
+   "右句型": "get",
+   "左": "gather",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-2623：But rather than go to all that trouble, Tom Sawyer has traded various toys and treasures of his with his friends until he has gathered 8 yellow, 3 red, and 7 blue tickets.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 3,
+    "取樣": 3,
+    "原對": 0,
+    "原拒": 3,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The gather of 5 items was fine.",
+    "All the gathers the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "gathers",
+     "gathered",
+     "gathered",
+     "gathering"
+    ]
+   }
+  },
+  {
+   "id": "動-kill→lose",
+   "型": "動詞",
+   "原": "kill",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "kill",
+   "右句型": "lose",
+   "左": "kill",
+   "右英": "lose",
+   "槽位": [],
+   "出處": "train-142：One spray kills 50% of germs, and another spray kills 25% of germs.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 3,
+    "取樣": 3,
+    "原對": 0,
+    "原拒": 3,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The kill of 5 items was fine.",
+    "All the kills the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "kills",
+     "killed",
+     "killed",
+     "killing"
+    ]
+   }
+  },
+  {
+   "id": "動-hand→give",
+   "型": "動詞",
+   "原": "hand",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "hand",
+   "右句型": "give",
+   "左": "hand",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-1950：He hands the cashier $20 and gets $4 back as change.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 3,
+    "取樣": 3,
+    "原對": 0,
+    "原拒": 3,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The hand of 5 items was fine.",
+    "All the hands the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "hands",
+     "handed",
+     "handed",
+     "handing"
+    ]
+   }
+  },
+  {
+   "id": "動-lend→give",
+   "型": "動詞",
+   "原": "lend",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "lend",
+   "右句型": "give",
+   "左": "lend",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-3542：If she returned one book 20 days after borrowing it, and the other two stayed at her house until the end of May, calculate the total amount of money that she paid at the library for lending the three books.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 3,
+    "取樣": 3,
+    "原對": 0,
+    "原拒": 3,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The lend of 5 items was fine.",
+    "All the lends the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "lends",
+     "lent",
+     "lent",
+     "lending"
+    ]
+   }
+  },
+  {
+   "id": "動-construct→make",
+   "型": "動詞",
+   "原": "construct",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "construct",
+   "右句型": "make",
+   "左": "construct",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-331：A roadwork company is paving a newly constructed 16-mile road.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 3,
+    "取樣": 3,
+    "原對": 0,
+    "原拒": 3,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The construct of 5 items was fine.",
+    "All the constructs the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "constructs",
+     "constructed",
+     "constructed",
+     "constructing"
+    ]
+   }
+  },
+  {
+   "id": "動-knit→make",
+   "型": "動詞",
+   "原": "knit",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "knit",
+   "右句型": "make",
+   "左": "knit",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-292：May can knit 3 scarves using one yarn.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 3,
+    "取樣": 3,
+    "原對": 1,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The knit of 5 items was fine.",
+    "All the knits the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "knits",
+     "knitted",
+     "knitted",
+     "knitting"
+    ]
+   }
+  },
+  {
+   "id": "動-manufacture→make",
+   "型": "動詞",
+   "原": "manufacture",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "manufacture",
+   "右句型": "make",
+   "左": "manufacture",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-859：The gummy bear factory manufactures 300 gummy bears a minute.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 3,
+    "取樣": 3,
+    "原對": 1,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The manufacture of 5 items was fine.",
+    "All the manufactures the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "manufactures",
+     "manufactured",
+     "manufactured",
+     "manufacturing"
+    ]
+   }
+  },
+  {
+   "id": "動-accumulate→get",
+   "型": "動詞",
+   "原": "accumulate",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "accumulate",
+   "右句型": "get",
+   "左": "accumulate",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-3063：Roger, the oldest one, said that he has the same amount of experience in years as all four of the others combined and that his retirement should come when he accumulates 50 years of experience.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 2,
+    "取樣": 2,
+    "原對": 0,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The accumulate of 5 items was fine.",
+    "All the accumulates the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "accumulates",
+     "accumulated",
+     "accumulated",
+     "accumulating"
+    ]
+   }
+  },
+  {
+   "id": "動-tear→lose",
+   "型": "動詞",
+   "原": "tear",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "tear",
+   "右句型": "lose",
+   "左": "tear",
+   "右英": "lose",
+   "槽位": [],
+   "出處": "train-707：First she tears the bread slices each in half, then tears those halves in half.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 2,
+    "取樣": 2,
+    "原對": 0,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The tear of 5 items was fine.",
+    "All the tears the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "tears",
+     "teared",
+     "teared",
+     "tearing"
+    ]
+   }
+  },
+  {
+   "id": "動-toss→give_away",
+   "型": "動詞",
+   "原": "toss",
+   "降": "give away",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "toss",
+   "右句型": "give away",
+   "左": "toss",
+   "右英": "give away",
+   "槽位": [],
+   "出處": "train-4576：After the end of each show, he tosses 6 new drum stick sets to audience members.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 2,
+    "取樣": 2,
+    "原對": 0,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The toss of 5 items was fine.",
+    "All the tosses the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "tosses",
+     "tossed",
+     "tossed",
+     "tossing"
+    ]
+   }
+  },
+  {
+   "id": "動-supply→give",
+   "型": "動詞",
+   "原": "supply",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "supply",
+   "右句型": "give",
+   "左": "supply",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-4638：Danica will supply a package of paper plates for $4.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 2,
+    "取樣": 2,
+    "原對": 0,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The supply of 5 items was fine.",
+    "All the supplies the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "supplies",
+     "supplied",
+     "supplied",
+     "supplying"
+    ]
+   }
+  },
+  {
+   "id": "動-ship→give",
+   "型": "動詞",
+   "原": "ship",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "ship",
+   "右句型": "give",
+   "左": "ship",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-4590：Last week, a farmer shipped 10 boxes of pomelos which had 240 pomelos in all.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 2,
+    "取樣": 2,
+    "原對": 0,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The ship of 5 items was fine.",
+    "All the ships the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "ships",
+     "shipped",
+     "shipped",
+     "shipping"
+    ]
+   }
+  },
+  {
+   "id": "動-assemble→make",
+   "型": "動詞",
+   "原": "assemble",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "assemble",
+   "右句型": "make",
+   "左": "assemble",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-399：He can assemble 1 widget every 10 minutes.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 2,
+    "取樣": 2,
+    "原對": 0,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The assemble of 5 items was fine.",
+    "All the assembles the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "assembles",
+     "assembled",
+     "assembled",
+     "assembling"
+    ]
+   }
+  },
+  {
+   "id": "動-generate→make",
+   "型": "動詞",
+   "原": "generate",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "generate",
+   "右句型": "make",
+   "左": "generate",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-908：For the first 12 hours, he generates $5000 per hour.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 2,
+    "取樣": 2,
+    "原對": 1,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The generate of 5 items was fine.",
+    "All the generates the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "generates",
+     "generated",
+     "generated",
+     "generating"
+    ]
+   }
+  },
+  {
+   "id": "動-design→make",
+   "型": "動詞",
+   "原": "design",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "design",
+   "右句型": "make",
+   "左": "design",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-304：Cary is an engineer in charge of designing an irrigation system for three farmers.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 2,
+    "取樣": 2,
+    "原對": 0,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The design of 5 items was fine.",
+    "All the designs the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "designs",
+     "designed",
+     "designed",
+     "designing"
+    ]
+   }
+  },
+  {
+   "id": "片-charge-cost",
+   "型": "片語",
+   "原": "A shop charges $N for each X",
+   "降": "each {3} {1} {2}",
+   "領域": "數學應用題",
+   "條件": "charge＋$N → cost（charge the battery 不動）",
+   "模式": "\\b(?:the|a|an) \\w+ (charges|charged|charge) (\\$[\\d.]+) (?:for|per) (?:a|an|each|one|every) (\\w+)",
+   "映射組": {
+    "1": {
+     "charges": "costs",
+     "charge": "cost",
+     "charged": "cost"
+    }
+   },
+   "左句型": "A shop charges $N for each X",
+   "右句型": "each {3} {1} {2}",
+   "左": "A shop charges $N for each X",
+   "右英": "each {3} {1} {2}",
+   "槽位": [
+    "1",
+    "2",
+    "3"
+   ],
+   "出處": "train-1933：The dentist charges $70 for a cleaning and $120 for a filling.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 2,
+    "取樣": 2,
+    "原對": 0,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Tom charged the battery for 2 hours.",
+    "Tom charged the phone."
+   ],
+   "卡": {
+    "模板": "A shop charges $3 for each pen. Tom buys {a} pens. How much does Tom pay?",
+    "答式": "a*3",
+    "數字組": [
+     [
+      12,
+      0
+     ],
+     [
+      30,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-hour-and-half",
+   "型": "片語",
+   "原": "an hour and a half",
+   "降": "90 minutes",
+   "領域": "數學應用題",
+   "條件": "an hour and a half → 90 minutes",
+   "模式": "\\b(?:an|1) hour and a half\\b",
+   "左句型": "an hour and a half",
+   "右句型": "90 minutes",
+   "左": "an hour and a half",
+   "右英": "90 minutes",
+   "槽位": [],
+   "出處": "train-2814：Her shopping trip took an hour and a half.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 2,
+    "取樣": 2,
+    "原對": 0,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 1,
+    "換數字卡": [
+     {
+      "數字": [
+       2,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       4,
+       0
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Tom waited an hour and then left."
+   ],
+   "卡": {
+    "模板": "Tom reads for an hour and a half each day for {a} days. How many minutes does Tom read?",
+    "答式": "a*90",
+    "數字組": [
+     [
+      2,
+      0
+     ],
+     [
+      4,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-pupils",
+   "型": "片語",
+   "原": "pupil(s)",
+   "降": "student",
+   "領域": "數學應用題",
+   "條件": "pupil → student（複數保留 s）",
+   "模式": "\\bpupils?\\b",
+   "函式": null,
+   "保留複數": true,
+   "左句型": "pupil(s)",
+   "右句型": "student",
+   "左": "pupil(s)",
+   "右英": "student",
+   "槽位": [],
+   "出處": "train-589：A rectangular table seats 10 pupils while a square table seats 4 pupils.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 2,
+    "取樣": 2,
+    "原對": 0,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       30,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       24,
+       6
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": false
+   },
+   "原因": [
+    "反例被誤改：The pupil of the eye is dark. → The student of the eye is dark."
+   ],
+   "反例": [
+    "The pupil of the eye is dark."
+   ],
+   "卡": {
+    "模板": "There are {a} pupils in a class. {b} pupils leave. How many pupils are left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      30,
+      5
+     ],
+     [
+      24,
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "id": "片-individuals",
+   "型": "片語",
+   "原": "individuals",
+   "降": "people",
+   "領域": "數學應用題",
+   "條件": "individuals → people",
+   "模式": "\\bindividuals\\b",
+   "左句型": "individuals",
+   "右句型": "people",
+   "左": "individuals",
+   "右英": "people",
+   "槽位": [],
+   "出處": "train-2457：A colony of bees can contain up to 80000 individuals.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 2,
+    "取樣": 2,
+    "原對": 0,
+    "原拒": 2,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       30,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       24,
+       6
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "Each individual task is easy."
+   ],
+   "卡": {
+    "模板": "There are {a} individuals in a room. {b} individuals leave. How many individuals are left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      30,
+      5
+     ],
+     [
+      24,
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-employ→get",
+   "型": "動詞",
+   "原": "employ",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "employ",
+   "右句型": "get",
+   "左": "employ",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-7063：It is known that Facebook employs 3300 employees; one-third are men, and of the women, 1200 are not mothers.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The employ of 5 items was fine.",
+    "All the employs the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "employs",
+     "employed",
+     "employed",
+     "employing"
+    ]
+   }
+  },
+  {
+   "id": "動-inherit→get",
+   "型": "動詞",
+   "原": "inherit",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "inherit",
+   "右句型": "get",
+   "左": "inherit",
+   "右英": "get",
+   "槽位": [],
+   "出處": "train-3354：Lalande inherited 20,000 euros from his old aunt Adeline.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The inherit of 5 items was fine.",
+    "All the inherits the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "inherits",
+     "inherited",
+     "inherited",
+     "inheriting"
+    ]
+   }
+  },
+  {
+   "id": "動-misplace→lose",
+   "型": "動詞",
+   "原": "misplace",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "misplace",
+   "右句型": "lose",
+   "左": "misplace",
+   "右英": "lose",
+   "槽位": [],
+   "出處": "train-1263：The year after that he lost a quarter of them when he misplaced his collection.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The misplace of 5 items was fine.",
+    "All the misplaces the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "misplaces",
+     "misplaced",
+     "misplaced",
+     "misplacing"
+    ]
+   }
+  },
+  {
+   "id": "動-waste→lose",
+   "型": "動詞",
+   "原": "waste",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "waste",
+   "右句型": "lose",
+   "左": "waste",
+   "右英": "lose",
+   "槽位": [],
+   "出處": "train-2620：Ryan wasted a third of his tokens on Pac-Man, a fourth of his tokens on Candy Crush, and 7 on Ski-ball.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The waste of 5 items was fine.",
+    "All the wastes the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "wastes",
+     "wasted",
+     "wasted",
+     "wasting"
+    ]
+   }
+  },
+  {
+   "id": "動-mail→give",
+   "型": "動詞",
+   "原": "mail",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "mail",
+   "右句型": "give",
+   "左": "mail",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-3254：Deborah is mailing two letters internationally, and she is paying $4.60 to mail four letters.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The mail of 5 items was fine.",
+    "All the mails the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "mails",
+     "mailed",
+     "mailed",
+     "mailing"
+    ]
+   }
+  },
+  {
+   "id": "動-grant→give",
+   "型": "動詞",
+   "原": "grant",
+   "降": "give",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "grant",
+   "右句型": "give",
+   "左": "grant",
+   "右英": "give",
+   "槽位": [],
+   "出處": "train-6378：The tooth fairy left Grant $20 when he lost his first tooth.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The grant of 5 items was fine.",
+    "All the grants the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "grants",
+     "granted",
+     "granted",
+     "granting"
+    ]
+   }
+  },
+  {
+   "id": "動-craft→make",
+   "型": "動詞",
+   "原": "craft",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "craft",
+   "右句型": "make",
+   "左": "craft",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-950：Theodore can craft 10 stone statues and 20 wooden statues every month.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The craft of 5 items was fine.",
+    "All the crafts the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "crafts",
+     "crafted",
+     "crafted",
+     "crafting"
+    ]
+   }
+  },
+  {
+   "id": "動-fry→make",
+   "型": "動詞",
+   "原": "fry",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "fry",
+   "右句型": "make",
+   "左": "fry",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-1787：She fries 3 sausages then scrambles 6 eggs and cooks each item of food separately.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The fry of 5 items was fine.",
+    "All the fries the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "fries",
+     "fried",
+     "fried",
+     "frying"
+    ]
+   }
+  },
+  {
+   "id": "動-brew→make",
+   "型": "動詞",
+   "原": "brew",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "brew",
+   "右句型": "make",
+   "左": "brew",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-864：A coffee shop brews 10 coffee cups per hour on a weekday and 120 coffee cups in total over the weekend.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The brew of 5 items was fine.",
+    "All the brews the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "brews",
+     "brewed",
+     "brewed",
+     "brewing"
+    ]
+   }
+  },
+  {
+   "id": "動-compose→make",
+   "型": "動詞",
+   "原": "compose",
+   "降": "make",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "compose",
+   "右句型": "make",
+   "左": "compose",
+   "右英": "make",
+   "槽位": [],
+   "出處": "train-2573：Bill composes 20 total math questions for money.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The compose of 5 items was fine.",
+    "All the composes the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom {V} {a} cakes on Monday and {b} cakes on Tuesday. How many cakes did Tom make in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "composes",
+     "composed",
+     "composed",
+     "composing"
+    ]
+   }
+  },
+  {
+   "id": "動-devote→spend",
+   "型": "動詞",
+   "原": "devote",
+   "降": "spend",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "devote",
+   "右句型": "spend",
+   "左": "devote",
+   "右英": "spend",
+   "槽位": [],
+   "出處": "train-2974：After that, he devotes his life to chess and spends 100 times as much as the combined time to get proficient to becoming a master.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       20,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       50,
+       8
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The devote of 5 items was fine.",
+    "All the devotes the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has ${a}. Tom {V} ${b}. How much money does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      20,
+      5
+     ],
+     [
+      50,
+      8
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "devotes",
+     "devoted",
+     "devoted",
+     "devoting"
+    ]
+   }
+  },
+  {
+   "id": "動-allocate→spend",
+   "型": "動詞",
+   "原": "allocate",
+   "降": "spend",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "allocate",
+   "右句型": "spend",
+   "左": "allocate",
+   "右英": "spend",
+   "槽位": [],
+   "出處": "train-2458：He allocated 20% of his total earnings to savings and the rest of the money to his monthly expenses.",
+   "狀態": "可用",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       20,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       50,
+       8
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "反例": [
+    "The allocate of 5 items was fine.",
+    "All the allocates the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has ${a}. Tom {V} ${b}. How much money does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      20,
+      5
+     ],
+     [
+      50,
+      8
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "allocates",
+     "allocated",
+     "allocated",
+     "allocating"
+    ]
+   }
+  },
+  {
+   "id": "片-out-of",
+   "型": "片語",
+   "原": "N out of M",
+   "降": "\\1 of the \\2",
+   "領域": "數學應用題",
+   "條件": "只限 數字 out of 數字（ran out of paint 不動）",
+   "模式": "\\b(\\d+) out of (\\d+)\\b",
+   "左句型": "N out of M",
+   "右句型": "\\1 of the \\2",
+   "左": "N out of M",
+   "右英": "\\1 of the \\2",
+   "槽位": [
+    "1",
+    "2"
+   ],
+   "出處": "train-626：She has answered 16 out of 80 questions.",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 1,
+    "取樣": 1,
+    "原對": 0,
+    "原拒": 1,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       20
+      ],
+      "降後對": false,
+      "基準會": true
+     },
+     {
+      "數字": [
+       15,
+       40
+      ],
+      "降後對": false,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "換數字卡 12,20 降解後沒答對（得 ('refuse', '')，應 8；降後句：There are 20 marbles. 12 of the 20 marbles are red. How many marbles are not red）",
+    "換數字卡 15,40 降解後沒答對（得 ('refuse', '')，應 25；降後句：There are 40 marbles. 15 of the 40 marbles are red. How many marbles are not red）"
+   ],
+   "反例": [
+    "Tom ran out of paint."
+   ],
+   "卡": {
+    "模板": "There are {b} marbles. {a} out of {b} marbles are red. How many marbles are not red?",
+    "答式": "b-a",
+    "數字組": [
+     [
+      12,
+      20
+     ],
+     [
+      15,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "id": "動-acquire→get",
+   "型": "動詞",
+   "原": "acquire",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "acquire",
+   "右句型": "get",
+   "左": "acquire",
+   "右英": "get",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）"
+   ],
+   "反例": [
+    "The acquire of 5 items was fine.",
+    "All the acquires the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "acquires",
+     "acquired",
+     "acquired",
+     "acquiring"
+    ]
+   }
+  },
+  {
+   "id": "動-secure→get",
+   "型": "動詞",
+   "原": "secure",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "secure",
+   "右句型": "get",
+   "左": "secure",
+   "右英": "get",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）"
+   ],
+   "反例": [
+    "The secure of 5 items was fine.",
+    "All the secures the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "secures",
+     "secured",
+     "secured",
+     "securing"
+    ]
+   }
+  },
+  {
+   "id": "動-fetch→get",
+   "型": "動詞",
+   "原": "fetch",
+   "降": "get",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "fetch",
+   "右句型": "get",
+   "左": "fetch",
+   "右英": "get",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）"
+   ],
+   "反例": [
+    "The fetch of 5 items was fine.",
+    "All the fetches the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have now?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "fetches",
+     "fetched",
+     "fetched",
+     "fetching"
+    ]
+   }
+  },
+  {
+   "id": "動-auction→sell",
+   "型": "動詞",
+   "原": "auction",
+   "降": "sell",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "auction",
+   "右句型": "sell",
+   "左": "auction",
+   "右英": "sell",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）"
+   ],
+   "反例": [
+    "The auction of 5 items was fine.",
+    "All the auctions the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "auctions",
+     "auctioned",
+     "auctioned",
+     "auctioning"
+    ]
+   }
+  },
+  {
+   "id": "動-leak→lose",
+   "型": "動詞",
+   "原": "leak",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "leak",
+   "右句型": "lose",
+   "左": "leak",
+   "右英": "lose",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）"
+   ],
+   "反例": [
+    "The leak of 5 items was fine.",
+    "All the leaks the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "leaks",
+     "leaked",
+     "leaked",
+     "leaking"
+    ]
+   }
+  },
+  {
+   "id": "動-squander→lose",
+   "型": "動詞",
+   "原": "squander",
+   "降": "lose",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "squander",
+   "右句型": "lose",
+   "左": "squander",
+   "右英": "lose",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）"
+   ],
+   "反例": [
+    "The squander of 5 items was fine.",
+    "All the squanders the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles. How many marbles does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "squanders",
+     "squandered",
+     "squandered",
+     "squandering"
+    ]
+   }
+  },
+  {
+   "id": "動-discard→give_away",
+   "型": "動詞",
+   "原": "discard",
+   "降": "give away",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "discard",
+   "右句型": "give away",
+   "左": "discard",
+   "右英": "give away",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）"
+   ],
+   "反例": [
+    "The discard of 5 items was fine.",
+    "All the discards the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} marbles. Tom {V} {b} marbles to Ann. How many marbles does Tom have now?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "discards",
+     "discarded",
+     "discarded",
+     "discarding"
+    ]
+   }
+  },
+  {
+   "id": "動-devour→eat",
+   "型": "動詞",
+   "原": "devour",
+   "降": "eat",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "devour",
+   "右句型": "eat",
+   "左": "devour",
+   "右英": "eat",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）"
+   ],
+   "反例": [
+    "The devour of 5 items was fine.",
+    "All the devours the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "devours",
+     "devoured",
+     "devoured",
+     "devouring"
+    ]
+   }
+  },
+  {
+   "id": "動-munch→eat",
+   "型": "動詞",
+   "原": "munch",
+   "降": "eat",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "munch",
+   "右句型": "eat",
+   "左": "munch",
+   "右英": "eat",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）"
+   ],
+   "反例": [
+    "The munch of 5 items was fine.",
+    "All the munches the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "munches",
+     "munched",
+     "munched",
+     "munching"
+    ]
+   }
+  },
+  {
+   "id": "動-utilize→use",
+   "型": "動詞",
+   "原": "utilize",
+   "降": "use",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "utilize",
+   "右句型": "use",
+   "左": "utilize",
+   "右英": "use",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）"
+   ],
+   "反例": [
+    "The utilize of 5 items was fine.",
+    "All the utilizes the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has {a} apples. Tom {V} {b} apples. How many apples does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "utilizes",
+     "utilized",
+     "utilized",
+     "utilizing"
+    ]
+   }
+  },
+  {
+   "id": "動-expend→spend",
+   "型": "動詞",
+   "原": "expend",
+   "降": "spend",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "expend",
+   "右句型": "spend",
+   "左": "expend",
+   "右英": "spend",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       20,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       50,
+       8
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）"
+   ],
+   "反例": [
+    "The expend of 5 items was fine.",
+    "All the expends the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Tom has ${a}. Tom {V} ${b}. How much money does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      20,
+      5
+     ],
+     [
+      50,
+      8
+     ]
+    ],
+    "用現在式": false,
+    "形": [
+     "expends",
+     "expended",
+     "expended",
+     "expending"
+    ]
+   }
+  },
+  {
+   "id": "動-possess→have",
+   "型": "動詞",
+   "原": "possess",
+   "降": "have",
+   "領域": "數學應用題",
+   "條件": "動詞用法：後面接 數字／$／a／an／the／代名詞；前一個字不是 the／a／his／their 等限定詞（排除名詞 purchase 之類）",
+   "後接": "物",
+   "左句型": "possess",
+   "右句型": "have",
+   "左": "possess",
+   "右英": "have",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 2,
+    "換數字卡": [
+     {
+      "數字": [
+       12,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       30,
+       7
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": true
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）"
+   ],
+   "反例": [
+    "The possess of 5 items was fine.",
+    "All the possesses the store sold were nice."
+   ],
+   "卡": {
+    "模板": "Ann has {a} marbles. Tom {V} {b} marbles. How many marbles do Ann and Tom have in total?",
+    "答式": "a+b",
+    "數字組": [
+     [
+      12,
+      5
+     ],
+     [
+      30,
+      7
+     ]
+    ],
+    "用現在式": true,
+    "形": [
+     "possesses",
+     "possessed",
+     "possessed",
+     "possessing"
+    ]
+   }
+  },
+  {
+   "id": "片-bucks",
+   "型": "片語",
+   "原": "bucks",
+   "降": "dollars",
+   "領域": "數學應用題",
+   "條件": "N bucks → N dollars",
+   "模式": "\\bbucks\\b",
+   "左句型": "bucks",
+   "右句型": "dollars",
+   "左": "bucks",
+   "右英": "dollars",
+   "槽位": [],
+   "出處": "",
+   "狀態": "待人修",
+   "救題": 0,
+   "驗證": {
+    "題數": 0,
+    "取樣": 0,
+    "原對": 0,
+    "原拒": 0,
+    "原錯": 0,
+    "救題題號": [],
+    "卡救": 0,
+    "換數字卡": [
+     {
+      "數字": [
+       20,
+       5
+      ],
+      "降後對": true,
+      "基準會": true
+     },
+     {
+      "數字": [
+       50,
+       8
+      ],
+      "降後對": true,
+      "基準會": true
+     }
+    ],
+    "反例不動": false
+   },
+   "原因": [
+    "train 非保留題裡沒出現這個說法（無從驗證）",
+    "反例被誤改：The bucks ran into the forest. → The dollars ran into the forest."
+   ],
+   "反例": [
+    "The bucks ran into the forest."
+   ],
+   "卡": {
+    "模板": "Tom has {a} bucks. Tom spends {b} dollars. How many dollars does Tom have left?",
+    "答式": "a-b",
+    "數字組": [
+     [
+      20,
+      5
+     ],
+     [
+      50,
+      8
+     ]
+    ]
+   }
+  }
+ ]
+}

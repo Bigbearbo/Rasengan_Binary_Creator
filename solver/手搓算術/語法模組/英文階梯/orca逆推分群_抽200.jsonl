@@ -1,0 +1,200 @@
+{"題號": "orca-025704", "群": "正向多步長題", "標": "45", "拒因": "問句讀不出所求", "式": ["1/6 times 30 minutes = 5 minutes", "10 minutes + 30 minutes + 5 minutes = 45 minutes"]}
+{"題號": "orca-092473", "群": "平均數", "標": "60", "拒因": "問句讀不出所求", "式": ["W = 110 - 50", "W = 60"]}
+{"題號": "orca-106539", "群": "數論／代數式", "標": "-16", "拒因": "沒有可讀的句子", "式": ["\\[ -k = 16 \\]", "\\[ k = -16 \\]"]}
+{"題號": "orca-190747", "群": "幾何量測", "標": "50", "拒因": "沒有可讀的句子", "式": ["A = s^2", "=> A = 50"]}
+{"題號": "orca-117895", "群": "集合／排列組合／謎題", "標": "88", "拒因": "問句讀不出所求", "式": ["144 (geometry) + 119 (biology) - 232 (total students) = 31", "Greatest possible number (119) - Smallest possible number (31) = 88"]}
+{"題號": "orca-130643", "群": "工作率／水管", "標": "9", "拒因": "問句讀不出所求", "式": ["A = 2W/18", "A = W/9"]}
+{"題號": "orca-084890", "群": "平均數", "標": "54.29", "拒因": "問句讀不出所求", "式": ["Total number of students = 20 students + 50 students = 70 students", "Average marks for all students = 3800 marks / 70 students = 54.29 marks (rounded to two decimal places)"]}
+{"題號": "orca-009265", "群": "反推未知量", "標": "15", "拒因": "問句讀不出所求", "式": ["42 minutes (cleaning) + 10 minutes (assignment) = 52 minutes", "14 keys (remaining) + 1 key (already cleaned) = 15 keys"]}
+{"題號": "orca-153366", "群": "反推未知量", "標": "13", "拒因": "問句讀不出所求", "式": ["The store started with 34 oranges and threw away 20, leaving them with 34 - 20 = 14 oranges.", "27 (current number of oranges) - 14 (oranges left after throwing away) = 13 new oranges."]}
+{"題號": "orca-104359", "群": "百分比／利潤折扣稅", "標": "700", "拒因": "問句讀不出所求", "式": ["M = 23100 / 33", "M = 700"]}
+{"題號": "orca-020418", "群": "反推未知量", "標": "6", "拒因": "問句讀不出所求", "式": ["S = $18 / 3", "S = $6"]}
+{"題號": "orca-158576", "群": "反推未知量", "標": "8", "拒因": "問句讀不出所求", "式": ["Pies sold each day = 56 / 7", "Pies sold each day = 8"]}
+{"題號": "orca-172312", "群": "百分比／利潤折扣稅", "標": "31.75", "拒因": "問句讀不出所求", "式": ["Cost of water after tax = $7.00 + $0.35 = $7.35", "Total cost = $16 + $8.40 + $7.35 = $31.75"]}
+{"題號": "orca-107441", "群": "比例分配／混合", "標": "10", "拒因": "問句讀不出所求", "式": ["\\[ 2A = 20 \\]", "\\[ A = 10 \\]"]}
+{"題號": "orca-054978", "群": "百分比／利潤折扣稅", "標": "14", "拒因": "問句讀不出所求", "式": ["Selling price per bowl = Rs. 1400 / 100 bowls", "Selling price per bowl = Rs. 14"]}
+{"題號": "orca-135076", "群": "速度距離時間", "標": "45", "拒因": "問句讀不出所求", "式": ["\\[ t = 9 \\times 5 \\]", "\\[ t = 45 \\text{ seconds} \\]"]}
+{"題號": "orca-175000", "群": "幾何量測", "標": "60.13", "拒因": "問句讀不出所求", "式": ["\\[ \\text{Total area} = 35 \\text{ ft}^2 + 8 \\times 3.14159 \\text{ ft}^2 \\]", "\\[ \\text{Total area} = 35 \\text{ ft}^2 + 25.13272 \\text{ ft}^2 \\]"]}
+{"題號": "orca-104656", "群": "百分比／利潤折扣稅", "標": "540", "拒因": "沒有可讀的句子", "式": ["2c = 2 * 270", "2c = 540"]}
+{"題號": "orca-134104", "群": "反推未知量", "標": "5", "拒因": "問句讀不出所求", "式": ["B = 20 square meters / 4 meters", "B = 5 meters"]}
+{"題號": "orca-071945", "群": "數論／代數式", "標": "7", "拒因": "沒有可讀的句子", "式": []}
+{"題號": "orca-071522", "群": "數論／代數式", "標": "136", "拒因": "沒有可讀的句子", "式": ["So, the LCM is 2^3 x 3^1 x 5^1 = 8 x 3 x 5 = 24 x 5 = 120.", "120 + 16 = 136"]}
+{"題號": "orca-059326", "群": "百分比／利潤折扣稅", "標": "40", "拒因": "問句讀不出所求", "式": ["\\( x = \\frac{1000}{25} \\)", "\\( x = 40 \\)"]}
+{"題號": "orca-027885", "群": "反推未知量", "標": "34", "拒因": "問句讀不出所求", "式": ["Number of goats = 100 - 66", "Number of goats = 34"]}
+{"題號": "orca-091723", "群": "平均數", "標": "-9", "拒因": "問句讀不出所求", "式": ["x = 140 - 149", "x = -9"]}
+{"題號": "orca-051799", "群": "百分比／利潤折扣稅", "標": "4830", "拒因": "問句讀不出所求", "式": ["Differential savings = $14,490 - $9,660", "Differential savings = $4,830"]}
+{"題號": "orca-130703", "群": "方程組（兩種單價／合計）", "標": "50", "拒因": "問句讀不出所求", "式": ["R = 120 - 70", "R = 50"]}
+{"題號": "orca-119554", "群": "速度距離時間", "標": "9", "拒因": "問句讀不出所求", "式": ["\\[ n = 3^2 \\]", "\\[ n = 9 \\]"]}
+{"題號": "orca-183863", "群": "數論／代數式", "標": "80000000", "拒因": "沒有可讀的句子", "式": ["300,000,000 + 90,000,000 = 390,000,000.", "The local value of 6 is in the hundred thousands place, so it is 6 * 100,000 = 600,000."]}
+{"題號": "orca-000410", "群": "幾何量測", "標": "4", "拒因": "沒有可讀的句子", "式": ["b = √16", "b = 4"]}
+{"題號": "orca-164649", "群": "百分比／利潤折扣稅", "標": "34", "拒因": "問句讀不出所求", "式": ["So, the owner has 15 - 2 = 13 spiders left.", "6 snakes + 6 birds + 6 puppies + 3 cats + 13 spiders = 34 animals."]}
+{"題號": "orca-009165", "群": "百分比／利潤折扣稅", "標": "80", "拒因": "問句讀不出所求", "式": ["Percentage covered by insurance = (0.8) × 100%", "Percentage covered by insurance = 80%"]}
+{"題號": "orca-080695", "群": "反推未知量", "標": "14", "拒因": "問句讀不出所求", "式": ["C = 28 / 2", "C = 14"]}
+{"題號": "orca-065375", "群": "百分比／利潤折扣稅", "標": "24", "拒因": "沒有可讀的句子", "式": ["\\( x = 36 \\times \\frac{2}{3} \\)", "\\( x = 24 \\) oranges."]}
+{"題號": "orca-091593", "群": "數論／代數式", "標": "6", "拒因": "問句讀不出所求", "式": ["Greatest possible y - Smallest possible x = 14 - 8 = 6"], "差題": "歧義", "差題說明": "x、y 是否整數沒說"}
+{"題號": "orca-178871", "群": "百分比／利潤折扣稅", "標": "37500", "拒因": "問句的條件讀不出：If 25% of the total votes were declared invalid and the total number of", "式": ["Votes for Candidate D = 750,000 * 5/100", "Votes for Candidate D = 37,500"]}
+{"題號": "orca-178198", "群": "比例分配／混合", "標": "144000", "拒因": "問句讀不出所求", "式": ["Total profit = 12 * Rs. 12,000", "Total profit = Rs. 144,000"]}
+{"題號": "orca-178019", "群": "工作率／水管", "標": "6.67", "拒因": "問句讀不出所求", "式": ["A = 100 / 15", "A = 6.6667"]}
+{"題號": "orca-190696", "群": "幾何量測", "標": "11", "拒因": "沒有可讀的句子", "式": ["= (1/2) * 22", "= 11"]}
+{"題號": "orca-068251", "群": "利息／數列／函數", "標": "48", "拒因": "最後一句不是問句", "式": ["Time = 240 / 5", "Time = 48 years"]}
+{"題號": "orca-099971", "群": "數論／代數式", "標": "1.766234", "拒因": "問句讀不出所求", "式": ["x = 136 / 77", "x = 1.76623376623..."]}
+{"題號": "orca-183293", "群": "平均數", "標": "146", "拒因": "問句讀不出所求", "式": ["Runs needed in the 16th match = 656 runs - 510 runs", "Runs needed in the 16th match = 146 runs"]}
+{"題號": "orca-026540", "群": "反推未知量", "標": "27", "拒因": "問句的條件讀不出：If Zain has 48 coins, and Emerie has six quarters and 5 nickels", "式": ["Since Zain has 10 more coins than Emerie, and Zain has 48 coins, we can calculate the total number of coins Emerie has by subtracting 10 from Zain's total. So, Emerie has 48 - 10 = 38 coins in total.", "38 (total coins) - 11 (quarters and nickels) = 27 coins."]}
+{"題號": "orca-163336", "群": "百分比／利潤折扣稅", "標": "34.55", "拒因": "問句讀不出所求", "式": ["Total spent = $14 + $21.25 + $6 + $12 + $7.20 = $60.45", "$95 - $60.45 = $34.55"]}
+{"題號": "orca-024593", "群": "反推未知量", "標": "4", "拒因": "問句讀不出所求", "式": ["A = $200 / $50", "A = 4"]}
+{"題號": "orca-191896", "群": "百分比／利潤折扣稅", "標": "6", "拒因": "問句讀不出所求", "式": ["Total votes = 423 (X's votes) + 477 (Y's votes) = 900 (since we subtracted non-voters)", "Percentage difference = (54 / 900) * 100 ≈ 6%"]}
+{"題號": "orca-033199", "群": "反推未知量", "標": "8", "拒因": "問句讀不出所求", "式": ["He stamps 100 permits total, and he can stamp 50 permits in an hour. Therefore, the time he spends stamping permits is 100 permits / 50 permits per hour = 2 hours.", "To find the total length of his workday, we add the time spent on appointments and the time spent stamping permits: 6 hours + 2 hours = 8 hours."]}
+{"題號": "orca-042397", "群": "反推未知量", "標": "0.625", "拒因": "問句讀不出所求", "式": ["Vince's bus ride = 0.5 mile + 0.125 mile", "Vince's bus ride = 0.625 mile"]}
+{"題號": "orca-144285", "群": "反推未知量", "標": "17", "拒因": "問句讀不出所求", "式": ["If there are 8 groups with 6 students in each group, then the total number of students that got picked for the team is 8 groups * 6 students/group = 48 students.", "Since there were 65 students trying out for the team, the number of students that didn't get picked is 65 students - 48 students = 17 students."]}
+{"題號": "orca-037849", "群": "正向多步長題", "標": "455000", "拒因": "問句讀不出所求", "式": ["$7000 (bikes) + $5250 (treadmills) + $10500 (elliptical machines) = $22750", "$22750 x 20 gyms = $455000"]}
+{"題號": "orca-100753", "群": "數論／代數式", "標": "469.1", "拒因": "問句讀不出所求", "式": ["4690910862 ÷ 9999 = 469.1"], "差題": "標答壞", "差題說明": "4690910862÷9999 算成 469.1（實 469138）"}
+{"題號": "orca-162158", "群": "速度距離時間", "標": "3.5", "拒因": "問句讀不出所求", "式": ["Time = 2100 miles / 600 mph", "Time = 3.5 hours"]}
+{"題號": "orca-134703", "群": "集合／排列組合／謎題", "標": "1", "拒因": "問句的條件讀不出：If they are at right angle 88 times", "式": ["The hands of a clock are at right angles to each other 22 times in 12 hours. This is because the minute hand and the hour hand are at right angles to each other 4 times every hour, except for the 11th hour, where they are at right angles only twice. So, in 12 hours, they are at right angles \\(4 \\times 11 + 2 = 44\\) times.", "\\(88 \\div 44 = 2\\)"]}
+{"題號": "orca-149015", "群": "化學", "標": "12", "拒因": "沒有可讀的句子", "式": ["4 moles of Cl2/mole of C2H6 * 3 moles of C2H6 = 12 moles of Cl2"]}
+{"題號": "orca-127559", "群": "速度距離時間", "標": "3", "拒因": "問句讀不出所求", "式": ["\\[ 4S = 4 \\times 75 \\text{ km/h} = 300 \\text{ km/h} \\]", "\\[ T = \\frac{Distance}{Speed} = \\frac{900 \\text{ km}}{300 \\text{ km/h}} = 3 \\text{ hours} \\]"]}
+{"題號": "orca-061297", "群": "百分比／利潤折扣稅", "標": "896", "拒因": "問句讀不出所求", "式": ["40% of Rs. 640 is (40/100) * 640 = 0.4 * 640 = Rs. 256", "Cost price + Profit = Rs. 640 + Rs. 256 = Rs. 896"]}
+{"題號": "orca-008035", "群": "正向多步長題", "標": "350", "拒因": "問句讀不出所求", "式": ["Total earnings for five days = Total daily earnings * 5 days", "Total earnings for five days = $70/day * 5 days = $350"]}
+{"題號": "orca-011718", "群": "反推未知量", "標": "24", "拒因": "問句讀不出所求", "式": ["The total distance traveled in a week is 1140 miles. The distance traveled at 30 miles per hour is 540 miles, so the remaining distance traveled at 25 miles per hour is \\( 1140 - 540 = 600 \\) miles.", "\\( x = \\frac{600}{25} = 24 \\) hours."]}
+{"題號": "orca-010272", "群": "百分比／利潤折扣稅", "標": "35", "拒因": "問句讀不出所求", "式": ["Total Costs for Fertilizers and Pesticides = $100 - $65", "Total Costs for Fertilizers and Pesticides = $35"]}
+{"題號": "orca-018412", "群": "百分比／利潤折扣稅", "標": "100", "拒因": "問句讀不出所求", "式": ["$200 - $60 (bake sale) - $50 (mowing lawns) = $90", "$90 / 0.90 = $100"]}
+{"題號": "orca-094131", "群": "幾何量測", "標": "1", "拒因": "問句讀不出所求", "式": ["Slope (m) = 4 / 4", "Slope (m) = 1"]}
+{"題號": "orca-069588", "群": "集合／排列組合／謎題", "標": "10", "拒因": "沒有 @totality 的帳", "式": ["= 11 - 1", "= 10"]}
+{"題號": "orca-043378", "群": "反推未知量", "標": "11", "拒因": "所求動詞沒有同單位的量", "式": ["B = 2 + 9", "B = 11"]}
+{"題號": "orca-162486", "群": "比例分配／混合", "標": "80", "拒因": "問句讀不出所求", "式": ["x = 5.6 / 0.07", "x = 80"]}
+{"題號": "orca-109390", "群": "幾何量測", "標": "120", "拒因": "沒有可讀的句子", "式": ["Area = 12 cm × 10 cm", "Area = 120 cm²"]}
+{"題號": "orca-159683", "群": "反推未知量", "標": "7", "拒因": "問句讀不出所求", "式": ["R = 14 - 7", "R = 7"]}
+{"題號": "orca-036147", "群": "平均數", "標": "63", "拒因": "問句讀不出所求", "式": ["M = 300 - 237", "M = 63"]}
+{"題號": "orca-120318", "群": "速度距離時間", "標": "450", "拒因": "問句讀不出所求", "式": ["\\(D = 45 \\times 10\\)", "\\(D = 450\\) miles"]}
+{"題號": "orca-041039", "群": "反推未知量", "標": "7", "拒因": "@park in total 沒有 tree", "式": ["T = 21 / 3", "T = 7"]}
+{"題號": "orca-019664", "群": "反推未知量", "標": "7", "拒因": "問句讀不出所求", "式": ["$6318 (total earnings) - $5436 (earnings from cakes) = $882 (earnings from pies)", "$882 / 126 pies = $7/pie"]}
+{"題號": "orca-053264", "群": "百分比／利潤折扣稅", "標": "50", "拒因": "問句的條件讀不出：If the number is 5200", "式": ["P = 0.5 * 100", "P = 50%"]}
+{"題號": "orca-017927", "群": "比例分配／混合", "標": "15", "拒因": "問句讀不出所求", "式": ["40 ounces ÷ 8 ounces/cup = 5 cups", "5 cups × 3 tablespoons/cup = 15 tablespoons"]}
+{"題號": "orca-038339", "群": "反推未知量", "標": "2", "拒因": "問句讀不出所求", "式": ["1450 feet - 100 feet = 1350 feet", "2700 feet horizontally / 1350 feet vertically = 2 feet horizontally per 1 foot vertically"]}
+{"題號": "orca-052486", "群": "百分比／利潤折扣稅", "標": "5200", "拒因": "問句讀不出所求", "式": ["V = 1040 / 0.20", "V = 5200"]}
+{"題號": "orca-004069", "群": "幾何量測", "標": "35.8", "拒因": "問句的條件讀不出：If the length of this flower field is 4 meters (m)", "式": ["Width = 143.2 ㎡ ÷ 4 m", "Width = 35.8 m"]}
+{"題號": "orca-149802", "群": "化學", "標": "17.48", "拒因": "沒有可讀的句子", "式": ["Mass percentage of B = 0.1748 x 100%", "Mass percentage of B = 17.48%"]}
+{"題號": "orca-149248", "群": "化學", "標": "1", "拒因": "問句讀不出所求", "式": []}
+{"題號": "orca-079763", "群": "數論／代數式", "標": "3", "拒因": "沒有可讀的句子", "式": ["So the final range for \\(x\\) that satisfies all conditions is \\(2 < x < 4\\). Since \\(x\\) is an integer, the only integer values that satisfy this range are 3. Therefore, \\(x = 3\\)."]}
+{"題號": "orca-139644", "群": "工作率／水管", "標": "36", "拒因": "問句讀不出所求", "式": ["\\[ \\text{Time taken by the leak to empty the tank} = \\frac{1}{\\frac{1}{36}} \\]", "\\[ \\text{Time taken by the leak to empty the tank} = 36 \\text{ hours} \\]"]}
+{"題號": "orca-084170", "群": "平均數", "標": "6927", "拒因": "問句讀不出所求", "式": ["Sales in the second month = Rs. 40200 - Rs. 33273", "Sales in the second month = Rs. 6927"]}
+{"題號": "orca-131601", "群": "工作率／水管", "標": "48", "拒因": "問句讀不出所求", "式": ["C = 1/48", "Time for c to complete the work = 1 / (1/48) = 48 days"]}
+{"題號": "orca-113993", "群": "幾何量測", "標": "3", "拒因": "問句讀不出所求", "式": ["h = 72 / 24", "h = 3 feet"]}
+{"題號": "orca-168009", "群": "正向多步長題", "標": "27", "拒因": "問句讀不出所求", "式": ["Total profit = $6 + $9 + $4.80 + $7.20", "Total profit = $27"]}
+{"題號": "orca-040316", "群": "反推未知量", "標": "270", "拒因": "問句讀不出所求", "式": ["John gave $850 and got $40 in change, so the total cost of the 3 barbells is $850 - $40 = $810.", "To find the cost of each barbell, we divide the total cost by the number of barbells: $810 ÷ 3 = $270."]}
+{"題號": "orca-064707", "群": "百分比／利潤折扣稅", "標": "40", "拒因": "問句讀不出所求", "式": ["Books sold on Friday = 1400 - 1360", "Books sold on Friday = 40"]}
+{"題號": "orca-169553", "群": "正向多步長題", "標": "328", "拒因": "問句沒說場所，帳上有多個主人", "式": ["Seasons 12-14: 3 seasons * 15 episodes/season = 45 episodes", "60 (seasons 1-3) + 125 (seasons 4-8) + 90 (seasons 9-11) + 45 (seasons 12-14) + 5 (holiday specials) - 3 (cancelled) + 2 (unaired, later released) + 4 (additional after season 10) = 328 episodes"]}
+{"題號": "orca-083738", "群": "集合／排列組合／謎題", "標": "30", "拒因": "沒有 @box 的帳", "式": ["R = 66 - 36", "R = 30"], "差題": "歧義", "差題說明": "抽取題意不清（手套帽子成對）"}
+{"題號": "orca-126117", "群": "集合／排列組合／謎題", "標": "60", "拒因": "沒有可讀的句子", "式": ["Rs 60 / Rs 5 per cycle = 12 cycles", "12 cycles * 2 days per cycle = 24 days"], "差題": "標答壞", "差題說明": "抽到 60（Orca 解答 23）"}
+{"題號": "orca-191607", "群": "幾何量測", "標": "56.25", "拒因": "沒有可讀的句子", "式": ["\\[ A' = \\frac{3\\sqrt{3}}{2} (1.25s)^2 = \\frac{3\\sqrt{3}}{2} (1.5625s^2) = 1.5625 \\cdot \\frac{3\\sqrt{3}}{2} s^2 \\]", "\\[ \\text{Percentage Increase} = (1.5625 - 1) \\times 100 = 0.5625 \\times 100 = 56.25\\% \\]"]}
+{"題號": "orca-067669", "群": "百分比／利潤折扣稅", "標": "30", "拒因": "問句讀不出所求", "式": ["$390 - $300 = $90", "($90 / $300) * 100 = 0.3 * 100 = 30%"]}
+{"題號": "orca-004179", "群": "集合／排列組合／謎題", "標": "12", "拒因": "問句的條件讀不出：If candies of the same color are indistinguishable from each other", "式": ["The total number of ways to arrange 4 items is 4! (4 factorial), which is 4 × 3 × 2 × 1 = 24. However, since we have 2 indistinguishable purple candies, we need to divide by the number of ways to arrange those 2 purple candies among themselves, which is 2! (2 factorial), which is 2 × 1 = 2.", "4! / 2! = 24 / 2 = 12"]}
+{"題號": "orca-074868", "群": "百分比／利潤折扣稅", "標": "25", "拒因": "問句讀不出所求", "式": ["Percentage Increase = 0.25 * 100", "Percentage Increase = 25%"]}
+{"題號": "orca-154950", "群": "方程組（兩種單價／合計）", "標": "200", "拒因": "問句讀不出所求", "式": ["x = 70 / 0.35", "x = 200"]}
+{"題號": "orca-129136", "群": "工作率／水管", "標": "10.5", "拒因": "問句讀不出所求", "式": ["D = 3780 / 360", "D = 10.5"]}
+{"題號": "orca-143189", "群": "速度距離時間", "標": "40", "拒因": "問句讀不出所求", "式": ["\\[ V = 100 - 60 \\]", "\\[ V = 40 \\] km/hr"]}
+{"題號": "orca-194292", "群": "利息／數列／函數", "標": "1043.83", "拒因": "問句的條件讀不出：If the distance traveled in the first one hour was 55 km", "式": ["Sum = 55 * (1 - 2.5183) / (1 - 1.08)", "Sum = 55 * (-1.5183) / (-0.08)"]}
+{"題號": "orca-142292", "群": "幾何量測", "標": "17.71", "拒因": "問句讀不出所求", "式": ["266 = 7 * (x + 20)", "266 / 7 = x + 20"]}
+{"題號": "orca-083218", "群": "百分比／利潤折扣稅", "標": "3.33", "拒因": "問句讀不出所求", "式": ["\\[ T_{new} = \\frac{10}{3} \\]", "\\[ T_{new} = 3.\\overline{3} \\]"]}
+{"題號": "orca-180220", "群": "比例分配／混合", "標": "111666.67", "拒因": "問句讀不出所求", "式": ["Q_2 = \\frac{30000 \\times 3}{2} = \\frac{90000}{2} = 45000", "Q_{total} = Q_1 + Q_2 = 66666.67 + 45000 = 111666.67"]}
+{"題號": "orca-052635", "群": "百分比／利潤折扣稅", "標": "1380", "拒因": "問句讀不出所求", "式": ["Majority of votes = 4140 - 2760", "Majority of votes = 1380"]}
+{"題號": "orca-044699", "群": "幾何量測", "標": "32", "拒因": "問句讀不出所求", "式": ["\\[ \\text{Perimeter} = 4 \\cdot 8 \\]", "\\[ \\text{Perimeter} = 32 \\]"]}
+{"題號": "orca-021103", "群": "集合／排列組合／謎題", "標": "2", "拒因": "沒有 @small bag 的帳", "式": ["- Medium bags: $6 / 75 balloons = $0.08 per balloon", "- Extra large bags: $12 / 200 balloons = $0.06 per balloon"], "差題": "題文矛盾", "差題說明": "題給條件推不出小袋數"}
+{"題號": "orca-073975", "群": "數論／代數式", "標": "5", "拒因": "沒有可讀的句子", "式": ["Difference = x + 9 - x - 4", "Difference = 5"]}
+{"題號": "orca-128088", "群": "速度距離時間", "標": "36", "拒因": "問句讀不出所求", "式": ["Time = 360 meters / 10 m/s", "Time = 36 seconds"]}
+{"題號": "orca-186544", "群": "數論／代數式", "標": "1", "拒因": "沒有可讀的句子", "式": ["5 ÷ 4 = 1 remainder 1", "4 ÷ 1 = 4 remainder 0"]}
+{"題號": "orca-001032", "群": "集合／排列組合／謎題", "標": "0.3", "拒因": "問句讀不出所求", "式": [], "差題": "標答壞", "差題說明": "標答抽到 0.3（題問幾人，應 4）"}
+{"題號": "orca-015506", "群": "反推未知量", "標": "12", "拒因": "問句讀不出所求", "式": ["$200 - $104 = $96", "$96 / $8/month = 12 months"]}
+{"題號": "orca-134185", "群": "速度距離時間", "標": "32", "拒因": "問句讀不出所求", "式": ["\\( t = \\frac{160}{5} \\)", "\\( t = 32 \\text{ seconds} \\)"]}
+{"題號": "orca-002373", "群": "幾何量測", "標": "8", "拒因": "問句的條件讀不出：If the short side of the rectangle is 7 centimeters (cm)", "式": ["30 cm (total perimeter) - 14 cm (two short sides) = 16 cm.", "16 cm / 2 = 8 cm."]}
+{"題號": "orca-181014", "群": "百分比／利潤折扣稅", "標": "131000", "拒因": "問句讀不出所求", "式": ["Price after the third discount for the handbag = 40,000 rs. - 10,000 rs. = 30,000 rs.", "Total cost = 44,000 rs. + 57,000 rs. + 30,000 rs. = 131,000 rs."]}
+{"題號": "orca-156184", "群": "方程組（兩種單價／合計）", "標": "60", "拒因": "問句的條件讀不出：If 80 children attended", "式": ["A = 12000 / 200", "A = 60"]}
+{"題號": "orca-174910", "群": "正向多步長題", "標": "7", "拒因": "問句讀不出所求", "式": ["= 420 minutes", "420 minutes ÷ 60 minutes/hour = 7 hours"]}
+{"題號": "orca-150830", "群": "反推未知量", "標": "36", "拒因": "問句讀不出所求", "式": ["51 (initial bottle caps) - 15 (remaining bottle caps) = 36 bottle caps shared with Nancy."]}
+{"題號": "orca-127522", "群": "速度距離時間", "標": "72", "拒因": "問句讀不出所求", "式": ["1 m/s = 3.6 km/h", "Speed in km/h = Speed in m/s × 3.6"]}
+{"題號": "orca-124869", "群": "集合／排列組合／謎題", "標": "5", "拒因": "問句讀不出所求", "式": ["He walked for 55 minutes before his wife picked him up. Since he started walking immediately after arriving at the station, the wife picked him up at T - 1 hour + 55 minutes = T - 5 minutes."], "差題": "標答壞", "差題說明": "火車接人經典題答 10 分，Orca 5"}
+{"題號": "orca-000321", "群": "數論／代數式", "標": "122", "拒因": "沒有可讀的句子", "式": []}
+{"題號": "orca-106530", "群": "數論／代數式", "標": "-16", "拒因": "沒有可讀的句子", "式": ["k = -6 - 10", "k = -16"]}
+{"題號": "orca-125251", "群": "工作率／水管", "標": "20", "拒因": "問句讀不出所求", "式": ["Dp = 10 * 2", "Dp = 20"]}
+{"題號": "orca-111201", "群": "幾何量測", "標": "5760", "拒因": "最後一句不是問句", "式": ["Volume = 720 m^2 * 8 m", "Volume = 5760 m^3"]}
+{"題號": "orca-101154", "群": "平均數", "標": "60", "拒因": "問句讀不出所求", "式": ["\\( P = \\frac{300}{5} \\),", "\\( P = 60 \\)."]}
+{"題號": "orca-195119", "群": "速度距離時間", "標": "25", "拒因": "問句讀不出所求", "式": ["\\[ (R - 25)(R + 30) = 0 \\]", "So, \\( R = 25 \\) or \\( R = -30 \\). Since speed cannot be negative, we discard \\( R = -30 \\)."]}
+{"題號": "orca-188295", "群": "數論／代數式", "標": "205517", "拒因": "沒有可讀的句子", "式": ["Least number = 205,515 + 2", "Least number = 205,517"]}
+{"題號": "orca-173552", "群": "正向多步長題", "標": "7", "拒因": "問句讀不出所求", "式": ["Adding the time for individual presentations and group presentations together, we get 224 + 48 = 272 minutes.", "272 minutes / 40 minutes per period = 6.8 periods."]}
+{"題號": "orca-187081", "群": "數論／代數式", "標": "-18963", "拒因": "問句讀不出所求", "式": ["\\[ b^2 - a^2 = (-21)(903) \\]", "\\[ b^2 - a^2 = -18963 \\]"]}
+{"題號": "orca-186983", "群": "百分比／利潤折扣稅", "標": "17.63", "拒因": "問句讀不出所求", "式": ["\\[ \\text{Average price per person} = \\frac{$440.68}{25} \\]", "\\[ \\text{Average price per person} = $17.63 \\] (rounded to two decimal places)"]}
+{"題號": "orca-121031", "群": "速度距離時間", "標": "60", "拒因": "問句讀不出所求", "式": ["\\( v = \\frac{180}{3} \\)", "\\( v = 60 \\)"]}
+{"題號": "orca-163869", "群": "平均數", "標": "8.67", "拒因": "問句讀不出所求", "式": ["Total repertoire - Total songs played so far = 50 - 24 = 26 songs", "Average number of songs per set = 26 / 3 ≈ 8.67 songs per set"]}
+{"題號": "orca-148517", "群": "化學", "標": "108.02", "拒因": "問句讀不出所求", "式": ["= 28.02 + 80.00", "= 108.02 g/mol"]}
+{"題號": "orca-163257", "群": "正向多步長題", "標": "9", "拒因": "問句讀不出所求", "式": ["$28 / $10 = 2.8 sets of 3 cookies.", "Since Jack can't sell a fraction of a set, he needs to sell 3 sets of 3 cookies to reach his goal. This means he needs to sell 3 * 3 = 9 cookies with the discount offer to reach his goal of $50."]}
+{"題號": "orca-042902", "群": "反推未知量", "標": "13", "拒因": "問句讀不出所求", "式": ["Number of orchid bushes to be planted = 35 - 22", "Number of orchid bushes to be planted = 13"]}
+{"題號": "orca-178300", "群": "百分比／利潤折扣稅", "標": "35.46", "拒因": "問句的條件讀不出：If John makes $56,000, Ingrid makes $72,000, and Samantha makes $45,000", "式": ["Combined tax rate = ($61,350 / $173,000) * 100", "Combined tax rate = (61,350 / 173,000) * 100"]}
+{"題號": "orca-055540", "群": "百分比／利潤折扣稅", "標": "9000", "拒因": "問句讀不出所求", "式": ["Selling price = Rs. 10800 - Rs. 1800", "Selling price = Rs. 9000"]}
+{"題號": "orca-142530", "群": "平均數", "標": "25", "拒因": "問句讀不出所求", "式": ["M = Rs. 500 / 20", "M = Rs. 25"]}
+{"題號": "orca-020137", "群": "正向多步長題", "標": "29", "拒因": "資訊丟失（交付檢查）：第 3 句讀不出（沒有句型對上），裡面的數量沒進等式：On Thursday, 56 books are brought back and", "式": ["8 + 56 = 64 books", "64 - 35 = 29 books"]}
+{"題號": "orca-183106", "群": "平均數", "標": "58", "拒因": "問句讀不出所求", "式": ["W = 460 kg - 402 kg", "W = 58 kg"]}
+{"題號": "orca-183938", "群": "平均數", "標": "49", "拒因": "問句的條件讀不出：If the average number of books per student was 4", "式": ["200 (total books) - 158 (accounted for books) = 42 additional books.", "7 (minimum books borrowed by the 14 students) + 42 (additional books) = 49 books."]}
+{"題號": "orca-187989", "群": "百分比／利潤折扣稅", "標": "130000", "拒因": "問句讀不出所求", "式": ["Total Population of both villages = 50,000 + 80,000", "Total Population of both villages = 130,000"]}
+{"題號": "orca-164625", "群": "利息／數列／函數", "標": "67", "拒因": "問句讀不出所求", "式": ["Day 5: T(5) = 5 * e^1.5 ≈ 5 * 4.48169 ≈ 22.40845 minutes", "Total time = T(1) + T(2) + T(3) + T(4) + T(5)"]}
+{"題號": "orca-140745", "群": "速度距離時間", "標": "5", "拒因": "沒有可讀的句子", "式": ["Time = 50 m / 10 m/s", "Time = 5 seconds"]}
+{"題號": "orca-073362", "群": "數論／代數式", "標": "127", "拒因": "沒有可讀的句子", "式": ["1651 ÷ 381 = 4 with a remainder of 127.", "381 ÷ 127 = 3 with a remainder of 0."]}
+{"題號": "orca-040741", "群": "正向多步長題", "標": "50", "拒因": "所求動詞沒有同單位的量", "式": ["Owen's turtles after donation = 42 + 8", "Owen's turtles after donation = 50"]}
+{"題號": "orca-032391", "群": "反推未知量", "標": "12.4", "拒因": "問句讀不出所求", "式": ["\\[ P = \\frac{62}{5} \\]", "\\[ P = 12.4 \\]"]}
+{"題號": "orca-022971", "群": "正向多步長題", "標": "5", "拒因": "問句讀不出所求", "式": ["Now, we need to calculate the total cost for 4 boxes: 4 boxes * $7.50 per box = $30.", "To find out how much money this will require per person, we divide the total cost by the number of friends: $30 / 6 friends = $5 per person."]}
+{"題號": "orca-122097", "群": "工作率／水管", "標": "12", "拒因": "問句讀不出所求", "式": ["M = 960 / 80", "M = 12"]}
+{"題號": "orca-027750", "群": "反推未知量", "標": "5", "拒因": "問句讀不出所求", "式": ["Since Vincent earns $100 from fantasy books over five days, the daily earnings from fantasy books are $100/5 days = $20/day.", "Each fantasy book costs $4, so the number of fantasy books sold per day is $20/day ÷ $4/fantasy book = 5 fantasy books per day."]}
+{"題號": "orca-041581", "群": "比例分配／混合", "標": "4", "拒因": "問句讀不出所求", "式": ["150 minutes/week (newspaper) + 300 minutes/week (novel) = 450 minutes/week", "810 minutes/week (total) - 450 minutes/week (weekdays) = 360 minutes/week (weekends)"]}
+{"題號": "orca-100287", "群": "比例分配／混合", "標": "20", "拒因": "問句讀不出所求", "式": ["\\[ x = \\frac{1.6}{0.08} \\]", "\\[ x = 20 \\]"]}
+{"題號": "orca-084768", "群": "數論／代數式", "標": "24", "拒因": "問句讀不出所求", "式": ["-y = -24", "y = 24"]}
+{"題號": "orca-060069", "群": "利息／數列／函數", "標": "5000", "拒因": "代名詞沒有前文主詞", "式": ["\\[ P = 50 \\times 100 \\]", "\\[ P = 5000 \\]"]}
+{"題號": "orca-057215", "群": "百分比／利潤折扣稅", "標": "80", "拒因": "問句讀不出所求", "式": ["New weekly earnings = $60 + $20", "New weekly earnings = $80"]}
+{"題號": "orca-069256", "群": "平均數", "標": "65", "拒因": "問句讀不出所求", "式": ["x = \\frac{2860}{44}", "x = 65"]}
+{"題號": "orca-109319", "群": "幾何量測", "標": "300", "拒因": "問句的條件讀不出：If AC is 50 and AB + BC = 70", "式": ["Area = (1/2) * 60 * 10", "Area = 300"]}
+{"題號": "orca-018876", "群": "反推未知量", "標": "2", "拒因": "問句讀不出所求", "式": ["h = 5 / 2.5", "h = 2"]}
+{"題號": "orca-049036", "群": "反推未知量", "標": "60", "拒因": "問句讀不出所求", "式": ["\\( T = \\frac{120}{2} \\)", "\\( T = 60 \\)"]}
+{"題號": "orca-035383", "群": "反推未知量", "標": "5", "拒因": "問句讀不出所求", "式": ["x = 15 / 3", "x = 5"]}
+{"題號": "orca-105415", "群": "平均數", "標": "4.2", "拒因": "問句讀不出所求", "式": ["Average of remaining 2 numbers = 8.4 / 2", "Average of remaining 2 numbers = 4.2"]}
+{"題號": "orca-171926", "群": "正向多步長題", "標": "16", "拒因": "問句讀不出所求", "式": ["Total distance = 2 km + 3.5 km + 4 km + 2.5 km + 4 km", "Total distance = 16 km"]}
+{"題號": "orca-066942", "群": "比例分配／混合", "標": "12000", "拒因": "問句讀不出所求", "式": ["Lakshmi's share = Rs. 36000 * (1/3)", "Lakshmi's share = Rs. 12000"]}
+{"題號": "orca-167069", "群": "正向多步長題", "標": "4.5", "拒因": "問句讀不出所求", "式": ["- Orange Juice: Bonnie bought 2 liters. Samuel bought 1.5 times the volume, so he bought 2 liters * 1.5 = 3 liters. To convert liters to gallons, we use the exchange rate 1 liter = 0.25 gallons. So, Samuel bought 3 liters * 0.25 gallons/liter = 0.75 gallons of orange juice. After using 1/4 for a party, he has 3/4 left. So, he has 0.75 gallons * 3/4 = 0.5625 gallons of orange juice left.", "- Grape Juice: Bonnie bought 3 gallons. Samuel bought thrice the volume, so he bought 3 gallons * 3 = 9 gallons of grape juice. After giving away 1/2, he has 1/2 left. So, he has 9 gallons * 1/2 = 4.5 gallons of grape juice left."]}
+{"題號": "orca-155655", "群": "方程組（兩種單價／合計）", "標": "9", "拒因": "they 沒有前文主詞群", "式": ["s = \\frac{-22.50}{-2.5}", "s = 9"]}
+{"題號": "orca-045022", "群": "反推未知量", "標": "15", "拒因": "問句讀不出所求", "式": ["B = 51", "51 (brother's comic books) - 36 (Jake's comic books) = 15"]}
+{"題號": "orca-099399", "群": "方程組（兩種單價／合計）", "標": "300", "拒因": "問句讀不出所求", "式": ["C = 600 - 300", "C = 300"]}
+{"題號": "orca-175476", "群": "正向多步長題", "標": "69", "拒因": "問句讀不出所求", "式": ["Total cost for Dog B = $44", "Total amount spent = $25 (Dog A) + $44 (Dog B) = $69"]}
+{"題號": "orca-084229", "群": "數論／代數式", "標": "5", "拒因": "問句讀不出所求", "式": ["Since we already know that m = 2n + 5 from the first point, we can substitute this into the equation:", "m + 5 = m + 5"], "差題": "標答壞", "差題說明": "標 5（解答 m+5）"}
+{"題號": "orca-156144", "群": "反推未知量", "標": "23", "拒因": "問句讀不出所求", "式": ["To express this in cents, we multiply by 100 (since $1 = 100 cents).", "$0.23 per mile * 100 cents = 23 cents per mile"]}
+{"題號": "orca-011395", "群": "百分比／利潤折扣稅", "標": "1.6", "拒因": "問句讀不出所求", "式": ["Cost of Billy's drink = $8 - $6.40", "Cost of Billy's drink = $1.60"]}
+{"題號": "orca-005381", "群": "幾何量測", "標": "11", "拒因": "問句讀不出所求", "式": ["154 cm ÷ 14 = 11 cm"]}
+{"題號": "orca-059153", "群": "利息／數列／函數", "標": "950", "拒因": "問句讀不出所求", "式": ["A = 650 + 300", "A = Rs. 950"]}
+{"題號": "orca-060114", "群": "百分比／利潤折扣稅", "標": "20", "拒因": "問句讀不出所求", "式": ["Percentage of Loss = 0.2 * 100", "Percentage of Loss = 20%"]}
+{"題號": "orca-120266", "群": "工作率／水管", "標": "100", "拒因": "問句讀不出所求", "式": ["\\[ \\text{Days without leak} = \\frac{3000}{30} \\]", "\\[ \\text{Days without leak} = 100 \\]"]}
+{"題號": "orca-089538", "群": "平均數", "標": "1137.5", "拒因": "問句讀不出所求", "式": ["Average monthly salary = Rs. 54600 / 48", "Average monthly salary = Rs. 1137.50"]}
+{"題號": "orca-096477", "群": "集合／排列組合／謎題", "標": "1290", "拒因": "問句讀不出所求", "式": ["Additional area codes = 104,652 - 103,362", "Additional area codes = 1,290"]}
+{"題號": "orca-056263", "群": "百分比／利潤折扣稅", "標": "52.74", "拒因": "問句讀不出所求", "式": ["Total percentage of local students = (327 / 620) * 100", "Total percentage of local students = (327 / 620) * 100 ≈ 52.74%"]}
+{"題號": "orca-178939", "群": "比例分配／混合", "標": "3", "拒因": "問句讀不出所求", "式": ["\\[ y = \\frac{2}{8} \\times 8 = 2 \\text{ pounds} \\]", "\\[ z = \\frac{3}{8} \\times 8 = 3 \\text{ pounds} \\]"]}
+{"題號": "orca-023598", "群": "反推未知量", "標": "6", "拒因": "沒有 @group 的帳", "式": ["A = 48 / 8", "A = 6"]}
+{"題號": "orca-093167", "群": "數論／代數式", "標": "15", "拒因": "問句讀不出所求", "式": ["= 18 - 3", "= 15"]}
+{"題號": "orca-107935", "群": "數論／代數式", "標": "42735", "拒因": "問句讀不出所求", "式": ["42739 - 4 = 42735", "42735 ÷ 15 = 2849 (with no remainder)"], "差題": "題文矛盾", "差題說明": "題文自帶答案再問初始數"}
+{"題號": "orca-120688", "群": "工作率／水管", "標": "12", "拒因": "最後一句不是問句", "式": ["1/15 + 1/60 = (4/60 + 1/60) = 5/60 = 1/12 units per day.", "Time = 1 unit / (1/12 units per day) = 12 days"]}
+{"題號": "orca-044316", "群": "反推未知量", "標": "6", "拒因": "問句讀不出所求", "式": ["Seeds per flower bed = 54 ÷ 9", "Seeds per flower bed = 6"]}
+{"題號": "orca-113948", "群": "幾何量測", "標": "17", "拒因": "問句讀不出所求", "式": ["\\[ b = \\sqrt{289} \\]", "\\[ b = 17 \\]"]}
+{"題號": "orca-035753", "群": "正向多步長題", "標": "25", "拒因": "問句的條件讀不出：If bananas cost $2 each and oranges cost $1.50 each", "式": ["10 oranges x $1.50 per orange = $15", "$10 (bananas) + $15 (oranges) = $25"]}
+{"題號": "orca-104782", "群": "平均數", "標": "45", "拒因": "問句讀不出所求", "式": ["C = 55 kg", "= 45 kg"]}
+{"題號": "orca-079675", "群": "數論／代數式", "標": "0.43", "拒因": "問句讀不出所求", "式": ["x = 0.3096 / 0.72", "x = 0.43"]}
+{"題號": "orca-176040", "群": "平均數", "標": "48", "拒因": "【缺量：模態】「At a school, several teachers were holding a contest to see which class ", "式": ["Number of classes = 8", "Mean = Total points / Number of classes = 384 / 8 = 48"]}
+{"題號": "orca-075034", "群": "數論／代數式", "標": "1400", "拒因": "問句讀不出所求", "式": ["x = 75625 / 54", "x = 1400.46296296..."], "差題": "題文矛盾", "差題說明": "Some number x 54 缺運算子、非整除"}
+{"題號": "orca-028407", "群": "百分比／利潤折扣稅", "標": "72", "拒因": "問句的條件讀不出：If Vince serves 80 customers a month and saves $872", "式": ["E = $1152 / 16", "E = $72"]}
+{"題號": "orca-115808", "群": "集合／排列組合／謎題", "標": "6", "拒因": "問句讀不出所求", "式": ["63 - 9 (both) = 54", "60 (total students) - 54 (taking French or German or both) = 6"]}
+{"題號": "orca-098840", "群": "平均數", "標": "40", "拒因": "問句讀不出所求", "式": ["\\[ x = 120 - 80 \\]", "\\[ x = 40 \\]"]}
+{"題號": "orca-105464", "群": "百分比／利潤折扣稅", "標": "8000", "拒因": "問句讀不出所求", "式": ["X = 80 / 0.01", "X = 8000"]}
+{"題號": "orca-129324", "群": "工作率／水管", "標": "1.442", "拒因": "問句讀不出所求", "式": ["Efficiency of p = W/26", "Efficiency of q = W/41.6"], "差題": "標答壞", "差題說明": "效率差算成 1.442%（應 60%）"}
+{"題號": "orca-014025", "群": "平均數", "標": "90", "拒因": "問句讀不出所求", "式": ["\\[ G = 340 - 250 \\]", "\\[ G = 90 \\]"]}
+{"題號": "orca-023348", "群": "反推未知量", "標": "26", "拒因": "問句讀不出所求", "式": ["V = 78 / 3", "V = 26"]}
+{"題號": "orca-110820", "群": "集合／排列組合／謎題", "標": "7", "拒因": "問句沒說場所，帳上有多個主人", "式": ["\\( C = \\frac{56}{8} \\)", "\\( C = 7 \\)"]}
+{"題號": "orca-055303", "群": "百分比／利潤折扣稅", "標": "28", "拒因": "問句讀不出所求", "式": ["P = 14 / 0.50", "P = 28"]}
+{"題號": "orca-035314", "群": "反推未知量", "標": "10", "拒因": "問句讀不出所求", "式": ["500 (total pages) - 175 (pages written in the first three days) = 325 pages.", "325 (pages left to write after three days) - 315 (pages still needed) = 10 pages."]}
+{"題號": "orca-020520", "群": "反推未知量", "標": "26", "拒因": "問句讀不出所求", "式": ["L = -184 / -7", "L = 26.2857..."], "差題": "題文矛盾", "差題說明": "解出 L＝26.29 非整數"}
+{"題號": "orca-030113", "群": "反推未知量", "標": "20", "拒因": "沒有 @each class 的帳", "式": ["Number of students in each class = 80 / 4", "Number of students in each class = 20"]}
+{"題號": "orca-093676", "群": "反推未知量", "標": "40", "拒因": "問句讀不出所求", "式": ["Total cost of ice-cream cups = Rs. 1051 - Rs. 811 = Rs. 240", "Cost per ice-cream cup = Rs. 240 / 6 cups = Rs. 40"]}
+{"題號": "orca-193093", "群": "速度距離時間", "標": "32.37", "拒因": "問句的條件讀不出：If she made no stops during the trip", "式": ["Average speed = 250 * 18 / 139", "Average speed = 4500 / 139"]}
+{"題號": "orca-072901", "群": "平均數", "標": "46", "拒因": "問句讀不出所求", "式": ["(151 + 33) / 4 = some degrees", "184 / 4 = some degrees"]}
+{"題號": "orca-179755", "群": "百分比／利潤折扣稅", "標": "3000", "拒因": "問句讀不出所求", "式": ["J = ₹2,700 / 0.90", "J = ₹3,000"]}

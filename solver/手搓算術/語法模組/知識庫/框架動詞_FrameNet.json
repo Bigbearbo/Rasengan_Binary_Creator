@@ -1,6 +1,6 @@
 {
  "說明": "讀英文四二（12-05）：FrameNet 1.7（nltk）持有／交易／增減框架的動詞 → 帳的方向。「上線」由 英文讀解._動類 在得／失詞表都查不到時才查（開關 --不要讀解_四二框架動詞）；「候選」＝FrameNet 有、我們得失表沒有的動詞，只是候選，沒上線，要逐個看例句再搬。",
- "依據": "任務：拿 FrameNet 對照 分層\\動詞概念收表.py 產出的 知識庫\\概念說法_候選_從正版卡.json；方向依框架：Ingestion／Expend_resource／Giving／Commerce_sell／Losing＝失，Amassing／Getting＝得。",
+ "依據": "",
  "上線": {
   "consume": {
    "方向": "-",

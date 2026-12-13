@@ -1,0 +1,1065 @@
+{
+ "來源": "Gemini 2026-12-10 22:06／22:13 多義詞反例（g16 40 題、g17 60 題；ai-call/jobs/*多義詞反例*/answer.md）",
+ "題": [
+  {
+   "id": "g16-01",
+   "word": "left",
+   "senses": [
+    "direction",
+    "remaining"
+   ],
+   "problem": "Maya had 14 plums in her bag when she passed 2 benches and turned left at the gate. On the path, she gave 5 plums to her friend. How many plums did Maya have left?",
+   "answer": 9,
+   "trap": "treating '2 benches and turned left' as 2 plums subtracted gives 7"
+  },
+  {
+   "id": "g16-02",
+   "word": "left",
+   "senses": [
+    "departed",
+    "remaining"
+   ],
+   "problem": "Leo put 15 stickers on his desk before his 2 cousins left the house. When he came back, he gave 4 stickers to his sister. How many stickers were left on Leo's desk?",
+   "answer": 11,
+   "trap": "treating '2 cousins left' as 2 stickers removed gives 9"
+  },
+  {
+   "id": "g16-03",
+   "word": "left",
+   "senses": [
+    "remaining",
+    "direction"
+   ],
+   "problem": "Sam had 20 granola bars left in his pantry on Monday. On Tuesday, he walked 2 blocks left to the soccer field and shared 7 bars with teammates. If he did not buy any more, how many granola bars does he have now?",
+   "answer": 13,
+   "trap": "treating '2 blocks left' as 2 bars subtracted gives 11"
+  },
+  {
+   "id": "g16-04",
+   "word": "left",
+   "senses": [
+    "departed",
+    "remaining"
+   ],
+   "problem": "A baker baked 24 muffins and put them in a box before her helper left at 4 o'clock. Before closing, the baker sold 9 muffins from the box. How many muffins were left in the box?",
+   "answer": 15,
+   "trap": "treating 'left at 4 o'clock' as 4 muffins removed gives 11"
+  },
+  {
+   "id": "g16-05",
+   "word": "left",
+   "senses": [
+    "direction",
+    "departed"
+   ],
+   "problem": "Twelve ducks were swimming on the pond near 3 reeds on the left bank. Soon, 5 ducks left the pond and flew away. How many ducks remained on the pond?",
+   "answer": 7,
+   "trap": "treating '3 reeds on the left' as 3 ducks leaving gives 4, or ignoring 'left the pond' gives 12"
+  },
+  {
+   "id": "g16-06",
+   "word": "times",
+   "senses": [
+    "occurrences",
+    "multiplier"
+   ],
+   "problem": "Nora practiced the piano 5 times during the first week of camp. During the second week, she practiced 3 times as many sessions as in the first week. How many piano sessions did Nora complete in the second week?",
+   "answer": 15,
+   "trap": "reading '3 times' as 3 added occurrences gives 8 instead of multiplying 5 by 3"
+  },
+  {
+   "id": "g16-07",
+   "word": "times",
+   "senses": [
+    "multiplier",
+    "occurrences"
+   ],
+   "problem": "Ben collected 6 pinecones on Monday. On Tuesday, he collected 4 times as many pinecones as on Monday, and he stopped to rest 2 times on the trail. How many pinecones did Ben collect on Tuesday?",
+   "answer": 24,
+   "trap": "treating '2 times' as another multiplier gives 48"
+  },
+  {
+   "id": "g16-08",
+   "word": "times",
+   "senses": [
+    "occurrences",
+    "multiplier"
+   ],
+   "problem": "A delivery van stops at the bakery 2 times a day and unloads 5 sacks of flour on each stop. On a holiday, the van unloads 3 times as much flour in total as on a normal day. How many sacks of flour does the van unload on a holiday?",
+   "answer": 30,
+   "trap": "ignoring '2 times a day' as non-numeric occurrences gives 15"
+  },
+  {
+   "id": "g16-09",
+   "word": "times",
+   "senses": [
+    "multiplier",
+    "occurrences"
+   ],
+   "problem": "Tessa baked 8 oatmeal cookies on Friday. On Saturday, she baked 3 times as many cookies, and her cat meowed 4 times by the kitchen door. How many oatmeal cookies did Tessa bake on both days combined?",
+   "answer": 32,
+   "trap": "treating '4 times' as a multiplier gives 104 or 96"
+  },
+  {
+   "id": "g16-10",
+   "word": "each",
+   "senses": [
+    "label",
+    "distributive"
+   ],
+   "problem": "A teacher puts 4 gift bags on a table, and each of the gift bags is yellow. Inside each gift bag, she places 6 pencils. How many pencils are in the gift bags altogether?",
+   "answer": 24,
+   "trap": "failing to link 4 bags to 6 pencils because the first 'each' has no number gives 10"
+  },
+  {
+   "id": "g16-11",
+   "word": "each",
+   "senses": [
+    "distributive",
+    "label"
+   ],
+   "problem": "Five friends go picking apples, and each friend picks 7 apples. Afterward, each of the apples is washed and placed into one big basket. How many apples are in the basket?",
+   "answer": 35,
+   "trap": "treating 'each of the apples... one big basket' as resetting or dividing to 1, or adding 5 + 7 + 1 to get 13"
+  },
+  {
+   "id": "g16-12",
+   "word": "each",
+   "senses": [
+    "label",
+    "distributive"
+   ],
+   "problem": "At a pet shop, there are 6 cages in a row, and each of the cages has a metal lock. Inside each cage, there are 3 guinea pigs. How many guinea pigs are in the 6 cages?",
+   "answer": 18,
+   "trap": "pairing 'each' with 1 metal lock instead of 3 guinea pigs gives 6"
+  },
+  {
+   "id": "g16-13",
+   "word": "each",
+   "senses": [
+    "distributive",
+    "label"
+   ],
+   "problem": "A florist places 8 bouquets on a counter, and each bouquet has 5 sunflowers. In addition, each of the 8 bouquets is wrapped in brown paper. How many sunflowers are on the counter?",
+   "answer": 40,
+   "trap": "multiplying by 8 a second time on 'each of the 8 bouquets' gives 320, or adding 8 gives 48"
+  },
+  {
+   "id": "g16-14",
+   "word": "every",
+   "senses": [
+    "each one",
+    "alternate"
+   ],
+   "problem": "Starting on Day 1, Liam saves $2 every day for 6 days. Starting on Day 1, his mom also gives him a $5 bonus every other day (Days 1, 3, and 5). How much money does Liam have at the end of the 6 days?",
+   "answer": 27,
+   "trap": "reading 'every other day' as 'every day' (6 bonuses) gives 42"
+  },
+  {
+   "id": "g16-15",
+   "word": "every",
+   "senses": [
+    "each one",
+    "alternate"
+   ],
+   "problem": "There are 8 fence posts numbered 1 to 8 along a garden path. Zoe hangs 1 lantern on every post and ties 2 blue ribbons on every other post, starting with post 1 (posts 1, 3, 5, and 7). How many lanterns and blue ribbons does Zoe use in total?",
+   "answer": 16,
+   "trap": "reading 'every other post' as 'every post' gives 24"
+  },
+  {
+   "id": "g16-16",
+   "word": "every",
+   "senses": [
+    "each one",
+    "alternate"
+   ],
+   "problem": "In a 10-day sticker chart starting on Day 1, Eli earns 2 gold stars every day. He also earns 3 silver stars every other day, starting on Day 2 (Days 2, 4, 6, 8, and 10). How many stars in total does Eli earn over the 10 days?",
+   "answer": 35,
+   "trap": "reading 'every other day' as 'every day' (10 bonus days) gives 50"
+  },
+  {
+   "id": "g16-17",
+   "word": "twice",
+   "senses": [
+    "two occurrences",
+    "multiplier"
+   ],
+   "problem": "A bus driver stops at Oak Street twice each morning, picking up 4 students on each stop. On rainy days, the bus picks up twice as many students in total at Oak Street. How many students board at Oak Street on a rainy morning?",
+   "answer": 16,
+   "trap": "ignoring the first 'twice' (only 4 students on a normal morning) gives 8"
+  },
+  {
+   "id": "g16-18",
+   "word": "twice",
+   "senses": [
+    "multiplier",
+    "two occurrences"
+   ],
+   "problem": "Hannah has 7 red beads, and she has twice as many blue beads as red beads. Before making a bracelet, she drops her bead box twice, losing 3 blue beads each time. How many blue beads does Hannah have remaining?",
+   "answer": 8,
+   "trap": "treating the second 'twice' as multiplying 14 by 2 gives 28, or subtracting 3 only once gives 11"
+  },
+  {
+   "id": "g16-19",
+   "word": "twice",
+   "senses": [
+    "two occurrences",
+    "multiplier"
+   ],
+   "problem": "In a basketball game, Jay scores a 3-point shot twice in the first half. In the second half, Jay scores twice as many points as he scored in the first half. How many points does Jay score in the whole game?",
+   "answer": 18,
+   "trap": "ignoring the first 'twice' (thinking first half is 3 points) gives 9"
+  },
+  {
+   "id": "g16-20",
+   "word": "half",
+   "senses": [
+    "time",
+    "fraction"
+   ],
+   "problem": "At half past 3, Clara puts 16 chocolate chip cookies on a cooling rack. Ten minutes later, she packs half of the cookies into a tin for her grandma. How many cookies does Clara pack into the tin?",
+   "answer": 8,
+   "trap": "halving twice or incorporating 3 from 'half past 3' gives 4 or 5"
+  },
+  {
+   "id": "g16-21",
+   "word": "half",
+   "senses": [
+    "time",
+    "fraction"
+   ],
+   "problem": "A baker spends half an hour kneading dough before baking 24 dinner rolls. After the rolls cool, he sells half of them to a cafe and puts the rest in a basket. How many dinner rolls does the baker put in the basket?",
+   "answer": 12,
+   "trap": "applying 'half' twice to 24 gives 6, or using 30 minutes gives 15"
+  },
+  {
+   "id": "g16-22",
+   "word": "half",
+   "senses": [
+    "fraction",
+    "time"
+   ],
+   "problem": "Owen had 18 baseball cards and gave half of them to his friend Max. At half past 5, Owen bought 4 new baseball cards at the corner store. How many baseball cards did Owen have after buying the new ones?",
+   "answer": 13,
+   "trap": "incorporating 5 from 'half past 5' gives 18, or halving again gives 6.5"
+  },
+  {
+   "id": "g16-23",
+   "word": "more",
+   "senses": [
+    "comparison",
+    "additional"
+   ],
+   "problem": "Mia has 14 stickers, which is 5 more stickers than Noah has. Later that afternoon, Noah buys 6 more stickers at the book fair. How many stickers does Noah have now?",
+   "answer": 15,
+   "trap": "treating the comparison '5 more' as addition (14 + 5 + 6) gives 25"
+  },
+  {
+   "id": "g16-24",
+   "word": "more",
+   "senses": [
+    "additional",
+    "comparison"
+   ],
+   "problem": "Elena starts with 10 seashells in her bucket and finds 4 more seashells on the beach. Her brother Mateo has 3 more seashells than Elena has now. How many seashells do Elena and Mateo have altogether?",
+   "answer": 31,
+   "trap": "treating '3 more' as an additional 3 on a single running total (10 + 4 + 3) gives 17"
+  },
+  {
+   "id": "g16-25",
+   "word": "less",
+   "senses": [
+    "comparison",
+    "incremental reduction"
+   ],
+   "problem": "A small puzzle costs $11, which is $4 less than a large puzzle costs. During a weekend sale, the large puzzle costs $3 less than its regular price. How much does the large puzzle cost during the weekend sale?",
+   "answer": 12,
+   "trap": "treating both 'less' phrases as subtraction (11 - 4 - 3) gives 4"
+  },
+  {
+   "id": "g16-26",
+   "word": "per",
+   "senses": [
+    "rate"
+   ],
+   "problem": "There are 5 crates of oranges, and each of the crates is painted green. The grocer sells the crates for $9 per crate. How much money does the grocer earn by selling all 5 crates?",
+   "answer": 45,
+   "trap": "dividing 9 by 5 or getting stuck on the 'each' label gives 9"
+  },
+  {
+   "id": "g16-27",
+   "word": "per",
+   "senses": [
+    "rate"
+   ],
+   "problem": "A box of 12 crayons costs $3 per box. Maya buys 5 boxes of crayons for her art club. How much does Maya pay for the 5 boxes?",
+   "answer": 15,
+   "trap": "multiplying all numbers (12 * 3 * 5) or confusing 'per box' with 'per crayon' gives 180 or 36"
+  },
+  {
+   "id": "g16-28",
+   "word": "per",
+   "senses": [
+    "rate"
+   ],
+   "problem": "A train travels 40 miles per hour and carries 90 passengers in 3 cars. How many miles does the train travel in 2 hours?",
+   "answer": 80,
+   "trap": "pairing 'per' with 3 cars or 90 passengers gives 120 or 180"
+  },
+  {
+   "id": "g16-29",
+   "word": "each",
+   "senses": [
+    "label"
+   ],
+   "problem": "There are 7 toy cars on a shelf and 4 toy trucks in a bin. Each of the toy cars is red, and each of the toy trucks is blue. How many toy vehicles are there altogether?",
+   "answer": 11,
+   "trap": "treating 'each' as a multiplication trigger (7 * 4) gives 28"
+  },
+  {
+   "id": "g16-30",
+   "word": "each",
+   "senses": [
+    "label"
+   ],
+   "problem": "Olivia picks 9 daisies and 6 tulips from her garden. Each of the daisies has a yellow center. If she puts all the flowers into a vase, how many flowers are in the vase?",
+   "answer": 15,
+   "trap": "treating 'each' as multiplication (9 * 6) gives 54"
+  },
+  {
+   "id": "g16-31",
+   "word": "every other",
+   "senses": [
+    "alternate"
+   ],
+   "problem": "A gardener waters a row of 12 tomato plants. She places 1 stake next to every other plant, starting with the first plant (plants 1, 3, 5, 7, 9, and 11). How many stakes does the gardener place?",
+   "answer": 6,
+   "trap": "treating 'every other' as 'every' gives 12"
+  },
+  {
+   "id": "g16-32",
+   "word": "every other",
+   "senses": [
+    "alternate"
+   ],
+   "problem": "Marcus climbs a staircase with 14 steps. He skips steps and lands only on every other step, landing on steps 2, 4, 6, 8, 10, 12, and 14. On how many steps does Marcus land?",
+   "answer": 7,
+   "trap": "treating 'every other step' as 'every step' gives 14"
+  },
+  {
+   "id": "g16-33",
+   "word": "left",
+   "senses": [
+    "direction"
+   ],
+   "problem": "A squirrel has 15 acorns in its nest. It runs 4 feet left to a bench and finds 5 more acorns to add to its stash. How many acorns does the squirrel have now?",
+   "answer": 20,
+   "trap": "reading '4 feet left' as 4 acorns remaining or subtracted gives 9 or 16"
+  },
+  {
+   "id": "g16-34",
+   "word": "left",
+   "senses": [
+    "departed"
+   ],
+   "problem": "Twenty-two passengers are riding on a bus. At the first stop, 5 passengers left the bus and 3 passengers got on. How many passengers are on the bus after the first stop?",
+   "answer": 20,
+   "trap": "reading '5 passengers left' as 5 passengers remaining (5 + 3) gives 8"
+  },
+  {
+   "id": "g16-35",
+   "word": "times",
+   "senses": [
+    "occurrences"
+   ],
+   "problem": "During a 3-week break, Priya reads 4 books and visits the museum 2 times each week. How many museum visits does Priya make during the 3-week break?",
+   "answer": 6,
+   "trap": "treating '2 times' as a multiplier on 4 books (4 * 2 * 3) gives 24"
+  },
+  {
+   "id": "g16-36",
+   "word": "times",
+   "senses": [
+    "multiplier"
+   ],
+   "problem": "A small jar holds 9 marbles, and a large jar holds 4 times as many marbles as the small jar. If Eva puts both jars on a table, how many marbles are in the two jars altogether?",
+   "answer": 45,
+   "trap": "treating '4 times' as 4 additional marbles gives 22, or forgetting the small jar gives 36"
+  },
+  {
+   "id": "g16-37",
+   "word": "twice",
+   "senses": [
+    "two occurrences"
+   ],
+   "problem": "A bakery bell rings twice every time a customer opens the door. On Monday morning, 8 customers open the door one after another. How many rings does the bell make?",
+   "answer": 16,
+   "trap": "adding 2 instead of multiplying by 2 occurrences gives 10"
+  },
+  {
+   "id": "g16-38",
+   "word": "half",
+   "senses": [
+    "time"
+   ],
+   "problem": "A movie starts at half past 2 and lasts for 90 minutes. If 12 children and 4 adults watch the whole movie, how many people are in the audience?",
+   "answer": 16,
+   "trap": "halving the audience count because 'half' appears gives 8"
+  },
+  {
+   "id": "g16-39",
+   "word": "half",
+   "senses": [
+    "time"
+   ],
+   "problem": "Dylan reads his book for half an hour before dinner and finishes 18 pages. After dinner, he reads 11 more pages before bed. How many pages did Dylan read altogether?",
+   "answer": 29,
+   "trap": "halving 18 because 'half' appears gives 20"
+  },
+  {
+   "id": "g16-40",
+   "word": "less",
+   "senses": [
+    "comparison"
+   ],
+   "problem": "At a farm stand, a pumpkin weighs 15 pounds. The pumpkin weighs 6 pounds less than a giant watermelon sitting next to it. How many pounds does the giant watermelon weigh?",
+   "answer": 21,
+   "trap": "treating 'less' as subtraction (15 - 6) gives 9"
+  },
+  {
+   "id": "g17-01",
+   "word": "round",
+   "senses": [
+    "game",
+    "approximate"
+   ],
+   "problem": "Mia earned 38 points in the first round of a trivia game and 25 points in the final part. What number do you get if you round her total points to the nearest ten?",
+   "answer": 60,
+   "trap": "Treating 'first round' as rounding 38 to 40 gives 40 + 25 = 65 (or 70), or skipping the rounding step gives 63."
+  },
+  {
+   "id": "g17-02",
+   "word": "round",
+   "senses": [
+    "game",
+    "approximate"
+   ],
+   "problem": "Leo played one round of mini-golf and took 54 strokes. His coach told him to round that score to the nearest ten before writing it down. What number did Leo write down?",
+   "answer": 50,
+   "trap": "Ignoring the rounding instruction gives 54, or treating 'one round' as rounding 1 and adding it gives 51."
+  },
+  {
+   "id": "g17-03",
+   "word": "change",
+   "senses": [
+    "alter",
+    "money_back"
+   ],
+   "problem": "A notebook costs 6 dollars, and the store decided to change the price by lowering it by 2 dollars. Nora pays with a 10-dollar bill. How much change should Nora get back?",
+   "answer": 6,
+   "trap": "Ignoring 'change the price' and computing money back on 6 dollars gives 10 - 6 = 4, or adding 2 instead of lowering gives 10 - 8 = 2."
+  },
+  {
+   "id": "g17-04",
+   "word": "change",
+   "senses": [
+    "money_back",
+    "alter"
+   ],
+   "problem": "Sam bought a 14-dollar backpack with a 20-dollar bill and put his change into a jar. The next day, he decided to change the amount in the jar by adding 5 dollars from his allowance. How many dollars are in Sam's jar now?",
+   "answer": 11,
+   "trap": "Treating the second 'change' as money-back subtraction gives 6 - 5 = 1 instead of 6 + 5 = 11."
+  },
+  {
+   "id": "g17-05",
+   "word": "score",
+   "senses": [
+    "twenty",
+    "points"
+   ],
+   "problem": "A baker packed a score of muffins for the morning sale. At noon, she checked the contest board where her team had a score of 14 points. What is the sum of the muffins she packed and her team's points?",
+   "answer": 34,
+   "trap": "Missing that 'a score of muffins' equals 20 leaves only 14, or treating 'a score' as 1 gives 1 + 14 = 15."
+  },
+  {
+   "id": "g17-06",
+   "word": "score",
+   "senses": [
+    "points",
+    "twenty"
+   ],
+   "problem": "Liam had a score of 45 points in a video game. He traded a score of those points for a virtual shield. How many points did Liam keep?",
+   "answer": 25,
+   "trap": "Treating the second 'a score' as 1 gives 45 - 1 = 44, or duplicating 45 gives 45 - 45 = 0."
+  },
+  {
+   "id": "g17-07",
+   "word": "dozen",
+   "senses": [
+    "loose_many",
+    "twelve"
+   ],
+   "problem": "There were dozens of people cheering along the parade route. A clown gave 2 dozen balloons to children in the front row. How many balloons did the clown give out?",
+   "answer": 24,
+   "trap": "Converting 'dozens of people' into 12 or 24 and adding it to 24 balloons gives 36 or 48."
+  },
+  {
+   "id": "g17-08",
+   "word": "dozen",
+   "senses": [
+    "loose_many",
+    "twelve"
+   ],
+   "problem": "Dozens of pigeons sat near the park benches while Ava opened her snack bag. She tossed 1 dozen crackers from her 15 crackers to the birds. How many crackers stayed in Ava's bag?",
+   "answer": 3,
+   "trap": "Treating '1 dozen' as 1 gives 15 - 1 = 14, or pulling 'Dozens' into the math as 12 or 24 gives 27 or 39."
+  },
+  {
+   "id": "g17-09",
+   "word": "pair",
+   "senses": [
+    "two_items",
+    "single_garment"
+   ],
+   "problem": "A tailor sews 1 button onto every glove in a pair of gloves, and 1 button onto a pair of trousers. How many buttons does the tailor sew in all?",
+   "answer": 3,
+   "trap": "Treating 'pair of trousers' as 2 garments just like 'pair of gloves' gives 2 + 2 = 4 instead of 2 + 1 = 3."
+  },
+  {
+   "id": "g17-10",
+   "word": "pair",
+   "senses": [
+    "single_tool",
+    "two_items"
+   ],
+   "problem": "A craft kit contains 1 pair of scissors and 3 pairs of googly eyes. If you take out the scissors and every individual googly eye, how many separate objects did you take out?",
+   "answer": 7,
+   "trap": "Treating '1 pair of scissors' as 2 objects gives 2 + 6 = 8, or treating '3 pairs of googly eyes' as 3 objects gives 1 + 3 = 4."
+  },
+  {
+   "id": "g17-11",
+   "word": "even",
+   "senses": [
+    "divisible_by_two",
+    "equal_split"
+   ],
+   "problem": "Hannah picked all the even numbers from the list 3, 4, 5, 6, and 8. Then she made an even split of their sum between herself and her brother. How much did Hannah get?",
+   "answer": 9,
+   "trap": "Skipping the 'even numbers' filter sums all five numbers to 26 and splits to 13, or skipping 'even split' leaves 18."
+  },
+  {
+   "id": "g17-12",
+   "word": "even",
+   "senses": [
+    "emphasis",
+    "divisible_by_two"
+   ],
+   "problem": "Ben thought 10 marbles were not even enough to cover the bottom of a jar, so he added the smallest positive even number of marbles to his 10 marbles. How many marbles are in the jar now?",
+   "answer": 12,
+   "trap": "Misreading 'not even enough' as subtraction or dividing 10 by 2 gives 5 or 8 instead of 10 + 2 = 12."
+  },
+  {
+   "id": "g17-13",
+   "word": "even",
+   "senses": [
+    "equal_split",
+    "emphasis"
+   ],
+   "problem": "Three friends made an even split of 24 strawberries. Emma ate 3 of her berries, and she did not even touch the rest on her plate. How many berries stayed on Emma's plate?",
+   "answer": 5,
+   "trap": "Failing to divide 24 by 3 gives 24 - 3 = 21, or treating 'not even' as dividing by 2 again gives 2.5 or 4."
+  },
+  {
+   "id": "g17-14",
+   "word": "odd",
+   "senses": [
+    "unusual",
+    "not_divisible_by_two"
+   ],
+   "problem": "Max saw an odd stain on 4 shirts in his basket. He added 1 clean shirt for every odd number between 2 and 8 to the basket. How many shirts are in the basket now?",
+   "answer": 7,
+   "trap": "Rejecting 4 shirts because 4 is not an odd number gives 3, or counting all integers between 2 and 8 gives 4 + 5 = 9."
+  },
+  {
+   "id": "g17-15",
+   "word": "odd",
+   "senses": [
+    "unusual",
+    "not_divisible_by_two"
+   ],
+   "problem": "An odd hat on a shelf costs 12 dollars. Chloe also bought 1 postcard for every odd number from 1 to 5, paying 2 dollars per postcard. How many dollars did Chloe pay altogether for the hat and the postcards?",
+   "answer": 18,
+   "trap": "Filtering out the 12-dollar hat because 12 is even gives 6, or counting all numbers 1 to 5 gives 12 + 10 = 22."
+  },
+  {
+   "id": "g17-16",
+   "word": "difference",
+   "senses": [
+    "dissimilarity",
+    "subtraction"
+   ],
+   "problem": "There was a noticeable difference in height between the two trees in Mia's yard. The taller tree was 27 feet high, and the shorter tree was 19 feet high. What is the difference between their heights in feet?",
+   "answer": 8,
+   "trap": "Adding 27 + 19 gives 46, or misfiring on the first 'difference' before any numbers appear causes a parse failure."
+  },
+  {
+   "id": "g17-17",
+   "word": "difference",
+   "senses": [
+    "subtraction",
+    "dissimilarity"
+   ],
+   "problem": "The difference between 42 and 17 tells how many red blocks Noah needs. Adding 5 extra blue blocks will make a big difference in his tower's look, so he adds them to the red blocks he needs. How many blocks does Noah need in all?",
+   "answer": 30,
+   "trap": "Treating the second 'difference' ('make a big difference') as a second subtraction gives 25 - 5 = 20 instead of 25 + 5 = 30."
+  },
+  {
+   "id": "g17-18",
+   "word": "product",
+   "senses": [
+    "item_sold",
+    "multiplication"
+   ],
+   "problem": "A shop launched one popular product priced at 6 dollars. The owner sold 9 units of it and found the product of 6 and 9 to check the money earned. How many dollars did the shop earn?",
+   "answer": 54,
+   "trap": "Adding 6 + 9 gives 15, or inserting 1 from 'one popular product' into an extra operation gives 1 + 54 = 55."
+  },
+  {
+   "id": "g17-19",
+   "word": "product",
+   "senses": [
+    "multiplication",
+    "item_sold"
+   ],
+   "problem": "Ruby calculated the product of 5 and 4 to see how much allowance she had saved. She then used all of those savings plus 6 more dollars to buy a craft product. How many dollars did that item cost?",
+   "answer": 26,
+   "trap": "Adding 5 + 4 gives 9 + 6 = 15, or triggering multiplication again at 'craft product' gives 20 * 6 = 120."
+  },
+  {
+   "id": "g17-20",
+   "word": "total",
+   "senses": [
+    "complete_adjective",
+    "sum"
+   ],
+   "problem": "A total stranger returned Zoe's lost wallet, which held 15 dollars. Zoe already had 22 dollars in her backpack. What is the total amount of money Zoe has now?",
+   "answer": 37,
+   "trap": "Reading 'total stranger' as meaning 15 is already the final total gives 15 instead of 15 + 22 = 37."
+  },
+  {
+   "id": "g17-21",
+   "word": "total",
+   "senses": [
+    "sum",
+    "complete_adjective"
+   ],
+   "problem": "Ethan collected 14 silver coins and 18 gold coins to find the total number of coins in his box. After a total mess on his desk, 5 coins fell behind a bookcase and could not be reached. How many coins stayed in Ethan's box?",
+   "answer": 27,
+   "trap": "Treating 'total mess' as another addition trigger gives 32 + 5 = 37 instead of 32 - 5 = 27."
+  },
+  {
+   "id": "g17-22",
+   "word": "share",
+   "senses": [
+    "tell",
+    "divide"
+   ],
+   "problem": "In class, Maya wanted to share a funny story before snack time. Later, she decided to share 24 grapes equally among 4 friends. How many grapes did one friend receive?",
+   "answer": 6,
+   "trap": "Counting Maya as a recipient from the first 'share' or dividing by 5 gives 4.8 instead of 24 / 4 = 6."
+  },
+  {
+   "id": "g17-23",
+   "word": "share",
+   "senses": [
+    "portion",
+    "tell"
+   ],
+   "problem": "Ben received a share of 18 stickers from his cousin's album and already owned 7 stickers. Before dinner, he called his grandmother to share the good news about his collection. How many stickers does Ben have now?",
+   "answer": 25,
+   "trap": "Treating the second 'share' ('share the good news') as dividing 25 by 2 gives 12.5 instead of 25."
+  },
+  {
+   "id": "g17-24",
+   "word": "rest",
+   "senses": [
+    "relax",
+    "remainder"
+   ],
+   "problem": "After a long hike, Lucas sat on a bench to rest for 15 minutes. He had packed 20 granola bars, ate 6 on the trail, and saved the rest for tomorrow. How many granola bars did Lucas save?",
+   "answer": 14,
+   "trap": "Using 15 from 'rest for 15 minutes' as a bar count gives 20 - 15 = 5 or 14 + 15 = 29."
+  },
+  {
+   "id": "g17-25",
+   "word": "rest",
+   "senses": [
+    "remainder",
+    "relax"
+   ],
+   "problem": "Clara read 12 pages of a 30-page comic book before lunch and saved the rest for the afternoon. Then she took a 25-minute rest on the sofa before opening the book again. How many pages did Clara save for the afternoon?",
+   "answer": 18,
+   "trap": "Treating '25-minute rest' as another remainder subtraction gives 30 - 25 = 5 or 25 - 12 = 13."
+  },
+  {
+   "id": "g17-26",
+   "word": "spend",
+   "senses": [
+    "time",
+    "money"
+   ],
+   "problem": "Nora decided to spend 40 minutes walking through the market. While there, she chose to spend 9 dollars from her 25-dollar budget on fruit. How many dollars remained in Nora's budget?",
+   "answer": 16,
+   "trap": "Treating 'spend 40 minutes' as spending 40 dollars gives 40 - 9 = 31 or 25 - 40 = -15."
+  },
+  {
+   "id": "g17-27",
+   "word": "spend",
+   "senses": [
+    "money",
+    "time"
+   ],
+   "problem": "David had 30 dollars and chose to spend 12 dollars on a board game. That evening, he and his sister chose to spend 45 minutes playing the game before bedtime. How many dollars did David keep after buying the game?",
+   "answer": 18,
+   "trap": "Treating 'spend 45 minutes' as money gives 45 - 12 = 33 or 18 - 45 = -27."
+  },
+  {
+   "id": "g17-28",
+   "word": "of",
+   "senses": [
+    "possession",
+    "fraction_of"
+   ],
+   "problem": "The owner of 2 dogs bought 12 biscuits. Half of the biscuits were peanut butter flavored. How many biscuits were peanut butter flavored?",
+   "answer": 6,
+   "trap": "Treating 'of' in 'owner of 2 dogs' as multiplying 2 * 12 = 24 (giving 12) or taking half of 2 gives 1."
+  },
+  {
+   "id": "g17-29",
+   "word": "of",
+   "senses": [
+    "fraction_of",
+    "possession"
+   ],
+   "problem": "One-quarter of the 24 crayons in a box are red. A cousin of Sam added 5 more red crayons to those red ones. How many red crayons are there now?",
+   "answer": 11,
+   "trap": "Failing to resolve 'One-quarter of the 24' as 6 gives 24 + 5 = 29, or multiplying 24 * 4 gives 96 + 5 = 101."
+  },
+  {
+   "id": "g17-30",
+   "word": "by",
+   "senses": [
+    "location",
+    "increase_by"
+   ],
+   "problem": "A potted plant sits by the sunny window and starts at 10 inches tall. During spring, the plant grows by 4 inches. How many inches tall is the plant after spring?",
+   "answer": 14,
+   "trap": "Treating 'grows by 4' as multiplication gives 10 * 4 = 40 instead of 10 + 4 = 14."
+  },
+  {
+   "id": "g17-31",
+   "word": "by",
+   "senses": [
+    "multiply_by",
+    "location"
+   ],
+   "problem": "A baker multiplies 6 by 4 to find how many rolls fit on one tray. She sets the full tray on a counter by 2 cooling racks. How many rolls are on the tray?",
+   "answer": 24,
+   "trap": "Reading 'by 2 cooling racks' as multiplying by 2 again gives 24 * 2 = 48, or adding 2 gives 26."
+  },
+  {
+   "id": "g17-32",
+   "word": "remaining",
+   "senses": [
+    "time",
+    "quantity"
+   ],
+   "problem": "There are 15 minutes remaining in school recess. During recess, Maya eats 4 crackers from a 10-cracker pack and saves the remaining crackers for home. How many crackers does Maya save for home?",
+   "answer": 6,
+   "trap": "Using '15 minutes remaining' as the starting cracker count gives 15 - 4 = 11 instead of 10 - 4 = 6."
+  },
+  {
+   "id": "g17-33",
+   "word": "remaining",
+   "senses": [
+    "quantity",
+    "time"
+   ],
+   "problem": "After handing out 7 flyers from a stack of 25, Leo counted the remaining flyers in his hand. He then waited during the remaining 10 minutes before the bus arrived. How many flyers were in Leo's hand?",
+   "answer": 18,
+   "trap": "Subtracting 'remaining 10 minutes' from 18 flyers gives 18 - 10 = 8 instead of 18."
+  },
+  {
+   "id": "g17-34",
+   "word": "still",
+   "senses": [
+    "continuing_time",
+    "quantity_left"
+   ],
+   "problem": "It was still windy at noon for 20 minutes while Sam watched the yard. Out of 14 sparrows on the fence, 5 flew away and the others stayed. How many sparrows were still on the fence?",
+   "answer": 9,
+   "trap": "Confusing '20 minutes' from the first 'still' clause as the bird count gives 20 - 5 = 15 instead of 14 - 5 = 9."
+  },
+  {
+   "id": "g17-35",
+   "word": "still",
+   "senses": [
+    "quantity_left",
+    "continuing_time"
+   ],
+   "problem": "Mia had 18 berries in a bowl, ate 7 berries, and counted how many were still in the bowl. It was still snowing outside for another 30 minutes while she ate. How many berries stayed in Mia's bowl?",
+   "answer": 11,
+   "trap": "Using '30 minutes' from the second 'still' clause gives 30 - 7 = 23 or 11 + 30 = 41."
+  },
+  {
+   "id": "g17-36",
+   "word": "round",
+   "senses": [
+    "approximate"
+   ],
+   "problem": "A bus traveled 46 miles in the morning and 37 miles in the afternoon. What is the sum when you round the total distance to the nearest ten miles?",
+   "answer": 80,
+   "trap": "Reading 'round' as a round-trip multiplier (83 * 2) gives 166, or ignoring rounding gives 83."
+  },
+  {
+   "id": "g17-37",
+   "word": "round",
+   "senses": [
+    "game"
+   ],
+   "problem": "In one round of a board game, Zoe won 14 gold tokens. In the next turn, she lost 5 gold tokens. How many gold tokens did Zoe gain overall?",
+   "answer": 9,
+   "trap": "Misreading 'one round' as rounding 14 to the nearest ten gives 10 - 5 = 5."
+  },
+  {
+   "id": "g17-38",
+   "word": "change",
+   "senses": [
+    "alter"
+   ],
+   "problem": "A jar held 25 marbles on Monday. On Tuesday, Lily decided to change the number of marbles by adding 14 green marbles. How many marbles are in the jar on Tuesday?",
+   "answer": 39,
+   "trap": "Treating 'change' as money-back subtraction gives 25 - 14 = 11 instead of 25 + 14 = 39."
+  },
+  {
+   "id": "g17-39",
+   "word": "change",
+   "senses": [
+    "money_back"
+   ],
+   "problem": "Carlos bought a 7-dollar sandwich and a 4-dollar juice. He handed the cashier a 20-dollar bill. How much change should Carlos receive?",
+   "answer": 9,
+   "trap": "Adding all prices and payment gives 31, or subtracting only one item gives 20 - 7 = 13."
+  },
+  {
+   "id": "g17-40",
+   "word": "score",
+   "senses": [
+    "twenty"
+   ],
+   "problem": "A farmer loaded a score of pumpkins into his wagon. At the market, he sold 7 pumpkins before noon. How many pumpkins were unsold at noon?",
+   "answer": 13,
+   "trap": "Failing to map 'a score' to 20 leaves no starting amount or treats it as 1, giving -6 or 7."
+  },
+  {
+   "id": "g17-41",
+   "word": "score",
+   "senses": [
+    "points"
+   ],
+   "problem": "In an archery contest, Mia's score was 32 points on Monday and 29 points on Tuesday. How many points did Mia earn across both days?",
+   "answer": 61,
+   "trap": "Inserting 20 for the word 'score' adds an extra 20, giving 20 + 32 + 29 = 81."
+  },
+  {
+   "id": "g17-42",
+   "word": "dozen",
+   "senses": [
+    "loose_many"
+   ],
+   "problem": "Dozens of colorful kites flew above the beach all afternoon. In his backpack, Omar carried 8 small shells and 5 large shells. How many shells did Omar carry in his backpack?",
+   "answer": 13,
+   "trap": "Converting 'Dozens' into 12 or 24 and adding it to 13 gives 25 or 37."
+  },
+  {
+   "id": "g17-43",
+   "word": "pair",
+   "senses": [
+    "single_garment"
+   ],
+   "problem": "A tailor needs 3 buttons for one coat and 2 buttons for one pair of shorts. If she makes 1 coat and 4 pairs of shorts, how many buttons does she need?",
+   "answer": 11,
+   "trap": "Multiplying 4 pairs by 2 garments per pair gives 3 + 16 = 19 instead of 3 + 8 = 11."
+  },
+  {
+   "id": "g17-44",
+   "word": "even",
+   "senses": [
+    "equal_split"
+   ],
+   "problem": "Four cousins did an even split of 36 cherries from a basket. One cousin also had 3 strawberries in her pocket. How many cherries did one cousin get?",
+   "answer": 9,
+   "trap": "Reading 'even' only as an even-number filter ignores the division by 4 and gives 36."
+  },
+  {
+   "id": "g17-45",
+   "word": "even",
+   "senses": [
+    "emphasis"
+   ],
+   "problem": "A pitcher held 16 cups of lemonade, and Leo drank 4 cups. He did not even spill a single drop while pouring. How many cups of lemonade stayed in the pitcher?",
+   "answer": 12,
+   "trap": "Reading 'even' as halving (12 / 2) gives 6 instead of 12."
+  },
+  {
+   "id": "g17-46",
+   "word": "odd",
+   "senses": [
+    "unusual"
+   ],
+   "problem": "An odd sculpture in the park has 9 brass rings on its top half and 6 brass rings on its bottom half. How many brass rings are on the sculpture?",
+   "answer": 15,
+   "trap": "Filtering for odd numbers drops 6 and returns 9 instead of 9 + 6 = 15."
+  },
+  {
+   "id": "g17-47",
+   "word": "difference",
+   "senses": [
+    "dissimilarity"
+   ],
+   "problem": "Because of a difference in weather, the school moved the 18 picnic tables indoors and added 6 folding tables. How many tables were set up indoors?",
+   "answer": 24,
+   "trap": "Reading 'difference' as subtraction gives 18 - 6 = 12 instead of 18 + 6 = 24."
+  },
+  {
+   "id": "g17-48",
+   "word": "product",
+   "senses": [
+    "item_sold"
+   ],
+   "problem": "A grocery store stocked 15 jars of honey as a featured product on Monday and added 10 more jars on Tuesday. How many jars of honey did the store stock over those two days?",
+   "answer": 25,
+   "trap": "Reading 'product' as multiplication gives 15 * 10 = 150 instead of 15 + 10 = 25."
+  },
+  {
+   "id": "g17-49",
+   "word": "total",
+   "senses": [
+    "complete_adjective"
+   ],
+   "problem": "During a total power outage, Maya had 14 flashlights in a drawer and lent 6 of them to her neighbors. How many flashlights stayed with Maya?",
+   "answer": 8,
+   "trap": "Triggering addition from the word 'total' gives 14 + 6 = 20 instead of 14 - 6 = 8."
+  },
+  {
+   "id": "g17-50",
+   "word": "share",
+   "senses": [
+    "tell"
+   ],
+   "problem": "Elena brought 22 cookies to a club meeting and decided to share the news of her winning science project with 11 classmates. Before going home, she ate 3 cookies herself. How many cookies stayed in Elena's box?",
+   "answer": 19,
+   "trap": "Reading 'share ... with 11 classmates' as dividing 22 by 11 gives 2 (or 2 - 3) instead of 22 - 3 = 19."
+  },
+  {
+   "id": "g17-51",
+   "word": "share",
+   "senses": [
+    "portion"
+   ],
+   "problem": "In a group project, Noah painted 12 posters as his share, and Priya painted 15 posters as hers. How many posters did Noah and Priya paint altogether?",
+   "answer": 27,
+   "trap": "Triggering division from 'share' divides 12 or 15 instead of adding 12 + 15 = 27."
+  },
+  {
+   "id": "g17-52",
+   "word": "rest",
+   "senses": [
+    "relax"
+   ],
+   "problem": "A runner jogged 12 laps on the track, stopped for a 10-minute rest, and then jogged 5 more laps. How many laps did the runner jog altogether?",
+   "answer": 17,
+   "trap": "Reading 'rest' as remainder subtraction gives 12 - 10 = 2 or 12 - 5 = 7, or adds 10 to get 27."
+  },
+  {
+   "id": "g17-53",
+   "word": "spend",
+   "senses": [
+    "time"
+   ],
+   "problem": "Tara had 40 dollars in her wallet and wanted to buy a book later. First, she chose to spend 25 minutes reading at the library. How many dollars were in Tara's wallet when she finished reading?",
+   "answer": 40,
+   "trap": "Reading 'spend 25' as spending money gives 40 - 25 = 15 instead of 40."
+  },
+  {
+   "id": "g17-54",
+   "word": "of",
+   "senses": [
+    "possession"
+   ],
+   "problem": "A neighbor of 3 kind kids baked 24 muffins for a block party. She put 10 muffins on a blue tray and the others on a white tray. How many muffins were on the white tray?",
+   "answer": 14,
+   "trap": "Using 'of 3' to multiply or divide 24 by 3 gives 72 or 8 before subtracting 10."
+  },
+  {
+   "id": "g17-55",
+   "word": "by",
+   "senses": [
+    "location"
+   ],
+   "problem": "By the 3 oak trees in the yard, Sam planted 14 sunflowers on Saturday and 8 more sunflowers on Sunday. How many sunflowers did Sam plant over the weekend?",
+   "answer": 22,
+   "trap": "Reading 'By the 3' as multiplying by 3 gives 3 * 14 = 42 or 3 * 22 = 66 instead of 22."
+  },
+  {
+   "id": "g17-56",
+   "word": "by",
+   "senses": [
+    "multiply_by"
+   ],
+   "problem": "To prepare gift bags, Ava multiplies 8 stickers by 5 bags. Then she sets 3 extra stickers aside for her notebook. How many stickers go into the gift bags?",
+   "answer": 40,
+   "trap": "Reading 'by 5' as adding 5 (8 + 5 = 13) instead of multiplying gives 13."
+  },
+  {
+   "id": "g17-57",
+   "word": "remaining",
+   "senses": [
+    "time"
+   ],
+   "problem": "With 20 minutes remaining in art class, Owen had 16 markers on his desk and gave 5 markers to a friend. How many markers stayed on Owen's desk?",
+   "answer": 11,
+   "trap": "Using '20 minutes remaining' as the starting marker count gives 20 - 5 = 15 instead of 16 - 5 = 11."
+  },
+  {
+   "id": "g17-58",
+   "word": "still",
+   "senses": [
+    "continuing_time"
+   ],
+   "problem": "At 3 PM, it was still drizzling, and 19 ducks were swimming in the pond. Soon 7 more ducks walked into the water. How many ducks are in the pond now?",
+   "answer": 26,
+   "trap": "Reading 'still' as a remaining-quantity subtraction cue gives 19 - 7 = 12 instead of 19 + 7 = 26."
+  },
+  {
+   "id": "g17-59",
+   "word": "by",
+   "senses": [
+    "increase_by"
+   ],
+   "problem": "A toy chest held 18 blocks in the morning. In the afternoon, the number of blocks grew by 6. How many blocks were in the chest in the afternoon?",
+   "answer": 24,
+   "trap": "Reading 'by 6' as multiplication gives 18 * 6 = 108 instead of 18 + 6 = 24."
+  },
+  {
+   "id": "g17-60",
+   "word": "dozen",
+   "senses": [
+    "twelve"
+   ],
+   "problem": "A baker had 1 dozen cupcakes on a tray and 5 cookies on a plate. She sold 4 cupcakes to a customer. How many cupcakes stayed on the tray?",
+   "answer": 8,
+   "trap": "Treating '1 dozen' as the literal number 1 or mixing in 5 cookies gives -3 or 5 - 4 = 1 instead of 12 - 4 = 8."
+  }
+ ]
+}

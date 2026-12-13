@@ -1,0 +1,81 @@
+[
+ {
+  "題號": "train-3563",
+  "卡住的句": "The red basket holds half as many fruits as the blue basket",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"The red basket holds half as many fruits as the blue basket.\"\n",
+  "題": "There are 12 bananas and 4 apples in the blue basket. The red basket holds half as many fruits as the blue basket. How many fruits are in the red basket?",
+  "錯型": "模型卡改寫被擋：填不出",
+  "免費層的卡": [
+   "名: 比較_倍數_半數",
+   "當: 有(L)",
+   "  L = <人1> holds half as many <物> as <人2> [.?!]",
+   "則: L ⇒ <人1> has (<N>÷2) <物>. <人2> has <N> <物>.",
+   "例: The red box holds half as many marbles as the blue box. The blue box has 20 marbles. How many marbles are in the red box? => 10",
+   "例: Tom holds half as many stickers as Sarah. Sarah has 30 stickers. How many stickers does Tom have? => 15",
+   "例: The red basket holds half as many fruits as the blue basket. The blue basket has 10 fruits. How many fruits are in the red basket? => 5",
+   "反例: The red basket holds twice as many fruits as the blue basket."
+  ],
+  "免費層的失敗": {
+   "成立": true,
+   "錯": "則 L 填不出（缺槽位或算式不是整數）",
+   "命中": "[{'句型': 'L', '句': 2, '起': 0, '訖': 59, '段': 'The red basket holds half as many fruits as the blue basket', '槽': {'人1': 'The red basket', '物': 'fruits', '人2': 'the blue basket'}}]"
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-3848",
+  "卡住的句": "The value of the coins increases by 2/3",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"The value of the coins increases by 2/3.\"\n",
+  "題": "James buys 20 coins of a cryptocurrency at $15 each.  The value of the coins increases by 2/3.  He sells coins to recoup his original investment.  How many coins did he sell?",
+  "錯型": "模型卡改寫被擋：填不出",
+  "免費層的卡": [
+   "名: 價值按比例變動",
+   "當: 有(L)",
+   "  L = The value of the <物> increases by <K>/<M>.",
+   "則: L ⇒ The value of each <物> becomes $(<N>×(<K>+<M>)/<M>).",
+   "例: James buys 10 tokens at $20 each. The value of each token increases by 1/2. He sells some to get his money back. How many does he sell? => 6",
+   "例: A collector buys 15 stamps at $10 each. The value of each stamp increases by 2/5. He sells some to recover his cost. How many does he sell? => 10",
+   "反例: The value of the coins decreases by 2/3."
+  ],
+  "免費層的失敗": {
+   "成立": true,
+   "錯": "則 L 填不出（缺槽位或算式不是整數）",
+   "命中": "[{'句型': 'L', '句': 2, '起': 0, '訖': 39, '段': 'The value of the coins increases by 2/3', '槽': {'物': 'coins', 'K': '2', 'M': '3'}}]"
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-3860",
+  "卡住的句": "There are twice as many cows in Devonshire as there are hearts on a standard deck of 52 playing cards",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"There are twice as many cows in Devonshire as there are hearts on a standard deck of 52 playing cards.\"\n",
+  "題": "There are twice as many cows in Devonshire as there are hearts on a standard deck of 52 playing cards. If there are 4 hearts on a card, calculate the total cost of the cows when they are sold at $200 each.",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 比較兩倍多",
+   "當: 有(L)",
+   "  L = There are twice as many <物1> <句1> as there are <N2:數字> <物2> <句2>.",
+   "則: L ⇒ There are <N2> <物2> <句2>. The number of <物1> <句1> is 2 × <N2>.",
+   "反例: There are three times as many cows in Devonshire as there are hearts on a standard deck of 52 playing cards.",
+   "反例: There are twice as many cows in Devonshire as there are hearts on a standard deck of 52 playing cards."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ }
+]

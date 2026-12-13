@@ -1,0 +1,412 @@
+# -*- coding: utf-8 -*-
+"""Speaking Python: a rule-based program that reads an English math word problem and says what it read.
+
+The solver is in ./solver (Python rules; the small spaCy model en_core_web_sm is used only as a dictionary / syntax lookup; no LLM or API calls).
+"""
+import os
+import re
+import sys
+
+import gradio as gr
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "solver"))
+import run as SOLVER  # noqa: E402
+import 題目入口 as ENTRY  # noqa: E402  (same splitter / answer check as the local batch entry)
+
+MAX_CHARS = 2000
+MAX_PROBLEMS = 10
+
+INTRO = """
+# Speaking Python · 會說話的 Python
+
+**English**: a **Python rule program** — all solving logic and rules are plain Python; no LLM call, no API key.
+It does use one small neural network, the spaCy model `en_core_web_sm`, as a **dictionary / syntax lookup**
+(splitting sentences, part of speech, dependencies); every lookup is logged, to be slowly absorbed into its own dictionary.
+It reads an English math word problem sentence by sentence, writes each sentence into a ledger, computes the answer,
+and tells you what it read. When it cannot read a sentence, information is missing, or a check disagrees,
+it **refuses** — refusal is the default, not a crash.
+
+**中文**：**Python 規則程式**，解題邏輯和規則全部是程式、不呼叫大型語言模型；唯一用到的小型神經網路是 spaCy 小模型 `en_core_web_sm`，
+只當**字典／句法查詢**（拆句、詞性、依存關係），每次查詢都記下來，打算慢慢吸收成自己的字典。一句一句讀英文應用題、記進帳本、算答案，
+再說出每句讀成什麼；讀不懂或缺資訊就**拒答**（拒答是預設行為），並指出卡在哪一句。
+
+📘 **訂正說明 / How to teach it (corrections)**：[CORRECTIONS.md](https://huggingface.co/spaces/Bigbearbo/speaking-python/blob/main/CORRECTIONS.md)
+（線上版支援暫時訂正：在題目下加一行 `訂正: leased = occupied`，只在這次有效，不會變成規則；要變成規則請用本機版 /
+temporary corrections: add a line like `訂正: leased = occupied` under a problem; it applies to this request only and never becomes a rule — use the local version for that）
+"""
+
+EXAMPLES = [
+    "Sean has 223 whistles. He has 95 more whistles that Charles. How many whistles does Charles have?\nAnswer: 128\n\n"
+    "A crate holds 24 oranges. Noah adds 15 more oranges to the crate. How many oranges are in the crate now?\nAnswer: 39\n\n"
+    "Sherry wants to split 165 Pens among 4 friends. How many would each friend earn?\nAnswer: 41",
+    "Maria and her sister want to buy a present for their mother. Maria has $17. Her sister has double that amount. They want to buy their mom a coat that costs $80. How much more money do they need?",
+    "A painter needed to paint 12 rooms in a building. Each room takes 7 hours to paint. If he already painted 5 rooms, how much longer will he take to paint the rest?",
+    "The hotel has 40 rooms. 25 rooms are leased. How many rooms are free?\nAnswer: 15\n訂正: leased = occupied",
+]
+
+
+def _lines(xs, empty):
+    return "\n".join(xs) if xs else empty
+
+
+def solve(text):
+    """解題入口規格（沿用 題目入口.切題／_同）：題和題之間空行或一行 ---；可加「答案: N」「標答: N」對答案；# 開頭是註解。
+    每題：答案、欄（主／通報／拒）、拒因、對錯；最後一行總結。"""
+    text = (text or "").strip()
+    if not text:
+        return ("Paste a problem first. / 請先貼一題英文應用題。",) + ("",) * 6
+    if len(text) > MAX_CHARS * MAX_PROBLEMS:
+        return (f"Too long: at most {MAX_CHARS * MAX_PROBLEMS} characters. / 一次最多 {MAX_CHARS * MAX_PROBLEMS} 字。",) + ("",) * 6
+    items = ENTRY.切題(text)
+    if not items:
+        return ("No problem found (only comments?). / 沒有讀到題目（只有註解？）",) + ("",) * 6
+    if len(items) > MAX_PROBLEMS:
+        return (f"Too many problems: at most {MAX_PROBLEMS}, separated by a blank line or `---`. / 一次最多 {MAX_PROBLEMS} 題（空行或 --- 分隔）。",) + ("",) * 6
+    rows, boxes, results, corrs = [], [[] for _ in range(6)], [], []
+    for i, it in enumerate(items, 1):
+        r = _solve_one(it["題"])
+        d = _LAST.get("d") or {}
+        gold = it["答"]
+        before = None
+        if it.get("訂正") and d:
+            # 暫時訂正：照本機 題目入口 流程（訂正前 → 逐條吸收 → 訂正後），規則只活在這次請求的記憶體，不寫任何檔
+            before = _col_ans(d)
+            x = {"題": it["題"], "答": gold, "訂正": list(it["訂正"])}
+            try:
+                d1, x = ENTRY.暫時訂正(x, i, 解=lambda q: SOLVER.solve_one(q.replace("\n", " ")))
+            except Exception as ex:     # noqa: BLE001  訂正流程出錯：照訂正前的結果回，說明錯在哪
+                d1 = d
+                x["學"] = (x.get("學") or []) + [f"（訂正流程出錯 / correction failed: {type(ex).__name__}: {str(ex)[:160]}）"]
+            if d1.get("answered") or not d.get("answered"):      # 本機同規則：訂正後有主答才換掉訂正前的主答
+                d = d1
+                r = _render(d1)
+            c1, a1 = _col_ans(d1)
+            after = (f"{c1} {a1}" if a1 is not None else "拒 / refused") + (f" → {_verdict(a1, gold)}" if gold is not None and a1 is not None else "")
+            if a1 is None and d1.get("refusal"):
+                after += f"（{str(d1['refusal'])[:160]}）"
+            corrs.append((i, before, x.get("學") or [], after))
+        col, ans = _col_ans(d)
+        verdict = _verdict(ans, gold)
+        results.append((col, ans, gold, verdict))
+        raw = d.get("raw") or {}
+        why = "" if ans is not None and col == "主" else str(d.get("refusal") or raw.get("拒因") or "")[:120].replace("|", "/")
+        bnote = ""
+        if before is not None:
+            bnote = f" (before correction / 訂正前 {before[0]} {before[1] if before[1] is not None else '—'})"
+        # #450：窄網頁（手機）表格會擠爛 → 一題一塊、塊間用橫線隔開
+        blk = (f"**Problem {i} / 第 {i} 題** · Col / 欄: {col} · Answer / 答案: **{ans if ans is not None else '—'}**{bnote}"
+               + (f" · Gold / 標答: {gold} · {verdict}" if gold is not None else ""))
+        if why:
+            blk += f"  \nRefusal / 拒因: {why}"
+        blk += f"  \nProblem / 題目: {it['題'][:120]}{'…' if len(it['題']) > 120 else ''}"
+        rows.append(blk)
+        for k in range(6):
+            boxes[k].append(f"── Problem {i} / 第 {i} 題 ──\n{r[k + 1]}")
+    n = len(items)
+    main = sum(1 for c, a, g, v in results if c == "主")
+    note = sum(1 for c, a, g, v in results if c == "通報")
+    ref = n - main - note
+    right = sum(1 for c, a, g, v in results if c == "主" and v.startswith("✅"))
+    wrong = sum(1 for c, a, g, v in results if c == "主" and v.startswith("❌"))
+    nright = sum(1 for c, a, g, v in results if c == "通報" and v.startswith("✅"))
+    nwrong = sum(1 for c, a, g, v in results if c == "通報" and v.startswith("❌"))
+    graded = sum(1 for c, a, g, v in results if g is not None)
+    summ = (f"**Summary / 總結**: total / 總 {n}; answered / 答 {main + note}, refused / 拒 {ref}. "
+            f"Main column / 主答欄: {main} answered, {right} right, {wrong} wrong"
+            f"{'' if graded else ' (no gold given / 沒給答案)'}; "
+            f"Notice column / 通報欄: {note} answered, {nright} right, {nwrong} wrong.")
+    if any(it.get("卡") for it in items):
+        summ += "\n\n(Sentence-card lines (`名:` / `當:` …) are not supported on this Space and were ignored. / 此 Space 不支援 句型卡 行，已略過。)"
+    corr_md = "\n\n".join(_corr_md(i, b, learned, after, n) for i, b, learned, after in corrs)
+    if corr_md:
+        corr_md = "\n\n" + corr_md
+    if n == 1:
+        head = r[0] + (f"\n\nGold / 標答: {gold} → {verdict}" if gold is not None else "") + corr_md + "\n\n" + summ
+        return (head,) + tuple(r[1:])
+    head = "\n\n---\n\n".join(rows) + "\n\n---" + corr_md + "\n\n" + summ
+    return (head,) + tuple("\n\n".join(b) for b in boxes)
+
+
+def _col_ans(d):
+    """→ (欄, 答)：主答欄／通報欄／拒。"""
+    raw = d.get("raw") or {}
+    col = raw.get("欄") or "拒"
+    if d.get("answered"):
+        return "主", d["answer"]
+    if col == "通報" and raw.get("答") is not None:
+        return "通報", ENTRY._數(raw["答"])
+    return "拒", None
+
+
+def _verdict(ans, gold):
+    if gold is None:
+        return "—"
+    if ans is None:
+        return "—（no answer / 未作答）"
+    return "✅ 對" if ENTRY._同(ans.split("（")[0], gold) else f"❌ 錯（gold / 標答 {gold}）"
+
+
+CORR_FORMAT = ("Format / 格式：`訂正: leased = occupied`（word or phrase = a wording it already knows / 說法 = 已會的說法）"
+               " or / 或 `訂正: 第2句 = …`（rewrite sentence 2 / 改寫第 2 句）")
+
+
+def _corr_md(i, before, learned, after, n):
+    """暫時訂正的三段：訂正前／每條吃進去沒有／訂正後。"""
+    head = ("**Temporary correction / 暫時訂正**" + (f" — Problem {i} / 第 {i} 題" if n > 1 else "")
+            + "（this request only; not saved as a rule / 只在這次有效，不會變成規則）")
+    b = f"{before[0]} {before[1]}" if before[1] is not None else "拒 / refused"
+    lines = "\n".join(s.rstrip().replace("已上線", "這次請求內生效") for s in learned
+                      if "外池全量兩臂" not in s) or "—"      # 本機用語「已上線／外池兩臂」在線上版不成立
+    hint = f"\n\n{CORR_FORMAT}" if any("看不懂這行訂正" in s for s in learned) else ""
+    return (f"{head}\n\n1. Before / 訂正前：{b}\n2. Corrections / 每條訂正：\n\n```text\n{lines}\n```{hint}\n\n"
+            f"3. After / 訂正後：{after or '—'}")
+
+
+_LAST = {}
+
+
+# 12-14 使用者 04:06「中文版也一起放上去，偵測到中文就改跑中文版」：題目含漢字 → 中文程式（早期版本，solver/中文/位置.py）；
+# 中文拒讀就照實說拒因，不退回英文。
+_ZH = {}
+_CJK = re.compile(r"[一-鿿]")
+
+
+def _zh_reader():
+    if "m" not in _ZH:
+        import importlib.util
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "solver", "中文", "位置.py")
+        s = importlib.util.spec_from_file_location("中文位置", p)
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        _ZH["m"] = m
+    return _ZH["m"]
+
+
+def _solve_zh(text):
+    import time
+    t0 = time.time()
+    q = re.sub(r"(?<=[一-鿿\d])\s+(?=[一-鿿\d])", "", text.replace("\n", ""))   # 「有 8 張」→「有8張」，只去字與數字間空白
+    try:
+        out = _zh_reader().接力(q)
+        ok, why = True, ""
+    except ValueError as ex:
+        out, ok, why = "", False, str(ex)
+    sec = round(time.time() - t0, 2)
+    m = re.search(r"'答案' '數量（(-?[\d.]+)", out) if ok else None
+    ans = m.group(1) if m else None
+    d = {"answered": ans is not None, "answer": ans, "route": "中文版（早期）", "seconds": sec,
+         "refusal": ("中文版還讀不懂這句：" + why) if not ok else ("中文版讀懂了，但沒有讀到問句或答案" if ans is None else ""),
+         "raw": {"欄": "主" if ans is not None else "拒"}}
+    _LAST["d"] = d
+    lines = [x for x in out.splitlines() if x.strip()]
+    if ans is not None:
+        head = f"### Answer / 答案: **{ans}**\n\nRoute / 走的路: `中文版（早期版本）` · {sec} s"
+    elif ok:
+        head = f"### Read / 讀懂了（中文版，早期版本）\n\n沒有問句可答；下面是它讀成的事件。 · {sec} s"
+    else:
+        head = f"### Refused / 拒答\n\nReason / 原因: 中文版還讀不懂這句：{why}\n\n{sec} s"
+    原文 = [x for x in lines if x.startswith("'原文'")]
+    return (head, _lines(原文, "—"), _lines(lines, "—"), "—", "—", "—", "—")
+
+
+def _solve_one(text):
+    _LAST.clear()
+    if len(text) > MAX_CHARS:
+        return (f"Too long: at most {MAX_CHARS} characters. / 一次最多 {MAX_CHARS} 字。",) + ("",) * 6
+    if _CJK.search(text):
+        return _solve_zh(text)
+    d = SOLVER.solve_one(text.replace("\n", " "))
+    _LAST["d"] = d
+    return _render(d)
+
+
+def _render(d):
+    if d["answered"]:
+        head = f"### Answer / 答案: **{d['answer']}**\n\nRoute / 走的路: `{d['route']}` · {d['seconds']} s"
+    else:
+        head = f"### Refused / 拒答\n\nReason / 原因: {d['refusal']}\n\n{d['seconds']} s"
+    extra = d["extra"] or "—"
+    if d["extra"]:
+        extra += f"  (main answer {d['answer']} already has the remainder removed / 主答已捨去餘數)"
+    sentences = _lines(d["sentences"] + [("🔎 " if n.startswith("【可讀】") else "📣 ") + n for n in d["notices"]], "—")
+    ledger = _lines(d["ledger"], "(no ledger lines / 沒有帳本行)")
+    if d["fact_tables"]:
+        ledger += "\n\nFact table / 事實表:\n" + "\n\n".join(d["fact_tables"])
+    thinking = _lines(d["thinking"], "(the thinking loop did not run: it only starts when the normal reading refuses / 一般讀法沒拒答就不進思考迴圈)")
+    triggers = _lines(d["triggers"], "—")
+    steps = _lines(d["steps"], "—")
+    return head, sentences, ledger, thinking, triggers, extra, steps
+
+
+_TITLES = ("Each sentence read as / 每句讀成什麼", "Ledger / 帳本", "Thinking loop / 思考迴圈",
+           "Rules fired / 觸發的規則", "Extra answer / 額外回答", "Steps / 步驟")
+
+
+def solve_ui(text):
+    """12-07 21:1x 使用者「題目輸入區增加清除按鈕，作答區增加複製按鈕」：多一格全部結果純文字（可一鍵複製）。"""
+    r = solve(text)
+    # #441（12-09 Space發布四任）：暫時訂正的三段（訂正前／每條／訂正後）已在 r[0] 裡，這格把它跟各區塊併成一段，一次複製全部
+    head = r[0].replace("```text\n", "").replace("\n```", "").replace("### ", "").replace("**", "").replace("`", "")
+    body = "\n\n".join(f"【{t}】\n{x}" for t, x in zip(_TITLES, r[1:]) if x and x != "—")
+    return r + (head + "\n\n" + body,)
+
+
+# 12-12 使用者 11:3x「我們的引擎可以調整參數方便別人測試其他檔案?」：上傳題檔分頁（讀檔沿用 工具\跑檔.讀檔）
+MAX_FILE_PROBLEMS = 100
+# 只放可安全切的開關（每次請求內生效，跑完還原；預設＝線上設定：關）
+SWITCHES = {   # 鍵: (標籤, 勾選時的值)
+    "四七零": ("Sentence decomposition, big-fix branch (四七零) / 大修拆句", "1"),
+    "拆解層": ("Decomposition layer (拆解層) / 拆解層", "1"),
+    # 12-12 13:2x 使用者「已經開了樹的參數?幫我放SPACE我去測測看」：樹（造表線）有答就收，不限存量移轉一族
+    "造表線_接主答_範圍": ("Table tree answers every problem type (造表線_接主答_範圍=全部) / 樹範圍全部", "全部"),
+    "造表線_接主答_駁": ("Tree may NOT veto the main answer (造表線_接主答_駁=0) / 關掉樹駁回主線", "0"),
+}
+
+
+def _sw_on(switches):
+    return {k: SWITCHES[k][1] for k in (switches or []) if k in SWITCHES}
+
+
+def _with_env(on, fn, *a):
+    saved = {k: os.environ.get(k) for k in on}
+    os.environ.update(on)
+    try:
+        import 引擎請求開關
+        with 引擎請求開關.用(on):
+            return fn(*a)
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
+def solve_ui_sw(text, switches):
+    """12-12 使用者要在解題分頁直接試樹參數：勾的開關只在這次請求生效。"""
+    return _with_env(_sw_on(switches), solve_ui, text)
+
+
+def _file_judge(d, gold):
+    col, ans = _col_ans(d)
+    if col != "主":
+        return ("通報" if col == "通報" else "拒"), col, ans
+    if gold is None:
+        return "答", col, ans
+    return ("對" if ENTRY._同(str(ans).split("（")[0], str(gold)) else "錯"), col, ans
+
+
+def test_file(f, switches):
+    import collections
+    import json
+    import tempfile
+    import 跑檔
+    import 引擎請求開關
+    if f is None:
+        return "Upload a .jsonl / .json / .txt file first. / 請先上傳題檔。", None
+    path = getattr(f, "name", f)
+    try:
+        items = 跑檔.讀檔(path)
+    except Exception as ex:     # noqa: BLE001
+        return f"Could not read the file / 讀不了這個檔：{type(ex).__name__}: {str(ex)[:200]}", None
+    if not items:
+        return "No problems found (need a question / 題 field, or blank-line / --- separated text). / 沒讀到題目。", None
+    note = ""
+    if len(items) > MAX_FILE_PROBLEMS:
+        note = f"\n\n(Only the first {MAX_FILE_PROBLEMS} of {len(items)} problems were run. / 只跑前 {MAX_FILE_PROBLEMS} 題。)"
+        items = items[:MAX_FILE_PROBLEMS]
+    on = _sw_on(switches)
+    saved = {k: os.environ.get(k) for k in on}
+    os.environ.update(on)
+    count, by_type, wrong, rows = collections.Counter(), collections.defaultdict(collections.Counter), [], []
+    try:
+        with 引擎請求開關.用(on):
+            for t in items:
+                text = str(t["文"])[:MAX_CHARS]
+                try:
+                    v, col, ans = _file_judge(SOLVER.solve_one(text.replace("\n", " ")), t["標"])
+                except Exception as ex:     # noqa: BLE001
+                    v, col, ans = "例外", "例外", f"{type(ex).__name__}"
+                count[v] += 1
+                by_type[str(t.get("類") or "")][v] += 1
+                if v == "錯":
+                    wrong.append((t["號"], text, ans, t["標"]))
+                rows.append({"id": t["號"], "verdict": v, "column": col, "answer": None if ans is None else str(ans),
+                             "gold": t["標"], "type": t.get("類") or "", "problem": text})
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    names = {"對": "right / 對", "錯": "wrong / 錯", "拒": "refused / 拒", "通報": "notice column only / 只在通報欄",
+             "答": "answered, no gold / 有答無標答", "例外": "engine exception / 例外"}
+    md = (f"**{len(items)} problems / 題** — " + " · ".join(f"{names[k]}: **{count[k]}**" for k in names if count[k])
+          + (f"  \nSwitches on / 開了的開關: {', '.join(on)}" if on else "  \nSwitches: same as this Space (off) / 開關照線上（關）") + note)
+    if len(by_type) > 1:
+        md += "\n\n**By type / 分類小計**  \n" + "  \n".join(
+            f"{k or '(no type / 無類)'}: " + ", ".join(f"{names[x].split(' /')[0]} {c[x]}" for x in names if c[x])
+            for k, c in sorted(by_type.items()))
+    if wrong:
+        md += "\n\n**First wrong answers / 前 5 個錯例**"
+        for i, (n, text, ans, gold) in enumerate(wrong[:5], 1):
+            md += f"\n\n---\n\n{i}. `{n}` answer / 答 **{ans}**, gold / 標答 **{gold}**  \n{text[:300]}"
+    out = tempfile.NamedTemporaryFile("w", suffix="_results.jsonl", delete=False, encoding="utf-8")
+    out.write("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n")
+    out.close()
+    return md, out.name
+
+
+def _solve_tab():
+    inp = gr.Textbox(label="Problem(s) / 題目（English；多題用空行或 --- 分隔，最多 10 題；每題可加一行「Answer: 21」或「答案: 21」讓程式對答案；可加「訂正: X = Y」暫時教它（只在這次有效）；# 開頭是註解）", lines=6, placeholder=EXAMPLES[0])
+    with gr.Row():
+        btn = gr.Button("Solve / 解題", variant="primary")
+        clear = gr.ClearButton([inp], value="Clear / 清除")
+    head = gr.Markdown()
+    everything = gr.Textbox(label="Full result in one block (answer, corrections, every section) — one copy button / 完整結果一整段（答案＋訂正過程＋各區塊），按一次複製全部",
+                            lines=12, max_lines=40, show_copy_button=True)
+    with gr.Row():
+        sentences = gr.Textbox(label="Each sentence read as / 每句讀成什麼（✅ read ❌ stuck ⚠️ guessed）", lines=10, show_copy_button=True)
+        ledger = gr.Textbox(label="Ledger / fact table · 帳本／事實表", lines=10, show_copy_button=True)
+    with gr.Row():
+        thinking = gr.Textbox(label="Thinking loop / 思考迴圈的思考句", lines=5, show_copy_button=True)
+        triggers = gr.Textbox(label="Rules fired / 觸發的規則", lines=5, show_copy_button=True)
+    extra = gr.Textbox(label="Extra answer / 額外回答（remainder / 餘數）", lines=1, show_copy_button=True)
+    with gr.Accordion("All steps / 全部步驟", open=False):
+        steps = gr.Textbox(label="Steps / 步驟", lines=10, show_copy_button=True)
+    outs = [head, sentences, ledger, thinking, triggers, extra, steps, everything]
+    clear.add(outs)
+    gr.Examples(EXAMPLES, inputs=inp, label="Examples: public MAWPS / SVAMP / ASDiv problems; the last one shows a temporary correction / 公開例題；最後一題示範暫時訂正")
+    btn.click(solve_ui, inputs=inp, outputs=outs, concurrency_limit=1, concurrency_id="engine", api_name="solve")
+    inp.submit(solve_ui, inputs=inp, outputs=outs, concurrency_limit=1, concurrency_id="engine")
+    with gr.Accordion("Engine switches / 引擎開關（只在這次生效）", open=False):
+        sw1 = gr.CheckboxGroup(choices=[(v[0], k) for k, v in SWITCHES.items()], value=[],
+                               label="Tick, then press the button below / 勾選後按下面按鈕（不勾＝跟上面解題鈕一樣）")
+        btn_sw = gr.Button("Solve with these switches / 用勾的開關解題")
+    btn_sw.click(solve_ui_sw, inputs=[inp, sw1], outputs=outs, concurrency_limit=1, concurrency_id="engine", api_name="solve_switches")
+
+with gr.Blocks(title="Speaking Python") as demo:
+    gr.Markdown(INTRO)
+    with gr.Tab("Solve / 解題"):
+        _solve_tab()
+    with gr.Tab("Test a file / 上傳題檔"):
+        gr.Markdown(
+            f"Upload a problem file (at most {MAX_FILE_PROBLEMS} problems) to see right / wrong / refused. "
+            "Formats: `.jsonl` / `.json` with a question field (`question`, `problem`, `text`, `題`, or SVAMP `Body`+`Question`) "
+            "and an optional answer field (`answer`, `label`, `gold`, `標答`; GSM8K `#### 42` endings are handled) and optional `type`; "
+            "`.txt` with problems separated by a blank line or `---` and an `Answer: 42` line.  \n"
+            "上傳題檔（最多 100 題）看對／錯／拒；有分類欄就分類小計；可下載逐題結果。"
+            "**Engine switches / 引擎開關**：只放可安全切換的幾個，只在這次請求內生效，跑完就還原；不勾＝跟線上解題分頁同一設定。")
+        up = gr.File(label="Problem file / 題檔（.jsonl / .json / .txt）", file_types=[".jsonl", ".json", ".txt"])
+        sw = gr.CheckboxGroup(choices=[(v[0], k) for k, v in SWITCHES.items()], value=[],
+                              label="Engine switches / 引擎開關（default = this Space / 預設照線上：關）")
+        run_btn = gr.Button("Run file / 跑題檔", variant="primary")
+        file_md = gr.Markdown()
+        file_out = gr.File(label="Per-problem results / 逐題結果（.jsonl）")
+        # show_api=False：gradio 5.9.1 的 gr.File schema（additionalProperties: true）會讓 /gradio_api/info 整個 500，
+        # 連 /solve 的 API（Space回歸.py 用）都壞掉（12-12 上線實測）
+        run_btn.click(test_file, inputs=[up, sw], outputs=[file_md, file_out], concurrency_limit=1, concurrency_id="engine", api_name="test_file",
+                      show_api=False)
+
+if __name__ == "__main__":
+    demo.queue(max_size=20).launch()

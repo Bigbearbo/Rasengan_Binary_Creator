@@ -1,0 +1,277 @@
+[
+ {
+  "題號": "gpt監1208-01-035",
+  "題": "A water tank contains 8000 milliliters of water. How many liters of water does it contain?",
+  "標": "8"
+ },
+ {
+  "題號": "gpt監1208-07-028",
+  "題": "A bag of flour contains 5 kilograms. Leda uses 650 grams. How many grams of flour are left in the bag?",
+  "標": "4350"
+ },
+ {
+  "題號": "gpt監1208-17-022",
+  "題": "The west paths in a park have 44 signposts. The east paths have 18 more signposts than the west paths. How many signposts do the east paths have?",
+  "標": "62"
+ },
+ {
+  "題號": "gpt監1208-18-028",
+  "題": "Tilda pours all the water from 5 bottles into a pitcher. Each bottle contains 600 milliliters. How many liters of water are in the pitcher?",
+  "標": "3"
+ },
+ {
+  "題號": "gpt監1208-20-034",
+  "題": "A sack of birdseed has a mass of 6 kilograms. A keeper takes out 750 grams of seed. How many grams of birdseed are left in the sack?",
+  "標": "5250"
+ },
+ {
+  "題號": "gpt監1208-21-035",
+  "題": "Petra fills a container with 2 liters and 350 milliliters of water. How many milliliters of water are in the container?",
+  "標": "2350"
+ },
+ {
+  "題號": "gpt監1208-21-036",
+  "題": "Milo has 4 kilograms of modeling clay. He uses 650 grams to make an owl. How many grams of modeling clay are left?",
+  "標": "3350"
+ },
+ {
+  "題號": "gpt監1209-21-036",
+  "題": "A barrel contains 8 liters of water. A gardener pours 650 milliliters out of the barrel. How many milliliters of water are left?",
+  "標": "7350"
+ },
+ {
+  "題號": "train-2953",
+  "題": "There is a pie-eating contest at school. Adam eats three more pies than Bill. Sierra eats twice as many pies as Bill. If Sierra ate 12 pies, how many pies were eaten in total?",
+  "標": "27"
+ },
+ {
+  "題號": "train-4717",
+  "題": "A zoo has 21 penguins and twice as many polar bears?  How many total animals do they have?",
+  "標": "63"
+ },
+ {
+  "題號": "train-7169",
+  "題": "During a day at the farm, Annie picked eight pints of blueberries. Kathryn picked two pints more than Annie, and Ben picked three pints fewer than Kathryn. How many pints, in total, did the three pick together?",
+  "標": "25"
+ },
+ {
+  "題號": "train-2478",
+  "題": "In a game, Samanta has 8 more points than Mark, and Mark has 50% more points than Eric. Eric has 6 points. How many points do Samanta, Mark, and Eric have in total?",
+  "標": "32"
+ },
+ {
+  "題號": "train-5555",
+  "題": "Tilly counts 120 stars to the east of her house and six times that number to the west. How many stars does she count total?",
+  "標": "840"
+ },
+ {
+  "題號": "train-6763",
+  "題": "John has 20% more boxes than Jules. Jules has 5 more boxes than Joseph. Joseph has 80% fewer boxes than Stan. If Stan has 100 boxes, how many boxes does John have?",
+  "標": "30"
+ },
+ {
+  "題號": "gpt1207a-031",
+  "題": "A roll of twine is 9 meters long. How many centimeters long is it?",
+  "標": "900"
+ },
+ {
+  "題號": "gpt1207a-034",
+  "題": "A nature path is 2 kilometers and 340 meters long. How many meters long is the path?",
+  "標": "2340"
+ },
+ {
+  "題號": "gpt1207d-031",
+  "題": "A rope for a tent is 8 meters long. How long is the rope in centimeters?",
+  "標": "800"
+ },
+ {
+  "題號": "gpt1207d-034",
+  "題": "A trail is 2 kilometers and 350 meters long. A hiker has walked 875 meters from the start of the trail. How many meters does the hiker still have to walk to reach the end?",
+  "標": "1475"
+ },
+ {
+  "題號": "gpt監1208-01-002",
+  "題": "A tray held 46 clay beads. Tavian put 18 more beads on the tray and then took 21 beads off it. How many clay beads were on the tray at the end?",
+  "標": "43"
+ },
+ {
+  "題號": "gpt監1208-04-003",
+  "題": "A bin held 58 beanbags. Daria took out 23 for a game, then put 17 of those beanbags back. How many beanbags were in the bin after she put them back?",
+  "標": "52"
+ },
+ {
+  "題號": "gpt監1208-06-036",
+  "題": "A strip of cork is 3 meters and 42 centimeters long. How many centimeters long is the strip?",
+  "標": "342"
+ },
+ {
+  "題號": "gpt監1208-08-019",
+  "題": "Gideon has 73 small jars of jam. A shipping box is full when it holds 9 jars. What is the greatest number of boxes he can fill completely?",
+  "標": "8"
+ },
+ {
+  "題號": "gpt監1208-08-038",
+  "題": "A sack contains 4500 grams of birdseed. What is the mass of the birdseed in kilograms?",
+  "標": "9/2"
+ },
+ {
+  "題號": "gpt監1208-09-014",
+  "題": "Of the 56 tiles in a mosaic, three eighths are blue. How many tiles are blue?",
+  "標": "21"
+ },
+ {
+  "題號": "gpt監1208-10-006",
+  "題": "How many tiles are in Kellan's bin now if the bin started with 84 tiles, lost 36 when he took them out for a project, and gained 19 when he unpacked a delivery?",
+  "標": "67"
+ },
+ {
+  "題號": "gpt監1208-11-042",
+  "題": "After giving 18 envelopes to the art club, how many envelopes does Leena have left? She began with 42 envelopes and, before giving any away, added all the envelopes from 3 packs of 11 to her supply.",
+  "標": "57"
+ },
+ {
+  "題號": "gpt監1208-12-020",
+  "題": "Cato has 31 blank bookmarks in one drawer and 22 in another. He ties them into bundles of exactly 7. What is the greatest number of complete bundles he can make?",
+  "標": "7"
+ },
+ {
+  "題號": "gpt監1208-13-017",
+  "題": "A nature club will use vans to carry 67 hikers. Each van can carry at most 8 hikers, not counting its driver. Each van will make just one trip. What is the fewest number of vans the club needs?",
+  "標": "9"
+ },
+ {
+  "題號": "gpt監1208-14-015",
+  "題": "A display holds 45 postcards. Exactly 2/5 of them show bridges. The rest show gardens. How many postcards show gardens?",
+  "標": "27"
+ },
+ {
+  "題號": "gpt監1208-15-006",
+  "題": "Dalen hangs 9 strings of flags in the gym. Every string has 11 flags. How many flags does he hang altogether?",
+  "標": "99"
+ },
+ {
+  "題號": "gpt監1208-15-048",
+  "題": "No matter which of Ewan's 9 tool pouches you open, you will find 5 washers inside. Ewan filled the pouches from a box that had 76 washers before he started. How many washers are left in the box?",
+  "標": "31"
+ },
+ {
+  "題號": "gpt監1208-15-049",
+  "題": "How many postcards will remain in Junia's stack after she mails 6 apiece to 8 friends? The stack currently contains 69 postcards, and she will mail them all from that stack.",
+  "標": "21"
+ },
+ {
+  "題號": "gpt監1208-19-005",
+  "題": "All of Luma's map booklets are identical. Take any 9 booklets and you can count 72 maps in all. Take 13 booklets instead: what is the new map count?",
+  "標": "104"
+ },
+ {
+  "題號": "gpt監1208-19-049",
+  "題": "At a library sale, Rhea sorted 24 novels and 13 atlases. Ciro sorted 18 novels and 22 atlases. How many books did Rhea and Ciro sort in all?",
+  "標": "77"
+ },
+ {
+  "題號": "gpt監1208-20-005",
+  "題": "How many seed packets does Maren still have if she started with 9 bundles of 13 packets and handed out 29 packets?",
+  "標": "88"
+ },
+ {
+  "題號": "gpt監1208-20-014",
+  "題": "Every costume sash needs 7 brass bells. How many bells are needed for 23 sashes?",
+  "標": "161"
+ },
+ {
+  "題號": "gpt監1208-20-046",
+  "題": "Tamsin knits 15 squares for a blanket. Dev knits 12, Asha knits 22, and Remy knits 17. How many squares do the four knitters make altogether?",
+  "標": "66"
+ },
+ {
+  "題號": "gpt監1208-21-005",
+  "題": "How many of the 64 seed packets that Nisha started with are still in her cupboard after she sends 9 packets apiece to 5 schools?",
+  "標": "19"
+ },
+ {
+  "題號": "gpt監1208-21-024",
+  "題": "Soraya displays 36 ceramic birds. Exactly 9 of the birds have striped wings. What fraction of the displayed birds have striped wings? Give your answer in simplest form.",
+  "標": "1/4"
+ },
+ {
+  "題號": "gpt監1208-22-036",
+  "題": "A roll contains 4 meters and 37 centimeters of mesh. How many centimeters of mesh are on the roll?",
+  "標": "437"
+ },
+ {
+  "題號": "gpt監1208-23-025",
+  "題": "A roll of fabric is 7 meters long. How many centimeters long is the roll of fabric?",
+  "標": "700"
+ },
+ {
+  "題號": "gpt監1208-24-007",
+  "題": "How many seed packets were still in Kellan's drawer after he sent 31 of them to a garden club? Before sending them, he had put 15 new packets in with the 52 that were already there.",
+  "標": "36"
+ },
+ {
+  "題號": "gpt監1208-24-009",
+  "題": "A box containing 62 wax crayons got 14 more when Idris emptied a pouch into it. The next change came when he set aside 33 crayons from the box for an art lesson. Find the number of crayons left in the box.",
+  "標": "43"
+ },
+ {
+  "題號": "gpt監1208-24-019",
+  "題": "Quinn has 91 candle molds to pack. Each box is full when it holds 12 molds. What is the greatest number of boxes that Quinn can completely fill?",
+  "標": "7"
+ },
+ {
+  "題號": "gpt監1208-25-008",
+  "題": "Bram sorted toy boats into 12 cases. Open any case and you will find 4 compartments; look in any compartment and you will find 6 boats. How many boats did Bram put away?",
+  "標": "288"
+ },
+ {
+  "題號": "gpt監1208-25-022",
+  "題": "Of the 45 cushions in a reading room, two fifths are striped. How many cushions are striped?",
+  "標": "18"
+ },
+ {
+  "題號": "gpt監1208-25-036",
+  "題": "A dispenser contains 3750 milliliters of lemonade. How many liters of lemonade does it contain?",
+  "標": "15/4"
+ },
+ {
+  "題號": "gpt監1208-26-018",
+  "題": "All 58 hikers must ride to the trailhead in one trip. Each van has 9 passenger seats, not counting the driver. What is the least number of vans needed?",
+  "標": "7"
+ },
+ {
+  "題號": "gpt監1208-26-035",
+  "題": "A roll of silver cord is 6 meters long. How many centimeters long is the cord?",
+  "標": "600"
+ },
+ {
+  "題號": "gpt監1208-28-050",
+  "題": "At a recycling drive, Adair donated 26 empty jars, Fenn donated 39, and Nori donated 44. How many empty jars did these three people donate altogether?",
+  "標": "109"
+ },
+ {
+  "題號": "gpt監1208-29-038",
+  "題": "A dispenser contains 6500 milliliters of water. How many liters of water does it contain? Give the answer as a fraction or mixed number.",
+  "標": "13/2"
+ },
+ {
+  "題號": "gpt監1208-31-010",
+  "題": "How many ribbon pieces remain on Blythe's 6 trays if she clears 17 pieces off one tray? All the trays are stocked alike before she starts, with 11 short pieces and 9 long ones apiece.",
+  "標": "103"
+ },
+ {
+  "題號": "gpt監1208-31-016",
+  "題": "Yuri lays out a quilt pattern with 11 rows of fabric squares. Each row has 14 squares. How many fabric squares are in the pattern?",
+  "標": "154"
+ },
+ {
+  "題號": "gpt監1208-31-036",
+  "題": "A bag of clay weighs 3 kilograms and 450 grams. How many grams does the bag of clay weigh?",
+  "標": "3450"
+ },
+ {
+  "題號": "gpt監1209-16-037",
+  "題": "One sack of bird feed weighs 3,750 grams, and a second sack weighs 2,250 grams. How many kilograms do the two sacks weigh altogether?",
+  "標": "6"
+ }
+]

@@ -1,0 +1,7 @@
+{
+ "train": "__internal__/train.jsonl",
+ "train_sha256": "17f347dc51477c50d4efb83959dbb7c56297aba886e5544ee2aaed3024813465",
+ "holdout": "__internal__/GSM8K-train-blind-v2-20261125.json",
+ "holdout_sha256": "d0eed6706ace452aad3f4e4f5d7445f5a07949fc60144fc25817d478107cb93a",
+ "ledger": "__internal__/題目帳本.sqlite3"
+}

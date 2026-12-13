@@ -1,14 +1,22 @@
 {
-  "schema_version": 1,
-  "relation": "transfer",
-  "cards": {
-    "in": {
-      "left": "after",
-      "right": ["add", "before", "quantity"]
-    },
-    "out": {
-      "left": "after",
-      "right": ["sub", "before", "quantity"]
-    }
+ "schema_version": 1,
+ "relation": "transfer",
+ "cards": {
+  "in": {
+   "left": "after",
+   "right": [
+    "add",
+    "before",
+    "quantity"
+   ]
+  },
+  "out": {
+   "left": "after",
+   "right": [
+    "sub",
+    "before",
+    "quantity"
+   ]
   }
+ }
 }

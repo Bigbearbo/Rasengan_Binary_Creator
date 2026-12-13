@@ -1,0 +1,5946 @@
+{
+ "變形題": [
+  {
+   "塊": "平均",
+   "原題": "train-2135",
+   "換": {
+    "12": "15",
+    "14.7": "13.2",
+    "9.3": "10.8"
+   },
+   "應答": "13.5",
+   "算": "(2×15 + 13.2 + 10.8) ÷ 4 = 54 ÷ 4 = 13.5",
+   "卡": [
+    "want(janele, average weight, cat). \"Janele wants to figure out the average weight of her cats.\" #1",
+    "have(janele, cat, 4, -). \"She has 4 of them.\" #2",
+    "have(first two, cat, 2, -). \"The first two weigh 15 pounds each.\" #3",
+    "rate(first two, pound, 15, cat). \"The first two weigh 15 pounds each.\" #3",
+    "have(third, pound, 13.2, -). \"The third weighs 13.2 pounds and the fourth weighs 10.8 pounds.\" #4",
+    "have(fourth, pound, 10.8, -). \"The third weighs 13.2 pounds and the fourth weighs 10.8 pounds.\" #4",
+    "ask(div(add(mul(have(first two, cat, ?, -), rate(first two, pound, ?, cat)), have(third, pound, ?, -), have(fourth, pound, ?, -)), have(janele, cat, ?, -))). \"What is their average weight?\" #5"
+   ],
+   "規則版": "13.5",
+   "Python直呼": "13.5",
+   "亮": [
+    "平均.個數@拍6",
+    "平均.成員一@拍6×2",
+    "平均.成員率@拍6",
+    "平均.群合@拍6"
+   ],
+   "式": [
+    "所求 ＝ 格{總pound} ÷ f1（4）",
+    "格{份third} ＝ f4（66/5）",
+    "格{佔third} ＝ 1",
+    "格{份fourth} ＝ f5（54/5）",
+    "格{佔fourth} ＝ 1",
+    "格{份first two} ＝ f3（15） × 格{佔first two}",
+    "格{佔first two} ＝ f2（2）",
+    "格{總pound} ＝ 格{份first two} ＋ 格{份fourth} ＋ 格{份third}"
+   ],
+   "規則版對": true,
+   "Python對": true
+  },
+  {
+   "塊": "量綱鏈",
+   "原題": "train-5657",
+   "換": {
+    "4": "5"
+   },
+   "應答": "104",
+   "算": "520 週 × 每週 1/5 隻 = 104",
+   "卡": [
+    "rate(snake, mouse, div(1, 5), week). \"Gina's snake eats one mouse every 5 weeks.\" #1",
+    "default(520, weeks in a decade). \"How many mice will it eat in a decade?\" #2",
+    "ask(mul(520, rate(snake, mouse, ?, week))). \"How many mice will it eat in a decade?\" #2"
+   ],
+   "規則版": "104",
+   "Python直呼": "104",
+   "亮": [
+    "量綱鏈.量@拍1",
+    "量綱鏈.量@拍2",
+    "量綱鏈.乘@拍2×2",
+    "量綱鏈.交卷@拍3"
+   ],
+   "式": [
+    "格{f2} ＝ 預設值['520', 'weeks in a decade']（520）",
+    "格{f1·f2} ＝ f1 × 格{f2}",
+    "格{f1^-1·f2} ＝ f1^-1 × 格{f2}",
+    "所求 ＝ 格{f1·f2}"
+   ],
+   "規則版對": true,
+   "Python對": true
+  },
+  {
+   "塊": "量綱鏈",
+   "原題": "train-1399",
+   "換": {
+    "7": "9"
+   },
+   "應答": "34",
+   "算": "shortest＝9＋3＝12、austin＝12－4＝8、highest＝4×8＋2＝34",
+   "卡": [
+    "equation(have(highest wave, foot, ?, -), add(mul(4, have(austin, foot, ?, -)), 2)). \"He took a trip to the beach during surfing season and the highest wave he caught was two feet higher than four times his height.\" #2",
+    "equation(have(shortest wave, foot, ?, -), add(have(austin, foot, ?, -), 4)). \"The shortest wave he caught was four feet higher than his height.\" #3",
+    "equation(have(shortest wave, foot, ?, -), add(have(surfboard, foot, ?, -), 3)). \"The shortest wave was three feet higher than his 9-foot surfboard is long.\" #4",
+    "have(surfboard, foot, 9, -). \"The shortest wave was three feet higher than his 9-foot surfboard is long.\" #4",
+    "ask(have(highest wave, foot, ?, -)). \"How tall was the highest wave Austin caught?\" #5"
+   ],
+   "規則版": "34",
+   "Python直呼": "量綱鏈：歧義（2 個值）",
+   "亮": [
+    "量綱鏈.量@拍1",
+    "量綱鏈.量@拍2",
+    "量綱鏈.乘@拍2×2",
+    "量綱鏈.量@拍3",
+    "量綱鏈.乘@拍3×13",
+    "量綱鏈.推算即所求@拍5"
+   ],
+   "式": [
+    "格{f1} ＝ 擁有['highest wave', 'foot']（34）",
+    "格{f1·f2^-1} ＝ f2^-1 × 格{f1}",
+    "格{f1·f2^-1·f3} ＝ f3 × 格{f1·f2^-1}",
+    "格{f1·f2^-1·f3^-1} ＝ f3^-1 × 格{f1·f2^-1}",
+    "格{f1·f3^-1} ＝ f3^-1 × 格{f1}",
+    "所求 ＝ 格{f1}（推算格，不是現成數）"
+   ],
+   "規則版對": true,
+   "Python對": false
+  },
+  {
+   "塊": "量綱鏈",
+   "原題": "train-1399",
+   "換": {
+    "2": "3"
+   },
+   "應答": "27",
+   "算": "shortest＝10、austin＝6、highest＝4×6＋3＝27",
+   "卡": [
+    "equation(have(highest wave, foot, ?, -), add(mul(4, have(austin, foot, ?, -)), 3)). \"He took a trip to the beach during surfing season and the highest wave he caught was two feet higher than four times his height.\" #3",
+    "equation(have(shortest wave, foot, ?, -), add(have(austin, foot, ?, -), 4)). \"The shortest wave he caught was four feet higher than his height.\" #3",
+    "equation(have(shortest wave, foot, ?, -), add(have(surfboard, foot, ?, -), 3)). \"The shortest wave was three feet higher than his 7-foot surfboard is long.\" #4",
+    "have(surfboard, foot, 7, -). \"The shortest wave was three feet higher than his 7-foot surfboard is long.\" #4",
+    "ask(have(highest wave, foot, ?, -)). \"How tall was the highest wave Austin caught?\" #5"
+   ],
+   "規則版": "27",
+   "Python直呼": "量綱鏈：歧義（2 個值）",
+   "亮": [
+    "量綱鏈.量@拍1",
+    "量綱鏈.量@拍2",
+    "量綱鏈.乘@拍2×2",
+    "量綱鏈.量@拍3",
+    "量綱鏈.乘@拍3×13",
+    "量綱鏈.推算即所求@拍5"
+   ],
+   "式": [
+    "格{f1} ＝ 擁有['highest wave', 'foot']（27）",
+    "格{f1·f2^-1} ＝ f2^-1 × 格{f1}",
+    "格{f1·f2^-1·f3} ＝ f3 × 格{f1·f2^-1}",
+    "格{f1·f2^-1·f3^-1} ＝ f3^-1 × 格{f1·f2^-1}",
+    "格{f1·f3^-1} ＝ f3^-1 × 格{f1}",
+    "所求 ＝ 格{f1}（推算格，不是現成數）"
+   ],
+   "規則版對": true,
+   "Python對": false
+  },
+  {
+   "塊": "量綱鏈",
+   "原題": "train-797",
+   "換": {
+    "1.5": "2",
+    "2.5": "3"
+   },
+   "應答": "13",
+   "算": "第一隻 2、第二隻 2×2＝4、第三隻 4＋3＝7，合計 13",
+   "卡": [
+    "have(hannah, dog, 3, -). \"Hannah has three dogs.\" #1",
+    "rate(first dog, cup of dog food, 2, day). \"The first dog eats 2 cups of dog food a day.\" #2",
+    "rate(second dog, cup of dog food, mul(2, rate(first dog, cup of dog food, ?, day)), day). \"The second dog eats twice as much while the third dog eats 3 cups more than the second dog.\" #3",
+    "rate(third dog, cup of dog food, add(rate(second dog, cup of dog food, ?, day), 3), day). \"The second dog eats twice as much while the third dog eats 3 cups more than the second dog.\" #3",
+    "ask(add(rate(first dog, cup of dog food, ?, day), rate(second dog, cup of dog food, ?, day), rate(third dog, cup of dog food, ?, day))). \"How many cups of dog food should Hannah prepare in a day for her three dogs?\" #4"
+   ],
+   "規則版": "13",
+   "Python直呼": "13",
+   "亮": [
+    "量綱鏈.量@拍1",
+    "量綱鏈.量@拍2",
+    "量綱鏈.乘@拍2×2",
+    "量綱鏈.量@拍3",
+    "量綱鏈.乘@拍3×13",
+    "量綱鏈.量@拍4",
+    "量綱鏈.乘@拍4×61",
+    "量綱鏈.枚舉合計@拍5"
+   ],
+   "式": [
+    "格{f2} ＝ 速率['first dog', 'cup of dog food']（2）",
+    "格{f1·f2} ＝ f1 × 格{f2}",
+    "格{f1^-1·f2} ＝ f1^-1 × 格{f2}",
+    "格{f3} ＝ 速率['second dog', 'cup of dog food']（4）",
+    "格{f1·f3} ＝ f1 × 格{f3}",
+    "格{f1^-1·f3} ＝ f1^-1 × 格{f3}",
+    "格{f2·f3} ＝ f2 × 格{f3}",
+    "格{f2^-1·f3} ＝ f2^-1 × 格{f3}"
+   ],
+   "規則版對": true,
+   "Python對": true
+  },
+  {
+   "塊": "所求式",
+   "原題": "train-4635",
+   "換": {
+    "15": "20"
+   },
+   "應答": "26",
+   "算": "20 包 × 每包 1 支紅＋3×2＝26",
+   "卡": [
+    "have(johnny, pack, 20, -). \"Johnny buys 20 packs of colored pencils for his class.\" #1",
+    "rate(-, red pencil, 1, pack). \"Each pack has a red, yellow, and green pencil inside.\" #2",
+    "ask(add(mul(have(johnny, pack, ?, -), rate(-, red pencil, ?, pack)), mul(3, 2))). \"How many red colored pencils did Johnny buy?\" #4"
+   ],
+   "規則版": "26",
+   "Python直呼": "（沒有 Python 本體）",
+   "亮": [
+    "所求式.照算@拍3"
+   ],
+   "式": [
+    "所求 ＝ ((f2 × f1) ＋ (3 × 2))"
+   ],
+   "規則版對": true,
+   "Python對": false
+  },
+  {
+   "塊": "比例鏈",
+   "原題": "train-2257",
+   "換": {
+    "4000": "2000",
+    "4,000": "2,000",
+    "3/4": "1/2"
+   },
+   "應答": "250",
+   "算": "2000 × 1/2（紅）× 1/4（椰子口味）＝ 250",
+   "卡": [
+    "have(jar, jelly bean, 2000, -). \"There are 2,000 jelly beans in a jar.\" #1",
+    "subset(jelly bean, red, 1/2). \"If three fourths of the jelly beans are red, and one quarter of the red jelly beans are coconut flavored, how many jelly beans are coconut flavored?\" #2",
+    "subset(red jelly bean, coconut flavored, 1/4). \"If three fourths of the jelly beans are red, and one quarter of the red jelly beans are coconut flavored, how many jelly beans are coconut flavored?\" #2",
+    "ask(have(jelly bean, coconut flavored, ?, -)). \"If three fourths of the jelly beans are red, and one quarter of the red jelly beans are coconut flavored, how many jelly beans are coconut flavored?\" #2"
+   ],
+   "規則版": "250",
+   "Python直呼": "250",
+   "亮": [
+    "比例鏈.根@拍2",
+    "比例鏈.子集@拍2",
+    "比例鏈.接層@拍3",
+    "比例鏈.子集@拍3",
+    "比例鏈.交卷@拍4"
+   ],
+   "式": [
+    "群{jelly bean} ＝ f1（2000）",
+    "特{jelly bean⊃red} ＝ f2（1/2） × 群{jelly bean}",
+    "群{red jelly bean} ＝ 特{jelly bean⊃red}",
+    "特{red jelly bean⊃coconut flavored} ＝ f3（1/4） × 群{red jelly bean}",
+    "所求 ＝ 特{red jelly bean⊃coconut flavored}"
+   ],
+   "規則版對": true,
+   "Python對": true
+  },
+  {
+   "塊": "比例鏈",
+   "原題": "train-1649",
+   "換": {
+    "500": "800"
+   },
+   "應答": "40",
+   "算": "800 × 20/100 × 1/4 ＝ 40",
+   "卡": [
+    "have(field, clover, 800, -). \"In a field of 800 clovers, 20% have four leaves and one quarter of these are purple clovers.\" #1",
+    "subset(clover, four leaves, 20/100). \"In a field of 800 clovers, 20% have four leaves and one quarter of these are purple clovers.\" #1",
+    "subset(four leaves, purple clover, 1/4). \"In a field of 800 clovers, 20% have four leaves and one quarter of these are purple clovers.\" #1",
+    "ask(mul(have(field, clover, ?, -), subset(clover, four leaves, ?), subset(four leaves, purple clover, ?))). \"Assuming these proportions are exactly correct, how many clovers in the field are both purple and four-leaved?\" #2"
+   ],
+   "規則版": "40",
+   "Python直呼": "40",
+   "亮": [
+    "比例鏈.根@拍2",
+    "比例鏈.子集@拍2",
+    "比例鏈.接層@拍3",
+    "比例鏈.子集@拍3",
+    "比例鏈.交卷@拍4"
+   ],
+   "式": [
+    "群{clover} ＝ f1（800）",
+    "特{clover⊃four leave} ＝ f2（1/5） × 群{clover}",
+    "群{four leave} ＝ 特{clover⊃four leave}",
+    "特{four leave⊃purple clover} ＝ f3（1/4） × 群{four leave}",
+    "所求 ＝ 特{four leave⊃purple clover}"
+   ],
+   "規則版對": true,
+   "Python對": true
+  },
+  {
+   "塊": "量綱鏈",
+   "原題": "train-86",
+   "換": {
+    "0.25": "0.5"
+   },
+   "應答": "3",
+   "算": "(2 − 0.5) ÷ 0.5 ＝ 3（期差）",
+   "卡": [
+    "price(soda, 0.5, ounce). \"The soda costs $.25 an ounce.\" #2",
+    "have(he, money, 2, start). \"He brought $2 with him and leaves with $.50.\" #3",
+    "have(he, money, 0.5, now). \"He brought $2 with him and leaves with $.50.\" #3",
+    "ask(div(sub(have(he, money, ?, start), have(he, money, ?, now)), price(soda, ?, ounce))). \"How many ounces of soda did he buy?\" #4"
+   ],
+   "規則版": "3",
+   "Python直呼": "3",
+   "亮": [
+    "量綱鏈.量@拍1",
+    "量綱鏈.量@拍2",
+    "量綱鏈.乘@拍2×2",
+    "量綱鏈.量@拍3",
+    "量綱鏈.乘@拍3×15",
+    "量綱鏈.期差@拍3",
+    "量綱鏈.交卷@拍4"
+   ],
+   "式": [
+    "格{差{f2-f3}} ＝ f2 － f3（用掉的量＝期初－期末）",
+    "格{f1·差{f2-f3}} ＝ f1 × 格{差{f2-f3}}",
+    "格{f1^-1·差{f2-f3}} ＝ f1^-1 × 格{差{f2-f3}}",
+    "所求 ＝ 格{f1^-1·差{f2-f3}}"
+   ],
+   "規則版對": true,
+   "Python對": true
+  },
+  {
+   "塊": "量綱鏈",
+   "原題": "train-745",
+   "換": {
+    "500": "300"
+   },
+   "應答": "1200",
+   "算": "300 × (2×1 ＋ 4×0.5) ＝ 1200（提公因數）",
+   "卡": [
+    "rate(village foods, customer, 300, month). \"If they get 300 customers per month, and each customer purchases 2 heads of lettuce for $1 each and 4 tomatoes for $0.5 apiece, then how much money, in dollars, will the store receive in sales of lettuce and tomatoes per month?\" #3",
+    "rate(-, head of lettuce, 2, customer). \"If they get 300 customers per month, and each customer purchases 2 heads of lettuce for $1 each and 4 tomatoes for $0.5 apiece, then how much money, in dollars, will the store receive in sales of lettuce and tomatoes per month?\" #3",
+    "price(head of lettuce, 1). \"If they get 300 customers per month, and each customer purchases 2 heads of lettuce for $1 each and 4 tomatoes for $0.5 apiece, then how much money, in dollars, will the store receive in sales of lettuce and tomatoes per month?\" #3",
+    "rate(-, tomato, 4, customer). \"If they get 300 customers per month, and each customer purchases 2 heads of lettuce for $1 each and 4 tomatoes for $0.5 apiece, then how much money, in dollars, will the store receive in sales of lettuce and tomatoes per month?\" #3",
+    "price(tomato, 0.5). \"If they get 300 customers per month, and each customer purchases 2 heads of lettuce for $1 each and 4 tomatoes for $0.5 apiece, then how much money, in dollars, will the store receive in sales of lettuce and tomatoes per month?\" #3",
+    "ask(mul(rate(village foods, customer, ?, month), add(mul(rate(-, head of lettuce, ?, customer), price(head of lettuce, ?)), mul(rate(-, tomato, ?, customer), price(tomato, ?))))). \"If they get 300 customers per month, and each customer purchases 2 heads of lettuce for $1 each and 4 tomatoes for $0.5 apiece, then how much money, in dollars, will the store receive in sales of lettuce and tomatoes per month?\" #3"
+   ],
+   "規則版": "1200",
+   "Python直呼": "1200",
+   "亮": [
+    "量綱鏈.量@拍1",
+    "量綱鏈.量@拍2",
+    "量綱鏈.乘@拍2×2",
+    "量綱鏈.量@拍3",
+    "量綱鏈.乘@拍3×13",
+    "量綱鏈.量@拍4",
+    "量綱鏈.乘@拍4×61",
+    "量綱鏈.量@拍5",
+    "量綱鏈.乘@拍5×249",
+    "量綱鏈.提公因數@拍6"
+   ],
+   "式": [
+    "格{f3} ＝ 單價['head of lettuce', '1']（1）",
+    "格{f1·f3} ＝ f1 × 格{f3}",
+    "格{f1^-1·f3} ＝ f1^-1 × 格{f3}",
+    "格{f2·f3} ＝ f2 × 格{f3}",
+    "格{f2^-1·f3} ＝ f2^-1 × 格{f3}",
+    "格{f1^-1·f2^-1·f3} ＝ f1^-1 × 格{f2^-1·f3}",
+    "格{f4} ＝ 速率['—', 'tomato']（4）",
+    "格{f3·f4} ＝ f4 × 格{f3}"
+   ],
+   "規則版對": true,
+   "Python對": true
+  },
+  {
+   "塊": "量綱鏈",
+   "原題": "train-900",
+   "換": {
+    "40": "50"
+   },
+   "應答": "4000",
+   "算": "(2×30 ＋ 1×20) × 50 ＝ 4000（提公因數）",
+   "卡": [
+    "have(mason, busy squirrel, 2, -). \"If 2 busy squirrels have been stockpiling 30 nuts/day and one sleepy squirrel has been stockpiling 20 nuts/day, all for 50 days, how many nuts are in Mason's car?\" #2",
+    "rate(busy squirrel, nut, 30, day). \"If 2 busy squirrels have been stockpiling 30 nuts/day and one sleepy squirrel has been stockpiling 20 nuts/day, all for 50 days, how many nuts are in Mason's car?\" #2",
+    "have(mason, sleepy squirrel, 1, -). \"If 2 busy squirrels have been stockpiling 30 nuts/day and one sleepy squirrel has been stockpiling 20 nuts/day, all for 50 days, how many nuts are in Mason's car?\" #2",
+    "rate(sleepy squirrel, nut, 20, day). \"If 2 busy squirrels have been stockpiling 30 nuts/day and one sleepy squirrel has been stockpiling 20 nuts/day, all for 50 days, how many nuts are in Mason's car?\" #2",
+    "have(squirrel, day, 50, -). \"If 2 busy squirrels have been stockpiling 30 nuts/day and one sleepy squirrel has been stockpiling 20 nuts/day, all for 50 days, how many nuts are in Mason's car?\" #2",
+    "ask(mul(add(mul(have(mason, busy squirrel, ?, -), rate(busy squirrel, nut, ?, day)), mul(have(mason, sleepy squirrel, ?, -), rate(sleepy squirrel, nut, ?, day))), have(squirrel, day, ?, -))). \"If 2 busy squirrels have been stockpiling 30 nuts/day and one sleepy squirrel has been stockpiling 20 nuts/day, all for 50 days, how many nuts are in Mason's car?\" #2"
+   ],
+   "規則版": "4000",
+   "Python直呼": "4000",
+   "亮": [
+    "量綱鏈.量@拍1",
+    "量綱鏈.量@拍2",
+    "量綱鏈.乘@拍2×2",
+    "量綱鏈.量@拍3",
+    "量綱鏈.乘@拍3×13",
+    "量綱鏈.量@拍4",
+    "量綱鏈.乘@拍4×61",
+    "量綱鏈.量@拍5",
+    "量綱鏈.乘@拍5×249",
+    "量綱鏈.提公因數@拍6"
+   ],
+   "式": [
+    "格{f2} ＝ 速率['busy squirrel', 'nut']（30）",
+    "格{f1·f2} ＝ f1 × 格{f2}",
+    "格{f1^-1·f2} ＝ f1^-1 × 格{f2}",
+    "格{f3} ＝ 擁有['mason', 'sleepy squirrel']（1）",
+    "格{f1·f3} ＝ f1 × 格{f3}",
+    "格{f1^-1·f3} ＝ f1^-1 × 格{f3}",
+    "格{f2·f3} ＝ f2 × 格{f3}",
+    "格{f2^-1·f3} ＝ f2^-1 × 格{f3}"
+   ],
+   "規則版對": true,
+   "Python對": true
+  },
+  {
+   "塊": "反解一次",
+   "原題": "train-2709",
+   "換": {
+    "20": "15"
+   },
+   "應答": "90",
+   "算": "a ＝ 2×15 ＝ 30；a ＝ c/3 → c ＝ 90",
+   "卡": [
+    "have(class a, people, mul(2, have(class b, people, ?, -)), -). \"Class A is twice as big as Class B.\" #1",
+    "have(class a, people, mul(1/3, have(class c, people, ?, -)), -). \"Class A is also a third the size of Class C.\" #2",
+    "have(class b, people, 15, -). \"If Class B has 15 people in it, how many people are in Class C?\" #3",
+    "ask(have(class c, people, ?, -)). \"If Class B has 15 people in it, how many people are in Class C?\" #3"
+   ],
+   "規則版": "90",
+   "Python直呼": "（沒有 Python 本體）",
+   "亮": [
+    "反解一次.定義@拍1",
+    "反解一次.定義@拍2",
+    "反解一次.字面@拍3",
+    "反解一次.交卷@拍4"
+   ],
+   "式": [
+    "have(class a, people, mul(2, have(class b, people, ?, -)), -)（have(class a, people) 的一筆定義）",
+    "have(class a, people, mul(1/3, have(class c, people, ?, -)), -)（have(class a, people) 的一筆定義）",
+    "have(class b, people) ＝ f3（15）",
+    "所求 ＝ have(class c, people)"
+   ],
+   "規則版對": true,
+   "Python對": false
+  },
+  {
+   "塊": "量綱鏈",
+   "原題": "train-293",
+   "換": {
+    "6": "10",
+    "3": "2",
+    "5": "4"
+   },
+   "應答": "70",
+   "算": "10×2 ＋ 10×4 ＋ 10 ＝ 70",
+   "卡": [
+    "rate(carlotta, minute practicing, div(2, 1), minute sings on stage). \"For every 1 minute that Carlotta sings on stage during the final opera performance, she spends an additional 2 minutes practicing and 4 minutes throwing temper tantrums.\" #1",
+    "rate(carlotta, minute throwing temper tantrums, div(4, 1), minute sings on stage). \"For every 1 minute that Carlotta sings on stage during the final opera performance, she spends an additional 2 minutes practicing and 4 minutes throwing temper tantrums.\" #1",
+    "have(final stage performance, minute, 10, -). \"If her final stage performance is 10 minutes long, what is the total combined amount of time, in minutes, that she spends practicing, throwing tantrums, and singing in the final stage performance?\" #2",
+    "ask(add(mul(have(final stage performance, minute, ?, -), rate(carlotta, minute practicing, ?, minute sings on stage)), mul(have(final stage performance, minute, ?, -), rate(carlotta, minute throwing temper tantrums, ?, minute sings on stage)), have(final stage performance, minute, ?, -))). \"If her final stage performance is 10 minutes long, what is the total combined amount of time, in minutes, that she spends practicing, throwing tantrums, and singing in the final stage performance?\" #2"
+   ],
+   "規則版": "70",
+   "Python直呼": "70",
+   "亮": [
+    "量綱鏈.量@拍1",
+    "量綱鏈.量@拍2",
+    "量綱鏈.乘@拍2×2",
+    "量綱鏈.量@拍3",
+    "量綱鏈.乘@拍3×13",
+    "量綱鏈.子類合計@拍4"
+   ],
+   "式": [
+    "格{f3} ＝ 擁有['final stage performance', 'minute sings on stage']（10）",
+    "格{f1·f3} ＝ f1 × 格{f3}",
+    "格{f1^-1·f3} ＝ f1^-1 × 格{f3}",
+    "格{f2·f3} ＝ f2 × 格{f3}",
+    "格{f2^-1·f3} ＝ f2^-1 × 格{f3}",
+    "格{f1^-1·f2^-1·f3} ＝ f1^-1 × 格{f2^-1·f3}",
+    "所求 ＝ 格{f1·f3} ＋ 格{f2·f3} ＋ 格{f3}（各子類相加）"
+   ],
+   "規則版對": true,
+   "Python對": true
+  },
+  {
+   "塊": "量綱鏈",
+   "原題": "train-904",
+   "換": {
+    "16": "8"
+   },
+   "應答": "4",
+   "算": "2×1/4 ＝ 1/2 杯；1/2×8÷1 ＝ 4",
+   "卡": [
+    "have(key lime pie, cup key lime juice, 1/4, -). \"Audrey's key lime pie calls for 1/4 cup of key lime juice but she likes to double this amount to make it extra tart.\" #1",
+    "have(audrey, cup key lime juice, mul(2, have(key lime pie, cup key lime juice, ?, -)), -). \"Audrey's key lime pie calls for 1/4 cup of key lime juice but she likes to double this amount to make it extra tart.\" #1",
+    "rate(key lime, tablespoon, 1, key lime). \"Each key lime yields 1 tablespoon of juice.\" #2",
+    "rate(-, tablespoon, 8, cup). \"There are 8 tablespoons in 1 cup.\" #3",
+    "ask(div(mul(have(audrey, cup key lime juice, ?, -), rate(-, tablespoon, ?, cup)), rate(key lime, tablespoon, ?, key lime))). \"How many key limes does Audrey need?\" #4"
+   ],
+   "規則版": "4",
+   "Python直呼": "4",
+   "亮": [
+    "量綱鏈.量@拍1",
+    "量綱鏈.量@拍2",
+    "量綱鏈.乘@拍2×2",
+    "量綱鏈.量@拍3",
+    "量綱鏈.乘@拍3×13",
+    "量綱鏈.量@拍4",
+    "量綱鏈.乘@拍4×61",
+    "量綱鏈.交卷@拍5"
+   ],
+   "式": [
+    "格{f2} ＝ 擁有['audrey', 'cup key lime juice']（1/2）",
+    "格{f1·f2} ＝ f1 × 格{f2}",
+    "格{f1^-1·f2} ＝ f1^-1 × 格{f2}",
+    "格{f1^-1·f2·f3} ＝ f3 × 格{f1^-1·f2}",
+    "格{f1^-1·f2·f3^-1} ＝ f3^-1 × 格{f1^-1·f2}",
+    "格{f1·f2·f3} ＝ f3 × 格{f1·f2}",
+    "格{f1·f2·f3^-1} ＝ f3^-1 × 格{f1·f2}",
+    "格{f2·f3^-1} ＝ f3^-1 × 格{f2}"
+   ],
+   "規則版對": true,
+   "Python對": true
+  },
+  {
+   "塊": "量綱鏈",
+   "原題": "train-1843",
+   "換": {
+    "20": "30",
+    "300": "450"
+   },
+   "應答": "30",
+   "算": "30×1/2 ＝ 15；450÷15 ＝ 30",
+   "卡": [
+    "rate(darlene's car, mile, 30, gallon). \"Darlene's car gets 30 miles/gallon.\" #1",
+    "rate(martha's car, mile, mul(1/2, rate(darlene's car, mile, ?, gallon)), gallon). \"Martha's car gets half as many miles per gallon as Darlene’s car.\" #2",
+    "have(trip, mile, 450, -). \"How many gallons does Martha’s car require to make a 450-mile trip?\" #3",
+    "ask(div(have(trip, mile, ?, -), rate(martha's car, mile, ?, gallon))). \"How many gallons does Martha’s car require to make a 450-mile trip?\" #3"
+   ],
+   "規則版": "30",
+   "Python直呼": "30",
+   "亮": [
+    "量綱鏈.量@拍1",
+    "量綱鏈.量@拍2",
+    "量綱鏈.乘@拍2×2",
+    "量綱鏈.量@拍3",
+    "量綱鏈.乘@拍3×13",
+    "量綱鏈.交卷@拍4"
+   ],
+   "式": [
+    "格{f3} ＝ 擁有['trip', 'mile']（450）",
+    "格{f1·f3} ＝ f1 × 格{f3}",
+    "格{f1^-1·f3} ＝ f1^-1 × 格{f3}",
+    "格{f2·f3} ＝ f2 × 格{f3}",
+    "格{f2^-1·f3} ＝ f2^-1 × 格{f3}",
+    "格{f1^-1·f2^-1·f3} ＝ f1^-1 × 格{f2^-1·f3}",
+    "所求 ＝ 格{f2^-1·f3}"
+   ],
+   "規則版對": true,
+   "Python對": true
+  }
+ ],
+ "擴充驗收": {
+  "舊": "__internal__/舊規則6.txt",
+  "新": "螺旋規則.txt",
+  "新增或改的規則": [
+   "量綱鏈.交卷",
+   "量綱鏈.子類合計"
+  ],
+  "刪掉的規則": [],
+  "新詞": {
+   "樣式詞": [
+    "子類項格們",
+    "用完含引用"
+   ],
+   "禁止詞": [],
+   "關係式": [
+    "所求 ＝ Σ 子類格{?cs}"
+   ]
+  },
+  "①新詞能用": {
+   "過": true,
+   "每條新規則亮過幾張卡": {
+    "量綱鏈.交卷": 105,
+    "量綱鏈.子類合計": 1
+   },
+   "沒亮過": []
+  },
+  "②上層文法限定範圍": {
+   "過": true,
+   "答案有變的卡": 3,
+   "有變卻沒新規則亮（外漏）": [],
+   "變化": {
+    "拒→對": 3
+   }
+  },
+  "③舊卡不變": {
+   "過": true,
+   "沒新規則亮的卡": 1298,
+   "舊規則亮法變了": []
+  },
+  "淨效益": {
+   "對→錯": 0,
+   "對→拒": 0,
+   "拒→對": 3,
+   "拒→錯": 0
+  }
+ },
+ "說明": "規則版（螺旋規則.txt＋積木螺旋語_規則.py）vs 主鏈（量_正版卡全部 --只問未知 --方言 --只題）逐題；範圍＝兩塊會觸發的開發卡（規則版或 Python 直呼答了）＋同格42",
+ "主鏈檔": "result_正版卡全部_方言_只問未知_只題_L363規則6.json",
+ "主鏈欄": "全功能＋量綱鏈＋動詞量＋帳本反解＋差額＋名稱對齊＋守恆帳本＋家族合計＋骨架組合＋中間量展開＋問句合計＋問句改所求＋問句每份＋比例鏈＋問句差多＋方程反推＋多步換算＋R8K＋取餘＋折扣＋分攤＋百分比補集＋加班分段＋分段計價＋其餘",
+ "四數": {
+  "全部": {
+   "一致": 118,
+   "規則版少答": 17,
+   "規則版多答對": 1
+  },
+  "觸發": {
+   "一致": 99,
+   "規則版少答": 5,
+   "規則版多答對": 1
+  },
+  "同格42": {
+   "一致": 29,
+   "規則版少答": 12,
+   "規則版多答對": 1
+  }
+ },
+ "各類題號": {
+  "一致": [
+   "train-4",
+   "train-29",
+   "train-86",
+   "train-101",
+   "train-136",
+   "train-297",
+   "train-302",
+   "train-309",
+   "train-324",
+   "train-331",
+   "train-347",
+   "train-443",
+   "train-459",
+   "train-464",
+   "train-473",
+   "train-476",
+   "train-479",
+   "train-481",
+   "train-485",
+   "train-609",
+   "train-628",
+   "train-629",
+   "train-644",
+   "train-714",
+   "train-741",
+   "train-745",
+   "train-768",
+   "train-771",
+   "train-775",
+   "train-782",
+   "train-797",
+   "train-899",
+   "train-900",
+   "train-905",
+   "train-910",
+   "train-912",
+   "train-928",
+   "train-941",
+   "train-945",
+   "train-948",
+   "train-1049",
+   "train-1068",
+   "train-1204",
+   "train-1206",
+   "train-1214",
+   "train-1228",
+   "train-1232",
+   "train-1243",
+   "train-1244",
+   "train-1250",
+   "train-1352",
+   "train-1370",
+   "train-1378",
+   "train-1383",
+   "train-1393",
+   "train-1394",
+   "train-1399",
+   "train-1402",
+   "train-1541",
+   "train-1641",
+   "train-1670",
+   "train-1681",
+   "train-1682",
+   "train-1686",
+   "train-1794",
+   "train-1800",
+   "train-1804",
+   "train-1810",
+   "train-1835",
+   "train-1977",
+   "train-1997",
+   "train-1999",
+   "train-2009",
+   "train-2097",
+   "train-2117",
+   "train-2128",
+   "train-2135",
+   "train-2140",
+   "train-2148",
+   "train-2242",
+   "train-2266",
+   "train-2297",
+   "train-2407",
+   "train-2436",
+   "train-2548",
+   "train-2561",
+   "train-2577",
+   "train-2588",
+   "train-2598",
+   "train-2712",
+   "train-2714",
+   "train-2746",
+   "train-2857",
+   "train-2905",
+   "train-3011",
+   "train-3025",
+   "train-3160",
+   "train-3176",
+   "train-3187",
+   "train-3192",
+   "train-3292",
+   "train-3306",
+   "train-3313",
+   "train-3326",
+   "train-3336",
+   "train-3461",
+   "train-3464",
+   "train-3469",
+   "train-3472",
+   "train-4025",
+   "train-4099",
+   "train-4169",
+   "train-4635",
+   "train-5119",
+   "train-5488",
+   "train-5548",
+   "train-5657",
+   "train-5757"
+  ],
+  "規則版少答": [
+   "train-143",
+   "train-293",
+   "train-897",
+   "train-904",
+   "train-909",
+   "train-949",
+   "train-1052",
+   "train-1196",
+   "train-1238",
+   "train-1351",
+   "train-1843",
+   "train-1990",
+   "train-2099",
+   "train-2912",
+   "train-3041",
+   "train-3493",
+   "train-4421"
+  ],
+  "規則版多答對": [
+   "train-2709"
+  ]
+ },
+ "逐題": {
+  "train-4": {
+   "規則": {
+    "status": "ok",
+    "value": "624",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "624",
+    "標": "624",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "624",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（每）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "624"
+  },
+  "train-29": {
+   "規則": {
+    "status": "ok",
+    "value": "1000",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "1000",
+    "標": "1000",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 1 句：矛盾：條件矛盾）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（每、賺）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": true,
+   "標": "1000"
+  },
+  "train-86": {
+   "規則": {
+    "status": "ok",
+    "value": "6",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "6",
+    "標": "6",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "6",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：有數的行不是總數也不是比例（price(soda, 0.25, ounce)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "6"
+  },
+  "train-101": {
+   "規則": {
+    "status": "ok",
+    "value": "36",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "36",
+    "標": "36",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "36",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：有數的行不是總數也不是比例（rate(-, people, 3, tube)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "36"
+  },
+  "train-136": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求（卡詞 個數不唯一）；比例鏈：沒有規則寫所求（卡詞 所求不是個數）；反解一次：沒有規則寫所求（卡詞 不是一次式、所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "20",
+    "拒因": "現成數：答案就是卡上直接寫的一個數，沒有經過任何運算"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：有量用不到（最多一條鏈用 3／5 個）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：卡上有中間量行（have(she, small animal, div(have(small a）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "20"
+  },
+  "train-143": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、枚舉漏數、漏數）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 有中間量行）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "錯",
+    "值": "60",
+    "標": "45",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：有量用不到（最多一條鏈用 1／2 個）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（equation(have(surface, goldfish, ?, -), ）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "45"
+  },
+  "train-293": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句不是量、問句有補字、有中間量行）；反解一次：沒有規則寫所求（卡詞 所求不是單格、沒有同格兩筆定義）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "54",
+    "標": "54",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "54",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "54"
+  },
+  "train-297": {
+   "規則": {
+    "status": "ok",
+    "value": "75",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "75",
+    "標": "75",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "75",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：主人的個數（have(bert, crossword puzzle, N)）不是剛好一行"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句形狀不是單純的量（平均、每）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "75"
+  },
+  "train-302": {
+   "規則": {
+    "status": "ok",
+    "value": "7",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "7",
+    "標": "7",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "7",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(second present, square foot of wrap）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "7"
+  },
+  "train-309": {
+   "規則": {
+    "status": "ok",
+    "value": "84000",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "84000",
+    "標": "84000",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "84000",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（per）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "84000"
+  },
+  "train-324": {
+   "規則": {
+    "status": "ok",
+    "value": "3600",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "3600",
+    "標": "3600",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "3600",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（賺）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "3600"
+  },
+  "train-331": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、減字）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句不是量、問句有補字、有中間量行、有數行不是總數也不是比例）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "6",
+    "拒因": "沒有這個時點：—／barrel of pitch／first day"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：所求句有「remaining」，不是純乘除鏈"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（剩）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "6"
+  },
+  "train-347": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 推算解不出）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 有中間量行）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "23",
+    "拒因": "解不出（資料不足）"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 1 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(jeremy, song, sub(have(jeremy, song）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "23"
+  },
+  "train-443": {
+   "規則": {
+    "status": "ok",
+    "value": "27",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "27",
+    "標": "27",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "27",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "27"
+  },
+  "train-459": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 枚舉漏數、漏數）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求（卡詞 個數不唯一）；比例鏈：沒有規則寫所求（卡詞 所求不是個數）；反解一次：沒有規則寫所求（卡詞 所求不是單格、有別的行、沒有同格兩筆定義）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "10080",
+    "拒因": "解不出（資料不足）"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：只用到一個已知量（所求不會是題目給的數）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "10080"
+  },
+  "train-464": {
+   "規則": {
+    "status": "ok",
+    "value": "20",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "20",
+    "標": "20",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 2 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（得）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": false,
+   "標": "20"
+  },
+  "train-473": {
+   "規則": {
+    "status": "ok",
+    "value": "145",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "145",
+    "標": "145",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 2 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（more）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": false,
+   "標": "145"
+  },
+  "train-476": {
+   "規則": {
+    "status": "ok",
+    "value": "92",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "92",
+    "標": "92",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "92",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（花）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "92"
+  },
+  "train-479": {
+   "規則": {
+    "status": "ok",
+    "value": "9",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "9",
+    "標": "9",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "9",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句形狀不是單純的量（時長、每）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "9"
+  },
+  "train-481": {
+   "規則": {
+    "status": "ok",
+    "value": "66",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "66",
+    "標": "66",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "66",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（total）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "66"
+  },
+  "train-485": {
+   "規則": {
+    "status": "ok",
+    "value": "63",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "63",
+    "標": "63",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "63",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "63"
+  },
+  "train-609": {
+   "規則": {
+    "status": "ok",
+    "value": "20",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "20",
+    "標": "20",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：單位鏈不出所求"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": false,
+   "標": "20"
+  },
+  "train-628": {
+   "規則": {
+    "status": "ok",
+    "value": "5",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "5",
+    "標": "5",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "5",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長、賺）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "5"
+  },
+  "train-629": {
+   "規則": {
+    "status": "ok",
+    "value": "3600",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "3600",
+    "標": "3600",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "3600",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（賺）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "3600"
+  },
+  "train-644": {
+   "規則": {
+    "status": "ok",
+    "value": "109200000",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "109200000",
+    "標": "109200000",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "109200000",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：有數的行不是總數也不是比例（rate(bus system, people, 1200000, day)；率總數：rate 的主（bus system）不是總數那一行數的東西（week））"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "109200000"
+  },
+  "train-714": {
+   "規則": {
+    "status": "ok",
+    "value": "10",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "10",
+    "標": "10",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "10",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "10"
+  },
+  "train-741": {
+   "規則": {
+    "status": "ok",
+    "value": "31",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "31",
+    "標": "31",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：有量用不到（最多一條鏈用 1／2 個）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（equation(sub(have(angelina, year, ?, now）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": false,
+   "標": "31"
+  },
+  "train-745": {
+   "規則": {
+    "status": "ok",
+    "value": "2000",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "2000",
+    "標": "2000",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "2000",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "2000"
+  },
+  "train-768": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 推算解不出）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句有補字、有中間量行）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "40",
+    "拒因": "沒有這個時點：governor hawkins／commencement address／first term"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 1 句：沒有這個時點：governor sandoval／comme）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（altogether）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "40"
+  },
+  "train-771": {
+   "規則": {
+    "status": "ok",
+    "value": "4",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "4",
+    "標": "4",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "4",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（每）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "4"
+  },
+  "train-775": {
+   "規則": {
+    "status": "ok",
+    "value": "37",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "37",
+    "標": "37",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "37",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（in all）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "37"
+  },
+  "train-782": {
+   "規則": {
+    "status": "ok",
+    "value": "42",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "42",
+    "標": "42",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "42",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "42"
+  },
+  "train-797": {
+   "規則": {
+    "status": "ok",
+    "value": "10",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "10",
+    "標": "10",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "10",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句形狀不是單純的量（每）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "10"
+  },
+  "train-897": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 推算解不出）；所求式：沒有規則寫所求（卡詞 式行、所求不是式）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 有中間量行）；反解一次：沒有規則寫所求（卡詞 不是一次式、沒有同格兩筆定義）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "100",
+    "標": "100",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 1 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(piece of paper, perimeter cm, sub(h）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "100"
+  },
+  "train-899": {
+   "規則": {
+    "status": "ok",
+    "value": "16",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "16",
+    "標": "16",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "16",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：有數的行不是總數也不是比例（rate(ben, hour, 8, shift)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "16"
+  },
+  "train-900": {
+   "規則": {
+    "status": "ok",
+    "value": "3200",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "3200",
+    "標": "3200",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "3200",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：有數的行不是總數也不是比例（rate(busy squirrel, nut, 30, day)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "3200"
+  },
+  "train-904": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 有中間量行、有數行不是總數也不是比例）；反解一次：沒有規則寫所求（卡詞 所求不是單格、沒有同格兩筆定義）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "8",
+    "標": "8",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "8",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(audrey, cup key lime juice, mul(2, ）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "8"
+  },
+  "train-905": {
+   "規則": {
+    "status": "ok",
+    "value": "480",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "480",
+    "標": "480",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "480",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：有數的行不是總數也不是比例（rate(machine, can of soda, 30, period)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "480"
+  },
+  "train-909": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、枚舉漏數、漏數）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句有補字、有中間量行）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "304",
+    "標": "304",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：單位鏈不出所求"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（total）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "304"
+  },
+  "train-910": {
+   "規則": {
+    "status": "ok",
+    "value": "2",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "2",
+    "標": "2",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "2",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句形狀不是單純的量（每）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "2"
+  },
+  "train-912": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、漏數）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 有中間量行、有數行不是總數也不是比例）；反解一次：沒有規則寫所求（卡詞 所求不是單格、有別的行）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "40",
+    "拒因": "解不出（資料不足）"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：歧義（2 個值）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(matthew, strawberry, add(have(betty）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "40"
+  },
+  "train-928": {
+   "規則": {
+    "status": "ok",
+    "value": "12",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "12",
+    "標": "12",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：單位鏈不出所求"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（equation(have(glee club, female member, ）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": false,
+   "標": "12"
+  },
+  "train-941": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "拆不了（主鏈另報）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "480",
+    "拒因": "拆不了：ask 裡的算式拿不掉（另報）"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "480",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "480"
+  },
+  "train-945": {
+   "規則": {
+    "status": "ok",
+    "value": "120",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "120",
+    "標": "120",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "120",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（花）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "120"
+  },
+  "train-948": {
+   "規則": {
+    "status": "ok",
+    "value": "32",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "32",
+    "標": "32",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "32",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（per）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "32"
+  },
+  "train-949": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、漏數）；所求式：沒有規則寫所求（卡詞 式行、所求不是式）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 有中間量行）；反解一次：有行沒用到（['f3']）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "170",
+    "標": "170",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：有量用不到（最多一條鏈用 3／4 個）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(wanda, pound, add(have(yola, pound,）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "170"
+  },
+  "train-1049": {
+   "規則": {
+    "status": "ok",
+    "value": "46",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "46",
+    "標": "46",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：歧義（2 個值）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(mark, score, mul(2, have(least, sco）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": true,
+   "標": "46"
+  },
+  "train-1052": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、漏數）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求（卡詞 所求有中間量）；比例鏈：沒有規則寫所求（卡詞 所求不是個數）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "錯",
+    "值": "30",
+    "標": "25",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：有量用不到（最多一條鏈用 3／4 個）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "25"
+  },
+  "train-1068": {
+   "規則": {
+    "status": "ok",
+    "value": "14",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "14",
+    "標": "14",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "14",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：總數那一行不是剛好一行（4）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "14"
+  },
+  "train-1196": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句有補字、有中間量行）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "170",
+    "標": "170",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：只用到一個已知量（所求不會是題目給的數）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（total）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "170"
+  },
+  "train-1204": {
+   "規則": {
+    "status": "ok",
+    "value": "160",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "錯",
+    "值": "160",
+    "標": "200",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "160",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（altogether）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "200"
+  },
+  "train-1206": {
+   "規則": {
+    "status": "ok",
+    "value": "400",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "400",
+    "標": "400",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "400",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：有數的行不是總數也不是比例（rate(spencer, jump, 4, minute)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "400"
+  },
+  "train-1214": {
+   "規則": {
+    "status": "ok",
+    "value": "10",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "10",
+    "標": "10",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "10",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（in all）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "10"
+  },
+  "train-1228": {
+   "規則": {
+    "status": "ok",
+    "value": "60",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "60",
+    "標": "60",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "60",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "60"
+  },
+  "train-1232": {
+   "規則": {
+    "status": "ok",
+    "value": "2400",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "2400",
+    "標": "2400",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "2400",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（total）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "2400"
+  },
+  "train-1238": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、漏數）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句有補字、有中間量行）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "33",
+    "標": "33",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：有量用不到（最多一條鏈用 3／4 個）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（in all）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "33"
+  },
+  "train-1243": {
+   "規則": {
+    "status": "ok",
+    "value": "2900",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "2900",
+    "標": "2900",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "2900",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（rate(jet, mile, div(580, 2), hour)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "2900"
+  },
+  "train-1244": {
+   "規則": {
+    "status": "ok",
+    "value": "300",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "300",
+    "標": "300",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "300",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "300"
+  },
+  "train-1250": {
+   "規則": {
+    "status": "ok",
+    "value": "52",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "52",
+    "標": "52",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "52",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "52"
+  },
+  "train-1351": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、減字、漏數）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句不是量、問句有補字、有中間量行）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "170",
+    "標": "170",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：所求句有「more」，不是純乘除鏈"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（差多）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "170"
+  },
+  "train-1352": {
+   "規則": {
+    "status": "ok",
+    "value": "42000",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "42000",
+    "標": "42000",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "42000",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（每）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "42000"
+  },
+  "train-1370": {
+   "規則": {
+    "status": "ok",
+    "value": "2",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "2",
+    "標": "2",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "2",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（差少、時長）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "2"
+  },
+  "train-1378": {
+   "規則": {
+    "status": "ok",
+    "value": "70",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "70",
+    "標": "70",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：有量用不到（最多一條鏈用 1／2 個）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（equation(have(brenda, pound, ?, -), add(）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": true,
+   "標": "70"
+  },
+  "train-1383": {
+   "規則": {
+    "status": "ok",
+    "value": "16",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "16",
+    "標": "16",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：單位鏈不出所求"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（equation(have(issac, pencil, ?, -), add(）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": false,
+   "標": "16"
+  },
+  "train-1393": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、減字）；所求式：有數的行沒用到（['f1', 'f2', 'f3']）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句不是量、問句有補字）；反解一次：沒有規則寫所求（卡詞 同格兩筆都是常數、所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "80",
+    "拒因": "同帳兩個起始：box／jar of jam"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：所求句有「left」，不是純乘除鏈"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（剩）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "80"
+  },
+  "train-1394": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、漏數）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句有補字、有中間量行）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "185",
+    "拒因": "解不出（資料不足）"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：有量用不到（最多一條鏈用 1／2 個）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（total）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "185"
+  },
+  "train-1399": {
+   "規則": {
+    "status": "ok",
+    "value": "26",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "26",
+    "標": "26",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：歧義（2 個值）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（最多）"
+    }
+   },
+   "觸發": [
+    "量綱鏈",
+    "反解一次"
+   ],
+   "同格42": true,
+   "標": "26"
+  },
+  "train-1402": {
+   "規則": {
+    "status": "ok",
+    "value": "17",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "17",
+    "標": "17",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "17",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "17"
+  },
+  "train-1541": {
+   "規則": {
+    "status": "ok",
+    "value": "6",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "6",
+    "標": "6",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "6",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句有補集／比例的字（each）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "6"
+  },
+  "train-1641": {
+   "規則": {
+    "status": "ok",
+    "value": "3",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "3",
+    "標": "3",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "3",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：有數的行不是總數也不是比例（every(john, use the bathroom, 50, minute；率總數：不是 rate(C, X, r, D)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "3"
+  },
+  "train-1670": {
+   "規則": {
+    "status": "ok",
+    "value": "10",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "10",
+    "標": "10",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 1 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句有補集／比例的字（altogether）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": false,
+   "標": "10"
+  },
+  "train-1681": {
+   "規則": {
+    "status": "ok",
+    "value": "20",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "20",
+    "標": "20",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "20",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（花）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "20"
+  },
+  "train-1682": {
+   "規則": {
+    "status": "ok",
+    "value": "3600000",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "3600000",
+    "標": "3600000",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "3600000",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "3600000"
+  },
+  "train-1686": {
+   "規則": {
+    "status": "ok",
+    "value": "200",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "200",
+    "標": "200",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "200",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長、每）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "200"
+  },
+  "train-1794": {
+   "規則": {
+    "status": "ok",
+    "value": "30",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "30",
+    "標": "30",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 2 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(joshua, share, mul(3, have(justin, ）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": false,
+   "標": "30"
+  },
+  "train-1800": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 推算解不出）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 有中間量行）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "28",
+    "拒因": "沒有這個時點：leo／mistake／geometry exam"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 1 句：沒有這個時點：leo／mistake／geometry ex）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（equation(have(madeline, mistake, ?, geom）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "28"
+  },
+  "train-1804": {
+   "規則": {
+    "status": "ok",
+    "value": "48",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "48",
+    "標": "48",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "48",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（total）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "48"
+  },
+  "train-1810": {
+   "規則": {
+    "status": "ok",
+    "value": "92",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "92",
+    "標": "92",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "92",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句形狀不是單純的量（每）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "92"
+  },
+  "train-1835": {
+   "規則": {
+    "status": "ok",
+    "value": "40",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "40",
+    "標": "40",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "40",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（存）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "40"
+  },
+  "train-1843": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 有中間量行、有數行不是總數也不是比例）；反解一次：沒有規則寫所求（卡詞 所求不是單格、沒有同格兩筆定義）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "30",
+    "標": "30",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "30",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（rate(martha's car, mile, mul(1/2, rate(d）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "30"
+  },
+  "train-1977": {
+   "規則": {
+    "status": "ok",
+    "value": "216",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "216",
+    "標": "216",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "216",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（賺）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "216"
+  },
+  "train-1990": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、漏數）；所求式：沒有規則寫所求（卡詞 式行、所求不是式）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 有中間量行）；反解一次：有行沒用到（['f1']）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "2000",
+    "標": "2000",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：有量用不到（最多一條鏈用 3／4 個）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(first car, year, sub(have(second ca）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "2000"
+  },
+  "train-1997": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 推算解不出）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求（卡詞 個數不唯一）；比例鏈：沒有規則寫所求（卡詞 所求不是個數）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "60",
+    "拒因": "沒有這個率：pound of food／day"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 1 句：沒有這個率：pound of food／day）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "60"
+  },
+  "train-1999": {
+   "規則": {
+    "status": "ok",
+    "value": "5",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "5",
+    "標": "5",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：有量用不到（最多一條鏈用 1／2 個）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": true,
+   "標": "5"
+  },
+  "train-2009": {
+   "規則": {
+    "status": "ok",
+    "value": "10",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "10",
+    "標": "10",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 2 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(band, woodwind, mul(2, have(band, b）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": false,
+   "標": "10"
+  },
+  "train-2097": {
+   "規則": {
+    "status": "ok",
+    "value": "48",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "48",
+    "標": "48",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 2 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(ali, dollar, sub(have(nada, dollar,）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": false,
+   "標": "48"
+  },
+  "train-2099": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 推算解不出）；所求式：沒有規則寫所求（卡詞 式行、所求不是式）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 所求不是個數）；反解一次：沒有規則寫所求（卡詞 不是一次式）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "4",
+    "標": "4",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 2 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：卡上有中間量行（have(elmo, book, mul(3, have(laura, book）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "4"
+  },
+  "train-2117": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "拆不了（主鏈另報）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "75",
+    "拒因": "解不出（資料不足）"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "75",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "75"
+  },
+  "train-2128": {
+   "規則": {
+    "status": "ok",
+    "value": "50",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "50",
+    "標": "50",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "50",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句形狀不是單純的量（每）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "50"
+  },
+  "train-2135": {
+   "規則": {
+    "status": "ok",
+    "value": "12",
+    "reason": null,
+    "積木": "規則·平均"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "12",
+    "標": "12",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：所求句有「average」，不是純乘除鏈"
+    },
+    "平均": {
+     "status": "ok",
+     "value": "12",
+     "reason": null
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "平均"
+   ],
+   "同格42": false,
+   "標": "12"
+  },
+  "train-2140": {
+   "規則": {
+    "status": "ok",
+    "value": "3000",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "3000",
+    "標": "3000",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "3000",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（每）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "3000"
+  },
+  "train-2148": {
+   "規則": {
+    "status": "ok",
+    "value": "150",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "150",
+    "標": "150",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "150",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "150"
+  },
+  "train-2242": {
+   "規則": {
+    "status": "ok",
+    "value": "7",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "7",
+    "標": "7",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 1 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(xavier, mile, mul(3, have(katie, mi）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": true,
+   "標": "7"
+  },
+  "train-2266": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、減字、漏數）；所求式：沒有規則寫所求（卡詞 式行、所求不是式）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 所求不是個數）；反解一次：有行沒用到（['f1', 'f2', 'f3']）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "15",
+    "拒因": "解不出（資料不足）"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：所求句有「more」，不是純乘除鏈"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句形狀不是單純的量（差多）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "15"
+  },
+  "train-2297": {
+   "規則": {
+    "status": "ok",
+    "value": "900",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "900",
+    "標": "900",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "900",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句有補集／比例的字（in all）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "900"
+  },
+  "train-2407": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 推算解不出）；所求式：沒有規則寫所求（卡詞 式行、所求不是式）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句有補字、有中間量行）；反解一次：沒有規則寫所求（卡詞 不是一次式）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "225",
+    "拒因": "格式例外：TypeError"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 2 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（total）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "225"
+  },
+  "train-2436": {
+   "規則": {
+    "status": "ok",
+    "value": "5",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "5",
+    "標": "5",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "5",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(box, brochure, mul(1/5, ship(printi）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "5"
+  },
+  "train-2548": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 推算解不出）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求（卡詞 所求有中間量）；比例鏈：沒有規則寫所求（卡詞 有中間量行）；反解一次：有行沒用到（['f1', 'f2', 'f3']）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "28",
+    "拒因": "同帳兩個起始：port／sailboat"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 1 句：同帳兩個起始：port／sailboat）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(port, cargo ship, mul(2, have(port,）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "28"
+  },
+  "train-2561": {
+   "規則": {
+    "status": "ok",
+    "value": "25",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "25",
+    "標": "25",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：有量用不到（最多一條鏈用 1／2 個）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(happy island, turtle, add(mul(2, ha）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": true,
+   "標": "25"
+  },
+  "train-2577": {
+   "規則": {
+    "status": "ok",
+    "value": "24",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "24",
+    "標": "24",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "24",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "24"
+  },
+  "train-2588": {
+   "規則": {
+    "status": "ok",
+    "value": "70",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "70",
+    "標": "70",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "70",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "70"
+  },
+  "train-2598": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、有數事實沒用到、枚舉漏數、漏數）；所求式：沒有規則寫所求（卡詞 式行、所求不是式）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 有中間量行）；反解一次：沒有規則寫所求（卡詞 有別的行）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "20",
+    "拒因": "解不出（資料不足）"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：單位鏈不出所求"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(dina, doll, mul(2, have(ivy, doll, ）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "20"
+  },
+  "train-2709": {
+   "規則": {
+    "status": "ok",
+    "value": "120",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "120",
+    "拒因": "同帳兩個起始：class a／people"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 2 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(class a, people, mul(2, have(class ）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": true,
+   "標": "120"
+  },
+  "train-2712": {
+   "規則": {
+    "status": "ok",
+    "value": "100",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "100",
+    "標": "100",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "100",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "100"
+  },
+  "train-2714": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 推算解不出）；所求式：沒有規則寫所求（卡詞 式行、所求不是式）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 所求不是個數）；反解一次：沒有規則寫所求（卡詞 有別的行、沒有同格兩筆定義）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "130",
+    "拒因": "沒有這筆成本：all of the pets／dollar"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 2 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "130"
+  },
+  "train-2746": {
+   "規則": {
+    "status": "ok",
+    "value": "175",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "175",
+    "標": "175",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 1 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(al, pound, add(have(ben, pound, ?, ）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": true,
+   "標": "175"
+  },
+  "train-2857": {
+   "規則": {
+    "status": "ok",
+    "value": "26",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "26",
+    "標": "26",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "26",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句有補集／比例的字（in all）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "26"
+  },
+  "train-2905": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 推算解不出）；所求式：沒有規則寫所求（卡詞 式行、所求不是式）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句有補字、有中間量行）；反解一次：有行沒用到（['f1', 'f2', 'f3']）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "29",
+    "拒因": "同帳兩個起始：pen／centimeter"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：推算行解不出（第 1 句：解不出（資料不足））"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（total）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "29"
+  },
+  "train-2912": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句有補字、有中間量行）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "369",
+    "標": "369",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：有量用不到（最多一條鏈用 1／2 個）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（total）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "369"
+  },
+  "train-3011": {
+   "規則": {
+    "status": "ok",
+    "value": "210",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "210",
+    "標": "210",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "210",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "210"
+  },
+  "train-3025": {
+   "規則": {
+    "status": "ok",
+    "value": "96",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "96",
+    "標": "96",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "96",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：總數那一行不是剛好一行（4）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "96"
+  },
+  "train-3041": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求；所求式：沒有規則寫所求（卡詞 所求沒帶數）；平均：沒有規則寫所求（卡詞 所求有中間量）；比例鏈：沒有規則寫所求（卡詞 所求不是個數）；反解一次：沒有規則寫所求（卡詞 有別的行、沒有同格兩筆定義）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "145",
+    "標": "145",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "841",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句有補集／比例的字（total）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "145"
+  },
+  "train-3160": {
+   "規則": {
+    "status": "ok",
+    "value": "60",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "60",
+    "標": "60",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "60",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "60"
+  },
+  "train-3176": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 問題不是一個）；所求式：沒有規則寫所求（卡詞 問題不是一個）；平均：沒有規則寫所求（卡詞 問題不是一個）；比例鏈：沒有規則寫所求（卡詞 問句不是量、有中間量行）；反解一次：有行沒用到（['f1', 'f2']）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "15",
+    "拒因": "問題不是剛好一個"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：問題不是剛好一個"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "15"
+  },
+  "train-3187": {
+   "規則": {
+    "status": "ok",
+    "value": "1300",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "1300",
+    "標": "1300",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "1300",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：有數的行不是總數也不是比例（rate(summer, sun salutation, 5, weekday)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "1300"
+  },
+  "train-3192": {
+   "規則": {
+    "status": "ok",
+    "value": "4",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "4",
+    "標": "4",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "4",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：有數的行不是總數也不是比例（climb(clara, block of stone, 96)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "4"
+  },
+  "train-3292": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行）；所求式：沒有規則寫所求（卡詞 式行、所求不是式）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句有補字、有中間量行）；反解一次：有行沒用到（['f1', 'f2']）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "240",
+    "拒因": "解不出（資料不足）"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：單位鏈不出所求"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句有補集／比例的字（altogether）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "240"
+  },
+  "train-3306": {
+   "規則": {
+    "status": "ok",
+    "value": "4",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "4",
+    "標": "4",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "4",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "4"
+  },
+  "train-3313": {
+   "規則": {
+    "status": "ok",
+    "value": "20",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "20",
+    "標": "20",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "20",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長、每）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "20"
+  },
+  "train-3326": {
+   "規則": {
+    "status": "ok",
+    "value": "3",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "3",
+    "標": "3",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "3",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：總數那一行不是剛好一行（2）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "3"
+  },
+  "train-3336": {
+   "規則": {
+    "status": "ok",
+    "value": "57",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "57",
+    "標": "57",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "57",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：有數的行不是總數也不是比例（ride(adult, bicycle, 6)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "57"
+  },
+  "train-3461": {
+   "規則": {
+    "status": "ok",
+    "value": "2",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "2",
+    "標": "2",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "2",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)｜問句補所求後：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "2"
+  },
+  "train-3464": {
+   "規則": {
+    "status": "ok",
+    "value": "1200",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "1200",
+    "標": "1200",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "1200",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：有數的行不是總數也不是比例（rate(lisa, meter, 10, minute)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "1200"
+  },
+  "train-3469": {
+   "規則": {
+    "status": "ok",
+    "value": "60",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "60",
+    "標": "60",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：歧義（2 個值）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": true,
+   "標": "60"
+  },
+  "train-3472": {
+   "規則": {
+    "status": "ok",
+    "value": "450",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "450",
+    "標": "450",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "450",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "450"
+  },
+  "train-3493": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 漏數）；所求式：沒有規則寫所求（卡詞 式行、所求不是式）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 有中間量行）；反解一次：沒有規則寫所求（卡詞 沒有同格兩筆定義）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "22",
+    "標": "22",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "36",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（have(catman do, whisker, sub(mul(2, have）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "22"
+  },
+  "train-4025": {
+   "規則": {
+    "status": "ok",
+    "value": "9",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "9",
+    "標": "9",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "9",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "9"
+  },
+  "train-4099": {
+   "規則": {
+    "status": "ok",
+    "value": "2160",
+    "reason": null,
+    "積木": "規則·反解一次"
+   },
+   "主鏈": {
+    "判": "錯",
+    "值": "2160",
+    "標": "360",
+    "拒因": ""
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：換數字後選法變了（湊巧）"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（每）"
+    }
+   },
+   "觸發": [
+    "反解一次"
+   ],
+   "同格42": true,
+   "標": "360"
+  },
+  "train-4169": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、枚舉漏數、減字、漏數）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡詞 問句不是量、問句有補字、有中間量行）；反解一次：沒有規則寫所求（卡詞 所求不是單格）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "拒",
+    "值": null,
+    "標": "96",
+    "拒因": "解不出（資料不足）"
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：所求句有「remaining」，不是純乘除鏈"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（剩）"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "96"
+  },
+  "train-4421": {
+   "規則": {
+    "status": "拒",
+    "value": null,
+    "reason": "量綱鏈：沒有規則寫所求（卡詞 同份兩行、減字）；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求（卡詞 個數不唯一）；比例鏈：沒有規則寫所求（卡詞 所求不是個數）；反解一次：沒有規則寫所求（卡詞 所求不是單格、有別的行）",
+    "積木": null
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "49",
+    "標": "49",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "量綱鏈：所求句有「more」，不是純乘除鏈"
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：所求不是 have(主, 物, ?)"
+    }
+   },
+   "觸發": [],
+   "同格42": true,
+   "標": "49"
+  },
+  "train-4635": {
+   "規則": {
+    "status": "ok",
+    "value": "21",
+    "reason": null,
+    "積木": "規則·所求式"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "21",
+    "標": "21",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "15",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：有數的行不是總數也不是比例（rate(-, red pencil, 1, pack)；率總數：rate 的主（）不是總數那一行數的東西（pack））"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "21"
+  },
+  "train-5119": {
+   "規則": {
+    "status": "ok",
+    "value": "150",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "150",
+    "標": "150",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "150",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（rate(-, tire, add(4, 1), car)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "150"
+  },
+  "train-5488": {
+   "規則": {
+    "status": "ok",
+    "value": "655502",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "655502",
+    "標": "655502",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "655502",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（rate(delaware, cell phone, div(673, 1000）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "655502"
+  },
+  "train-5548": {
+   "規則": {
+    "status": "ok",
+    "value": "8",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "8",
+    "標": "8",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "8",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：問句形狀不是單純的量（時長）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "8"
+  },
+  "train-5657": {
+   "規則": {
+    "status": "ok",
+    "value": "130",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "130",
+    "標": "130",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "130",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（rate(snake, mouse, div(1, 4), week)）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "130"
+  },
+  "train-5757": {
+   "規則": {
+    "status": "ok",
+    "value": "30",
+    "reason": null,
+    "積木": "規則·量綱鏈"
+   },
+   "主鏈": {
+    "判": "對",
+    "值": "30",
+    "標": "30",
+    "拒因": null
+   },
+   "py": {
+    "量綱鏈": {
+     "status": "ok",
+     "value": "30",
+     "reason": null
+    },
+    "平均": {
+     "status": "拒",
+     "value": null,
+     "reason": "平均：問句沒有 average／mean"
+    },
+    "比例鏈": {
+     "status": "拒",
+     "value": null,
+     "reason": "比例鏈：卡上有中間量行（rate(heating plant, liter, div(7, 21), h）"
+    }
+   },
+   "觸發": [
+    "量綱鏈"
+   ],
+   "同格42": false,
+   "標": "30"
+  }
+ },
+ "解題稿": {
+  "train-293": {
+   "已知": [
+    {
+     "名": "A",
+     "量": "速率['carlotta', 'minute practicing']",
+     "值": "3",
+     "中": "A ＝ 速率['carlotta', 'minute practicing'] ＝ 3　出處「For every 1 minute that Carlotta sings on stage during the final opera performance, she sp」",
+     "英": "Known: A = rate(carlotta, minute practicing) = 3. Source: \"For every 1 minute that Carlotta sings on stage during the final opera performance, she sp\""
+    },
+    {
+     "名": "B",
+     "量": "速率['carlotta', 'minute throwing temper tantrums']",
+     "值": "5",
+     "中": "B ＝ 速率['carlotta', 'minute throwing temper tantrums'] ＝ 5　出處「For every 1 minute that Carlotta sings on stage during the final opera performance, she sp」",
+     "英": "Known: B = rate(carlotta, minute throwing temper tantrums) = 5. Source: \"For every 1 minute that Carlotta sings on stage during the final opera performance, she sp\""
+    },
+    {
+     "名": "C",
+     "量": "擁有['final stage performance', 'minute sings on stage']",
+     "值": "6",
+     "中": "C ＝ 擁有['final stage performance', 'minute sings on stage'] ＝ 6　出處「If her final stage performance is 6 minutes long, what is the total combined amount of tim」",
+     "英": "Known: C = have(final stage performance, minute sings on stage) = 6. Source: \"If her final stage performance is 6 minutes long, what is the total combined amount of tim\""
+    }
+   ],
+   "變數": [
+    {
+     "名": "X1",
+     "中": "X1：C（未知）",
+     "英": "Unknown: X1 = C"
+    },
+    {
+     "名": "X2",
+     "中": "X2：A × C（未知）",
+     "英": "Unknown: X2 = A * C"
+    },
+    {
+     "名": "X3",
+     "中": "X3：B × C（未知）",
+     "英": "Unknown: X3 = B * C"
+    }
+   ],
+   "問題": {
+    "中": "問題：所求 ＝ X2 ＋ X3 ＋ X1",
+    "英": "Question: answer = X2 + X3 + X1"
+   },
+   "步驟": [
+    {
+     "拍": 3,
+     "規則": "量綱鏈.量",
+     "向": "正推",
+     "中": "第3拍 量綱鏈.量（正推）：X1 ＝ 6　用到 C",
+     "英": "Beat 3, read a quantity (forward): X1 = 6. Uses C"
+    },
+    {
+     "拍": 3,
+     "規則": "量綱鏈.乘",
+     "向": "正推",
+     "中": "第3拍 量綱鏈.乘（正推）：X2 ＝ 3 × X1　用到 A",
+     "英": "Beat 3, multiply along the unit chain (forward): X2 = 3 * X1. Uses A"
+    },
+    {
+     "拍": 3,
+     "規則": "量綱鏈.乘",
+     "向": "正推",
+     "中": "第3拍 量綱鏈.乘（正推）：X3 ＝ 5 × X1　用到 B",
+     "英": "Beat 3, multiply along the unit chain (forward): X3 = 5 * X1. Uses B"
+    },
+    {
+     "拍": 4,
+     "規則": "量綱鏈.子類合計",
+     "向": "正推",
+     "中": "第4拍 量綱鏈.子類合計（正推）：所求 ＝ X2 ＋ X3 ＋ X1",
+     "英": "Beat 4, 量綱鏈.子類合計 (forward): answer = X2 + X3 + X1"
+    }
+   ],
+   "試過沒用": [
+    {
+     "拍": 3,
+     "規則": "量綱鏈.乘",
+     "向": "正推",
+     "中": "第3拍 量綱鏈.乘（正推）：X4 ＝ 1/3 × X1　用到 A（X4＝1/A × C，沒進答案）",
+     "英": "Beat 3, multiply along the unit chain (forward): X4 = 1/3 * X1. Uses A (X4 = 1/A * C, not used by the answer)"
+    },
+    {
+     "拍": 3,
+     "規則": "量綱鏈.乘",
+     "向": "正推",
+     "中": "第3拍 量綱鏈.乘（正推）：X5 ＝ 1/5 × X1　用到 B（X5＝1/B × C，沒進答案）",
+     "英": "Beat 3, multiply along the unit chain (forward): X5 = 1/5 * X1. Uses B (X5 = 1/B * C, not used by the answer)"
+    },
+    {
+     "拍": 3,
+     "規則": "量綱鏈.乘",
+     "向": "正推",
+     "中": "第3拍 量綱鏈.乘（正推）：X6 ＝ 1/3 × X5　用到 A（X6＝1/A × 1/B × C，沒進答案）",
+     "英": "Beat 3, multiply along the unit chain (forward): X6 = 1/3 * X5. Uses A (X6 = 1/A * 1/B * C, not used by the answer)"
+    }
+   ],
+   "英文欄有中文": [
+    "Beat 4, 量綱鏈.子類合計 (forward): answer = X2 + X3 + X1"
+   ],
+   "答案": {
+    "中": "答案：54（量綱鏈 塊）",
+    "英": "Answer: 54"
+   },
+   "塊": "量綱鏈",
+   "標答": "54"
+  }
+ },
+ "落後檢查": {
+  "收據": {
+   "時間": "",
+   "HEAD": "25b8fa7b",
+   "規則檔SHA": "3fb8c197c84fbfdb7e1be7911286a85033de81a6",
+   "執行器SHA": "8b4042a1d3746492afcea5b4fa7d15ebcaf56138",
+   "量綱鏈SHA": "dabb1757349b6bd1530c3a6400d85fa3b5d889c5"
+  },
+  "基準": {
+   "主鏈檔": "result_正版卡全部_方言_只問未知_只題_L363規則6.json",
+   "比對收據": {
+    "時間": "",
+    "HEAD": "2b8917b4",
+    "規則檔SHA": "3fb8c197c84fbfdb7e1be7911286a85033de81a6",
+    "執行器SHA": "c86692c5ffa818c173d026f52db1c04082325d01",
+    "量綱鏈SHA": "dabb1757349b6bd1530c3a6400d85fa3b5d889c5"
+   }
+  },
+  "基準少答": 17,
+  "全掃": false,
+  "三類": {
+   "觸發範圍": 12,
+   "規則還沒搬": 3,
+   "刻意守門": 2
+  },
+  "規則還沒搬_依commit": {
+   "a52dc5e5": [
+    "train-293"
+   ],
+   "729a5dd4": [
+    "train-904",
+    "train-1843"
+   ]
+  },
+  "各類題號": {
+   "觸發範圍": [
+    "train-143",
+    "train-897",
+    "train-909",
+    "train-949",
+    "train-1052",
+    "train-1196",
+    "train-1238",
+    "train-1351",
+    "train-1990",
+    "train-2099",
+    "train-2912",
+    "train-4421"
+   ],
+   "規則還沒搬": [
+    "train-293",
+    "train-904",
+    "train-1843"
+   ],
+   "刻意守門": [
+    "train-3041",
+    "train-3493"
+   ]
+  },
+  "現在已補上": [],
+  "逐題": {
+   "train-143": {
+    "類": "觸發範圍",
+    "因": "規則管的本體（量綱鏈／平均／比例鏈）也不答，主鏈由別的積木答",
+    "已補上": false,
+    "規則版現在": null,
+    "主鏈判": "錯"
+   },
+   "train-293": {
+    "類": "規則還沒搬",
+    "塊": "量綱鏈",
+    "本體答": "54",
+    "開關": [
+     "字面式自算",
+     "子類合計開",
+     "逐項合計開"
+    ],
+    "commit": {
+     "字面式自算": "3d210b12 12-01 04:05 #361 補洞4：常識數帶單位＋純字面率自算（缺連結，train-5657）",
+     "子類合計開": "a52dc5e5 12-01 07:05 A2 第九任：量綱鏈 子類合計（train-293）＋名單平分（train-443），都是缺連結",
+     "逐項合計開": "82284551 12-01 05:52 A2 第四任：名稱對齊子集相加後逐項接量綱鏈（量綱鏈.逐項合計，--不要A2逐項合計 可關）train-1979 拒→1600、3457 拒→1000"
+    },
+    "拉開的commit": "a52dc5e5 12-01 07:05 A2 第九任：量綱鏈 子類合計（train-293）＋名單平分（train-443），都是缺連結",
+    "已補上": false,
+    "規則版現在": "量綱鏈：沒有規則寫所求；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡",
+    "主鏈判": "對"
+   },
+   "train-897": {
+    "類": "觸發範圍",
+    "因": "規則管的本體（量綱鏈／平均／比例鏈）也不答，主鏈由別的積木答",
+    "已補上": false,
+    "規則版現在": null,
+    "主鏈判": "對"
+   },
+   "train-904": {
+    "類": "規則還沒搬",
+    "塊": "量綱鏈",
+    "本體答": "8",
+    "開關": [
+     "量詞頭開",
+     "分數原文開",
+     "推算引用併入"
+    ],
+    "commit": {
+     "量詞頭開": "729a5dd4 12-01 07:19 A2 第十任：量綱鏈 量詞頭＋推算引用併入（train-904）——cup key lime juice 在卡上另有光的 cup 當單位時量綱算 cup；推算行（audrey＝2",
+     "分數原文開": "eaf7e906 12-01 06:06 #361 A2 第五任：量綱鏈 分數抵（原文分數 a/b 的值有寫成事實就不再要 a、b；--不要A2分數原文 可關）train-910 拒→2",
+     "推算引用併入": "729a5dd4 12-01 07:19 A2 第十任：量綱鏈 量詞頭＋推算引用併入（train-904）——cup key lime juice 在卡上另有光的 cup 當單位時量綱算 cup；推算行（audrey＝2"
+    },
+    "拉開的commit": "729a5dd4 12-01 07:19 A2 第十任：量綱鏈 量詞頭＋推算引用併入（train-904）——cup key lime juice 在卡上另有光的 cup 當單位時量綱算 cup；推算行（audrey＝2",
+    "已補上": false,
+    "規則版現在": "量綱鏈：沒有規則寫所求；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡",
+    "主鏈判": "對"
+   },
+   "train-909": {
+    "類": "觸發範圍",
+    "因": "規則管的本體（量綱鏈／平均／比例鏈）也不答，主鏈由別的積木答",
+    "已補上": false,
+    "規則版現在": null,
+    "主鏈判": "對"
+   },
+   "train-949": {
+    "類": "觸發範圍",
+    "因": "規則管的本體（量綱鏈／平均／比例鏈）也不答，主鏈由別的積木答",
+    "已補上": false,
+    "規則版現在": null,
+    "主鏈判": "對"
+   },
+   "train-1052": {
+    "類": "觸發範圍",
+    "因": "規則管的本體（量綱鏈／平均／比例鏈）也不答，主鏈由別的積木答",
+    "已補上": false,
+    "規則版現在": null,
+    "主鏈判": "錯"
+   },
+   "train-1196": {
+    "類": "觸發範圍",
+    "因": "規則管的本體（量綱鏈／平均／比例鏈）也不答，主鏈由別的積木答",
+    "已補上": false,
+    "規則版現在": null,
+    "主鏈判": "對"
+   },
+   "train-1238": {
+    "類": "觸發範圍",
+    "因": "規則管的本體（量綱鏈／平均／比例鏈）也不答，主鏈由別的積木答",
+    "已補上": false,
+    "規則版現在": null,
+    "主鏈判": "對"
+   },
+   "train-1351": {
+    "類": "觸發範圍",
+    "因": "規則管的本體（量綱鏈／平均／比例鏈）也不答，主鏈由別的積木答",
+    "已補上": false,
+    "規則版現在": null,
+    "主鏈判": "對"
+   },
+   "train-1843": {
+    "類": "規則還沒搬",
+    "塊": "量綱鏈",
+    "本體答": "30",
+    "開關": [
+     "推算引用併入"
+    ],
+    "commit": {
+     "推算引用併入": "729a5dd4 12-01 07:19 A2 第十任：量綱鏈 量詞頭＋推算引用併入（train-904）——cup key lime juice 在卡上另有光的 cup 當單位時量綱算 cup；推算行（audrey＝2"
+    },
+    "拉開的commit": "729a5dd4 12-01 07:19 A2 第十任：量綱鏈 量詞頭＋推算引用併入（train-904）——cup key lime juice 在卡上另有光的 cup 當單位時量綱算 cup；推算行（audrey＝2",
+    "已補上": false,
+    "規則版現在": "量綱鏈：沒有規則寫所求；所求式：沒有規則寫所求（卡詞 式行、葉找不到）；平均：沒有規則寫所求；比例鏈：沒有規則寫所求（卡",
+    "主鏈判": "對"
+   },
+   "train-1990": {
+    "類": "觸發範圍",
+    "因": "規則管的本體（量綱鏈／平均／比例鏈）也不答，主鏈由別的積木答",
+    "已補上": false,
+    "規則版現在": null,
+    "主鏈判": "對"
+   },
+   "train-2099": {
+    "類": "觸發範圍",
+    "因": "規則管的本體（量綱鏈／平均／比例鏈）也不答，主鏈由別的積木答",
+    "已補上": false,
+    "規則版現在": null,
+    "主鏈判": "對"
+   },
+   "train-2912": {
+    "類": "觸發範圍",
+    "因": "規則管的本體（量綱鏈／平均／比例鏈）也不答，主鏈由別的積木答",
+    "已補上": false,
+    "規則版現在": null,
+    "主鏈判": "對"
+   },
+   "train-3041": {
+    "類": "刻意守門",
+    "因": "本體答錯 量綱鏈=841",
+    "已補上": false,
+    "主鏈判": "對"
+   },
+   "train-3493": {
+    "類": "刻意守門",
+    "因": "本體答錯 量綱鏈=36",
+    "已補上": false,
+    "主鏈判": "對"
+   },
+   "train-4421": {
+    "類": "觸發範圍",
+    "因": "規則管的本體（量綱鏈／平均／比例鏈）也不答，主鏈由別的積木答",
+    "已補上": false,
+    "規則版現在": null,
+    "主鏈判": "對"
+   }
+  }
+ },
+ "收據": {
+  "比對": {
+   "時間": "",
+   "HEAD": "2b8917b4",
+   "規則檔SHA": "3fb8c197c84fbfdb7e1be7911286a85033de81a6",
+   "執行器SHA": "c86692c5ffa818c173d026f52db1c04082325d01",
+   "量綱鏈SHA": "dabb1757349b6bd1530c3a6400d85fa3b5d889c5"
+  },
+  "掃": {
+   "時間": "",
+   "HEAD": "5cc837ba",
+   "規則檔SHA": "3fb8c197c84fbfdb7e1be7911286a85033de81a6",
+   "執行器SHA": "c86692c5ffa818c173d026f52db1c04082325d01",
+   "量綱鏈SHA": "bfd5c7f798fe3c38d28844a94b4c8613b89d5bf4"
+  }
+ },
+ "對標答": {
+  "規則版": {
+   "有答": 98,
+   "對": 96,
+   "有答但不對": [
+    "train-1204",
+    "train-4099"
+   ]
+  },
+  "主鏈": {
+   "對": 110,
+   "拒": 22,
+   "錯": 4
+  },
+  "範圍": 136
+ }
+}

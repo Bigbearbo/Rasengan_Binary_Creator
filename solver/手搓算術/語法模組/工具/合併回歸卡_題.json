@@ -1,0 +1,2959 @@
+{
+ "GPT預期": 79,
+ "cards": [
+  {
+   "group": "GPT",
+   "id": "GPT-錯答-01",
+   "question": "Michael has twice as many apples as Daniel. Daniel gives 5 apples to his friend. How many apples does Michael have?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-錯答-02",
+   "question": "Michael has twice as many apples as Daniel. Daniel then gives 5 apples to his friend. How many apples does Michael have now?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-錯答-03",
+   "question": "Emma has 50 dollars. She almost spent 20 dollars on a book, but decided not to buy it. She then received 10 dollars from her mother. How much money does Emma have now?",
+   "answer": "60",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-錯答-04",
+   "question": "There are 9 creatures called norvaks and 7 creatures called belmors. Each norvak has 5 legs. Each belmor has twice as many legs as a norvak. How many legs do all the creatures have altogether?",
+   "answer": "115",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-01",
+   "question": "A library has 450 books. Of these, 180 are science books, and half of the remaining books are history books. How many books are neither science nor history books?",
+   "answer": "135",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-02",
+   "question": "A factory produces 150 toys every hour. It operates for 8 hours a day. If 5% of the toys produced are defective, how many non-defective toys does the factory produce in 3 days?",
+   "answer": "3420",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-03",
+   "question": "Sarah owns 72 marbles. She parts with 18 of them and later acquires another 9. How many marbles does she own now?",
+   "answer": "63",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-04",
+   "question": "A basket contains 200 fruits. Of these, 80 are apples. Half of the remaining fruits are oranges. How many fruits are neither apples nor oranges?",
+   "answer": "60",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-05",
+   "question": "A machine produces 240 bottles per hour. It runs for 5 hours each day. Ten percent of the bottles produced are defective. How many usable bottles does the machine produce in 4 days?",
+   "answer": "4320",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-06",
+   "question": "Lisa owns 90 coins. She parts with 24 coins. Later, she acquires 13 more coins. How many coins does Lisa own now?",
+   "answer": "79",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-07",
+   "question": "A library has 360 books. 120 of the books are science books. Half of the remaining books are history books. How many books are neither science books nor history books?",
+   "answer": "120",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-08",
+   "question": "A factory produces 100 toys per hour. It operates for 6 hours each day. Five percent of its toys are defective. How many non-defective toys does the factory produce in 3 days?",
+   "answer": "1710",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-09",
+   "question": "A bus has 48 passengers. At the first stop, 14 passengers get off and 6 passengers get on. At the second stop, half of the remaining passengers get off. How many passengers are left on the bus?",
+   "answer": "20",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-10",
+   "question": "There are 8 creatures called velnars. Each velnar normally has 6 legs. Two of the velnars have lost one leg each. How many legs do the 8 velnars have altogether?",
+   "answer": "46",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-11",
+   "question": "A tank contains 300 liters of water. Water flows out at 10 liters per minute for 5 minutes. Then water flows into the tank at 8 liters per minute for 10 minutes. How much water is in the tank now?",
+   "answer": "330",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-12",
+   "question": "Nora has 60 coins. She parts with 18 coins and acquires 7 more coins. How many coins does Nora have now?",
+   "answer": "49",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-13",
+   "question": "A machine produces 120 bottles per hour. It runs for 5 hours each day. Five percent of the bottles are defective. How many non-defective bottles does the machine produce in 4 days?",
+   "answer": "2280",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-14",
+   "question": "There are 12 dogs in a shelter. All the dogs have 4 legs except for 3 dogs, which have only 3 legs each. How many legs do the dogs have in total?",
+   "answer": "45",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-15",
+   "question": "A farmer has 20 chickens and rabbits altogether. These animals have 56 legs in total. How many rabbits does the farmer have?",
+   "answer": "8",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-16",
+   "question": "A machine produces 200 bottles per hour. It works for 6 hours. The factory discards 5 percent of the bottles. How many bottles remain?",
+   "answer": "1140",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-拒答-17",
+   "question": "A box contains exactly 20 balls. All the balls are either red or blue. There are 12 red balls and 15 blue balls. How many balls are in the box?",
+   "answer": null,
+   "note": "contradiction",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-6-2",
+   "question": "There are 12 creatures called dravins and 8 creatures called melkins. Each dravin has 4 eyes. Each melkin has twice as many eyes as a dravin. How many eyes do all the creatures have in total?",
+   "answer": "112",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-6-4",
+   "question": "A store sells a jacket for 120 dollars after reducing its original price by 25 percent. What was the original price of the jacket?",
+   "answer": "160",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-6-5",
+   "question": "There are 40 students in a class. 25 students play basketball, 18 students play soccer, and 10 students play both sports. How many students play neither sport?",
+   "answer": "7",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-6-6",
+   "question": "A tank contains 180 liters of water. Every minute, 9 liters of water flow into the tank and 15 liters flow out. How many minutes will it take for the tank to become empty?",
+   "answer": "30",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-6-7",
+   "question": "Lucy has 15 red balls and 10 blue balls. She gives away 5 balls, but their colors are not specified. How many red balls does Lucy have left?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-6-8",
+   "question": "A farmer has 30 animals consisting only of chickens and rabbits. There are 84 legs in total. How many chickens does the farmer have?",
+   "answer": "18",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-6-10",
+   "question": "A warehouse contains 500 boxes. One-fifth of the boxes contain books. Of the remaining boxes, 30 percent contain clothes. Each box that contains neither books nor clothes contains 12 toys. How many toys are in the warehouse?",
+   "answer": null,
+   "note": "conditional",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-7-2",
+   "question": "Emma has 18 red balls and 12 blue balls. She gives away 7 balls of unknown colors. What is the minimum possible number of red balls she has left?",
+   "answer": "11",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-7-3",
+   "question": "Each creature called a zelin has 3 eyes. Each creature called a morvin has twice as many eyes as a zelin. There are 10 zelins and 6 morvins. How many eyes do all the creatures have in total?",
+   "answer": "66",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-7-4",
+   "question": "A box contains 24 apples. Another box contains twice as many apples as the first box. Five apples are removed from the first box. How many apples are in the second box now?",
+   "answer": "48",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-7-5",
+   "question": "Daniel has 90 dollars. He wants to buy a book for 25 dollars, but the store is closed. He buys food for 18 dollars instead. How much money does Daniel have left?",
+   "answer": "72",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-7-6",
+   "question": "A machine produces 80 toys per hour for 5 hours. The machine produces 400 toys in total. Ten percent of these toys are defective. How many toys are not defective?",
+   "answer": "360",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-7-8",
+   "question": "A shirt originally costs 200 dollars. Its price is reduced by 20 percent. By what percentage must the reduced price increase to return to the original price?",
+   "answer": "1/4",
+   "note": "percentage",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-7-9",
+   "question": "There are 50 students in a class. 30 students study English, 25 students study French, and 15 students study both languages. How many students study at least one of these languages?",
+   "answer": "40",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-7-10",
+   "question": "A farmer has 20 chickens and rabbits in total. Each chicken has 2 legs and each rabbit has 4 legs. All the animals have 56 legs in total. How many rabbits does the farmer have?",
+   "answer": "8",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-8-2",
+   "question": "A farmer has 20 animals. All of them are either chickens or rabbits. The number of chickens plus the number of rabbits is 20. The animals have 56 legs in total. How many rabbits are there?",
+   "answer": "8",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-8-3",
+   "question": "Anna has 60 dollars. She exchanges 20 dollars for 4 books. She then sells 2 of the books for 7 dollars each. How much money does Anna have now?",
+   "answer": "54",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-8-4",
+   "question": "A bottle contains 750 milliliters of water. A jug contains 2 liters of water. All the water from the bottle is poured into the jug without spilling. How many milliliters of water are in the jug now?",
+   "answer": "2750",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-8-6",
+   "question": "A shop charges 10 dollars for each notebook. Customers who buy at least 5 notebooks receive a 20 percent discount on the total price. Sarah buys 6 notebooks. How much does she pay?",
+   "answer": "48",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-8-7",
+   "question": "Four students have an average score of 75 points. A fifth student joins them and has a score of 95 points. What is the average score of all five students?",
+   "answer": "79",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-8-8",
+   "question": "There are 10 creatures called tavins. Each tavin has 4 legs. There are 6 creatures called relnors. Each relnor has 2 more legs than a tavin. How many legs do all the creatures have in total?",
+   "answer": "76",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-8-9",
+   "question": "A box contains 30 balls. There are 18 red balls and 12 blue balls. Five balls are removed from the box. Exactly 2 of the removed balls are red. How many blue balls remain?",
+   "answer": "9",
+   "note": "numeric",
+   "family": null
+  },
+  {
+   "group": "GPT",
+   "id": "GPT-8-10",
+   "question": "A warehouse contains exactly 40 boxes. Every box weighs exactly 5 kilograms. The total weight of all the boxes is stated to be 250 kilograms. Are these statements consistent with each other?",
+   "answer": null,
+   "note": "contradiction",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-01",
+   "question": "A baker puts twenty-five muffins on a tray and sells 9 of them before noon. How many muffins remain on the tray?",
+   "answer": "16",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-02",
+   "question": "A library shelf holds ninety-nine paperbacks. A clerk puts 1 more paperback on the shelf. How many paperbacks are on the shelf now?",
+   "answer": "100",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-03",
+   "question": "A shopper buys a dozen eggs and uses 4 of them to make pancakes. How many eggs are left?",
+   "answer": "8",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-04",
+   "question": "There are 10 bagels in a basket, and a customer buys half a dozen of them. How many bagels remain in the basket?",
+   "answer": "4",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-05",
+   "question": "A teacher brings two dozen pencils to class and gives away 7 pencils. How many pencils does the teacher have left?",
+   "answer": "17",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-06",
+   "question": "A shelf has 3 gloves on it, and a clerk adds a pair of gloves. How many gloves are on the shelf now?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-07",
+   "question": "A gardener plants 8 tomato seedlings on Monday and adds a couple of seedlings on Tuesday. How many tomato seedlings did the gardener plant in all?",
+   "answer": "10",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-08",
+   "question": "A farmer picks a score of peaches and gives 6 peaches to a neighbor. How many peaches does the farmer keep?",
+   "answer": "14",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-09",
+   "question": "There are 7 cups on a tray, and the red one is cracked. A waiter adds 3 more cups to the tray. How many cups are on the tray now?",
+   "answer": "10",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-10",
+   "question": "A closet holds 8 boxes, and one of the boxes is too heavy to lift. A mover takes 3 boxes out to a van. How many boxes remain in the closet?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-11",
+   "question": "A bus has 12 passengers on board, and no one gets off at the park stop. At the next stop, 5 more passengers board. How many passengers are on the bus now?",
+   "answer": "17",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-12",
+   "question": "A jar has 10 coins inside, and a child drops a lot of marbles into the jar. How many items are in the jar now?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-13",
+   "question": "A baker puts 14 cookies on a plate and gives a few cookies to a friend. How many cookies are left on the plate?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-14",
+   "question": "A cyclist rides 8 miles once a week. How many miles does the cyclist ride in 3 weeks?",
+   "answer": "24",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-15",
+   "question": "A customer is second in line at a bakery and buys 6 rolls, then eats 2 rolls on the walk home. How many rolls does the customer have left?",
+   "answer": "4",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-16",
+   "question": "A faucet drips 2 drops of water each second. How many drops of water fall in 10 seconds?",
+   "answer": "20",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-17",
+   "question": "During the first week of camp, a cabin earns 10 points. During the next week, the cabin earns 14 points. How many points did the cabin earn in those two weeks?",
+   "answer": "24",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-18",
+   "question": "On the third floor of a building, there are 9 offices, and 4 of them are empty. How many offices on that floor are occupied?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-19",
+   "question": "Twelve students sit in a classroom. Five more students walk in after the bell. How many students are in the classroom now?",
+   "answer": "17",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-20",
+   "question": "A bus carries 18 riders at noon. Four riders get off at the library, and 7 new riders get on. How many riders are on the bus now?",
+   "answer": "21",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-21",
+   "question": "A pitcher holds 16 cups of lemonade. A host pours half of the lemonade into glasses and leaves the rest in the pitcher. How many cups of lemonade remain in the pitcher?",
+   "answer": "8",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-22",
+   "question": "A store receives two hundred notebooks on Monday and sells 45 notebooks on Tuesday. How many notebooks are left?",
+   "answer": "155",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-23",
+   "question": "A child had some trading cards in a binder and received 6 more cards for a birthday. How many trading cards are in the binder now?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-24",
+   "question": "A baker had some loaves of bread on a rack and sold 9 loaves before lunch. How many loaves of bread are left on the rack?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-25",
+   "question": "A gardener had a few tomato plants in a bed and planted 5 more seedlings this morning. How many tomato plants are in the bed now?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-26",
+   "question": "A shelf held several mystery novels, and a librarian placed 12 more novels on the shelf. How many mystery novels are on the shelf now?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-27",
+   "question": "A jar contained a number of buttons, and a tailor dropped 8 more buttons into the jar. How many buttons are in the jar now?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-28",
+   "question": "A bus carried an unknown number of passengers when 7 passengers got off at the station. How many passengers remained on the bus?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-29",
+   "question": "A shopper put 4 more oranges into a grocery bag at the fruit stand. How many oranges are in the bag now?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-30",
+   "question": "During recess, 6 students walked out of the gym to the playground. How many students are inside the gym now?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-31",
+   "question": "A hiker packed some granola bars, ate 2 bars on the trail, and bought 3 more at a camp store. How many granola bars does the hiker have now?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-32",
+   "question": "A student started with no stickers in a notebook, earned 8 stickers in math class, and gave 3 away to a classmate. How many stickers are in the notebook now?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-33",
+   "question": "A chef takes an empty jar and pours 14 olives into it, then eats 4 of the olives. How many olives are in the jar now?",
+   "answer": "10",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-34",
+   "question": "A wallet had nothing inside it at breakfast, and a worker put 25 dollars in it before spending 9 dollars on lunch. How many dollars are in the wallet now?",
+   "answer": "16",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-35",
+   "question": "A shipping box started with no mugs inside. A packer placed 6 mugs in the box and later added 6 more. How many mugs are in the box now?",
+   "answer": "12",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-36",
+   "question": "A boy had some marbles in his pocket, found 5 marbles on the sidewalk, and then lost 5 marbles through a hole. How many more marbles does he have now than at the start?",
+   "answer": "0",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-37",
+   "question": "A cyclist had several water bottles at home, bought 7 new bottles, and gave 2 bottles to a teammate. How many more water bottles does the cyclist have now than at the start?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-38",
+   "question": "A squirrel buried a number of acorns, dug up and ate 9 acorns in winter, and later hid 4 new acorns. How many fewer acorns are buried now than at the start?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-39",
+   "question": "A player had some tokens in a pouch, won 5 tokens in the morning, and lost 5 tokens in the afternoon. How many tokens are in the pouch now?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini數詞",
+   "id": "g9-40",
+   "question": "The red bucket holds 10 liters of water, and the blue bucket holds some water. If 3 liters are poured out of the red bucket, how many liters of water are in both buckets combined?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-01",
+   "question": "Maya has 10 stickers. Eli has 4 stickers. Eli takes 3 stickers. How many more stickers does Maya have than Eli?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-02",
+   "question": "Mia has 8 cookies. Ethan has 5 cookies. Ethan takes 2 cookies with him to school. How many cookies does Ethan have in total?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-03",
+   "question": "We have 10 candies in a bowl for the twins. Leo has 3 candies. Leo takes 4 candies. How many candies do the twins have left?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-04",
+   "question": "Maya's brother's box holds 9 pens. Maya has 2 pens. Maya takes 4 pens. How many pens are in Maya's brother's box now?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-05",
+   "question": "Nora has 8 red apples. Ben has 3 apples. Ben takes 2 apples. How many apples do Nora and Ben have in total?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-06",
+   "question": "Chloe has 7 crayons. Dan has 3 crayons. Dan takes 2 crayons. How many crayons does Dan have now?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-07",
+   "question": "Elena has 15 dollars in the bank. She takes 6 dollars from the bank to buy lunch. How many dollars does Elena have in the bank now?",
+   "answer": "9",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-08",
+   "question": "Leo has 10 batteries at home. He takes 4 batteries from home for a camping trip. How many batteries does Leo have left at home?",
+   "answer": "6",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-09",
+   "question": "Sam owns a bakery called Sam's and keeps 12 pies there. Maya takes 5 pies from Sam's. How many pies does Sam have left?",
+   "answer": "7",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-10",
+   "question": "Rosa has 10 books at home. She takes 4 books from home to school, and later brings 2 of them back home. How many books does Rosa have at home now?",
+   "answer": "8",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-11",
+   "question": "Tom has 8 quarters in his piggy bank. He takes 3 quarters from the bank to buy a toy. How many quarters are left in his piggy bank?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-12",
+   "question": "Nina has 14 dollars in her wallet. Paul takes 5 dollars from the bank. How many dollars does Nina have in her wallet?",
+   "answer": "14",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-13",
+   "question": "`the garden shed` / `the shed` / `his shed`）*：Omar has 4 rakes on his porch and 10 rakes in the garden shed. He takes 2 rakes from the shed. How many rakes are in his shed now?",
+   "answer": "8",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-14",
+   "question": "`a box inside a closet`）*：There are 10 shirts in a closet, including 6 shirts inside a box in the closet. Mia takes 2 shirts out of the box. How many shirts are in the closet now?",
+   "answer": "8",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-15",
+   "question": "The stockroom holds 15 boxes of paper. Carl has 4 boxes at his desk. Carl takes 3 boxes, on Wednesday morning, out of the stockroom. How many boxes are in the stockroom now?",
+   "answer": "12",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-16",
+   "question": "A crate holds 8 melons. Leo has 3 melons in his cart. Leo takes 5 melons out of the crate, then puts 2 melons back in it. How many melons are in the crate now?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-17",
+   "question": "Maya's brother has 11 coins, all kept in Maya's brother's box. He takes 4 coins out of the box. How many coins are in Maya's brother's box now?",
+   "answer": "7",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-18",
+   "question": "Ken has 10 pens in his backpack. There are 14 pens in the stockroom. Ken takes 4 pens from the stockroom. How many pens are in the stockroom now?",
+   "answer": "10",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-19",
+   "question": "Eva keeps 12 loaves of bread in the store's display case. The store also has 8 loaves of its own in the back. The store sold 5 loaves. How many loaves are in the display case?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-20",
+   "question": "There are 12 cookies in a jar and 8 cookies on a tray. The class ate 5 cookies. How many cookies are on the tray now?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-21",
+   "question": "Mia has 10 dollars. She splits 6 dollars evenly with her friend. How many dollars does Mia have left?",
+   "answer": "7",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-22",
+   "question": "A tank holds 20 gallons of water, and a barrel holds 5 gallons of water. A pump drains 4 gallons from the tank into the barrel. How many gallons are in the barrel now?",
+   "answer": "9",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-23",
+   "question": "Sara has 8 bottles of juice. Tom spills 3 bottles of Sara's juice. How many bottles of juice does Sara have left?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-24",
+   "question": "A vat holds 18 liters of oil. A pump drains 5 liters from the vat. How many liters of oil remain in the vat?",
+   "answer": "13",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-25",
+   "question": "Ben has 9 books. Chris has 4 books. Ben lends 3 books to him. How many books does Ben have left?",
+   "answer": "6",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-26",
+   "question": "Leo has 10 tickets. His coach has 2 tickets. Leo gives 4 tickets to him. How many tickets does his coach have now?",
+   "answer": "6",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-27",
+   "question": "Mia has 8 pears. Tom has 4 pears. Tom takes her 3 pears. How many pears does Mia have left?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-28",
+   "question": "Amy has 10 dollars, and Beth has 6 dollars. Beth gives 2 dollars to Amy. Then she spends 3 dollars. How many dollars does Amy have now?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-29",
+   "question": "Maya and Leo have 8 stickers. Sara has 5 stickers, and Ben has 4 stickers. They sell 2 stickers, and Ben gives 3 stickers to her. How many stickers does Sara have?",
+   "answer": null,
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini場所",
+   "id": "1209-214748-30",
+   "question": "Leo has 9 stickers. Max has 5 stickers. Maya has 4 stickers. Leo gives 3 stickers to her. How many stickers does Maya have now?",
+   "answer": "7",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-01",
+   "question": "Mia had 5 red apples. She bought 3 green and 2 pears. How many apples does Mia have now?",
+   "answer": "8",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-02",
+   "question": "Leo packed 4 small boxes, 2 large, and 3 bags for moving. How many boxes did Leo pack?",
+   "answer": "6",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-03",
+   "question": "At a bakery, Sam bought 5 vanilla cupcakes. He also bought 2, and 3 chocolate pies. How many cupcakes does Sam have?",
+   "answer": "7",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-04",
+   "question": "Ella picked 6 red apples and 2 green pears, then picked 3 more from the apple tree. How many apples did Ella pick in all?",
+   "answer": "9",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-05",
+   "question": "5 boys gave 4 apples to Tom, 2 were wearing red shirts. How many boys were wearing red shirts?",
+   "answer": "2",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-06",
+   "question": "Mia packed 8 cookies into 2 boxes, and gave 3 to Ben. How many cookies are left?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-07",
+   "question": "Noah sent 10 postcards to 2 cousins. He mailed 4 more on Monday. How many postcards did Noah send in all?",
+   "answer": "14",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-08",
+   "question": "Emma has 6 pens. She later bought five stickers. She gave 2 to Leo. How many stickers does Emma have left?",
+   "answer": "3",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-09",
+   "question": "Liam bought 12 cookies in 3 boxes. At the party, he ate 4 from the tray and gave 3 to Mia. How many cookies does Liam have left?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-10",
+   "question": "Maya baked 6 vanilla cupcakes and 4 chocolate. She gave 2 to her friend. How many cupcakes does Maya have left?",
+   "answer": "8",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-11",
+   "question": "A family bought 2 adult tickets and 3 child. Later they bought 1 more. How many tickets did they buy in all?",
+   "answer": "6",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-12",
+   "question": "Ava bought 4 apples and 1 orange. She ate 2. How many apples does Ava have left?",
+   "answer": "2",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-13",
+   "question": "A cafe sold 5 salads and 1 special. Later it sold 2 more. How many salads were sold?",
+   "answer": "7",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-14",
+   "question": "Ben has 6 red apples and 4 blue cups. He gave 2 red ones and 1 green to Sam. How many apples does Ben have left?",
+   "answer": "3",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-15",
+   "question": "Zoe has 7 apples and 3 oranges, while Max has the same number of apples and buys 2 more. How many apples does Max have now?",
+   "answer": "9",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-16",
+   "question": "Tom has 4 apples in 2 baskets, and Sam has 3 more than twice as many as Tom. How many apples does Sam have?",
+   "answer": "11",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-17",
+   "question": "Liam has 4 vanilla cakes and 3 chocolate pies. Mia has 2 more than twice as many chocolate cakes as vanilla cakes. How many chocolate cakes does Mia have?",
+   "answer": "10",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-18",
+   "question": "Noah had 5 apples. He spent $3 and 2 more for a snack. How many dollars did Noah spend?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-19",
+   "question": "Mia bought 4 mugs for 3 dollars and tipped 2 more. How many dollars did Mia pay in all?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-20",
+   "question": "Lily is 5 feet tall. Her brother is 4 and 6 inches tall. How many inches tall is her brother?",
+   "answer": "54",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-21",
+   "question": "A rope is 4 meters long, and a stick is 50 centimeters long. Mia cut 2 from the rope. How many meters of rope are left?",
+   "answer": "2",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-22",
+   "question": "Tara picked 9 apples and bought 4 baskets. She ate 3. How many does she have left?",
+   "answer": "6",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-23",
+   "question": "Owen bought 6 cupcakes in 2 boxes. He ate 1. How many does he have left?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-24",
+   "question": "Maya had 10 apples. After she picked 8 pears, how many pears did she have? She then ate 3. How many does she have left?",
+   "answer": "5",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "Gemini補物",
+   "id": "1209-184500-25",
+   "question": "Dan had 8 cookies and 3 bags. He packed the cookies into the bags. If he eats 2, find how many he has left.",
+   "answer": "6",
+   "note": null,
+   "family": null
+  },
+  {
+   "group": "換問句",
+   "id": "Q01-1",
+   "question": "John has 9 apples. Mary has 4 apples. John gives 2 apples to Mary. How many apples does John have now?",
+   "answer": "7",
+   "note": null,
+   "family": "Q01"
+  },
+  {
+   "group": "換問句",
+   "id": "Q01-2",
+   "question": "John has 9 apples. Mary has 4 apples. John gives 2 apples to Mary. How many apples does Mary have now?",
+   "answer": "6",
+   "note": null,
+   "family": "Q01"
+  },
+  {
+   "group": "換問句",
+   "id": "Q02-1",
+   "question": "Tom had some marbles. He found 5 more marbles. How many marbles does Tom have now?",
+   "answer": null,
+   "note": null,
+   "family": "Q02"
+  },
+  {
+   "group": "換問句",
+   "id": "Q02-2",
+   "question": "Tom had some marbles. He found 5 more marbles. How many marbles did Tom find?",
+   "answer": "5",
+   "note": null,
+   "family": "Q02"
+  },
+  {
+   "group": "換問句",
+   "id": "Q03-1",
+   "question": "Lisa has 12 pencils. She lost some pencils. Now she has 7 pencils. How many pencils does Lisa have now?",
+   "answer": "7",
+   "note": null,
+   "family": "Q03"
+  },
+  {
+   "group": "換問句",
+   "id": "Q03-2",
+   "question": "Lisa has 12 pencils. She lost some pencils. Now she has 7 pencils. How many pencils did Lisa lose?",
+   "answer": "5",
+   "note": null,
+   "family": "Q03"
+  },
+  {
+   "group": "換問句",
+   "id": "Q04-1",
+   "question": "Ana had 12 stickers. She gave Ben 5 stickers. She then gave Ben 5 more stickers. How many stickers does Ana have now?",
+   "answer": "2",
+   "note": null,
+   "family": "Q04"
+  },
+  {
+   "group": "換問句",
+   "id": "Q04-2",
+   "question": "Ana had 12 stickers. She gave Ben 5 stickers. She then gave Ben 5 more stickers. How many stickers did Ana give Ben in total?",
+   "answer": "10",
+   "note": null,
+   "family": "Q04"
+  },
+  {
+   "group": "換問句",
+   "id": "Q05-1",
+   "question": "Mia has 4 apples. Mia has 4 pears. She buys 3 more apples. How many apples does Mia have now?",
+   "answer": "7",
+   "note": null,
+   "family": "Q05"
+  },
+  {
+   "group": "換問句",
+   "id": "Q05-2",
+   "question": "Mia has 4 apples. Mia has 4 pears. She buys 3 more apples. How many pears does Mia have now?",
+   "answer": "4",
+   "note": null,
+   "family": "Q05"
+  },
+  {
+   "group": "換問句",
+   "id": "Q06-1",
+   "question": "Nora has 60 coins. She gives away 18 coins. She receives 7 more coins. How many coins does Nora have now?",
+   "answer": "49",
+   "note": null,
+   "family": "Q06"
+  },
+  {
+   "group": "換問句",
+   "id": "Q06-2",
+   "question": "Nora has 60 coins. She gives away 18 coins. She receives 7 more coins. How many coins did Nora give away?",
+   "answer": "18",
+   "note": null,
+   "family": "Q06"
+  },
+  {
+   "group": "換問句",
+   "id": "Q07-1",
+   "question": "A box contains 10 pens. A drawer contains 10 pens. Ava removes 3 pens from the box. How many pens are in the box now?",
+   "answer": "7",
+   "note": null,
+   "family": "Q07"
+  },
+  {
+   "group": "換問句",
+   "id": "Q07-2",
+   "question": "A box contains 10 pens. A drawer contains 10 pens. Ava removes 3 pens from the box. How many pens are in the drawer now?",
+   "answer": "10",
+   "note": null,
+   "family": "Q07"
+  },
+  {
+   "group": "換問句",
+   "id": "Q08-1",
+   "question": "Emma has 50 dollars. She decides not to buy a book for 20 dollars. She receives 10 dollars. How much money does Emma have now?",
+   "answer": "60",
+   "note": null,
+   "family": "Q08"
+  },
+  {
+   "group": "換問句",
+   "id": "Q08-2",
+   "question": "Emma has 50 dollars. She decides not to buy a book for 20 dollars. She receives 10 dollars. How much money did Emma receive?",
+   "answer": "10",
+   "note": null,
+   "family": "Q08"
+  },
+  {
+   "group": "換問句",
+   "id": "Q09-1",
+   "question": "Dan has 15 red balls and 10 blue balls. He gives away 5 balls of unknown colors. How many red balls does Dan have now?",
+   "answer": null,
+   "note": null,
+   "family": "Q09"
+  },
+  {
+   "group": "換問句",
+   "id": "Q09-2",
+   "question": "Dan has 15 red balls and 10 blue balls. He gives away 5 balls of unknown colors. How many balls does Dan have now?",
+   "answer": "20",
+   "note": null,
+   "family": "Q09"
+  },
+  {
+   "group": "換問句",
+   "id": "Q10-1",
+   "question": "A tank contains 100 liters of water. Water flows out at 3 liters per minute for 5 minutes. How much water leaves the tank?",
+   "answer": "15",
+   "note": null,
+   "family": "Q10"
+  },
+  {
+   "group": "換問句",
+   "id": "Q10-2",
+   "question": "A tank contains 100 liters of water. Water flows out at 3 liters per minute for 5 minutes. How much water remains in the tank?",
+   "answer": "85",
+   "note": null,
+   "family": "Q10"
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A01",
+   "question": "Nora had 84 photos on her tablet. She deleted thirty-one of them because they were blurry, and then took 15 new photos. How many photos are on her tablet now?",
+   "answer": "68",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A02",
+   "question": "Owen had forty-three files in his work folder before he removed 18 old files and added twenty-two new ones. How many files are in Owen's folder now?",
+   "answer": "47",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A03",
+   "question": "Clara baked twenty-five blueberry muffins in the morning and a dozen chocolate muffins in the afternoon. She sold 19 muffins at the school fair. How many muffins did Clara have left?",
+   "answer": "18",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A04",
+   "question": "A bakery started the day with two dozen bagels on the rack. A customer bought 9 bagels, and the baker later brought out thirty-six more bagels. How many bagels are on the rack now?",
+   "answer": "51",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A05",
+   "question": "The library had one hundred and five comic books on Monday. During the week, visitors borrowed twenty-eight comic books, and the librarian added 14 new comic books to the shelf. How many comic books are on the shelf at the end of the week?",
+   "answer": "91",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A06",
+   "question": "Marcus collected sixty-four pinecones during a hike. He gave away twenty-nine pinecones to his classmates and threw away seventeen broken ones. How many pinecones does Marcus still have?",
+   "answer": "18",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A07",
+   "question": "A hardware store stocked two hundred fifteen bolts in a bin, then workers used up seventy-six bolts and sold 48 bolts. How many bolts are left in the bin?",
+   "answer": "91",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A08",
+   "question": "Priya bought half a dozen lemons and fifty-four limes for a lemonade stand. She used up 17 limes and all of the lemons by noon. How many limes does Priya have remaining?",
+   "answer": "37",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A09",
+   "question": "Maya kept some trading cards in a tin box. She gave away twenty-four cards to her cousin and threw away a dozen bent cards. How many trading cards are left in Maya's tin box?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A10",
+   "question": "Julian picked ninety-two strawberries in the garden. He ate eighteen strawberries right away and packed 35 into lunchboxes. How many strawberries were left over?",
+   "answer": "39",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A11",
+   "question": "A print shop had one hundred and twelve envelopes in a drawer. An assistant used up forty-seven envelopes for morning invoices. Later, a delivery brought 60 more envelopes to the drawer. How many envelopes are in the drawer now?",
+   "answer": "125",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A12",
+   "question": "Tessa owned 75 beads before craft club started. She gave away thirty-eight beads to friends and lost four beads under the table. How many beads does Tessa have now?",
+   "answer": "33",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A13",
+   "question": "Devon made eighty-six paper cranes on Friday. On Saturday, he folded nineteen more cranes. On Sunday, he donated 40 cranes to a hospital and gave eleven to his aunt. How many paper cranes does Devon have left?",
+   "answer": "54",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A14",
+   "question": "A florist started with three hundred and forty roses in the cooler. She sold seventy-nine roses in the morning and threw away 26 wilted roses at closing time. How many roses stayed in the cooler?",
+   "answer": "235",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-A15",
+   "question": "Liam printed one hundred and eight flyers for the science club. He handed out sixty-five flyers at the gate and gave some more to teachers in the hallway. How many flyers does Liam still have?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B01",
+   "question": "There are 4 red boxes and 3 blue boxes on a desk. Each box holds 6 marbles. How many marbles are in the boxes altogether?",
+   "answer": "42",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B02",
+   "question": "Kendra packed 2 small bags and 5 large bags for a picnic. Every bag holds 3 apples. How many apples did Kendra pack in the bags?",
+   "answer": "21",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B03",
+   "question": "There are 5 oak crates and 4 pine crates in a barn. Each oak crate holds 6 melons, and each pine crate holds 2 melons. How many melons are in all the crates?",
+   "answer": "38",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B04",
+   "question": "Mateo filled 6 glass bottles with 4 liters of water each. He also filled 3 plastic bottles with 2 liters of water each. How many liters of water are in all the bottles?",
+   "answer": "30",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B05",
+   "question": "A chef placed 3 round trays and 5 square trays on a cart. Every tray holds 8 rolls. Then servers removed 7 rolls from one square tray. How many rolls remain on the trays?",
+   "answer": "57",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B06",
+   "question": "Sofia bought 4 green folders and 6 yellow folders. Each folder has 9 worksheets inside. She threw away 8 worksheets from the yellow folders. How many worksheets are left in the folders?",
+   "answer": "82",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B07",
+   "question": "There are 7 tall jars and 2 short jars on a shelf. Every tall jar holds 5 buttons, and every short jar holds 9 buttons. How many buttons are in the jars in total?",
+   "answer": "53",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B08",
+   "question": "There are 4 copper buckets and 5 tin buckets in the shed. Each copper bucket holds 8 nails. How many nails are in all the buckets in the shed?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B09",
+   "question": "A teacher stacked 3 thin binders and 4 thick binders on a table. Every binder holds 10 flashcards, and then she added 6 extra flashcards to one binder. How many flashcards are in the binders now?",
+   "answer": "76",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B10",
+   "question": "Victor loaded 5 cardboard cartons and 3 wooden cartons onto a truck. Each carton holds 7 mugs. At the first stop, he sold 11 mugs from the cartons. How many mugs are still in the cartons?",
+   "answer": "45",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B11",
+   "question": "There are 6 black cases and 2 white cases in a studio. Each black case holds 5 flutes, while each white case holds 4 flutes. After a concert, 3 flutes were removed from a black case. How many flutes remain in the cases?",
+   "answer": "35",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B12",
+   "question": "Hana set out 4 clay pots, 3 metal pots, and 2 ceramic pots on the patio; every pot holds 4 ferns. How many ferns are in all the pots?",
+   "answer": "36",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B13",
+   "question": "A librarian filled 8 blue bins and 4 orange bins with books. Each blue bin holds 9 books, and each orange bin holds 6 books. Then students borrowed 10 books from the bins. How many books remain in the bins?",
+   "answer": "86",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B14",
+   "question": "There are 9 front lockers and 5 back lockers in the gym; each locker holds 4 towels. A coach used up 12 towels from the lockers after practice. How many towels are left in the lockers?",
+   "answer": "44",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini數詞容器",
+   "id": "g11-B15",
+   "question": "A baker packed 3 large tins and 4 small tins for a bake sale. Every small tin holds 8 cookies. After the baker sold 5 cookies from one small tin, how many cookies remain in all the tins?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-01",
+   "question": "There are 14 marbles in the glass jar and 9 marbles in the tin box. Mia puts 6 more marbles into the glass jar. How many marbles are in the glass jar now?",
+   "answer": "20",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-02",
+   "question": "The top shelf holds 18 storybooks and the bottom shelf holds 11 storybooks. Leo takes out 5 storybooks from the top shelf to read. How many storybooks are left on the top shelf?",
+   "answer": "13",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-03",
+   "question": "A wooden crate has 24 apples and a plastic bin has 15 apples. Workers load 12 more apples into the plastic bin. How many apples are in the plastic bin now?",
+   "answer": "27",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-04",
+   "question": "There are 30 chairs in Room A and 22 chairs in Room B. The janitor removes 8 chairs from Room B for repairs. How many chairs remain in Room B?",
+   "answer": "14",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-05",
+   "question": "A tall pitcher holds 16 ounces of water and a wide bowl holds 10 ounces of water. Nora pours 7 more ounces of water into the wide bowl. Then she pours 4 more ounces of water into the tall pitcher. How many ounces of water are in the wide bowl now?",
+   "answer": "17",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-06",
+   "question": "There are 25 blankets stored in the hall closet and 13 blankets in the attic trunk. Ben stores 9 more blankets in the hall closet. Later, his sister takes out 4 blankets from the hall closet. How many blankets are in the hall closet now?",
+   "answer": "30",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-07",
+   "question": "A delivery van starts with 42 boxes in its cargo bay. At the first stop, the driver unloads 17 boxes from the cargo bay. At the second stop, the driver unloads 9 more boxes from the cargo bay. How many boxes are still in the cargo bay?",
+   "answer": "16",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-08",
+   "question": "There are 19 spoons in the left drawer and 12 spoons in the right drawer. Dad places 8 clean spoons into the right drawer. Then Mom places 5 more clean spoons into the left drawer. How many spoons are in the left drawer now?",
+   "answer": "24",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-09",
+   "question": "The kitchen pantry holds 28 cans of soup and the basement shelf holds 14 cans of soup. Emma takes 6 cans of soup out of the kitchen pantry for dinner. How many cans of soup are on the basement shelf?",
+   "answer": "14",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-10",
+   "question": "There are 8 paintbrushes in the red cup and 15 paintbrushes in the green cup. Ava puts 4 new paintbrushes into the red cup and takes 3 paintbrushes out of the green cup. How many paintbrushes are in the green cup now?",
+   "answer": "12",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-11",
+   "question": "There are 20 stickers in the yellow folder and 9 stickers in the purple folder. Sam moves 6 stickers from the yellow folder to the purple folder. How many stickers are in the purple folder now?",
+   "answer": "15",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-12",
+   "question": "The east room has 32 folding chairs and the west room has 18 folding chairs. Helpers transfer 11 folding chairs from the east room into the west room. How many folding chairs are in the east room now?",
+   "answer": "21",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-13",
+   "question": "Jar A holds 15 ounces of juice and Jar B holds 22 ounces of juice. Maya pours 7 ounces of juice from Jar B into Jar A. How many ounces of juice are in Jar A now?",
+   "answer": "22",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-14",
+   "question": "There are 17 muffins on the silver tray and 13 muffins on the white plate. The baker moves 5 muffins from the silver tray onto the white plate. How many muffins are on the silver tray and the white plate altogether?",
+   "answer": "30",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-15",
+   "question": "A wooden basket contains 26 lemons and a mesh bag contains 14 lemons. Eli takes 8 lemons out of the wooden basket and puts them into the mesh bag. How many lemons are in the mesh bag now?",
+   "answer": "22",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-16",
+   "question": "The upper rack holds 24 mugs and the lower rack holds 16 mugs. Noah moves 9 mugs from the upper rack to the lower rack. Then he puts 5 more mugs from the dishwasher onto the lower rack. How many mugs are on the lower rack now?",
+   "answer": "30",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-17",
+   "question": "There are 28 toy cars in the big bin and 12 toy cars in the small bin. Chloe transfers 10 toy cars from the big bin to the small bin. Later, she transfers 4 toy cars from the small bin back to the big bin. How many toy cars are in the big bin now?",
+   "answer": "22",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-18",
+   "question": "Room 1 has 19 textbooks and Room 2 has 25 textbooks. The teacher moves 6 textbooks from Room 2 into Room 1. How many textbooks are in Room 1 and Room 2 in total?",
+   "answer": "44",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-19",
+   "question": "There are 16 pencils in the desk drawer, 11 pencils in the pencil case, and 24 pencils in the supply cabinet. Tara puts 5 more pencils into the desk drawer. How many pencils are in the desk drawer now?",
+   "answer": "21",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-20",
+   "question": "The garage shelf holds 19 paint cans, the shed holds 12 paint cans, and the porch box holds 7 paint cans. Owen moves 4 paint cans from the shed into the garage shelf. How many paint cans are in the porch box?",
+   "answer": "7",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-21",
+   "question": "There are 22 cookies in the glass jar and 15 cookies on the blue plate. Meanwhile, 18 cookies are cooling on the wire rack. Grace takes 6 cookies out of the glass jar and puts them on the blue plate. How many cookies are on the blue plate now?",
+   "answer": "21",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-22",
+   "question": "A storage room contains 35 cardboard boxes, an office holds 14 cardboard boxes, and a hallway closet holds 9 cardboard boxes. Workers unload 12 cardboard boxes from a truck into the office. Then they move 5 cardboard boxes from the storage room to the hallway closet. How many cardboard boxes are in the office now?",
+   "answer": "26",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-23",
+   "question": "There are 18 bowls in the upper cabinet, 20 bowls in the lower cabinet, and 10 bowls on the dining table. Liam places 7 bowls from the dining table into the lower cabinet. How many bowls remain in the upper cabinet?",
+   "answer": "18",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-24",
+   "question": "The school library has 40 magazines on the display stand, 25 magazines on the wooden cart, and 15 magazines in the back room. Hannah stores 8 new magazines in the back room. She also takes 6 magazines off the display stand. How many magazines are on the display stand now?",
+   "answer": "34",
+   "note": "",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-25",
+   "question": "There are some coins in the metal jar and 12 coins in the leather pouch. Kevin puts 5 more coins into the metal jar. How many coins are in the metal jar now?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-26",
+   "question": "There are 16 apples in the green crate. Rosa moves 7 apples from the green crate into the brown basket. How many apples are in the brown basket now?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-27",
+   "question": "There are 10 blocks in the red box and 14 blocks in the blue box. Tyler puts 6 more blocks into one of the boxes. How many blocks are in the blue box now?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-28",
+   "question": "The top shelf holds 15 mugs and the middle shelf holds 9 mugs. Priya moves 4 mugs from the counter to either the top shelf or the middle shelf. How many mugs are on the top shelf now?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-29",
+   "question": "There are 20 candies in the round jar and 12 candies in the square jar. Zoe takes 5 candies out of one of the jars and eats them. How many candies are left in the round jar?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "Gemini場所搬移",
+   "id": "g12-30",
+   "question": "There are 8 books on the study desk and some books on the window ledge. Marco moves all the books from the window ledge onto the study desk. How many books are on the study desk now?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-01",
+   "question": "Maya packed 4 red apples and 3 yellow bananas for a picnic. Her brother added 5 sweet oranges to the basket. How many pieces of fruit did they pack in all?",
+   "answer": "12",
+   "note": "numeric",
+   "family": null,
+   "kind": "clean",
+   "source_answer": 12
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-02",
+   "question": "Leo keeps 6 action figures and 4 teddy bears on his shelf. For his birthday, his aunt gave him 3 yo-yos. How many toys does Leo have now?",
+   "answer": "13",
+   "note": "numeric",
+   "family": null,
+   "kind": "clean",
+   "source_answer": 13
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-03",
+   "question": "Uncle Sam sees 8 cows and 11 sheep in the meadow. Near the barn, he sees 2 donkeys. How many animals does Uncle Sam see in all?",
+   "answer": "21",
+   "note": "numeric",
+   "family": null,
+   "kind": "clean",
+   "source_answer": 21
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-04",
+   "question": "There are 9 school buses and 7 delivery trucks parked in the lot. Next to them are 4 police cars. How many vehicles are in the lot?",
+   "answer": "20",
+   "note": "numeric",
+   "family": null,
+   "kind": "clean",
+   "source_answer": 20
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-05",
+   "question": "Nora empties her pocket onto the table. She finds 7 pennies, 5 nickels, and 4 dimes. How many coins did Nora find?",
+   "answer": "16",
+   "note": "numeric",
+   "family": null,
+   "kind": "clean",
+   "source_answer": 16
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-06",
+   "question": "At home, Mia keeps 3 goldfish in a bowl and 2 parakeets in a cage. She also has 1 playful puppy. How many pets does Mia have?",
+   "answer": "6",
+   "note": "numeric",
+   "family": null,
+   "kind": "clean",
+   "source_answer": 6
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-07",
+   "question": "For the class party, Coach Lin brought 14 bottles of apple juice and 10 cartons of milk. He also brought 6 bottles of lemonade. How many drinks did Coach Lin bring?",
+   "answer": "30",
+   "note": "numeric",
+   "family": null,
+   "kind": "clean",
+   "source_answer": 30
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-08",
+   "question": "Sofia put 9 red roses and 6 yellow daisies into a glass vase. Then she added 5 purple tulips to the vase. How many flowers are in the vase?",
+   "answer": "20",
+   "note": "numeric",
+   "family": null,
+   "kind": "clean",
+   "source_answer": 20
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-09",
+   "question": "In the park, Ben saw 8 pigeons on the path and 5 sparrows on the fence. He also spotted 3 crows in an oak tree. How many birds did Ben see in all?",
+   "answer": "16",
+   "note": "numeric",
+   "family": null,
+   "kind": "clean",
+   "source_answer": 16
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-10",
+   "question": "Elena found 12 ladybugs on a leaf and 7 butterflies near the bushes. She also saw 4 bumblebees on a sunflower. How many insects did Elena see?",
+   "answer": "23",
+   "note": "numeric",
+   "family": null,
+   "kind": "clean",
+   "source_answer": 23
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-11",
+   "question": "Dad put 5 bananas, 4 pears, and 6 carrots into his grocery bag. He also added 3 potatoes for dinner. How many pieces of fruit are in the bag?",
+   "answer": "9",
+   "note": "numeric",
+   "family": null,
+   "kind": "partial",
+   "source_answer": 9
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-12",
+   "question": "Tim packed a box with 4 toy trucks, 5 dolls, and 3 pairs of socks. He also put 2 winter hats inside. How many toys are in the box?",
+   "answer": "9",
+   "note": "numeric",
+   "family": null,
+   "kind": "partial",
+   "source_answer": 9
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-13",
+   "question": "For the hike, Clara packed 4 bottles of water and 2 cans of iced tea. She also packed 6 cheese sandwiches and 8 oatmeal cookies. How many drinks did Clara pack?",
+   "answer": "6",
+   "note": "numeric",
+   "family": null,
+   "kind": "partial",
+   "source_answer": 6
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-14",
+   "question": "Owen opened his piggy bank and counted 8 quarters, 6 dimes, and 5 one-dollar bills. He also found 3 five-dollar bills at the bottom. How many coins were in his piggy bank?",
+   "answer": "14",
+   "note": "numeric",
+   "family": null,
+   "kind": "partial",
+   "source_answer": 14
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-15",
+   "question": "At the rest stop, there were 5 minivans, 3 motorcycles, and 12 orange traffic cones. There were also 4 stone picnic tables near the building. How many vehicles were at the rest stop?",
+   "answer": "8",
+   "note": "numeric",
+   "family": null,
+   "kind": "partial",
+   "source_answer": 8
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-16",
+   "question": "From her window, Hana saw 6 robins and 4 blue jays on the grass. She also saw 5 gray squirrels and 2 brown rabbits near the fence. How many birds did Hana see?",
+   "answer": "10",
+   "note": "numeric",
+   "family": null,
+   "kind": "partial",
+   "source_answer": 10
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-17",
+   "question": "At the market, Liam bought 7 carrots, 5 potatoes, and 4 red apples. He also bought 6 sweet peaches for dessert. How many vegetables did Liam buy?",
+   "answer": "12",
+   "note": "numeric",
+   "family": null,
+   "kind": "partial",
+   "source_answer": 12
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-18",
+   "question": "In the pet shop window, Zoe saw 4 kittens, 3 puppies, and 5 colorful balloons. She also saw 2 shiny food bowls next to them. How many animals did Zoe see?",
+   "answer": "7",
+   "note": "numeric",
+   "family": null,
+   "kind": "partial",
+   "source_answer": 7
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-19",
+   "question": "At the animal shelter, there are 15 animals in the main room. Of those animals, 6 are dogs, and 4 of the dogs are brown. How many animals are in the main room?",
+   "answer": "15",
+   "note": "numeric",
+   "family": null,
+   "kind": "nested",
+   "source_answer": 15
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-20",
+   "question": "Emma has 10 pieces of fruit in a bowl, and 4 of them are green apples. She also has 3 yellow bananas on the counter. How many pieces of fruit does Emma have in all?",
+   "answer": "13",
+   "note": "numeric",
+   "family": null,
+   "kind": "nested",
+   "source_answer": 13
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-21",
+   "question": "In the parking lot, there are 9 cars and 4 motorcycles. Among the cars, 3 are electric cars. How many vehicles are in the parking lot?",
+   "answer": "13",
+   "note": "numeric",
+   "family": null,
+   "kind": "nested",
+   "source_answer": 13
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-22",
+   "question": "Sam's toy chest holds 14 toys, including 5 action figures and 4 stuffed bears. Sam also keeps 2 toy airplanes on his desk. How many toys does Sam have in all?",
+   "answer": "16",
+   "note": "numeric",
+   "family": null,
+   "kind": "nested",
+   "source_answer": 16
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-23",
+   "question": "Jada has 18 coins in her jar, and 7 of them are pennies. She drops 4 more nickels into the jar. How many coins are in Jada's jar now?",
+   "answer": "22",
+   "note": "numeric",
+   "family": null,
+   "kind": "nested",
+   "source_answer": 22
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-24",
+   "question": "A florist arranged 16 flowers in a basket, including 7 roses. Three of the roses were pink. She then added 2 lilies to the basket. How many flowers are in the basket now?",
+   "answer": "18",
+   "note": "numeric",
+   "family": null,
+   "kind": "nested",
+   "source_answer": 18
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-25",
+   "question": "Lily has 8 dolls and some toy cars in her room. She also has 3 teddy bears on her bed. How many toys does Lily have in all?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE"
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-26",
+   "question": "A pet store has 9 puppies and 6 kittens in cages. Some of the puppies were sold before noon, and no new pets arrived. How many pets are left in the store?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE"
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-27",
+   "question": "On a table, there are 6 red toys and 5 toy cars. Some of the toy cars are red. How many toys are on the table?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE"
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-28",
+   "question": "Outside the library, there are 4 cars, 2 motorcycles, and 5 bicycles parked near the curb. How many vehicles are parked outside the library?",
+   "answer": null,
+   "note": "爭議",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE"
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-29",
+   "question": "Leo has 5 toy cars and 3 action figures in his bin. He also has 4 coloring books in the same bin. How many toys are in Leo's bin?",
+   "answer": null,
+   "note": "爭議",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE"
+  },
+  {
+   "group": "Gemini上位總稱",
+   "id": "g13-30",
+   "question": "In the park, Mia saw 7 brown animals and 5 dogs. She noticed that some of the dogs were brown, so they were in both counts. How many animals did Mia see in the park?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-01",
+   "question": "Maya collected 14 seashells on the beach. Her brother Liam collected 3 more seashells than Maya. How many seashells did Liam collect?",
+   "answer": "17",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 17,
+   "source_reason": "forward '3 more than' addition"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-02",
+   "question": "A bakery baked 25 blueberry muffins on Monday morning. On Tuesday morning, the bakery baked 3 fewer blueberry muffins than on Monday. How many blueberry muffins did the bakery bake on Tuesday?",
+   "answer": "22",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 22,
+   "source_reason": "forward '3 fewer than' subtraction"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-03",
+   "question": "Noah read 9 comic books during winter break. His cousin Priya read twice as many comic books as Noah. How many comic books did Priya read?",
+   "answer": "18",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 18,
+   "source_reason": "forward 'twice as many as' multiplication"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-04",
+   "question": "Elena planted 28 tulip bulbs in her backyard garden. Her neighbor Marcus planted half as many tulip bulbs as Elena. How many tulip bulbs did Marcus plant?",
+   "answer": "14",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 14,
+   "source_reason": "forward 'half as many as' division"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-05",
+   "question": "A small fish tank holds 6 goldfish. A large tank at the pet store holds 3 times as many goldfish as the small tank. How many goldfish does the large tank hold?",
+   "answer": "18",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 18,
+   "source_reason": "forward '3 times as many' multiplication"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-06",
+   "question": "Owen scored 23 points in the first basketball game. His score in the second game is 5 less than his score in the first game. How many points did Owen score in the second game?",
+   "answer": "18",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 18,
+   "source_reason": "forward 'is 5 less than' subtraction"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-07",
+   "question": "Chloe keeps 16 glass marbles in a velvet pouch. Victor has 4 more marbles than Chloe does. How many marbles does Victor have?",
+   "answer": "20",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 20,
+   "source_reason": "forward 'has 4 more ... than ... does' ellipsis"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-08",
+   "question": "Hannah is 11 years old today. Her cousin Daniel is 6 years older than Hannah. How old is Daniel?",
+   "answer": "17",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 17,
+   "source_reason": "forward 'older than' age addition"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-09",
+   "question": "Grandpa Arthur is 74 years old. His sister Clara is 8 years younger than Arthur. How old is Clara?",
+   "answer": "66",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 66,
+   "source_reason": "forward 'younger than' age subtraction"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-10",
+   "question": "A sunflower in Hazel's yard is 115 centimeters tall. A rosebush next to the fence is shorter than the sunflower by 38 centimeters. How tall is the rosebush in centimeters?",
+   "answer": "77",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 77,
+   "source_reason": "forward 'shorter than ... by' subtraction"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-11",
+   "question": "A wooden bookshelf in the library is 140 centimeters tall. The metal cabinet beside it is taller than the wooden bookshelf by 25 centimeters. How tall is the metal cabinet in centimeters?",
+   "answer": "165",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 165,
+   "source_reason": "forward 'taller than ... by' addition"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-12",
+   "question": "Nadia painted 12 watercolor postcards on Saturday. On Sunday, she painted 5 more postcards than she painted on Saturday. What is the total number of postcards Nadia painted over the weekend?",
+   "answer": "29",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 29,
+   "source_reason": "forward comparison with nominalized total question"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-13",
+   "question": "A chef placed 32 strawberries into a large bowl and put some blueberries into a small bowl. The difference between the number of strawberries and the number of blueberries is 9, and there are fewer blueberries than strawberries. How many blueberries are in the small bowl?",
+   "answer": "23",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 23,
+   "source_reason": "forward 'difference between' with direction qualifier"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-14",
+   "question": "Keiko folded 8 paper cranes before lunch. After lunch, she folded 4 times as many paper cranes as she folded before lunch. What is the total number of paper cranes Keiko folded?",
+   "answer": "40",
+   "note": "numeric",
+   "family": null,
+   "kind": "forward",
+   "source_answer": 40,
+   "source_reason": "forward multiplicative comparison with nominalized total"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-15",
+   "question": "Tariq has 7 more postage stamps than Sofia. Tariq has 19 postage stamps in his album. How many postage stamps does Sofia have?",
+   "answer": "12",
+   "note": "numeric",
+   "family": null,
+   "kind": "reverse",
+   "source_answer": 12,
+   "source_reason": "reverse 'more than' requires subtraction"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-16",
+   "question": "A blue jar holds 6 fewer buttons than a red jar. There are 21 buttons inside the blue jar. How many buttons are in the red jar?",
+   "answer": "27",
+   "note": "numeric",
+   "family": null,
+   "kind": "reverse",
+   "source_answer": 27,
+   "source_reason": "reverse 'fewer than' requires addition"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-17",
+   "question": "Darius packed twice as many sandwiches as Nora for the hike. Darius packed 16 sandwiches. How many sandwiches did Nora pack?",
+   "answer": "8",
+   "note": "numeric",
+   "family": null,
+   "kind": "reverse",
+   "source_answer": 8,
+   "source_reason": "reverse 'twice as many as' requires division"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-18",
+   "question": "Grace collected half as many acorns as Benji in the woods. Grace collected 13 acorns. How many acorns did Benji collect?",
+   "answer": "26",
+   "note": "numeric",
+   "family": null,
+   "kind": "reverse",
+   "source_answer": 26,
+   "source_reason": "reverse 'half as many as' requires multiplication"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-19",
+   "question": "A green notebook has 3 times as many pages as a yellow booklet. The green notebook has 96 pages. How many pages does the yellow booklet have?",
+   "answer": "32",
+   "note": "numeric",
+   "family": null,
+   "kind": "reverse",
+   "source_answer": 32,
+   "source_reason": "reverse '3 times as many as' requires division"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-20",
+   "question": "The price of a paperback novel is 5 dollars less than the price of a hardcover dictionary. The paperback novel costs 14 dollars. How many dollars does the hardcover dictionary cost?",
+   "answer": "19",
+   "note": "numeric",
+   "family": null,
+   "kind": "reverse",
+   "source_answer": 19,
+   "source_reason": "reverse 'is 5 less than' requires addition"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-21",
+   "question": "Yuna has 4 more colored pencils than Mateo does. Right now, Yuna counts 22 colored pencils in her pencil case. How many colored pencils does Mateo have?",
+   "answer": "18",
+   "note": "numeric",
+   "family": null,
+   "kind": "reverse",
+   "source_answer": 18,
+   "source_reason": "reverse 'has 4 more ... than ... does' ellipsis"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-22",
+   "question": "Rafael is 9 years older than his cousin Nina. Rafael turns 24 years old this month. How old is Nina?",
+   "answer": "15",
+   "note": "numeric",
+   "family": null,
+   "kind": "reverse",
+   "source_answer": 15,
+   "source_reason": "reverse 'older than' requires subtraction"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-23",
+   "question": "A cedar plank is shorter than a birch plank by 17 inches. The cedar plank measures 45 inches long. How many inches long is the birch plank?",
+   "answer": "62",
+   "note": "numeric",
+   "family": null,
+   "kind": "reverse",
+   "source_answer": 62,
+   "source_reason": "reverse 'shorter than ... by' requires addition"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-24",
+   "question": "A maple tree in front of the school is taller than a dogwood tree by 12 feet. The maple tree is 35 feet tall. How tall is the dogwood tree in feet?",
+   "answer": "23",
+   "note": "numeric",
+   "family": null,
+   "kind": "reverse",
+   "source_answer": 23,
+   "source_reason": "reverse 'taller than ... by' requires subtraction"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-25",
+   "question": "Kendra baked 18 oatmeal cookies for the bake sale. Devon baked 6 more oatmeal cookies than Kendra, and Rosa baked 4 fewer oatmeal cookies than Devon. How many oatmeal cookies did Rosa bake?",
+   "answer": "20",
+   "note": "numeric",
+   "family": null,
+   "kind": "chain",
+   "source_answer": 20,
+   "source_reason": "3-person forward additive chain"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-26",
+   "question": "Samir has 9 more bottle caps than Tessa. Tessa has 5 fewer bottle caps than Vikram. If Samir has 31 bottle caps, how many bottle caps does Vikram have?",
+   "answer": "27",
+   "note": "numeric",
+   "family": null,
+   "kind": "chain",
+   "source_answer": 27,
+   "source_reason": "3-person double-reverse additive chain"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-27",
+   "question": "Hector picked 7 ripe peaches from the orchard. His sister Iris picked twice as many peaches as Hector, and their friend Julian picked 5 more peaches than Iris. How many peaches did Julian pick?",
+   "answer": "19",
+   "note": "numeric",
+   "family": null,
+   "kind": "chain",
+   "source_answer": 19,
+   "source_reason": "3-person multiplicative then additive chain"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-28",
+   "question": "Claire drew 3 times as many stars as Lucas in her sketchbook. Lucas drew 4 fewer stars than Phoebe. Claire drew 24 stars, so how many stars did Phoebe draw?",
+   "answer": "12",
+   "note": "numeric",
+   "family": null,
+   "kind": "chain",
+   "source_answer": 12,
+   "source_reason": "3-person reverse multiplicative and subtraction chain"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-29",
+   "question": "Aisha is 8 years old. Her brother Malik is twice as old as Aisha, and their cousin Zuri is 5 years younger than Malik. What is the difference between Zuri's age and Aisha's age?",
+   "answer": "3",
+   "note": "numeric",
+   "family": null,
+   "kind": "chain",
+   "source_answer": 3,
+   "source_reason": "3-person age chain with difference question"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-30",
+   "question": "Eli collected 12 pinecones on the trail. His friend Ruby collected half as many pinecones as Eli, and their classmate Omar collected 5 more pinecones than Ruby. What is the total number of pinecones the three children collected?",
+   "answer": "29",
+   "note": "numeric",
+   "family": null,
+   "kind": "chain",
+   "source_answer": 29,
+   "source_reason": "3-person chain with nominalized total question"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-31",
+   "question": "Nolan is 138 centimeters tall. Nolan is taller than his sister Gemma by 14 centimeters, and their cousin Felix is taller than Gemma by 9 centimeters. How tall is Felix in centimeters?",
+   "answer": "133",
+   "note": "numeric",
+   "family": null,
+   "kind": "chain",
+   "source_answer": 133,
+   "source_reason": "3-person height chain via unasked middle person"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-32",
+   "question": "Camila has 6 more stickers than Andre does. Andre has half as many stickers as Brianna. Brianna has 34 stickers. How many stickers does Camila have?",
+   "answer": "23",
+   "note": "numeric",
+   "family": null,
+   "kind": "chain",
+   "source_answer": 23,
+   "source_reason": "3-person reverse-order sentence chain"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-33",
+   "question": "Lydia has 8 more river stones than Jonah. Earlier that morning, Jonah packed 3 juice boxes in his backpack. How many river stones does Lydia have?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "missing reference amount with unrelated number distractor"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-34",
+   "question": "Mina picked 15 ripe cherries from the orchard tree. Her brother Theo picked more cherries than Mina did. How many cherries did Theo pick?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "'more' comparison with no numeric amount"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-35",
+   "question": "A bookstore displays 40 mystery novels on the top shelf. The bottom shelf holds fewer mystery novels than the top shelf. How many mystery novels are on the bottom shelf?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "'fewer' comparison with no numeric amount"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-36",
+   "question": "Derek solved 5 more math puzzles than Kira. Kira solved 3 fewer math puzzles than Evan. How many math puzzles did Derek solve?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "chain with two deltas and no anchor amount"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-37",
+   "question": "Bianca owns twice as many board games as Gavin does. Trevor owns 10 board games in his closet. How many board games does Bianca own?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "multiplicative comparison with missing reference"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-38",
+   "question": "Leo is 12 years old and plays soccer on Saturdays. His cousin Wyatt is older than Leo, and Wyatt has 2 soccer jerseys. How old is Wyatt?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "'older than' with no numeric age difference"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-39",
+   "question": "An oak table in the dining room is 60 inches long, and a cloth runner on top is 18 inches wide. A walnut table in the hallway is shorter than the oak table. How many inches long is the walnut table?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "'shorter than' with no numeric amount"
+  },
+  {
+   "group": "Gemini比較說法",
+   "id": "g14-40",
+   "question": "The number of red balloons at the party is 9 less than the number of blue balloons. There are also 14 yellow balloons tied to the mailbox. How many red balloons are at the party?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "'less than' comparison with missing reference"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-01",
+   "question": "Maya paints 4 wooden birdhouses per hour. She works steadily at this pace for 5 hours on Saturday. How many birdhouses does Maya paint in total?",
+   "answer": "20",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 20,
+   "source_reason": "hourly rate over multiple hours"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-02",
+   "question": "A bakery machine wraps 3 loaves of bread every minute. The machine runs without stopping for 2 hours. How many loaves of bread does it wrap?",
+   "answer": "360",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 360,
+   "source_reason": "minute rate over hours"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-03",
+   "question": "Liam reads 18 pages of his science book in half an hour. He reads at the same speed for 3 hours over the weekend. How many pages does Liam read altogether?",
+   "answer": "108",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 108,
+   "source_reason": "half-hour rate over hours"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-04",
+   "question": "A garden hose fills 5 buckets of water every 15 minutes. Nora leaves the hose running at the same flow for 2 hours. How many buckets of water does the hose fill?",
+   "answer": "40",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 40,
+   "source_reason": "15-minute rate over hours"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-05",
+   "question": "A small cafe sells 25 blueberry muffins each day. It stays open every day for 3 weeks. How many blueberry muffins does the cafe sell during those 3 weeks?",
+   "answer": "525",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 525,
+   "source_reason": "daily rate over weeks"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-06",
+   "question": "Grandpa collects 14 eggs from his hens per week. He keeps collecting at that exact rate for 28 days. How many eggs does Grandpa collect in all?",
+   "answer": "56",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 56,
+   "source_reason": "weekly rate over days"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-07",
+   "question": "A toy train travels 60 meters per hour on a loop track. Omar lets the train run for 45 minutes. How many meters does the toy train travel?",
+   "answer": "45",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 45,
+   "source_reason": "hourly rate over 45 minutes"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-08",
+   "question": "Owen practices 12 piano scales each day. He practices every day from Monday to Friday. How many piano scales does Owen practice that week?",
+   "answer": "60",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 60,
+   "source_reason": "daily rate Monday to Friday"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-09",
+   "question": "A printer prints 24 flyers per hour. It runs continuously for 150 minutes to prepare for a school fair. How many flyers does the printer produce?",
+   "answer": "60",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 60,
+   "source_reason": "hourly rate over 150 minutes"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-10",
+   "question": "Zoe walks her dog for half an hour each morning. She keeps up this routine every day for 2 weeks. How many total minutes does Zoe spend walking her dog?",
+   "answer": "420",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 420,
+   "source_reason": "half-hour daily over weeks to minutes"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-11",
+   "question": "A recycling truck picks up 15 bins each day. It completes its route for 9 days in a row. How many bins does the truck pick up in total?",
+   "answer": "135",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 135,
+   "source_reason": "daily rate over days"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-12",
+   "question": "Caleb spends 45 minutes each afternoon building model airplanes. He works on his models every day for 8 days. How many hours in total does Caleb spend building model airplanes?",
+   "answer": "6",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 6,
+   "source_reason": "minutes per day to total hours"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-13",
+   "question": "A water fountain sprays 6 liters of water per minute. The park staff turns it on for 14 minutes before lunch. How many liters of water does the fountain spray?",
+   "answer": "84",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 84,
+   "source_reason": "minute rate over minutes"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-14",
+   "question": "A weather station records 5 measurements every 2 hours. It operates nonstop for 1 full day of 24 hours. How many measurements does the weather station record?",
+   "answer": "60",
+   "note": "numeric",
+   "family": null,
+   "kind": "simple",
+   "source_answer": 60,
+   "source_reason": "2-hour rate over 24-hour day"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-15",
+   "question": "Tessa waters her tomato plants with 4 liters of water every other day. She follows this schedule for 12 days. How many liters of water does Tessa use in total?",
+   "answer": "24",
+   "note": "numeric",
+   "family": null,
+   "kind": "frequency",
+   "source_answer": 24,
+   "source_reason": "every other day over 12 days"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-16",
+   "question": "A swim coach has his team swim 16 laps 3 times a week. The team keeps this routine for 5 weeks. How many laps does a swimmer complete altogether?",
+   "answer": "240",
+   "note": "numeric",
+   "family": null,
+   "kind": "frequency",
+   "source_answer": 240,
+   "source_reason": "3 times a week over 5 weeks"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-17",
+   "question": "Ben reads 20 minutes each weekday after school. He does this for 4 weeks without missing a weekday. How many total minutes does Ben spend reading?",
+   "answer": "400",
+   "note": "numeric",
+   "family": null,
+   "kind": "frequency",
+   "source_answer": 400,
+   "source_reason": "each weekday over 4 weeks"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-18",
+   "question": "Clara takes a 45-minute violin lesson twice a week. She attends every lesson for 4 weeks. How many hours does Clara spend in violin lessons?",
+   "answer": "6",
+   "note": "numeric",
+   "family": null,
+   "kind": "frequency",
+   "source_answer": 6,
+   "source_reason": "twice a week with minute-to-hour conversion"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-19",
+   "question": "A baker bakes 30 sourdough loaves every 2 days. He follows this exact schedule for 2 weeks. How many sourdough loaves does the baker make?",
+   "answer": "210",
+   "note": "numeric",
+   "family": null,
+   "kind": "frequency",
+   "source_answer": 210,
+   "source_reason": "every 2 days over 2 weeks"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-20",
+   "question": "A zookeeper feeds a seal 9 fish every 3 days. She keeps this feeding schedule for 18 days. How many fish does the seal eat during those 18 days?",
+   "answer": "54",
+   "note": "numeric",
+   "family": null,
+   "kind": "frequency",
+   "source_answer": 54,
+   "source_reason": "every 3 days over 18 days"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-21",
+   "question": "Leo gives his puppy 2 dog biscuits every morning and 2 dog biscuits every evening. He does this every day for 1 week. How many dog biscuits does the puppy get in that week?",
+   "answer": "28",
+   "note": "numeric",
+   "family": null,
+   "kind": "frequency",
+   "source_answer": 28,
+   "source_reason": "twice daily over 1 week"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-22",
+   "question": "Elena practices basketball for half an hour 4 times a week. She follows this practice plan for 3 weeks. How many minutes does Elena practice basketball in total?",
+   "answer": "360",
+   "note": "numeric",
+   "family": null,
+   "kind": "frequency",
+   "source_answer": 360,
+   "source_reason": "4 times a week for half an hour"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-23",
+   "question": "Sam helps wash 6 cars each Saturday and 6 cars each Sunday. He works every weekend for 5 weeks. How many cars does Sam help wash in all?",
+   "answer": "60",
+   "note": "numeric",
+   "family": null,
+   "kind": "frequency",
+   "source_answer": 60,
+   "source_reason": "weekend-only frequency over weeks"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-24",
+   "question": "A school library receives a box of 25 new books once every 2 weeks. It receives deliveries on this schedule for 8 weeks. How many new books does the library receive?",
+   "answer": "100",
+   "note": "numeric",
+   "family": null,
+   "kind": "frequency",
+   "source_answer": 100,
+   "source_reason": "biweekly frequency over 8 weeks"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-25",
+   "question": "In the morning, Ava picks 8 baskets of apples per hour for 3 hours. In the afternoon, she picks 6 baskets of pears per hour for 2 hours. How many baskets of fruit does Ava pick in total?",
+   "answer": "36",
+   "note": "numeric",
+   "family": null,
+   "kind": "combined",
+   "source_answer": 36,
+   "source_reason": "sum of two hourly activities"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-26",
+   "question": "Daniel solves 10 math puzzles each weekday from Monday to Friday. On Saturday and Sunday, he solves 15 math puzzles each day. How many more math puzzles does Daniel solve on the weekdays than on the weekend?",
+   "answer": "20",
+   "note": "numeric",
+   "family": null,
+   "kind": "combined",
+   "source_answer": 20,
+   "source_reason": "difference between weekday and weekend rates"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-27",
+   "question": "A chef chops 4 onions per minute for 15 minutes. After a short break, she peels 30 potatoes per hour for 2 hours. How many vegetables does the chef prepare altogether?",
+   "answer": "120",
+   "note": "numeric",
+   "family": null,
+   "kind": "combined",
+   "source_answer": 120,
+   "source_reason": "minute rate plus hour rate"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-28",
+   "question": "Hannah rides her bike 5 miles 3 times a week for 4 weeks. During the same 4 weeks, she jogs 3 miles 4 times a week. How many more miles does Hannah bike than jog?",
+   "answer": "12",
+   "note": "numeric",
+   "family": null,
+   "kind": "combined",
+   "source_answer": 12,
+   "source_reason": "difference of two weekly frequencies"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-29",
+   "question": "Liam practices drums for half an hour each day from Monday to Friday. He also practices guitar for 45 minutes on Saturday and 45 minutes on Sunday. How many minutes does Liam spend practicing music that week?",
+   "answer": "240",
+   "note": "numeric",
+   "family": null,
+   "kind": "combined",
+   "source_answer": 240,
+   "source_reason": "half-hour weekdays plus 45-min weekend"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-30",
+   "question": "A small cafe brews 20 liters of iced tea every day for 2 weeks. Over the same 2 weeks, it brews 15 liters of lemonade every 2 days. How many more liters of iced tea than lemonade does the cafe brew?",
+   "answer": "175",
+   "note": "numeric",
+   "family": null,
+   "kind": "combined",
+   "source_answer": 175,
+   "source_reason": "daily vs every-2-days difference"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-31",
+   "question": "A tutor teaches 45-minute math sessions twice a week for 4 weeks. She also teaches 30-minute reading sessions 3 times a week for the same 4 weeks. How many total hours does the tutor teach during those 4 weeks?",
+   "answer": "12",
+   "note": "numeric",
+   "family": null,
+   "kind": "combined",
+   "source_answer": 12,
+   "source_reason": "two session lengths to total hours"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-32",
+   "question": "Machine A stamps 40 labels per hour and runs for 2 hours. Machine B stamps 60 labels per hour and runs for 45 minutes. How many more labels does Machine A stamp than Machine B?",
+   "answer": "35",
+   "note": "numeric",
+   "family": null,
+   "kind": "combined",
+   "source_answer": 35,
+   "source_reason": "hourly rates over hours vs 45 minutes"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-33",
+   "question": "Maya saves 12 dollars every week from her allowance. She puts the money in a jar for a few weeks to buy a gift. How much money does Maya have in the jar?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "ambiguous duration a few weeks"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-34",
+   "question": "Noah walks 3 miles on days when he goes to the park. During 4 weeks in the spring, he sometimes walks on weekends and sometimes stays home. How many miles does Noah walk in total?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "ambiguous frequency sometimes"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-35",
+   "question": "A baker decorates cupcakes steadily for 3 hours before the party starts. By the end, all the cupcakes are arranged on trays. How many cupcakes does the baker decorate?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "missing rate per hour"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-36",
+   "question": "A garden sprinkler sprays 8 liters of water every minute. Mia turns it on to water the front lawn before dinner. How many liters of water does the sprinkler spray?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "missing duration"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-37",
+   "question": "Olivia reads several chapters of her novel every evening before bed. She keeps this habit every night for 2 weeks. How many chapters does Olivia read in total?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "ambiguous rate several"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-38",
+   "question": "Ethan practices soccer for 30 minutes every day during the month of February. He never misses a single day of practice that month. How many minutes does Ethan practice in February?",
+   "answer": null,
+   "note": "爭議",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "unspecified year for February"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-39",
+   "question": "Grace waters her indoor ferns with 2 cups of water every few days. She takes care of the ferns this way for 3 weeks. How many cups of water does she use?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "ambiguous frequency every few days"
+  },
+  {
+   "group": "Gemini速率時間",
+   "id": "g15-40",
+   "question": "A cyclist rides at 15 kilometers per hour for 2 hours in the morning. In the afternoon, she rides at 12 kilometers per hour for a little while before sunset. How many kilometers does the cyclist ride in total?",
+   "answer": null,
+   "note": "underdetermined",
+   "family": null,
+   "kind": "trap",
+   "source_answer": "REFUSE",
+   "source_reason": "ambiguous duration a little while"
+  }
+ ],
+ "追加來源": {
+  "Gemini數詞容器": {
+   "檔": "造表線/g11_題.json",
+   "SHA256": "4bca50d61b6d1fbd0f1de3bdbedc60a398d9c5598f4581468a7c2c0cfb593aef"
+  },
+  "Gemini場所搬移": {
+   "檔": "造表線/g12_題.json",
+   "SHA256": "7e542c89339378c483fe1934e39ef07dfd3530647dd4c6fe273f02de03a7dcaa"
+  },
+  "Gemini上位總稱": {
+   "檔": "ai-call/jobs/1210-160636-gemini-上位總稱反例/answer.md",
+   "SHA256": "400c6818eb3054b954f7402118a4a4aa1e4f6c240880a311b7362f39bd98e10f"
+  },
+  "Gemini比較說法": {
+   "檔": "ai-call/jobs/1210-190708-gemini-比較說法反例/answer.md",
+   "SHA256": "f67fc021e83802bb3f1c85146092f381c7a4322ad293ff2620c1bdf8767db0d7"
+  },
+  "Gemini速率時間": {
+   "檔": "ai-call/jobs/1210-190826-gemini-速率時間反例/answer.md",
+   "SHA256": "8af49e9fde77316e80e96421d40d9acf638529b3b94faeed8f55c70e44fe143b"
+  }
+ }
+}

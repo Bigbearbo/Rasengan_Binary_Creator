@@ -1,0 +1,2422 @@
+{
+ "ext1208-01": {
+  "題目": "Tom originally had 48 candies. He gave 15 candies to Jack, his mother gave him 23 more, and then he ate 6 candies. How many candies does Tom have now?",
+  "標答": "50",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-02": {
+  "題目": "Mary has 36 books. Jack has 8 fewer books than Mary, and Tom has 12 more books than Jack. How many books do the three of them have altogether?",
+  "標答": "104",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-03": {
+  "題目": "After giving 18 stickers to his younger brother, Tom had 32 stickers left. How many stickers did Tom originally have?",
+  "標答": "50",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-04": {
+  "題目": "A tank originally contained 120 liters of water. In the morning, one-third of the original amount was used. In the afternoon, one-fourth of the remaining water was used. How many liters of water are left in the tank?",
+  "標答": "60",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-05": {
+  "題目": "A shirt originally cost 800 dollars. The store offers a 20% discount, and there is an additional shipping fee of 60 dollars. How much does the customer need to pay in total?",
+  "標答": "700",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-06": {
+  "題目": "Alice, Bob, and Charlie share 1200 dollars in the ratio of 2 to 3 to 5, respectively. How much money does Bob receive?",
+  "標答": "360",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-07": {
+  "題目": "Tom and Jack start traveling toward each other at the same time from two places that are 81 kilometers apart. Tom travels at 12 kilometers per hour, and Jack travels at 15 kilometers per hour. How many hours will it take for them to meet?",
+  "標答": "3",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-08": {
+  "題目": "There are only chickens and rabbits on a farm. Together, they have 35 heads and 94 legs. How many chickens and rabbits are there?",
+  "標答": "23, 12",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-09": {
+  "題目": "A father is 36 years old, and his son is 12 years old. In how many years will the father be twice as old as his son?",
+  "標答": "12",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-10": {
+  "題目": "Tom and Jack have 50 marbles altogether. Tom gives 5 marbles to Jack. How many marbles does Jack have now?",
+  "標答": "拒",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-11": {
+  "題目": "Emma had 75 apples. She gave 18 apples to Lucy. Lucy then gave 7 apples back to Emma. Emma bought another 12 apples. How many apples does Emma have now?",
+  "標答": "76",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-12": {
+  "題目": "David has 15 fewer stamps than Peter. Peter has twice as many stamps as Susan. Susan has 24 stamps. How many stamps do they have altogether?",
+  "標答": "105",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-13": {
+  "題目": "A bookstore sold 35 books in the morning and twice as many books in the afternoon. At the end of the day, 42 books remained. How many books were in the bookstore at the beginning of the day?",
+  "標答": "147",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-14": {
+  "題目": "A farmer sold two-fifths of his oranges in the morning and one-third of the remaining oranges in the afternoon. He had 48 oranges left. How many oranges did he originally have?",
+  "標答": "120",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-15": {
+  "題目": "A bicycle costs 240 dollars. Its price increases by 25% and then decreases by 20% of the increased price. What is the final price of the bicycle?",
+  "標答": "240",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-16": {
+  "題目": "Three workers can produce 90 toys in 5 hours. If all workers work at the same constant rate, how many toys can five workers produce in 8 hours?",
+  "標答": "240",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-17": {
+  "題目": "The average score of four students is 85 points. Three of the students scored 78, 92, and 86 points. What was the fourth student's score?",
+  "標答": "84",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-18": {
+  "題目": "The perimeter of a rectangular garden is 70 meters. Its length is 5 meters greater than its width. What is the area of the garden?",
+  "標答": "300",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-19": {
+  "題目": "A theater sold 40 tickets. Adult tickets cost 12 dollars each, and child tickets cost 7 dollars each. The total revenue was 390 dollars. How many adult tickets and child tickets were sold?",
+  "標答": "22, 18",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-20": {
+  "題目": "Alice has 30 beads. Bob has fewer beads than Alice. Alice gives 8 beads to Bob. How many beads does Bob have now?",
+  "標答": "拒",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-21": {
+  "題目": "Sarah has 45 apples and 28 oranges. She gives 12 apples to Mike and buys 8 more apples. How many apples does Sarah have now?",
+  "標答": "41",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-22": {
+  "題目": "John has 36 marbles. Peter has 24 marbles. John gives 9 marbles to Peter. How many marbles do John and Peter have altogether now?",
+  "標答": "60",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-23": {
+  "題目": "Lucy has 18 more stickers than Emma. Lucy gives 5 stickers to Emma. How many more stickers does Lucy have than Emma now?",
+  "標答": "8",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-24": {
+  "題目": "A shop has 6 boxes of pencils. Each box contains 24 pencils. The shop also has 15 notebooks. After selling 38 pencils, how many pencils remain?",
+  "標答": "106",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-25": {
+  "題目": "Kevin has 80 dollars. He spends half of his money on a bag. He then receives 20 dollars from his father. How much money does Kevin have now?",
+  "標答": "60",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-26": {
+  "題目": "Mary has twice as many books as Anna. Anna has three times as many books as Lisa. Together, they have 100 books. How many books does Lisa have?",
+  "標答": "10",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-27": {
+  "題目": "A water tank contains 150 liters of water. Water flows into the tank at 12 liters per minute and flows out at 7 liters per minute. How much water will the tank contain after 10 minutes?",
+  "標答": "200",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-28": {
+  "題目": "A rectangular room is 8 meters long and 6 meters wide. The room has 2 doors and 3 windows. Each square meter of flooring costs 15 dollars. How much does it cost to cover the entire floor?",
+  "標答": "720",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-29": {
+  "題目": "Tom has 30 candies. Jack has 10 more candies than Tom. Jack has exactly 35 candies at the same time. How many candies does Jack have?",
+  "標答": "拒",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-30": {
+  "題目": "Alice has 50 dollars. Bob has some money. Alice gives 15 dollars to Bob. Bob then spends 5 dollars. How much money does Bob have now?",
+  "標答": "拒",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-31": {
+  "題目": "Anna has 64 stickers. Ben has 27 stickers. Anna gives 12 stickers to Ben, and Ben gives 5 stickers back to Anna. How many more stickers does Anna have than Ben now?",
+  "標答": "23",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-32": {
+  "題目": "Peter has three times as many coins as David. David has 8 fewer coins than Mary. Mary has 20 coins. How many coins do Peter and David have altogether?",
+  "標答": "48",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-33": {
+  "題目": "Tom has 120 dollars. He spends 30% of his money on shoes and half of the remaining money on a jacket. How much money does Tom have left?",
+  "標答": "42",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-34": {
+  "題目": "A shop has 5 boxes of red pens and 3 boxes of blue pens. Each box contains 20 pens. The shop sells 35 red pens and 12 blue pens. How many pens are left altogether?",
+  "標答": "113",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-35": {
+  "題目": "Lucy has 16 more candies than Emma. Emma has 9 more candies than Sarah. Lucy gives 10 candies to Sarah. How many more candies does Lucy have than Sarah now?",
+  "標答": "5",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-36": {
+  "題目": "A bag contains red and blue balls. There are 72 balls altogether. There are twice as many red balls as blue balls. How many blue balls are in the bag?",
+  "標答": "24",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-37": {
+  "題目": "A farmer has 48 chickens and 16 cows. Each chicken eats 2 units of food per day, and each cow eats 5 units of food per day. How many units of food do all the animals eat in 3 days?",
+  "標答": "528",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-38": {
+  "題目": "A rectangular garden is 12 meters long and 8 meters wide. A square pond with sides of 4 meters is inside the garden. What is the area of the garden excluding the pond?",
+  "標答": "80",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-39": {
+  "題目": "Jack has 40 dollars. He gives 15 dollars to Mary and receives 15 dollars from Peter. Mary has 25 dollars before receiving the money. How much money does Jack have now?",
+  "標答": "40",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-40": {
+  "題目": "David and Susan have 60 books altogether. David has 10 more books than Susan. Susan has exactly 30 books. How many books does David have?",
+  "標答": "拒",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-41": {
+  "題目": "There are 56 apples in a basket. Of these, 18 are green and the rest are red. How many red apples are in the basket?",
+  "標答": "38",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-42": {
+  "題目": "Of the 90 dollars that Emily had, 24 dollars were spent on books. Her grandmother later gave her another 15 dollars. How much money does Emily have now?",
+  "標答": "81",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-43": {
+  "題目": "Michael owns 42 stamps, which is 14 more than Daniel owns. How many stamps does Daniel have?",
+  "標答": "28",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-44": {
+  "題目": "The number of pencils that Lisa has is twice the number that Anna has. Anna owns 18 pencils. How many pencils do they have altogether?",
+  "標答": "54",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-45": {
+  "題目": "A library had 150 books before 35 books were borrowed and 12 books were returned. How many books are in the library now?",
+  "標答": "127",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-46": {
+  "題目": "For every 3 red balls in a box, there are 5 blue balls. The box contains 64 balls in total and no other balls. How many red balls are in the box?",
+  "標答": "24",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-47": {
+  "題目": "A bottle holds 750 milliliters of water. David drinks 250 milliliters and pours the remaining water equally into 4 cups. How much water is in each cup?",
+  "標答": "125",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-48": {
+  "題目": "After spending 40 dollars, Robert was left with twice as much money as James. James has 35 dollars. How much money did Robert have before spending the money?",
+  "標答": "110",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-49": {
+  "題目": "Sarah and Lucy each have 30 candies. Sarah gives 8 of hers to Lucy, who then eats 6 of her own candies. How many candies do they have altogether now?",
+  "標答": "54",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-50": {
+  "題目": "There are 24 students in a classroom. Some of them are boys, and the others are girls. After 3 boys leave and 2 girls enter, how many girls are in the classroom?",
+  "標答": "拒",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-51": {
+  "題目": "Oliver started with 54 marbles. Of these, he gave 17 to Henry. Henry later returned 9 marbles to Oliver. How many marbles does Oliver have now?",
+  "標答": "46",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-52": {
+  "題目": "A shelf contained 84 books. During the morning, 19 books were removed, and in the afternoon, 7 books were added. How many books are on the shelf now?",
+  "標答": "72",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-53": {
+  "題目": "Sophia has 13 pencils. Emma has 4 more than twice the number of pencils Sophia has. How many pencils does Emma have?",
+  "標答": "30",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-54": {
+  "題目": "A basket contains 96 apples. For every 3 green apples, there are 5 red apples. There are no other apples in the basket. How many green apples are there?",
+  "標答": "36",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-55": {
+  "題目": "A store received 7 packages containing 12 notebooks each. After 18 notebooks were sold, how many notebooks remained?",
+  "標答": "66",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-56": {
+  "題目": "A jacket costs 200 dollars before a 15% discount. The customer must also pay 12 dollars for delivery. What is the total amount the customer must pay?",
+  "標答": "182",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-57": {
+  "題目": "Before giving 6 coins to Daniel, James had 22 more coins than Daniel. How many more coins does James have than Daniel after giving him the coins?",
+  "標答": "10",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-58": {
+  "題目": "The average weight of 5 boxes is 18 kilograms. Four of the boxes weigh 12, 16, 20, and 22 kilograms. How many kilograms does the fifth box weigh?",
+  "標答": "20",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-59": {
+  "題目": "Tom and Jack have 50 candies altogether. If Tom gives 6 candies to Jack, they will have the same number of candies. How many candies does Jack currently have?",
+  "標答": "19",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "ext1208-60": {
+  "題目": "A rectangular garden has a length of 15 meters and a width of 8 meters. A fence surrounds the garden except for a 2-meter-wide entrance. How many meters of fencing are needed?",
+  "標答": "44",
+  "檔": "GPT外部回歸_1208.jsonl"
+ },
+ "evt1208-02-v1": {
+  "題目": "Lucy has how many apples if Jack has 15 apples, which is 8 fewer than Lucy has?",
+  "標答": "23",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-02-v2": {
+  "題目": "Jack's apples are 8 fewer than Lucy's. If Jack has 15 apples, how many apples does Lucy have?",
+  "標答": "23",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-02-v3": {
+  "題目": "Jack, who has 15 apples, has 8 fewer apples than Lucy. How many apples does Lucy have?",
+  "標答": "23",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-02-v4": {
+  "題目": "Maria has 6 fewer oranges than David. Maria has 12 oranges. How many oranges does David have?",
+  "標答": "18",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-03-v1": {
+  "題目": "Only 12 dollars did David give his sister, who he promised 20 dollars, from his original 50. How much money does he have left?",
+  "標答": "38",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-04-v3": {
+  "題目": "Alice, who has 24 marbles, gives 6 of her marbles to Bob, who has 10 marbles. Bob then gives Charlie 4 marbles. How many marbles does Bob have now?",
+  "標答": "12",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-05-v1": {
+  "題目": "After buying a sandwich for 6 dollars instead of the 15 dollar book he had planned to purchase, how much of his 40 dollars does Kevin have left?",
+  "標答": "34",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-05-v2": {
+  "題目": "Kevin had 40 dollars. A book was planned at 15 dollars, but it was not bought. A sandwich was bought for 6 dollars. How much money does he have left?",
+  "標答": "34",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-05-v3": {
+  "題目": "Kevin, who had 40 dollars, bought a sandwich for 6 dollars instead of the 15 dollar book he had planned to purchase. How much money does he have left?",
+  "標答": "34",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-06-v2": {
+  "題目": "Three friends equally received the remaining pencils after Sarah kept half of the total from 4 boxes of 6 pencils; how many pencils did each friend receive?",
+  "標答": "4",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-06-v4": {
+  "題目": "Tom bought 7 boxes of markers. Each box contained 5 markers. He kept a third of the markers and gave the rest equally to his two brothers. How many markers did each brother receive?",
+  "標答": "10",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-07-v1": {
+  "題目": "Before either event happened, how many stickers did Lily have, if after giving 7 stickers to Anna and receiving 4 from Tom she had 19 stickers?",
+  "標答": "22",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-07-v2": {
+  "題目": "After 7 stickers were given to Anna by Lily and 4 stickers were received from Tom, Lily had 19 stickers. How many stickers did Lily have before either event happened?",
+  "標答": "22",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-07-v3": {
+  "題目": "Lily gave 7 stickers to Anna. Then she received 4 stickers from Tom. After both of these events, Lily had 19 stickers. How many stickers did Lily have before either event happened?",
+  "標答": "22",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-07-v4": {
+  "題目": "After giving 9 stickers to Anna and receiving 5 from Tom, Lily had 26 stickers. How many stickers did Lily have before either event happened?",
+  "標答": "30",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-08-v2": {
+  "題目": "John has 20 dollars, and Peter has half as much as John. Peter is given 5 dollars by John. Peter then spends one-third of what he now has. How much money do the two boys have altogether now?",
+  "標答": "25",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-08-v3": {
+  "題目": "John, who has 20 dollars, gives Peter, who has half as much as John, 5 dollars. Peter then spends one-third of what he now has. How much money do the two boys have altogether now?",
+  "標答": "25",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-09-v1": {
+  "題目": "Amy has 30 dollars. If she bought a dress for 18 dollars, she would have 12 dollars left. Instead, she bought two shirts costing 7 dollars each. How much money does she actually have left?",
+  "標答": "16",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-09-v2": {
+  "題目": "12 dollars left she would have if she bought a dress for 18 dollars from 30 dollars. However, she bought two shirts costing 7 dollars each instead. How much money does she actually have left?",
+  "標答": "16",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-09-v3": {
+  "題目": "If a dress for 18 dollars is bought from 30 dollars, 12 dollars would be left. However, two shirts costing 7 dollars each were bought instead. How much money does she actually have left?",
+  "標答": "16",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-10-v1": {
+  "題目": "After Olivia and Mia spend half of their remaining money and their father gives them 10 dollars each, how much money does Mia have now, if Olivia and Mia had 60 dollars altogether, Olivia had twice as much money as Mia, and Olivia gave Mia 5 dollars?",
+  "標答": "22.5",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-10-v2": {
+  "題目": "Olivia and Mia are given 10 dollars each by their father after they each spend half of their remaining money. If Olivia and Mia have 60 dollars altogether, Olivia has twice as much money as Mia, and Olivia gives Mia 5 dollars, how much money does Mia have now?",
+  "標答": "22.5",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-10-v3": {
+  "題目": "Olivia and Mia, who have 60 dollars altogether, have Olivia with twice as much money as Mia. Olivia gives Mia 5 dollars. They each spend half of their remaining money. Their father then gives them 10 dollars each. How much money does Mia have now?",
+  "標答": "22.5",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-01-v1": {
+  "題目": "After Emma gives Olivia 12 stickers, how many more stickers does Olivia have than Emma? Emma started with 45 stickers, and Olivia started with 28 stickers.",
+  "標答": "7",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-01-v2": {
+  "題目": "Emma has 45 stickers, and Olivia has 28 stickers. Olivia is given 12 stickers by Emma. How many more stickers does Olivia have than Emma now?",
+  "標答": "7",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-01-v3": {
+  "題目": "Emma, who has 45 stickers, gives Olivia, who has 28 stickers, 12 stickers. How many more stickers does Olivia have than Emma now?",
+  "標答": "7",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-02-v1": {
+  "題目": "If 47 cookies are sold and 18 cookies are given away, how many cookies are left if a bakery makes 120 cookies in the morning and 85 cookies in the afternoon?",
+  "標答": "140",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-02-v2": {
+  "題目": "How many cookies are left if 47 cookies are sold and 18 cookies are given away after a bakery makes 120 cookies in the morning and 85 cookies in the afternoon?",
+  "標答": "140",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-02-v3": {
+  "題目": "The bakery makes 120 cookies in the morning and 85 cookies in the afternoon, and 47 cookies are sold and 18 cookies are given away; how many cookies are left from this batch?",
+  "標答": "140",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-03-v2": {
+  "題目": "After 16 marbles were given to his brother by David, 29 marbles were left. How many marbles did David have at first?",
+  "標答": "45",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-03-v3": {
+  "題目": "David gives 16 marbles to his brother. He then has 29 marbles left. How many marbles did David have at first?",
+  "標答": "45",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-03-v4": {
+  "題目": "Maria has some beads. After giving 21 beads to her sister, she has 34 beads left. How many beads did Maria have at first?",
+  "標答": "55",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-04-v1": {
+  "題目": "If each van can carry 8 students, how many vans are needed at minimum for the 53 students going on the school trip?",
+  "標答": "7",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-04-v2": {
+  "題目": "The 53 students going on the school trip must be carried by vans that can each carry 8 students. What is the minimum number of vans needed to carry all the students?",
+  "標答": "7",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-04-v4": {
+  "題目": "There are 71 students going on a school trip. Each van can carry 9 students. What is the minimum number of vans needed to carry all the students?",
+  "標答": "8",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-05-v2": {
+  "題目": "3 notebooks for $12.50 each and 2 pens for $8.75 each are bought by Sophie with her $100, so how much money does she have left?",
+  "標答": "45",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-05-v3": {
+  "題目": "Sophie has $100. She buys 3 notebooks for $12.50 each and 2 pens for $8.75 each. How much money does she have left after these purchases?",
+  "標答": "45",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-06-v1": {
+  "題目": "Three-fourths of the 80 liters of water in a tank is used by Peter. How many liters of water remain in the tank?",
+  "標答": "20",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-06-v2": {
+  "題目": "From a water tank holding 80 liters of water, Peter uses three-fourths of the water. How many liters of water remain in the tank?",
+  "標答": "20",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-06-v3": {
+  "題目": "Peter uses three-fourths of the water in a tank that contains 80 liters. How many liters of water remain in the tank?",
+  "標答": "20",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-06-v4": {
+  "題目": "A water tank contains 64 liters of water. Peter uses one-half of the water. How many liters of water remain in the tank?",
+  "標答": "32",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-07-v1": {
+  "題目": "Altogether, how many legs do the animals have if the farmer has 24 chickens, 15 ducks, 8 cows, and 6 sheep?",
+  "標答": "134",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-07-v2": {
+  "題目": "If a farmer has 24 chickens, 15 ducks, 8 cows, and 6 sheep, how many legs are there altogether on all the animals?",
+  "標答": "134",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-07-v3": {
+  "題目": "A farmer who has 24 chickens, 15 ducks, 8 cows, and 6 sheep has how many legs on all the animals altogether?",
+  "標答": "134",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-08-v1": {
+  "題目": "Kevin is 12 years old. His mother, who is 4 years younger than his father who is three times as old as Kevin, will be how old in 5 years?",
+  "標答": "37",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-08-v2": {
+  "題目": "Kevin is 12 years old. Three times as old as Kevin, his father's age is used to determine that his mother is 4 years younger. In 5 years, how old will the mother be?",
+  "標答": "37",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-09-v1": {
+  "題目": "With a perimeter of 64 meters, a rectangular playground has a length of 20 meters. What is the area of the playground?",
+  "標答": "240",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-09-v2": {
+  "題目": "A length of 20 meters is given for a rectangular playground with a perimeter of 64 meters. What is the area of the playground?",
+  "標答": "240",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-09-v3": {
+  "題目": "A rectangular playground, which has a perimeter of 64 meters, has a length of 20 meters. What is the area of the playground?",
+  "標答": "240",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-10-v1": {
+  "題目": "After the train leaves the station at 9:45 a.m., it travels for 2 hours and 35 minutes, stops for 20 minutes, and then travels for another 1 hour and 15 minutes. At what time does the train arrive at its final destination?",
+  "標答": "1:55 p.m.",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-10-v2": {
+  "題目": "A train is departed from the station at 9:45 a.m. It is traveled for 2 hours and 35 minutes, is stopped for 20 minutes, and then is traveled for another 1 hour and 15 minutes. At what time is the train arrived at its final destination?",
+  "標答": "1:55 p.m.",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "adv1208-10-v3": {
+  "題目": "A train leaves the station at 9:45 a.m. It travels for 2 hours and 35 minutes. The train then stops for 20 minutes. It travels for another 1 hour and 15 minutes. At what time does the train arrive at its final destination?",
+  "標答": "1:55 p.m.",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-02-v1": {
+  "題目": "If each carton holds 12 eggs, how many cartons can be completely filled when a farmer puts 143 eggs into cartons?",
+  "標答": "11",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-02-v2": {
+  "題目": "143 eggs are put into cartons by a farmer. Each carton holds 12 eggs. How many cartons can be completely filled?",
+  "標答": "11",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-02-v3": {
+  "題目": "A farmer puts 143 eggs into cartons, and each carton holds 12 eggs. How many cartons can be completely filled?",
+  "標答": "11",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-02-v4": {
+  "題目": "A farmer puts 155 eggs into cartons. Each carton holds 10 eggs. How many cartons can be completely filled?",
+  "標答": "15",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-03-v1": {
+  "題目": "After three-fifths of the bottles are sold, how many bottles of juice are left in a shop that has 180 bottles of juice?",
+  "標答": "72",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-03-v2": {
+  "題目": "A shop has 180 bottles of juice, and three-fifths of the bottles are sold. How many bottles of juice are left?",
+  "標答": "72",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-03-v3": {
+  "題目": "Three-fifths of the bottles in a shop are sold. The shop has 180 bottles of juice. How many bottles of juice are left?",
+  "標答": "72",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-04-v1": {
+  "題目": "Two-thirds of the water removed from the 360-liter tank, after adding 45 liters, leaves how many liters?",
+  "標答": "165",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-04-v2": {
+  "題目": "How many liters of water are in the tank now after two-thirds of the 360 liters are removed and 45 liters are added?",
+  "標答": "165",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-04-v3": {
+  "題目": "First, two-thirds of the 360 liters were removed from the tank. Then, 45 liters of water were added. How many liters of water are in the tank now?",
+  "標答": "165",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-05-v1": {
+  "題目": "Out of her 240 dollars, Anna first spends one-fourth on clothes. She then spends one-third of her remaining money on shoes. How much money does she have left?",
+  "標答": "120",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-05-v2": {
+  "題目": "Anna has 240 dollars. One-fourth of her money is spent on clothes, and then one-third of the remaining money is spent on shoes. How much money does she have left?",
+  "標答": "120",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-05-v3": {
+  "題目": "Anna, who has 240 dollars, spends one-fourth of her money on clothes. After that, she spends one-third of the money that is left on shoes. How much money does she have left?",
+  "標答": "120",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-06-v1": {
+  "題目": "Of the 450 books in a library, two-fifths are fiction books. Half of the fiction books are borrowed. How many fiction books remain in the library?",
+  "標答": "90",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-06-v2": {
+  "題目": "A library has 450 books. Two-fifths of the books are fiction books. Half of the fiction books are borrowed. How many fiction books are left in the library?",
+  "標答": "90",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-07-v1": {
+  "題目": "If a bus travels for 2 hours and 25 minutes, stops for 35 minutes, and then travels for another 1 hour and 40 minutes, how many minutes does the entire trip take?",
+  "標答": "280",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-07-v2": {
+  "題目": "How many minutes does the entire trip take if it consists of a bus traveling for 2 hours and 25 minutes, stopping for 35 minutes, and then traveling for another 1 hour and 40 minutes?",
+  "標答": "280",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-07-v3": {
+  "題目": "A bus travels for 2 hours and 25 minutes. After stopping for 35 minutes, it travels for another 1 hour and 40 minutes. How many minutes does the entire trip take?",
+  "標答": "280",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-08-v1": {
+  "題目": "After James pours one-third of the milk into another container, how many liters of milk remain in the first container, which initially holds 120 liters?",
+  "標答": "80",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-08-v2": {
+  "題目": "One-third of the milk is poured by James into another container from a container that holds 120 liters. How many liters of milk remain in the first container?",
+  "標答": "80",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-08-v3": {
+  "題目": "A container that holds 120 liters of milk has one-third of its milk poured by James into another container. How many liters of milk remain in the first container?",
+  "標答": "80",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-09-v1": {
+  "題目": "Of the 84 students in a school club, how many are girls if three-sevenths of the students are boys?",
+  "標答": "48",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-09-v2": {
+  "題目": "In a school club with 84 students, three-sevenths of the students are boys. How many girls are in the club?",
+  "標答": "48",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-09-v3": {
+  "題目": "A school club has 84 students. Three-sevenths of the students are boys. How many girls are in the club?",
+  "標答": "48",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-10-v1": {
+  "題目": "The store originally had 320 bags of rice. It sold one-fourth of that amount on Monday. On Tuesday, it sold two-fifths of the remaining rice. How many bags are left?",
+  "標答": "144",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-10-v2": {
+  "題目": "One-fourth of the original 320 bags were sold on Monday, and two-fifths of the remaining amount were sold on Tuesday. How many bags of rice are left?",
+  "標答": "144",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-10-v3": {
+  "題目": "A store originally has 320 bags of rice. It sells one-fourth of the bags, which are then divided, and then sells two-fifths of what remains. How many bags of rice are left?",
+  "標答": "144",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "weak1208-10-v4": {
+  "題目": "A bakery starts with 480 loaves of bread. It sells one-third of the original amount in the morning and one-half of the remaining amount in the afternoon. How many loaves are left?",
+  "標答": "160",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-01-v2": {
+  "題目": "Tom originally had 48 candies. 15 candies were given to Jack by him, 23 more candies were given to him by his mother, and then 6 candies were eaten by him. How many candies does Tom have now?",
+  "標答": "50",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-01-v3": {
+  "題目": "Tom, who originally had 48 candies, gave 15 candies to Jack, received 23 more from his mother, and then ate 6 candies. How many candies does Tom have now?",
+  "標答": "50",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-02-v1": {
+  "題目": "Jack has 8 fewer books than Mary, and Tom has 12 more books than Jack. Mary has 36 books. How many books do the three of them have altogether?",
+  "標答": "104",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-02-v2": {
+  "題目": "Mary has 36 books. Jack has 8 fewer books than Mary, and Tom has 12 more books than Jack. How many books are held by the three of them altogether?",
+  "標答": "104",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-02-v3": {
+  "題目": "Mary has 36 books. Jack has 8 fewer books than Mary. Tom has 12 more books than Jack. How many books do the three of them have altogether?",
+  "標答": "104",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-03-v2": {
+  "題目": "From the original total, Tom gave away 18 stickers and was left with 32. What was that original total?",
+  "標答": "50",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-03-v3": {
+  "題目": "32 stickers were left with Tom after 18 stickers were given to his younger brother. What was the original number of stickers Tom had?",
+  "標答": "50",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-03-v4": {
+  "題目": "After giving 24 stickers to his younger brother, Emily had 41 stickers left. How many stickers did Emily originally have?",
+  "標答": "65",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-04-v1": {
+  "題目": "After one-third of the original 120 liters was used in the morning and one-fourth of the remaining water was used in the afternoon, how many liters of water are left in the tank?",
+  "標答": "60",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-04-v2": {
+  "題目": "One-third of the original 120 liters was used in the morning, and one-fourth of the remaining water was used in the afternoon. How many liters of water are left in the tank?",
+  "標答": "60",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-04-v3": {
+  "題目": "A tank originally contained 120 liters of water. One-third of the original amount was used in the morning. One-fourth of the remaining water was used in the afternoon. How many liters of water are left in the tank?",
+  "標答": "60",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-05-v1": {
+  "題目": "After a 20% discount and an additional shipping fee of 60 dollars, how much does the customer need to pay in total for a shirt originally costing 800 dollars?",
+  "標答": "700",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-05-v2": {
+  "題目": "For a shirt originally costing 800 dollars, a 20% discount is offered and an additional shipping fee of 60 dollars is charged. How much does the customer need to pay in total?",
+  "標答": "700",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-05-v3": {
+  "題目": "A shirt that originally cost 800 dollars is offered at a 20% discount, and there is an additional shipping fee of 60 dollars. How much does the customer need to pay in total?",
+  "標答": "700",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-06-v1": {
+  "題目": "In the ratio of 2 to 3 to 5, Alice, Bob, and Charlie share 1200 dollars. How much money does Bob receive?",
+  "標答": "360",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-06-v2": {
+  "題目": "1200 dollars shared among Alice, Bob, and Charlie in the ratio of 2 to 3 to 5. How much money does Bob receive?",
+  "標答": "360",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-06-v3": {
+  "題目": "Alice, Bob, and Charlie share 1200 dollars in the ratio of 2 to 3 to 5. What is the amount allocated to Bob? How much money does Bob receive?",
+  "標答": "360",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-07-v1": {
+  "題目": "From two places that are 81 kilometers apart, Tom and Jack start traveling toward each other at the same time. Traveling at 12 kilometers per hour is Tom, while traveling at 15 kilometers per hour is Jack. How many hours will it take for them to meet?",
+  "標答": "3",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-07-v2": {
+  "題目": "The journey toward each other is started by Tom and Jack at the same time from two places that are 81 kilometers apart. The distance is covered at 12 kilometers per hour by Tom, and at 15 kilometers per hour by Jack. How many hours will it take for them to meet?",
+  "標答": "3",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-07-v3": {
+  "題目": "Tom, who travels at 12 kilometers per hour, and Jack, who travels at 15 kilometers per hour, start at the same time from two places that are 81 kilometers apart and head toward each other. How many hours will it take for them to meet?",
+  "標答": "3",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-07-v4": {
+  "題目": "Tom and Jack start traveling toward each other at the same time from two places that are 96 kilometers apart. Tom travels at 11 kilometers per hour, and Jack travels at 13 kilometers per hour. How many hours will it take for them to meet?",
+  "標答": "4",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-08-v1": {
+  "題目": "With 35 heads and 94 legs in total, how many chickens and rabbits are there if the farm has only chickens and rabbits?",
+  "標答": "23, 12",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-08-v2": {
+  "題目": "On a farm where only chickens and rabbits are kept, 35 heads and 94 legs are counted in total. How many chickens and rabbits are there?",
+  "標答": "23, 12",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-08-v3": {
+  "題目": "A farm that has only chickens and rabbits has a total of 35 heads and 94 legs. How many chickens and rabbits are there?",
+  "標答": "23, 12",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-09-v1": {
+  "題目": "In how many years will the father, who is currently 36 years old, be twice as old as his son, who is currently 12 years old?",
+  "標答": "12",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-09-v2": {
+  "題目": "Twice the son's age will equal the father's age in how many years? (The father is 36 now, and the son is 12 now.)",
+  "標答": "12",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-09-v3": {
+  "題目": "The father is currently 36 years old and his son is 12 years old. In how many years will the father's age be twice the son's age?",
+  "標答": "12",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-10-v2": {
+  "題目": "Tom and Jack have 50 marbles altogether. Jack is given 5 marbles by Tom. How many marbles does Jack have now?",
+  "標答": "拒",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-11-v1": {
+  "題目": "After giving 18 apples to Lucy and receiving 7 apples back from her, Emma bought another 12 apples. If Emma started with 75 apples, how many apples does she have now?",
+  "標答": "76",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-11-v2": {
+  "題目": "Emma had 75 apples. 18 apples were given to Lucy by Emma, and 7 apples were given back to Emma by Lucy. Emma bought another 12 apples. How many apples are held by Emma now?",
+  "標答": "76",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-11-v3": {
+  "題目": "Emma, who had 75 apples, gave 18 apples to Lucy, who then gave 7 apples back to Emma. Emma bought another 12 apples. How many apples does Emma have now?",
+  "標答": "76",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-12-v2": {
+  "題目": "Susan has 24 stamps. Peter has twice as many stamps as Susan. David has 15 fewer stamps than Peter. How many stamps do they have altogether?",
+  "標答": "105",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-12-v3": {
+  "題目": "Susan, who has 24 stamps, has Peter having twice as many stamps as her. David has 15 fewer stamps than Peter. How many stamps do they have altogether?",
+  "標答": "105",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-14-v1": {
+  "題目": "After selling two-fifths of his oranges in the morning and one-third of the remaining oranges in the afternoon, a farmer had 48 oranges left. How many oranges did he originally have?",
+  "標答": "120",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-14-v2": {
+  "題目": "Two-fifths of a farmer's oranges were sold in the morning, and one-third of the remaining oranges were sold in the afternoon. If 48 oranges were left, how many oranges did he originally have?",
+  "標答": "120",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-14-v3": {
+  "題目": "A farmer who sold two-fifths of his oranges in the morning and one-third of the remaining oranges in the afternoon had 48 oranges left. How many oranges did he originally have?",
+  "標答": "120",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-15-v1": {
+  "題目": "Increasing the price of a bicycle that costs 240 dollars by 25% and then decreasing the resulting price by 20% yields the final price. What is that final price?",
+  "標答": "240",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-15-v2": {
+  "題目": "The price of a bicycle originally priced at 240 dollars is increased by 25% and then decreased by 20% of that increased price. What is the final price after these changes?",
+  "標答": "240",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-15-v3": {
+  "題目": "A bicycle is priced at 240 dollars. Its price is first increased by 25% and then decreased by 20% of the increased price. What is the final price of the bicycle?",
+  "標答": "240",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-16-v1": {
+  "題目": "In 5 hours, three workers can produce 90 toys. If all workers work at the same constant rate, how many toys can five workers produce in 8 hours?",
+  "標答": "240",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-16-v2": {
+  "題目": "90 toys can be produced by three workers in 5 hours. If all workers work at the same constant rate, how many toys can be produced by five workers in 8 hours?",
+  "標答": "240",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-16-v3": {
+  "題目": "Three workers who all work at the same constant rate can produce 90 toys in 5 hours. Working at that same rate, how many toys can five workers produce in 8 hours?",
+  "標答": "240",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-17-v2": {
+  "題目": "The average score of four students is 85 points. Three of the students were given scores of 78, 92, and 86 points. What was the fourth student's score?",
+  "標答": "84",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-17-v3": {
+  "題目": "The average score of four students, whose scores included 78, 92, and 86 points for three of them, is 85 points. What was the fourth student's score?",
+  "標答": "84",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-18-v1": {
+  "題目": "The perimeter of a rectangular garden is 70 meters. A garden whose length is 5 meters greater than its width has an area that needs to be found. What is the area?",
+  "標答": "300",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-18-v2": {
+  "題目": "A rectangular garden with a perimeter of 70 meters has its length described as 5 meters greater than its width. What is the area of the garden?",
+  "標答": "300",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-20-v1": {
+  "題目": "After Alice gives 8 beads to Bob, how many beads does Bob have now, if Alice started with 30 beads and Bob had fewer beads than Alice?",
+  "標答": "拒",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-20-v2": {
+  "題目": "Bob is given 8 beads by Alice. If Bob had fewer beads than Alice's 30 beads to begin with, how many beads does Bob have now?",
+  "標答": "拒",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-20-v3": {
+  "題目": "Alice has 30 beads, and Bob has fewer beads than Alice. Alice gives 8 beads to Bob. How many beads does Bob have now?",
+  "標答": "拒",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-21-v3": {
+  "題目": "Sarah has 45 apples and 28 oranges. She gives 12 apples to Mike. She then buys 8 more apples. How many apples does Sarah have now?",
+  "標答": "41",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-21-v4": {
+  "題目": "Tom has 72 apples and 15 oranges. He gives 23 apples to Jane and buys 9 more apples. How many apples does Tom have now?",
+  "標答": "58",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-22-v1": {
+  "題目": "How many marbles do John and Peter have altogether after John hands 9 of his marbles over to Peter? John has 36 marbles. Peter has 24 marbles.",
+  "標答": "60",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-22-v2": {
+  "題目": "John has 36 marbles. Peter has 24 marbles. 9 marbles are given to Peter by John. How many marbles do John and Peter have altogether now?",
+  "標答": "60",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-23-v1": {
+  "題目": "After Lucy gives 5 stickers to Emma, how many more stickers does Lucy have than Emma, if Lucy initially had 18 more stickers than Emma?",
+  "標答": "8",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-23-v2": {
+  "題目": "Emma is given 5 stickers by Lucy. If Lucy originally had 18 more stickers than Emma, how many more stickers does Lucy have than Emma now?",
+  "標答": "8",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-23-v3": {
+  "題目": "Lucy, who has 18 more stickers than Emma, gives 5 stickers to Emma. How many more stickers does Lucy have than Emma now?",
+  "標答": "8",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-24-v1": {
+  "題目": "A shop that has 6 boxes of pencils, each containing 24 pencils, and also has 15 notebooks sells 38 pencils. How many pencils remain?",
+  "標答": "106",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-24-v2": {
+  "題目": "Selling 38 pencils from the shop's stock, which originally contained 6 boxes of 24 pencils each plus 15 notebooks, leaves how many pencils remaining?",
+  "標答": "106",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-24-v3": {
+  "題目": "How many pencils remain after 38 pencils are sold from the shop's stock of 6 boxes of 24 pencils each and 15 notebooks?",
+  "標答": "106",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-24-v4": {
+  "題目": "A bakery has 4 trays of cookies. Each tray contains 18 cookies. The bakery also has 12 cakes. After selling 25 cookies, how many cookies remain?",
+  "標答": "47",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-25-v2": {
+  "題目": "Kevin has 80 dollars. Half of his money is spent on a bag, and 20 dollars is then received from his father. How much money does Kevin have now?",
+  "標答": "60",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-25-v3": {
+  "題目": "Kevin, who has 80 dollars, spends half of his money on a bag and then receives 20 dollars from his father. How much money does Kevin have now?",
+  "標答": "60",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-26-v1": {
+  "題目": "Anna has three times as many books as Lisa, and Mary has twice as many books as Anna. Together, they have 100 books. How many books does Lisa have?",
+  "標答": "10",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-26-v2": {
+  "題目": "Lisa's number of books is multiplied by 3 to find Anna's number of books, and Anna's number of books is multiplied by 2 to find Mary's number of books. If their total is 100 books, how many books does Lisa have?",
+  "標答": "10",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-26-v3": {
+  "題目": "Mary has twice as many books as Anna, who has three times as many books as Lisa. Together, they have 100 books. How many books does Lisa have?",
+  "標答": "10",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-26-v4": {
+  "題目": "Mary has three times as many books as Anna. Anna has twice as many books as Lisa. Together, they have 120 books. How many books does Lisa have?",
+  "標答": "20",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-27-v1": {
+  "題目": "The water tank starts with 150 liters. Water flows in at 12 L/min and out at 7 L/min. How much water is in the tank after 10 minutes?",
+  "標答": "200",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-27-v2": {
+  "題目": "The 150-liter water tank, which has water flowing in at 12 L/min and out at 7 L/min, contains how many liters after 10 minutes?",
+  "標答": "200",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-27-v3": {
+  "題目": "Water flows into the tank at 12 L/min and flows out at 7 L/min. After 10 minutes, how much water does the tank contain starting from 150 liters?",
+  "標答": "200",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-28-v1": {
+  "題目": "For a rectangular room that is 8 meters long and 6 meters wide, with 2 doors and 3 windows, what is the cost to cover the entire floor if each square meter of flooring costs 15 dollars?",
+  "標答": "720",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-28-v2": {
+  "題目": "A rectangular room is 8 meters long and 6 meters wide. The room has 2 doors and 3 windows. If each square meter of flooring costs 15 dollars, what is the cost to cover the entire floor?",
+  "標答": "720",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-28-v3": {
+  "題目": "A rectangular room that is 8 meters long and 6 meters wide has 2 doors and 3 windows. If each square meter of flooring costs 15 dollars, how much does it cost to cover the entire floor?",
+  "標答": "720",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-28-v4": {
+  "題目": "A rectangular room is 9 meters long and 7 meters wide. The room has 4 doors and 5 windows. Each square meter of flooring costs 20 dollars. How much does it cost to cover the entire floor?",
+  "標答": "1260",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-29-v1": {
+  "題目": "Tom has 30 candies, and Jack has 10 more candies than Tom. At the same time, Jack has exactly 35 candies. How many candies does Jack have?",
+  "標答": "拒",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-29-v2": {
+  "題目": "Tom is given 30 candies. Jack is given 10 more candies than Tom. At the same time, Jack is given exactly 35 candies. How many candies does Jack have?",
+  "標答": "拒",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-29-v4": {
+  "題目": "Sara has 20 candies. Ben has 5 more candies than Sara. Ben has exactly 30 candies at the same time. How many candies does Ben have?",
+  "標答": "30",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-30-v4": {
+  "題目": "Alice has 80 dollars. Bob has some money. Alice gives 25 dollars to Bob. Bob then spends 10 dollars. How much money does Bob have now?",
+  "標答": "15",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-31-v1": {
+  "題目": "After Anna gives Ben 12 stickers and Ben gives 5 stickers back to Anna, how many more stickers does Anna have than Ben? Before the exchange, Anna has 64 stickers and Ben has 27 stickers.",
+  "標答": "23",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-31-v2": {
+  "題目": "64 stickers are owned by Anna, and 27 stickers are owned by Ben. Then 12 stickers are given to Ben by Anna, and 5 stickers are given back to Anna by Ben. How many more stickers does Anna have than Ben now?",
+  "標答": "23",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-31-v3": {
+  "題目": "Anna has 64 stickers. Ben has 27 stickers. Anna gives 12 stickers to Ben. Then Ben gives 5 stickers back to Anna. How many more stickers does Anna have than Ben now?",
+  "標答": "23",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-32-v1": {
+  "題目": "Mary has 20 coins, and David has 8 fewer coins than Mary. Peter has three times as many coins as David. How many coins do Peter and David have altogether?",
+  "標答": "48",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-32-v2": {
+  "題目": "Mary has 20 coins. David is given 8 fewer coins than Mary. Peter's coins are three times as many as David's. How many coins are held by Peter and David altogether?",
+  "標答": "48",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-32-v3": {
+  "題目": "Mary, who has 20 coins, has 8 more coins than David. Peter, who has three times as many coins as David, is the other person in the question. How many coins do Peter and David have altogether?",
+  "標答": "48",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-33-v1": {
+  "題目": "If Tom spends 30% of his 120 dollars on shoes and then half of the remainder on a jacket, how much money is left?",
+  "標答": "42",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-33-v3": {
+  "題目": "How much money does Tom have left if he spends 30% of his 120 dollars on shoes, and what remains after that is subject to half being spent on a jacket?",
+  "標答": "42",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-33-v4": {
+  "題目": "Tom has 200 dollars. He spends 25% of his money on shoes and one-third of the remaining money on a jacket. How much money does Tom have left?",
+  "標答": "100",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-34-v1": {
+  "題目": "Inside a shop sit 5 boxes of red pens and 3 boxes of blue pens, and every box holds 20 pens. The shop sells 35 red pens and 12 blue pens. How many pens are left altogether?",
+  "標答": "113",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-34-v2": {
+  "題目": "5 boxes of red pens and 3 boxes of blue pens are stocked by a store, and each box is filled with 20 pens. Then 35 red pens and 12 blue pens are sold. How many pens are left altogether?",
+  "標答": "113",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-34-v3": {
+  "題目": "A shop that keeps 5 boxes of red pens and 3 boxes of blue pens, each of which contains 20 pens, sells 35 red pens and 12 blue pens. How many pens are left altogether?",
+  "標答": "113",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-35-v1": {
+  "題目": "Emma has 9 more candies than Sarah, and Lucy has 16 more candies than Emma. After Lucy gives 10 candies to Sarah, how many more candies does Lucy have than Sarah now?",
+  "標答": "5",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-35-v2": {
+  "題目": "Emma has 9 more candies than Sarah. Lucy has 16 more candies than Emma. If 10 candies are given to Sarah by Lucy, how many more candies does Lucy have than Sarah now?",
+  "標答": "5",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-35-v3": {
+  "題目": "Lucy, who has 16 more candies than Emma, gives 10 candies to Sarah, who has 9 fewer candies than Emma. How many more candies does Lucy have than Sarah now?",
+  "標答": "5",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-36-v1": {
+  "題目": "Twice as many red balls as blue balls there are in a bag with 72 altogether; how many blue balls are?",
+  "標答": "24",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-36-v2": {
+  "題目": "A bag is found to contain red and blue balls, with 72 in total. If twice as many red balls as blue balls are present, how many blue balls are found in the bag?",
+  "標答": "24",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-36-v4": {
+  "題目": "A bag contains red and blue balls. There are 48 balls altogether. There are twice as many red balls as blue balls. How many blue balls are in the bag?",
+  "標答": "16",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-37-v1": {
+  "題目": "In 3 days, how many units of food do all the animals eat if a farmer has 48 chickens and 16 cows, each chicken eats 2 units of food per day, and each cow eats 5 units of food per day?",
+  "標答": "528",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-37-v2": {
+  "題目": "A farmer has 48 chickens and 16 cows. Each chicken eats 2 units of food per day, and each cow eats 5 units of food per day. How many units of food are eaten by all the animals in 3 days?",
+  "標答": "528",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-37-v3": {
+  "題目": "A farmer has 48 chickens and 16 cows. The chickens each eat 2 units of food per day, and the cows each eat 5 units of food per day. How many units of food do all the animals, which are on the farm, eat in 3 days?",
+  "標答": "528",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-38-v1": {
+  "題目": "Inside a rectangular garden that is 12 meters long and 8 meters wide, there is a square pond with sides of 4 meters. What is the area of the garden excluding the pond?",
+  "標答": "80",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-38-v2": {
+  "題目": "A rectangular garden is 12 meters long and 8 meters wide, and a square pond with sides of 4 meters is located inside it. What area of the garden is excluded by the pond?",
+  "標答": "80",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-38-v3": {
+  "題目": "A rectangular garden that is 12 meters long and 8 meters wide contains a square pond, which has sides of 4 meters. What is the area of the garden excluding the pond?",
+  "標答": "80",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-39-v1": {
+  "題目": "To Jack, who had 40 dollars, he gave 15 dollars to Mary and received 15 dollars from Peter. Mary had 25 dollars before receiving the money. How much money does Jack have now?",
+  "標答": "40",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-39-v3": {
+  "題目": "Jack has 40 dollars. He gives 15 dollars to Mary and receives 15 dollars from Peter. Before receiving the money, Mary had 25 dollars. How much money does Jack have now?",
+  "標答": "40",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-39-v4": {
+  "題目": "Jack has 60 dollars. He gives 25 dollars to Mary and receives 30 dollars from Peter. Mary has 40 dollars before receiving the money. How much money does Jack have now?",
+  "標答": "65",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-40-v1": {
+  "題目": "Susan has exactly 30 books, and David has 10 more books than Susan. David and Susan have 60 books altogether. How many books does David have?",
+  "標答": "拒",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-40-v2": {
+  "題目": "Susan has exactly 30 books. David has 10 more books than Susan. Altogether, David and Susan have 60 books. How many books does David have?",
+  "標答": "拒",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-40-v3": {
+  "題目": "David, who has 10 more books than Susan, and Susan have 60 books altogether. Susan has exactly 30 books. How many books does David have?",
+  "標答": "拒",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-41-v1": {
+  "題目": "Of the 56 apples in a basket, 18 are green, and the rest are red. How many red apples are in the basket?",
+  "標答": "38",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-41-v2": {
+  "題目": "There are 56 apples in a basket, 18 of which are green. How many apples are red?",
+  "標答": "38",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-41-v3": {
+  "題目": "A basket contains 56 apples. Of these, 18 are green and the rest are red. How many red apples are in the basket?",
+  "標答": "38",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-41-v4": {
+  "題目": "There are 42 apples in a basket. Of these, 15 are green and the rest are red. How many red apples are in the basket?",
+  "標答": "27",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-43-v1": {
+  "題目": "Owning 42 stamps, Michael has 14 more than Daniel does. How many stamps does Daniel have?",
+  "標答": "28",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-43-v2": {
+  "題目": "The 42 stamps owned by Michael are 14 more than the stamps owned by Daniel. How many stamps does Daniel have?",
+  "標答": "28",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-43-v3": {
+  "題目": "Michael owns 42 stamps. This is 14 more than Daniel owns. How many stamps does Daniel have?",
+  "標答": "28",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-43-v4": {
+  "題目": "Michael owns 56 stamps, which is 17 more than Daniel owns. How many stamps does Daniel have?",
+  "標答": "39",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-44-v1": {
+  "題目": "Anna owns 18 pencils, and Lisa has twice as many pencils as Anna. How many pencils do they have altogether?",
+  "標答": "54",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-44-v2": {
+  "題目": "Anna's pencil collection is 18 pencils, and Lisa's pencil collection is twice the size of Anna's. How many pencils are owned by Lisa and Anna altogether?",
+  "標答": "54",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-44-v4": {
+  "題目": "The number of markers that Tom has is three times the number that Emma has. Emma owns 24 markers. How many markers do they have altogether?",
+  "標答": "96",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-45-v1": {
+  "題目": "The library, which had 150 books before 35 books were borrowed and 12 books were returned, now contains how many books?",
+  "標答": "127",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-45-v2": {
+  "題目": "Before 35 books were borrowed and 12 books were returned, 150 books were present in the library; how many books are present now?",
+  "標答": "127",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-45-v3": {
+  "題目": "The library had 150 books before 35 books were borrowed. If 12 books were then returned, how many books are currently in the library?",
+  "標答": "127",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-46-v1": {
+  "題目": "For every 5 blue balls in a box, there are 3 red balls. The box contains 64 balls in total and no other balls. How many red balls are in the box?",
+  "標答": "24",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-46-v2": {
+  "題目": "In a box, 3 red balls are placed for every 5 blue balls that are placed there. The box is filled with 64 balls in total and no other balls. How many red balls are in the box?",
+  "標答": "24",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-46-v3": {
+  "題目": "For every 3 red balls in a box, there are 5 blue balls. The box contains 64 balls in total. It contains no other balls. How many red balls are in the box?",
+  "標答": "24",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-46-v4": {
+  "題目": "For every 4 red balls in a box, there are 7 blue balls. The box contains 88 balls in total and no other balls. How many red balls are in the box?",
+  "標答": "32",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-47-v1": {
+  "題目": "After David drinks 250 milliliters from a bottle that holds 750 milliliters of water, the remaining water is poured equally into 4 cups. How much water is in each cup?",
+  "標答": "125",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-47-v2": {
+  "題目": "A bottle holds 750 milliliters of water. 250 milliliters are drunk by David, and the remaining water is poured equally into 4 cups. How much water is in each cup?",
+  "標答": "125",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-47-v3": {
+  "題目": "A bottle holds 750 milliliters of water. David drinks 250 milliliters. The remaining water is poured equally into 4 cups. How much water is in each cup?",
+  "標答": "125",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-47-v4": {
+  "題目": "A bottle holds 900 milliliters of water. David drinks 300 milliliters and pours the remaining water equally into 5 cups. How much water is in each cup?",
+  "標答": "120",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-48-v1": {
+  "題目": "Robert spent 40 dollars. After that, he had twice as much money as James. James has 35 dollars. How much money did Robert have before spending the money?",
+  "標答": "110",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-48-v2": {
+  "題目": "Twice as much money as James was left with Robert after he spent 40 dollars. James has 35 dollars. How much money did Robert have before spending the money?",
+  "標答": "110",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-48-v3": {
+  "題目": "Robert, after spending 40 dollars, was left with twice as much money as James, who has 35 dollars. How much money did Robert have before spending the money?",
+  "標答": "110",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-48-v4": {
+  "題目": "After spending 15 dollars, Sarah was left with three times as much money as Tom. Tom has 10 dollars. How much money did Sarah have before spending the money?",
+  "標答": "45",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-49-v1": {
+  "題目": "After Sarah gives 8 of her candies to Lucy, who then eats 6 of her own candies, how many candies do Sarah and Lucy have altogether now, if each started with 30 candies?",
+  "標答": "54",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-49-v2": {
+  "題目": "Sarah and Lucy each have 30 candies. Sarah gives 8 of hers to Lucy, and 6 of Lucy's candies are then eaten. How many candies do they have altogether now?",
+  "標答": "54",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-49-v3": {
+  "題目": "Sarah and Lucy each have 30 candies. Sarah gives 8 of hers to Lucy, who then eats 6 of her own candies. How many candies do they have altogether now, counting the candies that each has?",
+  "標答": "54",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-49-v4": {
+  "題目": "Mia and Emma each have 24 candies. Mia gives 5 of hers to Emma, who then eats 3 of her own candies. How many candies do they have altogether now?",
+  "標答": "45",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-50-v1": {
+  "題目": "After 3 boys leave and 2 girls enter, how many girls are in the classroom if there are 24 students in it originally?",
+  "標答": "拒",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-50-v2": {
+  "題目": "In a classroom with 24 students, some are boys and the others are girls. If 3 boys are made to leave and 2 girls are allowed to enter, how many girls are in the classroom?",
+  "標答": "拒",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-50-v3": {
+  "題目": "There are 24 students in a classroom, some of whom are boys and the others girls. Three boys leave. Two girls enter. How many girls are in the classroom?",
+  "標答": "拒",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-51-v1": {
+  "題目": "17 marbles that Oliver gave to Henry were later returned 9 of them, leaving Oliver with how many marbles from his original 54?",
+  "標答": "46",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-51-v2": {
+  "題目": "After being given 17 marbles from Oliver's original 54, Henry later returned 9 marbles, so how many marbles does Oliver have now?",
+  "標答": "46",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-51-v3": {
+  "題目": "Oliver, who started with 54 marbles after giving 17 to Henry and having 9 returned to him, has how many marbles now?",
+  "標答": "46",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-51-v4": {
+  "題目": "Sarah started with 82 stickers. Of these, she gave 23 to Tom. Tom later returned 11 stickers to Sarah. How many stickers does Sarah have now?",
+  "標答": "70",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-52-v1": {
+  "題目": "After 7 books were added in the afternoon, how many books are on the shelf that originally contained 84 books and had 19 books removed during the morning?",
+  "標答": "72",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-52-v2": {
+  "題目": "A shelf that contained 84 books had 19 books removed during the morning, and 7 books were added in the afternoon. How many books are on the shelf now?",
+  "標答": "72",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-52-v3": {
+  "題目": "A shelf contained 84 books, from which 19 books were removed during the morning and to which 7 books were added in the afternoon. How many books are on the shelf now?",
+  "標答": "72",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-52-v4": {
+  "題目": "A shelf contained 62 books. During the morning, 14 books were removed, and in the afternoon, 9 books were added. How many books are on the shelf now?",
+  "標答": "57",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-53-v3": {
+  "題目": "Sophia has 13 pencils. Emma has twice as many pencils as Sophia, plus 4 more. How many pencils does Emma have?",
+  "標答": "30",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-53-v4": {
+  "題目": "Sophia has 8 pencils. Emma has 3 more than twice the number of pencils Sophia has. How many pencils does Emma have?",
+  "標答": "19",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-55-v1": {
+  "題目": "After selling 18 notebooks from the 7 packages of 12 notebooks each it had received, how many notebooks did a store have left?",
+  "標答": "66",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-55-v2": {
+  "題目": "7 packages containing 12 notebooks each were received by a store. After 18 notebooks were sold, how many notebooks remained?",
+  "標答": "66",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-55-v3": {
+  "題目": "A store that had received 7 packages containing 12 notebooks each sold 18 notebooks. How many notebooks remained?",
+  "標答": "66",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-55-v4": {
+  "題目": "A shop received 5 boxes with 9 markers each. After 17 markers were sold, how many markers remained?",
+  "標答": "28",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-56-v1": {
+  "題目": "After a 15% discount is applied to a jacket that costs 200 dollars, what is the total amount the customer must pay, including 12 dollars for delivery?",
+  "標答": "182",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-56-v2": {
+  "題目": "A jacket costing 200 dollars is reduced by 15%, and 12 dollars is charged for delivery. What is the total amount the customer must pay?",
+  "標答": "182",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-56-v3": {
+  "題目": "A jacket that costs 200 dollars is discounted by 15%, and the customer must also pay 12 dollars for delivery. What is the total amount the customer must pay?",
+  "標答": "182",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-56-v4": {
+  "題目": "A coat costs 300 dollars before a 20% discount. The customer must also pay 15 dollars for delivery. What is the total amount the customer must pay?",
+  "標答": "255",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-57-v1": {
+  "題目": "22 more coins than Daniel had, before James gave him 6 coins, how many more coins does James have than Daniel after the transaction?",
+  "標答": "10",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-57-v2": {
+  "題目": "Before being given 6 coins by James, Daniel had 22 fewer coins than James. How many more coins does James have than Daniel after the gifting?",
+  "標答": "10",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-57-v3": {
+  "題目": "James, who had 22 more coins than Daniel before giving him 6 coins, how many more coins does James have than Daniel after the transaction?",
+  "標答": "10",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-59-v1": {
+  "題目": "After Tom gives 6 candies to Jack, Tom and Jack will have the same number of candies. If Tom and Jack have 50 candies altogether, how many candies does Jack currently have?",
+  "標答": "19",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-59-v2": {
+  "題目": "Tom and Jack have 50 candies altogether. If 6 candies are given by Tom to Jack, they will have the same number of candies. How many candies does Jack currently have?",
+  "標答": "19",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-59-v3": {
+  "題目": "Tom and Jack have 50 candies altogether. If Tom gives 6 candies to Jack, they will have the same number of candies. How many candies does Jack have now?",
+  "標答": "19",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-60-v2": {
+  "題目": "A fence that surrounds a rectangular garden with a length of 15 meters and a width of 8 meters, except for a 2-meter-wide entrance, has how many meters of fencing?",
+  "標答": "44",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "ext1208-60-v3": {
+  "題目": "The rectangular garden, whose length is 15 meters and width is 8 meters, has an entrance of 2 meters; if a fence surrounds it except for this entrance, how many meters of fencing are needed?",
+  "標答": "44",
+  "檔": "GPT變形_1208.jsonl"
+ },
+ "evt1208-01": {
+  "題目": "Emma has 12 dollars. Her brother has three times as much as she does. Together, how much money do they have?",
+  "標答": 48,
+  "檔": "GPT事件題_1208b.jsonl"
+ },
+ "evt1208-02": {
+  "題目": "Jack has 8 fewer apples than Lucy. Jack has 15 apples. How many apples does Lucy have?",
+  "標答": 23,
+  "檔": "GPT事件題_1208b.jsonl"
+ },
+ "evt1208-03": {
+  "題目": "David has 50 dollars. He promised to give his sister 20 dollars, but he only gave her 12 dollars. How much money does David have left?",
+  "標答": 38,
+  "檔": "GPT事件題_1208b.jsonl"
+ },
+ "evt1208-04": {
+  "題目": "Alice has 24 marbles, and Bob has 10 marbles. Alice gives Bob 6 of hers. Bob then gives Charlie 4 marbles. How many marbles does Bob have now?",
+  "標答": 12,
+  "檔": "GPT事件題_1208b.jsonl"
+ },
+ "evt1208-05": {
+  "題目": "Kevin had 40 dollars. He planned to spend 15 dollars on a book but decided not to buy it. Instead, he bought a sandwich for 6 dollars. How much money does he have left?",
+  "標答": 34,
+  "檔": "GPT事件題_1208b.jsonl"
+ },
+ "evt1208-06": {
+  "題目": "Sarah bought 4 boxes of pencils. Each box contained 6 pencils. She kept half of the pencils and gave the rest equally to her three friends. How many pencils did each friend receive?",
+  "標答": 4,
+  "檔": "GPT事件題_1208b.jsonl"
+ },
+ "evt1208-07": {
+  "題目": "After giving 7 stickers to Anna and receiving 4 from Tom, Lily had 19 stickers. How many stickers did Lily have before either event happened?",
+  "標答": 22,
+  "檔": "GPT事件題_1208b.jsonl"
+ },
+ "evt1208-08": {
+  "題目": "John has 20 dollars. Peter has half as much as John. John gives Peter 5 dollars. Peter then spends one-third of what he now has. How much money do the two boys have altogether now?",
+  "標答": 25,
+  "檔": "GPT事件題_1208b.jsonl"
+ },
+ "evt1208-09": {
+  "題目": "Amy has 30 dollars. If she bought a dress for 18 dollars, she would have 12 dollars left. However, she bought two shirts costing 7 dollars each instead. How much money does she actually have left?",
+  "標答": 16,
+  "檔": "GPT事件題_1208b.jsonl"
+ },
+ "evt1208-10": {
+  "題目": "Olivia and Mia have 60 dollars altogether. Olivia has twice as much money as Mia. Olivia gives Mia 5 dollars. They each spend half of their remaining money. Their father then gives them 10 dollars each. How much money does Mia have now?",
+  "標答": 22.5,
+  "檔": "GPT事件題_1208b.jsonl"
+ },
+ "evt1208-01-nimp": {
+  "題目": "Emma started with 12 dollars. Her brother held three times the amount she had. What was their combined total?",
+  "標答": 48,
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "evt1208-02-nimp": {
+  "題目": "Lucy possessed 8 more apples than Jack. Given that Jack had 15, how many did Lucy own?",
+  "標答": 23,
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "evt1208-03-nimp": {
+  "題目": "David originally possessed 50 dollars. After promising to give his sister 20 dollars but only giving 12 dollars, what remained with David?",
+  "標答": 38,
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "evt1208-04-nimp": {
+  "題目": "Alice began with 24 marbles, while Bob had 10. After Alice gave Bob 6 marbles, and Bob subsequently gave Charlie 4, how many remained with Bob?",
+  "標答": 12,
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "evt1208-05-nimp": {
+  "題目": "Kevin started with 40 dollars. After deciding against a 15-dollar book purchase and instead buying a 6-dollar sandwich, what was his remaining balance?",
+  "標答": 34,
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "evt1208-06-nimp": {
+  "題目": "Sarah acquired 4 boxes of pencils, with 6 pencils in each. After keeping half, she distributed the remainder equally among her three friends. What was the count per friend?",
+  "標答": 4,
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "evt1208-07-nimp": {
+  "題目": "Lily’s sticker count changed after she gave 7 to Anna and received 4 from Tom, leaving her with 19. What was her original amount?",
+  "標答": 22,
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "evt1208-08-nimp": {
+  "題目": "John held 20 dollars, and Peter had half that sum. After John gave Peter 5 dollars, and Peter spent one-third of his new total, what was their combined amount?",
+  "標答": 25,
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "evt1208-09-nimp": {
+  "題目": "Amy started out with 30 dollars. After she purchased a dress for 18 dollars, she had 12 dollars remaining. Instead of that, she bought two shirts at 7 dollars each. What is the amount of money she has left now?",
+  "標答": 16,
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "evt1208-10-nimp": {
+  "題目": "Olivia and Mia have a combined total of 60 dollars. Olivia's amount is double Mia's. Olivia gives Mia 5 dollars. They then each spend half of what they have left. Their father gives each of them 10 dollars. How much money does Mia have at the end?",
+  "標答": 22.5,
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-01-nimp": {
+  "題目": "Tom started with 48 candies. He gave 15 candies to Jack. His mother then gave him 23 more candies. After that, Tom ate 6 candies. How many candies does Tom have in total now?",
+  "標答": "50",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-02-nimp": {
+  "題目": "Mary owns 36 books. Jack has 8 fewer books than Mary. Tom has 12 more books than Jack. What is the total number of books the three of them have?",
+  "標答": "104",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-03-nimp": {
+  "題目": "After Tom gave 18 stickers to his younger brother, he had 32 stickers remaining. How many stickers did Tom have at the beginning?",
+  "標答": "50",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-04-nimp": {
+  "題目": "A tank started with 120 liters of water. In the morning, one-third of the original amount was used. In the afternoon, one-fourth of the remaining water was used. What amount of water is left in the tank?",
+  "標答": "60",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-05-nimp": {
+  "題目": "The original price of a shirt was 800 dollars. The store applies a 20% discount. There is also a shipping fee of 60 dollars. What is the total amount the customer must pay?",
+  "標答": "700",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-06-nimp": {
+  "題目": "Alice, Bob, and Charlie share 1200 dollars in a ratio of 2 to 3 to 5, respectively. What is the amount of money that Bob receives?",
+  "標答": "360",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-08-nimp": {
+  "題目": "On a farm, there are only chickens and rabbits. Together, they have 35 heads and 94 legs. How many chickens and rabbits are there?",
+  "標答": "23, 12",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-15-nimp": {
+  "題目": "Starting at 240 dollars, the bicycle’s price first rises by 25% and then is reduced by 20% of that increased amount; what is its final cost?",
+  "標答": "240",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-16-nimp": {
+  "題目": "Three workers together produce 90 toys in 5 hours while working at a constant rate; how many toys could five workers make in 8 hours?",
+  "標答": "240",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-17-nimp": {
+  "題目": "The mean score of four students is 85 points, and three of them earned 78, 92, and 86 points; what score did the fourth student obtain?",
+  "標答": "84",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-18-nimp": {
+  "題目": "A rectangular garden has a perimeter of 70 meters and its length is 5 meters longer than its width; determine the garden’s area.",
+  "標答": "300",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-19-nimp": {
+  "題目": "A theater sold 40 tickets totaling 390 dollars, with adult tickets priced at 12 dollars each and child tickets at 7 dollars each; how many adult tickets and how many child tickets were sold?",
+  "標答": "22, 18",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-20-nimp": {
+  "題目": "Alice owns 30 beads while Bob has fewer; after Alice gives Bob 8 beads, how many beads does Bob now have?",
+  "標答": "拒",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-21-nimp": {
+  "題目": "Sarah possesses 45 apples and 28 oranges; after giving 12 apples to Mike and then buying 8 more apples, how many apples does she have?",
+  "標答": "41",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-22-nimp": {
+  "題目": "John has 36 marbles and Peter has 24; after John gives 9 marbles to Peter, what is the total number of marbles they now have together?",
+  "標答": "60",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-23-nimp": {
+  "題目": "Lucy possesses 18 more stickers than Emma does; after she hands 5 stickers over to Emma, the difference between their sticker counts becomes how many?",
+  "標答": "8",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-24-nimp": {
+  "題目": "In a shop there are 6 boxes, each holding 24 pencils, together with 15 notebooks; after 38 pencils are sold, how many pencils are left?",
+  "標答": "106",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-25-nimp": {
+  "題目": "Kevin starts with $80, spends half of it on a bag, and afterward receives $20 from his father; what is his total money now?",
+  "標答": "60",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-26-nimp": {
+  "題目": "Mary’s book collection is twice the size of Anna’s, while Anna has three times as many books as Lisa; if together they own 100 books, how many books does Lisa have?",
+  "標答": "10",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-27-nimp": {
+  "題目": "A tank initially contains 150 liters of water, with water entering at 12 L per minute and leaving at 7 L per minute; what volume will be in the tank after 10 minutes?",
+  "標答": "200",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-29-nimp": {
+  "題目": "Tom owns 30 candies, and Jack has 10 more candies than Tom; given that Jack actually has 35 candies, how many candies does Jack have?",
+  "標答": "拒",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-30-nimp": {
+  "題目": "Alice has $50 and gives $15 to Bob; Bob then spends $5. How much money does Bob have now?",
+  "標答": "10",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-31-nimp": {
+  "題目": "Anna possessed 64 stickers while Ben possessed 27; after Anna transferred 12 stickers to Ben and Ben returned 5 stickers to Anna, what is the difference between Anna's and Ben's sticker counts now?",
+  "標答": "23",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-32-nimp": {
+  "題目": "Mary owns 20 coins, David has 8 fewer coins than she does, and Peter's collection equals three times David's; what total number of coins do Peter and David hold together?",
+  "標答": "48",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-33-nimp": {
+  "題目": "With $120 at his disposal, Tom first allocates 30% of it to shoes and then spends half of the remaining amount on a jacket; how much money does he have left?",
+  "標答": "42",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-34-nimp": {
+  "題目": "In a store there are 5 boxes of red pens and 3 boxes of blue pens, each box containing 20 pens; after 35 red pens and 12 blue pens are sold, how many pens remain in stock?",
+  "標答": "113",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-35-nimp": {
+  "題目": "Lucy has 16 more candies than Emma, who has 9 more candies than Sarah; if Lucy gives 10 candies to Sarah, how many more candies does Lucy now have than Sarah?",
+  "標答": "5",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-36-nimp": {
+  "題目": "A bag holds red and blue balls totaling 72, with twice as many red balls as blue; how many blue balls are in the bag?",
+  "標答": "24",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-37-nimp": {
+  "題目": "A farmer keeps 48 chickens and 16 cows, each chicken eating 2 units of feed per day and each cow 5 units; what is the total amount of feed the animals consume in 3 days?",
+  "標答": "528",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-38-nimp": {
+  "題目": "A rectangular garden measures 12 m by 8 m and contains a square pond of side 4 m; what is the area of the garden not occupied by the pond?",
+  "標答": "80",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-39-nimp": {
+  "題目": "Jack has 40 dollars. Mary, who had 25 dollars before receiving the money, is given 15 dollars by Jack, and Peter gives Jack 15 dollars. How much money does Jack have now?",
+  "標答": "40",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-40-nimp": {
+  "題目": "Susan owns exactly 30 books, while David owns 10 more books than she does. If their collections total 60 books, how many books belong to David?",
+  "標答": "拒",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-41-nimp": {
+  "題目": "Of the 56 apples in a basket, 18 are green, while all the others are red. How many red apples does the basket contain?",
+  "標答": "38",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-42-nimp": {
+  "題目": "Emily used 24 dollars of her original 90 dollars to buy books, after which her grandmother gave her another 15 dollars. How much money does Emily have now?",
+  "標答": "81",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-43-nimp": {
+  "題目": "Daniel owns 14 fewer stamps than Michael, whose stamp collection contains 42 stamps. How many stamps does Daniel have?",
+  "標答": "28",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-44-nimp": {
+  "題目": "Anna owns 18 pencils, and Lisa's pencil collection is twice as large as Anna's. How many pencils do Anna and Lisa have altogether?",
+  "標答": "54",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-45-nimp": {
+  "題目": "A library originally held 150 books. After 35 books were borrowed and 12 books were returned, how many books are in the library now?",
+  "標答": "127",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-46-nimp": {
+  "題目": "A box holds 64 balls, all of which are red or blue, with 5 blue balls for every 3 red balls. How many red balls are in the box?",
+  "標答": "24",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-47-nimp": {
+  "題目": "A bottle contains 750 milliliters of water. After David drinks 250 milliliters, the remaining liquid is divided equally into 4 cups. How much water does each cup hold?",
+  "標答": "125",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-48-nimp": {
+  "題目": "Following an expenditure of 40 dollars, Robert possessed twice the amount of money that James had. Given that James has 35 dollars, what was Robert's original amount before spending?",
+  "標答": "110",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-49-nimp": {
+  "題目": "Both Sarah and Lucy initially possess 30 candies each. After Sarah transfers 8 candies to Lucy, and Lucy subsequently consumes 6 of her own candies, what is the total number of candies they have now?",
+  "標答": "54",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-50-nimp": {
+  "題目": "A classroom initially contains 24 students, consisting of boys and girls. Once 3 boys depart and 2 girls arrive, how many girls are present in the room?",
+  "標答": "拒",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-51-nimp": {
+  "題目": "Oliver began with 54 marbles. After giving 17 marbles to Henry, and receiving 9 marbles back from Henry subsequently, how many marbles does Oliver have currently?",
+  "標答": "46",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-52-nimp": {
+  "題目": "A shelf originally held 84 books. After 19 books were taken away in the morning, and 7 books were added in the afternoon, what is the current number of books on the shelf?",
+  "標答": "72",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-53-nimp": {
+  "題目": "Sophia owns 13 pencils. Emma's pencil count is 4 more than double the number of pencils that Sophia has. How many pencils does Emma have?",
+  "標答": "30",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-54-nimp": {
+  "題目": "A basket contains a total of 96 apples, consisting only of green and red varieties. Given that for every 3 green apples there are 5 red apples, how many green apples are in the basket?",
+  "標答": "36",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-55-nimp": {
+  "題目": "A delivery brought 7 parcels, each containing 12 notebooks; after 18 notebooks were sold, how many are left?",
+  "標答": "66",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-56-nimp": {
+  "題目": "The jacket's original price is $200, which is reduced by a 15% discount, and a $12 delivery fee is added—what total must the buyer pay?",
+  "標答": "182",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-57-nimp": {
+  "題目": "Prior to handing 6 coins to Daniel, James possessed 22 more coins than Daniel; after the transfer, how many more coins does James still have than Daniel?",
+  "標答": "10",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-59-nimp": {
+  "題目": "Together Tom and Jack own 50 candies, and if Tom were to give Jack 6 candies they would each have the same amount—how many candies does Jack have now?",
+  "標答": "19",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "ext1208-60-nimp": {
+  "題目": "A rectangular garden measuring 15 m by 8 m is to be fenced, leaving a 2‑meter‑wide gate un‑fenced; how many meters of fence are required?",
+  "標答": "44",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "weak1208-01-nimp": {
+  "題目": "With 213 students slated for a field trip and each bus able to seat at most 40 students, what is the fewest number of buses that must be used?",
+  "標答": "6",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "weak1208-02-nimp": {
+  "題目": "A farmer places 143 eggs into cartons that each hold 12 eggs—how many cartons can be filled completely?",
+  "標答": "11",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "weak1208-03-nimp": {
+  "題目": "A shop had 180 bottles of juice. Three-fifths of the bottles were sold. How many bottles of juice are left?",
+  "標答": "72",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "weak1208-04-nimp": {
+  "題目": "A tank contained 360 liters of water. Two-thirds of the water was removed, and then 45 liters of water were added. How many liters of water are in the tank now?",
+  "標答": "165",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "weak1208-05-nimp": {
+  "題目": "Anna possessed 240 dollars. She spent one-fourth of her money on clothes and one-third of her remaining money on shoes. How much money does she have left?",
+  "標答": "120",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "weak1208-06-nimp": {
+  "題目": "A library had 450 books. Two-fifths of the books were fiction books. Half of the fiction books were borrowed. How many fiction books remain in the library?",
+  "標答": "90",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "weak1208-07-nimp": {
+  "題目": "A bus traveled for 2 hours and 25 minutes, stopped for 35 minutes, and then traveled for another 1 hour and 40 minutes. How many minutes does the entire trip take?",
+  "標答": "280",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "weak1208-08-nimp": {
+  "題目": "A container held 120 liters of milk. One-third of the milk was poured into another container. How many liters of milk remain in the first container?",
+  "標答": "80",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "weak1208-09-nimp": {
+  "題目": "There were 84 students in a school club. Three-sevenths of the students were boys. How many girls are in the club?",
+  "標答": "48",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "weak1208-10-nimp": {
+  "題目": "A store originally had 320 bags of rice. It sold one-fourth of the original amount on Monday and two-fifths of the remaining amount on Tuesday. How many bags of rice are left?",
+  "標答": "144",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-01-nimp": {
+  "題目": "Cookies are baked by a baker in 8 trays, with 12 cookies placed on each tray. In the morning, 30 cookies are sold, and in the afternoon he sells twice as many. The cookies that remain are then divided equally among 3 children. How many cookies does each child get?",
+  "標答": "2",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-02-nimp": {
+  "題目": "Oliver's collection has 8 more stamps than Mia's, and Oliver owns 24 stamps. How many stamps does Mia have?",
+  "標答": "16",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-04-nimp": {
+  "題目": "Emma starts with 45 dollars. After spending 3 dollars on each of 4 pens, she is given 10 dollars by her mother. How much money does she have then?",
+  "標答": "43",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-05-nimp": {
+  "題目": "On a farm there are 18 ducks, and the number of chickens is twice the number of ducks. After 9 chickens are sold, how many birds does the farmer still have?",
+  "標答": "45",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-06-nimp": {
+  "題目": "At a shop, apples are stored in 6 boxes, each holding 15 apples. Once 30 apples are sold, the rest are split evenly into 4 baskets. How many apples end up in each basket?",
+  "標答": "15",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-07-nimp": {
+  "題目": "Anna starts out with 24 apples. After she hands 6 apples to Ben, she buys 10 more apples. How many apples does she have then?",
+  "標答": "28",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-08-nimp": {
+  "題目": "Each of 8 bags of rice weighs 5 kilograms. When a man buys 3 additional bags, how many kilograms of rice are there in total?",
+  "標答": "55",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-09-nimp": {
+  "題目": "With 40 dollars, Tom buys 5 books that cost 6 dollars each. Half of the money he has left is then given to his sister. How much money does Tom still have?",
+  "標答": "5",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-10-nimp": {
+  "題目": "A farmer owns 12 cows and 8 goats. After 5 more cows are bought and 3 goats are sold, how many animals does the farmer have now?",
+  "標答": "22",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-11-nimp": {
+  "題目": "A teacher, who has 48 pencils, hands 12 of them to another teacher. The pencils that remain are then shared equally among 6 students. How many pencils does each student get?",
+  "標答": "6",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-12-nimp": {
+  "題目": "Mary starts with 8 apples. If David, who has 36 apples, gives her 12 apples, how many apples do the two of them have in total?",
+  "標答": "44",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-13-nimp": {
+  "題目": "Pencils are packed into 5 boxes, with 8 pencils in every box. Altogether, how many pencils are there?",
+  "標答": "40",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-14-nimp": {
+  "題目": "Peter, who has 60 dollars, spends money on 4 books priced at 8 dollars each. His father then gives him 15 dollars. How much money does Peter have now?",
+  "標答": "43",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-15-nimp": {
+  "題目": "After Lucy gives 12 of her 48 candies to Jack, the candies that are left are placed equally into 4 bags. How many candies end up in each bag?",
+  "標答": "9",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-16-nimp": {
+  "題目": "A farmer owns 15 cows and twice as many sheep as cows. If 5 more sheep are bought, how many animals will the farmer have then?",
+  "標答": "50",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-17-nimp": {
+  "題目": "A farmer owns 10 cows, and his goats number twice as many as his cows. After 4 goats are sold, how many animals does the farmer have now?",
+  "標答": "26",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-18-nimp": {
+  "題目": "Every week for 7 weeks, Julia puts aside 8 dollars. She then spends 19 dollars on a toy. How much money does she have left?",
+  "標答": "37",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-19-nimp": {
+  "題目": "A garden contains 48 flowers, and roses make up half of them. How many of the flowers are not roses?",
+  "標答": "24",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-20-nimp": {
+  "題目": "Susan has 28 cards, and Michael's collection is 16 cards larger than hers. How many cards do the two of them have altogether?",
+  "標答": "72",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-21-nimp": {
+  "題目": "A fruit seller starts out with 36 apples and 24 pears. After 15 apples and 8 pears are sold, how many pieces of fruit remain?",
+  "標答": "37",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-22-nimp": {
+  "題目": "The bicycle Sophie wants to buy costs 120 dollars. Having saved 85 dollars so far, how much more money does she need?",
+  "標答": "35",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-23-nimp": {
+  "題目": "67 children are taking a trip to a museum. If each bus holds 20 children, how many buses are needed to carry them all?",
+  "標答": "4",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-24-nimp": {
+  "題目": "Every day, 25 toys are produced by a factory. How many toys will have been made in 6 days?",
+  "標答": "150",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-25-nimp": {
+  "題目": "Grapes cost 4 dollars per kilogram and strawberries cost 6 dollars per kilogram. If Rachel bought 3 kilograms of grapes and 2 kilograms of strawberries, how much did she pay in total?",
+  "標答": "24",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-26-nimp": {
+  "題目": "At a school, 245 boys and 218 girls are enrolled. How many students does the school have in all?",
+  "標答": "463",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-27-nimp": {
+  "題目": "From her 72 beads, Nancy used 28 to make a necklace and 16 to make a bracelet. How many beads were left?",
+  "標答": "28",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-28-nimp": {
+  "題目": "A parking lot is made up of 9 rows, with 14 parking spaces in each row. How many parking spaces are there in total?",
+  "標答": "126",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-29-nimp": {
+  "題目": "George has 63 dollars, and his brother has one third of that amount. How much money does George's brother have?",
+  "標答": "21",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-30-nimp": {
+  "題目": "A gardener divides 84 flowers equally among 7 rows. How many flowers will be in every row?",
+  "標答": "12",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-31-nimp": {
+  "題目": "Tickets cost 9 dollars each, and Emily bought 5 of them, paying with a 50 dollar bill. How much change should she receive?",
+  "標答": "5",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-32-nimp": {
+  "題目": "A water tank holds 120 liters of water. If 8 liters flow out of the tank every minute, how much water will be left after 5 minutes?",
+  "標答": "80",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-33-nimp": {
+  "題目": "Henry started with 26 blue balloons and 18 yellow balloons. After giving away 9 blue balloons, how many balloons does he have now?",
+  "標答": "35",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-34-nimp": {
+  "題目": "A shopkeeper sold 18 sandwiches in the morning. In the afternoon, he sold 7 more than he had sold earlier. What was the total number of sandwiches sold?",
+  "標答": "43",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-35-nimp": {
+  "題目": "A bag holds 40 colored balls. Fifteen of the balls are red, 12 are green, and the remaining ones are blue. How many blue balls are in the bag?",
+  "標答": "13",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-36-nimp": {
+  "題目": "A zoo contains 28 monkeys and 16 elephants. The zoo receives 7 more monkeys. What is the total number of animals now?",
+  "標答": "51",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-38-nimp": {
+  "題目": "A train travels 65 kilometers every hour. What is the distance traveled by the train in 4 hours?",
+  "標答": "260",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-39-nimp": {
+  "題目": "A school has 15 classrooms. Each classroom has 24 desks. What is the total number of desks in the school?",
+  "標答": "360",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-40-nimp": {
+  "題目": "William has 54 dollars. He has 18 dollars less than his sister. What is the amount of money his sister has?",
+  "標答": "72",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-41-nimp": {
+  "題目": "A farmer gathered 95 eggs and places them 12 to a carton; how many cartons will be completely filled?",
+  "標答": "7",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-42-nimp": {
+  "題目": "Grace purchased 6 oranges at $2 apiece and 4 bananas at $3 each; what total amount did she pay?",
+  "標答": "24",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-43-nimp": {
+  "題目": "Initially the pool holds 200 liters of water; after 75 liters are poured in and later 40 liters are taken out, what volume remains?",
+  "標答": "235",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-45-nimp": {
+  "題目": "The bakery sold 42 loaves Saturday and twice that number on Sunday; what is the combined total sold across both days?",
+  "標答": "126",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-46-nimp": {
+  "題目": "With 23 cats and 17 dogs on hand, a pet store sold 6 cats and acquired 4 additional dogs; how many animals are in the store now?",
+  "標答": "38",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-47-nimp": {
+  "題目": "Charlotte possesses $80 and spends three‑quarters of it on a dress; what amount remains?",
+  "標答": "20",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-48-nimp": {
+  "題目": "The farmer sets out 13 rows of tomatoes, each containing 8 plants; how many tomato plants are there in total?",
+  "標答": "104",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-49-nimp": {
+  "題目": "Ethan owns 45 marbles, while Noah’s collection contains twice that amount. By how many marbles does Noah’s collection exceed Ethan’s?",
+  "標答": "45",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-50-nimp": {
+  "題目": "After buying 3 bags of flour, each weighing 4 kilograms, a woman uses 5 kilograms to bake bread. How many kilograms of flour does she have left?",
+  "標答": "7",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-51-nimp": {
+  "題目": "How many books were sold in total by a bookstore whose daily sales were 35 books on Friday, 48 books on Saturday, and 37 books on Sunday?",
+  "標答": "120",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-52-nimp": {
+  "題目": "From a supply of 53 apples, a teacher gives 5 apples to each of 9 children. How many apples remain?",
+  "標答": "8",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-53-nimp": {
+  "題目": "Olivia’s collection includes 27 red ribbons and 15 blue ribbons, and she adds 8 more blue ribbons to it. What is the total number of ribbons she has?",
+  "標答": "50",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-54-nimp": {
+  "題目": "Lucas purchases 4 notebooks and 5 pencils, with each notebook priced at 6 dollars and each pencil at 2 dollars. What is the total amount he pays?",
+  "標答": "34",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-56-nimp": {
+  "題目": "A museum that received 156 visitors in the morning had another 89 visitors in the afternoon. What was its total visitor count for the day?",
+  "標答": "245",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-57-nimp": {
+  "題目": "After giving half of her 72 chocolates to her friends, Rebecca eats 6 chocolates herself. How many chocolates does she have left?",
+  "標答": "30",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-58-nimp": {
+  "題目": "If 108 potatoes are packed equally into 9 sacks by a farmer, how many potatoes are in each sack?",
+  "標答": "12",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-59-nimp": {
+  "題目": "Samuel spends 23 dollars on a new shirt after earning 12 dollars a day for 5 days. How much money does he have left?",
+  "標答": "37",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-60-nimp": {
+  "題目": "A red bicycle is priced at 145 dollars, while a blue bicycle costs 38 dollars more. What is the combined cost of the two bicycles?",
+  "標答": "328",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-61-nimp": {
+  "題目": "At a station, one bus picks up 28 of the 64 waiting passengers, and another bus picks up 19. How many passengers are still waiting?",
+  "標答": "17",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-62-nimp": {
+  "題目": "Each cake a baker makes requires 3 cups of flour. If she has 20 cups of flour, how many whole cakes can she make?",
+  "標答": "6",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-63-nimp": {
+  "題目": "After using 12 white beads to make a necklace, how many beads does Jessica have left if she started with 18 red beads, 24 green beads, and 30 white beads?",
+  "標答": "60",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-64-nimp": {
+  "題目": "What is the area, in square meters, of a rectangular garden whose length is 12 meters and whose width is 7 meters?",
+  "標答": "84",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-73-nimp": {
+  "題目": "A school with 96 students on a trip splits them into 4 equal groups. If 2 teachers ride along with each group, how many total people are in every group?",
+  "標答": "26",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-74-nimp": {
+  "題目": "Victoria owns 90 photos and places 8 on each album page. What is the total number of pages required for all her pictures?",
+  "標答": "12",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-75-nimp": {
+  "題目": "A farmer gathered 36 eggs on Monday. On Tuesday, he found 12 more than he did on Monday. After selling 50 eggs from the two-day total, how many remain from that collection?",
+  "標答": "34",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-76-nimp": {
+  "題目": "A clothing shop starts with 64 shirts. After getting a shipment of 27 and selling 19, how many shirts are left on the rack?",
+  "標答": "72",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-77-nimp": {
+  "題目": "With 14 shelves in the library and 6 dictionaries per shelf, what is the combined total number of books?",
+  "標答": "84",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-78-nimp": {
+  "題目": "Having 75 dollars, Natalie uses two fifths of her cash to buy a gift. What is the remaining balance in her wallet?",
+  "標答": "45",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-79-nimp": {
+  "題目": "Andrew's collection of 42 toy cars is larger than Brian's by 9 pieces. How many cars do the two boys have in total?",
+  "標答": "75",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-80-nimp": {
+  "題目": "A hotel with 73 guests traveling to the airport requires vans that hold 9 people each. How many vehicles are necessary for the trip?",
+  "標答": "9",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-81-nimp": {
+  "題目": "Madison spends money on 4 bags of rice, which cost 8 dollars each, and 3 bottles of oil, which cost 5 dollars each. What is the total amount she spends?",
+  "標答": "47",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-82-nimp": {
+  "題目": "A field shaped like a rectangle has a length of 16 meters and a width of 9 meters. What is the perimeter of this field?",
+  "標答": "50",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-83-nimp": {
+  "題目": "Hannah is trying to finish a book of 90 pages. After she reads 24 pages on Saturday and 31 pages on Sunday, how many pages are left for her to read?",
+  "標答": "35",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-84-nimp": {
+  "題目": "A florist keeps roses in 5 bunches, and each bunch holds 12 roses. If 7 roses are sold, how many roses does the florist have remaining?",
+  "標答": "53",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-85-nimp": {
+  "題目": "Shells were collected by three children: Alex gathered 18, Betty gathered 24, and Chris gathered 30. On average, how many shells did each of the three children collect?",
+  "標答": "24",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-86-nimp": {
+  "題目": "A toy store begins with 86 teddy bears in stock. Once 29 of them are sold and 15 new teddy bears arrive, how many teddy bears will the store have?",
+  "標答": "72",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-89-nimp": {
+  "題目": "Dennis owns 35 coins. Patrick's collection is 27 coins larger than Dennis's. How many coins do the two of them have in total?",
+  "標答": "97",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-90-nimp": {
+  "題目": "Over 4 days, 45 muffins are baked by a bakery each morning. After 138 of these muffins were sold, how many muffins remain?",
+  "標答": "42",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-91-nimp": {
+  "題目": "Towels costing 7 dollars apiece are bought by a woman, who purchases 6 of them. If she hands over a 100 dollar bill, how much change should she get back?",
+  "標答": "58",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-92-nimp": {
+  "題目": "A farmer who owns 14 horses keeps twice as many sheep as horses. After 6 sheep are sold, how many animals does the farmer then have?",
+  "標答": "36",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-93-nimp": {
+  "題目": "Water flows out of a tank that initially holds 180 liters, at a rate of 9 liters every minute. After 8 minutes have passed, how many liters of water are left in the tank?",
+  "標答": "108",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-94-nimp": {
+  "題目": "At a summer camp with 85 children, each tent is able to hold 6 children. How many tents are required so that all the children have a place to sleep?",
+  "標答": "15",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-95-nimp": {
+  "題目": "The numbers of seashells collected by Laura, Daniel, and Megan are 15, 21, and 30 respectively. What is the average number of seashells collected by the three children?",
+  "標答": "22",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-96-nimp": {
+  "題目": "Chocolate is stored at a shop in 7 boxes, each containing 10 chocolates. After 22 chocolates are sold, the remaining ones are divided equally among 6 bags. How many chocolates end up in each bag?",
+  "標答": "8",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-97-nimp": {
+  "題目": "The length of a rectangular playground is 18 meters, and its width is 13 meters. What is the perimeter of the playground?",
+  "標答": "62",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-99-nimp": {
+  "題目": "Jessica starts with 64 dollars. She buys 4 magazines at 5 dollars each, and afterwards she is given 12 dollars by her aunt. How much money does she have then?",
+  "標答": "56",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-100-nimp": {
+  "題目": "In the morning, a farmer gathers 32 eggs, and in the afternoon he gathers twice as many. After 58 of the eggs collected that day are sold, how many of that day's eggs does he still have?",
+  "標答": "38",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-101-nimp": {
+  "題目": "84 students from a school are going on a trip. They are divided evenly into 7 groups, with 3 teachers accompanying each group. How many people are in a group?",
+  "標答": "15",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-102-nimp": {
+  "題目": "Peter has a rope that measures 5 meters in length. When 125 centimeters are cut off, how many centimeters of rope are left?",
+  "標答": "375",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-103-nimp": {
+  "題目": "Sarah owns 48 red beads and 32 blue beads. One fourth of her red beads are given away. Altogether, how many beads does she still have?",
+  "標答": "68",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "gpt1207-104-nimp": {
+  "題目": "At a grocery store, apples are sold for 3 dollars per kilogram, while peaches cost 5 dollars per kilogram. Kevin buys 4 kilograms of apples and 3 kilograms of peaches. What is the total amount of money he spends?",
+  "標答": "27",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "adv1208-01-nimp": {
+  "題目": "Emma has 45 stickers and Olivia has 28; if Emma transfers 12 stickers to Olivia, by how many stickers does Olivia now exceed Emma?",
+  "標答": "7",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "adv1208-02-nimp": {
+  "題目": "A bakery produces 120 cookies in the morning and 85 in the afternoon; after selling 47 cookies and giving away 18, how many cookies remain?",
+  "標答": "140",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "adv1208-03-nimp": {
+  "題目": "David ends up with 29 marbles after handing 16 to his brother; what was his original number of marbles?",
+  "標答": "45",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "adv1208-04-nimp": {
+  "題目": "There are 53 students on a school trip and each van holds 8 students; what is the minimum number of vans required to transport all the students?",
+  "標答": "7",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "adv1208-06-nimp": {
+  "題目": "A tank contains 80 liters of water, and Peter uses three‑fourths of it; how many liters remain in the tank?",
+  "標答": "20",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "adv1208-07-nimp": {
+  "題目": "A farmer keeps 24 chickens, 15 ducks, 8 cows, and 6 sheep; what is the total number of legs of all these animals?",
+  "標答": "134",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "adv1208-09-nimp": {
+  "題目": "The length of a rectangular playground is 20 meters, and the playground has a perimeter of 64 meters. What is the area of the playground?",
+  "標答": "240",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ },
+ "adv1208-10-nimp": {
+  "題目": "At 9:45 a.m., a train departs from the station. It travels for 2 hours and 35 minutes, makes a stop that lasts 20 minutes, and then continues for another 1 hour and 15 minutes. At what time will the train reach its final destination?",
+  "標答": "1:55 p.m.",
+  "檔": "GPT換說法_NIM_1208.jsonl"
+ }
+}

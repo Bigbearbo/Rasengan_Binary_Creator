@@ -1,0 +1,47 @@
+{"詞": "句構·倒裝前置介詞", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "句首介系詞片語＋逗號＋主句（Into the basket, Mia puts …）＝場所片語前置的倒裝；還原時片語搬回句尾", "例": "Into an empty jar, Alice, who has 30 beads, puts 8 beads", "來源": "讀英文十八任 12-08（ 倒裝收編）"}
+{"詞": "into", "概念": "句構", "細類": "句構·倒裝前置介詞"}
+{"詞": "onto", "概念": "句構", "細類": "句構·倒裝前置介詞"}
+{"詞": "inside", "概念": "句構", "細類": "句構·倒裝前置介詞"}
+{"詞": "in", "概念": "句構", "細類": "句構·倒裝前置介詞"}
+{"詞": "to", "概念": "句構", "細類": "句構·倒裝前置介詞"}
+{"詞": "from", "概念": "句構", "細類": "句構·倒裝前置介詞"}
+{"詞": "out of", "概念": "句構", "細類": "句構·倒裝前置介詞"}
+{"詞": "句構·倒裝部分整體", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "Of the N X that S had, M were V-ed＝整體（關係子句）前置、部分在主句", "例": "Of the 90 dollars that Emily had, 24 dollars were spent", "來源": "讀英文十八任 12-08"}
+{"詞": "of", "概念": "句構", "細類": "句構·倒裝部分整體"}
+{"詞": "句構·分號問句", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "分號後面接 wh 問詞＝問句界線（…pencils; how many …?）；切成陳述句＋問句", "例": "Three friends equally received the remaining pencils after Sarah kept half of the total from 4 boxes of 6 pencils; how many pencils did each friend receive?", "來源": "讀英文二十五任 12-08（evt1208-06-v2）"}
+{"詞": "how", "概念": "句構", "細類": "句構·分號問句"}
+{"詞": "what", "概念": "句構", "細類": "句構·分號問句"}
+{"詞": "which", "概念": "句構", "細類": "句構·分號問句"}
+{"詞": "句構·分詞持有", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": ["\\bwith \\d+(?:\\.\\d+)? (?:dollars?|cents?|euros?|pounds?)\\b", "^(?:In|On|At|Inside) (?:a|an|the) "], "條件": "冠詞＋容器＋分詞／with＋數量（a tank holding 80 liters of water）＝容器持有句；拆成「The C has Q X.」放在該句前，原處換成 the C", "例": "From a water tank holding 80 liters of water, Peter uses three-fourths of the water.", "來源": "讀英文二十五任 12-08（adv1208-06-v2）"}
+{"詞": "holding", "概念": "句構", "細類": "句構·分詞持有"}
+{"詞": "containing", "概念": "句構", "細類": "句構·分詞持有"}
+{"詞": "filled with", "概念": "句構", "細類": "句構·分詞持有"}
+{"詞": "carrying", "概念": "句構", "細類": "句構·分詞持有"}
+{"詞": "storing", "概念": "句構", "細類": "句構·分詞持有"}
+{"詞": "with", "概念": "句構", "細類": "句構·分詞持有"}
+{"概念": "句構", "詞": "(?:that|which) (?:has|had|contains|contained|holds|held)", "細類": "句構·分詞持有", "正規": true, "條件": "關係子句持有＝分詞持有同一族（A shelf that contained 84 books had …）；收編 事件框架_句構 ⑭ 關係持有", "來源": "讀英文二十八任 12-08（ext1208-52-v2）"}
+{"詞": "句構·後置場所持有", "概念": "句構", "細類": "節點", "上位": ["句構·分詞持有"], "排除": [], "例外們": [], "條件": "名詞片語裡藏持有：the Q X (of Y) in a C＝C 有 Q X；拆成「A C has Q X of Y.」放在該句前，原處換成 the Y in the C（倒裝 ⑧ 同族）", "例": "Three-fourths of the 80 liters of water in a tank is used by Peter.", "來源": "讀英文三十任 12-08（adv1208-06-v1）"}
+{"詞": "in", "概念": "句構", "細類": "句構·後置場所持有"}
+{"詞": "inside", "概念": "句構", "細類": "句構·後置場所持有"}
+{"詞": "on", "概念": "句構", "細類": "句構·後置場所持有"}
+{"詞": "句構·部分來源", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "S V F of the total from Q＝整體（來源量 Q）寫在部分後面；拆成 S had Q. S V F of the X.", "例": "Sarah kept half of the total from 4 boxes of 6 pencils", "來源": "讀英文二十五任 12-08（evt1208-06-v2）"}
+{"詞": "of the total from", "概念": "句構", "細類": "句構·部分來源"}
+{"詞": "of the total in", "概念": "句構", "細類": "句構·部分來源"}
+{"詞": "of the total of", "概念": "句構", "細類": "句構·部分來源"}
+{"詞": "of the", "概念": "句構", "細類": "句構·部分來源"}
+{"詞": "of her", "概念": "句構", "細類": "句構·部分來源"}
+{"詞": "of his", "概念": "句構", "細類": "句構·部分來源"}
+{"詞": "of their", "概念": "句構", "細類": "句構·部分來源"}
+{"詞": "時點·同時", "概念": "比較", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "While＋子句（自己的主詞＋過去式）＝同一段時間的兩件事；帳上照「子句先、主句後」讀（倒裝 ⑥；收編 英文讀解 四三同時離來）", "例": "While 6 customers left she got 9 new customers.", "來源": "讀英文二十七任 12-08"}
+{"詞": "while", "概念": "比較", "細類": "時點·同時"}
+{"詞": "句構·問句後置", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "問句不在最後（陳述句寫在問句後面）＝資訊順序倒置；問句先擱著，後面的陳述句搬到問句前（倒裝 ⑩）", "例": "After Emma gives Olivia 12 stickers, how many more stickers does Olivia have than Emma? Emma started with 45 stickers, and Olivia started with 28 stickers.", "來源": "讀英文二十七任 12-08（核心詞層試拆第二十四輪 adv1208-01-v1）"}
+{"詞": "句構·基準後補", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "F of the X in a C are V-ed 在前、The C has N X 在後＝分數事件的基準後補；C 在分數句前沒出現 → 持有句搬到分數句前（倒裝 ⑪）", "例": "Three-fifths of the bottles in a shop are sold. The shop has 180 bottles of juice.", "來源": "讀英文二十七任 12-08（weak1208-03-v3）"}
+{"詞": "句構·起點指稱", "概念": "句構", "細類": "節點", "上位": ["比率·分數基準原量"], "排除": [], "例外們": [], "條件": "From <原量>, S V …. What was <原量>?＝用名詞片語指稱起點；改成 S V …. How many X did S have at first?（倒裝 ⑫）", "例": "From the original total, Tom gave away 18 stickers and was left with 32. What was that original total?", "來源": "讀英文二十七任 12-08（ext1208-03-v2）"}
+{"概念": "句構", "詞": "(?:that|this) (?:original|initial|starting) (?:amount|number|total)", "細類": "句構·起點指稱", "正規": true}
+{"詞": "句構·被動分數主語", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "F of a P's X were V-ed＝被動句、主語是所有格的分數；改主動 The P V-ed F of his X（倒裝 ⑬）", "例": "Two-fifths of a farmer's oranges were sold in the morning", "來源": "讀英文二十七任 12-08（ext1208-14-v2）"}
+{"詞": "句構·被動還原", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "N X can be V-ed by S in T＝情態被動；改主動 S can V N X in T（問句同）（倒裝 ⑭）", "例": "90 toys can be produced by three workers in 5 hours.", "來源": "讀英文二十七任 12-08（ext1208-16-v2）"}
+{"詞": "can be", "概念": "句構", "細類": "句構·被動還原"}
+{"詞": "could be", "概念": "句構", "細類": "句構·被動還原"}
+{"詞": "句構·數量謂語", "概念": "句構", "細類": "節點", "上位": [], "排除": [], "例外們": [], "條件": "his X number K as many as his Y＝X 的數量是 Y 的 K 倍（主語是物、動詞說數量）；倒裝 ⑯ 改 S has K as many X as Y", "例": "A farmer owns 10 cows, and his goats number twice as many as his cows.", "來源": "讀英文三十二任 12-08（gpt1207-17-nimp）"}
+{"詞": "number", "概念": "句構", "細類": "句構·數量謂語"}
+{"詞": "numbers", "概念": "句構", "細類": "句構·數量謂語"}

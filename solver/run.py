@@ -1,19 +1,15 @@
 # -*- coding: utf-8 -*-
-"""HandWired-LeftBrain-1 v1.0 word-problem solver: public entry point.
+"""Speaking Python: public entry point of the rule-based word-problem solver.
 
-Pure-Python rules: read an English math word problem sentence by sentence, build an event
-ledger, solve it, and say in plain words what it read. If it is not sure, it refuses.
-No neural network is on the solving path and nothing calls a model or the network.
+Python rules: read an English math word problem sentence by sentence, build a ledger /
+fact table, solve it, and say what it read. If it is not sure, it refuses.
+The only neural network is the small spaCy model en_core_web_sm, used as a dictionary / syntax lookup
+(sentence and clause splitting, part of speech, dependencies). Every lookup is logged so it can later be
+absorbed into the program's own dictionary. All solving logic and rules are plain Python; nothing calls an
+LLM or an API (a one-time WordNet download by nltk, with a bundled snapshot as fallback).
 
-  python run.py "A tank starts with 21 liters. ..."          one problem
-  python run.py problems.txt                                 a file: problems separated by a blank line (or a line ---);
-                                                             an optional line "答案: 52" / "answer: 52" checks the answer
-  from run import solve_text; print(solve_text(text))
-
-Same output format as the team's local entry (語法模組/工具/題目入口.py). Only the English-reading
-route (英文讀解) runs here; the team's slower fallback routes, the second-machine cross-check and the
-model-teacher for corrections are switched off. Correction lines ("訂正: ...") are ignored here
-(learning writes files; that only runs locally).
+  python run.py "There are 47 apples shared equally among 5 children. ..."
+  from run import solve_one; d = solve_one(text)      # dict of sections
 """
 import os
 import re
@@ -31,6 +27,9 @@ for _f in FLAGS:
 os.environ["引擎後備秒"] = "0"
 os.environ["G1事件橋"] = "0"
 os.environ.setdefault("英文讀解", "1")
+# Same as the development tree: spaCy en_core_web_sm is the dictionary / syntax lookup (no longer blocked).
+# Every lookup is logged by 剖句記錄.py into solver/手搓算術/語法模組/知識庫/spaCy查詢紀錄.sqlite
+# (this run only: the Space disk is wiped on restart; to be organised later).
 
 sys.path.insert(0, HERE)
 import 團隊參數  # noqa: E402,F401  (the shim; cached in sys.modules before the solver imports its own)
@@ -39,45 +38,118 @@ sys.path.insert(0, os.path.join(MOD, "工具"))
 sys.path.insert(0, MOD)
 
 
+_NLTK = os.path.join(HERE, "nltk_data")      # bundled WordNet corpus (the tree needs it; no download at build/run time)
+if os.path.isdir(_NLTK):
+    os.environ["NLTK_DATA"] = _NLTK + os.pathsep + os.environ.get("NLTK_DATA", "")
+
+
 def _wordnet():
-    import nltk
     try:
-        nltk.data.find("corpora/wordnet.zip")
-    except LookupError:
+        import nltk
+        if os.path.isdir(_NLTK) and _NLTK not in nltk.data.path:
+            nltk.data.path.insert(0, _NLTK)
         try:
-            nltk.data.find("corpora/wordnet")
+            nltk.data.find("corpora/wordnet.zip")
         except LookupError:
-            nltk.download("wordnet", quiet=True)
+            try:
+                nltk.data.find("corpora/wordnet")
+            except LookupError:
+                nltk.download("wordnet", quiet=True)
+    except Exception:       # noqa: BLE001  no nltk / no network -> bundled WordNet snapshot files
+        pass
 
 
 _wordnet()
-import 題目入口 as T  # noqa: E402
+import 引擎  # noqa: E402
+import 英文讀解 as E  # noqa: E402
+
+THINK = "［思考迴圈］"
+LEDGER = re.compile(r"^(短句|所求|答)：")
 
 
-def solve_text(text):
-    """Problems text -> the result text (same layout as 題目入口's 結果.txt)."""
-    題們 = T.切題(text or "")
-    if not 題們:
-        return "No problem found. Paste one English word problem (several: separate them with a blank line)."
-    統 = {"對": 0, "錯": 0, "答": 0, "拒": 0}
-    內容 = []
-    for i, x in enumerate(題們, 1):
-        x["訂正"] = []
-        r, e, 秒 = T.跑一題(x["題"])
-        主答 = r.get("欄") == "主" and r.get("答") is not None
-        if 主答:
-            統["答"] += 1
-            if x["答"] is not None:
-                統["對" if T._同(r["答"], x["答"]) else "錯"] += 1
+def _fact_tables(q):
+    """Event / fact tables from the fact-table readers (ownership, location, kinds, equal pay); only narrow grammars build one."""
+    out = []
+    for modname, fns in (("事實表移轉", ("判", "判位置")), ("事實表句型", ("判", "判種類", "判同工"))):
+        try:
+            m = __import__(modname)
+        except Exception:       # noqa: BLE001
+            continue
+        for fn in fns:
+            try:
+                d = getattr(m, fn)(q) or {}
+            except Exception:       # noqa: BLE001
+                continue
+            if d.get("表"):
+                tail = f"  -> {d.get('結')}" + (f" {_num(d['值'])}" if d.get("值") is not None else "") + (f" ({d['拒因']})" if d.get("拒因") else "")
+                out.append(str(d["表"]) + "\n" + tail)
+    return out
+
+
+def _num(v):
+    from fractions import Fraction
+    try:
+        f = Fraction(str(v))
+        return str(f.numerator) if f.denominator == 1 else f"{f} (≈{float(f):.4g})"
+    except Exception:       # noqa: BLE001
+        return str(v)
+
+
+def solve_one(q):
+    """One problem -> dict: answer / refusal / route / extra / triggers / sentences / ledger / thinking / steps / notices."""
+    q = (q or "").strip()
+    t0 = time.time()
+    try:
+        r = 引擎.解(q)
+    except Exception as ex:     # noqa: BLE001
+        r = {"答": None, "欄": "拒", "拒因": f"engine exception {type(ex).__name__}: {ex}"}
+    sec = time.time() - t0
+    try:
+        e = E.解(q)
+    except Exception as ex:     # noqa: BLE001
+        e = {"過程": [f"reader exception {type(ex).__name__}: {ex}"], "拒因": None}
+    answered = r.get("欄") == "主" and r.get("答") is not None
+    steps = [str(s) for s in (r.get("步驟") or [])]
+    think, on = [], False
+    for s in steps:
+        if s.startswith(THINK):
+            think.append(s)
+            on = True
+        elif on and s.startswith("  "):
+            think.append(s)
         else:
-            統["拒"] += 1
-        T.寫一題(內容, i, x, r, e, 秒)
-    摘 = f"總結：作答 {統['答']} 題、拒答 {統['拒']} 題"
-    if 統["對"] or 統["錯"]:
-        摘 += f"；有給答案的題 對 {統['對']}、錯 {統['錯']}"
-    行 = [f"解題結果（{time.strftime('%Y-%m-%d %H:%M', time.gmtime())} UTC；{len(題們)} 題；不呼叫模型）\n", 摘, "",
-         "圖例：✅ 讀懂　❌ 卡住　⚠️ 推測／缺常識　🔎 卡住的句子裡其實讀得到的部分　📣 其他通報", ""] + 內容
-    return "\n".join(行)
+            on = False
+    sentences = []
+    try:        # shared explanation generator (same one 題目入口.py uses): when the thinking loop answered,
+        import 思考迴圈 as _T        # sentences the main reader lost are shown with the loop's reading instead of ❌
+        marked = _T.逐句標示(q, r, (e.get("過程") or [])[:60])
+    except Exception:       # noqa: BLE001  (older bundled solver without 逐句標示)
+        marked = [("❌" if ("【丟失】" in str(s) or "沒答" in str(s) or "讀不出" in str(s)) else (
+            "⚠️" if ("【推測】" in str(s) or "【缺常識】" in str(s) or "【預設】" in str(s)) else "✅"), str(s))
+            for s in (e.get("過程") or [])[:60]]
+    for mark, s in marked:
+        sentences.append(f"{mark} {s[:400]}")
+    notices = [str(s)[:400] for s in (e.get("通報") or [])] + [str(s)[:400] for s in (r.get("通報") or [])]
+    ledger = [s for s in steps if s not in think and LEDGER.search(s)]
+    if not ledger:      # refused / answered by another route: show what the English reader did write into its ledger
+        ledger = [str(s) for s in (e.get("過程") or []) if LEDGER.search(str(s))]
+    tables = _fact_tables(q)
+    return {
+        "answered": answered,
+        "answer": _num(r["答"]) if answered else None,
+        "route": r.get("路"),
+        "refusal": None if answered else str(e.get("拒因") or r.get("拒因") or "refused"),
+        "extra": r.get("額外"),
+        "triggers": list(r.get("觸發") or []),
+        "sentences": sentences,
+        "ledger": ledger,
+        "fact_tables": tables,
+        "thinking": think,
+        "steps": [s for s in steps if s not in think],
+        "notices": notices,
+        "seconds": round(sec, 2),
+        "raw": r,
+    }
 
 
 if __name__ == "__main__":
@@ -85,6 +157,7 @@ if __name__ == "__main__":
     if not args:
         print(__doc__)
         sys.exit(2)
-    src = args[0]
-    text = open(src, encoding="utf-8-sig").read() if os.path.isfile(src) else src
-    print(solve_text(text))
+    d = solve_one(args[0])
+    d.pop("raw")
+    for k, v in d.items():
+        print(k, ":", v)

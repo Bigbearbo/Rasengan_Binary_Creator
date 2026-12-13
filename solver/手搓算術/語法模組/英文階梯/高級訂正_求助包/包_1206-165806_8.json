@@ -1,0 +1,82 @@
+[
+ {
+  "題號": "train-4166",
+  "卡住的句": "A dime has the same value as 10 pennies and a nickel has the same value as 5 pennies",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"A dime has the same value as 10 pennies and a nickel has the same value as 5 pennies.\"\n",
+  "題": "A dime has the same value as 10 pennies and a nickel has the same value as 5 pennies. How many pennies will Grace have by exchanging her 10 dimes and 10 nickels?",
+  "錯型": "門一沒過",
+  "免費層的卡": [
+   "名: 幣值換算二合一",
+   "當: 有(L)",
+   "  L = A <物1> has the same value as <N1> <基準物> and a <物2> has the same value as <N2> <基準物>. A <主體> has <M1> <物1> and <M2> <物2>. How many <基準物> is that worth?",
+   "則: L ⇒ Answer: (<M1×N1 + M2×N2>)",
+   "例: A quarter has the same value as 25 pennies and a dime has the same value as 10 pennies. A child has 1 quarter and 2 dimes. How many pennies is that worth? => 45",
+   "例: A dollar bill has the same value as 100 cents and a quarter has the same value as 25 cents. A piggy bank holds 2 dollar bills and 3 quarters. How many cents is that worth? => 275",
+   "反例: A dime has the same value as 10 pennies."
+  ],
+  "免費層的失敗": {
+   "成立": true,
+   "改": [
+    "第1句「A dime has the same value as 10 pennies and a nickel has the same value as 5 pennies」⇒「A dime is worth 10 pennies. A nickel is worth 5 pennies.」"
+   ],
+   "命中": "[{'句型': 'L', '句': 1, '起': 0, '訖': 84, '段': 'A dime has the same value as 10 pennies and a nickel has the same value as 5 pennies', '槽': {'物1': 'dime', 'N1': '10', '基準物': 'pennies', '物2': 'nickel', 'N2"
+  },
+  "門回條": [
+   "待審",
+   0,
+   0
+  ],
+  "改寫題": "A dime is worth 10 pennies. A nickel is worth 5 pennies. How many pennies will Grace have by exchanging her 10 dimes and 10 nickels?"
+ },
+ {
+  "題號": "train-4272",
+  "卡住的句": "For 12 servings of Chicken Surprise, you need 4.5 pounds of chicken and 24 ounces of stuffing",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"For 12 servings of Chicken Surprise, you need 4.5 pounds of chicken and 24 ounces of stuffing.\"\n",
+  "題": "For 12 servings of Chicken Surprise, you need 4.5 pounds of chicken and 24 ounces of stuffing. How many ounces would one serving of Chicken Surprise be?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 總配料拆單項",
+   "當: 有(L)",
+   "  L = For <N> servings of <K3>, you need <K1> <K6> of <K4> and <K2> <K7> of <K5> .",
+   "則: L ⇒ The recipe makes <N> servings. It uses <K1> <K6> of <K4>. It uses <K2> <K7> of <K5>.",
+   "例: For 8 servings of soup, you need 2 pounds of carrots and 4 cups of broth. How many cups of broth per serving? => 4",
+   "例: For 10 servings of salad, you need 5 ounces of cheese and 20 ounces of lettuce. How many ounces of lettuce per serving? => 2",
+   "反例: For 12 servings of stew, you need 3 pounds of beef or 5 pounds of potatoes.",
+   "反例: For 12 servings of Chicken Surprise, you need 4.5 pounds of chicken and 24 ounces of stuffing"
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-4310",
+  "卡住的句": "10 percent less than twice the total number of students present in the science class yesterday have attended class today",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"Ten percent less than twice the total number of students present in the science class yesterday have attended class today.\"\n",
+  "題": "Ten percent less than twice the total number of students present in the science class yesterday have attended class today. If there were 70 students in the class yesterday and 30 students are absent today, calculate the number of students registered for the course.",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 百分比減去倍數等於人數",
+   "當: 有(L)",
+   "  L = <K> percent less than <K1> times the total number of <物> present in the <句1> <時間1> have attend<後綴> class <時間2>",
+   "則: L ⇒ The total number of <物> present in the <句1> <時間1> is <N>. (<K1> times <N>) is (<K1>×<N>). <K>% less than (<K1>×<N>) is ((<K1>×<N>)×(100−<K>)÷100). The number of <物> who attended class <時間2> is ((<K1>×<N>)×(100−<K>)÷100).",
+   "例: Twenty percent less than three times the total number of students present in the math class Monday have attended class Tuesday. The total number of students present in the math class Monday is 50. How many students attended class Tuesday? => 120",
+   "例: Ten percent less than twice the total number of players present in the soccer team last week have attended class today. The total number of players present in the soccer team last week is 20. How many players attended class today? => 36",
+   "反例: Ten percent more than twice the total number of students present yesterday have attended class today."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ }
+]

@@ -1,0 +1,75 @@
+[
+ {
+  "題號": "train-4609",
+  "卡住的句": "Lizette scored 92 on her third quiz giving her an average of 94",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"Lizette scored 92 on her third quiz giving her an average of 94.\"\n",
+  "題": "Lizette scored 92 on her third quiz giving her an average of 94. What is Lizette's average in her first two quizzes?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 分拆成績句",
+   "當: 有(L)",
+   "  L = <人> scored <N1> on <人> <句1> quiz giving <人> an average of <N2>",
+   "則: L ⇒ <人> scored <N1> on <人> <句1> quiz. <人> has an average of <N2> over all quizzes.",
+   "反例: Lizette scored 92 on her third quiz and her average became 94.",
+   "例子: Lizette scored 92 on her third quiz giving her an average of 94 => Lizette scored 92 on her third quiz. Lizette has an average of 94 over all quizzes."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-4725",
+  "卡住的句": "In Canada, for every moose there are 2 beavers, and for every beaver there are 19 humans",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"In Canada, for every moose there are two beavers, and for every beaver there are 19 humans.\"\nIt is long. Its clauses are:\n- \"In Canada, for every moose there are two beavers\"\n- \"for every beaver there are 19 humans.\"\nYour pattern may cover just ONE clause (the one the reader cannot parse); the rest of the sentence may stay as it is.\n",
+  "題": "In Canada, for every moose there are two beavers, and for every beaver there are 19 humans.  If there are 38 million people in Canada, what is the moose population of Canada, in millions?",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 比例鏈拆句",
+   "當: 有(L)",
+   "  L = In <句>, for every <物1> there are <N> <物2>, and for every <物2> there are <M> <物3>. How many <物3> per <物1>?",
+   "則: L ⇒ In <句>, for every <物1> there are <N> <物2>. In <句>, for every <物2> there are <M> <物3>. How many <物3> per <物1>?",
+   "反例: In the park, for every 2 ducks there are 5 geese, and for every goose there are 3 swans."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ },
+ {
+  "題號": "train-4882",
+  "卡住的句": "5/8 of shoppers at All Goods Available store prefer to avoid the check-out line on weekends and instead go through the express lane",
+  "逐字": "The stuck sentence, VERBATIM from the problem (copy words and punctuation exactly; your pattern must match THIS text):\n\"5/8 of shoppers at All Goods Available store prefer to avoid the check-out line on weekends and instead go through the express lane.\"\n",
+  "題": "5/8 of shoppers at All Goods Available store prefer to avoid the check-out line on weekends and instead go through the express lane. If the number of shoppers in the store is 480, calculate the number of shoppers who pay at the check-out lane.",
+  "錯型": "模型卡條件不成立（句型配不到原句）",
+  "免費層的卡": [
+   "名: 部分全體分類",
+   "當: 有(L)",
+   "  L = <K>/<M> of <人> <K1> to <K6> <K2> and instead <K3> <K4> <K5> [<K6>]",
+   "則: L ⇒ <人> has ((<M>−<K>)÷<M>) <K5>. <人> has (<K>÷<M>) <K2>.",
+   "例: 3/5 of students in Class A prefer to eat pizza and instead choose salad. There are 30 students in Class A. => 12",
+   "例: 2/7 of members at Gym B like to lift weights and instead do cardio. There are 49 members at Gym B. => 35",
+   "例: 5/8 of shoppers at All Goods Available store prefer to avoid the check-out line on weekends and instead go through the express lane. There are 40 shoppers at All Goods Available store. => 25",
+   "反例: 5/8 of shoppers avoid the line."
+  ],
+  "免費層的失敗": {
+   "成立": false
+  },
+  "門回條": [
+   null,
+   null,
+   null
+  ],
+  "改寫題": ""
+ }
+]

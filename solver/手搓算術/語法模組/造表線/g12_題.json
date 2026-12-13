@@ -1,0 +1,215 @@
+{
+ "來源": "Gemini 2026-12-10 13:01 出的 30 題「放進／移出場所」反例（ai-call/jobs/1210-130100-gemini-場所放置反例/answer.md；終端機 Claude 驗過標答）",
+ "題": [
+  {
+   "id": "g12-01",
+   "kind": "explicit",
+   "problem": "There are 14 marbles in the glass jar and 9 marbles in the tin box. Mia puts 6 more marbles into the glass jar. How many marbles are in the glass jar now?",
+   "answer": 20,
+   "trap": "put into named jar with second container"
+  },
+  {
+   "id": "g12-02",
+   "kind": "explicit",
+   "problem": "The top shelf holds 18 storybooks and the bottom shelf holds 11 storybooks. Leo takes out 5 storybooks from the top shelf to read. How many storybooks are left on the top shelf?",
+   "answer": 13,
+   "trap": "take out from named shelf"
+  },
+  {
+   "id": "g12-03",
+   "kind": "explicit",
+   "problem": "A wooden crate has 24 apples and a plastic bin has 15 apples. Workers load 12 more apples into the plastic bin. How many apples are in the plastic bin now?",
+   "answer": 27,
+   "trap": "load into second named container"
+  },
+  {
+   "id": "g12-04",
+   "kind": "explicit",
+   "problem": "There are 30 chairs in Room A and 22 chairs in Room B. The janitor removes 8 chairs from Room B for repairs. How many chairs remain in Room B?",
+   "answer": 14,
+   "trap": "remove from named room"
+  },
+  {
+   "id": "g12-05",
+   "kind": "explicit",
+   "problem": "A tall pitcher holds 16 ounces of water and a wide bowl holds 10 ounces of water. Nora pours 7 more ounces of water into the wide bowl. Then she pours 4 more ounces of water into the tall pitcher. How many ounces of water are in the wide bowl now?",
+   "answer": 17,
+   "trap": "pour into two named vessels sequentially"
+  },
+  {
+   "id": "g12-06",
+   "kind": "explicit",
+   "problem": "There are 25 blankets stored in the hall closet and 13 blankets in the attic trunk. Ben stores 9 more blankets in the hall closet. Later, his sister takes out 4 blankets from the hall closet. How many blankets are in the hall closet now?",
+   "answer": 30,
+   "trap": "store into then take out of same closet"
+  },
+  {
+   "id": "g12-07",
+   "kind": "explicit",
+   "problem": "A delivery van starts with 42 boxes in its cargo bay. At the first stop, the driver unloads 17 boxes from the cargo bay. At the second stop, the driver unloads 9 more boxes from the cargo bay. How many boxes are still in the cargo bay?",
+   "answer": 16,
+   "trap": "unload twice from same named space"
+  },
+  {
+   "id": "g12-08",
+   "kind": "explicit",
+   "problem": "There are 19 spoons in the left drawer and 12 spoons in the right drawer. Dad places 8 clean spoons into the right drawer. Then Mom places 5 more clean spoons into the left drawer. How many spoons are in the left drawer now?",
+   "answer": 24,
+   "trap": "place into two named drawers"
+  },
+  {
+   "id": "g12-09",
+   "kind": "explicit",
+   "problem": "The kitchen pantry holds 28 cans of soup and the basement shelf holds 14 cans of soup. Emma takes 6 cans of soup out of the kitchen pantry for dinner. How many cans of soup are on the basement shelf?",
+   "answer": 14,
+   "trap": "unchanged place asked after removal from other"
+  },
+  {
+   "id": "g12-10",
+   "kind": "explicit",
+   "problem": "There are 8 paintbrushes in the red cup and 15 paintbrushes in the green cup. Ava puts 4 new paintbrushes into the red cup and takes 3 paintbrushes out of the green cup. How many paintbrushes are in the green cup now?",
+   "answer": 12,
+   "trap": "compound put and take out on different cups"
+  },
+  {
+   "id": "g12-11",
+   "kind": "move",
+   "problem": "There are 20 stickers in the yellow folder and 9 stickers in the purple folder. Sam moves 6 stickers from the yellow folder to the purple folder. How many stickers are in the purple folder now?",
+   "answer": 15,
+   "trap": "move between folders asking destination"
+  },
+  {
+   "id": "g12-12",
+   "kind": "move",
+   "problem": "The east room has 32 folding chairs and the west room has 18 folding chairs. Helpers transfer 11 folding chairs from the east room into the west room. How many folding chairs are in the east room now?",
+   "answer": 21,
+   "trap": "transfer between rooms asking source"
+  },
+  {
+   "id": "g12-13",
+   "kind": "move",
+   "problem": "Jar A holds 15 ounces of juice and Jar B holds 22 ounces of juice. Maya pours 7 ounces of juice from Jar B into Jar A. How many ounces of juice are in Jar A now?",
+   "answer": 22,
+   "trap": "pour from second jar to first"
+  },
+  {
+   "id": "g12-14",
+   "kind": "move",
+   "problem": "There are 17 muffins on the silver tray and 13 muffins on the white plate. The baker moves 5 muffins from the silver tray onto the white plate. How many muffins are on the silver tray and the white plate altogether?",
+   "answer": 30,
+   "trap": "total conserved after move between places"
+  },
+  {
+   "id": "g12-15",
+   "kind": "move",
+   "problem": "A wooden basket contains 26 lemons and a mesh bag contains 14 lemons. Eli takes 8 lemons out of the wooden basket and puts them into the mesh bag. How many lemons are in the mesh bag now?",
+   "answer": 22,
+   "trap": "two-verb transfer take out and put into"
+  },
+  {
+   "id": "g12-16",
+   "kind": "move",
+   "problem": "The upper rack holds 24 mugs and the lower rack holds 16 mugs. Noah moves 9 mugs from the upper rack to the lower rack. Then he puts 5 more mugs from the dishwasher onto the lower rack. How many mugs are on the lower rack now?",
+   "answer": 30,
+   "trap": "move between racks plus external add"
+  },
+  {
+   "id": "g12-17",
+   "kind": "move",
+   "problem": "There are 28 toy cars in the big bin and 12 toy cars in the small bin. Chloe transfers 10 toy cars from the big bin to the small bin. Later, she transfers 4 toy cars from the small bin back to the big bin. How many toy cars are in the big bin now?",
+   "answer": 22,
+   "trap": "round-trip transfer between two bins"
+  },
+  {
+   "id": "g12-18",
+   "kind": "move",
+   "problem": "Room 1 has 19 textbooks and Room 2 has 25 textbooks. The teacher moves 6 textbooks from Room 2 into Room 1. How many textbooks are in Room 1 and Room 2 in total?",
+   "answer": 44,
+   "trap": "total conserved after room-to-room move"
+  },
+  {
+   "id": "g12-19",
+   "kind": "distractor",
+   "problem": "There are 16 pencils in the desk drawer, 11 pencils in the pencil case, and 24 pencils in the supply cabinet. Tara puts 5 more pencils into the desk drawer. How many pencils are in the desk drawer now?",
+   "answer": 21,
+   "trap": "third distractor place with initial count"
+  },
+  {
+   "id": "g12-20",
+   "kind": "distractor",
+   "problem": "The garage shelf holds 19 paint cans, the shed holds 12 paint cans, and the porch box holds 7 paint cans. Owen moves 4 paint cans from the shed into the garage shelf. How many paint cans are in the porch box?",
+   "answer": 7,
+   "trap": "transfer between two places while asking third"
+  },
+  {
+   "id": "g12-21",
+   "kind": "distractor",
+   "problem": "There are 22 cookies in the glass jar and 15 cookies on the blue plate. Meanwhile, 18 cookies are cooling on the wire rack. Grace takes 6 cookies out of the glass jar and puts them on the blue plate. How many cookies are on the blue plate now?",
+   "answer": 21,
+   "trap": "third place cooling rack irrelevant to move"
+  },
+  {
+   "id": "g12-22",
+   "kind": "distractor",
+   "problem": "A storage room contains 35 cardboard boxes, an office holds 14 cardboard boxes, and a hallway closet holds 9 cardboard boxes. Workers unload 12 cardboard boxes from a truck into the office. Then they move 5 cardboard boxes from the storage room to the hallway closet. How many cardboard boxes are in the office now?",
+   "answer": 26,
+   "trap": "irrelevant transfer between other two places"
+  },
+  {
+   "id": "g12-23",
+   "kind": "distractor",
+   "problem": "There are 18 bowls in the upper cabinet, 20 bowls in the lower cabinet, and 10 bowls on the dining table. Liam places 7 bowls from the dining table into the lower cabinet. How many bowls remain in the upper cabinet?",
+   "answer": 18,
+   "trap": "asking untouched third place after transfer"
+  },
+  {
+   "id": "g12-24",
+   "kind": "distractor",
+   "problem": "The school library has 40 magazines on the display stand, 25 magazines on the wooden cart, and 15 magazines in the back room. Hannah stores 8 new magazines in the back room. She also takes 6 magazines off the display stand. How many magazines are on the display stand now?",
+   "answer": 34,
+   "trap": "updates to distractor and target places"
+  },
+  {
+   "id": "g12-25",
+   "kind": "trap",
+   "problem": "There are some coins in the metal jar and 12 coins in the leather pouch. Kevin puts 5 more coins into the metal jar. How many coins are in the metal jar now?",
+   "answer": "REFUSE",
+   "trap": "unknown initial amount using some"
+  },
+  {
+   "id": "g12-26",
+   "kind": "trap",
+   "problem": "There are 16 apples in the green crate. Rosa moves 7 apples from the green crate into the brown basket. How many apples are in the brown basket now?",
+   "answer": "REFUSE",
+   "trap": "destination place starting count never given"
+  },
+  {
+   "id": "g12-27",
+   "kind": "trap",
+   "problem": "There are 10 blocks in the red box and 14 blocks in the blue box. Tyler puts 6 more blocks into one of the boxes. How many blocks are in the blue box now?",
+   "answer": "REFUSE",
+   "trap": "ambiguous destination one of the boxes"
+  },
+  {
+   "id": "g12-28",
+   "kind": "trap",
+   "problem": "The top shelf holds 15 mugs and the middle shelf holds 9 mugs. Priya moves 4 mugs from the counter to either the top shelf or the middle shelf. How many mugs are on the top shelf now?",
+   "answer": "REFUSE",
+   "trap": "ambiguous destination either shelf"
+  },
+  {
+   "id": "g12-29",
+   "kind": "trap",
+   "problem": "There are 20 candies in the round jar and 12 candies in the square jar. Zoe takes 5 candies out of one of the jars and eats them. How many candies are left in the round jar?",
+   "answer": "REFUSE",
+   "trap": "ambiguous source one of the jars"
+  },
+  {
+   "id": "g12-30",
+   "kind": "trap",
+   "problem": "There are 8 books on the study desk and some books on the window ledge. Marco moves all the books from the window ledge onto the study desk. How many books are on the study desk now?",
+   "answer": "REFUSE",
+   "trap": "moving unknown quantity into known place"
+  }
+ ]
+}

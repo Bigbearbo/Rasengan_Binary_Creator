@@ -1,0 +1,621 @@
+{
+ "說明": "使用者規則線第五任：外池拒答題【丟失】句 按 動詞類×句型 分群（題數＝含此群丟失句的拒答題數）。資料＝英文階梯\\拒答_簡單.jsonl（12-03 08:37 外池拒答 2331 題的丟失句；全量引擎重掃被記憶體排程排到 12:3x 以後，先用舊帳）。第五任已讀入：其他×單量 的 MAWPS「S <取得詞> N bags of X…If total T」→ 容器族·袋均分；列舉／合計減部分／距率時／多類帳／每日多類 → 陳述五族。",
+ "群": [
+  {
+   "群": "其他×單量",
+   "題數": 320,
+   "句數": 320,
+   "常見骨架": [
+    [
+     "P x N x of P",
+     84
+    ],
+    [
+     "P x N x of x and N x",
+     8
+    ],
+    [
+     "P x with N x on x N x on x and N x",
+     7
+    ]
+   ],
+   "例": [
+    {
+     "題號": "mawps-018eIC6trVuH2pyL",
+     "句": "David procure 18 bags of Biscuit",
+     "診斷": ""
+    },
+    {
+     "題號": "mawps-1utjGDPPD4nEIZoQ",
+     "句": "Felicia procure 16 bags of Chocolate",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "有×單量",
+   "題數": 231,
+   "句數": 231,
+   "常見骨架": [
+    [
+     "P had to x N x of x N x of x",
+     5
+    ],
+    [
+     "P the x P had x N x",
+     5
+    ],
+    [
+     "P x has N x",
+     5
+    ]
+   ],
+   "例": [
+    {
+     "題號": "asdiv-nluds-0023",
+     "句": "You have collected 7 crickets",
+     "診斷": ""
+    },
+    {
+     "題號": "asdiv-nluds-0441",
+     "句": "Initially, he had 29 endangered bird species on that region",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "買賣×單量",
+   "題數": 165,
+   "句數": 165,
+   "常見骨架": [
+    [
+     "P x for N x of x",
+     23
+    ],
+    [
+     "P x N x of P",
+     20
+    ],
+    [
+     "P x for N x of P",
+     16
+    ]
+   ],
+   "例": [
+    {
+     "題號": "mawps-0t7stOyUiWBQ1QDH",
+     "句": "Dorothy pay for 13 bags of Bread",
+     "診斷": ""
+    },
+    {
+     "題號": "mawps-2acHOC5t7mQIOFXQ",
+     "句": "Tami pay for 10 bags of Banana",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "是×單量",
+   "題數": 135,
+   "句數": 135,
+   "常見骨架": [
+    [
+     "P's x is N x and N x",
+     4
+    ],
+    [
+     "P x was N x and N x",
+     4
+    ],
+    [
+     "P x is N x the x is N x",
+     3
+    ]
+   ],
+   "例": [
+    {
+     "題號": "asdiv-nluds-0630",
+     "句": "They are divided equally into 7 packages",
+     "診斷": ""
+    },
+    {
+     "題號": "asdiv-nluds-0631",
+     "句": "They are divided equally into 7 packages",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "做×單量",
+   "題數": 81,
+   "句數": 81,
+   "常見骨架": [
+    [
+     "P x N x of P",
+     20
+    ],
+    [
+     "P x N x for x",
+     5
+    ],
+    [
+     "P x N x and P x N x from the x",
+     3
+    ]
+   ],
+   "例": [
+    {
+     "題號": "mawps-4klKJ9IjJX9O8Sjn",
+     "句": "Eric pick up 6 bags of Press",
+     "診斷": ""
+    },
+    {
+     "題號": "mawps-8fMLsahWym5J0Yi8",
+     "句": "Bruce pick up 16 bags of Watch",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "給拿×單量",
+   "題數": 74,
+   "句數": 74,
+   "常見骨架": [
+    [
+     "P x N x of P",
+     15
+    ],
+    [
+     "P x N more",
+     5
+    ],
+    [
+     "P x N from x",
+     3
+    ]
+   ],
+   "例": [
+    {
+     "題號": "mawps-6aGAUzSvSVpXu9XV",
+     "句": "Thomas take 10 bags of Press",
+     "診斷": ""
+    },
+    {
+     "題號": "mawps-8VyiPoPIESfVe2Cp",
+     "句": "David take 6 bags of Box",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "有×每件率",
+   "題數": 51,
+   "句數": 51,
+   "常見骨架": [
+    [
+     "P had N x of x each N x N x",
+     4
+    ],
+    [
+     "P x has N x and N x in each of x N x",
+     3
+    ],
+    [
+     "P x have N x each",
+     2
+    ]
+   ],
+   "例": [
+    {
+     "題號": "asdiv-nluds-0576",
+     "句": "Our watermelons have 100 seeds each",
+     "診斷": ""
+    },
+    {
+     "題號": "asdiv-nluds-1236",
+     "句": "Paul had 7 baseball cards he's putting into a binder with 3 on each p",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "其他×每件率",
+   "題數": 44,
+   "句數": 44,
+   "常見骨架": [
+    [
+     "P x N x at N x per x",
+     5
+    ],
+    [
+     "P x N x per x and x each x",
+     3
+    ],
+    [
+     "P x N x per x and x N of the",
+     2
+    ]
+   ],
+   "例": [
+    {
+     "題號": "svamp-chal-112",
+     "句": "He found out that they harvest 38 sacks per day and that each sack co",
+     "診斷": ""
+    },
+    {
+     "題號": "svamp-chal-232",
+     "句": "He found out that they harvest 8 sacks per day and that each sack con",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "買賣×每件率",
+   "題數": 40,
+   "句數": 40,
+   "常見骨架": [
+    [
+     "P x P x N x on x N x on x",
+     4
+    ],
+    [
+     "P x N x for each x of x",
+     3
+    ],
+    [
+     "P x at the x N x per x",
+     3
+    ]
+   ],
+   "例": [
+    {
+     "題號": "svamp-chal-208",
+     "句": "Every day Ryan spends 2 hours on learning english, 5 hours on learnin",
+     "診斷": ""
+    },
+    {
+     "題號": "svamp-chal-265",
+     "句": "Every day Ryan spends 7 hours on learning english, 2 hours on learnin",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "給拿×總量",
+   "題數": 31,
+   "句數": 31,
+   "常見骨架": [
+    [
+     "P x N x P x of",
+     29
+    ],
+    [
+     "P x a x of N x in the x",
+     2
+    ]
+   ],
+   "例": [
+    {
+     "題號": "mawps-23E7sfAJ7IBJTPw4",
+     "句": "If total 31 watermelon Marie get hold of",
+     "診斷": ""
+    },
+    {
+     "題號": "mawps-2PjyaPfJVM81AFjA",
+     "句": "If total 42 cherry Mary get hold of",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "有×總量",
+   "題數": 31,
+   "句數": 31,
+   "常見骨架": [
+    [
+     "P there were N x on the x",
+     6
+    ],
+    [
+     "P there are a x of N x in the x",
+     3
+    ],
+    [
+     "P x an x has x a x of N x of x",
+     2
+    ]
+   ],
+   "例": [
+    {
+     "題號": "svamp-chal-133",
+     "句": "Then there were 2 children altogether on the bus",
+     "診斷": ""
+    },
+    {
+     "題號": "svamp-chal-141",
+     "句": "Then there were 8 children altogether on the bus",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "吃用×單量",
+   "題數": 24,
+   "句數": 24,
+   "常見骨架": [
+    [
+     "P x N x N x",
+     2
+    ],
+    [
+     "P x N to x and x to x the x",
+     2
+    ],
+    [
+     "P x N x and N x the x N x",
+     1
+    ]
+   ],
+   "例": [
+    {
+     "題號": "svamp-chal-91",
+     "句": "He found 6 marbles while he lost 5 marbles",
+     "診斷": ""
+    },
+    {
+     "題號": "svamp-chal-947",
+     "句": "He found 9 marbles while he lost 23 marbles",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "其他×比較差",
+   "題數": 20,
+   "句數": 20,
+   "常見骨架": [
+    [
+     "P x N x than the x and the x",
+     6
+    ],
+    [
+     "P x N more x N less x than P in x",
+     3
+    ],
+    [
+     "P x N x than the x",
+     3
+    ]
+   ],
+   "例": [
+    {
+     "題號": "svamp-chal-595",
+     "句": "The frog jumped 32 inches farther than the grasshopper and the mouse ",
+     "診斷": ""
+    },
+    {
+     "題號": "svamp-chal-782",
+     "句": "The frog jumped 33 inches farther than the grasshopper and the mouse ",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "其他×未知量",
+   "題數": 17,
+   "句數": 17,
+   "常見骨架": [
+    [
+     "P x N x from the x and x more x",
+     2
+    ],
+    [
+     "P x N x and x in x",
+     2
+    ],
+    [
+     "P P's x to x",
+     2
+    ]
+   ],
+   "例": [
+    {
+     "題號": "svamp-chal-334",
+     "句": "Jessica threw away 4 roses from the vase and cut some more new roses ",
+     "診斷": ""
+    },
+    {
+     "題號": "svamp-chal-845",
+     "句": "Jessica threw away 34 roses from the vase and cut some more new roses",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "有×未知量",
+   "題數": 14,
+   "句數": 14,
+   "常見骨架": [
+    [
+     "P x there were N x",
+     2
+    ],
+    [
+     "P x had N x",
+     2
+    ],
+    [
+     "P x of x to P and x has N x",
+     2
+    ]
+   ],
+   "例": [
+    {
+     "題號": "asdiv-nluds-1283",
+     "句": "After selling some there were 28 left",
+     "診斷": ""
+    },
+    {
+     "題號": "asdiv-nluds-1293",
+     "句": "After selling some they had 20 left",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "是×每件率",
+   "題數": 14,
+   "句數": 14,
+   "常見骨架": [
+    [
+     "P's x was x a x each x was N x",
+     2
+    ],
+    [
+     "P was x each of the x",
+     1
+    ],
+    [
+     "N x are x with N x on each x",
+     1
+    ]
+   ],
+   "例": [
+    {
+     "題號": "mawps-l3k0GcUrSCHJRaoZ",
+     "句": "Rachel was organizing her book case making sure each of the shelves h",
+     "診斷": ""
+    },
+    {
+     "題號": "asdiv-nluds-2218",
+     "句": "April's discount flowers was having a sale where each flower was 8 do",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "給拿×每件率",
+   "題數": 13,
+   "句數": 13,
+   "常見骨架": [
+    [
+     "P x N x per x",
+     2
+    ],
+    [
+     "P a x each x N x",
+     2
+    ],
+    [
+     "P's x N x per x",
+     1
+    ]
+   ],
+   "例": [
+    {
+     "題號": "asdiv-nluds-0570",
+     "句": "My car gets 20 miles per gallon",
+     "診斷": ""
+    },
+    {
+     "題號": "mawps-1S1nEcYBUXXuGHZF",
+     "句": "My car gets 20 miles per gallon",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "其他×總量",
+   "題數": 13,
+   "句數": 13,
+   "常見骨架": [
+    [
+     "P's x and x N x",
+     2
+    ],
+    [
+     "P x N x and x a x of N x the x",
+     1
+    ],
+    [
+     "P P and P x of N x to the x",
+     1
+    ]
+   ],
+   "例": [
+    {
+     "題號": "asdiv-nluds-2237",
+     "句": "Faye's team won their baseball game and scored 68 points total",
+     "診斷": ""
+    },
+    {
+     "題號": "mawps-zCGYjbSUMSJsQESB",
+     "句": "Katie's team won their dodgeball game and scored 12 points total",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "買賣×總量",
+   "題數": 12,
+   "句數": 12,
+   "常見骨架": [
+    [
+     "P x N x of x",
+     1
+    ],
+    [
+     "P x N x for x N x",
+     1
+    ],
+    [
+     "P the x P x the x on x",
+     1
+    ]
+   ],
+   "例": [
+    {
+     "題號": "asdiv-nluds-1816",
+     "句": "She bought 13 packs of glue sticks total",
+     "診斷": ""
+    },
+    {
+     "題號": "asdiv-nluds-1603",
+     "句": "They bought 121 uniforms total for their 32 stores",
+     "診斷": ""
+    }
+   ]
+  },
+  {
+   "群": "給拿×未知量",
+   "題數": 11,
+   "句數": 11,
+   "常見骨架": [
+    [
+     "P x N x on the x P x of x",
+     2
+    ],
+    [
+     "P the x the x",
+     2
+    ],
+    [
+     "P x N x to P and x more to P",
+     1
+    ]
+   ],
+   "例": [
+    {
+     "題號": "asdiv-nluds-1374",
+     "句": "Mike found 62 seashells on the beach, he gave Tom some of his seashel",
+     "診斷": ""
+    },
+    {
+     "題號": "mawps-7SXTEen0Xr7x94HE",
+     "句": "Dan found 56 seashells on the beach, he gave Jessica some of his seas",
+     "診斷": ""
+    }
+   ]
+  }
+ ]
+}

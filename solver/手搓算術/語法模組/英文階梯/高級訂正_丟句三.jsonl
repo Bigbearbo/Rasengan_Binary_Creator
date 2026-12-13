@@ -1,0 +1,59 @@
+{"題號": "train-47", "丟": ["The file, 90 megabytes in size, downloads at the rate of 5 megabytes per second for its first 60 megabytes, and then 10 megabytes per second thereafter"], "拒因": "問句讀不出所求", "標": "15", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-92", "丟": ["They both decide to work as babysitters and save half of what they've earned for their trip"], "拒因": "問句的條件讀不出：If Sally makes $6 per day and Bob makes $4 per day", "標": "1825", "拿掉後": "答"}
+{"題號": "train-1034", "丟": ["When Betty makes cheesecake, she sweetens it with a ratio of one part sugar to 4 parts cream cheese, and she flavors it with one teaspoon of vanilla for every 2 cups of cream cheese"], "拒因": "資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：When Betty makes cheesecake, she sweetens ", "標": "8", "拿掉後": "答"}
+{"題號": "train-1263", "丟": ["He started with 50 state quarters his parents gave him"], "拒因": "A1七五 倍增動詞讀不出（不能當背景）：Over the next year he doubled this.", "標": "105", "拿掉後": "A1七五 倍增動詞讀不出（不能當背景）：Over the next year he doubled this."}
+{"題號": "train-1451", "丟": ["Denny, an Instagram influencer, has 100000 followers and gets 1000 new followers every day"], "拒因": "問句讀不出所求", "標": "445000", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-1453", "丟": ["A shopkeeper has just received a 2 kilogram box of chocolate"], "拒因": "所求動詞沒有同單位的量", "標": "16", "拿掉後": "所求動詞沒有同單位的量"}
+{"題號": "train-1588", "丟": ["(Remember you can find the area of a triangle by dividing the area of a square with the same height and length by 2)"], "拒因": "代名詞沒有前文主詞", "標": "58", "拿掉後": "所求動詞沒有同單位的量"}
+{"題號": "train-2058", "丟": ["Jay scored 6 more than Tobee and Sean scored 2 less than the points of Tobee and Jay together"], "拒因": "問句的條件讀不出：If Tobee, Jay, and Sean are on the same team", "標": "26", "拿掉後": "答"}
+{"題號": "train-2186", "丟": ["At first, he was driving at 80 miles/hour for about 6 hours, then the speed limit changed and he had to slow down to 60 miles/hour, and so he drove at this speed for 4 hours"], "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：At first, he was driving at 80 miles/hour ", "標": "800", "拿掉後": "答"}
+{"題號": "train-2313", "丟": ["In 8 more years, Brian will be 40 years old"], "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：In 8 more years, Brian will be 40 years ol", "標": "72", "拿掉後": "答"}
+{"題號": "train-2538", "丟": ["Ray gives 30 cents to Peter, and he gives twice as many cents to Randi as he gave to Peter"], "拒因": "randi 沒有 nickel 的帳", "標": "6", "拿掉後": "randi 沒有 nickel 的帳"}
+{"題號": "train-2615", "丟": ["6 bottles of 2 liters of water cost $12"], "拒因": "問句讀不出所求", "標": "1", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-2682", "丟": ["John uses a 75-watt electric fan for 8 hours a day"], "拒因": "問句讀不出所求", "標": "18", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-2819", "丟": ["He read one book that had 20 chapters, 2 books that had 15 chapters each, and one book that had half the chapters of the 3 previous books put together"], "拒因": "所求動詞沒有同單位的量", "標": "75", "拿掉後": "所求動詞沒有同單位的量"}
+{"題號": "train-2941", "丟": ["Francine drives 140km to work each day"], "拒因": "問句讀不出所求", "標": "2240", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-2948", "丟": ["Bob wants to build a pyramid out of legos with 3 levels where the bottom level has 7 legos per side and each level has one less lego per side than the level below it"], "拒因": "所求動詞沒有同單位的量", "標": "110", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-3062", "丟": ["One serving of soup has 1 cup of vegetables and 2.5 cups of broth"], "拒因": "問句讀不出所求", "標": "14", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-3122", "丟": ["Each basket was worth 3 points"], "拒因": "問句讀不出所求", "標": "5", "拿掉後": "答"}
+{"題號": "train-3556", "丟": ["Kathleen saved $21 in June, $46 in July, and $45 in August"], "拒因": "資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Kathleen saved $21 in June, $46 in July, a", "標": "46", "拿掉後": "資訊丟失（交付檢查）：數字 25 沒被答案用到（擾動驗：改它答案不變；通報、不擋）"}
+{"題號": "train-3563", "丟": ["The red basket holds half as many fruits as the blue basket"], "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：The red basket holds half as many fruits a", "標": "8", "拿掉後": "答"}
+{"題號": "train-3848", "丟": ["The value of the coins increases by 2/3"], "拒因": "所求動詞沒有同單位的量", "標": "12", "拿掉後": "所求動詞沒有同單位的量"}
+{"題號": "train-3860", "丟": ["There are twice as many cows in Devonshire as there are hearts on a standard deck of 52 playing cards"], "拒因": "問句讀不出所求", "標": "83200", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-4137", "丟": ["Diego baked 12 cakes for his sister's birthday"], "拒因": "資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Diego baked 12 cakes for his sister's birt", "標": "15", "拿掉後": "答"}
+{"題號": "train-4166", "丟": ["A dime has the same value as 10 pennies and a nickel has the same value as 5 pennies"], "拒因": "問句讀不出所求", "標": "150", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-4272", "丟": ["For 12 servings of Chicken Surprise, you need 4.5 pounds of chicken and 24 ounces of stuffing"], "拒因": "問句讀不出所求", "標": "8", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-4310", "丟": ["10 percent less than twice the total number of students present in the science class yesterday have attended class today"], "拒因": "問句的條件讀不出：If there were 70 students in the class yesterday and 30 students are ab", "標": "156", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-4609", "丟": ["Lizette scored 92 on her third quiz giving her an average of 94"], "拒因": "問句讀不出所求", "標": "95", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-4725", "丟": ["In Canada, for every moose there are 2 beavers, and for every beaver there are 19 humans"], "拒因": "問句讀不出所求", "標": "1", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-4882", "丟": ["5/8 of shoppers at All Goods Available store prefer to avoid the check-out line on weekends and instead go through the express lane"], "拒因": "問句的條件讀不出：If the number of shoppers in the store is 480", "標": "180", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-4965", "丟": ["The first shirt costs $6 more than the second shirt"], "拒因": "問句的條件讀不出：If the first shirt costs $15", "標": "24", "拿掉後": "答"}
+{"題號": "train-4976", "丟": ["There are 10 6-ounces of glasses that are only 4/5 full of water"], "拒因": "問句讀不出所求", "標": "12", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-5164", "丟": ["Tye goes to 2 different banks and withdraws $300 from each bank"], "拒因": "問句讀不出所求", "標": "30", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-5498", "丟": ["Her sister, Karen, then took out 1/6 of the cards Sasha added"], "拒因": "問句讀不出所求", "標": "43", "拿掉後": "答"}
+{"題號": "train-5547", "丟": ["5 apples are hanging on the tree and 8 have fallen to the ground"], "拒因": "問句沒說場所，帳上有多個主人", "標": "10", "拿掉後": "問句沒說場所，帳上有多個主人"}
+{"題號": "train-5606", "丟": ["It takes him 45 minutes to vacuum the carpets, 60 minutes to dust the furniture, 30 minutes to mop the floors in his kitchen, and 5 minutes to brush each cat, and he has 3 cats"], "拒因": "問句的條件讀不出：If he has 3 hours of free time available, and he uses this time to clea", "標": "30", "拿掉後": "答"}
+{"題號": "train-5726", "丟": ["The ratio of the amount of money Cara, Janet, and Jerry have is 4:5:6"], "拒因": "問句的條件讀不出：If the total amount of money they have is $75", "標": "9", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-5745", "丟": ["Barry stands on his head for 10 minutes at a time, but then he must sit for 5 minutes before he can take another turn standing on his head"], "拒因": "問句讀不出所求", "標": "8", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-5767", "丟": ["Jefferson has 56 bananas, while Walter, his friend, has 1/4 times fewer bananas"], "拒因": "問句的條件讀不出：If they decide to combine their bananas and share them equally between ", "標": "49", "拿掉後": "所求動詞沒有同單位的量"}
+{"題號": "train-5824", "丟": ["His little brother, Dan has half that amount but finds 2 more dimes on his way home from school"], "拒因": "所求動詞沒有同單位的量", "標": "52", "拿掉後": "所求動詞沒有同單位的量"}
+{"題號": "train-5887", "丟": ["Nina has 4 times more math homework and 8 times more reading homework than Ruby"], "拒因": "問句讀不出所求", "標": "48", "拿掉後": "答"}
+{"題號": "train-5946", "丟": ["Wallace's water heater is twice the size of Catherine's water heater"], "拒因": "問句的條件讀不出：If the capacity of Wallace's water heater is 40 gallons and it's 3/4 fu", "標": "45", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-6000", "丟": ["If it takes 8 days for 3 builders to build a cottage"], "拒因": "問句讀不出所求", "標": "4", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-6156", "丟": ["A man drives 60 mph for 3 hours"], "拒因": "問句讀不出所求", "標": "85", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-6179", "丟": ["The game consists of adding the number of letters in the player's name plus twice the player's age"], "拒因": "問句讀不出所求", "標": "23", "拿掉後": "答"}
+{"題號": "train-6621", "丟": ["That number increases by 1/3rd when they're short-staffed and this increases by another 20% when the self-checkout is broken"], "拒因": "問句的條件讀不出：If the store was short-staffed and the self-checkout was broken for 3 d", "標": "576", "拿掉後": "答"}
+{"題號": "train-6670", "丟": ["3 blue chips are in a jar which is 10% of the entire chips"], "拒因": "方程解不出所求（未知量不夠）；缺：T（未知量）", "標": "12", "拿掉後": "問句沒說場所，帳上有多個主人"}
+{"題號": "train-6719", "丟": ["One-third of them are girls"], "拒因": "@classroom 沒有 boy", "標": "30", "拿掉後": "@classroom 沒有 boy"}
+{"題號": "train-6782", "丟": ["Hendricks buys a guitar for $200, which is 20% less than what Gerald bought the same guitar for"], "拒因": "問句讀不出所求", "標": "250", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-6809", "丟": ["Jerry works as an independent contractor for a company that pays him $40 per task"], "拒因": "問句的條件讀不出：If each task takes him 2 hours to complete and he works 10 hours a day ", "標": "1400", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-6816", "丟": ["Every morning Harry takes 15 minutes to buy coffee and a bagel and twice that long to read the paper and eat before going in to work"], "拒因": "問句讀不出所求", "標": "45", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-6844", "丟": ["Julia's internet speed is 20 MBps (megabytes per second)"], "拒因": "問句讀不出所求", "標": "7200", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-6948", "丟": ["25% of them sprout and Kim sells 6 of the saplings"], "拒因": "kim 沒有 cherry sapling 的帳", "標": "14", "拿掉後": "kim 沒有 cherry sapling 的帳"}
+{"題號": "train-7075", "丟": ["The owner of a small store divided the sugar into 12 packs"], "拒因": "問句的條件讀不出：If each pack weighs 250 grams and has 20 grams of sugar left", "標": "3020", "拿掉後": "he 沒有 gram of sugar 的帳"}
+{"題號": "train-7144", "丟": ["The price of an iPhone fell 10% in a particular month and another 20% in the second month"], "拒因": "問句的條件讀不出：If the initial price was $1000", "標": "720", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-7272", "丟": ["The library was able to help 4 students on the first day of school, 5 students on the second day and 6 students on the third day"], "拒因": "問句讀不出所求", "標": "9", "拿掉後": "答"}
+{"題號": "train-7375", "丟": ["Then he can combine both loads and dry them, which takes 75 minutes"], "拒因": "問句讀不出所求", "標": "165", "拿掉後": "答"}
+{"題號": "train-7390", "丟": ["Today is my birthday and I'm 3 times older than I was 6 years ago"], "拒因": "問句讀不出所求", "標": "9", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-7446", "丟": ["In a certain school, 2/3 of the male students like to play basketball, but only 1/5 of the female students like to play basketball"], "拒因": "問句讀不出所求", "標": "52", "拿掉後": "沒有可讀的句子"}
+{"題號": "train-7472", "丟": ["At 30, Anika is 4/3 the age of Maddie"], "拒因": "問句讀不出所求", "標": "50", "拿掉後": "沒有可讀的句子"}

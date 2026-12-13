@@ -1,0 +1,215 @@
+{
+ "來源": "Gemini 2026-12-10 09:58 出的 g11 反例 30 題（數詞混用／修飾容器；終端機 Claude 送單、逐題驗算過標答）。檔：ai-call/jobs/1210-095800-gemini-數詞與修飾容器反例/answer.md",
+ "題": [
+  {
+   "id": "g11-A01",
+   "spot": "A",
+   "problem": "Nora had 84 photos on her tablet. She deleted thirty-one of them because they were blurry, and then took 15 new photos. How many photos are on her tablet now?",
+   "answer": 68,
+   "trap": "hyphenated number word subtraction mixed with digits"
+  },
+  {
+   "id": "g11-A02",
+   "spot": "A",
+   "problem": "Owen had forty-three files in his work folder before he removed 18 old files and added twenty-two new ones. How many files are in Owen's folder now?",
+   "answer": 47,
+   "trap": "hyphenated number words mixed with digits across remove and add"
+  },
+  {
+   "id": "g11-A03",
+   "spot": "A",
+   "problem": "Clara baked twenty-five blueberry muffins in the morning and a dozen chocolate muffins in the afternoon. She sold 19 muffins at the school fair. How many muffins did Clara have left?",
+   "answer": 18,
+   "trap": "a dozen and hyphenated number word mixed with digits"
+  },
+  {
+   "id": "g11-A04",
+   "spot": "A",
+   "problem": "A bakery started the day with two dozen bagels on the rack. A customer bought 9 bagels, and the baker later brought out thirty-six more bagels. How many bagels are on the rack now?",
+   "answer": 51,
+   "trap": "multiplied dozen phrase and hyphenated number word with digits"
+  },
+  {
+   "id": "g11-A05",
+   "spot": "A",
+   "problem": "The library had one hundred and five comic books on Monday. During the week, visitors borrowed twenty-eight comic books, and the librarian added 14 new comic books to the shelf. How many comic books are on the shelf at the end of the week?",
+   "answer": 91,
+   "trap": "hundred-and number phrase and hyphenated word with digits"
+  },
+  {
+   "id": "g11-A06",
+   "spot": "A",
+   "problem": "Marcus collected sixty-four pinecones during a hike. He gave away twenty-nine pinecones to his classmates and threw away seventeen broken ones. How many pinecones does Marcus still have?",
+   "answer": 18,
+   "trap": "multiple hyphenated and teen number words without digits"
+  },
+  {
+   "id": "g11-A07",
+   "spot": "A",
+   "problem": "A hardware store stocked two hundred fifteen bolts in a bin, then workers used up seventy-six bolts and sold 48 bolts. How many bolts are left in the bin?",
+   "answer": 91,
+   "trap": "hundreds number word without and mixed with hyphenated word and digits"
+  },
+  {
+   "id": "g11-A08",
+   "spot": "A",
+   "problem": "Priya bought half a dozen lemons and fifty-four limes for a lemonade stand. She used up 17 limes and all of the lemons by noon. How many limes does Priya have remaining?",
+   "answer": 37,
+   "trap": "half a dozen distractor with hyphenated word and digits"
+  },
+  {
+   "id": "g11-A09",
+   "spot": "A",
+   "problem": "Maya kept some trading cards in a tin box. She gave away twenty-four cards to her cousin and threw away a dozen bent cards. How many trading cards are left in Maya's tin box?",
+   "answer": "REFUSE",
+   "trap": "missing initial quantity with hyphenated word and dozen"
+  },
+  {
+   "id": "g11-A10",
+   "spot": "A",
+   "problem": "Julian picked ninety-two strawberries in the garden. He ate eighteen strawberries right away and packed 35 into lunchboxes. How many strawberries were left over?",
+   "answer": 39,
+   "trap": "ninety-two and teen word mixed with digit subtraction"
+  },
+  {
+   "id": "g11-A11",
+   "spot": "A",
+   "problem": "A print shop had one hundred and twelve envelopes in a drawer. An assistant used up forty-seven envelopes for morning invoices. Later, a delivery brought 60 more envelopes to the drawer. How many envelopes are in the drawer now?",
+   "answer": 125,
+   "trap": "one hundred and twelve with forty-seven and digits"
+  },
+  {
+   "id": "g11-A12",
+   "spot": "A",
+   "problem": "Tessa owned 75 beads before craft club started. She gave away thirty-eight beads to friends and lost four beads under the table. How many beads does Tessa have now?",
+   "answer": 33,
+   "trap": "digits mixed with hyphenated and single-digit number words"
+  },
+  {
+   "id": "g11-A13",
+   "spot": "A",
+   "problem": "Devon made eighty-six paper cranes on Friday. On Saturday, he folded nineteen more cranes. On Sunday, he donated 40 cranes to a hospital and gave eleven to his aunt. How many paper cranes does Devon have left?",
+   "answer": 54,
+   "trap": "multi-step transfer mixing hyphenated, teen, and digit numbers"
+  },
+  {
+   "id": "g11-A14",
+   "spot": "A",
+   "problem": "A florist started with three hundred and forty roses in the cooler. She sold seventy-nine roses in the morning and threw away 26 wilted roses at closing time. How many roses stayed in the cooler?",
+   "answer": 235,
+   "trap": "three-hundred-and-forty phrase with hyphenated word and digits"
+  },
+  {
+   "id": "g11-A15",
+   "spot": "A",
+   "problem": "Liam printed one hundred and eight flyers for the science club. He handed out sixty-five flyers at the gate and gave some more to teachers in the hallway. How many flyers does Liam still have?",
+   "answer": "REFUSE",
+   "trap": "missing transfer quantity with number words"
+  },
+  {
+   "id": "g11-B01",
+   "spot": "B",
+   "problem": "There are 4 red boxes and 3 blue boxes on a desk. Each box holds 6 marbles. How many marbles are in the boxes altogether?",
+   "answer": 42,
+   "trap": "color modifiers on box resolved by unmodified each box"
+  },
+  {
+   "id": "g11-B02",
+   "spot": "B",
+   "problem": "Kendra packed 2 small bags and 5 large bags for a picnic. Every bag holds 3 apples. How many apples did Kendra pack in the bags?",
+   "answer": 21,
+   "trap": "size modifiers on bag resolved by unmodified every bag"
+  },
+  {
+   "id": "g11-B03",
+   "spot": "B",
+   "problem": "There are 5 oak crates and 4 pine crates in a barn. Each oak crate holds 6 melons, and each pine crate holds 2 melons. How many melons are in all the crates?",
+   "answer": 38,
+   "trap": "different material modifiers with distinct per-container counts"
+  },
+  {
+   "id": "g11-B04",
+   "spot": "B",
+   "problem": "Mateo filled 6 glass bottles with 4 liters of water each. He also filled 3 plastic bottles with 2 liters of water each. How many liters of water are in all the bottles?",
+   "answer": 30,
+   "trap": "container noun shifts from glass to plastic then unmodified"
+  },
+  {
+   "id": "g11-B05",
+   "spot": "B",
+   "problem": "A chef placed 3 round trays and 5 square trays on a cart. Every tray holds 8 rolls. Then servers removed 7 rolls from one square tray. How many rolls remain on the trays?",
+   "answer": 57,
+   "trap": "shape modifiers with unmodified every tray plus single-tray removal"
+  },
+  {
+   "id": "g11-B06",
+   "spot": "B",
+   "problem": "Sofia bought 4 green folders and 6 yellow folders. Each folder has 9 worksheets inside. She threw away 8 worksheets from the yellow folders. How many worksheets are left in the folders?",
+   "answer": 82,
+   "trap": "color modifiers, unmodified each folder, and removal from one color"
+  },
+  {
+   "id": "g11-B07",
+   "spot": "B",
+   "problem": "There are 7 tall jars and 2 short jars on a shelf. Every tall jar holds 5 buttons, and every short jar holds 9 buttons. How many buttons are in the jars in total?",
+   "answer": 53,
+   "trap": "height modifiers with distinct counts summed over unmodified jars"
+  },
+  {
+   "id": "g11-B08",
+   "spot": "B",
+   "problem": "There are 4 copper buckets and 5 tin buckets in the shed. Each copper bucket holds 8 nails. How many nails are in all the buckets in the shed?",
+   "answer": "REFUSE",
+   "trap": "capacity given for one modifier but asked for all containers"
+  },
+  {
+   "id": "g11-B09",
+   "spot": "B",
+   "problem": "A teacher stacked 3 thin binders and 4 thick binders on a table. Every binder holds 10 flashcards, and then she added 6 extra flashcards to one binder. How many flashcards are in the binders now?",
+   "answer": 76,
+   "trap": "thickness modifiers with unmodified every binder and single addition"
+  },
+  {
+   "id": "g11-B10",
+   "spot": "B",
+   "problem": "Victor loaded 5 cardboard cartons and 3 wooden cartons onto a truck. Each carton holds 7 mugs. At the first stop, he sold 11 mugs from the cartons. How many mugs are still in the cartons?",
+   "answer": 45,
+   "trap": "material modifiers on carton followed by unmodified carton and sale"
+  },
+  {
+   "id": "g11-B11",
+   "spot": "B",
+   "problem": "There are 6 black cases and 2 white cases in a studio. Each black case holds 5 flutes, while each white case holds 4 flutes. After a concert, 3 flutes were removed from a black case. How many flutes remain in the cases?",
+   "answer": 35,
+   "trap": "color modifiers with distinct counts plus removal from one case"
+  },
+  {
+   "id": "g11-B12",
+   "spot": "B",
+   "problem": "Hana set out 4 clay pots, 3 metal pots, and 2 ceramic pots on the patio; every pot holds 4 ferns. How many ferns are in all the pots?",
+   "answer": 36,
+   "trap": "three distinct modifiers on pot resolved by unmodified every pot"
+  },
+  {
+   "id": "g11-B13",
+   "spot": "B",
+   "problem": "A librarian filled 8 blue bins and 4 orange bins with books. Each blue bin holds 9 books, and each orange bin holds 6 books. Then students borrowed 10 books from the bins. How many books remain in the bins?",
+   "answer": 86,
+   "trap": "color modifiers with distinct counts plus unmodified transfer"
+  },
+  {
+   "id": "g11-B14",
+   "spot": "B",
+   "problem": "There are 9 front lockers and 5 back lockers in the gym; each locker holds 4 towels. A coach used up 12 towels from the lockers after practice. How many towels are left in the lockers?",
+   "answer": 44,
+   "trap": "location modifiers on locker resolved by unmodified each locker"
+  },
+  {
+   "id": "g11-B15",
+   "spot": "B",
+   "problem": "A baker packed 3 large tins and 4 small tins for a bake sale. Every small tin holds 8 cookies. After the baker sold 5 cookies from one small tin, how many cookies remain in all the tins?",
+   "answer": "REFUSE",
+   "trap": "modifier mismatch where large tin capacity is missing"
+  }
+ ]
+}

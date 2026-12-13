@@ -1,0 +1,198 @@
+[
+ {
+  "題號": "ext1208-11",
+  "題": "Emma had 75 apples. She gave 18 apples to Lucy. Lucy then gave 7 apples back to Emma. Emma bought another 12 apples. How many apples does Emma have now?",
+  "標": "76",
+  "舊樹": "69",
+  "舊表": "名 人1 = emma ; 人\n名 物2 = apple ; 可數 不可分\n名 人3 = lucy ; 人\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物2, x1=75)\nt1 移轉(人1 -> 人3, 物2, x2=18)\nt2 移轉(人3 -> 外, 物2, x3=7)\nt3 移轉(外 -> 人1, 物2, x4=12)\n問 人1.物2 @ t3"
+ },
+ {
+  "題號": "ext1208-51",
+  "題": "Oliver started with 54 marbles. Of these, he gave 17 to Henry. Henry later returned 9 marbles to Oliver. How many marbles does Oliver have now?",
+  "標": "46",
+  "舊樹": "63",
+  "舊表": "名 人1 = oliver ; 人\n名 物2 = marble ; 可數 不可分\n名 人3 = of these ; 人\n名 人4 = henry ; 人\nt0 量(人4, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物2, x1=54)\nt1 移轉(外 -> 人4, 物2, x2=17)\nt2 移轉(人4 -> 人1, 物2, x3=9)\n問 人1.物2 @ t2"
+ },
+ {
+  "題號": "ext1208-11-v2",
+  "題": "Emma had 75 apples. 18 apples were given to Lucy by Emma, and 7 apples were given back to Emma by Lucy. Emma bought another 12 apples. How many apples are held by Emma now?",
+  "標": "76",
+  "舊樹": "62",
+  "舊表": "名 人1 = emma ; 人\n名 物2 = apple ; 可數 不可分\nt0 量(人1, 物2, x1=75)\nt1 移轉(人1 -> 外, 物2, x2=18)\nt2 移轉(人1 -> 外, 物2, x3=7)\nt3 移轉(外 -> 人1, 物2, x4=12)\n問 人1.物2 @ t3"
+ },
+ {
+  "題號": "ext1208-11-v3",
+  "題": "Emma, who had 75 apples, gave 18 apples to Lucy, who then gave 7 apples back to Emma. Emma bought another 12 apples. How many apples does Emma have now?",
+  "標": "76",
+  "舊樹": "69",
+  "舊表": "名 人1 = emma ; 人\n名 物2 = apple ; 可數 不可分\n名 人3 = lucy ; 人\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物2, x1=75)\nt1 移轉(人1 -> 人3, 物2, x2=18)\nt2 移轉(人3 -> 外, 物2, x3=7)\nt3 移轉(外 -> 人1, 物2, x4=12)\n問 人1.物2 @ t3"
+ },
+ {
+  "題號": "ext1208-20-v1",
+  "題": "After Alice gives 8 beads to Bob, how many beads does Bob have now, if Alice started with 30 beads and Bob had fewer beads than Alice?",
+  "標": "拒",
+  "舊樹": "8",
+  "舊表": "名 人1 = alice ; 人\n名 物2 = bead ; 可數 不可分\n名 人3 = bob ; 人\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物2, x1=30)\nt1 移轉(人1 -> 人3, 物2, x2=8)\n問 人3.物2 @ t1"
+ },
+ {
+  "題號": "ext1208-20-v3",
+  "題": "Alice has 30 beads, and Bob has fewer beads than Alice. Alice gives 8 beads to Bob. How many beads does Bob have now?",
+  "標": "拒",
+  "舊樹": "8",
+  "舊表": "名 人1 = alice ; 人\n名 物2 = bead ; 可數 不可分\n名 人3 = bob ; 人\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物2, x1=30)\nt1 移轉(人1 -> 人3, 物2, x2=8)\n問 人3.物2 @ t1"
+ },
+ {
+  "題號": "ext1208-51-v4",
+  "題": "Sarah started with 82 stickers. Of these, she gave 23 to Tom. Tom later returned 11 stickers to Sarah. How many stickers does Sarah have now?",
+  "標": "70",
+  "舊樹": "93",
+  "舊表": "名 人1 = sarah ; 人\n名 物2 = sticker ; 可數 不可分\n名 人3 = of these ; 人\n名 人4 = tom ; 人\nt0 量(人4, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物2, x1=82)\nt1 移轉(外 -> 人4, 物2, x2=23)\nt2 移轉(人4 -> 人1, 物2, x3=11)\n問 人1.物2 @ t2"
+ },
+ {
+  "題號": "evt1208-04",
+  "題": "Alice has 24 marbles, and Bob has 10 marbles. Alice gives Bob 6 of hers. Bob then gives Charlie 4 marbles. How many marbles does Bob have now?",
+  "標": 12,
+  "舊樹": "6",
+  "舊表": "名 人1 = alice ; 人\n名 物2 = marble ; 可數 不可分\n名 人3 = bob ; 人\n名 物4 = her ; 可數 不可分\n名 人5 = charlie ; 人\nt0 量(人3, 物4, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人5, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物2, x1=24)\nt0 量(人3, 物2, x2=10)\nt1 移轉(外 -> 人3, 物4, x3=6)\nt2 移轉(人3 -> 人5, 物2, x4=4)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "ext1208-39-nimp",
+  "題": "Jack has 40 dollars. Mary, who had 25 dollars before receiving the money, is given 15 dollars by Jack, and Peter gives Jack 15 dollars. How much money does Jack have now?",
+  "標": "40",
+  "舊樹": "55",
+  "舊表": "名 人1 = jack ; 人\n名 物2 = dollar ; 可數 不可分\n名 人3 = mary ; 人\n名 人4 = peter ; 人\nt0 量(人1, 物2, x1=40)\nt0 量(人3, 物2, x2=25)\nt1 移轉(人3 -> 外, 物2, x3=15)\nt2 移轉(外 -> 人1, 物2, x4=15)\n問 人1.物2 @ t2"
+ },
+ {
+  "題號": "g12-04",
+  "題": "There are 30 chairs in Room A and 22 chairs in Room B. The janitor removes 8 chairs from Room B for repairs. How many chairs remain in Room B?",
+  "標": 14,
+  "舊樹": "22",
+  "舊表": "名 處1 = room a ; 位置\n名 物2 = chair ; 可數 不可分\n名 處3 = room b ; 位置\n名 人4 = janitor ; 人\n名 人5 = b ; 人\nt0 量(人4, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(處1, 物2, x1=30)\nt0 量(處3, 物2, x2=22)\nt1 移轉(外 -> 人4, 物2, x3=8)\n問 處3.物2 @ t1"
+ },
+ {
+  "題號": "g12-05",
+  "題": "A tall pitcher holds 16 ounces of water and a wide bowl holds 10 ounces of water. Nora pours 7 more ounces of water into the wide bowl. Then she pours 4 more ounces of water into the tall pitcher. How many ounces of water are in the wide bowl now?",
+  "標": 17,
+  "舊樹": "3",
+  "舊表": "名 處1 = tall pitcher ; 位置\n名 物2 = water ounce ; 可數 不可分\n名 處3 = wide bowl ; 位置\n名 人4 = nora ; 人\n名 物5 = water ; 可數 不可分\nt0 量(處3, 物5, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(處1, 物5, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(處1, 物2, x1=16)\nt0 量(處3, 物2, x2=10)\nt1 移動(外 -> 處3, 物5, x3=7)\nt2 移動(處3 -> 處1, 物5, x4=4)\n問 處3.物5 @ t2"
+ },
+ {
+  "題號": "g12-15",
+  "題": "A wooden basket contains 26 lemons and a mesh bag contains 14 lemons. Eli takes 8 lemons out of the wooden basket and puts them into the mesh bag. How many lemons are in the mesh bag now?",
+  "標": 22,
+  "舊樹": "14",
+  "舊表": "名 處1 = wooden basket ; 位置\n名 物2 = lemon ; 可數 不可分\n名 處3 = mesh bag ; 位置\n名 人4 = eli ; 人\nt0 量(處1, 物2, x1=26)\nt0 量(處3, 物2, x2=14)\nt2 移動(處1 -> 外, 物2, x3=8)\n問 處3.物2 @ t2"
+ },
+ {
+  "題號": "g12-16",
+  "題": "The upper rack holds 24 mugs and the lower rack holds 16 mugs. Noah moves 9 mugs from the upper rack to the lower rack. Then he puts 5 more mugs from the dishwasher onto the lower rack. How many mugs are on the lower rack now?",
+  "標": 30,
+  "舊樹": "25",
+  "舊表": "名 處1 = upper rack ; 位置\n名 物2 = mug ; 可數 不可分\n名 處3 = lower rack ; 位置\n名 人4 = noah ; 人\nt0 量(人4, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(處1, 物2, x1=24)\nt0 量(處3, 物2, x2=16)\nt2 移動(處1 -> 處3, 物2, x3=9)\nt3 移轉(外 -> 人4, 物2, x4=5)\n問 處3.物2 @ t3"
+ },
+ {
+  "題號": "g12-29",
+  "題": "There are 20 candies in the round jar and 12 candies in the square jar. Zoe takes 5 candies out of one of the jars and eats them. How many candies are left in the round jar?",
+  "標": "REFUSE",
+  "舊樹": "20",
+  "舊表": "名 處1 = round jar ; 位置\n名 物2 = candy ; 可數 不可分\n名 處3 = square jar ; 位置\n名 人4 = zoe ; 人\nt0 量(人4, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(處1, 物2, x1=20)\nt0 量(處3, 物2, x2=12)\nt1 移轉(外 -> 人4, 物2, x3=5)\n問 處1.物2 @ t1"
+ },
+ {
+  "題號": "g13-10",
+  "題": "Elena found 12 ladybugs on a leaf and 7 butterflies near the bushes. She also saw 4 bumblebees on a sunflower. How many insects did Elena see?",
+  "標": 23,
+  "舊樹": "19",
+  "舊表": "名 人1 = elena ; 人\n名 物2 = ladybug ; 可數 不可分\n名 物3 = butterfly ; 可數 不可分\n名 物4 = bumblebee ; 可數 不可分\n名 物5 = see bumblebee ; 可數 不可分\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物5, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=12)\nt2 移轉(外 -> 人1, 物3, x2=7)\nt3 移轉(外 -> 人1, 物5, x3=4)\nt3 加總(y4=?, 人1.物2, 人1.物3)\n問 y4"
+ },
+ {
+  "題號": "g14-02",
+  "題": "A bakery baked 25 blueberry muffins on Monday morning. On Tuesday morning, the bakery baked 3 fewer blueberry muffins than on Monday. How many blueberry muffins did the bakery bake on Tuesday?",
+  "標": 22,
+  "舊樹": "25",
+  "舊表": "名 人1 = pat ; 人\n名 物2 = blueberry muffin ; 可數 不可分\n名 人3 = on monday ; 人\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt1 移轉(外 -> 人1, 物2, x1=25)\n量 y2 = ?\nt2 比較(y2, x1, 物2, 差 x3=3)\nt2 移轉(外 -> 人3, 物2, y2)\n問 x1"
+ },
+ {
+  "題號": "g15-25",
+  "題": "In the morning, Ava picks 8 baskets of apples per hour for 3 hours. In the afternoon, she picks 6 baskets of pears per hour for 2 hours. How many baskets of fruit does Ava pick in total?",
+  "標": 36,
+  "舊樹": "12",
+  "舊表": "名 人1 = ava ; 人\n名 物2 = apple ; 可數 不可分\n名 物3 = pear ; 可數 不可分\nt0 量(人1, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt1 重複(x1=3, 移轉(外 -> 人1, 物2, x2=8))\nt2 重複(x3=2, 移轉(外 -> 人1, 物3, x4=6))\n問 人1.物3 @ t2"
+ },
+ {
+  "題號": "ext1208-20",
+  "題": "Alice has 30 beads. Bob has fewer beads than Alice. Alice gives 8 beads to Bob. How many beads does Bob have now?",
+  "標": "拒",
+  "舊樹": "8",
+  "舊表": "名 人1 = alice ; 人\n名 物2 = bead ; 可數 不可分\n名 人3 = bob ; 人\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物2, x1=30)\nt1 移轉(人1 -> 人3, 物2, x2=8)\n問 人3.物2 @ t1"
+ },
+ {
+  "題號": "ext1208-24",
+  "題": "A shop has 6 boxes of pencils. Each box contains 24 pencils. The shop also has 15 notebooks. After selling 38 pencils, how many pencils remain?",
+  "標": "106",
+  "舊樹": "182",
+  "舊表": "名 處1 = shop ; 位置\n名 物2 = box ; 可數 不可分\n名 物3 = notebook ; 可數 不可分\n名 處4 = 那裡 ; 位置\n名 物5 = pencil ; 可數 不可分\nt0 量(處1, 物5, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(處1, 物2, x1=6)\nt0 量(處1, 物3, x2=15)\nt0 量(處4, 物5, x3=38)\nt1 重複(處1.物2@t0, 移轉(外 -> 處1, 物5, x4=24))\nt1 加總(y5=?, 處4.物5, 處1.物5)\n問 y5"
+ },
+ {
+  "題號": "ext1208-30",
+  "題": "Alice has 50 dollars. Bob has some money. Alice gives 15 dollars to Bob. Bob then spends 5 dollars. How much money does Bob have now?",
+  "標": "拒",
+  "舊樹": "10",
+  "舊表": "名 人1 = alice ; 人\n名 物2 = dollar ; 可數 不可分\n名 人3 = bob ; 人\n名 物4 = money ; 可數 不可分\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物2, x1=50)\n量 y2 = ?\nt0 量(人3, 物4, y2)\nt1 移轉(人1 -> 人3, 物2, x3=15)\nt2 移轉(人3 -> 外, 物2, x4=5)\n問 人3.物2 @ t2"
+ },
+ {
+  "題號": "evt1208-07-v2",
+  "題": "After 7 stickers were given to Anna by Lily and 4 stickers were received from Tom, Lily had 19 stickers. How many stickers did Lily have before either event happened?",
+  "標": "22",
+  "舊樹": "19",
+  "舊表": "名 人1 = lily ; 人\n名 物2 = sticker ; 可數 不可分\n名 人3 = anna ; 人\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\n量 y4 = ?\nt0 量(人1, 物2, y4)\nt1 移轉(外 -> 人3, 物2, x1=7)\nt2 移轉(外 -> 人3, 物2, x2=4)\nt2 量(人1, 物2, x3=19)\n問 y4"
+ },
+ {
+  "題號": "ext1208-24-v4",
+  "題": "A bakery has 4 trays of cookies. Each tray contains 18 cookies. The bakery also has 12 cakes. After selling 25 cookies, how many cookies remain?",
+  "標": "47",
+  "舊樹": "97",
+  "舊表": "名 處1 = bakery ; 位置\n名 物2 = tray ; 可數 不可分\n名 物3 = cake ; 可數 不可分\n名 處4 = 那裡 ; 位置\n名 物5 = cookie ; 可數 不可分\nt0 量(處1, 物5, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(處1, 物2, x1=4)\nt0 量(處1, 物3, x2=12)\nt0 量(處4, 物5, x3=25)\nt1 重複(處1.物2@t0, 移轉(外 -> 處1, 物5, x4=18))\nt1 加總(y5=?, 處4.物5, 處1.物5)\n問 y5"
+ },
+ {
+  "題號": "ext1208-31-v1",
+  "題": "After Anna gives Ben 12 stickers and Ben gives 5 stickers back to Anna, how many more stickers does Anna have than Ben? Before the exchange, Anna has 64 stickers and Ben has 27 stickers.",
+  "標": "23",
+  "舊樹": "18",
+  "舊表": "名 人1 = anna ; 人\n名 物2 = sticker ; 可數 不可分\n名 人3 = ben ; 人\nt0 量(人1, 物2, x1=64)\nt0 量(人3, 物2, x2=27)\nt1 移轉(人1 -> 人3, 物2, x3=12)\nt2 移轉(人3 -> 外, 物2, x4=5)\nt2 比較(人1.物2, 人3.物2, 物2, 差 y5=?)\n問 y5"
+ },
+ {
+  "題號": "ext1208-40-v2",
+  "題": "Susan has exactly 30 books. David has 10 more books than Susan. Altogether, David and Susan have 60 books. How many books does David have?",
+  "標": "拒",
+  "舊樹": "40",
+  "舊表": "名 人1 = susan ; 人\n名 物2 = book ; 可數 不可分\n名 人3 = david ; 人\n名 人4 = david and susan ; 人\nt0 量(人1, 物2, x1=30)\nt0 比較(人3, 人1, 物2, 差 x2=10)\nt0 量(人4, 物2, x3=60)\n問 人3.物2 @ t0"
+ },
+ {
+  "題號": "ext1208-03-nimp",
+  "題": "After Tom gave 18 stickers to his younger brother, he had 32 stickers remaining. How many stickers did Tom have at the beginning?",
+  "標": "50",
+  "舊樹": "32",
+  "舊表": "名 人1 = tom ; 人\n名 物2 = sticker ; 可數 不可分\n名 人3 = tomsbrother ; 人\nt0 量(人3, 物2, 0)        # 【預設】沒說起始量，從 0 算起\n量 y3 = ?\nt0 量(人1, 物2, y3)\nt1 移轉(外 -> 人3, 物2, x1=18)\nt1 量(人1, 物2, x2=32)\n問 y3"
+ },
+ {
+  "題號": "gpt1207-33-nimp",
+  "題": "Henry started with 26 blue balloons and 18 yellow balloons. After giving away 9 blue balloons, how many balloons does he have now?",
+  "標": "35",
+  "舊樹": "44",
+  "舊表": "名 人1 = henry ; 人\n名 物2 = blue balloon ; 可數 不可分\n名 物3 = yellow balloon ; 可數 不可分\n名 處4 = 那裡 ; 位置\nt0 量(人1, 物2, x1=26)\nt0 量(人1, 物3, x2=18)\nt0 量(處4, 物2, x3=9)\nt0 加總(y4=?, 人1.物2, 人1.物3)\n問 y4"
+ },
+ {
+  "題號": "gpt1207-99-nimp",
+  "題": "Jessica starts with 64 dollars. She buys 4 magazines at 5 dollars each, and afterwards she is given 12 dollars by her aunt. How much money does she have then?",
+  "標": "56",
+  "舊樹": "32",
+  "舊表": "名 人1 = jessica ; 人\n名 物2 = dollar ; 可數 不可分\n名 物3 = magazine ; 可數 不可分\nt0 量(人1, 物3, 0)        # 【預設】沒說起始量，從 0 算起\nt0 量(人1, 物2, x1=64)\nt1 移轉(外 -> 人1, 物3, x2=4)\nt2 移轉(人1 -> 外, 物2, x3=12)\n量 y4 = ?\nt3 比較(y4, x2, 物2, 倍 x5=5)\nt3 移轉(人1 -> 外, 物2, y4)\n問 人1.物2 @ t3"
+ },
+ {
+  "題號": "adv1208-07-nimp",
+  "題": "A farmer keeps 24 chickens, 15 ducks, 8 cows, and 6 sheep; what is the total number of legs of all these animals?",
+  "標": "134",
+  "舊樹": "53",
+  "舊表": "名 人1 = farmer ; 人\n名 物2 = chicken ; 可數 不可分\n名 物3 = duck ; 可數 不可分\n名 物4 = cow ; 可數 不可分\n名 物5 = sheep ; 可數 不可分\nt0 量(人1, 物2, x1=24)\nt0 量(人1, 物3, x2=15)\nt0 量(人1, 物4, x3=8)\nt0 量(人1, 物5, x4=6)\nt0 加總(y5=?, 人1.物2, 人1.物3, 人1.物4, 人1.物5)\n問 y5"
+ }
+]

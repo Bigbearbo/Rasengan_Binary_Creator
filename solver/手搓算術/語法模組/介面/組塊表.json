@@ -1,0 +1,1364 @@
+{
+ "_說明": "#470 組塊層（）。字 → 詞組積木（類＋內容）；基礎讀法比對積木類序列。這一輪四種組塊：並列（人物集合）、數量、所有格量、描述詞；動作／比例詞從字卡 概念.鬆讀槽 查。新組塊類加在這裡（積木類名＋說法），程式只照表切。",
+ "描述詞": {
+  "總共": [
+   "in total",
+   "altogether",
+   "together",
+   "in all",
+   "combined"
+  ],
+  "各": [
+   "each"
+  ],
+  "現在": [
+   "now",
+   "at the end",
+   "in the end",
+   "after that"
+  ],
+  "事件前": [
+   "before the transfer",
+   "before the exchange",
+   "before that",
+   "at first",
+   "originally",
+   "in the beginning",
+   "at the beginning"
+  ],
+  "剩": [
+   "left"
+  ]
+ },
+ "擁有": [
+  "had",
+  "has",
+  "have",
+  "owned",
+  "owns",
+  "own"
+ ],
+ "差詞": [
+  "difference"
+ ],
+ "虛詞": [
+  "the",
+  "a",
+  "an",
+  "of",
+  "is",
+  "was",
+  "were",
+  "are",
+  "what",
+  "between",
+  "and",
+  "to",
+  "then",
+  "how",
+  "much",
+  "many",
+  "money",
+  "do",
+  "does",
+  "did"
+ ],
+ "錢名": {
+  "money": "dollar",
+  "dollars": "dollar",
+  "dollar": "dollar",
+  "savings": "dollar",
+  "cash": "dollar"
+ },
+ "字組": {
+  "_說明": "大修 12-12 10:1x（）：程式裡寫死的字按概念分組搬到這裡；程式只留句型結構，用 字組.選(組名) 取正則。每組標 核心詞（因果模擬 基本關係；結構詞＝不帶關係、只當句型骨架）與 用在。加字＝這裡加；小測 工具\\字組小測.py。",
+  "過去式不規則": {
+   "核心詞": "結構·動詞形",
+   "用在": "拆句積木 子句判定（主詞＋動詞）",
+   "字": [
+    "ate",
+    "gave",
+    "got",
+    "took",
+    "made",
+    "sold",
+    "bought",
+    "put",
+    "lost",
+    "won",
+    "ran",
+    "read",
+    "found",
+    "spent",
+    "kept",
+    "left",
+    "came",
+    "went",
+    "saw",
+    "drove",
+    "wrote",
+    "paid",
+    "threw",
+    "broke",
+    "grew",
+    "caught",
+    "brought",
+    "swam",
+    "rode",
+    "sang",
+    "drank",
+    "built",
+    "sent"
+   ]
+  },
+  "助動詞": {
+   "核心詞": "結構·動詞形",
+   "用在": "拆句積木 子句判定",
+   "字": [
+    "is",
+    "are",
+    "was",
+    "were",
+    "has",
+    "have",
+    "had",
+    "will",
+    "would",
+    "can",
+    "could",
+    "did",
+    "does",
+    "do"
+   ]
+  },
+  "否定助動詞": {
+   "核心詞": "結構·動詞形",
+   "用在": "拆句積木 子句判定",
+   "字": [
+    "wasn't",
+    "weren't",
+    "isn't",
+    "aren't",
+    "didn't",
+    "doesn't"
+   ]
+  },
+  "主詞代名詞": {
+   "核心詞": "結構·指代",
+   "用在": "拆句積木 主詞（句首可大寫）",
+   "字": [
+    "he",
+    "she",
+    "they",
+    "it",
+    "we",
+    "I",
+    "you"
+   ]
+  },
+  "限定詞": {
+   "核心詞": "結構·指代",
+   "用在": "拆句積木 主詞 the／his X",
+   "字": [
+    "the",
+    "his",
+    "her",
+    "their",
+    "its"
+   ]
+  },
+  "句中副詞": {
+   "核心詞": "結構·不改關係",
+   "用在": "拆句積木 主詞與動詞之間可插",
+   "字": [
+    "also",
+    "then",
+    "only",
+    "still",
+    "now",
+    "already",
+    "actually",
+    "usually"
+   ]
+  },
+  "句首時間介詞": {
+   "核心詞": "時間點",
+   "用在": "拆句積木 句首時間片語（介詞 the X, ／介詞 星期,）帶到每一半",
+   "字": [
+    "In",
+    "On",
+    "During",
+    "At",
+    "By"
+   ]
+  },
+  "句首時間固定": {
+   "核心詞": "時間點",
+   "用在": "拆句積木 句首時間片語",
+   "字": [
+    "One day",
+    "Yesterday",
+    "Today"
+   ]
+  },
+  "句首時間指示": {
+   "核心詞": "時間點",
+   "用在": "拆句積木 句首時間片語（Last X, ／This X,）",
+   "字": [
+    "Last",
+    "This"
+   ]
+  },
+  "共用頭動詞": {
+   "核心詞": "變化／擁有",
+   "用在": "拆句積木 列舉展開（頭＋N 項）",
+   "字": [
+    "takes",
+    "take",
+    "took",
+    "spends",
+    "spend",
+    "spent",
+    "costs",
+    "cost",
+    "has",
+    "have",
+    "had",
+    "gets",
+    "get",
+    "got",
+    "buys",
+    "buy",
+    "bought",
+    "sells",
+    "sell",
+    "sold",
+    "makes",
+    "make",
+    "made",
+    "earns",
+    "earn",
+    "earned",
+    "needs",
+    "need",
+    "needed",
+    "uses",
+    "use",
+    "used",
+    "purchases",
+    "purchase",
+    "purchased",
+    "collects",
+    "collect",
+    "collected",
+    "receives",
+    "receive",
+    "received"
+   ]
+  },
+  "屬性形容": {
+   "核心詞": "屬性",
+   "用在": "拆句積木 修飾抽句 N U ADJ X",
+   "字": [
+    "tall",
+    "long",
+    "wide",
+    "old",
+    "heavy"
+   ]
+  },
+  "屬性單位": {
+   "核心詞": "屬性·單位",
+   "用在": "拆句積木 修飾抽句 N U ADJ X",
+   "字": [
+    "inches",
+    "inch",
+    "feet",
+    "foot",
+    "cm",
+    "meters",
+    "meter",
+    "years",
+    "year",
+    "pounds",
+    "pound"
+   ]
+  },
+  "包裝單位動詞": {
+   "核心詞": "規格（每份）",
+   "用在": "拆句積木 修飾抽句 in N-U Cs → Each C weighs／holds N Us",
+   "對": {
+    "pound": "weighs",
+    "kilogram": "weighs",
+    "ounce": "weighs",
+    "gram": "weighs",
+    "liter": "holds",
+    "gallon": "holds",
+    "quart": "holds"
+   }
+  },
+  "距離單位": {
+   "核心詞": "率·距離",
+   "用在": "拆句積木 修飾抽句 at N U per T",
+   "字": [
+    "miles",
+    "kilometers",
+    "km",
+    "meters",
+    "feet"
+   ]
+  },
+  "率時間單位": {
+   "核心詞": "率·時間",
+   "用在": "拆句積木 修飾抽句 at N U per T",
+   "字": [
+    "hour",
+    "minute",
+    "second"
+   ]
+  },
+  "補回助動詞": {
+   "核心詞": "結構·動詞形",
+   "用在": "拆句積木 省略補回（半句沒動詞才補）",
+   "字": [
+    "is",
+    "are",
+    "was",
+    "were",
+    "has",
+    "have",
+    "had",
+    "will",
+    "would",
+    "can"
+   ]
+  },
+  "被動助動詞": {
+   "核心詞": "結構·動詞形",
+   "用在": "拆句積木 省略補回 N were served",
+   "字": [
+    "were",
+    "was",
+    "are",
+    "is",
+    "have been",
+    "had been"
+   ]
+  },
+  "假設詞": {
+   "核心詞": "條件（未實現）",
+   "用在": "拆句積木 問句若：有這些字＝目標／假設，不抽成陳述",
+   "字": [
+    "wants",
+    "want",
+    "wanted",
+    "were to",
+    "would"
+   ]
+  },
+  "原形補s動詞": {
+   "核心詞": "結構·動詞形",
+   "用在": "拆句積木 問句若：he／she ＋原形 → 補 s",
+   "字": [
+    "practice",
+    "work",
+    "walk",
+    "run",
+    "read",
+    "eat",
+    "drink",
+    "save",
+    "spend",
+    "earn",
+    "buy",
+    "sell",
+    "make",
+    "get",
+    "use",
+    "need",
+    "want",
+    "take",
+    "give",
+    "play",
+    "study",
+    "swim",
+    "drive",
+    "ride"
+   ]
+  },
+  "加入動詞": {
+   "核心詞": "變化（場所得）",
+   "用在": "四七零積木 加入場所 S adds N X to the 場",
+   "字": [
+    "adds",
+    "added",
+    "add",
+    "puts",
+    "put",
+    "places",
+    "placed",
+    "drops",
+    "dropped"
+   ]
+  },
+  "流動動詞": {
+   "核心詞": "率·方向",
+   "用在": "四七零積木 流向（後接 out＝出、in／into＝入）",
+   "字": [
+    "flows",
+    "flow",
+    "flowing",
+    "pours",
+    "pour",
+    "pouring",
+    "runs",
+    "run",
+    "running",
+    "pumped",
+    "pumps",
+    "pump"
+   ]
+  },
+  "流出動詞": {
+   "核心詞": "率·方向（出）",
+   "用在": "四七零積木 流向",
+   "字": [
+    "leaks",
+    "leak",
+    "leaking",
+    "drains",
+    "drain",
+    "draining",
+    "empties",
+    "emptying"
+   ]
+  },
+  "流入動詞": {
+   "核心詞": "率·方向（入）",
+   "用在": "四七零積木 流向",
+   "字": [
+    "fills",
+    "fill",
+    "filling"
+   ]
+  },
+  "規格動詞": {
+   "核心詞": "規格（每份）",
+   "用在": "短句讀法 規格 Each C weighs N U",
+   "字": [
+    "weighs",
+    "holds",
+    "contains"
+   ]
+  },
+  "時段單位": {
+   "核心詞": "量·時間",
+   "用在": "短句讀法 步驟單項",
+   "字": [
+    "hours",
+    "hour",
+    "minutes",
+    "minute",
+    "days",
+    "day"
+   ]
+  },
+  "給動詞": {
+   "核心詞": "變化（移轉）",
+   "用在": "短句讀法 each 集合 S gave N X to each Y；移轉帳（⑦ 方向＝看誰給誰；樹 字表.給 之外補 pass）",
+   "字": [
+    "gave",
+    "gives",
+    "handed",
+    "hands",
+    "sent",
+    "sends",
+    "passed",
+    "passes"
+   ]
+  },
+  "簡單帳·持有": {
+   "核心詞": "量（持有／容器）",
+   "用在": "簡單帳.py（⑬）：S has／holds／contains N X＝起量（人或容器）",
+   "字": [
+    "has",
+    "have",
+    "had",
+    "holds",
+    "hold",
+    "held",
+    "contains",
+    "contain",
+    "contained",
+    "owns",
+    "own",
+    "owned",
+    "keeps",
+    "keep",
+    "kept"
+   ]
+  },
+  "簡單帳·得": {
+   "核心詞": "變化（自身增）",
+   "用在": "簡單帳.py：S V N (more) X＝自己的帳 +N（來源沒說＝外來）",
+   "字": [
+    "gets",
+    "get",
+    "got",
+    "finds",
+    "find",
+    "found",
+    "buys",
+    "buy",
+    "bought",
+    "receives",
+    "received",
+    "picks",
+    "picked",
+    "collects",
+    "collected",
+    "earns",
+    "earned",
+    "wins",
+    "won",
+    "adds",
+    "added",
+    "makes",
+    "made",
+    "bakes",
+    "baked",
+    "catches",
+    "caught",
+    "grows",
+    "grew",
+    "gains",
+    "gained"
+   ]
+  },
+  "簡單帳·失": {
+   "核心詞": "變化（自身減）",
+   "用在": "簡單帳.py：S V N X＝自己的帳 −N（主體綁定：只動 S 的帳）",
+   "字": [
+    "loses",
+    "lose",
+    "lost",
+    "uses",
+    "use",
+    "used",
+    "eats",
+    "eat",
+    "ate",
+    "sells",
+    "sell",
+    "sold",
+    "breaks",
+    "break",
+    "broke",
+    "drops",
+    "drop",
+    "dropped",
+    "spends",
+    "spend",
+    "spent",
+    "subtracts",
+    "subtract",
+    "subtracted",
+    "removes",
+    "remove",
+    "removed",
+    "gives away",
+    "gave away",
+    "throws away",
+    "threw away",
+    "donates",
+    "donated",
+    "drinks",
+    "drank"
+   ]
+  },
+  "容器名": {
+   "核心詞": "容器（裝東西的地方）",
+   "用在": "簡單帳.py／集合表.py：容器帳名（the red box／Box A／the toy box）；N X in C 的 C",
+   "字": [
+    "box",
+    "jar",
+    "bag",
+    "basket",
+    "bin",
+    "crate",
+    "bowl",
+    "cup",
+    "shelf",
+    "drawer",
+    "tray",
+    "tank",
+    "can",
+    "pot",
+    "pail",
+    "bucket",
+    "pocket",
+    "envelope",
+    "case",
+    "chest",
+    "tin",
+    "carton",
+    "sack",
+    "barrel",
+    "vase",
+    "jug",
+    "bottle",
+    "tub",
+    "cooler",
+    "backpack",
+    "purse",
+    "wallet",
+    "bank",
+    "container",
+    "cabinet",
+    "fridge",
+    "pouch",
+    "packet",
+    "package",
+    "cart",
+    "aquarium",
+    "cage",
+    "closet",
+    "mug",
+    "pitcher",
+    "suitcase",
+    "trunk",
+    "folder",
+    "album",
+    "vault"
+   ]
+  },
+  "簡單帳·取出": {
+   "核心詞": "移動（容器→外）",
+   "用在": "簡單帳.py：S V N X out of／from C＝C 的帳 −N（和 簡單帳·失 合用）",
+   "字": [
+    "takes",
+    "take",
+    "took",
+    "pulls",
+    "pull",
+    "pulled",
+    "grabs",
+    "grab",
+    "grabbed",
+    "picks out",
+    "picked out",
+    "scoops",
+    "scooped",
+    "empties",
+    "emptied"
+   ]
+  },
+  "簡單帳·放入": {
+   "核心詞": "移動（外→容器）",
+   "用在": "簡單帳.py：S V N (more) X in／into／on／to C＝C 的帳 +N",
+   "字": [
+    "puts",
+    "put",
+    "places",
+    "placed",
+    "place",
+    "adds",
+    "added",
+    "add",
+    "drops",
+    "dropped",
+    "drop",
+    "stuffs",
+    "stuffed",
+    "packs",
+    "packed",
+    "loads",
+    "loaded",
+    "tosses",
+    "tossed",
+    "throws",
+    "threw",
+    "slips",
+    "slipped",
+    "sets",
+    "set",
+    "stacks",
+    "stacked",
+    "pours",
+    "poured"
+   ]
+  },
+  "簡單帳·倍": {
+   "核心詞": "變化（按倍）",
+   "用在": "簡單帳.py：S doubles／triples／halves 代 X＝×2／×3／×½（multiplies／divides by N 另寫在句型）",
+   "字": [
+    "doubles",
+    "doubled",
+    "double",
+    "triples",
+    "tripled",
+    "triple",
+    "quadruples",
+    "quadrupled",
+    "halves",
+    "halved",
+    "halve"
+   ]
+  },
+  "數字標籤字": {
+   "核心詞": "名稱（數字標籤）",
+   "用在": "數字標籤.py（⑩-⑦）：大寫標籤字＋整數＝名字（Grade 5 → Grade_5），不是量",
+   "字": [
+    "Grade",
+    "Room",
+    "Bus",
+    "Class",
+    "Floor",
+    "Table",
+    "Route",
+    "Gate",
+    "Lane",
+    "Aisle",
+    "Level",
+    "Chapter",
+    "Section",
+    "Unit",
+    "Platform",
+    "Apartment",
+    "Building",
+    "Ward",
+    "Station",
+    "Highway",
+    "Exit",
+    "Locker",
+    "Cabin",
+    "Court",
+    "Bay",
+    "Grade-level",
+    "Year",
+    "Stage",
+    "Lot",
+    "Pier",
+    "Terminal",
+    "Track"
+   ]
+  },
+  "尺寸·長": {
+   "核心詞": "屬性（尺寸）",
+   "用在": "尺寸.py（⑩-2）：N U long／length of／in length → 長",
+   "字": [
+    "long",
+    "length"
+   ]
+  },
+  "尺寸·寬": {
+   "核心詞": "屬性（尺寸）",
+   "用在": "尺寸.py：wide／width／broad／breadth → 寬",
+   "字": [
+    "wide",
+    "width",
+    "broad",
+    "breadth"
+   ]
+  },
+  "尺寸·高": {
+   "核心詞": "屬性（尺寸）",
+   "用在": "尺寸.py：high／tall／deep／height／depth → 高（第一層不分高與深，第二層形體模擬再分軸）",
+   "字": [
+    "high",
+    "tall",
+    "deep",
+    "height",
+    "depth"
+   ]
+  },
+  "尺寸·邊": {
+   "核心詞": "屬性（尺寸）",
+   "用在": "尺寸.py：side／edge → 邊（正方形／正立方）",
+   "字": [
+    "side",
+    "sides",
+    "edge",
+    "edges"
+   ]
+  },
+  "尺寸·形容": {
+   "核心詞": "屬性（形狀）",
+   "用在": "尺寸.py：主詞前的形狀字（rectangular＝長方；square＝正方平面；cube＝正立方）",
+   "字": [
+    "rectangular",
+    "rectangle-shaped",
+    "square",
+    "square-shaped",
+    "cube-shaped",
+    "cubic",
+    "cube"
+   ]
+  },
+  "尺寸·所求": {
+   "核心詞": "所求（尺寸導出量）",
+   "用在": "尺寸.py 問句：area＝長×寬、perimeter＝2(長+寬)、volume＝長×寬×高（正方／正立方邊代入）",
+   "字": [
+    "area",
+    "perimeter",
+    "volume"
+   ]
+  },
+  "取自動詞": {
+   "核心詞": "變化（移轉）",
+   "用在": "移轉帳 取自型：主詞是收方、from 乙＝乙→主詞（gets／receives／takes／borrows … from）；動向字典 查不到方向的動詞補在這",
+   "字": [
+    "get",
+    "gets",
+    "got",
+    "receive",
+    "receives",
+    "received",
+    "take",
+    "takes",
+    "took",
+    "borrow",
+    "borrows",
+    "borrowed",
+    "collect",
+    "collects",
+    "collected",
+    "accept",
+    "accepts",
+    "accepted"
+   ]
+  },
+  "稱謂": {
+   "核心詞": "結構·人名",
+   "用在": "短句讀法 each 集合 主詞",
+   "字": [
+    "Mrs",
+    "Mr",
+    "Ms",
+    "Dr"
+   ]
+  },
+  "指前一組": {
+   "核心詞": "結構·指代",
+   "用在": "短句讀法 完成數＋平均 those＝前句那組",
+   "字": [
+    "those",
+    "them",
+    "these"
+   ]
+  },
+  "補回副詞": {
+   "核心詞": "結構·不改關係",
+   "用在": "拆句積木 省略補回 前句主詞＋副詞＋動詞",
+   "字": [
+    "also",
+    "then",
+    "only"
+   ]
+  },
+  "所有格代名詞": {
+   "核心詞": "結構·指代",
+   "用在": "拆句積木 修飾抽句 his N U ADJ X（換成主詞的）",
+   "字": [
+    "his",
+    "her",
+    "their"
+   ]
+  },
+  "第三人稱單數": {
+   "核心詞": "結構·指代",
+   "用在": "拆句積木 問句若 he／she＋原形補 s",
+   "字": [
+    "he",
+    "she",
+    "it"
+   ]
+  },
+  "從句連接詞": {
+   "核心詞": "時序（先後）",
+   "用在": "拆句積木 子句切 After／When／Once 從句, 主句 → 兩句＋Then",
+   "字": [
+    "After",
+    "When",
+    "Once"
+   ]
+  },
+  "對等切點": {
+   "核心詞": "時序／並列",
+   "用在": "拆句積木 子句切 切點（兩邊都要主詞＋動詞）",
+   "字": [
+    "while",
+    "but",
+    "so",
+    "and now",
+    "and then"
+   ]
+  },
+  "句中時間副詞": {
+   "核心詞": "時序（先後）",
+   "用在": "拆句積木 子句切 , and later S V 切點；還回正規 句首 Later,",
+   "字": [
+    "later",
+    "afterward",
+    "afterwards"
+   ]
+  },
+  "時序開頭": {
+   "核心詞": "時序",
+   "用在": "拆句積木 子句切：片段已用這些字開頭就不再帶句首時間片語",
+   "字": [
+    "after",
+    "then",
+    "now",
+    "so"
+   ]
+  },
+  "句首時間名": {
+   "核心詞": "時間點",
+   "用在": "拆句積木 句首時間片語 介詞＋星期（On Monday, …）",
+   "字": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+    "weekends",
+    "weekdays"
+   ]
+  },
+  "速率時段開頭": {
+   "核心詞": "率·時間（只講速度＝陳述，不是事件）",
+   "用在": "速率陳述.讀：N U <這些> hour（rode 12 miles in 1 hour／reads 20 pages per hour）→ 背 率(人, U/時, N) 不動帳；造表線部分表照讀",
+   "字": [
+    "in 1",
+    "in one",
+    "in an",
+    "in a",
+    "per",
+    "an",
+    "a",
+    "each",
+    "every"
+   ]
+  },
+  "指回率": {
+   "核心詞": "率·指代（要前面的率）",
+   "用在": "造表線部分表：句裡指回前面的率 → 算缺句交幫手（樹不接率，別讀成 移轉 N 小時）；速率陳述.讀 遇到也不算陳述",
+   "字": [
+    "that rate",
+    "that speed",
+    "that pace",
+    "the same rate",
+    "the same speed",
+    "the same pace"
+   ]
+  },
+  "集合主詞": {
+   "核心詞": "移轉·集合（成員數 × 每份）",
+   "用在": "移轉帳.集合主詞RE：They each／Both of them each（拆解並列回寫 ×人數 改接這裡）",
+   "字": [
+    "They",
+    "they",
+    "Both of them",
+    "both of them",
+    "The two of them",
+    "the two of them"
+   ]
+  },
+  "時長介詞": {
+   "核心詞": "時段（做了一段時間＝事件）",
+   "用在": "速率陳述.讀：句裡有 for／over／during N hours → 不是只講速度",
+   "字": [
+    "for",
+    "over",
+    "during"
+   ]
+  },
+  "樹·句首連詞": {
+   "核心詞": "結構·連接",
+   "用在": "⑧ 造表2 未知起始（And／But 開頭）",
+   "字": [
+    "And ",
+    "and ",
+    "But ",
+    "but "
+   ]
+  },
+  "樹·起量持有動詞": {
+   "核心詞": "量·持有",
+   "用在": "⑧ 造表2 未知起始 S has fewer／some X",
+   "式": [
+    "has",
+    "have",
+    "had",
+    "owns?",
+    "owned",
+    "started with",
+    "begins? with",
+    "began with"
+   ]
+  },
+  "樹·不定量": {
+   "核心詞": "量·不定（沒說多少）",
+   "用在": "⑧ 造表2 未知起始 has fewer／some／a few X",
+   "字": [
+    "fewer",
+    "more",
+    "less",
+    "some",
+    "several",
+    "a few",
+    "many",
+    "a number of",
+    "a lot of",
+    "plenty of",
+    "a handful of",
+    "a pile of"
+   ]
+  },
+  "樹·數量字": {
+   "核心詞": "量·數字詞（分數／倍／基數）",
+   "用在": "⑧ 造表2 句子有沒有量（沒數字也沒這些字＝不寫帳）",
+   "式": [
+    "half",
+    "halves",
+    "thirds?",
+    "quarters?",
+    "fourths?",
+    "fifths?",
+    "sixths?",
+    "sevenths?",
+    "eighths?",
+    "ninths?",
+    "tenths?",
+    "twice",
+    "thrice",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "dozen",
+    "twenty",
+    "thirty",
+    "forty",
+    "fifty",
+    "hundred",
+    "thousand",
+    "percent"
+   ]
+  },
+  "樹·句首時間介詞長": {
+   "核心詞": "時間點（句首時間片語）",
+   "用在": "⑧ 造表2 指代：句首 On Monday, … 之後的主詞",
+   "字": [
+    "On",
+    "In",
+    "At",
+    "After",
+    "Before",
+    "During",
+    "Every",
+    "Each",
+    "Last",
+    "This",
+    "Then",
+    "Later",
+    "Yesterday",
+    "Today"
+   ]
+  },
+  "樹·句首時間介詞短": {
+   "核心詞": "時間點（句首時間片語）",
+   "用在": "⑧ 造表2 取格：拿掉句首 On Monday, ",
+   "字": [
+    "On",
+    "In",
+    "At",
+    "During",
+    "Every",
+    "This",
+    "Last",
+    "That",
+    "Each"
+   ]
+  },
+  "樹·問合計": {
+   "核心詞": "所求·合計／剩",
+   "用在": "⑧ 造表2 問句問合計（T.問合）",
+   "字": [
+    "in total",
+    "altogether",
+    "in all",
+    "together",
+    "combined",
+    "left",
+    "remaining",
+    "remain"
+   ]
+  },
+  "樹·問剩": {
+   "核心詞": "所求·剩",
+   "用在": "⑧ 造表2 問句問剩（T.問剩）",
+   "字": [
+    "left",
+    "remaining",
+    "remain",
+    "still"
+   ]
+  },
+  "樹·問剩現在": {
+   "核心詞": "所求·剩／現在",
+   "用在": "⑧ 造表2 問句有 left／now（現在態）",
+   "字": [
+    "left",
+    "remain",
+    "remains",
+    "remaining",
+    "still",
+    "now"
+   ]
+  },
+  "樹·處所合計尾": {
+   "核心詞": "所求·合計（問句尾，找處所前先拿掉）",
+   "用在": "⑧ 造表2 問格 處所",
+   "字": [
+    "in total",
+    "altogether",
+    "in all",
+    "combined",
+    "together",
+    "now",
+    "left"
+   ]
+  },
+  "樹·主詞限定詞": {
+   "核心詞": "結構·限定詞",
+   "用在": "⑧ 造表2 主詞去冠詞（Each／Every 留著）",
+   "字": [
+    "The",
+    "A",
+    "An",
+    "His",
+    "Her",
+    "Their",
+    "All the",
+    "All of the",
+    "Each",
+    "Every"
+   ]
+  },
+  "樹·限定詞小寫": {
+   "核心詞": "結構·限定詞",
+   "用在": "⑧ 造表2 處所名去冠詞",
+   "字": [
+    "the",
+    "a",
+    "an",
+    "his",
+    "her",
+    "their"
+   ]
+  },
+  "樹·處所介詞": {
+   "核心詞": "位置·介詞",
+   "用在": "⑧ 造表2 問格 in／at／on the X",
+   "字": [
+    "in",
+    "at",
+    "on",
+    "inside"
+   ]
+  },
+  "樹·處所限定詞": {
+   "核心詞": "結構·限定詞",
+   "用在": "⑧ 造表2 問格 處所前的 the／his",
+   "字": [
+    "the ",
+    "his ",
+    "her ",
+    "their "
+   ]
+  },
+  "樹·名詞片語頭": {
+   "核心詞": "結構·限定詞（名詞片語開頭）",
+   "用在": "⑧ 造表2 場所搬 介詞後名詞片語切點",
+   "式": [
+    "the ",
+    "a ",
+    "an ",
+    "his ",
+    "her ",
+    "their ",
+    "its ",
+    "[A-Z]"
+   ]
+  },
+  "樹·比較詞": {
+   "核心詞": "比較",
+   "用在": "⑧ 造表2 問句 How many more／fewer",
+   "字": [
+    " more",
+    " fewer",
+    " less"
+   ]
+  },
+  "樹·問句助動詞全": {
+   "核心詞": "結構·助動詞（問句）",
+   "用在": "⑧ 造表2 問句拆 X 與述語（_問2身、_問格）",
+   "字": [
+    "does",
+    "did",
+    "do",
+    "will",
+    "would",
+    "are",
+    "were",
+    "is",
+    "was",
+    "can",
+    "could",
+    "has",
+    "have",
+    "had"
+   ]
+  },
+  "樹·問句助動詞無有": {
+   "核心詞": "結構·助動詞（問句）",
+   "用在": "⑧ 造表2 How many X does／are（不含 has）",
+   "字": [
+    "does",
+    "did",
+    "do",
+    "will",
+    "would",
+    "are",
+    "were",
+    "is",
+    "was",
+    "can",
+    "could"
+   ]
+  },
+  "樹·問句助動詞乙": {
+   "核心詞": "結構·助動詞（問句）",
+   "用在": "⑧ 造表2 _核問總稱 How many X does／has",
+   "字": [
+    "does",
+    "do",
+    "did",
+    "are",
+    "were",
+    "is",
+    "was",
+    "will",
+    "can",
+    "has",
+    "have"
+   ]
+  },
+  "樹·問句助動詞事": {
+   "核心詞": "結構·助動詞（問事件）",
+   "用在": "⑧ 造表2 問事件的動詞（did S V）",
+   "字": [
+    "did",
+    "does",
+    "do",
+    "will",
+    "would"
+   ]
+  },
+  "樹·問句助動詞動": {
+   "核心詞": "結構·助動詞（問事件）",
+   "用在": "⑧ 造表2 問動詞（does S V）",
+   "字": [
+    "does",
+    "did",
+    "do",
+    "will",
+    "would",
+    "can",
+    "could"
+   ]
+  },
+  "樹·問句助動詞短": {
+   "核心詞": "結構·助動詞（問事件）",
+   "用在": "⑧ 造表2 How many X does S V",
+   "字": [
+    "does",
+    "did",
+    "do",
+    "will"
+   ]
+  },
+  "樹·給動詞全": {
+   "核心詞": "變化（移轉·給）",
+   "用在": "⑧ 造表2 寫態：給東西的句子（給的人／收的人都要在帳上）",
+   "字": [
+    "gave",
+    "gives",
+    "give",
+    "given",
+    "handed",
+    "hands",
+    "sent",
+    "sends",
+    "returned",
+    "returns",
+    "passed",
+    "passes",
+    "lent",
+    "lends",
+    "donated",
+    "donates",
+    "mailed",
+    "mails",
+    "paid",
+    "pays",
+    "received",
+    "receives"
+   ]
+  },
+  "樹·每個主詞": {
+   "核心詞": "結構·每（每個 A）",
+   "用在": "⑧ 造表2 換算：Each／Every A uses N B",
+   "字": [
+    "Each",
+    "Every",
+    "One",
+    "A",
+    "An"
+   ]
+  },
+  "樹·用量動詞": {
+   "核心詞": "換算·每份用量",
+   "用在": "⑧ 造表2 換算：Each A uses／needs／holds N B",
+   "式": [
+    "uses?",
+    "needs?",
+    "requires?",
+    "takes?",
+    "used",
+    "needed",
+    "required",
+    "is made (?:of|from|with)",
+    "contains?",
+    "holds?",
+    "weighs?",
+    "produces?",
+    "yields?",
+    "makes?",
+    "gives?"
+   ]
+  }
+ }
+}
