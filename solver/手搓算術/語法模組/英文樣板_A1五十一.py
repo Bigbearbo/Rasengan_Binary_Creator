@@ -753,7 +753,7 @@ def 部分和帳(q):
             return None
     if 總 is None:
         return None
-    if re.search('(?i)\\b(?:each|every|per|ratio|times|twice|half|than|as many|as much)\\b|\\d\\.\\d|/|\\__internal__/d', 陳) or any((p[0].denominator != 1 for p in 部)) or 總[0].denominator != 1:
+    if re.search('(?i)\\b(?:each|every|per|ratio|times|twice|half|than|as many|as much)\\b|\\d\\.\\d|/|\\d:\\d|\\d ?: ?\\d', 陳) or any((p[0].denominator != 1 for p in 部)) or 總[0].denominator != 1:
         return None
     if any((標 == '其餘' for _, _, 標 in 部)):
         return None

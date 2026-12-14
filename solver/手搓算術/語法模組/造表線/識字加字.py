@@ -16,7 +16,7 @@ for l in open('GPT開發題.jsonl', encoding='utf-8'):
     if l.strip():
         d = json.loads(l)
         q = re.sub('\\s+', ' ', d['題目']).strip()
-        if re.search('\\$|%|/|\\__internal__/b(?:each|every|per|times|twice|half|percent|average|equally|dollars?|cents?)\\b', q):
+        if re.search('\\$|%|/|\\d:\\d|\\b(?:each|every|per|times|twice|half|percent|average|equally|dollars?|cents?)\\b', q):
             continue
         題.append((d['題號'], re.split('(?<=[.?!]) (?=[A-Z$\\d])', q), n(d['標答'])))
 

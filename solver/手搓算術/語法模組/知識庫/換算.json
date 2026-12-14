@@ -235,7 +235,7 @@
     "\\bpenn(y|ies)\\b"
    ],
    "反線索式": [
-    "(?-__internal__/b)"
+    "(?-i:\\bPenny\\b)"
    ]
   },
   {
@@ -1023,7 +1023,7 @@
     "\\b(?:\\d[\\d,]*(?:\\.\\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred)[\\s-]+(?:ft)\\b"
    ],
    "反線索式": [
-    "(?-__internal__/.)"
+    "(?-i:\\bFt\\.)"
    ]
   },
   {

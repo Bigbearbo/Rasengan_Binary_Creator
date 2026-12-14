@@ -67,7 +67,7 @@ def _身名詞(身):
             continue
         out.append((i, i + 字們[-1].end(), 身[i:i + 字們[-1].end()]))
     return out
-_比 = re.compile('\\b(?:times|twice|thrice|half|as (?:many|much)|ratio|percent|more than|fewer than|less than)\\b|%|\\__internal__/d', re.I)
+_比 = re.compile('\\b(?:times|twice|thrice|half|as (?:many|much)|ratio|percent|more than|fewer than|less than)\\b|%|\\d:\\d', re.I)
 _非名 = set('If There The A An In On At After Before Then When While Now Later Today Yesterday This That These Those Each Every Some All How What Since During Finally First Next Last Christmas Mr Mrs Ms Dr'.split())
 
 def _主人(身, a):

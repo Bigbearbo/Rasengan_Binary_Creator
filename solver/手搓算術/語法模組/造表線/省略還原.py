@@ -1356,7 +1356,7 @@ def 簡述(句們):
     補後 = []
     for s in 句們[:-1]:
         t = s
-        if len(re.findall('(?<![\\w.$/:-])\\d+(?![\\w./:-])', t)) >= 2 and (not re.search('\\$|\\b(?:dollars?|cents?|each|every|per|times|percent|twice|half|more than|fewer than|less than|as many|equally|average)\\b|\\d/\\d|\\__internal__/d|-', t)):
+        if len(re.findall('(?<![\\w.$/:-])\\d+(?![\\w./:-])', t)) >= 2 and (not re.search('\\$|\\b(?:dollars?|cents?|each|every|per|times|percent|twice|half|more than|fewer than|less than|as many|equally|average)\\b|\\d/\\d|\\d:\\d|-', t)):
             m首 = re.search(f'(?<![\\w.$])(\\d+) ((?:[a-z]+ ){{0,2}}?[a-z]+?)(?= {_介16}\\b|,| and \\d)', t)
             if m首 and m首.group(2).split()[0] not in ('more', 'of', 'and', 'or', 'were', 'was', 'are', 'is', 'had', 'have', 'has') and (not re.match(_介16 + '$', m首.group(2).split()[0])):
                 X = m首.group(2)

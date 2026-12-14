@@ -141,7 +141,7 @@ def 寫(句們):
     if len(句們) < 2 or not 句們[-1].rstrip().endswith('?'):
         return _拒('if len(句們) < 2 or not 句們[-1].rstrip().endswith("?"')
     身, 問 = (句們[:-1], 句們[-1].strip())
-    if re.search('\\d', 問) or re.search('\\$|%|/|\\__internal__/b(?:each|every|per|times|twice|half|percent|average|equally|dollars?|cents?)\\b', ' '.join(句們)):
+    if re.search('\\d', 問) or re.search('\\$|%|/|\\d:\\d|\\b(?:each|every|per|times|twice|half|percent|average|equally|dollars?|cents?)\\b', ' '.join(句們)):
         return _拒('這一版只讀「一本帳進進出出」；有錢、每、倍、分數、平均的題不是這個幹的')
     問數, 問向, 問不認, 問名 = _讀段(re.sub('\\?$', '', 問), ())
     問字 = [w.lower() for w in re.findall('[A-Za-z]+', 問)]

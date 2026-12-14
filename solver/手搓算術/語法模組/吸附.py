@@ -123,6 +123,12 @@ def _詞典():
 def _複(w):
     return w[:-1] + 'ies' if re.search('[^aeiou]y$', w) else w + ('es' if re.search('(?:s|sh|ch|x)$', w) else 's')
 
+def _開關(名):
+    return _os.environ.get(名, '1') not in ('0', 'false', 'False')
+
+def _裸數位(主幹):
+    return next((k for k, x in enumerate(主幹) if x['型'] == '數' and x.get('值') is not None and (k > 0) and (主幹[k - 1]['型'] == '概' and _是(主幹[k - 1], '吸附·流動') or (k > 1 and 主幹[k - 1]['型'] == '名' and (主幹[k - 2]['型'] == '概') and _是(主幹[k - 2], '吸附·流動'))) and (k + 1 == len(主幹) or 主幹[k + 1]['型'] == '標' or (主幹[k + 1]['型'] == '概' and (_是(主幹[k + 1], '吸附·終點') or _是(主幹[k + 1], '吸附·起點'))))), None)
+
 def _單(w):
     w = w.lower()
     if ' ' in w:
@@ -237,6 +243,7 @@ class _讀:
         s.容主 = {}
         s.面們 = {}
         s.未知數 = None
+        s.物未指 = None
         s.異質 = None
         s.句文 = ''
         s.句 = 0
@@ -312,7 +319,7 @@ class _讀:
             i += 1
         out2, i = ([], 0)
         for k, x in enumerate(out[:-1]):
-            if x['型'] in ('功', '概') and x.get('字', '').lower() in ('some', 'several', 'many') and (out[k + 1]['型'] == 'NP') and (not (k > 0 and out[k - 1].get('字', '').lower() in ('as', 'how', 'so', 'too'))) and (out[k + 1]['類'] == '集體' or _可所屬(out[k + 1]['頭'])) and (out[k + 1]['字'].lower() != out[k + 1]['頭']):
+            if (x['型'] in ('功', '概') or (x['型'] == '名' and _開關('吸附_人數未知拒'))) and x.get('字', '').lower() in ('some', 'several', 'many') and (out[k + 1]['型'] == 'NP') and (not (k > 0 and out[k - 1].get('字', '').lower() in ('as', 'how', 'so', 'too'))) and (out[k + 1]['類'] == '集體' or _可所屬(out[k + 1]['頭'])) and (out[k + 1]['字'].lower() != out[k + 1]['頭']):
                 s.未知數 = f"{x['字']} {out[k + 1]['字']}：人數沒說"
                 s.記(f"{x['字']} {out[k + 1]['字']}", '〔未知數〕一群人、人數沒說', 'L1 some＋複數人')
         while i < len(out):
@@ -693,10 +700,13 @@ class _讀:
         單物假 = 前關 is None and len(物們) == 1
         if 單物假:
             前關 = {'概念': None, '槽': {'物': next(iter(物們.values())), '量': None}}
+        if len(物們) >= 2 and (not 沿) and _開關('吸附_物未指拒') and (not any((x['型'] == '量' for x in 主幹))) and ((k裸 := _裸數位(主幹)) is not None) and (not (k裸 + 1 < len(主幹) and 主幹[k裸 + 1].get('字', '').lower() in ('more', 'back', 'of'))):
+            s.物未指 = f"{主幹[k裸]['字']}（題中有 {'、'.join(物們)}，沒說哪一種）"
+            s.記(主幹[k裸]['字'], '〔物未指〕', s.物未指)
         if 前關 is not None and (not any((x['型'] == '量' for x in 主幹))):
             裸 = next((k for k, x in enumerate(主幹) if x['型'] == '數' and x.get('值') is not None and (沿 or (k + 1 < len(主幹) and 主幹[k + 1].get('字', '').lower() in ('more', 'back')) or (k + 2 < len(主幹) and 主幹[k + 1].get('字', '').lower() == 'of' and (主幹[k + 2].get('字', '').lower() in ('them', 'those', 'it'))))), None)
             if 裸 is None and len(物們) == 1:
-                裸 = next((k for k, x in enumerate(主幹) if x['型'] == '數' and x.get('值') is not None and (k > 0) and (主幹[k - 1]['型'] == '概' and _是(主幹[k - 1], '吸附·流動') or (k > 1 and 主幹[k - 1]['型'] == '名' and (主幹[k - 2]['型'] == '概') and _是(主幹[k - 2], '吸附·流動'))) and (k + 1 == len(主幹) or 主幹[k + 1]['型'] == '標' or (主幹[k + 1]['型'] == '概' and (_是(主幹[k + 1], '吸附·終點') or _是(主幹[k + 1], '吸附·起點'))))), None)
+                裸 = _裸數位(主幹)
             if 裸 is not None and any((x['型'] == '概' and _是(x, '吸附·流動') for x in 主幹)):
                 s.記(f"{主幹[裸]['字']}（沒寫物）", f"量（{主幹[裸]['值']}，{前關['槽']['物']}）", 'L3 〔沿用〕沒寫物（3 of them）＝上一件事的物')
                 of它 = 裸 + 2 < len(主幹) and 主幹[裸 + 1].get('字', '').lower() == 'of' and (主幹[裸 + 2].get('字', '').lower() in ('them', 'those', 'it'))
@@ -1188,7 +1198,7 @@ def 讀(q):
                     關['問'] = True
                 R.關係.append(關)
                 R.關係 += 關.pop('另們', []) or []
-    return {'關係': R.關係, '過程': R.過程, '未讀': R.未讀, '集合': R.集合, '缺主幹': R.缺主幹, '指代未定': R.指代未定, '倒敘': R.倒敘, '容主': R.容主, '未知數': R.未知數, '異質': R.異質, '面們': R.面們}
+    return {'關係': R.關係, '過程': R.過程, '未讀': R.未讀, '集合': R.集合, '缺主幹': R.缺主幹, '指代未定': R.指代未定, '倒敘': R.倒敘, '容主': R.容主, '未知數': R.未知數, '異質': R.異質, '面們': R.面們, '物未指': R.物未指}
 
 def _同物(a, b):
     return a == b or a.endswith(' ' + b)
@@ -1214,12 +1224,26 @@ def 解(q):
     if r.get('未知數') and 關們 and 關們[-1].get('問'):
         問主0 = 關們[-1]['槽'].get('主')
         if 問主0 is None or 問主0 in 集 or _單(str(問主0).split()[-1]) in r['未知數'].lower():
-            return 拒(f"〔未知數〕{r['未知數']}")
+            return 拒(f"〔未知數〕〔人數未知〕{r['未知數']}")
+    if r.get('物未指') and 關們 and 關們[-1].get('問'):
+        return 拒(f"〔物未指〕{r['物未指']}")
     if r['缺主幹'] or not 關們 or (not 關們[-1].get('問')):
         return None
     問, 事 = (關們[-1], 關們[:-1])
     if any((x.get('問') for x in 事)):
         return None
+    if _開關('吸附_時序倒置拒'):
+        句文們 = [x for x in re.split('(?<=[.?!])\\s+', q.strip()) if x.strip()]
+
+        def 有時框(k):
+            m0 = re.fullmatch('句(\\d+)', str(k.get('來源') or ''))
+            t = 句文們[int(m0.group(1))] if m0 and int(m0.group(1)) < len(句文們) else ''
+            return bool(re.search('(?i)\\b(?:before|after|when|while|at first|originally|initially|in the beginning)\\b', t))
+        for i, k in enumerate(事):
+            if k['概念'] == '擁有' and isinstance(k['槽'].get('量'), Fraction) and (str(k.get('動') or '').lower() in ('had', 'owned', 'held', 'kept', 'possessed')) and (not any((m[0] in ('時間', '倒敘', '起始時') for m in k.get('修飾', [])))) and (not 有時框(k)):
+                h0, x0 = (k['槽'].get('主'), k['槽'].get('物'))
+                if any((e['概念'] not in ('擁有', '裝', '比', '部分', '種類定義', '每份', '單價') and h0 in [v for kk, v in e['槽'].items() if kk in ('主', '給者', '收者')] and _同物(e['槽'].get('物'), x0) for e in 事[:i])):
+                    return 拒(f"〔時序倒置〕{h0} had {k['槽']['量']} {x0} 寫在 {h0} 的事件之後，原本／之後哪個先沒交代")
     問時 = {m[1].lower() for m in 問.get('修飾', []) if m[0] == '時間' and m[1].lower() not in ('then', 'later', 'now', 'finally', 'next')}
     事時 = {m[1].lower() for k in 事 for m in k.get('修飾', []) if m[0] == '時間' and m[1].lower() not in ('then', 'later', 'now', 'finally', 'next', 'after that', 'afterward', 'afterwards', 'originally', 'initially', 'at first')}
     問段 = {m[1] for m in 問.get('修飾', []) if m[0] == '時段'}
@@ -1583,6 +1607,8 @@ def 解(q):
                 elif not 候 and g.get('主') and 取(g['主'], g['物']):
                     說.append(f"取出（{g['主']} 從自己的 {g['物']} 拿 {g['量']} 到手上，持有不變）")
                     continue
+                elif len(候) >= 2 and _開關('吸附_來源未指拒') and (not (g.get('主') and 取(g['主'], g['物']))):
+                    return 拒(f"〔來源未指〕{g.get('主')} 拿 {g['量']} {g['物']}，{'、'.join(sorted(map(str, 候)))} 都有，沒說從哪個拿")
             if C is None:
                 return None
             if C in 集:

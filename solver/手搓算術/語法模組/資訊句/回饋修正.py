@@ -611,7 +611,7 @@ def 回話迴圈(sents, 卡, *, 判官='寬', 說法=預設說法, 改法='整�
         hist.append(h)
     return {'status': j['status'], 'value': j.get('value'), '拒因': j.get('拒因'), '判官': 名, '判官版本': 判官版本(判官), '說法': list(說法), '改法': 改法, '卡': 文, 'lines': 解卡(文), '回合': hist, '用到回合': next((h['回合'] for h in reversed(hist) if h.get('status') == 'ok'), None) if j['status'] == 'ok' else None}
 _NUM = re.compile('\\d+\\s*/\\s*\\d+|\\d[\\d,]*(?:\\.\\d+)?')
-_INT = re.compile('(?<![\\w.:/,-])(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?!(?:st|nd|rd|th)\\b|[\\__internal__/d)')
+_INT = re.compile('(?<![\\w.:/,-])(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?!(?:st|nd|rd|th)\\b|[\\d:/]|[.,]\\d)')
 
 def _fs(n):
     return str(n.numerator) if n.denominator == 1 else f'{n.numerator}/{n.denominator}'

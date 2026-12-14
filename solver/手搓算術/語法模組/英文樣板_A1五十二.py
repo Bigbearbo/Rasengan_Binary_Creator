@@ -105,7 +105,7 @@ def 列舉合計(q):
         return None
     if re.search('(?i)\\b(?:now|left|double|twice|half|times|than|rest|remain\\w*)\\b', 陳文) or re.search('(?i)\\b(?:gave|gives|lost|loses|sold|sells|ate|eats|spent|spends|took|takes)\\b', ' '.join((s for s in 陳們 if not re.search(_數RX, s)))):
         return None
-    if re.search('(?i)\\b(?:rest|remaining|remainder|pattern|trend|continues?|ratio|perimeter|width|length|wide|long|tall|each|per|every|left|times|twice|half|than)\\b|\\barea of\\b|\\__internal__/d', 陳文 + ' ' + 問):
+    if re.search('(?i)\\b(?:rest|remaining|remainder|pattern|trend|continues?|ratio|perimeter|width|length|wide|long|tall|each|per|every|left|times|twice|half|than)\\b|\\barea of\\b|\\d:\\d', 陳文 + ' ' + 問):
         return None
     if re.search('(?i)\\b(?:now|total|totally|altogether|in all|together|combined|then|after|before|later|more|another|first|second|third|fourth|last|next|other)\\b', 數句[0]):
         return None
