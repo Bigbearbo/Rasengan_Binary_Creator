@@ -121,7 +121,7 @@ def main(a):
         句數 = max(1, len([s for s in re.split('(?<=[.?!])\\s+', t['文'].strip()) if s]))
         m句 = re.search('第\\s*(\\d+)\\s*句讀不出', 因)
         讀到 = 句數 if 欄 in ('主', '通報') else int(m句.group(1)) - 1 if m句 else None
-        出.append({'號': t['號'], '類': t['類'], '判': 判, '答': None if 答 is None else str(答), '標': t['標'], '欄': 欄, '拒因': 因[:160], '句數': 句數, '讀到句': 讀到, '路': 路, '標註': [[k['句'], k['子'], k['概念們']] for k in (r.get('概念標註') or {}).get('子句們', [])], '指紋': __import__('hashlib').sha1(f"{t['文']}\x00{t['標']}".encode('utf-8')).hexdigest()[:12]})
+        出.append({'號': t['號'], '類': t['類'], '判': 判, '答': None if 答 is None else str(答), '標': t['標'], '欄': 欄, '拒因': 因[:160], '句數': 句數, '讀到句': 讀到, '路': 路, '標註': [[k['句'], k['子'], k['概念們']] for k in (r.get('概念標註') or {}).get('子句們', [])], '主路': r.get('路'), '各路': {名: {'判': v.get('判'), '答': None if v.get('答') is None else str(v.get('答')), '通報答': None if v.get('通報答') is None else str(v.get('通報答')), '拒因': str(v.get('拒因') or '')[:80]} for 名, v in (r.get('各路') or {}).items() if isinstance(v, dict)}, '指紋': __import__('hashlib').sha1(f"{t['文']}\x00{t['標']}".encode('utf-8')).hexdigest()[:12]})
     print(f'{os.path.basename(檔)}：{len(題們)} 題 {dict(計)}' + (f'｜開關 {開}' if 開 else ''))
     if len(類計) > 1:
         for k, c in sorted(類計.items()):

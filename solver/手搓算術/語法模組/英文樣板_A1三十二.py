@@ -179,6 +179,10 @@ def 時序帳(q):
                 主e = re.sub('(?i)^(?:' + _R.編譯('時序·全', 位置='時序.A1三十二.時序帳主詞') + '|also),? ', '', 子[:mv.start()].strip()).strip()
                 if 主e and (re.fullmatch('(?i)(?:his|her|their|a|an|the) [a-z]+(?: [a-z]+)?', 主e) and (not re.search(f'(?i)\\b{re.escape(主e.split()[-1])}\\b', s[0])) or (re.fullmatch('[A-Z][a-z]+', 主e) and 主e != 主名 and (主e.lower() not in ('he', 'she', 'they', 'it')))):
                     return None
+            if mv and __import__('os').environ.get('逐份受領舊帳守門', '1') != '0':
+                from 英文讀解 import 逐份受領尾
+                if 逐份受領尾(子[mv.end():]):
+                    return None
             前動 = mv.group(1) if mv else 前動
             mu = re.search(f'(?i)(?P<d>\\$)?\\b(?:{_NUM})(?!%)(?: (?P<w>[a-z]+))?', 子)
             if mu and (not re.search(f'(?i)\\b{_K} of\\b', 子)):

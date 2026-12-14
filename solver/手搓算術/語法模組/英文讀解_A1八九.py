@@ -71,6 +71,10 @@ def _角色(子, 求錢):
             r = '存' if 求錢 else '移'
         else:
             r = '移'
+        if r == '移' and os.environ.get('逐份受領舊帳守門', '1') != '0':
+            from 英文讀解 import 逐份受領尾
+            if 逐份受領尾(s[移.end():]):
+                raise _拒('逐份受領不能記成單筆流出')
         if 存 and 存.start() < 移.start() and (not re.match('(?:had|has|have) (?:' + _移詞 + ')\\b', s[存.start():])):
             raise _拒(f'子句同時有存詞 {存.group(0)} 和移詞 {移.group(0)}')
         return r

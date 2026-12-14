@@ -14,8 +14,9 @@ def 表():
         _快['k'] = k
     return _快['表']
 
-def 字(組):
-    return list(表()[組].get('字') or 表()[組].get('對') or [])
+def 字(組, *, 表快照=None):
+    資料 = (表() if 表快照 is None else 表快照)[組]
+    return list(資料.get('字') or 資料.get('對') or [])
 
 def 對(組):
     return dict(表()[組]['對'])

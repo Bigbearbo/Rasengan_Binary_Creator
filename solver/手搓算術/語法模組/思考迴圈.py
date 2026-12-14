@@ -1783,7 +1783,7 @@ def 想(q, 讀回=None, 深=6):
         except Exception:
             x = None
         if x:
-            out.update(答=x['答'], 步=x['步'], 工具=x['工具'])
+            out.update(答=x['答'], 步=x['步'], 工具=x['工具'], 讀回=x.get('讀回') or [])
             return out
     try:
         b = 讀格(q)

@@ -163,6 +163,10 @@ def _讀子句(c, 帳, 第一, 標, 問起=False):
     gd = m.groupdict()
     v = m.group('v')
     s = gd.get('s')
+    if os.environ.get('逐份受領舊帳守門', '1') != '0':
+        from 英文讀解 import 逐份受領尾
+        if 逐份受領尾(r):
+            return False
     r = c[m.end('amt'):]
     if re.search(f'(?<![\\w/]){_N}(?![\\w/])', r):
         return False

@@ -888,6 +888,18 @@ class 讀者:
                 c, x = (_單(m13.group('c')), self.物(m13.group('x')))
                 W.率.append((c, x, self._向(m13.group('v'), m13.group('prt'))[0] * _數(m13.group('n')), _單(m13.group('u'))))
                 return {'型': 'RATE', '人': c, '物': x, '量': m13.group('n'), '每': m13.group('u')}
+            if _開('事件框架_分組受領'):
+                分組 = self._mt('^the (?P<x>[a-z]+) (?:are|were) (?:' + 規則語言.編譯('均分·平分動詞') + ')' + _均 + ' into (?P<n>' + _N + ') (?P<g>[a-z]+)' + '(?: of (?P<每組>' + _N + ') (?P<組員>[a-z]+) each)?$', s)
+                if 分組:
+                    人類, 組類 = (_單(分組['x']), _單(分組['g']))
+                    組數 = _數(分組['n'])
+                    每組 = _數(分組['每組']) if 分組['每組'] else None
+                    if 人類 != 組類 and 組類 not in W.群 and (組數 > 0) and (組數.denominator == 1) and (not any((y in (人類, 組類) for _, y in W.帳))) and (每組 is None or (每組 > 0 and 每組.denominator == 1 and (_單(分組['組員']) == 人類))):
+                        if not 不進帳:
+                            W.群[組類] = 組數
+                            if 每組 is not None:
+                                W.群收[組類, 人類] = _常(每組)
+                        return {'型': 'PARTITION', '物': 人類, '群': 組類, '組數': str(組數), '每組': str(每組) if 每組 is not None else None}
             m14 = self._mt('^the (?P<x>[a-z]+) (?:are|were|is|was) (?:' + 規則語言.編譯('均分·平分動詞') + ')' + _均 + ' into (?P<n>' + _N + ') (?P<g>[a-z]+)$', s)
             if m14:
                 return self._平分(None, m14, 不進帳)
@@ -1348,10 +1360,31 @@ class 讀者:
                     return (None, None, 解)
         return (d, 槽, 解)
 
+    def _句內受領(self, 字們, 原):
+        每 = 規則語言.編譯('運算·每')
+        m = re.fullmatch('(?P<核心>.+ to (?:' + 每 + ') (?P<人>[a-z-]+)) in (?P<組數>[1-9]\\d*) (?:(?P<互斥>disjoint|nonoverlapping|non-overlapping) )?(?P<群>[a-z-]+) of (?P<每組>[1-9]\\d*) (?P<組員>[a-z-]+) each', ' '.join(字們), re.I)
+        if not m:
+            return (字們, None)
+        人類, 組類 = (_單(m['人'].lower()), _單(m['群'].lower()))
+        if 人類 != _單(m['組員'].lower()) or 人類 == 組類:
+            raise 讀不出('句內分組成員與受領者不同')
+        組數, 每組 = (_數(m['組數']), _數(m['每組']))
+        if m['互斥']:
+            來源 = [原]
+        else:
+            群 = self._分組受領人數(人類)
+            if 群 is None or 群[0] != 組數 * 每組 or self.W.群.get(組類) != 組數 or (self.W.群收.get((組類, 人類)) != _常(每組)):
+                raise 讀不出('句內分組未證受領成員互斥')
+            來源 = [*群[1]['分組來源'], 原]
+        return (m['核心'].split(), (人類, 組數 * 每組, {'分組來源': 來源, '組數': str(組數), '每組': str(每組)}))
+
     def _具名(self, toks, 片們, 原, 主繼=None):
         W = self.W
         去 = {j for a, b, r in 片們 if r.get('處理') != '不進帳' for j in range(a, b)}
         字們 = [t for i, t in enumerate(toks) if i not in 去 and t != ',']
+        句內 = None
+        if _開('事件框架_句內分組受領') and _開('事件框架_逐份守門') and (not 片們):
+            字們, 句內 = self._句內受領(字們, 原)
         d, 槽, 解 = self._命名句(字們, 主繼)
         if d is None:
             return False
@@ -1363,7 +1396,10 @@ class 讀者:
         W0 = copy.deepcopy(W)
         if str(d['槽'].get('主', '')).lower() in ('he', 'she') and len({p for p, y in W.帳 if y == x and p[:1].isupper()}) > 1:
             return False
-        ev = self._升級(d, 槽, 主, x, n)
+        ev = self._升級(d, 槽, 主, x, n, 句內)
+        if 句內 is not None and (ev is None or '受領人數' not in ev):
+            self.W = W0
+            raise 讀不出('句內分組未綁到已知來源的移轉事件')
         if ev is None and re.fullmatch(_有 + '|contains?|contained', d['動詞字']):
             self.W = W0
             return False
@@ -1379,6 +1415,8 @@ class 讀者:
             ev = {'型': '具名量', '名': 名}
         else:
             ev['具名'] = 名
+            if '受領人數' in ev:
+                W.具名[鍵]['移轉合計'] = F(ev['量'])
         W.事件.append({'句': 原, '屬性': '實際', '事件': ev, '進帳': True})
         口 = [{'口': 1, '層': _口名[1], '字': f'{n} {x}', '槽': '量＋物'}, {'口': 4, '層': _口名[4], '字': d['動詞字'], '槽': f"動詞（{d['動詞']}；{ev.get('升級') or '具名量'}）"}]
         口 += [{'口': 4 if k in ('主', '施', '對', '受') or k.startswith('介·') else 6, '層': _口名[4 if k in ('主', '施', '對', '受') or k.startswith('介·') else 6], '字': str(v), '槽': f'具名量槽 {k}'} for k, v in 槽.items()]
@@ -1406,7 +1444,51 @@ class 讀者:
             return 持[0] if len(持) == 1 else None
         return None
 
-    def _升級(self, d, 槽, 主, x, n):
+    def _分組受領人數(self, 人類):
+        記錄 = self.W.事件
+        分組們 = [(i, r['事件']) for i, r in enumerate(記錄) if r['進帳'] and r['事件'] and (r['事件'].get('型') == 'PARTITION') and (r['事件']['物'] == 人類)]
+        if len(分組們) != 1:
+            return None
+        i, 分組 = 分組們[0]
+        組類 = 分組['群']
+        組數 = self.W.群.get(組類)
+        每帳 = self.W.群收.get((組類, 人類), {})
+        每組 = 每帳.get(1)
+        if 組數 != F(分組['組數']) or set(每帳) != {1} or 每組 <= 0 or (每組.denominator != 1):
+            return None
+        證據 = [i]
+        if 分組['每組'] is None:
+            每組句 = [j for j in range(i + 1, len(記錄)) if 記錄[j]['進帳'] and (記錄[j]['事件'] or {}).get('型') == 'CONTAIN' and (記錄[j]['事件'].get('容器') == 組類) and (記錄[j]['事件'].get('物') == 人類) and (記錄[j]['事件'].get('升級') == '每組')]
+            if len(每組句) != 1 or F(記錄[每組句[0]]['事件']['每']) != 每組:
+                return None
+            證據.extend(每組句)
+        elif F(分組['每組']) != 每組:
+            return None
+        for j, r in enumerate(記錄):
+            if j in 證據:
+                continue
+            if {人類, 組類}.intersection((_單(w) for w in re.findall('[a-z][a-z-]*', r['句'].lower()))):
+                return None
+            if j > i and r['進帳'] and ((r['事件'] or {}).get('型') not in ('HAVE', 'CONTAIN')):
+                return None
+        return (組數 * 每組, {'分組來源': [記錄[j]['句'] for j in 證據], '組數': str(組數), '每組': str(每組)})
+
+    def _逐份受領人數(self, 受領類):
+        可數 = self.W.帳.get(('場', 受領類))
+        if not 可數 or set(可數) != {1} or 可數[1] <= 0 or (可數[1].denominator != 1):
+            return None
+        來源 = []
+        for 記 in self.W.事件:
+            ev = 記['事件'] or {}
+            if 記['進帳'] and ev.get('型') == 'HAVE' and (ev.get('人') == '場') and (ev.get('物') == 受領類) and (ev.get('升級') == '無主場景'):
+                來源.append(記['句'])
+            elif 受領類 in {_單(w) for w in re.findall('[a-z][a-z-]*', 記['句'].lower())}:
+                return None
+        if len(來源) != 1:
+            return None
+        return (可數[1], 來源[0])
+
+    def _升級(self, d, 槽, 主, x, n, 句內=None):
         W = self.W
         可略 = set(_具名節().get('升級可略') or ())
         for k, v in 槽.items():
@@ -1434,16 +1516,39 @@ class 讀者:
         if len(端們) != 1:
             return None
         給, 收 = 端們.pop()
+        if _開('事件框架_被動逐份來源') and _開('事件框架_逐份守門') and d['被動'] and (給 == 外界) and (not 槽.get('施')) and 收 and (收.lower().partition(' ')[0] in 規則語言.說法('運算·每')) and (set(槽) <= {'對', '介·to', '介·from'}) and all(((r.get('槽位對應') or {}).get('給方') == '主詞' for r in rows)):
+            明示來源 = 槽.get('介·from')
+            if 明示來源 and (明示來源, x) in W.帳:
+                給 = 明示來源
         入 = 槽.get('介·into')
         if 收 == 外界 and 入 and (入 != 給) and ((入, x) in W.帳) and (os.environ.get('事件框架_流入目的', '1') != '0'):
             收 = 入
         if 給 is None or 收 is None or 給 == 收 or (not any(((p, x) in W.帳 for p in (給, 收) if p != 外界))):
             return None
+        分派 = {}
+        if _開('事件框架_逐份守門'):
+            每, _, 受領詞 = 收.lower().partition(' ')
+            if 每 in 規則語言.說法('運算·每'):
+                if not re.fullmatch('[a-z][a-z-]*', 受領詞):
+                    raise 讀不出('逐份移轉缺唯一受領集合')
+                if 句內 is not None:
+                    if 給 == 外界 or 句內[0] != _單(受領詞) or 收 not in (槽.get('介·to'), 槽.get('對')):
+                        return None
+                    群 = 句內[1:]
+                else:
+                    群 = self._逐份受領人數(_單(受領詞))
+                if 群 is None and _開('事件框架_分組受領'):
+                    群 = self._分組受領人數(_單(受領詞))
+                if 群 is None:
+                    raise 讀不出('逐份移轉缺明示的受領人數')
+                人數, 人數出處 = 群
+                分派 = {'每份': str(n), '受領人數': str(人數), '人數出處': 人數出處}
+                n *= 人數
         if 給 != 外界:
             W.改(給, x, _常(-n))
         if 收 != 外界:
             W.改(收, x, _常(n))
-        return {'型': 'TRANSFER', '源': 給, '目': 收, '物': x, '量': str(n), '升級': 源}
+        return {'型': 'TRANSFER', '源': 給, '目': 收, '物': x, '量': str(n), '升級': 源, **分派}
 
     def 具名問(self, 句):
         W = self.W
@@ -1471,9 +1576,13 @@ class 讀者:
         候 = [k for k, v in W.具名.items() if v['槽']['動詞'] == d['動詞'] and v['槽'].get('主') == 槽.get('主') and (v['槽']['物'] == x) and all((v['槽'].get(k2) == v2 for k2, v2 in 槽.items()))]
         if not 候 or (len(候) > 1 and (not 合)):
             return None
+        if any(('移轉合計' in W.具名[k] for k in 候)):
+            每詞 = {*規則語言.說法('運算·每'), 'per'}
+            if 每詞.intersection(ws):
+                return None
         for k in 候:
             W.具名[k]['用'] = True
-        return (sum((W.具名[k]['值'] for k in 候), F(0)), x)
+        return (sum((W.具名[k].get('移轉合計', W.具名[k]['值']) for k in 候), F(0)), x)
 
     def 一句(self, 句):
         if self._存量錨:
@@ -1819,6 +1928,13 @@ def 讀(q):
             raise 讀不出('最後一句不是問句')
         for 句 in 句們[:-1]:
             R.一句(句)
+        if _開('事件框架_逐份守門'):
+            每詞 = set(規則語言.說法('運算·每'))
+            for 記 in R.W.事件:
+                ev = 記['事件'] or {}
+                收 = ev.get('目')
+                if 記['進帳'] and ev.get('型') == 'TRANSFER' and isinstance(收, str) and ('受領人數' not in ev) and (收.lower().partition(' ')[0] in 每詞):
+                    raise 讀不出(f"移轉的逐份量未換成合計：{記['句']}")
         命 = R.具名問(句們[-1]) if R.W.具名 and 開具名() else None
         if 命 is not None:
             e, x, 起點 = (_常(命[0]), 命[1], False)

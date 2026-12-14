@@ -10,23 +10,39 @@ _計 = {'觸發': {}, '連環': {}}
 _處理中 = set()
 
 def 表():
+    global _表
     p = os.path.join(_HERE, '介面', '概念觸發.json')
     k = os.path.getmtime(p)
-    if _表.get('_k') != k:
-        d = json.load(open(p, encoding='utf-8'))
-        新 = {'_k': k}
-        for 段, 列 in d.items():
-            if 段.startswith('_'):
-                continue
-            for x in 列:
+    舊表 = _表
+    if 舊表.get('_k') == k:
+        舊字組 = 舊表.get('_字組')
+        if 舊字組 is None:
+            return 舊表
+        import 字組 as _字
+        if _字.表() is 舊字組:
+            return 舊表
+    with open(p, encoding='utf-8') as f:
+        d = json.load(f)
+    字組快照 = None
+    新 = {'_k': k}
+    for 段, 列 in d.items():
+        if 段.startswith('_'):
+            continue
+        for x in 列:
+            組們 = x.get('觸發組', [])
+            ws = list(x.get('觸發字', []))
+            if 組們:
                 import 字組 as _字
-                ws = list(x.get('觸發字', [])) + [w for g in x.get('觸發組', []) for w in _字.字(g)]
-                x['_re'] = re.compile('(?s).') if ws == ['*'] else re.compile('(?i)\\b(?:' + '|'.join((re.escape(w) for w in ws)) + ')\\b')
-                x['_段'] = 段
-            新[段] = sorted(列, key=lambda x: x['優先'])
-        _表.clear()
-        _表.update(新)
-    return _表
+                if 字組快照 is None:
+                    字組快照 = _字.表()
+                ws.extend((w for g in 組們 for w in _字.字(g, 表快照=字組快照)))
+            x['_re'] = re.compile('(?s).') if ws == ['*'] else re.compile('(?i)\\b(?:' + '|'.join((re.escape(w) for w in ws)) + ')\\b')
+            x['_段'] = 段
+        新[段] = sorted(列, key=lambda x: x['優先'])
+    if 字組快照 is not None:
+        新['_字組'] = 字組快照
+    _表 = 新
+    return 新
 
 def 函式(名):
     if 名 not in _函:

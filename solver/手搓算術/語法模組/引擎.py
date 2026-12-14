@@ -519,7 +519,7 @@ def _解真(題文, 開關=None, *, 取讀解=False):
     層.append(1)
     try:
         r = _解外(題文, 開關, 取讀解=取讀解)
-        if r.get('欄') == '拒' and isinstance(題文, str):
+        if r.get('欄') == '拒' and isinstance(題文, str) and (not (r.get('吸附定拒') and os.environ.get('吸附定拒先決', '1') not in ('0', 'false', 'False'))):
             try:
                 with _開關(開關):
                     import 降解重跑 as _降重
@@ -566,7 +566,18 @@ def _吸附主答(題文, x=None, *, 後備=False):
         x = _吸附底層讀題結果(題文)
     if x and x.get('拒') and (not 後備) and (os.environ.get('吸附定拒先決', '1') not in ('0', 'false', 'False')):
         因 = '【缺量：吸附底層判定不能答】' + str(x['拒'])
-        return {'答': None, '欄': '拒', '路': None, '拒因': 因, '步驟': [因] + [str(s) for s in x.get('過程') or []], '標記': [], '各路': {'吸附底層': {'判': '拒', '答': None, '通報答': None, '標記': [], '拒因': 因}}}
+        return {'答': None, '欄': '拒', '路': None, '拒因': 因, '步驟': [因] + [str(s) for s in x.get('過程') or []], '標記': [], '吸附定拒': True, '各路': {'吸附底層': {'判': '拒', '答': None, '通報答': None, '標記': [], '拒因': 因}}}
+    規則定答 = bool(x and (not x.get('拒')) and x.get('規則定答') and (x.get('值') is not None) and (os.environ.get('吸附規則定答先決', '1') not in ('0', 'false', 'False')))
+    if 規則定答 and (not 後備):
+        r = _吸附主答(題文, x, 後備=True)
+        if r is not None:
+            r['步驟'] = [f"［吸附規則定答］{x['規則定答']}"] + r['步驟'][1:]
+        return r
+    if x and (not x.get('拒')) and (x.get('字答') is not None):
+        if not 後備 and os.environ.get('吸附主答', '0') in ('0', 'false', 'False'):
+            return None
+        步 = [('［吸附後備］原流程都拒 → 吸附底層答 ' if 後備 else '［吸附主答］吸附底層答 ') + str(x['字答'])] + [str(s) for s in x.get('過程') or []]
+        return {'答': x['字答'], '欄': '主', '路': '吸附底層', '步驟': 步, '標記': ['事實問句'], '拒因': '', '各路': {'吸附底層': {'判': '答', '答': str(x['字答']), '通報答': None, '標記': ['事實問句'], '拒因': ''}}}
     if not x or x.get('值') is None or x.get('拒'):
         return None
     if not 後備 and os.environ.get('吸附主答', '0') in ('0', 'false', 'False'):
@@ -663,7 +674,7 @@ def _解外(題文, 開關=None, *, 取讀解=False, _數字已篩=False):
                     r, 句報, q2 = (r4, 句報 + 合報, q4)
             if 句報:
                 r.setdefault('步驟', []).append(f"［句面正規］{'、'.join(句報)}｜{q2[:160]}")
-            if r.get('欄') != '主' and (吸附後備答 := _吸附主答(吸附讀的題文, 吸附結果, 後備=True)) is not None:
+            if (r.get('欄') != '主' or r.get('答') is None) and (吸附後備答 := _吸附主答(吸附讀的題文, 吸附結果, 後備=True)) is not None:
                 吸附後備答['步驟'] = list(r.get('步驟') or []) + 吸附後備答['步驟']
                 吸附後備答['各路'] = dict(r.get('各路') or {}, **吸附後備答['各路'])
                 r = 吸附後備答
@@ -671,7 +682,8 @@ def _解外(題文, 開關=None, *, 取讀解=False, _數字已篩=False):
                 _加額外(r)
                 _加單位(題文, r)
             if isinstance(r.get('各路'), dict) and '吸附底層' not in r['各路']:
-                r['各路']['吸附底層'] = {'判': '拒' if 吸附結果 and 吸附結果.get('拒') else '答' if 吸附結果 and 吸附結果.get('值') is not None else '讓位', '答': None if not 吸附結果 or 吸附結果.get('值') is None else str(吸附結果['值']), '通報答': None, '標記': [], '拒因': (吸附結果 or {}).get('拒') or ''}
+                吸附的答 = None if not 吸附結果 else 吸附結果.get('字答') if 吸附結果.get('字答') is not None else 吸附結果.get('值')
+                r['各路']['吸附底層'] = {'判': '拒' if 吸附結果 and 吸附結果.get('拒') else '答' if 吸附的答 is not None else '讓位', '答': None if 吸附的答 is None else str(吸附的答), '通報答': None, '標記': [], '拒因': (吸附結果 or {}).get('拒') or ''}
             if _規事.啟用():
                 欄, 路 = (r['欄'], r['路'])
                 值 = None if r['答'] is None else str(r['答'])

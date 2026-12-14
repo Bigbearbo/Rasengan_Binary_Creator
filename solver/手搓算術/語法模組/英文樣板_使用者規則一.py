@@ -1909,6 +1909,10 @@ def 反推帳(q):
                     事動 = 動
                 if not 有起 or not 綁物(名) or 終 is not None:
                     return None
+                if not 得 and os.environ.get('逐份受領舊帳守門', '1') != '0':
+                    from 英文讀解 import 逐份受領尾
+                    if 逐份受領尾(x):
+                        return None
                 sg = 1 if 得 else -1
                 if 數 == 'some':
                     if 未知:
@@ -2116,8 +2120,12 @@ def 物品帳(q):
                 前物 = k
                 步.append(f'短句：別人給 {k} +{m.group(4)}')
                 continue
-            m = re.fullmatch(f'({_主}) (?:{_失動}) (?:(?:{_名}|him|her|them) )?(?:another |an additional )?({_量X})(?: more)?(?: of (them|it|the [a-z][a-z \\-]*?|(?:his|her|their) [a-z][a-z \\-]*?)| (?!(?:to|from|with|for|on|in|into|at|away|during|while|because|after|before) )((?:{_容} of )?[a-z][a-z \\-]*?))?(?: (?:to|with|for|on|in|into|at|from|away|during|while|because|after|before) [^\\d,]*)?', c)
+            m = re.fullmatch(f'({_主}) (?:{_失動}) (?:(?:{_名}|him|her|them) )?(?:another |an additional )?({_量X})(?: more)?(?: of (them|it|the [a-z][a-z \\-]*?|(?:his|her|their) [a-z][a-z \\-]*?)| (?!(?:to|from|with|for|on|in|into|at|away|during|while|because|after|before) )((?:{_容} of )?[a-z][a-z \\-]*?))?(?: (?P<尾>(?:to|with|for|on|in|into|at|from|away|during|while|because|after|before) [^\\d,]*))?', c)
             if m:
+                if os.environ.get('逐份受領舊帳守門', '1') != '0' and (m.group('尾') or '').startswith('to '):
+                    from 英文讀解 import 逐份受領尾
+                    if 逐份受領尾(m.group('尾')):
+                        return None
                 if not 人.綁(m.group(1)) and (not (m.group(3) or m.group(1) in 來訪)):
                     return None
                 k = 找物(m.group(3) or m.group(4))
@@ -2129,8 +2137,12 @@ def 物品帳(q):
                 前物 = k
                 步.append(f'短句：完蛋／消耗 {k} −{m.group(2)}')
                 continue
-            m = re.fullmatch(f'({_主}) (?:{_失動}) (?:another )?{_分RX} of (them|it|the [a-z][a-z \\-]*?|(?:his|her|their) [a-z][a-z \\-]*?|what (?:is|was) left|the rest|the remaining(?: [a-z]+)?)(?: (?:to|with|for|on|in|into|at|from|away|during|while|because|after|before) [^\\d,]*)?', c)
+            m = re.fullmatch(f'({_主}) (?:{_失動}) (?:another )?{_分RX} of (them|it|the [a-z][a-z \\-]*?|(?:his|her|their) [a-z][a-z \\-]*?|what (?:is|was) left|the rest|the remaining(?: [a-z]+)?)(?: (?P<尾>(?:to|with|for|on|in|into|at|from|away|during|while|because|after|before) [^\\d,]*))?', c)
             if m:
+                if os.environ.get('逐份受領舊帳守門', '1') != '0' and (m.group('尾') or '').startswith('to '):
+                    from 英文讀解 import 逐份受領尾
+                    if 逐份受領尾(m.group('尾')):
+                        return None
                 if not 人.綁(m.group(1)):
                     return None
                 ref = m.group(3)
@@ -9594,6 +9606,11 @@ def 公倍公因(q):
             v = v * x // gcd(v, x)
         return _ok(v, [f"短句：一組（一次）的量 {', '.join(map(str, vals))}", '短句：兩邊要一樣多 → 公倍數', f'所求：最小公倍數＝{v}'])
     if 再問 and (not 大問) and (not 小問):
+        if os.environ.get('公倍_同步量義', '1') != '0':
+            時間問 = re.search('^(?:(?:after |in )?how many (?:seconds?|minutes?|hours?|days?|weeks?)\\b|after what time|how much time|how long)', Q)
+            週期量 = re.search('\\b(?:every \\d+|\\d+ (?:seconds?|minutes?|hours?|days?|weeks?)\\b)', 全)
+            if not 時間問 and (not 週期量):
+                return None
         if not re.search('\\bevery\\b|\\bcompletes?\\b|\\bin \\d+ (?:seconds|minutes|hours|days)\\b|\\btakes?\\b|\\btakes \\d+', 全):
             return None
         v = vals[0]

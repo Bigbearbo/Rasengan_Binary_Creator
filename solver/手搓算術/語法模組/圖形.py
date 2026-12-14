@@ -1,0 +1,236 @@
+# -*- coding: utf-8 -*-
+import re
+from fractions import Fraction
+import 概念詞
+import 尺寸
+_數 = '(\\d[\\d,]*(?:\\.\\d+)?|\\d+/\\d+)'
+
+def _分(s):
+    return Fraction(s.replace(',', ''))
+
+def _單位(w):
+    import 單位換算
+    return 單位換算.單位(單位換算.數後單位((w or '').lower().rstrip('.')))
+
+def _長度mm(w):
+    u = _單位(w)
+    if u is None or not str(u.dim).startswith('長度'):
+        return None
+    return (Fraction(u.factor), u.dim)
+
+def _圖形們():
+    點 = 概念詞.節點們()
+    出 = {}
+    for n, d in 點.items():
+        if n.startswith('量·圖形·') and '維' in (d.get('槽位對應') or {}):
+            for w in 概念詞.說法(n):
+                出[w.lower()] = n
+    return (出, 點)
+
+def _字式(ws):
+    return '(?:' + '|'.join(sorted((re.escape(w) for w in ws), key=len, reverse=True)) + ')'
+
+def _綁(身, 屬性表):
+    名詞 = [w for w, (_, 形) in 屬性表.items() if 形 == '名詞']
+    形容 = [w for w, (_, 形) in 屬性表.items() if 形 == '形容詞']
+    U = '(?:\\s*-?\\s*(?P<u>[A-Za-z]+\\.?))?'
+    出, 吃 = ([], [])
+
+    def 疊(sp):
+        return any((not (sp[1] <= a or sp[0] >= b) for a, b in 吃))
+    for m in re.finditer('(?i)\\b(?P<w>' + _字式([w for w in 名詞 if ',' in 屬性表[w][0]]) + ')\\s+(?:of|are|measure|measuring|=)\\s+' + _數 + '(?:\\s*(?P<u1>[A-Za-z]+\\.?))?\\s+and\\s+' + _數 + '(?:\\s*(?P<u2>[A-Za-z]+\\.?))?', 身):
+        if 疊(m.span()):
+            continue
+        a, b = 屬性表[m.group('w').lower()][0].split(',')
+        u = m.group('u2') or m.group('u1')
+        出 += [(a, _分(m.group(2)), m.group('u1') or u, m.span()), (b, _分(m.group(4)), u, m.span())]
+        吃.append(m.span())
+    單值名 = [w for w in 名詞 if ',' not in 屬性表[w][0]]
+    式們 = ['(?i)\\b(?P<w>' + _字式(單值名) + ')(?:\\s+of\\s+(?:a|an|the|its|this|that)\\s+[a-z\\- ]+?)?\\s+(?:is|was|of|measures|measuring|equals|=|:)\\s+(?:about\\s+|exactly\\s+)?' + _數 + U, '(?i)' + _數 + U + '\\s*-?\\s*(?:in\\s+)?(?P<w>' + _字式(形容 + 單值名) + ')\\b']
+    for 式 in 式們:
+        for m in re.finditer(式, 身):
+            if 疊(m.span()):
+                continue
+            n = next((g for g in m.groups() if g and re.fullmatch('\\d[\\d,]*(?:\\.\\d+)?|\\d+/\\d+', g)))
+            w = m.group('w').lower()
+            if w not in 屬性表:
+                continue
+            出.append((屬性表[w][0], _分(n), m.group('u'), m.span()))
+            吃.append(m.span())
+    return (出, 吃)
+
+def _滿度(句):
+    if not re.search('(?i)\\b(?:fill|filled|full)\\b', 句):
+        return None
+    m = re.search('(?i)\\b(\\d+(?:\\.\\d+)?)\\s*(?:percent|%)', 句)
+    if m:
+        return _分(m.group(1)) / 100
+    m = re.search('(?<![\\d/])(\\d+)/(\\d+)(?![\\d/])', 句)
+    if m:
+        return Fraction(int(m.group(1)), int(m.group(2)))
+    值 = 概念詞.值表('量·圖形·滿度', '比')
+    for w in sorted(值, key=len, reverse=True):
+        if re.search('(?i)\\b' + re.escape(w) + '\\b', 句):
+            v = 值[w]
+            return Fraction(str(v)) if not isinstance(v, Fraction) else v
+    return None
+
+def _圓周率(句):
+    ws = 概念詞.說法('量·圖形·圓周率')
+    if not re.search('(?i)(?:\\b(?:pi)\\b|π)', 句) or not any((w.lower() in 句.lower() for w in ws)):
+        return None
+    m = re.search('(\\d+/\\d+|\\d+\\.\\d+|\\d+)', 句)
+    return (_分(m.group(1)), m.span()) if m else None
+
+def _算式(式, 值):
+    名們 = re.findall('[^\\s+\\-*/()\\d.]+', 式)
+    if any((n not in 值 for n in 名們)):
+        return None
+    py = 式
+    for n in sorted(set(名們), key=len, reverse=True):
+        py = py.replace(n, f'_v[{n!r}]')
+    py = re.sub("(?<![\\w\\]'])(\\d+)(?![\\w'])", '_F(\\1)', py)
+    return eval(py, {'__builtins__': {}}, {'_v': 值, '_F': Fraction})
+
+def _問(q):
+    所 = 概念詞.值表('量·圖形所求', '所求')
+    求 = None
+    for w in sorted(所, key=len, reverse=True):
+        if re.search('(?i)\\b' + re.escape(w) + '\\b', q):
+            求 = 所[w]
+            break
+    單, 冪 = (None, None)
+    m = re.search('(?i)\\b(?:in|how many|how much)\\s+(?:(square|cubic)\\s+)?([a-z]+)\\b', q)
+    if m and _單位(m.group(2)) is not None:
+        單 = m.group(2)
+        冪 = {'square': 2, 'cubic': 3}.get((m.group(1) or '').lower(), 1)
+    液 = bool(re.search('(?i)\\b(?:water|juice|milk|oil|liquid|sand|soil)\\b', q)) and 求 != '體積' or (求 is None and 單 is not None and str(_單位(單).dim).startswith('容量'))
+    if 求 is None and 單 is not None and str(_單位(單).dim).startswith('容量'):
+        求 = '體積'
+    return (求, 單, 冪, 液)
+
+def 圖形解(q):
+    句們 = [s for s in re.split('(?<=[.?!])\\s+(?=[A-Z(])', q.strip()) if s.strip()]
+    是問 = lambda s: s.rstrip().endswith('?') or re.match('(?i)\\s*(?:find|calculate|determine|compute)\\b', s)
+    if not 句們 or not 是問(句們[-1]) or any((是問(s) for s in 句們[:-1])):
+        return None
+    問句, 設 = (句們[-1], 句們[:-1])
+    if not 設:
+        return None
+    圖詞, 點 = _圖形們()
+    屬性表 = {}
+    for d in 概念詞._說法行('量·圖形屬性'):
+        槽 = d.get('槽位對應') or {}
+        屬性表[d['詞'].lower()] = (槽.get('屬性'), 槽.get('形'))
+    去單 = lambda s: re.sub('(?i)\\b(?:square|cubic)\\s+(?=[a-z]+)', lambda m: '' if _單位(s[m.end():].split()[0].strip('.,?')) else m.group(0), s)
+    形們, 值, 滿, π = ([], {}, None, None)
+    for s in 設:
+        s2 = 去單(s)
+        找 = [(m.start(), 圖詞[m.group(0).lower()]) for m in re.finditer('(?i)\\b' + _字式(圖詞) + '\\b', s2)]
+        形們 += [n for _, n in 找]
+        綁, 吃 = _綁(s2, 屬性表)
+        p = _圓周率(s2)
+        if p:
+            π = p[0]
+            吃.append(p[1])
+        f = None if 綁 else _滿度(s2)
+        for m in re.finditer('(?<![\\w.,/])\\d[\\d,]*(?:\\.\\d+)?(?:/\\d+)?(?![\\w,/])', s2):
+            if any((a <= m.start() < b for a, b in 吃)):
+                continue
+            if f is not None:
+                continue
+            return None
+        if f is not None:
+            if 滿 is not None:
+                return None
+            滿 = f
+        if not 綁 and f is None and (not p) and (not 找):
+            return None
+        for 屬, v, u, _ in 綁:
+            if 屬 in 值:
+                return None
+            值[屬] = (v, u)
+    if len(set(形們)) > 1 or (len(形們) > 1 and len(值) and (形們.count(形們[0]) > 1)):
+        return None
+    形 = 形們[0] if 形們 else None
+    if 形 is None:
+        return None
+    槽 = 點[形].get('槽位對應') or {}
+    if '高' in 值 and 槽.get('加高') and ('長' in 值):
+        形 = 槽['加高']
+        槽 = 點[形].get('槽位對應') or {}
+    if 形.endswith('正方形') and '邊' not in 值 and (len(值) == 1) and ('長' in 值 or '寬' in 值):
+        值['邊'] = 值.pop('長', None) or 值.pop('寬')
+    求, 答單, 冪, 液 = _問(去單(問句) if not re.search('(?i)\\b(?:square|cubic)\\s+[a-z]+', 問句) else 問句)
+    if 求 is None or 求 not in 槽:
+        return None
+    制們, 基 = (set(), {})
+    for 屬, (v, u) in 值.items():
+        r = _長度mm(u) if u else None
+        if u and r is None:
+            return None
+        if r:
+            制們.add(r[1])
+        基[屬] = (v, r[0] if r else None)
+    有單 = {k for k, (_, f) in 基.items() if f is not None}
+    if 有單 and len(有單) != len(基):
+        前 = next((f for _, f in 基.values() if f is not None))
+        基 = {k: (v, f if f is not None else 前) for k, (v, f) in 基.items()}
+    if len(制們) > 1:
+        return None
+    if 槽.get('換'):
+        a, b = 槽['換'].split('=')
+        if a not in 基 and all((n in 基 for n in re.findall('[^\\s+\\-*/()\\d.]+', b))):
+            f0 = next(iter(基.values()))[1]
+            基[a] = (_算式(b, {k: v for k, (v, _) in 基.items()}), f0)
+            for n in re.findall('[^\\s+\\-*/()\\d.]+', b):
+                基.pop(n, None)
+    式 = 槽[求]
+    if not 式:
+        return None
+    要 = set(re.findall('[^\\s+\\-*/()\\d.]+', 式)) - {'π'}
+    if set(基) != 要:
+        return None
+    if 'π' in 式:
+        if π is None:
+            return None
+    elif π is not None:
+        return None
+    冪本 = {'面積': 2, '周長': 1, '體積': 3}[求]
+    fs = {f for _, f in 基.values()}
+    if None in fs:
+        return None
+    單一 = len(fs) == 1
+    v_mm = _算式(式, {**{k: v * f for k, (v, f) in 基.items()}, 'π': π})
+    if v_mm is None:
+        return None
+    if 答單:
+        uu = _單位(答單)
+        if str(uu.dim).startswith('容量'):
+            if 求 != '體積' or '公制' not in next(iter(制們)):
+                return None
+            值答 = v_mm / 1000 / Fraction(uu.factor)
+        else:
+            if (冪 or 1) != 冪本 and (not (冪 == 1 and 冪本 == 1)):
+                return None
+            if not str(uu.dim).startswith('長度') or uu.dim not in 制們:
+                return None
+            值答 = v_mm / Fraction(uu.factor) ** 冪本
+    else:
+        if not 單一:
+            return None
+        f = next(iter(fs))
+        值答 = v_mm / f ** 冪本
+    if 滿 is not None:
+        if not (求 == '體積' and 液):
+            return None
+        值答 = 值答 * 滿
+    elif 液 and 求 == '體積':
+        return None
+    名 = 形.split('·')[-1]
+    敘 = '、'.join((f'{k} {v}' for k, (v, _) in 基.items()))
+    過程 = [f'短句：（圖形概念）{名}：{敘}' + (f'；π＝{π}' if π is not None else '') + (f'；裝到容量的 {滿}' if 滿 is not None else ''), f'關係：{求}＝{式}（概念表 {形}）' + (f'；答案單位 {答單}' if 答單 else ''), f'答：{值答}']
+    return {'值': 值答, '過程': 過程, '答們': [值答]}
+
+def 解(q):
+    return 尺寸.解(q) or 圖形解(q)

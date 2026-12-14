@@ -12648,6 +12648,8 @@ def _三四單帳流(q):
                         向 = None
                 if 向 is None:
                     return None
+                if os.environ.get('逐份受領舊帳守門', '1') != '0' and 逐份受領尾(r):
+                    return None
                 說 = f"{主0 or '（省略主詞）'}（{角}）{v}"
                 前主 = 主0 if m.group('s') else 前主
         if 物 == '＊':
@@ -14828,17 +14830,19 @@ def _四二剝無數句(q):
     句們 = _句成.切句(q.strip())
     if len(句們) < 3 or not 句們[-1].endswith('?'):
         return q
-    數句 = [EJ.數字詞(s) for s in 句們]
+    有數句 = [bool(re.search('\\d', EJ.數字詞(s))) for s in 句們]
+    if os.environ.get('殘句數詞回指守門', '1') != '0':
+        有數句 = [本來有數 or bool(re.search('(?i)\\bone\\s+of\\b', s)) or any((re.match('(?i)\\s+of\\b', s[m.end():]) for m in EJ._RE數.finditer(s))) for s, 本來有數 in zip(句們, 有數句)]
 
     def 名詞們(s):
         return {_單(w) for w in re.findall('(?<![A-Za-z])[a-z]+', s) if w not in _FN and w not in _STOP and (len(w) > 2)}
     他物 = set()
     for i, s in enumerate(句們):
-        if re.search('\\d', 數句[i]) or i == len(句們) - 1:
+        if 有數句[i] or i == len(句們) - 1:
             他物 |= 名詞們(s)
     留, 剝名, 剝了 = ([], None, False)
     for i, s in enumerate(句們[:-1]):
-        有數 = bool(re.search('\\d', 數句[i])) or bool(re.search('\\b(?:a|one) (?:dozen|pair|half|third|quarter)\\b', s, re.I))
+        有數 = bool(有數句[i]) or bool(re.search('\\b(?:a|one) (?:dozen|pair|half|third|quarter)\\b', s, re.I))
         if 有數 or re.match('(?i)if\\b', s) or '?' in s:
             if 剝名:
                 m = re.match('(He|She|They)\\b', s)

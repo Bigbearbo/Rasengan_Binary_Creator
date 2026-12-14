@@ -75,21 +75,17 @@ def 版():
 def 節點們() -> dict:
     return {d['詞']: d for d in _表() if d.get('細類') == '節點'}
 
+def _關():
+    import sys
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    from 常識 import 關係查詢
+    return 關係查詢
+
 def _說法行(節點: str, 看=()) -> list[dict]:
-    節 = 節點們().get(節點)
-    if 節點 in 看:
-        raise ValueError(f"概念節點循環：{' → '.join(看)} → {節點}")
-    out = []
-    for 父 in (節 or {}).get('上位', ()):
-        out += _說法行(父, (*看, 節點))
-    out += [d for d in _表() if d.get('細類') == 節點]
-    排 = set((節 or {}).get('排除', ()))
-    看詞, 結 = (set(), [])
-    for d in out:
-        if d['詞'] not in 排 and (d['詞'], d.get('詞類')) not in 看詞:
-            看詞.add((d['詞'], d.get('詞類')))
-            結.append(d)
-    return 結
+    表 = _表()
+    點 = 節點們()
+    return _關().繼承收集(節點, lambda n: (點.get(n) or {}).get('上位', ()), lambda n: [d for d in 表 if d.get('細類') == n], lambda n: (點.get(n) or {}).get('排除', ()), lambda d: (d['詞'], d.get('詞類')), 看, 父先排=True)
 
 def 說法(節點: str) -> list[str]:
     _表()
@@ -126,14 +122,11 @@ def _行正規(d: dict) -> str:
     return re.escape(d['詞']).replace('\\ ', ' ')
 
 def 例外們(節點: str, 看=()) -> list[str]:
-    節 = 節點們().get(節點) or {}
-    if 節點 in 看:
+    點 = 節點們()
+    try:
+        return _關().繼承收集(節點, lambda n: (點.get(n) or {}).get('上位', ()), lambda n: list((點.get(n) or {}).get('例外們', ())), None, None, 看, 父先排=True)
+    except ValueError:
         return []
-    out = []
-    for 父 in 節.get('上位', ()):
-        out += 例外們(父, (*看, 節點))
-    out += list(節.get('例外們', ()))
-    return list(dict.fromkeys(out))
 
 def 例外(節點: str, 文: str) -> str | None:
     for p in 例外們(節點):

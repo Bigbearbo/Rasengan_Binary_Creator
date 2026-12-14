@@ -274,7 +274,7 @@ def 平均是比較基準(問):
 _平均比較符 = {'above': '>', 'greater than': '>', 'more than': '>', 'higher than': '>', 'below': '<', 'less than': '<', 'lower than': '<', 'at least': '>=', 'no less than': '>=', 'greater than or equal to': '>=', 'more than or equal to': '>=', 'at most': '<=', 'no more than': '<=', 'less than or equal to': '<=', 'equal to': '==', 'exactly': '=='}
 _平均比較片 = '|'.join(sorted(_平均比較符, key=len, reverse=True))
 _平均考試計數 = re.compile(f'in how many (?P<成員>subjects) (?:was|is|did) (?P<主體>[a-z]+)(?: score)? (?P<關係>{_平均比較片}) the (?P<範圍>[a-z-]+) (?:average|mean)(?: score)?\\?', re.I)
-_平均列計數 = re.compile(f'how many (?P<成員>[a-z-]+) (?:have|had|hold|contain|are|were|weigh|weighed) (?P<關係>{_平均比較片}) (?:the |their )?(?:average|mean)(?: (?:number|amount|weight|length) of (?P<單位>[a-z-]+))?\\?', re.I)
+_平均列計數 = re.compile(f'how many (?P<成員>[a-z-]+) (?P<動>have|had|hold|contain|are|were|weigh|weighed) (?P<關係>{_平均比較片}) (?:the |their )?(?:average|mean)(?: (?P<量義>number|amount|weight|length) of (?P<單位>[a-z-]+))?\\?', re.I)
 
 def 平均門檻計數所求(問):
     m = _平均考試計數.fullmatch(問) or _平均列計數.fullmatch(問)

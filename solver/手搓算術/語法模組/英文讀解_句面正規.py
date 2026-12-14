@@ -208,6 +208,11 @@ def 組量(t, 全):
         m = R.search(t)
         if not m:
             continue
+        if os.environ.get('事件框架_句內分組受領', '1') != '0':
+            from 規則語言 import 編譯
+            每 = 編譯('運算·每')
+            if 每 and re.search('(?i)\\bto\\s+(?:' + 每 + ')\\s+[a-z-]+\\s+in\\s+$', t[:m.start()]):
+                continue
         X, Y = (m.group('X'), m.group('Y'))
         if X.split(' ')[-1].lower() in _非名 or Y.split(' ')[-1].lower() in _非名 or X.split(' ')[0].lower() in _非名:
             continue

@@ -329,6 +329,10 @@ def 算(q):
                     return None
             if re.search('(?i)\\b(?:each day|per day|a day|every day|a week|per week|each week|every|percent|%)\\b', t):
                 return None
+            if 型 == '剩' and os.environ.get('逐份受領舊帳守門', '1') != '0':
+                from 英文讀解 import 逐份受領尾
+                if 逐份受領尾(t):
+                    return None
             for 片 in _拆子句(t):
                 if re.search('(?i)\\b(?:the same (?:amount|number)|the rest|the remaining|all of (?:them|it|his|her))\\b', 片):
                     return None

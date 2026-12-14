@@ -174,7 +174,7 @@ _CJK = re.compile(r"[一-鿿]")
 def _zh_reader():
     if "m" not in _ZH:
         import importlib.util
-        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "solver", "中文", "位置.py")
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "solver", "中文", "交換", "中文原型", "主線", "位置.py")
         s = importlib.util.spec_from_file_location("中文位置", p)
         m = importlib.util.module_from_spec(s)
         s.loader.exec_module(m)
@@ -379,11 +379,7 @@ def _solve_tab():
     gr.Examples(EXAMPLES, inputs=inp, label="Examples: public MAWPS / SVAMP / ASDiv problems; the last one shows a temporary correction / 公開例題；最後一題示範暫時訂正")
     btn.click(solve_ui, inputs=inp, outputs=outs, concurrency_limit=1, concurrency_id="engine", api_name="solve")
     inp.submit(solve_ui, inputs=inp, outputs=outs, concurrency_limit=1, concurrency_id="engine")
-    with gr.Accordion("Engine switches / 引擎開關（只在這次生效）", open=False):
-        sw1 = gr.CheckboxGroup(choices=[(v[0], k) for k, v in SWITCHES.items()], value=[],
-                               label="Tick, then press the button below / 勾選後按下面按鈕（不勾＝跟上面解題鈕一樣）")
-        btn_sw = gr.Button("Solve with these switches / 用勾的開關解題")
-    btn_sw.click(solve_ui_sw, inputs=[inp, sw1], outputs=outs, concurrency_limit=1, concurrency_id="engine", api_name="solve_switches")
+    # 12-14 使用者 06:06「space 還是有顯示4種額外開關」→ 實驗開關不顯示，一律照服務版預設（SWITCHES／solve_ui_sw 留著不接介面）
 
 with gr.Blocks(title="Speaking Python") as demo:
     gr.Markdown(INTRO)
@@ -396,10 +392,9 @@ with gr.Blocks(title="Speaking Python") as demo:
             "and an optional answer field (`answer`, `label`, `gold`, `標答`; GSM8K `#### 42` endings are handled) and optional `type`; "
             "`.txt` with problems separated by a blank line or `---` and an `Answer: 42` line.  \n"
             "上傳題檔（最多 100 題）看對／錯／拒；有分類欄就分類小計；可下載逐題結果。"
-            "**Engine switches / 引擎開關**：只放可安全切換的幾個，只在這次請求內生效，跑完就還原；不勾＝跟線上解題分頁同一設定。")
+            "")
         up = gr.File(label="Problem file / 題檔（.jsonl / .json / .txt）", file_types=[".jsonl", ".json", ".txt"])
-        sw = gr.CheckboxGroup(choices=[(v[0], k) for k, v in SWITCHES.items()], value=[],
-                              label="Engine switches / 引擎開關（default = this Space / 預設照線上：關）")
+        sw = gr.State([])      # 開關不顯示：一律照服務版預設
         run_btn = gr.Button("Run file / 跑題檔", variant="primary")
         file_md = gr.Markdown()
         file_out = gr.File(label="Per-problem results / 逐題結果（.jsonl）")

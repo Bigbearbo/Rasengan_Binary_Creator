@@ -13,6 +13,7 @@ from 分層 import 圈
 from 分層 import 常識工具 as _T
 from 分層.部分 import 同字頭
 from 分層.詞形 import 詞組單數
+from 常識 import 關係查詢 as 關
 事實檔 = 這裡 / '集合_事實.json'
 錄音檔 = 這裡 / '集合_錄音.jsonl'
 候選檔 = 語法 / '知識庫' / '集合_候選.json'
@@ -126,6 +127,31 @@ class 世界:
         self.屬.setdefault(正(A), []).append((正(B), 方式))
         return self
 
+    def 標籤(self, A, B):
+        self.屬.setdefault(正(A), []).append((正(B), '標籤'))
+        return self
+
+    def 斷句(self, A, B):
+        return 關.關係句(A, '不屬於', B, '題內') if (A, B) in self.否 else None
+
+def _題內式(X, 節, 母, 式):
+    if 式 == '未定':
+        式 = (_個體方式(X, 母) if 節 == 正(X) else None) or _題內類(母) or 方式(節, 母)
+    return 式
+
+def _題內圖(世, X):
+    g = 關.關係圖()
+    for 節, 母們 in 世.屬.items():
+        for 母, 式 in 母們:
+            式 = _題內式(X, 節, 母, 式)
+            g.加(節, '標籤' if 式 == '標籤' else '屬於', 母, '題內', 式)
+    for a, b in 世.否:
+        g.加(a, '不屬於', b, '題內')
+    return g
+
+def _路字(路):
+    return ''.join((f' (標籤 {字(s.主)} {字(s.客)})' if s.關係 == '標籤' else f' (屬於 {字(s.主)} {字(s.客)} 方式 類)' for s in 路))
+
 def _句(種, *字們):
     return '(' + ' '.join([種] + [str(x) for x in 字們 if x != '']) + ')'
 
@@ -213,7 +239,13 @@ def 屬於(A, B, 世=None, 用候選=True, 問=False):
             if 母 == b:
                 if 式 == '未定':
                     式 = _個體方式(A, 母) or _題內類(母) or 方式(A, B)
+                if 式 == '標籤':
+                    return _回('答', _句('答', '屬於', 字(a), 字(b), '是', '方式', '類', '依據', '(題內 標籤)'), 1, '類')
                 return _回('答', _句('答', '屬於', 字(a), 字(b), '是', '方式', 式, '依據', '(題內)'), 1, 式)
+        if 世.屬.get(a):
+            r = 關.查屬於(_題內圖(世, A), a, b)
+            if r['值'] == 1:
+                return _回('答', _句('答', '屬於', 字(a), 字(b), '是', '方式', r['方式'], '依據', '(題內' + _路字(r['路徑']) + ')'), 1, r['方式'], 路徑=[關.說(t) for t in r['路徑']])
     if a == b:
         return _回('答', _句('答', '屬於', 字(a), 字(b), '是', '方式', '類', '依據', '(同詞)'), 1, '類')
     m = re.fullmatch('(.+?) of (.+)', a)
@@ -352,51 +384,48 @@ def _直接值(w, 名, 用候選):
     return None
 
 def 屬性(X, 名, 世=None, 用候選=True, 問=False):
-    from collections import deque
     名 = 屬性名(名)
     x = 正(X)
     專名 = str(X).strip()[:1].isupper()
-    q = deque([(x, [], None, 0)])
-    見 = {x}
-    擋 = {}
-    疑方式 = None
-    while q:
-        節, 路, 源, 位 = q.popleft()
-        if 源 is not None and 位 > 擋.get(源, 10 ** 9):
-            continue
-        依路 = ''.join((f' (屬於 {字(c)} {字(p)} 方式 類)' for c, p in 路))
+    疑方式 = []
+
+    def 取值(節):
         if 世 is not None and (節, 名) in 世.設值:
-            v = 世.設值[節, 名]
-            return _回('答', _句('答', 名, 字(x), _值字(v), '依據', f'(題內 {字(節)})' + 依路), v)
+            return ('值', 世.設值[節, 名], '題內')
         d = _直接值(節, 名, 用候選)
-        if d is not None:
-            if d[0] == '不統一':
-                if 節 == x:
-                    return _回('疑', _句('疑', '屬性', 名, '物', 字(x), '候選', *[str(c) for c in d[1]]))
-                if 源 is not None:
-                    擋[源] = min(擋.get(源, 10 ** 9), 位)
-                continue
-            依 = f'(屬性 {字(節)})' + 依路 + (' (候選 模型)' if d[1] == '候選' else '')
-            return _回('答', _句('答', 名, 字(x), _值字(d[0]), '依據', 依), d[0], 來源=d[1])
+        if d is None:
+            return None
+        return d if d[0] == '不統一' else ('值', d[0], d[1])
+
+    def 取邊(節):
+        邊 = []
         if 世 is not None:
             for 母, 式 in 世.屬.get(節, []):
+                式 = _題內式(X, 節, 母, 式)
                 if 式 == '未定':
-                    式 = (_個體方式(X, 母) if 節 == x else None) or _題內類(母) or 方式(節, 母)
-                if 式 == '未定':
-                    疑方式 = 疑方式 or (節, 母)
+                    疑方式.append((節, 母))
                     continue
-                if 式 != '類' or 母 in 見:
-                    continue
-                見.add(母)
-                q.append((母, 路 + [(節, 母)], None, 0))
+                if 式 in ('類', '標籤'):
+                    邊.append((母, 關.關係句(節, '標籤' if 式 == '標籤' else '屬於', 母, '題內', 式), None, 0))
         if not (節 == x and 專名):
-            for i, (祖, _) in enumerate(上位鏈(節)):
-                if 祖 not in 見:
-                    見.add(祖)
-                    q.append((祖, 路 + [(節, 祖)], 節, i))
+            for i, (祖, 源) in enumerate(上位鏈(節)):
+                邊.append((祖, 關.關係句(節, '上位', 祖, 源, '類'), 節, i))
+        return 邊
+    r = 關.查屬性(x, 名, 取邊, 取值, (lambda a, n: 世.斷句(a, n)) if 世 is not None else None)
+    矛 = [dict(反證=f'{字(s.主)} 不屬於 {字(s.客)}', 正證=' → '.join((f'{字(t.主)} {t.關係} {字(t.客)}' for t in 路))) for s, 路 in r['矛盾']]
+    if r['種'] == '答':
+        節, 依路 = (r['節'], _路字(r['路徑']))
+        if r['來源'] == '題內':
+            return _回('答', _句('答', 名, 字(x), _值字(r['值']), '依據', f'(題內 {字(節)})' + 依路), r['值'], 路徑=[關.說(t) for t in r['路徑']], 矛盾=矛)
+        依 = f'(屬性 {字(節)})' + 依路 + (' (候選 模型)' if r['來源'] == '候選' else '')
+        return _回('答', _句('答', 名, 字(x), _值字(r['值']), '依據', 依), r['值'], 來源=r['來源'], 路徑=[關.說(t) for t in r['路徑']], 矛盾=矛)
+    if r['種'] == '疑':
+        if r['來源'] == '不統一':
+            return _回('疑', _句('疑', '屬性', 名, '物', 字(x), '候選', *[str(c[0]) for c in r['候選']]))
+        return _回('疑', _句('疑', '屬性', 名, '物', 字(x), '候選', *[_值字(c[0]) for c in r['候選']]), 候選=[dict(值=c[0], 從=c[1], 路徑=[關.說(t) for t in c[2]], 來源=c[3]) for c in r['候選']], 矛盾=矛)
     if 疑方式:
-        return _回('疑', _句('疑', '方式', 字(疑方式[0]), 字(疑方式[1])))
-    缺 = _回('缺', _句('缺', '屬性', 名, '物', 字(x)))
+        return _回('疑', _句('疑', '方式', 字(疑方式[0][0]), 字(疑方式[0][1])))
+    缺 = _回('缺', _句('缺', '屬性', 名, '物', 字(x)), 矛盾=矛) if 矛 else _回('缺', _句('缺', '屬性', 名, '物', 字(x)))
     if 問:
         return 問模型('屬性', (x, 名), 缺)
     return 缺

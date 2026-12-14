@@ -1980,6 +1980,10 @@ def _帳鏈48(陳, 起=None):
         動 = mv.group(1).lower()
         rest = mv.group(2)
         減 = re.fullmatch(_減48, 動, flags=re.I) is not None
+        if 減 and os.environ.get('逐份受領舊帳守門', '1') != '0':
+            from 英文讀解 import 逐份受領尾
+            if 逐份受領尾(rest):
+                return '逐份受領不能記成單筆流出'
         if 減 and re.search('(?i)\\b(?:bought|buys|paid|pays|spent|spends)\\b', 動) and re.search('\\d+/\\d+|%', rest):
             return '買東西用分數'
         if 動 in ('bought', 'buys') and (not re.search('(?i)\\bfor \\d', rest)):

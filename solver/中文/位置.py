@@ -1,5 +1,6 @@
 """螺旋語小實驗。各處理階段以標記文字交接。"""
 
+from importlib.util import module_from_spec, spec_from_file_location
 import json
 from pathlib import Path
 import re
@@ -337,6 +338,68 @@ for 詞, 資料 in 補充詞庫["中文"].items():
 
 字典.setdefault("隻", {"單位": {"語境": "商品", "方向": "後", "讀法": "隻"}})
 
+# 大字典（交換\中文字典\中文字典_候選.json）目前只接「所屬類」一欄，給集合代號取類別用
+# （鉛筆和橡皮擦 → 文具集合A）。其餘欄位等「接大字典」那一棒。檔案不在就略過。
+# 只建查找表，不往 字典 加新詞（別處用「詞 in 字典」判斷認不認得）。
+# 只收「東西」的類（上位一路到 物品／生物），量詞、時間詞這類不當集合類別。
+所屬類表: dict[str, list[str]] = {}
+上位表: dict[str, str] = {}
+_稱謂索引: dict[str, dict] = {}
+_大字典檔 = Path(__file__).resolve().parents[2] / "中文字典" / "中文字典_候選.json"
+if _大字典檔.exists():
+    _大字典 = json.loads(_大字典檔.read_text(encoding="utf-8"))
+    上位表 = {名.removeprefix("名詞."): 類["上位"] for 名, 類 in _大字典.items()
+            if 名.startswith("名詞.") and isinstance(類, dict) and 類.get("上位")}
+
+    def _祖先(類):
+        已看 = set()
+        while 類 in 上位表 and 類 not in 已看:
+            已看.add(類)
+            類 = 上位表[類]
+            yield 類
+
+    for 分類名, 分類 in _大字典.items():
+        類名 = 分類名.removeprefix("名詞.")
+        if 類名 in 上位表 and {"物品", "生物"} & set(_祖先(類名)):
+            for 詞 in 分類.get("詞", []):
+                所屬類表.setdefault(詞, []).append(類名)
+
+_關係查詢檔 = (
+    _大字典檔.parents[2] / "專案" / "手搓算術" / "語法模組" / "常識" / "關係查詢.py"
+)
+if _大字典檔.exists() and _關係查詢檔.exists():
+    _關係規格 = spec_from_file_location("中文原型關係查詢", _關係查詢檔)
+    _關係查詢 = module_from_spec(_關係規格)
+    _關係規格.loader.exec_module(_關係查詢)
+    _概念表 = _大字典["_概念"]
+    _稱謂類 = "名詞.親屬稱謂"
+    _稱謂表 = _大字典[_稱謂類]
+    _關係圖 = _關係查詢.關係圖()
+    for _類, _資料 in _概念表.items():
+        for _上位 in _資料.get("上位", ()):
+            _關係圖.加(_類, "上位", _上位, f"_概念.{_類}")
+    for _詞 in _稱謂表["詞"]:
+        _關係圖.加(_詞, "屬於", _稱謂表["上位"], _稱謂類)
+        _結果 = _關係查詢.查屬於(_關係圖, _詞, "人物")
+        if _結果["值"] == 1:
+            _詞屬性 = _稱謂表["詞屬性"].get(_詞, {})
+            _稱謂索引[_詞] = {
+                "類別": "人物",
+                "性別": _詞屬性.get("性別", "不定"),
+                "數": _詞屬性.get("數", "單"),
+                "稱謂關係": _詞屬性.get("關係"),
+                "概念證據": tuple(_關係查詢.說(句) for 句 in _結果["路徑"]),
+                "詞屬性來源": f"{_稱謂類}.詞屬性.{_詞}" if _詞屬性 else None,
+            }
+
+
+def 讀人物稱謂(文字: str, 起點: int = 0) -> dict | None:
+    """以人稱謂詞的完整原文取證，供角色綁定與人物簿使用。"""
+    if 人物 := _稱謂索引.get(文字):
+        return {**人物, "原文": 文字, "字元範圍": [起點, 起點 + len(文字)]}
+    return None
+
+
 # 有明確給出方向的詞共用原給予入口。寬泛的取得／使用保留語境候選。
 for 詞 in ("交付", "交給", "傳給", "分給", "寄給", "給予", "送給", "遞交", "遞給"):
     字典[詞].setdefault("數量概念", "給予")
@@ -398,6 +461,14 @@ for 詞, 詞條 in 詞字典.items():
 
 位置詞 = "|".join(map(re.escape, sorted(語境字典["位置"], key=len, reverse=True)))
 人名模式 = "|".join(map(re.escape, sorted(人名詞, key=len, reverse=True)))
+_單人稱謂 = "|".join(
+    re.escape(詞) for 詞 in sorted(_稱謂索引, key=len, reverse=True)
+    if _稱謂索引[詞]["數"] == "單"
+)
+_持有開頭 = "|".join(map(re.escape, 詞條欄位("持有動詞")))
+_單人稱謂首 = re.compile(
+    rf"(?:{_單人稱謂})(?= *(?:{_持有開頭}))" if _單人稱謂 else r"(?!)"
+)
 事件接詞 = re.compile("|".join(
     re.escape(詞) + (r"(?= |$)" if 詞.isascii() else "")
     for 詞, 詞條 in 詞字典.items() if 詞條["詞類"] == "事件連接詞"
@@ -434,6 +505,67 @@ for 詞, 詞條 in 詞字典.items():
 位置標記 = r"'位置（(?:[^'\n（）]+|家（[^'\n（）]+）)）'"
 
 
+# ── 代號＝類別＋變數名（使用者 12-14 09:09「那是變數命名」、09:11、09:12）──
+# 「人集合A」＝類別「人集合」＋變數名「A」。變數名只區分同類的不同對象，沒有語義；
+# 換成 C、D 結果必須不變。類別不寫死：任何類別（人集合、動物集合、文具集合、地點…）都用同一個產生器。
+集合代號 = r"'[^'\s（）=]+集合[A-Z]+'"          # 任一個集合代號，例 '人集合B'、'文具集合A'
+地點代號 = r"'地點[A-Z]+'"
+事件代號 = r"'事件E[0-9]*'"                      # '事件E' 是單句內的「本句事件」，故事層再改成 E1、E2…
+定義行 = re.compile(rf"^(?P<代號>{集合代號}|{地點代號}) = (?P<內容>.+)$")
+
+
+class 代號簿:
+    """一題共用一本：綁定時開新代號，記下每個代號的類別和內容。"""
+
+    def __init__(self):
+        self.類別: dict[str, str] = {}      # 代號 → 類別
+        self.內容: dict[str, str] = {}      # 代號 → 定義內容（成員或位置）
+        self.已用: dict[str, int] = {}      # 類別 → 已開幾個
+
+    def 開新(self, 類別: str, 內容: str = "") -> str:
+        """同類別同內容的對象重用原代號；否則開下一個變數名（A、B…；事件用 E1、E2…）。"""
+        if 內容:
+            for 代號, 舊 in self.內容.items():
+                if 舊 == 內容 and self.類別[代號] == 類別:
+                    return 代號
+        序 = self.已用.get(類別, 0)
+        self.已用[類別] = 序 + 1
+        if 類別 == "事件":
+            變數名 = f"E{序 + 1}"
+        else:
+            變數名 = ""
+            序 += 1
+            while 序:
+                序, 餘 = divmod(序 - 1, 26)
+                變數名 = chr(ord("A") + 餘) + 變數名
+        代號 = f"'{類別}{變數名}'"
+        self.類別[代號] = 類別
+        self.內容[代號] = 內容
+        return 代號
+
+    def 最近(self, 類別尾: str) -> str:
+        """最近開的、類別以 類別尾 結尾的代號（他們 → 最近的人集合）。"""
+        候選 = [代號 for 代號, 類 in self.類別.items() if 類.endswith(類別尾)]
+        return 候選[-1] if 候選 else ""
+
+
+def 集合類別(成員們: list[str]) -> str:
+    """成員共同的類別：名詞字典有具體類（人／動物…）就用；只到「物體」就看大字典的所屬類（文具、玩具…）。"""
+    名詞類 = {名詞字典.get(詞) for 詞 in 成員們}
+    if len(名詞類) == 1 and None not in 名詞類 and 名詞類 != {"物體"}:
+        return next(iter(名詞類))
+    共同 = set.intersection(*(set(所屬類表.get(詞, ())) for 詞 in 成員們))
+    共同 -= {上位表.get(類) for 類 in 共同}          # 水果 和 食物 都有 → 取較具體的 水果
+    if len(共同) == 1:
+        return next(iter(共同))
+    return "物體"
+
+
+def 改代號(文字: str, 舊: str, 新: str) -> str:
+    """把某個代號（連所有引用）整個換名；只換完整代號，不碰其他字。"""
+    return re.sub(rf"(?<![^\s]){re.escape(舊)}(?![^\s])", 新, 文字)
+
+
 def 拆並列(文字: str) -> tuple[list[str], list[str], str]:
     首名 = 集合名詞.match(文字)
     if 首名 is None:
@@ -453,7 +585,7 @@ def 拆並列(文字: str) -> tuple[list[str], list[str], str]:
 
 
 # 暫解：屬於 依事件角色綁定集合 的子集；目前以散步驗收共同行動。
-def 讀並列事件(文字: str) -> str:
+def 讀並列事件(文字: str, *, 簿: 代號簿 | None = None) -> str:
     成員, 接詞, 後文 = 拆並列(文字)
     if not any(詞 in 並列詞 for 詞 in 接詞):
         return ""
@@ -476,7 +608,7 @@ def 讀並列事件(文字: str) -> str:
         類別屬性 = 字典.get(名詞字典[詞], {}).get("類別屬性", {})
         if not 字典[詞].get(需求, 類別屬性.get(需求)):
             raise ValueError("並列成員無法共同行動")
-    集合 = f"'{動作['角色']}集合A'"
+    集合 = (簿 or 代號簿()).開新(f"{動作['角色']}集合", 實體)
     行 = [f"{集合} = {實體}", f"'事件E' '動作' {集合} {動作['讀法']}"]
     if 方式:
         行.append(f"'事件E' {方式}")
@@ -485,7 +617,7 @@ def 讀並列事件(文字: str) -> str:
     return "\n".join([*行, f"'事件E' {證據}"])
 
 
-def 名詞吸附(文字: str, *, 存量語境=False) -> str:
+def 名詞吸附(文字: str, *, 存量語境=False, 簿: 代號簿 | None = None) -> str:
     成員, 接詞, 後文 = 拆並列(文字)
     if len(成員) < 2 or any(字典[詞].get("通稱") for 詞 in 成員):
         return 文字
@@ -508,8 +640,9 @@ def 名詞吸附(文字: str, *, 存量語境=False) -> str:
     if 數量 and (類 != "人" or 數量 != f"'數量（{len(成員)}人）'"):
         raise ValueError("標示人數與集合成員不符")
 
-    集合 = f"'{類}{規則['讀法']}A'"
-    定義 = f"{集合} = " + " ".join(f"'{類}（{詞}）'" for 詞 in 成員)
+    成員文字 = " ".join(f"'{類}（{詞}）'" for 詞 in 成員)
+    集合 = (簿 or 代號簿()).開新(f"{集合類別(成員)}{規則['讀法']}", 成員文字)
+    定義 = f"{集合} = {成員文字}"
     if 數量:
         定義 += f" {數量}"
     後文 = 後文.lstrip()
@@ -518,9 +651,9 @@ def 名詞吸附(文字: str, *, 存量語境=False) -> str:
     return f"{定義}\n{集合} {後文}" if 後文 else 定義
 
 
-def 綁定(文字: str, *, 存量語境=False) -> str:
+def 綁定(文字: str, *, 存量語境=False, 簿: 代號簿 | None = None) -> str:
     原句 = 文字.strip().removesuffix("。")
-    結合 = 名詞吸附(原句, 存量語境=存量語境)
+    結合 = 名詞吸附(原句, 存量語境=存量語境, 簿=簿)
     if 結合 != 原句:
         return 結合
     if match := 人物時段.match(原句):
@@ -528,7 +661,17 @@ def 綁定(文字: str, *, 存量語境=False) -> str:
         return f"'人（{人}）' {語境字典['時段'][時]} {原句[match.end():].lstrip()}"
     if match := 搬物句.fullmatch(原句):
         人, 物, 起, 終 = match.group("施動者", "物體", "起", "終")
+        物們 = [詞 for 詞 in re.split(rf"{並列接}|、", 物) if 詞]
+        if len(物們) >= 2:
+            # 被搬的是一群物：開該類別的集合代號（鉛筆和橡皮擦 → 文具集合A）。
+            if len(set(物們)) != len(物們):
+                raise ValueError("同名成員的身分待確認")
+            成員文字 = " ".join(f"'物體（{詞}）'" for 詞 in 物們)
+            集合 = (簿 or 代號簿()).開新(f"{集合類別(物們)}集合", 成員文字)
+            return f"{集合} = {成員文字}\n'人（{人}）' 把 {集合} 從 {起} 移 到 {終}"
         return f"'人（{人}）' 把 '物體（{物}）' 從 {起} 移 到 {終}"
+    if 存量語境 and (稱謂 := _單人稱謂首.match(原句)):
+        return f"'人（{稱謂[0]}）' {原句[稱謂.end():].lstrip()}"
     if match := re.match(人名模式, 原句):
         return f"'人（{match[0]}）' {原句[match.end():].lstrip()}"
     raise ValueError("句式或位置詞待確認")
@@ -613,14 +756,22 @@ def 位置語境(文字: str) -> str:
         片段[index] = 連線.sub(依連線讀詞, 片段[index], count=1 if 人物連線 else 0)
     return "".join(片段)
 
+def 成員都可行動(定義: str) -> bool:
+    成員 = re.findall(r"'([^'（）\s]+)（([^'\n]+)）'", 定義.partition(" = ")[2])
+    return bool(成員) and all(
+        字典.get(詞, {}).get("可行動", 字典.get(類, {}).get("類別屬性", {}).get("可行動"))
+        for 類, 詞 in 成員
+    )
+
+
 def 組裝事件(文字: str) -> str:
     定義, _, 句 = 文字.rpartition("\n")
     if match := re.fullmatch(
-        r"('人集合A'|'人（[^']+）') (?:(一起) )?(?:('完成式') )?('動作（[^']+）')",
+        rf"({集合代號}|'人（[^']+）') (?:(一起) )?(?:('完成式') )?('動作（[^']+）')",
         句,
     ):
         主體, 一起, 完成式, 動作 = match.groups()
-        if 一起 and 主體 != "'人集合A'":
+        if 一起 and not re.fullmatch(集合代號, 主體):
             raise ValueError("一起缺少人集合")
         行 = [定義] if 定義 else []
         行.append(f"'事件E' '動作' {主體} {動作}")
@@ -628,13 +779,15 @@ def 組裝事件(文字: str) -> str:
             行.append(f"'事件E' {完成式}")
         if 一起:
             行.append(f"'方式' {一起}")
-    elif match := re.fullmatch(
-        r"'人集合A' (?:(一起) )?(?:('完成式') )?'移動' "
+    elif (match := re.fullmatch(
+        rf"({集合代號}) (?:(一起) )?(?:('完成式') )?'移動' "
         r"(?:('方式（[^']+）') )?(?:'到'|'進入') (" + 位置標記 + ")",
         句,
-    ):
-        一起, 完成式, 方式, 終點 = match.groups()
-        行 = [定義, "'事件E' '移動' '人集合A'"]
+    )) and (成員都可行動(定義) or not 定義):
+        # 任一個「成員都能自己走」的集合（人集合、動物集合…）用同一條移動規則。
+        集合, 一起, 完成式, 方式, 終點 = match.groups()
+        行 = [定義] if 定義 else []
+        行.append(f"'事件E' '移動' {集合}")
         if 完成式:
             行.append(f"'事件E' {完成式}")
         行.extend(["'從' '基點位置'", f"'到' {終點}"])
@@ -659,11 +812,12 @@ def 組裝事件(文字: str) -> str:
         if 方式:
             行.append(方式)
     elif match := re.fullmatch(
-        r"('人（[^']+）') 把 ('物體（[^']+）') '從' ('位置（[^']+）') 移 '到' ('位置（[^']+）')",
+        rf"('人（[^']+）') 把 ('物體（[^']+）'|{集合代號}) '從' ('位置（[^']+）') 移 '到' ('位置（[^']+）')",
         句,
     ):
         人, 物, 起, 終 = match.groups()
-        行 = [f"'事件E' '移動' {物}", f"'事件E' 施動者 {人}", f"'從' {起}", f"'到' {終}"]
+        行 = [定義] if 定義 else []
+        行 += [f"'事件E' '移動' {物}", f"'事件E' 施動者 {人}", f"'從' {起}", f"'到' {終}"]
     else:
         raise ValueError("移動事件的角色或位置未填齊")
     return "\n".join([*行, "'時間段' '未知Δt'"])
@@ -676,42 +830,59 @@ def 處理方式(文字: str) -> str:
     )
 
 
-def 展開集合(文字: str) -> str:
-    成員詞 = r"'人（[^'\n]+）'"
+成員標記 = r"'[^'（）\s]+（[^'\n]+）'"             # '人（小明）'、'動物（小狗）'、'物體（鉛筆）'…
+
+
+def 展開集合(定義: str, 代號: str = "") -> str:
+    """任一個集合代號的定義行 → 成員文字。給了 代號 就核對定義是不是它的。"""
     match = re.fullmatch(
-        rf"'人集合A' = (?P<成員>{成員詞}(?: {成員詞})+)(?: '數量（(?P<人數>[0-9]+)人）')?",
-        文字,
+        rf"(?P<代號>{集合代號}) = (?P<成員>{成員標記}(?: {成員標記})+)(?: '數量（(?P<人數>[0-9]+)人）')?",
+        定義,
     )
-    if match is None:
-        raise ValueError("缺少人集合 A 的定義")
-    if match["人數"] is not None and int(match["人數"]) != len(re.findall(成員詞, match["成員"])):
+    if match is None or (代號 and match["代號"] != 代號):
+        raise ValueError(f"缺少{代號 or '集合'}的定義")
+    if match["人數"] is not None and int(match["人數"]) != len(re.findall(成員標記, match["成員"])):
         raise ValueError("標示人數與集合成員不符")
     return match["成員"]
 
 
+def 取定義(行們: list[str]) -> dict[str, str]:
+    """把所有「代號 = 內容」行從 行們 拿出來，回傳 代號 → 定義行。"""
+    定義們 = {}
+    for 行 in list(行們):
+        if match := 定義行.match(行):
+            定義們[match["代號"]] = 行
+            行們.remove(行)
+    return 定義們
+
+
 def 模擬(文字: str) -> str:
+    """一個事件塊 → 每個成員的新位置。主體可以是任一個集合代號或單一實體，事件可以是任一個事件代號。"""
     行們 = 文字.splitlines()
-    if 定義 := next((行 for 行 in 行們 if 行.startswith("'人集合A' = ")), ""):
-        行們.remove(定義)
-    if 動作 := re.fullmatch(r"'事件E' '動作' ('人集合A'|'人（[^']+）') '動作（[^']+）'", 行們[0]):
-        if 動作[1] == "'人集合A'":
-            展開集合(定義)
+    定義們 = 取定義(行們)
+
+    def 成員們(主體: str) -> list[str]:
+        if re.fullmatch(集合代號, 主體):
+            return re.findall(成員標記, 展開集合(定義們.get(主體, ""), 主體))
+        return [主體]
+
+    if 動作 := re.fullmatch(rf"{事件代號} '動作' ({集合代號}|'人（[^']+）') '動作（[^']+）'", 行們[0]):
+        成員們(動作[1])
         return 文字
-    事件 = re.fullmatch(r"'事件E' '移動' ('人集合A'|'(?:人|物體)（[^']+）')", 行們.pop(0))
+    事件 = re.fullmatch(rf"({事件代號}) '移動' ({集合代號}|{成員標記})", 行們.pop(0))
     if 事件 is None:
         raise ValueError("缺少移動事件")
-    主體 = 事件[1]
-    if re.fullmatch(r"'事件E' (?:施動者 '人（[^']+）'|'完成式'(?: '時段（[^']+）')?)", 行們[0]):
+    主體 = 事件[2]
+    if re.fullmatch(rf"{re.escape(事件[1])} (?:施動者 '人（[^']+）'|'完成式'(?: '時段（[^']+）')?)", 行們[0]):
         行們.pop(0)
     起, 終, *其餘 = 行們
-    起點 = re.fullmatch(r"'從' ('基點位置'|'位置（[^']+）')", 起)
-    終點 = re.fullmatch(r"'到' ('位置（[^']+）')", 終)
+    起點 = re.fullmatch(rf"'從' ('基點位置'|'位置（[^']+）'|{地點代號})", 起)
+    終點 = re.fullmatch(rf"'到' ('位置（[^']+）'|{地點代號})", 終)
     if 起點 is None or 終點 is None or 其餘[-1:] != ["'時間段' '未知Δt'"] or any(
         not re.fullmatch(r"'方式' '一起'|'方式（[^']+）'", 行) for 行 in 其餘[:-1]
     ):
         raise ValueError("事件描述還有未處理的文字")
-    成員文字 = 展開集合(定義) if 主體 == "'人集合A'" else 主體
-    成員 = re.findall(r"'(?:人|物體)（[^'\n]+）'", 成員文字)
+    成員 = 成員們(主體)
     return "\n".join(
         [文字, *(f"'基點' {詞} {起點[1]}" for 詞 in 成員),
          *(f"'基點後Δt' {詞} {終點[1]}" for 詞 in 成員)]
@@ -722,11 +893,97 @@ def 查位置(文字: str) -> str:
     狀態, _, 所求 = 文字.strip().rpartition("\n")
     match = re.fullmatch(r"問 ([^\n]+) 在哪裡[？?]?", 所求)
     if match:
+        定義們 = 取定義(狀態.splitlines())
         for 行 in reversed(狀態.splitlines()):
-            結果 = re.fullmatch(r"'基點後Δt' '(?:人|物體)（([^']+)）' (" + 位置標記 + ")", 行)
+            結果 = re.fullmatch(rf"'基點後Δt' '[^'（）\s]+（([^']+)）' ({位置標記}|{地點代號})", 行)
             if 結果 and 結果[1] == match[1]:
-                return 結果[2]
+                位置 = 結果[2]
+                if 位置 in 定義們:                      # 地點代號 → 它定義的位置
+                    位置 = 定義們[位置].partition(" = ")[2]
+                return 位置
     return "'位置未知'"
+
+
+# ── 多句移動：每句照單句流程讀，共用一本代號簿；集合／地點／事件都只是代號 ──
+位置問句 = re.compile(r"(?P<名>[^\s，。？?]+?) *(?:現在)? *在哪裡")
+事件塊開頭 = re.compile(rf"^{事件代號} '(?:移動|動作)' ")
+
+
+def 綁定移動故事(已知句們: list[str], 簿: 代號簿 | None = None) -> str:
+    """多句移動 → 一階文字。兩群人各自移動時，用的是同一條移動規則，只是代號不同。"""
+    簿 = 簿 or 代號簿()
+    定義們: list[str] = []
+    事件行們: list[str] = []
+
+    def 地點(match: re.Match) -> str:
+        代號 = 簿.開新("地點", match[0])
+        if (定義 := f"{代號} = {match[0]}") not in 定義們:
+            定義們.append(定義)
+        return 代號
+
+    for 句 in 已知句們:
+        句 = 句.strip().removesuffix("。").replace(",", "，")
+        猜 = ""
+        if 句.startswith("他們"):
+            代號 = 簿.最近("人集合")
+            if not 代號:
+                raise ValueError("他們指向的人集合待確認")
+            主句 = 動作吸附(f"{代號} {句[len('他們'):].lstrip()}")
+            猜 = f"'猜' '他們' '指向' {代號} '最近提到的人集合'"
+        else:
+            集合句 = 名詞吸附(句, 簿=簿)
+            if 集合句 != 句 and "\n" not in 集合句:
+                raise ValueError("集合句缺少事件")
+            主句 = 動作吸附(集合句 if 集合句 != 句 else 綁定(句, 簿=簿))
+        塊 = 處理方式(組裝事件(位置語境(主句)))
+        事件 = 簿.開新("事件")
+        for 行 in 塊.splitlines():
+            if 定義行.match(行):
+                if 行 not in 定義們:
+                    定義們.append(行)
+                continue
+            行 = 事件E標記.sub(事件, 行)
+            if 行.startswith(("'從' ", "'到' ")):
+                行 = re.sub(位置標記, 地點, 行)
+            事件行們.append(行)
+        if 猜:
+            事件行們.append(猜)
+    return "\n".join([*定義們, *事件行們])
+
+
+def 模擬故事(一階: str) -> str:
+    """一階文字（任何代號名）→ 加上每個成員每一步的位置。同一個 模擬() 跑每個事件塊。"""
+    行們 = 一階.splitlines()
+    定義們 = 取定義(行們)
+    塊們: list[list[str]] = []
+    for 行 in 行們:
+        if 行.startswith("'猜' "):
+            continue
+        if 事件塊開頭.match(行) or not 塊們:
+            塊們.append([])
+        塊們[-1].append(行)
+    現在位置: dict[str, str] = {}
+    輸出 = [一階]
+    for 塊 in 塊們:
+        輸入 = [*定義們.values(), *塊]
+        for 行 in 模擬("\n".join(輸入)).splitlines()[len(輸入):]:
+            if (基點 := re.fullmatch(rf"'基點' ({成員標記}) '基點位置'", 行)) and 基點[1] in 現在位置:
+                行 = f"'基點' {基點[1]} {現在位置[基點[1]]}"     # 前一步走到哪，這一步就從哪出發
+            elif 新位置 := re.fullmatch(rf"'基點後Δt' ({成員標記}) (\S+)", 行):
+                現在位置[新位置[1]] = 新位置[2]
+            輸出.append(行)
+    return "\n".join(輸出)
+
+
+def 讀移動故事(已知句們: list[str], 問句: str) -> str:
+    問 = 位置問句.fullmatch(問句.strip())
+    if 問 is None:
+        raise ValueError("位置問句待確認")
+    狀態 = 模擬故事(綁定移動故事(已知句們))
+    位置 = 查位置(f"{狀態}\n問 {問['名']} 在哪裡")
+    if 位置 == "'位置未知'":
+        raise ValueError("所問對象沒有位置紀錄")
+    return f"{狀態}\n'所求' '位置' '{問['名']}'\n'答案' {位置}"
 
 
 數詞 = re.compile(r"[0-9]+|" + "|".join(數詞字典))
@@ -1053,11 +1310,17 @@ def 接續物品轉移(首事件: str, 附句: str) -> str:
 
 
 def 讀持有人(文字: str) -> tuple[str, str]:
+    # 不認得的名稱＋「N 人／幾人」（甲組有 8 人）：先命名成一個人集合（底線①），
+    # 名稱本身就是它的變數名；量的是這個集合的人數。人名、並列（小明和小華）照舊走綁定。
+    if (人數尾.search(文字) and (具名 := 具名集合.match(文字))
+            and 具名["名"] not in 人名詞 and len(拆並列(具名["名"])[0]) < 2):
+        return 具名["名"], 文字[具名.end():].lstrip()
     綁定文字 = 綁定(文字, 存量語境=True)
     定義, 分隔, 主句 = 綁定文字.partition("\n")
     if 分隔:
-        成員 = re.findall(r"'人（([^']+)）'", 展開集合(定義))
-        return "、".join(sorted(成員)), 主句.removeprefix("'人集合A' ")
+        代號 = 定義.partition(" = ")[0]
+        成員 = re.findall(r"'人（([^']+)）'", 展開集合(定義, 代號))
+        return "、".join(sorted(成員)), 主句.removeprefix(f"{代號} ")
     match = re.fullmatch(r"'人（([^']+)）' (.+)", 綁定文字)
     if match is None:
         raise ValueError("持有人集合待確認")
@@ -1077,6 +1340,8 @@ def 比較文字(人: str, match: re.Match) -> str:
 def 讀物品所求(物品片段: str, 近期事件="") -> str:
     if 物品片段.strip() == "元":
         return "'元' '物體集合（金錢）'"
+    if 物品片段.strip() == "人":                     # 問集合的人數：量的是成員
+        return "'人' '物體集合（成員）'"
     單位 = 單位字典.get(物品片段[:1])
     物名 = 物品片段[1:].strip()
     物品 = 可計數物.get(物名)
@@ -1117,13 +1382,25 @@ def 讀物品所求(物品片段: str, 近期事件="") -> str:
 )
 
 
+人數尾 = re.compile(rf"(?:{數詞.pattern}|幾|多少) *人[？?]?$")
+具名集合 = re.compile(
+    rf"(?P<名>[^\s0-9，,。？?]{{1,6}}?) *(?=(?:{持有時詞})? *(?:{起始持有動詞}|{比較詞}))"
+)
+集合比較句 = re.compile(rf"(現在)? *({比較詞}) *([^\s0-9，,。？?]{{1,6}}?) *({差方向詞}) *(.+)")
+
+
+def 讀比較(述語: str, 文字: str) -> re.Match | None:
+    """比較的參照方：認得的人名；問的是人數時，也接受具名的人集合（乙組）。"""
+    return 比較句.fullmatch(述語) or (人數尾.search(文字) and 集合比較句.fullmatch(述語)) or None
+
+
 未知量模式 = "|".join(map(re.escape, 未知量詞))
 未知量行 = re.compile(rf"'未知數' '初始存量' {人集合標記} '([^']+)' {物體集合標記}")
 
 
 def 讀初始存量(文字: str) -> str:
     人, 述語 = 讀持有人(文字)
-    if 比較 := 比較句.fullmatch(述語):
+    if 比較 := 讀比較(述語, 文字):
         if 比較[1]:
             raise ValueError("起始差量的時間待確認")
         行, 餘文 = _吸數與單位(比較[5], "商品", 允許零=True, 物品用途="存量")
@@ -1156,6 +1433,9 @@ def 讀初始存量(文字: str) -> str:
         金額, _ = _吸數與單位(物品片段, "金額", 允許零=True)
         數量 = 金額[0].replace("'金額（", "'數量（", 1)
         物體 = "'物體（金錢）'"
+    elif re.fullmatch(rf"(?:{數詞.pattern}) *人", 物品片段):   # 甲組有 8 人：集合的成員數
+        數量 = _吸數與單位(物品片段, "集合人數")[0][0]
+        物體 = "'物體（成員）'"
     else:
         行, 餘文 = _吸數與單位(物品片段, "商品", 允許零=True, 物品用途="存量")
         if 餘文.strip():
@@ -1170,7 +1450,7 @@ def 讀初始列(文字: str) -> list[str]:
     try:
         return 讀初始存量(文字).splitlines()
     except ValueError as 原拒因:
-        子句 = re.split(r"[，,]", 文字)
+        子句 = re.split(r"[，,、]", 文字)
         if len(子句) != 2 or not all(part.strip() for part in 子句):
             raise
         try:
@@ -1191,7 +1471,7 @@ def 讀存量所求(文字: str, *, 近期事件="", 初始文字=()) -> str:
         if "、" in 人:
             raise ValueError("起始量的持有人待確認")
         return f"'所求' '未知數' '人集合（{人}）' {讀物品所求(原量[1], 近期事件)}"
-    if 比較 := 比較句.fullmatch(述語):
+    if 比較 := 讀比較(述語, 文字):
         if 近期事件 and not 比較[1]:
             raise ValueError("比較所求的時間待確認")
         問量 = re.fullmatch(r"(?:幾|多少) *(.+)", 比較[5])
@@ -1810,10 +2090,24 @@ def 讀放置實體(原句: str) -> str | None:
     return "\n".join(行)
 
 
-def _既有接力(文字: str, *, 允許省物品=False) -> str:
+def _既有接力(文字: str, *, 允許省物品=False, _首逗號=False) -> str:
     題句 = [句.strip() for 句 in re.split("[。！？?]", 文字.strip()) if 句.strip()]
     if len(題句) == 1 and 文字.rstrip().endswith(("？", "?")):
+        逗號們 = list(re.finditer("[，,]", 題句[0]))
+        已知段, 問段 = (題句[0][:逗號們[-1].start()], 題句[0][逗號們[-1].end():]) if 逗號們 else ("", "")
         題句 = [句.strip() for 句 in re.split("[，,]", 題句[0], maxsplit=1)]
+        if len(逗號們) >= 2 and not _首逗號:
+            # 三段以上（甲組有 8 人，乙組有 5 人，乙組比甲組少幾人？）：先照舊（第一個逗號切），
+            # 讀不出再改成「最後一個逗號前＝已知、後＝問句」。
+            try:
+                return _既有接力(文字, 允許省物品=允許省物品, _首逗號=True)
+            except ValueError as 首逗號拒因:
+                try:
+                    return _既有接力(f"{已知段}。{問段}？", 允許省物品=允許省物品)
+                except ValueError:
+                    raise 首逗號拒因 from None
+    if len(題句) >= 2 and 文字.rstrip().endswith(("？", "?")) and 位置問句.fullmatch(題句[-1]):
+        return 讀移動故事(題句[:-1], 題句[-1])
     if len(題句) >= 2 and 文字.rstrip().endswith(("？", "?")) and (金錢結果 := 金錢比例題(題句)):
         return 金錢結果
     if len(題句) >= 2 and 文字.rstrip().endswith(("？", "?")) and (容器問 := 容器所求句.fullmatch(題句[-1])):
@@ -1930,6 +2224,9 @@ def 略過時間(文字):
 
 
 def 角色姓名(片段):
+    if 人物 := 讀人物稱謂(片段):
+        if 人物["數"] == "單":
+            return 片段
     候選 = 片段.rsplit("的", 1)[-1]
     if 候選 == 片段:
         稱呼, 名字 = 數量詞首("人", 候選)

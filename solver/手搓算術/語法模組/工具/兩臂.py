@@ -766,7 +766,7 @@ def _臂主(a):
                 threading.settrace(追)
                 sys.settrace(追)
             r = 引擎.解(t['文'])
-            o = {'欄': r.get('欄'), '答': None if r.get('答') is None else str(r.get('答')), '路': r.get('路'), '因': None if r.get('欄') == '主' else str(r.get('拒因') or '')[:160], '例外': 例外因(r), '步': [str(x) for x in r.get('步驟') or []][:200], '標記': [str(x) for x in r.get('標記') or []][:50]}
+            o = {'欄': r.get('欄'), '答': None if r.get('答') is None else str(r.get('答')), '路': r.get('路'), '因': None if r.get('欄') == '主' else str(r.get('拒因') or '')[:160], '例外': 例外因(r), '步': [str(x) for x in r.get('步驟') or []][:200], '標記': [str(x) for x in r.get('標記') or []][:50], '各路': {名: {'判': v.get('判'), '答': None if v.get('答') is None else str(v.get('答')), '通報答': None if v.get('通報答') is None else str(v.get('通報答')), '拒因': str(v.get('拒因') or '')[:80]} for 名, v in (r.get('各路') or {}).items() if isinstance(v, dict)}}
         except Exception as ex:
             o = {'欄': '例外', '答': None, '路': None, '因': repr(ex)[:160], '例外': f'例外:最外層:{type(ex).__name__}'}
         finally:

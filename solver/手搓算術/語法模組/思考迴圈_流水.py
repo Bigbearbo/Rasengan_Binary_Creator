@@ -160,7 +160,7 @@ _均門名 = '[a-z][a-z-]*(?: [a-z][a-z-]*){0,2}?'
 _均門接 = '(?:\\s*,\\s*(?:and\\s+)?|\\s+and\\s+)'
 _均門考試 = re.compile(f'(?P<主體>[a-z]+) (?:scored|earned|received|got) (?P<列>.+) in the (?P<範圍>[a-z-]+) exam\\.', re.I)
 _均門具名 = re.compile(f'(?P<量>{_均門量}) (?P<單>[a-z-]+) in (?P<名>{_均門名})', re.I)
-_均門明列 = re.compile(f'(?P<筆數>\\w+) (?:(?P<限定>[a-z-]+) )?(?P<成員>[a-z-]+) (?:have|had|hold|held|contain|contained|weigh|weighed) (?P<列>{_均門量}(?:{_均門接}{_均門量})+) (?P<單>[a-z-]+)(?:,? respectively)?\\.', re.I)
+_均門明列 = re.compile(f'(?P<筆數>\\w+) (?:(?P<限定>[a-z-]+) )?(?P<成員>[a-z-]+) (?P<動>have|had|hold|held|contain|contained|weigh|weighed) (?P<列>{_均門量}(?:{_均門接}{_均門量})+) (?P<單>[a-z-]+)(?:,? respectively)?\\.', re.I)
 
 def 平均門檻計數(本, 目):
     from operator import eq, ge, gt, le, lt
@@ -181,7 +181,14 @@ def 平均門檻計數(本, 目):
             return None
         if (m['限定'] or '').lower() in {'other', 'additional', 'remaining', 'more'}:
             return None
+        本是重量 = m['動'].lower().startswith('weigh')
+        問動 = 目['動'].lower()
+        if 本是重量 and 問動 in {'hold', 'contain'} or (not 本是重量 and 問動.startswith('weigh')):
+            return None
         單 = m['單']
+        量義 = (目.get('量義') or '').lower()
+        if 量義 in {'weight', 'length'} and (not _條均正單(單, 量義)):
+            return None
         if 目.get('單位') and _單一(單) != _單一(目['單位']):
             return None
         值們 = re.split(_均門接, m['列'], flags=re.I)
@@ -319,6 +326,69 @@ _時單 = {'second': F(1, 60), 'minute': F(1), 'min': F(1), 'hour': F(60), 'hr':
 def _時(u):
     u = (u or '').lower().rstrip('s')
     return _時單.get(u)
+_加權段量 = '(?:\\d+(?:\\.\\d+)?|[a-z]+)'
+_加權段名 = '[a-z-]+'
+_加權狀態 = 'in use|occupied|open|active|running|available|empty'
+_加權擴時 = f'{_加權段量} [a-z]+'
+_加權問 = re.compile(f'(?:(?:over|during) (?:the (?:full |entire |whole )?|all )(?P<前範圍>{_加權擴時}), )?what (?:was|is) the (?:time-weighted )?(?:average|mean) number of (?P<對象>{_加權段名}) (?P<狀態>{_加權狀態})(?: (?:over|during) (?:the (?:full |entire |whole )?|all )(?P<後範圍>{_加權擴時}))?\\?', re.I)
+_加權容量 = re.compile(f'(?:the|a|an) [a-z-]+(?: [a-z-]+){{0,3}}? (?:has|had) (?P<量>{_加權段量}) (?P<對象>{_加權段名})\\.', re.I)
+_加權窗 = re.compile(f'(?:during|over) (?:a|an|the) (?P<長>{_加權段量})-(?P<時>[a-z]+) (?:check|observation|period|run|session|shift|trial), ', re.I)
+_加權段 = re.compile(f'(?:exactly |only )?(?P<量>{_加權段量})(?: (?P<對象>{_加權段名}))? (?:(?:is|are|was|were) (?P<狀態>{_加權狀態}) )?for (?:each of )?the (?P<次>first|next) (?:(?P<長>{_加權段量}) )?(?P<時>[a-z]+)', re.I)
+_加權分段 = re.compile('\\s*,\\s*(?:(?:and|while)\\s+)?|\\s+(?:and|while)\\s+', re.I)
+
+def _加權分鐘(長, 時):
+    if 長 is None and 時.lower().endswith('s'):
+        return None
+    單 = _時(時)
+    量 = _值(長 or '1')
+    return 量 * 單 if 單 and 量 is not None and (量 > 0) else None
+
+def 時段加權平均(q):
+    if not _開('思考迴圈_時段加權平均') or 引擎請求開關.指定('降解重跑_中'):
+        return None
+    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    if len(句們) not in (2, 3):
+        return None
+    m = _加權問.fullmatch(句們[-1])
+    if not m:
+        return None
+    對象, 狀態 = (_單一(m['對象']), m['狀態'].lower())
+    範圍 = [_加權分鐘(*m[k].split()) for k in ('前範圍', '後範圍') if m[k]]
+    容量 = None
+    if len(句們) == 3:
+        容 = _加權容量.fullmatch(句們[0])
+        if not 容 or _單一(容['對象']) != 對象:
+            return None
+        容量 = _值(容['量'])
+        if 容量 is None or 容量 < 0 or 容量.denominator != 1:
+            return None
+    本 = 句們[-2].removesuffix('.')
+    if (窗 := _加權窗.match(本)):
+        範圍.append(_加權分鐘(窗['長'], 窗['時']))
+        本 = 本[窗.end():]
+    if not 範圍 or not all(範圍):
+        return None
+    段們 = [_加權段.fullmatch(t) for t in _加權分段.split(本)]
+    if len(段們) < 2 or not all(段們):
+        return None
+    if 段們[0]['次'].lower() != 'first' or any((t['次'].lower() != 'next' for t in 段們[1:])):
+        return None
+    首狀態 = 段們[0]['狀態']
+    if not 首狀態 or (容量 is None and 段們[0]['對象'] is None):
+        return None
+    if any(((t['狀態'] or 首狀態).lower() != 狀態 or (t['對象'] and _單一(t['對象']) != 對象) for t in 段們)):
+        return None
+    值時 = [(_值(t['量']), _加權分鐘(t['長'], t['時'])) for t in 段們]
+    if any((v is None or v < 0 or v.denominator != 1 or (not t) or (容量 is not None and v > 容量) for v, t in 值時)):
+        return None
+    長 = sum((t for _, t in 值時))
+    if any((t != 長 for t in 範圍)):
+        return None
+    合 = sum((v * t for v, t in 值時))
+    步 = [f'{段.group(0)}: {_數字串(v)} × {_數字串(t)} minutes = {_數字串(v * t)} {對象}-minutes.' for 段, (v, t) in zip(段們, 值時)]
+    答 = 合 / 長
+    步.append(f'Time-weighted average = {_數字串(合)} {對象}-minutes ÷ {_數字串(長)} minutes = {_數字串(答)}.')
+    return {'答': 答, '步': 步, '工具': ['時長換算', '時段乘積', '合計', '加權平均']}
 
 def 時長(q):
     if not _開('思考迴圈_時長'):
@@ -513,9 +583,98 @@ def 速率(q):
     v = 距[0][2] / t
     步 = [f'{_數字串(距[0][2])} {u} in {段們[0].group(0)}' + (f' (= {_數字串(t)} {問時}s)' if t != F(段們[0].group('n')) else '') + f': {_數字串(距[0][2])} ÷ {_數字串(t)} = {_數字串(v)} {u} per {問時}.']
     return {'答': v, '步': 步, '工具': ['率乘·求率（速率＝距離÷時間）']}
+_讀數問頭 = '(?:what (?:was|is)|find|calculate) the (?:average|mean)'
+_讀數列問 = re.compile(f'{_讀數問頭} of (?:those|the) (?P<數>{_加權段量}) (?:readings|observations)[?.]', re.I)
+_讀數觀測者 = re.compile('(?:an?|the) [a-z-]+(?: [a-z-]+){0,2}? (?:counts|counted|records|recorded|reports|reported) ', re.I)
+_讀數定點 = re.compile(f'(?P<值>{_加權段量})(?: (?P<對象>[a-z-]+))? (?P<狀態>{_加權狀態}) at the end of (?:the (?P<序>[a-z]+)(?: (?P<時>[a-z]+))?|(?P<單>[a-z]+) (?P<次>\\d+))', re.I)
+_讀數物 = '[a-z-]+(?: [a-z-]+)?'
+_讀數群 = re.compile(f'(?P<數>{_加權段量}) (?P<群>[a-z-]+) used (?:a|an|the) (?P<物>{_讀數物}) in turn\\.', re.I)
+_讀數時間 = re.compile(f'the (?P<序>[a-z]+) spent (?P<值>{_加權段量})(?: (?P<時>[a-z]+))?(?: at the (?P<物>{_讀數物}))?', re.I)
+_讀數時間問 = re.compile(f'{_讀數問頭} time each (?P<群>[a-z-]+) spent using the (?P<物>{_讀數物}), in (?P<時>[a-z]+)[?.]', re.I)
+_讀數接 = re.compile('\\s*,\\s*(?:(?:and|whereas|while)\\s+)?|\\s+(?:and|whereas|while)\\s+', re.I)
+
+def _讀數定點列(本, 筆數):
+    from 數字前處理 import _序數
+    窗 = _加權窗.match(本)
+    範圍 = _加權分鐘(窗['長'], 窗['時']) if 窗 else None
+    if 窗 and (not 範圍):
+        return None
+    本 = 本[窗.end():] if 窗 else 本
+    主 = _讀數觀測者.match(本)
+    if not 主:
+        return None
+    段們 = [_讀數定點.fullmatch(t) for t in _讀數接.split(本[主.end():])]
+    if 筆數 is None or len(段們) < 2 or len(段們) != 筆數 or (not all(段們)):
+        return None
+    首 = 段們[0]
+    首時, 首群 = (首['時'] or 首['單'], 首['對象'])
+    if not 首時 or not 首群:
+        return None
+    明示時 = [_時(t['時'] or t['單']) for t in 段們 if t['時'] or t['單']]
+    if len(明示時) < len(段們) and len(set(明示時)) != 1:
+        return None
+    觀測 = []
+    for t in 段們:
+        群 = t['對象'] or 首群
+        if _單一(群) != _單一(首群) or t['狀態'].lower() != 首['狀態'].lower():
+            return None
+        時單 = t['時'] or t['單'] or 首時
+        次 = int(t['次']) if t['次'] else _序數.get(t['序'].lower())
+        點 = _加權分鐘(str(次), 時單) if 次 else None
+        值 = _值(t['值'])
+        if not 點 or (範圍 and 點 > 範圍) or 值 is None or (值 < 0) or (值.denominator != 1):
+            return None
+        觀測.append((點, t.group(0), 值))
+    if len({點 for 點, _, _ in 觀測}) != len(觀測):
+        return None
+    return ([(原句, 值) for _, 原句, 值 in 觀測], 首群)
+
+def _讀數時長列(群句, 本, 問):
+    from 數字前處理 import _序數
+    源 = _讀數群.fullmatch(群句)
+    問時 = _時(問['時'])
+    if not 源 or not 問時 or _單一(源['群']) != _單一(問['群']) or (源['物'].lower() != 問['物'].lower()):
+        return None
+    段們 = [_讀數時間.fullmatch(t) for t in _讀數接.split(本)]
+    if len(段們) < 2 or _值(源['數']) != len(段們) or (not all(段們)):
+        return None
+    首時 = 段們[0]['時']
+    if not 首時:
+        return None
+    明示時 = [_時(t['時']) for t in 段們 if t['時']]
+    if len(明示時) < len(段們) and len(set(明示時)) != 1:
+        return None
+    觀測 = []
+    for i, t in enumerate(段們, 1):
+        if _序數.get(t['序'].lower()) != i or (t['物'] and t['物'].lower() != 源['物'].lower()):
+            return None
+        時單 = _時(t['時'] or 首時)
+        值 = _值(t['值'])
+        if not 時單 or 值 is None or 值 < 0:
+            return None
+        觀測.append((t.group(0), 值 * 時單 / 問時))
+    return (觀測, 問['時'].lower())
+
+def 讀數平均(q):
+    if not _開('思考迴圈_讀數平均') or 引擎請求開關.指定('降解重跑_中'):
+        return None
+    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    收 = None
+    if len(句們) == 2 and (目 := _讀數列問.fullmatch(句們[-1])):
+        收 = _讀數定點列(句們[0].removesuffix('.'), _值(目['數']))
+    elif len(句們) == 3 and (目 := _讀數時間問.fullmatch(句們[-1])):
+        收 = _讀數時長列(句們[0], 句們[1].removesuffix('.'), 目)
+    if not 收:
+        return None
+    觀測, 單 = 收
+    合 = sum((v for _, v in 觀測))
+    答 = 合 / len(觀測)
+    步 = [f'{原句}: {_數字串(v)} {單}.' for 原句, v in 觀測]
+    步.append(f'Mean of the {len(觀測)} readings = {_數字串(合)} ÷ {len(觀測)} = {_數字串(答)} {單}.')
+    return {'答': 答, '步': 步, '工具': ['樣本量', '合計', '平均']}
 
 def 求(q):
-    for f in (混單位問, 時長, 均列, 分剩, 單價, 速率):
+    for f in (混單位問, 讀數平均, 時段加權平均, 時長, 均列, 分剩, 單價, 速率):
         try:
             x = f(q)
         except Exception:

@@ -1317,8 +1317,150 @@ def 倒推起點(q):
     步.append(f'Working backward: start = end + what went out − what came in = {_串(末[0])}' + ''.join((f' + {_串(a)}' for a in 出)) + ''.join((f' − {_串(a)}' for a in 入)) + f' = {_串(v)}.')
     return {'答': v, '步': 步, '工具': ['時序帳倒推（起＝末＋出－入）', '倍事（k × 前一筆）']}
 
+def _讀回(題, 期, 記):
+    import 思考迴圈 as T
+    得 = T.讀回_英文讀解(題)
+    判 = '一致' if 得 is not None and F(得) == F(期) else '未讀回' if 得 is None else '不一致'
+    記.append({'讀回題': 題, '期': _串(期), '得': None if 得 is None else _串(得), '判': 判})
+    return 判 == '一致'
+
+def _複名(w):
+    return w if w.endswith('s') else w[:-1] + 'ies' if w.endswith('y') and w[-2:-1] not in 'aeiou' else w + 's'
+
+def 兩類合計(q):
+    if not _開('思考迴圈_兩類合計'):
+        return None
+    import 吸附 as _吸
+    r = _吸.讀(q)
+    關們 = r.get('關係') or []
+    if not 關們 or not 關們[-1].get('問'):
+        return None
+    問 = 關們[-1]['槽']
+    陳 = [k for k in 關們[:-1] if isinstance(k['槽'].get('量'), (int, F))]
+    每們 = [k for k in 陳 if k['概念'] == '每份']
+    if len(每們) != 2 or 每們[0]['槽']['物'] != 每們[1]['槽']['物'] or 每們[0]['槽']['類'] == 每們[1]['槽']['類']:
+        return None
+    P = 每們[0]['槽']['物']
+    A, B = (每們[0]['槽']['類'], 每們[1]['槽']['類'])
+    a, b = (F(每們[0]['槽']['量']), F(每們[1]['槽']['量']))
+    其他 = [k for k in 陳 if k not in 每們]
+    合們 = [k for k in 其他 if k['槽'].get('物') == P]
+    總們 = [k for k in 其他 if k['槽'].get('物') not in (P, None)]
+    if len(合們) != 1 or len(總們) != 1 or len(陳) != 4:
+        return None
+    句們 = r.get('句們') or []
+    總 = 總們[0]
+    C = 總['槽']['物']
+    try:
+        總句 = 句們[int(str(總.get('來源', '句-1'))[1:])].lower()
+    except (ValueError, IndexError):
+        return None
+    並列 = f'\\b(?:{re.escape(_複名(A))}|{re.escape(A)})\\s+(?:and|or)\\s+(?:{re.escape(_複名(B))}|{re.escape(B)})\\b|\\b(?:{re.escape(_複名(B))}|{re.escape(B)})\\s+(?:and|or)\\s+(?:{re.escape(_複名(A))}|{re.escape(A)})\\b'
+    if C in (A, B):
+        if not re.search(並列, 總句):
+            return None
+    else:
+        證 = [總句] + [s.lower() for s in 句們[:-1] if not re.search('\\d', s)]
+        if not any((re.search(並列, s) for s in 證)):
+            return None
+    if 問.get('物') not in (A, B):
+        return None
+    N, T = (F(總['槽']['量']), F(合們[0]['槽']['量']))
+    xy = _解二(N, a, b, T)
+    if not xy:
+        return None
+    x, y = xy
+    讀回 = []
+    if not (_讀回(f'There are {_串(x)} {_複名(A)}. Each {A} has {_串(a)} {_複名(P)}. How many {_複名(P)} are there?', a * x, 讀回) and _讀回(f'There are {_串(y)} {_複名(B)}. Each {B} has {_串(b)} {_複名(P)}. How many {_複名(P)} are there?', b * y, 讀回)):
+        return None
+    v = x if 問['物'] == A else y
+    步 = [f'There are {_串(N)} {_複名(C)} in all, each one is a {A} or a {B}; each {A} has {_串(a)} {_複名(P)} and each {B} has {_串(b)} {_複名(P)}.', f'If all {_串(N)} were {_複名(B)}, there would be {_串(N)} × {_串(b)} = {_串(N * b)} {_複名(P)}.', f'The other {_串(T)} − {_串(N * b)} = {_串(T - N * b)} {_複名(P)} come from {_複名(A)}, each {A} has {_串(a - b)} more: {_串(T - N * b)} ÷ {_串(a - b)} = {_串(x)} {_複名(A)}.' if a != b else '', f'{_複名(B).capitalize()}: {_串(N)} − {_串(x)} = {_串(y)}.', f'Check: {_串(x)} × {_串(a)} + {_串(y)} × {_串(b)} = {_串(a * x + b * y)} {_複名(P)}.']
+    return {'答': v, '步': [s for s in 步 if s], '工具': ['吸附事實（總數＋每份＋合計）', '設未知數聯立（全當一種再補差）', '讀回驗算'], '讀回': 讀回}
+_均問 = re.compile('\\baverage\\s+(?:speed|rate|velocity|pace)\\b', re.I)
+
+def 平均速率(q):
+    if not _開('思考迴圈_平均速率'):
+        return None
+    本, 問 = _切(q)
+    if not 問 or not _均問.search(問):
+        return None
+    import 思考迴圈 as T
+    b = T.讀格(q)
+    if b.未讀:
+        return None
+
+    def _位(z):
+        try:
+            return float(z)
+        except (TypeError, ValueError):
+            return 1000000000.0
+
+    def _種(u):
+        return '率' if '/' in u else '時' if u.rstrip('s') in ('hour', 'minute', 'second', 'day') else '距'
+    段, 目前 = ({}, [])
+    for (主, 單, 位), c in sorted(b.格.items(), key=lambda kv: _位(kv[0][2])):
+        if not 單 or (目前 and _種(目前[0][0]) == _種(單)):
+            return None
+        目前.append((單, F(c['值'])))
+        if len(目前) == 2:
+            段[len(段)] = 目前
+            目前 = []
+    if 目前 or len(段) < 2:
+        return None
+    距單 = 時單 = None
+    總距, 總時, 讀回, 步 = (F(0), F(0), [], [])
+    for 位 in sorted(段, key=lambda z: (isinstance(z, str), z)):
+        距 = [v for u, v in 段[位] if u and '/' not in u and (u.rstrip('s') not in ('hour', 'minute', 'second', 'day'))]
+        時 = [(u.rstrip('s'), v) for u, v in 段[位] if u and '/' not in u and (u.rstrip('s') in ('hour', 'minute', 'second', 'day'))]
+        率 = [(u, v) for u, v in 段[位] if u and '/' in u]
+        單們 = [u for u, _ in 段[位] if u and '/' not in u and (u.rstrip('s') not in ('hour', 'minute', 'second', 'day'))]
+        if len(段[位]) != 2 or len(距) > 1 or len(時) > 1 or (len(率) > 1):
+            return None
+        if 率:
+            u1, u2 = 率[0][0].split('/', 1)
+            if 距單 and u1 != 距單 or (時單 and u2 != 時單):
+                return None
+            距單, 時單 = (u1, u2)
+        if 單們:
+            if 距單 and 單們[0] != 距單:
+                return None
+            距單 = 單們[0]
+        if 時:
+            if 時單 and 時[0][0] != 時單:
+                return None
+            時單 = 時[0][0]
+        if 距 and 率:
+            d, t = (距[0], 距[0] / 率[0][1])
+            if not _讀回(f'A traveler goes {_串(d)} {_複名(距單)} at {_串(率[0][1])} {_複名(距單)} per {時單}. How many {_複名(時單)} does the traveler travel?', t, 讀回):
+                return None
+            步.append(f'{_串(d)} {_複名(距單)} at {_串(率[0][1])} {_複名(距單)} per {時單} takes {_串(d)} ÷ {_串(率[0][1])} = {_串(t)} {_複名(時單)}.')
+        elif 距 and 時:
+            d, t = (距[0], 時[0][1])
+            步.append(f'{_串(d)} {_複名(距單)} in {_串(t)} {_複名(時單)}.')
+        elif 率 and 時:
+            t, d = (時[0][1], 率[0][1] * 時[0][1])
+            if not _讀回(f'A traveler goes at {_串(率[0][1])} {_複名(距單)} per {時單} for {_串(t)} {_複名(時單)}. How many {_複名(距單)} does the traveler travel?', d, 讀回):
+                return None
+            步.append(f'{_串(率[0][1])} {_複名(距單)} per {時單} for {_串(t)} {_複名(時單)} covers {_串(率[0][1])} × {_串(t)} = {_串(d)} {_複名(距單)}.')
+        else:
+            return None
+        if t <= 0:
+            return None
+        總距 += d
+        總時 += t
+    if not 距單 or not 時單:
+        return None
+    m = re.search('\\bin\\s+([a-z]+)\\s+per\\s+([a-z]+)', 問, re.I)
+    if m and (_幹(m.group(1)) != _幹(距單) or _幹(m.group(2)) != _幹(時單)):
+        return None
+    v = 總距 / 總時
+    if not _有限(v):
+        return None
+    步 += [f'Total distance {_串(總距)} {_複名(距單)}, total time {_串(總時)} {_複名(時單)}.', f'Average speed = total distance ÷ total time = {_串(總距)} ÷ {_串(總時)} = {_串(v)} {_複名(距單)} per {時單} (not the average of the speeds).']
+    return {'答': v, '步': 步, '工具': ['每段時間＝距離÷速率', '合計', '平均速率＝總距離÷總時間', '讀回驗算'], '讀回': 讀回}
+
 def 求(q):
-    for f in (比例分配, 相對速率, 二元一次, 平均反推, 周長求邊, 進出水, 百分鏈, 工作率, 每件期率, 面積扣除, 面積單價, 乘法鏈, 鏈扣, 周長扣口, 移轉差, 倒推起點):
+    for f in (比例分配, 相對速率, 二元一次, 兩類合計, 平均速率, 平均反推, 周長求邊, 進出水, 百分鏈, 工作率, 每件期率, 面積扣除, 面積單價, 乘法鏈, 鏈扣, 周長扣口, 移轉差, 倒推起點):
         try:
             x = f(q)
         except Exception:
