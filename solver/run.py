@@ -95,8 +95,35 @@ def _num(v):
         return str(v)
 
 
+CONSERVATION = ("［事件守恆］", "［所求守恆］", "［多所求交付檢查］")
+
+
+def _route_answers(r):
+    """Every solving route's own result (engine field 各路), even when it was not the one used:
+    {route: {"status": "answer"|"refuse"|..., "answer": str|None, "reported_answer": str|None, "refusal": str}}."""
+    out = {}
+    for name, x in (r.get("各路") or {}).items():
+        if not isinstance(x, dict):
+            continue
+        status = {"答": "answer", "拒": "refuse", "讓位": "gave_way", "關": "off"}.get(str(x.get("判")), str(x.get("判")))
+        out[str(name)] = {
+            "status": status,
+            "answer": _num(x["答"]) if x.get("答") is not None else None,
+            "reported_answer": _num(x["通報答"]) if x.get("通報答") is not None else None,
+            "refusal": str(x.get("拒因") or "")[:300],
+        }
+    return out
+
+
 def solve_one(q):
-    """One problem -> dict: answer / refusal / route / extra / triggers / sentences / ledger / thinking / steps / notices."""
+    """One problem -> dict: answer / refusal / route / extra / triggers / sentences / ledger / thinking / steps / notices,
+    plus (GPT code review 12-14: show what the solver knows even when it does not commit to a main answer; the judging logic is unchanged):
+      main_answer          the committed answer (same as answer; None when refused or only reported)
+      reported_answer      the answer kept in the notice column (欄=通報): computed, but not trusted enough for the main answer
+      route_answers        every route's own answer / refusal (engine field 各路), see _route_answers
+      asked_items          what the question asks, in order; with the paired answer when several are asked and all answered
+      unread_clauses       sentences the reader could not read (❌ lines)
+      conservation_checks  event / asked-quantity conservation and multi-ask delivery checks that fired (steps tagged ［事件守恆］ etc.)"""
     q = (q or "").strip()
     t0 = time.time()
     try:
@@ -134,9 +161,24 @@ def solve_one(q):
     if not ledger:      # refused / answered by another route: show what the English reader did write into its ledger
         ledger = [str(s) for s in (e.get("過程") or []) if LEDGER.search(str(s))]
     tables = _fact_tables(q)
+    reported = r.get("欄") == "通報" and r.get("答") is not None
+    asked = r.get("所求對應")
+    if not asked:
+        try:
+            import 多所求 as _M
+            asked = [{"所求": s, "名": _M.所求名(s)} for s in _M.所求們(q)]
+        except Exception:       # noqa: BLE001  (older bundled solver without 多所求)
+            asked = []
+    asked = [{"asked": a.get("所求"), "name": a.get("名"), **({"answer": a["答"]} if "答" in a else {})} for a in asked]
     return {
         "answered": answered,
         "answer": _num(r["答"]) if answered else None,
+        "main_answer": _num(r["答"]) if answered else None,
+        "reported_answer": _num(r["答"]) if reported else None,
+        "route_answers": _route_answers(r),
+        "asked_items": asked,
+        "unread_clauses": [s[:400] for mark, s in marked if mark == "❌"],
+        "conservation_checks": [s for s in steps if s.startswith(CONSERVATION) or "帳守恆" in s],
         "route": r.get("路"),
         "refusal": None if answered else str(e.get("拒因") or r.get("拒因") or "refused"),
         "extra": r.get("額外"),
