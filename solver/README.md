@@ -1,7 +1,7 @@
 # solver/ — Speaking Python solver (English main line + early Chinese reader)
 
 Updated: 2026-12-16 (auto-synced every 12 h by `GitHub同步.py`; first sync 2026-12-14)
-Version: development repo HEAD `f15e9303ed3b220a5e1693dff07744cff2e3408f` (also in `FROZEN_COMMIT.txt`).
+Version: development repo HEAD `2add4e3e0ab68d8aeb58355656d5808695181da0` (also in `FROZEN_COMMIT.txt`).
 Previous snapshot (v1.0, 2026-12-05): tag `archive/solver-v1.0-20261205`.
 
 Same package as the Hugging Face Space *speaking-python*: rule-based Python, no LLM / API calls.
@@ -36,3 +36,4 @@ When it cannot read a sentence it refuses with the reason; it does not fall back
 - `團隊參數.py` + `團隊參數_公開.json` parameter shim · `app.py` the Space UI (on the Space it sits one level above `solver/`)
 - `CORRECTIONS.md` the temporary-correction format used by the Space
 - `RAW索引.md` raw.githubusercontent.com links to every code / data file (entry points first)
+- `更新說明.md` changelog: what changed per commit batch, with one small example each, plus progress numbers

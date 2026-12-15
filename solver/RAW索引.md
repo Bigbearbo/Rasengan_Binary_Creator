@@ -1,10 +1,11 @@
 # RAW 索引（solver/ 的 raw 連結，給 GPT 等直接讀）
 
-版本：開發倉 HEAD `f15e9303ed3b220a5e1693dff07744cff2e3408f`；產生：2026-12-16 07:49（GitHub同步.py 每 12 小時同步時重產）
+版本：開發倉 HEAD `2add4e3e0ab68d8aeb58355656d5808695181da0`；產生：2026-12-16 07:55（GitHub同步.py 每 12 小時同步時重產）
 
 ## 入口
 
 - README.md：https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/README.md
+- 更新說明.md：https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%9B%B4%E6%96%B0%E8%AA%AA%E6%98%8E.md
 - run.py：https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/run.py
 - run_auto.py：https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/run_auto.py
 - app.py：https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/app.py
@@ -22,6 +23,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/run_auto.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E5%9C%98%E9%9A%8A%E5%8F%83%E6%95%B8.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E5%9C%98%E9%9A%8A%E5%8F%83%E6%95%B8_%E5%85%AC%E9%96%8B.json
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%9B%B4%E6%96%B0%E8%AA%AA%E6%98%8E.md
 
 ## solver/中文/
 
