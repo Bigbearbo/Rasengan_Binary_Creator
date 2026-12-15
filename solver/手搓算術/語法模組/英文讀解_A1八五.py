@@ -116,6 +116,11 @@ def 解(q, 讀):
     if 中 or not 開():
         return None
     try:
+        if __import__('英文樣板_使用者規則一')._替人買己物(q.lower()):
+            return None
+    except Exception:
+        pass
+    try:
         t = 改寫(q)
     except Exception:
         return None

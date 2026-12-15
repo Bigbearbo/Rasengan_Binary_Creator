@@ -967,6 +967,8 @@ def _寫(T, s):
             o, on = T.物(g['物'] or T.末物 or '')
             持 = T.持.get(on, [])
             方 = '-' if re.search('\\b(?:away|off|out|home)\\b', s.lower()) or (被動 and 動原 in ('eat', 'sell', 'lose', 'take', 'remove', 'break', 'steal', 'use', 'throw', 'destroy', 'pop', 'burn', 'spill', 'drink', 'donate', 'discard', 'waste', 'kill')) else '+' if 'more' in g['修'] else Z._方向(動原)
+            if os.environ.get('造表2_被動送回', '1') not in ('0', 'false', 'False') and re.search('\\b' + re.escape(動字.split()[-1]) + ' back\\b', s.lower()) and (動原 not in ('pay',)):
+                方 = '+'
             if len(持) != 1 or 方 not in ('+', '-'):
                 raise Z.放棄('數量當主詞的事件：持有者或方向不明')
             移 = '移動' if any((val == (持[0], '位置') for val in T.名.values())) else '移轉'
@@ -1554,6 +1556,8 @@ def _寫(T, s):
             raise Z.放棄('事件的主體不是持有者，而且有好幾個持有者')
         if 方 == '+' and 對 and g.get('源') and (not re.search("'s?$|s'$", str(g.get('源')).strip())) and any((val == (對, '人') for val in T.名.values())) and (not any((對 in hs_ for k_, hs_ in T.持.items() if k_.split()[-1:] == on.split()[-1:]))):
             對 = None
+        if 動原 in ('take', 'grab') and 方 == '+' and (not 對) and (not g.get('源')) and (主體 == e) and (e in 持) and (os.environ.get('樹_拿自己的讓位', '1') != '0'):
+            raise Z.放棄('拿走沒寫從哪、拿的人自己就有：是自己帳內移動，不是外來得到')
         移 = '移動' if any((val == (主體, '位置') or (對 and val == (對, '位置')) for val in T.名.values())) else '移轉'
         _細 = '·買' if 動原 in _買動 else '·收到／撿到' if 動原 in ('receive', 'win', 'find', 'collect', 'pick', 'catch', 'earn', 'gather', 'take', 'borrow', 'inherit') else '·做出來' if 動原 in ('make', 'bake', 'build', 'produce', 'grow', 'plant', 'write', 'draw', 'cook', 'create', 'sew', 'knit', 'paint', 'print', 'lay') else '·加進去' if 動原 in ('add', 'put', 'place', 'pour', 'bring', 'join', 'arrive', 'enter', 'come', 'board') else '·其他動詞'
         if 動原 in _買動 and 方 == '+' and (not g.get('受')) and (not g.get('源')):

@@ -267,7 +267,11 @@ def 讀格(q):
         切[-1] = 切[-1].rstrip(' .!') + '?'
     for s in 切:
         m = re.match('(?P<c>.+?),\\s*(?P<q>(?:how|what|which|who|when|at what|in how|calculate|find|determine|compute|work out|figure out)\\b.*\\?)\\s*$', s, re.I) if s.rstrip().endswith('?') else None
-        if m:
+        mh = re.match('\\s*(?P<q>(?:how|what)\\b[^?]*?)\\s*,?\\s+if\\s+(?P<c>[^?]*\\d[^?]*)\\?\\s*$', s, re.I) if s.rstrip().endswith('?') and _四開('思考迴圈_問後條件') else None
+        if mh:
+            條們 = [x.strip() for x in re.split(',?\\s+and\\s+(?=[A-Z][a-z]+\\s)|,\\s*(?=[A-Z][a-z]+\\s)', mh['c']) if x.strip()]
+            句們 += [x[0].upper() + x[1:].rstrip(' ,') + '.' for x in 條們] + [mh['q'][0].upper() + mh['q'][1:].rstrip(' ,') + '?']
+        elif m:
             句們 += [re.sub('^(?:If|When|Since|Given that|Assuming)\\s+', '', m['c']) + '.', m['q'][0].upper() + m['q'][1:]]
         elif os.environ.get('讀英文十五假設相等', '1') != '0' and (not s.rstrip().endswith('?')) and (re.match('\\s*(?:If|Suppose|Supposing)\\b[^.?!]*\\b(?:will|would|could)\\b', s) or re.search('\\b(?:would|will)\\b[^.?!]*\\bif\\b', s)):
             b.未讀.append((0, s.strip()))
@@ -285,6 +289,10 @@ def 讀格(q):
         句0 = re.sub('(\\$\\d[\\d,]*(?:\\.\\d+)?)\\s+dollars?\\b', '\\1', 句0)
         名 = _名們(句0)
         主 = 名[0][1] if 名 and len({w for _, w in 名}) == 1 else '*' if 名 else None
+        if 主 == '*' and (not 問) and _四開('思考迴圈_句首主詞'):
+            首 = re.match('\\s*(?:(?:Then|Later|Next|Finally|After that|First|Today|Yesterday),?\\s+)?([A-Z][a-z]+)\\b', 句0)
+            if 首 and 首.group(1) == 名[0][1] and all((re.search('\\b(?:to|from|for|with|gives?|gave|hands?|handed|pass(?:es)?|passed|sends?|sent|lends?|lent|shares? with|shared with)\\s+(?:(?:his|her|their) (?:friend|brother|sister|cousin|neighbor|classmate) )?$', 句0[:起], re.I) for 起, w in 名[1:] if w != 名[0][1])):
+                主 = 名[0][1]
         if 主 is None:
             if _四開('思考迴圈_兩比較') and len(見人) >= 2 and re.search('\\b(?:they|their|them)\\b', 句0, re.I) and (not re.search('\\b(?:he|she|his|her|him|i|we)\\b', 句0, re.I)):
                 主 = '*'
@@ -790,6 +798,8 @@ def _讀問(b, 句, 主, 名, 前主):
     in單 = re.search('\\(in ([A-Za-z/ ]+)\\)', s)
     主們 = [w for _, w in 名]
     問主 = 主們[-1] if 主們 else '*' if not re.search('\\b(he|she|his|her)\\b', s, re.I) else 前主
+    if len(set(主們)) >= 2 and _四開('思考迴圈_句首主詞') and re.search('\\b[A-Z][a-z]+ and [A-Z][a-z]+\\b', s) and re.search('\\b(?:altogether|in all|together|in total|combined|total|both)\\b', s, re.I):
+        問主 = '*'
     mm = re.search('\\b(?:does|did|do|will|can|could|would|is|are|were|was|has|have|had)\\s+(?P<s>(?:his|her|their|the|its)\\s+[a-z ]+?)\\s+[a-z]+\\b', s)
     if mm and (not 主們) and (not re.match('(?:the )?(?:total|whole|entire)\\b', mm['s'])):
         問主 = '片語:' + mm['s']
@@ -1057,10 +1067,31 @@ def _候_合計(b, 目):
     if any((re.match('\\s*(?:[a-z\\-]+\\s+)?(?:more|less|fewer|cheaper|longer|shorter|older|younger)\\b', b.格[k].get('後', '')) for k in 部)):
         return
     修 = [w for w in getattr(b, '問詞', ()) if w not in _停 and w not in _助 and (_單(w) != 單) and (w not in _泛動)]
+    if 主 == '*' and _四開('思考迴圈_句首主詞'):
+        修 = [w for w in 修 if w not in {str(k[0]).lower() for k in b.格}]
     if any((not all((re.search('\\b' + re.escape(w[:max(3, len(w) - 2)]), b.格[k].get('片', '')) for w in 修)) for k in 部)):
         return
+    if _四開('思考迴圈_內部移轉'):
+        群 = {w.lower() for w in getattr(b, '問詞', ())} | {k[0].lower() for k in b.格 if k[0] != '*'}
+        點名 = {w.lower() for w in getattr(b, '問詞', ())} & {str(k[0]).lower() for k in b.格}
+        if len(點名) >= 2:
+            群 = 點名
+        留 = []
+        for k in 部:
+            文 = (b.格[k].get('片', '') + b.格[k].get('後', '')).lower()
+            m = re.search('\\b(?:give|gives|gave|given|giving|lend|lends|lent|hand|hands|handed|pass|passes|passed|send|sends|sent|donate|donates|donated)\\b(?:[^.]*?\\bto\\s+([a-z]+)|\\s+([a-z]+)\\s+(?:\\$?\\d|another|some))', 文)
+            if not m:
+                留.append(k)
+                continue
+            收 = m.group(1) or m.group(2)
+            if 主 != '*' and (not re.search('\\b(?:and|they|their|both|together|altogether|combined)\\b', ' '.join(getattr(b, '問詞', ())), re.I)) or 收 not in 群:
+                return
+        內 = [k for k in 部 if k not in 留]
+        部 = 留
+    else:
+        內 = []
     if len(部) >= 2 and (not any((c['合計'] for k, c in b.格.items() if k[1] == 單))):
-        yield {'需格': 部, '需': [], '算': lambda 值們, 部=部: sum((b.格[k]['值'] for k in 部))}
+        yield {'需格': 部, '需': [], '另用': 內, '算': lambda 值們, 部=部: sum((b.格[k]['值'] for k in 部))}
 
 def _候_組成差(b, 目):
     主, 單 = 目
@@ -1111,6 +1142,22 @@ def _候_組成剩類(b, 目):
         用.append(k)
     if not 部:
         return
+    if _四開('思考迴圈_剩類子群'):
+        件 = [k for k, _ in 部 if k[1] != '分']
+        try:
+            from 集合表 import 表 as _集表
+            t = _集表()
+            名們 = [_帶修飾名(b, k) for k in 件]
+            if None in 名們 or len(set(名們)) < len(名們):
+                return
+            ids = [t.新('集合', b.格[k]['值'], [], f"句{b.格[k]['句']}", n) for k, n in zip(件, 名們)]
+            判 = [t.是子集(x, y) for x in ids for y in ids if x != y]
+            if any((v is None or v for v in 判)):
+                return
+        except Exception:
+            return
+        if any((re.search('\\b(?:of (?:the|these|those|them)|among (?:the|them|these|those))\\b', b.句文.get(b.格[k]['句'], ''), re.I) and b.格[k]['句'] != b.格[tk]['句'] for k in 件)):
+            return
     剩 = b.格[tk]['值'] - sum((v for _, v in 部))
     if 剩 <= 0:
         return
@@ -1122,6 +1169,21 @@ def _候_組成剩類(b, 目):
     if 另:
         說.append(f"Adding the other {_複(單)}: {_數字串(剩)} + {' + '.join((_數字串(b.格[k]['值']) for k in 另))} = {_量說(剩 + sum((b.格[k]['值'] for k in 另)), 單)}.")
     yield {'需格': 用 + 另, '需': [], '說們': 說, '算': lambda 值們, 剩=剩, 另=另: 剩 + sum((b.格[k]['值'] for k in 另))}
+_修停 = {'and', 'or', 'are', 'is', 'were', 'was', 'in', 'on', 'at', 'of', 'the', 'there', 'with', 'while', 'but', 'to', 'for', 'that', 'which', 'more', 'other'}
+
+def _帶修飾名(b, k):
+    頭 = k[1]
+    for d in b.數:
+        if d.get('格') != k:
+            continue
+        句 = b.句文.get(d.get('句'), '') or b.全文
+        頭式 = re.escape(頭) + '(?:e?s)?' if not 頭.endswith('y') else re.escape(頭[:-1]) + '(?:y|ies)'
+        for m in re.finditer('(?<![\\w.$])' + re.escape(str(d.get('字'))) + '\\s+((?:[a-z\\-]+\\s+){0,2}?)' + 頭式 + '\\b', 句, re.I):
+            修 = [w for w in m.group(1).lower().split()]
+            if any((w in _修停 for w in 修)):
+                continue
+            return ' '.join(修 + [頭])
+    return None
 
 def _上位子集(小, 大):
     try:
@@ -1537,6 +1599,9 @@ def _說(b, 名, 主, 單, 值, 候, 需值):
         部 = [b.格[k]['值'] for k in 候['需格']]
         說 = f"Adding {' and '.join((_量說(x, 單) for x in 部))} gives {_量說(值, 單)} in total."
         讀 = f'{P} has {_量說(部[0], 單)}. ' + ' '.join((f'{P} gets {_量說(x, 單)} more.' for x in 部[1:])) + f' How many {_複(單)} does {P} have now?'
+        主們 = [k[0] for k in 候['需格']]
+        if 主 == '*' and len(set(主們)) == len(主們) >= 2 and all((p != '*' and (not str(p).startswith('片語:')) for p in 主們)) and _四開('思考迴圈_句首主詞'):
+            讀 = ' '.join((f'{p} has {_量說(x, 單)}.' for p, x in zip(主們, 部))) + f' How many {_複(單)} do they have in total?'
         return (說, 讀, 值)
     if 名 == '組成差':
         總 = b.格[候['需格'][0]]['值']
@@ -1674,6 +1739,8 @@ class _想:
         self.見 = set()
         self.重複 = []
         self.花 = []
+        self.鏈 = []
+        self.解 = {}
 
     def 值(self, 主, 單):
         有 = self.b.有(主, 單)
@@ -1695,6 +1762,7 @@ class _想:
         if k is not None:
             if self.b.格[k]['來源'] == '題':
                 self.用.add(k)
+            self.解[目] = k
             return v
         if 層 >= self.深 or 目 in 路 or self.試 > 400:
             return None
@@ -1720,6 +1788,8 @@ class _想:
                 if not ok:
                     continue
                 for k in 候.get('需格', ()):
+                    self.用.add(k)
+                for k in 候.get('另用', ()):
                     self.用.add(k)
                 if '率' in 候:
                     self.用.add(候['率'])
@@ -1756,24 +1826,113 @@ class _想:
                     continue
                 新k = (目[0], 單, f'步{len(self.步) + 1}')
                 self.b.格[新k] = {'值': F(值), '來源': t.名, '句': None, '合計': False}
+                self.鏈.append({'工具': t.名, '目': 目, '單': 單, '需': list(候['需']), '需值': list(需值), '需格': list(候.get('需格', ())), '需鍵': [self.解.get(tuple(n)) for n in 候['需']], '值': F(值), '新k': 新k, '候': 候})
+                self.解[目] = 新k
                 self.步.append(說)
                 self.工具.append(t.名)
                 self.花.append({'工具': t.名, '試': self.試 - 起試, '秒': round(time.perf_counter() - 起秒, 4), '成本': t.成本})
                 return F(值)
         return None
+_取得動 = '(?:buys?|bought|purchases?|purchased|gets?|got|orders?|ordered|picks? up|picked up|makes?|made|bakes?|baked|brings?|brought|knits?|knitted|sews?|sewed)'
+
+def _代人買錯帳(b):
+    if not _四開('思考迴圈_代人買'):
+        return None
+    全 = getattr(b, '全文', '') or ''
+    for s in re.split('(?<=[.!?])\\s+', 全):
+        if not re.search('\\b' + _取得動 + '\\b', s, re.I):
+            continue
+        for m in re.finditer('(?<![\\w.$])(?P<n>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?) for (?:(?:his|her|their|my|our|the) )?(?:(?:Aunt|Uncle|Grandma|Grandpa|Mr\\.?|Mrs\\.?|Ms\\.?|Dr\\.?|Cousin) )?(?P<p>[A-Z][a-z]+|' + _親屬 + ')\\b', s):
+            if not re.search('\\b' + _取得動 + '\\b', s[:m.start()], re.I):
+                continue
+            受 = m.group('p').lower()
+            for d in b.數:
+                if d.get('字') == m.group('n') and '格' in d:
+                    主 = str(d['格'][0]).lower()
+                    if 主 != 受 and (not 主.endswith(' ' + 受)):
+                        return f"〔代人買〕{m.group('n')} {m.group('x')} 是買給 {m.group('p')} 的，讀格記到 {d['格'][0]} 的帳上；讀不準，讓位"
+    return None
+
+def _上限當存量(q, b):
+    if not _四開('思考迴圈_上限數'):
+        return None
+    try:
+        from 英文讀解 import _上限數
+    except Exception:
+        return None
+    for d in b.數:
+        if '格' not in d:
+            continue
+        k = d['格']
+        if '/' in str(k[1]):
+            continue
+        try:
+            v = b.格[k]['值']
+        except (KeyError, TypeError):
+            continue
+        try:
+            if _上限數(q, v):
+                return f"〔上限數〕{d.get('字')} 是上限／容量（at most／can hold／up to …），不是存量；讀不準，讓位"
+        except Exception:
+            continue
+    return None
+_狀態詞 = '(?:damaged|broken|defective|cracked|chipped|rotten|spoiled|spoilt|torn|faulty|dented|bruised|leaking|expired|moldy|stale|burnt|burned)'
+_狀態問 = re.compile('\\b(?:un(?:damaged|broken|cracked|spoiled|torn|opened|used|sold)|not (?:' + _狀態詞 + ')|(?:good|usable|intact|working|fresh|whole|perfect)\\b)', re.I)
+
+def _狀態子集加總(q, out):
+    if not _四開('思考迴圈_狀態子集'):
+        return None
+    問 = re.split('(?<=[.!?])\\s+', q.strip())[-1]
+    身 = q[:len(q) - len(問)]
+    if not (_狀態問.search(問) and re.search('\\b' + _狀態詞 + '\\b', 身, re.I)):
+        return None
+    工 = '→'.join(out.get('工具') or [])
+    if re.search('乘法鏈|合計|加總|時序帳|同動|上位|率總|附帶|各筆', 工) or any((re.search('\\b(?:altogether|in all|more|plus|total)\\b|\\+', str(s)) for s in out.get('步') or [])):
+        return f'〔狀態子集〕所求是狀態子集（{_狀態問.search(問).group(0)}），題中另一狀態（{re.search(_狀態詞, 身, re.I).group(0)}）不能加進來；讀不準，讓位'
+    return None
 
 def 想(q, 讀回=None, 深=6):
+    out = _想本(q, 讀回, 深)
+    if out.get('答') is not None:
+        因 = _狀態子集加總(q, out)
+        if 因:
+            out['候選答'], out['答'], out['拒因'] = (out['答'], None, 因)
+    return out
+末內部 = {}
+
+def _想本(q, 讀回=None, 深=6):
+    末內部.clear()
+    末內部['題'] = q
     out = {'答': None, '步': [], '工具': [], '讀回': [], '卡': None, '拒因': ''}
+    try:
+        import 思考迴圈_方程 as _方
+        x = _方.計畫對實際(q)
+    except Exception:
+        x = None
+    if x:
+        out.update(答=x['答'], 步=x['步'], 工具=x['工具'])
+        末內部['積木'] = x
+        return out
+    if _四開('思考迴圈_實現性'):
+        try:
+            from 英文讀解_實現性 import 正規 as _實現正規
+            x = _實現正規(q)
+        except Exception:
+            x = None
+        if x:
+            q = x[0]
     if _四開('思考迴圈_餘數'):
         import 思考迴圈_餘數 as 餘
         x = 餘.求(q)
         if x:
             out.update(答=x['答'], 步=x['步'], 工具=x['工具'])
+            末內部['積木'] = x
             return out
     import 思考迴圈_流水 as 流
     x = 流.求(q)
     if x:
         out.update(答=x['答'], 步=x['步'], 工具=x['工具'])
+        末內部['積木'] = x
         return out
     import 思考迴圈_分數 as 分
     import 思考迴圈_方程 as 方
@@ -1784,6 +1943,7 @@ def 想(q, 讀回=None, 深=6):
             x = None
         if x:
             out.update(答=x['答'], 步=x['步'], 工具=x['工具'], 讀回=x.get('讀回') or [])
+            末內部['積木'] = x
             return out
     try:
         b = 讀格(q)
@@ -1792,6 +1952,10 @@ def 想(q, 讀回=None, 深=6):
         return out
     out['格'] = {f'{k[0]}.{k[1]}@{k[2]}': _數字串(c['值']) for k, c in b.格.items()}
     out['目標'] = b.目標
+    代 = _代人買錯帳(b) or _上限當存量(q, b)
+    if 代:
+        out['拒因'] = 代
+        return out
     if not b.目標 or not b.目標[1]:
         out['拒因'] = '讀不出問句的目標格' + (f'（問句有變化詞 {b.問拒}，沒有對應工具）' if b.問拒 else '')
         return out
@@ -1813,6 +1977,7 @@ def 想(q, 讀回=None, 深=6):
             out['拒因'] = f'陳述有否定／排除（{b.否定}），這一版沒有排除工具'
             return out
     T = _想(b, 讀回, 深)
+    末內部.update(題=q, b=b, T=T)
     if b.剩類 and _四開('思考迴圈_剩類') and (b.目標[1] == b.剩類['單']) and (not b.衍生):
         T.跳頂 = T.值(*b.目標)[0]
     if b.衍生 and b.衍生.get('種') == '年齡':

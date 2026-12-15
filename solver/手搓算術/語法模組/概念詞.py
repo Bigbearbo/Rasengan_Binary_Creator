@@ -48,9 +48,51 @@ def _掃():
     except OSError:
         pass
     return ((str(分檔夾),) + tuple(mt) if mt else None, fs)
+_掃快 = {}
+_寫版 = [0]
+_全掃間隔 = [None]
+_近查 = [None]
+_近查秒 = 0.1
+
+def 標髒():
+    _寫版[0] += 1
+
+def _輕鍵():
+    out = [str(分檔夾), _寫版[0]]
+    for p in (概念表檔, 分檔夾):
+        try:
+            st = os.stat(p)
+            out.append((st.st_mtime_ns, st.st_size))
+        except OSError:
+            out.append(None)
+    return tuple(out)
+
+def _掃_節流():
+    隔 = _全掃間隔[0]
+    if 隔 is None:
+        隔 = _全掃間隔[0] = int(os.environ.get('概念詞全掃間隔', '200'))
+    if 隔 <= 0:
+        return _掃()
+    import time
+    now = time.monotonic()
+    近 = _近查[0]
+    if 近 is not None and 近[0] == (str(分檔夾), _寫版[0]) and (now - 近[1] < _近查秒):
+        return 近[2]
+    鍵 = _輕鍵()
+    x = _掃快.get(鍵[0])
+    if x is None or x[0] != 鍵 or x[1] >= 隔:
+        r = _掃()
+        if x is not None and x[0] == 鍵 and (r[0] != x[2][0]):
+            _寫版[0] += 1
+            鍵 = _輕鍵()
+        x = [鍵, 0, r]
+        _掃快[鍵[0]] = x
+    x[1] += 1
+    _近查[0] = ((str(分檔夾), _寫版[0]), now, x[2])
+    return x[2]
 
 def _表():
-    mt, 檔們 = _掃()
+    mt, 檔們 = _掃_節流()
     if _快.get('mt') != mt:
         列 = []
         for f in 檔們:

@@ -101,6 +101,187 @@ class 表:
 
     def 輸出(s):
         return {'節點': list(s.節點.values()), '關係': [list(x) for x in s.關係], '衝突': s.衝突}
+
+    def _式表(s):
+        if not hasattr(s, '_式'):
+            s._式 = {}
+        return s._式
+
+    def _運(s, 種, 參, 型別, 來源, 名, 基數=None):
+        i = s.新(型別, 基數, [], 來源, 名)
+        s._式表()[i] = (種, 參)
+        return i
+
+    def _型(s, i):
+        n = s.節點.get(i)
+        return n['型別'] if n else None
+
+    def 差(s, 母, 減, 來源='', 名=''):
+        if 母 not in s.節點 or 減 not in s.節點:
+            return None
+        if not s.是子集(減, 母):
+            s.關(減, '子集', 母)
+        i = s._運('差', (母, 減), s._型(母), 來源, 名 or f"{s.節點[母]['名']} 不屬 {s.節點[減]['名']}")
+        s.關(i, '子集', 母)
+        s.關(i, '補集', 減, 母)
+        s.關(i, '互斥', 減)
+        return i
+
+    def 補(s, 母, 子, 來源='', 名=''):
+        return s.差(母, 子, 來源, 名)
+
+    def 取(s, 母, 份, 來源='', 名=''):
+        if 母 not in s.節點:
+            return None
+        i = s._運('取', (母, 份), s._型(母), 來源, 名 or f"{s.節點[母]['名']} 的 {份}")
+        s.關(i, '子集', 母, f'份={份}')
+        return i
+
+    def 排除(s, 母, k, 來源='', 名=''):
+        x = s.取(母, k, 來源, f"{s.節點[母]['名']} 中被排除的 {k}") if 母 in s.節點 else None
+        return s.差(母, x, 來源, 名 or f"{s.節點[母]['名']} 除了 {k}") if x else None
+
+    def 聯(s, a, b, 來源='', 名=''):
+        if a not in s.節點 or b not in s.節點:
+            return None
+        i = s._運('聯', (a, b), s._型(a), 來源, 名 or f"{s.節點[a]['名']} 或 {s.節點[b]['名']}")
+        s.關(a, '子集', i)
+        s.關(b, '子集', i)
+        return i
+
+    def 交(s, a, b, 來源='', 名='', 基數=None):
+        if a not in s.節點 or b not in s.節點:
+            return None
+        i = s._運('交', (a, b), s._型(a), 來源, 名 or f"{s.節點[a]['名']} 且 {s.節點[b]['名']}", 基數)
+        s.關(i, '子集', a)
+        s.關(i, '子集', b)
+        return i
+
+    def 標互斥(s, a, b):
+        s.關(a, '互斥', b)
+
+    def 互斥(s, a, b):
+        return any((x in s.關係 for x in ((a, '互斥', b, None), (b, '互斥', a, None)))) or any((r == '補集' and {x, y} == {a, b} for x, r, y, _ in s.關係))
+
+    def 是子集(s, a, b, _深=0):
+        if a == b or _深 > 8:
+            return False
+        for x, r, y, _ in s.關係:
+            if x == a and r == '子集' and (y == b or s.是子集(y, b, _深 + 1)):
+                return True
+        if a in s._式表() or b in s._式表():
+            return False
+        na, nb = (s.節點.get(a, {}).get('名', ''), s.節點.get(b, {}).get('名', ''))
+        if na and str(na).strip().lower() == str(nb).strip().lower():
+            return None
+        return _名子集(na, nb)
+
+    def _找交(s, a, b):
+        for i, (種, 參) in s._式表().items():
+            if 種 == '交' and set(參) == {a, b} and (s.節點[i]['基數'] is not None):
+                return s.節點[i]['基數']
+        return None
+
+    def 數(s, i, _訪=None):
+        try:
+            if not 運算開():
+                return None
+            return s._數(i, _訪 or set())
+        except Exception:
+            return None
+
+    def _數(s, i, 訪):
+        n = s.節點.get(i)
+        if n is None or i in 訪:
+            return None
+        if n['基數'] is not None:
+            return n['基數']
+        訪 = 訪 | {i}
+        式 = s._式表().get(i)
+        if not 式:
+            return None
+        種, 參 = 式
+        if 種 == '差':
+            m, d = (s._數(參[0], 訪), s._數(參[1], 訪))
+            return m - d if m is not None and d is not None and (0 <= d <= m) else None
+        if 種 == '取':
+            m, 份 = (s._數(參[0], 訪), 參[1])
+            if isinstance(份, Fraction):
+                if m is None:
+                    return None
+                v = m * 份
+                return int(v) if v.denominator == 1 else None
+            return 份 if m is None or 0 <= 份 <= m else None
+        a, b = 參
+        x, y = (s._數(a, 訪), s._數(b, 訪))
+        if 種 == '交':
+            if s.互斥(a, b):
+                return 0
+            if s.是子集(a, b):
+                return x
+            if s.是子集(b, a):
+                return y
+            return s._找交(a, b)
+        if 種 == '聯':
+            if x is None or y is None:
+                return None
+            if s.是子集(a, b):
+                return y
+            if s.是子集(b, a):
+                return x
+            if s.互斥(a, b):
+                return x + y
+            k = s._找交(a, b)
+            return x + y - k if k is not None else None
+        return None
+
+    def 可相加(s, a, b):
+        子1, 子2 = (s.是子集(a, b), s.是子集(b, a))
+        if 子1 is None or 子2 is None:
+            return False
+        return s.互斥(a, b) and (not 子1) and (not 子2)
+
+    def 加總(s, ids):
+        ids = list(ids)
+        for k, a in enumerate(ids):
+            for b in ids[k + 1:]:
+                if not s.可相加(a, b):
+                    return None
+        vs = [s.數(i) for i in ids]
+        return sum(vs) if all((v is not None for v in vs)) else None
+
+def 運算開():
+    import os
+    return os.environ.get('集合運算', '1') not in ('0', 'false', 'False')
+
+def _中心(名):
+    w = re.findall('[a-z]+', str(名).lower())
+    return w[-1] if w else ''
+
+def _名子集(小, 大):
+    a, b = (str(小).strip().lower(), str(大).strip().lower())
+    if not a or not b or a == b:
+        return False
+    ha, hb = (_中心(a), _中心(b))
+    if ha and ha == hb and a.endswith(b) and (len(a) > len(b)):
+        return True
+    try:
+        from 分層 import 圈 as _圈
+        return bool(ha and hb and (ha != hb) and _圈.是子集(ha, hb))
+    except Exception:
+        return False
+_運算詞檔 = None
+
+def 運算詞(詞):
+    global _運算詞檔
+    if _運算詞檔 is None:
+        import json
+        from pathlib import Path
+        try:
+            _運算詞檔 = json.loads((Path(__file__).parent / '常識' / '集合運算詞.json').read_text(encoding='utf-8'))['詞']
+        except Exception:
+            _運算詞檔 = {}
+    return _運算詞檔.get(str(詞).strip().lower())
 _名列 = '(?:[A-Z][a-z]+|(?:his|her|their|the)\\s+[a-z]+)'
 _列RE = re.compile('\\b(' + _名列 + '(?:,\\s*' + _名列 + ')*,?\\s+and\\s+' + _名列 + ')\\b')
 import 字組 as _字

@@ -130,6 +130,8 @@ def 量綱鏈(q):
         因.append((Fraction(1), {_u(m1.group(1)): 1}, m1.group(0)))
     if len(因) < 2 or 用 != len(_數(s)):
         return None
+    if __import__('os').environ.get('A1四十剩量拒', '1') != '0' and re.search('(?i)\\b(?:remains?|remaining|left|still)\\b|\\b(?:are|is|were|was) (?:there )?(?:in|inside)\\b[^?]*\\bnow\\b', 問):
+        return None
     錢 = re.search('(?i)\\bhow much (?:money )?(?:will|does|did|do|would|can|could|has|have) [a-z ]*?(?:earn|make|get|collect|receive)\\b|\\btotal earnings\\b|\\bhow many dollars\\b', 問)
     import 英文樣板_A1四十五 as A45
     mx, _排, _ = A45.所求單位(問, ('how many', '名詞of'))

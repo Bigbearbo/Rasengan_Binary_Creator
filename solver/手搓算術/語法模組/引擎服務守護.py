@@ -190,6 +190,10 @@ def 巡(狀, 穩定秒, 要MB, 實=None):
     if 自學 and 實.get('主碼'):
         head = 實['主碼']
     s = 狀態(P) if P.exists() else None
+    if s and s.get('workers') and (s.get('healthy_workers') == 0) and (not s.get('active')):
+        記(f"{P.name} {str(s.get('code'))[:8]} 沒有健康的工作者（workers {s.get('workers')}、healthy 0），停掉、下輪開新")
+        停(P)
+        return
     留 = []
     for x in 狀.get('退休', []):
         ss = 狀態(x['檔'])

@@ -237,15 +237,19 @@
   },
   {
    "概念": "尺寸（長寬高／邊 → 面積周長體積，含一問多所求）",
-   "函式": "尺寸.解",
+   "函式": "圖形.解",
    "優先": 25,
    "觸發字": [
     "area",
     "perimeter",
-    "volume"
+    "volume",
+    "capacity",
+    "circumference",
+    "liters",
+    "milliliters"
    ],
-   "成立條件": "每個設定句都是尺寸句（N U long／wide／high、length of … is N、has a length of N、measures A by B (by C)、side … is N；It／The width 接前一物件）、每個數都被尺寸吃掉；問 area／perimeter／volume（可一問多所求，依問序全答）；缺尺寸／混單位／問別的物件 → 不答",
-   "接點": "英文讀解._解入（整題解 掛點）；／14:45 派工單⑩-2 第一層"
+   "成立條件": "每個設定句都是尺寸句（N U long／wide／high、length of … is N、has a length of N、measures A by B (by C)、side … is N；It／The width 接前一物件）、每個數都被尺寸吃掉；問 area／perimeter／volume（可一問多所求，依問序全答）；缺尺寸／混單位／問別的物件 → 不答。尺寸.解 讀不出再走 圖形概念（三角形／平行四邊形／梯形／圓／正方形／長方體／正方體：數字綁屬性→查 量_圖形.jsonl 關係式；容量 liter＝體積換算、裝到幾分滿；每個數都要被屬性吃掉、兩個圖形物件／圓沒說 π → 不答）",
+   "接點": "英文讀解._解入（整題解 掛點）；／14:45 派工單⑩-2 第一層；12-14 18:26「三角形補一補，直接學二維概念」→ 函式改 圖形.解（先 尺寸.解，再圖形概念；名單不增）"
   },
   {
    "概念": "吸附底層（字→概念原子→分層吸附→關係物件→事實表；規則只寫概念名）",

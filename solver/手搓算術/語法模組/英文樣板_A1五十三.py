@@ -488,6 +488,8 @@ def 兩數乘除(q):
         return None
     if T % n or T <= n:
         return None
+    if os.environ.get('A1五三每個之中讓位', '1') != '0' and re.search('(?i)\\b(?:in|on|into|onto|to|for|at|from) each of\\b|\\beach of (?:the|her|his|their) (?:\\d+ )?[a-z]+ (?:contain|contained|has|had|held|holds)\\b', 數陳 + ' ' + 背陳):
+        return None
     v = T / n
     return _ok(v, [f'兩數乘除（÷平分）：{T} {名們[i]} ÷ {n} {n名} ＝ {v}'])
 _較 = 'more|fewer|less|longer|shorter|taller|higher|lower|heavier|lighter|older|younger|bigger|smaller|larger|greater|farther|further|deeper|wider|cheaper'

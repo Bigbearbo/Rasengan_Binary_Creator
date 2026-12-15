@@ -561,6 +561,8 @@ def 分裝帳(q):
         return None
     N, ns = 總[0]
     後 = 陳[ns[1]:]
+    if re.match('(?i)^(?: [a-z]+){0,2} (?:out of|from|of|in|for|to) each\\b', 後) and os.environ.get('五一總非每份', '1') != '0':
+        return None
     總物 = _頭(re.sub('^ (?:(?:pieces|kilograms?|grams?|pounds?|feet|ounces?|cups?) of )', ' ', 後))
     首 = re.match(' ([a-z]+)', 後)
     總物2 = 總物
@@ -756,6 +758,8 @@ def 部分和帳(q):
         if re.match(' ?(?:%|percent|dollars|cents|years? old|minutes|hours|days|weeks)', 陳[x.end():x.end() + 12]) and (not re.match('how old', ql)):
             return None
     if 總 is None:
+        return None
+    if __import__('英文樣板_A1四十七').部分含子群(陳):
         return None
     if re.search('(?i)\\b(?:each|every|per|ratio|times|twice|half|than|as many|as much)\\b|\\d\\.\\d|/|\\d:\\d|\\d ?: ?\\d', 陳) or any((p[0].denominator != 1 for p in 部)) or 總[0].denominator != 1:
         return None

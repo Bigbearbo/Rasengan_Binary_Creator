@@ -1285,7 +1285,7 @@ def 交易帳(q):
                 continue
             m = re.fullmatch(f"({_主}) (?:also |then )?(?:spent|spends|spend|used|uses|lost|loses|donated|donates|gave away|gives away|deposited|deposits)(?: (?:approximately|about))? {_分RX} of (?:it|this|this amount|that|that amount|(?:his|her|their|the) (?:money|income|salary|allowance|savings|earnings|paycheck|budget)|{_規.編譯('比率·分數基準現帳')})( [^$\\d]*)?", c)
             if m:
-                if not 人.綁(m.group(1)) or 帳 is None:
+                if not 人.綁(m.group(1)) or 帳 is None or 起未知:
                     return None
                 f = _分(m.group(2))
                 if f is None or f > 1:
@@ -1979,6 +1979,8 @@ def 物品帳(q):
     q = _正二(q)
     q = re.sub('(\\d[\\d,]* |[Hh]ow many |[Hh]ow much )([A-Z][a-z]+)\\b', lambda m: m.group(1) + m.group(2).lower(), q)
     if os.environ.get('使用者規則十四') != '0' and re.search('\\b(?:half|third|quarter|fourth|\\d+%|\\d+/\\d+|all) of (?:the|his|her|their) [a-z]+s and (?:the |his |her |their )?[a-z]+s\\b(?! [a-z]+ \\d)', q):
+        return None
+    if os.environ.get('物品帳比較讓位', '1') != '0' and re.search('(?i)\\b\\d+(?:\\.\\d+)? (?:[a-z]+ ){0,3}?(?:more|fewer|less)\\b[^.?]*\\bthan\\b|\\b(?:twice|half|three times|double) as (?:many|much)\\b', q):
         return None
     p = _拆(q)
     if not p:
@@ -3400,6 +3402,22 @@ def 容量分裝(q):
             return _ok(N - 已[0], 步 + [f'所求：還能放＝{_數字(N)}−{_數字(已[0])}']) if N > 已[0] else None
     return None
 
+def 問單容器(X, Q):
+    if os.environ.get('每個之中單容器', '1') == '0':
+        return False
+    頭 = _頭(X)
+    if 頭 and os.environ.get('單容器部分詞', '1') != '0':
+        部分詞 = re.compile('\\b(?:in|on|from|at|inside) (?:(?:just|any|only|exactly) )?one of (?:the|these|those|her|his|their) ((?:[a-z-]+ ){0,3}[a-z-]+)(?=[?.,!]|$)', re.I)
+        m = 部分詞.search(Q)
+        if m and _頭(m.group(1).lower()) == 頭:
+            return True
+        if os.environ.get('單容器部分詞後綴', '1') != '0' and (not re.search('\\b(?:and|plus|combined|together)\\b', Q, re.I)):
+            詞幹 = re.sub('\\s+(?:(?:right |immediately |just )?(?:before|after|when|once)\\s+.+|at (?:that time|first|the (?:start|end))|now|then|initially|originally|in total)[?.,!]*$', '', Q.strip(), flags=re.I)
+            m = 部分詞.search(詞幹)
+            if m and _頭(m.group(1).lower()) == 頭:
+                return True
+    return bool(頭 and re.search(f'\\b(?:in|on|from|at) (?:the|a|an|one|each|every|that) (?:[a-z-]+ ){{0,3}}{re.escape(頭)}\\b', Q, re.I))
+
 def 每個之中(q):
     p = _拆(_百合(_正(q)))
     if not p:
@@ -3441,6 +3459,8 @@ def 每個之中(q):
                     if K is None:
                         return None
                     用 += 1
+            if K > 1 and 問單容器(X, Q):
+                return None
             量, 單 = (N * K, _頭(Y.split(' of ')[0]) if ' of ' in Y and _頭(Y.split(' of ')[0]) in ('sack', 'box', 'bag', 'basket', 'crate') else _頭(Y))
             步.append(f'短句：{_數字(K)} 個 {X} 每個 {_數字(N)} {Y} → {_數字(量)} {單}')
             continue
@@ -6991,8 +7011,17 @@ def _七單(np):
     return _七同.get(h, h)
 _七禁 = re.compile("\\$|%|\\d\\.\\d|\\d/\\d|\\b(?:but|left|lost|gave away|ate|eaten|quit|except|all but|than|twice|half|times|already|still|remaining|rest|broke|broken|didn't|did n't|didn ?'t|couldn't|could n't|not|only|fewer|less|minus|instead|another|others|other|either|equally|share|split|divided|average|percent|discard|discarded|wilted|died|used up|spent|sold|cost|costs|price|dollars?|cents?|ratio|years? old)\\b")
 
+def _兩類聯立(q):
+    t = re.sub('\\s+', ' ', q.lower())
+    率們 = re.findall('\\beach ([a-z]+(?: [a-z]+)?) (?:has|have|had|is worth|costs?|weighs|holds|carries|seats|needs) (?:\\d+|\\w+) ([a-z]+)', t)
+    G們 = {g for g, _ in 率們}
+    X們 = {_單(x) for _, x in 率們}
+    return len(G們) >= 2 and len(X們) == 1 and (len(re.findall('\\d+', t)) >= 4)
+
 def 組量帳(q):
     if not _七開():
+        return None
+    if os.environ.get('組量帳兩類讓位', '1') != '0' and _兩類聯立(q):
         return None
     t = re.sub('\\s+', ' ', _數詞轉(_正(q))).strip()
     p = _拆(t)
@@ -8042,6 +8071,11 @@ _九正 = re.compile('\\b(?:worked|work|working|good|got called back|were called
 _九停 = {'at', 'in', 'on', 'to', 'from', 'for', 'by', 'before', 'after', 'during', 'with', 'into', 'were', 'was', 'are', 'is', 'did', 'do', 'does', 'got', 'get', 'work', 'leave', 'left', 'quit', 'downtown', 'away', 'back', 'though', 'yesterday', 'today', 'home', 'there', 'out'}
 _九拿 = re.compile('^(?:only )?(?:\\d+) of (?:the|them|those|these)\\b(?: [a-z ]+?)? (?:leave|left|quit|went home|walked out)\\b')
 
+def _替人買己物(低):
+    if os.environ.get('部分扣除替人買讓位', '1') == '0':
+        return False
+    return bool(re.search('\\bof (?:his|her|their|my|its) own\\b', 低) or re.search('\\b(?:bought|buys|buy|got|gets|made|makes|picked|picks) \\d+ (?:[a-z\\-]+ ){0,3}?for (?:his|her|their|my) [a-z]+\\b(?! own)', 低) or re.search('\\bfor (?:himself|herself|themselves)\\b[^.?]*?\\band \\d+ (?:[a-z\\-]+ ){0,3}?for (?:his|her|their) [a-z]+', 低))
+
 def 部分扣除(q):
     if not _九開():
         return None
@@ -8061,6 +8095,8 @@ def 部分扣除(q):
     原陳 = ' . '.join(陳)
     低陳 = 原陳.lower()
     低問 = 問.lower()
+    if _替人買己物(低陳):
+        return None
     if '--不要讀解_六二未做' not in sys.argv and os.environ.get('英文讀解_六二未做', '1') != '0' and re.search("\\b(?:was|were|is|are) (?:ready|going|about|planning|supposed|set) to\\b|\\b(?:planned|intended|meant|wanted|hoped) to\\b[^.]*\\bbut\\b|\\bbut (?:did not|didn't|never|then did not|decided not)\\b|\\bdid not (?:make|buy|bake|get|pick|add) any\\b", 低陳):
         return None
     if _九禁.search(低陳) or re.search('\\b\\d+ [a-z]+ of\\b', 低陳) or re.search('\\d', 低問):
@@ -8165,6 +8201,12 @@ def _九屬(w, x):
         return x in {a for a, _ in J.上位鏈(w) or []}
     except Exception:
         return False
+_人給人式 = re.compile('(?i)\\b(?:gives?|gave|giving|hands?|handed|handing|pass(?:es|ed|ing)?|sends?|sent|lends?|lent|shares?|shared|trades?|traded|donates?|donated) (?:\\w+ ){0,2}?\\d+ (?:[a-z]+ )?(?:to|with) (?:[A-Z][a-z]+|him|her|them|(?:his|her|their|my) [a-z]+)\\b')
+
+def 人給人(文):
+    if os.environ.get('合計內部移轉讓位', '1') == '0':
+        return False
+    return bool(_人給人式.search(文 or ''))
 
 def 純合計(q):
     if not _九開():
@@ -8188,6 +8230,8 @@ def 純合計(q):
     if not re.search('\\b(?:total|in all|altogether|in total|combined)\\b', 低問) or re.search('\\d|\\bmore\\b|\\bthan\\b|\\beach\\b|\\bper\\b', 低問):
         return None
     if _九合禁.search(低陳):
+        return None
+    if 人給人(原陳):
         return None
     if _句成.子集描述句('. '.join(陳)):
         return None
@@ -9038,6 +9082,8 @@ def 單帳反推(q):
             if not 合們 or (種 in ('加', '減') and len(合們) < len(數們)) or (種 == '態' and len(合們) > 1):
                 return None
             n = sum((m[0] for m in 合們))
+            if 種 == '起' and len(合們) > 1 and re.search(f'\\b{_十減動}\\b', c) and (os.environ.get('十一起點含減動不合', '1') != '0'):
+                return None
             if 種 == '起':
                 a = 起值 = n
                 步.append(f'短句：起點 {_數字(n)} {X}（{c}）')
@@ -9725,7 +9771,7 @@ def _十三終態合(t2):
     return True
 
 def 十三正規重讀(q):
-    if not _十三開():
+    if not _十三開() or _替人買己物(q.lower()):
         return None
     t = re.sub('\\s+', ' ', _數詞轉(_正(q))).strip()
     t = _拆層.斷詞空白(t)

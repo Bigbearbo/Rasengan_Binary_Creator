@@ -516,6 +516,8 @@ def 解(題文, 開關=None, *, 取讀解=False):
 
 def _解真(題文, 開關=None, *, 取讀解=False):
     層 = __import__('英文讀解')._引擎層
+    if not 層 and hasattr(__import__('英文讀解'), '題備忘清'):
+        __import__('英文讀解').題備忘清()
     層.append(1)
     try:
         r = _解外(題文, 開關, 取讀解=取讀解)
@@ -549,6 +551,8 @@ def _解真(題文, 開關=None, *, 取讀解=False):
         return r
     finally:
         層.pop()
+        if not 層 and hasattr(__import__('英文讀解'), '_題備忘'):
+            __import__('英文讀解')._題備忘.clear()
 
 def _吸附底層讀題結果(題文):
     if not isinstance(題文, str):

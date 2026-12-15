@@ -103,6 +103,26 @@ def _去人修飾(題文):
     return 題文
 
 def 造表(題文, 句們=None, 部分=False):
+    z = _造表一次(題文, 句們, True)
+    if isinstance(z, dict) and z.get('值') is None and (句們 is None) and (os.environ.get('借吸附讀句', '1') not in ('0', 'false', 'False')):
+        缺 = (z.get('部分') or {}).get('缺句') or []
+        if 缺:
+            try:
+                import 吸附借讀 as _借
+                新題, 說 = _借.樹改寫(題文, 缺, (z.get('部分') or {}).get('表') or '')
+            except Exception:
+                新題, 說 = (None, '')
+            if 新題:
+                z2 = _造表一次(新題, None, 部分)
+                if isinstance(z2, dict) and z2.get('值') is not None:
+                    z2['借讀'] = 說
+                    z2['說'] = f"{z2.get('說') or 'ok'}（吸附借讀：{說}）"
+                    return z2
+    if isinstance(z, dict) and (not 部分):
+        z.pop('部分', None)
+    return z
+
+def _造表一次(題文, 句們=None, 部分=False):
     if not 開():
         return {'值': None, '說': '造表線關（三線_造表線=0 或沒有造表目錄）'}
     題文 = _去人修飾(題文)

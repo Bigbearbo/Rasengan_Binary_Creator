@@ -23,6 +23,28 @@ def _樹缺數(q, z):
     if 當量:
         return f'樹把序數 {sorted(當量)[0]} 當成量（序數是位置不是量）'
     return ''
+_倍詞 = {'twice': 2, 'double': 2, 'thrice': 3, 'triple': 3}
+_數詞 = {'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10}
+
+def _兩邊都沒用(q, r, z):
+    表 = str(z.get('表') or '')
+    倍們 = {int(v) for v in re.findall('倍 (?:[a-z]\\d+=)?(\\d+)', 表)}
+    低 = q.lower()
+    要倍 = {n for w, n in _倍詞.items() if re.search('\\b' + w + '\\b(?! the\\b)', 低) and re.search('\\b' + w + ' (?:as|the)\\b', 低)}
+    for m in re.finditer('\\b(\\d+|' + '|'.join(_數詞) + ') times (?:as|more)\\b', 低):
+        要倍.add(int(m.group(1)) if m.group(1).isdigit() else _數詞[m.group(1)])
+    if 要倍 - 倍們:
+        return f'題中倍數 {sorted(要倍 - 倍們)[0]} 倍沒進樹表'
+    樹沒用 = {int(v) for n in z.get('通報') or [] if '有數字沒用到' in str(n) for v in re.findall('[a-z]\\d+=(\\d+)', str(n))}
+    主沒用 = set()
+    for s in r.get('步驟') or []:
+        s = str(s)
+        if re.search('沒用到|讀不進格|沒進等式|沒進帳', s):
+            主沒用 |= {int(v) for v in re.findall('(?<![\\d.])(\\d+)(?![\\d.])', s.split('：', 1)[-1])}
+    兩邊 = 樹沒用 & 主沒用
+    if 兩邊:
+        return f'數 {sorted(兩邊)[0]} 樹自報沒用到、主線也沒讀進'
+    return ''
 
 def _小二(q):
     if os.environ.get('造表線_接主答_缺數範圍', '小二') == '全部':
@@ -124,6 +146,18 @@ def 掛(q, r):
     _敗['次'] = 0
     族 = z.get('族') or {}
     記 = {'值': z['值'], '族': 族, '採用': False, '簽名': Z.簽名(z.get('走過')), '通報': z.get('通報') or []}
+    if os.environ.get('分述保真', '1') != '0' and r.get('欄') == '主' and (r.get('路') == '英文讀解') and (記['簽名'] == '事件/失去 + 各次/M×K') and any((str(s).startswith('分配說明：') for s in r.get('步驟') or [])):
+        段 = re.split('(?<=[.!?])\\s+', q.strip())
+        if len(段) == 3 and q.count(',') == 1 and (',' in 段[1]) and 段[1].endswith('.'):
+            簡 = ' '.join([段[0], 段[1].split(',')[0] + '.', 段[2]])
+            if str(z['值']) != str(r['答']):
+                核 = Z.造表(簡, [])
+                記['分述覆核'] = {'原樹': z['值'], '總量句': 簡, '覆核值': 核.get('值')}
+                if 核.get('值') is not None and str(核['值']) == str(r['答']):
+                    z = 核
+                    族 = z.get('族') or {}
+                    記.update(值=z['值'], 族=族, 簽名=Z.簽名(z.get('走過')), 通報=z.get('通報') or [])
+                    r['步驟'].append('［分述覆核］總量只入帳一次，造表與讀解相符')
     r['造表線'] = 記
     try:
         v = Fraction(str(z['值']))
@@ -197,6 +231,20 @@ def 掛(q, r):
                 r['步驟'].append(f"［造表線］樹算得 {z['值']}、主線通報 {原答}，兩邊不同 → 樹的答不進主欄")
             return r
     缺 = _樹缺數(q, z) if _小二(q) else ''
+    if not 缺 and os.environ.get('造表線_獨答再驗', '1') != '0':
+        分沒用 = next((n for n in z.get('通報') or [] if '有數字沒用到' in str(n) and re.search('\\d+/\\d+|%', str(n))), None)
+        問句 = re.split('(?<=[.!])\\s+', q.strip())[-1]
+        本文 = q[:len(q) - len(問句)]
+        m問 = re.search('(?i)\\bhow (?:many|much)\\b[^?]*?\\b(?:did|does|do)\\s+(?:the |a |an |his |her |their )?([a-z]+)\\s+([a-z]+)', 問句)
+        問事件 = bool(m問) and m問.group(2).lower() not in ('have', 'own', 'hold', 'keep', 'need', 'get', 'still', 'now', 'left') and re.search(f'(?i)\\b{re.escape(m問.group(2)[:4])}', 本文) and re.search('(?i)\\b(?:contains?|has|have|had|holds?)\\s+\\d', 本文)
+        if 分沒用:
+            缺 = f'樹自報分數沒用到（{str(分沒用)[:60]}）'
+        elif 問事件 and '問句/' not in str(記.get('簽名') or ''):
+            缺 = '問句問事件量、樹答的是存量格'
+        elif __import__('英文樣板_使用者規則一')._替人買己物(q.lower()):
+            缺 = '有替別人買的（for his sister）或 of her own 另一筆，樹不分持有／所屬'
+        elif os.environ.get('造表線_獨答數用完', '1') != '0' and (沒用 := _兩邊都沒用(q, r, z)):
+            缺 = 沒用
     if 缺:
         記.update(採用=False, 理由=f'小二題形樹獨答驗算沒過：{缺}')
         if isinstance(r.get('步驟'), list):

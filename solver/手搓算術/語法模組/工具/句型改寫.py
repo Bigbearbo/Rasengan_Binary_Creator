@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import functools
 import re
 功能字 = {'a', 'an', 'the', 'to', 'from', 'by', 'for', 'with', 'into', 'onto', 'of', 'at', 'in', 'on', 'out', 'up', 'off', 'over', 'under', 'about', 'as', 'than', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'has', 'have', 'had', 'does', 'did', 'do'}
 介系詞 = {'to', 'from', 'by', 'for', 'with', 'into', 'onto', 'at', 'in', 'on', 'out', 'up', 'off', 'over', 'under', 'about', 'as', 'than', 'between', 'among', 'toward', 'towards', 'through', 'during', 'after', 'before', 'until', 'since', 'without', 'across'}
@@ -253,6 +254,7 @@ def _槽式(名, 懶):
     tok = '[^\\s,;:.!?]+'
     return f"(?P<{名}>{tok}(?:\\s+{tok}){{0,{最大槽字數 - 1}}}{('?' if 懶 else '')})"
 
+@functools.lru_cache(maxsize=8192)
 def _正規式(左, 懶):
     els = _元素(左)
     p = []

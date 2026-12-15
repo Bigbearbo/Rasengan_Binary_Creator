@@ -53,9 +53,26 @@ def 臂跑():
     import 引擎
     引擎._批次 = True
     池, 號們 = 讀尺(尺檔)
+    文秒, 深 = ({}, [0])
+    原解 = 引擎.解
+
+    def 計時解(q, *a, **k):
+        深[0] += 1
+        s = time.perf_counter()
+        try:
+            return 原解(q, *a, **k)
+        finally:
+            深[0] -= 1
+            if 深[0] == 0:
+                文秒[q] = round(time.perf_counter() - s, 3)
+    引擎.解 = 計時解
     t = time.time()
-    結 = 引擎._只題判分(池, 號們)
+    try:
+        結 = 引擎._只題判分(池, 號們)
+    finally:
+        引擎.解 = 原解
     json.dump(結, open(出, 'w', encoding='utf-8'), ensure_ascii=False)
+    json.dump({號: 文秒.get(池[號][1]) for 號 in 號們 if 號 in 池}, open(出 + '.秒.json', 'w', encoding='utf-8'), ensure_ascii=False)
     if getattr(引擎, '_單位明細', None):
         json.dump(引擎._單位明細, open(出 + '.單位.json', 'w', encoding='utf-8'), ensure_ascii=False)
     print(f'{os.path.basename(尺檔)} {len(結)} 題 {time.time() - t:.0f} 秒', flush=True)
@@ -147,6 +164,9 @@ def kaggle主():
         _, 號們 = 讀尺(尺檔[名])
         變 = [(k, _分(舊.get(k)), _分(新.get(k))) for k in 號們 if not _同(_分(舊.get(k)), _分(新.get(k)))]
         結果[名] = {'舊': 舊, '新': 新, '變': 變}
+        秒 = {臂: json.load(open(f'/tmp/out_{名}_{臂}.json.秒.json', encoding='utf-8')) for 臂 in ('base', 'new') if os.path.exists(f'/tmp/out_{名}_{臂}.json.秒.json')}
+        if 秒:
+            結果[名]['秒'] = {'舊': 秒.get('base'), '新': 秒.get('new')}
         if os.path.exists(f'/tmp/out_{名}_new.json.單位.json'):
             結果[名]['單位'] = json.load(open(f'/tmp/out_{名}_new.json.單位.json', encoding='utf-8'))
     json.dump(結果, open('/kaggle/working/結果.json', 'w', encoding='utf-8'), ensure_ascii=False)

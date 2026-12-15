@@ -13,8 +13,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "sol
 import run as SOLVER  # noqa: E402
 import 題目入口 as ENTRY  # noqa: E402  (same splitter / answer check as the local batch entry)
 
-MAX_CHARS = 2000
-MAX_PROBLEMS = 10
+MAX_CHARS = 2000         # 單題上限
+MAX_PROBLEMS = 30        # 12-15 使用者 02:00「space幫我改成可以放多一點題目，30題好了」（原 10）；總字數上限跟著變 60000
+# 30 題一次跑完約數十秒～幾分鐘：解題按鈕改逐題串流（solve_ui_stream），每解完一題就更新畫面，不會等到最後才一次出來
 
 INTRO = """
 # Speaking Python · 會說話的 Python
@@ -51,19 +52,34 @@ def _lines(xs, empty):
 
 def solve(text):
     """解題入口規格（沿用 題目入口.切題／_同）：題和題之間空行或一行 ---；可加「答案: N」「標答: N」對答案；# 開頭是註解。
-    每題：答案、欄（主／通報／拒）、拒因、對錯；最後一行總結。"""
+    每題：答案、欄（主／通報／拒）、拒因、對錯；最後一行總結。（一次回完整結果；介面用 _solve_steps 逐題串流）"""
+    r = None
+    for r in _solve_steps(text):
+        pass
+    return r
+
+
+def _solve_steps(text):
+    """逐題產生：每解完一題 yield 一次「目前為止」的 7 格（第一格標進度），最後 yield 完整結果。"""
     text = (text or "").strip()
     if not text:
-        return ("Paste a problem first. / 請先貼一題英文應用題。",) + ("",) * 6
+        yield ("Paste a problem first. / 請先貼一題英文應用題。",) + ("",) * 6
+        return
     if len(text) > MAX_CHARS * MAX_PROBLEMS:
-        return (f"Too long: at most {MAX_CHARS * MAX_PROBLEMS} characters. / 一次最多 {MAX_CHARS * MAX_PROBLEMS} 字。",) + ("",) * 6
+        yield (f"Too long: at most {MAX_CHARS * MAX_PROBLEMS} characters. / 一次最多 {MAX_CHARS * MAX_PROBLEMS} 字。",) + ("",) * 6
+        return
     items = ENTRY.切題(text)
     if not items:
-        return ("No problem found (only comments?). / 沒有讀到題目（只有註解？）",) + ("",) * 6
+        yield ("No problem found (only comments?). / 沒有讀到題目（只有註解？）",) + ("",) * 6
+        return
     if len(items) > MAX_PROBLEMS:
-        return (f"Too many problems: at most {MAX_PROBLEMS}, separated by a blank line or `---`. / 一次最多 {MAX_PROBLEMS} 題（空行或 --- 分隔）。",) + ("",) * 6
+        yield (f"Too many problems: {len(items)} found, at most {MAX_PROBLEMS}, separated by a blank line or `---`. / 讀到 {len(items)} 題，一次最多 {MAX_PROBLEMS} 題（空行或 --- 分隔）。",) + ("",) * 6
+        return
     rows, boxes, results, corrs = [], [[] for _ in range(6)], [], []
     for i, it in enumerate(items, 1):
+        if len(items) > 1:      # 逐題串流：先標進度，前面已解完的題先顯示
+            yield ((f"⏳ Solving problem {i} of {len(items)}… / 解第 {i}／{len(items)} 題中…"
+                    + "".join("\n\n---\n\n" + x for x in rows)),) + tuple("\n\n".join(b) for b in boxes)
         r = _solve_one(it["題"])
         d = _LAST.get("d") or {}
         gold = it["答"]
@@ -122,9 +138,10 @@ def solve(text):
         corr_md = "\n\n" + corr_md
     if n == 1:
         head = r[0] + (f"\n\nGold / 標答: {gold} → {verdict}" if gold is not None else "") + corr_md + "\n\n" + summ
-        return (head,) + tuple(r[1:])
+        yield (head,) + tuple(r[1:])
+        return
     head = "\n\n---\n\n".join(rows) + "\n\n---" + corr_md + "\n\n" + summ
-    return (head,) + tuple("\n\n".join(b) for b in boxes)
+    yield (head,) + tuple("\n\n".join(b) for b in boxes)
 
 
 def _col_ans(d):
@@ -244,11 +261,35 @@ _TITLES = ("Each sentence read as / 每句讀成什麼", "Ledger / 帳本", "Thi
 
 def solve_ui(text):
     """12-07 21:1x 使用者「題目輸入區增加清除按鈕，作答區增加複製按鈕」：多一格全部結果純文字（可一鍵複製）。"""
-    r = solve(text)
+    return _with_all(solve(text))
+
+
+def _with_all(r):
     # #441（12-09 Space發布四任）：暫時訂正的三段（訂正前／每條／訂正後）已在 r[0] 裡，這格把它跟各區塊併成一段，一次複製全部
     head = r[0].replace("```text\n", "").replace("\n```", "").replace("### ", "").replace("**", "").replace("`", "")
     body = "\n\n".join(f"【{t}】\n{x}" for t, x in zip(_TITLES, r[1:]) if x and x != "—")
-    return r + (head + "\n\n" + body,)
+    return tuple(r) + (head + "\n\n" + body,)
+
+
+def solve_ui_stream(text):
+    """12-15 使用者 02:00 放寬到 30 題：逐題串流，每解完一題畫面（含複製用的整段）就更新一次。"""
+    for r in _solve_steps(text):
+        yield _with_all(r)
+
+
+# 12-15 使用者 02:00「解題按鈕附近增加輸出結果的一鍵複製扭，這樣不用拉到下面按」：複製「完整結果一整段」那格
+COPY_JS = """(x) => {
+  const btn = document.querySelector('#copy_result_btn');
+  const say = (t) => { if (btn) { const o = btn.dataset.label || btn.innerText; btn.dataset.label = o;
+                       btn.innerText = t; setTimeout(() => { btn.innerText = o; }, 1500); } };
+  if (!x) { say('Nothing to copy yet / 還沒有結果'); return; }
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = x; document.body.appendChild(ta);
+                           ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+                           ta.remove(); say(ok ? 'Copied / 已複製 ✓' : 'Copy failed / 複製失敗'); };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(x).then(() => say('Copied / 已複製 ✓'), fallback);
+  } else { fallback(); }
+}"""
 
 
 # 12-12 使用者 11:3x「我們的引擎可以調整參數方便別人測試其他檔案?」：上傳題檔分頁（讀檔沿用 工具\跑檔.讀檔）
@@ -358,9 +399,10 @@ def test_file(f, switches):
 
 
 def _solve_tab():
-    inp = gr.Textbox(label="Problem(s) / 題目（English；多題用空行或 --- 分隔，最多 10 題；每題可加一行「Answer: 21」或「答案: 21」讓程式對答案；可加「訂正: X = Y」暫時教它（只在這次有效）；# 開頭是註解）", lines=6, placeholder=EXAMPLES[0])
+    inp = gr.Textbox(label="Problem(s) / 題目（English；多題用空行或 --- 分隔，最多 30 題；每題可加一行「Answer: 21」或「答案: 21」讓程式對答案；可加「訂正: X = Y」暫時教它（只在這次有效）；# 開頭是註解）", lines=6, placeholder=EXAMPLES[0])
     with gr.Row():
         btn = gr.Button("Solve / 解題", variant="primary")
+        copy_btn = gr.Button("Copy result / 複製結果", elem_id="copy_result_btn")
         clear = gr.ClearButton([inp], value="Clear / 清除")
     head = gr.Markdown()
     everything = gr.Textbox(label="Full result in one block (answer, corrections, every section) — one copy button / 完整結果一整段（答案＋訂正過程＋各區塊），按一次複製全部",
@@ -377,8 +419,9 @@ def _solve_tab():
     outs = [head, sentences, ledger, thinking, triggers, extra, steps, everything]
     clear.add(outs)
     gr.Examples(EXAMPLES, inputs=inp, label="Examples: public MAWPS / SVAMP / ASDiv problems; the last one shows a temporary correction / 公開例題；最後一題示範暫時訂正")
-    btn.click(solve_ui, inputs=inp, outputs=outs, concurrency_limit=1, concurrency_id="engine", api_name="solve")
-    inp.submit(solve_ui, inputs=inp, outputs=outs, concurrency_limit=1, concurrency_id="engine")
+    btn.click(solve_ui_stream, inputs=inp, outputs=outs, concurrency_limit=1, concurrency_id="engine", api_name="solve")
+    inp.submit(solve_ui_stream, inputs=inp, outputs=outs, concurrency_limit=1, concurrency_id="engine")
+    copy_btn.click(None, inputs=everything, outputs=None, js=COPY_JS, api_name=False)
     # 12-14 使用者 06:06「space 還是有顯示4種額外開關」→ 實驗開關不顯示，一律照服務版預設（SWITCHES／solve_ui_sw 留著不接介面）
 
 with gr.Blocks(title="Speaking Python") as demo:

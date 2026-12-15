@@ -125,6 +125,10 @@ def 時序帳(q):
         查順 = ' '.join(s[:-1]) + ' ' + re.sub('(?i)\\b(?:initially|originally|at first)\\b', ' ', 問)
     if re.search(_順序標記, 查順, flags=re.I):
         return None
+    if __import__('os').environ.get('時序帳倍數讓位', '1') != '0' and re.search('(?i)\\b(?:twice|half|(?:two|three|four|five|six|seven|eight|nine|ten|\\d+) times) as (?:many|much)\\b', ' '.join(s[:-1])):
+        return None
+    if __import__('os').environ.get('時序帳分數讓位', '1') != '0' and re.search('(?i)\\d+\\s*/\\s*\\d+|\\d+(?:\\.\\d+)?\\s*%|\\bpercent\\b|\\b(?:half|third|thirds|fourth|fourths|quarter|quarters|fifth|fifths)\\b', ' '.join(s[:-1])):
+        return None
     m0 = re.match(f'^(?P<subj>(?:A|An|The|His|Her|Their)? ?[A-Za-z][a-z]+(?: [a-z]+)?|[A-Z][a-z]+) {_起動} (?P<d>\\$)?(?P<n>{_NUM})(?: (?P<u>[a-z]+))?(?: (?:long|tall|high|wide|deep|heavy|worth of [a-z ]+|in (?:the bank|savings|[a-z ]+)))?(?: (?:to|at|in|for) the [a-z ]+)?\\.?$', s[0])
     if not m0 or len(_數們(s[0])) != 1:
         return None

@@ -522,6 +522,14 @@ def _守(q, r, 解器):
                 return _採(r, (x[0], x[1], '變形·' + x[2]), '拒')
     except Exception:
         pass
+    try:
+        import 量錨守門 as _量錨
+        if r.get('欄') in ('主', '通報') and r.get('答') is not None:
+            因 = _量錨.查(q, r)
+            if 因:
+                return _拒(r, 因, '【量錨守門】')
+    except Exception:
+        pass
     身, 問 = _分(q)
     欄 = r.get('欄')
     有答 = 欄 in ('主', '通報') and r.get('答') is not None

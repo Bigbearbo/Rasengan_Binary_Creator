@@ -238,6 +238,17 @@ def 表(題文):
             向0, 動0 = _近方向(句)
             if 向0 in ('+', '-') or re.search('(?i)\\b(?:refund\\w*|returns?|returned|gives? back|gave back)\\b', 句):
                 return (None, f"沒有數的事件句：{動0 or '退還'}")
+    if os.environ.get('關係列未實現', '1') != '0':
+        import 英文讀解_實現性 as _實
+        新陳 = []
+        for 句 in 陳:
+            不, 標, 後 = _實.不進帳(句, 問)
+            if not 不:
+                新陳.append(句)
+                continue
+            前 = _實.前半(句, 標)
+            新陳 += [x.rstrip('.') + '.' for x in (前, 後) if x]
+        陳 = 新陳
     帳 = _帳()
     量式 = _量式()
     殘 = []
@@ -753,6 +764,8 @@ def _問(帳, 問):
         return None
     問向, 問動 = _近方向(q)
     if 問向 == '0' or (問向 in ('+', '-') and (not 錢)):
+        return None
+    if 問向 in ('+', '-') and 錢 and (os.environ.get('關係列錢事件問', '1') != '0') and (not re.search('(?i)\\b(?:have|has|had|left|remain\\w*|still|now|end up|ends up|after\\w*)\\b', q)):
         return None
     起問 = bool(_中('起點·問句含前', q))
     字們 = {w.lower() for w in re.findall('[A-Za-z]+', q)}

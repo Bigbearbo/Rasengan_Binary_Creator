@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import os
 import 所求
 _字數 = {'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12}
 _數 = '\\d+(?:\\.\\d+)?'
@@ -20,6 +21,8 @@ def 寫(句們):
     if not re.search('\\b(?:average|mean)\\b', 全, re.I) or _擋.search(全) or 所求.平均是比較基準(問):
         return None
     if re.search('[$:/]\\s?\\d|\\d\\s?[:/]\\d', 全):
+        return None
+    if os.environ.get('平均幹_加權讓位', '1') != '0' and re.search('\\bweighted[\\s-]+(?:arithmetic[\\s-]+)?(?:average|mean)\\b', 全, re.I):
         return None
     問平均 = bool(re.search('\\b(?:average|mean)\\b', 問, re.I))
     身平均 = re.search('\\b(?:an? )?(?:average|mean)(?: [a-z]+)? of (' + _數 + ')\\b', 身, re.I)

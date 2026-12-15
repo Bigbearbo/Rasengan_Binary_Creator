@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import math
 import os
 import re
 from fractions import Fraction as F
@@ -191,18 +192,22 @@ def 比例分配(q):
         if v <= 0:
             return None
         步.append(f'{名[i]} − {名[j]} = ({_串(份[i])} − {_串(份[j])}) × {_串(單份)} = {_串(v)}.')
+        問記 = ('差', i, j)
     elif len(問名) == 1 and 問名[0] != 誰 and (not re.search('\\b(?:more|less|fewer|than|together|altogether|total|all)\\b', 問, re.I)):
         i = 問名[0]
         v = 份[i] * 單份
         步.append(f'{名[i]} gets {_串(份[i])} × {_串(單份)} = {_串(v)}.')
+        問記 = ('單', i)
     elif 誰 is not None and (not 問名 or len(問名) == len(名)) and re.search('\\b(?:together|altogether|in total|total|combined|in all|all)\\b', 問, re.I):
         v = 總份 * 單份
         步.append(f'Altogether {_串(總份)} × {_串(單份)} = {_串(v)}.')
+        問記 = ('合',)
     else:
         return None
     if v.denominator != 1 and (not (n0[4] and _有限(v))):
         return None
-    return {'答': v, '步': 步, '工具': ['比例分配（一份＝全體÷總份數）']}
+    記 = {'名': list(名), '份': list(份), 'N': N, '誰': 誰, '問': 問記}
+    return {'答': v, '步': 步, '工具': ['比例分配（一份＝全體÷總份數）'], '記': 記}
 _長 = {'kilometer': 1000, 'km': 1000, 'meter': 1, 'm': 1, 'mile': 1609, 'mi': 1609, 'foot': F(3048, 10000), 'feet': F(3048, 10000), 'yard': F(9144, 10000)}
 _時 = {'hour': 60, 'hr': 60, 'h': 60, 'minute': 1, 'min': 1, 'second': F(1, 60), 'sec': F(1, 60)}
 _率長樣 = re.compile('(?P<r>\\d+(?:\\.\\d+)?)(?P<r2>\\s+and\\s+\\d+(?:\\.\\d+)?)?\\s*(?:-\\s*)?(?P<u>kilometers?|km|miles?|meters?|feet|foot|yards?)\\s*(?:per|an|a|each|/|every)\\s*(?P<t>hours?|hr|h|minutes?|min|seconds?|sec)\\b', re.I)
@@ -275,6 +280,7 @@ def 相對速率(q):
         else:
             步.append(f'Moving the same way, the gap closes by {_串(max(r1, r2))} − {_串(min(r1, r2))} = {_串(合)} {u}s per {t單}.')
         步.append(f'Time = {_串(D[2])} ÷ {_串(合)} = {_串(D[2] / 合)} {t單}s' + (f' = {_串(v)} {問時}s.' if 問時 != t單 else '.'))
+        記 = {'型': '向' if 向 else '同', 'D': D[2], 'r': (r1, r2), '換': _時[t單] / _時[問時], '長': u, '時': t單}
     elif 背 and (not 全數) and (len(問數) == 1):
         mq = re.search('\\bhow (?:far apart|many (kilometers?|km|miles?|meters?|feet|yards?) apart)\\b', 問, re.I)
         mt = re.match('\\s*(hours?|minutes?|seconds?)\\b', 問[問數[0][1]:], re.I)
@@ -284,11 +290,12 @@ def 相對速率(q):
         v = (r1 + r2) * t
         步.append(f'Moving in opposite directions, they separate by {_串(r1)} + {_串(r2)} = {_串(r1 + r2)} {u}s per {t單}.')
         步.append(f'After {_串(t)} {t單}s: {_串(r1 + r2)} × {_串(t)} = {_串(v)} {u}s apart.')
+        記 = {'型': '背', 'T問': 問數[0][2], 'r': (r1, r2), '換': _時[mt.group(1).lower().rstrip('s')] / _時[t單], '長': u, '時': t單}
     else:
         return None
     if v <= 0 or not _有限(v):
         return None
-    return {'答': v, '步': 步, '工具': ['相對速率（相向相加、同向相減）']}
+    return {'答': v, '步': 步, '工具': ['相對速率（相向相加、同向相減）'], '記': 記}
 _腳 = {'chicken': 2, 'hen': 2, 'duck': 2, 'goose': 2, 'bird': 2, 'rooster': 2, 'turkey': 2, 'ostrich': 2, 'peacock': 2, 'parrot': 2, 'rabbit': 4, 'cow': 4, 'pig': 4, 'horse': 4, 'dog': 4, 'cat': 4, 'sheep': 4, 'goat': 4, 'donkey': 4, 'lamb': 4, 'spider': 8, 'ant': 6, 'beetle': 6, 'insect': 6, 'octopus': 8}
 _輪 = {'bicycle': 2, 'bike': 2, 'motorcycle': 2, 'tricycle': 3, 'car': 4, 'truck': 4, 'wagon': 4}
 
@@ -347,7 +354,7 @@ def 二元一次(q):
             return None
         屬 = ml.group(2).lower()
         步 = [f'Each {名[0]} has {_串(a)} {屬}, each {名[1]} has {_串(b)} {屬}; {_串((mh or mv).group(1))} {名[0]}s and {名[1]}s in all.', f'If all {_串(N)} were {名[0]}s there would be {_串(N)} × {_串(a)} = {_串(N * a)} {屬}; the extra {_串(L)} − {_串(N * a)} = {_串(L - N * a)} come from {名[1]}s, {_串(b - a)} more each: {_串(L - N * a)} ÷ {_串(b - a)} = {_串(xy[1])} {名[1]}s.', f'{名[0]}s = {_串(N)} − {_串(xy[1])} = {_串(xy[0])}.']
-        return {'答': v, '步': 步, '工具': ['二元一次（雞兔同籠：全當一種再補差）']}
+        return {'答': v, '步': 步, '工具': ['二元一次（雞兔同籠：全當一種再補差）'], '記': {'名': 名, 'N': N, '每': (a, b), 'T': L, '屬': 屬, '問': [i for i in range(2) if 名[i] in _字們(問)]}}
     價 = []
     for m in re.finditer('\\b(?P<n>[a-z]+)(?:\\s+(?P<h>[a-z]+))?\\s+(?:(?P<c>cost|costs|sell for|sells for|are priced at|is priced at|were priced at)|are|is|were|was)\\s+(?P<d>\\$)?(?P<p>\\d+(?:\\.\\d+)?)(?(d)|\\s+dollars?)(?P<e>\\s+(?:each|apiece|a piece|per (?:ticket|item|piece)))?', 本, re.I):
         if not (m.group('c') or m.group('e')) or m.group('n').lower() in ('total', 'the', 'a', 'an'):
@@ -382,7 +389,7 @@ def 二元一次(q):
     a, b = (價[0][2], 價[1][2])
     步 = [f'{_串(N)} in all; {原名[0]} {_串(a)} dollars each, {原名[1]} {_串(b)} dollars each; total {_串(T)} dollars.', f'If all {_串(N)} were {原名[1]}: {_串(N)} × {_串(b)} = {_串(N * b)}; the difference {_串(T)} − {_串(N * b)} = {_串(T - N * b)} comes from {原名[0]} costing {_串(a - b)} more each: {_串(T - N * b)} ÷ {_串(a - b)} = {_串(xy[0])} {原名[0]}.', f'{原名[1]} = {_串(N)} − {_串(xy[0])} = {_串(xy[1])}.']
     _ = 頭
-    return {'答': v, '步': 步, '工具': ['二元一次（兩種單價：全當一種再補差）']}
+    return {'答': v, '步': 步, '工具': ['二元一次（兩種單價：全當一種再補差）'], '記': {'名': 名, 'N': N, '每': (a, b), 'T': T, '屬': 'dollar', '問': [i for i in range(2) if 名[i] in _字們(問)]}}
 _序 = {'second': 2, 'third': 3, 'fourth': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10, 'last': 0, 'remaining': 0, 'other': 0, 'missing': 0, 'final': 0}
 
 def 平均反推(q):
@@ -484,17 +491,133 @@ def 周長求邊(q):
     if not _有限(v):
         return None
     return {'答': v, '步': 步, '工具': ['周長求邊（長＋寬＝周長÷2，和差／倍數）']}
+_計標 = re.compile('\\b(?:plann?(?:ed|s|ing)?|intend(?:ed|s)?|expect(?:ed|s)?|hop(?:ed|es)|(?:was|were|is|are|had been) (?:supposed|scheduled|going)|meant|want(?:ed|s)|(?:plan|goal|target|aim) (?:was|is) to|aim(?:ed|s)?|wish(?:ed|es)?)\\s+to\\s+(?P<v>[a-z]+)(?:\\s+(?:up|out|in|away))?|\\b(?:had |has |have )?(?:budgeted|reserved) (?:for|on)|\\b(?:plan|goal|target) (?:was|is|of)|\\b(?:expected|anticipated|was expecting|were expecting|planned for|planned on)(?=\\s+(?:about\\s+)?\\$?\\d)', re.I)
+_實標 = '\\b(?:but|instead|actually|really|only|ended up|in the end|in reality|however|turned out|wound up|at the last minute|eventually)\\b'
+_計回 = '(?:than (?:(?:he|she|they|it|we|I|[A-Z][a-z]+|the [a-z]+) (?:had )?)?(?:planned|expected|intended|hoped|wanted|budgeted|meant|planned for|expected to)|than (?:the |his |her |their )?(?:plan|goal|target|budget)|than that|than (?:originally )?planned)'
+
+def 計畫對實際(q):
+    if not _開('思考迴圈_計畫實際'):
+        return None
+    本, 問 = _切(q)
+    if not 問 or _數(問) or re.search('%|\\bpercent\\b|\\beach\\b|\\bper\\b', q, re.I):
+        return None
+    ms = list(_計標.finditer(本))
+    if len(ms) != 1:
+        return None
+    m = ms[0]
+    全數 = _數(本)
+    if len(全數) not in (1, 2):
+        return None
+    mn = re.match('(?:\\s+[a-z]+){0,3}?\\s+(?:a total of\\s+|about\\s+)?(?P<d>\\$)?(?P<n>\\d+(?:\\.\\d+)?)\\s*(?P<x>[a-z]+)?', 本[m.end():], re.I)
+    if not mn:
+        return None
+    N = F(mn.group('n'))
+    計尾 = m.end() + mn.end()
+    計單 = 'dollar' if mn.group('d') or (mn.group('x') or '').lower().startswith('dollar') else _幹((mn.group('x') or '').lower())
+    if not 計單 or any((x[0] < m.start() for x in 全數)):
+        return None
+    後 = 本[計尾:]
+    計動們 = [w.lower() for w in re.findall('[a-z]+', (m.groupdict().get('v') or '') + ' ' + 本[m.end():m.end() + mn.start('n')]) if w.lower() not in ('to', 'a', 'an', 'the', 'for', 'on', 'about', 'total', 'of', 'up', 'out', 'in', 'away', 'spend', 'have', 'get', 'be')]
+    計動 = 計動們[-1] if 計動們 else None
+    if len(全數) == 2:
+        x = 全數[1]
+        if x[0] < 計尾:
+            return None
+        片 = 本[x[1]:x[1] + 60]
+        mk = re.match('\\s*(?:(?P<u1>[a-z]+)\\s+)?(?P<k>more|fewer|less|extra)\\b(?:\\s+(?P<u2>(?!than\\b)[a-z]+))?', 片)
+        前 = 本[計尾:x[0]]
+        if mk:
+            尾 = 片[mk.end():]
+            回 = re.match('[^.;?]{0,25}?' + _計回, 尾, re.I) or re.match('\\s*' + _計回, 片[mk.end('k'):], re.I)
+            if not 回 and (not re.search('\\b(?:ended up|wound up|in the end|actually|instead|only|turned out|but)\\b', 前 + ' ' + 尾[:30], re.I)):
+                return None
+            if re.search('\\bthan\\b', 尾[:40], re.I) and (not 回):
+                return None
+            單 = mk.group('u1') or (mk.group('u2') if (mk.group('u2') or '').lower() not in ('in', 'at', 'on', 'for', 'to', 'of', 'by', 'this', 'that', 'the', 'and', 'than') else '') or ''
+            if 單 and _幹(單.lower()) != 計單 and (not (計單 == 'dollar' and 單.lower().startswith('dollar'))):
+                return None
+            K = x[2]
+            加 = mk.group('k').lower() in ('more', 'extra')
+            A = N + K if 加 else N - K
+            說 = f"Actual = plan {('+' if 加 else '−')} {_串(K)} = {_串(N)} {('+' if 加 else '−')} {_串(K)} = {_串(A)}."
+        elif re.search(_實標, 前, re.I) or re.search(_實標, 本[x[0]:x[1] + 30], re.I) or (計動 and re.search('\\b(?:' + _動形(計動) + ')\\b', 前, re.I) and (not re.search('\\b(?:will|would|can|could|should|to)\\s+(?:[a-z]+\\s+)?$', 前, re.I))):
+            mu = re.match('\\s*([a-z]+)', 本[x[1]:])
+            錢x = bool(x[4]) or bool(mu and mu.group(1).lower().startswith('dollar'))
+            if mu and re.fullmatch('[a-z]{3,}ed|came|went|did|were|was|got|ran|swam', mu.group(1).lower()):
+                mu = None
+            if 錢x != (計單 == 'dollar') or (not 錢x and mu and (_幹(mu.group(1).lower()) != 計單) and (mu.group(1).lower() not in ('of',))):
+                return None
+            if re.search('\\b(?:more|fewer|less|extra|another|each|every|times)\\b', 本[x[1]:x[1] + 25], re.I):
+                return None
+            A = x[2]
+            說 = f'The actual amount is written out: {_串(A)}.'
+        else:
+            return None
+    else:
+        mr = re.search('\\b(?P<k>half|twice|double|triple|three times|a third|one third|a quarter)\\b(?:\\s+(?:as\\s+(?:many|much)|of\\s+(?:that|what|the plan|it)|that(?: many| much| amount)?|the (?:planned|expected) (?:amount|number)))', 後, re.I)
+        if not mr or not re.search(_實標 + '|\\b[a-z]{3,}ed\\b|\\b(?:got|made|sold|read|ran|did|won|ate|bought|built|grew|caught|wrote|drew|swam|rode|took|gave|spent|found)\\b', 後[:mr.start()], re.I):
+            return None
+        k = {'half': F(1, 2), 'twice': F(2), 'double': F(2), 'triple': F(3), 'three times': F(3), 'a third': F(1, 3), 'one third': F(1, 3), 'a quarter': F(1, 4)}[mr.group('k').lower()]
+        A = N * k
+        說 = f"Actual = {mr.group('k')} of the plan = {_串(k)} × {_串(N)} = {_串(A)}."
+    if A < 0 or (計單 != 'dollar' and A.denominator != 1):
+        return None
+    差問 = re.search('\\bhow (?:many|much)\\s+(?:[a-z]+\\s+)?(?P<w>more|fewer|less)\\b|\\bfall short\\b|\\bfell short\\b|\\bshort of\\b|\\bby how (?:many|much)\\b|\\bdifference\\b', 問, re.I)
+    if 差問:
+        w = (差問.group('w') or '').lower() if 差問.groupdict().get('w') else ''
+        if w == 'more' and A <= N or (w in ('fewer', 'less') and A >= N) or (re.search('short', 差問.group(0), re.I) and A >= N):
+            return None
+        if not re.search('\\b(?:than|plan|planned|expected|intended|hoped|budget|goal|target|supposed|meant)\\b', 問, re.I):
+            return None
+        v = abs(A - N)
+        步 = [f'Planned: {_串(N)} (a plan, not what happened).', 說, f'Difference = |{_串(A)} − {_串(N)}| = {_串(v)}.']
+    else:
+        if re.search('\\b(?:plan|planned|plans|intend|intended|expect|expected|hope|hoped|supposed|budget|budgeted|meant|want|wanted|going to|in all|total|altogether|together|left|remain)\\b', 問, re.I):
+            return None
+        if not re.search('\\bhow (?:many|much)\\b[^?]*\\b(?:did|does|do|was|were|is|are|has|have|had)\\b', 問, re.I):
+            return None
+        mq = re.search('\\bhow many\\s+([a-z]+)', 問, re.I)
+        if mq and _幹(mq.group(1).lower()) != 計單 and (not (計單 == 'dollar' and mq.group(1).lower().startswith('dollar'))):
+            return None
+        v = A
+        步 = [f'Planned: {_串(N)} (a plan, not what happened).', 說]
+    if v <= 0:
+        return None
+    return {'答': v, '步': 步, '工具': ['計畫（不進帳，只當基準）', '比較（實際＝計畫 ± 差／倍）']}
 _液 = '(?:liters?|litres?|gallons?|milliliters?|ml|cups?|quarts?|pints?)'
-_進詞 = re.compile('\\b(?:flows? in(?:to)?|pours? in(?:to)?|poured in(?:to)?|fills?|filled|adds?|added|comes? in|enters?|pumped in(?:to)?|pumps? in(?:to)?|runs? in(?:to)?|drips? in(?:to)?|in(?:to)? the (?:tank|pool|tub|bucket|barrel)|gets?|receives?|from (?:a|the) (?:pipe|tap|hose|faucet))\\b', re.I)
+_進詞 = re.compile('\\b(?:flows? in(?:to)?|pours? in(?:to)?|poured in(?:to)?|fills?|filled|adds?|added|comes? in|enters?|pumped in(?:to)?|pumps? in(?:to)?|runs? in(?:to)?|drips?|dripped|dripping|into (?:a|an|the) (?:cup|glass|jar|box|bowl|bottle|pot|can)|in(?:to)? the (?:tank|pool|tub|bucket|barrel)|gets?|receives?|from (?:a|the) (?:pipe|tap|hose|faucet))\\b', re.I)
 _出詞 = re.compile('\\b(?:flows? out|drains?|drained|leaks?|leaked|leaking|empties|emptied|pumped out|pumps? out|runs? out|out of the (?:tank|pool|tub|bucket|barrel)|evaporates?|removes?|removed|outlet|draining|loses?|lost|through (?:a|the) (?:leak|drain|hole)|lets? out)\\b', re.I)
+_流單 = '(?:liters?|litres?|gallons?|milliliters?|millilitres?|ml|cups?|quarts?|pints?|ounces?|cubic (?:meters?|feet|centimeters?)|kilograms?|kg|pounds?|tons?|grams?)'
+_分 = {'second': F(1, 60), 'minute': F(1), 'hour': F(60), 'day': F(1440)}
+
+def _鐘(h, mi, ap):
+    h = int(h) % 12 + (12 if (ap or '').lower().startswith('p') else 0)
+    return F(h * 60 + int(mi or 0))
+
+def _時長們(s):
+    出 = []
+    for m in re.finditer('\\b(?:from|between)\\s+(\\d{1,2})(?::(\\d{2}))?\\s*([ap]\\.?m\\.?)?\\s+(?:to|and|until|till)\\s+(\\d{1,2})(?::(\\d{2}))?\\s*([ap]\\.?m\\.?)?', s, re.I):
+        a, b = (_鐘(m.group(1), m.group(2), m.group(3) or m.group(6)), _鐘(m.group(4), m.group(5), m.group(6)))
+        if b <= a:
+            return None
+        出.append((b - a, m.start(), m.end()))
+    for m in re.finditer('\\b(?:for|after|in|within|over)\\s+(?:(?P<n>\\d+(?:\\.\\d+)?)|(?P<a>an?|one)(?:\\s+full|\\s+whole)?|(?P<h>half an?))\\s+(?P<t>seconds?|minutes?|hours?|days?)\\b', s, re.I):
+        if any((a <= m.start() < b for _, a, b in 出)):
+            continue
+        n = F(m.group('n')) if m.group('n') else F(1, 2) if m.group('h') else F(1)
+        出.append((n * _分[m.group('t').lower().rstrip('s')], m.start(), m.end()))
+    return 出
 
 def 進出水(q):
     if not _開('思考迴圈_進出水'):
         return None
-    本, 問 = _切(q)
-    if not 問 or re.search('%|\\bpercent|\\bhalf\\b|\\bcapacity\\b|\\bfull\\b', 本, re.I):
+    q = re.sub('\\b([ap])\\.m\\.(?=\\s+[A-Z])', '\\1m.', q, flags=re.I)
+    本, 問 = _切(re.sub('\\b([ap])\\.m\\.', '\\1m', q, flags=re.I))
+    if not 問 or re.search('%|\\bpercent|\\bcapacity\\b|\\bfull\\b(?!\\s+day)', 本, re.I):
         return None
-    率們 = list(re.finditer('(?P<r>\\d+(?:\\.\\d+)?)\\s+(?P<u>' + _液 + ')\\s+(?:per|a|an|each|every)\\s+(?P<t>minute|hour|second)\\b', 本, re.I))
+    率們 = list(re.finditer('(?P<r>\\d+(?:\\.\\d+)?)\\s+(?P<u>' + _流單 + ')(?:\\s+of\\s+[a-z]+)?\\s+(?:per|a|an|each|every)\\s+(?P<t>second|minute|hour|day)\\b', 本, re.I))
+    率們 += [m for m in re.finditer('\\b(?:every|each|per)\\s+(?P<t>second|minute|hour|day)\\s*,?\\s+(?P<r>\\d+(?:\\.\\d+)?)\\s+(?P<u>' + _流單 + ')', 本, re.I) if not any((m.start() <= x.start() < m.end() or x.start() <= m.start() < x.end() for x in 率們))]
+    率們.sort(key=lambda m: m.start())
     if not 率們 or len(率們) > 2:
         return None
     u = 率們[0].group('u').lower().rstrip('s')
@@ -502,15 +625,29 @@ def 進出水(q):
     if any((m.group('u').lower().rstrip('s') != u or m.group('t').lower() != t單 for m in 率們)):
         return None
     率位 = {m.start('r') for m in 率們}
-    起們 = [x for x in _數(本) if x[0] not in 率位]
-    if len(起們) != 1 or not re.match('\\s*' + _液, 本[起們[0][1]:], re.I) or 起們[0][0] > 率們[0].start():
+    長們 = _時長們(本)
+    問長 = _時長們(問)
+    if 長們 is None or 問長 is None:
         return None
-    V = 起們[0][2]
+    時位 = [(a, b) for _, a, b in 長們]
+    起們 = [x for x in _數(本) if x[0] not in 率位 and (not any((a <= x[0] < b for a, b in 時位))) and (not re.match(':\\d', 本[x[1]:x[1] + 3])) and (not re.search('\\d:$', 本[max(0, x[0] - 2):x[0]]))]
+    if len(起們) == 1 and re.match('\\s*' + _流單, 本[起們[0][1]:], re.I):
+        前 = 本[max(0, 起們[0][0] - 40):起們[0][0]]
+        近 = 本[max(0, 起們[0][0] - 22):起們[0][0]]
+        if re.search('\\bholds?\\b|\\bcan hold\\b|\\bcapacity\\b', 近, re.I) and (not re.match('\\s*' + _流單 + '(?:\\s+of\\s+[a-z]+)?\\s+(?:right\\s+)?now\\b', 本[起們[0][1]:], re.I)):
+            return None
+        if not re.search('\\b(?:has|had|have|contains?|contained|already|starts? (?:out )?with|started (?:out )?with|began with|begins with|held|with)\\b', 近, re.I) and (_出詞.search(前) or _進詞.search(前)):
+            return None
+        V = 起們[0][2]
+    elif not 起們 and re.search('\\b(?:an? |the )?empty\\b|\\bstarts? (?:out )?empty\\b', 本, re.I):
+        V = F(0)
+    else:
+        return None
     淨 = F(0)
     步 = [f'The tank starts with {_串(V)} {u}s.']
     上 = 0
     for m in 率們:
-        a = max([本.rfind('.', 0, m.start()), 本.rfind(',', 0, m.start()), 上] + [本.rfind(w, 0, m.start()) + len(w) - 1 for w in (' and ', ' while ', ' but ', ' whereas ')])
+        a = max([本.rfind('.', 0, m.start()), 本.rfind(',', 0, m.start()), 上] + [本.rfind(w, 0, m.start()) + len(w) - 1 for w in (' and ', ' while ', ' but ', ' whereas ') if 本.rfind(w, 0, m.start()) >= 0])
         上 = m.end()
         前 = 本[max(0, a):m.start()]
         進, 出 = (bool(_進詞.search(前)), bool(_出詞.search(前)))
@@ -525,17 +662,24 @@ def 進出水(q):
         步.append(f"{('In' if 進 else 'Out')}: {_串(r)} {u}s per {t單}.")
     if len(率們) == 2:
         步.append(f'Net change = {_串(淨)} {u}s per {t單}.')
-    問數 = _數(問)
-    if len(問數) == 1:
-        mt = re.match('\\s*(minutes?|hours?|seconds?)\\b', 問[問數[0][1]:], re.I)
-        if not mt or not re.search('\\b(?:after|in|within|for)\\s+$', 問[max(0, 問數[0][0] - 8):問數[0][0]], re.I):
+    問數 = [x for x in _數(問) if not any((a <= x[0] < b for _, a, b in 問長)) and (not re.match(':\\d', 問[x[1]:x[1] + 3])) and (not re.search('\\d:$', 問[max(0, x[0] - 2):x[0]]))]
+    問鐘 = re.search('\\b(?:at|by)\\s+\\d{1,2}(?::\\d{2})?\\s*[ap]\\.?m\\.?', 問, re.I)
+    if 問數 or len(長們) + len(問長) > 1:
+        return None
+    if len(長們) + len(問長) == 1:
+        if not re.search('\\bhow (?:much|many)\\b', 問, re.I) or re.search('\\b(?:more|less|fewer|than|each|per|flow(?:ed|s)? (?:in|out)|leak(?:ed|s)?|drain(?:ed|s)?|lose|lost|add(?:ed)?|pump(?:ed)?)\\b', 問, re.I):
             return None
-        if not re.search('\\bhow (?:much|many ' + _液 + ')\\b', 問, re.I):
+        if not re.search('\\b(?:in|inside)\\s+(?:the|her|his|their|a)\\b|\\bleft\\b|\\bremains?\\b|\\bremaining\\b|\\b(?:have|has|contain|contains|hold|holds)\\b|\\bnow\\b|\\bthen\\b|\\bthere\\b', 問, re.I) and (not 問鐘):
             return None
-        t = 問數[0][2] * _時[mt.group(1).lower().rstrip('s')] / _時[t單]
+        mu = re.search('\\bhow many\\s+([a-z]+)', 問, re.I)
+        if mu and (not re.match(_流單, mu.group(1), re.I)) and (mu.group(1).lower() != 'cubic'):
+            return None
+        if mu and mu.group(1).lower() != 'cubic' and (mu.group(1).lower().rstrip('s') != u):
+            return None
+        t = (長們 + 問長)[0][0] / _分[t單]
         v = V + 淨 * t
         步.append(f"After {_串(t)} {t單}s: {_串(V)} {('+' if 淨 >= 0 else '−')} {_串(abs(淨))} × {_串(t)} = {_串(v)} {u}s.")
-    elif not 問數 and re.search('\\b(?:empty|run dry|be emptied)\\b', 問, re.I) and re.search('\\bhow (?:long|many (?:minutes|hours|seconds))\\b', 問, re.I):
+    elif re.search('\\b(?:empty|run dry|be emptied)\\b', 問, re.I) and re.search('\\bhow (?:long|many (?:minutes|hours|seconds))\\b', 問, re.I):
         if 淨 >= 0:
             return None
         mq = re.search('\\bhow many (minutes|hours|seconds)\\b', 問, re.I)
@@ -599,7 +743,8 @@ def 百分鏈(q):
             步.append(f'Minus the coupon: {_串(舊)} − {_串(x)} = {_串(v)}.')
     if v <= 0 or (v * 100).denominator != 1:
         return None
-    return {'答': v, '步': 步, '工具': ['百分鏈（照文序：×(1±p)、＋費、－券）']}
+    記 = {'P': P, '操': [(種, x) for _, 種, x, _s, _p in 操]}
+    return {'答': v, '步': 步, '工具': ['百分鏈（照文序：×(1±p)、＋費、－券）'], '記': 記}
 _工人 = '(?:workers?|people|persons?|men|women|machines?|painters?|builders?|pumps?|robots?|printers?|employees?|chefs?|cooks?|bakers?|farmers?|students?|friends?|hoses?|taps?|tractors?)'
 
 def 工作率(q):
@@ -830,6 +975,8 @@ def 乘法鏈(q):
     if not _開('思考迴圈_乘法鏈'):
         return None
     本, 問 = _切(q)
+    if 問 and _開('思考迴圈_事件量加總') and _問動(問):
+        return None
     if not 問 or _鏈排.search(本) or re.search("\\b(?:left|more|less|fewer|than|each|per|remain\\w*|average|cost|spend|not|without|except)\\b|n't\\b", 問, re.I):
         return None
     if re.search("\\b(?:unavailable|except|not|never|without|closed|broken|missing|than|every day|daily|weekly|from monday|a week)\\b|n't\\b", 本, re.I):
@@ -860,6 +1007,7 @@ def 乘法鏈(q):
     目 = _幹(片.split(' of ')[0].split()[-1]) if ' of ' in 片 else _幹(片.split()[-1])
     句們 = [s for s in re.split('(?<=[.!;])\\s+', 本) if s.strip()]
     計們, 鏈們, 局們, 用位 = ([], [], [], set())
+    局因, 計因 = ([], {})
     倍們 = []
     for si, s in enumerate(句們):
         數們 = _數(s)
@@ -876,6 +1024,7 @@ def 乘法鏈(q):
             X = _名頭(m.group(2))[0]
             Y = _名頭(m.group(4))[0]
             局們.append((si, n * mm, Y, f'{_串(n)} {m.group(2)} × {_串(mm)} {m.group(4)}'))
+            局因.append((n, mm))
             用位 |= {(si, m.start(1)), (si, m.start(3))}
         if _開('思考迴圈_鏈各含'):
             for m in re.finditer('(?<![\\w-])(\\w+) ([a-z][a-z -]*?),? (?:each )?(?:containing|with|holding|having|that (?:each )?(?:hold|contain|have)) (\\w+) ([a-z][a-z -]*?) (?:each|apiece|in each|inside each)\\b', s, re.I):
@@ -886,6 +1035,7 @@ def 乘法鏈(q):
                 if not X or not Y or X == Y:
                     continue
                 局們.append((si, n * mm, Y, f'{_串(n)} {_複(X)} × {_串(mm)} {_複(Y)}'))
+                局因.append((n, mm))
                 用位 |= {(si, m.start(1)), (si, m.start(3))}
         for m in re.finditer('\\beach (?:of (?:their|his|her|the|these|those) )?([a-z][a-z-]*(?: [a-z][a-z-]*)?) ' + _鏈動 + ' (?:exactly |about )?(\\w+)', s, re.I):
             if (si, m.start(2)) in 用位:
@@ -959,6 +1109,7 @@ def 乘法鏈(q):
         if len(cs) == 1:
             已配.add(id(cs[0]))
             局們.append((si, cs[0][1] * M, Y, f'{_串(cs[0][1])} {_複(X)} × {_串(M)} {_複(Y)}'))
+            局因.append((cs[0][1], M))
         else:
             剩鏈.append(L)
     剩計 = [c for c in 計們 if id(c) not in 已配]
@@ -967,9 +1118,11 @@ def 乘法鏈(q):
         for i, t in enumerate(局們):
             if t[0] == si:
                 局們[i] = (t[0], t[1] * k, t[2], f'({t[3]}) × {_串(k)}')
+                局因[i] = 局因[i] + (k,)
                 hit = True
         for i, c in enumerate(剩計):
             if c[0] == si:
+                計因[c[0], c[3]] = 計因.get((c[0], c[3]), (c[1],)) + (k,)
                 剩計[i] = (c[0], c[1] * k, c[2], c[3])
                 hit = True
         if not hit:
@@ -1009,7 +1162,17 @@ def 乘法鏈(q):
         return None
     if len([t for t in 說]) > 1:
         說.append(f'Altogether {_串(v)} {_複(目)}.')
-    return {'答': v, '步': 說, '工具': ['乘法鏈（件數×每件量，可串接）']}
+
+    def 樹(Y, 深=0):
+        部 = [('積', 計因.get((c[0], c[3]), (c[1],)), None) for c in 剩計 if c[2] == Y]
+        部 += [('積', 局因[i], None) for i, t in enumerate(局們) if t[2] == Y]
+        部 += [('積', (L[1],), 樹(L[3], 深 + 1)) for L in 剩鏈 if L[2] == Y] if 深 < 5 else []
+        return ('和', 部)
+    try:
+        記 = 樹(目)
+    except Exception:
+        記 = None
+    return {'答': v, '步': 說, '工具': ['乘法鏈（件數×每件量，可串接）'], '記': 記}
 _扣動 = '(?:selling|using|giving away|giving out|handing out|eating|losing|shipping|donating|breaking|mailing)'
 _扣被 = '(?:sold|used|given away|given out|handed out|eaten|lost|shipped|donated|broken|mailed|removed|taken)'
 _扣樣 = [re.compile('\\b(?:after|once)\\s+' + _扣動 + '\\s+(?P<n>\\w+)(?:\\s+of\\s+(?:the|them|those|these))?(?:\\s+(?P<y>[a-z]+))?\\s*,\\s*', re.I), re.compile('\\b(?:after|once)\\s+(?P<n>\\w+)(?:\\s+of\\s+(?:the|them|those|these))?(?:\\s+(?P<y>[a-z]+))?\\s+(?:were|are|was|is|have been|had been|got|get)\\s+' + _扣被 + '\\s*,\\s*', re.I)]
@@ -1076,7 +1239,7 @@ def 鏈扣(q):
     if v < 0 or F(v).denominator != 1:
         return None
     步 = 擾 + list(x['步']) + [f"After {_串(n)} {_複(目)} go out: {_串(x['答'])} − {_串(n)} = {_串(v)} {_複(目)} remain."]
-    return {'答': v, '步': 步, '工具': ['乘法鏈（件數×每件量）', '扣除（移出）']}
+    return {'答': v, '步': 步, '工具': ['乘法鏈（件數×每件量）', '扣除（移出）'], '記': {'鏈': x.get('記'), '扣': n}}
 _口詞 = '(?:entrance|gate|gateway|opening|door|doorway|gap|path|driveway|entry)'
 
 def 周長扣口(q):
@@ -1260,6 +1423,7 @@ def 倒推起點(q):
         return None
     句界 = [0] + [m.end() for m in re.finditer('[.!;]\\s+', 本)]
     末, 出, 入, 用 = ([], [], [], set())
+    末記, 事記 = (None, [])
     步 = []
     for m in re.finditer('\\b(?:was|were|is|are)\\s+left\\s+with\\s+(?P<k>' + _K字2 + '|three times|\\w+ times|half)\\s+as\\s+(?:much|many)(?:\\s+[a-z]+)?\\s+as\\s+(?P<Z>' + _名 + ')\\b', 本):
         k = F(1, 2) if m.group('k').lower() == 'half' else _倍(m.group('k'))
@@ -1270,6 +1434,7 @@ def 倒推起點(q):
         if len(zs) != 1:
             return None
         末.append(k * zs[0][2])
+        末記 = ('倍', k, zs[0][2], Z)
         用.add(zs[0][0])
         用 |= {x[0] for x in 全數 if m.start('k') <= x[0] < m.end('k')}
         步.append(f"{Z} has {_串(zs[0][2])}; at the end there is {m.group('k')} as much: {_串(k)} × {_串(zs[0][2])} = {_串(k * zs[0][2])}.")
@@ -1286,6 +1451,7 @@ def 倒推起點(q):
             return None
         if re.match('[^.,;]*?\\b(?:remained|remain|remains|were left|was left|are left|is left|left over|left)\\b', 後, re.I) or re.search('\\b(?:left with|remaining|still has|still had|only has|only had)\\s+(?:only\\s+)?\\$?$', 前, re.I):
             末.append(x[2])
+            末記 = ('量', x[2])
             用.add(x[0])
             步.append(f'At the end: {_串(x[2])} {_複(目)}.')
             continue
@@ -1294,6 +1460,8 @@ def 倒推起點(q):
             return None
         種 = max(出s)[1]
         (出 if 種 == '出' else 入).append(x[2])
+        事記.append((種, x[2], None))
+        基i = len(事記) - 1
         用.add(x[0])
         上 = (x[2], 種)
         步.append(f"{('Out' if 種 == '出' else 'In')}: {_串(x[2])} {_複(目)}.")
@@ -1304,6 +1472,7 @@ def 倒推起點(q):
             if k is None:
                 return None
             (出 if 種 == '出' else 入).append(k * x[2])
+            事記.append((種, k, 基i))
             步.append(f"{('Out' if 種 == '出' else 'In')}: {mb.group('k')} as many = {_串(k)} × {_串(x[2])} = {_串(k * x[2])} {_複(目)}.")
             用 |= {y[0] for y in 全數 if x[1] + mb.start('k') <= y[0] < x[1] + mb.end('k')}
     _ = 上
@@ -1315,7 +1484,7 @@ def 倒推起點(q):
     if v <= 0 or (目 != 'dollar' and F(v).denominator != 1):
         return None
     步.append(f'Working backward: start = end + what went out − what came in = {_串(末[0])}' + ''.join((f' + {_串(a)}' for a in 出)) + ''.join((f' − {_串(a)}' for a in 入)) + f' = {_串(v)}.')
-    return {'答': v, '步': 步, '工具': ['時序帳倒推（起＝末＋出－入）', '倍事（k × 前一筆）']}
+    return {'答': v, '步': 步, '工具': ['時序帳倒推（起＝末＋出－入）', '倍事（k × 前一筆）'], '記': {'末': 末記, '事': 事記, '目': 目}}
 
 def _讀回(題, 期, 記):
     import 思考迴圈 as T
@@ -1325,7 +1494,11 @@ def _讀回(題, 期, 記):
     return 判 == '一致'
 
 def _複名(w):
-    return w if w.endswith('s') else w[:-1] + 'ies' if w.endswith('y') and w[-2:-1] not in 'aeiou' else w + 's'
+    if w.endswith('s'):
+        return w
+    if w.endswith(('ch', 'sh', 'x', 'z')):
+        return w + 'es'
+    return w[:-1] + 'ies' if w.endswith('y') and w[-2:-1] not in 'aeiou' else w + 's'
 
 def 兩類合計(q):
     if not _開('思考迴圈_兩類合計'):
@@ -1338,12 +1511,14 @@ def 兩類合計(q):
     問 = 關們[-1]['槽']
     陳 = [k for k in 關們[:-1] if isinstance(k['槽'].get('量'), (int, F))]
     每們 = [k for k in 陳 if k['概念'] == '每份']
+    if len(每們) == 2 and 每們[0]['槽']['類'] == 每們[1]['槽']['類'] and 每們[0]['槽'].get('類全') and 每們[1]['槽'].get('類全') and (每們[0]['槽']['類全'] != 每們[1]['槽']['類全']):
+        每們 = [dict(k, 槽=dict(k['槽'], 類=k['槽']['類全'])) for k in 每們]
     if len(每們) != 2 or 每們[0]['槽']['物'] != 每們[1]['槽']['物'] or 每們[0]['槽']['類'] == 每們[1]['槽']['類']:
         return None
     P = 每們[0]['槽']['物']
     A, B = (每們[0]['槽']['類'], 每們[1]['槽']['類'])
     a, b = (F(每們[0]['槽']['量']), F(每們[1]['槽']['量']))
-    其他 = [k for k in 陳 if k not in 每們]
+    其他 = [k for k in 陳 if k['概念'] != '每份']
     合們 = [k for k in 其他 if k['槽'].get('物') == P]
     總們 = [k for k in 其他 if k['槽'].get('物') not in (P, None)]
     if len(合們) != 1 or len(總們) != 1 or len(陳) != 4:
@@ -1458,9 +1633,304 @@ def 平均速率(q):
         return None
     步 += [f'Total distance {_串(總距)} {_複名(距單)}, total time {_串(總時)} {_複名(時單)}.', f'Average speed = total distance ÷ total time = {_串(總距)} ÷ {_串(總時)} = {_串(v)} {_複名(距單)} per {時單} (not the average of the speeds).']
     return {'答': v, '步': 步, '工具': ['每段時間＝距離÷速率', '合計', '平均速率＝總距離÷總時間', '讀回驗算'], '讀回': 讀回}
+_長度cm = {'millimeter': F(1, 10), 'mm': F(1, 10), 'centimeter': F(1), 'cm': F(1), 'meter': F(100), 'm': F(100), 'kilometer': F(100000), 'km': F(100000)}
+_長字 = '(millimeters?|centimeters?|meters?|kilometers?|mm|cm|km|m)\\b'
+
+def _長(w):
+    w = w.lower()
+    return _長度cm.get(w) or _長度cm.get(w[:-1] if w.endswith('s') else w)
+
+def _長名(w):
+    w = w.lower()
+    w = w[:-1] if w.endswith('s') and w[:-1] in _長度cm else w
+    return {'mm': 'millimeter', 'cm': 'centimeter', 'm': 'meter', 'km': 'kilometer'}.get(w, w)
+_實 = re.compile('\\b(?:actual|actually|real|really|in reality|in real life|on the ground)\\b', re.I)
+_圖 = re.compile('\\b(?:on (?:the|a|this) (?:map|blueprint|drawing|plan|model|diagram|chart)|map|blueprint|drawing|plan|model)\\b', re.I)
+
+def 比例尺(q):
+    if not _開('思考迴圈_比例尺'):
+        return None
+    本, 問 = _切(q)
+    if not 問:
+        return None
+    全 = q
+    k = None
+    m = re.search('\\bscale of 1\\s*(?::|to)\\s*([\\d,]+)\\b', 全, re.I)
+    尺位 = []
+    if m:
+        k = F(m.group(1).replace(',', ''))
+        尺位 = [m.span()]
+    m2 = re.search('\\b(?:1|one|each|every) ' + _長字 + '(?: on (?:the|a|this) \\w+)? (?:represents|stands for|equals|is equal to|corresponds to|means|is) (\\d+(?:\\.\\d+)?) ' + _長字, 全, re.I)
+    if m2:
+        if k is not None:
+            return None
+        k = F(m2.group(2)) * _長(m2.group(3)) / _長(m2.group(1))
+        尺位 = [m2.span()]
+    if k is None or k <= 1:
+        return None
+    量們 = [x for x in re.finditer('(\\d+(?:\\.\\d+)?)[ -]' + _長字, 全, re.I) if not any((a <= x.start() < b for a, b in 尺位))]
+    if len(量們) != 1:
+        return None
+    x = 量們[0]
+    v, u = (F(x.group(1)), x.group(2))
+    起 = max(全.rfind('.', 0, x.start()), 全.rfind(',', 0, x.start()), 全.rfind('?', 0, x.start())) + 1
+    迄 = min([i for i in (全.find('.', x.end()), 全.find(',', x.end()), 全.find('?', x.end())) if i >= 0] or [len(全)])
+    子 = 全[起:迄]
+    句起 = max(全.rfind('.', 0, x.start()), 全.rfind('?', 0, x.start())) + 1
+    句 = 全[句起:迄]
+    if _實.search(子):
+        給 = '實'
+    elif _圖.search(子) or _圖.search(句):
+        給 = '圖'
+    else:
+        return None
+    問句 = 問 if 問 else ''
+    if re.match('\\s*(?:If|When|Given that)\\b', 問句) and ',' in 問句:
+        問句 = 問句.rsplit(',', 1)[1]
+    mq = re.search('\\b(?:in|how many) ' + _長字, 問句, re.I)
+    if not mq:
+        return None
+    uq = mq.group(1)
+    要 = '實' if _實.search(問句) else '圖' if re.search('\\bon (?:the|a|this) (?:map|blueprint|drawing|plan|model|diagram)\\b', 問句, re.I) else None
+    if 要 is None or 要 == 給:
+        return None
+    讀回 = []
+    if 給 == '圖':
+        圖cm = v * _長(u)
+        實cm = 圖cm * k
+        答 = 實cm / _長(uq)
+    else:
+        實cm = v * _長(u)
+        圖cm = 實cm / k
+        答 = 圖cm / _長(uq)
+    if not _有限(答) or not _有限(圖cm) or (not _有限(實cm)):
+        return None
+    if not _讀回(f'One map centimeter is {_串(k)} real centimeters. How many real centimeters are in {_串(圖cm)} map centimeters?', 實cm, 讀回):
+        return None
+    if 給 == '圖' and _長名(uq) != 'centimeter':
+        if not _讀回(f'One {_長名(uq)} is {_串(_長(uq))} centimeters. How many {_長名(uq)}s are in {_串(實cm)} centimeters?', 答, 讀回):
+            return None
+    if 給 == '實' and _長名(u) != 'centimeter':
+        if not _讀回(f'One {_長名(u)} is {_串(_長(u))} centimeters. How many centimeters are in {_串(v)} {_長名(u)}s?', 實cm, 讀回):
+            return None
+    說尺 = f'The scale means 1 centimeter on the map is {_串(k)} centimeters in reality.'
+    if 給 == '圖':
+        步 = [說尺, f'{_串(v)} {_長名(u)}s on the map is {_串(圖cm)} centimeters; × {_串(k)} = {_串(實cm)} centimeters in reality.', f'{_串(實cm)} centimeters = {_串(答)} {_長名(uq)}s.']
+    else:
+        步 = [說尺, f'{_串(v)} {_長名(u)}s in reality is {_串(實cm)} centimeters; ÷ {_串(k)} = {_串(圖cm)} centimeters on the map.', f'{_串(圖cm)} centimeters = {_串(答)} {_長名(uq)}s.']
+    return {'答': 答, '步': 步, '工具': ['比例尺＝換算率', '單位換算', '讀回驗算'], '讀回': 讀回}
+_同時問 = re.compile('\\b(?:together again|next (?:\\w+ ){0,2}(?:together|at the same time)|again at the same (?:time|instant|moment)|together\\b.*\\b(?:again|next)|next (?:\\w+ ){0,3}same (?:time|instant)|(?:same|both) (?:\\w+ ){0,3}(?:meet|line up) again|meet again|line up again|coincide again|smallest square)\\b', re.I)
+
+def 同時再遇(q):
+    if not _開('思考迴圈_最小公倍數'):
+        return None
+    本, 問 = _切(q)
+    if not 問 or not _同時問.search(q) or re.search('\\b(?:at )?what time\\b|\\bwhen\\b', 問, re.I):
+        return None
+    去 = re.sub('\\b\\d{1,2}:\\d{2}\\s*(?:a\\.?m\\.?|p\\.?m\\.?)?', ' ', q, flags=re.I)
+    去 = re.sub('\\b(?:[Rr]oute|[Ll]ine|[Nn]o\\.|[Nn]umber|[Gg]ate|[Pp]latform|[Tt]rain|[Bb]us)\\s+[A-Z]?\\d+\\b', ' ', 去)
+    數們 = list(re.finditer('(?<![\\w.])(\\d+)(?:\\s+|-)([a-z]+)', 去))
+    全數 = re.findall('(?<![\\w.:])\\d+(?:\\.\\d+)?(?![\\w:])', 去)
+    if len(數們) < 2 or len(數們) != len(全數) or len(數們) > 3:
+        return None
+    單們 = {_幹(m.group(2)) for m in 數們}
+    if len(單們) != 1:
+        return None
+    單 = 數們[0].group(2)
+    ps = [int(m.group(1)) for m in 數們]
+    if min(ps) <= 0 or len(set(ps)) != len(ps):
+        return None
+    L = 1
+    for p in ps:
+        L = L * p // math.gcd(L, p)
+    if L in ps:
+        pass
+    讀回 = []
+    for p in ps:
+        if not _讀回(f'A bus leaves every {p} minutes. How many buses leave in {L} minutes?', F(L, p), 讀回):
+            return None
+    名 = 單 if 單.endswith('s') else 單 + 's'
+    步 = [f'One repeats every {ps[0]} {名}, the other every {ps[1]} {名}' + (f', the third every {ps[2]} {名}' if len(ps) > 2 else '') + '.', f"They line up again at the first common multiple: multiples of {max(ps)} are {', '.join((str(max(ps) * i) for i in range(1, L // max(ps) + 1)))}.", f'{L} is the first one that ' + ' and '.join((f'{p}' for p in ps if p != max(ps))) + f' also divides, so the answer is {L} {名}.']
+    return {'答': F(L), '步': 步, '工具': ['週期們', '最小公倍數（列倍數找第一個共同的）', '讀回驗算'], '讀回': 讀回, '記': {'週期': ps, '單': _幹(單)}}
+_持有動 = '(?:have|has|had|hold|holds|held|contain|contains|contained|keep|keeps|kept|own|owns|owned|be|is|are|was|were|there)'
+
+def _問動(問):
+    m = re.search('\\bhow (?:many|much)\\b(?:\\s+[a-z\\-]+){0,3}?\\s+(?:did|does|do|will|has|have|had)\\s+(?:[A-Za-z]+\\s+){1,2}?([a-z]+)(?:\\s+(up|out|away|off|in|down|back))?\\b', 問, re.I)
+    if not m or re.fullmatch(_持有動, m.group(1), re.I):
+        return None
+    return (m.group(1).lower(), (m.group(2) or '').lower())
+
+def _動形(v):
+    不規則 = {'dig': 'dug', 'take': 'took|taken', 'give': 'gave|given', 'pick': 'picked', 'eat': 'ate|eaten', 'get': 'got|gotten', 'find': 'found', 'catch': 'caught', 'buy': 'bought', 'sell': 'sold', 'throw': 'threw|thrown', 'bring': 'brought', 'draw': 'drew|drawn', 'pull': 'pulled'}
+    基 = v
+    形們 = {基, 基 + 's', 基 + 'es', 基 + 'ed', 基 + 'd', 基 + 'ing', 基 + 基[-1] + 'ing' if re.search('[^aeiou][aeiou][^aeiouwxy]$', 基) else 基 + 'ing'}
+    形們 |= set(不規則.get(基, '').split('|')) - {''}
+    return '|'.join(sorted(形們, key=len, reverse=True))
+
+def 事件量加總(q):
+    if not _開('思考迴圈_事件量加總'):
+        return None
+    本, 問 = _切(q)
+    if not 問 or _數(問):
+        return None
+    動 = _問動(問)
+    if not 動:
+        return None
+    v, 副 = 動
+    形 = _動形(v)
+    子們 = [m for m in re.finditer('\\b(?:' + 形 + ')\\b' + ('\\s+' + 副 if 副 else '') + '\\b([^.;?!]*)', 本, re.I)]
+    if not 子們:
+        return None
+    if re.search('\\b(?:more|fewer|less)\\b[^.;?!]*\\bthan\\b|\\bas\\s+(?:many|much)\\b[^.;?!]*\\bas\\b|\\b(?:twice|thrice|double|triple|half)\\b|\\b\\w+\\s+times\\s+(?:as|more|the)\\b', 本, re.I):
+        return None
+    件數 = {}
+    for m in re.finditer('(?<![\\w.$])(\\d+)\\s+([a-z]+)\\b', 本):
+        件數.setdefault(_幹(m.group(2)), F(m.group(1)))
+    總, 步, 用, 乘過 = (F(0), [], set(), False)
+    事記 = []
+    for m in 子們:
+        if re.search("\\b(?:plan(?:s|ned)?|intend(?:s|ed)?|want(?:s|ed)?|hop(?:es|ed)?|tr(?:y|ies|ied)|meant|going|wish(?:es|ed)?|expect(?:s|ed)?|need(?:s|ed)?|decided not)\\s+to\\s+$|\\b(?:would|could|should|might|will not|won't|didn't|did not|never)\\s+$", 本[max(0, m.start() - 20):m.start()], re.I):
+            return None
+        尾 = m.group(1)
+        段們 = re.split(',?\\s*\\b(?:plus|and also|and then|and)\\b\\s*', 尾)
+        for i, 段 in enumerate(段們):
+            mm = re.match('\\s*(?:another\\s+)?(\\d+)\\s+([a-z]+)\\b(.*)$', 段, re.I)
+            if not mm:
+                if re.search('\\d', 段) or i == 0:
+                    return None
+                continue
+            n, x, 餘 = (F(mm.group(1)), mm.group(2), mm.group(3))
+            me = re.search('\\b(?:from|in|on|out of|off)\\s+each\\s+([a-z]+)\\b|\\bper\\s+([a-z]+)\\b|\\beach\\s+([a-z]+)\\b', 餘, re.I)
+            if me:
+                y = _幹(me.group(1) or me.group(2) or me.group(3))
+                k = 件數.get(y)
+                if k is None:
+                    return None
+                總 += n * k
+                用 |= {n, k}
+                乘過 = True
+                事記.append((n, k))
+                步.append(f'{_串(n)} {x} from each of the {_串(k)} {y}s: {_串(n)} × {_串(k)} = {_串(n * k)}.')
+            else:
+                if re.search('\\d', 餘):
+                    return None
+                總 += n
+                用.add(n)
+                事記.append((n, None))
+                步.append(f'{_串(n)} more {x} {v} {副}'.rstrip() + '.')
+    if not 步 or 總 <= 0:
+        return None
+    for 句 in re.split('(?<=[.!?])\\s+', 本):
+        沒用 = [x for x in re.findall('(?<![\\w.$])\\d+(?:\\.\\d+)?(?![\\d])', 句) if F(x) not in 用]
+        if 沒用 and (not re.search('\\b' + _持有動 + '\\b|\\bwith\\b', 句, re.I)):
+            return None
+    if not 乘過 and (len(步) == 1 or not re.search('\\b(?:in all|altogether|in total|total|combined|together)\\b', 問, re.I)):
+        return None
+    步.append(f'The question asks for the amount of the action ({v} {副}'.rstrip() + f') in all, not what is held: {_串(總)}.')
+    主 = None
+    try:
+        ms = re.search('\\b(?:did|does|do|will|has|have|had)\\s+([A-Za-z]+)\\s', 問)
+        if ms:
+            主 = ms.group(1) if re.fullmatch(_名, ms.group(1)) and _人名(ms.group(1), q) else None
+            if 主 is None and ms.group(1).lower() in ('he', 'she', 'they', 'it'):
+                主 = next((w for w in re.findall('\\b' + _名 + '\\b', 本) if _人名(w, q)), None)
+                if 主 is None:
+                    mn = re.match('\\s*(?:A|An|The)\\s+([a-z]+)\\b', 本)
+                    主 = mn.group(1) if mn else None
+    except Exception:
+        主 = None
+    mo = re.search('\\bhow many\\s+([a-z]+)', 問, re.I)
+    return {'答': 總, '步': 步, '工具': ['所求＝動作量（不是持有量）', '事件量加總（每件量 × 件數＋另外一筆）'], '記': {'事': 事記, '動': v, '副': 副, '主': 主, '物': _幹(mo.group(1)) if mo else None}}
+_量綱 = {'milligram': ('重', F(1)), 'mg': ('重', F(1)), 'gram': ('重', F(1000)), 'g': ('重', F(1000)), 'kilogram': ('重', F(10 ** 6)), 'kg': ('重', F(10 ** 6)), 'milliliter': ('容', F(1)), 'ml': ('容', F(1)), 'liter': ('容', F(1000)), 'litre': ('容', F(1000)), 'l': ('容', F(1000)), 'millimeter': ('長', F(1)), 'mm': ('長', F(1)), 'centimeter': ('長', F(10)), 'cm': ('長', F(10)), 'meter': ('長', F(1000)), 'm': ('長', F(1000)), 'kilometer': ('長', F(10 ** 6)), 'km': ('長', F(10 ** 6))}
+_量綱字 = '(milligrams?|grams?|kilograms?|milliliters?|liters?|litres?|millimeters?|centimeters?|meters?|kilometers?|mg|kg|ml|mm|cm|km)\\b'
+
+def _綱(w):
+    w = w.lower()
+    return _量綱.get(w) or _量綱.get(w[:-1] if w.endswith('s') else w)
+
+def _綱名(w):
+    w = w.lower()
+    w = w[:-1] if w.endswith('s') and w[:-1] in _量綱 else w
+    return {'mg': 'milligram', 'g': 'gram', 'kg': 'kilogram', 'ml': 'milliliter', 'l': 'liter', 'litre': 'liter', 'mm': 'millimeter', 'cm': 'centimeter', 'm': 'meter', 'km': 'kilometer'}.get(w, w)
+_換深 = [0]
+
+def 單位統一(q):
+    if not _開('思考迴圈_單位統一') or _換深[0]:
+        return None
+    本, 問 = _切(q)
+    if not 問:
+        return None
+    量們 = list(re.finditer('(?<![\\w.])(\\d+(?:\\.\\d+)?)([ -])' + _量綱字, q, re.I))
+    綱單 = {}
+    for m in 量們:
+        綱, _ = _綱(m.group(3))
+        綱單.setdefault(綱, set()).add(_綱名(m.group(3)))
+    多 = [綱 for 綱, s in 綱單.items() if len(s) > 1]
+    if len(多) != 1:
+        return None
+    綱0 = 多[0]
+    基名 = min(綱單[綱0], key=lambda u: _量綱[u][1])
+    基倍 = _量綱[基名][1]
+    mq = re.search('\\b(?:how many|in)\\s+' + _量綱字, 問, re.I)
+    if not mq or _綱(mq.group(1))[0] != 綱0:
+        return None
+    問名 = _綱名(mq.group(1))
+    讀回 = []
+    改 = q
+    for m in reversed(量們):
+        if _綱(m.group(3))[0] != 綱0:
+            continue
+        名 = _綱名(m.group(3))
+        v = F(m.group(1)) * _量綱[名][1] / 基倍
+        if 名 != 基名:
+            if not _讀回(f'One {名} is {_串(_量綱[名][1] / 基倍)} {基名}s. How many {基名}s are in {_串(F(m.group(1)))} {名}s?', v, 讀回):
+                return None
+        if v.denominator != 1:
+            return None
+        尾 = 基名 + ('s' if m.group(2) == ' ' else '')
+        改 = 改[:m.start()] + f'{_串(v)}{m.group(2)}{尾}' + 改[m.end():]
+    問起 = len(改) - len(問) if 改.endswith(問) else 改.rfind(問.split()[0])
+    問改 = re.sub('\\b(how many|in)\\s+' + _量綱字, lambda mm: f'{mm.group(1)} {基名}s', 改[問起:], count=1, flags=re.I)
+    改 = 改[:問起] + 問改
+    改 = re.sub('\\b(an?) (\\d+(?:\\.\\d+)?)-(' + re.escape(基名) + ') ([a-z]+) of ([a-z]+)\\b', lambda mm: f'a {mm.group(4)} of {mm.group(2)} {mm.group(3)}s of {mm.group(5)}', 改)
+    import 思考迴圈 as T
+    import 吸附 as _吸
+    _換深[0] = 1
+    try:
+        x = T.想(改, 讀回=T.讀回_英文讀解)
+        if x.get('答') is not None and any((d.get('判') != '一致' for d in x.get('讀回') or [] if d.get('讀回題'))):
+            x['答'] = None
+        候 = []
+        try:
+            r吸 = _吸.解(改)
+            if r吸 and r吸.get('值') is not None and (not r吸.get('拒')):
+                候.append(('吸附', F(r吸['值'])))
+        except Exception:
+            pass
+        v讀 = T.讀回_英文讀解(改)
+        if v讀 is not None:
+            候.append(('英文讀解', F(v讀)))
+        if x.get('答') is not None:
+            候.append(('思考迴圈', F(x['答'])))
+    finally:
+        _換深[0] = 0
+    if not 候 or len({v for _, v in 候}) != 1:
+        return None
+    v基 = 候[0][1]
+    x.setdefault('步', [])
+    x['工具'] = [f"改寫後交 {'、'.join((n for n, _ in 候))}"] + (list(x.get('工具') or []) if x.get('答') is not None else [])
+    if x.get('答') is None:
+        x['步'] = []
+    答 = v基 / (_量綱[問名][1] / 基倍)
+    if not _有限(答):
+        return None
+    if 問名 != 基名 and (not _讀回(f'One {問名} is {_串(_量綱[問名][1] / 基倍)} {基名}s. How many {問名}s are in {_串(v基)} {基名}s?', 答, 讀回)):
+        return None
+    步 = [f"Use one unit for every {('weight' if 綱0 == '重' else 'volume' if 綱0 == '容' else 'length')}: {基名}s. Rewritten: {改}"] + list(x.get('步') or []) + ([f'{_串(v基)} {基名}s = {_串(答)} {問名}s.'] if 問名 != 基名 else [])
+    return {'答': 答, '步': 步, '工具': ['單位統一（換成最小單位）'] + list(x.get('工具') or []) + ['換回問句單位', '讀回驗算'], '讀回': 讀回 + list(x.get('讀回') or [])}
 
 def 求(q):
-    for f in (比例分配, 相對速率, 二元一次, 兩類合計, 平均速率, 平均反推, 周長求邊, 進出水, 百分鏈, 工作率, 每件期率, 面積扣除, 面積單價, 乘法鏈, 鏈扣, 周長扣口, 移轉差, 倒推起點):
+    for f in (比例分配, 相對速率, 二元一次, 兩類合計, 平均速率, 比例尺, 同時再遇, 事件量加總, 平均反推, 周長求邊, 進出水, 百分鏈, 工作率, 每件期率, 面積扣除, 面積單價, 乘法鏈, 鏈扣, 周長扣口, 移轉差, 倒推起點, 單位統一):
         try:
             x = f(q)
         except Exception:

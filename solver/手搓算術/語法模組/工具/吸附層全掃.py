@@ -16,6 +16,13 @@ def 預設題():
         p = MOD / rel
         if p.exists():
             集.append((p.name, 讀檔(p)))
+    for p in sorted((MOD.parents[2] / '交換' / '使用者測試').glob('GPT題_1215_*.txt')):
+        列 = []
+        for l in open(p, encoding='utf-8-sig'):
+            m = re.match('^(\\d+)\\|(.+)\\|([^|]+)$', l.strip())
+            if m:
+                列.append({'題': m.group(2), '標': m.group(3).strip(), '可接受': []})
+        集.append((p.name, 列))
     import importlib.util
     spec = importlib.util.spec_from_file_location('Kaggle兩臂', 這 / 'Kaggle兩臂.py')
     K = importlib.util.module_from_spec(spec)

@@ -394,7 +394,7 @@ def _啟動(args):
     with ExitStack() as resources:
         池們 = [resources.enter_context(新池()) for _ in range(工數)]
         庫 = 版本庫(args.版本庫, args.程式版, None)
-        路由 = 分派(庫, args.程式版, 池們, 添工=新池 if 彈性 else None)
+        路由 = 分派(庫, args.程式版, 池們, 添工=新池 if 彈性 else None, 換池=新池)
         庫.檢查 = 路由.驗規則
         if 庫.預設 is None:
             raw = _原料(根 / '英文階梯')

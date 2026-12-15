@@ -233,4 +233,14 @@ def 圖形解(q):
     return {'值': 值答, '過程': 過程, '答們': [值答]}
 
 def 解(q):
+    if _多件(q):
+        return None
     return 尺寸.解(q) or 圖形解(q)
+_件數詞 = '(?:two|three|four|five|six|seven|eight|nine|ten|twelve|\\d+)'
+
+def _多件(q):
+    t = q.lower()
+    if re.search(f'\\b{_件數詞} (?:identical |equal |same |congruent |matching |similar )?[a-z]+(?: [a-z]+)? (?:each|that each|which each)\\b', t):
+        return True
+    問 = re.split('(?<=[.!])\\s+', t.strip())[-1]
+    return bool(re.search('\\b(?:combined|altogether|in all|both|all the|of the (?:two|three|four|five|\\d+))\\b', 問))

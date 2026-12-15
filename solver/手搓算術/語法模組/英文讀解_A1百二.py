@@ -105,6 +105,8 @@ def 算(q, 詳=False):
     s = z87._正規(q)
     if not re.search('(?i)\\bof (?:them|these|those|the [a-z]+)\\b|\\bthe rest\\b|\\bthe others\\b', s):
         raise _拒('沒有 部分 of 群 的說法')
+    if __import__('英文樣板_A1四十七').部分含子群(s):
+        raise _拒('部分之間有子群（40 roses／15 red roses、24 birds／9 parrots），子群不能再從總數扣')
     子們, 問 = _拆(s)
     當父 = None
     上部父 = None

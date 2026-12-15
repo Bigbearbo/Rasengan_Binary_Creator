@@ -41,6 +41,7 @@ def 拒因():
 _停 = set('and or but at for per each every that which who in on with of to a an the she he they it its his her their them him\nwe you i is are was were be been has have had do does did will would can could should may might this these those there here\nfrom into onto by as than then so if when after before while about over under all both some any no not only also just\nanother more less fewer total altogether apiece plus each one'.split())
 _不規則 = {'people': 'person', 'men': 'man', 'women': 'woman', 'children': 'child', 'feet': 'foot', 'teeth': 'tooth', 'mice': 'mouse', 'geese': 'goose', 'dice': 'die', 'sheep': 'sheep', 'fish': 'fish', 'deer': 'deer', 'series': 'series'}
 _錢字 = '(?:dollars?|bucks|cents?)'
+_子群形容 = {'defective', 'broken', 'damaged', 'bad', 'rotten', 'spoiled', 'cracked', 'faulty', 'unusable', 'usable', 'good', 'working', 'remaining', 'leftover'}
 _時英 = ['second', 'minute', 'hour', 'day', 'week', 'month', 'year', 'night', 'weekend', 'fortnight', 'decade', 'time']
 
 def 原形(w):
@@ -355,6 +356,8 @@ def _句主(句文, 名們):
 
 def 試(q):
     _因.clear()
+    if os.environ.get('比率表暫停讓位', '1') != '0' and re.search('(?i)\\b(?:stops?|stopped|pauses?|paused|turns? (?:it )?off|turned (?:it )?off|breaks? for|rests? for|takes? a break)\\b', q):
+        return _拒('暫停：有一段時間沒在做（stops it for 2 minutes），比率表會把那段也乘進去')
     import 英文讀解_A1九六 as _96
     if _96.擋比率(q):
         return _拒(_96.擋比率(q))
@@ -615,6 +618,9 @@ def _試(q, 弱):
                 記物名(X, m, 2)
             elif 角 == '率數量':
                 n2, npy, n, npx = g
+                from 英文樣板_使用者規則一 import 問單容器
+                if 數.列[int(n)]['值'] > 1 and 問單容器(npx, 問):
+                    return _拒('問句指定單一容器，不取全體乘積')
                 X, _ = _名(npx)
                 Y, _ = _名(npy)
                 if X is None or Y is None:
@@ -871,7 +877,7 @@ def _試(q, 弱):
                 return 對[0]
             精 = [X for X in 候 if X == K]
             return 精[0] if len(精) == 1 else None
-        表 = {}
+        表, 合鍵 = ({}, {})
         for K, vs in 量子.items():
             n = sum((v for v, _s, _d, _k in vs))
             X = 配(K)
@@ -885,6 +891,10 @@ def _試(q, 弱):
                 else:
                     return None
             表[X] = 表.get(X, 0) + n
+            合鍵.setdefault(X, []).append(K)
+        for X, Ks in 合鍵.items():
+            if len(Ks) > 1 and any((w == a or (len(w) >= 4 and a.startswith(w)) for K in Ks for w in K[:-1] for a in _子群形容)):
+                return None
         return 表
 
     def Σ(Y, 率d, 表, 寬, 帳, 深=0):

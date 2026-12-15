@@ -91,6 +91,16 @@ def 向(句0, 起, 主, 錢=False):
         return None
     cut = max(pre.rfind('. '), pre.rfind('; '))
     pre = pre[cut + 1:]
+    if 開('思考迴圈_被動向'):
+        if re.search('(?:^|[,;]\\s*(?:and|then|but|while)?\\s*|\\b(?:and|then)\\s+)$', pre.strip() + ' ' if pre.strip() else '', re.I) or not pre.strip():
+            mp = re.match('\\$?[\\d.,]+\\s+(?:[a-z\\-]+\\s+){0,2}?(?:were|was|are|is|got|get|have been|has been|had been)\\s+(?:then\\s+|also\\s+|later\\s+)?([a-z]+)(?:\\s+(in|into|out|away|off|back|up))?\\b', 句0[起:], re.I)
+            if mp:
+                分, 副 = (mp.group(1).lower(), (mp.group(2) or '').lower())
+                if 分 in ('added', 'delivered', 'brought', 'placed', 'packed', 'stocked', 'received', 'donated', 'planted', 'poured') or (分 in ('put', 'moved', 'loaded', 'dropped') and 副 in ('in', 'into')):
+                    return '入'
+                if 分 in ('removed', 'sold', 'eaten', 'used', 'lost', 'broken', 'stolen', 'spilled', 'discarded', 'dropped', 'destroyed', 'spent') or 副 in ('out', 'away', 'off'):
+                    return '出'
+                return None
     段 = re.split(',?\\s+(?:but|yet)\\s+', pre)[-1]
     import 英文拆接 as _EJ
     if re.search('(?<![\\w-])(?:' + _EJ.詞('未完成移轉') + ')(?![\\w-])', 段, re.I):
@@ -545,6 +555,7 @@ def 時序帳(b, 主, 單, 至=None):
         if T._維(單) is None and 單 != 'dollar' and (F(當).denominator != 1):
             return None
         時值[句] = 當
+    b.末時序 = {'主': 主, '單': 單, '事件': list(事件), '至': 至}
     問 = f'How much money does {P} have left?' if 單 == 'dollar' else f'How many {T._複(單)} does {P} have left?'
     讀題 = T._它們(' '.join(讀) + ' ' + 問)
     if 至 is not None:
@@ -735,6 +746,8 @@ def 求衍生(想, b):
         想.用.update(用)
         想.步 += [T._它們(s) for s in 步]
         想.工具.append('時序帳（剩）')
+        if hasattr(想, '鏈'):
+            想.鏈.append({'工具': '時序帳（剩）', '時序': getattr(b, '末時序', None), '值': F(v)})
         想.讀回帳.append({'句': ' '.join(步), '讀回題': 讀題, '判': 判})
         return v
     if 種 == '花':
@@ -792,6 +805,8 @@ def 求衍生(想, b):
         an = f'His {a.lower()}' if re.fullmatch(T._親屬, a.lower()) else a
         想.步.append(f"{an} has {T._量說(va, 單)} and {bn} {('is' if bb == '平均' else 'has')} {T._量說(vb, 單)}, so the difference is {T._量說(d, 單)}.")
         想.工具.append('差（兩格）')
+        if hasattr(想, '鏈'):
+            想.鏈.append({'工具': '差（兩格）', '需鍵': [想.解.get((a, 單)), 想.解.get((bb, 單))], '需值': [va, vb], '大': 'a' if g['向'] == 'more' else 'b', '單': 單, '值': F(d)})
         return d
     if 種 == '缺':
         return _求缺(想, b, 主, 單)

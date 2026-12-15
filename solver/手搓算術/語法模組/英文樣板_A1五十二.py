@@ -88,6 +88,8 @@ _泛 = {'how', 'many', 'much', 'did', 'do', 'does', 'were', 'was', 'are', 'is', 
 _合標 = '\\b(?:in total|total|altogether|in all|combined|together|both|overall|all together|all)\\b'
 
 def 列舉合計(q):
+    if os.environ.get('列舉合計分組讓位', '1') != '0' and re.search('(?i)\\bas many (?:[a-z]+ )*?as possible\\b|\\bidentical (?:sets|groups|bags|boxes|packs|baskets)\\b|\\b(?:greatest|largest) number of\\b', q):
+        return None
     if 全關61():
         return None
     r = _拆問(q)

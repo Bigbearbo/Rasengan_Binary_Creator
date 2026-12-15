@@ -107,6 +107,7 @@ def 分剩(q):
         return None
     帳 = None
     步 = []
+    記 = []
     句界 = [m.end() for m in re.finditer('[.!;]\\s', 本)]
     for i, (p, v, t, 積) in enumerate(項):
         句首 = max([0] + [e for e in 句界 if e <= p])
@@ -117,6 +118,7 @@ def 分剩(q):
                 return None
             帳 = v
             步.append(f'Start: {_數字串(v)}' + (f' ({_數字串(積[0])} × {_數字串(積[1])})' if 積 else '') + '.')
+            記.append(('起', v, 積))
             continue
         if re.search('\\ball\\s*$', 前近, re.I) and v == 帳:
             continue
@@ -137,6 +139,7 @@ def 分剩(q):
         else:
             新 = 帳 + v
             步.append(f'Add {_數字串(v)}: {_數字串(帳)} + {_數字串(v)} = {_數字串(新)}.')
+        記.append((種, v, 積))
         帳 = 新
     出過 = any((s.startswith('Take away') for s in 步))
     if 出過 and (not _剩指.search(本[:md.end() + 30])):
@@ -154,7 +157,8 @@ def 分剩(q):
         return None
     v = 帳 / M
     步.append(f"Sharing the {_數字串(帳)} equally {(md.group(0).split()[1] if md.group('a') else 'among')} {_數字串(M)}: {_數字串(帳)} ÷ {_數字串(M)} = {_數字串(v)} each.")
-    return {'答': v, '步': 步, '工具': ['流水帳（起／入／出）', '平分']}
+    記.append(('平分', M, None))
+    return {'答': v, '步': 步, '工具': ['流水帳（起／入／出）', '平分'], '記': 記}
 _均門量 = '\\d+(?:\\.\\d+)?'
 _均門名 = '[a-z][a-z-]*(?: [a-z][a-z-]*){0,2}?'
 _均門接 = '(?:\\s*,\\s*(?:and\\s+)?|\\s+and\\s+)'
@@ -537,6 +541,8 @@ def 速率(q):
         mq = re.search('\\bhow (?:many ([a-z]+)|far)\\b', 問, re.I)
         if not mq or re.search('\\b(?:each|per|left|more|less|fewer|than|remain\\w*|still)\\b', 問, re.I):
             return None
+        if re.search('\\b(?:are|is|were|was)\\s+(?:there\\s+)?(?:in|inside)\\b|\\bnow\\b', 問, re.I):
+            return None
         u = 率們[0].group('u').lower()
         if any((m.group('u').lower() != u for m in 率們)) or (mq.group(1) and _單一(mq.group(1)) != _單一(u)):
             return None
@@ -563,7 +569,8 @@ def 速率(q):
             步.append(f'{_數字串(r)} {u} per {t單} for {_數字串(n)} {tu}' + (f' (= {_數字串(t)} {t單}s)' if _時(tu) != _時(t單) else '') + f': {_數字串(r)} × {_數字串(t)} = {_數字串(r * t)} {u}.')
         if len(率們) > 1:
             步.append(f"Altogether {' + '.join((_數字串(F(m.group('r')) * n * _時(tu) / _時(m.group('t'))) for m, (p, n, tu) in zip(率們, 段們)))} = {_數字串(合)} {u}.")
-        return {'答': 合, '步': 步, '工具': ['率乘·求總（距離＝速率×時間）'] + (['分段合計'] if len(率們) > 1 else [])}
+        記 = {'段': [(F(m.group('r')), n, _時(tu) / _時(m.group('t').lower())) for m, (p, n, tu) in zip(率們, 段們)], '長': u, '時': 率們[0].group('t').lower()}
+        return {'答': 合, '步': 步, '工具': ['率乘·求總（距離＝速率×時間）'] + (['分段合計'] if len(率們) > 1 else []), '記': 記}
     if not re.search('\\b(?:speed|how fast|per hour|an hour|each hour|per minute|each minute|average rate)\\b', 問, re.I):
         return None
     段們 = list(_段樣.finditer(本))

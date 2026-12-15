@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import re
 import sys
-_未 = re.compile('\\b(?:plans?|planned|planning|intends?|intended|hopes?|hoped|wants?|wanted|(?:is|are|was|were|am) going|aims?|aimed|expects?|expected) to (?P<v>[a-z]+)\\b', re.I)
+_未 = re.compile('\\b(?:plans?|planned|planning|intends?|intended|intending|hopes?|hoped|hoping|wants?|wanted|wanting|aiming|wish(?:es|ed|ing)?|(?:is|are|was|were|am) going|aims?|aimed|expects?|expected' + ('|(?:is|are|was|were|am) supposed' if os.environ.get('實現性supposed', '1') != '0' else '') + ('|meant' if os.environ.get('實現性meant', '1') != '0' else '') + ') to (?P<v>[a-z]+)\\b', re.I)
 _否 = re.compile("\\b(?:did not|didn't|does not|doesn't|do not|don't|failed to|forgot to|fails to|forgets to|never) (?P<v>[a-z]+)\\b", re.I)
 _反事實 = re.compile('\\b(?:would|could|might|should)(?: not)? have (?P<v>[a-z]+)\\b', re.I)
 _能 = re.compile('\\b(?:can|could|is able to|are able to|was able to) (?P<v>[a-z]+)\\b', re.I)
@@ -28,14 +28,29 @@ def 開():
 
 def 分類(t):
     s = t.strip()
+    if os.environ.get('實現性假設句', '1') != '0':
+        m = re.match('(?i)(?:if|suppose|supposing)\\b[^,]*,\\s*[^.]*?\\b(would|could)\\b(?! you)', s) or re.search('(?i)\\b(would|could)\\b(?: still)? (?:have|be left|remain)\\b[^.]*\\bif\\b', s)
+        條件 = re.match('(?i)(?:if|suppose|supposing)\\b([^,]*),', s)
+        if m and 條件 and (re.search('(?i)\\b(?:each|every|per|costs?|is|are)\\b', 條件.group(1)) or not re.search('(?i)\\b(?:bought|sold|spent|gave|took|paid|ate|used|lost|got|made|were|was|[a-z]{3,}ed)\\b', 條件.group(1))):
+            m = None
+        if m and re.search('\\d', s):
+            return ('未發生', 'If…would', 'buy')
     if re.match('(?i)(?:if|suppose|when|whenever|unless|as long as)\\b', s):
         return ('已發生', None, None)
     m = _反事實.search(s) if os.environ.get('實現性反事實', '1') != '0' else None
     if m:
         return ('未發生', m.group(0), m.group('v').lower())
+    m = re.search('(?i)\\b(?:is|are|was|were) (?:supposed|scheduled|expected|planned|going|meant) to be (?P<v>[a-z]+(?:ed|en|ld|ht|wn|nt))\\b', s) if os.environ.get('實現性被動計畫', '1') != '0' else None
+    if not m and os.environ.get('實現性被動計畫', '1') != '0':
+        m = re.search("(?i)\\b(?:is|are|was|were) (?P<v>planned|intended|meant|considered|chosen|picked) (?:at|for)\\b(?=[^.]*\\b(?:but|yet)\\b[^.]*\\b(?:not|never|n't)\\b)", s)
+    if m:
+        return ('未發生', m.group(0), m.group('v').lower())
     m = _未.search(s)
     if m and m.group('v').lower() not in ('be',) and (not re.search("(?:\\bnot|n't|\\bnever) $", s[:m.start()])):
         return ('未發生', m.group(0), m.group('v').lower())
+    m = re.search('(?i)\\b(?:had |has |have )?(?:budgeted|budgets|budget|reserved|set aside money) (?:for|on)\\b', s) if os.environ.get('實現性預算', '1') != '0' else None
+    if m and re.search('\\b(?:but|yet|though|although|instead)\\b', s[m.end():], re.I):
+        return ('未發生', m.group(0), 'buy')
     m = _否.search(s)
     if m and m.group('v').lower() not in _否排動:
         return ('未發生', m.group(0), m.group('v').lower())
@@ -114,11 +129,19 @@ def 不進帳(t, 問):
     類, 標, v = 分類(t)
     if 類 != '未發生':
         return (False, 類, None)
-    if not re.search('\\d', 意圖段(t, 標)):
+    if 標 == 'If…would':
+        return (True, 標, None)
+    if os.environ.get('實現性反悔', '1') != '0' and re.search("(?i)\\b(?:but|yet|then|and)\\b[^.]*?\\b(?:decided not to|decided against|chose not to|did not|didn't|never|changed (?:his|her|their|my) mind|gave up)\\b|\\b(?:but|yet)\\b[^.]*\\b(?:was|were) not\\b", t[t.lower().find((標 or '').lower()) + len(標 or ''):] if 標 else t):
+        return (True, 標, 轉折已實現(t, 標))
+    被動計畫數 = ' to be ' in (標 or '') and re.search('\\d', re.split('[,;]', t[:max(0, t.lower().find((標 or '').lower()))])[-1])
+    if not re.search('\\d', 意圖段(t, 標)) and (not 被動計畫數):
         return (False, '意圖段無數', None)
     態 = 問句時態(問)
     否定 = bool(_否.search(標 or ''))
     if 態 in ('會', '現') and (not 否定):
+        轉 = 轉折已實現(t, 標)
+        if 轉:
+            return (True, 標, 轉)
         return (False, '視同會做', None)
     if 態 == '過' and (not 否定) and re.match('(?i)(?:plans?|intends?|hopes?|wants?|aims?|expects?|is going|are going|am going) ', 標):
         return (False, '現在意圖問結果', None)
@@ -131,7 +154,44 @@ def 不進帳(t, 問):
     if not 否定 and v in _目標動 and (態 == '現錨') and re.search('\\b(?:more|left|need|enough|short)\\b', 問 or '', re.I):
         return (False, '目標量', None)
     return (True, 標, 後半(t, 標))
-_後半切 = re.compile('(?:,? and then |,? but (?:then |instead )?|,? and |,? while |; |,? so (?:then )?)')
+
+def 轉折已實現(t, 標):
+    if os.environ.get('實現性轉折已實現', '1') == '0' or not 標:
+        return None
+    s = t.strip().rstrip('.')
+    i = s.lower().find(標.lower())
+    if i < 0:
+        return None
+    m = re.search(',? (?:but|yet|though|although) (?:then |instead |in the end,? |eventually,? |finally,? |in the end )?(?P<s>(?:[Hh]e|[Ss]he|[Tt]hey|[Ww]e|I|[A-Z][a-z]+|the [a-z]+) )?(?P<r>(?:only |just |actually )?(?P<v>[a-z]+)\\b.*)$', s[i + len(標):])
+    if not m or not re.search('\\d', m.group('r')):
+        return None
+    v = m.group('v')
+    if v in ('only', 'just', 'actually'):
+        v = m.group('r').split()[1] if len(m.group('r').split()) > 1 else ''
+    動 = _語形()[0]
+    if not (_過去形(v) or v in 動 or (v.endswith('s') and (v[:-1] in 動 or v[:-2] in 動))) or re.match('(?:not|never|did|does|do|didn|doesn)\\b', v):
+        return None
+    主 = m.group('s') or (re.match('\\s*(?P<s>[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey|[Ww]e|I)\\b', s) or {'s': ''})['s'] + ' '
+    return (主.strip() + ' ' + m.group('r')).strip()
+
+def 前半(t, 標):
+    if os.environ.get('實現性前半', '1') == '0' or not 標:
+        return None
+    s = t.strip()
+    i = s.lower().find(標.lower())
+    if i <= 0:
+        return None
+    m = re.search(',? (?:and|but) (?:then )?(?:[Hh]e|[Ss]he|[Tt]hey|[Ww]e|I|[A-Z][a-z]+) (?:also |still )?$', s[:i])
+    if not m:
+        return None
+    前 = s[:m.start()].strip()
+    ws = re.findall('[A-Za-z]+', 前)
+    動 = _語形()[0]
+    主後動 = len(ws) > 1 and re.fullmatch('(?:[Hh]e|[Ss]he|[Tt]hey|[Ww]e|I|[A-Z][a-z]+)', ws[0]) is not None and (ws[1].lower()[:-1] in 動 or ws[1].lower()[:-2] in 動 or ws[1].lower() in 動)
+    if not re.search('\\d', 前) or not (主後動 or any((_過去形(w) or _是動詞形(w) for w in ws[1:4]))) or re.match('(?i)(?:if|when|suppose)\\b', 前):
+        return None
+    return 前.rstrip(',') + '.'
+_後半切 = re.compile('(?:,? and then |,? but (?:then |instead )?|,? and |,? while |; |,? so (?:then )?|,? yet |,? (?:though|although) )')
 
 def 後半(t, 標):
     s = t.strip().rstrip('.')
@@ -142,6 +202,12 @@ def 後半(t, 標):
     for m in _後半切.finditer(rest):
         r = rest[m.end():].strip()
         r = re.sub('\\s+instead$', '', r)
+        if os.environ.get('實現性後半時間片語', '1') != '0':
+            r = re.sub('(?i)^(?:in the end|after that|later|(?:after|before|by|at|on|in) (?:the )?[a-z]+),? (?=(?:he|she|they|we|i|[A-Z][a-z]+) )', '', r)
+        if os.environ.get('實現性被動計畫', '1') != '0' and re.match('(?i)^(?:only |just )?\\d+ (?:[a-z\\-]+ ){0,2}(?:was|were|is|are) [a-z]+(?:ed|en|ld|ht|wn|nt)\\b', r):
+            return re.sub('(?i)^(?:only|just) ', '', r)
+        if os.environ.get('實現性後半不收否定', '1') != '0' and re.match("(?i)^(?:(?:he|she|they|we|i|[a-z]+) )?(?:did not|didn't|does not|doesn't|never|failed to|forgot to)\\b", r):
+            continue
         ws = r.split()
         if len(ws) < 2:
             continue
@@ -151,7 +217,7 @@ def 後半(t, 標):
             if len(ws) > k and _過去形(ws[k]):
                 return r
         if _過去形(w0):
-            主 = re.match('\\s*(?:[A-Z][a-z]+,? )?(?P<s>[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey|[Ww]e|I)\\b', s)
+            主 = re.match('\\s*(?P<s>(?:The|A|An|Our|His|Her|Their) [a-z]+)\\b', s) or re.match('\\s*(?:[A-Z][a-z]+,? )?(?P<s>[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey|[Ww]e|I)\\b', s)
             if 主:
                 return 主.group('s') + ' ' + r
     return None
@@ -180,8 +246,12 @@ def 正規(q):
                 continue
             新.append(s)
             continue
+        前 = 前半(s, 標)
+        if 前:
+            新.append(前)
+            註.append(f'【未用】未發生（{標}）只在後半；前半已實現子句照讀：{前}')
         if 後:
-            新.append(後.rstrip('.') + '.')
+            新.append(後[:1].upper() + 後[1:].rstrip('.') + '.')
             註.append(f'【未用】未發生（{標}；問句{問句時態(問)}）→ 不進帳：{s.strip()}；只讀已實現的後半：{後}')
         else:
             註.append(f'【未用】未發生（{標}；問句{問句時態(問)}）→ 不進帳：{s.strip()}')
@@ -335,6 +405,8 @@ def 插入被動正規(t):
 def _過去形(w):
     w = w.lower()
     if w in ('was', 'were', 'had', 'did', 'got', 'gave', 'took', 'bought', 'sold', 'ate', 'lost', 'found', 'made', 'brought', 'put', 'spent', 'paid', 'left', 'kept', 'sent', 'won', 'ran', 'drove', 'read', 'cut', 'grew', 'threw', 'drank', 'broke'):
+        return True
+    if os.environ.get('實現性不規則過去', '1') != '0' and len(w) > 2 and (w in set(_語形()[2].values()) - {'read', 'put', 'cut', 'set', 'let', 'hit', 'cost', 'shut'}):
         return True
     return len(w) > 3 and w.endswith('ed') and (w not in _非動ed)
 if __name__ == '__main__':

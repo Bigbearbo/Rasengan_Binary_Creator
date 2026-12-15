@@ -1072,6 +1072,13 @@ class 讀者:
                     W.價[_物(mm.group('thing'))] = (sp, _數(mm.group('n')), k)
             return {'型': 'SPEND', '人': sp, '物': '錢', '量': str(價), '買': mm.group('thing')}
         mm = self._mt('^' + P1 + ' ' + _買 + ' (?P<k>' + _N + ')(?P<more> more)? (?P<c>[a-z]+(?: [a-z]+)??)(?: of (?P<x>[a-z]+))?' + _尾 + '$', t)
+        if mm and _開('事件框架買錢數') and re.fullmatch('(?i)dollars?|cents?|bucks?|euros?|pounds?', mm.group('c') or ''):
+            if not mm.group('x'):
+                raise 讀不出('bought N dollars 沒寫買什麼：錢的方向不明')
+            k = _數(mm.group('k'))
+            if not 不進帳:
+                W.改(sp, '錢', _常(-k))
+            return {'型': 'SPEND', '人': sp, '物': '錢', '量': str(k), '買': mm.group('x')}
         if mm:
             c = _單(mm.group('c'))
             k = _數(mm.group('k'))
@@ -1139,12 +1146,12 @@ class 讀者:
             return {'型': 'TRANSFER', '源': sp if (sp, x) in W.帳 else 外界, '目': c, '物': x, '量': str(量), '升級': '放入容器'}
         mm = self._mt('^' + P1 + ' (?P<v>[a-z]+)(?: (?P<prt>aside|away|off|out|up|in|back|down))? (?:another )?(?P<n>' + _N + ')(?: more| another| of (?:the|her|his|its|their|these|those))?(?: (?P<c>[a-z]+) of)?(?: ' + _物P + ')?' + _尾 + '$', t)
         if mm:
-            號, 類 = self._向(mm.group('v'), mm.group('prt'))
+            號, 類 = self._向(mm.group('v'), mm.group('prt'), 物=mm.groupdict().get('x') or '')
             if 號:
                 return self._進(sp, mm, 不進帳, 號, 類)
         raise 讀不出('沒有事件骨架對上', s.split()[1:])
 
-    def _向(self, v, prt=None):
+    def _向(self, v, prt=None, 物=None):
         import 說法正規化 as 說
         d = 說._詞(v) or {}
         原 = d.get('原形') if d.get('詞性') == 'v' else next((x['原形'] for x in d.get('兩可') or () if x.get('詞性') == 'v'), None)
@@ -1159,6 +1166,8 @@ class 讀者:
         向 = set()
         for r in rows:
             s = r.get('槽位對應') or {}
+            if 物 is not None and _開('事件框架錢列看受詞') and ('受詞是錢' in str(r.get('條件') or '')) and (not re.search('(?i)^(?:\\$|dollars?|cents?|money|bucks?|euros?|pounds?)$', str(物).strip())):
+                continue
             if r.get('概念') == '變化' and s.get('±值'):
                 向.add((-1 if '−' in s['±值'] else 1, r.get('細類', '')))
             elif r.get('概念') == '移轉' and '外界' in (s.get('給方', ''), s.get('收方', '')):
@@ -1915,64 +1924,64 @@ def _上位(物, 類):
     except Exception:
         return False
 
-def 讀(q):
-    q = __import__('英文讀解_倒裝').正規(q)
-    q = __import__('事件框架_句構').正規(q)
-    q = __import__('事件框架_被動否定').正規(q)
-    位移 = __import__('事件框架_時點位移')
-    q = 位移.正規(q)
-    R = 讀者(q)
+def 讀吸附(q):
+    import 吸附
+    import 吸附寫表 as 寫
+    out = {'答': None, '事件們': [], '步驟': [], '合法不用': [], '拒因': ''}
     try:
-        句們 = _切句(q)
-        if len(句們) < 2 or not 句們[-1].rstrip().endswith('?'):
-            raise 讀不出('最後一句不是問句')
-        for 句 in 句們[:-1]:
-            R.一句(句)
-        if _開('事件框架_逐份守門'):
-            每詞 = set(規則語言.說法('運算·每'))
-            for 記 in R.W.事件:
-                ev = 記['事件'] or {}
-                收 = ev.get('目')
-                if 記['進帳'] and ev.get('型') == 'TRANSFER' and isinstance(收, str) and ('受領人數' not in ev) and (收.lower().partition(' ')[0] in 每詞):
-                    raise 讀不出(f"移轉的逐份量未換成合計：{記['句']}")
-        命 = R.具名問(句們[-1]) if R.W.具名 and 開具名() else None
-        if 命 is not None:
-            e, x, 起點 = (_常(命[0]), 命[1], False)
-        else:
-            e, x, 起點 = 位移.問(R, 句們[-1]) or R.問(句們[-1])
-        未用 = [d['名'] for d in R.W.具名.values() if not d['升級'] and (not d['用']) and (not re.search(f"(?i)\\bthe (?:first|second|third|fourth|fifth|last|final|next) {re.escape(d['槽']['物'])}s?\\b", q))]
-        if 未用:
-            raise 讀不出('具名量沒被所求用到（通報）：' + '；'.join(未用))
-        代, 矛 = _解方程(R.W.方程)
-        if 矛:
-            raise 讀不出('帳矛盾（方程無解）')
-        v = _代(e, 代)
-        if any((k != 1 for k in v)):
-            raise 讀不出('所求化不成常數（缺資訊）')
-        答 = v.get(1, F(0))
-        if 答 < 0:
-            raise 讀不出('答是負數')
-        if x != '錢' and 答.denominator != 1:
-            raise 讀不出('件數不是整數')
-        for (p, y), f in R.W.帳.items():
-            g = _代(f, 代)
-            if all((k == 1 for k in g)) and g.get(1, 0) < 0:
-                raise 讀不出(f'{p} 的 {y} 變負')
-        if not any((d['進帳'] for d in R.W.事件)):
-            raise 讀不出('沒有實際事件')
-        步 = [f"事件框架：{d['屬性']}｜{d['句']}｜{(json.dumps(d['事件'], ensure_ascii=False) if d['事件'] else '—')}" for d in R.W.事件]
-        if getattr(R, '_存量錨步', None):
-            步.append(R._存量錨步)
-        return {'答': 答, '事件們': R.W.事件, '吃法': R.吃法, '合法不用': R.W.不用, '剩字': [], '物': x, '步驟': 步 + [f'事件框架：答 {答}' + (f"（合法不用：{'、'.join(R.W.不用)}）" if R.W.不用 else '')]}
-    except 讀不出 as e:
-        剩 = [w for w in e.剩 if w.lower() not in _虛詞 and (not re.fullmatch('@\\d+|[\\d./]+', w))]
-        return {'答': None, '拒因': e.因, '剩字': 剩, '候選': e.候選, '事件們': R.W.事件, '吃法': R.吃法}
+        r = 吸附.讀(q)
     except Exception as e:
-        return {'答': None, '拒因': f'例外 {type(e).__name__}: {e}', '剩字': [], '事件們': [], '吃法': []}
+        out['拒因'] = f'吸附讀不了：{type(e).__name__}'
+        return out
+    句們 = r.get('句們') or []
+    for k in r.get('關係') or []:
+        if k.get('問'):
+            continue
+        i = int(str(k.get('來源') or '句0')[1:] or 0) if str(k.get('來源') or '').startswith('句') else 0
+        進 = not k.get('未實現')
+        out['事件們'].append({'句': 句們[i] if i < len(句們) else '', '進帳': 進, '事件': {'概念': k['概念'], **{x: str(v) for x, v in k['槽'].items()}}})
+        out['步驟'].append(f"事件框架（吃吸附）：{('實際' if 進 else '計畫')}｜{(句們[i] if i < len(句們) else '')}｜{k['概念']} {k['槽']}")
+    try:
+        y = 吸附.解(q)
+    except Exception:
+        y = None
+    if not y or y.get('值') is None:
+        out['拒因'] = '吸附讓位：' + '；'.join((str(x) for x in (r.get('未讀') or [])[:2]))
+        return out
+    out['答'] = F(str(y['值']))
+    try:
+        m = 寫.模擬(q)
+        表答 = F(str(m['值'])) if m.get('判') == '答' and m.get('值') is not None else None
+    except Exception:
+        表答 = None
+    out['步驟'].append(f"事件框架（吃吸附）：答 {out['答']}" + ('' if 表答 == out['答'] else f'（事實表對照 {表答}，不同）'))
+    return out
+
+def 讀(q):
+    return 讀吸附(q)
 
 def 時間帳(q):
     import 事件框架_時間帳
     return 事件框架_時間帳.解(q)
+
+def _改答有旁證(q, v, r=None):
+    if not _開('事件框架改答要旁證'):
+        return True
+    try:
+        for 名, x in ((r or {}).get('各路') or {}).items():
+            for k in ('答', '通報答'):
+                if x.get(k) is not None and F(str(x[k])) == v:
+                    return True
+    except Exception:
+        pass
+    try:
+        import 吸附
+        y = 吸附.解(q)
+        if y and y.get('值') is not None and (F(str(y['值'])) == v):
+            return True
+    except Exception:
+        pass
+    return False
 
 def 掛(q, r):
     if not 開():
@@ -1988,6 +1997,8 @@ def 掛(q, r):
         if ok:
             if all((e['進帳'] for e in d['事件們'])) or F(str(r['value'])) == d['答']:
                 return r
+            if not _改答有旁證(q, d['答']):
+                return {'status': '拒', '路由': '英文讀解', 'value': None, '通報答': d['答'], '拒因': f"事件框架讀到不進帳事件、改答 {d['答']} 與主答 {r['value']} 不同，又沒有別條路佐證 → 讓位", '過程': list(r.get('過程') or ()) + [f"（事件框架改答沒旁證：原 {r['value']}、事件框架 {d['答']} → 讓位）"] + 步}
             return dict(r, value=d['答'], 合法不用=d['合法不用'], 過程=list(r.get('過程') or ()) + [f"（事件框架改答：原 {r['value']} 讀進了不進帳的事件）"] + 步)
         return {'status': 'ok', '路由': '英文讀解', 'value': d['答'], '推測': False, '拒因': '', '合法不用': d['合法不用'], '過程': 步 + [f"答：{d['答']}"]}
     except Exception:
@@ -2025,6 +2036,9 @@ def 引擎掛(q, r):
             except Exception:
                 同 = False
             if 同 or all((e['進帳'] for e in d['事件們'])):
+                return r
+            if not _改答有旁證(q, d['答'], r):
+                r.update(答=None, 欄='通報', 通報答=d['答'], 拒因=f"事件框架改答 {d['答']} 與主答 {r['答']} 不同、沒有別條路佐證 → 讓位", 步驟=[*r.get('步驟', []), f"（事件框架改答沒旁證：原 {r['答']}、事件框架 {d['答']} → 讓位，進通報欄）"])
                 return r
             r['步驟'] = [*r.get('步驟', []), f"（事件框架改答：原 {r['答']} 讀進了不進帳的事件）"]
         r.update(答=d['答'], 欄='主', 路='事件框架', 拒因='', 合法不用=d['合法不用'], 步驟=[*r.get('步驟', []), *d['步驟']])

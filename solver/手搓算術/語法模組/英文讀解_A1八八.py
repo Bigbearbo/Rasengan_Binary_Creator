@@ -836,6 +836,28 @@ def _去基(s, 邊們, 去們):
         s = s.replace(片, 片[:m.start()] + ('some money' if m.group(1) else 'some') + 片[m.end():], 1)
     return s
 
+def _計畫基(s, e):
+    if os.environ.get('A1八八計畫基', '1') in ('0', 'false', 'False') or not e.get('基片'):
+        return False
+    try:
+        import 英文讀解_實現性 as 實
+        片 = re.split('(?<=[.!?])\\s', e['基片'])[0]
+        for 句 in A87._句(s):
+            if 片 not in 句:
+                continue
+            類, 標, _v = 實.分類(句)
+            if 類 != '未發生' or not 標:
+                mb = re.search('(?i)\\b(?:had |has |have )?(?:budgeted|reserved|set aside money) (?:for|on)\\b', 句)
+                if not mb:
+                    return False
+                標 = mb.group(0)
+            m = re.search('(?<![\\w.])\\$?' + _NUM, e['基片'])
+            段 = 實.意圖段(句, 標)
+            return bool(m and m.group(0).lstrip('$') in 段)
+    except Exception:
+        return False
+    return False
+
 def 算(q, 詳=False):
     s, 邊們 = 改寫(q)
     問 = A87._句(s)[-1]
@@ -859,6 +881,11 @@ def 算(q, 詳=False):
             return (快, f"關係邊 {'；'.join((e['說'] for e in 邊們))}｜時點快照", s)
     去 = []
     for e in 邊們:
+        if _計畫基(s, e):
+            if 合 or re.search('(?i)\\b(?:plan|planned|plans|supposed|intended|expected|hoped|budget|budgeted|meant|wanted|going to)\\b', 問):
+                raise _拒('被指的量是計畫（沒發生），問合計／問計畫這一版不收')
+            去.append(e)
+            continue
         if e['種'] == '分':
             if not e['謂'] & 問詞:
                 raise _拒(f"部分量的謂語 {sorted(e['謂'])} 問句沒點到（問的可能是補集）")

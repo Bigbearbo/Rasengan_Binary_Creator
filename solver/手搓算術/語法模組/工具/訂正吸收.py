@@ -205,6 +205,12 @@ def 測試中開():
 
 def 測試中們():
     return [d for d in 讀候選() if d.get('狀態') == '測試中']
+_量詞式 = re.compile('(?i)\\b(?:\\d[\\d,.]*|half|halves|third|thirds|quarter|quarters|fourth|fourths|fifth|fifths|twice|double|triple|each|per|every|percent|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|dozens)\\b')
+
+def _丟量詞(原, 新):
+    if not _開('訂正測試中量詞閘'):
+        return False
+    return len(_量詞式.findall(新)) < len(_量詞式.findall(原))
 
 def 測試中試解(q, 解):
     if not 測試中開():
@@ -219,6 +225,8 @@ def 測試中試解(q, 解):
         _含測試.reset(tok)
     ids = sorted({f'#{m.group(1)} v{m.group(2)}' for s in 用 for m in [re.search('#(\\w+) v(\\d+)', s)] if m and m.group(1) in 測})
     if not ids or q2 == q:
+        return None
+    if _丟量詞(q, q2):
         return None
     r = 解(q2)
     if r.get('status') != 'ok' or r.get('value') is None:
@@ -273,6 +281,8 @@ def 測試中結算(印=print, 試算=False):
             d.setdefault('歷史', []).append({k: d.get(k) for k in ('版本', '狀態', '測試帳', '日期', '來源')})
             d.update(狀態='候選', 版本=d.get('版本', 1) + 1, 退回因=因, 測試中退回=time.strftime('%Y-%m-%d %H:%M'))
             退.append((d['id'], 因))
+        elif d.get('不准轉正'):
+            continue
         elif 對 >= max(門, int(d.get('轉正要骨架') or 0)):
             d.update(狀態='自學', 轉正=f"{time.strftime('%Y-%m-%d %H:%M')} 測試中通報欄 對 {對} 題（≥{門}）、錯 0 → 自動轉正")
             轉.append((d['id'], d['轉正']))

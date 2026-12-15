@@ -2925,6 +2925,31 @@ def _吐其餘(q, T, T物, 部, 找, 等分):
         return None
 _餘停49 = _停48 | {'are', 'were', 'is', 'was', 'will', 'be', 'been', 'them', 'it', 'of', 'that', 'pair', 'piece', 'number', 'total', 'how', 'many', 'much', 'do', 'does', 'did', 'use', 'uses', 'used', 'she', 'he', 'they', 'there', 'have', 'has', 'had', 'make', 'made', 'makes', 'rest', 'remainder', 'remaining', 'other', 'others', 'combined', 'same', 'as', 'than', 'more', 'fewer', 'less', 'time', 'times', 'twice', 'either', 'or', 'this', 'those', 'these', 'its', 'all', 'each', 'both', 'also', 'then', 'if', 'in', 'today', 'were', 'doe', 'wa', 'ha', 'can', 'could', 'would', 'should'}
 
+def 部分含子群(全):
+    if os.environ.get('其餘分割子群讓位', '1') == '0':
+        return None
+    片們 = []
+    for m in re.finditer('(?<![\\w./])\\d+ ((?:[a-z\\-]+ ){0,2}[a-z]+)', 全):
+        ws = []
+        for w in m.group(1).lower().split():
+            if w in ('and', 'or', 'are', 'is', 'were', 'was', 'in', 'on', 'at', 'of', 'the', 'there', 'with', 'while', 'but', 'to', 'for', 'that', 'which'):
+                break
+            ws.append(w)
+        if ws:
+            片們.append(' '.join(ws))
+    單位 = {'minute', 'hour', 'second', 'day', 'week', 'month', 'year', 'dollar', 'cent', 'meter', 'centimeter', 'kilometer', 'mile', 'foot', 'feet', 'inch', 'yard', 'liter', 'milliliter', 'gallon', 'cup', 'gram', 'kilogram', 'pound', 'ounce', 'point', 'percent', 'mph', 'kg', 'km', 'cm', 'ml'}
+    頭們 = [(_幹(x.split()[-1]), x) for x in 片們[1:] if _幹(x.split()[-1]) not in 單位]
+    try:
+        import 分層.圈 as _圈
+    except Exception:
+        _圈 = None
+    for i, (h1, x1) in enumerate(頭們):
+        for h2, x2 in 頭們[i + 1:]:
+            w1, w2 = (set(x1.split()[:-1]), set(x2.split()[:-1]))
+            if h1 == h2 and (w1 <= w2 or w2 <= w1) or (_圈 and h1 != h2 and (_圈.是子集(h1, h2) or _圈.是子集(h2, h1))):
+                return (x1, x2)
+    return None
+
 def 其餘分割(q):
     t = 正48(q)
     p = _問48(t)
@@ -2938,6 +2963,9 @@ def 其餘分割(q):
         return None
     if re.search('(?i)\\b(?:left|gave|ate|sold|lost|broke|joined|arrived|went home|per|every|average|price|cost|\\$)\\b', 全.replace('will be sold', '')):
         return _拒('其餘：有事件／率')
+    子群 = 部分含子群(全)
+    if 子群:
+        return _拒(f'其餘：部分之間有子群（{子群[0]}／{子群[1]}），子群不能再從總數扣')
     子們 = []
     for s in _句成.切句(全):
         for c in re.split('(?i),? and (?=the rest|the remainder|(?:the |a )?\\d|\\d+/\\d|[a-z]+ \\d|[A-Z][a-z]+ [a-z]+ the (?:rest|remainder)\\b)|, (?=\\d|the rest|and )|; |,? while ', s.strip().rstrip('.')):
@@ -3222,6 +3250,8 @@ def 分數鏈(q):
         前母 = None
         if mpre:
             前母 = 餘母(mpre.group(1))
+            if 前母 is None and re.match('(?i)^of (?:those|these)\\b', c) and (len(節) > 1) and (os.environ.get('分數鏈那些指上層', '1') != '0'):
+                前母 = len(節) - 1
             if 前母 is None:
                 前母 = 找節(mpre.group(1))
             if 前母 is None:
@@ -3258,6 +3288,8 @@ def 分數鏈(q):
                 母 = 找節(mo2.group(1))
             if 母 is None:
                 return _拒(f'分數鏈：指回不明：{c}')
+            if 母 == 0 and len(節) > 1 and re.search('(?i)\\b(?:who|that|which)\\b', mo2.group(1) + ' ' + 後[:60]) and (os.environ.get('分數鏈那些指上層', '1') != '0'):
+                return _拒(f'分數鏈：關係子句（the students who …）指回哪一層讀不準：{c}')
             屬 = mo2.group(2) + mo2.group(3)
         else:
             if len(節) > 1 and 前母 is None and (not re.search('(?i)\\b(?:is|are|was|were)\\s*$', c[:mf.start()])):
@@ -4656,6 +4688,8 @@ def 取走說法(q):
         t = re.sub('(?i)\\b(?:grabbed|snatched|scooped up|scooped|peeled off|picked up|removed)\\b', 'took', t)
         t = re.sub('(?i)\\b(\\d+) more besides\\b', '\\1 more', t)
         新.append(t)
+    if 新 == s[:-1] and os.environ.get('取走說法要取走', '1') != '0':
+        return None
     q2 = ' '.join(新 + [re.sub('(?i)\\b(?:at the start|at the beginning|in the beginning|to begin with)\\b', 'at first', 問)])
     if q2 == ' '.join(s):
         return None
@@ -5341,6 +5375,10 @@ def 量和除率(q):
         return None
     其 = [m for m in re.finditer(f'\\b(\\d+(?:\\.\\d+)?) {re.escape(u)}\\b', t) if m.start() != mr[0].start()]
     if len(其) < 2 or len(_全數53(t)) != len(其) + 1:
+        return None
+    if any((re.match(f'(?: of [a-z]+)? (?:per|a|an|each|every) {T}\\b', t[m.end():]) for m in 其)):
+        return None
+    if re.search('(?i)\\b(?:can hold|capacity|holds up to|leaks?|removes|drains?|flows? out)\\b', t):
         return None
     總 = sum((Fraction(m.group(1)) for m in 其))
     v = 總 / Fraction(mr[0].group(1))

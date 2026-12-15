@@ -9,7 +9,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 from 分層 import 帳
 from 比較 import 不等式 as 不等式模
-螺旋宣告 = {'名': '因果模擬（事實表執行器：四公理＋時間推狀態＋代數命名）', '種類': '倉鼠執行層參考版（Python）；倉鼠 VM 版見 編倉鼠()', '檔': '語法模組\\因果模擬.py', '吃': ['量（擁有）', '移轉', '比較', '加總', '經過', '重複', '若（條件範圍）', '問'], '算': ['每格「實體.什麼@時點」一個變數', '移轉＝狀態轉移方程', '比較／加總／量＝關係方程', '帳.化簡所求 解'], '守': ['移轉值 ≥ 0', '格值 ≥ 0（標 可負 除外）', '可數不可分 要整數', '比較 大／小 不矛盾', '方程不矛盾', '同拍順序有歧義 → 列候選'], '註': '#423 第一任；驗收在 測試_因果模擬.py'}
+螺旋宣告 = {'名': '因果模擬（事實表執行器：四公理＋時間推狀態＋代數命名）', '種類': '倉鼠執行層參考版（Python）；倉鼠 VM 版見 編倉鼠()', '檔': '語法模組\\因果模擬.py', '吃': ['量（擁有）', '移轉', '比較', '加總', '經過', '重複', '取分', '率', '若（條件範圍）', '問（含 上整／下整）'], '版本': '核心 v3＝v2＋取分、率、上整／下整（#478，12-15）', '算': ['每格「實體.什麼@時點」一個變數', '移轉＝狀態轉移方程', '比較／加總／量＝關係方程', '帳.化簡所求 解'], '守': ['移轉值 ≥ 0', '格值 ≥ 0（標 可負 除外）', '可數不可分 要整數', '比較 大／小 不矛盾', '方程不矛盾', '同拍順序有歧義 → 列候選'], '註': '#423 第一任；驗收在 測試_因果模擬.py'}
 公理 = {'量', '擁有', '移轉', '移動', '比較', '加總'}
 高級詞 = {'經過', '重複'}
 狀態事件 = {'移轉': '屬於', '移動': '位置'}
@@ -86,6 +86,7 @@ def 讀表(文字):
             m = re.match('^若(\\w+)\\s*[:：]\\s*(.*)$', 身)
             if m:
                 世界, 身 = (m.group(1), m.group(2))
+            身 = _展開問整(身, 號, 表)
             表['問們'].append({'號': 號, '原文': 原.strip(), '世界': 世界, '式': 身})
             continue
         世界 = ''
@@ -107,8 +108,12 @@ def 讀表(文字):
         if not m:
             raise 拒(f'第{號}行 事件寫法看不懂：{身}')
         型, 參 = (m.group(1), _切參(m.group(2)))
+        if 型 in 高級詞v3:
+            for L in _展開v3(型, 參, 號, 原.strip(), 世界, 時, 子, 表):
+                表['行們'].append(L)
+            continue
         if 型 not in 公理 | 高級詞:
-            raise 拒(f'第{號}行 事件型別「{型}」不是四公理（量／移轉（移動）／比較／加總）或已登記的高級詞（經過／重複）')
+            raise 拒(f'第{號}行 事件型別「{型}」不是四公理（量／移轉（移動）／比較／加總）或已登記的高級詞（經過／重複／取分／率／積）')
         表['行們'].append(行(號, 原.strip(), 世界, 時, 子, '量' if 型 == '擁有' else 型, 參))
     if any((re.search('@\\s*t\\d+\\.\\d+', q['式']) for q in 表['問們'])):
         seen = set()
@@ -122,6 +127,42 @@ def 讀表(文字):
         if '【預設】' in 文字:
             raise 拒('子拍所求不採推測初態')
     return 表
+高級詞v3 = {'取分', '率', '積'}
+
+def _新量(表, 名, 號):
+    if 名 in 表['量們']:
+        raise 拒(f'第{號}行 高級詞展開的量名 {名} 已被用掉')
+    表['量們'][名] = {'值': None, '註': '高級詞展開', '號': 號}
+    return 名
+
+def _展開v3(型, 參, 號, 原文, 世界, 時, 子, 表):
+    if 型 == '取分':
+        if len(參) != 3:
+            raise 拒(f'第{號}行 取分 要寫成 取分(甲 -> 乙, 什麼, 分數)')
+        兩 = [x.strip() for x in re.split('\\s*(?:->|→)\\s*', 參[0])]
+        if len(兩) != 2 or (兩[0] == '外') == (兩[1] == '外'):
+            raise 拒(f'第{號}行 取分 兩端要恰好一端是 外（從帳上拿出去或加進帳）')
+        if 子 is not None or 時 < 1:
+            raise 拒(f'第{號}行 取分 的基準是前一拍的帳，要寫在 t1 以後的整數拍')
+        基 = 兩[0] if 兩[1] == '外' else 兩[1]
+        g = _新量(表, f'取分{號}', 號)
+        return [行(號, 原文, 世界, 時, 子, '比較', [g, f'{基}.{參[1]}@t{時 - 1}', 參[1], f'倍 {參[2]}']), 行(號, 原文, 世界, 時, 子, '移轉', [f'{兩[0]} -> {兩[1]}', 參[1], g])]
+    if 型 == '率':
+        if len(參) != 4:
+            raise 拒(f'第{號}行 率 要寫成 率(總, 底, 什麼, 每份值)')
+        return [行(號, 原文, 世界, 時, 子, '比較', [參[0], 參[1], 參[2], f'倍 {參[3]}'])]
+    if 型 == '積':
+        if len(參) != 4:
+            raise 拒(f'第{號}行 積 要寫成 積(總, 甲, 乙, 什麼)')
+        return [行(號, 原文, 世界, 時, 子, '比較', [參[0], 參[1], 參[3], f'倍 {參[2]}'])]
+    raise 拒(f'第{號}行 高級詞 {型} 沒有展開規則')
+
+def _展開問整(式, 號, 表):
+    m = re.match('^(上整|下整)\\s+(.+?)\\s*[÷/]\\s*(.+)$', 式.strip())
+    if not m:
+        return 式
+    n = _新量(表, f'整{號}', 號)
+    return f"{('最小整數' if m.group(1) == '上整' else '最大整數')} {n} : {n} * {m.group(3).strip()} {('>=' if m.group(1) == '上整' else '<=')} {m.group(2).strip()}"
 _TOK = re.compile('\\s*(\\d+(?:\\.\\d+)?%?|>=|<=|[+\\-*/()×÷（）]|[^\\s+\\-*/()×÷（）<>]+)')
 
 def _切詞(s):
@@ -443,7 +484,34 @@ def _lin(n, 知):
         raise 非線性
     raise 拒(f'不認得的運算 {k}')
 
-def _解(方程們, 知=None):
+def _值樹(n, 知):
+    k = n[0]
+    if k == '數':
+        return F(n[1])
+    if k == '變':
+        return F(知[n[1]])
+    if k == '負':
+        return -_值樹(n[1], 知)
+    a, b = (_值樹(n[1], 知), _值樹(n[2], 知))
+    if k == '+':
+        return a + b
+    if k == '-':
+        return a - b
+    if k == '*':
+        return a * b
+    if k == '/':
+        return a / b
+    raise 拒(f'不認得的運算 {k}')
+
+def _有理平方根(x):
+    x = F(x)
+    if x < 0:
+        return None
+    import math
+    p, q = (math.isqrt(x.numerator), math.isqrt(x.denominator))
+    return F(p, q) if p * p == x.numerator and q * q == x.denominator else None
+
+def _解(方程們, 知=None, 二次=True):
     知 = dict(知 or {})
     while True:
         線 = []
@@ -460,6 +528,48 @@ def _解(方程們, 知=None):
             if r['狀態'] == '唯一':
                 知[v] = r['式'][None]
                 新 = True
+        if not 新 and 二次 and (os.environ.get('因果模擬_二次反解', '1') not in ('0', 'false', 'False')):
+            for e in 方程們:
+                try:
+                    _lin(e.樹, 知)
+                    continue
+                except 非線性:
+                    pass
+                未們 = sorted(set(_變們(e.樹)) - set(知))
+                得 = None
+                for v in 未們:
+                    點 = []
+                    for t in (0, 1, 2, 3):
+                        r = _解([x for x in 方程們 if x is not e], dict(知, **{v: F(t)}), 二次=False)
+                        if r is None:
+                            break
+                        try:
+                            點.append(_值樹(e.樹, r[0]))
+                        except (非線性, ZeroDivisionError, KeyError, 拒):
+                            break
+                    if len(點) == 4:
+                        得 = (v, 點)
+                        break
+                if 得 is None:
+                    continue
+                v, (y0, y1, y2, y3) = 得
+                c = y0
+                a = (y2 - 2 * y1 + y0) / 2
+                b = y1 - y0 - a
+                if a == 0 or a * 9 + b * 3 + c != y3:
+                    continue
+                判 = b * b - 4 * a * c
+                if 判 < 0:
+                    continue
+                根 = _有理平方根(判)
+                if 根 is None:
+                    continue
+                正們 = sorted({x for x in ((-b + 根) / (2 * a), (-b - 根) / (2 * a)) if x > 0})
+                if len(正們) != 1:
+                    continue
+                知[v] = 正們[0]
+                新 = True
+                break
         if not 新:
             return (知, 線)
 
@@ -701,10 +811,30 @@ def _同拍組(表):
             out.append(xs)
     return (移們, out)
 
+def _移動移轉並存(表):
+
+    def 端(L):
+        try:
+            甲, 乙 = re.split('->|→', L.參[0])
+        except (ValueError, IndexError, AttributeError):
+            return (set(), None)
+        實 = {x.strip().split('.隨身')[0].strip() for x in (甲, 乙)} - {'外', '外界', ''}
+        return (實, L.參[1].strip() if len(L.參) > 1 else None)
+    動, 轉 = (set(), set())
+    for L in 表.get('行們', []):
+        if L.型 in ('移動', '移轉'):
+            實們, 物 = 端(L)
+            (動 if L.型 == '移動' else 轉).update(((e, 物) for e in 實們))
+    共 = sorted(動 & 轉)
+    return f'{共[0][0]}·{共[0][1]}' if 共 else ''
+
 def 模擬(文字或表, 覆寫=None):
     表 = 讀表(文字或表) if isinstance(文字或表, str) else 文字或表
     for k, v in (覆寫 or {}).items():
         表['量們'][k]['值'] = F(v)
+    if (並 := _移動移轉並存(表)) and os.environ.get('因果模擬_移動移轉並存讓位', '1') != '0':
+        因 = f'移動與移轉並存（{並}），移轉連帶位置未實作'
+        return [{'問': 問['原文'], '判': '拒', '值': None, '拒因': 因, '鏈': [], '推測': []} for 問 in 表['問們']]
     移們, 組們 = _同拍組(表)
 
     def 鍵(x):
@@ -883,7 +1013,7 @@ def 完整順序帳(文字):
     except (拒, 非線性, ValueError, TypeError, KeyError, IndexError, AttributeError, ZeroDivisionError) as e:
         out['reason'] = str(e) or type(e).__name__
     return out
-ARITY = {'量': 4, '移轉': 5, '移動': 5, '比較': 6, '加總': 3, '經過': 3, '重複': 3, '問': 1, '名': 3}
+ARITY = {'量': 4, '移轉': 5, '移動': 5, '比較': 6, '加總': 3, '經過': 3, '重複': 3, '問': 1, '名': 3, '取分': 5, '率': 5, '積': 5}
 
 def 螺旋式(L):
     t = f't{L.時}' + (f'.{L.子}' if L.子 else '')

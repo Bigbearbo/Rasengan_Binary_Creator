@@ -71,7 +71,7 @@ def 打包臂(sha, 出, 掃):
         if _要帶(path, 讀過) and (sz <= 雲.資料上限 or path in 讀過):
             選.append(path)
     出.parent.mkdir(parents=True, exist_ok=True)
-    tmp = 出.with_suffix('.part')
+    tmp = 出.with_suffix(f'.{os.getpid()}.part')
     with tarfile.open(tmp, 'w:gz') as out:
         for i in range(0, len(選), 400):
             raw = subprocess.run(['git', '-C', str(REPO), 'archive', '--format=tar', sha, '--', *選[i:i + 400]], capture_output=True, check=True, creationflags=無窗).stdout
@@ -88,8 +88,14 @@ def 打包臂(sha, 出, 掃):
                             剔除.append(f'{m.name}：{壞}')
                             continue
                     out.addfile(m, io.BytesIO(b))
-    tmp.replace(出)
     r = {'檔數': len(選) - len(剔除), '剔除': 剔除, '問題': 問題}
+    try:
+        tmp.replace(出)
+    except PermissionError:
+        tmp.unlink(missing_ok=True)
+        if 出.exists():
+            return dict(r, 沿用=True)
+        raise
     記檔.write_text(json.dumps(r, ensure_ascii=False, indent=0), encoding='utf-8')
     return r
 
@@ -492,6 +498,11 @@ def 取(任務):
         print(f'[{名}] 有效題數 {有效}/{len(號們)}')
         變 = 摘要(r['舊'], r['新'], 號們)
         (d / f'兩臂_{名}.json').write_text(json.dumps({'舊': r['舊'], '新': r['新'], '變': 變, '有效題數': 有效, '總': len(號們), '不可用': 有效 < 0.9 * len(號們)}, ensure_ascii=False), encoding='utf-8')
+        if r.get('秒'):
+            (d / f'秒_{名}.json').write_text(json.dumps(r['秒'], ensure_ascii=False), encoding='utf-8')
+            新秒 = sorted(((v, k) for k, v in (r['秒'].get('新') or {}).items() if v is not None), reverse=True)
+            if 新秒:
+                print('  新臂每題秒最慢：' + '；'.join((f"{k} {v:.1f}s（{(r['新'] or {}).get(k)}）" for v, k in 新秒[:10])))
         if r.get('單位'):
             sys.path.insert(0, str(MOD))
             import 答案單位 as U
