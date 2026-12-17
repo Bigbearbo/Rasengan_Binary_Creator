@@ -18,7 +18,7 @@ def 載():
                 d = json.loads(L)
                 if '殼' in d:
                     殼們.append((d['殼'], d['運算']))
-                for k in ('泛詞', '份詞', '合計詞', '末詞', '起詞'):
+                for k in ('泛詞', '份詞', '合計詞', '末詞', '起詞', '物同', '量詞', '群數寫法', '量綱殼', '命令詞'):
                     if k in d:
                         詞[k] = d[k]
         殼們.sort(key=lambda x: -len(x[0]))
@@ -34,9 +34,41 @@ def 拆殼(問):
             return (運, q[len(殼) + 1:])
     return (None, None)
 
-def 讀描述(描述):
+def 讀描述(描述, 帳主們=(), 平均=False):
     表 = 載()
     d = ' ' + 描述 + ' '
+    屬 = None
+    if 帳主們:
+        m = re.search("\\b(?:[A-Z][a-z]+'s?|[Hh]is|[Hh]er|[Tt]heir) (" + '|'.join(map(re.escape, sorted(帳主們, key=len, reverse=True))) + ')\\b', d)
+        if m:
+            屬, d = (m.group(1), d[:m.start()] + ' ' + d[m.end():])
+    量詞 = 表.get('量詞', [])
+    if 量詞:
+        d = re.sub('\\b(?:' + '|'.join(map(re.escape, 量詞)) + ') of\\b', ' ', d)
+    群數 = None
+    import 思考迴圈_方程 as _方
+    群 = 表.get('群數寫法', {})
+    介, 每人, 關 = (群.get('介詞', []), 群.get('每人', []), 群.get('關係代詞', []))
+    數式 = '(\\d+|[a-z]+)'
+    m = None
+    if 介:
+        for m0 in re.finditer('\\b(?:' + '|'.join(map(re.escape, 介)) + ') (?:all )?(?:the )?' + 數式 + ' ([a-z]+)\\b', d):
+            n = _方._值(m0.group(1))
+            if n is not None and n >= 2 and (n == int(n)):
+                m, 群數 = (m0, int(n))
+                break
+    if m is None and 平均 and 每人:
+        m = re.search('\\b(?:(?:' + '|'.join(map(re.escape, 關)) + ') )?(?:each|every) (?:' + '|'.join(map(re.escape, 每人)) + ')\\b', d) if 關 else None
+        if m:
+            群數 = '每'
+    if m:
+        d = d[:m.start()] + ' ' + d[m.end():]
+    import 每句出事實 as M
+    動 = [w for w in re.findall('[a-z]+', d) if M._方向().get(w) in ('得', '失')]
+    for w in 動:
+        d = re.sub('\\b' + re.escape(w) + '\\b', ' ', d)
+    if 關:
+        d = re.sub('\\b(?:' + '|'.join(map(re.escape, 關)) + ')\\b', ' ', d)
     合計 = any((re.search('\\b' + re.escape(w) + '\\b', d, re.I) for w in 表.get('合計詞', [])))
     for w in 表.get('合計詞', []):
         d = re.sub('\\b' + re.escape(w) + '\\b', ' ', d, flags=re.I)
@@ -70,7 +102,10 @@ def 讀描述(描述):
     實 = [w for w in 詞們 if w not in 泛 and (not re.fullmatch('(?:have|own|hold|keep|get|spend|cover|covers|need|needs|sell|sold|buy|bought)', w))]
     物 = 實[-1] if 實 else None
     修 = 實[-2] if len(實) >= 2 else None
-    return {'物': 物, '修': 修, '持': 持, '每': 每, '合計': 合計, '時': 時, '餘': 實[:-2]}
+    if 屬:
+        持 = 屬
+    物 = 表.get('物同', {}).get(物.lower(), 物) if 物 else 物
+    return {'物': 物, '修': 修, '持': 持, '每': 每, '合計': 合計, '時': 時, '餘': 實[:-2], '動': 動, '群數': 群數}
 
 def _幹(w):
     import 每句出事實 as M
@@ -104,11 +139,15 @@ def 改寫(問, 讀):
     運, 描述 = 拆殼(問)
     if 運 is None:
         return (None, None)
-    g = 讀描述(描述)
+    見 = sorted((p for p in set(讀.見) | 簿帳們(讀.簿) if None not in p))
+    g = 讀描述(描述, {p for p, _ in 見 if p[:1].islower()}, 平均=運 == '平均')
     if g['餘']:
         return ('拒', f"【不支援】所求描述有沒對上簿的詞：{g['餘']}（不猜）")
+    if g['動'] and 運 != '平均':
+        return ('拒', f"【不支援】所求描述有事件動詞 {g['動']}（問的是事件量，不當持有改寫）")
+    if 運 == '平均':
+        return _平均(g, 見, 讀)
     合計 = g['合計'] or 運 == '合計'
-    見 = sorted(set(讀.見) | 簿帳們(讀.簿))
     物 = _幹(g['物']) if g['物'] else None
 
     def _同物(o):
@@ -131,6 +170,9 @@ def 改寫(問, 讀):
         return ('拒', f'【關係讀錯】問句說 they／their（多人），簿上這個物只有 {人們} 有帳（不猜）')
     if 持 in ('he', 'she', 'his', 'her'):
         具 = [p for p in 人們 if p[:1].isupper()] or 人們
+        if not 具 and hasattr(讀, '_唯一人物'):
+            u = 讀._唯一人物({'his': 'he', 'her': 'she'}.get(持, 持))
+            具 = [u] if u else []
         if len(具) != 1:
             return ('拒', f'【關係讀錯】問句代名詞 {持} 指誰不唯一：{具}')
         持 = 具[0]
@@ -147,9 +189,18 @@ def 改寫(問, 讀):
             頭們 = {o.split()[-1] for p, o in 見 if _同物(o)}
             if len(頭們) != 1:
                 return ('拒', f'【關係讀錯】合計的物不唯一：{sorted(頭們)}')
+            if isinstance(g['群數'], int) and g['群數'] != len(人們):
+                return ('拒', f"【關係讀錯】問句說 {g['群數']} 個，簿上這個物有帳的是 {人們}")
             return ('改', f'How many {S.複(頭們.pop())} are there in total?')
     物們 = sorted({o for p, o in 見 if p == 持 and _同物(o)})
     頭們 = {o.split()[-1] for o in 物們}
+    if not 物們 and 物 and (not g['修']):
+        from 常識 import 集合 as _集
+        全 = sorted({o for p, o in 見 if p == 持})
+        if len(全) >= 2 and all((物 in {w for w, _ in _集.上位鏈(o.split()[-1])} for o in 全)):
+            if g['時'] == '起':
+                return ('拒', '【不支援】上位詞合計問起始')
+            return ('綁', [(持, o) for o in 全])
     if not 物們:
         return ('拒', f'【關係讀錯】{持} 在簿上沒有 {物} 的帳')
     if 物 is None and len(頭們) != 1:
@@ -160,6 +211,23 @@ def 改寫(問, 讀):
         return ('拒', f"【關係讀錯】{持} 沒有 {g['修']} {頭} 這個子類帳（不猜）")
     名 = 持 if 持[:1].isupper() else 'the ' + 持
     return ('改', f"How many {(修 + ' ' if 修 else '')}{S.複(頭)} does {名} have {('at first' if g['時'] == '起' else 'now')}?")
+
+def _平均(g, 見, 讀):
+    物 = _幹(g['物']) if g['物'] else None
+    if not 物 or g['持'] or g['修']:
+        return ('拒', '【不支援】平均問句要沒有持有者、沒有子類（這版）')
+    人們 = sorted({p for p, o in 見 if o == 物})
+    if len(人們) < 2 or (isinstance(g['群數'], int) and g['群數'] != len(人們)):
+        return ('拒', f"【關係讀錯】平均的人數對不上：問句 {g['群數']}，簿上 {人們}")
+    本文 = re.split('(?<=[.!?])\\s+(?=[^.!?]*\\?\\s*$)', 讀.原文 or '')[0]
+    if not g['動'] or not all((re.search('\\b' + re.escape(w) + '\\b', 本文) for w in g['動'])):
+        return ('拒', f"【關係讀錯】平均問的動詞 {g['動']} 題身沒用過")
+    簿 = 讀.簿
+    for p in 人們:
+        行 = [f for f in 簿.事實 if f[0] == '量' and f[3] == 簿.人號(p) and (f[4] == 簿.物號(物)) or (f[0] != '量' and 簿.人號(p) in f[3:5] and (len(f) > 5) and (f[5] == 簿.物號(物)))]
+        if not all((f[0] == '量' and isinstance(f[5], str) and (簿.量名.get(f[5], 0) is None) or (f[0] == '移轉' and f[3] == '外') for f in 行)):
+            return ('拒', f"【關係讀錯】{p} 的 {物} 不只是 {g['動']} 來的（有起始量或別的事件）")
+    return ('均', [(p, 物) for p in 人們])
 if __name__ == '__main__':
     for q in sys.argv[1:]:
         print(拆殼(q), 讀描述(拆殼(q)[1] or ''))

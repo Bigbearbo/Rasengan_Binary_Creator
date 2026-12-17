@@ -316,6 +316,8 @@ def 題面正規化(q: str) -> str:
     import 思考迴圈_題面 as _面
     q = _面.正規(q)
     q = 每句出事實.並列展開(q)
+    import 世界事實 as _W
+    q = _W.裸數錢單位(q)
     return q
 
 def 事實表答(q: str) -> dict:

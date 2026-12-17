@@ -12,3 +12,4 @@
 {"詞": "are left with", "概念": "比較", "細類": "倒推·剩餘", "條件": "事件後持有", "來源": "差帳一任 12-08"}
 {"詞": "ended up with", "概念": "比較", "細類": "倒推·剩餘", "條件": "事件後持有", "來源": "差帳一任 12-08"}
 {"詞": "ends up with", "概念": "比較", "細類": "倒推·剩餘", "條件": "事件後持有", "來源": "差帳一任 12-08"}
+{"詞": "比較·倍·名片", "概念": "比較", "細類": "倍·名片", "頭名": ["collection", "savings", "stash", "score", "total"], "量名": ["size", "number", "amount", "score", "total", "value"], "數名": ["number", "amount"], "形容": ["large", "big", "many", "much"], "條件": "名詞片語的帳比較：A's (X) collection is K the size of／K as large as B's；The number of X is K the number of Y；A scored K the score of B；A possessed K the amount of money that B had → 比較(A.物, B.物, 倍 K)。K 讀 運算·倍·字＋half。物：片語寫的 X 優先，沒寫取 B 簿上唯一的物，不唯一拒", "例": "Lisa's pencil collection is twice as large as Anna's. ＝ Lisa has twice as many pencils as Anna.", "來源": "思考迴圈六任 12-18（比較句補倍數字詞兩族，協調者核卡）"}
