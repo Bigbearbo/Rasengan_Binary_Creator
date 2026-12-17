@@ -7,7 +7,12 @@ from pathlib import Path
 _MOD = Path(__file__).resolve().parent
 _方向快: dict | None = None
 _代名 = {'he', 'she', 'they', 'it', 'him', 'her', 'them'}
-_起詞 = '(?:at first|at the (?:start|beginning)|in the beginning|originally|initially|to (?:begin|start) with|before (?:that|any)\\b)'
+
+def _起詞表() -> str:
+    import 問句讀法
+    詞們 = sorted(問句讀法.載().get('起詞', []), key=len, reverse=True)
+    return '(?:' + '|'.join((re.escape(w).replace('\\ ', '\\s+') + '\\b' for w in 詞們)) + ')'
+_起詞 = _起詞表()
 _末詞 = '(?:now|left|remain(?:s|ing)?|still|in all|in total|altogether|at the end|end up|ended up)'
 
 def _方向() -> dict:
@@ -29,6 +34,31 @@ def _方向() -> dict:
             out.setdefault(w, '得')
         _方向快 = out
     return _方向快
+_從他得快: dict = {}
+
+def _從他得(詞形: str) -> bool:
+    w = 詞形.lower()
+    if w not in _從他得快:
+        ok = False
+        try:
+            import 概念詞
+            import 事件框架
+            原們 = [x for x in {w, w[:-1], w[:-2], w[:-3]} | set(_詞原形候(w)) if x and w in 概念詞.詞形(x)]
+            for d in [d for x in 原們 for d in 事件框架._分檔動詞(x)]:
+                槽 = d.get('槽位對應') or {}
+                if str(槽.get('給方', '')).startswith('from 的受詞') and str(槽.get('收方', '')).startswith('主詞'):
+                    ok = True
+        except Exception:
+            return False
+        _從他得快[w] = ok
+    return _從他得快[w]
+
+def _詞原形候(w: str) -> list:
+    try:
+        from nltk.corpus import wordnet as wn
+        return [x for x in {wn.morphy(w, wn.VERB)} if x]
+    except Exception:
+        return []
 _角色名詞 = '(?:carpenter|apprentice|assistant|niece|nephew|cousin|uncle|aunt|grandson|granddaughter|grandfather|grandmother|grandpa|grandma|teacher|boy|girl|son|daughter|swimmer|player|trainee|sister|brother|friend|neighbor|student|goalkeeper|meteorologists?|carpenters?|ranger|veterinarian|chef|nurse|coach|principal|doctor|baker|farmer|captain)'
 _序數 = {'first': 1, 'second': 2, 'third': 3, 'fourth': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10, 'eleventh': 11, 'twelfth': 12, 'thirteenth': 13, 'fourteenth': 14, 'fifteenth': 15, 'sixteenth': 16, 'seventeenth': 17, 'eighteenth': 18, 'nineteenth': 19, 'twentieth': 20, 'thirtieth': 30, 'fortieth': 40, 'fiftieth': 50, 'sixtieth': 60, 'seventieth': 70, 'eightieth': 80, 'ninetieth': 90}
 _十 = {'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
@@ -1156,6 +1186,10 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
     if m and len([x for x in 數 if not re.match('\\s*times\\b', s[x[1]:])]) == 1:
         v = m['v'].lower()
         向 = _方向().get(v) or _方向().get(v.split()[0])
+        從方 = m['y'] if m['p'] == 'from' else m['o'].split(' ', 1)[1] if m['o'] and re.fullmatch('from (?:[A-Z][a-z]+|him|her|them)', m['o']) else None
+        框得 = 向 is None and bool(從方) and _從他得(v.split()[0])
+        if 框得:
+            向 = '得'
         if 向 is None:
             return f'【漏讀】動詞方向查不到（{v}）'
         主 = 讀.主(m['s'])
@@ -1182,7 +1216,7 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
             return '【漏讀】移轉句沒寫物、前文也沒有'
         if 物 in ('them', 'it'):
             物 = 讀.物最近 or 物
-        對方 = 讀.主(m['io'], 受=True, 排=主) if m['io'] else 讀.主(m['y'], 受=True, 排=主) if m['y'] else '外'
+        對方 = 讀.主(m['io'], 受=True, 排=主) if m['io'] else 讀.主(m['y'], 受=True, 排=主) if m['y'] else 讀.主(從方, 受=True, 排=主) if 框得 else '外'
         if 對方 is None or 對方 == 主:
             return '【關係讀錯】移轉的對方指回主詞自己（受詞代名詞）'
         if (主, 物) not in 讀.見 and (讀.t == 0 or (' ' in 物 and (not any((o == 物 for _, o in 讀.見))))) and (not (對方 != '外' and (對方, 物) in 讀.見)):
@@ -1193,7 +1227,7 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
             讀.簿.事實.append(('量', f'S{句}.0', 0, 讀.簿.人號(主), 讀.簿.物號(物), 名))
             讀.簿.量角色[名] = {'句': 句, '文': '', '角色': '起始', '由': [], '預設候選': True}
         if 向 == '得':
-            讀.移轉(句, 數[0], 對方 if m['p'] == 'from' or (m['io'] is None and m['y']) else '外', 主, 物, '收到')
+            讀.移轉(句, 數[0], 對方 if m['p'] == 'from' or (m['io'] is None and m['y']) or 框得 else '外', 主, 物, '收到')
         else:
             讀.移轉(句, 數[0], 主, 對方, 物, '給出')
         return None
@@ -1334,6 +1368,8 @@ def 問子集未證(本文: str, o: str, 尾: str='') -> str | None:
         if not re.search('(?i)\\b' + re.escape(w) + '\\s+(?:[a-z-]+\\s+)?' + re.escape(詞[-1][:max(3, len(頭) - 1)]), 本文):
             return f'【關係讀錯】問的是 {w} {頭}，題身沒說有多少是 {w} 的（不能拿總數答）'
     mp = re.search('(?i)\\b' + _位置詞 + "\\s+(?:his|her|their|its|the|a|an|[A-Z][a-z]+'s)\\s+(?:[a-z-]+\\s+)?([a-z]+)\\b", 尾 or '')
+    if mp and re.match('(?i)' + _起詞 + '\\s*\\??\\s*$', (尾 or '')[mp.start():]):
+        mp = None
     if mp and (not re.search('(?i)\\b' + re.escape(mp.group(1)[:max(3, len(mp.group(1)) - 1)]), 本文)):
         return f'【關係讀錯】問的是在 {mp.group(1)} 裡的，題身沒提過 {mp.group(1)}（不能拿總數答）'
     return None
@@ -1502,6 +1538,7 @@ def _問(讀: _讀者, s: str) -> str | None:
     s = re.sub('^How many ([a-z ]+?) (?:live|lived|stay|are living) (?:in|on|at) the ([a-z]+)(?: now)?\\?$', 'How many \\1 are in the \\2 now?', s)
     s = re.sub('^How many (?:([a-z ]+?) )?did ([A-Z][a-z]+|he|she|they) (?:keep|end up keeping)\\?$', lambda m: f"How many {(m.group(1) + ' ' if m.group(1) else '')}does {m.group(2)} have now?", s)
     s = re.sub('^How many ([a-z ]+?) (?:were|was) (?:on|in|with) ([A-Z][a-z]+) (?:before|at first|originally|to begin with)\\?$', 'How many \\1 did \\2 have at first?', s)
+    s = re.sub('^How many ([a-z ]+?) ([A-Z][a-z]+) had (' + _起詞 + ')\\s*\\?$', 'How many \\1 did \\2 have \\3?', s)
     s = re.sub('^(?:Together|Altogether|In total|Combined),\\s+how (many|much)\\b(.*?)\\?$', 'How \\1\\2 altogether?', s)
     s = re.sub('^What is the (?:combined|total) number of ([a-z ]+?) (?:that )?(?:all )?(?:the )?(\\d+|two|three|four) (?:friends|children|kids|people|students|of them|siblings|brothers|sisters) (?:own|have|has|had|owned)\\?$', 'How many \\1 do the \\2 of them have altogether?', s)
     s = re.sub('^How many total ([a-z ]+?) do (they|the \\w+(?: of them)?)(?: all)? (?:own|have)(?: put together| combined| altogether)?\\?$', 'How many \\1 do \\2 have altogether?', s)
@@ -1804,12 +1841,12 @@ def 角色核對(簿, 句們: list[str]) -> str | None:
         角 = c.get('角色')
         if 角 == '給出' and (not any((_方向().get(w.lower()) == '失' for w in re.findall('[a-z]+', s)))) and (not re.search('\\b(?:are|were|is|was|have been|had been|got) (?:then |later |also )?' + _被失 + '\\b', s)):
             return f"【關係讀錯】{c['文']} 標成給出，句中沒有失類動詞"
-        if 角 == '收到' and (not any((_方向().get(w.lower()) == '得' for w in re.findall('[a-z]+', s)))) and (not re.search('\\b(?:are|were|is|was|have been|had been|got) (?:then |later |also )?' + _被得 + '\\b', s)):
+        if 角 == '收到' and (not any((_方向().get(w.lower()) == '得' for w in re.findall('[a-z]+', s)))) and (not (re.search('\\bfrom\\b', s) and any((_從他得(w) for w in re.findall('[a-z]+', s))))) and (not re.search('\\b(?:are|were|is|was|have been|had been|got) (?:then |later |also )?' + _被得 + '\\b', s)):
             return f"【關係讀錯】{c['文']} 標成收到，句中沒有得類動詞"
         if 角 in _角色詞() and (not _有角色詞(角, s)):
             return f"【關係讀錯】{c['文']} 標成{角}，句中沒有對應的詞（角色詞.jsonl）"
     問 = 句們[-1] if 句們 else ''
-    if isinstance(簿.問, str) and 簿.問 in 簿.量角色 and (簿.量角色[簿.問].get('角色') == '起始') and (not _有角色詞('起始', 問)):
+    if isinstance(簿.問, str) and 簿.問 in 簿.量角色 and (簿.量角色[簿.問].get('角色') == '起始') and (not _有角色詞('起始', 問)) and (not re.search('\\b' + _起詞, 問, re.I)):
         return '【關係讀錯】所求標成起始，問句沒有起始詞'
     return None
 _角色快 = None

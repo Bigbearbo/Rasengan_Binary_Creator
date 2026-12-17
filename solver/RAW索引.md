@@ -1,6 +1,6 @@
 # RAW 索引（solver/ 的 raw 連結，給 GPT 等直接讀）
 
-版本：開發倉 HEAD `8188bf80a0d548f2bdf245fce947021be14ba131`；產生：2026-12-17 20:00（GitHub同步.py 每 12 小時同步時重產）
+版本：開發倉 HEAD `a1858a735c65f68711c923c99d9bbf86f6f0e559`；產生：2026-12-18 01:52（GitHub同步.py 每 12 小時同步時重產）
 
 ## 入口
 
@@ -162,6 +162,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%A6%82%E5%BF%B5%E8%A7%B8%E7%99%BC.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%A6%82%E5%BF%B5%E8%A9%9E.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%A8%99%E6%BA%96%E5%8F%A5%E8%A6%8F%E5%89%87.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%A8%B9%E8%AE%80%E8%80%85.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%AF%8F%E5%8F%A5%E5%87%BA%E4%BA%8B%E5%AF%A6.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%AF%94%E4%BE%8B%E5%8F%A5.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%AF%94%E8%B3%BD%E6%A8%A1%E5%BC%8F.py
@@ -898,6 +899,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E7%A8%8B%E5%BC%8F%E9%80%A3%E7%B7%9A%E8%A1%A8.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E7%AE%97%E5%BC%8F%E6%B1%82%E5%80%BC.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E7%AF%84%E4%BE%8B%E5%B0%8D%E7%85%A7.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E8%80%81%E5%B8%AB%E4%BA%8B%E5%AF%A6%E8%A1%A8.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E8%87%AA%E4%BF%AE.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E8%87%AA%E6%9F%A5%E6%9C%AA%E7%9F%A5%E5%8B%95%E8%A9%9E.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E8%A3%9C%E8%A6%8F%E5%89%87.py
@@ -2141,11 +2143,11 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 - solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（7.4 MB）
 - solver/手搓算術/語法模組/知識庫/名詞類別_WordNet.json（5.8 MB）
 - solver/手搓算術/語法模組/知識庫/詞形庫.json（1.4 MB）
-- solver/手搓算術/語法模組/英文階梯/GPT換說法_ZeroGPU_1209.jsonl（19.8 MB）
-- solver/手搓算術/語法模組/英文階梯/ZeroGPU變形_判分.jsonl（8.7 MB）
+- solver/手搓算術/語法模組/英文階梯/GPT換說法_ZeroGPU_1209.jsonl（20.4 MB）
+- solver/手搓算術/語法模組/英文階梯/ZeroGPU變形_判分.jsonl（8.9 MB）
 - solver/手搓算術/語法模組/英文階梯/orca池.json（7.8 MB）
 - solver/手搓算術/語法模組/英文階梯/推測帳_英文讀解.jsonl（2.7 MB）
-- solver/手搓算術/語法模組/英文階梯/自家Orca.json（1.2 MB）
+- solver/手搓算術/語法模組/英文階梯/自家Orca.json（1.3 MB）
 - solver/手搓算術/語法模組/詞分類/庫.json（5.7 MB）
 - solver/手搓算術/語法模組/造表線/查詢帳_WordNet.jsonl（7.2 MB）
 - solver/手搓算術/題集/MAWPS/calc-mawps_original-splits.jsonl（2.0 MB）

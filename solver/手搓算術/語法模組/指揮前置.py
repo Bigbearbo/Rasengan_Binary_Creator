@@ -319,6 +319,24 @@ def 題面正規化(q: str) -> str:
     return q
 
 def 事實表答(q: str) -> dict:
+    原 = q
+    r = _事實表答本(q)
+    if r.get('判') == '答' or r.get('類') == '規則守門':
+        return r
+    import 樹讀者
+    if 樹讀者.範圍() == '0':
+        return r
+    t = 樹讀者.讀(原, 樹讀者.事實表沒讀數(題面正規化(原)))
+    if t is None:
+        if 樹讀者.末擋:
+            r = dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：{樹讀者.末擋[-1]}")
+        return r
+    末各源.append(('樹讀者', {'判': '答', '值': t['答']}))
+    末路[:] = ['樹讀者']
+    t['因'] = f"（事實表拒：{(r.get('因') or '')[:80]}）樹讀者答"
+    return t
+
+def _事實表答本(q: str) -> dict:
     import 每句出事實
     答們, 讀因, 表們 = ([], None, [])
     末各源.clear()

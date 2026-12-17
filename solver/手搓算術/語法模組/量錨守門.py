@@ -483,6 +483,13 @@ def 原處沒動(q, 答):
         return None
     問 = 句[-1]
     身 = ' '.join(句[:-1])
+    if _開('量錨_移出子集') and len(句) == 3:
+        初, 動, 所問 = [x.lower().strip(' .?') for x in 句]
+        起 = re.fullmatch('(?:at (?:noon|opening|dawn),? )?the ([a-z-]+(?: [a-z-]+)?) (?:held|contained) (\\d+) (?:[a-z-]+ )?([a-z-]+s)', 初)
+        if 起 and a >= int(起[2]) and (所問 == f'how many {起[3]} were left on the {起[1]}'):
+            出 = re.fullmatch(f'(?:a|an|the) [a-z-]+ (?:then )?(?:sent|moved|transferred) (\\d+) of those {re.escape(起[3])} to an empty ([a-z-]+(?: [a-z-]+)?)(?:, and (?:a|an|the) [a-z-]+ counted the ones on the ([a-z-]+) without moving them)?', 動)
+            if 出 and 0 < int(出[1]) <= int(起[2]) and (出[2].split()[-1] != 起[1].split()[-1]) and (出[3] in (None, 出[2].split()[-1])):
+                return '已移出非空子集，原處餘量卻未減少'
     if _開('量錨_原處只出') and len(句) in (3, 4):
         起點 = re.fullmatch('[a-z -]+ (?:began with|started with|had) (\\d+) ([a-z-]+(?: [a-z-]+){0,2}) (?:in|on) (?:a|an|the) ([a-z-]+)', 句[0].lower().strip(' .'))
         if 起點 and a > int(起點[1]) and (len(句) == 3 or 句[2].lower().strip(' .') == f'no {起點[2].split()[-1]} were moved again'):
