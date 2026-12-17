@@ -26,6 +26,7 @@ def _單(w):
     except Exception:
         w = w.lower()
         return w[:-1] if len(w) > 3 and w.endswith('s') and (not w.endswith('ss')) else w
+_只複數 = {'tongs', 'scissors', 'pants', 'trousers', 'jeans', 'shorts', 'glasses', 'goggles', 'pliers', 'tweezers', 'binoculars', 'clothes', 'leggings', 'pajamas', 'shears', 'tights'}
 
 def _複(w):
     if not w or w in ('people', 'money', 'percent', 'children', 'feet') or w.endswith(('ware', 'ing', 'fish', 'sheep', 'deer')):
@@ -40,6 +41,8 @@ def _複(w):
         return 'children'
     if w in ('foot',):
         return 'feet'
+    if w in _只複數 or (w.endswith('s') and (not w.endswith(('ss', 'us', 'is'))) and (_單(w) != w)):
+        return w
     if re.search('[^aeiou]y$', w):
         return w[:-1] + 'ies'
     if re.search('(?:s|x|z|ch|sh)$', w):
@@ -104,7 +107,7 @@ def 問句單位(題):
         np = _名詞片語(re.findall("[A-Za-z][A-Za-z\\-']*", m.group(1)))
         if np:
             return {'單位': np, '型': '物', '狀態': '定'}
-    if re.search('\\bwhat percent(?:age)?\\b|\\bhow many percent\\b|\\bby what percent|\\bwhat is the percent', q):
+    if re.search('\\bwhat percent(?:age)?\\b|\\bhow many percent\\b|\\bby what percent|\\bwhat is the percent|\\bas a percent(?:age)?\\b|\\bin percent(?:age)?s?\\b|\\bpercentage of\\b', q):
         return {'單位': 'percent', '型': '百分比', '狀態': '定'}
     if re.search("\\bhow old\\b|\\bwhat (?:is|was|will be) (?:the |his |her |their |[a-z]+'s )?(?:combined |total |average )?ages?\\b|\\bage of\\b|'s age\\b", q):
         return {'單位': 'years', '型': '年齡', '狀態': '定'}

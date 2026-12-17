@@ -1,0 +1,66 @@
+{"詞": "more", "類": "比較", "作用": "差：A 比 B 多 N（N more X than B）；或增加：N more X＝再得 N", "例": "Ted planted 20 more seeds than Mike."}
+{"詞": "fewer", "類": "比較", "作用": "差：A 比 B 少 N", "例": "Ted planted 20 fewer seeds than Mike."}
+{"詞": "less", "類": "比較", "作用": "差：A 比 B 少 N（量詞不可數也用）", "例": "Ann has 5 less dollars than Bo."}
+{"詞": "twice", "類": "倍", "作用": "倍：×2（twice as many／twice the）", "例": "Ted planted twice as many seeds as Mike."}
+{"詞": "double", "類": "倍", "作用": "倍：×2；doubles＝這個時點的量 ×2", "例": "Her savings doubled."}
+{"詞": "triple", "類": "倍", "作用": "倍：×3", "例": "He tripled his money."}
+{"詞": "times", "類": "倍", "作用": "倍：N times as many＝×N", "例": "Ann has 3 times as many pens as Bo."}
+{"詞": "half", "類": "分", "作用": "分：×1/2（half of／half as many）", "例": "Half the alligators are male."}
+{"詞": "third", "類": "分", "作用": "分：×1/3（a third of／one-third）", "例": "One-third of them are girls."}
+{"詞": "quarter", "類": "分", "作用": "分：×1/4", "例": "A quarter of the cake was eaten."}
+{"詞": "percent", "類": "分", "作用": "分：N percent＝×N/100（N% 同）", "例": "40% of the females are juveniles."}
+{"詞": "rest", "類": "補", "作用": "補集：the rest＝總 − 已分出的部分", "例": "The rest are female."}
+{"詞": "remaining", "類": "補", "作用": "補集／剩下：the remaining X＝目前帳上剩的", "例": "1/6 of the remaining ducks fly away."}
+{"詞": "left", "類": "剩", "作用": "問剩：事件後這個帳的值（how many are left）；N X left＝末量觀察", "例": "How many apples are left?"}
+{"詞": "each", "類": "每", "作用": "每：對集合每個成員各發生一次（總＝每份 × 成員數）", "例": "She gave 2 candies to each student."}
+{"詞": "every", "類": "每", "作用": "每：every 時段＝率的時段（every week）", "例": "She saves $5 every week."}
+{"詞": "per", "類": "每", "作用": "率：N X per Y", "例": "The hose sprays 50 gallons per hour."}
+{"詞": "apiece", "類": "每", "作用": "每：each 的同義", "例": "The pens cost $2 apiece."}
+{"詞": "altogether", "類": "合", "作用": "合計：所有相關帳相加", "例": "How many seeds did they plant altogether?"}
+{"詞": "total", "類": "合", "作用": "合計：a total of N＝合計觀察；in total＝問合計", "例": "They have a total of 30 cards."}
+{"詞": "combined", "類": "合", "作用": "合計", "例": "How many do they have combined?"}
+{"詞": "together", "類": "合", "作用": "合計", "例": "Together they have 20 pens."}
+{"詞": "all", "類": "合", "作用": "合計（in all）／全部（all of them）", "例": "How many pens are there in all?"}
+{"詞": "both", "類": "合", "作用": "合計：兩個帳相加", "例": "How many do both girls have?"}
+{"詞": "gave", "類": "移轉", "作用": "移轉：主詞 → 受詞（給出）", "例": "Sam gave 11 toys to his cousin."}
+{"詞": "received", "類": "移轉", "作用": "移轉：外／來源 → 主詞（收到）", "例": "Ann received 5 cards."}
+{"詞": "lost", "類": "失", "作用": "失：主詞的帳 − N", "例": "He lost 3 marbles."}
+{"詞": "spent", "類": "失", "作用": "失：錢帳 − N", "例": "She spent $5."}
+{"詞": "ate", "類": "失", "作用": "失：吃掉的從帳上減", "例": "Tom ate 2 apples."}
+{"詞": "sold", "類": "失", "作用": "失：物帳 − N（錢帳 + 價）", "例": "He sold 3 coins."}
+{"詞": "used", "類": "失", "作用": "失：用掉", "例": "She used 4 eggs."}
+{"詞": "bought", "類": "得", "作用": "得：物帳 + N（錢帳 − 價）", "例": "He bought 3 pens."}
+{"詞": "found", "類": "得", "作用": "得：帳 + N", "例": "She found 5 shells."}
+{"詞": "got", "類": "得", "作用": "得：帳 + N", "例": "He got 4 stickers."}
+{"詞": "earned", "類": "得", "作用": "得：錢帳 + N", "例": "Paul earned 68 dollars."}
+{"詞": "made", "類": "得", "作用": "得：做出來的物帳 + N（made N dollars＝賺）", "例": "A restaurant made 9 hamburgers."}
+{"詞": "now", "類": "時", "作用": "時間點：下一時間點的帳值（now has N＝末量觀察）", "例": "Now she has 89 shells."}
+{"詞": "still", "類": "時", "作用": "時間點：末量（still has N）", "例": "He still has 5."}
+{"詞": "already", "類": "時", "作用": "時間點：起始（already has N）", "例": "Maya already has $35."}
+{"詞": "another", "類": "加", "作用": "再一份：another N＝再得 N；another X＝同類多一個", "例": "She adds another hose."}
+{"詞": "same", "類": "等", "作用": "相等：the same amount＝每期相同的未知量", "例": "She saves the same amount every week."}
+{"詞": "average", "類": "均", "作用": "平均：avg＝總量／個數", "例": "He finished them in 50 minutes on average."}
+{"詞": "only", "類": "限", "作用": "只有：N 是全部（Only 3 were served）", "例": "Only 3 were actually served."}
+{"詞": "dozen", "類": "單位", "作用": "單位詞（12 個一組）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "She bought 2 dozen eggs."}
+{"詞": "pound", "類": "單位", "作用": "單位詞（重量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "3 pounds of flour"}
+{"詞": "ounce", "類": "單位", "作用": "單位詞（重量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "8 ounces of juice"}
+{"詞": "gram", "類": "單位", "作用": "單位詞（重量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "500 grams of rice"}
+{"詞": "kilogram", "類": "單位", "作用": "單位詞（重量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "2 kilograms of apples"}
+{"詞": "ton", "類": "單位", "作用": "單位詞（重量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "4 tons of sand"}
+{"詞": "gallon", "類": "單位", "作用": "單位詞（容量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "5 gallons of water"}
+{"詞": "quart", "類": "單位", "作用": "單位詞（容量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "2 quarts of milk"}
+{"詞": "pint", "類": "單位", "作用": "單位詞（容量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "3 pints of cream"}
+{"詞": "liter", "類": "單位", "作用": "單位詞（容量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "120 liters of water"}
+{"詞": "milliliter", "類": "單位", "作用": "單位詞（容量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "250 milliliters of oil"}
+{"詞": "cup", "類": "單位", "作用": "單位詞（容量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "3 cups of flour"}
+{"詞": "tablespoon", "類": "單位", "作用": "單位詞（容量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "2 tablespoons of sugar"}
+{"詞": "teaspoon", "類": "單位", "作用": "單位詞（容量）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "1 teaspoon of salt"}
+{"詞": "meter", "類": "單位", "作用": "單位詞（長度）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "40 meters of rope"}
+{"詞": "centimeter", "類": "單位", "作用": "單位詞（長度）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "15 centimeters long"}
+{"詞": "millimeter", "類": "單位", "作用": "單位詞（長度）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "3 millimeters thick"}
+{"詞": "kilometer", "類": "單位", "作用": "單位詞（長度）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "12 kilometers"}
+{"詞": "inch", "類": "單位", "作用": "單位詞（長度）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "6 inches of ribbon"}
+{"詞": "foot", "類": "單位", "作用": "單位詞（長度）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "10 feet of fence"}
+{"詞": "yard", "類": "單位", "作用": "單位詞（長度）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "4 yards of fabric"}
+{"詞": "mile", "類": "單位", "作用": "單位詞（長度）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "26 miles"}
+{"詞": "acre", "類": "單位", "作用": "單位詞（面積）：數＋單位＋of 物，單位不是受體（：單位詞先學，只來自本表）", "例": "30 acres of land"}

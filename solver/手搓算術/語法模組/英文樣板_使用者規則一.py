@@ -3834,7 +3834,7 @@ def 層疊容量(q):
         return None
     v = -(-總[0] // 容[1])
     return _ok(v, 步 + [f'所求：要幾個 {容[0]}＝⌈{_數字(總[0])}÷{_數字(容[1])}⌉＝{_數字(v)}（要裝得下全部 → 進位）'])
-族們 = (('花錢平均', 花錢平均), ('完蛋均分', 完蛋均分), ('活動累加', 活動累加), ('製造用量', 製造用量), ('高度鏈', 高度鏈), ('放入帳', 放入帳), ('剩餘分給', 剩餘分給), ('找零', 找零), ('百分比其餘', 百分比其餘), ('目標帳', 目標帳), ('店帳', 店帳), ('新舊交易', 新舊交易), ('每期時間', 每期時間), ('逐期倍增', 逐期倍增), ('超過折扣', 超過折扣), ('交易帳', 交易帳), ('物品帳', 物品帳), ('各取合計', 各取合計), ('距離段', 距離段), ('頻率覆蓋', 頻率覆蓋), ('持續事件', 持續事件), ('定比減重', 定比減重), ('碼平均', 碼平均), ('碼上限', 碼上限), ('反推帳', 反推帳), ('店賣', 店賣), ('容量分數', 容量分數), ('分段計價', 分段計價), ('週頻帳', 週頻帳), ('持續列', 持續列), ('件價合計', 件價合計), ('工時反推', 工時反推), ('容量需求', 容量需求), ('容量分裝', 容量分裝), ('每個之中', 每個之中), ('庫存帳', 庫存帳), ('比較鏈', 比較鏈), ('期帳', 期帳), ('段程累加', 段程累加), ('層疊容量', 層疊容量))
+族們 = (('花錢平均', 花錢平均), ('完蛋均分', 完蛋均分), ('活動累加', 活動累加), ('製造用量', 製造用量), ('高度鏈', 高度鏈), ('放入帳', 放入帳), ('剩餘分給', 剩餘分給), ('百分比其餘', 百分比其餘), ('新舊交易', 新舊交易), ('每期時間', 每期時間), ('逐期倍增', 逐期倍增), ('超過折扣', 超過折扣), ('交易帳', 交易帳), ('物品帳', 物品帳), ('各取合計', 各取合計), ('距離段', 距離段), ('頻率覆蓋', 頻率覆蓋), ('持續事件', 持續事件), ('定比減重', 定比減重), ('碼平均', 碼平均), ('碼上限', 碼上限), ('反推帳', 反推帳), ('店賣', 店賣), ('容量分數', 容量分數), ('分段計價', 分段計價), ('週頻帳', 週頻帳), ('持續列', 持續列), ('件價合計', 件價合計), ('工時反推', 工時反推), ('容量需求', 容量需求), ('容量分裝', 容量分裝), ('每個之中', 每個之中), ('庫存帳', 庫存帳), ('比較鏈', 比較鏈), ('期帳', 期帳), ('段程累加', 段程累加), ('層疊容量', 層疊容量))
 第二任族 = {'交易帳', '物品帳', '各取合計', '距離段', '頻率覆蓋', '持續事件', '定比減重', '碼平均', '碼上限', '反推帳', '店賣', '容量分數', '分段計價'}
 第三任族 = {'週頻帳', '持續列', '件價合計', '工時反推', '容量需求', '容量分裝', '每個之中', '庫存帳', '比較鏈', '期帳', '段程累加', '層疊容量'}
 觸發詞 = {'花錢平均': {'to spend on'}, '完蛋均分': {430}, '活動累加': {440}, '製造用量': {441}, '高度鏈': {442}, '放入帳': {443}, '剩餘分給': {412}, '找零': {422}, '百分比其餘': {'%'}, '目標帳': {430, 411, 446}, '店帳': {447}, '新舊交易': {423}, '每期時間': {416, 'every day for', 'a day for', 'each day for'}, '逐期倍增': {415}, '超過折扣': {417}, '交易帳': {420, 421, 422, 423, '$', 'dollars', 'cents', 'dollar'}, '物品帳': {430, 450, 412, 451, 'left', 'remain', 'remains', 'remaining', 'have'}, '各取合計': {451, 'each'}, '距離段': {452, 453, 454}, '頻率覆蓋': {455}, '持續事件': {456}, '定比減重': {'weight every', 'weight each'}, '碼平均': {410}, '碼上限': {409, 407, 'the most', 'maximum number'}, '反推帳': {'some'}, '店賣': {447, 'off each', 'sells each'}, '容量分數': {'capacity', 'to be full'}, '分段計價': {'per night', 'per day'}, '週頻帳': {455, 'a week', 'per week', 'weekly', 'week'}, '持續列': {456, 'lasting', 'last', 'lasts'}, '件價合計': {451, 'each', '$', 'dollars', 'cents', 'at'}, '工時反推': {'an hour', 'per hour', 'a hour'}, '容量需求': {'to be full', 'to be filled'}, '容量分裝': {'can hold', 'holds', 'can seat', 'can fit', 'can carry', 'can ride'}, '每個之中': {'each of'}, '庫存帳': {'each', 'half of', 'what is left', 'what was left', 'left', 'remain', 'still have'}, '比較鏈': {'taller than', 'higher than', 'faster than', 'older than', 'heavier than', 'longer than', 'shorter than', 'slower than', 'younger than'}, '期帳': {430, 450, 'as many', 'smashed', 'knocked', 'cracked'}, '段程累加': {'another', 'remaining', 'starting point'}, '層疊容量': {'on each', 'in each'}}
@@ -4245,9 +4245,10 @@ _新子觸發 = {'兩方案比價': {'/hour', 'per hour', 'an hour'}, '容量用
 _子族 = dict(族們)
 _子族.update(_新子)
 _屬 = {子: 合 for 合, 子們 in 合族.items() for 子 in 子們}
+停用族 = {'找零'}
 
 def _子關(子):
-    return f'--不要使用者規則一{子}' in sys.argv or (os.environ.get('使用者規則二') == '0' and 子 in 第二任族) or (os.environ.get('使用者規則三') == '0' and 子 in 第三任族)
+    return 子 in 停用族 or f'--不要使用者規則一{子}' in sys.argv or (os.environ.get('使用者規則二') == '0' and 子 in 第二任族) or (os.environ.get('使用者規則三') == '0' and 子 in 第三任族)
 
 def _合觸發(合, q):
     if any((觸發(子, q) for 子 in 合族[合])):
@@ -8211,6 +8212,8 @@ def 人給人(文):
 def 純合計(q):
     if not _九開():
         return None
+    if re.search('(?i)\\b(?:planned|plans|aimed|aims|hoped|hopes|intended|meant|expected|wanted|budgeted|was supposed|were supposed)\\s+to\\b|\\b(?:goal|target|quota|budget) of\\b', q) and re.search('(?i)\\b(?:extra|short|exceed\\w*|beyond|on top of|missed|over (?:her|his|their|the) (?:plan|goal))\\b', q):
+        return None
     t = _正(q)
     t = re.sub('\\s+([,.?])', '\\1', t)
     句 = [x.strip() for x in _句成.切句(t) if x.strip()]
@@ -8229,6 +8232,12 @@ def 純合計(q):
     低問 = 問.lower()
     if not re.search('\\b(?:total|in all|altogether|in total|combined)\\b', 低問) or re.search('\\d|\\bmore\\b|\\bthan\\b|\\beach\\b|\\bper\\b', 低問):
         return None
+    起存通報 = None
+    if os.environ.get('起存混撥出', '1') != '0' and re.search('\\b(?:had|has|have|held|contained|started with)\\s+\\d', 低陳):
+        for 動作 in ('set aside', 'put aside', 'reserved', 'allocated'):
+            if re.search(f'\\b{動作}\\s+\\d', 低陳) and re.search(f'\\b{動作}\\b', 低問):
+                起存通報 = f'【通報：起存混撥出——問的是 {動作} 的合計，題身的起存（had N）不是撥出事件，合計可能把起存加進去了】'
+                break
     if _九合禁.search(低陳):
         return None
     if 人給人(原陳):
@@ -8337,7 +8346,7 @@ def 純合計(q):
         return None
     T = sum((n for n, _ in 數們))
     步 = [f"短句：{_數字(n)} {(物[0] if 物 else '')}" + (f' of {物[1]}' if 物 and 物[1] else '') for n, 物 in 數們]
-    return _ok(T, 步 + [f"所求：合計＝{'＋'.join((_數字(n) for n, _ in 數們))}＝{_數字(T)}"])
+    return _ok(T, 步 + [f"所求：合計＝{'＋'.join((_數字(n) for n, _ in 數們))}＝{_數字(T)}"] + ([起存通報] if 起存通報 else []))
 _九個 = {**_數詞表.一到(19)}
 _九十 = {'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
 
@@ -8488,6 +8497,8 @@ def 單帳增減(q):
     低陳 = ' . '.join(陳).lower()
     低問 = 問.lower().rstrip('?').strip()
     if _十禁.search(低陳) or re.search('\\$', 低陳):
+        return None
+    if re.search('\\b(?:on|in|into|onto|at) (?:a |an |the )?(?:separate|different|second|nearby|spare) [a-z]+\\b|\\bleft (?:the |all the |every )?[a-z]+ (?:untouched|alone|as they were|as it was)\\b', 低陳):
         return None
     if os.environ.get('A1七六能力') != '0' and re.search('\\benough\\b[^.]*?\\bto [a-z]+|\\bleft to [a-z]+|\\broom (?:for|to)\\b|\\bspace for\\b|\\bcan (?:still )?(?:hold|fit|take)\\b', 低陳):
         return None

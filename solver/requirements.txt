@@ -4,3 +4,4 @@ numpy
 sympy>=1.12
 spacy==3.8.18
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+jieba==0.42.1

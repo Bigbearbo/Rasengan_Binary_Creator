@@ -1,0 +1,35 @@
+{
+ "名": "乘法鏈",
+ "所屬線": "思考迴圈",
+ "入口函式": "思考迴圈_方程:乘法鏈",
+ "交事實": "思考迴圈_翻成交換格式:_積_乘法鏈",
+ "線索": {
+  "問": [
+   "(?i)\\bhow many\\b"
+  ],
+  "題": [
+   "(?i)\\b(?:each|every|per)\\s+[a-z]+\\s+(?:has|have|had|holds?|held|contains?|contained|is|are|was|were|weighs?|costs?|with|gets?)\\b|\\b\\d+\\s+[a-z]+\\s+(?:in|on|per|inside)\\s+(?:each|every)\\b|\\b(?:in|on|inside)\\s+each\\b|\\b\\d+-[a-z]+\\s+[a-z]+|\\bfor each of\\b|\\beach of (?:the|them|these|those)\\b"
+  ]
+ },
+ "吃": [
+  "件數 N X",
+  "每件量 M Y per X（可串接）",
+  "另外直接數的 Y"
+ ],
+ "吐": [
+  "量 n = N",
+  "率(g, n, Y, M)",
+  "加總(s, …)",
+  "問 s"
+ ],
+ "所求": [
+  "總量"
+ ],
+ "缺回報": [
+  "件數",
+  "每件量"
+ ],
+ "開關": "思考迴圈_乘法鏈",
+ "序": 90,
+ "讀改寫後": true
+}

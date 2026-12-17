@@ -15,7 +15,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CJK = re.compile(r"[\u4e00-\u9fff]")
 
 
+def _包內路徑():
+    # Claude 12-17：中文夾裡的模組（讀者查表→指稱工具等）互相 import 同層模組，語法模組夾（因果模擬）在 solver/手搓算術/語法模組；
+    # 兩個都是包內路徑，載入中文位置.py 前先放進 sys.path（原本只放 solver 根目錄 → 連敗 71 次）
+    for d in (os.path.join(HERE, "中文"), os.path.join(HERE, "手搓算術", "語法模組")):
+        if os.path.isdir(d) and d not in sys.path:
+            sys.path.insert(0, d)
+
+
 def solve_zh(text):
+    _包內路徑()
     p = os.path.join(HERE, "中文", "位置.py")
     s = importlib.util.spec_from_file_location("中文位置", p)
     m = importlib.util.module_from_spec(s)

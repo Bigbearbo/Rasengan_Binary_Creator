@@ -1,0 +1,35 @@
+{
+ "名": "計畫實際",
+ "所屬線": "思考迴圈",
+ "入口函式": "思考迴圈_方程:計畫對實際",
+ "交事實": "思考迴圈_翻成交換格式:_積_計畫實際",
+ "線索": {
+  "問": [
+   "(?i)\\bhow (?:many|much)\\b|\\bby how\\b|\\bwhat (?:was|is) the (?:total|combined|overall|actual) (?:number|amount|count)\\b|\\bwhat (?:(?:was|is|had been|were)\\b[^?]*\\b)?(?:target|goal|quota|budget|plan|order|request|estimate|hope|expectation)s?\\b"
+  ],
+  "題": [
+   "(?i)\\b(?:plann?(?:ed|ing)?|intend(?:ed|s)?|expect(?:ed|s)?|hop(?:e|ed|es|ing)|want(?:ed|s)?|counted on|order(?:ed|s)?|expectations?|supposed|meant|aim(?:ed|s)?|wish(?:ed|es)?|budget(?:ed)?|goal|target|estimated|predicted|projected|promised|called for|assigned|scheduled|anticipated|allotted|allocated|set aside|earmarked|quota|set out|requested|asked for)\\b"
+  ]
+ },
+ "吃": [
+  "計畫量 N X（不進帳）",
+  "實際量：明寫 M／K more|fewer|extra (than planned)／half|twice as many"
+ ],
+ "吐": [
+  "量 計 = N",
+  "量 實 = M 或 比較(實, 計, X, 差 ±K／倍 k)",
+  "問 實 或 實 − 計"
+ ],
+ "所求": [
+  "實際量",
+  "實際與計畫的差"
+ ],
+ "缺回報": [
+  "實際量",
+  "計畫量",
+  "差的方向"
+ ],
+ "開關": "思考迴圈_計畫實際",
+ "序": 10,
+ "讀改寫後": false
+}

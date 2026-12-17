@@ -1414,6 +1414,87 @@ def _NP列(txt):
         out.append((m.group(1), _物(m.group(2))))
     return out
 _場 = '(?:in|on|at|inside|into) (?!all\\b|total\\b|the end\\b|first\\b|the start\\b|the beginning\\b)(?:the |a |an |his |her |their |my |your |our )?(?P<loc>[a-z][a-z\\- ]*?)'
+_去處觀察動 = {'count', 'see', 'notice', 'spot', 'observe'}
+_去處放置動 = {'put', 'place', 'set', 'stack', 'load', 'unload', 'lay', 'pile', 'hang', 'store', 'pack', 'deposit', 'arrange'}
+_去處尾 = re.compile("(?P<q>.+?) (?:in|on|onto|into|inside|at) (?!all\\b|total\\b|the end\\b|first\\b|the start\\b|the beginning\\b|once\\b|least\\b)(?:(?P<poss>his|her|their|its|my|your|our|[A-Z][a-z]+'s)(?P<own> own)? |(?:the |a |an )?(?:(?:separate|different|other|another|second|new|nearby) )?)(?P<loc>[a-z][a-z\\-]*(?: [a-z][a-z\\-]*)?)(?: (?:on|in|at|inside|under|near|beside|by) (?:the |a |an |his |her |their )?(?P<host>[a-z][a-z\\-]*))?")
+
+def _去處開():
+    return os.environ.get('讀解去處', '1') != '0'
+
+def _去處解析(w, rest, 主):
+    m = _去處尾.fullmatch(rest)
+    if not m or re.search('\\b(?:and|or|than|each|per|every)\\b', m.group('loc')):
+        return (rest, None)
+    loc = m.group('loc')
+    if re.fullmatch('(?:all|total|the end|a row|a line|order|time|place|front|half|pairs?|groups?|piles?|stacks?|rows?|bags? of .*)', loc):
+        return (rest, None)
+    B = _帳(w)
+    主們 = {k[0] for k in B.帳}
+    poss = m.group('poss')
+    if poss:
+        if m.group('own') or (poss in ('his', 'her', 'their') and 主 in w.已見人 and (not 主.startswith('@')) and (_性(w, 主) in (None, 'm' if poss == 'his' else 'f' if poss == 'her' else None)) and re.fullmatch('[a-z]+', 主 or '') and (主 not in _二六角色全詞())):
+            P = 主
+        elif poss.endswith("'s"):
+            P = _主(w, poss[:-2])
+        elif poss in ('his', 'her'):
+            try:
+                P = _主(w, 'him' if poss == 'his' else 'her', 排除=主)
+            except 拒:
+                return (rest, None)
+        else:
+            return (rest, None)
+        return (m.group('q'), ('人', P))
+    名 = _物(loc)
+    if 名 in 主們 and (not 名.startswith('@')):
+        return (m.group('q'), ('處', 名, None))
+    外 = '@' + _物(m.group('host')) if m.group('host') else None
+    return (m.group('q'), ('處', '@' + 名, 外))
+_去處句動 = re.compile('(?i)^(?P<s>.+?) (?:\\w+ )?(?P<v>counted|counts|saw|sees|noticed|notices|spotted|spots|observed|observes|put|puts|placed|places|set|sets|stacked|stacks|loaded|loads|unloaded|unloads|laid|lays|piled|piles|hung|hangs|stored|stores|packed|packs|deposited|deposits|arranged|arranges) (?P<rest>\\d[\\d,]*(?: more)?(?: [a-z][a-z\\-]*)*? (?:in|on|onto|into|inside|at) .+?)\\.?$')
+
+def _去處別帳值(w):
+    所 = [x for x in w.過程 if str(x).startswith('所求：')]
+    m = re.match('所求：(\\S+) 的 ', 所[0]) if len(所) == 1 else None
+    if not m:
+        return set()
+    值 = set()
+    for 量, P in getattr(w, '去處帳', []):
+        if P != m.group(1):
+            for k in 量 or {}:
+                x = getattr(w, '字', {}).get(k)
+                if isinstance(x, (int, Fraction)):
+                    值.add(Fraction(x))
+    return 值
+
+def 去處們(q):
+    if not _去處開():
+        return []
+    try:
+        句們 = [x.strip() for x in _切句(q) if x.strip()]
+    except Exception:
+        return []
+    鍵 = []
+    for t in 句們:
+        if t.endswith('?'):
+            continue
+        m = _去處句動.match(t)
+        if not m:
+            continue
+        mm = _去處尾.fullmatch(m.group('rest'))
+        if not mm or re.search('\\b(?:and|or|than|each|per|every)\\b', mm.group('loc')):
+            continue
+        if mm.group('own'):
+            鍵.append(('own', _單(m.group('s').split()[-1].lower())))
+        elif mm.group('poss'):
+            鍵.append(('poss', mm.group('poss').lower(), _單(mm.group('loc').split()[-1])))
+        else:
+            鍵.append(('處', _單(mm.group('loc').split()[-1])))
+    return 鍵
+
+def 去處分處(q):
+    return len(set(去處們(q))) > 1
+
+def _二六角色全詞():
+    return {x for k in ('代理', '買方', '供應', '外力') for x in _二六角色表().get(k, ())}
 
 def _狀(w, 主, 物, 式, 句, 現=True):
     B = _帳(w)
@@ -1582,14 +1663,14 @@ def _群主(w, 主, 物):
         return 有[0]
     return 主
 
-def _事件(w, 主, 物, 動, 量, 類, 對方=None, 句=0):
+def _事件(w, 主, 物, 動, 量, 類, 對方=None, 句=0, 去處=None):
     B = _帳(w)
     m時用 = re.fullmatch('(?P<u>hour|minute|day|week|month|year) (?P<g>[a-z]{3,}ing)', 物 or '')
     if m時用 and 開('二一時用途'):
         物 = m時用.group('u')
         w.寫(f"短句：（用途）{m時用.group('g')} 只是 {物} 的用途，物記成 {物}")
     主 = _群主(w, 主, 物)
-    if 開('二六施事'):
+    if 開('二六施事') and (not 去處):
         主, 類, 對方 = _二六施事(w, 主, 物, 類, 對方, 動=動)
     if 對方 and 開('二六動名受方') and re.fullmatch('[a-z]+ing', 對方) and (對方 not in getattr(w, '已見人', set())):
         w.寫(f'短句：（用途）to {對方} 是用途，不是受方')
@@ -2144,6 +2225,8 @@ def _履行承諾(w, 問):
 
 def _讀事件(w, c, 現=False):
     B = _帳(w)
+    if _去處開():
+        c = re.sub('^((?:[Tt]he|[Aa]n?|[Hh]er|[Hh]is|[Tt]heir|[Mm]y|[Oo]ur) [a-z]+) (?:later|then|also|soon|finally|afterwards?|carefully|quickly) (?=[a-z]+ )', '\\1 ', c)
     m = re.fullmatch(_SUBJ + ' ' + _V + ' (?P<rest>.+)', c)
     if not m:
         return False
@@ -2191,6 +2274,19 @@ def _讀事件(w, c, 現=False):
     類 = _動類(v, prt)
     主 = _主(w, s)
     w.已見人.add(主)
+    if _去處開() and (not prt) and (_lem(v) in _去處觀察動):
+        q觀, 去 = _去處解析(w, rest, 主)
+        L觀 = _NP列(q觀) if 去 else None
+        if 去 and L觀 and (len(L觀) == 1) and L觀[0][1]:
+            帳主 = 去[1]
+            if 去[0] == '處':
+                B.末場 = 帳主
+                if 去[2]:
+                    B.內含 = {**getattr(B, '內含', {}), 帳主: 去[2]}
+            _狀(w, 帳主, L觀[0][1], _字(w, L觀[0][0]), 0, 現=False)
+            w.寫(f'短句：（觀察句，去處）{主} {v} → {帳主} 有 {L觀[0][1]}')
+            B.末物, B.末主 = (L觀[0][1], 帳主)
+            return True
     if B.末主 == 主 and re.fullmatch('(?:' + _NUM + ') of them', rest) and _自持不移(v, prt):
         _字(w, re.match(_NUM, rest).group(0))
         w.寫(f'短句：（觀察／拿起自己的）{c} → 帳不變')
@@ -2244,7 +2340,12 @@ def _讀事件(w, c, 現=False):
     if 五開('列事件'):
         rest = re.sub(_時尾, '', rest, flags=re.I)
     場主 = None
-    m4 = re.fullmatch('(?P<q>.+?) ' + _場, rest)
+    放去 = None
+    if _去處開() and (not 對方) and (類 in ('+', None)) and (_lem(v) in _去處放置動):
+        rest2, 放去 = _去處解析(w, rest, 主)
+        if 放去:
+            rest = rest2
+    m4 = None if 放去 else re.fullmatch('(?P<q>.+?) ' + _場, rest)
     if m4:
         loc = '@' + _物(m4.group('loc'))
         if loc in {k[0] for k in B.帳}:
@@ -2285,6 +2386,8 @@ def _讀事件(w, c, 現=False):
                 L = _NP列(rest)
                 if 五開('列事件') and (not L or len(L) > 1) and (not (對方 and 類 == '取自')):
                     L2 = L if L else _列(rest)
+                    if L2 and len(L2) > 1 and 放去:
+                        return False
                     if L2 and len(L2) > 1:
                         前物 = None
                         for n, x in L2:
@@ -2308,6 +2411,23 @@ def _讀事件(w, c, 現=False):
         物 = B.末物
         if 物 is None:
             raise 拒('物沒說也沒有前文的物')
+    if 放去:
+        P = 放去[1]
+        if 放去[0] == '處' and 放去[2]:
+            B.內含 = {**getattr(B, '內含', {}), P: 放去[2]}
+        持 = not 主.startswith('@') and any((k[0] == 主 and (k[1] == 物 or _頭(k[1]) == _頭(物)) for k in B.帳))
+        if P == 主:
+            類 = 類 or '+'
+        elif 持:
+            類, 對方 = ('-', P)
+        else:
+            主, 類, 對方 = (P, '+', None)
+        if 放去[0] == '處' and P.startswith('@'):
+            B.末場 = P
+        w.寫(f"短句：（去處）{v} → {('某人的容器' if 放去[0] == '人' else '處所')} {P}")
+        w.去處帳 = getattr(w, '去處帳', []) + [(量, P)]
+        _事件(w, 主, 物, v + (' ' + prt if prt else ''), 量, 類, 對方, 去處=放去)
+        return True
     if 場主 and 類 in ('+', '-'):
         主, 對方 = (場主, None)
     if 對方 and 類 == '-' and (對方 not in w.已見人) and (對方 not in w.群):
@@ -2471,6 +2591,12 @@ def 問帳本(w, t):
     if m:
         x = _物(m.group('x'))
         loc = m.group('loc')
+        if loc and _去處開() and re.search(' (?:after|once) ', loc) and getattr(w, '去處帳', None):
+            loc = re.split(' (?:after|once) ', loc, maxsplit=1)[0]
+        if loc and _去處開() and re.fullmatch('[a-z\\-]+ and (?:the |a |an )?[a-z\\-]+', loc) and any((k[0].startswith('@') for k in w.帳.帳)):
+            a, b = re.split(' and (?:the |a |an )?', loc)
+            w.寫(f'所求：@{_物(a)} ＋ @{_物(b)} 的 {x}（兩處合計）')
+            return 加(_取場(w, '@' + _物(a), x), _取場(w, '@' + _物(b), x))
         場 = '@' + _物(loc) if loc else None
         return _取場(w, 場, x)
     m = re.fullmatch('how (?:many|much)(?P<more> more)? (?:(?P<x>[a-z][a-z\\- ]*?) )?(?:did|does|do|will) ' + _SUBJ + ' (?P<v>[a-z]+)(?: (?P<prt>up|away|out|back|down))?(?: (?:to|from) (?P<r>[a-z ]+?|[A-Z][a-z]+)| (?P<r2>him|her|[A-Z][a-z]+))?(?: in all| altogether| in total| total)?\\??', tl)
@@ -2582,6 +2708,9 @@ def _取帳(w, 主, x, 末=True):
 def _取場(w, 場, x):
     B = w.帳
     主們 = sorted({k[0] for k in B.帳})
+    內 = [a for a, b in (getattr(B, '內含', None) or {}).items() if b == 場]
+    if 內 and 場 not in 主們:
+        raise 拒(f'{場} 上面有 {內[0]}，東西記在 {內[0]}，判不清 {場} 含不含')
     if 場 is None:
         有 = [p for p in 主們 if any((k[0] == p and (k[1] == x or _頭(k[1]) == _頭(x) or _是下位(_頭(k[1]), _頭(x))) for k in B.帳))]
         if len(有) != 1:
@@ -8757,9 +8886,17 @@ def _二九每件乘二(q):
         v = 付 * r
         送行 = [f'短句：（買一送一）付錢件數 ＝ ⌈{n}／2⌉ ＝ {付}']
     return {'status': 'ok', '路由': '英文讀解', 'value': v, '推測': False, '拒因': '', '過程': [f"短句：（每件）each {c or '件'} ＝ {rtxt}{率.group('y')}", f'短句：（件數）n ＝ {n}：{s[nm.start():nm.start() + 30].strip()}…', *送行, f"所求：{('付錢件數' if 送行 else 'n')} × r ＝ {(付 if 送行 else n)} × {r} ＝ {v}", f'答：{v}']}
+_計畫增量式 = re.compile("(?i)\\b(?:over|beyond|above|on top of|in addition to|more than|besides)\\s+(?:the|that|this|their|his|her|its|our|what)\\s+(?:\\$?\\d+\\s+)?(?:[a-z-]+\\s+){0,3}?(?:planned|requested|ordered|expected|budgeted|goal|target|order|request|quota|budget|plan)\\b|\\b(?:over|beyond|above|on top of|in addition to|besides)\\s+(?:the|that|this|their|his|her|its|our)\\s+\\$?\\d+\\s+[a-z-]+\\s+(?:that|which)\\s+(?:[a-z'.]+\\s+){0,4}?(?:requested|ordered|planned|expected|asked for)\\b")
+
+def _計畫增量讓位(q):
+    問 = (_切句(q) or [q])[-1]
+    問計畫或增量 = re.search('(?i)\\b(?:planned|requested|ordered|expected|budgeted|asked for)\\b|\\bhow (?:many|much)\\s+(?:[a-z-]+\\s+){0,2}?(?:more|extra|additional|over|beyond|above)\\b', 問)
+    return 開('計畫增量讓位') and bool(_計畫增量式.search(q)) and bool(問計畫或增量)
 
 def _二九上位合計(q):
-    if not 開('二九上位合計'):
+    if not 開('二九上位合計') or _計畫增量讓位(q):
+        return None
+    if 去處分處(q) and any((k[0] in ('own', 'poss') for k in 去處們(q))):
         return None
     if _具名末帳開() and (句們 := _切句(q)) and _具名末帳所求(句們[-1]):
         return None
@@ -9500,7 +9637,7 @@ def _三十數(r):
     return [Fraction(s) for c, s in zip(r.碼, r.槽) if c == 碼數]
 
 def _三十兩數差(q):
-    if not 開('三十兩數差'):
+    if not 開('三十兩數差') or _計畫增量讓位(q):
         return None
     try:
         s = EJ.數字詞(q)
@@ -9951,6 +10088,8 @@ def _三一人們(R):
 
 def _三一碼帳(q):
     if not 開('三一碼帳'):
+        return None
+    if 去處分處(q):
         return None
     if re.search('%|\\bpercent\\b|\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|a few|some) of the (?:others|rest|remaining)\\b', q):
         return None
@@ -12552,6 +12691,8 @@ def _三四列(t):
 
 def _三四單帳流(q):
     if not _三四開('三四單帳流'):
+        return None
+    if 去處分處(q):
         return None
     try:
         s = EJ.數字詞(q)
@@ -17673,7 +17814,10 @@ def _二十同主事件沒用(w, 丟):
             所.append((m.group(1), m.group(2).split()[0]))
     if not 所:
         return False
+    別帳 = _去處別帳值(w)
     for v0 in re.findall('【未用：干擾】數字 (\\d+(?:\\.\\d+)?)', '\n'.join(丟)):
+        if Fraction(v0) in 別帳:
+            continue
         for x in w.過程:
             m = re.match('短句：(\\S+) .*?n\\d+\\(' + re.escape(v0) + '\\) (\\S+).*（[得失]）', x)
             if m and any((_單(m.group(2)) == _單(物) for 主, 物 in 所)):
@@ -17880,7 +18024,10 @@ def _晉升收緊(w, 丟, 族排=True, 容they=False):
             同頭 = bool(頭) and any((_單(t.lower()) == 頭 for v0 in 未用 for 段 in re.findall('(?i)(?<![\\d.])' + re.escape(v0) + '((?: [a-z-]+){1,3})', 全文) for t in 段.split()))
             if 同頭 or re.search('(?i)\\b(?:every|each|per)\\b', 全文):
                 return '問句要合計，所求只有一樣'
+        別帳 = _去處別帳值(w)
         for v0 in 未用:
+            if Fraction(v0) in 別帳:
+                continue
             if re.search('(?i)(?<![\\d.])' + re.escape(v0) + ' (?:more|extra|additional)(?=\\s*(?:[.,;!?]|$|(?:the|this|that|next|last|on|in|at|after|later|to|for|from|during)\\b))', 全文):
                 return '沒用到的數是 N more（同物事件）'
     if 開('三二件非單位'):

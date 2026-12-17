@@ -712,6 +712,10 @@ def 算(q, 詳=False, 准加=False):
     值, 式們 = next(iter(答.items()))
     if _人守寬 and _自消(式們[0], 量們):
         raise _拒('路徑裡同單位題給量一乘一除自己抵掉')
+    用到 = [x for x in 量們 if x[2] and x[2] in 式們[0]]
+    加過 = lambda x: x[2] + '+' in 式們[0] or '+' + x[2] in 式們[0]
+    if any((x is not y and x[1] == y[1] and (x[0] == y[0]) and (not 加過(x)) and (not 加過(y)) for i, x in enumerate(用到) for y in 用到[i + 1:])) and os.environ.get('A1八七_重述同批', '1') != '0':
+        raise _拒('路徑用到兩個同值同單位的題給量（同一批重述），不是兩個量')
     for x in 量們:
         u, 說 = (x[1], x[2])
         if 說.endswith('[移]') and _合理(u) and all((e > 0 for _, e in u)) and (sum((1 for y in 量們 if y[1] == u or (_上位(u) and _上位(y[1]) == _上位(u)))) > 1):

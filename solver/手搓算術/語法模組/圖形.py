@@ -134,12 +134,15 @@ def 圖形解(q):
             π = p[0]
             吃.append(p[1])
         f = None if 綁 else _滿度(s2)
+        f字 = _滿度(s2) if 綁 and (not re.search('(?i)percent|%|(?<![\\d/])\\d+/\\d+', s2)) else None
         for m in re.finditer('(?<![\\w.,/])\\d[\\d,]*(?:\\.\\d+)?(?:/\\d+)?(?![\\w,/])', s2):
             if any((a <= m.start() < b for a, b in 吃)):
                 continue
             if f is not None:
                 continue
             return None
+        if f is None and f字 is not None:
+            f = f字
         if f is not None:
             if 滿 is not None:
                 return None
@@ -201,36 +204,109 @@ def 圖形解(q):
     if None in fs:
         return None
     單一 = len(fs) == 1
-    v_mm = _算式(式, {**{k: v * f for k, (v, f) in 基.items()}, 'π': π})
-    if v_mm is None:
-        return None
     if 答單:
         uu = _單位(答單)
         if str(uu.dim).startswith('容量'):
             if 求 != '體積' or '公制' not in next(iter(制們)):
                 return None
-            值答 = v_mm / 1000 / Fraction(uu.factor)
+            後倍 = Fraction(1, 1000) / Fraction(uu.factor)
         else:
             if (冪 or 1) != 冪本 and (not (冪 == 1 and 冪本 == 1)):
                 return None
             if not str(uu.dim).startswith('長度') or uu.dim not in 制們:
                 return None
-            值答 = v_mm / Fraction(uu.factor) ** 冪本
+            後倍 = 1 / Fraction(uu.factor) ** 冪本
     else:
         if not 單一:
             return None
-        f = next(iter(fs))
-        值答 = v_mm / f ** 冪本
+        後倍 = 1 / next(iter(fs)) ** 冪本
     if 滿 is not None:
         if not (求 == '體積' and 液):
             return None
-        值答 = 值答 * 滿
+        後倍 = 後倍 * 滿
     elif 液 and 求 == '體積':
         return None
+    值們 = {k: v * f for k, (v, f) in 基.items()}
+    記 = {'式': 式, '值': 值們, 'π': π, '後倍': 後倍, '求': 求, '題': q}
     名 = 形.split('·')[-1]
     敘 = '、'.join((f'{k} {v}' for k, (v, _) in 基.items()))
-    過程 = [f'短句：（圖形概念）{名}：{敘}' + (f'；π＝{π}' if π is not None else '') + (f'；裝到容量的 {滿}' if 滿 is not None else ''), f'關係：{求}＝{式}（概念表 {形}）' + (f'；答案單位 {答單}' if 答單 else ''), f'答：{值答}']
-    return {'值': 值答, '過程': 過程, '答們': [值答]}
+    頭 = f'短句：（圖形概念）{名}：{敘}' + (f'；π＝{π}' if π is not None else '') + (f'；裝到容量的 {滿}' if 滿 is not None else '')
+    關係 = f'關係：{求}＝{式}（概念表 {形}）' + (f'；答案單位 {答單}' if 答單 else '')
+    值答 = None
+    try:
+        import 吸附
+        值答 = 吸附._表路('圖形', _交_圖形, 記)
+    except Exception:
+        值答 = None
+    if 值答 is not None:
+        return {'值': 值答, '過程': [頭, 關係 + '；事實表（積／比較 倍／加總）交因果模擬算', f'答：{值答}'], '答們': [值答]}
+    v_mm = _算式(式, {**值們, 'π': π})
+    if v_mm is None:
+        return None
+    值答 = v_mm * 後倍
+    return {'值': 值答, '過程': [頭, 關係 + '；樣板後備', f'答：{值答}'], '答們': [值答]}
+
+def _交_圖形(簿, 記, 答):
+    import ast
+    物 = 簿.物號('長')
+    名表 = {}
+
+    def 量(v=None, 前='g'):
+        n = 簿.新量名(前)
+        簿.量名[n] = None if v is None else Fraction(v)
+        return n
+
+    def 常數(node):
+        try:
+            return Fraction(str(eval(compile(ast.Expression(node), '式', 'eval'), {'__builtins__': {}}, {})))
+        except Exception:
+            return None
+
+    def 走(node):
+        if isinstance(node, ast.Name):
+            if node.id not in 名表:
+                v = 記['π'] if node.id == 'π' else 記['值'].get(node.id)
+                if v is None:
+                    raise ValueError(f'缺屬性 {node.id}')
+                名表[node.id] = 量(v, '屬')
+            return 名表[node.id]
+        c = 常數(node)
+        if c is not None:
+            return 量(c, 'c')
+        if not isinstance(node, ast.BinOp):
+            raise ValueError('關係式有不認得的寫法')
+        a, b = (node.left, node.right)
+        總 = 量()
+        if isinstance(node.op, ast.Mult):
+            ca, cb = (常數(a), 常數(b))
+            if cb is not None:
+                簿.事實.append(('比較', f'G{len(簿.事實)}', 0, 總, 走(a), 物, '倍', cb))
+            elif ca is not None:
+                簿.事實.append(('比較', f'G{len(簿.事實)}', 0, 總, 走(b), 物, '倍', ca))
+            else:
+                簿.事實.append(('比較', f'G{len(簿.事實)}', 0, 總, 走(a), 物, '倍', 走(b)))
+        elif isinstance(node.op, ast.Div):
+            cb = 常數(b)
+            if cb is not None:
+                簿.事實.append(('比較', f'G{len(簿.事實)}', 0, 總, 走(a), 物, '倍', 1 / cb))
+            else:
+                簿.事實.append(('比較', f'G{len(簿.事實)}', 0, 走(a), 總, 物, '倍', 走(b)))
+        elif isinstance(node.op, ast.Add):
+            簿.事實.append(('加總', f'G{len(簿.事實)}', 0, 總, [走(a), 走(b)]))
+        elif isinstance(node.op, ast.Sub):
+            簿.事實.append(('加總', f'G{len(簿.事實)}', 0, 走(a), [總, 走(b)]))
+        else:
+            raise ValueError('關係式有不認得的運算')
+        return 總
+    try:
+        式值 = 走(ast.parse(記['式'], mode='eval').body)
+    except (ValueError, SyntaxError) as e:
+        簿.未交.append(('圖形', str(e)))
+        return False
+    答 = 量(None, 記['求'])
+    簿.事實.append(('比較', f'G{len(簿.事實)}', 0, 答, 式值, 物, '倍', Fraction(記['後倍'])))
+    簿.問 = 答
+    return True
 
 def 解(q):
     if _多件(q):

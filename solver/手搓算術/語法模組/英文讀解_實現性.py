@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import re
 import sys
-_未 = re.compile('\\b(?:plans?|planned|planning|intends?|intended|intending|hopes?|hoped|hoping|wants?|wanted|wanting|aiming|wish(?:es|ed|ing)?|(?:is|are|was|were|am) going|aims?|aimed|expects?|expected' + ('|(?:is|are|was|were|am) supposed' if os.environ.get('實現性supposed', '1') != '0' else '') + ('|meant' if os.environ.get('實現性meant', '1') != '0' else '') + ') to (?P<v>[a-z]+)\\b', re.I)
+_未 = re.compile('\\b(?:plans?|planned|planning|intends?|intended|intending|hopes?|hoped|hoping|wants?|wanted|wanting|aiming|wish(?:es|ed|ing)?|(?:is|are|was|were|am) going|aims?|aimed|expects?|expected' + ('|(?:is|are|was|were|am) supposed' if os.environ.get('實現性supposed', '1') != '0' else '') + ('|meant' if os.environ.get('實現性meant', '1') != '0' else '') + ('|(?:goal|plan|target|aim) (?:is|was|had been)' if os.environ.get('實現性目標句', '1') != '0' else '') + ') to (?P<v>[a-z]+)\\b', re.I)
 _否 = re.compile("\\b(?:did not|didn't|does not|doesn't|do not|don't|failed to|forgot to|fails to|forgets to|never) (?P<v>[a-z]+)\\b", re.I)
 _反事實 = re.compile('\\b(?:would|could|might|should)(?: not)? have (?P<v>[a-z]+)\\b', re.I)
 _能 = re.compile('\\b(?:can|could|is able to|are able to|was able to) (?P<v>[a-z]+)\\b', re.I)
@@ -136,6 +136,8 @@ def 不進帳(t, 問):
     被動計畫數 = ' to be ' in (標 or '') and re.search('\\d', re.split('[,;]', t[:max(0, t.lower().find((標 or '').lower()))])[-1])
     if not re.search('\\d', 意圖段(t, 標)) and (not 被動計畫數):
         return (False, '意圖段無數', None)
+    if os.environ.get('實現性計畫基準', '1') != '0' and re.search('(?i)\\bthan (?:(?:he|she|they|it|we|i|[a-z]+) (?:had )?)?(?:planned|expected|intended|hoped|wanted|aimed|budgeted|meant)\\b|\\b(?:his|her|their|its|the|our|my) (?:aim|goal|target|plan|budget|expectation)\\b', 問 or ''):
+        return (False, '計畫當基準', None)
     態 = 問句時態(問)
     否定 = bool(_否.search(標 or ''))
     if 態 in ('會', '現') and (not 否定):

@@ -10,6 +10,9 @@ sys.path.insert(0, str(MOD))
 範例 = '# 題目檔：題和題之間空一行（或一行 ---）。可加「答案: N」讓程式幫你對。# 開頭是註解。\n\nNatalia sold clips to 48 of her friends in April, and then she sold half as many clips in May. How many clips did Natalia sell altogether in April and May?\n答案: 72\n\nA crate holds 24 oranges. Noah adds 15 more oranges to the crate. How many oranges are in the crate now?\n答案: 39\n'
 
 def 切題(文):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import 題目格式
+    文 = 題目格式.整理(文)
     題們 = []
     for 塊 in re.split('\\n\\s*(?:-{3,}\\s*)?\\n|\\n-{3,}\\s*\\n', 文.replace('\r\n', '\n')):
         行們 = [l.strip() for l in 塊.split('\n') if l.strip() and (not l.strip().startswith('#'))]

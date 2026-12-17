@@ -311,12 +311,17 @@ def 候選們(q, 句=None):
     次 = 成功次數()
     out, 見 = ([], set())
     for k, (零, 新段, 鍵, 依) in enumerate(生):
+        if re.match('(?i)order(?:ed|s)?\\b', 鍵) and re.search('(?i)\\b(?:delivered|arrived|arrive|shipped|cancell?ed|never came)\\b', q):
+            continue
         新題 = q.replace(段, 新段, 1)
-        if 零 == '降解' and '→' in 鍵 and (os.environ.get('降解重跑_全題同換', '1') != '0'):
+        if 零 in ('降解', '多義') and '→' in 鍵 and (os.environ.get('降解重跑_全題同換', '1') != '0'):
             原w, 換w = 鍵.split('→', 1)
             if ' ' not in 原w and re.search(f'(?i)\\b{re.escape(原w)}\\b', 新題):
                 新題 = re.sub(f'(?i)\\b{re.escape(原w)}\\b', 換w, 新題)
             詞幹 = 原w[:-2] if 原w.endswith('es') and (not 原w.endswith('ses')) else 原w[:-1] if 原w.endswith('s') else 原w
+            單換 = 換w[:-2] if re.search('(?:x|ch|sh|ss)es$', 換w) else 換w[:-1] if 換w.endswith('s') and 原w.endswith('s') else None
+            if ' ' not in 原w and 單換 and (詞幹 != 原w) and re.search(f'(?i)\\b{re.escape(詞幹)}\\b', 新題):
+                新題 = re.sub(f'(?i)\\b{re.escape(詞幹)}\\b', 單換, 新題)
             if ' ' not in 原w and re.search(f'(?i)\\b{re.escape(詞幹)}(?:s|es)?\\b', 新題):
                 continue
         if 新題 == q or 新題 in 見:
@@ -402,6 +407,12 @@ def 掛(q, r, 解器):
             if r2.get('欄') != '主' or r2.get('答') is None:
                 試.append({'零件': 零, '改寫鍵': 鍵, '結': '拒'})
                 continue
+            if os.environ.get('降解重跑_原題子集', '1') != '0':
+                import 量錨守門 as 量錨
+                因 = 量錨.子集答全組(q, r2['答']) if 量錨._開('量錨_子集答全組') else None
+                if 因:
+                    試.append({'零件': 零, '改寫鍵': 鍵, '結': 因})
+                    continue
             ok, 缺 = 數都用到(新題, r2)
             if ok and _不定量.search(新題):
                 試.append({'零件': 零, '改寫鍵': 鍵, '結': f"答 {r2.get('答')} 但題有不定量"})

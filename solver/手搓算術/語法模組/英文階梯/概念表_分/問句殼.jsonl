@@ -1,0 +1,19 @@
+{"殼": "what is the total number of", "運算": "合計", "例": "What is the total number of pencils?", "來源": "二任 12-17（ 問句＝問數字殼＋所求集合描述；協調者：殼表放資料）"}
+{"殼": "what is the combined number of", "運算": "合計", "例": "What is the combined number of stamps they own?", "來源": "二任 12-17"}
+{"殼": "what is the combined size of", "運算": "合計", "例": "What is the combined size of their coin collections?", "來源": "二任 12-17（使用者 GPT30 泛化 #20）"}
+{"殼": "what is the combined total of", "運算": "合計", "例": "What is the combined total of their marbles?", "來源": "二任 12-17"}
+{"殼": "what is the total of", "運算": "合計", "例": "What is the total of their cards?", "來源": "二任 12-17"}
+{"殼": "find the total number of", "運算": "合計", "例": "Find the total number of chairs.", "來源": "二任 12-17"}
+{"殼": "calculate the total number of", "運算": "合計", "例": "Calculate the total number of books.", "來源": "二任 12-17"}
+{"殼": "what is the number of", "運算": "量", "例": "What is the number of apples?", "來源": "二任 12-17（使用者 GPT30 泛化 #12）"}
+{"殼": "what is the size of", "運算": "量", "例": "What is the size of Ethan's collection?", "來源": "二任 12-17（ 一題實走）"}
+{"殼": "what is the count of", "運算": "量", "例": "What is the count of marbles in the jar?", "來源": "二任 12-17"}
+{"殼": "what is the amount of", "運算": "量", "例": "What is the amount of flour Ann has?", "來源": "二任 12-17"}
+{"殼": "find the number of", "運算": "量", "例": "Find the number of shells Mia has.", "來源": "二任 12-17"}
+{"殼": "calculate the number of", "運算": "量", "例": "Calculate the number of stickers Tom has now.", "來源": "二任 12-17"}
+{"殼": "how many", "運算": "量", "例": "How many cookies are in 1 student's portion?", "來源": "二任 12-17（最常見的殼；合計／每份／剩／起初由描述裡的詞決定）"}
+{"殼": "what is", "運算": "量", "例": "What is his combined expenditure in dollars?", "來源": "二任 12-17（最短的 what 殼；描述有沒對上簿的詞就拒）"}
+{"泛詞": ["collection", "collections", "number", "amount", "size", "total", "count", "quantity", "set", "pile", "stock", "supply", "group"], "說明": "所求描述裡的泛詞＝沒指定物（用持有者在簿上唯一的物）", "來源": "二任 12-17（協調者：泛詞也放同一份資料）"}
+{"份詞": ["portion", "portions", "share", "shares"], "說明": "N 人的 portion／share＝平分每份", "來源": "二任 12-17（使用者 GPT30 泛化 #04）"}
+{"合計詞": ["in total", "altogether", "in all", "combined", "together", "total", "all together"], "說明": "描述裡出現＝合計", "來源": "二任 12-17"}
+{"末詞": ["now", "left", "remaining", "at the end", "in the end", "still", "current", "currently", "present"], "起詞": ["at first", "originally", "initially", "at the start", "to begin with", "in the beginning"], "說明": "時點", "來源": "二任 12-17"}

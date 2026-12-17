@@ -315,3 +315,51 @@ def 補同工(q, r):
     if not 同工同酬開():
         return r
     return _補(q, r, 判同工, 同工來源名, '［同工同酬］比較網次數比經同一費率傳到錢【常識預設：同工同酬】', '【同工同酬】')
+_時刻式 = re.compile("\\b(?P<h>\\d{1,2})(?::(?P<m>\\d{2}))?\\s*(?P<ap>a\\.?\\s?m\\.?|p\\.?\\s?m\\.?|o'?clock)?(?=\\W|$)", re.I)
+
+def 時刻分(片):
+    s = str(片).strip().lower()
+    if re.fullmatch('(?:at\\s+)?(?:noon|midday)', s):
+        return 720
+    if re.fullmatch('(?:at\\s+)?midnight', s):
+        return 0
+    m = _時刻式.search(s)
+    if not m:
+        return None
+    h, mi, ap = (int(m['h']), int(m['m'] or 0), (m['ap'] or '').replace('.', '').replace(' ', ''))
+    if mi >= 60 or h > 23:
+        return None
+    if ap in ('am', 'pm'):
+        if not 1 <= h <= 12:
+            return None
+        return (h % 12 + (12 if ap == 'pm' else 0)) * 60 + mi
+    if h > 12 or h == 0:
+        return h * 60 + mi
+    return None
+
+def 時刻字(分):
+    分 = int(分) % 1440
+    h, mi = divmod(分, 60)
+    return f"{h % 12 or 12}:{mi:02d} {('a.m.' if h < 12 else 'p.m.')}"
+_時點序 = [('\\b(?:early )?morning\\b|\\bbreakfast\\b', 1), ('\\bnoon\\b|\\bmidday\\b|\\blunch(?:time)?\\b', 2.5), ('\\bafternoon\\b', 4), ('\\bevening\\b|\\bdinner\\b|\\bsupper\\b', 5), ('\\bnight\\b|\\bbedtime\\b', 6)]
+_週 = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
+
+def 時點(片):
+    s = str(片).lower()
+    週 = next((i for i, w in enumerate(_週) if w in s), None)
+    段 = next((v for p, v in _時點序 if re.search(p, s)), None)
+    if 週 is None and 段 is None:
+        分 = 時刻分(s)
+        return None if 分 is None else 分 / 240
+    return (週 or 0) * 10 + (段 or 0)
+
+def 主體名(片):
+    s = re.sub('^\\s*(?:the|a|an|his|her|their|its|our|my|your)\\s+', '', str(片).strip(), flags=re.I).strip(' ,.')
+    if not s:
+        return (None, None)
+    s = re.sub('\\b(Mr|Mrs|Ms|Dr)\\.\\s+', '\\1_', s)
+    if s[0].isupper():
+        return (s.replace(' ', '_'), '人')
+    if re.fullmatch('[a-z]+s', s) and (not s.endswith('ss')):
+        return (s, '群')
+    return (s.replace(' ', '_'), '物主')

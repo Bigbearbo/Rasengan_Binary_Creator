@@ -31,6 +31,7 @@ def 讀分數(b, 句0, i, 主, 已用, 記):
     if not 開('思考迴圈_分數'):
         return
     T = _T()
+    前分 = False
     for m in _分樣.finditer(句0):
         if m.start() in 已用 or any((p in 已用 for p in range(m.start(), m.end()))):
             continue
@@ -72,8 +73,11 @@ def 讀分數(b, 句0, i, 主, 已用, 記):
         記(主, '分', v, m.start(), m.end())
         k = b.數[-1]['格']
         b.格[k].update(基=基, 物=物, 向=向(句0, m.start(), 主, 錢=物 == 'dollar'), 位=m.start())
+        if 前分 and (not 基s):
+            b.格[k]['向'] = None
+        前分 = True
 _出 = 'spent|spends?|spending|gave(?: away)?|gives?(?: away)?|giving|ate|eats?|eaten|used|uses?|lost|loses?|sold|sells?|donated|donates?|paid|pays?|drank|drinks?|broke|breaks?|threw(?: away)?|throws?(?: away)?|spilled|spills?|removed|removes?|withdrew|withdraws?|goes towards|go towards|went towards|is spent|was spent|put|puts|shredded|deleted|deletes?|discarded|discards?|delivered|delivers?'
-_入 = 'bought|buys?|got|gets?|received|receives?|found|finds?|earned|earns?|picked|picks?|collected|collects?|won|wins?|added|adds?|gained|gains?|deposited|deposits?|saved|saves?|made|makes?|downloaded|downloads?|planted|plants?'
+_入 = 'bought|buys?|got|gets?|received|receives?|found|finds?|earned|earns?|picked|picks?|collected|collects?|won|wins?|added|adds?|gained|gains?|deposited|deposits?|saved|saves?|made|makes?|downloaded|downloads?|planted|plants?|gathered|gathers?|harvested|harvests?|baked|bakes?'
 _起 = 'has|had|have|with|there (?:are|were|is|was)|contains?|contained|starts? with|started with|owns?|owned|holds?|held'
 _動樣 = re.compile('\\b(?P<出>' + _出 + ')\\b|\\b(?P<入>' + _入 + ')\\b|\\b(?P<起>' + _起 + ')\\b', re.I)
 _買 = re.compile('^(?:bought|buys?)$', re.I)
@@ -93,7 +97,7 @@ def 向(句0, 起, 主, 錢=False):
     pre = pre[cut + 1:]
     if 開('思考迴圈_被動向'):
         if re.search('(?:^|[,;]\\s*(?:and|then|but|while)?\\s*|\\b(?:and|then)\\s+)$', pre.strip() + ' ' if pre.strip() else '', re.I) or not pre.strip():
-            mp = re.match('\\$?[\\d.,]+\\s+(?:[a-z\\-]+\\s+){0,2}?(?:were|was|are|is|got|get|have been|has been|had been)\\s+(?:then\\s+|also\\s+|later\\s+)?([a-z]+)(?:\\s+(in|into|out|away|off|back|up))?\\b', 句0[起:], re.I)
+            mp = re.match('(?:\\$?[\\d.,]+|\\d+/\\d+|(?:a|an|one|two|three|four|five)[ -](?:half|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?)|half)\\s+(?:of (?:them|it|the [a-z]+)\\s+)?(?:[a-z\\-]+\\s+){0,2}?(?:were|was|are|is|got|get|have been|has been|had been)\\s+(?:then\\s+|also\\s+|later\\s+)?([a-z]+)(?:\\s+(in|into|out|away|off|back|up))?\\b', 句0[起:], re.I)
             if mp:
                 分, 副 = (mp.group(1).lower(), (mp.group(2) or '').lower())
                 if 分 in ('added', 'delivered', 'brought', 'placed', 'packed', 'stocked', 'received', 'donated', 'planted', 'poured') or (分 in ('put', 'moved', 'loaded', 'dropped') and 副 in ('in', 'into')):
@@ -114,11 +118,20 @@ def 向(句0, 起, 主, 錢=False):
     if not ms:
         return None
     m = ms[-1]
+    if 開('思考迴圈_子句繼承向'):
+        子 = re.split(',\\s*(?:and\\s+)?(?:then\\s+)?|\\s+and then\\s+|;\\s*', pre)[-1]
+        子起 = len(pre) - len(子)
+        if m.start() < 子起 and re.search('\\b[a-z]{3,}(?:ed|s)\\b', 子):
+            return None
     w = m.group(0).lower()
+    if re.search('\\b(?:was|were|is|are|got|gets|get|has been|have been|had been)\\s+(?:then\\s+|also\\s+|later\\s+)?(?:given|paid|handed|sent|passed|lent|mailed|awarded|offered)\\s+(?:another\\s+|an extra\\s+|an additional\\s+)?\\$?$', pre, re.I):
+        return '入'
+    if m['出'] and 主 not in ('*', None) and re.match('gives?|gave|giving|hands?|handed|pass(?:es)?|passed|returns?|returned|sends?|sent', w) and re.match('\\$?[\\d.,]+\\s+(?:[a-z\\-]+\\s+){0,2}?(?:back\\s+)?to\\s+' + re.escape(主) + '\\b', 句0[起:]):
+        return '入'
     if m['出'] and re.match('gives?|gave|giving', w):
         後 = pre[m.end():].lower()
         if re.match('\\s+(?:her|him|them|me|us)\\b', 後):
-            if not (開('思考迴圈_起問') and re.match('\\s+her\\s+[a-z]+(?:\\s+[a-z]+)?\\s+\\$?$', 後, re.I)):
+            if not (開('思考迴圈_起問') and re.match('\\s+her\\s+(?!(?:another|a|an|the|some|only|just|exactly|back|also|then|more|all|each|about|nearly|almost|over)\\b)[a-z]+(?:\\s+[a-z]+)?\\s+\\$?$', 後, re.I)):
                 return '入'
     if 錢 and _買.match(w):
         return '出'
@@ -181,6 +194,8 @@ def 讀目標(b, s, 問主, low):
     if not 開('思考迴圈_目標'):
         return None
     if re.search('\\bcents?\\b|\\bin (?:a|one|\\d+|two|three|four) (?:years?|months?|weeks?|days?)\\b|\\bper\\b|\\bevery\\b|\\beach (?:day|week|month|year)\\b', low) or re.search('\\b(?:every|daily|weekly|monthly|yearly|annually|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays)\\b', b.全文, re.I):
+        return None
+    if re.search('\\b(?:exceed(?:ed|s)?|surpass(?:ed|es)?|beat|f[ae]ll short of|short of|over|under|above|below|more than|fewer than|less than|miss(?:ed)?)\\b[^?]*\\b(?:plan|plans|planned|goal|goals|target|targets|quota|budget|expect(?:ed|ation)s?|estimate)\\b', low):
         return None
     單 = _問單(low)
     if 單 is None and 開('思考迴圈_所求') and re.search('\\bhow much,? in dollars,?\\b', low):

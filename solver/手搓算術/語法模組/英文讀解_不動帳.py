@@ -11,10 +11,24 @@ def 句(t):
         return None
     if _R.例外('移轉·不動帳', t):
         return None
+    if _去處觀察(t):
+        return None
     m = re.search('(?i)\\b(' + _R.編譯('移轉·不動帳') + ')\\s+(?:only |exactly |about |another |all )?(\\d[\\d,]*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty)\\s+(?:[a-z\\-]+ ){0,2}?([a-z\\-]+)\\b', t)
     if not m:
         return None
     return (m.group(1).lower(), m.group(3).lower())
+
+def _去處觀察(t):
+    try:
+        E = __import__('英文讀解')
+        if not E._去處開():
+            return False
+        m = re.fullmatch('(?:[A-Z][a-z]+|(?:[Tt]he|[Aa]n?|[Hh]er|[Hh]is|[Tt]heir) [a-z]+|[Hh]e|[Ss]he|They) (?:\\w+ )?(?:counted|counts|saw|sees|noticed|notices|spotted|spots|observed|observes) (?P<rest>\\d[\\d,]* .+?)\\.?', t.strip())
+        if not m:
+            return False
+        return bool(E._去處尾.fullmatch(m.group('rest')) and (not re.search('\\b(?:and|or|than|each|per|every)\\b', m.group('rest'))))
+    except Exception:
+        return False
 _未過去 = 'spent|bought|lost|gave|sold|ate|took|paid|sent|threw|broke|left|made|won|got|lent|drank|dropped|gave away|handed|donated|traded|used|wasted|bet|tipped'
 _未差點 = '\\b(?:almost|nearly)\\s+(?!doubled|tripled|halved)(?:[a-z]+ed|' + _未過去 + ')\\b'
 _未計畫 = '\\b(?:was|were) (?:going|about) to\\b|\\b(?:planned|intended|meant|wanted|hoped|considered|thought about)\\b'

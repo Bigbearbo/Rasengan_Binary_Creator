@@ -6,9 +6,9 @@ import re
 import sys
 from fractions import Fraction
 MOD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-題欄 = ('題', 'question', 'problem', 'text', 'Problem', 'Question', '文', '題文')
+題欄 = ('題', '題目', 'question', 'problem', 'text', 'Problem', 'Question', '文', '題文')
 答欄 = ('標答', 'answer', 'label', 'gold', '期望', 'Answer', '標')
-類欄 = ('類', 'type', 'category', 'Type')
+類欄 = ('類', '說法類型', 'type', 'category', 'Type')
 
 def _參(a, 名, 預設=None):
     return a[a.index(名) + 1] if 名 in a and a.index(名) + 1 < len(a) else 預設
@@ -30,7 +30,7 @@ def 讀檔(p):
             答 = next((d[k] for k in 答欄 if d.get(k) not in (None, '')), None)
             if isinstance(答, str) and '####' in 答:
                 答 = 答.split('####')[-1].strip()
-            out.append({'號': d.get('題號') or d.get('id') or d.get('ID') or d.get('k') or i, '文': 文, '標': 答, '類': next((d[k] for k in 類欄 if d.get(k)), '')})
+            out.append({'號': d.get('題號') or d.get('id') or d.get('ID') or d.get('k') or i, '文': 文, '標': 答, '類': next((d[k] for k in 類欄 if d.get(k)), ''), '應拒': bool(d.get('應拒'))})
     else:
         塊們 = re.split('\\n\\s*(?:---+)?\\s*\\n', open(p, encoding='utf-8-sig').read())
         for i, 塊 in enumerate((b for b in 塊們 if b.strip()), 1):
@@ -109,7 +109,7 @@ def main(a):
             要, 答們 = (str(t['標']).split('、'), r.get('答們') or [])
             判 = '對' if len(答們) >= len(要) and all((_同(x, y) for x, y in zip(答們, 要))) else '錯'
         elif 欄 == '主' and 答 is not None:
-            判 = '答' if t['標'] is None else '對' if _同(答, t['標']) else '錯'
+            判 = ('錯' if t.get('應拒') else '答') if t['標'] is None else '對' if _同(答, t['標']) else '錯'
         else:
             判 = '例外' if 欄 == '例外' else '拒'
         計[判] += 1
@@ -121,7 +121,7 @@ def main(a):
         句數 = max(1, len([s for s in re.split('(?<=[.?!])\\s+', t['文'].strip()) if s]))
         m句 = re.search('第\\s*(\\d+)\\s*句讀不出', 因)
         讀到 = 句數 if 欄 in ('主', '通報') else int(m句.group(1)) - 1 if m句 else None
-        出.append({'號': t['號'], '類': t['類'], '判': 判, '答': None if 答 is None else str(答), '標': t['標'], '欄': 欄, '拒因': 因[:160], '句數': 句數, '讀到句': 讀到, '路': 路, '標註': [[k['句'], k['子'], k['概念們']] for k in (r.get('概念標註') or {}).get('子句們', [])], '主路': r.get('路'), '各路': {名: {'判': v.get('判'), '答': None if v.get('答') is None else str(v.get('答')), '通報答': None if v.get('通報答') is None else str(v.get('通報答')), '拒因': str(v.get('拒因') or '')[:80]} for 名, v in (r.get('各路') or {}).items() if isinstance(v, dict)}, '指紋': __import__('hashlib').sha1(f"{t['文']}\x00{t['標']}".encode('utf-8')).hexdigest()[:12]})
+        出.append({'號': t['號'], '類': t['類'], '判': 判, '答': None if 答 is None else str(答), '標': t['標'], '欄': 欄, '拒因': 因[:160] + ''.join(('；' + x for x in re.findall('思考迴圈·[^；]{0,100}', 因[160:]))), '句數': 句數, '讀到句': 讀到, '路': 路, '標註': [[k['句'], k['子'], k['概念們']] for k in (r.get('概念標註') or {}).get('子句們', [])], '主路': r.get('路'), '各路': {名: {'判': v.get('判'), '答': None if v.get('答') is None else str(v.get('答')), '通報答': None if v.get('通報答') is None else str(v.get('通報答')), '拒因': str(v.get('拒因') or '')[:80]} for 名, v in (r.get('各路') or {}).items() if isinstance(v, dict)}, '指紋': __import__('hashlib').sha1(f"{t['文']}\x00{t['標']}".encode('utf-8')).hexdigest()[:12]})
     print(f'{os.path.basename(檔)}：{len(題們)} 題 {dict(計)}' + (f'｜開關 {開}' if 開 else ''))
     if len(類計) > 1:
         for k, c in sorted(類計.items()):

@@ -79,6 +79,8 @@ def 求(q):
         return None
     if not _平分.search(q) or _擋.search(q) or re.search('\\b(?:hundred|thousand|million)\\b', q, re.I):
         return None
+    if re.search('\\b(?:among|between|into|across)\\s+(?:several|some|a few|many|a number of|multiple)\\b', q, re.I):
+        return None
     數 = _數們(q)
     if len(數) != 2 or any((v.denominator != 1 for _, _, v, _ in 數)):
         return None

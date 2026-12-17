@@ -1538,6 +1538,8 @@ def _寫(T, s):
             _寫搬(T, 持[0], '外', o, T.新(v))
             _枝('事件', '顧客從唯一的持有者買走')
             continue
+        if 動原 == 'order' and 方 == '+' and (os.environ.get('樹_訂購非實收', '1') != '0') and re.search('\\b(?:delivered|delivers|arrived|arrive|arrives|shipped|ships|came in|was canceled|were canceled|was cancelled|were cancelled|never arrived)\\b', ' '.join(getattr(T, '身句', []) or []), flags=re.I):
+            raise Z.放棄('訂購是計畫、後面另有送達／取消：計畫不入實收')
         主體 = 堆 if 堆 else e if e in 持 or not 持 or 對 else 堆持[0] if len(堆持) == 1 else e
         if not 堆 and (not 對) and (主體 != e) and (not 被動) and any((val == (e, '人') for val in T.名.values())):
             持是地方 = any((val == (主體, '位置') for val in T.名.values()))

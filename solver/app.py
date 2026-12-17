@@ -50,16 +50,42 @@ def _lines(xs, empty):
     return "\n".join(xs) if xs else empty
 
 
-def solve(text):
+FACT = "事實表 / Fact table"
+OLD = "舊版對照 / Legacy"
+
+
+def _english(q, version):
+    import time
+    if version == OLD:
+        return SOLVER.solve_one(q)
+    if version != FACT:
+        raise ValueError("Unknown version")
+    start = time.monotonic()
+    try:
+        from 指揮前置 import 事實表答
+        result = 事實表答(q)
+    except Exception as exc:
+        # Missing dependencies must never trigger a legacy answer.
+        result = {"判": "錯誤", "因": f"Fact engine unavailable / 事實表執行失敗 ({type(exc).__name__})"}
+    ok = result.get("判") == "答" and result.get("答") is not None
+    table = result.get("表")
+    return dict(answered=ok, answer=SOLVER._num(result["答"]) if ok else None,
+                route="事實表 · " + (result.get("來源") or "—"),
+                seconds=round(time.monotonic() - start, 2), refusal=result.get("因") or "",
+                fact_tables=[str(table)] if table else [], sentences=[], notices=[], ledger=[],
+                thinking=["—"], triggers=[], extra=None, steps=[], raw=result)
+
+
+def solve(text, version=FACT):
     """解題入口規格（沿用 題目入口.切題／_同）：題和題之間空行或一行 ---；可加「答案: N」「標答: N」對答案；# 開頭是註解。
     每題：答案、欄（主／通報／拒）、拒因、對錯；最後一行總結。（一次回完整結果；介面用 _solve_steps 逐題串流）"""
     r = None
-    for r in _solve_steps(text):
+    for r in _solve_steps(text, version):
         pass
     return r
 
 
-def _solve_steps(text):
+def _solve_steps(text, version=FACT):
     """逐題產生：每解完一題 yield 一次「目前為止」的 7 格（第一格標進度），最後 yield 完整結果。"""
     text = (text or "").strip()
     if not text:
@@ -80,16 +106,17 @@ def _solve_steps(text):
         if len(items) > 1:      # 逐題串流：先標進度，前面已解完的題先顯示
             yield ((f"⏳ Solving problem {i} of {len(items)}… / 解第 {i}／{len(items)} 題中…"
                     + "".join("\n\n---\n\n" + x for x in rows)),) + tuple("\n\n".join(b) for b in boxes)
-        r = _solve_one(it["題"])
+        label = "中文版" if _is_zh(it["題"]) else version
+        r = _solve_one(it["題"], version)
         d = _LAST.get("d") or {}
         gold = it["答"]
         before = None
-        if it.get("訂正") and d:
+        if it.get("訂正") and d and label != "中文版":
             # 暫時訂正：照本機 題目入口 流程（訂正前 → 逐條吸收 → 訂正後），規則只活在這次請求的記憶體，不寫任何檔
             before = _col_ans(d)
             x = {"題": it["題"], "答": gold, "訂正": list(it["訂正"])}
             try:
-                d1, x = ENTRY.暫時訂正(x, i, 解=lambda q: SOLVER.solve_one(q.replace("\n", " ")))
+                d1, x = ENTRY.暫時訂正(x, i, 解=lambda q: _english(q.replace("\n", " "), version))
             except Exception as ex:     # noqa: BLE001  訂正流程出錯：照訂正前的結果回，說明錯在哪
                 d1 = d
                 x["學"] = (x.get("學") or []) + [f"（訂正流程出錯 / correction failed: {type(ex).__name__}: {str(ex)[:160]}）"]
@@ -109,12 +136,16 @@ def _solve_steps(text):
         bnote = ""
         if before is not None:
             bnote = f" (before correction / 訂正前 {before[0]} {before[1] if before[1] is not None else '—'})"
-        # #450：窄網頁（手機）表格會擠爛 → 一題一塊、塊間用橫線隔開
-        blk = (f"**Problem {i} / 第 {i} 題** · Col / 欄: {col} · Answer / 答案: **{ans if ans is not None else '—'}**{bnote}"
-               + (f" · Gold / 標答: {gold} · {verdict}" if gold is not None else ""))
+        # #450（使用者 12-10「改成表格切橫線就行，直線會讓文字站起來」）：不用直欄表格；一題一塊、欄位一行一個上下排、塊間橫線
+        fields = [f"**Problem {i} / 第 {i} 題** · {label}",
+                  f"Answer / 答案: **{ans if ans is not None else '—'}**{bnote}",
+                  f"Column / 欄: {col}"]
+        if gold is not None:
+            fields += [f"Gold / 標答: {gold}", f"Result / 對錯: {verdict}"]
         if why:
-            blk += f"  \nRefusal / 拒因: {why}"
-        blk += f"  \nProblem / 題目: {it['題'][:120]}{'…' if len(it['題']) > 120 else ''}"
+            fields.append(f"Refusal / 拒因: {why}")
+        fields.append(f"Problem / 題目: {it['題'][:120]}{'…' if len(it['題']) > 120 else ''}")
+        blk = "  \n".join(fields)
         rows.append(blk)
         for k in range(6):
             boxes[k].append(f"── Problem {i} / 第 {i} 題 ──\n{r[k + 1]}")
@@ -137,7 +168,7 @@ def _solve_steps(text):
     if corr_md:
         corr_md = "\n\n" + corr_md
     if n == 1:
-        head = r[0] + (f"\n\nGold / 標答: {gold} → {verdict}" if gold is not None else "") + corr_md + "\n\n" + summ
+        head = r[0] + f"\n\nVersion / 版本 · {label}" + (f"\n\nGold / 標答: {gold} → {verdict}" if gold is not None else "") + corr_md + "\n\n" + summ
         yield (head,) + tuple(r[1:])
         return
     head = "\n\n---\n\n".join(rows) + "\n\n---" + corr_md + "\n\n" + summ
@@ -160,7 +191,25 @@ def _verdict(ans, gold):
         return "—"
     if ans is None:
         return "—（no answer / 未作答）"
-    return "✅ 對" if ENTRY._同(ans.split("（")[0], gold) else f"❌ 錯（gold / 標答 {gold}）"
+    return "✅ 對" if _same(ans, gold) else f"❌ 錯（gold / 標答 {gold}）"
+
+
+def _same(ans, gold):
+    """12-16：分數答案寫成「544/5 (≈108.8)」（半形括號＋≈），舊版只切全形「（」→ 對的答案被判錯；分數本身與 ≈ 後的小數都拿去比。"""
+    s = str(ans)
+    cands = {s.split("（")[0].strip(), s.split(" (")[0].strip()}
+    m = re.search(r"≈\s*(-?[\d.,]+)", s)
+    if m:
+        cands.add(m.group(1))
+    m = re.fullmatch(r"(-?\d+)/(\d+)", s.split(" (")[0].split("（")[0].strip())
+    if m and int(m.group(2)):
+        cands.add(repr(int(m.group(1)) / int(m.group(2))))
+    if any(ENTRY._同(c, str(gold)) for c in cands if c):
+        return True
+    # 12-17：多個答案（雞兔「23 chickens, 12 rabbits」對標答「23, 12」）→ 依序抽數字逐一比
+    num = re.compile(r"-?\d+(?:\.\d+)?")
+    g, a = num.findall(str(gold).replace(",", ", ")), num.findall(s)
+    return len(g) >= 2 and len(a) == len(g) and all(ENTRY._同(x, y) for x, y in zip(a, g))
 
 
 CORR_FORMAT = ("Format / 格式：`訂正: leased = occupied`（word or phrase = a wording it already knows / 說法 = 已會的說法）"
@@ -186,6 +235,28 @@ _LAST = {}
 # 中文拒讀就照實說拒因，不退回英文。
 _ZH = {}
 _CJK = re.compile(r"[一-鿿]")
+_LATIN = re.compile(r"[A-Za-z]")
+
+
+def _is_zh(text):
+    """12-15 Claude 筆記本：舊版「有任一漢字就走中文」會把夾中文字的英文題誤送中文版 →
+    改成漢字占（漢字＋英文字母）過半才走中文。"""
+    zh = len(_CJK.findall(text))
+    en = len(_LATIN.findall(text))
+    return zh > 0 and zh * 2 > zh + en
+
+
+def _zh_answer(out):
+    """讀結構化答案欄：取 接力() 輸出裡以 '答案' 開頭的那一行（最後一行為準），不在全文裡亂抓數字。"""
+    rows = [x.strip() for x in out.splitlines() if x.strip().startswith("'答案'")]
+    if not rows:
+        return None
+    row = rows[-1]
+    m = re.match(r"'答案' '數量（(-?[\d.]+)", row)
+    if m:
+        return m.group(1)
+    m = re.match(r"'答案' (.+)$", row)     # 位置題等非數量答案：原樣顯示
+    return m.group(1).strip("'") if m else None
 
 
 def _zh_reader():
@@ -209,30 +280,29 @@ def _solve_zh(text):
     except ValueError as ex:
         out, ok, why = "", False, str(ex)
     sec = round(time.time() - t0, 2)
-    m = re.search(r"'答案' '數量（(-?[\d.]+)", out) if ok else None
-    ans = m.group(1) if m else None
-    d = {"answered": ans is not None, "answer": ans, "route": "中文版（早期）", "seconds": sec,
+    ans = _zh_answer(out) if ok else None
+    d = {"answered": ans is not None, "answer": ans, "route": "中文版", "seconds": sec,
          "refusal": ("中文版還讀不懂這句：" + why) if not ok else ("中文版讀懂了，但沒有讀到問句或答案" if ans is None else ""),
          "raw": {"欄": "主" if ans is not None else "拒"}}
     _LAST["d"] = d
     lines = [x for x in out.splitlines() if x.strip()]
     if ans is not None:
-        head = f"### Answer / 答案: **{ans}**\n\nRoute / 走的路: `中文版（早期版本）` · {sec} s"
+        head = f"### Answer / 答案: **{ans}**\n\nRoute / 走的路: `中文版` · {sec} s"
     elif ok:
-        head = f"### Read / 讀懂了（中文版，早期版本）\n\n沒有問句可答；下面是它讀成的事件。 · {sec} s"
+        head = f"### Read / 讀懂了（中文版）\n\n沒有問句可答；下面是它讀成的事件。 · {sec} s"
     else:
         head = f"### Refused / 拒答\n\nReason / 原因: 中文版還讀不懂這句：{why}\n\n{sec} s"
     原文 = [x for x in lines if x.startswith("'原文'")]
     return (head, _lines(原文, "—"), _lines(lines, "—"), "—", "—", "—", "—")
 
 
-def _solve_one(text):
+def _solve_one(text, version=FACT):
     _LAST.clear()
     if len(text) > MAX_CHARS:
         return (f"Too long: at most {MAX_CHARS} characters. / 一次最多 {MAX_CHARS} 字。",) + ("",) * 6
-    if _CJK.search(text):
+    if _is_zh(text):
         return _solve_zh(text)
-    d = SOLVER.solve_one(text.replace("\n", " "))
+    d = _english(text.replace("\n", " "), version)
     _LAST["d"] = d
     return _render(d)
 
@@ -271,9 +341,9 @@ def _with_all(r):
     return tuple(r) + (head + "\n\n" + body,)
 
 
-def solve_ui_stream(text):
+def solve_ui_stream(text, version=FACT):
     """12-15 使用者 02:00 放寬到 30 題：逐題串流，每解完一題畫面（含複製用的整段）就更新一次。"""
-    for r in _solve_steps(text):
+    for r in _solve_steps(text, version):
         yield _with_all(r)
 
 
@@ -294,38 +364,7 @@ COPY_JS = """(x) => {
 
 # 12-12 使用者 11:3x「我們的引擎可以調整參數方便別人測試其他檔案?」：上傳題檔分頁（讀檔沿用 工具\跑檔.讀檔）
 MAX_FILE_PROBLEMS = 100
-# 只放可安全切的開關（每次請求內生效，跑完還原；預設＝線上設定：關）
-SWITCHES = {   # 鍵: (標籤, 勾選時的值)
-    "四七零": ("Sentence decomposition, big-fix branch (四七零) / 大修拆句", "1"),
-    "拆解層": ("Decomposition layer (拆解層) / 拆解層", "1"),
-    # 12-12 13:2x 使用者「已經開了樹的參數?幫我放SPACE我去測測看」：樹（造表線）有答就收，不限存量移轉一族
-    "造表線_接主答_範圍": ("Table tree answers every problem type (造表線_接主答_範圍=全部) / 樹範圍全部", "全部"),
-    "造表線_接主答_駁": ("Tree may NOT veto the main answer (造表線_接主答_駁=0) / 關掉樹駁回主線", "0"),
-}
-
-
-def _sw_on(switches):
-    return {k: SWITCHES[k][1] for k in (switches or []) if k in SWITCHES}
-
-
-def _with_env(on, fn, *a):
-    saved = {k: os.environ.get(k) for k in on}
-    os.environ.update(on)
-    try:
-        import 引擎請求開關
-        with 引擎請求開關.用(on):
-            return fn(*a)
-    finally:
-        for k, v in saved.items():
-            if v is None:
-                os.environ.pop(k, None)
-            else:
-                os.environ[k] = v
-
-
-def solve_ui_sw(text, switches):
-    """12-12 使用者要在解題分頁直接試樹參數：勾的開關只在這次請求生效。"""
-    return _with_env(_sw_on(switches), solve_ui, text)
+# 12-16：四個實驗開關（四七零／拆解層／造表線_接主答_範圍／駁）連程式一起拿掉，一律照服務版預設（指揮圖「收起 4 個實驗開關」）
 
 
 def _file_judge(d, gold):
@@ -334,15 +373,14 @@ def _file_judge(d, gold):
         return ("通報" if col == "通報" else "拒"), col, ans
     if gold is None:
         return "答", col, ans
-    return ("對" if ENTRY._同(str(ans).split("（")[0], str(gold)) else "錯"), col, ans
+    return ("對" if _same(ans, gold) else "錯"), col, ans
 
 
-def test_file(f, switches):
+def test_file(f, version=FACT):
     import collections
     import json
     import tempfile
     import 跑檔
-    import 引擎請求開關
     if f is None:
         return "Upload a .jsonl / .json / .txt file first. / 請先上傳題檔。", None
     path = getattr(f, "name", f)
@@ -356,34 +394,29 @@ def test_file(f, switches):
     if len(items) > MAX_FILE_PROBLEMS:
         note = f"\n\n(Only the first {MAX_FILE_PROBLEMS} of {len(items)} problems were run. / 只跑前 {MAX_FILE_PROBLEMS} 題。)"
         items = items[:MAX_FILE_PROBLEMS]
-    on = _sw_on(switches)
-    saved = {k: os.environ.get(k) for k in on}
-    os.environ.update(on)
     count, by_type, wrong, rows = collections.Counter(), collections.defaultdict(collections.Counter), [], []
-    try:
-        with 引擎請求開關.用(on):
-            for t in items:
-                text = str(t["文"])[:MAX_CHARS]
-                try:
-                    v, col, ans = _file_judge(SOLVER.solve_one(text.replace("\n", " ")), t["標"])
-                except Exception as ex:     # noqa: BLE001
-                    v, col, ans = "例外", "例外", f"{type(ex).__name__}"
-                count[v] += 1
-                by_type[str(t.get("類") or "")][v] += 1
-                if v == "錯":
-                    wrong.append((t["號"], text, ans, t["標"]))
-                rows.append({"id": t["號"], "verdict": v, "column": col, "answer": None if ans is None else str(ans),
-                             "gold": t["標"], "type": t.get("類") or "", "problem": text})
-    finally:
-        for k, v in saved.items():
-            if v is None:
-                os.environ.pop(k, None)
+    for t in items:
+        text = str(t["文"])[:MAX_CHARS]
+        try:
+            if _is_zh(text):
+                _solve_zh(text)
+                d = _LAST["d"]
             else:
-                os.environ[k] = v
+                d = _english(text.replace("\n", " "), version)
+            if d.get("raw", {}).get("判") == "錯誤":
+                raise RuntimeError(d["refusal"])
+            v, col, ans = _file_judge(d, t["標"])
+        except Exception as ex:     # noqa: BLE001
+            v, col, ans = "例外", "例外", f"{type(ex).__name__}"
+        count[v] += 1
+        by_type[str(t.get("類") or "")][v] += 1
+        if v == "錯":
+            wrong.append((t["號"], text, ans, t["標"]))
+        rows.append({"version": "中文版" if _is_zh(text) else version, "id": t["號"], "verdict": v, "column": col, "answer": None if ans is None else str(ans),
+                     "gold": t["標"], "type": t.get("類") or "", "problem": text})
     names = {"對": "right / 對", "錯": "wrong / 錯", "拒": "refused / 拒", "通報": "notice column only / 只在通報欄",
              "答": "answered, no gold / 有答無標答", "例外": "engine exception / 例外"}
-    md = (f"**{len(items)} problems / 題** — " + " · ".join(f"{names[k]}: **{count[k]}**" for k in names if count[k])
-          + (f"  \nSwitches on / 開了的開關: {', '.join(on)}" if on else "  \nSwitches: same as this Space (off) / 開關照線上（關）") + note)
+    md = (f"English / 英文 · {version}\n\n**{len(items)} problems / 題** — " + " · ".join(f"{names[k]}: **{count[k]}**" for k in names if count[k]) + note)
     if len(by_type) > 1:
         md += "\n\n**By type / 分類小計**  \n" + "  \n".join(
             f"{k or '(no type / 無類)'}: " + ", ".join(f"{names[x].split(' /')[0]} {c[x]}" for x in names if c[x])
@@ -398,8 +431,8 @@ def test_file(f, switches):
     return md, out.name
 
 
-def _solve_tab():
-    inp = gr.Textbox(label="Problem(s) / 題目（English；多題用空行或 --- 分隔，最多 30 題；每題可加一行「Answer: 21」或「答案: 21」讓程式對答案；可加「訂正: X = Y」暫時教它（只在這次有效）；# 開頭是註解）", lines=6, placeholder=EXAMPLES[0])
+def _solve_tab(version):
+    inp = gr.Textbox(label="Problem(s) / 題目（English；多題用空行、--- 或題號（1. ／(1)／Q1:／第1題）分隔，題號會自動拿掉，最多 30 題；每題可加一行「Answer: 21」或「答案: 21」讓程式對答案；可加「訂正: X = Y」暫時教它（只在這次有效）；# 開頭是註解）", lines=6, placeholder=EXAMPLES[0])
     with gr.Row():
         btn = gr.Button("Solve / 解題", variant="primary")
         copy_btn = gr.Button("Copy result / 複製結果", elem_id="copy_result_btn")
@@ -419,15 +452,29 @@ def _solve_tab():
     outs = [head, sentences, ledger, thinking, triggers, extra, steps, everything]
     clear.add(outs)
     gr.Examples(EXAMPLES, inputs=inp, label="Examples: public MAWPS / SVAMP / ASDiv problems; the last one shows a temporary correction / 公開例題；最後一題示範暫時訂正")
-    btn.click(solve_ui_stream, inputs=inp, outputs=outs, concurrency_limit=1, concurrency_id="engine", api_name="solve")
-    inp.submit(solve_ui_stream, inputs=inp, outputs=outs, concurrency_limit=1, concurrency_id="engine")
+    btn.click(solve_ui_stream, inputs=[inp, version], outputs=outs, concurrency_limit=1, concurrency_id="engine", api_name="solve_version")
+    # Keep the original single-input endpoint for existing clients.
+    gr.Button(visible=False).click(solve_ui_stream, inputs=inp, outputs=outs, concurrency_limit=1, concurrency_id="engine", api_name="solve")
+    inp.submit(solve_ui_stream, inputs=[inp, version], outputs=outs, concurrency_limit=1, concurrency_id="engine")
     copy_btn.click(None, inputs=everything, outputs=None, js=COPY_JS, api_name=False)
-    # 12-14 使用者 06:06「space 還是有顯示4種額外開關」→ 實驗開關不顯示，一律照服務版預設（SWITCHES／solve_ui_sw 留著不接介面）
+
+def _version_line():
+    """12-15 使用者 06:03「之後space寫一下更新時間」：打包時自動寫 solver/UPDATED.json（不手填），這裡只讀出來。"""
+    try:
+        import json
+        v = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "solver", "UPDATED.json"), encoding="utf-8"))
+        return (f"🕒 **更新時間 / Updated**：{v.get('time', '?')}（中文 commit `{v.get('zh_commit', '?')}`"
+                f"／英文 commit `{v.get('en_commit', '?')}`）")
+    except Exception:       # noqa: BLE001 沒有版本檔就不顯示
+        return ""
+
 
 with gr.Blocks(title="Speaking Python") as demo:
+    gr.Markdown(_version_line())
     gr.Markdown(INTRO)
+    version = gr.Radio([FACT, OLD], value=FACT, label="English solver / 英文版本（中文維持原版）")
     with gr.Tab("Solve / 解題"):
-        _solve_tab()
+        _solve_tab(version)
     with gr.Tab("Test a file / 上傳題檔"):
         gr.Markdown(
             f"Upload a problem file (at most {MAX_FILE_PROBLEMS} problems) to see right / wrong / refused. "
@@ -437,13 +484,12 @@ with gr.Blocks(title="Speaking Python") as demo:
             "上傳題檔（最多 100 題）看對／錯／拒；有分類欄就分類小計；可下載逐題結果。"
             "")
         up = gr.File(label="Problem file / 題檔（.jsonl / .json / .txt）", file_types=[".jsonl", ".json", ".txt"])
-        sw = gr.State([])      # 開關不顯示：一律照服務版預設
         run_btn = gr.Button("Run file / 跑題檔", variant="primary")
         file_md = gr.Markdown()
         file_out = gr.File(label="Per-problem results / 逐題結果（.jsonl）")
         # show_api=False：gradio 5.9.1 的 gr.File schema（additionalProperties: true）會讓 /gradio_api/info 整個 500，
         # 連 /solve 的 API（Space回歸.py 用）都壞掉（12-12 上線實測）
-        run_btn.click(test_file, inputs=[up, sw], outputs=[file_md, file_out], concurrency_limit=1, concurrency_id="engine", api_name="test_file",
+        run_btn.click(test_file, inputs=[up, version], outputs=[file_md, file_out], concurrency_limit=1, concurrency_id="engine", api_name="test_file",
                       show_api=False)
 
 if __name__ == "__main__":

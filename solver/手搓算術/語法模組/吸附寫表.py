@@ -6,7 +6,7 @@ M = '__internal__/語法模組'
 if M not in sys.path:
     sys.path.insert(0, M)
 import 吸附 as 吸
-_前置題型 = ('_排隊順位題', '_百分比改價', '_全賣收入', '_分裝取整', '_倒推起始', '_買賣利潤', '_比例分配', '_淨速率', '_兩物差', '_子群補數')
+_前置題型 = ('_排隊順位題', '_基準鏈', '_全賣收入', '_分裝取整', '_倒推起始', '_買賣利潤', '_比例分配', '_淨速率', '_兩物差', '_子群補數')
 _度量 = {'gram', 'kilogram', 'milligram', 'pound', 'ounce', 'ton', 'liter', 'litre', 'milliliter', 'millilitre', 'gallon', 'quart', 'pint', 'cup', 'meter', 'metre', 'centimeter', 'centimetre', 'millimeter', 'kilometer', 'inch', 'foot', 'feet', 'yard', 'mile', 'dollar', 'cent'}
 
 def _數(v):

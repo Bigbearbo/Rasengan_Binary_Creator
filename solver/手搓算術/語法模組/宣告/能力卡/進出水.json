@@ -1,0 +1,37 @@
+{
+ "名": "進出水",
+ "所屬線": "思考迴圈",
+ "入口函式": "思考迴圈_方程:進出水",
+ "交事實": "思考迴圈_翻成交換格式:_積_進出水",
+ "線索": {
+  "問": [
+   "(?i)\\bhow (?:many|much|long)\\b"
+  ],
+  "題": [
+   "(?i)\\b(?:per|every|each|a|an)\\s+(?:single\\s+)?(?:second|minute|hour|day|week|weekday|morning|afternoon|evening|night)\\b|\\b(?:daily|hourly|weekly|nightly)\\b|\\b(?:steady|constant|even|same)\\s+(?:rate|pace|speed)\\b"
+  ]
+ },
+ "吃": [
+  "起始量(容器, U)（或 empty）",
+  "率(進|出, U/時間)",
+  "時長（for／after N T、鐘點區間）"
+ ],
+ "吐": [
+  "量 容器@t0",
+  "率(流i, 時長, U, 速)",
+  "移轉 外→容器／容器→外",
+  "問 容器@末 或 流空時長"
+ ],
+ "所求": [
+  "容器@末",
+  "流空時長"
+ ],
+ "缺回報": [
+  "起始量",
+  "時長",
+  "方向"
+ ],
+ "開關": "思考迴圈_進出水",
+ "序": 50,
+ "讀改寫後": false
+}

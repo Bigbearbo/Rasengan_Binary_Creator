@@ -1,0 +1,557 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import os
+import re
+import sys
+from fractions import Fraction as F
+_來源們 = ('每句出事實',)
+
+def _值(x):
+    try:
+        return F(str(x))
+    except (ValueError, TypeError, ZeroDivisionError):
+        return None
+
+class _任意:
+
+    def __eq__(self, o):
+        return True
+
+    def __ne__(self, o):
+        return False
+    __hash__ = object.__hash__
+_卡快 = None
+
+def _卡們():
+    global _卡快
+    if _卡快 is None:
+        import json
+        import 思考迴圈_指揮 as 指
+        out = list(指.卡們())
+        for p in sorted((指._卡夾 / '待切換').glob('*.json')):
+            try:
+                c = json.loads(p.read_text(encoding='utf-8'))
+            except Exception:
+                continue
+            if c.get('名') and c.get('入口函式') and c.get('交事實'):
+                out.append(c)
+        out.sort(key=lambda c: c.get('序', 50))
+        _卡快 = out
+    return _卡快
+
+def _模擬(表):
+    import 因果模擬
+    try:
+        結們 = 因果模擬.模擬(表)
+    except Exception as e:
+        return {'判': '例外', '拒因': type(e).__name__}
+    if len(結們) > 1:
+        壞 = next((r for r in 結們 if r.get('判') != '答' or _值(r.get('值')) is None), None)
+        if 壞:
+            return 壞
+        return {'判': '答', '值': ', '.join((str(_值(r['值'])) for r in 結們)), '多值': True}
+    return 結們[0]
+
+def _卡源們(q):
+    import 思考迴圈 as T
+    import 思考迴圈_指揮 as 指
+    import 思考迴圈_翻成交換格式 as 翻
+    本, 問 = 指._切(q)
+    改 = None
+    略 = {x for x in os.environ.get('指揮前置_略卡', '').split(',') if x}
+    for 卡 in _卡們():
+        if 卡.get('名') in 略 or not 卡.get('交事實') or (not 指._中(卡, 問, 本)):
+            continue
+        if 卡.get('讀改寫後'):
+            改 = 指._改寫(q) if 改 is None else 改
+        題 = 改 if 卡.get('讀改寫後') else q
+        入口 = 卡['入口函式']
+        if 入口 == '吸附:一般帳讀題':
+            入口 = '吸附:一般帳讀錄'
+        try:
+            x = 指._函(入口)(題)
+        except Exception as e:
+            yield (卡['名'], None, f'讀題例外 {type(e).__name__}')
+            continue
+        if not x or x.get('記') is None:
+            continue
+        判 = str(x.get('吸附判') or '')
+        if 判 in ('答不出', '出口濾掉'):
+            continue
+        if re.match('〔(?:持有範圍未定|所屬未定|持有≠所屬|集合|未知數)〕', 判):
+            yield (f"卡:{卡['名']}", '拒', f'規則守門：{判[:100]}')
+            continue
+        簿 = 翻._簿(T)
+        try:
+            交 = 指._函(卡['交事實'])(簿, x['記'], _任意())
+        except Exception as e:
+            yield (卡['名'], None, f'交事實例外 {type(e).__name__}')
+            continue
+        if not 交 or 簿.未交:
+            yield (卡['名'], None, '；'.join((f'{a}：{b}' for a, b in 簿.未交))[:120] or '沒交成')
+            continue
+        yield (f"卡:{卡['名']}", 簿.輸出(None)[1], '')
+
+def _倒推表(q):
+    import 思考迴圈_方程 as 方
+    import 思考迴圈_題面 as 面
+    try:
+        x = 方.時序帳倒推(面.正規(q))
+    except Exception:
+        return None
+    帳 = (x or {}).get('帳')
+    if not 帳 or 帳.get('末') is None:
+        return None
+    from 思考迴圈_翻成交換格式 import _數
+    物 = str(帳.get('目') or 'item')
+    行 = ['名 人1 = 主 ; 人', f"名 物1 = {物} ; {('可分' if 物 == 'dollar' else '可數 不可分')}", '量 x1 = ?', 't0 量(人1, 物1, x1)']
+    t = 0
+    for 種, k in 帳['操']:
+        t += 1
+        if 種 == '加':
+            行.append(f"t{t} 移轉({('外 -> 人1' if k >= 0 else '人1 -> 外')}, 物1, {_數(abs(F(k)))})")
+        elif F(k) < 1:
+            行.append(f't{t} 取分(人1 -> 外, 物1, {_數(1 - F(k))})')
+        else:
+            行.append(f't{t} 取分(外 -> 人1, 物1, {_數(F(k) - 1)})')
+    行 += [f"t{t} 量(人1, 物1, {_數(F(帳['末']))})", '問 x1']
+    return '\n'.join(行)
+
+def 每句出事實_句們(q):
+    import 每句出事實
+    return 每句出事實._句們(q)
+
+def _思考迴圈表(q):
+    import 思考迴圈 as T
+    import 思考迴圈_翻成交換格式 as 翻
+    _句s0 = 每句出事實_句們(q)
+    _身 = {w.lower() for s in _句s0[:-1] for w in re.findall('[A-Za-z]+', s)}
+    for _m in re.finditer('\\b(?:the|in|on|of|from) ([a-z]+) ([a-z]+s)\\b', _句s0[-1] if _句s0 else ''):
+        if _m.group(1) not in _身 and _m.group(2) in _身 and (_m.group(1) not in ('other', 'same', 'two', 'both', 'first', 'second', 'last', 'remaining', 'rest', 'total', 'whole', 'new', 'old', 'each', 'every', 'all')):
+            return None
+    try:
+        import 骨架 as _骨
+        句s = 每句出事實_句們(q)
+        角們 = [r['角色'] for s in 句s[:-1] for r in _骨.錢角色(s)]
+        if ('交款' in 角們 or '持有' in 角們) and re.search('(?i)\\b(?:spend|spent|cost|total|price)\\b', 句s[-1]) and (not re.search('(?i)\\bchange\\b', 句s[-1])):
+            return None
+    except Exception:
+        pass
+    try:
+        out = T.想(q)
+        if out.get('候選答') is not None and out.get('拒因'):
+            return None
+        內 = getattr(T, '末內部', {}) or {}
+        Tt = 內.get('T')
+        目標 = out.get('目標')
+        if Tt is not None:
+            鏈 = list(getattr(Tt, '鏈', []) or [])
+            if not 鏈 or (鏈[-1].get('目') is not None and (目標 is None or tuple(鏈[-1]['目']) != tuple(目標))):
+                return None
+            if list(getattr(Tt, '工具', []) or []) != [s.get('工具') for s in 鏈]:
+                return None
+        f = 翻.翻成交換格式(q)
+    except Exception:
+        return None
+    if not f or not f.get('表') or f.get('未交'):
+        return None
+    return f['表']
+
+def _英文讀解表(q):
+    import 英文讀解 as E
+    import 每句出事實 as M
+    try:
+        w = E.開讀(q)
+        if w is None or not w.讀句們:
+            return None
+        for t in w.讀句們:
+            if not E.讀一句(t, w, 原句=False)[0]:
+                return None
+        B = E._帳(w)
+    except Exception:
+        return None
+    值 = dict(getattr(w, '字', {}) or {})
+    主之 = {}
+    for k, d in B.初.items():
+        if len(d) == 1:
+            主之[next(iter(d))] = k
+    前接, 觀, 起未 = ({}, {}, set())
+    for eq in w.eqs:
+        if any((not isinstance(k, str) for k in eq)):
+            return None
+        ss = [k for k in eq if k.startswith('s')]
+        ns = [k for k in eq if k.startswith('n')]
+        as_ = [k for k in eq if k.startswith('a')]
+        if len(ss) == 2 and len(ns) == 1 and (not as_) and ({eq[ss[0]], eq[ss[1]]} == {F(1), F(-1)}) and (abs(eq[ns[0]]) == 1) and (ns[0] in 值):
+            新, 舊 = (ss[0], ss[1]) if eq[ss[0]] == 1 else (ss[1], ss[0])
+            if 新 in 主之 or 新 in 前接:
+                return None
+            前接[新] = (舊, -eq[ns[0]] * F(str(值[ns[0]])))
+        elif len(ss) == 1 and len(ns) == 1 and (not as_) and (eq[ss[0]] == -eq[ns[0]]) and (ns[0] in 值):
+            觀[ss[0]] = F(str(值[ns[0]]))
+        elif len(ss) == 1 and len(as_) == 1 and (not ns) and (eq[ss[0]] == -eq[as_[0]]):
+            起未.add(ss[0])
+        else:
+            return None
+
+    def 根(s, 深=0):
+        if s in 主之:
+            return (s, 深)
+        if s in 前接 and 深 < 50:
+            return 根(前接[s][0], 深 + 1)
+        return (None, 深)
+    for s in list(前接) + list(觀):
+        if 根(s)[0] is None:
+            return None
+    簿號 = {}
+    行 = []
+
+    def 號(主, 物):
+        if (主, 物) not in 簿號:
+            簿號[主, 物] = (f'人{len(簿號) + 1}', f'物{len({m for _, m in 簿號}) + 1}' if 物 not in {m for _, m in 簿號} else next((v[1] for k, v in 簿號.items() if k[1] == 物)))
+        return 簿號[主, 物]
+    事序 = sorted(前接, key=lambda s: int(s[1:]))
+    拍 = {s: 0 for s in 主之}
+    for i, s in enumerate(事序, 1):
+        拍[s] = i
+    未名 = 0
+    for s, (主, 物) in 主之.items():
+        人, 物號 = 號(主, 物)
+        if s in 觀:
+            行.append(f"t0 量({人}, {物號}, {(M._數(觀[s]) if hasattr(M, '_數') else 觀[s])})")
+        else:
+            未名 += 1
+            行.insert(0, f'量 x{未名} = ?')
+            行.append(f't0 量({人}, {物號}, x{未名})')
+            主之[s] = (主, 物, f'x{未名}')
+    for s in 事序:
+        舊, Δ = 前接[s]
+        主, 物 = 主之[根(s)[0]][:2]
+        人, 物號 = 號(主, 物)
+        行.append(f"t{拍[s]} 移轉({('外 -> ' + 人 if Δ >= 0 else 人 + ' -> 外')}, {物號}, {abs(Δ)})")
+        if s in 觀:
+            行.append(f't{拍[s]} 量({人}, {物號}, {觀[s]})')
+    問 = w.問文 or ''
+    m = re.match('(?i)^how many (?P<o>[a-z-]+(?: [a-z-]+)?) (?:does|did|do|will) (?P<s>[A-Za-z]+) (?:have|own|keep|hold|end up with|have left)(?P<r>[^?]*)\\?$', 問.strip())
+    if not m or re.search('\\b(?:altogether|in total|in all|combined|together|than|more|fewer)\\b', 問, re.I):
+        return None
+    主 = m['s'].lower()
+    if 主 in ('he', 'she', 'they', 'it'):
+        主 = (w.代名鎖 or {}).get({'he': 'm', 'she': 'f'}.get(主, ''), None) or getattr(B, '末主', None)
+    物 = M._幹(m['o'].split()[-1])
+    import 每句出事實 as _每
+    if _每.問子集未證(q[:q.rfind(問.strip()[:20])] if 問.strip()[:20] in q else q, m['o'], m['r']):
+        return None
+    候 = [k for k in 簿號 if k[0] == 主 and (k[1] == 物 or M._幹(k[1]) == 物)]
+    if len(候) != 1:
+        return None
+    人, 物號 = 簿號[候[0]]
+    if re.search('\\b(?:at first|originally|initially|in the beginning|to (?:begin|start) with|at the (?:start|beginning))\\b', m['r'] + 問, re.I):
+        起 = next((v for s, v in 主之.items() if v[:2] == 候[0]), None)
+        if not 起 or len(起) < 3:
+            return None
+        問行 = f'問 {起[2]}'
+    elif re.search('\\b(?:before|after|on|at|by)\\b', m['r'], re.I):
+        return None
+    else:
+        問行 = f'問 {人}.{物號}'
+    名行 = [f'名 {v[0]} = {k[0]} ; 人' for k, v in 簿號.items()]
+    物們 = {}
+    for k, v in 簿號.items():
+        物們.setdefault(v[1], k[1])
+    名行 += [f"名 {號_} = {字} ; {('可分' if 字 in ('dollar', 'money') else '可數 不可分')}" for 號_, 字 in 物們.items()]
+    量行 = [x for x in 行 if x.startswith('量 ')]
+    return '\n'.join(名行 + 量行 + [x for x in 行 if not x.startswith('量 ')] + [問行])
+末各源: list = []
+末缺數源 = []
+
+def _候選組判(簿):
+    from fractions import Fraction as _F
+    import 世界事實 as _W
+    事0, 名0 = (list(簿.事實), dict(簿.量名))
+    解們 = []
+    try:
+        for i, g in enumerate(簿.候選組們):
+            簿.事實, 簿.量名 = (事0 + list(g.get('事實') or []), {**名0, **(g.get('量名') or {})})
+            表 = 簿.輸出(None)[1]
+            r = _模擬(表)
+            v = _值(r.get('值')) if r.get('判') == '答' else None
+            if v is not None and _W._範圍(g.get('答範圍'), _F(str(v))):
+                解們.append((i, 表, v, g.get('來源') or ''))
+    finally:
+        簿.事實, 簿.量名 = (事0, 名0)
+    n = len(簿.候選組們)
+    值們 = {v for _, _, v, _ in 解們}
+    if len(值們) == 1:
+        i, 表, v, 源 = 解們[0]
+        return (f'世界事實·候選組 {i + 1}/{n}', 表, {'判': '答', '值': v})
+    if len(值們) > 1:
+        return ('世界事實·候選組', 解們[0][1], {'判': '拒', '拒因': '【關係讀錯】配法不唯一：' + '；'.join((f'{s[:40]}={v}' for _, _, v, s in 解們))})
+    return ('世界事實·候選組', '', {'判': '拒', '拒因': '【表對但解不出】候選組都解不出'})
+
+def 題面正規化(q: str) -> str:
+    import 每句出事實
+    try:
+        from 句子成分 import 複合數詞正規
+        q = 複合數詞正規(q)[0]
+    except Exception:
+        pass
+    try:
+        _工 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '工具')
+        if _工 not in sys.path:
+            sys.path.append(_工)
+        import 訂正吸收 as _訂
+        q = _訂.生字正規化(q)[0]
+    except Exception:
+        pass
+    if os.environ.get('指揮前置_骨架生字', '1') != '0':
+        try:
+            import 骨架 as _骨
+            q = _骨.生字正規(q)[0]
+        except Exception:
+            pass
+    _十 = {'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
+    _個 = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9}
+    q = re.sub('(?<![-A-Za-z])(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(one|two|three|four|five|six|seven|eight|nine)\\b(?!-)', lambda m: str(_十[m.group(1).lower()] + _個[m.group(2).lower()]), q, flags=re.I)
+    import 思考迴圈_題面 as _面
+    q = _面.正規(q)
+    q = 每句出事實.並列展開(q)
+    return q
+
+def 事實表答(q: str) -> dict:
+    import 每句出事實
+    答們, 讀因, 表們 = ([], None, [])
+    末各源.clear()
+    末路.clear()
+    q = 題面正規化(q)
+    _句s = 每句出事實._句們(q)
+    for _i, 句 in enumerate(_句s[:-1]):
+        if re.search('\\b(?:[Nn]ow|[Tt]hen|[Aa]fterwards?|[Ii]n the end)\\b[^.?!]*\\b(?:has|have|had)\\s+\\d', ' '.join(_句s[_i + 1:-1])):
+            continue
+        if not 每句出事實._數們(句) and (not re.search('\\b(?:had|has|have)\\s+(?:some|a few|several)\\b', 句)) and (not re.search('\\b(?:twice|half|times|double[ds]?|triple[ds]?|as many|as much|thirds?|quarters?|fifths?|percent|all|rest|remaining|same)\\b|\\d', 句, re.I)) and re.search('\\b(?:some|a few|several|a (?:handful|bunch|pile|packet|batch|load|stack|bag|box|heap|pocketful|number) of|more)\\b', 句, re.I) and (any((每句出事實._方向().get(w.lower()) for w in re.findall('[A-Za-z]+', 句))) or 每句出事實._被動事件.search(句)):
+            return {'判': '拒', '答': None, '因': f'【規則守門】有得失事件但沒寫數（未知量）：{句[:60]}', '表': '', '類': '規則守門', '來源': '守門'}
+    for 句 in 每句出事實._句們(q)[:-1]:
+        me = re.search('\\b(?:to|for|among|between|with) each of (?:his|her|their|the|its|my|our) ([a-z]+)\\b', 句)
+        if me and (not re.search('\\b\\d+(?:\\.\\d+)? (?:[a-z-]+ ){0,2}?' + re.escape(me.group(1)) + '\\b', q)):
+            return {'判': '拒', '答': None, '因': f'【規則守門】每人一份但人數沒寫（未知量）：{句[:60]}', '表': '', '類': '規則守門', '來源': '守門'}
+    for 源, 表, 因 in _卡源們(q):
+        if 表 == '拒':
+            return {'判': '拒', '答': None, '因': f'【規則守門】{源}：{因}', '表': '', '類': '規則守門', '來源': 源}
+        if 表 is None:
+            讀因 = 讀因 or f'【漏讀】{源}：{因}'
+            continue
+        表們.append((源, 表, _模擬(表)))
+    表 = _倒推表(q)
+    if 表:
+        表們.append(('倒推卡', 表, _模擬(表)))
+    表 = _英文讀解表(q)
+    if 表:
+        表們.append(('英文讀解帳', 表, _模擬(表)))
+    表 = _思考迴圈表(q) if os.environ.get('指揮前置_思考迴圈表', '1') != '0' else None
+    if 表:
+        表們.append(('思考迴圈讀格', 表, _模擬(表)))
+    簿, 因 = 每句出事實.讀(q)
+    已登 = set(getattr(簿, '數格', {}) or {}) if 簿 is not None else set()
+    if 簿 is not None and getattr(簿, '候選組們', None):
+        for 組 in 簿.候選組們:
+            已登 |= set(getattr(組, '數格', {}) or {}) if not isinstance(組, (list, tuple, dict)) else set()
+    if 簿 is None:
+        讀因 = 讀因 or 因
+    elif getattr(簿, '候選組們', None):
+        表們.append(_候選組判(簿))
+    else:
+        表 = 簿.輸出(None)[1]
+        r = _模擬(表)
+        源 = '每句出事實'
+        if r.get('判') == '未定':
+            問帳 = str(簿.問 or '').split('@')[0]
+            起帳 = {f[5]: f'{f[3]}.{f[4]}' for f in 簿.事實 if f[0] == '量' and len(f) > 5 and isinstance(f[5], str)}
+            問帳們 = {問帳}
+            for f in 簿.事實:
+                if f[0] == '比較' and str(f[4]).split('@')[0] == 問帳:
+                    問帳們.add(str(f[3]).split('@')[0])
+            for f in 簿.事實:
+                if f[0] == '加總' and str(f[3]).split('@')[0] in 問帳們:
+                    問帳們 |= {str(x).split('@')[0] for x in f[4]}
+            首事 = {}
+            for f in sorted((f for f in 簿.事實 if f[0] == '移轉'), key=lambda f: f[2]):
+                for 端, 向 in ((f[3], '給'), (f[4], '得')):
+                    if 端 != '外':
+                        首事.setdefault(str(端), 向)
+            給方 = {k for k, v in 首事.items() if v == '給'}
+            候 = [n for n, 角 in 簿.量角色.items() if 角.get('預設候選') and 簿.量名.get(n, 0) is None and (起帳.get(n) in 問帳們) and (起帳.get(n, '').split('.')[0] not in 給方)]
+            if 候:
+                for n in 候:
+                    簿.量名[n] = 0
+                    簿.量角色[n] = dict(簿.量角色[n], 角色='起始·預設0（依 12-07 使用者決定）')
+                表2 = 簿.輸出(None)[1]
+                r2 = _模擬(表2)
+                if r2.get('判') == '答':
+                    表, r, 源 = (表2, r2, '每句出事實（起始預設0）')
+        表們.append((源, 表, r))
+    末各源[:] = [(源, r) for 源, _, r in 表們]
+    from fractions import Fraction as _F
+    題數 = []
+    for s in 每句出事實._句們(q)[:-1]:
+        for x in 每句出事實._數們(s):
+            if x[2] is None or re.match('[-\\s]?(?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?)\\b|/\\d', s[x[1]:], re.I):
+                continue
+            題數.append((x[2], bool(re.match('\\s*(?:%|percent)', s[x[1]:], re.I))))
+
+    def _守恆(表):
+        字 = str(表)
+        表值 = set()
+        for s in re.findall('(?<![\\w.])-?\\d+(?:\\.\\d+)?(?:/\\d+)?', 字):
+            try:
+                表值.add(_F(s))
+            except (ValueError, ZeroDivisionError):
+                pass
+        絕 = {abs(v) for v in 表值}
+        for n, 百 in 題數:
+            n = abs(_F(n))
+            if n in 絕 or (百 and (n / 100 in 絕 or 1 - n / 100 in 絕 or 1 + n / 100 in 絕)):
+                continue
+            return '缺數'
+        return True
+
+    def _容器缺(表):
+        字 = str(表)
+        物名們 = dict(re.findall('(?m)^名 (物\\d+) = ([^;]+?)\\s*;', 字))
+        for 號, 名 in 物名們.items():
+            mo = re.match('(.+?) of (.+)$', 名)
+            if mo and mo.group(2).strip() in 物名們.values() and (not re.search('(?m)^\\S*\\s*率\\(', 字)):
+                return False
+        return True
+    答源們 = [源 for 源, 表, r in 表們 if r.get('判') == '答']
+    末缺數源[:] = [源 for 源, 表, r in 表們 if r.get('判') == '答' and len(答源們) == 1 and (_守恆(表) == '缺數')]
+    缺數源 = [源 for 源, 表, r in 表們 if r.get('判') == '答' and (not _容器缺(表))]
+    表們 = [(源, 表, r) for 源, 表, r in 表們 if 源 not in 缺數源]
+    for 源, 表, r in 表們:
+        if r.get('判') == '拒':
+            return {'判': '拒', '答': None, '因': f"【表對但解不出】{源} 因果模擬判拒：{r.get('拒因') or ''}", '表': 表, '類': '表對但解不出', '來源': 源}
+        if r.get('判') == '答' and (_值(r.get('值')) is not None or r.get('多值')):
+            答們.append((源, 表, r['值'] if r.get('多值') else _值(r.get('值'))))
+    if os.environ.get('指揮前置_逐句改寫', '1') != '0':
+        r1 = _逐句接力(q, 表們)
+        if r1 is not None:
+            末路[:] = [r1.pop('路')]
+            return r1
+    末路[:] = ['②多源比對']
+    if 答們 and os.environ.get('指揮前置_出口覆蓋', '1') != '0':
+        沒讀 = 出口沒讀的句(q, [表 for _, 表, _ in 答們], 已登 if any((源.startswith(('每句出事實', '世界事實')) for 源, _, _ in 答們)) else set())
+        if 沒讀:
+            return {'判': '拒', '答': None, '因': f'【漏讀】這句沒人讀懂、寫出的數沒進任何表：{沒讀[:60]}', '表': 答們[0][1], '類': '漏讀', '來源': '出口覆蓋'}
+    值們 = {v for _, _, v in 答們}
+    if len(值們) > 1:
+        return {'判': '拒', '答': None, '因': '【關係讀錯】工具交的事實互相衝突：' + '；'.join((f'{s}={v}' for s, _, v in 答們)), '表': 答們[0][1], '類': '關係讀錯', '來源': '衝突'}
+    if 答們:
+        源, 表, v = 答們[0]
+        return {'判': '答', '答': v, '因': '', '表': 表, '類': '答', '來源': '＋'.join((s for s, _, _ in 答們))}
+    if 表們:
+        源, 表, r = 表們[0]
+        return {'判': '拒', '答': None, '因': f"【表對但解不出】{源} 因果模擬{r.get('判')}：{r.get('拒因') or ''}", '表': 表, '類': '表對但解不出', '來源': 源}
+    類 = 讀因[1:讀因.index('】')] if 讀因 and 讀因.startswith('【') and ('】' in 讀因) else '漏讀'
+    return {'判': '拒', '答': None, '因': 讀因 or '【漏讀】沒有工具讀得出', '表': '', '類': 類, '來源': ''}
+末路: list = []
+
+def _逐句接力(q, 表們):
+    import 每句出事實 as M
+    import 事實行說話 as S
+    句們 = M._句們(q)
+    if len(句們) < 2:
+        return None
+    主 = next(((源, 表, r) for 源, 表, r in 表們 if 源.startswith('每句出事實') and isinstance(表, str)), None)
+    他 = [(源, 表) for 源, 表, _ in 表們 if not 源.startswith('每句出事實') and isinstance(表, str) and 表]
+    if 主 is not None:
+        改 = S.逐句改寫(句們, [('每句出事實', 主[1])] + 他, set())
+        if 改['衝突']:
+            return {'判': '拒', '答': None, '因': f"【關係讀錯】同一句兩條線讀成不同意思：{改['衝突']}", '表': 主[1], '類': '關係讀錯', '來源': '逐句衝突', '路': '①衝突'}
+        r = 主[2]
+        if r.get('判') == '答' and _值(r.get('值')) is not None:
+            return {'判': '答', '答': _值(r.get('值')), '因': '', '表': 主[1], '類': '答', '來源': 主[0] + '（逐句①）', '路': '①'}
+        return None
+    壞 = {句們.index(s) for s, _ in M.讀不出的句(q) if s in 句們[:-1]}
+    if not 壞 or not 他:
+        return None
+    改 = S.逐句改寫(句們, 他, 壞)
+    if 改['衝突']:
+        return {'判': '拒', '答': None, '因': f"【關係讀錯】同一句兩條線讀成不同意思：{改['衝突']}", '表': '', '類': '關係讀錯', '來源': '逐句衝突', '路': '①衝突'}
+    if not 改['題'] or 壞 - {i for k, _, _ in 改['改'] for i in k}:
+        return None
+    原數 = sorted((x[2] for s in 句們[:-1] for x in M._數們(s) if x[2] is not None))
+    新句 = M._句們(改['題'])
+    if sorted((x[2] for s in 新句[:-1] for x in M._數們(s) if x[2] is not None)) != 原數:
+        return None
+    簿, 因 = M.讀(改['題'])
+    if 簿 is None or getattr(簿, '候選組們', None):
+        return None
+    表 = 簿.輸出(None)[1]
+    r = _模擬(表)
+    if r.get('判') != '答' or _值(r.get('值')) is None:
+        return None
+    說明 = '；'.join((f"句{k}［{源}］→ {' '.join(新)}" for k, 源, 新 in 改['改']))
+    return {'判': '答', '答': _值(r.get('值')), '因': f"（逐句改寫）{說明}｜改寫後題面：{改['題']}", '表': 表, '類': '答', '來源': '每句出事實（逐句改寫①）', '路': '①改寫'}
+
+def 出口覆蓋數(表們) -> set:
+    from fractions import Fraction as _F
+    值 = set()
+    for 表 in 表們:
+        for s in re.findall('(?<![\\w.])-?\\d+(?:\\.\\d+)?(?:/\\d+)?', str(表)):
+            try:
+                值.add(abs(_F(s)))
+            except (ValueError, ZeroDivisionError):
+                pass
+    return 值
+
+def 出口沒讀的句(q: str, 表們, 已登=frozenset()) -> str | None:
+    import 每句出事實
+    from fractions import Fraction as _F
+    值 = 出口覆蓋數(表們)
+    for i, s in enumerate(每句出事實._句們(q)[:-1]):
+        數 = []
+        for x in 每句出事實._數們(s):
+            if (i, x[0]) in 已登:
+                數.append(True)
+                continue
+            if x[2] is None or re.match('[-\\s]?(?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?)\\b|/\\d', s[x[1]:], re.I):
+                continue
+            n = abs(_F(x[2]))
+            百 = bool(re.match('\\s*(?:%|percent)', s[x[1]:], re.I))
+            數.append(n in 值 or (百 and (n / 100 in 值 or 1 - n / 100 in 值 or 1 + n / 100 in 值)))
+        if 數 and (not any(數)) and _該讀(s):
+            return s
+    return None
+
+def _該讀(s: str) -> bool:
+    try:
+        import 骨架 as _骨k
+        for w in re.findall("(?<![A-Za-z'])[a-z]{3,}(?![A-Za-z'])", s):
+            if not _骨k._已知(w):
+                return True
+    except Exception:
+        pass
+    if re.search('\\b(?:would|could|should|if|unless|plans?|planned|wants?|wanted|hopes?|hoped|promised?|promises|intends?|going to|needs?|needed|expects?)\\b', s, re.I):
+        return False
+    if re.search('(?i)\\b\\d+(?:\\.\\d+)?%? (?:of (?:the|them|these|those|her|his|their)|out of)\\b', s):
+        return True
+    try:
+        import 骨架
+        骨 = 骨架.骨架(s)
+        return bool(骨 and 骨['動義'] == '改' and 骨['數們'])
+    except Exception:
+        return False
+
+def 比對(事: dict, 路: dict) -> str:
+    a = 事.get('答') if 事.get('判') == '答' else None
+    b = _值(路.get('答')) if 路.get('欄') == '主' and 路.get('答') is not None else None
+    if a is not None and b is not None:
+        return '同答' if a == b else '答案不同'
+    if a is not None:
+        return '只事實表答'
+    if b is not None:
+        return '只路線答'
+    return '都拒'
+
+def 同步率(計) -> str:
+    雙 = 計.get('同答', 0) + 計.get('答案不同', 0)
+    return '無法計算' if 雙 == 0 else f"{計.get('同答', 0)}/{雙}（{100 * 計.get('同答', 0) / 雙:.1f}%）"

@@ -548,6 +548,21 @@ def _解真(題文, 開關=None, *, 取讀解=False):
                     r['概念標註'] = _全.精簡(_全.掃(題文))
             except Exception:
                 pass
+        if isinstance(題文, str) and (not 取讀解) and (r.get('欄') in ('主', '通報')) and (r.get('答') is not None) and (os.environ.get('量錨_出口', '1') not in ('0', 'false', 'False')):
+            try:
+                import 量錨守門 as _量錨
+                因 = _量錨.查(題文, r)
+                報們 = _量錨.取通報() if hasattr(_量錨, '取通報') else []
+                if 報們:
+                    r['步驟'] = list(r.get('步驟') or []) + [f'［量錨守門·通報］{x}' for x in 報們]
+                if 因:
+                    原 = r.get('答')
+                    r['欄'], r['答'], r['拒因'] = ('拒', None, 因)
+                    for 欄名 in ('答顯示', '答句', '答句自檢', '單位', '單位來源'):
+                        r.pop(欄名, None)
+                    r['步驟'] = list(r.get('步驟') or []) + [f"［量錨守門·出口］原答 {原}（{r.get('路')}）改拒：{因}"]
+            except Exception:
+                pass
         return r
     finally:
         層.pop()
@@ -708,6 +723,14 @@ def _解(q, *, 取讀解=False):
     if '時刻' in r or (讀解收據 and (讀解收據[0].get('量測所求無解') or (讀解收據[0].get('確認缺量') and _開('缺量擋')))):
         if 取讀解:
             r['讀解'] = 讀解收據[0] if 讀解收據 else {}
+        if '時刻' not in r and r.get('欄') == '拒' and (os.environ.get('思考迴圈_缺量後進場', '1') not in ('0', 'false', 'False')):
+            try:
+                import 思考迴圈 as _思考
+                前長 = len(r.get('步驟') or [])
+                r = _思考.掛(q, r)
+                _收思考標記(r, 前長)
+            except Exception:
+                pass
         return r
     if r.get('欄') == '拒':
         try:
@@ -782,6 +805,35 @@ def _解(q, *, 取讀解=False):
         r = _事框.引擎掛(q, r)
     except Exception:
         pass
+    if os.environ.get('定速流動對帳', '1') not in ('0', 'false', 'False') and r.get('欄') == '主' and (r.get('答') is not None):
+        try:
+            import 思考迴圈_方程 as _方程
+            _流 = _方程.進出水(q)
+            if _流 and Fraction(str(r['答'])) != Fraction(_流['答']):
+                r.setdefault('步驟', []).append(f"［定速流動對帳］主答 {r['答']} ≠ 起始＋淨率×時長 {_流['答']}（{'；'.join(_流['步'])}）→ 改拒交思考迴圈")
+                r.update(欄='拒', 答=None, 拒因='定速流動對帳不合')
+        except Exception:
+            pass
+    if os.environ.get('年齡線對帳', '1') not in ('0', 'false', 'False') and r.get('欄') == '主' and (r.get('答') is not None):
+        try:
+            import 思考迴圈 as _思考
+            if _思考.時點.年齡題(q):
+                _齡 = _思考.想(q)
+                _b = _思考.末內部.get('b')
+                if _齡.get('答') is not None and _b is not None and ((getattr(_b, '衍生', None) or {}).get('種') == '年齡') and (Fraction(str(r['答'])) != Fraction(_齡['答'])):
+                    r.setdefault('步驟', []).append(f"［年齡線對帳］主答 {r['答']} ≠ 年齡線 {_齡['答']}（{'；'.join(_齡['步'][-3:])}）→ 改拒交思考迴圈")
+                    r.update(欄='拒', 答=None, 拒因='年齡線對帳不合')
+        except Exception:
+            pass
+    if os.environ.get('中間時點對帳', '1') not in ('0', 'false', 'False') and r.get('欄') == '主' and (r.get('答') is not None):
+        try:
+            import 思考迴圈_方程 as _方程
+            _中 = _方程.中間時點解(q)
+            if _中 and Fraction(str(r['答'])) != Fraction(_中['答']):
+                r.setdefault('步驟', []).append(f"［中間時點對帳］主答 {r['答']} ≠ 只算那時點之前的事件 {_中['答']}（{_中['步'][1]}）→ 改拒交思考迴圈")
+                r.update(欄='拒', 答=None, 拒因='中間時點對帳不合')
+        except Exception:
+            pass
     if os.environ.get('思考迴圈', '1') not in ('0', 'false', 'False') and r.get('欄') in ('拒', '通報'):
         try:
             import 思考迴圈 as _思考

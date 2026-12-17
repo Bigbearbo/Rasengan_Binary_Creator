@@ -169,7 +169,9 @@ def _退一步格(題文, 句們, 理由):
         動 = str(r.get('動') or '').lower()
         主 = re.sub('^(?:A|An|The|Each|Every)\\s+', '', str(r.get('主') or '')).strip() or '帳主'
         主 = '帳主' if 主.lower() in ('there', 'he', 'she', 'they', 'it') else 主
-        if 動 in _持有動 and (not re.search('\\b(?:each|every|per)\\b', 句, re.I)):
+        if re.search(f"\\b(?:ordered|requested|reserved|planned|expected|intended|meant|hoped|wanted)\\b(?:\\s+to\\s+[a-z]+)?\\s+(?:\\$\\s*)?{re.escape(str(r.get('值')))}\\b", 句, re.I):
+            角, 狀 = ('計畫·訂購', '定')
+        elif 動 in _持有動 and (not re.search('\\b(?:each|every|per)\\b', 句, re.I)):
             角, 狀 = ('量·持有', '定')
         elif _方向(動) and (not re.search('\\b(?:each|every|per)\\b', 句, re.I)):
             角, 狀 = (_方向(動), '定')
@@ -199,6 +201,19 @@ def _退一步格(題文, 句們, 理由):
         動們 = [w for w in re.findall('[A-Za-z]+', s) if _方向(w)] + re.findall('\\b(?:refund\\w*|return\\w*|back)\\b', s, re.I)
         if 動們:
             格們.append({'格': '', '句號': x['句號'], '片段': s.rstrip('.!'), '角色': '?', '主': None, '量': None, '單位': None, '時點': None, '狀態': f"(缺 事實 (事件無數 {動們[0]}) S{x['句號']})", '行': None})
+    容器名 = None
+    for x in 句們:
+        m = re.search('\\b(?:placed|put|stored|moved|packed|loaded|kept)\\s+all\\s+(?:of\\s+)?(?:the\\s+|its\\s+|their\\s+)?(?:delivered|received|new|purchased|arrived)\\s+([a-z]+)\\s+(?:in|into|inside)\\s+(?:its|the|a|their)\\s+(?:previously\\s+|formerly\\s+|once\\s+)?empty\\s+([a-z]+(?:\\s+[a-z]+)?)\\b', x['原文'], re.I)
+        if not m:
+            continue
+        物 = _單(m.group(1))
+        得們 = [g for g in 格們 if g['角色'] == '移轉·得' and g['單位'] == 物 and _定(g)]
+        if len(得們) != 1:
+            continue
+        容器名 = m.group(2).lower()
+        得們[0]['名量'] = '實收'
+        格們.append({'格': '', '句號': x['句號'], '片段': 'previously empty ' + 容器名, '角色': '量·持有', '主': 容器名, '量': '0', '單位': 物, '時點': 't0', '狀態': '定', '行': None, '容器': True})
+        格們.append({'格': '', '句號': x['句號'], '片段': m.group(0), '角色': '移轉·失', '主': 得們[0]['主'], '收方': 容器名, '量': '@實收', '單位': 物, '時點': 't0', '狀態': '定', '行': None})
     for x in 句們:
         for v in _數們(x['原文']):
             if (x['句號'], v) not in 用過 and (not x['原文'].rstrip().endswith('?')):
@@ -208,7 +223,10 @@ def _退一步格(題文, 句們, 理由):
     if 問:
         m = re.search('how (?:many|much)\\s+(?:(?:more|full|empty|whole|complete)\\s+)?(\\w+)', 問['原文'], re.I)
         單 = _單(m.group(1)) if m else None
-        格們.append({'格': f'g{len(格們) + 1}', '句號': 問['句號'], '片段': 問['原文'].rstrip('?'), '角色': '問', '主': '帳主', '量': None, '單位': 單, '時點': 't0' if re.search('\\b(?:at first|at the (?:beginning|start)|originally|initially|to (?:begin|start) with|in the beginning)\\b', 問['原文'], re.I) else '末', '狀態': '定' if 單 else f"(疑 問法 S{問['句號']} 候選 所求式)", '行': None, '修飾': _修飾(問['原文'])})
+        問主 = '帳主'
+        if 容器名 and re.search(f'\\b(?:in|inside)\\s+(?:the|its|their)\\s+(?:[a-z]+\\s+)?{re.escape(容器名.split()[-1])}\\b', 問['原文'], re.I):
+            問主 = 容器名
+        格們.append({'格': f'g{len(格們) + 1}', '句號': 問['句號'], '片段': 問['原文'].rstrip('?'), '角色': '問', '主': 問主, '量': None, '單位': 單, '時點': 't0' if re.search('\\b(?:at first|at the (?:beginning|start)|originally|initially|to (?:begin|start) with|in the beginning)\\b', 問['原文'], re.I) else '末', '狀態': '定' if 單 else f"(疑 問法 S{問['句號']} 候選 所求式)", '行': None, '修飾': _修飾(問['原文'])})
         for v in _數們(問['原文']):
             格們.insert(-1, {'格': f'g{len(格們) + 1}', '句號': 問['句號'], '片段': _片段(問['原文'], v), '角色': '?', '主': None, '量': str(v), '單位': None, '時點': None, '狀態': f"(缺 事實 (數 {v}) S{問['句號']})", '行': None})
     for i, g in enumerate(格們, 1):
@@ -256,10 +274,10 @@ def 表自格(格們, 名=None):
         return None
     人, 物 = ({}, {})
     標 = {v[0]: v[1] for v in (名 or {}).values()}
-    具名 = {g.get('主') for g in 格們 if _定(g) and (not g.get('併入')) and (g.get('主') not in (None, '帳主', '外'))}
+    具名 = {g.get('主') for g in 格們 if _定(g) and (not g.get('併入')) and (g.get('主') not in (None, '帳主', '外')) and (not g.get('容器'))}
     唯一 = next(iter(具名)) if len(具名) == 1 else None
     if 唯一 is None:
-        存主 = {g.get('主') for g in 格們 if _定(g) and (not g.get('併入')) and (g['角色'] == '量·持有') and (g.get('時點') != '末')}
+        存主 = {g.get('主') for g in 格們 if _定(g) and (not g.get('併入')) and (g['角色'] == '量·持有') and (g.get('時點') != '末') and (not g.get('容器'))}
         if len(存主) == 1 and next(iter(存主)) not in (None, '帳主', '外') and all((g.get('收方') == next(iter(存主)) for g in 格們 if _定(g) and (not g.get('併入')) and g['角色'].startswith('移轉') and (g.get('主') not in (next(iter(存主)), '帳主')))):
             唯一 = next(iter(存主))
 
@@ -296,6 +314,11 @@ def 表自格(格們, 名=None):
         elif r in ('移轉·得', '移轉·失'):
             時 += 1
             a, b = ('外', 人碼(g['主'])) if r == '移轉·得' else (人碼(g['主']), 人碼(g['收方']) if g.get('收方') else '外')
+            if g.get('名量'):
+                行.append(('新', f"量 {g['名量']} = {v}"))
+                v = g['名量']
+            elif str(v).startswith('@'):
+                v = v[1:]
             行.append(('新', f"t{時} 移轉({a} -> {b}, {物碼(g['單位'])}, {v})"))
         elif r == '比率·每份':
             分子, 分母 = (g['單位'].split('/') + [''])[:2]
@@ -330,6 +353,33 @@ def 表自格(格們, 名=None):
             文.append(f"# 問·餘數 = 餘數({p}.{o}@{tq}, 每 {問餘['容']} {問餘['每份']})   # 所求＝存量@最後 裝滿每份後剩下（{問餘['每份格']}）")
         文.append(f'問 {p}.{o}@{tq}')
     return '\n'.join(文) + '\n'
+
+def _問單一成員(表文, 題文):
+    if not 表文 or os.environ.get('三線_問單一成員', '1') == '0':
+        return 表文
+    句 = [s for s in re.split('(?<=[.?!])\\s+', (題文 or '').strip()) if s]
+    問片 = 句[-1] if 句 else ''
+    if re.search('(?i)\\b(?:all|altogether|in total|total|combined|every)\\b', 問片):
+        return 表文
+    行們 = 表文.splitlines()
+    mq = next((re.match('^問 (\\S+)$', l) for l in 行們 if re.match('^問 \\S+$', l)), None)
+    if not mq:
+        return 表文
+    標 = mq.group(1)
+    物名 = {m.group(1): m.group(2).strip() for l in 行們 for m in [re.match('^名 (物\\d+) = ([^;]+);', l)] if m}
+    for l in 行們:
+        m = re.match(f'^t0 比較\\({re.escape(標)}, (\\S+?), 量, 倍 [^)]+\\)\\s*#\\s*關=每份', l)
+        if not m:
+            continue
+        B = m.group(1)
+        mb = re.match('^\\S+?\\.(物\\d+)@t0$', B)
+        分母 = 物名.get(mb.group(1), '') if mb else next((c.group(1) for x in 行們 for c in [re.search('#\\s*關係\\([^,]+, 每單位量 [^,]+, \\S+?\\.([a-z ]+)\\)', x)] if c), '')
+        頭 = 分母.split()[-1] if 分母 else ''
+        if 頭 and re.search(f'(?i)\\b(?:the|that|this|one|a single)\\s+(?:[a-z-]+\\s+)?{re.escape(頭)}\\b(?!s)', 問片):
+            新 = [x for x in 行們 if not x.startswith('問 ')]
+            新 += ['量 單份 = ?', f't0 比較({標}, {B}, 量, 倍 單份)   # 關=每份（所求＝其中一個）', '問 單份']
+            return '\n'.join(新) + '\n'
+    return 表文
 
 def _所求部們(問碼, 物, 文):
     名 = {c: n for n, c in 物.items()}
@@ -1045,6 +1095,11 @@ def 合併(題文, 事, 意見們, 標答=None):
     原樣 = bool(事['表'] and (not any((g.get('改') for g in 格們))))
     子序改寫未明 = not 原樣 and (_含子序(事['表']) or _格含子序(格們))
     表文 = 事['表'] if 原樣 else None if 未定 or 子序改寫未明 else 表自格(格們, 事.get('名'))
+    if 表文:
+        單 = _問單一成員(表文, 題文)
+        if 單 is not 表文:
+            表文 = 單
+            原樣 = False
     結 = _模擬(表文) if 表文 else {'判': '拒', '值': None, '拒因': '子序表改寫未支援，須保留原生表與所求' if 子序改寫未明 else f'還有 {len(未定)} 格沒定：' + '；'.join((g['狀態'] for g in 未定[:3])), '鏈': []}
     if 子序改寫未明:
         分歧.append({'合併表': '子序表改寫未支援'})
@@ -1073,6 +1128,8 @@ def 合併(題文, 事, 意見們, 標答=None):
                 帳.append({'誰說': '邏輯線', '主張': 因, '角色': '約束·取餘', '格': 問.get('格'), '句號': 問.get('句號'), '採用': True, '理由': '所求格＝問·餘數（守恆·所求·餘數）：存量照全部事件模擬、再對每份取餘', '標': ['約束', '取餘']})
     elif 值 is not None and 表文 is not 事['表']:
         沒用 = _數沒用(表文, 結['值'])
+        if '所求＝其中一個' in 表文:
+            沒用 = [n for n in 沒用 if not re.search(f'^量 \\S+ = {re.escape(n)}$|^t0 量\\([^)]*, {re.escape(n)}\\)$', 表文, re.M)]
         if 沒用:
             分歧.append({'合併表': '題給數沒用到', '數們': 沒用})
             帳.append({'誰說': '合併', '主張': f"題給數 {'、'.join(沒用)} 沒用到", '角色': '數用盡', '格': None, '句號': None, '採用': True, '理由': '答案沒用到每個題給數 → 拒', '標': ['數用盡']})

@@ -476,6 +476,8 @@ def 迴圈再驗(q, r):
     問名 = _名們(問)
     for s in 身:
         if not re.search('\\d', s) and re.search('(?i)\\b(?:some|several|a few|a number of|part of|a portion of|a bunch of)\\b', s) and _名們(s) & 問名:
+            if re.fullmatch('(?i)\\s*[A-Z][a-z]+ (?:had|has|started with|owned|kept) some [a-z ]+[.!]?\\s*', s) and re.search('(?i)\\b(?:at the (?:beginning|start)|at first|originally|initially|to (?:begin|start) with|in the beginning)\\b', 問):
+                continue
             return f'事件守恆：未知量事件（{s[:70]}）影響問句的帳，量沒給'
     迴 = _迴圈步(r)
     if 迴:

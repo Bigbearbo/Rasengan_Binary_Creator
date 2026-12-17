@@ -1,0 +1,42 @@
+{
+ "名": "集合事實",
+ "所屬線": "大修",
+ "入口函式": "吸附:集合事實讀題",
+ "交事實": "吸附:_交_集合事實",
+ "線索": {
+  "問": [
+   "(?i)^how many\\b|\\bhow many\\b"
+  ],
+  "題": [
+   "(?i)\\b(?:both|either|neither|the rest|at least one|or both)\\b|\\b\\d+ (?:students?|kids|children|people|members|pupils|friends|campers|players|workers|guests|boys|girls|voters) (?:who )?(?:like|likes|play|plays|chose|voted|enjoy|have|has|signed up)"
+  ]
+ },
+ "吃": [
+  "|Y|＝N P V Y",
+  "交集（both）、聯集（at least one／or both）、全體（Of the T／A class has T）",
+  "the rest V Y2、Every P who V Y2 also V Y1"
+ ],
+ "吐": [
+  "量 |Y|、全體、交集、聯集",
+  "加總(和, |Y1|, |Y2|)、加總(和, 聯集, 交集)",
+  "加總(|Y|, 只Y, 交集)",
+  "加總(全體, 聯集, 都不)／加總(全體, |Y|, 沒Y)"
+ ],
+ "所求": [
+  "某集合人數",
+  "交集",
+  "聯集",
+  "都不",
+  "只有 Y",
+  "沒有 Y"
+ ],
+ "缺回報": [
+  "有一句不是集合事實",
+  "全體沒交代",
+  "交集沒交代"
+ ],
+ "開關": "吸附_集合容斥",
+ "序": 47,
+ "讀改寫後": false,
+ "仍靠樣板": "驗收 38 題全走表路；樣板只在解題區拒時當後備"
+}

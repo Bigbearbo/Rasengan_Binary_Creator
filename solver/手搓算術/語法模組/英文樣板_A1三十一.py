@@ -769,6 +769,8 @@ def 關係量(q):
     所求, 結構 = (None, None)
     名們 = [k for k in B.序 if k[0].isupper() and re.search('\\b' + re.escape(re.sub("['’]s\\b.*$", '', k)) + '\\b', 問)]
     名們 = [k for k in 名們 if not (re.search("['’]s\\b", k) and re.sub("['’]s\\b.*$", '', k) in B.序 and (k not in 問))]
+    if __import__('os').environ.get('A1所有格問') != '0':
+        名們 = [k for k in 名們 if not (any((o.startswith(k + "'s") or o.startswith(k + '’s') for o in 名們 if o != k)) and (not re.search('\\b' + re.escape(k) + "\\b(?!['’]s)", 問)))]
     if __import__('os').environ.get('A1五十三') != '0':
         _時RX = 'today|yesterday|tomorrow|tonight|this (?:morning|afternoon|evening|week|month|year)|last (?:night|week|month|year)|next (?:week|month|year)'
         時們 = [k for k in B.序 if re.fullmatch(_時RX, k.lower())]

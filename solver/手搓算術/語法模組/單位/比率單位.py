@@ -16,7 +16,8 @@ def scoped_context(ctx, units):
     c.problem.defs = {}
     for name, d in ctx.problem.defs.items():
         if d.item is None and d.evidence and (d.evidence.strip() not in ('無', 'none', '—', '-')):
-            if ctx.table.lookup(name) is not None:
+            fx, to = (ctx.table.lookup(name), ctx.table.lookup(d.unit))
+            if fx is not None and (to is None or to.dim == fx.dim):
                 continue
             c.problem.defs[name] = d
     for u in units:

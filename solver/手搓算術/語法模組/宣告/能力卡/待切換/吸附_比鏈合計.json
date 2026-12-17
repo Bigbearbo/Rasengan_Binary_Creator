@@ -1,0 +1,38 @@
+{
+ "名": "比鏈合計",
+ "所屬線": "大修",
+ "入口函式": "吸附:比鏈合計讀題",
+ "交事實": "吸附:_交_比鏈合計",
+ "線索": {
+  "問": [
+   "(?i)^how many|^what|^find"
+  ],
+  "題": [
+   "(?i)\\b(?:twice|thrice|times|more|fewer|less)\\b.*\\b(?:total|together|altogether|combined|in all)\\b|\\b(?:total|together|altogether|combined|in all)\\b.*\\b(?:twice|times|more|fewer)\\b"
+  ]
+ },
+ "吃": [
+  "A 是 B 的 k 倍",
+  "A 比 B 多／少 n",
+  "合計句（together／in total／N jars hold T）"
+ ],
+ "吐": [
+  "量 個i＝?",
+  "比較(A, B, 物, 倍 k／差 ±n)",
+  "量 合＝N＋加總(合, 成員…)",
+  "問 某個體"
+ ],
+ "所求": [
+  "比鏈裡某一個個體的量"
+ ],
+ "缺回報": [
+  "比鏈不是一棵（底不只一個）",
+  "合計成員不在比鏈裡",
+  "數沒全用到",
+  "答案非正或分不整"
+ ],
+ "開關": "吸附_比鏈合計",
+ "序": 51,
+ "讀改寫後": false,
+ "仍靠樣板": "驗收 40 題全走表路；一次式只當核對（不同就讓位）與解題區拒時的後備"
+}

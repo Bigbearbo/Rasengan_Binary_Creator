@@ -2029,6 +2029,17 @@ def 引擎掛(q, r):
             return r
         d = 讀(q)
         if d.get('答') is None:
+            if r.get('欄') == '拒':
+                try:
+                    import 吸附
+                    因 = 吸附.平分讓位因(q)
+                    if 因 and 因 not in str(r.get('拒因') or ''):
+                        r['拒因'] = (str(r.get('拒因') or '') + '；吸附平分：' + 因).lstrip('；')
+                    因 = 吸附.人帳讓位因(q)
+                    if 因 and 因 not in str(r.get('拒因') or ''):
+                        r['拒因'] = (str(r.get('拒因') or '') + '；吸附人帳：卡在' + 因).lstrip('；')
+                except Exception:
+                    pass
             return r
         if 主:
             try:

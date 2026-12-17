@@ -211,6 +211,8 @@ def _和差(q):
             continue
         if len(ns) == 1 and ns[0] == 2 and re.search('\\b2 [a-z]+\\b', t) and (not _合字.search(t)) and (' than ' not in t):
             continue
+        if re.search('\\b(?:times|twice|half|thrice)\\b', t) or re.search('\\b[A-Z][a-z]+, [A-Z][a-z]+,? and [A-Z][a-z]+\\b', t):
+            return None
         m = re.search('\\$?(' + _數 + ')(?: ([a-z]+))? (' + '|'.join(_大 | _小) + ')(?: ([a-z]+))? than (.+?)[.?]?$', t)
         if m and len(ns) == 1 and (D is None):
             if re.search('\\b(?:who|which|that|whose)\\b.*\\b(?:as (?:' + _集('A1七七·和差_字') + ')|times|twice|half|than)\\b', m.group(5)):

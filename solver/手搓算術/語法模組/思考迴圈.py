@@ -95,7 +95,7 @@ _N = '(?:\\d[\\d,]*(?:\\.\\d+)?|' + '|'.join(sorted(_數詞, key=len, reverse=Tr
 _停 = {'of', 'per', 'a', 'an', 'each', 'every', 'to', 'in', 'on', 'for', 'and', 'or', 'that', 'which', 'who', 'is', 'are', 'was', 'were', 'than', 'more', 'fewer', 'less', 'at', 'from', 'with', 'by', 'if', 'the', 'it', 'he', 'she', 'they', 'his', 'her', 'their', 'times', 'as', 'but', 'so', 'will', 'would', 'can', 'could', 'does', 'did', 'do', 'has', 'have', 'had', 'off', 'into', 'out', 'left', 'after', 'before', 'during', 'while', 'when', 'total', 'all', 'how', 'what', 'this', 'these', 'those', 'its', 'him', 'them', 'be', 'been', 'being', 'then', 'there', 'about', 'over', 'long', 'tall', 'wide', 'high', 'deep', 'old', 'heavy', 'big', 'away', 'up', 'down', 'back', 'worth'}
 _非名 = {'The', 'A', 'An', 'If', 'It', 'How', 'What', 'Each', 'Every', 'In', 'On', 'During', 'After', 'Then', 'She', 'He', 'They', 'His', 'Her', 'Their', 'There', 'This', 'That', 'These', 'Those', 'When', 'While', 'For', 'At', 'From', 'Of', 'And', 'But', 'So', 'Some', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'To', 'Is', 'Are', 'Was', 'Were', 'Do', 'Does', 'Did', 'Can', 'Will', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Mr', 'Mrs', 'Ms', 'Dr', 'MPH', 'I', 'We', 'You', 'Last', 'Next', 'Today', 'Yesterday', 'Tomorrow', 'Among', 'With', 'By', 'Since', 'As', 'Before', 'Over', 'Half', 'All', 'Both', 'Any', 'Most', 'Many', 'Several', 'Mother', 'Father', 'Mom', 'Dad', 'Another', 'Other', 'Later', 'Finally', 'Now', 'Meanwhile', 'Also', 'Only', 'Still', 'Calculate', 'Find', 'Determine', 'Compute', 'Work', 'Figure', 'Given', 'Assuming', 'Suppose'}
 _數樣 = re.compile('\\$?\\d[\\d,]*(?:\\.\\d+)?(?:/\\d+)?%?|\\b(?:' + '|'.join(sorted(_數詞, key=len, reverse=True)) + '|half|twice|double|triple|thrice|once|quarter|dozen|percent|(?:a|one|two|three) (?:third|fourth|fifth|sixth|eighth|tenth)s?)\\b', re.I)
-_變化詞 = re.compile('\\b(left|remain\\w*|still|more|less|fewer|now|after|average|change|save[sd]?|end|rest|profit|longer|shorter|before|increase\\w*|decrease\\w*|difference|extra|lose|lost|spent|spend|older|younger|ago|percent|percentage|fraction|ratio)\\b', re.I)
+_變化詞 = re.compile('\\b(left|remain\\w*|still|more|less|fewer|now|after|average|change|save[sd]?|end|rest|profit|longer|shorter|before|increase\\w*|decrease\\w*|difference|extra|lose|lost|spent|spend|older|younger|ago|percent|percentage|fraction|ratio|exceed\\w*|surpass\\w*|beat|short|miss(?:ed)?)\\b', re.I)
 _助 = {'does', 'did', 'do', 'will', 'can', 'could', 'would', 'is', 'are', 'were', 'was', 'has', 'have', 'had', 'should', 'must', 'may', 'might', 'shall', 'need', 'needs'}
 _泛動 = {'have', 'has', 'had', 'get', 'got', 'make', 'made', 'there', 'total', 'altogether', 'all', 'combined', 'together', 'both', 'need', 'needed', 'in', 'now', 'then', 'they', 'he', 'she', 'we', 'you', 'i', 'it', 'his', 'her', 'their'}
 _代名 = {'he', 'she', 'his', 'her', 'him', 'they', 'them', 'their', 'i', 'we', 'you', 'my', 'our'}
@@ -275,6 +275,8 @@ def 讀格(q):
             句們 += [re.sub('^(?:If|When|Since|Given that|Assuming)\\s+', '', m['c']) + '.', m['q'][0].upper() + m['q'][1:]]
         elif os.environ.get('讀英文十五假設相等', '1') != '0' and (not s.rstrip().endswith('?')) and (re.match('\\s*(?:If|Suppose|Supposing)\\b[^.?!]*\\b(?:will|would|could)\\b', s) or re.search('\\b(?:would|will)\\b[^.?!]*\\bif\\b', s)):
             b.未讀.append((0, s.strip()))
+        elif not s.rstrip().endswith('?') and re.search(';\\s+[A-Z]', s):
+            句們 += [x.strip().rstrip('.') + '.' for x in re.split(';\\s+(?=[A-Z])', s) if x.strip()]
         else:
             句們.append(s)
     前主 = '*'
@@ -734,6 +736,9 @@ def _倍指定(b, w, 句0, i, 主, 記):
         b.未讀.append((i, w['字']))
         return
     ak, ac = 錨[0]
+    if U and U != ak[1] and (w.get('種') == 'as') and w.get('y') and (w['y'][0].lower() in ('first', 'second', 'third', 'fourth', 'other', 'last', 'smaller', 'larger', 'bigger', 'older', 'newer')):
+        b.未讀.append((i, w['字']))
+        return
     U = U or ak[1]
     if _維(U) != _維(ak[1]) or (_維(U) is not None and U != ak[1]):
         b.未讀.append((i, w['字']))
@@ -1380,6 +1385,11 @@ def _候_各人合計(b, 目):
             人 |= {rel['a'], rel['b']}
     if len(人) < 2:
         return
+    點 = {w for _, w in _名們(b.問文)} & (人 | b.人)
+    if len(點) >= 2:
+        if not 點 <= 人:
+            return
+        人 = 點
     人們 = sorted(人)
     yield {'需': [(p, 單) for p in 人們], '人們': 人們, '算': lambda 值們: sum(值們)}
 _期換 = {('year', 'month'): 12, ('year', 'week'): 52, ('year', 'day'): 365, ('week', 'day'): 7, ('month', 'month'): 1}
@@ -1853,6 +1863,23 @@ def _代人買錯帳(b):
                         return f"〔代人買〕{m.group('n')} {m.group('x')} 是買給 {m.group('p')} 的，讀格記到 {d['格'][0]} 的帳上；讀不準，讓位"
     return None
 
+def _事件量沒寫(q):
+    if not _四開('思考迴圈_事件量沒寫'):
+        return None
+    import 思考迴圈_目標 as _G
+    本 = re.split('(?<=[.!?])\\s+(?=[^.!?]*\\?\\s*$)', q.strip())[0] if q.strip().endswith('?') else q
+    for 子 in re.split('[.;,]|\\b(?:and then|and|then|but)\\b', 本):
+        if re.search('\\b(?:some|several|a few|a couple of|a number of|a bunch of)\\b', 子, re.I) and (not re.search('\\d', 子)) and _G._動樣.search(子) and (not re.search('\\b(?:some of (?:them|it)|some time|sometimes)\\b', 子, re.I)):
+            m = _G._動樣.search(子)
+            if m.group('出') or m.group('入'):
+                return f'〔事件量沒寫〕「{子.strip()[:50]}」這筆進出沒有數，帳排不出'
+    問 = q.strip()[len(本):] if q.strip().endswith('?') else ''
+    if re.search('\\bby how (?:many|much)\\b|\\bhow (?:many|much) (?:[a-z]+ )?(?:more|fewer|less|short|over|under)\\b', 問, re.I):
+        for 子 in re.split('[.;,]|\\b(?:and then|and|then|but|yet)\\b', 本):
+            if re.search('\\b(?:fell|fall|falls|falling|came|was|were) short of\\b|\\bexceed(?:ed|s)?\\b|\\bsurpass(?:ed|es)?\\b|\\bwent over\\b', 子, re.I) and (not re.search('\\d|\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[a-z]+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\\b', 子, re.I)):
+                return f'〔事件量沒寫〕「{子.strip()[:50]}」差多少沒有數'
+    return None
+
 def _上限當存量(q, b):
     if not _四開('思考迴圈_上限數'):
         return None
@@ -1865,6 +1892,8 @@ def _上限當存量(q, b):
             continue
         k = d['格']
         if '/' in str(k[1]):
+            continue
+        if k[1] == 'age' and b.格.get(k, {}).get('合計'):
             continue
         try:
             v = b.格[k]['值']
@@ -1952,7 +1981,7 @@ def _想本(q, 讀回=None, 深=6):
         return out
     out['格'] = {f'{k[0]}.{k[1]}@{k[2]}': _數字串(c['值']) for k, c in b.格.items()}
     out['目標'] = b.目標
-    代 = _代人買錯帳(b) or _上限當存量(q, b)
+    代 = _代人買錯帳(b) or _上限當存量(q, b) or _事件量沒寫(q)
     if 代:
         out['拒因'] = 代
         return out
@@ -2054,9 +2083,24 @@ def 通報可進(r):
 def 掛(q, r, 讀回=None):
     if not 開() or not (r.get('欄') == '拒' or 通報可進(r)):
         return r
-    x = 想(q, 讀回=讀回 or 讀回_英文讀解)
+    import 思考迴圈_方程 as _方程
+    import 思考迴圈_題面 as _題面
+    _方程._拒記.clear()
+    q = _題面.正規(q)
+    if os.environ.get('思考迴圈_指揮', '1') not in ('0', 'false', 'False'):
+        import 思考迴圈_指揮 as _指揮
+        x = _指揮.解(q, 讀回=讀回 or 讀回_英文讀解)
+    else:
+        x = 想(q, 讀回=讀回 or 讀回_英文讀解)
     if x['答'] is None:
         r.setdefault('步驟', []).append(f"［思考迴圈］沒解出：{x['拒因']}")
+        卡 = _方程.拒因們()
+        if 時點.年齡題(q) and x.get('拒因'):
+            卡['年齡線'] = x['拒因']
+        if not 卡:
+            卡 = {'沒卡接手': '進場了，沒有一張卡認出題型（派工線索沒對上）'}
+        if 卡 and os.environ.get('思考迴圈_拒因可見', '1') != '0':
+            r['拒因'] = (str(r.get('拒因') or '') + '；' + '；'.join((f'思考迴圈·{k}：{v}' for k, v in 卡.items()))).lstrip('；')
         return r
     if os.environ.get('思考迴圈_讀回嚴格', '1') != '0' and any((d['判'] != '一致' for d in x['讀回'] if d['讀回題'])):
         r.setdefault('步驟', []).append('［思考迴圈］有一步讀回不是一致，不採用')
@@ -2066,6 +2110,8 @@ def 掛(q, r, 讀回=None):
     表 = 原拼寫表(q)
     群 = _they指向(讀格(q), q) if re.search('\\b(?:they|their)\\b', q, re.I) else None
     步 = ['［思考迴圈］手段目的分析（工具：' + '→'.join(x['工具']) + '）'] + [f'  {照原文(_群說(s, 群, None), 表)}' for s in x['步']]
+    if x.get('來源'):
+        r['思考迴圈來源'] = x['來源']
     if 欄 == '主':
         r.update(欄='主', 路='思考迴圈', 答=v)
         r['步驟'] = list(r.get('步驟') or []) + 步
