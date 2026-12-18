@@ -104,6 +104,8 @@ def 向(句0, 起, 主, 錢=False):
                     return '入'
                 if 分 in ('removed', 'sold', 'eaten', 'used', 'lost', 'broken', 'stolen', 'spilled', 'discarded', 'dropped', 'destroyed', 'spent') or 副 in ('out', 'away', 'off'):
                     return '出'
+                if '吸附·被動移出' in __import__('吸附')._詞典().get((分,), ()):
+                    return '出'
                 return None
     段 = re.split(',?\\s+(?:but|yet)\\s+', pre)[-1]
     import 英文拆接 as _EJ

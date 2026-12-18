@@ -4654,8 +4654,10 @@ class _讀:
             方向 = '失' if Y['字'].lower() in ('borrowed', 'checked') else '得'
             s.記(f"{前[0]['字']} {Y['字']}", f"{方向}（主 ?＝{('處 ' + str(處['字']) if 處 else '帳上唯一持有 ' + str(前[0]['物']) + ' 的')}，量 {前[0]['值']}）", 'L3 〔借還·被動〕')
             return dict(關0, 概念=方向, 槽={'主': s.持者(處) if 處 else None, '物': 前[0]['物'], '量': 前[0]['值']}, 被動無主=處 is None)
-        if Y is not None and (Y['型'] == '概' and any((_是(Y, n) for n in ('吸附·流動', '吸附·得', '吸附·失'))) or ((處 is not None or (_開關('吸附_被動事件字無處') and isinstance(前[0].get('值') if len(前) == 1 else None, str))) and Y['字'].lower() in ('added', 'put', 'poured', 'placed', 'pumped', 'removed', 'taken', 'drained', 'used', 'spent', 'eaten', 'sold'))) and (len(前) == 1) and (前[0]['型'] == '量') and (前[0]['值'] is not None):
-            方向 = 處向 or ('得' if _是(Y, '吸附·得') or Y['字'].lower() in ('added', 'put', 'poured', 'placed', 'pumped') else '失' if _是(Y, '吸附·失') or Y['字'].lower() in ('removed', 'taken', 'drained', 'used', 'spent', 'eaten', 'sold') else None)
+        if Y is not None and (Y['型'] == '概' and any((_是(Y, n) for n in ('吸附·流動', '吸附·得', '吸附·失', '吸附·被動移出'))) or ((處 is not None or (_開關('吸附_被動事件字無處') and isinstance(前[0].get('值') if len(前) == 1 else None, str))) and Y['字'].lower() in ('added', 'put', 'poured', 'placed', 'pumped', 'removed', 'taken', 'drained', 'used', 'spent', 'eaten', 'sold'))) and (len(前) == 1) and (前[0]['型'] == '量') and (前[0]['值'] is not None):
+            方向 = 處向 or ('失' if _是(Y, '吸附·被動移出') else '得' if _是(Y, '吸附·得') or Y['字'].lower() in ('added', 'put', 'poured', 'placed', 'pumped') else '失' if _是(Y, '吸附·失') or Y['字'].lower() in ('removed', 'taken', 'drained', 'used', 'spent', 'eaten', 'sold') else None)
+            if 方向 == '得' and (not 處向) and (前[0].get('較') != '多') and (Y['字'].lower() not in ('added', 'put', 'poured', 'placed', 'pumped')) and (not _是(Y, '吸附·放入')):
+                return s.未讀行(xs, '得類動詞的無施事被動（沒寫誰拿、拿去哪）方向不明')
             if 方向 is None or not _開關('吸附_被動無主事件'):
                 return s.未讀行(xs, '被動事件（are removed／were sold）不是屬性')
             s.記(f"{前[0]['字']} {Y['字']}", f"{方向}（主 ?＝{('處 ' + str(處['字']) if 處 else '帳上唯一持有 ' + str(前[0]['物']) + ' 的')}，量 {前[0]['值']}）", 'L3 被動事件沒寫主詞／來源：誰的帳在解的時候找唯一持有者')

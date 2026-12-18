@@ -18,13 +18,38 @@ def 載():
                 d = json.loads(L)
                 if '殼' in d:
                     殼們.append((d['殼'], d['運算']))
-                for k in ('泛詞', '份詞', '合計詞', '末詞', '起詞', '物同', '量詞', '群數寫法', '量綱殼', '命令詞'):
+                for k in ('泛詞', '份詞', '合計詞', '末詞', '起詞', '物同', '量詞', '群數寫法', '量綱殼', '命令詞', '幾何組合', '問句換說', '多日詞', '時長合計詞', '時長相對詞'):
                     if k in d:
                         詞[k] = d[k]
         殼們.sort(key=lambda x: -len(x[0]))
         _表 = {'殼們': 殼們, **詞}
     return _表
 _虛 = {'are', 'is', 'were', 'was', 'be', 'there', 'in', 'of', 'the', 'a', 'an', 'does', 'do', 'did', 'have', 'has', 'had', 'own', 'owns', 'hold', 'holds', 'keep', 'keeps', 'get', 'gets', 'contain', 'contains', 'with', 'by', 'on', 'at', 'for', 'to', 'that', 'which', 'will', 'would', 'can', 'could', 'they', 'he', 'she', 'his', 'her', 'their', 'its', 'it', 'them', 'all', 'both', 'and', 'much', 'many', 'end', 'up', 'belonging', 'owned', 'held'}
+
+def 問句換說(q: str) -> str:
+    表 = 載()
+    規們 = 表.get('問句換說') or []
+    m = re.search('(?:^|(?<=[.!?])\\s+)([^.!?]*\\?)\\s*$', q)
+    if not 規們 or not m:
+        return q
+    問, 身 = (m.group(1), q[:m.start(1)])
+    多日 = any((re.search('\\b' + re.escape(w) + '\\b', 身, re.I) for w in 表.get('多日詞', [])))
+    import 事實行說話 as S
+    新 = 問
+    for 規 in 規們:
+        if 規.get('守') == '單日' and 多日:
+            continue
+        g = re.search(規['式'], 新)
+        if not g:
+            continue
+        if not g.groupdict():
+            新 = re.sub(規['式'], 規['換'], 新)
+            continue
+        d = {k: v for k, v in g.groupdict().items() if v is not None}
+        if '物' in d:
+            d['物複'] = S.複(d['物'])
+        新 = 新[:g.start()] + 規['換'].format(**d) + 新[g.end():]
+    return q if 新 == 問 else 身 + 新
 
 def 拆殼(問):
     表 = 載()

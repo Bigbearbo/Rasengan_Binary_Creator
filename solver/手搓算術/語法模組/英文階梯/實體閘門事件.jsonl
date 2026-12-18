@@ -371,3 +371,5 @@
 {"日期": "2026-12-18 02:36", "id": "37e9a11ca7", "處": "落地", "多出": ["shed", "labels"], "左": "A took B out on Monday and C more out on Tuesday.", "右": "The shed lost B to A on Monday. The shed lost C labels to A on Tuesday."}
 {"日期": "2026-12-18 04:54", "id": "c50a2239ff", "處": "落地", "多出": ["sleeve"], "左": "In A there are B of paper cups, each holding C cups, and D loose cups beside them.", "右": "A has B. Each sleeve has C paper cups. A also has D loose paper cups."}
 {"日期": "2026-12-18 04:54", "id": "c50a2239ff", "處": "套用", "多出": ["sleeve"], "左": "In A there are B of paper cups, each holding C cups, and D loose cups beside them.", "右": "A has B. Each sleeve has C paper cups. A also has D loose paper cups."}
+{"日期": "2026-12-18 06:59", "id": "2513a192c6", "處": "落地", "多出": ["folders"], "左": "A labeled B in the morning and C in the afternoon.", "右": "A labeled B in the morning. A labeled C folders in the afternoon."}
+{"日期": "2026-12-18 08:04", "id": "1d5309afeb", "處": "落地", "多出": ["marbles"], "左": "A puts B into C, with the same number in each pouch.", "右": "A puts B into C. Each pouch gets the same number of marbles."}

@@ -5,6 +5,10 @@ _行首題號 = re.compile('^\\s*(?:#+\\s*)?(?:(?:Q|Problem|Question)\\s*\\d{1,3
 _答案行 = re.compile('^\\s*(?:\\*\\*)?\\s*(?:Answer|Ans|Final answer|答案|標答|解答|正解)\\s*(?:\\*\\*)?\\s*[:：=]\\s*(?:\\*\\*)?\\s*(.+?)\\s*$', re.I)
 _保留行 = re.compile('^(?:名|當|則|例|反例|拆|句型|意思|除外|訂正)\\s*[:：]|^[A-Z][A-Za-z0-9_]*\\s*=\\s*\\S|^-{3,}$')
 _粗體 = re.compile('[*_`>]{1,3}(?=\\S)|(?<=\\S)[*_`]{1,3}')
+註解頭 = ('#', '//', '＃', '／／')
+
+def 是註解(s):
+    return s.lstrip().startswith(註解頭)
 
 def 整理(文):
     文 = (文 or '').replace('\r', '').replace('\u3000', ' ').replace('\xa0', ' ')
@@ -26,7 +30,7 @@ def 整理(文):
         if _單獨題號.match(s):
             分()
             continue
-        if s.startswith('#') and (not _行首題號.match(s)):
+        if 是註解(s) and (not _行首題號.match(s)):
             出.append(s)
             continue
         s = _粗體.sub('', s).strip()
@@ -51,7 +55,7 @@ def 標準化(文):
         正文, 標 = ([], None)
         for l in 塊.split('\n'):
             l = l.strip()
-            if not l or l.startswith('#') or _保留行.match(l):
+            if not l or 是註解(l) or _保留行.match(l):
                 continue
             m = re.match('^答案:\\s*(.+)$', l)
             if m:

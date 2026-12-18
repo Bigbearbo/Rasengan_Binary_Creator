@@ -15,7 +15,7 @@ def 切題(文):
     文 = 題目格式.整理(文)
     題們 = []
     for 塊 in re.split('\\n\\s*(?:-{3,}\\s*)?\\n|\\n-{3,}\\s*\\n', 文.replace('\r\n', '\n')):
-        行們 = [l.strip() for l in 塊.split('\n') if l.strip() and (not l.strip().startswith('#'))]
+        行們 = [l.strip() for l in 塊.split('\n') if l.strip() and (not 題目格式.是註解(l))]
         if not 行們:
             continue
         答 = None

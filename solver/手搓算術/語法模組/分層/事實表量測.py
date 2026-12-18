@@ -1,0 +1,852 @@
+# -*- coding: utf-8 -*-
+import collections
+import hashlib
+import importlib.util
+import json
+import os
+import pickle
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+_參 = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--語法模組=')), None)
+MOD = Path(_參).resolve() if _參 else HERE.parent
+ROOT = MOD.parents[1]
+快取夾 = Path(os.environ.get('事實表快取夾') or '__internal__/事實表快取')
+版本 = '事實表量測v1'
+NEON題 = Path('__internal__/neon30_題_1218.txt')
+NEON基準 = Path('__internal__/neon30_基準_1218.txt')
+尺表 = {'公開集': '公開集', '隨機開發': '隨機開發', '換說法4': '分層/英文開發換說法4_Gemini輝達_1216.jsonl', '換說法5': '分層/英文開發換說法5_Gemini輝達_1217.jsonl', '換說法7': '分層/英文開發換說法7_Gemini輝達_1217.jsonl', 'GPT30': '分層/使用者GPT30_1217.jsonl', 'GPT30泛化': '分層/使用者GPT30泛化_1217.jsonl', 'neon30': 'neon30'}
+小尺 = ('GPT30', 'GPT30泛化', 'neon30')
+不計環境 = ('MEMSCHED', '鎖版', '實驗小助手批輪', 'PYTHONHASHSEED', 'PYTEST', 'PROMPT', 'TEMP', 'TMP', 'PATH', 'PSMODULEPATH', '事實表快取夾', 'SESSIONNAME', 'LOGONSERVER', 'CLAUDE', 'TERM', '_')
+_錄們: list = []
+_寫過: set = set()
+_裝了 = [False]
+
+def _鉤(事, 參):
+    if 事 in ('os.rename', 'os.replace', 'shutil.copyfile', 'shutil.copy', 'shutil.move'):
+        try:
+            _寫過.add(os.path.abspath(參[1]))
+        except Exception:
+            pass
+        return
+    if 事 != 'open':
+        return
+    try:
+        路, 模式 = (參[0], 參[1])
+        if not isinstance(路, str):
+            return
+        寫 = isinstance(模式, str) and any((c in 模式 for c in 'wax+'))
+        p = os.path.abspath(路)
+        if 寫:
+            _寫過.add(p)
+            return
+        if _錄們 and _算依賴(p):
+            for s in _錄們:
+                s.add(p)
+    except Exception:
+        pass
+
+def _算依賴(p):
+    low = p.replace('\\', '/')
+    if not low.lower().startswith(str(ROOT).replace('\\', '/').lower() + '/'):
+        return False
+    if '/__pycache__/' in low or '/.git/' in low or low.endswith(('.pyc', '.log', '.lock', '.tmp', '/分層/事實表量測.py')):
+        return False
+    return True
+
+def 裝追蹤():
+    if not _裝了[0]:
+        sys.addaudithook(_鉤)
+        _裝了[0] = True
+
+class 區:
+
+    def __init__(self):
+        self.s = set()
+
+    def __enter__(self):
+        _錄們.append(self.s)
+        return self.s
+
+    def __exit__(self, *a):
+        _錄們.remove(self.s)
+
+def 載入的程式檔():
+    out = set()
+    for m in list(sys.modules.values()):
+        f = getattr(m, '__file__', None)
+        if f and f.endswith('.py') and _算依賴(os.path.abspath(f)):
+            out.add(os.path.abspath(f))
+    return out
+_雜湊記: dict = {}
+_blob表: dict = {}
+
+def _鎖版blob(sha):
+    if sha not in _blob表:
+        表 = {}
+        r = subprocess.run(['git', '-c', 'core.quotepath=false', 'ls-tree', '-r', '-z', sha, '--', '專案'], cwd=str(ROOT.parent), capture_output=True, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        for 項 in r.stdout.decode('utf-8', 'replace').split('\x00'):
+            if '\t' in 項:
+                頭, 路 = 項.split('\t', 1)
+                表[路] = 頭.split()[2]
+        _blob表[sha] = 表
+    return _blob表[sha]
+
+def _檔雜湊(p):
+    鎖 = os.environ.get('鎖版跑')
+    if 鎖:
+        磁 = {os.path.abspath(x) for x in os.environ.get('鎖版磁碟', '').split(os.pathsep) if x}
+        b = _鎖版blob(鎖).get('專案/' + _相對(p))
+        if b and os.path.abspath(p) not in 磁:
+            return 'g' + b
+    try:
+        st = os.stat(p)
+    except OSError:
+        return '無'
+    k = (p, st.st_mtime_ns, st.st_size)
+    if k not in _雜湊記:
+        h = hashlib.sha256()
+        with open(p, 'rb') as f:
+            for 塊 in iter(lambda: f.read(1 << 20), b''):
+                h.update(塊)
+        _雜湊記[k] = h.hexdigest()
+    return _雜湊記[k]
+
+def _相對(p):
+    try:
+        return Path(p).resolve().relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return Path(p).as_posix()
+
+def _環境():
+    return sorted(((k, v) for k, v in os.environ.items() if not k.upper().startswith(tuple((x.upper() for x in 不計環境)))))
+_環0 = [None]
+
+def 指紋(檔們, 附=''):
+    if _環0[0] is None:
+        _環0[0] = _環境()
+    h = hashlib.sha256()
+    for p in sorted({_相對(p) for p in 檔們}):
+        h.update(p.encode('utf-8'))
+        h.update(_檔雜湊(str(ROOT / p)).encode())
+    h.update(json.dumps([_環0[0], sys.version, 版本, 附], ensure_ascii=False).encode('utf-8'))
+    return h.hexdigest()[:20]
+
+def 寫過記():
+    try:
+        return set(json.loads((快取夾 / '寫過.json').read_text(encoding='utf-8')))
+    except (OSError, ValueError):
+        return set()
+
+def 存寫過():
+    新 = {_相對(p) for p in _寫過 if _算依賴(p)} | 寫過記()
+    if 新:
+        快取夾.mkdir(parents=True, exist_ok=True)
+        (快取夾 / '寫過.json').write_text(json.dumps(sorted(新), ensure_ascii=False), encoding='utf-8')
+
+def 讀清單(名):
+    try:
+        排 = 寫過記()
+        return {str(ROOT / x) for x in json.loads((快取夾 / f'清單_{名}.json').read_text(encoding='utf-8')) if _算依賴(str(ROOT / x)) and x not in 排}
+    except (OSError, ValueError):
+        return set()
+
+def 存清單(名, 檔們):
+    快取夾.mkdir(parents=True, exist_ok=True)
+    排 = 寫過記() | {_相對(p) for p in _寫過}
+    現 = {_相對(p) for p in 檔們 if os.path.exists(p) and _相對(p) not in 排}
+    舊 = {x for x in json.loads((快取夾 / f'清單_{名}.json').read_text(encoding='utf-8')) if (ROOT / x).exists()} if (快取夾 / f'清單_{名}.json').exists() else set()
+    終 = sorted(現 | 舊)
+    (快取夾 / f'清單_{名}.json').write_text(json.dumps(終, ensure_ascii=False), encoding='utf-8')
+    return {str(ROOT / x) for x in 終}
+
+class 層:
+
+    def __init__(self, 名, 開):
+        self.名, self.開, self.指 = (名, 開, None)
+        self.命中 = self.未中 = 0
+        self.秒 = 0.0
+        self.新 = {}
+        self.舊 = {}
+
+    def 設指紋(self, fp):
+        self.指 = fp
+        p = 快取夾 / f'{self.名}_{fp}.pkl'
+        self.舊 = {}
+        if self.開 and p.exists():
+            try:
+                self.舊 = pickle.loads(p.read_bytes())
+            except Exception:
+                self.舊 = {}
+
+    @staticmethod
+    def 鍵(*x):
+        return hashlib.sha256(json.dumps(x, ensure_ascii=False, default=repr).encode('utf-8')).hexdigest()[:24]
+
+    def 取(self, k):
+        if self.開 and k in self.舊:
+            self.命中 += 1
+            return (True, pickle.loads(self.舊[k]))
+        return (False, None)
+
+    def 放(self, k, v, 秒):
+        self.未中 += 1
+        self.秒 += 秒
+        if not self.開:
+            return
+        try:
+            self.新[k] = pickle.dumps(v)
+        except Exception:
+            pass
+
+    def 存(self, fp, 寫=True):
+        if not (self.開 and 寫 and self.新):
+            return
+        快取夾.mkdir(parents=True, exist_ok=True)
+        合 = dict(self.舊 if fp == self.指 else {})
+        p = 快取夾 / f'{self.名}_{fp}.pkl'
+        if fp != self.指 and p.exists():
+            try:
+                合 = pickle.loads(p.read_bytes())
+            except Exception:
+                合 = {}
+        合.update(self.新)
+        暫 = p.with_suffix('.tmp')
+        暫.write_bytes(pickle.dumps(合))
+        暫.replace(p)
+        舊們 = sorted(快取夾.glob(f'{self.名}_*.pkl'), key=lambda x: x.stat().st_mtime, reverse=True)
+        for x in 舊們[6:]:
+            x.unlink(missing_ok=True)
+_探針 = "\nimport sys, os, json\nsys.path.insert(0, MOD); os.chdir(MOD)\nsys.path.insert(0, HERE)\nimport 事實表量測 as T\nT.裝追蹤()\nwith T.區() as s:\n    __匯入__\n    for q in json.loads(sys.argv[1]):\n        try:\n            __呼叫__\n        except Exception:\n            pass\nT.存寫過()\nprint(json.dumps({'程式': sorted(T.載入的程式檔()), '資料': sorted(s)}))\n"
+_探針式 = {'樹': ('import 三線_造表線 as Z', 'if Z.開(): Z.造表(q, [])'), '路線': ('import 引擎', '引擎.解(q)')}
+
+def 探針清單(名, 題們, 快取):
+    現 = 讀清單(名)
+    記 = 快取夾 / f'探針指紋_{名}.txt'
+    if 快取 and (not (現 and 記.exists() and (記.read_text(encoding='utf-8').strip() == 指紋(現)))):
+        t0 = time.time()
+        現 |= 探針檔(名, 題們)
+        排 = 寫過記()
+        現 = {p for p in 現 if _相對(p) not in 排}
+        快取夾.mkdir(parents=True, exist_ok=True)
+        記.write_text(指紋(現), encoding='utf-8')
+        return (現, round(time.time() - t0, 1))
+    return (現, 0.0)
+
+def 探針檔(名, 題們, 個=12):
+    取 = [t['文'] for t in 題們[::max(1, len(題們) // 個)]][:個]
+    匯入, 呼叫 = _探針式[名]
+    代碼 = f'MOD={str(MOD)!r}\nHERE={str(HERE)!r}\n' + _探針.replace('__匯入__', 匯入).replace('__呼叫__', 呼叫)
+    r = subprocess.run([sys.executable, '-B', '-X', 'utf8', '-c', 代碼, json.dumps(取, ensure_ascii=False)], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=900, env=dict(os.environ, 指揮前置量測='1', 結果沿用='0', 引擎後備秒='0', 事實表量測探針='1'), creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), cwd=str(MOD))
+    try:
+        d = json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        raise RuntimeError('樹相關檔探針失敗：' + (r.stdout + r.stderr)[-300:])
+    return set(d['程式']) | set(d['資料'])
+
+def _載(名, 檔):
+    s = importlib.util.spec_from_file_location(名, MOD / '工具' / 檔)
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+def neon題():
+    題們, 組 = ([], None)
+    行們 = [l.strip() for l in NEON題.read_text(encoding='utf-8-sig').splitlines() if l.strip()]
+    pend = None
+    for l in 行們:
+        if l.lower().startswith('group '):
+            continue
+        if l.lower().startswith('answer:'):
+            if pend is not None:
+                題們.append({'號': f'neon30-{len(題們) + 1:02d}', '文': pend, '標': l.split(':', 1)[1].strip()})
+                pend = None
+            continue
+        pend = l
+    return 題們
+
+def 尺題(短):
+    if 短 == 'neon30':
+        return ('neon30', neon題())
+    名 = 尺表[短]
+    量 = _載('指揮前置量測', '指揮前置量測.py')
+    return (名, 量.尺題(名))
+
+def 讀帳(p):
+    d = {}
+    for l in open(p, encoding='utf-8'):
+        if l.strip():
+            r = json.loads(l)
+            d[r['尺'], r['號']] = r
+    if not any((k[0] == 'neon30' for k in d)) and NEON基準.exists():
+        for l in NEON基準.read_text(encoding='utf-8').splitlines():
+            m = __import__('re').match('^(\\d\\d) (對|錯|拒)\\b', l)
+            if m:
+                d['neon30', f'neon30-{m.group(1)}'] = {'尺': 'neon30', '號': f'neon30-{m.group(1)}', '事實表': {'判': m.group(2), '答': None}}
+    return d
+
+def 對照(舊, 新, 只=None):
+    out = {'對→錯': [], '對→拒': [], '拒→錯': [], '拒→對': [], '其他': [], '新題': 0, '各尺': {}}
+    for k in sorted(新, key=lambda x: (x[0], str(x[1]))):
+        if 只 is not None and k not in 只:
+            continue
+        b = 新[k]['事實表']['判']
+        out['各尺'].setdefault(k[0], collections.Counter())[b] += 1
+        if k not in 舊:
+            out['新題'] += 1
+            continue
+        a = 舊[k]['事實表']['判']
+        if a == b:
+            continue
+        類 = f'{a}→{b}'
+        (out[類] if 類 in out else out['其他']).append(f'{k[1]}' + ('' if 類 in out else f'（{類}）'))
+    return out
+
+def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=(), 前=None, 記=print, 標籤='', 選題=None, 比路線=True):
+    裝追蹤()
+    os.chdir(MOD)
+    sys.path.insert(0, str(MOD))
+    os.environ.update({'結果沿用': '0', '引擎後備秒': '0', '指揮前置量測': '1', '指揮前置_樹讀者': 樹讀者})
+    跑 = _載('跑檔', '跑檔.py')
+    t00 = time.time()
+    秒 = collections.OrderedDict()
+    t1 = time.time()
+    全 = []
+    for 短 in 尺們:
+        名, 題們 = 尺題(短)
+        題們 = 題們[:前] if 前 else 題們
+        全 += [(名, t) for t in 題們 if 選題 is None or (名, t['號']) in 選題]
+    秒['讀題'] = round(time.time() - t1, 1)
+    記(f"讀題 {len(全)} 題，{秒['讀題']} 秒")
+    舊帳 = 讀帳(基準) if 基準 else {}
+    t1 = time.time()
+    _環0[0] = _環境()
+    探題 = [t for _, t in 全 if t]
+    樹檔, 秒['樹探針'] = 探針清單('樹', 探題, 快取)
+    路清單, 秒['路線探針'] = (讀清單('路線'), 0.0)
+    事清單 = 讀清單('事實表')
+    開始雜湊 = {p: _檔雜湊(p) for p in 事清單 | 路清單 | 樹檔 if os.path.exists(p)}
+    L事 = 層('事實表', 快取)
+    L事.設指紋(指紋(事清單))
+    L樹 = 層('樹', 快取)
+    L樹.設指紋(指紋(樹檔))
+    L路 = 層('路線', False)
+    L路.設指紋(指紋(路清單))
+    import 指揮前置 as 指
+    try:
+        import 三線_造表線 as Z
+        原造表 = Z.造表
+
+        def 造表快(題, *a, **kw):
+            k = L樹.鍵(題, repr(a), repr(sorted(kw.items())))
+            中, v = L樹.取(k)
+            if 中:
+                return v
+            t0 = time.time()
+            v = 原造表(題, *a, **kw)
+            L樹.放(k, v, time.time() - t0)
+            return v
+        Z.造表 = 造表快
+    except Exception as e:
+        記(f'樹層沒接上：{type(e).__name__}')
+    事果, 路果 = ({}, {})
+    原事實表答 = 指.事實表答
+
+    def 事實表答快(q):
+        k = L事.鍵(q)
+        中, v = L事.取(k)
+        if 中:
+            指.末路[:] = v['末路']
+            指.末各源[:] = v.get('末各源', [])
+            return v['事']
+        t0 = time.time()
+        r = 原事實表答(q)
+        L事.放(k, {'事': r, '末路': list(指.末路), '末各源': list(指.末各源)}, time.time() - t0)
+        return r
+    指.事實表答 = 事實表答快
+
+    def 階段A(題們):
+        前 = 載入的程式檔()
+        with 區() as s:
+            for 名, t in 題們:
+                r = 指.事實表答(t['文'])
+                事果[名, t['號']] = {'事': r, '末路': list(指.末路)}
+        事讀.update(s)
+        後 = 載入的程式檔()
+        事載.update(後 if not 事載 else 後 - 前)
+
+    def 階段B(題們):
+        if not 比路線:
+            for 名, t in 題們:
+                路果[名, t['號']] = {'欄': None, '答': None}
+            return
+        import 引擎
+        with 區() as s:
+            for 名, t in 題們:
+                k = L路.鍵(t['文'])
+                中, v = L路.取(k)
+                if not 中:
+                    t0 = time.time()
+                    try:
+                        v = 引擎.解(t['文'])
+                    except Exception as e:
+                        v = {'欄': '例外', '拒因': type(e).__name__}
+                    L路.放(k, v, time.time() - t0)
+                路果[名, t['號']] = v
+        路讀.update(s)
+    事讀, 路讀, 事載 = (set(), set(), set())
+    優先 = set(優先題)
+    先 = [(n, t) for n, t in 全 if t['號'] in 優先 or n in {尺表[x] for x in 小尺}]
+    先鍵 = {(n, t['號']) for n, t in 先}
+    後 = [(n, t) for n, t in 全 if (n, t['號']) not in 先鍵]
+
+    def 列們(題們):
+        out = {}
+        for 名, t in 題們:
+            v = 事果[名, t['號']]
+            事, 路, 標 = (v['事'], 路果[名, t['號']], t['標'])
+            if 事['判'] == '答':
+                判 = '答' if 標 is None else '對' if 跑._同(事['答'], 標) else '錯'
+            else:
+                判 = '拒'
+            比 = 指.比對(事, 路)
+            out[名, t['號']] = {'號': t['號'], '尺': 名, '事實表': {'判': 判, '答': None if 事['答'] is None else str(事['答']), '類': 事['類'], '因': 事['因'][:200], '表': 事['表']}, '路線': {'欄': 路.get('欄'), '答': None if 路.get('答') is None else str(路.get('答'))}, '比對': 比, '警告': 比 == '答案不同'}
+        return out
+    初判 = None
+    if 先 and 後:
+        t1 = time.time()
+        階段A(先)
+        階段B(先)
+        秒['初判段'] = round(time.time() - t1, 1)
+        初列 = 列們(先)
+        初判 = {'題數': len(先), '秒': 秒['初判段'], **{k: v for k, v in 對照(舊帳, 初列).items() if k != '各尺'}, '各尺': {k: dict(v) for k, v in 對照(舊帳, 初列)['各尺'].items()}}
+        記(f"初判 {len(先)} 題 {秒['初判段']} 秒：對→錯 {len(初判['對→錯'])}、對→拒 {len(初判['對→拒'])}、拒→對 {len(初判['拒→對'])}")
+    t1 = time.time()
+    階段A(後 if 初判 else 全)
+    秒['事實表段（其餘）'] = round(time.time() - t1, 1)
+    t1 = time.time()
+    階段B(後 if 初判 else 全)
+    秒['路線段（其餘）'] = round(time.time() - t1, 1)
+    全列 = 列們(全)
+    Path(出帳).parent.mkdir(parents=True, exist_ok=True)
+    with open(出帳, 'w', encoding='utf-8') as f:
+        for 名, t in 全:
+            f.write(json.dumps(全列[名, t['號']], ensure_ascii=False) + '\n')
+    路計 = collections.Counter()
+    for 名, t in 全:
+        r = 全列[名, t['號']]['事實表']['判']
+        if r in ('對', '錯', '答'):
+            m = 事果[名, t['號']]['末路']
+            路計[f"{(m[0] if m else '前段')}·{r}"] += 1
+    存寫過()
+    排 = 寫過記()
+    事新清單 = 事清單 | {p for p in 事讀 | 事載 if p not in _寫過 and _相對(p) not in 排}
+    路新清單 = 路清單 | {p for p in 路讀 if p not in _寫過 and _相對(p) not in 排}
+    結束雜湊 = {p: _檔雜湊(p) for p in 開始雜湊}
+    改檔 = sorted((_相對(p) for p in 開始雜湊 if 結束雜湊.get(p) != 開始雜湊[p]))
+    if 改檔:
+        記('量測中改檔：' + '、'.join(改檔[:6]) + '；本輪結果不寫快取')
+    if 快取:
+        事終, 樹終 = (存清單('事實表', 事新清單), 存清單('樹', 樹檔))
+        寫 = not 改檔
+        L事.存(指紋(事終), 寫)
+        L樹.存(指紋(樹終), 寫)
+        if 比路線:
+            路終 = 存清單('路線', 路新清單)
+            L路.存(指紋(路終), 寫)
+    各尺秒 = collections.Counter()
+    報 = {'標籤': 標籤, '時間': time.strftime('%Y-%m-%d %H:%M:%S'), '題數': len(全), '快取': 快取, '總秒': round(time.time() - t00, 1), '分段秒': dict(秒), '快取層': {L.名: {'命中': L.命中, '未中': L.未中, '未中真算秒': round(L.秒, 1), '指紋': L.指, '檔數': len({'事實表': 事清單, '樹': 樹檔, '路線': 路清單}[L.名])} for L in (L事, L樹, L路)}, '路計': dict(路計), '量測中改檔': 改檔, '初判': 初判, '各尺判': {n: dict(collections.Counter((r['事實表']['判'] for (nn, _), r in 全列.items() if nn == n))) for n in dict.fromkeys((n for n, _ in 全))}}
+    if 基準:
+        對 = 對照(舊帳, 全列)
+        報['對照'] = {'基準': str(基準), **{k: 對[k] for k in ('對→錯', '對→拒', '拒→錯', '拒→對', '其他', '新題')}}
+    Path(str(出帳) + '.耗時.json').write_text(json.dumps(報, ensure_ascii=False, indent=1), encoding='utf-8')
+    return 報
+
+def 帳相同(a, b, 嚴=False):
+    A, B = (讀帳(a), 讀帳(b))
+
+    def 鍵(r):
+        if r is None:
+            return None
+        事 = r['事實表']
+        return (事.get('判'), 事.get('答'), 事.get('類'), r.get('路線'), r.get('比對')) if not 嚴 else r
+    return [k for k in sorted(set(A) | set(B), key=str) if 鍵(A.get(k)) != 鍵(B.get(k))]
+
+def main(a):
+    if a[:1] == ['比'] and len(a) == 3:
+        舊, 新 = (讀帳(a[1]), 讀帳(a[2]))
+        c = 對照(舊, 新)
+        for k in ('對→錯', '對→拒', '拒→對', '其他'):
+            print(k, len(c[k]), c[k][:20])
+        print('新題', c['新題'])
+        for 尺, v in c['各尺'].items():
+            print(尺, dict(v))
+        return 1 if c['對→錯'] or c['對→拒'] else 0
+    if a[:1] == ['跑']:
+        kv = {x.split('=', 1)[0]: x.split('=', 1)[1] for x in a if x.startswith('--') and '=' in x}
+        if '--出' not in kv:
+            raise SystemExit('要給 --出=帳.jsonl')
+        尺們 = kv['--尺'].split(',') if '--尺' in kv else list(尺表)
+        選 = None
+        if '--選題檔' in kv:
+            選 = {tuple(x) for x in json.loads(Path(kv['--選題檔']).read_text(encoding='utf-8'))}
+        報 = 量(尺們, kv['--出'], kv.get('--基準'), '--不快取' not in a, kv.get('--樹讀者', '全部'), [x for x in kv.get('--受影響題', '').split(',') if x], int(kv['--前']) if '--前' in kv else None, 標籤=kv.get('--標籤', ''), 選題=選, 比路線='--不比路線' not in a)
+        print(json.dumps({k: v for k, v in 報.items() if k not in ('初判',)}, ensure_ascii=False, indent=1))
+        return 1 if 有退步(報.get('對照')) else 0
+    return 流水線(a)
+
+def 有退步(c):
+    return bool(c and (c['對→錯'] or c['對→拒'] or c['拒→錯']))
+正分層 = Path('__internal__/分層')
+倉 = Path('__internal__/Agent共用')
+團隊系統 = Path('__internal__/團隊系統')
+工具檔 = 正分層 / '事實表量測.py'
+佇列檔 = 正分層 / '實驗小助手_事實表待批.jsonl'
+回條檔 = 正分層 / '實驗小助手_事實表回條.jsonl'
+狀態檔 = 正分層 / '實驗小助手_事實表狀態.json'
+白板回條 = Path('__internal__/實驗小助手_事實表回條.md')
+帳夾 = Path('__internal__/事實表帳')
+單程序MB = 900
+CNW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+
+def _記(*x):
+    print(time.strftime('%m-%d %H:%M'), *x, flush=True)
+
+def _git(*a):
+    r = subprocess.run(['git', '-c', 'core.quotepath=false', *a], cwd=str(倉), capture_output=True, creationflags=CNW)
+    return r.stdout.decode('utf-8', 'replace').strip() if r.returncode == 0 else ''
+
+def 讀狀態():
+    try:
+        return json.loads(狀態檔.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+def 存狀態(d):
+    暫 = 狀態檔.with_suffix('.tmp')
+    暫.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding='utf-8')
+    暫.replace(狀態檔)
+
+def _活著(pid):
+    import ctypes
+    k = ctypes.WinDLL('kernel32', use_last_error=True)
+    k.OpenProcess.restype = ctypes.c_void_p
+    h = k.OpenProcess(4096, False, int(pid))
+    if not h:
+        return ctypes.get_last_error() == 5
+    try:
+        code = ctypes.c_ulong()
+        k.GetExitCodeProcess(ctypes.c_void_p(h), ctypes.byref(code))
+        return code.value == 259
+    finally:
+        k.CloseHandle(ctypes.c_void_p(h))
+
+def 推播(說, 鍵):
+    try:
+        r = subprocess.run([sys.executable, '-X', 'utf8', str(團隊系統 / '提醒.py'), '加', '--給', 'Claude', '--何時', time.strftime('%m-%d %H:%M'), '--說', 說[:900], '--急', '急', '--合併鍵', 鍵, '--開單人', '實驗小助手事實表量測'], capture_output=True, text=True, errors='replace', timeout=60, creationflags=CNW)
+        return (r.stdout or r.stderr or '').strip()[:200]
+    except Exception as e:
+        return f'推播失敗：{e}'
+
+def _加行(檔, d):
+    with open(檔, 'a', encoding='utf-8') as f:
+        f.write(json.dumps(d, ensure_ascii=False) + '\n')
+
+def _讀行們(檔):
+    try:
+        return [json.loads(l) for l in Path(檔).read_text(encoding='utf-8').splitlines() if l.strip()]
+    except (OSError, ValueError):
+        return []
+
+def 寫回條(r):
+    r = {'時間': time.strftime('%Y-%m-%d %H:%M:%S'), **r}
+    _加行(回條檔, r)
+    st = 讀狀態()
+    行 = ['# 實驗小助手 事實表路回條（自動寫；線長讀這份就好）', '']
+    if st.get('最後全尺通過版'):
+        行 += [f"**最後全尺通過版：`{st['最後全尺通過版'][:9]}`**（{st.get('通過時間', '')}；帳 {st.get('通過帳', '')}；各尺判 {st.get('通過各尺', '')}）", 'Space／GitHub 發布只用這個版。這之後的提交沒量過或未過，不發布。', '']
+    else:
+        行 += ['**最後全尺通過版：（尚未設起點）**', '']
+    if st.get('未過'):
+        行 += ['## 未過（要修；修好提交後守候會自動重量，也可 `實驗小助手.py 事實表 放行 <版>`）']
+        for sha, u in st['未過'].items():
+            行.append(f"- `{sha[:9]}` {u.get('時間', '')}：對→錯 {u.get('對→錯數')}、對→拒 {u.get('對→拒數')}、拒→錯 {u.get('拒→錯數')}；元凶：{u.get('元凶說', '（未二分）')}；例：{'、'.join(u.get('例', [])[:6])}")
+        行.append('')
+    行 += ['## 最近回條（新→舊）']
+    for x in reversed(_讀行們(回條檔)[-12:]):
+        行.append(f"- {x['時間']} {x.get('類', '')} {x.get('標籤', '')} 版 {str(x.get('版', ''))[:9]}｜{x.get('結論', '')}｜對→錯 {len(x.get('對→錯', []))}／對→拒 {len(x.get('對→拒', []))}／拒→錯 {len(x.get('拒→錯', []))}／拒→對 {x.get('拒→對數', 0)}｜{x.get('秒', '')} 秒｜{x.get('各尺判', '')}")
+    白板回條.write_text('\n'.join(行) + '\n', encoding='utf-8')
+
+def _各尺簡(報):
+    return '／'.join((f"{k.split('/')[-1][:8]} {v.get('對', 0)}" for k, v in (報.get('各尺判') or {}).items()))
+
+def 登記(基準帳, 出帳, 標籤, 受影響題=(), 版='磁碟', 樹讀者='全部', 比路線=False):
+    工 = {'類': '登記', 'id': f'{標籤}-{int(time.time())}', '時間': time.strftime('%Y-%m-%d %H:%M:%S'), '標籤': 標籤, '基準帳': 基準帳, '出帳': 出帳, '受影響題': list(受影響題), '版': 版, '樹讀者': 樹讀者, '比路線': 比路線}
+    _加行(佇列檔, 工)
+    return 工['id']
+
+def 待辦登記():
+    行 = _讀行們(佇列檔)
+    完 = {x['id'] for x in 行 if x.get('類') == '完成'}
+    return [x for x in 行 if x.get('類') == '登記' and x['id'] not in 完]
+
+def _命令(版, 參):
+    相 = '分層/事實表量測.py'
+    if not 版 or 版 == '磁碟':
+        return [sys.executable, '-B', '-X', 'utf8', str(工具檔), '跑', *參]
+    return [sys.executable, '-B', '-X', 'utf8', str(團隊系統 / '鎖版跑.py'), f'--版={版}', f'--磁碟={相}', 相, '跑', *參]
+
+def 量版(版, 出, 基準, 標籤, 選題=None, 比路線=True, 樹讀者='全部', 受影響題=(), 逾時=4 * 3600):
+    帳夾.mkdir(parents=True, exist_ok=True)
+    參 = [f'--出={出}', f'--標籤={標籤}', f'--樹讀者={樹讀者}']
+    if 基準:
+        參.append(f'--基準={基準}')
+    if 受影響題:
+        參.append('--受影響題=' + ','.join(受影響題))
+    if not 比路線:
+        參.append('--不比路線')
+    if 選題 is not None:
+        sf = Path(str(出) + '.選題.json')
+        sf.write_text(json.dumps(sorted(選題), ensure_ascii=False), encoding='utf-8')
+        參.append(f'--選題檔={sf}')
+    Path(str(出) + '.耗時.json').unlink(missing_ok=True)
+    log = open(str(出) + '.log', 'w', encoding='utf-8')
+    try:
+        subprocess.run(_命令(版, 參), cwd=str(正分層.parent), stdout=log, stderr=subprocess.STDOUT, timeout=逾時, creationflags=CNW, env=dict(os.environ, PYTHONHASHSEED='0'))
+    except subprocess.TimeoutExpired:
+        return None
+    finally:
+        log.close()
+    try:
+        return json.loads(Path(str(出) + '.耗時.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+
+def _壞題們(對):
+    return [('對→錯', 對['對→錯']), ('對→拒', 對['對→拒']), ('拒→錯', 對['拒→錯'])]
+
+def _全壞號(對):
+    return {x for _, 清 in _壞題們(對) for x in 清}
+
+def 相關提交(基, 頭):
+    清 = set()
+    for n in ('事實表', '樹'):
+        f = 快取夾 / f'清單_{n}.json'
+        if f.exists():
+            清 |= {'專案/' + x for x in json.loads(f.read_text(encoding='utf-8')) if _算依賴(str(ROOT / x))}
+    out = _git('log', '--reverse', '--format=@@%H', '--name-only', f'{基}..{頭}', '--', '專案')
+    cs, cur = ([], None)
+    for l in out.splitlines():
+        if l.startswith('@@'):
+            cur = l[2:]
+            cs.append([cur, False])
+        elif cur and l.strip() in 清:
+            cs[-1][1] = True
+    return [c for c, 相 in cs if 相]
+
+def 二分提交(基準帳, 良版, 壞版, 壞題, 標籤, 記=_記):
+    cs = 相關提交(良版, 壞版)
+    if not cs or cs[-1] != 壞版:
+        cs.append(壞版)
+    不確定 = [False]
+    基 = 讀帳(基準帳)
+
+    def 判壞(sha, qs):
+        出 = 帳夾 / f'二分_{標籤}_{sha[:8]}_{len(qs)}_{abs(hash(tuple(sorted(qs)))) % 10 ** 6}.jsonl'
+        報 = 量版(sha, 出, 基準帳, f'{標籤}二分', 選題=set(qs), 比路線=False, 逾時=3600)
+        if 報 is None or '對照' not in 報:
+            不確定[0] = True
+            return set()
+        壞 = _全壞號(報['對照'])
+        return {q for q in qs if q[1] in 壞}
+    out = {}
+
+    def 找(qs, lo, hi):
+        if not qs:
+            return
+        if hi - lo == 1:
+            for q in qs:
+                out[q] = cs[hi]
+            return
+        mid = (lo + hi) // 2
+        壞 = 判壞(cs[mid], qs)
+        記(f'二分 {cs[mid][:8]}：{len(壞)}／{len(qs)} 題已壞')
+        找([q for q in qs if q in 壞], lo, mid)
+        找([q for q in qs if q not in 壞], mid, hi)
+    找(sorted(壞題), -1, len(cs) - 1)
+    return (out, 不確定[0], cs)
+
+def _作者說(sha):
+    return _git('log', '-1', '--format=%h %an：%s', sha)[:100]
+
+def 做全尺(類, 版, 基準帳, 出, 標籤, 受影響題=(), 樹讀者='全部', 記=_記, 比路線=False):
+    t0 = time.time()
+    報 = 量版(版, 出, 基準帳, 標籤, 受影響題=受影響題, 樹讀者=樹讀者, 比路線=比路線)
+    回 = {'類': 類, '標籤': 標籤, '版': 版, '基準帳': 基準帳, '出帳': str(出)}
+    if 報 is None:
+        回.update(結論='沒量成（子程序失敗或逾時；看 ' + str(出) + '.log）', 秒=round(time.time() - t0))
+        寫回條(回)
+        推播(f'事實表量測 {類} {標籤} 沒量成，看 {出}.log', f'事實表沒量成{標籤}')
+        return (回, None)
+    對 = 報['對照']
+    回.update({'各尺判': _各尺簡(報), '秒': 報['總秒'], '分段秒': 報['分段秒'], '快取層': 報['快取層'], **{k: 對[k] for k in ('對→錯', '對→拒', '拒→錯')}, '拒→對數': len(對['拒→對']), '其他變動': 對['其他'][:10], '量測中改檔': 報['量測中改檔']})
+    st = 讀狀態()
+    if 有退步(對):
+        新 = 讀帳(出)
+        壞題 = {k for k, r in 新.items() if k[1] in _全壞號(對)}
+        元, 不確定, cs = ({}, False, [])
+        if 類 == 'HEAD' and st.get('最後全尺通過版') and (版 != st['最後全尺通過版']):
+            try:
+                元, 不確定, cs = 二分提交(基準帳, st['最後全尺通過版'], 版, 壞題, 標籤, 記)
+            except Exception as e:
+                記(f'二分出錯 {type(e).__name__}: {e}')
+        說 = '；'.join((f"{c[:8]}（{_作者說(c)}）→ {', '.join(sorted((q[1] for q, cc in 元.items() if cc == c)))}" for c in dict.fromkeys(元.values()))) or '（沒二分／沒找到）'
+        回.update(結論='未過', 元凶=說, 二分不確定=不確定)
+        if 類 == 'HEAD':
+            st.setdefault('未過', {})[版] = {'時間': time.strftime('%m-%d %H:%M'), '對→錯數': len(對['對→錯']), '對→拒數': len(對['對→拒']), '拒→錯數': len(對['拒→錯']), '元凶說': 說, '例': (對['對→錯'] + 對['對→拒'] + 對['拒→錯'])[:8]}
+        st['最後量過版'] = 版 if 類 == 'HEAD' else st.get('最後量過版')
+        存狀態(st)
+        推播(f"事實表路全尺未過 {標籤} 版 {str(版)[:9]}：對→錯 {len(對['對→錯'])}、對→拒 {len(對['對→拒'])}、拒→錯 {len(對['拒→錯'])}；元凶 {說[:300]}；題 {'、'.join((對['對→錯'] + 對['對→拒'] + 對['拒→錯'])[:6])}。看 白板\\實驗小助手_事實表回條.md", f'事實表未過{標籤}')
+    else:
+        回.update(結論='過')
+        if 類 == 'HEAD':
+            st['最後全尺通過版'], st['通過帳'], st['通過時間'] = (版, str(出), time.strftime('%m-%d %H:%M'))
+            st['通過各尺'] = _各尺簡(報)
+            st['最後量過版'] = 版
+            st.get('未過', {}).pop(版, None)
+            存狀態(st)
+    寫回條(回)
+    return (回, 報)
+
+def 工作(類, 參數):
+    st = 讀狀態()
+    st['跑中'] = {'pid': os.getpid(), '類': 類, '參': 參數, '開始': time.strftime('%m-%d %H:%M')}
+    存狀態(st)
+    try:
+        if 類 == '登記':
+            x = next((y for y in 待辦登記() if y['id'] == 參數), None)
+            if x:
+                做全尺('登記', None if x['版'] == '磁碟' else x['版'], x['基準帳'], x['出帳'], x['標籤'], x['受影響題'], x['樹讀者'], 比路線=bool(x.get('比路線')))
+                _加行(佇列檔, {'類': '完成', 'id': 參數, '時間': time.strftime('%Y-%m-%d %H:%M:%S')})
+        elif 類 == 'HEAD':
+            st = 讀狀態()
+            出 = 帳夾 / f'head_{參數[:8]}.jsonl'
+            做全尺('HEAD', 參數, st.get('通過帳'), 出, 'HEAD' + 參數[:7])
+    except Exception as e:
+        import traceback
+        寫回條({'類': 類, '版': 參數, '結論': f'工作例外 {type(e).__name__}: {e}'})
+        _記(traceback.format_exc()[-1500:])
+        if 類 == '登記':
+            _加行(佇列檔, {'類': '完成', 'id': 參數, '時間': time.strftime('%Y-%m-%d %H:%M:%S'), '例外': str(e)[:200]})
+    finally:
+        st = 讀狀態()
+        st.pop('跑中', None)
+        存狀態(st)
+    return 0
+
+def tick(記=_記):
+    st = 讀狀態()
+    if st.get('跑中') and _活著(st['跑中']['pid']):
+        return '事實表工作在跑'
+    if st.get('跑中'):
+        st.pop('跑中')
+        存狀態(st)
+    待 = 待辦登記()
+    起 = None
+    if 待:
+        起 = ('登記', 待[0]['id'])
+    else:
+        頭 = _git('rev-parse', 'HEAD')
+        基 = st.get('最後全尺通過版')
+        if not 頭 or not 基 or 頭 == st.get('最後看過HEAD') or (頭 == st.get('最後量過版')) or (頭 in st.get('未過', {})):
+            return '事實表：沒事'
+        cs = 相關提交(基, 頭)
+        if not cs:
+            st['最後看過HEAD'] = 頭
+            存狀態(st)
+            return '事實表：HEAD 之後沒有碰事實表路檔的提交'
+        起 = ('HEAD', 頭)
+    try:
+        sys.path.insert(0, str(團隊系統))
+        import 記憶體排程 as M
+        av = M.avail_mb()
+        if av < M.直跑下限MB + 單程序MB:
+            return f'事實表：要開 {起[0]} 但可用記憶體 {av:.0f} MB 不夠（要 ≥{M.直跑下限MB + 單程序MB}），下輪再看'
+    except Exception:
+        pass
+    log = open(正分層 / '實驗小助手_事實表.log', 'a', encoding='utf-8')
+    子 = subprocess.Popen([sys.executable, '-B', '-X', 'utf8', str(工具檔), '工作', 起[0], 起[1]], cwd=str(正分層.parent), stdout=log, stderr=subprocess.STDOUT, creationflags=CNW | 512)
+    st = 讀狀態()
+    st['跑中'] = {'pid': 子.pid, '類': 起[0], '參': 起[1], '開始': time.strftime('%m-%d %H:%M')}
+    if 起[0] == 'HEAD':
+        st['最後看過HEAD'] = 起[1]
+    存狀態(st)
+    return f'事實表：開了 {起[0]} {str(起[1])[:12]}（pid {子.pid}）'
+
+def 抽樣選題(基準帳, 受影響題, n=200, 種子=None):
+    import random
+    基 = 讀帳(基準帳)
+    種子 = 種子 if 種子 is not None else int(time.time())
+    小標籤 = {尺表[x] for x in 小尺}
+    影 = set(受影響題)
+    必 = {k for k in 基 if k[0] in 小標籤 or k[1] in 影}
+    對題 = sorted((k for k, r in 基.items() if r['事實表']['判'] == '對' and k not in 必))
+    抽 = random.Random(種子).sample(對題, min(n, len(對題)))
+    return (必 | set(抽), 種子, len(必), len(抽))
+
+def 抽樣快驗(基準帳, 受影響題=(), n=200, 種子=None, 標籤='抽樣', 樹讀者='全部', 記=_記):
+    選, 種子, 必數, 抽數 = 抽樣選題(基準帳, 受影響題, n, 種子)
+    出 = 帳夾 / f"抽樣_{標籤}_{time.strftime('%m%d_%H%M%S')}.jsonl"
+    記(f'抽樣快驗：受影響＋小尺 {必數} 題、上一版答對隨機抽 {抽數} 題（種子 {種子}），共 {len(選)} 題；量磁碟現況（不比舊路線）')
+    報 = 量版('磁碟', 出, 基準帳, 標籤, 選題=選, 比路線=False, 樹讀者=樹讀者, 逾時=3600)
+    if 報 is None:
+        記('沒量成，看 ' + str(出) + '.log')
+        return 2
+    對 = 報['對照']
+    記(f"{報['總秒']} 秒｜對→錯 {len(對['對→錯'])} {對['對→錯'][:8]}｜對→拒 {len(對['對→拒'])} {對['對→拒'][:8]}｜拒→錯 {len(對['拒→錯'])}｜拒→對 {len(對['拒→對'])}｜快取 {json.dumps({k: v['命中'] for k, v in 報['快取層'].items()}, ensure_ascii=False)}｜量測中改檔 {報['量測中改檔'] or '無'}")
+    _加行(回條檔, {'時間': time.strftime('%Y-%m-%d %H:%M:%S'), '類': '抽樣', '標籤': 標籤, '種子': 種子, '題數': len(選), '秒': 報['總秒'], '對→錯': 對['對→錯'], '對→拒': 對['對→拒'], '拒→錯': 對['拒→錯'], '拒→對數': len(對['拒→對']), '結論': '有退步' if 有退步(對) else '抽樣過（不代表全尺過）', '出帳': str(出)})
+    return 1 if 有退步(對) else 0
+
+def 流水線(a):
+    kv = {x.split('=', 1)[0]: x.split('=', 1)[1] for x in a if x.startswith('--') and '=' in x}
+    指 = a[0] if a else ''
+    if 指 == '工作' and len(a) >= 3:
+        return 工作(a[1], a[2])
+    if 指 == '登記':
+        i = 登記(kv['--基準帳'], kv.get('--出', str(帳夾 / f"{kv['--標籤']}帳.jsonl")), kv['--標籤'], [x for x in kv.get('--受影響題', '').split(',') if x], kv.get('--版', '磁碟'), kv.get('--樹讀者', '全部'), '--比路線' in a)
+        print('已登記', i, '（守候下一輪會開；急用 `事實表 盯一次`）')
+        return 0
+    if 指 == '抽樣':
+        return 抽樣快驗(kv['--基準帳'], [x for x in kv.get('--受影響題', '').split(',') if x], int(kv.get('--n', 200)), int(kv['--種子']) if '--種子' in kv else None, kv.get('--標籤', '抽樣'), kv.get('--樹讀者', '全部'))
+    if 指 == '盯一次':
+        print(tick())
+        return 0
+    if 指 == '起點':
+        sha = _git('rev-parse', kv['--版'])
+        st = 讀狀態()
+        st.update(最後全尺通過版=sha, 通過帳=kv['--帳'], 通過時間=time.strftime('%m-%d %H:%M'), 最後量過版=sha, 通過各尺=kv.get('--說', '起點（人設）'))
+        存狀態(st)
+        寫回條({'類': '起點', '版': sha, '結論': '設起點', '標籤': '起點'})
+        print('起點', sha)
+        return 0
+    if 指 == '放行' and len(a) >= 2:
+        sha = _git('rev-parse', a[1])
+        st = 讀狀態()
+        帳 = 帳夾 / f'head_{sha[:8]}.jsonl'
+        st.update(最後全尺通過版=sha, 通過帳=str(帳) if 帳.exists() else st.get('通過帳'), 通過時間=time.strftime('%m-%d %H:%M'), 最後量過版=sha, 通過各尺='人工放行')
+        st.get('未過', {}).pop(sha, None)
+        存狀態(st)
+        寫回條({'類': '放行', '版': sha, '結論': '人工放行', '標籤': '放行'})
+        print('放行', sha)
+        return 0
+    if 指 == '狀態':
+        print(json.dumps(讀狀態(), ensure_ascii=False, indent=1))
+        print('待辦登記', [x['id'] for x in 待辦登記()])
+        return 0
+    print(__doc__)
+    return 0
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv[1:]))

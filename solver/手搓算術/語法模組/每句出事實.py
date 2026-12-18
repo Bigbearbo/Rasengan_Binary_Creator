@@ -797,6 +797,31 @@ def _分值(f):
 _被得 = '(?:added|poured in|put in|placed in|brought in|delivered|returned|donated|stocked|filled in)'
 _被失 = '(?:taken away|taken out|picked up|removed|poured out|drained|sold|used|eaten|lost|taken|given away|borrowed|lent out|thrown away|spilled|drunk)'
 
+def _分數被動失(讀, 句: int, s: str):
+    m = re.match('^(?:(?:Then|Later|Next|Finally|After that),? |(?:In|On|During) the (?:morning|afternoon|evening|night|first day|second day),? )?(?P<f>(?i:' + _分片.replace('(?P<f>', '(?:') + ')) of (?:the|its|his|her|their) (?:(?:original|remaining|leftover) )?(?P<o>(?:[a-z-]+ ){0,2}?[a-z]+) (?:are|were|is|was|got|have been|had been) (?:then |later |also )?(?:' + _被失 + '|poured(?= (?:into|out)))(?: (?:in|on|at|during|into|to|from|for|by) (?:the |a |an |another )?[a-z ]+?)?\\s*[.!]?$', s)
+    if not m:
+        return False
+    物 = 讀.物名(m['o'])
+    if m['o'] in ('amount', 'total', 'stock') or not any((o == 物 for _, o in 讀.見)):
+        物 = 讀.物最近
+    主們 = sorted({a for a, o in 讀.見 if o == 物}) if 物 else []
+    if len(主們) != 1:
+        return '【漏讀】分數被動事件沒寫是誰的帳，帳主或物定不了'
+    f = _分值(m['f'])
+    if not 0 < f < 1:
+        return '【漏讀】分數不在 0～1'
+    主 = 主們[0]
+    讀.t += 1
+    ID = f'S{句}.{len(讀.簿.事實) + 1}'
+    讀.簿.事實.append(('取分', ID, 讀.t, 讀.簿.人號(主), '外', 讀.簿.物號(物), _百分式(讀, m['f']) or f))
+    讀.簿.行角色[ID] = f'角色=分數被動失 句{句}'
+    for x in _數們(s):
+        if not m.start('f') <= x[0] < m.end('f'):
+            return '【漏讀】分數句裡還有別的數'
+        讀.簿.數格[句, x[0]] = {'格': f'取分@t{讀.t}', '值': x[2], '文': x[3], '主': 主, '物': 物, '角色': '分子'}
+    讀.物最近 = 物
+    return None
+
 def _敘(讀: _讀者, 句: int, s: str) -> str | None:
     s = re.sub('^((?:[A-Z][a-z]+|He|She|They|The [a-z]+) (?:has|had|have|owns|owned|got|bought) \\$?\\d+(?:\\.\\d+)? (?:[a-z-]+ )?[a-z]+) to [a-z]+(?: (?:away|out|off|up))?(?=\\s*[.!]?$)', '\\1', s)
     mpur = re.match('^((?:[A-Z][a-z]+|He|She|They|(?:The|A|An) [a-z]+) (?:made|baked|cooked|prepared|bought|picked|got) \\$?\\d+(?:\\.\\d+)? (?:[a-z-]+ )?([a-z]+)) to ([a-z]+)(?: (?:during|for|at|before|in) (?:the )?[a-z]+)?\\s*[.!]?$', s)
@@ -826,7 +851,15 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
     mc = re.match('^(?:A|An|Each|One|Every) (?:[a-z-]+ )?(?P<c>[a-z]+) (?:holds|contains|can hold|can fit|fits|carries|can carry|has room for|seats|can seat) \\$?\\d+(?:\\.\\d+)? [a-z]+(?: [a-z]+)?\\s*[.!]?$', s)
     if mc and re.search('\\b' + re.escape(mc['c']) + 'e?s\\b', getattr(讀, '原文', '') or ''):
         return '【讓位】每個容器的容量（A crate holds 24 bottles）交句讀者卡'
-    m1 = re.match('^(?:If )?(?P<q>\\d+(?:\\.\\d+)?(?:%| percent)?|' + _分片.replace('(?P<f>', '(?:') + ') of (?:the|them|these|those)(?: (?P<o>[a-z]+))? (?:are|is|were|was) (?P<a>[a-z]+)\\s*[.!]?$', s)
+    m1 = re.match('^(?:If )?(?P<q>\\d+(?:\\.\\d+)?(?:%| percent)?|(?i:' + _分片.replace('(?P<f>', '(?:') + ')) of (?:the|them|these|those)(?: (?P<o>[a-z]+))? (?:are|is|were|was) (?P<a>[a-z]+)(?: (?P<o2>[a-z]+))?\\s*[.!]?$', s)
+    if m1 and (not re.match('\\d', m1['q'])) and re.fullmatch(_被失 + '|poured', m1['a']):
+        m1 = None
+    if m1 and m1['o2']:
+        if m1['o'] and _幹(m1['o2']) == _幹(m1['o']):
+            s = s[:m1.start('a')] + m1['a'] + s[m1.end('o2'):]
+            m1 = re.match('^(?:If )?(?P<q>\\d+(?:\\.\\d+)?(?:%| percent)?|(?i:' + _分片.replace('(?P<f>', '(?:') + ')) of (?:the|them|these|those)(?: (?P<o>[a-z]+))? (?:are|is|were|was) (?P<a>[a-z]+)\\s*[.!]?$', s)
+        else:
+            m1 = None
     if m1 and (not re.search('\\b(?:rest|remaining|others|remainder)\\b', s)) and (not any((f[0] in ('取分', '移轉', '取走') for f in 讀.簿.事實))):
         s = s.rstrip('.!') + f" and the rest are not{m1['a']}."
         讀.隱補 = True
@@ -902,6 +935,9 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
                     頭 = _幹(mp['o'])
                 q = mp['q'].lower()
                 有數 = bool(re.match('\\d', q))
+                if not 有數 and 數序 and (str(數序[0][3]).lower() == re.split('[ -]', q)[0]):
+                    y = 數序.pop(0)
+                    讀.簿.數格[句, y[0]] = {'格': f'比較@t{讀.t}', '值': y[2], '文': y[3], '主': '', '物': _幹(mp['a'].lower()), '角色': '分子'}
                 x = 數序.pop(0) if 有數 and 數序 else None
                 if 有數 and (x is None or x[2] != F(re.match('[\\d.]+', q).group(0))):
                     return '【漏讀】分類句的數對不上'
@@ -979,6 +1015,9 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
             else:
                 讀.移轉(句, x, 主們[0], '外', 物, '給出')
         return None
+    r = _分數被動失(讀, 句, s)
+    if r is not False:
+        return r
     s分 = _分歸主(讀, s)
     if s分 is None:
         return '【漏讀】分數取走沒寫帳主，帳主或物定不了'

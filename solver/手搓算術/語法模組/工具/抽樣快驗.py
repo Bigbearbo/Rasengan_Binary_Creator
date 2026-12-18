@@ -40,6 +40,9 @@ def main(a):
     抽 = random.Random(種子).sample(對題, min(int(取('--抽', 200)), len(對題)))
     gpt = sorted((k for k in 題 if k[0] in GPT30))
     受 = [x for x in (取('--號', '') or '').split(',') if x]
+    if '--號' not in a:
+        受影響題 = _載('受影響題', '受影響題.py')
+        受 = 受影響題.算(題, [a[i + 1] for i, x in enumerate(a) if x == '--樣' and i + 1 < len(a)])
     受鍵 = [k for k in 題 if k[1] in 受]
 
     def 判(k):
@@ -53,6 +56,8 @@ def main(a):
     for k in 受鍵:
         j, 答, 因 = 判(k)
         print(f"  受影響 {k[1]}（{k[0]}）：{基.get(k, {}).get('判', '?')} → {j} {(答 if 答 is not None else 因)}")
+        if 基.get(k, {}).get('判') == '對' and j != '對' or j == '錯':
+            壞.append((k, 基.get(k, {}).get('判'), j, 答, 因))
     計 = {'對': 0, '錯': 0, '拒': 0}
     for k in 抽 + gpt:
         j, 答, 因 = 判(k)

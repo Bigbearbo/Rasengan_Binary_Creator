@@ -2103,7 +2103,7 @@ def 記憶體夠():
 
 def _碼指紋():
     out = []
-    for p in (Path(__file__).resolve(), Path(Q.__file__).resolve()):
+    for p in (Path(__file__).resolve(), Path(Q.__file__).resolve(), Path(__file__).resolve().with_name('事實表量測.py')):
         try:
             st = p.stat()
             out.append((str(p), st.st_mtime_ns, st.st_size))
@@ -2143,6 +2143,13 @@ def 乾跑(舊=None, 張數=3, 等分=60, 段上限=6):
     return len(段們)
 
 def 守候一次(張數=3, 等分=60, 舊=None, 失敗=None):
+    try:
+        import 事實表量測 as _事
+        _說 = _事.tick(_記)
+        if '沒事' not in _說:
+            _記(_說)
+    except Exception as e:
+        _記(f'事實表量測 tick 例外 {type(e).__name__}: {str(e)[:120]}')
     舊 = 舊 or 上批終點()
     if not 舊:
         _記('沒有上一批終點（實驗小助手紀錄.jsonl 空），要給 --舊=')
@@ -2428,6 +2435,9 @@ if __name__ == '__main__':
         Q.排程('實驗小助手', f'批{a[1]} 補英文新端', 700, 10)
         print(_補英文新端(待補))
         sys.exit(0)
+    if a[:1] == ['事實表']:
+        import 事實表量測 as _事
+        sys.exit(_事.main(a[1:]))
     if a[:1] == ['量速度']:
         Q.排程('實驗小助手', '實驗小助手 量速度', 700, 5)
         print(速度說(量速度(kv.get('--版', 'HEAD'))))

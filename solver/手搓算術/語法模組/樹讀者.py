@@ -181,6 +181,62 @@ def 問詞沒對上(q, 表) -> str:
                 return f'問句「{m.group(0)} {m2.group(1)}」的 {m.group(2)} 題身沒有（題身只有別的子類）'
     return ''
 
+def 問事件沒出現(q) -> str:
+    import 每句出事實 as M
+    import 吸附 as A
+    import 概念詞 as K
+    from 英文讀解_實現性 import _語形
+    句們 = M._句們(q)
+    if len(句們) < 2:
+        return ''
+    問, 身 = (句們[-1], ' '.join(句們[:-1]))
+    m = re.search("(?i)\\bhow (?:many|much)\\b[^?]*?\\b(?:did|does|do)\\s+(?:(?:the|a|an|his|her|their|its|each|every)\\s+)?((?:[A-Za-z'.]+\\s+){1,3})", 問)
+    if not m:
+        return ''
+    後 = re.findall('[A-Za-z]+', 問[m.start(1):])
+    動原 = _語形()[0]
+    動 = next((w for w in 後[1:4] if w.islower() and w in 動原), None)
+    if not 動:
+        return ''
+    典 = A._詞典()
+    問概 = {n for n in 典.get((動,), []) if n.startswith('吸附·')}
+    if not 問概 or '吸附·持有' in 問概:
+        return ''
+    形們 = {w.lower() for w in K.詞形(動)} | {動}
+    身詞 = [w.lower() for w in re.findall('[A-Za-z]+', 身)]
+    if any((w in 形們 for w in 身詞)):
+        return ''
+    身概 = {n for i in range(len(身詞)) for k in (1, 2) for n in 典.get(tuple(身詞[i:i + k]), []) if len(身詞[i:i + k]) == k}
+    if 問概 & 身概:
+        return ''
+    return f'問句問事件「{動}」，題身沒有同一事件（同詞根或 吸附 同類）'
+_出類 = ('吸附·失', '吸附·賣', '吸附·被動移出')
+
+def 被動方向沒對上(q, 表) -> str:
+    import 每句出事實 as M
+    import 吸附 as A
+    句們 = M._句們(q)
+    if len(句們) < 2 or not re.search('(?i)\\b(?:left|remaining|remains?|remained|still)\\b', 句們[-1]):
+        return ''
+    from 英文讀解_實現性 import _語形
+    典, 動原 = (A._詞典(), _語形()[0])
+    for s in 句們[:-1]:
+        for m in re.finditer('(?i)\\b(\\d[\\d,]*(?:\\.\\d+)?)\\s+(?:[a-z-]+\\s+){0,2}?(?:is|are|was|were|have been|has been|had been|got|get)\\s+(?:then\\s+|also\\s+|later\\s+)?([a-z]+)(?:\\s+(away|out|off|up))?\\b', s):
+            分, 副 = (m.group(2).lower(), (m.group(3) or '').lower())
+            if 分 in ('left', 'remaining') or re.match('\\s*by\\b', s[m.end():]) or re.search('(?i)\\bby\\b', s[m.end():].split(',')[0]):
+                continue
+            類 = set(典.get((分, 副), ()) if 副 else ()) | set(典.get((分,), ()))
+            類 = {n for n in 類 if n.startswith('吸附·')} - {'吸附·持有'}
+            if not 類 and (not (分.endswith('ed') and {分[:-2], 分[:-1], 分[:-3], 分[:-3] + 'y'} & 動原)):
+                continue
+            if not (類 & set(_出類) or 副 in ('away', 'out', 'off')):
+                return f"無施事被動「{m.group(0)}」吸附 查不到移出方向（{'、'.join(sorted(類))}），問剩下不收"
+            數 = m.group(1).replace(',', '')
+            for v in re.findall(f'(?m)^量 (\\w+) = {re.escape(數)}\\s*$', str(表)):
+                if re.search(f'(?m)^t\\d+ (?:移動|移轉)\\(外 -> [^,]+, [^,]+, {v}\\)', str(表)):
+                    return f'無施事被動「{m.group(0)}」是移出，樹表寫成從外進來'
+    return ''
+
 def 範圍() -> str:
     v = os.environ.get('指揮前置_樹讀者', '全部')
     return v if v in ('族', '全部') else '0'
@@ -212,7 +268,8 @@ def 讀(原題: str, 主沒用=(), 範=None):
         末擋.append(f"轉表後算得 {(r.get('值') if r.get('判') == '答' else r.get('判'))}、樹算得 {z['值']}（轉表核對沒過）")
         return None
     from 三線_造表線 import 簽名 as _簽
-    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(指.題面正規化(原題), 表)
+    正 = 指.題面正規化(原題)
+    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表)
     if 擋:
         末擋.append(擋)
         return None

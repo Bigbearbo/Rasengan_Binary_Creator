@@ -289,7 +289,7 @@ def _候選組判(簿):
         return ('世界事實·候選組', 解們[0][1], {'判': '拒', '拒因': '【關係讀錯】配法不唯一：' + '；'.join((f'{s[:40]}={v}' for _, _, v, s in 解們))})
     return ('世界事實·候選組', '', {'判': '拒', '拒因': '【表對但解不出】候選組都解不出'})
 
-def 題面正規化(q: str) -> str:
+def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     import 每句出事實
     try:
         from 句子成分 import 複合數詞正規
@@ -316,9 +316,43 @@ def 題面正規化(q: str) -> str:
     import 思考迴圈_題面 as _面
     q = _面.正規(q)
     q = 每句出事實.並列展開(q)
+    if not 事實表改寫:
+        return q
     import 世界事實 as _W
-    q = _W.裸數錢單位(q)
+    q = 只換改到的句(q, _W.指錢與who子句)
+    q = 只換改到的句(q, _W.裸數錢單位)
+    q = 只換改到的句(q, _W.率句改寫)
+    import 問句讀法 as _問讀
+    q = 只換改到的句(q, _問讀.問句換說)
     return q
+_句切 = re.compile('(?<=[.!?])(\\s+)')
+
+def 只換改到的句(q: str, 改寫) -> str:
+    新 = 改寫(q)
+    if 新 == q:
+        return q
+    片 = _句切.split(q)
+    原句 = 片[0::2]
+    新句 = [s for s in re.split('(?<=[.!?])\\s+', 新.strip())]
+    n, m = (len(原句), len(新句))
+    i = 0
+    while i < min(n, m) and 原句[i].strip() == 新句[i]:
+        i += 1
+    j = 0
+    while j < min(n, m) - i and 原句[n - 1 - j].strip() == 新句[m - 1 - j]:
+        j += 1
+    中 = ' '.join(新句[i:m - j])
+    左 = ''.join(片[:2 * i])
+    右 = ''.join(片[2 * (n - j):]) if j else ''
+    if not 中:
+        if not 右:
+            return 左.rstrip()
+        return 左 + 右 if 左 else 右
+    if 左 and (not 左[-1].isspace()):
+        左 += ' '
+    if 右:
+        中 += 片[2 * (n - j) - 1] if n - j > 0 else ' '
+    return 左 + 中 + 右
 
 def 事實表答(q: str) -> dict:
     原 = q
@@ -328,7 +362,8 @@ def 事實表答(q: str) -> dict:
     import 樹讀者
     if 樹讀者.範圍() == '0':
         return r
-    t = 樹讀者.讀(原, 樹讀者.事實表沒讀數(題面正規化(原)))
+    import 問句讀法 as _問讀
+    t = 樹讀者.讀(只換改到的句(原, _問讀.問句換說), 樹讀者.事實表沒讀數(題面正規化(原)))
     if t is None:
         if 樹讀者.末擋:
             r = dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：{樹讀者.末擋[-1]}")
@@ -343,6 +378,7 @@ def _事實表答本(q: str) -> dict:
     答們, 讀因, 表們 = ([], None, [])
     末各源.clear()
     末路.clear()
+    舊q = 題面正規化(q, 事實表改寫=False)
     q = 題面正規化(q)
     _句s = 每句出事實._句們(q)
     for _i, 句 in enumerate(_句s[:-1]):
@@ -354,20 +390,20 @@ def _事實表答本(q: str) -> dict:
         me = re.search('\\b(?:to|for|among|between|with) each of (?:his|her|their|the|its|my|our) ([a-z]+)\\b', 句)
         if me and (not re.search('\\b\\d+(?:\\.\\d+)? (?:[a-z-]+ ){0,2}?' + re.escape(me.group(1)) + '\\b', q)):
             return {'判': '拒', '答': None, '因': f'【規則守門】每人一份但人數沒寫（未知量）：{句[:60]}', '表': '', '類': '規則守門', '來源': '守門'}
-    for 源, 表, 因 in _卡源們(q):
+    for 源, 表, 因 in _卡源們(舊q):
         if 表 == '拒':
             return {'判': '拒', '答': None, '因': f'【規則守門】{源}：{因}', '表': '', '類': '規則守門', '來源': 源}
         if 表 is None:
             讀因 = 讀因 or f'【漏讀】{源}：{因}'
             continue
         表們.append((源, 表, _模擬(表)))
-    表 = _倒推表(q)
+    表 = _倒推表(舊q)
     if 表:
         表們.append(('倒推卡', 表, _模擬(表)))
-    表 = _英文讀解表(q)
+    表 = _英文讀解表(舊q)
     if 表:
         表們.append(('英文讀解帳', 表, _模擬(表)))
-    表 = _思考迴圈表(q) if os.environ.get('指揮前置_思考迴圈表', '1') != '0' else None
+    表 = _思考迴圈表(舊q) if os.environ.get('指揮前置_思考迴圈表', '1') != '0' else None
     if 表:
         表們.append(('思考迴圈讀格', 表, _模擬(表)))
     簿, 因 = 每句出事實.讀(q)
