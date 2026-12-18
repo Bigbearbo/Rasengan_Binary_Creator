@@ -778,6 +778,13 @@ def 工作(類, 參數):
         存狀態(st)
     return 0
 
+def 待驗提交():
+    st = 讀狀態()
+    頭, 基 = (_git('rev-parse', 'HEAD'), st.get('最後全尺通過版'))
+    if not 頭 or not 基 or 頭 == st.get('最後量過版') or (頭 in st.get('未過', {})):
+        return (0, 頭)
+    return (len(相關提交(基, 頭)), 頭)
+
 def tick(記=_記):
     st = 讀狀態()
     if st.get('跑中') and _活著(st['跑中']['pid']):
@@ -839,7 +846,14 @@ def 算受影響題(基準帳, 樣們=()):
     os.environ.setdefault('指揮前置量測', '1')
     return 影.算(影.載題(基準帳), list(樣們))
 
-def 抽樣快驗(基準帳, 受影響題=None, n=200, 種子=None, 標籤='抽樣', 樹讀者='全部', 記=_記, 樣們=()):
+def 前提交帳():
+    try:
+        p = 讀狀態().get('通過帳')
+        return p if p and Path(p).exists() else None
+    except (OSError, ValueError):
+        return None
+
+def 抽樣快驗(基準帳, 受影響題=None, n=200, 種子=None, 標籤='抽樣', 樹讀者='全部', 記=_記, 樣們=(), 前帳=None):
     if 受影響題 is None:
         受影響題 = 算受影響題(基準帳, 樣們)
         記(f'受影響題自動算：{len(受影響題)} 題')
@@ -851,7 +865,17 @@ def 抽樣快驗(基準帳, 受影響題=None, n=200, 種子=None, 標籤='抽�
         記('沒量成，看 ' + str(出) + '.log')
         return 2
     對 = 報['對照']
-    記(f"{報['總秒']} 秒｜對→錯 {len(對['對→錯'])} {對['對→錯'][:8]}｜對→拒 {len(對['對→拒'])} {對['對→拒'][:8]}｜拒→錯 {len(對['拒→錯'])}｜拒→對 {len(對['拒→對'])}｜快取 {json.dumps({k: v['命中'] for k, v in 報['快取層'].items()}, ensure_ascii=False)}｜量測中改檔 {報['量測中改檔'] or '無'}")
+    記(f"【對基準帳（累計：含基準之後前幾批的功勞）】{Path(基準帳).name}｜{報['總秒']} 秒｜對→錯 {len(對['對→錯'])} {對['對→錯'][:8]}｜對→拒 {len(對['對→拒'])} {對['對→拒'][:8]}｜拒→錯 {len(對['拒→錯'])}｜拒→對 {len(對['拒→對'])}｜快取 {json.dumps({k: v['命中'] for k, v in 報['快取層'].items()}, ensure_ascii=False)}｜量測中改檔 {報['量測中改檔'] or '無'}")
+    前帳 = 前帳 or 前提交帳()
+    前對 = None
+    if 前帳 and Path(前帳).exists() and (Path(前帳).resolve() != Path(基準帳).resolve()):
+        try:
+            前對 = 對照(讀帳(前帳), 讀帳(出))
+            記(f"【對上一個提交的帳（這一批新增）】{Path(前帳).name}｜對→錯 {len(前對['對→錯'])} {前對['對→錯'][:8]}｜對→拒 {len(前對['對→拒'])} {前對['對→拒'][:8]}｜拒→錯 {len(前對['拒→錯'])}｜拒→對 {len(前對['拒→對'])} {前對['拒→對'][:8]}｜上一提交帳沒有的題 {前對['新題']}")
+        except (OSError, ValueError, KeyError) as e:
+            記(f'（對上一個提交的帳略：{e}）')
+    elif not 前帳:
+        記('【對上一個提交的帳】沒有全尺通過帳可比（先 事實表 起點／放行）')
     try:
         基, 新 = (讀帳(基準帳), 讀帳(出))
         影 = set(受影響題)
@@ -868,12 +892,185 @@ def 抽樣快驗(基準帳, 受影響題=None, n=200, 種子=None, 標籤='抽�
             對 = dict(對, **{'對→錯': list(對['對→錯']) + [f'對抗尺:{x}' for x in 抗錯]})
     except (OSError, ValueError, KeyError) as e:
         記(f'（逐題列表略：{e}）')
-    _加行(回條檔, {'時間': time.strftime('%Y-%m-%d %H:%M:%S'), '類': '抽樣', '標籤': 標籤, '種子': 種子, '題數': len(選), '秒': 報['總秒'], '對→錯': 對['對→錯'], '對→拒': 對['對→拒'], '拒→錯': 對['拒→錯'], '拒→對數': len(對['拒→對']), '結論': '有退步' if 有退步(對) else '抽樣過（不代表全尺過）', '出帳': str(出)})
-    return 1 if 有退步(對) else 0
+    退 = 有退步(對) or bool(前對 and 有退步(前對))
+    _加行(回條檔, {'時間': time.strftime('%Y-%m-%d %H:%M:%S'), '類': '抽樣', '標籤': 標籤, '種子': 種子, '題數': len(選), '秒': 報['總秒'], '對→錯': 對['對→錯'], '對→拒': 對['對→拒'], '拒→錯': 對['拒→錯'], '拒→對數': len(對['拒→對']), '對基準帳拒→對': len(對['拒→對']), '對上一提交拒→對': len(前對['拒→對']) if 前對 else None, '結論': '有退步' if 退 else '抽樣過（不代表全尺過）', '出帳': str(出)})
+    return 1 if 退 else 0
+包夾預設 = Path('__internal__/pkg')
+包工作夾 = Path('__internal__/包一致')
+倉名 = str(倉).lower()
+_包跑碼 = '\nimport sys, os, json, time\ng, 入, 出 = sys.argv[1:4]\n洩 = set()\ndef _鉤(事, 參):\n    if 事 == "open" and 參 and isinstance(參[0], str):\n        p = os.path.abspath(參[0])\n        if p.lower().startswith(%(倉)r):\n            洩.add(p)\nsys.addaudithook(_鉤)\nsys.path.insert(0, g); os.chdir(g)\nif os.environ.get("包一致_無nltk") == "1":      # 12-18 八任：模擬沒裝 nltk 的機器（Neon／GitHub 使用者）；import nltk 一律 ImportError\n    sys.modules["nltk"] = None\nos.environ.update({"結果沿用": "0", "引擎後備秒": "0", "指揮前置量測": "1", "指揮前置_樹讀者": "全部"})\nimport 指揮前置 as Z\ndef 同(a, b):\n    try:\n        return abs(float(a) - float(b)) < 1e-6\n    except (TypeError, ValueError):\n        return str(a).strip() == str(b).strip()\n題們 = json.load(open(入, encoding="utf-8"))\n結 = []\nfor t in 題們:\n    try:\n        r = Z.事實表答(t["文"])\n    except Exception as e:\n        r = {"判": "拒", "答": None, "因": "例外 " + type(e).__name__, "類": "例外"}\n    判 = "拒"\n    if r.get("判") == "答":\n        判 = "答" if t["標"] is None else ("對" if 同(r.get("答"), t["標"]) else "錯")\n    結.append({"尺": t["尺"], "號": t["號"], "判": 判, "答": None if r.get("答") is None else str(r.get("答")), "類": r.get("類"), "因": (r.get("因") or "")[:160]})\njson.dump({"結": 結, "讀了倉內": sorted(洩)}, open(出, "w", encoding="utf-8"), ensure_ascii=False)\n'
+_讀檔跑碼 = '\nimport sys, os, json\ng, 入, 出 = sys.argv[1:4]\n讀 = set()\ndef _鉤(事, 參):\n    if 事 == "open" and 參 and isinstance(參[0], str):\n        讀.add(os.path.abspath(參[0]))\nsys.addaudithook(_鉤)\nsys.path.insert(0, g); os.chdir(g)\nif os.environ.get("包一致_無nltk") == "1":      # 12-18 八任：模擬沒裝 nltk 的機器（Neon／GitHub 使用者）；import nltk 一律 ImportError\n    sys.modules["nltk"] = None\nos.environ.update({"結果沿用": "0", "引擎後備秒": "0", "指揮前置量測": "1", "指揮前置_樹讀者": "全部"})\nimport 指揮前置 as Z\n全 = {}\nfor t in json.load(open(入, encoding="utf-8")):\n    讀.clear()\n    try:\n        Z.事實表答(t["文"])\n    except Exception:\n        pass\n    全[t["尺"] + "|" + t["號"]] = sorted(讀)\njson.dump(全, open(出, "w", encoding="utf-8"), ensure_ascii=False)\n'
+
+def 包內對應(p, 倉根=None, 包根=None):
+    倉根 = str(倉根 or 倉)
+    p = str(p)
+    if not p.lower().startswith(倉根.lower()):
+        return None
+    rel = p[len(倉根):].lstrip('\\/')
+    if '__pycache__' in rel:
+        d, f = os.path.split(rel)
+        rel = os.path.join(os.path.dirname(d), f.split('.')[0] + '.py')
+    parts = rel.replace('/', '\\').split('\\')
+    if parts[0] == '專案':
+        parts = ['solver'] + parts[1:]
+    return '\\'.join(parts)
+
+def _語意同(a, b):
+    import ast
+    try:
+        if a.endswith('.py'):
+
+            def 剝(t):
+                for x in ast.walk(t):
+                    if isinstance(x, (ast.Module, ast.FunctionDef, ast.ClassDef, ast.AsyncFunctionDef)) and x.body and isinstance(x.body[0], ast.Expr) and isinstance(getattr(x.body[0], 'value', None), ast.Constant) and isinstance(x.body[0].value.value, str):
+                        x.body = x.body[1:] or [ast.Pass()]
+                return ast.dump(t)
+            return 剝(ast.parse(open(a, encoding='utf-8-sig').read())) == 剝(ast.parse(open(b, encoding='utf-8-sig').read()))
+        if a.endswith(('.json', '.jsonl')):
+
+            def 載(p):
+                t = open(p, encoding='utf-8-sig').read()
+                return [json.loads(l) for l in t.splitlines() if l.strip()] if p.endswith('.jsonl') else json.loads(t)
+
+            def 去說明(x):
+                if isinstance(x, dict):
+                    return {k: 去說明(v) for k, v in x.items() if k not in ('說明', '_說明')}
+                return [去說明(v) for v in x] if isinstance(x, list) else x
+            return 去說明(載(a)) == 去說明(載(b))
+    except (OSError, ValueError, SyntaxError):
+        pass
+    return open(a, 'rb').read().replace(b'\r\n', b'\n') == open(b, 'rb').read().replace(b'\r\n', b'\n')
+
+def 原因(讀們, 包根):
+    缺, 異 = ([], [])
+    for p in 讀們:
+        rel = 包內對應(p)
+        if rel is None or not os.path.isfile(p) or p.lower().endswith(('.sqlite', '.sqlite-wal', '.sqlite-shm')):
+            continue
+        if os.path.basename(rel) in ('團隊參數.py', '團隊參數.json'):
+            continue
+        if p.lower().endswith('.pyc'):
+            p = os.path.join(os.path.dirname(os.path.dirname(p)), os.path.basename(rel))
+        q = os.path.join(包根, rel)
+        if not os.path.exists(q):
+            缺.append(rel)
+        elif not _語意同(p, q):
+            異.append(rel)
+    缺, 異 = (sorted(set(缺)), sorted(set(異)))
+    if 缺:
+        return '包缺檔：' + '、'.join(缺[:4]) + (f'（共 {len(缺)}）' if len(缺) > 4 else '')
+    if 異:
+        return '包內檔語意不同：' + '、'.join(異[:4]) + (f'（共 {len(異)}）' if len(異) > 4 else '')
+    return '讀到的檔包裡都有且語意同（原因待查：環境／快取／雜湊種子？）'
+
+def 比包帳(本機, 包結):
+    out = {'對→拒': [], '對→錯': [], '拒→對': [], '拒→錯': [], '其他': [], '同': 0, '本機無': []}
+    for r in 包結:
+        k = (r['尺'], r['號'])
+        if k not in 本機:
+            out['本機無'].append(k)
+            continue
+        a = 本機[k]['事實表']
+        if (a.get('答') or None) == (r['答'] or None) and (a['判'] == '拒') == (r['判'] == '拒'):
+            out['同'] += 1
+            continue
+        類 = f"{a['判']}→{r['判']}"
+        (out[類] if 類 in out else out['其他']).append((k, 類, a.get('答'), r['答'], r['因']))
+    return out
+
+def 包一致(包夾=None, 基準帳=None, 尺們=None, 標籤='包一致', 記=_記, 前=None, 無nltk=False):
+    包夾 = Path(包夾 or 包夾預設)
+    solver = 包夾 / 'solver'
+    if not (solver / '手搓算術' / '語法模組').is_dir():
+        記(f'包夾不對（要有 solver\\手搓算術\\語法模組）：{包夾}')
+        return 2
+    st = 讀狀態()
+    基準帳 = 基準帳 or st.get('通過帳')
+    凍 = ''
+    try:
+        凍 = (solver / 'FROZEN_COMMIT.txt').read_text(encoding='utf-8').strip()
+    except OSError:
+        pass
+    if not 基準帳 or not Path(基準帳).exists():
+        記('沒有本機帳可比（--帳=…）')
+        return 2
+    if 凍 and st.get('通過帳') == 基準帳 and st.get('最後全尺通過版', '') and (not st['最後全尺通過版'].startswith(凍[:9])):
+        記(f"注意：包版 {凍[:9]}，本機通過帳是 {st['最後全尺通過版'][:9]}（不同版，差異可能只是版不同）")
+    本機 = 讀帳(基準帳)
+    題們 = []
+    for 短 in 尺們 or list(尺表):
+        名, ts = 尺題(短)
+        題們 += [{'尺': 名, '號': t['號'], '文': t['文'], '標': t['標']} for t in (ts[:前] if 前 else ts)]
+    包工作夾.mkdir(parents=True, exist_ok=True)
+    工作 = 包工作夾 / f"工作_{time.strftime('%m%d_%H%M%S')}"
+    r = subprocess.run(['robocopy', str(solver), str(工作 / 'solver'), '/E', '/NFL', '/NDL', '/NJH', '/NJS', '/NP'], capture_output=True, creationflags=CNW)
+    if r.returncode >= 8:
+        記('複製包失敗')
+        return 2
+    入 = 工作 / '題.json'
+    入.write_text(json.dumps(題們, ensure_ascii=False), encoding='utf-8')
+    碼 = 工作 / '跑包.py'
+    碼.write_text(_包跑碼 % {'倉': 倉名}, encoding='utf-8')
+    出 = 工作 / '包結果.json'
+    記(f'包一致：{len(題們)} 題，包 {凍[:9] or 包夾}，本機帳 {基準帳}')
+    t0 = time.time()
+    p = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(碼), str(工作 / 'solver' / '手搓算術' / '語法模組'), str(入), str(出)], capture_output=True, text=True, encoding='utf-8', errors='replace', creationflags=CNW, env=dict(os.environ, PYTHONHASHSEED='0', **{'包一致_無nltk': '1'} if 無nltk else {}), timeout=3 * 3600)
+    if not 出.exists():
+        記('包程序沒出結果：' + (p.stderr or '')[-300:])
+        return 2
+    res = json.loads(出.read_text(encoding='utf-8'))
+    對 = 比包帳(本機, res['結'])
+    if 對['本機無'] and len(對['本機無']) <= 120:
+        缺鍵 = set(對['本機無'])
+        入3, 出3 = (工作 / '本機補.json', 工作 / '本機補結果.json')
+        入3.write_text(json.dumps([t for t in 題們 if (t['尺'], t['號']) in 缺鍵], ensure_ascii=False), encoding='utf-8')
+        subprocess.run([sys.executable, '-B', '-X', 'utf8', str(碼), str(MOD), str(入3), str(出3)], capture_output=True, creationflags=CNW, env=dict(os.environ, PYTHONHASHSEED='0'), timeout=3600)
+        if 出3.exists():
+            補 = {(r['尺'], r['號']): {'事實表': {'判': r['判'], '答': r['答']}} for r in json.loads(出3.read_text(encoding='utf-8'))['結']}
+            對補 = 比包帳(補, [r for r in res['結'] if (r['尺'], r['號']) in 缺鍵])
+            對['同'] += 對補['同']
+            for k in ('對→拒', '對→錯', '拒→對', '拒→錯', '其他'):
+                對[k] += 對補[k]
+            對['本機無'] = []
+            記(f"本機帳沒有的 {len(缺鍵)} 題：本機現跑（磁碟現況）補比，差 {sum((len(對補[k]) for k in ('對→拒', '對→錯', '拒→對', '拒→錯', '其他')))} 題")
+    記(f"{round(time.time() - t0)} 秒：同 {對['同']}／差 {sum((len(對[k]) for k in ('對→拒', '對→錯', '拒→對', '拒→錯', '其他')))}（對→拒 {len(對['對→拒'])}、對→錯 {len(對['對→錯'])}、拒→對 {len(對['拒→對'])}、拒→錯 {len(對['拒→錯'])}、其他 {len(對['其他'])}）；本機帳沒有的題 {len(對['本機無'])}")
+    if res['讀了倉內']:
+        記(f"警告：包程序讀到倉內（__internal__/Agent共用）{len(res['讀了倉內'])} 個檔，包不乾淨：{res['讀了倉內'][:3]}")
+    差題 = [x for k in ('對→拒', '對→錯', '拒→對', '拒→錯', '其他') for x in 對[k]]
+    原因們 = {}
+    if 差題:
+        差題們 = [t for t in 題們 if (t['尺'], t['號']) in {x[0] for x in 差題}][:60]
+        入2 = 工作 / '差題.json'
+        出2 = 工作 / '讀檔.json'
+        入2.write_text(json.dumps(差題們, ensure_ascii=False), encoding='utf-8')
+        碼2 = 工作 / '讀檔.py'
+        碼2.write_text(_讀檔跑碼, encoding='utf-8')
+        subprocess.run([sys.executable, '-B', '-X', 'utf8', str(碼2), str(MOD), str(入2), str(出2)], capture_output=True, creationflags=CNW, env=dict(os.environ, PYTHONHASHSEED='0'), timeout=3600)
+        讀 = json.loads(出2.read_text(encoding='utf-8')) if 出2.exists() else {}
+        for 題 in 差題們:
+            原因們[題['尺'], 題['號']] = 原因(讀.get(題['尺'] + '|' + 題['號'], []), str(工作))
+    帳出 = 包工作夾 / f"{標籤}_{time.strftime('%m%d_%H%M%S')}.jsonl"
+    with open(帳出, 'w', encoding='utf-8') as f:
+        for k, 類, 本答, 包答, 因 in 差題:
+            f.write(json.dumps({'尺': k[0], '號': k[1], '變': 類, '本機答': 本答, '包答': 包答, '包拒因': 因, '原因': 原因們.get(k, '（超過 60 題未查）')}, ensure_ascii=False) + '\n')
+    統 = collections.Counter(原因們.values())
+    for 因, n in 統.most_common(5):
+        記(f'  原因 {n} 題：{因}')
+    for k, 類, 本答, 包答, 因 in 差題[:3]:
+        記(f"  例 {k[1]}（{k[0]}）{類}：本機答 {本答}／包答 {包答}｜包拒因 {因[:60]}｜{原因們.get(k, '')}")
+    記(f'差異題逐題：{帳出}')
+    _加行(回條檔, {'時間': time.strftime('%Y-%m-%d %H:%M:%S'), '類': '包一致', '標籤': 標籤, '包': 凍[:9], '題數': len(題們), '同': 對['同'], '差': len(差題), '原因': dict(((str(k), v) for k, v in 統.items())), '結論': '包一致' if not 差題 else '包與本機不一致', '出帳': str(帳出)})
+    return 1 if 差題 else 0
 
 def 流水線(a):
     kv = {x.split('=', 1)[0]: x.split('=', 1)[1] for x in a if x.startswith('--') and '=' in x}
     指 = a[0] if a else ''
+    if 指 == '待驗':
+        n, 頭 = 待驗提交()
+        print(n, 頭)
+        return 0
+    if 指 == '包一致':
+        return 包一致(kv.get('--包'), kv.get('--帳'), kv['--尺'].split(',') if '--尺' in kv else None, kv.get('--標籤', '包一致'), 前=int(kv['--前']) if '--前' in kv else None, 無nltk='--無nltk' in a)
     if 指 == '工作' and len(a) >= 3:
         return 工作(a[1], a[2])
     if 指 == '登記':
@@ -881,7 +1078,7 @@ def 流水線(a):
         print('已登記', i, '（守候下一輪會開；急用 `事實表 盯一次`）')
         return 0
     if 指 == '抽樣':
-        return 抽樣快驗(kv['--基準帳'], [x for x in kv['--受影響題'].split(',') if x] if '--受影響題' in kv else None, int(kv.get('--n', 200)), int(kv['--種子']) if '--種子' in kv else None, kv.get('--標籤', '抽樣'), kv.get('--樹讀者', '全部'), 樣們=[a[i + 1] for i, x in enumerate(a) if x == '--樣' and i + 1 < len(a)])
+        return 抽樣快驗(kv['--基準帳'], [x for x in kv['--受影響題'].split(',') if x] if '--受影響題' in kv else None, int(kv.get('--n', 200)), int(kv['--種子']) if '--種子' in kv else None, kv.get('--標籤', '抽樣'), kv.get('--樹讀者', '全部'), 樣們=[a[i + 1] for i, x in enumerate(a) if x == '--樣' and i + 1 < len(a)], 前帳=kv.get('--前帳'))
     if 指 == '盯一次':
         print(tick())
         return 0

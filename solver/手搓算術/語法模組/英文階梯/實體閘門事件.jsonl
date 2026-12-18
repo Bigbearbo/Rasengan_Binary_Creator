@@ -373,3 +373,9 @@
 {"日期": "2026-12-18 04:54", "id": "c50a2239ff", "處": "套用", "多出": ["sleeve"], "左": "In A there are B of paper cups, each holding C cups, and D loose cups beside them.", "右": "A has B. Each sleeve has C paper cups. A also has D loose paper cups."}
 {"日期": "2026-12-18 06:59", "id": "2513a192c6", "處": "落地", "多出": ["folders"], "左": "A labeled B in the morning and C in the afternoon.", "右": "A labeled B in the morning. A labeled C folders in the afternoon."}
 {"日期": "2026-12-18 08:04", "id": "1d5309afeb", "處": "落地", "多出": ["marbles"], "左": "A puts B into C, with the same number in each pouch.", "右": "A puts B into C. Each pouch gets the same number of marbles."}
+{"日期": "2026-12-18 09:02", "id": "ebdeef686b", "處": "落地", "多出": ["plate", "crackers"], "左": "At A table, B are divided evenly among C.", "右": "At A table, C get B in total. Each plate gets the same number of crackers."}
+{"日期": "2026-12-18 10:00", "id": "83b048e44b", "處": "落地", "多出": ["pebble", "tokens"], "左": "A combines two bags containing B and C.", "右": "A has B pebble tokens. A gets C."}
+{"日期": "2026-12-18 10:37", "id": "58517640d0", "處": "落地", "多出": ["he"], "左": "A combines two bags containing B and C pebble tokens.", "右": "A had two bags. He had B pebble tokens and got C more pebble tokens."}
+{"日期": "2026-12-18 11:50", "id": "2e181a82b6", "處": "落地", "多出": ["gloves"], "左": "On those same two days, A donated B and C.", "右": "A donated B of gloves. A donated C of gloves."}
+{"日期": "2026-12-18 13:11", "id": "0aaf1b65af", "處": "套用", "多出": ["cash"], "左": "A pays with a B bill for a desk lamp that costs C including tax.", "右": "A had B in cash. A paid C for the desk lamp."}
+{"日期": "2026-12-18 15:12", "id": "0da78e733a", "處": "落地", "多出": ["safety", "pins"], "左": "In the morning the number in the tin rose by A, and in the afternoon it fell by B.", "右": "The tin gained A safety pins. Then the tin lost B safety pins."}

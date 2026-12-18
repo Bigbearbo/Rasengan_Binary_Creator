@@ -265,6 +265,9 @@ def 移轉句沒進表(q, 表) -> str:
                 if 數們 and all((re.search(f'(?<![\\w.]){re.escape(n)}(?![\\d])', str(表)) for n in 數們)):
                     continue
                 K += 1
+        得 = 詞.get('得整帳動詞') or []
+        if 得 and re.search('\\b(?:' + '|'.join(map(re.escape, 得)) + ')\\s+all\\s+(?:of\\s+)?(?:his|her|their)\\s+[a-z]+', s):
+            K += 1
     if not K:
         return ''
     E = len({x for x in re.findall('(?m)^t([1-9]\\d*)\\b', str(表))})

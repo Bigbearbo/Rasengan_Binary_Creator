@@ -316,6 +316,7 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     import 思考迴圈_題面 as _面
     q = _面.正規(q)
     q = 每句出事實.並列展開(q)
+    q = 只換改到的句(q, 每句出事實.動名前置攤開)
     if not 事實表改寫:
         return q
     import 世界事實 as _W
@@ -353,8 +354,75 @@ def 只換改到的句(q: str, 改寫) -> str:
     if 右:
         中 += 片[2 * (n - j) - 1] if n - j > 0 else ' '
     return 左 + 中 + 右
+_硬守門類 = ('規則守門', '關係讀錯')
+_硬守門因 = ('規則守門', '因果模擬判拒', '工具交的事實互相衝突', '同一句兩條線讀成不同意思', '配法不唯一', '未知量')
+
+def _硬守門(r: dict) -> bool:
+    return r.get('類') in _硬守門類 or any((k in (r.get('因') or '') for k in _硬守門因))
 
 def 事實表答(q: str) -> dict:
+    import 世界事實
+    因 = 世界事實.率主限題文(q) or 世界事實.問人不在題身(q)
+    if 因:
+        return {'判': '拒', '答': None, '因': 因, '表': '', '類': '關係讀錯', '來源': '率主限'}
+    return 雙答排序(q, _事實表答回退(q))
+
+def 雙答排序(q: str, r: dict) -> dict:
+    a = r.get('答')
+    if r.get('判') != '答' or not isinstance(a, str) or ', ' not in a or (not isinstance(r.get('表'), str)):
+        return r
+    表 = r['表']
+    值們 = a.split(', ')
+    問們 = re.findall('(?m)^問 (.+)$', 表)
+    名表 = dict(re.findall('(?m)^名 (\\S+) = ([^;]+?)\\s*;', 表))
+    if len(問們) != len(值們):
+        return r
+    名們 = [{名表[k].strip().lower() for k in re.findall('[^\\s.@,()]+', 行) if k in 名表} for 行 in 問們]
+    共 = set.intersection(*名們)
+    問句們 = [s for s in re.split('(?<=[.!?])\\s+', q.strip()) if s.endswith('?')]
+    問句 = (問句們[-1] if 問句們 else q).lower()
+    位們 = []
+    for 名 in 名們:
+        位 = [m.start() for n in 名 - 共 for m in re.finditer('\\b' + re.escape(n.split('的')[-1]) + '(?:s|es)?\\b', 問句)]
+        位們.append(min(位) if 位 else None)
+    if None in 位們 or len(set(位們)) != len(位們):
+        return {'判': '拒', '答': None, '因': f'【關係讀錯】多個所求配不準問句順序：{問們}（原答 {a}）', '表': 表, '類': '關係讀錯', '來源': '雙答排序'}
+    排 = [v for _, v in sorted(zip(位們, 值們))]
+    return r if 排 == 值們 else dict(r, 答=', '.join(排), 因=f"{r.get('因') or ''}（多所求照問句順序排：{a} → {', '.join(排)}）")
+
+def _事實表答回退(q: str) -> dict:
+    r = _事實表答含樹(q)
+    if r.get('判') == '答' or _硬守門(r) or os.environ.get('指揮前置_拒答回退', '1') == '0':
+        return r
+    import 句法解壓
+    import 可略句
+    q_d, 規 = 句法解壓.攤平(q)
+    if 規:
+        q_d = 只換改到的句(q, lambda _q: q_d)
+        r2 = 回退全消費(q_d, _事實表答含樹(q_d))
+        if r2.get('判') == '答':
+            return dict(r2, 來源=f"句法解壓（{'＋'.join(規)}）＋{r2.get('來源') or ''}", 因=f"（原題拒：{(r.get('因') or '')[:60]}）句法解壓後答｜{r2.get('因') or ''}")
+        if _硬守門(r2):
+            return r
+    for 底 in [q_d, q] if 規 else [q]:
+        q_c, 略句 = 可略句.略(底)
+        if not 略句:
+            continue
+        r3 = 回退全消費(q_c, _事實表答含樹(q_c))
+        if r3.get('判') == '答':
+            路 = '句法解壓＋可略句' if 底 is not q else '可略句'
+            return dict(r3, 來源=f"{路}＋{r3.get('來源') or ''}", 因=f"（原題拒）{路}，略：{' / '.join((s[:50] for s in 略句))}｜{r3.get('因') or ''}")
+    return r
+
+def 回退全消費(q: str, r: dict) -> dict:
+    if r.get('判') != '答' or os.environ.get('指揮前置_回退全消費', '1') == '0':
+        return r
+    缺 = 出口沒消費的數(q, [r.get('表') or ''])
+    if not 缺:
+        return r
+    return {'判': '拒', '答': None, '因': f"【回退沒消費】回退路答 {r.get('答')}，題給的數 {缺} 沒進表", '表': r.get('表') or '', '類': '回退沒消費', '來源': r.get('來源')}
+
+def _事實表答含樹(q: str) -> dict:
     原 = q
     r = _事實表答本(q)
     if r.get('判') == '答' or r.get('類') == '規則守門':
@@ -602,6 +670,24 @@ def 出口沒讀的句(q: str, 表們, 已登=frozenset()) -> str | None:
         if 數 and (not any(數)) and _該讀(s):
             return s
     return None
+
+def 出口沒消費的數(q: str, 表們) -> list:
+    import 每句出事實
+    from fractions import Fraction as _F
+    值 = 出口覆蓋數(表們)
+    缺 = []
+    for s in 每句出事實._句們(題面正規化(q))[:-1]:
+        for x in 每句出事實._數們(s):
+            if x[2] is None or re.match('[-\\s]?(?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?)\\b|/\\d', s[x[1]:], re.I):
+                continue
+            n = abs(_F(x[2]))
+            百 = bool(re.match('\\s*(?:%|percent)', s[x[1]:], re.I))
+            候 = {n}
+            if 百:
+                候 |= {n / 100, 1 - n / 100, 1 + n / 100} | {1 / v for v in (n / 100, 1 - n / 100, 1 + n / 100) if v}
+            if not 候 & 值:
+                缺.append(str(x[2]))
+    return 缺
 
 def _該讀(s: str) -> bool:
     try:

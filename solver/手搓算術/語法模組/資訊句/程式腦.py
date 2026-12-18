@@ -3939,6 +3939,17 @@ def _core_knows(w):
     except Exception:
         return False
 
+def _core_covers(w, ents):
+    for e in ents or []:
+        u = (e.get('換算') or {}).get('單位')
+        if not isinstance(u, str) or u == '個':
+            continue
+        try:
+            gm.units.convert(1, w, u, gm.units.UnitContext())
+        except Exception:
+            return False
+    return True
+
 def _slot_words(p, out):
     if isinstance(p, list):
         for x in p:
@@ -3976,7 +3987,7 @@ def _kb_plan(sentences, amb=None):
         if w in explicit:
             continue
         ents = conv.get(w)
-        known = _core_knows(w)
+        known = _core_knows(w) and _core_covers(w, ents)
         if w in asked:
             known = True
         if not ents:

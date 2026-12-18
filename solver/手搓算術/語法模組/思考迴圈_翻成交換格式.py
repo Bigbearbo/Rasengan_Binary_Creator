@@ -38,11 +38,22 @@ def _分圈表():
             pass
         _分圈快.update({'能有': 能有, '位置': 位})
     return _分圈快
+_人名義 = {'noun.person', 'noun.quantity', 'noun.animal'}
+
+def _小寫人名(字: str) -> bool:
+    import 句子成分 as _成
+    w = 字.split('的')[0].strip().lower()
+    if not re.fullmatch('[a-z]+', w):
+        return False
+    _, _, 名 = _成._表()
+    return w in 名 and _成._詞類(w) <= _人名義
 
 def 分圈(字: str, 號: str, 事實) -> str:
     if 字 == '*':
         return '群'
     if 字[:1].isupper():
+        return '人'
+    if _小寫人名(字):
         return '人'
     表 = _分圈表()
     頭 = 字.lower().split()[-1] if 字.split() else 字.lower()

@@ -1,0 +1,7 @@
+{"表": "條件連接詞", "式": "(?:If|Given that|Suppose(?: that)?)", "說明": "If C, how／what／calculate …? → C. How …?（二任 12-17 起的讀法；十四任 12-18 收進 每句出事實._前置時序，加題身重複事件不再加）"}
+{"表": "時序連接詞", "式": "(?:After|When|Once|As soon as)", "說明": "句首 After／When／Once S1, S2 → S1. S2.（S1 先發生）；十四任 12-18 總指揮核卡：When 只收句首有逗號、S1 有定式動詞的子句"}
+{"表": "問句頭", "式": "(?:how|what|in how|calculate|find|determine|compute)\\b", "說明": "條件句後面接的問句頭"}
+{"表": "時序排除", "式": "(?i)\\b(?:would|could|should|might|will|same|altogether|together|in total|combined|years? old|ages?|older|younger|as many|as much|twice|times|instead)\\b", "說明": "S1／S2 有這些＝假設、未來關係條件（will have the same）、合計方程、年齡時點、比較 → 不當時間先後拆"}
+{"表": "狀態子句", "式": "^(?:[A-Za-z']+ ){1,3}?(?:is|was|are|were|has|had|have)\\s+(?:\\$?\\d|a |an |the |only |about )", "說明": "S1 是狀態（When Tom was 10／After he had 5）不是事件 → 不拆"}
+{"表": "動名前置", "式": "(?:After|Before)", "說明": "十五任 12-18（AH-3／AC-2）：句首 After／Before V-ing X(, and V-ing Y), S VP. → 動名子句主詞＝主句主詞 S（代名詞要指得到前文唯一性別相容人名，否則不攤）；After＝先動名後主句，Before＝先主句後動名。動名詞換三單現在式（概念詞.詞形）。"}
+{"表": "動名並列", "式": ",?\\s+(?:and then|and|then)\\s+(?=[a-z]+ing\\b)", "說明": "動名前置裡第二個以上動名子句的接法（, and receiving 9 back）"}

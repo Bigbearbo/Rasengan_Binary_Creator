@@ -12,6 +12,9 @@ def _載表():
     for l in open(檔, encoding='utf-8'):
         if l.strip():
             o = json.loads(l)
+            if '反義' in o:
+                表[o['表']] = [(re.compile(a), re.compile(b), re.compile(c) if c else None) for a, b, c in o['反義']]
+                continue
             表[o['表']] = re.compile(o['式']) if '式' in o else {k: F(v) for k, v in o['對'].items()} if '對' in o else set(o['詞'])
     return 表
 _表 = _載表()
@@ -24,6 +27,8 @@ _場所容器詞, _佔用客體詞, _人代名 = (_表['場所容器詞'], _表[
 _分數詞, _錢名詞, _非人名首詞 = (_表['分數詞'], _表['錢名詞'], _表['非人名首詞'])
 _起帳消耗詞, _剩餘泛稱 = (_表['起帳消耗詞'], _表['剩餘泛稱'])
 _收受者後, _收受者前 = (_表['收受者後'], _表['收受者前'])
+_否定佔用, _場館介詞, _時點詞 = (_表['否定佔用'], _表['場館介詞'], _表['時點詞'])
+_反義對 = _表['補集反義對']
 
 def _幹(w: str) -> str:
     import 每句出事實 as M
@@ -421,11 +426,48 @@ def 讀句(讀者, 句號: int, 句: str) -> str | None:
         _全還原(讀者, 快)
     return '吸附句讀：無匹配安全句型'
 
+def _佔用原句(讀者, 佔名: str) -> str:
+    值 = 讀者.簿.量名.get(佔名)
+    原 = getattr(讀者, '原文', '') or ''
+    身 = [s for s in re.split('(?<=[.!?])\\s+', 原.strip()) if s and (not s.endswith('?'))]
+    if 值 is None:
+        return ' '.join(身).lower()
+    數 = str(值.numerator) if getattr(值, 'denominator', 1) == 1 else str(float(值))
+    含 = [s for s in 身 if re.search(f'(?<![\\d.]){re.escape(數)}(?![\\d])', s.replace(',', ''))]
+    return (含[0] if len(含) == 1 else ' '.join(身)).lower()
+
+def _佔用綁定(佔句: str | None, 問句: str, 主: str, 問物: str, 多場館=None) -> str | None:
+    if 佔句 is None:
+        return None
+    if _否定佔用.search(佔句):
+        return '吸附句讀·Q1：佔用句是否定／空位（不是佔用量，不扣）'
+    主幹 = {_幹(w) for w in re.findall('[a-z]+', str(主).lower())}
+    for 文 in (佔句, 問句.lower()):
+        for m in [*_場館介詞.finditer(文), *(多場館.finditer(文) if 多場館 else ())]:
+            v = m.group(1).lower()
+            if v in _時點詞 or _幹(v) == 問物 or v in ('total', 'all', 'use', 'it', 'them'):
+                continue
+            if _幹(v) not in 主幹:
+                return f'吸附句讀·Q1：場館不同（{v} 不是容量帳 {主}）'
+    時 = lambda 文: {w for w in re.findall('[a-z]+', 文.lower()) if w in _時點詞}
+    if 時(佔句) != 時(問句):
+        return f'吸附句讀·Q1：佔用句與問句時點不同（{sorted(時(佔句))}／{sorted(時(問句))}）'
+    return None
+
 def _讀空位補集問(讀者, 問句: str) -> str | None:
-    if not (_空位詞.search(問句) and re.search('(?i)\\bhow\\s+many\\b', 問句)):
+    if not re.search('(?i)\\bhow\\s+many\\b', 問句):
         return '吸附句讀·Q1：非空位問句'
-    m1 = re.search('(?i)\\bhow\\s+many\\s+(?:empty|vacant|unoccupied|available|unused|free|open|unfilled)\\s+([a-z]+)\\b', 問句)
-    m2 = re.search('(?i)\\bhow\\s+many\\s+([a-z]+)\\s+(?:are|were|remain|are\\s+left)\\s+(?:still\\s+)?(?:empty|vacant|unoccupied|available|unused|free|open|unfilled)\\b', 問句)
+    反 = None if _空位詞.search(問句) else next(((b, c) for a, b, c in _反義對 if a.search(問句)), None)
+    if not _空位詞.search(問句) and (not 反):
+        return '吸附句讀·Q1：非空位問句'
+    if 反:
+        m1 = None
+        m2 = re.search('(?i)\\bhow\\s+many\\s+([a-z]+)\\s+(?:are|were)\\s+(?:still\\s+)?(\\w+(?:\\s+\\w+)?)\\s*(?:today|now)?\\s*\\?', 問句)
+        if m2 and (not next((a for a, b, c in _反義對 if a.search(問句))).search(m2.group(2))):
+            m2 = None
+    else:
+        m1 = re.search('(?i)\\bhow\\s+many\\s+(?:empty|vacant|unoccupied|available|unused|free|open|unfilled)\\s+([a-z]+)\\b', 問句)
+        m2 = re.search('(?i)\\bhow\\s+many\\s+([a-z]+)\\s+(?:are|were|remain|are\\s+left)\\s+(?:still\\s+)?(?:empty|vacant|unoccupied|available|unused|free|open|unfilled)\\b', 問句)
     問物 = _幹((m1 or m2).group(1)) if m1 or m2 else None
     if not 問物:
         return '吸附句讀·Q1：無法辨識空位物名'
@@ -444,7 +486,11 @@ def _讀空位補集問(讀者, 問句: str) -> str | None:
             if 名 in 未接 and item.get('散'):
                 詞列 = ' '.join(item.get('詞') or [])
                 單位 = (item.get('單位') or '').lower()
-                if item.get('佔用') or _佔用詞.search(詞列) or 單位 in _佔用客體詞:
+                if 反 and 反[0].search(詞列) and (_幹(單位) == 問物):
+                    佔名 = 名
+                    要清未接 = {名}
+                    break
+                if not 反 and (item.get('佔用') or _佔用詞.search(詞列) or 單位 in _佔用客體詞):
                     佔名 = 名
                     要清未接 = {名}
                     break
@@ -463,6 +509,12 @@ def _讀空位補集問(讀者, 問句: str) -> str | None:
                 佔名 = f'{讀者.簿.人號(佔主)}.{讀者.簿.物號(佔物)}'
     if 佔名 is None:
         return f'吸附句讀·Q1：找不到唯一佔用量（未接={len(未接)}）'
+    佔句 = _佔用原句(讀者, 佔名) if 佔名 in (getattr(讀者.簿, '量名', {}) or {}) else None
+    if 反 and 佔句 is None:
+        return '吸附句讀·Q1：反義補集找不到佔用原句'
+    綁 = _佔用綁定(佔句, 問句, 主, 問物, 反[1] if 反 else None)
+    if 綁:
+        return 綁
     空名 = 讀者.簿.新量名('空')
     讀者.簿.量名[空名] = None
     ID = f'AQ.{len(讀者.簿.事實) + 1}'

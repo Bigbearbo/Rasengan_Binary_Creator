@@ -15,9 +15,10 @@ def _指稱工具():
     if '指稱' not in _快:
         import importlib.util
         from pathlib import Path
-        p = Path(__file__).resolve().parents[3] / '交換' / '中文原型' / '主線' / '指稱工具.py'
+        上 = Path(__file__).resolve().parents
+        p = next((q for q in (上[3] / '交換' / '中文原型' / '主線' / '指稱工具.py', 上[2] / '中文' / '指稱工具.py') if q.exists()), None)
         m = None
-        if p.exists():
+        if p is not None:
             spec = importlib.util.spec_from_file_location('指稱工具', p)
             m = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(m)

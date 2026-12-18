@@ -144,10 +144,13 @@ def 條件不明(r):
 
 def 鏈(舊, 新):
     out = []
-    for c in Q.git('rev-list', '--reverse', f'{舊}..{新}', '--', Q.相G).split():
-        改 = [x for x in Q.git('diff-tree', '--no-commit-id', '--name-only', '-r', c, '--', Q.相G).splitlines() if x.endswith('.py')]
+    文 = Q.git('log', '--reverse', '--name-only', '--format=%x01%H%x02%ct%x02%s', f'{舊}..{新}', '--', Q.相G)
+    for 塊 in 文.split('\x01')[1:]:
+        頭, _, 檔們 = 塊.partition('\n')
+        c, ct, 訊息 = (頭.split('\x02') + ['', ''])[:3]
+        改 = [x.strip() for x in 檔們.splitlines() if x.strip().endswith('.py')]
         if 改:
-            out.append({'commit': c[:8], '改': 改, '訊息': Q.git('log', '-1', '--format=%s', c).strip()[:70]})
+            out.append({'commit': c[:8], '改': 改, '訊息': 訊息.strip()[:70], '時': int(ct) if ct.strip().isdigit() else 0})
     return out
 
 def 分段(鏈們, 登記, 段上限=6):
@@ -2076,7 +2079,7 @@ def 該開(舊, 張數=3, 等分=60):
     if not 新們:
         未登們 = 鏈(Q.短(舊), Q.短('HEAD'))
         if 未登們:
-            時們 = [(x['commit'], int(Q.git('log', '-1', '--format=%ct', x['commit']).strip())) for x in 未登們]
+            時們 = [(x['commit'], x['時'] or int(Q.git('log', '-1', '--format=%ct', x['commit']).strip())) for x in 未登們]
             未登分 = (time.time() - min((t for _, t in 時們))) / 60
             if 未登分 >= 未登記照開分:
                 說們.append(f'{舊}..HEAD 沒有新登記，但未登記程式提交 {len(時們)} 個、最舊等 {未登分:.0f} 分 → 照開')
@@ -2150,6 +2153,8 @@ def 守候一次(張數=3, 等分=60, 舊=None, 失敗=None):
             _記(_說)
     except Exception as e:
         _記(f'事實表量測 tick 例外 {type(e).__name__}: {str(e)[:120]}')
+    if (HERE / '實驗小助手_舊路停.txt').exists():
+        return (False, 失敗)
     舊 = 舊 or 上批終點()
     if not 舊:
         _記('沒有上一批終點（實驗小助手紀錄.jsonl 空），要給 --舊=')
@@ -2316,6 +2321,20 @@ def 批後守門帳(批):
         return 說 + '；增加 → 推播：' + 推播(f"實驗小助手守候 批{批} 守門觸發帳 變多：{說}。新增 拒→錯 {'、'.join(增錯) or '無'}；新增 誤擋 {'、'.join(增對) or '無'}。看 分層\\守門觸發帳.md 第 5、6 節，派 A1（守門）／A2／A3", f'守門帳增{批}')
     return 說
 
+def _心跳(秒):
+    try:
+        import os
+        try:
+            st = json.loads((HERE / '實驗小助手_事實表狀態.json').read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            st = {}
+        跑 = st.get('跑中') or {}
+        行 = f"{time.strftime('%m-%d %H:%M')} 心跳 pid {os.getpid()} 這輪 {秒:.0f} 秒｜事實表：跑中 {(str(跑.get('類')) + ' ' + str(跑.get('參'))[:8] if 跑 else '無')}、最後看過HEAD {str(st.get('最後看過HEAD'))[:8]}、最後全尺通過版 {str(st.get('最後全尺通過版'))[:8]}\n"
+        with open(守候記, 'a', encoding='utf-8') as f:
+            f.write(行)
+    except Exception:
+        pass
+
 def 守候(每分=10, 張數=3, 等分=60, 舊=None, 一輪=False):
     import os
     舊pid = 守候中()
@@ -2350,12 +2369,14 @@ def 守候(每分=10, 張數=3, 等分=60, 舊=None, 一輪=False):
                     pass
                 _記('原始碼改了（實驗小助手.py／快驗.py）→ 交棒：' + 背景守候(參))
                 return
+            _輪始 = time.time()
             try:
                 開了, 失敗 = 守候一次(張數, 等分, 舊, 失敗)
             except Exception:
                 import traceback
                 開了 = False
                 _記('這輪出錯：\n' + traceback.format_exc()[-1500:])
+            _心跳(time.time() - _輪始)
             舊 = None
             if 一輪 and 開了:
                 _記('--一輪：開過一批，結束')

@@ -12,7 +12,7 @@ def main(a):
     import 事實表量測 as 量
     受 = None if '--號' not in a else [x for x in (取('--號', '') or '').split(',') if x]
     種子 = 取('--種子')
-    r = 量.抽樣快驗(取('--基'), 受, int(取('--抽', 200)), int(種子) if 種子 else None, 取('--標籤', '抽樣'), 取('--樹讀者', '全部'), 樣們=[a[i + 1] for i, x in enumerate(a) if x == '--樣' and i + 1 < len(a)])
+    r = 量.抽樣快驗(取('--基'), 受, int(取('--抽', 200)), int(種子) if 種子 else None, 取('--標籤', '抽樣'), 取('--樹讀者', '全部'), 樣們=[a[i + 1] for i, x in enumerate(a) if x == '--樣' and i + 1 < len(a)], 前帳=取('--前帳'))
     print('過' if r == 0 else '未過' if r == 1 else '沒量成')
     return r
 if __name__ == '__main__':
