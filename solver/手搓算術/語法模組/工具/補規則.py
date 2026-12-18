@@ -1404,7 +1404,9 @@ def _全節點():
             if d.get('細類') == '節點':
                 節.append((d.get('詞', ''), d, f.name))
             elif d.get('細類'):
-                說[d['細類']].add(d.get('詞', '').lower())
+                for 類 in d['細類'] if isinstance(d['細類'], list) else [d['細類']]:
+                    if isinstance(類, str):
+                        說[類].add(d.get('詞', '').lower())
     return (節, 說)
 
 def 查名():

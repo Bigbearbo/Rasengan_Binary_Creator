@@ -16,7 +16,6 @@ def _數詞():
 def _數字串(v):
     v = F(v)
     return str(v.numerator) if v.denominator == 1 else str(float(v)) if (v * 100).denominator == 1 else f'{v.numerator}/{v.denominator}'
-_one習 = re.compile('\\b(?:no one|each one|every one|one another|one (?:right )?after (?:the other|another)|one at a time|one by one|one of (?:them|us|the)|from one|one [a-z]+ and the other|one jar|one garden|one bed)\\b', re.I)
 _擋 = re.compile('\\b(?:dozens?|half|halves|twice|double|triple|thrice|percent|quarter|thirds?|fourths?|fifths?|sevenths?|eighths?)\\b|%|\\d/\\d', re.I)
 
 def _切(q):
@@ -27,21 +26,8 @@ def _切(q):
     return (q[:m.start()].strip(), m.group(1).strip())
 
 def _數們(s):
-    詞 = _數詞()
-    out = []
-    遮 = _one習.sub(lambda m: '#' * len(m.group(0)), s)
-    for m in re.finditer('(?<![\\w.])(\\$?)(\\d[\\d,]*(?:\\.\\d+)?)(?!\\d|(?:st|nd|rd|th)\\b)', s):
-        t = m.group(2).rstrip(',')
-        e = m.start(2) + len(t)
-        後 = s[e:e + 16].lower()
-        錢 = bool(m.group(1)) or bool(re.match('[- ]dollars?\\b', 後))
-        u = re.match('[- ]([a-z]+)', 後)
-        out.append((m.start(), e, F(t.replace(',', '')), m.group(0), 錢, u.group(1) if u else ''))
-    for m in re.finditer('\\b(' + '|'.join(sorted(詞, key=len, reverse=True)) + ')\\b', 遮, re.I):
-        後 = s[m.end():m.end() + 16].lower()
-        u = re.match('[- ]([a-z]+)', 後)
-        out.append((m.start(), m.end(), F(詞[m.group(1).lower()]), m.group(1), bool(re.match('[- ]dollars?\\b', 後)), u.group(1) if u else ''))
-    return sorted(out)
+    import 數 as _數模
+    return _數模.相容(s, _數詞())
 _量單 = '(?:milliliters?|liters?|meters?|centimeters?|millimeters?|kilometers?|grams?|kilograms?|ounces?|pounds?|inches|inch|feet|foot|yards?|miles?|seconds?|minutes?|hours?|days?|weeks?|months?|years?|cents?|quarts?|gallons?|cups?|pints?)'
 
 def _問單不符(問, 數):

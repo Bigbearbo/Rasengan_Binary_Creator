@@ -33,7 +33,10 @@ def main(a):
     if a[0] == '--尺':
         題們 = [(d['題號'], d['題目'], d['標答']) for d in map(json.loads, 尺檔.read_text(encoding='utf-8').splitlines()) if d]
         return 1 if 跑(題們) else 0
-    題們 = json.loads(Path(a[0]).read_text(encoding='utf-8'))
+    if a[0].endswith('.jsonl'):
+        題們 = [(d['題號'], d['題目'], '拒' if d.get('應拒') else d['標答']) for d in map(json.loads, Path(a[0]).read_text(encoding='utf-8').splitlines()) if d]
+    else:
+        題們 = json.loads(Path(a[0]).read_text(encoding='utf-8'))
     錯 = 跑(題們)
     if '--寫' in a:
         if 錯:

@@ -21,7 +21,7 @@ _表 = _載表()
 _不安全句, _率詞, _比例of = (_表['不安全句'], _表['率詞'], _表['比例of'])
 _花失動詞, _錢失動詞, _錢得動詞 = (_表['花失動詞'], _表['錢失動詞'], _表['錢得動詞'])
 _流向失, _流向得, _短語得, _短語失 = (_表['流向失'], _表['流向得'], _表['短語得'], _表['短語失'])
-_佔用詞, _空位詞, _剩餘問詞, _均分詞 = (_表['佔用詞'], _表['空位詞'], _表['剩餘問詞'], _表['均分詞'])
+_佔用詞, _空位詞, _剩餘問詞 = (_表['佔用詞'], _表['空位詞'], _表['剩餘問詞'])
 _前修飾, _後修飾 = (_表['前修飾'], _表['後修飾'])
 _場所容器詞, _佔用客體詞, _人代名 = (_表['場所容器詞'], _表['佔用客體詞'], _表['人代名'])
 _分數詞, _錢名詞, _非人名首詞 = (_表['分數詞'], _表['錢名詞'], _表['非人名首詞'])
@@ -29,6 +29,7 @@ _起帳消耗詞, _剩餘泛稱 = (_表['起帳消耗詞'], _表['剩餘泛稱']
 _收受者後, _收受者前 = (_表['收受者後'], _表['收受者前'])
 _否定佔用, _場館介詞, _時點詞 = (_表['否定佔用'], _表['場館介詞'], _表['時點詞'])
 _反義對 = _表['補集反義對']
+_報價句, _全買 = (_表['報價句'], _表['報價全買'])
 
 def _幹(w: str) -> str:
     import 每句出事實 as M
@@ -122,6 +123,16 @@ def _升帳懸空錢(讀者, 截止句號: int | None=None) -> tuple[str, str] |
             return None
         if re.search('(?i)\\b(?:his|her|their|my|its|our|your)\\s+\\$?\\s*$', 原句[:pos]) or _比例of.search(原句):
             return None
+        mp = _報價句.search(原句)
+        if mp:
+            if sum((bool(_報價句.search(t)) for t in 讀者.句們[:-1])) >= 2 and (not any((_全買.search(t) for t in 讀者.句們[:-1]))):
+                return None
+            幹 = _幹(mp.group(1).lower())
+            for j, t in enumerate(讀者.句們[:-1]):
+                if j == 句號:
+                    continue
+                if re.search('(?i)\\bof each\\b', t) or any((_幹(m.group(2).lower()) == 幹 and F(m.group(1)) != 1 for m in re.finditer('(?i)\\b(\\d+(?:\\.\\d+)?)\\s+(?:[a-z]+\\s+)?([a-z]+)', t))):
+                    return None
         子 = _句內局部子句(原句, pos)
         向 = _判錢方向(子)
         if not 向:
@@ -330,6 +341,8 @@ def _讀修飾語單數移轉(讀者, 句號: int, 句: str) -> str | None:
     數們 = M._數們(句)
     if len(數們) != 1:
         return '吸附句讀·S2：僅處理單數句'
+    if re.search('(?i)\\b(?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?|\\d+/\\d+)\\b[^.]*?\\bof\\b', 句):
+        return '吸附句讀·S2：句裡還有分數片語（a quarter of the X were sold, and 6 arrived），不是單數句'
     x = 數們[0]
     if re.match("(?i)\\s*(?:am|pm|a\\.m\\.|p\\.m\\.|o'clock)\\b", 句[x[1]:]):
         return '吸附句讀·S2：唯一數為時刻'
@@ -607,45 +620,6 @@ def _讀剩餘收攏問(讀者, 問句: str) -> str | None:
     讀者.簿.問 = f'{讀者.簿.人號(主)}.{讀者.簿.物號(物)}'
     return None
 
-def _讀均分費用問(讀者, 問句: str) -> str | None:
-    m = re.search('(?i)\\bhow\\s+much\\s+(?:money\\s+)?(?:does|did|will|should)\\s+each\\s+([a-z]+)\\s+pay\\b', 問句)
-    if not m:
-        return '吸附句讀·Q3：非均分付費問句'
-    if not _均分詞.search(讀者.原文 or ''):
-        return '吸附句讀·Q3：全文無均分線索'
-    if any((_不安全句.search(s) for s in 讀者.句們[:-1])):
-        return '吸附句讀·Q3：含不安全詞'
-    人詞 = _幹(m.group(1))
-    未接 = getattr(讀者, '未接', set()) or set()
-    率量 = getattr(讀者, '率量', []) or []
-    人候 = [item['名'] for item in 率量 if item.get('名') in 未接 and _幹(item.get('單位') or '') == 人詞]
-    錢列 = _找錢數格(讀者)
-    if len(人候) != 1 or not 錢列:
-        return f'吸附句讀·Q3：人數或費用不明（人={len(人候)}, 錢={len(錢列)}）'
-    人數名 = 人候[0]
-    錢名們 = [x[2] for x in 錢列]
-    if not 未接.issubset({人數名} | set(錢名們)):
-        return '吸附句讀·Q3：存在其他未接量，拒猜'
-    物號 = 讀者.簿.物號('dollar')
-    if len(錢名們) == 1:
-        總費名 = 錢名們[0]
-    else:
-        總費名 = 讀者.簿.新量名('總費')
-        讀者.簿.量名[總費名] = None
-        ID1 = f'AQ.{len(讀者.簿.事實) + 1}'
-        讀者.簿.事實.append(('加總', ID1, 0, 總費名, 錢名們))
-        讀者.簿.行角色[ID1] = '費用合計（吸附句讀）'
-    每份名 = 讀者.簿.新量名('每份')
-    讀者.簿.量名[每份名] = None
-    ID2 = f'AQ.{len(讀者.簿.事實) + 1}'
-    讀者.簿.事實.append(('率', ID2, 0, 總費名, 每份名, 物號, 人數名))
-    讀者.簿.行角色[ID2] = '均分每份（吸附句讀）'
-    讀者.未接.discard(人數名)
-    for k in 錢名們:
-        讀者.未接.discard(k)
-    讀者.簿.問 = 每份名
-    return None
-
 def _讀量詞剩餘問(讀者, 問句: str) -> str | None:
     m = re.search('(?i)\\bhow\\s+many\\s+([a-z]+)\\s+of\\s+([a-z]+)\\s+(?:are|is|were|was)\\s+(?:still\\s+)?(?:left|remaining)\\b(?:\\s+(?:in|on|at)\\s+the\\s+([a-z]+))?\\s*\\?', 問句)
     if not m:
@@ -666,7 +640,7 @@ def _讀量詞剩餘問(讀者, 問句: str) -> str | None:
 
 def 讀問(讀者, 問句: str) -> str | None:
     快 = _全快照(讀者)
-    for fn in (_讀空位補集問, _讀剩餘收攏問, _讀均分費用問, _讀量詞剩餘問):
+    for fn in (_讀空位補集問, _讀剩餘收攏問, _讀量詞剩餘問):
         因 = fn(讀者, 問句)
         if 因 is None:
             return None

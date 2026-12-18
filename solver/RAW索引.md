@@ -1,6 +1,6 @@
 # RAW 索引（solver/ 的 raw 連結，給 GPT 等直接讀）
 
-版本：開發倉 HEAD `81eddf0fe2236409eca5f89af4db56c01b1da7cc`；產生：2026-12-18 20:54（GitHub同步.py 每 12 小時同步時重產）
+版本：開發倉 HEAD `d23f1d0911d773f23babd59230d6ce7be13358b8`；產生：2026-12-19 07:05（GitHub同步.py 每 12 小時同步時重產）
 
 ## 入口
 
@@ -151,6 +151,8 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%8C%87%E6%8F%AE%E5%89%8D%E7%BD%AE.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%8C%87%E7%A8%B1%E9%80%A3%E5%9B%9E.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%94%B9%E5%AF%AB%E5%AE%88%E6%81%86.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%B4%E9%AB%94%E9%83%A8%E5%88%86.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%B8.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%B8%E5%AD%97%E5%89%8D%E8%99%95%E7%90%86.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%B8%E5%AD%97%E6%A8%99%E7%B1%A4.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%B8%E7%9A%84%E9%97%9C%E4%BF%82.py
@@ -168,8 +170,10 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%A8%B9%E8%AE%80%E8%80%85.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%AF%8F%E5%8F%A5%E5%87%BA%E4%BA%8B%E5%AF%A6.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%AF%94%E4%BE%8B%E5%8F%A5.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%AF%94%E7%8E%87%E5%B9%B3%E5%9D%87.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%AF%94%E8%B3%BD%E6%A8%A1%E5%BC%8F.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E7%89%A9%E4%BB%B6%E9%9B%86%E5%90%88.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E7%8E%87%E6%99%82%E9%95%B7.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E7%9F%AD%E5%8F%A5%E8%AE%80%E6%B3%95.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E7%A7%BB%E8%BD%89%E5%B8%B3.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E7%A9%8D%E6%9C%A8%E8%9E%BA%E6%97%8B%E8%AA%9E_%E5%90%8C%E6%A0%BC42.json
@@ -186,6 +190,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E7%AD%94%E5%8F%A5.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E7%AD%94%E6%A1%88%E5%96%AE%E4%BD%8D.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E7%AD%94%E6%A1%88%E8%A6%8F%E6%A0%BC.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E7%AE%97%E5%BC%8F%E5%95%8F.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E7%B0%A1%E5%96%AE%E5%B8%B3.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E7%B5%90%E6%9E%9C%E5%BA%AB.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E7%BF%BB%E4%B8%8D%E5%87%BA%E5%B8%B3.py
@@ -1331,6 +1336,8 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%8B%B1%E6%96%87%E9%9A%8E%E6%A2%AF/%E6%A6%82%E5%BF%B5%E8%A1%A8_%E5%88%86/%E5%9D%87%E5%88%86.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%8B%B1%E6%96%87%E9%9A%8E%E6%A2%AF/%E6%A6%82%E5%BF%B5%E8%A1%A8_%E5%88%86/%E5%AD%97%E6%8F%9B%E9%9B%86%E5%90%88_A1%E4%B8%83%E4%B8%83.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%8B%B1%E6%96%87%E9%9A%8E%E6%A2%AF/%E6%A6%82%E5%BF%B5%E8%A1%A8_%E5%88%86/%E5%AE%88%E6%81%86.jsonl
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%8B%B1%E6%96%87%E9%9A%8E%E6%A2%AF/%E6%A6%82%E5%BF%B5%E8%A1%A8_%E5%88%86/%E6%95%B4%E9%AB%94%E9%83%A8%E5%88%86.jsonl
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%8B%B1%E6%96%87%E9%9A%8E%E6%A2%AF/%E6%A6%82%E5%BF%B5%E8%A1%A8_%E5%88%86/%E6%95%B8.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%8B%B1%E6%96%87%E9%9A%8E%E6%A2%AF/%E6%A6%82%E5%BF%B5%E8%A1%A8_%E5%88%86/%E6%95%B8%E9%87%8F%E8%A9%9E%E8%A1%A8.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%8B%B1%E6%96%87%E9%9A%8E%E6%A2%AF/%E6%A6%82%E5%BF%B5%E8%A1%A8_%E5%88%86/%E6%99%82%E5%BA%8F.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%8B%B1%E6%96%87%E9%9A%8E%E6%A2%AF/%E6%A6%82%E5%BF%B5%E8%A1%A8_%E5%88%86/%E6%99%82%E9%95%B7.jsonl
@@ -2161,14 +2168,14 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 
 - solver/中文/字典補充.json（8.9 MB）
 - solver/手搓算術/語法模組/積木螺旋語_規則_掃.json（2.8 MB）
-- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（9.0 MB）
+- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（9.8 MB）
 - solver/手搓算術/語法模組/知識庫/名詞類別_WordNet.json（5.8 MB）
 - solver/手搓算術/語法模組/知識庫/詞形庫.json（1.4 MB）
-- solver/手搓算術/語法模組/英文階梯/GPT換說法_ZeroGPU_1209.jsonl（22.4 MB）
-- solver/手搓算術/語法模組/英文階梯/ZeroGPU變形_判分.jsonl（9.9 MB）
+- solver/手搓算術/語法模組/英文階梯/GPT換說法_ZeroGPU_1209.jsonl（23.0 MB）
+- solver/手搓算術/語法模組/英文階梯/ZeroGPU變形_判分.jsonl（10.1 MB）
 - solver/手搓算術/語法模組/英文階梯/orca池.json（7.8 MB）
 - solver/手搓算術/語法模組/英文階梯/推測帳_英文讀解.jsonl（2.7 MB）
 - solver/手搓算術/語法模組/英文階梯/自家Orca.json（1.3 MB）
 - solver/手搓算術/語法模組/詞分類/庫.json（5.7 MB）
-- solver/手搓算術/語法模組/造表線/查詢帳_WordNet.jsonl（7.5 MB）
+- solver/手搓算術/語法模組/造表線/查詢帳_WordNet.jsonl（7.7 MB）
 - solver/手搓算術/題集/MAWPS/calc-mawps_original-splits.jsonl（2.0 MB）

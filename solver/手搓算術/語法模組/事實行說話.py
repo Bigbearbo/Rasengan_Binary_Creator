@@ -239,9 +239,17 @@ def _簽同(a, b):
         da.setdefault(v, set()).add((n, r))
     for v, n, r in b:
         db.setdefault(v, set()).add((n, r))
+    try:
+        import 問句讀法
+        物同 = 問句讀法.載().get('物同') or {}
+    except Exception:
+        物同 = {}
+
+    def _幹集(n):
+        return {物同.get(w2, w2) for w in n.split() for w2 in [re.sub('ie$', 'y', w)]}
 
     def _合(x, y):
-        return any((r1 == r2 and set(n1.split()) & set(n2.split()) for n1, r1 in x for n2, r2 in y))
+        return any((r1 == r2 and _幹集(n1) & _幹集(n2) for n1, r1 in x for n2, r2 in y))
     for v in set(da) & set(db):
         if not _合(da[v], db[v]):
             return False

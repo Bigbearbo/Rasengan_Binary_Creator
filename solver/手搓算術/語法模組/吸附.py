@@ -1472,7 +1472,7 @@ def _全賣收入讀(q):
     return {'題': q, '主': 主, '物': 物, '單價': 單價, '錄': 錄, 'n': n, '份': 份, '減': 減, '賣': 賣}
 _基準起點詞 = '\\b(?:original|originally|initial|initially|starting|beginning|at first)\\b'
 _基準上步詞 = '\\b(?:remaining|rest|left|leftover|reduced|new|discounted|sale|resulting|current)\\b'
-_基準減動 = '\\b(?:cut off|cuts off|cut|cuts|used|uses|use|sold|sells|sell|spent|spends|spend|removed|removes|remove|gave away|gives away|given away|ate|eats|eaten|lost|loses|taken|takes|took|drained|drains|poured out|pours out|donated|donates|shipped|ships|broke|broken|burned|evaporated|leaked)\\b'
+_基準減動 = '\\b(?:got off|gets off|get off|got out|gets out|stepped off|steps off|cut off|cuts off|cut|cuts|used|uses|use|sold|sells|sell|spent|spends|spend|removed|removes|remove|gave away|gives away|given away|ate|eats|eaten|lost|loses|taken|takes|took|drained|drains|poured out|pours out|donated|donates|shipped|ships|broke|broken|burned|evaporated|leaked)\\b'
 _基準加動 = '\\b(?:added|adds|add|poured in|pours in|bought|buys|buy|received|receives|got|gets|found|finds|collected|collects|picked|picks|won|wins|winning|earned|earns|earning|returned|refunded|deposited|restored)\\b'
 _基準價減 = '\\b(?:reduces?|reduced|decreases?|decreased|lowers?|lowered|cuts?|marks? down|marked down|discounts?|discounted|drops?|dropped|falls?|fell)\\b'
 _基準價加 = '\\b(?:increases?|increased|raises?|raised|marks? up|marked up|rises?|rose|goes up|went up)\\b'
@@ -1586,6 +1586,8 @@ def _基準鏈讀(q):
     if not 步們 or (上限 is None and (not any((s[0] == '比' for s in 步們)))):
         return None
     問式 = 問.lower()
+    if re.search('(?<![\\w.])\\d', 問式):
+        return None
     if re.search('\\b(?:first|second|third|fourth|fifth|before)\\b|\\bafter (?!(?:both|all|the (?:discount|changes|increase|decrease|price changes?)|these|those)\\b)', 問式):
         return None
     if 上限 is not None and re.search('\\bwhat percent(?:age)? of (?:the|its)\\b', 問式):

@@ -2552,6 +2552,8 @@ def 時序帳倒推(q):
         return None
     mu = re.search('\\bhow (?:many|much)\\s+((?:[a-z-]+\\s+){0,2}?[a-z]+)\\s+(?:had|did|were|was|sat|lay|filled|are|is|does|do|in|on)\\b', 問, re.I) or re.search('\\bhow many\\s+([a-z-]+)', 問, re.I)
     錢 = bool(re.search('\\bhow much money\\b|\\bhow many dollars\\b', 問, re.I))
+    _問人m = re.search('\\b(?:did|does|do|had|has|have|was|were)\\s+([A-Z][a-z]+)\\b', 問)
+    問人 = _問人m.group(1) if _問人m else None
     if not mu and (not 錢):
         return None
     問詞 = mu.group(1).split() if mu else ['dollars']
@@ -2649,6 +2651,9 @@ def 時序帳倒推(q):
                 操.append(('乘', 1 - f末))
                 只加減 = False
                 步.append(f'Then {mf末.group(1)} was taken out, leaving {_串(1 - f末)} of it.')
+            末主們 = re.findall('\\b([A-Z][a-z]+)\\s+(?:now\\s+|still\\s+|only\\s+)?(?:has|have|had|was|were|is|ended|kept|counted)\\b', c)
+            if 問人 and 末主們 and (問人 not in 末主們):
+                return _拒('時序帳倒推', f'末量是 {末主們[0]} 的，問的是 {問人}')
             末 = 數c[0][2]
             用 += 1
             步.append(f'At the end: {_串(末)}.')

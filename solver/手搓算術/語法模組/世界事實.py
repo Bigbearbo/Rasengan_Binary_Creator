@@ -180,7 +180,8 @@ def _多單位(讀者, 單位):
     g = 量綱(m面.group(1) if m面 else 單位)[0]
     文 = _題正規(getattr(讀者, '原文', '') or '')
     種 = set()
-    for w in set(re.findall('[a-z]+', 文.lower())):
+    縮 = {單位換算.數後單位(w) for w in re.findall('\\d\\s*([A-Za-z]+)\\b', 文)}
+    for w in set(re.findall('[a-z]+', 文.lower())) | 縮:
         u = 單位換算.單位(w) or 單位換算.單位(_單(w))
         if u is not None and u.dim == g:
             種.add(u.canon)
@@ -407,9 +408,11 @@ def _必中(槽, 項):
     if 槽.get('向') and 項.get('向') and (項.get('主類') == '人') and (槽['向'] != 項['向']):
         return False
     必 = 槽.get('必詞')
+    字 = ' ' + ' '.join(項.get('詞') or []).lower() + ' '
+    if any((f' {w} ' in 字 for w in 槽.get('禁詞') or [])):
+        return False
     if not 必:
         return True
-    字 = ' ' + ' '.join(項.get('詞') or []).lower() + ' '
     return any((f' {w} ' in 字 for w in 必))
 
 def _詞分(槽, 項):
@@ -489,6 +492,12 @@ def _名詞(字們):
         i += 1
     if i >= len(字們):
         return (None, 0)
+    if i == 0:
+        import 單位換算
+        原 = 字們[0].strip('.,;:?!')
+        全 = 單位換算.數後單位(原)
+        if 全 != 原:
+            return (全, 1)
     w = 字們[i].lower().strip('.,;:?!')
     if w in ('square', 'sq') and i + 1 < len(字們):
         w2 = 字們[i + 1].lower().strip('.,;:?!')
@@ -527,7 +536,17 @@ def _修飾單位(q):
     q = re.sub('(?i)\\b(an?) (\\d+(?:\\.\\d+)?)-([a-z]+) ((?:[a-z]+ )?[a-z]+)\\b', lambda m: f'{m.group(1)} {m.group(4)} for {m.group(2)} {m.group(3)}' if 單(m.group(3)) and (not re.search('\\b(?:bill|note)\\b', m.group(4))) else m.group(0), q)
     return q
 
-def _題正規(q):
+def _並列容器句(讀者, 句) -> bool:
+    m = re.match('(?i)^\\s*(?:a|an|one) ([a-z]+) (?:holds|contains|can hold) \\d+(?:\\.\\d+)? ([A-Za-z]+)\\b', 句)
+    if not m or _表單位(m.group(1)):
+        return False
+    import 單位換算
+    u = 單位換算.數後單位(m.group(2))
+    if not _表單位(u) or str(量綱(u)[0] or '').startswith('件:'):
+        return False
+    return bool(re.search('(?i)\\b(?:another|the other) ' + re.escape(m.group(1)) + '\\b', getattr(讀者, '原文', '') or ''))
+
+def _題正規(q, 容量=True):
     try:
         import 吸附
         q = 吸附._數詞轉(q)
@@ -539,7 +558,7 @@ def _題正規(q):
     q = re.sub('(?i)\\bin (?:one|1|a single) (hour|minute|second|day|week)\\b', 'per \\1', q)
     q = re.sub('(?i)\\b(\\d+(?:\\.\\d+)?) ([a-z]+) (?:on|in|inside|aboard) (?:each|every) ([a-z]+)\\b', '\\1 \\2 per \\3', q)
     q = _修飾單位(q)
-    q = re.sub('(?i)^(\\s*)(?:a|an|one) ([a-z]+) (?:holds|contains|can hold|fits|seats|carries|can carry) (\\d+(?:\\.\\d+)?) ([a-z]+)\\b(?=[^\\d]*$)', lambda m: f'{m.group(1)}{m.group(3)} {m.group(4)} per {m.group(2)}' if not _表單位(m.group(2)) else m.group(0), q)
+    q = re.sub('(?i)^(\\s*)(?:a|an|one) ([a-z]+) (?:holds|contains|can hold|fits|seats|carries|can carry) (\\d+(?:\\.\\d+)?) ([a-z]+)\\b(?=[^\\d]*$)', lambda m: f'{m.group(1)}{m.group(3)} {m.group(4)} per {m.group(2)}' if not _表單位(m.group(2)) and 容量 else m.group(0), q)
     q = re.sub('(?i)\\b(\\d+(?:\\.\\d+)?) (seconds?|minutes?|hours?|days?) to [a-z]+ (?:an?|one|each) ([a-z]+)\\b', '\\1 \\2 per \\3', q)
     q = re.sub('(?i)\\b(?:a|an|one|each) ([a-z]+) of ((?:[a-z]+ ){0,2}?[a-z]+) (?:costs?|is|sells? for|is priced at) (\\d+(?:\\.\\d+)?) (dollars?|cents?)\\b', lambda m: f'{m.group(2)} {m.group(3)} {m.group(4)} per {m.group(1)}', q)
     q = re.sub('(?i)\\b(\\d+) (\\d+(?:\\.\\d+)?) dollars?(?:-dollar)? (bills?|notes?)\\b', lambda m: f'{m.group(1)} {_單(m.group(3))}s at {m.group(2)} dollars per {_單(m.group(3))}', q)
@@ -622,6 +641,10 @@ def _命令問(s):
     詞們 = 問句讀法.載().get('命令詞') or []
     return bool(詞們) and bool(re.match('\\s*(?:' + '|'.join(map(re.escape, 詞們)) + ')\\b', s))
 
+def _剩問形容() -> set:
+    import 問句讀法
+    return set((問句讀法.載().get('異主詞動帳') or {}).get('剩問形容') or [])
+
 def _讀問(問句, q):
     s = 問句.lower()
     剩 = bool(re.search('\\b(?:still|left|remain\\w*|change|get back|got back|gets back|receive back)\\b', s))
@@ -638,7 +661,7 @@ def _讀問(問句, q):
             if 一 in ('square', 'sq') and 二:
                 一, 二 = (f'square {二}', None)
             動 = _停字 | {'does', 'did', 'do', 'will', 'can', 'must', 'could', 'would', 'should', 'pass', 'fill', 'get', 'make'}
-            if 一 in _形容 and 二 and (二 not in 動):
+            if (一 in _形容 or (剩 and 一 in _剩問形容())) and 二 and (二 not in 動):
                 單 = 二
             elif 一 not in _停字:
                 單 = 一
@@ -769,6 +792,43 @@ def _並列可開(讀者, 散們, x):
     fa, fb = ([w for w in a.get('飾', []) if w not in 限], [w for w in b['飾'] if w not in 限])
     return bool(fa and fb and (fa != fb))
 
+def _並列比差(讀者, 句號, ID, x, 數):
+    表 = _並列表().get('比較差詞') or {}
+    詞 = [w.lower() for w in x.get('詞') or []]
+    u = str(x.get('單位') or '').lower()
+    文 = str(x.get('文') or '')
+    m = re.match('\\d[\\d,./]*\\s*([a-z]+)\\s+([a-z]+)\\b(.*)', 文[x['起']:] if isinstance(x.get('起'), int) else '', re.I)
+    if not m or not u or m.group(2).lower() not in 表.get('多', []) + 表.get('少', []):
+        return '不歸'
+    b = _頭飾(x)
+    import 每句出事實 as M
+    比方 = None
+    if re.search('(?i)\\bthan\\b', m.group(3)):
+        mt = re.match('(?i)\\s*than (?:the|that|this) (?:([a-z]+) )?([a-z]+)\\s*[.!?]?\\s*$', m.group(3))
+        if not mt or not b.get('頭') or M._幹(mt.group(2).lower()) != M._幹(str(b.get('頭')).lower()):
+            return '不歸'
+        比方 = (mt.group(1) or '').lower()
+    號 = 1 if m.group(2).lower() in 表.get('多', []) else -1
+    前們 = [d for d in _率狀(讀者) if d.get('散') and b.get('頭') and (d.get('頭') == b.get('頭'))]
+    if 比方 is not None and 前們 and 比方 and (比方 not in [w.lower() for w in 前們[0].get('飾') or []]):
+        return '世界事實·率：比較差 than 的對象不是前一個同名實體'
+    if len(前們) != 1 or len(_率狀(讀者)) != 1 or (not _綱同(前們[0]['單位'], x['單位'])) or (_知(讀者.簿, 前們[0]['名']) is None):
+        return '世界事實·率：比較差（k shorter／longer）對不上唯一的前一個同名實體'
+    a = 前們[0]
+    簿 = 讀者.簿
+    名 = 簿.新量名('散')
+    簿.量名[名] = None
+    讀者.未接 = getattr(讀者, '未接', set()) | {名}
+    _率狀(讀者).append({'名': 名, '單位': x['單位'], '每': None, '知': True, '詞': 詞, **b, '散': True, '主': None, '向': None})
+    差 = 簿.新量名('差')
+    _率狀(讀者)[-1]['差名'] = 差
+    _設(讀者, 差, x)
+    物 = 簿.物號(_單(x['單位']))
+    簿.物註[物] = '可分'
+    簿.事實.append(('比較', ID, 讀者.t, 名, a['名'], 物, '差', 差) if 號 > 0 else ('比較', ID, 讀者.t, a['名'], 名, 物, '差', 差))
+    讀者.登記(句號, 數, 差, '', _單(x['單位']), '比較差（比前一個同名實體多／少）', ID)
+    return None
+
 def _補未知(讀者, x):
     候 = [d for d in _率狀(讀者) if not d['知'] and _項綱同(x, d['單位'], d['每'])]
     if len(候) != 1:
@@ -814,13 +874,17 @@ def _率剩問(讀者, s, 問, 量們):
     總, 底 = (率行[0][3], 率行[0][4])
     if _知(簿, 總) is not None or _知(簿, 底) is None:
         return '不歸'
-    if 總 not in 名單 or _單(名單[總]['單位']) != _單(問['單位']):
+    if 總 not in 名單 or (_單(名單[總]['單位']) != _單(問['單位']) and 量綱(名單[總]['單位'])[1] != 量綱(問['單位'])[1]):
         return '不歸'
     if 每失行 and (not all((_單(名單[f[4]]['單位']) == _單(名單[底]['單位']) and f[5] == 率行[0][5] for f in 每失行))):
         return '不歸'
     每失名 = {x for f in 每失行 for x in (f[3], f[4])}
     失們 = [d for d in 量們 if d['名'] not in (總, 底) and d['名'] not in 每失名]
-    if not (失們 or 每失行) or not all((d.get('散') and d.get('向') in ('得', '失') and (not d.get('主')) and (_單(d['單位']) == _單(問['單位'])) for d in 失們)):
+    初 = _率流初量(讀者, 率行[0], 失們, 問) if not 每失行 else None
+    if 初 is not None:
+        d初, 流向 = 初
+        失們 = [d for d in 失們 if d is not d初]
+    if not (失們 or 每失行 or 初) or not all((d.get('散') and d.get('向') in ('得', '失') and (not d.get('主')) and (_單(d['單位']) == _單(問['單位'])) for d in 失們)):
         return '不歸'
     部們, 得們 = ([], [])
     for f, 向 in 每失對:
@@ -849,6 +913,10 @@ def _率剩問(讀者, s, 問, 量們):
         簿.量名.pop(d['名'], None)
         簿.事實.append(('率', 'W每失', 讀者.t, 失總, 底, 率行[0][5], 值))
         放.append(失總)
+    基 = 總
+    if 初 is not None:
+        基 = d初['名']
+        (得們 if 流向 == '得' else 部們).append(總)
     if not 部們 and (not 得們):
         return '不歸'
     剩 = 簿.新量名('剩')
@@ -856,12 +924,47 @@ def _率剩問(讀者, s, 問, 量們):
     if 得們:
         合 = 簿.新量名('合')
         簿.量名[合] = None
-        簿.事實.append(('加總', 'W每得', 讀者.t, 合, [總] + 得們))
+        簿.事實.append(('加總', 'W每得', 讀者.t, 合, [基] + 得們))
         簿.事實.append(('加總', 'W問剩', 讀者.t, 合, 部們 + [剩]))
     else:
-        簿.事實.append(('加總', 'W問剩', 讀者.t, 總, 部們 + [剩]))
+        簿.事實.append(('加總', 'W問剩', 讀者.t, 基, 部們 + [剩]))
     簿.問 = 剩
-    讀者.未接 = getattr(讀者, '未接', set()) - {總, 底} - {d['名'] for d in 失們} - 每失名
+    讀者.未接 = getattr(讀者, '未接', set()) - {總, 底, 基} - {d['名'] for d in 失們} - 每失名
+    return None
+
+def _率流初量(讀者, 率f, 失們, 問):
+    初們 = [d for d in 失們 if d.get('散') and d.get('向') is None and (not d.get('主')) and d.get('知')]
+    if len(初們) != 1:
+        return None
+    d = 初們[0]
+    單 = _單(d['單位'])
+    名單 = {x['名']: x for x in _率狀(讀者)}
+    總單 = (名單.get(率f[3]) or {}).get('單位') or ''
+    同 = 量綱(d['單位'])[1] == 量綱(問['單位'])[1] == 量綱(總單)[1]
+    換 = _綱同(d['單位'], 問['單位']) and _綱同(總單, 問['單位']) and (_換算常識(問['單位'])[0] == 1)
+    if not (同 or 換):
+        return None
+    句們 = list(getattr(讀者, '句們', None) or [])
+    m = re.match('W(\\d+)\\.', str(率f[1]))
+    if not m or int(m.group(1)) >= len(句們):
+        return None
+    率句 = 句們[int(m.group(1))]
+    初句 = next((s for s in 句們[:int(m.group(1))] if all((w in re.findall('[a-z]+', s.lower()) for w in d.get('詞') or []))), None)
+    if 初句 is None:
+        return None
+    向 = _句向(率句, 率f[6])
+    if 向 not in ('得', '失'):
+        return None
+    初字 = set(re.findall('[a-z]+', 初句.lower())) - {'a', 'an', 'the', 'there', 'is', 'are', 'has', 'have', 'of', 'in', 'on', 'contains', 'holds', 單}
+    低 = 率句.lower().strip()
+    if re.match('it\\b', 低):
+        return None if re.search('(?i)\\b(?:another|other)\\b', 初句) else (d, 向)
+    mt = re.match('(?:the|this|that) ([a-z]+)\\b', 低)
+    if mt:
+        return (d, 向) if mt.group(1) in 初字 else None
+    if re.match('\\d', 低) and re.search('\\b(?:is|are|was|were)\\b', 低):
+        mf = re.search('\\b(?:from|of|out of|into|to) the ([a-z]+)\\b', 低)
+        return (d, 向) if not mf or mf.group(1) in 初字 else None
     return None
 
 def _補全時底(讀者, x):
@@ -1226,7 +1329,7 @@ def _率句整(讀者, 句號, 句):
 def _率句整0(讀者, 句號, 句, 一們=()):
     import 每句出事實 as M
     _率狀(讀者)
-    s = _題正規(句)
+    s = _題正規(句, 容量=not _並列容器句(讀者, 句))
     r = _鐘點句(讀者, 句號, 句)
     if r != '不歸':
         return r
@@ -1314,6 +1417,9 @@ def _率句整1(讀者, 句號, 句, s, 項們, 數們):
             名 = None if _失非率總(讀者, 句, 主, 項們[0]) else _補未知(讀者, 項們[0])
             if 名 is None:
                 散們 = [d for d in _率狀(讀者) if d.get('散')]
+                r均 = _均分句(讀者, 句號, 句, 主, ID, 項們[0], 數們[0], 散們)
+                if r均 != '不歸':
+                    return r均
                 if 散們 and _目標錢(項們[0]) and _前有錢(讀者):
                     散們 = []
                 elif 散們 and (not (主 is None and _並列可開(讀者, 散們, 項們[0]))) and (not _各人時段可開(讀者, 散們, 主, 項們[0])):
@@ -1322,6 +1428,10 @@ def _率句整1(讀者, 句號, 句, s, 項們, 數們):
                     return _兩量(讀者, 句號, 主, ID, [散們[0], 項們[0]], [None, 數們[0]])
                 if 量綱(項們[0]['單位'])[0] in ('美元貨幣', '比'):
                     return '世界事實·率：單獨一筆錢／百分比、前面沒有率在等 → 讓給錢句'
+                if 主 is None and 散們:
+                    r比 = _並列比差(讀者, 句號, ID, 項們[0], 數們[0])
+                    if r比 != '不歸':
+                        return r比
                 名 = _開量(讀者, '散', 項們[0]['單位'], 項=項們[0])
                 _率狀(讀者)[-1].update({'散': True, '主': 主, '向': _句向(句, 項們[0]['值'])})
             讀者.登記(句號, 數們[0], 名, 主 or '', _單(項們[0]['單位']), '率的量', ID)
@@ -1330,6 +1440,128 @@ def _率句整1(讀者, 句號, 句, s, 項們, 數們):
             return '世界事實·率：沒有率、數又不是兩個'
         return _兩量(讀者, 句號, 主, ID, 項們, 數們)
     return _率一(讀者, 句號, 句, 主, ID, 項們, 數們, 率們)
+
+def _均分表() -> dict:
+    import 問句讀法
+    return 問句讀法.載().get('均分組') or {}
+
+def _均分句(讀者, 句號, 句, 主, ID, x, 數, 散們):
+    表 = _均分表()
+    if not 表 or x.get('每') or (not str(量綱(x['單位'])[0] or '').startswith('件:')):
+        return '不歸'
+    動 = '|'.join(map(re.escape, 表.get('動', [])))
+    平 = '|'.join(map(re.escape, 表.get('平', [])))
+    指 = '|'.join(map(re.escape, 表.get('指全', [])))
+    低 = 句.lower().strip().rstrip('.!')
+    被 = re.match('^(?:(?P<p>' + 指 + ')|(?:all (?:of )?)?(?:the|these|those) (?P<o>[a-z]+)) (?:are|were|get|got) (?:then )?(?:' + 動 + ')(?: (?:' + 平 + '))? into \\d+(?:\\.\\d+)? (?:(?:' + 平 + ') )?(?P<y>[a-z]+)(?: (?:' + 平 + '))?$', 低)
+    主動 = re.match('^(?:[a-z]+ ){1,2}?(?:' + 動 + ') (?:(?P<p>' + 指 + '|all of (?:them|those|these))|(?:all (?:of )?)?(?:the|these|those) (?P<o>[a-z]+))(?: (?:' + 平 + '))? into \\d+(?:\\.\\d+)? (?:(?:' + 平 + ') )?(?P<y>[a-z]+)(?: (?:' + 平 + '))?$', 低)
+    受 = '|'.join(map(re.escape, sorted(表.get('主數受', []), key=len, reverse=True)))
+    主數 = re.match('^(?:the )?\\d+(?:\\.\\d+)? (?P<y>[a-z]+) (?:' + 動 + ') (?P<r>' + 受 + ') (?:' + 平 + ')$', 低) if 受 else None
+    m = 被 or 主動 or 主數
+    if not m or not re.search('\\b(?:' + 平 + ')\\b', 低):
+        return '不歸'
+    if _單(m['y']) != _單(x['單位']):
+        return '不歸'
+    if 主數 and (not 散們):
+        名 = _開量(讀者, '散', x['單位'], 項=x)
+        _率狀(讀者)[-1].update({'散': True, '主': None, '向': None, '均分組': True})
+        讀者.均分 = {'組': 名, '部': [], '錢': True, '受': 主數['r'], '句': 句號}
+        讀者.登記(句號, 數, 名, '', _單(x['單位']), '均分組數', ID)
+        return None
+    部 = [d for d in 散們 if not d.get('主') and d.get('向') is None and d.get('知') and str(量綱(d['單位'])[0] or '').startswith('件:')]
+    if not 部 or len(部) != len(散們) or len(部) > 4:
+        return '世界事實·率：均分的對象（They／them）對不上前面沒主人的件數量'
+    if any((_單(d['單位']) == _單(x['單位']) for d in 部)):
+        return '世界事實·率：均分的組跟被分的同物'
+    if not 主數 and m['o']:
+        o = _單(m['o'])
+        if not all((_單(d['單位']) == o or _上位含(d['單位'], o) for d in 部)):
+            return f"世界事實·率：均分的對象 the {m['o']} 對不上前面的量"
+    名 = _開量(讀者, '散', x['單位'], 項=x)
+    _率狀(讀者)[-1].update({'散': True, '主': None, '向': None, '均分組': True})
+    讀者.均分 = {'組': 名, '部': [d['名'] for d in 部], '句': 句號}
+    讀者.登記(句號, 數, 名, '', _單(x['單位']), '均分組數', ID)
+    return None
+
+def _上位含(小, 大) -> bool:
+    try:
+        from 分層 import 圈
+        a, b = (_單(小), _單(大))
+        return bool(圈.是子集(a, b) or 圈.是子集(a, 大))
+    except Exception:
+        return False
+
+def _均分問(讀者, s, 量們):
+    均 = getattr(讀者, '均分', None)
+    if not 均:
+        return '不歸'
+    if 均.get('錢'):
+        return _均分錢問(讀者, s, 量們, 均)
+    m = re.match('(?i)^how many (?P<o>[a-z]+) (?:are|were|will be|would be|is) (?:there )?(?:in|on|at) each (?P<y>[a-z]+)\\??$', s.strip()) or re.match('(?i)^how many (?P<o>[a-z]+) (?:does|did|will|would) each (?P<y>[a-z]+) (?:have|get|contain|hold|receive)\\??$', s.strip())
+    if not m:
+        return '不歸'
+    名單 = {d['名']: d for d in 量們}
+    組 = 名單.get(均['組'])
+    if not 組 or _單(m['y']) != _單(組['單位']):
+        return '不歸'
+    部 = [名單[n] for n in 均['部'] if n in 名單]
+    if len(部) != len(均['部']) or {d['名'] for d in 量們} != {組['名']} | {d['名'] for d in 部}:
+        return '世界事實·率：均分題還有別的量'
+    o = _單(m['o'])
+    if not (all((_單(d['單位']) == o for d in 部)) or (not any((_單(d['單位']) == o for d in 部)) and all((_上位含(d['單位'], m['o']) for d in 部)))):
+        return f"世界事實·率：問的 {m['o']} 不是被均分的那些（或它們的總稱）"
+    簿 = 讀者.簿
+    if len(部) == 1:
+        總 = 部[0]['名']
+    else:
+        總 = 簿.新量名('總')
+        簿.量名[總] = None
+        簿.事實.append(('加總', 'W均分總', 讀者.t, 總, [d['名'] for d in 部]))
+    y = 簿.新量名('y')
+    簿.量名[y] = None
+    簿.量註[y] = '可數不可分'
+    物 = 簿.物號(o)
+    簿.事實.append(('比較', 'W均分', 讀者.t, 總, y, 物, '倍', 組['名']))
+    簿.問 = y
+    for d in 部 + [組]:
+        d['散'] = False
+    讀者.未接 = getattr(讀者, '未接', set()) - {組['名']} - {d['名'] for d in 部}
+    return None
+
+def _均分錢問(讀者, s, 量們, 均):
+    表 = _均分表()
+    付 = '|'.join(map(re.escape, 表.get('付問動', [])))
+    m = re.match('(?i)^how much (?:money )?(?:does|did|will|would|should|must) each (?P<y>[a-z]+) (?:' + 付 + ')\\??$', s.strip()) if 付 else None
+    if not m:
+        return '不歸'
+    名單 = {d['名']: d for d in 量們}
+    組 = 名單.get(均['組'])
+    if not 組 or _單(m['y']) != _單(組['單位']):
+        return '不歸'
+    if {d['名'] for d in 量們 if d.get('散')} - {組['名']}:
+        return '世界事實·率：均分題還有別的量'
+    未接 = set(getattr(讀者, '未接', set()) or set())
+    錢們 = sorted({c.get('量名') or c.get('格') for c in 讀者.簿.數格.values() if (c.get('量名') or c.get('格')) in 未接 and c.get('物') == 'dollar'})
+    if not 錢們:
+        return '世界事實·率：均分的錢讀不出（前面沒有懸空的錢）'
+    if len(錢們) > 1 and 均.get('受') not in set(表.get('錢總指', [])):
+        return f"世界事實·率：分的是 {均.get('受')}，前面卻有 {len(錢們)} 筆錢（分哪筆讀不出）"
+    if 未接 - set(錢們) - {組['名']}:
+        return '世界事實·率：均分題還有別的懸空量'
+    簿 = 讀者.簿
+    if len(錢們) == 1:
+        總 = 錢們[0]
+    else:
+        總 = 簿.新量名('總')
+        簿.量名[總] = None
+        簿.事實.append(('加總', 'W均分總', 讀者.t, 總, 錢們))
+    y = 簿.新量名('y')
+    簿.量名[y] = None
+    簿.事實.append(('比較', 'W均分', 讀者.t, 總, y, 簿.物號('dollar'), '倍', 組['名']))
+    簿.問 = y
+    組['散'] = False
+    讀者.未接 = 未接 - {組['名']} - set(錢們)
+    return None
 
 def _格陣(s, 項們):
     列 = [k for k, x in enumerate(項們) if _單(x['單位']) == 'row' and (not x.get('每'))]
@@ -1481,7 +1713,18 @@ def _率一(讀者, 句號, 句, 主, ID, 項們, 數們, 率們):
         return None
     if 主 and 件:
         if (主, 物總) in 讀者.見:
-            return f'世界事實·率：{主} 已經有 {物總} 的帳，率推出的量是加進去還是同一批讀不出'
+            向 = _率帳向(句, 物總) if 底 not in getattr(讀者, '未接', set()) or _知(簿, 底) is not None else None
+            if not 向:
+                return f'世界事實·率：{主} 已經有 {物總} 的帳，率推出的量是加進去還是同一批讀不出'
+            總 = _開量(讀者, '總', 率['單位'])
+            簿.事實.append(('率', ID, 讀者.t, 總, 底, 物總號, _率份(讀者, _項式(讀者, 率)[0])))
+            人 = 簿.人號(主)
+            讀者.t += 1
+            簿.事實.append(('移轉', f'{ID}m', 讀者.t, 人, '外', 物總號, 總) if 向 == '失' else ('移轉', f'{ID}m', 讀者.t, '外', 人, 物總號, 總))
+            讀者.登記(句號, 數們[k], 總, 主, 物總, '率', ID)
+            讀者.未接 = getattr(讀者, '未接', set()) - {總, 底}
+            _率狀(讀者)[-1]['知'] = True
+            return None
         總 = f'{簿.人號(主)}.{物總號}'
         讀者.見.add((主, 物總))
         讀者.物最近 = 物總
@@ -1492,6 +1735,23 @@ def _率一(讀者, 句號, 句, 主, ID, 項們, 數們, 率們):
         簿.物註[物總號] = '可分'
     簿.事實.append(('率', ID, 讀者.t, 總, 底, 物總號, _率份(讀者, _項式(讀者, 率)[0])))
     讀者.登記(句號, 數們[k], 總, 主 or '', 物總, '率', ID)
+    return None
+
+def _率帳向(句: str, 物: str) -> str | None:
+    import 每句出事實 as M
+    m = re.search('\\$?\\d', 句)
+    if not m:
+        return None
+    前 = re.findall('[A-Za-z]+', 句[:m.start()])
+    if not 前 or 前[-1].lower() in ('was', 'were', 'is', 'are', 'been', 'be'):
+        return None
+    for w in reversed(前):
+        w = w.lower()
+        if M._材料耗用(w, 物):
+            return '失'
+        向 = M._方向().get(w)
+        if 向 in ('得', '失'):
+            return 向
     return None
 
 def _買進帳(讀者, 句號, 句, 主, x, 項, 物總):
@@ -1526,7 +1786,8 @@ def _句向(句, 值):
         import 每句出事實 as M
         自 = {M._向表('自變動向').get(w) for w in re.findall('[a-z]+', 句.lower())} - {None}
         if not 自:
-            自 = {M._向表('被動動向').get(w) for w in re.findall('\\b(?:is|are|was|were)\\s+(?:then\\s+|also\\s+)?([a-z]+)', 句.lower()) if not w.endswith('ing') and (not w.endswith('s'))} - {None}
+            分們 = [w for m in re.finditer('\\b(?:is|are|was|were)\\s+(?:then\\s+|also\\s+)?([a-z]+)(?:\\s+and\\s+(?:then\\s+)?([a-z]+))?', 句.lower()) for w in m.groups() if w]
+            自 = {M._向表('被動動向').get(w) for w in 分們 if not w.endswith('ing') and (not w.endswith('s'))} - {None}
         向 = 自.pop() if len(自) == 1 else None
     return 向
 
@@ -1792,6 +2053,9 @@ def _率問(讀者, 問句):
     r = _率合計問(讀者, _題正規(問句), 量們)
     if r != '不歸':
         return r
+    r = _均分問(讀者, _題正規(問句), 量們)
+    if r != '不歸':
+        return r
     不合 = _率主限不合(讀者, 問句)
     if 不合:
         return 不合
@@ -1800,6 +2064,9 @@ def _率問(讀者, 問句):
         return 混
     s = _題正規(問句)
     問 = _讀問(s, s)
+    r = _單價問(讀者, s, 量們)
+    if r != '不歸':
+        return r
     r = _整除問(讀者, s, 問)
     if r != '不歸':
         return r
@@ -1867,6 +2134,10 @@ def _率問(讀者, 問句):
     _借帳數(讀者)
     未 = [d for d in 量們 if not d['知'] and (not d.get('連'))]
     略 = []
+    if 問 and (not 問.get('每')) and 未:
+        r = _率差問(讀者, s, 問, 未)
+        if r != '不歸':
+            return r
     if 問 and (not 問.get('每')) and (not re.search('\\b(?:from|only|just|each|per)\\b', s.lower())):
         未, 略 = _率實購(讀者, s, 未)
         if 未 is None:
@@ -1881,6 +2152,15 @@ def _率問(讀者, 問句):
     if len(未) > 1 or len(候) != 1 or (未 and 候[0] is not 未[0]):
         return '世界事實·率：所求對不上唯一的率量（或還有別的未知）'
     簿 = 讀者.簿
+    號名 = {v: k for k, v in (getattr(簿, '物', {}) or {}).items()}
+    for f in 簿.事實:
+        if f[0] == '率' and len(f) > 4 and (f[3] == 候[0]['名']):
+            底名 = 號名.get(str(f[4]).split('@')[0].split('.')[-1])
+            if 底名:
+                提 = lambda w: bool(re.search('(?i)\\b' + re.escape(w.split()[-1]) + '(?:s|es)?\\b', s))
+                別 = [n for n in 號名.values() if n != 底名 and (not 提(底名)) and 提(n) and (_單(n) != _單(問.get('單位') or ''))]
+                if 別:
+                    return f'世界事實·率：問的是 {別[0]}，率量的底是 {底名}'
     簿.量名['答'] = None
     _設(讀者, '換', dict(問, 值=1))
     物 = 簿.物號(_單(問['單位']))
@@ -1929,7 +2209,7 @@ def _並列問(讀者, s, 問, 量們):
         return '不歸'
     名們 = {d['名'] for d in 量們}
     簿 = 讀者.簿
-    if not all((c.get('格') in 名們 for c in 簿.數格.values())):
+    if not all((c.get('格') in 名們 | {d.get('差名') for d in 量們} for c in 簿.數格.values())):
         return '不歸'
     r = _散比較差問(讀者, s, 量們)
     if r != '不歸':
@@ -2129,6 +2409,42 @@ def _率找問(讀者, s, 問, 未):
     讀者.未接 = getattr(讀者, '未接', set()) - {x for d in 未 for x in (d['名'], 率行[d['名']][4])} - {付名} - {d['名'] for d in 零們} - ({鈔們[0]['名'], 率行[鈔們[0]['名']][4]} if 鈔們 else set())
     return None
 
+def _單價問(讀者, s, 量們):
+    import 每句出事實 as M
+    動 = _字RE('單價問')[4:]
+    冠 = '|'.join(map(re.escape, sorted(_多價字('單價冠'), key=len, reverse=True)))
+    if not 冠:
+        return '不歸'
+    m = re.match('(?i)^how much (?:money )?(?:does|did|do|would|will) (?:' + 冠 + ') ([a-z]+) ' + 動 + '\\s*\\??$', s.strip())
+    if not m:
+        return '不歸'
+    x = M._幹(m.group(1).lower())
+    簿 = 讀者.簿
+    名單 = {d['名']: d for d in 量們}
+    中 = [f for f in 簿.事實 if f[0] == '率' and f[3] in 名單 and (f[4] in 名單) and (量綱(名單[f[3]]['單位'])[0] == '美元貨幣') and (M._幹(_單(名單[f[4]]['單位'] or '')) == x)]
+    if len(中) != 1 or not isinstance(中[0][6], Fraction):
+        return '不歸'
+    f = 中[0]
+    if any((d.get('散') for d in 量們)):
+        return '不歸'
+    底 = _開量(讀者, '底', 名單[f[4]]['單位'], 值=1)
+    總 = _開量(讀者, '總', 名單[f[3]]['單位'])
+    錢 = 名單[f[3]]['單位']
+    物 = 簿.物號(_單(錢))
+    簿.物註[物] = '可分'
+    簿.量名['答'] = None
+    _設(讀者, '換', {'單位': 錢, '值': 1})
+    簿.事實.append(('率', 'W單價', 讀者.t, 總, 底, f[5], f[6]))
+    簿.事實.append(('比較', 'W問', 讀者.t, 總, '答', 物, '倍', '換'))
+    簿.問 = '答'
+    其他 = {d['名'] for d in 量們}
+    讀者.未接 = getattr(讀者, '未接', set()) - 其他 - {底, 總}
+    for c in 簿.數格.values():
+        if c.get('格') in 其他 - {f[3]}:
+            c['角色'] = '【未用：問單價】' + str(c.get('角色') or '')
+    讀者.率借 = getattr(讀者, '率借', []) + [id(c) for c in 簿.數格.values()]
+    return None
+
 def _率實購(讀者, s, 未):
     import 每句出事實 as M
     if len(未) < 2:
@@ -2158,6 +2474,18 @@ def _率實購(讀者, s, 未):
                 return (None, '世界事實·率：單價表有一樣物有件數、卻沒讀到買它的句（花費分不清）')
             留 = [d for d in 未 if 物[d['名']] in 實[0]]
             因 = '【未用：沒買】' if not 實[2] else '【未用：別人買的】'
+            綁 = {率行[d['名']][4]: 實[0][物[d['名']]] for d in 留 if '.' not in 率行[d['名']][4] and _知(簿, 率行[d['名']][4]) is None}
+            if 綁:
+                for 底, n in 綁.items():
+                    _設(讀者, 底, {'值': n, '單位': (名單.get(底) or {}).get('單位') or 物[next((d['名'] for d in 留 if 率行[d['名']][4] == 底))]})
+                    if 底 in 名單:
+                        名單[底]['知'] = True
+                for i, n in 實[1]:
+                    for k, c in 簿.數格.items():
+                        if isinstance(k, tuple) and k[0] == i and (str(c.get('文')) == str(n)) and (id(c) not in getattr(讀者, '率借', [])):
+                            讀者.率借 = getattr(讀者, '率借', []) + [id(c)]
+                            break
+                全 = [x for x in 全 if x['名'] not in 綁]
     if not 留 or len(留) == len(未):
         return (全, [])
     略 = [d for d in 未 if d not in 留]
@@ -2170,6 +2498,64 @@ def _率實購(讀者, s, 未):
             if c.get('格') in (d['名'], 底, 率行[d['名']][6] if len(率行[d['名']]) > 6 else None):
                 c['角色'] = 因 + str(c.get('角色') or '')
     return (留, 略)
+
+def _率錢向(讀者, 名):
+    import 問句讀法
+    d = 問句讀法.載().get('錢向') or {}
+    詞向 = {w: '入' for w in d.get('入') or []} | {w: '出' for w in d.get('出') or []}
+    句們 = getattr(讀者, '句們', None) or []
+    for (句, 位), c in 讀者.簿.數格.items():
+        if c.get('格') != 名 or not isinstance(句, int) or (not isinstance(位, int)) or (句 >= len(句們)):
+            continue
+        前 = re.findall('[a-z]+', str(句們[句])[:位].lower())
+        for w in reversed(前):
+            if w in 詞向:
+                return 詞向[w]
+    return None
+
+def _率差問(讀者, s, 問, 未):
+    m = re.search('(?i)\\b(more|less|fewer)\\b(.*)\\bthan\\b(.*)$', s)
+    if not m:
+        return '不歸'
+    if len(未) != 2:
+        return '世界事實·率：比較差問句，未知的率總不是兩條'
+    簿 = 讀者.簿
+    率行 = {f[3]: f for f in 簿.事實 if f[0] == '率'}
+    前文, 後文 = (s[:m.start(3)].lower(), m.group(3).lower())
+
+    def 鍵(d):
+        k = set()
+        for c in 簿.數格.values():
+            if c.get('格') == d['名'] and c.get('主'):
+                k.add(str(c['主']).lower())
+            if d['名'] in 率行 and c.get('格') == 率行[d['名']][4] and c.get('物'):
+                k.add(str(c['物']).lower().split()[-1])
+        return k
+
+    def 在(k, t):
+        return any((re.search('\\b' + re.escape(w) + '(?:s|es)?\\b', t) for w in k))
+    a, b = 未
+    ka, kb = (鍵(a) - 鍵(b), 鍵(b) - 鍵(a))
+    if 在(ka, 前文) and 在(kb, 後文) and (not 在(ka, 後文)) and (not 在(kb, 前文)):
+        大, 小 = (a, b)
+    elif 在(kb, 前文) and 在(ka, 後文) and (not 在(kb, 後文)) and (not 在(ka, 前文)):
+        大, 小 = (b, a)
+    else:
+        return '世界事實·率：比較差問句的兩邊對不上兩條率'
+    if m.group(1).lower() != 'more':
+        大, 小 = (小, 大)
+    簿.量名['答'] = None
+    _設(讀者, '換', dict(問, 值=1))
+    差 = 簿.新量名('差')
+    簿.量名[差] = None
+    物 = 簿.物號(_單(問['單位']))
+    if not str(量綱(問['單位'])[0]).startswith('件:'):
+        簿.物註[物] = '可分'
+    簿.事實.append(('比較', 'W問率差', 讀者.t, 大['名'], 差, 物, '差', 小['名']))
+    簿.事實.append(('比較', 'W問', 讀者.t, 差, '答', 物, '倍', '換'))
+    簿.問 = '答'
+    讀者.未接 = getattr(讀者, '未接', set()) - {x for d in 未 for x in (d['名'], 率行[d['名']][4] if d['名'] in 率行 else d['名'])}
+    return None
 
 def _率和問(讀者, s, 問, 未, 單=False):
     簿 = 讀者.簿
@@ -2203,6 +2589,13 @@ def _率和問(讀者, s, 問, 未, 單=False):
                     if c.get('格') in (d['名'], 率行[d['名']][4]):
                         c['角色'] = '【未用：問句只問另一種】' + str(c.get('角色') or '')
         未 = 指
+    向們 = {d['名']: _率錢向(讀者, d['名']) for d in 未}
+    混 = '入' in 向們.values() and '出' in 向們.values()
+    if 混:
+        import 問句讀法
+        淨問 = (問句讀法.載().get('錢向') or {}).get('淨問') or []
+        if None in 向們.values() or not any((re.search('(?i)\\b' + re.escape(w) + '\\b', s) for w in 淨問)) or re.search('(?i)\\bthan\\b', s):
+            return '世界事實·率：收入和支出的率混在一起，問法讀不出（不是淨額）'
     簿.量名['答'] = None
     _設(讀者, '換', dict(問, 值=1))
     和 = 簿.新量名('和')
@@ -2210,7 +2603,14 @@ def _率和問(讀者, s, 問, 未, 單=False):
     物 = 簿.物號(_單(問['單位']))
     if not str(量綱(問['單位'])[0]).startswith('件:'):
         簿.物註[物] = '可分'
-    簿.事實.append(('加總', 'W問和', 讀者.t, 和, [d['名'] for d in 未]))
+    if 混:
+        入, 出 = (簿.新量名('和'), 簿.新量名('和'))
+        簿.量名[入] = 簿.量名[出] = None
+        簿.事實.append(('加總', 'W問入', 讀者.t, 入, [n for n, v in 向們.items() if v == '入']))
+        簿.事實.append(('加總', 'W問出', 讀者.t, 出, [n for n, v in 向們.items() if v == '出']))
+        簿.事實.append(('比較', 'W問淨', 讀者.t, 入, 和, 物, '差', 出))
+    else:
+        簿.事實.append(('加總', 'W問和', 讀者.t, 和, [d['名'] for d in 未]))
     簿.事實.append(('比較', 'W問', 讀者.t, 和, '答', 物, '倍', '換'))
     簿.問 = '答'
     讀者.未接 = getattr(讀者, '未接', set()) - {x for d in 未 for x in (d['名'], 率行[d['名']][4]) + 額底.get(d['名'], ())}
@@ -2929,6 +3329,9 @@ def _買件(句, 物們, 表):
     import 每句出事實 as M
     買動, 全指 = (set(表.get('買動', [])), set(表.get('全指', [])))
     冠 = set(表.get('件冠', []))
+    被 = re.match('^\\s*(?:(?P<p>[A-Za-z]+),?\\s+)?(?P<o>(?:\\d+(?:\\.\\d+)?|[A-Za-z]+) .+?) (?:' + '|'.join(map(re.escape, 表.get('被動be', []))) + ') (?P<v>' + '|'.join(map(re.escape, 表.get('買動被動', []))) + ') by (?P<w>[A-Z][a-z]+)\\s*[.!]?$', 句) if 表.get('被動be') else None
+    if 被 and (not 被['p'] or 被['p'].lower() in set(表.get('主詞前略', []))) and (re.match('\\d', 被['o']) or 被['o'].split()[0].lower() in 冠):
+        句 = f"{(被['p'] + ' ' if 被['p'] else '')}{被['w']} {被['v']} {被['o']}."
     字 = re.findall('[A-Za-z]+|\\d+(?:\\.\\d+)?', 句)
     低 = [w.lower() for w in 字]
     j = next((k for k, w in enumerate(低) if w in 買動 and (not (k and 低[k - 1] in 表.get('買動前非事件', [])))), None)
@@ -2989,6 +3392,10 @@ def _實購(句們, 物們, 問句=''):
             主 = 主.lower()
             if 主 in 代 or not 主:
                 if 最近 is None:
+                    return None
+                import 吸附
+                性 = (表.get('代性') or {}).get(主)
+                if 性 and 吸附._性別(最近) not in (性, None):
                     return None
                 主 = 最近
             for x, n in 件i.items():
@@ -3429,6 +3836,32 @@ def 指錢與who子句(q: str) -> str:
             s = s[:mw.start()] + mw.group(1) + mw.group(3)
         out.append(s)
     return ' '.join(out) if out != 句們 else q
+
+def 多價各展開(q: str) -> str:
+    表 = __import__('問句讀法').載().get('多價買全') or {}
+    各指, 買動 = (表.get('各指') or [], 表.get('買動') or [])
+    if not 各指 or not 買動:
+        return q
+    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    物們 = []
+    for t in 句們[:-1]:
+        for m in re.finditer('(?i)\\b(?:(?:an?|the) ([a-z]+) costs|([a-z]+) cost) \\$?\\d', t):
+            if m.group(1):
+                w = m.group(1).lower()
+                物們.append(w[:-1] + 'ies' if re.search('[^aeiou]y$', w) else w + ('es' if re.search('(?:s|sh|ch|x)$', w) else 's'))
+            else:
+                物們.append(m.group(2).lower())
+    if len(物們) < 2 or len(set(物們)) != len(物們) or re.search(_字RE('找零問'), 句們[-1]):
+        return q
+    RE = re.compile('^(?P<s>.*?\\b(?:' + '|'.join(map(re.escape, 買動)) + ')) (?P<n>\\d+(?:\\.\\d+)?) (?:' + '|'.join(map(re.escape, sorted(各指, key=len, reverse=True))) + ')(?P<e>[.!])$')
+    import 思考迴圈_方程 as 方
+    改 = False
+    for i, t in enumerate(句們[:-1]):
+        m = RE.match(方._數正規(t))
+        if m:
+            句們[i] = f"{m['s']} " + ' and '.join((f"{m['n']} {w}" for w in 物們)) + m['e']
+            改 = True
+    return ' '.join(句們) if 改 else q
 
 def 率句改寫(q: str) -> str:
     import 吸附 as _A

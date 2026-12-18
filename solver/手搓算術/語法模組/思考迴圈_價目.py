@@ -326,6 +326,17 @@ def 找零(q):
     步 = [說, f"Paid {T._量說(P, 'dollar')}, so the change is {T._數字串(P)} − {T._數字串(合)} = {T._量說(v, 'dollar')}."]
     return {'答': v, '步': 步, '工具': ['價目清單（件數×單價）', '找零（付的錢－合計）'], '記': {'項': 項, '付': P}}
 
+def _去持鈔(本):
+    import 問句讀法
+    d = 問句讀法.載().get('持鈔') or {}
+    鈔 = '|'.join(map(re.escape, d.get('鈔詞') or []))
+    帶 = '|'.join(map(re.escape, d.get('帶動詞') or []))
+    if not 鈔:
+        return 本
+    件 = '(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\\d+)'
+    本 = re.sub('\\s*\\b(?:' + 帶 + ')\\s+' + 件 + '\\s+\\$' + _數字 + '\\s+(?:' + 鈔 + ')\\b', ' ', 本, flags=re.I) if 帶 else 本
+    return re.sub('\\s*\\b' + 件 + '\\s+\\$' + _數字 + '\\s+(?:' + 鈔 + ')\\b', ' ', 本, flags=re.I)
+
 def 多項合計(q):
     if os.environ.get('思考迴圈_多項價', '1') in ('0', 'false', 'False'):
         return None
@@ -334,8 +345,9 @@ def 多項合計(q):
         return None
     if not re.search('\\b(?:how much|how many dollars|what (?:is|was) the (?:total )?(?:cost|price|amount)|in dollars)\\b', 問, re.I):
         return None
-    項 = 列(本, 問)
-    if not 項 or len(項) < 2:
+    本2 = _去持鈔(錢正規(本))
+    項 = 列(本2, 問)
+    if not 項 or len(項) < (1 if 本2 != 錢正規(本) else 2):
         return None
     合, 說 = _項說(項)
     return {'答': 合, '步': [說], '工具': ['價目清單（件數×單價）', '合計'], '記': {'項': 項}}

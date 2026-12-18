@@ -109,9 +109,12 @@ def _檔雜湊(p):
     k = (p, st.st_mtime_ns, st.st_size)
     if k not in _雜湊記:
         h = hashlib.sha256()
-        with open(p, 'rb') as f:
-            for 塊 in iter(lambda: f.read(1 << 20), b''):
-                h.update(塊)
+        try:
+            with open(p, 'rb') as f:
+                for 塊 in iter(lambda: f.read(1 << 20), b''):
+                    h.update(塊)
+        except FileNotFoundError:
+            return '無'
         _雜湊記[k] = h.hexdigest()
     return _雜湊記[k]
 

@@ -1,10 +1,102 @@
 # -*- coding: utf-8 -*-
+import collections
+import contextlib
+import io
+import json
 import os
+import re
 import sys
+from fractions import Fraction
+from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
+def _參(argv, 名, 預設=None):
+    return argv[argv.index(名) + 1] if 名 in argv and argv.index(名) + 1 < len(argv) else 預設
+
+def _取(d, 指定, 候選):
+    for k in ([指定] if 指定 else []) + 候選:
+        if k in d:
+            return d[k]
+    return None
+
+def 載題檔(p, 題欄=None, 標欄=None, 號欄=None, 組欄=None):
+    p = Path(p)
+    if p.suffix == '.txt':
+        t = p.read_text(encoding='utf-8')
+        return [{'號': str(i), '題': q.strip(), '標': g.strip(), '應拒': False, '組': ''} for i, (q, g) in enumerate(re.findall('(.+?)\\nAnswer:\\s*([^\\n]+)', t.strip()), 1)]
+    rows = json.loads(p.read_text(encoding='utf-8')) if p.suffix == '.json' else [json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]
+    out = []
+    for i, d in enumerate(rows, 1):
+        if isinstance(d, list):
+            d = {'題號': d[0], '題目': d[1], '標答': d[2]}
+        g = _取(d, 標欄, ['標答', '標', 'gold', 'answer'])
+        應拒 = bool(d.get('應拒') or d.get('該拒答') or d.get('should_reject')) or str(g) in ('None', '', '拒')
+        out.append({'號': str(_取(d, 號欄, ['題號', '號', 'id']) or i), '題': _取(d, 題欄, ['題目', '題', '文', 'q', 'question']), '標': None if 應拒 else str(g), '應拒': 應拒, '組': str(d.get(組欄, '')) if 組欄 else ''})
+    return out
+
+def _值(x):
+    return Fraction(str(x).strip().split()[0].replace('$', '').replace(',', ''))
+
+def _判(r, 題) -> str:
+    if 題['應拒']:
+        return '錯' if r.get('判') == '答' else '對'
+    if r.get('判') != '答':
+        return '拒'
+    try:
+        return '對' if _值(r.get('答')) == _值(題['標']) else '錯'
+    except (ValueError, ZeroDivisionError, IndexError):
+        return '對' if str(r.get('答')).strip() == str(題['標']).strip() else '錯'
+
+def 因群鍵(因):
+    因 = re.sub('\\d+(?:[./]\\d+)?', 'N', 因 or '')
+    m = re.match('\\s*(【[^】]*】)?([^：]*)', 因)
+    return ((m.group(1) or '') + (m.group(2) or ''))[:50]
+
+def 標檔(argv):
+    import 指揮前置 as Z
+    p = argv[argv.index('--標檔') + 1]
+    題們 = 載題檔(p, _參(argv, '--題欄'), _參(argv, '--標欄'), _參(argv, '--號欄'), _參(argv, '--組欄'))
+    只 = _參(argv, '--只')
+    if 只:
+        題們 = [t for t in 題們 if re.search(只, t['題'] or '')]
+    組前 = int(_參(argv, '--組前', '0') or 0)
+    列 = {'錯'} if '--只錯' in argv else set((_參(argv, '--列', '') or '').split(',')) - {''} or {'對', '錯', '拒'}
+    帳出, 尺名 = (_參(argv, '--帳'), _參(argv, '--尺名', Path(p).stem))
+    計 = collections.defaultdict(collections.Counter)
+    因群, 因例, 帳行 = (collections.Counter(), {}, [])
+    for 題 in 題們:
+        with contextlib.redirect_stdout(io.StringIO()):
+            try:
+                r = Z.事實表答(題['題'])
+            except Exception as e:
+                r = {'判': '拒', '因': f'【例外】{e!r}'}
+        k = _判(r, 題)
+        組 = 題['組'][:組前] if 組前 else 題['組']
+        計[組][k] += 1
+        計['合計'][k] += 1
+        if k in 列:
+            print(f"{題['號']} {k} {r.get('答')} 標 {題['標']}  {(題['題'] or '')[:80]}｜{(r.get('因') or '')[:100]} {r.get('來源') or ''}")
+        if r.get('判') != '答':
+            g = 因群鍵(r.get('因'))
+            因群[g] += 1
+            因例.setdefault(g, 題['題'])
+        帳行.append({'號': 題['號'], '尺': 尺名, '事實表': {'判': k, '答': r.get('答'), '類': r.get('類') or '', '因': r.get('因') or '', '表': r.get('表') or ''}})
+    if '--因群' in argv:
+        for g, n in 因群.most_common():
+            print(n, g, '\n     例:', (因例[g] or '')[:120])
+    for 組 in sorted(計, key=lambda x: (x == '合計', x)):
+        c = 計[組]
+        print(f"{組 or '（無組）'}\t對 {c['對']}／錯 {c['錯']}／拒 {c['拒']}")
+    if 帳出:
+        with open(帳出, 'w', encoding='utf-8', newline='\n') as f:
+            for x in 帳行:
+                f.write(json.dumps(x, ensure_ascii=False) + '\n')
+    return 1 if 計['合計']['錯'] else 0
+
 def main(argv):
+    if '--標檔' in argv:
+        return 標檔(argv)
     看表 = '--表' in argv
     argv = [a for a in argv if a != '--表']
     if argv[:1] == ['--檔']:
@@ -18,4 +110,4 @@ def main(argv):
         if 看表 and r.get('表'):
             print(r['表'])
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

@@ -313,6 +313,110 @@ def 問處帳沒事件(q, 表) -> str:
         return f'問 {實}（物／位置圈）剩下的量，那帳沒有任何事件，同一物的事件卻記在別處（來源沒接到所問的地方）'
     return ''
 
+def 狀態子集沒對上(q, 表) -> str:
+    import 每句出事實 as M
+    import 問句讀法 as Q
+    句們 = M._句們(q)
+    if len(句們) < 3:
+        return ''
+    詞 = Q.載().get('異主詞動帳') or {}
+    剩 = set(詞.get('剩問') or []) | set(詞.get('剩問形容') or [])
+    問 = 句們[-1].lower()
+    問詞 = set(re.findall('[a-z]+', 問))
+    字 = str(表)
+    前物 = set()
+    for i, s in enumerate(句們[:-1]):
+        m = re.match('(?i)\\s*(\\d[\\d,]*)\\s+((?:of them)|(?:[a-z-]+\\s+){0,2}?([a-z-]+))\\s+(?:is|are|was|were)\\s+([a-z]+)\\s*(?:[.,!]|$|\\band\\b)', s)
+        if m and i > 0 and (not re.search('(?i)\\b(?:by|away|out|off|left|remaining|there|here)\\b', m.group(0))):
+            物 = 'of them' if m.group(2).lower() == 'of them' else _幹(m.group(3))
+            if 物 == 'of them' or 物 in 前物:
+                數, W = (m.group(1).replace(',', ''), m.group(4).lower())
+                for v in re.findall(f'(?m)^量 (\\w+) = {re.escape(數)}\\s*$', 字):
+                    用 = re.findall(f'(?m)^t\\d+ .*\\b{v}\\b.*$', 字)
+                    if not all((re.match(f't\\d+ (?:移動|移轉)\\([^)]*-> 外, [^,]+, {v}\\)', L) for L in 用)):
+                        return f'狀態句「{m.group(0).strip()}」是前面那堆的一部分，樹表沒寫成移出（寫成另一堆或進來）'
+                    if 用:
+                        if not (問詞 & 剩 or re.search(f'\\bnot {re.escape(W)}\\b', 問)):
+                            return f'狀態句「{m.group(0).strip()}」樹當移出，問句沒問剩下／好的那部分（壞掉的還在）'
+        前物 |= {_幹(w) for w in re.findall('(?i)\\b\\d[\\d,]*\\s+(?:[a-z-]+\\s+){0,2}?([a-z-]+)', s)}
+    return ''
+
+def 問子類沒進問格(q, 表) -> str:
+    import 每句出事實 as M
+    import 問句讀法 as Q
+    句們 = M._句們(q)
+    if len(句們) < 2:
+        return ''
+    問, 字 = (句們[-1], str(表))
+    m問 = re.search('(?m)^問 (.+)$', 字)
+    問格 = m問.group(1) if m問 else ''
+    名們 = {n.strip().lower(): 號 for 號, n in re.findall('(?m)^名 (\\S+) = ([^;]+);', 字)}
+    for m in re.finditer('(?i)\\b(?:the|those|these) ([a-z]+) ([a-z]+)\\b', 問):
+        片 = f'{m.group(1).lower()} {_幹(m.group(2))}'
+        號 = 名們.get(片)
+        if 號 and (not re.search(f'(?<![\\w]){re.escape(號)}(?!\\d)', 問格)):
+            return f'問句問「{m.group(0)}」（表上 {號}），問格 {問格} 沒用到它（答的是別群或合計）'
+    狀 = [w.lower() for w in (Q.載().get('樹讀者守門') or {}).get('狀態形容問', [])]
+    本文 = ' '.join(句們[:-1]).lower()
+    for w in 狀:
+        if re.search(f'(?i)\\bhow many {re.escape(w)} [a-z]+', 問) and (not re.search(f'\\b{re.escape(w)}\\b', 本文)) and (not re.search('(?m)^t[1-9]\\d* ', 字)):
+            return f'問句問 {w} 的量，題身沒寫 {w}、樹表也沒有事件（把全部當成 {w}）'
+    return ''
+
+def 錢方向單位沒對上(q, 表) -> str:
+    import 每句出事實 as M
+    句們 = M._句們(q)
+    守 = __import__('問句讀法').載().get('樹讀者守門') or {}
+    動 = '|'.join((re.escape(w) for w in 守.get('付錢動詞', [])))
+    錢 = [w.lower() for w in 守.get('錢單位', [])]
+    字 = str(表)
+    名們 = {號: n.strip().lower() for 號, n in re.findall('(?m)^名 (\\S+) = ([^;]+);', 字)}
+    錢物 = {號 for 號, n in 名們.items() if _幹(n) in 錢}
+    if len({_幹(名們[號]) for 號 in 錢物}) >= 2 and (not re.search('(?m)^量 k\\d+ ', 字)):
+        return f'樹表有兩種錢單位（{sorted((_幹(名們[號]) for 號 in 錢物))}）、沒有換算（金額沒合成一筆）'
+    if not 動:
+        return ''
+    for s in 句們[:-1]:
+        for m in re.finditer(f'(?i)\\b(?:{動})\\b[^.?!]*?\\bfor (\\d+(?:\\.\\d+)?) ([a-z]+)', s):
+            if _幹(m.group(2)) not in 錢:
+                continue
+            for v in re.findall(f'(?m)^量 (\\w+) = {re.escape(m.group(1))}\\s*$', 字):
+                if re.search(f"(?m)^t\\d+ 移(?:轉|動)\\(外 -> [^,]+, (?:{'|'.join(map(re.escape, 錢物)) or '$^'}), {v}\\)", 字):
+                    return f'付錢句「{m.group(0)[:50]}」的 {m.group(1)} 樹表寫成收到（從外面進來）'
+    return ''
+
+def 剩工作問(q, 表) -> str:
+    import 每句出事實 as M
+    詞 = (__import__('問句讀法').載().get('樹讀者守門') or {}).get('剩工作問', [])
+    問 = M._句們(q)[-1] if M._句們(q) else q
+    for w in 詞:
+        if re.search(f'(?i)\\b{re.escape(w)} [a-z]+', 問):
+            return f'問句「{w} V」問的是工作剩多少，樹讀成持有'
+    return ''
+
+def 改價數沒用(q, 表) -> str:
+    import 每句出事實 as M
+    import 指揮前置 as 指
+    詞 = (__import__('問句讀法').載().get('樹讀者守門') or {}).get('改價詞', [])
+    if not 詞:
+        return ''
+    字 = str(表)
+    缺 = set(指.出口沒消費的數(q, [字]))
+    式 = '(?i)\\b(?:' + '|'.join(map(re.escape, 詞)) + ')\\b'
+    for s in M._句們(q)[:-1]:
+        if not re.search(式, s):
+            continue
+        for x in M._數們(s):
+            if x[2] is None:
+                continue
+            if str(x[2]) in 缺:
+                return f'改價句的數沒進樹表（{s[:60]}）'
+            名們 = [n for n, v in re.findall('(?m)^量 (\\w+) = (\\S+)\\s*$', 字) if v == str(x[2])]
+            算行 = [L for L in 字.splitlines() if re.match('t\\d+ (?!量\\()', L)]
+            if 名們 and (not any((re.search(f'(?<![\\w.]){re.escape(n)}(?![\\w])', L) for n in 名們 for L in 算行))):
+                return f'改價句的數 {x[2]} 在樹表只是靜態量、沒進計算（{s[:60]}）'
+    return ''
+
 def 範圍() -> str:
     v = os.environ.get('指揮前置_樹讀者', '全部')
     return v if v in ('族', '全部') else '0'
@@ -345,7 +449,7 @@ def 讀(原題: str, 主沒用=(), 範=None):
         return None
     from 三線_造表線 import 簽名 as _簽
     正 = 指.題面正規化(原題)
-    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表)
+    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 改價數沒用(正, 表)
     if 擋:
         末擋.append(擋)
         return None
