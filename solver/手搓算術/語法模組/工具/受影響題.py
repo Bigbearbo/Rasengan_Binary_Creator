@@ -29,7 +29,13 @@ def 載題(基檔: str) -> dict:
             尺們.add(json.loads(l)['尺'])
     題 = {}
     for r in sorted(尺們):
-        for t in 量.尺題(r):
+        if r == 'neon30':
+            sys.path.insert(0, str(MOD / '分層'))
+            import 事實表量測 as _量測
+            題_ = _量測.neon題()
+        else:
+            題_ = 量.尺題(r)
+        for t in 題_:
             題[r, t['號']] = t
     return 題
 

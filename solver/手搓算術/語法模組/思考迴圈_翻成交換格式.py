@@ -20,6 +20,49 @@ def _短詞():
 def _數(v):
     v = F(v)
     return str(v.numerator) if v.denominator == 1 else f'{v.numerator}/{v.denominator}'
+_分圈快: dict = {}
+
+def _分圈表():
+    if not _分圈快:
+        import json
+        夾 = os.path.join(HERE, '英文階梯', '概念表_分')
+        能有, 位 = (set(), set())
+        try:
+            for l in open(os.path.join(夾, '可所屬_WordNet帳.jsonl'), encoding='utf-8'):
+                if l.strip():
+                    能有.add(json.loads(l)['詞'])
+            for l in open(os.path.join(夾, '人物分圈.jsonl'), encoding='utf-8'):
+                if l.strip():
+                    位 |= set(json.loads(l).get('位置詞') or [])
+        except (OSError, ValueError, KeyError):
+            pass
+        _分圈快.update({'能有': 能有, '位置': 位})
+    return _分圈快
+
+def 分圈(字: str, 號: str, 事實) -> str:
+    if 字 == '*':
+        return '群'
+    if 字[:1].isupper():
+        return '人'
+    表 = _分圈表()
+    頭 = 字.lower().split()[-1] if 字.split() else 字.lower()
+    單 = re.sub('(?<=[a-z])s$', '', 頭)
+    if 頭 in 表['能有'] or 單 in 表['能有'] or 字.lower() in 表['能有']:
+        return '人'
+    if 頭 in 表['位置'] or 單 in 表['位置']:
+        有 = False
+        for f in 事實:
+            if 號 not in f[3:5] and (not (f[0] == '量' and f[3] == 號)):
+                if any((isinstance(x, str) and x.startswith(號 + '.') for x in f[3:])):
+                    return '物'
+                continue
+            if f[0] == '量':
+                continue
+            if f[0] != '移轉' or '外' not in f[3:5]:
+                return '物'
+            有 = True
+        return '位置' if 有 else '物'
+    return '物'
 
 class _簿:
 
@@ -79,14 +122,18 @@ class _簿:
     def 輸出(self, b):
         T模 = self.T模
         名行, 表名 = ([], [])
+        位置號 = set()
         for 主, 號 in self.人.items():
+            圈 = 分圈(主.split('#')[0], 號, self.事實)
+            if 圈 == '位置':
+                位置號.add(號)
             if '#' in 主:
                 字 = 主.split('#')[0]
-                名行.append(f'(名 {號} {字} (人 另一格))')
-                表名.append(f'名 {號} = {字} 另一格 ; 人')
+                名行.append(f'(名 {號} {字} ({圈} 另一格))')
+                表名.append(f'名 {號} = {字} 另一格 ; {圈}')
             else:
-                名行.append(f"(名 {號} {('全體' if 主 == '*' else 主)} ({('群' if 主 == '*' else '人')}))")
-                表名.append(f"名 {號} = {('全體' if 主 == '*' else 主)} ; {('群' if 主 == '*' else '人')}")
+                名行.append(f"(名 {號} {('全體' if 主 == '*' else 主)} ({圈}))")
+                表名.append(f"名 {號} = {('全體' if 主 == '*' else 主)} ; {圈}")
         for 單, 號 in self.物.items():
             分 = '/' in 單 or 單 == 'dollar' or 單 in ('速', '長', '時', 'percent') or (T模._維(單) is not None) or (self.物註.get(號) == '可分')
             名行.append(f'''(名 {號} "{單.replace('/', ' per ')}" (起始0{(' 可分' if 分 else '')}))''')
@@ -107,8 +154,9 @@ class _簿:
                 表行.append(f't{t} 量({實}, {物}, {參(v)})')
             elif 種 == '移轉':
                 _, _, _, 甲, 乙, 物, v = f
-                行們.append(f'(移轉 {ID} t{t} {甲} {乙} {物} {參(v)})')
-                表行.append(f't{t} 移轉({甲} -> {乙}, {物}, {參(v)})')
+                型 = '移動' if {甲, 乙} & 位置號 else '移轉'
+                行們.append(f'({型} {ID} t{t} {甲} {乙} {物} {參(v)})')
+                表行.append(f't{t} {型}({甲} -> {乙}, {物}, {參(v)})')
             elif 種 == '比較':
                 _, _, _, A, B, 物, 型, v = f
                 行們.append(f'(比較 {ID} t{t} {A} {B} {物} {型} {參(v)})')

@@ -1401,6 +1401,9 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
             讀.容器[主, 物] = _幹(m['o'].split(' of ')[1].split()[-1])
         if 主 is None:
             return '【漏讀】代名詞沒有指向'
+        if (re.search('\\balready\\s+had\\b', s) or (re.search('\\b' + _起詞, s, re.I) and (not re.search('\\b' + _末詞 + '\\b', s, re.I)))) and 讀.t > 0 and (not any((f[0] == '量' and f[2] == 0 and (f[3] == 讀.簿.人號(主)) and (f[4] == 讀.簿.物號(物)) and (not (isinstance(f[5], str) and 讀.簿.量角色.get(f[5], {}).get('預設候選'))) for f in 讀.簿.事實))):
+            讀.量(句, 數[0], 主, 物, '持有', t=0)
+            return None
         if (主, 物) in 讀.見 or 讀.t > 0:
             角色 = '末量' if re.search('\\b' + _末詞 + '\\b', s, re.I) or 讀.t > 0 else '持有'
             讀.量(句, 數[0], 主, 物, 角色, t=讀.t)
@@ -1529,6 +1532,13 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
         if 物 in ('them', 'it'):
             物 = 讀.物最近 or 物
         對方 = 讀.主(m['io'], 受=True, 排=主) if m['io'] else 讀.主(m['y'], 受=True, 排=主) if m['y'] else 讀.主(從方, 受=True, 排=主) if 框得 else '外'
+        if 對方 == '外' and (not 框得) and re.search('\\bback\\b', s) and (向 in ('得', '失')):
+            主號, 物號 = (讀.簿.人號(主), 讀.簿.物號(物))
+            號名 = {v_: k_ for k_, v_ in 讀.簿.人.items()}
+            前 = next((f for f in reversed(讀.簿.事實) if f[0] == '移轉' and f[5] == 物號 and (f[4] == 主號 and f[3] != '外' if 向 == '失' else f[3] == 主號 and f[4] != '外')), None)
+            if 前 is None or 號名.get(前[3] if 向 == '失' else 前[4]) is None:
+                return '【漏讀】還回去（back）的對象不明'
+            對方 = 號名[前[3] if 向 == '失' else 前[4]]
         if 對方 is None or 對方 == 主:
             return '【關係讀錯】移轉的對方指回主詞自己（受詞代名詞）'
         if (主, 物) not in 讀.見 and (讀.t == 0 or (' ' in 物 and (not any((o == 物 for _, o in 讀.見))))) and (not (對方 != '外' and (對方, 物) in 讀.見)):
@@ -1605,14 +1615,19 @@ def _平分(讀, 句, s, 數):
     return None
 
 def _全部給(讀, 句, s, 數):
-    m = re.match('^(?P<s>[A-Z][a-z]+|He|She|They) (?P<v>gave|sold|sent|handed|passed|lent|donated) (?:the rest(?: of (?:the|her|his|their) (?P<o>[a-z]+))?|(?:all )?(?:the|her|his|their) (?P<c>[a-z]+) (?P<o2>[a-z]+)) to (?P<b>[A-Z][a-z]+|(?:his|her|their|the) [a-z]+)\\s*[.!]?$', s)
+    m = re.match('^(?P<s>[A-Z][a-z]+|He|She|They) (?P<v>gave|gives|give|sold|sells|sent|sends|handed|hands|passed|passes|donated|donates|lent) (?:the rest(?: of (?:the|her|his|their) (?P<o>[a-z]+))?|(?:all )?(?:the|her|his|their) (?P<c>[a-z]+) (?P<o2>[a-z]+)|(?:all (?:of )?)?(?P<poss>her|his|their) (?P<o3>[a-z]+)|all (?:of )?the (?P<o4>[a-z]+)|(?P<them>all of them|them all)) to (?P<b>[A-Z][a-z]+|(?:his|her|their|the) [a-z]+)\\s*[.!]?$', s)
     if not m or 數:
         return False
     主 = 讀.主(m['s'])
     if not 主:
         return False
     收 = m['b'] if m['b'][:1].isupper() else re.sub('^(?:his|her|their|the) ', '', m['b'])
-    if m['c']:
+    if m['o3'] or m['o4'] or m['them']:
+        物 = _幹(m['o3'] or m['o4']) if not m['them'] else 讀.物最近
+        if not 物 or (主, 物) not in 讀.見:
+            return False
+        基 = f'{讀.簿.人號(主)}.{讀.簿.物號(物)}@t{讀.t}'
+    elif m['c']:
         頭 = _幹(m['o2'])
         c = m['c'].lower()
         if c not in (讀.子類.get(頭) or set()) or (主, f'{c} {頭}') not in 讀.見:

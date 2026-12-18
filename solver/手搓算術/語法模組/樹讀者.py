@@ -237,6 +237,62 @@ def 被動方向沒對上(q, 表) -> str:
                     return f'無施事被動「{m.group(0)}」是移出，樹表寫成從外進來'
     return ''
 
+def 移轉句沒進表(q, 表) -> str:
+    import 每句出事實 as M
+    import 問句讀法 as Q
+    詞 = Q.載().get('移轉句') or {}
+    給 = 詞.get('給動詞') or []
+    句們 = M._句們(q)
+    if len(句們) < 2 or not 給:
+        return ''
+    問 = 句們[-1].lower()
+    if any((re.search(f'\\b{re.escape(w)}\\b', 問) for w in 詞.get('起問詞') or [])):
+        return ''
+    收 = '(?:[A-Z][a-z]+|him|her|them|me|us|(?:his|her|their|my|our|a|an|the)\\s+[a-z]+)'
+    動 = re.compile('\\b(?:' + '|'.join(map(re.escape, 給)) + ')\\b')
+    K = 0
+    for s in 句們[:-1]:
+        if any((re.search(f'(?i)\\b{re.escape(w)}\\b', s) for w in 詞.get('不實現詞') or [])):
+            continue
+        for m in 動.finditer(s):
+            前 = s[:m.start()].split()
+            if 前 and 前[-1].lower() in ('to', 'was', 'were', 'is', 'are', 'be', 'been', 'being'):
+                continue
+            後 = s[m.end():]
+            尾 = re.split('[.,;]|\\band\\b|\\bthen\\b', 後, maxsplit=1)[0]
+            if re.match(f'\\s+{收}\\s+(?!to\\b)\\S', 後) or re.search(f'\\b(?:back\\s+)?to\\s+{收}', 尾):
+                數們 = re.findall('(?<![\\w.])\\d+(?:\\.\\d+)?', s.replace(',', ''))
+                if 數們 and all((re.search(f'(?<![\\w.]){re.escape(n)}(?![\\d])', str(表)) for n in 數們)):
+                    continue
+                K += 1
+    if not K:
+        return ''
+    E = len({x for x in re.findall('(?m)^t([1-9]\\d*)\\b', str(表))})
+    return f'題身有 {K} 筆給人的移轉，表上 t1 以後的事件時點只有 {E} 個（有移轉句沒讀進表）' if E < K else ''
+
+def 問處帳沒事件(q, 表) -> str:
+    字 = str(表)
+    m = re.search('(?m)^問 ([^.\\s]+)\\.(物\\d+)', 字)
+    if not m:
+        return ''
+    實, 物 = (m.group(1), m.group(2))
+    名 = re.search(f'(?m)^名 {re.escape(實)} = (.*?)\\s*;\\s*(.*)$', 字)
+    import 每句出事實 as M
+    句們 = M._句們(q)
+    處 = re.search('\\b(?:in|on|at|inside) (?:the|a|an|that|this) ([a-z]+)', 句們[-1]) if 句們 else None
+    if 名 and 處 and 名.group(1).split()[0][:1].isupper() and (名.group(1).split()[0].lower() not in 句們[-1].lower()):
+        return f'問句問 {處.group(1)} 裡的量，表卻問 {名.group(1)} 的帳（問的地方沒對上）'
+    if not 名 or not {'物', '位置'} & set(名.group(2).split()):
+        return ''
+    if not 句們 or not re.search('(?i)\\b(?:left|now|remain|remains|remaining)\\b', 句們[-1]):
+        return ''
+    事件們 = re.findall('(?m)^t[1-9]\\d* (?:移轉|移動|取分)\\((.*)\\)', 字)
+    if any((re.search(f'(?<![\\w]){re.escape(實)}(?![\\w])', e) for e in 事件們)):
+        return ''
+    if any((re.search(f'(?<![\\w]){物}(?!\\d)', e) for e in 事件們)):
+        return f'問 {實}（物／位置圈）剩下的量，那帳沒有任何事件，同一物的事件卻記在別處（來源沒接到所問的地方）'
+    return ''
+
 def 範圍() -> str:
     v = os.environ.get('指揮前置_樹讀者', '全部')
     return v if v in ('族', '全部') else '0'
@@ -269,7 +325,7 @@ def 讀(原題: str, 主沒用=(), 範=None):
         return None
     from 三線_造表線 import 簽名 as _簽
     正 = 指.題面正規化(原題)
-    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表)
+    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表)
     if 擋:
         末擋.append(擋)
         return None

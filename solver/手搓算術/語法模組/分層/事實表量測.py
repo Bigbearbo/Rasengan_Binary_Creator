@@ -18,8 +18,8 @@ ROOT = MOD.parents[1]
 版本 = '事實表量測v1'
 NEON題 = Path('__internal__/neon30_題_1218.txt')
 NEON基準 = Path('__internal__/neon30_基準_1218.txt')
-尺表 = {'公開集': '公開集', '隨機開發': '隨機開發', '換說法4': '分層/英文開發換說法4_Gemini輝達_1216.jsonl', '換說法5': '分層/英文開發換說法5_Gemini輝達_1217.jsonl', '換說法7': '分層/英文開發換說法7_Gemini輝達_1217.jsonl', 'GPT30': '分層/使用者GPT30_1217.jsonl', 'GPT30泛化': '分層/使用者GPT30泛化_1217.jsonl', 'neon30': 'neon30'}
-小尺 = ('GPT30', 'GPT30泛化', 'neon30')
+尺表 = {'公開集': '公開集', '隨機開發': '隨機開發', '換說法4': '分層/英文開發換說法4_Gemini輝達_1216.jsonl', '換說法5': '分層/英文開發換說法5_Gemini輝達_1217.jsonl', '換說法7': '分層/英文開發換說法7_Gemini輝達_1217.jsonl', 'GPT30': '分層/使用者GPT30_1217.jsonl', 'GPT30泛化': '分層/使用者GPT30泛化_1217.jsonl', 'neon30': 'neon30', '對抗': '分層/對抗尺_1218.jsonl'}
+小尺 = ('GPT30', 'GPT30泛化', 'neon30', '對抗')
 不計環境 = ('MEMSCHED', '鎖版', '實驗小助手批輪', 'PYTHONHASHSEED', 'PYTEST', 'PROMPT', 'TEMP', 'TMP', 'PATH', 'PSMODULEPATH', '事實表快取夾', 'SESSIONNAME', 'LOGONSERVER', 'CLAUDE', 'TERM', '_')
 _錄們: list = []
 _寫過: set = set()
@@ -163,6 +163,33 @@ def 存清單(名, 檔們):
     (快取夾 / f'清單_{名}.json').write_text(json.dumps(終, ensure_ascii=False), encoding='utf-8')
     return {str(ROOT / x) for x in 終}
 
+class _檔鎖:
+
+    def __init__(self, p):
+        self.鎖 = Path(str(p) + '.lock')
+        self.拿到 = False
+
+    def __enter__(self):
+        t0 = time.time()
+        while time.time() - t0 < 60:
+            try:
+                os.close(os.open(str(self.鎖), os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+                self.拿到 = True
+                break
+            except FileExistsError:
+                try:
+                    if time.time() - self.鎖.stat().st_mtime > 120:
+                        self.鎖.unlink(missing_ok=True)
+                        continue
+                except OSError:
+                    pass
+                time.sleep(0.05)
+        return self
+
+    def __exit__(self, *a):
+        if self.拿到:
+            self.鎖.unlink(missing_ok=True)
+
 class 層:
 
     def __init__(self, 名, 開):
@@ -187,6 +214,9 @@ class 層:
         return hashlib.sha256(json.dumps(x, ensure_ascii=False, default=repr).encode('utf-8')).hexdigest()[:24]
 
     def 取(self, k):
+        if self.開 and k in self.新:
+            self.命中 += 1
+            return (True, pickle.loads(self.新[k]))
         if self.開 and k in self.舊:
             self.命中 += 1
             return (True, pickle.loads(self.舊[k]))
@@ -206,17 +236,18 @@ class 層:
         if not (self.開 and 寫 and self.新):
             return
         快取夾.mkdir(parents=True, exist_ok=True)
-        合 = dict(self.舊 if fp == self.指 else {})
         p = 快取夾 / f'{self.名}_{fp}.pkl'
-        if fp != self.指 and p.exists():
-            try:
-                合 = pickle.loads(p.read_bytes())
-            except Exception:
-                合 = {}
-        合.update(self.新)
-        暫 = p.with_suffix('.tmp')
-        暫.write_bytes(pickle.dumps(合))
-        暫.replace(p)
+        with _檔鎖(p):
+            合 = {}
+            if p.exists():
+                try:
+                    合 = pickle.loads(p.read_bytes())
+                except Exception:
+                    合 = {}
+            合.update(self.新)
+            暫 = p.with_name(f'{p.name}.{os.getpid()}.tmp')
+            暫.write_bytes(pickle.dumps(合))
+            暫.replace(p)
         舊們 = sorted(快取夾.glob(f'{self.名}_*.pkl'), key=lambda x: x.stat().st_mtime, reverse=True)
         for x in 舊們[6:]:
             x.unlink(missing_ok=True)
@@ -793,11 +824,25 @@ def 抽樣選題(基準帳, 受影響題, n=200, 種子=None):
     小標籤 = {尺表[x] for x in 小尺}
     影 = set(受影響題)
     必 = {k for k in 基 if k[0] in 小標籤 or k[1] in 影}
+    for x in 小尺:
+        try:
+            名, 題們 = 尺題(x)
+        except (OSError, KeyError, ValueError):
+            continue
+        必 |= {(名, t['號']) for t in 題們}
     對題 = sorted((k for k, r in 基.items() if r['事實表']['判'] == '對' and k not in 必))
     抽 = random.Random(種子).sample(對題, min(n, len(對題)))
     return (必 | set(抽), 種子, len(必), len(抽))
 
-def 抽樣快驗(基準帳, 受影響題=(), n=200, 種子=None, 標籤='抽樣', 樹讀者='全部', 記=_記):
+def 算受影響題(基準帳, 樣們=()):
+    影 = _載('受影響題', '受影響題.py')
+    os.environ.setdefault('指揮前置量測', '1')
+    return 影.算(影.載題(基準帳), list(樣們))
+
+def 抽樣快驗(基準帳, 受影響題=None, n=200, 種子=None, 標籤='抽樣', 樹讀者='全部', 記=_記, 樣們=()):
+    if 受影響題 is None:
+        受影響題 = 算受影響題(基準帳, 樣們)
+        記(f'受影響題自動算：{len(受影響題)} 題')
     選, 種子, 必數, 抽數 = 抽樣選題(基準帳, 受影響題, n, 種子)
     出 = 帳夾 / f"抽樣_{標籤}_{time.strftime('%m%d_%H%M%S')}.jsonl"
     記(f'抽樣快驗：受影響＋小尺 {必數} 題、上一版答對隨機抽 {抽數} 題（種子 {種子}），共 {len(選)} 題；量磁碟現況（不比舊路線）')
@@ -807,6 +852,22 @@ def 抽樣快驗(基準帳, 受影響題=(), n=200, 種子=None, 標籤='抽樣'
         return 2
     對 = 報['對照']
     記(f"{報['總秒']} 秒｜對→錯 {len(對['對→錯'])} {對['對→錯'][:8]}｜對→拒 {len(對['對→拒'])} {對['對→拒'][:8]}｜拒→錯 {len(對['拒→錯'])}｜拒→對 {len(對['拒→對'])}｜快取 {json.dumps({k: v['命中'] for k, v in 報['快取層'].items()}, ensure_ascii=False)}｜量測中改檔 {報['量測中改檔'] or '無'}")
+    try:
+        基, 新 = (讀帳(基準帳), 讀帳(出))
+        影 = set(受影響題)
+        for k in sorted(新):
+            if k[1] in 影:
+                記(f"  受影響 {k[1]}（{k[0]}）：{基.get(k, {}).get('事實表', {}).get('判', '?')} → {新[k]['事實表']['判']}")
+        小標籤 = {尺表[x] for x in 小尺}
+        計 = collections.Counter((新[k]['事實表']['判'] for k in 新 if k[0] in 小標籤 and k[0] != 尺表['對抗']))
+        記(f"小尺（GPT30／泛化／neon30）：對 {計['對']}／錯 {計['錯']}／拒 {計['拒']}")
+        抗錯 = sorted((k[1] for k in 新 if k[0] == 尺表['對抗'] and 新[k]['事實表']['判'] == '錯'))
+        抗計 = collections.Counter((新[k]['事實表']['判'] for k in 新 if k[0] == 尺表['對抗']))
+        記(f"對抗尺：對 {抗計['對']}／錯 {抗計['錯']}／拒 {抗計['拒']}" + (f'｜錯題 {抗錯}' if 抗錯 else ''))
+        if 抗錯:
+            對 = dict(對, **{'對→錯': list(對['對→錯']) + [f'對抗尺:{x}' for x in 抗錯]})
+    except (OSError, ValueError, KeyError) as e:
+        記(f'（逐題列表略：{e}）')
     _加行(回條檔, {'時間': time.strftime('%Y-%m-%d %H:%M:%S'), '類': '抽樣', '標籤': 標籤, '種子': 種子, '題數': len(選), '秒': 報['總秒'], '對→錯': 對['對→錯'], '對→拒': 對['對→拒'], '拒→錯': 對['拒→錯'], '拒→對數': len(對['拒→對']), '結論': '有退步' if 有退步(對) else '抽樣過（不代表全尺過）', '出帳': str(出)})
     return 1 if 有退步(對) else 0
 
@@ -820,7 +881,7 @@ def 流水線(a):
         print('已登記', i, '（守候下一輪會開；急用 `事實表 盯一次`）')
         return 0
     if 指 == '抽樣':
-        return 抽樣快驗(kv['--基準帳'], [x for x in kv.get('--受影響題', '').split(',') if x], int(kv.get('--n', 200)), int(kv['--種子']) if '--種子' in kv else None, kv.get('--標籤', '抽樣'), kv.get('--樹讀者', '全部'))
+        return 抽樣快驗(kv['--基準帳'], [x for x in kv['--受影響題'].split(',') if x] if '--受影響題' in kv else None, int(kv.get('--n', 200)), int(kv['--種子']) if '--種子' in kv else None, kv.get('--標籤', '抽樣'), kv.get('--樹讀者', '全部'), 樣們=[a[i + 1] for i, x in enumerate(a) if x == '--樣' and i + 1 < len(a)])
     if 指 == '盯一次':
         print(tick())
         return 0

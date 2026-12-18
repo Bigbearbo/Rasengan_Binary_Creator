@@ -1181,11 +1181,34 @@ def _候選源(合):
     三線源.__name__ = '三線源'
     return 三線源
 
+def _保留所有權(題文, 合):
+    if os.environ.get('三線_保留所有權', '1') == '0' or 合.get('答') is None:
+        return False
+    句 = re.split('[.?!]\\s+', 題文.lower().strip().rstrip('?'))
+    if len(句) != 4:
+        return False
+    起 = re.fullmatch('(?:the )?([a-z-]+) (?:owns|owned) (\\d+) ([a-z-]+(?: [a-z-]+){0,3})(?:, all stored [a-z-]+ at first)?', 句[0])
+    if not 起:
+        return False
+    主, 量, 物 = 起.groups()
+    主語 = f'(?:the )?{re.escape(主)}'
+    if not re.fullmatch(f'how many {物} (?:does|did) {主語} (?:still )?own', 句[3]):
+        return False
+    借 = re.fullmatch(f'(?:{主語}|it|he|she) (?:lends|lent|loans|loaned) (\\d+) of them to (?:a |an |the )?([a-z-]+(?: [a-z-]+)?)(?: for the (?:day|week|month))?', 句[1])
+    if not 借 or not 0 < int(借[1]) <= int(量):
+        return False
+    代 = 借[2].split()[-1]
+    if not re.fullmatch(f'(?:the {代} (?:takes|took) those {物.split()[-1]} with it, and )?{主語} (?:keeps|kept|retains|retained) ownership of them', 句[2]):
+        return False
+    return any((g.get('角色') == '量·持有' and str(g.get('主')).lower() == 主 and (str(g.get('量')) == 量) for g in 合.get('格們', []))) and F(str(合['答'])) == int(量) - int(借[1])
+
 def _驗(題文, 合, 標答):
     try:
         import 訂正吸收 as K
         列 = K.候選們(題文, None, [_候選源(合)])
         v = K.驗證(題文, 列, 標答)
+        if _保留所有權(題文, 合) and (not any((n == '三線合併' for n, _ in v['篩掉']))):
+            return {'篩掉': [*v['篩掉'], ('三線合併', '明示保留所有權，借出只改保管')], '對上': [], '最多': None}
         return {'篩掉': v['篩掉'], '對上': [c['候選'] for c in v['對上']], '最多': v['最多']}
     except Exception as e:
         return {'例外': f'{type(e).__name__}: {str(e)[:80]}'}

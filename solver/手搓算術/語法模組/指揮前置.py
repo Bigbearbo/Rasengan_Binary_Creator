@@ -378,6 +378,29 @@ def _事實表答本(q: str) -> dict:
     答們, 讀因, 表們 = ([], None, [])
     末各源.clear()
     末路.clear()
+    import 問句讀法 as _問讀
+    _管 = _問讀.載().get('擁有保管') or {}
+    _原句 = re.split('(?<=[.!?])\\s+', q.strip())
+    if len(_原句) > 1 and _管:
+        _身詞 = set(re.findall('[a-z]+', ' '.join(_原句[:-1]).lower()))
+        _問詞 = set(re.findall('[a-z]+', _原句[-1].lower()))
+        if _身詞 & set(_管.get('保管動詞', [])) and _問詞 & set(_管.get('擁有問詞', [])):
+            _保 = [w.lower() for w in _管.get('保管動詞', []) + _管.get('歸還詞', [])]
+
+            def _是保管句(s):
+                return any((re.search(f'\\b{re.escape(w)}\\b', s.lower()) for w in _保))
+
+            def _有事件(s, 除=()):
+                low = re.sub('|'.join((f'\\b{re.escape(w)}\\b' for w in 除)), ' ', s.lower()) if 除 else s.lower()
+                return any((每句出事實._方向().get(w) for w in re.findall('[a-z]+', low)))
+            _留 = [s for s in _原句[:-1] if not _是保管句(s)]
+            _拿 = [s for s in _原句[:-1] if _是保管句(s)]
+            if _留 and (not any((_有事件(s, _保) for s in _拿))) and (not any((_有事件(s) for s in _留))):
+                r2 = _事實表答本(' '.join(_留 + _原句[-1:]))
+                if r2.get('判') == '答':
+                    r2 = dict(r2, 來源=f"保管格（拿掉保管句 {len(_拿)}）＋{r2.get('來源')}")
+                return r2
+            return {'判': '拒', '答': None, '因': '【規則守門】問擁有（own／belong），題身只有借出／借入（保管）事件，擁有與保管分不清', '表': '', '類': '規則守門', '來源': '守門'}
     舊q = 題面正規化(q, 事實表改寫=False)
     q = 題面正規化(q)
     _句s = 每句出事實._句們(q)
@@ -481,6 +504,8 @@ def _事實表答本(q: str) -> dict:
     答源們 = [源 for 源, 表, r in 表們 if r.get('判') == '答']
     末缺數源[:] = [源 for 源, 表, r in 表們 if r.get('判') == '答' and len(答源們) == 1 and (_守恆(表) == '缺數')]
     缺數源 = [源 for 源, 表, r in 表們 if r.get('判') == '答' and (not _容器缺(表))]
+    import 樹讀者 as _樹
+    缺數源 += [源 for 源, 表, r in 表們 if r.get('判') == '答' and isinstance(表, str) and (_樹.移轉句沒進表(q, 表) or _樹.問處帳沒事件(q, 表))]
     表們 = [(源, 表, r) for 源, 表, r in 表們 if 源 not in 缺數源]
     for 源, 表, r in 表們:
         if r.get('判') == '拒':

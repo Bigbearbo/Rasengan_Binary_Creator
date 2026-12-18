@@ -2438,6 +2438,9 @@ if __name__ == '__main__':
     if a[:1] == ['事實表']:
         import 事實表量測 as _事
         sys.exit(_事.main(a[1:]))
+    if a[:1] == ['診斷']:
+        import 事實表診斷 as _診
+        sys.exit(_診.main(a[1:]))
     if a[:1] == ['量速度']:
         Q.排程('實驗小助手', '實驗小助手 量速度', 700, 5)
         print(速度說(量速度(kv.get('--版', 'HEAD'))))
