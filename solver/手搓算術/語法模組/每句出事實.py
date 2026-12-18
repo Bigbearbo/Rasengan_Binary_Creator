@@ -1650,6 +1650,14 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
     if m and len(數) == 1 and (not m['io']) and (not m['p']):
         if _外人動(讀, 句, s, m, 數[0]):
             return None
+    if len(數) == 1:
+        s受 = re.sub('\\s+for (?:his|her|their|its) [a-z]+\\s*([.!]?)$', '\\1', s)
+        方 = re.search('\\s+(to|from) the ([a-z]+)\\s*[.!]?$', s受)
+        if 方:
+            s受 = s受[:方.start()] + '.'
+        m受 = _移.match(s受) if s受 != s else None
+        if m受 and (not m受['io']) and (not m受['p']) and _外人動(讀, 句, s受, m受, 數[0], 方=(方.group(1), 方.group(2)) if 方 else None):
+            return None
     if m and len([x for x in 數 if not re.match('\\s*times\\b', s[x[1]:])]) == 1:
         v = m['v'].lower()
         向 = _方向().get(v) or _方向().get(v.split()[0])
@@ -1749,18 +1757,38 @@ def _自變(讀, 句, s, x) -> bool:
     讀.物最近 = 物
     return True
 
-def _外人動(讀, 句, s, m, x) -> bool:
+def 外人當持有(q: str, 表) -> str:
+    名們 = {v.strip() for v in re.findall('(?m)^名 \\S+ = ([^;\\n]+?)\\s*(?:;|$)', str(表)) if v.strip().islower()}
+    句們 = _句們(q)
+    if len(句們) < 2 or not 名們:
+        return ''
+    問 = 句們[-1].lower()
+    向 = _外人向()
+    import 問句讀法 as Q
+    集體 = set((Q.載().get('異主詞動帳') or {}).get('集體主詞') or [])
+    for s in 句們[:-1]:
+        for m in re.finditer('(?i)(?:^|,\\s*|\\b(?:then|later|next|also)\\s+)(?:the\\s+|some\\s+|many\\s+)?([a-z]+)\\s+(?:also\\s+|then\\s+|later\\s+)?([a-z]+)\\s+\\d', s):
+            w, v = (m.group(1).lower(), m.group(2).lower())
+            if 向.get(v) and w in 名們 and (w not in _代名) and (w.endswith('s') or w in 集體) and (not re.search(f'\\b{re.escape(w)}\\b', 問)):
+                return f'外人句（{s.strip()[:50]}）的 {w} 被開成帳，持有者沒動'
+    return ''
+
+def _外人動(讀, 句, s, m, x, 方=None) -> bool:
     主文 = m['s']
     v = m['v'].lower()
     向 = _外人向().get(v)
     if not 向 or re.search('\\b(?:to|from|for|with)\\b', s[m.end('v'):]):
         return None
     詞 = 主文.split()
-    if 詞[0].lower() in _代名 or 詞[0].lower() in ('his', 'her', 'their', 'its', 'my', 'our'):
+    前外 = getattr(讀, '外人最近', None)
+    if 詞 == [詞[0]] and 詞[0].lower() == 'they' and 前外 and (前外[0] == 句 - 1):
+        頭 = 前外[1]
+    elif 詞[0].lower() in _代名 or 詞[0].lower() in ('his', 'her', 'their', 'its', 'my', 'our'):
         return None
-    if not (詞[0].lower() in ('the', 'a', 'an') and len(詞) == 2 or (len(詞) == 1 and re.fullmatch('[A-Z][a-z]+[^s]s', 主文))):
+    elif not (詞[0].lower() in ('the', 'a', 'an') and len(詞) == 2 or (len(詞) == 1 and re.fullmatch('[A-Z][a-z]+[^s]s', 主文))):
         return None
-    頭 = 詞[-1].lower()
+    else:
+        頭 = 詞[-1].lower()
     if any(((p or '').lower() == 頭 for p, _ in 讀.見)) or any(((p or '').lower() == 頭 for p in 讀.簿.人)):
         return None
     o = (m['o'] or '').strip()
@@ -1770,11 +1798,16 @@ def _外人動(讀, 句, s, m, x) -> bool:
     持 = sorted({p for p, x in 讀.見 if x == 物 and p})
     if len(持) != 1 or 持[0].lower() == 頭:
         return None
+    if 詞[0].lower() == 'they' and (re.search('s$', 持[0].lower()) or ' and ' in 持[0]):
+        return None
+    if 方 and (_幹(方[1]) != _幹(持[0].lower().split()[-1]) or (方[0] == 'to') != (向 == '得')):
+        return None
     if 向 == '得':
         讀.移轉(句, x, '外', 持[0], 物, '外人送入')
     else:
         讀.移轉(句, x, 持[0], '外', 物, '外人取走')
     讀.物最近 = 物
+    讀.外人最近 = (句, 頭)
     return True
 _平分動 = '(?:shares?|shared|divides?|divided|splits?|distributes?|distributed|puts?|packs?|packed|places?|placed|arranges?|arranged|packages?|packaged|bags?|bagged|sorts?|sorted)'
 _平分句 = re.compile('^(?:(?P<s>[A-Z][a-z]+|He|She|They|(?:The|A|An) [a-z]+) ' + _平分動 + ' (?P<q>all (?:of )?(?:the |her |his |their |its |these |those )?|the (?:remaining |rest of the )?|(?:her|his|their|its|these|those) )?(?:(?P<n>\\d+(?:\\.\\d+)?) )?(?P<o>[a-z]+)|(?P<q2>The remaining|The rest of the|All the|All of the|The|These|Those) (?P<o2>[a-z]+) (?:are|were|is|was) ' + _平分動 + ') (?:equally |evenly )?(?:among|between|into|in|to|across) (?:the |her |his |their )?(?P<k>\\d+) (?P<y>[a-z]+)(?: (?:equally|evenly))?\\s*[.!]?$')

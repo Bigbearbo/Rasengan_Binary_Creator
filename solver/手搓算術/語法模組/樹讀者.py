@@ -240,6 +240,7 @@ def 被動方向沒對上(q, 表) -> str:
 def 移轉句沒進表(q, 表) -> str:
     import 每句出事實 as M
     import 問句讀法 as Q
+    import 世界事實 as _W
     詞 = Q.載().get('移轉句') or {}
     給 = 詞.get('給動詞') or []
     句們 = M._句們(q)
@@ -276,7 +277,7 @@ def 移轉句沒進表(q, 表) -> str:
         字 = [w.lower() for w in re.findall('[A-Za-z]+', s)]
         改 = any((w in 倍詞 for w in 字)) or any(((M._方向().get(w) or 動.fullmatch(w)) and (not (i and 字[i - 1] == 'to')) for i, w in enumerate(字)))
         有數字 = re.search('\\d', s) or any((w in 數詞 for w in 字))
-        if K == K前 and (not 有數字) and (not re.match('(?i)\\s*(?:how|what)\\b', s)):
+        if K == K前 and (not 有數字) and (not re.match('(?i)\\s*(?:how|what)\\b', s)) and (not _W.全買句文(s, 句們)):
             if any((w in 倍詞 for w in 字)) or (any((w in 指回 for w in 字)) and any((M._方向().get(w) for w in 字 if not 動.search(w) and (not w.endswith('ing'))))):
                 K += 1
                 沒數 += 1

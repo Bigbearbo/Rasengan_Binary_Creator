@@ -1,6 +1,6 @@
 # RAW 索引（solver/ 的 raw 連結，給 GPT 等直接讀）
 
-版本：開發倉 HEAD `9e378a89664c42d8f4800d6c2c85774c0f6685a4`；產生：2026-12-18 18:06（GitHub同步.py 每 12 小時同步時重產）
+版本：開發倉 HEAD `81eddf0fe2236409eca5f89af4db56c01b1da7cc`；產生：2026-12-18 20:54（GitHub同步.py 每 12 小時同步時重產）
 
 ## 入口
 
@@ -875,6 +875,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E5%8F%97%E5%BD%B1%E9%9F%BF%E9%A1%8C.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E5%8F%A5%E5%9E%8B%E6%94%B9%E5%AF%AB.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E5%8F%A5%E5%AD%90%E5%90%83%E5%BE%97%E4%B8%8B.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E5%90%84%E6%BA%90.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E5%90%84%E8%B7%AF%E7%AD%94%E6%A1%88%E5%B8%B3.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E5%90%88%E4%BD%B5%E5%9B%9E%E6%AD%B8%E5%8D%A1.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E5%90%88%E4%BD%B5%E5%9B%9E%E6%AD%B8%E5%8D%A1_%E9%A1%8C.json
@@ -2160,11 +2161,11 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 
 - solver/中文/字典補充.json（8.9 MB）
 - solver/手搓算術/語法模組/積木螺旋語_規則_掃.json（2.8 MB）
-- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（8.8 MB）
+- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（9.0 MB）
 - solver/手搓算術/語法模組/知識庫/名詞類別_WordNet.json（5.8 MB）
 - solver/手搓算術/語法模組/知識庫/詞形庫.json（1.4 MB）
-- solver/手搓算術/語法模組/英文階梯/GPT換說法_ZeroGPU_1209.jsonl（21.2 MB）
-- solver/手搓算術/語法模組/英文階梯/ZeroGPU變形_判分.jsonl（9.3 MB）
+- solver/手搓算術/語法模組/英文階梯/GPT換說法_ZeroGPU_1209.jsonl（22.4 MB）
+- solver/手搓算術/語法模組/英文階梯/ZeroGPU變形_判分.jsonl（9.9 MB）
 - solver/手搓算術/語法模組/英文階梯/orca池.json（7.8 MB）
 - solver/手搓算術/語法模組/英文階梯/推測帳_英文讀解.jsonl（2.7 MB）
 - solver/手搓算術/語法模組/英文階梯/自家Orca.json（1.3 MB）

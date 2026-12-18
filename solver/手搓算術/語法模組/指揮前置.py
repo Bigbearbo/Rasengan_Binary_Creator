@@ -573,7 +573,7 @@ def _事實表答本(q: str) -> dict:
     末缺數源[:] = [源 for 源, 表, r in 表們 if r.get('判') == '答' and len(答源們) == 1 and (_守恆(表) == '缺數')]
     缺數源 = [源 for 源, 表, r in 表們 if r.get('判') == '答' and (not _容器缺(表))]
     import 樹讀者 as _樹
-    缺數源 += [源 for 源, 表, r in 表們 if r.get('判') == '答' and isinstance(表, str) and (_樹.移轉句沒進表(q, 表) or _樹.問處帳沒事件(q, 表) or 人數當物量(q, 表))]
+    缺數源 += [源 for 源, 表, r in 表們 if r.get('判') == '答' and isinstance(表, str) and (_樹.移轉句沒進表(q, 表) or _樹.問處帳沒事件(q, 表) or 人數當物量(q, 表) or 每句出事實.外人當持有(q, 表))]
     表們 = [(源, 表, r) for 源, 表, r in 表們 if 源 not in 缺數源]
     for 源, 表, r in 表們:
         if r.get('判') == '拒':
