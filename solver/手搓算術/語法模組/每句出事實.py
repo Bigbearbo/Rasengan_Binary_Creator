@@ -600,11 +600,12 @@ class _讀者:
         b = '外' if 乙 == '外' else self.簿.人號(乙)
         ID = f'S{句}.{len(self.簿.事實) + 1}'
         self.簿.事實.append(('移轉', ID, self.t, a, b, 物號, x[2]))
-        self.登記(句, x, f'移轉@t{self.t}', 甲 if 角色 == '給出' else 乙, 物, 角色, ID)
+        給 = 角色 in ('給出', '外人取走')
+        self.登記(句, x, f'移轉@t{self.t}', 甲 if 給 else 乙, 物, 角色, ID)
         self.物最近 = 物
-        主事 = 甲 if 角色 == '給出' else 乙
+        主事 = 甲 if 給 else 乙
         if 主事 != '外':
-            self.末事件 = getattr(self, '末事件', {}) | {主事: {'物': 物, '值': x[2], '句': 句, '向': '得' if 角色 != '給出' else '失'}}
+            self.末事件 = getattr(self, '末事件', {}) | {主事: {'物': 物, '值': x[2], '句': 句, '向': '失' if 給 else '得'}}
 
     def 比較(self, 句, x, A, B, 物, 型, 角色):
         if 物 == '年齡':
@@ -1643,7 +1644,12 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
         讀.見.add((A, 物))
         讀.見.add((B, 物))
         return None
+    if len(數) == 1 and _自變(讀, 句, s, 數[0]):
+        return None
     m = _移.match(s)
+    if m and len(數) == 1 and (not m['io']) and (not m['p']):
+        if _外人動(讀, 句, s, m, 數[0]):
+            return None
     if m and len([x for x in 數 if not re.match('\\s*times\\b', s[x[1]:])]) == 1:
         v = m['v'].lower()
         向 = _方向().get(v) or _方向().get(v.split()[0])
@@ -1706,6 +1712,70 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
     if r is not False:
         return r
     return '【漏讀】這句有數，沒有句型對上'
+_向表快: dict = {}
+
+def _向表(鍵: str='外人動向') -> dict:
+    if 鍵 not in _向表快:
+        import 概念詞
+        import 問句讀法 as Q
+        表 = (Q.載().get('異主詞動帳') or {}).get(鍵) or {}
+        out = {}
+        for 向 in ('得', '失'):
+            for w in 表.get(向) or []:
+                for f in [w] + list(概念詞.詞形(w)):
+                    out.setdefault(f, 向)
+        _向表快[鍵] = out
+    return _向表快[鍵]
+
+def _外人向() -> dict:
+    return _向表('外人動向')
+_自變句 = re.compile('^(?:(?:Later|Then|Next|After that|Finally|Soon|Overnight),?\\s+)?(?:another\\s+)?(?P<n>\\d+)\\s+(?:more\\s+)?(?P<o>[a-z]+)\\s+(?P<v>[a-z]+)(?:\\s+(?:away|out|off))?\\s*[.!]?$')
+
+def _自變(讀, 句, s, x) -> bool:
+    m = _自變句.match(s)
+    if not m:
+        return False
+    向 = _向表('自變動向').get(m['v'].lower())
+    if not 向 or x[2] != F(m['n']):
+        return False
+    物 = 讀.物名(m['o'])
+    持 = sorted({p for p, o in 讀.見 if o == 物 and p})
+    if len(持) != 1:
+        return False
+    if 向 == '得':
+        讀.移轉(句, x, '外', 持[0], 物, '外人送入')
+    else:
+        讀.移轉(句, x, 持[0], '外', 物, '外人取走')
+    讀.物最近 = 物
+    return True
+
+def _外人動(讀, 句, s, m, x) -> bool:
+    主文 = m['s']
+    v = m['v'].lower()
+    向 = _外人向().get(v)
+    if not 向 or re.search('\\b(?:to|from|for|with)\\b', s[m.end('v'):]):
+        return None
+    詞 = 主文.split()
+    if 詞[0].lower() in _代名 or 詞[0].lower() in ('his', 'her', 'their', 'its', 'my', 'our'):
+        return None
+    if not (詞[0].lower() in ('the', 'a', 'an') and len(詞) == 2 or (len(詞) == 1 and re.fullmatch('[A-Z][a-z]+[^s]s', 主文))):
+        return None
+    頭 = 詞[-1].lower()
+    if any(((p or '').lower() == 頭 for p, _ in 讀.見)) or any(((p or '').lower() == 頭 for p in 讀.簿.人)):
+        return None
+    o = (m['o'] or '').strip()
+    if not o or o.split()[-1] in ('more', 'of', 'them', 'it'):
+        return None
+    物 = 讀.物名(o)
+    持 = sorted({p for p, x in 讀.見 if x == 物 and p})
+    if len(持) != 1 or 持[0].lower() == 頭:
+        return None
+    if 向 == '得':
+        讀.移轉(句, x, '外', 持[0], 物, '外人送入')
+    else:
+        讀.移轉(句, x, 持[0], '外', 物, '外人取走')
+    讀.物最近 = 物
+    return True
 _平分動 = '(?:shares?|shared|divides?|divided|splits?|distributes?|distributed|puts?|packs?|packed|places?|placed|arranges?|arranged|packages?|packaged|bags?|bagged|sorts?|sorted)'
 _平分句 = re.compile('^(?:(?P<s>[A-Z][a-z]+|He|She|They|(?:The|A|An) [a-z]+) ' + _平分動 + ' (?P<q>all (?:of )?(?:the |her |his |their |its |these |those )?|the (?:remaining |rest of the )?|(?:her|his|their|its|these|those) )?(?:(?P<n>\\d+(?:\\.\\d+)?) )?(?P<o>[a-z]+)|(?P<q2>The remaining|The rest of the|All the|All of the|The|These|Those) (?P<o2>[a-z]+) (?:are|were|is|was) ' + _平分動 + ') (?:equally |evenly )?(?:among|between|into|in|to|across) (?:the |her |his |their )?(?P<k>\\d+) (?P<y>[a-z]+)(?: (?:equally|evenly))?\\s*[.!]?$')
 
@@ -1743,6 +1813,11 @@ def _平分(讀, 句, s, 數):
                 return False
             讀.簿.事實.append(('加總', f'S{句}.{len(讀.簿.事實) + 1}', 讀.t, f'{讀.簿.人號(主)}.{讀.簿.物號(物)}', 部))
             讀.見.add((主, 物))
+        elif 主 is None and m['s'] and (m['s'].lower() == 'they') and (len(持) >= 2) and re.search('\\btheir\\b', m['q'] or ''):
+            G = 讀.簿.新量名('g')
+            讀.簿.量名[G] = None
+            讀.簿.事實.append(('加總', f'S{句}.{len(讀.簿.事實) + 1}', 讀.t, G, [f'{讀.簿.人號(p)}.{讀.簿.物號(物)}' for p in 持]))
+            主 = G
         elif 主 is None or 主 not in 持:
             if len(持) != 1:
                 return False
@@ -1752,8 +1827,11 @@ def _平分(讀, 句, s, 數):
     y = 讀.簿.新量名('y')
     讀.簿.量名[y] = None
     讀.簿.量角色[y] = {'句': 句, '文': s, '角色': f"平分每份（每 {m['y']}）", '由': []}
+    if not 讀.簿.可分(物):
+        讀.簿.量註[y] = '可數不可分'
     ID = f'S{句}.{len(讀.簿.事實) + 1}'
-    讀.簿.事實.append(('比較', ID, 讀.t, f'{讀.簿.人號(主)}.{讀.簿.物號(物)}@t{讀.t}', y, 讀.簿.物號(物), '倍', k[2]))
+    帳 = 主 if 主 in 讀.簿.量名 else f'{讀.簿.人號(主)}.{讀.簿.物號(物)}@t{讀.t}'
+    讀.簿.事實.append(('比較', ID, 讀.t, 帳, y, 讀.簿.物號(物), '倍', k[2]))
     讀.登記(句, k, f'平分@t{讀.t}', 主, 物, '平分份數', ID)
     讀.平分份 = getattr(讀, '平分份', {}) | {(_幹(m['y']), 物): y}
     讀.平分句 = getattr(讀, '平分句', {}) | {(_幹(m['y']), 物): 句}

@@ -988,6 +988,8 @@ def _寫(T, s):
             名 = re.sub('^' + _字.選('樹·主詞限定詞') + ' ', lambda m: m.group(0) if m.group(0) in ('Each ', 'Every ') else '', 主)
             if re.match('^(?:Each|Every) ', 主) and g['類'] == '量':
                 A = Z._物(re.split(' of ', 主.split(' ', 1)[1])[0])
+                if 動原 not in _狀態動 and Z._方向(動原) == '-' and g['物'] and any((e_['A'] == A and e_['B'] == Z._物(g['物']) for e_ in T.每)):
+                    raise Z.放棄('每個 A 失去 N B：不是每 A 有 N B')
                 if not g['物'] and (not g['值'].startswith('$')):
                     raise Z.放棄('每單位量沒有物名')
                 if g.get('每') and g['每'] != '@主' and (g['每'] in _時詞) and g['物']:

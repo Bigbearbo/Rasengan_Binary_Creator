@@ -362,7 +362,7 @@ def _硬守門(r: dict) -> bool:
 
 def 事實表答(q: str) -> dict:
     import 世界事實
-    因 = 世界事實.率主限題文(q) or 世界事實.問人不在題身(q)
+    因 = 世界事實.率主限題文(q) or 世界事實.問人不在題身(q) or 世界事實.留原處(q) or 世界事實.異主詞動帳(q)
     if 因:
         return {'判': '拒', '答': None, '因': 因, '表': '', '類': '關係讀錯', '來源': '率主限'}
     return 雙答排序(q, _事實表答回退(q))
@@ -573,7 +573,7 @@ def _事實表答本(q: str) -> dict:
     末缺數源[:] = [源 for 源, 表, r in 表們 if r.get('判') == '答' and len(答源們) == 1 and (_守恆(表) == '缺數')]
     缺數源 = [源 for 源, 表, r in 表們 if r.get('判') == '答' and (not _容器缺(表))]
     import 樹讀者 as _樹
-    缺數源 += [源 for 源, 表, r in 表們 if r.get('判') == '答' and isinstance(表, str) and (_樹.移轉句沒進表(q, 表) or _樹.問處帳沒事件(q, 表))]
+    缺數源 += [源 for 源, 表, r in 表們 if r.get('判') == '答' and isinstance(表, str) and (_樹.移轉句沒進表(q, 表) or _樹.問處帳沒事件(q, 表) or 人數當物量(q, 表))]
     表們 = [(源, 表, r) for 源, 表, r in 表們 if 源 not in 缺數源]
     for 源, 表, r in 表們:
         if r.get('判') == '拒':
@@ -651,6 +651,19 @@ def 出口覆蓋數(表們) -> set:
             except (ValueError, ZeroDivisionError):
                 pass
     return 值
+
+def 人數當物量(q: str, 表) -> str:
+    import 吸附 as _A
+    import 每句出事實 as M
+    典 = _A._詞典()
+    物名 = dict(re.findall('(?m)^名 (物\\d+) = ([^;\\n]+?)\\s*(?:;|$)', str(表)))
+    身 = ' '.join(每句出事實_句們(q)[:-1])
+    for 物, n in re.findall('(?m)^t\\d+ 量\\([^,]+, (物\\d+), (\\d+(?:\\.\\d+)?)\\)', str(表)):
+        for m in re.finditer(f'(?<![\\w.]){re.escape(n)} ([a-z]+)\\b', 身):
+            w = m.group(1).lower()
+            if '吸附·常用集體' in 典.get((w,), []) and M._幹(w) != M._幹(物名.get(物, '').strip().lower()):
+                return f'題身 {n} {w} 是人數，表上當成 {物名.get(物, 物)} 的量'
+    return ''
 
 def 出口沒讀的句(q: str, 表們, 已登=frozenset()) -> str | None:
     import 每句出事實

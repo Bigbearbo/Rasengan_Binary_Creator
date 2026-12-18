@@ -164,35 +164,6 @@ def _分(s):
         return f'{分子}/{_分母詞[m.group(2)]}' if 分子 else None
     return None
 
-def _比較網起值(句們, 物):
-    try:
-        import 因果模擬轉接 as TJ
-        import 事實旁路 as FB
-        import 英文樣板_A1四十七 as A47
-    except Exception:
-        return None
-    q = ' '.join((s + '.' for s in 句們)) + f' How many {物} are there in total?'
-    舊停, 舊旁, 舊註 = (TJ._停[0], list(FB.旁路), list(FB.改寫註))
-    try:
-        TJ._掛A47()
-        TJ._停[0] = True
-        FB.旁路.clear()
-        A47.關係網通用(q)
-        表們 = [d['表'] for d in FB.旁路 if d['來源'] == 'A1四十七:關係網通用']
-    except Exception:
-        表們 = []
-    finally:
-        TJ._停[0] = 舊停
-        FB.旁路[:] = 舊旁
-        FB.改寫註[:] = 舊註
-    if len(set(表們)) != 1:
-        return None
-    行們 = 表們[0].splitlines()
-    問 = [l for l in 行們 if l.startswith('問 ')]
-    if len(問) != 1 or '@' in 問[0]:
-        return None
-    return ([l for l in 行們 if not l.startswith('問 ')], 問[0][2:].strip())
-
 def 讀位置表(question):
     句們 = [re.sub('\\s+', ' ', c).strip().rstrip('.!').strip() for c in 切句(question, 模式='句號')]
     句們 = [s for s in 句們 if s]
@@ -219,7 +190,7 @@ def 讀位置表(question):
     if not 事件們 or k == 0:
         return None
     期初句們 = 句們[:k]
-    擁有, 前行, 物, 處 = (None, [], None, None)
+    擁有, 物, 處 = (None, None, None)
     if len(期初句們) == 1:
         s = _前置.sub('', 期初句們[0])
         m = _期初_有.fullmatch(s) or _期初_觀.fullmatch(s) or _期初_處.fullmatch(s)
@@ -234,13 +205,7 @@ def 讀位置表(question):
         if 起值 is None:
             return None
     else:
-        if not mq or not mq['item'] or (not mq['place']):
-            return None
-        物, 處 = (_單(mq['item']), _處名(mq['place']))
-        網 = _比較網起值(期初句們, mq['item'])
-        if not 網:
-            return None
-        前行, 起值 = 網
+        return None
     if mq:
         if mq['item'] and _單(mq['item']) != 物:
             return None
@@ -284,10 +249,10 @@ def 讀位置表(question):
             事行.append(f't{t} 移轉({主} -> 外, 物1, {值})')
         else:
             事行.append(f"t{t} 移動({('外 -> 處1' if 種 == '來' else '處1 -> 外')}, 物1, {值})")
-    lines = [*前行]
+    lines = []
     lines.append(f'名 人1 = {擁有} ; 人' if 擁有 else f"名 處1 = {處 or '現場'} ; 位置")
     lines.append(__import__('事實旁路').名行('物1', 物, '可數 不可分'))
-    lines.append(f"t0 量({主}, 物1, {(起值 if 前行 else 'y0=' + 起值)})")
+    lines.append(f"t0 量({主}, 物1, {'y0=' + 起值})")
     lines += 事行
     lines.append(f'問 {主}.物1 @ t{末拍}')
     return {'表': '\n'.join(lines), '出處': {'期初': 期初句們, '事件': [e[2] for e in 事件們], '問': 問句}}

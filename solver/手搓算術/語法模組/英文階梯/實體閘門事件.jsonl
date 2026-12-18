@@ -379,3 +379,5 @@
 {"日期": "2026-12-18 11:50", "id": "2e181a82b6", "處": "落地", "多出": ["gloves"], "左": "On those same two days, A donated B and C.", "右": "A donated B of gloves. A donated C of gloves."}
 {"日期": "2026-12-18 13:11", "id": "0aaf1b65af", "處": "套用", "多出": ["cash"], "左": "A pays with a B bill for a desk lamp that costs C including tax.", "右": "A had B in cash. A paid C for the desk lamp."}
 {"日期": "2026-12-18 15:12", "id": "0da78e733a", "處": "落地", "多出": ["safety", "pins"], "左": "In the morning the number in the tin rose by A, and in the afternoon it fell by B.", "右": "The tin gained A safety pins. Then the tin lost B safety pins."}
+{"日期": "2026-12-18 16:50", "id": "6ea44ae07a", "處": "落地", "多出": ["bottle"], "左": "A fills B with C of water each and a pitcher with D of water.", "右": "A has B. Each bottle has C of water. The pitcher has D of water."}
+{"日期": "2026-12-18 16:50", "id": "6ea44ae07a", "處": "套用", "多出": ["bottle"], "左": "A fills B with C of water each and a pitcher with D of water.", "右": "A has B. Each bottle has C of water. The pitcher has D of water."}

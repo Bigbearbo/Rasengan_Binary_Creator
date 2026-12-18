@@ -4764,7 +4764,8 @@ class _讀:
                 主幹 = 主幹[:裸] + [{'型': '量', '值': 主幹[裸]['值'], '物': 前關['槽']['物'], '字': 主幹[裸]['字']}] + 主幹[裸 + (3 if of它 else 1):]
             elif 裸 is None and 前關['槽']['量'] is not None and (not any((x['型'] == '數' for x in 主幹))) and any((x['型'] == '概' and _是(x, '吸附·流動') for x in 主幹)) and ((它 := next((k for k, x in enumerate(主幹) if x['型'] == '概' and x['字'].lower() in ('them', 'it', 'those') and (k > 0) and (主幹[k - 1]['型'] == '概') and _是(主幹[k - 1], '吸附·流動')), None)) is not None):
                 s.記(f"{主幹[它 - 1]['字']} {主幹[它]['字']}", f"〔對應〕{主幹[它]['字']} → 上一批 {前關['槽']['量']} {前關['槽']['物']}", 'L3 動詞＋them（沒有量）＝上一件事那批物')
-                主幹 = 主幹[:它] + [{'型': '量', '值': 前關['槽']['量'], '物': 前關['槽']['物'], '字': 主幹[它]['字']}] + 主幹[它 + 1:]
+                前收 = 前關['槽'].get('收者') if 前關.get('概念') == '移轉' else 前關['槽'].get('主') if 前關.get('概念') in ('取出', '得', '買') else None
+                主幹 = 主幹[:它] + [{'型': '量', '值': 前關['槽']['量'], '物': 前關['槽']['物'], '字': 主幹[它]['字'], '批收': 前收}] + 主幹[它 + 1:]
             elif 沿 and 裸 is None and (not 單物假) and (not any((x['型'] in ('數', 'NP', '集合') for x in 主幹))) and any((x.get('字', '').lower() in ('do', 'does', 'did', 'same') for x in xs)) and (not any((x['型'] == '概' and any((_是(x, n) for n in ('吸附·流動', '吸附·持有'))) for x in 主幹))):
                 s.記(' '.join((x['字'] for x in xs if x['型'] != '標')), f"〔沿用〕再做一次：{前關['概念']}（{前關['槽']}）", 'L3 does it again＝上一件事整件再一次')
                 return dict(關0, 概念=前關['概念'], 槽=dict(前關['槽']), 剩數=[], 剩詞=[], 動=前關.get('動'), 動概=前關.get('動概'), 借出=前關.get('借出'))
@@ -4882,6 +4883,8 @@ class _讀:
             關['動'] = 動['字'].lower()
             關['動概'] = list(動.get('概', ()))
             關['借出'] = _是(動, '吸附·借出')
+            if 量 is not None and 量.get('批收') is not None and (量['批收'] == (槽.get('主') or 槽.get('給者'))):
+                關['槽']['手上批'] = True
             if 主 is not None and 主.get('型') != '量':
                 s.末主 = 主
             if 主 is not None and (主.get('型') == '名' or (主.get('型') == '概' and _是(主, '吸附·代') and (關['槽'].get('主') in s.人們))):
@@ -6560,7 +6563,10 @@ def _解內續(q):
                 continue
             if 源加:
                 return None
-        if c in ('失', '取出') and (not 取(g.get('主'), g.get('物'))) and (not (c == '取出' and g.get('起點'))):
+        if c == '取出' and g.get('手上批') and (not g.get('起點')):
+            說.append(f"〔手上批〕{g.get('主')} 帶著剛拿到的 {g.get('量')} {g.get('物')}（只換位置，帳不動）")
+            continue
+        if c in ('失', '取出') and (not 取(g.get('主'), g.get('物'))) and (not (c == '取出' and g.get('起點'))) and (not g.get('手上批')):
             源 = {C for C, Ps in 種類.items() for P in Ps if any((_同物(m, g.get('物') or '') for m in P['成員']))} | {h2 for h2, x2 in 帳 if (h2 in 種類 or h2 in 容器們) and _同物(x2, g.get('物') or '')}
             if len(源) == 1 and g.get('主') not in 源 and (not any((_同物(x2, g.get('物') or '') for h2, x2 in 帳 if h2 not in 源))):
                 C = 源.pop()

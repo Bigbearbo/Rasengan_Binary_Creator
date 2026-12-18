@@ -250,10 +250,14 @@ def 移轉句沒進表(q, 表) -> str:
         return ''
     收 = '(?:[A-Z][a-z]+|him|her|them|me|us|(?:his|her|their|my|our|a|an|the)\\s+[a-z]+)'
     動 = re.compile('\\b(?:' + '|'.join(map(re.escape, 給)) + ')\\b')
-    K = 0
+    倍詞 = set(詞.get('倍改量詞') or [])
+    數詞 = set(詞.get('數詞') or [])
+    指回 = set(詞.get('指回改量') or [])
+    K = 沒數 = 有數 = 0
     for s in 句們[:-1]:
         if any((re.search(f'(?i)\\b{re.escape(w)}\\b', s) for w in 詞.get('不實現詞') or [])):
             continue
+        K前 = K
         for m in 動.finditer(s):
             前 = s[:m.start()].split()
             if 前 and 前[-1].lower() in ('to', 'was', 'were', 'is', 'are', 'be', 'been', 'being'):
@@ -268,10 +272,22 @@ def 移轉句沒進表(q, 表) -> str:
         得 = 詞.get('得整帳動詞') or []
         if 得 and re.search('\\b(?:' + '|'.join(map(re.escape, 得)) + ')\\s+all\\s+(?:of\\s+)?(?:his|her|their)\\s+[a-z]+', s):
             K += 1
+            continue
+        字 = [w.lower() for w in re.findall('[A-Za-z]+', s)]
+        改 = any((w in 倍詞 for w in 字)) or any(((M._方向().get(w) or 動.fullmatch(w)) and (not (i and 字[i - 1] == 'to')) for i, w in enumerate(字)))
+        有數字 = re.search('\\d', s) or any((w in 數詞 for w in 字))
+        if K == K前 and (not 有數字) and (not re.match('(?i)\\s*(?:how|what)\\b', s)):
+            if any((w in 倍詞 for w in 字)) or (any((w in 指回 for w in 字)) and any((M._方向().get(w) for w in 字 if not 動.search(w) and (not w.endswith('ing'))))):
+                K += 1
+                沒數 += 1
+        elif K == K前 and 改 and 有數字:
+            有數 += 1
+    if 沒數:
+        K += 有數
     if not K:
         return ''
     E = len({x for x in re.findall('(?m)^t([1-9]\\d*)\\b', str(表))})
-    return f'題身有 {K} 筆給人的移轉，表上 t1 以後的事件時點只有 {E} 個（有移轉句沒讀進表）' if E < K else ''
+    return f'題身有 {K} 筆移轉／改量事件，表上 t1 以後的事件時點只有 {E} 個（有事件句沒讀進表）' if E < K else ''
 
 def 問處帳沒事件(q, 表) -> str:
     字 = str(表)

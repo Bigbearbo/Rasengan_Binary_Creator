@@ -130,6 +130,9 @@ class _簿:
         self.名數 += 1
         return f'{前}{self.名數}'
 
+    def 可分(self, 單) -> bool:
+        return '/' in 單 or 單 == 'dollar' or 單 in ('速', '長', '時', 'percent') or (self.T模._維(單) is not None) or (self.物註.get(self.物.get(單)) == '可分')
+
     def 輸出(self, b):
         T模 = self.T模
         名行, 表名 = ([], [])
@@ -146,7 +149,7 @@ class _簿:
                 名行.append(f"(名 {號} {('全體' if 主 == '*' else 主)} ({圈}))")
                 表名.append(f"名 {號} = {('全體' if 主 == '*' else 主)} ; {圈}")
         for 單, 號 in self.物.items():
-            分 = '/' in 單 or 單 == 'dollar' or 單 in ('速', '長', '時', 'percent') or (T模._維(單) is not None) or (self.物註.get(號) == '可分')
+            分 = self.可分(單)
             名行.append(f'''(名 {號} "{單.replace('/', ' per ')}" (起始0{(' 可分' if 分 else '')}))''')
             起0 = '' if 號 in self.無起始0 else ' 起始0'
             表名.append(f"名 {號} = {單.replace('/', ' per ')} ; {('可分' if 分 else '可數 不可分')}{起0}")
