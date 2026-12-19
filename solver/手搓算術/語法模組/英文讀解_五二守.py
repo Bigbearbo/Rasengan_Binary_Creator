@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction as _F
+import 題文正規
 
 def _開(名=''):
     if os.environ.get('英文讀解_五二無') == '1':
@@ -15,7 +15,7 @@ def _過程(r):
     return [str(x) for x in r.get('過程', []) if not _照抄行.search(str(x))]
 
 def _句(q):
-    return [s for s in _句成.切句(q.strip()) if s]
+    return [s for s in 題文正規.切句(q.strip(), '舊') if s]
 
 def _數們(s):
     out = set()

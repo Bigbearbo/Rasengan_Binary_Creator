@@ -2,7 +2,7 @@
 import importlib, re, sys
 from fractions import Fraction
 import 混合入口_守門 as G
-import 共用前處理 as P
+import 題文正規
 _NUM = re.compile('-?\\d+(?:\\.\\d+)?(?:/\\d+)?')
 _mods = None
 _快 = {}
@@ -126,7 +126,7 @@ def 讀題(q):
     if q in _快:
         return _快[q]
     mods = _載()
-    sents = P.sentences(q)
+    sents = 題文正規.切句(q, '縮寫合併')
     by = {}
     bad = set()
     with G._換入():

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 _關 = ('0', 'false', 'False')
 
 def _開(名):
@@ -60,7 +61,7 @@ def 起點有寫(q, r):
     預們 = [m for x in 步 for m in [re.match('【預設】(\\S+) 的 (.+?) 起點沒說，預設 0', x)] if m]
     if not 預們:
         return None
-    句們 = [s.strip() for s in re.split('(?<=[.!?])\\s+', re.sub('\\s+', ' ', q)) if s.strip()]
+    句們 = [s.strip() for s in 題文正規.切句(re.sub('\\s+', ' ', q), '舊') if s.strip()]
     陳 = [s for s in 句們 if not s.endswith('?')]
     for m in 預們:
         S, X = (m.group(1), m.group(2))
@@ -79,7 +80,7 @@ _狀態 = re.compile('(?:(?:At the same time|At that time|At that moment|Meanwhi
 _狀態頭 = re.compile('(?:(?:At the same time|At that time|At that moment|Meanwhile),? )?[A-Z][a-z]+ (?:has|had|have|owns|owned) ')
 
 def _同帳掃(文):
-    句們 = [s.strip() for s in re.split('(?<=[.!?])\\s+', re.sub('\\s+', ' ', 文)) if s.strip()]
+    句們 = [s.strip() for s in 題文正規.切句(re.sub('\\s+', ' ', 文), '舊') if s.strip()]
     見, 重 = ({}, [])
     for i, s in enumerate(句們):
         if not _狀態頭.match(s):

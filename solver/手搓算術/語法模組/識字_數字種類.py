@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
-from 句子成分 import 切句
+import 題文正規
 _編號前 = '(?:floor|room|bus|gate|route|platform|lane|aisle|row|seat|level|apartment|apt\\.?|no\\.|number|jersey|locker|page|chapter|exit|track|grade)'
 _距單 = '(?:miles?|feet|foot|blocks?|meters?|metres?|kilometers?|km|yards?|inches?)'
 _時單 = '(?:minutes?|hours?|days?|weeks?|months?|years?|seconds?)'
@@ -51,7 +51,7 @@ def 旁白句(句, 問句, 全文=''):
 _所求片段 = re.compile('\\b(?:how (?:many|much|old|long|far)|what|which|who|when|where)\\b', re.I)
 
 def 去旁白(題):
-    句們 = 切句(題, '句號')
+    句們 = 題文正規.切句(題, '句號')
     if len(句們) < 2 or any((_所求片段.search(句) or 句.endswith('?') for 句 in 句們[:-1])):
         return (題, [])
     問 = 句們[-1]

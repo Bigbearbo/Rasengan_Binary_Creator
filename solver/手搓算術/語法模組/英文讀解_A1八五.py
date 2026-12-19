@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
+import 題文正規
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
@@ -26,7 +26,7 @@ def _實詞(s):
     return {w for w in re.findall('[a-z]{4,}', s.lower()) if w not in _停}
 
 def _句們(s):
-    return [x for x in _句成.切句(s.strip()) if x]
+    return [x for x in 題文正規.切句(s.strip(), '舊') if x]
 _動詞 = '(?:has|had|have|is|was|are|were|gets|got|makes|made|buys|bought|sells|sold|eats|ate|runs|ran|walks|walked|reads|read|earns|earned|weighs|weighed|costs|cost|spends|spent|scores|scored|collects|collected|loses|lost|finds|found|needs|needed|wants|wanted|saves|saved|gives|gave|takes|took|picks|picked|plants|planted|bakes|baked|drinks|drank|uses|used|sees|saw|produces|produced|lays|laid|holds|held|contains|contained|grows|grew|catches|caught|receives|received|sold|raises|raised)'
 _所有格 = re.compile("(?:(?<=^)|(?<=[.?!] )|(?<=\\bIf )|(?<=\\band )|(?<=\\bdoes )|(?<=\\bdid )|(?<=\\bwhen )|(?<=, ))([A-Z][a-z]+)(?:'s|’s) ([a-z]+(?: [a-z]+)?)(?= " + _動詞 + '\\b)')
 _非實體 = set('own first second last next other new old only same whole entire best favorite favourite'.split())

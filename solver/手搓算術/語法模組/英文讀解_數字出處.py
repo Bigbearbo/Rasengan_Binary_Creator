@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 from fractions import Fraction
+import 題文正規
 _數 = re.compile('(?<![\\w.])(\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.(\\d+))?(?:\\s*/\\s*(\\d+))?(?![\\w])')
 _序數 = re.compile('^(?:st|nd|rd|th)\\b', re.I)
 _詞 = re.compile('[a-z]+|\\d+(?:\\.\\d+)?', re.I)
@@ -397,7 +397,7 @@ def 缺(q, r, 數字詞=None, 解=None, 角色=None):
             if v is not None:
                 未用值.add(v)
     t = 數字詞(q) if 數字詞 else q
-    問原 = _句成.切句(t.strip())[-1]
+    問原 = 題文正規.切句(t.strip(), '舊')[-1]
     問 = 問原.lower()
     沒, 錢干, 看過 = ([], [], set())
     有位, 待 = ([], [])

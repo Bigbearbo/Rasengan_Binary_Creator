@@ -397,3 +397,4 @@
 {"日期": "2026-12-19 02:00", "id": "63f9ba7877", "處": "套用", "多出": ["finger", "puppets"], "左": "The number sold by A was B greater than the number sold by C.", "右": "C sold B fewer finger puppets than A."}
 {"日期": "2026-12-19 03:46", "id": "912eedd904", "處": "落地", "多出": ["bowl"], "左": "A put B more beads into it, then took out C for a bracelet.", "右": "A adds B more beads to the bowl. The bowl then loses C to A for a bracelet."}
 {"日期": "2026-12-19 03:46", "id": "912eedd904", "處": "套用", "多出": ["bowl"], "左": "A put B more beads into it, then took out C for a bracelet.", "右": "A adds B more beads to the bowl. The bowl then loses C to A for a bracelet."}
+{"日期": "2026-12-19 07:20", "id": "aac2ff0443", "處": "落地", "多出": ["sack"], "左": "How many kilograms of rye flour does it contain?", "右": "How many kilograms of rye flour are in the sack?"}

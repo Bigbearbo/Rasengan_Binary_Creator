@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
+import 題文正規
 _我 = 'A1線第七十八任'
 
 def 開(名=''):
@@ -59,7 +59,7 @@ def 時段挑(w, 篩, 尾):
         return (篩, None)
     鍵, 類 = _類(m.group('k'))
     q = _原題()
-    句 = [x for x in _句成.切句(q.strip()) if x]
+    句 = [x for x in 題文正規.切句(q.strip(), '舊') if x]
     if len(句) < 2:
         return (篩, None)
     身 = ' '.join(句[:-1])
@@ -102,13 +102,13 @@ _不均RX = re.compile('(?i)\\b(?:gives?|giving|gave|hands?|handed|saves?|saved|
 def 不均分(q):
     if not 開('不均'):
         return False
-    句 = [x for x in _句成.切句((q or '').strip()) if x]
+    句 = [x for x in 題文正規.切句((q or '').strip(), '舊') if x]
     return len(句) >= 2 and bool(_不均RX.search(' '.join(句[:-1]))) and bool(re.search('(?i)\\beach\\b|\\bper\\b', 句[-1]))
 
 def 守(q, r):
     if not isinstance(r, dict) or r.get('status') != 'ok':
         return r
-    句 = [x for x in _句成.切句((q or '').strip()) if x]
+    句 = [x for x in 題文正規.切句((q or '').strip(), '舊') if x]
     if 不均分(q) or 不均分(_原題()):
         因 = 'A1七八 不均：題中說分得不平均（gives the most／more to／unequally），不能用平分答 each'
     elif 開('時段') and len(句) >= 2 and 問時段不合(句[-1], ' '.join(句[:-1])):
@@ -131,7 +131,7 @@ def _改歸屬(身, 問):
     g = m.group('g').lower()
     候 = {g, g + 'e'} | ({g[:-1]} if len(g) > 3 and g[-1] == g[-2] else set())
     人 = set()
-    for 句 in _句成.切句(身, '舊無問號'):
+    for 句 in 題文正規.切句(身, '舊無問號'):
         for n in _名RX.finditer(句):
             if n.group(1) in _非名:
                 continue
@@ -149,7 +149,7 @@ def _改前比(身, 問):
     x, e = (m.group('x').lower(), m.group('e').strip())
     幹 = x[:-3] if x.endswith('ren') else x[:-1] if x.endswith('s') else x
     中 = []
-    for 句 in _句成.切句(身, '舊無問號'):
+    for 句 in 題文正規.切句(身, '舊無問號'):
         if not re.search(f'(?i)\\b(?:at|after|during) {re.escape(e)}\\b', 句):
             continue
         for v in re.finditer(f'(?i)\\b(?:some|a few|several)(?: more)? {re.escape(幹)}\\w* (?P<vp>[a-z]+(?: (?:onto|into|on|off|in|out|up|down|away|back|aboard)\\b)?(?: (?:the|a) [a-z]+)?)', 句):
@@ -161,7 +161,7 @@ def _改前比(身, 問):
 def 救(q, 讀):
     if not 開():
         return None
-    句 = [x for x in _句成.切句((q or '').strip()) if x]
+    句 = [x for x in 題文正規.切句((q or '').strip(), '舊') if x]
     if len(句) < 2:
         return None
     身, 問 = (' '.join(句[:-1]), 句[-1])

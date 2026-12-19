@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 MOD = HERE.parent
 sys.path.insert(0, str(MOD))
 sys.path.insert(0, str(HERE))
+import 題文正規
 os.environ.setdefault('英文讀解', '1')
 
 def _參(名, 預=None):
@@ -33,7 +34,7 @@ def _單(w):
     return w
 
 def 拆(q):
-    s = [x for x in re.split('(?<=[.!?])\\s+(?=[A-Z$\\d])', q.strip()) if x]
+    s = [x for x in 題文正規.切句(q.strip(), '舊前瞻錢數') if x]
     if not s or '?' not in s[-1]:
         return None
     陳, 問 = (s[:-1], s[-1])

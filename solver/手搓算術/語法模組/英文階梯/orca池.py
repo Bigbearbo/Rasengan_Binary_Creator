@@ -2,6 +2,11 @@
 import json
 import random
 import re
+from pathlib import Path as _語法模組路
+import sys as _語法模組sys
+if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
+    _語法模組sys.path.append(str(_語法模組路(__file__).resolve().parents[1]))
+import 題文正規
 import sys
 import time
 from fractions import Fraction
@@ -47,7 +52,7 @@ def 抽標答(q, a):
     段 = [x for x in re.split('\\n\\s*\\n|\\n', a) if x.strip()]
     if not 段:
         return (None, '空解答')
-    句們 = [s for s in re.split('(?<=[.!?])\\s+(?=[A-Z(])', 段[-1].strip()) if s.strip()]
+    句們 = [s for s in 題文正規.切句(段[-1].strip(), '舊前瞻大寫括號') if s.strip()]
     尾 = 句們[-1] if 句們 else 段[-1]
     值們 = list(dict.fromkeys(_數們(尾)))
     if not 值們:

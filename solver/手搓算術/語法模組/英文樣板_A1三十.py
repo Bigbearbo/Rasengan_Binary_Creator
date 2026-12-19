@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 import re
-import 句子成分 as _句成
 import 單位換算
 import sys
 from fractions import Fraction
 import 數詞 as _數詞表
+import 題文正規
 _NUMW = '\\d[\\d,]*(?:\\.\\d+)?'
 _詞數 = {**_數詞表.冠, **_數詞表.一到(10), 'twelve': 12, 'half': Fraction(1, 2)}
 _分數詞 = {'half': Fraction(1, 2), 'one-third': Fraction(1, 3), 'one-fourth': Fraction(1, 4), 'one-fifth': Fraction(1, 5), 'two-thirds': Fraction(2, 3), 'three-fourths': Fraction(3, 4), 'three-quarters': Fraction(3, 4), 'one-quarter': Fraction(1, 4), 'four-fifths': Fraction(4, 5), 'two-fifths': Fraction(2, 5), 'three-fifths': Fraction(3, 5), 'one-tenth': Fraction(1, 10)}
@@ -19,7 +19,7 @@ def _ok(v, *過程):
     return {'status': 'ok', '路由': '英文讀解', 'value': Fraction(v), '推測': False, '拒因': '', '過程': list(過程)}
 
 def _句們(q):
-    return [x.strip() for x in _句成.切句(q.strip()) if x.strip()]
+    return [x.strip() for x in 題文正規.切句(q.strip(), '舊') if x.strip()]
 
 def _單數(w):
     w = w.lower()

@@ -2,7 +2,6 @@
 from __future__ import annotations
 import os
 import re
-import 句子成分 as _句成
 _預設 = '1'
 
 def 開(型=''):
@@ -21,6 +20,7 @@ def _淨數(n):
     n = n.replace(',', '')
     return n[:-3] if n.endswith('.00') else n
 import 規則語言 as _R
+import 題文正規
 _頻 = {w: f"{v} time{('s' if v != 1 else '')}" for w, v in _R.值('週期·次數·字', '次').items()}
 
 def _頻次(s):
@@ -53,7 +53,7 @@ def _件率句(t):
     return None
 
 def _件率(s):
-    句們 = _句成.切句(s, '舊留空白')
+    句們 = 題文正規.切句(s, '舊留空白')
     out = []
     for p in 句們:
         if not p.strip():
@@ -77,7 +77,7 @@ def _件含句(t):
     return f"{m.group('s')} {m.group('v')} {m.group('n')} {a}. Each {單} has {m.group('m')} {m.group('b')}"
 
 def _件含(s):
-    句們 = _句成.切句(s, '舊留空白')
+    句們 = 題文正規.切句(s, '舊留空白')
     out = []
     for p in 句們:
         尾 = re.search('[.!?]*$', p).group(0)

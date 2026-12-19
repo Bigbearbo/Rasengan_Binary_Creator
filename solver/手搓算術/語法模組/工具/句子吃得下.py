@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import 題文正規
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
@@ -12,7 +13,6 @@ if HERE not in sys.path:
 
 def 量檔(p, 列=False):
     import 吸附 as J
-    from 句子成分 import 切句
     句數 = 吃 = 全 = 題數 = 0
     for l in open(p, encoding='utf-8-sig'):
         if not l.strip():
@@ -22,7 +22,7 @@ def 量檔(p, 列=False):
         if not q:
             continue
         題數 += 1
-        n = len(切句(q.strip()))
+        n = len(題文正規.切句(q.strip(), '舊'))
         try:
             r = J.讀(q)
             來源 = {g.get('來源') for g in r['關係']}
@@ -34,7 +34,7 @@ def 量檔(p, 列=False):
         全 += k == n
         if 列 and k < n:
             讀到 = sorted((int(x[1:]) for x in 來源 if isinstance(x, str) and x[1:].isdigit()))
-            for i, s in enumerate(切句(q.strip())):
+            for i, s in enumerate(題文正規.切句(q.strip(), '舊')):
                 if i not in 讀到:
                     print('   沒吃下：', s)
     return {'題': 題數, '句': 句數, '吃下句': 吃, '整題全吃下': 全}

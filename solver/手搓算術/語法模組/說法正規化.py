@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 import 共用前處理 as P
+import 題文正規
 import 規則語言 as _R
 _MULT = '(?:' + _R.編譯('運算·倍·字', 位置='倍數.說法正規化.MULT') + '|half|\\d+/\\d+|(?:\\d+(?:\\.\\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred) times)'
 _QTY = '(?:number|amount|quantity|count|total)'
@@ -537,12 +538,12 @@ def _是擁有(s):
 
 def 倒敘還原(q):
     log = []
-    sents = P.sentences(q)
+    sents = 題文正規.切句(q, '縮寫合併')
     out = _倒敘(sents, log)
     return (' '.join(out), log) if log else (q, [])
 
 def 正規化(q):
-    sents = P.sentences(q)
+    sents = 題文正規.切句(q, '縮寫合併')
     log = []
     if 倒敘開:
         sents = _倒敘(sents, log)

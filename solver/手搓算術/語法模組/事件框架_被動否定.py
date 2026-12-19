@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 import 規則語言 as 規語
 節點 = '運算·否定·事件'
 
@@ -33,7 +34,7 @@ def 情態列():
         return []
 
 def _句們(q):
-    return [s for s in re.split('(?<=[.?!])\\s+(?=[A-Z$\\d])', q.strip()) if s.strip()]
+    return [s for s in 題文正規.切句(q.strip(), '舊前瞻錢數') if s.strip()]
 
 def _原形(v):
     import 事件框架 as 框

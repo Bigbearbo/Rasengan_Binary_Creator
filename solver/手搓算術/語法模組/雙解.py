@@ -3,6 +3,7 @@ import json
 import os
 import 引擎請求開關 as _請求
 import re
+import 題文正規
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -53,7 +54,7 @@ def _重讀(q2):
     return _數(r.get('value')) if r.get('status') == 'ok' else None
 
 def _句們(t):
-    return [s for s in re.split('(?<=[.!?])\\s+', t.strip()) if s]
+    return [s for s in 題文正規.切句(t) if s]
 
 def _問(q):
     s = _句們(q)

@@ -173,7 +173,7 @@ def _方向(scope, 行, topic, item):
 
 def _數學讀(句們):
     import 逐句多路 as M
-    import 共用前處理 as P
+    import 題文正規
     res = {}
     texts = [s for _, s in 句們]
     try:
@@ -183,7 +183,7 @@ def _數學讀(句們):
             res[i] = ([], '讀不出', [f'逐句多路例外：{type(e).__name__}: {e}'])
         return res
     rows = {}
-    ss = P.sentences(' '.join(texts) + ' How many are there?')
+    ss = 題文正規.切句(' '.join(texts) + ' How many are there?', '縮寫合併')
     for row in r.get('逐句', []):
         if row.get('問句前段'):
             continue
@@ -192,7 +192,7 @@ def _數學讀(句們):
     for k, sent in enumerate(ss[:-1], 1):
         idx[sent] = k
     for i, s in 句們:
-        k = idx.get(P.sentences(s)[0]) if P.sentences(s) else None
+        k = idx.get(題文正規.切句(s, '縮寫合併')[0]) if 題文正規.切句(s, '縮寫合併') else None
         row = rows.get(k)
         rep = ['缺問句：單句模式，不影響這句的讀法']
         if row is None:
@@ -217,8 +217,8 @@ def _問句(s):
     return s.strip().endswith('?')
 
 def 讀(text, scope=None, *, 數學=True):
-    import 共用前處理 as P
-    sents = P.sentences(text) if text and text.strip() else []
+    import 題文正規
+    sents = 題文正規.切句(text, '縮寫合併') if text and text.strip() else []
     out = [None] * len(sents)
     待數學 = []
     for i, s in enumerate(sents):

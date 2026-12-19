@@ -15,6 +15,9 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 INFO = HERE.parent / '資訊句'
 sys.path.insert(0, str(INFO))
+if str(HERE.parent) not in sys.path:
+    sys.path.append(str(HERE.parent))
+import 題文正規
 WHO = 'Claude子代理-#353小預測器'
 OUT = HERE / 'result.json'
 MODEL = HERE / '模型.npz'
@@ -365,7 +368,7 @@ def ext352_rows():
     return out
 
 def _clauses_plain(q):
-    return re.split('(?<=[.?!])\\s+(?=[A-Z0-9$\\"\'(])', q.strip())
+    return 題文正規.切句(q.strip(), '舊前瞻句首')
 
 def clause_text(sents, rid, t=None):
     if t is not None:

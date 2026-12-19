@@ -5,7 +5,8 @@ import re
 from fractions import Fraction
 from pathlib import Path
 import 規則語言
-from 共用前處理 import 基數, sentences
+from 共用前處理 import 基數
+import 題文正規
 from 引擎請求開關 import 取, 有旗
 from 英文讀解_六三 import _寫時, _時刻, _時刻式
 HERE = Path(__file__).resolve().parent
@@ -151,7 +152,7 @@ def _拆句(s):
         後 = s[m.end():]
         句尾 = not 後 or bool(re.match('\\s+[A-Z]', 後))
         return f'{m[1]}{m[2].lower()}m' + ('.' if 句尾 else '')
-    return sentences(_報時點.sub(換, s))
+    return 題文正規.切句(_報時點.sub(換, s), '縮寫合併')
 
 def _剝序(部):
     if 規則語言.例外('時序·全', 部):

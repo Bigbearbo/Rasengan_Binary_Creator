@@ -219,7 +219,7 @@ def 類鍵(s):
 def main():
     import 考v2_程式讀題 as K2
     import 逐句多路 as M
-    import 共用前處理 as P
+    import 題文正規
     Q, G = 官方()
     R, 來, 寫句表 = 卡們()
     卡判表 = 卡判()
@@ -253,7 +253,7 @@ def main():
             p_ask = rr.get('ask')
         except Exception as e:
             rows, p_ask = ([], None)
-        程句 = P.sentences(q)
+        程句 = 題文正規.切句(q, '縮寫合併')
         卡行 = T.翻([l for l in R[k]])
         原行 = R[k]
         by句 = collections.defaultdict(list)

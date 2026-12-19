@@ -22,6 +22,7 @@ SIDE = OUTD / '352_GPT匯出.json'
 if str(MOD) not in sys.path:
     sys.path.append(str(MOD))
 import 共用前處理 as P
+import 題文正規
 WNUM = P.數字詞表(大=P.大數_舊['填表'], 量詞=P.量詞_舊['填表'])
 MULTW = {**P.倍數詞(('twice', 'double', 'doubled', 'triple', 'tripled', 'thrice', 'quadruple'), 字串=True), **P.分數詞(('half', 'quarter'))}
 FRACW = P.分數詞(('third', 'fourth', 'fifth', 'sixth', 'eighth', 'tenth'))
@@ -114,9 +115,10 @@ def group_of(u):
         if u in s:
             return g
     return None
-SPLIT_RE = P.SPLIT_RE
 QW = re.compile('\\b(how|what|which|who|whom|when|where|find|calculate|determine|compute)\\b', re.I)
-sentences = P.sentences
+
+def sentences(q):
+    return 題文正規.切句(q, '縮寫合併')
 
 def is_q(s):
     return s.rstrip().endswith('?') or bool(re.match('^(how|what|find|calculate|determine)\\b', s.strip(), re.I))

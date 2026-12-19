@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 import 規則語言 as _R
+import 題文正規
 _我 = 'A1線第七十三任'
 _讀中 = []
 _序 = {'first': 1, '1st': 1, 'second': 2, '2nd': 2, 'third': 3, '3rd': 3, 'fourth': 4, '4th': 4, 'fifth': 5, '5th': 5}
@@ -41,7 +41,7 @@ def 時點錨(q):
     t = re.sub('\\s+', ' ', q).strip()
     if not re.search('(?i)\\b(?:after|before)\\b', t) or re.search(_禁, t):
         return None
-    句 = [s for s in _句成.切句(t) if s]
+    句 = [s for s in 題文正規.切句(t, '舊') if s]
     if len(句) < 3 or not 句[-1].endswith('?'):
         return None
     錨 = _錨(句[-1])

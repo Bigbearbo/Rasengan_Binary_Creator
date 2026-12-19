@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 import re
 from collections import defaultdict
-import 句子成分
 from 分層.底層 import 世界
 from 分層.轉換層 import 拒, 換算率
 from 英文樣板_A1二九 import _F, _NUM, _邊數
+import 題文正規
 _量 = 'circumference|diameter|radius|length|width|height|perimeter'
 _單位 = 'millimeters?|centimeters?|meters?|kilometers?|mm|cm|m|km|inches|inch|feet|foot|ft|yards?|yd|miles?|mi'
 _值 = f'(?P<值>[+-]?{_NUM})\\s*(?P<單位>{_單位})'
@@ -97,7 +97,7 @@ def _稜長(事實, 問):
 def 解(q):
     if not re.search('\\b(?:divided by|over|ratio of|edges)\\b', q, re.I):
         return None
-    句們 = tuple((s.strip().rstrip('.?').lower() for s in 句子成分.切句(q)))
+    句們 = tuple((s.strip().rstrip('.?').lower() for s in 題文正規.切句(q, '舊')))
     if not 2 <= len(句們) <= 5:
         return None
     *事實, 所求 = 句們

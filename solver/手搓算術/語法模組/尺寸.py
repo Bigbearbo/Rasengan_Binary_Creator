@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 題文正規
 from fractions import Fraction
 import 字組 as _字
 _N = '(\\d[\\d,]*(?:\\.\\d+)?)'
@@ -87,7 +88,7 @@ def _問們(問句們):
     return 出 or None
 
 def 讀(q):
-    句們 = [s for s in re.split('(?<=[.?!])\\s+', q.strip()) if s.strip()]
+    句們 = [s for s in 題文正規.切句(q) if s.strip()]
     設, 問 = ([s for s in 句們 if not s.rstrip().endswith('?')], [s for s in 句們 if s.rstrip().endswith('?')])
     if not 設 or not 問 or any((s.rstrip().endswith('?') for s in 句們[:len(設)])):
         return None
@@ -152,7 +153,7 @@ def _單位2(u):
     return u[:-1] if u.endswith('s') else u
 
 def 延伸解(q):
-    句們 = [s for s in re.split('(?<=[.?!])\\s+(?=[A-Z])', q.strip()) if s.strip()]
+    句們 = [s for s in 題文正規.切句(q.strip(), '舊前瞻大寫') if s.strip()]
     是問 = lambda s: s.rstrip().endswith('?') or re.match('(?i)\\s*(?:find|calculate|determine|compute|work out)\\b', s)
     設 = [s for s in 句們 if not 是問(s)]
     問 = [s for s in 句們 if 是問(s)]

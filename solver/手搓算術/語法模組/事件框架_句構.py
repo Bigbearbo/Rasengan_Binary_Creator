@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 import 規則語言 as 規語
 
 def 開():
     return os.environ.get('事件框架句構', '1') != '0'
 
 def _句們(q):
-    return [s for s in re.split('(?<=[.?!])\\s+(?=[A-Z$\\d])', q.strip()) if s.strip()]
+    return [s for s in 題文正規.切句(q.strip(), '舊前瞻錢數') if s.strip()]
 
 def _首大(s):
     return s[:1].upper() + s[1:]

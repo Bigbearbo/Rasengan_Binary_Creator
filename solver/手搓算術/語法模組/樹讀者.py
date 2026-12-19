@@ -2,6 +2,7 @@
 from __future__ import annotations
 import os
 import re
+import 題文正規
 from fractions import Fraction
 _行內 = re.compile('(?<![\\w.])([a-z]\\d+)=(\\?|-?\\d+(?:\\.\\d+)?(?:/\\d+)?)')
 
@@ -127,7 +128,7 @@ def 獨答驗(q, z, 主沒用=(), 簽名='') -> str:
     if 缺 or os.environ.get('造表線_獨答再驗', '1') == '0':
         return 缺
     分沒用 = next((n for n in z.get('通報') or [] if '有數字沒用到' in str(n) and re.search('\\d+/\\d+|%', str(n))), None)
-    問句 = re.split('(?<=[.!])\\s+', q.strip())[-1]
+    問句 = 題文正規.切句(q.strip(), '舊無問號')[-1]
     本文 = q[:len(q) - len(問句)]
     m問 = re.search('(?i)\\bhow (?:many|much)\\b[^?]*?\\b(?:did|does|do)\\s+(?:the |a |an |his |her |their )?([a-z]+)\\s+([a-z]+)', 問句)
     問事件 = bool(m問) and m問.group(2).lower() not in ('have', 'own', 'hold', 'keep', 'need', 'get', 'still', 'now', 'left') and re.search(f'(?i)\\b{re.escape(m問.group(2)[:4])}', 本文) and re.search('(?i)\\b(?:contains?|has|have|had|holds?)\\s+\\d', 本文)
@@ -210,6 +211,28 @@ def 問事件沒出現(q) -> str:
     if 問概 & 身概:
         return ''
     return f'問句問事件「{動}」，題身沒有同一事件（同詞根或 吸附 同類）'
+
+def 問型沒對上(q, 表) -> str:
+    import 每句出事實 as M
+    import 吸附 as A
+    句們 = M._句們(q)
+    if len(句們) < 2 or not re.search('(?m)^問 [^.\\s]+\\.[^@\\s]+ @', str(表)):
+        return ''
+    問 = 句們[-1]
+    if re.search('(?i)\\b(?:left|remaining|remains?|still|now|have|has|had|own|owns)\\b', 問):
+        return ''
+    m = re.search('(?i)^how (?:many|much)\\b[^?]*?\\b(?:were|was|are|is|have been|has been|had been) ([a-z]+)\\b', 問)
+    if not m:
+        return ''
+    動 = m.group(1).lower()
+    import 共用前處理 as _共
+    if _共.原形_語形(動) == 動:
+        return ''
+    典 = A._詞典()
+    類 = {n for n in 典.get((動,), ()) if n.startswith('吸附·')}
+    if not 類 or '吸附·持有' in 類:
+        return ''
+    return f'問句問事件量「{m.group(0)}」，樹表問的是存量格'
 _出類 = ('吸附·失', '吸附·賣', '吸附·被動移出')
 
 def 被動方向沒對上(q, 表) -> str:
@@ -341,6 +364,26 @@ def 狀態子集沒對上(q, 表) -> str:
         前物 |= {_幹(w) for w in re.findall('(?i)\\b\\d[\\d,]*\\s+(?:[a-z-]+\\s+){0,2}?([a-z-]+)', s)}
     return ''
 
+def 去向別處(q, 表) -> str:
+    import 每句出事實 as M
+    字 = str(表)
+    名們 = dict(re.findall('(?m)^名 (\\S+) = (?:片語:)?([^;\\n]+?)\\s*(?:;|$)', 字))
+    量們 = dict(re.findall('(?m)^量 (\\w+) = (\\S+)\\s*$', 字))
+    for H, 物, v in re.findall('(?m)^t[1-9]\\d* (?:移動|移轉)\\(外 -> ([^,]+), ([^,]+), (\\w+)\\)', 字):
+        n, H名 = (量們.get(v, v), (名們.get(H.strip()) or '').lower().split())
+        物名 = (名們.get(物.strip()) or '').lower().split()
+        if not H名:
+            continue
+        for s in M._句們(q)[:-1]:
+            if not re.search(f'(?<![\\d.]){re.escape(n)}(?![\\d.])', s):
+                continue
+            if len(物名) >= 2 and _幹(物名[0]) in {_幹(w) for w in re.findall('[a-z]+', s.lower())}:
+                continue
+            m = re.search('(?i)\\b(?:to|into)\\s+(?:a|an|another|the|other)\\s+(?:different\\s+|other\\s+|nearby\\s+)?([a-z]+)\\b', s)
+            if m and _幹(m.group(1).lower()) != _幹(H名[-1]):
+                return f'「{s.strip()[:60]}」去向是 {m.group(1)}，樹表記成進 {H名[-1]}'
+    return ''
+
 def 問子類沒進問格(q, 表) -> str:
     import 每句出事實 as M
     import 問句讀法 as Q
@@ -392,6 +435,15 @@ def 剩工作問(q, 表) -> str:
     for w in 詞:
         if re.search(f'(?i)\\b{re.escape(w)} [a-z]+', 問):
             return f'問句「{w} V」問的是工作剩多少，樹讀成持有'
+    return ''
+
+def 倍數問沒對上(q, 表) -> str:
+    import 每句出事實 as M
+    詞 = (__import__('問句讀法').載().get('樹讀者守門') or {}).get('倍數問', [])
+    問 = M._句們(q)[-1] if M._句們(q) else q
+    for w in 詞:
+        if re.search(f'(?i)\\b{re.escape(w)}\\b', 問) and (not re.search('(?m)^t\\d+ 比較\\(', str(表))):
+            return f'問句問倍數「{w}」，樹表沒有比較行'
     return ''
 
 def 改價數沒用(q, 表) -> str:
@@ -449,7 +501,7 @@ def 讀(原題: str, 主沒用=(), 範=None):
         return None
     from 三線_造表線 import 簽名 as _簽
     正 = 指.題面正規化(原題)
-    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 改價數沒用(正, 表)
+    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 問型沒對上(正, 表)
     if 擋:
         末擋.append(擋)
         return None

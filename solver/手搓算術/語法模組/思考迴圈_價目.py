@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import re
 from fractions import Fraction as F
+import 題文正規
 
 def 開():
     return os.environ.get('思考迴圈_價目', '1') not in ('0', 'false', 'False')
@@ -163,7 +164,7 @@ def 列(本, 問=''):
     if '$' in 問:
         return None
     項, 定, 用件 = ([], [], set())
-    句們 = [s for s in re.split('(?<=[.!?;])\\s+', 本) if s.strip()]
+    句們 = [s for s in 題文正規.切句(本, '舊含分號') if s.strip()]
     for si, s in enumerate(句們):
         前尾 = 0
         for m in re.finditer('\\$(' + _數字 + ')', s):
@@ -262,7 +263,7 @@ def _句主(s, 前):
 def _只留買方(本, 付者):
     if os.environ.get('思考迴圈_價目買方', '1') in ('0', 'false', 'False'):
         return 本
-    句們 = [s for s in re.split('(?<=[.!?])\\s+', 本) if s.strip()]
+    句們 = [s for s in 題文正規.切句(本) if s.strip()]
     主們, 前 = ([], None)
     for s in 句們:
         p = _句主(s, 前)
@@ -281,7 +282,7 @@ def 多買方(q):
     本, 問 = _切問(q)
     if not 問 or re.search('\\b(?:together|in total|altogether|combined|both|they|them|their)\\b', 問, re.I):
         return set()
-    句們 = [s for s in re.split('(?<=[.!?])\\s+', 本) if s.strip()]
+    句們 = [s for s in 題文正規.切句(本) if s.strip()]
     買方, 前 = (set(), None)
     for s in 句們:
         p = _句主(s, 前)
@@ -297,7 +298,7 @@ def 找零(q):
     if not 問 or not re.search('\\b(?:change|back)\\b', 問, re.I) or re.search('\\d|\\$', 問):
         return None
     本 = 錢正規(本)
-    本 = ' '.join((s for s in re.split('(?<=[.!?])\\s+', 本) if not re.fullmatch('\\s*There (?:is|was|are|were) no (?:sales )?tax[^.]*\\.\\s*', s, re.I)))
+    本 = ' '.join((s for s in 題文正規.切句(本) if not re.fullmatch('\\s*There (?:is|was|are|were) no (?:sales )?tax[^.]*\\.\\s*', s, re.I)))
     命中 = []
     for pat in _付錢:
         命中 += [m for m in pat.finditer(本) if not any((m.start() < x.end() and x.start() < m.end() for x in 命中))]
@@ -309,7 +310,7 @@ def 找零(q):
     本2 = re.sub('(?:^|(?<=[.!?]))\\s*(?:(?:He|She|They|[A-Z][a-z]+)\\s+)?(?:pays?|paid)\\s*\\.', '', 本2).strip()
     本2 = re.sub('\\s+([.,])', '\\1', 本2)
     付者 = None
-    for s in re.split('(?<=[.!?])\\s+', 本[:max(本.rfind('.', 0, m.start()), 本.rfind('!', 0, m.start())) + 1]):
+    for s in 題文正規.切句(本[:max(本.rfind('.', 0, m.start()), 本.rfind('!', 0, m.start())) + 1]):
         付者 = _句主(s, 付者) or 付者
     付者 = _句主(本[max(本.rfind('.', 0, m.start()), 本.rfind('!', 0, m.start())) + 1:m.end()].strip(), 付者)
     本2 = _只留買方(本2, 付者)

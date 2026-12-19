@@ -7,6 +7,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 import 數詞 as _數詞表
+import 題文正規
 _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.append(str(_HERE))
@@ -71,7 +72,7 @@ _同 = re.compile('\\bthe same (?:amount|sum)(?: of money)?\\b(?!\\s+(?:as|of|pe
 
 def _切句(q):
     t = re.sub('\\b(Mr|Mrs|Ms|Dr|St|Jr|Sr)\\.', '\\1<點>', q)
-    句們 = [s.replace('<點>', '.') for s in _句成.切句(t.strip(), '舊前瞻錢數') if s.strip()]
+    句們 = [s.replace('<點>', '.') for s in 題文正規.切句(t.strip(), '舊前瞻錢數') if s.strip()]
     return 句們
 
 def _錢值(s):

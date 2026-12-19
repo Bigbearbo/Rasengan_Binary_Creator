@@ -34,8 +34,8 @@ _人代 = {'he', 'she', 'i', 'we', 'you', 'him', 'her'}
 _時名 = None
 
 def _句(q):
-    import 共用前處理 as P
-    return P.sentences(q)
+    import 題文正規
+    return 題文正規.切句(q, '縮寫合併')
 
 def _拆一句(s, 第一句):
     import 解壓 as Z

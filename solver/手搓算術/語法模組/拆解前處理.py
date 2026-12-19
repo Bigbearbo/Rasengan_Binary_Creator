@@ -7,7 +7,6 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.append(str(_HERE))
-import 句號判定
 import 句子成分 as _句成
 步名 = ('正規', '句號', 'if', 'and', '補主', '省略', '代名')
 from 拆解共用 import _取, 開, _強制, 步開
@@ -23,7 +22,7 @@ def 正(q):
     return re.sub('\\s+', ' ', q.strip())
 
 def 題拆(q):
-    s = [x.strip() for x in _句成.切句(正(q), '舊前瞻錢數') if x.strip()]
+    s = [x.strip() for x in 題文正規.切句(正(q), '舊前瞻錢數') if x.strip()]
     if len(s) < 2 or not s[-1].endswith('?') or any(('?' in x for x in s[:-1])):
         return None
     return (s[:-1], s[-1])
@@ -50,8 +49,8 @@ def 數字詞(t):
 
 def 分句(t):
     if 步開('句號'):
-        return _句成.切句(t, '句號')
-    return [x for x in _句成.切句(re.sub('\\s+', ' ', t).strip()) if x]
+        return 題文正規.切句(t, '句號')
+    return [x for x in 題文正規.切句(re.sub('\\s+', ' ', t).strip(), '舊') if x]
 新子句RE = re.compile(",? and (?=(?:(?:each|every|the|his|her|their|its|he|she|they|it|[A-Z][a-z]+(?:'s)?)\\b(?: [A-Za-z']+){0,3} (?:is|are|was|were|has|have|had|costs?|gets?|got|will|would|can|could|[a-z]+ed)\\b|(?:he|she|it|[A-Z][a-z]+) [a-z]+s\\b))")
 子句動RE = re.compile('\\b(?:is|are|was|were|has|have|had|costs?|holds?|buys?|gets?|got|will|would|can|could|[a-z]+ed)\\b')
 
@@ -237,7 +236,7 @@ def 拆(q, 報=None):
             報.append('正規')
         t = 數字詞(t2)
     句們 = 分句(t)
-    if 步開('句號') and 句們 != [x for x in _句成.切句(t) if x]:
+    if 步開('句號') and 句們 != [x for x in 題文正規.切句(t, '舊') if x]:
         報.append('句號')
     if 步開('if'):
         t1 = ' '.join(句們)
@@ -366,3 +365,4 @@ def 兩讀(q, 解, 旗):
 from 拆解第八步 import _八快, _八人外, _八介面, 槽, _八比, _八別句比, 已用句, 八_分配, 積木表, 切積木, 積木類序, _八變名, _八積, _八比式, 八_積木陳述, 積木問, _八序, _八數詞, _八n, _八邊, 八_樣板吐式, 樣板吐式問, 讀短句
 from 關係網 import 框架表, _網框, _網核, 網前, _網前, 網記句, 網候, 網依, _未實現, 未實現記, 網寫, 網回條
 from 拆解並列回寫 import _五列RE, 並列開, 並列綁定, _回寫序, _回寫數字詞, _回寫比RE, 回寫開, _回寫切, _回寫字, _回寫換, _回寫子解, 回寫_比例總量, 回寫_二元, 回寫_平均, 回寫_並列, 回寫框們, 回寫候選們, 樣板回寫
+import 題文正規

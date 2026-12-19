@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import 拆解前處理 as _拆層
 import sys
 from fractions import Fraction
@@ -29,6 +28,7 @@ def 開():
             _參快取.append(False)
     return _參快取[0]
 import 規則語言 as _規語
+import 題文正規
 _K詞 = {**_規語.值('運算·倍·字', '倍'), 'half': Fraction(1, 2), 'one-half': Fraction(1, 2), 'one half': Fraction(1, 2), 'one-third': Fraction(1, 3), 'one third': Fraction(1, 3), 'a third': Fraction(1, 3), 'one-fourth': Fraction(1, 4), 'one fourth': Fraction(1, 4), 'one-quarter': Fraction(1, 4), 'one quarter': Fraction(1, 4), 'a quarter': Fraction(1, 4), 'two-thirds': Fraction(2, 3), 'two thirds': Fraction(2, 3), 'three-fourths': Fraction(3, 4), 'three fourths': Fraction(3, 4), 'three-quarters': Fraction(3, 4), 'three quarters': Fraction(3, 4)}
 _倍跡 = '(?i)\\b(?:\\d+(?:\\.\\d+)? times|times|twice|double[sd]?|triple[sd]?|thrice|quadruple[sd]?|half|halves|(?:[a-z]+-)?(?:thirds?|fourths?|fifths?|quarters?|sixths?|eighths?|tenths?))\\b'
 _親 = '(?:sister|brother|mother|father|mom|dad|son|daughter|friend|wife|husband|cousin|uncle|aunt|grandma|grandpa|grandmother|grandfather|neighbor|boss|teacher|dog|cat|pet|parents?|kids?|children|child|team|class|family)'
@@ -481,7 +481,7 @@ def 倍數改寫(q):
     t = re.sub('\\s+', ' ', t).strip()
     過 = []
     for _ in range(4):
-        句 = [s for s in _句成.切句(t) if s]
+        句 = [s for s in 題文正規.切句(t, '舊') if s]
         改 = False
         for i, s in enumerate(句):
             m = re.fullmatch('(?P<S>[A-Z][a-z]+) (?P<v>earns|makes|gets|saves|charges|weighs|reads|runs|walks|swims|eats|sells|collects) ' + _接K + ' (?:what|as much as|as many as) (?P<T>[A-Z][a-z]+)(?: does| did| do)?\\.', s)
@@ -693,7 +693,7 @@ def 倍數組合(q):
         return None
     if re.search('(?i)%|\\bpercent|\\bdiscount|\\btax\\b|\\btip\\b|\\boff\\b|\\bper\\b|\\ba (?:day|week|month|year|hour|minute)\\b|\\bcents?\\b|\\bevery\\b|\\bdozen|\\bmore than\\b|\\bless than\\b|\\bfewer\\b', t):
         return None
-    句 = [s for s in _句成.切句(t) if s]
+    句 = [s for s in 題文正規.切句(t, '舊') if s]
     if len(句) < 2 or not 句[-1].endswith('?'):
         return None
     問 = 句[-1]
@@ -902,7 +902,7 @@ def 倍數接帳本(q):
     t = re.sub('(\\d),(\\d{3})\\b', '\\1\\2', t)
     if re.search(f'(?i)%|\\bpercent|\\bcents?\\b|\\beach\\b|\\bper\\b|\\bevery\\b|\\bthan\\b(?! {_帳K字} (?:their|his|her) current\\b)', t):
         return None
-    句 = [s.strip() for s in _句成.切句(t) if s.strip()]
+    句 = [s.strip() for s in 題文正規.切句(t, '舊') if s.strip()]
     if len(句) < 2 or not (句[-1].endswith('?') or re.match('(?i)(?:if .+?, )?calculate the total number of [a-z]+ in .+ now\\.$', 句[-1])):
         return None
     問 = 句[-1]

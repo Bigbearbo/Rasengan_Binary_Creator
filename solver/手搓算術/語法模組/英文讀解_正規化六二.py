@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
 
@@ -43,7 +42,7 @@ def _三單(v):
     return v + 's'
 
 def _句們(q):
-    return [x for x in _句成.切句(q.strip()) if x]
+    return [x for x in 題文正規.切句(q.strip(), '舊') if x]
 _群 = re.compile('\\b(?P<n>' + _數 + ') (?:(?:[a-z]+) )?(?P<y>[a-z]+(?:s|children|people|men|geese|mice))\\b', re.I)
 _他們每 = re.compile('^(?P<s>They|The (?P<y>[a-z]+s)) each (?P<v>[a-z]+)\\b', re.I)
 
@@ -338,6 +337,7 @@ def 改寫(q):
         return (q, [])
     return (' '.join(身 + 問們), 用們)
 from 英文讀解_六三 import _乾淨
+import 題文正規
 
 def 解(q, 讀):
     q2, 用 = 改寫(q)

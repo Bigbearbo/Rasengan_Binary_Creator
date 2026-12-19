@@ -6,6 +6,7 @@ import itertools
 import json
 import os
 import re
+import 題文正規
 import sys
 from fractions import Fraction as F
 from pathlib import Path
@@ -133,24 +134,8 @@ def _單(w):
     w = w.strip().lower()
     if w in _錢詞:
         return '錢'
-    try:
-        import 詞形通用 as _G
-        庫 = _G.名詞原形(w)
-        if 庫:
-            return 庫
-    except Exception:
-        pass
-    if w.endswith('ies') and len(w) > 4:
-        return w[:-3] + 'y'
-    if re.search('(?:x|ss|ch|sh)es$', w):
-        return w[:-2]
-    if w.endswith('s') and (not w.endswith('ss')) and (len(w) > 2):
-        return w[:-1]
-    try:
-        from nltk.corpus import wordnet as wn
-        return wn.morphy(w, 'n') or w
-    except Exception:
-        return w
+    import 詞形
+    return 詞形.幹(w) or w
 
 def _詞類(w):
     import 說法正規化 as 說
@@ -323,7 +308,7 @@ def _時刻標註(句):
 
 def _切句(q):
     q = re.sub('\\s+', ' ', q.strip())
-    return [s for s in re.split('(?<=[.?!])\\s+(?=[A-Z$\\d])', q) if s.strip()]
+    return [s for s in 題文正規.切句(q, '舊前瞻錢數') if s.strip()]
 _P = '(?P<{n}>@\\d+|he|she|they|him|her|them)'
 
 def _p(n):

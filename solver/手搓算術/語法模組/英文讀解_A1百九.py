@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
+import 題文正規
 _我 = 'A1線第一〇九任'
 
 def 開(名=''):
@@ -112,7 +112,7 @@ def _事時(w, e):
     v = w.字[鍵們[0]]
     vs = str(int(v)) if Fraction(v).denominator == 1 else str(float(v))
     全 = getattr(w, '十三全文', '') or ''
-    句們 = [x for x in _句成.切句(全) if x and (not x.rstrip().endswith('?'))]
+    句們 = [x for x in 題文正規.切句(全, '舊') if x and (not x.rstrip().endswith('?'))]
     含 = [x for x in 句們 if re.search('(?<![\\d.])' + re.escape(vs) + '(?![\\d])', x)]
     if len(含) != 1:
         return set()

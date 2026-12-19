@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
 import 規則語言 as _R
 import 數詞 as _數詞表
+import 題文正規
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def 全關():
@@ -18,7 +18,7 @@ def _A42():
 def _拆(q):
     p = _A42().拆(q)
     if not p:
-        s = [x for x in _句成.切句(q.strip(), '舊前瞻錢數') if x]
+        s = [x for x in 題文正規.切句(q.strip(), '舊前瞻錢數') if x]
         if len(s) >= 2 and '?' not in q and re.match('(?:Find|Determine|Calculate|Compute|Work out) ', s[-1]):
             return ([x.strip() for x in s[:-1]], s[-1].strip())
         return None

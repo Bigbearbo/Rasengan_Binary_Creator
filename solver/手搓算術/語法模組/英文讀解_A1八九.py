@@ -11,6 +11,7 @@ if _HERE not in sys.path:
 import 英文讀解_A1八七 as A87
 import 英文讀解_分數基準 as _基
 import 數詞 as _數詞表
+import 題文正規
 中 = []
 
 def 開():
@@ -683,7 +684,7 @@ def 算分(q, 詳=False):
 def 算(q, 詳=False):
     if _子('分') and _分事.search(q or '') and (not re.search('(?i)\\bhow (?:many|much) (?:more|fewer|less)\\b', q or '')):
         return 算分(q, 詳)
-    句們 = _句成.切句((q or '').strip())
+    句們 = 題文正規.切句((q or '').strip(), '舊')
     if 句們 and _差問.match(句們[-1].strip()):
         if _子('差'):
             return 算差(q, 詳)
@@ -694,7 +695,7 @@ def 算(q, 詳=False):
 
 def 適用(題文):
     try:
-        句們 = _句成.切句((題文 or '').strip())
+        句們 = 題文正規.切句((題文 or '').strip(), '舊')
         if len(句們) < 2:
             return False
         if re.search('(?i)\\bhow (?:many|much) (?:more|fewer|less)\\b.*\\bthan\\b', 句們[-1]):

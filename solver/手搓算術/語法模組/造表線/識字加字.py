@@ -4,6 +4,7 @@ from fractions import Fraction as F
 M = os.environ['語法模組']
 sys.path.insert(0, M)
 sys.path.insert(0, '.')
+import 題文正規
 import 補丁, 識字幹 as G, 因果模擬 as CS
 
 def n(x):
@@ -18,7 +19,7 @@ for l in open('GPT開發題.jsonl', encoding='utf-8'):
         q = re.sub('\\s+', ' ', d['題目']).strip()
         if re.search('\\$|%|/|\\d:\\d|\\b(?:each|every|per|times|twice|half|percent|average|equally|dollars?|cents?)\\b', q):
             continue
-        題.append((d['題號'], re.split('(?<=[.?!]) (?=[A-Z$\\d])', q), n(d['標答'])))
+        題.append((d['題號'], 題文正規.切句(q, '舊一格前瞻錢數'), n(d['標答'])))
 
 def 量():
     對 = set()

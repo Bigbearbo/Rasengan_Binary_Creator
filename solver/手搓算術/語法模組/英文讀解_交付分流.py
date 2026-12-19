@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 import sys
 try:
     import 引擎請求開關 as _請求
@@ -70,7 +71,7 @@ def _干擾數(丟):
 
 def 有連結(丟, 題):
     數們 = _干擾數(丟)
-    句們 = re.split('(?<=[.!?])\\s+', 題.strip()) if 題 else []
+    句們 = 題文正規.切句(題) if 題 else []
     問 = 句們[-1] if 句們 and 句們[-1].endswith('?') else ''
     if 問 and _開('干擾別帳無主問') and (not re.search('\\b(?:[A-Z][a-z]+|he|she|they|his|her|their)\\b', 問[1:])):
         數們 = 數們 + [m.group(1) for x in 丟 if '不流向所求' in x and (m := re.search('數字 (\\d+(?:\\.\\d+)?)', x))]

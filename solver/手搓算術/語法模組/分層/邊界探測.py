@@ -10,6 +10,7 @@ import sys
 import time
 from fractions import Fraction
 from pathlib import Path
+import 題文正規
 根 = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(根))
 sys.path.insert(0, str(根.parents[1] / '團隊系統'))
@@ -367,7 +368,6 @@ def _句規則(讀果, s):
 
 def 起點(句數, 每題上限=2, 每規則上限=60):
     _載()
-    from 句子成分 import 切句
     import random
     池 = []
     for 名 in ('開發', '外池', '隨機開發'):
@@ -384,7 +384,7 @@ def 起點(句數, 每題上限=2, 每規則上限=60):
             continue
         if _引擎.判(Fraction(r0['值']), g) != '對':
             continue
-        句們 = [x.strip() for x in 切句(q, 模式='句號') if x.strip()]
+        句們 = [x.strip() for x in 題文正規.切句(q, 模式='句號') if x.strip()]
         取 = 0
         for i, s in enumerate(句們):
             if s.endswith('?') or not re.search('\\d', s) or s not in q:

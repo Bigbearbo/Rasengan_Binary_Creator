@@ -20,37 +20,20 @@ def 讀句(q):
 _母 = 'aeiou'
 
 @lru_cache(maxsize=1)
-def _反表():
-    t = _H.表()
-    動, 名 = ({}, {})
-    兩 = {}
-    for 形字, L in t['動詞例外'].items():
-        for a in L:
-            if a['形'] == '過去或過去分詞':
-                兩.setdefault(a['原形'], []).append(形字)
-            else:
-                動.setdefault((a['原形'], a['形']), 形字)
-    for l, fs in 兩.items():
-        分 = [f for f in fs if re.search('(?:n|ne|en)$', f)]
-        過 = [f for f in fs if f not in 分]
-        動.setdefault((l, '過去'), (過 or fs)[0])
-        動.setdefault((l, '過去分詞'), (分 or 過 or fs)[0])
-    動.update({('be', '過去'): 'was', ('be', '過去分詞'): 'been', ('be', '現在三單'): 'is', ('be', '進行'): 'being', ('have', '過去'): 'had', ('have', '過去分詞'): 'had', ('do', '過去'): 'did', ('do', '過去分詞'): 'done', ('go', '現在三單'): 'goes', ('do', '現在三單'): 'does', ('run', '過去分詞'): 'run', ('come', '過去分詞'): 'come', ('become', '過去分詞'): 'become', ('overcome', '過去分詞'): 'overcome'})
-    for 複, L in t['名詞例外'].items():
+def _複數表():
+    名 = {}
+    for 複, L in _H.表()['名詞例外'].items():
         for l in L:
             名.setdefault(l, 複)
-    return (動, 名)
-
-def _疊(l):
-    return len(l) >= 3 and l[-1] not in _母 + 'wxy' and (l[-2] in _母) and (l[-3] not in _母) and (sum((c in _母 for c in l)) == 1)
+    return 名
+_動鍵 = {'現在三單': '三', '過去': '過', '過去分詞': '分', '進行': '進', '過去或原形': '過', '過去或過去分詞': '過'}
 
 def 生(原形, 詞性, 形):
     l = 原形.lower()
-    動, 名 = _反表()
-    t = _H.表()
     if 詞性 == 'n':
-        if 形 in (None, '單', '單複同形') or l in t['_同形']:
+        if 形 in (None, '單', '單複同形') or l in _H.表()['_同形']:
             return l
+        名 = _複數表()
         if l in 名:
             return 名[l]
         if re.search('(?:s|x|z|ch|sh)$', l):
@@ -60,35 +43,8 @@ def 生(原形, 詞性, 形):
         return l + 's'
     if 形 in (None, '原形'):
         return l
-    if 形 in ('過去或原形', '過去或過去分詞'):
-        形 = '過去'
-    if 形 == '現在三單':
-        if (l, 形) in 動:
-            return 動[l, 形]
-        if l == 'have':
-            return 'has'
-        if re.search('(?:s|x|z|ch|sh|o)$', l):
-            return l + 'es'
-        if l.endswith('y') and l[-2:-1] not in _母:
-            return l[:-1] + 'ies'
-        return l + 's'
-    if (l, 形) in 動:
-        return 動[l, 形]
-    if 形 == '過去分詞' and (l, '過去') in 動:
-        return 動[l, '過去']
-    if l in t['_同過'] and 形 in ('過去', '過去分詞'):
-        return l
-    if 形 == '進行':
-        if l.endswith('ie'):
-            return l[:-2] + 'ying'
-        if l.endswith('e') and (not l.endswith(('ee', 'ye', 'oe'))):
-            return l[:-1] + 'ing'
-        return (l + l[-1] if _疊(l) else l) + 'ing'
-    if l.endswith('e'):
-        return l + 'd'
-    if l.endswith('y') and l[-2:-1] not in _母:
-        return l[:-1] + 'ied'
-    return (l + l[-1] if _疊(l) else l) + 'ed'
+    import 詞形
+    return 詞形.動詞變化(l)[_動鍵.get(形, '過')]
 _生字形 = {'原': '原形', '三': '現在三單', '過': '過去', '分': '過去分詞', '進': '進行'}
 
 @lru_cache(maxsize=1)
@@ -105,12 +61,6 @@ def 庫濾掉(w, 詞性):
     庫 = _庫()
     return (庫 or {}).get('濾掉', {}).get(f'{w.lower()}|{詞性}')
 
-def 名詞原形(w):
-    庫 = _庫()
-    if not 庫:
-        return None
-    return next((l for p, l, f in 庫.get('反查', {}).get(w.lower(), []) if p == 'n'), None)
-
 def 讀法們(w):
     c = _讀法們舊(w)
     庫 = _庫()
@@ -126,8 +76,8 @@ def _讀法們舊(w):
     c = [(p, l, f) for p, l, f, _ in _H._候選(w.lower())]
     if c or not re.fullmatch('[a-z]+', w.lower()):
         return c
-    import 詞形正規
-    x = 詞形正規.動詞原形(w.lower())
+    import 詞形
+    x = 詞形.動詞還原(w.lower())
     return [('v', x[0], _生字形.get(x[1], '原形'))] if x else []
 
 def _句中(題文, 詞):

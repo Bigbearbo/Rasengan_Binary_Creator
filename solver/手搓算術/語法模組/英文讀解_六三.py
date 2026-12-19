@@ -3,6 +3,7 @@ import os
 import re
 import sys
 from fractions import Fraction
+import 題文正規
 
 def 開():
     return os.environ.get('英文讀解_六三', '1') != '0' and '--不要讀解_六三' not in sys.argv
@@ -40,27 +41,10 @@ def _單(y):
     if re.search('(?:ss|x|ch|sh)es$', y):
         return y[:-2]
     return y[:-1] if y.endswith('s') and (not y.endswith('ss')) else y
-_保 = '\ue001'
-_句號 = '\ue000'
 _頭銜 = '(?:Mrs|Mr|Ms|Dr|St|Jr|Sr|Mt|Prof|Capt|Gen|Lt|Sgt)'
 
 def 切句(q):
-    try:
-        from 共用前處理 import sentences
-        return sentences(q)
-    except Exception:
-        return _切句備(q)
-
-def _切句備(q):
-    t = q.replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"').replace('\ufeff', '')
-    t = re.sub('\\s+', ' ', t).strip()
-    t = re.sub('(?<=\\d)\\.(?=\\d)', _保, t)
-    t = re.sub('\\b([apAP])\\.\\s?([mM])\\.', lambda m: m.group(1) + _保 + m.group(2) + _保, t)
-    t = re.sub('\\b(' + _頭銜 + ')\\.(?= [A-Z])', '\\1' + _保, t)
-    t = re.sub('([.?!])(?=\\s+[A-Z0-9\\"\'$(]|\\s*$)', lambda m: m.group(1) + _句號, t)
-    t = re.sub('([apAP]' + _保 + '[mM]' + _保 + ')(?=\\s+[A-Z])', '\\1' + _句號, t)
-    句們 = [x.strip() for x in t.split(_句號) if x.strip()]
-    return [x.replace(_保, '.') for x in 句們]
+    return 題文正規.切句(q, '縮寫合併')
 
 def 標準化(q):
     out = []
@@ -827,8 +811,7 @@ def 觸發(q):
         return False
 
 def _商鏈角色(q):
-    from 句子成分 import 切句 as 分句
-    parts = 分句(q)
+    parts = 題文正規.切句(q, '舊')
     if len(parts) != 2:
         return None
     premise, request = (part.strip() for part in parts)

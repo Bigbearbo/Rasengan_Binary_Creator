@@ -3,6 +3,7 @@ import os
 import re
 import 句子成分 as _句成
 import sys
+import 題文正規
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 def 開():
@@ -28,7 +29,7 @@ _助 = set('did does do are is were was has have had will would can could should
 _錢 = re.compile('\\$|\\bcents?\\b|\\bdollars?\\b', re.I)
 
 def _切(q):
-    句們 = _句成.切句(q.strip(), '舊前瞻錢數')
+    句們 = 題文正規.切句(q.strip(), '舊前瞻錢數')
     身, 末 = (' '.join(句們[:-1]), 句們[-1] if 句們 else '')
     m = re.match('^(If\\b.+?,\\s*(?:then\\s+)?)((?:[Hh]ow|[Ww]hat)\\b[^,]*\\?)$', 末)
     if m:

@@ -2,7 +2,6 @@
 import json
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
 import 數詞 as _數詞表
@@ -42,7 +41,7 @@ def _問(q):
     return r
 
 def _句們(q):
-    return [s for s in _句成.切句(q.strip()) if s]
+    return [s for s in 題文正規.切句(q.strip(), '舊') if s]
 
 def 載表():
     import 引擎規則資料 as 版
@@ -803,7 +802,7 @@ def _問屬性沒出現64(q):
     import os
     if os.environ.get('A1六十四') == '0':
         return False
-    句 = _句成.切句(q.strip())
+    句 = 題文正規.切句(q.strip(), '舊')
     if len(句) < 2:
         return False
     形 = {'lift': 'lift', 'carry': 'carr', 'jump': 'jump', 'run': 'r[au]n', 'swim': 'sw[iau]m', 'throw': 'thr[eo]w', 'kick': 'kick', 'climb': 'climb', 'weigh': 'weigh'}
@@ -959,6 +958,7 @@ def 試(q):
         return _出口67(q, 'A1時點錨:' + a[0], a[1])
     return None
 from 英文樣板_A1二九 import _出口67
+import 題文正規
 if __name__ == '__main__':
     for x in sys.argv[1:]:
         if not x.startswith('--'):

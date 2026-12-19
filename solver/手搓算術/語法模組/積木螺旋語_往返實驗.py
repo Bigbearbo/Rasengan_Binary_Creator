@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import 題文正規
 import sys
 from fractions import Fraction as F
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -50,7 +51,7 @@ def _量(s):
     return (n, u, o)
 
 def 讀題(英文):
-    句們 = [s.strip() for s in re.split('(?<=[.?])\\s+', 英文.strip()) if s.strip()]
+    句們 = [s.strip() for s in 題文正規.切句(英文.strip(), '舊無驚嘆') if s.strip()]
     標 = []
     上主 = [None]
 

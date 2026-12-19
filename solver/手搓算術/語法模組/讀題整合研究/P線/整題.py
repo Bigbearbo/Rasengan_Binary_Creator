@@ -26,12 +26,12 @@ def 跑(臂):
         表們 = [json.loads((MOD / n).read_text(encoding='utf-8'))['模板'] for n in ('句卡模板表.json', '句卡模板表_P三.json')]
 
         def 選(q):
-            ss = P.sentences(q)
+            ss = 題文正規.切句(q, '縮寫合併')
             return any((SK.讀詳(s, ss, i + 1, t) for i, s in enumerate(ss) for t in 表們))
     else:
 
         def 選(q):
-            ss = P.sentences(q)
+            ss = 題文正規.切句(q, '縮寫合併')
             return any((SK.讀(s, ss, i + 1) for i, s in enumerate(ss)))
     for d in 取題.開發題(標答=True):
         q = d['題目']

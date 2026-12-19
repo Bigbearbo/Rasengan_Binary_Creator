@@ -176,7 +176,7 @@ def _方向(scope, 行, topic, item):
 
 def _數學讀(句們, 求解=True):
     import 逐句多路 as M
-    import 共用前處理 as P
+    import 題文正規
     res = {}
     texts = []
     for _, s in 句們:
@@ -187,7 +187,7 @@ def _數學讀(句們, 求解=True):
             t += '.'
         texts.append(t)
     full = ' '.join(texts) + ' How many are there?'
-    if len(P.sentences(full)) != len(texts) + 1:
+    if len(題文正規.切句(full, '縮寫合併')) != len(texts) + 1:
         for (i, s), t in zip(句們, texts):
             res.update(_數學讀([(i, s)], 求解) if len(句們) > 1 else {i: ([], '讀不出', ['切句數對不上，單句也讀不出'])})
         return res
@@ -254,10 +254,10 @@ def _正規句讀(s):
 _END = '[.?!。？！]'
 
 def _切(text):
-    import 共用前處理 as P
+    import 題文正規
     t = text if text else ''
     out, 黏 = ([], [])
-    for s in P.sentences(t) if t.strip() else []:
+    for s in 題文正規.切句(t, '縮寫合併') if t.strip() else []:
         parts = re.split(f'(?<=[A-Za-z]{{2}}[.?!])(?<!\\bMr.)(?<!\\bDr.)(?<!\\bMs.)(?<!\\bSt.)(?<!\\bJr.)(?<!\\bSr.)(?<!\\bMrs.)(?=[A-Z][a-z])|(?<={_END})(?=[㐀-鿿])', s)
         parts = [x.strip() for x in parts if x and x.strip()]
         細 = []

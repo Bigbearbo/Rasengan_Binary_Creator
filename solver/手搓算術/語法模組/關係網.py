@@ -5,6 +5,7 @@ import re
 import sys
 from fractions import Fraction
 from 拆解共用 import _HERE, 開, _八快
+import 題文正規
 
 def 框架表():
     p = _HERE / '介面' / '角色框架.json'
@@ -138,10 +139,9 @@ _塊名們 = ('alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta', 'thet
 _塊 = {}
 
 def 留標記(原, 拿掉們, 後們=None):
-    from 句子成分 import 切句
     後們 = 後們 or {}
     out = []
-    for s in 切句(原.strip()):
+    for s in 題文正規.切句(原.strip(), '舊'):
         if s in 拿掉們:
             名 = next((x for x in _塊名們 if _塊.get(x) == s), None) or next((x for x in _塊名們 if x not in _塊), None)
             if 名 is None:

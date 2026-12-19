@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +20,7 @@ _群字 = re.compile('\\b(?:they|them|both|together|altogether|combined|in all|i
 _代 = {'he', 'she', 'it', 'they', 'i', 'we', 'you', 'him', 'her', 'them'}
 
 def _句(q):
-    return [s for s in _句成.切句(q.strip(), '舊前瞻錢數引號') if s]
+    return [s for s in 題文正規.切句(q.strip(), '舊前瞻錢數引號') if s]
 
 def _數們(s):
     return [m for m in _找數.finditer(s)]
@@ -285,6 +284,7 @@ def 時段問(問, 時們=()):
     q2 = re.sub('\\s{2,}', ' ', q2).strip()
     return q2[0].upper() + q2[1:]
 from 英文讀解_每份 import _乾淨
+import 題文正規
 
 def 解(q, 讀):
     x, 說 = 分(q)

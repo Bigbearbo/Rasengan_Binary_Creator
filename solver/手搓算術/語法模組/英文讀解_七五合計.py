@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
+import 題文正規
 _數 = '\\d[\\d,]*(?:\\.\\d+)?'
 _合計們 = [re.compile('(?i)\\b(?:a|the)\\s+(?:combined\\s+|grand\\s+)?total\\s+of\\s+\\$?(?P<n>' + _數 + ')'), re.compile('(?i)\\btotal\\b[^.?!;]*?\\b(?:is|was|were|are|came to|comes to|equals?|amounted to)\\s+\\$?(?P<n>' + _數 + ')')]
 _度量 = {'ton', 'mile', 'pound', 'kilogram', 'kg', 'gram', 'gallon', 'liter', 'litre', 'hour', 'minute', 'meter', 'metre', 'foot', 'feet', 'inch', 'yard', 'ounce', 'kilometer', 'km', 'cup', 'dollar', 'year', 'age'}
@@ -26,7 +26,7 @@ def _單(w):
 
 def _句(q):
     t = re.sub('\\s+', ' ', q.strip())
-    return [s for s in _句成.切句(t, '舊前瞻大寫') if s]
+    return [s for s in 題文正規.切句(t, '舊前瞻大寫') if s]
 
 def _過去(動, 身):
     for w in re.findall('[a-z]+', ' '.join(身)):

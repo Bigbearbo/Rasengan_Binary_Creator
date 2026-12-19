@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 題文正規
 from fractions import Fraction
 _液 = '(?:liters?|litres?|gallons?|milliliters?|ml|cups?|quarts?|pints?|cubic (?:feet|meters))'
 _時 = '(minute|hour|second)s?'
@@ -14,7 +15,7 @@ def _串(x):
 
 def 事實表(q):
     t = re.sub('\\s+', ' ', q.strip())
-    句 = re.split('(?<=[.?!])\\s+', t)
+    句 = 題文正規.切句(t, '舊')
     if len(句) < 2 or not 句[-1].endswith('?'):
         return None
     本, 問 = (' '.join(句[:-1]), 句[-1])

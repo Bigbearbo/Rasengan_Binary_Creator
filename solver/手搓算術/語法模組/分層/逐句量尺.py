@@ -9,7 +9,7 @@ for p in (MOD, MOD / '資訊句', MOD / '句法讀題', MOD / '讀題整合研�
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 import 對照正版卡 as C
-import 共用前處理 as P
+import 題文正規
 import 範圍守門 as 守門
 from 分層 import 正版卡翻譯 as T
 卡夾 = MOD / '正版卡'
@@ -39,7 +39,7 @@ def 對照(前=None):
         q = Q.get(k)
         if not q or not 守門.可用(k, q):
             return (None, 0, [])
-        程句 = P.sentences(q)
+        程句 = 題文正規.切句(q, '縮寫合併')
         by = collections.defaultdict(list)
         常 = 0
         asks = []

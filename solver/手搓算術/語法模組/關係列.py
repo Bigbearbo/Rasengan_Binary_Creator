@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 from fractions import Fraction as F
 import 概念詞 as C
 import 數詞 as _數詞表
@@ -180,7 +181,7 @@ def _方向(動):
 
 def _切句(題文):
     q = re.sub('\\s+', ' ', str(題文)).strip()
-    句們 = [s.strip() for s in re.split('(?<=[.!?;])\\s+', q) if s.strip()]
+    句們 = [s.strip() for s in 題文正規.切句(q, '舊含分號') if s.strip()]
     if not 句們:
         return ([], None)
     末 = 句們[-1]
@@ -322,25 +323,8 @@ def _單(w):
     w = w.lower()
     if w in ('people', 'person'):
         return 'person'
-    if os.environ.get('關係列詞形庫', '1') != '0':
-        try:
-            import 詞形通用
-            原 = 詞形通用.名詞原形(w)
-        except Exception:
-            原 = None
-        if 原:
-            return 原
-        if re.search('(?:us|ss|is)$', w):
-            return w
-        if re.search('(?:s|x|z|ch|sh)es$', w):
-            return w[:-2]
-    if w.endswith('ies'):
-        return w[:-3] + 'y'
-    if w.endswith('lves'):
-        return w[:-3] + 'f'
-    if re.search('(?:ch|sh|x|ss|o)es$', w):
-        return w[:-2]
-    return w[:-1] if w.endswith('s') and (not w.endswith('ss')) else w
+    import 詞形
+    return 詞形.幹(w) or w
 _量後停 = {'are', 'is', 'were', 'was', 'to', 'from', 'at', 'for', 'on', 'in', 'of', 'each', 'apiece', 'and', 'than', 'as', 'per', 'more', 'fewer', 'less', 'the', 'a', 'an', 'with', 'he', 'she', 'they', 'does', 'do', 'did', 'have', 'has', 'had', 'times', 'every', 'left', 'into', 'out', 'by', 'will', 'can', 'but', 'so', 'then', 'if', 'that', 'this', 'it'}
 _量後免 = {'dollar', 'money', 'cent', 'percent', 'minute', 'hour', 'second', 'day', 'week', 'month', 'year', 'time', 'more', 'piece', 'unit', 'total'}
 

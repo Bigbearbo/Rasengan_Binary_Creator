@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 import 數詞 as _數詞表
+import 題文正規
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
@@ -108,7 +108,7 @@ def _前寫(q):
                 return (q, [])
             來源 = x
         源句 = s[_句界(s, 來源[0] if 名 else 句起 + 來源[0]):]
-        源句 = _句成.切句(源句, '舊單空白')[0]
+        源句 = 題文正規.切句(源句, '舊單空白')[0]
         if re.search('%|\\bpercent\\b|\\d+/\\d+|\\b(?:half|third|quarter|fourth|fifth)s?\\b', 源句, re.I):
             return (q, [])
         說.append(f'{m.group(0)} → {換}')

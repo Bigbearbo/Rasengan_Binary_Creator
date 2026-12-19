@@ -13,16 +13,15 @@ for _p in (MOD, MOD / '英文階梯', HERE, MOD / '資訊句'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 import A1八七_量 as 量87
-import 句子成分 as 成
+import 題文正規
 保留 = 量87.保留
 排除 = 量87.排除
 _參 = 量87._參
 全尺 = '隨機開發,尺二,開發,外池,變形卡,NIM,Orca批8,驗收半,隨機驗收'
 
 def _觸發(q):
-    舊 = [re.sub('\\s+', ' ', s).strip() for s in 成._編['舊'].split(q) if s.strip()]
-    import 句號判定
-    新 = 句號判定.切句(q)
+    舊 = [re.sub('\\s+', ' ', s).strip() for s in 題文正規._編['舊'].split(q) if s.strip()]
+    新 = 題文正規.切句(q, '句號')
     return 舊 != 新
 
 def 題們(名):

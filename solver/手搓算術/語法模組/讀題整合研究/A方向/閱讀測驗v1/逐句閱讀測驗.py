@@ -12,6 +12,7 @@ for p in (A方向, MOD, MOD / '資訊句', MOD / '讀題整合研究', MOD / '�
 _argv, sys.argv = (sys.argv, sys.argv[:1])
 import 對照正版卡 as C
 import 共用前處理 as P
+import 題文正規
 from 分層 import 正版卡翻譯 as T
 import 範圍守門 as 守門
 sys.argv = _argv
@@ -350,7 +351,7 @@ def 寬鬆整題(Q, G, R, 寫, 開們):
                 rr = M.讀(q)
             except Exception as e:
                 rr = {'逐句': [], 'lines': [], 'ask': None}
-            sents = P.sentences(q)
+            sents = 題文正規.切句(q, '縮寫合併')
             prog = list(rr.get('lines') or [])
             ask = rr.get('ask')
             沒讀 = [row['句號'] for row in rr.get('逐句') or [] if row.get('判') == '沒讀出']
@@ -414,7 +415,7 @@ def 讀不出句們(Q, R, 寫):
     for k, v in d['逐題'].items():
         if not 守門.可用(k, Q.get(k)):
             continue
-        sents = P.sentences(Q[k])
+        sents = 題文正規.切句(Q[k], '縮寫合併')
         by = collections.defaultdict(list)
         for raw in R[k]:
             if C.是常識(raw) or raw.lstrip().startswith('ask('):
@@ -491,7 +492,7 @@ def 整題(Q, G, 題們, 補):
         except Exception as e:
             out[k] = {'程式': 基, '補後': '拒', '說明': f'逐句多路例外 {type(e).__name__}'}
             continue
-        sents = P.sentences(q)
+        sents = 題文正規.切句(q, '縮寫合併')
         lines = list(rr.get('lines') or [])
         已 = {int(m.group(1)) for l in lines for m in [re.search('#(\\d+)\\s*$', l)] if m}
         加 = 0
@@ -532,7 +533,7 @@ def 閱讀補整題(Q, G, 寬逐, 題們, 臂, 開, 已答):
             out[k] = {'需要問': False, '判': a.get('判'), '因': '寬鬆讀已作答' if a.get('判') != '拒' else '問句程式讀不出'}
             continue
         q = Q[k]
-        sents = P.sentences(q)
+        sents = 題文正規.切句(q, '縮寫合併')
         m = re.search('第\\s*(\\d+)\\s*句', str(a.get('因')))
         目 = [int(m.group(1))] if m and int(m.group(1)) in v['沒讀出句'] else [int(n) for n in list(v['寬鬆讀'])[:2]]
         if not 目:
@@ -601,7 +602,7 @@ def DeepSeek對照(Q, R, 寫):
     for k, lines in R.items():
         if not 守門.可用(k, Q.get(k)):
             continue
-        sents = P.sentences(Q[k])
+        sents = 題文正規.切句(Q[k], '縮寫合併')
         by = collections.defaultdict(list)
         for raw in lines:
             if C.是常識(raw) or raw.lstrip().startswith('ask('):

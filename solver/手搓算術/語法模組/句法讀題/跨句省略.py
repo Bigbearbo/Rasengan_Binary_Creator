@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 from fractions import Fraction as F
+import 題文正規
 NAME = "[A-Z][A-Za-z'-]*"
 WORD = '[A-Za-z]+'
 NUM = '(?:\\d+(?:,\\d{3})*|[A-Za-z]+)'
@@ -185,7 +186,7 @@ def _question(s, names, P):
 def 分析(句, 整題, 句號, 全句, 逐句, *, names, common, numeric):
     P = common
     names = {x.lower() for x in names}
-    if list(全句) != P.sentences(整題) or not 2 <= 句號 < len(全句) or 全句[句號 - 1] != 句:
+    if list(全句) != 題文正規.切句(整題, '縮寫合併') or not 2 <= 句號 < len(全句) or 全句[句號 - 1] != 句:
         return None
     if not 全句[-1].endswith('?') or any((x.endswith('?') for x in 全句[:-1])):
         return None
@@ -203,7 +204,7 @@ def 分析(句, 整題, 句號, 全句, 逐句, *, names, common, numeric):
 def 問句候選(整題, 全句, 逐句, *, names, common, numeric):
     P = common
     names = {x.lower() for x in names}
-    if list(全句) != P.sentences(整題) or len(逐句) != len(全句) - 1:
+    if list(全句) != 題文正規.切句(整題, '縮寫合併') or len(逐句) != len(全句) - 1:
         return None
     if any((r.get('句號') != i or r.get('原句') != 全句[i - 1] for i, r in enumerate(逐句, 1))):
         return None

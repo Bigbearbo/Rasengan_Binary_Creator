@@ -3,6 +3,7 @@ import argparse, collections, json, os, re, sys, time
 from pathlib import Path
 MOD = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(MOD), str(MOD / '工具'), str(MOD / '分層'), str(MOD.parent.parent / '團隊系統')]
+import 題文正規
 try:
     import 無窗
 except Exception:
@@ -122,7 +123,7 @@ def 逐字句(q, 句):
         import 英文讀解 as ER
         片們 = ER._切句(q)
     except Exception:
-        片們 = [x for x in re.split('(?<=[.?!])\\s+', q) if x]
+        片們 = [x for x in 題文正規.切句(q, '舊') if x]
 
     def 正(x):
         x = re.sub('\\b(' + '|'.join(_數詞) + ')\\b', lambda m: str(_數詞[m.group(1).lower()]), x, flags=re.I)
@@ -230,7 +231,7 @@ def 槽正(卡行):
     return (out, 對)
 
 def 配診斷(q, c):
-    句們 = [s for s in re.split('(?<=[.?!])\\s+', q) if s.strip()]
+    句們 = [s for s in 題文正規.切句(q, '舊') if s.strip()]
     訊 = []
     for 名, 式 in (c.get('定義') or {}).items():
         try:
@@ -309,7 +310,7 @@ def 換句(q, 句, 新):
         x = re.sub('\\b(' + '|'.join(_數詞) + ')\\b', lambda m: str(_數詞[m.group(1).lower()]), x, flags=re.I)
         return re.sub('[^\\w]', '', x.lower())
     目 = 正(句)
-    for s in re.split('(?<=[.?!])\\s+', q):
+    for s in 題文正規.切句(q, '舊'):
         if 正(s) == 目 or (len(目) > 20 and 正(s).startswith(目[:-2])):
             return re.sub('\\s+', ' ', q.replace(s, (新 or '').strip())).replace(' .', '.').strip()
     return None
@@ -485,7 +486,7 @@ def 候選條件(c, 救們, 害們):
                     out.append((f'同槽：{b[0]} 的 <{b[1]}> 必須等於 {a[0]} 的 <{a[1]}>', c2))
 
     def 詞們(q, hs):
-        句們 = re.split('(?<=[.?!])\\s+', q)
+        句們 = 題文正規.切句(q, '舊')
         ks = {h['句'] - 1 for h in hs if isinstance(h.get('句'), int)}
         txt = ' '.join((句們[k] for k in ks if 0 <= k < len(句們))) or q
         return {w for w in re.findall('[a-z]{3,}', txt.lower()) if w not in _停詞}

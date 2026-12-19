@@ -8,7 +8,7 @@ import 思考迴圈 as T
 import 思考迴圈_翻成交換格式 as 翻
 import 因果模擬 as CS
 import 關係庫
-from 句子成分 import 切句
+import 題文正規
 詳 = '-v' in sys.argv
 
 def 鐘(h, mi, ap):
@@ -22,7 +22,7 @@ def 鐘字(v):
     return f'{h % 12 or 12}:{mi:02d} {ap}'
 
 def 試(q):
-    句們 = [s for s in 切句(q.strip()) if s.strip()]
+    句們 = [s for s in 題文正規.切句(q.strip(), '舊') if s.strip()]
     簿 = 翻._簿(T)
     簿.數格, 簿.問時刻 = ({}, False)
     for i, s in enumerate(句們):

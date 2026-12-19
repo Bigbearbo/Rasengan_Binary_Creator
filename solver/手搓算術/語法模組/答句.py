@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 from fractions import Fraction
 _開關名 = '答句'
 _不規則 = {'have': 'had', 'buy': 'bought', 'sell': 'sold', 'make': 'made', 'get': 'got', 'give': 'gave', 'take': 'took', 'spend': 'spent', 'eat': 'ate', 'pay': 'paid', 'keep': 'kept', 'find': 'found', 'bring': 'brought', 'send': 'sent', 'read': 'read', 'write': 'wrote', 'run': 'ran', 'win': 'won', 'lose': 'lost', 'pick': 'picked', 'put': 'put', 'cut': 'cut', 'sit': 'sat', 'drive': 'drove', 'ride': 'rode', 'do': 'did', 'go': 'went', 'come': 'came', 'see': 'saw', 'leave': 'left', 'build': 'built', 'hold': 'held', 'draw': 'drew', 'grow': 'grew', 'catch': 'caught', 'teach': 'taught', 'feed': 'fed', 'pay for': 'paid for', 'swim': 'swam', 'fly': 'flew', 'sing': 'sang'}
@@ -48,11 +49,7 @@ def _錢字(值, 單位):
     return f'${s}'
 
 def _問句(題):
-    try:
-        from 共用前處理 import sentences
-        句們 = sentences(題)
-    except Exception:
-        句們 = re.split('(?<=[.?!])\\s+', 題.strip())
+    句們 = 題文正規.切句(題, '縮寫合併')
     for s in reversed(句們):
         if '?' in s:
             return s.strip()

@@ -3,6 +3,7 @@ import difflib
 import json
 import os
 import re
+import 題文正規
 from fractions import Fraction
 _區 = os.path.dirname(os.path.abspath(__file__))
 帳檔 = os.path.join(_區, '降解重跑帳.jsonl')
@@ -15,7 +16,7 @@ def 開():
     return os.environ.get('降解重跑', '1') not in ('0', 'false', 'False')
 
 def 切句(q):
-    return [s for s in re.split('(?<=[.?!])\\s+', q.strip()) if s.strip()]
+    return [s for s in 題文正規.切句(q) if s.strip()]
 
 def 卡住句(q, r):
     文 = '\n'.join([str(r.get('拒因') or '')] + [str(s) for s in r.get('步驟') or []] + [str((v or {}).get('拒因', '')) for v in (r.get('各路') or {}).values() if isinstance(v, dict)])
@@ -396,7 +397,7 @@ def 掛(q, r, 解器):
         候 = 候選們(q, 句)
         試 = []
         for 零, 新題, 鍵, 依, 段, 新段 in 候:
-            if os.environ.get('分述保真', '1') != '0' and 零 == '降解' and (q.count(',') == 1) and any((str(s).startswith('分配說明：') for s in r.get('步驟') or [])) and any((',' in 句段 and 句段 not in 新題 for 句段 in re.split('(?<=[.!?])\\s+', q.strip()))):
+            if os.environ.get('分述保真', '1') != '0' and 零 == '降解' and (q.count(',') == 1) and any((str(s).startswith('分配說明：') for s in r.get('步驟') or [])) and any((',' in 句段 and 句段 not in 新題 for 句段 in 題文正規.切句(q))):
                 試.append({'零件': 零, '改寫鍵': 鍵, '結': '保留已驗分述'})
                 continue
             try:

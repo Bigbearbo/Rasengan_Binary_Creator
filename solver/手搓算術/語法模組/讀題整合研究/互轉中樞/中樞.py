@@ -243,8 +243,8 @@ def 量圓回(dev):
                 continue
             qs = ps[0]['全句'][-1] if ps[0]['全句'][-1].rstrip().endswith('?') else ''
             整 = ' '.join(句們 + ([qs] if qs else []))
-            import 共用前處理 as P
-            全 = P.sentences(整)
+            import 題文正規
+            全 = 題文正規.切句(整, '縮寫合併')
             for s, p in zip(句們, 對):
                 hit = [i + 1 for i, x in enumerate(全) if x.strip().rstrip('.') and s.startswith(x.strip().rstrip('.'))]
                 for rnm, f in 讀法.items():

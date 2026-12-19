@@ -3,6 +3,7 @@ import importlib
 import json
 import os
 import re
+import 題文正規
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _表 = {}
 _函 = {}
@@ -98,10 +99,9 @@ def 整題正規(q):
         import 拆句積木
         if not 拆句積木.大修開():
             return q
-        from 句子成分 import 切句
     except Exception:
         return q
-    句們 = 切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     改 = False
     for i, s in enumerate(句們):
         for _名, f in 依序('整題正規', s):

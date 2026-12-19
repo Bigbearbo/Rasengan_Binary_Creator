@@ -4,6 +4,9 @@ from collections import Counter
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+if str(HERE.parent) not in sys.path:
+    sys.path.append(str(HERE.parent))
+import 題文正規
 import 還原 as R
 
 def main():
@@ -21,7 +24,7 @@ def main():
     for name, texts in corpus.items():
         pc = {'名詞': Counter(), '動詞': Counter()}
         for q in texts:
-            for s in re.split('(?<=[.?!])\\s+', q):
+            for s in 題文正規.切句(q, '舊'):
                 tense[R.句時態(s)['時態']] += 1
                 for r in R.還原(s):
                     w = r['原字'].lower()

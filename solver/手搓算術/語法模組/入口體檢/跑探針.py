@@ -40,10 +40,10 @@ def e_逐句多路(q):
 
 def e_構式(q):
     import 逐句多路 as M
-    import 共用前處理 as P
+    import 題文正規
     K, R = M._K()
     A = K.A
-    sents = P.sentences(q)
+    sents = 題文正規.切句(q, '縮寫合併')
     if not sents:
         return ('拒', [], '沒有句子')
     qn_o = next((k for k in range(len(sents), 0, -1) if K.is_q(sents[k - 1])), len(sents))

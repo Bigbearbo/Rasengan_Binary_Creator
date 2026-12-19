@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
 import re
+from pathlib import Path as _語法模組路
+import sys as _語法模組sys
+if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
+    _語法模組sys.path.append(str(_語法模組路(__file__).resolve().parents[1]))
+import 題文正規
 from fractions import Fraction as F
 import 詞形通用 as G
 import 子句拆 as _拆
@@ -425,7 +430,7 @@ def _問(T, q):
 
 def 造(q):
     q1, _r = _提.整題(q)
-    句 = re.split('(?<=[.?!]) (?=[A-Z$\\d])', re.sub('\\s+', ' ', q1).strip())
+    句 = 題文正規.切句(re.sub('\\s+', ' ', q1).strip(), '舊一格前瞻錢數')
     if not 句 or not 句[-1].endswith('?'):
         return (None, '最後一句不是問句')
     短 = []

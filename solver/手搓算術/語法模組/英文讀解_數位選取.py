@@ -2,7 +2,7 @@
 import re
 from dataclasses import dataclass, asdict
 import 有限域數位 as B
-from 句子成分 import 切句
+import 題文正規
 NUM = dict(zip('one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen'.split(), range(1, 19)))
 ORD = dict(zip('first second third fourth fifth sixth seventh eighth ninth tenth'.split(), range(1, 11)))
 
@@ -50,7 +50,7 @@ def obj(m):
 def _source_parts(q):
     raw_parts = []
     pos = 0
-    for text in 切句(q):
+    for text in 題文正規.切句(q, '舊'):
         text = text.strip()
         if not text:
             continue

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import json, os, re, sys
+import 題文正規
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, D)
 os.chdir(D)
@@ -25,13 +26,12 @@ def 跑(qs):
     return 出
 
 def 驗模式(qs):
-    import 句子成分 as 成
     壞 = 0
     for 式, 模式 in 原式.items():
         同 = 0
         for q in qs:
             for x in (q, q.strip(), q.lower(), re.sub('\\s+', ' ', q)):
-                if 成.切句(x, 模式) != re.split(式, x) or 成.切句(x, 模式, maxsplit=1) != re.split(式, x, maxsplit=1):
+                if 題文正規.切句(x, 模式) != re.split(式, x) or 題文正規.切句(x, 模式, maxsplit=1) != re.split(式, x, maxsplit=1):
                     break
             else:
                 同 += 1

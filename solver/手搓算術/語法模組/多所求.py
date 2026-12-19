@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 _問頭 = re.compile('(?i)^\\s*(?:what|how|which|find|calculate|determine|compute)\\b')
 _祈使問頭 = re.compile('(?i)^\\s*(?:find|calculate|determine|compute)\\b')
 _接問 = re.compile('(?i)\\s*,?\\s+and\\s+(?=how\\s+(?:many|much|long|far|old)\\b)')
 
 def 問句們(q):
-    句們 = [s.strip() for s in re.split('(?<=[.?!])\\s+', q.strip()) if s.strip()]
+    句們 = [s.strip() for s in 題文正規.切句(q) if s.strip()]
     return [s for s in 句們 if s.endswith('?') and _問頭.match(s) or _祈使問頭.match(s)]
 
 def 所求們(q):

@@ -13,6 +13,7 @@ MOD = HERE.parent
 for _p in (MOD, MOD / '英文階梯', HERE, MOD / '資訊句'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 團隊 = Path('__internal__/團隊系統')
 身分 = 'A1線第七十四任'
 保留 = ('驗收半', '隨機驗收')
@@ -22,7 +23,7 @@ def _參(名, 預=None):
     return a[a.index(名) + 1] if 名 in a and a.index(名) + 1 < len(a) else 預
 
 def _問句(q):
-    s = [x for x in re.split('(?<=[.?!])\\s+', q.strip()) if x]
+    s = [x for x in 題文正規.切句(q) if x]
     qs = [x for x in s if x.endswith('?')]
     return qs[-1] if qs else s[-1] if s else ''
 _腦 = {}

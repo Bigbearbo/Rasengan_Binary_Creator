@@ -13,6 +13,7 @@ for _p in (MOD, MOD / '英文階梯', HERE, MOD / '資訊句'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 import A1八七_量 as 量87
+import 題文正規
 保留 = 量87.保留
 _參 = 量87._參
 全尺 = '隨機開發,尺二,開發,外池,變形卡,NIM,Orca批8,驗收半,隨機驗收'
@@ -55,13 +56,12 @@ _旗 = []
 def _自套(ER):
     if getattr(ER, '_拆解旗', None) is not None:
         return False
-    import 句號判定
     原 = ER._切句
 
     def 切(q):
         r = 原(q)
         if _旗 and _旗[-1] == '拆' and (os.environ.get('拆解層_句號') != '0'):
-            return 句號判定.切句(' '.join(r))
+            return 題文正規.切句(' '.join(r), '句號')
         return r
     ER._切句 = 切
     return True

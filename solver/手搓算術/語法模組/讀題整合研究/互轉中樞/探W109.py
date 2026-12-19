@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import 中樞 as H
 import 逐句多路 as M
-import 共用前處理 as P
+import 題文正規
 
 def main():
     前 = int(sys.argv[sys.argv.index('--前') + 1]) if '--前' in sys.argv else 200
@@ -26,7 +26,7 @@ def main():
         facts = (dec.get('state_table') or {}).get('facts') or []
         if not facts:
             無表 += 1
-        sents = P.sentences(q)
+        sents = 題文正規.切句(q, '縮寫合併')
         for f in facts:
             r = f.get('relation') or f.get('type') or '?'
             rel[r] += 1

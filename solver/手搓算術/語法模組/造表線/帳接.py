@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
 import re
+from pathlib import Path as _語法模組路
+import sys as _語法模組sys
+if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
+    _語法模組sys.path.append(str(_語法模組路(__file__).resolve().parents[1]))
+import 題文正規
 from fractions import Fraction as F
 
 def _頭(o):
@@ -104,7 +109,7 @@ def 算(q):
     if 表文 is None:
         return (None, {'拒': '樹沒寫出表'})
     T = getattr(Z2.造, '末T', None)
-    問 = re.split('(?<=[.!?]) ', q.strip())[-1]
+    問 = 題文正規.切句(q.strip(), '舊一格')[-1]
     b, 因 = 轉(表文, T, 問)
     if b is None:
         return (None, {'拒': 因})

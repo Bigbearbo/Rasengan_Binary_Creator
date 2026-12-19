@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
-import 句子成分
 from 分層.底層 import 世界, 式
+import 題文正規
 _名詞 = '[a-z]+(?:[ -][a-z]+){0,3}?'
 _列表切 = re.compile(',\\s*(?:and\\s+)?|\\s+and\\s+')
 _數量名詞 = re.compile(f'(?P<n>\\d+) (?:distinct |different )?(?P<name>{_名詞})')
@@ -11,7 +11,7 @@ _具名部件 = re.compile(f'(?:find )?how many (?P<unit>legs|feet|wheels|tires|
 _組作 = re.compile(f'(?:an?|each) (?P<whole>{_名詞}) (?:consists of|is made of|contains) (?P<parts>(?:one|1) {_名詞}(?:, (?:one|1) {_名詞})*(?:,? and (?:one|1) {_名詞}))')
 
 def _片段(q):
-    句們 = 句子成分.切句(q)
+    句們 = 題文正規.切句(q, '舊')
     if not 2 <= len(句們) <= 3:
         return ()
     return tuple((s.strip().rstrip('.?').lower() for s in 句們))

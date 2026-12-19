@@ -374,7 +374,8 @@ def 正版卡(k):
 def 句們(k):
     from 取題 import 取
     import 共用前處理 as P
-    return P.sentences(取(k)['題目'])
+    import 題文正規
+    return 題文正規.切句(取(k)['題目'], '縮寫合併')
 
 def 句號(l):
     m = re.search('#\\s*(\\d+)\\s*$', str(l).strip())

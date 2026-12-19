@@ -11,6 +11,7 @@ MOD = HERE.parent
 for _p in (MOD, MOD / '英文階梯', HERE, MOD / '資訊句', MOD / '工具'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 import A1八七_量 as 量87
 import 讀英文七九_量 as 量79
 保留 = 量87.保留
@@ -53,7 +54,7 @@ def _觸發(臂, q):
         return any((_中(新, 除, q) for 新, _舊, 除 in _規341().values()))
     if 臂 == '錢':
         import 所求 as S
-        句 = re.split('(?<=[.?!])\\s+(?=[A-Z])', q.strip())
+        句 = 題文正規.切句(q.strip(), '舊前瞻大寫')
         身, 問 = (' '.join(句[:-1]), 句[-1])
         if not ('$' in 身 or re.search('(?i)\\bdollars?\\b', 身)):
             return False

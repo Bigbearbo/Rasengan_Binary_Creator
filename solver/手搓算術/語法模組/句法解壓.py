@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import 題文正規
 
 def _載表():
     檔 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '英文階梯', '概念表_分', '句法解壓.jsonl')
@@ -113,7 +114,7 @@ def _拆一次(s: str):
 
 def 切句(題: str) -> list[str]:
     護 = re.sub('\\b(Mr|Mrs|Ms|Dr)\\.', '\\1\x00', re.sub('\\b(a|p)\\.m\\.', '\\1\x01', re.sub('\\s+', ' ', 題.strip()), flags=re.I))
-    return [x.replace('\x01', '.m.').replace('\x00', '.').strip() for x in re.split('(?<=[.?!])\\s+', 護) if x.strip()]
+    return [x.replace('\x01', '.m.').replace('\x00', '.').strip() for x in 題文正規.切句(護, '舊') if x.strip()]
 
 def 攤平(題: str) -> tuple[str, list[str]]:
     出, 規 = ([], [])

@@ -33,7 +33,7 @@ def 跑(臂):
             os.environ['並列攤平'] = '0'
             try:
                 import 並列攤平 as BP
-                多 = any((len(K.atomize(s)) > 1 or any((BP.攤(a) for a in K.atomize(s))) for s in P.sentences(q) if not K.is_q(s)))
+                多 = any((len(K.atomize(s)) > 1 or any((BP.攤(a) for a in K.atomize(s))) for s in 題文正規.切句(q, '縮寫合併') if not K.is_q(s)))
             except Exception:
                 多 = True
             os.environ['並列攤平'] = '1' if 臂 == '開' else '0'

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 import sys
 from fractions import Fraction
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -841,7 +842,7 @@ def _計畫基(s, e):
         return False
     try:
         import 英文讀解_實現性 as 實
-        片 = re.split('(?<=[.!?])\\s', e['基片'])[0]
+        片 = 題文正規.切句(e['基片'], '舊單空白')[0]
         for 句 in A87._句(s):
             if 片 not in 句:
                 continue

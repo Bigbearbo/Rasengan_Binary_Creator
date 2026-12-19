@@ -2,7 +2,7 @@
 import os
 import re
 from 分層.詞形 import 詞組單數 as _單
-from 句子成分 import 切句
+import 題文正規
 
 def _開(名, 預設):
     v = __import__('引擎請求開關').取(f'句面正規_{名}')
@@ -146,7 +146,7 @@ def 問句重述(句們):
 def 問句重述歧義(q):
     if not isinstance(q, str) or not _開('問句重述', True) or (not re.search('(?i)\\bafter [a-z]+ing\\b', q)):
         return None
-    句們 = 切句(re.sub('\\s+', ' ', q).strip())
+    句們 = 題文正規.切句(re.sub('\\s+', ' ', q).strip(), '舊')
     m = _問句重述問.fullmatch(句們[-1])
     if m:
         相合 = _問句重述事件(句們[:-1], m, __import__('英文讀解')._lem)
@@ -234,7 +234,7 @@ def 組量(t, 全):
 def 正規(q):
     if not isinstance(q, str) or not q.strip():
         return (q, [])
-    句們 = 切句(re.sub('\\s+', ' ', q).strip())
+    句們 = 題文正規.切句(re.sub('\\s+', ' ', q).strip(), '舊')
     報 = []
     if _開('回指', True):
         句們, r = 回指(句們)

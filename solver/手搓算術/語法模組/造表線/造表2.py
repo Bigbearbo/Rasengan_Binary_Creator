@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
 import re
+from pathlib import Path as _語法模組路
+import sys as _語法模組sys
+if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
+    _語法模組sys.path.append(str(_語法模組路(__file__).resolve().parents[1]))
+import 題文正規
 import os
 from fractions import Fraction as F
 import 詞形通用 as G
@@ -3189,7 +3194,7 @@ def 造(q):
     q = re.sub('(\\d) (centimeters?|cm|millimeters?|mm) of [a-z]+', '\\1 \\2', q)
     q1, _r = _提.整題(q)
     q1 = _降大寫物(q1)
-    句 = re.split('(?<=[.?!]) (?=[A-Z$\\d])', re.sub('\\s+', ' ', q1).strip())
+    句 = 題文正規.切句(re.sub('\\s+', ' ', q1).strip(), '舊一格前瞻錢數')
     try:
         import os as _os形
         if _os形.environ.get('造表線_形幹', '1') != '0':
@@ -3735,7 +3740,7 @@ def 解(q):
     if getattr(解, '_在掛', False):
         return _解一次(q)
     del 掛救[:]
-    句守_ = re.split('(?<=[.?!]) (?=[A-Z$\\d])', re.sub('\\s+', ' ', q).strip())
+    句守_ = 題文正規.切句(re.sub('\\s+', ' ', q).strip(), '舊一格前瞻錢數')
     for i_, s_ in enumerate(句守_):
         if i_ and re.search('\\beach one\\b', s_) and (len(re.findall('\\b\\d+ (?:[a-z\\-]+ ){0,2}?[a-z]+s\\b(?! of\\b)', 句守_[i_ - 1])) >= 2):
             return (None, 'each one 指誰不明：前一句有兩種以上帶數量的東西')
@@ -3831,7 +3836,7 @@ def 解(q):
                 if v時_ is not None:
                     走過.append(('時間指示詞', 'that day'))
                     return (v時_, 表時_)
-            句各_ = re.split('(?<=[.?!]) (?=[A-Z$\\d])', re.sub('\\s+', ' ', q).strip())
+            句各_ = 題文正規.切句(re.sub('\\s+', ' ', q).strip(), '舊一格前瞻錢數')
             rx各_ = re.compile('\\b(\\d+) ([a-z][a-z \\-]*?) (to|in|on|for|onto|into|at) (?:each|every one) of (?:the |her |his |their |its )?(\\d+) ([a-z][a-z \\-]*?)(?=[.,;]| and | then |$)')
             問各_ = 句各_[-1].lower()
             換過_ = False
@@ -3855,7 +3860,7 @@ def 解(q):
     if _os掛.environ.get('造表線_識字幹', '1') != '0':
         try:
             import 識字幹 as _識
-            識_ = _識.寫(re.split('(?<=[.?!]) (?=[A-Z$\\d])', re.sub('\\s+', ' ', q).strip()))
+            識_ = _識.寫(題文正規.切句(re.sub('\\s+', ' ', q).strip(), '舊一格前瞻錢數'))
             if 識_:
                 import 因果模擬 as _CS識
                 import 點名圖 as _點識
@@ -3873,7 +3878,7 @@ def _解一次(q):
     表文, 說 = 造(q)
     if 表文 is None:
         return (None, 說)
-    if any((b_ == '活動量（做了多少）' for _a, b_ in 走過)) and re.search('\\b(?:left to|still (?:have|has|need|needs)|remain(?:s|ing)? to|more (?:[a-z]+ ){0,3}(?:to|until|before)|have to (?:[a-z]+ )?to reach|to reach|to finish)\\b', re.split('(?<=[.?!]) ', re.sub('\\s+', ' ', q).strip())[-1].lower()):
+    if any((b_ == '活動量（做了多少）' for _a, b_ in 走過)) and re.search('\\b(?:left to|still (?:have|has|need|needs)|remain(?:s|ing)? to|more (?:[a-z]+ ){0,3}(?:to|until|before)|have to (?:[a-z]+ )?to reach|to reach|to finish)\\b', 題文正規.切句(re.sub('\\s+', ' ', q).strip(), '舊一格')[-1].lower()):
         return (None, '問的是還剩多少要做，表裡只有做了多少\n' + 表文)
     if re.search("(?m)^名 人\\d+ = [a-z' ]+ (?:he|she|they) ;", 表文):
         return (None, '持有者的名字是「一串字＋代名詞」：主詞讀錯了\n' + 表文)

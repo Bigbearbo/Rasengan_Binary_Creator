@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import re
+import 題文正規
 from fractions import Fraction
 from pathlib import Path
 _MOD = Path(__file__).resolve().parent
@@ -1099,7 +1100,7 @@ def _率主限不合(讀者, 問句):
     return None
 
 def 率主限題文(q):
-    句們 = [x for x in re.split('(?<=[.!?])\\s+', q.strip()) if x]
+    句們 = [x for x in 題文正規.切句(q) if x]
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return None
     身, 問句 = (' '.join(句們[:-1]), 句們[-1])
@@ -1119,7 +1120,7 @@ def 率主限題文(q):
     return None
 
 def 問人不在題身(q):
-    句們 = [x for x in re.split('(?<=[.!?])\\s+', q.strip()) if x]
+    句們 = [x for x in 題文正規.切句(q) if x]
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return None
     身, 問句 = (' '.join(句們[:-1]), 句們[-1])
@@ -1137,7 +1138,7 @@ def 留原處(q):
     表 = 問句讀法.載().get('留原處') or {}
     if not 表:
         return None
-    句們 = [x for x in re.split('(?<=[.!?])\\s+', q.strip()) if x]
+    句們 = [x for x in 題文正規.切句(q) if x]
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return None
     身, 問句 = (' '.join(句們[:-1]), 句們[-1])
@@ -1149,7 +1150,7 @@ def 留原處(q):
 
 def _主名們(身):
     主們 = set()
-    for s in re.split('(?<=[.!?])\\s+', 身):
+    for s in 題文正規.切句(身):
         m = re.match("\\s*(?:(?:A|An|The|Another|Each|Every)\\s+)?([A-Za-z][\\w']*)(?:\\s+[A-Za-z]+)?\\s+(?:has|had|have|owns|contains)\\s+\\d", s)
         if m:
             主們.add(m.group(1).lower())
@@ -1160,7 +1161,7 @@ def 異主詞動帳(q):
     表 = 問句讀法.載().get('異主詞動帳') or {}
     if not 表:
         return None
-    句們 = [x for x in re.split('(?<=[.!?])\\s+', q.strip()) if x]
+    句們 = [x for x in 題文正規.切句(q) if x]
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return None
     身句, 問句 = (句們[:-1], 句們[-1])
@@ -2662,7 +2663,7 @@ def _整除問(讀者, s, 問):
     if m差 and (not (re.search('\\b(?:fill|filled|complete|make|finish)\\b', 全) and re.search('\\b(?:one|1|another|an)\\s+(?:more|extra|additional)\\b|\\banother\\b', 全))):
         m差 = None
     等同 = dict(getattr(讀者, '等同', {}))
-    for 原句 in re.split('(?<=[.!?;])\\s+', 讀者.原文 or ''):
+    for 原句 in 題文正規.切句(讀者.原文 or '', '舊含分號'):
         m等 = _一對一(原句)
         if m等:
             等同.setdefault(_單(m等.group(2)), _單(m等.group(1)))
@@ -3779,7 +3780,7 @@ def _幾何件解(讀者, 等們, 量們, 問, 前綴):
 def _逗號who(q: str) -> str:
     import 句法解壓 as _解
     _停 = ('The', 'A', 'An', 'On', 'In', 'At', 'After', 'Then', 'If', 'When', 'Before')
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     新, 改 = ([], False)
     for i, s in enumerate(句們):
         if i == len(句們) - 1 or s.endswith('?') or len(re.findall(', who\\b', s)) != 1:
@@ -3803,7 +3804,7 @@ def _逗號who(q: str) -> str:
 
 def 指錢與who子句(q: str) -> str:
     q = _逗號who(q)
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     if len(句們) < 2:
         return q
     錢 = re.compile('\\$\\d[\\d,]*(?:\\.\\d+)?|\\b\\d[\\d,]*(?:\\.\\d+)? (?:dollars?|cents?)\\b')
@@ -3842,7 +3843,7 @@ def 多價各展開(q: str) -> str:
     各指, 買動 = (表.get('各指') or [], 表.get('買動') or [])
     if not 各指 or not 買動:
         return q
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     物們 = []
     for t in 句們[:-1]:
         for m in re.finditer('(?i)\\b(?:(?:an?|the) ([a-z]+) costs|([a-z]+) cost) \\$?\\d', t):
@@ -3869,7 +3870,7 @@ def 率句改寫(q: str) -> str:
 
     def 是每(w):
         return '吸附·每' in 典.get((w.lower(),), [])
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     if len(句們) < 2:
         return q
     原們 = list(句們)
@@ -3919,7 +3920,7 @@ def 率句改寫(q: str) -> str:
 
 def 裸數錢單位(q: str) -> str:
     import 規則語言 as 規語
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     if len(句們) < 2:
         return q
     動 = 規語.編譯('量·錢·持有動詞')

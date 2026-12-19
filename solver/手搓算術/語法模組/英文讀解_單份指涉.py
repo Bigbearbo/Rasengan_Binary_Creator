@@ -2,13 +2,13 @@
 import re
 from dataclasses import dataclass
 from functools import lru_cache
-import 句子成分
 import 規則語言
 import 引擎請求開關
 from 分層.底層 import 世界
 from 分層.產出層 import 重複
 from 分層.詞形 import 單數
 from 思考迴圈 import _數詞
+import 題文正規
 _N = '(?:[0-9]+|' + '|'.join(sorted(_數詞, key=len, reverse=True)) + ')'
 _WORD = '[a-z]+(?:-[a-z]+)*'
 _NP = f'{_WORD}(?: {_WORD}){{0,2}}?'
@@ -155,7 +155,7 @@ def 解(q):
         return None
     if not re.search('\\bhow many\\b', q, re.I):
         return None
-    original = tuple((s.strip().rstrip('.?') for s in 句子成分.切句(q)))
+    original = tuple((s.strip().rstrip('.?') for s in 題文正規.切句(q, '舊')))
     if len(original) not in (2, 3):
         return None
     *facts, question = (s.casefold() for s in original)

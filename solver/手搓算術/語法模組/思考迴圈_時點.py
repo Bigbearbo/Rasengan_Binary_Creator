@@ -2,6 +2,7 @@
 from __future__ import annotations
 import os
 import re
+import 題文正規
 from fractions import Fraction as F
 
 def 開():
@@ -16,7 +17,7 @@ _時詞 = {'a decade': 10, 'a year': 1, 'one year': 1, 'a century': 100}
 def 年齡題(q):
     if not 開():
         return False
-    qs = [s for s in re.split('(?<=[.?!])\\s+', q.strip()) if s]
+    qs = [s for s in 題文正規.切句(q) if s]
     問 = qs[-1].lower() if qs else ''
     return bool(re.search('\\bhow old\\b|\\bages?\\b(?! of (?:the|a|an)\\b)', 問) or (os.environ.get('思考迴圈_年齡出生線', '1') != '0' and re.search('\\bhow (?:many years|much) (?:older|younger)\\b|\\bas old as\\b|\\byears apart\\b|\\bhow many years old\\b', 問) and re.search('\\byears? old\\b|\\bages?\\b|\\bwas born\\b|\\bbirthday\\b|\\bnewborn\\b', q, re.I))) and 'average' not in 問
 
@@ -93,12 +94,12 @@ def _實體(s, T, 前):
 def 讀年齡(q, b):
     T = _T()
     N = T._N
-    切 = [s.strip() for s in re.split('(?<=[.?!])\\s+', q.strip()) if s.strip()]
+    切 = [s.strip() for s in 題文正規.切句(q) if s.strip()]
     if not 切 or not 切[-1].endswith('?'):
         return False
     if os.environ.get('思考迴圈_年齡出生線', '1') != '0':
         生 = bool(re.search('\\bwas born\\b|\\bnewborn [A-Z]', q, re.I))
-        切 = [p for s in 切 for p in re.split('(?<=[.?!])\\s+', _出生改寫(s, T, 生)) if p]
+        切 = [p for s in 切 for p in 題文正規.切句(_出生改寫(s, T, 生), '舊') if p]
     句們 = []
     for s in 切:
         m = re.match('(?P<c>.+?),\\s*(?P<q>(?:how|what|which|who)\\b.*\\?)\\s*$', s, re.I) if s.endswith('?') else None

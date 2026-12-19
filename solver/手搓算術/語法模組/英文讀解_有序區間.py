@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 import calendar
 import re
-import 句子成分
 from 分層.底層 import 式, 世界
 from 分層.詞形 import 單數
 from 英文讀解_七六順位 import _詞數
+import 題文正規
 _英數 = '\\d+|' + '|'.join(_詞數)
 _人詞 = '(?!(?:no|never|not|does|did|always|only|sometimes|usually|can|cannot|could|will|would|may|might|should)\\b)[a-z-]+'
 _人 = f'(?:an?|the) {_人詞}(?: {_人詞}){{0,2}}?'
@@ -138,7 +138,7 @@ def _日期(事實, 問):
 def 解(q):
     if not re.search('\\b(?:numbered|position|reading|starts on|closed|closes|begins)\\b', q, re.I):
         return None
-    句們 = tuple((s.strip().rstrip('.?').lower() for s in 句子成分.切句(q)))
+    句們 = tuple((s.strip().rstrip('.?').lower() for s in 題文正規.切句(q, '舊')))
     if len(句們) not in (2, 3):
         return None
     *事實, 問 = 句們

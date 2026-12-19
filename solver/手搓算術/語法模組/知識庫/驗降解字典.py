@@ -10,6 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 根 = HERE.parent
 sys.path.insert(0, str(根))
+import 題文正規
 import 英文讀解_降解 as JJ
 取樣數 = 30
 種子 = 20261205
@@ -86,7 +87,7 @@ def 對(res, gold):
     return x is not None and g is not None and (abs(float(x) - float(g)) < 1e-06)
 
 def 變句(r, q):
-    for s in re.split('(?<=[.?!])\\s+', q):
+    for s in 題文正規.切句(q, '舊'):
         if JJ.套(r, s) != s:
             return s
     return ''

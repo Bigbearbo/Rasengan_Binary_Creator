@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 題文正規
 _N = '(?:\\d[\\d,]*(?:\\.\\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty)'
 _倍 = '(?:' + _N + ' times|twice|thrice|half|double|triple|quadruple|a third|a quarter|one third|one fourth)'
 _主 = "(?P<S>(?:[A-Z][a-z]+(?:'s [a-z]+)?|The [a-z]+(?: [a-z]+)?|An? [a-z]+(?: [a-z]+)?|He|She|They|It))"
@@ -52,7 +53,7 @@ def 問句對應(問, 改過的動詞):
     return 問
 
 def 整題(q):
-    句 = re.split('(?<=[.?!]) (?=[A-Z$\\d])', re.sub('\\s+', ' ', q).strip())
+    句 = 題文正規.切句(re.sub('\\s+', ' ', q).strip(), '舊一格前瞻錢數')
     報, 動們, 出 = ([], [], [])
     for s in 句:
         if s.endswith('?'):

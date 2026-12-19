@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 題文正規
 from fractions import Fraction
 _數 = '\\d[\\d,]*'
 _負 = 'sells|sold|sell|gives away|gave away|give away|uses|used|use|eats|ate|eat|loses|lost|lose|spends|spent|spend|donates|donated|donate|ships|shipped|ship|lends|lent|lend|delivers|delivered|deliver'
@@ -9,7 +10,7 @@ _原 = {'sells': 'sell', 'sold': 'sell', 'buys': 'buy', 'bought': 'buy', 'delive
 _代 = '(?:He|She|It|They)'
 
 def _句們(q):
-    return [s.strip() for s in re.split('(?<=[.!?])\\s+', re.sub('\\s+', ' ', q.strip())) if s.strip()]
+    return [s.strip() for s in 題文正規.切句(re.sub('\\s+', ' ', q.strip()), '舊') if s.strip()]
 
 def _身問(q):
     s = _句們(q)

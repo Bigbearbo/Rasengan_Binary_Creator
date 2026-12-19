@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import os, re, sys
+import 題文正規
 from fractions import Fraction
 import 英文樣板_A1四十九 as C
 _我 = 'A1線第六十任'
@@ -548,8 +549,8 @@ def 分裝帳(q):
     K, X, Y, sp, 名 = 率們[0]
     if 型 == '餘' and __import__('os').environ.get('帳本逐份受領守門', '1') != '0' and (not re.search("(?i)\\b(?:as many .+? as (?:possible|(?:he|she|they) (?:can|could))|until [^.!?]+?\\b(?:cannot|can't|could not|couldn't) give (?:another|a) (?:full|complete) (?:share|portion))", 陳)):
         from 英文讀解 import 逐份受領尾
-        率前 = re.split('(?<=[.!?])\\s+', 陳[:sp[0]])[-1]
-        率後 = re.split('(?<=[.!?])\\s+', 陳[sp[1]:], maxsplit=1)[0]
+        率前 = 題文正規.切句(陳[:sp[0]], '舊')[-1]
+        率後 = 題文正規.切句(陳[sp[1]:], '舊', maxsplit=1)[0]
         率句 = 率前 + 陳[sp[0]:sp[1]] + 率後
         if 逐份受領尾(率句):
             return None

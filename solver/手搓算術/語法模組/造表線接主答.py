@@ -2,6 +2,7 @@
 from __future__ import annotations
 import os
 import re
+import 題文正規
 from fractions import Fraction
 _敗 = {'次': 0}
 
@@ -104,7 +105,7 @@ def 掛(q, r):
     族 = z.get('族') or {}
     記 = {'值': z['值'], '族': 族, '採用': False, '簽名': Z.簽名(z.get('走過')), '通報': z.get('通報') or []}
     if os.environ.get('分述保真', '1') != '0' and r.get('欄') == '主' and (r.get('路') == '英文讀解') and (記['簽名'] == '事件/失去 + 各次/M×K') and any((str(s).startswith('分配說明：') for s in r.get('步驟') or [])):
-        段 = re.split('(?<=[.!?])\\s+', q.strip())
+        段 = 題文正規.切句(q)
         if len(段) == 3 and q.count(',') == 1 and (',' in 段[1]) and 段[1].endswith('.'):
             簡 = ' '.join([段[0], 段[1].split(',')[0] + '.', 段[2]])
             if str(z['值']) != str(r['答']):

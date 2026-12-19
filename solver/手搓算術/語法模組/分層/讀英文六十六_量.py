@@ -12,6 +12,7 @@ MOD = HERE.parent
 for _p in (MOD, MOD / '英文階梯', HERE, MOD / '資訊句'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 保留 = ('驗收半', '隨機驗收')
 
 def _參(名, 預設=None):
@@ -29,7 +30,7 @@ def _觸發(q):
         return True
     if '%' in q and re.search('(?i)\\b(?:tax|tip|fee|service charge)\\b', q):
         return True
-    尾 = re.split('(?<=[.!?])\\s+', q.strip())[-1]
+    尾 = 題文正規.切句(q)[-1]
     return bool(re.search("(?i)\\b(?:not|never)\\b|n't\\b", 尾) and re.search('(?i)%|percent|\\d/\\d|half|third|fourth|fifth', q))
 
 def 題們(名):

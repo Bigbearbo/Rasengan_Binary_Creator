@@ -36,7 +36,7 @@ def _單(w):
     return w
 
 def 拆(q):
-    s = [x for x in _句成.切句(q.strip(), '舊前瞻錢數') if x]
+    s = [x for x in 題文正規.切句(q.strip(), '舊前瞻錢數') if x]
     if not s or '?' not in s[-1]:
         return None
     陳, 問 = (s[:-1], s[-1])
@@ -268,6 +268,7 @@ def _四三開():
     return os.environ.get('A1四十三') != '0' and '--不要A1四十三' not in sys.argv
 from fractions import Fraction
 import 數詞 as _數詞表
+import 題文正規
 
 def _F(s):
     s = s.strip()
@@ -289,7 +290,7 @@ def _開(名):
 _月 = 'January|February|March|April|May|June|July|August|September|October|November|December'
 
 def 月份日量(q):
-    s = [x for x in _句成.切句(q.strip()) if x]
+    s = [x for x in 題文正規.切句(q.strip(), '舊') if x]
     if len(s) < 2 or '?' not in s[-1]:
         return None
     ml = re.findall(f'\\b(?:{_月})\\b', ' '.join(s[:-1]))
@@ -343,7 +344,7 @@ def _正單(w):
     return _單(_單位別.get(w, w))
 
 def 求速率換單位(q):
-    s = [x for x in _句成.切句(q.strip()) if x]
+    s = [x for x in 題文正規.切句(q.strip(), '舊') if x]
     if len(s) != 2:
         return None
     m = re.match(f'(?i)^(?:A|An|The) [a-z]+ (?:runs|ran|walks|walked|swims|swam|drives|drove|rides|rode|cycles|cycled|travels|traveled|travelled|covers|covered) (?P<d>{_數RX}) (?P<U1>[a-z]+) in (?P<t>{_數RX}) (?P<U2>[a-z]+)\\.$', s[0]) or re.match(f'^(?:[A-Z][a-z]+) (?:runs|ran|walks|walked|swims|swam|drives|drove|rides|rode|cycles|cycled|travels|traveled|travelled|covers|covered) (?P<d>{_數RX}) (?P<U1>[a-z]+) in (?P<t>{_數RX}) (?P<U2>[a-z]+)\\.$', s[0])
@@ -364,7 +365,7 @@ def 求速率換單位(q):
     return _ok(d / t, [f"短句：距離＝{m.group('d')} {U1}＝{d} {U3}；時間＝{m.group('t')} {U2}＝{t} {U4}（換算.json）", f'所求：速率＝距離÷時間＝{d}÷{t}（{U3} per {U4}）'])
 
 def 買齊差額(q):
-    s = [x for x in _句成.切句(q.strip()) if x]
+    s = [x for x in 題文正規.切句(q.strip(), '舊') if x]
     if len(s) != 3:
         return None
     m1 = re.match(f'^([A-Z][a-z]+) wants to (?:earn enough money to |save (?:up )?(?:enough )?(?:money )?to )?buy ({_數RX}) (?:new )?([a-z]+)\\.$', s[0])
@@ -384,7 +385,7 @@ def 買齊差額(q):
     return _ok(v, [f'短句：要買 {n} {m1.group(3)}，每個 ${p} → 總價＝{n * p}', f'短句：已有 ${h}', f'所求：還要存＝{n * p}−{h}'])
 
 def 件數乘長換單位(q):
-    s = [x for x in _句成.切句(q.strip()) if x]
+    s = [x for x in 題文正規.切句(q.strip(), '舊') if x]
     ms = [re.search(f'\\bThere are ({_數RX}) ([a-z]+) that are each ({_數RX}) ([a-z]+) long\\.$', x) for x in s[:-1]]
     ms = [m for m in ms if m]
     mq = re.search('(?i)\\bhow many ([a-z]+) will (?:he|she|they|[A-Z][a-z]+) spend (?:watching|reading|listening to|playing) (?:the|all|them|it)\\b[^?]*\\?$', s[-1])

@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
 import argparse, json, os, re, sys
+from pathlib import Path as _語法模組路
+import sys as _語法模組sys
+if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
+    _語法模組sys.path.append(str(_語法模組路(__file__).resolve().parents[1]))
+import 題文正規
 from fractions import Fraction
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -40,7 +45,7 @@ def order_events(bound):
     return (sorted(idx, key=lambda i: (tags[i][0], i)), None)
 
 def sentences(q):
-    return [x.strip() for x in re.split('(?<=[.?!])\\s+', q.strip()) if x.strip()]
+    return [x.strip() for x in 題文正規.切句(q) if x.strip()]
 
 def chain_of(rel):
     facts = rel.get('facts') or []

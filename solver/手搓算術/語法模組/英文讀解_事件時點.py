@@ -7,6 +7,7 @@ from 分層.底層 import 世界
 from 分層.詞形 import 單數
 from 分層.轉換層 import 拒, 換算率
 from 英文讀解_七六順位 import _詞數
+import 題文正規
 _人詞 = '(?!(?:no|never|not|does|did|only|may|might|would|could|can|cannot|plans?)\\b)[a-z]+'
 _人 = f'(?:an?|the) {_人詞}(?: {_人詞})?'
 _名 = '[a-z]+(?: [a-z]+){0,2}?'
@@ -246,7 +247,7 @@ def _省略取出補位(事實, 問):
 def 解(q):
     if not re.search('\\b(?:before|after|left|still|when)\\b', q, re.I):
         return None
-    原們 = tuple((s.strip().rstrip('.?') for s in 句子成分.切句(q)))
+    原們 = tuple((s.strip().rstrip('.?') for s in 題文正規.切句(q, '舊')))
     全名們 = set()
     for m in re.finditer('\\b[A-Z][a-z]+(?: [A-Z][a-z]+)+\\b', q):
         詞 = m.group(0).split()
@@ -260,7 +261,7 @@ def 解(q):
     名們 = {w for w in re.findall('\\b[A-Z][a-z]+\\b', q) if w not in ('A', 'An', 'The', 'How', 'After', 'Before', 'When', 'Later', 'Then', 'If') and 句子成分.是人名(w, q)}
     if len(名們) == 1:
         q = re.sub(f'\\b{next(iter(名們))}\\b', f'the {next(iter(名們)).lower()}', q)
-    句們 = tuple((s.strip().rstrip('.?').lower() for s in 句子成分.切句(q)))
+    句們 = tuple((s.strip().rstrip('.?').lower() for s in 題文正規.切句(q, '舊')))
     if not 2 <= len(句們) <= 5:
         return None
     *事實, 問 = 句們

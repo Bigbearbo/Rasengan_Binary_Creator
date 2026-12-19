@@ -4,6 +4,7 @@ import re
 import 句子成分 as _句成
 import sys
 from fractions import Fraction
+import 題文正規
 
 def 開():
     return os.environ.get('英文讀解_五四問句', '1') != '0' and '--不要讀解_五四問句' not in sys.argv
@@ -51,7 +52,7 @@ def _動原(w):
     return w
 
 def _切(q):
-    句們 = _句成.切句(q.strip(), '舊前瞻錢數')
+    句們 = 題文正規.切句(q.strip(), '舊前瞻錢數')
     return (句們[:-1], 句們[-1] if 句們 else '')
 
 def _首大(s):

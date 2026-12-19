@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 from fractions import Fraction
 _會轉 = ('擁有', '裝', '得', '失', '移轉', '放入', '取出')
 
@@ -333,7 +334,7 @@ def 樹改寫(題文, 缺句們, 表=''):
         if not 子 or 子 != 整 or 子 not in 新題 or 子.endswith('?'):
             return (None, '缺的是子句不是整句')
         前文 = 新題[:新題.index(子)]
-        前句們 = re.split('(?<=[.!?])\\s+', 前文.strip()) if 前文.strip() else []
+        前句們 = 題文正規.切句(前文) if 前文.strip() else []
         新句們, s = 借成句(前句們, 子, 題文, 呼叫物們)
         if not 新句們:
             return (None, s if 新句們 is None else '吸附只讀到未實現')

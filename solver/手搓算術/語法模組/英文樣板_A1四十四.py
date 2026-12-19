@@ -162,6 +162,7 @@ def 掛上():
     A42.核們.setdefault('零', 核零)
 項 = ('名', '認', '零')
 from fractions import Fraction
+import 題文正規
 _N = '(\\d+(?:\\.\\d+)?)'
 _場 = "(?:(?:At|In|On|During|For) (?:a |an |the |his |her |their )?[A-Za-z' -]+?, )?"
 
@@ -311,7 +312,7 @@ def _有生字動詞(q):
         import 英文讀解_子句解壓 as Z
     except Exception:
         return False
-    for s in _句成.切句(q.strip()):
+    for s in 題文正規.切句(q.strip(), '舊'):
         if s.rstrip().endswith('?'):
             continue
         字們 = set(re.findall('\\b[a-z]+ed\\b', s))
@@ -359,7 +360,7 @@ def 說法重讀(q):
     if not 改:
         return None
     import 英文讀解 as ER
-    原們, 改們 = (re.split('(?<=[.?!]) ', x) for x in (re.sub('\\s+', ' ', q.strip()), t))
+    原們, 改們 = (題文正規.切句(x, '舊一格') for x in (re.sub('\\s+', ' ', q.strip()), t))
     if len(原們) == len(改們):
         t = ' '.join([a if r else b for a, b, r in zip(原們, 改們, ER.逐句可讀(q, 原們[:-1]))] + 改們[-1:])
         if t == ' '.join(原們):

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
+import 題文正規
 _名們 = ('公倍', '重述', '價目', '總分差', '乘除', '關係量', '並列', '打', '比率', '店價', '均價', '總稱主語')
 
 def 開(名=None):
@@ -49,7 +49,7 @@ def 店價改寫(s):
     if not 開('店價'):
         return s
     out = []
-    for 句 in _句成.切句(s):
+    for 句 in 題文正規.切句(s, '舊'):
         m = re.match("(?i)^((?:a|an|the|this|that|[A-Z][a-z]+'s) (?:[a-z]+ ){0,2}?[a-z]+) (?:sells|offers|sold|offered) (.+?)\\.$", 句)
         if m:
             項 = re.split(',? and |, ', m.group(2))

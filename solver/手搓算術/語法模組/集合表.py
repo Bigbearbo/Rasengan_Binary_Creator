@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 題文正規
 from fractions import Fraction
 _人字 = {'dad': ('人', '男'), 'father': ('人', '男'), 'mom': ('人', '女'), 'mother': ('人', '女'), 'brother': ('人', '男'), 'sister': ('人', '女'), 'son': ('人', '男'), 'daughter': ('人', '女'), 'uncle': ('人', '男'), 'aunt': ('人', '女'), 'grandma': ('人', '女'), 'grandpa': ('人', '男'), 'friend': ('人', None), 'kid': ('人', None), 'child': ('人', None), 'boy': ('人', '男'), 'girl': ('人', '女'), 'teacher': ('人', None), 'student': ('人', None), 'cousin': ('人', None), 'neighbor': ('人', None), 'baby': ('人', None)}
 _動物 = {'dog', 'cat', 'bird', 'fish', 'hamster', 'rabbit', 'parrot', 'puppy', 'kitten', 'horse', 'pony', 'turtle'}
@@ -297,7 +298,7 @@ def _拆列(片):
 
 def 建(q):
     T = 表()
-    句們 = [x for x in re.split('(?<=[.?!])\\s+(?=[A-Z0-9])', q.strip()) if x.strip()]
+    句們 = [x for x in 題文正規.切句(q.strip(), '舊前瞻大寫零九') if x.strip()]
     for i, s in enumerate(句們):
         來 = f'句{i}：{s[:80]}'
         m = re.search("\\b(?:(?P<own>[A-Z][a-z]+)'s\\s+|[Tt]he\\s+|[Aa]\\s+)(?P<n>" + '|'.join(_集合名詞) + ')\\s+(?:has|have|includes?|consists?\\s+of|is\\s+made\\s+up\\s+of|members\\s+are)\\s+(?P<l>[^.?!]+)', s)
@@ -427,7 +428,7 @@ def 事實表(q, T=None):
     n = 總.group('n') or 總.group('n2')
     行.append(f't0 量({{{家}}}, {{{物}}}, {n})')
     行.append(f't0 加總({{{家}}}.{{{物}}}, ' + ', '.join((f'{{{m}}}.{{{物}}}' for m in 成)) + ')')
-    qs = re.split('(?<=[.?!])\\s+', q.strip())[-1]
+    qs = 題文正規.切句(q)[-1]
     m = re.search('how\\s+much\\s+more\\s+[a-z ]*?do\\s+the\\s+(?P<w>\\w+)\\s+have\\s+than\\s+the\\s+(?P<x>\\w+)', qs, re.I)
     if m:
         子 = next((i for i, nn in T.節點.items() if nn['名'] == 'the ' + m.group('w')), None)
@@ -472,7 +473,7 @@ def 入口(q):
         項 = _拆列(S['名'])
         展 = ' '.join((f"{x} {m.group('rest')}{m.group('end')}" for x in 項))
         return (q[:m.start()] + 展 + q[m.end():], [f'{標}查表展開 each of：{len(項)} 個成員各一份'])
-    句們 = [x for x in re.split('(?<=[.?!])\\s+', q.strip()) if x.strip()]
+    句們 = [x for x in 題文正規.切句(q) if x.strip()]
     源 = S.get('來源', '').split('：', 1)[-1]
     if re.search('(?i)\\b(?:to|from|with|between|among|for)\\s+' + re.escape(S['名']), 源) or not re.search('\\d|\\b(?:each|together|both|altogether|in total|combined)\\b', 源, re.I):
         return (q, [f'{標}不改寫（長尾 12-13 Kaggle 兩臂：集合在介詞後當收者／定義句沒數量沒 each → 改成 Allisonandbrittney／Careandrick 反而讀不出）'])

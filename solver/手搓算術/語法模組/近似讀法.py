@@ -5,6 +5,7 @@ import difflib
 import json
 import os
 import re
+import 題文正規
 import sys
 import tempfile
 from pathlib import Path
@@ -32,7 +33,7 @@ def nlp():
     return _nlp[0]
 
 def 切句(q):
-    return [s for s in re.split('(?<=[.!?])\\s+', q.strip()) if s.strip()]
+    return [s for s in 題文正規.切句(q) if s.strip()]
 
 def _列(doc):
     return [(t.text, t.whitespace_, t.lemma_.lower(), t.pos_, t.tag_, t.dep_) for t in doc]

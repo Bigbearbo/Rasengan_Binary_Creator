@@ -3,6 +3,7 @@ import json
 import os
 import 引擎請求開關 as _請求
 import re
+import 題文正規
 import sys
 import time
 from fractions import Fraction
@@ -331,7 +332,7 @@ def _取(n, env, 句們, k):
 
 def _段參照(樣板, env, 句們):
     out = {}
-    段們 = [x for x in re.split('(?<=[.?!])\\s+', 樣板.strip()) if x.strip()]
+    段們 = [x for x in 題文正規.切句(樣板) if x.strip()]
     for i, 段 in enumerate(段們, 1):
         for n in re.findall('<([^>]+)>', 段):
             if n.startswith('S') and re.match('S\\d+\\.', n):

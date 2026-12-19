@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 題文正規
 from fractions import Fraction as F
 import 數詞 as _數詞表
 旁路 = []
@@ -169,7 +170,7 @@ def 拆量列們(題文):
     import 子句拆 as _子
     import 拆量 as _量
     out = []
-    for s in re.split('(?<=[.!])\\s+', str(題文).strip()):
+    for s in 題文正規.切句(str(題文).strip(), '舊無問號'):
         s = s.strip()
         if not s or s.endswith('?'):
             continue
@@ -195,7 +196,7 @@ def 拆量表(題文):
         return 關係列.表(題文)[0]
     import 概念詞
     q = re.sub('\\s+', ' ', str(題文)).strip()
-    句們 = re.split('(?<=[.!?])\\s+', q)
+    句們 = 題文正規.切句(q, '舊')
     問句 = next((s for s in reversed(句們) if s.endswith('?') or re.match('(?i)(?:how|what)\\b', s)), None)
     if not 問句:
         return None

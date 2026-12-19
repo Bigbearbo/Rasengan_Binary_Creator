@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction as F
 import 數詞 as _數詞表
+import 題文正規
 _數詞 = {**_數詞表.一到(12), 'twenty': 20, 'fifty': 50, 'hundred': 100}
 _分詞 = {'half': F(1, 2), 'a half': F(1, 2), 'one half': F(1, 2), 'a third': F(1, 3), 'one third': F(1, 3), 'one-third': F(1, 3), 'a quarter': F(1, 4), 'one quarter': F(1, 4), 'one-quarter': F(1, 4), 'a fourth': F(1, 4), 'one fourth': F(1, 4), 'one-fourth': F(1, 4), 'a fifth': F(1, 5), 'one fifth': F(1, 5), 'one-fifth': F(1, 5)}
 _倍詞 = {'twice': F(2), 'double': F(2), 'doubled': F(2), 'doubles': F(2), 'triple': F(3), 'tripled': F(3), 'triples': F(3), 'thrice': F(3), 'quadruple': F(4), 'quadrupled': F(4), 'quadruples': F(4)}
@@ -16,7 +16,7 @@ def _開(條):
 
 def _陳述(q):
     out = []
-    for s in _句成.切句(q.strip()):
+    for s in 題文正規.切句(q.strip(), '舊'):
         if s.endswith('?'):
             m = re.match('(?i)\\s*if\\b(.*?),\\s*(?:what|how|who|which|when)\\b', s)
             if m:

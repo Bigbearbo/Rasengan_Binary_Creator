@@ -47,12 +47,12 @@ def 建():
     except Exception as e:
         print('（排程守門 沒接上：', type(e).__name__, str(e)[:80], '）')
     import spacy
-    import 共用前處理 as P
+    import 題文正規
     nlp = spacy.load('en_core_web_sm', disable=['ner'])
     題們, 擋 = _題們()
     句們 = []
     for 來, pid, text in 題們:
-        for i, s in enumerate((x for x in P.SPLIT_RE.split(text.strip()) if x.strip())):
+        for i, s in enumerate((x for x in 題文正規.切句(text.strip(), '舊前瞻句首') if x.strip())):
             句們.append((來, pid, i, s.strip()))
     庫夾.mkdir(parents=True, exist_ok=True)
     n = 0

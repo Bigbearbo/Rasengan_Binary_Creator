@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 import threading
 from fractions import Fraction
 import 數詞 as _數詞表
@@ -37,7 +38,7 @@ def _值(s):
         return None
 
 def _句們(q):
-    return [s.strip() for s in re.split('(?<=[.!?])\\s+', re.sub('\\s+', ' ', q.strip())) if s.strip()]
+    return [s.strip() for s in 題文正規.切句(re.sub('\\s+', ' ', q.strip()), '舊') if s.strip()]
 
 def _分(q):
     句 = _句們(q)

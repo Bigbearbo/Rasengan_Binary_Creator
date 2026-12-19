@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
 import 數詞 as _數詞表
+import 題文正規
 _NUM = '\\d[\\d,]*(?:\\.\\d+)?'
 _詞數 = {**_數詞表.一到(19), 'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50}
 _數字 = f"(?:{_NUM}|{'|'.join(_詞數)})"
@@ -23,7 +23,7 @@ def _ok(v, *過程, 推測=False):
 
 def _句們(q):
     q = re.sub('\\s+', ' ', q.strip())
-    return [x.strip() for x in _句成.切句(q, '舊稱謂前瞻錢數') if x.strip()]
+    return [x.strip() for x in 題文正規.切句(q, '舊稱謂前瞻錢數') if x.strip()]
 
 def _數們(s):
     return re.findall(f'(?i)(?<![\\w./])(?:\\d+/\\d+|{_數字})(?![\\w/]|-[a-z])', s)
@@ -825,7 +825,7 @@ def 關係量(q):
             誰 = 名們[0] if len(名們) == 1 else m1.group(1)
             問段 = {x.lower().split(' ', 1)[-1] for x in re.findall(_段RX, 問)}
             if 問段:
-                子們 = [c for s in _句成.切句(q.strip())[:-1] for c in re.split(',? and |, |; ', s) if re.search(f'\\b{re.escape(誰)}\\b', c)]
+                子們 = [c for s in 題文正規.切句(q.strip(), '舊')[:-1] for c in re.split(',? and |, |; ', s) if re.search(f'\\b{re.escape(誰)}\\b', c)]
                 子段 = {x.lower().split(' ', 1)[-1] for c in 子們 for x in re.findall(_段RX, c)}
                 if 子段 and (not 問段 & 子段):
                     return None

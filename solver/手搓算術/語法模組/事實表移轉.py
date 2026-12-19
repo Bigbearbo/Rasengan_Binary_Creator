@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-from 句子成分 import 切句
+import 題文正規
 _NAME = '[A-Z][a-z]+'
 _COUNT = '[0-9]+'
 _ITEM = '[a-z]+'
@@ -27,7 +27,7 @@ def _值(m, 量名, 量行):
     return f"{m['count']} * {k}"
 
 def 讀表(question):
-    sentences = [re.sub('\\s+', ' ', clause).strip() for clause in 切句(question, 模式='句號')]
+    sentences = [re.sub('\\s+', ' ', clause).strip() for clause in 題文正規.切句(question, 模式='句號')]
     if len(sentences) != 4:
         return None
     opening = _OPENING.fullmatch(sentences[0])
@@ -165,7 +165,7 @@ def _分(s):
     return None
 
 def 讀位置表(question):
-    句們 = [re.sub('\\s+', ' ', c).strip().rstrip('.!').strip() for c in 切句(question, 模式='句號')]
+    句們 = [re.sub('\\s+', ' ', c).strip().rstrip('.!').strip() for c in 題文正規.切句(question, 模式='句號')]
     句們 = [s for s in 句們 if s]
     if len(句們) < 3 or not 句們[-1].endswith('?'):
         return None
@@ -268,7 +268,7 @@ def 同路共長開():
 def 讀同路表(question):
     if not 同路共長開():
         return None
-    句們 = [re.sub('\\s+', ' ', c).strip().rstrip('.').strip() for c in 切句(question, 模式='句號')]
+    句們 = [re.sub('\\s+', ' ', c).strip().rstrip('.').strip() for c in 題文正規.切句(question, 模式='句號')]
     句們 = [s for s in 句們 if s]
     if len(句們) != 2:
         return None

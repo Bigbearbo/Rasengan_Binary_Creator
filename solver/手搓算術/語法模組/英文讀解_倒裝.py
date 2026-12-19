@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 import 規則語言
 import 句子成分
 _關 = ('0', 'false', 'False')
@@ -70,7 +71,7 @@ def 就地疑問(q):
     if os.environ.get('讀英文二十二就地疑問') in _關:
         return q
     持 = 規則語言.編譯('量·持有動詞')
-    句們 = re.split('(?<=[.!])\\s+', q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊無問號')
     m = re.fullmatch('(?P<s>[A-Z][a-z]+|(?:His|Her|Their|The) [a-z]+) (?P<a>(?:will|would|can|could) be|is|was|are|were) how (?P<w>old|many [a-z]+|much(?: [a-z]+)?)(?P<r>[^?]*)\\?', 句們[-1])
     if m and 二九():
         s, a = (m['s'] if not m['s'].startswith(('His ', 'Her ', 'Their ', 'The ')) else m['s'][0].lower() + m['s'][1:], m['a'].split())
@@ -98,7 +99,7 @@ def 就地疑問(q):
     return ' '.join(句們[:-1] + 新)
 
 def _逐句(q, f):
-    片 = re.split('(?<=[.!?])\\s+', q.strip())
+    片 = 題文正規.切句(q)
     新 = [f(s) for s in 片]
     return ' '.join(新) if 新 != 片 else q
 
@@ -190,7 +191,7 @@ def 省略問句(q):
     return _逐句(q, f)
 
 def _片(q):
-    return re.split('(?<=[.!?])\\s+', q.strip())
+    return 題文正規.切句(q)
 
 def 並列倍數(q):
     持, K = (規則語言.編譯('量·持有動詞'), 規則語言.編譯('比較·倍·K'))

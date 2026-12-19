@@ -13,7 +13,7 @@ import 閱讀測驗v2 as M
 import 寫法對齊 as W
 import 或呼叫 as O
 import 解析 as J
-import 共用前處理 as P
+import 題文正規
 import 範圍守門 as 守門
 from 分層 import 常識工具 as K
 from 取題 import 是保留, 取
@@ -91,7 +91,7 @@ def 讀(前=None, 家='兩', 檔名=None):
     自 = _讀(寫檔, {})
     t0 = time.time()
     for i, k in enumerate(ids, 1):
-        全句 = P.sentences(d[k]['原題'])
+        全句 = 題文正規.切句(d[k]['原題'], '縮寫合併')
         if 家 in ('兩', 'u'):
             try:
                 問ultra(全句)
@@ -182,7 +182,7 @@ def 缺數(原題, 行們):
     return 缺
 
 def 一題(k, x, 卡, 快):
-    全句 = P.sentences(x['原題'])
+    全句 = 題文正規.切句(x['原題'], '縮寫合併')
     u = O.問(ULTRA, M.提示a(全句), 上限=700)
     m = 快.get('\n'.join(全句))
     U, Mm = (家行(u, 全句), 家行(m, 全句))
@@ -266,7 +266,7 @@ def 變形(ids):
         for s in x2.get('沒讀句') or []:
             s['原句'] = _換文(s['原句'], 表)
         x2['讀出事實'] = [M._換(l, 表) for l in x.get('讀出事實') or []]
-        全句 = P.sentences(x2['原題'])
+        全句 = 題文正規.切句(x2['原題'], '縮寫合併')
         O.只快取 = False
         try:
             問ultra(全句)
@@ -307,7 +307,7 @@ def _v4():
 
 def 一題v4(k, x, 卡):
     V = _v4()
-    全句 = P.sentences(x['原題'])
+    全句 = 題文正規.切句(x['原題'], '縮寫合併')
     程 = list(x.get('讀出事實') or [])
     程句 = {int(n) for l in 程 for n in re.findall('#\\s*(\\d+)\\s*$', l)}
     補 = []

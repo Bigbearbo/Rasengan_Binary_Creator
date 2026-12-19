@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -9,6 +8,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 import 英文讀解_A1八七 as A87
 import 英文讀解_A1八九 as A89
+import 題文正規
 中 = []
 
 def 開():
@@ -346,7 +346,7 @@ def 算(q, 詳=False):
 def 適用(題文):
     try:
         t = 題文 or ''
-        句們 = _句成.切句(t.strip())
+        句們 = 題文正規.切句(t.strip(), '舊')
         if len(句們) < 2:
             return False
         問 = 句們[-1]

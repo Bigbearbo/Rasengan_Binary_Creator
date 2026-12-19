@@ -1,6 +1,11 @@
 # -*- coding: utf-8 -*-
 import json
 import re
+from pathlib import Path as _語法模組路
+import sys as _語法模組sys
+if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
+    _語法模組sys.path.append(str(_語法模組路(__file__).resolve().parents[1]))
+import 題文正規
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -97,7 +102,7 @@ def 可切判定(名詞, 題文=''):
             預, 來 = (e['可切'], '名詞屬性.表')
     覆 = []
     名式 = '\\b(?:' + '|'.join((re.escape(k) for k in {w, *候})) + ')(?:e?s)?\\b'
-    for 句 in re.split('(?<=[.!?])\\s+', 題文 or ''):
+    for 句 in 題文正規.切句(題文 or '', '舊'):
         if not w or not re.search(名式, 句, re.I):
             continue
         for 類, 詞們 in (區.get('覆寫') or {}).items():

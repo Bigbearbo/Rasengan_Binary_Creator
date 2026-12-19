@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 題文正規
 from fractions import Fraction
 import 概念詞
 import 尺寸
@@ -110,7 +111,7 @@ def _問(q):
     return (求, 單, 冪, 液)
 
 def 圖形解(q):
-    句們 = [s for s in re.split('(?<=[.?!])\\s+(?=[A-Z(])', q.strip()) if s.strip()]
+    句們 = [s for s in 題文正規.切句(q.strip(), '舊前瞻大寫括號') if s.strip()]
     是問 = lambda s: s.rstrip().endswith('?') or re.match('(?i)\\s*(?:find|calculate|determine|compute)\\b', s)
     if not 句們 or not 是問(句們[-1]) or any((是問(s) for s in 句們[:-1])):
         return None
@@ -318,5 +319,5 @@ def _多件(q):
     t = q.lower()
     if re.search(f'\\b{_件數詞} (?:identical |equal |same |congruent |matching |similar )?[a-z]+(?: [a-z]+)? (?:each|that each|which each)\\b', t):
         return True
-    問 = re.split('(?<=[.!])\\s+', t.strip())[-1]
+    問 = 題文正規.切句(t.strip(), '舊無問號')[-1]
     return bool(re.search('\\b(?:combined|altogether|in all|both|all the|of the (?:two|three|four|five|\\d+))\\b', 問))

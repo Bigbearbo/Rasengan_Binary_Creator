@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import 題文正規
 import sys
 from fractions import Fraction
 from 拆解共用 import _強制
@@ -68,7 +69,7 @@ def 回寫開():
     return os.environ.get('樣板回寫', '1') not in ('0', 'false', 'False')
 
 def _回寫切(q):
-    return [s.strip() for s in re.split('(?<=[.?!])\\s+', q.strip()) if s.strip()]
+    return [s.strip() for s in 題文正規.切句(q) if s.strip()]
 
 def _回寫字(v):
     v = _F(v)

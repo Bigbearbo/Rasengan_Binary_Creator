@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 題文正規
 from fractions import Fraction
 _字 = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'a': 1, 'an': 1}
 
@@ -20,7 +21,7 @@ def _數串(v: Fraction) -> str | None:
     return format(float(v), 'f').rstrip('0').rstrip('.')
 
 def _切(q: str):
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     身 = [s for s in 句們 if not s.endswith('?')]
     問 = [s for s in 句們 if s.endswith('?')]
     return (身, 問)

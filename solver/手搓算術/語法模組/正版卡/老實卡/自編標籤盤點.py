@@ -7,6 +7,7 @@ G = 夾.parent.parent
 for _p in (G, G / '資訊句', G / '分層', G / '讀題整合研究' / 'A方向'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 from 分層 import 正版卡翻譯 as T
 from 分層.詞形 import 詞組單數 as _單
 import 解析 as J
@@ -18,7 +19,7 @@ def _詞(s):
     return [_單(w) for w in re.findall('[a-z]+(?:-[a-z]+)*', s.lower())]
 
 def _句們(q):
-    return [s for s in re.split('(?<=[.?!])\\s+', q.strip()) if s.strip()]
+    return [s for s in 題文正規.切句(q) if s.strip()]
 
 def _格們(x, out):
     if isinstance(x, list):

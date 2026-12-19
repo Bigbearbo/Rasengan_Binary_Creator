@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 _名們 = ('罐', '全類', '分項', '單項', '總稱', '期次', '率提出', '反向率', '件數帳', '補述', '省略比', '帳主')
 
@@ -29,7 +28,7 @@ _項 = '(\\d+) ([a-z][a-z-]*)'
 def 單項改寫(q):
     if not 開('單項'):
         return None
-    句們 = _句成.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     if len(句們) < 2:
         return None
     問 = 句們[-1]
@@ -69,6 +68,7 @@ def 全類(問, 身):
     return _96.全部合計(問, 身)
 from fractions import Fraction
 import 規則語言 as _R
+import 題文正規
 _K字 = _R.編譯('運算·倍·字', 位置='倍數.A1九七.四字')
 _倍值 = _R.值('運算·倍·字', '倍')
 _問擋 = re.compile('(?i)\\b(?:each|per|average|mean|than|left|remain(?:s|ing)?|more|fewer|less|rate|ratio|percent|first|last|most|least|only|never|except|second|third)\\b|%')
@@ -88,7 +88,7 @@ def 期次(新):
         return 新
     if re.search('(?i)\\b(?:for|in|over|during|within)(?: the (?:next|following))? \\d+ (?:day|week|month|year)s?\\b', 新):
         return 新
-    句們 = _句成.切句(新.strip())
+    句們 = 題文正規.切句(新.strip(), '舊')
     問 = 句們[-1]
     mh = re.search('(?i)\\bhow (?:many|much)\\b', 問)
     if not mh or _問擋.search(問[mh.start():]) or _A81()._子集.search(問[mh.start():]):
@@ -163,7 +163,7 @@ def _DP讀(t):
 
 def _子讀(t):
     if 開('無數守門'):
-        for 句 in _句成.切句(t.strip())[:-1]:
+        for 句 in 題文正規.切句(t.strip(), '舊')[:-1]:
             if not re.search('\\d', 句) and re.search('(?i)(?<!twice )(?<!thrice )(?<!double )(?<!triple )(?<!half )(?<!times )\\b(?:as many|as much)\\b|\\bsame (?:number|amount)\\b', 句):
                 return None
     return _DP讀(t) or 件數帳(t)

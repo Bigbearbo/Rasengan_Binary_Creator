@@ -13,6 +13,7 @@ MOD = HERE.parent
 for _p in (MOD, MOD / '英文階梯', HERE, MOD / '資訊句'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 import A1八七_量 as 量87
 保留 = 量87.保留
 排除 = 量87.排除
@@ -28,7 +29,7 @@ def 題們(名):
 def _觸發(q):
     import 英文讀解 as ER
     import 英文讀解_A1百十 as z
-    句們 = [x for x in re.split('(?<=[.?!])\\s+', q.strip()) if x]
+    句們 = [x for x in 題文正規.切句(q) if x]
     if len(句們) < 2:
         return False
     問 = 句們[-1].strip()

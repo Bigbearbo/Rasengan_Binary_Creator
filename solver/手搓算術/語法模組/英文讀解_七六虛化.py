@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 from 查詢帳_入口 import 記帳 as _記帳
 _佔位 = ('Pat', 'Kim', 'Lee', 'Sam', 'Max')
 _功能字 = {'of', 'in', 'on', 'at', 'with', 'and', 'or', 'for', 'to', 'from', 'by', 'that', 'which', 'who', 'is', 'was', 'are', 'were', 'has', 'had', 'have', 'will', 'can', 'could', 'would', 'should', 'did', 'does', 'do', 'be', 'been', 'the', 'a', 'an', 'some', 'total', 'number', 'certain', 'few', 'lot', 'couple', 'group', 'pair', 'dozen', 'set', 'piece', 'bag', 'box', 'jar', 'pack', 'bunch', 'basket', 'crate', 'carton', 'bottle', 'can', 'cup', 'glass', 'bowl', 'plate', 'packet', 'case', 'tank', 'pool'}
@@ -29,7 +28,7 @@ def _句們(q):
         import 英文讀解_六三 as Z
         return Z.切句(q)
     except Exception:
-        return _句成.切句(q.strip())
+        return 題文正規.切句(q.strip(), '舊')
 
 def _複數(w):
     return bool(re.search('(?:[^su]s|ies|men|people|children|feet|geese|mice|teeth)$', w)) and w not in {'bus', 'class', 'glass', 'gas'}
@@ -135,6 +134,7 @@ def 改寫(q):
         return None
     return (q2, f'名詞虛化 E＝{E} → {名}')
 from 英文讀解_七六錢幣 import _乾淨
+import 題文正規
 
 def 適用(q):
     return bool(re.search('(?:^|[.?!]\\s+)(?:A|An|The) [a-z]', q))

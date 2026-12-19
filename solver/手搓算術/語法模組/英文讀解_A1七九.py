@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
+import 題文正規
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
@@ -57,7 +57,7 @@ def _正規(q):
 
 def _句(s):
     s = re.sub('\\b(Mr|Mrs|Ms|Dr|St)\\. ', '\\1 ', s.strip())
-    return [x for x in _句成.切句(s, '舊前瞻錢數引號') if x]
+    return [x for x in 題文正規.切句(s, '舊前瞻錢數引號') if x]
 
 def _數們(s):
     return re.findall('(?<![\\w.])\\$?(' + N + ')(?![\\w.]*\\d)', s)

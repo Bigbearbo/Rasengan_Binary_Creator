@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 _人 = 'friends|kids|children|students|people|guests|players|workers|classmates|members|visitors|boys|girls|cousins|neighbors|campers|teammates'
 _糊 = 'a few|some|several|a couple of|a handful of|a group of|a number of|a little|a bit of|some extra|a few extra|a few more|some more|several more|more'
 _加回動 = 'put|puts|poured|pours|added|adds|returned|returns|tossed|tosses|placed|places|dropped|drops|brought|brings|given|gave|gives|sent|sends|slipped|slips|thrown|threw|mixed|stirred|emptied|empties|dumped|dumps|tipped|tips|scooped|scoops'
@@ -22,7 +23,7 @@ def 取通報():
     return x
 
 def _句們(q):
-    return [s for s in re.split('(?<=[.?!])\\s+', q.strip()) if s]
+    return [s for s in 題文正規.切句(q) if s]
 
 def 量沒說加回(q):
     句 = _句們(q)

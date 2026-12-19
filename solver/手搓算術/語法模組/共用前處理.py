@@ -4,9 +4,8 @@ import re
 import sys
 from fractions import Fraction
 from pathlib import Path
+import 題文正規
 HERE = Path(__file__).resolve().parent
-SPLIT_RE = re.compile('(?<=[.?!])\\s+(?=[A-Z0-9$\\"\'(])')
-ABBR_RE = re.compile('\\b(Mr|Mrs|Ms|Dr|St|Jr|Sr|vs|etc)\\.$')
 
 def 句位(q):
     n = re.sub('\\s+', ' ', q.strip())
@@ -24,7 +23,7 @@ def 句位(q):
             m.append(j)
             j += 1
     out, pos = ([], 0)
-    for s in sentences(q):
+    for s in 題文正規.切句(q, '縮寫合併'):
         k = n.find(s, pos)
         if k < 0:
             out.append((s, None))
@@ -40,17 +39,6 @@ def 換題位(對位, 跨):
     if y <= x or y > len(對位):
         return None
     return [對位[x], 對位[y - 1] + 1]
-
-def sentences(q):
-    q = re.sub('\\s+', ' ', q.strip())
-    out = [s.strip() for s in SPLIT_RE.split(q) if s.strip()]
-    merged = []
-    for s in out:
-        if merged and ABBR_RE.search(merged[-1]):
-            merged[-1] += ' ' + s
-        else:
-            merged.append(s)
-    return merged
 _個位 = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split()
 基數 = {w: i for i, w in enumerate(_個位)}
 基數.update({'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90})

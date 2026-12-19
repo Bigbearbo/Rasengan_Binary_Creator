@@ -1,0 +1,310 @@
+# -*- coding: utf-8 -*-
+import json
+import os
+import re
+_檔 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '英文階梯', '概念表_分', '題文正規.json')
+_表 = None
+
+def 載() -> dict:
+    global _表
+    if _表 is None:
+        with open(_檔, encoding='utf-8') as f:
+            _表 = json.load(f)
+    return _表
+
+def _式(詞們) -> str:
+    return '|'.join((re.escape(w) for w in sorted(詞們, key=len, reverse=True)))
+切句模式 = {'舊': '(?<=[.?!])\\s+', '舊無問號': '(?<=[.!])\\s+', '舊無驚嘆': '(?<=[.?])\\s+', '舊單空白': '(?<=[.?!])\\s', '舊留空白': '(?<=[.!?])(\\s+)', '舊含分號': '(?<=[.?!;])\\s+', '舊前瞻大寫': '(?<=[.?!])\\s+(?=[A-Z])', '舊前瞻大寫數': '(?<=[.?!])\\s+(?=[A-Z\\d])', '舊前瞻大寫零九': '(?<=[.?!])\\s+(?=[A-Z0-9])', '舊前瞻錢數': '(?<=[.?!])\\s+(?=[A-Z$\\d])', '舊前瞻錢數引號': '(?<=[.!?])\\s+(?=[A-Z$\\d\\"\'])', '舊稱謂': '(?<!\\bMr\\.)(?<!\\bMs\\.)(?<!\\bMrs\\.)(?<!\\bDr\\.)(?<=[.!?])\\s+', '舊稱謂前瞻錢數': '(?<!\\bMr\\.)(?<!\\bMrs\\.)(?<!\\bMs\\.)(?<!\\bDr\\.)(?<=[.?!])\\s+(?=[A-Z$\\d])', '舊稱謂前瞻錢數括號': '(?<!\\bMr\\.)(?<!\\bMrs\\.)(?<!\\bMs\\.)(?<!\\bDr\\.)(?<=[.?!])\\s+(?=[A-Z$\\d(])', '舊稱謂St前瞻錢數引號': '(?<!\\bMr\\.)(?<!\\bMrs\\.)(?<!\\bMs\\.)(?<!\\bDr\\.)(?<!\\bSt\\.)(?<=[.!?])\\s+(?=[A-Z$\\d\\"\'])', '舊前瞻句首': '(?<=[.?!])\\s+(?=[A-Z0-9$\\"\'(])', '舊無問號含分號': '(?<=[.!;])\\s+', '舊無問號一格': '(?<=[.!]) ', '舊一格': '(?<=[.?!]) ', '舊一格前瞻錢數': '(?<=[.?!]) (?=[A-Z$\\d])', '舊只句點': '(?<=[.])\\s+', '舊前瞻大寫括號': '(?<=[.?!])\\s+(?=[A-Z(])', '舊含逗號': '(?<=[.?!,])\\s+', '舊問句前': '(?<=[.!?])\\s+(?=[^.!?]*\\?\\s*$)'}
+_編 = {k: re.compile(v) for k, v in 切句模式.items()}
+句號可換 = frozenset(('舊', '舊單空白', '舊前瞻大寫', '舊前瞻大寫數', '舊前瞻大寫零九', '舊前瞻錢數', '舊前瞻錢數引號', '舊稱謂', '舊稱謂前瞻錢數', '舊稱謂前瞻錢數括號', '舊稱謂St前瞻錢數引號'))
+
+def 切句(q, 模式=None, maxsplit=0) -> list:
+    if 模式 is None:
+        return re.split('(?<=[.!?])\\s+', str(q or '').strip(), maxsplit=maxsplit)
+    if 模式 == '句號':
+        return _句號切句(q)
+    if 模式 == '縮寫合併':
+        return _縮寫合併切句(q)
+    if 模式 in 句號可換 and 切句句號開():
+        句們 = _句號切句(q)
+        if maxsplit and len(句們) > maxsplit:
+            句們 = 句們[:maxsplit] + [' '.join(句們[maxsplit:])]
+        return 句們 or [q]
+    return _編[模式].split(q, maxsplit=maxsplit)
+_縮寫尾 = None
+
+def _縮寫合併切句(q) -> list:
+    global _縮寫尾
+    if _縮寫尾 is None:
+        _縮寫尾 = re.compile('\\b(' + '|'.join((re.escape(w) for w in 載()['縮寫合併_縮寫'])) + ')\\.$')
+    q = re.sub('\\s+', ' ', str(q or '').strip())
+    併 = []
+    for s in (s.strip() for s in _編['舊前瞻句首'].split(q)):
+        if not s:
+            continue
+        if 併 and _縮寫尾.search(併[-1]):
+            併[-1] += ' ' + s
+        else:
+            併.append(s)
+    return 併
+
+def 切句句號開():
+    import sys
+    if '--不要切句句號' in sys.argv:
+        return False
+    if '--要切句句號' in sys.argv:
+        return True
+    try:
+        import 引擎請求開關 as _請求
+        v = _請求.取('切句句號')
+    except Exception:
+        v = os.environ.get('切句句號')
+    return str(v) in ('1', 'True', 'true')
+_句首樣 = re.compile('[A-Z0-9$\\"“”\'(]')
+_收尾符 = '”"\')]’'
+
+def _句號表():
+    表 = 載()
+    句首詞 = set(表['句號_句首詞'])
+    return (set(表['句號_不結尾縮寫']), set(表['句號_可結尾縮寫']), 句首詞, {w.capitalize() for w in 句首詞} | {'An'})
+
+def _前詞(q, i):
+    j = i
+    while j > 0 and (q[j - 1].isalnum() or q[j - 1] == '.'):
+        j -= 1
+    return (q[j:i].lower(), q[j:i])
+
+def 是句號(q, i, 全小寫=None):
+    if q[i] != '.':
+        return False
+    不結尾縮寫, 可結尾縮寫, 句首詞, 句首代詞 = _句號表()
+    if 全小寫 is None:
+        全小寫 = not re.search('(?:^|[.?!]\\s+)[A-Z]', q)
+    後 = q[i + 1:]
+    while 後[:1] and 後[:1] in _收尾符:
+        後 = 後[1:]
+    if not 後.strip():
+        return True
+    if not 後[:1].isspace():
+        詞0, _ = _前詞(q, i)
+        if re.match('[A-Z][a-z]', 後) and i > 0 and q[i - 1].isalnum() and (詞0.split('.')[-1] not in 不結尾縮寫) and (not re.search('\\.', 詞0)):
+            return True
+        return False
+    if i > 0 and q[i - 1].isspace():
+        return True
+    下 = 後.lstrip()[:1]
+    詞, 原詞 = _前詞(q, i)
+    下詞 = re.match('[A-Za-z]*', 後.lstrip()).group(0)
+    if 詞 in 不結尾縮寫:
+        return False
+    if len(原詞) == 1 and 原詞.isupper():
+        return 下詞 in 句首代詞
+    if 詞 == 'in' and (not re.search('\\d\\s*in$', q[:i])):
+        詞 = 'in（介系詞）'
+    if _句首樣.match(下):
+        return True
+    if 全小寫 and 下.islower() and (詞 not in 可結尾縮寫):
+        return True
+    m = re.match('([a-z]+)\\b', 後.lstrip())
+    if m and m.group(1) in 句首詞:
+        return True
+    return False
+
+def _句號切句(q):
+    q = re.sub('\\s+', ' ', q).strip()
+    全小寫 = not re.search('(?:^|[.?!]\\s+)[A-Z]', q)
+    句們, 起 = ([], 0)
+    for i, ch in enumerate(q):
+        if ch in '?!' and (i + 1 == len(q) or q[i + 1].isspace()):
+            斷 = True
+        elif ch == '.':
+            斷 = False if q[起:i].strip().isdigit() else 是句號(q, i, 全小寫)
+        else:
+            斷 = False
+        if 斷:
+            while i + 1 < len(q) and q[i + 1] in _收尾符:
+                i += 1
+            s = q[起:i + 1].strip()
+            if s and s != '.':
+                句們.append(s)
+            起 = i + 1
+    尾 = q[起:].strip()
+    if 尾:
+        句們.append(尾)
+    return 句們
+_過去表 = None
+
+def 過去式(v: str) -> str:
+    global _過去表
+    if _過去表 is None:
+        _過去表 = {}
+        try:
+            p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '語形', '語形表.json')
+            with open(p, encoding='utf-8') as f:
+                例 = json.load(f).get('動詞例外') or {}
+            for 形, rs in 例.items():
+                for r in rs:
+                    if r.get('形') == '過去':
+                        _過去表[r['原形']] = 形
+            for 形, rs in 例.items():
+                for r in rs:
+                    if r.get('形') == '過去或過去分詞':
+                        _過去表.setdefault(r['原形'], 形)
+        except Exception:
+            pass
+    v = v.lower()
+    if v in _過去表:
+        return _過去表[v]
+    if v.endswith('e'):
+        return v + 'd'
+    if re.search('[^aeiou]y$', v):
+        return v[:-1] + 'ied'
+    if re.search('(?:^|[^aeiou])[aeiou][bdgmnpt]$', v) and len(v) <= 4:
+        return v + v[-1] + 'ed'
+    return v + 'ed'
+_代 = {'he', 'she', 'it', 'they'}
+_主式 = '(?:(?:A|An|The) [a-z]+(?: [a-z]+)?|[A-Z][a-z]+|He|She|It|They)'
+
+def _未遂(句們: list) -> bool:
+    表 = 載()
+    改 = False
+    未 = _式(表['未遂詞'])
+    轉 = _式(表['未遂轉折'])
+    去 = _式(表['未遂轉折去詞'])
+    新 = []
+    for s in 句們:
+        m = re.match(f'^(?P<s>{_主式}) (?:{未}) [^,.!?]+, (?:{轉}) (?:(?:{去}) )?(?P<r>[a-z]+\\b[^.!?]*)[.!]$', s)
+        if m and (not s.rstrip().endswith('?')):
+            r = m['r']
+            首 = r.split()[0]
+            if 首 in _代 or 首 in ('i', 'we', 'you'):
+                新.append(s)
+                continue
+            改 = True
+            if re.search('\\d', r):
+                新.append(f"{m['s']} {r}.")
+            continue
+        新.append(s)
+    句們[:] = 新
+    return 改
+
+def _先發生(句們: list) -> bool:
+    表 = 載()
+    現 = f"\\b(?:{_式(表['現在詞'])})\\b"
+    前 = f"\\b(?:{_式(表['之前時間詞'])})\\b"
+    已 = f"\\b(?:{_式(表['已經詞'])})\\b"
+    問 = 句們[-1] if 句們 and 句們[-1].rstrip().endswith('?') else ''
+    改 = False
+    i = 0
+    while i + 1 < len(句們):
+        s, t = (句們[i], 句們[i + 1])
+        ms = re.match(f'^(?P<s>{_主式}) (?P<v>has|have|owns|own) (?P<n>\\d+(?:\\.\\d+)?) (?P<rest>[^.!?]*)[.!]$', s)
+        if not ms or t.rstrip().endswith('?'):
+            i += 1
+            continue
+        mt = re.match(f'^(?P<時>(?:Yesterday|Earlier today|Earlier|This morning|Last night|Last week|Before that),? )?(?P<s>{_主式}|he|she|it|they) (?P<rest>[^.!?]*\\d[^.!?]*)[.!]$', t)
+        if not mt or not (re.search(現, s, re.I) or re.search(現, 問, re.I)):
+            i += 1
+            continue
+        有已 = re.search(已, t, re.I)
+        有前 = re.search(前, t, re.I)
+        if not (有已 or (有前 and re.search(現, s, re.I))):
+            i += 1
+            continue
+        if mt['s'].lower() not in _代 and mt['s'] != ms['s']:
+            i += 1
+            continue
+        主 = ms['s']
+        代 = mt['s'].lower() if mt['s'].lower() in _代 else 'the ' + 主.split(' ', 1)[1] if 主.split(' ')[0] in ('A', 'An', 'The') else 主
+        事 = re.sub(f'\\s*{已}', '', mt['rest'], count=1, flags=re.I).strip()
+        事句 = f"{mt['時'] or ''}{主} {事}."
+        事句 = 事句[0].upper() + 事句[1:]
+        態 = re.sub(f',?\\s*{現}', '', ms['rest'], flags=re.I).strip()
+        有 = ms['v'] if 代 != 'they' else 'have'
+        態句 = f"Now {代} {有} {ms['n']} {態}.".replace(' .', '.')
+        句們[i:i + 2] = [事句, 態句]
+        改 = True
+        i += 2
+    return 改
+
+def 事件正規(q: str) -> str:
+    句們 = 切句(q)
+    if len(句們) < 2:
+        return q
+    改 = _未遂(句們)
+    改 = _先發生(句們) or 改
+    return ' '.join(句們) if 改 else q
+
+def 否定部分(q: str) -> str:
+    表 = 載()
+    否 = _式(表['否定助動'])
+    句們 = 切句(q)
+    改 = False
+    for i, s in enumerate(句們):
+        if i == 0 or s.rstrip().endswith('?'):
+            continue
+        m = re.match(f'^(?P<s>{_主式}) (?:{否}) (?P<v>[a-z]+)(?P<away> away)? (?P<n>\\d+(?:\\.\\d+)?)(?P<rest> of [^.!?]*| [a-z]+[^.!?]*)?(?P<p>[.!])$', s)
+        if not m or not re.search('\\d', ' '.join(句們[:i])):
+            continue
+        句們[i] = f"{m['s']} {過去式(m['v'])}{m['away'] or ''} all but {m['n']}{m['rest'] or ''}{m['p']}"
+        改 = True
+    return ' '.join(句們) if 改 else q
+
+def 全但不切() -> str:
+    import 問句讀法
+    主 = (問句讀法.載().get('全但') or {}).get('主詞') or []
+    return ''.join((f'(?<!\\b[{w[0].upper()}{w[0]}]{re.escape(w[1:])})' for w in sorted(主, key=len, reverse=True)))
+
+def 全但(q: str) -> str:
+    句們 = 切句(q)
+    改 = False
+    import 問句讀法 as _問讀
+    全 = _問讀.載().get('全但') or {}
+    停 = 載().get('全但停詞') or []
+    留 = _式(載().get('全但留動') or [])
+    主式 = '|'.join((re.escape(w) for w in sorted(全.get('主詞') or ['all'], key=len, reverse=True)))
+    接式 = '|'.join((re.escape(w) for w in sorted(全.get('接詞') or ['but'], key=len, reverse=True)))
+    for i, s in enumerate(句們):
+        m = re.match(f'^(?i:{主式})(?: (?P<o0>[a-z]+))? (?:{接式}) (?P<n>\\d+(?:\\.\\d+)?)(?: (?:of (?:them|(?:the|his|her|their|its) (?P<o1>[a-z]+))|(?P<o2>[a-z]+)))? (?P<v>(?:were|was|are|is|have|has|had|got|then) [a-z]+|[a-z]+)\\b[^.!?]*[.!]$', s)
+        if m and i > 0:
+            前 = ' '.join(句們[:i])
+            持 = list(re.finditer('(?:^|(?<=[.!?] ))(?P<s>(?:A|An|The) [a-z]+|[A-Z][a-z]+|He|She|They) (?:has|had|have|owns|owned|keeps|kept|bought|collected|picked|baked|made) (?:\\d+(?:\\.\\d+)?) (?P<o>(?:[a-z]+ ){0,2}?[a-z]+)(?= (?:' + '|'.join(停) + ')\\b|[.,!?]|$)', 前))
+            同 = lambda x, w: x['o'].split()[-1].rstrip('s') == w.rstrip('s')
+            o = m['o0'] or m['o1']
+            if not o and m['o2'] and any((同(x, m['o2']) for x in 持)):
+                o = m['o2']
+            持 = [x for x in 持 if not o or 同(x, o)]
+            if len({x['s'] for x in 持}) == 1:
+                主, X = (持[-1]['s'], o or 持[-1]['o'])
+                代 = 主.lower() if 主 in ('He', 'She', 'They') else 'the ' + 主.split(' ', 1)[1] if ' ' in 主 else 主
+                句們[i] = f"{代[0].upper() + 代[1:]} lost some {X}. Now {代} {('have' if 主 == 'They' else 'has')} {m['n']} {X}."
+                改 = True
+            continue
+        m = re.match('^(?P<s>(?:A|An|The) [a-z]+|[A-Z][A-Za-z]*) (?P<v>[a-z]+(?: away)?) all (?:but|except) (?P<n>\\d+(?:\\.\\d+)?)(?: of (?:them|(?:his|her|their|the|its) (?P<o1>[a-z]+(?: [a-z]+)?))| (?P<o2>[a-z]+))?(?P<rest>(?: [^.!?]*|, and [^.!?]*)?)(?P<p>[.!])$', s)
+        if not m:
+            continue
+        o = m['o1'] or m['o2']
+        if o in 停:
+            o, rest = (None, f" {m['o2']}{m['rest']}")
+        else:
+            rest = m['rest']
+        if not o:
+            前 = ' '.join(句們[:i])
+            ms = list(re.finditer('\\b\\d+(?:\\.\\d+)? ((?:[a-z]+ ){0,2}?[a-z]+)(?= (?:' + '|'.join(停) + ')\\b|[.,!?]|$)', 前))
+            if not ms:
+                continue
+            o = ms[-1].group(1)
+        主 = m['s']
+        後 = ''
+        mt = re.match('^,? and (?:then )?(?:(?:he|she|they) )?(?P<v2>[a-z]+\\b.*)$', rest)
+        if mt:
+            rest, 後 = ('', f" {主} {mt['v2']}{m['p']}")
+        if 留 and re.fullmatch(留, m['v']):
+            句們[i] = f"{主} lost {m['n']} {o}{m['p']}{後}"
+            改 = True
+            continue
+        代 = 主.lower() if 主 in ('He', 'She', 'They') else 'the ' + 主.split(' ', 1)[1] if 主.split(' ')[0] in ('A', 'An', 'The') and ' ' in 主 else 主
+        有 = 'have' if 主 == 'They' else 'has'
+        句們[i] = f"{主} {m['v']} some {o}{rest}. Now {代} {有} {m['n']} {o}.{後}"
+        改 = True
+    return ' '.join(句們) if 改 else q

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
+import 題文正規
 _靜 = '(?:contains|contained|contain|holds|held|hold|has|had|have|stores|stored|keeps|kept|carries|carried)'
 _事件 = re.compile('\\b(?:gave|give|gives|moved?|moves|put|puts|took|takes|take|added|adds|add|removed?|removes|more|fewer|less|than|then|now|left|after|before|later|each|every|per|times|twice|half|transfer\\w*|shifted|placed|dropped|lost|sold|bought|ate|used|remain\\w*|rest|if|but)\\b|%|\\$', re.I)
 _多 = re.compile('\\b(?:both|all|total|combined|altogether|together|and|or|each|every|other|two|three|four|those|these)\\b', re.I)
@@ -51,7 +51,7 @@ def _問(問):
 
 def _綁(本):
     out = []
-    for s in _句成.切句(本.strip(), '舊無問號'):
+    for s in 題文正規.切句(本.strip(), '舊無問號'):
         s = s.strip().rstrip('.!')
         if not s:
             continue

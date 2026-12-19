@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 import 規則語言
 _關 = ('0', 'false', 'False')
 
@@ -88,7 +89,7 @@ def 正規(q):
     from 英文讀解 import _四二容器 as 容
     放 = 規則語言.編譯('移轉·放入動詞')
     起 = 規則語言.編譯('起點動詞')
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     if len(句們) >= 2:
         問 = 句們[-1]
 
@@ -112,7 +113,7 @@ def 正規(q):
 def _場所受方(q, 放):
     if os.environ.get('讀英文二十二場所受方') in _關:
         return q
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     if len(句們) < 2:
         return q
     問, 前們 = (句們[-1], 句們[:-1])

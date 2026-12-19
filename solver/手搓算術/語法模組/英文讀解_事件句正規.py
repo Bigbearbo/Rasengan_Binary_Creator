@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 import sys
 import 規則語言 as _R
 import 數詞 as _數詞表
@@ -51,7 +52,7 @@ def _子集分割(q):
     if not m:
         return q
     前 = q[:m.start()].rstrip()
-    句們 = re.split('(?<=[.?!]) ', 前)
+    句們 = 題文正規.切句(前, '舊一格')
     上 = 句們[-1] if 句們 else ''
     數們 = list(re.finditer('\\b(?P<m>\\d+) (?P<x>[a-z]+)\\b', 上))
     if len(數們) != 1:
@@ -98,7 +99,7 @@ def 補註(q, r):
         return r
     if q2 == q:
         return r
-    句們 = re.split('(?<=[.?!]) ', q[:m.start()].rstrip())
+    句們 = 題文正規.切句(q[:m.start()].rstrip(), '舊一格')
     k = re.search('\\b(\\d+) ([a-z]+)\\b', 句們[-1] if 句們 else '')
     if not k or f"{m.group('n')} {m.group('a')} {k.group(2)}" not in q2:
         return r
@@ -242,7 +243,7 @@ def _等分無量刪(q):
     m = re.search('\\b(?P<x>[a-z]+?)s?, each with the same number of [a-z]+(?=\\.)', q)
     if not m:
         return q
-    問 = re.split('(?<=[.!]) ', q)[-1]
+    問 = 題文正規.切句(q, '舊無問號一格')[-1]
     if re.search('(?i)\\b(?:each|per|every|one) ' + re.escape(m.group('x')), 問):
         return q
     return _等分無量RE.sub('', q)
@@ -257,7 +258,7 @@ def _每件折扣(q):
 _異類並列RE = re.compile('(?P<前>\\b(?:found|collected|got|picked|bought) (?P<a>\\d+) more (?P<c>[a-z]+) of (?P<X>[a-z]+)) and (?P<b>\\d+) (?:more )?(?P=c) of (?P<Y>[a-z]+)\\.')
 
 def _異類並列刪(q):
-    問 = re.split('(?<=[.!]) ', q)[-1]
+    問 = 題文正規.切句(q, '舊無問號一格')[-1]
 
     def _換(m):
         if m.group('X') == m.group('Y') or not re.search('\\b' + re.escape(m.group('c')) + ' of ' + re.escape(m.group('X')) + '\\b', 問) or re.search('\\b' + re.escape(m.group('Y')) + '\\b', 問):
@@ -282,7 +283,7 @@ def _上限句刪(q):
     m = _上限RE.search(q)
     if not m:
         return q
-    問 = re.split('(?<=[.!]) ', q)[-1]
+    問 = 題文正規.切句(q, '舊無問號一格')[-1]
     if not re.search('(?i)\\b(?:now|in all|altogether|total)\\b', 問) or re.search('(?i)\\b(?:more can|can|fit|need|needed|full|room)\\b', 問):
         return q
     return (q[:m.start()] + q[m.end():]).strip()
@@ -326,7 +327,7 @@ def _each分配(q):
 標記.update({'分數詞同義': ('通用', '數字詞正規（分數詞表統一；a fourth＝a quarter）'), '其餘前置': ('單句型', '整體與部分（of the remaining＝上一層剩下；同六任 其餘重述）'), '近義回指': ('單句型', '近義指涉（park／square 指同一組地點；應接代指段）'), '關係修飾': ('單句型', '關係子句修飾對象（that costs 修飾最近的名詞，不是 each 的那個）'), 'each分配': ('單句型', 'each 的作用域（作用到並列清單每一項＋群組每一人；接群組名合計）'), '活動泛化': ('單句型', '所求過濾的反面：問句沒限定活動＝同動詞的事件全算（played tag／played cards → played）')})
 
 def _活動泛化(q):
-    問 = re.split('(?<=[.!]) ', q)[-1]
+    問 = 題文正規.切句(q, '舊無問號一格')[-1]
     if not re.search('(?i)\\bhow many [a-z]+ did (?:he|she|they|[A-Z][a-z]+) play with\\b', 問):
         return q
     前 = q[:len(q) - len(問)]
@@ -370,7 +371,7 @@ def _所有格分數(q):
         k = Fraction(f) * int(m.group('N'))
         if not 是 or k.denominator != 1 or (not 0 < k < int(m.group('N'))):
             return m.group(0)
-        問 = re.split('(?<=[.!?])\\s+', q.strip())[-1]
+        問 = 題文正規.切句(q)[-1]
         頭 = f"{m.group('S')} has {m.group('N')} {m.group('X')}. "
         頭 = 頭 if re.search('\\b' + m.group('S') + '\\b', 問) and 頭.strip() not in q else ''
         return f"{頭}{m.group('S')} {m.group('v')} {m.group('R') or ''}{k.numerator} {m.group('X')}{m.group('尾') or ''}."
@@ -378,7 +379,7 @@ def _所有格分數(q):
 _整體人RE = re.compile('^(?P<S>(?!There\\b|The\\b|In\\b|At\\b|On\\b|A\\b|An\\b|If\\b|For\\b)[A-Z][a-z]+) (?:has|had|have|picked|collected|bought|made|ordered|baked|caught|received|got|owns|owned|put) ')
 
 def _子集分數(q):
-    句們 = re.split('(?<=[.?!])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     if len(句們) < 3 or not 句們[-1].lower().startswith('how many ') or (not 句們[-1].endswith('?')):
         return q
     for i in range(1, len(句們) - 1):
@@ -485,7 +486,7 @@ def _子集分數(q):
     if 新前 != 前句:
         try:
             import 英文讀解_六四 as _六四
-            x = _六四.率展開(re.split('(?<=[.?!])\\s+', 新))
+            x = _六四.率展開(題文正規.切句(新, '舊'))
             if x:
                 新 = ' '.join(x[0])
         except Exception:
@@ -577,7 +578,7 @@ def 均分(q):
     if not q or not 開('均分問句'):
         return None
     q = q.strip()
-    問句 = re.split('(?<=[.!?])\\s+', q)[-1]
+    問句 = 題文正規.切句(q, '舊')[-1]
     if not any((R.search(問句) for R in _均問們)):
         return None
     m供 = _供RE.search(q)
@@ -592,7 +593,7 @@ def 均分(q):
     if not n or n < 2:
         return None
     身 = re.sub('\\s+', ' ', 身).strip()
-    句們 = re.split('(?<=[.!?])\\s+', 身)
+    句們 = 題文正規.切句(身, '舊')
     問 = 句們[-1]
     九名 = []
     if 開('價格組成'):
@@ -600,7 +601,7 @@ def 均分(q):
             句們 = 句們[:-1] + [mi.group('c')[0].upper() + mi.group('c')[1:] + '.', 問]
         身2, 九名 = _總額正規(' '.join(句們[:-1]))
         if 九名:
-            句們 = [s for s in re.split('(?<=[.!?])\\s+(?=[A-Z])', 身2) if re.search('\\d', s)] + [問]
+            句們 = [s for s in 題文正規.切句(身2, '舊前瞻大寫') if re.search('\\d', s)] + [問]
     名 = re.findall('\\b(?!For\\b|If\\b|The\\b|This\\b|Each\\b|How\\b)([A-Z][a-z]+) (?:is|was|buys|bought)\\b', 身)
     總問 = f'How much did {名[0]} spend in total?' if m供 and 名 else 'How much did they pay in total?'
     總 = ' '.join(句們[:-1] + [總問])
@@ -631,7 +632,7 @@ def _詞幹(w):
 def _需求計價(q):
     原 = q
     q = re.sub('\\s{2,}', ' ', q.strip())
-    問 = re.split('(?<=[.!])\\s+', q.strip())[-1]
+    問 = 題文正規.切句(q.strip(), '舊無問號')[-1]
     if not re.match('(?i)how much (?:will|does|did|would) (?:he|she|they|[a-z]+) charge\\b[^?]*\\?$', 問):
         return 原
     服們 = list(_服務RE.finditer(q))
@@ -663,7 +664,7 @@ def _需求計價(q):
     return (頭 + ' ' if 頭 else '') + ' '.join(句) + ' ' + 問
 
 def _背景句刪(q):
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     if len(句們) < 3 or not 句們[0].startswith('Being ') or ',' not in 句們[0]:
         return q
     數們 = re.findall('\\b\\d+(?:\\.\\d+)? ([a-z]+)', 句們[0])

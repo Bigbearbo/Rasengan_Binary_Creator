@@ -7,9 +7,10 @@ import time
 from pathlib import Path
 import spacy
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-import 共用前處理 as _P
-SPLIT_RE = _P.SPLIT_RE
-sentences = _P.sentences
+import 題文正規
+
+def sentences(q):
+    return 題文正規.切句(q, '縮寫合併')
 WORDNUM = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19, 'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90, 'hundred': 100, 'thousand': 1000, 'dozen': 12, 'half': '1/2', 'twice': 2, 'double': 2, 'triple': 3, 'thrice': 3, 'quarter': '1/4', 'third': '1/3', 'zero': 0}
 TIME_UNITS = {'second', 'minute', 'hour', 'day', 'week', 'month', 'year', 'night', 'morning', 'evening'}
 MONEY_WORDS = {'dollar': 'usd', 'buck': 'usd', 'cent': 'cent', 'penny': 'cent'}

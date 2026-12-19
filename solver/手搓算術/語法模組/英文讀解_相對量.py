@@ -2,8 +2,8 @@
 import re
 from fractions import Fraction
 from 分層.詞形 import 單數 as _單
-from 句子成分 import 切句
 import 數詞 as _數詞表
+import 題文正規
 _分 = {'half': Fraction(1, 2), 'one half': Fraction(1, 2), 'a third': Fraction(1, 3), 'one third': Fraction(1, 3), 'two thirds': Fraction(2, 3), 'a quarter': Fraction(1, 4), 'one quarter': Fraction(1, 4), 'a fourth': Fraction(1, 4), 'one fourth': Fraction(1, 4), 'three quarters': Fraction(3, 4)}
 _分RE = '(?:' + '|'.join(sorted(_分, key=len, reverse=True)) + '|\\d+/\\d+|\\d+(?:\\.\\d+)?%)'
 _出 = 'give|eat|lose|sell|use|remove|drain|donate|mail|spend|let|take|pour|move|transfer|send|hand|pass|put|place|throw'
@@ -42,7 +42,7 @@ def 落地(題):
 def _落地(題):
     報 = []
     t = 時序(題)
-    句們 = 切句(t.strip())
+    句們 = 題文正規.切句(t.strip(), '舊')
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return (題, [])
     帳, 物, 新 = ({}, [None, None, set()], [])

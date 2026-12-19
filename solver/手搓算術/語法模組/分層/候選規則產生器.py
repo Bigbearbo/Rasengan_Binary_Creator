@@ -16,6 +16,7 @@ MOD = HERE.parent
 for _p in (HERE, MOD, MOD / '工具', MOD / '英文階梯'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 出夾 = HERE / '候選規則'
 工作夾 = 出夾 / '_工作'
 團隊 = Path('__internal__/團隊系統')
@@ -67,7 +68,7 @@ def 版():
         return '?'
 
 def 切句(q):
-    return [s for s in re.split('(?<=[.?!])\\s+', q.strip()) if s.strip()]
+    return [s for s in 題文正規.切句(q) if s.strip()]
 
 def 剖(句們):
     快 = _快.setdefault('剖', {})

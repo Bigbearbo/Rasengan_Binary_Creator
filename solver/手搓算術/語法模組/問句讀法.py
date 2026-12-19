@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import 題文正規
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _檔 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '英文階梯', '概念表_分', '問句殼.jsonl')
@@ -244,7 +245,7 @@ def _平均(g, 見, 讀):
     人們 = sorted({p for p, o in 見 if o == 物})
     if len(人們) < 2 or (isinstance(g['群數'], int) and g['群數'] != len(人們)):
         return ('拒', f"【關係讀錯】平均的人數對不上：問句 {g['群數']}，簿上 {人們}")
-    本文 = re.split('(?<=[.!?])\\s+(?=[^.!?]*\\?\\s*$)', 讀.原文 or '')[0]
+    本文 = 題文正規.切句(讀.原文 or '', '舊問句前')[0]
     if not g['動'] or not all((re.search('\\b' + re.escape(w) + '\\b', 本文) for w in g['動'])):
         return ('拒', f"【關係讀錯】平均問的動詞 {g['動']} 題身沒用過")
     簿 = 讀.簿

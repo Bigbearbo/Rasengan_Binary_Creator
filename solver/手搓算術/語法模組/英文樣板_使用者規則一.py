@@ -104,6 +104,7 @@ def _分(s):
 import 拆解前處理 as _拆層
 import 規則語言 as _規
 import 數詞 as _數詞表
+import 題文正規
 _正 = _拆層.正
 _拆 = _拆層.題拆
 
@@ -4635,7 +4636,7 @@ def _拆五(q):
     p = _拆(q)
     if p:
         return p
-    s = [x.strip() for x in _句成.切句(_正(q), '舊前瞻錢數') if x.strip()]
+    s = [x.strip() for x in 題文正規.切句(_正(q), '舊前瞻錢數') if x.strip()]
     if len(s) < 2 or any(('?' in x for x in s)):
         return None
     if re.match('(?:[Cc]alculate|[Ff]ind|[Dd]etermine|[Cc]ompute|[Ww]ork out)\\b', s[-1]) or (s[-1].startswith('If ') and re.search(', (?:calculate|find|determine|compute|work out)\\b', s[-1])):
@@ -5571,7 +5572,7 @@ def 前後差(q):
         後[誰] = _值(m.group(2))
     if not 後 or len(_數們(t)) != len(前) + len(後):
         return None
-    問 = _句成.切句(t, '舊無驚嘆')[-1]
+    問 = 題文正規.切句(t, '舊無驚嘆')[-1]
     k = re.fullmatch(f'How much (?:money )?did ({_名}|he|she) (?:make|earn|get)(?: [a-z]+ [a-z]+)? ?\\?', 問)
     if k:
         誰 = k.group(1) if k.group(1) in 前 else next(iter(前)) if len(前) == 1 else None
@@ -7293,7 +7294,7 @@ def 錢帳(q):
     if not _八開():
         return None
     t = _八正(q)
-    句 = [x.strip() for x in _句成.切句(t) if x.strip()]
+    句 = [x.strip() for x in 題文正規.切句(t, '舊') if x.strip()]
     if len(句) < 2 or not 句[-1].endswith('?') or any(('?' in x for x in 句[:-1])):
         return None
     問 = 句[-1]
@@ -7641,7 +7642,7 @@ def _四七原形(w):
 
 def _四七序綁(q):
     t = _正(q)
-    句 = [x.strip() for x in _句成.切句(t) if x.strip()]
+    句 = [x.strip() for x in 題文正規.切句(t, '舊') if x.strip()]
     問 = 句[-1]
     陳 = ' '.join(句[:-1])
     mi = re.match('(?:[Ii]f|[Ww]hen) ([^?]*?), ((?:[Hh]ow|[Ww]hat)\\b.*\\?)$', 問)
@@ -7692,7 +7693,7 @@ def _序部分本(q):
     if not _八開():
         return None
     t = _正(q)
-    句 = [x.strip() for x in _句成.切句(t) if x.strip()]
+    句 = [x.strip() for x in 題文正規.切句(t, '舊') if x.strip()]
     if len(句) < 2 or not 句[-1].endswith('?'):
         return None
     問 = 句[-1].lower()
@@ -7845,7 +7846,7 @@ def 分組帳(q):
     if not _八開():
         return None
     t = re.sub('(\\d),(\\d{3})', '\\1\\2', _正(q))
-    句 = [x.strip() for x in _句成.切句(t) if x.strip()]
+    句 = [x.strip() for x in 題文正規.切句(t, '舊') if x.strip()]
     if len(句) < 2 or not 句[-1].endswith('?'):
         return None
     問 = 句[-1].lower()
@@ -7963,7 +7964,7 @@ def 需求帳(q):
     if not _八開():
         return None
     t = _正(q)
-    句 = [x.strip() for x in _句成.切句(t) if x.strip()]
+    句 = [x.strip() for x in 題文正規.切句(t, '舊') if x.strip()]
     if len(句) < 2 or not 句[-1].endswith('?'):
         return None
     問 = 句[-1].lower()
@@ -8035,7 +8036,7 @@ def 兩類差(q):
     if not _八開():
         return None
     t = _正(q).lower()
-    句 = [x.strip().rstrip('.') for x in _句成.切句(t) if x.strip()]
+    句 = [x.strip().rstrip('.') for x in 題文正規.切句(t, '舊') if x.strip()]
     if len(句) < 2 or not 句[-1].endswith('?'):
         return None
     問 = 句[-1]
@@ -8082,7 +8083,7 @@ def 部分扣除(q):
         return None
     t = _正(q)
     t = re.sub('\\s+([,.?])', '\\1', t)
-    句 = [x.strip() for x in _句成.切句(t) if x.strip()]
+    句 = [x.strip() for x in 題文正規.切句(t, '舊') if x.strip()]
     if len(句) < 2 or not 句[-1].endswith('?') or any(('?' in x for x in 句[:-1])):
         return None
     問 = 句[-1]
@@ -8216,7 +8217,7 @@ def 純合計(q):
         return None
     t = _正(q)
     t = re.sub('\\s+([,.?])', '\\1', t)
-    句 = [x.strip() for x in _句成.切句(t) if x.strip()]
+    句 = [x.strip() for x in 題文正規.切句(t, '舊') if x.strip()]
     if len(句) < 2 or not 句[-1].endswith('?') or any(('?' in x for x in 句[:-1])):
         return None
     問 = 句[-1]
@@ -8369,7 +8370,7 @@ def 補整除(q):
     t = _九數正(_正(q))
     t = re.sub('(?<=\\d),(?=\\d{3}\\b)', '', t)
     t = re.sub('\\s+([,.?])', '\\1', t)
-    句 = [x.strip() for x in _句成.切句(t) if x.strip()]
+    句 = [x.strip() for x in 題文正規.切句(t, '舊') if x.strip()]
     if len(句) < 2 and (not re.match('(?:If|When) [^?]*, (?:at least )?how many', 句[-1] if 句 else '', re.I)):
         return None
     if not 句 or not 句[-1].endswith('?') or any(('?' in x for x in 句[:-1])):
@@ -8481,7 +8482,7 @@ def 單帳增減(q):
     t = _九數正(_數詞轉(_正(q)))
     t = re.sub('(?<=\\d),(?=\\d{3}\\b)', '', t)
     t = re.sub('\\s+([,.?])', '\\1', t).replace('’', "'")
-    句 = [x.strip() for x in _句成.切句(t) if x.strip()]
+    句 = [x.strip() for x in 題文正規.切句(t, '舊') if x.strip()]
     if len(句) < 1 or not 句[-1].endswith('?') or any(('?' in x for x in 句[:-1])):
         return None
     問 = 句[-1]
@@ -8812,7 +8813,7 @@ def 單帳反推(q):
         t = t[:m.start()] + m.group(1) + t[m.end():]
     t = re.sub('\\$ ?(\\d+)(?:\\.00)?\\b', '\\1 dollars', t)
     t = re.sub('\\s+([,.?])', '\\1', t)
-    句 = [x.strip() for x in _句成.切句(t) if x.strip()]
+    句 = [x.strip() for x in 題文正規.切句(t, '舊') if x.strip()]
     if len(句) < 2 or not 句[-1].endswith('?') or any(('?' in x for x in 句[:-1])):
         return None
     if re.search('\\$|\\d\\.\\d', t):
@@ -10411,7 +10412,7 @@ def 十四說法正規(q):
         t2 = re.sub('\\bWhat are the earnings after the fee\\?', f"What are {next(iter(名))}'s earnings after the fee?", t2)
     t2 = re.sub(',? and then asks (?:for )?their combined age in (\\d+) years\\. What is the sum of their ages at that time\\?', '. What is their combined age in \\1 years?', t2)
     t2 = re.sub('\\breceives a (\\d+) percent discount\\b', 'gets a \\1 percent discount', t2)
-    if not re.search('\\bdozens?\\b', _句成.切句(t2, '舊無問號')[-1]):
+    if not re.search('\\bdozens?\\b', 題文正規.切句(t2, '舊無問號')[-1]):
         t2 = re.sub('\\b(\\d+) dozen (?=[a-z])', lambda m: f'{int(m.group(1)) * 12} ', t2)
     t2 = re.sub('\\bthe total amount (?:[A-Z][a-z]+ )?paid for (?:both|all) (?:the )?items\\?', 'the total amount paid?', t2)
     if t2 == t:

@@ -7,6 +7,9 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+if str(HERE.parent) not in sys.path:
+    sys.path.append(str(HERE.parent))
+import 題文正規
 import 外池
 
 def _可看題():
@@ -60,7 +63,7 @@ _結構詞 = {'than', 'times', 'twice', 'half', 'double', 'triple', 'each', 'eve
 def 族名(r, 理, q=''):
     m = re.search('讀不出（[^）]*）[^：]*：(.+)$', 理) or re.search('一句讀不出：.*?：(.+)$', 理)
     問 = '問句' in 理 and (not m)
-    句 = m.group(1) if m else re.split('(?<=[.!])\\s+', q.strip())[-1] if 問 else ''
+    句 = m.group(1) if m else 題文正規.切句(q.strip(), '舊無問號')[-1] if 問 else ''
     骨, 動 = ([], None)
     import 英文讀解 as ER
     for i, t in enumerate(re.findall('\\$|%|\\d+(?:[./]\\d+)?|[A-Za-z]+', 句)):

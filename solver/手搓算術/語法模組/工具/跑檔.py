@@ -3,6 +3,11 @@ import collections
 import json
 import os
 import re
+from pathlib import Path as _語法模組路
+import sys as _語法模組sys
+if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
+    _語法模組sys.path.append(str(_語法模組路(__file__).resolve().parents[1]))
+import 題文正規
 import sys
 from fractions import Fraction
 MOD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -118,7 +123,7 @@ def main(a):
             拒因計[re.split('[：:（(，,；;\\n]', 因.strip())[0][:24] or '（沒寫拒因）'] += 1
         if 判 == '錯':
             錯例.append((t['號'], t['文'][:120], 答, t['標']))
-        句數 = max(1, len([s for s in re.split('(?<=[.?!])\\s+', t['文'].strip()) if s]))
+        句數 = max(1, len([s for s in 題文正規.切句(t['文']) if s]))
         m句 = re.search('第\\s*(\\d+)\\s*句讀不出', 因)
         讀到 = 句數 if 欄 in ('主', '通報') else int(m句.group(1)) - 1 if m句 else None
         出.append({'號': t['號'], '類': t['類'], '判': 判, '答': None if 答 is None else str(答), '標': t['標'], '欄': 欄, '拒因': 因[:160] + ''.join(('；' + x for x in re.findall('思考迴圈·[^；]{0,100}', 因[160:]))), '句數': 句數, '讀到句': 讀到, '路': 路, '標註': [[k['句'], k['子'], k['概念們']] for k in (r.get('概念標註') or {}).get('子句們', [])], '主路': r.get('路'), '各路': {名: {'判': v.get('判'), '答': None if v.get('答') is None else str(v.get('答')), '通報答': None if v.get('通報答') is None else str(v.get('通報答')), '拒因': str(v.get('拒因') or '')[:80]} for 名, v in (r.get('各路') or {}).items() if isinstance(v, dict)}, '指紋': __import__('hashlib').sha1(f"{t['文']}\x00{t['標']}".encode('utf-8')).hexdigest()[:12]})

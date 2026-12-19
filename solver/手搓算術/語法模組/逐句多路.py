@@ -12,6 +12,7 @@ for p in (HERE, HERE / '資訊句', HERE / '句法讀題', HERE / '資訊句' / 
     if str(p) not in sys.path:
         sys.path.append(str(p))
 import 共用前處理 as P
+import 題文正規
 _S = {}
 新關係開 = True
 
@@ -376,7 +377,7 @@ def 讀0(q, 路=('卡', '構式', 'W109'), *, 英文補讀=0):
         return r
     r2 = _讀(q2, 路)
     info = {'改寫': q2, '記錄': [x[0] for x in lg]}
-    if r2['status'] == 'ok' and (g := 群體所求守門(P.sentences(q2)[-1], r2.get('lines') or [])):
+    if r2['status'] == 'ok' and (g := 群體所求守門(題文正規.切句(q2, '縮寫合併')[-1], r2.get('lines') or [])):
         r2 = {**r2, 'status': 'refused', 'value': None, '拒因': g}
     if r2['status'] == 'ok':
         return {**r2, '說法正規化': info}
@@ -434,7 +435,7 @@ def 期範圍守門(qs, lines):
 def _讀(q, 路=('卡', '構式', 'W109'), *, 英文補讀=0, 求解=True):
     K, R = _K()
     A = K.A
-    sents = P.sentences(q)
+    sents = 題文正規.切句(q, '縮寫合併')
     qn_o = next((k for k in range(len(sents), 0, -1) if K.is_q(sents[k - 1])), len(sents))
     atoms, owner = ([], [])
     for n, s in enumerate(sents, 1):

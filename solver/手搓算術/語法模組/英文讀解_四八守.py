@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 
 def 題型只通報():
@@ -53,9 +52,10 @@ def _事件階段窄(q, r=None):
     return None
 
 def _句(q):
-    return [s.strip() for s in _句成.切句(q.strip()) if s.strip()]
+    return [s.strip() for s in 題文正規.切句(q.strip(), '舊') if s.strip()]
 from fractions import Fraction as _F
 import 數詞 as _數詞表
+import 題文正規
 _倍詞 = (('\\b(?:half|halved|halving)\\b', '分', 2), ('\\b(?:twice|double[sd]?|doubling)\\b(?![- ]decker)(?! the (?:work|effort|shifts?|duty|trouble)\\b)', '倍', 2), ('\\b(?:triple[sd]?|tripling|thrice)\\b', '倍', 3), ('\\b(?:quadruple[sd]?|quadrupling)\\b', '倍', 4), ('\\b(?:a|one)[ -]third\\b|\\bthirds\\b', '分', 3), ('\\b(?:a|one)[ -]fourth\\b|\\bfourths\\b|\\b(?:a|one) quarter of\\b', '分', 4), ('\\b(?:a|one)[ -]fifth\\b|\\bfifths\\b', '分', 5), ('\\bbuy one,? get one\\b', '分', 2))
 _幣 = (('\\bnickels?\\b', 5), ('\\bdimes?\\b', 10), ('\\bquarters\\b', 25))
 _數詞 = {**_數詞表.一到(12), 'fifteen': 15, 'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'hundred': 100, 'dozen': 12}

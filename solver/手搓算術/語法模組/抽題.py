@@ -4,6 +4,7 @@ import json
 import os
 import random
 import re
+import 題文正規
 import sys
 import time
 from pathlib import Path
@@ -186,7 +187,7 @@ class 相似檢查:
         return self.最大(text) >= 相似門檻
 
 def _切句(q):
-    return re.split('(?<=[.?!])\\s+', q.strip())
+    return 題文正規.切句(q)
 
 def _來源題(來源):
     if 來源 == 'gsm8k_train':

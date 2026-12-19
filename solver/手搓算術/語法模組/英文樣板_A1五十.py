@@ -248,6 +248,7 @@ def 堆疊取整(q):
     v = math.ceil(Fraction(m1.group(1)) / 每)
     return _ok(Fraction(v), [f'每{m2.group(1)} {每}', f'⌈{m1.group(1)}÷{每}⌉＝{v}'])
 import 規則語言 as _R
+import 題文正規
 _頻 = _R.值('週期·次數·字', '次')
 
 def 一瓶多次花費(q):
@@ -849,7 +850,7 @@ def 背景相加(q):
             return None
         mk = re.search('\\b([A-Z][a-z]+) and (?:his|her|their) (?:brother|sister|friend|mother|father|mom|dad|cousin|son|daughter|wife|husband|family|parents|friends)\\b', q)
         if mk:
-            數句名 = {w for s in _句成.切句(q) if re.search('\\d', s) for w in re.findall('\\b[A-Z][a-z]+\\b', s)}
+            數句名 = {w for s in 題文正規.切句(q, '舊') if re.search('\\d', s) for w in re.findall('\\b[A-Z][a-z]+\\b', s)}
             數句名 -= {'The', 'A', 'An', 'If', 'How', 'After', 'When', 'Then', 'There', 'He', 'She', 'They', 'It', 'On', 'In', 'At', 'During'}
             if 數句名 - {mk.group(1)}:
                 return None

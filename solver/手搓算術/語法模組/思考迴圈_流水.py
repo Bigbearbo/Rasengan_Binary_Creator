@@ -2,6 +2,7 @@
 from __future__ import annotations
 import os
 import re
+import 題文正規
 from fractions import Fraction as F
 import 引擎請求開關
 import 所求
@@ -336,7 +337,7 @@ def _加權分鐘(長, 時):
 def 時段加權平均(q):
     if not _開('思考迴圈_時段加權平均') or 引擎請求開關.指定('降解重跑_中'):
         return None
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     if len(句們) not in (2, 3):
         return None
     m = _加權問.fullmatch(句們[-1])
@@ -651,7 +652,7 @@ def _讀數時長列(群句, 本, 問):
 def 讀數平均(q):
     if not _開('思考迴圈_讀數平均') or 引擎請求開關.指定('降解重跑_中'):
         return None
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     收 = None
     if len(句們) == 2 and (目 := _讀數列問.fullmatch(句們[-1])):
         收 = _讀數定點列(句們[0].removesuffix('.'), _值(目['數']))

@@ -12,6 +12,7 @@ MOD = HERE.parent
 for _p in (MOD, MOD / '英文階梯', HERE, MOD / '資訊句'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 import A1八七_量 as 量87
 import 事件句正規_量 as 量6
 開關們 = ['英文讀解_事件時點', '英文讀解_分別投影', '英文讀解_單份指涉', '英文讀解_均分範圍', '讀英文十六倒裝場', '讀英文十六部分of總', '讀英文十六問句件數']
@@ -42,7 +43,7 @@ def 觸發(q):
         _設(False)
         if _試(D.場存正規, q) != a:
             中.append('倒裝場')
-    問 = re.split('(?<=[.!])\\s+', q.strip())[-1]
+    問 = 題文正規.切句(q.strip(), '舊無問號')[-1]
     if re.search('(?<![\\w.$])\\d+(?:\\.\\d+)? [a-z]+', 問):
         _設(True)
         a = _試(F.算, q)

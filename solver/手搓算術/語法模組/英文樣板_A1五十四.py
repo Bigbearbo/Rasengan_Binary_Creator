@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
 import 英文樣板_A1四十九 as C
 import 英文樣板_A1五十一 as E
 import 英文樣板_A1五十二 as F
 import 英文樣板_A1五十三 as G
+import 題文正規
 _我 = 'A1線第六十三任'
 _ok = C._ok
 _數RX = F._數RX
@@ -19,7 +19,7 @@ def _數們(t):
     return [(m.start(), m.end(), Fraction(m.group(0))) for m in re.finditer(_數RX, t)]
 
 def _句們(t):
-    return [s for s in _句成.切句(t.strip(), '舊前瞻大寫零九') if s]
+    return [s for s in 題文正規.切句(t.strip(), '舊前瞻大寫零九') if s]
 _錢 = '(?i)\\$|\\b(?:dollars?|cents?|costs?|price|paid|pays?|spent|spends?|money)\\b|%|\\bpercent\\b'
 _倍 = '(?i)\\b(?:times|twice|double\\w*|triple\\w*|thrice|half|halves|quarter|than|fraction|ratio|average)\\b|\\d/\\d'
 _OF = '(?: of (?:them|these|those|this|the [a-z]+(?: [a-z]+)?))?'
@@ -383,7 +383,7 @@ def 比例對應(q):
     if len(數) != 1:
         return None
     pos = 數[0][0]
-    所在 = [s for s in re.split('(?<=[.?!,])\\s+', 外) if re.search(_數RX, s)]
+    所在 = [s for s in 題文正規.切句(外, '舊含逗號') if re.search(_數RX, s)]
     if len(所在) != 1:
         return None
     鍵已 = _鍵(所在[0])

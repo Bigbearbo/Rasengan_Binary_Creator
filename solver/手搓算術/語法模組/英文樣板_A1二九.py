@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 import math
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
 import 數詞 as _數詞表
+import 題文正規
 _NUM = '\\d[\\d,]*(?:\\.\\d+)?'
 
 def _開(x):
@@ -99,7 +99,7 @@ def 代數(q):
     t = q.strip()
     if not re.search('(?i)\\bnumbers?\\b', t):
         return None
-    句們 = [x.strip() for x in _句成.切句(t) if x.strip()]
+    句們 = [x.strip() for x in 題文正規.切句(t, '舊') if x.strip()]
     if len(句們) == 2 and re.fullmatch('(?i)(?:find|what is|what was|calculate) (?:the )?(?:number|unknown number)(?: in my mind)?\\s*[.?]|(?i:what number do you think .*)|(?i:find the (?:unknown )?number in my mind\\.)', 句們[1]) or (len(句們) == 2 and re.fullmatch('(?i)(?:find|what is) the (?:unknown |mystery |certain )?number\\s*[.?]', 句們[1])):
         答 = _代數句(句們[0])
         if 答 is not None:
@@ -443,7 +443,7 @@ def 幾何兩步(q):
         return None
     t = re.sub('\\s+', ' ', q.strip())
     t = re.sub('\\b(Mrs|Mr|Ms|Dr)\\. ', '\\1 ', t)
-    句們 = [s.strip() for s in _句成.切句(t) if s.strip()]
+    句們 = [s.strip() for s in 題文正規.切句(t, '舊') if s.strip()]
     if len(句們) < 2 or (not 句們[-1].endswith('?') and (not re.match('(?i)find\\b', 句們[-1]))):
         return None
     問句 = 句們[-1]

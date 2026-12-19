@@ -15,6 +15,7 @@ def 開():
         v = None
     return str(os.environ.get('英文讀解_省略補物', '1') if v is None else v) not in ('0', 'False', 'false')
 from 查詢帳_入口 import 記帳 as _記帳
+import 題文正規
 
 @_記帳('省略還原主線._詞根')
 def _詞根(w):
@@ -261,8 +262,7 @@ def 補物(句, 上文物=None, _跨句=None, 帶修飾=None):
     return (新, 末物 if 末物 is not None else 上文物, 記)
 
 def 還原題(q):
-    import 句子成分 as _句成
-    句們 = [s.strip() for s in _句成.切句(q.strip()) if s.strip()]
+    句們 = [s.strip() for s in 題文正規.切句(q.strip(), '舊') if s.strip()]
     句們, 行 = 補源(句們)
     出, 上 = ([], None)
     for k, s in enumerate(句們):

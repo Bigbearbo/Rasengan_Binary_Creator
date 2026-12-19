@@ -2,6 +2,7 @@
 from __future__ import annotations
 import copy
 import re
+import 題文正規
 from fractions import Fraction as F
 
 def _載表():
@@ -442,7 +443,7 @@ def 讀句(讀者, 句號: int, 句: str) -> str | None:
 def _佔用原句(讀者, 佔名: str) -> str:
     值 = 讀者.簿.量名.get(佔名)
     原 = getattr(讀者, '原文', '') or ''
-    身 = [s for s in re.split('(?<=[.!?])\\s+', 原.strip()) if s and (not s.endswith('?'))]
+    身 = [s for s in 題文正規.切句(原) if s and (not s.endswith('?'))]
     if 值 is None:
         return ' '.join(身).lower()
     數 = str(值.numerator) if getattr(值, 'denominator', 1) == 1 else str(float(值))

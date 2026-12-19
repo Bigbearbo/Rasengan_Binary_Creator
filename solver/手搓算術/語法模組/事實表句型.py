@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 import 規則語言 as _R
-from 句子成分 import 切句
+import 題文正規
 _單位 = '(?P<u>minutes?|hours?|seconds?|days?|weeks?|pages?|miles?|feet|foot|inches?|meters?|yards?|kilometers?)'
 _倍字 = _R.值('運算·倍·字', '倍')
 _數詞 = {'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10}
@@ -13,7 +13,7 @@ def _單(w):
     return {'feet': 'foot', 'inches': 'inch'}.get(w, w[:-1] if w.endswith('s') else w)
 
 def 讀表(q):
-    句們 = [re.sub('\\s+', ' ', s).strip() for s in 切句(q, 模式='句號') if s.strip()]
+    句們 = [re.sub('\\s+', ' ', s).strip() for s in 題文正規.切句(q, 模式='句號') if s.strip()]
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return None
     陳, 問 = (' '.join(句們[:-1]), 句們[-1])
@@ -136,7 +136,7 @@ def _單數(w):
     return _單(w)
 
 def 讀種類表(q):
-    句們 = [re.sub('\\s+', ' ', s).strip() for s in 切句(q, 模式='句號') if s.strip()]
+    句們 = [re.sub('\\s+', ' ', s).strip() for s in 題文正規.切句(q, 模式='句號') if s.strip()]
     if len(句們) not in (2, 3) or not 句們[-1].endswith('?'):
         return None
     m = _誤.fullmatch(句們[0].rstrip('.'))
@@ -227,7 +227,7 @@ def _同字集(片):
     return {_單數(w)[:5] for w in re.findall('[a-z]+', 片.lower()) if w not in ('and', 'the', 'from', 'for', 'by')}
 
 def 讀同工表(q):
-    句們 = [re.sub('\\s+', ' ', s).strip() for s in 切句(q, 模式='句號') if s.strip()]
+    句們 = [re.sub('\\s+', ' ', s).strip() for s in 題文正規.切句(q, 模式='句號') if s.strip()]
     if len(句們) < 3 or not 句們[-1].endswith('?'):
         return None
     mt = _同總.fullmatch(句們[0].rstrip('.'))

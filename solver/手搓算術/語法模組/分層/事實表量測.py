@@ -750,6 +750,12 @@ def 做全尺(類, 版, 基準帳, 出, 標籤, 受影響題=(), 樹讀者='全�
             st['最後全尺通過版'], st['通過帳'], st['通過時間'] = (版, str(出), time.strftime('%m-%d %H:%M'))
             st['通過各尺'] = _各尺簡(報)
             st['最後量過版'] = 版
+            try:
+                sys.path.insert(0, '__internal__/團隊系統')
+                import 版本表
+                版本表.標(版, '全尺')
+            except Exception:
+                pass
             st.get('未過', {}).pop(版, None)
             存狀態(st)
     寫回條(回)

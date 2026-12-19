@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
 import 規則語言 as _R
@@ -68,12 +67,13 @@ def _K(s):
 def _K數(s):
     return len(_數(s))
 from 英文樣板_A1三十一 import _單數
+import 題文正規
 
 def _同(a, b):
     return _單數(a) == _單數(b)
 
 def _句(s):
-    return [x.strip() for x in _句成.切句(s, '舊稱謂前瞻錢數括號') if x.strip()]
+    return [x.strip() for x in 題文正規.切句(s, '舊稱謂前瞻錢數括號') if x.strip()]
 
 def 單位換算(q):
     if not _開('單位換算'):

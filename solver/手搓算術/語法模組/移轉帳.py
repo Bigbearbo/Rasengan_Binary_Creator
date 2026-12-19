@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import 題文正規
 from fractions import Fraction
 import 字組 as _字
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -256,7 +257,7 @@ def _子句們(句):
 
 def 事實表(q):
     t = re.sub('\\s+', ' ', q.strip())
-    句 = re.split('(?<=[.?!])\\s+', t)
+    句 = 題文正規.切句(t, '舊')
     if len(句) < 2 or not 句[-1].endswith('?'):
         return None
     if not re.search('\\b(?:to|from)\\b', ' '.join(句[:-1])) and (not any((_方向(w) == '給' for w in re.findall('[a-z]+', ' '.join(句[:-1]))))):

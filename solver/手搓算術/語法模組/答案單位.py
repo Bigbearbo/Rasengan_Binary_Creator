@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 from fractions import Fraction
 _錢名 = {'dollar', 'money', 'cash', 'cost', 'price', 'bill', 'salary', 'earnings', 'earning', 'pay', 'payment', 'expense', 'income', 'profit', 'revenue', 'budget', 'fee', 'wage', 'worth', 'savings', 'rent', 'fare', 'tip', 'charge', 'sales', 'debt', 'allowance', 'spending', 'buck', 'change', 'value', 'amount of money', 'total cost', 'loss', 'discount', 'tax', 'interest', 'commission', 'bonus', 'refund', 'deposit'}
 _錢動 = '(?:cost|costs|spend|spent|spends|pay|pays|paid|earn|earns|earned|make|makes|made|save|saves|saved|charge|charges|charged|owe|owes|owed|receive|receives|received|get paid|lose|loses|lost|collect|collects|collected|raise|raises|raised|donate|donates|donated|profit|need to pay|have left|left|remain|give|gives|gave|sell|sells|sold|budget|invest|invests|invested|tip|tips|tipped|be worth|worth)'
@@ -50,11 +51,7 @@ def _複(w):
     return w + 's'
 
 def _問句(題):
-    try:
-        from 共用前處理 import sentences
-        句們 = sentences(題)
-    except Exception:
-        句們 = re.split('(?<=[.?!])\\s+', 題.strip())
+    句們 = 題文正規.切句(題, '縮寫合併')
     問 = [s for s in 句們 if '?' in s]
     if 問:
         return 問[-1]

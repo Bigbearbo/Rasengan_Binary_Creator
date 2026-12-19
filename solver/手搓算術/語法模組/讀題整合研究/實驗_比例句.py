@@ -61,7 +61,7 @@ def main():
     import 考v2_程式讀題 as K
     import 逐句多路 as M
     import 比例句 as RB
-    import 共用前處理 as P
+    import 題文正規
     t0 = time.time()
     res = {'作者': 'Claude子代理-英文入口比例句', '鎖版': 鎖, '日期': time.strftime('%Y-%m-%d %H:%M')}
 
@@ -95,7 +95,7 @@ def main():
     for d in 取題.開發題(標答=True):
         B['開發題'] += 1
         q = d.get('題目') or ''
-        if not q or not any((RB.讀(s) for s in P.sentences(q))):
+        if not q or not any((RB.讀(s) for s in 題文正規.切句(q, '縮寫合併'))):
             continue
         B['比例句認得'] += 1
         z = 兩臂(q)
@@ -117,7 +117,7 @@ def main():
         C.append({'種': '變形', '題': q, '標': g, '關': judge(z[False], g), '開': judge(z[True], g), '值': z[True].get('value'), 'lines': z[True].get('lines')})
     for q, g, 要 in 反例:
         z = 兩臂(q)
-        認 = [s for s in P.sentences(q) if RB.讀(s)]
+        認 = [s for s in 題文正規.切句(q, '縮寫合併') if RB.讀(s)]
         jj = judge(z[True], g)
         ok = {'不認': not 認 and jj != '錯', '不錯': jj != '錯', '拒': jj == '拒'}[要]
         C.append({'種': '反例', '題': q, '要求': 要, '比例句認出': 認, '關': judge(z[False], g), '開': jj, '值': z[True].get('value'), '過': ok})

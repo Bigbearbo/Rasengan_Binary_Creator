@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
 import 英文樣板_A1四十九 as C
 import 英文樣板_A1五十一 as E
 import 英文樣板_A1五十二 as F
+import 題文正規
 _我 = 'A1線第六十二任'
 _ok = C._ok
 _N = E._N
@@ -69,7 +69,7 @@ def _剝背景(句們):
 
 def _改寫(q):
     t = E._正(q)
-    句 = _句成.切句(t)
+    句 = 題文正規.切句(t, '舊')
     句 = [_補物(s) for s in _剝背景(句)]
     t2 = ' '.join(句)
     t2 = re.sub('(?i)\\bhow many ([a-z ]+?) would there be\\b', 'how many \\1 are there', t2)
@@ -92,10 +92,10 @@ def 省略補述(q):
     t2 = _改寫(q)
     if t2 == E._正(q):
         return None
-    for s in _句成.切句(t2):
+    for s in 題文正規.切句(t2, '舊'):
         mk = re.search('\\b([A-Z][a-z]+) and (?:his|her|their) (?:brother|sister|friend|mother|father|mom|dad|cousin|son|daughter|wife|husband|family|parents|friends)\\b', s)
         if mk and (not re.search('\\d', s)):
-            數名 = {w for x in _句成.切句(t2) if re.search('\\d', x) for w in re.findall('\\b[A-Z][a-z]+\\b', x)} - E._非名60
+            數名 = {w for x in 題文正規.切句(t2, '舊') if re.search('\\d', x) for w in re.findall('\\b[A-Z][a-z]+\\b', x)} - E._非名60
             if 數名 - {mk.group(1)}:
                 return None
     for 名, f in F.說法們:

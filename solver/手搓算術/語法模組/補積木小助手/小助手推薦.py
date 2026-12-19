@@ -7,6 +7,7 @@ from pathlib import Path
 這裡 = Path(__file__).resolve().parent
 MOD = 這裡.parent
 sys.path.insert(0, str(MOD))
+import 題文正規
 import 取題
 import 能力階梯 as LA
 import 螺旋宣告 as D
@@ -118,7 +119,7 @@ _群字 = re.compile('\\b(?:the|all|those|these)\\s+(?:two|three|four|five|six|s
 
 def 問句(題):
     t = str(取題.取(題).get('題目') or '')
-    句們 = [s.strip() for s in re.split('(?<=[.!?])\\s+', t) if s.strip()]
+    句們 = [s.strip() for s in 題文正規.切句(t, '舊') if s.strip()]
     問 = [s for s in 句們 if s.endswith('?')]
     return (問[-1] if 問 else 句們[-1] if 句們 else '').lower()
 

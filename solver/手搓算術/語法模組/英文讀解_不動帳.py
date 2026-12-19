@@ -2,6 +2,7 @@
 import os
 import re
 import 規則語言 as _R
+import 題文正規
 
 def 開():
     return __import__('引擎請求開關').取('讀英文四十不動帳') in (None, True, 1, '1', 'true')
@@ -73,9 +74,8 @@ def _留積木(原, 新):
         return 新
     try:
         import 關係網 as _網
-        from 句子成分 import 切句
         _網.未實現記(None)
-        拿 = [s for s in 切句(原.strip()) if s and s not in 新]
+        拿 = [s for s in 題文正規.切句(原.strip(), '舊') if s and s not in 新]
         if not 拿:
             return 新
         for s in 拿:
@@ -87,8 +87,7 @@ def _留積木(原, 新):
 def _未落地(題):
     if not 未開():
         return (題, [])
-    from 句子成分 import 切句
-    句們 = 切句(題.strip())
+    句們 = 題文正規.切句(題.strip(), '舊')
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return (題, [])
     問 = 句們[-1]
@@ -105,8 +104,7 @@ def _未落地(題):
     return (' '.join(留 + [問]), 報)
 
 def _不動落地(題):
-    from 句子成分 import 切句
-    句們 = 切句(題.strip())
+    句們 = 題文正規.切句(題.strip(), '舊')
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return (題, [])
     問 = 句們[-1]

@@ -2,13 +2,13 @@
 import math
 import os
 import re
-import 句子成分 as _句成
 from fractions import Fraction
 from functools import reduce
 import 英文樣板_A1四十九 as C
 import 英文樣板_A1五十一 as E
 import 英文樣板_A1五十二 as F
 import 英文樣板_A1五十四 as H
+import 題文正規
 _我 = 'A1線第六十四任'
 _ok = C._ok
 _N = E._N
@@ -21,7 +21,7 @@ def _數們(t):
     return [(m.start(), m.end(), Fraction(m.group(0))) for m in re.finditer(_數RX, t)]
 
 def _句們(t):
-    return [s for s in _句成.切句(t.strip(), '舊前瞻大寫零九') if s]
+    return [s for s in 題文正規.切句(t.strip(), '舊前瞻大寫零九') if s]
 
 def _式(v):
     return str(v) if isinstance(v, Fraction) and v.denominator != 1 else str(int(v))

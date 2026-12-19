@@ -47,8 +47,8 @@ def main():
             except Exception:
                 pass
         for k, q in qs:
-            import 共用前處理 as P
-            sents = P.sentences(q)
+            import 題文正規
+            sents = 題文正規.切句(q, '縮寫合併')
             src_sent = set()
             any_hit = False
             for f, m in mods.items():

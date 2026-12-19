@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 _必定 = ('字積木', '時點', '所求')
 _文脈 = {}
 
@@ -22,7 +23,7 @@ def 切子句(s):
     return [(p.strip().rstrip('.!?'), 接們[k]) for k, p in enumerate(片們) if p.strip()]
 
 def _句們(q):
-    return [x for x in re.split('(?<=[.?!])\\s+(?=[A-Z$\\d])', q.strip()) if x.strip()]
+    return [x for x in 題文正規.切句(q.strip(), '舊前瞻錢數') if x.strip()]
 
 def _字積木(c):
     try:

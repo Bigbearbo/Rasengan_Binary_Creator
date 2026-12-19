@@ -2,6 +2,7 @@
 from __future__ import annotations
 import os
 import re
+import 題文正規
 from fractions import Fraction
 _分數 = {'half': Fraction(1, 2), 'a half': Fraction(1, 2), 'one half': Fraction(1, 2), 'a third': Fraction(1, 3), 'one third': Fraction(1, 3), 'two thirds': Fraction(2, 3), 'a quarter': Fraction(1, 4), 'one quarter': Fraction(1, 4), 'one fourth': Fraction(1, 4), 'a fourth': Fraction(1, 4), 'three quarters': Fraction(3, 4), 'three fourths': Fraction(3, 4), 'one fifth': Fraction(1, 5), 'two fifths': Fraction(2, 5)}
 _狀態反 = {'unopened': 'opened', 'opened': 'unopened', 'damaged': 'undamaged', 'undamaged': 'damaged', 'broken': 'unbroken', 'unbroken': 'broken', 'unused': 'used', 'used': 'unused', 'unsold': 'sold', 'sold': 'unsold'}
@@ -48,7 +49,7 @@ def 解(q):
     except Exception:
         return None
     數 = _數表()
-    句們 = [x.strip() for x in re.split('(?<=[.?!])\\s+', q.strip()) if x.strip()]
+    句們 = [x.strip() for x in 題文正規.切句(q) if x.strip()]
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return None
     陳 = []

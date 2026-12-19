@@ -11,6 +11,7 @@ MOD = HERE.parent
 for _p in (MOD, HERE):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 os.chdir(MOD)
 
 def _參(名, 預=None):
@@ -24,7 +25,7 @@ def _同(a, g):
         return False
 
 def _純合計差(q):
-    句 = re.split('(?<=[.!?])\\s+', q.strip())
+    句 = 題文正規.切句(q)
     問 = 句[-1].lower() if 句 else ''
     陳 = ' '.join(句[:-1]).lower()
     if re.search('\\b(?:total|in all|altogether|in total|combined)\\b', 問) and (re.search('\\b(?:left|remain|remains|remained|remaining)\\b', 問) or re.search('\\b(?:sells?|selling|eats?|eating|spends?|spending|breaks?|throws?|drops?|donates?|gives? away|giving away|uses? up|loses?|losing)\\b', 陳)):
@@ -57,7 +58,7 @@ def _train觸發():
         d = json.loads(l)
         q = d['question']
         g = d['answer'].split('####')[-1].strip().replace(',', '')
-        句 = re.split('(?<=[.!?])\\s+', q)
+        句 = 題文正規.切句(q, '舊')
         c1 = len(屬.findall(q)) >= 2
         c2 = any((re.match('[A-Z][a-z]+ (?:also |still |already |only )?(?:has|had|have|owns|owned|keeps|kept|holds|held|collects|collected|got|gets)\\b', s) and (not re.search('\\d', s)) for s in 句))
         名 = [m.group(1) for s in 句 for m in [re.match('(?:[A-Z][a-z ,]+, )?([A-Z][a-z]+) (?:has|had|owns|owned) ', s)] if m]

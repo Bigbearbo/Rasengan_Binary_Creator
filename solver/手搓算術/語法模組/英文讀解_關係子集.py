@@ -3,13 +3,13 @@ import re
 import 英文拆接
 import 規則語言
 from 分層.詞形 import 詞組單數
-from 句號判定 import 切句
+import 題文正規
 _名詞 = '(?!(?:and|or|not|never|only|every|no|all|each|per|after|before|than|more|less|fewer|as|with|without)\\b)[a-z][a-z-]*'
 _名詞組 = f'{_名詞}(?: {_名詞}){{0,3}}?'
 _片 = '(?:(?! in (?:total|all)\\b) (?:for|at|in|on|during|from|to|by|over|into|this|last|next|online|today|yesterday)\\b(?: [a-z0-9][a-z-]*){0,3}?)?'
 
 def 關係子集(題):
-    句 = 切句(題.strip())
+    句 = 題文正規.切句(題.strip(), '句號')
     if len(句) < 2 or not 句[-1].endswith('?'):
         return None
     中 = 句[1:-1]

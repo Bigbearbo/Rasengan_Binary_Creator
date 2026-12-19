@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import 題文正規
 import sys
 import time
 from fractions import Fraction as F
@@ -170,8 +171,7 @@ def _同主(a, b):
     return a == b or a == '*' or b == '*'
 
 def _切句(q):
-    from 句子成分 import 切句
-    return [s.strip() for s in 切句(q) if s and s.strip()]
+    return [s.strip() for s in 題文正規.切句(q, '舊') if s and s.strip()]
 _物大寫 = set()
 
 def _名們(句):
@@ -636,6 +636,8 @@ def 讀格(q):
             if (m.start() in 已用 or m.start() + 1 in 已用) and (not re.search('[/%]', m.group(0)) or m.start() in 分位):
                 continue
             b.未讀.append((i, m.group(0)))
+        if re.match('\\s*[A-Z][a-z]+ and [A-Z][a-z]+ (?:shared?|split|divided?)\\b[^.?!]*\\bequally\\b', 句0) and (not any((d.get('句') == i and (b.格.get(d.get('格')) or {}).get('群') for d in b.數))) and (not any((x.get('句') == i for x in b.均))):
+            b.未讀.append((i, 句0.strip()))
         if 名:
             前主 = 名[0][1]
             v = re.search('\\b' + 名[0][1] + ' ([a-z]+)s?\\b', 句0)
@@ -1168,7 +1170,7 @@ def _候_組成剩類(b, 目):
         return
     說.append(f"Out of {_量說(b.格[tk]['值'], tk[1])}, {' + '.join((_量說(v, tk[1] if k[1] == '分' else k[1]) for k, v in 部))} are other kinds, so the remaining {_數字串(b.格[tk]['值'])} − {_數字串(sum((v for _, v in 部)))} = {_量說(剩, 單)}.")
     另 = [k for k, c in b.格.items() if k[1] == 單 and c['來源'] == '題' and _同主(k[0], 主)]
-    問句全 = re.split('(?<=[.!?])\\s+', b.全文.strip())[-1]
+    問句全 = 題文正規.切句(b.全文)[-1]
     if 另 and (not (getattr(b, '問合', False) or re.search('\\b(?:in total|altogether|in all|combined)\\b', 問句全, re.I))):
         return
     if 另:
@@ -1849,7 +1851,7 @@ def _代人買錯帳(b):
     if not _四開('思考迴圈_代人買'):
         return None
     全 = getattr(b, '全文', '') or ''
-    for s in re.split('(?<=[.!?])\\s+', 全):
+    for s in 題文正規.切句(全):
         if not re.search('\\b' + _取得動 + '\\b', s, re.I):
             continue
         for m in re.finditer('(?<![\\w.$])(?P<n>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?) for (?:(?:his|her|their|my|our|the) )?(?:(?:Aunt|Uncle|Grandma|Grandpa|Mr\\.?|Mrs\\.?|Ms\\.?|Dr\\.?|Cousin) )?(?P<p>[A-Z][a-z]+|' + _親屬 + ')\\b', s):
@@ -1867,7 +1869,7 @@ def _事件量沒寫(q):
     if not _四開('思考迴圈_事件量沒寫'):
         return None
     import 思考迴圈_目標 as _G
-    本 = re.split('(?<=[.!?])\\s+(?=[^.!?]*\\?\\s*$)', q.strip())[0] if q.strip().endswith('?') else q
+    本 = 題文正規.切句(q.strip(), '舊問句前')[0] if q.strip().endswith('?') else q
     for 子 in re.split('[.;,]|\\b(?:and then|and|then|but)\\b', 本):
         if re.search('\\b(?:some|several|a few|a couple of|a number of|a bunch of)\\b', 子, re.I) and (not re.search('\\d', 子)) and _G._動樣.search(子) and (not re.search('\\b(?:some of (?:them|it)|some time|sometimes)\\b', 子, re.I)):
             m = _G._動樣.search(子)
@@ -1911,7 +1913,7 @@ _狀態問 = re.compile('\\b(?:un(?:damaged|broken|cracked|spoiled|torn|opened|u
 def _狀態子集加總(q, out):
     if not _四開('思考迴圈_狀態子集'):
         return None
-    問 = re.split('(?<=[.!?])\\s+', q.strip())[-1]
+    問 = 題文正規.切句(q)[-1]
     身 = q[:len(q) - len(問)]
     if not (_狀態問.search(問) and re.search('\\b' + _狀態詞 + '\\b', 身, re.I)):
         return None

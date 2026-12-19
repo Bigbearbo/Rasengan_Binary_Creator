@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
+import 題文正規
 
 def 開():
     return os.environ.get('英文讀解_六二摘取', '1') != '0' and '--不要讀解_六二摘取' not in sys.argv
@@ -15,7 +15,7 @@ _存 = re.compile('\\b(?:had|has|have|grew|grows|planted|there (?:are|were|was|i
 _摘句 = re.compile('\\b(?P<v>picked|picks|pick|harvested|harvests|harvest|plucked|plucks|pluck) (?P<n>' + _數 + '|half|all)(?P<tail>[^.?!]*)', re.I)
 
 def _句們(q):
-    return [x for x in _句成.切句(q.strip()) if x]
+    return [x for x in 題文正規.切句(q.strip(), '舊') if x]
 
 def 觸發(q):
     s = _句們(q)

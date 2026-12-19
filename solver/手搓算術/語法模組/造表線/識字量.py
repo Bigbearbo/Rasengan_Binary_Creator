@@ -4,6 +4,7 @@ from fractions import Fraction as F
 M = os.environ['語法模組']
 sys.path.insert(0, M)
 sys.path.insert(0, '.')
+import 題文正規
 import 補丁, 識字幹, 因果模擬 as CS
 
 def n(x):
@@ -19,7 +20,7 @@ for l in open('GPT開發題.jsonl', encoding='utf-8'):
         continue
     d = json.loads(l)
     q = re.sub('\\s+', ' ', d['題目']).strip()
-    句 = re.split('(?<=[.?!]) (?=[A-Z$\\d])', q)
+    句 = 題文正規.切句(q, '舊一格前瞻錢數')
     try:
         r = 識字幹.寫(句)
     except Exception as e:

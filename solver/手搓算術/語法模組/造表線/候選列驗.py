@@ -4,6 +4,7 @@ from fractions import Fraction as F
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.environ.get('語法模組') or os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+import 題文正規
 _詞數 = {'a': 1, 'an': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'twice': 2, 'double': 2, 'half': F(1, 2), 'dozen': 12, 'thirty': 30, 'twenty': 20, 'fifteen': 15}
 
 def _數(s):
@@ -38,7 +39,7 @@ def 驗(d):
         return out
     題 = re.sub('\\s+', ' ', d['題']).strip()
     接 = re.sub('\\s+', ' ', ' '.join((x['句'] for x in d['句列']))).strip()
-    問句 = re.split('(?<=[.!?]) ', 題)[-1]
+    問句 = 題文正規.切句(題, '舊一格')[-1]
     if 接 not in (題, 題[:len(題) - len(問句)].strip()):
         out['缺'].append('丁：句列的句子接起來不是原題（或原題去掉問句）')
     前數, 全列數 = (set(), set())

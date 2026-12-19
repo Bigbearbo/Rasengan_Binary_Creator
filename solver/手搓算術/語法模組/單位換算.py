@@ -4,6 +4,7 @@ import re
 from fractions import Fraction
 import 引擎請求開關 as 請求開關
 import 規則語言
+import 題文正規
 
 def 開():
     return 請求開關.取('單位換算小助手', '1') not in ('0', False, 'false')
@@ -98,8 +99,7 @@ def _沒角色數(r):
     return 數們
 
 def 改寫(q, 只數=None):
-    import 句子成分
-    句們 = 句子成分.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     if len(句們) < 2:
         return None
     問 = 句們[-1]

@@ -6,6 +6,11 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+from pathlib import Path as _語法模組路
+import sys as _語法模組sys
+if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
+    _語法模組sys.path.append(str(_語法模組路(__file__).resolve().parents[1]))
+import 題文正規
 import sys
 import threading
 HERE = Path(__file__).resolve().parent
@@ -863,7 +868,7 @@ def _b13_purchase(text, item):
     stem = re.escape((word(item) or str(item)).split()[-1])
     pat = f'\\b{stem}(?:s|es)?\\b'
     found = False
-    for sent in re.split('(?<=[.!?])\\s+', text or ''):
+    for sent in 題文正規.切句(text or '', '舊'):
         for cl in B13_CLAUSE_RE.split(sent):
             g = re.search(pat, cl, re.I)
             if not g:

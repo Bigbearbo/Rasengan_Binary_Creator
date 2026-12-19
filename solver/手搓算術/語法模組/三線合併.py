@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import re
+import 題文正規
 import sys
 HERE = Path(__file__).resolve().parent
 for _p in (HERE, HERE / '常識', HERE / '工具', HERE / '資訊句'):
@@ -26,7 +27,7 @@ def _句們(題文):
         j = H.規則接頭('三線', 題文)
         return [{'句號': r['句號'], '原文': r['原文'], '狀態': r['狀態']} for r in j['句']]
     except Exception:
-        ss = [s for s in re.split('(?<=[.!?])\\s+', str(題文).strip()) if s]
+        ss = [s for s in 題文正規.切句(str(題文)) if s]
         return [{'句號': i + 1, '原文': s, '狀態': '?'} for i, s in enumerate(ss)]
 _數字詞 = {**_數詞表.一到(12), 'half': _數詞表.倍數詞['half'], 'twice': _數詞表.倍數詞['twice'], 'dozen': _數詞表.倍['dozen']}
 
@@ -357,7 +358,7 @@ def 表自格(格們, 名=None):
 def _問單一成員(表文, 題文):
     if not 表文 or os.environ.get('三線_問單一成員', '1') == '0':
         return 表文
-    句 = [s for s in re.split('(?<=[.?!])\\s+', (題文 or '').strip()) if s]
+    句 = [s for s in 題文正規.切句(題文 or '') if s]
     問片 = 句[-1] if 句 else ''
     if re.search('(?i)\\b(?:all|altogether|in total|total|combined|every)\\b', 問片):
         return 表文

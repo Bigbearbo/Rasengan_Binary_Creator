@@ -4,6 +4,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 G = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(G), str(G / '資訊句')]
+import 題文正規
 from 分層 import 拆所求 as S
 from 取題 import 開發題
 卡, 題, 來源 = ({}, {}, {})
@@ -20,7 +21,7 @@ d = json.loads(結果檔.read_text(encoding='utf-8'))
 
 def 是反推(k):
     q = 題.get(k, '')
-    tail = re.split('(?<=[.!])\\s+', q)[-1] if q else ''
+    tail = 題文正規.切句(q, '舊無問號')[-1] if q else ''
     行 = 卡.get(k, [])
     try:
         ls, _, 狀 = S.拆卡(list(行))

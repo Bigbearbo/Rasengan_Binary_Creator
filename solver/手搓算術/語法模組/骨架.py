@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
+import 題文正規
 from fractions import Fraction
 _nlp = [None]
 _時間 = {'hour', 'minute', 'second', 'day', 'week', 'month', 'year', 'night', 'morning', 'afternoon', 'evening', 'weekend', 'game', 'round', 'session', 'trip', 'lap'}
@@ -708,7 +709,7 @@ def _前後狀態向(q: str, s: str, 骨: dict):
     return None
 
 def 生字正規(q: str):
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     編 = {}
     換表 = {}
     for s in 句們:

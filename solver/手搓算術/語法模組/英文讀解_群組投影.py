@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 import re
-import 句子成分
 from 分層.底層 import 世界
 from 分層.產出層 import 重複
 from 分層.詞形 import 單數
 from 英文讀解_七六順位 import _詞數
+import 題文正規
 _N = '(?:\\d+|' + '|'.join(_詞數) + ')'
 _名 = '[a-z][a-z-]*'
 _容 = f'{_名}(?: {_名}){{0,2}}?'
@@ -214,7 +214,7 @@ def _選盒(事實, 問):
 def 解(q):
     if not re.search('\\b(?:each|apiece|equally|same number)\\b', q, re.I):
         return None
-    句們 = tuple((s.strip().rstrip('.?').lower() for s in 句子成分.切句(q)))
+    句們 = tuple((s.strip().rstrip('.?').lower() for s in 題文正規.切句(q, '舊')))
     if len(句們) == 2:
         return _問均分(*句們)
     if len(句們) != 3:

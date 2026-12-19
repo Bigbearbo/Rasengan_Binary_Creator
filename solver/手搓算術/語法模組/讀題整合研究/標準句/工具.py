@@ -8,7 +8,7 @@ for p in (MOD, MOD / '資訊句', MOD / '句法讀題', MOD / '讀題整合研�
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 import 逐句量尺 as Q
-import 共用前處理 as P
+import 題文正規
 import 正規化卡 as NC
 import 逐句多路 as M
 _快 = {}
@@ -35,7 +35,7 @@ def 讀句(全句, 句號, 新句們=None):
         新句們 = [全句[句號 - 1]]
     句們 = list(全句[:句號 - 1]) + list(新句們) + list(全句[句號:])
     整題 = ' '.join(句們)
-    重切 = P.sentences(整題)
+    重切 = 題文正規.切句(整題, '縮寫合併')
     if 重切 != [re.sub('\\s+', ' ', 句.strip()) for 句 in 句們]:
         return (None, len(新句們))
     rows = 讀整題(整題)

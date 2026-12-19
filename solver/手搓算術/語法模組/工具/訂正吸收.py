@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
 import hashlib, itertools, json, os, random, re, sys, time
+from pathlib import Path as _語法模組路
+import sys as _語法模組sys
+if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
+    _語法模組sys.path.append(str(_語法模組路(__file__).resolve().parents[1]))
+import 題文正規
 from fractions import Fraction
 from pathlib import Path
 MOD = Path(__file__).resolve().parent.parent
@@ -485,8 +490,8 @@ def 詞網同類(左, 右):
         return ('同類', f"{la}／{lb} 同屬粗類 {'、'.join(sorted(類A & 類B))}")
     return ('不同類', f"WordNet：{la} 的上位 {sorted(A)[:5]}（類 {'、'.join(sorted(類A)) or '無'}）和 {lb} 的上位 {sorted(B)[:5]}（類 {'、'.join(sorted(類B)) or '無'}）沒有共同類別，意思不同，不能當同義換")
 
-def _詞形正規():
-    import 詞形正規 as 詞
+def _詞形():
+    import 詞形 as 詞
     return 詞
 
 def _通用詞形開():
@@ -496,15 +501,15 @@ def 可詞形(左, 右):
     a, b = ((左 or '').split(), (右 or '').split())
     if not a or not b:
         return False
-    if _通用詞形開() and _詞形正規().對齊(左, 右):
+    if _通用詞形開() and _詞形().對齊(左, 右):
         return True
     x, y = (_詞元(a[0]), _詞元(b[0]))
     return bool(x and y and (x[1] == y[1]))
 
 def _通用詞形對(左, 右):
-    詞 = _詞形正規()
+    詞 = _詞形()
     a, b = (左.split(), 右.split())
-    x, y = (詞.動詞原形(a[0]), 詞.動詞原形(b[0]))
+    x, y = (詞.動詞還原(a[0]), 詞.動詞還原(b[0]))
     if not x or not y:
         return None
     lA, 形A = x
@@ -1011,8 +1016,8 @@ def _回推守(題文, 卡點):
             停 = set()
         停 |= _功能 | _代 | {'and', 'the', 'for', 'with', 'from', 'into', 'than', 'then', 'this', 'that', 'how', 'many', 'much'}
         生 = {w for w in re.findall('\\b[a-z]{3,}\\b', 題文) if w not in 停 and (not wn.synsets(w)) and (not wn.morphy(w)) and (not 已學詞(w))}
-        import 詞形正規 as _詞
-        原 = {(_詞.動詞原形(w) or (w,))[0] for w in 生}
+        import 詞形 as _詞
+        原 = {(_詞.動詞還原(w) or (w,))[0] for w in 生}
         if len(原) >= 2:
             return f"一題有 {len(原)} 個生字（{'、'.join(sorted(生)[:4])}）"
     except Exception:
@@ -1588,7 +1593,7 @@ _族檔 = None
 
 def 找位置(左, 右英, 題文):
     global _族檔
-    句 = next((s for s in re.split('(?<=[.?!])\\s+', 題文) if _左式(左).search(s)), 題文)
+    句 = next((s for s in 題文正規.切句(題文, '舊') if _左式(左).search(s)), 題文)
     m = re.search('(\\d[\\d,.]*)\\s+' + re.escape(左.split()[0]), 句, re.I)
     角 = '數字後面的名詞' if m else 'be 動詞後的形容詞／分詞' if re.search('\\b(?:is|are|was|were|be|been)\\s+' + re.escape(左.split()[0]), 句, re.I) else '片語' if ' ' in 左 else '單字'
     if re.search('\\d', 右英) or _單位詞.search(右英):
@@ -1601,8 +1606,8 @@ def 找位置(左, 右英, 題文):
             except re.error:
                 continue
     if _通用詞形開() and len(右英.split()) >= 1:
-        詞 = _詞形正規()
-        x = 詞.動詞原形(右英.split()[0])
+        詞 = _詞形()
+        x = 詞.動詞還原(右英.split()[0])
         if x:
             尾 = 右英.split()[1:]
             候們 = [' '.join([f] + 尾) for f in dict.fromkeys(詞.動詞變化(x[0]).values()) if f != 右英.split()[0]]
@@ -1808,8 +1813,8 @@ def _左同形(左, 右英, 原):
     try:
         if not _通用詞形開() or len(左.split()) != 1 or len(原.split()) != 1:
             return 左
-        詞 = _詞形正規()
-        x, y = (詞.動詞原形(左), 詞.動詞原形(原))
+        詞 = _詞形()
+        x, y = (詞.動詞還原(左), 詞.動詞還原(原))
         if not x or not y:
             return 左
         新 = 詞.動詞變化(x[0]).get(y[1], 左)
@@ -1829,7 +1834,7 @@ def _觸發蹤(名, q, cid, r1, jb, j1):
             os.environ['訂正候選試'] = 舊試
     if q2 == q:
         return f'🔎 {名}：規則沒觸發（句子沒被改寫）｜基線 {jb}→加規則 {j1}'
-    前後 = [(a, b) for a, b in zip(re.split('(?<=[.?!])\\s+', q), re.split('(?<=[.?!])\\s+', q2)) if a != b]
+    前後 = [(a, b) for a, b in zip(題文正規.切句(q, '舊'), 題文正規.切句(q2, '舊')) if a != b]
     碼 = [str(x) for x in r1.get('步驟') or [] if re.search('短句：|（得）|（失）|［帳本|所求：', str(x))][:3]
     return f"🔎 {名}：命中 {'、'.join(用)}｜" + '；'.join((f'「{a}」→「{b}」' for a, b in 前後[:2])) + (f"｜語義碼 {' ／ '.join((c[:90] for c in 碼))}" if 碼 else '') + f"｜出答案的路 {r1.get('路') or '—'}｜基線 {jb}→加規則 {j1}"
 _基線快 = {}
@@ -2432,7 +2437,7 @@ def 小測句型(cid, 題文, 答, d, 秒上限=150, 掃上限=25):
     return (not 沒, 明, 沒, 救)
 
 def _句界(q):
-    return [s for s in re.split('(?<=[.?!])\\s+', q) if s.strip()]
+    return [s for s in 題文正規.切句(q, '舊') if s.strip()]
 
 def 測(cid):
     d = next((x for x in 讀候選() if x.get('id') == cid), None)
@@ -2549,7 +2554,7 @@ def _已知句們():
         for _s, _i, q, g in _卡們():
             if g in ('拒', '拒答', 'refuse'):
                 continue
-            for s in re.split('(?<=[.?!])\\s+', q):
+            for s in 題文正規.切句(q, '舊'):
                 ws = _詞們(s)
                 k = tuple((n for _, n in ws))
                 if 3 <= len(k) <= 30 and k not in 見:
@@ -2568,7 +2573,7 @@ def _碼序(ws):
 
 def _句層(題文, 答, 訂正, 排程, 來源):
     import difflib
-    句們 = [s for s in re.split('(?<=[.?!])\\s+', 題文) if s.strip()]
+    句們 = [s for s in 題文正規.切句(題文, '舊') if s.strip()]
     k = 訂正.get('句號', 0)
     if not 0 < k <= len(句們):
         return [f'❓ 題目只有 {len(句們)} 句，找不到第 {k} 句']
@@ -2821,7 +2826,7 @@ def 模型老師(題文, 答=None, 排程=True):
     e = ER.解(題文)
     if e.get('status') == 'ok':
         return []
-    句們 = [s for s in re.split('(?<=[.?!])\\s+', 題文) if s.strip()]
+    句們 = [s for s in 題文正規.切句(題文, '舊') if s.strip()]
     卡句 = None
     for s in e.get('過程') or []:
         m = re.search('【丟失】第 (\\d+) 句讀不出', str(s))
@@ -2898,7 +2903,7 @@ def 章摘要(d):
 
 def _例句(d):
     q = d.get('來源題') or ''
-    句 = next((s for s in re.split('(?<=[.?!])\\s+', q) if d.get('層') == '詞' and _左式(d['左']).search(s)), q)
+    句 = next((s for s in 題文正規.切句(q, '舊') if d.get('層') == '詞' and _左式(d['左']).search(s)), q)
     句 = 句 if len(句) <= 40 else 句[:40] + '…'
     return f'例：{句}' + (f"→答 {d['答']}" if d.get('答') not in (None, '') else '')
 
@@ -3112,7 +3117,7 @@ def 框架補詞(lem, tag):
     return out
 
 def 找卡點(題文, e):
-    句們 = [s for s in re.split('(?<=[.?!])\\s+', 題文.strip()) if s.strip()]
+    句們 = [s for s in 題文正規.切句(題文) if s.strip()]
     out = []
     for s in e.get('過程') or []:
         s = str(s)
@@ -3242,7 +3247,7 @@ def 拆巧合換數字(q, 答):
 _時點 = re.compile('\\b(left|now|remaining|in all|altogether|in total|total)\\b', re.I)
 
 def 換所求(q):
-    句們 = re.split('(?<=[.?!])\\s+', q.strip())
+    句們 = 題文正規.切句(q)
     k = max((i for i, s in enumerate(句們) if s.rstrip().endswith('?')), default=None)
     if k is None:
         return (None, '沒有問句')
@@ -3491,7 +3496,7 @@ def 去專名(條, 題們):
     try:
         import 語法查詢庫 as G
         專名, 普通 = (set(), set())
-        for tok in G.剖([s for q in 題們 for s in re.split('(?<=[.?!])\\s+', q) if s.strip()]):
+        for tok in G.剖([s for q in 題們 for s in 題文正規.切句(q, '舊') if s.strip()]):
             for t in tok:
                 (專名 if t[2] == 'PROPN' else 普通).add(t[0].lower())
         專名 -= 普通

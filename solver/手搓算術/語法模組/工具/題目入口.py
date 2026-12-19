@@ -108,8 +108,8 @@ def 我讀到(q, r, e):
             說.append('我讀到：' + s[3:])
         elif s.startswith('所求：'):
             說.append('要算的是：' + s[3:])
-    from 共用前處理 import sentences
-    句們 = sentences(q)
+    import 題文正規
+    句們 = 題文正規.切句(q, '縮寫合併')
     for s in e.get('過程') or []:
         m = re.search('【丟失】第 (\\d+) 句讀不出.*?：(.+)$', str(s))
         if m and (not 問):

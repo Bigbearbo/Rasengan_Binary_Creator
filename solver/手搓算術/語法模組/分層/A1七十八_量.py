@@ -13,6 +13,7 @@ MOD = HERE.parent
 for _p in (MOD, MOD / '英文階梯', HERE, MOD / '資訊句'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 團隊 = Path('__internal__/團隊系統')
 身分 = 'A1線第七十八任'
 保留 = ('驗收半', '隨機驗收')
@@ -26,7 +27,7 @@ _餘 = re.compile('(?i)\\b(?:the rest|remaining|the others)\\b')
 _分 = re.compile('(?i)\\d+/\\d+|%|\\bpercent\\b|\\bhalf\\b|\\b(?:a|one) (?:third|quarter|fourth|fifth)\\b')
 
 def _觸發(q):
-    s = [x for x in re.split('(?<=[.?!])\\s+', q.strip()) if x]
+    s = [x for x in 題文正規.切句(q) if x]
     問 = s[-1] if s else q
     return bool(_時.search(問) or _其他.search(q) or (_餘.search(q) and _分.search(q)))
 

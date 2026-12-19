@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
+import 題文正規
 _我 = 'A1線第七十五任'
 
 def 開(名=''):
@@ -114,7 +114,7 @@ def 挑項(w, 篩, 尾):
 _錨RX = re.compile('(?i)\\b(?:after|before) the (?:(?:first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th|last|final|next|other) )?(?:transfer|exchange|trade|swap|gift|transaction|handoff|hand-off)s?\\b')
 
 def _問(q):
-    s = [x for x in _句成.切句(q.strip()) if x]
+    s = [x for x in 題文正規.切句(q.strip(), '舊') if x]
     qs = [x for x in s if x.endswith('?')]
     return qs[-1] if qs else s[-1] if s else ''
 
@@ -184,7 +184,7 @@ def _存款問(q, r):
     if not re.search('(?i)\\b(?:is|are|was|were|have|has|had|left|remains?)\\b[^?]*\\b(?:in|into) (?:(?:his|her|their|the|a) )?(?:savings|bank)\\b', 問) or re.search('(?i)\\b(?:deposit|deposited|put|save|saved|place|placed)\\b', 問):
         return r
     ER = _ER()
-    存 = [s for s in _句成.切句(ER._轉美元符號(q.strip())) if s and (not s.endswith('?'))]
+    存 = [s for s in 題文正規.切句(ER._轉美元符號(q.strip()), '舊') if s and (not s.endswith('?'))]
     if not any((_存入樣().fullmatch(s.strip().rstrip('.')) for s in 存)):
         return r
     if any((re.match('所求：@(?:savings|bank)\\b', str(x)) for x in r.get('過程', []))):

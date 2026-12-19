@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
 import re
+from pathlib import Path as _語法模組路
+import sys as _語法模組sys
+if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
+    _語法模組sys.path.append(str(_語法模組路(__file__).resolve().parents[1]))
+import 題文正規
 _N = '(?:\\$?\\d[\\d,]*(?:\\.\\d+)?%?|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|half|twice)'
 _問頭 = '(?:how|what|find|calculate|determine|after how|at what|in how)'
 
@@ -31,7 +36,7 @@ def 乙(問, 前文=''):
     return (句, 問[:m.start()] + '?')
 
 def 整題(q):
-    句 = re.split('(?<=[.?!]) (?=[A-Z$\\d])', re.sub('\\s+', ' ', q).strip())
+    句 = 題文正規.切句(re.sub('\\s+', ' ', q).strip(), '舊一格前瞻錢數')
     if not 句 or not 句[-1].endswith(('?', '.')):
         return (q, [])
     問 = 句[-1]

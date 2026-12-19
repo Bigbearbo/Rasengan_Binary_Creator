@@ -6,6 +6,7 @@ import sys
 from contextvars import ContextVar
 from fractions import Fraction
 import 數詞 as _數詞表
+import 題文正規
 HERE = os.path.dirname(os.path.abspath(__file__))
 _我 = 'A1線第四十七任'
 
@@ -72,7 +73,7 @@ def _拆題(q):
     p = _A46()._拆(q)
     if p:
         return p
-    s = [x for x in _句成.切句(q.strip(), '舊前瞻錢數') if x]
+    s = [x for x in 題文正規.切句(q.strip(), '舊前瞻錢數') if x]
     if len(s) < 2:
         return None
     m = re.fullmatch('(?i)if (.+?), ((?:calculate|find|determine|compute|what|how)\\b.+)', s[-1].strip())
@@ -1262,7 +1263,7 @@ def _數48(s):
     return [_F(x) for x in _數們(s)]
 
 def _問48(t):
-    s = [x.strip() for x in _句成.切句(t, '舊前瞻大寫數') if x.strip()]
+    s = [x.strip() for x in 題文正規.切句(t, '舊前瞻大寫數') if x.strip()]
     if len(s) < 2:
         return None
     q = s[-1]
@@ -2217,7 +2218,7 @@ def 序列鏈(q):
         標數 = 1
     t3 = re.sub('(?i)\\bday (\\d+)\\b', lambda m: 'day #' + m.group(1), t2)
     段們 = []
-    for s in _句成.切句(t3):
+    for s in 題文正規.切句(t3, '舊'):
         for c in re.split(',? and (?=(?:\\d|1/\\d|the |on |in |a |an |she |he |it |her |his |\\d+/\\d+ ))|, (?=(?:\\d|on |in |and |the next|then ))|; |,? (?:while|but|whereas) ', s.rstrip('.')):
             c = c.strip(' ,')
             if c:
@@ -2781,12 +2782,12 @@ def 價表合計(q):
     pcts = re.findall('(?<![\\w.])(\\d+(?:\\.\\d+)?)%', 全)
     if len(pcts) > 1:
         return _拒('價表：百分比不只一個')
-    for s in _句成.切句(全):
+    for s in 題文正規.切句(全, '舊'):
         if re.search('(?i)\\b(?:discounts?|off|coupons?|rebates?|less|save[sd]?|savings?|cheaper|reduced|deducted?|refund)\\b', s) and (not re.search('(?<![\\w.])\\d+(?:\\.\\d+)?%', s)):
             return _拒('價表：有固定金額的折扣／扣款（方向要扣，本說法只收整單百分比）')
     率 = Fraction(1)
     吃 = 0
-    句們 = [x.strip() for x in _句成.切句(全) if x.strip()]
+    句們 = [x.strip() for x in 題文正規.切句(全, '舊') if x.strip()]
     買方 = {m.group(1) for s in 句們 for m in [re.match('([A-Z][a-z]+) (?:buys|bought|orders|ordered|purchases|purchased|gets|got)\\b', s)] if m}
     if len(買方) > 1:
         return _拒(f'價表：買方不只一人 {sorted(買方)}')
@@ -2967,7 +2968,7 @@ def 其餘分割(q):
     if 子群:
         return _拒(f'其餘：部分之間有子群（{子群[0]}／{子群[1]}），子群不能再從總數扣')
     子們 = []
-    for s in _句成.切句(全):
+    for s in 題文正規.切句(全, '舊'):
         for c in re.split('(?i),? and (?=the rest|the remainder|(?:the |a )?\\d|\\d+/\\d|[a-z]+ \\d|[A-Z][a-z]+ [a-z]+ the (?:rest|remainder)\\b)|, (?=\\d|the rest|and )|; |,? while ', s.strip().rstrip('.')):
             c = re.sub('(?i)^(?:and|then|finally|next|also|if|but)\\s+', '', c.strip(' ,'))
             if c:
@@ -3481,7 +3482,7 @@ def 全關50():
     return '--不要A1五十樣板' in sys.argv or os.environ.get('A1五十') == '0'
 
 def _句們50(q):
-    return [x.strip() for x in _句成.切句(q.strip(), '舊前瞻錢數') if x.strip()]
+    return [x.strip() for x in 題文正規.切句(q.strip(), '舊前瞻錢數') if x.strip()]
 
 def _子解50(q2):
     if _深50.get():
@@ -7453,7 +7454,7 @@ def _說法們60():
 def _問錢無錢59(q, 名=''):
     if os.environ.get('A1五十九') == '0':
         return False
-    s = _句成.切句(q.strip(), '舊無問號')
+    s = 題文正規.切句(q.strip(), '舊無問號')
     問 = s[-1]
     if not re.search('(?i)\\bhow much money\\b|\\bin dollars\\b|\\bin cents\\b', 問):
         return False
@@ -7469,8 +7470,7 @@ def _未實現47(q):
         import 英文讀解_不動帳 as 不
         if not 不.未開():
             return False
-        from 句子成分 import 切句
-        return any((不.未實現(t) for t in 切句(q.strip())[:-1]))
+        return any((不.未實現(t) for t in 題文正規.切句(q.strip(), '舊')[:-1]))
     except Exception:
         return False
 

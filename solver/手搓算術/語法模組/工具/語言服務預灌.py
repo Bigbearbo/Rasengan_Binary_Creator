@@ -8,7 +8,7 @@ MOD = Path(__file__).resolve().parents[1]
 for _p in (MOD, MOD / '分層', MOD / '英文階梯'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
-import 共用前處理 as P
+import 題文正規
 import 語言客戶 as 客
 
 def _參(名, 預=None):
@@ -50,7 +50,7 @@ def _外池():
         yield x[1]
 
 def 文們(q):
-    L = [q] + [s for s in P.sentences(q) if s != q]
+    L = [q] + [s for s in 題文正規.切句(q, '縮寫合併') if s != q]
     return list(dict.fromkeys(L + [s.replace('’', "'") for s in L]))
 
 def 主():

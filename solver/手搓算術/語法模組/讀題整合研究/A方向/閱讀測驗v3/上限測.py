@@ -23,8 +23,8 @@ def 題們():
 
 def 題面(k):
     sys.path.insert(0, str(MOD))
-    import 共用前處理 as P
-    ss = P.sentences(取(k)['題目'])
+    import 題文正規
+    ss = 題文正規.切句(取(k)['題目'], '縮寫合併')
     return '\n'.join((f'S{i}: {s}' for i, s in enumerate(ss, 1)))
 
 def 選項(t):

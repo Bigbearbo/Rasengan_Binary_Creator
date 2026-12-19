@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -14,6 +13,7 @@ _數詞 = 'one two three four five six seven eight nine ten eleven twelve thirte
 _數 = '(?:\\d+|' + '|'.join(_數詞) + ')'
 _有數 = re.compile('\\b' + _數 + '\\b|\\d', re.I)
 from 英文讀解_每份 import _單, _乾淨
+import 題文正規
 _問 = re.compile('^(?:If (?P<if>[^,?]+?),\\s*)?how many (?P<aux>will|would|does|did|do|can|could|should) each (?:of (?:the|his|her|their|these|those) )?(?P<y>[a-z]+) (?P<v>receive|get)\\b(?P<tail>[^?]*)\\?$', re.I)
 _群 = re.compile('^(?:(?P<prep>In|At|On) (?P<loc>[^,]{2,40}?),? )?(?P<n>' + _數 + ') (?:of them )?are (?P<y>[a-z]+)(?: (?:who|that) (?P<rel>.+?))?[.!]?$', re.I)
 _群二 = re.compile('^There (?:are|were) (?P<n>' + _數 + ') (?P<y>[a-z]+)(?P<rest>(?: (?:in|at|on) [^.!?]{2,40})?)[.!]?$', re.I)
@@ -21,7 +21,7 @@ _持 = re.compile("^(?P<s>(?:(?:Mr|Mrs|Ms|Dr)\\. )?[A-Z][a-z]+(?:'s [a-z]+)?|(?:
 _分配詞 = re.compile('\\b(?:share[sd]?|sharing|divide[sd]?|dividing|split|splits|distribute[sd]?|equally|evenly|each|every|per)\\b', re.I)
 
 def 改寫(q):
-    句 = [s.strip() for s in _句成.切句(q.strip(), '舊稱謂') if s.strip()]
+    句 = [s.strip() for s in 題文正規.切句(q.strip(), '舊稱謂') if s.strip()]
     if len(句) < 2:
         return (q, [])
     m = _問.match(句[-1])
@@ -88,7 +88,7 @@ def _數值(t):
     return int(t) if t.isdigit() else _數詞.index(t) + 1
 
 def 改寫二(q):
-    句 = [s.strip() for s in _句成.切句(q.strip(), '舊稱謂') if s.strip()]
+    句 = [s.strip() for s in 題文正規.切句(q.strip(), '舊稱謂') if s.strip()]
     if not 句:
         return ([], [])
     m = _問二.match(句[-1])

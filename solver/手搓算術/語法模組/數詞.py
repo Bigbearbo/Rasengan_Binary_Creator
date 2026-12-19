@@ -5,8 +5,8 @@ from fractions import Fraction as F
 倍 = {'hundred': 100, 'thousand': 1000, 'dozen': 12}
 冠 = {'a': 1, 'an': 1}
 分母值 = {'half': 2, 'third': 3, 'quarter': 4, 'fourth': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10}
-倍數詞 = {'twice': 2, 'double': 2, 'thrice': 3, 'triple': 3, 'half': F(1, 2)}
-成組詞 = {'pair': 2, 'couple': 2, 'score': 20}
+倍數詞 = {'twice': 2, 'double': 2, 'thrice': 3, 'triple': 3, 'quadruple': 4, 'half': F(1, 2)}
+成組詞 = {'pair': 2, 'pairs': 2, 'couple': 2, 'score': 20}
 
 def 一到(n=12, 含零=False):
     return {w: v for w, v in 個.items() if (0 if 含零 else 1) <= v <= n}

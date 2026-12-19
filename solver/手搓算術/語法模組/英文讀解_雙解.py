@@ -2,9 +2,9 @@
 import os
 import 引擎請求開關 as _請求
 import re
-import 句子成分 as _句成
 from dataclasses import dataclass
 from fractions import Fraction
+import 題文正規
 歧義們 = ('混裝分裝', '起始量', '倍數多', '錢單位', 'and合計各自')
 
 def 開(名=None):
@@ -75,7 +75,7 @@ def _單(w):
     return _同容器.get(w, w)
 
 def _句們(t):
-    return [s for s in _句成.切句(t.strip()) if s]
+    return [s for s in 題文正規.切句(t.strip(), '舊') if s]
 _數 = '(\\d+(?:,\\d{3})*)'
 
 def _容量(t):

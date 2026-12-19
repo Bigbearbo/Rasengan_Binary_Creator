@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 import os, re, sys, math
-import 句子成分 as _句成
 from fractions import Fraction
 import 英文樣板_A1四十七 as A
+import 題文正規
 _我 = 'A1線第五十七任'
 _N = '\\d+(?:\\.\\d+)?(?:/\\d+)?'
 
@@ -34,7 +34,7 @@ def _數位(s):
     return list(re.finditer(_數RX, s))
 
 def _句(t):
-    return [x.strip() for x in _句成.切句(t, '舊前瞻大寫數') if x.strip()]
+    return [x.strip() for x in 題文正規.切句(t, '舊前瞻大寫數') if x.strip()]
 
 def _拆(t):
     s = _句(t)
@@ -100,7 +100,7 @@ def _和差同袋(全, 問):
     mq = re.search(f'(?i)\\bhow many ({a}|{b}) {頭}s?\\b', 問)
     if not mq:
         return None
-    句們 = [s for s in re.split('(?<=[.!?])\\s+', 全) if s]
+    句們 = [s for s in 題文正規.切句(全, '舊') if s]
     比容 = _容於(next((s for s in 句們 if m.group(0) in s), ''))
     總容 = _容於(next((s for s in 句們 if T.group(0) in s and m.group(0) not in s), ''))
     問容 = _容於(問)

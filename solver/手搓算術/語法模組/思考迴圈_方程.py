@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import 題文正規
 from fractions import Fraction as F
 import 規則語言 as _R
 _K字 = _R.編譯('運算·倍·字', 位置='倍數.方程.四字')
@@ -398,7 +399,7 @@ def 平均反推(q):
     本, 問 = _切(q)
     if not 問 or _數(問) or (re.search('\\b(?:average|mean)\\b', 問, re.I) and (not re.search('\\b(?:fourth|fifth|third|sixth|last|other|remaining|missing)\\b', 問, re.I))):
         return None
-    句們 = [s for s in re.split('(?<=[.!])\\s+', 本) if s.strip()]
+    句們 = [s for s in 題文正規.切句(本, '舊無問號') if s.strip()]
     均句 = [s for s in 句們 if re.search('\\b(?:average|mean)\\b', s, re.I)]
     if len(均句) != 1:
         return None
@@ -1487,7 +1488,7 @@ def 面積單價(q):
     用位 = {大.start('a'), 大.start('b'), 價.start('p'), 價.start('p') - 1}
     多 = [x for x in _數(本) if x[0] not in 用位]
     if 多:
-        句們 = re.split('(?<=[.!;])\\s+', 本)
+        句們 = 題文正規.切句(本, '舊無問號含分號')
         價句 = 本[max(0, 本.rfind('.', 0, 價.start()) + 1):價.end()]
         for x in 多:
             s = next((s for s in 句們 if s and 本.find(s) <= x[0] < 本.find(s) + len(s)), '')
@@ -1585,7 +1586,7 @@ def 乘法鏈(q):
     if re.search('\\b(?:and|or)\\b', 片, re.I):
         return None
     目 = _幹(片.split(' of ')[0].split()[-1]) if ' of ' in 片 else _幹(片.split()[-1])
-    句們 = [s for s in re.split('(?<=[.!;])\\s+', 本) if s.strip()]
+    句們 = [s for s in 題文正規.切句(本, '舊無問號含分號') if s.strip()]
     計們, 鏈們, 局們, 用位 = ([], [], [], set())
     局因, 計因 = ([], {})
     倍們 = []
@@ -1775,7 +1776,7 @@ def 鏈扣(q):
             扣 = (m, '問')
             break
     if 扣 is None:
-        句們 = [s for s in re.split('(?<=[.!;])\\s+', 本) if s.strip()]
+        句們 = [s for s in 題文正規.切句(本, '舊無問號含分號') if s.strip()]
         if 句們:
             m = _扣句.search(句們[-1])
             if m:
@@ -1792,14 +1793,14 @@ def 鏈扣(q):
             return None
         本2 = 本
     else:
-        本2 = 本[:len(本) - len(re.split('(?<=[.!;])\\s+', 本)[-1])].strip()
+        本2 = 本[:len(本) - len(題文正規.切句(本, '舊無問號含分號')[-1])].strip()
         if _數(問):
             return None
     q2 = 本2 + f' How many {_複(目)} are there?'
     x = 乘法鏈(q2)
     擾 = []
     if not x:
-        句們 = [s for s in re.split('(?<=[.!;])\\s+', 本2) if s.strip()]
+        句們 = [s for s in 題文正規.切句(本2, '舊無問號含分號') if s.strip()]
         留 = []
         for s in 句們:
             ns = _數(s)
@@ -2316,7 +2317,7 @@ def 事件量加總(q):
                 步.append(f'{_串(n)} more {x} {v} {副}'.rstrip() + '.')
     if not 步 or 總 <= 0:
         return None
-    for 句 in re.split('(?<=[.!?])\\s+', 本):
+    for 句 in 題文正規.切句(本):
         沒用 = [x for x in re.findall('(?<![\\w.$])\\d+(?:\\.\\d+)?(?![\\d])', 句) if F(x) not in 用]
         if 沒用 and (not re.search('\\b' + _持有動 + '\\b|\\bwith\\b', 句, re.I)):
             return None
@@ -2432,7 +2433,7 @@ def 倒敘順敘(q):
     if os.environ.get('思考迴圈_倒敘順敘', '1') in ('0', 'false', 'False'):
         return None
     q = _數正規(q)
-    句們 = [s for s in re.split('(?<=[.!?])\\s+', q.strip()) if s]
+    句們 = [s for s in 題文正規.切句(q) if s]
     if len(句們) < 3 or not 句們[-1].endswith('?'):
         return None
     問 = 句們[-1]
@@ -2442,7 +2443,7 @@ def 倒敘順敘(q):
         return None
     本 = ' '.join(句們[:-1])
     本 = re.sub('[,;]\\s+(?:and\\s+)?(' + _倒標 + ')\\b', '. \\1', 本, flags=re.I)
-    句們 = [s for s in re.split('(?<=[.!?])\\s+', 本) if s]
+    句們 = [s for s in 題文正規.切句(本) if s]
     if not any((re.match(_倒標 + '\\b', s, re.I) for s in 句們[1:])):
         return None
     現句 = 句們[0]
@@ -2571,7 +2572,7 @@ def 時序帳倒推(q):
     for mv in re.finditer('\\b(?:a|an|one)\\s+(?:[a-z-]+\\s+){0,2}?(?:handful|bunch|pile|packet|batch|load|armful|stack|bundle|bag|box|sack|basket|bucket|pocketful|heap|crate|tray|jar|scoop|ream|roll|carton|case|pack)s?\\s+of\\b', 本, re.I):
         if mv.start() > 全數[0][0] or (re.search('\\b(?:handful|bunch|armful|pocketful)\\b', mv.group(0), re.I) and (not re.search('(?i)\\b(?:handful|bunch|armful|pocketful)\\b', 問))):
             return _拒('時序帳倒推', f'有一筆量沒寫數（未知量）：{mv.group(0)}')
-    子們 = [c for s in re.split('(?<=[.!])\\s+', 本) for c in _序排(s.rstrip('.'))]
+    子們 = [c for s in 題文正規.切句(本, '舊無問號') for c in _序排(s.rstrip('.'))]
     子們 = [y for c in 子們 for y in re.split(',?\\s+and\\s+(?:then\\s+|later\\s+)?(?=(?:(?:in|on|at|during|by) (?:the )?[a-z]+,?\\s+)?(?:she|he|they|it|[A-Z][a-z]+)\\s+(?:also\\s+|then\\s+)?[a-z]+(?:ed|ld|ght|ew|ade|ost|ent|ave|ook|old|ut)\\b)', c) if y.strip()]
     _前序 = '^\\s*(?:and\\s+|whereas\\s+)?(?:before that|earlier still|prior to that|before then|earlier that (?:day|morning|week|afternoon|evening)|even earlier|earlier(?=[ ,]))\\b,?\\s*'
     併 = []
@@ -2818,7 +2819,7 @@ def 中間時點(q):
         q = re.sub('(?i)\\b(at|by|until|before|after) noon\\b', '\\1 12:00 pm', q)
     q = re.sub('\\b([ap])\\.m\\.(?=\\s+[A-Z])', '\\1m.', q, flags=re.I)
     q = re.sub('\\b([ap])\\.m\\.', '\\1m', q, flags=re.I)
-    句們 = [s for s in re.split('(?<=[.!?])\\s+', q.strip()) if s]
+    句們 = [s for s in 題文正規.切句(q) if s]
     if len(句們) < 3 or not 句們[-1].endswith('?'):
         return None
     問 = 句們[-1]

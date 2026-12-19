@@ -11,12 +11,13 @@ MOD = HERE.parent
 for _p in (MOD, MOD / '英文階梯', HERE, MOD / '資訊句'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 import A1八七_量 as 量87
 import A1九四_比對 as 比
 尺們 = (量87._參('--尺') or '隨機開發,尺二,開發,外池,變形卡,NIM').split(',')
 
 def _句(q):
-    return re.split('(?<=[.?!])\\s+(?=[A-Z])', q.strip())
+    return 題文正規.切句(q.strip(), '舊前瞻大寫')
 
 def _舊前置(qq, 寬):
     mm = re.match('^(If [^,]+),\\s*(How .*|how .*)$', qq)

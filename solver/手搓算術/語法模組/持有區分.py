@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 題文正規
 
 def _網():
     import 關係網
@@ -24,7 +25,7 @@ def 借出(q):
     問 = q.strip().split('.')[-1]
     if not re.search('\\bown\\b|\\bborrowing\\b', 問, re.I):
         return None
-    句們 = re.split('(?<=[.])\\s+', q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊只句點')
     N = _網()
     拿 = [s for s in 句們 if re.search('\\b(?:lent|lends|lend|loaned|loans|loan)\\b \\d', s) and (not s.endswith('?'))]
     if not 拿:

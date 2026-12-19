@@ -3,6 +3,7 @@ import json
 import os
 import re
 import sys
+import 題文正規
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _已報 = set()
 
@@ -125,10 +126,9 @@ def 自動報(q, r):
     if not 號們:
         return 0
     try:
-        from 句子成分 import 切句
-        句們 = 切句(q.strip())
+        句們 = 題文正規.切句(q.strip(), '舊')
     except Exception:
-        句們 = re.split('(?<=[.?!])\\s+', q.strip())
+        句們 = 題文正規.切句(q)
     R = _讀()
     if not _已報:
         try:

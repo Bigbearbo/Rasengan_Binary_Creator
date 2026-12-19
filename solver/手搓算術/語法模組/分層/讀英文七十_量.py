@@ -13,11 +13,12 @@ MOD = HERE.parent
 for _p in (MOD, MOD / '英文階梯', HERE, MOD / '資訊句'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 import A1八七_量 as 量87
 import A1九四_比對 as 比
 
 def _句(q):
-    return re.split('(?<=[.?!])\\s+(?=[A-Z])', q.strip())
+    return 題文正規.切句(q.strip(), '舊前瞻大寫')
 
 def 觸發新(q):
     import 所求

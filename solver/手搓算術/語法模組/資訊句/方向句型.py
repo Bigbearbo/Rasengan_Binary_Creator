@@ -3,6 +3,11 @@ from __future__ import annotations
 import json
 import random
 import re
+from pathlib import Path as _語法模組路
+import sys as _語法模組sys
+if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
+    _語法模組sys.path.append(str(_語法模組路(__file__).resolve().parents[1]))
+import 題文正規
 import sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -449,7 +454,7 @@ def _掃(N=None):
     for k, d in enumerate(取題.開發題()):
         if N and k >= N:
             break
-        for s in d.get('句子') or re.split('(?<=[.!?])\\s+', d['題目']):
+        for s in d.get('句子') or 題文正規.切句(d['題目'], '舊'):
             if not trans.search(s) or '?' in s:
                 continue
             if 比對(s, 表):

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from 英文讀解_每份 import _乾淨
+import 題文正規
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 def 開():
@@ -18,7 +18,7 @@ _面額 = re.compile('\\$\\d[\\d,]*(?:\\.\\d+)?(?= (?:bills?|notes?|coins?)\\b)|
 _數 = re.compile('\\d')
 
 def _句(q):
-    return [s for s in _句成.切句(q.strip(), '舊稱謂St前瞻錢數引號') if s]
+    return [s for s in 題文正規.切句(q.strip(), '舊稱謂St前瞻錢數引號') if s]
 _托 = re.compile('\\b(?:ask|asks|asked|wonder|wonders|wondered|wanted to know|want to know)\\b[^.?!]*?\\b(?:if|whether)\\b[^.?!]*?\\b(?:could|can|would|might)\\b[^.?!]*', re.I)
 _移動 = '\\b(?:gave|give|gives|sold|sell|sells|ate|eat|eats|lost|lose|loses|bought|buy|buys|spent|spend|spends|used|use|uses|took|take|takes|got|get|gets|received|receive|donated|shared|split|threw|broke|paid|pay|found|collected|picked|made|baked|put|placed|added|removed|left)\\b'
 

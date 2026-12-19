@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import os
 import re
-import 句子成分 as _句成
 import sys
 from fractions import Fraction
+import 題文正規
 _數 = '\\$?\\d[\\d,]*(?:\\.\\d+)?'
 _修 = '(?:new |more |old |other |extra )?'
 _未知 = [(re.compile('\\b(?:a certain number of|a certain amount of|some)\\s+(?=' + _修 + '[a-z]+s\\b)', re.I), '{V} '), (re.compile('\\bat a certain price\\b', re.I), 'at ${V} each')]
@@ -19,7 +19,7 @@ def _原形(w):
     return 共.原形(w)
 
 def _句(q):
-    return _句成.切句(q.strip(), '舊前瞻大寫')
+    return 題文正規.切句(q.strip(), '舊前瞻大寫')
 
 def _值(s):
     return Fraction(s.replace('$', '').replace(',', ''))
@@ -186,7 +186,7 @@ def 等量(q, 前推解):
     if os.environ.get('英文讀解_七四等量', '1') == '0':
         return None
     t = re.sub('\\s+([.,?!])', '\\1', q.strip())
-    句 = _句成.切句(t)
+    句 = 題文正規.切句(t, '舊')
     if len(句) < 3 or not 句[-1].endswith('?'):
         return None
     問, 身 = (句[-1], 句[:-1])

@@ -33,7 +33,6 @@ import 概念詞
 import 拆解前處理 as _拆層
 import 四七零積木 as _四七零積木
 import 短句讀法 as _短句讀法
-import 句號判定 as _句號判定
 import 句子成分 as _句成
 import 剖句記錄 as _剖記
 import 數詞 as _數詞表
@@ -382,8 +381,8 @@ def _切句(q):
     if '--不要A1三十二錢買' not in sys.argv:
         q = re.sub('\\b(buy|buys|bought) (\\$' + _NUM + ') in (?=[a-z])', lambda m: {'buy': 'spend', 'buys': 'spends', 'bought': 'spent'}[m.group(1)] + ' ' + m.group(2) + ' on ', q)
     if _拆解旗 and _拆解旗[-1] == '拆' and _拆層.步開('句號'):
-        return _句成.切句(q, '句號')
-    return [x for x in _句成.切句(q) if x]
+        return 題文正規.切句(q, '句號')
+    return [x for x in 題文正規.切句(q, '舊') if x]
 
 def _有數(t):
     if EJ._RE數.search(t):
@@ -1031,6 +1030,7 @@ _wn = None
 def _動還原開():
     return '--不要讀解_動詞還原' not in sys.argv and os.environ.get('英文讀解_動詞還原') != '0'
 from 查詢帳_入口 import 記帳 as _記帳
+import 題文正規
 
 @_記帳('英文讀解._morphy或原')
 def _morphy或原(v, pos):
@@ -1528,7 +1528,7 @@ def _狀(w, 主, 物, 式, 句, 現=True):
 
 def _首句過去(w):
     全 = getattr(w, '十三全文', '') or ''
-    首 = _句成.切句(全.strip(), maxsplit=1)[0] if 全 else ''
+    首 = 題文正規.切句(全.strip(), '舊', maxsplit=1)[0] if 全 else ''
     return bool(re.search('\\b(?:had|was|were)\\b', 首)) and (not re.search('\\b(?:has|have|is|are)\\b', 首))
 
 def _顯式(e, w=None):
@@ -4229,7 +4229,7 @@ def 讀七(w, t):
 def 計畫逐份缺基數(q):
     if os.environ.get('計畫逐份缺基數', '1') == '0' or not re.search('(?i)\\b(?:left|remain(?:ing)?)\\b', q):
         return False
-    句 = _句成.切句(q.strip())
+    句 = 題文正規.切句(q.strip(), '舊')
     if len(句) != 3 or not re.search('(?i)\\b(?:left|remain(?:ing)?)\\b', 句[-1]):
         return False
     if re.search('(?i)\\b(?:now|currently|at present|before|today)\\b', 句[-1]):
@@ -9295,7 +9295,7 @@ _三一範圍RE = re.compile('(?:\\b(?:aged|ages|ranging from|from) )?\\b(?P<a>\
 
 def _三一背景數(q):
     報 = []
-    句們 = _句成.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     問 = 句們[-1] if 句們 else ''
 
     def 年(m):
@@ -9363,7 +9363,7 @@ def _三二別物干擾(q, r):
     未用 = re.findall('【未用：干擾】數字 (\\d+(?:\\.\\d+)?)', '\n'.join(過))
     if not 未用:
         return False
-    問 = _句成.切句(q.strip())[-1].lower()
+    問 = 題文正規.切句(q.strip(), '舊')[-1].lower()
     for v in 未用:
         m = re.search(f'(?<![\\d.]){re.escape(v)} ([a-z]+)', q)
         if not m:
@@ -9714,7 +9714,7 @@ def _三九連字資訊(q):
         if _單(m[3]) != 目標 or m[3].lower() == 目標:
             return m[0]
         尾 = 事實[m.end():]
-        句尾 = _句成.切句(尾, maxsplit=1)[0].lower()
+        句尾 = 題文正規.切句(尾, '舊', maxsplit=1)[0].lower()
         if _四十開('四十連字期間') and (re.search('\\b(?:every|each|per)\\b', 句尾) or set(re.findall('[a-z]+', 句尾)) & _三八期詞.keys() or re.search('\\b\\d+(?:\\.\\d+)?\\s+(?:seconds?|minutes?|hours?|days?|nights?|weeks?|months?|years?)\\b', EJ.數字詞(句尾))):
             待接期間 = True
             return m[0]
@@ -9793,7 +9793,7 @@ def _三十同物合計(q):
         陳文 = ' '.join((str(x) for x in S)).lower()
         失 = '\\b(?:gives? away|gave away|given away|gives|gave|sells|sold|loses|lost|eats|ate|spends|spent|uses|used|donates|donated|throws? away|threw away|breaks|broke|drops|dropped)\\b'
         if _四六開('四六同物合計給出'):
-            _原陳 = ' '.join(_句成.切句(q.strip())[:-1]).lower()
+            _原陳 = ' '.join(題文正規.切句(q.strip(), '舊')[:-1]).lower()
             if re.search('\\b(?:gifts|gifted|contributes|contributed|lends|lent|gives|gave|donates|donated)\\b[^.]*?\\bto\\b', _原陳) and (not re.search('\\b(?:gift|contribut|lend|lent)', ' '.join(map(str, 問碼.槽)).lower())):
                 return None
         if re.search(失, 陳文) and (not re.search(失, ' '.join(map(str, 問碼.槽)).lower())):
@@ -9933,7 +9933,7 @@ def _三十兩數剩(q):
     if 拿物2 and 拿物2[-1] not in 起物:
         return None
     if os.environ.get('英文讀解_四七無') != '1' and 開('四七兩數換人'):
-        句們0 = [x for x in _句成.切句(q.strip()) if x]
+        句們0 = [x for x in 題文正規.切句(q.strip(), '舊') if x]
         _非 = {'The', 'A', 'An', 'There', 'Then', 'In', 'On', 'At', 'After', 'If', 'When', 'Later', 'Each', 'Every', 'How', 'What'}
         主們 = []
         for x in 句們0[:-1]:
@@ -9943,7 +9943,7 @@ def _三十兩數剩(q):
         if len(set(主們)) > 1:
             return None
     if os.environ.get('A1七五') != '0' and '--不要A1七五問人' not in sys.argv:
-        句們1 = [x for x in _句成.切句(q.strip()) if x]
+        句們1 = [x for x in 題文正規.切句(q.strip(), '舊') if x]
         _非1 = {'How', 'What', 'If', 'Then', 'After', 'Before', 'In', 'On', 'At', 'Now', 'When', 'Altogether', 'Total', 'I'}
         問名 = {x for x in re.findall('\\b([A-Z][a-z]+)\\b', 句們1[-1]) if x not in _非1 and (not EJ_代詞(x))}
         起名 = re.match('([A-Z][a-z]+)\\b', 句們1[0]) if 句們1 else None
@@ -10179,7 +10179,7 @@ def _三一碼帳(q):
         _單場 = lambda w: _單(w.lower())
         起場 = {_單場(S[k + 2] if C[k + 1] == 碼冠 and k + 2 < len(S) else S[k + 1]) for k in cl0 if k > k0 and k + 1 < len(S) and (S[k] in ('in', 'into', 'on', 'inside')) and (R.句[k + 1] == R.句[k0])}
         _場RX = '(?i)\\b(?:in|inside|on|at) (?:the|a|an|his|her|their|its) ([a-z]+)'
-        問場 = [_單場(w) for w in re.findall(_場RX, _句成.切句(q.strip())[-1])]
+        問場 = [_單場(w) for w in re.findall(_場RX, 題文正規.切句(q.strip(), '舊')[-1])]
         if not 問場 or not 起場 or any((w not in 起場 for w in 問場)):
             return None
         原開 = 開('四六原文場所')
@@ -10187,7 +10187,7 @@ def _三一碼帳(q):
         同數 = bool(原) and re.findall('\\d+', 原) == re.findall('\\d+', q)
         原問場, 原起場 = ([], set())
         if 同數:
-            原句們 = _句成.切句(原.strip())
+            原句們 = 題文正規.切句(原.strip(), '舊')
             原問場 = [_單場(w) for w in re.findall(_場RX, re.sub('(?i)\\s+(?:when|as) the [a-z]+ (?:began|started|begins|starts)\\s*\\?\\s*$', '?', 原句們[-1]))]
             m數 = re.search('\\d+', 原)
             起子句 = re.split('(?i)[.?!]\\s|,? and | then ', 原[m數.end():] if m數 else '', maxsplit=1)[0]
@@ -10417,7 +10417,7 @@ def _三一碼帳(q):
     if not 事們 or 件數 is not None:
         return None
     if _四五開('四五起點問'):
-        _句們 = _句成.切句(q.strip())
+        _句們 = 題文正規.切句(q.strip(), '舊')
         _問句 = _句們[-1].lower()
         if re.search('\\b' + 概念詞.正規('起點·問句', 位置='英文讀解.四五起點問') + '\\b', _問句):
             if 起句 != 0 or not re.search('\\b(?:did|does|do) [^?]*\\b(?:have|own|hold|keep)\\b|\\b(?:had|owned|held)\\b', _問句) or re.search('\\b(?:at the start of|at the beginning of) (?:the|a|an|his|her|their)\\b', _問句) or (not (v0 and C[v0[-1]] in (碼有, 碼持))) or re.search('\\b(?:after|left|now|remaining|still|then)\\b', _句們[0], re.I):
@@ -10689,7 +10689,7 @@ def _三一分項加權(q):
     s = re.sub('\\s+', ' ', s)
     if 'respectively' not in s.lower():
         return None
-    句們 = [x.strip() for x in _句成.切句(s) if x.strip()]
+    句們 = [x.strip() for x in 題文正規.切句(s, '舊') if x.strip()]
     列 = '(?:\\d+, )+(?:and )?\\d+|\\d+ and \\d+'
     類列 = '(?:[a-z]+, )+(?:and )?[a-z]+|[a-z]+ and [a-z]+'
     率 = None
@@ -10775,7 +10775,7 @@ def _三一句們(q):
     s = re.sub('\\s+([.,?!])', '\\1', s)
     if re.search('(?i)\\bhundred\\b', q):
         s = re.sub('\\b(\\d+)00 (\\d{1,2})\\b', lambda m: str(int(m.group(1)) * 100 + int(m.group(2))), s)
-    return (s, [x.strip() for x in _句成.切句(s) if x.strip()])
+    return (s, [x.strip() for x in 題文正規.切句(s, '舊') if x.strip()])
 
 def _三一ok(v, 步):
     return {'status': 'ok', '路由': '英文讀解', 'value': v, '推測': False, '拒因': '', '過程': 步 + [f'答：{v}']}
@@ -11722,7 +11722,7 @@ def _三二商餘(q):
     if not 開('三二商餘'):
         return None
     t = re.sub('\\s+', ' ', q).strip()
-    句們 = _句成.切句(t)
+    句們 = 題文正規.切句(t, '舊')
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return None
     問, 事 = (句們[-1], ' '.join(句們[:-1]))
@@ -12160,7 +12160,7 @@ def _三三連切(q):
     if not _三三開('三三連切'):
         return None
     t = re.sub('\\s+', ' ', q).strip()
-    句們 = _句成.切句(t)
+    句們 = 題文正規.切句(t, '舊')
     if not 句們[-1].endswith('?') or not re.search('(?i)\\bhow long is (?:it|each piece|the piece|that piece)\\b', 句們[-1]):
         return None
     m0 = re.search('(?i)\\bhas (\\d+(?:\\.\\d+)?) ([a-z]+) of ([a-z]+)\\b', t)
@@ -12226,7 +12226,7 @@ def _三三動詞(w):
 
 def _三三前端切(q):
     t = re.sub('\\s+', ' ', q).strip()
-    句們 = _句成.切句(t)
+    句們 = 題文正規.切句(t, '舊')
     out = []
     for i, s in enumerate(句們):
         s = re.sub('^Then,? ([a-z])', lambda m: m.group(1).upper(), s)
@@ -12253,7 +12253,7 @@ def _三三剩餘鏈(q):
     if not _三三開('三三剩餘鏈'):
         return None
     t = _三三前端切(q)
-    句們 = _句成.切句(t)
+    句們 = 題文正規.切句(t, '舊')
     問, 事 = (句們[-1], 句們[:-1])
     if not 問.endswith('?') or len(事) < 2 or re.search('\\d', 問):
         return None
@@ -12380,7 +12380,7 @@ def _長度分量開():
 
 def _長度分量扣除(q):
     from 分層.底層 import 世界
-    句們 = _句成.切句(q)
+    句們 = 題文正規.切句(q, '舊')
     if len(句們) < 3:
         return None
     起點 = _長度起點.fullmatch(句們[0])
@@ -12476,7 +12476,7 @@ def _三三分數拿走(q):
         if 長度 is not None:
             return 長度
     t = re.sub('\\s+', ' ', q).strip()
-    句們 = _句成.切句(t)
+    句們 = 題文正規.切句(t, '舊')
     問, 事 = (句們[-1], 句們[:-1])
     if len(事) < 2 or not 問.endswith('?') or re.search('\\d', 問):
         return None
@@ -12519,7 +12519,7 @@ def _三三裝盒停(q):
     if not _三三開('三三裝盒停'):
         return None
     t = re.sub('\\s+', ' ', q).strip()
-    句們 = _句成.切句(t)
+    句們 = 題文正規.切句(t, '舊')
     問, 事 = (句們[-1], 句們[:-1])
     if not 問.endswith('?') or len(事) < 2:
         return None
@@ -12579,7 +12579,7 @@ def _三三段長(q):
     if not _三三開('三三段長'):
         return None
     t = re.sub('\\s+', ' ', q).strip()
-    句們 = _句成.切句(t)
+    句們 = 題文正規.切句(t, '舊')
     問, 事 = (句們[-1], 句們[:-1])
     if not 問.endswith('?') or len(事) not in (2, 3) or re.search('\\d', 問):
         return None
@@ -12616,7 +12616,7 @@ def _三四否定略(q):
     if not _三四開('三四否定略'):
         return None
     t = re.sub('\\s+', ' ', q).strip()
-    句們 = _句成.切句(t)
+    句們 = 題文正規.切句(t, '舊')
     問 = 句們[-1]
     if not 問.endswith('?') or re.search('\\d', 問):
         return None
@@ -12699,7 +12699,7 @@ def _三四單帳流(q):
     except Exception:
         return None
     s = re.sub('\\s+', ' ', s).strip()
-    句們 = [x.strip() for x in _句成.切句(s) if x.strip()]
+    句們 = [x.strip() for x in 題文正規.切句(s, '舊') if x.strip()]
     if len(句們) < 3 or not 句們[-1].endswith('?') or any(('?' in x for x in 句們[:-1])):
         return None
     問 = 句們[-1]
@@ -12945,7 +12945,7 @@ def _三五分數(s):
 
 def _三五句(q):
     s = EJ.數字詞(q).strip()
-    return [x.strip() for x in _句成.切句(s) if x.strip()]
+    return [x.strip() for x in 題文正規.切句(s, '舊') if x.strip()]
 
 def _三五部件數(q):
     if not _三五開('三五部件數'):
@@ -13216,7 +13216,7 @@ def _三六分句(q):
     s = EJ.數字詞(q).strip()
     s = re.sub('(?<=\\d),(?=\\d{3}\\b)', '', s)
     s = re.sub('\\$(\\d+(?:\\.\\d+)?)', '\\1 dollars', s)
-    return [x.strip() for x in _句成.切句(s) if x.strip()]
+    return [x.strip() for x in 題文正規.切句(s, '舊') if x.strip()]
 _三六淘汰 = 'smudged|discarded|defective|damaged|broken|blurry|torn|ruined|spoiled|rotten|faulty|cracked|unusable|thrown away|had (?:printing |some )?(?:errors|defects|mistakes)|came out (?:blurry|wrong|damaged|smudged)'
 
 def _三六百分淘汰(q):
@@ -13294,7 +13294,7 @@ def _三六缺錢(q):
 _三六時間尾 = re.compile('\\s+(?:(?:after|before|during) (?:class|school|lunch|dinner|breakfast|work|practice|the game|the party|recess)|in the (?:morning|afternoon|evening)|at (?:night|noon|lunch)|(?:this|last|next) (?:week|weekend|month|year|morning|afternoon|evening)|on (?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)|today|yesterday|later)(?=[.!])')
 
 def _三六剝時間尾(q):
-    句們 = _句成.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     if len(句們) < 2 or re.search('\\b(?:before|after|during|morning|afternoon|evening|week|weekend|month|year|today|yesterday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|class|school|lunch)\\b', 句們[-1], re.I):
         return q
     新 = [_三六時間尾.sub('', s) for s in 句們[:-1]]
@@ -13321,7 +13321,7 @@ def _三七連續整數(q):
     if not _三七開('三七連續整數'):
         return None
     s = EJ.數字詞(q).strip()
-    句們 = [x.strip() for x in _句成.切句(s) if x.strip()]
+    句們 = [x.strip() for x in 題文正規.切句(s, '舊') if x.strip()]
     if len(句們) != 3:
         return None
     m0 = re.search('(?i)\\b2 consecutive ((?:(?:positive|whole|natural|even|odd|non-negative) )*)(integers|numbers)\\b', 句們[0])
@@ -13916,7 +13916,7 @@ _三八量詞 = '\\b(?:half|all|rest|remaining|some|none|each|every|more|less|fe
 _三八剝中 = []
 
 def _三八剝背景(q):
-    句們 = _句成.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     if len(句們) < 2:
         return q
     if len(句們) >= 3 and (not re.search('\\d', EJ.數字詞(句們[0]))) and (not re.search(_三八量詞, 句們[0], re.I)) and re.match('(?:After|When|While|During|Upon|On|At|In)\\b.*\\b(?:went|goes|go|arrived|arrives|got|getting|visited|visiting|traveled|travelled)\\b', 句們[0]):
@@ -14817,7 +14817,7 @@ def _三九三單動(w):
 _三九常動 = {'pay', 'buy', 'give', 'sell', 'spend', 'get', 'take', 'make', 'put', 'keep', 'lose', 'find', 'eat', 'use', 'save', 'earn', 'add', 'receive', 'collect', 'pick', 'bake', 'plant', 'drive', 'walk', 'run', 'read', 'write', 'work', 'share', 'split', 'divide', 'pour', 'drain', 'fill', 'pack', 'set', 'need', 'want', 'have', 'owe', 'borrow', 'lend', 'return', 'trade', 'cut', 'throw', 'break', 'donate'}
 
 def _三九補主詞(q):
-    句們 = [x for x in _句成.切句(q.strip()) if x]
+    句們 = [x for x in 題文正規.切句(q.strip(), '舊') if x]
     if len(句們) < 2:
         return q
     out, 改 = ([], False)
@@ -14907,7 +14907,7 @@ _四十用 = {'pour': 'use', 'pours': 'uses', 'poured': 'used'}
 def _四十換單位(q):
     if not _四十開('四十換單位'):
         return q
-    句們 = _句成.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     if len(句們) < 2:
         return q
     mq = re.search('\\bhow many ([a-z]+)\\b', 句們[-1].lower())
@@ -14932,7 +14932,7 @@ def _四十換單位(q):
 def _四十倒出(q, 核範圍=False):
     if 'pour' not in q:
         return (q, False)
-    句們 = _句成.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     新 = []
     範圍待定 = False
     for i, s in enumerate(句們):
@@ -14979,7 +14979,7 @@ def _四一負守(q, r):
 def _四一條件事實(q):
     if not _四一開('四一條件事實') or not re.search('\\b[Ii]f\\b', q):
         return q
-    句們 = _句成.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     for _ in range(2):
         末 = 句們[-1]
         if not 末.rstrip().endswith('?'):
@@ -15009,7 +15009,7 @@ _四一倒中 = []
 def _四一圓屬性(q):
     if not _四一開('四一圓屬性') or not re.search('\\b(?:diameter|radius)\\b', q):
         return None
-    句們 = _句成.切句(EJ.數字詞(q).strip())
+    句們 = 題文正規.切句(EJ.數字詞(q).strip(), '舊')
     if len(句們) < 2:
         return None
     事 = []
@@ -15040,7 +15040,7 @@ def _四一圓屬性(q):
 def _四一倒自位置(q):
     if 'pour' not in q or not _四一開('四一倒自位置'):
         return q
-    句們 = _句成.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     ql = 句們[-1].lower()
     新 = []
     for s in 句們[:-1]:
@@ -15068,7 +15068,7 @@ def _四二名(s):
     return m.group(1)
 
 def _四二剝無數句(q):
-    句們 = _句成.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     if len(句們) < 3 or not 句們[-1].endswith('?'):
         return q
     有數句 = [bool(re.search('\\d', EJ.數字詞(s))) for s in 句們]
@@ -15137,7 +15137,7 @@ def _四二入口正規(q):
     if _四二開('四二共用數量'):
         q = re.sub('\\b(' + _四二過去 + ') and (' + _四二過去 + ') (\\d+(?:\\.\\d+)? [a-z]+)\\b', lambda m: f'{m.group(1)} {m.group(3)} and {m.group(2)} {m.group(3)}', q)
     if _四二開('四二放進容器'):
-        句們 = _句成.切句(q.strip())
+        句們 = 題文正規.切句(q.strip(), '舊')
         十七 = os.environ.get('讀英文十七放入正規', '1') not in ('0', 'false', 'False')
         問尾 = 句們[-1].split(',')[-1] if 句們 else ''
         if len(句們) >= 2 and (re.search('\\b(?:left|remaining|remain)\\b', 問尾, re.I) or (十七 and re.search('\\b(?:does|do|did) (?:[A-Z][a-z]+|he|she|they) (?:still )?have now\\b', 問尾, re.I))):
@@ -15160,7 +15160,7 @@ def _四三入口正規(q):
             q = re.sub(f'\\b{m.group(1)} took {re.escape(m.group(4))} from (?:him|her)\\.', f'{m.group(1)} lost {m.group(4)} {m.group(3)}.', q, 1)
     if _四三開('四三決定加入'):
         q = re.sub('\\b(\\d+(?:\\.\\d+)? [a-z]+) decided to join( in| them| us)?\\b', lambda m: f"{m.group(1)} joined{m.group(2) or ' in'}", q)
-    if _四三開('四三包裝干擾') and (not re.search('\\b(?:package|packages|pack|packs)\\b', _句成.切句(q.strip())[-1], re.I)):
+    if _四三開('四三包裝干擾') and (not re.search('\\b(?:package|packages|pack|packs)\\b', 題文正規.切句(q.strip(), '舊')[-1], re.I)):
         q = re.sub('(?:^|(?<=[.!?] ))Each [a-z]+ comes in a package of \\d+\\.\\s*', '', q)
     if _四三開('四三買走某人的'):
         q = re.sub("\\b([A-Z][a-z]+) bought (\\d+(?:\\.\\d+)?) of ([A-Z][a-z]+) ?'s ([a-zA-Z][a-zA-Z ]*?) ?\\.", lambda m: f'{m.group(3)} sold {m.group(2)} {m.group(4)} to {m.group(1)}.' if m.group(1) != m.group(3) else m.group(0), q)
@@ -15169,12 +15169,12 @@ def _四三入口正規(q):
         q = re.sub('\\b(put|puts|placed|places|packed|packs) (\\d+(?:\\.\\d+)?) of (?:those|these|the|her|his|their) ([a-z]+) (in|into) an empty (' + _四二容器 + ')\\b', '\\1 \\2 \\3 \\4 a \\5', q)
         q = re.sub('\\b(put|puts|placed|places|packed|packs) (\\d+(?:\\.\\d+)?) of (?:those|these|the|her|his|their) ([a-z]+) (in|into) (a|an|one) ', '\\1 \\2 \\3 \\4 \\5 ', q)
         q = re.sub('\\bHow many of the (?:collected|remaining|original) ([a-z]+)\\b', 'How many \\1', q)
-        句們 = _句成.切句(q.strip())
+        句們 = 題文正規.切句(q.strip(), '舊')
         if len(句們) >= 3 and re.search('\\b(?:have|has)\\b', 句們[-1]) and (not re.search('\\b(?:in|inside) (?:the|her|his|their) (?:wallet|pocket|purse)\\b', 句們[-1])):
             留 = [s for s in 句們[:-1] if not re.fullmatch('(?:[A-Z][a-z]+|He|She) (?:puts|put|placed|places) (?:those|these|the) (\\d+(?:\\.\\d+)?) [a-z]+ (?:in|into) (?:her|his|their) (?:wallet|pocket|purse)\\.', s)]
             if len(留) == len(句們) - 1 - 1:
                 q = ' '.join(留 + [句們[-1]])
-    if _四三開('四三給予句') and (not re.search('\\b(?:receive|received|get from|got from|gift|gifted|gifts|contribute|contributed|contributes)\\b', _句成.切句(q.strip())[-1])):
+    if _四三開('四三給予句') and (not re.search('\\b(?:receive|received|get from|got from|gift|gifted|gifts|contribute|contributed|contributes)\\b', 題文正規.切句(q.strip(), '舊')[-1])):
         _給 = {'gifted': 'gave', 'gifts': 'gives', 'gift': 'give', 'contributed': 'gave', 'contributes': 'gives', 'contribute': 'give'}
 
         def _給換(m):
@@ -15284,7 +15284,7 @@ def _四四入口正規(q):
             return f"{m.group('s')} {m.group('v')} {m.group('a')}. {S2} {m.group('v')} {m.group('b')}{m.group('t')}"
         q = re.sub(f'\\b(?P<s>{_四四主}) (?P<v>bought|buys|purchased|purchases|ordered|orders|sold|sells) (?P<a>{_四四數} [a-z][a-z \\-]*? {_四四價}),? and (?P<b>{_四四數} [a-z][a-z \\-]*? {_四四價})(?P<t>(?=[.?!]))', _拆, q)
     if _四四開('四四百分漲'):
-        句們 = _句成.切句(q.strip())
+        句們 = 題文正規.切句(q.strip(), '舊')
         if len(句們) == 3:
             m1 = re.fullmatch("([A-Z][a-z]+'s|His|Her|Their|The) ((?:monthly |weekly |yearly |annual |daily )?(?:bill|rent|salary|price|wage|fee|allowance|cost))(?: is| was) \\$(\\d+(?:\\.\\d+)?)(?: (?:per|a|each) (?:month|week|year|day))?\\.", 句們[0])
             m2 = re.fullmatch('(?:His|Her|Their|The) (.+?) (?:was |has )?(increased|decreased|went up|went down|rose|dropped) by (\\d+|[a-z\\-]+)(?: percent|%)(?: (?:when|after|because) [^.]+)?\\.', 句們[1])
@@ -15302,7 +15302,7 @@ def _四四入口正規(q):
     if _四四開('四四被動問'):
         _mp = re.search('\\bHow many ([a-z][a-z ]*?) (?:were|was) [a-z]+ by [A-Z][a-z]+\\?\\s*$', q)
         _物 = _單(_mp.group(1).split()[-1]) if _mp else ''
-        if _mp and (not any((not re.search('\\d', EJ.數字詞(s)) and (not re.search("\\bnot\\b|n't\\b", s)) and any((_單(t) == _物 for t in re.findall('[a-z]+', s.lower()))) for s in _句成.切句(q.strip())[:-1]))):
+        if _mp and (not any((not re.search('\\d', EJ.數字詞(s)) and (not re.search("\\bnot\\b|n't\\b", s)) and any((_單(t) == _物 for t in re.findall('[a-z]+', s.lower()))) for s in 題文正規.切句(q.strip(), '舊')[:-1]))):
             q = re.sub('\\bHow many ([a-z][a-z ]*?) (?:were|was) (sold|bought|made|baked|picked|collected|eaten|given away|found|caught|planted|grown|written|read|used) by ([A-Z][a-z]+)\\?\\s*$', lambda m: f"How many {m.group(1)} did {m.group(3)} {_lem(m.group(2).split()[0])}{(' away' if m.group(2).endswith(' away') else '')}?", q)
     if _四四開('四四找還'):
         m = re.match('\\s*([A-Z][a-z]+) was given (?:a )?\\$(\\d+(?:\\.\\d+)?)(?: bill)? by (her|his) (mother|father|mom|dad|parents|aunt|uncle|grandmother|grandfather) to buy [^.\\d]*\\.', q)
@@ -15359,7 +15359,7 @@ def _四四未知守(q, r):
         return dict(r, status='refuse', value=None, 拒因=拒因, 過程=[*r.get('過程', []), f'沒答：{拒因}（讀英文四四 原量守）'])
     if not re.search('\\b(?:an|some) unknown (?:number|amount|quantity) of\\b', q, re.I):
         return r
-    if re.search('\\bunknown\\b', _句成.切句(q.strip())[-1], re.I):
+    if re.search('\\bunknown\\b', 題文正規.切句(q.strip(), '舊')[-1], re.I):
         return r
     拒因 = '題目明寫起點是未知數（an unknown number of …），不能當 0'
     return dict(r, status='refuse', value=None, 拒因=拒因, 過程=[*r.get('過程', []), f'沒答：{拒因}（讀英文四四 未知守）'])
@@ -15388,7 +15388,7 @@ def _四五長尾族(q):
     s = re.sub('(?<=\\d),(?=\\d{3}\\b)', '', re.sub('\\s+', ' ', s)).strip()
     s = re.sub('\\$ (?=\\d)', '$', s)
     數們 = re.findall(_四五數, s)
-    句們 = [x.strip() for x in _句成.切句(s) if x.strip()]
+    句們 = [x.strip() for x in 題文正規.切句(s, '舊') if x.strip()]
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return None
     問 = 句們[-1]
@@ -15498,7 +15498,7 @@ def _四六鐘點帳(q):
     if not re.search(_四六鐘, q):
         return None
     t = EJ.數字詞(re.sub('\\s+', ' ', q.strip()))
-    句們 = [x.strip() for x in _句成.切句(t, '舊前瞻大寫') if x.strip()]
+    句們 = [x.strip() for x in 題文正規.切句(t, '舊前瞻大寫') if x.strip()]
     if len(句們) < 3 or not 句們[-1].endswith('?'):
         return None
     N = _四六數
@@ -15574,7 +15574,7 @@ def _四六句(q):
     s = EJ.數字詞(q)
     s = re.sub('(?<=\\d),(?=\\d{3}\\b)', '', re.sub('\\s+', ' ', s)).strip()
     s = re.sub('\\$ (?=\\d)', '$', s)
-    return (s, [x.strip() for x in _句成.切句(s) if x.strip()])
+    return (s, [x.strip() for x in 題文正規.切句(s, '舊') if x.strip()])
 
 def _四六族(q):
     if os.environ.get('英文讀解_四六無') == '1':
@@ -16029,7 +16029,7 @@ def _四六每份(q):
     if len(句們) < 3:
         return None
     s2 = re.sub(' and (puts|gives) ', '. She \\1 ', s)
-    句們 = [x.strip() for x in _句成.切句(s2) if x.strip()]
+    句們 = [x.strip() for x in 題文正規.切句(s2, '舊') if x.strip()]
     問, 陳 = (句們[-1], ' '.join(句們[:-1]))
     N = _四六數
     mg = re.search(f"\\b([A-Z][a-z]+) has ({N}) ({'|'.join(_四六人群)})\\.", 陳)
@@ -16256,7 +16256,7 @@ def _四四結果(v, 名, *過程):
     return {'status': 'ok', '路由': '英文讀解', 'value': Fraction(v), '推測': False, '拒因': '', '過程': [*過程, f'答：{Fraction(v)}', f'（讀英文四四：{名}）']}
 
 def _四四長尾族(q):
-    句們 = _句成.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     問 = 句們[-1] if 句們 else ''
     陳 = ' '.join(句們[:-1])
     if _四四開('四四分組大小'):
@@ -16306,7 +16306,7 @@ def _四四長尾族(q):
 def _四四界限問(q):
     if not _四四開('四四界限問'):
         return None
-    句們 = _句成.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     if len(句們) != 2:
         return None
     m = re.fullmatch('The (?:number of ([a-z]+) in (?:a|an|each|every|one) ([a-z]+)|([a-z]+) size) must be (at most|at least) (\\d+(?:\\.\\d+)?)\\.', 句們[0])
@@ -16389,7 +16389,7 @@ _補物中 = []
 def _剩無源47(q):
     if os.environ.get('讀英文四七剩餘', '1') == '0':
         return False
-    句們 = _句成.切句(q.strip())
+    句們 = 題文正規.切句(q.strip(), '舊')
     if len(句們) < 2:
         return False
     身 = ' '.join(句們[:-1])
@@ -16468,20 +16468,20 @@ def _解總(q):
             r = _借讀.讀解出口(q, r, 解)
         except Exception:
             pass
-    if isinstance(r, dict) and 外層 and (r.get('status') == 'ok') and (os.environ.get('英文讀解_起始問未知變化', '1') != '0') and re.search('(?i)\\b(?:start(?:ed)? with|begin with|began with|at first|originally|initially|in the beginning|to begin with|at the start|before)\\b', (_句成.切句(q.strip()) or [''])[-1]) and re.search('(?i)\\b(?:After|Once|When|Following)\\s+(?:[a-z]+\\s+)?[a-z]+(?:ing|ed)?\\s+(?:some|a few|several|many|a number of|part of|most of|half of|a lot of|a bunch of)\\b', q):
+    if isinstance(r, dict) and 外層 and (r.get('status') == 'ok') and (os.environ.get('英文讀解_起始問未知變化', '1') != '0') and re.search('(?i)\\b(?:start(?:ed)? with|begin with|began with|at first|originally|initially|in the beginning|to begin with|at the start|before)\\b', (題文正規.切句(q.strip(), '舊') or [''])[-1]) and re.search('(?i)\\b(?:After|Once|When|Following)\\s+(?:[a-z]+\\s+)?[a-z]+(?:ing|ed)?\\s+(?:some|a few|several|many|a number of|part of|most of|half of|a lot of|a bunch of)\\b', q):
         因 = '問起始量，但中間的變化量沒說（some／several…），倒推不出'
         r = {'status': 'refuse', '路由': '英文讀解', 'value': None, '推測': False, '拒因': 因, '過程': [因, *(r.get('過程') or [])], '確認缺量': True}
-    if isinstance(r, dict) and 外層 and (r.get('status') == 'ok') and (os.environ.get('英文讀解_量沒說的變化', '1') != '0') and re.search('(?i)\\b(?:now|left|remain\\w*|still|at the end|in the end)\\b', (_句成.切句(q.strip()) or [''])[-1]) and re.search('(?i)\\b(?:spend|spent|spends|use|used|uses|give|gave|gives|eat|ate|eats|lose|lost|loses|sell|sold|sells|donate|donated|donates|buy|bought|buys|get|got|gets|receive|received|receives|find|found|finds)\\s+(?:away\\s+)?(?:some|several|a few|part|most)\\b(?! of (?:the )?\\d)', q):
+    if isinstance(r, dict) and 外層 and (r.get('status') == 'ok') and (os.environ.get('英文讀解_量沒說的變化', '1') != '0') and re.search('(?i)\\b(?:now|left|remain\\w*|still|at the end|in the end)\\b', (題文正規.切句(q.strip(), '舊') or [''])[-1]) and re.search('(?i)\\b(?:spend|spent|spends|use|used|uses|give|gave|gives|eat|ate|eats|lose|lost|loses|sell|sold|sells|donate|donated|donates|buy|bought|buys|get|got|gets|receive|received|receives|find|found|finds)\\s+(?:away\\s+)?(?:some|several|a few|part|most)\\b(?! of (?:the )?\\d)', q):
         因 = '問現在的量，但有一筆變化量沒說（some／several…），算不出'
         r = {'status': 'refuse', '路由': '英文讀解', 'value': None, '推測': False, '拒因': 因, '過程': [因, *(r.get('過程') or [])], '確認缺量': True}
     if isinstance(r, dict) and 外層 and (r.get('status') == 'ok') and (os.environ.get('英文讀解_量沒說的變化', '1') != '0'):
-        問0 = (_句成.切句(q.strip()) or [''])[-1]
+        問0 = (題文正規.切句(q.strip(), '舊') or [''])[-1]
         m0 = re.search('(?i)\\b(spend|spent|spends|use|used|uses|give|gave|gives|eat|ate|eats|lose|lost|loses|sell|sold|sells|donate|donated|donates)\\s+(?:away\\s+)?(?:some|several|a few|part|most)\\b(?! of (?:the )?\\d)', q)
         if m0 and re.search('(?i)\\b(?:remaining|the rest|left|leftover|what (?:was|is) left)\\b', q[m0.end():]) and (not re.search(f'(?i)\\b{re.escape(m0.group(1)[:3])}', 問0)):
             因 = '前面有一筆用掉／給掉的量沒說（some…），後面拿剩下的來算 → 剩多少不知道'
             r = {'status': 'refuse', '路由': '英文讀解', 'value': None, '推測': False, '拒因': 因, '過程': [因, *(r.get('過程') or [])], '確認缺量': True}
     if isinstance(r, dict) and 外層 and (r.get('status') == 'ok') and (os.environ.get('英文讀解_持有量沒說', '1') != '0'):
-        問0 = (_句成.切句(q.strip()) or [''])[-1]
+        問0 = (題文正規.切句(q.strip(), '舊') or [''])[-1]
         問0 = re.split('(?i),?\\s+(?:given that|knowing that|if|when|once|assuming|provided that)\\s+', 問0, maxsplit=1)[0]
         for m0 in re.finditer('\\b([A-Z][a-z]+)\\s+(?:has|had|have|owns|owned|starts with|started with|begins with|began with|keeps|kept|holds|held)\\s+(?:some|a few|several|many|a number of|a bunch of|a lot of|lots of)\\s+[a-z]+', q):
             if re.search('(?i)\\b(?:at first|originally|initially|to (?:begin|start) with|in the beginning|at the (?:start|beginning)|start\\w*|began|begin)\\b', 問0):
@@ -16492,7 +16492,7 @@ def _解總(q):
                 因 = f'{m0.group(1)} 的持有量沒說（{m0.group(0)}），問句又問到他 → 帳不知道'
                 r = {'status': 'refuse', '路由': '英文讀解', 'value': None, '推測': False, '拒因': 因, '過程': [因, *(r.get('過程') or [])], '確認缺量': True}
                 break
-    if isinstance(r, dict) and 外層 and (r.get('status') == 'ok') and (os.environ.get('英文讀解_錢有限小數', '1') != '0') and re.search('(?i)\\bhow much (?:money|did|does|do|will|would|is|was)\\b|\\bhow many (?:dollars|cents)\\b|\\b(?:cost|price|spend|earn|pay)\\b|\\$', (_句成.切句(q.strip()) or [''])[-1]):
+    if isinstance(r, dict) and 外層 and (r.get('status') == 'ok') and (os.environ.get('英文讀解_錢有限小數', '1') != '0') and re.search('(?i)\\bhow much (?:money|did|does|do|will|would|is|was)\\b|\\bhow many (?:dollars|cents)\\b|\\b(?:cost|price|spend|earn|pay)\\b|\\$', (題文正規.切句(q.strip(), '舊') or [''])[-1]):
         try:
             v0 = Fraction(str(r.get('value')))
             d0 = v0.denominator
@@ -16505,7 +16505,7 @@ def _解總(q):
         except Exception:
             pass
     if isinstance(r, dict) and 外層 and (r.get('status') == 'ok') and (os.environ.get('英文讀解_可數非整數', '1') != '0'):
-        m可 = re.search('(?i)\\bhow many ([a-z]+)\\b', (_句成.切句(q.strip()) or [''])[-1])
+        m可 = re.search('(?i)\\bhow many ([a-z]+)\\b', (題文正規.切句(q.strip(), '舊') or [''])[-1])
         if m可:
             try:
                 from 常識 import 常識預設 as _常
@@ -16522,7 +16522,7 @@ def _解總(q):
                 pass
     if isinstance(r, dict) and 外層 and (r.get('status') == 'ok') and (os.environ.get('英文讀解_每份已給', '1') != '0'):
         m每 = re.search('(?i)\\b(\\d+(?:\\.\\d+)?) ((?:[a-z]+ ){0,2}?[a-z]+) (?:in|on|into|onto|at|inside) each of (?:the |her |his |their )?(?:\\d+ )?((?:[a-z]+ ){0,2}[a-z]+)(?=[.,;]| and\\b| to\\b| for\\b)', q)
-        問0 = (_句成.切句(q.strip()) or [''])[-1]
+        問0 = (題文正規.切句(q.strip(), '舊') or [''])[-1]
         m問容 = re.search('(?i)\\b(?:in|on|at|inside) (each|every|one|a single|a|the|that|this) (?:[a-z-]+ ){0,3}?([a-z]+)(?=\\?| after| before| when| once| now| the\\b| that\\b)', 問0)
         if m每 and m問容:
             容 = m每.group(3).split()[-1].lower()
@@ -16558,7 +16558,7 @@ def _解總(q):
     try:
         過 = r.get('過程') if isinstance(r, dict) else None
         if isinstance(過, list) and os.environ.get('英文讀解_未進帳') != '0' and (not any((str(x).startswith('【丟失·未進帳】問句') for x in 過))):
-            問 = (_句成.切句(q.strip()) or [''])[-1]
+            問 = (題文正規.切句(q.strip(), '舊') or [''])[-1]
             新 = _問句新量(問, [str(x) for x in 過 if not str(x).startswith(('【', '沒答'))], q.strip()[:-len(問)] if q.strip().endswith(問) else '')
             if 新:
                 r['過程'] = 過 + [f"【丟失·未進帳】問句（問句帶新量 {'、'.join(新)}）：{問.rstrip('?')}"]
@@ -16580,7 +16580,7 @@ def _回指同事件(前, v, 身):
     詞 = [w[:4] for w in m.group(1).lower().split() if w not in ('the', 'a', 'an', 'has', 'have', 'had', 'is', 'was', 'been', 'out', 'away', 'up', 'after', 'when', 'once', 'since', 'before', 'if')]
     if not 詞:
         return False
-    for s in _句成.切句(身):
+    for s in 題文正規.切句(身, '舊'):
         if re.search(f'(?<![\\w.]){re.escape(v)}(?![\\d.])', s):
             根們 = {w[:4] for w in re.findall('[a-z]+', s.lower())}
             if all((w in 根們 or w in ('he', 'she', 'they') for w in 詞)):
@@ -16610,7 +16610,7 @@ _所求空間 = re.compile('\\bhow (?:many|much)\\b[^,;?!]*?\\b(?:(?:are|were|is
 def _所求地點缺量(q):
     if not isinstance(q, str):
         return None
-    句 = _句成.切句(q.strip())
+    句 = 題文正規.切句(q.strip(), '舊')
     if len(句) < 2 or not (m := _所求空間.fullmatch(句[-1].strip())):
         return None
     地 = ' '.join(m['地'].lower().split())
@@ -17735,7 +17735,7 @@ def _三三每件沒用(w, 丟):
     每名 = {_單(m.group(1)) for m in re.finditer('(?i)\\b(?:each|every|per)\\s+(?:of\\s+(?:his|her|their|the|its|my)\\s+)?([a-z]+)', 全)}
     if not 每名:
         return False
-    問句 = _句成.切句(全.strip(), '舊無問號')[-1]
+    問句 = 題文正規.切句(全.strip(), '舊無問號')[-1]
     問每 = {_單(m.group(1)) for m in re.finditer('(?i)\\b(?:each|every|per|a)\\s+([a-z]+)\\s*\\?', 問句)}
     for x in re.findall('【未用：干擾】數字 (\\d+(?:\\.\\d+)?)', '\n'.join(丟)):
         for m in re.finditer(f'(?<![\\d.]){re.escape(x)}\\s+([a-z]+)', 全):
@@ -18004,11 +18004,11 @@ def _晉升收緊(w, 丟, 族排=True, 容they=False):
         全文 = getattr(w, '十三全文', '') or ''
         if mP and 全文:
             for n in re.findall('【未用：干擾】數字 (\\d+(?:\\.\\d+)?)', '\n'.join(丟 or [])):
-                for 句 in _句成.切句(EJ.數字詞(全文)):
+                for 句 in 題文正規.切句(EJ.數字詞(全文), '舊'):
                     P0 = mP.group(1)
                     if re.search(f'(?<![\\d.]){re.escape(n)}(?![\\d.])', 句) and (not 句.rstrip().endswith('?')) and re.search(f'\\b(?:to|from) {P0}\\b|\\b(?:gives|gave|hands|handed|sends|sent|lends|lent|pays|paid) {P0}\\b', 句):
                         return f'沒用到的數 {n} 在提到 {mP.group(1)} 的句子裡（轉手事件），不是干擾'
-            for 句 in _句成.切句(EJ.數字詞(全文)):
+            for 句 in 題文正規.切句(EJ.數字詞(全文), '舊'):
                 if re.search(f'\\b{mP.group(1)} (?:has|had|have|owns|owned|got|collected) \\d+(?:\\.\\d+)? (?:fewer|more|less)\\b', 句) and ' than ' not in 句:
                     return f'{mP.group(1)} 的量是省略 than 的比較（相對量），不是絕對量'
     if 開('三十比較向') and _三十問比較.search(getattr(w, '問文', '') or '') and (not any((x.startswith('所求：') and re.search('−|差|比較', x) for x in w.過程))) and (sum((x.startswith('所求：') for x in w.過程)) < 2):
@@ -18082,7 +18082,7 @@ def _三三預設零沒用(w, 丟):
         物們 = [(物, 主) for 物, 主 in 物們 if 物 == 求物] or 物們
     全 = getattr(w, '十三全文', '') or ''
     if not 求:
-        問詞 = {_單(t) for t in re.findall('[a-z]+', _句成.切句(全.strip(), '舊無問號')[-1].lower())}
+        問詞 = {_單(t) for t in re.findall('[a-z]+', 題文正規.切句(全.strip(), '舊無問號')[-1].lower())}
         物們 = [(物, 主) for 物, 主 in 物們 if 物 <= 問詞] or 物們
     for v in re.findall('【未用：干擾】數字 (\\d+(?:\\.\\d+)?)', '\n'.join(丟)):
         for m in re.finditer(f'(?<![\\d.]){re.escape(v)}((?: [A-Za-z-]+){{1,3}})', 全):

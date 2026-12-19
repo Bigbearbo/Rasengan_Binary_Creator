@@ -5,6 +5,11 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from pathlib import Path as _語法模組路
+import sys as _語法模組sys
+if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
+    _語法模組sys.path.append(str(_語法模組路(__file__).resolve().parents[1]))
+import 題文正規
 
 def _chain(pack, top, d):
     prev = pack / f'parent_A{top}.zip'
@@ -70,7 +75,7 @@ def main_mode(pack, items):
             return c[:2] if c else None
 
         def sents(t, it):
-            return it.get('sentences') or re.split('(?<=[.!?])\\s+(?=[A-Z])', t)
+            return it.get('sentences') or 題文正規.切句(t, '舊前瞻大寫')
 
         def g5x(mod, t, it):
             s = sents(t, it)

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 題文正規
 from fractions import Fraction
 import 字組 as _字
 _數詞 = {'a': 1, 'an': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'fifteen': 15, 'twenty': 20}
@@ -281,7 +282,7 @@ def _種類事件(s, 物集們):
     return None
 
 def 解(q):
-    句們 = [s for s in re.split('(?<=[.?!])\\s+', q.strip()) if s.strip()]
+    句們 = [s for s in 題文正規.切句(q) if s.strip()]
     if len(句們) < 2 or not 句們[-1].endswith('?') or any((s.endswith('?') for s in 句們[:-1])):
         return None
     讀 = _讀()

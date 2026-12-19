@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 import re
 from dataclasses import dataclass
-import 句子成分
 from 分層.底層 import 世界
 from 分層.產出層 import 重複
 from 分層.詞形 import 單數
 from 英文讀解_七六順位 import _詞數
+import 題文正規
 _NUM = '(?:[0-9]+|' + '|'.join(_詞數) + ')'
 _WORD = '[a-z]+(?:-[a-z]+)*'
 _NP = f'{_WORD}(?: {_WORD}){{0,2}}?'
@@ -155,7 +155,7 @@ def _by_action(facts, want):
 def 解(question):
     if not re.search('\\beach\\b', question, re.I):
         return None
-    *facts, want = tuple((s.strip().rstrip('.?').lower() for s in 句子成分.切句(question))) or ('',)
+    *facts, want = tuple((s.strip().rstrip('.?').lower() for s in 題文正規.切句(question, '舊'))) or ('',)
     if len(facts) not in (1, 2):
         return None
     for read in (_in_containers, _by_recipients, _by_action):

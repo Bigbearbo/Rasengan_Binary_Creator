@@ -6,7 +6,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 MOD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MOD))
-import 共用前處理 as P
+import 題文正規
 import 語言客戶 as 客
 
 def _參(名, 預):
@@ -23,7 +23,7 @@ def 句們(n):
     for l in open(p, encoding='utf-8'):
         q = json.loads(l)['question']
         out.append(q)
-        out.extend(P.SPLIT_RE.split(q))
+        out.extend(題文正規.切句(q, '舊前瞻句首'))
         if len(out) >= n:
             break
     return list(dict.fromkeys((x.strip() for x in out if x.strip())))

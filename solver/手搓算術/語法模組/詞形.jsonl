@@ -1,0 +1,155 @@
+{"組別": "不規則名詞", "詞形": "shelves", "幹": "shelf"}
+{"組別": "不規則名詞", "詞形": "knives", "幹": "knife"}
+{"組別": "不規則名詞", "詞形": "loaves", "幹": "loaf"}
+{"組別": "不規則名詞", "詞形": "halves", "幹": "half"}
+{"組別": "不規則名詞", "詞形": "leaves", "幹": "leaf", "多義": true, "義項": ["葉子（leaf 複數）", "離開（leave 第三人稱單數）"]}
+{"組別": "不規則名詞", "詞形": "wives", "幹": "wife"}
+{"組別": "不規則名詞", "詞形": "lives", "幹": "life", "多義": true, "義項": ["生命（life 複數）", "居住（live 第三人稱單數）"]}
+{"組別": "不規則名詞", "詞形": "wolves", "幹": "wolf"}
+{"組別": "不規則名詞", "詞形": "thieves", "幹": "thief"}
+{"組別": "不規則名詞", "詞形": "calves", "幹": "calf"}
+{"組別": "不規則名詞", "詞形": "scarves", "幹": "scarf"}
+{"組別": "不規則名詞", "詞形": "elves", "幹": "elf"}
+{"組別": "不規則名詞", "詞形": "children", "幹": "child"}
+{"組別": "不規則名詞", "詞形": "mice", "幹": "mouse"}
+{"組別": "不規則名詞", "詞形": "geese", "幹": "goose"}
+{"組別": "不規則名詞", "詞形": "men", "幹": "man"}
+{"組別": "不規則名詞", "詞形": "women", "幹": "woman"}
+{"組別": "不規則名詞", "詞形": "feet", "幹": "foot"}
+{"組別": "不規則名詞", "詞形": "teeth", "幹": "tooth"}
+{"組別": "不規則名詞", "詞形": "people", "幹": "person"}
+{"組別": "不規則名詞", "詞形": "oxen", "幹": "ox"}
+{"組別": "不規則名詞", "詞形": "dice", "幹": "die"}
+{"組別": "不規則名詞", "詞形": "dies", "幹": "die"}
+{"組別": "不規則名詞", "詞形": "does", "幹": "doe", "多義": true, "義項": ["母鹿（doe 複數）", "做／助動詞（do 第三人稱單數）"]}
+{"組別": "不規則名詞", "詞形": "cacti", "幹": "cactus"}
+{"組別": "不規則名詞", "詞形": "fungi", "幹": "fungus"}
+{"組別": "不規則名詞", "詞形": "indices", "幹": "index"}
+{"組別": "不規則名詞", "詞形": "criteria", "幹": "criterion"}
+{"組別": "不規則名詞", "詞形": "phenomena", "幹": "phenomenon"}
+{"組別": "不規則名詞", "詞形": "cookies", "幹": "cookie"}
+{"組別": "不規則名詞", "詞形": "brownies", "幹": "brownie"}
+{"組別": "不規則名詞", "詞形": "movies", "幹": "movie"}
+{"組別": "不規則名詞", "詞形": "pies", "幹": "pie"}
+{"組別": "不規則名詞", "詞形": "ties", "幹": "tie"}
+{"組別": "不規則名詞", "詞形": "smoothies", "幹": "smoothie"}
+{"組別": "不規則名詞", "詞形": "calories", "幹": "calorie"}
+{"組別": "不規則名詞", "詞形": "zombies", "幹": "zombie"}
+{"組別": "不規則名詞", "詞形": "buses", "幹": "bus"}
+{"組別": "不規則名詞", "詞形": "gases", "幹": "gas"}
+{"組別": "不規則名詞", "詞形": "lenses", "幹": "lens"}
+{"組別": "不規則名詞", "詞形": "pluses", "幹": "plus"}
+{"組別": "不規則名詞", "詞形": "bonuses", "幹": "bonus"}
+{"組別": "不規則名詞", "詞形": "campuses", "幹": "campus"}
+{"組別": "不規則名詞", "詞形": "circuses", "幹": "circus"}
+{"組別": "不規則名詞", "詞形": "tomatoes", "幹": "tomato"}
+{"組別": "不規則名詞", "詞形": "potatoes", "幹": "potato"}
+{"組別": "不規則名詞", "詞形": "heroes", "幹": "hero"}
+{"組別": "不規則名詞", "詞形": "echoes", "幹": "echo"}
+{"組別": "不規則名詞", "詞形": "mosquitoes", "幹": "mosquito"}
+{"組別": "不規則名詞", "詞形": "glasses", "幹": "glass", "多義": true, "義項": ["眼鏡（複數常形）", "杯子（glass 複數）"]}
+{"組別": "不變名詞", "詞形": ["fish", "sheep", "deer", "moose", "salmon", "trout", "species", "series", "aircraft", "scissors", "pants", "jeans", "trousers", "news", "bus", "gas", "glass", "class", "grass", "dress", "chess", "lens", "tennis", "cactus", "octopus", "plus", "minus", "iris", "basis", "crisis", "analysis", "this", "yes", "as", "is", "was", "has"]}
+{"組別": "非動詞名詞", "詞形": ["news", "wives", "buses", "shelves", "knives", "loaves", "halves", "wolves", "thieves", "calves", "scarves", "elves", "children", "mice", "geese", "men", "women", "feet", "teeth", "people", "oxen", "cacti", "fungi", "indices", "criteria", "phenomena", "cookies", "brownies", "movies", "pies", "smoothies", "calories", "zombies", "tomatoes", "potatoes", "heroes", "mosquitoes", "glasses", "scissors", "pants", "jeans", "trousers", "species", "series", "aircraft", "tennis", "cactus", "octopus", "crisis", "analysis", "basis", "lenses", "pluses", "bonuses", "campuses", "circuses"]}
+{"組別": "不規則動詞", "原形": "buy", "變化": ["bought"]}
+{"組別": "不規則動詞", "原形": "give", "變化": ["gave", "given", "giving"]}
+{"組別": "不規則動詞", "原形": "eat", "變化": ["ate", "eaten"]}
+{"組別": "不規則動詞", "原形": "leave", "變化": ["left", "leaving"], "多義詞": {"left": ["離開（leave 過去式／過去分詞）", "剩下（remain／leftover）", "左邊（方位）"]}}
+{"組別": "不規則動詞", "原形": "take", "變化": ["took", "taken", "taking"]}
+{"組別": "不規則動詞", "原形": "make", "變化": ["made", "making"]}
+{"組別": "不規則動詞", "原形": "have", "變化": ["had", "has", "having"]}
+{"組別": "不規則動詞", "原形": "be", "變化": ["am", "is", "are", "was", "were", "been", "being"]}
+{"組別": "不規則動詞", "原形": "do", "變化": ["does", "did", "done"], "多義詞": {"does": ["做／助動詞（do 第三人稱單數）", "母鹿（doe 複數）"]}}
+{"組別": "不規則動詞", "原形": "die", "變化": ["dies", "died", "dying"]}
+{"組別": "不規則動詞", "原形": "tie", "變化": ["ties", "tied", "tying"]}
+{"組別": "不規則動詞", "原形": "go", "變化": ["goes", "went", "gone"]}
+{"組別": "不規則動詞", "原形": "get", "變化": ["got", "gotten", "getting"]}
+{"組別": "不規則動詞", "原形": "sell", "變化": ["sold"]}
+{"組別": "不規則動詞", "原形": "spend", "變化": ["spent"]}
+{"組別": "不規則動詞", "原形": "send", "變化": ["sent"]}
+{"組別": "不規則動詞", "原形": "lend", "變化": ["lent"]}
+{"組別": "不規則動詞", "原形": "build", "變化": ["built"]}
+{"組別": "不規則動詞", "原形": "bring", "變化": ["brought"]}
+{"組別": "不規則動詞", "原形": "catch", "變化": ["caught"]}
+{"組別": "不規則動詞", "原形": "teach", "變化": ["taught"]}
+{"組別": "不規則動詞", "原形": "think", "變化": ["thought"]}
+{"組別": "不規則動詞", "原形": "fight", "變化": ["fought"]}
+{"組別": "不規則動詞", "原形": "find", "變化": ["found"], "多義詞": {"found": ["找到（find 過去式／過去分詞）", "創立（found 原形動詞）"]}}
+{"組別": "不規則動詞", "原形": "lose", "變化": ["lost", "losing"]}
+{"組別": "不規則動詞", "原形": "win", "變化": ["won", "winning"]}
+{"組別": "不規則動詞", "原形": "pay", "變化": ["paid"]}
+{"組別": "不規則動詞", "原形": "say", "變化": ["said"]}
+{"組別": "不規則動詞", "原形": "lay", "變化": ["laid"]}
+{"組別": "不規則動詞", "原形": "read", "變化": ["read"]}
+{"組別": "不規則動詞", "原形": "put", "變化": ["put", "putting"]}
+{"組別": "不規則動詞", "原形": "cut", "變化": ["cut", "cutting"]}
+{"組別": "不規則動詞", "原形": "cost", "變化": ["cost"]}
+{"組別": "不規則動詞", "原形": "hit", "變化": ["hit", "hitting"]}
+{"組別": "不規則動詞", "原形": "let", "變化": ["let", "letting"]}
+{"組別": "不規則動詞", "原形": "set", "變化": ["set", "setting"]}
+{"組別": "不規則動詞", "原形": "shut", "變化": ["shut", "shutting"]}
+{"組別": "不規則動詞", "原形": "split", "變化": ["split", "splitting"]}
+{"組別": "不規則動詞", "原形": "spread", "變化": ["spread"]}
+{"組別": "不規則動詞", "原形": "run", "變化": ["ran", "running"]}
+{"組別": "不規則動詞", "原形": "swim", "變化": ["swam", "swum", "swimming"]}
+{"組別": "不規則動詞", "原形": "ride", "變化": ["rode", "ridden", "riding"]}
+{"組別": "不規則動詞", "原形": "drive", "變化": ["drove", "driven", "driving"]}
+{"組別": "不規則動詞", "原形": "write", "變化": ["wrote", "written", "writing"]}
+{"組別": "不規則動詞", "原形": "fly", "變化": ["flew", "flown"]}
+{"組別": "不規則動詞", "原形": "grow", "變化": ["grew", "grown"]}
+{"組別": "不規則動詞", "原形": "throw", "變化": ["threw", "thrown"]}
+{"組別": "不規則動詞", "原形": "know", "變化": ["knew", "known"]}
+{"組別": "不規則動詞", "原形": "draw", "變化": ["drew", "drawn"]}
+{"組別": "不規則動詞", "原形": "blow", "變化": ["blew", "blown"]}
+{"組別": "不規則動詞", "原形": "see", "變化": ["saw", "seen"], "多義詞": {"saw": ["看見（see 過去式）", "鋸子／鋸（名詞或動詞原形）"]}}
+{"組別": "不規則動詞", "原形": "drink", "變化": ["drank", "drunk"]}
+{"組別": "不規則動詞", "原形": "sing", "變化": ["sang", "sung"]}
+{"組別": "不規則動詞", "原形": "ring", "變化": ["rang", "rung"]}
+{"組別": "不規則動詞", "原形": "begin", "變化": ["began", "begun", "beginning"]}
+{"組別": "不規則動詞", "原形": "break", "變化": ["broke", "broken"]}
+{"組別": "不規則動詞", "原形": "choose", "變化": ["chose", "chosen", "choosing"]}
+{"組別": "不規則動詞", "原形": "speak", "變化": ["spoke", "spoken"]}
+{"組別": "不規則動詞", "原形": "steal", "變化": ["stole", "stolen"]}
+{"組別": "不規則動詞", "原形": "wear", "變化": ["wore", "worn"]}
+{"組別": "不規則動詞", "原形": "tear", "變化": ["tore", "torn"]}
+{"組別": "不規則動詞", "原形": "fall", "變化": ["fell", "fallen"]}
+{"組別": "不規則動詞", "原形": "feel", "變化": ["felt"], "多義詞": {"felt": ["感覺（feel 過去式／過去分詞）", "毛氈（名詞）"]}}
+{"組別": "不規則動詞", "原形": "keep", "變化": ["kept"]}
+{"組別": "不規則動詞", "原形": "sleep", "變化": ["slept"]}
+{"組別": "不規則動詞", "原形": "sweep", "變化": ["swept"]}
+{"組別": "不規則動詞", "原形": "meet", "變化": ["met"]}
+{"組別": "不規則動詞", "原形": "feed", "變化": ["fed"]}
+{"組別": "不規則動詞", "原形": "hold", "變化": ["held"]}
+{"組別": "不規則動詞", "原形": "stand", "變化": ["stood"]}
+{"組別": "不規則動詞", "原形": "understand", "變化": ["understood"]}
+{"組別": "不規則動詞", "原形": "sit", "變化": ["sat", "sitting"]}
+{"組別": "不規則動詞", "原形": "come", "變化": ["came", "coming"]}
+{"組別": "不規則動詞", "原形": "become", "變化": ["became", "becoming"]}
+{"組別": "不規則動詞", "原形": "tell", "變化": ["told"]}
+{"組別": "不規則動詞", "原形": "hear", "變化": ["heard"]}
+{"組別": "不規則動詞", "原形": "mean", "變化": ["meant"]}
+{"組別": "不規則動詞", "原形": "deal", "變化": ["dealt"]}
+{"組別": "不規則動詞", "原形": "dig", "變化": ["dug", "digging"]}
+{"組別": "不規則動詞", "原形": "hang", "變化": ["hung"]}
+{"組別": "不規則動詞", "原形": "stick", "變化": ["stuck"]}
+{"組別": "不規則動詞", "原形": "strike", "變化": ["struck"]}
+{"組別": "不規則動詞", "原形": "freeze", "變化": ["froze", "frozen", "freezing"]}
+{"組別": "不規則動詞", "原形": "forget", "變化": ["forgot", "forgotten", "forgetting"]}
+{"組別": "不規則動詞", "原形": "hide", "變化": ["hid", "hidden", "hiding"]}
+{"組別": "不規則動詞", "原形": "bite", "變化": ["bit", "bitten", "biting"]}
+{"組別": "不規則動詞", "原形": "shake", "變化": ["shook", "shaken", "shaking"]}
+{"組別": "不規則動詞", "原形": "rise", "變化": ["rose", "risen", "rising"], "多義詞": {"rose": ["上升（rise 過去式）", "玫瑰（名詞）"]}}
+{"組別": "不規則動詞", "原形": "shoot", "變化": ["shot"]}
+{"組別": "不規則動詞", "原形": "show", "變化": ["shown"]}
+{"組別": "靜音e動詞", "原形清單": ["bake", "share", "divide", "use", "save", "move", "close", "dance", "arrive", "change", "charge", "chase", "complete", "create", "decide", "decrease", "deliver", "donate", "double", "exchange", "exercise", "fade", "file", "hire", "hope", "increase", "invite", "like", "live", "love", "measure", "merge", "name", "note", "notice", "organize", "paste", "place", "practice", "prepare", "produce", "promise", "prove", "purchase", "raise", "receive", "reduce", "remove", "replace", "reserve", "reuse", "score", "serve", "shape", "slice", "smile", "solve", "store", "taste", "trade", "type", "update", "value", "waste", "wave"]}
+{"組別": "非變化保護詞", "詞形": ["red", "bed", "sled", "shed", "wed", "king", "ring", "sing", "wing", "thing", "string", "spring", "bring", "morning", "evening", "ceiling", "nothing", "something", "everything", "anything", "during", "hundred", "speed", "seed", "need", "feed", "weed", "bleed"]}
+{"組別": "音韻設定", "母音": ["a", "e", "i", "o", "u"], "雙寫子音": ["b", "d", "g", "m", "n", "p", "r", "t"], "噝音尾": ["ss", "sh", "ch", "x", "z"]}
+{"組別": "名詞規則", "類型": "子音加ies", "尾": "ies", "替換": "y", "最小長度": 4}
+{"組別": "名詞規則", "類型": "噝音加es", "尾": "es", "替換": "", "最小長度": 4}
+{"組別": "名詞規則", "類型": "一般加s", "尾": "s", "替換": "", "最小長度": 3, "排除雙尾": ["ss", "us", "is"]}
+{"組別": "動詞規則", "類型": "子音加ied", "尾": "ied", "替換": "y", "最小長度": 4}
+{"組別": "動詞規則", "類型": "子音加ies", "尾": "ies", "替換": "y", "最小長度": 4}
+{"組別": "動詞規則", "類型": "去ing", "尾": "ing", "替換": "", "最小長度": 5, "補e字元": "e"}
+{"組別": "動詞規則", "類型": "去ed", "尾": "ed", "替換": "", "最小長度": 4, "補e字元": "e"}
+{"組別": "動詞規則", "類型": "噝音加es", "尾": "es", "替換": "", "最小長度": 4}
+{"組別": "動詞規則", "類型": "一般加s", "尾": "s", "替換": "", "最小長度": 3, "排除雙尾": ["ss", "us", "is"]}
+{"組別": "變化例外", "說明": "三十六任 12-19：動詞變化 蓋過 語形表 例外表的形（原 三單例外＋詞形通用._反表 寫死的 be／have／do）；鍵 三／過／分／進", "表": {"be": {"三": "is", "過": "was", "分": "been", "進": "being"}, "have": {"三": "has", "過": "had", "分": "had"}, "do": {"三": "does", "過": "did", "分": "done"}, "go": {"三": "goes", "過": "went", "分": "gone"}, "run": {"分": "run"}, "come": {"分": "come"}, "become": {"分": "become"}, "overcome": {"分": "overcome"}}}

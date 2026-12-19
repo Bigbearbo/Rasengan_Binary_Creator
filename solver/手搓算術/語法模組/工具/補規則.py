@@ -24,6 +24,7 @@ os.chdir(根)
 for _p in (根, HERE, 根.parents[1] / '團隊系統'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 try:
     import 無窗
 except Exception:
@@ -327,8 +328,7 @@ def _正(s):
     return re.sub('\\s+', ' ', s.strip().rstrip('.!?').lower())
 
 def 逐句(q, r, ev):
-    from 句子成分 import 切句
-    句們 = [x.strip() for x in 切句(q, 模式='句號') if x.strip()]
+    句們 = [x.strip() for x in 題文正規.切句(q, 模式='句號') if x.strip()]
     讀 = r.get('讀解') or {}
     丟, 可讀 = ({}, {})
     for x in list(讀.get('過程', ())) + list(讀.get('通報', ())):
@@ -678,8 +678,7 @@ def 變形們(q, 上限=5):
     if 探 is None:
         sys.path.insert(0, str(分層))
         import 邊界探測 as 探
-    from 句子成分 import 切句
-    句們 = [x.strip() for x in 切句(q, 模式='句號') if x.strip()]
+    句們 = [x.strip() for x in 題文正規.切句(q, 模式='句號') if x.strip()]
     out = []
     for 種 in ('數字改大', '同義動詞', '過去改現在', '單複互換', '插入片語', '主動改被動'):
         for i, s in enumerate(句們):

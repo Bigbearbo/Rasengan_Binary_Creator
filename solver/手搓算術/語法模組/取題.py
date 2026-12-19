@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import json
 import re
+import 題文正規
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -46,7 +47,7 @@ def _題目():
             k = d.get('id') or f'train-{i}'
             if k not in out or not out[k]['題目']:
                 q = d.get('question', '')
-                out[k] = {'題目': q, '句子': re.split('(?<=[.?!])\\s+', q.strip()) if q else []}
+                out[k] = {'題目': q, '句子': 題文正規.切句(q) if q else []}
     return out
 
 @lru_cache(maxsize=1)

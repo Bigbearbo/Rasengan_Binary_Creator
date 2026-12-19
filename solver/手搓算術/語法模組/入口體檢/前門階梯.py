@@ -17,7 +17,7 @@ def main():
     if '--不排程' not in sys.argv:
         from 排程守門 import 守門
         守門('入口體檢', '英文階梯五階×逐句讀前門（單句題統計）', mb=900, 分=40)
-    import 共用前處理 as P
+    import 題文正規
     import 量階梯 as L
     import 逐句讀 as J
     試 = int(sys.argv[sys.argv.index('--數') + 1]) if '--數' in sys.argv else None
@@ -28,7 +28,7 @@ def main():
             rows = rows[:試]
         res = []
         for k, q, g in rows:
-            一句 = len(P.sentences(q)) == 1
+            一句 = len(題文正規.切句(q, '縮寫合併')) == 1
             if '--只單句' in sys.argv and (not 一句):
                 continue
             try:
@@ -40,7 +40,7 @@ def main():
             判 = None
             if 一句:
                 判 = '拒' if 答 is None else '對' if g is not None and Fraction(str(答)) == g else '錯'
-            res.append({'題號': k, '題': q, '句數': len(P.sentences(q)), '狀態': st, '單句': 一句, '答': 答, '判': 判, '報告': [x for y in r for x in y['報告']][:4], '拆': r[0].get('拆') if 一句 else None, '事實行': [ln for y in r for ln in y['事實行']][:6]})
+            res.append({'題號': k, '題': q, '句數': len(題文正規.切句(q, '縮寫合併')), '狀態': st, '單句': 一句, '答': 答, '判': 判, '報告': [x for y in r for x in y['報告']][:4], '拆': r[0].get('拆') if 一句 else None, '事實行': [ln for y in r for ln in y['事實行']][:6]})
         out[名] = res
         n = len(res)
         單 = [x for x in res if x['單句']]

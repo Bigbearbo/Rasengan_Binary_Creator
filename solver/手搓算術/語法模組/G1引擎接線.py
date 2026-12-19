@@ -190,15 +190,15 @@ def 候選(q, 原):
         if str(INFO) not in sys.path:
             sys.path.append(str(INFO))
         import 解析 as J
-        from 共用前處理 import sentences
+        import 題文正規
         lines, 路, reason = _讀(q, 原, J)
         if os.environ.get(_接帳開關) == '1':
-            rebuilt = _帳本接讀(sentences(q), lines, reason, J)
+            rebuilt = _帳本接讀(題文正規.切句(q, '縮寫合併'), lines, reason, J)
             if rebuilt is not None:
                 lines, 路, reason = rebuilt
         if reason:
             r = _拒(reason)
-        elif (reason := _入橋守門(q, lines, J.parse(lines), sentences(q))):
+        elif (reason := _入橋守門(q, lines, J.parse(lines), 題文正規.切句(q, '縮寫合併'))):
             r = _拒(reason)
         else:
             r = _事件橋(lines, runtime)

@@ -21,13 +21,13 @@ import 吸收 as A
 if str(MOD) not in sys.path:
     sys.path.append(str(MOD))
 import 共用前處理 as P
+import 題文正規
 H = A.H
 WHO = 'Claude子代理（#348 第二包 構式標準寫法）'
 OUTD = HERE / '構式'
 DATA = HERE / '解壓' / '資料_1577_解壓.json'
 MIN_PROB, MIN_PREC = (3, 0.9)
 LINE_RE = re.compile('^(.+\\))\\.?\\s+"(.*)"\\s+#(\\d+)\\s*$')
-SPLIT_RE = P.SPLIT_RE
 WNUM = P.數字詞表(大=P.大數_舊['構式'], 量詞=P.量詞_舊['構式'])
 SCALE = {w: P.大數[w] for w in ('hundred', 'thousand', 'million')}
 MULT = {**P.倍數詞(('twice', 'double', 'triple', 'thrice', 'quadruple')), 'half': Fraction(1, 2)}
@@ -1015,7 +1015,9 @@ def judge_mixed(rp, d):
     return ('對' if v == d['標答'] else '錯', A.fstr(v))
 VAR = MOD / '資訊句' / '變形題' / '變形題.jsonl'
 NUMWORD_RE = re.compile('\\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|dozen|half|twice|double|triple|thrice|quarter|third|thirds|fourth|fifth|once)\\b', re.I)
-sentences = P.sentences
+
+def sentences(q):
+    return 題文正規.切句(q, '縮寫合併')
 _ATOM = {}
 
 def _攤平():

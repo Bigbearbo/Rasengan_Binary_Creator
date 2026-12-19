@@ -2,6 +2,7 @@
 from __future__ import annotations
 import os
 import re
+import 題文正規
 import sys
 from fractions import Fraction as F
 _來源們 = ('每句出事實',)
@@ -121,6 +122,21 @@ def 每句出事實_句們(q):
     import 每句出事實
     return 每句出事實._句們(q)
 
+def _讀格異主(b) -> bool:
+    格 = getattr(b, '格', None) or {}
+    句文 = getattr(b, '句文', None) or {}
+    句們 = {v.get('句') for k, v in 格.items() if isinstance(k, tuple) and k and (k[0] == '*') and isinstance(v, dict)}
+    樣 = re.compile('^(?:(?:Then|Later|Next|After that|Now|Finally|Today|Yesterday),?\\s+)?(?:[Tt]he|[Aa]n?)\\s+([a-z]+)\\s')
+    主們 = set()
+    for i in 句們:
+        m = 樣.match(str(句文.get(i) or ''))
+        if m:
+            主們.add(m.group(1))
+    mq = re.search('\\b(?:does|did|do|is|was|are|were)\\s+(?:the|a|an)\\s+([a-z]+)\\s+(?:have|has|had|own|hold|contain|store|keep)\\b|\\bin\\s+the\\s+([a-z]+)\\b', str(getattr(b, '問文', '') or ''))
+    if mq and 主們:
+        主們.add(mq.group(1) or mq.group(2))
+    return len(主們) >= 2
+
 def _思考迴圈表(q):
     import 思考迴圈 as T
     import 思考迴圈_翻成交換格式 as 翻
@@ -135,6 +151,8 @@ def _思考迴圈表(q):
         if out.get('候選答') is not None and out.get('拒因'):
             return None
         內 = getattr(T, '末內部', {}) or {}
+        if _讀格異主(內.get('b')):
+            return None
         Tt = 內.get('T')
         目標 = out.get('目標')
         if Tt is not None:
@@ -316,6 +334,7 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = _面.正規(q)
     q = 每句出事實.並列展開(q)
     q = 只換改到的句(q, 每句出事實.動名前置攤開)
+    q = 只換改到的句(q, 題文正規.事件正規)
     if not 事實表改寫:
         return q
     import 世界事實 as _W
@@ -325,61 +344,17 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 只換改到的句(q, _W.率句改寫)
     import 率時長
     q = 只換改到的句(q, _反義問換說)
-    q = 只換改到的句(q, _全但)
+    q = 只換改到的句(q, 題文正規.否定部分)
+    q = 只換改到的句(q, 題文正規.全但)
     q = 只換改到的句(q, 率時長.率乘時長)
     import 問句讀法 as _問讀
     q = 只換改到的句(q, _問讀.問句換說)
     return q
 _句切 = re.compile('(?<=[.!?])(\\s+)')
-_全但停 = {'for', 'to', 'in', 'on', 'at', 'and', 'from', 'with', 'of', 'into', 'by', 'but', 'then', 'each', 'every', 'per'}
-
-def _全但(q: str) -> str:
-    句們 = re.split('(?<=[.!?])\\s+', q.strip())
-    改 = False
-    import 問句讀法 as _問讀
-    全 = _問讀.載().get('全但') or {}
-    主式 = '|'.join((re.escape(w) for w in sorted(全.get('主詞') or ['all'], key=len, reverse=True)))
-    接式 = '|'.join((re.escape(w) for w in sorted(全.get('接詞') or ['but'], key=len, reverse=True)))
-    for i, s in enumerate(句們):
-        m = re.match(f'^(?i:{主式})(?: (?P<o0>[a-z]+))? (?:{接式}) (?P<n>\\d+(?:\\.\\d+)?)(?: (?:of (?:them|(?:the|his|her|their|its) (?P<o1>[a-z]+))|(?P<o2>[a-z]+)))? (?P<v>(?:were|was|are|is|have|has|had|got|then) [a-z]+|[a-z]+)\\b[^.!?]*[.!]$', s)
-        if m and i > 0:
-            前 = ' '.join(句們[:i])
-            持 = list(re.finditer('(?:^|(?<=[.!?] ))(?P<s>(?:A|An|The) [a-z]+|[A-Z][a-z]+|He|She|They) (?:has|had|have|owns|owned|keeps|kept|bought|collected|picked|baked|made) (?:\\d+(?:\\.\\d+)?) (?P<o>(?:[a-z]+ ){0,2}?[a-z]+)(?= (?:' + '|'.join(_全但停) + ')\\b|[.,!?]|$)', 前))
-            同 = lambda x, w: x['o'].split()[-1].rstrip('s') == w.rstrip('s')
-            o = m['o0'] or m['o1']
-            if not o and m['o2'] and any((同(x, m['o2']) for x in 持)):
-                o = m['o2']
-            持 = [x for x in 持 if not o or 同(x, o)]
-            if len({x['s'] for x in 持}) == 1:
-                主, X = (持[-1]['s'], o or 持[-1]['o'])
-                代 = 主.lower() if 主 in ('He', 'She', 'They') else 'the ' + 主.split(' ', 1)[1] if ' ' in 主 else 主
-                句們[i] = f"{代[0].upper() + 代[1:]} lost some {X}. Now {代} {('have' if 主 == 'They' else 'has')} {m['n']} {X}."
-                改 = True
-            continue
-        m = re.match('^(?P<s>[A-Z][A-Za-z]*(?: [a-z]+)?|He|She|They) (?P<v>[a-z]+(?: away)?) all (?:but|except) (?P<n>\\d+(?:\\.\\d+)?)(?: of (?:them|(?:his|her|their|the|its) (?P<o1>[a-z]+(?: [a-z]+)?))| (?P<o2>[a-z]+))?(?P<rest>(?: [^.!?]*)?)(?P<p>[.!])$', s)
-        if not m:
-            continue
-        o = m['o1'] or m['o2']
-        if o in _全但停:
-            o, rest = (None, f" {m['o2']}{m['rest']}")
-        else:
-            rest = m['rest']
-        if not o:
-            前 = ' '.join(句們[:i])
-            ms = list(re.finditer('\\b\\d+(?:\\.\\d+)? ((?:[a-z]+ ){0,2}?[a-z]+)(?= (?:' + '|'.join(_全但停) + ')\\b|[.,!?]|$)', 前))
-            if not ms:
-                continue
-            o = ms[-1].group(1)
-        主 = m['s']
-        代 = 主.lower() if 主 in ('He', 'She', 'They') else 'the ' + 主.split(' ', 1)[1] if 主.split(' ')[0] in ('A', 'An', 'The') and ' ' in 主 else 主
-        有 = 'have' if 主 == 'They' else 'has'
-        句們[i] = f"{主} {m['v']} some {o}{rest}. Now {代} {有} {m['n']} {o}."
-        改 = True
-    return ' '.join(句們) if 改 else q
 
 def _反義問換說(q: str) -> str:
     import 吸附句讀者 as 吸
-    句 = re.split('(?<=[.!])\\s+', q.strip())
+    句 = 題文正規.切句(q.strip(), '舊無問號')
     if len(句) < 2:
         return q
     問, 身 = (句[-1], ' '.join(句[:-1]))
@@ -396,7 +371,7 @@ def 只換改到的句(q: str, 改寫) -> str:
         return q
     片 = _句切.split(q)
     原句 = 片[0::2]
-    新句 = [s for s in re.split('(?<=[.!?])\\s+', 新.strip())]
+    新句 = [s for s in 題文正規.切句(新)]
     n, m = (len(原句), len(新句))
     i = 0
     while i < min(n, m) and 原句[i].strip() == 新句[i]:
@@ -417,6 +392,7 @@ def 只換改到的句(q: str, 改寫) -> str:
         中 += 片[2 * (n - j) - 1] if n - j > 0 else ' '
     return 左 + 中 + 右
 _硬守門類 = ('規則守門', '關係讀錯')
+_定論拒因 = ('不能拿總數答', '這個子類帳（不猜）')
 _硬守門因 = ('規則守門', '因果模擬判拒', '工具交的事實互相衝突', '同一句兩條線讀成不同意思', '配法不唯一', '未知量')
 
 def _硬守門(r: dict) -> bool:
@@ -461,7 +437,7 @@ def _不及物沒消費(q: str, r: dict) -> dict:
 
 def _混類事件(q: str) -> str | None:
     import 每句出事實
-    句們 = [s for s in re.split('(?<=[.!?])\\s+', q.strip()) if s]
+    句們 = [s for s in 題文正規.切句(q) if s]
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return None
     m = re.search('(?i)\\bhow many ([a-z]+) ([a-z]+)\\b', 句們[-1])
@@ -485,6 +461,30 @@ def _混類事件(q: str) -> str | None:
             return f'【規則守門】事件只寫 {頭}（沒說是哪一類），問 {修} {頭} 算不出：{s[:60]}'
     return None
 
+def _容量未知容器(q: str) -> str | None:
+    import 數詞
+    句們 = [s for s in 題文正規.切句(q) if s.strip()]
+    if not 句們 or not 句們[-1].rstrip().endswith('?'):
+        return None
+    mq = re.search('(?i)\\bhow many (?:[a-z-]+ ){0,2}?([a-z]+)\\b', 句們[-1])
+    if not mq:
+        return None
+    X = re.sub('(?:es|s)$', '', mq.group(1).lower())
+    已知 = {w.lower() for w in (*數詞.成組詞, *數詞.倍)}
+    for i, s in enumerate(句們[:-1]):
+        for m in re.finditer('(?i)\\b\\d+(?:\\.\\d+)?\\s+([a-z]+)\\s+of\\s+(?:the\\s+)?([a-z-]+)(?:\\s+([a-z]+))?\\b', s):
+            c = m.group(1).lower()
+            ys = [y.lower() for y in (m.group(2), m.group(3)) if y]
+            if c in 已知 or c.rstrip('s') in 已知 or (not any((y.startswith(X) and len(y) <= len(X) + 2 for y in ys))):
+                continue
+            c0 = re.sub('(?:es|s)$', '', c)
+            if c0 == X:
+                continue
+            有率 = any((re.search('(?i)\\b' + re.escape(c0) + '(?:e?s)?\\b', t) and re.search('\\d|\\b(?:a dozen|dozen)\\b', t) for j, t in enumerate(句們[:-1]) if j != i))
+            if not 有率:
+                return c0
+    return None
+
 def _不定持有(q: str) -> set:
     import 問句讀法
     d = 問句讀法.載().get('不定持有') or {}
@@ -493,7 +493,7 @@ def _不定持有(q: str) -> set:
         return False
     副 = '|'.join(map(re.escape, d.get('前副') or []))
     樣 = '(?i)\\b(?:(?:' + 副 + ')\\s+)?(?:' + '|'.join(map(re.escape, 動)) + ')\\s+(?:' + '|'.join(map(re.escape, 量)) + ')\\b' if 副 else '(?i)\\b(?:' + '|'.join(map(re.escape, 動)) + ')\\s+(?:' + '|'.join(map(re.escape, 量)) + ')\\b'
-    本 = ' '.join((s for s in re.split('(?<=[.!?])\\s+', q.strip()) if not s.endswith('?')))
+    本 = ' '.join((s for s in 題文正規.切句(q) if not s.endswith('?')))
     名們 = set()
     for m in re.finditer(樣, 本):
         mn = re.search('([A-Z][a-z]+)(?:,? who)?\\s+$', 本[:m.start()])
@@ -510,7 +510,7 @@ def _模糊量(q: str) -> str | None:
     比較詞 = set(d.get('比較詞') or [])
     合計前 = '|'.join(map(re.escape, d.get('合計前動') or []))
     情態 = '|'.join(map(re.escape, d.get('容量情態') or [])) or '(?!)'
-    句們 = [s for s in re.split('(?<=[.!?])\\s+', q.strip()) if s and (not s.endswith('?'))]
+    句們 = [s for s in 題文正規.切句(q) if s and (not s.endswith('?'))]
     for s in 句們:
         for w in sorted(前, key=len, reverse=True):
             for m in re.finditer('(?i)\\b' + re.escape(w) + '\\s+(\\$\\s?)?(\\d[\\d,]*(?:\\.\\d+)?)(?:\\s+(dollars?))?', s):
@@ -524,6 +524,17 @@ def _模糊量(q: str) -> str | None:
                 if re.search('(?i)\\b(?:' + 情態 + ')\\b', 前文):
                     continue
                 return f'【規則守門】題給量不精確（{w} {m.group(0)[len(w):].strip()}）：{s[:80]}'
+    不定 = '|'.join(map(re.escape, sorted(d.get('不定量') or [], key=len, reverse=True)))
+    問 = ' '.join((s for s in 題文正規.切句(q) if s.endswith('?')))
+    if 不定 and 問:
+        數片, 虛片 = ('\\d[\\d,]*(?:\\.\\d+)?', '(?i:' + 不定 + ')')
+        for s in 句們:
+            for m in re.finditer('\\b(?:(?P<n1>' + 數片 + ')|(?P<v1>' + 虛片 + ')) (?P<a1>[a-z-]+) (?P<x1>[a-z]+) and (?:(?P<n2>' + 數片 + ')|(?P<v2>' + 虛片 + ')) (?P<a2>[a-z-]+) (?P<x2>[a-z]+)\\b', s):
+                if bool(m['n1']) == bool(m['n2']) or m['x1'].rstrip('s') != m['x2'].rstrip('s'):
+                    continue
+                已知 = m['a1'] if m['n1'] else m['a2']
+                if re.search('(?i)\\b' + re.escape(m['x1'].rstrip('s')), 問) and (not re.search('(?i)\\b' + re.escape(已知) + '\\b', 問)):
+                    return f"【規則守門】題給量缺（{m['v1'] or m['v2']} {(m['a2'] if m['v2'] else m['a1'])} {m['x1']}）：問的是全部，缺一份的量：{s[:80]}"
     return None
 
 def 雙答排序(q: str, r: dict) -> dict:
@@ -538,7 +549,7 @@ def 雙答排序(q: str, r: dict) -> dict:
         return r
     名們 = [{名表[k].strip().lower() for k in re.findall('[^\\s.@,()]+', 行) if k in 名表} for 行 in 問們]
     共 = set.intersection(*名們)
-    問句們 = [s for s in re.split('(?<=[.!?])\\s+', q.strip()) if s.endswith('?')]
+    問句們 = [s for s in 題文正規.切句(q) if s.endswith('?')]
     問句 = (問句們[-1] if 問句們 else q).lower()
     位們 = []
     for 名 in 名們:
@@ -588,17 +599,23 @@ def _事實表答含樹(q: str) -> dict:
         return r
     if '未定' in str(r.get('因') or '') and _不定持有(原):
         return dict(r, 類='規則守門', 因=f"【規則守門】起始量寫了 some／a few 沒給數，算不出：{(r.get('因') or '')[:80]}")
+    子集拒 = any((k in str(r.get('因') or '') for k in _定論拒因))
+    if (容 := _容量未知容器(原)):
+        return dict(r, 類='規則守門', 因=f"【規則守門】問的物裝在 {容}，每個 {容} 裝幾個沒說：{(r.get('因') or '')[:80]}")
     import 樹讀者
     if 樹讀者.範圍() == '0':
         return r
     import 問句讀法 as _問讀
     import 率時長
+    原 = 只換改到的句(只換改到的句(原, 題文正規.事件正規), 題文正規.否定部分)
     樹原 = 只換改到的句(原, 率時長.率乘時長) if len(re.findall('(?i)\\bfor (?:\\d+|two|three|four|five|six|seven|eight|nine|ten) [a-z]+s\\b', 原)) >= 2 else 原
     t = 樹讀者.讀(只換改到的句(樹原, _問讀.問句換說), 樹讀者.事實表沒讀數(題面正規化(原)))
     if t is None:
         if 樹讀者.末擋:
             r = dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：{樹讀者.末擋[-1]}")
         return r
+    if 子集拒 and (not re.search('(?m)^t(?:[1-9]\\d*|0 (?:取分|比較|加總))', str(t.get('表') or ''))):
+        return dict(r, 類='規則守門', 因=f"{r.get('因') or ''}｜樹讀者沒收：樹表沒事件，等於拿總數答")
     末各源.append(('樹讀者', {'判': '答', '值': t['答']}))
     末路[:] = ['樹讀者']
     t['因'] = f"（事實表拒：{(r.get('因') or '')[:80]}）樹讀者答"
@@ -611,7 +628,7 @@ def _事實表答本(q: str) -> dict:
     末路.clear()
     import 問句讀法 as _問讀
     _管 = _問讀.載().get('擁有保管') or {}
-    _原句 = re.split('(?<=[.!?])\\s+', q.strip())
+    _原句 = 題文正規.切句(q)
     if len(_原句) > 1 and _管:
         _身詞 = set(re.findall('[a-z]+', ' '.join(_原句[:-1]).lower()))
         _問詞 = set(re.findall('[a-z]+', _原句[-1].lower()))

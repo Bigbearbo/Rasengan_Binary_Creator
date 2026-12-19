@@ -4,6 +4,7 @@ import re
 import 句子成分 as _句成
 import sys
 from collections import namedtuple
+import 題文正規
 所求 = namedtuple('所求', '主體 單位 範圍 提示 條件 主問 吃 時未定 前置')
 
 def 共用():
@@ -402,7 +403,7 @@ if __name__ == '__main__':
     for q in sys.argv[1:]:
         if q.startswith('--'):
             continue
-        句 = _句成.切句(q.strip(), '舊前瞻大寫')
+        句 = 題文正規.切句(q.strip(), '舊前瞻大寫')
         r = 解析(句[-1], ' '.join(句[:-1]))
         print(r)
         print('正規問：', 正規問(句[-1], ' '.join(句[:-1])))

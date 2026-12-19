@@ -11,6 +11,7 @@ MOD = HERE.parent
 for _p in (MOD, HERE, MOD / '句法讀題'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+import 題文正規
 os.chdir(MOD)
 for x in ('事件框架', '事件框架_改答', '時序剝除'):
     os.environ[x] = '0'
@@ -115,7 +116,7 @@ def main():
         if r.get('status') == 'ok' and r.get('value') is not None:
             continue
         拒數[集] += 1
-        for s in re.split('(?<=[.!?])\\s+', q.strip()):
+        for s in 題文正規.切句(q):
             if not s or s.rstrip().endswith('?'):
                 continue
             doc = nlp(s)

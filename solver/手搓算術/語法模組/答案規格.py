@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 題文正規
 from fractions import Fraction as F
 import 數詞 as _數詞表
 _數詞 = {**_數詞表.一到(5), '1': 1, '2': 2, '3': 3, '4': 4, '5': 5}
@@ -12,7 +13,7 @@ _上詞 = '\\b(?:fewest|minimum|least|at\\s+least|need(?:ed|s)?|required?|must|e
 _下詞 = '\\b(?:can|could|full|complete|whole|maximum|most|greatest\\s+number|largest\\s+number)\\b'
 
 def _句們(全文):
-    return [s.strip() for s in re.split('(?<=[.?!])\\s+', 全文 or '') if s.strip()]
+    return [s.strip() for s in 題文正規.切句(全文 or '', '舊') if s.strip()]
 
 def 問句(全文):
     句 = _句們(全文)

@@ -13,7 +13,7 @@ MOD = HERE.parent
 for _p in (MOD, MOD / '英文階梯', HERE, MOD / '資訊句'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
-import 句子成分 as 成
+import 題文正規
 
 def _參(k, d=None):
     return sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
@@ -63,7 +63,7 @@ def main():
                 elif 入 == '題尾':
                     參們 = [(q, len(q))]
                 else:
-                    參們 = [(s,) for s in 成.切句(q) if s.strip()]
+                    參們 = [(s,) for s in 題文正規.切句(q, '舊') if s.strip()]
                 題關異 = 題開異 = False
                 for 參 in 參們:
                     os.environ['人名統一'] = '0'

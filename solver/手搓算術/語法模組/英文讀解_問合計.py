@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 題文正規
 _群 = '(?:the (?:\\d+|two|three|four|five|six) (?:[a-z]+ )?[a-z]+|the (?:two|three|four|five)|they|both(?: [a-z]+)?|all (?:of )?(?:the )?[a-z]+|[A-Z][a-z]+ and [A-Z][a-z]+|[A-Z][a-z]+, [A-Z][a-z]+,? and [A-Z][a-z]+|the (?:siblings|friends|children|kids|boys|girls|brothers|sisters|students|group|team|family))'
 _記 = '(?:in total|in all|altogether|all together|together|combined|total)'
 
@@ -29,7 +30,7 @@ def _點名外有帳(句):
 
 def 改寫(題):
     import 英文讀解_比較正規 as B
-    句 = re.split('(?<=[.?!]) (?=[A-Z$\\d])', re.sub('\\s+', ' ', 題).strip())
+    句 = 題文正規.切句(re.sub('\\s+', ' ', 題).strip(), '舊一格前瞻錢數')
     報 = []
     if 開() and 句 and 句[-1].endswith('?'):
         問2, r = 正規(句[-1])

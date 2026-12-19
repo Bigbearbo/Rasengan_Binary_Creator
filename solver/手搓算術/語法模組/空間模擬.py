@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 題文正規
 from fractions import Fraction
 _數 = '(\\d+(?:\\.\\d+)?)'
 _長單 = '(?:millimet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?|inch(?:es)?|feet|foot|yards?|mm|cm|m|in\\.|ft)'
@@ -57,7 +58,7 @@ class 盒:
         return self.p[2] + self.d[2]
 
 def _句們(q):
-    return [s.strip() for s in re.split('(?<=[.?!])\\s+(?=[A-Z])', q.strip()) if s.strip()]
+    return [s.strip() for s in 題文正規.切句(q.strip(), '舊前瞻大寫') if s.strip()]
 
 def _盒說(s):
     低 = s.lower()

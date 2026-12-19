@@ -6,6 +6,7 @@ import 句子成分 as _句成
 import sys
 from fractions import Fraction
 from pathlib import Path
+import 題文正規
 _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.append(str(_HERE))
@@ -170,7 +171,7 @@ _預算前 = re.compile('\\b(?:gives?|gave|pays?(?: with)?|paid(?: with)?|has|ha
 _名停 = set('how if the a an on in at each every there then she he they it its his her their after when while before mr mrs ms dr\ni we you this that these those for of and but so also today tomorrow yesterday last next what who which with from\nmonday tuesday wednesday thursday friday saturday sunday january february march april may june july august september\noctober november december first second third one two three four five six seven eight nine ten twelve dozen\nhowever meanwhile finally later now during since until both all some most many much'.split())
 
 def _切句(t):
-    return [s for s in _句成.切句(t.strip()) if s.strip()]
+    return [s for s in 題文正規.切句(t.strip(), '舊') if s.strip()]
 _問頭 = "(?:what is|what's|what was|what will be|what would be|what are|find|find out|calculate|determine|compute|work out)"
 
 def _正問(句):
@@ -404,7 +405,7 @@ def _六九一件(q, r):
     頭們 -= set(_時英)
     if not 頭們:
         return None
-    for 句 in _句成.切句(q.lower(), '舊含分號'):
+    for 句 in 題文正規.切句(q.lower(), '舊含分號'):
         if '$' in 句 or '?' in 句 or re.search('\\b(?:costs?|priced|each|per|sells?|charges?)\\b', 句):
             continue
         if not re.search('\\b(?:buys?|bought|buying|orders?|ordered|purchase[sd]?|gets?|got|picks? up|picked up|rents?|rented)\\b', 句):
@@ -841,7 +842,7 @@ def _試(q, 弱):
             return _拒('單件打折：題中沒點名那一件')
         量[X1] = [(Fraction(1), 率列[0]['句'], frozenset(), -1)]
         過.append(f"數量表：{' '.join(X1)} 1（只有一件、沒給數量）")
-    句文 = _句成.切句(s, '舊含分號')
+    句文 = 題文正規.切句(s, '舊含分號')
 
     def 狀態變(量子):
         for X, 列 in 量子.items():

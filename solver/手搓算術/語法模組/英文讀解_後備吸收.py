@@ -2,7 +2,6 @@
 import math
 import os
 import re
-import 句子成分 as _句成
 import 單位換算
 import sys
 from fractions import Fraction
@@ -30,7 +29,7 @@ def _值(s):
         return None
 
 def _句(q):
-    return [s for s in _句成.切句(q.strip(), '舊前瞻錢數引號') if s]
+    return [s for s in 題文正規.切句(q.strip(), '舊前瞻錢數引號') if s]
 
 def _數們(s):
     return [_值(m.group(1)) for m in re.finditer('(?<![\\w.])\\$?(' + _數 + ')(?=\\b|-)', s)]
@@ -427,6 +426,7 @@ def _休息(q):
     v = 動 / 率時 * 率距
     return (v, '；'.join(說) + f'；活動 {圈}×{週}＋{min(餘, 週)}＝{動} 分；{動}÷{率時}×{率距}＝{v}')
 from 英文讀解_每份 import _乾淨
+import 題文正規
 
 def _收(v, 說):
     值 = int(v) if v.denominator == 1 else float(v)
