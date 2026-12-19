@@ -1,0 +1,9 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|few|about|around|approximately|nearly|almost|at least|at most|more than|less than|unknown)\\b"}
+{"組別": "序數表", "對照": {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4, "fifth": 5, "5th": 5, "sixth": 6, "6th": 6}}
+{"組別": "多詞", "詞": ["more"]}
+{"組別": "少詞", "詞": ["fewer", "less"]}
+{"組別": "敘述式", "型": "容器總數", "正則": "(?i)^there\\s+(?:are|were)\\s+(\\d+)\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "敘述式", "型": "序數定值", "正則": "(?i)^the\\s+(first|second|third|fourth|fifth|sixth|1st|2nd|3rd|4th|5th|6th)\\s+([a-z]+)\\s+(?:has|had|holds?|contains?)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "敘述式", "型": "序數比較", "正則": "(?i)^the\\s+(first|second|third|fourth|fifth|sixth|1st|2nd|3rd|4th|5th|6th)\\s+([a-z]+)\\s+(?:has|had|holds?|contains?)\\s+(\\d+(?:\\.\\d+)?)\\s+(more|fewer|less)\\s+([a-z]+)\\s+than\\s+the\\s+(first|second|third|fourth|fifth|sixth|1st|2nd|3rd|4th|5th|6th)(?:\\s+[a-z]+)?\\s*\\.?$"}
+{"組別": "問殼", "型": "問全部合計", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are|were)\\s+there\\s+(?:in\\s+all|altogether|in\\s+total|in\\s+the\\s+(?:\\d+|two|three|four|five|six|all)\\s+[a-z]+)\\s*\\??$"}
+{"組別": "問殼", "型": "問指定序數", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are|were|does)\\s+(?:in\\s+)?the\\s+(first|second|third|fourth|fifth|sixth|1st|2nd|3rd|4th|5th|6th)\\s+[a-z]+(?:\\s+have)?\\s*\\??$"}

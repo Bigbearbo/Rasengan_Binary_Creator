@@ -655,7 +655,7 @@ def _讀問(問句, q):
         單 = m.group(1).split()[-1]
         每 = [m.group(2)]
     else:
-        m = re.search('\\bhow many ([a-z]+)(?: ([a-z]+))?\\b', s)
+        m = re.search('\\bhow many (?:more |fewer )?([a-z]+)(?: ([a-z]+))?\\b', s)
         單 = None
         if m:
             一, 二 = (m.group(1), m.group(2))
@@ -2371,6 +2371,8 @@ def _率問(讀者, 問句):
         return r
     if 問 is None or 問.get('剩') or (not 問.get('單位')):
         return '世界事實·率：問句讀不出所求或問剩下'
+    if re.search('(?i)\\bhow many (?:more|fewer)\\b.*\\bthan\\b', s) and any((d.get('散') for d in 量們)):
+        return '世界事實·率：比較差問句、還有沒配成率的散量（兩人各自的率），這版不讀'
     項們 = _句項(s, 是問句=True)
     if 項們 is None:
         return '世界事實·率：問句的數讀不出單位'
@@ -2461,6 +2463,10 @@ def _率問(讀者, 問句):
     別人 = [c for c in 簿.數格.values() if c.get('格') not in {d['名'] for d in 量們} | getattr(讀者, '率無關', set()) and id(c) not in 借]
     if 別人 and (not any(('.' in x for x in 連))):
         return '世界事實·率：帳上的題給數沒接到所求（' + '、'.join((str(c.get('文')) for c in 別人[:3])) + '）'
+    用過 = {str(x) for g in 簿.事實 if g[0] != '率' for x in g[3:] if isinstance(x, str)} | {str(y) for g in 簿.事實 if g[0] != '率' for x in g[3:] if isinstance(x, list) for y in x}
+    別率 = [f for f in 簿.事實 if f[0] == '率' and len(f) > 5 and (f[5] == 物) and (f[3] != 候[0]['名']) and (str(f[3]) not in 用過)]
+    if 別率 and (not _問單主(s)):
+        return '世界事實·率：還有別條同物的率沒接到所求（問句沒點名是誰的）'
     讀者.未接 = getattr(讀者, '未接', set()) - 連
     return None
 
@@ -2813,14 +2819,17 @@ def _率差問(讀者, s, 問, 未):
     m = re.search('(?i)\\b(more|less|fewer)\\b(.*)\\bthan\\b(.*)$', s)
     if not m:
         return '不歸'
+    if len(未) != 2 and len((帳 := _帳率們(讀者, 未))) == 2:
+        未 = 帳
     if len(未) != 2:
         return '世界事實·率：比較差問句，未知的率總不是兩條'
     簿 = 讀者.簿
     率行 = {f[3]: f for f in 簿.事實 if f[0] == '率'}
     前文, 後文 = (s[:m.start(3)].lower(), m.group(3).lower())
+    主們 = _率主們(讀者, {d['名'] for d in 未})
 
     def 鍵(d):
-        k = set()
+        k = {主們[d['名']].split()[-1]} if 主們.get(d['名']) else set()
         for c in 簿.數格.values():
             if c.get('格') == d['名'] and c.get('主'):
                 k.add(str(c['主']).lower())
@@ -2852,9 +2861,79 @@ def _率差問(讀者, s, 問, 未):
     簿.問 = '答'
     讀者.未接 = getattr(讀者, '未接', set()) - {x for d in 未 for x in (d['名'], 率行[d['名']][4] if d['名'] in 率行 else d['名'])}
     return None
+_主樣 = re.compile('^(?:(?:Then|Later|After that|Now|Also),?\\s+)?(?P<su>(?:A|An|The|His|Her|Their|My|Another|One) (?:[a-z]+ ){0,2}?[a-z]+(?: [A-Z][a-z]+)?(?= [a-z]+(?:s|ed)\\b)|(?!(?:A|An|The|His|Her|Their|My|Another|One)\\b)[A-Z][a-z]+|He|She|It|They|We|I)\\b')
+_問主樣 = re.compile('(?i)\\b(?:does|did|do|will|can|could)\\s+(?P<su>(?:the|his|her|their|my|each|both) (?:[a-z]+ ){0,2}?[a-z]+|[A-Za-z]+)\\s+[a-z]+')
+_群主 = {'they', 'we', 'you', 'both', 'all', 'everyone', 'together'}
+
+def _率主們(讀者, 總名們) -> dict:
+    import 問句讀法
+    非 = set((問句讀法.載().get('率時長') or {}).get('非施事動詞') or [])
+    句們 = list(getattr(讀者, '句們', []) or [])
+    主 = {}
+    前 = None
+    for i, 句 in enumerate(句們):
+        m = _主樣.match(句.strip())
+        su = m['su'].lower() if m else None
+        if m and (句.strip()[m.end():].split() or [''])[0].lower() in 非:
+            主[i] = None
+            continue
+        if su in ('he', 'she', 'it'):
+            su = 前
+        elif su:
+            前 = su
+        主[i] = su
+    出 = {}
+    for (i, _), c in (讀者.簿.數格 or {}).items():
+        if c.get('格') in 總名們 and c.get('角色') == '率' and 主.get(i) and (c.get('格') not in 出):
+            出[c.get('格')] = 主[i]
+    return 出
+
+def _問單主(s) -> str | None:
+    m = _問主樣.search(s)
+    if not m:
+        return None
+    su = m['su'].lower()
+    if su.split()[0] in _群主 or su.split()[-1] in _群主 or re.search('(?i)\\b(?:together|combined)\\b', s):
+        return None
+    return su
+
+def _帳率們(讀者, 未) -> list:
+    簿 = 讀者.簿
+    已 = {d['名'] for d in 未}
+    補 = []
+    狀 = {d['名']: d for d in _率狀(讀者)}
+    物名 = {v: k for k, v in (getattr(簿, '物', None) or {}).items()}
+    for f0 in [f for f in 簿.事實 if f[0] == '率']:
+        n = f0[3]
+        d = 狀.get(n) or {'名': n, '單位': 物名.get(f0[5], ''), '每': None, '知': True}
+        if '.' not in n or n in 已 or d.get('每') or (not d.get('單位')):
+            continue
+        行 = [f for f in 簿.事實 if any((x == n or (isinstance(x, (list, tuple)) and n in x) for x in f[3:]))]
+        if len(行) != 1 or 行[0][0] != '率' or 行[0][3] != n:
+            continue
+        if any((c.get('格') == n and c.get('角色') != '率' for c in 簿.數格.values())):
+            continue
+        補.append(d)
+    return list(未) + 補
+
+def _代名指(讀者, 代) -> str | None:
+    前, 指 = (None, set())
+    for 句 in list(getattr(讀者, '句們', []) or [])[:-1]:
+        m = _主樣.match(句.strip())
+        su = m['su'].lower() if m else None
+        if su == 代:
+            指.add(前)
+        elif su and su not in ('he', 'she', 'it', 'they', 'we', 'i'):
+            前 = su
+    return 指.pop() if len(指) == 1 and None not in 指 else None
 
 def _率和問(讀者, s, 問, 未, 單=False):
     簿 = 讀者.簿
+    帳補 = False
+    if 未 and (not 單) and (not 問.get('每')):
+        n0 = len(未)
+        未 = _帳率們(讀者, 未)
+        帳補 = len(未) > n0
     if len(未) < 2 and (not (單 and 未)) or 問.get('每') or re.search('\\b(?:from|only|just|each|per)\\b', s.lower()):
         return '不歸'
     率行 = {f[3]: f for f in 簿.事實 if f[0] == '率'}
@@ -2885,6 +2964,25 @@ def _率和問(讀者, s, 問, 未, 單=False):
                     if c.get('格') in (d['名'], 率行[d['名']][4]):
                         c['角色'] = '【未用：問句只問另一種】' + str(c.get('角色') or '')
         未 = 指
+    主們 = _率主們(讀者, {d['名'] for d in 未})
+    if (su := _問單主(s)) and (len(set(主們.values())) >= 2 or (帳補 and len(主們) != len(未))):
+        if su in ('he', 'she'):
+            代 = su
+            su = _代名指(讀者, su)
+            if su and any((a != su and (not a.startswith({'he': 'his ', 'she': 'her '}[代])) for a in 主們.values())):
+                su = None
+        if not su or len(主們) != len(未):
+            return '世界事實·率：問句只問一個人，各條率分屬不同的人（相加不對）'
+        對 = {a for a in 主們.values() if a == su or a.split()[-1] == su.split()[-1]}
+        if len(對) != 1:
+            return '世界事實·率：問句只問一個人，各條率分屬不同的人（相加不對）'
+        for d in 未:
+            if 主們[d['名']] not in 對:
+                讀者.未接 = getattr(讀者, '未接', set()) - {d['名'], 率行[d['名']][4]}
+                for c in 簿.數格.values():
+                    if c.get('格') in (d['名'], 率行[d['名']][4]):
+                        c['角色'] = '【未用：問句只問另一人】' + str(c.get('角色') or '')
+        未 = [d for d in 未 if 主們[d['名']] in 對]
     向們 = {d['名']: _率錢向(讀者, d['名']) for d in 未}
     混 = '入' in 向們.values() and '出' in 向們.values()
     if 混:
@@ -2953,6 +3051,8 @@ def _整除問(讀者, s, 問):
     if not str(量綱(總d['單位'])[0]).startswith('件:'):
         return '不歸'
     q = s.lower()
+    if re.search(f"\\b\\d+(?:\\.\\d+)? (?:[a-z]+ )?{re.escape(_單(總d['單位']))}", q):
+        return '世界事實·率：分組題的問句另寫了一個總數，跟題身的數對不上'
     m差 = re.search('\\bhow many (?:more|additional|extra) ([a-z]+)\\b', q)
     全 = q + ' ' + _題正規(讀者.原文 or '').lower()
     if m差 and (not (re.search('\\b(?:fill|filled|complete|make|finish)\\b', 全) and re.search('\\b(?:one|1|another|an)\\s+(?:more|extra|additional)\\b|\\banother\\b', 全))):

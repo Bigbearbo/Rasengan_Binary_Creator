@@ -463,6 +463,53 @@
     "day"
    ]
   },
+  "方向兩讀被動": {
+   "核心詞": "變化（移轉·方向不明）",
+   "用在": "指揮前置._方向兩讀被動：N X are V-ed 沒寫給誰（9 pencils are donated）→ 捐進來／捐出去兩讀都通，舊讀格不交表（四十八任 12-19）",
+   "字": [
+    "donated"
+   ]
+  },
+  "起始持有動詞": {
+   "核心詞": "持有（起始量）",
+   "用在": "每句出事實._起始持有：題目第一個有數的句子 A store stocked 100 toys＝有 100 個（不是事件）→ 換 had（四十八任 12-19）",
+   "字": [
+    "stocked",
+    "stocks",
+    "stored",
+    "stores"
+   ]
+  },
+  "被動段時序前綴": {
+   "核心詞": "時序（句首時間片語）",
+   "用在": "每句出事實._被動段們：沒施事被動段開頭的時序片語拿掉（First, 15 pencils are sold／in the afternoon 10 marbles are placed back in），段序＝事件序（四十八任 12-19）",
+   "字": [
+    "first",
+    "then",
+    "later",
+    "next",
+    "finally",
+    "afterwards",
+    "after that",
+    "in the morning",
+    "in the afternoon",
+    "in the evening",
+    "at night",
+    "at noon",
+    "yesterday",
+    "today",
+    "on monday",
+    "on tuesday",
+    "on wednesday",
+    "on thursday",
+    "on friday",
+    "on saturday",
+    "on sunday",
+    "the next day",
+    "on the next day",
+    "after"
+   ]
+  },
   "給動詞": {
    "核心詞": "變化（移轉）",
    "用在": "短句讀法 each 集合 S gave N X to each Y；移轉帳（⑦ 方向＝看誰給誰；樹 字表.給 之外補 pass）",

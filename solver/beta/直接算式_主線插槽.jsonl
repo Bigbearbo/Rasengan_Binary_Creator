@@ -1,0 +1,10 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|few|about|around|approximately|roughly|nearly|almost|at\\s+least|at\\s+most|more\\s+than|less\\s+than|between|unknown)\\b"}
+{"組別": "多運算攔截", "正則": "(?i)(?:\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s*(?:[+\\-*×÷]|plus|minus|times|multiplied\\s+by|divided\\s+by)\\s*(?:\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s*(?:[+\\-*×÷]|plus|minus|times|multiplied\\s+by|divided\\s+by)"}
+{"組別": "問殼", "型": "百分占問A", "正則": "(?i)^what\\s+(?:percent|percentage)\\s+of\\s+(\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s+is\\s+(\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s*\\??$"}
+{"組別": "問殼", "型": "百分占問B", "正則": "(?i)^(\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s+is\\s+what\\s+(?:percent|percentage)\\s+of\\s+(\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s*\\??$"}
+{"組別": "問殼", "型": "百分數問", "正則": "(?i)^(?:what\\s+is|calculate|compute|find(?:\\s+the\\s+value\\s+of)?)\\s+(\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s*(?:%|percent)\\s+of\\s+(\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s*[.?]?$"}
+{"組別": "問殼", "型": "分數倍問", "正則": "(?i)^(?:what\\s+is|calculate|compute|find(?:\\s+the\\s+value\\s+of)?)\\s+(\\d+)\\s*/\\s*(\\d+)\\s+of\\s+(\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s*[.?]?$"}
+{"組別": "問殼", "型": "小數轉分數", "正則": "(?i)^(?:write|express|convert)\\s+(\\d*\\.\\d+)\\s+(?:as|to)\\s+a\\s+fraction(?:\\s+in\\s+(?:simplest|lowest)\\s+(?:form|terms))?\\s*[.?]?$"}
+{"組別": "問殼", "型": "分數約分", "正則": "(?i)^(?:what\\s+is|calculate|compute|simplify|evaluate|find(?:\\s+the\\s+value\\s+of)?)\\s+(\\d+)\\s*/\\s*(\\d+)\\s*[.?]?$"}
+{"組別": "問殼", "型": "二元算式", "正則": "(?i)^(?:what\\s+is|calculate|compute|evaluate|find(?:\\s+the\\s+value\\s+of)?)\\s+(\\d+/\\d+|\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s*(\\+|-|\\*|×|÷|/|plus|added\\s+to|minus|times|multiplied\\s+by|divided\\s+by)\\s*(\\d+/\\d+|\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s*[.?]?$"}
+{"組別": "運算對照", "對照": {"+": "加", "plus": "加", "added to": "加", "-": "減", "minus": "減", "*": "乘", "×": "乘", "times": "乘", "multiplied by": "乘", "/": "除", "÷": "除", "divided by": "除"}}

@@ -156,7 +156,6 @@ def 機率問(讀者: Any, 問句: str) -> Optional[str]:
     頭詞集 = {x['頭詞'] for x in 條目們 if x['頭詞']}
     if len(頭詞集) != 1:
         return '機率問：樣本空間跨類不單一'
-    目標們 = [re.sub('\\bones?$', next(iter(頭詞集)), 目) for 目 in 目標們]
     if 命中型 == '聯' and len(目標們) == 2:
         a_詞 = _正規物名(目標們[0]).split()
         b_詞 = _正規物名(目標們[1]).split()

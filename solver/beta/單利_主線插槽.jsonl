@@ -1,7 +1,11 @@
 {"組別": "複利禁詞", "正則": "(?i)\\b(?:compound|compounded|compounding|semi-annually|semiannually|quarterly|monthly|daily|continuously)\\b"}
 {"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|a\\s+few|few|about|around|roughly|approximately|nearly|almost|more\\s+than|less\\s+than|at\\s+least|at\\s+most)\\b"}
 {"組別": "單利敘述式", "型": "本率年", "正則": "(?i)(?:\\$|dollars?\\s*)?(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s*dollars?)?[^.?]*?\\b(?:simple\\s+interest|interest)\\b[^.?]*?(\\d+(?:\\.\\d+)?)\\s*%[^.?]*?(?:annually|per\\s+year|a\\s+year|annual)[^.?]*?(?:for|over|after)\\s+(\\d+(?:\\.\\d+)?)\\s+years?\\b"}
-{"組別": "單利敘述式", "型": "本率年", "正則": "(?i)(?:invests?|deposits?|borrows?|lends?|loans?|puts?|saves?|places?)\\s+(?:\\$)?(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s*dollars?)?\\s+at\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s+(?:annual\\s+)?simple\\s+interest(?:\\s+(?:per\\s+year|a\\s+year|annually))?\\s+(?:for|over)\\s+(\\d+(?:\\.\\d+)?)\\s+years?\\b"}
+{"組別": "單利敘述式", "型": "本率年", "正則": "(?i)(?:\\$|dollars?\\s*)?(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s*dollars?)?[^.?]*?(?:earns?|pays?|at)\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s+(?:annual\\s+)?simple\\s+interest[^.?]*?(?:annually|per\\s+year|a\\s+year|annual)?[^.?]*?(?:for|over|after)\\s+(\\d+(?:\\.\\d+)?)\\s+years?\\b"}
+{"組別": "單利敘述式", "型": "本率無年", "正則": "(?i)(?:\\$|dollars?\\s*)?(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s*dollars?)?[^.?]*?(?:earns?|pays?|at)\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s+(?:annual\\s+)?simple\\s+interest\\b[^.?]*"}
+{"組別": "單利敘述式", "型": "本率無年", "正則": "(?i)(?:\\$|dollars?\\s*)?(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s*dollars?)?[^.?]*?\\bsimple\\s+interest\\b[^.?]*?(\\d+(?:\\.\\d+)?)\\s*%[^.?]*"}
+{"組別": "單利敘述式", "型": "利率句", "正則": "(?i)simple\\s+interest(?:\\s+rate)?\\s+(?:is|of)\\s+(\\d+(?:\\.\\d+)?)\\s*%(?:\\s*(?:per\\s+year|a\\s+year|annually))?"}
 {"組別": "單利問殼", "型": "利息", "正則": "(?i)^(?:how\\s+much\\s+(?:simple\\s+)?interest|what\\s+is\\s+the\\s+(?:total\\s+)?(?:simple\\s+)?interest)\\b"}
 {"組別": "單利問殼", "型": "本利和", "正則": "(?i)^(?:what\\s+is\\s+the\\s+total\\s+(?:amount|balance|value|money)|how\\s+much\\s+(?:money|will\\s+[a-z]+\\s+have|total)\\b[^?]*(?:total|altogether|in\\s+all|at\\s+the\\s+end|after))"}
+{"組別": "問句年式", "正則": "(?i)\\b(?:in|after|over|for)\\s+(\\d+(?:\\.\\d+)?)\\s+years?\\b"}
 {"組別": "數值位式", "正則": "\\d+(?:,\\d{3})*(?:\\.\\d+)?"}

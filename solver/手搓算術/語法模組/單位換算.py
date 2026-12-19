@@ -23,6 +23,14 @@ def 數後單位(字):
     from 單位 import 表 as 單位表
     return 單位表.fixed_table().after_number.get(字, 字)
 
+def 速率全名(文):
+    from 單位 import 表 as 單位表
+    縮 = 單位表.fixed_table().rate_abbrev
+    if not 縮:
+        return 文
+    式 = '(?<![A-Za-z/])(' + '|'.join((re.escape(k) for k in sorted(縮, key=len, reverse=True))) + ')(?![A-Za-z/])'
+    return re.sub(式, lambda m: 縮[m[1]], 文)
+
 def 英文單位們():
     return [u.english[0] for u in _表().by_canon.values() if u.english[0].isascii()]
 

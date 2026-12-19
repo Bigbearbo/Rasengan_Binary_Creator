@@ -3632,6 +3632,11 @@ def _比鏈合計(q, 只讀=False):
         return None
     if not re.search('(?i)\\b(?:total|together|altogether|combined|in all|sum|between them|there (?:are|is|were|was)|two|three|four|five|six)\\b', 合[2]):
         return None
+    from 每句出事實 import _幹
+    比物 = {_幹(w) for w in re.findall('\\bas (?:many|much) ([a-z]+)\\b', ' '.join(句[:-1]))}
+    合物 = re.search('(?<![_\\w])\\d+(?:\\.\\d+)? ([a-z]+)\\b', 合[2])
+    if 比物 and 合物 and (_幹(合物.group(1)) not in 比物) and (len(比物) == 1) and (合物.group(1) not in ('more', 'fewer', 'less', 'times', 'of')):
+        return None
     成員 = {p for p in 式 if set(p.split()) <= 合字}
     if len(成員) < 2:
         成員 = set(式)

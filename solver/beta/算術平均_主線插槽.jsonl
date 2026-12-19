@@ -1,8 +1,11 @@
 {"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|about|approximately|around|roughly|more\\s+than|less\\s+than|at\\s+least|at\\s+most|between|nearly|almost)\\b"}
+{"組別": "比率排除", "正則": "(?i)\\bratio\\b"}
 {"組別": "數值位式", "正則": "(?<![A-Za-z0-9_])\\d+(?:,\\d{3})*(?:\\.\\d+)?(?![A-Za-z0-9_])"}
 {"組別": "敘述式", "型": "平均起句", "正則": "(?i)^\\s*the\\s+(?:average|mean)(?:\\s+[a-z]+)?\\s+of\\s+(\\d+(?:\\.\\d+)?)\\s+[a-z]+\\s+(?:is|was|equals)\\s+(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s+[a-z]+)?\\s*[.?!]?\\s*$"}
+{"組別": "敘述式", "型": "人平均起句", "正則": "(?i)^\\s*(?:(?:a|an|the)\\s+[a-z]+|[A-Z][a-z]+|she|he|they|we|I)\\s+(?:scored|got|had|has|earned|averaged|achieved)\\s+an\\s+(?:average|mean)(?:\\s+[a-z]+)?\\s+of\\s+(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s+[a-z]+)?\\s+(?:on|in|over|across|for)\\s+(\\d+(?:\\.\\d+)?)\\s+[a-z]+\\s*[.?!]?\\s*$"}
+{"組別": "敘述式", "型": "總和起句", "正則": "(?i)^\\s*the\\s+(?:sum|total)\\s+of\\s+(\\d+(?:\\.\\d+)?)\\s+[a-z]+(?:\\s+[a-z]+)?\\s+(?:is|was|equals)\\s+(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s+[a-z]+)?\\s*[.?!]?\\s*$"}
 {"組別": "敘述式", "型": "清單起句", "正則": "(?i)^\\s*(?:[A-Z][a-z]+|she|he|they|we|I)\\s+(?:scored|got|read|ran|walked|earned|spent|collected|sold|baked|made|saved)\\s+((?:\\d+(?:\\.\\d+)?\\s*,\\s*)+(?:and\\s+)?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?\\s+and\\s+\\d+(?:\\.\\d+)?)(?:\\s+[a-z]+)?\\s+(?:on|in|over|across|for)\\s+(\\d+(?:\\.\\d+)?)\\s+[a-z]+\\s*[.?!]?\\s*$"}
 {"組別": "敘述式", "型": "部分清單續句", "正則": "(?i)^\\s*(\\d+)\\s+of\\s+(?:the\\s+)?[a-z]+\\s+(?:are|were)\\s+((?:\\d+(?:\\.\\d+)?\\s*,\\s*)+(?:and\\s+)?\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?\\s+and\\s+\\d+(?:\\.\\d+)?)\\s*[.?!]?\\s*$"}
 {"組別": "問殼", "型": "缺數", "正則": "(?i)what\\s+(?:is|was)\\s+the\\s+(?:other|missing|remaining|last|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\\s+[a-z]+"}
 {"組別": "問殼", "型": "平均", "正則": "(?i)what\\s+(?:is|was)\\s+(?:the|his|her|their)\\s+(?:average|mean)\\b"}
-{"組別": "問殼", "型": "總和", "正則": "(?i)what\\s+(?:is|was)\\s+the\\s+(?:sum|total)\\b"}
+{"組別": "問殼", "型": "總和", "正則": "(?i)(?:what\\s+(?:is|was)\\s+(?:the|his|her|their)\\s+(?:sum|total)\\b|how\\s+(?:many|much)\\s+[a-z]+(?:\\s+[a-z]+)?\\s+(?:did|does|do)\\s+.*\\b(?:in\\s+total|altogether|in\\s+all))"}

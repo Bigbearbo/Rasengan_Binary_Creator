@@ -646,6 +646,33 @@ def _從主線已登數格補行程(讀者: Any, 規: Dict[str, Any]) -> Optiona
     讀者.平均速度 = 狀態
     return 狀態
 
+def _通報未用數格(讀者: Any, 簿: Any, 檢查函式: Any, 模組名: str) -> None:
+    通報 = getattr(簿, '通報', None)
+    if not isinstance(通報, list):
+        通報 = []
+        簿.通報 = 通報
+    讀者報 = getattr(讀者, '未用數格通報', None)
+    if not isinstance(讀者報, list):
+        讀者報 = []
+        讀者.未用數格通報 = 讀者報
+    未接 = getattr(讀者, '未接', None)
+    for k, c in 簿.數格.items():
+        if k[0] < 0 or 檢查函式(k, c):
+            continue
+        格 = c.get('格')
+        文 = c.get('文') or str(c.get('值', ''))
+        訊 = f"【未用數格通報】{模組名}：第 {k[0] + 1} 句數字 {文}（角色：{c.get('角色') or '未分類'}）未參與計算，已通報略過"
+        if 訊 not in 通報:
+            通報.append(訊)
+        if 訊 not in 讀者報:
+            讀者報.append(訊)
+        if isinstance(未接, set) and 格:
+            未接.discard(格)
+            for f in list(簿.事實):
+                if isinstance(f, tuple) and len(f) >= 5 and (f[0] == '率') and (f[3] == 格 or f[4] == 格):
+                    未接.discard(f[3])
+                    未接.discard(f[4])
+
 def 平均速度問(讀者: Any, 問句: str) -> Optional[str]:
     規 = _載入規則()
     if not 問句 or not isinstance(問句, str):
@@ -668,9 +695,7 @@ def 平均速度問(讀者: Any, 問句: str) -> Optional[str]:
     簿 = 讀者.簿
     if 狀態.get('來源') == '插槽':
         允許角色 = {'均速距離', '均速時間', '均速速率'}
-        for k, c in 簿.數格.items():
-            if k[0] >= 0 and c.get('角色') not in 允許角色:
-                return '平均速度問：含無關干擾數格'
+        _通報未用數格(讀者, 簿, lambda k, c: c.get('角色') in 允許角色, '平均速度問')
     if len(狀態['距格們']) < 2 or len(狀態['距格們']) != len(狀態['時格們']):
         return '平均速度問：行程段不足兩段'
     數號 = 狀態['數號']

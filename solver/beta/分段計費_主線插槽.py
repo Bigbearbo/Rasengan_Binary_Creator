@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import re
+import sys
 from fractions import Fraction
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -138,6 +139,8 @@ def _從主線已登補狀態(讀者: Any, 規: Dict[str, Any]) -> Optional[Dict
             continue
         命中型, 命中 = _解析句(句, 規)
         if 命中 is None:
+            if getattr(讀者, '時間區間', None) is not None:
+                continue
             if 規['數值式'] and 規['數值式'].search(句):
                 return None
             continue
@@ -278,6 +281,33 @@ def 分段計費句(讀者: Any, i: int, s: str) -> Optional[str]:
         return None
     return '分段計費句：未支援句型'
 
+def _通報未用數格(讀者: Any, 簿: Any, 檢查函式: Any, 模組名: str) -> None:
+    通報 = getattr(簿, '通報', None)
+    if not isinstance(通報, list):
+        通報 = []
+        簿.通報 = 通報
+    讀者報 = getattr(讀者, '未用數格通報', None)
+    if not isinstance(讀者報, list):
+        讀者報 = []
+        讀者.未用數格通報 = 讀者報
+    未接 = getattr(讀者, '未接', None)
+    for k, c in 簿.數格.items():
+        if k[0] < 0 or 檢查函式(k, c):
+            continue
+        格 = c.get('格')
+        文 = c.get('文') or str(c.get('值', ''))
+        訊 = f"【未用數格通報】{模組名}：第 {k[0] + 1} 句數字 {文}（角色：{c.get('角色') or '未分類'}）未參與計算，已通報略過"
+        if 訊 not in 通報:
+            通報.append(訊)
+        if 訊 not in 讀者報:
+            讀者報.append(訊)
+        if isinstance(未接, set) and 格:
+            未接.discard(格)
+            for f in list(簿.事實):
+                if isinstance(f, tuple) and len(f) >= 5 and (f[0] == '率') and (f[3] == 格 or f[4] == 格):
+                    未接.discard(f[3])
+                    未接.discard(f[4])
+
 def 分段計費問(讀者: Any, 問句: str) -> Optional[str]:
     規 = _載入規則()
     if not 問句 or not isinstance(問句, str):
@@ -340,9 +370,26 @@ def 分段計費問(讀者: Any, 問句: str) -> Optional[str]:
                                     收編.add(g總)
                                     狀態.update({'總費格': g總, '總費值': v總})
                             break
-    for k, c in 簿.數格.items():
-        if k[0] >= 0 and c.get('格') and (c['格'] not in 收編):
-            return '分段計費問：含無關干擾數格'
+    if 問型 == '問費無量' and 狀態['用量格'] is None:
+        時狀 = getattr(讀者, '時間區間', None)
+        if 時狀 is None and 原文:
+            主線模組 = sys.modules.get('每句出事實')
+            句讀者們 = 主線模組._句讀者們() if 主線模組 and hasattr(主線模組, '_句讀者們') else []
+            for 句 in [j.strip() for j in re.split('(?<=[.?!])\\s+', 原文) if j.strip()][:-1]:
+                for _名, 函 in 句讀者們:
+                    if 函 is 分段計費句:
+                        continue
+                    try:
+                        函(讀者, -1, 句)
+                    except Exception:
+                        pass
+                時狀 = getattr(讀者, '時間區間', None)
+                if 時狀 is not None and 時狀.get('時長分格') is not None:
+                    break
+        if 時狀 is not None and 時狀.get('時長分格') is not None and (時狀.get('時長分值') is not None):
+            狀態.update({'用量格': 時狀['時長分格'], '用量值': 時狀['時長分值'], '用量維': '時', '用量係': Fraction(60)})
+            收編.update(時狀.get('收編格', set()))
+    _通報未用數格(讀者, 簿, lambda k, c: bool(c.get('格') and c['格'] in 收編), '分段計費問')
     未接 = getattr(讀者, '未接', None)
     if isinstance(未接, set):
         for g in 收編:

@@ -85,6 +85,49 @@
    "during that period"
   ]
  },
+ "容量句": {
+  "_說明": "四十九任 12-19（Neon 對照句對 #55-58 至少幾箱進位）：① N Y must be placed into Xs with a capacity of M each → There are N Y. Each X holds M Y.；② 總數寫在問句（How many baskets are needed to hold all 23 apples?）、題身只有容量句 → 總數搬成第一句 There are N Y.，問句改 all the Y。之後交 世界事實 _整除問（需要／至少＝進位）",
+  "放入動詞": [
+   "placed",
+   "packed",
+   "put",
+   "loaded",
+   "stored",
+   "sorted",
+   "divided",
+   "split"
+  ],
+  "必須": [
+   "must be",
+   "need to be",
+   "needs to be",
+   "have to be",
+   "has to be",
+   "are to be",
+   "will be",
+   "should be"
+  ],
+  "全動詞": [
+   "hold",
+   "pack",
+   "store",
+   "carry",
+   "fit",
+   "contain",
+   "keep",
+   "put"
+  ]
+ },
+ "合計代稱": {
+  "_說明": "四十九任 12-19（Neon 對照句對 #51/#52：Sam has 3 times as many notebooks as Leo, and combined they have 28 notebooks.）：they＝題身恰好兩個人名 → A and B have N X altogether.（另起一句）",
+  "合計詞": [
+   "combined",
+   "together",
+   "altogether",
+   "in total",
+   "in all"
+  ]
+ },
  "所有格主格": {
   "_說明": "四十三任 12-19（#13 Her assistant bakes 8 cakes. How many cakes does she bake?）：新施事者寫成「所有格＋名詞」，問句的主格代名詞＝那個所有格指的人（率句主詞）",
   "his": "he",

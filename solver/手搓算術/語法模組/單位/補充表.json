@@ -58,6 +58,14 @@
   "g": "gram",
   "m": "meter"
  },
+ "速率縮寫": {
+  "km/h": "kilometers per hour",
+  "kmh": "kilometers per hour",
+  "kph": "kilometers per hour",
+  "km/hr": "kilometers per hour",
+  "mph": "miles per hour",
+  "m/s": "meters per second"
+ },
  "顯示英文": {
   "美分": [
    "cent",

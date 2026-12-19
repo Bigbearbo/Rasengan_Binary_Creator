@@ -294,7 +294,7 @@ def 立體幾何句(讀者: Any, i: int, s: str) -> Optional[str]:
             現狀['各係'][b] = u[1]
             return None
         return '立體幾何句：已存在圖形'
-    狀態 = _建狀態(讀者.簿, 命中型, 命中, 規, i, set())
+    狀態 = _建狀態(讀者.簿, 命中型, 命中, 規, i if i >= 0 else None, set())
     if 狀態 is None:
         return '立體幾何句：條件無效或維度不符'
     讀者.立體幾何 = 狀態
@@ -323,6 +323,33 @@ def _從主線已登補狀態(讀者: Any, 規: Dict[str, Any]) -> Optional[Dict
     if 狀態 is not None:
         讀者.立體幾何 = 狀態
     return 狀態
+
+def _通報未用數格(讀者: Any, 簿: Any, 檢查函式: Any, 模組名: str) -> None:
+    通報 = getattr(簿, '通報', None)
+    if not isinstance(通報, list):
+        通報 = []
+        簿.通報 = 通報
+    讀者報 = getattr(讀者, '未用數格通報', None)
+    if not isinstance(讀者報, list):
+        讀者報 = []
+        讀者.未用數格通報 = 讀者報
+    未接 = getattr(讀者, '未接', None)
+    for k, c in 簿.數格.items():
+        if k[0] < 0 or 檢查函式(k, c):
+            continue
+        格 = c.get('格')
+        文 = c.get('文') or str(c.get('值', ''))
+        訊 = f"【未用數格通報】{模組名}：第 {k[0] + 1} 句數字 {文}（角色：{c.get('角色') or '未分類'}）未參與計算，已通報略過"
+        if 訊 not in 通報:
+            通報.append(訊)
+        if 訊 not in 讀者報:
+            讀者報.append(訊)
+        if isinstance(未接, set) and 格:
+            未接.discard(格)
+            for f in list(簿.事實):
+                if isinstance(f, tuple) and len(f) >= 5 and (f[0] == '率') and (f[3] == 格 or f[4] == 格):
+                    未接.discard(f[3])
+                    未接.discard(f[4])
 
 def 立體幾何問(讀者: Any, 問句: str) -> Optional[str]:
     規 = _載入規則()
@@ -359,9 +386,7 @@ def 立體幾何問(讀者: Any, 問句: str) -> Optional[str]:
         return '立體幾何問：輸入混用不同單位且問句未指明輸出單位'
     簿 = 讀者.簿
     收編 = 狀態['收編格']
-    for k, c in 簿.數格.items():
-        if k[0] >= 0 and c.get('格') and (c['格'] not in 收編):
-            return '立體幾何問：含無關干擾數格'
+    _通報未用數格(讀者, 簿, lambda k, c: bool(c.get('格') and c['格'] in 收編), '立體幾何問')
     未接 = getattr(讀者, '未接', None)
     if isinstance(未接, set):
         for g in 收編:

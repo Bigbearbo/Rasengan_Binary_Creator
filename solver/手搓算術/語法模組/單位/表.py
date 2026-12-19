@@ -37,9 +37,11 @@ class FixedTable:
     def __init__(self, shared=SHARED_TABLE, extra=EXTRA_TABLE):
         dims, words, show = ({}, {}, {})
         self.after_number = {}
+        self.rate_abbrev = {}
         for path in (shared, extra):
             data = json.loads(Path(path).read_text(encoding='utf-8'))
             self.after_number.update(data.get('數後縮寫', {}))
+            self.rate_abbrev.update(data.get('速率縮寫', {}))
             for dim, units in data['單位'].items():
                 dims.setdefault(dim, {}).update(units)
             words.update(data['單位英文'])

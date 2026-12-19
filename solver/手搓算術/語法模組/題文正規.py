@@ -322,10 +322,73 @@ def 時段同指(q: str) -> str:
         m = re.search(f'(?i),?\\s(?:{片})(?=\\s*[.?!]$)', s)
         if not m or not re.search('\\d', s[:m.start()]):
             continue
-        if not any((re.search(f'(?i)\\bfor (?:\\d+|[a-z]+) (?:{時})s?\\b', 前) for 前 in 句們[:i])):
+        段們 = [mm for 前 in 句們[:i] for mm in re.finditer(f'(?i)\\bfor (?P<d>\\d+|[a-z]+) (?P<t>{時})s?\\b', 前)]
+        if not 段們:
+            continue
+        mr = ([None] + list(re.finditer(f'(?i)\\b(?:every|each|per|an?) (?P<t>{時})\\b', s[:m.start()])))[-1]
+        if mr and len({(x['d'].lower(), x['t'].lower()) for x in 段們}) == 1 and (mr['t'].lower() == 段們[0]['t'].lower()):
+            句們[i] = s[:m.start()] + f" for {段們[0]['d']} {段們[0]['t']}{('' if 段們[0]['d'] in ('1', 'one') else 's')}" + s[m.end():]
             continue
         句們[i] = s[:m.start()] + s[m.end():]
     return ' '.join(句們)
+
+def 容量句(q: str) -> str:
+    表 = 載().get('容量句') or {}
+    放, 必, 全 = (_式(表.get('放入動詞') or []), _式(表.get('必須') or []), _式(表.get('全動詞') or []))
+    if not (放 and 必 and 全):
+        return q
+    from 每句出事實 import _幹
+    句們 = 切句(q)
+    if len(句們) < 2:
+        return q
+    改 = False
+    for i, s in enumerate(句們[:-1]):
+        m = re.search(f'(?i)(?P<n>\\d+) (?P<y>[a-z]+) (?:{必}) (?:{放}) (?:into|in) (?P<x>[a-z]+) with a capacity of (?P<m>\\d+)(?: (?P<y2>[a-z]+))? each\\.$', s)
+        if m and (not m['y2'] or _幹(m['y2']) == _幹(m['y'])) and m['x'].lower().endswith('s'):
+            前 = s[:m.start()].strip()
+            mp = re.match('^(?P<p>(?:In|On|At) (?:the|a|an) [a-z]+(?: [a-z]+)?),$', 前)
+            if 前 and (not mp):
+                continue
+            句們[i] = f"There are {m['n']} {m['y']}" + (f" {mp['p'][0].lower()}{mp['p'][1:]}" if mp else '') + f". Each {_幹(m['x'])} holds {m['m']} {m['y']}."
+            改 = True
+    問 = 句們[-1]
+    mq = re.search(f'(?i)\\b(?:to (?:{全})|for) all (?P<n>\\d+) (?P<y>[a-z]+)\\b', 問)
+    if mq and re.match('(?i)^(?:how many|what is the (?:fewest|least|smallest|minimum))\\b', 問):
+        y = _幹(mq['y'])
+        身 = ' '.join(句們[:-1])
+        身數物 = [_幹(w) for w in re.findall('\\b\\d+ (?:[a-z]+ ){0,2}?([a-z]+)\\b', 身)]
+        容 = re.search(f"(?i)\\b(?:each|every) [a-z]+ (?:can |could |will )?(?:holds?|contains?|carry|carries|fits?|takes?)(?: up to| at most)? \\d+ {re.escape(mq['y'])}\\b", 身)
+        if 容 and 身數物.count(y) == 1:
+            句們 = [f"There are {mq['n']} {mq['y']}."] + 句們[:-1] + [問[:mq.start('n')] + 'the' + 問[mq.end('n'):]]
+            改 = True
+    return ' '.join(句們) if 改 else q
+
+def 合計代稱(q: str) -> str:
+    詞 = _式((載().get('合計代稱') or {}).get('合計詞') or [])
+    if not 詞 or not re.search('(?i)\\bthey have\\b', q):
+        return q
+    from 句子成分 import 是人名
+    句們 = 切句(q)
+    if len(句們) < 2:
+        return q
+    身 = ' '.join(句們[:-1])
+    名們 = []
+    for w in re.findall('\\b[A-Z][a-z]+\\b', 身):
+        if w not in 名們 and 是人名(w, q):
+            名們.append(w)
+    非首大寫 = {w for s in 句們[:-1] for w in re.findall('(?<!^)(?<![.!?] )\\b[A-Z][a-z]+\\b', s)}
+    if len(名們) < 2 or 非首大寫 - set(名們):
+        return q
+    改 = False
+    for i, s in enumerate(句們[:-1]):
+        m = re.search(f'(?:,? and |^)(?:(?i:{詞}),? )they have (?P<n>\\d+) (?P<x>[a-z]+)(?: (?i:{詞}))?\\.$', s) or re.search(f'(?:,? and |^)[Tt]hey have (?P<n>\\d+) (?P<x>[a-z]+) (?i:{詞})\\.$', s)
+        if not m:
+            continue
+        新 = (f'{名們[0]} and {名們[1]}' if len(名們) == 2 else ', '.join(名們[:-1]) + f', and {名們[-1]}') + f" have {m['n']} {m['x']} altogether."
+        前 = s[:m.start()].strip()
+        句們[i] = 前.rstrip(',') + '. ' + 新 if 前 else 新
+        改 = True
+    return ' '.join(句們) if 改 else q
 
 def 時段前(q: str) -> str:
     表 = 載().get('時段前') or {}

@@ -82,6 +82,13 @@ def _卡源們(q):
         if re.match('〔(?:持有範圍未定|所屬未定|持有≠所屬|集合|未知數)〕', 判):
             yield (f"卡:{卡['名']}", '拒', f'規則守門：{判[:100]}')
             continue
+        記 = x['記'] if isinstance(x['記'], dict) else {}
+        代 = 記.get('代號表') or {}
+        問原 = (代.get(記.get('問主')) or {}).get('原字')
+        動群 = {r[2] for r in 記.get('錄') or () if len(r) > 2 and r[0] == '改'}
+        if 問原 and any((問原 in (v.get('成員') or ()) for k, v in 代.items() if k in 動群 and k != 記.get('問主'))):
+            yield (f"卡:{卡['名']}", '拒', '規則守門：〔集合〕問的人在一起收到／失去的一群裡，每人分幾個沒說')
+            continue
         簿 = 翻._簿(T)
         try:
             交 = 指._函(卡['交事實'])(簿, x['記'], _任意())
@@ -137,6 +144,15 @@ def _讀格異主(b) -> bool:
         主們.add(mq.group(1) or mq.group(2))
     return len(主們) >= 2
 
+def _雙收方(句們) -> set:
+    import 字組
+    收 = '([A-Z][a-z]+|(?:his|her|their) [a-z]+)'
+    out = set()
+    for x in 句們[:-1]:
+        for m in re.finditer('\\b(?:' + 字組.選('給動詞') + ') (?:\\$?\\d+(?:\\.\\d+)? (?:[a-z-]+ ){0,2}?[a-z]+ to )?' + 收 + ' and ' + 收 + '\\b', x):
+            out |= {m[1], m[2]}
+    return out
+
 def _思考迴圈表(q):
     import 思考迴圈 as T
     import 思考迴圈_翻成交換格式 as 翻
@@ -149,6 +165,12 @@ def _思考迴圈表(q):
     import 思考迴圈_時點 as _時
     if _句s0 and _時.年齡題(q) and (_時._時移(_句s0[-1], T)[0] != 0):
         return None
+    if _雙收方(_句s0):
+        return None
+    import 字組
+    if any((re.search('\\b\\d+(?:\\.\\d+)? (?:[a-z-]+ ){0,2}?[a-z]+ (?:are|were|is|was|have been|had been) (?:then |later |also )?' + 字組.選('方向兩讀被動') + '\\b', x) for x in _句s0[:-1])):
+        return None
+    _問起 = bool(_句s0 and re.search('(?i)\\b(?:at first|originally|in the beginning|to begin with|at the start)\\s*\\??\\s*$', _句s0[-1]))
     try:
         out = T.想(q)
         if out.get('候選答') is not None and out.get('拒因'):
@@ -176,6 +198,11 @@ def _思考迴圈表(q):
         if mm and re.search('(?m)^t0 量\\(' + re.escape(mm.group(1)) + ', [^,]+, \\d', f['表']):
             return None
     if _連取分沒寫剩(_句s0, f['表']):
+        return None
+    from 句子成分 import 是人名
+    if any((re.fullmatch('[A-Z][a-z]+', 名) and (not 是人名(名, q)) for 名 in re.findall('(?m)^名 \\S+ = (\\S+) ; 人\\s*$', f['表']))):
+        return None
+    if _問起 and (not re.search('(?m)^問 \\S+@t0\\s*$|^問 \\S+ @ t0\\s*$', f['表'])):
         return None
     return f['表']
 
@@ -359,6 +386,8 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 只換改到的句(q, _反義問換說)
     q = 只換改到的句(q, 題文正規.否定部分)
     q = 只換改到的句(q, 題文正規.時段同指)
+    q = 只換改到的句(q, 題文正規.容量句)
+    q = 只換改到的句(q, 題文正規.合計代稱)
     q = 只換改到的句(q, 題文正規.時段前)
     q = 只換改到的句(q, 題文正規.全但)
     q = 只換改到的句(q, 率時長.率乘時長)
@@ -429,7 +458,14 @@ def 事實表答(q: str) -> dict:
     因 = _缺量並列(q)
     if 因:
         return _不及物沒消費(q, 雙答排序(q, _缺量答(題面正規化(q), 因, 題面正規化(q, 事實表改寫=False))))
-    return _不及物沒消費(q, 雙答排序(q, _事實表答回退(q)))
+    return _時刻出口(_不及物沒消費(q, 雙答排序(q, _事實表答回退(q))))
+
+def _時刻出口(r: dict) -> dict:
+    if r.get('判') != '答':
+        return r
+    import 時刻帳
+    答 = 時刻帳.出口答(r.get('表') or '', r.get('答'))
+    return r if 答 == r.get('答') else dict(r, 答=答)
 
 def _不及物沒消費(q: str, r: dict) -> dict:
     if r.get('判') != '答':
@@ -651,6 +687,11 @@ def _事實表答含樹(q: str) -> dict:
         return r
     if 子集拒 and (not re.search('(?m)^t(?:[1-9]\\d*|0 (?:取分|比較|加總))', str(t.get('表') or ''))):
         return dict(r, 類='規則守門', 因=f"{r.get('因') or ''}｜樹讀者沒收：樹表沒事件，等於拿總數答")
+    if '所求描述有事件動詞' in str(r.get('因') or '') and re.search('(?i)\\b(?:did|does|do|will)\\b[^?]*\\?\\s*$', 原) and (mq := re.search('(?m)^問 (\\S+)\\.(\\S+)', str(t.get('表') or ''))) and re.search('(?m)^t0 量\\(' + re.escape(mq[1]) + ', ' + re.escape(mq[2]) + ', (?!0\\s*\\))', str(t.get('表') or '')) and re.search('(?m)^t[1-9]\\d* (?:重複\\(\\S+ )?(?:移轉|移動)\\((?:' + re.escape(mq[1]) + ' -> |\\S+ -> ' + re.escape(mq[1]) + ',)', str(t.get('表') or '')):
+        return dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：問事件量，樹問的是有起始量的持有")
+    _句s = 每句出事實_句們(原)
+    if (雙 := _雙收方(_句s)) and any((re.search('\\b' + re.escape(a) + '\\b', _句s[-1]) for a in 雙)):
+        return dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：問的人跟別人一起收到，每人分幾個沒說")
     末各源.append(('樹讀者', {'判': '答', '值': t['答']}))
     末路[:] = ['樹讀者']
     t['因'] = f"（事實表拒：{(r.get('因') or '')[:80]}）樹讀者答"

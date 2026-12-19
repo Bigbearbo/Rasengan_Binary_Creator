@@ -1,0 +1,9 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|few|about|around|approximately|nearly|almost|at least|at most|more than|less than|unknown)\\b"}
+{"組別": "長度單位", "對照": {"km": "公里", "kilometer": "公里", "kilometers": "公里", "m": "公尺", "meter": "公尺", "meters": "公尺", "cm": "公分", "centimeter": "公分", "centimeters": "公分", "mi": "英里", "mile": "英里", "miles": "英里", "ft": "呎", "foot": "呎", "feet": "呎"}}
+{"組別": "時間單位", "對照": {"h": "時", "hr": "時", "hour": "時", "hours": "時", "min": "分", "minute": "分", "minutes": "分", "s": "秒", "sec": "秒", "second": "秒", "seconds": "秒"}}
+{"組別": "敘述式", "型": "速率行程", "正則": "(?i)^(?:a|the)\\s+([a-z]+)\\s+(?:travels?|drives?|drove|runs?|ran|flies?|flew|moves?|moved|walks?|walked|cycles?|cycled)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+in\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "敘述式", "型": "長方形長寬", "正則": "(?i)^a\\s+rectangle\\s+has\\s+(?:a\\s+)?length\\s+(?:of\\s+)?(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+and\\s+(?:a\\s+)?width\\s+(?:of\\s+)?(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "敘述式", "型": "正方形邊長", "正則": "(?i)^a\\s+square\\s+has\\s+(?:a\\s+)?side\\s+(?:length\\s+)?(?:of\\s+)?(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "問殼", "型": "問速率差", "正則": "(?i)^how\\s+many\\s+([a-z]+)/([a-z]+)\\s+(?:faster|slower)\\s+is\\s+(?:the\\s+)?([a-z]+)\\s+than\\s+(?:the\\s+)?([a-z]+)\\s*\\??$"}
+{"組別": "問殼", "型": "問面積差", "正則": "(?i)^how\\s+many\\s+square\\s+([a-z]+)\\s+(?:larger|bigger|greater|smaller)\\s+is\\s+(?:the\\s+)?([a-z]+)'s\\s+area\\s+than\\s+(?:the\\s+)?([a-z]+)'s\\s+area\\s*\\??$"}
+{"組別": "問詞對照", "圖形名": {"rectangle": "長方", "square": "正方"}, "小詞": ["slower", "smaller"]}
