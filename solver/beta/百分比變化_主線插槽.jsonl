@@ -1,0 +1,16 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|few|about|around|approximately|nearly|almost|at least|at most|more than|less than|unknown)\\b"}
+{"組別": "數值位式", "正則": "(?<![A-Za-z0-9_])(\\d+(?:,\\d{3})*(?:\\.\\d+)?(?:/\\d+)?)(?![A-Za-z0-9_])"}
+{"組別": "敘述式", "型": "原後雙值", "正則": "(?i)^[^0-9]*?(?:originally\\s+cost|cost|had|was|started\\s+(?:at|with))\\s+\\$?(\\d+(?:,\\d{3})*(?:\\.\\d+)?)\\s*(?:dollars?|[a-z]+)?\\s+and\\s+(?:is\\s+now\\s+(?:on\\s+sale\\s+for|selling\\s+for|priced\\s+at|worth)?|now\\s+(?:costs?|has|is))\\s+\\$?(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s+(?:dollars?|[a-z]+))?\\s*\\.?$"}
+{"組別": "敘述式", "型": "反推減價", "正則": "(?i)^after\\s+a\\s+(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?:discount|decrease|reduction|drop|markdown),\\s+[^0-9]*?\\$?(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s+(?:dollars?|[a-z]+))?\\s*\\.?$"}
+{"組別": "敘述式", "型": "反推增價", "正則": "(?i)^after\\s+a\\s+(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?:increase|rise|markup|hike|raise),\\s+[^0-9]*?\\$?(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s+(?:dollars?|[a-z]+))?\\s*\\.?$"}
+{"組別": "敘述式", "型": "反推減前段", "正則": "(?i)^after\\s+a\\s+(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?:discount|decrease|reduction|drop|markdown)\\s*[,.]?$"}
+{"組別": "敘述式", "型": "反推增前段", "正則": "(?i)^after\\s+a\\s+(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?:increase|rise|markup|hike|raise)\\s*[,.]?$"}
+{"組別": "敘述式", "型": "原量句", "正則": "(?i)^[^0-9]*?(?:originally\\s+cost|costs?|was|had)\\s+\\$?(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s+(?:dollars?|[a-z]+))?\\s*\\.?$"}
+{"組別": "敘述式", "型": "現值句", "正則": "(?i)^[^0-9]*?(?:is\\s+now|is)\\s+\\$?(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?:\\s+(?:dollars?|[a-z]+))?\\s*\\.?$"}
+{"組別": "敘述式", "型": "增率句", "正則": "(?i)^[^0-9]*?(?:increased|rose|grew|went\\s+up)\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s*\\.?$"}
+{"組別": "敘述式", "型": "減率句", "正則": "(?i)^[^0-9]*?(?:decreased|dropped|fell|went\\s+down|reduced)\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s*\\.?$"}
+{"組別": "敘述式", "型": "折扣句", "正則": "(?i)^[^0-9]*?(?:is\\s+on\\s+sale\\s+for|has\\s+a|gets\\s+a)\\s+(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?:off|discount)\\s*\\.?$"}
+{"組別": "問殼", "型": "問新值", "正則": "(?i)^what\\s+(?:is|was)\\s+the\\s+(?:new|sale|final|discounted)\\s+(?:price|cost|value|amount|population|number)\\s*\\??$"}
+{"組別": "問殼", "型": "問原值", "正則": "(?i)^what\\s+(?:was|is)\\s+the\\s+(?:original|initial|regular|starting)\\s+(?:price|cost|value|amount|population|number)\\s*\\??$"}
+{"組別": "問殼", "型": "問增幅", "正則": "(?i)^what\\s+(?:is|was)\\s+the\\s+(?:percent|percentage)\\s+increase\\b[^?]*\\??$"}
+{"組別": "問殼", "型": "問減幅", "正則": "(?i)^what\\s+(?:is|was)\\s+the\\s+(?:percent|percentage)\\s+(?:decrease|discount|reduction)\\b[^?]*\\??$"}

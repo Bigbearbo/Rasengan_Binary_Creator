@@ -52,9 +52,34 @@ def _lines(xs, empty):
 
 FACT = "事實表 / Fact table"
 OLD = "舊版對照 / Legacy"
+# 12-19 使用者 22:41／22:43「SPACE更新，多一個版本，測試版，放新的概念，先放NEON在做的那些」：
+#   先跑正式事實表；正式拒答的題才交 solver/beta 的新概念模組試答，答案標 Beta、不算正式成績
+BETA = "Beta 新概念 / Beta new concepts"
+BETA_TAG = "Beta experiment, not full-ruler tested / Beta 試驗、未過全尺"
 
 
 def _english(q, version):
+    if version == BETA:
+        d = _english(q, FACT)
+        if d["answered"]:
+            return d
+        import time
+        start = time.monotonic()
+        try:
+            import beta試答
+            r = beta試答.試答(q)
+        except Exception as exc:     # noqa: BLE001
+            r = {"判": "錯誤", "因": f"Beta 模組出錯（{type(exc).__name__}）"}
+        ok = r.get("判") == "答" and r.get("答") is not None
+        if not ok:
+            why = r.get("因") or ""
+            d["refusal"] = f"{d['refusal']}\n\nBeta: {why}" if why else d["refusal"]
+            return d
+        table = r.get("表")
+        return dict(answered=True, answer=SOLVER._num(r["答"]), route=f"🧪 {BETA_TAG} · " + "、".join(r.get("Beta") or ["Beta"]),
+                    seconds=round(d["seconds"] + time.monotonic() - start, 2), refusal="",
+                    fact_tables=[str(table)] if table else [], sentences=[], notices=[f"🧪 {BETA_TAG}（正式版拒答：{d['refusal'][:120]}）"],
+                    ledger=[], thinking=["—"], triggers=[], extra=None, steps=[], raw=r, beta=True)
     import time
     if version == OLD:
         return SOLVER.solve_one(q)
@@ -314,7 +339,9 @@ def _solve_one(text, version=FACT):
 
 
 def _render(d):
-    if d["answered"]:
+    if d["answered"] and d.get("beta"):
+        head = f"### 🧪 Beta answer / Beta 答案: **{d['answer']}**\n\n⚠️ {BETA_TAG}\n\nRoute / 走的路: `{d['route']}` · {d['seconds']} s"
+    elif d["answered"]:
         head = f"### Answer / 答案: **{d['answer']}**\n\nRoute / 走的路: `{d['route']}` · {d['seconds']} s"
     else:
         head = f"### Refused / 拒答\n\nReason / 原因: {d['refusal']}\n\n{d['seconds']} s"
@@ -478,7 +505,11 @@ def _version_line():
 with gr.Blocks(title="Speaking Python") as demo:
     gr.Markdown(_version_line())
     gr.Markdown(INTRO)
-    version = gr.Radio([FACT, OLD], value=FACT, label="English solver / 英文版本（中文維持原版）")
+    version = gr.Radio([FACT, BETA, OLD], value=FACT, label="English solver / 英文版本（中文維持原版）")
+    gr.Markdown("🧪 **Beta 新概念 / Beta new concepts**: runs the official fact table first; only problems it refuses are tried by "
+                "new-concept modules (probability, averages, ratio sharing, mixtures, sequences, solid geometry, tiered pricing, "
+                "average speed, work rates, time intervals, simple interest, percent change, proportions). Beta answers are marked "
+                "and are not part of the official zero-wrong record. / 先跑正式事實表，正式拒答的題才交新概念模組試答；Beta 答案會標記，不算正式成績。")
     with gr.Tab("Solve / 解題"):
         _solve_tab(version)
     with gr.Tab("Test a file / 上傳題檔"):

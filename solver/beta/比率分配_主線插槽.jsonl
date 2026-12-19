@@ -1,0 +1,16 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|about|approximately|around|roughly|more\\s+than|less\\s+than|at\\s+least|at\\s+most|between|nearly|almost)\\b"}
+{"組別": "數值位式", "正則": "(?<![A-Za-z0-9_])\\d+(?:,\\d{3})*(?:\\.\\d+)?(?![A-Za-z0-9_])"}
+{"組別": "敘述式", "型": "兩數比併和", "正則": "(?i)^\\s*2\\s+numbers\\s+are\\s+in\\s+the\\s+ratio\\s+(\\d+)\\s*:\\s*(\\d+)\\s*(?:,|and)\\s*their\\s+sum\\s+is\\s+(\\d+(?:\\.\\d+)?)\\s*[.?!]?\\s*$"}
+{"組別": "敘述式", "型": "兩數比起", "正則": "(?i)^\\s*2\\s+numbers\\s+are\\s+in\\s+the\\s+ratio\\s+(\\d+)\\s*:\\s*(\\d+)\\s*[.?!]?\\s*$"}
+{"組別": "敘述式", "型": "兩數和起", "正則": "(?i)^\\s*the\\s+sum\\s+of\\s+2\\s+numbers\\s+is\\s+(\\d+(?:\\.\\d+)?)\\s*[.?!]?\\s*$"}
+{"組別": "敘述式", "型": "其比續", "正則": "(?i)^\\s*(?:their\\s+ratio|the\\s+ratio\\s+of\\s+the\\s+numbers)\\s+is\\s+(\\d+)\\s*:\\s*(\\d+)\\s*[.?!]?\\s*$"}
+{"組別": "敘述式", "型": "其和續", "正則": "(?i)^\\s*their\\s+sum\\s+is\\s+(\\d+(?:\\.\\d+)?)\\s*[.?!]?\\s*$"}
+{"組別": "敘述式", "型": "三項比起", "正則": "(?i)^\\s*the\\s+ratio\\s+of\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+to\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+to\\s+([a-z]+(?:\\s+[a-z]+)?)(?:\\s+(?:in|at|on)\\s+(?:a|an|the)\\s+[a-z]+)?\\s+is\\s+(\\d+)\\s*:\\s*(\\d+)\\s*:\\s*(\\d+)\\s*[.?!]?\\s*$"}
+{"組別": "敘述式", "型": "兩項比起A", "正則": "(?i)^\\s*the\\s+ratio\\s+of\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+to\\s+([a-z]+(?:\\s+[a-z]+)?)(?:\\s+(?:in|at|on)\\s+(?:a|an|the)\\s+[a-z]+)?\\s+is\\s+(\\d+)\\s*:\\s*(\\d+)\\s*[.?!]?\\s*$"}
+{"組別": "敘述式", "型": "兩項比起B", "正則": "(?i)^\\s*([a-z]+(?:\\s+[a-z]+)?)\\s+and\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+are\\s+in\\s+the\\s+ratio\\s+(\\d+)\\s*:\\s*(\\d+)\\s*[.?!]?\\s*$"}
+{"組別": "敘述式", "型": "總量續", "正則": "(?i)^\\s*there\\s+are\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+(?:\\s+[a-z]+)?)(?:\\s+(?:in|at|on)\\s+(?:a|an|the)\\s+[a-z]+)?(?:\\s+(?:in\\s+total|altogether|in\\s+all))?\\s*[.?!]?\\s*$"}
+{"組別": "問殼", "型": "較大數", "正則": "(?i)what\\s+(?:is|was)\\s+the\\s+(?:larger|bigger|greater)\\s+number"}
+{"組別": "問殼", "型": "較小數", "正則": "(?i)what\\s+(?:is|was)\\s+the\\s+(?:smaller|lesser)\\s+number"}
+{"組別": "問殼", "型": "差量", "正則": "(?i)how\\s+many\\s+more\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+than\\s+([a-z]+(?:\\s+[a-z]+)?)"}
+{"組別": "問殼", "型": "總量", "正則": "(?i)how\\s+many\\s+[a-z]+(?:\\s+[a-z]+)?\\s+are\\s+there\\s+(?:in\\s+total|altogether|in\\s+all)"}
+{"組別": "問殼", "型": "單項", "正則": "(?i)how\\s+many\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+are\\s+(?:there|in\\s+(?:a|an|the)\\s+[a-z]+|at\\s+(?:a|an|the)\\s+[a-z]+)"}

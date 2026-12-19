@@ -1,0 +1,9 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|few|about|around|approximately|nearly|almost|at least|at most|more than|less than|unknown)\\b"}
+{"組別": "時刻式", "正則": "(?i)\\b(1[0-2]|0?[1-9])(?::([0-5]\\d))?\\s*(a\\.?m\\.?|p\\.?m\\.?)"}
+{"組別": "隔日式", "正則": "(?i)\\b(?:the\\s+next\\s+day|next\\s+day|the\\s+next\\s+morning|next\\s+morning|the\\s+following\\s+day|overnight)\\b"}
+{"組別": "敘述式", "型": "單句雙時", "正則": "(?i)^[^0-9]*?(?:starts?|begins?|leaves?|departs?|opens?|runs?|lasts?)\\s+(?:at|from)\\s+(1[0-2]|0?[1-9])(?::([0-5]\\d))?\\s*(a\\.?m\\.?|p\\.?m\\.?)\\s*(?:and\\s+(?:ends?|finishes?|arrives?|closes?|stops?)\\s+at|to|until)\\s+(1[0-2]|0?[1-9])(?::([0-5]\\d))?\\s*(a\\.?m\\.?|p\\.?m\\.?)(?:\\s+(?:the\\s+next\\s+day|next\\s+day|the\\s+next\\s+morning|next\\s+morning|the\\s+following\\s+day))?\\s*\\.?$"}
+{"組別": "敘述式", "型": "起時句", "正則": "(?i)^[^0-9]*?(?:starts?|begins?|leaves?|departs?|opens?|runs?)\\s+(?:at|from)\\s+(1[0-2]|0?[1-9])(?::([0-5]\\d))?\\s*(a\\.?m\\.?|p\\.?m\\.?)\\s*\\.?$"}
+{"組別": "敘述式", "型": "終時句", "正則": "(?i)^(?:and\\s+|it\\s+|the\\s+[a-z]+\\s+)?(?:ends?|finishes?|arrives?|closes?|stops?|to|until)(?:\\s+at)?\\s+(1[0-2]|0?[1-9])(?::([0-5]\\d))?\\s*(a\\.?m\\.?|p\\.?m\\.?)(?:\\s+(?:the\\s+next\\s+day|next\\s+day|the\\s+next\\s+morning|next\\s+morning|the\\s+following\\s+day))?\\s*\\.?$"}
+{"組別": "問殼", "型": "問分鐘", "正則": "(?i)^how\\s+many\\s+minutes\\b[^?]*\\??$"}
+{"組別": "問殼", "型": "問小時", "正則": "(?i)^how\\s+many\\s+hours\\b[^?]*\\??$"}
+{"組別": "時段對照", "上午": ["am", "a.m", "a.m."], "下午": ["pm", "p.m", "p.m."]}
