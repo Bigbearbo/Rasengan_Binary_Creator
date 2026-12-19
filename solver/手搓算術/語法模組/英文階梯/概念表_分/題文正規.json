@@ -128,6 +128,273 @@
    "in all"
   ]
  },
+ "各自代稱": {
+  "_說明": "五十一任 12-20（Ben has 10 cards and Ann has 5 cards. Both of them buy 2 more cards. → 吸附一般帳 讀成新群 S1 收 2，答 5）：敘述句主詞是「全體＋各自」說法、題身恰好那麼多個人名 → 換成已會的「A and B each V …」。句裡有合做詞（together…）＝一起做，不換。兩人詞只在恰兩個人名時換；各自詞不限人數。",
+  "兩人詞": [
+   "both of them",
+   "the two of them",
+   "they both"
+  ],
+  "不換動詞": [
+   "is",
+   "are",
+   "was",
+   "were",
+   "has",
+   "have",
+   "had",
+   "cost",
+   "costs",
+   "weigh",
+   "weighs",
+   "contain",
+   "contains",
+   "hold",
+   "holds",
+   "measure",
+   "measures",
+   "cost",
+   "contained",
+   "held",
+   "weighed"
+  ],
+  "各自詞": [
+   "each of them",
+   "they each",
+   "all of them",
+   "they all"
+  ],
+  "人名後各自詞": [
+   "both",
+   "each",
+   "all"
+  ],
+  "受者介詞": [
+   "to",
+   "from",
+   "with",
+   "for"
+  ],
+  "已各自詞": [
+   "apiece",
+   "per person",
+   "per child",
+   "per student"
+  ],
+  "時長詞": [
+   "hour",
+   "hours",
+   "minute",
+   "minutes",
+   "day",
+   "days",
+   "week",
+   "weeks",
+   "second",
+   "seconds",
+   "month",
+   "months",
+   "year",
+   "years"
+  ],
+  "合做詞": [
+   "together",
+   "altogether",
+   "combined",
+   "in total",
+   "in all",
+   "between them",
+   "share",
+   "shared",
+   "each other",
+   "one another",
+   "jointly"
+  ]
+ },
+ "親屬同位": {
+  "_說明": "五十一任 12-20（adv51a-19：Leo has 30 marbles and his sister Mia has 18 marbles. … How many marbles does his sister have now? 逐句① 拒）：題身「his/her/their 親屬詞 Name」→ 去掉同位語只留 Name，題中別處單獨的「his/her/their 親屬詞」（後面沒接人名）換成 Name。同一親屬詞對到兩個人名就不換。",
+  "親屬詞": [
+   "sister",
+   "brother",
+   "mother",
+   "father",
+   "mom",
+   "dad",
+   "friend",
+   "cousin",
+   "son",
+   "daughter",
+   "aunt",
+   "uncle",
+   "grandmother",
+   "grandfather",
+   "grandma",
+   "grandpa",
+   "neighbor",
+   "classmate",
+   "teacher",
+   "wife",
+   "husband",
+   "twin",
+   "best friend"
+  ]
+ },
+ "歸屬句": {
+  "_說明": "五十一任 12-20（類別尺 新86變形 C0×S1 基礎格拒：50 apples belong to Lucy. Lucy gives 3 apples away. → 逐句① 沒讀 belong to）：句子「N X belong(s)/belonged to S.」→「S has/had N X.」（S 要是人名）。",
+  "動詞": {
+   "belong": "has",
+   "belongs": "has",
+   "belonged": "had",
+   "are owned by": "has",
+   "were owned by": "had",
+   "is owned by": "has",
+   "was owned by": "had"
+  }
+ },
+ "關係子句拆": {
+  "_說明": "五十一任 12-20（類別尺 新86 C1×S0 C1_語法壓力_關係子句干擾：Sam, who lives 6 km away, has 29 toys. → 逐句① 把 6 km 當懸空率量拒）：句首「Name, who/which 子句, 主動詞 …」→「Name 子句. Name 主動詞 ….」（子句裡沒逗號；關係詞放這裡）。",
+  "關係詞": [
+   "who"
+  ],
+  "不拆動詞": [
+   "has",
+   "had",
+   "have",
+   "owns",
+   "owned",
+   "earns",
+   "earned",
+   "saved",
+   "spent",
+   "bought",
+   "sold"
+  ],
+  "_不拆說明": "子句動詞是持有／錢的（who had 40 dollars）已有 世界事實._逗號who 讀法（adv6-who-09 拆了交舊路反而答錯 40）→ 不拆"
+ },
+ "各自分數": {
+  "_說明": "五十一任 12-20（adv51a-16：They each give half of their stickers to Lucy → 逐句① 拒「沒數的比較句」）：「A and B (and C) each V 分數詞 of their X …」→ 每人一句「A V 分數詞 of A's X …」。分數詞放這裡。",
+  "分數詞": [
+   "half",
+   "a half",
+   "one half",
+   "a third",
+   "one third",
+   "a quarter",
+   "one quarter",
+   "a fourth",
+   "one fourth",
+   "a fifth",
+   "one fifth",
+   "two thirds",
+   "three quarters",
+   "three fourths",
+   "all",
+   "the rest"
+  ]
+ },
+ "各有": {
+  "_說明": "五十一任 12-20（adv51a-08：Ben and Ann have 10 cards each. 逐句① 拒「這句有數，沒有句型對上」）：句首「A and B (and C) have N X each.」→「A has N X and B has N X.」（逐句① 已會讀並列持有）。",
+  "持有動詞": {
+   "have": "has",
+   "had": "had",
+   "own": "owns",
+   "owned": "owned"
+  }
+ },
+ "合作完工": {
+  "_說明": "五十一任 12-20 P0（HEAD 與 v1.3.3 答錯：Tom can paint a fence in 10 hours. Jerry can paint the fence in 15 hours. How many hours will it take them working together? 思考迴圈讀格 答 25，正確 6＝1/(1/10+1/15)）：題身有兩句以上「各自完成一件要 N 時」、問句問時間又說一起做 → 時數不准相加，整題拒（指揮前置 規則守門；合作率讀法做好前）。",
+  "完工句": "\\b(?:can|could|will|would|alone|by (?:himself|herself|itself|themselves))\\b[^.?!]*\\bin \\d+(?:\\.\\d+)? (?:hours?|minutes?|days?|weeks?|seconds?)\\b|\\b(?:takes?|took|needs?|needed|would take|requires?)\\b[^.?!]*\\d+(?:\\.\\d+)? (?:hours?|minutes?|days?|weeks?|seconds?) to\\b|\\b[a-z]+s (?:it|(?:a|an|the|one|this|that|its|his|her) [a-z]+(?: [a-z]+)?) in \\d+(?:\\.\\d+)? (?:hours?|minutes?|days?|weeks?|seconds?)\\b",
+  "問時間": "\\b(?:how (?:many|much) (?:hours?|minutes?|days?|weeks?|seconds?|time)|how long)\\b",
+  "時長單位": [
+   "hours",
+   "hour",
+   "minutes",
+   "minute",
+   "days",
+   "day",
+   "weeks",
+   "week",
+   "seconds",
+   "second"
+  ],
+  "情態詞": [
+   "can",
+   "could",
+   "will",
+   "would",
+   "is able to",
+   "was able to"
+  ],
+  "單獨詞": [
+   "alone",
+   "by himself",
+   "by herself",
+   "by itself",
+   "on his own",
+   "on her own",
+   "on its own",
+   "by themselves"
+  ],
+  "加入詞": [
+   "joins",
+   "joined",
+   "join",
+   "comes to help",
+   "came to help",
+   "helps",
+   "helped",
+   "starts helping",
+   "started helping"
+  ],
+  "一起詞": [
+   "together",
+   "at the same time",
+   "both",
+   "working together",
+   "work together",
+   "combined",
+   "if they all",
+   "all three",
+   "simultaneously",
+   "side by side",
+   "jointly"
+  ]
+ },
+ "鐘點區間": {
+  "_說明": "五十一任 12-20（類別尺86 N8_時間區間_時刻區間：A concert starts at 7 in the morning and ends at 10.）：起止兩個整點／鐘點都寫在同一句 → 換成 24 小時 H:MM（世界事實._鐘點句 已會讀 7:00 … 10:00）。起詞止詞沿用 問句殼.jsonl 鐘點句。沒寫上下午的一端跟著另一端；都沒寫要終點晚於起點；換完終點不晚於起點就不換。",
+  "上午": [
+   "a.m.",
+   "am",
+   "in the morning"
+  ],
+  "下午": [
+   "p.m.",
+   "pm",
+   "in the afternoon",
+   "in the evening",
+   "at night"
+  ],
+  "整點": [
+   "o'clock"
+  ]
+ },
+ "被動未知得失": {
+  "_說明": "五十一任 12-20（類別尺86 C1_事件量問句_問失去量：Lucy had 37 toys. Some toys were lost, and now Lucy has 7 toys left. → 被動句沒主詞、逐句① 不讀）：題身恰一個人名、那人前面持有那種物 → Some X were V-ed 換成「S V-ed some X」（主動句 逐句① 已會讀未知量＋末量）。值＝主動過去式。",
+  "動詞": {
+   "lost": "lost",
+   "eaten": "ate",
+   "sold": "sold",
+   "used": "used",
+   "used up": "used up",
+   "broken": "broke",
+   "given away": "gave away",
+   "thrown away": "threw away",
+   "spent": "spent",
+   "taken": "took",
+   "dropped": "dropped",
+   "misplaced": "misplaced"
+  }
+ },
  "所有格主格": {
   "_說明": "四十三任 12-19（#13 Her assistant bakes 8 cakes. How many cakes does she bake?）：新施事者寫成「所有格＋名詞」，問句的主格代名詞＝那個所有格指的人（率句主詞）",
   "his": "he",

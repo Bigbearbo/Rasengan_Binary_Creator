@@ -146,6 +146,16 @@ def 吃數(s: str) -> list[數]:
         收(m.start(), m.end(), T['倍'][m.group(0).lower()], '倍數詞')
     return sorted(out, key=lambda n: n.起)
 
+def 取值(詞元: str, 種類: tuple | set | None=None) -> F | None:
+    t = 詞元.strip().rstrip(',')
+    ns = 吃數(t)
+    if len(ns) != 1:
+        return None
+    n = ns[0]
+    if n.起 != 0 or n.迄 != len(t) or n.角色 or (種類 is not None and n.種類 not in 種類):
+        return None
+    return n.值
+
 def 吸附範圍(s: str) -> list[tuple[int, int]]:
     return [(n.起, n.迄) for n in 吃數(s)]
 

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
 import re
+import 數
 import 題文正規
 _NAME = '[A-Z][a-z]+'
 _COUNT = '[0-9]+'
@@ -144,10 +145,7 @@ def _單(w):
 
 def _處名(p):
     return re.sub('^(?:the|a|an|her|his|their|its) ', '', (p or '').strip())
-
-def _數(s):
-    s = s.strip().lower()
-    return str(_數字詞[s]) if s in _數字詞 else s if s.isdigit() else None
+_整 = ('整數', '英文數詞')
 
 def _分(s):
     s = s.strip().lower()
@@ -160,7 +158,7 @@ def _分(s):
         return f'{m.group(1)}%'
     m = re.fullmatch('(a|an|one|two|three|four|five|six|seven|eight|nine|\\d+)[- ](\\w+)', s)
     if m and m.group(2) in _分母詞:
-        分子 = 1 if m.group(1) in ('a', 'an') else int(_數(m.group(1)) or 0)
+        分子 = 1 if m.group(1) in ('a', 'an') else int(數.取值(m.group(1), _整) or 0)
         return f'{分子}/{_分母詞[m.group(2)]}' if 分子 else None
     return None
 
@@ -196,9 +194,9 @@ def 讀位置表(question):
         m = _期初_有.fullmatch(s) or _期初_觀.fullmatch(s) or _期初_處.fullmatch(s)
         mo = _期初_主.fullmatch(s) if not m else None
         if m:
-            起值, 物, 處 = (_數(m['n']), _單(m['item']), _處名(m['place']))
+            起值, 物, 處 = (數.取值(m['n'], _整), _單(m['item']), _處名(m['place']))
         elif mo:
-            起值, 物, 擁有 = (_數(mo['n']), _單(mo['item']), mo['owner'])
+            起值, 物, 擁有 = (數.取值(mo['n'], _整), _單(mo['item']), mo['owner'])
             處 = _處名(mo['place']) if mo['place'] else None
         else:
             return None
@@ -226,7 +224,7 @@ def 讀位置表(question):
         if 種 == '拿' and m['stay']:
             if 擁有 or not re.match('borrow', m['verb']) or (not 處) or (_處名(m['place2']) != 處):
                 return None
-            n = _數(m['amt']) if not _分(m['amt']) else None
+            n = 數.取值(m['amt'], _整) if not _分(m['amt']) else None
             if n is None:
                 return None
             事行.append(f'# t{t} {原}：借用＝移轉（屬於改變）{n} 個，物留在 處1 → 位置帳不動')
@@ -239,7 +237,7 @@ def 讀位置表(question):
                 return None
             值 = f'{分} * {主}.物1'
         else:
-            n = _數(m['amt'])
+            n = 數.取值(m['amt'], _整)
             if n is None:
                 return None
             號 += 1
@@ -252,7 +250,7 @@ def 讀位置表(question):
     lines = []
     lines.append(f'名 人1 = {擁有} ; 人' if 擁有 else f"名 處1 = {處 or '現場'} ; 位置")
     lines.append(__import__('事實旁路').名行('物1', 物, '可數 不可分'))
-    lines.append(f"t0 量({主}, 物1, {'y0=' + 起值})")
+    lines.append(f't0 量({主}, 物1, y0={起值})')
     lines += 事行
     lines.append(f'問 {主}.物1 @ t{末拍}')
     return {'表': '\n'.join(lines), '出處': {'期初': 期初句們, '事件': [e[2] for e in 事件們], '問': 問句}}
@@ -278,7 +276,7 @@ def 讀同路表(question):
     人們 = [m['p1'], m['p2']]
     if 人們[0] == 人們[1] or {mq['p'], mq['q']} != set(人們):
         return None
-    h = [_數(m['h1']), _數(m['h2'])]
+    h = [數.取值(m['h1'], _整), 數.取值(m['h2'], _整)]
     if None in h:
         return None
     給 = 人們.index(mq['p'])

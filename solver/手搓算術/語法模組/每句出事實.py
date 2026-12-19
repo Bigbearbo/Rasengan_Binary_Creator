@@ -882,6 +882,7 @@ class _讀者:
         self.年齡 = False
         self.原文 = ''
         self.未來經過 = None
+        self.過去經過 = None
         self.問年 = False
         self.分割 = {}
         self.子類 = {}
@@ -997,7 +998,7 @@ class _讀者:
 _主片 = '(?:[A-Z][a-z]+(?: [A-Z][a-z]+)?|[Hh]e|[Ss]he|[Tt]hey|[Ii]t|(?:[Tt]he|[Aa]n?|[Hh]is|[Hh]er|[Tt]heir) [a-z]+(?: [a-z]+)??)'
 _持動 = '(?:has|have|had|owns|owned|own|scored|scores|possesses|possessed|kept|keeps|contains|contained|holds|held|is holding|was holding|(?:starts|started|start|began|begins)(?: out| off)? with)'
 _量數 = '(?:\\d+ \\d+/\\d+(?!\\s+of\\b)|\\d+/\\d+(?!\\s+of\\b)|\\d+(?:\\.\\d+)?)'
-_持 = re.compile('^(?:(?:Now|Then|Later|Finally|In the end|At the end|At first|Initially|Originally),?\\s+)?(?P<s>' + _主片 + ')\\s+(?:originally\\s+|initially\\s+|now\\s+|still\\s+|already\\s+|first\\s+|then\\s+|actually\\s+|currently\\s+)?' + _持動 + '\\s+(?:only\\s+|exactly\\s+)?(?P<n>\\$?' + _量數 + ')\\s+(?P<o>(?:[a-z-]+\\s+){0,3}?[a-z]+?(?: of [a-z]+(?: [a-z]+)?)?)(?:\\s+(?:left|now|in (?:all|total)|at first|originally|initially|in (?:it|the [a-z]+)|at the same time|' + _句尾起 + "(?=\\s*[.!?]?$)))?(?:,?\\s+(?:neatly |carefully |still |all )?(?:arranged |resting |sitting |stacked |stored |kept |placed |lined up |piled |packed )?(?:in|inside|on|at|beside|under|near) (?:the |her |his |their |a |an |[A-Z][a-z]+'s )?[a-z -]+?)?\\s*[.!]?$")
+_持 = re.compile('^(?:(?:Now|Then|Later|Finally|In the end|At the end|At first|Initially|Originally),?\\s+)?(?P<s>' + _主片 + ')\\s+(?:originally\\s+|initially\\s+|now\\s+|still\\s+|already\\s+|first\\s+|then\\s+|actually\\s+|currently\\s+)?' + _持動 + '\\s+(?:only\\s+|exactly\\s+)?(?P<n>\\$?' + _量數 + ')\\s+(?P<o>(?:(?!and\\b|or\\b)[a-z-]+\\s+){0,3}?[a-z]+?(?: of [a-z]+(?: [a-z]+)?)?)(?:\\s+(?:left|now|in (?:all|total)|at first|originally|initially|in (?:it|the [a-z]+)|at the same time|' + _句尾起 + "(?=\\s*[.!?]?$)))?(?:,?\\s+(?:neatly |carefully |still |all )?(?:arranged |resting |sitting |stacked |stored |kept |placed |lined up |piled |packed )?(?:in|inside|on|at|beside|under|near) (?:the |her |his |their |a |an |[A-Z][a-z]+'s )?[a-z -]+?)?\\s*[.!]?$")
 _持尾禁 = re.compile('\\b(?:altogether|together|combined|in total|in all)\\s*[.!]?$')
 _合持 = re.compile('^(?P<t>(?:Together|Combined|Between them),?\\s+)?(?P<a>[A-Z][a-z]+)\\s+and\\s+(?P<b>[A-Z][a-z]+|(?:his|her) [a-z]+)\\s+(?:have|had|own|owned|collected|together have)\\s+(?P<n>\\d+(?:\\.\\d+)?)\\s+(?P<o>(?:[a-z-]+\\s+){0,2}?[a-z]+?)(?P<w>\\s+(?:altogether|in total|in all|combined|together))?\\s*[.!]?$')
 _齡 = re.compile('^(?P<s>' + _主片 + ')\\s+is\\s+(?P<n>\\d+)\\s+years?\\s+old\\s*[.!]?$')
@@ -2043,6 +2044,17 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
         讀.量(句, 數[0], A, '年齡', '年齡')
         讀.量(句, 數[1], B, '年齡', '年齡')
         return None
+    m = re.match('^(?P<s>' + _主片 + ') was (?P<n>\\d+)(?: years? old)? (?P<m>\\d+) years? ago\\s*[.!]?$', s) or re.match('^(?P<m>\\d+) years? ago,? (?P<s>' + _主片 + ') was (?P<n>\\d+)(?: years? old)?\\s*[.!]?$', s)
+    if m and len(數) == 2 and (讀.未來經過 is None) and (讀.過去經過 is None):
+        主 = 讀.主(m['s'])
+        讀.年齡 = True
+        xn, xm = (數[0], 數[1]) if 數[0][0] == m.start('n') else (數[1], 數[0])
+        讀.量(句, xn, 主, '年齡', '年齡', t=0)
+        讀.過去經過 = xm[2]
+        ID = f'S{句}.{len(讀.簿.事實) + 1}'
+        讀.簿.事實.append(('經過', ID, 1, xm[2], 讀.簿.物號('年齡')))
+        讀.登記(句, xm, '經過@t1', '*', '年齡', '時距', ID)
+        return None
     m = _齡.match(s)
     if m:
         主 = 讀.主(m['s'])
@@ -2522,6 +2534,9 @@ def _骨架分配(讀, 句, s, 數):
         return False
     T = 讀.骨編號.get('集合表')
     元素名們 = [T.節點[e]['名'] for e in 主.get('元素') or []] if T else []
+    m並 = re.match('^(?:Both )?([A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+) (?:both |all |each )?[a-z]', s)
+    if m並 and len(re.findall('[A-Z][a-z]+', m並.group(1))) != len(元素名們):
+        return False
     if not 對 and re.search('\\b(?:to|from) (?!each\\b)[A-Za-z]', s):
         return False
     對方 = 對['名'] if 對 and 對.get('標籤') == '人' and (對.get('數') == 1) else '外'
@@ -2808,6 +2823,11 @@ def _問(讀: _讀者, s: str) -> str | None:
     m = re.match('^How old (?:is|was) (?P<s>[A-Z][a-z]+|he|she|(?:the|his|her) [a-z]+)(?: now)?\\?$', s)
     if m and 讀.年齡:
         主 = 讀.主(m['s'])
+        if 讀.過去經過 is not None:
+            if sum((1 for f in 簿.事實 if f[0] in ('量', '比較', '加總'))) != 1 or m.group(0).startswith('How old was'):
+                return '【不支援】過去年齡句之外還有別的年齡帳（時點不明），還沒做'
+            簿.問 = f"{簿.人號(主)}.{簿.物號('年齡')}@t1"
+            return None
         簿.問 = f"{簿.人號(主)}.{簿.物號('年齡')}@t0"
         return None
     m = re.match('^How old will (?P<s>[A-Z][a-z]+(?: [A-Z][a-z]+)?|he|she|(?:the|his|her) [a-z]+) be when (?P<b>[A-Z][a-z]+(?: [A-Z][a-z]+)?|he|she|(?:the|his|her) [a-z]+) (?:turns|is|becomes) (?P<n>\\d+)(?: years old)?\\?$', s)
@@ -3596,9 +3616,6 @@ def 讀(q: str):
     因 = 角色核對(讀者.簿, 句們)
     if 因:
         return (None, 因)
-    事們 = [f for f in 讀者.簿.事實 if f[0] != '量']
-    if re.search('(?i)\\bleft\\b(?! over)', 句們[-1]) and 事們 and all((f[0] == '移轉' and f[3] == '外' for f in 事們)):
-        return (None, f'【規則守門】問剩下（left），帳上卻只有得到事件、沒有任何移出：{句們[-1][:80]}')
     return (讀者.簿, None)
 _缺哨 = F(104729)
 

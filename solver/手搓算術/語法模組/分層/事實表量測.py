@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 import pickle
+import re
 import subprocess
 import sys
 import tempfile
@@ -580,7 +581,7 @@ def _活著(pid):
 
 def 推播(說, 鍵):
     try:
-        r = subprocess.run([sys.executable, '-X', 'utf8', str(團隊系統 / '提醒.py'), '加', '--給', 'Claude', '--何時', time.strftime('%m-%d %H:%M'), '--說', 說[:900], '--急', '急', '--合併鍵', 鍵, '--開單人', '實驗小助手事實表量測'], capture_output=True, text=True, errors='replace', timeout=60, creationflags=CNW)
+        r = subprocess.run([sys.executable, '-X', 'utf8', str(團隊系統 / '提醒.py'), '加', '--給', 'Claude', '--何時', time.strftime('%m-%d %H:%M'), '--說', 說[:900], '--急', '急' if re.search('對→錯 [1-9]', 說) else '一般', '--合併鍵', 鍵, '--開單人', '實驗小助手事實表量測'], capture_output=True, text=True, errors='replace', timeout=60, creationflags=CNW)
         return (r.stdout or r.stderr or '').strip()[:200]
     except Exception as e:
         return f'推播失敗：{e}'

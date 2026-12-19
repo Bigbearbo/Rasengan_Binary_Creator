@@ -2416,7 +2416,7 @@ def _率問(讀者, 問句):
     _借帳數(讀者)
     未 = [d for d in 量們 if not d['知'] and (not d.get('連'))]
     略 = []
-    if 問 and (not 問.get('每')) and 未:
+    if 問 and (not 問.get('每')) and (未 or len(_帳率們(讀者, 未)) == 2):
         r = _率差問(讀者, s, 問, 未)
         if r != '不歸':
             return r
@@ -2430,6 +2430,8 @@ def _率問(讀者, 問句):
     r = _率和問(讀者, s, 問, 未, 單=bool(略))
     if r != '不歸':
         return r
+    if re.search('(?i)\\b(?:more|less|fewer)\\b.*\\bthan\\b', s):
+        return '世界事實·率：比較差問句沒讀成兩條率的差（不拿單一條率答）'
     候 = [d for d in 量們 if _項綱同(問, d['單位'], d['每']) and (not 未 or not d['知'])]
     if len(未) > 1 or len(候) != 1 or (未 and 候[0] is not 未[0]):
         return '世界事實·率：所求對不上唯一的率量（或還有別的未知）'

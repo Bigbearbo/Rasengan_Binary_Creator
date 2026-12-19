@@ -375,6 +375,10 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 每句出事實.並列展開(q)
     q = 只換改到的句(q, 每句出事實.動名前置攤開)
     q = 只換改到的句(q, 題文正規.事件正規)
+    q = 只換改到的句(q, 題文正規.關係子句拆)
+    q = 只換改到的句(q, 題文正規.各自代稱)
+    q = 只換改到的句(q, 題文正規.各自分數)
+    q = 只換改到的句(q, 題文正規.被動未知得失)
     if not 事實表改寫:
         return q
     import 世界事實 as _W
@@ -388,6 +392,11 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 只換改到的句(q, 題文正規.時段同指)
     q = 只換改到的句(q, 題文正規.容量句)
     q = 只換改到的句(q, 題文正規.合計代稱)
+    q = 只換改到的句(q, 題文正規.親屬同位)
+    q = 只換改到的句(q, 題文正規.歸屬句)
+    q = 只換改到的句(q, 題文正規.各有)
+    q = 題文正規.鐘點區間(q)
+    q = 只換改到的句(q, 題文正規.合稱量問)
     q = 只換改到的句(q, 題文正規.時段前)
     q = 只換改到的句(q, 題文正規.全但)
     q = 只換改到的句(q, 率時長.率乘時長)
@@ -460,6 +469,30 @@ def 事實表答(q: str) -> dict:
         return _不及物沒消費(q, 雙答排序(q, _缺量答(題面正規化(q), 因, 題面正規化(q, 事實表改寫=False))))
     return _時刻出口(_不及物沒消費(q, 雙答排序(q, _事實表答回退(q))))
 
+def _合作完工守門(q: str) -> dict | None:
+    import 每句出事實
+    表 = 題文正規.載().get('合作完工') or {}
+    if not 表:
+        return None
+    句們 = 每句出事實._句們(q)
+    if len(句們) < 3:
+        return None
+    m問 = re.search('[^.!?]*\\?\\s*$', q)
+    問 = m問.group(0) if m問 else 句們[-1]
+    一起 = '|'.join((re.escape(w) for w in 表.get('一起詞') or []))
+    完 = [s for s in 句們[:-1] if re.search(表['完工句'], s, re.I)]
+    if len(完) < 2:
+        return None
+    import 合作完工
+    合表 = 合作完工.讀表(q)
+    if isinstance(合表, str) and 合表 != '不歸':
+        r = _模擬(合表)
+        if r.get('判') == '答' and r.get('值') is not None:
+            return {'判': '答', '答': str(_值(r['值'])), '因': '', '表': 合表, '類': '答', '來源': '合作完工'}
+    if not (re.search(表['問時間'], 問, re.I) and 一起 and re.search(f'\\b(?:{一起})\\b', 問, re.I)):
+        return None
+    return {'判': '拒', '答': None, '因': f'【規則守門】各自完工時間＋一起做（合作率 1/N 相加，時數不能直接相加）還沒做：{問[:60]}', '表': '', '類': '規則守門', '來源': '守門'}
+
 def _時刻出口(r: dict) -> dict:
     if r.get('判') != '答':
         return r
@@ -480,11 +513,48 @@ def _不及物沒消費(q: str, r: dict) -> dict:
     m剩 = next((m for w in 詞 if (m := re.search(f'(?i)\\b{re.escape(w)} ([a-z]+)', 問))), None)
     if m剩 and '移轉(外 ->' in 表 and re.search(f'(?i)\\b{re.escape(m剩.group(1)[:4])}[a-z]*ed\\b', q[:len(q) - len(問)]):
         return {'判': '拒', '答': None, '因': f"【規則守門】問「{m剩.group(0)}」是工作剩多少，題身做了的那筆讀成收到（原答 {r.get('答')}）", '表': 表, '類': '規則守門', '來源': r.get('來源')}
+    守 = __import__('問句讀法').載().get('樹讀者守門') or {}
+    事行 = [L for L in 表.splitlines() if re.match('t\\d+ ', L) and (not re.match('t\\d+ 量\\(', L))]
+    剩 = 守.get('剩下問') or []
+    m主 = re.search('(?m)^問 ([^.\\s@]+)\\.', 表)
+    收全是主 = bool(m主) and all((re.match(f't\\d+ 移轉\\([^,]*-> {re.escape(m主.group(1))},', L) for L in 事行))
+    if 剩 and 事行 and (收全是主 or all((re.match('t\\d+ 移轉\\(外 ->', L) for L in 事行))) and re.search('(?i)\\b(?:' + '|'.join(map(re.escape, 剩)) + ')\\b(?! over\\b| to\\b)', 問):
+        return {'判': '拒', '答': None, '因': f"【規則守門】問剩下，帳上卻只有得到事件、沒有任何移出（原答 {r.get('答')}）：{問[:80]}", '表': 表, '類': '規則守門', '來源': r.get('來源')}
+    非 = set(守.get('非實體首詞') or [])
+    m非 = next((m for m in re.finditer('(?m)^名 \\S+ = ([^;]+?) ; (?:人|位置)', 表) if m.group(1).split()[0].lower() in 非), None)
+    if m非:
+        return {'判': '拒', '答': None, '因': f"【規則守門】表把分配詞「{m非.group(1)}」當成持有者（原答 {r.get('答')}）", '表': 表, '類': '規則守門', '來源': r.get('來源')}
+    期 = 守.get('期後狀態') or []
+    if 期 and re.search('(?m)^t[1-9]\\d* ', 表):
+        起值 = {m.group(1) for m in re.finditer('(?m)^t0 量\\([^,]+, [^,]+, ([\\d.]+)\\)', 表)}
+        for s in re.split('(?<=[.!?])\\s+', q.strip())[:-1]:
+            m期 = re.match('(?i)(?:' + '|'.join(map(re.escape, 期)) + ')\\s+(?:\\S+\\s+){1,2}?[a-z]+,\\s*(.*)$', s)
+            if m期 and {str(x[2]) for x in 每句出事實._數們(m期.group(1))} & 起值:
+                return {'判': '拒', '答': None, '因': f"【規則守門】期末狀態句的量讀成起始量（原答 {r.get('答')}）：{s[:80]}", '表': 表, '類': '規則守門', '來源': r.get('來源')}
     缺 = 出口沒消費的數(q, [r.get('表') or ''])
-    if not 缺:
+    from collections import Counter as _C
+    體計 = _C((str(x[2]) for s in re.split('(?<=[.!?])\\s+', q.strip())[:-1] for x in 每句出事實._數們(s)))
+    表計 = _C()
+    for L in 表.splitlines():
+        if (m量 := re.match('量 \\S+ = (\\d+(?:\\.\\d+)?)\\b', L)):
+            表計[m量.group(1)] += 1
+        elif re.match('t\\d+ ', L):
+            註 = L.split('#', 1)[1] if '#' in L else ''
+            表計.update([str(x[2]) for t in re.findall('"([^"]+)"', 註) for x in 每句出事實._數們(t)] + re.findall('×(\\d+(?:\\.\\d+)?)', 註) if 註 else re.findall('(?<![\\w.])(\\d+(?:\\.\\d+)?)(?=\\))', L.split('#')[0]))
+    少 = {v for v, n in 體計.items() if n > 表計.get(v, 0)}
+    if not 缺 and (not 少):
         return r
+    m問物 = re.search('(?i)\\bhow (?:many|much) ([a-z]+)', 問)
+    問幹 = 每句出事實._幹(m問物.group(1)) if m問物 else None
+    方向 = 每句出事實._方向()
+    保管 = set((__import__('問句讀法').載().get('擁有保管') or {}).get('保管動詞') or [])
+    略 = set(守.get('數後略詞') or [])
     for s in 每句出事實._句們(題面正規化(q))[:-1]:
         for x in 每句出事實._數們(s):
+            後 = [w for w in re.findall('[a-z]+', s[x[1]:x[1] + 40].lower())[:3] if w not in 略][:1]
+            前 = re.findall('[A-Za-z]+', s[:x[0]])[-2:]
+            if (str(x[2]) in 缺 or str(x[2]) in 少) and 問幹 and 後 and (每句出事實._幹(後[0]) == 問幹) and re.fullmatch('\\d+', str(x[2])) and (str(x[2]) != str(r.get('答'))) and re.search('(?m)^t\\d+ ', 表) and any((w.lower() in 方向 for w in 前)) and (not set(map(str.lower, 前)) & 保管) and _該讀(s) and (not any((re.search(f'(?m)^(?:量 \\S+ = |t\\d+ [^#\\n]*\\D){re.escape(str(x[2] * y[2]))}(?![\\w./])', 表) for y in 每句出事實._數們(s) if y[0] != x[0]))):
+                return {'判': '拒', '答': None, '因': f"【規則守門】問的物有一筆得失 {x[2]} 沒進表（原答 {r.get('答')}）：{s[:80]}", '表': 表, '類': '規則守門', '來源': r.get('來源')}
             if str(x[2]) in 缺 and 每句出事實._不及物向(s[x[1]:x[1] + 60].split(',')[0]):
                 return {'判': '拒', '答': None, '因': f"【規則守門】不及物得失句的數 {x[2]} 沒進表（原答 {r.get('答')}）：{s[:80]}", '表': r.get('表') or '', '類': '規則守門', '來源': r.get('來源')}
     return r
@@ -742,6 +812,9 @@ def _事實表答本(q: str) -> dict:
         me = re.search('\\b(?:to|for|among|between|with) each of (?:his|her|their|the|its|my|our) ([a-z]+)\\b', 句)
         if me and (not re.search('\\b\\d+(?:\\.\\d+)? (?:[a-z-]+ ){0,2}?' + re.escape(me.group(1)) + '\\b', q)):
             return {'判': '拒', '答': None, '因': f'【規則守門】每人一份但人數沒寫（未知量）：{句[:60]}', '表': '', '類': '規則守門', '來源': '守門'}
+    r = _合作完工守門(q)
+    if r:
+        return r
     for 源, 表, 因 in _卡源們(舊q):
         if 表 == '拒':
             return {'判': '拒', '答': None, '因': f'【規則守門】{源}：{因}', '表': '', '類': '規則守門', '來源': 源}

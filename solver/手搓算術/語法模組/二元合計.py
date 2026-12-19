@@ -1,12 +1,8 @@
 # -*- coding: utf-8 -*-
 import re
 from fractions import Fraction
-_數詞 = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10}
+import 數
 _N = '(\\d[\\d,]*|one|two|three|four|five|six|seven|eight|nine|ten)'
-
-def _數(s):
-    s = s.lower()
-    return Fraction(_數詞[s]) if s in _數詞 else Fraction(s.replace(',', ''))
 
 def _單(w):
     w = w.lower().strip()
@@ -28,26 +24,26 @@ def 事實表(q):
     U = _單(U1 or U2 or '')
     if A == B or not U or (U2 and _單(U2) != U):
         return None
-    α, β = (_數(α), _數(β))
+    α, β = (數.取值(α), 數.取值(β))
     if α == β:
         return None
     N = None
     for pat in ('\\b' + _N + ' [a-z\\-]+, all [a-z\\-]+ or [a-z\\-]+', '\\b' + _N + ' (?:[a-z\\-]+ )?[a-z\\-]+ and (?:[a-z\\-]+ )?[a-z\\-]+(?: altogether| in total| combined| in all)', '\\b(?:total of|are) ' + _N + ' [a-z\\-]+ and [a-z\\-]+'):
         m = re.search(pat, 低)
         if m:
-            N = _數(m.group(1))
+            N = 數.取值(m.group(1))
             break
     if N is None:
         return None
     T, 扣 = (None, Fraction(0))
     for m in re.finditer('\\b' + _N + ' ([a-z]+)(?:,? including (?:his|her|their|its) own ' + _N + ')?', 低):
-        if _單(m.group(2)) == U and _數(m.group(1)) not in (α, β):
+        if _單(m.group(2)) == U and 數.取值(m.group(1)) not in (α, β):
             後 = 低[m.end():m.end() + 30]
             前 = 低[max(0, m.start() - 30):m.start()]
             if re.search('\\b(?:in all|in total|altogether|total)\\b', 後 + 前) or re.search('\\bcounts?\\b|\\bcounted\\b|there are|a total of', 前) or m.group(3):
-                T = _數(m.group(1))
+                T = 數.取值(m.group(1))
                 if m.group(3):
-                    扣 = _數(m.group(3))
+                    扣 = 數.取值(m.group(3))
                 break
     if T is None:
         return None

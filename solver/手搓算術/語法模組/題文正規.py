@@ -390,6 +390,249 @@ def 合計代稱(q: str) -> str:
         改 = True
     return ' '.join(句們) if 改 else q
 
+def 各自代稱(q: str) -> str:
+    表 = 載().get('各自代稱') or {}
+    if not 表:
+        return q
+    from 句子成分 import 是人名
+    句們 = 切句(q)
+    if len(句們) < 2:
+        return q
+    身 = ' '.join(句們[:-1])
+    名們 = []
+    for w in re.findall('\\b[A-Z][a-z]+\\b', 身):
+        if w not in 名們 and 是人名(w, q):
+            名們.append(w)
+    非首大寫 = {w for s in 句們[:-1] for w in re.findall('(?<!^)(?<![.!?] )\\b[A-Z][a-z]+\\b', s)}
+    if len(名們) < 2 or 非首大寫 - set(名們):
+        return q
+    受 = _式(表.get('受者介詞') or [])
+    if 受:
+        親 = _式((載().get('親屬同位') or {}).get('親屬詞') or ['friend'])
+        受片 = f'(?:{受}) (?:(?:his|her|their) (?:{親}) )?'
+        名們 = [n for n in 名們 if not all((re.search(f'(?i)\\b{受片}{n}\\b', 身[max(0, m.start() - 30):m.end()]) for m in re.finditer(f'\\b{n}\\b', 身)))]
+        if len(名們) < 2:
+            return q
+    合做 = re.compile(f"(?i)\\b(?:{_式(表.get('合做詞') or [])})\\b")
+    不換 = {w.lower() for w in 表.get('不換動詞') or []}
+    全名 = ', '.join(名們[:-1]) + f' and {名們[-1]}'
+    兩人 = _式(表.get('兩人詞') or [])
+    各自 = _式(表.get('各自詞') or [])
+    名式 = '|'.join((re.escape(n) for n in 名們))
+    後詞 = _式(表.get('人名後各自詞') or [])
+    時長 = _式(表.get('時長詞') or [])
+    已各 = _式(表.get('已各自詞') or [])
+    改 = False
+    分數 = _式((載().get('各自分數') or {}).get('分數詞') or [])
+    for i, s in enumerate(句們[:-1]):
+        有數 = re.search('\\d', s) or (分數 and re.search(f'(?i)\\b(?:{分數}) of their\\b', s))
+        if 受 and re.search(f'(?i)\\b{受片}(?:{名式})\\b', s):
+            continue
+        if not 有數 or (時長 and re.search(f'(?i)\\b(?:for|in) \\S+ (?:{時長})\\b', s)) or (已各 and re.search(f'(?i)\\b(?:{已各})\\b', s)):
+            continue
+        m前 = re.match('(?i)^((?:then|later|after that|next|finally),?\\s+)?', s)
+        前, 身句 = (s[:m前.end()], s[m前.end():])
+        新 = None
+        m = re.match(f'(?i)^(?:(?P<兩>{兩人})|(?P<各>{各自}))\\s+(?P<v>[a-z]+)\\b', 身句)
+        if 合做.search(s):
+            if m and (m['各'] or len(名們) == 2) and (not re.match('(?i)each\\b', 身句)):
+                句們[i] = 前 + 全名 + ' ' + 身句[m.start('v'):]
+                改 = True
+            continue
+        if m and (m['各'] or len(名們) == 2):
+            新 = f"{全名} each {身句[m.start('v'):]}"
+        if 新 is None:
+            m = re.match(f'^(?:[Bb]oth\\s+)?(?P<a>{名式}) and (?P<b>{名式})\\s+(?:(?P<w>{後詞})\\s+)?(?P<v>[a-z]+)\\b', 身句)
+            if m and m['a'] != m['b'] and (m['w'] or 身句[:4].lower() == 'both') and ((m['w'] or '').lower() != 'each'):
+                新 = f"{m['a']} and {m['b']} each {身句[m.start('v'):]}"
+        if 新 is None and len(re.findall('\\d+', 身句)) == 1:
+            m = re.match('^[Tt]hey\\s+(?P<v>[a-z]+)\\b(?P<r>.*?\\d+.*?)\\s+each\\s*\\.$', 身句)
+            if m:
+                新 = f"{全名} each {m['v']}{m['r']}."
+        if 新 is None:
+            continue
+        v = re.match('(?i)^.*?\\beach\\s+([a-z]+)', 新).group(1).lower()
+        if v in 不換:
+            continue
+        句們[i] = 前 + (新 if 前 else 新[0].upper() + 新[1:])
+        改 = True
+    return ' '.join(句們) if 改 else q
+
+def 被動未知得失(q: str) -> str:
+    表 = (載().get('被動未知得失') or {}).get('動詞') or {}
+    if not 表 or not re.search('(?i)\\bsome [a-z]+ (?:were|was) ', q):
+        return q
+    from 句子成分 import 是人名
+    句們 = 切句(q)
+    if len(句們) < 2:
+        return q
+    身 = ' '.join(句們[:-1])
+    名們 = []
+    for w in re.findall('\\b[A-Z][a-z]+\\b', 身):
+        if w not in 名們 and 是人名(w, q):
+            名們.append(w)
+    if len(名們) != 1:
+        return q
+    S = 名們[0]
+    改 = False
+    for i, s in enumerate(句們[:-1]):
+        m = re.match(f'^(?:(?P<前>(?:then|later|after that),?\\s+))?[Ss]ome (?P<x>[a-z]+) (?:were|was) (?P<v>{_式(表)})\\b(?P<r>(?!\\s+by\\b).*)$', s, re.I)
+        if not m:
+            continue
+        x = m['x']
+        if not any((re.search(f'\\b{re.escape(S)}\\b[^.]*\\b\\d+[^.]*\\b{re.escape(x)}\\b', p) for p in 句們[:i])):
+            continue
+        句們[i] = f"{m['前'] or ''}{S} {表[m['v'].lower()]} some {x}{m['r']}"
+        句們[i] = 句們[i][0].upper() + 句們[i][1:]
+        改 = True
+    return ' '.join(句們) if 改 else q
+
+def 親屬同位(q: str) -> str:
+    詞們 = (載().get('親屬同位') or {}).get('親屬詞') or []
+    if not 詞們:
+        return q
+    親 = _式(詞們)
+    from 句子成分 import 是人名
+    對 = {}
+    for m in re.finditer(f'\\b(?:[Hh]is|[Hh]er|[Tt]heir) ({親}) ([A-Z][a-z]+)\\b', q):
+        r, n = (m.group(1).lower(), m.group(2))
+        if not 是人名(n, q):
+            return q
+        if 對.get(r, n) != n:
+            return q
+        對[r] = n
+    if not 對:
+        return q
+    if not re.search(f"\\b(?:[Hh]is|[Hh]er|[Tt]heir) (?:{'|'.join(map(re.escape, 對))})\\b(?! [A-Z])", q):
+        return q
+    新 = re.sub(f'\\b(?:[Hh]is|[Hh]er|[Tt]heir) ({親}) ([A-Z][a-z]+)\\b', lambda m: m.group(2), q)
+
+    def 換(m):
+        n = 對.get(m.group(1).lower())
+        if not n:
+            return m.group(0)
+        return n
+    新 = re.sub(f'\\b(?:[Hh]is|[Hh]er|[Tt]heir) ({親})\\b(?! [A-Z])', 換, 新)
+    return 新
+
+def 歸屬句(q: str) -> str:
+    動們 = (載().get('歸屬句') or {}).get('動詞') or {}
+    if not 動們:
+        return q
+    from 句子成分 import 是人名
+
+    def 換(m):
+        if not 是人名(m['S'], q):
+            return m.group(0)
+        句 = f"{m['S']} {動們[m['v'].lower()]} {m['n']} {m['x']}."
+        return 句
+    return re.sub(f'(?:(?<=^)|(?<=[.!?] ))(?P<n>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?) (?P<v>{_式(動們)}) (?:to )?(?P<S>[A-Z][a-z]+)\\.', 換, q)
+
+def 關係子句拆(q: str) -> str:
+    詞們 = (載().get('關係子句拆') or {}).get('關係詞') or []
+    if not 詞們:
+        return q
+    from 句子成分 import 是人名
+    不拆 = set((載().get('關係子句拆') or {}).get('不拆動詞') or [])
+
+    def 換(m):
+        if not 是人名(m['N'], q) or m['c'].split()[0].lower() in 不拆:
+            return m.group(0)
+        return f"{m['N']} {m['c']}. {m['N']} {m['r']}"
+    return re.sub(f'(?:(?<=^)|(?<=[.!?] ))(?P<N>[A-Z][a-z]+), (?:{_式(詞們)}) (?P<c>[^,.?!]+), (?P<r>[a-z][^.?!]*[.?!])', 換, q)
+
+def 各自分數(q: str) -> str:
+    詞們 = (載().get('各自分數') or {}).get('分數詞') or []
+    if not 詞們:
+        return q
+    from 句子成分 import 是人名
+
+    def 換(m):
+        名們 = re.split(',\\s*(?:and\\s+)?|\\s+and\\s+', m['名'])
+        if len(名們) < 2 or not all((re.fullmatch('[A-Z][a-z]+', n) and 是人名(n, q) for n in 名們)):
+            return m.group(0)
+        import 吸附
+        v = m['v']
+        v3 = v if v.endswith('ed') or v in ('gave', 'took', 'ate', 'sold', 'lost', 'spent', 'kept') else v + 'es' if re.search('(?:s|sh|ch|x|o)$', v) else v + 's'
+        尾, 粒 = (m['t'], m['p'] or '')
+        收 = re.fullmatch(' to ([A-Z][a-z]+)', 尾)
+        if 收 and v in ('give', 'gave') and (q.count(收.group(1)) == 1):
+            尾, 粒 = ('', ' away')
+        句們 = []
+        for n in 名們:
+            性 = 吸附._性別(n.lower())
+            所 = {'f': 'her', 'm': 'his'}.get(性, f"{n}'s")
+            句們.append(f"{n} {v3}{粒} {m['f']} of {所} {m['x']}{尾}.")
+        return ' '.join(句們)
+    return re.sub(f'(?:(?<=^)|(?<=[.!?] ))(?P<名>[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+) each (?P<v>[a-z]+)(?P<p> away)? (?P<f>{_式(詞們)}) of their (?P<x>[a-z]+)(?P<t>(?: [a-z]+)*(?: [A-Z][a-z]+)?)\\.', 換, q)
+
+def 各有(q: str) -> str:
+    動們 = (載().get('各有') or {}).get('持有動詞') or {}
+    if not 動們:
+        return q
+    from 句子成分 import 是人名
+
+    def 換(m):
+        名們 = re.split(',\\s*(?:and\\s+)?|\\s+and\\s+', m['名'])
+        if len(名們) < 2 or not all((re.fullmatch('[A-Z][a-z]+', n) and 是人名(n, q) for n in 名們)):
+            return m.group(0)
+        v = 動們[m['v'].lower()]
+        片 = [f"{n} {v} {m['n']} {m['x']}" for n in 名們]
+        return ', '.join(片[:-1]) + ' and ' + 片[-1] + '.'
+    return re.sub(f'(?:(?<=^)|(?<=[.!?] ))(?P<名>[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+) (?P<v>{_式(動們)}) (?P<n>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?) each\\.', 換, q)
+
+def 鐘點區間(q: str) -> str:
+    import 問句讀法
+    鐘 = 問句讀法.載().get('鐘點句') or {}
+    表 = 載().get('鐘點區間') or {}
+    起, 止 = (_式(鐘.get('起詞') or []), _式(鐘.get('止詞') or []))
+    上, 下, 整 = (表.get('上午') or [], 表.get('下午') or [], 表.get('整點') or [])
+    if not 起 or not 止 or (not (上 or 下)):
+        return q
+    標 = _式(上 + 下 + 整)
+    時 = '(\\d{1,2})(?::(\\d{2}))?(?:\\s*(' + 標 + '))?'
+    m = re.search('(?i)\\b(?:' + 起 + ') at ' + 時 + '(,? and (?:it |then )?(?:' + 止 + ') at )' + 時 + '(?![\\w:])', q)
+    if not m:
+        return q
+    h1, mm1, t1, 中, h2, mm2, t2 = m.groups()
+    if not (t1 or t2 or mm1 is None or (mm2 is None)):
+        return q
+    下們 = {w.lower() for w in 下}
+    上們 = {w.lower() for w in 上}
+
+    def 半(t):
+        t = (t or '').lower()
+        return '下' if t in 下們 else '上' if t in 上們 else None
+    p1, p2 = (半(t1), 半(t2))
+    p1, p2 = (p1 or p2, p2 or p1)
+
+    def 分(h, mm, p):
+        h, mm = (int(h), int(mm or 0))
+        if mm > 59 or h > 23 or (p and (h > 12 or h == 0)):
+            return None
+        if p:
+            h = h % 12 + (12 if p == '下' else 0)
+        return h * 60 + mm
+    a, b = (分(h1, mm1, p1), 分(h2, mm2, p2))
+    if a is None or b is None or b <= a:
+        return q
+    尾 = q[m.end():]
+    句點 = '.' if (t2 or '').endswith('.') and (not 尾.strip() or re.match('\\s+[A-Z]', 尾)) else ''
+    新 = f'{q[m.start():m.start(1)]}{a // 60}:{a % 60:02d}{中}{b // 60}:{b % 60:02d}{句點}'
+    return q[:m.start()] + 新 + 尾
+
+def 合稱量問(q: str) -> str:
+    m = re.search('\\b[Ww]hat (?P<be>is|was|are|were) their (?:combined|total) (?P<w>length|weight|height|distance|width|mass)\\b(?P<r>[^?]*)\\?\\s*$', q)
+    if not m:
+        return q
+    身 = q[:m.start()]
+    mx = re.search('\\b(?:[Aa]n?|[Tt]he first|[Oo]ne) (?P<x>[a-z]+) (?:is|was|weighs|measures)\\b[^.?!]*\\b(?:another|the second|the other) (?P=x) (?:is|was|weighs|measures)\\b', 身)
+    if not mx:
+        return q
+    x = mx['x']
+    複 = x[:-1] + 'ies' if re.search('[^aeiou]y$', x) else x + 'es' if re.search('(?:s|x|ch|sh)$', x) else x + 's'
+    return q[:m.start()] + f"What {m['be']} the total {m['w']} of the two {複}{m['r']}?" + q[m.end():]
+
 def 時段前(q: str) -> str:
     表 = 載().get('時段前') or {}
     每, 累, 指 = (_式(表.get('每詞') or []), _式(表.get('累計詞') or []), _式(表.get('時段指詞') or []))
