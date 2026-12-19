@@ -1191,6 +1191,9 @@ def 進出水(q):
             return _拒('進出水', 'holds N 可能是容量不是起始量')
         if not re.search('\\b(?:has|had|have|contains?|contained|already|starts? (?:out )?with|started (?:out )?with|began(?: [A-Z][a-z]+)? with|begins with|beginning with|starting with|held|with)\\b', 近, re.I) and (_出詞.search(前) or _進詞.search(前)):
             return _拒('進出水', '唯一剩下的數前面是進出動詞，不像起始量')
+        句頭 = max(本.rfind('.', 0, 起們[0][0]), 本.rfind('!', 0, 起們[0][0])) + 1
+        if 起們[0][0] > 率們[0].start() and re.search('(?i)\\bnow\\b', 本[句頭:起們[0][0]]):
+            return _拒('進出水', '唯一剩下的數在率句之後、寫 now＝結束量，不是起始量')
         V = 起們[0][2]
         u = sorted(起名)[0] if len(起名) == 1 else next(iter(率名們[0] & 起名), sorted(起名)[0])
     elif not 起們 and re.search("(?<!not )(?<!n't )\\b(?:an? |the )?empty\\b|\\bstarts? (?:out )?empty\\b", 本, re.I) and (not re.search("\\bnot\\s+(?:\\w+\\s+)?empty\\b|n't\\s+empty\\b|\\bnon-?empty\\b", 本, re.I)):
@@ -1522,7 +1525,7 @@ def _人群交易(前):
     if wn.morphy(sp, 'n') in (None, sp) or not 原:
         return False
     return any((r.get('概念') == '移轉' and '前文唯一持有' in str((r.get('槽位對應') or {}).get('給方', '')) for r in _框.動詞概念(原)[0]))
-_鏈排 = re.compile('%|\\$|\\bdollars?\\b|\\bcents?\\b|\\bpercent|\\bhalf\\b|\\bthirds?\\b|\\bquarters?\\b|\\btwice\\b|\\btimes\\b|\\bleft\\b|\\bremain|\\bgave\\b|\\bgives?\\b|\\bsold\\b|\\bsells?\\b|\\bate\\b|\\beats?\\b|\\blost\\b|\\bloses?\\b|\\bbroke\\b|\\bbreaks?\\b|\\baway\\b|\\bdonat|\\bshares?\\b|\\bshared\\b|\\bequally\\b|\\bevenly\\b|\\bdivide|\\bsplit\\b|\\baverage\\b|\\bfewer\\b|\\bless\\b|\\bremov|\\bspen[dt]\\b|\\bused up\\b', re.I)
+_鏈排 = re.compile('%|\\$|\\bdollars?\\b|\\bcents?\\b|\\bpercent|\\bhalf\\b|\\bthirds?\\b|\\bquarters?\\b|\\btwice\\b|\\btimes\\b|\\bleft\\b|\\bremain|\\bgave\\b|\\bgives?\\b|\\bsold\\b|\\bsells?\\b|\\bate\\b|\\beats?\\b|\\blost\\b|\\bloses?\\b|\\bbroke\\b|\\bbreaks?\\b|\\baway\\b|\\bdonat|\\bshares?\\b|\\bshared\\b|\\bequally\\b|\\bevenly\\b|\\bdivide|\\bsplit\\b|\\baverage\\b|\\bfewer\\b|\\bless\\b|\\bremov|\\bspen[dt]\\b|\\bused up\\b|\\beaten\\b|\\bstolen\\b|\\btaken\\b|\\bused\\b|\\bput (?:in|into)\\b|\\badded\\b|\\bmore\\b', re.I)
 
 def _複(w):
     if w in ('sheep', 'deer', 'fish'):
@@ -1562,6 +1565,10 @@ def 乘法鏈(q):
         return None
     if re.search("\\b(?:unavailable|except|not|never|without|closed|broken|missing|than|every day|daily|weekly|from monday|a week)\\b|n't\\b", 本, re.I):
         return None
+    import 每句出事實 as _每
+    for m in re.finditer('\\b([a-z]+)\\s+\\d+(?:\\.\\d+)?\\s+(?:[a-z-]+\\s+){0,2}?(?:to|into|onto|from|out of)\\s+each\\s+(?!of\\b)[a-z]+', 本, re.I):
+        if _每._向表('被動動向').get(m.group(1).lower()):
+            return None
     組 = {}
     for x in _數(本):
         窗 = re.match('[^.,;]*?(?=\\s+(?:and|per|with|in|on|at|into|from|to|that|which|inside)\\b|[.,;]|$)', 本[x[1]:])

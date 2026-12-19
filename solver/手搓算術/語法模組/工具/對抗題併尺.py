@@ -47,7 +47,7 @@ def main(a):
         新 = [t for t in 題們 if t[0] not in 已]
         with open(尺檔, 'a', encoding='utf-8', newline='') as f:
             for 號, q, 標 in 新:
-                f.write(json.dumps({'題號': 號, '題目': q, '標答': str(標), '來源': 來源, '應拒': False, '該拒答': False}, ensure_ascii=False) + '\n')
+                f.write(json.dumps({'題號': 號, '題目': q, '標答': str(標), '來源': 來源, '應拒': 標 == '拒', '該拒答': 標 == '拒'}, ensure_ascii=False) + '\n')
         print('寫入', len(新))
     return 1 if 錯 else 0
 if __name__ == '__main__':

@@ -65,6 +65,7 @@ class _題:
         self.分源 = '全'
         self.剩分 = None
         self.去n = None
+        self.去們 = []
         self.給n = None
         self.給分 = None
         self.吃n = None
@@ -166,18 +167,21 @@ def _讀身(題: _題, s: str, 值們) -> bool:
             題.分K, 題.分源, 題.分人 = (_值(值們, mm.group(1)), '剩' if mm.group('剩') else '全', mm.group('h').lower())
             return True
         return False
-    mm = re.fullmatch(f'(?i)(?:if\\s+)?{_號}\\s+(?:of the\\s+)?(?P<p>{P})\\s+(?:are|were|is|was|have been|has been|had been)\\s+(?P<v>{去})', t)
-    if mm and 題.份N and (題.去n is None):
+    mm = re.fullmatch(f'(?i)(?:if\\s+)?(?:then\\s+|another\\s+)?{_號}\\s+(?:more\\s+|other\\s+)?(?:of the\\s+)?(?P<p>{P})\\s+(?:are|were|is|was|have been|has been|had been)\\s+(?:also\\s+|then\\s+)?(?P<v>{去})', t)
+    if mm and 題.份N:
         if _幹(mm.group('p')) != _幹(題.份詞):
             return False
-        題.去n = _值(值們, mm.group(1))
-        題.去吃 = mm.group('v').lower() in {w.lower() for w in _表().get('吃被動', [])}
+        題.去們.append((_值(值們, mm.group(1)), mm.group('v').lower() in {w.lower() for w in _表().get('吃被動', [])}))
+        題.去n = sum((n for n, _ in 題.去們))
+        題.去吃 = all((吃 for _, 吃 in 題.去們))
         return True
     mm = re.fullmatch(f'(?:[A-Z][a-z]+|He|She|They)\\s+(?:{吃})\\s+#(\\d+)#\\s+(?:of the\\s+)?(?P<p>{P})', t)
-    if mm and 題.份N and (題.去n is None) and (not 題.分K):
+    if mm and 題.份N and (not 題.分K):
         if _幹(mm.group('p')) != _幹(題.份詞):
             return False
-        題.去n, 題.去吃 = (_值(值們, mm.group(1)), True)
+        題.去們.append((_值(值們, mm.group(1)), True))
+        題.去n = sum((n for n, _ in 題.去們))
+        題.去吃 = all((吃 for _, 吃 in 題.去們))
         return True
     mm = re.fullmatch(f'(?i){_號}\\s+(?P<h>{H})\\s+(?:then\\s+)?(?:{給})\\s+their\\s+shares\\s+to\\s+(?:one|a|another|their|#\\d+#)\\s+(?P<h2>{H})(?:\\s+who\\s+(?:has|had|did not get|does not have)\\s+no\\s+share|\\s+who\\s+(?:did not get|does not have)\\s+a\\s+share)?', t)
     if mm and 題.分K and (題.給n is None) and _同人(題.分人, mm.group('h')):
@@ -313,6 +317,9 @@ def 讀(讀者, 句們: list[str]):
         行們.append(('加總', 'W整體', 0, 量['全'], [量['去'], 量['剩']]))
         if getattr(題, '去吃', False):
             量['吃總'] = 量['去']
+        elif any((吃 for _, 吃 in 題.去們)):
+            量['吃總'] = 開(None, 'e')
+            比(量['吃總'], 量['份'], sum((n for n, 吃 in 題.去們 if 吃)))
     if '每份' in 量 and 題.分源 != '片':
         if 題.給n is not None:
             量['友'] = 開(None, 'f')

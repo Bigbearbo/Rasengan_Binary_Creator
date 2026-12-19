@@ -3804,6 +3804,16 @@ def _問句指的事件時點(問句, 事, 問主):
             if not 候 or len({事[i].get('來源') for i in 候}) != 1:
                 return None
             return 候[-1] + 1 if m.group(1).lower() == 'after' else 候[0]
+        import 問句讀法
+        離 = (問句讀法.載().get('原地動作') or {}).get('離開') or []
+        m = re.match('(?i)after (?:the )?([a-z]+) (?:' + '|'.join(map(re.escape, 離)) + ')\\s*$', 段) if 離 else None
+        if m:
+            人 = m.group(1).lower()
+            全變動 = [i for i, 關 in enumerate(事) if 關['概念'] not in ('擁有', '裝', '比', '部分', '種類定義', '每份', '單價', '部分問')]
+            他的 = [i for i in 全變動 if any((str(v).lower() == 人 for kk, v in 事[i]['槽'].items() if kk in ('主', '給者')))]
+            if 他的 and 他的[-1] == 全變動[-1]:
+                return 他的[-1] + 1
+            return None
         m = re.match('(?i)(after|before) (?:(?:she|he|they|it|[A-Z][a-z]+) )?(?:had )?([a-z]+?(?:ing|ed)|lost|bought|gave|given|got|gotten|sold|spent|found|ate|eaten|took|taken|made|won|paid)\\b(?:[^0-9]*?(\\d+))?', 段)
         if not m:
             return None
@@ -5518,6 +5528,9 @@ def 讀(q):
                 if any((y['型'] in ('數', '量') and y.get('值') is not None for y in c)):
                     R.缺主幹 = True
                 continue
+            if not 問 and (原 := _原地或帶走(R, c, 句們[i], i)):
+                R.記(' '.join((y.get('字', '') for y in c))[:60], f'〔{原}〕不動帳', 'L5 原地動作／帶走他處（字表 問句殼 原地動作）')
+                continue
             缺前 = R.缺主幹
             關 = R.子句(c, f'句{i}')
             if 關 is None and any((x['型'] == '概' and _是(x, '吸附·未實現') for x in c)):
@@ -5532,7 +5545,8 @@ def 讀(q):
             if 關:
                 if 關.get('剩數') and (not 關['未實現']):
                     R.缺主幹 = True
-                if 問 and 關.get('剩詞'):
+                離段 = _問句離開段(句們[i]) if 問 else None
+                if 問 and 關.get('剩詞') and (not (離段 and all((str(w).lower() in 離段 for w in 關['剩詞'])))):
                     R.缺主幹 = True
                 種類句 = 關['概念'] == '裝' and all((re.search('\\b' + re.escape(w.lower()) + '\\b,? and\\b|\\band (some )?' + re.escape(w.lower()) + '\\b', R.句文.lower()) for w in 關.get('剩詞', [])))
                 if not 問 and 關.get('剩詞') and _嚴[0] and (not 關['未實現']) and (not 種類句):
@@ -5558,6 +5572,65 @@ def 讀(q):
             關['槽']['物'] = next(iter(R.計量單位物[物0]))
             R.記(物0, f"〔計量單位〕裸量綁回 {關['槽']['物']}", 'L5 同單位唯一的物')
     return {'關係': R.關係, '過程': R.過程, '未讀': R.未讀, '集合': R.集合, '缺主幹': R.缺主幹, '讀不出的句號': R.讀不出的句號, '整題層缺': R.缺主幹 and (not R.讀不出的句號) or any((len(單位們) > 1 for 單位們 in R.物的計量單位.values())), '句們': 句們, '人們': sorted(map(str, R.人們)), '指代未定': R.指代未定, '倒敘': R.倒敘, '容主': R.容主, '未知數': R.未知數, '異質': R.異質, '面們': R.面們, '物未指': R.物未指, '容量內容': R.容量內容}
+
+def _統稱另有數(q, x, 種):
+    修 = 種.split()[:-1]
+    句們 = [s for s in 題文正規.切句(q) if s.strip()][:-1]
+    頭 = re.escape(x.split()[-1])
+    for s in 句們:
+        for m in re.finditer('(?i)\\b\\d+(?:\\.\\d+)?\\s+((?:[a-z]+\\s+){0,2}?)' + 頭 + '(?:s|es)?\\b', s):
+            if not (m.group(1).split() and m.group(1).split()[-1].lower() in 修):
+                return True
+    return False
+
+def _問句離開段(問句):
+    import 問句讀法
+    離 = (問句讀法.載().get('原地動作') or {}).get('離開') or []
+    m = re.search('(?i)\\bafter (?:the )?([a-z]+) (?:' + '|'.join(map(re.escape, 離)) + ')\\s*\\?\\s*$', 問句) if 離 else None
+    return set(re.findall('[a-z]+', m.group(0).lower())) if m else None
+
+def 原地動作句(s):
+    import 問句讀法
+    表 = 問句讀法.載().get('原地動作') or {}
+    低 = s.lower()
+    字們 = re.findall('[a-z]+', 低)
+    if not 表 or not set(表.get('動詞') or []) & set(字們) or set(字們) & {'to', 'into', 'onto', 'from', 'out', 'off', 'away', 'back'}:
+        return False
+    指回 = '|'.join(map(re.escape, 表.get('指回') or []))
+    return all((re.match('\\s+of (?:' + 指回 + ')\\b', 低[m.end():]) for m in re.finditer('(?<![\\w.])\\d+(?:\\.\\d+)?(?![\\w.])', 低)))
+
+def _原地或帶走(R, c, 句, i):
+    import 問句讀法
+    表 = 問句讀法.載().get('原地動作') or {}
+    字們 = [w.lower() for y in c for w in str(y.get('字', '')).split()]
+    if not 字們 or not 表:
+        return None
+    低 = 句.lower()
+    指回 = set(表.get('指回') or [])
+    帶 = set(表.get('帶走') or [])
+    if 字們[0] in 帶 and len(字們) >= 2 and (字們[1] in 指回) and R.關係 and (R.關係[-1].get('概念') == '取出') and (R.關係[-1].get('來源') == f'句{i}') and (not any((y['型'] in ('數', '量', '倍') for y in c))) and re.search('\\b' + re.escape(字們[0]) + ' ' + re.escape(字們[1]) + ' (?:to (?:' + '|'.join(map(re.escape, 表.get('他處') or [])) + ')\\b|(?:' + '|'.join(map(re.escape, 表.get('他處') or [])) + ')\\b)', 低):
+        return '帶走他處'
+    if not 原地動作句(' '.join(字們)) or any((y['型'] in ('量', '倍') for y in c)):
+        return None
+    if any((y['型'] == '概' and str(y.get('字', '')).lower() != 'place' and any((_是(y, n) for n in ('吸附·流動', '吸附·持有', '吸附·存在', '吸附·移動'))) for y in c)):
+        return None
+    動 = set(表.get('動詞') or [])
+    k動 = next((k for k, w in enumerate(字們) if w in 動))
+    主字 = 字們[k動 - 1] if k動 >= 1 else None
+    if 主字 and (_所屬部件()[0].get(_單(主字)) == '人' or any((y['型'] == '名' and y['字'].lower() == 主字 for y in c))):
+        R.末人 = 主字
+        R.人們.add(主字)
+    return '原地動作'
+
+def _另外有(q, 種):
+    import 問句讀法
+    詞 = set(問句讀法.載().get('另外有') or [])
+    修, 頭 = (種.split()[:-1], re.escape(種.split()[-1]))
+    if not 修 or not 詞:
+        return False
+    句們 = [s for s in 題文正規.切句(q) if s.strip()][:-1]
+    中 = [s for s in 句們 if re.search('(?i)\\b' + re.escape(修[-1]) + '\\s+' + 頭 + '(?:s|es)?\\b', s)]
+    return bool(中) and all((詞 & set(re.findall('[a-z]+', s.lower())) for s in 中))
 
 def _同物(a, b):
     return a == b or a.endswith(' ' + b)
@@ -7064,12 +7137,30 @@ def _解內續(q):
             v = next((v2 for x2, v2 in 合[h].items() if _同物(x2, x)), None)
             問法[0] = ('集合合計',)
     elif h is None:
+        候種 = {x2 for h2, x2 in 帳 if _同物(x2, x) and x2 != x}
+        if 候種 and (any((x2 == x for _, x2 in 帳)) or (len(候種) == 1 and _統稱另有數(q, x, next(iter(候種))))):
+            說.append(f'拒：問統稱 {x}，帳上另有 ' + '、'.join(sorted(候種)))
+            return None
         候 = [v for (h2, x2), v in 帳.items() if _同物(x2, x) and (not (h2 in 集 and 集[h2]['成員']))]
         問法[0] = ('合計格', tuple((k for k in 帳 if _同物(k[1], x) and (not (k[0] in 集 and 集[k[0]]['成員'])))))
         v = 候[0] if len(候) == 1 else sum(候) if 候 and 問.get('合計') else None
     else:
-        v = 推(h, x)
         種們 = [(x2, v2) for (h2, x2), v2 in 帳.items() if h2 == h and _同物(x2, x) and (x2 != x)]
+        if 種們 and (h, x) in 帳:
+            if not all((_另外有(q, x2) for x2, _ in 種們)):
+                說.append(f'拒：問統稱 {x}，{h} 帳上另有 ' + '、'.join((x2 for x2, _ in 種們)))
+                return None
+            v = 帳[h, x] + sum((v2 for _, v2 in 種們))
+            問法[0] = ('合計格', ((h, x),) + tuple(((h, x2) for x2, _ in 種們)))
+            說.append(f'問統稱 {x}：{x} {帳[h, x]}＋' + '＋'.join((f'{x2} {v2}' for x2, v2 in 種們)) + '（also＝另外）')
+            種們, 統加 = ([], True)
+        else:
+            統加 = False
+        if len(種們) == 1 and (h, x) not in 帳 and _統稱另有數(q, x, 種們[0][0]):
+            說.append(f'拒：問統稱 {x} 只接到 {種們[0][0]}，題身另有 {x} 的數')
+            return None
+        if not 統加:
+            v = 推(h, x)
         if v is None and len(種們) >= 2:
             v = sum((v2 for _, v2 in 種們))
             問法[0] = ('合計格', tuple(((h, x2) for x2, _ in 種們)))

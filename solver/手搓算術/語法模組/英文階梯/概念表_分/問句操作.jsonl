@@ -1,0 +1,38 @@
+{"組別": "元資料", "鍵": "模組", "值": "問句操作"}
+{"組別": "問句前綴", "詞形": ["what is the value of", "what's the value of", "find the value of", "calculate the value of", "what is", "what's", "what are", "what was", "find", "calculate", "compute", "determine", "evaluate", "work out"]}
+{"組別": "尾綴可略", "詞形": ["are there in total", "are there altogether", "are there in all", "in total", "altogether", "in all", "are there", "is there", "in the bag", "in the box", "in the class", "in the classroom", "in the room", "in the park", "in the library", "in the school", "at the store", "at the bakery", "at the market", "at the zoo", "on the shelf", "on the table", "combined", "are present", "is present", "present"]}
+{"組別": "冠詞停用詞", "詞形": ["the", "a", "an", "these", "those", "this", "that", "all", "total", "number", "of"]}
+{"組別": "模糊量詞", "詞形": ["several", "some", "few", "about", "around", "roughly", "approximately", "nearly", "almost", "at least", "at most", "over", "under", "various", "a lot of"]}
+{"組別": "問句殼", "名": "差_人有比多", "操作": "差", "方向": "A-B", "正則": "^how\\s+many\\s+more\\s+[a-z][a-z\\s]{0,24}?\\s+(?:does|do|did)\\s+(?P<A>[a-z]+)\\s+have\\s+than\\s+(?P<B>[a-z]+)\\b"}
+{"組別": "問句殼", "名": "差_人有比少", "操作": "差", "方向": "B-A", "正則": "^how\\s+many\\s+(?:fewer|less)\\s+[a-z][a-z\\s]{0,24}?\\s+(?:does|do|did)\\s+(?P<A>[a-z]+)\\s+have\\s+than\\s+(?P<B>[a-z]+)\\b"}
+{"組別": "問句殼", "名": "倍_人有幾倍", "操作": "倍", "方向": "A/B", "正則": "^how\\s+many\\s+times\\s+as\\s+(?:many|much)\\s+[a-z][a-z\\s]{0,24}?\\s+(?:does|do|did)\\s+(?P<A>[a-z]+)\\s+have\\s+as\\s+(?P<B>[a-z]+)\\b"}
+{"組別": "問句殼", "名": "倍_數量幾倍句", "操作": "倍", "方向": "A/B", "正則": "^(?:the\\s+number\\s+of\\s+)?(?P<A>[a-z][a-z\\s]{0,24}?)\\s+(?:is|are)\\s+how\\s+many\\s+times\\s+(?:the\\s+number\\s+of\\s+|as\\s+many\\s+as\\s+)?(?P<B>[a-z][a-z\\s]{0,24}?)$"}
+{"組別": "問句殼", "名": "倍_how_many_times_as", "操作": "倍", "方向": "A/B", "正則": "^how\\s+many\\s+times\\s+as\\s+(?:many|much)\\s+(?P<A>[a-z][a-z\\s]{0,24}?)\\s+as\\s+(?P<B>[a-z][a-z\\s]{0,24}?)$"}
+{"組別": "問句殼", "名": "倍_how_many_times_greater", "操作": "倍", "方向": "A/B", "正則": "^how\\s+many\\s+times\\s+(?:greater|larger|more)\\s+(?:is|are)\\s+(?P<A>[^?]+?)\\s+than\\s+(?P<B>[^?]+?)$"}
+{"組別": "問句殼", "名": "差_outnumber", "操作": "差", "方向": "A-B", "正則": "^by\\s+how\\s+(?:much|many)\\s+(?:do|does|did)\\s+(?P<A>[a-z][a-z\\s]{0,24}?)\\s+(?:outnumber|exceed)\\s+(?P<B>[a-z][a-z\\s]{0,24}?)$"}
+{"組別": "問句殼", "名": "差_how_many_more_are_there", "操作": "差", "方向": "A-B", "正則": "^how\\s+(?:many|much)\\s+more\\s+(?P<A>[a-z][a-z\\s]{0,24}?)\\s+(?:are|is)\\s+there\\s+than\\s+(?P<B>[a-z][a-z\\s]{0,24}?)$"}
+{"組別": "問句殼", "名": "差_how_many_fewer_are_there", "操作": "差", "方向": "B-A", "正則": "^how\\s+(?:many|much)\\s+(?:fewer|less)\\s+(?P<A>[a-z][a-z\\s]{0,24}?)\\s+(?:are|is)\\s+there\\s+than\\s+(?P<B>[a-z][a-z\\s]{0,24}?)$"}
+{"組別": "問句殼", "名": "差_how_many_more_than", "操作": "差", "方向": "A-B", "正則": "^how\\s+(?:many|much)\\s+more\\s+(?P<A>[a-z][a-z\\s]{0,24}?)\\s+than\\s+(?P<B>[a-z][a-z\\s]{0,24}?)$"}
+{"組別": "問句殼", "名": "差_how_many_fewer_than", "操作": "差", "方向": "B-A", "正則": "^how\\s+(?:many|much)\\s+(?:fewer|less)\\s+(?P<A>[a-z][a-z\\s]{0,24}?)\\s+than\\s+(?P<B>[a-z][a-z\\s]{0,24}?)$"}
+{"組別": "問句殼", "名": "差_how_much_greater", "操作": "差", "方向": "A-B", "正則": "^how\\s+much\\s+(?:greater|larger|bigger|higher|longer|taller|heavier)\\s+(?:is|are)\\s+(?P<A>[^?]+?)\\s+than\\s+(?P<B>[^?]+?)$"}
+{"組別": "問句殼", "名": "差_how_much_smaller", "操作": "差", "方向": "B-A", "正則": "^how\\s+much\\s+(?:smaller|less|lower|shorter|lighter)\\s+(?:is|are)\\s+(?P<A>[^?]+?)\\s+than\\s+(?P<B>[^?]+?)$"}
+{"組別": "問句殼", "名": "差_difference_between", "操作": "差", "方向": "絕對差", "正則": "(?:the\\s+)?difference\\s+(?:between|of)\\s+(?P<A>[^?]+?)\\s+and\\s+(?P<B>[^?]+?)$"}
+{"組別": "問句殼", "名": "百分_what_percent_of", "操作": "百分比", "方向": "A/B", "正則": "^(?:what|which)\\s+(?:percent|percentage)\\s+of\\s+(?P<B>[^?]+?)\\s+(?:is|are)\\s+(?P<A>[^?]+?)$"}
+{"組別": "問句殼", "名": "百分_is_what_percent_of", "操作": "百分比", "方向": "A/B", "正則": "^(?P<A>[^?]+?)\\s+(?:is|are)\\s+what\\s+(?:percent|percentage)\\s+of\\s+(?P<B>[^?]+?)$"}
+{"組別": "問句殼", "名": "分數_what_fraction_of", "操作": "分數", "方向": "A/B", "正則": "^what\\s+fraction\\s+of\\s+(?P<B>[^?]+?)\\s+(?:is|are)\\s+(?P<A>[^?]+?)$"}
+{"組別": "問句殼", "名": "加總_sum_of", "操作": "加總", "方向": "雙向", "正則": "(?:the\\s+)?(?:sum|total|total\\s+number)\\s+of\\s+(?P<A>[^?]+?)\\s+and\\s+(?P<B>[^?]+?)$"}
+{"組別": "問句殼", "名": "加總_how_many_and", "操作": "加總", "方向": "雙向", "正則": "^how\\s+many\\s+(?P<A>[a-z][a-z\\s]{0,24}?)\\s+and\\s+(?P<B>[a-z][a-z\\s]{0,24}?)$"}
+{"組別": "問句殼", "名": "積_product_of", "操作": "積", "方向": "雙向", "正則": "(?:the\\s+)?product\\s+of\\s+(?P<A>[^?]+?)\\s+and\\s+(?P<B>[^?]+?)$"}
+{"組別": "問句殼", "名": "商_quotient_of", "操作": "商", "方向": "A/B", "正則": "(?:the\\s+)?quotient\\s+of\\s+(?P<A>[^?]+?)\\s+and\\s+(?P<B>[^?]+?)$"}
+{"組別": "問句殼", "名": "平均_average_of", "操作": "平均", "方向": "雙向", "正則": "(?:the\\s+)?(?:average|mean|arithmetic\\s+mean)\\s+of\\s+(?P<A>[^?]+?)\\s+and\\s+(?P<B>[^?]+?)$"}
+{"組別": "問句殼", "名": "算式_加", "操作": "加總", "方向": "雙向", "正則": "^(?P<A>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)\\s*(?:\\+|plus|added\\s+to)\\s*(?P<B>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)$"}
+{"組別": "問句殼", "名": "算式_減", "操作": "差", "方向": "A-B", "正則": "^(?P<A>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)\\s*(?:-|−|minus)\\s*(?P<B>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)$"}
+{"組別": "問句殼", "名": "算式_乘", "操作": "積", "方向": "雙向", "正則": "^(?P<A>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)\\s*(?:\\*|×|times|multiplied\\s+by)\\s*(?P<B>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)$"}
+{"組別": "問句殼", "名": "算式_除", "操作": "商", "方向": "A/B", "正則": "^(?P<A>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)\\s*(?:÷|divided\\s+by|/)\\s*(?P<B>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)$"}
+{"組別": "問句殼", "名": "算式_百分之", "操作": "百分之", "方向": "A/B", "正則": "^(?P<A>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)\\s*(?:%|percent)\\s+of\\s+(?P<B>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)$"}
+{"組別": "問句殼", "名": "算式_分之", "操作": "分之", "方向": "A/B", "正則": "^(?P<A>\\d+/\\d+)\\s+of\\s+(?P<B>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)$"}
+{"組別": "問句殼", "名": "轉寫_百分", "操作": "轉寫百分", "方向": "單項", "正則": "^(?:write|express|convert|change|rewrite)\\s+(?P<A>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)\\s+(?:as|to|into)\\s+(?:an?\\s+)?(?:percent|percentage)$"}
+{"組別": "問句殼", "名": "轉寫_分數小數", "操作": "轉寫", "方向": "單項", "正則": "^(?:write|express|convert|change|rewrite)\\s+(?P<A>-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:/\\d+)?)\\s+(?:as|to|into)\\s+(?:an?\\s+)?(?:fraction|decimal)(?:\\s+in\\s+(?:its\\s+)?(?:simplest|lowest)\\s+(?:form|terms))?$"}
+{"組別": "問句殼", "名": "倍_how_many_times_B_is_A", "操作": "倍", "方向": "A/B", "正則": "^how\\s+many\\s+times\\s+(?:the\\s+number\\s+of\\s+)?(?P<B>[a-z][a-z\\s]{0,24}?)\\s+(?:is|are)\\s+(?:the\\s+number\\s+of\\s+)?(?P<A>[a-z][a-z\\s]{0,24}?)$"}
+{"組別": "問句殼", "名": "單項_total_number_of", "操作": "總計", "方向": "單項", "正則": "(?:the\\s+)?total\\s+number\\s+of\\s+(?P<A>[a-z][a-z\\s]{0,24}?)$"}
+{"組別": "問句殼", "名": "單項_how_many_total", "操作": "總計", "方向": "單項", "正則": "^how\\s+many\\s+(?P<A>[a-z][a-z\\s]{0,24}?)$", "需總計尾綴": true}

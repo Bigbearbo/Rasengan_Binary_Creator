@@ -1,0 +1,5 @@
+{"組別": "量後名詞式", "正則": "^(?:\\d+(?:\\.\\d+)?(?:/\\d+)?)\\s+([a-z][a-z-]*(?:\\s+[a-z][a-z-]*)?)"}
+{"組別": "尾詞停用", "詞形": ["in", "at", "on", "and", "or", "with", "of", "for", "to", "from", "are", "is", "were", "was", "there", "have", "has", "had", "more", "fewer", "less", "left", "now"]}
+{"組別": "上位總計問", "正則": "(?i)^how\\s+many\\s+([a-z][a-z\\s-]*?)\\s+are\\s+(?:in\\s+the\\s+[a-z][a-z\\s-]*|there)(?:\\s+(?:in\\s+total|altogether))?\\??$"}
+{"組別": "尾語修剪式", "正則": "(?i)\\s+(?:are|is|were|was)\\s+(?:there|in\\s+(?:the|a|an)\\s+[a-z][a-z\\s-]*|on\\s+(?:the|a|an)\\s+[a-z][a-z\\s-]*|at\\s+(?:the|a|an)\\s+[a-z][a-z\\s-]*)$"}
+{"組別": "殘餘問式", "正則": "(?i)\\b(?:left|remain(?:ing|s)?)\\b"}

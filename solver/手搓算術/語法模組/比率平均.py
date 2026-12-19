@@ -15,6 +15,13 @@ def _幹(w: str) -> str:
 def _切(句們: list[str]) -> list[str]:
     out = []
     for s in 句們:
+        if re.fullmatch('(?i)(?:in|at|on) (?:the|a|an) [a-z]+(?: [a-z]+)?\\s*[.,]?', s.strip()) and s is not 句們[-1]:
+            continue
+        s = re.sub('^(?:In|At|On) (?:the|a|an) [a-z]+(?: [a-z]+)?, (?=[a-z])', '', s)
+        m = re.fullmatch('(?i)(.+?\\bratio (?:of )?\\d+\\s*:\\s*\\d+(?:\\s*:\\s*\\d+)*)\\s+(?:among|out of) (?:a total of )?(\\d+) ([a-z]+)\\s*[.!]?', s)
+        if m:
+            out += [m.group(1) + '.', f'There are {m.group(2)} {m.group(3)} in total.']
+            continue
         out += [x.strip() for x in re.split(',?\\s+and\\s+(?=(?:their|the) (?:ratio|sum|total|average|mean)\\b)', s) if x.strip()]
     return out
 
@@ -156,7 +163,7 @@ def 讀(讀者, 句們: list[str]):
         大小 = 表.get('大小詞') or {}
         詞 = '[a-z]+(?: [a-z]+)?'
         m差 = re.fullmatch(f'how many more (?P<x>{詞}?) than (?P<y>{詞}?) are there{_處}|how many more (?P<x2>{詞}?) (?:are there )?than (?P<y2>{詞}?)(?: are there)?{_處}', q)
-        m = re.fullmatch(f'how many (?P<x>{詞}?) are (?:there{_處}|(?:in|at|on) (?:the|a|an) [a-z]+)|how many (?P<y>{詞})', q)
+        m = re.fullmatch(f'how many (?P<x>{詞}?) are (?:there{_處}|(?:in|at|on) (?:the|a|an) [a-z]+)|how many (?P<y>{詞})|(?:find|what is|determine) the number of (?P<z>{詞})', q)
         m大 = re.fullmatch('what is the (?P<w>[a-z]+) (?:number|one|of the (?:two )?numbers)|which is the (?P<w2>[a-z]+) number', q)
         m合 = re.fullmatch(f'how many [a-z]+ are there (?:in total|altogether|in all){_處}|how many [a-z]+ are there{_處} (?:in total|altogether|in all)|what is the total(?: number of [a-z]+)?', q)
         if m差:
@@ -176,7 +183,7 @@ def 讀(讀者, 句們: list[str]):
             行們.append(('加總', 'W比率', 0, t, list(量們.values())))
             答 = t
         elif m:
-            x = _幹(m.group('x') or m.group('y'))
+            x = _幹(m.group('x') or m.group('y') or m.group('z'))
             if x in 量們:
                 答 = 量們[x]
             else:

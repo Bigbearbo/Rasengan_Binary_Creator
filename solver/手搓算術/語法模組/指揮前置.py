@@ -146,6 +146,9 @@ def _思考迴圈表(q):
         if _m.group(1) not in _身 and _m.group(2) in _身 and (_m.group(1) not in ('other', 'same', 'two', 'both', 'first', 'second', 'last', 'remaining', 'rest', 'total', 'whole', 'new', 'old', 'each', 'every', 'all')):
             return None
     _不定 = _不定持有(q)
+    import 思考迴圈_時點 as _時
+    if _句s0 and _時.年齡題(q) and (_時._時移(_句s0[-1], T)[0] != 0):
+        return None
     try:
         out = T.想(q)
         if out.get('候選答') is not None and out.get('拒因'):
@@ -172,7 +175,17 @@ def _思考迴圈表(q):
         mm = re.search('(?m)^名 (\\S+) = ' + re.escape(名) + ' ;', f['表'])
         if mm and re.search('(?m)^t0 量\\(' + re.escape(mm.group(1)) + ', [^,]+, \\d', f['表']):
             return None
+    if _連取分沒寫剩(_句s0, f['表']):
+        return None
     return f['表']
+
+def _連取分沒寫剩(句們, 表) -> bool:
+    from collections import Counter
+    格們 = Counter((m.group(1) for m in re.finditer('(?m)^t\\d+ 取分\\(([^,]+?)(?: -> [^,]+)?, ', str(表))))
+    if not any((n >= 2 for n in 格們.values())):
+        return False
+    分句 = [s for s in 句們[:-1] if re.search('(?i)(?:\\b\\d+/\\d+|\\b(?:half|third|thirds|quarter|quarters|fourth|fourths|fifth|fifths)\\b)\\s+of\\s+(?:the|his|her|their|its)\\b', s)]
+    return any((not re.search('(?i)\\b(?:remaining|rest|left|remainder|what was left|what is left)\\b', s) for s in 分句[1:]))
 
 def _英文讀解表(q):
     import 英文讀解 as E
@@ -345,6 +358,8 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     import 率時長
     q = 只換改到的句(q, _反義問換說)
     q = 只換改到的句(q, 題文正規.否定部分)
+    q = 只換改到的句(q, 題文正規.時段同指)
+    q = 只換改到的句(q, 題文正規.時段前)
     q = 只換改到的句(q, 題文正規.全但)
     q = 只換改到的句(q, 率時長.率乘時長)
     import 問句讀法 as _問讀
@@ -411,6 +426,9 @@ def 事實表答(q: str) -> dict:
     因 = 世界事實.率主限題文(q) or 世界事實.問人不在題身(q) or 世界事實.留原處(q) or 世界事實.異主詞動帳(q)
     if 因:
         return {'判': '拒', '答': None, '因': 因, '表': '', '類': '關係讀錯', '來源': '率主限'}
+    因 = _缺量並列(q)
+    if 因:
+        return _不及物沒消費(q, 雙答排序(q, _缺量答(題面正規化(q), 因, 題面正規化(q, 事實表改寫=False))))
     return _不及物沒消費(q, 雙答排序(q, _事實表答回退(q)))
 
 def _不及物沒消費(q: str, r: dict) -> dict:
@@ -524,6 +542,12 @@ def _模糊量(q: str) -> str | None:
                 if re.search('(?i)\\b(?:' + 情態 + ')\\b', 前文):
                     continue
                 return f'【規則守門】題給量不精確（{w} {m.group(0)[len(w):].strip()}）：{s[:80]}'
+    return None
+
+def _缺量並列(q: str) -> str | None:
+    import 問句讀法
+    d = 問句讀法.載().get('模糊量詞') or {}
+    句們 = [s for s in 題文正規.切句(q) if s and (not s.endswith('?'))]
     不定 = '|'.join(map(re.escape, sorted(d.get('不定量') or [], key=len, reverse=True)))
     問 = ' '.join((s for s in 題文正規.切句(q) if s.endswith('?')))
     if 不定 and 問:
@@ -536,6 +560,17 @@ def _模糊量(q: str) -> str | None:
                 if re.search('(?i)\\b' + re.escape(m['x1'].rstrip('s')), 問) and (not re.search('(?i)\\b' + re.escape(已知) + '\\b', 問)):
                     return f"【規則守門】題給量缺（{m['v1'] or m['v2']} {(m['a2'] if m['v2'] else m['a1'])} {m['x1']}）：問的是全部，缺一份的量：{s[:80]}"
     return None
+
+def _缺量答(q: str, 因: str, 原: str | None=None) -> dict:
+    import 每句出事實
+    簿, 因2 = 每句出事實.讀缺量(q, 原)
+    if 簿 is not None:
+        表 = 簿.輸出(None)[1]
+        r = _模擬(表)
+        if r.get('判') == '答' and _值(r.get('值')) is not None:
+            return {'判': '答', '答': _值(r['值']), '因': '', '表': 表, '類': '答', '來源': '每句出事實（缺量格）'}
+        return {'判': '拒', '答': None, '因': f"{因}（缺量格在求解鏈上：{r.get('拒因') or r.get('判')}）", '表': 表, '類': '規則守門', '來源': '缺量格'}
+    return {'判': '拒', '答': None, '因': 因, '表': '', '類': '規則守門', '來源': '缺量格'}
 
 def 雙答排序(q: str, r: dict) -> dict:
     a = r.get('答')
@@ -661,7 +696,7 @@ def _事實表答本(q: str) -> dict:
         if re.search('\\b(?:[Nn]ow|[Tt]hen|[Aa]fterwards?|[Ii]n the end)\\b[^.?!]*\\b(?:has|have|had|are|is|were|was)\\s+\\d', _後):
             continue
         if not 每句出事實._數們(句) and (not re.search('\\b(?:had|has|have)\\s+(?:some|a few|several)\\b', 句)) and (not re.search('\\b(?:twice|half|times|double[ds]?|triple[ds]?|as many|as much|thirds?|quarters?|fifths?|percent|all|rest|remaining|same)\\b|\\d', 句, re.I)) and re.search('\\b(?:some|a few|several|a (?:handful|bunch|pile|packet|batch|load|stack|bag|box|heap|pocketful|number) of|more)\\b', 句, re.I) and (any((每句出事實._方向().get(w.lower()) for w in re.findall('[A-Za-z]+', _整))) or 每句出事實._被動事件.search(_整)):
-            return {'判': '拒', '答': None, '因': f'【規則守門】有得失事件但沒寫數（未知量）：{句[:60]}', '表': '', '類': '規則守門', '來源': '守門'}
+            return _缺量答(q, f'【規則守門】有得失事件但沒寫數（未知量）：{句[:60]}', 舊q)
     for 句 in 每句出事實._句們(q)[:-1]:
         me = re.search('\\b(?:to|for|among|between|with) each of (?:his|her|their|the|its|my|our) ([a-z]+)\\b', 句)
         if me and (not re.search('\\b\\d+(?:\\.\\d+)? (?:[a-z-]+ ){0,2}?' + re.escape(me.group(1)) + '\\b', q)):
@@ -683,6 +718,10 @@ def _事實表答本(q: str) -> dict:
     if 表:
         表們.append(('思考迴圈讀格', 表, _模擬(表)))
     簿, 因 = 每句出事實.讀(q)
+    if 簿 is None and (not str(因 or '').startswith('【規則守門】')):
+        簿缺, _ = 每句出事實.讀缺量(q, 舊q)
+        if 簿缺 is not None:
+            簿 = 簿缺
     已登 = set(getattr(簿, '數格', {}) or {}) if 簿 is not None else set()
     if 簿 is not None and getattr(簿, '候選組們', None):
         for 組 in 簿.候選組們:
@@ -915,6 +954,9 @@ def _該讀(s: str) -> bool:
     except Exception:
         pass
     if re.search('\\b(?:would|could|should|if|unless|plans?|planned|wants?|wanted|hopes?|hoped|promised?|promises|intends?|going to|needs?|needed|expects?)\\b', s, re.I):
+        return False
+    import 吸附 as _吸
+    if _吸.原地動作句(s):
         return False
     if re.search('(?i)\\b\\d+(?:\\.\\d+)?%? (?:of (?:the|them|these|those|her|his|their)|out of)\\b', s):
         return True

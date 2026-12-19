@@ -247,6 +247,9 @@ def _時序(簿, b, 記):
                 if 向 not in ('出', '入'):
                     簿.未交.append(('時序帳·分', '分數事件方向讀不出'))
                     return None
+                if re.search('\\bof (?:them|it|his|her|their|its)\\b', c.get('片') or '') and (not re.search('\\b(?:remaining|rest|left|leftover|remainder)\\b', c.get('片') or '')) and any((g[0] in ('取分', '移轉') and 實 in (g[3], g[4]) for g in 簿.事實)):
+                    簿.未交.append(('時序帳·分', '分數 of them 前面已有增減：them＝原來那批（三十八任，使用者 deepseek 1204 #4），這一版不翻'))
+                    return None
             甲乙 = (實, '外') if 向 == '出' else ('外', 實)
             if _短詞():
                 簿.事實.append(('取分', ID, t, 甲乙[0], 甲乙[1], 物, r))

@@ -31,6 +31,7 @@ _收受者後, _收受者前 = (_表['收受者後'], _表['收受者前'])
 _否定佔用, _場館介詞, _時點詞 = (_表['否定佔用'], _表['場館介詞'], _表['時點詞'])
 _反義對 = _表['補集反義對']
 _報價句, _全買 = (_表['報價句'], _表['報價全買'])
+_剩到時問 = _表['剩到時問']
 
 def _幹(w: str) -> str:
     import 每句出事實 as M
@@ -326,6 +327,9 @@ def _讀分數消耗句(讀者, 句號: int, 句: str) -> str | None:
     if len(候) != 1:
         return f'吸附句讀·S1：目標帳不唯一（{len(候)}）'
     主, 物 = 候[0]
+    r值 = M._分原換算(讀者, 主, 物, r值, 句, 百=bool(m百))
+    if isinstance(r值, str):
+        return '吸附句讀·S1：' + r值
     實, 物號 = (讀者.簿.人號(主), 讀者.簿.物號(物))
     讀者.t += 1
     ID = f'A{句號}.{len(讀者.簿.事實) + 1}'
@@ -494,10 +498,19 @@ def _讀空位補集問(讀者, 問句: str) -> str | None:
     率量 = getattr(讀者, '率量', []) or []
     佔名 = None
     要清未接 = set()
-    if len(未接) == 1:
+    不佔 = None
+    不佔們 = set()
+    if not 反:
         for item in 率量:
             名 = item.get('名')
-            if 名 in 未接 and item.get('散'):
+            if 名 in 未接 and item.get('散') and (_幹((item.get('單位') or '').lower()) != 問物) and _表['不佔位狀態'].search(' '.join([' '.join(item.get('詞') or []), _佔用原句(讀者, 名) or ''])):
+                不佔們.add(名)
+    if len(不佔們) == 1:
+        不佔 = next(iter(不佔們))
+    if len(未接 - 不佔們) == 1 and len(不佔們) <= 1:
+        for item in 率量:
+            名 = item.get('名')
+            if 名 in 未接 - 不佔們 and item.get('散'):
                 詞列 = ' '.join(item.get('詞') or [])
                 單位 = (item.get('單位') or '').lower()
                 if 反 and 反[0].search(詞列) and (_幹(單位) == 問物):
@@ -506,7 +519,7 @@ def _讀空位補集問(讀者, 問句: str) -> str | None:
                     break
                 if not 反 and (item.get('佔用') or _佔用詞.search(詞列) or 單位 in _佔用客體詞):
                     佔名 = 名
-                    要清未接 = {名}
+                    要清未接 = {名} | 不佔們
                     break
     if 佔名 is None and 未接:
         率候 = [f for f in 讀者.簿.事實 if f[0] == '率' and f[3] in 未接 and (f[5] == 物號)]
@@ -521,6 +534,17 @@ def _讀空位補集問(讀者, 問句: str) -> str | None:
             佔主, 佔物 = 他帳[0]
             if _幹(佔物) in _佔用客體詞 or 佔物.lower() in _佔用客體詞:
                 佔名 = f'{讀者.簿.人號(佔主)}.{讀者.簿.物號(佔物)}'
+    if 佔名 is None and (不佔 and 未接 == {不佔} or not 未接) and any((f[0] == '移轉' and f[3] == 實 and (f[5] == 物號) for f in 讀者.簿.事實)):
+        空名 = 讀者.簿.新量名('空')
+        讀者.簿.量名[空名] = None
+        ID = f'AQ.{len(讀者.簿.事實) + 1}'
+        最後t = max((f[2] for f in 讀者.簿.事實 if f[0] == '移轉'))
+        讀者.簿.事實.append(('加總', ID, 最後t, f'{實}.{物號}', [空名]))
+        讀者.簿.行角色[ID] = '空位補集（吸附句讀；不佔位人數是干擾）'
+        if 不佔:
+            讀者.未接.discard(不佔)
+        讀者.簿.問 = 空名
+        return None
     if 佔名 is None:
         return f'吸附句讀·Q1：找不到唯一佔用量（未接={len(未接)}）'
     佔句 = _佔用原句(讀者, 佔名) if 佔名 in (getattr(讀者.簿, '量名', {}) or {}) else None
@@ -618,6 +642,24 @@ def _讀剩餘收攏問(讀者, 問句: str) -> str | None:
     if len(候) != 1:
         return f'吸附句讀·Q2：所求帳不唯一（{len(候)}）'
     主, 物 = 候[0]
+    m時 = _剩到時問.search(問句.strip())
+    if m時:
+        u, n, w = (m時['u'] or m時['u2'], m時['n'] or m時['n2'], m時['w'] or m時['w2'])
+        if len(率事實) != 1 or 已處理錢:
+            return '吸附句讀·Q2：剩到時問只收恰好一條率、沒有錢'
+        f率 = 率事實[0]
+        原句 = 讀者.句們[int(re.match('^[A-Za-z]+(\\d+)\\.', str(f率[1])).group(1))]
+        from 世界事實 import 量綱
+        if 量綱(u)[0] != '時間' or not re.search('(?i)\\b(?:every|per|each|an?|one)\\s+' + re.escape(_幹(u)) + '\\b', 原句):
+            return '吸附句讀·Q2：剩到時問的時間單位跟率的底不同'
+        if w and _幹(w) != _幹(物) and (量綱(w)[1] != 量綱(物)[1]):
+            return '吸附句讀·Q2：剩到時問的單位跟帳的物不同'
+        實, 物號 = (讀者.簿.人號(主), 讀者.簿.物號(物))
+        ID = f'AQ.{len(讀者.簿.事實) + 1}'
+        讀者.簿.事實.append(('量', ID, 讀者.t, 實, 物號, F(n)))
+        讀者.簿.行角色[ID] = '剩到時問末量（吸附句讀）'
+        讀者.簿.問 = f率[4]
+        return None
     讀者.簿.問 = f'{讀者.簿.人號(主)}.{讀者.簿.物號(物)}'
     return None
 

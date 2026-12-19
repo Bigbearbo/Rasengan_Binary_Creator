@@ -66,7 +66,13 @@ def _english(q, version):
         result = 事實表答(q)
     except Exception as exc:
         # Missing dependencies must never trigger a legacy answer.
-        result = {"判": "錯誤", "因": f"Fact engine unavailable / 事實表執行失敗 ({type(exc).__name__})"}
+        # 12-19 使用者「那個型別錯誤是不是我們自己輸出的」：是——舊訊息寫 unavailable 像是沒裝好，其實多半是解題程式自己丟例外；
+        # 改成寫「程式出錯」＋最後一層的檔名:行號，回報時一眼看出是哪裡炸。
+        import traceback
+        tb = traceback.extract_tb(exc.__traceback__)
+        where = f" @ {os.path.basename(tb[-1].filename)}:{tb[-1].lineno}" if tb else ""
+        kind = "Fact engine import failed / 事實表載入失敗" if isinstance(exc, ImportError) else "Fact engine crashed / 事實表程式出錯（我們的 bug，不是題目問題）"
+        result = {"判": "錯誤", "因": f"{kind} ({type(exc).__name__}{where})"}
     ok = result.get("判") == "答" and result.get("答") is not None
     table = result.get("表")
     return dict(answered=ok, answer=SOLVER._num(result["答"]) if ok else None,

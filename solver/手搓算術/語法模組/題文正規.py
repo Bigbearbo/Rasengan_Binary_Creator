@@ -308,3 +308,51 @@ def 全但(q: str) -> str:
         句們[i] = f"{主} {m['v']} some {o}{rest}. Now {代} {有} {m['n']} {o}.{後}"
         改 = True
     return ' '.join(句們) if 改 else q
+
+def 時段同指(q: str) -> str:
+    片 = _式((載().get('時段同指') or {}).get('片語') or [])
+    if not 片 or not re.search(f'(?i)\\s(?:{片})\\s*[.?!]', q):
+        return q
+    import 率時長
+    時 = _式(率時長._表().get('時單位') or [])
+    if not 時:
+        return q
+    句們 = 切句(q)
+    for i, s in enumerate(句們):
+        m = re.search(f'(?i),?\\s(?:{片})(?=\\s*[.?!]$)', s)
+        if not m or not re.search('\\d', s[:m.start()]):
+            continue
+        if not any((re.search(f'(?i)\\bfor (?:\\d+|[a-z]+) (?:{時})s?\\b', 前) for 前 in 句們[:i])):
+            continue
+        句們[i] = s[:m.start()] + s[m.end():]
+    return ' '.join(句們)
+
+def 時段前(q: str) -> str:
+    表 = 載().get('時段前') or {}
+    每, 累, 指 = (_式(表.get('每詞') or []), _式(表.get('累計詞') or []), _式(表.get('時段指詞') or []))
+    if not (每 and 指):
+        return q
+    import 思考迴圈_方程 as _方
+    句們 = 切句(q)
+    if len(句們) != 3:
+        return q
+    數 = '[A-Za-z0-9]+'
+    a = re.match(f'^(?P<s>[A-Z][a-z]+) (?P<v>[a-z]+?)(?:es|s) (?P<n>{數}) (?P<x>[a-z]+(?: [a-z]+)?) (?:{每}) (?P<w>[a-z]+)\\.$', 句們[0])
+    b = re.match(f'^After (?P<k>{數}) (?P<w>[a-z]+?)s?, (?P<s>[A-Za-z]+) (?:has|had) (?P<pp>[a-z]+) (?P<m>{數}) (?P<x>[a-z]+(?: [a-z]+)??)(?: (?:{累}))?\\.$', 句們[1]) if 累 else None
+    c = re.match(f'^How many (?P<x>[a-z]+(?: [a-z]+)?) (?:did|had) (?P<s>[A-Za-z]+) (?P<v>[a-z]+) before (?:{指}) (?P<k>{數}) (?P<w>[a-z]+?)s?\\?$', 句們[2])
+    if not (a and b and c):
+        return q
+    n, k, m, k2 = (_方._值(x) for x in (a['n'], b['k'], b['m'], c['k']))
+    if None in (n, k, m, k2) or k != k2 or a['w'] != b['w'] or (a['w'] != c['w']):
+        return q
+    if not a['x'] == b['x'] == c['x']:
+        return q
+    根 = a['v'][:3]
+    if not (b['pp'].startswith(根) and c['v'].startswith(根)):
+        return q
+    主 = a['s']
+    for 代 in (b['s'], c['s']):
+        if 代 != 主 and 代.lower() not in _代:
+            return q
+    句們[:] = [f"{主} had some {a['x']}.", f"{主} gets {a['n']} {a['x']} every {a['w']} for {b['k']} {a['w']}s.", f"Now {主} has {b['m']} {a['x']}.", f"How many {a['x']} did {主} have at first?"]
+    return ' '.join(句們)

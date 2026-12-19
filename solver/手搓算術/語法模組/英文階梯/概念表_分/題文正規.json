@@ -52,6 +52,46 @@
   "do not",
   "don't"
  ],
+ "時段前": {
+  "_說明": "四十二任 12-19（deepseek 1327 #4）：before those 6 days＝率時段開始前；累計帳 has read 42 pages in total",
+  "每詞": [
+   "every",
+   "each",
+   "a",
+   "per"
+  ],
+  "累計詞": [
+   "in total",
+   "altogether",
+   "in all",
+   "so far"
+  ],
+  "時段指詞": [
+   "those",
+   "these",
+   "the",
+   "the first",
+   "those first"
+  ]
+ },
+ "時段同指": {
+  "_說明": "四十三任 12-19（deepseek 1327 #13：His helper makes 5 chairs in that time.）：句尾指回前文那段時間的片語、沒數，拿掉（前面要有 for N <時> 時段句）",
+  "片語": [
+   "in that time",
+   "during that time",
+   "in the same time",
+   "during the same time",
+   "in that period",
+   "during that period"
+  ]
+ },
+ "所有格主格": {
+  "_說明": "四十三任 12-19（#13 Her assistant bakes 8 cakes. How many cakes does she bake?）：新施事者寫成「所有格＋名詞」，問句的主格代名詞＝那個所有格指的人（率句主詞）",
+  "his": "he",
+  "her": "she",
+  "its": "it",
+  "their": "they"
+ },
  "全但停詞": [
   "for",
   "to",

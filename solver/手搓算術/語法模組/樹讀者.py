@@ -384,6 +384,39 @@ def 去向別處(q, 表) -> str:
                 return f'「{s.strip()[:60]}」去向是 {m.group(1)}，樹表記成進 {H名[-1]}'
     return ''
 
+def 處名也是物(q, 表) -> str:
+    名 = dict(re.findall('(?m)^名 (處\\d+) = ([^;\\n]+?)\\s*;', str(表)))
+    物名 = {_幹(v.strip().lower()) for v in re.findall('(?m)^名 物\\d+ = ([^;\\n]+?)\\s*;', str(表))}
+    m = re.search('(?m)^問 (處\\d+)\\.', str(表))
+    if m and m.group(1) in 名 and (_幹(名[m.group(1)].strip().lower()) in 物名):
+        return f'問 {名[m.group(1)]} 的帳，但 {名[m.group(1)]} 也是表上的物（每個 {名[m.group(1)]} 的件數不是一個地點的帳）'
+    return ''
+
+def 分類them兩群(q, 表) -> str:
+    import 每句出事實 as M
+    if not any((re.search('(?i)^(?:\\d+(?:\\.\\d+)?(?:%| percent)|\\d+/\\d+|half|(?:one|two|three|four)[ -][a-z]+) of (?:them|these|those) (?:are|were|is|was)\\b', s) for s in M._句們(q)[:-1])):
+        return ''
+    起物 = set(re.findall('(?m)^t0 量\\([^,]+, (物\\d+), ', str(表)))
+    if len(起物) > 1:
+        return f'分類句 of them 前面有 {len(起物)} 種物，指哪一群不明'
+    return ''
+
+def 放入每份讀成得(q, 表) -> str:
+    import 每句出事實 as M
+    字 = str(表)
+    量們 = dict(re.findall('(?m)^量 (\\w+) = (\\S+)\\s*$', 字))
+    得詞 = {w for w, d in M._向表('被動動向').items() if d == '得'}
+    for P, 物, v in re.findall('(?m)^t\\d+ 重複\\([^,]+, 移轉\\(外 -> ([^,]+), ([^,]+), (\\w+)\\)\\)', 字):
+        n = 量們.get(v, v)
+        得式 = '|'.join(map(re.escape, sorted(得詞)))
+        if not any((re.search(f'(?i)\\b(?:{得式})\\s+(?:more\\s+)?{re.escape(n)}\\s+(?:[a-z]+\\s+){{1,2}}?(?:into|in|on|onto|to|inside)\\s+each\\b', s) for s in M._句們(q)[:-1])):
+            continue
+        P_, 物_ = (re.escape(P.strip()), re.escape(物.strip()))
+        別 = [l for l in 字.splitlines() if '重複(' not in l and '【預設】' not in l and (re.search(f'量\\({P_}, {物_}, ', l) or re.search(f'移轉\\({P_} -> [^,]+, {物_},', l) or re.search(f'移轉\\(外 -> {P_}, {物_},', l))]
+        if 別:
+            return f'「put N into each」記成 {P.strip()} 得，{P.strip()} 同物另有帳（{別[0].strip()[:40]}），容器裡和手上的混在一本'
+    return ''
+
 def 問子類沒進問格(q, 表) -> str:
     import 每句出事實 as M
     import 問句讀法 as Q
@@ -469,6 +502,33 @@ def 改價數沒用(q, 表) -> str:
                 return f'改價句的數 {x[2]} 在樹表只是靜態量、沒進計算（{s[:60]}）'
     return ''
 
+def 日數沒對上(q, 表=None) -> str:
+    import 問句讀法 as Q
+    import 每句出事實 as M
+    import 思考迴圈_方程 as _方
+    字 = Q.載()
+    式們 = [r['式'] for r in 字.get('問句換說') or [] if r.get('守') == '日數合']
+    句們 = M._句們(q)
+    if not 式們 or not 句們:
+        return ''
+    問, 身 = (句們[-1], ' '.join(句們[:-1]))
+    for 式 in 式們:
+        g = re.search(式, 問)
+        if not g:
+            continue
+        n = 2 if g.group('n').lower() == 'both' else _方._值(g.group('n'))
+        if n is None:
+            return ''
+        率詞 = (字.get('樹讀者守門') or {}).get('日率詞', [])
+        if any((re.search('(?i)\\b' + re.escape(w) + '\\b', 身) for w in 率詞)):
+            return ''
+        if any((_方._值(w) is not None for w in re.findall('(?i)\\b([a-z]+|\\d+)[ -]days?\\b', 身))):
+            return ''
+        日們 = {w for w in 字.get('日數詞', []) if re.search('(?i)\\b' + re.escape(w) + '\\b', 身)}
+        if 日們 and len(日們) != n:
+            return f"問句問 {g.group('n')} 天，題身寫了 {len(日們)} 個日子（{'、'.join(sorted(日們))}），日數對不上"
+    return ''
+
 def 範圍() -> str:
     v = os.environ.get('指揮前置_樹讀者', '全部')
     return v if v in ('族', '全部') else '0'
@@ -501,7 +561,7 @@ def 讀(原題: str, 主沒用=(), 範=None):
         return None
     from 三線_造表線 import 簽名 as _簽
     正 = 指.題面正規化(原題)
-    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 問型沒對上(正, 表)
+    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 日數沒對上(原題, 表)
     if 擋:
         末擋.append(擋)
         return None
