@@ -492,6 +492,8 @@ def 事實表答(q: str) -> dict:
     r = _事實表答入(q)
     if isinstance(r, dict):
         r['答者'] = 答者(r)
+        import 教材
+        r['教材'], r['教材候選'] = 教材.標(r, q)
     return r
 
 def _事實表答入(q: str) -> dict:
@@ -565,6 +567,21 @@ def _不及物沒消費(q: str, r: dict) -> dict:
         專 = {x.group(1) for x in re.finditer(f'\\b([A-Z][a-z]+) {w.capitalize()}s?\\b', q)}
         if len(專) >= 2:
             return {'判': '拒', '答': None, '因': f"【規則守門】題身兩個專名（{'／'.join(sorted(專))} {w.capitalize()}）被表併成一帳「{w}」（原答 {r.get('答')}）", '表': 表, '類': '規則守門', '來源': r.get('來源')}
+    try:
+        import 教材
+        _容 = 教材.找('容器裝量')['觸發']['句型']['容器句']
+    except Exception:
+        _容 = None
+    if _容 and (not re.search('(?m)^t\\d+ 率\\(', 表)):
+        名表 = {m.group(2).strip(): m.group(1) for m in re.finditer('(?m)^名 (\\S+) = ([^;]+?) ; ', 表)}
+        for m容 in re.finditer(_容, q[:len(q) - len(問)], re.I):
+            c, x = (每句出事實._幹(m容['c'].lower()), 每句出事實._幹(m容['x'].lower()))
+            接 = any((re.search(f'\\b{re.escape(名表[c])}\\b', L) and re.search(f'\\b{re.escape(名表[x])}\\b', L) for L in 表.splitlines() if re.match('t\\d+ ', L))) if c in 名表 and x in 名表 else True
+            問幹 = {每句出事實._幹(w) for w in re.findall('[a-z]+', 問.lower())}
+            if x not in 問幹 or c in 問幹:
+                continue
+            if c != x and (not 接) and re.search(f'(?m)^t\\d+ (?:移轉|量)\\([^)]*\\b{re.escape(名表[c])}\\b', 表):
+                return {'判': '拒', '答': None, '因': f"【規則守門】題身「{m容.group(0)}」，表上 {c} 帳沒接到 {x}（每{c}幾個{x}沒讀到）（原答 {r.get('答')}）", '表': 表, '類': '規則守門', '來源': r.get('來源')}
     import 並列集合
     if re.match('^How (?:many|much) .+? (?:do|did|will) both [A-Z][a-z]+ and [A-Z][a-z]+ ', 問) and (not 並列集合.合計(問)):
         return {'判': '拒', '答': None, '因': f"【規則守門】問 both A and B 沒寫合計詞，合計或各自分不清（原答 {r.get('答')}）", '表': 表, '類': '規則守門', '來源': r.get('來源')}

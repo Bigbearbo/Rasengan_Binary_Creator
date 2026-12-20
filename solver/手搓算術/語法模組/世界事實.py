@@ -114,7 +114,9 @@ def _單(w):
         return w[:-2]
     if w.endswith('us') and _詞形單(w):
         return w
-    return _單尾(w)
+    import 每句出事實
+    r = _單尾(w)
+    return 每句出事實._幹(w) if r != w else r
 _詞形快 = None
 
 def _詞形單(w):
@@ -2151,6 +2153,12 @@ def 懸空接起始(讀者):
             物號, 用 = (簿.物.get(讀者.物名(d['單位'])), {名})
             if 物號 is None:
                 continue
+            詞 = [w.lower() for w in d.get('詞') or []]
+            單 = str(d['單位']).lower().split()[-1:] or ['']
+            if 單[0] in 詞:
+                修 = [w for w in 詞[2:詞.index(單[0])] if w not in ('also', 'still', 'now', 'only', 'exactly', 'about', 'a', 'total', 'of')]
+                if 修 and (not all((w in 讀者.物名(d['單位']).split() for w in 修))):
+                    continue
         else:
             continue
         量行 = [f for f in 簿.事實 if f[0] == '量' and f[4] == 物號]
@@ -3450,10 +3458,32 @@ def _百分鏈(讀者, 問句, 問, 量們, 借):
     錢們 = [d for d in 錢們 if d not in 費們]
     if len(錢們) != 1:
         return f'世界事實·錢：百分比鏈的舊價候選有 {len(錢們)} 個（不挑）'
+    gi, gk = 錢們[0]['鍵']
+    反推 = False
+    mv = re.match('\\s*\\$?([\\d,]+(?:\\.\\d+)?)', 句們[gi][gk:]) if 表.get('後價') and 0 <= gi < len(句們) else None
+    if mv:
+        for s原 in 題文正規.切句(讀者.原文 or ''):
+            mn = re.search('(?<![\\d.,])\\$?' + re.escape(mv.group(1)) + '(?![\\d,]|\\.\\d)', s原)
+            mp = list(re.finditer('\\d+(?:\\.\\d+)?\\s*(?:%|percent\\b)', s原))
+            if not (mn and mp):
+                continue
+            for w in 表['後價']:
+                for ma in re.finditer('(?i)\\b' + re.escape(w) + '\\b', s原):
+                    if mn.start() < ma.start() < mp[0].start():
+                        反推 = True
+                    elif ma.end() <= mp[0].start() and mn.start() > mp[-1].end():
+                        逗 = s原.find(',', mp[-1].end())
+                        反推 = 反推 or (逗 != -1 and mn.start() > 逗)
+    if 反推 and (not _有詞(表.get('指原', []), ' '.join(re.findall('[a-z]+', 問句.lower())))):
+        return '世界事實·錢：題給的價是打折／加稅之後的價，問句不是問原價（這一版只反推原價）'
     原 = 錢們[0]['名']
     簿 = 讀者.簿
     物 = 簿.物號('錢')
     簿.物註[物] = '可分'
+    給名 = 原
+    if 反推:
+        原 = 簿.新量名('錢')
+        簿.量名[原] = None
     鏈, 前向, 前鍵 = (原, None, None)
     行們 = []
     for j, d in enumerate(比們):
@@ -3467,7 +3497,8 @@ def _百分鏈(讀者, 問句, 問, 量們, 借):
         後全 = re.findall('[a-z]+', re.split('[,.;:]|\\b(?:and|then|but|while|which|so|yields?)\\b', s[起 + m.end():].lower())[0])
         後 = (後全[:後全.index('of')] if 'of' in 後全 else 後全)[:3]
         後向 = ('減' if _有詞(表.get('減', []), ' '.join(後)) else '') + ('加' if _有詞(表.get('加', []), ' '.join(後)) else '')
-        前向們 = [(k, '減') for k, w in enumerate(前) if w in 表.get('減', [])] + [(k, '加') for k, w in enumerate(前) if w in 表.get('加', [])]
+        前向詞 = [(k, w) for k, w in enumerate(前) if not (w.endswith('ed') and k > 0 and (前[k - 1] in ('the', 'that', 'this', 'its')))]
+        前向們 = [(k, '減') for k, w in 前向詞 if w in 表.get('減', [])] + [(k, '加') for k, w in 前向詞 if w in 表.get('加', [])]
         近向 = max(前向們)[1] if 前向們 else ''
         if len(後向) > 1:
             return '世界事實·錢：百分比後面的方向詞有加有減'
@@ -3506,7 +3537,11 @@ def _百分鏈(讀者, 問句, 問, 量們, 借):
     簿.事實 += 行們
     簿.量名['答'] = None
     _設(讀者, '換', dict(問, 值=1))
-    簿.事實.append(('比較', 'W錢鏈問', 讀者.t, 鏈, '答', 物, '倍', '換'))
+    if 反推:
+        簿.事實.append(('比較', 'W錢鏈反', 讀者.t, 給名, 鏈, 物, '倍', '換'))
+        簿.事實.append(('比較', 'W錢鏈問', 讀者.t, 原, '答', 物, '倍', '換'))
+    else:
+        簿.事實.append(('比較', 'W錢鏈問', 讀者.t, 鏈, '答', 物, '倍', '換'))
     簿.問 = '答'
     讀者.未接 = getattr(讀者, '未接', set()) - {d['名'] for d in 量們}
     return None

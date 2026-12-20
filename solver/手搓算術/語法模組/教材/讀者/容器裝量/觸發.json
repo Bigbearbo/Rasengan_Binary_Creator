@@ -1,0 +1,21 @@
+{
+ "名": "容器裝量",
+ "種": "讀者",
+ "序": 20,
+ "先於敘": true,
+ "說明": "N 容器 of X（receives 4 boxes of muffins）＋另一句每容器 M 個 X（Each box holds 15 muffins）→ X 的量＝N×M（率），容器不另開帳",
+ "讀句函式": "規則:讀",
+ "句型": {
+  "容器句": "\\b(?P<n>\\d+) (?P<c>[a-z]+) of (?P<x>[a-z]+)\\b",
+  "每容器": [
+   "^(?:each|every) (?P<c>[a-z]+) (?:has|had|holds|held|contains|contained|comes with|came with|is filled with|was filled with|has got) (?P<m>\\d+) (?P<x>[a-z]+)\\s*\\.?$",
+   "^there (?:are|were) (?P<m>\\d+) (?P<x>[a-z]+) in each (?P<c>[a-z]+)\\s*\\.?$"
+  ]
+ },
+ "題文": [
+  "\\b\\d+ [a-z]+ of [a-z]+\\b[^?]*\\. (?:Each|Every) [a-z]+ (?:has|had|holds|held|contains|contained|comes with|came with|is filled with|was filled with) \\d+",
+  "(?:Each|Every) [a-z]+ (?:has|had|holds|held|contains|contained|comes with|came with|is filled with|was filled with) \\d+ [a-z]+\\.[^?]*\\b\\d+ [a-z]+ of [a-z]+\\b"
+ ],
+ "事實格式": "容器句原本的 移轉／量 的數改成 總（量名）＋ 率(總, 件, X, M)，件＝N；每容器句不另寫事實（數登記在 率 那行）",
+ "依賴": []
+}

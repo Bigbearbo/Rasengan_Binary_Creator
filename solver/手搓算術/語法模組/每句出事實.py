@@ -868,9 +868,9 @@ def _拆子句(x, 方):
 def _數們(s: str):
     import 思考迴圈_方程 as 方
     return 方._數(s)
+_語形名詞 = None
 
-def _幹(w: str) -> str:
-    w = w.lower()
+def _幹本(w: str) -> str:
     if w.endswith('ies') and len(w) > 4:
         return w[:-3] + 'y'
     if re.search('(?:ches|shes|xes|sses)$', w):
@@ -878,6 +878,28 @@ def _幹(w: str) -> str:
     if w.endswith('s') and (not w.endswith('ss')) and (len(w) > 3):
         return w[:-1]
     return w
+
+def _幹(w: str) -> str:
+    global _語形名詞
+    w = w.lower()
+    r = _幹本(w)
+    if r == w:
+        return r
+    if _語形名詞 is None:
+        try:
+            import json
+            d = json.loads((Path(__file__).resolve().parent / '語形' / '語形表.json').read_text(encoding='utf-8'))
+            _語形名詞 = (set(d.get('名詞原形') or []), d.get('名詞例外') or {})
+        except (OSError, ValueError):
+            _語形名詞 = (set(), {})
+    原形 = _語形名詞[0]
+    if not 原形 or r in 原形:
+        return r
+    if w in 原形 and w.endswith('us'):
+        return w
+    if w.endswith('uses') and w[:-2] in 原形:
+        return w[:-2]
+    return r
 
 def _人性別(p: str) -> str | None:
     try:
@@ -3718,10 +3740,22 @@ def _讀一句(讀者, i, s):
 
 def _讀一句本(讀者, i, s):
     快 = _簿快照(讀者)
+    import 教材
+    for 名, f in 教材.先讀們():
+        try:
+            r = f(讀者, i, s)
+        except Exception as e:
+            r = f'{名} 例外 {type(e).__name__}'
+        if r is None:
+            讀者.讀句源 = getattr(讀者, '讀句源', {}) | {i: 名}
+            return None
+        _簿還原(讀者, 快)
+        if isinstance(r, str) and r.startswith('【規則守門】'):
+            return r
     因 = _敘(讀者, i, s)
     if not 因:
         return None
-    for 名, f in _句讀者們():
+    for 名, f in _句讀者們() + 教材.讀者們():
         _簿還原(讀者, 快)
         try:
             r = f(讀者, i, s)
@@ -3813,6 +3847,10 @@ def 讀(q: str):
     因 = _讀問(讀者, 句們[-1])
     if 因:
         return (None, f'{因}：{句們[-1][:80]}')
+    import 教材
+    因 = 教材.收尾(讀者)
+    if 因:
+        return (None, 因)
     mq = re.search('(?i)\\bhow many (?:[a-z-]+ ){0,2}?([a-z]+)\\b', 句們[-1])
     if mq and 讀者.容器:
         問物 = _幹(mq.group(1))

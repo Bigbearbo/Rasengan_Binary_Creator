@@ -156,6 +156,10 @@ def 判斷(題: str) -> list[dict]:
             if 指:
                 判('不可略', f'硬守門：主詞或物被別句指到：{指[:50]}')
                 continue
+            問幹 = {_幹(w) for w in re.findall('[A-Za-z]+', 問)}
+            if set(名們) - set(目['物']) & 問幹:
+                判('不可略', f"問句點到這句的子類詞 {sorted(set(名們) - set(目['物']) & 問幹)}")
+                continue
             句家 = {_家[n] for n in 名們 if n in _家}
             重疊 = bool(set(名們) & set(目['物'])) or bool(句家 & 目['家'])
             自己 = bool(主) and any((主.lower() == p.lower() for p in 目['主']))
@@ -164,7 +168,7 @@ def 判斷(題: str) -> list[dict]:
                 if not any((re.search(f'\\b{re.escape(n)}s?\\b', o.lower()) for o in 身 if o is not s for n in 名們)):
                     判('可略', f"S1 純靜態句，物件 {名們} 跟所求 {目['物']} 不相交")
                     continue
-            if 重疊 and (not 目['合']) and (len(目['主']) == 1) and (主.lower() != 目['主'][0].lower()) and (not any((re.search(f'\\b{re.escape(主.lower())}\\b', o.lower()) and _連帶.search(o.lower()) for o in 身 if o is not s))):
+            if 重疊 and (not 目['合']) and (len(目['主']) == 1) and (主 not in (None, 'There', 'He', 'She', 'They', 'It')) and (主.lower() != 目['主'][0].lower()) and (not any((re.search(f'\\b{re.escape(主.lower())}\\b', o.lower()) and _連帶.search(o.lower()) for o in 身 if o is not s))):
                 判('可略', f"S2 他者 {主} 的純靜態初始帳（問 {目['主'][0]}），沒有比較／合計連結")
                 continue
         if any((w.lower() in _動作 for w in re.findall('[A-Za-z]+', s))):

@@ -135,6 +135,11 @@ class _簿:
 
     def 輸出(self, b):
         T模 = self.T模
+        try:
+            import 教材
+            教材.標記(self)
+        except ImportError:
+            pass
         名行, 表名 = ([], [])
         位置號 = set()
         for 主, 號 in self.人.items():
