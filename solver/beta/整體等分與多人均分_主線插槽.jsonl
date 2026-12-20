@@ -1,0 +1,29 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|about|around|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["ses", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"children": "child", "men": "man", "women": "woman", "people": "person", "dishes": "dish", "boxes": "box", "loaves": "loaf", "halves": "half", "slices": "slice"}}
+{"組別": "上位詞表", "表": {"child": ["boy", "girl"], "kid": ["boy", "girl"], "student": ["boy", "girl", "student"], "person": ["man", "woman", "boy", "girl", "person"], "fruit": ["apple", "pear", "orange", "banana", "peach", "plum"], "animal": ["cat", "dog", "bird", "rabbit", "horse", "cow"], "pet": ["cat", "dog", "bird", "rabbit"]}}
+{"組別": "分數詞表", "表": {"half": "1/2", "quarter": "1/4", "third": "1/3", "fifth": "1/5"}}
+{"組別": "句型", "型": "切份", "正則": "(?i)^a\\s+([a-z]+(?:\\s+of\\s+[a-z]+)?)\\s+is\\s+(?:cut|split|divided)\\s+into\\s+(\\d+)\\s+equal\\s+(slices|chunks|parts|pieces)[.!?]?$"}
+{"組別": "句型", "型": "用份單", "正則": "(?i)^(\\d+)\\s+(?:slice|slices|chunk|chunks|part|parts|piece|pieces)\\s+(?:is|are)\\s+(eaten|given\\s+away|served|taken|removed)[.!?]?$"}
+{"組別": "句型", "型": "用份雙人", "正則": "(?i)^[A-Z][a-z]+\\s+eats\\s+(\\d+)\\s+(?:slice|slices|chunk|chunks|part|parts|piece|pieces)\\s+and\\s+[A-Z][a-z]+\\s+eats\\s+(\\d+)\\s+(?:slice|slices|chunk|chunks|part|parts|piece|pieces)[.!?]?$"}
+{"組別": "句型", "型": "均分切份", "正則": "(?i)^(\\d+)\\s+([a-z]+)\\s+share\\s+all\\s+the\\s+(slices|chunks|parts|pieces)\\s+equally[.!?]?$"}
+{"組別": "句型", "型": "均分整", "正則": "(?i)^a\\s+([a-z]+(?:\\s+of\\s+[a-z]+)?)\\s+is\\s+shared\\s+equally\\s+(?:among|by)\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "一人吃份內幾之幾", "正則": "(?i)^(?:one|1)\\s+[a-z]+\\s+eats\\s+(\\d+)\\s+of\\s+(\\d+)\\s+equal\\s+parts\\s+of\\s+(?:his|her|their)\\s+share[.!?]?$"}
+{"組別": "句型", "型": "一人吃份內分數", "正則": "(?i)^(?:one|1)\\s+[a-z]+\\s+eats\\s+(half|quarter|third|\\d+/\\d+)\\s+of\\s+(?:his|her|their)\\s+share[.!?]?$"}
+{"組別": "句型", "型": "每人吃份內幾之幾", "正則": "(?i)^each\\s+[a-z]+\\s+eats\\s+(\\d+)\\s+of\\s+(\\d+)\\s+equal\\s+parts\\s+of\\s+(?:his|her|their)\\s+share[.!?]?$"}
+{"組別": "句型", "型": "每人吃份內分數", "正則": "(?i)^each\\s+[a-z]+\\s+eats\\s+(half|quarter|third|\\d+/\\d+)\\s+of\\s+(?:his|her|their)\\s+share[.!?]?$"}
+{"組別": "句型", "型": "數人取份", "正則": "(?i)^(\\d+)\\s+[a-z]+\\s+(?:take\\s+their\\s+shares|give\\s+their\\s+shares\\s+to\\s+a\\s+friend(?:\\s+who\\s+has\\s+no\\s+share)?)[.!?]?$"}
+{"組別": "句型", "型": "餘量整", "正則": "(?i)^a\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+has\\s+(\\d+/\\d+)\\s+left[.!?]?$"}
+{"組別": "句型", "型": "餘量均分", "正則": "(?i)^(\\d+)\\s+([a-z]+)\\s+share\\s+the\\s+leftover\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+equally[.!?]?$"}
+{"組別": "句型", "型": "帶量容器均分", "正則": "(?i)^a\\s+(\\d+(?:/\\d+|\\.\\d+)?)[\\s-]([a-z]+)\\s+(?:jug|tub|bottle|pitcher|container|bag|box|jar)\\s+of\\s+([a-z]+)\\s+is\\s+(?:split|divided|shared)\\s+equally\\s+(?:among|into)\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "雙群初始", "正則": "(?i)^there\\s+are\\s+(\\d+)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+and\\s+(\\d+)\\s+([a-z]+(?:\\s+[a-z]+)?)[.!?]?$"}
+{"組別": "句型", "型": "兩人初始", "正則": "(?i)^[A-Z][a-z]+\\s+has\\s+(\\d+)\\s+([a-z]+)\\s+and\\s+[A-Z][a-z]+\\s+has\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "單群初始", "正則": "(?i)^(?:there\\s+are|a\\s+class\\s+has)\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "離場減量", "正則": "(?i)^(\\d+)\\s+([a-z]+)\\s+(?:go\\s+home|leave|left|are\\s+removed|are\\s+eaten)[.!?]?$"}
+{"組別": "句型", "型": "群組均分", "正則": "(?i)^(?:they|the\\s+rest)\\s+are\\s+(?:divided|split|put|placed|grouped)\\s+(?:equally|evenly)\\s+into\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "師分群組", "正則": "(?i)^the\\s+[a-z]+\\s+(?:divides|splits|puts)\\s+them\\s+(?:equally|evenly)\\s+into\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "問殼", "型": "問餘分數", "正則": "(?i)^what\\s+fraction\\s+of\\s+the\\s+(?:whole\\s+)?([a-z]+(?:\\s+of\\s+[a-z]+)?)\\s+(?:is\\s+left|remains)\\??$"}
+{"組別": "問殼", "型": "問已吃分數", "正則": "(?i)^what\\s+fraction\\s+of\\s+the\\s+(?:whole\\s+)?([a-z]+(?:\\s+of\\s+[a-z]+)?)\\s+(?:has\\s+(?:he|she|been)|is)\\s+eaten\\??$"}
+{"組別": "問殼", "型": "問獲分數", "正則": "(?i)^what\\s+fraction\\s+of\\s+the\\s+(?:whole\\s+)?([a-z]+(?:\\s+[a-z]+)?)\\s+does\\s+(?:that\\s+[a-z]+|each\\s+[a-z]+)\\s+(?:receive|get)\\??$"}
+{"組別": "問殼", "型": "問每人得量", "正則": "(?i)^how\\s+much\\s+([a-z]+)\\s+does\\s+each\\s+([a-z]+)\\s+get\\??$"}
+{"組別": "問殼", "型": "問每組件數", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are\\s+in|does)\\s+each\\s+([a-z]+)(?:\\s+(?:have|get))?\\??$"}

@@ -1,0 +1,42 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:about|around|roughly|approximately|nearly|almost|several|few)\\b"}
+{"組別": "不規則複數", "對照": {"boxes": "box", "dishes": "dish", "glasses": "glass", "classes": "class", "shelves": "shelf", "tomatoes": "tomato", "potatoes": "potato", "cherries": "cherry", "berries": "berry", "candies": "candy", "children": "child", "people": "person", "staff": "staff", "fish": "fish", "sheep": "sheep"}}
+{"組別": "水果表", "表": ["apple", "orange", "pear", "banana", "peach", "grape", "cherry", "berry", "melon", "mango", "plum", "lemon", "kiwi"]}
+{"組別": "主句", "型": "雙人並有", "正則": "^([A-Z][a-z]+)\\s+(?:has|had)\\s+(\\d+|some)\\s+([a-z]+)\\s+and\\s+([A-Z][a-z]+)\\s+(?:has|had)\\s+(\\d+|some)\\s+([a-z]+)\\.?$"}
+{"組別": "主句", "型": "單人初有", "正則": "^([A-Z][a-z]+)\\s+(?:has|had)\\s+(\\d+|some)\\s+([a-z]+)\\.?$"}
+{"組別": "主句", "型": "單人買吃", "正則": "(?i)^(?:He|She|[A-Z][a-z]+)\\s+(bought|ate|eats|lost|gave\\s+away|sold)\\s+(\\d+|some)(?:\\s+more)?\\s+([a-z]+)\\.?$"}
+{"組別": "主句", "型": "轉移事件", "正則": "^([A-Z][a-z]+)\\s+gave\\s+(\\d+|some)\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "主句", "型": "機構總量", "正則": "(?i)^(?:A|An|The)\\s+[a-z]+(?:\\s+[a-z]+)?\\s+(?:has|had)\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "主句", "型": "容器雙色物", "正則": "(?i)^There\\s+(?:are|were)\\s+(\\d+|some)\\s+([a-z]+)\\s+([a-z]+)\\s+and\\s+(\\d+|some)\\s+([a-z]+)\\s+([a-z]+)\\s+in\\s+(?:a|an|the)\\s+[a-z]+\\.?$"}
+{"組別": "主句", "型": "場所雙組", "正則": "(?i)^There\\s+(?:are|were)\\s+(\\d+|some)\\s+([a-z]+)\\s+and\\s+(\\d+|some)\\s+([a-z]+)(?:\\s+in\\s+(?:a|an|the)\\s+[a-z]+)?\\.?$"}
+{"組別": "主句", "型": "機構單組", "正則": "(?i)^There\\s+(?:are|were)\\s+(\\d+|some)\\s+([a-z]+)\\.?$"}
+{"組別": "主句", "型": "籃內三物", "正則": "(?i)^(?:A|An|The)\\s+[a-z]+\\s+(?:contains|has|holds)\\s+(\\d+|some)\\s+([a-z]+),\\s+(\\d+|some)\\s+([a-z]+),\\s+and\\s+(\\d+|some)\\s+([a-z]+)\\.?$"}
+{"組別": "主句", "型": "被動事件", "正則": "(?i)^(\\d+|some)\\s+([a-z]+)\\s+(?:were|was)\\s+([a-z]+)(?:\\s+by\\s+[a-z]+)?\\.?$"}
+{"組別": "主句", "型": "原本標記", "正則": "(?i)^Originally\\.?$"}
+{"組別": "問殼", "型": "問幾倍雙人", "正則": "(?i)^How\\s+many\\s+times\\s+as\\s+many\\s+([a-z]+)\\s+(?:does|did)\\s+([A-Z][a-z]+)\\s+have\\s+as\\s+([A-Z][a-z]+)\\??$"}
+{"組別": "問殼", "型": "問雙色倍", "正則": "(?i)^How\\s+many\\s+times\\s+as\\s+many\\s+([a-z]+)\\s+([a-z]+)\\s+as\\s+([a-z]+)\\s+([a-z]+)\\s+are\\s+there\\??$"}
+{"組別": "問殼", "型": "問水果佔比", "正則": "(?i)^What\\s+fraction\\s+of\\s+the\\s+fruits\\s+are\\s+([a-z]+)\\??$"}
+{"組別": "問殼", "型": "問色佔比", "正則": "(?i)^What\\s+fraction\\s+of\\s+the\\s+([a-z]+)\\s+are\\s+([a-z]+)\\??$"}
+{"組別": "問殼", "型": "問組勝出", "正則": "(?i)^By\\s+how\\s+many\\s+do\\s+the\\s+([a-z]+)\\s+outnumber\\s+the\\s+([a-z]+)\\??$"}
+{"組別": "問殼", "型": "問組幾倍", "正則": "(?i)^The\\s+number\\s+of\\s+([a-z]+)\\s+is\\s+how\\s+many\\s+times\\s+the\\s+number\\s+of\\s+([a-z]+)\\??$"}
+{"組別": "問殼", "型": "問雙物合計", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+and\\s+([a-z]+)\\s+do\\s+they\\s+have\\s+(?:altogether|in\\s+total)\\??$"}
+{"組別": "問殼", "型": "問雙人轉移總", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+do\\s+([A-Z][a-z]+)\\s+and\\s+([A-Z][a-z]+)\\s+have\\s+(?:altogether|in\\s+total)\\??$"}
+{"組別": "問殼", "型": "問原本", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+did\\s+(?:the\\s+[a-z]+|([A-Z][a-z]+))\\s+have\\s+at\\s+first\\??$"}
+{"組別": "問殼", "型": "問買量", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+did\\s+([A-Z][a-z]+)\\s+(?:buy|eat)\\??$"}
+{"組別": "問殼", "型": "問餘比吃倍", "正則": "(?i)^How\\s+many\\s+times\\s+as\\s+many\\s+([a-z]+)\\s+are\\s+left\\s+as\\s+[A-Z][a-z]+\\s+ate\\??$"}
+{"組別": "問殼", "型": "問餘比吃多", "正則": "(?i)^How\\s+many\\s+more\\s+([a-z]+)\\s+are\\s+left\\s+than\\s+[A-Z][a-z]+\\s+ate\\??$"}
+{"組別": "問殼", "型": "問吃佔比", "正則": "(?i)^What\\s+fraction\\s+of\\s+the\\s+original\\s+([a-z]+)\\s+did\\s+[A-Z][a-z]+\\s+eat\\??$"}
+{"組別": "問殼", "型": "問原物百分", "正則": "(?i)^What\\s+percent\\s+of\\s+the\\s+original\\s+([a-z]+)\\s+(?:were|was)\\s+([a-z]+)\\??$"}
+{"組別": "問殼", "型": "問雙被動差", "正則": "(?i)^How\\s+many\\s+more\\s+([a-z]+)\\s+(?:were|was)\\s+([a-z]+)\\s+than\\s+([a-z]+)\\??$"}
+{"組別": "問殼", "型": "問其餘人數", "正則": "(?i)^How\\s+many\\s+other\\s+([a-z]+)\\s+are\\s+there\\??$"}
+{"組別": "問殼", "型": "問兩組總數", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+and\\s+([a-z]+)\\s+are\\s+there\\s+in\\s+total\\??$"}
+{"組別": "問殼", "型": "問兩組差", "正則": "(?i)^How\\s+many\\s+more\\s+([a-z]+)\\s+than\\s+([a-z]+)\\s+are\\s+there\\??$"}
+{"組別": "問殼", "型": "問兩物差", "正則": "(?i)^How\\s+many\\s+more\\s+([a-z]+)\\s+than\\s+([a-z]+)\\s+are\\s+in\\s+the\\s+[a-z]+\\??$"}
+{"組別": "問殼", "型": "問組百分比", "正則": "(?i)^What\\s+percent\\s+of\\s+the\\s+([a-z]+)\\s+are\\s+([a-z]+)\\??$"}
+{"組別": "問殼", "型": "問單組數", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+are\\s+there\\??$"}
+{"組別": "問殼", "型": "問水果總數", "正則": "(?i)^How\\s+many\\s+fruits\\s+are\\s+in\\s+the\\s+[a-z]+\\??$"}
+{"組別": "問殼", "型": "問籃單物", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+are\\s+in\\s+the\\s+[a-z]+\\??$"}
+{"組別": "買動", "表": ["bought"]}
+{"組別": "吃動", "表": ["ate", "eats"]}
+{"組別": "模糊詞", "表": ["some"]}
+{"組別": "學生總詞", "表": ["student", "pupil", "child", "kid"]}
+{"組別": "學生組詞", "表": ["girl", "boy"]}

@@ -11,6 +11,6 @@
 {"組別": "敘述式", "型": "總量續", "正則": "(?i)^\\s*there\\s+are\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+(?:\\s+[a-z]+)?)(?:\\s+(?:in|at|on)\\s+(?:a|an|the)\\s+[a-z]+)?(?:\\s+(?:in\\s+total|altogether|in\\s+all))?\\s*[.?!]?\\s*$"}
 {"組別": "問殼", "型": "較大數", "正則": "(?i)what\\s+(?:is|was)\\s+the\\s+(?:larger|bigger|greater)\\s+number"}
 {"組別": "問殼", "型": "較小數", "正則": "(?i)what\\s+(?:is|was)\\s+the\\s+(?:smaller|lesser)\\s+number"}
-{"組別": "問殼", "型": "差量", "正則": "(?i)how\\s+many\\s+more\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+than\\s+([a-z]+(?:\\s+[a-z]+)?)"}
+{"組別": "問殼", "型": "差量", "正則": "(?i)how\\s+many\\s+more\\s+([a-z]+(?:\\s+(?!than\\b)[a-z]+)?)\\s+than\\s+([a-z]+(?:\\s+(?!are\\b|were\\b|do\\b|does\\b|in\\b|at\\b|on\\b|there\\b)[a-z]+)?)"}
 {"組別": "問殼", "型": "總量", "正則": "(?i)how\\s+many\\s+[a-z]+(?:\\s+[a-z]+)?\\s+are\\s+there\\s+(?:in\\s+total|altogether|in\\s+all)"}
 {"組別": "問殼", "型": "單項", "正則": "(?i)how\\s+many\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+are\\s+(?:there|in\\s+(?:a|an|the)\\s+[a-z]+|at\\s+(?:a|an|the)\\s+[a-z]+)"}

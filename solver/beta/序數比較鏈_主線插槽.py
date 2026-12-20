@@ -133,7 +133,14 @@ def _掃描補齊全句(讀者: Any, 簿: Any, 狀態: Dict[str, Any], 規: Dict
 
 def 序數比較句(讀者: Any, i: int, s: str) -> Optional[str]:
     if hasattr(讀者, '見') and isinstance(讀者.見, set):
-        讀者.見 = {(p, x) for p, x in 讀者.見 if p is not None and x is not None}
+
+        class _淨見集(set):
+
+            def add(self, elem):
+                if isinstance(elem, tuple) and len(elem) >= 2 and (elem[0] is None or elem[1] is None):
+                    return
+                super().add(elem)
+        讀者.見 = _淨見集(((p, x) for p, x in 讀者.見 if p is not None and x is not None))
     規 = _載入規則()
     if not s or not isinstance(s, str):
         return '序數比較句：空句'
@@ -183,6 +190,8 @@ def 序數比較句(讀者: Any, i: int, s: str) -> Optional[str]:
         else:
             return '序數比較句：比較方向不明'
         狀態['項格們'][序] = 新格
+        if hasattr(讀者, '未接'):
+            讀者.未接.add(差格)
         return None
     return '序數比較句：未支援句型'
 
@@ -239,12 +248,20 @@ def 序數比較問(讀者: Any, 問句: str) -> Optional[str]:
             新 = _補量(簿)
             簿.事實.append(('加總', f'S0.{len(簿.事實) + 1}', 讀者.t, 新, [累計, g]))
             累計 = 新
+        if hasattr(簿, '人') and isinstance(簿.人, dict):
+            簿.人.pop(None, None)
+        if hasattr(讀者, '未接'):
+            讀者.未接 = set()
         簿.問 = 累計
         return None
     if 問型 == '問指定序數':
         目標序 = 規['序數表'].get(命中.group(2).lower())
         if not 目標序 or 目標序 not in 狀態['項格們']:
             return '序數比較問：目標序數不存在'
+        if hasattr(簿, '人') and isinstance(簿.人, dict):
+            簿.人.pop(None, None)
+        if hasattr(讀者, '未接'):
+            讀者.未接 = set()
         簿.問 = 狀態['項格們'][目標序]
         return None
     return '序數比較問：未支援問型'

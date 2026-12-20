@@ -1,0 +1,21 @@
+{"組別": "嚴格模糊詞", "正則": "(?i)\\b(?:about|around|approximately|roughly|nearly|almost|at\\s+least|at\\s+most|more\\s+than|less\\s+than|several|a\\s+few|unknown)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["ses", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"liters": "liter", "dollars": "dollar", "shells": "shell", "birds": "bird", "marbles": "marble", "cards": "card", "apples": "apple", "books": "book"}}
+{"組別": "幣別", "詞": "dollar"}
+{"組別": "停用主詞", "詞表": ["a", "an", "the", "some", "there", "they", "he", "she", "it", "we", "this", "that"]}
+{"組別": "時折句", "型": "槽用去", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+of\\s+[a-z]+\\s+were\\s+(?:used|drained|poured\\s+out|taken)\\s+from\\s+a\\s+([a-z]+)\\s+that\\s+holds\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "時折句", "型": "人有", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "時折句", "型": "人花錢", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:spends|spent)\\s+(\\d+(?:\\.\\d+)?)\\s+dollars?(?:\\s+on\\s+.+?)?\\.?$"}
+{"組別": "時折句", "型": "人買元物", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:bought|buys)\\s+(?:a|an)\\s+(\\d+(?:\\.\\d+)?)\\s+dollar\\s+[a-z]+\\.?$"}
+{"組別": "時折句", "型": "人剩錢", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+dollars?\\s+left\\.?$"}
+{"組別": "時折句", "型": "人撿到", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:found|finds|got|gets|received|receives|bought|buys)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "時折句", "型": "人給人", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:gives|gave)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+to\\s+(?:(?:his|her)\\s+[a-z]+\\s+)?([A-Z][a-z]+)\\.?$"}
+{"組別": "時折句", "型": "給出餘額", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:gives|gave)\\s+the\\s+rest(?:\\s+of\\s+(?:his|her)\\s+money)?\\s+to\\s+(?:(?:his|her)\\s+[a-z]+\\s+)?([A-Z][a-z]+)\\.?$"}
+{"組別": "時折句", "型": "未知起始", "正則": "(?i)^some\\s+([a-z]+)\\s+(?:were|are)\\s+(?:on|in|at)\\s+a\\s+([a-z]+)\\.?$"}
+{"組別": "時折句", "型": "來了現有", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+more\\s+([a-z]+)\\s+(?:came|arrived|joined|landed),?\\s+and\\s+now\\s+there\\s+are\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "時折句", "型": "走了現有", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:left|flew\\s+away|went\\s+away),?\\s+and\\s+now\\s+there\\s+are\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "問殼", "型": "槽剩量", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+of\\s+[a-z]+\\s+are\\s+left\\s+in\\s+the\\s+([a-z]+)\\??$"}
+{"組別": "問殼", "型": "原有多少錢", "正則": "(?i)^how\\s+much\\s+money\\s+did\\s+([A-Z][a-z]+)\\s+have\\s+(?:at\\s+first|originally|initially|to\\s+start\\s+with)\\??$"}
+{"組別": "問殼", "型": "原有幾物", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+were\\s+(?:on|in|at)\\s+the\\s+([a-z]+)\\s+(?:at\\s+first|originally|initially)\\??$"}
+{"組別": "問殼", "型": "人現有錢", "正則": "(?i)^how\\s+much\\s+money\\s+does\\s+([A-Z][a-z]+)\\s+have\\s+now\\??$"}
+{"組別": "問殼", "型": "人現有物", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+does\\s+([A-Z][a-z]+)\\s+have\\s+now\\??$"}

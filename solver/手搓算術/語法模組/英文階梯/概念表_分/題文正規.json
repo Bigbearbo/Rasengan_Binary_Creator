@@ -239,6 +239,151 @@
    "best friend"
   ]
  },
+ "餘下分句": {
+  "_說明": "五十一任 12-20（使用者 GPT 仿 MGS 05:17）：He ate 5 cookies and now has 9 left／Six birds flew away, leaving 13 birds in the tree／There are now 31 passengers on the bus → 拆成逐句① 會讀的末量句（事實表改寫段）。",
+  "現在詞": [
+   "now"
+  ],
+  "剩詞": [
+   "left"
+  ],
+  "留下分詞": [
+   "leaving"
+  ]
+ },
+ "加入代稱": {
+  "_說明": "五十一任 12-20（使用者 GPT 仿 MGS 05:17：Some more ducks joined them.）：「(N|some) more X join(ed) them.」them＝前文同一群 X → 去掉 them（逐句① 會讀不及物 joined）。問句同樣去掉。",
+  "動詞": [
+   "joined",
+   "join",
+   "joins"
+  ],
+  "代": [
+   "them"
+  ]
+ },
+ "住距干擾": {
+  "_說明": "五十一任 12-20（類別尺 C1_語法壓力_關係子句干擾：Mia lives 6 km away. Mia has 29 cookies. … left? → 逐句① 把 6 km 當懸空率量拒）：整句只是「S lives N 距離單位 away／from X」，題裡別處（含問句）沒有距離詞 → 刪這句（事實表改寫段；舊路照原題）。",
+  "距離單位": [
+   "km",
+   "kilometers",
+   "kilometres",
+   "miles",
+   "mile",
+   "meters",
+   "metres",
+   "blocks",
+   "feet",
+   "yards"
+  ],
+  "距離詞": [
+   "km",
+   "kilometer",
+   "kilometre",
+   "mile",
+   "meter",
+   "metre",
+   "block",
+   "feet",
+   "foot",
+   "yard",
+   "far",
+   "distance",
+   "walk",
+   "drive",
+   "ride",
+   "travel",
+   "trip",
+   "commute",
+   "run",
+   "bike",
+   "away",
+   "speed",
+   "hour",
+   "minute"
+  ]
+ },
+ "屬性干擾": {
+  "_說明": "五十一任 12-20（使用者 GPT 仿 MGS 23–27 子集重疊：A class has 48 students. Of these students, 21 are boys and 13 ride bicycles to school. How many girls are there?）：整體 N X 之後，一句列兩個以上屬性子集；問句只指到其中一個「are 類」→ 其餘屬性（干擾）拿掉、寫成「N of the X are 類.」；問句問反義詞（girls／female teachers）→「How many X are not 類?」。",
+  "反義對": [
+   [
+    "boy",
+    "girl"
+   ],
+   [
+    "man",
+    "woman"
+   ],
+   [
+    "men",
+    "women"
+   ],
+   [
+    "male",
+    "female"
+   ]
+  ],
+  "第三類": [
+   "child",
+   "children",
+   "kid",
+   "kids",
+   "adult",
+   "adults",
+   "baby",
+   "babies",
+   "teenager",
+   "teenagers",
+   "teen",
+   "teens",
+   "other",
+   "others",
+   "teacher",
+   "teachers",
+   "parent",
+   "parents",
+   "staff",
+   "unknown"
+  ],
+  "不規則複數總集合": [
+   "people",
+   "children",
+   "staff",
+   "cattle",
+   "sheep",
+   "deer",
+   "fish"
+  ],
+  "_第三類說明": " 二改：互補詞對（men/women、boys/girls、male/female）就能改寫成 not 類；只有題身另出現第三類（children、adults、others、teachers…，總集合 X 本身除外）才不改寫（拒）",
+  "停詞": [
+   "the",
+   "a",
+   "an",
+   "to",
+   "of",
+   "on",
+   "in",
+   "at",
+   "for",
+   "and",
+   "are",
+   "is",
+   "have",
+   "has",
+   "do",
+   "does",
+   "there",
+   "how",
+   "many",
+   "much",
+   "not",
+   "their",
+   "its",
+   "them",
+   "these",
+   "those"
+  ]
+ },
  "歸屬句": {
   "_說明": "五十一任 12-20（類別尺 新86變形 C0×S1 基礎格拒：50 apples belong to Lucy. Lucy gives 3 apples away. → 逐句① 沒讀 belong to）：句子「N X belong(s)/belonged to S.」→「S has/had N X.」（S 要是人名）。",
   "動詞": {
@@ -256,20 +401,11 @@
   "關係詞": [
    "who"
   ],
-  "不拆動詞": [
-   "has",
-   "had",
-   "have",
-   "owns",
-   "owned",
-   "earns",
-   "earned",
-   "saved",
-   "spent",
-   "bought",
-   "sold"
+  "拆動詞": [
+   "lives",
+   "lived"
   ],
-  "_不拆說明": "子句動詞是持有／錢的（who had 40 dollars）已有 世界事實._逗號who 讀法（adv6-who-09 拆了交舊路反而答錯 40）→ 不拆"
+  "_拆說明": "只拆白名單動詞（住多遠＝干擾距離）。持有／錢子句（who had 40 dollars，adv6-who-09）、who is 8 years old、who visits … often（類別尺 c8611db2 對→拒）原本各有讀法，拆了反而壞 → 不拆"
  },
  "各自分數": {
   "_說明": "五十一任 12-20（adv51a-16：They each give half of their stickers to Lucy → 逐句① 拒「沒數的比較句」）：「A and B (and C) each V 分數詞 of their X …」→ 每人一句「A V 分數詞 of A's X …」。分數詞放這裡。",

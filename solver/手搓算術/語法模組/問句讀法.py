@@ -19,7 +19,7 @@ def 載():
                 d = json.loads(L)
                 if '殼' in d:
                     殼們.append((d['殼'], d['運算']))
-                for k in ('泛詞', '份詞', '合計詞', '末詞', '起詞', '物同', '量詞', '群數寫法', '量綱殼', '命令詞', '幾何組合', '問句換說', '多日詞', '日數詞', '時長合計詞', '時長相對詞', '並列散量', '鐘點句', '擁有保管', '物件集合', '移轉句', '率主限', '留原處', '多價買全', '異主詞動帳', '均分組', '樹讀者守門', '持鈔', '模糊量詞', '不定持有', '錢向', '率時長', '不及物得失', '材料耗用', '比率平均', '量材問', '全但', '句尾起詞', '反比施事上位', '取自一容器', '另外有', '原地動作', '量測形容', '數謎'):
+                for k in ('泛詞', '份詞', '合計詞', '末詞', '起詞', '物同', '量詞', '群數寫法', '量綱殼', '命令詞', '幾何組合', '問句換說', '多日詞', '日數詞', '時長合計詞', '時長相對詞', '並列散量', '鐘點句', '擁有保管', '物件集合', '移轉句', '率主限', '留原處', '多價買全', '異主詞動帳', '均分組', '樹讀者守門', '持鈔', '模糊量詞', '不定持有', '錢向', '率時長', '不及物得失', '材料耗用', '比率平均', '量材問', '全但', '句尾起詞', '反比施事上位', '取自一容器', '另外有', '原地動作', '量測形容', '數謎', '時長之間'):
                     if k in d:
                         詞[k] = d[k]
         殼們.sort(key=lambda x: -len(x[0]))
@@ -31,6 +31,9 @@ def 問句換說(q: str) -> str:
     表 = 載()
     規們 = 表.get('問句換說') or []
     m = re.search('(?:^|(?<=[.!?])\\s+)([^.!?]*\\?)\\s*$', q)
+    if not m:
+        命 = '|'.join((re.escape(w) for w in sorted(表.get('命令詞') or [], key=len, reverse=True)))
+        m = 命 and re.search(f'(?:^|(?<=[.!?])\\s+)((?i:{命})\\b[^.!?]*\\.)\\s*$', q)
     if not 規們 or not m:
         return q
     問, 身 = (m.group(1), q[:m.start(1)])
@@ -58,6 +61,8 @@ def 問句換說(q: str) -> str:
         if '物' in d:
             d['物複'] = S.複(d['物'])
         新 = 新[:g.start()] + 規['換'].format(**d) + 新[g.end():]
+    if 新 != 問 and 新.endswith('.') and re.match('(?i)how\\b', 新):
+        新 = 新[:-1] + '?'
     return q if 新 == 問 else 身 + 新
 
 def 拆殼(問):
@@ -123,6 +128,10 @@ def 讀描述(描述, 帳主們=(), 平均=False):
     m = re.search("\\b([A-Z][a-z]+)'s\\b", d)
     if m:
         持, d = (m.group(1), d[:m.start()] + ' ' + d[m.end():])
+    if not 持 and 帳主們:
+        m = re.search('\\b(?:in|on|at|inside) the [a-z]+ (' + '|'.join(map(re.escape, sorted(帳主們, key=len, reverse=True))) + ')\\b', d)
+        if m:
+            持, d = ('the ' + m.group(1), d[:m.start()] + ' ' + d[m.end():])
     if not 持:
         m = re.search('\\b(?:of|in|with|belonging to|owned by|held by) ([A-Z][a-z]+|the [a-z]+)\\b', d) or re.search('\\b(?:does|do|did) ([A-Z][a-z]+|the [a-z]+|he|she|they)\\b', d)
         if m:

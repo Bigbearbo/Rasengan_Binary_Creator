@@ -1,0 +1,22 @@
+{"名": "模糊詞", "式": "\\b(?:about|around\\s+\\$?\\d|roughly|approximately|nearly|almost|some|several|few|unknown|at\\s+least|at\\s+most|more\\s+than\\s+\\$?\\d|less\\s+than\\s+\\$?\\d|fewer\\s+than\\s+\\$?\\d)\\b"}
+{"名": "常識表", "表": {"百分基": "100", "二": "2"}}
+{"名": "倍數詞", "表": {"twice": "2", "three times": "3", "four times": "4", "half": "1/2"}}
+{"名": "問利潤詞", "式": "\\b(?:profit|net\\s+profit)\\b"}
+{"名": "買賣同量", "式": "\\bbought\\s+(?P<買量>\\d+)\\s+[a-z]+\\s+for\\s+\\$?(?P<買價>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?each\\s+and\\s+sold\\s+(?:all\\s+(?P<全量>\\d+)\\s*(?:[a-z]+\\s+)?|them\\s+)for\\s+\\$?(?P<賣價>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?each\\b"}
+{"名": "買賣分量", "式": "\\bbought\\s+(?P<買量>\\d+)\\s+[a-z]+\\s+for\\s+\\$?(?P<買價>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?each\\s+and\\s+sold\\s+(?P<賣量>\\d+)\\s+(?:of\\s+them\\s+|[a-z]+\\s+)?for\\s+\\$?(?P<賣價>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?each\\b"}
+{"名": "製作賣出", "式": "\\bspent\\s+\\$?(?P<買價>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?per\\s+[a-z]+\\s+to\\s+(?:make|bake|build)\\s+(?P<買量>\\d+)\\s+[a-z]+\\s*,?\\s*and\\s+sold\\s+(?:all\\s+)?(?P<賣量>\\d+)\\s+[a-z]+\\s+for\\s+\\$?(?P<賣價>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?each\\b"}
+{"名": "半價促銷", "式": "\\bcosts?\\s+\\$?(?P<價>\\d+(?:\\.\\d+)?)\\s*(?:dollars?)?\\.\\s+[^.]+?\\bbuy\\s+one\\s+get\\s+(?:one|the\\s+second)\\s+half\\s+off\\b"}
+{"名": "問兩件價", "式": "\\bfor\\s+2\\s+[a-z]+\\b|\\bdo\\s+2\\s+[a-z]+\\s+cost\\b"}
+{"名": "問還缺錢", "式": "\\bhow\\s+(?:much|many)\\s+more\\s+(?:money\\s+|dollars?\\s+)?(?:does|do)\\s+[^?]+need\\b"}
+{"名": "單品缺錢", "式": "\\bcosts?\\s+\\$?(?P<價>\\d+(?:\\.\\d+)?)\\s*(?:dollars?)?\\.\\s+[A-Z][a-z]+\\s+has\\s+\\$?(?P<有>\\d+(?:\\.\\d+)?)\\s*(?:dollars?)?\\b"}
+{"名": "雙品缺錢", "式": "\\bcosts?\\s+\\$?(?P<價1>\\d+(?:\\.\\d+)?)\\s*(?:dollars?)?\\s+and\\s+(?:a|an)\\s+[a-z]+\\s+costs?\\s+\\$?(?P<價2>\\d+(?:\\.\\d+)?)\\s*(?:dollars?)?\\.\\s+[A-Z][a-z]+\\s+has\\s+\\$?(?P<有>\\d+(?:\\.\\d+)?)\\s*(?:dollars?)?\\b"}
+{"名": "多件缺錢", "式": "\\bhas\\s+\\$?(?P<有>\\d+(?:\\.\\d+)?)\\s*(?:dollars?)?\\.\\s+(?:he|she|[A-Z][a-z]+)\\s+wants\\s+to\\s+buy\\s+(?P<量>\\d+)\\s+[a-z]+\\s+that\\s+cost\\s+\\$?(?P<價>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?each\\b"}
+{"名": "存錢缺額", "式": "\\bneeds?\\s+\\$?(?P<標>\\d+(?:\\.\\d+)?)\\s*(?:dollars?)?\\s+for\\s+[^.]+\\.\\s+(?:he|she|[A-Z][a-z]+)\\s+saves?\\s+\\$?(?P<率>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?(?:a|each|per)\\s+(?:week|day|month)\\s+for\\s+(?P<期>\\d+)\\s+(?:weeks?|days?|months?)\\b"}
+{"名": "雙日起手", "式": "\\b(?:had|has)\\s+(?P<初>\\d+)\\s+[a-z]+\\."}
+{"名": "週一賣百分", "式": "\\bon\\s+monday\\s+(?:it|he|she|[A-Z][a-z]+)\\s+(?:sells?|sold)\\s+(?P<率>\\d+(?:\\.\\d+)?)%\\s+of\\s+them\\.\\s+on\\s+tuesday\\s+(?:it|he|she|[A-Z][a-z]+)\\s+(?:receives?|received|gets?|got)\\s+(?P<進>\\d+)\\s+more\\b"}
+{"名": "週二倍週一", "式": "\\bon\\s+monday\\s+(?:it|he|she|[A-Z][a-z]+)\\s+(?:sold|shipped|sells?)\\s+(?P<一>\\d+)\\s+[a-z]+\\.\\s+on\\s+tuesday\\s+(?:it|he|she|[A-Z][a-z]+)\\s+(?:sold|shipped|sells?)\\s+(?P<倍>twice|three\\s+times|four\\s+times|half)\\s+as\\s+many\\b"}
+{"名": "週一二直賣", "式": "\\b(?:sold|shipped|sells?)\\s+(?P<一>\\d+)\\s+[a-z]+\\s+on\\s+monday\\s+and\\s+(?P<二>\\d+)\\s+[a-z]+\\s+on\\s+tuesday\\b"}
+{"名": "問賣比剩多", "式": "\\bhow\\s+many\\s+more\\s+[a-z]+\\s+(?:did\\s+[^?]+(?:sell|ship)|were\\s+(?:sold|shipped))\\s+than\\s+[^?]+(?:left|remain)\\b"}
+{"名": "問總賣出", "式": "\\b(?:were|was)\\s+(?:sold|shipped)\\s+in\\s+total\\b|\\b(?:sell|ship)\\s+in\\s+total\\b"}
+{"名": "問剩餘", "式": "\\b(?:left|have\\s+now|does\\s+the\\s+store\\s+have\\s+now|remain)\\b"}
+{"名": "後接倍", "式": "^\\s*times\\b"}

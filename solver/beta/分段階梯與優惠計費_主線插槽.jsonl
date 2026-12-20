@@ -1,0 +1,15 @@
+{"名": "模糊詞", "式": "\\b(?:about|around\\s+\\$?\\d|roughly|approximately|nearly|almost|some|several|few|unknown|at\\s+most|more\\s+than\\s+\\$?\\d|less\\s+than\\s+\\$?\\d|fewer\\s+than\\s+\\$?\\d)\\b"}
+{"名": "英語數詞", "表": {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10"}}
+{"名": "首段超額費1", "式": "(?:charges?|costs?)\\s+\\$?(?P<base>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?for\\s+the\\s+first\\s+(?P<first>\\d+(?:\\.\\d+)?)\\s+(?:hours?|hrs?)\\s+(?:and|plus)\\s+\\$?(?P<rate>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?(?:for\\s+(?:each|every)\\s+(?:additional|extra)\\s+hour|per\\s+(?:additional|extra)\\s+hour|for\\s+every\\s+hour\\s+beyond\\s+that)"}
+{"名": "總時數問", "式": "(?:park\\s+for|pay\\s+for|charge\\s+for|for)\\s+(?P<tot>\\d+(?:\\.\\d+)?)\\s+(?:hours?|hrs?)\\b"}
+{"名": "階梯時薪1", "式": "(?:earns?|is\\s+paid|pay\\s+is)\\s+\\$?(?P<r1>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?(?:per|an)\\s+hour\\s+(?:for\\s+the\\s+first|up\\s+to)\\s+(?P<h0>\\d+(?:\\.\\d+)?)\\s+(?:hours?|hrs?)\\s*,?\\s*and\\s+\\$?(?P<r2>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?(?:per|an)\\s+hour\\s+(?:for\\s+(?:each\\s+(?:extra|additional)\\s+hour|overtime)|per\\s+(?:additional|extra)\\s+hour)"}
+{"名": "階梯時薪2", "式": "pay\\s+is\\s+\\$?(?P<r1>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?(?:per|an)\\s+hour\\s+for\\s+the\\s+first\\s+(?P<h0>\\d+(?:\\.\\d+)?)\\s+(?:hours?|hrs?)\\s+and\\s+\\$?(?P<r2>\\d+(?:\\.\\d+)?)\\s*(?:dollars?\\s+)?per\\s+(?:additional|extra)\\s+hour"}
+{"名": "工時問", "式": "(?:works?\\s+(?P<t1>\\d+(?:\\.\\d+)?)\\s+hours?|for\\s+(?P<t2>\\d+(?:\\.\\d+)?)\\s+hours?\\s+of\\s+work|in\\s+(?P<t3>\\d+(?:\\.\\d+)?)\\s+hours?)"}
+{"名": "滿額單價", "式": "(?:each\\s+[a-z]+\\s+costs?|a\\s+[a-z]+\\s+is\\s+priced\\s+at|every\\s+[a-z]+\\s+sells?\\s+for)\\s+\\$?(?P<p>\\d+(?:\\.\\d+)?)\\s*(?:dollars?)?"}
+{"名": "滿額門檻1", "式": "(?:gives?\\s+a\\s+\\$?(?P<d1>\\d+(?:\\.\\d+)?)\\s*(?:-| )?dollar\\s+discount\\s+(?:if\\s+the\\s+total\\s+is\\s+at\\s+least|on\\s+bills\\s+of\\s+at\\s+least)\\s+\\$?(?P<th1>\\d+(?:\\.\\d+)?)|orders\\s+of\\s+\\$?(?P<th2>\\d+(?:\\.\\d+)?)\\s*dollars?\\s+or\\s+more\\s+receive\\s+\\$?(?P<d2>\\d+(?:\\.\\d+)?)\\s*dollars?\\s+off|with\\s+a\\s+\\$?(?P<d3>\\d+(?:\\.\\d+)?)\\s*(?:-| )?dollar\\s+discount\\s+on\\s+bills\\s+of\\s+at\\s+least\\s+\\$?(?P<th3>\\d+(?:\\.\\d+)?))"}
+{"名": "滿額數量", "式": "(?:buys?|purchases?|pay\\s+for)\\s+(?P<n>\\d+)\\s+[a-z]+\\b"}
+{"名": "買送詞", "式": "buy\\s+(?P<m>\\d+)\\s*,?\\s*get\\s+(?P<g>\\d+|one)\\s+free"}
+{"名": "買送單價", "式": "(?:each\\s+[a-z]+\\s+costs?|one\\s+[a-z]+\\s+sells?\\s+for|\\b[a-z]+\\s+are)\\s+\\$?(?P<p>\\d+(?:\\.\\d+)?)\\s*(?:dollars?)?(?:\\s+each)?"}
+{"名": "買送總數", "式": "(?:leaves?\\s+with|to\\s+get|takes?\\s+home|buys?|wants?)\\s+(?P<tot>\\d+)\\s+[a-z]+\\b"}
+{"名": "問金額", "式": "\\b(?:how\\s+much|how\\s+many\\s+dollars|total\\s+charge|total\\s+pay|final\\s+cost|total\\s+cost)\\b"}
+{"名": "後接倍", "式": "^\\s*times\\b"}

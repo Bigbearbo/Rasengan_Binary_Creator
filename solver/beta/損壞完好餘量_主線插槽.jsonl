@@ -1,0 +1,12 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:about|around|roughly|approximately|nearly|almost|some|several|few)\\b"}
+{"組別": "不規則複數", "對照": {"boxes": "box", "dishes": "dish", "glasses": "glass", "classes": "class", "shelves": "shelf", "tomatoes": "tomato", "potatoes": "potato", "cherries": "cherry", "berries": "berry", "candies": "candy", "children": "child", "people": "person", "fish": "fish", "sheep": "sheep"}}
+{"組別": "初量句", "型": "存在初", "正則": "(?i)^There\\s+(?:are|were)\\s+(\\d+)\\s+([a-z]+)(?:\\s+(?:in|on)\\s+(?:a|an|the)\\s+[a-z]+)?\\.?$"}
+{"組別": "初量句", "型": "每容初", "正則": "(?i)^(?:Each|Every)\\s+([a-z]+)\\s+(?:has|holds|contains)\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "初量句", "型": "人有初", "正則": "(?i)^(?:(?:A|An|The|Her|His|My)\\s+)?[A-Za-z]+\\s+(?:has|have|had|bought|picked|baked|made|collected)\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "給出句", "正則": "(?i)^(?:He|She|[A-Z][a-z]+)\\s+(?:gives|gave)\\s+(\\d+)\\s+([a-z]+)\\s+to\\s+[A-Z][a-z]+\\.?$"}
+{"組別": "損壞句", "正則": "(?i)^(\\d+)\\s+(?:of\\s+them|([a-z]+))\\s+(?:are|were)\\s+(?:rotten|broken|spoiled|burnt|cracked|damaged)(\\s+and\\s+(?:(?:he|she|they)\\s+)?(?:thrown|throws|threw)(?:\\s+them)?\\s+away)?\\.?$"}
+{"組別": "丟棄句", "正則": "(?i)^(?:He|She|They|[A-Z][a-z]+)\\s+(?:throws|threw|tosses|tossed)\\s+them\\s+away\\.?$"}
+{"組別": "問殼", "型": "問完好", "正則": "(?i)^How\\s+many\\s+good\\s+([a-z]+)\\s+(?:are\\s+left|remain|are\\s+there|does\\s+(?:he|she|[A-Z][a-z]+)\\s+have)\\??$"}
+{"組別": "問殼", "型": "問完好", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+are\\s+(?:good|not\\s+(?:broken|rotten|spoiled|burnt|cracked|damaged))\\??$"}
+{"組別": "問殼", "型": "問餘", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+(?:are\\s+left|remain)\\??$"}
+{"組別": "問殼", "型": "問總", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+(?:does\\s+(?:he|she|[A-Z][a-z]+)\\s+have\\s+in\\s+all|are\\s+there(?:\\s+in\\s+total)?)\\??$"}

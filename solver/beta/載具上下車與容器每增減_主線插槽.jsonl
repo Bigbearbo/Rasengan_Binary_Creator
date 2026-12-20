@@ -1,0 +1,16 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|about|around|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ves", 3, "f"], ["ies", 3, "y"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["ses", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"people": "person", "fish": "fish", "shelves": "shelf", "boxes": "box", "buses": "bus", "vases": "vase", "roses": "rose", "children": "child"}}
+{"組別": "上動詞", "表": ["got on", "boarded", "entered", "stepped on", "climbed on"]}
+{"組別": "下動詞", "表": ["got off", "got out", "stepped off", "exited", "left"]}
+{"組別": "句型", "型": "載具初", "正則": "(?i)^(?:a|an|the)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:had|has|carried)\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "雙向雙句", "正則": "(?i)^(?:at\\s+the\\s+[a-z]+\\s+stop,?\\s+)?(\\d+)(?:\\s+([a-z]+))?\\s+(got\\s+off|got\\s+out|stepped\\s+off|got\\s+on|boarded|entered)(?:\\s+at\\s+the\\s+[a-z]+\\s+stop)?\\s+and\\s+(\\d+)(?:\\s+([a-z]+))?\\s+(got\\s+off|got\\s+out|stepped\\s+off|got\\s+on|boarded|entered)(?:\\s+at\\s+the\\s+[a-z]+\\s+stop)?[.!?]?$"}
+{"組別": "句型", "型": "單向事件", "正則": "(?i)^(?:at\\s+the\\s+[a-z]+\\s+stop,?\\s+)?(\\d+)\\s+([a-z]+)\\s+(got\\s+off|got\\s+out|stepped\\s+off|exited|left|got\\s+on|boarded|entered)(?:\\s+at\\s+the\\s+[a-z]+\\s+stop)?[.!?]?$"}
+{"組別": "句型", "型": "容器數", "正則": "(?i)^there\\s+are\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "每容初", "正則": "(?i)^each\\s+([a-z]+)\\s+(?:has|holds|contains)\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "每容增", "正則": "(?i)^(\\d+)\\s+([a-z]+)\\s+(?:are\\s+added\\s+to|hatch\\s+in|are\\s+put\\s+in|are\\s+placed\\s+in|are\\s+added\\s+in)\\s+each\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "每容減", "正則": "(?i)^(\\d+)\\s+([a-z]+)\\s+(?:die\\s+in|are\\s+taken\\s+out\\s+of|are\\s+removed\\s+from|leave)\\s+each\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "總體增", "正則": "(?i)^(\\d+)\\s+([a-z]+)\\s+(?:are\\s+added|hatch|are\\s+put\\s+in|are\\s+placed)[.!?]?$"}
+{"組別": "句型", "型": "總體減", "正則": "(?i)^(\\d+)\\s+([a-z]+)\\s+(?:die|are\\s+taken\\s+out|are\\s+removed)[.!?]?$"}
+{"組別": "問殼", "型": "問載具現", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+are\\s+(?:left\\s+)?(?:on|in)\\s+the\\s+([a-z]+(?:\\s+(?!now\\b)[a-z]+)?)(?:\\s+now)?\\??$"}
+{"組別": "問殼", "型": "問容器總", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+are\\s+(?:there|in\\s+the\\s+([a-z]+))(?:\\s+now)?\\??$"}

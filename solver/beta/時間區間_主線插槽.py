@@ -35,6 +35,8 @@ def _載入規則() -> Dict[str, Any]:
     上午集: set = set()
     下午集: set = set()
     時刻格式: Dict[str, str] = {'上午尾': '', '下午尾': ''}
+    非物件詞: set = set()
+    結構詞規則們: List[Dict[str, Any]] = []
     with 徑.open('r', encoding='utf-8') as f:
         for 行 in f:
             行 = 行.strip()
@@ -63,7 +65,11 @@ def _載入規則() -> Dict[str, Any]:
             elif g == '時刻格式':
                 時刻格式['上午尾'] = d.get('上午尾', '')
                 時刻格式['下午尾'] = d.get('下午尾', '')
-    _快取規則 = {'模糊式': 模糊式, '時刻式': 時刻式, '隔日式': 隔日式, '位置預設名': 位置預設名, '動作表': 動作表, '敘述式們': 敘述式們, '問殼們': 問殼們, '上午集': 上午集, '下午集': 下午集, '時刻格式': 時刻格式}
+            elif g == '非物件詞':
+                非物件詞.update((x.lower() for x in d.get('詞們', [])))
+            elif g == '結構詞規則':
+                結構詞規則們.append({'類型': d.get('類型', ''), '承接主體': bool(d.get('承接主體', False)), '時序': d.get('時序', ''), '正則': re.compile(d['正則'])})
+    _快取規則 = {'模糊式': 模糊式, '時刻式': 時刻式, '隔日式': 隔日式, '位置預設名': 位置預設名, '動作表': 動作表, '敘述式們': 敘述式們, '問殼們': 問殼們, '上午集': 上午集, '下午集': 下午集, '時刻格式': 時刻格式, '非物件詞': 非物件詞, '結構詞規則們': 結構詞規則們}
     return _快取規則
 
 def 格式時刻(總分: Fraction) -> str:
@@ -125,11 +131,67 @@ def _判流向(動詞: str, 規: Dict[str, Any]) -> str:
         return '終'
     return '事件'
 
-def _清物件名(主段: str) -> str:
-    詞們 = re.findall('[A-Za-z]+', 主段 or '')
-    if not 詞們:
-        return '物件'
-    return 詞們[-1].lower()
+def _記通報(簿: Any, 訊息: str) -> None:
+    未用清單 = getattr(簿, '通報', None)
+    if not isinstance(未用清單, list):
+        未用清單 = []
+        簿.通報 = 未用清單
+    if 訊息 not in 未用清單:
+        未用清單.append(訊息)
+
+def _先處理結構詞(s: str, 狀態: Optional[Dict[str, Any]], 規: Dict[str, Any]) -> Tuple[str, int, List[Dict[str, Any]]]:
+    規則們 = 規.get('結構詞規則們') or []
+    事件們 = (狀態 or {}).get('事件們') or []
+    前主體 = next((e['物件'] for e in reversed(事件們) if e.get('物件')), None)
+    餘 = s
+    前移 = 0
+    已處理: List[Dict[str, Any]] = []
+    while 規則們:
+        命中項 = None
+        命中 = None
+        for 項 in 規則們:
+            m = 項['正則'].match(餘)
+            if m:
+                命中項 = 項
+                命中 = m
+                break
+        if 命中 is None or 命中項 is None:
+            break
+        詞文 = 命中.group(1).strip().lower()
+        已處理.append({'詞': 詞文, '類型': 命中項['類型'], '承接主體': 前主體 if 命中項['承接主體'] else None, '時序': 命中項['時序']})
+        段長 = 命中.end()
+        前移 += 段長
+        餘 = 餘[段長:]
+    return (餘, 前移, 已處理)
+
+def _清物件名(主段: str, 狀態: Optional[Dict[str, Any]]=None, 規: Optional[Dict[str, Any]]=None, 結構紀錄: Optional[List[Dict[str, Any]]]=None) -> str:
+    禁詞 = (規 or {}).get('非物件詞', set())
+    詞們 = [w.lower() for w in re.findall('[A-Za-z]+', 主段 or '') if w.lower() not in 禁詞]
+    if 詞們:
+        return 詞們[-1]
+    for 錄 in reversed(結構紀錄 or []):
+        if 錄.get('承接主體') and str(錄['承接主體']).lower() not in 禁詞:
+            return str(錄['承接主體'])
+    事件們 = (狀態 or {}).get('事件們') or []
+    if 事件們 and 事件們[-1].get('物件'):
+        return 事件們[-1]['物件']
+    return '物件'
+
+def _核查物件名並通報(簿: Any, 物件名: str, 狀態: Optional[Dict[str, Any]], 規: Dict[str, Any]) -> str:
+    禁詞 = 規.get('非物件詞', set())
+    名 = (物件名 or '').strip()
+    if 名.lower() in 禁詞:
+        事件們 = (狀態 or {}).get('事件們') or []
+        承接 = next((e['物件'] for e in reversed(事件們) if e.get('物件') and e['物件'].lower() not in 禁詞), '物件')
+        _記通報(簿, f'【結構詞誤入物件名】時間區間：後端偵測到結構詞「{名}」，已攔截並改用「{承接}」')
+        return 承接
+    return 名 or '物件'
+
+def _核查簿物結構詞(簿: Any, 規: Dict[str, Any]) -> None:
+    禁詞 = 規.get('非物件詞', set())
+    for 詞, 號 in list(getattr(簿, '物', {}).items()):
+        if str(詞).strip().lower() in 禁詞:
+            _記通報(簿, f'【結構詞殘留通報】時間區間：事實表 簿.物 偵測到結構詞「{詞}」（{號}），應由前端結構詞規則先行吃掉')
 
 def _通報未用數格(讀者: Any, 簿: Any, 允許角色: set, 收編格: set, 模組名: str) -> None:
     未用清單 = getattr(簿, '通報', None)
@@ -222,7 +284,7 @@ def _初始化狀態(簿: Any, 讀者: Any, 規: Dict[str, Any], 原文: str) ->
     時分號 = 簿.物號('時刻分')
     簿.物註[時分號] = '可分'
     位置名 = 規['位置預設名'] or '位置'
-    狀態 = {'數號': 數號, '鐘號': 鐘號, '時分號': 時分號, '位置名': 位置名, '站號': None, '六十': _常數格(簿, Fraction(60)), '十二': _常數格(簿, Fraction(12)), '起格': None, '起檢': None, '終格': None, '終檢': None, '隔日': bool(規['隔日式'] and 規['隔日式'].search(原文)), '收編格': set(), '時長分格': None, '時長分值': None, '事件們': [], '移動事件們': [], '已寫因果推移': False, '輸出格式': '數'}
+    狀態 = {'數號': 數號, '鐘號': 鐘號, '時分號': 時分號, '位置名': 位置名, '站號': None, '六十': _常數格(簿, Fraction(60)), '十二': _常數格(簿, Fraction(12)), '起格': None, '起檢': None, '終格': None, '終檢': None, '隔日': bool(規['隔日式'] and 規['隔日式'].search(原文)), '收編格': set(), '時長分格': None, '時長分值': None, '事件們': [], '移動事件們': [], '結構連結': [], '已寫因果推移': False, '輸出格式': '數'}
     讀者.時間事件 = 狀態['事件們']
     return 狀態
 
@@ -232,6 +294,7 @@ def _記物件移動(簿: Any, 讀者: Any, 狀態: Dict[str, Any], 物件名: s
     if 狀態['站號'] is None:
         狀態['站號'] = 簿.人號(狀態['位置名'])
     站號 = 狀態['站號']
+    物件名 = _核查物件名並通報(簿, 物件名, 狀態, _載入規則())
     物號 = 簿.物號(物件名)
     編 = f'S0.{len(簿.事實) + 1}'
     if 流向 == '入':
@@ -308,16 +371,21 @@ def _掛時長經過(簿: Any, 讀者: Any, 狀態: Dict[str, Any], 時長格: s
     狀態['已寫因果推移'] = True
 
 def 時間區間句(讀者: Any, i: int, s: str) -> Optional[str]:
+    if 'midnight' in (getattr(讀者, '原文', '') or '').lower():
+        return '時間區間句：午夜後時刻不搶答'
+    '\n    主線 `_句讀者們()` 獨立補漏插槽（物件移動與時間事件句）：直接讀寫主線 `讀者.簿`。\n    回傳 `None` 表示成功讀入；回傳非空字串表示不歸或守門拒答（主線自動還原快照）。\n    '
     規 = _載入規則()
     if not s or not isinstance(s, str):
         return '時間區間句：空句'
     原文 = getattr(讀者, '原文', '') or s
     if 規['模糊式'] and 規['模糊式'].search(原文):
         return '時間區間句：含模糊量詞'
+    前狀態 = getattr(讀者, '時間區間', None)
+    s_淨, 前移, 結構紀錄 = _先處理結構詞(s, 前狀態, 規)
     命中型 = ''
     命中 = None
     for 型, 式 in 規['敘述式們']:
-        m = 式.match(s)
+        m = 式.match(s_淨)
         if m:
             命中型 = 型
             命中 = m
@@ -328,14 +396,16 @@ def 時間區間句(讀者: Any, i: int, s: str) -> Optional[str]:
     狀態 = getattr(讀者, '時間區間', None)
     if 狀態 is None:
         狀態 = _初始化狀態(簿, 讀者, 規, 原文)
+    if 結構紀錄:
+        狀態.setdefault('結構連結', []).extend(結構紀錄)
     if 命中型 == '單句雙時':
         if len(狀態['事件們']) > 0:
             return '時間區間句：重複起訖時刻'
-        物件名 = _清物件名(命中.group(1))
+        物件名 = _清物件名(命中.group(1), 狀態, 規, 結構紀錄)
         動1 = 命中.group(2)
         動2 = 命中.group(6) or 命中.group(7) or ''
-        起果 = _編時刻總分(簿, 讀者, i, 命中.group(3), 命中.start(3), 命中.group(4), 命中.start(4), 命中.group(5), 規, 狀態['數號'], 狀態['六十'], 狀態['十二'], 狀態['收編格'])
-        終果 = _編時刻總分(簿, 讀者, i, 命中.group(8), 命中.start(8), 命中.group(9), 命中.start(9), 命中.group(10), 規, 狀態['數號'], 狀態['六十'], 狀態['十二'], 狀態['收編格'])
+        起果 = _編時刻總分(簿, 讀者, i, 命中.group(3), 命中.start(3) + 前移, 命中.group(4), 命中.start(4) + 前移, 命中.group(5), 規, 狀態['數號'], 狀態['六十'], 狀態['十二'], 狀態['收編格'])
+        終果 = _編時刻總分(簿, 讀者, i, 命中.group(8), 命中.start(8) + 前移, 命中.group(9), 命中.start(9) + 前移, 命中.group(10), 規, 狀態['數號'], 狀態['六十'], 狀態['十二'], 狀態['收編格'])
         if 起果 is None or 終果 is None:
             return '時間區間句：時刻數值無效'
         _記時間事件(簿, 讀者, 狀態, 物件名, 動1, _判流向(動1, 規), 起果[0], 起果[1])
@@ -345,13 +415,13 @@ def 時間區間句(讀者: Any, i: int, s: str) -> Optional[str]:
     if 命中型 == '起時加時長':
         if len(狀態['事件們']) > 0:
             return '時間區間句：重複起點時刻'
-        物件名 = _清物件名(命中.group(1))
+        物件名 = _清物件名(命中.group(1), 狀態, 規, 結構紀錄)
         動1 = 命中.group(2)
-        起果 = _編時刻總分(簿, 讀者, i, 命中.group(3), 命中.start(3), 命中.group(4), 命中.start(4), 命中.group(5), 規, 狀態['數號'], 狀態['六十'], 狀態['十二'], 狀態['收編格'])
+        起果 = _編時刻總分(簿, 讀者, i, 命中.group(3), 命中.start(3) + 前移, 命中.group(4), 命中.start(4) + 前移, 命中.group(5), 規, 狀態['數號'], 狀態['六十'], 狀態['十二'], 狀態['收編格'])
         時文 = 命中.group(6)
         分文 = 命中.group(7) if 命中.group(7) is not None else 命中.group(8)
-        分位 = 命中.start(7) if 命中.group(7) is not None else 命中.start(8)
-        長果 = _編時長總分(簿, 讀者, i, 時文, 命中.start(6), 分文, 分位, 狀態['數號'], 狀態['六十'], 狀態['收編格'])
+        分位 = 命中.start(7) + 前移 if 命中.group(7) is not None else 命中.start(8) + 前移
+        長果 = _編時長總分(簿, 讀者, i, 時文, 命中.start(6) + 前移, 分文, 分位, 狀態['數號'], 狀態['六十'], 狀態['收編格'])
         if 起果 is None or 長果 is None:
             return '時間區間句：時刻或時長數值無效'
         _記時間事件(簿, 讀者, 狀態, 物件名, 動1, _判流向(動1, 規), 起果[0], 起果[1])
@@ -361,9 +431,9 @@ def 時間區間句(讀者: Any, i: int, s: str) -> Optional[str]:
     if 命中型 == '單時事件句':
         if len(狀態['事件們']) >= 2:
             return '時間區間句：超過兩筆時間事件'
-        物件名 = _清物件名(命中.group(1))
+        物件名 = _清物件名(命中.group(1), 狀態, 規, 結構紀錄)
         動詞 = 命中.group(2)
-        果 = _編時刻總分(簿, 讀者, i, 命中.group(3), 命中.start(3), 命中.group(4), 命中.start(4), 命中.group(5), 規, 狀態['數號'], 狀態['六十'], 狀態['十二'], 狀態['收編格'])
+        果 = _編時刻總分(簿, 讀者, i, 命中.group(3), 命中.start(3) + 前移, 命中.group(4), 命中.start(4) + 前移, 命中.group(5), 規, 狀態['數號'], 狀態['六十'], 狀態['十二'], 狀態['收編格'])
         if 果 is None:
             return '時間區間句：時刻數值無效'
         _記時間事件(簿, 讀者, 狀態, 物件名, 動詞, _判流向(動詞, 規), 果[0], 果[1])
@@ -374,8 +444,8 @@ def 時間區間句(讀者: Any, i: int, s: str) -> Optional[str]:
             return '時間區間句：時長續句缺少唯一起點事件'
         時文 = 命中.group(1)
         分文 = 命中.group(2) if 命中.group(2) is not None else 命中.group(3)
-        分位 = 命中.start(2) if 命中.group(2) is not None else 命中.start(3)
-        長果 = _編時長總分(簿, 讀者, i, 時文, 命中.start(1), 分文, 分位, 狀態['數號'], 狀態['六十'], 狀態['收編格'])
+        分位 = 命中.start(2) + 前移 if 命中.group(2) is not None else 命中.start(3) + 前移
+        長果 = _編時長總分(簿, 讀者, i, 時文, 命中.start(1) + 前移, 分文, 分位, 狀態['數號'], 狀態['六十'], 狀態['收編格'])
         if 長果 is None:
             return '時間區間句：時長數值無效'
         _掛時長經過(簿, 讀者, 狀態, 長果[0], 長果[1])
@@ -438,6 +508,7 @@ def 時間區間問(讀者: Any, 問句: str) -> Optional[str]:
     if 問型 == '問分鐘':
         狀態['輸出格式'] = '數'
         簿.問 = 差分鐘
+        _核查簿物結構詞(簿, 規)
         return None
     if 問型 == '問小時':
         狀態['輸出格式'] = '數'
@@ -445,9 +516,11 @@ def 時間區間問(讀者: Any, 問句: str) -> Optional[str]:
         編2 = f'S0.{len(簿.事實) + 1}'
         簿.事實.append(('比較', 編2, 讀者.t, 差分鐘, 答小時, 狀態['數號'], '倍', 狀態['六十']))
         簿.問 = 答小時
+        _核查簿物結構詞(簿, 規)
         return None
     if 問型 == '問時刻':
         狀態['輸出格式'] = '時刻'
         簿.問 = 狀態['終格']
+        _核查簿物結構詞(簿, 規)
         return None
     return '時間區間問：未支援問型'

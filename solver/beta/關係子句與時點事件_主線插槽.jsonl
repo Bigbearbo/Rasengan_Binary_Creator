@@ -1,0 +1,31 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"people": "person", "children": "child", "dollars": "money", "dollar": "money", "money": "money", "apples": "apple", "flowers": "flower", "marbles": "marble", "pens": "pen", "stickers": "sticker", "cards": "card", "books": "book", "cookies": "cookie", "stamps": "stamp", "candies": "candy", "liters": "liter", "liter": "liter"}}
+{"組別": "代詞表", "表": ["he", "she", "it", "they", "him", "her"]}
+{"組別": "倍數表", "對照": {"twice": 2, "double": 2, "two times": 2, "three times": 3, "triple": 3, "four times": 4, "2 times": 2, "3 times": 3, "4 times": 4}}
+{"組別": "誰句型", "型": "誰有減", "正則": "(?i)^([A-Z][a-z]+)\\s*,\\s*who\\s+(?:bought|picked|had|earned|collected|baked)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s*,\\s*(?:gave|lost|spent|sold|ate)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+(?:to|on|for)\\s+[^.!?]+)?\\.?$"}
+{"組別": "誰句型", "型": "誰起", "正則": "(?i)^([A-Z][a-z]+)\\s*,\\s*who\\s+(?:bought|picked|had|earned|collected|baked)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "誰句型", "型": "無主減", "正則": "(?i)^(?:gave|lost|spent|sold|ate)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+(?:to|on|for)\\s+[^.!?]+)?\\.?$"}
+{"組別": "誰句型", "型": "誰買替", "正則": "(?i)^([A-Z][a-z]+)\\s*,\\s*who\\s+(?:had|earned)\\s+(\\d+(?:\\.\\d+)?)\\s+(dollars?)\\s*,\\s*bought\\s+(?:a|an)\\s+[a-z]+\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(dollars?)\\s+instead\\s+of\\s+[^.!?]+\\.?$"}
+{"組別": "誰句型", "型": "買替", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+bought\\s+(?:a|an)\\s+[a-z]+\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(dollars?)\\s+instead\\s+of\\s+[^.!?]+\\.?$"}
+{"組別": "誰句型", "型": "人初有", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+(?:at\\s+first|before))?\\.?$"}
+{"組別": "誰句型", "型": "給誰失", "正則": "(?i)^([A-Z][a-z]+)\\s+gave\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)\\s*,\\s*who\\s+then\\s+(?:lost|gave\\s+away|ate|spent)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "誰句型", "型": "遇誰給", "正則": "(?i)^([A-Z][a-z]+)\\s+met\\s+([A-Z][a-z]+)\\s*,\\s*who\\s+gave\\s+(?:him|her)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "誰句型", "型": "給誰原", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+gave\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)\\s*,\\s*who\\s+(?:already\\s+)?(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "誰句型", "型": "倍誰有", "正則": "(?i)^([A-Z][a-z]+)\\s+has\\s+(twice|double|triple|(?:two|three|four|\\d+)\\s+times)\\s+as\\s+many\\s+([a-z]+)\\s+as\\s+([A-Z][a-z]+)\\s*,\\s*who\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "時句型", "型": "齡差起", "正則": "(?i)^when\\s+([A-Z][a-z]+)\\s+was\\s+(\\d+)\\s*,\\s*(?:his|her)\\s+([a-z]+)\\s+was\\s+(\\d+)\\.?$"}
+{"組別": "時句型", "型": "人昔齡", "正則": "(?i)^([A-Z][a-z]+)\\s+was\\s+(\\d+)\\.?$"}
+{"組別": "時句型", "型": "親昔齡", "正則": "(?i)^(?:his|her)\\s+([a-z]+)\\s+was\\s+(\\d+)\\.?$"}
+{"組別": "時句型", "型": "齡現今", "正則": "(?i)^([A-Z][a-z]+)\\s+is\\s+(\\d+)\\s+now\\.?$"}
+{"組別": "時句型", "型": "給後同", "正則": "(?i)^after\\s+([A-Z][a-z]+)\\s+gives\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)\\s*,\\s*they\\s+will\\s+have\\s+the\\s+same\\s+number\\s+of\\s+([a-z]+)\\.?$"}
+{"組別": "時句型", "型": "人給人", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:gives|gave)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "時句型", "型": "將同數", "正則": "(?i)^they\\s+will\\s+have\\s+the\\s+same\\s+number\\s+of\\s+([a-z]+)\\.?$"}
+{"組別": "時句型", "型": "一給現", "正則": "(?i)^once\\s+([A-Z][a-z]+)\\s+gives\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)\\s*,\\s*([A-Z][a-z]+)\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "時句型", "型": "得後給半", "正則": "(?i)^as\\s+soon\\s+as\\s+([A-Z][a-z]+)\\s+(?:wins|gets|finds|buys)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s*,\\s*(?:he|she)\\s+gives\\s+half\\s+of\\s+(?:his|her)\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "時句型", "型": "人得", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:wins|gets|finds|buys|won|got|found|bought)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "時句型", "型": "人給半", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:gives|gave)\\s+half\\s+of\\s+(?:his|her)\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "問殼", "型": "問人現", "正則": "(?i)^how\\s+(?:many|much)\\s+([a-z]+)\\s+does\\s+([A-Z][a-z]+|he|she)\\s+have(?:\\s+(?:now|left))?\\?$"}
+{"組別": "問殼", "型": "問人給", "正則": "(?i)^how\\s+(?:many|much)\\s+([a-z]+)\\s+did\\s+([A-Z][a-z]+)\\s+give\\s+([A-Z][a-z]+)\\?$"}
+{"組別": "問殼", "型": "問人前", "正則": "(?i)^how\\s+(?:many|much)\\s+([a-z]+)\\s+did\\s+([A-Z][a-z]+|he|she)\\s+have\\s+(?:before|at\\s+first)\\?$"}
+{"組別": "問殼", "型": "問親齡", "正則": "(?i)^how\\s+old\\s+is\\s+(?:his|her)\\s+([a-z]+)\\s+now\\?$"}
+{"組別": "問殼", "型": "問單句用餘", "正則": "(?i)^after\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+of\\s+[a-z]+)?\\s+(?:were|was)\\s+(?:used|drained|removed|poured\\s+out)\\s+from\\s+(?:a|an|the)\\s+[a-z]+\\s+that\\s+(?:holds|held|contains|has)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s*,\\s*how\\s+many\\s+([a-z]+)(?:\\s+of\\s+[a-z]+)?\\s+are\\s+left(?:\\s+in\\s+the\\s+[a-z]+)?\\?$"}

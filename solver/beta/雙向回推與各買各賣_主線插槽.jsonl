@@ -1,0 +1,16 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["sses", 2, ""], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"stickers": "sticker", "cards": "card", "pens": "pen", "pencils": "pencil", "apples": "apple", "pears": "pear", "books": "book", "shells": "shell", "marbles": "marble", "dollars": "money", "dollar": "money", "money": "money"}}
+{"組別": "代詞表", "表": ["he", "she", "it", "they", "him", "her"]}
+{"組別": "數詞表", "對照": {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}}
+{"組別": "切分切", "正則": "(?i)\\s*,\\s*and\\s+|\\s+and\\s+|\\s*,\\s*"}
+{"組別": "回各句", "型": "事出", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:gives|gave|sells|sold|loses|lost|spends|spent)\\s+(\\d+(?:\\.\\d+)?)(?:\\s+([a-z]+))?(?:\\s+to\\s+[A-Z][a-z]+)?\\.?$"}
+{"組別": "回各句", "型": "事進", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:receives|received|buys|bought|gets|got|finds|found|wins|won)\\s+(\\d+(?:\\.\\d+)?)(?:\\s+(?:([a-z]+)\\s+)?back|\\s+([a-z]+))?(?:\\s+from\\s+[A-Z][a-z]+)?\\.?$"}
+{"組別": "回各句", "型": "人持有", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+(?:now|before|at\\s+first))?\\.?$"}
+{"組別": "回各句", "型": "單品價", "正則": "(?i)^(?:a|an)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+costs?\\s+(\\d+(?:\\.\\d+)?)\\s+dollars?\\.?$"}
+{"組別": "回各句", "型": "各買賣", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(buys|bought|sells|sold)\\s+(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\s+of\\s+each\\.?$"}
+{"組別": "回各句", "型": "取半", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:took|takes)\\s+half\\s+of\\s+([A-Z][a-z]+)'s\\s+([a-z]+)\\.?$"}
+{"組別": "回各句", "型": "性補充", "正則": "(?i)^[A-Z][a-z]+\\s+is\\s+(?:a|an)\\s+(?:boy|girl|man|woman)\\.?$"}
+{"組別": "問殼", "型": "問事件前", "正則": "(?i)^how\\s+(?:many|much)\\s+([a-z]+)\\s+did\\s+([A-Z][a-z]+|he|she)\\s+have\\s+(?:before\\s+either\\s+event\\s+happened|at\\s+first|before)\\?$"}
+{"組別": "問殼", "型": "問花費", "正則": "(?i)^how\\s+much(?:\\s+money)?\\s+does\\s+([A-Z][a-z]+|he|she)\\s+spend\\?$"}
+{"組別": "問殼", "型": "問人現", "正則": "(?i)^how\\s+(?:many|much)\\s+([a-z]+)\\s+does\\s+([A-Z][a-z]+|he|she)\\s+have(?:\\s+(?:now|left))?\\?$"}

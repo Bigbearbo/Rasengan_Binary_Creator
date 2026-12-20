@@ -1,0 +1,41 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:about|around|roughly|approximately|nearly|almost|several|few)\\b"}
+{"組別": "不規則複數", "對照": {"boxes": "box", "cookies": "cookie", "candies": "candy", "berries": "berry", "cherries": "cherry", "pencils": "pencil", "notebooks": "notebook", "erasers": "eraser", "toy cars": "toy car", "glasses": "glass", "dishes": "dish"}}
+{"組別": "詞數對照", "對照": {"a": "1", "an": "1", "the": "1", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "half a dozen": "6", "a dozen": "12"}}
+{"組別": "男代詞", "表": ["he", "him"]}
+{"組別": "女代詞", "表": ["she", "her"]}
+{"組別": "男名", "表": ["tom", "ben", "sam", "leo", "max", "dan", "nick", "jack", "lucas", "carl", "tim", "eli", "bob", "jim", "joe", "mike", "alex", "david", "john", "paul", "mark", "luke", "adam", "eric", "owen", "noah", "liam", "ryan", "his brother", "her brother"]}
+{"組別": "女名", "表": ["sara", "mia", "ann", "anna", "lily", "amy", "lucy", "emma", "eva", "olga", "dina", "kim", "uma", "kate", "jane", "mary", "lisa", "rose", "nina", "zoe", "ella", "maya", "chloe", "grace", "his sister", "her sister"]}
+{"組別": "單代詞", "表": ["he", "she", "him", "her"]}
+{"組別": "複代詞", "表": ["they"]}
+{"組別": "付詞", "表": ["pay", "paid"]}
+{"組別": "買動詞", "表": ["buy", "buys", "bought"]}
+{"組別": "模糊量字", "表": ["some"]}
+{"組別": "容器量詞", "表": ["box", "boxes", "pack", "packs", "bag", "bags", "carton", "cartons", "case", "cases", "jar", "jars", "bottle", "bottles", "bunch", "bunches"]}
+{"組別": "切句式", "型": "並價切", "正則": "(?i)(?:,\\s*(?:and\\s+)?|\\s+and\\s+)"}
+{"組別": "切句式", "型": "並買切", "正則": "(?i)\\s+and\\s+"}
+{"組別": "單價子式", "正則": "(?i)^(?:(?:a|an)\\s+)?([a-z]+(?:\\s+[a-z]+)?)\\s+costs?\\s+(\\d+)\\s+dollars?(?:\\s+each)?\\.?$"}
+{"組別": "主句", "型": "帶錢", "正則": "^([A-Z][a-z]+|He|She)\\s+(?:has|had)\\s+(\\d+)\\s+dollars?\\.?$"}
+{"組別": "主句", "型": "原有物", "正則": "^([A-Z][a-z]+|He|She)\\s+(?:has|had)\\s+(\\d+)\\s+([a-z]+(?:\\s+[a-z]+)?)\\.?$"}
+{"組別": "主句", "型": "想買但買", "正則": "(?i)^(?:Then\\s+)?([A-Z][a-z]+|He|She)\\s+wants\\s+to\\s+buy\\s+.+?\\s+but\\s+(?:buys|bought)\\s+(.+?)\\.?$"}
+{"組別": "主句", "型": "想買", "正則": "(?i)^(?:Then\\s+)?([A-Z][a-z]+|He|She)\\s+wants\\s+to\\s+buy\\s+(.+?)\\.?$"}
+{"組別": "主句", "型": "買且找零", "正則": "(?i)^(?:Then\\s+)?([A-Z][a-z]+|He|She)\\s+(?:buys|bought)\\s+(.+?)(?:\\.\\s*(?:[A-Z][a-z]+|He|She)|\\s+and)\\s+(?:gets|got)\\s+(\\d+)\\s+dollars?\\s+change\\.?$"}
+{"組別": "主句", "型": "被動買", "正則": "(?i)^(?:Then\\s+)?(.+?)\\s+(?:is|are|was|were)\\s+bought\\s+by\\s+([A-Z][a-z]+|him|her)\\.?$"}
+{"組別": "主句", "型": "買句", "正則": "(?i)^(?:Then\\s+)?((?:His|Her)\\s+[a-z]+|[A-Z][a-z]+|He|She)\\s+(?:buys|bought)\\s+(.+?)(?:\\s+for\\s+(?:his|her)\\s+[a-z]+)?\\.?$"}
+{"組別": "主句", "型": "退貨", "正則": "(?i)^(?:Then\\s+)?([A-Z][a-z]+|He|She)\\s+(?:returns|returned)\\s+(.+?)\\.?$"}
+{"組別": "主句", "型": "轉送", "正則": "(?i)^([A-Z][a-z]+|He|She)\\s+(?:gives|gave)\\s+(?:(\\d+|a|an|one|two|three)\\s+([a-z]+)\\s+to\\s+(?:[A-Z][a-z]+|him|her)|(?:him|her|[A-Z][a-z]+)\\s+(\\d+|a|an|one|two|three)\\s+([a-z]+))\\.?$"}
+{"組別": "主句", "型": "付鈔", "正則": "(?i)^(?:Then\\s+)?([A-Z][a-z]+|He|She)\\s+(?:pays|paid)\\s+with\\s+(?:a|an)\\s+(\\d+)\\s+dollar\\s+bill\\.?$"}
+{"組別": "主句", "型": "找零", "正則": "(?i)^(?:Then\\s+)?([A-Z][a-z]+|He|She)\\s+(?:gets|got)\\s+(\\d+)\\s+dollars?\\s+change\\.?$"}
+{"組別": "項式", "型": "兩者", "正則": "(?i)^both$"}
+{"組別": "項式", "型": "各幾", "正則": "(?i)^(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\s+of\\s+each$"}
+{"組別": "項式", "型": "半之", "正則": "(?i)^half\\s+of\\s+the\\s+([a-z]+(?:\\s+[a-z]+)?)$"}
+{"組別": "項式", "型": "半打", "正則": "(?i)^(half\\s+a\\s+dozen|a\\s+dozen)\\s+([a-z]+(?:\\s+[a-z]+)?)$"}
+{"組別": "項式", "型": "容器裝", "正則": "(?i)^(\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\\s+([a-z]+)\\s+of\\s+([a-z]+(?:\\s+[a-z]+)?)$"}
+{"組別": "項式", "型": "量物", "正則": "(?i)^(\\d+|some|a|an|the|one|two|three|four|five|six|seven|eight|nine|ten)(?:\\s+more)?\\s+([a-z]+(?:\\s+[a-z]+)?)$"}
+{"組別": "問殼", "型": "問單品花費", "正則": "(?i)^How\\s+much(?:\\s+money)?\\s+(?:do|does|did)\\s+(.+?)\\s+spend\\s+on\\s+([a-z]+(?:\\s+[a-z]+)?)\\??$"}
+{"組別": "問殼", "型": "問找零", "正則": "(?i)^How\\s+much\\s+change\\s+(?:do|does|did)\\s+(.+?)\\s+get\\??$"}
+{"組別": "問殼", "型": "問餘錢", "正則": "(?i)^How\\s+much\\s+money\\s+(?:do|does|did)\\s+(.+?)\\s+have\\s+left\\??$"}
+{"組別": "問殼", "型": "問花費", "正則": "(?i)^How\\s+much(?:\\s+money)?\\s+(?:do|does|did)\\s+(.+?)\\s+(spend|pay)(?:\\s+(?:altogether|in\\s+total))?\\??$"}
+{"組別": "問殼", "型": "問單價", "正則": "(?i)^How\\s+much\\s+does\\s+(?:a|an)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+cost\\??$"}
+{"組別": "問殼", "型": "問價差", "正則": "(?i)^How\\s+much\\s+more\\s+does\\s+(?:a|an)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+cost\\s+than\\s+(?:a|an)\\s+([a-z]+(?:\\s+[a-z]+)?)\\??$"}
+{"組別": "問殼", "型": "問假設價", "正則": "(?i)^How\\s+much\\s+would\\s+(.+?)\\s+cost\\??$"}
+{"組別": "問殼", "型": "問有幾物", "正則": "(?i)^How\\s+many\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:do|does|did)\\s+(.+?)\\s+(have|buy)\\??$"}

@@ -1,0 +1,7 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["sses", 2, ""], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"bottles": "bottle", "jugs": "jug", "buckets": "bucket", "glasses": "glass", "cups": "cup", "jars": "jar", "tanks": "tank", "pitchers": "pitcher", "containers": "container", "boxes": "box"}}
+{"組別": "容積表", "對照": {"l": 1000, "liter": 1000, "liters": 1000, "litre": 1000, "litres": 1000, "ml": 1, "milliliter": 1, "milliliters": 1, "millilitre": 1, "millilitres": 1}}
+{"組別": "容換句", "型": "容器量句", "正則": "(?i)^(?:a|an|the|another|one|first|second)\\s+([a-z]+)\\s+(?:holds|contains|has)\\s+(\\d+(?:\\.\\d+)?)\\s*(l|liters?|litres?|ml|milliliters?|millilitres?)\\.?$"}
+{"組別": "問殼", "型": "問兩容合量", "正則": "(?i)^how\\s+many\\s+(l|liters?|litres?|ml|milliliters?|millilitres?)\\s+do\\s+the\\s+(?:two|2|both)\\s+([a-z]+)\\s+(?:hold|contain|have)\\s+(?:in\\s+all|together|altogether|in\\s+total)\\?$"}
+{"組別": "問殼", "型": "問單容換算", "正則": "(?i)^how\\s+many\\s+(l|liters?|litres?|ml|milliliters?|millilitres?)\\s+does\\s+the\\s+([a-z]+)\\s+(?:hold|contain|have)\\?$"}

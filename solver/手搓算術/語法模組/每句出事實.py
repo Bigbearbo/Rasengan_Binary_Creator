@@ -1002,7 +1002,7 @@ _持 = re.compile('^(?:(?:Now|Then|Later|Finally|In the end|At the end|At first|
 _持尾禁 = re.compile('\\b(?:altogether|together|combined|in total|in all)\\s*[.!]?$')
 _合持 = re.compile('^(?P<t>(?:Together|Combined|Between them),?\\s+)?(?P<a>[A-Z][a-z]+)\\s+and\\s+(?P<b>[A-Z][a-z]+|(?:his|her) [a-z]+)\\s+(?:have|had|own|owned|collected|together have)\\s+(?P<n>\\d+(?:\\.\\d+)?)\\s+(?P<o>(?:[a-z-]+\\s+){0,2}?[a-z]+?)(?P<w>\\s+(?:altogether|in total|in all|combined|together))?\\s*[.!]?$')
 _齡 = re.compile('^(?P<s>' + _主片 + ')\\s+is\\s+(?P<n>\\d+)\\s+years?\\s+old\\s*[.!]?$')
-_那有 = re.compile('^There\\s+(?:are|were|is|was)\\s+(?P<n>\\d+(?:\\.\\d+)?)\\s+(?P<o>(?:[a-z-]+\\s+){0,2}?[a-z]+?)\\s+(?:in|at|on|inside)\\s+(?:the|a|an|his|her|their)\\s+(?P<s>[a-z]+)\\s*[.!]?$')
+_那有 = re.compile('^There\\s+(?:are|were|is|was)\\s+(?P<n>\\d+(?:\\.\\d+)?)\\s+(?P<o>(?:[a-z-]+\\s+){0,2}?[a-z]+?)\\s+(?:in|at|on|inside)\\s+(?:the|a|an|his|her|their)\\s+(?:(?P<飾>[a-z]+)\\s+)?(?P<s>(?!now\\b)[a-z]+)(?P<末>\\s+now)?\\s*[.!]?$')
 _移 = re.compile('^(?:Then\\s+|Later\\s+|Next\\s+|After that,\\s+)?(?P<s>' + _主片 + ')\\s+(?:then\\s+|later\\s+|also\\s+|now\\s+|finally\\s+)?(?P<v>[a-z]+(?: (?:away|up|out|back))?)\\s+(?:back\\s+)?(?:(?P<io>[A-Z][a-z]+|him|her|them|(?:his|her|their) (?!more\\b|own\\b|extra\\b)[a-z]+)\\s+)?(?:another\\s+)?(?P<n>\\$?' + _量數 + ')\\s+(?:more\\s+|of (?:his|her|their|the|them)\\s+)?(?P<o>(?:[a-z-]+\\s+){0,2}?[a-z]+?)?(?:\\s+(?P<p>to|from)\\s+(?P<y>[A-Z][a-z]+|him|her|them|(?:his|her|their|the) [a-z]+))?(?:\\s+(?:today|yesterday|later|again|herself|himself|themselves|(?:in|on|at|during) (?:the )?(?:morning|afternoon|evening|night|[A-Z][a-z]+day)|(?:on|this|last|that) [A-Z]?[a-z]+))?(?:\\s+(?:to|in order to) (?:make|build|bake|decorate|fill|feed|plant|share|give away) [a-z ]+?)?\\s*[.!]?$')
 _比主 = '(?:[Tt]he (?:first|second|third|other) [a-z]+|[A-Z][a-z]+(?: [A-Z][a-z]+)?|[Hh]e|[Ss]he|(?:[Hh]is|[Hh]er|[Tt]he) [a-z]+(?: [A-Z][a-z]+)?)'
 _比方 = '(?:the (?:first|second|third|other) [a-z]+|[A-Z][a-z]+(?: [A-Z][a-z]+)?|him|her|he|she|(?:his|her|the) [a-z]+(?: [A-Z][a-z]+)?)'
@@ -2101,7 +2101,13 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
         return None
     m = _那有.match(s)
     if m and len(數) == 1:
-        讀.量(句, 數[0], m['s'], 讀.物名(m['o']), '持有')
+        物 = 讀.物名(re.sub('(?<=[a-z]) [a-z]+ing$', '', m['o']))
+        if m['飾'] and len({x.lower() for x in re.findall('\\b(?:the|a|an|his|her|their) ([a-z]+) ' + re.escape(m['s']) + '\\b', getattr(讀, '原文', '') or s, re.I)}) > 1:
+            return '【漏讀】同中心詞的地點不只一個（big tank／small tank），帳主取中心詞會混'
+        if m['末'] or (讀.t > 0 and (m['s'], 物) in 讀.見):
+            讀.量(句, 數[0], m['s'], 物, '末量', t=讀.t)
+            return None
+        讀.量(句, 數[0], m['s'], 物, '持有')
         return None
     m = _比是.match(s)
     if m and len(數) == 2:
@@ -3003,7 +3009,7 @@ def _問(讀: _讀者, s: str) -> str | None:
             n = re.search('\\b(two|three|\\d+)\\b', m['g'])
             if n and len(們) != {'two': 2, 'three': 3}.get(n.group(1), int(n.group(1)) if n.group(1).isdigit() else 0):
                 return '【關係讀錯】問的人數跟題身有帳的人數對不上'
-        格們 = [_帳格(讀, p, 物) for p in 們]
+        格們 = [_帳格(讀, p, 物) or ([f'{簿.人號(p)}.{簿.物號(o)}' for o in 讀.子帳(p, 物)] if (p, 物) not in 讀.見 else []) for p in 們]
         if len(們) < 2 or not all(格們):
             return '【關係讀錯】問合計的成員題身沒有帳'
         名 = 簿.新量名('g')
@@ -3420,6 +3426,15 @@ def _量材問(讀者, 問句: str) -> str:
 
 def _讀問(讀者, 問句):
     問句 = _量材問(讀者, 問句)
+    if _缺問 and _問缺量(問句):
+        存 = dict(_缺問)
+        _缺問.clear()
+        try:
+            _讀問(讀者, 問句)
+        finally:
+            _缺問.update(存)
+        讀者.簿.問 = _缺問標
+        return None
     快 = _簿快照(讀者)
     因 = _問(讀者, 問句)
     if not 因 and getattr(讀者, '未接', None):
@@ -3567,6 +3582,13 @@ def 讀(q: str):
     if 因 is None:
         讀者.簿.整題讀 = '時刻帳'
         return (讀者.簿, None)
+    import 槽位模擬
+    讀者 = _讀者()
+    因 = 槽位模擬.讀(讀者, 句們)
+    if 因 is None:
+        return (讀者.簿, None)
+    if 因 != '不歸':
+        return (None, 因)
     import 比率平均
     讀者 = _讀者()
     因 = 比率平均.讀(讀者, 句們)
@@ -3594,6 +3616,7 @@ def 讀(q: str):
         if 因:
             return (None, f'{因}：{s[:80]}')
     import 世界事實 as _世
+    _世.末量接帳(讀者)
     _世.懸空接起始(讀者)
     因 = _讀問(讀者, 句們[-1])
     if 因:
@@ -3618,6 +3641,44 @@ def 讀(q: str):
         return (None, 因)
     return (讀者.簿, None)
 _缺哨 = F(104729)
+_缺問: dict = {}
+_缺問標 = '缺問'
+
+def _詞形們(w: str) -> set:
+    w = w.lower()
+    try:
+        import 概念詞
+        return {w} | set(概念詞.詞形(w)) | {x for x in _方向() if w in set(概念詞.詞形(x))}
+    except Exception:
+        return {w}
+
+def _問缺量(問句: str) -> bool:
+    m = re.match('(?i)^how many (?:[a-z-]+ ){0,3}?[a-z]+ (?P<r>.+?)\\s*\\?$', 問句.strip())
+    if not m:
+        return False
+    r, 句 = (m['r'], _缺問['句'])
+    if _缺問['起']:
+        if re.search('\\b' + _起詞, r, re.I) or re.search('\\b' + _句尾起 + '\\s*$', r, re.I):
+            return True
+        mb = re.search('(?i)\\bbefore (?:the|that|this) (?:[a-z]+ )?(?P<n>[a-z]+)$', r)
+        return bool(mb) and re.search('(?i)\\b' + re.escape(mb['n']) + '\\b', _缺問.get('後', '')) is not None
+    句詞 = {w.lower() for w in re.findall('[A-Za-z]+', 句)}
+    向 = {w: v for w, v in (_不及物式() or ('', '', {}))[2].items() if ' ' not in w} | _方向()
+    句動 = {w for w in 句詞 if 向.get(w) in ('得', '失')}
+    詞們 = re.findall('[A-Za-z]+', r)
+    for i, w in enumerate(詞們):
+        if 向.get(w.lower()) in ('得', '失') and _詞形們(w) & set().union(*(_詞形們(x) for x in 句動 or {''})):
+            尾 = ' '.join(詞們[i + 1:]).lower()
+            片 = re.search('\\b(?:in|on|at|during|after|before|by) (?:the )?[a-z]+(?: [a-z]+)?$', 尾)
+            return not 片 or 片.group(0) in ' '.join(re.findall('[a-z]+', 句.lower()))
+    句小, r小 = (' '.join(re.findall('[a-z]+', 句.lower())), ' '.join((w.lower() for w in 詞們)))
+    片語 = [w for w in (_不及物式() or ('', '', {}))[2] if ' ' in w]
+    for p in 片語:
+        mp = re.search('\\b' + re.escape(p) + '\\b', r小)
+        if mp and any((q.split(' ', 1)[1] == p.split(' ', 1)[1] and _詞形們(q.split()[0]) & _詞形們(p.split()[0]) and re.search('\\b' + re.escape(q) + '\\b', 句小) for q in 片語)):
+            片 = re.search('\\b(?:in|on|at|during|after|before|by) (?:the )?[a-z]+(?: [a-z]+)?$', r小[mp.end():].strip())
+            return not 片 or 片.group(0) in 句小
+    return False
 
 def 讀缺量(q: str, 原: str | None=None):
     import 問句讀法
@@ -3625,7 +3686,7 @@ def 讀缺量(q: str, 原: str | None=None):
     句們 = _句們(q)
     if not 不定 or len(句們) < 2 or str(_缺哨) in q:
         return (None, '不歸')
-    樣 = re.compile('(?i)\\b(?:' + '|'.join(map(re.escape, sorted(不定, key=len, reverse=True))) + ')\\s+(?!of\\b|more\\b|other\\b)(?=(?:[a-z-]+\\s+)?[a-z]+s\\b)')
+    樣 = re.compile('(?i)\\b(?:' + '|'.join(map(re.escape, sorted(不定, key=len, reverse=True))) + ')\\s+(?!of\\b|other\\b)(?=(?:[a-z-]+\\s+)?[a-z]+s\\b)')
     改, 次 = ([], 0)
     for s in 句們[:-1]:
         s2, n = 樣.subn(f'{_缺哨} ', s)
@@ -3635,15 +3696,22 @@ def 讀缺量(q: str, 原: str | None=None):
         return (None, '不歸')
     if 原 is not None and sum((len(樣.findall(s)) for s in _句們(原)[:-1])) != 次:
         return (None, '不歸')
-    簿, 因 = 讀(' '.join(改 + 句們[-1:]))
+    缺句 = [i for i, (a, b) in enumerate(zip(改, 句們)) if a != b]
+    if 次 == 1:
+        _缺問.update({'句': 改[缺句[0]], '後': ' '.join(改[缺句[0] + 1:]), '起': 缺句[0] == 0 and (not any((_方向().get(w.lower()) in ('得', '失') for w in re.findall('[A-Za-z]+', 改[0]))))})
+    try:
+        簿, 因 = 讀(' '.join(改 + 句們[-1:]))
+    finally:
+        _缺問.clear()
     if 簿 is None:
         return (None, 因)
+    問缺 = 簿.問 == _缺問標
     if getattr(簿, '候選組們', None):
         return (None, '【不支援】缺量題讀出多組候選')
 
     def _衍生(v):
         return isinstance(v, (F, int)) and F(v) != _缺哨 and (abs(F(v)) >= 10000 or F(v).denominator % 104729 == 0)
-    換, 事們 = (0, [])
+    換, 事們, 缺名們 = (0, [], [])
     for f in 簿.事實:
         新 = list(f)
         for i, v in enumerate(f):
@@ -3655,6 +3723,7 @@ def 讀缺量(q: str, 原: str | None=None):
                 簿.量角色[名] = {'句': -1, '文': '', '角色': '缺量', '由': []}
                 新[i] = 名
                 換 += 1
+                缺名們.append(名)
             elif _衍生(v):
                 return (None, '【不支援】缺量被算進別的數（占位數衍生），讀不準')
         事們.append(tuple(新))
@@ -3663,11 +3732,16 @@ def 讀缺量(q: str, 原: str | None=None):
             簿.量名[n] = None
             簿.量角色[n] = dict(簿.量角色.get(n) or {}, 角色='缺量')
             換 += 1
+            缺名們.append(n)
         elif _衍生(v):
             return (None, '【不支援】缺量被算進別的數（占位數衍生），讀不準')
     if 換 != 次:
         return (None, f'【漏讀】缺量片語 {次} 個，帳上接到 {換} 個')
     簿.事實 = 事們
+    if 問缺:
+        if len(缺名們) != 1:
+            return (None, f'【關係讀錯】問缺量那一格，帳上缺量格不是恰好一個（{len(缺名們)}）')
+        簿.問 = 缺名們[0]
     for n, 角 in 簿.量角色.items():
         if 角.get('角色') == '缺量' and hasattr(簿, '量註'):
             簿.量註[n] = '缺量'

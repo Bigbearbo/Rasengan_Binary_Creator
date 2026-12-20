@@ -727,8 +727,43 @@ def _開量(讀者, 前, 單位, 每=None, 值=None, 項=None):
         _設(讀者, 名, 項)
     else:
         簿.量名[名] = 值
-    _率狀(讀者).append({'名': 名, '單位': 單位, '每': 每, '知': 值 is not None or 項 is not None, '詞': list((項 or {}).get('詞') or []), **(_頭飾(項) if 項 is not None and (not 每) else {})})
+    _率狀(讀者).append({'名': 名, '單位': 單位, '每': 每, '知': 值 is not None or 項 is not None, '詞': list((項 or {}).get('詞') or []), 't': getattr(讀者, 't', None), **(_頭飾(項) if 項 is not None and (not 每) else {})})
     return 名
+
+def _末量句(詞):
+    表 = _並列表().get('末量詞') or {}
+    繫 = set(_並列表().get('繫動詞') or [])
+    隔 = set(表.get('隔') or [])
+    詞 = [str(w).lower() for w in 詞 or []]
+    for i, w in enumerate(詞[:4]):
+        if w in (表.get('動') or []):
+            return True
+        if w in 繫:
+            j = i + 1
+            while j < len(詞) and 詞[j] in 隔:
+                j += 1
+            return j < len(詞) and 詞[j] in (表.get('繫後') or [])
+    return False
+
+def 末量接帳(讀者):
+    簿 = 讀者.簿
+    未 = set(getattr(讀者, '未接', set()) or ())
+    for d in list(_率狀(讀者)):
+        名 = d['名']
+        if 名 not in 未 or not (d.get('散') and d['知']) or d.get('每') or d.get('主') or d.get('向') or (d.get('t') is None):
+            continue
+        if not _末量句(d.get('詞')):
+            continue
+        物號 = 簿.物.get(讀者.物名(d['單位']))
+        if 物號 is None:
+            continue
+        持 = {f[3] for f in 簿.事實 if f[0] == '量' and f[4] == 物號} | {x for f in 簿.事實 if f[0] == '移轉' and f[5] == 物號 for x in (f[3], f[4]) if x not in ('外', '*')}
+        if len(持) != 1:
+            continue
+        簿.事實.append(('量', f'W末.{名}', d['t'], next(iter(持)), 物號, 名))
+        d['散'] = False
+        未.discard(名)
+    讀者.未接 = 未
 
 def _並列表():
     import 問句讀法

@@ -1,0 +1,18 @@
+{"類": "設定", "檔名": "週期累積與容器散裝_主線插槽.jsonl"}
+{"類": "詞數表", "表": {"a": "1", "an": "1", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "dozen": "12", "a dozen": "12"}}
+{"類": "增動詞", "詞": ["saves", "saved", "collects", "collected", "buys", "bought", "earns", "earned", "makes", "made", "adds", "added", "gets", "got", "receives", "received"]}
+{"類": "減動詞", "詞": ["sells", "sold", "lends out", "lent out", "gives away", "gave away", "loses", "lost", "spends", "spent", "uses", "used", "eats", "ate"]}
+{"類": "正則", "鍵": "取數", "式": "\\d+(?:\\.\\d+)?"}
+{"類": "正則", "鍵": "切句", "式": "(?<=[.!?])\\s+"}
+{"類": "正則", "鍵": "起始有物", "式": "^(?:(?:A|An|The)\\s+(?P<e1>[A-Za-z]+)|(?P<p1>[A-Z][a-z]+))\\s+(?:has|had)\\s+(?P<q0>\\d+)\\s+(?P<o1>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "週期率句", "式": "^(?:It|He|She|They|[A-Z][a-z]+)\\s+(?P<v1>saves|saved|collects|collected|buys|bought|earns|earned|makes|made|adds|added|gets|got|receives|received|sells|sold|lends\\s+out|lent\\s+out|gives\\s+away|gave\\s+away|loses|lost|spends|spent|uses|used|eats|ate)\\s+(?P<r1>\\d+)\\s+(?P<o2>[A-Za-z]+)\\s+(?:a|per)\\s+(?P<u1>[A-Za-z]+)\\s+for\\s+(?P<d1>\\d+)\\s+(?P<u2>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "問餘現量", "式": "^How\\s+many\\s+(?P<oa>[A-Za-z]+)\\s+(?:are\\s+left|(?:does|do)\\s+(?:[A-Za-z]+)\\s+have(?:\\s+(?:now|left))?)\\?$"}
+{"類": "正則", "鍵": "容加散句", "式": "^(?P<p1>[A-Z][a-z]+)\\s+(?:has|had|buys|bought)\\s+(?P<c1>\\d+)\\s+(?P<k1>[A-Za-z]+)\\s+of\\s+(?P<o1>[A-Za-z]+)(?:\\s+and\\s+(?P<l1>\\d+)\\s+(?P<o2>[A-Za-z]+))?\\.?$"}
+{"類": "正則", "鍵": "每容容量句", "式": "^Each\\s+(?P<k2>[A-Za-z]+)\\s+(?:holds|has)\\s+(?P<p1>\\d+|a\\s+dozen|dozen)\\s+(?P<o3>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "另散句", "式": "^(?:He|She|[A-Z][a-z]+)\\s+(?:also\\s+)?(?:has|had)\\s+(?P<l2>\\d+)\\s+(?P<o4>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "單品價句", "式": "^(?:A|An)\\s+(?P<o1>[A-Za-z]+)\\s+costs\\s+(?P<p1>\\d+)\\s+dollars?\\.?$"}
+{"類": "正則", "鍵": "持錢句", "式": "^(?P<p1>[A-Z][a-z]+)\\s+has\\s+(?P<m1>\\d+)\\s+dollars?\\.?$"}
+{"類": "正則", "鍵": "買單項句", "式": "^(?:He|She|[A-Z][a-z]+)\\s+buys\\s+(?P<n1>\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\\s+(?:[a-z]+\\s+)?(?P<o1>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "買兩項句", "式": "^(?:He|She|[A-Z][a-z]+)\\s+buys\\s+(?P<n1>\\d+|a|an|one|two|three|four|five)\\s+(?P<o1>[A-Za-z]+)\\s+and\\s+(?P<n2>\\d+|a|an|one|two|three|four|five)\\s+(?P<o2>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "買全或各句", "式": "^(?:He|She|[A-Z][a-z]+)\\s+buys\\s+(?:(?P<k1>both|all\\s+of\\s+them)|(?P<n1>\\d+|one|two|three|four|five)\\s+of\\s+each)\\.?$"}
+{"類": "正則", "鍵": "問剩錢", "式": "^How\\s+much\\s+money\\s+does\\s+(?P<pa>[A-Z][a-z]+)\\s+have\\s+left\\?$"}

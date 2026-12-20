@@ -1,0 +1,15 @@
+{"組別": "不規則複數", "對照": {"children": "child", "men": "man", "women": "woman", "people": "person"}}
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:several|few|about|around|approximately|roughly|nearly|almost|over|close\\s+to|fewer\\s+than|at\\s+least|at\\s+most|more\\s+than|less\\s+than|between|unknown)\\b"}
+{"組別": "同類組", "組們": [["girl", "boy", "student", "child", "kid", "man", "woman", "person"], ["cat", "dog", "cow", "sheep", "pig", "horse", "duck", "chicken", "bird", "goat", "rabbit", "animal"], ["rose", "tulip", "lily", "daisy", "sunflower", "flower"], ["pencil", "pen", "crayon", "marker", "eraser", "stationery"], ["apple", "orange", "pear", "banana", "peach", "grape", "mango", "plum", "fruit"], ["car", "bus", "truck", "bike", "bicycle", "van", "vehicle"], ["shirt", "pant", "hat", "coat", "dress", "jacket", "sock", "shoe", "cloth"]]}
+{"組別": "敘述句", "型": "同容器雙類含模糊", "正則": "(?i)^there\\s+(?:are|were)\\s+(\\d+)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+and\\s+some\\s+([a-z]+(?:\\s+[a-z]+)?)(?:\\s+(?:in|on|at)\\s+(?:a|an|the)\\s+[a-z]+)?\\s*\\.?$"}
+{"組別": "敘述句", "型": "同物兩處", "正則": "(?i)^there\\s+(?:are|were)\\s+(\\d+)\\s+([a-z]+)\\s+(?:in|on|at)\\s+(?:a|an|the)\\s+([a-z]+)\\s+and\\s+(\\d+)\\s+([a-z]+)\\s+(?:in|on|at)\\s+(?:a|an|the)\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "敘述句", "型": "同容器雙類", "正則": "(?i)^there\\s+(?:are|were)\\s+(\\d+)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+and\\s+(\\d+)\\s+([a-z]+(?:\\s+[a-z]+)?)(?:\\s+(?:in|on|at)\\s+(?:a|an|the)\\s+[a-z]+)?\\s*\\.?$"}
+{"組別": "問殼", "型": "問合計", "正則": "(?i)^how\\s+many\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:are|were)\\s+(?:there(?:\\s+(?:in\\s+total|altogether|in\\s+all))?|(?:in|on|at)\\s+(?:a|an|the)\\s+[a-z]+)\\s*\\??$"}
+{"組別": "問殼", "型": "問兩處多差", "正則": "(?i)^how\\s+many\\s+more\\s+([a-z]+)\\s+(?:are|were)\\s+(?:in|on|at)\\s+(?:a|an|the)\\s+([a-z]+)\\s+than\\s+(?:in|on|at)\\s+(?:a|an|the)\\s+([a-z]+)\\s*\\??$"}
+{"組別": "問殼", "型": "問多差", "正則": "(?i)^how\\s+many\\s+more\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+than\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:are|were)\\s+there\\s*\\??$"}
+{"組別": "問殼", "型": "問少差", "正則": "(?i)^how\\s+many\\s+fewer\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+than\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:are|were)\\s+there\\s*\\??$"}
+{"組別": "問殼", "型": "問超出", "正則": "(?i)^by\\s+how\\s+(?:many|much)\\s+(?:do|did)\\s+(?:the\\s+)?([a-z]+(?:\\s+[a-z]+)?)\\s+outnumber\\s+(?:the\\s+)?([a-z]+(?:\\s+[a-z]+)?)\\s*\\??$"}
+{"組別": "問殼", "型": "問幾倍A", "正則": "(?i)^how\\s+many\\s+times\\s+as\\s+many\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+as\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:are|were)\\s+there\\s*\\??$"}
+{"組別": "問殼", "型": "問幾倍B", "正則": "(?i)^the\\s+number\\s+of\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:is|was)\\s+how\\s+many\\s+times\\s+the\\s+number\\s+of\\s+([a-z]+(?:\\s+[a-z]+)?)\\s*\\??$"}
+{"組別": "問殼", "型": "問分數", "正則": "(?i)^what\\s+fraction\\s+of\\s+(?:the\\s+)?([a-z]+(?:\\s+[a-z]+)?)\\s+(?:are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s*\\??$"}
+{"組別": "問殼", "型": "問百分比", "正則": "(?i)^what\\s+percent(?:age)?\\s+of\\s+(?:the\\s+)?([a-z]+(?:\\s+[a-z]+)?)\\s+(?:are|were)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s*\\??$"}

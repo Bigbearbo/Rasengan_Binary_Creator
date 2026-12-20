@@ -1,0 +1,20 @@
+{"類": "設定", "檔名": "跨日時刻與時段運算_主線插槽.jsonl"}
+{"類": "常識_時間換算", "小時分": 60, "全日分": 1440, "半日分": 720, "星期序": {"monday": 1, "tuesday": 2, "wednesday": 3, "thursday": 4, "friday": 5, "saturday": 6, "sunday": 7}}
+{"類": "正則", "鍵": "模糊詞", "式": "(?i)\\b(?:some|several|few|about|around|approximately|roughly|nearly|almost|at\\s+least|at\\s+most|more\\s+than\\s+\\d|less\\s+than\\s+\\d|fewer\\s+than\\s+\\d|unknown)\\b"}
+{"類": "正則", "鍵": "取數", "式": "\\d+(?:\\.\\d+)?"}
+{"類": "正則", "鍵": "切句", "式": "(?<=[.!?])\\s+"}
+{"類": "正則", "鍵": "時刻段句", "式": "(?i)(?:starts?|begins?|leaves?|departs?|takes?\\s+off|opens?)\\s+(?:studying\\s+|working\\s+|running\\s+)?at\\s+(\\d{1,2}):(\\d{2})(?:\\s*(a\\.?m\\.?|p\\.?m\\.?))?\\b.*?\\b(?:ends?|finishes?|arrives?|lands?|closes?)\\s+at\\s+(\\d{1,2}):(\\d{2})(?:\\s*(a\\.?m\\.?|p\\.?m\\.?))?(?:\\s+the\\s+next\\s+day)?\\.?$"}
+{"類": "正則", "鍵": "休息扣除句", "式": "(?i)^there\\s+is\\s+a\\s+(\\d+)\\s*-?\\s*(minute|minutes|hour|hours)\\s+(?:break|pause|intermission|rest)\\b"}
+{"類": "正則", "鍵": "起時持續句", "式": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+(?:starts?|begins?)\\s+at\\s+(\\d{1,2}):(\\d{2})\\s*(a\\.?m\\.?|p\\.?m\\.?)\\s+and\\s+lasts?\\s+(\\d+)\\s+hours?(?:\\s+and\\s+(\\d+)\\s+minutes?)?\\.?$"}
+{"類": "正則", "鍵": "延遲句", "式": "(?i)^(?:it|the\\s+[a-z]+)\\s+(?:also\\s+)?has\\s+a\\s+(\\d+)\\s*-?\\s*(minute|minutes|hour|hours)\\s+delay\\b"}
+{"類": "正則", "鍵": "鐘面干擾句", "式": "(?i)^a\\s+clock\\s+shows\\s+\\d{1,2}:\\d{2}(?:\\s*(?:a\\.?m\\.?|p\\.?m\\.?))?\\.?$"}
+{"類": "正則", "鍵": "問小時", "式": "(?i)^how\\s+many\\s+hours\\b"}
+{"類": "正則", "鍵": "問分鐘", "式": "(?i)^how\\s+many\\s+minutes\\b"}
+{"類": "正則", "鍵": "星期每日句", "式": "(?i)^[A-Z][a-z]+\\s+[a-z]+\\s+(\\d+)\\s+[a-z]+\\s+every\\s+day\\s+(?:on|from)\\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\s+(?:through|to)\\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\.?$"}
+{"類": "正則", "鍵": "問總量", "式": "(?i)^how\\s+many\\s+[a-z]+\\s+(?:does|did)\\s+(?:he|she|[A-Z][a-z]+)\\s+[a-z]+\\s+(?:in\\s+all|altogether|in\\s+total)\\??$"}
+{"類": "正則", "鍵": "進水句", "式": "(?i)^(?:a|an|the)\\s+(?:tap|pipe|pump|faucet)\\s+(?:fills?|pumps?|adds?)\\s+(?:a\\s+[a-z]+\\s+)?(?:at\\s+)?(\\d+(?:\\.\\d+)?)\\s+(l|liters?|gallons?|ml)\\s+(?:per|a|every)\\s+(minute|hour)\\.?$"}
+{"類": "正則", "鍵": "排水句", "式": "(?i)^(?:a|an|the)\\s+(?:drain|leak|pipe|outlet)\\s+(?:empties?|drains?|loses?)\\s+(?:it\\s+)?(?:at\\s+)?(\\d+(?:\\.\\d+)?)\\s+(l|liters?|gallons?|ml)\\s+(?:per|a|every)\\s+(minute|hour)\\.?$"}
+{"類": "正則", "鍵": "空槽經過問", "式": "(?i)^starting\\s+empty,\\s+how\\s+many\\s+(l|liters?|gallons?|ml)\\s+are\\s+in\\s+the\\s+[a-z]+\\s+after\\s+(\\d+(?:\\.\\d+)?)\\s+(minutes?|hours?)\\??$"}
+{"類": "正則", "鍵": "兩段速句", "式": "(?i)^(?:then\\s+)?(?:a|an|the|it|he|she)\\s+(?:[a-z]+\\s+)?(?:travels?|drives?|rides?|runs?|moves?)\\s+(?:at\\s+)?(\\d+(?:\\.\\d+)?)\\s+(miles?|km|kilometers?)\\s+per\\s+(hour|minute)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?)\\.?$"}
+{"類": "正則", "鍵": "中途停留句", "式": "(?i)^(?:then\\s+)?(?:it|he|she|the\\s+[a-z]+)\\s+(?:stops?|rests?|waits?|pauses?)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?)\\.?$"}
+{"類": "正則", "鍵": "問總距", "式": "(?i)^how\\s+many\\s+(miles?|km|kilometers?)\\s+(?:does|did)\\s+(?:it|he|she|the\\s+[a-z]+)\\s+(?:travel|drive|ride|run|go)(?:\\s+in\\s+all|\\s+in\\s+total|\\s+altogether)?\\??$"}

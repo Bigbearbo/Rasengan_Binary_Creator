@@ -4,6 +4,7 @@ from fractions import Fraction as F
 十 = {'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
 倍 = {'hundred': 100, 'thousand': 1000, 'dozen': 12}
 冠 = {'a': 1, 'an': 1}
+合稱 = {'both': 2}
 分母值 = {'half': 2, 'third': 3, 'quarter': 4, 'fourth': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10}
 倍數詞 = {'twice': 2, 'double': 2, 'thrice': 3, 'triple': 3, 'quadruple': 4, 'half': F(1, 2)}
 成組詞 = {'pair': 2, 'pairs': 2, 'couple': 2, 'score': 20}

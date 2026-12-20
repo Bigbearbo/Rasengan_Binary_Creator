@@ -139,6 +139,35 @@ def 直接算式問(讀者: Any, 問句: str) -> Optional[str]:
         簿.事實.append(('比較', f'S0.{len(簿.事實) + 1}', 讀者.t, 答格, gbase, 物號, '倍', 比格))
         簿.問 = 答格
         return None
+    if 問型 == '分數轉百分':
+        num, den = (_轉數(命中.group(1)), _轉數(命中.group(2)))
+        if num is None or den is None or den == 0:
+            return '直接算式問：分母不得為零'
+        gn, gd, g100 = (_新常數格(簿, num), _新常數格(簿, den), _新常數格(簿, Fraction(100)))
+        比格 = _新未知格(簿)
+        讀者.t += 1
+        簿.事實.append(('比較', f'S0.{len(簿.事實) + 1}', 讀者.t, gn, gd, 物號, '倍', 比格))
+        讀者.t += 1
+        簿.事實.append(('比較', f'S0.{len(簿.事實) + 1}', 讀者.t, 答格, g100, 物號, '倍', 比格))
+        簿.問 = 答格
+        return None
+    if 問型 == '和差積商問':
+        op = 規['運算表'].get(命中.group(1).strip().lower())
+        a, b = (_轉數(命中.group(2)), _轉數(命中.group(3)))
+        if a is None or b is None or (not op) or (op == '除' and b == 0):
+            return '直接算式問：數值或運算無效'
+        ga, gb = (_新常數格(簿, a), _新常數格(簿, b))
+        讀者.t += 1
+        if op == '加':
+            簿.事實.append(('加總', f'S0.{len(簿.事實) + 1}', 讀者.t, 答格, [ga, gb]))
+        elif op == '減':
+            簿.事實.append(('加總', f'S0.{len(簿.事實) + 1}', 讀者.t, ga, [答格, gb]))
+        elif op == '乘':
+            簿.事實.append(('比較', f'S0.{len(簿.事實) + 1}', 讀者.t, 答格, ga, 物號, '倍', gb))
+        elif op == '除':
+            簿.事實.append(('比較', f'S0.{len(簿.事實) + 1}', 讀者.t, ga, gb, 物號, '倍', 答格))
+        簿.問 = 答格
+        return None
     if 問型 == '二元算式':
         a = _轉數(命中.group(1))
         op_raw = re.sub('\\s+', ' ', 命中.group(2).strip().lower())

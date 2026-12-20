@@ -1,0 +1,23 @@
+{"組別": "嚴格模糊詞", "正則": "(?i)\\b(?:about|around|approximately|roughly|nearly|almost|at\\s+least|at\\s+most|more\\s+than|less\\s+than|several|a\\s+few|unknown)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["ses", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"boxes": "box", "cookies": "cookie", "paintings": "painting", "dogs": "dog", "books": "book", "games": "game", "apples": "apple", "pens": "pen", "pencils": "pencil", "students": "student", "children": "child", "people": "person"}}
+{"組別": "停用主詞", "詞表": ["a", "an", "the", "some", "there", "they", "he", "she", "it", "we", "this", "that"]}
+{"組別": "無關動詞", "詞表": ["review", "reviews", "reviewed", "inspect", "inspects", "inspected", "pet", "pets", "petted", "admire", "admires", "admired", "count", "counts", "counted", "check", "checks", "checked", "watch", "watches", "watched", "photograph", "photographs", "photographed", "visit", "visits", "visited", "see", "sees", "saw"]}
+{"組別": "干歸句", "型": "場所有", "正則": "(?i)^(?:a|an|the)\\s+([a-z][a-z\\s]{1,24}?)\\s+(?:has|had|holds|contains)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "干歸句", "型": "人有", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:has|had|owns|owned)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "干歸句", "型": "人有色加模糊", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+([a-z]+)\\s+and\\s+some\\s+([a-z]+)\\s+([a-z]+)\\.?$"}
+{"組別": "干歸句", "型": "單色有", "正則": "(?i)^there\\s+(?:are|were)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+([a-z]+)\\.?$"}
+{"組別": "干歸句", "型": "人吃色", "正則": "(?i)^([A-Z][a-z]+|she|he)\\s+(?:ate|eats|lost|loses|gave\\s+away|used)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+([a-z]+)\\.?$"}
+{"組別": "干歸句", "型": "場外買", "正則": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+(?:buys|bought|gets|got|takes|took)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+from\\s+another\\s+[a-z]+\\.?$"}
+{"組別": "干歸句", "型": "非轉移看管", "正則": "(?i)^(?:(?:a|an|the)\\s+)?([a-z]+)\\s+([a-z]+)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "干歸句", "型": "同吃", "正則": "(?i)^they\\s+(?:eat|ate|lose|lost|use|used|spend|spent)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+together\\.?$"}
+{"組別": "干歸句", "型": "各吃", "正則": "(?i)^they\\s+each\\s+(?:eat|ate|lose|lost|use|used|spend|spent)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "干歸句", "型": "借出", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:lends|lent|loans|loaned)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "干歸句", "型": "歸還", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:returns|returned|gives\\s+back|gave\\s+back)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+to\\s+([A-Z][a-z]+))?\\.?$"}
+{"組別": "干歸句", "型": "無關模糊開頭", "正則": "(?i)^some\\s+([a-z]+)\\s+(?:went|walked|came|sat|played|visited|arrived|are|were)\\b.*$"}
+{"組別": "問殼", "型": "場現有", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:does\\s+the\\s+([a-z][a-z\\s]{1,24}?)\\s+have|are\\s+(?:in|at)\\s+the\\s+([a-z][a-z\\s]{1,24}?))\\s+now\\??$"}
+{"組別": "問殼", "型": "合計現有", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+do\\s+they\\s+have\\s+(?:altogether|in\\s+all|in\\s+total|together)(?:\\s+now)?\\??$"}
+{"組別": "問殼", "型": "人現有", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+does\\s+([A-Z][a-z]+)\\s+have\\s+(?:now|left)\\??$"}
+{"組別": "問殼", "型": "所有權", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:does\\s+([A-Z][a-z]+)\\s+own|belong\\s+to\\s+([A-Z][a-z]+))\\??$"}
+{"組別": "問殼", "型": "色現有", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+([a-z]+)\\s+does\\s+([A-Z][a-z]+|she|he)\\s+have(?:\\s+(?:now|left))?\\??$"}
+{"組別": "問殼", "型": "總數有", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+are\\s+there(?:\\s+(?:in\\s+all|in\\s+total|altogether|now))?\\??$"}

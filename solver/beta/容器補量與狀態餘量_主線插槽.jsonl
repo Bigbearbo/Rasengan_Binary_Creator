@@ -1,0 +1,9 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|few|about|around|approximately|nearly|almost|at least|at most|more than|less than|unknown)\\b"}
+{"組別": "容器補量句", "正則": "(?i)^(?:then\\s+|next\\s+|later\\s+)?(\\d+(?:\\.\\d+)?)\\s+(?:more\\s+)?([a-z]+)\\s+(?:are|were)\\s+(?:put|placed|added)\\s+(?:in|into)\\s+(?:1|one|a)\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "容器耗損句", "正則": "(?i)^(?:then\\s+|next\\s+|later\\s+)?(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:are|were)\\s+(?:eaten|given\\s+away|taken|sold|used|removed|lost|thrown\\s+away|discarded|(?:rotten|spoiled|damaged|broken|bad)\\s+and\\s+(?:thrown\\s+away|discarded|removed))\\s*\\.?$"}
+{"組別": "容量單位表", "對照": {"l": 1000, "liter": 1000, "liters": 1000, "litre": 1000, "litres": 1000, "ml": 1, "milliliter": 1, "milliliters": 1, "millilitre": 1, "millilitres": 1}}
+{"組別": "容量句", "正則": "(?i)^(?:a|the|another|one)\\s+([a-z]+)\\s+(?:has|holds?|contains?)\\s+(\\d+(?:\\.\\d+)?)\\s+(l|liter|liters|litre|litres|ml|milliliter|milliliters|millilitre|millilitres)\\b[^0-9]*\\.?$"}
+{"組別": "問殼", "型": "狀態餘量問", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are|were|remain)\\s+(?:still\\s+)?(?:empty|vacant|unoccupied|available|free|open|unfilled)\\s*\\??$"}
+{"組別": "問殼", "型": "容器總量問", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are|were)\\s+there\\s+(?:in\\s+all|altogether|in\\s+total|now)\\s*\\??$"}
+{"組別": "問殼", "型": "容器現存問", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are|were)\\s+(?:left\\s+)?in\\s+the\\s+([a-z]+)(?:\\s+now|\\s+left)?\\s*\\??$"}
+{"組別": "問殼", "型": "容量換算合計問", "正則": "(?i)^how\\s+many\\s+(l|liter|liters|litre|litres|ml|milliliter|milliliters|millilitre|millilitres)\\s+(?:do|does|did)\\s+the\\s+(?:\\d+|two|three|both|all)\\s+([a-z]+)\\s+(?:hold|have|contain)(?:\\s+(?:in\\s+all|altogether|in\\s+total|together))?\\s*\\??$"}

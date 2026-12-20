@@ -1,0 +1,31 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"people": "person", "children": "child", "dollars": "money", "dollar": "money", "money": "money", "sheets": "sheet", "balls": "ball", "boxes": "box", "roses": "rose", "apples": "apple", "cows": "cow", "pies": "pie", "books": "book", "hats": "hat", "pencils": "pencil", "ducks": "duck", "shirts": "shirt", "notebooks": "notebook", "cookies": "cookie", "trays": "tray", "marbles": "marble", "cupcakes": "cupcake", "trees": "tree", "rows": "row", "stickers": "sticker", "hours": "hour", "minutes": "minute", "days": "day"}}
+{"組別": "代詞表", "表": ["he", "she", "it", "they", "him", "her"]}
+{"組別": "數詞表", "對照": {"half a dozen": 6, "a dozen": 12, "dozen": 12, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}}
+{"組別": "減動詞", "表": ["eats", "ate", "loses", "lost", "spends", "spent", "gives", "gave", "sells", "sold", "breaks", "broke", "uses", "used"]}
+{"組別": "增動詞", "表": ["buys", "bought", "finds", "found", "gets", "got", "receives", "received", "wins", "won", "earns", "earned", "collects", "collected"]}
+{"組別": "材所句", "型": "機材初有", "正則": "(?i)^(?:a|an|the)\\s+(?:[a-z]+\\s+)?([a-z]+)\\s+(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+of\\s+([a-z]+))?\\.?$"}
+{"組別": "材所句", "型": "人材初有", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+of\\s+([a-z]+))?\\.?$"}
+{"組別": "材所句", "型": "材料補加", "正則": "(?i)^(?:then\\s+)?(\\d+(?:\\.\\d+)?)\\s+more\\s+([a-z]+)(?:\\s+of\\s+[a-z]+)?\\s+(?:are|were)\\s+added\\.?$"}
+{"組別": "材所句", "型": "機耗率時", "正則": "(?i)^(?:it|the\\s+[a-z]+)\\s+(?:prints|copies|uses|consumes|cuts|burns)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:per|an|a)\\s+([a-z]+)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "材所句", "型": "機耗單量", "正則": "(?i)^(?:it|the\\s+[a-z]+)\\s+(?:prints|copies|uses|consumes)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "材所句", "型": "人耗製物", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:knits|folds|uses|cuts|turns|sews)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+of\\s+[a-z]+)?\\s+into\\s+[a-z]+(?:\\s+[a-z]+)?\\.?$"}
+{"組別": "材所句", "型": "無關速率", "正則": "(?i)^(?:his|her|their)\\s+[a-z]+\\s+(?:prints|copies|runs|works)\\s+\\d+(?:\\.\\d+)?\\s+[a-z]+\\s+per\\s+[a-z]+\\.?$"}
+{"組別": "材所句", "型": "異主他場", "正則": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+(?:bakes|baked|buys|bought|finds|found|delivers|delivered|brings|brought)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:at\\s+home|from\\s+a\\s+different\\s+[a-z]+|on\\s+the\\s+street|to\\s+a\\s+([a-z]+))\\.?$"}
+{"組別": "材所句", "型": "異主同場增", "正則": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+(?:buys|bought|plants|planted|delivers|delivered|adds|added|brings|brought)\\s+(\\d+(?:\\.\\d+)?)\\s+(?:more\\s+)?([a-z]+)\\s+(?:for|in|to|into)\\s+the\\s+([a-z]+)\\.?$"}
+{"組別": "材所句", "型": "異主同場減", "正則": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+(?:bought|buys|borrows|borrowed|takes|took|removes|removed)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+from\\s+the\\s+([a-z]+))?\\.?$"}
+{"組別": "材所句", "型": "異主無變", "正則": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+(?:feeds|fed|pets|counts|counted|watches|watched|sees|saw|photographs|photographed)\\s+\\d+(?:\\.\\d+)?\\s+[a-z]+\\.?$"}
+{"組別": "意願句", "型": "意圖量", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:wants\\s+to\\s+buy|would\\s+like\\s+to\\s+buy|plans\\s+to\\s+(?:buy|bake|make)|intends\\s+to\\s+(?:buy|plant|make)|expects\\s+to\\s+(?:sell|buy|make))\\s+(\\d+|half\\s+a\\s+dozen|a\\s+dozen)\\s+(?:of\\s+)?([a-z]+)(?:\\s+of\\s+([a-z]+))?(?:\\s+to\\s+[^.!?]+)?\\.?$"}
+{"組別": "意願句", "型": "每件價量", "正則": "(?i)^each\\s+([a-z]+)\\s+(?:costs?|sells?\\s+for|holds?|has)\\s+\\$?(\\d+(?:\\.\\d+)?)(?:\\s+([a-z]+))?\\.?$"}
+{"組別": "意願句", "型": "原價折扣", "正則": "(?i)^the\\s+regular\\s+price\\s+of\\s+(?:a|an)\\s+([a-z]+)\\s+is\\s+\\$?(\\d+(?:\\.\\d+)?)(?:\\s+dollars?)?\\s+and\\s+(?:is\\s+)?(?:now\\s+)?on\\s+sale\\s+at\\s+(?:a\\s+)?(\\d+)%\\s+discount\\.?$"}
+{"組別": "意願句", "型": "折扣段", "正則": "(?i)^(?:it\\s+is\\s+|is\\s+)?(?:now\\s+)?on\\s+sale\\s+at\\s+(?:a\\s+)?(\\d+)%\\s+discount\\.?$"}
+{"組別": "意願句", "型": "原價段", "正則": "(?i)^the\\s+regular\\s+price\\s+of\\s+(?:a|an)\\s+([a-z]+)\\s+is\\s+\\$?(\\d+(?:\\.\\d+)?)(?:\\s+dollars?)?\\.?$"}
+{"組別": "意願句", "型": "未遂承諾", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(?:promised\\s+to\\s+give|promised\\s+(?:his|her)\\s+[a-z]+|hopes\\s+to\\s+win|wanted\\s+to\\s+buy)\\s+[^.!?]+\\.?$"}
+{"組別": "意願句", "型": "實作增減", "正則": "(?i)^([A-Z][a-z]+|he|she)\\s+(eats|ate|loses|lost|spends|spent|buys|bought|finds|found|gets|got)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+(?:today|now|on\\s+[a-z]+))?\\.?$"}
+{"組別": "意願句", "型": "無關擁有", "正則": "(?i)^(?:(?:he|she)\\s+also\\s+has|(?:his|her)\\s+[a-z]+\\s+(?:has|owns)|[A-Z][a-z]+\\s+has)\\s+\\d+\\s+[a-z]+\\.?$"}
+{"組別": "問殼", "型": "問剩餘", "正則": "(?i)^how\\s+many\\s+([a-z]+)(?:\\s+of\\s+[a-z]+)?\\s+(?:are\\s+left|remain)(?:\\s+(?:in|at|on)\\s+the\\s+([a-z]+))?\\?$"}
+{"組別": "問殼", "型": "問場所現", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are\\s+(?:in|at|on)\\s+the\\s+([a-z]+)(?:\\s+now)?|does\\s+the\\s+([a-z]+)\\s+have(?:\\s+(?:now|left))?)\\?$"}
+{"組別": "問殼", "型": "問人現", "正則": "(?i)^how\\s+(?:many|much)\\s+([a-z]+)(?:\\s+of\\s+[a-z]+)?\\s+does\\s+([A-Z][a-z]+|he|she)\\s+have(?:\\s+(?:now|left))?\\?$"}
+{"組別": "問殼", "型": "問將付", "正則": "(?i)^how\\s+much\\s+(?:will|would)\\s+([A-Z][a-z]+|he|she)\\s+(?:pay|earn|make|get)(?:\\s+for\\s+the\\s+([a-z]+))?\\?$"}
+{"組別": "問殼", "型": "問將產", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:will|would)\\s+([A-Z][a-z]+|he|she)\\s+(?:bake|plant|make|have)\\?$"}

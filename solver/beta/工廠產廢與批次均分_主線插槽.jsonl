@@ -1,0 +1,34 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:about|around|roughly|approximately|nearly|almost|some|several|few)\\b"}
+{"組別": "不規則複數", "對照": {"boxes": "box", "dishes": "dish", "glasses": "glass", "classes": "class", "shelves": "shelf", "tomatoes": "tomato", "potatoes": "potato", "cherries": "cherry", "berries": "berry", "candies": "candy", "puppies": "puppy", "children": "child", "people": "person", "fish": "fish", "sheep": "sheep"}}
+{"組別": "陰代", "表": ["she", "her"]}
+{"組別": "陽代", "表": ["he", "him"]}
+{"組別": "初量句", "型": "各收初", "正則": "(?i)^(\\d+)\\s+([a-z]+)\\s+(?:collect|bring|gather)\\s+(\\d+)\\s+([a-z]+)\\s+each\\.?$"}
+{"組別": "初量句", "型": "機構初", "正則": "(?i)^(?:A|An|The)\\s+([a-z]+)\\s+(?:has|have|had)\\s+(\\d+)\\s+(?:stray\\s+)?([a-z]+)\\.?$"}
+{"組別": "初量句", "型": "他隊初", "正則": "(?i)^Another\\s+([a-z]+)\\s+(?:has|have|had)\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "初量句", "型": "名初", "正則": "^([A-Z][a-z]+)\\s+(?:has|had)\\s+(\\d+)\\s+(?:stray\\s+)?([a-z]+)\\.?$"}
+{"組別": "事件句", "型": "未來計畫", "正則": "(?i)^(?:Then,?|Later,?)?\\s*(?:The\\s+[a-z]+|It|They|[A-Z][a-z]+)\\s+plans\\s+to\\s+(?:adopt\\s+out|manufacture|buy|sell|make|build|order)\\s+(\\d+)\\s+([a-z]+)\\s+next\\s+[a-z]+\\.?$"}
+{"組別": "事件句", "型": "含後歧義", "正則": "(?i)^(?:Then,?|Later,?)?\\s*(?:He|She|[A-Z][a-z]+)\\s+(?:picked|took|gathered)\\s+(\\d+)\\s+([a-z]+)\\s+to\\s+share\\s+with\\s+[a-z]+\\s+later\\.?$"}
+{"組別": "事件句", "型": "挑出移去", "正則": "(?i)^(?:Then,?|Later,?)?\\s*(?:He|She|[A-Z][a-z]+)\\s+(?:picked|took|gathered)\\s+(\\d+)\\s+([a-z]+)\\s+to\\s+(?:put\\s+back\\s+on\\s+the\\s+[a-z]+|return\\s+to\\s+the\\s+[a-z]+|throw\\s+away|give\\s+away|give\\s+back\\s+to\\s+(?:her|his)\\s+[a-z]+|donate\\s+to\\s+the\\s+[a-z]+)\\.?$"}
+{"組別": "事件句", "型": "用料製物", "正則": "(?i)^(?:Then,?|Later,?)?\\s*(?:It|They|[A-Z][a-z]+)\\s+(?:uses|used)\\s+(\\d+)\\s+([a-z]+)\\s+to\\s+(?:bake|make)\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "事件句", "型": "借並收捐", "正則": "(?i)^(?:Then,?|Later,?)?\\s*(?:It|They|[A-Z][a-z]+)\\s+lends\\s+(\\d+)\\s+([a-z]+)\\s+and\\s+receives\\s+(\\d+)\\s+donated\\s+([a-z]+)\\.?$"}
+{"組別": "事件句", "型": "分數失", "正則": "(?i)^(?:Then,?|Later,?)?\\s*(?:He|She|[A-Z][a-z]+)\\s+(?:lost|donated|gave\\s+away)\\s+(\\d+)/(\\d+)\\s+of\\s+them(?:\\s+to\\s+([A-Z][a-z]+))?\\.?$"}
+{"組別": "事件句", "型": "產增", "正則": "(?i)^(?:Then,?|Later,?)?\\s*(?:The\\s+[a-z]+|[A-Z][a-z]+)\\s+(?:enlists|enlist|harvests|harvest|manufactures|manufacture|breeds|breed|procures|procure|acquires|acquire|recruits|recruit|rescues|rescue|cultivates|cultivate|plants|plant|receives|receive)\\s+(\\d+)\\s+(?:more\\s+|donated\\s+)?([a-z]+)(?:\\s+for\\s+a\\s+new\\s+[a-z]+)?\\.?$"}
+{"組別": "事件句", "型": "廢減", "正則": "(?i)^(?:Then,?|Later,?)?\\s*(?:The\\s+[a-z]+|[A-Z][a-z]+)\\s+(?:scraps|scrap|adopts|adopt|relocates|relocate|captures|capture|collects|collect|lends|lend|discards|discard|disposes\\s+of|dispose\\s+of|releases|release|purchases|purchase|buys|buy|sells|sell)\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "事件句", "型": "物自減", "正則": "(?i)^(?:Then,?|Later,?)?\\s*(\\d+)\\s+([a-z]+)\\s+(?:spoil|spoiled|perish|perished|retire|retired)\\.?$"}
+{"組別": "事件句", "型": "親屬給他", "正則": "(?i)^(?:Then,?|Later,?)?\\s*(?:His|Her)\\s+[a-z]+\\s+gave\\s+(?:him|her)\\s+(\\d+)\\s+more\\.?$"}
+{"組別": "事件句", "型": "給出無物", "正則": "(?i)^(?:Then,?|Later,?)?\\s*(?:He|She|[A-Z][a-z]+)\\s+(?:gave|gives)\\s+(\\d+)\\s+(?:([a-z]+)\\s+)?to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "事件句", "型": "吃掉無物", "正則": "(?i)^(?:Then,?|Later,?)?\\s*(?:He|She|[A-Z][a-z]+)\\s+ate\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "事件句", "型": "倍增", "正則": "(?i)^(?:Then,?|Later,?)?\\s*([A-Z][a-z]+)\\s+(doubled|tripled)\\s+(?:them|(?:his|her)\\s+([a-z]+))\\.?$"}
+{"組別": "事件句", "型": "折半", "正則": "(?i)^(?:Then,?|Later,?)?\\s*([A-Z][a-z]+)\\s+halved\\s+(?:them|(?:his|her)\\s+([a-z]+))\\.?$"}
+{"組別": "事件句", "型": "清空", "正則": "(?i)^(?:Then,?|Later,?)?\\s*([A-Z][a-z]+)\\s+(?:ate\\s+(?:all\\s+of\\s+them|hers|his)|sold\\s+the\\s+rest)\\.?$"}
+{"組別": "事件句", "型": "棄後均分", "正則": "(?i)^(?:Then,?|Later,?)?\\s*They\\s+(?:discard|lose)\\s+(\\d+)\\s+([a-z]+)\\s+and\\s+split\\s+the\\s+rest\\s+equally\\s+among\\s+the\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "事件句", "型": "只棄", "正則": "(?i)^(?:Then,?|Later,?)?\\s*They\\s+(?:discard|lose)\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "事件句", "型": "分餘均分", "正則": "(?i)^(?:Then,?|Later,?)?\\s*They\\s+split\\s+the\\s+rest\\s+equally\\s+among\\s+the\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "事件句", "型": "合均分", "正則": "(?i)^(?:Then,?|Later,?)?\\s*They\\s+share\\s+all\\s+their\\s+([a-z]+)\\s+equally\\s+among\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "倍詞", "對照": {"doubled": 2, "tripled": 3}}
+{"組別": "複代", "表": ["they"]}
+{"組別": "問殼", "型": "問每人", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+does\\s+each\\s+([a-z]+)\\s+(?:have|get)\\??$"}
+{"組別": "問殼", "型": "問首隊", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+does\\s+the\\s+first\\s+([a-z]+)\\s+have\\s+left\\??$"}
+{"組別": "問殼", "型": "問受者", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+did\\s+([A-Z][a-z]+)\\s+receive\\??$"}
+{"組別": "問殼", "型": "問餘", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+(?:are\\s+left|remain|are\\s+in\\s+the\\s+[a-z]+\\s+now|are\\s+there\\s+now|does\\s+(?:the\\s+[a-z]+|he|she|[A-Z][a-z]+)\\s+have(?:\\s+now|\\s+left)?)\\??$"}
+{"組別": "問指名", "正則": "does\\s+([A-Z][a-z]+)\\s+have"}

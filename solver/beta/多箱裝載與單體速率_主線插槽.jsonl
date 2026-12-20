@@ -1,0 +1,12 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["sses", 2, ""], ["zzes", 3, ""], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"shelves": "shelf", "buses": "bus", "bus": "bus", "boxes": "box", "quizzes": "quiz", "tomatoes": "tomato", "crates": "crate", "pears": "pear", "apples": "apple", "pencils": "pencil", "students": "student", "books": "book", "toys": "toy", "words": "word", "hours": "hour", "minutes": "minute", "days": "day", "cookies": "cookie"}}
+{"組別": "箱句", "型": "有箱數", "正則": "(?i)^(?:there\\s+are|(?:a|an|the)\\s+[a-z]+\\s+has|[A-Z][a-z]+\\s+has)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "箱句", "型": "每箱裝", "正則": "(?i)^each\\s+([a-z]+)\\s+(?:has|holds|carries|contains)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "箱句", "型": "損耗減", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:are|were)\\s+(?:bruised\\s+and\\s+removed|washed\\s+and\\s+eaten|lost\\s+and\\s+never\\s+found|rotten\\s+and\\s+thrown\\s+away|damaged\\s+and\\s+removed|broken\\s+and\\s+discarded|removed|eaten|lost|thrown\\s+away)\\.?$"}
+{"組別": "箱句", "型": "補充加", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:are|were)\\s+(?:bought\\s+and\\s+added|added)\\.?$"}
+{"組別": "箱句", "型": "雙日作", "正則": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+(?:wrote|made|baked|read|solved|planted)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+on\\s+[A-Z][a-z]+\\s+and\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+on\\s+[A-Z][a-z]+\\.?$"}
+{"組別": "率句", "型": "主體速率", "正則": "(?i)^([A-Z][a-z]+(?:\\s+\\d+)?)\\s+(?:makes|types|prints|builds|produces|packs|writes|reads|paints|solves)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:per|an|a)\\s+([a-z]+)\\.?$"}
+{"組別": "問殼", "型": "問箱餘", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:(are\\s+left|remain)|are\\s+there\\s+now|can\\s+the\\s+([a-z]+)\\s+carry|are\\s+(?:on|in)\\s+the\\s+([a-z]+))\\?$"}
+{"組別": "問殼", "型": "問雙日合", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+did\\s+(?:he|she|[A-Z][a-z]+)\\s+(?:write|make|bake|read|solve|plant)\\s+(?:in\\s+total|altogether|in\\s+all)\\?$"}
+{"組別": "問殼", "型": "問單體時", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:does|will)\\s+([A-Z][a-z]+(?:\\s+\\d+)?)\\s+take\\s+to\\s+(?:make|type|print|build|produce|pack|write|read|paint|solve)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\?$"}

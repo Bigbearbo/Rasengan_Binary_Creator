@@ -1,0 +1,16 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "免登數尾", "正則": "(?i)^\\s+times\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["sses", 2, ""], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"drops": "drop", "liters": "liter", "litres": "liter", "cakes": "cake", "times": "time", "pies": "pie", "pages": "page", "hours": "hour", "minutes": "minute", "seconds": "second", "days": "day"}}
+{"組別": "時間表", "對照": {"second": 1, "seconds": 1, "sec": 1, "minute": 60, "minutes": 60, "min": 60, "hour": 3600, "hours": 3600, "hr": 3600, "day": 86400, "days": 86400}}
+{"組別": "數詞表", "對照": {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}}
+{"組別": "時速句", "型": "單率並工時", "正則": "(?i)^(?:(?:a|an|the)\\s+[a-z]+|[A-Z][a-z]+)\\s+(?:sells|makes|bakes|produces|prints|packs|builds)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:per|an|a)\\s+(second|minute|hour)\\s+and\\s+(?:is\\s+open|works|runs)\\s+(\\d+(?:\\.\\d+)?)\\s+(seconds?|minutes?|hours?)\\s+(?:a|per)\\s+(day|hour)\\.?$"}
+{"組別": "時速句", "型": "自然單率句", "正則": "(?i)^(?:(?:a|an|the)\\s+[a-z]+|([A-Z][a-z]+))\\s+(?:drips|leaks|ticks)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:per|an|a)\\s+(second|minute|hour)\\.?$"}
+{"組別": "時速句", "型": "單率句", "正則": "(?i)^(?:(?:a|an|the)\\s+[a-z]+|([A-Z][a-z]+))\\s+(?:sells|makes|bakes|produces|prints|packs|builds|reads|types|writes)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:per|an|a)\\s+(second|minute|hour)\\.?$"}
+{"組別": "時速句", "型": "時段率句", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:reads|writes|types|makes|bakes|packs|solves|prints)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+in\\s+(\\d+(?:\\.\\d+)?)\\s+(seconds?|minutes?|hours?)\\.?$"}
+{"組別": "時速句", "型": "日工時句", "正則": "(?i)^(?:he|she|it|[A-Z][a-z]+|the\\s+[a-z]+)\\s+(?:is\\s+open|works|runs|operates)\\s+(\\d+(?:\\.\\d+)?)\\s+(seconds?|minutes?|hours?)\\s+(?:a|per)\\s+(day|hour)\\.?$"}
+{"組別": "時速句", "型": "無關書句", "正則": "(?i)^[A-Z][a-z]+\\s+has\\s+(?:a|an)\\s+[a-z]+\\s+with\\s+\\d+\\s+[a-z]+\\.?$"}
+{"組別": "問殼", "型": "問單體時段量", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+does\\s+(?:it|he|she|[A-Z][a-z]+)\\s+(?:drip|leak|tick|sell|make|bake|produce|print|pack|build|read|type|write)\\s+in\\s+(a|an|one|\\d+(?:\\.\\d+)?)\\s+(seconds?|minutes?|hours?|days?)\\?$"}
+{"組別": "問殼", "型": "問兩人合量", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+do\\s+([A-Z][a-z]+)\\s+and\\s+([A-Z][a-z]+)\\s+[a-z]+\\s+(?:together|in\\s+all|altogether)\\s+in\\s+(a|an|one|\\d+(?:\\.\\d+)?)\\s+(seconds?|minutes?|hours?|days?)\\?$"}
+{"組別": "問殼", "型": "問兩人差量", "正則": "(?i)^how\\s+many\\s+more\\s+([a-z]+)\\s+does\\s+([A-Z][a-z]+)\\s+[a-z]+\\s+than\\s+([A-Z][a-z]+)\\s+in\\s+(a|an|one|\\d+(?:\\.\\d+)?)\\s+(seconds?|minutes?|hours?|days?)\\?$"}
+{"組別": "問殼", "型": "問單體需時", "正則": "(?i)^how\\s+many\\s+(seconds?|minutes?|hours?)\\s+does\\s+([A-Z][a-z]+)\\s+take\\s+to\\s+[a-z]+\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\?$"}

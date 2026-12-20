@@ -1,0 +1,23 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:about|around|roughly|approximately|nearly|almost|some|several|few)\\b"}
+{"組別": "未讀攔截詞", "正則": "(?i)\\b(?:all|rest|remaining|every|each|half|double|twice|gives|gave|takes|took|transfers|moves|hands)\\b"}
+{"組別": "不規則複數", "對照": {"boxes": "box", "dishes": "dish", "glasses": "glass", "classes": "class", "shelves": "shelf", "tomatoes": "tomato", "potatoes": "potato", "cherries": "cherry", "berries": "berry", "candies": "candy", "children": "child", "people": "person", "fish": "fish", "sheep": "sheep"}}
+{"組別": "單數代詞", "表": ["he", "she"]}
+{"組別": "複數代詞", "表": ["they"]}
+{"組別": "受格代詞", "表": ["him", "her"]}
+{"組別": "外客名", "表": ["customer", "customers", "parent", "parents", "shopper", "shoppers", "student", "students", "visitor", "visitors", "tourist", "tourists", "guest", "guests", "buyer", "buyers", "kid", "kids"]}
+{"組別": "吃掉動詞", "表": ["eat", "eats", "ate"]}
+{"組別": "初量句", "型": "場所在", "正則": "(?i)^There\\s+(?:are|were)\\s+(\\d+)\\s+([a-z]+)\\s+(?:in|on)\\s+(?:a|an|the)\\s+([a-z]+)\\.?$"}
+{"組別": "初量句", "型": "機構有", "正則": "(?i)^(?:A|An|The)\\s+([a-z]+)\\s+(?:has|have|had)\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "初量句", "型": "人初有", "正則": "^([A-Z][a-z]+)\\s+(?:has|had)\\s+(\\d+)\\s+([a-z]+)(?:\\s+before)?\\.?$"}
+{"組別": "事件句", "型": "留原地", "正則": "(?i)^(?:Then\\s+|Later\\s+)?([A-Z][a-z]+)\\s+(?:borrows|takes)\\s+(\\d+)\\s+([a-z]+)\\s+(?:but\\s+leaves|and\\s+(?:puts|keeps))\\s+them\\s+(?:back\\s+)?(?:in|on)\\s+the\\s+([a-z]+)\\.?$"}
+{"組別": "事件句", "型": "半數借出", "正則": "(?i)^(?:Then\\s+|Later\\s+)?([A-Z][a-z]+)\\s+(?:borrows|takes)\\s+half\\s+of\\s+the\\s+([a-z]+)(?:\\s+and\\s+(?:takes|carries|puts|keeps)\\s+them\\s+[^.]+)?\\.?$"}
+{"組別": "事件句", "型": "借轉第三人", "正則": "(?i)^(?:Then\\s+|Later\\s+)?([A-Z][a-z]+)\\s+(?:borrows|takes)\\s+(\\d+)\\s+([a-z]+)\\s+from\\s+the\\s+([a-z]+)\\s+and\\s+gives\\s+them\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "事件句", "型": "轉前數", "正則": "(?i)^([A-Z][a-z]+)\\s+gives\\s+them\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "事件句", "型": "吃前數", "正則": "(?i)^([A-Z][a-z]+)\\s+eats\\s+them\\.?$"}
+{"組別": "事件句", "型": "人轉人", "正則": "(?i)^(?:Then\\s+|Later\\s+)?([A-Z][a-z]+)\\s+gives\\s+(\\d+)\\s+(?:of\\s+them|([a-z]+))\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "事件句", "型": "歸還", "正則": "(?i)^(?:Then\\s+|Later\\s+)?([A-Z][a-z]+)\\s+(?:returns|return)\\s+(\\d+)\\s+([a-z]+)(?:\\s+to\\s+the\\s+([a-z]+))?\\.?$"}
+{"組別": "事件句", "型": "補貨", "正則": "(?i)^(?:Then\\s+|Later\\s+)?(?:(?:the|a|an)\\s+([a-z]+)|(they))\\s+(?:orders|order|collects|collect|restocks|restock|receives|receive|adds|add)\\s+(\\d+)\\s+(?:more\\s+)?([a-z]+)\\.?$"}
+{"組別": "事件句", "型": "借買出", "正則": "(?i)^(?:(?:Then|Later|On\\s+[A-Z][a-z]+)\\s+)?([A-Z][a-z]+)\\s+(?:borrows|borrow|takes\\s+away|takes|take|buys|buy|purchases|purchase|adopts|adopt)\\s+(\\d+)\\s+(?:more\\s+)?([a-z]+)(?:\\s+from\\s+(?:the\\s+([a-z]+)|([A-Za-z]+)))?(?:\\s+for\\s+\\$(\\d+)\\s+each)?(?:\\s+for\\s+their\\s+[a-z]+(?:\\s+and\\s+[a-z]+)?)?(?:\\s+and\\s+(eats|takes|carries|puts|keeps)\\s+them[^.]*)?\\.?$"}
+{"組別": "問殼", "型": "問場所", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+(?:are\\s+left|remain|are)(?:\\s+(?:in|on)\\s+the\\s+([a-z]+))?(?:\\s+now)?\\??$"}
+{"組別": "問殼", "型": "問機構", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+(?:does|do)\\s+the\\s+([a-z]+)\\s+have(?:\\s+now|\\s+left)?\\??$"}
+{"組別": "問殼", "型": "問人", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+does\\s+([A-Z][a-z]+)\\s+have(?:\\s+now|\\s+left)?\\??$"}

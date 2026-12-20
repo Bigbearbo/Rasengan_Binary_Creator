@@ -1,0 +1,34 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|many|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"people": "person", "children": "child", "fish": "fish", "sheep": "sheep", "boxes": "box", "shelves": "shelf", "vases": "vase", "baskets": "basket", "crates": "crate", "tanks": "tank", "jars": "jar", "bags": "bag", "pencils": "pencil", "candies": "candy", "cookies": "cookie", "books": "book", "marbles": "marble", "bottles": "bottle", "eggs": "egg", "toys": "toy", "roses": "rose", "cents": "cent", "dollars": "dollar"}}
+{"組別": "代詞表", "表": ["he", "she", "it", "they"]}
+{"組別": "付句型", "型": "單品價", "正則": "(?i)^(?:a|an|the)\\s+([a-z]+)\\s+costs\\s+(\\d+(?:\\.\\d+)?)\\s+(cents?|dollars?)\\.?$"}
+{"組別": "付句型", "型": "雙品價", "正則": "(?i)^(?:a|an|the)\\s+([a-z]+)\\s+costs\\s+(\\d+(?:\\.\\d+)?)\\s+(cents?|dollars?)\\s+and\\s+(?:a|an|the)\\s+([a-z]+)\\s+costs\\s+(\\d+(?:\\.\\d+)?)\\s+(cents?|dollars?)\\.?$"}
+{"組別": "付句型", "型": "買雙找", "正則": "(?i)^([A-Z][a-z]+)\\s+buys\\s+both\\s+and\\s+gets\\s+(\\d+(?:\\.\\d+)?)\\s+(cents?|dollars?)\\s+(?:in\\s+)?change\\.?$"}
+{"組別": "付句型", "型": "得找零", "正則": "(?i)^([A-Z][a-z]+)\\s+gets\\s+(\\d+(?:\\.\\d+)?)\\s+(cents?|dollars?)\\s+(?:in\\s+)?change\\.?$"}
+{"組別": "付句型", "型": "付現鈔", "正則": "(?i)^([A-Z][a-z]+)\\s+pays\\s+with\\s+(\\d+(?:\\.\\d+)?)\\s+(cents?|dollars?)\\.?$"}
+{"組別": "付句型", "型": "無關持", "正則": "(?i)^([A-Z][a-z]+)\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "鈔句型", "型": "帶鈔併買", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:goes\\s+to\\s+(?:a|the)\\s+[a-z]+\\s+with|walks\\s+into\\s+(?:a|the)\\s+[a-z]+\\s+with|has)\\s+(?:a\\s+)?(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollar)\\s+(?:bill|note)\\s+and\\s+buys\\s+(?:a|an)\\s+(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollar)\\s+[a-z]+\\.?$"}
+{"組別": "鈔句型", "型": "帶鈔起", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:goes\\s+to\\s+(?:a|the)\\s+[a-z]+\\s+with|walks\\s+into\\s+(?:a|the)\\s+[a-z]+\\s+with|takes|has|walks\\s+in\\s+with)\\s+(?:a\\s+)?(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollar)(?:\\s+(?:bill|note))?(?:\\s+to\\s+the\\s+[a-z]+)?\\.?$"}
+{"組別": "鈔句型", "型": "買單品", "正則": "(?i)^(?:he|she|[A-Z][a-z]+)\\s+buys\\s+(?:a|an)\\s+(?:[a-z]+\\s+for\\s+(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollars?)|(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollar)\\s+[a-z]+)\\.?$"}
+{"組別": "鈔句型", "型": "買雙品", "正則": "(?i)^(?:he|she|[A-Z][a-z]+)\\s+buys\\s+(?:a|an)\\s+(?:[a-z]+\\s+for\\s+(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollars?)|(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollar)\\s+[a-z]+)\\s+and\\s+(?:a|an)\\s+(?:[a-z]+\\s+for\\s+(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollars?)|(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollar)\\s+[a-z]+)\\.?$"}
+{"組別": "鈔句型", "型": "買多件", "正則": "(?i)^(?:he|she|[A-Z][a-z]+)\\s+buys\\s+(\\d+)\\s+[a-z]+\\s+for\\s+(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollars?)\\s+each\\.?$"}
+{"組別": "容句型", "型": "有容數", "正則": "(?i)^there\\s+(?:are|were)\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "容句型", "型": "每容初", "正則": "(?i)^each\\s+([a-z]+)\\s+(?:has|holds|contains)\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "容句型", "型": "人有容初", "正則": "(?i)^((?:a|an|the)\\s+[a-z]+|[A-Z][a-z]+)\\s+has\\s+(\\d+)\\s+([a-z]+)\\s+with\\s+(\\d+)\\s+([a-z]+)\\s+(?:in|on)\\s+each\\s+([a-z]+)\\.?$"}
+{"組別": "容句型", "型": "每容加被", "正則": "(?i)^(?:then\\s+)?(\\d+)(?:\\s+more)?\\s+([a-z]+)\\s+(?:are\\s+added\\s+to|hatch\\s+in|are\\s+put\\s+in|are\\s+placed\\s+in)\\s+each\\s+([a-z]+)\\.?$"}
+{"組別": "容句型", "型": "每容加主", "正則": "(?i)^(?:then\\s+)?(?:he|she|it|they|[A-Z][a-z]+)\\s+(?:adds|puts|places)\\s+(\\d+)(?:\\s+more)?\\s+([a-z]+)\\s+(?:to|in|into|on)\\s+each\\s+([a-z]+)\\.?$"}
+{"組別": "容句型", "型": "每容得", "正則": "(?i)^each\\s+([a-z]+)\\s+gets\\s+(\\d+)(?:\\s+more)?\\s+([a-z]+)\\.?$"}
+{"組別": "容句型", "型": "每容前加", "正則": "(?i)^(\\d+)\\s+([a-z]+)\\s+per\\s+([a-z]+)\\s+are\\s+added\\.?$"}
+{"組別": "容句型", "型": "每容減被", "正則": "(?i)^(?:then\\s+)?(\\d+)\\s+([a-z]+)\\s+(?:die\\s+in|are\\s+removed\\s+from|are\\s+taken\\s+out\\s+of)\\s+each\\s+([a-z]+)\\.?$"}
+{"組別": "容句型", "型": "每容減主", "正則": "(?i)^(?:then\\s+)?(?:he|she|it|they|[A-Z][a-z]+)\\s+(?:takes|removes)\\s+(\\d+)\\s+([a-z]+)\\s+(?:out\\s+of|from)\\s+each\\s+([a-z]+)\\.?$"}
+{"組別": "容句型", "型": "全體加", "正則": "(?i)^(?:then\\s+)?(\\d+)\\s+([a-z]+)\\s+are\\s+added\\.?$"}
+{"組別": "容句型", "型": "全體減", "正則": "(?i)^(?:then\\s+)?(\\d+)\\s+([a-z]+)\\s+are\\s+(?:given\\s+away|removed|sold|lost|eaten)\\.?$"}
+{"組別": "容句型", "型": "容數增", "正則": "(?i)^(?:then\\s+)?(?:he|she|it|they|[A-Z][a-z]+)\\s+(?:gets|buys)\\s+(\\d+)\\s+more\\s+([a-z]+)(?:\\s+of\\s+the\\s+same\\s+size)?\\.?$"}
+{"組別": "容句型", "型": "容數減", "正則": "(?i)^(?:then\\s+)?(?:he|she|it|they|[A-Z][a-z]+)\\s+(?:gives\\s+away|sells|loses)\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "問殼", "型": "問付款", "正則": "(?i)^how\\s+(?:much(?:\\s+money)?|many\\s+(?:cents|dollars))\\s+did\\s+([A-Z][a-z]+|he|she)\\s+pay\\?$"}
+{"組別": "問殼", "型": "問找餘", "正則": "(?i)^how\\s+much\\s+(?:change\\s+(?:does|did)\\s+([A-Z][a-z]+|he|she)\\s+get|money\\s+(?:does|did)\\s+([A-Z][a-z]+|he|she)\\s+have\\s+left)\\?$"}
+{"組別": "問殼", "型": "問花費", "正則": "(?i)^(?:how\\s+much(?:\\s+money)?\\s+(?:does|did)\\s+([A-Z][a-z]+|he|she)\\s+spend(?:\\s+in\\s+total)?|what\\s+is\\s+the\\s+total\\s+cost\\s+of\\s+(?:his|her)\\s+purchases)\\?$"}
+{"組別": "問殼", "型": "問每容現", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+are\\s+(?:in|on)\\s+each\\s+([a-z]+)(?:\\s+now)?\\?$"}
+{"組別": "問殼", "型": "問容餘", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+are\\s+left\\?$"}
+{"組別": "問殼", "型": "問容總", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are\\s+(?:there(?:\\s+(?:now|in\\s+total))?|in\\s+the\\s+[a-z]+(?:\\s+now)?)|does\\s+(?:he|she|it|they|[A-Z][a-z]+)\\s+have(?:\\s+(?:now|in\\s+total))?)\\?$"}

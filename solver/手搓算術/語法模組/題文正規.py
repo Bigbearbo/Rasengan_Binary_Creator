@@ -515,6 +515,125 @@ def 親屬同位(q: str) -> str:
     新 = re.sub(f'\\b(?:[Hh]is|[Hh]er|[Tt]heir) ({親})\\b(?! [A-Z])', 換, 新)
     return 新
 
+def 住距干擾(q: str) -> str:
+    表 = 載().get('住距干擾') or {}
+    單, 詞 = (表.get('距離單位') or [], 表.get('距離詞') or [])
+    if not 單:
+        return q
+    句們 = 切句(q)
+    刪 = [i for i, s in enumerate(句們[:-1]) if re.fullmatch(f'[A-Z][a-z]+ (?:lives|lived) \\d+(?:\\.\\d+)? (?:{_式(單)}) (?:away(?: from [a-z ]+)?|from [a-z ]+)\\.', s)]
+    if len(刪) != 1:
+        return q
+    其餘 = ' '.join((s for i, s in enumerate(句們) if i not in 刪))
+    if re.search(f'(?i)\\b(?:{_式(詞)})s?\\b', 其餘):
+        return q
+    return 其餘
+
+def 屬性干擾(q: str) -> str:
+    表 = 載().get('屬性干擾') or {}
+    反 = {}
+    for a, b in 表.get('反義對') or []:
+        反[a], 反[b] = (b, a)
+    停 = set(表.get('停詞') or [])
+    if not 反:
+        return q
+    句們 = 切句(q)
+    if len(句們) < 3 or not 句們[-1].rstrip().endswith('?'):
+        return q
+    N = _數式()
+    m整 = re.fullmatch(f'(?:(?:A|An|The) [a-z]+(?: [a-z]+)? (?:has|have)|There (?:are|were)) (?:{N}) (?P<x>[a-z]+)\\b[^,]*\\.', 句們[0])
+    if not m整:
+        return q
+    X = m整['x']
+    if not X.endswith('s') and X not in (表.get('不規則複數總集合') or []):
+        return q
+
+    def _幹(w):
+        return w[:-1] if w.endswith('s') and (not w.endswith('ss')) else w
+    問 = 句們[-1]
+    問字 = {_幹(w) for w in re.findall('[a-z]+', 問.lower())} - {_幹(w) for w in 停}
+    for i in range(1, len(句們) - 1):
+        s = 句們[i]
+        段們 = None
+        m = re.fullmatch(f'Of (?:these|those|the|them)(?: {re.escape(X)})?, (?P<b>[^.]+)\\.', s)
+        if m and (not re.search('\\b(?:rest|remaining|others|remainder|other)\\b', m['b'])):
+            段們 = []
+            for p in re.split(',\\s+(?:and\\s+)?|\\s+and\\s+(?=(?:' + N + ')\\b)', m['b']):
+                mp = re.fullmatch(f'(?P<n>{N}) (?:of them )?(?P<p>[a-z][a-z ]*)', p, re.I)
+                if not mp:
+                    段們 = None
+                    break
+                段們.append((mp['n'], mp['p']))
+        m = re.fullmatch(f'There (?:are|were) (?P<n>{N}) (?P<a>[a-z]+) {re.escape(X)},? and (?P<m>{N}) {re.escape(X)} (?P<p>[a-z][a-z ]*)\\.', s, re.I)
+        if m:
+            段們 = [(m['n'], ('are ' if s.startswith('There are') else 'were ') + m['a']), (m['m'], m['p'])]
+        if not 段們 or len(段們) < 2:
+            continue
+        指 = []
+        for n, p in 段們:
+            mc = re.fullmatch('(?:are|were) (?P<c>[a-z]+)', p)
+            if mc:
+                c = _幹(mc['c'])
+                if c in 問字 or 反.get(c) in 問字:
+                    指.append((n, p, c))
+            elif {_幹(w) for w in p.split()} - {_幹(w) for w in 停} & 問字:
+                指.append((n, p, None))
+        if len(指) != 1 or 指[0][2] is None:
+            return q
+        n, p, c = 指[0]
+        句們[i] = f'{n} of the {X} {p}.'
+        if 反.get(c) in 問字:
+            第三 = set(表.get('第三類') or []) - {X, _幹(X)}
+            if 第三 & set(re.findall('[a-z]+', q[:q.rfind(問)].lower())):
+                return q
+            mq = re.fullmatch(f'How many (?:(?P<a>[a-z]+) {re.escape(X)}|(?P<b>[a-z]+)) (?:are|were) there\\?', 問)
+            w = mq and _幹(mq['a'] or mq['b'])
+            if not mq or w != 反[c]:
+                return q
+            句們[-1] = f'How many {X} {p.split()[0]} not {p.split()[1]}?'
+        return ' '.join(句們)
+    return q
+
+def _數式() -> str:
+    import 數詞
+    return '(?:\\d+(?:\\.\\d+)?|' + _式({**數詞.個, **數詞.十}) + ')'
+
+def 餘下分句(q: str) -> str:
+    表 = 載().get('餘下分句') or {}
+    現, 剩, 留 = (_式(表.get('現在詞') or []), _式(表.get('剩詞') or []), _式(表.get('留下分詞') or []))
+    if not (現 and 剩 and 留):
+        return q
+    N = _數式()
+    句們 = 切句(q)
+    for i, s in enumerate(句們[:-1]):
+        m = re.fullmatch(f'(?P<前>(?P<s>[A-Z][a-z]+|He|She|They) [a-z]+ (?:{N}) (?P<x>[a-z]+)(?: [^,.]*?)?),? and (?:{現}) (?P<h>has|have) (?P<m>{N})(?: (?P<x2>[a-z]+))? (?:{剩})\\.', s, re.I)
+        if m and m['s'][0].isupper():
+            X = m['x2'] or m['x']
+            句們[i] = f"{m['前']}. {m['s']} {m['h']} {m['m']} {X} {表['剩詞'][0]}."
+            continue
+        m = re.fullmatch(f'(?P<前>[A-Z][^,]*?),? (?:{留}) (?P<m>{N}) (?P<x>[a-z]+)(?P<pp> (?:in|on|at) (?:the|a|an) [a-z]+)?\\.', s)
+        if m:
+            句們[i] = f"{m['前']}. {m['m']} {m['x']} {('was' if m['m'] in ('1', 'one') else 'were')} {表['剩詞'][0]}{m['pp'] or ''}."
+            continue
+        m = re.fullmatch(f'There (?P<b>are|is) (?:{現}) (?P<m>{N}) (?P<r>[^.]+)\\.', s)
+        if m:
+            句們[i] = f"There {m['b']} {m['m']} {m['r']} {表['現在詞'][0]}."
+    新 = ' '.join(句們)
+    return 新 if 新 != ' '.join(切句(q)) else q
+
+def 加入代稱(q: str) -> str:
+    表 = 載().get('加入代稱') or {}
+    動, 代 = (_式(表.get('動詞') or []), _式(表.get('代') or []))
+    if not (動 and 代):
+        return q
+    句們 = 切句(q)
+    for i, s in enumerate(句們):
+        m = re.search(f'\\b(?:more )?(?P<x>[a-z]+s) (?P<v>{動}) (?:{代})(?=[.?])', s)
+        if m and i > 0 and re.search(f"\\b{m['x']}\\b", ' '.join(句們[:i])):
+            句們[i] = s[:m.end('v')] + s[m.end():]
+    新 = ' '.join(句們)
+    return 新 if 新 != ' '.join(切句(q)) else q
+
 def 歸屬句(q: str) -> str:
     動們 = (載().get('歸屬句') or {}).get('動詞') or {}
     if not 動們:
@@ -533,10 +652,10 @@ def 關係子句拆(q: str) -> str:
     if not 詞們:
         return q
     from 句子成分 import 是人名
-    不拆 = set((載().get('關係子句拆') or {}).get('不拆動詞') or [])
+    只拆 = set((載().get('關係子句拆') or {}).get('拆動詞') or [])
 
     def 換(m):
-        if not 是人名(m['N'], q) or m['c'].split()[0].lower() in 不拆:
+        if not 是人名(m['N'], q) or m['c'].split()[0].lower() not in 只拆:
             return m.group(0)
         return f"{m['N']} {m['c']}. {m['N']} {m['r']}"
     return re.sub(f'(?:(?<=^)|(?<=[.!?] ))(?P<N>[A-Z][a-z]+), (?:{_式(詞們)}) (?P<c>[^,.?!]+), (?P<r>[a-z][^.?!]*[.?!])', 換, q)

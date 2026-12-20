@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import hashlib
+import json
 import re
 _尺 = ('開發半', '外池')
 _判 = {'O': '對', 'X': '錯', '-': '拒', 'D': '差', 'B': '壞', 'R': '近'}
@@ -44,6 +46,17 @@ def _總數(驗):
     if isinstance(計, dict) and all((k in _判.values() and type(v) is int and (v >= 0) for k, v in 計.items())):
         return dict(計)
 
+def _雙版相符(原, 左, 右, 指紋):
+    from fractions import Fraction
+    if 原 is None:
+        return False
+    q, g, 階 = 原
+    if 階 not in ('ASDIV', 'SVAMP') or type(g) not in (Fraction, int):
+        return False
+    欄 = (q, type(g).__name__, str(g), '', 階)
+    舊式 = hashlib.sha256(json.dumps(欄, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+    return {左, 右} == {舊式, 指紋(*原)}
+
 def 產生(舊, 新, 題源, 題面指紋, *, 舊詳=None, 新詳=None, 首差=None, 舊旗=None, 新旗=None):
     報 = {'舊': {'版': 舊.get('版'), '旗標': 舊旗, '資料指紋': 舊.get('資料指紋')}, '新': {'版': 新.get('版'), '旗標': 新旗, '資料指紋': 新.get('資料指紋')}, '比較': {}, '逐題': {類: [] for 類 in _退.values()}}
     資料 = _資料(舊)
@@ -60,21 +73,27 @@ def 產生(舊, 新, 題源, 題面指紋, *, 舊詳=None, 新詳=None, 首差=N
     舊詳, 新詳, 首差 = (舊詳 or {}, 新詳 or {}, 首差 or {})
     for 尺 in _尺:
         a, b = (_列(舊.get(尺)), _列(新.get(尺)))
-        if a is None or b is None or a.keys() != b.keys() or any((a[i][1] != b[i][1] for i in a)):
+        if a is None or b is None or a.keys() != b.keys():
             報['比較'][尺] = {'狀態': '少一臂、欄位損毀或題面不同'}
             continue
+        未核 = 0
         小計 = {類: 0 for 類 in _退.values()}
         for i, (舊判, fp) in a.items():
-            新判 = b[i][0]
+            新判, 新fp = b[i]
+            key = (尺, i)
+            原 = 題源.get(key)
+            if fp != 新fp and (not (尺 == '外池' and _雙版相符(原, fp, 新fp, 題面指紋))):
+                未核 += 1
+                continue
             類 = _退.get(舊判 + 新判)
             if 類 is None:
                 continue
             小計[類] += 1
-            key = (尺, i)
-            原 = 題源.get(key)
-            找到 = 原 is not None and 題面指紋(*原) == fp
-            報['逐題'][類].append({'尺': 尺, '題號': i, '題面指紋': fp, '原文': 原[0] if 找到 else None, '標答': str(原[1]) if 找到 else None, '原題狀態': '指紋相符' if 找到 else '待核對凍結原題', '舊': _答況(_判[舊判], 舊詳.get(key), 舊.get('版'), fp), '新': _答況(_判[新判], 新詳.get(key), 新.get('版'), fp), '首差': 首差.get(key) or '待定位'})
+            找到 = fp != 新fp or (原 is not None and 題面指紋(*原) == fp)
+            報['逐題'][類].append({'尺': 尺, '題號': i, '題面指紋': 新fp, **({'舊題面指紋': fp, '新題面指紋': 新fp} if fp != 新fp else {}), '原文': 原[0] if 找到 else None, '標答': str(原[1]) if 找到 else None, '原題狀態': '指紋相符' if 找到 else '待核對凍結原題', '舊': _答況(_判[舊判], 舊詳.get(key), 舊.get('版'), fp), '新': _答況(_判[新判], 新詳.get(key), 新.get('版'), 新fp), '首差': 首差.get(key) or '待定位'})
         報['比較'][尺] = {'狀態': '已比', '退步數': 小計}
+        if 未核:
+            報['比較'][尺].update(狀態='部分可比' if 未核 < len(a) else '題面不同', 未核數=未核)
     return 報
 
 def 題源():

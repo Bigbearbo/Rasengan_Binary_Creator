@@ -167,6 +167,8 @@ def _思考迴圈表(q):
         return None
     if _雙收方(_句s0):
         return None
+    if 題文正規.各有(q) != q:
+        return None
     import 字組
     if any((re.search('\\b\\d+(?:\\.\\d+)? (?:[a-z-]+ ){0,2}?[a-z]+ (?:are|were|is|was|have been|had been) (?:then |later |also )?' + 字組.選('方向兩讀被動') + '\\b', x) for x in _句s0[:-1])):
         return None
@@ -393,6 +395,10 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 只換改到的句(q, 題文正規.容量句)
     q = 只換改到的句(q, 題文正規.合計代稱)
     q = 只換改到的句(q, 題文正規.親屬同位)
+    q = 只換改到的句(q, 題文正規.住距干擾)
+    q = 只換改到的句(q, 題文正規.屬性干擾)
+    q = 只換改到的句(q, 題文正規.餘下分句)
+    q = 只換改到的句(q, 題文正規.加入代稱)
     q = 只換改到的句(q, 題文正規.歸屬句)
     q = 只換改到的句(q, 題文正規.各有)
     q = 題文正規.鐘點區間(q)
@@ -531,9 +537,10 @@ def _不及物沒消費(q: str, r: dict) -> dict:
             m期 = re.match('(?i)(?:' + '|'.join(map(re.escape, 期)) + ')\\s+(?:\\S+\\s+){1,2}?[a-z]+,\\s*(.*)$', s)
             if m期 and {str(x[2]) for x in 每句出事實._數們(m期.group(1))} & 起值:
                 return {'判': '拒', '答': None, '因': f"【規則守門】期末狀態句的量讀成起始量（原答 {r.get('答')}）：{s[:80]}", '表': 表, '類': '規則守門', '來源': r.get('來源')}
-    缺 = 出口沒消費的數(q, [r.get('表') or ''])
+    數q = 題文正規.屬性干擾(題文正規.住距干擾(題文正規.關係子句拆(q)))
+    缺 = 出口沒消費的數(數q, [r.get('表') or ''])
     from collections import Counter as _C
-    體計 = _C((str(x[2]) for s in re.split('(?<=[.!?])\\s+', q.strip())[:-1] for x in 每句出事實._數們(s)))
+    體計 = _C((str(x[2]) for s in re.split('(?<=[.!?])\\s+', 數q.strip())[:-1] for x in 每句出事實._數們(s)))
     表計 = _C()
     for L in 表.splitlines():
         if (m量 := re.match('量 \\S+ = (\\d+(?:\\.\\d+)?)\\b', L)):

@@ -1,0 +1,21 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|many|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"people": "person", "children": "child", "dollars": "money", "dollar": "money", "money": "money", "candies": "candy", "books": "book", "stickers": "sticker", "pens": "pen", "marbles": "marble", "cards": "card", "shells": "shell", "beads": "bead", "coins": "coin", "stamps": "stamp", "nuts": "nut", "pears": "pear", "cookies": "cookie", "balls": "ball", "grapes": "grape", "apples": "apple"}}
+{"組別": "分數詞", "對照": {"half": [1, 2], "a half": [1, 2], "a third": [1, 3], "one third": [1, 3], "a quarter": [1, 4], "one quarter": [1, 4], "a fourth": [1, 4], "one fourth": [1, 4]}}
+{"組別": "倍數詞", "對照": {"twice": 2, "two times": 2, "double": 2, "three times": 3, "triple": 3, "four times": 4, "five times": 5, "2 times": 2, "3 times": 3, "4 times": 4, "5 times": 5}}
+{"組別": "比較句", "型": "人初有", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:has|owns|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "比較句", "型": "差比較", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:has|owns|had)\\s+(\\d+(?:\\.\\d+)?)\\s+(more|fewer|less)\\s+([a-z]+)\\s+than\\s+(him|her|[A-Z][a-z]+)\\.?$"}
+{"組別": "比較句", "型": "倍比較", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:has|owns|had)\\s+(twice|double|triple|(?:two|three|four|five|\\d+)\\s+times)\\s+as\\s+(?:many|much)\\s+([a-z]+)\\s+as\\s+(him|her|[A-Z][a-z]+)\\.?$"}
+{"組別": "知和句", "型": "總和句", "正則": "(?i)^the\\s+(?:sum|total)(?:\\s+(?:of\\s+the\\s+[a-z]+|[a-z]+))?\\s+of\\s+(\\d+(?:\\.\\d+)?)\\s+[a-z]+(?:\\s+[a-z]+)?\\s+(?:is|was)\\s+(\\d+(?:\\.\\d+)?)(?:\\s+[a-z]+)?\\.?$"}
+{"組別": "略轉句", "型": "給全部", "正則": "(?i)^([A-Z][a-z]+)\\s+gives\\s+(?:([A-Z][a-z]+)\\s+(?:his|her)\\s+([a-z]+)|all\\s+(?:of\\s+)?(?:them|his\\s+[a-z]+|her\\s+[a-z]+)\\s+to\\s+([A-Z][a-z]+))\\.?$"}
+{"組別": "略轉句", "型": "得全部", "正則": "(?i)^([A-Z][a-z]+)\\s+gets\\s+all\\s+(?:his|her)\\s+([a-z]+)\\.?$"}
+{"組別": "略轉句", "型": "同給全", "正則": "(?i)^they\\s+give\\s+all\\s+their\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "略轉句", "型": "給分數", "正則": "(?i)^([A-Z][a-z]+)\\s+gives\\s+(half|a\\s+half|a\\s+third|one\\s+third|a\\s+quarter|one\\s+quarter|a\\s+fourth|one\\s+fourth)\\s+of\\s+(?:his|her)\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "略轉句", "型": "被給分", "正則": "(?i)^(half|a\\s+half|a\\s+third|one\\s+third|a\\s+quarter|one\\s+quarter|a\\s+fourth|one\\s+fourth)\\s+of\\s+([A-Z][a-z]+)'s\\s+([a-z]+)\\s+(?:are|is)\\s+given\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "略轉句", "型": "取分數", "正則": "(?i)^([A-Z][a-z]+)\\s+takes\\s+(half|a\\s+half|a\\s+third|one\\s+third|a\\s+quarter|one\\s+quarter|a\\s+fourth|one\\s+fourth)\\s+of\\s+([A-Z][a-z]+)'s\\s+([a-z]+)\\.?$"}
+{"組別": "略轉句", "型": "失給餘", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:loses|spends|eats)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+and\\s+gives\\s+the\\s+rest\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "略轉句", "型": "各給他", "正則": "(?i)^each\\s+of\\s+them\\s+gives\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)\\.?$"}
+{"組別": "問殼", "型": "問人有", "正則": "(?i)^how\\s+(?:many|much)\\s+([a-z]+)\\s+does\\s+(he|she|[A-Z][a-z]+)\\s+have(?:\\s+now)?\\?$"}
+{"組別": "問殼", "型": "問合有", "正則": "(?i)^how\\s+(?:many|much)\\s+([a-z]+)\\s+do\\s+they\\s+have\\s+(?:altogether|in\\s+total|in\\s+all|together)\\?$"}
+{"組別": "問殼", "型": "問平均", "正則": "(?i)^(?:what\\s+is\\s+(?:their|the)\\s+(?:average|mean)(?:\\s+[a-z]+(?:\\s+[a-z]+)?(?:\\s+of\\s+(?:the\\s+|a\\s+|an\\s+)?[a-z]+)?)?|find\\s+the\\s+(?:mean|average))\\.?\\??$"}
+{"組別": "代詞表", "受格": ["him", "her"], "主格": ["he", "she"]}

@@ -190,6 +190,9 @@ def 切分比例問(讀者: Any, 問句: str) -> Optional[str]:
         讀者.簿.事實.extend(_補移轉)
     if not 狀態['消耗格們']:
         return '切分比例問：缺少消耗紀錄'
+    _未接 = getattr(讀者, '未接', None) or set()
+    if any((g not in 狀態['收編格'] for g in _未接)):
+        return '切分比例問：存在未接數格，讓位拒答'
     原文 = getattr(讀者, '原文', '') or ''
     if 規['模糊式'] and 規['模糊式'].search(原文):
         return '切分比例問：含模糊量詞'

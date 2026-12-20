@@ -1,0 +1,26 @@
+{"類": "設定", "檔名": "多人全轉與折半時序_主線插槽.jsonl"}
+{"類": "不規則複數", "表": {"candies": "candy", "berries": "berry", "cherries": "cherry", "boxes": "box", "dishes": "dish", "glasses": "glass", "tomatoes": "tomato", "potatoes": "potato", "leaves": "leaf", "knives": "knife", "children": "child", "people": "person", "sheep": "sheep", "fish": "fish"}}
+{"類": "代詞表", "表": ["he", "she", "him", "her", "his"]}
+{"類": "詞數表", "表": {"no": "0", "zero": "0", "a": "1", "an": "1", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10"}}
+{"類": "正則", "鍵": "切句", "式": "(?<=[.!?])\\s+"}
+{"類": "正則", "鍵": "取數", "式": "\\d+(?:\\.\\d+)?"}
+{"類": "正則", "鍵": "模糊詞", "式": "(?i)\\b(?:some|several|few|part\\s+of|about|around|roughly|approximately|nearly|almost|various|certain|they|we)\\b"}
+{"類": "正則", "鍵": "人初有", "式": "^(?:(?:Her|His)\\s+(?:brother|sister|friend|cousin)\\s+)?(?P<p1>[A-Z][a-z]+)\\s+(?:has|had|began\\s+with|started\\s+with)\\s+(?P<n1>\\d+|no)\\s+(?P<o1>[A-Za-z]+)(?:\\s+(?:before|at\\s+first|originally))?\\.?$"}
+{"類": "正則", "鍵": "前時初有", "式": "^Before\\s+(?:getting|receiving|buying)\\s+the\\s+[A-Za-z]+,\\s+(?P<p1>[A-Z][a-z]+)\\s+had\\s+(?P<n1>\\d+)\\s+(?P<o1>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "後補前初有", "式": "^(?P<p1>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?P<n1>\\d+)\\s+(?P<o1>[A-Za-z]+)\\s+before\\s+(?:getting|receiving)\\s+the\\s+[A-Za-z]+\\.?$"}
+{"類": "正則", "鍵": "固定移轉", "式": "^(?:Then\\s+|Later\\s+)?(?P<a1>He|She|he|she|[A-Z][a-z]+)\\s+(?:gives|gave)\\s+(?P<n1>\\d+)\\s+(?P<o1>[A-Za-z]+)\\s+to\\s+(?P<b1>him|her|[A-Z][a-z]+)(?:,\\s+who\\s+had\\s+(?P<bn>\\d+|no)\\s+(?P<bo>[A-Za-z]+)\\s+before)?\\.?$"}
+{"類": "正則", "鍵": "雙賓移轉", "式": "^(?:Then\\s+|Later\\s+)?(?P<a1>He|She|he|she|[A-Z][a-z]+)\\s+(?:gives|gave)\\s+(?P<b1>him|her|[A-Z][a-z]+)\\s+(?P<n1>\\d+)\\s+(?P<o1>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "全轉給人", "式": "^(?:Then\\s+|Later\\s+)?(?P<a1>He|She|he|she|[A-Z][a-z]+)\\s+(?:gives|gave)\\s+(?:all\\s+of\\s+them|all\\s+(?:his|her)\\s+(?P<o1>[A-Za-z]+)|(?:his|her)\\s+(?P<o2>[A-Za-z]+))\\s+to\\s+(?:[A-Z][a-z]+'s\\s+(?:brother|sister|friend)\\s+)?(?P<b1>[A-Z][a-z]+)(?:,\\s+who\\s+(?:already\\s+)?had\\s+(?P<bn>\\d+)\\s+(?P<bo>[A-Za-z]+))?\\.?$"}
+{"類": "正則", "鍵": "折半轉或棄", "式": "^(?:Then\\s+|Later\\s+)?(?P<a1>He|She|he|she|[A-Z][a-z]+)\\s+(?:then\\s+)?(?:gives|gave)\\s+half(?:\\s+of\\s+(?:his|her)(?:\\s+remaining)?\\s+(?P<o1>[A-Za-z]+))?\\s+(?:(?P<aw>away)|to\\s+(?P<b1>him|her|[A-Z][a-z]+))\\.?$"}
+{"類": "正則", "鍵": "連兩折半", "式": "^(?P<a1>He|She|[A-Z][a-z]+)\\s+(?:gives|gave)\\s+half\\s+of\\s+(?:his|her)\\s+(?P<o1>[A-Za-z]+)\\s+to\\s+(?P<b1>[A-Z][a-z]+)\\s+and\\s+half\\s+of\\s+(?:his|her)\\s+remaining\\s+(?P<o2>[A-Za-z]+)\\s+to\\s+(?P<b2>[A-Z][a-z]+)\\.?$"}
+{"類": "正則", "鍵": "借入句", "式": "^(?:Then\\s+|Later\\s+)?(?P<b1>[A-Z][a-z]+)\\s+(?:borrowed|borrows|took|takes)\\s+(?P<n1>\\d+)\\s+(?P<o1>[A-Za-z]+)\\s+from\\s+(?P<a1>[A-Z][a-z]+)(?:\\s+and\\s+(?:ate|eats)\\s+(?P<en>\\d+|one)\\s+of\\s+them)?\\.?$"}
+{"類": "正則", "鍵": "歸還句", "式": "^(?:Then\\s+|Later\\s+)?(?P<a1>[A-Z][a-z]+)\\s+(?:returned|returns)\\s+(?P<n1>\\d+)\\s+(?P<o1>[A-Za-z]+)\\s+to\\s+(?P<b1>[A-Z][a-z]+)\\.?$"}
+{"類": "正則", "鍵": "單人增減", "式": "^(?:Then\\s+|Later\\s+)?(?P<a1>He|She|he|she|[A-Z][a-z]+)\\s+(?P<v1>found|finds|bought|buys|got|gets|lost|loses|ate|eats|spent|spends)\\s+(?P<n1>\\d+)\\s+(?P<o1>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "先折半後增減", "式": "^After\\s+giving\\s+half\\s+of\\s+(?:his|her)\\s+(?P<o1>[A-Za-z]+)\\s+to\\s+(?P<b1>[A-Z][a-z]+),\\s+(?P<a1>he|she|[A-Z][a-z]+)\\s+(?P<v1>found|bought|got|lost|ate)\\s+(?P<n1>\\d+)\\s+(?P<o2>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "先給回後事", "式": "^After\\s+giving\\s+(?P<n1>\\d+)\\s+(?P<o1>[A-Za-z]+)\\s+to\\s+(?P<b1>[A-Z][a-z]+),\\s+and\\s+receiving\\s+(?P<n2>\\d+)\\s+(?P<o2>[A-Za-z]+)\\s+(?:back\\s+)?from\\s+(?P<b2>[A-Z][a-z]+),\\s+(?P<a1>he|she|[A-Z][a-z]+)\\s+(?:(?P<v1>lost|found|ate|bought)\\s+(?P<n3>\\d+)\\s+(?P<o3>[A-Za-z]+)|(?P<v2>gave\\s+half\\s+of\\s+(?:his|her)\\s+(?P<o4>[A-Za-z]+)\\s+to\\s+(?P<b3>[A-Z][a-z]+)))\\.?$"}
+{"類": "正則", "鍵": "單句先給後問", "式": "^After\\s+(?P<a1>[A-Z][a-z]+)\\s+gave\\s+(?P<b1>[A-Z][a-z]+)\\s+(?P<n1>\\d+)\\s+(?P<o1>[A-Za-z]+),\\s+how\\s+many\\s+(?P<oq>[A-Za-z]+)\\s+did\\s+(?P<tq>[A-Z][a-z]+)\\s+have\\s+if\\s+(?P<p2>[A-Z][a-z]+)\\s+had\\s+(?P<n2>\\d+)\\s+(?P<o2>[A-Za-z]+)\\s+before\\?$"}
+{"類": "正則", "鍵": "問人現有", "式": "^How\\s+(?:many\\s+(?P<o1>[A-Za-z]+)|much\\s+(?P<o2>money))\\s+does\\s+(?P<p1>[A-Z][a-z]+)\\s+have(?:\\s+(?:now|left))?\\?$"}
+{"類": "增動詞", "詞": ["found", "finds", "bought", "buys", "got", "gets"]}
+{"類": "減動詞", "詞": ["lost", "loses", "ate", "eats", "spent", "spends"]}
+{"類": "去尾表", "表": [["ies", 3, "y"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["ses", 2, ""]]}
+{"類": "同義物組", "組": ["dollar", "money"]}

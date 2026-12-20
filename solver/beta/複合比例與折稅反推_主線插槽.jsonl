@@ -1,0 +1,23 @@
+{"類": "設定", "檔名": "複合比例與折稅反推_主線插槽.jsonl"}
+{"類": "正則", "鍵": "模糊詞", "式": "(?i)\\b(?:some|several|few|about|around|approximately|roughly|nearly|almost|at\\s+least|at\\s+most|more\\s+than\\s+\\$?\\d|less\\s+than\\s+\\$?\\d|fewer\\s+than\\s+\\d|unknown)\\b"}
+{"類": "正則", "鍵": "取數", "式": "\\d+(?:\\.\\d+)?"}
+{"類": "正則", "鍵": "切句", "式": "(?<=[.!?])\\s+"}
+{"類": "正則", "鍵": "原值句", "式": "(?i)^(?:a|an|the)\\s+(?:[a-z]+\\s+)?(?:costs?|has|had|sold|is\\s+priced\\s+at|price\\s+of)\\s+\\$?(\\d+(?:\\.\\d+)?)(?:\\s+(?:dollars?|people|items?|[a-z]+))?(?:\\s+on\\s+[A-Za-z]+)?\\.?$"}
+{"類": "正則", "鍵": "單步折句", "式": "(?i)^(?:then\\s+|later,\\s*)?(?:it|the\\s+price|its\\s+[a-z]+)\\s+(?:is\\s+(?:(?:on\\s+sale\\s+for|discounted\\s+by)\\s+)?|(?:decreases?|drops?|dropped)\\s+by\\s+)(?:another\\s+)?(\\d+(?:\\.\\d+)?)\\s*%(?:\\s+off)?\\.?$"}
+{"類": "正則", "鍵": "單步增句", "式": "(?i)^(?:then\\s+|later,\\s*)?(?:it|the\\s+price|its\\s+[a-z]+|sales)\\s+(?:increases?\\s+by|increased\\s+by|rises?\\s+by|rose\\s+by)\\s+(?:another\\s+)?(\\d+(?:\\.\\d+)?)\\s*%\\.?$"}
+{"類": "正則", "鍵": "單句漲跌鏈", "式": "(?i)^(?:its\\s+[a-z]+|a\\s+price\\s+of\\s+\\$?(\\d+(?:\\.\\d+)?)|sales)\\s+(increases?|increased|decreases?|decreased|rises?|rose|drops?|dropped)\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*%[^.]*?\\band\\s+(?:then\\s+)?(increases?|increased|decreases?|decreased|rises?|rose|drops?|dropped)\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*%[^.]*\\.?$"}
+{"類": "正則", "鍵": "先漲後折句1", "式": "(?i)^a\\s+store\\s+raises\\s+the\\s+price\\s+of\\s+a\\s+\\$(\\d+(?:\\.\\d+)?)\\s+[a-z]+\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*%\\.?$"}
+{"類": "正則", "鍵": "先漲後折句2", "式": "(?i)^later,\\s+it\\s+offers\\s+a\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s+discount\\s+on\\s+the\\s+new\\s+price\\.?$"}
+{"類": "正則", "鍵": "稅率句", "式": "(?i)^(?:sales\\s+|the\\s+)?tax(?:\\s+rate)?\\s+is\\s+(\\d+(?:\\.\\d+)?)\\s*%\\.?$"}
+{"類": "正則", "鍵": "稅加小費句", "式": "(?i)^tax\\s+is\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s+and\\s+tip\\s+is\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s+of\\s+the\\s+[a-z]+\\s+price\\s+before\\s+tax\\.?$"}
+{"類": "正則", "鍵": "付款鈔票句", "式": "(?i)^(?:[A-Z][a-z]+|he|she|they)\\s+(?:pays?|paid)\\s+with\\s+(?:a\\s+)?(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollars?)(?:\\s+bill)?\\.?$"}
+{"類": "正則", "鍵": "多件合折句", "式": "(?i)^[A-Z][a-z]+\\s+(?:buys?|bought)\\s+(\\d+)\\s+[a-z]+\\s+at\\s+(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollars?)\\s+each\\s+and\\s+gets?\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s+off\\s+the\\s+total\\s+bill\\.?$"}
+{"類": "正則", "鍵": "相對百分比較句", "式": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+costs?\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s+(more|less)\\s+than\\s+the\\s+[a-z]+\\.?$"}
+{"類": "正則", "鍵": "分數相對句1", "式": "(?i)^[A-Z][a-z]+\\s+scored\\s+(\\d+(?:\\.\\d+)?)\\s+points\\s+on\\s+test\\s+\\d+\\.?$"}
+{"類": "正則", "鍵": "分數相對句2", "式": "(?i)^(?:he|she|[A-Z][a-z]+)\\s+scored\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s+(more|less)\\s+points\\s+on\\s+test\\s+\\d+\\s+than\\s+on\\s+test\\s+\\d+\\.?$"}
+{"類": "正則", "鍵": "反推原價後置", "式": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+(?:costs?|sells\\s+(?:a|an|the)\\s+[a-z]+\\s+for)\\s+(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollars?)\\s+after\\s+a\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s+(discount|markup)(?:\\s+from\\s+its\\s+wholesale\\s+price)?\\.?$"}
+{"類": "正則", "鍵": "反推原價前置", "式": "(?i)^after\\s+a\\s+(\\d+(?:\\.\\d+)?)\\s*%\\s+(discount|markup),\\s+(?:a|an|the)\\s+[a-z]+\\s+costs?\\s+(?:\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s+dollars?)\\.?$"}
+{"類": "正則", "鍵": "問最終值", "式": "(?i)^(?:what\\s+is\\s+the\\s+(?:final\\s+price|total\\s+cost)|how\\s+(?:many\\s+(?:people|items|points)|much\\s+does\\s+(?:he|she|the\\s+[a-z]+|[A-Z][a-z]+)\\s+(?:cost|pay)))\\b"}
+{"類": "正則", "鍵": "問變動額", "式": "(?i)^how\\s+much\\s+(more|less)\\s+does\\s+the\\s+[a-z]+\\s+cost\\s+now\\??$"}
+{"類": "正則", "鍵": "問原價", "式": "(?i)^what\\s+was\\s+the\\s+(?:original\\s+(?:price|cost)|wholesale\\s+price)(?:\\s+of\\s+the\\s+[a-z]+)?\\??$"}
+{"類": "正則", "鍵": "問找零", "式": "(?i)^how\\s+much\\s+change\\b"}

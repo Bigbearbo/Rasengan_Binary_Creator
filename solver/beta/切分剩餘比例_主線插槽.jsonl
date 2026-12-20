@@ -1,6 +1,6 @@
 {"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|few|about|around|approximately|nearly|almost|at least|at most|more than|less than|unknown)\\b"}
-{"組別": "敘述式", "型": "整體等分", "正則": "(?i)^(?:a|the|one)\\s+([a-z]+)\\s+(?:is|was)\\s+(?:cut|divided|split|sliced)\\s+into\\s+(\\d+)\\s+(?:equal\\s+)?([a-z]+)\\s*\\.?$"}
-{"組別": "敘述式", "型": "被動消耗", "正則": "(?i)^(?:then\\s+|next\\s+|later\\s+)?(\\d+)\\s+(?:more\\s+)?([a-z]+)\\s+(?:is|was|are|were)\\s+(?:eaten|given\\s+away|taken|sold|used|removed|lost|shared|served)\\s*\\.?$"}
+{"組別": "敘述式", "型": "整體等分", "正則": "(?i)^(?:(?:in|on|at)\\s+the\\s+[a-z]+(?:\\s+[a-z]+)?\\s*,\\s*)?(?:a|the|one)\\s+([a-z]+)\\s+(?:is|was)\\s+(?:cut|divided|split|sliced)\\s+into\\s+(\\d+)\\s+(?:equal\\s+)?([a-z]+)\\s*\\.?$"}
+{"組別": "敘述式", "型": "被動消耗", "正則": "(?i)^(?:first\\s+|then\\s+|next\\s+|later\\s+)?(?:and\\s+)?(?:first\\s+|then\\s+|next\\s+|later\\s+)?(\\d+)\\s+(?:more\\s+)?([a-z]+)\\s+(?:is|was|are|were)\\s+(?:eaten|given\\s+away|taken|sold|used|removed|lost|shared|served)\\s*\\.?$"}
 {"組別": "問殼", "型": "問剩餘分數", "正則": "(?i)^what\\s+fraction\\s+of\\s+(?:the\\s+)?([a-z]+)\\s+(?:is|are|was|were)\\s+(?:left|remaining|left\\s+over|still\\s+left)\\s*\\??$"}
 {"組別": "問殼", "型": "問消耗分數", "正則": "(?i)^what\\s+fraction\\s+of\\s+(?:the\\s+)?([a-z]+)\\s+(?:is|are|was|were)\\s+(?:eaten|given\\s+away|taken|sold|used|gone)\\s*\\??$"}
 {"組別": "敘述式", "型": "主動消耗", "正則": "(?i)^(?:then\\s+)?(?:someone|a\\s+person|he|she|they|[A-Z][a-z]+)\\s+(?:eats?|ate|gives?\\s+away|gave\\s+away|takes?|took|uses?|used|removes?|removed)\\s+(\\d+)\\s+(?:more\\s+)?([a-z]+)\\s*\\.?$"}

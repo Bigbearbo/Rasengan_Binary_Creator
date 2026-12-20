@@ -7,8 +7,14 @@
 {"組別": "敘述式", "型": "起時加時長", "正則": "(?i)^([^0-9]*?)\\b(starts?|begins?|leaves?|departs?|arrives?|opens?|runs?)\\s+at\\s+(1[0-2]|0?[1-9])(?::([0-5]\\d))?\\s*(a\\.?m\\.?|p\\.?m\\.?)\\s*,?\\s*and\\s+(?:lasts?|takes?|runs?\\s+for)\\s+(?:(\\d+)\\s*hours?(?:\\s*(?:and\\s+)?(\\d+)\\s*minutes?)?|(\\d+)\\s*minutes?)\\s*\\.?$"}
 {"組別": "敘述式", "型": "單時事件句", "正則": "(?i)^([^0-9]*?)\\b(starts?|begins?|leaves?|departs?|arrives?|lands?|reaches?|opens?|runs?|parks?|parked|works?|worked|drives?|drove|operates?|operated|paints?|painted|pumps?|pumped|fills?|filled|ends?|finishes?|closes?|stops?|to|until)(?:\\s+(?:at|from|until))?\\s+(1[0-2]|0?[1-9])(?::([0-5]\\d))?\\s*(a\\.?m\\.?|p\\.?m\\.?)(?:\\s+(?:the\\s+next\\s+day|next\\s+day|the\\s+next\\s+morning|next\\s+morning|the\\s+following\\s+day))?\\s*\\.?$"}
 {"組別": "敘述式", "型": "時長續句", "正則": "(?i)^[^0-9]*?\\b(?:lasts?|takes?|runs?\\s+for)\\s+(?:(\\d+)\\s*hours?(?:\\s*(?:and\\s+)?(\\d+)\\s*minutes?)?|(\\d+)\\s*minutes?)\\s*\\.?$"}
-{"組別": "問殼", "型": "問分鐘", "正則": "(?i)^how\\s+many\\s+minutes\\b[^?]*\\??$"}
-{"組別": "問殼", "型": "問小時", "正則": "(?i)^how\\s+many\\s+hours\\b[^?]*\\??$"}
+{"組別": "問殼", "型": "問分鐘", "正則": "(?i)^how\\s+many\\s+minutes\\b(?!.*\\bmidnight\\b)[^?]*\\??$"}
+{"組別": "問殼", "型": "問小時", "正則": "(?i)^how\\s+many\\s+hours\\b(?!.*\\bmidnight\\b)[^?]*\\??$"}
 {"組別": "問殼", "型": "問時刻", "正則": "(?i)^(?:what\\s+time|when)\\b[^?]*\\??$"}
 {"組別": "時段對照", "上午": ["am", "a.m", "a.m."], "下午": ["pm", "p.m", "p.m."]}
 {"組別": "時刻格式", "上午尾": "a.m.", "下午尾": "p.m."}
+{"組別": "非物件詞", "詞們": ["and", "or", "but", "so", "then", "later", "next", "finally", "after", "before", "when", "while", "if", "it", "he", "she", "they", "we", "you", "i", "this", "that", "these", "those", "there", "here", "the", "a", "an", "his", "her", "their", "its", "our", "my", "your", "at", "in", "on", "to", "from", "by", "for", "of", "with", "as", "into", "onto", "still", "also", "just", "only", "already", "again", "now", "today", "yesterday", "tomorrow"]}
+{"組別": "結構詞規則", "類型": "並列續接", "承接主體": true, "時序": "承前", "正則": "(?i)^(and|or|also)\\b[\\s,]*"}
+{"組別": "結構詞規則", "類型": "時序推進", "承接主體": true, "時序": "後於前事件", "正則": "(?i)^(after\\s+that|afterwards|then|later|next|finally)\\b[\\s,]*"}
+{"組別": "結構詞規則", "類型": "轉折", "承接主體": true, "時序": "承前", "正則": "(?i)^(but|however)\\b[\\s,]*"}
+{"組別": "結構詞規則", "類型": "因果承接", "承接主體": true, "時序": "後於前事件", "正則": "(?i)^(so|therefore)\\b[\\s,]*"}
+{"組別": "結構詞規則", "類型": "同時", "承接主體": false, "時序": "同期", "正則": "(?i)^(meanwhile)\\b[\\s,]*"}

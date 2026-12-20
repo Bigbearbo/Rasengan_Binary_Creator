@@ -1,0 +1,30 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|about|around|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["ses", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"children": "child", "men": "man", "women": "woman", "people": "person", "roses": "rose", "dollars": "dollar", "money": "dollar"}}
+{"組別": "上位詞表", "表": {"flower": ["rose", "tulip", "daisy", "lily", "sunflower"], "child": ["boy", "girl"], "student": ["boy", "girl"], "person": ["man", "woman", "boy", "girl"], "fruit": ["apple", "pear", "orange", "banana"], "animal": ["cat", "dog", "bird", "rabbit"]}}
+{"組別": "反子集表", "表": {"boy": "girl", "girl": "boy", "man": "woman", "woman": "man", "adult": "child", "child": "adult"}}
+{"組別": "分數詞表", "表": {"half": "1/2", "a half": "1/2", "a third": "1/3", "third": "1/3", "a quarter": "1/4", "quarter": "1/4", "a fifth": "1/5"}}
+{"組別": "句型", "型": "雙集初始", "正則": "(?i)^there\\s+are\\s+(\\d+)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+and\\s+(\\d+)\\s+([a-z]+(?:\\s+[a-z]+)?)(?:\\s+in\\s+the\\s+([a-z]+))?[.!?]?$"}
+{"組別": "句型", "型": "總含子集總", "正則": "(?i)^there\\s+are\\s+(\\d+)\\s+([a-z]+(?:\\s+(?!in\\b)[a-z]+)?)(?:\\s+in\\s+the\\s+([a-z]+))?[.!?]?$"}
+{"組別": "句型", "型": "總含子集分", "正則": "(?i)^(\\d+)\\s+of\\s+them\\s+are\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "集採減", "正則": "(?i)^[A-Z][a-z]+\\s+(?:picks|eats|removes|takes)\\s+(\\d+)\\s+([a-z]+(?:\\s+[a-z]+)?)[.!?]?$"}
+{"組別": "句型", "型": "無關染色", "正則": "(?i)^(?:half|a\\s+third|a\\s+quarter|\\d+/\\d+|\\d+%)\\s+of\\s+the\\s+([a-z]+)\\s+are\\s+[a-z]+[.!?]?$"}
+{"組別": "句型", "型": "欲買賣", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:wants\\s+to\\s+buy|plans\\s+to\\s+buy|expects\\s+to\\s+sell)\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "欲烤容", "正則": "(?i)^([A-Z][a-z]+)\\s+plans\\s+to\\s+bake\\s+(\\d+)\\s+([a-z]+)\\s+of\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "每件單價", "正則": "(?i)^each\\s+([a-z]+)\\s+(?:costs|sells\\s+for)\\s+\\$?(\\d+(?:\\.\\d+)?)(?:\\s+dollars?)?[.!?]?$"}
+{"組別": "句型", "型": "每容裝量", "正則": "(?i)^each\\s+([a-z]+)\\s+holds\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "無關持有", "正則": "(?i)^(?:(?:he|she)\\s+(?:also\\s+)?has|(?:her|his)\\s+[a-z]+\\s+(?:has|owns)|[A-Z][a-z]+\\s+(?:has|owns))\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "未來承諾", "正則": "(?i)^(?:he|she|[A-Z][a-z]+)\\s+(?:promised\\s+to\\s+give|hopes\\s+to\\s+win|plans\\s+to\\s+give|expects\\s+to\\s+get)\\s+(\\d+)\\s+(?:more\\s+)?([a-z]+)(?:\\s+to\\s+[A-Z][a-z]+)?\\s+(?:tomorrow|next\\s+week|later)[.!?]?$"}
+{"組別": "句型", "型": "今日消耗", "正則": "(?i)^(?:he|she|[A-Z][a-z]+)\\s+(?:eats|ate|loses|lost|gives\\s+away)\\s+(\\d+)\\s+([a-z]+)(?:\\s+today)?[.!?]?$"}
+{"組別": "句型", "型": "計畫目標", "正則": "(?i)^([A-Z][a-z]+)\\s+planned\\s+to\\s+read\\s+(\\d+)\\s+([a-z]+)[.!?]?$"}
+{"組別": "句型", "型": "實際雙日讀", "正則": "(?i)^([A-Z][a-z]+)\\s+reads\\s+(\\d+)\\s+([a-z]+)\\s+on\\s+[A-Za-z]+\\s+and\\s+(\\d+)\\s+([a-z]+)\\s+on\\s+[A-Za-z]+[.!?]?$"}
+{"組別": "句型", "型": "各給", "正則": "(?i)^each\\s+of\\s+them\\s+gives\\s+(\\d+)\\s+([a-z]+)\\s+to\\s+([A-Z][a-z]+)[.!?]?$"}
+{"組別": "問殼", "型": "問集倍", "正則": "(?i)^how\\s+many\\s+times\\s+as\\s+many\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+as\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+are\\s+there\\??$"}
+{"組別": "問殼", "型": "問集百分", "正則": "(?i)^what\\s+percent\\s+of\\s+the\\s+([a-z]+)\\s+are\\s+([a-z]+)\\??$"}
+{"組別": "問殼", "型": "問集差多", "正則": "(?i)^how\\s+many\\s+more\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+than\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+are\\s+there\\??$"}
+{"組別": "問殼", "型": "問集差勝", "正則": "(?i)^by\\s+how\\s+much\\s+do\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+outnumber\\s+([a-z]+(?:\\s+[a-z]+)?)\\??$"}
+{"組別": "問殼", "型": "問集總", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+are\\s+(?:in\\s+the\\s+[a-z]+|there\\s+in\\s+total)\\??$"}
+{"組別": "問殼", "型": "問意圖付", "正則": "(?i)^how\\s+much\\s+(?:money\\s+)?(?:will|does)\\s+([A-Z][a-z]+)\\s+(?:pay\\s+for|need\\s+to\\s+buy|make\\s+if\\s+(?:she|he)\\s+sells)\\s+the\\s+([a-z]+)\\??$"}
+{"組別": "問殼", "型": "問意圖烤", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+will\\s+([A-Z][a-z]+)\\s+bake\\??$"}
+{"組別": "問殼", "型": "問實際讀", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+did\\s+([A-Z][a-z]+)\\s+read\\??$"}
+{"組別": "問殼", "型": "問現有", "正則": "(?i)^how\\s+(?:many\\s+([a-z]+)|much\\s+(money))\\s+does\\s+([A-Z][a-z]+)\\s+have\\s+now\\??$"}

@@ -1,0 +1,8 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|few|about|around|approximately|roughly|nearly|almost|over|close\\s+to|fewer\\s+than|at\\s+least|at\\s+most|more\\s+than|less\\s+than|between|unknown)\\b"}
+{"組別": "時間單位", "對照": {"minute": 1, "minutes": 1, "min": 1, "hour": 60, "hours": 60, "hr": 60, "day": 1440, "days": 1440}}
+{"組別": "速率句", "型": "人速率", "正則": "(?i)^(?:(?:his|her|their)\\s+[a-z]+\\s+)?([A-Z][a-z]+)\\s+([a-z]+)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:per|an|a|each)\\s+(hour|minute|day)\\s*\\.?$"}
+{"組別": "時間句", "型": "雙人共時", "正則": "(?i)^(?:they\\s+both|both\\s+of\\s+them|each\\s+of\\s+them|they)\\s+([a-z]+)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?|days?)\\s*\\.?$"}
+{"組別": "時間句", "型": "單人時長", "正則": "(?i)^(?:(?:his|her|their)\\s+[a-z]+\\s+)?([A-Z][a-z]+)\\s+([a-z]+)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?|days?)\\s*\\.?$"}
+{"組別": "問殼", "型": "問合計", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:do|did|will)\\s+([A-Z][a-z]+)\\s+and\\s+([A-Z][a-z]+)\\s+([a-z]+)(?:\\s+(?:together|in\\s+total|altogether|in\\s+all))?\\s*\\??$"}
+{"組別": "問殼", "型": "問多差", "正則": "(?i)^how\\s+many\\s+more\\s+([a-z]+)\\s+(?:does|did|will)\\s+([A-Z][a-z]+)\\s+([a-z]+)\\s+than\\s+([A-Z][a-z]+)\\s*\\??$"}
+{"組別": "問殼", "型": "問單人", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:does|did|will)\\s+([A-Z][a-z]+)\\s+([a-z]+)\\s*\\??$"}

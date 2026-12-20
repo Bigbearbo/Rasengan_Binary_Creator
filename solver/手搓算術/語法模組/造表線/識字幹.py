@@ -129,6 +129,8 @@ def _讀段(段, 物字):
         向 = '出'
     elif '起' in 類:
         向 = '起'
+    elif '終' in 類:
+        向 = '終'
     return (數, 向, 不認, 名)
 末因 = ['']
 問寬 = [False]
@@ -202,6 +204,8 @@ def 寫(句們):
                 if 向 in ('進', '出'):
                     return _拒('有動作沒有數（used every square）')
                 continue
+            if 向 == '終':
+                return _拒('末量句（N X remained／were left）是狀態不是事件，這一版不讀')
             m後 = re.search('(?<![\\w.])' + re.escape(數[0]) + ' (?:more |of the |of those |of them )?((?:[a-z]+ ){0,2}?[a-z]+?)(?= (?:in|on|at|from|to|into|out|by|for|near|were|was|are|is|that|this|later|first)\\b|$)', 段)
             if m後 and all((認(w) is None and w not in 分離 and (w not in 兩頭) and (w not in 給) for w in m後.group(1).split())):
                 物頭們.add(m後.group(1).split()[-1].rstrip('s'))

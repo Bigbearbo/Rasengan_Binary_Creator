@@ -1,0 +1,19 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["sses", 2, ""], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"apples": "apple", "pears": "pear", "cakes": "cake", "pies": "pie", "cartons": "carton", "bottles": "bottle", "crates": "crate", "eggs": "egg", "trays": "tray", "cups": "cup", "books": "book", "hats": "hat", "boxes": "box", "dollars": "dollar"}}
+{"組別": "數詞表", "對照": {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}}
+{"組別": "實送句", "型": "雙價合句", "正則": "(?i)^(?:a|an|the)\\s+([a-z]+)\\s+costs?\\s+(\\d+(?:\\.\\d+)?)\\s+dollars?\\s+and\\s+(?:a|an|the)\\s+([a-z]+)\\s+costs?\\s+(\\d+(?:\\.\\d+)?)\\s+dollars?\\.?$"}
+{"組別": "實送句", "型": "單價句", "正則": "(?i)^(?:and\\s+)?(?:a|an|the)\\s+([a-z]+)\\s+costs?\\s+(\\d+(?:\\.\\d+)?)\\s+dollars?\\.?$"}
+{"組別": "實送句", "型": "買雙句", "正則": "(?i)^(?:then\\s+)?(?:he|she|[A-Z][a-z]+)\\s+(?:buys|bought)\\s+both\\.?$"}
+{"組別": "實送句", "型": "買單句", "正則": "(?i)^(?:then\\s+)?(?:he|she|[A-Z][a-z]+)\\s+(?:buys|bought)\\s+(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "實送句", "型": "付款句", "正則": "(?i)^(?:then\\s+)?(?:he|she|[A-Z][a-z]+)\\s+(?:pays|paid)\\s+with\\s+(?:a|an)\\s+(\\d+(?:\\.\\d+)?)\\s+dollar\\s+bill\\.?$"}
+{"組別": "實送句", "型": "箱數句", "正則": "(?i)^there\\s+are\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+of\\s+[a-z]+)?\\.?$"}
+{"組別": "實送句", "型": "每箱容句", "正則": "(?i)^(?:each|every)\\s+([a-z]+)\\s+(?:contains|has|holds)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "實送句", "型": "每箱損句", "正則": "(?i)^(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+are\\s+(?:removed|taken|broken|lost|eaten|used)\\s+(?:from|in)\\s+(?:each|every)\\s+([a-z]+)\\.?$"}
+{"組別": "實送句", "型": "場所初句", "正則": "(?i)^(?:a|an|the)\\s+([a-z]+)\\s+had\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+of\\s+[a-z]+)?\\.?$"}
+{"組別": "實送句", "型": "被動雙向合句", "正則": "(?i)^(?:then\\s+)?(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+were\\s+(shipped|sent|delivered|returned)\\s+to\\s+(?:a|an|the)\\s+([a-z]+)\\s+and\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+were\\s+(shipped|sent|delivered|returned)\\s+to\\s+(?:a|an|the)\\s+([a-z]+)\\.?$"}
+{"組別": "實送句", "型": "被動進出句", "正則": "(?i)^(?:(?:and|then)\\s+)?(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+were\\s+(shipped|sent|delivered|returned)\\s+to\\s+(?:a|an|the)\\s+([a-z]+)\\.?$"}
+{"組別": "問殼", "型": "問實購花費", "正則": "(?i)^how\\s+much\\s+(?:money\\s+)?(?:does|did)\\s+(?:he|she|[A-Z][a-z]+)\\s+spend(?:\\s+in\\s+total|\\s+altogether)?\\?$"}
+{"組別": "問殼", "型": "問實購找零", "正則": "(?i)^how\\s+much\\s+change\\s+(?:does|did)\\s+(?:he|she|[A-Z][a-z]+)\\s+get\\?$"}
+{"組別": "問殼", "型": "問每箱餘量", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:remain|are\\s+left)(?:\\s+(?:altogether|in\\s+all|in\\s+total))?\\?$"}
+{"組別": "問殼", "型": "問場所餘量", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are\\s+left\\s+(?:on|in|at)\\s+the\\s+([a-z]+)|does\\s+the\\s+([a-z]+)\\s+have\\s+(?:now|left))\\?$"}

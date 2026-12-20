@@ -1,0 +1,26 @@
+{"名": "模糊詞", "式": "\\b(?:about|around|roughly|approximately|nearly|almost|some|several|few|unknown|at\\s+least|at\\s+most|more\\s+than\\s+\\$?\\d|less\\s+than\\s+\\$?\\d|fewer\\s+than\\s+\\$?\\d)\\b"}
+{"名": "年齡標記", "式": "\\b(?:years?\\s+old|age|ages|older|younger|how\\s+old|as\\s+old\\s+as)\\b"}
+{"名": "英語數詞", "表": {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "thirteen": "13", "fourteen": "14", "fifteen": "15", "sixteen": "16", "seventeen": "17", "eighteen": "18", "nineteen": "19", "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50", "twice": "2", "double": "2", "triple": "3", "half": "1/2"}}
+{"名": "雙人平均年齡", "式": "\\baverage\\s+age\\s+of\\s+(?:two|2)\\s+[a-z]+\\s+is\\s+(?P<均>\\d+(?:\\.\\d+)?)\\b.*?\\bone\\s+[a-z]+\\s+is\\s+(?P<甲>\\d+(?:\\.\\d+)?)\\s+years?\\s+old\\b"}
+{"名": "問另一人年齡", "式": "\\bhow\\s+old\\s+is\\s+the\\s+other\\b"}
+{"名": "單人昔到來", "式": "\\b(?P<昔>\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\s+years?\\s+ago\\s*,?\\s+(?P<名>[A-Z][a-z]+)\\s+was\\s+(?P<歲>\\d+(?:\\.\\d+)?)\\s+years?\\s+old\\b"}
+{"名": "問單人未來歲", "式": "\\bhow\\s+old\\s+will\\s+[a-z]+\\s+be\\s+in\\s+(?P<來>\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\s+years?\\b"}
+{"名": "雙時點倍數系", "式": "\\b(?P<大>[A-Z][a-z]+|the\\s+[a-z]+|a\\s+[a-z]+)\\s+is\\s+(?P<倍1>twice|double|triple|\\d+\\s+times|(?:two|three|four|five|six)\\s+times)\\s+as\\s+old\\s+as\\s+(?P<小>[A-Z][a-z]+|his\\s+[a-z]+|her\\s+[a-z]+)\\b.*?\\bin\\s+(?P<過>\\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\\s+years?\\s*,?\\s+(?:[A-Z][a-z]+|he|she|the\\s+[a-z]+)\\s+will\\s+be\\s+(?P<倍2>twice|double|triple|\\d+\\s+times|(?:two|three|four|five|six)\\s+times)\\s+as\\s+old\\s+as\\b"}
+{"名": "問現歲名", "式": "\\bhow\\s+old\\s+is\\s+(?P<名>[A-Z][a-z]+|his\\s+[a-z]+|her\\s+[a-z]+|the\\s+[a-z]+)\\s+now\\b"}
+{"名": "現歲列舉", "式": "\\b(?P<名>(?:his|her|the|a)\\s+[a-z]+|[A-Z][a-z]+)\\s+is\\s+(?P<歲>\\d+(?:\\.\\d+)?)\\s+years?\\s+old\\b"}
+{"名": "現歲關係差", "式": "\\b(?P<名>(?:his|her|the)\\s+[a-z]+|[A-Z][a-z]+)\\s+is\\s+(?P<差>\\d+(?:\\.\\d+)?)\\s+years?\\s+(?P<向>older|younger)\\s+than\\s+(?P<對>him|her|[A-Z][a-z]+)\\b"}
+{"名": "現歲關係倍", "式": "\\b(?P<名>(?:his|her|the)\\s+[a-z]+|[A-Z][a-z]+)\\s+is\\s+(?P<倍>twice|double|triple|\\d+\\s+times|(?:two|three|four|five|six)\\s+times)\\s+as\\s+old\\s+as\\s+(?P<對>him|her|[A-Z][a-z]+)\\b"}
+{"名": "昔時關係倍", "式": "\\b(?P<昔>\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\s+years?\\s+ago\\s*,?\\s+(?P<名>(?:his|her|the)\\s+[a-z]+|[A-Z][a-z]+)\\s+was\\s+(?P<倍>twice|double|triple|\\d+\\s+times|(?:two|three|four|five|six)\\s+times)\\s+as\\s+old\\s+as\\s+.+?\\s+was\\s+then\\b"}
+{"名": "來時關係倍", "式": "\\bin\\s+(?P<來>\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\s+years?\\s*,?\\s+(?P<名>(?:his|her|the)\\s+[a-z]+|[A-Z][a-z]+)\\s+will\\s+be\\s+(?P<倍>twice|double|triple|\\d+\\s+times|(?:two|three|four|five|six)\\s+times)\\s+as\\s+old\\s+as\\s+.+?\\s+will\\s+be\\s+then\\b"}
+{"名": "問幾年後成倍", "式": "\\bin\\s+how\\s+many\\s+years?\\s+will\\s+.+?\\s+be\\s+(?P<倍>twice|double|triple|\\d+\\s+times|(?:two|three|four|five|six)\\s+times)\\s+as\\s+old\\s+as\\b"}
+{"名": "問幾年前成倍", "式": "\\bhow\\s+many\\s+years?\\s+ago\\s+was\\s+.+?\\s+(?P<倍>twice|double|triple|\\d+\\s+times|(?:two|three|four|five|six)\\s+times)\\s+as\\s+old\\s+as\\b"}
+{"名": "問年齡差", "式": "\\bhow\\s+many\\s+years?\\s+(?:older|younger)\\b"}
+{"名": "問年齡和", "式": "\\b(?:sum\\s+of\\s+their\\s+ages|combined\\s+age|total\\s+age|both\\s+of\\s+them\\s+be\\s+together)\\b"}
+{"名": "問句時移來", "式": "\\bin\\s+(?P<來>\\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\\s+years?\\b"}
+{"名": "問句時移昔", "式": "\\b(?P<昔>\\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\\s+years?\\s+ago\\b"}
+{"名": "問某人歲", "式": "\\bhow\\s+old\\s+(?:is|will|was)\\s+(?P<名>(?:his|her|the)\\s+[a-z]+|[A-Z][a-z]+)\\b"}
+{"名": "方向大", "式": "^older$"}
+{"名": "首句非名", "表": ["today", "now", "currently", "presently"]}
+{"名": "句尾標點", "式": "[.?!]+$"}
+{"名": "倍數詞尾", "式": "\\s+times$"}
+{"名": "後接倍", "式": "^\\s*times\\b"}

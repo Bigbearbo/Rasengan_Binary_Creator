@@ -146,8 +146,10 @@ def 吃數(s: str) -> list[數]:
         收(m.start(), m.end(), T['倍'][m.group(0).lower()], '倍數詞')
     return sorted(out, key=lambda n: n.起)
 
-def 取值(詞元: str, 種類: tuple | set | None=None) -> F | None:
+def 取值(詞元: str, 種類: tuple | set | None=None, 冠詞: bool=False) -> F | None:
     t = 詞元.strip().rstrip(',')
+    if 冠詞 and t.lower() in {**_詞.冠, **_詞.合稱}:
+        return F({**_詞.冠, **_詞.合稱}[t.lower()])
     ns = 吃數(t)
     if len(ns) != 1:
         return None

@@ -1163,6 +1163,15 @@
     "still"
    ]
   },
+  "樹·末量句動詞": {
+   "核心詞": "量·剩（末量狀態句）",
+   "用在": "⑧ 造表2 數量當主詞的末量句（17 loaves were left at noon／12 remained）不收、讓位事實表（五十一任 12-20 P0：舊讀成另一處 17 再加總答 34）",
+   "式": [
+    "(?:are|were|is|was) (?:still )?left",
+    "remain(?:s|ed)?",
+    "(?:are|were|is|was) (?:still )?remaining"
+   ]
+  },
   "樹·問剩現在": {
    "核心詞": "所求·剩／現在",
    "用在": "⑧ 造表2 問句有 left／now（現在態）",

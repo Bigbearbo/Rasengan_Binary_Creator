@@ -473,97 +473,46 @@ def _佔用綁定(佔句: str | None, 問句: str, 主: str, 問物: str, 多場
     return None
 
 def _讀空位補集問(讀者, 問句: str) -> str | None:
-    if not re.search('(?i)\\bhow\\s+many\\b', 問句):
-        return '吸附句讀·Q1：非空位問句'
-    反 = None if _空位詞.search(問句) else next(((b, c) for a, b, c in _反義對 if a.search(問句)), None)
-    if not _空位詞.search(問句) and (not 反):
-        return '吸附句讀·Q1：非空位問句'
-    if 反:
-        m1 = None
-        m2 = re.search('(?i)\\bhow\\s+many\\s+([a-z]+)\\s+(?:are|were)\\s+(?:still\\s+)?(\\w+(?:\\s+\\w+)?)\\s*(?:today|now)?\\s*\\?', 問句)
-        if m2 and (not next((a for a, b, c in _反義對 if a.search(問句))).search(m2.group(2))):
-            m2 = None
-    else:
-        m1 = re.search('(?i)\\bhow\\s+many\\s+(?:empty|vacant|unoccupied|available|unused|free|open|unfilled)\\s+([a-z]+)\\b', 問句)
-        m2 = re.search('(?i)\\bhow\\s+many\\s+([a-z]+)\\s+(?:are|were|remain|are\\s+left)\\s+(?:still\\s+)?(?:empty|vacant|unoccupied|available|unused|free|open|unfilled)\\b', 問句)
-    問物 = _幹((m1 or m2).group(1)) if m1 or m2 else None
+    if not re.search('(?i)\\bhow\\s+many\\b', 問句) or _空位詞.search(問句):
+        return '吸附句讀·Q1：非反義補集問句'
+    反 = next(((b, c) for a, b, c in _反義對 if a.search(問句)), None)
+    if not 反:
+        return '吸附句讀·Q1：非反義補集問句'
+    m2 = re.search('(?i)\\bhow\\s+many\\s+([a-z]+)\\s+(?:are|were)\\s+(?:still\\s+)?(\\w+(?:\\s+\\w+)?)\\s*(?:today|now)?\\s*\\?', 問句)
+    if m2 and (not next((a for a, b, c in _反義對 if a.search(問句))).search(m2.group(2))):
+        m2 = None
+    問物 = _幹(m2.group(1)) if m2 else None
     if not 問物:
-        return '吸附句讀·Q1：無法辨識空位物名'
+        return '吸附句讀·Q1：無法辨識問的物名'
     候帳 = [(主, 物) for 主, 物 in 讀者.見 if _幹(物) == 問物]
     if len(候帳) != 1:
-        return f'吸附句讀·Q1：容量帳不唯一（{len(候帳)}）'
+        return f'吸附句讀·Q1：全體帳不唯一（{len(候帳)}）'
     主, 物 = 候帳[0]
-    實, 物號 = (讀者.簿.人號(主), 讀者.簿.物號(物))
+    實 = 讀者.簿.人號(主)
     未接 = getattr(讀者, '未接', set()) or set()
     率量 = getattr(讀者, '率量', []) or []
     佔名 = None
-    要清未接 = set()
-    不佔 = None
-    不佔們 = set()
-    if not 反:
+    if len(未接) == 1:
         for item in 率量:
             名 = item.get('名')
-            if 名 in 未接 and item.get('散') and (_幹((item.get('單位') or '').lower()) != 問物) and _表['不佔位狀態'].search(' '.join([' '.join(item.get('詞') or []), _佔用原句(讀者, 名) or ''])):
-                不佔們.add(名)
-    if len(不佔們) == 1:
-        不佔 = next(iter(不佔們))
-    if len(未接 - 不佔們) == 1 and len(不佔們) <= 1:
-        for item in 率量:
-            名 = item.get('名')
-            if 名 in 未接 - 不佔們 and item.get('散'):
-                詞列 = ' '.join(item.get('詞') or [])
-                單位 = (item.get('單位') or '').lower()
-                if 反 and 反[0].search(詞列) and (_幹(單位) == 問物):
-                    佔名 = 名
-                    要清未接 = {名}
-                    break
-                if not 反 and (item.get('佔用') or _佔用詞.search(詞列) or 單位 in _佔用客體詞):
-                    佔名 = 名
-                    要清未接 = {名} | 不佔們
-                    break
-    if 佔名 is None and 未接:
-        率候 = [f for f in 讀者.簿.事實 if f[0] == '率' and f[3] in 未接 and (f[5] == 物號)]
-        if len(率候) == 1:
-            _, _, _, 總名, 底名, _, _ = 率候[0]
-            if 未接.issubset({總名, 底名}):
-                佔名 = 總名
-                要清未接 = {總名, 底名}
-    if 佔名 is None and (not 未接):
-        他帳 = [(p, o) for p, o in 讀者.見 if (p, o) != (主, 物)]
-        if len(他帳) == 1:
-            佔主, 佔物 = 他帳[0]
-            if _幹(佔物) in _佔用客體詞 or 佔物.lower() in _佔用客體詞:
-                佔名 = f'{讀者.簿.人號(佔主)}.{讀者.簿.物號(佔物)}'
-    if 佔名 is None and (不佔 and 未接 == {不佔} or not 未接) and any((f[0] == '移轉' and f[3] == 實 and (f[5] == 物號) for f in 讀者.簿.事實)):
-        空名 = 讀者.簿.新量名('空')
-        讀者.簿.量名[空名] = None
-        ID = f'AQ.{len(讀者.簿.事實) + 1}'
-        最後t = max((f[2] for f in 讀者.簿.事實 if f[0] == '移轉'))
-        讀者.簿.事實.append(('加總', ID, 最後t, f'{實}.{物號}', [空名]))
-        讀者.簿.行角色[ID] = '空位補集（吸附句讀；不佔位人數是干擾）'
-        if 不佔:
-            讀者.未接.discard(不佔)
-        讀者.簿.問 = 空名
-        return None
+            if 名 in 未接 and item.get('散') and 反[0].search(' '.join(item.get('詞') or [])) and (_幹((item.get('單位') or '').lower()) == 問物):
+                佔名 = 名
+                break
     if 佔名 is None:
-        return f'吸附句讀·Q1：找不到唯一佔用量（未接={len(未接)}）'
+        return f'吸附句讀·Q1：找不到唯一反義量（未接={len(未接)}）'
     佔句 = _佔用原句(讀者, 佔名) if 佔名 in (getattr(讀者.簿, '量名', {}) or {}) else None
-    if 反 and 佔句 is None:
-        return '吸附句讀·Q1：反義補集找不到佔用原句'
-    綁 = _佔用綁定(佔句, 問句, 主, 問物, 反[1] if 反 else None)
+    if 佔句 is None:
+        return '吸附句讀·Q1：反義補集找不到原句'
+    綁 = _佔用綁定(佔句, 問句, 主, 問物, 反[1])
     if 綁:
         return 綁
     空名 = 讀者.簿.新量名('空')
     讀者.簿.量名[空名] = None
     ID = f'AQ.{len(讀者.簿.事實) + 1}'
-    最後t = 0
-    for f in 讀者.簿.事實:
-        if f[0] == '移轉':
-            最後t = max(最後t, f[2])
-    讀者.簿.事實.append(('加總', ID, 最後t, f'{實}.{物號}', [佔名, 空名]))
-    讀者.簿.行角色[ID] = '空位補集（吸附句讀）'
-    for k in 要清未接:
-        讀者.未接.discard(k)
+    最後t = max([0] + [f[2] for f in 讀者.簿.事實 if f[0] == '移轉'])
+    讀者.簿.事實.append(('加總', ID, 最後t, f'{實}.{讀者.簿.物號(物)}', [佔名, 空名]))
+    讀者.簿.行角色[ID] = '反義補集（吸附句讀）'
+    讀者.未接.discard(佔名)
     讀者.簿.問 = 空名
     return None
 

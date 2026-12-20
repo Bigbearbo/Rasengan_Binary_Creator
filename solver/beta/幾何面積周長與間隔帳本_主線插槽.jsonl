@@ -1,0 +1,24 @@
+{"名": "模糊詞", "式": "\\b(?:about|around\\s+\\$?\\d|roughly|approximately|nearly|almost|some|several|few|unknown|at\\s+least|at\\s+most|more\\s+than\\s+\\$?\\d|less\\s+than\\s+\\$?\\d|fewer\\s+than\\s+\\$?\\d)\\b"}
+{"名": "英語數詞", "表": {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "twice": "2", "once": "1", "three times": "3", "four times": "4", "five times": "5"}}
+{"名": "正方形邊長", "式": "\\bsquare\\s+[a-z]+\\s+has\\s+(?:a\\s+side\\s+length|sides?)\\s+of\\s+(?P<邊>\\d+(?:\\.\\d+)?)\\b"}
+{"名": "立方體邊長", "式": "\\bcube\\s+has\\s+an?\\s+(?:edge|side)\\s+length\\s+of\\s+(?P<邊>\\d+(?:\\.\\d+)?)\\b"}
+{"名": "三角形三邊", "式": "\\btriangle\\s+has\\s+sides\\s+of\\s+(?P<a>\\d+(?:\\.\\d+)?)\\s*[a-z]*\\s*,\\s*(?P<b>\\d+(?:\\.\\d+)?)\\s*[a-z]*\\s*,\\s*and\\s+(?P<c>\\d+(?:\\.\\d+)?)\\b"}
+{"名": "矩形長寬", "式": "\\b(?P<長>\\d+(?:\\.\\d+)?)\\s*(?:meters?|m|cm|centimeters?|feet|ft|yards?|km|inches?|in)\\s+long\\s+and\\s+(?P<寬>\\d+(?:\\.\\d+)?)\\s*(?:meters?|m|cm|centimeters?|feet|ft|yards?|km|inches?|in)\\s+wide\\b"}
+{"名": "內嵌挖空矩形", "式": "\\ba\\s+(?P<長2>\\d+(?:\\.\\d+)?)\\s*(?:-| )?(?:meters?|m|cm|feet|ft)\\s+by\\s+(?P<寬2>\\d+(?:\\.\\d+)?)\\s*(?:-| )?(?:meters?|m|cm|feet|ft)\\s+[a-z]+(?:\\s+[a-z]+)?\\s+is\\s+(?:built|placed|cut|dug)\\s+inside\\b"}
+{"名": "圍籬扣門", "式": "\\bfence\\s+goes\\s+around\\s+it\\s+except\\s+for\\s+a\\s+(?P<門>\\d+(?:\\.\\d+)?)\\s*(?:-| )?(?:meters?|m|feet|ft)\\s+wide\\s+gate\\b"}
+{"名": "圍籬三面靠牆", "式": "\\bfence\\s+on\\s+3\\s+sides\\s*,?\\s+leaving\\s+one\\s+(?P<牆>\\d+(?:\\.\\d+)?)-(?:meter|foot|yard)\\s+side\\s+against\\s+a\\s+wall\\b"}
+{"名": "地磚覆蓋", "式": "\\beach\\s+tile\\s+covers\\s+(?P<磚>\\d+(?:\\.\\d+)?)\\s+square\\s+(?:meters?|feet|cm|centimeters?)\\b"}
+{"名": "外圍走道", "式": "\\ba\\s+(?P<道>\\d+(?:\\.\\d+)?)-(?:meter|foot|cm)-wide\\s+path\\s+surrounds\\s+the\\s+[a-z]+\\s+on\\s+all\\s+four\\s+sides\\b"}
+{"名": "繞圈次數", "式": "\\b(?:walks?|runs?|jogs?)\\s+(?:(?P<次1>twice|once|\\d+\\s+times)\\s+around|around\\s+the\\s+(?:entire\\s+)?(?:border|perimeter)\\s+of\\s+the\\s+[a-z]+\\s+(?P<次2>twice|once|\\d+\\s+times))\\b"}
+{"名": "植樹柱間隔", "式": "\\b(?P<柱>\\d+)\\s+(?:fence\\s+)?(?:lamp\\s+)?posts?\\s*(?:in\\s+a\\s+row\\s*,?\\s*)?spaced\\s+(?P<距>\\d+(?:\\.\\d+)?)\\s*(?:meters?|m|feet|ft|cm)\\s+apart\\b"}
+{"名": "雙物長寬比較", "式": "\\b(?:A\\s+(?:[a-z]+\\s+)?[a-z]+|[A-Z][a-z]+\\s+[A-Z])\\s+is\\s+(?P<甲>\\d+(?:\\.\\d+)?)\\s*(?:meters?|m|cm|km|feet|ft|inches?)\\s+(?P<維>long|wide)\\.\\s+(?:A\\s+(?:[a-z]+\\s+)?[a-z]+|[A-Z][a-z]+\\s+[A-Z])\\s+is\\s+(?P<差>\\d+(?:\\.\\d+)?)\\s*(?:meters?|m|cm|km|feet|ft|inches?)\\s+(?P<向>longer|shorter|wider|narrower)\\s+than\\b"}
+{"名": "問周長", "式": "\\b(?:outer\\s+perimeter|perimeter|how\\s+many\\s+(?:meters?|feet|cm)\\s+of\\s+fence\\s+are\\s+needed|how\\s+many\\s+(?:meters?|feet)\\s+does\\s+(?:he|she|[A-Z][a-z]+)\\s+(?:walk|run))\\b"}
+{"名": "問面積", "式": "\\b(?:remaining\\s+area|area)\\b"}
+{"名": "問體積", "式": "\\bvolume\\b"}
+{"名": "問地磚數", "式": "\\bhow\\s+many\\s+tiles\\s+are\\s+needed\\b"}
+{"名": "問總長度", "式": "\\b(?:how\\s+many\\s+(?:meters?|feet|cm)\\s+long\\s+is\\s+the\\s+fence|distance\\s+from\\s+the\\s+first\\s+[a-z]+(?:\\s+[a-z]+)?\\s+to\\s+the\\s+last|total\\s+(?:length|width)|combined\\s+(?:length|width))\\b"}
+{"名": "正向詞", "式": "^(?:longer|wider)$"}
+{"名": "後接倍", "式": "^\\s*times\\b"}
+{"名": "倍數詞尾", "式": "\\s+times$"}
+{"名": "比較差問", "式": "\\b(?:exceed|difference|more\\s+square|larger|bigger|smaller|greater\\s+than)\\b"}
+{"名": "方大於矩", "式": "\\bsquare(?:'s)?\\s+area\\s+exceed\\b|\\bsquare\\b.*\\b(?:larger|bigger|more|greater)\\b"}

@@ -1,0 +1,16 @@
+{"表": "_說明", "說明": "思考迴圈五十一任 12-20 槽位模擬（卡 A， 點頭、06:59 修正：一設備＝x 個使用者、使用者不限人）：槽位模擬.py 的字表。設備有容量 x（預設 1）；使用者＝任意集合；佔用＝使用者數；剩餘＝設備數×x−佔用。"}
+{"表": "空位詞", "詞": ["empty", "vacant", "unoccupied", "available", "unused", "free", "open", "unfilled"], "說明": "問句：How many empty seats／How many seats are still free"}
+{"表": "佔被動", "詞": ["taken", "occupied", "filled", "booked", "reserved", "used", "in use", "full"], "說明": "設備當主詞的佔用狀態（32 seats are taken）：x＝1 才收"}
+{"表": "使用者佔", "詞": ["are seated", "were seated", "are sitting", "were sitting", "sit", "sit down", "sat", "sat down", "take seats", "took seats", "park", "parked", "are parked", "were parked", "get on", "got on", "board", "boarded", "check in", "checked in", "are sleeping", "sleep", "are on the {場}", "were on the {場}", "are in the {場}", "were in the {場}"], "說明": "使用者當主詞佔位（22 passengers are seated／5 more people sit down／26 people are on the bus）；{場}＝設備句的場所中心詞"}
+{"表": "使用者離", "詞": ["get off", "got off", "leave", "left", "stand up", "stood up", "check out", "checked out", "drive away", "drove away"], "說明": "使用者離開、空出位子"}
+{"表": "不佔", "詞": ["are standing", "were standing", "are waiting", "were waiting", "are in line", "were in line", "are waiting outside", "are standing at the counter", "are waiting at the gate", "are waiting in line"], "說明": "不佔位的使用者（standing／waiting outside）＝干擾，不扣位子"}
+{"表": "容量動詞", "詞": ["seats", "holds", "can seat", "can hold", "fits", "can fit", "serves", "can serve", "sleeps", "can sleep", "has room for", "can take", "carries", "can carry"], "說明": "Each bench seats 4 people／Each feeder serves 3 cats → x"}
+{"表": "設備動詞", "詞": ["has", "have", "had", "holds", "contains"], "說明": "設備句：A bus has 40 seats"}
+{"表": "容問動", "詞": ["sit", "sit down", "fit", "park", "be seated", "stay", "sleep", "ride", "get on", "board", "use", "be served", "eat"], "說明": "How many more people can sit (on the benches)?"}
+{"表": "缺問", "詞": ["needed", "required"], "說明": "How many more tables are needed?"}
+{"表": "時段", "式": "(?i),?\\s+at the (?:first|second|third|next|last) stop$", "說明": "在第幾站＝同一趟依序發生，可收"}
+{"表": "時點詞", "詞": ["yesterday", "tomorrow", "tonight", "earlier", "ago", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "weekend", "last week", "next week", "today", "now"], "說明": "佔用句帶別的時點（yesterday／on Monday）→ 不扣（拒）；today／now 只在問句可"}
+{"表": "否定", "式": "(?i)\\b(?:not|never|no longer)\\b|n't\\b|\\bun(?:occupied|used|filled|booked|reserved|taken)\\b", "說明": "佔用句有否定＝那個數不是佔用 → 拒"}
+{"表": "設備修飾", "詞": ["single", "double", "twin", "bunk", "empty"], "說明": "設備句數字後的修飾字（10 double beds）"}
+{"表": "場次詞", "詞": ["show", "game", "concert", "movie", "performance", "match", "play"], "說明": "N tickets are sold for the evening show：一票一座（同一場次）"}
+{"表": "前修飾", "式": "(?i)^(?:currently|right now|at the moment|at present)\\s*,?\\s*", "說明": "句首現在式修飾（Currently, 118 lockers are used）拿掉；別的時點詞不拿（交時點檢查拒）"}

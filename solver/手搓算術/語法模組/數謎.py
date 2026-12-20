@@ -48,8 +48,110 @@ def _步們(文: str, 表: dict):
         步.append((運, k))
         餘 = 餘[m.end():].strip()
     return 步 or None
+_項式 = re.compile('\\s*([+\\-−])?\\s*(\\d+(?:\\.\\d+)?(?:/\\d+)?)?\\s*(?:[*×·]\\s*)?([a-z])?\\s*')
+
+def _邊(文: str):
+    文 = 文.strip()
+    if not 文:
+        return None
+    項們, i = ([], 0)
+    while i < len(文):
+        m = _項式.match(文, i)
+        if not m or m.end() == i or (not (m.group(2) or m.group(3))):
+            return None
+        if 項們 and (not m.group(1)):
+            return None
+        號 = -1 if m.group(1) in ('-', '−') else 1
+        係 = Fraction(m.group(2)) if m.group(2) else Fraction(1)
+        項們.append((號 * 係, m.group(3)))
+        i = m.end()
+    return 項們
+
+def _方程們(文: str):
+    out = []
+    for 片 in re.split('\\s*(?:,\\s*and|\\band\\b|,|;)\\s*', 文.strip()):
+        if 片.count('=') != 1:
+            return None
+        左, 右 = (_邊(x) for x in 片.split('='))
+        if 左 is None or 右 is None:
+            return None
+        out.append((左, 右))
+    return out or None
+
+def 讀方程(讀者, 句們: list) -> str | None:
+    殼們 = (_表().get('方程') or {}).get('殼') or []
+    全 = ' '.join((s.strip() for s in 句們)).strip().rstrip('?.').strip()
+    if '=' not in 全:
+        return '不歸'
+    m = None
+    for 殼 in 殼們:
+        式 = 殼.replace('{v}', '(?P<v>[a-z])').replace('{eq}', '(?P<eq>[0-9a-z+\\-−*×·/=.,;\\s]+?)')
+        m = re.fullmatch('(?i)' + 式, 全)
+        if m:
+            break
+    if not m:
+        return '不歸'
+    問字 = m['v']
+    式們 = _方程們(m['eq'])
+    if not 式們:
+        return '【漏讀】方程：讀不完：' + m['eq'][:80]
+    已知, 主式 = ({}, [])
+    for 左, 右 in 式們:
+        if len(左) == 1 and 左[0][1] and (左[0][0] == 1) and (len(右) == 1) and (not 右[0][1]) and (左[0][1] != 問字):
+            if 左[0][1] in 已知:
+                return '【漏讀】方程：同一個字母代入兩次'
+            已知[左[0][1]] = 右[0][0]
+        else:
+            主式.append((左, 右))
+    if len(主式) != 1:
+        return '【不支援】方程：主方程不是恰好一條（聯立／沒有方程）'
+    左, 右 = 主式[0]
+    字們 = {v for _, v in 左 + 右 if v}
+    if 問字 not in 字們:
+        return '【關係讀錯】方程：問的字母不在方程裡'
+    if 字們 - {問字} - set(已知):
+        return '【不支援】方程：還有沒代入的字母（不是一元）：' + ','.join(sorted(字們 - {問字} - set(已知)))
+    簿 = 讀者.簿
+    物 = 簿.物號('數')
+    簿.物註[物] = '可分'
+
+    def 開(值, 前='a'):
+        名 = 簿.新量名(前)
+        簿.量名[名] = 值
+        簿.量註[名] = '可負'
+        return 名
+    簿.量名['答'] = None
+    簿.量註['答'] = '可負'
+    字名 = {問字: '答', **{v: 開(k, '代') for v, k in 已知.items() if v in 字們}}
+    正, 負 = ([], [])
+    n = 0
+    for 邊, 向 in ((左, 1), (右, -1)):
+        for 係, v in 邊:
+            if 係 == 0:
+                continue
+            k = abs(係)
+            if v:
+                if k == 1:
+                    名 = 字名[v]
+                else:
+                    n += 1
+                    名 = 開(None, '項')
+                    簿.事實.append(('比較', f'W方程項{n}', 0, 名, 字名[v], 物, '倍', k))
+            else:
+                名 = 開(k, '常')
+            (正 if (係 > 0) == (向 > 0) else 負).append(名)
+    if not 正 or not 負:
+        return '【不支援】方程：有一邊是 0（這版不接）'
+    和 = 開(None, '和')
+    簿.事實.append(('加總', 'W方程左', 0, 和, 正))
+    簿.事實.append(('加總', 'W方程右', 0, 和, 負))
+    簿.問 = '答'
+    return None
 
 def 讀(讀者, 句們: list) -> str | None:
+    因 = 讀方程(讀者, 句們)
+    if 因 != '不歸':
+        return 因
     表 = _表()
     if not 表 or len(句們) < 2:
         return '不歸'

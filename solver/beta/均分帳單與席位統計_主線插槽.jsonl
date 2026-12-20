@@ -1,0 +1,21 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["sses", 2, ""], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"candies": "candy", "marbles": "marble", "balls": "ball", "boxes": "box", "bags": "bag", "apples": "apple", "pears": "pear", "fruits": "fruit", "seats": "seat", "friends": "friend", "kids": "kid", "children": "child", "brothers": "brother"}}
+{"組別": "水果表", "總稱": "fruit", "對照": ["apple", "pear", "banana", "orange", "peach", "plum", "grape", "mango", "melon", "cherry", "berry"]}
+{"組別": "均席句", "型": "存雙色句", "正則": "(?i)^there\\s+are\\s+(\\d+(?:\\.\\d+)?)\\s+(?:[a-z]+\\s+)?([a-z]+)\\s+and\\s+(\\d+(?:\\.\\d+)?)\\s+(?:[a-z]+\\s+)?([a-z]+)\\.?$"}
+{"組別": "均席句", "型": "存單物句", "正則": "(?i)^there\\s+are\\s+(\\d+(?:\\.\\d+)?)\\s+(?:[a-z]+\\s+)?([a-z]+)\\.?$"}
+{"組別": "均席句", "型": "雙人有合句", "正則": "(?i)^([A-Z][a-z]+)\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+and\\s+([A-Z][a-z]+)\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "均席句", "型": "單人有句", "正則": "(?i)^([A-Z][a-z]+)\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "均席句", "型": "均裝箱句", "正則": "(?i)^(?:they|[a-z]+)\\s+are\\s+divided\\s+equally\\s+into\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "均席句", "型": "帳單句", "正則": "(?i)^the\\s+(?:bill|check|tab|meal|dinner|lunch|rent)\\s+(?:is|costs|was)\\s+\\$?(\\d+(?:\\.\\d+)?)(?:\\s+dollars?)?\\.?$"}
+{"組別": "均席句", "型": "均分帳單句", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+(?:friends|people|persons|students|guests|kids)\\s+(?:split|divide|share)\\s+it\\s+equally\\.?$"}
+{"組別": "均席句", "型": "均分物句", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+(?:friends|people|persons|students|guests|kids)\\s+share\\s+them\\s+equally\\.?$"}
+{"組別": "均席句", "型": "共分半句", "正則": "(?i)^they\\s+share\\s+half\\s+of\\s+their\\s+([a-z]+)\\s+equally\\s+among\\s+(\\d+(?:\\.\\d+)?)\\s+(?:friends|people|kids)\\.?$"}
+{"組別": "均席句", "型": "共分自含句", "正則": "(?i)^they\\s+share\\s+all\\s+(?:of\\s+)?their\\s+([a-z]+)\\s+equally\\s+among\\s+themselves\\s+and\\s+(\\d+(?:\\.\\d+)?)\\s+(?:friends|people|kids)\\.?$"}
+{"組別": "均席句", "型": "場所席數句", "正則": "(?i)^(?:the\\s+([a-z]+)|([A-Z][a-z]+\\s+[A-Z0-9]+))\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+seats\\.?$"}
+{"組別": "均席句", "型": "佔席句", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+seats\\s+are\\s+(?:occupied|taken|filled)\\s+in\\s+(?:the\\s+([a-z]+)|([A-Z][a-z]+\\s+[A-Z0-9]+))\\.?$"}
+{"組別": "問殼", "型": "問每箱幾件", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+are\\s+in\\s+each\\s+([a-z]+)\\?$"}
+{"組別": "問殼", "型": "問每人付多少", "正則": "(?i)^how\\s+much\\s+does\\s+each\\s+(?:person|friend|kid|guest|student)\\s+pay\\?$"}
+{"組別": "問殼", "型": "問數人付多少", "正則": "(?i)^how\\s+much\\s+do\\s+(\\d+(?:\\.\\d+)?)\\s+(?:friends|people|persons|kids|guests|students)\\s+pay\\?$"}
+{"組別": "問殼", "型": "問每人得幾件", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+does\\s+each\\s+(?:friend|kid|person|child|student)\\s+get\\?$"}
+{"組別": "問殼", "型": "問場所空席", "正則": "(?i)^how\\s+many\\s+empty\\s+seats\\s+are\\s+in\\s+(?:the\\s+([a-z]+)|([A-Z][a-z]+\\s+[A-Z0-9]+))\\?$"}

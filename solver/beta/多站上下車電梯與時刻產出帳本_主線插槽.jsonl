@@ -1,0 +1,25 @@
+{"名": "模糊詞", "式": "\\b(?:about|around\\s+\\$?\\d|roughly|approximately|nearly|almost|some|several|few|unknown|at\\s+least|at\\s+most|more\\s+than\\s+\\$?\\d|less\\s+than\\s+\\$?\\d|fewer\\s+than\\s+\\$?\\d)\\b"}
+{"名": "常識表", "表": {"分比": "60", "半日分": "720", "十二時": "12", "二": "2"}}
+{"名": "分數詞", "表": {"half": "1/2", "one half": "1/2", "one third": "1/3", "a third": "1/3", "one quarter": "1/4", "a quarter": "1/4", "one fourth": "1/4", "two thirds": "2/3", "three quarters": "3/4"}}
+{"名": "公車起手", "式": "\\bbus(?:\\s+\\d+)?\\s+(?:starts?\\s+with|had|has)\\s+(?P<初>\\d+)\\s+passengers?\\b"}
+{"名": "公車改下", "式": "\\binstead\\s+of\\s+(?P<原>\\d+)\\s+passengers?\\s+getting\\s+off\\s*,\\s*only\\s+(?P<實>\\d+)\\s+got\\s+off\\b"}
+{"名": "公車餘半上", "式": "\\b(?P<下>\\d+)\\s+passengers?\\s+got\\s+off\\s*,?\\s*and\\s+(?:then\\s+)?(?P<分>half|one\\s+third|one\\s+quarter)\\s+as\\s+many\\s+as\\s+remained\\s+got\\s+on\\b"}
+{"名": "公車下半上", "式": "\\b(?P<下>\\d+)\\s+passengers?\\s+got\\s+off\\s*,?\\s*and\\s+(?:then\\s+)?(?P<分>half|one\\s+third|one\\s+quarter)\\s+as\\s+many\\s+got\\s+on\\b"}
+{"名": "公車分數下", "式": "\\b(?P<分>half|one\\s+half|one\\s+third|a\\s+third|one\\s+quarter|a\\s+quarter|one\\s+fourth|two\\s+thirds|three\\s+quarters)\\s+of\\s+the\\s+passengers?\\s+(?:got|get)\\s+off\\s*,?\\s*and\\s+(?P<上>\\d+)\\s+(?:passengers?\\s+)?(?:got|get)\\s+on\\b"}
+{"名": "公車單站上", "式": "\\b(?P<數>\\d+)\\s+(?:passengers?\\s+)?(?:get|got|gets)\\s+on\\b"}
+{"名": "公車單站下", "式": "\\b(?P<數>\\d+)\\s+(?:passengers?\\s+)?(?:get|got|gets)\\s+off\\b"}
+{"名": "問總下車", "式": "\\b(?:get|got)\\s+off\\s+in\\s+total\\b"}
+{"名": "問總上車", "式": "\\b(?:get|got)\\s+on\\s+in\\s+total\\b"}
+{"名": "問少於初", "式": "\\bhow\\s+many\\s+fewer\\s+passengers?\\s+are\\s+on\\s+the\\s+bus\\s+now\\s+than\\s+before\\b"}
+{"名": "問多於初", "式": "\\bhow\\s+many\\s+more\\s+passengers?\\s+are\\s+on\\s+the\\s+bus\\s+now\\s+than\\s+before\\b"}
+{"名": "電梯起手", "式": "\\belevator\\s+(?:starts?\\s+on|was\\s+on|is\\s+on)\\s+floor\\s+(?P<初>\\d+)\\b"}
+{"名": "電梯移動", "式": "\\b(?:goes?|went|then(?:\\s+goes?|\\s+went)?)\\s+(?P<向>up|down)\\s+(?P<層>\\d+)\\s+(?:more\\s+)?floors?\\b"}
+{"名": "向上詞", "式": "^up$"}
+{"名": "時刻產出", "式": "\\b(?P<率>\\d+(?:\\.\\d+)?)\\s+(?:[a-z]+\\s+){1,3}per\\s+(?P<單>hour|minute)\\b"}
+{"名": "時刻起訖", "式": "\\bfrom\\s+(?P<時1>\\d{1,2}):(?P<分1>\\d{2})\\s*(?P<段1>am|pm)\\s+to\\s+(?P<時2>\\d{1,2}):(?P<分2>\\d{2})\\s*(?P<段2>am|pm)\\b"}
+{"名": "小時詞", "式": "^hour$"}
+{"名": "下午詞", "式": "^pm$"}
+{"名": "內部轉帳", "式": "\\bhas\\s+(?P<甲>\\d+)\\s+dollars?\\s+in\\s+(?:his|her)\\s+(?P<處1>[a-z]+(?:\\s+[a-z]+)?)\\s+and\\s+(?P<乙>\\d+)\\s+dollars?\\s+in\\s+(?:his|her)\\s+(?P<處2>[a-z]+(?:\\s+[a-z]+)?)\\.\\s+(?:he|she|[A-Z][a-z]+)\\s+moves?\\s+(?P<移>\\d+)\\s+dollars?\\s+from\\s+(?:his|her)\\s+(?P<源>[a-z]+(?:\\s+[a-z]+)?)\\s+to\\s+(?:his|her)\\s+(?P<目>[a-z]+(?:\\s+[a-z]+)?)\\b"}
+{"名": "問總計詞", "式": "\\b(?:in\\s+total|altogether|in\\s+all)\\b"}
+{"名": "後接倍", "式": "^\\s*times\\b"}
+{"名": "假設排除", "式": "\\b(?:if|would|suppose|imagine)\\b"}

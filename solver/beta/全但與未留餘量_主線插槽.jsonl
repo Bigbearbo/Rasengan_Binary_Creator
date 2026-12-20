@@ -1,0 +1,19 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:about|around|roughly|approximately|nearly|almost|some|several|few)\\b"}
+{"組別": "數詞對照", "對照": {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}}
+{"組別": "不規則複數", "對照": {"boxes": "box", "dishes": "dish", "glasses": "glass", "classes": "class", "shelves": "shelf", "tomatoes": "tomato", "potatoes": "potato", "cherries": "cherry", "berries": "berry", "candies": "candy", "children": "child", "people": "person", "fish": "fish", "sheep": "sheep"}}
+{"組別": "初量句", "型": "機構初", "正則": "(?i)^(?:A|An|The)\\s+[a-z]+\\s+(?:has|have|had)\\s+(\\d+)\\s+([a-z]+)(?:\\s+and\\s+(\\d+)\\s+([a-z]+))?\\.?$"}
+{"組別": "初量句", "型": "存在初", "正則": "(?i)^There\\s+(?:are|were)\\s+(\\d+)\\s+([a-z]+)(?:\\s+(?:in|on)\\s+(?:a|an|the)\\s+[a-z]+)?\\.?$"}
+{"組別": "初量句", "型": "人初", "正則": "^[A-Z][a-z]+\\s+(?:has|had|bought|picked|collected|baked|made|caught)\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "補集句", "型": "餘為K", "正則": "(?i)^All\\s+(?:of\\s+them\\s+)?(?:but|except(?:\\s+for)?)\\s+(\\d+)(?:\\s+(?:of\\s+the\\s+)?([a-z]+))?\\s+(?:run\\s+away|ran\\s+away|were\\s+eaten|popped|died|wilted|flew\\s+away|fly\\s+away|went\\s+bad|went\\s+home)\\.?$"}
+{"組別": "補集句", "型": "餘為K", "正則": "(?i)^Everyone\\s+(?:but|except(?:\\s+for)?)\\s+(\\d+)\\s+(?:went\\s+home|left)\\.?$"}
+{"組別": "補集句", "型": "餘為K", "正則": "(?i)^(?:He|She|[A-Z][a-z]+)\\s+(?:lost|gave\\s+away|sold)\\s+all\\s+(?:but|except(?:\\s+for)?)\\s+(\\d+)(?:\\s+of\\s+(?:them|(?:her|his)\\s+([a-z]+))|\\s+([a-z]+))?(?:,?\\s+and\\s+(?:then\\s+)?(?:(?:he|she)\\s+)?(?:found|bought|got)\\s+(\\d+)\\s+more)?\\.?$"}
+{"組別": "補集句", "型": "餘為K", "正則": "(?i)^(?:He|She|[A-Z][a-z]+)\\s+did\\s+not\\s+sell\\s+(\\d+)(?:\\s+of\\s+them|\\s+([a-z]+))?\\.?$"}
+{"組別": "補集句", "型": "失為K", "正則": "(?i)^(?:He|She|[A-Z][a-z]+)\\s+(?:kept|saved|retained)\\s+all\\s+(?:but|except(?:\\s+for)?)\\s+(\\d+)(?:\\s+of\\s+(?:them|(?:her|his)\\s+([a-z]+))|\\s+([a-z]+))?(?:\\s+for\\s+(?:her|his)\\s+[a-z]+)?(?:,?\\s+and\\s+(?:then\\s+)?(?:(?:he|she)\\s+)?(?:found|bought|got)\\s+(\\d+)\\s+more)?\\.?$"}
+{"組別": "補集句", "型": "失為K", "正則": "(?i)^(?:He|She|[A-Z][a-z]+)\\s+did\\s+not\\s+(?:keep|save)\\s+(\\d+)(?:\\s+of\\s+them|\\s+([a-z]+))?\\.?$"}
+{"組別": "補集句", "型": "詞數失", "正則": "(?i)^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\s+(?:run\\s+away|ran\\s+away|flew\\s+away|left)\\.?$"}
+{"組別": "續得句", "正則": "(?i)^(?:Then\\s+)?(?:He|She|[A-Z][a-z]+)\\s+(?:then\\s+)?(?:found|bought|got)\\s+(\\d+)\\s+more(?:\\s+([a-z]+))?\\.?$"}
+{"組別": "問殼", "型": "問餘", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+(?:remain|stayed|are\\s+left(?:\\s+on\\s+the\\s+[a-z]+)?|does\\s+(?:the\\s+[a-z]+|he|she|[A-Z][a-z]+)\\s+have(?:\\s+left|\\s+now)?|did\\s+(?:he|she|[A-Z][a-z]+)\\s+keep)\\??$"}
+{"組別": "問殼", "型": "問失", "正則": "(?i)^How\\s+many\\s+([a-z]+)\\s+(?:were|are)\\s+(?:eaten|lost|sold|given\\s+away)\\??$"}
+{"組別": "但前段", "正則": "(?i)^(?:All(?:\\s+of\\s+them)?|Everyone|(?:He|She|[A-Z][a-z]+)\\s+(?:kept|saved|retained|lost|gave\\s+away|sold)\\s+all)\\.?$"}
+{"組別": "但後段", "正則": "(?i)^(\\d+)(?:\\s+of\\s+(?:them|(?:her|his)\\s+([a-z]+))|\\s+(?:of\\s+the\\s+)?([a-z]+))?(?:\\s+for\\s+(?:her|his)\\s+[a-z]+)?(?:\\s+(?:run\\s+away|ran\\s+away|were\\s+eaten|popped|died|wilted|flew\\s+away|fly\\s+away|went\\s+bad|went\\s+home|left))?\\.?$"}
+{"組別": "連接詞", "詞": " but "}

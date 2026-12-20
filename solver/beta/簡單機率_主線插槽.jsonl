@@ -1,5 +1,10 @@
 {"組別": "量後名詞式", "正則": "^(?:\\d+(?:\\.\\d+)?(?:/\\d+)?)\\s+([a-z][a-z-]*(?:\\s+[a-z][a-z-]*)?)"}
 {"組別": "尾詞停用", "詞形": ["in", "at", "on", "and", "or", "with", "of", "for", "to", "from", "are", "is", "were", "was", "there", "have", "has", "had", "more", "fewer", "less", "left", "now"]}
+{"組別": "代物詞", "詞形": ["one"]}
+{"組別": "抽樣事件句式", "正則": "(?i)(?:\\b(?:is|are|was|were)\\s+(?:drawn|picked|chosen|selected|pulled|taken)\\b|\\b(?:draw|draws|drew|pick|picks|picked|choose|chooses|chose|select|selects|selected|pull|pulls|pulled|take|takes|took)\\b.*\\b(?:at\\s+random|randomly)\\b)"}
+{"組別": "容器庫存句式", "正則": "(?i)^(?:a|an|the)\\s+([a-z][a-z-]*)\\s+(?:contains|holds|has)\\s+(.+?)[.!?]?$"}
+{"組別": "庫存項式", "正則": "(?i)\\b(\\d+(?:\\.\\d+)?)\\s+([a-z][a-z-]*(?:\\s+[a-z][a-z-]*)?)"}
+{"組別": "複次抽樣原文禁式", "正則": "(?i)\\b(?:without\\s+replacement|with\\s+replacement|twice|in\\s+a\\s+row|consecutively)\\b"}
 {"組別": "機率問殼", "型": "補", "正則": "(?i)(?:probability|chance)\\s+(?:of\\s+(?:picking|drawing|choosing|selecting|getting|pulling|taking)\\s+not\\s+(?:a|an|the)?\\s*|that\\s+(?:it|the\\s+[a-z]+|a\\s+randomly\\s+(?:chosen|selected|picked)\\s+[a-z]+)\\s+is\\s+not\\s+(?:a|an|the)?\\s*)([a-z][a-z\\s-]*?)\\s*(?:at\\s+random|randomly|from\\s+the\\s+[a-z]+)?\\??$"}
 {"組別": "機率問殼", "型": "聯", "正則": "(?i)(?:probability|chance)\\s+(?:of\\s+(?:picking|drawing|choosing|selecting|getting|pulling|taking)\\s+(?:a|an|the)?\\s*|that\\s+(?:it|the\\s+[a-z]+|a\\s+randomly\\s+(?:chosen|selected|picked)\\s+[a-z]+)\\s+is\\s+(?:a|an|the)?\\s*)([a-z][a-z\\s-]*?)\\s+or\\s+(?:a|an|the)?\\s*([a-z][a-z\\s-]*?)\\s*(?:at\\s+random|randomly|from\\s+the\\s+[a-z]+)?\\??$"}
 {"組別": "機率問殼", "型": "單", "正則": "(?i)(?:probability|chance)\\s+(?:of\\s+(?:picking|drawing|choosing|selecting|getting|pulling|taking)\\s+(?:a|an|the)?\\s*|that\\s+(?:it|the\\s+[a-z]+|a\\s+randomly\\s+(?:chosen|selected|picked)\\s+[a-z]+)\\s+is\\s+(?:a|an|the)?\\s*)([a-z][a-z\\s-]*?)\\s*(?:at\\s+random|randomly|from\\s+the\\s+[a-z]+)?\\??$"}

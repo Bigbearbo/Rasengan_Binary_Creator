@@ -1,0 +1,27 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|many|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"fish": "fish", "sheep": "sheep", "boxes": "box", "vases": "vase", "cases": "case", "glasses": "glass", "buses": "bus", "dishes": "dish", "people": "person", "children": "child", "leaves": "leaf"}}
+{"組別": "液體單位", "對照": {"l": "l", "liter": "l", "liters": "l", "litre": "l", "litres": "l", "ml": "ml", "milliliter": "ml", "milliliters": "ml", "millilitre": "ml", "millilitres": "ml", "gallon": "gal", "gallons": "gal", "gal": "gal"}}
+{"組別": "時間單位", "對照": {"hour": "hr", "hours": "hr", "hr": "hr", "hrs": "hr", "minute": "min", "minutes": "min", "min": "min", "mins": "min", "day": "day", "days": "day", "second": "sec", "seconds": "sec"}}
+{"組別": "流增詞", "表": ["is filled with", "are filled with", "adds", "added", "pours in", "poured in", "gains", "fills with"]}
+{"組別": "流減詞", "表": ["leaks", "leaked", "loses", "lost", "drinks", "drank", "drains", "drained", "uses", "used", "pours out", "poured out", "is poured out"]}
+{"組別": "另容拒", "正則": "(?i)^another\\s+"}
+{"組別": "缺時拒", "正則": "(?i)\\b(?:every|per)\\s+(?:hour|minute|day|second)\\.?$"}
+{"組別": "流句型", "型": "液初有", "正則": "(?i)^(?:a|an|the)\\s+([a-z]+)\\s+(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+(l|liters?|litres?|ml|milliliters?|millilitres?|gallons?|gal)\\s+of\\s+([a-z]+)\\.?$"}
+{"組別": "流句型", "型": "液初在", "正則": "(?i)^there\\s+(?:are|were)\\s+(\\d+(?:\\.\\d+)?)\\s+(l|liters?|litres?|ml|milliliters?|millilitres?|gallons?|gal)\\s+of\\s+([a-z]+)\\s+in\\s+(?:a|an|the)\\s+([a-z]+)\\.?$"}
+{"組別": "流句型", "型": "時間流", "正則": "(?i)^((?:(?:a|an|the|another)\\s+)?[a-z]+)\\s+(is\\s+filled\\s+with|are\\s+filled\\s+with|fills\\s+with|adds|pours\\s+in|leaks|loses|drinks|drains|uses)\\s+(\\d+(?:\\.\\d+)?)\\s+(l|liters?|litres?|ml|milliliters?|millilitres?|gallons?|gal)\\s+(?:every|per)\\s+(hour|minute|day|second)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?|days?|seconds?)\\.?$"}
+{"組別": "流句型", "型": "單次流", "正則": "(?i)^(?:then\\s+)?(\\d+(?:\\.\\d+)?)\\s+(l|liters?|litres?|ml|milliliters?|millilitres?|gallons?|gal)\\s+(?:is|are)\\s+(poured\\s+out|drained|removed|added|poured\\s+in)\\.?$"}
+{"組別": "容句型", "型": "容數", "正則": "(?i)^there\\s+(?:are|were)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "容句型", "型": "每容初", "正則": "(?i)^each\\s+([a-z]+)\\s+(?:has|holds|contains)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "容句型", "型": "每容失前", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+per\\s+([a-z]+)\\s+(?:are|were)\\s+(given\\s+away|sold|lost|removed|broken|eaten|used|taken)\\.?$"}
+{"組別": "容句型", "型": "每容失中", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(rot|die|wilt|spoil|break|are\\s+given\\s+away|are\\s+sold|are\\s+lost|are\\s+removed)\\s+in\\s+(?:each|every)\\s+([a-z]+)\\.?$"}
+{"組別": "容句型", "型": "每容失首", "正則": "(?i)^in\\s+(?:each|every)\\s+([a-z]+)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(rot|die|wilt|spoil|break|are\\s+given\\s+away|are\\s+sold|are\\s+lost)\\.?$"}
+{"組別": "容句型", "型": "每容主失", "正則": "(?i)^each\\s+([a-z]+)\\s+(?:loses|gives\\s+away|sells|drops)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "容句型", "型": "每容增", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:(?:are\\s+added\\s+to|hatch\\s+in)\\s+(?:each|every)\\s+([a-z]+))\\.?$"}
+{"組別": "容句型", "型": "全體失", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:rot|die|wilt|spoil|break|are\\s+lost|are\\s+sold|are\\s+given\\s+away|are\\s+broken|are\\s+removed|are\\s+eaten|are\\s+destroyed|are\\s+damaged|are\\s+stolen|are\\s+thrown\\s+away|are\\s+taken)(?:\\s+by\\s+(?:a|an|the)\\s+[a-z]+)?\\.?$"}
+{"組別": "容句型", "型": "全體增", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:are\\s+added|hatch|arrive)\\.?$"}
+{"組別": "問殼", "型": "問液流", "正則": "(?i)^how\\s+many\\s+(l|liters?|litres?|ml|milliliters?|millilitres?|gallons?|gal)\\s*(?:of\\s+[a-z]+\\s+)?(leaked|were\\s+lost|were\\s+drained|were\\s+added|were\\s+poured\\s+out)\\?$"}
+{"組別": "問殼", "型": "問液餘", "正則": "(?i)^how\\s+many\\s+(l|liters?|litres?|ml|milliliters?|millilitres?|gallons?|gal)\\s*(?:of\\s+[a-z]+\\s+)?are\\s+(?:(?:left|remaining)(?:\\s+in\\s+the\\s+[a-z]+)?|in\\s+the\\s+[a-z]+)(?:\\s+now)?\\?$"}
+{"組別": "問殼", "型": "問容餘", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+are\\s+(?:left|remaining|there\\s+now)\\?$"}
+{"組別": "工句型", "型": "單句工停", "正則": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+(?:makes?|builds?|produces?|writes?|paints?|bakes?|packs?|assembles?|reads?|sews?|knits?|plants?)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:each|every|per)\\s+(hour|minute|day|week|month)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?|days?|weeks?|months?)\\s*,?\\s*but\\s+(?:stops?\\s+for|rests?\\s+for|misses?|takes?)\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?|days?|weeks?|months?)(?:\\s+off)?\\.?$"}
+{"組別": "問殼", "型": "問產出", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:does|did)\\s+(?:he|she|it|they|the\\s+[a-z]+)\\s+(?:make|build|produce|write|paint|bake|pack|assemble|read|sew|knit|plant)(?:\\s+(?:in\\s+all|altogether|in\\s+total))?\\?$"}

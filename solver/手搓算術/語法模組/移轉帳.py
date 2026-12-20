@@ -5,15 +5,11 @@ import re
 import 題文正規
 from fractions import Fraction
 import 字組 as _字
+import 數
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_數詞 = {'a': 1, 'an': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'both': 2}
 _N = '(\\d[\\d,]*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)'
 _性快 = []
 _修飾 = '(?:(?:more|different|other|extra|new|old|small|big|large|little|glass|shiny|red|blue|green|yellow|white|black|spare|loose|empty|full|whole|wooden|plastic|paper|colored|colorful)\\s+)*'
-
-def _數(s):
-    s = s.lower()
-    return Fraction(_數詞[s]) if s in _數詞 else Fraction(s.replace(',', ''))
 
 def _單(w):
     w = w.lower().strip()
@@ -137,8 +133,8 @@ class _讀:
         片 = 片.strip().lower()
         m = re.fullmatch('(?:each of (?:the |her |his |their )?|the )?' + _N + ' ([a-z]+)', 片)
         if m:
-            s.群[_單(m.group(2))] = _數(m.group(1))
-            return (_單(m.group(2)), _數(m.group(1)))
+            s.群[_單(m.group(2))] = 數.取值(m.group(1), 冠詞=True)
+            return (_單(m.group(2)), 數.取值(m.group(1), 冠詞=True))
         m = re.fullmatch('(?:every|each) ([a-z]+)', 片)
         if m and _單(m.group(1)) in s.群:
             return (_單(m.group(1)), s.群[_單(m.group(1))])
@@ -156,7 +152,7 @@ class _讀:
         持 = '(?:' + '|'.join(sorted(_持有字(), key=len, reverse=True)) + ')'
         m = re.fullmatch('(?:There (?:are|were) ' + _N + ' ([a-z]+)\\.?)', c)
         if m:
-            s.群[_單(m.group(2))] = _數(m.group(1))
+            s.群[_單(m.group(2))] = 數.取值(m.group(1), 冠詞=True)
             return True
         m = re.fullmatch('([A-Z][a-z]+|[Hh]e|[Ss]he) ' + 持 + ' ' + _N + ' (' + _修飾 + "[a-z\\-]+(?: of [a-z]+(?: [a-z]+)?)?)(?: in (?:a|an|the|her|his|[A-Z][a-z]+'s) [a-z]+)?", c)
         if m:
@@ -167,13 +163,13 @@ class _讀:
             if not 人 or not o:
                 return False
             s.末主 = 人
-            s.寫(f't0 量({{{人}}}, {{{o}}}, {_串(_數(m.group(2)))})')
-            s.說.append(f'{人} 有 {_串(_數(m.group(2)))} {o}')
+            s.寫(f't0 量({{{人}}}, {{{o}}}, {_串(數.取值(m.group(2), 冠詞=True))})')
+            s.說.append(f'{人} 有 {_串(數.取值(m.group(2), 冠詞=True))} {o}')
             return True
         r = 讀句(c)
         if not r or r['主'] in ('They', 'they'):
             return False
-        n = _數(r['量'])
+        n = 數.取值(r['量'], 冠詞=True)
         if r['型'] == '取自':
             收方 = s.主(r['主'])
             給方 = s.主(r['對'], 排除=收方) if 收方 else None
@@ -224,7 +220,7 @@ def 集合(片):
     片 = 片.strip()
     m = re.fullmatch('each of (?:the |her |his |their )?' + _Nn + ' (?P<y>[a-z]+)', 片, re.I)
     if m:
-        return {'名': _單(m.group('y')), '數': _數(m.group('n')), '在': None}
+        return {'名': _單(m.group('y')), '數': 數.取值(m.group('n'), 冠詞=True), '在': None}
     m = re.fullmatch('(?:each|every) (?P<y>[a-z]+)(?: (?:in|at|on) (?:the|his|her|their) (?P<z>[a-z]+))?', 片, re.I)
     if m:
         return {'名': _單(m.group('y')), '數': None, '在': m.group('z') and _單(m.group('z')), 'Y原': m.group('y'), 'Z原': m.group('z')}

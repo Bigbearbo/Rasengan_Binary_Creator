@@ -1,0 +1,30 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "百分式", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)$"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["sses", 2, ""], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"pages": "page", "miles": "mile", "loaves": "loaf", "ducks": "duck", "roses": "rose", "cats": "cat", "dogs": "dog", "boys": "boy", "girls": "girl", "children": "child", "pens": "pen", "notebooks": "notebook", "erasers": "eraser", "apples": "apple", "pears": "pear", "plums": "plum", "books": "book", "coats": "coat", "ties": "tie", "socks": "sock", "bags": "bag"}}
+{"組別": "童集", "總稱": "child", "對照": ["boy", "girl"]}
+{"組別": "段折句", "型": "人速句", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:reads|writes|types|makes|bakes|runs|walks|drives)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+per\\s+(hour|minute|day)\\.?$"}
+{"組別": "段折句", "型": "各時句", "正則": "(?i)^(?:each\\s+of\\s+them|they\\s+both)\\s+[a-z]+\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?|days?)\\.?$"}
+{"組別": "段折句", "型": "共並加時句", "正則": "(?i)^they\\s+both\\s+[a-z]+\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?|days?)\\s+and\\s+([A-Z][a-z]+)\\s+[a-z]+\\s+(\\d+(?:\\.\\d+)?)\\s+more\\s+(hours?|minutes?|days?)\\.?$"}
+{"組別": "段折句", "型": "另加時子句", "正則": "(?i)^(?:and\\s+)?([A-Z][a-z]+)\\s+[a-z]+\\s+(\\d+(?:\\.\\d+)?)\\s+more\\s+(hours?|minutes?|days?)\\.?$"}
+{"組別": "段折句", "型": "雙段行句", "正則": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+(?:goes|drives|travels|runs|walks|flies)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+per\\s+(hour|minute)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?),?\\s+then\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+per\\s+(hour|minute)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?)\\.?$"}
+{"組別": "段折句", "型": "單段速句", "正則": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+(?:bakes|makes|goes|drives|reads|writes|prints)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+per\\s+(hour|minute)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?)\\.?$"}
+{"組別": "段折句", "型": "逐日初句", "正則": "(?i)^(?:there\\s+are\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+in\\s+(?:a|an|the)\\s+[a-z]+)?|(?:a|an|the)\\s+[a-z]+\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+))\\.?$"}
+{"組別": "段折句", "型": "逐日雙折合句", "正則": "(?i)^(?:on\\s+the\\s+[a-z]+\\s+(?:day|night),?\\s+)?(\\d+/\\d+|\\d+(?:\\.\\d+)?\\s*(?:%|percent))\\s+(?:of\\s+(?:them|the\\s+remaining\\s+[a-z]+)\\s+)?[^,]+,\\s+and\\s+(?:on\\s+the\\s+[a-z]+\\s+(?:day|night),?\\s+)?(\\d+/\\d+|\\d+(?:\\.\\d+)?\\s*(?:%|percent))\\s+(?:of\\s+(?:them|the\\s+remaining\\s+[a-z]+)\\s+)?[^.]+\\.?$"}
+{"組別": "段折句", "型": "逐日折句", "正則": "(?i)^(?:and\\s+)?(?:on\\s+the\\s+[a-z]+\\s+(?:day|night),?\\s+)?(\\d+/\\d+|\\d+(?:\\.\\d+)?\\s*(?:%|percent))\\s+(?:of\\s+(?:them|the\\s+(?:remaining|rest)\\s+[a-z]+)\\s+)?(?:get\\s+[a-z]+[^.]*|fly\\s+away|are\\s+[a-z]+[^.]*|were\\s+[a-z]+[^.]*)\\.?$"}
+{"組別": "段折句", "型": "人有雙物句", "正則": "(?i)^([A-Z][a-z]+)\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+and\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "段折句", "型": "人有單物句", "正則": "(?i)^([A-Z][a-z]+)\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "段折句", "型": "存雙類句", "正則": "(?i)^there\\s+are\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+and\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "段折句", "型": "存單類句", "正則": "(?i)^(?:there\\s+are\\s+|and\\s+)?(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "段折句", "型": "全買單價句", "正則": "(?i)^(?:a|an|the)\\s+([a-z]+)\\s+costs?\\s+(\\d+(?:\\.\\d+)?)\\s+dollars?\\.?$"}
+{"組別": "段折句", "型": "全買動作句", "正則": "(?i)^(?:he|she|[A-Z][a-z]+)\\s+(?:buys|bought)\\s+(both|everything)\\.?$"}
+{"組別": "段折句", "型": "另買定價句", "正則": "(?i)^(?:then\\s+)?(?:he|she|[A-Z][a-z]+)\\s+(?:buys|bought)\\s+(?:a|an)\\s+([a-z]+)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+dollars?\\.?$"}
+{"組別": "段折句", "型": "付款句", "正則": "(?i)^(?:he|she|[A-Z][a-z]+)\\s+(?:pays|paid)\\s+with\\s+(?:a|an)\\s+(\\d+(?:\\.\\d+)?)\\s+dollar\\s+bill\\.?$"}
+{"組別": "問殼", "型": "問雙人讀總", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+do\\s+(?:they|([A-Z][a-z]+)\\s+and\\s+([A-Z][a-z]+))\\s+[a-z]+\\s+(?:in\\s+total|together|altogether)\\?$"}
+{"組別": "問殼", "型": "問雙段總程", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+does\\s+it\\s+(?:go|drive|travel|run|walk|fly)\\s+(?:in\\s+total|altogether)\\?$"}
+{"組別": "問殼", "型": "問原速率", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+per\\s+(hour|minute)\\s+does\\s+(?:he|she|it|[A-Z][a-z]+)\\s+[a-z]+\\?$"}
+{"組別": "問殼", "型": "問逐日餘量", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+remain(?:\\s+after\\s+the\\s+(?:two|three|2|3|\\d+)\\s+(?:days|nights))?\\?$"}
+{"組別": "問殼", "型": "問倍數比", "正則": "(?i)^how\\s+many\\s+times\\s+as\\s+many\\s+([a-z]+)\\s+as\\s+([a-z]+)\\s+does\\s+([A-Z][a-z]+)\\s+have\\?$"}
+{"組別": "問殼", "型": "問雙類總數", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+are\\s+there\\s+(?:in\\s+all|altogether|in\\s+total)\\?$"}
+{"組別": "問殼", "型": "問全買花費", "正則": "(?i)^how\\s+much\\s+does\\s+(?:he|she|[A-Z][a-z]+)\\s+spend\\s+in\\s+total\\?$"}
+{"組別": "問殼", "型": "問全買找零", "正則": "(?i)^how\\s+much\\s+change\\s+does\\s+(?:he|she|[A-Z][a-z]+)\\s+get\\?$"}

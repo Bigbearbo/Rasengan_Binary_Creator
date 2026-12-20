@@ -1,0 +1,22 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|about|around|approximately|roughly|nearly|almost|at\\s+least|at\\s+most|more\\s+than|less\\s+than|several|a\\s+few|unknown)\\b"}
+{"組別": "停用代詞", "詞表": ["he", "she", "they", "it", "we", "then"]}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["ses", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"cupcakes": "cupcake", "hats": "hat", "pens": "pen", "notebooks": "notebook", "erasers": "eraser", "apples": "apple", "pears": "pear", "plums": "plum", "toys": "toy", "pigeons": "pigeon", "cats": "cat", "bikes": "bike", "dollars": "dollar"}}
+{"組別": "機構加詞", "詞表": ["build", "builds", "built", "make", "makes", "made", "produce", "produces", "produced", "rescue", "rescues", "rescued", "arrive", "arrives", "arrived"]}
+{"組別": "機構減詞", "詞表": ["deliver", "delivers", "delivered", "ship", "ships", "shipped", "relocate", "relocates", "relocated", "fly", "flies", "flew", "leave", "leaves", "left", "adopt", "adopts", "adopted", "remove", "removes", "removed"]}
+{"組別": "意列句", "型": "意向數", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:expects\\s+to\\s+sell|plans\\s+to\\s+sell|wants\\s+to\\s+sell|would\\s+like\\s+to\\s+buy|wants\\s+to\\s+buy|plans\\s+to\\s+buy|expects\\s+to\\s+buy)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "意列句", "型": "每件價", "正則": "(?i)^each\\s+([a-z]+)\\s+(?:sells\\s+for|costs)\\s+\\$?(\\d+(?:\\.\\d+)?)(?:\\s+dollars?)?\\.?$"}
+{"組別": "意列句", "型": "列價條目", "正則": "(?i)\\b([a-z]+)\\s+costs?\\s+\\$?(\\d+(?:\\.\\d+)?)(?:\\s+dollars?)?\\s+each\\b"}
+{"組別": "意列句", "型": "條件假設賣", "正則": "(?i)^(?:she|he|[A-Z][a-z]+)\\s+(?:sells|buys)\\s+the\\s+([a-z]+)\\.?$"}
+{"組別": "意列句", "型": "人買多品", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:buys|bought)\\s+(.+?)\\.?$"}
+{"組別": "意列句", "型": "分人買", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:buys|bought)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+and\\s+(?:his|her)\\s+[a-z]+\\s+(?:buys|bought)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "意列句", "型": "買項", "正則": "(?i)(\\d+(?:\\.\\d+)?)\\s+([a-z]+)"}
+{"組別": "意列句", "型": "機構起", "正則": "(?i)^(?:a|an|the)\\s+([a-z][a-z\\s]{1,24}?)\\s+(?:has|had|holds|contains)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "意列句", "型": "外人增減", "正則": "(?i)^(?:(?:later|then|next),?\\s+)?(?:(?:a|an|the)\\s+)?[a-z]+\\s+([a-z]+)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+to\\s+(?:a|an|the)\\s+[a-z]+)?\\.?$"}
+{"組別": "意列句", "型": "物自飛走", "正則": "(?i)^(?:(?:later|then|next),?\\s+)?(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:fly\\s+away|flew\\s+away|leave|left|run\\s+away|ran\\s+away)\\.?$"}
+{"組別": "意列句", "型": "被動單句", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+were\\s+([a-z]+)(?:\\s+by\\s+[a-z]+)?\\.?$"}
+{"組別": "意列句", "型": "無關擁有", "正則": "(?i)^(?:(?:her|his)\\s+[a-z]+|[A-Z][a-z]+)\\s+(?:owns|owned|has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "問殼", "型": "意向總價", "正則": "(?i)^how\\s+much(?:\\s+money)?\\s+will\\s+(?:([A-Z][a-z]+)\\s+make(?:\\s+if\\s+(?:she|he)\\s+sells\\s+the\\s+([a-z]+))?|the\\s+([a-z]+)\\s+cost\\s+([A-Z][a-z]+))\\??$"}
+{"組別": "問殼", "型": "人花費", "正則": "(?i)^how\\s+much(?:\\s+money)?\\s+does\\s+([A-Z][a-z]+)\\s+spend\\??$"}
+{"組別": "問殼", "型": "機構現有", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:does\\s+the\\s+([a-z][a-z\\s]{1,24}?)\\s+have\\s+now|are\\s+left)\\??$"}
+{"組別": "問殼", "型": "被動單項", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+were\\s+([a-z]+)\\??$"}

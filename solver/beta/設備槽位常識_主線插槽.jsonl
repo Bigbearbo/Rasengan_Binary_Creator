@@ -1,0 +1,32 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|few|about|around|approximately|nearly|almost|at\\s+least|at\\s+most|more\\s+than|less\\s+than|fewer\\s+than|unknown|if|unless|suppose|cancelled|canceled|would|could|should|ratio)\\b"}
+{"組別": "否定詞", "正則": "(?i)\\b(?:not|never|no\\s+longer)\\b|n't\\b"}
+{"組別": "結構詞規則", "類型": "並列續接", "正則": "(?i)^(and|or|also)\\b[\\s,]*"}
+{"組別": "結構詞規則", "類型": "時序推進", "正則": "(?i)^(after\\s+that|afterwards|then|later|next|finally)\\b[\\s,]*"}
+{"組別": "結構詞規則", "類型": "轉折", "正則": "(?i)^(but|however)\\b[\\s,]*"}
+{"組別": "結構詞規則", "類型": "因果承接", "正則": "(?i)^(so|therefore)\\b[\\s,]*"}
+{"組別": "結構詞規則", "類型": "同時", "正則": "(?i)^(meanwhile|currently|now|today)\\b[\\s,]*"}
+{"組別": "設備槽位本體", "槽類": "seat", "比率": 1, "槽詞": ["seat", "seats"], "個體詞": ["person", "people", "passenger", "passengers", "student", "students", "guest", "guests", "spectator", "spectators", "child", "children", "rider", "riders", "commuter", "commuters", "visitor", "visitors"], "非槽狀態": ["standing", "waiting", "queuing", "in line"]}
+{"組別": "設備槽位本體", "槽類": "chair", "比率": 1, "槽詞": ["chair", "chairs"], "個體詞": ["person", "people", "guest", "guests", "student", "students", "visitor", "visitors"], "非槽狀態": ["standing", "waiting"]}
+{"組別": "設備槽位本體", "槽類": "bed", "比率": 1, "槽詞": ["bed", "beds"], "個體詞": ["person", "people", "patient", "patients", "guest", "guests"], "非槽狀態": ["waiting"]}
+{"組別": "設備槽位本體", "槽類": "room", "比率": 1, "槽詞": ["room", "rooms"], "個體詞": ["guest", "guests", "family", "families", "person", "people", "traveler", "travelers"], "非槽狀態": ["waiting"]}
+{"組別": "設備槽位本體", "槽類": "parking", "比率": 1, "槽詞": ["parking space", "parking spaces", "parking spot", "parking spots", "space", "spaces", "spot", "spots"], "個體詞": ["car", "cars", "vehicle", "vehicles", "truck", "trucks", "bike", "bikes", "bicycle", "bicycles"], "非槽狀態": ["waiting", "circling", "queuing", "in line"]}
+{"組別": "設備槽位本體", "槽類": "desk", "比率": 1, "槽詞": ["desk", "desks"], "個體詞": ["student", "students", "person", "people", "worker", "workers"], "非槽狀態": ["standing", "waiting"]}
+{"組別": "設備槽位本體", "槽類": "locker", "比率": 1, "槽詞": ["locker", "lockers"], "個體詞": ["student", "students", "person", "people", "guest", "guests"], "非槽狀態": ["waiting"]}
+{"組別": "設備槽位本體", "槽類": "table", "比率": 1, "槽詞": ["table", "tables", "booth", "booths"], "個體詞": ["family", "families", "group", "groups", "party", "parties", "guest", "guests"], "非槽狀態": ["waiting", "standing", "in line"]}
+{"組別": "狀態詞", "類": "已佔槽位", "詞": ["taken", "occupied", "filled", "booked", "reserved", "in use", "used", "full"]}
+{"組別": "狀態詞", "類": "空置槽位", "詞": ["empty", "vacant", "unoccupied", "available", "free", "open", "unfilled", "unused"]}
+{"組別": "狀態詞", "類": "入槽狀態", "詞": ["seated", "sitting", "parked", "staying", "checked in"]}
+{"組別": "狀態詞", "類": "非槽狀態", "詞": ["standing", "waiting", "queuing", "in line", "circling"]}
+{"組別": "句式", "型": "容器容量", "正則": "(?i)^(?:a|an|the|this|one)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:has|had|contains?|holds?)\\s+(\\d+)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s*\\.?$"}
+{"組別": "句式", "型": "存在容量", "正則": "(?i)^there\\s+(?:are|were)\\s+(\\d+)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:on|in|at|inside)\\s+(?:a|an|the|this)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s*\\.?$"}
+{"組別": "句式", "型": "狀態數量句", "正則": "(?i)^(?:there\\s+(?:are|were)\\s+)?(\\d+)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:are|were)\\s+(?:still\\s+|currently\\s+)?(taken|occupied|filled|booked|reserved|in\\s+use|used|full|empty|vacant|unoccupied|available|free|open|unfilled|unused|seated|sitting|parked|staying|checked\\s+in|standing|waiting|queuing|in\\s+line|circling)(?:\\s+(?:on|in|at|inside)\\s+(?:the|a|an|this)\\s+([a-z]+(?:\\s+[a-z]+)?))?\\s*\\.?$"}
+{"組別": "句式", "型": "全滿句", "正則": "(?i)^(?:all(?:\\s+of)?(?:\\s+the)?|every)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:are|were|is|was)\\s+(taken|occupied|filled|booked|reserved|in\\s+use|used|full)\\s*\\.?$"}
+{"組別": "句式", "型": "全空句", "正則": "(?i)^(?:all(?:\\s+of)?(?:\\s+the)?|every)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:are|were|is|was)\\s+(empty|vacant|unoccupied|available|free|open|unfilled|unused)\\s*\\.?$"}
+{"組別": "句式", "型": "容器內個體總數", "正則": "(?i)^(?:there\\s+(?:are|were)\\s+)?(\\d+)\\s+([a-z]+)\\s+(?:are|were)?\\s*(?:on|in|at|inside)\\s+(?:the|a|an|this)\\s+([a-z]+(?:\\s+[a-z]+)?)(?:\\s+(?:in\\s+total|altogether))?\\s*\\.?$"}
+{"組別": "問式", "型": "問空槽位", "正則": "(?i)^how\\s+many\\s+(?:(?:empty|vacant|unoccupied|available|free|open|unfilled|unused)\\s+([a-z]+(?:\\s+[a-z]+)?)|([a-z]+(?:\\s+[a-z]+)?)\\s+(?:are|were|remain|are\\s+left)\\s+(?:still\\s+)?(?:empty|vacant|unoccupied|available|free|open|unfilled|unused))[^?]*\\??$"}
+{"組別": "問式", "型": "問已佔槽位", "正則": "(?i)^how\\s+many\\s+(?:(?:taken|occupied|filled|booked|reserved|used)\\s+([a-z]+(?:\\s+[a-z]+)?)|([a-z]+(?:\\s+[a-z]+)?)\\s+(?:are|were)\\s+(?:still\\s+)?(?:taken|occupied|filled|booked|reserved|in\\s+use|used|full))[^?]*\\??$"}
+{"組別": "問式", "型": "問總槽位", "正則": "(?i)^how\\s+many\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:does\\s+(?:the|a|an|this)\\s+[a-z]+(?:\\s+[a-z]+)?\\s+have|are\\s+there)(?:\\s+(?:in\\s+total|altogether))?\\s*\\??$"}
+{"組別": "問式", "型": "問入槽個體", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are|were)\\s+(?:still\\s+)?(seated|sitting|parked|staying|checked\\s+in)(?:\\s+(?:in|on|at)\\s+[a-z]+(?:\\s+[a-z]+)*)?\\s*\\??$"}
+{"組別": "問式", "型": "問非槽個體", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are|were)\\s+(?:still\\s+)?(standing|waiting|queuing|in\\s+line|circling)[^?]*\\??$"}
+{"組別": "問式", "型": "問入槽非槽差", "正則": "(?i)^how\\s+many\\s+more\\s+([a-z]+)\\s+(?:are|were)\\s+(seated|sitting|parked|staying)\\s+than\\s+(standing|waiting|queuing|in\\s+line|circling)[^?]*\\??$"}
+{"組別": "問式", "型": "問總個體", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are|were)\\s+(?:(?:on|in|at|inside)\\s+(?:the|a|an|this)\\s+[a-z]+(?:\\s+[a-z]+)?|there)(?:\\s+(?:in\\s+total|altogether))?\\s*\\??$"}

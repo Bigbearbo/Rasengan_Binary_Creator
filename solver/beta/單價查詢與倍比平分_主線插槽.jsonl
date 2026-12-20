@@ -1,0 +1,27 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately|at\\s+least|at\\s+most|nearly|almost)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"people": "person", "children": "child", "kids": "kid", "men": "man", "women": "woman", "dollars": "money", "dollar": "money", "money": "money", "apples": "apple", "pears": "pear", "eggs": "egg", "bananas": "banana", "pens": "pen", "notebooks": "notebook", "erasers": "eraser", "glasses": "glass", "slices": "slice", "trees": "tree", "balls": "ball", "cats": "cat", "dogs": "dog", "boys": "boy", "girls": "girl"}}
+{"組別": "數詞表", "對照": {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "a dozen": 12, "dozen": 12}}
+{"組別": "同類組", "表": [["cat", "dog", "bird", "fish", "duck", "cow", "horse", "sheep", "rabbit", "chicken", "pig"], ["boy", "girl", "man", "woman", "child", "kid", "student", "teacher", "adult", "person"], ["apple", "orange", "pear", "banana", "peach", "grape", "mango", "plum", "cherry"], ["pen", "pencil", "eraser", "marker", "crayon", "ruler", "book", "notebook"], ["car", "bus", "truck", "bike", "bicycle", "train", "boat"], ["rose", "tulip", "lily", "daisy", "sunflower"], ["shirt", "pant", "hat", "shoe", "sock", "coat", "dress"], ["cookie", "cake", "pie", "cupcake", "muffin", "donut", "candy"]]}
+{"組別": "價子句", "型": "單件價", "正則": "(?i)^([a-z]+)\\s+costs?\\s+(\\d+(?:\\.\\d+)?)\\s+dollars?\\s+each$"}
+{"組別": "價子句", "型": "一打價", "正則": "(?i)^a\\s+dozen\\s+([a-z]+)\\s+costs?\\s+(\\d+(?:\\.\\d+)?)\\s+dollars?$"}
+{"組別": "價子句", "型": "多件價", "正則": "(?i)^([a-z]+)\\s+costs?\\s+(\\d+(?:\\.\\d+)?)\\s+dollars?\\s+for\\s+(\\d+)\\s+([a-z]+)$"}
+{"組別": "價子句", "型": "買多總價", "正則": "(?i)^[A-Z][a-z]+\\s+buys\\s+(\\d+)\\s+([a-z]+)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+dollars?$"}
+{"組別": "價干擾", "正則": "(?i)^[A-Z][a-z]+\\s+(?:buys|has|had|bought)\\s+\\d+\\s+[a-z]+\\.?$"}
+{"組別": "切分切", "正則": "(?i)\\s*,\\s*and\\s+|\\s+and\\s+|\\s*,\\s*"}
+{"組別": "平分句", "型": "整平分", "正則": "(?i)^(?:a|an|the)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+is\\s+shared\\s+equally\\s+among\\s+(\\d+|two|three|four|five|six|seven|eight|nine|ten)\\s+([a-z]+)\\.?$"}
+{"組別": "平分句", "型": "倒平分", "正則": "(?i)^(?:a|an|the)\\s+[a-z]+\\s+holds\\s+(\\d+(?:\\.\\d+)?)\\s+(l|liters?|litres?|ml)\\s+of\\s+[a-z]+\\.?$"}
+{"組別": "平分句", "型": "續倒分", "正則": "(?i)^it\\s+is\\s+poured\\s+equally\\s+into\\s+(\\d+)\\s+([a-z]+)\\.?$"}
+{"組別": "平分句", "型": "多人給份", "正則": "(?i)^(\\d+|one|two|three|four|five|six)\\s+([a-z]+)\\s+give\\s+their\\s+shares\\s+to\\s+(?:a|an|the)\\s+([a-z]+)\\.?$"}
+{"組別": "平分句", "型": "一人給半", "正則": "(?i)^(?:one|1)\\s+[a-z]+\\s+gives\\s+half\\s+of\\s+(?:his|her)\\s+share\\s+to\\s+(?:a|an|the)\\s+([a-z]+)\\.?$"}
+{"組別": "平分句", "型": "每人吃分", "正則": "(?i)^each\\s+[a-z]+\\s+eats\\s+(\\d+)/(\\d+)\\s+of\\s+(?:their|his|her)\\s+share\\.?$"}
+{"組別": "倍比句", "型": "有兩類", "正則": "(?i)^(?:there\\s+are|(?:a|an|the)\\s+[a-z]+\\s+has|[A-Z][a-z]+\\s+has)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+and\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+(?:\\s+[a-z]+)?)(?:\\s+(?:in|at|on)\\s+(?:a|an|the)\\s+[a-z]+)?\\.?$"}
+{"組別": "倍比句", "型": "兩人有", "正則": "(?i)^([A-Z][a-z]+)\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+and\\s+([A-Z][a-z]+)\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "倍比句", "型": "單類有", "正則": "(?i)^(?:there\\s+are|(?:a|an|the)\\s+[a-z]+\\s+has)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+(?:\\s+[a-z]+)?)(?:\\s+(?:in|at|on)\\s+(?:a|an|the)\\s+[a-z]+)?\\.?$"}
+{"組別": "倍比句", "型": "單人有", "正則": "(?i)^([A-Z][a-z]+)\\s+has\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "問殼", "型": "問單價", "正則": "(?i)^how\\s+much\\s+does\\s+(?:a|an|one|1|each)\\s+([a-z]+)\\s+cost(\\s+in\\s+cents)?\\?$"}
+{"組別": "問殼", "型": "問多件價", "正則": "(?i)^how\\s+much\\s+do\\s+(\\d+)\\s+([a-z]+)\\s+cost\\?$"}
+{"組別": "問殼", "型": "問價差", "正則": "(?i)^how\\s+much\\s+more\\s+does\\s+(?:a|an)\\s+([a-z]+)\\s+cost\\s+than\\s+(?:a|an)\\s+([a-z]+)\\?$"}
+{"組別": "問殼", "型": "問份分數", "正則": "(?i)^what\\s+fraction\\s+of\\s+the\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:does\\s+(?:each\\s+([a-z]+)|(?:the\\s+)?([a-z]+))\\s+get|is\\s+(eaten))\\?$"}
+{"組別": "問殼", "型": "問每杯量", "正則": "(?i)^how\\s+many\\s+(liters?|litres?|l|ml)\\s+are\\s+in\\s+each\\s+([a-z]+)\\?$"}
+{"組別": "問殼", "型": "問幾倍", "正則": "(?i)^how\\s+many\\s+times\\s+(?:as\\s+(?:many|much)|more)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+(?:(?:as|than)\\s+([a-z]+(?:\\s+[a-z]+)?)(?:\\s+(?:are\\s+there|are\\s+in\\s+the\\s+[a-z]+|does\\s+[A-Z][a-z]+\\s+have))?|does\\s+([A-Z][a-z]+)\\s+have\\s+as\\s+([A-Z][a-z]+))\\?$"}

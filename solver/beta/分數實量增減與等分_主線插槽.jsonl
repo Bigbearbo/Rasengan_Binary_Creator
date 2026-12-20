@@ -1,0 +1,19 @@
+{"類": "設定", "檔名": "分數實量增減與等分_主線插槽.jsonl"}
+{"類": "詞數表", "表": {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "half": "1/2", "quarter": "1/4", "third": "1/3"}}
+{"類": "不規則複數", "表": {"children": "child", "people": "person", "men": "man", "women": "woman"}}
+{"類": "單位正規化", "表": {"kg": "kg", "kilogram": "kg", "kilograms": "kg", "g": "g", "gram": "g", "grams": "g", "l": "l", "liter": "l", "liters": "l", "litre": "l", "litres": "l", "ml": "ml", "milliliter": "ml", "milliliters": "ml", "m": "m", "meter": "m", "meters": "m", "metre": "m", "metres": "m", "cm": "cm", "centimeter": "cm", "centimeters": "cm", "dollar": "dollar", "dollars": "dollar", "pizza": "pizza"}}
+{"類": "單位換算倍數", "表": {"kg->g": "1000", "l->ml": "1000", "m->cm": "100"}}
+{"類": "正則", "鍵": "取數", "式": "\\d+(?:\\.\\d+)?"}
+{"類": "正則", "鍵": "切句", "式": "(?<=[.!?])\\s+"}
+{"類": "正則", "鍵": "單句增減", "式": "^(?:A|An|The|[A-Z][a-z]+)\\s+(?:[A-Za-z]+\\s+){0,2}(?:has|had|is|holds|held)\\s+(?:(?P<w1>\\d+)\\s+)?(?P<f1>\\d+/\\d+)\\s*(?:of\\s+a\\s+)?(?P<u1>[A-Za-z]+)(?:\\s+(?:of\\s+[A-Za-z]+|long))?\\s+and\\s+(?:uses|used|eats|ate|spends|spent|drinks|drank|cuts\\s+off|cut\\s+off|gives\\s+away|gave\\s+away|loses|lost)\\s+(?:(?P<w2>\\d+)\\s+)?(?P<f2>\\d+/\\d+)\\s*(?:of\\s+a\\s+)?(?P<u2>[A-Za-z]+)(?:\\s+of\\s+[A-Za-z]+)?\\.?$"}
+{"類": "正則", "鍵": "首句有量", "式": "^(?:A|An|The|[A-Z][a-z]+)\\s+(?:[A-Za-z]+\\s+){0,2}(?:has|had|is|holds|held)\\s+(?:(?P<w1>\\d+)\\s+)?(?P<f1>\\d+/\\d+)\\s*(?:of\\s+a\\s+)?(?P<u1>[A-Za-z]+)(?:\\s+(?:of\\s+[A-Za-z]+|long))?\\.?$"}
+{"類": "正則", "鍵": "次句消耗", "式": "^(?:[A-Z][a-z]+|He|She|It|They)\\s+(?:uses|used|eats|ate|spends|spent|drinks|drank|cuts\\s+off|cut\\s+off|takes\\s+out|took\\s+out|pours\\s+out|poured\\s+out)\\s+(?:(?P<w2>\\d+)\\s+)?(?P<f2>\\d+/\\d+)\\s*(?:of\\s+a\\s+)?(?P<u2>[A-Za-z]+)(?:\\s+of\\s+[A-Za-z]+)?\\.?$"}
+{"類": "正則", "鍵": "分數等分句", "式": "^(?:A|An)\\s+(?:(?P<w1>\\d+)\\s+)?(?P<f1>\\d+/\\d+)\\s*(?P<u1>[A-Za-z]+)\\s+(?P<o1>[A-Za-z]+)\\s+is\\s+(?:shared|divided|split)\\s+equally\\s+(?:among|by|between)\\s+(?P<n1>\\d+)\\s+(?P<g1>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "長物切分句", "式": "^(?:A|An)\\s+(?P<o1>[A-Za-z]+)\\s+(?:(?P<w1>\\d+)\\s+)?(?P<f1>\\d+/\\d+)\\s*(?P<u1>[A-Za-z]+)\\s+long\\s+is\\s+(?:cut|divided|split)\\s+into\\s+(?P<n1>\\d+)\\s+equal\\s+(?:pieces|parts|sections|strips)\\.?$"}
+{"類": "正則", "鍵": "整物等分句", "式": "^(?:A|An)\\s+(?P<o1>[A-Za-z]+)\\s+is\\s+(?:shared|divided|split)\\s+equally\\s+(?:among|by|between)\\s+(?P<n1>\\d+)\\s+(?P<g1>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "一人轉分句", "式": "^(?:One|1)\\s+(?P<wh>[A-Za-z]+)\\s+gives\\s+(?P<f1>\\d+/\\d+)\\s+of\\s+(?:her|his|their)\\s+share\\s+to\\s+a\\s+(?P<to>[A-Za-z]+)\\.?$"}
+{"類": "正則", "鍵": "每人吃份句", "式": "^Each\\s+(?P<wh>[A-Za-z]+)\\s+(?:eats|ate|takes|took|uses|used)\\s+(?P<a>\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\s+of\\s+(?P<b>\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\s+equal\\s+(?:parts|pieces)\\s+of\\s+(?:their|his|her)\\s+share\\.?$"}
+{"類": "正則", "鍵": "餘量問", "式": "^(?:How\\s+(?:much|many|long)\\s+)(?:(?P<ua>[A-Za-z]+)\\s+)?.*?(?:left|now|remain|remaining)\\?$"}
+{"類": "正則", "鍵": "每份問", "式": "^(?:How\\s+(?:much|many|long)|What\\s+is\\s+the\\s+length)\\s*(?:(?P<ua>[A-Za-z]+)\\s+)?.*?(?:each\\s+(?P<wh>[A-Za-z]+)|each\\s+piece).*?\\?$"}
+{"類": "正則", "鍵": "整物佔比問", "式": "^What\\s+fraction\\s+of\\s+the\\s+whole\\s+(?P<o1>[A-Za-z]+)\\s+(?:does\\s+the\\s+(?P<to>[A-Za-z]+)\\s+(?:receive|get)|is\\s+(?:eaten|used|taken))\\?$"}
+{"類": "量名", "物": "數", "數值角": "量"}

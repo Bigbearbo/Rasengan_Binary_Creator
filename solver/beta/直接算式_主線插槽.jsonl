@@ -7,4 +7,6 @@
 {"組別": "問殼", "型": "小數轉分數", "正則": "(?i)^(?:write|express|convert)\\s+(\\d*\\.\\d+)\\s+(?:as|to)\\s+a\\s+fraction(?:\\s+in\\s+(?:simplest|lowest)\\s+(?:form|terms))?\\s*[.?]?$"}
 {"組別": "問殼", "型": "分數約分", "正則": "(?i)^(?:what\\s+is|calculate|compute|simplify|evaluate|find(?:\\s+the\\s+value\\s+of)?)\\s+(\\d+)\\s*/\\s*(\\d+)\\s*[.?]?$"}
 {"組別": "問殼", "型": "二元算式", "正則": "(?i)^(?:what\\s+is|calculate|compute|evaluate|find(?:\\s+the\\s+value\\s+of)?)\\s+(\\d+/\\d+|\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s*(\\+|-|\\*|×|÷|/|plus|added\\s+to|minus|times|multiplied\\s+by|divided\\s+by)\\s*(\\d+/\\d+|\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s*[.?]?$"}
-{"組別": "運算對照", "對照": {"+": "加", "plus": "加", "added to": "加", "-": "減", "minus": "減", "*": "乘", "×": "乘", "times": "乘", "multiplied by": "乘", "/": "除", "÷": "除", "divided by": "除"}}
+{"組別": "問殼", "型": "分數轉百分", "正則": "(?i)^(?:write|express|convert)\\s+(\\d+)\\s*/\\s*(\\d+)\\s+(?:as|to)\\s+a\\s+(?:percent|percentage)\\s*[.?]?$"}
+{"組別": "問殼", "型": "和差積商問", "正則": "(?i)^(?:what\\s+is|calculate|compute|find)\\s+the\\s+(sum|difference|product|quotient)\\s+of\\s+(\\d+/\\d+|\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s+and\\s+(\\d+/\\d+|\\d+(?:\\.\\d+)?|\\.[0-9]+)\\s*[.?]?$"}
+{"組別": "運算對照", "對照": {"+": "加", "plus": "加", "added to": "加", "-": "減", "minus": "減", "*": "乘", "×": "乘", "times": "乘", "multiplied by": "乘", "/": "除", "÷": "除", "divided by": "除", "sum": "加", "difference": "減", "product": "乘", "quotient": "除"}}

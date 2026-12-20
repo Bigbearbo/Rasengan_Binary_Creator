@@ -3,11 +3,9 @@ import re
 import 題文正規
 from fractions import Fraction
 import 字組 as _字
+import 數
 _N = '(\\d[\\d,]*(?:\\.\\d+)?)'
 _U = '(?:\\s*(?P<u{i}>millimeters?|centimeters?|meters?|kilometers?|inches|inch|feet|foot|yards?|miles?|mm|cm|m|km|in|ft|yd))'
-
-def _數(s):
-    return Fraction(s.replace(',', ''))
 
 def _軸(w):
     w = w.lower()
@@ -55,14 +53,14 @@ def _尺寸們(s):
             if 疊(m.span()):
                 continue
             n = next((g for g in m.groups() if g and re.fullmatch('\\d[\\d,]*(?:\\.\\d+)?', g)))
-            出.append((_軸(m.group('w')), _數(n), _單位(m.group('u0')), m.span()))
+            出.append((_軸(m.group('w')), 數.取值(n), _單位(m.group('u0')), m.span()))
             吃.append(m.span())
     m = re.search(_N + _U.format(i=1) + '?\\s+by\\s+' + _N + _U.format(i=2) + '?(?:\\s+by\\s+' + _N + _U.format(i=3) + '?)?', s, re.I)
     if m and (not 疊(m.span())):
         單 = _單位(m.group('u1') or m.group('u2') or m.group('u3'))
         for 軸, k in (('長', 1), ('寬', 3), ('高', 5)):
             if m.group(k):
-                出.append((軸, _數(m.group(k)), 單, m.span()))
+                出.append((軸, 數.取值(m.group(k)), 單, m.span()))
         吃.append(m.span())
     return (出, 吃)
 

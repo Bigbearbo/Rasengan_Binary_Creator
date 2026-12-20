@@ -1,0 +1,23 @@
+{"名": "模糊詞", "式": "\\b(?:about|around\\s+\\$?\\d|roughly|approximately|nearly|almost|some|several|few|unknown|at\\s+least|at\\s+most|more\\s+than\\s+\\$?\\d|less\\s+than\\s+\\$?\\d|fewer\\s+than\\s+\\$?\\d)\\b"}
+{"名": "英語數詞", "表": {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10"}}
+{"名": "等差首項", "式": "(?:has|contains|starts\\s+with)\\s+(?P<a1>\\d+(?:\\.\\d+)?)\\s+[a-z]+\\s+in\\s+(?:the\\s+first\\s+row|row\\s+1)\\b|\\brow\\s+1\\s+of\\s+[a-z\\s]+?\\s+(?:has|contains)\\s+(?P<a1b>\\d+(?:\\.\\d+)?)\\b"}
+{"名": "等差公差", "式": "(?:each\\s+row\\s+after\\s+has|every\\s+following\\s+row\\s+adds|increasing\\s+by|adds)\\s+(?P<d>\\d+(?:\\.\\d+)?)\\s+(?:more\\s+)?[a-z]+(?:\\s+(?:than\\s+the\\s+previous\\s+row|per\\s+row))?"}
+{"名": "等差問第N", "式": "\\bin\\s+row\\s+(?P<n>\\d+)\\b"}
+{"名": "植樹兩端詞", "式": "\\b(?:including\\s+at\\s+both\\s+ends|(?:one|1)\\s+at\\s+the\\s+start\\s+and\\s+(?:one|1)\\s+at\\s+the\\s+end|starting\\s+at\\s+0\\s+[a-z]+\\s+and\\s+ending\\s+at)\\b"}
+{"名": "植樹長距1", "式": "\\balong\\s+a\\s+(?:straight\\s+)?(?P<dist>\\d+(?:\\.\\d+)?)(?:-| )(?:meters?|m|feet|ft|km)\\s+[a-z]+(?:\\s+every\\s+(?P<gap>\\d+(?:\\.\\d+)?)\\s*(?:meters?|m|feet|ft|km)|,\\s*[a-z]+\\s+are\\s+placed\\s+(?P<gap2>\\d+(?:\\.\\d+)?)\\s*(?:meters?|m|feet|ft|km)\\s+apart)"}
+{"名": "植樹長距2", "式": "\\bevery\\s+(?P<gap>\\d+(?:\\.\\d+)?)\\s*(?:meters?|m|feet|ft|km)\\s+along\\s+a\\s+(?:straight\\s+)?(?P<dist>\\d+(?:\\.\\d+)?)(?:-| )(?:meters?|m|feet|ft|km)\\b"}
+{"名": "植樹問棵數", "式": "\\bhow\\s+many\\s+[a-z]+\\s+are\\s+(?:planted|there|placed)\\b"}
+{"名": "比例尺標度", "式": "\\b(?P<u1>\\d+(?:\\.\\d+)?)\\s*(?:cm|centimeters?|in|inches?)\\s+(?:represents?|equals?|stands?\\s+for)\\s+(?P<scale>\\d+(?:\\.\\d+)?)\\s*(?:km|kilometers?|miles?|m|meters?)\\b"}
+{"名": "比例尺圖距", "式": "(?:are|measures?)\\s+(?P<cm>\\d+(?:\\.\\d+)?)\\s*(?:cm|centimeters?|in|inches?)\\s+(?:apart|between)\\b"}
+{"名": "比例尺問距", "式": "\\b(?:actual\\s+distance|real\\s+distance|how\\s+many\\s+(?:km|kilometers?|miles?|m|meters?)\\s+apart\\s+are\\s+they\\s+in\\s+reality)\\b"}
+{"名": "均數總項", "式": "(?:average\\s+of\\s+(?P<cnt1>\\d+)\\s+[a-z\\s]+?\\s+is\\s+(?P<avg1>\\d+(?:\\.\\d+)?)|average\\s+score\\s+of\\s+(?P<avg2>\\d+(?:\\.\\d+)?)\\s+across\\s+(?P<cnt2>\\d+)\\s+[a-z]+|across\\s+(?P<cnt3>\\d+)\\s+[a-z]+,\\s+[a-z'’\\s]+?\\s+(?:mean|average)\\s+score\\s+is\\s+(?P<avg3>\\d+(?:\\.\\d+)?))"}
+{"名": "均數三已知", "式": "(?:three\\s+of\\s+the\\s+scores\\s+are|scored|three\\s+scores\\s+were)\\s+(?P<x1>\\d+(?:\\.\\d+)?)\\s*,\\s*(?P<x2>\\d+(?:\\.\\d+)?)\\s*,?\\s*and\\s+(?P<x3>\\d+(?:\\.\\d+)?)\\b"}
+{"名": "均數問缺項", "式": "\\b(?:fourth\\s+score|score\\s+on\\s+the\\s+fourth|remaining\\s+score|missing\\s+score)\\b"}
+{"名": "梯形詞", "式": "\\btrapezoid(?:al)?\\b"}
+{"名": "梯形雙底", "式": "(?:parallel\\s+(?:bases|sides)[^0-9]{0,40}|bases\\s+)(?P<a>\\d+(?:\\.\\d+)?)\\s*(?:cm|meters?|m|feet|ft|inches?|in)?\\s+and\\s+(?P<b>\\d+(?:\\.\\d+)?)\\s*(?:cm|meters?|m|feet|ft|inches?|in)?\\b"}
+{"名": "梯形高", "式": "\\bheight\\s+(?:of\\s+)?(?P<h>\\d+(?:\\.\\d+)?)\\s*(?:cm|meters?|m|feet|ft|inches?|in)?\\b"}
+{"名": "問面積", "式": "\\barea\\b"}
+{"名": "長方體表面詞", "式": "\\b(?:total\\s+)?surface\\s+area\\b"}
+{"名": "長方體長寬高1", "式": "\\blength\\s+(?P<l>\\d+(?:\\.\\d+)?)\\s*(?:cm|meters?|m|feet|ft|in)?\\s*,\\s*width\\s+(?P<w>\\d+(?:\\.\\d+)?)\\s*(?:cm|meters?|m|feet|ft|in)?\\s*,?\\s*and\\s+height\\s+(?P<h>\\d+(?:\\.\\d+)?)\\b"}
+{"名": "長方體長寬高2", "式": "\\b(?:cuboid|rectangular\\s+(?:box|prism))\\s+(?:measuring|measures)\\s+(?P<l>\\d+(?:\\.\\d+)?)\\s*(?:cm|meters?|m|feet|ft|in)?\\s+by\\s+(?P<w>\\d+(?:\\.\\d+)?)\\s*(?:cm|meters?|m|feet|ft|in)?\\s+by\\s+(?P<h>\\d+(?:\\.\\d+)?)\\b"}
+{"名": "後接倍", "式": "^\\s*times\\b"}

@@ -1,0 +1,15 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|few|about|around|approximately|nearly|almost|at least|at most|more than|less than|unknown)\\b"}
+{"組別": "單位對照", "對照": {"l": "l", "liter": "l", "liters": "l", "litre": "l", "litres": "l", "ml": "ml", "page": "page", "pages": "page", "toy": "toy", "toys": "toy", "hour": "hour", "hours": "hour", "hr": "hour", "hrs": "hour", "day": "day", "days": "day", "minute": "minute", "minutes": "minute", "min": "minute", "mins": "minute"}}
+{"組別": "句型", "型": "初值容量句", "正則": "(?i)^(?:a|the)\\s+([a-z]+)\\s+(?:has|holds?|contains?)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+of\\s+[a-z]+)?\\s*\\.?$"}
+{"組別": "句型", "型": "速率耗損歷時句", "正則": "(?i)^(?:it|the\\s+[a-z]+)\\s+(?:leaks?|drains?|loses?|uses?|consumes?|burns?)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:every|each|per)\\s+([a-z]+)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "句型", "型": "被動補入句", "正則": "(?i)^(?:then\\s+|next\\s+|later\\s+)?(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:is|are|was|were)\\s+(?:added|poured\\s+in|put\\s+in|refilled)\\s*\\.?$"}
+{"組別": "句型", "型": "固定速率句", "正則": "(?i)^(?:[a-z]+\\s+)?([a-z]+)\\s+(?:reads?|makes?|produces?|writes?|types?|builds?|packs?|earns?|saves?)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:every|each|per)\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "句型", "型": "歷時累計總量句", "正則": "(?i)^(?:after\\s+)?(\\d+(?:\\.\\d+)?)\\s+([a-z]+),\\s+(?:he|she|it|they|[a-z]+)\\s+(?:has|have|had)\\s+(?:read|made|produced|written|earned|saved|collected)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:in\\s+total|in\\s+all|altogether)\\s*\\.?$"}
+{"組別": "句型", "型": "運行暫停句", "正則": "(?i)^(?:it|the\\s+[a-z]+)\\s+(?:runs?|works?|operates?)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+),\\s+(?:but|and)\\s+(?:stops?|pauses?|rests?|breaks?)\\s+for\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "句型", "型": "人物初值句", "正則": "(?i)^([a-z]+)\\s+(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "句型", "型": "分取給人句", "正則": "(?i)^([a-z]+)\\s+(?:gives?|gave)\\s+(\\d+)/(\\d+)\\s+of\\s+(?:them|the\\s+[a-z]+(?:\\s+(?:he|she|they)\\s+(?:received|got|had))?)\\s+to\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "問殼", "型": "剩餘量問", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:are|is|were)\\s+left\\s*\\??$"}
+{"組別": "問殼", "型": "此前累計問", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+did\\s+(?:he|she|it|they|[a-z]+)\\s+(?:read|make|write|earn|save|collect)\\s+before\\s+(?:those|the|these)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s*\\??$"}
+{"組別": "問殼", "型": "速率總產量問", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:does|did)\\s+(?:it|the\\s+[a-z]+)\\s+(?:make|produce|build|pack)\\s+(?:in\\s+all|altogether|in\\s+total)\\s*\\??$"}
+{"組別": "問殼", "型": "終端收受問", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+(?:does|did)\\s+([a-z]+)\\s+(?:get|receive|have)\\s*\\??$"}
+{"組別": "句型", "型": "被動耗損句", "正則": "(?i)^(?:then\\s+|next\\s+|later\\s+)?(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:is|are|was|were)\\s+(?:poured\\s+out|drained|removed|taken\\s+out|spilled|used|lost|evaporated)\\s*\\.?$"}

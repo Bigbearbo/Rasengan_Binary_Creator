@@ -1,0 +1,18 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(some|several|few|many|a\\s+few|a\\s+lot\\s+of|about|around|roughly|approximately)\\b"}
+{"組別": "尾規", "規則": [["ies", 3, "y"], ["ves", 3, "f"], ["ches", 2, ""], ["shes", 2, ""], ["xes", 2, ""], ["ses", 2, ""], ["s", 1, ""]]}
+{"組別": "不規則複數", "對照": {"fish": "fish", "sheep": "sheep", "people": "person", "children": "child", "leaves": "leaf", "loaves": "loaf"}}
+{"組別": "動詞表", "對照": {"sold": "sell", "selling": "sell", "sell": "sell", "sells": "sell", "ate": "eat", "eaten": "eat", "eating": "eat", "eat": "eat", "eats": "eat", "shipped": "ship", "shipping": "ship", "ship": "ship", "ships": "ship", "gave away": "give_away", "given away": "give_away", "giving away": "give_away", "give away": "give_away", "gives away": "give_away", "gave": "give", "given": "give", "giving": "give", "give": "give", "gives": "give", "bought": "buy", "buying": "buy", "buy": "buy", "buys": "buy", "spent": "spend", "spending": "spend", "spend": "spend", "spends": "spend"}}
+{"組別": "出動詞", "表": ["sell", "eat", "ship", "give_away", "give", "spend"]}
+{"組別": "入動詞", "表": ["buy"]}
+{"組別": "併句切", "正則": "(?i),?\\s+and\\s+"}
+{"組別": "句型", "型": "事後餘量", "正則": "(?i)^after\\s+(giving\\s+away|eating|selling|shipping|giving|buying|spending)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s*,\\s*(?:(?:a|an|the)\\s+)?([a-z][a-z\\s]{0,20}?)\\s+(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+left\\.?$"}
+{"組別": "句型", "型": "持有餘", "正則": "(?i)^(?:(?:a|an|the)\\s+)?([a-z][a-z\\s]{0,24}?)\\s+(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+left\\.?$"}
+{"組別": "句型", "型": "持有初", "正則": "(?i)^(?:(?:a|an|the)\\s+)?([a-z][a-z\\s]{0,24}?)\\s+(?:has|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\.?$"}
+{"組別": "句型", "型": "被動事件", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+([a-z]+)\\s+(?:were|are)\\s+(sold|eaten|shipped|given\\s+away|given|bought|spent)(?:\\s+(?:to|on|in|at)\\s+[a-z0-9\\s]+)?\\.?$"}
+{"組別": "句型", "型": "主動事件", "正則": "(?i)^(?:(?:(?:a|an|the)\\s+)?[a-z]+\\s+)?(gave\\s+away|gives\\s+away|sold|sells|ate|eats|shipped|ships|gave|gives|bought|buys|spent|spends)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+to\\s+([a-z][a-z0-9\\s]{0,20}?))?(?:\\s+(?:on|in|at)\\s+[a-z0-9\\s]+)?\\.?$"}
+{"組別": "句型", "型": "承前事件", "正則": "(?i)^(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+to\\s+([a-z][a-z0-9\\s]{0,20}?))?(?:\\s+(?:on|in|at)\\s+[a-z0-9\\s]+)?\\.?$"}
+{"組別": "問殼", "型": "問事件總和", "正則": "(?i)^how\\s+many\\s+([a-z]+)\\s+were\\s+(sold|eaten|shipped|given\\s+away|given|bought|spent)\\s+(?:in\\s+total|altogether|in\\s+all)\\?$"}
+{"組別": "問殼", "型": "問兩受者差", "正則": "(?i)^how\\s+many\\s+more\\s+([a-z]+)\\s+did\\s+(?:(?:a|an|the)\\s+)?[a-z]+\\s+give\\s+to\\s+([a-z][a-z0-9\\s]{0,20}?)\\s+than\\s+(?:[a-z]+\\s+)?(?:gave|give)\\s+to\\s+([a-z][a-z0-9\\s]{0,20}?)\\?$"}
+{"組別": "問殼", "型": "問受者與動差", "正則": "(?i)^how\\s+many\\s+more\\s+([a-z]+)\\s+did\\s+(?:(?:a|an|the)\\s+)?[a-z]+\\s+give\\s+to\\s+([a-z][a-z0-9\\s]{0,20}?)\\s+than\\s+(?:[a-z]+\\s+)?(sold|ate|shipped|gave\\s+away|bought|spent)\\?$"}
+{"組別": "問殼", "型": "問初與現差", "正則": "(?i)^how\\s+many\\s+more\\s+([a-z]+)\\s+did\\s+(?:(?:a|an|the)\\s+)?[a-z]+\\s+have\\s+(?:originally|at\\s+first|initially)\\s+than\\s+(?:[a-z]+\\s+)?has\\s+now\\?$"}
+{"組別": "問殼", "型": "問現與動差", "正則": "(?i)^how\\s+many\\s+more\\s+([a-z]+)\\s+does\\s+(?:(?:a|an|the)\\s+)?[a-z]+\\s+have\\s+(?:left|now)\\s+than\\s+(?:[a-z]+\\s+)?(sold|ate|shipped|gave\\s+away|bought|spent)\\?$"}

@@ -890,6 +890,8 @@ def _寫(T, s):
     存在 = bool(re.match('^(?:There|Here)\\b', 主)) or 主 == ''
     量主 = bool(re.match('^\\$?\\d', 主)) and (not any((g['類'] == '分' for g in 格們)))
     被動 = False
+    if 量主 and re.fullmatch(_字.選('樹·末量句動詞'), 動字 or ''):
+        raise Z.放棄('數量當主詞的末量句（N X were left／remained）：樹不收：' + s[:50])
     分主 = bool(re.match('^(?:\\$?\\d|half|a |one )', 主, re.I)) and any((g['類'] == '分' for g in 格們))
     if not hasattr(T, '價'):
         T.價, T.買 = ({}, [])

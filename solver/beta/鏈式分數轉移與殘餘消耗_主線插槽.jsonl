@@ -1,0 +1,10 @@
+{"組別": "模糊量詞", "正則": "(?i)\\b(?:some|several|few|about|around|approximately|nearly|almost|at\\s+least|at\\s+most|more\\s+than|less\\s+than|fewer\\s+than|unknown|if|unless|suppose|cancelled|canceled|would|could|should|ratio)\\b"}
+{"組別": "結構詞規則", "正則": "(?i)^(?:and|or|also|then|later|next|finally|but|however|after\\s+that|afterwards)\\b[\\s,]*"}
+{"組別": "起始持有句", "正則": "(?i)^([A-Z][a-z]+)\\s+(?:has|had|starts?\\s+with|started\\s+with)\\s+(\\d+)\\s+([a-z]+)\\s*\\.?$"}
+{"組別": "消耗分數句", "正則": "(?i)^([A-Z][a-z]+|he|she|they)\\s+(?:spends?|spent|uses?|used|eats?|ate|drinks?|drank|sells?|sold|loses?|lost|pays?|paid|donates?|donated)\\s+(\\d+)\\s*/\\s*(\\d+)(?:\\s+of\\s+(?:the\\s+)?(remaining|rest|leftover|his|her|their|it|them)(?:\\s+[a-z]+)?)?(?:\\s+(?:on|for|to\\s+buy)\\s+[^.]+)?\\s*\\.?$"}
+{"組別": "轉移分數句", "正則": "(?i)^([A-Z][a-z]+|he|she|they)\\s+(?:gives?|gave|hands?|handed|passes?|passed|sends?|sent|shares?|shared)\\s+(\\d+)\\s*/\\s*(\\d+)(?:\\s+of\\s+(?:what\\s+(?:he|she|they)\\s+(?:received|got|had)|the\\s+(?:remaining|rest)|those|that|his|her|their|it|them)(?:\\s+[a-z]+)?)?\\s+to\\s+([A-Z][a-z]+)\\s*\\.?$"}
+{"組別": "問某人剩餘", "正則": "(?i)^how\\s+(?:many|much)\\s+([a-z]+)\\s+(?:does|did)\\s+([A-Z][a-z]+|he|she|they)\\s+(?:have\\s+left|left|still\\s+have|have\\s+now|remain)\\s*\\??$"}
+{"組別": "問某人得到", "正則": "(?i)^how\\s+(?:many|much)\\s+([a-z]+)\\s+(?:does|did)\\s+([A-Z][a-z]+)\\s+(?:get|receive|have|have\\s+now)\\s*\\??$"}
+{"組別": "錢類同義詞", "詞": ["dollar", "dollars", "money", "cash", "cent", "cents"]}
+{"組別": "人代名", "詞": ["he", "she", "they"]}
+{"組別": "所收指代式", "正則": "(?i)\\bof\\s+(?:what\\s+(?:he|she|they)\\s+(?:received|got|had)|those|that)\\b"}
