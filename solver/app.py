@@ -60,13 +60,36 @@ BETA_TAG = "Beta experiment, not full-ruler tested / Beta 試驗、未過全尺"
 
 def _english(q, version):
     if version == BETA:
+        import time
+        import beta試答
+        head_tag = beta試答.底版()
+        if head_tag:
+            start = time.monotonic()
+            try:
+                r = beta試答.試答(q)
+            except Exception as exc:     # noqa: BLE001
+                r = {"判": "錯誤", "因": f"Beta 模組出錯（{type(exc).__name__}）"}
+            ok = r.get("判") == "答" and r.get("答") is not None
+            sec = round(time.monotonic() - start, 2)
+            table = r.get("表")
+            if not ok:
+                return dict(answered=False, answer=None, route=f"🧪 {BETA_TAG} (HEAD {head_tag})",
+                            seconds=sec, refusal=r.get("因") or "",
+                            fact_tables=[str(table)] if table else [], sentences=[], notices=[],
+                            ledger=[], thinking=["—"], triggers=[], extra=None, steps=[], raw=r, beta=True)
+            mods = r.get("Beta") or []
+            src = "、".join(mods) if mods else (r.get("來源") or f"主線 HEAD {head_tag}")
+            return dict(answered=True, answer=SOLVER._num(r["答"]),
+                        route=f"🧪 {BETA_TAG} (HEAD {head_tag}) · {src}",
+                        seconds=sec, refusal="",
+                        fact_tables=[str(table)] if table else [], sentences=[],
+                        notices=[f"🧪 {BETA_TAG}（底層主線 HEAD {head_tag}，未過全尺）"],
+                        ledger=[], thinking=["—"], triggers=[], extra=None, steps=[], raw=r, beta=True)
         d = _english(q, FACT)
         if d["answered"]:
             return d
-        import time
         start = time.monotonic()
         try:
-            import beta試答
             r = beta試答.試答(q)
         except Exception as exc:     # noqa: BLE001
             r = {"判": "錯誤", "因": f"Beta 模組出錯（{type(exc).__name__}）"}
@@ -506,10 +529,10 @@ with gr.Blocks(title="Speaking Python") as demo:
     gr.Markdown(_version_line())
     gr.Markdown(INTRO)
     version = gr.Radio([FACT, BETA, OLD], value=FACT, label="English solver / 英文版本（中文維持原版）")
-    gr.Markdown("🧪 **Beta 新概念 / Beta new concepts**: runs the official fact table first; only problems it refuses are tried by "
-                "new-concept modules (probability, averages, ratio sharing, mixtures, sequences, solid geometry, tiered pricing, "
+    gr.Markdown("🧪 **Beta 新概念 / Beta new concepts**: runs the latest mainline HEAD (not yet full-ruler verified) plus "
+                "new-concept Beta modules (probability, averages, ratio sharing, mixtures, sequences, solid geometry, tiered pricing, "
                 "average speed, work rates, time intervals, simple interest, percent change, proportions). Beta answers are marked "
-                "and are not part of the official zero-wrong record. / 先跑正式事實表，正式拒答的題才交新概念模組試答；Beta 答案會標記，不算正式成績。")
+                "and are not part of the official zero-wrong record. / 以最新主線 HEAD（未過全尺）為底並疊加新概念 Beta 模組；Beta 答案會標記，不算正式成績。")
     with gr.Tab("Solve / 解題"):
         _solve_tab(version)
     with gr.Tab("Test a file / 上傳題檔"):

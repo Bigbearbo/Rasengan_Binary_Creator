@@ -1,0 +1,17 @@
+{
+ "_說明": "明示二分.py 字表（測試版 #493 Codex，思考迴圈五十一任 12-20 收進主線時從程式搬出）",
+ "物類": {
+  "動物": "animals cows goats sheep horses dogs cats",
+  "機具": "tractors trucks cars",
+  "球珠": "balls marbles beads",
+  "讀物": "books magazines",
+  "衣": "jackets shirts coats",
+  "帽": "hats caps",
+  "書寫工具": "pencils pens crayons"
+ },
+ "基本色": "red blue green yellow black white pink orange purple brown gray grey",
+ "新舊": [
+  "new",
+  "used"
+ ]
+}

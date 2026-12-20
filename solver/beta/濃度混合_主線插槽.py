@@ -235,6 +235,20 @@ def 濃度混合句(讀者: Any, i: int, s: str) -> Optional[str]:
         m = 式.search(s)
         if not m:
             continue
+        if 型 == '加水稀釋單句':
+            qw = _轉非負數(m.group(1))
+            q2 = _轉非負數(m.group(3))
+            c2 = _轉非負數(m.group(5))
+            if None in (qw, q2, c2):
+                return '濃度混合句：加水稀釋數值無效'
+            狀態['模式'] = '濃度'
+            r1 = _登一成分濃度(簿, t, 狀態, i, m.group(1), m.start(1), qw, m.group(2), None, -1, Fraction(0), 規['單位表'])
+            r2 = _登一成分濃度(簿, t, 狀態, i, m.group(3), m.start(3), q2, m.group(4), m.group(5), m.start(5), c2, 規['單位表'])
+            if r1 is None or r2 is None:
+                return '濃度混合句：加水稀釋維度不相容'
+            if i >= 0:
+                狀態['已讀句'].add(i)
+            return None
         if 型 == '雙溶液混合':
             q1 = _轉非負數(m.group(1))
             c1 = _轉非負數(m.group(3))

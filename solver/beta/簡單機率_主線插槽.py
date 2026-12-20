@@ -36,6 +36,7 @@ def _載入規則() -> Dict[str, Any]:
     問殼們: List[Tuple[str, re.Pattern]] = []
     禁詞式 = None
     模糊式 = None
+    屬性軸表: Dict[str, str] = {}
     with 徑.open('r', encoding='utf-8') as f:
         for 行 in f:
             行 = 行.strip()
@@ -63,7 +64,11 @@ def _載入規則() -> Dict[str, Any]:
                 禁詞式 = re.compile(d['正則'])
             elif g == '模糊量詞':
                 模糊式 = re.compile(d['正則'])
-    _快取規則 = {'停用': 停用, '代物詞': 代物詞, '量後式': 量後式, '抽樣句式': 抽樣句式, '容器庫存式': 容器庫存式, '庫存項式': 庫存項式, '複抽原文式': 複抽原文式, '問殼們': 問殼們, '禁詞式': 禁詞式, '模糊式': 模糊式}
+            elif g == '屬性軸':
+                軸名 = d['軸']
+                for c in d['詞形']:
+                    屬性軸表[c.lower()] = 軸名
+    _快取規則 = {'停用': 停用, '代物詞': 代物詞, '量後式': 量後式, '抽樣句式': 抽樣句式, '容器庫存式': 容器庫存式, '庫存項式': 庫存項式, '複抽原文式': 複抽原文式, '問殼們': 問殼們, '禁詞式': 禁詞式, '模糊式': 模糊式, '屬性軸表': 屬性軸表}
     return _快取規則
 
 def _正規物名(原片語: str) -> str:
@@ -120,9 +125,9 @@ def 機率句(讀者: Any, i: int, s: str) -> Optional[str]:
     if 容器式 and 項式:
         mc = 容器式.match(s.strip())
         if mc:
-            主 = mc.group(1).strip().lower()
-            右 = mc.group(2)
-            右起 = mc.start(2)
+            主 = (mc.group(1) or mc.group(2) or '').strip().lower()
+            右 = mc.group(3)
+            右起 = mc.start(3)
             項們 = list(項式.finditer(右))
             if len(項們) >= 2:
                 人號 = 簿.人號(主)
@@ -203,7 +208,15 @@ def _抽主線簿條目(讀者: Any, 抽樣句序: Set[int]) -> Tuple[List[Dict[
             continue
         物名 = str(資.get('物') or '').strip().lower()
         if isinstance(句號, int) and 0 <= 句號 < len(句們) and isinstance(位, int) and 規['量後式']:
-            m = 規['量後式'].match(句們[句號][位:])
+            句文 = 句們[句號]
+            m = 規['量後式'].match(句文[位:])
+            if not m and 資.get('文'):
+                數文 = str(資.get('文'))
+                for km in re.finditer(f'(?<!\\d){re.escape(數文)}(?!\\d)', 句文):
+                    m_try = 規['量後式'].match(句文[km.start():])
+                    if m_try:
+                        m = m_try
+                        break
             if m:
                 詞們 = m.group(1).strip().lower().split()
                 while len(詞們) > 1 and 詞們[-1] in 規['停用']:
@@ -216,6 +229,16 @@ def _抽主線簿條目(讀者: Any, 抽樣句序: Set[int]) -> Tuple[List[Dict[
         正規 = _正規物名(物名)
         詞列 = 正規.split()
         條目們.append({'格名': 格, '物名': 正規, '頭詞': 詞列[-1] if 詞列 else '', '修飾': ' '.join(詞列[:-1]), '擁有者': 主, '來源': '數格'})
+    有修頭們 = {x['頭詞'] for x in 條目們 if x['修飾'] and x['頭詞']}
+    if len(有修頭們) == 1:
+        共頭 = next(iter(有修頭們))
+        for x in 條目們:
+            if not x['修飾'] and x['物名'] and (x['物名'] != 共頭):
+                原詞低 = x['物名']
+                if not re.search(f'\\b{re.escape(原詞低)}s\\b', ' '.join(句們[:-1]).lower()):
+                    x['修飾'] = 原詞低
+                    x['頭詞'] = 共頭
+                    x['物名'] = f'{原詞低} {共頭}'
     return (條目們, 抽樣格們)
 
 def _匹配目標條目(條目們: List[Dict[str, Any]], 目標片語: str, 規: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -236,6 +259,24 @@ def _匹配目標條目(條目們: List[Dict[str, Any]], 目標片語: str, 規:
         if 修配:
             return 修配
     return []
+
+def _修飾詞互斥檢查(條目們: List[Dict[str, Any]], 規: Dict[str, Any]) -> Optional[str]:
+    軸表: Dict[str, str] = 規.get('屬性軸表') or {}
+    有空 = any((not (x.get('修飾') or '').strip() for x in 條目們))
+    有修 = any((bool((x.get('修飾') or '').strip()) for x in 條目們))
+    if 有空 and 有修:
+        return '機率問：混合無修飾總稱與修飾子類，無法確認互斥分割'
+    各軸們: List[Set[str]] = []
+    for x in 條目們:
+        詞們 = (x.get('修飾') or '').strip().lower().split()
+        軸集 = {軸表[w] for w in 詞們 if w in 軸表}
+        各軸們.append(軸集)
+    非空軸們 = [s for s in 各軸們 if s]
+    if 非空軸們:
+        首 = 非空軸們[0]
+        if any((s != 首 for s in 非空軸們[1:])):
+            return '機率問：修飾詞跨不同屬性軸，無法確認互斥分割'
+    return None
 
 def _寫加總(讀者: Any, 格們: List[str]) -> str:
     if len(格們) == 1:
@@ -284,6 +325,9 @@ def 機率問(讀者: Any, 問句: str) -> Optional[str]:
     頭詞集 = {x['頭詞'] for x in 條目們 if x['頭詞']}
     if len(頭詞集) != 1:
         return '機率問：樣本空間跨類不單一'
+    互斥錯 = _修飾詞互斥檢查(條目們, 規)
+    if 互斥錯:
+        return 互斥錯
     if 命中型 == '聯' and len(目標們) == 2:
         a_詞 = _正規物名(目標們[0]).split()
         b_詞 = _正規物名(目標們[1]).split()

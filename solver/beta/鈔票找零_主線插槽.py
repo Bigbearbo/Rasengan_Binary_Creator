@@ -137,6 +137,19 @@ def _讀一敘述(讀者: Any, i: int, s: str, 規: Dict[str, Any]) -> bool:
             st['花項們'].append(('單', g價, None))
             st['已讀句序'].add(i)
             return True
+        if 型 == '買多件併付鈔':
+            cnt = _取數與位(m, 1, None)
+            unit = _取數與位(m, 2, 3)
+            鈔 = _取數與位(m, 4, 5)
+            if not cnt or not unit or (not 鈔) or (cnt[0] <= 0) or (unit[0] <= 0) or (鈔[0] <= 0):
+                return False
+            gc = _登數格(簿, i, cnt[1], cnt[2], cnt[0], '購買件數', 已用)
+            gu = _登數格(簿, i, unit[1], unit[2], unit[0], '單價', 已用)
+            g鈔 = _登數格(簿, i, 鈔[1], 鈔[2], 鈔[0], '鈔票面額', 已用)
+            st['花項們'].append(('乘', gc, gu))
+            st['鈔項們'].append(('單', g鈔, None))
+            st['已讀句序'].add(i)
+            return True
         if 型 == '遞鈔付定價':
             鈔 = _取數與位(m, 1, 2)
             價 = _取數與位(m, 3, 4)

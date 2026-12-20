@@ -396,6 +396,43 @@
    "was owned by": "had"
   }
  },
+ "他人所有物": {
+  "_說明": "五十一任 12-20（Codex P0 明寫所有者：Ben ate 22 of Mia's cookies → 舊 可略句 略掉 Mia 後樹讀者扣 Ben 答 8）：「S V N of P's X.」帳主是 P 不是 S。消耗動詞 →「P lost N X.」（S 吃掉不進 S 的帳）；取得動詞 →「S took N X from P.」（S 要是人名）。",
+  "消耗": [
+   "ate",
+   "eats",
+   "used",
+   "uses",
+   "broke",
+   "breaks",
+   "lost",
+   "loses",
+   "drank",
+   "drinks",
+   "spilled",
+   "spills",
+   "ruined",
+   "ruins",
+   "tore",
+   "tears",
+   "burned",
+   "burns",
+   "cooked",
+   "cooks"
+  ],
+  "取得": [
+   "took",
+   "takes",
+   "borrowed",
+   "borrows",
+   "stole",
+   "steals",
+   "got",
+   "gets",
+   "received",
+   "receives"
+  ]
+ },
  "關係子句拆": {
   "_說明": "五十一任 12-20（類別尺 新86 C1×S0 C1_語法壓力_關係子句干擾：Sam, who lives 6 km away, has 29 toys. → 逐句① 把 6 km 當懸空率量拒）：句首「Name, who/which 子句, 主動詞 …」→「Name 子句. Name 主動詞 ….」（子句裡沒逗號；關係詞放這裡）。",
   "關係詞": [

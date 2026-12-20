@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from collections import Counter
 import hashlib
 import json
 import re
@@ -17,11 +18,20 @@ def _資料(快照):
     return (凍結, 訂正) if _sha(凍結) and (訂正 is None or _sha(訂正)) else None
 
 def 唯一號(ids):
-    見 = {}
+    ids = list(ids)
+    保留 = set(ids)
+    下次 = {}
     out = []
     for i in ids:
-        見[i] = 見.get(i, 0) + 1
-        out.append(i if 見[i] == 1 else f'{i}#{見[i]}')
+        if i not in 下次:
+            out.append(i)
+            下次[i] = 2
+            continue
+        k = 下次[i]
+        while f'{i}#{k}' in 保留:
+            k += 1
+        out.append(f'{i}#{k}')
+        下次[i] = k + 1
     return out
 
 def _列(尺快照):
@@ -73,7 +83,7 @@ def 產生(舊, 新, 題源, 題面指紋, *, 舊詳=None, 新詳=None, 首差=N
     舊詳, 新詳, 首差 = (舊詳 or {}, 新詳 or {}, 首差 or {})
     for 尺 in _尺:
         a, b = (_列(舊.get(尺)), _列(新.get(尺)))
-        if a is None or b is None or a.keys() != b.keys():
+        if a is None or b is None or a.keys() != b.keys() or (Counter(舊[尺]['ids']) != Counter(新[尺]['ids'])):
             報['比較'][尺] = {'狀態': '少一臂、欄位損毀或題面不同'}
             continue
         未核 = 0

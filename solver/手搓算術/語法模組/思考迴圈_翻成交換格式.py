@@ -131,7 +131,7 @@ class _簿:
         return f'{前}{self.名數}'
 
     def 可分(self, 單) -> bool:
-        return '/' in 單 or 單 == 'dollar' or 單 in ('速', '長', '時', 'percent') or (self.T模._維(單) is not None) or (self.物註.get(self.物.get(單)) == '可分')
+        return '/' in 單 or 單 == 'dollar' or 單 in ('速', '長', '時', 'percent') or (self.T模._維(單) is not None) or (self.物註.get(self.物.get(單)) == '可分') or _不可數(單)
 
     def 輸出(self, b):
         T模 = self.T模
@@ -1026,3 +1026,10 @@ if __name__ == '__main__':
         print(v, k)
     for 名, ok, 說 in 反例檢查():
         print(f"反例 {('過' if ok else '不過')}｜{名}｜{說}")
+
+def _不可數(名) -> bool:
+    try:
+        from 常識 import 常識預設 as D
+        return D.名詞屬性(名).get('可數') is False
+    except Exception:
+        return False

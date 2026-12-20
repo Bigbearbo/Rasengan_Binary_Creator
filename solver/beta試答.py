@@ -1,19 +1,38 @@
 # -*- coding: utf-8 -*-
-"""Beta 新概念（使用者 12-19 22:41／22:43：Space 多一個測試版，放 Neon 在做的新概念）。
+"""Beta 新概念（使用者 12-19 22:41／22:43；12-20 15:40 擴充為可帶主線 HEAD）。
 
-正式版事實表拒答的題才進來：把 beta/Beta清單.json 列的模組（Neon 的主線插槽，能力卡同款接口
-讀句函式 f(讀者, 句號, 句)／讀問函式 f(讀者, 問句)）暫時掛到主線讀句／讀問卡的最後面，再跑一次事實表；
-跑完立刻拿掉，正式版的卡清單不受影響。模組出錯或逾時 → 回「Beta 模組出錯」，不影響正式結果。
+兩種執行模式（自動偵測）：
+1. 獨立 HEAD 底層模式（Space 上存在 ../solver_beta/手搓算術/語法模組 時）：
+   啟動一支常駐子程序（--worker），sys.path 指向 solver_beta（主線 HEAD，與正式版 solver/ 完全隔離，
+   不污染主程序的 sys.modules）：先跑 HEAD 事實表，若拒答再掛上 solver/beta 的 Beta 模組重試。
+2. 同行程相容模式（本機抽驗或 HEAD 與正式版相同、沒有 solver_beta/手搓算術 時）：
+   沿用原做法，暫時把 beta/Beta清單.json 的模組掛到目前主線讀句／讀問卡最後面，跑完立刻還原。
 """
+import atexit
 import importlib
 import json
 import os
+import subprocess
 import sys
 import threading
 
-BETA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "beta")
+SOLVER_DIR = os.path.dirname(os.path.abspath(__file__))
+BETA_DIR = os.path.join(SOLVER_DIR, "beta")
+SOLVER_BETA_DIR = os.path.join(os.path.dirname(SOLVER_DIR), "solver_beta")
 _鎖 = threading.Lock()
 _載 = None
+_proc = None
+
+
+def 底版():
+    """若包內有獨立的 solver_beta/手搓算術（主線 HEAD），回短 commit hash（9 碼）；否則回空字串。"""
+    if not os.path.isdir(os.path.join(SOLVER_BETA_DIR, "手搓算術", "語法模組")):
+        return ""
+    p = os.path.join(SOLVER_BETA_DIR, "FROZEN_COMMIT.txt")
+    try:
+        return open(p, encoding="utf-8").read().strip()[:9]
+    except OSError:
+        return "HEAD"
 
 
 def 清單():
@@ -46,8 +65,76 @@ def _載入():
     return _載
 
 
+def _殺子():
+    global _proc
+    if _proc is not None:
+        try:
+            _proc.kill()
+        except Exception:       # noqa: BLE001
+            pass
+        try:
+            _proc.wait(timeout=2)
+        except Exception:       # noqa: BLE001
+            pass
+        _proc = None
+
+
+atexit.register(_殺子)
+
+
+def _取子():
+    global _proc
+    if _proc is not None and _proc.poll() is None:
+        return _proc
+    _殺子()
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+    _proc = subprocess.Popen(
+        [sys.executable, "-B", "-X", "utf8", os.path.abspath(__file__), "--worker",
+         SOLVER_BETA_DIR, BETA_DIR, SOLVER_DIR],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        text=True, encoding="utf-8", errors="replace", bufsize=1, env=env,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    return _proc
+
+
+def _試答子程序(q, 秒=20):
+    with _鎖:
+        try:
+            p = _取子()
+            p.stdin.write(json.dumps({"q": q}, ensure_ascii=False) + "\n")
+            p.stdin.flush()
+        except Exception as e:      # noqa: BLE001
+            _殺子()
+            return {"判": "錯誤", "因": f"Beta 模組出錯（子程序啟動失敗 {type(e).__name__}）"}
+        box = {}
+
+        def _讀():
+            try:
+                box["line"] = p.stdout.readline()
+            except Exception as e:  # noqa: BLE001
+                box["err"] = e
+
+        t = threading.Thread(target=_讀, daemon=True)
+        t.start()
+        t.join(秒)
+        if t.is_alive():
+            _殺子()
+            return {"判": "錯誤", "因": f"Beta 模組出錯（逾時 {秒} 秒）"}
+        if "err" in box or not box.get("line"):
+            _殺子()
+            return {"判": "錯誤", "因": "Beta 模組出錯（子程序異常結束）"}
+        try:
+            return json.loads(box["line"])
+        except Exception as e:      # noqa: BLE001
+            _殺子()
+            return {"判": "錯誤", "因": f"Beta 模組出錯（回傳格式錯 {type(e).__name__}）"}
+
+
 def 試答(q, 秒=20):
-    """回 事實表答 同形的 dict，多「Beta」欄（用到哪個 Beta 模組）；出錯回 判=錯誤。"""
+    """回 事實表答 同形的 dict，多「Beta」欄（用到哪個 Beta 模組）與「底」欄（HEAD commit 短碼）；出錯回 判=錯誤。"""
+    if 底版():
+        return _試答子程序(q, 秒=秒)
     import 每句出事實 as 每
     from 指揮前置 import 事實表答
     句, 問, 壞 = _載入()
@@ -90,3 +177,90 @@ def 試答(q, 秒=20):
     r = dict(out["r"])
     r["Beta"] = 用
     return r
+
+
+def _worker_main(beta_solver_root, beta_dir, solver_dir):
+    global BETA_DIR
+    BETA_DIR = beta_dir
+    real_out = sys.stdout
+    sys.stdout = sys.stderr   # 隔離模組內任何 print，避免污染 JSON-lines 通訊
+    mod_dir = os.path.join(beta_solver_root, "手搓算術", "語法模組")
+    for fl in ("--不要引擎程式讀題", "--不要引擎混合入口", "--不要引擎倉鼠雙算", "--不要G1事件橋"):
+        if fl not in sys.argv:
+            sys.argv.append(fl)
+    os.environ["引擎後備秒"] = "0"
+    os.environ["G1事件橋"] = "0"
+    os.environ.setdefault("英文讀解", "1")
+    nltk_dir = os.path.join(solver_dir, "nltk_data")
+    if os.path.isdir(nltk_dir):
+        os.environ["NLTK_DATA"] = nltk_dir + os.pathsep + os.environ.get("NLTK_DATA", "")
+    # 先載入正式 solver 的 團隊參數 替身（只讀 團隊參數_公開.json），再把 solver_beta 排到 sys.path 最前面
+    sys.path.insert(0, solver_dir)
+    try:
+        import 團隊參數  # noqa: F401
+    except Exception:    # noqa: BLE001
+        pass
+    for p in (beta_dir, os.path.join(mod_dir, "工具"), mod_dir):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    head_short = ""
+    try:
+        head_short = open(os.path.join(beta_solver_root, "FROZEN_COMMIT.txt"), encoding="utf-8").read().strip()[:9]
+    except OSError:
+        head_short = "HEAD"
+    import 每句出事實 as 每
+    from 指揮前置 import 事實表答
+    句底, 問底, _壞 = _載入()
+
+    def _整(r, 用):
+        return {
+            "判": r.get("判"),
+            "答": None if r.get("答") is None else str(r.get("答")),
+            "因": str(r.get("因") or ""),
+            "表": str(r.get("表")) if r.get("表") is not None else None,
+            "來源": str(r.get("來源") or ""),
+            "Beta": 用,
+            "底": head_short,
+        }
+
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            q = json.loads(line)["q"]
+            # 1. 先跑主線 HEAD（不掛 Beta 卡）
+            r = 事實表答(q)
+            if r.get("判") == "答" and r.get("答") is not None:
+                resp = _整(r, [])
+            elif 句底 or 問底:
+                # 2. HEAD 拒答 → 掛 Beta 模組再跑一次
+                用 = []
+
+                def _包(名, f):
+                    def g(*a):
+                        rv = f(*a)
+                        if rv is None and 名 not in 用:
+                            用.append(名)
+                        return rv
+                    return (名, g)
+
+                句 = [_包(n, f) for n, f in 句底]
+                問 = [_包(n, f) for n, f in 問底]
+                原句, 原問 = list(每._句讀者們()), list(每._問讀者們())
+                每._句讀者快, 每._問讀者快 = 原句 + 句, 原問 + 問
+                try:
+                    r2 = 事實表答(q)
+                finally:
+                    每._句讀者快, 每._問讀者快 = 原句, 原問
+                resp = _整(r2, 用)
+            else:
+                resp = _整(r, [])
+        except Exception as e:      # noqa: BLE001
+            resp = {"判": "錯誤", "因": f"Beta 模組出錯（{type(e).__name__}: {str(e)[:120]}）", "Beta": [], "底": head_short}
+        real_out.write(json.dumps(resp, ensure_ascii=False) + "\n")
+        real_out.flush()
+
+
+if __name__ == "__main__" and len(sys.argv) >= 5 and sys.argv[1] == "--worker":
+    _worker_main(sys.argv[2], sys.argv[3], sys.argv[4])

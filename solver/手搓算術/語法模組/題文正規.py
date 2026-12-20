@@ -264,11 +264,21 @@ def 全但(q: str) -> str:
     留 = _式(載().get('全但留動') or [])
     主式 = '|'.join((re.escape(w) for w in sorted(全.get('主詞') or ['all'], key=len, reverse=True)))
     接式 = '|'.join((re.escape(w) for w in sorted(全.get('接詞') or ['but'], key=len, reverse=True)))
+    展 = []
+    for s in 句們:
+        m_and = re.match(f'^(?P<pre>.+?),\\s+and\\s+(?P<tail>(?i:{主式})(?: [a-z]+)? (?:{接式}) \\d+(?:\\.\\d+)?\\b[^.!?]*[.!])$', s)
+        if m_and:
+            展.append(m_and['pre'].rstrip(', ') + '.')
+            t = m_and['tail']
+            展.append(t[0].upper() + t[1:])
+        else:
+            展.append(s)
+    句們 = 展
     for i, s in enumerate(句們):
         m = re.match(f'^(?i:{主式})(?: (?P<o0>[a-z]+))? (?:{接式}) (?P<n>\\d+(?:\\.\\d+)?)(?: (?:of (?:them|(?:the|his|her|their|its) (?P<o1>[a-z]+))|(?P<o2>[a-z]+)))? (?P<v>(?:were|was|are|is|have|has|had|got|then) [a-z]+|[a-z]+)\\b[^.!?]*[.!]$', s)
         if m and i > 0:
             前 = ' '.join(句們[:i])
-            持 = list(re.finditer('(?:^|(?<=[.!?] ))(?P<s>(?:A|An|The) [a-z]+|[A-Z][a-z]+|He|She|They) (?:has|had|have|owns|owned|keeps|kept|bought|collected|picked|baked|made) (?:\\d+(?:\\.\\d+)?) (?P<o>(?:[a-z]+ ){0,2}?[a-z]+)(?= (?:' + '|'.join(停) + ')\\b|[.,!?]|$)', 前))
+            持 = list(re.finditer('(?:^|(?<=[.!?] )|(?<=, ))(?P<s>(?:[Aa]|[Aa]n|[Tt]he) [a-z]+|[A-Z][a-z]+|He|She|They) (?:has|had|have|owns|owned|keeps|kept|holds|held|contains|contained|bought|collected|picked|baked|made) (?:\\d+(?:\\.\\d+)?) (?P<o>(?:[a-z]+ ){0,2}?[a-z]+)(?= (?:' + '|'.join(停) + ')\\b|[.,!?]|$)', 前))
             同 = lambda x, w: x['o'].split()[-1].rstrip('s') == w.rstrip('s')
             o = m['o0'] or m['o1']
             if not o and m['o2'] and any((同(x, m['o2']) for x in 持)):
@@ -278,6 +288,16 @@ def 全但(q: str) -> str:
                 主, X = (持[-1]['s'], o or 持[-1]['o'])
                 代 = 主.lower() if 主 in ('He', 'She', 'They') else 'the ' + 主.split(' ', 1)[1] if ' ' in 主 else 主
                 句們[i] = f"{代[0].upper() + 代[1:]} lost some {X}. Now {代} {('have' if 主 == 'They' else 'has')} {m['n']} {X}."
+                改 = True
+                continue
+            存 = list(re.finditer('(?:^|(?<=[.!?] )|(?<=, ))(?:There (?:are|were|is|was)) (?:\\d+(?:\\.\\d+)?) (?P<o>(?:[a-z]+ ){0,2}?[a-z]+) (?P<prep>in|on) (?P<c>(?:a|an|the) [a-z]+)(?=[.,!?]|$)', 前, re.I))
+            if not o and m['o2'] and any((同(x, m['o2']) for x in 存)):
+                o = m['o2']
+            存 = [x for x in 存 if not o or 同(x, o)]
+            if len({x['c'].split()[-1].lower() for x in 存}) == 1:
+                X = o or 存[-1]['o']
+                c_noun = 存[-1]['c'].split()[-1].lower()
+                句們[i] = f"The {c_noun} lost some {X}. Now the {c_noun} has {m['n']} {X}."
                 改 = True
             continue
         m = re.match('^(?P<s>(?:A|An|The) [a-z]+|[A-Z][A-Za-z]*) (?P<v>[a-z]+(?: away)?) all (?:but|except) (?P<n>\\d+(?:\\.\\d+)?)(?: of (?:them|(?:his|her|their|the|its) (?P<o1>[a-z]+(?: [a-z]+)?))| (?P<o2>[a-z]+))?(?P<rest>(?: [^.!?]*|, and [^.!?]*)?)(?P<p>[.!])$', s)
@@ -646,6 +666,62 @@ def 歸屬句(q: str) -> str:
         句 = f"{m['S']} {動們[m['v'].lower()]} {m['n']} {m['x']}."
         return 句
     return re.sub(f'(?:(?<=^)|(?<=[.!?] ))(?P<n>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?) (?P<v>{_式(動們)}) (?:to )?(?P<S>[A-Z][a-z]+)\\.', 換, q)
+
+def 單位統一(q: str) -> str:
+    import 單位換算 as 換
+    from fractions import Fraction
+
+    def 展式(w, n):
+        全 = 換.數後單位(w)
+        u = 換.單位(全)
+        if not u or u.dim == '時間' or w.lower() in (u.english[0], u.english[1]):
+            return w
+        return u.english[0] if n == 1 else u.english[1]
+
+    def 展(m):
+        w = m['u']
+        全 = 換.數後單位(w)
+        u = 換.單位(全)
+        if not u or u.dim == '時間' or w.lower() in (u.english[0], u.english[1]):
+            return m.group(0)
+        if re.match('\\s*(?:/|per\\b)', q[m.end():]):
+            return m.group(0)
+        名 = u.english[0] if Fraction(m['n'].replace(',', '')) == 1 else u.english[1]
+        return f"{m['n']} {名}"
+    if '=' in q or re.search('(?i)\\b(?:every|each|per|an|a) (?:second|minute|hour|day|week)\\b|/', q):
+        return q
+    q2 = re.sub('(?<![\\w.$,/])(?P<n>\\d+(?:,\\d{3})*(?:\\.\\d+)?) (?P<u>[A-Za-z]{1,3})\\b', 展, q)
+    q2 = re.sub('(?i)\\b(?P<h>(?:many|much|in) )(?P<u>[A-Za-z]{1,3})\\b', lambda m: m['h'] + 展式(m['u'], 2), q2)
+    句們 = 切句(q2)
+    if len(句們) < 2:
+        return q2
+    求 = [換.單位(w) for w in re.findall('[A-Za-z]+', 句們[-1]) if 換.單位(w)]
+    if len(求) != 1 or 求[0].dim == '時間':
+        return q2
+    r = 換.改寫(q2)
+    return r[0] if r else q2
+
+def 他人所有物(q: str) -> str:
+    d = 載().get('他人所有物') or {}
+    消, 取 = (d.get('消耗') or [], d.get('取得') or [])
+    if not 消 and (not 取):
+        return q
+    from 句子成分 import 是人名
+
+    def 換(m):
+        S, P, v = (m['S'], m['P'], m['v'].lower())
+        if not 是人名(P, q):
+            return m.group(0)
+        if S.split()[0] in ('His', 'Her', 'Their', 'The', 'My', 'Our', 'Its') and v not in 消:
+            return m.group(0)
+        if S == P:
+            return f"{S} {m['v']} {m['n']} {m['x']}." if v in 消 else m.group(0)
+        if v in 消:
+            return f"{P} lost {m['n']} of the {m['x']}." if '/' in m['n'] else f"{P} lost {m['n']} {m['x']}."
+        if 是人名(S, q):
+            return f"{S} took {m['n']} {m['x']} from {P}."
+        return m.group(0)
+    return re.sub(f"(?:(?<=^)|(?<=[.!?] ))(?P<S>[A-Z][a-z]+(?: [a-z]+)?) (?P<v>{_式(消 + 取)}) (?P<n>\\d+/\\d+|\\d+(?:\\.\\d+)?) of (?P<P>[A-Z][a-z]+)'s (?P<x>[a-z]+)\\.", 換, q)
 
 def 關係子句拆(q: str) -> str:
     詞們 = (載().get('關係子句拆') or {}).get('關係詞') or []

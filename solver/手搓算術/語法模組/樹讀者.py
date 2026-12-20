@@ -501,6 +501,31 @@ def 改價數沒用(q, 表) -> str:
             if 名們 and (not any((re.search(f'(?<![\\w.]){re.escape(n)}(?![\\w])', L) for n in 名們 for L in 算行))):
                 return f'改價句的數 {x[2]} 在樹表只是靜態量、沒進計算（{s[:60]}）'
     return ''
+_單位族快 = None
+
+def _單位族() -> tuple:
+    global _單位族快
+    if _單位族快 is None:
+        import json
+        from pathlib import Path
+        d = json.loads((Path(__file__).resolve().parent.parent / '轉換庫' / '轉換表.json').read_text(encoding='utf-8'))
+        _單位族快 = (d['單位英文'], {u: 族 for 族, 表 in d['單位'].items() for u in 表 if 族 != '個數'})
+    return _單位族快
+
+def 混單位沒換算(q, 表=None) -> str:
+    英, 中族 = _單位族()
+    見: dict = {}
+    for m in re.finditer('\\d(?:[\\d,.]*\\d)?\\s*([A-Za-z]+)\\b', q):
+        w = m.group(1)
+        if len(w) == 1 and w not in ('L', 'm', 'g'):
+            continue
+        zh = 英.get(w.lower())
+        if zh in 中族:
+            見.setdefault(中族[zh], set()).add(zh)
+    for f, us in 見.items():
+        if len(us) >= 2:
+            return f"同一族單位混用（{f}：{'／'.join(sorted(us))}），樹讀者不做換算"
+    return ''
 
 def 日數沒對上(q, 表=None) -> str:
     import 問句讀法 as Q
@@ -561,7 +586,7 @@ def 讀(原題: str, 主沒用=(), 範=None):
         return None
     from 三線_造表線 import 簽名 as _簽
     正 = 指.題面正規化(原題)
-    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 日數沒對上(原題, 表)
+    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 日數沒對上(原題, 表) or 混單位沒換算(原題, 表)
     if 擋:
         末擋.append(擋)
         return None

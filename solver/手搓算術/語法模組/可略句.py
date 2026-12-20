@@ -107,6 +107,8 @@ def _被指到(句們: list[str], idx: int, 主: str | None, 物們: list[str]) 
     前文 = ''
     for j, 句 in enumerate(句們):
         if j != idx:
+            if 主 and re.search(f"\\b{re.escape(主)}'s\\b", 句):
+                return 句
             代可指 = False
             if 主 and 主 not in ('There', 'He', 'She', 'They'):
                 for m in re.finditer('[A-Za-z]+', 句):

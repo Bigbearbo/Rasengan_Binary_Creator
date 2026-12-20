@@ -349,6 +349,9 @@ def _候選組判(簿):
     return ('世界事實·候選組', '', {'判': '拒', '拒因': '【表對但解不出】候選組都解不出'})
 
 def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
+    if 事實表改寫 and 'either' in q.lower():
+        import 明示二分
+        q = 明示二分.正規(q)
     import 每句出事實
     try:
         from 句子成分 import 複合數詞正規
@@ -381,6 +384,7 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 只換改到的句(q, 題文正規.各自代稱)
     q = 只換改到的句(q, 題文正規.各自分數)
     q = 只換改到的句(q, 題文正規.被動未知得失)
+    q = 題文正規.單位統一(q)
     if not 事實表改寫:
         return q
     import 世界事實 as _W
@@ -400,6 +404,9 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 只換改到的句(q, 題文正規.餘下分句)
     q = 只換改到的句(q, 題文正規.加入代稱)
     q = 只換改到的句(q, 題文正規.歸屬句)
+    import 省略指回
+    q = 只換改到的句(q, lambda x: 省略指回.填(x)[0])
+    q = 只換改到的句(q, 題文正規.他人所有物)
     q = 只換改到的句(q, 題文正規.各有)
     q = 題文正規.鐘點區間(q)
     q = 只換改到的句(q, 題文正規.合稱量問)
@@ -526,6 +533,11 @@ def _不及物沒消費(q: str, r: dict) -> dict:
     收全是主 = bool(m主) and all((re.match(f't\\d+ 移轉\\([^,]*-> {re.escape(m主.group(1))},', L) for L in 事行))
     if 剩 and 事行 and (收全是主 or all((re.match('t\\d+ 移轉\\(外 ->', L) for L in 事行))) and re.search('(?i)\\b(?:' + '|'.join(map(re.escape, 剩)) + ')\\b(?! over\\b| to\\b)', 問):
         return {'判': '拒', '答': None, '因': f"【規則守門】問剩下，帳上卻只有得到事件、沒有任何移出（原答 {r.get('答')}）：{問[:80]}", '表': 表, '類': '規則守門', '來源': r.get('來源')}
+    for m併 in re.finditer('(?m)^名 \\S+ = ([a-z]+) ; (?:人|物|位置)', 表):
+        w = m併.group(1)
+        專 = {x.group(1) for x in re.finditer(f'\\b([A-Z][a-z]+) {w.capitalize()}s?\\b', q)}
+        if len(專) >= 2:
+            return {'判': '拒', '答': None, '因': f"【規則守門】題身兩個專名（{'／'.join(sorted(專))} {w.capitalize()}）被表併成一帳「{w}」（原答 {r.get('答')}）", '表': 表, '類': '規則守門', '來源': r.get('來源')}
     非 = set(守.get('非實體首詞') or [])
     m非 = next((m for m in re.finditer('(?m)^名 \\S+ = ([^;]+?) ; (?:人|位置)', 表) if m.group(1).split()[0].lower() in 非), None)
     if m非:
@@ -755,7 +767,8 @@ def _事實表答含樹(q: str) -> dict:
         return r
     import 問句讀法 as _問讀
     import 率時長
-    原 = 只換改到的句(只換改到的句(原, 題文正規.事件正規), 題文正規.否定部分)
+    import 每句出事實
+    原 = 只換改到的句(只換改到的句(只換改到的句(題文正規.單位統一(原), 每句出事實.動名前置攤開), 題文正規.事件正規), 題文正規.否定部分)
     樹原 = 只換改到的句(原, 率時長.率乘時長) if len(re.findall('(?i)\\bfor (?:\\d+|two|three|four|five|six|seven|eight|nine|ten) [a-z]+s\\b', 原)) >= 2 else 原
     t = 樹讀者.讀(只換改到的句(樹原, _問讀.問句換說), 樹讀者.事實表沒讀數(題面正規化(原)))
     if t is None:
