@@ -111,3 +111,5 @@
 {"詞": "hand", "概念": "量", "細類": "移轉·失", "詞類": "動詞", "來源": "二任 12-17（每句出事實：She hands 6 apples to Ben；hand over 同）"}
 {"詞": "produce", "概念": "量", "細類": "移轉·得", "詞類": "動詞", "來源": "二任 12-17（使用者 GPT30 #30：A factory produces 5 boxes of toys＝工廠帳 +5，同 make）"}
 {"詞": "ship", "概念": "量", "細類": "移轉·失", "詞類": "動詞", "來源": "思考迴圈二十九任 12-19（N671 It shipped 45 boxes＝送出）"}
+{"詞": "transfer", "概念": "量", "細類": "移轉·失", "詞類": "動詞", "來源": "五十一任 12-20（審 Neon 92c3bdd55：Leo transfers／Sam passes some of his X to B＝移轉，讓缺量守門接住）"}
+{"詞": "pass", "概念": "量", "細類": "移轉·失", "詞類": "動詞", "來源": "五十一任 12-20（審 Neon 92c3bdd55：Leo transfers／Sam passes some of his X to B＝移轉，讓缺量守門接住）"}

@@ -3647,7 +3647,8 @@ def 讀(q: str):
         return (讀者.簿, None)
     if 因 != '不歸':
         return (None, 因)
-    if len(句們) < 2 or not 句們[-1].endswith('?'):
+    _祈使問 = bool(句們 and re.match('(?i)^(?:find|calculate|compute|determine)\\b', 句們[-1].strip()))
+    if not 句們 or (not 句們[-1].endswith('?') and (not _祈使問)) or (len(句們) < 2 and (not _祈使問)):
         return (None, '【不支援】沒有問句')
     讀者 = _讀者()
     讀者.子類 = _子類表(句們)
@@ -3729,7 +3730,7 @@ def 讀缺量(q: str, 原: str | None=None):
     句們 = _句們(q)
     if not 不定 or len(句們) < 2 or str(_缺哨) in q:
         return (None, '不歸')
-    樣 = re.compile('(?i)\\b(?:' + '|'.join(map(re.escape, sorted(不定, key=len, reverse=True))) + ')\\s+(?!of\\b|other\\b)(?=(?:[a-z-]+\\s+)?[a-z]+s\\b)')
+    樣 = re.compile('(?i)\\b(?:' + '|'.join(map(re.escape, sorted(不定, key=len, reverse=True))) + ')\\s+(?!of\\b|other\\b)(?=(?:[a-z-]+\\s+)?[a-z]+s\\b)|\\bsome\\s+(?=of\\s+(?:his|her|their|its|my|our|the)\\s+(?:[a-z-]+\\s+)?[a-z]+s\\b)')
     改, 次 = ([], 0)
     for s in 句們[:-1]:
         s2, n = 樣.subn(f'{_缺哨} ', s)

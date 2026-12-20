@@ -161,7 +161,10 @@ def 讀(讀者, 句們: list) -> str | None:
     問 = 句們[-1]
     if not re.match('(?i)^(?:' + '|'.join(表.get('問句') or []) + ')\\s*[?.]?$', 問.strip()):
         return '不歸'
-    身 = ' '.join(句們[:-1])
+    前句們 = list(句們[:-1])
+    while len(前句們) > 1 and (not re.search('\\d', 前句們[0])) and (not re.match('^(?i:' + '|'.join(表.get('開頭') or []) + ')\\b', 前句們[0].strip())):
+        前句們.pop(0)
+    身 = ' '.join(前句們)
     m結 = re.search('(?i)(?:^|[.,]\\s*|\\s)(?:' + '|'.join(表.get('結果') or []) + ')\\s+' + _數片 + '\\s*\\.?$', 身)
     if not m結:
         return '不歸'

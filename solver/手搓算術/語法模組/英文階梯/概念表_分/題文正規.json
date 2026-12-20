@@ -442,7 +442,112 @@
    "lives",
    "lived"
   ],
-  "_拆說明": "只拆白名單動詞（住多遠＝干擾距離）。持有／錢子句（who had 40 dollars，adv6-who-09）、who is 8 years old、who visits … often（類別尺 c8611db2 對→拒）原本各有讀法，拆了反而壞 → 不拆"
+  "_拆說明": "只拆白名單動詞（住多遠＝干擾距離）。持有／錢子句（who had 40 dollars，adv6-who-09）、who is 8 years old、who visits … often（類別尺 c8611db2 對→拒）原本各有讀法，拆了反而壞 → 不拆",
+  "_Neon擴充說明": "12-20 Neon 66d6cf132（語法階梯 L3）線長審收時字表搬來：whom 受語子句、who walked N minutes 干擾子句、whose 容器、Name, Name's 親屬／人際詞 同位語（親屬詞用 親屬同位.親屬詞＋同位人際詞）、後置初量句前置",
+  "whom動詞": [
+   "gave",
+   "handed",
+   "sent",
+   "lent",
+   "passed",
+   "brought",
+   "sold",
+   "paid"
+  ],
+  "移動動詞": [
+   "walked",
+   "ran",
+   "drove",
+   "cycled",
+   "biked",
+   "rode",
+   "traveled",
+   "commuted"
+  ],
+  "時距單位": [
+   "minute",
+   "minutes",
+   "hour",
+   "hours",
+   "mile",
+   "miles",
+   "km",
+   "kilometer",
+   "kilometers",
+   "meter",
+   "meters"
+  ],
+  "問時距詞": [
+   "minute",
+   "minutes",
+   "hour",
+   "hours",
+   "mile",
+   "miles",
+   "km",
+   "kilometer",
+   "kilometers",
+   "meter",
+   "meters",
+   "far",
+   "long"
+  ],
+  "同位人際詞": [
+   "friend",
+   "neighbor",
+   "classmate",
+   "teammate",
+   "partner"
+  ],
+  "初量動詞": [
+   "started with",
+   "originally had"
+  ]
+ },
+ "省略與倍數還原": {
+  "_說明": "12-20 Neon 95d94eb5d（語法階梯 L4）線長審收時字表搬來：A V N X, and so did B／B had N X and did too／A V N X, and B V twice as many 還原完整句",
+  "so_did動詞": [
+   "bought",
+   "picked",
+   "collected",
+   "baked",
+   "made",
+   "found",
+   "received",
+   "got",
+   "won",
+   "sold",
+   "lost",
+   "ate",
+   "spent",
+   "read",
+   "wrote",
+   "planted",
+   "painted",
+   "drew"
+  ],
+  "did_too動詞": [
+   "bought",
+   "picked",
+   "collected",
+   "baked",
+   "made",
+   "found",
+   "received",
+   "got",
+   "won",
+   "sold",
+   "lost",
+   "ate",
+   "spent",
+   "gave away"
+  ],
+  "倍數詞": {
+   "twice": "2",
+   "double": "2",
+   "triple": "3",
+   "thrice": "3"
+  }
  },
  "各自分數": {
   "_說明": "五十一任 12-20（adv51a-16：They each give half of their stickers to Lucy → 逐句① 拒「沒數的比較句」）：「A and B (and C) each V 分數詞 of their X …」→ 每人一句「A V 分數詞 of A's X …」。分數詞放這裡。",

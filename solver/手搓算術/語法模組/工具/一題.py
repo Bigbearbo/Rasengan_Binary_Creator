@@ -81,7 +81,8 @@ def 標檔(argv):
             g = 因群鍵(r.get('因'))
             因群[g] += 1
             因例.setdefault(g, 題['題'])
-        帳行.append({'號': 題['號'], '尺': 尺名, '事實表': {'判': k, '答': r.get('答'), '類': r.get('類') or '', '因': r.get('因') or '', '表': r.get('表') or ''}})
+        答值 = r.get('答')
+        帳行.append({'號': 題['號'], '尺': 尺名, '事實表': {'判': k, '答': str(答值) if isinstance(答值, Fraction) else 答值, '類': r.get('類') or '', '因': r.get('因') or '', '表': r.get('表') or ''}})
     if '--因群' in argv:
         for g, n in 因群.most_common():
             print(n, g, '\n     例:', (因例[g] or '')[:120])

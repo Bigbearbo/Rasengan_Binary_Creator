@@ -279,6 +279,8 @@ def 全但(q: str) -> str:
         if m and i > 0:
             前 = ' '.join(句們[:i])
             持 = list(re.finditer('(?:^|(?<=[.!?] )|(?<=, ))(?P<s>(?:[Aa]|[Aa]n|[Tt]he) [a-z]+|[A-Z][a-z]+|He|She|They) (?:has|had|have|owns|owned|keeps|kept|holds|held|contains|contained|bought|collected|picked|baked|made) (?:\\d+(?:\\.\\d+)?) (?P<o>(?:[a-z]+ ){0,2}?[a-z]+)(?= (?:' + '|'.join(停) + ')\\b|[.,!?]|$)', 前))
+            if not 持:
+                持 = list(re.finditer('(?:^|(?<=[.!?] )|(?<=, ))There (?:are|were|is|was) (?:\\d+(?:\\.\\d+)?) (?P<o>(?:[a-z]+ ){0,2}?[a-z]+) (?:in|on) (?P<s>(?:a|an|the) [a-z]+)(?=[.,!?]|$)', 前))
             同 = lambda x, w: x['o'].split()[-1].rstrip('s') == w.rstrip('s')
             o = m['o0'] or m['o1']
             if not o and m['o2'] and any((同(x, m['o2']) for x in 持)):
@@ -725,9 +727,54 @@ def 他人所有物(q: str) -> str:
 
 def 關係子句拆(q: str) -> str:
     詞們 = (載().get('關係子句拆') or {}).get('關係詞') or []
+    from 句子成分 import 是人名
+    _關 = 載().get('關係子句拆') or {}
+
+    def _表式(k, 源=None):
+        return _式((源 if 源 is not None else _關).get(k) or []) or '(?!)'
+
+    def 換whom(m):
+        if not (是人名(m['B'], q) and 是人名(m['A'], q)):
+            return m.group(0)
+        rest = re.sub('^already\\s+', '', m['r'])
+        init_a = (m['ia'] or '').strip()
+        prefix = f"{m['B']} {rest} {init_a}" if init_a else f"{m['B']} {rest}"
+        return f"{prefix} {m['A']} {m['vp']} to {m['B']}."
+    q = re.sub('(?:(?<=^)|(?<=[.!?] ))(?P<B>[A-Z][a-z]+), whom (?P<A>[A-Z][a-z]+) (?P<vp>(?:' + _表式('whom動詞') + ') \\d+(?:\\.\\d+)? [a-z]+(?: [a-z]+)?) to, (?P<r>[a-z][^.?!]*[.!])(?P<ia> (?P=A) (?:had|started with|originally had) \\d+(?:\\.\\d+)? [a-z]+(?: [a-z]+)?[.!])?', 換whom, q)
+    問段 = q.rsplit('?', 1)[0].rsplit('.', 1)[-1] if '?' in q else ''
+    if not re.search('\\b(?:' + _表式('問時距詞') + ')\\b', 問段, re.I):
+
+        def 剝干擾(m):
+            if not 是人名(m['N'], q):
+                return m.group(0)
+            return f"{m['N']} {m['r']}"
+        q = re.sub('(?:(?<=^)|(?<=[.!?] ))(?P<N>[A-Z][a-z]+), who (?:' + _表式('移動動詞') + ') \\d+(?:\\.\\d+)? (?:' + _表式('時距單位') + ')[^,.?!]*, (?P<r>[a-z][^.?!]*[.!])', 剝干擾, q)
+
+    def _單容(w):
+        if w.endswith(('boxes', 'dishes', 'batches', 'pouches')):
+            return w[:-2]
+        if w.endswith('shelves'):
+            return w[:-3] + 'f'
+        return w[:-1] if w.endswith('s') and len(w) > 3 else w
+    q = re.sub('(?:(?<=^)|(?<=[.!?] ))(?P<C>(?:The|A|An) [a-z]+) whose (?P<sub>[a-z]+) hold (?P<n>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?) each has (?P<m>\\d+(?:\\.\\d+)?) (?P=sub)(?P<p>[.!])', lambda m: f"{m['C']} has {m['m']} {m['sub']}{m['p']} Each {_單容(m['sub'])} holds {m['n']} {m['x']}{m['p']}", q)
+
+    def 剝同位(m):
+        if not (是人名(m['N'], q) and 是人名(m['P'], q)):
+            return m.group(0)
+        return f"{m['N']} {m['r']}"
+    q = re.sub("(?:(?<=^)|(?<=[.!?] ))(?P<N>[A-Z][a-z]+), (?P<P>[A-Z][a-z]+)'s (?:" + _式(((載().get('親屬同位') or {}).get('親屬詞') or []) + (_關.get('同位人際詞') or [])) + '), (?P<r>[a-z][^.?!]*[.!])', 剝同位, q)
+    句列 = 切句(q)
+    if len(句列) >= 3:
+        前置, 其餘 = ([], [])
+        for idx, st in enumerate(句列):
+            if idx > 0 and idx < len(句列) - 1 and re.fullmatch('[A-Z][a-z]+ (?:' + _表式('初量動詞') + ') \\d+(?:\\.\\d+)? [a-z]+(?: [a-z]+)?[.!]', st):
+                前置.append(st)
+            else:
+                其餘.append(st)
+        if 前置:
+            q = ' '.join(前置 + 其餘)
     if not 詞們:
         return q
-    from 句子成分 import 是人名
     只拆 = set((載().get('關係子句拆') or {}).get('拆動詞') or [])
 
     def 換(m):
@@ -857,3 +904,34 @@ def 時段前(q: str) -> str:
             return q
     句們[:] = [f"{主} had some {a['x']}.", f"{主} gets {a['n']} {a['x']} every {a['w']} for {b['k']} {a['w']}s.", f"Now {主} has {b['m']} {a['x']}.", f"How many {a['x']} did {主} have at first?"]
     return ' '.join(句們)
+
+def 省略與倍數還原(q: str) -> str:
+    句們 = 切句(q)
+    改 = False
+    _省 = 載().get('省略與倍數還原') or {}
+    _倍對 = _省.get('倍數詞') or {}
+    _so = _式(_省.get('so_did動詞') or []) or '(?!)'
+    _too = _式(_省.get('did_too動詞') or []) or '(?!)'
+    _倍 = _式(list(_倍對)) or '(?!)'
+    for i, s in enumerate(句們):
+        m1 = re.match('^(?P<s1>[A-Z][a-z]+) (?P<vp>(?:' + _so + ') \\d+(?:\\.\\d+)? (?:more )?[a-z]+(?: [a-z]+)?),? and so did (?P<s2>[A-Z][a-z]+)(?P<p>[.!])$', s)
+        if m1:
+            句們[i] = f"{m1['s1']} {m1['vp']}{m1['p']} {m1['s2']} {m1['vp']}{m1['p']}"
+            改 = True
+            continue
+        m2 = re.match('^(?P<head>[A-Z][a-z]+ (?:had|has|have|started with) \\d+(?:\\.\\d+)? [a-z]+(?: [a-z]+)?) and did too(?P<p>[.!])$', s)
+        if m2 and i > 0:
+            prev = 句們[i - 1]
+            mp = re.search(' and (?P<vp>(?:' + _too + ') \\d+(?:\\.\\d+)? (?:more )?[a-z]+(?: [a-z]+)?)[.!]$', prev)
+            if mp:
+                句們[i] = f"{m2['head']} and {mp['vp']}{m2['p']}"
+                改 = True
+                continue
+        m3 = re.match('^(?P<s1>[A-Z][a-z]+) (?P<v1>[a-z]+) (?P<n>\\d+(?:\\.\\d+)?) (?P<obj>[a-z]+(?: [a-z]+)?),? and (?P<s2>[A-Z][a-z]+) (?P<v2>[a-z]+) (?P<k>' + _倍 + '|\\d+(?:\\.\\d+)? times) as many(?P<p>[.!])$', s)
+        if m3:
+            k_raw = m3['k'].lower()
+            k_str = f'{_倍對[k_raw]} times' if k_raw in _倍對 else k_raw
+            句們[i] = f"{m3['s1']} {m3['v1']} {m3['n']} {m3['obj']}{m3['p']} {m3['s2']} {m3['v2']} {k_str} as many {m3['obj']} as {m3['s1']}{m3['p']}"
+            改 = True
+            continue
+    return ' '.join(句們) if 改 else q

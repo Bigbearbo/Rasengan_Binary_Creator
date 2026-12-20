@@ -257,7 +257,7 @@ def _worker_main(beta_solver_root, beta_dir, solver_dir):
             else:
                 resp = _整(r, [])
         except Exception as e:      # noqa: BLE001
-            resp = {"判": "錯誤", "因": f"Beta 模組出錯（{type(e).__name__}: {str(e)[:120]}）", "Beta": [], "底": head_short}
+            resp = {"判": "錯誤", "因": f"Beta 模組出錯（{type(e).__name__}: {str(e)[-220:]}）", "Beta": [], "底": head_short}
         real_out.write(json.dumps(resp, ensure_ascii=False) + "\n")
         real_out.flush()
 
