@@ -1,0 +1,64 @@
+{
+ "名": "直角三角形句",
+ "種": "讀者",
+ "序": 24,
+ "先於敘": true,
+ "說明": "讀取直角三角形、梯子靠牆、正交方位移動與長方形對角線等直角幾何條件句，交模擬教材「畢氏定理」建表",
+ "讀句函式": "規則:讀",
+ "依賴": [
+  "畢氏定理"
+ ],
+ "題文": [
+  "\\b(?:right(?:-angled)?\\s+triangle|hypotenuse|leans?\\s+against\\s+a\\s+(?:wall|building)|diagonal)\\b",
+  "\\b(?:east|west)\\b[^.?]*\\b(?:north|south)\\b"
+ ],
+ "事實格式": "交模擬教材 畢氏定理 寫入 a²+b²=c² 事實",
+ "問型_斜邊": [
+  "(?i)\\b(?:hypotenuse|diagonal|straight-line\\s+distance|how\\s+far\\b[^?]*\\b(?:starting\\s+point|start|origin))\\b"
+ ],
+ "問型_另一股": [
+  "(?i)\\b(?:other\\s+leg|remaining\\s+leg|missing\\s+leg|second\\s+leg|how\\s+high|height\\b|how\\s+far\\b[^?]*\\b(?:base|foot)\\b[^?]*\\b(?:from\\s+the\\s+(?:wall|building)))\\b"
+ ],
+ "句型": [
+  {
+   "名": "直角兩股",
+   "型": "legs",
+   "regex": "(?i)^(?:a\\s+right(?:-angled)?\\s+triangle\\s+has\\s+(?:legs|perpendicular\\s+sides)\\s+(?:of\\s+(?:length\\s+)?)?|the\\s+(?:(?:two|2)\\s+)?legs\\s+of\\s+a\\s+right(?:-angled)?\\s+triangle\\s+(?:are|measure)\\s+)(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ua>[a-z]+)?\\s+and\\s+(?P<b>\\d+(?:\\.\\d+)?)\\s*(?P<ub>[a-z]+)?(?:\\s+long)?\\.?$"
+  },
+  {
+   "名": "直角股與斜邊",
+   "型": "leg_hyp",
+   "regex": "(?i)^a\\s+right(?:-angled)?\\s+triangle\\s+has\\s+(?:a|one|1)\\s+leg\\s+(?:of\\s+(?:length\\s+)?)?(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ua>[a-z]+)?\\s+and\\s+(?:a\\s+)?hypotenuse\\s+(?:of\\s+(?:length\\s+)?)?(?P<c>\\d+(?:\\.\\d+)?)\\s*(?P<uc>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "直角斜邊與股",
+   "型": "leg_hyp",
+   "regex": "(?i)^the\\s+hypotenuse\\s+of\\s+a\\s+right(?:-angled)?\\s+triangle\\s+(?:is|measures)\\s+(?P<c>\\d+(?:\\.\\d+)?)\\s*(?P<uc>[a-z]+)?(?:\\s+long)?\\s+and\\s+(?:one|1|a)\\s+leg\\s+(?:is|measures)\\s+(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ua>[a-z]+)?(?:\\s+long)?\\.?$"
+  },
+  {
+   "名": "直角僅給一邊",
+   "型": "missing_side",
+   "regex": "(?i)^a\\s+right(?:-angled)?\\s+triangle\\s+has\\s+(?:a|one)\\s+(?:leg|hypotenuse)\\s+(?:of\\s+(?:length\\s+)?)?\\d+(?:\\.\\d+)?\\s*[a-z]*\\.?$"
+  },
+  {
+   "名": "梯子靠牆_底距",
+   "型": "leg_hyp",
+   "regex": "(?i)^a\\s+(?:(?P<c1>\\d+(?:\\.\\d+)?)[- ]?(?P<uc1>[a-z]+)\\s+ladder|ladder\\s+(?P<c2>\\d+(?:\\.\\d+)?)\\s*(?P<uc2>[a-z]+)\\s+long)\\s+leans?\\s+against\\s+a\\s+(?:wall|building)\\s+(?:with\\s+its\\s+(?:base|foot)\\s+|and\\s+its\\s+(?:base|foot)\\s+is\\s+)(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ua>[a-z]+)\\s+(?:away\\s+)?from\\s+the\\s+(?:wall|building)\\.?$"
+  },
+  {
+   "名": "梯子靠牆_高度",
+   "型": "leg_hyp",
+   "regex": "(?i)^a\\s+(?:(?P<c1>\\d+(?:\\.\\d+)?)[- ]?(?P<uc1>[a-z]+)\\s+ladder|ladder\\s+(?P<c2>\\d+(?:\\.\\d+)?)\\s*(?P<uc2>[a-z]+)\\s+long)\\s+leans?\\s+against\\s+a\\s+(?:wall|building)\\s+and\\s+reaches\\s+(?:a\\s+height\\s+of\\s+)?(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ua>[a-z]+)(?:\\s+up\\s+the\\s+(?:wall|building))?\\.?$"
+  },
+  {
+   "名": "正交方位移動",
+   "型": "legs",
+   "regex": "(?i)^(?:[A-Z][a-z]+|a\\s+[a-z]+)\\s+(?:walks?|drives?|cycles?|runs?|travels?)\\s+(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ua>[a-z]+)\\s+(?:due\\s+)?(?:east|west)\\s+and\\s+(?:then\\s+)?(?P<b>\\d+(?:\\.\\d+)?)\\s*(?P<ub>[a-z]+)\\s+(?:due\\s+)?(?:north|south)\\.?$"
+  },
+  {
+   "名": "長方形對角線",
+   "型": "rect_diag",
+   "regex": "(?i)^a\\s+rectangle\\s+has\\s+(?:a\\s+)?length\\s+of\\s+(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ua>[a-z]+)?\\s+and\\s+(?:a\\s+)?width\\s+of\\s+(?P<b>\\d+(?:\\.\\d+)?)\\s*(?P<ub>[a-z]+)?\\.?$"
+  }
+ ]
+}

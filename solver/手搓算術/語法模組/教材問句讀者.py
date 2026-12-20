@@ -1,0 +1,20 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import re
+
+def 讀問(讀者, 問句: str):
+    標們 = getattr(讀者, '教材問標', None)
+    if not 標們:
+        return '不歸'
+    q = (問句 or '').strip()
+    for 項 in 標們:
+        型們 = 項.get('問型') or []
+        if any((re.search(p, q, re.I) for p in 型們)):
+            拒因 = 項.get('拒因')
+            if 拒因:
+                return 拒因
+            量 = 項.get('量')
+            if 量:
+                讀者.簿.問 = 量
+                return None
+    return '不歸'

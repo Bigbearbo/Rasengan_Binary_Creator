@@ -494,6 +494,8 @@ def 事實表答(q: str) -> dict:
         r['答者'] = 答者(r)
         import 教材
         r['教材'], r['教材候選'] = 教材.標(r, q)
+        from 答題顯示 import 加顯示
+        r = 加顯示(題文空白正規(q), r)
     return r
 
 def _事實表答入(q: str) -> dict:

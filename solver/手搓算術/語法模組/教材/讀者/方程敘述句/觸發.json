@@ -1,0 +1,130 @@
+{
+ "名": "方程敘述句",
+ "種": "讀者",
+ "序": 22,
+ "先於敘": true,
+ "說明": "讀取未知數片語（a number / a certain number）構成的一元一次等式敘述句，交模擬教材「一元一次方程」建表",
+ "讀句函式": "規則:讀",
+ "依賴": [
+  "一元一次方程"
+ ],
+ "題文": [
+  "\\b(?:a|a certain|an unknown|some)\\s+number\\b"
+ ],
+ "事實格式": "交模擬教材 一元一次方程 寫入 比較(倍/差) 與 加總 事實",
+ "數詞表": {
+  "once": "1",
+  "twice": "2",
+  "double": "2",
+  "triple": "3",
+  "thrice": "3",
+  "half": "1/2",
+  "one-half": "1/2",
+  "a half": "1/2",
+  "one-third": "1/3",
+  "a third": "1/3",
+  "one-fourth": "1/4",
+  "a quarter": "1/4",
+  "one-fifth": "1/5",
+  "zero": "0",
+  "one": "1",
+  "two": "2",
+  "three": "3",
+  "four": "4",
+  "five": "5",
+  "six": "6",
+  "seven": "7",
+  "eight": "8",
+  "nine": "9",
+  "ten": "10"
+ },
+ "問型": [
+  "(?i)^(?:what\\s+is\\s+(?:the\\s+value\\s+of\\s+)?(?:the|that)\\s+number|find\\s+(?:the|that)\\s+number|what\\s+number\\s+is\\s+it)\\s*[?.]?$"
+ ],
+ "拒型": [
+  "(?i)\\b(?:is|are)\\s+(?:greater|more|larger|bigger|less|smaller|fewer)\\s+than\\b",
+  "(?i)\\b(?:some\\s+amount|some\\s+number\\s+of|positive|negative|unknown\\s+value)\\b"
+ ],
+ "句型": [
+  {
+   "名": "動名詞從倍數加減",
+   "型": "if_op_from_ax_eq_c",
+   "regex": "(?i)^(?P<op>adding|subtracting)\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:to|from)\\s+(?:(?P<a>\\d+(?:\\.\\d+)?|twice|double|triple|thrice|two|three|four|five|six|seven|eight|nine|ten)\\s*(?:times\\s+)?)(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+(?:gives|yields|equals?|is)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "動名詞加減未知數",
+   "型": "if_op_x_eq_c",
+   "regex": "(?i)^(?P<op>adding|subtracting)\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:to|from)\\s+(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+(?:gives|yields|equals?|is)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "乘後加減得",
+   "型": "ax_op_b_eq_c",
+   "regex": "(?i)^(?:if\\s+you\\s+)?multiply\\s+(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+by\\s+(?P<a>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+and\\s+(?P<op>add|subtract)\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s*,?\\s*(?:you\\s+get|the\\s+result\\s+is|equals?|is)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "從倍數加減",
+   "型": "if_op_from_ax_eq_c",
+   "regex": "(?i)^if\\s+you\\s+(?P<op>add|subtract)\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:to|from)\\s+(?:(?P<a>\\d+(?:\\.\\d+)?|twice|double|triple|thrice|three|four|five|six|seven|eight|nine|ten)\\s*(?:times\\s+)?)(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s*,?\\s*(?:you\\s+get|the\\s+result\\s+is|equals?|is)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "倍數之加減",
+   "型": "sum_of_ax_and_b_eq_c",
+   "regex": "(?i)^the\\s+sum\\s+of\\s+(?P<a>\\d+(?:\\.\\d+)?|twice|double|triple|thrice|two|three|four|five|six|seven|eight|nine|ten)\\s*(?:times\\s+)?(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+and\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:is|equals?)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "多於少於倍數",
+   "型": "b_more_less_than_ax_eq_c",
+   "regex": "(?i)^(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?P<dir>more|greater|less|fewer)\\s+than\\s+(?P<a>\\d+(?:\\.\\d+)?|twice|double|triple|thrice|two|three|four|five|six|seven|eight|nine|ten)\\s*(?:times\\s+)?(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+(?:is|equals?)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "多於少於未知數",
+   "型": "b_more_less_than_x_eq_c",
+   "regex": "(?i)^(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?P<dir>more|greater|less|fewer)\\s+than\\s+(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+(?:is|equals?)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "倍數加減等於",
+   "型": "ax_op_b_eq_c",
+   "regex": "(?i)^(?P<a>\\d+(?:\\.\\d+)?|twice|double|triple|thrice|two|three|four|five|six|seven|eight|nine|ten)\\s*(?:times\\s+)?(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+(?P<op>plus|increased\\s+by|minus|decreased\\s+by)\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:is|equals?)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "除加減等於",
+   "型": "x_div_a_op_b_eq_c",
+   "regex": "(?i)^(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+divided\\s+by\\s+(?P<a>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?P<op>plus|increased\\s+by|minus|decreased\\s+by)\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:is|equals?)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "純除等於",
+   "型": "x_div_a_eq_c",
+   "regex": "(?i)^(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+divided\\s+by\\s+(?P<a>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:is|equals?)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "分數倍等於",
+   "型": "ax_eq_c",
+   "regex": "(?i)^(?P<a>half|one-half|a\\s+half|one-third|a\\s+third|one-fourth|a\\s+quarter|one-fifth)\\s+of\\s+(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+(?:is|equals?)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "純倍數等於",
+   "型": "ax_eq_c",
+   "regex": "(?i)^(?P<a>\\d+(?:\\.\\d+)?|twice|double|triple|thrice|two|three|four|five|six|seven|eight|nine|ten)\\s*(?:times\\s+)?(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+(?:is|equals?)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "和等於",
+   "型": "x_op_b_eq_c",
+   "regex": "(?i)^the\\s+sum\\s+of\\s+(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+and\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:is|equals?)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "差等於",
+   "型": "x_minus_b_eq_c",
+   "regex": "(?i)^the\\s+difference\\s+between\\s+(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+and\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:is|equals?)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "未知數加減等於",
+   "型": "x_op_b_eq_c_gen",
+   "regex": "(?i)^(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+(?P<op>plus|increased\\s+by|minus|decreased\\s+by)\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:is|equals?)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "若加減未知數得",
+   "型": "if_op_x_eq_c",
+   "regex": "(?i)^if\\s+you\\s+(?P<op>add|subtract)\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:to|from)\\s+(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s*,?\\s*(?:you\\s+get|the\\s+result\\s+is|equals?|is)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  }
+ ]
+}
