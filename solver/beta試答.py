@@ -30,9 +30,18 @@ def 底版():
         return ""
     p = os.path.join(SOLVER_BETA_DIR, "FROZEN_COMMIT.txt")
     try:
-        return open(p, encoding="utf-8").read().strip()[:9]
+        return _帶時(SOLVER_BETA_DIR, open(p, encoding="utf-8").read().strip()[:9])
     except OSError:
         return "HEAD"
+
+
+def _帶時(資料夾, h):
+    """12-21 使用者 03:44「head目前的hash只能看出版本差…加一下時間訊息？例如21_03=21號3點」：打包寫的 FROZEN_TIME.txt（提交時間 日_時）接在 hash 後。"""
+    try:
+        t = open(os.path.join(資料夾, "FROZEN_TIME.txt"), encoding="utf-8").read().strip()
+        return f"{h}（{t}）" if t else h
+    except OSError:
+        return h
 
 
 def 清單():
@@ -205,7 +214,7 @@ def _worker_main(beta_solver_root, beta_dir, solver_dir):
             sys.path.insert(0, p)
     head_short = ""
     try:
-        head_short = open(os.path.join(beta_solver_root, "FROZEN_COMMIT.txt"), encoding="utf-8").read().strip()[:9]
+        head_short = _帶時(beta_solver_root, open(os.path.join(beta_solver_root, "FROZEN_COMMIT.txt"), encoding="utf-8").read().strip()[:9])
     except OSError:
         head_short = "HEAD"
     import 每句出事實 as 每

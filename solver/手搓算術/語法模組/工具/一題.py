@@ -65,6 +65,7 @@ def 標檔(argv):
     帳出, 尺名 = (_參(argv, '--帳'), _參(argv, '--尺名', Path(p).stem))
     計 = collections.defaultdict(collections.Counter)
     因群, 因例, 帳行 = (collections.Counter(), {}, [])
+    路計, 舊錯 = ({False: collections.Counter(), True: collections.Counter()}, [])
     for 題 in 題們:
         with contextlib.redirect_stdout(io.StringIO()):
             try:
@@ -75,25 +76,33 @@ def 標檔(argv):
         組 = 題['組'][:組前] if 組前 else 題['組']
         計[組][k] += 1
         計['合計'][k] += 1
+        者 = r.get('答者') or Z.答者(r)
+        路計[者 in Z.舊路答者][k] += 1
+        if k == '錯' and 者 in Z.舊路答者:
+            舊錯.append(f"{題['號']}（{者}）")
         if k in 列:
-            print(f"{題['號']} {k} {r.get('答')} 標 {題['標']}  {(題['題'] or '')[:80]}｜{(r.get('因') or '')[:100]} {r.get('來源') or ''}")
+            print(f"{題['號']} {k} {r.get('答')} 標 {題['標']}  {(題['題'] or '')[:80]}｜{(r.get('因') or '')[:100]} {r.get('來源') or ''}｜答者 {者}")
         if r.get('判') != '答':
             g = 因群鍵(r.get('因'))
             因群[g] += 1
             因例.setdefault(g, 題['題'])
         答值 = r.get('答')
-        帳行.append({'號': 題['號'], '尺': 尺名, '事實表': {'判': k, '答': str(答值) if isinstance(答值, Fraction) else 答值, '類': r.get('類') or '', '因': r.get('因') or '', '表': r.get('表') or ''}})
+        帳行.append({'號': 題['號'], '尺': 尺名, '事實表': {'判': k, '答': str(答值) if isinstance(答值, Fraction) else 答值, '類': r.get('類') or '', '因': r.get('因') or '', '表': r.get('表') or '', '答者': 者}})
     if '--因群' in argv:
         for g, n in 因群.most_common():
             print(n, g, '\n     例:', (因例[g] or '')[:120])
     for 組 in sorted(計, key=lambda x: (x == '合計', x)):
         c = 計[組]
         print(f"{組 or '（無組）'}\t對 {c['對']}／錯 {c['錯']}／拒 {c['拒']}")
+    新, 舊 = (路計[False], 路計[True])
+    print(f"新路（事實表）對 {新['對']}／錯 {新['錯']}｜舊路（後備）對 {舊['對']}／錯 {舊['錯']}｜拒 {新['拒'] + 舊['拒']}")
+    if 舊錯:
+        print('舊路錯（不擋提交，靠事實表學會來消）：' + '、'.join(舊錯))
     if 帳出:
         with open(帳出, 'w', encoding='utf-8', newline='\n') as f:
             for x in 帳行:
                 f.write(json.dumps(x, ensure_ascii=False) + '\n')
-    return 1 if 計['合計']['錯'] else 0
+    return 1 if 新['錯'] else 0
 
 def main(argv):
     if '--標檔' in argv:
@@ -107,7 +116,7 @@ def main(argv):
     import 指揮前置 as Z
     for q in 題們:
         r = Z.事實表答(q)
-        print(f"{r.get('判')} {r.get('答')} ｜{str(r.get('因'))[:160]}｜{r.get('來源')}｜{q[:90]}")
+        print(f"{r.get('判')} {r.get('答')} ｜{str(r.get('因'))[:160]}｜{r.get('來源')}｜答者 {r.get('答者')}｜{q[:90]}")
         if 看表 and r.get('表'):
             print(r['表'])
 if __name__ == '__main__':

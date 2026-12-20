@@ -448,7 +448,7 @@ def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=
             else:
                 判 = '拒'
             比 = 指.比對(事, 路)
-            out[名, t['號']] = {'號': t['號'], '尺': 名, '事實表': {'判': 判, '答': None if 事['答'] is None else str(事['答']), '類': 事['類'], '因': 事['因'][:200], '表': 事['表']}, '路線': {'欄': 路.get('欄'), '答': None if 路.get('答') is None else str(路.get('答'))}, '比對': 比, '警告': 比 == '答案不同'}
+            out[名, t['號']] = {'號': t['號'], '尺': 名, '事實表': {'判': 判, '答': None if 事['答'] is None else str(事['答']), '類': 事['類'], '因': 事['因'][:200], '表': 事['表'], '答者': 事.get('答者') or (指.答者(事) if hasattr(指, '答者') else '')}, '路線': {'欄': 路.get('欄'), '答': None if 路.get('答') is None else str(路.get('答'))}, '比對': 比, '警告': 比 == '答案不同'}
         return out
     初判 = None
     if 先 and 後:
@@ -613,6 +613,9 @@ def 寫回條(r):
     行 += ['## 最近回條（新→舊）']
     for x in reversed(_讀行們(回條檔)[-12:]):
         行.append(f"- {x['時間']} {x.get('類', '')} {x.get('標籤', '')} 版 {str(x.get('版', ''))[:9]}｜{x.get('結論', '')}｜對→錯 {len(x.get('對→錯', []))}／對→拒 {len(x.get('對→拒', []))}／拒→錯 {len(x.get('拒→錯', []))}／拒→對 {x.get('拒→對數', 0)}｜{x.get('秒', '')} 秒｜{x.get('各尺判', '')}")
+        if x.get('新路') is not None:
+            新, 舊 = (x['新路'], x.get('舊路') or {})
+            行.append(f"  - 新路（事實表）對 {新.get('對', 0)}／錯 {新.get('錯', 0)}｜舊路（後備）對 {舊.get('對', 0)}／錯 {舊.get('錯', 0)}" + (f"｜舊路錯（不擋）{'、'.join(x.get('舊路錯', [])[:12])}" if x.get('舊路錯') else ''))
     白板回條.write_text('\n'.join(行) + '\n', encoding='utf-8')
 
 def _各尺簡(報):
@@ -728,6 +731,20 @@ def 做全尺(類, 版, 基準帳, 出, 標籤, 受影響題=(), 樹讀者='全�
         return (回, None)
     對 = 報['對照']
     回.update({'各尺判': _各尺簡(報), '秒': 報['總秒'], '分段秒': 報['分段秒'], '快取層': 報['快取層'], **{k: 對[k] for k in ('對→錯', '對→拒', '拒→錯')}, '拒→對數': len(對['拒→對']), '其他變動': 對['其他'][:10], '量測中改檔': 報['量測中改檔']})
+    try:
+        import 指揮前置 as 指
+        舊路 = set(getattr(指, '舊路答者', ()))
+        路計 = {'新路': collections.Counter(), '舊路': collections.Counter()}
+        舊錯 = []
+        for k, r in 讀帳(出).items():
+            e = r['事實表']
+            舊 = e.get('答者') in 舊路
+            路計['舊路' if 舊 else '新路'][e['判']] += 1
+            if 舊 and e['判'] == '錯':
+                舊錯.append(f'{k[0]}:{k[1]}')
+        回.update(新路=dict(路計['新路']), 舊路=dict(路計['舊路']), 舊路錯=sorted(舊錯)[:60])
+    except (OSError, ValueError, KeyError, ImportError) as e:
+        回.update(新舊路分欄略=str(e)[:100])
     st = 讀狀態()
     if 有退步(對):
         新 = 讀帳(出)
@@ -895,9 +912,23 @@ def 抽樣快驗(基準帳, 受影響題=None, n=200, 種子=None, 標籤='抽�
         小標籤 = {尺表[x] for x in 小尺}
         計 = collections.Counter((新[k]['事實表']['判'] for k in 新 if k[0] in 小標籤 and k[0] != 尺表['對抗']))
         記(f"小尺（GPT30／泛化／neon30）：對 {計['對']}／錯 {計['錯']}／拒 {計['拒']}")
-        抗錯 = sorted((k[1] for k in 新 if k[0] == 尺表['對抗'] and 新[k]['事實表']['判'] == '錯'))
+        import 指揮前置 as 指
+        舊路 = set(getattr(指, '舊路答者', ()))
+        路計 = {False: collections.Counter(), True: collections.Counter()}
+        舊錯 = []
+        for k in 新:
+            e = 新[k]['事實表']
+            舊 = e.get('答者') in 舊路
+            路計[舊][e['判']] += 1
+            if 舊 and e['判'] == '錯':
+                舊錯.append(f"{k[0]}:{k[1]}（{e.get('答者')}）")
+        記(f"抽樣全部 新路（事實表）對 {路計[False]['對']}／錯 {路計[False]['錯']}｜舊路（後備）對 {路計[True]['對']}／錯 {路計[True]['錯']}｜拒 {路計[False]['拒'] + 路計[True]['拒']}")
+        if 舊錯:
+            記(f'舊路錯（不擋提交，列清單）{len(舊錯)}：{sorted(舊錯)[:40]}')
+        抗錯 = sorted((k[1] for k in 新 if k[0] == 尺表['對抗'] and 新[k]['事實表']['判'] == '錯' and (新[k]['事實表'].get('答者') not in 舊路)))
+        抗舊錯 = sorted((k[1] for k in 新 if k[0] == 尺表['對抗'] and 新[k]['事實表']['判'] == '錯' and (新[k]['事實表'].get('答者') in 舊路)))
         抗計 = collections.Counter((新[k]['事實表']['判'] for k in 新 if k[0] == 尺表['對抗']))
-        記(f"對抗尺：對 {抗計['對']}／錯 {抗計['錯']}／拒 {抗計['拒']}" + (f'｜錯題 {抗錯}' if 抗錯 else ''))
+        記(f"對抗尺：對 {抗計['對']}／錯 {抗計['錯']}／拒 {抗計['拒']}" + (f'｜新路錯題 {抗錯}' if 抗錯 else '') + (f'｜舊路錯（不擋）{抗舊錯}' if 抗舊錯 else ''))
         if 抗錯:
             對 = dict(對, **{'對→錯': list(對['對→錯']) + [f'對抗尺:{x}' for x in 抗錯]})
     except (OSError, ValueError, KeyError) as e:

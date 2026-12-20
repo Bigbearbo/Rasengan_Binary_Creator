@@ -472,8 +472,29 @@ def _硬守門(r: dict) -> bool:
 
 def 題文空白正規(q: str) -> str:
     return re.sub('[\\s\u3000]+', ' ', str(q or '')).strip()
+舊路答者 = ('樹讀者', '吸附卡', '思考迴圈讀格', '英文讀解')
+_舊路來源頭 = (('卡:', '吸附卡'), ('思考迴圈讀格', '思考迴圈讀格'), ('英文讀解', '英文讀解'), ('倒推卡', '吸附卡'))
+_包裝來源 = ('可略句', '句法解壓')
+
+def 答者(r: dict) -> str:
+    if r.get('判') != '答':
+        return '事實表'
+    源 = str(r.get('來源') or '')
+    if '樹讀者' in 源 or str(r.get('因') or '').startswith('（事實表拒'):
+        return '樹讀者'
+    段 = [x.strip() for x in re.split('[＋+]', 源) if x.strip() and (not x.strip().startswith(_包裝來源))]
+    家 = [next((名 for 頭, 名 in _舊路來源頭 if x.startswith(頭)), None) for x in 段]
+    if 段 and all(家):
+        return 家[0]
+    return '事實表'
 
 def 事實表答(q: str) -> dict:
+    r = _事實表答入(q)
+    if isinstance(r, dict):
+        r['答者'] = 答者(r)
+    return r
+
+def _事實表答入(q: str) -> dict:
     import 世界事實
     import 率時長
     q = 題文空白正規(q)
