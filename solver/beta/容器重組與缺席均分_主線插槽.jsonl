@@ -40,7 +40,3 @@
 {"名": "往復動", "式": "(?i)\\bmoved\\s+(?P<出>\\d+)\\s+of\\s+them\\s+to\\s+(?:a|the)\\s+(?P<暫>[a-z]+)\\s+and\\s+then\\s+moved\\s+(?P<回>\\d+)\\s+of\\s+those\\s+[a-z]+\\s+from\\s+the\\s+(?P<暫2>[a-z]+)\\s+back\\s+into\\s+the\\s+(?P<容2>[a-z]+)\\b"}
 {"名": "鋪磚問", "式": "(?i)\\bhow\\s+many\\s+tiles\\s+are\\s+(?:needed|required)\\s+to\\s+cover\\b"}
 {"名": "鋪磚句", "式": "(?i)\\b(?P<長>\\d+)\\s+(?:feet|ft|meters?|m|cm|yards?|inches?)\\s+long\\s+and\\s+(?P<寬>\\d+)\\s+(?:feet|ft|meters?|m|cm|yards?|inches?)\\s+wide\\b[^?]*?\\beach\\s+tile\\s+covers\\s+(?P<磚>\\d+)\\s+square\\s+(?:feet|ft|meters?|m|cm|yards?|inches?)\\b"}
-{"名": "容失補問", "式": "(?i)\\bhow\\s+many\\s+(?P<物>[a-z]+)\\s+are\\s+there\\s+now\\b"}
-{"名": "容失補原", "式": "(?i)\\b(?P<組>\\d+)\\s+(?:boxes?|crates?|bags?|packs?|jars?|baskets?|cartons?|bins?|trays?)\\s+(?:holding|containing|with)\\s+(?P<每>\\d+)\\s+(?P<物>[a-z]+)\\s+each\\b"}
-{"名": "容失補動", "式": "(?i)\\bafter\\s+(?P<失>\\d+)\\s+(?P<物>[a-z]+)\\s+are\\s+removed\\s+and\\s+(?P<補>\\d+)\\s+more\\s+are\\s+placed\\s+into\\s+one\\s+[a-z]+\\b"}
-{"名": "長方表句", "式": "(?i)\\bsurface\\s+area\\b[^?]*?\\bcuboid\\s+measuring\\s+(?P<長>\\d+(?:\\.\\d+)?)\\s+(?:cm|m|ft|feet|inches?|in|mm)\\s+by\\s+(?P<寬>\\d+(?:\\.\\d+)?)\\s+(?:cm|m|ft|feet|inches?|in|mm)\\s+by\\s+(?P<高>\\d+(?:\\.\\d+)?)\\s+(?:cm|m|ft|feet|inches?|in|mm)\\b"}

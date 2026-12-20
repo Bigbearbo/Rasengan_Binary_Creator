@@ -48,7 +48,7 @@ _wn = []
 def _詞網():
     if not _wn:
         try:
-            from nltk.corpus import wordnet as wn
+            from 詞網帳 import wn
             wn.synsets('give', pos='v')
             _wn.append(wn)
         except Exception:

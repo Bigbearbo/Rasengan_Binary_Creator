@@ -370,7 +370,7 @@ def _人們():
 
 def _生字(v):
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
     except Exception:
         return False
     v = v.lower()

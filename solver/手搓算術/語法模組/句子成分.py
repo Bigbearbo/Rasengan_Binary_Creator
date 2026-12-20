@@ -87,7 +87,7 @@ from 查詢帳_入口 import 記帳 as _記帳
 def _載詞網():
     if not _wn:
         try:
-            from nltk.corpus import wordnet as wn
+            from 詞網帳 import wn
             wn.synsets('dog')
             _wn.append(wn)
         except Exception:

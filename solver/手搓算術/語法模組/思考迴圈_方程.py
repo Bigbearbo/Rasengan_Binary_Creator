@@ -1519,7 +1519,7 @@ def _人群交易(前):
     m = re.search('(?:^|[,;]\\s*|\\b(?:then|later)\\s+)(?P<sp>[a-z]+) (?P<v>[a-z]+) $', 前)
     if not m:
         return False
-    from nltk.corpus import wordnet as wn
+    from 詞網帳 import wn
     import 事件框架 as _框
     sp, 原 = (m['sp'], wn.morphy(m['v'], 'v'))
     if wn.morphy(sp, 'n') in (None, sp) or not 原:

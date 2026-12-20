@@ -32,7 +32,7 @@ def _值(s):
 def _動原(w):
     w = w.lower()
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         b = wn.morphy(w, wn.VERB)
         if b:
             return b

@@ -162,7 +162,7 @@ def WordNet(甲, 乙):
 def _定義數現查(甲, b):
     if not _wn:
         try:
-            from nltk.corpus import wordnet as wn
+            from 詞網帳 import wn
             wn.synsets('dog')
             _wn.append(wn)
         except Exception:

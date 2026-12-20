@@ -197,7 +197,7 @@ from 查詢帳 import 記帳 as _記帳
 @_記帳('詞形通用.轉詞性')
 def 轉詞性(原形, 從, 到, 上限=3):
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
     except Exception:
         return []
     名 = 原形.lower().replace(' ', '_')

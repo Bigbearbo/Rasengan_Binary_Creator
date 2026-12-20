@@ -99,7 +99,11 @@ def 物件問(讀者, 問句):
         return r
     m = re.search(f"(?i)\\bhow much ({'|'.join(map(re.escape, 比詞))}) (?:is|are) (.+?) than (.+?)\\s*\\??$", q) if 比詞 else None
     if m:
-        a, b = (_拆指(m.group(2)), _拆指(m.group(3)))
+        左, 右 = m.group(2, 3)
+        面積 = '(?i)^(?:the )?area of\\s+'
+        if re.match(面積, 左) and re.match(面積, 右):
+            左, 右 = (re.sub(面積, '', 左), re.sub(面積, '', 右))
+        a, b = (_拆指(左), _拆指(右))
         if a and b:
             a['文'], b['文'] = (m.group(2), m.group(3))
         return _比問(讀者, a, b, 比詞[m.group(1).lower()])

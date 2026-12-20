@@ -10,19 +10,15 @@ from fractions import Fraction
 if os.environ.get('語言服務_開') == '1':
     import 語言客戶 as _語客
     _語客.裝()
-try:
-    from nltk.corpus import wordnet as _WN
-    _有nltk = True
-except Exception:
-    _WN, _有nltk = (None, False)
+from 詞網帳 import wn as _WN
 try:
     import sympy as _sympy
     _有sympy = True
 except Exception:
     _有sympy = False
-套件缺 = [n for n, 有 in (('nltk', _有nltk), ('sympy', _有sympy)) if not 有]
+套件缺 = [n for n, 有 in (('sympy', _有sympy),) if not 有]
 if 套件缺 and os.environ.get('英文讀解_不印缺套件') != '1':
-    print(f"[英文讀解] 目前缺套件：{'、'.join(套件缺)}（WordNet／代數相關判斷會走後備，答案可能跟正式 venv 不同；兩臂要用同一種環境）", file=sys.stderr)
+    print(f"[英文讀解] 目前缺套件：{'、'.join(套件缺)}（詞網查帳，代數部分可能拒答，答案可能跟正式 venv 不同；兩臂要用同一種環境）", file=sys.stderr)
 re._MAXCACHE = max(getattr(re, '_MAXCACHE', 512), 16384)
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
@@ -19109,18 +19105,7 @@ def _單位表():
 def _三十wn預載():
     if '--不要讀解_三十wn預載' in sys.argv:
         return
-    try:
-        if not _有nltk:
-            raise ImportError('nltk')
-        from nltk.corpus.reader.wordnet import WordNetCorpusReader as _R
-        原 = _R.map_wn
-        _R.map_wn = lambda self, version='wordnet': None
-        try:
-            _WN.ensure_loaded()
-        finally:
-            _R.map_wn = 原
-    except Exception:
-        pass
+    _WN.ensure_loaded()
     try:
         sys.path.insert(0, os.path.join(_HERE, '常識'))
         import 集合 as _集0

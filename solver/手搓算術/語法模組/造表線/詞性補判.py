@@ -12,7 +12,7 @@ from 查詢帳 import 記帳 as _記帳
 def _動多(lem):
     if lem not in _動多快:
         try:
-            from nltk.corpus import wordnet as wn
+            from 詞網帳 import wn
             v = sum((l.count() for s in wn.synsets(lem, 'v') for l in s.lemmas() if l.name().lower() == lem))
             n = sum((l.count() for s in wn.synsets(lem, 'n') for l in s.lemmas() if l.name().lower() == lem))
             _動多快[lem] = v > n
@@ -31,7 +31,7 @@ _形快 = {}
 def _形多(w):
     if w not in _形快:
         try:
-            from nltk.corpus import wordnet as wn
+            from 詞網帳 import wn
             a = sum((l.count() for p in ('a', 's') for s in wn.synsets(w, p) for l in s.lemmas() if l.name().lower() == w))
             n = sum((l.count() for s in wn.synsets(w, 'n') for l in s.lemmas() if l.name().lower() == w))
             _形快[w] = bool(wn.synsets(w, 'a') or wn.synsets(w, 's')) and a >= n and (a > 0)

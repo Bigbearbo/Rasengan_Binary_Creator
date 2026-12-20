@@ -36,7 +36,7 @@ def _複數(w):
 @_記帳('七六虛化._是人複數')
 def _是人複數(w):
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         單 = wn.morphy(w, 'n')
         if not 單 or 單 == w:
             return False

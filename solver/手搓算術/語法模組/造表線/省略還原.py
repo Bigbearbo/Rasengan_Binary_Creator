@@ -352,7 +352,7 @@ def _是群名(片):
     if __import__('os').environ.get('造表線_WordNet', '1') == '0':
         return False
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         return any((x.lexname() == 'noun.group' for x in wn.synsets(片.split()[-1].lower(), 'n')[:2]))
     except Exception:
         return False
@@ -958,7 +958,7 @@ def _是吃的(頭):
     if __import__('os').environ.get('造表線_WordNet', '1') == '0':
         return False
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         return any((x.lexname() in ('noun.food', 'noun.plant') for x in wn.synsets(_單頭(頭), 'n')[:3]))
     except Exception:
         return False

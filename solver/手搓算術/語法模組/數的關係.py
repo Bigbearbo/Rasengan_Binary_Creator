@@ -5,7 +5,12 @@ import re
 import sys
 from fractions import Fraction
 from pathlib import Path
-import sympy as sp
+try:
+    import sympy as sp
+except ModuleNotFoundError as e:
+    if e.name != 'sympy':
+        raise
+    sp = None
 import 數詞 as _數詞表
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
@@ -1021,6 +1026,9 @@ def _字(v):
 
 def 解(q):
     out = {'status': 'unread', '答': [], '顯示': '', '方程': [], '拒因': '', '步驟': []}
+    if sp is None:
+        out.update(status='refuse', 拒因='缺套件 sympy，無法建立代數式')
+        return out
     try:
         句們 = _詞們(q)
         讀者 = _讀者(句們)
@@ -1148,7 +1156,7 @@ def 掛(q, r):
         return r
     x = 解(q)
     各 = r.setdefault('各路', {})
-    if x['status'] == 'unread':
+    if sp is None or x['status'] == 'unread':
         各[NAME] = {'判': '拒', '答': None, '拒因': x['拒因']}
         return r
     步 = [f'［{NAME}］{s}' for s in x['步驟']]

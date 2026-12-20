@@ -19,22 +19,22 @@ import 題文正規
 
 @_記帳('省略還原主線._詞根')
 def _詞根(w):
-    from nltk.corpus import wordnet as wn
+    from 詞網帳 import wn
     return wn.morphy(w, 'n') or w
 
 @_記帳('省略還原主線._有形讀')
 def _有形讀(w):
-    from nltk.corpus import wordnet as wn
+    from 詞網帳 import wn
     return bool(wn.synsets(w, 'a') or wn.synsets(w, 's'))
 
 @_記帳('省略還原主線._純形')
 def _純形(w):
-    from nltk.corpus import wordnet as wn
+    from 詞網帳 import wn
     return bool(wn.synsets(w, 'a') or wn.synsets(w, 's')) and (not wn.synsets(w, 'n'))
 
 @_記帳('省略還原主線._複數')
 def _複數(w):
-    from nltk.corpus import wordnet as wn
+    from 詞網帳 import wn
     import 還原 as _H
     名 = wn.synsets(w, 'n')
     if w in 單位詞 or (wn.morphy(w, 'n') or w) != w or w in _H.表()['名詞例外'] or (bool(名) and 名[0].lexname() == 'noun.animal'):

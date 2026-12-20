@@ -100,7 +100,7 @@ def 同義(lem):
     if _同義表 is None:
         _同義表 = _概念同義()
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
     except Exception:
         wn = None
     if _同義表.get(lem):

@@ -130,7 +130,7 @@ def _組們():
 
 def _wn(原):
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         動 = _形()[0]
         out = []
         for s in wn.synsets(原, pos='v')[:2]:

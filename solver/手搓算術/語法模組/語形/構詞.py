@@ -65,7 +65,7 @@ def _語形():
 
 def _wn單(w):
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         r = wn.morphy(w, 'n')
     except Exception:
         return None
@@ -90,7 +90,7 @@ def 複數(w):
     if re.search('(?:o|f|fe)$', w0):
         c = w0 + 'es' if w0.endswith('o') else re.sub('fe?$', 'ves', w0)
         try:
-            from nltk.corpus import wordnet as wn
+            from 詞網帳 import wn
             有 = any((l.name().lower() == c for l in wn.lemmas(c)))
         except Exception:
             有 = False

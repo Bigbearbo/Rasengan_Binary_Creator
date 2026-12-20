@@ -105,7 +105,7 @@ def _載wn():
     global _wn
     if _wn is None:
         try:
-            from nltk.corpus import wordnet as w
+            from 詞網帳 import wn as w
             w.synsets('cow')
             _wn = w
         except Exception:

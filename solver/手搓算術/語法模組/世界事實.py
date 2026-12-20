@@ -564,6 +564,7 @@ def _題正規(q, 容量=True):
     q = re.sub('(?i)\\b(?:a|an|one|each) ([a-z]+) of ((?:[a-z]+ ){0,2}?[a-z]+) (?:costs?|is|sells? for|is priced at) (\\d+(?:\\.\\d+)?) (dollars?|cents?)\\b', lambda m: f'{m.group(2)} {m.group(3)} {m.group(4)} per {m.group(1)}', q)
     q = re.sub('(?i)\\b(\\d+) (\\d+(?:\\.\\d+)?) dollars?(?:-dollar)? (bills?|notes?)\\b', lambda m: f'{m.group(1)} {_單(m.group(3))}s at {m.group(2)} dollars per {_單(m.group(3))}', q)
     q = re.sub('(?i)((?:,|\\band)\\s+|^\\s*(?=1 ))(1|one|a|an) ([a-z]+) at (\\d+(?:\\.\\d+)?) dollars\\b(?!\\s+(?:per|each|apiece))', lambda m: f'{m.group(1)}{m.group(2)} {m.group(3)} at {m.group(4)} dollars per {_單(m.group(3))}', q)
+    q = re.sub('(?i)\\b(?:every|each) one\\s+(?:at|for)\\s+(\\d+(?:\\.\\d+)?)\\s+(dollars?|cents?)\\b(?!\\s+(?:each|apiece|per))', 'at \\1 \\2 each', q)
     q = re.sub('(?i)\\b([a-z]+s)\\s+(?:(?:that|which)\\s+)?(?:at|for|cost|costs|are|sell for|sells for|is priced at|are priced at)\\s+(\\d+(?:\\.\\d+)?)\\s+(dollars?|cents?)\\s+(?:each|apiece|a piece)\\b', lambda m: m.group(0) if _表單位(m.group(1)) else f'{m.group(1)} at {m.group(2)} {m.group(3)} per {_單(m.group(1))}' if re.search('\\d\\s+$', q[:m.start()]) else f'{m.group(2)} {m.group(3)} per {_單(m.group(1))}', q)
     q = re.sub('(?i)\\b(into|in)\\s+(?:equal\\s+|even\\s+|same-size\\s+)?([a-z]+s)\\s+of\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+(?:each|apiece))?\\b', lambda m: f'{m.group(1)} {m.group(3)} {m.group(4)} per {_單(m.group(2))}' if not _表單位(m.group(4)) else m.group(0), q)
     q = re.sub('(?i)\\b([a-z]+s)\\s+(?:that|which)\\s+(?:can\\s+)?(?:hold|fit|seat|carry|contain)s?\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+(?:each|apiece|at most|maximum))?\\b', lambda m: f'{m.group(2)} {m.group(3)} per {_單(m.group(1))}', q)
@@ -758,6 +759,8 @@ def 末量接帳(讀者):
         if 物號 is None:
             continue
         持 = {f[3] for f in 簿.事實 if f[0] == '量' and f[4] == 物號} | {x for f in 簿.事實 if f[0] == '移轉' and f[5] == 物號 for x in (f[3], f[4]) if x not in ('外', '*')}
+        if len(持) > 1:
+            持 = {f[3] for f in 簿.事實 if f[0] == '量' and f[4] == 物號 and (f[3] not in ('外', '*')) and isinstance(f[5], (int, Fraction)) and (not isinstance(f[5], bool))}
         if len(持) != 1:
             continue
         簿.事實.append(('量', f'W末.{名}', d['t'], next(iter(持)), 物號, 名))

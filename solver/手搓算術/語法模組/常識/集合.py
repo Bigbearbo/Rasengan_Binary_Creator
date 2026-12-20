@@ -178,7 +178,7 @@ def _部分現查(a, b):
 
     def 算():
         try:
-            from nltk.corpus import wordnet as wn
+            from 詞網帳 import wn
         except Exception:
             return None
         目 = {b} | {x for x, _ in 上位鏈(b)}

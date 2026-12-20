@@ -549,6 +549,48 @@
    "thrice": "3"
   }
  },
+ "並列集合": {
+  "_說明": "五十一任 12-20（ 並列＝集合，題身問句共用 並列集合.py）：合計詞（both 不算）；非名詞＝並列段末字是這些就不當成員；非人首字＝大寫並列段第一字是這些就不當人名集合",
+  "合計詞": [
+   "altogether",
+   "in total",
+   "in all",
+   "combined",
+   "together",
+   "total",
+   "sum"
+  ],
+  "非名詞": [
+   "times",
+   "more",
+   "fewer",
+   "less",
+   "each",
+   "every",
+   "other",
+   "others",
+   "of",
+   "than",
+   "as"
+  ],
+  "非人首字": [
+   "How",
+   "What",
+   "If",
+   "When",
+   "Then",
+   "After",
+   "Before",
+   "In",
+   "On",
+   "At",
+   "The",
+   "A",
+   "An",
+   "And",
+   "But"
+  ]
+ },
  "各自分數": {
   "_說明": "五十一任 12-20（adv51a-16：They each give half of their stickers to Lucy → 逐句① 拒「沒數的比較句」）：「A and B (and C) each V 分數詞 of their X …」→ 每人一句「A V 分數詞 of A's X …」。分數詞放這裡。",
   "分數詞": [

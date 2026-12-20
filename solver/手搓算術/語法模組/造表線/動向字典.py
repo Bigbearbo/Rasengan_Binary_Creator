@@ -2,7 +2,7 @@
 from functools import lru_cache
 import os as _os
 try:
-    from nltk.corpus import wordnet as _wn
+    from 詞網帳 import wn as _wn
 except Exception:
     _wn = None
 失錨 = ('give.v.03', 'transfer.v.05', 'remove.v.01', 'consume.v.02', 'destroy.v.01', 'destroy.v.02', 'discard.v.01', 'use.v.03', 'spend.v.02', 'sell.v.01', 'send.v.01', 'lose.v.01', 'lose.v.02', 'damage.v.01', 'kill.v.01', 'abandon.v.01', 'drop.v.01', 'waste.v.01', 'pay.v.01', 'throw.v.01', 'bury.v.01', 'release.v.01', 'break.v.02', 'break.v.05', 'give_up.v.01', 'scatter.v.03', 'spill.v.01', 'burn.v.01', 'burn.v.03', 'melt.v.01', 'give.v.01', 'give.v.08', 'separate.v.07', 'yield.v.12', 'misplace.v.01', 'squash.v.01')

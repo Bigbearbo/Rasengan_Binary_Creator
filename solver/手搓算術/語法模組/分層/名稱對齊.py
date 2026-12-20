@@ -52,7 +52,7 @@ def _有食物義(w):
 
 def _有食物義現查(w):
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         return any((s.lexname() == 'noun.food' for s in wn.synsets(str(w).replace(' ', '_'), pos='n')[:3]))
     except Exception:
         return False
@@ -128,7 +128,7 @@ def _第一義在(a, b):
 
 def _第一義在現查(a, b):
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         s = wn.synsets(a.replace(' ', '_'), pos='n') or wn.synsets(a.split()[-1], pos='n')
         if not s:
             return False

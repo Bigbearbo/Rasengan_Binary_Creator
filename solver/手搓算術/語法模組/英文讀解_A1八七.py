@@ -126,7 +126,7 @@ def _被動出(窗):
     m = re.match('(?:' + 規則語言.編譯('句構·被動助動') + ') ([a-z]+)\\b', ' '.join(窗))
     if not m or os.environ.get('八七被動方向', '1') in ('0', 'false', 'False'):
         return False
-    from nltk.corpus import wordnet as wn
+    from 詞網帳 import wn
     import 事件框架, 英文讀解_六三 as 六三
     return 六三.被動方向(事件框架.動詞概念(wn.morphy(m.group(1), 'v') or m.group(1))[0]) == '-'
 

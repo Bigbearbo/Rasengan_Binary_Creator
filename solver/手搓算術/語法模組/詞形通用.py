@@ -186,7 +186,7 @@ def _次(wn, w, p):
 
 def 轉詞性(原形, 從, 到, 上限=3, 嚴=False):
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
     except Exception:
         return []
     名 = 原形.lower().replace(' ', '_')

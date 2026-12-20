@@ -37,7 +37,7 @@ def _一般詞(W):
     if w in _功能詞():
         return True
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         名們 = {l.name() for s in wn.synsets(w) for l in s.lemmas()}
     except Exception:
         return False

@@ -479,7 +479,7 @@ def 動詞概念(lemma):
         if rows:
             out = (rows, f'概念表 {lemma}')
         else:
-            from nltk.corpus import wordnet as wn
+            from 詞網帳 import wn
             ss = wn.synsets(lemma, 'v')[:1]
             for s in ss:
                 for p in s.hypernym_paths()[:1]:
@@ -1141,7 +1141,7 @@ class 讀者:
         d = 說._詞(v) or {}
         原 = d.get('原形') if d.get('詞性') == 'v' else next((x['原形'] for x in d.get('兩可') or () if x.get('詞性') == 'v'), None)
         if not 原 and prt:
-            from nltk.corpus import wordnet as wn
+            from 詞網帳 import wn
             原 = wn.morphy(v, 'v')
         if not 原:
             return (0, '')
@@ -1163,7 +1163,7 @@ class 讀者:
         if sp == '＊群' or any((p == sp for p, _ in self.W.帳)):
             return False
         import 句子成分
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         低 = sp.lower()
         if 句子成分.是人名(sp, self.q) or 句子成分.是人名(持, self.q) or wn.morphy(低, 'n') in (None, 低):
             return False
@@ -1556,7 +1556,7 @@ class 讀者:
         if not ws:
             return None
         try:
-            from nltk.corpus import wordnet as wn
+            from 詞網帳 import wn
             原 = wn.morphy(ws[0], 'v') or ws[0]
         except Exception:
             原 = ws[0]
@@ -1892,14 +1892,14 @@ def _換(從, 到):
 
 def _形容詞(w):
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         return bool(wn.synsets(w, 'a') or wn.synsets(w, 's'))
     except Exception:
         return False
 
 def _上位(物, 類):
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         if str(HERE / '語形') not in sys.path:
             sys.path.insert(0, str(HERE / '語形'))
         import 還原

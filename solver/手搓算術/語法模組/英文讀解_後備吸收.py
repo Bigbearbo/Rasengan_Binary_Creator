@@ -41,7 +41,7 @@ _WN動 = [None]
 def _動詞原形集():
     if _WN動[0] is None:
         try:
-            from nltk.corpus import wordnet as wn
+            from 詞網帳 import wn
             _WN動[0] = set(wn.all_lemma_names('v'))
         except Exception:
             _WN動[0] = set()

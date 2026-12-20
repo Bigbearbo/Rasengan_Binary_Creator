@@ -32,7 +32,7 @@ def _原形們(w):
     w = w.lower().strip()
     yield w
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         for pos in (wn.VERB, wn.NOUN):
             b = wn.morphy(w, pos)
             if b and b != w:

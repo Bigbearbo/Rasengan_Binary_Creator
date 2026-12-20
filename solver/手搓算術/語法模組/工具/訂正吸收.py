@@ -382,7 +382,7 @@ def 生字正規化(q):
     if not any((d.get('層') == '詞' for d in _生效())):
         return (q, [])
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
     except Exception:
         return (q, [])
     q2, 用 = 正規化(q)
@@ -390,7 +390,7 @@ def 生字正規化(q):
         return (q, [])
     for u in 用:
         左 = u.split('→')[0].strip()
-        if u.startswith(('句型', '幹枝')) or ' ' in 左 or wn.synsets(左) or wn.morphy(左.lower()):
+        if u.startswith(('句型', '幹枝')) or ' ' in 左 or wn.get('w', 左.lower()) is None or wn.synsets(左) or wn.morphy(左.lower()):
             return (q, [])
     return (q2, [f"（訂正吸收：{'、'.join(用)}）"])
 
@@ -456,7 +456,7 @@ _粗類 = {'移轉移動': {'transfer.v.05', 'give.v.03', 'give.v.01', 'move.v.0
 def _詞網():
     if 'wn' not in _詞網快:
         try:
-            from nltk.corpus import wordnet as wn
+            from 詞網帳 import wn
             wn.synsets('give', pos='v')
             _詞網快['wn'] = wn
         except Exception:

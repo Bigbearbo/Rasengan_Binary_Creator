@@ -37,7 +37,7 @@ def _字典():
 @lru_cache(maxsize=1)
 def _wn():
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         wn.synsets('give', pos='v')
         return wn
     except Exception:

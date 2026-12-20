@@ -128,6 +128,11 @@ def 讀描述(描述, 帳主們=(), 平均=False):
     m = re.search("\\b([A-Z][a-z]+)'s\\b", d)
     if m:
         持, d = (m.group(1), d[:m.start()] + ' ' + d[m.end():])
+    多字 = sorted((p for p in 帳主們 if ' ' in p), key=len, reverse=True)
+    if not 持 and 多字:
+        m = re.search('\\b(?:does|do|did|of|in|on|at|inside|for) the (' + '|'.join(map(re.escape, 多字)) + ')\\b', d)
+        if m:
+            持, d = ('the ' + m.group(1), d[:m.start()] + ' ' + d[m.end():])
     if not 持 and 帳主們:
         m = re.search('\\b(?:in|on|at|inside) the [a-z]+ (' + '|'.join(map(re.escape, sorted(帳主們, key=len, reverse=True))) + ')\\b', d)
         if m:
@@ -221,6 +226,9 @@ def 改寫(問, 讀):
         持 = 具[0]
     elif 持:
         持 = re.sub('^the ', '', 持)
+        尾 = sorted({p for p, _ in 見 if p.endswith(' ' + 持)}) if ' ' not in 持 else []
+        if 持 not in 人們 and (not any((p == 持 for p, _ in 見))) and (len(尾) == 1):
+            持 = 尾[0]
         if 持 not in 人們 and (not any((p == 持 for p, _ in 見))):
             return ('拒', f'【關係讀錯】問的持有者 {持} 簿上沒有帳')
     if not 持:

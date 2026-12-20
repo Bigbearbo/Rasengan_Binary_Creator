@@ -49,7 +49,7 @@ _虛動 = {'be', 'have', 'do', 'get', 'make', 'take', 'go', 'come', 'want', 'nee
 def _動根們(t):
     out = set()
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
     except Exception:
         return out
     for w in re.findall('[a-z]+', t.lower()):
@@ -110,7 +110,7 @@ def _已學(w):
 
 def _生字動詞(q, r, 認學=True):
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
     except Exception:
         return None
     if '結構流向' in ' '.join(map(str, r.get('過程', []) if isinstance(r, dict) else [])):

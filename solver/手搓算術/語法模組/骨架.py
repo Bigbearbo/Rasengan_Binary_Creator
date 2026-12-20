@@ -24,7 +24,7 @@ def _已知(w: str) -> bool:
     if w.lower() in _功能詞:
         return True
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         w = w.lower()
         for pos in ('n', 'v', 'a', 'r'):
             m = wn.morphy(w, pos)
@@ -74,7 +74,7 @@ def _像名詞(w: str) -> bool:
     if not _已知(w.lower()):
         return True
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
         return bool(wn.synsets(w.lower(), 'n')) and (not wn.synsets(w.lower(), 'a')) and (not wn.synsets(w.lower(), 's'))
     except Exception:
         return False
@@ -393,7 +393,7 @@ def 記詞類(詞: str, 種: str, 類: str, 依據: str):
 def _wn上位(w: str):
     w = w.lower()
     try:
-        from nltk.corpus import wordnet as _wn
+        from 詞網帳 import wn as _wn
         w = _wn.morphy(w, 'n') or w
     except Exception:
         pass
@@ -401,7 +401,7 @@ def _wn上位(w: str):
     if d is not None:
         return None if d['類'] == '【缺常識】' else d['類']
     try:
-        from nltk.corpus import wordnet as wn
+        from 詞網帳 import wn
     except Exception:
         return None
     類, 據 = wn主要義類(w)
@@ -419,7 +419,7 @@ def _義類(s):
     return (None, None)
 
 def wn主要義類(w: str):
-    from nltk.corpus import wordnet as wn
+    from 詞網帳 import wn
 
     def _次(s):
         return sum((l.count() for l in s.lemmas() if l.name() == w))
@@ -457,7 +457,7 @@ def 名類源(w: str, 位: str='受') -> tuple[str, str]:
             return ('人', '碼')
     頭 = w.split()[-1].lower()
     try:
-        from nltk.corpus import wordnet as _wn
+        from 詞網帳 import wn as _wn
         頭 = _wn.morphy(頭, 'n') or 頭
     except Exception:
         pass

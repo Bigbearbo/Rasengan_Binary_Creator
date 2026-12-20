@@ -378,6 +378,8 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     import 思考迴圈_題面 as _面
     q = _面.正規(q)
     q = 每句出事實.並列展開(q)
+    import 並列集合
+    並列集合.標記(q)
     q = 只換改到的句(q, 每句出事實.動名前置攤開)
     q = 只換改到的句(q, 題文正規.事件正規)
     q = 只換改到的句(q, 題文正規.關係子句拆)
@@ -539,6 +541,15 @@ def _不及物沒消費(q: str, r: dict) -> dict:
         專 = {x.group(1) for x in re.finditer(f'\\b([A-Z][a-z]+) {w.capitalize()}s?\\b', q)}
         if len(專) >= 2:
             return {'判': '拒', '答': None, '因': f"【規則守門】題身兩個專名（{'／'.join(sorted(專))} {w.capitalize()}）被表併成一帳「{w}」（原答 {r.get('答')}）", '表': 表, '類': '規則守門', '來源': r.get('來源')}
+    import 並列集合
+    if re.match('^How (?:many|much) .+? (?:do|did|will) both [A-Z][a-z]+ and [A-Z][a-z]+ ', 問) and (not 並列集合.合計(問)):
+        return {'判': '拒', '答': None, '因': f"【規則守門】問 both A and B 沒寫合計詞，合計或各自分不清（原答 {r.get('答')}）", '表': 表, '類': '規則守門', '來源': r.get('來源')}
+    集 = 並列集合.物集合(問)
+    if 集:
+        _鍵 = lambda x: ' '.join((每句出事實._幹(w) for w in x.strip().lower().split()))
+        表物 = {_鍵(x) for x in re.findall('(?m)^名 \\S+ = ([^;]+?) ; ', 表)}
+        if len({_鍵(w) for w in 集} & 表物) >= 2 and (not re.search('(?m)^(?:t\\d+ )?加總\\(', 表)):
+            return {'判': '拒', '答': None, '因': f"【規則守門】問句所求是物的集合（{'、'.join(集)}），表只綁到一個物、沒有加總（原答 {r.get('答')}）", '表': 表, '類': '規則守門', '來源': r.get('來源')}
     非 = set(守.get('非實體首詞') or [])
     m非 = next((m for m in re.finditer('(?m)^名 \\S+ = ([^;]+?) ; (?:人|位置)', 表) if m.group(1).split()[0].lower() in 非), None)
     if m非:
@@ -552,6 +563,9 @@ def _不及物沒消費(q: str, r: dict) -> dict:
                 return {'判': '拒', '答': None, '因': f"【規則守門】期末狀態句的量讀成起始量（原答 {r.get('答')}）：{s[:80]}", '表': 表, '類': '規則守門', '來源': r.get('來源')}
     數q = 題文正規.屬性干擾(題文正規.住距干擾(題文正規.關係子句拆(q)))
     缺 = 出口沒消費的數(數q, [r.get('表') or ''])
+    缺問 = 出口沒消費的數(數q, [r.get('表') or ''], 含問句=True) if str(r.get('來源') or '').startswith('世界事實') and 一句題(q) else []
+    if 缺問:
+        return {'判': '拒', '答': None, '因': f"【規則守門】一句題的題給數 {缺問[0]} 沒進世界事實表（原答 {r.get('答')}）", '表': r.get('表') or '', '類': '規則守門', '來源': r.get('來源')}
     from collections import Counter as _C
     體計 = _C((str(x[2]) for s in re.split('(?<=[.!?])\\s+', 數q.strip())[:-1] for x in 每句出事實._數們(s)))
     表計 = _C()
@@ -573,7 +587,7 @@ def _不及物沒消費(q: str, r: dict) -> dict:
         for x in 每句出事實._數們(s):
             後 = [w for w in re.findall('[a-z]+', s[x[1]:x[1] + 40].lower())[:3] if w not in 略][:1]
             前 = re.findall('[A-Za-z]+', s[:x[0]])[-2:]
-            if (str(x[2]) in 缺 or str(x[2]) in 少) and 問幹 and 後 and (每句出事實._幹(後[0]) == 問幹) and re.fullmatch('\\d+', str(x[2])) and (str(x[2]) != str(r.get('答'))) and re.search('(?m)^t\\d+ ', 表) and any((w.lower() in 方向 for w in 前)) and (not set(map(str.lower, 前)) & 保管) and _該讀(s) and (not any((re.search(f'(?m)^(?:量 \\S+ = |t\\d+ [^#\\n]*\\D){re.escape(str(x[2] * y[2]))}(?![\\w./])', 表) for y in 每句出事實._數們(s) if y[0] != x[0]))):
+            if (str(x[2]) in 缺 or str(x[2]) in 少) and 問幹 and 後 and (每句出事實._幹(後[0]) == 問幹) and re.fullmatch('\\d+', str(x[2])) and (str(x[2]) != str(r.get('答'))) and re.search('(?m)^t\\d+ ', 表) and any((w.lower() in 方向 for w in 前)) and (not set(map(str.lower, 前)) & 保管) and _該讀(s) and (not any((re.search(f'(?m)^(?:量 \\S+ = |t\\d+ [^#\\n]*\\D){re.escape(str(x[2] * y[2]))}(?![\\w./])', 表) or (y[2] and (F(x[2]) / F(y[2])).denominator == 1 and re.search('(?m)^t\\d+ 重複\\(', 表) and re.search(f'(?m)^量 \\S+ = {re.escape(str(F(x[2]) / F(y[2])))}\\s*$', 表)) for y in 每句出事實._數們(s) if y[0] != x[0]))):
                 return {'判': '拒', '答': None, '因': f"【規則守門】問的物有一筆得失 {x[2]} 沒進表（原答 {r.get('答')}）：{s[:80]}", '表': 表, '類': '規則守門', '來源': r.get('來源')}
             if str(x[2]) in 缺 and 每句出事實._不及物向(s[x[1]:x[1] + 60].split(',')[0]):
                 return {'判': '拒', '答': None, '因': f"【規則守門】不及物得失句的數 {x[2]} 沒進表（原答 {r.get('答')}）：{s[:80]}", '表': r.get('表') or '', '類': '規則守門', '來源': r.get('來源')}
@@ -767,6 +781,8 @@ def _事實表答含樹(q: str) -> dict:
     r = _事實表答本(q)
     if r.get('判') == '答' or r.get('類') == '規則守門':
         return r
+    if '未定' in str(r.get('因') or '') and '物件差' in (r.get('表') or '') and ('幾何' in r['表']):
+        return dict(r, 類='規則守門', 因=f"【規則守門】兩物件面積差未定：{r.get('因')}")
     if '未定' in str(r.get('因') or '') and _不定持有(原):
         return dict(r, 類='規則守門', 因=f"【規則守門】起始量寫了 some／a few 沒給數，算不出：{(r.get('因') or '')[:80]}")
     子集拒 = any((k in str(r.get('因') or '') for k in _定論拒因))
@@ -1069,12 +1085,16 @@ def _被動件事件(s: str, 問句: str) -> bool:
     物 = 每句出事實._幹(str(骨['物']).lower())
     return any((每句出事實._幹(w) == 物 for w in re.findall('[a-z]+', 問句.lower())))
 
-def 出口沒消費的數(q: str, 表們) -> list:
+def 一句題(q: str) -> bool:
+    return len([s for s in 題文正規.切句(q.strip()) if s.strip()]) == 1
+
+def 出口沒消費的數(q: str, 表們, 含問句: bool=False) -> list:
     import 每句出事實
     from fractions import Fraction as _F
     值 = 出口覆蓋數(表們)
     缺 = []
-    for s in 每句出事實._句們(題面正規化(q))[:-1]:
+    句們 = 每句出事實._句們(題面正規化(q))
+    for s in 句們 if 含問句 else 句們[:-1]:
         for x in 每句出事實._數們(s):
             if x[2] is None or re.match('[-\\s]?(?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?)\\b|/\\d', s[x[1]:], re.I):
                 continue

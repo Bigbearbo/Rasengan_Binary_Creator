@@ -501,6 +501,28 @@ def 改價數沒用(q, 表) -> str:
             if 名們 and (not any((re.search(f'(?<![\\w.]){re.escape(n)}(?![\\w])', L) for n in 名們 for L in 算行))):
                 return f'改價句的數 {x[2]} 在樹表只是靜態量、沒進計算（{s[:60]}）'
     return ''
+
+def 容量讀成持有(q, 表) -> str:
+    import 每句出事實 as M
+    守 = __import__('問句讀法').載().get('樹讀者守門') or {}
+    詞 = 守.get('容量句', [])
+    句們 = M._句們(q)
+    if not 詞 or len(句們) < 2:
+        return ''
+    if re.search('(?i)\\b(?:' + '|'.join(map(re.escape, 守.get('容量問', []))) + ')\\b', 句們[-1]):
+        return ''
+    字 = str(表)
+    式 = '(?i)\\b(?:' + '|'.join(map(re.escape, 詞)) + ')\\b'
+    for s in 句們[:-1]:
+        if not re.search(式, s):
+            continue
+        for x in M._數們(s):
+            if x[2] is None:
+                continue
+            for v in re.findall(f'(?m)^量 (\\w+) = {re.escape(str(x[2]))}\\s*$', 字):
+                if re.search(f'(?m)^t\\d+ 量\\([^,]+, [^,]+, {re.escape(v)}\\)', 字):
+                    return f'容量句的數 {x[2]} 是上限，樹表寫成持有量（{s[:60]}）'
+    return ''
 _單位族快 = None
 
 def _單位族() -> tuple:
@@ -586,7 +608,7 @@ def 讀(原題: str, 主沒用=(), 範=None):
         return None
     from 三線_造表線 import 簽名 as _簽
     正 = 指.題面正規化(原題)
-    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 日數沒對上(原題, 表) or 混單位沒換算(原題, 表)
+    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 日數沒對上(原題, 表) or 混單位沒換算(原題, 表) or 容量讀成持有(正, 表)
     if 擋:
         末擋.append(擋)
         return None
