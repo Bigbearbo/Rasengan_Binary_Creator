@@ -1,6 +1,6 @@
 # RAW 索引（solver/ 的 raw 連結，給 GPT 等直接讀）
 
-版本：開發倉 HEAD `7c12bc3ce6a1eeab65235275baa4fe516e92a8f8`；產生：2026-12-21 00:41（GitHub同步.py 每 12 小時同步時重產）
+版本：開發倉 HEAD `df8405a0d5d7a118974125997c933e520406c8b0`；產生：2026-12-21 03:21（GitHub同步.py 每 12 小時同步時重產）
 
 ## 入口
 
@@ -2412,7 +2412,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 
 - solver/中文/字典補充.json（8.9 MB）
 - solver/手搓算術/語法模組/積木螺旋語_規則_掃.json（2.8 MB）
-- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（12.0 MB）
+- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（12.1 MB）
 - solver/手搓算術/語法模組/概念表_分/詞網帳.jsonl（16.8 MB）
 - solver/手搓算術/語法模組/知識庫/名詞類別_WordNet.json（5.8 MB）
 - solver/手搓算術/語法模組/知識庫/詞形庫.json（1.4 MB）
@@ -2422,5 +2422,5 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 - solver/手搓算術/語法模組/英文階梯/推測帳_英文讀解.jsonl（2.7 MB）
 - solver/手搓算術/語法模組/英文階梯/自家Orca.json（1.4 MB）
 - solver/手搓算術/語法模組/詞分類/庫.json（5.7 MB）
-- solver/手搓算術/語法模組/造表線/查詢帳_WordNet.jsonl（8.0 MB）
+- solver/手搓算術/語法模組/造表線/查詢帳_WordNet.jsonl（8.1 MB）
 - solver/手搓算術/題集/MAWPS/calc-mawps_original-splits.jsonl（2.0 MB）

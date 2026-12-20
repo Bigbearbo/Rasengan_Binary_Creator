@@ -14,7 +14,7 @@ import run as SOLVER  # noqa: E402
 import 題目入口 as ENTRY  # noqa: E402  (same splitter / answer check as the local batch entry)
 
 MAX_CHARS = 2000         # 單題上限
-MAX_PROBLEMS = 30        # 12-15 使用者 02:00「space幫我改成可以放多一點題目，30題好了」（原 10）；總字數上限跟著變 60000
+MAX_PROBLEMS = 100       # 12-21 使用者 03:11「space改成一次最多100題，上傳改500題」；12-15 使用者 02:00「space幫我改成可以放多一點題目，30題好了」（原 10）；總字數上限跟著變 60000
 # 30 題一次跑完約數十秒～幾分鐘：解題按鈕改逐題串流（solve_ui_stream），每解完一題就更新畫面，不會等到最後才一次出來
 
 INTRO = """
@@ -78,7 +78,7 @@ def _english(q, version):
                             fact_tables=[str(table)] if table else [], sentences=[], notices=[],
                             ledger=[], thinking=["—"], triggers=[], extra=None, steps=[], raw=r, beta=True)
             mods = r.get("Beta") or []
-            src = "、".join(mods) if mods else (r.get("來源") or f"主線 HEAD {head_tag}")
+            src = "、".join(mods) if mods else (f"答者 {r.get('答者') or '事實表'} · " + (r.get("來源") or f"主線 HEAD {head_tag}"))
             return dict(answered=True, answer=SOLVER._num(r["答"]),
                         route=f"🧪 {BETA_TAG} (HEAD {head_tag}) · {src}",
                         seconds=sec, refusal="",
@@ -124,7 +124,9 @@ def _english(q, version):
     ok = result.get("判") == "答" and result.get("答") is not None
     table = result.get("表")
     return dict(answered=ok, answer=SOLVER._num(result["答"]) if ok else None,
-                route="事實表 · " + (result.get("來源") or "—"),
+                # 12-21 使用者 02:15「誰答的標記一下」：答者＝事實表（新路）／樹讀者、吸附卡（舊路後備），由 指揮前置.答者 給
+                route=f"答者 {result.get('答者') or '事實表'}" + ("（舊路後備）" if result.get("答者") in ("樹讀者", "吸附卡") else "")
+                      + " · " + (result.get("來源") or "—"),
                 seconds=round(time.monotonic() - start, 2), refusal=result.get("因") or "",
                 fact_tables=[str(table)] if table else [], sentences=[], notices=[], ledger=[],
                 thinking=["—"], triggers=[], extra=None, steps=[], raw=result)
@@ -419,7 +421,7 @@ COPY_JS = """(x) => {
 
 
 # 12-12 使用者 11:3x「我們的引擎可以調整參數方便別人測試其他檔案?」：上傳題檔分頁（讀檔沿用 工具\跑檔.讀檔）
-MAX_FILE_PROBLEMS = 100
+MAX_FILE_PROBLEMS = 500  # 12-21 使用者 03:11（原 100）
 # 12-16：四個實驗開關（四七零／拆解層／造表線_接主答_範圍／駁）連程式一起拿掉，一律照服務版預設（指揮圖「收起 4 個實驗開關」）
 
 
@@ -488,7 +490,7 @@ def test_file(f, version=FACT):
 
 
 def _solve_tab(version):
-    inp = gr.Textbox(label="Problem(s) / 題目（English；多題用空行、--- 或題號（1. ／(1)／Q1:／第1題）分隔，題號會自動拿掉，最多 30 題；每題可加一行「Answer: 21」或「答案: 21」讓程式對答案；可加「訂正: X = Y」暫時教它（只在這次有效）；# 開頭是註解）", lines=6, placeholder=EXAMPLES[0])
+    inp = gr.Textbox(label="Problem(s) / 題目（English；多題用空行、--- 或題號（1. ／(1)／Q1:／第1題）分隔，題號會自動拿掉，最多 100 題；每題可加一行「Answer: 21」或「答案: 21」讓程式對答案；可加「訂正: X = Y」暫時教它（只在這次有效）；# 開頭是註解）", lines=6, placeholder=EXAMPLES[0])
     with gr.Row():
         btn = gr.Button("Solve / 解題", variant="primary")
         copy_btn = gr.Button("Copy result / 複製結果", elem_id="copy_result_btn")
@@ -541,7 +543,7 @@ with gr.Blocks(title="Speaking Python") as demo:
             "Formats: `.jsonl` / `.json` with a question field (`question`, `problem`, `text`, `題`, or SVAMP `Body`+`Question`) "
             "and an optional answer field (`answer`, `label`, `gold`, `標答`; GSM8K `#### 42` endings are handled) and optional `type`; "
             "`.txt` with problems separated by a blank line or `---` and an `Answer: 42` line.  \n"
-            "上傳題檔（最多 100 題）看對／錯／拒；有分類欄就分類小計；可下載逐題結果。"
+            "上傳題檔（最多 500 題）看對／錯／拒；有分類欄就分類小計；可下載逐題結果。"
             "")
         up = gr.File(label="Problem file / 題檔（.jsonl / .json / .txt）", file_types=[".jsonl", ".json", ".txt"])
         run_btn = gr.Button("Run file / 跑題檔", variant="primary")

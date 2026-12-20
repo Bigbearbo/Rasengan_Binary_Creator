@@ -330,6 +330,9 @@ def _讀分數消耗句(讀者, 句號: int, 句: str) -> str | None:
     r值 = M._分原換算(讀者, 主, 物, r值, 句, 百=bool(m百))
     if isinstance(r值, str):
         return '吸附句讀·S1：' + r值
+    候 = r值 if isinstance(r值, tuple) else None
+    if 候:
+        r值 = 候[1]
     實, 物號 = (讀者.簿.人號(主), 讀者.簿.物號(物))
     讀者.t += 1
     ID = f'A{句號}.{len(讀者.簿.事實) + 1}'
@@ -337,6 +340,8 @@ def _讀分數消耗句(讀者, 句號: int, 句: str) -> str | None:
     讀者.簿.行角色[ID] = '分數消耗（吸附句讀）'
     for x in 數們:
         讀者.登記(句號, x, f'{實}.{物號}@t{讀者.t}', 主, 物, '取分', ID)
+    if 候:
+        M._分原兩組(讀者, 候)
     return None
 
 def _讀修飾語單數移轉(讀者, 句號: int, 句: str) -> str | None:

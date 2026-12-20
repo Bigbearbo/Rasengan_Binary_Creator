@@ -3092,6 +3092,8 @@ def 其餘分割(q):
         if not 部:
             return _拒('其餘：同物部分為空')
     T標 = {T物} if T物 else set()
+    if T句 and any((set(標(T句)) - T標 & set(n) - T標 for n, _ in 部)):
+        return _拒('其餘：唯一的整數是某一部分（N X have/are 某部分），不是整體')
     部 = [(frozenset(set(n) - T標), v) for n, v in 部]
     if any((not n for n, _ in 部)) or len({n for n, _ in 部}) != len(部):
         return _拒('其餘：部分名字重複或空')
@@ -3182,6 +3184,9 @@ def 分數鏈(q):
     if _數們(問) or not re.match('(?i)how many\\b', 問):
         return None
     if re.search('(?i)\\b(?:more|than|times|twice|each|per|every|left|gave|sold|ate|lost|added|another|additional|then|after|before|average|cost|price)\\b|\\$', 全 + ' ' + 問):
+        return None
+    import 字組
+    if re.search('(?i)\\b' + 字組.選('簡單帳·倍') + '\\b', 全):
         return None
     if re.search('(?i)\\bas (?:many|much)\\b', 全):
         return None

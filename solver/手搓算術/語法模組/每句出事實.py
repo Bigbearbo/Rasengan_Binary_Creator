@@ -924,6 +924,9 @@ class _讀者:
         修 = [w.lower() for w in 詞[-3:-1] if w.lower() in self.子類.get(頭, ())]
         if 修:
             return f'{修[-1]} {頭}'
+        父 = sorted((P for P, 類 in self.子類.items() if 頭 in 類 and P != 頭))
+        if len(詞) == 1 and len(父) == 1 and (not any((o == 頭 for _, o in self.見))):
+            return f'{頭} {父[0]}'
         return 頭
 
     def 子帳(self, 主, 物) -> list[str]:
@@ -1442,16 +1445,28 @@ def _分原換算(讀, 主, 物, f, 句: str, 百: bool=False):
         前 = 前[1:]
     if not 前:
         return f
+    if not all((g[0] == '取分' and g[3] == 人號 and (g[4] == '外') for g in 前)):
+        if getattr(讀.簿, '候選組們', None) or not re.search('(?i)\\bof them\\b', 句):
+            return _分原兩讀拒
+        return ('兩候選', f, 前[0][2] - 1)
     try:
-        if not all((g[0] == '取分' and g[3] == 人號 and (g[4] == '外') for g in 前)):
-            raise ValueError
         for g in 前:
             f = f / (1 - F(g[6]))
-    except (ValueError, TypeError, ZeroDivisionError):
-        return '【關係讀錯】分數 of them 前面已有增減，them 指原量還是剩下的分不清（不猜）'
+    except (TypeError, ZeroDivisionError):
+        return _分原兩讀拒
     if not 0 < f < 1 or 百:
         return '【關係讀錯】分數 of them 換算成現量超過剩下的（或百分比，這版不換算）'
     return f
+_分原兩讀源 = ('them＝剩下的', 'them＝原來的')
+_分原兩讀拒 = '【關係讀錯】分數 of them 前面已有增減，them 指原量還是剩下的分不清（不猜）'
+
+def _分原兩組(讀, 候) -> None:
+    基時 = 候[2]
+    行 = 讀.簿.事實.pop()
+    _, ID, t, 實, 外, 物號, _r = 行
+    g = 讀.簿.新量名('x')
+    原 = [('比較', ID + 'a', t, g, f'{實}.{物號}@t{基時}', 物號, '倍', _r), ('移轉', ID + 'b', t, 實, 外, 物號, g)]
+    讀.簿.候選組們 = [{'事實': [行], '量名': {}, '答範圍': None, '來源': _分原兩讀源[0]}, {'事實': 原, '量名': {g: None}, '答範圍': None, '來源': _分原兩讀源[1]}]
 _被得 = '(?:added|poured in|put in|placed in|(?:put|placed) back(?: in)?|brought in|delivered|returned|donated|stocked|filled in)'
 _被失 = '(?:sent out|taken away|taken out|picked up|removed|poured out|drained|sold|used|eaten|lost|taken|given away|borrowed|lent out|thrown away|spilled|drunk)'
 _樣被 = '^(?P<n>\\d+(?:\\.\\d+)?) (?P<o>(?:[a-z-]+ ){0,2}?[a-z]+) (?:are|were|is|was|have been|had been|got) (?:then |later |also )?(?:(?P<g>' + _被得 + ')|(?P<l>' + _被失 + '))(?: (?:in|on|at|during|by|from|into|to|for) (?:the |a |an )?[a-z ]+?)?$'
@@ -1580,6 +1595,17 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
             m1 = None
     if m1 and (not re.search('\\b(?:rest|remaining|others|remainder)\\b', s)) and (not any((f[0] in ('取分', '移轉', '取走') for f in 讀.簿.事實))):
         s = s.rstrip('.!') + f" and the rest are not{m1['a']}."
+        讀.隱補 = True
+    m3 = re.match('^(?P<q>\\d+(?:\\.\\d+)?(?:%| percent)|' + _分片.replace('(?P<f>', '(?:') + ') of the (?P<o>[a-z]+) in (?:a|an|the) (?P<y>[a-z]+) (?:are|is|were|was) (?P<a>[a-z]+)\\s*[.!]?$', s)
+    if m3 and (not 讀.見) and (not re.fullmatch(_被失 + '|poured', m3['a'])):
+        Y, 頭3 = (m3['y'], _幹(m3['o']))
+        x名 = 讀.簿.新量名('x')
+        讀.簿.量名[x名] = None
+        讀.簿.事實.append(('量', f'S{句}.0', 讀.t, 讀.簿.人號(Y), 讀.簿.物號(頭3), x名))
+        讀.簿.量角色[x名] = {'句': 句, '文': '', '角色': '整體未知（分類反推）', '由': []}
+        讀.見.add((Y, 頭3))
+        讀.物最近 = 頭3
+        s = f"{m3['q']} of the {m3['o']} are {m3['a']} and the rest are not{m3['a']}."
         讀.隱補 = True
     m2 = re.match('^(?:In|At|On) (?:a|an|the) (?P<y>[a-z]+), (?P<b>(?P<q>\\d+(?:\\.\\d+)?(?:%| percent)|' + _分片.replace('(?P<f>', '(?:') + ') of the (?P<o>[a-z]+) (?:are|is|were) [a-z]+ and \\d+ (?:are|is|were) [a-z]+)\\s*[.!]?$', s)
     if m2 and (not 讀.見):
@@ -1790,6 +1816,9 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
         f = _分原換算(讀, 主, 物, f, s原, 百=bool(_百分式(讀, m['f'])))
         if isinstance(f, str):
             return f
+        候 = f if isinstance(f, tuple) else None
+        if 候:
+            f = 候[1]
         if (主, 物) not in 讀.見:
             讀.見.add((主, 物))
             名 = 讀.簿.新量名('x')
@@ -1805,6 +1834,8 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
             讀.簿.數格[句, x[0]] = {'格': f'取分@t{讀.t}', '值': x[2], '文': x[3], '主': 主, '物': 物, '角色': '分子'}
         讀.簿.行角色[ID] = f'''角色=取分 句{句} "{m['f']}"'''
         讀.物最近 = 物
+        if 候:
+            _分原兩組(讀, 候)
         return None
     m = re.match('^(?P<a>' + _比主 + ')\\s+' + _比動 + '\\s+(?:(?P<k>twice|three times|four times|half|\\d+ times) as many|the same number)\\s+of each (?:kind|type|color|colour|sort)\\s*[.!]?$', s)
     if m and all((re.match('\\s*times\\b', s[x[1]:]) for x in 數)):
@@ -2637,7 +2668,7 @@ def _骨架分配(讀, 句, s, 數):
             讀.移轉(句, x, e, 對方, 物, '給出') if g['動向'] == '失' else 讀.移轉(句, x, 對方, e, 物, '收到')
         return None
     n = 主.get('數')
-    if not n or 主.get('元素'):
+    if not n or 主.get('元素') or n == 1 or re.search('(?i)\\b(?:to|for|among) each\\b', s):
         return False
     nx = next((y for y in 數 if y[2] == n and y is not x), None)
     群 = 主.get('名') or 'group'

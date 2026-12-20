@@ -412,6 +412,9 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 只換改到的句(q, 題文正規.他人所有物)
     q = 只換改到的句(q, 題文正規.各有)
     q = 題文正規.鐘點區間(q)
+    q = 只換改到的句(q, 題文正規.圈數句)
+    q = 只換改到的句(q, 題文正規.部分反推)
+    q = 只換改到的句(q, 題文正規.述語分類)
     q = 只換改到的句(q, 題文正規.合稱量問)
     q = 只換改到的句(q, 題文正規.時段前)
     q = 只換改到的句(q, 題文正規.全但)
@@ -781,6 +784,9 @@ def _事實表答含樹(q: str) -> dict:
     r = _事實表答本(q)
     if r.get('判') == '答' or r.get('類') == '規則守門':
         return r
+    import 每句出事實
+    if 每句出事實._分原兩讀源[1] + '=' in str(r.get('因') or ''):
+        return dict(r, 類='規則守門')
     if '未定' in str(r.get('因') or '') and '物件差' in (r.get('表') or '') and ('幾何' in r['表']):
         return dict(r, 類='規則守門', 因=f"【規則守門】兩物件面積差未定：{r.get('因')}")
     if '未定' in str(r.get('因') or '') and _不定持有(原):
@@ -1048,7 +1054,8 @@ def 人數當物量(q: str, 表) -> str:
     for 物, n in re.findall('(?m)^t\\d+ 量\\([^,]+, (物\\d+), (\\d+(?:\\.\\d+)?)\\)', str(表)):
         for m in re.finditer(f'(?<![\\w.]){re.escape(n)} ([a-z]+)\\b', 身):
             w = m.group(1).lower()
-            if '吸附·常用集體' in 典.get((w,), []) and M._幹(w) != M._幹(物名.get(物, '').strip().lower()):
+            名詞 = 物名.get(物, '').strip().lower().split()
+            if '吸附·常用集體' in 典.get((w,), []) and M._幹(w) not in {M._幹(' '.join(名詞))} | ({名詞[0], M._幹(名詞[-1])} if len(名詞) == 2 else set()):
                 return f'題身 {n} {w} 是人數，表上當成 {物名.get(物, 物)} 的量'
     return ''
 

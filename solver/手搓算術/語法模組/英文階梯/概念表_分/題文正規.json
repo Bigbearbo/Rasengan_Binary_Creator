@@ -863,5 +863,102 @@
   "why",
   "will",
   "you"
- ]
+ ],
+ "圈數句": {
+  "_說明": "五十一任 12-20（使用者 GPT 1945 泳池／跑道）：場地 is L 單位 long＋S 動詞 趟法 N times → S 動詞 N laps. Each lap is L 單位.（題文正規.圈數句）",
+  "場地": [
+   "pool",
+   "track",
+   "path",
+   "field",
+   "lake",
+   "park"
+  ],
+  "單位": [
+   "meters",
+   "meter",
+   "yards",
+   "yard",
+   "feet",
+   "foot",
+   "kilometers",
+   "kilometer",
+   "miles",
+   "mile"
+  ],
+  "動詞": [
+   "swims",
+   "runs",
+   "walks",
+   "jogs",
+   "rides",
+   "cycles",
+   "swam",
+   "ran",
+   "walked",
+   "jogged",
+   "rode",
+   "cycled"
+  ],
+  "趟法": [
+   "from one end to the other",
+   "from one end of the pool to the other",
+   "the length of the pool",
+   "around the track",
+   "around the path",
+   "around the field",
+   "around the lake",
+   "around the park",
+   "around it"
+  ]
+ },
+ "述語分類": {
+  "_說明": "五十一任 12-21（1945 #27／38）：P of the X V O. ＋ How many X V O? → 子類標籤 VO（題文正規.述語分類）",
+  "動詞": [
+   "wear",
+   "wore",
+   "play",
+   "played",
+   "ride",
+   "rode",
+   "like",
+   "liked",
+   "take",
+   "took",
+   "walk",
+   "walked",
+   "own",
+   "owned",
+   "speak",
+   "spoke",
+   "drink",
+   "drank",
+   "eat",
+   "ate",
+   "bring",
+   "brought",
+   "use",
+   "used",
+   "prefer",
+   "preferred",
+   "study",
+   "studied",
+   "read"
+  ]
+ },
+ "部分反推": {
+  "_說明": "五十一任 12-21（1945 #54／73／74）：The A make up P of all the X → 標準形（題文正規.部分反推）",
+  "佔詞": [
+   "make up",
+   "makes up",
+   "made up",
+   "account for",
+   "accounts for",
+   "accounted for",
+   "represent",
+   "represents",
+   "are",
+   "is"
+  ]
+ }
 }

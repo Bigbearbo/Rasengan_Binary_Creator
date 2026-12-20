@@ -735,6 +735,14 @@
     "poured"
    ]
   },
+  "句面還原·需求不換": {
+   "核心詞": "目標（需求）",
+   "用在": "英文讀解_句面還原.同組：需求動詞是目標量不是取得，不經 WordNet 換成 take（思考迴圈五十一任 12-21 Kaggle train-5710 He needs $5,000 → takes 答 5）",
+   "字": [
+    "need",
+    "require"
+   ]
+  },
   "簡單帳·倍": {
    "核心詞": "變化（按倍）",
    "用在": "簡單帳.py：S doubles／triples／halves 代 X＝×2／×3／×½（multiplies／divides by N 另寫在句型）",

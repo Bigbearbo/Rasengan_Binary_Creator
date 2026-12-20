@@ -43,7 +43,11 @@ def main(a):
             print('有錯，不寫')
             return 1
         來源 = a[a.index('--來源') + 1] if '--來源' in a else '對抗題（標答手算）'
-        已 = {json.loads(l)['題號'] for l in 尺檔.read_text(encoding='utf-8').splitlines() if l.strip()}
+        已 = {(d := json.loads(l))['題號']: d['題目'] for l in 尺檔.read_text(encoding='utf-8').splitlines() if l.strip()}
+        撞 = [t[0] for t in 題們 if t[0] in 已 and 已[t[0]] != t[1]]
+        if 撞:
+            print('題號已被別的題目用過，換號再寫：', 撞[:5])
+            return 1
         新 = [t for t in 題們 if t[0] not in 已]
         with open(尺檔, 'a', encoding='utf-8', newline='') as f:
             for 號, q, 標 in 新:

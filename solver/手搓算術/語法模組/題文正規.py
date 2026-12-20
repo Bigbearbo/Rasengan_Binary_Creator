@@ -935,3 +935,68 @@ def 省略與倍數還原(q: str) -> str:
             改 = True
             continue
     return ' '.join(句們) if 改 else q
+
+def 圈數句(q: str) -> str:
+    表 = 載().get('圈數句') or {}
+    場, 位, 動, 趟 = (表.get(k) or [] for k in ('場地', '單位', '動詞', '趟法'))
+    if not (場 and 位 and 動 and 趟) or not re.search('(?i)\\btimes\\b', q):
+        return q
+    句們 = 切句(q)
+    if len(句們) < 3:
+        return q
+    長式 = re.compile(f'^(?:A|The) (?:[a-z]+ )?(?P<場>{_式(場)}) is (?P<L>\\d+(?:\\.\\d+)?) (?P<u>{_式(位)}) long\\.$')
+    趟式 = re.compile(f'^(?P<S>[A-Z][a-z]+) (?P<v>{_式(動)}) (?P<趟>{_式(趟)}) (?P<n>\\d+) times\\.$')
+    長們 = [(i, m) for i, s in enumerate(句們[:-1]) if (m := 長式.match(s))]
+    趟們 = [(i, m) for i, s in enumerate(句們[:-1]) if (m := 趟式.match(s))]
+    if len(長們) != 1 or len(趟們) != 1 or 長們[0][0] >= 趟們[0][0]:
+        return q
+    (i長, a), (i趟, b) = (長們[0], 趟們[0])
+    指場 = re.search(f'\\b(?:{_式(場)})\\b', b['趟'])
+    if 指場 and 指場.group(0) != a['場']:
+        return q
+    句們[i趟] = f"{b['S']} {b['v']} {b['n']} laps. Each lap is {a['L']} {a['u']}."
+    del 句們[i長]
+    return ' '.join(句們)
+_百式 = '(?:\\d+(?:\\.\\d+)?(?:%| percent)|[A-Za-z]+(?:-[a-z]+)? percent)'
+
+def 述語分類(q: str) -> str:
+    動 = (載().get('述語分類') or {}).get('動詞') or []
+    if not 動:
+        return q
+    句們 = 切句(q)
+    if len(句們) < 2:
+        return q
+    體式 = re.compile(f'^(?P<q>{_百式}) of (?P<the>the|them|these|those)(?: (?P<o>[a-z]+))? (?P<p>(?:{_式(動)}) (?:[a-z]+ ){{0,2}}[a-z]+)\\.$')
+    問式 = re.compile(f"^How many (?P<o>[a-z]+) (?P<neg>do not |don't |did not |didn't )?(?P<p>(?:{_式(動)}) (?:[a-z]+ ){{0,2}}[a-z]+)\\?$")
+    mq = 問式.match(句們[-1])
+    if not mq:
+        return q
+    體 = [(i, m) for i, s in enumerate(句們[:-1]) if (m := 體式.match(s))]
+    if len(體) != 1:
+        return q
+    i, m = 體[0]
+    if m['p'] != mq['p'] or (m['o'] and m['o'] != mq['o']):
+        return q
+    import 每句出事實 as _M
+    標 = _M._幹(re.sub('[^a-z]', '', m['p']))
+    句們[i] = f"{m['q']} of {m['the']}{(' ' + m['o'] if m['o'] else '')} are {標}."
+    句們[-1] = f"How many {('not' if mq['neg'] else '')}{標} {mq['o']} are there?"
+    return ' '.join(句們)
+
+def 部分反推(q: str) -> str:
+    佔 = (載().get('部分反推') or {}).get('佔詞') or []
+    句們 = 切句(q)
+    if len(句們) not in (2, 3) or not 佔:
+        return q
+    身 = 句們[:-1]
+    m = re.match(f'^(?P<q>{_百式}) of the (?P<o>[a-z]+) in (?:a|the) (?P<y>[a-z]+) (?:are|is) (?P<a>[a-z]+)\\.$', 身[0])
+    if len(身) == 2:
+        m0 = re.match('^(?:A|The) (?P<y>[a-z]+) has (?P<n>\\d+) (?P<a>[a-z]+)\\.$', 身[0])
+        m1 = re.match(f'^The (?P<a>[a-z]+) (?:{_式(佔)}) (?P<q>{_百式}) of (?:all )?(?:the )?(?P<o>[a-z]+)(?: in the (?P<y>[a-z]+))?\\.$', 身[1])
+        if m0 and m1 and (m0['a'] == m1['a']) and (not m1['y'] or m1['y'] == m0['y']):
+            return ' '.join([f"{m1['q']} of the {m1['o']} in the {m0['y']} are {m0['a']}.", f"The {m0['y']} has {m0['n']} {m0['a']}.", 句們[-1]])
+    if len(身) == 1:
+        m = re.match(f'^There (?:are|were) (?P<n>\\d+) (?P<a>[a-z]+) in (?:a|the) (?P<y>[a-z]+), which (?:is|was|are|were) (?P<q>{_百式}) of (?:the total number of|all(?: the)?|the) (?P<o>[a-z]+)\\.$', 身[0])
+        if m:
+            return ' '.join([f"{m['q']} of the {m['o']} in the {m['y']} are {m['a']}.", f"There are {m['n']} {m['a']} in the {m['y']}.", 句們[-1]])
+    return q

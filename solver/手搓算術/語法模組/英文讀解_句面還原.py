@@ -151,6 +151,9 @@ def 同組(原, 題文=''):
                 頭.append(g[0])
             題中 += [x for x in g if x != 原 and x in 字們 and (x not in 題中)]
     全字 = {析(t)[0] or t for t in re.findall('[a-z]+', (題文 or '').lower())}
+    import 字組
+    if 原 in 字組.表()['句面還原·需求不換']['字']:
+        return 題中 + [x for x in 頭 if x not in 題中]
     for x in _wn(原):
         if x in 全字 and x not in 題中:
             題中.append(x)
