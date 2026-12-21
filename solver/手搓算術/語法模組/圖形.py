@@ -228,7 +228,7 @@ def _圖形記(q):
             return None
     elif π is not None:
         return None
-    冪本 = {'面積': 2, '周長': 1, '體積': 3}[求]
+    冪本 = {'面積': 2, '表面積': 2, '周長': 1, '體積': 3}[求]
     fs = {f for _, f in 基.values()}
     if None in fs:
         return None

@@ -53,9 +53,43 @@ def 因群鍵(因):
     m = re.match('\\s*(【[^】]*】)?([^：]*)', 因)
     return ((m.group(1) or '') + (m.group(2) or ''))[:50]
 
+def _查帳準備(argv):
+    import subprocess
+    if '--不查帳' in argv or any((a in argv for a in ('--只錯', '--組欄', '--因群', '--只'))):
+        return None
+    if any((k.startswith(('指揮前置_', '通用求解', '教材_', '因果模擬_')) for k in os.environ)):
+        return None
+    根 = Path(HERE).resolve().parents[3]
+    槽 = {'agent共用': '主線', 'agent共用_測試版': '測試版'}.get(根.name.lower())
+    if not 槽:
+        return None
+
+    def g(*a):
+        return subprocess.run(['git', '-C', str(根), *a], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60).stdout
+    for ln in g('status', '--porcelain', '--untracked-files=no', '--', '專案/手搓算術/語法模組').splitlines():
+        f = ln[3:].strip().strip('"')
+        名 = os.path.basename(f)
+        if f.endswith(('.jsonl', '.txt', '.md')) or re.search('狀態|暫存|監看|基準|帳|快取|會讀詞', 名):
+            continue
+        if 名 == '上線.json':
+            if not [x for x in g('diff', '-U0', '--', f).splitlines() if x[:1] in '+-' and (not x.startswith(('+++', '---'))) and ('"時"' not in x)]:
+                continue
+        return None
+    v = g('rev-parse', 'HEAD').strip()[:12]
+    if not v:
+        return None
+    sys.path.insert(0, str(根 / '專案' / '團隊系統'))
+    try:
+        import Space回歸 as S
+        return (S._庫(), v, 槽, S)
+    except Exception:
+        return None
+
 def 標檔(argv):
     import 指揮前置 as Z
     p = argv[argv.index('--標檔') + 1]
+    帳庫 = _查帳準備(argv)
+    帳中 = 0
     題們 = 載題檔(p, _參(argv, '--題欄'), _參(argv, '--標欄'), _參(argv, '--號欄'), _參(argv, '--組欄'))
     只 = _參(argv, '--只')
     if 只:
@@ -67,11 +101,30 @@ def 標檔(argv):
     因群, 因例, 帳行 = (collections.Counter(), {}, [])
     路計, 舊錯 = ({False: collections.Counter(), True: collections.Counter()}, [])
     for 題 in 題們:
-        with contextlib.redirect_stdout(io.StringIO()):
-            try:
-                r = Z.事實表答(題['題'])
-            except Exception as e:
-                r = {'判': '拒', '因': f'【例外】{e!r}'}
+        舊 = None
+        if 帳庫:
+            c, v, 槽, S = 帳庫
+            row = c.execute('select 結果 from 結果 where 版本=? and 版=? and 題鍵=?', (v, 槽, S._鍵(題['題']))).fetchone()
+            if row:
+                try:
+                    舊 = json.loads(row[0])
+                except ValueError:
+                    舊 = None
+        if 舊 and 舊.get('verdict') in ('對', '錯', '拒'):
+            帳中 += 1
+            r = {'判': '拒', '因': '（帳）', '答者': 舊.get('column') or ''} if 舊.get('answer') in (None, '', 'None') else {'判': '答', '答': 舊.get('answer'), '因': '（帳）', '答者': 舊.get('column') or ''}
+        else:
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    r = Z.事實表答(題['題'])
+                except Exception as e:
+                    r = {'判': '拒', '因': f'【例外】{e!r}'}
+            if 帳庫:
+                c, v, 槽, S = 帳庫
+                k0 = _判(r, 題)
+                答0 = r.get('答')
+                y = {'verdict': k0, 'answer': None if r.get('判') != '答' else str(答0) if isinstance(答0, Fraction) else 答0, 'gold': 題['標'], 'column': r.get('答者') or Z.答者(r)}
+                c.execute('insert or replace into 結果 values(?,?,?,?,?,?)', (v, 槽, S._鍵(題['題']), 題['題'], json.dumps(y, ensure_ascii=False, default=str), __import__('time').strftime('%m-%d %H:%M')))
         k = _判(r, 題)
         組 = 題['組'][:組前] if 組前 else 題['組']
         計[組][k] += 1
@@ -96,6 +149,12 @@ def 標檔(argv):
         print(f"{組 or '（無組）'}\t對 {c['對']}／錯 {c['錯']}／拒 {c['拒']}")
     新, 舊 = (路計[False], 路計[True])
     print(f"新路（事實表）對 {新['對']}／錯 {新['錯']}｜舊路（後備）對 {舊['對']}／錯 {舊['錯']}｜拒 {新['拒'] + 舊['拒']}")
+    if 帳庫:
+        帳庫[0].commit()
+        帳庫[0].close()
+        print(f'帳裡直接回 {帳中}／{len(題們)}（{帳庫[2]} {帳庫[1]}；--不查帳 強制重跑）')
+    else:
+        print('（沒查帳：工作樹有改動、或有改行為的旗標／環境變數、或加了 --不查帳）')
     if 舊錯:
         print('舊路錯（不擋提交，靠事實表學會來消）：' + '、'.join(舊錯))
     if 帳出:
