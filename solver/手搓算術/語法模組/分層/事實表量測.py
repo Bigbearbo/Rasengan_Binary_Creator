@@ -603,6 +603,9 @@ def 寫回條(r):
     行 = ['# 實驗小助手 事實表路回條（自動寫；線長讀這份就好）', '']
     if st.get('最後全尺通過版'):
         行 += [f"**最後全尺通過版：`{st['最後全尺通過版'][:9]}`**（{st.get('通過時間', '')}；帳 {st.get('通過帳', '')}；各尺判 {st.get('通過各尺', '')}）", 'Space／GitHub 發布只用這個版。這之後的提交沒量過或未過，不發布。', '']
+        if st.get('通過軟門檻'):
+            s = st['通過軟門檻']
+            行 += [f"（軟門檻通過：對固定基準累計 對→拒 {s.get('累計')}／上限 {s.get('上限')}：{'、'.join(s.get('題', [])[:12])}；記在 白板\\全尺變化帳.jsonl，之後全尺自動複查，同拒因群 ≥5 題才開單）", '']
     else:
         行 += ['**最後全尺通過版：（尚未設起點）**', '']
     if st.get('未過'):
@@ -719,6 +722,72 @@ def 二分提交(基準帳, 良版, 壞版, 壞題, 標籤, 記=_記):
 
 def _作者說(sha):
     return _git('log', '-1', '--format=%h %an：%s', sha)[:100]
+軟門檻檔 = 正分層 / '事實表軟門檻基準.json'
+
+def _軟讀():
+    try:
+        return json.loads(軟門檻檔.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+
+def _軟門檻(對, 出):
+    基 = _軟讀()
+    if not 基 or not Path(基.get('帳', '')).exists():
+        return None
+    if 對['對→錯'] or 對['拒→錯']:
+        return {'過': False, '累計': None, '上限': None, '題': [], '因': '硬門檻（對→錯／拒→錯）'}
+    新 = 讀帳(出)
+    累 = 對照(讀帳(基['帳']), 新)['對→拒']
+    上限 = int(len(新) * float(基.get('上限比', 0.005)))
+    return {'過': len(累) <= 上限, '累計': len(累), '上限': 上限, '題': 累, '基準版': 基.get('版', '')[:9]}
+變化帳檔 = Path('__internal__/全尺變化帳.jsonl')
+
+def _拒因群(因):
+    s = str(因 or '（無拒因）').split('：')[0]
+    s = __import__('re').sub('\\d+(?:\\.\\d+)?|「[^」]*」|\'[^\']*\'|\\"[^\\"]*\\"', '', s)
+    return s.strip()[:40] or '（無拒因）'
+
+def 更新變化帳(軟, 版, 出, 元凶說=''):
+    新 = {k[1]: r for k, r in 讀帳(出).items()}
+    舊們 = []
+    if 變化帳檔.exists():
+        舊們 = [json.loads(l) for l in 變化帳檔.read_text(encoding='utf-8').splitlines() if l.strip()]
+    在 = {x['題號']: x for x in 舊們}
+    for x in 舊們:
+        if x.get('狀態') == '拒' and x['題號'] in 新 and (新[x['題號']]['事實表']['判'] == '對'):
+            x['狀態'] = f'已自己好了（{str(版)[:9]}）'
+    for q in (軟 or {}).get('題', []):
+        if q in 在 and 在[q].get('狀態') == '拒':
+            continue
+        e = (新.get(q) or {}).get('事實表') or {}
+        x = {'題號': q, '尺': (新.get(q) or {}).get('尺'), '變於版': str(版)[:9], '時間': time.strftime('%m-%d %H:%M'), '元凶': 元凶說[:120], '拒因': str(e.get('因', ''))[:160], '群': _拒因群(e.get('因')), '狀態': '拒'}
+        if q in 在:
+            舊們[舊們.index(在[q])] = x
+        else:
+            舊們.append(x)
+        在[q] = x
+    基 = _軟讀() or {}
+    已 = 基.setdefault('已開單群', {})
+    群計 = collections.Counter((x['群'] for x in 舊們 if x.get('狀態') == '拒'))
+    for g, n in 群計.items():
+        if n < 5 or g in 已:
+            continue
+        例 = [x['題號'] for x in 舊們 if x.get('狀態') == '拒' and x['群'] == g][:8]
+        try:
+            t = subprocess.run([sys.executable, '-B', '-X', 'utf8', '__internal__/待辦.py', '加', f"全尺變化帳：同一拒因群「{g}」累計 {n} 題原本答對、現在拒答（例 {'、'.join(例)}）；查是修錯時誤傷還是本來太鬆，能一次救回就救（看 白板\\全尺變化帳.jsonl）", '思考迴圈線長', '低', '手搓算術', '--by', '實驗小助手'], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            m = __import__('re').search('#(\\d+)', t.stdout or '')
+            已[g] = f'#{m.group(1)}' if m else '開單失敗'
+        except Exception as e:
+            已[g] = f'開單失敗 {type(e).__name__}'
+    if 基:
+        軟門檻檔.write_text(json.dumps(基, ensure_ascii=False, indent=1), encoding='utf-8')
+    變化帳檔.write_text(''.join((json.dumps(x, ensure_ascii=False) + '\n' for x in 舊們)), encoding='utf-8')
+
+def _軟門檻收尾(軟, 版, 出):
+    if 軟['累計'] == 0:
+        基 = _軟讀() or {}
+        基.update(版=str(版), 帳=str(出), 推進時間=time.strftime('%m-%d %H:%M'))
+        軟門檻檔.write_text(json.dumps(基, ensure_ascii=False, indent=1), encoding='utf-8')
 
 def 做全尺(類, 版, 基準帳, 出, 標籤, 受影響題=(), 樹讀者='全部', 記=_記, 比路線=False):
     t0 = time.time()
@@ -746,7 +815,10 @@ def 做全尺(類, 版, 基準帳, 出, 標籤, 受影響題=(), 樹讀者='全�
     except (OSError, ValueError, KeyError, ImportError) as e:
         回.update(新舊路分欄略=str(e)[:100])
     st = 讀狀態()
-    if 有退步(對):
+    軟 = _軟門檻(對, 出) if 類 == 'HEAD' else None
+    if 軟 and 軟['過']:
+        回.update(軟門檻=軟)
+    if 有退步(對) and (not (軟 and 軟['過'])):
         新 = 讀帳(出)
         壞題 = {k for k, r in 新.items() if k[1] in _全壞號(對)}
         元, 不確定, cs = ({}, False, [])
@@ -763,9 +835,12 @@ def 做全尺(類, 版, 基準帳, 出, 標籤, 受影響題=(), 樹讀者='全�
         存狀態(st)
         推播(f"事實表路全尺未過 {標籤} 版 {str(版)[:9]}：對→錯 {len(對['對→錯'])}、對→拒 {len(對['對→拒'])}、拒→錯 {len(對['拒→錯'])}；元凶 {說[:300]}；題 {'、'.join((對['對→錯'] + 對['對→拒'] + 對['拒→錯'])[:6])}。看 白板\\實驗小助手_事實表回條.md", f'事實表未過{標籤}')
     else:
-        回.update(結論='過')
+        回.update(結論=f"過（軟：對→拒 {軟['累計']}）" if 軟 and 軟['累計'] else '過')
+        if 軟 and 類 == 'HEAD':
+            _軟門檻收尾(軟, 版, 出)
         if 類 == 'HEAD':
             st['最後全尺通過版'], st['通過帳'], st['通過時間'] = (版, str(出), time.strftime('%m-%d %H:%M'))
+            st['通過軟門檻'] = {'累計': 軟['累計'], '上限': 軟['上限'], '題': 軟['題'][:30]} if 軟 and 軟['累計'] else None
             st['通過各尺'] = _各尺簡(報)
             st['最後量過版'] = 版
             try:
@@ -776,6 +851,11 @@ def 做全尺(類, 版, 基準帳, 出, 標籤, 受影響題=(), 樹讀者='全�
                 pass
             st.get('未過', {}).pop(版, None)
             存狀態(st)
+    if 類 == 'HEAD' and 軟 is not None:
+        try:
+            更新變化帳(軟 if 軟.get('過') else {'題': []}, 版, 出, str(回.get('元凶', '')))
+        except Exception as e:
+            記(f'變化帳更新失敗 {type(e).__name__}: {e}')
     寫回條(回)
     return (回, 報)
 

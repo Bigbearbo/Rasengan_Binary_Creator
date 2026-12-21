@@ -382,6 +382,25 @@ def 去向別處(q, 表) -> str:
             m = re.search('(?i)\\b(?:to|into)\\s+(?:a|an|another|the|other)\\s+(?:different\\s+|other\\s+|nearby\\s+)?([a-z]+)\\b', s)
             if m and _幹(m.group(1).lower()) != _幹(H名[-1]):
                 return f'「{s.strip()[:60]}」去向是 {m.group(1)}，樹表記成進 {H名[-1]}'
+            if re.search(f'(?i)\\bfrom\\s+(?:the\\s+)?{re.escape(H名[-1])}\\b', s):
+                return f'「{s.strip()[:60]}」{H名[-1]} 是來源，樹表記成進 {H名[-1]}'
+    return ''
+
+def 合計給一人(q, 表) -> str:
+    字 = str(表)
+    名們 = dict(re.findall('(?m)^名 (\\S+) = (?:片語:)?([^;\\n]+?)\\s*;\\s*人', 字))
+    量們 = dict(re.findall('(?m)^量 (\\w+) = (\\S+)\\s*$', 字))
+    for P, v in re.findall('(?m)^t\\d+ 量\\(([^,]+), [^,]+, (\\w+)\\)', 字):
+        if P.strip() not in 名們:
+            continue
+        n = 量們.get(v, v)
+        for s in 題文正規.切句(q)[:-1]:
+            if not re.search(f'(?<![\\d.]){re.escape(n)}(?![\\d.])', s):
+                continue
+            點 = [x for x in 名們.values() if re.search(f'\\b{re.escape(x)}\\b', s)]
+            一數 = len(re.findall('(?<![\\w.])\\d+(?:\\.\\d+)?(?![\\w.])', s)) == 1
+            if 一數 and (len(點) >= 2 or (re.search('(?i)\\b(?:total|altogether|combined|together|in all)\\b', s) and len(名們) >= 2)):
+                return f'「{s.strip()[:60]}」是合計，樹表記成 {名們[P.strip()]} 一人的量'
     return ''
 
 def 處名也是物(q, 表) -> str:
@@ -608,7 +627,7 @@ def 讀(原題: str, 主沒用=(), 範=None):
         return None
     from 三線_造表線 import 簽名 as _簽
     正 = 指.題面正規化(原題)
-    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 日數沒對上(原題, 表) or 混單位沒換算(原題, 表) or 容量讀成持有(正, 表)
+    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 合計給一人(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 日數沒對上(原題, 表) or 混單位沒換算(原題, 表) or 容量讀成持有(正, 表)
     if 擋:
         末擋.append(擋)
         return None

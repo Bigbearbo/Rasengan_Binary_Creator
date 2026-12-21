@@ -47,6 +47,16 @@
  ],
  "句型": [
   {
+   "名": "分數倍加減等於",
+   "型": "ax_op_b_eq_c",
+   "regex": "(?i)^(?P<a>\\d+/\\d+|half|one-half|a\\s+half|one-third|a\\s+third|two-thirds|one-fourth|a\\s+fourth|a\\s+quarter|three-fourths|one-fifth|a\\s+fifth)\\s+of\\s+(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+(?P<op>plus|minus|increased\\s+by|decreased\\s+by)\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:equals?|is|gives|yields)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "名": "倍數括號和差等於",
+   "型": "a_times_x_op_b_eq_c",
+   "regex": "(?i)^(?P<a>\\d+(?:\\.\\d+)?|twice|double|triple|thrice|two|three|four|five|six|seven|eight|nine|ten)\\s*(?:times\\s+)?the\\s+(?P<op>sum|difference)\\s+of\\s+(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+and\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:equals?|is|gives|yields)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
    "名": "動名詞從倍數加減",
    "型": "if_op_from_ax_eq_c",
    "regex": "(?i)^(?P<op>adding|subtracting)\\s+(?P<b>\\d+(?:\\.\\d+)?|[a-z-]+)\\s+(?:to|from)\\s+(?:(?P<a>\\d+(?:\\.\\d+)?|twice|double|triple|thrice|two|three|four|five|six|seven|eight|nine|ten)\\s*(?:times\\s+)?)(?:a|a\\s+certain|an\\s+unknown)\\s+number\\s+(?:gives|yields|equals?|is)\\s+(?P<c>-?\\d+(?:\\.\\d+)?)\\.?$"

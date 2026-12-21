@@ -22,7 +22,19 @@ def 建立方程(讀者, 句號: int, 句: str, 結構: dict):
     t = 讀者.t + 1
     讀者.t = t
     新增ID = []
-    if 除:
+    if 結構.get('型') == 'a_times_x_op_b_eq_c':
+        s名 = 簿.新量名('括號內')
+        簿.量名[s名] = None
+        id1, id2 = (f'EQ{句號}p', f'EQ{句號}m')
+        if op == '+':
+            b名 = 簿.新量名('常數')
+            簿.量名[b名] = b
+            簿.事實.append(('加總', id1, t, s名, [x名, b名]))
+        else:
+            簿.事實.append(('比較', id1, t, x名, s名, 物, '差', b))
+        簿.事實.append(('比較', id2, t, c名, s名, 物, '倍', a))
+        新增ID.extend([id1, id2])
+    elif 除:
         if 有b:
             q名 = 簿.新量名('商')
             簿.量名[q名] = None
@@ -50,7 +62,7 @@ def 建立方程(讀者, 句號: int, 句: str, 結構: dict):
             主量 = None
     else:
         主量 = x名
-    if 有b and 主量 is not None:
+    if 結構.get('型') != 'a_times_x_op_b_eq_c' and 有b and (主量 is not None):
         id2 = f'EQ{句號}s'
         if op == '+':
             b名 = 簿.新量名('常數')

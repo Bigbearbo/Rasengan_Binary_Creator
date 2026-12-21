@@ -3985,7 +3985,63 @@ def _全買形(句) -> bool:
 def 全買句文(句, 句們) -> bool:
     return _點名買形(句, 句們) or (_全買形(句) and sum((1 for s in 句們 if re.search('\\bcosts?\\b', s) and re.search('\\d', s))) >= 2)
 
+def _單價含固定費(讀者, 問句):
+    簿 = 讀者.簿
+    if len(簿.數格) != 3 or not re.search('(?i)\\b(?:fixed|flat)\\b', 讀者.原文 or ''):
+        return '不歸'
+    m = re.fullmatch('how many ([a-z]+(?: [a-z]+)?) (?:does|did) ([a-z]+) (?:buy|purchase)\\?', 問句.strip().lower())
+    if not m:
+        return '不歸'
+    物名, 買家 = m.groups()
+    句們 = 讀者.句們
+    if len(句們) != 3:
+        return '不歸'
+    格們 = {}
+    for k, c in 簿.數格.items():
+        i, 起 = k
+        s = 句們[i].lower()
+        左, 右 = (s[:起].rstrip(' $'), s[起 + len(c['文']):].strip(' .'))
+        if c.get('角色') == '率' and 左.endswith((' sells ' + 物名 + ' for', ' sold ' + 物名 + ' for', ' sells ' + 物名 + ' at')):
+            角 = '單價'
+        elif c.get('角色') == '率的量' and 右 in ('dollar', 'dollars'):
+            角 = '固定費'
+        elif 左 in (買家 + ' pays', 買家 + ' paid', 買家 + ' spends', 買家 + ' spent') and re.fullmatch('dollars? (?:in total|altogether|in all)', 右):
+            角 = '總付'
+        else:
+            return '不歸'
+        格們[角] = (k, c)
+    if len(格們) != 3:
+        return '不歸'
+    (kp, p), (kf, f), (kt, t) = [格們[x] for x in ('單價', '固定費', '總付')]
+    率行 = [r for r in 簿.事實 if r[0] == '率' and r[3] == p['格'] and (r[6] == p['值'])]
+    if len(率行) != 1 or f['格'] != p['格'] or kp[0] != kf[0] or (t.get('主', '').lower() != 買家):
+        return '不歸'
+    if not re.fullmatch(' dollars? each and (?:charges?|charged) (?:a )?(?:fixed|flat) (?:(?:delivery|shipping|handling) )?fee of ', 句們[kp[0]][kp[1] + len(p['文']):kf[1]].lower()):
+        return '不歸'
+    if kt[0] == kp[0] or re.search('\\b(?:not|never|discount|coupon|tax|refund|free|extra|additional|per|unless|if|off)\\b', 讀者.原文.lower()):
+        return '不歸'
+    r = 率行[0]
+    總, 底 = r[3:5]
+    付款 = [a for a in 簿.事實 if a[0] == '移轉' and a[4] == '外' and (a[6] == t['值'])]
+    if len(付款) != 1 or 付款[0][5] not in (r[5], 簿.物.get('total')):
+        return '不歸'
+    移 = 付款[0]
+    費, 付 = (簿.新量名('費'), 簿.新量名('付'))
+    簿.量名.update({總: None, 費: f['值'], 付: t['值']})
+    簿.數格[kf] = dict(f, 格=費, 角色='固定費')
+    簿.數格[kt] = dict(t, 格=付, 角色='總付', 物='dollar')
+    簿.行角色[r[1]] = f'單價 {物名} 源{kp}'
+    簿.行角色['W含費'] = f'總付 源{kt}＝小計＋固定費 源{kf}'
+    幣 = r[5]
+    簿.事實 = [(*a[:4], 幣, a[5]) if a[0] == '量' and a[3:5] == (移[3], 移[5]) else (*a[:5], 幣, 付) if a == 移 else a for a in 簿.事實]
+    讀者.候選組們 = 簿.候選組們 = [{'事實': [('加總', 'W含費', 讀者.t, 付, [總, 費])], '量名': {}, '問': 底, '用數': [kp, kf, kt], '答範圍': '整>=0', '來源': '世界事實·錢:單價與固定費'}]
+    簿.問 = 底
+    讀者.未接 = getattr(讀者, '未接', set()) - {總, 底, t['格']}
+    return None
+
 def 錢問(讀者, 問句):
+    if _單價含固定費(讀者, 問句) is None:
+        return None
     return _類問(讀者, 問句, '錢', [x for x in 載入() if x.get('類') == '錢'], 借=_借錢(讀者) + _借時(讀者))
 _單位詞 = '(?:feet|foot|inches|inch|yards?|miles?|meters?|centimeters?|millimeters?|kilometers?|ft|in|m|cm)'
 

@@ -1,6 +1,6 @@
 # RAW 索引（solver/ 的 raw 連結，給 GPT 等直接讀）
 
-版本：開發倉 HEAD `6b50b4c5a3b93d4aaf88bcd2563c99702cef4e56`；產生：2026-12-21 09:49（GitHub同步.py 每 12 小時同步時重產）
+版本：開發倉 HEAD `e13244d5bffbf16578c737292d9d34ef9b70950b`；產生：2026-12-21 11:55（GitHub同步.py 每 12 小時同步時重產）
 
 ## 入口
 
@@ -557,6 +557,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%BF%91%E4%BC%BC%E8%AE%80%E6%B3%95.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E9%80%90%E5%8F%A5%E5%A4%9A%E8%B7%AF.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E9%80%90%E5%8F%A5%E8%AE%80.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E9%80%9A%E7%94%A8%E6%B1%82%E8%A7%A3.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E9%80%9F%E7%8E%87%E9%99%B3%E8%BF%B0.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E9%80%A0%E8%A1%A8%E7%B7%9A%E6%8E%A5%E4%B8%BB%E7%AD%94.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E9%80%A3%E7%B7%9A%E5%9C%96.json
@@ -575,6 +576,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E9%9B%99%E8%A7%A3.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E9%9B%99%E8%A7%A3%E9%A1%8C%E5%99%A8_%E7%9B%A4%E9%BB%9E.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E9%A1%8C%E6%96%87%E6%AD%A3%E8%A6%8F.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E9%A1%8C%E6%96%87%E6%AD%A3%E8%A6%8F_%E6%93%B4%E5%85%85.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E9%AA%A8%E6%9E%B6.py
 
 ## solver/手搓算術/語法模組/_舊版/20261212_132935_大修7_散修改接移轉積木/
@@ -781,6 +783,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%88%86%E5%B1%A4/%E5%B9%B3%E5%9D%87.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%88%86%E5%B1%A4/%E5%BA%95%E5%B1%A4.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%88%86%E5%B1%A4/%E5%BD%A2%E7%8B%80%E5%B1%A4.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%88%86%E5%B1%A4/%E5%BF%AB%E9%80%9F%E7%A9%8D%E6%9C%A8%E5%B8%B3.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%88%86%E5%B1%A4/%E5%BF%AB%E9%A9%97.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%88%86%E5%B1%A4/%E6%80%9D%E8%80%83%E8%BF%B4%E5%9C%88_%E9%87%8F.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%88%86%E5%B1%A4/%E6%80%A5%E4%BF%AE%E4%B8%89%E4%BB%BB_%E9%87%8F.py
@@ -1225,6 +1228,13 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E6%A8%A1%E6%93%AC/%E5%B8%B8%E8%AD%98%E5%BE%A9%E8%BF%B0/%E8%A7%B8%E7%99%BC.json
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E6%A8%A1%E6%93%AC/%E5%B8%B8%E8%AD%98%E5%BE%A9%E8%BF%B0/%E8%AA%AA%E6%98%8E.md
 
+## solver/手搓算術/語法模組/教材/模擬/比與比例/
+
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E6%A8%A1%E6%93%AC/%E6%AF%94%E8%88%87%E6%AF%94%E4%BE%8B/%E6%B8%AC%E8%A9%A6.jsonl
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E6%A8%A1%E6%93%AC/%E6%AF%94%E8%88%87%E6%AF%94%E4%BE%8B/%E8%A6%8F%E5%89%87.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E6%A8%A1%E6%93%AC/%E6%AF%94%E8%88%87%E6%AF%94%E4%BE%8B/%E8%A7%B8%E7%99%BC.json
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E6%A8%A1%E6%93%AC/%E6%AF%94%E8%88%87%E6%AF%94%E4%BE%8B/%E8%AA%AA%E6%98%8E.md
+
 ## solver/手搓算術/語法模組/教材/模擬/畢氏定理/
 
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E6%A8%A1%E6%93%AC/%E7%95%A2%E6%B0%8F%E5%AE%9A%E7%90%86/%E6%B8%AC%E8%A9%A6.jsonl
@@ -1266,12 +1276,27 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E6%96%B9%E7%A8%8B%E6%95%98%E8%BF%B0%E5%8F%A5/%E8%A7%B8%E7%99%BC.json
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E6%96%B9%E7%A8%8B%E6%95%98%E8%BF%B0%E5%8F%A5/%E8%AA%AA%E6%98%8E.md
 
+## solver/手搓算術/語法模組/教材/讀者/比例句/
+
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E6%AF%94%E4%BE%8B%E5%8F%A5/%E6%B8%AC%E8%A9%A6.jsonl
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E6%AF%94%E4%BE%8B%E5%8F%A5/%E8%A6%8F%E5%89%87.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E6%AF%94%E4%BE%8B%E5%8F%A5/%E8%A7%B8%E7%99%BC.json
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E6%AF%94%E4%BE%8B%E5%8F%A5/%E8%AA%AA%E6%98%8E.md
+
 ## solver/手搓算術/語法模組/教材/讀者/直角三角形句/
 
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E7%9B%B4%E8%A7%92%E4%B8%89%E8%A7%92%E5%BD%A2%E5%8F%A5/%E6%B8%AC%E8%A9%A6.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E7%9B%B4%E8%A7%92%E4%B8%89%E8%A7%92%E5%BD%A2%E5%8F%A5/%E8%A6%8F%E5%89%87.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E7%9B%B4%E8%A7%92%E4%B8%89%E8%A7%92%E5%BD%A2%E5%8F%A5/%E8%A7%B8%E7%99%BC.json
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E7%9B%B4%E8%A7%92%E4%B8%89%E8%A7%92%E5%BD%A2%E5%8F%A5/%E8%AA%AA%E6%98%8E.md
+
+## solver/手搓算術/語法模組/教材/讀者/選擇題/
+
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E9%81%B8%E6%93%87%E9%A1%8C/%E6%96%87%E6%B3%95.json
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E9%81%B8%E6%93%87%E9%A1%8C/%E6%B8%AC%E8%A9%A6.jsonl
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E9%81%B8%E6%93%87%E9%A1%8C/%E8%A6%8F%E5%89%87.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E9%81%B8%E6%93%87%E9%A1%8C/%E8%A7%B8%E7%99%BC.json
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%95%99%E6%9D%90/%E8%AE%80%E8%80%85/%E9%81%B8%E6%93%87%E9%A1%8C/%E8%AA%AA%E6%98%8E.md
 
 ## solver/手搓算術/語法模組/正版卡/
 
@@ -1680,6 +1705,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%8B%B1%E6%96%87%E9%9A%8E%E6%A2%AF/%E6%A6%82%E5%BF%B5%E8%A1%A8_%E5%88%86/%E9%97%9C%E4%BF%82%E5%BA%AB.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%8B%B1%E6%96%87%E9%9A%8E%E6%A2%AF/%E6%A6%82%E5%BF%B5%E8%A1%A8_%E5%88%86/%E9%9B%86%E5%90%88%E9%A1%9E%E5%9E%8B.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%8B%B1%E6%96%87%E9%9A%8E%E6%A2%AF/%E6%A6%82%E5%BF%B5%E8%A1%A8_%E5%88%86/%E9%A1%8C%E6%96%87%E6%AD%A3%E8%A6%8F.json
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E8%8B%B1%E6%96%87%E9%9A%8E%E6%A2%AF/%E6%A6%82%E5%BF%B5%E8%A1%A8_%E5%88%86/%E9%A1%8C%E6%96%87%E6%AD%A3%E8%A6%8F_%E6%93%B4%E5%85%85.json
 
 ## solver/手搓算術/語法模組/英文階梯/起草/
 
@@ -2479,7 +2505,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 
 - solver/中文/字典補充.json（8.9 MB）
 - solver/手搓算術/語法模組/積木螺旋語_規則_掃.json（2.8 MB）
-- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（12.2 MB）
+- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（12.3 MB）
 - solver/手搓算術/語法模組/概念表_分/詞網帳.jsonl（16.8 MB）
 - solver/手搓算術/語法模組/知識庫/名詞類別_WordNet.json（5.8 MB）
 - solver/手搓算術/語法模組/知識庫/詞形庫.json（1.4 MB）

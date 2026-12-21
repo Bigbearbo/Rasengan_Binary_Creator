@@ -590,6 +590,133 @@
    "misplaced": "misplaced"
   }
  },
+ "跨日時刻": {
+  "_說明": "五十一任 12-21 #538 Q37（9:20 a.m. on Tuesday … 11:50 a.m. on Friday 樹只看鐘面答 150）：題身 ≥2 鐘面時刻＋不同星期詞或隔日詞＝跨日，樹讀者不收（指揮前置._跨日時刻）",
+  "星期詞": [
+   "Monday",
+   "Tuesday",
+   "Wednesday",
+   "Thursday",
+   "Friday",
+   "Saturday",
+   "Sunday"
+  ],
+  "隔日詞": [
+   "next day",
+   "following day",
+   "next morning",
+   "following morning",
+   "next evening",
+   "next night",
+   "the day after",
+   "overnight",
+   "tomorrow",
+   "next week"
+  ]
+ },
+ "被動施事": {
+  "_說明": "五十一任 12-21 #538（GPT 0802 Q6：47 cakes are bought by customers → 樹讀者當麵包店買進答 182）：「N X be V-ed by A」→「A V-ed N X」（被動主詞＝受事，by 後＝施事；動作角色決定方向）。動詞＝過去分詞→過去式；非施事詞＝by 後是這些就不是施事（時間／方式）。",
+  "_接法": "from＝取得類（A V-ed N X from H：H 少）；of＝消耗類（A V-ed N of H's X，H 要是人名）；空＝施事就是持有者（A V-ed N X）",
+  "動詞": {
+   "bought": [
+    "bought",
+    "from"
+   ],
+   "purchased": [
+    "purchased",
+    "from"
+   ],
+   "borrowed": [
+    "borrowed",
+    "from"
+   ],
+   "taken": [
+    "took",
+    "from"
+   ],
+   "stolen": [
+    "stole",
+    "from"
+   ],
+   "picked": [
+    "picked",
+    "from"
+   ],
+   "collected": [
+    "collected",
+    "from"
+   ],
+   "adopted": [
+    "adopted",
+    "from"
+   ],
+   "rented": [
+    "rented",
+    "from"
+   ],
+   "ordered": [
+    "ordered",
+    "from"
+   ],
+   "eaten": [
+    "ate",
+    "of"
+   ],
+   "used": [
+    "used",
+    "of"
+   ],
+   "drunk": [
+    "drank",
+    "of"
+   ],
+   "sold": [
+    "sold",
+    ""
+   ],
+   "baked": [
+    "baked",
+    ""
+   ],
+   "made": [
+    "made",
+    ""
+   ],
+   "spent": [
+    "spent",
+    ""
+   ]
+  },
+  "非施事詞": [
+   "noon",
+   "midnight",
+   "morning",
+   "afternoon",
+   "evening",
+   "night",
+   "tonight",
+   "tomorrow",
+   "today",
+   "now",
+   "then",
+   "hand",
+   "mail",
+   "car",
+   "bus",
+   "train",
+   "plane",
+   "weight",
+   "half",
+   "far",
+   "mistake",
+   "accident",
+   "chance",
+   "itself",
+   "themselves",
+   "end",
+   "time"
+  ]
+ },
  "所有格主格": {
   "_說明": "四十三任 12-19（#13 Her assistant bakes 8 cakes. How many cakes does she bake?）：新施事者寫成「所有格＋名詞」，問句的主格代名詞＝那個所有格指的人（率句主詞）",
   "his": "he",

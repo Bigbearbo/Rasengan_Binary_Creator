@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import re
 import 題文正規
+import 題文正規_擴充
 import sys
 from fractions import Fraction as F
 _來源們 = ('每句出事實',)
@@ -403,8 +404,11 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 只換改到的句(q, 題文正規.關係子句拆)
     q = 只換改到的句(q, 並列集合.各自代稱)
     q = 只換改到的句(q, 題文正規.各自分數)
+    q = 只換改到的句(q, 題文正規.各自比較展開)
+    q = 只換改到的句(q, 題文正規.被動施事)
     q = 只換改到的句(q, 題文正規.被動未知得失)
     q = 只換改到的句(q, 題文正規.省略與倍數還原)
+    q = 題文正規_擴充.套用全部(q, 只換改到的句)
     q = 題文正規.單位統一(q)
     if not 事實表改寫:
         return q
@@ -507,6 +511,19 @@ def 答者(r: dict) -> str:
     return '事實表'
 
 def 事實表答(q: str) -> dict:
+    import 教材
+    e = 教材.找('選擇題')
+    if e and 教材.上線('選擇題'):
+        拆 = 教材.函式(e, '拆函式')(q)
+        if 拆:
+            return 教材.函式(e, '答函式')(q, 拆, _事實表答一)
+        r = _事實表答一(q)
+        if isinstance(r, dict):
+            r['答型'] = 教材.函式(e, '答型函式')(q, r)
+        return r
+    return _事實表答一(q)
+
+def _事實表答一(q: str) -> dict:
     r = _事實表答入(q)
     if isinstance(r, dict):
         r['答者'] = 答者(r)
@@ -529,7 +546,7 @@ def _事實表答入(q: str) -> dict:
     因 = _缺量並列(q)
     if 因:
         return _不及物沒消費(q, 雙答排序(q, _缺量答(題面正規化(q), 因, 題面正規化(q, 事實表改寫=False))))
-    return _時刻出口(_不及物沒消費(q, 雙答排序(q, _事實表答回退(q))))
+    return 題文正規_擴充.後置止血守門(q, _時刻出口(_不及物沒消費(q, 雙答排序(q, _事實表答回退(q)))))
 
 def _合作完工守門(q: str) -> dict | None:
     import 每句出事實
@@ -681,6 +698,33 @@ def _混類事件(q: str) -> str | None:
             return f'【規則守門】事件只寫 {頭}（沒說是哪一類），問 {修} {頭} 算不出：{s[:60]}'
     return None
 
+def _整箱移出(q: str) -> str | None:
+    句們 = 題文正規.切句(q)
+    if len(句們) < 3:
+        return None
+    身, 問 = (' '.join(句們[:-1]), 句們[-1].lower())
+    層 = re.findall('(?i)\\beach ([a-z]+?)e?s? (?:contains?|has|holds?|is filled with) \\d+ ([a-z]+?)e?s?\\b', 身) + re.findall('(?i)\\b([a-z]+?)e?s?,? each (?:containing|holding|with) \\d+ ([a-z]+?)e?s?\\b', 身) + [(a, b) for a, b, _ in re.findall('(?i)\\b([a-z]+?)e?s?,? each (?:containing|holding|with) \\d+ ([a-z]+?)e?s? of \\d+ ([a-z]+)', 身)] + [(b, c) for _, b, c in re.findall('(?i)\\b([a-z]+?)e?s?,? each (?:containing|holding|with) \\d+ ([a-z]+?)e?s? of \\d+ ([a-z]+?)e?s?\\b', 身)]
+    外們 = {a.lower() for a, b in 層} - {b.lower() for a, b in 層}
+    內們 = {b.lower() for a, b in 層} & {a.lower() for a, b in 層}
+    if not 外們 or not 內們:
+        return None
+    for 外 in 外們:
+        if re.search(f'(?i)\\b(?:sends?|sent|sells?|sold|gives?|gave|ships?|shipped|removes?|removed|donates?|donated|loses?|lost)\\b(?: away| out)? (?:\\d+|all|half) (?:of (?:the|these|its|his|her|their) )?(?:more |unopened |full |sealed |identical )*{外}', 身):
+            return f'整個 {外} 移出，兩層裝的底沒接到 {外} 帳'
+    return None
+
+def _跨日時刻(q: str) -> str | None:
+    d = 題文正規.載().get('跨日時刻') or {}
+    句們 = 題文正規.切句(q)
+    身 = ' '.join(句們[:-1]) if len(句們) > 1 else q
+    if len(re.findall('\\b\\d{1,2}:\\d{2}\\b|\\b\\d{1,2}\\s*(?:a\\.?m\\.?|p\\.?m\\.?)', 身, re.I)) < 2:
+        return None
+    星 = {w.lower() for w in re.findall('[A-Za-z]+', 身) if w.lower() in {x.lower() for x in d.get('星期詞') or []}}
+    if len(星) >= 2:
+        return f"時刻掛在不同天（{'／'.join(sorted(星))}）"
+    隔 = next((w for w in d.get('隔日詞') or [] if re.search(f'(?i)\\b{re.escape(w)}\\b', 身)), None)
+    return f'時刻跨日（{隔}）' if 隔 else None
+
 def _容量未知容器(q: str) -> str | None:
     import 數詞
     句們 = [s for s in 題文正規.切句(q) if s.strip()]
@@ -824,6 +868,8 @@ def _事實表答回退(q: str) -> dict:
         q_c, 略句 = 可略句.略(底)
         if not 略句:
             continue
+        if 題文正規_擴充.補集問不可略(底, 略句):
+            continue
         r3 = 回退全消費(q_c, _事實表答含樹(q_c))
         if r3.get('判') == '答':
             路 = '句法解壓＋可略句' if 底 is not q else '可略句'
@@ -841,7 +887,13 @@ def 回退全消費(q: str, r: dict) -> dict:
 def _事實表答含樹(q: str) -> dict:
     原 = q
     r = _事實表答本(q)
-    if r.get('判') == '答' or r.get('類') == '規則守門':
+    if (整 := _整箱移出(原)):
+        return {'判': '拒', '答': None, '因': f"【規則守門】{整}：{(r.get('因') or '')[:80]}", '表': r.get('表') or '', '類': '規則守門', '來源': r.get('來源')}
+    if r.get('判') == '答':
+        if (漏數 := 題文正規_擴充.容器單量漏進表(原, str(r.get('表') or ''))):
+            return {'判': '拒', '答': None, '因': f'【規則守門】容器單量句（Each … {漏數}）未進事實表，拒答以防漏算', '表': r.get('表') or '', '類': '規則守門', '來源': r.get('來源')}
+        return r
+    if r.get('類') == '規則守門':
         return r
     import 每句出事實
     if 每句出事實._分原兩讀源[1] + '=' in str(r.get('因') or ''):
@@ -853,9 +905,13 @@ def _事實表答含樹(q: str) -> dict:
     子集拒 = any((k in str(r.get('因') or '') for k in _定論拒因))
     if (容 := _容量未知容器(原)):
         return dict(r, 類='規則守門', 因=f"【規則守門】問的物裝在 {容}，每個 {容} 裝幾個沒說：{(r.get('因') or '')[:80]}")
+    if (止 := 題文正規_擴充.樹回退止血(原, r)):
+        return dict(r, 類='規則守門', 因=f"{r.get('因') or ''}｜樹讀者沒收：{止}")
     import 樹讀者
     if 樹讀者.範圍() == '0':
         return r
+    if (跨 := _跨日時刻(原)):
+        return dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：{跨}，鐘面相減不對")
     if '（有起始量）' in str(r.get('因') or ''):
         return r
     import 問句讀法 as _問讀

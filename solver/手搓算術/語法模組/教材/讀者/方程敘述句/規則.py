@@ -20,9 +20,9 @@ def _解數(tok: str | None) -> F | None:
 
 def _正規算符(op: str | None) -> str:
     s = (op or '').strip().lower()
-    if s in ('plus', 'add', 'adding', 'increased by', 'more', 'greater'):
+    if s in ('plus', 'add', 'adding', 'increased by', 'more', 'greater', 'sum'):
         return '+'
-    if s in ('minus', 'subtract', 'subtracting', 'decreased by', 'less', 'fewer'):
+    if s in ('minus', 'subtract', 'subtracting', 'decreased by', 'less', 'fewer', 'difference'):
         return '-'
     return '+'
 

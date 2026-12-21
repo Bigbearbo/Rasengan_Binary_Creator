@@ -1,0 +1,20 @@
+{"題": "Tom has 12 apples. He gives 5 apples to Ann. How many apples does Tom have now? (a) 5 (b) 7 (c) 17", "標": "(b)", "型": "正例"}
+{"題": "Tom gave 5 of his 12 apples to Ann. How many apples does Tom still have? A. 17 B. 5 C. 7 D. 12", "標": "(c)", "型": "換說法"}
+{"題": "Tom has 15 apples. He gives 6 apples to Ann. How many apples does Tom have now? (A) 9 (B) 21 (C) 6", "標": "(a)", "型": "換數字"}
+{"題": "A box holds 6 eggs. How many eggs are in 4 boxes? a) 10 b) 24 c) 2", "標": "(b)", "型": "正例"}
+{"題": "Mia bought 3 pens for 2 dollars each. How much did she spend? (a) $5 (b) $6 (c) $1", "標": "(b)", "型": "正例"}
+{"題": "Sam had 20 stickers. He lost 8 stickers. How many stickers does Sam have left? (a) 28 (b) 8 (c) 12 (d) 20", "標": "(c)", "型": "正例"}
+{"題": "Lily reads 15 pages a day. How many pages does she read in 6 days? (a) 21 pages (b) 90 pages (c) 9 pages", "標": "(b)", "型": "正例"}
+{"題": "There are 24 cookies shared equally among 4 kids. How many cookies does each kid get? (a) 6 (b) 20 (c) 28", "標": "(a)", "型": "正例"}
+{"題": "Ben has 7 marbles and Joe has 9 marbles. How many marbles do they have altogether?\n(a) 2\n(b) 63\n(c) 16", "標": "(c)", "型": "換說法"}
+{"題": "Tom has 12 apples. He gives 5 apples to Ann. How many apples does Tom have now? (a) 5 (b) 8 (c) 17", "標": "拒", "型": "缺欄必拒"}
+{"題": "She ___ to school every day. (a) go (b) goes (c) going", "標": "(b)", "型": "正例"}
+{"題": "My brothers ___ football every Saturday. (a) plays (b) play (c) playing", "標": "(b)", "型": "換說法"}
+{"題": "Yesterday Tom ___ a movie with his dad. (a) sees (b) saw (c) seen", "標": "(b)", "型": "正例"}
+{"題": "You must ___ your homework before dinner. (a) finish (b) finished (c) finishes", "標": "(a)", "型": "正例"}
+{"題": "I have already ___ my lunch. (a) eat (b) ate (c) eaten", "標": "(c)", "型": "正例"}
+{"題": "Look! The children are ___ in the park. (a) run (b) running (c) ran", "標": "(b)", "型": "正例"}
+{"題": "She is ___ honest girl. (a) a (b) an", "標": "(b)", "型": "正例"}
+{"題": "There are three ___ on the table. (a) apple (b) apples", "標": "(b)", "型": "換數字"}
+{"題": "This bag is ___ than that one. (a) heavy (b) heavier (c) heaviest", "標": "(b)", "型": "正例"}
+{"題": "She ___ to school. (a) go (b) went (c) goes", "標": "拒", "型": "缺欄必拒"}

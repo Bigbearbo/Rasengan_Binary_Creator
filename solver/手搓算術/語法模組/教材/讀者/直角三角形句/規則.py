@@ -18,6 +18,17 @@ def 讀(讀者, 句號: int, 句: str):
     if sim is None:
         return '不歸'
     問句 = (讀者.句們[-1] if getattr(讀者, '句們', None) else '') or ''
+    if 句號 == 0 and _觸.get('雙句梯子'):
+        全文 = ' '.join(getattr(讀者, '句們', None) or [])
+        ml = re.search(_觸['雙句梯子'], 全文)
+        if ml:
+            ua, uc = (_單(ml.group('ua')), _單(ml.group('uc')))
+            if ua != uc:
+                return '【規則守門】梯子與牆距單位不一致，未換算前拒答'
+            讀者._梯子已吃 = True
+            return sim(讀者, 句號, 全文, {'型': 'leg_hyp', 'a': F(ml.group('a')), 'b': None, 'c': F(ml.group('c')), '單位': ua, '數們': [F(ml.group('c')), F(ml.group('a'))], '問型_斜邊': _觸.get('問型_斜邊') or [], '問型_另一股': _觸.get('問型_另一股') or []})
+    if getattr(讀者, '_梯子已吃', False) and 句號 == 1:
+        return None
     for 規 in _觸.get('句型') or []:
         m = re.match(規['regex'], 句.strip())
         if not m:

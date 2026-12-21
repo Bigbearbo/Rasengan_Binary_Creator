@@ -977,6 +977,9 @@ class _讀者:
         lw = w.lower()
         if lw in ('they', 'them') and len(self.具名人們()) >= 2:
             return None
+        前受 = getattr(self, '末受代', None)
+        if 受 and 前受 and (前受[0] == lw) and (前受[1] != 排) and (前受[1] in self.具名人們()):
+            return 前受[1]
         if 受 and 排 is not None and (self.末名 == 排):
             c = self.次名
         else:
@@ -984,7 +987,9 @@ class _讀者:
         性 = {'he': 'm', 'him': 'm', 'she': 'f', 'her': 'f'}.get(lw)
         if 性 and c and (_人性別(c) not in (性, None)):
             候 = [p for p in self.具名人們() if p != c and (not (受 and p == 排)) and (_人性別(p) in (性, None))]
-            return 候[0] if len(候) == 1 else None
+            c = 候[0] if len(候) == 1 else None
+        if 受 and c:
+            self.末受代 = (lw, c)
         return c
 
     def 主(self, w: str, 受: bool=False, 排: str | None=None) -> str | None:
@@ -2161,6 +2166,15 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
         r = _全部給(讀, 句, s, [])
         if r is not False:
             return r
+        m_uk = re.match('^(?:(?:Later|Then|Afterwards|Next|After),?\\s+)?(?P<施>[A-Z][a-z]+)\\s+(?:gives?|gave|hands?|handed|passes?|passed|transfers?|transferred)\\s+some(?:\\s+of\\s+(?:his|her|their))?\\s+(?P<物>[a-z]+)\\s+to\\s+(?P<受>[A-Z][a-z]+)\\s*[.!,]?$', s.strip())
+        if m_uk and m_uk['施'] != m_uk['受']:
+            甲, 乙 = (讀.主(m_uk['施']), 讀.主(m_uk['受'], 受=True))
+            物根 = _幹(m_uk['物'])
+            u = 讀.簿.新量名('u')
+            讀.簿.量名[u] = None
+            讀.簿.量角色[u] = {'句': 句, '文': s, '角色': '未知內部移轉量', '由': []}
+            讀.移轉(句, (None, None, u, f"some {m_uk['物']}"), 甲, 乙, 物根, '給出')
+            return None
         if (any((_方向().get(w.lower()) for w in re.findall('[A-Za-z]+', s))) or _被動事件.search(s)) and (not 讀.問年):
             return '【漏讀】有得失事件但沒有數（未知量不猜）'
         return None

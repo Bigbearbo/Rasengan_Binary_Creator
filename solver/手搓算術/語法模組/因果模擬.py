@@ -566,15 +566,7 @@ def _值樹(n, 知):
         return a / b
     raise 拒(f'不認得的運算 {k}')
 
-def _有理平方根(x):
-    x = F(x)
-    if x < 0:
-        return None
-    import math
-    p, q = (math.isqrt(x.numerator), math.isqrt(x.denominator))
-    return F(p, q) if p * p == x.numerator and q * q == x.denominator else None
-
-def _解(方程們, 知=None, 二次=True):
+def _解(方程們, 知=None):
     知 = dict(知 or {})
     while True:
         線 = []
@@ -591,48 +583,6 @@ def _解(方程們, 知=None, 二次=True):
             if r['狀態'] == '唯一':
                 知[v] = r['式'][None]
                 新 = True
-        if not 新 and 二次 and (os.environ.get('因果模擬_二次反解', '1') not in ('0', 'false', 'False')):
-            for e in 方程們:
-                try:
-                    _lin(e.樹, 知)
-                    continue
-                except 非線性:
-                    pass
-                未們 = sorted(set(_變們(e.樹)) - set(知))
-                得 = None
-                for v in 未們:
-                    點 = []
-                    for t in (0, 1, 2, 3):
-                        r = _解([x for x in 方程們 if x is not e], dict(知, **{v: F(t)}), 二次=False)
-                        if r is None:
-                            break
-                        try:
-                            點.append(_值樹(e.樹, r[0]))
-                        except (非線性, ZeroDivisionError, KeyError, 拒):
-                            break
-                    if len(點) == 4:
-                        得 = (v, 點)
-                        break
-                if 得 is None:
-                    continue
-                v, (y0, y1, y2, y3) = 得
-                c = y0
-                a = (y2 - 2 * y1 + y0) / 2
-                b = y1 - y0 - a
-                if a == 0 or a * 9 + b * 3 + c != y3:
-                    continue
-                判 = b * b - 4 * a * c
-                if 判 < 0:
-                    continue
-                根 = _有理平方根(判)
-                if 根 is None:
-                    continue
-                正們 = sorted({x for x in ((-b + 根) / (2 * a), (-b - 根) / (2 * a)) if x > 0})
-                if len(正們) != 1:
-                    continue
-                知[v] = 正們[0]
-                新 = True
-                break
         if not 新:
             return (知, 線)
 
@@ -855,16 +805,36 @@ def _問一(表, 問, 方程們, 變資訊, 移轉值們, 檢查們, 起始候�
         if r is None:
             return (None, '方程矛盾')
         知, 線 = r
+
+        def 通用(舊值, 舊因):
+            if 不等 or (舊值 is None and 預設):
+                return None
+            import 通用求解
+            return 通用求解.核對([e.樹 for e in 方程們 + 加 if e.種 == '方程'], 樹, 舊值, 舊因)
+
+        def 舊不答(因0):
+            k = 通用(None, 因0)
+            if k and k['判'] == '新答':
+                知2 = dict(知, **k['知'])
+                因2 = _守(知2, 變資訊, 移轉值們, 檢查們, 表, 目標變)
+                if 因2:
+                    return (None, f'{因2}（通用求解）')
+                return ((k['值'], 知2, 預設), None)
+            return (None, 因0)
         try:
             f = _lin(樹, 知)
         except 非線性:
-            return (None, '所求是兩個未知相乘（非線性），解不出')
+            return 舊不答('所求是兩個未知相乘（非線性），解不出')
         rr = 帳.化簡所求(線, f)
         剩 = {k: x for k, x in rr['式'].items() if k is not None and x}
         if 不等 and set(剩) != {n名}:
             return (None, f'不等式除了 {n名} 還缺：{sorted(set(剩) - {n名})}')
         if not 不等 and rr['狀態'] != '唯一':
-            return (None, '未定：還缺 ' + '、'.join(sorted(剩)))
+            return 舊不答('未定：還缺 ' + '、'.join(sorted(剩)))
+        if not 不等:
+            k = 通用(rr['式'][None], None)
+            if k and k['判'] == '拒':
+                return (None, k['因'])
         因 = _守(知, 變資訊, 移轉值們, 檢查們, 表, 目標變)
         if 因:
             return (None, 因)

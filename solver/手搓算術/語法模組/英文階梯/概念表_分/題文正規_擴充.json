@@ -1,0 +1,596 @@
+{
+ "_說明": "12-21 Neon 純正規化與回退止血擴充字表（獨立檔，避免與主線 題文正規.json 檔尾衝突）",
+ "倒裝時序": {
+  "_說明": "L6-04 否定副詞倒裝（Only after V1-ing … did S V2 …）：純換語序、不算數，過去式查 語形表.json，ing原形 僅列構詞覆寫",
+  "前導詞": [
+   "Only after"
+  ],
+  "ing原形": {
+   "giving": "give",
+   "receiving": "receive",
+   "having": "have",
+   "making": "make",
+   "taking": "take",
+   "losing": "lose",
+   "sharing": "share",
+   "baking": "bake",
+   "donating": "donate",
+   "saving": "save",
+   "getting": "get",
+   "putting": "put",
+   "cutting": "cut",
+   "setting": "set",
+   "winning": "win",
+   "running": "run",
+   "buying": "buy",
+   "selling": "sell",
+   "eating": "eat",
+   "spending": "spend",
+   "finding": "find",
+   "collecting": "collect",
+   "picking": "pick",
+   "borrowing": "borrow",
+   "lending": "lend",
+   "sending": "send",
+   "bringing": "bring",
+   "leaving": "leave",
+   "keeping": "keep",
+   "paying": "pay",
+   "earning": "earn",
+   "adding": "add",
+   "removing": "remove",
+   "dropping": "drop",
+   "returning": "return",
+   "throwing": "throw"
+  }
+ },
+ "倍數加減尾句": {
+  "_說明": "Codex #505 ext1208-53-v3（A has twice as many X as B, plus 4 more → A has 4 more than twice as many X as B）：純換語序、不算數",
+  "動詞": [
+   "has",
+   "had",
+   "have",
+   "bought",
+   "collected",
+   "made",
+   "read",
+   "ate",
+   "picked",
+   "sold",
+   "baked",
+   "earned",
+   "saved",
+   "spent",
+   "found",
+   "received",
+   "got",
+   "owns",
+   "owned",
+   "planted",
+   "wrote",
+   "drew"
+  ],
+  "倍詞": [
+   "twice",
+   "thrice",
+   "triple",
+   "double",
+   "half"
+  ],
+  "加詞": [
+   "plus",
+   "and"
+  ],
+  "減詞": [
+   "minus",
+   "less"
+  ]
+ },
+ "人數列舉展開": {
+  "_說明": "Codex #505 gpt1207-55（4 children collected 12, 18, 16, and 14 shells → The first child collected 12 shells. …）：僅在數列長度與人數相等時展開，不算數",
+  "人數詞對": {
+   "children": "child",
+   "kids": "kid",
+   "students": "student",
+   "friends": "friend",
+   "boys": "boy",
+   "girls": "girl",
+   "people": "person",
+   "workers": "worker",
+   "players": "player",
+   "bakers": "baker",
+   "farmers": "farmer",
+   "sisters": "sister",
+   "brothers": "brother",
+   "classmates": "classmate",
+   "members": "member",
+   "volunteers": "volunteer",
+   "runners": "runner",
+   "boxes": "box",
+   "bags": "bag",
+   "baskets": "basket",
+   "shelves": "shelf",
+   "jars": "jar",
+   "tables": "table",
+   "teams": "team",
+   "classes": "class"
+  },
+  "序數詞": [
+   "first",
+   "second",
+   "third",
+   "fourth",
+   "fifth",
+   "sixth"
+  ],
+  "動詞": [
+   "collected",
+   "collect",
+   "picked",
+   "pick",
+   "found",
+   "find",
+   "bought",
+   "buy",
+   "sold",
+   "sell",
+   "made",
+   "make",
+   "baked",
+   "bake",
+   "ate",
+   "eat",
+   "read",
+   "saved",
+   "save",
+   "earned",
+   "earn",
+   "spent",
+   "spend",
+   "received",
+   "receive",
+   "got",
+   "get",
+   "have",
+   "had",
+   "hold",
+   "held",
+   "contain",
+   "contained",
+   "planted",
+   "plant",
+   "caught",
+   "catch",
+   "scored",
+   "score",
+   "won",
+   "win",
+   "brought",
+   "bring",
+   "carried",
+   "carry",
+   "donated",
+   "donate",
+   "painted",
+   "paint",
+   "drew",
+   "draw",
+   "wrote",
+   "write",
+   "gathered",
+   "gather"
+  ]
+ },
+ "單件屬性轉每件": {
+  "_說明": "使用者GPT_1221_0210 #7/#31/#62/#90/#117（There are 9 spiders. A spider has 8 legs. → Each spider has 8 legs.）：純語面正規、不算數，不動 One of the ...",
+  "動詞": [
+   "has",
+   "have",
+   "holds",
+   "hold",
+   "contains",
+   "contain",
+   "carries",
+   "carry"
+  ],
+  "總計詞": [
+   "in total",
+   "altogether",
+   "in all"
+  ]
+ },
+ "長寬差正規": {
+  "_說明": "使用者GPT_1221_0210 #137（Its length is 7 meters more than its width. → The length is 7 meters longer than the width.）：純換字面、不算數",
+  "單位": [
+   "meters",
+   "meter",
+   "centimeters",
+   "centimeter",
+   "kilometers",
+   "kilometer",
+   "feet",
+   "foot",
+   "inches",
+   "inch",
+   "yards",
+   "yard",
+   "miles",
+   "mile",
+   "m",
+   "cm",
+   "km",
+   "ft",
+   "in"
+  ]
+ },
+ "跨日時刻守門": {
+  "_說明": "使用者GPT_1221_0210 #85/#93/#95 錯答止血（跨星期／跨日期時刻題不可交單日樹讀者硬算同日差）",
+  "星期": [
+   "monday",
+   "tuesday",
+   "wednesday",
+   "thursday",
+   "friday",
+   "saturday",
+   "sunday"
+  ],
+  "月份": [
+   "january",
+   "february",
+   "march",
+   "april",
+   "may",
+   "june",
+   "july",
+   "august",
+   "september",
+   "october",
+   "november",
+   "december"
+  ],
+  "跨日詞": [
+   "next day",
+   "following day",
+   "days later",
+   "day later"
+  ]
+ },
+ "載具進出句": {
+  "_說明": "使用者GPT_1221_0210 #13/#34/#64/#96（載具與乘客視角轉換成載具持有/得失句）：純視角改寫、不算數",
+  "載具": [
+   "bus",
+   "train",
+   "subway",
+   "plane",
+   "airplane",
+   "boat",
+   "ferry",
+   "van",
+   "tram",
+   "coach",
+   "ship"
+  ],
+  "客詞": [
+   "passengers",
+   "people",
+   "riders",
+   "students",
+   "tourists",
+   "travelers",
+   "guests",
+   "commuters"
+  ],
+  "持有動": [
+   "carries",
+   "carry",
+   "carried",
+   "holds",
+   "hold",
+   "held"
+  ],
+  "下車動": [
+   "get off",
+   "got off",
+   "leave",
+   "left",
+   "exit",
+   "exited",
+   "step off",
+   "stepped off",
+   "alight from"
+  ],
+  "上車動": [
+   "get on",
+   "got on",
+   "board",
+   "boarded",
+   "enter",
+   "entered",
+   "step on",
+   "stepped on",
+   "climb on"
+  ],
+  "佔用動": [
+   "occupy",
+   "occupies",
+   "occupied",
+   "fill",
+   "fills",
+   "filled"
+  ],
+  "容詞": [
+   "seats",
+   "spots",
+   "places"
+  ]
+ },
+ "時段頻率尾句": {
+  "_說明": "使用者GPT_1221_0210 #16/#35/#36/#97（in 7 days 移至句身 for 7 days；Each session lasts 25 minutes → Each session has 25 minutes）：純語序改寫、不算數",
+  "時段單位": [
+   "day",
+   "days",
+   "week",
+   "weeks",
+   "month",
+   "months",
+   "year",
+   "years",
+   "hour",
+   "hours",
+   "minute",
+   "minutes",
+   "second",
+   "seconds",
+   "session",
+   "sessions"
+  ],
+  "持續動": [
+   "lasts",
+   "last",
+   "lasted",
+   "takes",
+   "take",
+   "took"
+  ]
+ },
+ "群組子集二元問": {
+  "_說明": "使用者GPT_1221_0210 #104（A class has 24 girls and 16 boys. How many more girls than boys are in the class?）：純拆句改寫、不算數",
+  "群組名詞": [
+   "class",
+   "school",
+   "club",
+   "team",
+   "group",
+   "room",
+   "family",
+   "park",
+   "bus",
+   "zoo",
+   "farm",
+   "basket",
+   "box",
+   "bag",
+   "jar",
+   "shelf",
+   "garden",
+   "shop",
+   "store",
+   "library",
+   "hall"
+  ]
+ },
+ "回退止血守門": {
+  "_說明": "12-21 Neon（使用者GPT_1221_0223 11 錯止血；字表放 JSON 不寫死程式）：擋住樹讀者接手誤答、反向折扣加稅正向套算、可略句誤略補集句、問修飾子集卻答含率總數。",
+  "容器動詞": [
+   "contains",
+   "contain",
+   "holds",
+   "hold"
+  ],
+  "原價問詞": [
+   "original price",
+   "initial price",
+   "price before",
+   "regular price"
+  ],
+  "後價詞": [
+   "after a",
+   "after the",
+   "final price",
+   "reduced price",
+   "sale price"
+  ],
+  "補集問詞": [
+   "are not",
+   "is not",
+   "were not",
+   "other ",
+   "not "
+  ],
+  "修飾前置詞": [
+   "also",
+   "extra",
+   "additional",
+   "spare",
+   "broken",
+   "damaged",
+   "leftover",
+   "remaining",
+   "used"
+  ],
+  "忽略詞": [
+   "many",
+   "much",
+   "total",
+   "all",
+   "the",
+   "these",
+   "those",
+   "left",
+   "more",
+   "fewer",
+   "less"
+  ],
+  "總和詞": [
+   "in total",
+   "altogether",
+   "combined",
+   "total amount",
+   "total number"
+  ]
+ },
+ "回送同量正規": {
+  "_說明": "12-21 Neon（使用者GPT_1221_0223 #14/#15）：gives the same 20 apples back to Emma → gives 20 apples to Emma（純字面改寫、不算數）。",
+  "動詞": [
+   "gives",
+   "give",
+   "gave",
+   "returns",
+   "return",
+   "returned",
+   "sends",
+   "send",
+   "sent",
+   "hands",
+   "hand",
+   "handed"
+  ]
+ },
+ "二元補集正規": {
+  "_說明": "12-21 Neon（#16/#17，0223 #20/#48/#75/#76、0237 #5/#6/#7）：純字面句式對齊既有 每句出事實（逐句①）二元補集寫法，不算數、不捏造初量",
+  "代稱": [
+   "these",
+   "them"
+  ],
+  "他類名": "other"
+ },
+ "總量附箱去除": {
+  "_說明": "12-21 Neon（#16，0223 #70）：總量已明給時移除未被問及的附帶包裝數詞片語（in N boxes），問句提容器或每箱時不動",
+  "動詞": [
+   "receives",
+   "received",
+   "buys",
+   "bought",
+   "gets",
+   "got",
+   "sells",
+   "sold",
+   "ships",
+   "shipped",
+   "sends",
+   "sent",
+   "packs",
+   "packed",
+   "has",
+   "had"
+  ],
+  "容器": [
+   "box",
+   "boxes",
+   "bag",
+   "bags",
+   "crate",
+   "crates",
+   "carton",
+   "cartons",
+   "pack",
+   "packs",
+   "package",
+   "packages",
+   "basket",
+   "baskets",
+   "tray",
+   "trays",
+   "jar",
+   "jars",
+   "bin",
+   "bins"
+  ],
+  "問句保留詞": [
+   "each",
+   "per",
+   "every",
+   "average"
+  ]
+ },
+ "並列存在問單項正規": {
+  "_說明": "12-21 Neon（#16，0237 #13）：There are N1 X attached to Y and N2 Z. How many Z are there? 純視角轉換，不算數",
+  "連接修飾": [
+   "attached to",
+   "mounted on",
+   "installed on",
+   "fixed to"
+  ]
+ },
+ "均分總分正規": {
+  "_說明": "12-21 Neon（#17，0210 #44/#70/#99）：總分與場數分句或總分單句，純字面改寫對齊既有平均分句式（The total score of K tests is T points.），不算數、不捏造初量",
+  "考試名詞": [
+   "tests",
+   "exams",
+   "quizzes",
+   "games",
+   "matches",
+   "rounds"
+  ],
+  "參加動詞": [
+   "takes",
+   "took",
+   "has",
+   "had",
+   "completes",
+   "completed",
+   "plays",
+   "played"
+  ],
+  "得分動詞": [
+   "scores",
+   "scored",
+   "gets",
+   "got",
+   "earns",
+   "earned"
+  ],
+  "所有格": [
+   "his",
+   "her",
+   "their"
+  ]
+ },
+ "附含子集轉移正規": {
+  "_說明": "12-21 Neon（#17，0237 #10）：A shop has 160 apples, including 60 apples in boxes. It sends the 60 boxed apples to another shop. How many apples does the first shop have left? 確認兩處數量字串一致且只問首店剩餘後，純改寫為首店移出，不算數",
+  "移出動詞": [
+   "sends",
+   "sent",
+   "ships",
+   "shipped",
+   "gives",
+   "gave",
+   "sells",
+   "sold",
+   "moves",
+   "moved",
+   "transfers",
+   "transferred"
+  ],
+  "容器形容詞": [
+   "boxed",
+   "bagged",
+   "packed",
+   "crated",
+   "canned",
+   "bottled",
+   "jarred",
+   "wrapped"
+  ],
+  "容器複數": [
+   "boxes",
+   "bags",
+   "packs",
+   "packages",
+   "crates",
+   "cans",
+   "bottles",
+   "jars"
+  ]
+ }
+}

@@ -233,7 +233,81 @@ def 事件正規(q: str) -> str:
         return q
     改 = _未遂(句們)
     改 = _先發生(句們) or 改
-    return ' '.join(句們) if 改 else q
+    改 = _並列分詞合一(句們) or 改
+    if 改:
+        q = ' '.join(句們)
+    from fractions import Fraction
+
+    def _數串(v):
+        return str(int(v)) if v.denominator == 1 else str(float(v))
+
+    def _換rest(m):
+        tot = Fraction(m['n'])
+        part = Fraction(m['m'])
+        if tot <= part:
+            return m.group(0)
+        rem = _數串(tot - part)
+        return f"{m['A']} {m['h']} {m['n']} {m['x']}. {m['A']} {m['v']} {m['m']} {m['x']} to {m['B']}. {m['A']} {m['v']} {rem} {m['x']} to {m['C']}."
+    q = re.sub('(?:(?<=^)|(?<=[.!?] ))(?P<A>[A-Z][a-z]+) (?P<h>had|has|started with|originally had) (?P<n>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?)\\. (?:(?P=A)|He|She) (?P<v>gave|handed|sent|lent|passed|brought|sold) (?P<m>\\d+(?:\\.\\d+)?) (?P=x) to (?P<B>[A-Z][a-z]+) and the rest to (?P<C>[A-Z][a-z]+)\\.', _換rest, q)
+    q = re.sub('(?:(?<=^)|(?<=[.!?] ))(?P<A>[A-Z][a-z]+) (?P<v>gave|handed|sent|lent|passed|brought|sold) (?P<m>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?) to (?P<B>[A-Z][a-z]+) and (?P<v2>gave|handed|sent|lent|passed|brought|sold) (?P<k>\\d+(?:\\.\\d+)?) (?P=x) to (?P<C>[A-Z][a-z]+)\\.', '\\g<A> \\g<v> \\g<m> \\g<x> to \\g<B>. \\g<A> \\g<v2> \\g<k> \\g<x> to \\g<C>.', q)
+    m_rec = re.search('(?P<q>How many (?P<x>[a-z]+(?: [a-z]+)?) did (?P<C>[A-Z][a-z]+) (?:receive|get)\\?)$', q)
+    if m_rec:
+        C = m_rec['C']
+        x = m_rec['x']
+        body = q[:m_rec.start()].strip()
+        if re.search(f'\\bto {re.escape(C)}\\b', body) and (not re.search(f'\\b{re.escape(C)} (?:had|has|started with|originally had) \\d+', body)):
+            q = f'{C} had 0 {x}. {body} How many {x} does {C} have?'
+
+    def _換條件折(m):
+        tot = Fraction(m['q']) * Fraction(m['p'])
+        thr = Fraction(m['t'])
+        op = m['op'].lower()
+        ok = tot > thr if op in ('exceeds', 'is over', 'is more than') else tot >= thr
+        if ok:
+            return f"The price of the {m['x']} is ${_數串(tot)}. {m['S']} has a ${m['d']} off coupon."
+        return f"{m['S']} {m['v']} {m['q']} {m['x']} at ${m['p']} each."
+    q = re.sub('(?:(?<=^)|(?<=[.!?] ))A (?:store|shop|market|bakery|cafe|bookstore|vendor) (?:gives|offers) a \\$(?P<d>\\d+(?:\\.\\d+)?) discount if the (?:total|order|purchase|bill) (?P<op>is at least|exceeds|is over|is more than|is) \\$(?P<t>\\d+(?:\\.\\d+)?)\\. (?P<S>[A-Z][a-z]+) (?P<v>buys|bought|orders|ordered|gets|got) (?P<q>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?) (?:at|for) \\$(?P<p>\\d+(?:\\.\\d+)?) each\\.', _換條件折, q)
+
+    def _換定額折(m):
+        tot = Fraction(m['q']) * Fraction(m['p'])
+        return f"The price of the {m['x']} is ${_數串(tot)}. {m['S']} has a ${m['d']} off coupon."
+    q = re.sub('(?:(?<=^)|(?<=[.!?] ))(?P<S>[A-Z][a-z]+) (?P<v>buys|bought|orders|ordered) (?P<q>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?) (?:at|for) \\$(?P<p>\\d+(?:\\.\\d+)?) each and (?:gets|got|receives|received) a \\$(?P<d>\\d+(?:\\.\\d+)?) discount\\.', _換定額折, q)
+
+    def _換運費(m):
+        tot = Fraction(m['q']) * Fraction(m['p'])
+        thr = Fraction(m['t'])
+        op = m['op'].lower()
+        free = tot >= thr if op == 'is at least' else tot > thr
+        if free:
+            return f"{m['S']} {m['v']} {m['q']} {m['x']} at ${m['p']} each."
+        return f"{m['S']} buys {m['q']} {m['x']} at ${m['p']} each and a ${m['f']} shipping fee."
+    q = re.sub('(?:(?<=^)|(?<=[.!?] ))Shipping costs \\$(?P<f>\\d+(?:\\.\\d+)?) unless the (?:order|total|purchase|bill) (?P<op>exceeds|is over|is more than|is at least) \\$(?P<t>\\d+(?:\\.\\d+)?)\\. (?P<S>[A-Z][a-z]+) (?P<v>orders|ordered|buys|bought) (?P<q>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?) (?:at|for) \\$(?P<p>\\d+(?:\\.\\d+)?) each\\.', _換運費, q)
+
+    def _換假設等(m):
+        diff = _數串(Fraction(m['k']) * 2)
+        A, B, x = (m['A'], m['B'], m['x'])
+        a_known = bool(re.search(f'\\b{re.escape(A)} (?:has|had|owns|owned) \\d+', q))
+        if a_known:
+            return f'{B} has {diff} fewer {x} than {A}.'
+        return f'{A} has {diff} more {x} than {B}.'
+    q = re.sub('(?:(?<=^)|(?<=[.!?] ))If (?P<A>[A-Z][a-z]+) (?:gave|gives|handed|hands|sent|sends|lent|lends|passed|passes) (?P<k>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?) to (?P<B>[A-Z][a-z]+), they would have the same number of (?P=x)\\.', _換假設等, q)
+    _ing過 = {'receiving': 'received', 'giving': 'gave', 'buying': 'bought', 'selling': 'sold', 'losing': 'lost', 'finding': 'found', 'getting': 'got', 'spending': 'spent', 'eating': 'ate', 'taking': 'took', 'winning': 'won', 'paying': 'paid', 'lending': 'lent', 'sending': 'sent', 'handing': 'handed', 'picking': 'picked', 'collecting': 'collected', 'baking': 'baked', 'making': 'made', 'earning': 'earned', 'adding': 'added', 'removing': 'removed', 'donating': 'donated', 'sharing': 'shared'}
+    _原過 = {'receive': 'received', 'give': 'gave', 'buy': 'bought', 'sell': 'sold', 'lose': 'lost', 'find': 'found', 'get': 'got', 'spend': 'spent', 'eat': 'ate', 'take': 'took', 'win': 'won', 'pay': 'paid', 'lend': 'lent', 'send': 'sent', 'hand': 'handed', 'pick': 'picked', 'collect': 'collected', 'bake': 'baked', 'make': 'made', 'earn': 'earned', 'add': 'added', 'remove': 'removed', 'donate': 'donated', 'share': 'shared'}
+
+    def _換倒裝(m):
+        v1 = _ing過.get(m['v1'].lower(), m['v1'][:-3] + 'ed')
+        v2 = _原過.get(m['v2'].lower(), m['v2'] + ('d' if m['v2'].endswith('e') else 'ed'))
+        return f"First, {m['S']} {v1} {m['r1']}. Then {m['S']} {v2} {m['r2']}{m['p']}"
+    q = re.sub('(?:(?<=^)|(?<=[.!?] ))Only after (?P<v1>[a-z]+ing) (?P<r1>[^.?!]+?) did (?P<S>[A-Z][a-z]+) (?P<v2>[a-z]+) (?P<r2>[^.?!]+?)(?P<p>[.!])', _換倒裝, q)
+    return q
+
+def _並列分詞合一(句們: list) -> bool:
+    改 = False
+    for i, s in enumerate(句們):
+        新 = re.sub('(?i)\\b(\\d+(?:\\.\\d+)?(?: [a-z]+)? (?:are|were|is|was|got|get) )([a-z]+(?:ed|en)) and ([a-z]+(?:ed|en))\\b(?!\\s*,?\\s*\\d)', '\\1\\3', s)
+        if 新 != s:
+            句們[i], 改 = (新, True)
+    return 改
 
 def 否定部分(q: str) -> str:
     表 = 載()
@@ -439,6 +513,69 @@ def 被動未知得失(q: str) -> str:
         句們[i] = f"{m['前'] or ''}{S} {表[m['v'].lower()]} some {x}{m['r']}"
         句們[i] = 句們[i][0].upper() + 句們[i][1:]
         改 = True
+    return ' '.join(句們) if 改 else q
+
+def 各自比較展開(q: str) -> str:
+    句們 = 切句(q)
+    改 = False
+    for i, s in enumerate(句們[:-1]):
+        m = re.match('^(?P<前>(?:[A-Z][a-z]+, )?)(?P<a>[A-Z][a-z]+) and (?P<b>[A-Z][a-z]+) each (?P<v>have|had) (?P<r>.+\\b(?:as many|as much|times|more|fewer|less)\\b.+\\b(?:than|as) [A-Z][a-z]+\\b.*)\\.$', s)
+        if not m or m['a'] == m['b']:
+            continue
+        v = 'has' if m['v'] == 'have' else 'had'
+        句們[i] = f"{m['前']}{m['a']} {v} {m['r']}. {m['b']} {v} {m['r']}."
+        改 = True
+    return ' '.join(句們) if 改 else q
+
+def 被動施事(q: str) -> str:
+    d = 載().get('被動施事') or {}
+    表, 非施 = (d.get('動詞') or {}, {w.lower() for w in d.get('非施事詞') or []})
+    if not 表 or not re.search('(?i)\\b(?:is|are|was|were) [a-z]+ by\\b', q):
+        return q
+    句們 = 切句(q)
+    import 數詞
+    詞值 = 數詞.整數詞()
+    子 = re.compile(f'^(?P<n>\\d+(?:\\.\\d+)?|[Ss]ome|[Aa]ll|(?i:{_式(詞值)})) (?P<more>(?:more|additional|extra) )?(?P<x>[a-z]+) (?:is|are|was|were) (?P<v>{_式(表)}) by (?P<a>(?:(?:the|a|an|his|her|their|its|some|many|several) )?[a-z]+|[A-Z][a-z]+)(?P<r>(?:[ ,][^.]*)?)$')
+
+    def 持有者(x, 前句們):
+        找 = []
+        for p in 前句們:
+            for m in re.finditer(f'(?:^|\\band |, )(?:(?P<冠>[Aa]n?|[Tt]he) (?P<w>[a-z]+)|(?P<名>[A-Z][a-z]+)) (?:has|had|have|owns|owned|keeps|kept|stocks|stocked) (?:\\d[\\d,.]*|exactly \\d+) {re.escape(x)}\\b', p):
+                h = (m['名'], True) if m['名'] else (f"the {m['w']}", False)
+                if h not in 找:
+                    找.append(h)
+        return 找[0] if len(找) == 1 else None
+    改 = False
+    for i, s in enumerate(句們[:-1]):
+        mp = re.match('^(?P<前>(?:(?![^,]* (?:is|are|was|were) )[A-Z][^,]*,\\s+)?)(?P<身>.*)\\.$', s)
+        if not mp:
+            continue
+        段們 = re.split(f'\\s+and\\s+(?=\\d|(?i:{_式(詞值)})\\b)', mp['身'])
+        新段, 換 = ([], False)
+        for j, 段 in enumerate(段們):
+            m = 子.match(段)
+            if not m or m['a'].split()[-1].lower() in 非施:
+                新段.append(段)
+                continue
+            式, 接 = 表[m['v']]
+            h = 持有者(m['x'], 句們[:i]) if 接 else ('', True)
+            if h is None or (接 == 'of' and (not h[1])):
+                新段.append(段)
+                continue
+            n = m['n'] if m['n'][0].isdigit() else str(詞值.get(m['n'].lower(), m['n'].lower()))
+            a = m['a']
+            if h[0] and a.lower() == h[0].lower() or re.match('\\s*(?:from|of)\\b', m['r']):
+                接 = ''
+            物 = {'from': f"{n} {m['more'] or ''}{m['x']} from {h[0]}", 'of': f"{n} of {h[0]}'s {m['x']}"}.get(接, f"{n} {m['more'] or ''}{m['x']}")
+            if j == 0 and (not mp['前']):
+                a = a[0].upper() + a[1:]
+            elif a.split()[0] in ('The', 'A', 'An', 'His', 'Her', 'Their', 'Its', 'Some', 'Many', 'Several'):
+                a = a[0].lower() + a[1:]
+            新段.append(f"{a} {式} {物}{m['r']}")
+            換 = True
+        if 換:
+            句們[i] = f"{mp['前']}{' and '.join(新段)}."
+            改 = True
     return ' '.join(句們) if 改 else q
 
 def 親屬同位(q: str) -> str:

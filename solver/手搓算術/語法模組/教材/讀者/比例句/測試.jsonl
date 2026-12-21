@@ -1,0 +1,8 @@
+{"型": "正例", "題": "120 dollars is divided among Alice, Bob, and Carol in the ratio 2:3:5. How much does Carol get?", "標": 60}
+{"型": "正例", "題": "A sum of 70 dollars is divided in the ratio 3:4. What is the larger share?", "標": 40}
+{"型": "換說法", "題": "90 marbles are shared between Tom and Ben in the ratio 4:5. How many marbles does Tom get?", "標": 40}
+{"型": "換說法", "題": "The ratio of 3 to 4 equals the ratio of 15 to a number. What is the number?", "標": 20}
+{"型": "換數字", "題": "In a game, 2 tokens correspond to 15 points. A player has 6 tokens. How many points does that correspond to?", "標": 45}
+{"型": "缺欄必拒", "題": "Some money is divided among Alice, Bob, and Carol in the ratio 2:3:5. How much does Carol get?", "標": "拒"}
+{"型": "缺欄必拒", "題": "100 dollars is divided between Alice and Bob in the ratio 0:5. How much does Bob get?", "標": "拒"}
+{"型": "不觸發", "題": "Tom has 12 apples. He buys 5 more apples. How many apples does Tom have now?", "標": 17}

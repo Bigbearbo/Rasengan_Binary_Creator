@@ -1,0 +1,349 @@
+{
+ "說明": "選擇題教材的字表（程式不寫英文字）。#514 Claude fork 12-21。",
+ "空格": [
+  "_{2,}",
+  "\\(\\s*\\)"
+ ],
+ "情態": [
+  "can",
+  "could",
+  "will",
+  "would",
+  "should",
+  "must",
+  "may",
+  "might",
+  "shall",
+  "can't",
+  "cannot",
+  "won't",
+  "wouldn't",
+  "shouldn't",
+  "couldn't",
+  "mustn't"
+ ],
+ "接原形": [
+  "do",
+  "does",
+  "did",
+  "don't",
+  "doesn't",
+  "didn't",
+  "to",
+  "let",
+  "lets",
+  "help",
+  "helps",
+  "make",
+  "makes"
+ ],
+ "完成助": [
+  "has",
+  "have",
+  "had",
+  "hasn't",
+  "haven't",
+  "hadn't"
+ ],
+ "be助": [
+  "am",
+  "is",
+  "are",
+  "was",
+  "were",
+  "be",
+  "been",
+  "being",
+  "isn't",
+  "aren't",
+  "wasn't",
+  "weren't",
+  "'m",
+  "'s",
+  "'re"
+ ],
+ "跳過副詞": [
+  "not",
+  "never",
+  "already",
+  "just",
+  "always",
+  "often",
+  "usually",
+  "also",
+  "still",
+  "really",
+  "sometimes"
+ ],
+ "過去標記": [
+  "yesterday",
+  "last",
+  "ago",
+  "earlier",
+  "once"
+ ],
+ "現在標記": [
+  "every",
+  "usually",
+  "always",
+  "often",
+  "sometimes",
+  "never",
+  "each day",
+  "each week",
+  "on weekends",
+  "nowadays"
+ ],
+ "未來標記": [
+  "tomorrow",
+  "next",
+  "soon",
+  "later",
+  "tonight"
+ ],
+ "進行標記": [
+  "now",
+  "right now",
+  "at the moment",
+  "at this moment",
+  "currently",
+  "look!",
+  "listen!"
+ ],
+ "完成標記": [
+  "since",
+  "already",
+  "yet",
+  "ever",
+  "so far",
+  "just"
+ ],
+ "第三人稱單數主詞": [
+  "he",
+  "she",
+  "it",
+  "this",
+  "that",
+  "everyone",
+  "everybody",
+  "someone",
+  "somebody",
+  "nobody",
+  "each",
+  "every"
+ ],
+ "非第三人稱單數主詞": [
+  "i",
+  "you",
+  "we",
+  "they",
+  "these",
+  "those",
+  "people",
+  "children",
+  "both"
+ ],
+ "主格代名詞": [
+  "i",
+  "he",
+  "she",
+  "we",
+  "they"
+ ],
+ "受格代名詞": [
+  "me",
+  "him",
+  "her",
+  "us",
+  "them"
+ ],
+ "介系詞": [
+  "to",
+  "with",
+  "for",
+  "from",
+  "at",
+  "about",
+  "of",
+  "by",
+  "behind",
+  "near",
+  "beside",
+  "between",
+  "without",
+  "after",
+  "before"
+ ],
+ "受詞動詞": [
+  "help",
+  "helps",
+  "helped",
+  "call",
+  "calls",
+  "called",
+  "see",
+  "sees",
+  "saw",
+  "tell",
+  "tells",
+  "told",
+  "give",
+  "gives",
+  "gave",
+  "ask",
+  "asks",
+  "asked",
+  "meet",
+  "meets",
+  "met",
+  "invite",
+  "invites",
+  "invited",
+  "thank",
+  "thanks",
+  "thanked",
+  "like",
+  "likes",
+  "liked",
+  "love",
+  "loves",
+  "loved",
+  "visit",
+  "visits",
+  "visited"
+ ],
+ "冠詞": [
+  "a",
+  "an"
+ ],
+ "an開頭例外": [
+  "hour",
+  "honest",
+  "honor",
+  "heir"
+ ],
+ "a開頭例外": [
+  "uni",
+  "use",
+  "usu",
+  "eu",
+  "one",
+  "once",
+  "ewe"
+ ],
+ "母音": "aeiou",
+ "單數限定": [
+  "a",
+  "an",
+  "one",
+  "each",
+  "every",
+  "this",
+  "that",
+  "another"
+ ],
+ "複數限定": [
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "many",
+  "several",
+  "few",
+  "these",
+  "those",
+  "both",
+  "some",
+  "all"
+ ],
+ "比較標記": [
+  "than"
+ ],
+ "最高級前": [
+  "the"
+ ],
+ "比較不規則": {
+  "good": [
+   "better",
+   "best"
+  ],
+  "well": [
+   "better",
+   "best"
+  ],
+  "bad": [
+   "worse",
+   "worst"
+  ],
+  "far": [
+   "farther",
+   "farthest"
+  ],
+  "little": [
+   "less",
+   "least"
+  ],
+  "many": [
+   "more",
+   "most"
+  ],
+  "much": [
+   "more",
+   "most"
+  ]
+ },
+ "比較詞": [
+  "more",
+  "less"
+ ],
+ "最高詞": [
+  "most",
+  "least"
+ ],
+ "是否問首": [
+  "is",
+  "are",
+  "am",
+  "was",
+  "were",
+  "do",
+  "does",
+  "did",
+  "can",
+  "could",
+  "will",
+  "would",
+  "should",
+  "has",
+  "have",
+  "had",
+  "must",
+  "may"
+ ],
+ "字詞問首": [
+  "who",
+  "whom",
+  "whose",
+  "which",
+  "where",
+  "why"
+ ],
+ "數值問": [
+  "how many",
+  "how much",
+  "how long",
+  "how far",
+  "how old",
+  "how fast",
+  "what percent",
+  "what fraction",
+  "what is the total",
+  "what is the sum",
+  "what was the total"
+ ]
+}

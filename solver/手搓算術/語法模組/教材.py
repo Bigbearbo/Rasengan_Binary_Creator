@@ -64,6 +64,23 @@ def 上線(名: str) -> bool:
     e, d = (找(名), _上線表().get(名) or {})
     return bool(e and (not e['缺檔']) and d.get('過') and (d.get('雜湊') == 雜湊(e)))
 
+def 冒煙(名們, 印=print) -> dict:
+    表 = {}
+    for e in 掃():
+        if e['名'] not in 名們:
+            continue
+        try:
+            for 鍵 in ('讀句函式', '模擬函式', '收尾函式'):
+                if (e['觸發'] or {}).get(鍵) and (not 函式(e, 鍵)):
+                    raise RuntimeError(f'{鍵} 拿不到')
+            結 = 驗一(e, lambda *_: None)
+        except Exception as x:
+            印(f"{e['種']}／{e['名']}：冒煙不過 {type(x).__name__}: {x}")
+            continue
+        表[e['名']] = {'種': e['種'], '過': 結['過'], '冒煙': True, '註': '冒煙上線', '對': 結['對'], '題數': 結['題數'], '雜湊': 雜湊(e), '時': time.strftime('%m-%d %H:%M')}
+        印(f"{e['種']}／{e['名']}：冒煙上線（自測 {結['對']}/{結['題數']}）")
+    return _併寫上線(表)
+
 def 函式(e: dict, 鍵: str):
     s = (e['觸發'] or {}).get(鍵)
     if not s:
@@ -207,12 +224,16 @@ def 驗(名們=None, 寫=True, 印=print) -> dict:
         新[e['名']] = {'種': e['種'], '過': 結['過'], '對': 結['對'], '題數': 結['題數'], '雜湊': 雜湊(e), '時': time.strftime('%m-%d %H:%M')}
     表.update(新)
     if 寫:
-        _快.pop('上線', None)
-        表 = dict(_上線表())
-        表.update(新)
-        with open(上線檔, 'w', encoding='utf-8', newline='') as f:
-            f.write(json.dumps(表, ensure_ascii=False, indent=1) + '\n')
-        _快.pop('上線', None)
+        表 = _併寫上線(新)
+    return 表
+
+def _併寫上線(新: dict) -> dict:
+    _快.pop('上線', None)
+    表 = dict(_上線表())
+    表.update(新)
+    with open(上線檔, 'w', encoding='utf-8', newline='') as f:
+        f.write(json.dumps(表, ensure_ascii=False, indent=1) + '\n')
+    _快.pop('上線', None)
     return 表
 if __name__ == '__main__':
     a = sys.argv[1:]
@@ -222,6 +243,8 @@ if __name__ == '__main__':
     elif a[0] == '驗':
         表 = 驗(a[1:] or None)
         sys.exit(0 if all((v.get('過') for k, v in 表.items() if not a[1:] or k in a[1:])) else 1)
+    elif a[0] == '冒煙':
+        冒煙(a[1:])
     elif a[0] == '標':
         import 指揮前置 as 指
         r = 指.事實表答(' '.join(a[1:]))

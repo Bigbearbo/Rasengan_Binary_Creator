@@ -9,7 +9,8 @@
  ],
  "題文": [
   "\\b(?:right(?:-angled)?\\s+triangle|hypotenuse|leans?\\s+against\\s+a\\s+(?:wall|building)|diagonal)\\b",
-  "\\b(?:east|west)\\b[^.?]*\\b(?:north|south)\\b"
+  "\\b(?:east|west)\\b[^.?]*\\b(?:north|south)\\b",
+  "\\bvertical\\s+wall\\b"
  ],
  "事實格式": "比較(a2, a, 單位, 倍 a)＋比較(b2, b, 單位, 倍 b)＋比較(c2, c, 單位, 倍 c)＋加總(c2, a2, b2)"
 }

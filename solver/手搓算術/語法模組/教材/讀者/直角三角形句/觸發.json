@@ -10,7 +10,8 @@
  ],
  "題文": [
   "\\b(?:right(?:-angled)?\\s+triangle|hypotenuse|leans?\\s+against\\s+a\\s+(?:wall|building)|diagonal)\\b",
-  "\\b(?:east|west)\\b[^.?]*\\b(?:north|south)\\b"
+  "\\b(?:east|west)\\b[^.?]*\\b(?:north|south)\\b",
+  "\\bvertical\\s+wall\\b"
  ],
  "事實格式": "交模擬教材 畢氏定理 寫入 a²+b²=c² 事實",
  "問型_斜邊": [
@@ -59,6 +60,15 @@
    "名": "長方形對角線",
    "型": "rect_diag",
    "regex": "(?i)^a\\s+rectangle\\s+has\\s+(?:a\\s+)?length\\s+of\\s+(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ua>[a-z]+)?\\s+and\\s+(?:a\\s+)?width\\s+of\\s+(?P<b>\\d+(?:\\.\\d+)?)\\s*(?P<ub>[a-z]+)?\\.?$"
+  },
+  {
+   "型": "leg_hyp",
+   "regex": "(?i)^a\\s+right(?:-angled)?\\s+triangle\\s+has\\s+(?:a\\s+)?hypotenuse\\s+of\\s+(?P<c>\\d+(?:\\.\\d+)?)\\s*(?P<uc>[a-z]+)?\\s+and\\s+(?:a|one|1)\\s+leg\\s+of\\s+(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ua>[a-z]+)?\\.?$"
+  },
+  {
+   "型": "rect_diag",
+   "regex": "(?i)^a\\s+rectangle\\s+is\\s+(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ua>[a-z]+)?\\s+long\\s+and\\s+(?P<b>\\d+(?:\\.\\d+)?)\\s*(?P<ub>[a-z]+)?\\s+wide\\.?$"
   }
- ]
+ ],
+ "雙句梯子": "(?i)\\ba\\s+ladder\\s+is\\s+(?P<c>\\d+(?:\\.\\d+)?)\\s*(?P<uc>[a-z]+)\\s+long\\.?\\s+its\\s+(?:foot|base|bottom)\\s+is\\s+(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ua>[a-z]+)\\s+from\\s+a\\s+(?:vertical\\s+)?wall\\b"
 }
