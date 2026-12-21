@@ -280,6 +280,10 @@ def 讀描述(描述, 帳主們=(), 平均=False):
         if m:
             持, d = (m.group(1), d[:m.start()] + ' ' + d[m.end():])
     if not 持:
+        m = re.search('\\b(he|she|[A-Z][a-z]+|the [a-z]+) (?:has|had|owns|owned|keeps|kept|holds|held)\\b|\\b(they) (?:have|had|own|owned|keep|kept|hold|held)\\b', d)
+        if m and (m.group(1) or '').lower() not in ('there', 'it', 'this', 'that', 'what', 'which', 'who'):
+            持, d = (m.group(1) or m.group(2), d[:m.start()] + ' ' + d[m.end():])
+    if not 持:
         m = re.search('(?:^|\\s)(his|her|their)\\b', d, re.I)
         if m:
             持 = m.group(1).lower()

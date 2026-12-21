@@ -1,6 +1,6 @@
 # RAW 索引（solver/ 的 raw 連結，給 GPT 等直接讀）
 
-版本：開發倉 HEAD `f085017cd28f6d546bdeeef830752b4cf21c60e9`；產生：2026-12-22 00:03（GitHub同步.py 每 12 小時同步時重產）
+版本：開發倉 HEAD `92c7cc08a1641beecce180e268170aefd00f2200`；產生：2026-12-22 00:52（GitHub同步.py 每 12 小時同步時重產）
 
 ## 入口
 
@@ -118,8 +118,6 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%B9%BE%E4%BD%95%E7%95%A2%E6%B0%8F%E9%AB%94%E7%A9%8D%E8%88%87%E7%B5%B1%E8%A8%88%E9%A0%86%E5%BA%8F_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%B9%BE%E4%BD%95%E7%B5%B1%E8%A8%88%E6%BF%83%E5%BA%A6%E8%88%87%E8%A2%AB%E5%8B%95%E9%80%86%E6%8E%A8%E8%A3%9C%E5%85%85_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%B9%BE%E4%BD%95%E7%B5%B1%E8%A8%88%E6%BF%83%E5%BA%A6%E8%88%87%E8%A2%AB%E5%8B%95%E9%80%86%E6%8E%A8%E8%A3%9C%E5%85%85_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%B9%BE%E4%BD%95%E9%9D%A2%E7%A9%8D%E5%91%A8%E9%95%B7%E8%88%87%E9%96%93%E9%9A%94%E5%B8%B3%E6%9C%AC_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%B9%BE%E4%BD%95%E9%9D%A2%E7%A9%8D%E5%91%A8%E9%95%B7%E8%88%87%E9%96%93%E9%9A%94%E5%B8%B3%E6%9C%AC_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%BA%8F%E6%95%B8%E6%AF%94%E8%BC%83%E9%8F%88_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%BA%8F%E6%95%B8%E6%AF%94%E8%BC%83%E9%8F%88_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%84%8F%E5%90%91%E4%BC%B0%E5%83%B9%E8%88%87%E5%88%97%E5%83%B9%E5%88%86%E8%B2%B7_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl

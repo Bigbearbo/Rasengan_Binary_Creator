@@ -799,6 +799,21 @@ def 單位統一(q: str) -> str:
     r = 換.改寫(q2)
     return r[0] if r else q2
 
+def 自家收藏(q: str) -> str:
+    d = 載().get('自家收藏') or {}
+    動, 藏 = (d.get('動詞') or [], d.get('收藏詞') or [])
+    if not 動 or not 藏:
+        return q
+    式 = '\\b(?P<S>[A-Z][a-z]+|He|She|They) (?P<v>' + '|'.join(map(re.escape, 動)) + ') (?P<n>\\d[\\d,]*(?:\\.\\d+)?) (?:more )?(?P<x>[a-z]+(?: [a-z]+)?) to (?P<p>his|her|their) (?:own )?(?:[a-z]+ )?(?:' + '|'.join(map(re.escape, 藏)) + ')\\b'
+    相配 = {'He': 'his', 'She': 'her', 'They': 'their'}
+
+    def 換(m):
+        if m['S'] in 相配 and 相配[m['S']] != m['p']:
+            return m.group(0)
+        v = 'got' if m['v'] == 'added' else 'get' if m['S'] == 'They' else 'gets'
+        return f"{m['S']} {v} {m['n']} more {m['x']}"
+    return re.sub(式, 換, q)
+
 def 他人所有物(q: str) -> str:
     d = 載().get('他人所有物') or {}
     消, 取 = (d.get('消耗') or [], d.get('取得') or [])

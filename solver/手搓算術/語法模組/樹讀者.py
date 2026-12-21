@@ -403,6 +403,27 @@ def 合計給一人(q, 表) -> str:
                 return f'「{s.strip()[:60]}」是合計，樹表記成 {名們[P.strip()]} 一人的量'
     return ''
 
+def 泛稱人預設起始(q, 表) -> str:
+    字 = str(表)
+    m = re.search('(?m)^問 (\\S+?)\\.', 字)
+    if not m:
+        return ''
+    名們 = dict(re.findall('(?m)^名 (\\S+) = (?:片語:)?([^;\\n]+?)\\s*;\\s*人', 字))
+    P = m.group(1)
+    if P not in 名們 or 名們[P][:1].isupper():
+        return ''
+    try:
+        from 吸附 import _性別
+        if not _性別(名們[P].strip().lower()):
+            return ''
+    except Exception:
+        pass
+    if not re.search(f'(?m)^t0 量\\({re.escape(P)}, [^\\n]*【預設】', 字):
+        return ''
+    if any((Q != P and re.search(f'(?m)^t0 量\\({re.escape(Q)}, [^,]+, \\w+\\)\\s*$', 字) for Q in 名們)):
+        return f'問的 {名們[P]} 是泛稱、起始沒說（樹預設 0），可能回指前面的人'
+    return ''
+
 def 處名是統計量(q, 表) -> str:
     詞 = {w.lower() for w in (題文正規.載().get('統計量詞') or {}).get('詞') or []}
     for 處, 名 in re.findall('(?m)^名 (處\\d+) = ([^;\\n]+?)\\s*;', str(表)):
@@ -634,7 +655,7 @@ def 讀(原題: str, 主沒用=(), 範=None):
         return None
     from 三線_造表線 import 簽名 as _簽
     正 = 指.題面正規化(原題)
-    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 合計給一人(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 處名是統計量(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 日數沒對上(原題, 表) or 混單位沒換算(原題, 表) or 容量讀成持有(正, 表)
+    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 合計給一人(正, 表) or 泛稱人預設起始(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 處名是統計量(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 日數沒對上(原題, 表) or 混單位沒換算(原題, 表) or 容量讀成持有(正, 表)
     if 擋:
         末擋.append(擋)
         return None

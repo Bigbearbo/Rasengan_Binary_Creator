@@ -313,6 +313,26 @@
    "was owned by": "had"
   }
  },
+ "自家收藏": {
+  "_說明": "五十一任 12-21（組合出題 1221b：Lena adds 18 coins to her collection → 收藏處當外地、扣 Lena 答 60，標 96）：「S adds N X to his/her/their 收藏詞」＝S 自己的帳變多 →「S gets N more X.」。所有格要指回主詞（人名或 he/she/they）。",
+  "動詞": [
+   "adds",
+   "added",
+   "add"
+  ],
+  "收藏詞": [
+   "collection",
+   "stash",
+   "savings",
+   "supply",
+   "pile",
+   "stack",
+   "stock",
+   "set",
+   "album",
+   "hoard"
+  ]
+ },
  "他人所有物": {
   "_說明": "五十一任 12-20（Codex P0 明寫所有者：Ben ate 22 of Mia's cookies → 舊 可略句 略掉 Mia 後樹讀者扣 Ben 答 8）：「S V N of P's X.」帳主是 P 不是 S。消耗動詞 →「P lost N X.」（S 吃掉不進 S 的帳）；取得動詞 →「S took N X from P.」（S 要是人名）。",
   "消耗": [

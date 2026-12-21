@@ -3580,6 +3580,37 @@ def _指回帳主核對(簿, 句們: list[str]) -> str | None:
             return f'【關係讀錯】{s[:60]}：of them 的帳主不是事件主體（帳主另有其人），不記在主體帳上'
     return None
 
+def _孤立事件核對(簿, 句們=()) -> str | None:
+    事 = list(簿.事實)
+    問文 = str(簿.問)
+    for f in 事:
+        if f[0] != '量' or not isinstance(f[-1], str):
+            continue
+        h, x = (f[3], f[-1])
+        if re.search('\\b' + re.escape(h) + '\\b', 問文):
+            continue
+        動們 = [g for g in 事 if g[0] == '移轉' and h in g[3:5]]
+        if not 動們 or any(({g[3], g[4]} - {h} - {'外'} for g in 動們)):
+            continue
+        if any((g is not f and (x in map(str, g[3:]) or any((isinstance(v, str) and re.search('\\b' + re.escape(h) + '\\b', v) for v in g[3:]))) for g in 事 if g[0] != '移轉')):
+            continue
+        名 = {v: k for k, v in 簿.人.items()}
+        try:
+            from 吸附 import _性別
+            n = str(名.get(h, ''))
+            性 = _性別(n.lower())
+            if 句們 and (not re.search('\\b[Tt]he ' + re.escape(n.lower()) + '\\b', ' '.join(句們))):
+                continue
+            if not 性 or n[:1].isupper() or (not any((g[0] == '量' and g[3] != h and (not isinstance(g[-1], str)) for g in 事))):
+                continue
+            問人 = [str(k).lower() for k, v in 簿.人.items() if v != h and re.search('\\b' + re.escape(v) + '\\b', 問文)]
+            if 性 and 問人 and all((_性別(p) not in (性, None) for p in 問人)):
+                continue
+        except Exception:
+            pass
+        return f'【漏讀】事件主詞沒接到帳（{h} 起始未知、事件只跟外人來往、所求跟它無關）'
+    return None
+
 def 角色核對(簿, 句們: list[str]) -> str | None:
     for (句, _), c in 簿.數格.items():
         s = 句們[句] if 0 <= 句 < len(句們) else 句們[-1] if 句們 else ''
@@ -3968,7 +3999,7 @@ def 讀(q: str):
     if getattr(讀者, '未接', None):
         return (None, f'【漏讀】率量沒接到帳或問句：{sorted(讀者.未接)[:4]}')
     讀者.簿.無起始0 = set(讀者.簿.物.values())
-    因 = _指回帳主核對(讀者.簿, 句們) or 角色核對(讀者.簿, 句們)
+    因 = _指回帳主核對(讀者.簿, 句們) or 角色核對(讀者.簿, 句們) or _孤立事件核對(讀者.簿, 句們)
     if 因:
         return (None, 因)
     return (讀者.簿, None)

@@ -153,6 +153,9 @@ def _圖形記(q):
         屬性表[d['詞'].lower()] = (槽.get('屬性'), 槽.get('形'))
     去單 = lambda s: re.sub('(?i)\\b(?:square|cubic)\\s+(?=[a-z]+)', lambda m: '' if _單位(s[m.end():].split()[0].strip('.,?')) else m.group(0), s)
     形們, 值, 滿, π, 已知 = ([], {}, None, None, [])
+    多部件 = [d['詞'] for d in 概念詞._說法行('量·圖形多部件')]
+    if 多部件 and any((re.search('(?i)\\b(?:' + '|'.join(map(re.escape, 多部件)) + ')\\b', s) for s in 設)):
+        return None
     for s in 設:
         s2 = 去單(s)
         找 = [(m.start(), 圖詞[m.group(0).lower()]) for m in re.finditer('(?i)\\b' + _字式(圖詞) + '\\b', s2)]
