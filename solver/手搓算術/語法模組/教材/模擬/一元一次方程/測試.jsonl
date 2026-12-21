@@ -1,0 +1,15 @@
+{"型": "正例", "題": "The sum of a number and 7 is 19. What is the number?", "標": 12}
+{"型": "正例", "題": "Three times a number plus 5 is 26. What is the number?", "標": 7}
+{"型": "正例", "題": "A number divided by 3 plus 5 equals 11. What is the number?", "標": 18}
+{"型": "換說法", "題": "Five more than twice a number is 17. Find the number.", "標": 6}
+{"型": "換說法", "題": "Seven less than three times a number is 14. What is the value of the number?", "標": 7}
+{"型": "換說法", "題": "Subtracting 6 from 4 times a number gives 22. What is the number?", "標": 7}
+{"型": "換說法", "題": "Adding 8 to 5 times a number yields 33. What is the number?", "標": 5}
+{"型": "換數字", "題": "Twice a number minus 9 equals 25. What is the number?", "標": 17}
+{"型": "換數字", "題": "A number divided by 5 minus 4 is 3. What is the number?", "標": 35}
+{"型": "換數字", "題": "Half of a number is 14. What is the number?", "標": 28}
+{"型": "缺欄必拒", "題": "The sum of a number and some amount is 19. What is the number?", "標": "拒"}
+{"型": "缺欄必拒", "題": "0 times a number plus 5 is 5. What is the number?", "標": "拒"}
+{"型": "缺欄必拒", "題": "A number divided by 0 is 5. What is the number?", "標": "拒"}
+{"型": "缺欄必拒", "題": "Three times a number is greater than 12. What is the number?", "標": "拒"}
+{"型": "不觸發", "題": "Tom has 12 apples. He buys 5 more apples. How many apples does Tom have now?", "標": 17}

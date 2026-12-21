@@ -1,0 +1,13 @@
+{"題": "There are 9 spiders. A spider has 8 legs. How many legs are there in total?", "標": "72", "型": "正例"}
+{"題": "There are 9 spiders. A spider has 8 legs. One of the spiders has only 6 legs. How many legs are there in total?", "標": "70", "型": "正例"}
+{"題": "A tricycle has 3 wheels. There are 7 tricycles in the yard. How many wheels are there in the yard?", "標": "21", "型": "換說法"}
+{"題": "There are 5 boxes. A box has 12 eggs. How many eggs are there in total?", "標": "60", "型": "換說法"}
+{"題": "There are 5 dogs. A dog has 3 legs. How many legs are there in total?", "標": "15", "型": "換說法"}
+{"題": "There are 8 cars. A car has 4 wheels. How many wheels are there in total?", "標": "32", "型": "換數字"}
+{"題": "There are 6 cows. A cow has 4 legs. One of the cows has only 3 legs. How many legs are there in total?", "標": "23", "型": "換數字"}
+{"題": "Mia buys 4 packs of gum. A pack has 5 sticks. How many sticks of gum does Mia have?", "標": "20", "型": "換數字"}
+{"題": "There are 3 octopuses. An octopus has 8 arms. How many arms are there in total?", "標": "24", "型": "換數字"}
+{"題": "There are some spiders. A spider has 8 legs. How many legs are there in total?", "標": "拒", "型": "缺欄必拒"}
+{"題": "There are 9 spiders. One of the spiders has only 6 legs. How many legs are there in total?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A store has 50 apples. It sells 20 apples. How many apples does the store have now?", "標": "30", "型": "不觸發"}
+{"題": "A farmer has 30 cows. He sells 10 cows. How many cows does he have now?", "標": "20", "型": "不觸發"}

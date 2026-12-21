@@ -227,7 +227,12 @@ def _solve_steps(text, version=FACT):
         head = r[0] + f"\n\nVersion / 版本 · {label}" + (f"\n\nGold / 標答: {gold} → {verdict}" if gold is not None else "") + corr_md + "\n\n" + summ
         yield (head,) + tuple(r[1:])
         return
-    head = "\n\n---\n\n".join(rows) + "\n\n---" + corr_md + "\n\n" + summ
+    # 12-21 使用者 08:40「跑完題目，原本的跑題條那裡輸出整體成績，這樣我就不用往下拉」（規格：發布\Space頁面規格.md）
+    if graded:
+        top = f"### ✅ Done / 跑完：right / 對 **{right + nright}** · wrong / 錯 **{wrong + nwrong}** · refused / 拒 **{ref}**（total / 共 {n}）"
+    else:
+        top = f"### ✅ Done / 跑完：answered / 答 **{main + note}** · refused / 拒 **{ref}**（total / 共 {n}；no gold / 沒給答案）"
+    head = top + "\n\n" + summ + "\n\n---\n\n" + "\n\n---\n\n".join(rows) + "\n\n---" + corr_md + "\n\n" + summ
     yield (head,) + tuple("\n\n".join(b) for b in boxes)
 
 
@@ -517,14 +522,21 @@ def _solve_tab(version):
     copy_btn.click(None, inputs=everything, outputs=None, js=COPY_JS, api_name=False)
 
 def _version_line():
-    """12-15 使用者 06:03「之後space寫一下更新時間」：打包時自動寫 solver/UPDATED.json（不手填），這裡只讀出來。"""
+    """頁面第一行＝更新時間（到小時）。12-15 使用者 06:03「之後space寫一下更新時間」；12-21 08:40「第一行寫更新時間（到小時）」。
+    打包時自動寫 solver/UPDATED.json（不手填）；沒有就退回 FROZEN_TIME.txt（月日_時）。規格：發布\\Space頁面規格.md。"""
+    here = os.path.dirname(os.path.abspath(__file__))
     try:
         import json
-        v = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "solver", "UPDATED.json"), encoding="utf-8"))
-        return (f"🕒 **更新時間 / Updated**：{v.get('time', '?')}（中文 commit `{v.get('zh_commit', '?')}`"
-                f"／英文 commit `{v.get('en_commit', '?')}`）")
-    except Exception:       # noqa: BLE001 沒有版本檔就不顯示
-        return ""
+        v = json.load(open(os.path.join(here, "solver", "UPDATED.json"), encoding="utf-8"))
+        return (f"🕒 **更新：{v.get('time', '?')}**（Updated）｜正式 `{v.get('commit', '?')}`"
+                + (f"｜Beta `{v['beta_commit']}`" if v.get("beta_commit") else ""))
+    except Exception:       # noqa: BLE001
+        pass
+    try:
+        t = open(os.path.join(here, "solver", "FROZEN_TIME.txt"), encoding="utf-8").read().strip()   # 例 1221_07
+        return f"🕒 **更新：{t[:2]}-{t[2:4]} {t[5:7]} 時**（Updated）"
+    except Exception:       # noqa: BLE001
+        return "🕒 更新時間不明（Updated: unknown）"
 
 
 with gr.Blocks(title="Speaking Python") as demo:

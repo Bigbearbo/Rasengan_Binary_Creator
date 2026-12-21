@@ -1,0 +1,11 @@
+{"型": "正例", "題": "Tom had 10 books. Tom and Mia both receive 7 books. How many books does Tom have now?", "標": 17}
+{"型": "正例", "題": "Mia had 4 pens. Tom and Mia each buy 6 pens. How many pens does Mia have now?", "標": 10}
+{"型": "正例", "題": "Tom and Mia both have 12 coins. How many coins do they have in total?", "標": 24}
+{"型": "正例", "題": "Emma, Jack, and Lily have 85 dollars in total. Emma has twice as many dollars as Jack. Lily has 5 more dollars than Jack. How many dollars does Lily have?", "標": 25}
+{"型": "換說法", "題": "Tom has 20 dollars. Mia has 15 dollars. Tom and Mia each spend 6 dollars. How many dollars does Tom have left?", "標": 14}
+{"型": "換說法", "題": "Tom has 12 marbles. Mia has 9 marbles. Tom and Mia both lose 4 marbles. How many marbles does Mia have left?", "標": 5}
+{"型": "換數字", "題": "Alice had 22 stickers. Alice and Ben both earn 15 stickers. How many stickers does Alice have now?", "標": 37}
+{"型": "換數字", "題": "Alice, Ben, and Cara have 130 dollars in total. Alice has twice as many dollars as Ben. Cara has 10 more dollars than Ben. How many dollars does Cara have?", "標": 40}
+{"型": "缺欄必拒", "題": "Tom had 10 books. Tom and Mia both receive books. How many books does Tom have now?", "標": "拒"}
+{"型": "缺欄必拒", "題": "They both receive 7 books. How many books does Tom have now?", "標": "拒"}
+{"型": "不觸發", "題": "Tom has 12 apples. Mia has 8 apples. How many apples do they have altogether?", "標": 20}

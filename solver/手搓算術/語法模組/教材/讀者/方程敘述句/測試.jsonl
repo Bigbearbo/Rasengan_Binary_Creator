@@ -1,0 +1,9 @@
+{"型": "正例", "題": "The sum of a number and 7 is 19. What is the number?", "標": 12}
+{"型": "正例", "題": "Three times a number plus 5 is 26. What is the number?", "標": 7}
+{"型": "換說法", "題": "Seven less than three times a number is 14. Find the number.", "標": 7}
+{"型": "換說法", "題": "Subtracting 6 from 4 times a number gives 22. What is the number?", "標": 7}
+{"型": "換數字", "題": "Twice a number minus 9 equals 25. What is the number?", "標": 17}
+{"型": "換數字", "題": "A number divided by 4 plus 3 equals 9. What is the number?", "標": 24}
+{"型": "缺欄必拒", "題": "The sum of a number and some amount is 19. What is the number?", "標": "拒"}
+{"型": "缺欄必拒", "題": "Three times a number is greater than 12. What is the number?", "標": "拒"}
+{"型": "不觸發", "題": "Tom has 12 apples. He buys 5 more apples. How many apples does Tom have now?", "標": 17}

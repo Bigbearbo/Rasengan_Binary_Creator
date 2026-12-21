@@ -1,0 +1,26 @@
+{"題": "A bakery has 40 muffins. It receives 4 boxes of muffins. Each box holds 15 muffins. How many muffins does the bakery have now?", "標": "100", "型": "正例"}
+{"題": "A fruit shop has 222 apples. The fruit shop receives 3 boxes of apples. Each box contains 24 apples. How many apples does the fruit shop have now?", "標": "294", "型": "正例"}
+{"題": "A library has 300 books. It receives 5 boxes of books. Each box contains 20 books. Then it lends out 50 books. How many books does the library have now?", "標": "350", "型": "正例"}
+{"題": "Tom has 5 pencils. He buys 3 packs of pencils. There are 12 pencils in each pack. How many pencils does Tom have now?", "標": "41", "型": "換說法"}
+{"題": "Each crate holds 20 oranges. A market has 35 oranges. It gets 3 crates of oranges. How many oranges does the market have now?", "標": "95", "型": "換說法"}
+{"題": "A shop has 200 cookies. It sells 5 bags of cookies. Each bag contains 8 cookies. How many cookies does the shop have left?", "標": "160", "型": "換說法"}
+{"題": "Mia has 50 stickers. She gives 2 sheets of stickers to Leo. Each sheet has 10 stickers. How many stickers does Mia have left?", "標": "30", "型": "換說法"}
+{"題": "Amy has 12 apples. Ben gives her 2 baskets of apples. Each basket holds 9 apples. How many apples does Amy have now?", "標": "30", "型": "換說法"}
+{"題": "Sam has 4 bags of marbles. Each bag has 6 marbles. He loses 5 marbles. How many marbles does Sam have now?", "標": "19", "型": "換說法"}
+{"題": "A bakery has 25 muffins. It receives 3 boxes of muffins. Each box holds 12 muffins. How many muffins does the bakery have now?", "標": "61", "型": "換數字"}
+{"題": "A farm has 7 eggs. It receives 2 cartons of eggs. Each carton holds 6 eggs. How many eggs does the farm have now?", "標": "19", "型": "換數字"}
+{"題": "A store has 80 eggs. It receives 6 cartons of eggs. Each carton holds 12 eggs. It sells 50 eggs. How many eggs does the store have left?", "標": "102", "型": "換數字"}
+{"題": "A bakery has 40 muffins. It receives 4 boxes of muffins. How many muffins does the bakery have now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A bakery has 40 muffins. It receives 4 boxes of muffins. Each bag holds 15 muffins. How many muffins does the bakery have now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom buys 4 boxes of muffins. Each box has 15 muffins. How many boxes does Tom have?", "標": "4", "型": "不觸發"}
+{"題": "Tom has 3 cups of flour. He uses 1 cup of flour. How many cups of flour does he have left?", "標": "2", "型": "不觸發"}
+{"題": "There are 8 cars. Each car has 4 wheels and 5 seats. How many seats are there in total?", "標": "40", "型": "正例"}
+{"題": "A teacher fills 11 boxes with 8 pencils in each box and has 7 pencils left over. How many pencils did she have originally?", "標": "95", "型": "正例"}
+{"題": "A shop has 100 loose apples and 5 boxes containing 12 apples each. How many apples does the shop have in total?", "標": "160", "型": "正例"}
+{"題": "There are 6 trucks. Every truck carries 10 crates and 4 barrels. How many crates are there in total?", "標": "60", "型": "換說法"}
+{"題": "Tom packs 9 bags with 6 apples in each bag and has 5 apples left over. How many apples did Tom have originally?", "標": "59", "型": "換說法"}
+{"題": "There are 12 buses. Each bus has 6 wheels and 30 seats. How many wheels are there in total?", "標": "72", "型": "換數字"}
+{"題": "A baker fills 7 trays with 12 muffins in each tray and has 4 muffins left over. How many muffins did she have originally?", "標": "88", "型": "換數字"}
+{"題": "Each car has 4 wheels and 5 seats. How many seats are there in total?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A teacher fills 11 boxes with pencils in each box and has 7 pencils left over. How many pencils did she have originally?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom has 12 apples. He buys 5 more apples. How many apples does Tom have now?", "標": "17", "型": "不觸發"}

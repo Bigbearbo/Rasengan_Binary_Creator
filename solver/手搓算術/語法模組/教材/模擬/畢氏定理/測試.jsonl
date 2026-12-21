@@ -1,0 +1,14 @@
+{"型": "正例", "題": "A right triangle has legs of length 3 cm and 4 cm. What is the length of the hypotenuse?", "標": 5}
+{"型": "正例", "題": "A right triangle has a leg of 5 meters and a hypotenuse of 13 meters. What is the length of the other leg?", "標": 12}
+{"型": "正例", "題": "A ladder 10 meters long leans against a wall with its base 6 meters from the wall. How high up the wall does the ladder reach?", "標": 8}
+{"型": "換說法", "題": "The hypotenuse of a right triangle is 15 cm and one leg is 9 cm. How long is the other leg?", "標": 12}
+{"型": "換說法", "題": "A 13-foot ladder leans against a building and reaches a height of 12 feet. How far is the base of the ladder from the building?", "標": 5}
+{"型": "換說法", "題": "A person walks 6 km east and then 8 km north. How far is the person from the starting point?", "標": 10}
+{"型": "換數字", "題": "The two legs of a right triangle are 8 cm and 15 cm long. How long is the hypotenuse?", "標": 17}
+{"型": "換數字", "題": "A hiker walks 9 miles west and then 12 miles south. What is the straight-line distance from the starting point?", "標": 15}
+{"型": "換數字", "題": "A rectangle has a length of 12 cm and a width of 5 cm. What is the length of its diagonal?", "標": 13}
+{"型": "缺欄必拒", "題": "A right triangle has a leg of 5 cm. What is the length of the hypotenuse?", "標": "拒"}
+{"型": "缺欄必拒", "題": "A right triangle has a leg of 10 cm and a hypotenuse of 6 cm. What is the length of the other leg?", "標": "拒"}
+{"型": "缺欄必拒", "題": "A right triangle has legs of length 2 cm and 3 cm. What is the length of the hypotenuse?", "標": "拒"}
+{"型": "缺欄必拒", "題": "A right triangle has legs of length 3 cm and 4 meters. What is the length of the hypotenuse?", "標": "拒"}
+{"型": "不觸發", "題": "Tom has 12 apples. He buys 5 more apples. How many apples does Tom have now?", "標": 17}
