@@ -228,6 +228,7 @@ def _worker_main(beta_solver_root, beta_dir, solver_dir):
             "因": str(r.get("因") or ""),
             "表": str(r.get("表")) if r.get("表") is not None else None,
             "來源": str(r.get("來源") or ""),
+            **{k: r[k] for k in ("單位", "答顯示", "答句", "答句自檢") if k in r},
             "Beta": 用,
             "底": head_short,
         }

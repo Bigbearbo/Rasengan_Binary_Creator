@@ -37,8 +37,8 @@ temporary corrections: add a line like `訂正: leased = occupied` under a probl
 """
 
 EXAMPLES = [
-    "Sean has 223 whistles. He has 95 more whistles that Charles. How many whistles does Charles have?\nAnswer: 128\n\n"
-    "A crate holds 24 oranges. Noah adds 15 more oranges to the crate. How many oranges are in the crate now?\nAnswer: 39\n\n"
+    "Sean has 223 whistles. He has 95 more whistles that Charles. How many whistles does Charles have?\nAnswer: 128 whistles\n\n"
+    "A crate holds 24 oranges. Noah adds 15 more oranges to the crate. How many oranges are in the crate now?\nAnswer: 39 oranges\n\n"
     "Sherry wants to split 165 Pens among 4 friends. How many would each friend earn?\nAnswer: 41",
     "Maria and her sister want to buy a present for their mother. Maria has $17. Her sister has double that amount. They want to buy their mom a coat that costs $80. How much more money do they need?",
     "A painter needed to paint 12 rooms in a building. Each room takes 7 hours to paint. If he already painted 5 rooms, how much longer will he take to paint the rest?",
@@ -193,9 +193,12 @@ def _solve_steps(text, version=FACT):
         if before is not None:
             bnote = f" (before correction / 訂正前 {before[0]} {before[1] if before[1] is not None else '—'})"
         # #450（使用者 12-10「改成表格切橫線就行，直線會讓文字站起來」）：不用直欄表格；一題一塊、欄位一行一個上下排、塊間橫線
+        display, sentence = _answer_text(d) if col == "主" else (ans if ans is not None else "—", "")
         fields = [f"**Problem {i} / 第 {i} 題** · {label}",
-                  f"Answer / 答案: **{ans if ans is not None else '—'}**{bnote}",
+                  f"Answer / 答案: **{display}**{bnote}",
                   f"Column / 欄: {col}"]
+        if sentence:
+            fields.insert(2, sentence)
         if gold is not None:
             fields += [f"Gold / 標答: {gold}", f"Result / 對錯: {verdict}"]
         if why:
@@ -255,8 +258,23 @@ def _verdict(ans, gold):
     return "✅ 對" if _same(ans, gold) else f"❌ 錯（gold / 標答 {gold}）"
 
 
+_GOLD_UNIT = re.compile(r"\s*(\$?-?\d[\d,]*(?:\.\d+)?(?:/\d+)?)\s*([^\d\s].*)?$")
+
+
+def gold_split(gold):
+    """12-21 使用者 21:21：標答可帶單位「Answer: 5 apples」「Answer: 90 km/h」（數字在前、單位在後、可省）→ (數字, 單位或 None)。
+    後面還有數字（多答「23, 12」「23 chickens, 12 rabbits」）就不拆，原樣回。"""
+    g = str(gold).strip()
+    m = _GOLD_UNIT.fullmatch(g)
+    if not m or not m.group(2) or re.search(r"\d", m.group(2)):
+        return g, None
+    return m.group(1), m.group(2).strip() or None
+
+
 def _same(ans, gold):
-    """12-16：分數答案寫成「544/5 (≈108.8)」（半形括號＋≈），舊版只切全形「（」→ 對的答案被判錯；分數本身與 ≈ 後的小數都拿去比。"""
+    """12-16：分數答案寫成「544/5 (≈108.8)」（半形括號＋≈），舊版只切全形「（」→ 對的答案被判錯；分數本身與 ≈ 後的小數都拿去比。
+    12-21：標答帶單位只比數字（單位另欄對，見 驗證.py）。"""
+    gold = gold_split(gold)[0]
     s = str(ans)
     cands = {s.split("（")[0].strip(), s.split(" (")[0].strip()}
     m = re.search(r"≈\s*(-?[\d.,]+)", s)
@@ -368,13 +386,32 @@ def _solve_one(text, version=FACT):
     return _render(d)
 
 
+def _answer_text(d):
+    import html
+    ans = d.get("answer")
+    if not d.get("answered") or ans is None:
+        return "—", ""
+    raw = d.get("raw") or {}
+    display = raw.get("答顯示") if raw.get("單位") else None
+    sentence = raw.get("答句") if raw.get("答句自檢") != "不符" else None
+    def plain(value):
+        text = html.escape(" ".join(str(value).splitlines()), quote=False)
+        for char in ("\\", "*", "_", "`", "[", "]", "|", "~"):
+            text = text.replace(char, "\\" + char)
+        return text
+    return plain(display or ans), plain(sentence or "")
+
+
 def _render(d):
+    display, sentence = _answer_text(d)
     if d["answered"] and d.get("beta"):
-        head = f"### 🧪 Beta answer / Beta 答案: **{d['answer']}**\n\n⚠️ {BETA_TAG}\n\nRoute / 走的路: `{d['route']}` · {d['seconds']} s"
+        head = f"### 🧪 Beta answer / Beta 答案: **{display}**\n\n⚠️ {BETA_TAG}\n\nRoute / 走的路: `{d['route']}` · {d['seconds']} s"
     elif d["answered"]:
-        head = f"### Answer / 答案: **{d['answer']}**\n\nRoute / 走的路: `{d['route']}` · {d['seconds']} s"
+        head = f"### Answer / 答案: **{display}**\n\nRoute / 走的路: `{d['route']}` · {d['seconds']} s"
     else:
         head = f"### Refused / 拒答\n\nReason / 原因: {d['refusal']}\n\n{d['seconds']} s"
+    if sentence:
+        head += "\n\n" + sentence
     extra = d["extra"] or "—"
     if d["extra"]:
         extra += f"  (main answer {d['answer']} already has the remainder removed / 主答已捨去餘數)"
@@ -460,6 +497,7 @@ def test_file(f, version=FACT):
     count, by_type, wrong, rows = collections.Counter(), collections.defaultdict(collections.Counter), [], []
     for t in items:
         text = str(t["文"])[:MAX_CHARS]
+        d = {}
         try:
             if _is_zh(text):
                 _solve_zh(text)
@@ -476,7 +514,11 @@ def test_file(f, version=FACT):
         if v == "錯":
             wrong.append((t["號"], text, ans, t["標"]))
         rows.append({"version": "中文版" if _is_zh(text) else version, "id": t["號"], "verdict": v, "column": col, "answer": None if ans is None else str(ans),
-                     "gold": t["標"], "type": t.get("類") or "", "problem": text})
+                     "gold": t["標"], "type": t.get("類") or "", "problem": text,
+                     # 12-21 使用者 21:18「對數字和對單位分開對，回答句不用對」：帶單位給驗證.py 對單位
+                     "unit": ((d.get("raw") or {}).get("單位") if col == "主" else None) if isinstance(d, dict) else None,
+                     "display": ((d.get("raw") or {}).get("答顯示") if col == "主" else None) if isinstance(d, dict) else None,
+                     "gold_unit": gold_split(t["標"])[1] if t["標"] is not None else None})
     names = {"對": "right / 對", "錯": "wrong / 錯", "拒": "refused / 拒", "通報": "notice column only / 只在通報欄",
              "答": "answered, no gold / 有答無標答", "例外": "engine exception / 例外"}
     md = (f"English / 英文 · {version}\n\n**{len(items)} problems / 題** — " + " · ".join(f"{names[k]}: **{count[k]}**" for k in names if count[k]) + note)
@@ -495,7 +537,7 @@ def test_file(f, version=FACT):
 
 
 def _solve_tab(version):
-    inp = gr.Textbox(label="Problem(s) / 題目（English；多題用空行、--- 或題號（1. ／(1)／Q1:／第1題）分隔，題號會自動拿掉，最多 100 題；每題可加一行「Answer: 21」或「答案: 21」讓程式對答案；可加「訂正: X = Y」暫時教它（只在這次有效）；# 開頭是註解）", lines=6, placeholder=EXAMPLES[0])
+    inp = gr.Textbox(label="Problem(s) / 題目（English；多題用空行、--- 或題號（1. ／(1)／Q1:／第1題）分隔，題號會自動拿掉，最多 100 題；每題可加一行「Answer: 21」或帶單位「Answer: 5 apples」「Answer: 90 km/h」（數字在前、單位在後、可省；數字和單位分開對，答句不對）讓程式對答案；可加「訂正: X = Y」暫時教它（只在這次有效）；# 開頭是註解）", lines=6, placeholder=EXAMPLES[0])
     with gr.Row():
         btn = gr.Button("Solve / 解題", variant="primary")
         copy_btn = gr.Button("Copy result / 複製結果", elem_id="copy_result_btn")
@@ -554,7 +596,9 @@ with gr.Blocks(title="Speaking Python") as demo:
             f"Upload a problem file (at most {MAX_FILE_PROBLEMS} problems) to see right / wrong / refused. "
             "Formats: `.jsonl` / `.json` with a question field (`question`, `problem`, `text`, `題`, or SVAMP `Body`+`Question`) "
             "and an optional answer field (`answer`, `label`, `gold`, `標答`; GSM8K `#### 42` endings are handled) and optional `type`; "
-            "`.txt` with problems separated by a blank line or `---` and an `Answer: 42` line.  \n"
+            "`.txt` with problems separated by a blank line or `---` and an `Answer: 42` line; a unit may follow the number "
+            "(`Answer: 5 apples`, `Answer: 90 km/h`) — number and unit are graded separately, the answer sentence is not graded.  \n"
+            "答案行可帶單位（數字在前、單位在後、可省）：數字和單位分開對，答句不對。"
             "上傳題檔（最多 500 題）看對／錯／拒；有分類欄就分類小計；可下載逐題結果。"
             "")
         up = gr.File(label="Problem file / 題檔（.jsonl / .json / .txt）", file_types=[".jsonl", ".json", ".txt"])

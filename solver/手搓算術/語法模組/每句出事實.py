@@ -900,6 +900,8 @@ def _幹(w: str) -> str:
     w = w.lower()
     r = _幹本(w)
     if r == w:
+        if w.endswith('ie') and len(w) > 4:
+            return w[:-2] + 'y'
         return r
     if _語形名詞 is None:
         try:

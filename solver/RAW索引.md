@@ -1,6 +1,6 @@
 # RAW 索引（solver/ 的 raw 連結，給 GPT 等直接讀）
 
-版本：開發倉 HEAD `3d6add03c6ffb59f27b93412078e0b08441300b0`；產生：2026-12-21 19:18（GitHub同步.py 每 12 小時同步時重產）
+版本：開發倉 HEAD `b067c5ae053657c9ad5bfaa5dd1cf9530ca321c0`；產生：2026-12-21 21:56（GitHub同步.py 每 12 小時同步時重產）
 
 ## 入口
 
@@ -126,8 +126,6 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%BA%8F%E6%95%B8%E6%AF%94%E8%BC%83%E9%8F%88_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%84%8F%E5%90%91%E4%BC%B0%E5%83%B9%E8%88%87%E5%88%97%E5%83%B9%E5%88%86%E8%B2%B7_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%84%8F%E5%90%91%E4%BC%B0%E5%83%B9%E8%88%87%E5%88%97%E5%83%B9%E5%88%86%E8%B2%B7_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%8E%92%E5%88%97%E7%B5%84%E5%90%88_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%8E%92%E5%88%97%E7%B5%84%E5%90%88_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%90%8D%E5%A3%9E%E5%AE%8C%E5%A5%BD%E9%A4%98%E9%87%8F_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%90%8D%E5%A3%9E%E5%AE%8C%E5%A5%BD%E9%A4%98%E9%87%8F_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%95%B4%E9%AB%94%E5%9D%87%E5%88%86%E8%88%87%E4%BB%BD%E9%A1%8D%E7%AD%89%E5%88%87_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
@@ -1157,6 +1155,8 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E7%A8%8B%E5%BC%8F%E9%80%A3%E7%B7%9A%E8%A1%A8.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E7%AE%97%E5%BC%8F%E6%B1%82%E5%80%BC.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E7%AF%84%E4%BE%8B%E5%B0%8D%E7%85%A7.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E7%B5%84%E5%90%88%E5%87%BA%E9%A1%8C.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E7%B5%84%E5%90%88%E5%87%BA%E9%A1%8C_%E8%A9%9E%E4%BB%B6.json
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E8%80%81%E5%B8%AB%E4%BA%8B%E5%AF%A6%E8%A1%A8.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E8%83%BD%E5%8A%9B%E5%8D%A1%E5%91%BD%E4%B8%AD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%B7%A5%E5%85%B7/%E8%87%AA%E4%BF%AE.py
@@ -2508,7 +2508,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 
 - solver/中文/字典補充.json（8.9 MB）
 - solver/手搓算術/語法模組/積木螺旋語_規則_掃.json（2.8 MB）
-- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（12.4 MB）
+- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（12.5 MB）
 - solver/手搓算術/語法模組/概念表_分/詞網帳.jsonl（16.8 MB）
 - solver/手搓算術/語法模組/知識庫/名詞類別_WordNet.json（5.8 MB）
 - solver/手搓算術/語法模組/知識庫/詞形庫.json（1.4 MB）

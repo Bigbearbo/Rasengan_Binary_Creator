@@ -1,0 +1,236 @@
+{
+ "說明": "組合出題.py 的說法零件（）。只給出題器用，讀者不准讀這檔。{名}{物}{n1}… 由出題器填。",
+ "名": [
+  "Sarah",
+  "Tom",
+  "Maria",
+  "Jack",
+  "Lena",
+  "Omar",
+  "Priya",
+  "Daniel",
+  "Chloe",
+  "Ben"
+ ],
+ "他": {
+  "Sarah": "she",
+  "Maria": "she",
+  "Lena": "she",
+  "Priya": "she",
+  "Chloe": "she",
+  "Tom": "he",
+  "Jack": "he",
+  "Omar": "he",
+  "Daniel": "he",
+  "Ben": "he"
+ },
+ "物": [
+  "stickers",
+  "marbles",
+  "books",
+  "stamps",
+  "pencils",
+  "cards",
+  "shells",
+  "coins"
+ ],
+ "持有": {
+  "動詞": {
+   "一般": {
+    "給": "gives",
+    "給ing": "giving",
+    "給ed": "given",
+    "買": "buys",
+    "買ing": "buying",
+    "買ed": "bought"
+   },
+   "正式": {
+    "給": "transfers",
+    "給ing": "transferring",
+    "給ed": "transferred",
+    "買": "acquires",
+    "買ing": "acquiring",
+    "買ed": "acquired"
+   }
+  },
+  "句": {
+   "主動": {
+    "給": "{名} {給} {n2} {物} to {乙}.",
+    "買": "{名} {買} {n2} more {物}."
+   },
+   "被動": {
+    "給": "{n2} {物} are {給ed} to {乙} by {名}.",
+    "買": "{n2} more {物} are {買ed} by {名}."
+   }
+  },
+  "分詞": {
+   "給": "After {給ing} {n2} {物} to {乙}, {名} counts the {物} that remain.",
+   "買": "After {買ing} {n2} more {物}, {名} counts all of the {物}."
+  },
+  "問": {
+   "How": "How many {物} does {名} have now?",
+   "What": "What is the number of {物} that {名} has now?",
+   "Find": "Find the number of {物} {名} has now.",
+   "Determine": "Determine how many {物} {名} has now.",
+   "Calculate": "Calculate the total number of {物} {名} has now."
+  }
+ },
+ "將來": {
+  "條件": {
+   "主動": {
+    "給": "If {他} {給} {n2} {物} to {乙}",
+    "買": "If {他} {買} {n2} more {物}"
+   },
+   "被動": {
+    "給": "If {n2} {物} are {給ed} to {乙} by {名}",
+    "買": "If {n2} more {物} are {買ed} by {名}"
+   }
+  },
+  "分詞": {
+   "給": "After {給ing} {n2} {物} to {乙}",
+   "買": "After {買ing} {n2} more {物}"
+  },
+  "問": {
+   "How": "how many {物} will {名} have?",
+   "What": "what will be the number of {物} {名} has?",
+   "Find": "find how many {物} {名} will have.",
+   "Determine": "determine how many {物} {名} would have.",
+   "Calculate": "calculate how many {物} {名} would have."
+  }
+ },
+ "圖形": {
+  "形": {
+   "parallelogram": {
+    "積": "area",
+    "邊": [
+     "base",
+     "height"
+    ],
+    "式": "b*h"
+   },
+   "rectangle": {
+    "積": "area",
+    "邊": [
+     "length",
+     "width"
+    ],
+    "式": "b*h"
+   },
+   "triangle": {
+    "積": "area",
+    "邊": [
+     "base",
+     "height"
+    ],
+    "式": "b*h/2"
+   },
+   "rectangular box": {
+    "積": "volume",
+    "邊": [
+     "length",
+     "width",
+     "height"
+    ],
+    "式": "l*w*h"
+   }
+  },
+  "單位": [
+   [
+    "centimeters",
+    "square centimeters",
+    "cubic centimeters"
+   ],
+   [
+    "meters",
+    "square meters",
+    "cubic meters"
+   ],
+   [
+    "inches",
+    "square inches",
+    "cubic inches"
+   ]
+  ],
+  "句": {
+   "主動": "A {形} has {給們}.",
+   "被動": "A {形} is drawn so that it has {給們}."
+  },
+  "分詞": "Having {給們}, a {形} is shown on the board.",
+  "問": {
+   "How": "How many {單} is its {求}?",
+   "What": "What is its {求} in {單}?",
+   "Find": "Find its {求} in {單}.",
+   "Determine": "Determine the {求} of the {形} in {單}.",
+   "Calculate": "Calculate its {求} in {單}."
+  }
+ },
+ "單位問": {
+  "型": {
+   "速率": {
+    "主動": "A {車} {走} {n1} {長} in {n2} hours.",
+    "被動": "{n1} {長} are {走ed} by a {車} in {n2} hours.",
+    "分詞": "Having {走ing} {n1} {長} in {n2} hours, a {車} stops at a station."
+   },
+   "容量": {
+    "主動": "A {器} holds {n1} liters of water.",
+    "被動": "{n1} liters of water are held by a {器}.",
+    "分詞": "Having been filled with {n1} liters of water, a {器} sits on the table."
+   },
+   "長度": {
+    "主動": "A rope measures {n1} meters.",
+    "被動": "A rope is measured at {n1} meters.",
+    "分詞": "Having been cut to {n1} meters, a rope lies on the floor."
+   }
+  },
+  "車": [
+   "train",
+   "bus",
+   "car",
+   "truck"
+  ],
+  "走": {
+   "一般": {
+    "走": "travels",
+    "走ed": "traveled",
+    "走ing": "traveled"
+   },
+   "正式": {
+    "走": "covers",
+    "走ed": "covered",
+    "走ing": "covered"
+   }
+  },
+  "長": [
+   "kilometers",
+   "miles"
+  ],
+  "器": [
+   "tank",
+   "jug",
+   "bucket"
+  ],
+  "問": {
+   "速率": {
+    "How": "How many {長} per hour does it travel on average?",
+    "What": "What is its average speed in {長} per hour?",
+    "Find": "Find its average speed in {長} per hour.",
+    "Determine": "Determine its average speed in {長} per hour.",
+    "Calculate": "Calculate its average speed in {長} per hour."
+   },
+   "容量": {
+    "How": "How many milliliters of water does it hold?",
+    "What": "What is the amount of water in milliliters?",
+    "Find": "Find the amount of water in milliliters.",
+    "Determine": "Determine how many milliliters of water it holds.",
+    "Calculate": "Calculate the amount of water in milliliters."
+   },
+   "長度": {
+    "How": "How many centimeters long is the rope?",
+    "What": "What is the length of the rope in centimeters?",
+    "Find": "Find the length of the rope in centimeters.",
+    "Determine": "Determine the length of the rope in centimeters.",
+    "Calculate": "Calculate the length of the rope in centimeters."
+   }
+  }
+ }
+}

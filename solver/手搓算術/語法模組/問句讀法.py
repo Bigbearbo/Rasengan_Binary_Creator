@@ -276,7 +276,7 @@ def 讀描述(描述, 帳主們=(), 平均=False):
         if m:
             持, d = ('the ' + m.group(1), d[:m.start()] + ' ' + d[m.end():])
     if not 持:
-        m = re.search('\\b(?:of|in|with|belonging to|owned by|held by) ([A-Z][a-z]+|the [a-z]+)\\b', d) or re.search('\\b(?:does|do|did) ([A-Z][a-z]+|the [a-z]+|he|she|they)\\b', d)
+        m = re.search('\\b(?:of|in|with|belonging to|owned by|held by) ([A-Z][a-z]+|the [a-z]+)\\b', d) or re.search('\\b(?:does|do|did|will|would) ([A-Z][a-z]+|the [a-z]+|he|she|they)\\b', d)
         if m:
             持, d = (m.group(1), d[:m.start()] + ' ' + d[m.end():])
     if not 持:
@@ -284,6 +284,7 @@ def 讀描述(描述, 帳主們=(), 平均=False):
         if m:
             持 = m.group(1).lower()
     詞們 = [w for w in re.findall('[A-Za-z]+', d) if w.lower() not in _虛 and w[:1].islower()]
+    人名剩 = [w for w in re.findall('\\b[A-Z][a-z]+\\b', d) if w.lower() not in _虛] if not 持 else []
     泛 = set(表.get('泛詞', []))
     實 = [w for w in 詞們 if w not in 泛 and (not re.fullmatch('(?:have|own|hold|keep|get|spend|cover|covers|need|needs|sell|sold|buy|bought)', w))]
     物 = 實[-1] if 實 else None
@@ -291,7 +292,7 @@ def 讀描述(描述, 帳主們=(), 平均=False):
     if 屬:
         持 = 屬
     物 = 表.get('物同', {}).get(物.lower(), 物) if 物 else 物
-    return {'物': 物, '修': 修, '持': 持, '每': 每, '合計': 合計, '時': 時, '餘': 實[:-2], '動': 動, '群數': 群數}
+    return {'物': 物, '修': 修, '持': 持, '每': 每, '合計': 合計, '時': 時, '餘': 實[:-2] + 人名剩, '動': 動, '群數': 群數}
 
 def _幹(w):
     import 每句出事實 as M
