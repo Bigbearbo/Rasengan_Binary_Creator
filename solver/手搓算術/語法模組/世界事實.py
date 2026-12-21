@@ -577,8 +577,8 @@ def _題正規(q, 容量=True):
 def _句項(句, 是問句=False, 前項們=()):
     項們 = []
     每主 = _每主(句)
-    數位 = [(m.start(), m.end()) for m in re.finditer('(?<![\\w.])(\\d+(?:\\.\\d+)?)(?![\\w.:/])', 句)]
-    for m in re.finditer('(?<![\\w.])(\\d+(?:\\.\\d+)?)(?![\\w.:/])', 句):
+    數位 = [(m.start(), m.end()) for m in re.finditer('(?<![\\w./])(\\d+(?:\\.\\d+)?(?:/\\d+)?)(?![\\w.:/])', 句)]
+    for m in re.finditer('(?<![\\w./])(\\d+(?:\\.\\d+)?(?:/\\d+)?)(?![\\w.:/])', 句):
         if 是問句 and re.search('(?i)\\bhow many\\s*$', 句[:m.start()]):
             continue
         if 是問句 and m.group(1) == '1' and re.search('(?i)\\b(?:of|does|do|did|will|can|for)\\s*$', 句[:m.start()]):
@@ -2005,6 +2005,36 @@ def _率一(讀者, 句號, 句, 主, ID, 項們, 數們, 率們):
         移 = [f for f in 簿.事實 if f[0] == '移轉' and f[5] == 底物號 and (人 in (f[3], f[4]))]
         if not 移 or not isinstance(移[-1][6], (int, Fraction)):
             return f'世界事實·率：{主} 的 {每} 沒有買進／賣出那一筆，錢是付出還是收進讀不出'
+        t句 = 句.lower()
+        句出 = re.search('\\b(?:buy|buys|bought|purchase|purchases|purchased|spend|spends|spent|pay|pays|paid|orders?|ordered)\\b', t句)
+        句進 = re.search('\\b(?:sell|sells|sold|earn|earns|earned|charges?|charged|receives?|received)\\b', t句)
+        前買 = 移[-1][4] == 人
+        if bool(句出) != bool(句進) and bool(句進) == 前買:
+            if not (句進 and re.search('\\ball (?:of )?(?:the|his|her|their|them)\\b|\\bthem all\\b', t句)):
+                return f'世界事實·率：本句動詞跟 {主} 最近那筆 {每} 的移轉方向相反，件數讀不出'
+            起 = [f for f in 簿.事實 if f[0] == '量' and f[3] == 人 and (f[4] == 底物號)]
+            if len(起) != 1 or not all((isinstance(f[6], (int, Fraction)) for f in 移)):
+                return f'世界事實·率：{主} 的 {每} 帳讀不準，賣出全部是幾件讀不出'
+            起值 = 起[0][5] if isinstance(起[0][5], (int, Fraction)) else _知(簿, 起[0][5])
+            if 起值 is None:
+                if re.search('(?i)\\b(?:some|several|a few|many|a number of)\\s+(?:[a-z]+\\s+)?' + re.escape(M._幹(每)), getattr(讀者, '原文', '') or ''):
+                    return f'【規則守門】{主} 起始有 {每} 但沒給數，賣出全部是幾件讀不出'
+                起值 = Fraction(0)
+            件值 = Fraction(起值) + sum((Fraction(f[6]) if f[4] == 人 else -Fraction(f[6]) for f in 移))
+            if 件值 <= 0:
+                return f'世界事實·率：{主} 賣出全部 {每}，帳上沒有件數'
+            件數 = 簿.新量名('件')
+            簿.量名[件數] = 件值
+            總 = 簿.新量名('錢')
+            簿.量名[總] = None
+            簿.物註[物總號] = '可分'
+            讀者.t += 1
+            簿.事實.append(('移轉', f'{ID}s', 讀者.t, 人, '外', 底物號, 件數))
+            簿.事實.append(('率', ID, 讀者.t, 總, 件數, 物總號, _率份(讀者, _式(讀者, 率['值'], 率['單位'], [物總])[0])))
+            讀者.t += 1
+            簿.事實.append(('移轉', f'{ID}m', 讀者.t, '外', 人, 物總號, 總))
+            讀者.登記(句號, 數們[k], 總, 主, 物總, '單價', ID)
+            return None
         件數 = 簿.新量名('件')
         簿.量名[件數] = Fraction(移[-1][6])
         總 = 簿.新量名('錢')

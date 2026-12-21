@@ -120,7 +120,7 @@ def 讀(讀者, q):
 
 def 圖形解(q):
     記 = _圖形記(q)
-    if 記 is None or 記.get('反'):
+    if 記 is None or 記.get('反') or 記.get('附'):
         return None
     式, 值們, π, 後倍 = (記['式'], 記['值'], 記['π'], 記['後倍'])
     頭, 關係 = (記.pop('頭'), 記.pop('關係'))
@@ -154,6 +154,15 @@ def _圖形記(q):
     去單 = lambda s: re.sub('(?i)\\b(?:square|cubic)\\s+(?=[a-z]+)', lambda m: '' if _單位(s[m.end():].split()[0].strip('.,?')) else m.group(0), s)
     形們, 值, 滿, π, 已知 = ([], {}, None, None, [])
     多部件 = [d['詞'] for d in 概念詞._說法行('量·圖形多部件')]
+    邊和 = None
+    for i, s in enumerate(設):
+        r = _邊和句(s, 圖詞, 點, 多部件)
+        if r is None:
+            continue
+        if r == '拒' or 邊和 is not None:
+            return None
+        邊和 = r
+        設 = 設[:i] + [f"A {r['詞']}."] + 設[i + 1:]
     if 多部件 and any((re.search('(?i)\\b(?:' + '|'.join(map(re.escape, 多部件)) + ')\\b', s) for s in 設)):
         return None
     for s in 設:
@@ -198,9 +207,17 @@ def _圖形記(q):
         槽 = 點[形].get('槽位對應') or {}
     if 形.endswith('正方形') and '邊' not in 值 and (len(值) == 1) and ('長' in 值 or '寬' in 值):
         值['邊'] = 值.pop('長', None) or 值.pop('寬')
+    if 邊和 is not None:
+        if 形 != 邊和['形'] or 值 or 已知 or (滿 is not None) or (π is not None):
+            return None
+        值['邊'] = (None, 邊和['u'])
     if 已知:
         return _反記(q, 問句, 形, 點, 值, 已知, 滿, π, 屬性表, 去單)
     求, 答單, 冪, 液 = _問(去單(問句) if not re.search('(?i)\\b(?:square|cubic)\\s+[a-z]+', 問句) else 問句)
+    if 求 is None and 邊和 is not None and any((屬 == '邊' and re.search('(?i)\\b' + re.escape(w) + '\\b', 問句) for w, (屬, _) in 屬性表.items())):
+        求 = '邊'
+    if 求 == '邊' and 邊和 is not None:
+        槽 = {**槽, '邊': '邊'}
     if 求 is None or 求 not in 槽:
         return None
     制們, 基 = (set(), {})
@@ -235,7 +252,7 @@ def _圖形記(q):
             return None
     elif π is not None:
         return None
-    冪本 = {'面積': 2, '表面積': 2, '周長': 1, '體積': 3}[求]
+    冪本 = {'面積': 2, '表面積': 2, '周長': 1, '體積': 3, '邊': 1}[求]
     fs = {f for _, f in 基.values()}
     if None in fs:
         return None
@@ -262,14 +279,36 @@ def _圖形記(q):
         後倍 = 後倍 * 滿
     elif 液 and 求 == '體積':
         return None
-    值們 = {k: v * f for k, (v, f) in 基.items()}
+    值們 = {k: v * f for k, (v, f) in 基.items() if v is not None}
     記 = {'式': 式, '值': 值們, 'π': π, '後倍': 後倍, '求': 求, '題': q}
+    if 邊和 is not None:
+        記['未知'] = ['邊']
+        記['附'] = [(f"邊*{邊和['K']}", 邊和['N'] * 基['邊'][1])]
     名 = 形.split('·')[-1]
-    敘 = '、'.join((f'{k} {v}' for k, (v, _) in 基.items()))
+    敘 = '、'.join((f'{k} {v}' for k, (v, _) in 基.items())) + (f"；{邊和['K']} 條邊合起來 {邊和['N']}" if 邊和 is not None else '')
     頭 = f'短句：（圖形概念）{名}：{敘}' + (f'；π＝{π}' if π is not None else '') + (f'；裝到容量的 {滿}' if 滿 is not None else '')
     關係 = f'關係：{求}＝{式}（概念表 {形}）' + (f'；答案單位 {答單}' if 答單 else '')
     記['頭'], 記['關係'] = (頭, 關係)
     return 記
+
+def _邊和句(s, 圖詞, 點, 多部件):
+    數表 = 概念詞.值表('量·圖形邊數', '邊數')
+    K式, 形式 = (_字式(數表), _字式(圖詞))
+    m = re.search('(?i)\\b(?P<k>' + K式 + ')\\s+(?:of\\s+(?:the|its)\\s+)?sides\\s+of\\s+(?:a|an|the|this|that|its)\\s+(?P<形>' + 形式 + ')\\b', s) or re.search('(?i)\\bin\\s+(?:a|an|the|this|that)\\s+(?P<形>' + 形式 + '),?\\s+(?P<k>' + K式 + ')\\s+(?:of\\s+(?:the|its)\\s+)?sides\\b', s)
+    if not m:
+        return None
+    合 = list(概念詞.說法('量·圖形邊和')) + list(多部件)
+    if not re.search('(?i)\\b(?:' + '|'.join(map(re.escape, 合)) + ')\\b', s):
+        return None
+    形 = 圖詞[m['形'].lower()]
+    槽 = 點[形].get('槽位對應') or {}
+    式們 = [槽[k] for k in ('面積', '周長', '體積', '表面積') if 槽.get(k)]
+    if not 式們 or any((set(re.findall('[^\\s+\\-*/()\\d.]+', 式)) - {'邊'} for 式 in 式們)):
+        return '拒'
+    數們 = [x for x in re.finditer('(?<![\\w.,/])(\\d[\\d,]*(?:\\.\\d+)?)(?:\\s*-?\\s*(?P<u>[A-Za-z]+))?', s) if not m.start('k') <= x.start() < m.end('k')]
+    if len(數們) != 1 or not 數們[0]['u'] or _長度mm(數們[0]['u']) is None:
+        return '拒'
+    return {'形': 形, '詞': m['形'], 'K': int(數表[m['k'].lower()]), 'N': _分(數們[0][1]), 'u': 數們[0]['u']}
 
 def _已知所求(s, 吃):
     所 = 概念詞.值表('量·圖形所求', '所求')
@@ -379,7 +418,7 @@ def _交_圖形(簿, 記, 答):
         if isinstance(node, ast.Name):
             if node.id not in 名表:
                 v = 記['π'] if node.id == 'π' else 記['值'].get(node.id)
-                if v is None and (not (記.get('反') and node.id == 記['反'][0])):
+                if v is None and (not (記.get('反') and node.id == 記['反'][0])) and (node.id not in (記.get('未知') or ())):
                     raise ValueError(f'缺屬性 {node.id}')
                 名表[node.id] = 量(v, '屬')
             return 名表[node.id]
@@ -416,6 +455,13 @@ def _交_圖形(簿, 記, 答):
     except (ValueError, SyntaxError) as e:
         簿.未交.append(('圖形', str(e)))
         return False
+    for 附式, 附值 in 記.get('附') or ():
+        try:
+            n = 走(ast.parse(附式, mode='eval').body)
+        except (ValueError, SyntaxError) as e:
+            簿.未交.append(('圖形', str(e)))
+            return False
+        簿.量名[n] = Fraction(附值)
     答 = 量(None, 記['求'])
     if 記.get('反'):
         簿.量名[式值] = Fraction(記['反'][1])

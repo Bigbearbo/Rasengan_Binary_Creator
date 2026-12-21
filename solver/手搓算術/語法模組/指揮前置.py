@@ -410,6 +410,7 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 只換改到的句(q, 題文正規.被動雙賓)
     q = 只換改到的句(q, 題文正規.被動施事)
     q = 只換改到的句(q, 題文正規.被動未知得失)
+    q = 只換改到的句(q, 題文正規.否定類別問)
     q = 只換改到的句(q, 題文正規.省略與倍數還原)
     q = 題文正規_擴充.套用全部(q, 只換改到的句)
     q = 題文正規.單位統一(q)
@@ -427,6 +428,7 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 只換改到的句(q, 題文正規.容量句)
     q = 只換改到的句(q, 題文正規.合計代稱)
     q = 只換改到的句(q, 題文正規.親屬同位)
+    q = 只換改到的句(q, 題文正規.泛稱回指)
     q = 只換改到的句(q, 題文正規.住距干擾)
     q = 只換改到的句(q, 題文正規.屬性干擾)
     q = 只換改到的句(q, 題文正規.餘下分句)
@@ -537,7 +539,35 @@ def _事實表答一(q: str) -> dict:
         r['教材'], r['教材候選'] = 教材.標(r, q)
         from 答題顯示 import 加顯示
         r = 加顯示(題文空白正規(q), r)
+        r2 = _問單位對答(r)
+        if r2 is not r:
+            r = 加顯示(題文空白正規(q), r2)
     return r
+
+def _問單位對答(r: dict) -> dict:
+    if r.get('判') != '答' or r.get('答者') == '事實表' or r.get('單位來源') != '問句' or (not r.get('單位')):
+        return r
+    表 = str(r.get('表') or '')
+    m = re.search('(?m)^問 [^\\s.]+\\.(物\\d+)(?:@t\\d+)?\\s*$', 表)
+    if not m:
+        return r
+    mm = re.search(f'(?m)^名 {m[1]} = ([a-z]+) ;', 表)
+    if not mm:
+        return r
+    import 單位換算
+    答單, 問單 = (單位換算.單位(mm[1]), 單位換算.單位(str(r['單位']).split()[-1]))
+    if not 答單 or not 問單 or 答單.canon == 問單.canon:
+        return r
+    if any((k in 答單.dim for k in ('個數', '貨幣'))):
+        return r
+    倍 = 單位換算.倍(mm[1], str(r['單位']).split()[-1])
+    if 倍 is None:
+        return dict(r, 判='拒', 答=None, 類='規則守門', 因=f"【規則守門】答出的量單位 {mm[1]} 跟問句要的 {r['單位']} 不同維度（{r.get('來源')}）")
+    try:
+        值 = F(str(r['答'])) * 倍
+    except (ValueError, ZeroDivisionError):
+        return dict(r, 判='拒', 答=None, 類='規則守門', 因=f"【規則守門】答出的量單位 {mm[1]} 要換成 {r['單位']}，答案不是數")
+    return dict(r, 答=str(值.numerator) if 值.denominator == 1 else str(值), 來源=f"{r.get('來源')}｜問句單位換算 {mm[1]}→{r['單位']}")
 
 def _事實表答入(q: str) -> dict:
     import 世界事實
@@ -545,7 +575,7 @@ def _事實表答入(q: str) -> dict:
     q = 題文空白正規(q)
     import 問句讀法
     q = 問句讀法.假設子句入身(q)
-    因 = _模糊量(q) or _混類事件(q) or 率時長.時率跨日缺工時(q) or 率時長.反比工時(q)
+    因 = _模糊量(q) or _混類事件(q) or 率時長.時率跨日缺工時(q) or 率時長.反比工時(q) or 題文正規.泛稱指不明(q)
     if 因:
         return {'判': '拒', '答': None, '因': 因, '表': '', '類': '規則守門', '來源': '題給量守門'}
     因 = 世界事實.率主限題文(q) or 世界事實.問人不在題身(q) or 世界事實.留原處(q) or 世界事實.異主詞動帳(q) or 問句讀法.來源日不唯一(q) or 世界事實.百分鏈守門題文(q) or 問句讀法.問後事件非末(q) or 問句讀法.問動不符率(q) or 問句讀法.外人買無來源(q)

@@ -24,7 +24,7 @@ def 載題檔(p, 題欄=None, 標欄=None, 號欄=None, 組欄=None):
     p = Path(p)
     if p.suffix == '.txt':
         t = p.read_text(encoding='utf-8')
-        return [{'號': str(i), '題': q.strip(), '標': g.strip(), '應拒': False, '組': ''} for i, (q, g) in enumerate(re.findall('(.+?)\\nAnswer:\\s*([^\\n]+)', t.strip()), 1)]
+        return [{'號': str(i), '題': q.strip(), '標': None if g.strip() in ('拒', 'None', '') else g.strip(), '應拒': g.strip() in ('拒', 'None', ''), '組': ''} for i, (q, g) in enumerate(re.findall('(.+?)\\nAnswer:\\s*([^\\n]+)', t.strip()), 1)]
     rows = json.loads(p.read_text(encoding='utf-8')) if p.suffix == '.json' else [json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]
     out = []
     for i, d in enumerate(rows, 1):

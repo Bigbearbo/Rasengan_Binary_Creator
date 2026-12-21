@@ -324,6 +324,24 @@ def 否定部分(q: str) -> str:
         改 = True
     return ' '.join(句們) if 改 else q
 
+def 否定類別問(q: str) -> str:
+    句們 = 切句(q)
+    if not 句們 or not 句們[-1].rstrip().endswith('?'):
+        return q
+    問 = 句們[-1]
+    m = re.search('\\bnot (?P<a>[a-z]+) (?P<x>[a-z]+)\\b', 問)
+    if not m:
+        return q
+    a, x = (m['a'], m['x'])
+    頭 = x[:-1] if x.endswith('s') else x
+    身 = ' '.join(句們[:-1])
+    類 = {w.lower() for w in re.findall(f'(?i)\\b([a-z]+) {re.escape(頭)}s?\\b', 身)} - {'the', 'a', 'an', 'of', 'each', 'per', 'all', 'and', 'many', 'some', 'those', 'these', 'his', 'her', 'their'}
+    if a not in 類 or len(類) != 2:
+        return q
+    b = next(iter(類 - {a}))
+    句們[-1] = 問[:m.start()] + f'{b} {x}' + 問[m.end():]
+    return ' '.join(句們)
+
 def 全但不切() -> str:
     import 問句讀法
     主 = (問句讀法.載().get('全但') or {}).get('主詞') or []
@@ -632,6 +650,61 @@ def 親屬同位(q: str) -> str:
         return n
     新 = re.sub(f'\\b(?:[Hh]is|[Hh]er|[Tt]heir) ({親})\\b(?! [A-Z])', 換, 新)
     return 新
+
+def 泛稱回指(q: str) -> str:
+    表 = (載().get('泛稱回指') or {}).get('詞') or {}
+    if not 表:
+        return q
+    找 = list(re.finditer('\\b[Tt]he (' + _式(表) + ')\\b(?!\\s+[A-Z])', q))
+    if not 找:
+        return q
+    from 句子成分 import 是人名, _中性名
+    import 事件框架
+    名們 = _泛稱候選名(q)
+    if not 名們:
+        return q
+    性們 = {n: None if n.lower() in _中性名 else 事件框架._性別(n) for n in 名們}
+    出 = q
+    for w in sorted({m.group(1).lower() for m in 找}):
+        g, 複 = (表[w]['性'], 表[w]['複'])
+        if re.search('(?i)\\b(?:a|an|another|one|each|every|other|some)\\s+' + re.escape(w) + '\\b|\\b' + re.escape(複) + '\\b', q):
+            continue
+        同 = [n for n in 名們 if 性們[n] in (g, None)]
+        if len(同) != 1:
+            continue
+        首 = next((m.start() for m in 找 if m.group(1).lower() == w))
+        if not re.search('\\b' + re.escape(同[0]) + '\\b', q[:首]):
+            continue
+        出 = re.sub('\\b[Tt]he ' + re.escape(w) + '\\b(?!\\s+[A-Z])', 同[0], 出)
+    return 出
+
+def _泛稱候選名(q: str) -> list:
+    from 句子成分 import 是人名
+    名們 = []
+    for m in re.finditer('\\b[A-Z][a-z]+\\b', q):
+        n = m.group(0)
+        if re.search('\\b(?:Mr|Mrs|Ms|Miss|Dr|Mx)\\.?\\s*$', q[:m.start()]):
+            continue
+        if n not in 名們 and 是人名(n, q, m.start()):
+            名們.append(n)
+    return 名們
+
+def 泛稱指不明(q: str) -> str:
+    表 = (載().get('泛稱回指') or {}).get('詞') or {}
+    if not 表:
+        return ''
+    找 = list(re.finditer('\\b[Tt]he (' + _式(表) + ')\\b(?!\\s+[A-Z])', q))
+    if not 找:
+        return ''
+    from 句子成分 import _中性名
+    import 事件框架
+    w = 找[0].group(1).lower()
+    g = 表[w]['性']
+    前 = q[:找[0].start()]
+    候 = [n for n in _泛稱候選名(q) if re.search('\\b' + re.escape(n) + '\\b', 前) and (None if n.lower() in _中性名 else 事件框架._性別(n)) in (g, None)]
+    if len(候) >= 2:
+        return f"【規則守門】「the {w}」可能是 {'、'.join(候)}，指誰不明"
+    return ''
 
 def 住距干擾(q: str) -> str:
     表 = 載().get('住距干擾') or {}

@@ -1000,6 +1000,9 @@ class _讀者:
         if 性 and c and (_人性別(c) not in (性, None)):
             候 = [p for p in self.具名人們() if p != c and (not (受 and p == 排)) and (_人性別(p) in (性, None))]
             c = 候[0] if len(候) == 1 else None
+        elif 性 and c and (not 受) and (_人性別(c) is None) and _真名(c) and any((p != c and _真名(p) and (_人性別(p) in (性, None)) for p in self.具名人們())):
+            _代名歧義旗.append(f'{w} 可能是 {c} 或 {[p for p in self.具名人們() if p != c and _真名(p) and (_人性別(p) in (性, None))]}（{c} 性別不明）')
+            c = None
         if 受 and c:
             self.末受代 = (lw, c)
         return c
@@ -3925,8 +3928,21 @@ def _子類表(句們: list[str]) -> dict:
                 continue
             表.setdefault(_幹(頭), set()).add(修)
     return {k: v for k, v in 表.items() if len(v) >= 2}
+_代名歧義旗: list = []
+
+def _真名(p) -> bool:
+    import 句子成分 as _成
+    p = str(p or '')
+    return bool(p) and p[:1].isupper() and _成.是人名(p)
 
 def 讀(q: str):
+    _代名歧義旗.clear()
+    簿, 因 = _讀本(q)
+    if 簿 is None and _代名歧義旗 and (not str(因 or '').startswith('【規則守門】')):
+        因 = f'【規則守門】代名詞指誰不明：{_代名歧義旗[0]}；（讀不出：{因}）'
+    return (簿, 因)
+
+def _讀本(q: str):
     q = _速率縮寫問(q)
     句們 = _句們(q)
     if len(句們) == 1:

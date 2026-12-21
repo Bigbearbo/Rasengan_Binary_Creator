@@ -156,6 +156,35 @@
    "best friend"
   ]
  },
+ "泛稱回指": {
+  "_說明": "五十二任 12-22（組合出題 2302 指代移轉：Tom has 33 marbles. The boy buys 14 more. … the boy has now?）：the＋泛稱人物詞 回指題中唯一同性別人名（條件見 題文正規.泛稱回指）。詞 → 性（m／f，同 知識庫\\人名性別.json）、複（複數形；題中出現複數＝另有其人，不換）",
+  "詞": {
+   "boy": {
+    "性": "m",
+    "複": "boys"
+   },
+   "girl": {
+    "性": "f",
+    "複": "girls"
+   },
+   "man": {
+    "性": "m",
+    "複": "men"
+   },
+   "woman": {
+    "性": "f",
+    "複": "women"
+   },
+   "lady": {
+    "性": "f",
+    "複": "ladies"
+   },
+   "gentleman": {
+    "性": "m",
+    "複": "gentlemen"
+   }
+  }
+ },
  "餘下分句": {
   "_說明": "五十一任 12-20（使用者 GPT 仿 MGS 05:17）：He ate 5 cookies and now has 9 left／Six birds flew away, leaving 13 birds in the tree／There are now 31 passengers on the bus → 拆成逐句① 會讀的末量句（事實表改寫段）。",
   "現在詞": [

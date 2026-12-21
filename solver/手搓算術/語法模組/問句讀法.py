@@ -367,6 +367,14 @@ def 改寫(問, 讀):
         if not 具 and hasattr(讀, '_唯一人物'):
             u = 讀._唯一人物({'his': 'he', 'her': 'she'}.get(持, 持))
             具 = [u] if u else []
+        if len(具) > 1:
+            from 句子成分 import _中性名
+            import 事件框架
+            代性 = 'm' if 持 in ('he', 'his') else 'f'
+            性們 = [None if p.lower() in _中性名 else 事件框架._性別(p) for p in 具]
+            具2 = [p for p, g in zip(具, 性們) if g == 代性] if None not in 性們 else 具
+            if len(具2) == 1:
+                具 = 具2
         if len(具) != 1:
             return ('拒', f'【關係讀錯】問句代名詞 {持} 指誰不唯一：{具}')
         持 = 具[0]

@@ -378,5 +378,114 @@
     "Find": "Find how many {物} {他} lost."
    }
   }
+ },
+ "時長相加": {
+  "說明": "Codex 12-22 05:08：半小時再走 20 分＝50 分；改 30 minutes 不變；20→21 答案 +1；第二段換成別人做就不能加（問甲只算甲的）",
+  "活動": [
+   [
+    "walks",
+    "walk",
+    "walked",
+    "walking"
+   ],
+   [
+    "reads",
+    "read",
+    "read",
+    "reading"
+   ],
+   [
+    "swims",
+    "swim",
+    "swam",
+    "swimming"
+   ],
+   [
+    "practices piano",
+    "practice piano",
+    "practiced piano",
+    "practicing piano"
+   ]
+  ],
+  "時長1": {
+   "half an hour": 30,
+   "30 minutes": 30,
+   "a quarter of an hour": 15,
+   "15 minutes": 15,
+   "an hour": 60,
+   "1 hour": 60,
+   "an hour and a half": 90,
+   "1.5 hours": 90
+  },
+  "句": {
+   "完整": "{甲} {v3} for {t1}. Then {做者} {v3b} for {n} more minutes.",
+   "省略動詞": "{甲} {v3} for {t1} and then {n} more minutes.",
+   "分詞": "After {v_ing} for {t1}, {甲} {v3} for another {n} minutes."
+  },
+  "問": {
+   "How": "How many minutes did {甲} {v1} in total?",
+   "What": "What is the total number of minutes {甲} {v2}?",
+   "Find": "Find the total time, in minutes, that {甲} {v2}.",
+   "Determine": "Determine how many minutes {甲} {v2} altogether.",
+   "Calculate": "Calculate the total minutes {甲} {v2}."
+  }
+ },
+ "題族": {
+  "說明": "：題族＝固定名＋最短代表題＋生成規則（情境）＋預設種子；同名不重出。組合出題.py 族／出 --族 <名>",
+  "持有移轉／祈使問句／正式動詞": {
+   "情境": "持有祈使",
+   "代表題": "Tom has 40 apples. He gives 12 apples to Amy. Find how many apples Tom has now. → 28",
+   "種子": "1221"
+  },
+  "將來問句／if 句": {
+   "情境": "將來問句",
+   "代表題": "Priya has 78 cards. After buying 4 more cards, what will be the number of cards Priya has? → 82",
+   "種子": "1221"
+  },
+  "圖形反解／已知面積體積求邊": {
+   "情境": "圖形反解",
+   "代表題": "A parallelogram has an area of 156 square centimeters and a base of 13 centimeters. What is its height? → 12",
+   "種子": "1221"
+  },
+  "問句單位／換算／每時": {
+   "情境": "問句單位",
+   "代表題": "A train covers 360 kilometers in 4 hours. What is its average speed in kilometers per hour? → 90",
+   "種子": "1221"
+  },
+  "買賣／利潤虧損／反問應拒": {
+   "情境": "買賣",
+   "代表題": "Ann bought a bike for 50 dollars and sold it for 35 dollars. How much did she lose? → 15",
+   "種子": "1221"
+  },
+  "指代移轉／代名詞／泛稱": {
+   "情境": "指代移轉",
+   "代表題": "Daniel has 56 cards. He gives 25 to Maria. Find the number of cards he has now. → 31",
+   "種子": "2116"
+  },
+  "指代對照／兩人異性成對": {
+   "情境": "指代對照",
+   "代表題": "Tom has 8 apples. Mary has 12 apples. She eats 3. How many apples does Tom have? → 8",
+   "種子": "2116"
+  },
+  "兩人合計／省名詞": {
+   "情境": "兩人合計",
+   "代表題": "Tom has 5 apples and Amy 3. How many apples do they have altogether? → 8",
+   "種子": "2116"
+  },
+  "剩餘／the rest／其他": {
+   "情境": "剩餘",
+   "代表題": "A box holds 30 pencils. 8 pencils are red. The rest are blue. How many pencils are blue? → 22",
+   "種子": "2116"
+  },
+  "圖形省略／邊和／省單位": {
+   "情境": "圖形省略",
+   "代表題": "The total length of three sides of a square is 45 inches. What is its perimeter? → 60",
+   "種子": "2116"
+  },
+  "時長相加／混合單位／省略動詞": {
+   "情境": "時長相加",
+   "代表題": "Tom walks for half an hour and then 20 more minutes. How many minutes did Tom walk in total? → 50",
+   "種子": "1222"
+  }
  }
 }
