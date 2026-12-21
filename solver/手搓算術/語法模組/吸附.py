@@ -4256,6 +4256,7 @@ class _讀:
         s.物的計量單位 = {}
         s.異質 = None
         s.句文 = ''
+        s.前文 = ''
         s.句 = 0
         s.末人, s.末集合, s.t, s.容們 = (None, None, 0, [])
         s.人們 = set()
@@ -4508,6 +4509,8 @@ class _讀:
         if 格 == '受格' and s.本句主 in 候 and (類 == '人'):
             候 = [p for p in 候 if p != s.本句主] or [p for p in sorted(s.人們) if p != s.本句主]
             框 = f'；角色框：受格不指本句主詞 {s.本句主}'
+            if not 候 and any((_性別(n) == 性 and (not re.search(f'(?i)\\b(?:his|her|their) {n} (?:has|had|have|owns|owned|keeps|kept)\\b', s.前文)) for n in re.findall('(?i)\\b(?:his|her|their) ([a-z]+)\\b', s.前文))):
+                return None
             if not 候:
                 s.記(w, '〔指代未定〕', f'受格不指本句主詞 {s.本句主}，又沒別的人選')
                 s.缺主幹 = True
@@ -5424,6 +5427,7 @@ def 讀(q):
         if s.rstrip().endswith('?'):
             s = re.sub(_問句事件時點樣式, '', _問句時點正規(s))
         R.句文 = s
+        R.前文 = (R.前文 + ' ' + s).strip()
         xs = _原子(s)
         xs = R.名詞片語(xs)
         ws, k = ([], 0)

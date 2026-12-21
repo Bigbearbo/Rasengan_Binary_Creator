@@ -313,6 +313,20 @@
    "was owned by": "had"
   }
  },
+ "被動分詞前置量": {
+  "_說明": "五十一任 12-21（總指揮排隊②，組合出題 問句單位：Having been cut to 28 meters, a rope lies on the floor.）：句首「Having been V-ed 介 N 單位 (of X), 主詞 + 沒數的場景」＝主詞的量 → 換成已會的狀態句；場景子句沒數才換（題文正規.被動分詞前置量）",
+  "樣": {
+   "cut to": "{S} is {n} {u} long.",
+   "trimmed to": "{S} is {n} {u} long.",
+   "shortened to": "{S} is {n} {u} long.",
+   "filled with": "{S} holds {n} {u}{of}.",
+   "loaded with": "{S} holds {n} {u}{of}."
+  },
+  "被動量測": {
+   "measured at": "measures",
+   "weighed at": "weighs"
+  }
+ },
  "自家收藏": {
   "_說明": "五十一任 12-21（組合出題 1221b：Lena adds 18 coins to her collection → 收藏處當外地、扣 Lena 答 60，標 96）：「S adds N X to his/her/their 收藏詞」＝S 自己的帳變多 →「S gets N more X.」。所有格要指回主詞（人名或 he/she/they）。",
   "動詞": [
@@ -697,6 +711,14 @@
   "動詞": {
    "bought": [
     "bought",
+    "from"
+   ],
+   "acquired": [
+    "acquired",
+    "from"
+   ],
+   "obtained": [
+    "obtained",
     "from"
    ],
    "purchased": [

@@ -339,5 +339,44 @@
     "Calculate": "Calculate the perimeter of the square in {u}."
    }
   }
+ },
+ "買賣": {
+  "說明": "五十一任 12-22（總指揮 profit 卡）：買賣利潤／虧損；反問（問 profit 實際賠、問 loss 實際賺）標拒；一般減少 loses N X 當反例",
+  "件": [
+   "lamp",
+   "bike",
+   "chair",
+   "watch",
+   "TV",
+   "guitar"
+  ],
+  "單件": {
+   "一般": "{名} bought a {件} for {n1} dollars and sold it for {n2} dollars.",
+   "正式": "{名} paid {n1} dollars for a {件} and sold it for {n2} dollars."
+  },
+  "多件": {
+   "一般": "{名} buys {k} {物} at {p1} dollars each and sells them at {p2} dollars each.",
+   "正式": "{名} bought {k} {物} for {p1} dollars each. {他H} sold all {k} {物} for {p2} dollars each."
+  },
+  "問": {
+   "利": {
+    "How": "How much profit did {他} make?",
+    "What": "What was {所} profit?",
+    "Find": "Find {所} profit."
+   },
+   "虧": {
+    "How": "How much money did {他} lose?",
+    "What": "What was {所} loss?",
+    "Find": "Find {所} loss."
+   }
+  },
+  "減少": {
+   "句": "{名} had {n1} {物}. {他H} lost {n2} {物} at the park.",
+   "問": {
+    "How": "How many {物} did {他} lose?",
+    "What": "What is the number of {物} {他} lost?",
+    "Find": "Find how many {物} {他} lost."
+   }
+  }
  }
 }

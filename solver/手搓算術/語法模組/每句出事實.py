@@ -346,6 +346,12 @@ def 動名前置攤開(q: str) -> str:
 
 def _動名前置(x: str, 前們: list[str], 表) -> list[str] | None:
     m = re.match('^(' + 表['動名前置'].pattern + ')\\s+([a-z]+ing\\b.+?),\\s+((?:[Hh]e|[Ss]he|[A-Z][a-z]+)\\s+[a-z].*[.!])$', x)
+    問主 = None
+    if not m and (m := re.match('^(After)\\s+([a-z]+ing\\b.+?),\\s+((?:what|how|find|calculate|determine|compute)\\b.*[?.!])$', x)):
+        名們 = list(dict.fromkeys((w for w in re.findall('\\b[A-Z][a-z]+\\b', m.group(3)) if w not in ('He', 'She', 'What', 'How', 'Find', 'Calculate', 'Determine', 'Compute'))))
+        if len(名們) != 1:
+            return None
+        問主 = 名們[0]
     if not m:
         return None
     頭們 = re.split(表['動名並列'].pattern, m.group(2))
@@ -361,9 +367,11 @@ def _動名前置(x: str, 前們: list[str], 表) -> list[str] | None:
                 return None
             頭們[k] = 頭們[k][:mm.end()] + ' ' + 物.group(1) + 頭們[k][mm.end():]
     主句 = m.group(3)
-    主 = 主句.split()[0]
+    主 = 問主 or 主句.split()[0]
     import 句子成分 as _成
-    if 主.lower() in ('he', 'she'):
+    if 問主:
+        pass
+    elif 主.lower() in ('he', 'she'):
         性 = 'm' if 主.lower() == 'he' else 'f'
         全 = ' '.join(前們)
         頭字 = set(re.findall('\\b[A-Z][a-z]+\\b', m.group(2)))
@@ -385,7 +393,7 @@ def _動名前置(x: str, 前們: list[str], 表) -> list[str] | None:
             return None
         出.append(f'{主} {形[1]} {餘.strip()}.')
     主句 = 主句[0].upper() + 主句[1:]
-    if m.group(1) == 'After' and re.match('^\\S+\\s+(?:had|has|have)\\s+\\$?\\d', 主句):
+    if not 問主 and m.group(1) == 'After' and re.match('^\\S+\\s+(?:had|has|have)\\s+\\$?\\d', 主句):
         主句 = 'After that, ' + 主句
     return 出 + [主句] if m.group(1) == 'After' else [主句] + 出
 
@@ -743,7 +751,7 @@ def _被動主動(x: str) -> str:
 
     def 人(w):
         return w[0].upper() + w[1:] if w.split()[0] in ('his', 'her', 'their', 'the') else w
-    m = re.match('^' + n + ' (?:was|were|got) (?:then |later )?' + _被給 + ' (?:from (?P<a>' + _人片 + ') to (?P<b>' + _人片 + ')|to (?P<b2>' + _人片 + ') (?:from|by) (?P<a2>' + _人片 + ')|by (?P<a3>' + _人片 + ') to (?P<b3>' + _人片 + '))' + 尾, x)
+    m = re.match('^' + n + ' (?:was|were|got|is|are) (?:then |later )?' + _被給 + ' (?:from (?P<a>' + _人片 + ') to (?P<b>' + _人片 + ')|to (?P<b2>' + _人片 + ') (?:from|by) (?P<a2>' + _人片 + ')|by (?P<a3>' + _人片 + ') to (?P<b3>' + _人片 + '))' + 尾, x)
     if m:
         A, B = (m['a'] or m['a2'] or m['a3'], m['b'] or m['b2'] or m['b3'])
         return f'{人(A)} gave {物(m)} to {B}'
@@ -2820,6 +2828,8 @@ def _問(讀: _讀者, s: str) -> str | None:
         if len(序主) == N == len(主全) and N >= 2:
             s = f'How many {mq[1]} are there in all?'
     s原 = s
+    if ' if ' not in s and (mw := re.match('^What (?:will|would) be (the (?:number|amount) of [a-z].*\\?)$', s.strip())):
+        s = 'What is ' + mw.group(1)
     if not getattr(讀, '_問改寫中', False) and re.match('(?i)^(?:what is|find|calculate|determine)\\b', s.strip()):
         快 = _簿快照(讀)
         r = _通用問(讀, s)

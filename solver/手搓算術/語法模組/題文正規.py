@@ -814,6 +814,32 @@ def 自家收藏(q: str) -> str:
         return f"{m['S']} {v} {m['n']} more {m['x']}"
     return re.sub(式, 換, q)
 
+def 同句them還原(q: str) -> str:
+    import 單位換算
+
+    def 換(m):
+        前 = m.group(1)
+        物們 = {w for w in re.findall('(?<![$.\\d])\\b\\d+ ([a-z]+)\\b', 前) if w not in ('each', 'per', 'more') and getattr(單位換算.單位(w), 'dim', '') != '美元貨幣'}
+        if len(物們) != 1:
+            return m.group(0)
+        return f'{前}and {m.group(2)} the {物們.pop()} {m.group(3)} '
+    return re.sub('((?:^|(?<=[.!?]\\s))[^.!?]*?\\b\\d+ [a-z]+ [^.!?]*?)and ([a-z]+) them (at|for) (?=\\$?\\d)', 換, q)
+
+def 被動分詞前置量(q: str) -> str:
+    d = 載().get('被動分詞前置量') or {}
+    樣, 測 = (d.get('樣') or {}, d.get('被動量測') or {})
+    數 = '(?P<n>\\d[\\d,]*(?:\\.\\d+)?) (?P<u>[a-z]+)'
+    if 樣 and 'Having been' in q:
+        式 = re.compile('(?:^|(?<=[.!?] ))Having been (?P<v>' + '|'.join(map(re.escape, 樣)) + ') ' + 數 + '(?P<of> of [a-z]+)?, (?P<S>(?:[Aa]n?|[Tt]he) [a-z]+)(?P<r>[^.!?\\d]*)\\.')
+
+        def 換(m):
+            S = m['S'][0].upper() + m['S'][1:]
+            return 樣[m['v']].format(S=S, n=m['n'], u=m['u'], of=m['of'] or '')
+        q = 式.sub(換, q)
+    if 測:
+        q = re.sub('(?:^|(?<=[.!?] ))(?P<S>(?:[Aa]n?|[Tt]he) [a-z]+) (?:is|was) (?P<v>' + '|'.join(map(re.escape, 測)) + ') ' + 數 + '\\.', lambda m: f"{m['S']} {測[m['v']]} {m['n']} {m['u']}.", q)
+    return q
+
 def 他人所有物(q: str) -> str:
     d = 載().get('他人所有物') or {}
     消, 取 = (d.get('消耗') or [], d.get('取得') or [])

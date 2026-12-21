@@ -673,7 +673,7 @@ def _讀問(問句, q):
         mi = re.search('\\bin (?!all\\b|total\\b|cash\\b)((?:square |sq )?[a-z]+)\\b(?! per)', s)
         if 單 is None and mi and (mi.group(1) not in _停字):
             單 = mi.group(1)
-        if 單 is None and (re.search('\\b(?:how much|what)\\b', s) or _命令問(s)) and re.search('\\b(?:cost|pay|paid|earn|earned|spend|spent|money|price|charge|change|back|profit|save|saved|tip|tax|bill|discount|dollars?)\\b', s):
+        if 單 is None and (re.search('\\b(?:how much|what)\\b', s) or _命令問(s)) and re.search('\\b(?:cost|pay|paid|earn|earned|spend|spent|money|price|charge|change|back|save|saved|tip|tax|bill|discount|dollars?|' + '|'.join(map(re.escape, _損益問詞())) + ')\\b', s):
             單 = 'dollars'
         if 單 is None and re.search('\\bhow much (?:more )?(?:does|do|did|will) [a-z]+ (?:still )?need\\b', s):
             單 = 'dollars'
@@ -2870,6 +2870,9 @@ def _率實購(讀者, s, 未):
                 c['角色'] = 因 + str(c.get('角色') or '')
     return (留, 略)
 
+def _損益問詞(名=None):
+    return [w for d in 載入() if d.get('類') == '錢' and (名 is None or d['名'] == 名) for w in d.get('問詞') or []]
+
 def _率錢向(讀者, 名):
     import 問句讀法
     d = 問句讀法.載().get('錢向') or {}
@@ -3056,12 +3059,15 @@ def _率和問(讀者, s, 問, 未, 單=False):
     混 = '入' in 向們.values() and '出' in 向們.values()
     if 混:
         import 問句讀法
-        淨問 = (問句讀法.載().get('錢向') or {}).get('淨問') or []
-        if None in 向們.values() or not any((re.search('(?i)\\b' + re.escape(w) + '\\b', s) for w in 淨問)) or re.search('(?i)\\bthan\\b', s):
+        淨問 = ((問句讀法.載().get('錢向') or {}).get('淨問') or []) + _損益問詞('利潤')
+        有淨 = any((re.search('(?i)\\b' + re.escape(w) + '\\b', s) for w in 淨問))
+        虧問 = any((re.search('(?i)\\b' + re.escape(w) + '\\b', s) for w in _損益問詞('虧損')))
+        if 虧問 and 有淨:
+            return '世界事實·率：同時問利潤和虧損，讀不出要哪個'
+        if None in 向們.values() or not (有淨 or 虧問) or re.search('(?i)\\bthan\\b', s):
             return '世界事實·率：收入和支出的率混在一起，問法讀不出（不是淨額）'
     else:
-        import 問句讀法
-        淨必混 = (問句讀法.載().get('錢向') or {}).get('淨必混') or []
+        淨必混 = _損益問詞()
         if len(未) >= 2 and any((re.search('(?i)\\b' + re.escape(w) + '\\b', s) for w in 淨必混)):
             return '世界事實·率：問利潤／虧損，各條率的收支方向讀不出（相加不是淨額）'
     簿.量名['答'] = None
@@ -3076,7 +3082,10 @@ def _率和問(讀者, s, 問, 未, 單=False):
         簿.量名[入] = 簿.量名[出] = None
         簿.事實.append(('加總', 'W問入', 讀者.t, 入, [n for n, v in 向們.items() if v == '入']))
         簿.事實.append(('加總', 'W問出', 讀者.t, 出, [n for n, v in 向們.items() if v == '出']))
-        簿.事實.append(('比較', 'W問淨', 讀者.t, 入, 和, 物, '差', 出))
+        if 虧問:
+            簿.事實.append(('比較', 'W問淨', 讀者.t, 出, 和, 物, '差', 入))
+        else:
+            簿.事實.append(('比較', 'W問淨', 讀者.t, 入, 和, 物, '差', 出))
     else:
         簿.事實.append(('加總', 'W問和', 讀者.t, 和, [d['名'] for d in 未]))
     簿.事實.append(('比較', 'W問', 讀者.t, 和, '答', 物, '倍', '換'))
