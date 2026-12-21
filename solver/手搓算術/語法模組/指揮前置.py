@@ -144,6 +144,23 @@ def _讀格異主(b) -> bool:
         主們.add(mq.group(1) or mq.group(2))
     return len(主們) >= 2
 
+def _問子類直給(句們):
+    mm = re.match('(?i)how many ([a-z]+) ([a-z]+) (?:are|is|were|was|do|does|did|have|has|had|will|would|can|could)\\b', 句們[-1].strip()) if 句們 else None
+    if not mm:
+        return None
+    修, 頭 = map(re.escape, (mm[1], mm[2]))
+    給 = [x for s in 句們[:-1] for x in re.findall('(?i)\\b(\\d+(?:\\.\\d+)?) ' + 修 + ' ' + 頭 + '\\b', s)]
+    if len(給) != 1 or not any((re.search('(?i)(?<!' + 修 + ' )\\b' + 頭 + '\\b', s) for s in 句們[:-1])):
+        return None
+    return 給[0]
+
+def _樹修飾錯接(句們, 答) -> str:
+    n = _問子類直給(句們)
+    try:
+        return f'問的子類題身直接給 {n}，樹答 {答}（把全體當子類）' if n is not None and float(n) != float(答) else ''
+    except (TypeError, ValueError):
+        return ''
+
 def _雙收方(句們) -> set:
     import 字組
     收 = '([A-Z][a-z]+|(?:his|her|their) [a-z]+)'
@@ -378,12 +395,13 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     import 思考迴圈_題面 as _面
     q = _面.正規(q)
     q = 每句出事實.並列展開(q)
-    import 並列集合
+    import 教材
+    並列集合 = 教材.規則('並列集合')
     並列集合.標記(q)
     q = 只換改到的句(q, 每句出事實.動名前置攤開)
     q = 只換改到的句(q, 題文正規.事件正規)
     q = 只換改到的句(q, 題文正規.關係子句拆)
-    q = 只換改到的句(q, 題文正規.各自代稱)
+    q = 只換改到的句(q, 並列集合.各自代稱)
     q = 只換改到的句(q, 題文正規.各自分數)
     q = 只換改到的句(q, 題文正規.被動未知得失)
     q = 只換改到的句(q, 題文正規.省略與倍數還原)
@@ -584,7 +602,8 @@ def _不及物沒消費(q: str, r: dict) -> dict:
                 continue
             if c != x and (not 接) and re.search(f'(?m)^t\\d+ (?:移轉|量)\\([^)]*\\b{re.escape(名表[c])}\\b', 表):
                 return {'判': '拒', '答': None, '因': f"【規則守門】題身「{m容.group(0)}」，表上 {c} 帳沒接到 {x}（每{c}幾個{x}沒讀到）（原答 {r.get('答')}）", '表': 表, '類': '規則守門', '來源': r.get('來源')}
-    import 並列集合
+    import 教材
+    並列集合 = 教材.規則('並列集合')
     if re.match('^How (?:many|much) .+? (?:do|did|will) both [A-Z][a-z]+ and [A-Z][a-z]+ ', 問) and (not 並列集合.合計(問)):
         return {'判': '拒', '答': None, '因': f"【規則守門】問 both A and B 沒寫合計詞，合計或各自分不清（原答 {r.get('答')}）", '表': 表, '類': '規則守門', '來源': r.get('來源')}
     集 = 並列集合.物集合(問)
@@ -837,6 +856,8 @@ def _事實表答含樹(q: str) -> dict:
     import 樹讀者
     if 樹讀者.範圍() == '0':
         return r
+    if '（有起始量）' in str(r.get('因') or ''):
+        return r
     import 問句讀法 as _問讀
     import 率時長
     import 每句出事實
@@ -849,9 +870,11 @@ def _事實表答含樹(q: str) -> dict:
         return r
     if 子集拒 and (not re.search('(?m)^t(?:[1-9]\\d*|0 (?:取分|比較|加總))', str(t.get('表') or ''))):
         return dict(r, 類='規則守門', 因=f"{r.get('因') or ''}｜樹讀者沒收：樹表沒事件，等於拿總數答")
-    if '所求描述有事件動詞' in str(r.get('因') or '') and re.search('(?i)\\b(?:did|does|do|will)\\b[^?]*\\?\\s*$', 原) and (mq := re.search('(?m)^問 (\\S+)\\.(\\S+)', str(t.get('表') or ''))) and re.search('(?m)^t0 量\\(' + re.escape(mq[1]) + ', ' + re.escape(mq[2]) + ', (?!0\\s*\\))', str(t.get('表') or '')) and re.search('(?m)^t[1-9]\\d* (?:重複\\(\\S+ )?(?:移轉|移動)\\((?:' + re.escape(mq[1]) + ' -> |\\S+ -> ' + re.escape(mq[1]) + ',)', str(t.get('表') or '')):
+    if re.search('所求描述有事件動詞|移入（\\w+）不是恰好一筆|移入那句還有別的事件', str(r.get('因') or '')) and re.search('(?i)\\b(?:did|does|do|will)\\b[^?]*\\?\\s*$', 原) and (mq := re.search('(?m)^問 (\\S+)\\.(\\S+)', str(t.get('表') or ''))) and re.search('(?m)^t0 量\\(' + re.escape(mq[1]) + ', ' + re.escape(mq[2]) + ', (?!0\\s*\\))', str(t.get('表') or '')) and re.search('(?m)^t[1-9]\\d* (?:重複\\(\\S+ )?(?:移轉|移動)\\((?:' + re.escape(mq[1]) + ' -> |\\S+ -> ' + re.escape(mq[1]) + ',)', str(t.get('表') or '')):
         return dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：問事件量，樹問的是有起始量的持有")
     _句s = 每句出事實_句們(原)
+    if (修 := _樹修飾錯接(_句s, t.get('答'))):
+        return dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：{修}")
     if (雙 := _雙收方(_句s)) and any((re.search('\\b' + re.escape(a) + '\\b', _句s[-1]) for a in 雙)):
         return dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：問的人跟別人一起收到，每人分幾個沒說")
     末各源.append(('樹讀者', {'判': '答', '值': t['答']}))

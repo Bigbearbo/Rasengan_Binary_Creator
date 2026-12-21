@@ -1,5 +1,130 @@
 {
  "名": "並列集合",
+ "並列段": {
+  "_說明": "五十一任 12-20（ 並列＝集合，題身問句共用；12-21 從 題文正規.json 搬來）：合計詞（both 不算）；非名詞＝並列段末字是這些就不當成員；非人首字＝大寫並列段第一字是這些就不當人名集合",
+  "合計詞": [
+   "altogether",
+   "in total",
+   "in all",
+   "combined",
+   "together",
+   "total",
+   "sum"
+  ],
+  "非名詞": [
+   "times",
+   "more",
+   "fewer",
+   "less",
+   "each",
+   "every",
+   "other",
+   "others",
+   "of",
+   "than",
+   "as"
+  ],
+  "非人首字": [
+   "How",
+   "What",
+   "If",
+   "When",
+   "Then",
+   "After",
+   "Before",
+   "In",
+   "On",
+   "At",
+   "The",
+   "A",
+   "An",
+   "And",
+   "But"
+  ]
+ },
+ "各自代稱": {
+  "_說明": "五十一任 12-20（Ben has 10 cards and Ann has 5 cards. Both of them buy 2 more cards. → 吸附一般帳 讀成新群 S1 收 2，答 5；12-21 從 題文正規.json 搬來）：敘述句主詞是「全體＋各自」說法、題身恰好那麼多個人名 → 換成已會的「A and B each V …」。句裡有合做詞（together…）＝一起做，不換。兩人詞只在恰兩個人名時換；各自詞不限人數。",
+  "兩人詞": [
+   "both of them",
+   "the two of them",
+   "they both"
+  ],
+  "不換動詞": [
+   "is",
+   "are",
+   "was",
+   "were",
+   "has",
+   "have",
+   "had",
+   "cost",
+   "costs",
+   "weigh",
+   "weighs",
+   "contain",
+   "contains",
+   "hold",
+   "holds",
+   "measure",
+   "measures",
+   "cost",
+   "contained",
+   "held",
+   "weighed"
+  ],
+  "各自詞": [
+   "each of them",
+   "they each",
+   "all of them",
+   "they all"
+  ],
+  "人名後各自詞": [
+   "both",
+   "each",
+   "all"
+  ],
+  "受者介詞": [
+   "to",
+   "from",
+   "with",
+   "for"
+  ],
+  "已各自詞": [
+   "apiece",
+   "per person",
+   "per child",
+   "per student"
+  ],
+  "時長詞": [
+   "hour",
+   "hours",
+   "minute",
+   "minutes",
+   "day",
+   "days",
+   "week",
+   "weeks",
+   "second",
+   "seconds",
+   "month",
+   "months",
+   "year",
+   "years"
+  ],
+  "合做詞": [
+   "together",
+   "altogether",
+   "combined",
+   "in total",
+   "in all",
+   "between them",
+   "share",
+   "shared",
+   "each other",
+   "one another",
+   "jointly"
+  ]
+ },
  "先於敘": true,
  "動詞表": {
   "得": [

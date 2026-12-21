@@ -38,6 +38,8 @@ def _問容器(讀者, c: str) -> bool:
 def 讀(讀者, 句號: int, 句: str):
     r = _讀容器句(讀者, 句號, 句)
     if isinstance(r, str) and r.startswith('不歸'):
+        r = _讀容器回指(讀者, 句號, 句)
+    if isinstance(r, str) and r.startswith('不歸'):
         return _讀量詞句(讀者, 句號, 句)
     return r
 
@@ -108,6 +110,58 @@ def _讀容器句(讀者, 句號: int, 句: str):
     for i in (ID, 率ID):
         教材.註(簿, i, _名)
     讀者.容器已讀 = 已 | {j}
+    讀者.容器表 = getattr(讀者, '容器表', {}) | {_幹(mA['c']): (_幹(mA['x']), Fraction(xB[2]))}
+    return None
+
+def _讀容器回指(讀者, 句號: int, 句: str):
+    s = 句.strip()
+    表 = getattr(讀者, '容器表', {})
+    句型 = _表['句型']
+    m = re.match(句型['拆箱'], s, re.I)
+    if m:
+        c, x = (_幹(m['c']), _幹(m['x']))
+        if c in 表 and 表[c][0] == x:
+            return f'【規則守門】把 {x} 從 {c} 拿出來（量不變）這版不寫事件行，不答'
+        return '不歸：拆箱的容器沒讀過'
+    m = re.search(句型['容器回指'], s, re.I)
+    if not m:
+        return '不歸'
+    c = _幹(m['c'])
+    if c not in 表:
+        return '【規則守門】N of these 容器：容器每個裝幾個沒讀到' if any((_幹(mm['c']) == c for mm in (_容器句(t) for t in getattr(讀者, '句們', None) or []) if mm)) else '不歸'
+    x, M_ = 表[c]
+    xA = _一數(s)
+    if xA is None and m['n'].isalpha():
+        import 率時長
+        v = 率時長._字.get(m['n'].lower())
+        xA = (m.start('n'), m.end('n'), Fraction(v), m['n']) if v is not None and (not any((c.isdigit() for c in s))) else None
+    if xA is None or str(xA[3]) != m['n']:
+        return '【規則守門】容器回指句要恰好一個數'
+    import 教材
+    import 每句出事實 as M
+    簿 = 讀者.簿
+    舊鍵 = set(簿.數格)
+    n0 = len(簿.事實)
+    因 = M._讀一句本(讀者, 句號, s[:m.start()] + f'{xA[2]} {x}' + s[m.end():])
+    if 因:
+        return f'【規則守門】容器回指句換成內容物讀不出（{因}）'
+    N = Fraction(xA[2])
+    候 = [k for k in range(n0, len(簿.事實)) if 簿.事實[k][0] in ('移轉', '量') and 簿.事實[k][-1] == N]
+    if len(候) != 1:
+        return '【規則守門】容器回指句讀出的量對不上'
+    k = 候[0]
+    f = 簿.事實[k]
+    件, 總 = (簿.新量名('件'), 簿.新量名('總'))
+    簿.量名[件], 簿.量名[總] = (xA[2], None)
+    簿.事實[k] = f[:-1] + (總,)
+    率ID = f'{f[1]}容'
+    簿.事實.append(('率', 率ID, f[2], 總, 件, f[-2], M_))
+    for key in [y for y in 簿.數格 if y not in 舊鍵 and y[0] == 句號]:
+        del 簿.數格[key]
+    if not m['n'].isalpha():
+        簿.數格[句號, xA[0]] = {'格': 件, '值': xA[2], '文': xA[3], '主': '', '物': c, '角色': '容器件數'}
+    for i in (f[1], 率ID):
+        教材.註(簿, i, _名)
     return None
 
 def _去冠詞(s: str) -> str:

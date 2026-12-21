@@ -7,6 +7,8 @@
  "讀句函式": "規則:讀",
  "句型": {
   "容器句": "\\b(?P<n>\\d+) (?P<c>[a-z]+) of (?P<x>[a-z]+)\\b",
+  "容器回指": "\\b(?P<n>\\d+|one|two|three|four|five|six|seven|eight|nine|ten) of (?:these|the|those|its|his|her|their) (?P<c>[a-z]+)\\b",
+  "拆箱": "^(?P<s>.+?) (?:removes?|removed|takes?|took|unpacks?|unpacked|empties|emptied) all (?:of )?the (?P<x>[a-z]+) (?:from|out of) (?:the|these|those|its|his|her|their) (?P<c>[a-z]+)\\s*\\.?$",
   "每容器": [
    "^(?:each|every) (?P<c>[a-z]+) (?:has|had|holds|held|contains|contained|comes with|came with|is filled with|was filled with|has got) (?P<m>\\d+) (?P<x>[a-z]+)\\s*\\.?$",
    "^there (?:are|were) (?P<m>\\d+) (?P<x>[a-z]+) in each (?P<c>[a-z]+)\\s*\\.?$"

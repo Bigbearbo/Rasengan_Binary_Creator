@@ -106,3 +106,123 @@ def 讀句(讀者, 句號: int, 句: str):
         if len(已有) < 2:
             return '【規則守門】並列代詞找不到先前提到的成員，不猜主詞'
     return '不歸：不是並列集合句型'
+_段快: dict = {}
+_數式 = '\\d+(?:\\.\\d+)?'
+_名式 = '(?!and\\b)[a-z][a-z-]*'
+
+def _式(詞們) -> str:
+    return '|'.join((re.escape(w) for w in sorted(詞們, key=len, reverse=True))) or '(?!)'
+
+def 段們(句: str) -> list:
+    if 句 in _段快:
+        return _段快[句]
+    out = []
+    表 = _表['並列段']
+    停 = set(表.get('非名詞') or [])
+    for m in re.finditer(f'\\b{_數式} (?:{_名式} )?{_名式}(?:, {_數式} (?:{_名式} )?{_名式})*,? and {_數式} (?:{_名式} )?{_名式}\\b', 句):
+        項 = re.findall(f'({_數式}) ((?:{_名式} )?{_名式})', m.group(0))
+        if any((w.split()[-1] in 停 for _, w in 項)):
+            continue
+        out.append({'種': '數物', '成員': [w for _, w in 項], '數': [n for n, _ in 項], '起': m.start(), '訖': m.end()})
+    m = re.match(f'^How many ((?:{_名式} )?{_名式}(?:, (?:{_名式} )?{_名式})*,? and (?:{_名式} )?{_名式}) (?=do|does|did|are|were|will|can)', 句)
+    if m and (not re.match('(?:more|fewer|less)\\b', m.group(1))):
+        項 = [x.strip() for x in re.split(',\\s*(?:and\\s+)?|\\s+and\\s+', m.group(1)) if x.strip()]
+        if len(項[-1].split()) == 2 and all((len(x.split()) == 1 for x in 項[:-1])):
+            頭 = 項[-1].split()[1]
+            項 = [f'{x} {頭}' for x in 項[:-1]] + 項[-1:]
+        if len(項) >= 2 and (not any((x.split()[-1] in 停 for x in 項))):
+            out.append({'種': '物', '成員': 項, '起': m.start(1), '訖': m.end(1)})
+    for m in re.finditer('\\b[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+\\b', 句):
+        項 = re.findall('[A-Z][a-z]+', m.group(0))
+        if 項[0] in set(表.get('非人首字') or []):
+            continue
+        out.append({'種': '人', '成員': 項, '起': m.start(), '訖': m.end()})
+    _段快[句] = out
+    return out
+
+def 合計(句: str) -> bool:
+    return bool(re.search('(?i)\\b(?:' + _式(_表['並列段'].get('合計詞') or []) + ')\\b', 句))
+
+def 共頭(問句: str) -> bool:
+    集 = 物集合(問句) or []
+    return len(集) >= 2 and all((len(x.split()) == 2 for x in 集)) and (len({x.split()[1] for x in 集}) == 1)
+
+def 標記(q: str) -> None:
+    import 題文正規
+    for s in 題文正規.切句(q):
+        段們(s.strip())
+
+def 物集合(問句: str) -> list | None:
+    for d in 段們(問句.strip()):
+        if d['種'] == '物':
+            return d['成員']
+    return None
+
+def 各自代稱(q: str) -> str:
+    import 題文正規
+    表 = _表.get('各自代稱') or {}
+    if not 表:
+        return q
+    from 句子成分 import 是人名
+    句們 = 題文正規.切句(q)
+    if len(句們) < 2:
+        return q
+    身 = ' '.join(句們[:-1])
+    名們 = []
+    for w in re.findall('\\b[A-Z][a-z]+\\b', 身):
+        if w not in 名們 and 是人名(w, q):
+            名們.append(w)
+    非首大寫 = {w for s in 句們[:-1] for w in re.findall('(?<!^)(?<![.!?] )\\b[A-Z][a-z]+\\b', s)}
+    if len(名們) < 2 or 非首大寫 - set(名們):
+        return q
+    受 = _式(表.get('受者介詞') or [])
+    if 受:
+        親 = _式((題文正規.載().get('親屬同位') or {}).get('親屬詞') or ['friend'])
+        受片 = f'(?:{受}) (?:(?:his|her|their) (?:{親}) )?'
+        名們 = [n for n in 名們 if not all((re.search(f'(?i)\\b{受片}{n}\\b', 身[max(0, m.start() - 30):m.end()]) for m in re.finditer(f'\\b{n}\\b', 身)))]
+        if len(名們) < 2:
+            return q
+    合做 = re.compile(f"(?i)\\b(?:{_式(表.get('合做詞') or [])})\\b")
+    不換 = {w.lower() for w in 表.get('不換動詞') or []}
+    全名 = ', '.join(名們[:-1]) + f' and {名們[-1]}'
+    兩人 = _式(表.get('兩人詞') or [])
+    各自 = _式(表.get('各自詞') or [])
+    名式 = '|'.join((re.escape(n) for n in 名們))
+    後詞 = _式(表.get('人名後各自詞') or [])
+    時長 = _式(表.get('時長詞') or [])
+    已各 = _式(表.get('已各自詞') or [])
+    改 = False
+    分數 = _式((題文正規.載().get('各自分數') or {}).get('分數詞') or [])
+    for i, s in enumerate(句們[:-1]):
+        有數 = re.search('\\d', s) or (分數 != '(?!)' and re.search(f'(?i)\\b(?:{分數}) of their\\b', s))
+        if 受 and re.search(f'(?i)\\b{受片}(?:{名式})\\b', s):
+            continue
+        if not 有數 or (時長 and re.search(f'(?i)\\b(?:for|in) \\S+ (?:{時長})\\b', s)) or (已各 and re.search(f'(?i)\\b(?:{已各})\\b', s)):
+            continue
+        m前 = re.match('(?i)^((?:then|later|after that|next|finally),?\\s+)?', s)
+        前, 身句 = (s[:m前.end()], s[m前.end():])
+        新 = None
+        m = re.match(f'(?i)^(?:(?P<兩>{兩人})|(?P<各>{各自}))\\s+(?P<v>[a-z]+)\\b', 身句)
+        if 合做.search(s):
+            if m and (m['各'] or len(名們) == 2) and (not re.match('(?i)each\\b', 身句)):
+                句們[i] = 前 + 全名 + ' ' + 身句[m.start('v'):]
+                改 = True
+            continue
+        if m and (m['各'] or len(名們) == 2):
+            新 = f"{全名} each {身句[m.start('v'):]}"
+        if 新 is None:
+            m = re.match(f'^(?:[Bb]oth\\s+)?(?P<a>{名式}) and (?P<b>{名式})\\s+(?:(?P<w>{後詞})\\s+)?(?P<v>[a-z]+)\\b', 身句)
+            if m and m['a'] != m['b'] and (m['w'] or 身句[:4].lower() == 'both') and ((m['w'] or '').lower() != 'each'):
+                新 = f"{m['a']} and {m['b']} each {身句[m.start('v'):]}"
+        if 新 is None and len(re.findall('\\d+', 身句)) == 1:
+            m = re.match('^[Tt]hey\\s+(?P<v>[a-z]+)\\b(?P<r>.*?\\d+.*?)\\s+each\\s*\\.$', 身句)
+            if m:
+                新 = f"{全名} each {m['v']}{m['r']}."
+        if 新 is None:
+            continue
+        v = re.match('(?i)^.*?\\beach\\s+([a-z]+)', 新).group(1).lower()
+        if v in 不換:
+            continue
+        句們[i] = 前 + (新 if 前 else 新[0].upper() + 新[1:])
+        改 = True
+    return ' '.join(句們) if 改 else q

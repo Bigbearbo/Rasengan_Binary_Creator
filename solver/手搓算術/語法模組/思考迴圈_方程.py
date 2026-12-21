@@ -1565,6 +1565,9 @@ def 乘法鏈(q):
         return None
     if re.search("\\b(?:unavailable|except|not|never|without|closed|broken|missing|than|every day|daily|weekly|from monday|a week)\\b|n't\\b", 本, re.I):
         return None
+    mm = re.match('(?i)how many ([a-z]+) ([a-z]+)\\b', 問)
+    if mm and re.search('\\d+ ' + re.escape(mm.group(1)) + ' ' + re.escape(mm.group(2)) + '\\b', 本, re.I) and re.search('(?<!' + re.escape(mm.group(1)) + ' )\\b' + re.escape(mm.group(2)) + '\\b', 本, re.I):
+        return None
     import 每句出事實 as _每
     for m in re.finditer('\\b([a-z]+)\\s+\\d+(?:\\.\\d+)?\\s+(?:[a-z-]+\\s+){0,2}?(?:to|into|onto|from|out of)\\s+each\\s+(?!of\\b)[a-z]+', 本, re.I):
         if _每._向表('被動動向').get(m.group(1).lower()):

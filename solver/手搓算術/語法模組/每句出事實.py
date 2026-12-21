@@ -41,6 +41,22 @@ def _方向() -> dict:
             out.setdefault(w, '得')
         _方向快 = out
     return _方向快
+_泛收快 = None
+
+def _泛收動詞() -> set:
+    global _泛收快
+    if _泛收快 is None:
+        out = set()
+        try:
+            import 概念詞
+            for l in open(_MOD / '英文階梯' / '概念表_分' / '移轉_得失.jsonl', encoding='utf-8'):
+                d = json.loads(l)
+                if d.get('泛收'):
+                    out |= {d['詞']} | set(概念詞.詞形(d['詞']))
+        except Exception:
+            pass
+        _泛收快 = out
+    return _泛收快
 _從他得快: dict = {}
 
 def _從他得(詞形: str) -> bool:
@@ -789,8 +805,8 @@ def _主動化(x):
     x = re.sub('^(?:Altogether|Together|In total|Combined), ([A-Z][a-z]+ and [A-Z][a-z]+ have \\d+(?:\\.\\d+)? [a-z]+(?: [a-z]+)?)\\.?$', '\\1 altogether.', x)
     m = re.match('^(' + _主片 + ') (has|had|have|owns|possesses|started with|starts with|bought|buys|got|gets) (.+?)\\.?$', x)
     if m:
-        import 並列集合
-        段 = [d for d in 並列集合.段們(m.group(3)) if d['種'] == '數物' and d['起'] == 0 and (d['訖'] == len(m.group(3)))]
+        import 教材
+        段 = [d for d in 教材.規則('並列集合').段們(m.group(3)) if d['種'] == '數物' and d['起'] == 0 and (d['訖'] == len(m.group(3)))]
         if 段:
             x = ' '.join((f'{m.group(1)} {m.group(2)} {n} {w}.' for n, w in zip(段[0]['數'], 段[0]['成員']))).rstrip('.')
     m = re.match('^(' + _主片 + ') ([a-z]+ [^,]*?(?:\\d|half|third|fourth|quarter|fifth)[^,]*?) and ([a-z]+) (.+?)\\.?$', x)
@@ -3152,7 +3168,8 @@ def _問(讀: _讀者, s: str) -> str | None:
         簿.量角色[名] = {'句': -1, '文': m.group(0), '角色': '所求·差', '由': []}
         簿.問 = 名
         return None
-    import 並列集合
+    import 教材
+    並列集合 = 教材.規則('並列集合')
     集 = 並列集合.物集合(s)
     m差 = re.match('^How many (?P<w>more|fewer) (?P<x>(?:[a-z-]+ )?[a-z]+) than (?P<y>(?:[a-z-]+ )?[a-z]+) (?:does|do|did) (?P<s>' + _主片 + ') (?:have|own|keep|hold)(?: now| left)?\\?$', s)
     if m差 and 讀.物名(m差['x']) != 讀.物名(m差['y']):
@@ -3326,9 +3343,12 @@ def _通用後備(讀, s, 因):
     if getattr(讀, '_問改寫中', False):
         return 因
     快 = _簿快照(讀)
-    if _問移出量(讀, s) is None:
+    移 = _問移出量(讀, s)
+    if 移 is None:
         return None
     _簿還原(讀, 快)
+    if '（有起始量）' in str(移):
+        return 移
     if _通用問(讀, s) is None:
         return None
     _簿還原(讀, 快)
@@ -3387,17 +3407,26 @@ def _總數被動問(讀, s):
 def _問移出量(讀, s):
     簿 = 讀.簿
     m = re.match('(?i)^how many (?P<o>[a-z]+(?: [a-z]+)?) (?:does|did|do|will) (?P<s>[a-z]+(?: [a-z]+){0,2}?) (?P<v>[a-z]+)(?: away| out| off)?(?: to (?P<給>[A-Z][a-z]+(?: [A-Z][a-z]+)?))?(?P<總> in total| altogether| in all| combined)?\\??$', s.strip())
-    if not m or _方向().get(m['v'].lower()) != '失' or m['v'].lower() in ('have', 'own', 'keep', 'hold', 'contain'):
+    if not m or _方向().get(m['v'].lower()) not in ('失', '得') or m['v'].lower() in ('have', 'own', 'keep', 'hold', 'contain'):
+        return '不歸'
+    得 = _方向().get(m['v'].lower()) == '得'
+    if 得 and m['給']:
         return '不歸'
     物 = 讀.物名(m['o'])
     主 = 讀.主(m['s'])
     if 主 is None and m['s'].lower() in _主代們():
         帳主們 = sorted({p for p, o in 讀.見 if o == 物})
         主 = 帳主們[0] if len(帳主們) == 1 else None
+    if (主 is None or (主, 物) not in 讀.見) and m['s'].lower().startswith('the '):
+        頭 = m['s'].lower().split()[-1]
+        帳主們 = sorted({p for p, o in 讀.見 if o == 物 and str(p).lower().split()[-1:] == [頭]})
+        主 = 帳主們[0] if len(帳主們) == 1 else None
     if 主 is None or (主, 物) not in 讀.見:
         return '【關係讀錯】問移出量的主體／物題身沒有帳'
     人, 物號 = (簿.人號(主), 簿.物號(物))
     出 = [f for f in 簿.事實 if f[0] == '取分' and f[3] == 人 and (f[4] == '外') and (f[5] == 物號) or (f[0] == '移轉' and f[3] == 人 and (f[5] == 物號))]
+    if 得:
+        return _問移入量(讀, m, 主, 人, 物號)
     if m['總'] and len(出) >= 2:
         try:
             import 概念詞
@@ -3439,6 +3468,39 @@ def _問移出量(讀, s):
         return f'【關係讀錯】{主} 的 {物} 移出不是恰好一筆（{len(出)}），問的是哪一筆讀不出'
     t = 出[0][2]
     簿.問 = f'{人}.{物號}@t{t - 1} - {人}.{物號}@t{t}'
+    return None
+
+def _問移入量(讀, m, 主, 人, 物號):
+    簿 = 讀.簿
+    try:
+        import 概念詞
+        形 = {m['v'].lower()} | set(概念詞.詞形(m['v'].lower())) | {w for w in _方向() if m['v'].lower() in set(概念詞.詞形(w))}
+    except Exception:
+        形 = {m['v'].lower()}
+    句們 = _句們(讀.原文 or '')
+
+    def _句號(f):
+        mi = re.match('S(\\d+)\\.', str(f[1]))
+        return int(mi.group(1)) if mi else None
+    泛收 = m['v'].lower() in _泛收動詞()
+
+    def _句有動(f):
+        i = _句號(f)
+        return i is not None and i < len(句們) and (泛收 or any((re.search('\\b' + re.escape(w) + '\\b', 句們[i], re.I) for w in 形)))
+    本帳 = [f for f in 簿.事實 if f[0] != '量' and len(f) > 5 and (f[5] == 物號) and (人 in f[3:5])]
+    入 = [f for f in 本帳 if f[0] == '移轉' and f[4] == 人 and _句有動(f)]
+
+    def _有值(v):
+        if not isinstance(v, str):
+            return v != 0
+        return 簿.量名.get(v, 0) is not None or any((v in g[3:] for g in 簿.事實 if g[0] != '量'))
+    起 = any((f[0] == '量' and f[2] == 0 and (f[3] == 人) and (f[4] == 物號) and _有值(f[5]) for f in 簿.事實))
+    尾 = '（有起始量）' if 起 else ''
+    if not 入 or (len(入) >= 2 and (not m['總'])):
+        return f"【關係讀錯】{主} 的 {m['o']} 移入（{m['v']}）不是恰好一筆（{len(入)}），問的是哪一筆讀不出{尾}"
+    if any((_句號(g) == _句號(f) for f in 入 for g in 本帳 if g not in 入)) or len({f[2] for f in 入}) != len(入):
+        return f"【關係讀錯】{主} 的 {m['o']} 移入那句還有別的事件，分不出 {m['v']} 的量{尾}"
+    簿.問 = ' + '.join((f'({人}.{物號}@t{f[2]} - {人}.{物號}@t{f[2] - 1})' for f in sorted(入, key=lambda f: f[2])))
     return None
 _被動前 = {'was', 'were', 'is', 'are', 'be', 'been', 'being', 'got', 'get', 'gets', 'getting'}
 

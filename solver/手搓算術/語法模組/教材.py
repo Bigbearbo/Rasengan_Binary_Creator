@@ -80,6 +80,18 @@ def 函式(e: dict, 鍵: str):
         _快[k] = getattr(m, 函)
     return _快[k]
 
+def 規則(名: str):
+    k = (名, '規則模組')
+    if k not in _快:
+        e = 找(名)
+        if e is None:
+            raise KeyError(f'沒有教材 {名}')
+        spec = importlib.util.spec_from_file_location(f"教材_{e['種']}_{e['名']}", e['夾'] / '規則.py')
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        _快[k] = m
+    return _快[k]
+
 def 先讀們() -> list:
     return [(e['名'], f) for e in 掃() if e['種'] == '讀者' and e['觸發'].get('先於敘') and 上線(e['名']) and (f := 函式(e, '讀句函式'))]
 
@@ -187,13 +199,17 @@ def 驗一(e: dict, 印=print) -> dict:
     return 結
 
 def 驗(名們=None, 寫=True, 印=print) -> dict:
-    表 = dict(_上線表())
+    表, 新 = (dict(_上線表()), {})
     for e in 掃():
         if 名們 and e['名'] not in 名們:
             continue
         結 = 驗一(e, 印)
-        表[e['名']] = {'種': e['種'], '過': 結['過'], '對': 結['對'], '題數': 結['題數'], '雜湊': 雜湊(e), '時': time.strftime('%m-%d %H:%M')}
+        新[e['名']] = {'種': e['種'], '過': 結['過'], '對': 結['對'], '題數': 結['題數'], '雜湊': 雜湊(e), '時': time.strftime('%m-%d %H:%M')}
+    表.update(新)
     if 寫:
+        _快.pop('上線', None)
+        表 = dict(_上線表())
+        表.update(新)
         with open(上線檔, 'w', encoding='utf-8', newline='') as f:
             f.write(json.dumps(表, ensure_ascii=False, indent=1) + '\n')
         _快.pop('上線', None)

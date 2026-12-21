@@ -128,89 +128,6 @@
    "in all"
   ]
  },
- "各自代稱": {
-  "_說明": "五十一任 12-20（Ben has 10 cards and Ann has 5 cards. Both of them buy 2 more cards. → 吸附一般帳 讀成新群 S1 收 2，答 5）：敘述句主詞是「全體＋各自」說法、題身恰好那麼多個人名 → 換成已會的「A and B each V …」。句裡有合做詞（together…）＝一起做，不換。兩人詞只在恰兩個人名時換；各自詞不限人數。",
-  "兩人詞": [
-   "both of them",
-   "the two of them",
-   "they both"
-  ],
-  "不換動詞": [
-   "is",
-   "are",
-   "was",
-   "were",
-   "has",
-   "have",
-   "had",
-   "cost",
-   "costs",
-   "weigh",
-   "weighs",
-   "contain",
-   "contains",
-   "hold",
-   "holds",
-   "measure",
-   "measures",
-   "cost",
-   "contained",
-   "held",
-   "weighed"
-  ],
-  "各自詞": [
-   "each of them",
-   "they each",
-   "all of them",
-   "they all"
-  ],
-  "人名後各自詞": [
-   "both",
-   "each",
-   "all"
-  ],
-  "受者介詞": [
-   "to",
-   "from",
-   "with",
-   "for"
-  ],
-  "已各自詞": [
-   "apiece",
-   "per person",
-   "per child",
-   "per student"
-  ],
-  "時長詞": [
-   "hour",
-   "hours",
-   "minute",
-   "minutes",
-   "day",
-   "days",
-   "week",
-   "weeks",
-   "second",
-   "seconds",
-   "month",
-   "months",
-   "year",
-   "years"
-  ],
-  "合做詞": [
-   "together",
-   "altogether",
-   "combined",
-   "in total",
-   "in all",
-   "between them",
-   "share",
-   "shared",
-   "each other",
-   "one another",
-   "jointly"
-  ]
- },
  "親屬同位": {
   "_說明": "五十一任 12-20（adv51a-19：Leo has 30 marbles and his sister Mia has 18 marbles. … How many marbles does his sister have now? 逐句① 拒）：題身「his/her/their 親屬詞 Name」→ 去掉同位語只留 Name，題中別處單獨的「his/her/their 親屬詞」（後面沒接人名）換成 Name。同一親屬詞對到兩個人名就不換。",
   "親屬詞": [
@@ -548,48 +465,6 @@
    "triple": "3",
    "thrice": "3"
   }
- },
- "並列集合": {
-  "_說明": "五十一任 12-20（ 並列＝集合，題身問句共用 並列集合.py）：合計詞（both 不算）；非名詞＝並列段末字是這些就不當成員；非人首字＝大寫並列段第一字是這些就不當人名集合",
-  "合計詞": [
-   "altogether",
-   "in total",
-   "in all",
-   "combined",
-   "together",
-   "total",
-   "sum"
-  ],
-  "非名詞": [
-   "times",
-   "more",
-   "fewer",
-   "less",
-   "each",
-   "every",
-   "other",
-   "others",
-   "of",
-   "than",
-   "as"
-  ],
-  "非人首字": [
-   "How",
-   "What",
-   "If",
-   "When",
-   "Then",
-   "After",
-   "Before",
-   "In",
-   "On",
-   "At",
-   "The",
-   "A",
-   "An",
-   "And",
-   "But"
-  ]
  },
  "各自分數": {
   "_說明": "五十一任 12-20（adv51a-16：They each give half of their stickers to Lucy → 逐句① 拒「沒數的比較句」）：「A and B (and C) each V 分數詞 of their X …」→ 每人一句「A V 分數詞 of A's X …」。分數詞放這裡。",
