@@ -527,6 +527,33 @@ def 各自比較展開(q: str) -> str:
         改 = True
     return ' '.join(句們) if 改 else q
 
+def 被動雙賓(q: str) -> str:
+    d = 載().get('被動雙賓') or {}
+    表, 受格 = (d.get('動詞') or {}, d.get('受格') or {})
+    if not 表 or not re.search('(?i)\\b(?:is|are|was|were|been) (?:' + _式(表) + ') ', q):
+        return q
+    import 數詞
+    詞值 = 數詞.整數詞()
+    子 = re.compile(f'^(?P<前>(?:[A-Z][^,]*,\\s+)?)(?P<r>{_式(受格)}|[A-Z][a-z]+|[Tt]he [a-z]+) (?:is|are|was|were|has been|have been|had been) (?P<v>{_式(表)}) (?P<n>\\$?\\d[\\d,]*(?:\\.\\d+)?|(?i:{_式(詞值)})) (?P<x>(?:[a-z]+ )?[a-z]+) by (?P<a>[A-Z][a-z]+|(?:the|his|her|their|a|an) [a-z]+)(?P<rest>(?:[ ,][^.]*)?)\\.$')
+    冠 = ('The', 'His', 'Her', 'Their', 'A', 'An')
+    句們 = 切句(q)
+    改 = False
+    for i, s in enumerate(句們[:-1]):
+        m = 子.match(s)
+        if not m or m['r'] in 冠:
+            continue
+        r = 受格.get(m['r'], m['r'])
+        if r.startswith('The '):
+            r = 'the ' + r[4:]
+        a = m['a']
+        if not m['前']:
+            a = a[0].upper() + a[1:]
+        elif a.split()[0] in 冠:
+            a = a[0].lower() + a[1:]
+        句們[i] = f"{m['前']}{a} {表[m['v']]} {m['n']} {m['x']} to {r}{m['rest']}."
+        改 = True
+    return ' '.join(句們) if 改 else q
+
 def 被動施事(q: str) -> str:
     d = 載().get('被動施事') or {}
     表, 非施 = (d.get('動詞') or {}, {w.lower() for w in d.get('非施事詞') or []})

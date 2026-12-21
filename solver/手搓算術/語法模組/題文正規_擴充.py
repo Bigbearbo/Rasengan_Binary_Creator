@@ -203,6 +203,9 @@ def 載具進出句(q: str) -> str:
     if len(找到載) != 1:
         return q
     V = 找到載[0]
+    複尾 = 表.get('複合名尾') or []
+    if 複尾 and re.search(f'\\b{re.escape(V)} (?:{_式(複尾)})\\b', q, re.I):
+        return q
     改 = False
     for i, s in enumerate(句們):
         m0 = re.match(f'^There (?:are|were) (?P<n>{數式}) (?P<p>{客式}|{容式}) on (?:a|an|the) {re.escape(V)}\\.$', s, re.I)
@@ -244,6 +247,10 @@ def 載具進出句(q: str) -> str:
             句們[i] = f"How many {mq2['p']} does the {V} have left?"
             改 = True
             continue
+    原們 = 切句(q)
+    for a, b in zip(原們[:-1], 句們[:-1]):
+        if a == b and re.search('\\d|\\b(?:all|every)\\b', a, re.I) and (not re.match(f'^(?:A|An|The) {re.escape(V)} (?:has|had)\\b', a, re.I)):
+            return q
     return ' '.join(句們) if 改 else q
 
 def 時段頻率尾句(q: str) -> str:
@@ -267,6 +274,8 @@ def 時段頻率尾句(q: str) -> str:
         mb = re.match(f'^How many (?P<u1>{位式}) (?P<qmid>does [A-Za-z]+ [a-z]+)(?: in total| altogether)? in (?P<k>\\d+) (?P<u2p>{位式})\\?$', 句們[1])
         if ma and mb and (ma['u1'].lower() == mb['u1'].lower()) and _是單複對(ma['u2'], mb['u2p']):
             return f"{ma['head']} {ma['m']} {ma['u1']} every {ma['u2']} for {mb['k']} {mb['u2p']}. How many {mb['u1']} {mb['qmid']}?"
+    if any((re.search(f'\\b{re.escape(w)}\\b', 句們[-1].lower()) for w in 表.get('前量問詞') or 載().get('回退止血守門', {}).get('前量問詞') or [])):
+        return q
     改 = False
     for i in range(len(句們) - 1):
         mc = re.match(f'^(?P<s0>[A-Z][a-z]+ [a-z]+ \\d+(?:\\.\\d+)? [a-z]+ every (?P<u2>{位式}))\\.$', 句們[i])
@@ -517,7 +526,7 @@ def 後置止血守門(q: str, r: dict) -> dict:
     表 = 載().get('回退止血守門') or {}
     ql = str(q or '').lower()
     問 = (切句(q) or [''])[-1].lower()
-    if any((w in 問 for w in 表.get('原價問詞') or ())) and any((w in ql for w in 表.get('後價詞') or ())) and ('percent' in ql or '%' in ql):
+    if any((w in 問 for w in 表.get('原價問詞') or ())) and any((w in ql for w in 表.get('後價詞') or ())) and ('percent' in ql or '%' in ql) and _正向套算答(q, r.get('答')):
         return {'判': '拒', '答': None, '因': '【規則守門】反向百分率問原價（未支援反推，不收正向套算）', '表': r.get('表') or '', '類': '規則守門', '來源': ''}
     if re.search('加總', str(r.get('表') or '')) and re.search('率\\(', str(r.get('表') or '')):
         m = re.search('how many ([a-z]+) ([a-z]+)\\b', 問)
@@ -531,6 +540,18 @@ def 後置止血守門(q: str, r: dict) -> dict:
                 if 有率單名 and 有修飾量:
                     return {'判': '拒', '答': None, '因': f'【規則守門】問修飾子集 {mod} {head}，不收含率總數', '表': r.get('表') or '', '類': '規則守門', '來源': ''}
     return r
+
+def _正向套算答(q: str, 答) -> bool:
+    try:
+        a = float(答)
+    except (TypeError, ValueError):
+        return True
+    數 = [float(x) for x in re.findall('(?<![\\d.])\\d+(?:\\.\\d+)?(?![\\d.])', q.replace(',', ''))]
+    率 = [float(x) for x in re.findall('(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)', q.lower())]
+    值 = set(數)
+    for _ in range(2):
+        值 |= {v * (1 + s * p / 100) for v in 值 for p in 率 for s in (1, -1)}
+    return any((abs(a - v) < 1e-06 for v in 值))
 
 def 跨日時刻(q: str) -> bool:
     if not re.search('\\b\\d{1,2}:\\d{2}\\b', q):
@@ -565,8 +586,12 @@ def 樹回退止血(原: str, r: dict) -> str:
     if 跨日時刻(原):
         return '跨日時刻不交單日樹算'
     因 = str(r.get('因') or '')
+    表0 = 載().get('回退止血守門') or {}
     if '有得失事件但沒有數' in 因:
-        return '無數得失事件不猜'
+        句 = 因.split('：', 1)[-1].lower()
+        模糊 = 表0.get('無數句模糊量詞') or []
+        if any((re.search(f'\\b{re.escape(w)}\\b', 句) for w in 模糊)):
+            return '無數得失事件不猜'
     表 = 載().get('回退止血守門') or {}
     總詞 = 表.get('總和詞') or ['in total']
     if re.search('(?i)\\b(?:' + '|'.join((re.escape(w) for w in 總詞)) + ')\\b', 原) and re.search('(?i)\\b(?:more|fewer|less|twice as many|\\d+ times as many)\\b', 原) and (len(re.findall('\\b[A-Z][a-z]+\\b', 原.split('.')[0])) >= 3):

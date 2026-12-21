@@ -187,6 +187,8 @@ def _思考迴圈表(q):
         return None
     if 題文正規.各有(q) != q:
         return None
+    if any((re.search('(?i)\\bthere (?:are|were|is|was) \\d+(?:\\.\\d+)? (?:more|fewer|less) [a-z]+ than\\b|\\bsides? (?:of|measuring|length of) \\d|\\bside length\\b', s) for s in _句s0[:-1])):
+        return None
     import 字組
     if any((re.search('\\b\\d+(?:\\.\\d+)? (?:[a-z-]+ ){0,2}?[a-z]+ (?:are|were|is|was|have been|had been) (?:then |later |also )?' + 字組.選('方向兩讀被動') + '\\b', x) for x in _句s0[:-1])):
         return None
@@ -405,6 +407,7 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 只換改到的句(q, 並列集合.各自代稱)
     q = 只換改到的句(q, 題文正規.各自分數)
     q = 只換改到的句(q, 題文正規.各自比較展開)
+    q = 只換改到的句(q, 題文正規.被動雙賓)
     q = 只換改到的句(q, 題文正規.被動施事)
     q = 只換改到的句(q, 題文正規.被動未知得失)
     q = 只換改到的句(q, 題文正規.省略與倍數還原)

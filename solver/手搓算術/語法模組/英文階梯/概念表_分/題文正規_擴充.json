@@ -257,6 +257,25 @@
  },
  "載具進出句": {
   "_說明": "使用者GPT_1221_0210 #13/#34/#64/#96（載具與乘客視角轉換成載具持有/得失句）：純視角改寫、不算數",
+  "複合名尾": [
+   "car",
+   "cars",
+   "driver",
+   "drivers",
+   "station",
+   "stations",
+   "ticket",
+   "tickets",
+   "conductor",
+   "company",
+   "depot",
+   "fare",
+   "fares",
+   "stop",
+   "stops",
+   "route",
+   "line"
+  ],
   "載具": [
    "bus",
    "train",
@@ -386,6 +405,22 @@
    "contain",
    "holds",
    "hold"
+  ],
+  "無數句模糊量詞": [
+   "some",
+   "a few",
+   "several",
+   "many",
+   "a number of",
+   "a lot of",
+   "lots of",
+   "a bunch of",
+   "a couple of",
+   "a handful of",
+   "an unknown number of"
+  ],
+  "前量問詞": [
+   "before"
   ],
   "原價問詞": [
    "original price",

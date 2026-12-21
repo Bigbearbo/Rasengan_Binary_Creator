@@ -590,6 +590,27 @@
    "misplaced": "misplaced"
   }
  },
+ "統計量詞": {
+  "_說明": "五十一任 12-21（使用者 GPT 1132 #75：The mean weight of the boxes is 15 kilograms → 樹把 mean weight of the boxes 當地點，答 15）：樹讀者 處名含這些詞＝統計量不是地點 → 不收（樹讀者.處名是統計量）",
+  "詞": [
+   "mean",
+   "average",
+   "median",
+   "mode",
+   "total",
+   "sum",
+   "ratio",
+   "percent",
+   "percentage",
+   "weight",
+   "amount",
+   "number",
+   "combined",
+   "difference",
+   "product",
+   "quotient"
+  ]
+ },
  "跨日時刻": {
   "_說明": "五十一任 12-21 #538 Q37（9:20 a.m. on Tuesday … 11:50 a.m. on Friday 樹只看鐘面答 150）：題身 ≥2 鐘面時刻＋不同星期詞或隔日詞＝跨日，樹讀者不收（指揮前置._跨日時刻）",
   "星期詞": [
@@ -613,6 +634,42 @@
    "tomorrow",
    "next week"
   ]
+ },
+ "被動雙賓": {
+  "_說明": "五十一任 12-21 #486（主被動對照 20 對：Mary was sold 9 apples by Tom → 主線讀成 Mary 賣出，被動題錯 6）：「R be V-ed N X by A」→「A V-ed N X to R」（雙賓被動主詞＝收方，by 後＝給方；給類動詞）。動詞＝過去分詞→過去式；受格＝代名詞主詞換成受格。",
+  "動詞": {
+   "sold": "sold",
+   "given": "gave",
+   "handed": "handed",
+   "lent": "lent",
+   "loaned": "loaned",
+   "passed": "passed",
+   "donated": "donated",
+   "awarded": "awarded",
+   "mailed": "mailed",
+   "shipped": "shipped",
+   "tossed": "tossed",
+   "thrown": "threw",
+   "sent": "sent",
+   "paid": "paid",
+   "offered": "offered",
+   "brought": "brought",
+   "delivered": "delivered",
+   "gifted": "gifted",
+   "granted": "granted",
+   "issued": "issued"
+  },
+  "受格": {
+   "He": "him",
+   "She": "her",
+   "They": "them",
+   "We": "us",
+   "I": "me",
+   "he": "him",
+   "she": "her",
+   "they": "them",
+   "we": "us"
+  }
  },
  "被動施事": {
   "_說明": "五十一任 12-21 #538（GPT 0802 Q6：47 cakes are bought by customers → 樹讀者當麵包店買進答 182）：「N X be V-ed by A」→「A V-ed N X」（被動主詞＝受事，by 後＝施事；動作角色決定方向）。動詞＝過去分詞→過去式；非施事詞＝by 後是這些就不是施事（時間／方式）。",

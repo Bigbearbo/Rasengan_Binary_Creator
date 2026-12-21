@@ -1595,7 +1595,7 @@ def _基準鏈讀(q):
         return None
     if 上限 is not None and re.search('\\bwhat percent(?:age)? of (?:the|its)\\b', 問式):
         問種 = '百上限'
-    elif re.search('\\b(?:final|now|left|remain|remains|remaining|after|in the end|end up|currently|still|at the moment|at present|afterward|afterwards)\\b', 問式) or (價 and re.search('\\bwhat (?:is|was) the (?:new|sale|final|discounted|reduced) price\\b|\\bhow much (?:will|does|did|would|must|should) [a-z ]+ pay\\b|\\bhow much does (?:the|a|an) [a-z ]+ cost\\b', 問式)):
+    elif re.search('\\b(?:final|now|left|remain|remains|remaining|after|in the end|end up|currently|still|at the moment|at present|afterward|afterwards)\\b', 問式) or (價 and re.search('\\bwhat (?:is|was) (?:the|its) (?:new|sale|final|discounted|reduced) price\\b|\\bhow much (?:will|does|did|would|must|should) [a-z ]+ pay\\b|\\bhow much does (?:the|a|an) [a-z ]+ cost\\b', 問式)):
         問種 = '末'
     else:
         return None
@@ -1889,7 +1889,7 @@ def _同批到達(q):
 
 def _同批到達樣板(記):
     return Fraction((記['到'] if 記['問'] == '到' else 記['寄']) * 記['M'])
-_改價問新 = 'How much does (?:the|a|an) {物} cost (?:after the (?:discount|increase)|now|on sale|with the discount|after the price change)|What (?:is|was) the (?:(?:sale|new|discounted|final|reduced|current) )?price(?: of the {物})?(?: after (?:both|all|the|these|those) [a-z ]+| now| in the end)?|How much does (?:the|a|an) {物} cost in the end|How much (?:will|does|did|would) [A-Z][a-z]+ pay for (?:the|a|an) {物}(?: after the discount)?'
+_改價問新 = 'How much does (?:the|a|an) {物} cost (?:after the (?:discount|increase)|now|on sale|with the discount|after the price change)|What (?:is|was) (?:the|its) (?:(?:sale|new|discounted|final|reduced|current) )?price(?: of the {物})?(?: after (?:both|all|the|these|those) [a-z ]+| now| in the end)?(?: in dollars)?|How much does (?:the|a|an) {物} cost in the end|How much (?:will|does|did|would) [A-Z][a-z]+ pay for (?:the|a|an) {物}(?: after the discount)?'
 
 def _百分比改價讀(q):
     if not _開關('吸附_百分比改價'):

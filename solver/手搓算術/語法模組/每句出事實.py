@@ -2998,6 +2998,14 @@ def _問(讀: _讀者, s: str) -> str | None:
     ml = re.match('^How many (?P<o>(?:[a-z-]+ ){0,2}?[a-z]+(?: of [a-z]+)?) (?:(?:are|is|were|was) (?:still )?(?:left|remaining)|remain|remains|remained)(?: now| over| after (?:the|all) (?:\\d+|two|three|four|five) [a-z]+)?\\?$', s)
     if ml:
         主們 = sorted({p for p, o in 讀.見 if o == 讀.物名(ml['o'])})
+        if len(主們) > 1 and 讀.物名(ml['o']) in 簿.物:
+            號 = 簿.物號(讀.物名(ml['o']))
+            移們 = [f for f in 簿.事實 if f[0] == '移轉' and f[5] == 號]
+            給 = {f[3] for f in 移們 if f[3] != '外'}
+            有數 = {f[3] for f in 簿.事實 if f[0] == '量' and f[4] == 號 and (not isinstance(f[5], str))}
+            號主 = {簿.人號(p): p for p in 主們}
+            if len(給) == 1 and (g := next(iter(給))) in 號主 and (有數 == {g}) and all((f[4] in 號主 for f in 移們 if f[3] == g)):
+                主們 = [號主[g]]
         if len(主們) == 1:
             s = f"How many {ml['o']} does {(主們[0] if 主們[0][:1].isupper() else 'the ' + 主們[0])} have now?"
     mc = re.match('^How many (?P<o>(?:[a-z-]+ ){0,2}?[a-z]+) (?:are|is) (?:there |still |left )?(?:in|on|inside) the (?P<y>[a-z]+)(?: now| left)?\\?$', s)
@@ -3648,8 +3656,9 @@ def _問讀者們():
     return _問讀者快
 
 def _簿快照(讀者):
+    import 子表
     簿 = 讀者.簿
-    return (list(簿.事實), dict(簿.數格), dict(簿.量名), dict(簿.量角色), 簿.問, set(讀者.見), 讀者.t, set(getattr(讀者, '未接', set())))
+    return (list(簿.事實), dict(簿.數格), dict(簿.量名), dict(簿.量角色), 簿.問, set(讀者.見), 讀者.t, set(getattr(讀者, '未接', set())), 子表.取(簿).快照(), list(getattr(讀者, '教材問標', None) or []), dict(簿.行角色))
 
 def _簿還原(讀者, 快):
     簿 = 讀者.簿
@@ -3662,6 +3671,13 @@ def _簿還原(讀者, 快):
     簿.量角色.update(快[3])
     簿.問, 讀者.見, 讀者.t = (快[4], set(快[5]), 快[6])
     讀者.未接 = set(快[7])
+    if len(快) > 8:
+        import 子表
+        子表.取(簿).還原(快[8])
+        if getattr(讀者, '教材問標', None) is not None or 快[9]:
+            讀者.教材問標 = list(快[9])
+        簿.行角色.clear()
+        簿.行角色.update(快[10])
 
 def _同名類(b: str, 類們: list) -> bool:
     try:

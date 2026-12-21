@@ -1,6 +1,6 @@
 # RAW 索引（solver/ 的 raw 連結，給 GPT 等直接讀）
 
-版本：開發倉 HEAD `e13244d5bffbf16578c737292d9d34ef9b70950b`；產生：2026-12-21 11:55（GitHub同步.py 每 12 小時同步時重產）
+版本：開發倉 HEAD `fe0e1a4a82bf20e873b3db043a87e83130b73861`；產生：2026-12-21 16:00（GitHub同步.py 每 12 小時同步時重產）
 
 ## 入口
 
@@ -96,8 +96,6 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%AE%B9%E5%99%A8%E8%A3%9C%E9%87%8F%E8%88%87%E7%8B%80%E6%85%8B%E9%A4%98%E9%87%8F_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%AE%B9%E5%99%A8%E9%80%B2%E5%BA%A6%E8%88%87%E6%89%B9%E6%AC%A1%E6%B6%88%E8%80%97_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%AE%B9%E5%99%A8%E9%80%B2%E5%BA%A6%E8%88%87%E6%89%B9%E6%AC%A1%E6%B6%88%E8%80%97_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%AE%B9%E5%99%A8%E9%87%8D%E7%B5%84%E8%88%87%E7%BC%BA%E5%B8%AD%E5%9D%87%E5%88%86_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%AE%B9%E5%99%A8%E9%87%8D%E7%B5%84%E8%88%87%E7%BC%BA%E5%B8%AD%E5%9D%87%E5%88%86_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%AE%B9%E6%96%A5%E4%BA%A4%E9%9B%86_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%AE%B9%E6%96%A5%E4%BA%A4%E9%9B%86_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%AE%B9%E7%A9%8D%E6%8F%9B%E7%AE%97%E5%90%88%E7%B8%BD_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
@@ -312,6 +310,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%A0%B4%E6%99%AF%E5%8F%A5.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%A4%9A%E6%89%80%E6%B1%82.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%AD%90%E5%8F%A5%E6%8B%86.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%AD%90%E8%A1%A8.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%AD%97%E7%B5%84.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%AE%A3%E5%91%8A%E6%AA%A2%E6%9F%A5.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E5%AE%A3%E5%91%8A%E6%AA%A2%E6%9F%A5_%E9%9D%9E%E7%A9%8D%E6%9C%A8.json
@@ -1209,6 +1208,10 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 ## solver/手搓算術/語法模組/成績表/
 
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%88%90%E7%B8%BE%E8%A1%A8/%E6%88%90%E7%B8%BE%E8%A1%A8.py
+
+## solver/手搓算術/語法模組/支線_字義猜事實/
+
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/%E6%89%8B%E6%90%93%E7%AE%97%E8%A1%93/%E8%AA%9E%E6%B3%95%E6%A8%A1%E7%B5%84/%E6%94%AF%E7%B7%9A_%E5%AD%97%E7%BE%A9%E7%8C%9C%E4%BA%8B%E5%AF%A6/%E7%8C%9C%E4%BA%8B%E5%AF%A6.py
 
 ## solver/手搓算術/語法模組/教材/
 
@@ -2505,7 +2508,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 
 - solver/中文/字典補充.json（8.9 MB）
 - solver/手搓算術/語法模組/積木螺旋語_規則_掃.json（2.8 MB）
-- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（12.3 MB）
+- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（12.4 MB）
 - solver/手搓算術/語法模組/概念表_分/詞網帳.jsonl（16.8 MB）
 - solver/手搓算術/語法模組/知識庫/名詞類別_WordNet.json（5.8 MB）
 - solver/手搓算術/語法模組/知識庫/詞形庫.json（1.4 MB）

@@ -33,17 +33,25 @@ def 問句換說(q: str) -> str:
     m = re.search('(?:^|(?<=[.!?])\\s+)([^.!?]*\\?)\\s*$', q)
     if not m:
         命 = '|'.join((re.escape(w) for w in sorted(表.get('命令詞') or [], key=len, reverse=True)))
-        m = 命 and re.search(f'(?:^|(?<=[.!?])\\s+)((?i:{命})\\b[^.!?]*\\.)\\s*$', q)
+        m = 命 and re.search(f'(?:^|(?<=[.!?])\\s+)((?:[A-Z][^.!?]*?,\\s+)?(?i:{命})\\b[^.!?]*\\.)\\s*$', q)
     if not 規們 or not m:
         return q
     問, 身 = (m.group(1), q[:m.start(1)])
     多日 = any((re.search('\\b' + re.escape(w) + '\\b', 身, re.I) for w in 表.get('多日詞', [])))
     import 事實行說話 as S
     新 = 問
+    命式 = '(?i:' + '|'.join((re.escape(w) for w in sorted(表.get('命令詞') or [], key=len, reverse=True))) + ')'
+    前子句 = ''
+    if (mq := re.match(f'^([^.!?]*?,\\s+)(?={命式}\\b)', 新)):
+        前子句, 新 = (mq.group(1), 新[mq.end(1):])
+        新 = 新[0].upper() + 新[1:]
+        問 = 新
     for 規 in 規們:
         if 規.get('守') == '單日' and 多日:
             continue
-        g = re.search(規['式'], 新)
+        式 = 規['式'].replace('{命}', 命式)
+        規 = dict(規, 式=式)
+        g = re.search(式, 新)
         if not g:
             continue
         if 規.get('守') == '日數合':
@@ -63,7 +71,11 @@ def 問句換說(q: str) -> str:
         新 = 新[:g.start()] + 規['換'].format(**d) + 新[g.end():]
     if 新 != 問 and 新.endswith('.') and re.match('(?i)how\\b', 新):
         新 = 新[:-1] + '?'
-    return q if 新 == 問 else 身 + 新
+    if 新 == 問:
+        return q
+    if 前子句:
+        新 = 前子句 + 新[0].lower() + 新[1:]
+    return 身 + 新
 
 def 拆殼(問):
     表 = 載()

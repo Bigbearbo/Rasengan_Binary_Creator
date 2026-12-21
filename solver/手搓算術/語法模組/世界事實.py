@@ -3038,6 +3038,11 @@ def _率和問(讀者, s, 問, 未, 單=False):
         淨問 = (問句讀法.載().get('錢向') or {}).get('淨問') or []
         if None in 向們.values() or not any((re.search('(?i)\\b' + re.escape(w) + '\\b', s) for w in 淨問)) or re.search('(?i)\\bthan\\b', s):
             return '世界事實·率：收入和支出的率混在一起，問法讀不出（不是淨額）'
+    else:
+        import 問句讀法
+        淨必混 = (問句讀法.載().get('錢向') or {}).get('淨必混') or []
+        if len(未) >= 2 and any((re.search('(?i)\\b' + re.escape(w) + '\\b', s) for w in 淨必混)):
+            return '世界事實·率：問利潤／虧損，各條率的收支方向讀不出（相加不是淨額）'
     簿.量名['答'] = None
     _設(讀者, '換', dict(問, 值=1))
     和 = 簿.新量名('和')
