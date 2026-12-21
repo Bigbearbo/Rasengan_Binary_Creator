@@ -29,8 +29,14 @@ def 讀(讀者, 句號: int, 句: str):
         gd = m.groupdict()
         型 = 規['型']
         數們 = M._數們(句)
+        原數 = (gd.get('v') or gd.get('v2') or '').replace(',', '')
+        號 = -1 if gd.get('neg') else 1
+        if 規.get('需問型'):
+            問句 = (讀者.句們[-1] if getattr(讀者, '句們', None) else '') or ''
+            if not any((re.search(p, 問句) for p in _觸.get('問型') or [])):
+                continue
         if 型 == 'init':
-            v = F(gd['v']) * 規.get('sign', 1)
+            v = F(原數) * 號 * 規.get('sign', 1)
             unit = _單(gd.get('u_raw') or 規.get('unit'))
             結構 = {'型': 'init', 'v': v, 'unit': unit, 'domain': 規.get('domain'), '數們': 數們, '問型': _觸.get('問型') or []}
             return sim(讀者, 句號, 句, 結構)
@@ -40,8 +46,8 @@ def 讀(讀者, 句號: int, 句: str):
                 if any((re.search(p, 問句) for p in _觸.get('問型') or [])):
                     return '【規則守門】缺少起始溫度／海拔／餘額，無法計算變化後數值'
                 return '不歸'
-            v = F(gd['v'])
-            unit = _單(gd.get('u_raw'))
+            v = F(原數) * 號
+            unit = _單(gd.get('u_raw') or 規.get('unit'))
             結構 = {'型': 'delta', 'v': v, 'dir': 規['dir'], 'unit': unit, '數們': 數們, '問型': _觸.get('問型') or []}
             return sim(讀者, 句號, 句, 結構)
     return '不歸'

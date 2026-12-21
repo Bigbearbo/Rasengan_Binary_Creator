@@ -6,3 +6,8 @@
 {"型": "缺欄必拒", "題": "The temperature is -5 degrees Celsius. It changes by 8 degrees. What is the new temperature?", "標": "拒"}
 {"型": "缺欄必拒", "題": "It drops by 8 degrees. What is the new temperature?", "標": "拒"}
 {"型": "不觸發", "題": "Tom has 12 apples. He buys 5 more apples. How many apples does Tom have now?", "標": 17}
+{"型": "正例", "題": "Mia has $40 in her bank account. She withdraws $63. What is her balance now?", "標": -23}
+{"型": "換說法", "題": "Tom has $100 in his bank account. He deposits $50 and then withdraws $30. What is his final balance?", "標": 120}
+{"型": "換數字", "題": "Sara's account has a balance of $200. She withdraws $245, then deposits $70. What is her final balance?", "標": 25}
+{"型": "缺欄必拒", "題": "Mia has $40 in her bank account. She withdraws some money. What is her balance now?", "標": "拒"}
+{"型": "不觸發", "題": "Tom has $100 in his bank account. He withdraws $130. How much money does he have left?", "標": "拒"}

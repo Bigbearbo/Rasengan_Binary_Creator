@@ -9,7 +9,8 @@
   "正負數"
  ],
  "題文": [
-  "\\b(?:temperature|below\\s+zero|below\\s+sea\\s+level|above\\s+sea\\s+level|elevation|altitude|submarine|bank\\s+account|balance\\s+of\\s+-?\\d+)\\b"
+  "\\b(?:temperature|below\\s+zero|below\\s+sea\\s+level|above\\s+sea\\s+level|elevation|altitude|submarine|bank\\s+account|account\\s+balance|balance\\s+of\\s+-?\\d+)\\b",
+  "(?i)\\b(?:deposits?|withdraws?|withdrew)\\s+\\$?\\d"
  ],
  "事實格式": "交模擬教材 正負數 寫入 標記 可負 的 加總／比較(差) 事實",
  "問型": [
@@ -71,6 +72,50 @@
    "型": "delta",
    "dir": "-",
    "regex": "(?i)^(?:(?:by\\s+[a-z]+\\s+|then\\s+|later\\s+)?)?(?:it|the\\s+temperature|the\\s+submarine|the\\s+diver|the\\s+hiker|she|he|[A-Z][a-z]+)\\s+(?:drops?|dropped|falls?|fell|decreases?|decreased|descends?|descended|dives?|dived|goes?\\s+down|went\\s+down|withdraws?|withdrew)\\s+(?:by\\s+|another\\s+)?(?P<v>\\d+(?:\\.\\d+)?)\\s+(?P<u_raw>degrees?|meters?|feet|foot|m|ft|dollars?)(?:\\s+(?:celsius|fahrenheit))?\\.?$"
+  },
+  {
+   "名": "帳戶餘額起始錢號",
+   "型": "init",
+   "sign": 1,
+   "domain": "balance",
+   "unit": "dollar",
+   "說明": "五十二任 12-22（0802 Q035 類）：balance of $40／-$30",
+   "regex": "(?i)^(?:a\\s+bank\\s+account|(?:[A-Z][a-z]+'s|his|her|their|the)\\s+(?:bank\\s+|savings\\s+|checking\\s+)?account)\\s+(?:has|had)\\s+(?:a\\s+)?balance\\s+of\\s+(?:(?P<neg>-)?\\$(?P<v>\\d[\\d,]*(?:\\.\\d+)?)|(?P<v2>-?\\d[\\d,]*(?:\\.\\d+)?)\\s+dollars?)\\.?$"
+  },
+  {
+   "名": "帳戶餘額是",
+   "型": "init",
+   "sign": 1,
+   "domain": "balance",
+   "unit": "dollar",
+   "說明": "五十二任 12-22：Mia's account balance is $40／The balance in her account is 40 dollars",
+   "regex": "(?i)^(?:(?:a\\s+bank\\s+account|(?:[A-Z][a-z]+'s|his|her|their|the)\\s+(?:bank\\s+|savings\\s+|checking\\s+)?account)\\s+balance|the\\s+balance\\s+(?:of|in)\\s+(?:a\\s+bank\\s+account|(?:[A-Z][a-z]+'s|his|her|their|the)\\s+(?:bank\\s+|savings\\s+|checking\\s+)?account))\\s+(?:is|was)\\s+(?:(?P<neg>-)?\\$(?P<v>\\d[\\d,]*(?:\\.\\d+)?)|(?P<v2>-?\\d[\\d,]*(?:\\.\\d+)?)\\s+dollars?)\\.?$"
+  },
+  {
+   "名": "帳戶存有",
+   "型": "init",
+   "sign": 1,
+   "domain": "balance",
+   "unit": "dollar",
+   "需問型": true,
+   "說明": "五十二任 12-22：Mia has $40 in her bank account（持有句；只在問餘額時歸這份教材，問 how much money 交持有讀者）",
+   "regex": "(?i)^(?:[A-Z][a-z]+|he|she|they)\\s+(?:has|had|have)\\s+(?:(?P<neg>-)?\\$(?P<v>\\d[\\d,]*(?:\\.\\d+)?)|(?P<v2>-?\\d[\\d,]*(?:\\.\\d+)?)\\s+dollars?)\\s+in\\s+(?:his|her|their|a|the)\\s+(?:bank\\s+|savings\\s+|checking\\s+)?account\\.?$"
+  },
+  {
+   "名": "存入錢號",
+   "型": "delta",
+   "dir": "+",
+   "unit": "dollar",
+   "說明": "五十二任 12-22：deposits $50；主詞可省（He deposits $50 and then withdraws $30 切句後第二段＝Withdraws $30.）",
+   "regex": "(?i)^(?:(?:then|later|next)\\s+)?(?:(?:she|he|they|[A-Z][a-z]+)\\s+)?(?:then\\s+)?(?:deposits?|deposited)\\s+(?:(?P<neg>-)?\\$(?P<v>\\d[\\d,]*(?:\\.\\d+)?)|(?P<v2>-?\\d[\\d,]*(?:\\.\\d+)?)\\s+dollars?)(?:\\s+in(?:to)?\\s+(?:his|her|their|the)\\s+(?:bank\\s+)?account)?\\.?$"
+  },
+  {
+   "名": "提出錢號",
+   "型": "delta",
+   "dir": "-",
+   "unit": "dollar",
+   "說明": "五十二任 12-22：withdraws $63；主詞可省（He deposits $50 and then withdraws $30 切句後第二段＝Withdraws $30.）",
+   "regex": "(?i)^(?:(?:then|later|next)\\s+)?(?:(?:she|he|they|[A-Z][a-z]+)\\s+)?(?:then\\s+)?(?:withdraws?|withdrew)\\s+(?:(?P<neg>-)?\\$(?P<v>\\d[\\d,]*(?:\\.\\d+)?)|(?P<v2>-?\\d[\\d,]*(?:\\.\\d+)?)\\s+dollars?)(?:\\s+from\\s+(?:his|her|their|the)\\s+(?:bank\\s+)?account)?\\.?$"
   }
  ]
 }

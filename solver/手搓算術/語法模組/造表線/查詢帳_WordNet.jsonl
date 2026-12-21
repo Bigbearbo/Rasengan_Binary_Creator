@@ -76769,3 +76769,8 @@
 {"函": "詞性補判._動多", "參": ["dog"], "值": false, "時": "12-22 01:04"}
 {"函": "詞性補判._動多", "參": ["pig"], "值": false, "時": "12-22 01:04"}
 {"函": "句子成分._詞類表", "參": ["increased"], "值": ["adj.all", "verb.change"], "時": "12-22 01:06"}
+{"函": "句子成分._詞類表", "參": ["end"], "值": ["noun.act", "noun.artifact", "noun.cognition", "noun.communication", "noun.event", "noun.location", "noun.person", "noun.state", "noun.time", "verb.change", "verb.creation", "verb.stative"], "時": "12-22 01:52"}
+{"函": "句子成分._詞類表", "參": ["boxer"], "值": ["noun.animal", "noun.person"], "時": "12-22 01:52"}
+{"函": "英文讀解._morphy或原", "參": ["wrestler", "n"], "值": "wrestler", "時": "12-22 01:52"}
+{"函": "句子成分._詞類表", "參": ["wrestler"], "值": ["noun.person"], "時": "12-22 01:52"}
+{"函": "句子成分._詞類表", "參": ["maineannandbob"], "值": [], "時": "12-22 01:54"}
