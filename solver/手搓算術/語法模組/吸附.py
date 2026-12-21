@@ -1529,6 +1529,9 @@ def _基準鏈讀(q):
         f, mf = (Fraction(mp.group(1)) / 100, mp) if mp else _找分數(c)
         if mf is not None:
             剩文 = c[mf.end():]
+            m物 = re.match('\\s+of (?:the|his|her|their|its) (?:(?:remaining|original|leftover|rest of the) )?([a-z]+)\\b', 剩文)
+            if m物 and (not 價) and (m物.group(1) not in ('money', 'amount', 'total', 'rest', 'remainder', 'stock', 'batch', 'pile', 'collection')) and (not m物.group(1).startswith(物.rstrip('s')[:max(3, len(物.rstrip('s')) - 1)])) and (len(re.findall(f'(?i)\\b{re.escape(m物.group(1))}\\b', 本文)) < 2):
+                return None
             if re.search('\\d+(?:\\.\\d+)?\\s*(?:%|percent)|\\b\\d+/\\d+\\b|\\b(?:a|an|one|two|three|four|five|six|seven|eight|nine)[\\s-]+(?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?)\\b(?!-)', 剩文, re.I):
                 return None
         餘數 = re.findall('(?<![\\w.])\\d+(?:\\.\\d+)?', c if mf is None else c[:mf.start()] + c[mf.end():])

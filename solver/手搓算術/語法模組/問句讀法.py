@@ -19,13 +19,139 @@ def 載():
                 d = json.loads(L)
                 if '殼' in d:
                     殼們.append((d['殼'], d['運算']))
-                for k in ('泛詞', '份詞', '合計詞', '末詞', '起詞', '物同', '量詞', '群數寫法', '量綱殼', '命令詞', '幾何組合', '問句換說', '多日詞', '日數詞', '時長合計詞', '時長相對詞', '並列散量', '鐘點句', '擁有保管', '物件集合', '移轉句', '率主限', '留原處', '多價買全', '異主詞動帳', '均分組', '樹讀者守門', '持鈔', '模糊量詞', '不定持有', '錢向', '率時長', '不及物得失', '材料耗用', '比率平均', '量材問', '全但', '句尾起詞', '反比施事上位', '取自一容器', '另外有', '原地動作', '量測形容', '數謎', '時長之間'):
+                for k in ('泛詞', '份詞', '合計詞', '末詞', '起詞', '物同', '量詞', '群數寫法', '量綱殼', '命令詞', '幾何組合', '問句換說', '多日詞', '日數詞', '時長合計詞', '時長相對詞', '並列散量', '鐘點句', '擁有保管', '物件集合', '移轉句', '率主限', '留原處', '多價買全', '異主詞動帳', '均分組', '樹讀者守門', '持鈔', '模糊量詞', '不定持有', '錢向', '率時長', '不及物得失', '材料耗用', '比率平均', '量材問', '全但', '句尾起詞', '反比施事上位', '取自一容器', '另外有', '原地動作', '量測形容', '數謎', '時長之間', '來源日', '動作族'):
                     if k in d:
                         詞[k] = d[k]
         殼們.sort(key=lambda x: -len(x[0]))
         _表 = {'殼們': 殼們, **詞}
     return _表
 _虛 = {'are', 'is', 'were', 'was', 'be', 'there', 'in', 'of', 'the', 'a', 'an', 'does', 'do', 'did', 'have', 'has', 'had', 'own', 'owns', 'hold', 'holds', 'keep', 'keeps', 'get', 'gets', 'contain', 'contains', 'with', 'by', 'on', 'at', 'for', 'to', 'that', 'which', 'will', 'would', 'can', 'could', 'they', 'he', 'she', 'his', 'her', 'their', 'its', 'it', 'them', 'all', 'both', 'and', 'much', 'many', 'end', 'up', 'belonging', 'owned', 'held'}
+
+def 來源日不唯一(q: str):
+    設 = 載().get('來源日') or {}
+    m = re.search('(?:^|(?<=[.!?])\\s+)([^.!?]*\\?)\\s*$', q)
+    if not 設 or not m or (not re.search(設['問式'], m.group(1), re.I)):
+        return None
+    身 = q[:m.start(1)]
+    錨們 = {re.sub('\\s+', ' ', x.group(0).lower()) for 式 in 設['錨式'] for x in re.finditer(式, 身, re.I)}
+    錨們 = {re.sub('^(?:on|the) ', '', a) for a in 錨們}
+    if len(錨們) >= 2:
+        return f'【關係讀錯】問句限定來源日，題身有多個日子 {sorted(錨們)}：要分批帳（還沒做），不猜'
+    return None
+
+def 假設子句入身(q: str) -> str:
+    m = re.search('(?:^|(?<=[.!?])\\s+)([^.!?]*\\?)\\s*$', q)
+    if not m:
+        return q
+    問 = m.group(1)
+    主 = '(?:[A-Z][a-z]+|he|she|they|we|I|He|She|They|We)'
+    g = re.match(f'^If (?P<c>{主} [^,?]*\\d[^,?]*), (?P<q>(?:how|what) [^?]*\\?)$', 問) or re.match(f'^(?P<q>(?:How|What) [^?]*?),? if (?P<c>{主} [^?]*\\d[^?]*)\\?$', 問)
+    if not g:
+        return q
+    c = g.group('c')
+    if re.search('^\\S+(?:,? (?:and )?[A-Z][a-z]+)* (?i:had|has|have|is|are|was|were|would|could|should|will|wants?|needs?|plans?)\\b|\\b(?:more than|less than|fewer than|at least|at most|instead)\\b', c):
+        return q
+    import 每句出事實 as M
+
+    def _字(s):
+        return re.findall('[a-z]+|\\d+', s.lower())
+    if any((_字(s) == _字(c) for s in M._句們(q[:m.start(1)]))):
+        return q
+    c = c[0].upper() + c[1:]
+    qq = g.group('q')
+    qq = qq[0].upper() + qq[1:]
+    return q[:m.start(1)] + c + '. ' + qq.rstrip('?') + '?'
+
+def 問動不符率(q: str):
+    族們 = 載().get('動作族') or {}
+    m = re.search('(?:^|(?<=[.!?])\\s+)([^.!?]*\\?)\\s*$', q)
+    if not 族們 or not m:
+        return None
+    身 = q[:m.start(1)].lower()
+    if not re.search('\\b(?:per|an|each|every|a) (?:hour|minute|day|week|second)\\b', 身):
+        return None
+    問字 = set(re.findall('[a-z]+', m.group(1).lower()))
+    身字 = set(re.findall('[a-z]+', 身))
+    for 族, 字 in 族們.items():
+        if 問字 & set(字) and (not 身字 & set(字)):
+            別 = [k for k, v in 族們.items() if k != 族 and 身字 & set(v)]
+            if 別:
+                return f'【關係讀錯】問句問的動作（{族}）題身沒給，題身的率是 {別} 的'
+    return None
+
+def 外人買無來源(q: str):
+    顧 = (載().get('異主詞動帳') or {}).get('顧客買') or {}
+    if not 顧:
+        return None
+    import 每句出事實 as M
+    句們 = M._句們(q or '')
+    動 = '|'.join(map(re.escape, 顧.get('動', [])))
+    for i, s in enumerate(句們[:-1]):
+        m = re.match(f'^(?:The|A|An) (?P<h>[a-z]+) (?:{動}) (?P<n>\\d+) (?P<o>[a-z]+)(?P<尾>[^.]*)\\.?$', s)
+        if not m or m['h'] in 顧.get('顧客', []):
+            continue
+        o = M._幹(m['o'])
+        持們 = [t for t in 句們[:i] if not re.match(f"(?i)^(?:the |a |an )?{re.escape(m['h'])}\\b", t) and re.search(f"\\b(?:has|had|have|owns|owned|holds|held|sells|sold|stocks|stocked)\\b \\d+ {re.escape(m['o'])}\\b", t)]
+        if not 持們:
+            continue
+        mf = re.search('\\bfrom (?:the |a |an )?([a-z]+)', m['尾'])
+        if mf and any((re.match(f'^(?:The |A |An )?{re.escape(mf.group(1))}\\b', t, re.I) for t in 持們)):
+            continue
+        return f"【關係讀錯】{m['h']} 買 {o} 沒寫是跟題身的持有者買（主詞不是顧客類），不猜：{s}"
+    return None
+
+def 問後事件非末(q: str):
+    m = re.search('(?:^|(?<=[.!?])\\s+)([^.!?]*\\?)\\s*$', q)
+    if not m:
+        return None
+    mc = re.search('(?i)\\bafter ([^?,]*\\d[^?,]*)\\?\\s*$', m.group(1)) or re.search('(?i)^after ([^?,]*\\d[^?,]*),', m.group(1))
+    if not mc:
+        return None
+    import 每句出事實 as M
+    身們 = M._句們(q[:m.start(1)])
+    虛 = {'the', 'a', 'an', 'to', 'of', 'on', 'in', 'at', 'for', 'from', 'with', 'and', 'his', 'her', 'their', 'its', 'he', 'she', 'they', 'it', 'had', 'has', 'have'}
+    字 = [w for w in re.findall('[a-z]+|\\d+(?:\\.\\d+)?', mc.group(1).lower()) if w not in 虛]
+    if len(字) < 3:
+        return None
+    中 = [i for i, s in enumerate(身們) if all((re.search('\\b' + re.escape(w) + '\\b', s.lower()) for w in 字))]
+    if not 中:
+        錨 = (載().get('來源日') or {}).get('錨式')
+        錨 = '|'.join((f'(?:{x})' for x in 錨)) if isinstance(錨, list) else 錨
+        時 = re.findall(錨, mc.group(1), re.I) if 錨 else []
+        if 時:
+            剩 = re.sub(錨, ' ', mc.group(1), flags=re.I)
+            字2 = [w for w in re.findall('[a-z]+|\\d+(?:\\.\\d+)?', 剩.lower()) if w not in 虛]
+            if len(字2) >= 3 and any((all((re.search('\\b' + re.escape(w) + '\\b', s.lower()) for w in 字2)) for s in 身們)):
+                return f'【關係讀錯】問句 after 子句的時間（{mc.group(1)}）題身沒有那一次'
+        return None
+    if 中 == [len(身們) - 1]:
+        return None
+    if len(中) > 1:
+        return f'【關係讀錯】問句 after 子句指到題身兩句以上（哪一次之後不明）：{mc.group(1)}'
+    return f'【關係讀錯】問句問的是中間時點（after 子句指到題身第 {中[0] + 1} 句，不是最後）：{mc.group(1)}'
+
+def 問後事件切題(q: str) -> list:
+    m = re.search('(?:^|(?<=[.!?])\\s+)([^.!?]*\\?)\\s*$', q)
+    if not m:
+        return []
+    問 = m.group(1)
+    mc = re.search('(?i)\\s+after ([^?,]*\\d[^?,]*)\\?\\s*$', 問)
+    if mc:
+        新問 = 問[:mc.start()] + '?'
+    else:
+        mc = re.search('(?i)^after ([^?,]*\\d[^?,]*),\\s*', 問)
+        if not mc:
+            return []
+        新問 = 問[mc.end():]
+        新問 = 新問[:1].upper() + 新問[1:]
+    import 每句出事實 as M
+    身們 = M._句們(q[:m.start(1)])
+    虛 = {'the', 'a', 'an', 'to', 'of', 'on', 'in', 'at', 'for', 'from', 'with', 'and', 'his', 'her', 'their', 'its', 'he', 'she', 'they', 'it', 'had', 'has', 'have'}
+    字 = [w for w in re.findall('[a-z]+|\\d+(?:\\.\\d+)?', mc.group(1).lower()) if w not in 虛]
+    if len(字) < 3:
+        return []
+    中 = [i for i, s in enumerate(身們) if all((re.search('\\b' + re.escape(w) + '\\b', s.lower()) for w in 字))]
+    return [' '.join(身們[:i + 1]) + ' ' + 新問 for i in 中]
 
 def 問句換說(q: str) -> str:
     表 = 載()
@@ -63,7 +189,7 @@ def 問句換說(q: str) -> str:
             新 = 新[:g.start()] + 規['換'] + 新[g.end():]
             continue
         if not g.groupdict():
-            新 = re.sub(規['式'], 規['換'], 新)
+            新 = re.sub(式, 規['換'], 新)
             continue
         d = {k: v for k, v in g.groupdict().items() if v is not None}
         if '物' in d:
@@ -290,6 +416,14 @@ def _平均(g, 見, 讀):
         行 = [f for f in 簿.事實 if f[0] == '量' and f[3] == 簿.人號(p) and (f[4] == 簿.物號(物)) or (f[0] != '量' and 簿.人號(p) in f[3:5] and (len(f) > 5) and (f[5] == 簿.物號(物)))]
         if not all((f[0] == '量' and isinstance(f[5], str) and (簿.量名.get(f[5], 0) is None) or (f[0] == '移轉' and f[3] == '外') for f in 行)):
             return ('拒', f"【關係讀錯】{p} 的 {物} 不只是 {g['動']} 來的（有起始量或別的事件）")
+        句們 = 題文正規.切句(本文, '舊無問號')
+        for f in 行:
+            if f[0] != '移轉':
+                continue
+            mi = re.search('句(\\d+)', str(簿.行角色.get(f[1], '')))
+            s = 句們[int(mi.group(1))] if mi and int(mi.group(1)) < len(句們) else ''
+            if s and (not all((re.search('\\b' + re.escape(w) + '\\b', s) for w in g['動']))):
+                return ('拒', f"【關係讀錯】{p} 的 {物} 有不是 {g['動']} 得來的事件（{s or f[1]}）")
     return ('均', [(p, 物) for p in 人們])
 if __name__ == '__main__':
     for q in sys.argv[1:]:

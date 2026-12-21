@@ -110,7 +110,35 @@ def _問(q):
         求 = '體積'
     return (求, 單, 冪, 液)
 
+def 讀(讀者, q):
+    if _多件(q):
+        return '不歸'
+    記 = _圖形記(q)
+    if 記 is None:
+        return '不歸'
+    return None if _交_圖形(讀者.簿, 記, None) else '不歸'
+
 def 圖形解(q):
+    記 = _圖形記(q)
+    if 記 is None:
+        return None
+    式, 值們, π, 後倍 = (記['式'], 記['值'], 記['π'], 記['後倍'])
+    頭, 關係 = (記.pop('頭'), 記.pop('關係'))
+    值答 = None
+    try:
+        import 吸附
+        值答 = 吸附._表路('圖形', _交_圖形, 記)
+    except Exception:
+        值答 = None
+    if 值答 is not None:
+        return {'值': 值答, '過程': [頭, 關係 + '；事實表（積／比較 倍／加總）交因果模擬算', f'答：{值答}'], '答們': [值答]}
+    v_mm = _算式(式, {**值們, 'π': π})
+    if v_mm is None:
+        return None
+    值答 = v_mm * 後倍
+    return {'值': 值答, '過程': [頭, 關係 + '；樣板後備', f'答：{值答}'], '答們': [值答]}
+
+def _圖形記(q):
     句們 = [s for s in 題文正規.切句(q.strip(), '舊前瞻大寫括號') if s.strip()]
     是問 = lambda s: s.rstrip().endswith('?') or re.match('(?i)\\s*(?:find|calculate|determine|compute)\\b', s)
     if not 句們 or not 是問(句們[-1]) or any((是問(s) for s in 句們[:-1])):
@@ -233,19 +261,8 @@ def 圖形解(q):
     敘 = '、'.join((f'{k} {v}' for k, (v, _) in 基.items()))
     頭 = f'短句：（圖形概念）{名}：{敘}' + (f'；π＝{π}' if π is not None else '') + (f'；裝到容量的 {滿}' if 滿 is not None else '')
     關係 = f'關係：{求}＝{式}（概念表 {形}）' + (f'；答案單位 {答單}' if 答單 else '')
-    值答 = None
-    try:
-        import 吸附
-        值答 = 吸附._表路('圖形', _交_圖形, 記)
-    except Exception:
-        值答 = None
-    if 值答 is not None:
-        return {'值': 值答, '過程': [頭, 關係 + '；事實表（積／比較 倍／加總）交因果模擬算', f'答：{值答}'], '答們': [值答]}
-    v_mm = _算式(式, {**值們, 'π': π})
-    if v_mm is None:
-        return None
-    值答 = v_mm * 後倍
-    return {'值': 值答, '過程': [頭, 關係 + '；樣板後備', f'答：{值答}'], '答們': [值答]}
+    記['頭'], 記['關係'] = (頭, 關係)
+    return 記
 
 def _交_圖形(簿, 記, 答):
     import ast

@@ -738,6 +738,9 @@ def _末量句(詞):
     繫 = set(_並列表().get('繫動詞') or [])
     隔 = set(表.get('隔') or [])
     詞 = [str(w).lower() for w in 詞 or []]
+    尾 = [w for w in 詞 if w not in ('now', 'today')]
+    if 詞[:1] == ['there'] and 尾[-1:] and (尾[-1] in (表.get('繫後') or [])):
+        return True
     for i, w in enumerate(詞[:4]):
         if w in (表.get('動') or []):
             return True
@@ -1125,10 +1128,26 @@ def _率剩問(讀者, s, 問, 量們):
     for d in 失們:
         頭 = ' '.join(d.get('詞') or [])
         每 = False
-        for 句 in getattr(讀者, '句們', None) or []:
-            低 = ' '.join(re.findall('[a-z]+', 句.lower()))
-            if 頭 and 頭 in 低 and any(('吸附·每' in 典.get((w,), []) for w in 頭.split()[1:] + 低.split(頭, 1)[1].split())):
-                每 = True
+        容 = _單(名單[底]['單位'] or '')
+        全句 = list(getattr(讀者, '句們', None) or [])
+        for j, 句 in enumerate(全句):
+            if j and re.fullmatch('(?i)(?:from|in|on|of|for) (?:each|every) [a-z]+\\s*[.,]?', 全句[j - 1].strip()):
+                句 = 全句[j - 1].strip().rstrip('.,') + ' ' + 句
+            for 子 in re.split(',?\\s+(?:and|but)\\s+|;', 句.lower()):
+                低 = ' '.join(re.findall('[a-z]+', 子))
+                if not 頭 or 頭 not in 低:
+                    continue
+                if re.search('\\b(?:in total|altogether|in all)\\b', 低):
+                    continue
+                字們 = 低.split()
+                for i, w in enumerate(字們):
+                    if '吸附·每' not in 典.get((w,), []):
+                        continue
+                    if i + 2 < len(字們) and _單(字們[i + 1]) != 容 and (_單(字們[i + 2]) == 容):
+                        return f'【不支援】每個容器各失去，容器前有修飾（{w} {字們[i + 1]} {字們[i + 2]}），只有部分容器'
+                    if 'not' in 字們[max(0, i - 2):i]:
+                        continue
+                    每 = True
         放 = 得們 if d.get('向') == '得' else 部們
         if not 每:
             放.append(d['名'])
@@ -2152,6 +2171,8 @@ def 懸空接起始(讀者):
         elif d.get('散') and d['知'] and (not d.get('每')) and (not d.get('主')) and (not d.get('向')) and ('there' in (d.get('詞') or [])[:3]):
             物號, 用 = (簿.物.get(讀者.物名(d['單位'])), {名})
             if 物號 is None:
+                continue
+            if d.get('t') and _末量句(d.get('詞')):
                 continue
             詞 = [w.lower() for w in d.get('詞') or []]
             單 = str(d['單位']).lower().split()[-1:] or ['']
@@ -3427,6 +3448,28 @@ def _百分鏈表():
 def _有詞(字們, 詞串):
     s = ' ' + 詞串 + ' '
     return [w for w in 字們 if ' ' + w + ' ' in s]
+
+def 百分鏈守門題文(q: str):
+    import 每句出事實 as M
+    表 = _百分鏈表()
+    句們 = M._句們(q or '')
+    if len(句們) < 2 or not 表:
+        return None
+    身們, 問句 = (句們[:-1], 句們[-1])
+    方 = 表.get('加', []) + 表.get('減', [])
+    比式 = '\\d+(?:\\.\\d+)?\\s*(?:%|percent)'
+    改句 = [s for s in 身們 if re.search(比式, s) and _有詞(方, ' '.join(re.findall('[a-z]+', s.lower())))]
+    if not 改句:
+        return None
+    for s in 改句:
+        if _有詞(表.get('非實', []), ' '.join(re.findall("[a-z']+", s.lower().replace("n't", " n't")))):
+            return f'【關係讀錯】百分比改價那句帶否定／可能（那一步不一定發生），不讀：{s}'
+    if sum((len(re.findall(比式, s)) for s in 改句)) >= 2 and _有詞(表.get('問中間', []), ' '.join(re.findall('[a-z]+', 問句.lower()))):
+        return '【關係讀錯】問句問百分比改價中間的價（before／first…），不讀'
+    主們 = {m.lower() for s in 身們 + [問句] for m in re.findall("\\b([A-Za-z]+)'s (?:price|cost|value)\\b", s)}
+    if len(主們) > 1:
+        return f'【關係讀錯】百分比作用在不同物的價上 {sorted(主們)}，不讀'
+    return None
 
 def _百分鏈(讀者, 問句, 問, 量們, 借):
     import 每句出事實 as M

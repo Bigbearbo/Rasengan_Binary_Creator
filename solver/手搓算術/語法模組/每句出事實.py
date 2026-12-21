@@ -1571,6 +1571,8 @@ def _分數被動失(讀, 句: int, s: str):
         return False
     物 = 讀.物名(m['o'])
     if m['o'] in ('amount', 'total', 'stock') or not any((o == 物 for _, o in 讀.見)):
+        if m['o'] not in ('amount', 'total', 'stock') and len(re.findall('\\b' + re.escape(_幹(m['o'].split()[-1])), 讀.原文 or '', re.I)) < 2:
+            return '【漏讀】分數被動事件的物名在題身別處沒出現（不是哪個帳的物）'
         物 = 讀.物最近
     主們 = sorted({a for a, o in 讀.見 if o == 物 and a}) if 物 else []
     if len(主們) != 1:
@@ -3898,6 +3900,12 @@ def 讀(q: str):
     因 = 時刻帳.讀(讀者, q)
     if 因 is None:
         讀者.簿.整題讀 = '時刻帳'
+        return (讀者.簿, None)
+    import 圖形
+    讀者 = _讀者()
+    因 = 圖形.讀(讀者, q)
+    if 因 is None:
+        讀者.簿.整題讀 = '圖形'
         return (讀者.簿, None)
     import 槽位模擬
     讀者 = _讀者()

@@ -9,6 +9,10 @@ os.chdir(MOD)
 尺檔 = MOD / '分層' / '對抗尺_1218.jsonl'
 
 def _同(a, 標):
+    if str(標).strip().startswith('爭議'):
+        sys.path.insert(0, str(MOD / '工具'))
+        import 跑檔
+        return 跑檔._同(a, 標)
     try:
         from fractions import Fraction
         return Fraction(str(a)) == Fraction(str(標))
@@ -35,6 +39,15 @@ def main(a):
         return 1 if 跑(題們) else 0
     if a[0].endswith('.jsonl'):
         題們 = [(d['題號'], d['題目'], '拒' if d.get('應拒') else d['標答']) for d in map(json.loads, Path(a[0]).read_text(encoding='utf-8').splitlines()) if d]
+    elif a[0].endswith('.txt'):
+        前綴 = a[a.index('--前綴') + 1] if '--前綴' in a else Path(a[0]).stem
+        略 = {int(x) for x in a[a.index('--略') + 1].split(',')} if '--略' in a else set()
+        題們 = []
+        for i, 塊 in enumerate(Path(a[0]).read_text(encoding='utf-8').strip().split('\n\n'), 1):
+            行 = 塊.strip().splitlines()
+            if i in 略 or not 行 or (not 行[-1].startswith('Answer:')):
+                continue
+            題們.append((f'{前綴}-{i:03d}', ' '.join(行[:-1]).strip(), 行[-1].split(':', 1)[1].strip()))
     else:
         題們 = json.loads(Path(a[0]).read_text(encoding='utf-8'))
     錯 = 跑(題們)

@@ -73,6 +73,9 @@ def 路分類(r):
     return '其他:' + str(r.get('路') or '')
 
 def _同(a, b):
+    s = str(b).strip()
+    if s == '爭議' or s.startswith('爭議:'):
+        return s == '爭議' or any((_同(a, x) for x in s.split(':', 1)[1].split('|')))
     try:
         return Fraction(str(a).replace(',', '').replace('$', '')) == Fraction(str(b).replace(',', '').replace('$', ''))
     except (ValueError, ZeroDivisionError):
@@ -108,7 +111,7 @@ def main(a):
             欄, 答, 因 = ('例外', None, type(e).__name__)
             r = {}
         路 = 路分類(r)
-        if str(t['標']).strip() == '爭議':
+        if str(t['標']).strip() == '爭議' or str(t['標']).strip().startswith('爭議:'):
             判 = '爭議答' if 欄 == '主' and 答 is not None else '爭議拒'
         elif 欄 == '主' and 答 is not None and (t['標'] is not None) and ('、' in str(t['標'])):
             要, 答們 = (str(t['標']).split('、'), r.get('答們') or [])

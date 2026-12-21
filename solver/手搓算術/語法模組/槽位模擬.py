@@ -167,6 +167,8 @@ def _讀(讀者, 句們) -> str | None:
             m = re.fullmatch(f"(?P<k>\\d+) {人修}(?P<u>[a-z]+) (?P<v>{_選('使用者佔', 場)})(?: (?:at|on|in) (?:the|a|an|their|his|her) (?:[a-z]+ )?(?P<場2>[a-z]+)| (?:an? |the )?(?:(?:{_選('空位詞')}) )?(?P<o>[a-z]+))?", p)
             if m and m['o'] and (_幹(m['o']) != 設):
                 m = None
+            if m and any((m['v'] in 組['動'] and 設 not in 組['設'] for 組 in _載().get('動詞配設備', {}).get('詞', []))):
+                return f"【漏讀】槽位題：佔用動詞佔不了這種設備（{m['v']} 不佔 {設}）：{s}"
             if m and _幹(m['u']) != 設:
                 if m['場2'] and 場 and (_幹(m['場2']) not in (_幹(場), 設)):
                     return f'【關係讀錯】槽位題：佔用句的場所跟設備句不同：{s}'
