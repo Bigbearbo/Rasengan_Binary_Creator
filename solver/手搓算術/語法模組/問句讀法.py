@@ -334,6 +334,9 @@ def 改寫(問, 讀):
     g = 讀描述(描述, {p for p, _ in 見 if p[:1].islower()}, 平均=運 == '平均')
     if g['餘']:
         return ('拒', f"【不支援】所求描述有沒對上簿的詞：{g['餘']}（不猜）")
+    if g['動'] and 運 != '平均' and (len(g['動']) == 1) and (not getattr(讀, '_問改寫中', False)) and (m動 := re.fullmatch('([a-z]+(?: [a-z]+)?) (he|she|they|[A-Z][a-z]+) ' + re.escape(g['動'][0]), 描述.strip())):
+        import 共用前處理
+        return ('改', f"How many {m動[1]} did {m動[2]} {共用前處理.原形(g['動'][0])}?")
     if g['動'] and 運 != '平均':
         return ('拒', f"【不支援】所求描述有事件動詞 {g['動']}（問的是事件量，不當持有改寫）")
     if 運 == '平均':

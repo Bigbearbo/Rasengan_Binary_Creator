@@ -21,3 +21,7 @@
 {"名": "金收得", "式": "(?i)(?:\\bgave\\s+(?:him|her|[A-Z][a-z]+)\\s+(?P<收1>\\d+)\\s+dollars?\\b|\\breceived\\s+(?P<收2>\\d+)\\s+dollars?\\s+from\\b|\\bwas\\s+given\\s+(?P<收3>\\d+)\\s+dollars?\\s+by\\b)"}
 {"名": "率時問", "式": "(?i)\\bwhat\\s+distance\\s+in\\s+(?:km|kilometers?|miles?)\\s+does\\s+(?:it|the\\s+[a-z]+)\\s+travel\\b"}
 {"名": "率時句", "式": "(?i)\\b(?:travels?|rides?|drives?|runs?|flies?)\\s+at\\s+(?P<速>\\d+(?:\\.\\d+)?)\\s+(?:km/h|mph)\\s+for\\s+(?P<時>\\d+(?:\\.\\d+)?)\\s+hours?\\b"}
+{"名": "晨時問", "式": "(?i)\\bhow\\s+many\\s+hours\\s+(?:long\\s+is|does)\\s+the\\s+[a-z]+(?:\\s+last)?\\b"}
+{"名": "晨時句", "式": "(?i)\\bstarts?\\s+at\\s+(?P<起>\\d+)\\s+in\\s+the\\s+morning\\s+and\\s+ends?\\s+at\\s+(?P<終>\\d+)(?:\\s+in\\s+the\\s+morning)?\\b"}
+{"名": "數謎問", "式": "(?i)\\bwhat\\s+is\\s+the\\s+number\\b"}
+{"名": "數謎句", "式": "(?i)\\bwhen\\s+a\\s+number\\s+is\\s+multiplied\\s+by\\s+(?P<倍>\\d+(?:\\.\\d+)?)\\s+and\\s+(?P<減>\\d+(?:\\.\\d+)?)\\s+is\\s+subtracted\\s+from\\s+the\\s+result,\\s+the\\s+answer\\s+is\\s+(?P<果>\\d+(?:\\.\\d+)?)\\b"}

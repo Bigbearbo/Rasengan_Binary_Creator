@@ -459,6 +459,8 @@ def _場所片(s: str) -> str:
     s = re.sub('(?:^|(?<=[.!?]\\s))(?P<pp>(?:In|On|At|Inside) the (?P<p>[a-z]+(?: [a-z]+)?)), there (?P<v>are|were|is|was) (?P<r>\\d[^.?!]*?)(?=[.!])', lambda m: f"There {m['v']} {m['r']} {m['pp'][0].lower() + m['pp'][1:]}" if m['p'].split()[-1] not in 時 else m.group(0), s)
     s = re.sub('(?:^|(?<=[.!?]\\s))(?:In|On|At|Inside) the (?P<p>[a-z]+(?: [a-z]+)?), (?P<n>[A-Z][a-z]+ |A |An |The |the |a |an )', lambda m: m['n'][0].upper() + m['n'][1:] if 一次(m['p']) else m.group(0), s)
     s = re.sub('(?:^|(?<=[.!?]\\s))(?P<h>(?:A|An|The) [a-z]+) (?:at|in|on) the (?P<p>[a-z]+(?: [a-z]+)?) (?=(?:holds|has|had|contains|contained|starts|started|keeps|kept|stores|stored)\\b)', lambda m: m['h'] + ' ' if 一次(m['p']) else m.group(0), s)
+    方 = _方向()
+    s = re.sub('(?:^|(?<=[.!?]\\s))(?P<h>(?:[A-Z][a-z]+|He|She|They) (?P<v>[a-z]+) \\d+(?:\\.\\d+)? [a-z]+) (?:at|in|on) the (?P<p>[a-z]+)(?=\\.)', lambda m: m['h'] if 方.get(m['v']) and 一次(m['p']) else m.group(0), s)
     return _多主詞串列(s)
 _串持有式 = '(?:holds|has|had|have|contains|contained|keeps|kept|owns|owned|stores|stored)'
 
@@ -1710,17 +1712,17 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
         讀.分類主 = getattr(讀, '分類主', {}) | {頭: 主}
         讀.物最近 = 頭
         return None
-    m = re.match('^Of (?:these|them|those|the (?:[a-z]+ )?[a-z]+),\\s+(?P<b>.+?)\\s*[.!]?$', s) or re.match('^(?:If )?(?P<b>(?:\\d|(?i:' + _分片.replace('(?P<f>', '(?:') + ') of ).+?\\bthe (?:rest|remaining ones|others|remainder)\\b.+?)\\s*[.!]?$', s)
+    m = re.match('^Of (?:these|them|those|the (?:[a-z]+ )?[a-z]+),\\s+(?P<b>.+?)\\s*[.!]?$', s) or re.match('^(?:If )?(?P<b>(?:\\d|(?i:' + _分片.replace('(?P<f>', '(?:') + ') of ).+?\\bthe (?:rest|remaining ones|others|remainder|(?<!of the )(?:remaining|other) [a-z]+(?= (?:are|were|have|has)\\b))\\b.+?)\\s*[.!]?$', s)
     if not m and getattr(讀, '兩類列全', False):
         m = re.match('^(?P<b>.+?)\\s*[.!]?$', s)
     _否段 = "(?P<n>\\d+) (?:(?:do|does|did|are|were) not|don't|doesn't|didn't|aren't|weren't)(?: [a-z]+)?"
-    if m and (re.search('\\bthe (?:rest|remaining ones|others|remainder)\\b', m['b']) or getattr(讀, '兩類列全', False) or re.search('(?:,\\s+|\\s+and\\s+)' + _否段 + '$', m['b'])):
+    if m and (re.search('\\bthe (?:rest|remaining ones|others|remainder|(?<!of the )(?:remaining|other) [a-z]+(?= (?:are|were|have|has)\\b))\\b', m['b']) or getattr(讀, '兩類列全', False) or re.search('(?:,\\s+|\\s+and\\s+)' + _否段 + '$', m['b'])):
         讀.兩類列全 = False
         段 = [p for p in re.split(',\\s+(?:and\\s+)?|\\s+and\\s+', m['b']) if p]
         頭, 類們, 餘 = (None, [], None)
         數序 = list(數)
         for p in 段:
-            mp = re.match('^(?:if )?(?P<q>\\d+(?:\\.\\d+)?(?:%| percent)?|' + _分片.replace('(?P<f>', '(?:') + ') (?:of (?:the|them|these|those)(?: (?P<o>[a-z]+))? )?(?:are|is|were|was|(?P<h>have|has)) (?(h)(?:an? )?)(?P<a>[a-z]+)(?: [a-z]+)?(?(h)(?: [a-z]+)?)$', p, re.I)
+            mp = re.match('^(?:if )?(?P<q>\\d+(?:\\.\\d+)?(?:%| percent)?|' + _分片.replace('(?P<f>', '(?:') + ') (?:of (?:the|them|these|those)(?: (?P<o>[a-z]+))? |(?P<o2>(?!are\\b|is\\b|were\\b|was\\b|have\\b|has\\b|of\\b|percent\\b)[a-z]+) )?(?:are|is|were|was|(?P<h>have|has)) (?(h)(?:an? )?)(?P<a>[a-z]+)(?: [a-z]+)?(?(h)(?: [a-z]+)?)$', p, re.I)
             mn = re.match('^' + _否段 + '$', p)
             if mn and 類們 and (類們[-1][2] is not None) and (餘 is None) and (p is 段[-1]):
                 x = 數序.pop(0) if 數序 else None
@@ -1728,10 +1730,14 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
                     return '【漏讀】分類句的數對不上'
                 類們.append(('not' + 類們[-1][0], x, None))
                 continue
-            mr = re.match('^(?:while |but |whereas )?(?:all )?the (?:rest|remaining ones|others|remainder) (?:are|were|have|has) (?P<a>[a-z]+)(?: [a-z]+)?$', p)
+            mr = re.match('^(?:while |but |whereas )?(?:all )?the (?:rest|remaining ones|others|remainder|remaining (?P<ro>[a-z]+)|other (?P<ro2>[a-z]+)) (?:are|were|have|has) (?P<a>[a-z]+)(?: [a-z]+)?$', p)
             if mp:
                 if mp['o']:
                     頭 = _幹(mp['o'])
+                if mp['o2']:
+                    if 頭 and 頭 != _幹(mp['o2']):
+                        return '【漏讀】分類句各段的群名不一致'
+                    頭 = _幹(mp['o2'])
                 q = mp['q'].lower()
                 有數 = bool(re.match('\\d', q))
                 if not 有數 and 數序 and (str(數序[0][3]).lower() == re.split('[ -]', q)[0]):
@@ -1743,6 +1749,11 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
                 分 = None if re.fullmatch('\\d+(?:\\.\\d+)?', q) else _分值(q)
                 類們.append((_幹(mp['a'].lower()), x, 分))
             elif mr and 餘 is None:
+                ro = mr['ro'] or mr['ro2']
+                if ro and ro != 'ones':
+                    if 頭 and 頭 != _幹(ro):
+                        return '【漏讀】分類句其餘一段的群名跟前段不一致'
+                    頭 = _幹(ro)
                 餘 = _幹(mr['a'].lower())
             else:
                 return '【漏讀】分類句有一段讀不出'
