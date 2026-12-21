@@ -45,6 +45,57 @@ def _取比項列(表) -> list[dict]:
         idx += 1
     return 表項
 
+def _合稱分配(讀者, 表, 句號, t, r_ba, r_bb, r_cc, 容器, 原a, 原b, 新增ID, 結構):
+    from 常識 import 集合 as 集
+    簿 = 讀者.簿
+    ua, ub, uc = (r_ba['註'], r_bb['註'], r_cc['註'])
+    r_原 = 表.末('比例', ('縮放', 'corr'), '原字')
+    原c = r_原['註'] if r_原 else uc
+    全文 = ' '.join(getattr(讀者, '句們', None) or [])
+    他們 = re.findall('\\b\\d+(?:\\.\\d+)?\\s+([a-z]+)\\b', 全文)
+    r = 集.合稱(ua, ub, uc, 容器, 他們)
+    if r['值'] != 1:
+        return f"【規則守門】比例單位 {uc} 與基準（{ua}、{ub}）不符：常識 {r['句']}"
+    a, b, c = (簿.量名[r_ba['量號']], 簿.量名[r_bb['量號']], 簿.量名[r_cc['量號']])
+    for 份比 in (a, b):
+        if (c * 份比 / (a + b)).denominator != 1:
+            return f'【規則守門】條件矛盾：{c} {原c} 按 {a}:{b} 分不整除（{原a} {c * 份比 / (a + b)} 不是整數）'
+    物 = 簿.物號(uc)
+    c名 = r_cc['量號']
+    u名 = 簿.新量名('每份')
+    簿.量名[u名] = None
+    份們 = []
+    for idx, (rv, 名) in enumerate(((a, ua), (b, ub))):
+        p名 = 簿.新量名(f'份{idx + 1}')
+        簿.量名[p名] = None
+        fid = f'PR{句號}p{idx}'
+        簿.事實.append(('比較', fid, t, p名, u名, 物, '倍', rv))
+        新增ID.append(fid)
+        份們.append(p名)
+        表.記('比例', ('份', f'p{idx}'), '份量', p名, 句號, 物號=物, 註=名)
+    fid = f'PR{句號}s'
+    簿.事實.append(('加總', fid, t, c名, 份們))
+    新增ID.append(fid)
+    表.標展開('比例', '比例縮放')
+    結構['_登量'], 結構['_登物'] = (c名, uc)
+    字A = f'(?:{re.escape(原a)}|{re.escape(ua)})'
+    字B = f'(?:{re.escape(原b)}|{re.escape(ub)})'
+    排除 = '(?!.*\\b(?:in\\s+total|altogether|combined|in\\s+all|difference|more\\b.*\\bthan|fewer\\b.*\\bthan|less\\b.*\\bthan)\\b)'
+    _註冊問標(讀者, '合稱A', [f'(?i){排除}(?!.*\\b{字B}\\b)\\b{字A}\\b'], 份們[0])
+    _註冊問標(讀者, '合稱B', [f'(?i){排除}(?!.*\\b{字A}\\b)\\b{字B}\\b'], 份們[1])
+    _註冊問標(讀者, '合稱合計', [f'(?i)(?!.*\\b(?:difference|more\\b.*\\bthan|fewer\\b.*\\bthan|less\\b.*\\bthan)\\b)(?:\\b(?:in\\s+total|altogether|combined|in\\s+all)\\b|\\b{re.escape(原c)}\\b)'], c名)
+    if a != b:
+        大, 小 = (0, 1) if a > b else (1, 0)
+        字們 = (字A, 字B)
+        差名 = 簿.新量名('兩份差')
+        簿.量名[差名] = None
+        fid = f'PR{句號}df'
+        簿.事實.append(('比較', fid, t, 份們[大], 份們[小], 物, '差', 差名))
+        新增ID.append(fid)
+        _註冊問標(讀者, '合稱差', ['(?i)\\bdifference\\b', f'(?i)\\bhow\\s+(?:many|much)\\s+more\\b.*\\b{字們[大]}\\b.*\\bthan\\b.*\\b{字們[小]}\\b', f'(?i)\\bhow\\s+(?:many|much)\\s+(?:fewer|less)\\b.*\\b{字們[小]}\\b.*\\bthan\\b.*\\b{字們[大]}\\b'], 差名, 優先=True)
+        _註冊問標(讀者, '合稱差反拒', [f'(?i)\\bhow\\s+(?:many|much)\\s+more\\b.*\\b{字們[小]}\\b.*\\bthan\\b.*\\b{字們[大]}\\b', f'(?i)\\bhow\\s+(?:many|much)\\s+(?:fewer|less)\\b.*\\b{字們[大]}\\b.*\\bthan\\b.*\\b{字們[小]}\\b'], 優先=True, 拒因='【規則守門】問句比較方向與按比分配大小相反，差值為負')
+    return None
+
 def 建立比例(讀者, 句號: int, 句: str, 結構: dict):
     import 教材
     import 子表
@@ -96,12 +147,16 @@ def 建立比例(讀者, 句號: int, 句: str, 結構: dict):
             簿.量名[a名], 簿.量名[b名] = (f['a'], f['b'])
             表.記('比例', ('縮放', 'base'), 'a', a名, 句號, 物號=簿.物號(f['ua']), 註=f['ua'])
             表.記('比例', ('縮放', 'base'), 'b', b名, 句號, 物號=簿.物號(f['ub']), 註=f['ub'])
+            if f.get('容器'):
+                表.記('比例', ('縮放', 'base'), '列舉', None, 句號, 註=f"{f['容器']}|{f['原a']}|{f['原b']}")
         elif k == '比例對應':
             if f['c'] <= 0:
                 return '【規則守門】比例對應量須大於 0'
             c名 = 簿.新量名('比丙')
             簿.量名[c名] = f['c']
             表.記('比例', ('縮放', 'corr'), 'c', c名, 句號, 物號=簿.物號(f['uc']), 註=f['uc'])
+            if f.get('原c'):
+                表.記('比例', ('縮放', 'corr'), '原字', None, 句號, 註=f['原c'])
     變動 = True
     while 變動:
         變動 = False
@@ -216,8 +271,21 @@ def 建立比例(讀者, 句號: int, 句: str, 結構: dict):
         r_cc = 表.末('比例', ('縮放', 'corr'), 'c')
         if r_ba and r_bb and r_cc and (not 表.展開過('比例', '比例縮放')):
             ua, ub, uc = (r_ba['註'], r_bb['註'], r_cc['註'])
+            r_列 = 表.末('比例', ('縮放', 'base'), '列舉')
+            if r_列 is not None:
+                from 常識 import 集合 as 集
+                容器, 原a, 原b = r_列['註'].split('|')
+                互, 互句 = 集.互斥(ua, ub)
+                if not 互:
+                    return f'【規則守門】條件矛盾：題目列了兩組 {原a}、{原b} 按比分，但兩組不互斥：{互句}'
             if uc not in (ua, ub):
-                return f'【規則守門】比例單位 {uc} 與基準（{ua}、{ub}）不符'
+                if r_列 is None:
+                    return f'【規則守門】比例單位 {uc} 與基準（{ua}、{ub}）不符'
+                錯 = _合稱分配(讀者, 表, 句號, t, r_ba, r_bb, r_cc, 容器, 原a, 原b, 新增ID, 結構)
+                if 錯:
+                    return 錯
+                變動 = True
+                continue
             a名, b名, c名 = (r_ba['量號'], r_bb['量號'], r_cc['量號'])
             d名, p, 合 = (簿.新量名('比丁'), 簿.新量名('交叉積'), 簿.新量名('比例合計'))
             簿.量名[d名] = 簿.量名[p] = 簿.量名[合] = None

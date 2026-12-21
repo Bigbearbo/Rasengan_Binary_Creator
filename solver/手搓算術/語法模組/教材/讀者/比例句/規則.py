@@ -13,8 +13,8 @@ _RE_比例式丁 = re.compile(f'(?i)^the\\s+ratio\\s+of\\s+(?P<a>{_NUM})\\s+to\\
 _RE_比例式丙 = re.compile(f'(?i)^the\\s+ratio\\s+of\\s+(?P<a>{_NUM})\\s+to\\s+(?P<b>{_NUM})\\s+(?:is\\s+equal\\s+to|equals?)\\s+the\\s+ratio\\s+of\\s+(?:a|an\\s+unknown)\\s+number\\s+to\\s+(?P<d>{_NUM})\\.?$')
 _RE_比例尺 = re.compile(f'(?i)^(?:a|the)\\s+(?:map|model|blueprint|drawing|plan)\\s+uses?\\s+a\\s+scale\\s+of\\s+(?P<a>{_NUM})\\s+(?P<ua>[a-z]+)\\s+to\\s+(?P<b>{_NUM})\\s+(?P<ub>[a-z]+)\\.?$')
 _RE_對應基準 = re.compile(f'(?i)^(?:in\\s+a\\s+[a-z ]+,\\s*)?(?P<a>{_NUM})\\s+(?P<ua>[a-z]+)\\s+corresponds?\\s+to\\s+(?P<b>{_NUM})\\s+(?P<ub>[a-z]+)\\.?$')
-_RE_配方基準 = re.compile(f'(?i)^(?:a|an|the)\\s+[a-z ]+?\\s+(?:uses?|contains?|mixes?|combines?|has|needs?)\\s+(?P<ua>[a-z]+)\\s+and\\s+(?P<ub>[a-z]+)\\s+in\\s+the\\s+ratio\\s+(?P<a>{_NUM})\\s*:\\s*(?P<b>{_NUM})\\.?$')
-_RE_對應量A = re.compile(f'(?i)^(?:you\\s+have|there\\s+(?:is|are)|a\\s+player\\s+has|she\\s+has|he\\s+has|the\\s+model\\s+has)\\s+(?P<c>{_NUM})\\s+(?:[a-z]+\\s+of\\s+)?(?P<uc>[a-z]+)\\.?$')
+_RE_配方基準 = re.compile(f'(?i)^(?:a|an|the)\\s+(?P<h>[a-z ]+?)\\s+(?:uses?|contains?|mixes?|combines?|has|needs?)\\s+(?P<ua>[a-z]+)\\s+and\\s+(?P<ub>[a-z]+)\\s+in\\s+the\\s+ratio\\s+(?P<a>{_NUM})\\s*:\\s*(?P<b>{_NUM})\\.?$')
+_RE_對應量A = re.compile(f'(?i)^(?:you\\s+have|there\\s+(?:is|are|were)|a\\s+player\\s+has|she\\s+has|he\\s+has|the\\s+model\\s+has|(?:the|this)\\s+[a-z]+\\s+has)\\s+(?P<c>{_NUM})\\s+(?:[a-z]+\\s+of\\s+)?(?P<uc>[a-z]+)(?:\\s+(?:in\\s+(?:total|all)|altogether|in\\s+(?:the|this)\\s+[a-z]+))?\\.?$')
 _RE_對應量B = re.compile(f'(?i)^(?:(?:two|2)\\s+[a-z]+\\s+are\\s+(?P<c1>{_NUM})\\s+(?P<uc1>[a-z]+)\\s+apart\\s+on\\s+the\\s+(?:map|drawing|plan|blueprint)|(?:if\\s+)?(?:it|the\\s+[a-z]+|a\\s+[a-z]+|they|we|you)\\s+(?:uses?|has|have|needs?|contains?)\\s+(?P<c2>{_NUM})\\s+(?:[a-z]+\\s+of\\s+)?(?P<uc2>[a-z]+))(?:,.*)?\\.?$')
 _RE_比例列 = re.compile(f'(?i)\\bin\\s+the\\s+ratio\\s+(?P<r1>{_NUM})\\s*:\\s*(?P<r2>{_NUM})(?:\\s*:\\s*(?P<r3>{_NUM}))?\\b')
 _RE_三名 = re.compile('\\b(?P<n1>[A-Z][a-z]+),\\s*(?P<n2>[A-Z][a-z]+),?\\s+and\\s+(?P<n3>[A-Z][a-z]+)\\b')
@@ -59,7 +59,7 @@ def 讀(讀者, 句號: int, 句: str):
     elif (m := _RE_比例式丙.match(s)):
         事實們.append({'事實': '比例式', 'a': F(m.group('a')), 'b': F(m.group('b')), 'c': None, 'd': F(m.group('d'))})
     elif (m := (_RE_比例尺.match(s) or _RE_對應基準.match(s) or _RE_配方基準.match(s))):
-        事實們.append({'事實': '比例基準', 'a': F(m.group('a')), 'b': F(m.group('b')), 'ua': _單(m.group('ua')), 'ub': _單(m.group('ub'))})
+        事實們.append({'事實': '比例基準', 'a': F(m.group('a')), 'b': F(m.group('b')), 'ua': _單(m.group('ua')), 'ub': _單(m.group('ub')), '原a': m.group('ua').lower(), '原b': m.group('ub').lower(), '容器': (m.groupdict().get('h') or '').split()[-1].lower() if m.groupdict().get('h') else None})
         if 句們 and s != 句們[-1].strip():
             mq = _RE_對應量B.match(句們[-1].strip())
             if mq:
@@ -72,7 +72,7 @@ def 讀(讀者, 句號: int, 句: str):
         c_raw = gd.get('c') or gd.get('c1') or gd.get('c2')
         uc_raw = gd.get('uc') or gd.get('uc1') or gd.get('uc2')
         if c_raw and uc_raw:
-            事實們.append({'事實': '比例對應', 'c': F(c_raw), 'uc': _單(uc_raw)})
+            事實們.append({'事實': '比例對應', 'c': F(c_raw), 'uc': _單(uc_raw), '原c': uc_raw.lower()})
     elif (m := _RE_分數移轉.search(s)) and _RE_比例列.search(全題):
         fv = _解分(m.group('frac'))
         if fv is None:
