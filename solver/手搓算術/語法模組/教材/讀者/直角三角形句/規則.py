@@ -13,10 +13,12 @@ def _單(u: str | None) -> str:
 
 def 讀(讀者, 句號: int, 句: str):
     import 教材
+    import 子表
     import 每句出事實 as M
     sim = 教材.模擬('畢氏定理')
     if sim is None:
         return '不歸'
+    表 = 子表.取(讀者.簿)
     問句 = (讀者.句們[-1] if getattr(讀者, '句們', None) else '') or ''
     if 句號 == 0 and _觸.get('雙句梯子'):
         全文 = ' '.join(getattr(讀者, '句們', None) or [])
@@ -25,9 +27,14 @@ def 讀(讀者, 句號: int, 句: str):
             ua, uc = (_單(ml.group('ua')), _單(ml.group('uc')))
             if ua != uc:
                 return '【規則守門】梯子與牆距單位不一致，未換算前拒答'
-            讀者._梯子已吃 = True
-            return sim(讀者, 句號, 全文, {'型': 'leg_hyp', 'a': F(ml.group('a')), 'b': None, 'c': F(ml.group('c')), '單位': ua, '數們': [F(ml.group('c')), F(ml.group('a'))], '問型_斜邊': _觸.get('問型_斜邊') or [], '問型_另一股': _觸.get('問型_另一股') or []})
-    if getattr(讀者, '_梯子已吃', False) and 句號 == 1:
+            表.記('直角三角形', ('梯子', 'main'), '單位', None, 句號, 物號=讀者.簿.物號(ua), 註=ua)
+            表.標展開('直角三角形', '梯子已吃')
+            return sim(讀者, 句號, 全文, {'型': 'leg_hyp', 'a': F(ml.group('a')), 'b': None, 'c': F(ml.group('c')), '單位': ua, '數們': M._數們(句), '問型_斜邊': _觸.get('問型_斜邊') or [], '問型_另一股': _觸.get('問型_另一股') or []})
+    if 表.展開過('直角三角形', '梯子已吃') and 句號 == 1:
+        r_u = 表.末('直角三角形', ('梯子', 'main'), '單位')
+        ua = (r_u.get('註') if r_u else None) or 'length'
+        for x in M._數們(句):
+            讀者.登記(句號, x, '股甲', '*', ua, '畢氏邊長', '')
         return None
     for 規 in _觸.get('句型') or []:
         m = re.match(規['regex'], 句.strip())

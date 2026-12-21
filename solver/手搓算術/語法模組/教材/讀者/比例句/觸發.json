@@ -3,78 +3,40 @@
  "種": "讀者",
  "序": 21,
  "先於敘": true,
- "說明": "讀取按比分配（2項/3項 ratio a:b:c）與比例尺/正比例句型，交模擬教材「比與比例」建表",
+ "說明": "逐句辨識原子比例事實（總量、比例列、分數移轉、比例式、比例基準與對應量），交模擬教材 比與比例 無題型分支固定點展開",
  "讀句函式": "規則:讀",
  "依賴": [
   "比與比例"
  ],
  "題文": [
-  "\\bin\\s+the\\s+ratio\\s+\\d+\\s*:\\s*\\d+",
-  "\\bcorresponds?\\s+to\\s+\\d+(?:\\.\\d+)?\\b",
-  "\\bthe\\s+ratio\\s+of\\s+\\d+(?:\\.\\d+)?\\s+to\\s+\\d+(?:\\.\\d+)?\\s+(?:is\\s+equal\\s+to|equals?)\\b",
+  "(?i)\\bin\\s+the\\s+ratio\\s+\\d+(?:\\.\\d+)?\\s*:\\s*\\d+(?:\\.\\d+)?",
+  "(?i)\\bcorresponds?\\s+to\\s+\\d+(?:\\.\\d+)?\\b",
+  "(?i)\\bthe\\s+ratio\\s+of\\s+\\d+(?:\\.\\d+)?\\s+to\\s+\\d+(?:\\.\\d+)?\\s+(?:is\\s+equal\\s+to|equals?)\\b",
   "(?i)\\bscale\\s+of\\s+\\d+(?:\\.\\d+)?\\s+[a-z]+\\s+to\\s+\\d+(?:\\.\\d+)?\\s+[a-z]+\\b"
  ],
- "事實格式": "交模擬教材 比與比例 寫入 比較(倍/等) 與 加總 事實",
- "句型": [
-  {
-   "名": "三項具名按比分配",
-   "型": "split3",
-   "regex": "(?i)^(?:a\\s+(?:sum|total)\\s+of\\s+)?(?P<total>\\d+(?:\\.\\d+)?)\\s+(?P<unit>[a-z]+)\\s+(?:is|are)\\s+(?:divided|shared|split)\\s+(?:among|between)\\s+(?P<n1>[A-Z][a-z]+)\\s*,\\s*(?P<n2>[A-Z][a-z]+)\\s*,?\\s*and\\s+(?P<n3>[A-Z][a-z]+)\\s+in\\s+the\\s+ratio\\s+(?P<r1>\\d+)\\s*:\\s*(?P<r2>\\d+)\\s*:\\s*(?P<r3>\\d+)\\.?$"
-  },
-  {
-   "名": "兩項具名按比分配",
-   "型": "split2_named",
-   "regex": "(?i)^(?:a\\s+(?:sum|total)\\s+of\\s+)?(?P<total>\\d+(?:\\.\\d+)?)\\s+(?P<unit>[a-z]+)\\s+(?:is|are)\\s+(?:divided|shared|split)\\s+(?:among|between)\\s+(?P<n1>[A-Z][a-z]+)\\s+and\\s+(?P<n2>[A-Z][a-z]+)\\s+in\\s+the\\s+ratio\\s+(?P<r1>\\d+)\\s*:\\s*(?P<r2>\\d+)\\.?$"
-  },
-  {
-   "名": "兩項無名按比分配",
-   "型": "split2_anon",
-   "regex": "(?i)^(?:a\\s+(?:sum|total)\\s+of\\s+)?(?P<total>\\d+(?:\\.\\d+)?)\\s+(?P<unit>[a-z]+)\\s+(?:is|are)\\s+(?:divided|shared|split)\\s+in\\s+the\\s+ratio\\s+(?P<r1>\\d+)\\s*:\\s*(?P<r2>\\d+)\\.?$"
-  },
-  {
-   "名": "僅給比例缺總量",
-   "型": "ratio_missing_total",
-   "regex": "(?i)^(?:some\\s+(?:money|[a-z]+)|an?\\s+amount\\s+of\\s+[a-z]+)\\s+(?:is|are)\\s+(?:divided|shared|split)\\s+(?:(?:among|between)\\s+[A-Za-z, ]+\\s+)?in\\s+the\\s+ratio\\s+\\d+\\s*:\\s*\\d+(?:\\s*:\\s*\\d+)?\\.?$"
-  },
-  {
-   "名": "比例式求第四項",
-   "型": "prop_eq_d",
-   "regex": "(?i)^the\\s+ratio\\s+of\\s+(?P<a>\\d+(?:\\.\\d+)?)\\s+to\\s+(?P<b>\\d+(?:\\.\\d+)?)\\s+(?:is\\s+equal\\s+to|equals?)\\s+the\\s+ratio\\s+of\\s+(?P<c>\\d+(?:\\.\\d+)?)\\s+to\\s+(?:a|an\\s+unknown)\\s+number\\.?$"
-  },
-  {
-   "名": "比例式求第三項",
-   "型": "prop_eq_c",
-   "regex": "(?i)^the\\s+ratio\\s+of\\s+(?P<a>\\d+(?:\\.\\d+)?)\\s+to\\s+(?P<b>\\d+(?:\\.\\d+)?)\\s+(?:is\\s+equal\\s+to|equals?)\\s+the\\s+ratio\\s+of\\s+(?:a|an\\s+unknown)\\s+number\\s+to\\s+(?P<d>\\d+(?:\\.\\d+)?)\\.?$"
-  },
-  {
-   "名": "對應比例基準",
-   "型": "recipe_base",
-   "regex": "(?i)^(?:in\\s+a\\s+[a-z ]+,\\s*)?(?P<a>\\d+(?:\\.\\d+)?)\\s+(?P<ua>[a-z]+)\\s+corresponds?\\s+to\\s+(?P<b>\\d+(?:\\.\\d+)?)\\s+(?P<ub>[a-z]+)\\.?$"
-  },
-  {
-   "名": "比例第二條件",
-   "型": "prop_second",
-   "regex": "(?i)^(?:you\\s+have|there\\s+(?:is|are)|a\\s+player\\s+has|she\\s+has|he\\s+has|the\\s+model\\s+has)\\s+(?P<c>\\d+(?:\\.\\d+)?)\\s+(?P<uc>[a-z]+)\\.?$"
-  },
-  {
-   "名": "三項無名按比分配",
-   "型": "split3_anon",
-   "regex": "(?i)^(?:[A-Za-z0-9 ]+?\\s+(?:share|divide|split)\\s+|(?:a\\s+(?:sum|total)\\s+of\\s+)?)(?P<total>\\d+(?:\\.\\d+)?)\\s+(?P<unit>[a-z]+)\\s+(?:(?:is|are)\\s+(?:divided|shared|split)\\s+)?in\\s+the\\s+ratio\\s+(?P<r1>\\d+)\\s*:\\s*(?P<r2>\\d+)\\s*:\\s*(?P<r3>\\d+)\\.?$"
-  },
-  {
-   "名": "兩項比例基準",
-   "型": "recipe_base",
-   "regex": "(?i)^(?:a|an|the)\\s+[a-z ]+?\\s+(?:uses?|contains?|mixes?|combines?|has|needs?)\\s+(?P<ua>[a-z]+)\\s+and\\s+(?P<ub>[a-z]+)\\s+in\\s+the\\s+ratio\\s+(?P<a>\\d+(?:\\.\\d+)?)\\s*:\\s*(?P<b>\\d+(?:\\.\\d+)?)\\.?$"
-  },
-  {
-   "名": "比例尺基準",
-   "型": "scale_base",
-   "regex": "(?i)^(?:a|the)\\s+(?:map|model|blueprint|drawing|plan)\\s+uses?\\s+a\\s+scale\\s+of\\s+(?P<a>\\d+(?:\\.\\d+)?)\\s+(?P<ua>[a-z]+)\\s+to\\s+(?P<b>\\d+(?:\\.\\d+)?)\\s+(?P<ub>[a-z]+)\\.?$"
-  },
-  {
-   "名": "比例條件句_地圖與配方",
-   "型": "prop_second",
-   "regex": "(?i)^(?:(?:two|2)\\s+[a-z]+\\s+are\\s+(?P<c1>\\d+(?:\\.\\d+)?)\\s+(?P<uc1>[a-z]+)\\s+apart\\s+on\\s+the\\s+(?:map|drawing|plan|blueprint)|(?:if\\s+)?(?:it|the\\s+[a-z]+|a\\s+[a-z]+|they|we|you)\\s+(?:uses?|has|have|needs?|contains?)\\s+(?P<c2>\\d+(?:\\.\\d+)?)\\s+(?:[a-z]+\\s+of\\s+)?(?P<uc2>[a-z]+))(?:,.*)?\\.?$"
-  }
- ]
+ "事實格式": "逐句輸出原子事實（分配總量／比例列／分數移轉／比例式／比例基準／比例對應）交 比與比例 展開",
+ "分數詞表": {
+  "half": "1/2",
+  "one-half": "1/2",
+  "a-half": "1/2",
+  "one-third": "1/3",
+  "two-thirds": "2/3",
+  "one-fourth": "1/4",
+  "a-quarter": "1/4",
+  "one-quarter": "1/4",
+  "three-fourths": "3/4",
+  "three-quarters": "3/4",
+  "one-fifth": "1/5",
+  "two-fifths": "2/5",
+  "three-fifths": "3/5",
+  "four-fifths": "4/5",
+  "one-sixth": "1/6",
+  "five-sixths": "5/6",
+  "one-eighth": "1/8",
+  "three-eighths": "3/8",
+  "five-eighths": "5/8",
+  "seven-eighths": "7/8",
+  "one-tenth": "1/10",
+  "three-tenths": "3/10"
+ }
 }

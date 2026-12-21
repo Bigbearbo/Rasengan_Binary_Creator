@@ -70,7 +70,7 @@ def 冒煙(名們, 印=print) -> dict:
         if e['名'] not in 名們:
             continue
         try:
-            for 鍵 in ('讀句函式', '模擬函式', '收尾函式'):
+            for 鍵 in ('讀句函式', '讀問函式', '模擬函式', '收尾函式'):
                 if (e['觸發'] or {}).get(鍵) and (not 函式(e, 鍵)):
                     raise RuntimeError(f'{鍵} 拿不到')
             結 = 驗一(e, lambda *_: None)
@@ -114,6 +114,9 @@ def 先讀們() -> list:
 
 def 讀者們() -> list:
     return [(e['名'], f) for e in 掃() if e['種'] == '讀者' and (not e['觸發'].get('先於敘')) and 上線(e['名']) and (f := 函式(e, '讀句函式'))]
+
+def 問讀者們() -> list:
+    return [(e['名'], f) for e in 掃() if e['種'] == '讀者' and 上線(e['名']) and (f := 函式(e, '讀問函式'))]
 
 def 模擬(名: str):
     e = 找(名)

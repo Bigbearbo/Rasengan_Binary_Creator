@@ -1,0 +1,21 @@
+{
+ "名": "百分率",
+ "種": "模擬",
+ "序": 40,
+ "說明": "將單利／本利和、百分比增減率、單步折扣／加稅反推原價與部分佔全體百分率寫成 比較(倍/差) 與 加總 事實表，交因果模擬求解（與 百分鏈 互補）",
+ "模擬函式": "規則:建立百分率",
+ "依賴": [
+  "百分率句"
+ ],
+ "題文": [
+  "(?i)\\bsimple interest\\b",
+  "(?i)\\bpercent(?:age)?\\s+(?:increase|decrease|change)\\b",
+  "(?i)\\b(?:after|following|including)\\s+an?\\s+\\d+(?:\\.\\d+)?%\\s+(?:discount|markdown|reduction|sales tax|tax|markup|surcharge|service fee)\\b",
+  "(?i)\\bmarks? up\\b.*\\bby\\s+\\d+(?:\\.\\d+)?%",
+  "(?i)\\bwhat percent(?:age)? of\\b",
+  "(?i)^\\d+(?:\\.\\d+)?%\\s+of\\s+(?:a|the)\\s+[a-zA-Z]+\\s+(?:is|equals)\\s+\\$?\\d+",
+  "(?i)\\bby\\s+what\\s+percent(?:age)?\\b",
+  "(?i)\\b(?:increases?|rises?|grows?|decreases?|drops?|falls?)\\s+from\\s+\\$?\\d+(?:\\.\\d+)?\\s+to\\s+\\$?\\d+(?:\\.\\d+)?\\b"
+ ],
+ "事實格式": "比較(百分率數, 比率, 物, 倍 100)／單利：比較(年息, 本金, 幣, 倍 利率)＋比較(總息, 年息, 幣, 倍 年數)＋加總(本利和, 本金, 總息)／折稅：比較(變量, 原價, 幣, 倍 比率)＋加總"
+}

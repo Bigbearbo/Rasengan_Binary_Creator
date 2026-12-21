@@ -1,0 +1,89 @@
+{
+ "名": "幾何周面句",
+ "種": "讀者",
+ "序": 27,
+ "先於敘": true,
+ "說明": "讀取正方形、長方形反推、三角形反推、平行四邊形與梯形的周長面積條件句，交模擬教材「周長面積」建表",
+ "讀句函式": "規則:讀",
+ "依賴": [
+  "周長面積"
+ ],
+ "題文": [
+  "\\b(?:square|parallelogram|trapezoid)\\b[^.?]*\\b(?:side|area|perimeter|base|height)\\b",
+  "\\b(?:rectangle|triangle)\\b[^.?]*\\b(?:area|perimeter)\\s+of\\s+\\d+"
+ ],
+ "事實格式": "交模擬教材 周長面積 寫入 比較(倍) 與 加總 事實",
+ "問型_面積": [
+  "(?i)\\barea\\b"
+ ],
+ "問型_周長": [
+  "(?i)\\bperimeter\\b"
+ ],
+ "問型_邊長": [
+  "(?i)\\b(?:side\\s+length|length\\s+of\\s+(?:each|one|1|a)\\s+side|how\\s+long\\s+is\\s+(?:each|one|1|a)\\s+side)\\b"
+ ],
+ "問型_長": [
+  "(?i)\\b(?:its\\s+length|the\\s+length)\\b"
+ ],
+ "問型_寬": [
+  "(?i)\\b(?:its\\s+width|the\\s+width)\\b"
+ ],
+ "問型_高": [
+  "(?i)\\b(?:its\\s+height|the\\s+height)\\b"
+ ],
+ "問型_底": [
+  "(?i)\\b(?:its\\s+base|the\\s+base)\\b"
+ ],
+ "句型": [
+  {
+   "名": "正方形邊長",
+   "型": "square_side",
+   "regex": "(?i)^a\\s+square\\s+has\\s+(?:a\\s+)?side\\s+(?:length\\s+)?of\\s+(?P<s>\\d+(?:\\.\\d+)?)\\s*(?P<u>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "正方形面積",
+   "型": "square_area",
+   "regex": "(?i)^a\\s+square\\s+has\\s+an?\\s+area\\s+of\\s+(?P<area>\\d+(?:\\.\\d+)?)\\s*(?:square\\s+)?(?P<u>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "正方形周長",
+   "型": "square_perim",
+   "regex": "(?i)^a\\s+square\\s+has\\s+a\\s+perimeter\\s+of\\s+(?P<perim>\\d+(?:\\.\\d+)?)\\s*(?P<u>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "長方形面積與一邊",
+   "型": "rect_area_side",
+   "regex": "(?i)^a\\s+rectangle\\s+has\\s+an?\\s+area\\s+of\\s+(?P<area>\\d+(?:\\.\\d+)?)\\s*(?:square\\s+)?(?P<u1>[a-z]+)?\\s+and\\s+a\\s+(?P<kind>length|width)\\s+of\\s+(?P<v>\\d+(?:\\.\\d+)?)\\s*(?P<u2>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "長方形周長與一邊",
+   "型": "rect_perim_side",
+   "regex": "(?i)^a\\s+rectangle\\s+has\\s+a\\s+perimeter\\s+of\\s+(?P<perim>\\d+(?:\\.\\d+)?)\\s*(?P<u1>[a-z]+)?\\s+and\\s+a\\s+(?P<kind>length|width)\\s+of\\s+(?P<v>\\d+(?:\\.\\d+)?)\\s*(?P<u2>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "三角形面積與底或高",
+   "型": "tri_area_side",
+   "regex": "(?i)^a\\s+triangle\\s+has\\s+an?\\s+area\\s+of\\s+(?P<area>\\d+(?:\\.\\d+)?)\\s*(?:square\\s+)?(?P<u1>[a-z]+)?\\s+and\\s+a\\s+(?P<kind>base|height)\\s+of\\s+(?P<v>\\d+(?:\\.\\d+)?)\\s*(?P<u2>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "平行四邊形底高",
+   "型": "para_bh",
+   "regex": "(?i)^a\\s+parallelogram\\s+has\\s+a\\s+base\\s+of\\s+(?P<b>\\d+(?:\\.\\d+)?)\\s*(?P<u1>[a-z]+)?\\s+and\\s+a\\s+height\\s+of\\s+(?P<h>\\d+(?:\\.\\d+)?)\\s*(?P<u2>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "梯形上下底與高",
+   "型": "trap_b1b2h",
+   "regex": "(?i)^a\\s+trapezoid\\s+has\\s+(?:parallel\\s+)?(?:bases|sides)\\s+of\\s+(?P<b1>\\d+(?:\\.\\d+)?)\\s*(?P<u1>[a-z]+)?\\s+and\\s+(?P<b2>\\d+(?:\\.\\d+)?)\\s*(?P<u2>[a-z]+)?\\s+and\\s+a\\s+height\\s+of\\s+(?P<h>\\d+(?:\\.\\d+)?)\\s*(?P<u3>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "梯形缺高",
+   "型": "trap_missing_h",
+   "regex": "(?i)^a\\s+trapezoid\\s+has\\s+(?:parallel\\s+)?bases\\s+of\\s+\\d+(?:\\.\\d+)?\\s*[a-z]*\\s+and\\s+\\d+(?:\\.\\d+)?\\s*[a-z]*\\.?$"
+  },
+  {
+   "名": "平行四邊形面積與底或高",
+   "型": "para_area_side",
+   "regex": "(?i)^a\\s+parallelogram\\s+has\\s+an?\\s+area\\s+of\\s+(?P<area>\\d+(?:\\.\\d+)?)\\s*(?:square\\s+)?(?P<u1>[a-z]+)?\\s+and\\s+a\\s+(?P<kind>base|height)\\s+of\\s+(?P<v>\\d+(?:\\.\\d+)?)\\s*(?P<u2>[a-z]+)?\\.?$"
+  }
+ ]
+}

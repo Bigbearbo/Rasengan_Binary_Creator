@@ -1,0 +1,105 @@
+{
+ "名": "變化鏈正反推句",
+ "種": "讀者",
+ "序": 15,
+ "先於敘": true,
+ "說明": "通用狀態變化鏈讀者：區分初態、連續變化事件（百分比增減／定額加減／有號升降提存）、終態與所求，正推、反推與求差額共用同一因果關係，交因果模擬零算術求解",
+ "讀句函式": "規則:讀",
+ "依賴": [],
+ "題文": [
+  "(?i)\\bafter\\s+an?\\s+\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\s+discount\\s+(?:followed\\s+by|and)\\s+an?\\s+\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\s+tax\\b",
+  "(?i)\\bafter\\s+an?\\s+\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\s+(?:tax|service\\s+charge|markup|increase|discount)\\s+is\\s+(?:added|applied|subtracted)\\b",
+  "(?i)\\bbefore\\s+an?\\s+\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\s+(?:tax|service\\s+charge|tip|fee)\\b",
+  "(?i)\\bprice\\s+is\\s+(?:reduced|increased|raised|decreased)\\s+by\\s+\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\b",
+  "(?i)\\ba\\s+number\\s+is\\s+(?:increased|decreased)\\s+by\\s+\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\s+and\\s+then\\s+(?:increased|decreased)\\s+by\\s+\\d+(?:\\.\\d+)?\\b",
+  "(?i)\\b(?:below\\s+zero|below\\s+sea\\s+level|above\\s+sea\\s+level|bank\\s+account\\s+has\\s+a\\s+balance)\\b.*?\\b(?:rises?|falls?|drops?|descends?|ascends?|withdraws?|deposits?)\\b",
+  "(?i)\\btemperature\\s+is\\s+-?\\d+(?:\\.\\d+)?\\s+degrees?\\b.*?\\bby\\s+how\\s+many\\s+degrees?\\b",
+  "(?i)\\boffers?\\s+an?\\s+\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\s+discount\\b.*?\\b(?:adds?|applies?)\\s+an?\\s+\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\s+tax\\b",
+  "(?i)\\bafter\\s+an?\\s+\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\s+discount,\\s*an?\\s+\\$?\\d+(?:\\.\\d+)?(?:\\s+dollar)?\\s+coupon\\b"
+ ],
+ "事實格式": "零算術狀態變化鏈 比較(倍) 與 加總 事實表（有號數域自動標記 量註=可負）",
+ "有號領域": [
+  "temperature",
+  "celsius",
+  "fahrenheit",
+  "below zero",
+  "sea level",
+  "elevation",
+  "altitude",
+  "submarine",
+  "diver",
+  "bank account",
+  "balance"
+ ],
+ "正則": {
+  "初態價": "(?i)\\b(?:originally\\s+costs?|costs?|bill\\s+is|price\\s+is)\\s+(?P<v>\\d+(?:\\.\\d+)?)\\s+dollars?\\b",
+  "初態負溫": "(?i)\\btemperature\\s+is\\s+(?P<v>\\d+(?:\\.\\d+)?)\\s+degrees?(?:\\s+celsius|\\s+fahrenheit)?\\s+below\\s+zero\\b",
+  "初態正負溫": "(?i)\\btemperature\\s+is\\s+(?P<v>-?\\d+(?:\\.\\d+)?)\\s+degrees?(?:\\s+celsius|\\s+fahrenheit)?\\b",
+  "末態正負溫": "(?i)\\bby\\s+[a-z]+,\\s*it\\s+is\\s+(?P<v>-?\\d+(?:\\.\\d+)?)\\s+degrees?(?:\\s+celsius|\\s+fahrenheit)?\\b",
+  "初態海下": "(?i)\\bis\\s+(?P<v>\\d+(?:\\.\\d+)?)\\s+(?P<u>meters?|feet|m|ft)\\s+below\\s+sea\\s+level\\b",
+  "初態帳戶": "(?i)\\bbank\\s+account\\s+has\\s+a\\s+balance\\s+of\\s+(?P<v>-?\\d+(?:\\.\\d+)?)\\s+dollars?\\b",
+  "終態折稅逆推": "(?i)\\bcosts?\\s+(?P<v>\\d+(?:\\.\\d+)?)\\s+dollars?\\s+after\\s+an?\\s+(?P<p1>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?P<k1>discount|tax|service\\s+charge|markup)(?:,\\s*|\\s+)(?:followed\\s+by|and)\\s+an?\\s+(?P<p2>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?P<k2>discount|tax|service\\s+charge|markup)\\b",
+  "終態單稅逆推": "(?i)\\bcosts?\\s+(?P<v>\\d+(?:\\.\\d+)?)\\s+dollars?\\s+after\\s+an?\\s+(?P<p1>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?P<k1>tax|service\\s+charge|markup|increase|discount)\\s+is\\s+(?:added|applied|subtracted)\\b",
+  "終態數值逆推": "(?i)\\ba\\s+number\\s+is\\s+(?P<d1>increased|decreased)\\s+by\\s+(?P<p1>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+and\\s+then\\s+(?P<d2>increased|decreased)\\s+by\\s+(?P<c2>\\d+(?:\\.\\d+)?)(?!\\s*(?:%|percent))\\b.*?\\bfinal\\s+(?:result|number)\\s+is\\s+(?P<v>\\d+(?:\\.\\d+)?)\\b",
+  "單步前加稅": "(?i)\\bbefore\\s+an?\\s+(?P<p1>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?P<k1>tax|service\\s+charge|tip|fee)\\b",
+  "單步降價": "(?i)\\bprice\\s+is\\s+(?P<d1>reduced|decreased|increased|raised)\\s+by\\s+(?P<p1>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\b",
+  "有號雙變": "(?i)\\b(?P<v1>rises?|ascends?|climbs?|increases?|deposits?|falls?|drops?|descends?|decreases?|withdraws?)\\s+(?:by\\s+)?(?P<n1>\\d+(?:\\.\\d+)?)\\s*(?:degrees?|meters?|feet|dollars?|m|ft)?\\s+and\\s+then\\s+(?P<v2>rises?|ascends?|climbs?|increases?|deposits?|falls?|drops?|descends?|decreases?|withdraws?)\\s+(?:by\\s+)?(?P<n2>\\d+(?:\\.\\d+)?)\\b",
+  "雙步百分變化": "(?i)\\bprice\\s+is\\s+(?P<d1>reduced|decreased|increased|raised)\\s+by\\s+(?P<p1>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+and\\s+then\\s+(?P<d2>reduced|decreased|increased|raised)\\s+by\\s+(?P<p2>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\b",
+  "正推折稅": "(?i)\\boffers?\\s+an?\\s+(?P<p1>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?P<k1>discount|markdown)\\s+and\\s+then\\s+(?:adds?|applies?)\\s+an?\\s+(?P<p2>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?P<k2>tax|service\\s+charge|fee)\\b",
+  "正推折券稅": "(?i)\\boffers?\\s+an?\\s+(?P<p1>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?P<k1>discount|markdown),\\s*(?:subtracts?|deducts?|applies?)\\s+an?\\s+\\$?(?P<c2>\\d+(?:\\.\\d+)?)(?:[-\\s]+dollars?)?\\s+(?:coupon|voucher|rebate),?\\s+and\\s+then\\s+(?:adds?|applies?)\\s+an?\\s+(?P<p3>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?P<k3>tax|service\\s+charge|fee)\\b",
+  "逆推折券稅": "(?i)\\bcosts?\\s+\\$?(?P<v>\\d+(?:\\.\\d+)?)(?:\\s+dollars?)?\\s+after\\s+an?\\s+(?P<p1>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?P<k1>discount|markdown),\\s*an?\\s+\\$?(?P<c2>\\d+(?:\\.\\d+)?)(?:[-\\s]+dollars?)?\\s+(?:coupon|voucher|rebate),?\\s+and\\s+an?\\s+(?P<p3>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+(?P<k3>tax|service\\s+charge|fee)\\b"
+ },
+ "增動詞": [
+  "rise",
+  "rises",
+  "ascend",
+  "ascends",
+  "climb",
+  "climbs",
+  "increase",
+  "increases",
+  "increased",
+  "raise",
+  "raised",
+  "deposit",
+  "deposits",
+  "tax",
+  "service charge",
+  "markup",
+  "tip",
+  "fee"
+ ],
+ "減動詞": [
+  "fall",
+  "falls",
+  "drop",
+  "drops",
+  "descend",
+  "descends",
+  "decrease",
+  "decreases",
+  "decreased",
+  "reduce",
+  "reduced",
+  "withdraw",
+  "withdraws",
+  "discount"
+ ],
+ "問型": {
+  "問原態": [
+   "(?i)\\b(?:original\\s+price|price\\s+before\\s+tax|original\\s+number|before\\s+tax)\\b"
+  ],
+  "問終態": [
+   "(?i)\\b(?:final\\s+(?:price|bill|temperature|elevation|balance)|sale\\s+price|what\\s+is\\s+its\\s+(?:sale|final))\\b"
+  ],
+  "問差額": [
+   "(?i)\\bby\\s+how\\s+many\\s+degrees?\\b"
+  ],
+  "問稅額": [
+   "(?i)\\b(?:how\\s+many\\s+dollars?\\s+is\\s+the\\s+tax|how\\s+much\\s+(?:is\\s+the\\s+)?tax|what\\s+is\\s+the\\s+tax)\\b"
+  ],
+  "問淨變率": [
+   "(?i)\\bby\\s+what\\s+percent(?:age)?\\s+is\\s+the\\s+final\\s+price\\s+(?P<dir>lower|less|cheaper|higher|more|greater)\\s+than\\s+the\\s+original\\s+price\\b"
+  ]
+ }
+}

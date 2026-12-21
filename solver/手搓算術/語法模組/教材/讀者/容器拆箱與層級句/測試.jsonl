@@ -1,0 +1,8 @@
+{"型": "正例", "題": "A warehouse has 100 pencils. It receives 6 cartons. Each carton contains 4 boxes, and each box contains 12 pencils. The warehouse sells 50 pencils. How many pencils are left?", "標": 338}
+{"型": "正例", "題": "A shop has 150 notebooks. It receives 8 cartons, each containing 3 boxes of 20 notebooks. It then sells 110 notebooks. How many notebooks remain?", "標": 520}
+{"型": "正例", "題": "A shop has 100 loose apples and 5 boxes containing 12 apples each. It opens 3 of the boxes and puts their apples beside the loose apples. How many loose apples does the shop have now?", "標": 136}
+{"型": "換說法", "題": "A shop has 100 loose apples and 5 boxes containing 12 apples each. It opens 3 of the boxes and puts their apples beside the loose apples. How many apples does the shop have in total?", "標": 160}
+{"型": "換說法", "題": "A shop has 72 loose oranges and 6 boxes containing 18 oranges each. It opens 4 boxes and adds their oranges to the loose oranges. How many loose oranges does the shop now have?", "標": 144}
+{"型": "換數字", "題": "A shop has 72 loose oranges and 6 boxes containing 18 oranges each. It opens 4 boxes and adds their oranges to the loose oranges. How many oranges does the shop have in total?", "標": 180}
+{"型": "換數字", "題": "A warehouse has 50 pens. It receives 3 cartons. Each carton contains 5 boxes, and each box contains 10 pens. The warehouse sells 20 pens. How many pens are left?", "標": 180}
+{"型": "缺欄必拒", "題": "A shop has 100 loose apples and 5 boxes containing 12 apples each. It opens 8 of the boxes and puts their apples beside the loose apples. How many loose apples does the shop have now?", "標": "拒"}

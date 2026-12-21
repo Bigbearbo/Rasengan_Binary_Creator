@@ -1,0 +1,10 @@
+{"型": "正例", "題": "A student has an average score of 80 points on four tests. After taking a fifth test, the average becomes 84 points. What is the score on the fifth test?", "標": 100}
+{"型": "正例", "題": "A class of 20 students has an average score of 75 points. Another class of 30 students has an average score of 85 points. What is the average score of all 50 students?", "標": 81}
+{"型": "換說法", "題": "A student has an average grade of 70 points across 3 quizzes. After completing a fourth quiz, the average rises to 75 points. What is the score on the fourth quiz?", "標": 90}
+{"型": "換數字", "題": "A group of 10 workers has an average score of 60 points. Another group of 15 workers has an average score of 80 points. What is the average score of all 25 workers?", "標": 72}
+{"型": "缺欄必拒", "題": "A class of 20 students has an average score of 75 points. Another class of 30 students has an average score of 85 points. What is the average score of all 60 students?", "標": "拒"}
+{"型": "缺欄必拒", "題": "A student has an average score of 80 points on four tests. After taking a fourth test, the average becomes 84 points. What is the score on the fourth test?", "標": "拒"}
+{"型": "不觸發", "題": "Tom has 12 apples. He gives 4 apples to Mia. How many apples does Tom have left?", "標": 8}
+{"型": "換問合計總分", "題": "A class of 20 students has an average score of 75. Another class of 30 students has an average score of 80. What is the total score of all 50 students?", "標": 3900}
+{"型": "三組加權平均", "題": "A class of 10 students has an average score of 70. Another class of 20 students has an average score of 80. A third class of 10 students has an average score of 90. What is the overall average score of all 40 students?", "標": 80}
+{"型": "換問新總分", "題": "Maya has an average score of 80 on 4 tests. After taking a fifth test, the average score becomes 84. What is the new total score?", "標": 420}

@@ -1,0 +1,107 @@
+{
+ "名": "立體容量句",
+ "種": "讀者",
+ "序": 28,
+ "先於敘": true,
+ "說明": "讀取長方體、正方體、水箱尺寸容量（L↔cm³）與水箱注排水句，交模擬教材「體積表面積與容量」建表",
+ "讀句函式": "規則:讀",
+ "依賴": [
+  "體積表面積與容量"
+ ],
+ "題文": [
+  "\\b(?:rectangular\\s+prism|cuboid|cube|rectangular\\s+tank|water\\s+tank)\\b",
+  "\\b(?:surface\\s+area|capacity\\s+in\\s+liters)\\b",
+  "\\brectangular\\s+solid\\b"
+ ],
+ "事實格式": "交模擬教材 體積表面積與容量 寫入 比較(倍/差) 與 加總 事實",
+ "問型_體積": [
+  "(?i)\\b(?:volume|cubic)\\b"
+ ],
+ "問型_表面積": [
+  "(?i)\\bsurface\\s+area\\b"
+ ],
+ "問型_容量升": [
+  "(?i)\\b(?:capacity\\s+in\\s+liters?|volume\\s+in\\s+liters?|how\\s+many\\s+liters?)\\b"
+ ],
+ "問型_高": [
+  "(?i)\\b(?:its\\s+height|the\\s+height)\\b"
+ ],
+ "問型_注滿時間": [
+  "(?i)\\bhow\\s+(?:many\\s+minutes?|long)\\b[^?]*\\bfill\\b"
+ ],
+ "句型": [
+  {
+   "名": "長方體長寬高",
+   "型": "prism_lwh",
+   "regex": "(?i)^a\\s+(?:rectangular\\s+prism|cuboid|rectangular\\s+box)\\s+has\\s+a\\s+length\\s+of\\s+(?P<l>\\d+(?:\\.\\d+)?)\\s*(?P<u1>[a-z]+)?\\s*,\\s*a\\s+width\\s+of\\s+(?P<w>\\d+(?:\\.\\d+)?)\\s*(?P<u2>[a-z]+)?\\s*,?\\s*and\\s+a\\s+height\\s+of\\s+(?P<h>\\d+(?:\\.\\d+)?)\\s*(?P<u3>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "長方體長寬半句",
+   "型": "prism_lw_part",
+   "regex": "(?i)^a\\s+(?:rectangular\\s+prism|cuboid|rectangular\\s+box)\\s+has\\s+a\\s+length\\s+of\\s+(?P<l>\\d+(?:\\.\\d+)?)\\s*(?P<u1>[a-z]+)?\\s*,\\s*a\\s+width\\s+of\\s+(?P<w>\\d+(?:\\.\\d+)?)\\s*(?P<u2>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "長方體高續句",
+   "型": "prism_h_part",
+   "regex": "(?i)^(?:and\\s+)?a\\s+height\\s+of\\s+(?P<h>\\d+(?:\\.\\d+)?)\\s*(?P<u3>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "長方體體積與長寬",
+   "型": "prism_vol_lw",
+   "regex": "(?i)^a\\s+(?:rectangular\\s+prism|cuboid|rectangular\\s+box)\\s+has\\s+a\\s+volume\\s+of\\s+(?P<vol>\\d+(?:\\.\\d+)?)\\s*(?:cubic\\s+)?(?P<u1>[a-z]+)?\\s*,\\s*a\\s+length\\s+of\\s+(?P<l>\\d+(?:\\.\\d+)?)\\s*(?P<u2>[a-z]+)?\\s*,?\\s*and\\s+a\\s+width\\s+of\\s+(?P<w>\\d+(?:\\.\\d+)?)\\s*(?P<u3>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "長方體體積長半句",
+   "型": "prism_vol_l_part",
+   "regex": "(?i)^a\\s+(?:rectangular\\s+prism|cuboid|rectangular\\s+box)\\s+has\\s+a\\s+volume\\s+of\\s+(?P<vol>\\d+(?:\\.\\d+)?)\\s*(?:cubic\\s+)?(?P<u1>[a-z]+)?\\s*,\\s*a\\s+length\\s+of\\s+(?P<l>\\d+(?:\\.\\d+)?)\\s*(?P<u2>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "長方體寬續句",
+   "型": "prism_w_part",
+   "regex": "(?i)^(?:and\\s+)?a\\s+width\\s+of\\s+(?P<w>\\d+(?:\\.\\d+)?)\\s*(?P<u3>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "長方體缺高",
+   "型": "prism_missing_h",
+   "regex": "(?i)^a\\s+(?:rectangular\\s+prism|cuboid|rectangular\\s+box)\\s+has\\s+a\\s+length\\s+of\\s+\\d+(?:\\.\\d+)?\\s*[a-z]*\\s+and\\s+a\\s+width\\s+of\\s+\\d+(?:\\.\\d+)?\\s*[a-z]*\\.?$"
+  },
+  {
+   "名": "正方體邊長",
+   "型": "cube_s",
+   "regex": "(?i)^a\\s+cube\\s+has\\s+(?:an?\\s+)?(?:side|edge)\\s+(?:length\\s+)?of\\s+(?P<s>\\d+(?:\\.\\d+)?)\\s*(?P<u1>[a-z]+)?\\.?$"
+  },
+  {
+   "名": "水箱長寬高",
+   "型": "tank_lwh",
+   "regex": "(?i)^a\\s+(?:rectangular\\s+)?(?:water\\s+)?tank\\s+is\\s+(?P<l>\\d+(?:\\.\\d+)?)\\s*(?P<u1>[a-z]+)\\s+long\\s*,\\s*(?P<w>\\d+(?:\\.\\d+)?)\\s*(?P<u2>[a-z]+)\\s+wide\\s*,?\\s*and\\s+(?P<h>\\d+(?:\\.\\d+)?)\\s*(?P<u3>[a-z]+)\\s+(?:high|tall|deep)\\.?$"
+  },
+  {
+   "名": "水箱容量起始空",
+   "型": "tank_cap",
+   "regex": "(?i)^a\\s+(?:water\\s+)?tank\\s+(?:has\\s+a\\s+capacity\\s+of|holds?)\\s+(?P<cap>\\d+(?:\\.\\d+)?)\\s+(?P<u1>liters?|l)\\s+and\\s+(?:starts?\\s+empty|is\\s+(?:initially\\s+)?empty)\\.?$"
+  },
+  {
+   "名": "水箱同時注排水",
+   "型": "tank_rates",
+   "regex": "(?i)^(?:a\\s+(?:pipe|faucet|tap)|an?\\s+inlet\\s+pipe)\\s+(?:fills?\\s+it\\s+at|adds?)\\s+(?P<rin>\\d+(?:\\.\\d+)?)\\s+(?P<u1>liters?|l)\\s+per\\s+minute\\s+(?:while|and)\\s+(?:a\\s+drain|an?\\s+outlet\\s+pipe)\\s+(?:empties?\\s+it\\s+at|removes?|drains?)\\s+(?P<rout>\\d+(?:\\.\\d+)?)\\s+(?P<u2>liters?|l)\\s+per\\s+minute\\.?$"
+  },
+  {
+   "名": "水箱注水單句",
+   "型": "tank_in_rate",
+   "regex": "(?i)^(?:a\\s+(?:pipe|faucet|tap)|an?\\s+inlet\\s+pipe)\\s+(?:fills?\\s+it\\s+at|adds?)\\s+(?P<rin>\\d+(?:\\.\\d+)?)\\s+(?P<u1>liters?|l)\\s+per\\s+minute\\.?$"
+  },
+  {
+   "名": "水箱排水單句",
+   "型": "tank_out_rate",
+   "regex": "(?i)^(?:(?:while|and)\\s+)?(?:a\\s+drain|an?\\s+outlet\\s+pipe)\\s+(?:empties?\\s+it\\s+at|removes?|drains?)\\s+(?P<rout>\\d+(?:\\.\\d+)?)\\s+(?P<u2>liters?|l)\\s+per\\s+minute\\.?$"
+  },
+  {
+   "型": "cube_s",
+   "regex": "(?i)^a\\s+cube\\s+has\\s+sides?\\s+of\\s+(?P<s>\\d+(?:\\.\\d+)?)\\s*(?P<u1>[a-z]+)?\\.?$"
+  },
+  {
+   "型": "prism_lwh",
+   "regex": "(?i)^a\\s+(?:rectangular\\s+(?:prism|solid|box)|cuboid)\\s+is\\s+(?P<l>\\d+(?:\\.\\d+)?)\\s*(?P<u1>[a-z]+)?\\s+long,\\s*(?P<w>\\d+(?:\\.\\d+)?)\\s*(?P<u2>[a-z]+)?\\s+wide,?\\s+and\\s+(?P<h>\\d+(?:\\.\\d+)?)\\s*(?P<u3>[a-z]+)?\\s+high\\.?$"
+  }
+ ]
+}

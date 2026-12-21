@@ -1,0 +1,99 @@
+{
+ "名": "聯立條件句",
+ "種": "讀者",
+ "序": 29,
+ "先於敘": true,
+ "說明": "讀懂兩數和差、和倍差倍、三數連比差、雙票券總數總額與一般二元一次組合價格句，轉交模擬教材 二元一次聯立",
+ "讀句函式": "規則:讀",
+ "依賴": [
+  "二元一次聯立"
+ ],
+ "事實格式": "交模擬教材 二元一次聯立 寫入 加總 與 比較(多/倍) 事實",
+ "題文": [
+  "(?i)\\b(?:sum of (?:two|2|three|3) numbers|(?:two|2) numbers (?:add up|have a difference|have a sum|equal|sum to))\\b",
+  "(?i)\\b(?:tickets|passes|vouchers)\\s+(?:in total\\s+)?(?:totaling|for)\\b",
+  "(?i)\\bbuying\\s+\\d+(?:\\.\\d+)?\\s+[a-zA-Z]+\\s+and\\s+\\d+(?:\\.\\d+)?\\s+[a-zA-Z]+\\s+costs\\b"
+ ],
+ "句型": [
+  {
+   "型": "sum_and_diff",
+   "regex": "(?i)^the sum of (?:two|2) numbers is (?P<s_val>\\d+(?:\\.\\d+)?),?\\s+and their difference is (?P<d_val>\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "型": "sum_and_mult",
+   "regex": "(?i)^(?:together,?\\s+)?(?:two|2) numbers (?:equal|sum to|add up to|have a sum of)\\s+(?P<s_val>\\d+(?:\\.\\d+)?),?\\s+and the larger(?: number)? is (?P<k>\\d+(?:\\.\\d+)?) times the smaller(?: number)?\\.?$"
+  },
+  {
+   "型": "diff_and_mult",
+   "regex": "(?i)^(?:two|2) numbers have a difference of (?P<d_val>\\d+(?:\\.\\d+)?),?\\s+and the larger(?: number)? is (?P<k>\\d+(?:\\.\\d+)?) times the smaller(?: number)?\\.?$"
+  },
+  {
+   "型": "three_chain",
+   "regex": "(?i)^the sum of (?:three|3) numbers is (?P<s_val>\\d+(?:\\.\\d+)?),?\\s+the second is (?P<k>\\d+(?:\\.\\d+)?) times the first,?\\s+and the third is (?P<d_val>\\d+(?:\\.\\d+)?) (?:more|greater) than the second\\.?$"
+  },
+  {
+   "型": "three_chain_p1",
+   "regex": "(?i)^the sum of (?:three|3) numbers is (?P<s_val>\\d+(?:\\.\\d+)?),?\\s+the second is (?P<k>\\d+(?:\\.\\d+)?) times the first\\.?$"
+  },
+  {
+   "型": "three_chain_p2",
+   "regex": "(?i)^(?:and\\s+)?the third(?: number)? is (?P<d_val>\\d+(?:\\.\\d+)?) (?:more|greater) than the second\\.?$"
+  },
+  {
+   "型": "sum_only_part",
+   "regex": "(?i)^(?:(?:together,?\\s+)?(?:two|2) numbers (?:add up to|equal|sum to|have a sum of)|the sum of (?:two|2) numbers is)\\s+(?P<s_val>\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "型": "diff_only_part",
+   "regex": "(?i)^(?:(?:and\\s+)?their difference is (?P<d_val>\\d+(?:\\.\\d+)?)|(?:two|2) numbers have a difference of (?P<d_val2>\\d+(?:\\.\\d+)?)|(?:one|1|the larger|the first)(?: number)? is (?P<d_val3>\\d+(?:\\.\\d+)?) (?:more|greater) than (?:the other|the smaller(?: number)?|the second(?: number)?))\\.?$"
+  },
+  {
+   "型": "mult_only_part",
+   "regex": "(?i)^(?:and\\s+)?(?:one|1|the larger|the first)(?: number)? is (?P<k>\\d+(?:\\.\\d+)?) times (?:the other|the smaller(?: number)?|the second(?: number)?)\\.?$"
+  },
+  {
+   "型": "ticket_mix_single",
+   "regex": "(?i)^a (?P<place>[a-zA-Z]+) sold (?P<n>\\d+(?:\\.\\d+)?) (?P<item>tickets|passes|vouchers) (?:in total )?(?:totaling|for)\\s+\\$?(?P<tot>\\d+(?:\\.\\d+)?),?\\s+where\\s+(?P<t1>[a-zA-Z]+)\\s+(?:tickets|passes|vouchers)\\s+cost\\s+\\$?(?P<c1>\\d+(?:\\.\\d+)?)(?:\\s+each)?\\s+and\\s+(?P<t2>[a-zA-Z]+)\\s+(?:tickets|passes|vouchers)\\s+cost\\s+\\$?(?P<c2>\\d+(?:\\.\\d+)?)(?:\\s+each)?\\.?$"
+  },
+  {
+   "型": "ticket_mix_s1",
+   "regex": "(?i)^a (?P<place>[a-zA-Z]+) sold (?P<n>\\d+(?:\\.\\d+)?) (?P<item>tickets|passes|vouchers) (?:in total )?(?:totaling|for)\\s+\\$?(?P<tot>\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "型": "ticket_mix_s2",
+   "regex": "(?i)^(?:where\\s+)?(?P<t1>[a-zA-Z]+)\\s+(?:tickets|passes|vouchers)\\s+cost\\s+\\$?(?P<c1>\\d+(?:\\.\\d+)?)(?:\\s+each)?,?\\s+and\\s+(?P<t2>[a-zA-Z]+)\\s+(?:tickets|passes|vouchers)\\s+cost\\s+\\$?(?P<c2>\\d+(?:\\.\\d+)?)(?:\\s+each)?\\.?$"
+  },
+  {
+   "型": "ticket_mix_s2_one",
+   "regex": "(?i)^(?:and\\s+)?(?P<t1>[a-zA-Z]+)\\s+(?:tickets|passes|vouchers)\\s+cost\\s+\\$?(?P<c1>\\d+(?:\\.\\d+)?)(?:\\s+each)?\\.?$"
+  },
+  {
+   "型": "ticket_missing_tot",
+   "regex": "(?i)^a (?P<place>[a-zA-Z]+) sold (?P<n>\\d+(?:\\.\\d+)?) (?P<item>tickets|passes|vouchers)(?:\\s+in total)?\\.?$"
+  },
+  {
+   "型": "linear_2x2_single",
+   "regex": "(?i)^buying (?P<a1>\\d+(?:\\.\\d+)?) (?P<n1>[a-zA-Z]+) and (?P<b1>\\d+(?:\\.\\d+)?) (?P<n2>[a-zA-Z]+) costs \\$?(?P<c1>\\d+(?:\\.\\d+)?),?\\s+and buying (?P<a2>\\d+(?:\\.\\d+)?) (?P<n1b>[a-zA-Z]+) and (?P<b2>\\d+(?:\\.\\d+)?) (?P<n2b>[a-zA-Z]+) costs \\$?(?P<c2>\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "型": "linear_2x2_eq",
+   "regex": "(?i)^(?:and\\s+)?buying (?P<a1>\\d+(?:\\.\\d+)?) (?P<n1>[a-zA-Z]+) and (?P<b1>\\d+(?:\\.\\d+)?) (?P<n2>[a-zA-Z]+) costs \\$?(?P<c1>\\d+(?:\\.\\d+)?)\\.?$"
+  }
+ ],
+ "問型_大數": [
+  "(?i)\\b(?:larger|bigger|greater)\\b"
+ ],
+ "問型_小數": [
+  "(?i)\\b(?:smaller|lesser)\\b"
+ ],
+ "問型_第一": [
+  "(?i)\\bfirst\\b"
+ ],
+ "問型_第二": [
+  "(?i)\\bsecond\\b"
+ ],
+ "問型_第三": [
+  "(?i)\\bthird\\b"
+ ],
+ "問型_項樣板": "(?i)\\b{詞}s?\\b"
+}

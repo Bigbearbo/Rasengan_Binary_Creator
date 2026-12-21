@@ -1,0 +1,14 @@
+{"型": "正例", "題": "The sum of two numbers is 46, and their difference is 14. What is the larger number?", "標": 30}
+{"型": "正例", "題": "The sum of two numbers is 46, and their difference is 14. What is the smaller number?", "標": 16}
+{"型": "正例", "題": "Two numbers have a sum of 72, and the larger number is 3 times the smaller number. What is the smaller number?", "標": 18}
+{"型": "正例", "題": "Two numbers have a difference of 30, and the larger number is 4 times the smaller number. What is the larger number?", "標": 40}
+{"型": "正例", "題": "The sum of three numbers is 85, the second is 2 times the first, and the third is 5 more than the second. What is the first number?", "標": 16}
+{"型": "正例", "題": "A theater sold 120 tickets in total for $1140. Adult tickets cost $12 and child tickets cost $7. How many adult tickets were sold?", "標": 60}
+{"型": "正例", "題": "Buying 2 pens and 3 notebooks costs $19, and buying 4 pens and 1 notebook costs $23. What is the price of a notebook?", "標": 3}
+{"型": "換說法", "題": "Two numbers add up to 50. One number is 12 more than the other. What is the smaller number?", "標": 19}
+{"型": "換說法", "題": "A venue sold 80 passes totaling $610, where standard passes cost $5 each and VIP passes cost $11 each. How many VIP passes were sold?", "標": 35}
+{"型": "換數字", "題": "The sum of three numbers is 110, the second is 3 times the first, and the third is 12 more than the second. What is the third number?", "標": 54}
+{"型": "換數字", "題": "Buying 3 pens and 2 notebooks costs $26. Buying 5 pens and 4 notebooks costs $46. What is the price of a pen?", "標": 6}
+{"型": "缺欄必拒", "題": "The sum of two numbers is 46. What is the larger number?", "標": "拒"}
+{"型": "缺欄必拒", "題": "A theater sold 120 tickets in total. Adult tickets cost $12 and child tickets cost $7. How many adult tickets were sold?", "標": "拒"}
+{"型": "不觸發", "題": "Sarah buys 4 books at $9 each. How much does she spend in total?", "標": 36}

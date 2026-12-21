@@ -1,0 +1,62 @@
+{
+ "名": "平均數句",
+ "種": "讀者",
+ "序": 17,
+ "先於敘": true,
+ "說明": "逐句辨識原子平均數事實（組均、增項後均與問總人數），交模擬教材 平均數 無題型分支固定點展開（支援任意多組加權平均、合計總分與任意句序）",
+ "讀句函式": "規則:讀",
+ "依賴": [
+  "平均數"
+ ],
+ "題文": [
+  "(?i)\\baverage(?:\\s+(?:score|grade|mark|height|weight|age|price|cost|speed|value))?\\s+of\\s+\\d+(?:\\.\\d+)?\\b",
+  "(?i)\\bthe\\s+average(?:\\s+[a-z]+)?\\s+(?:becomes|is|rises\\s+to|drops\\s+to|increases\\s+to|decreases\\s+to)\\s+\\d+(?:\\.\\d+)?\\b"
+ ],
+ "事實格式": "逐句輸出原子事實（組均／增項後均／問總人數）交 平均數 展開",
+ "數詞表": {
+  "one": 1,
+  "two": 2,
+  "three": 3,
+  "four": 4,
+  "five": 5,
+  "six": 6,
+  "seven": 7,
+  "eight": 8,
+  "nine": 9,
+  "ten": 10,
+  "first": 1,
+  "second": 2,
+  "third": 3,
+  "fourth": 4,
+  "fifth": 5,
+  "sixth": 6,
+  "seventh": 7,
+  "eighth": 8,
+  "ninth": 9,
+  "tenth": 10,
+  "1st": 1,
+  "2nd": 2,
+  "3rd": 3,
+  "4th": 4,
+  "5th": 5,
+  "6th": 6,
+  "7th": 7,
+  "8th": 8,
+  "9th": 9,
+  "10th": 10
+ },
+ "問型": {
+  "問新增項": [
+   "(?i)(?!.*\\b(?:average|mean|total|combined|sum)\\b)\\b(?:what\\s+(?:is|was)\\s+the\\s+(?:score|grade|mark|value|number)\\s+on\\s+the|score\\s+on\\s+the\\s+(?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\\d+)|value\\s+of\\s+the\\s+(?:new|added|next|last))\\b"
+  ],
+  "問新總": [
+   "(?i)(?!.*\\b(?:average|mean)\\b)\\b(?:new|total|combined|sum)\\s+(?:score|grade|mark|points?|value|sum|total)\\b"
+  ],
+  "問合平均": [
+   "(?i)\\b(?:(?:overall|combined)\\s+(?:average|mean)|(?:average|mean)\\s+(?:score|grade|mark|height|weight|age|price|value)?\\s*(?:of\\s+all|for\\s+all|across\\s+all)?)\\b"
+  ],
+  "問合總": [
+   "(?i)(?!.*\\b(?:average|mean)\\b)\\b(?:total|combined|sum)\\b"
+  ]
+ }
+}

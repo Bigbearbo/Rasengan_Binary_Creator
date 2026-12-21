@@ -1,0 +1,76 @@
+{
+ "名": "正負數句",
+ "種": "讀者",
+ "序": 25,
+ "先於敘": true,
+ "說明": "讀取溫度、海拔／深度、帳戶餘額等具正負號與升降方向的敘述句，交模擬教材「正負數」建表",
+ "讀句函式": "規則:讀",
+ "依賴": [
+  "正負數"
+ ],
+ "題文": [
+  "\\b(?:temperature|below\\s+zero|below\\s+sea\\s+level|above\\s+sea\\s+level|elevation|altitude|submarine|bank\\s+account|balance\\s+of\\s+-?\\d+)\\b"
+ ],
+ "事實格式": "交模擬教材 正負數 寫入 標記 可負 的 加總／比較(差) 事實",
+ "問型": [
+  "(?i)\\b(?:new\\s+temperature|temperature\\s+now|afternoon\\s+temperature|final\\s+temperature|current\\s+temperature|new\\s+elevation|elevation\\s+now|final\\s+elevation|current\\s+elevation|new\\s+depth|new\\s+balance|balance\\s+now|final\\s+balance|current\\s+balance)\\b"
+ ],
+ "拒型": [
+  "(?i)\\bchanges?\\s+by\\s+\\d+",
+  "(?i)\\b(?:drops?|rises?|falls?|descends?|climbs?|deposits?|withdraws?)\\s+(?:by\\s+)?(?:some|several|an\\s+unknown)\\b"
+ ],
+ "句型": [
+  {
+   "名": "溫度零下",
+   "型": "init",
+   "sign": -1,
+   "domain": "temperature",
+   "unit": "degree",
+   "regex": "(?i)^(?:the\\s+)?(?:(?:morning|initial|starting|noon|night|outside)\\s+)?temperature\\s+(?:at\\s+[a-z]+\\s+)?(?:is|was)\\s+(?P<v>\\d+(?:\\.\\d+)?)\\s+degrees?(?:\\s+(?:celsius|fahrenheit))?\\s+below\\s+zero\\.?$"
+  },
+  {
+   "名": "溫度有號",
+   "型": "init",
+   "sign": 1,
+   "domain": "temperature",
+   "unit": "degree",
+   "regex": "(?i)^(?:the\\s+)?(?:(?:morning|initial|starting|noon|night|outside)\\s+)?temperature\\s+(?:at\\s+[a-z]+\\s+)?(?:is|was)\\s+(?P<v>-?\\d+(?:\\.\\d+)?)\\s+degrees?(?:\\s+(?:celsius|fahrenheit))?\\.?$"
+  },
+  {
+   "名": "海拔海平面下",
+   "型": "init",
+   "sign": -1,
+   "domain": "elevation",
+   "unit": "meter",
+   "regex": "(?i)^(?:a\\s+(?:submarine|diver|hiker|climber)|[A-Z][a-z]+)\\s+(?:is|starts?|begins?)\\s+(?:at\\s+)?(?P<v>\\d+(?:\\.\\d+)?)\\s+(?P<u_raw>meters?|feet|foot|m|ft)\\s+below\\s+sea\\s+level\\.?$"
+  },
+  {
+   "名": "海拔有號",
+   "型": "init",
+   "sign": 1,
+   "domain": "elevation",
+   "unit": "meter",
+   "regex": "(?i)^(?:a\\s+(?:submarine|diver|hiker|climber)|[A-Z][a-z]+)\\s+(?:is|starts?|begins?)\\s+at\\s+(?:an\\s+(?:elevation|altitude)\\s+of\\s+)?(?P<v>-?\\d+(?:\\.\\d+)?)\\s+(?P<u_raw>meters?|feet|foot|m|ft)(?:\\s+(?:elevation|altitude))?\\.?$"
+  },
+  {
+   "名": "帳戶餘額起始",
+   "型": "init",
+   "sign": 1,
+   "domain": "balance",
+   "unit": "dollar",
+   "regex": "(?i)^(?:a\\s+bank\\s+account|[A-Z][a-z]+'?s?\\s+(?:bank\\s+)?account)\\s+(?:has|had)\\s+(?:a\\s+)?balance\\s+of\\s+(?P<v>-?\\d+(?:\\.\\d+)?)\\s+dollars?\\.?$"
+  },
+  {
+   "名": "上升增加變化",
+   "型": "delta",
+   "dir": "+",
+   "regex": "(?i)^(?:(?:by\\s+[a-z]+\\s+|then\\s+|later\\s+)?)?(?:it|the\\s+temperature|the\\s+submarine|the\\s+diver|the\\s+hiker|she|he|[A-Z][a-z]+)\\s+(?:rises?|rose|increases?|increased|climbs?|climbed|ascends?|ascended|goes?\\s+up|went\\s+up|deposits?|deposited)\\s+(?:by\\s+|another\\s+)?(?P<v>\\d+(?:\\.\\d+)?)\\s+(?P<u_raw>degrees?|meters?|feet|foot|m|ft|dollars?)(?:\\s+(?:celsius|fahrenheit))?\\.?$"
+  },
+  {
+   "名": "下降減少變化",
+   "型": "delta",
+   "dir": "-",
+   "regex": "(?i)^(?:(?:by\\s+[a-z]+\\s+|then\\s+|later\\s+)?)?(?:it|the\\s+temperature|the\\s+submarine|the\\s+diver|the\\s+hiker|she|he|[A-Z][a-z]+)\\s+(?:drops?|dropped|falls?|fell|decreases?|decreased|descends?|descended|dives?|dived|goes?\\s+down|went\\s+down|withdraws?|withdrew)\\s+(?:by\\s+|another\\s+)?(?P<v>\\d+(?:\\.\\d+)?)\\s+(?P<u_raw>degrees?|meters?|feet|foot|m|ft|dollars?)(?:\\s+(?:celsius|fahrenheit))?\\.?$"
+  }
+ ]
+}

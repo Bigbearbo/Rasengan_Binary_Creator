@@ -1,0 +1,52 @@
+{
+ "名": "容器拆箱與層級句",
+ "種": "讀者",
+ "序": 16,
+ "先於敘": true,
+ "說明": "通用容器層級嵌套（外箱→中盒→單件）與散裝＋整箱拆箱狀態守恆（拆箱只移轉散裝態、不改總量）讀者，零算術建表交因果模擬求解",
+ "讀句函式": "規則:讀",
+ "依賴": [],
+ "題文": [
+  "(?i)\\beach\\s+(?:carton|crate|case|pallet)\\s+contains?\\s+\\d+\\s+(?:boxes?|packs?|bags?|cases?)\\b",
+  "(?i)\\b(?:cartons?|crates?|cases?),\\s*each\\s+containing\\s+\\d+\\s+(?:boxes?|packs?|bags?)\\s+of\\s+\\d+\\b",
+  "(?i)\\bloose\\s+[a-z]+\\s+and\\s+\\d+\\s+(?:boxes?|packs?|bags?|cartons?)\\s+containing\\s+\\d+\\b",
+  "(?i)\\b(?:each\\s+(?:receive|get|have)s?\\s+\\d+)\\b.*?\\beach\\s+[a-z]+\\s+(?:gives?\\s+away|loses?|eats?|spends?)\\s+\\d+"
+ ],
+ "事實格式": "零算術 比較(倍) 與 加總 事實表",
+ "正則": {
+  "初量": "(?i)\\bhas\\s+(?P<init>\\d+(?:\\.\\d+)?)\\s+(?P<item>[a-z]+)\\b",
+  "層級簡寫": "(?i)\\breceives?\\s+(?P<c1>\\d+(?:\\.\\d+)?)\\s+(?:cartons?|crates?|cases?),\\s*each\\s+containing\\s+(?P<c2>\\d+(?:\\.\\d+)?)\\s+(?:boxes?|packs?|bags?)\\s+of\\s+(?P<c3>\\d+(?:\\.\\d+)?)\\s+(?P<item>[a-z]+)\\b",
+  "層級分句箱": "(?i)\\breceives?\\s+(?P<c1>\\d+(?:\\.\\d+)?)\\s+(?:cartons?|crates?|cases?)\\b",
+  "層級分句盒": "(?i)\\beach\\s+(?:carton|crate|case)\\s+contains?\\s+(?P<c2>\\d+(?:\\.\\d+)?)\\s+(?:boxes?|packs?|bags?)\\b",
+  "層級分句件": "(?i)\\beach\\s+(?:box|pack|bag)\\s+contains?\\s+(?P<c3>\\d+(?:\\.\\d+)?)\\s+(?P<item>[a-z]+)\\b",
+  "流出": "(?i)\\b(?:sells?|ships?|removes?|uses?)\\s+(?P<out>\\d+(?:\\.\\d+)?)\\s+[a-z]+\\b",
+  "散裝整箱": "(?i)\\bhas\\s+(?P<loose>\\d+(?:\\.\\d+)?)\\s+loose\\s+(?P<item>[a-z]+)\\s+and\\s+(?P<boxes>\\d+(?:\\.\\d+)?)\\s+(?:boxes?|packs?|bags?|cartons?)\\s+containing\\s+(?P<per>\\d+(?:\\.\\d+)?)\\s+[a-z]+\\s+each\\b",
+  "開箱": "(?i)\\bopens?\\s+(?P<opened>\\d+(?:\\.\\d+)?)\\s+(?:of\\s+the\\s+)?(?:boxes?|packs?|bags?|cartons?)\\b",
+  "群組每人收支": "(?i)^(?P<n>two|three|four|five|six|seven|eight|nine|ten|\\d+)\\s+(?P<who>[a-z]+)\\s+each\\s+(?:receive|get|have)s?\\s+(?P<a1>\\d+(?:\\.\\d+)?)\\s+(?P<item>[a-z]+)\\.\\s*each\\s+[a-z]+\\s+(?:gives?\\s+away|loses?|eats?|spends?)\\s+(?P<a2>\\d+(?:\\.\\d+)?)\\s+[a-z]+\\.",
+  "層級初箱": "(?i)\\bhas\\s+(?P<c0>\\d+(?:\\.\\d+)?)\\s+(?:cartons?|crates?|cases?),\\s*each\\s+containing\\s+(?P<c2>\\d+(?:\\.\\d+)?)\\s+(?:boxes?|packs?|bags?)\\s+of\\s+(?P<c3>\\d+(?:\\.\\d+)?)\\s+(?P<item>[a-z]+)\\b",
+  "層級進箱": "(?i)\\breceives?\\s+(?P<cin>\\d+(?:\\.\\d+)?)\\s+(?:more\\s+)?(?:identical\\s+)?(?:cartons?|crates?|cases?)\\b",
+  "層級出箱": "(?i)\\b(?:sends?\\s+away|ships?|sells?|removes?)\\s+(?P<cout>\\d+(?:\\.\\d+)?)\\s+(?:unopened\\s+)?(?:cartons?|crates?|cases?)\\b"
+ },
+ "問型": {
+  "問剩餘": [
+   "(?i)\\b(?:left|remain(?:s|ing)?)\\b"
+  ],
+  "問散裝": [
+   "(?i)\\bloose\\b"
+  ],
+  "問總數": [
+   "(?i)\\b(?:in\\s+total|altogether|total)\\b"
+  ]
+ },
+ "數詞表": {
+  "two": 2,
+  "three": 3,
+  "four": 4,
+  "five": 5,
+  "six": 6,
+  "seven": 7,
+  "eight": 8,
+  "nine": 9,
+  "ten": 10
+ }
+}

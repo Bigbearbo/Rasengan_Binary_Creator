@@ -1,0 +1,14 @@
+{
+ "名": "正負數",
+ "種": "模擬",
+ "序": 34,
+ "說明": "將溫度、海拔／深度與帳戶餘額的有號增減寫成標記 可負 的 加總／比較(差) 事實表，交因果模擬求解",
+ "模擬函式": "規則:建立正負",
+ "依賴": [
+  "正負數句"
+ ],
+ "題文": [
+  "\\b(?:temperature|below\\s+zero|below\\s+sea\\s+level|above\\s+sea\\s+level|elevation|altitude|submarine|bank\\s+account|balance\\s+of\\s+-?\\d+)\\b"
+ ],
+ "事實格式": "量 態 = ? ; 可負 ＋ 加總(態後, 態前, 變) 或 比較(態前, 態後, 單位, 差 變)"
+}

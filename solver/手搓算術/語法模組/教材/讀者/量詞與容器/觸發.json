@@ -1,0 +1,26 @@
+{
+ "名": "量詞與容器",
+ "種": "讀者",
+ "序": 30,
+ "先於敘": true,
+ "說明": "讀雙項容器率（Each X has N1 Y1 and N2 Y2）、裝箱加餘數（fills N C with M Y in each C and has R Y left over）、散量加容器（has N loose Y and M C containing K Y each）成率＋加總事實",
+ "讀句函式": "規則:讀",
+ "句型": {
+  "雙項容器率": "^(?:each|every)\\s+(?P<c>[a-z]+)\\s+(?P<v>has|have|had|contains?|contained|holds?|held|carries|carried|includes?|included)\\s+(?P<n1>\\d+(?:\\.\\d+)?)\\s+(?P<y1>[a-z]+)\\s+and\\s+(?P<n2>\\d+(?:\\.\\d+)?)\\s+(?P<y2>[a-z]+)\\s*\\.?$",
+  "裝箱加餘數": "^(?P<s>(?:(?:a|an|the)\\s+)?[A-Za-z]+)\\s+(?P<v>fills?|filled|packs?|packed|puts?|places?|placed|loads?|loaded)\\s+(?P<n1>\\d+(?:\\.\\d+)?)\\s+(?P<c1>[a-z]+)\\s+with\\s+(?P<n2>\\d+(?:\\.\\d+)?)\\s+(?P<y1>[a-z]+)\\s+(?:in|per)\\s+(?:each|every)\\s+(?P<c2>[a-z]+)\\s+and\\s+(?:has|have|had)\\s+(?P<n3>\\d+(?:\\.\\d+)?)\\s+(?P<y2>[a-z]+)\\s+(?:left\\s+over|left|remaining)\\s*\\.?$",
+  "散量加容器": "^(?P<s>(?:(?:a|an|the)\\s+)?[A-Za-z]+)\\s+(?P<v>has|have|had|owns?|owned|keeps?|kept|holds?|held)\\s+(?P<n1>\\d+(?:\\.\\d+)?)\\s+(?:loose\\s+|extra\\s+|spare\\s+)?(?P<y1>[a-z]+)\\s+and\\s+(?P<n2>\\d+(?:\\.\\d+)?)\\s+(?P<c>[a-z]+)\\s+(?:containing|holding|with)\\s+(?P<n3>\\d+(?:\\.\\d+)?)\\s+(?P<y2>[a-z]+)\\s+(?:each|in\\s+each(?:\\s+[a-z]+)?|per\\s+[a-z]+)\\s*\\.?$",
+  "裝箱缺每箱數": "^(?P<s>(?:(?:a|an|the)\\s+)?[A-Za-z]+)\\s+(?P<v>fills?|filled|packs?|packed|puts?|places?|placed|loads?|loaded)\\s+(?P<n1>\\d+(?:\\.\\d+)?)\\s+(?P<c1>[a-z]+)\\s+with\\s+(?P<y1>[a-z]+)\\s+(?:in|per)\\s+(?:each|every)\\s+(?P<c2>[a-z]+)\\b.*$"
+ },
+ "散量拆箱擋式": "\\b(?:opens?|opened|empties|emptied|unpacks?|unpacked)\\b|\\bloose\\s+[a-z]+\\s+(?:does|do|did|are|is)\\b",
+ "冠詞前綴": [
+  "a ",
+  "an ",
+  "the "
+ ],
+ "題文": [
+  "\\b(?:each|every)\\s+[a-z]+\\s+(?:has|have|contains?|holds?|carries)\\s+\\d+\\s+[a-z]+\\s+and\\s+\\d+\\s+[a-z]+\\b",
+  "\\b(?:fills?|filled|packs?|packed)\\s+\\d+\\s+[a-z]+\\s+with\\s+\\d+\\s+[a-z]+\\s+in\\s+each\\b",
+  "\\b\\d+\\s+(?:loose|extra|spare)\\s+[a-z]+\\s+and\\s+\\d+\\s+[a-z]+\\s+(?:containing|holding|with)\\s+\\d+\\s+[a-z]+\\s+each\\b"
+ ],
+ "事實格式": "率(總/裝, 底/箱, 物, 每件量)＋加總(起/總, 裝, 餘/散)＋量(主, 物, 起/總)"
+}

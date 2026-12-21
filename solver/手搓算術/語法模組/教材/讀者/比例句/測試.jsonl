@@ -6,3 +6,7 @@
 {"型": "缺欄必拒", "題": "Some money is divided among Alice, Bob, and Carol in the ratio 2:3:5. How much does Carol get?", "標": "拒"}
 {"型": "缺欄必拒", "題": "100 dollars is divided between Alice and Bob in the ratio 0:5. How much does Bob get?", "標": "拒"}
 {"型": "不觸發", "題": "Tom has 12 apples. He buys 5 more apples. How many apples does Tom have now?", "標": 17}
+{"型": "分後接主線花錢", "題": "Alice and Ben share 120 dollars in the ratio 3:2. Later Ben spends 10 dollars. How much money does Ben have now?", "標": 38}
+{"型": "換問兩份差", "題": "Alice and Ben share 120 dollars in the ratio 3:2. How much more money does Alice have than Ben?", "標": 24}
+{"型": "反方向比差拒", "題": "Alice and Ben share 120 dollars in the ratio 3:2. How much more money does Ben have than Alice?", "標": "拒"}
+{"型": "配方換問總量", "題": "A recipe uses flour and sugar in the ratio 3:2. You have 9 cups of flour. How many cups of flour and sugar are there in total?", "標": 15}

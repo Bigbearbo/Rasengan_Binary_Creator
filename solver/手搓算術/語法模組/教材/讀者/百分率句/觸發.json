@@ -1,0 +1,95 @@
+{
+ "名": "百分率句",
+ "種": "讀者",
+ "序": 31,
+ "先於敘": true,
+ "說明": "讀懂單利本利和、百分比增減率、單步折扣／加稅／加價反推原價與部分佔全體百分率句（與 百分鏈 兩步以上連乘完全互補），轉交模擬教材 百分率",
+ "讀句函式": "規則:讀",
+ "依賴": [
+  "百分率"
+ ],
+ "事實格式": "交模擬教材 百分率 寫入 比較(倍/差) 與 加總 事實",
+ "題文": [
+  "(?i)\\bsimple interest\\b",
+  "(?i)\\bpercent(?:age)?\\s+(?:increase|decrease|change)\\b",
+  "(?i)\\b(?:after|following|including)\\s+an?\\s+\\d+(?:\\.\\d+)?%\\s+(?:discount|markdown|reduction|sales tax|tax|markup|surcharge|service fee)\\b",
+  "(?i)\\bmarks? up\\b.*\\bby\\s+\\d+(?:\\.\\d+)?%",
+  "(?i)\\bwhat percent(?:age)? of\\b",
+  "(?i)^\\d+(?:\\.\\d+)?%\\s+of\\s+(?:a|the)\\s+[a-zA-Z]+\\s+(?:is|equals)\\s+\\$?\\d+",
+  "(?i)\\bby\\s+what\\s+percent(?:age)?\\b",
+  "(?i)\\b(?:increases?|rises?|grows?|decreases?|drops?|falls?)\\s+from\\s+\\$?\\d+(?:\\.\\d+)?\\s+to\\s+\\$?\\d+(?:\\.\\d+)?\\b"
+ ],
+ "句型": [
+  {
+   "型": "simple_interest_full",
+   "regex": "(?i)^(?:an investment of |a deposit of |a loan of )?\\$?(?P<p>\\d+(?:\\.\\d+)?)(?:\\s+dollars)?\\s+(?:is\\s+)?(?:invested|deposited|borrowed)\\s+at\\s+(?P<r>\\d+(?:\\.\\d+)?)%\\s+(?:annual\\s+)?simple interest\\s+for\\s+(?P<t>\\d+(?:\\.\\d+)?)\\s+years?\\.?$"
+  },
+  {
+   "型": "simple_interest_missing_t",
+   "regex": "(?i)^(?:an investment of |a deposit of |a loan of )?\\$?(?P<p>\\d+(?:\\.\\d+)?)(?:\\s+dollars)?\\s+(?:is\\s+)?(?:invested|deposited|borrowed)\\s+at\\s+(?P<r>\\d+(?:\\.\\d+)?)%\\s+(?:annual\\s+)?simple interest\\.?$"
+  },
+  {
+   "型": "simple_interest_rev_p",
+   "regex": "(?i)^an?\\s+(?:deposit|investment|loan)\\s+at\\s+(?P<r>\\d+(?:\\.\\d+)?)%\\s+(?:annual\\s+)?simple interest\\s+for\\s+(?P<t>\\d+(?:\\.\\d+)?)\\s+years?\\s+earns\\s+\\$?(?P<intr>\\d+(?:\\.\\d+)?)(?:\\s+dollars)?(?:\\s+in interest)?\\.?$"
+  },
+  {
+   "型": "pct_change_inc",
+   "regex": "(?i)^(?:a|the)\\s+(?P<noun>[a-zA-Z]+(?:\\s+[a-zA-Z]+){0,4})\\s+(?:increases|rises|grows)\\s+from\\s+\\$?(?P<old>\\d+(?:\\.\\d+)?)\\s+to\\s+\\$?(?P<new>\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "型": "pct_change_dec",
+   "regex": "(?i)^(?:a|the)\\s+(?P<noun>[a-zA-Z]+(?:\\s+[a-zA-Z]+){0,4})\\s+(?:decreases|drops|falls)\\s+from\\s+\\$?(?P<old>\\d+(?:\\.\\d+)?)\\s+to\\s+\\$?(?P<new>\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "型": "after_discount_rev",
+   "regex": "(?i)^(?:(?:after|following)\\s+an?\\s+(?P<r>\\d+(?:\\.\\d+)?)%\\s+(?:discount|markdown),?\\s+(?:a|the)\\s+(?P<item>[a-zA-Z]+(?:\\s+[a-zA-Z]+)?)\\s+(?:costs|sells for|is)\\s+\\$?(?P<final>\\d+(?:\\.\\d+)?)|(?:a|the)\\s+(?P<item2>[a-zA-Z]+(?:\\s+[a-zA-Z]+)?)\\s+(?:sells for|is priced at)\\s+\\$?(?P<final2>\\d+(?:\\.\\d+)?)\\s+(?:following|after)\\s+an?\\s+(?P<r2>\\d+(?:\\.\\d+)?)%\\s+(?:markdown|reduction))\\.?$"
+  },
+  {
+   "型": "after_tax_rev",
+   "regex": "(?i)^(?:(?:after|following|including)\\s+an?\\s+(?P<r>\\d+(?:\\.\\d+)?)%\\s+(?:sales tax|tax|markup|service fee|surcharge),?\\s+(?:a|the)\\s+(?P<item>[a-zA-Z]+(?:\\s+[a-zA-Z]+)?)\\s+(?:totals|amounts to|costs|is)\\s+\\$?(?P<final>\\d+(?:\\.\\d+)?)|(?:a|the)\\s+(?P<item2>[a-zA-Z]+(?:\\s+[a-zA-Z]+)?)\\s+(?:totals|amounts to)\\s+\\$?(?P<final2>\\d+(?:\\.\\d+)?)\\s+including\\s+an?\\s+(?P<r2>\\d+(?:\\.\\d+)?)%\\s+(?:surcharge|service fee|markup))\\.?$"
+  },
+  {
+   "型": "markup_fwd",
+   "regex": "(?i)^a\\s+(?:store|shop|merchant|dealer)\\s+marks\\s+up\\s+an?\\s+(?P<item>[a-zA-Z]+)\\s+costing\\s+\\$?(?P<orig>\\d+(?:\\.\\d+)?)\\s+by\\s+(?P<r>\\d+(?:\\.\\d+)?)%\\.?$"
+  },
+  {
+   "型": "part_of_whole_pct",
+   "regex": "(?i)^in\\s+an?\\s+(?P<grp>[a-zA-Z]+)\\s+of\\s+(?P<whole>\\d+(?:\\.\\d+)?)\\s+(?P<unit>[a-zA-Z]+),?\\s+(?P<part>\\d+(?:\\.\\d+)?)\\s+(?:wear|are|have|passed|chose)\\s+[a-zA-Z]+(?:\\s+[a-zA-Z]+)?\\.?$"
+  },
+  {
+   "型": "pct_of_whole_rev",
+   "regex": "(?i)^(?P<r>\\d+(?:\\.\\d+)?)%\\s+of\\s+(?:a|the)\\s+(?P<item>[a-zA-Z]+)\\s+(?:is|equals)\\s+\\$?(?P<part>\\d+(?:\\.\\d+)?)\\.?$"
+  },
+  {
+   "型": "discount_missing_price",
+   "regex": "(?i)^(?:a|the)\\s+(?P<item>[a-zA-Z]+)\\s+has\\s+an?\\s+(?P<r>\\d+(?:\\.\\d+)?)%\\s+discount\\.?$"
+  },
+  {
+   "型": "simple_interest_q_time",
+   "regex": "(?i)^(?:a\\s+person|[A-Z][a-z]+|someone|an\\s+investor)\\s+(?:deposits?|invests?|borrows?)\\s+\\$?(?P<p>\\d+(?:\\.\\d+)?)(?:\\s+dollars)?\\s+(?:in\\s+a\\s+bank\\s+account\\s+)?earning\\s+(?P<r>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\s+simple\\s+interest\\s+per\\s+year\\.?$"
+  },
+  {
+   "型": "simple_interest_rev_p",
+   "regex": "(?i)^an?\\s+(?:deposit|investment|loan|account)\\s+earns?\\s+\\$?(?P<intr>\\d+(?:\\.\\d+)?)(?:\\s+dollars)?\\s+in\\s+simple\\s+interest\\s+(?:over|in|for)\\s+(?P<t>\\d+(?:\\.\\d+)?)\\s+years?\\s+at\\s+an\\s+annual\\s+interest\\s+rate\\s+of\\s+(?P<r>\\d+(?:\\.\\d+)?)\\s*(?:%|percent)\\.?$"
+  }
+ ],
+ "問型_利息": [
+  "(?i)\\b(?:how much interest|interest\\s+(?:is|was)\\s+earned|total interest)\\b"
+ ],
+ "問型_本利和": [
+  "(?i)\\b(?:total amount|final amount|balance|altogether)\\b"
+ ],
+ "問型_本金": [
+  "(?i)\\b(?:principal|initial\\s+(?:deposit|investment)|how much was (?:invested|deposited|borrowed))\\b"
+ ],
+ "問型_原價": [
+  "(?i)\\b(?:original price|pre-tax|before (?:tax|discount)|total budget|total\\s+[a-zA-Z]+)\\b"
+ ],
+ "問型_售價": [
+  "(?i)\\b(?:selling price|final price|new price)\\b"
+ ],
+ "問型_百分率": [
+  "(?i)\\b(?:percent(?:age)?\\s+(?:increase|decrease|change)|what percent(?:age)?)\\b",
+  "(?i)\\bby\\s+what\\s+percent(?:age)?\\b"
+ ]
+}

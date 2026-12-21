@@ -1,0 +1,78 @@
+{
+ "名": "被動與關係子句",
+ "種": "讀者",
+ "序": 35,
+ "先於敘": true,
+ "說明": "讀被動移轉句（N Y were V-en by Z）與關係子句移轉句（S V N of the Y that/which ...）為標準移轉事實",
+ "讀句函式": "規則:讀",
+ "句型": {
+  "被動移轉": "^(?P<n>\\d+(?:\\.\\d+)?)\\s+(?P<y>[a-z]+)\\s+(?:were|was|are|is)\\s+(?P<pp>[a-z]+)\\s+by\\s+(?:the\\s+|his\\s+|her\\s+|their\\s+)?(?P<agent>[A-Za-z]+)\\s*\\.?$",
+  "關係子句移轉": "^(?P<s>(?:(?:a|an|the)\\s+)?[A-Za-z]+)\\s+(?P<v>[a-z]+(?:\\s+away|\\s+out)?)\\s+(?P<n>\\d+(?:\\.\\d+)?)\\s+of\\s+the\\s+(?P<y>[a-z]+)\\s+(?:that|which)\\s+(?:[A-Za-z]+\\s+){1,3}[a-z]+\\s*\\.?$",
+  "關係子句被動": "^(?P<n>\\d+(?:\\.\\d+)?)\\s+of\\s+the\\s+(?P<y>[a-z]+)\\s+(?:that|which)\\s+(?:[A-Za-z]+\\s+){1,3}[a-z]+\\s+(?:were|was|are|is)\\s+(?P<pp>[a-z]+)\\s*\\.?$"
+ },
+ "被動流出_不限施事": [
+  "sold",
+  "lost",
+  "broken",
+  "damaged",
+  "eaten",
+  "consumed",
+  "removed",
+  "used",
+  "stolen",
+  "borrowed",
+  "taken",
+  "destroyed",
+  "ruined",
+  "spoiled",
+  "discarded"
+ ],
+ "被動他取": [
+  "bought",
+  "purchased",
+  "picked",
+  "claimed",
+  "collected"
+ ],
+ "被動流入": [
+  "delivered",
+  "added",
+  "donated",
+  "brought",
+  "sent"
+ ],
+ "關係失詞": [
+  "gave away",
+  "gave",
+  "sold",
+  "ate",
+  "lost",
+  "spent",
+  "used",
+  "dropped",
+  "broke",
+  "shared",
+  "handed out",
+  "donated",
+  "removed",
+  "threw away",
+  "returned",
+  "lent"
+ ],
+ "代名詞": [
+  "he",
+  "she",
+  "they",
+  "it"
+ ],
+ "冠詞前綴": [
+  "a ",
+  "an ",
+  "the "
+ ],
+ "題文": [
+  "\\b\\d+\\s+[a-z]+\\s+(?:were|was)\\s+[a-z]+\\s+by\\b",
+  "\\b\\d+\\s+of\\s+the\\s+[a-z]+\\s+(?:that|which)\\b"
+ ],
+ "事實格式": "tK 移轉(主 -> 外, 物, N) 或 tK 移轉(外 -> 主, 物, N)"
+}

@@ -1,0 +1,18 @@
+{
+ "名": "二元一次聯立",
+ "種": "模擬",
+ "序": 38,
+ "說明": "將兩數和差、和倍差倍、三人合計倍差、雙票券總數總額與一般二元一次聯立寫成 加總＋比較(多/倍) 事實表，交因果模擬求解",
+ "模擬函式": "規則:建立聯立",
+ "依賴": [
+  "聯立條件句"
+ ],
+ "題文": [
+  "(?i)\\b(?:sum of (?:two|2|three|3) numbers|(?:two|2) numbers (?:add up|have a difference|have a sum|equal|sum to))\\b",
+  "(?i)\\b(?:tickets|passes|vouchers)\\s+(?:in total\\s+)?(?:totaling|for)\\b",
+  "(?i)\\bbuying\\s+\\d+(?:\\.\\d+)?\\s+[a-zA-Z]+\\s+and\\s+\\d+(?:\\.\\d+)?\\s+[a-zA-Z]+\\s+costs\\b",
+  "(?i)\\b(?:two|three|four|five|six|seven|eight|nine|ten|\\d+)\\s+[a-z]+(?:\\s+[a-z]+)?\\s+and\\s+(?:two|three|four|five|six|seven|eight|nine|ten|\\d+)\\s+[a-z]+(?:\\s+[a-z]+)?\\s+cost\\s+\\$?\\d+",
+  "(?i)\\bthe\\s+sum\\s+of\\s+(?:three|four|five|\\d+)\\s+consecutive\\s+integers\\s+is\\s+-?\\d+"
+ ],
+ "事實格式": "加總(總, x, y)＋比較(x, y, 物, 多/倍 k)／比較(額1, x, 幣, 倍 c1)＋比較(額2, y, 幣, 倍 c2)＋加總(總額, 額1, 額2)"
+}

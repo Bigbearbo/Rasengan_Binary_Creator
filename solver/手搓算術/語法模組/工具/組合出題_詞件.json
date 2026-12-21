@@ -232,5 +232,112 @@
     "Calculate": "Calculate the length of the rope in centimeters."
    }
   }
+ },
+ "第二輪": {
+  "說明": "；同一組事實出 4 種說法，算整組對率。",
+  "指稱": {
+   "he": [
+    "he",
+    "his",
+    "him",
+    "the boy"
+   ],
+   "she": [
+    "she",
+    "her",
+    "her",
+    "the girl"
+   ]
+  },
+  "指代移轉": {
+   "句": {
+    "給": "{主} {給} {n2} {物} to {乙}.",
+    "買": "{主} {買} {n2} more {物}."
+   },
+   "省名詞": {
+    "給": "{主} {給} {n2} to {乙}.",
+    "買": "{主} {買} {n2} more."
+   },
+   "省主詞": {
+    "給": "{名} has {n1} {物} and then {給} {n2} to {乙}.",
+    "買": "{名} has {n1} {物} and then {買} {n2} more."
+   },
+   "所有格": {
+    "給": "{主} {給} {n2} of {所} {物} to {乙}.",
+    "買": "{主} adds {n2} {物} to {所} collection."
+   }
+  },
+  "兩人合計": {
+   "句": {
+    "無": "{甲} has {n1} {物}. {乙} has {n2} {物}.",
+    "省名詞": "{甲} has {n1} {物} and {乙} {n2}.",
+    "省後名詞": "{甲} has {n1} {物}, and {乙} has {n2}."
+   },
+   "指": {
+    "they": "they",
+    "兩名": "{甲} and {乙}",
+    "the two": "the two children"
+   },
+   "問": {
+    "How": "How many {物} do {指} have altogether?",
+    "What": "What is the total number of {物} {指} have?",
+    "Find": "Find the total number of {物} {指} have.",
+    "Determine": "Determine how many {物} {指} have in all.",
+    "Calculate": "Calculate the combined number of {物} {指} have."
+   }
+  },
+  "剩餘": {
+   "物": [
+    "pencils",
+    "marbles",
+    "cards",
+    "balloons"
+   ],
+   "其餘": {
+    "the rest": "the rest",
+    "the remaining": "the remaining {物}",
+    "the others": "the others",
+    "all the other": "all the other {物}"
+   },
+   "句": {
+    "無": "{n} {物} are red, and {其餘} are blue.",
+    "省名詞": "{n} are red, and {其餘} are blue."
+   },
+   "問": {
+    "How": "How many {物} are blue?",
+    "What": "What is the number of blue {物}?",
+    "Find": "Find the number of blue {物}.",
+    "Determine": "Determine how many {物} are blue.",
+    "Calculate": "Calculate how many blue {物} there are."
+   }
+  },
+  "圖形省略": {
+   "長方": {
+    "省單位": "A rectangle is {l} {u} long and {w} wide.",
+    "完整": "A rectangle is {l} {u} long and {w} {u} wide.",
+    "名詞片語": "A rectangle has a length of {l} {u} and a width of {w} {u}.",
+    "指代": "A rectangle is {l} {u} long. Its width is {w} {u}."
+   },
+   "長方問": {
+    "How": "How many square {u} is its area?",
+    "What": "What is its area in square {u}?",
+    "Find": "Find the area of the rectangle in square {u}.",
+    "Determine": "Determine the area of the rectangle in square {u}.",
+    "Calculate": "Calculate its area in square {u}."
+   },
+   "邊和": {
+    "total length": "The total length of three sides of a square is {t} {u}.",
+    "combined": "In a square, three sides have a combined length of {t} {u}.",
+    "add up": "Three sides of a square add up to {t} {u}.",
+    "adding": "Adding three sides of a square gives {t} {u}."
+   },
+   "邊和問": {
+    "How": "How many {u} is the perimeter of the square?",
+    "What": "What is the perimeter of the square in {u}?",
+    "Find": "Find the perimeter of the square in {u}.",
+    "Determine": "Determine the perimeter of the square in {u}.",
+    "Calculate": "Calculate the perimeter of the square in {u}."
+   }
+  }
  }
 }

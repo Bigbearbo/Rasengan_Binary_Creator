@@ -1,0 +1,58 @@
+{
+ "名": "比較句",
+ "先於敘": true,
+ "倍詞表": {
+  "twice": "2",
+  "double": "2",
+  "triple": "3",
+  "half": "1/2",
+  "one-half": "1/2",
+  "one-third": "1/3",
+  "one-fourth": "1/4",
+  "a half": "1/2",
+  "a third": "1/3",
+  "a quarter": "1/4"
+ },
+ "數詞表": {
+  "two": "2",
+  "three": "3",
+  "four": "4",
+  "five": "5",
+  "six": "6",
+  "seven": "7",
+  "eight": "8",
+  "nine": "9",
+  "ten": "10"
+ },
+ "貨幣詞": [
+  "dollar",
+  "cent",
+  "euro",
+  "pound",
+  "yen",
+  "yuan",
+  "coin"
+ ],
+ "正則": {
+  "貨幣同義倍數": "^(?P<a>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?P<mult>twice|double|triple|half|one-half|one-third|one-fourth|(?:[a-z0-9-]+)\\s+times)\\s+as\\s+much\\s+money\\s+as\\s+(?P<b>[A-Z][a-z]+)\\.?$",
+  "貨幣同義差": "^(?P<a>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+(?P<dir>more|less)\\s+money\\s+than\\s+(?P<b>[A-Z][a-z]+)\\.?$",
+  "量前置比較差": "^(?P<a>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+(?P<item>[A-Za-z]+)\\s+(?P<dir>more|fewer|less)\\s+than\\s+(?P<b>[A-Z][a-z]+)\\.?$",
+  "兩人相等": "^(?:(?:After\\s+the\\s+(?:transfer|exchange|trade)|Now|In\\s+the\\s+end|Then|Afterward|Afterwards),?\\s+)?(?P<subj>they|(?P<a>[A-Z][a-z]+)\\s+and\\s+(?P<b>[A-Z][a-z]+))\\s+have\\s+(?:the\\s+same\\s+(?:number|amount)\\s+of|an\\s+equal\\s+(?:number|amount)\\s+of)\\s+(?P<item>[A-Za-z]+)\\.?$",
+  "所有格倍數": "^(?P<a>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?P<mult>twice|double|triple|half|one-half|one-third|one-fourth|(?:[a-z0-9-]+)\\s+times)\\s+(?P<b>[A-Z][a-z]+)'s\\s+(?P<item>[A-Za-z]+)\\.?$",
+  "合計比較差": "^(?P<a>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+(?P<dir>more|fewer|less)\\s+(?P<item>[A-Za-z]+)\\s+than\\s+(?P<names>[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+)\\s+(?:combined|together|altogether)\\.?$",
+  "合計比較倍": "^(?P<a>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?P<mult>twice|double|triple|half|one-half|one-third|one-fourth|(?:[a-z0-9-]+)\\s+times)\\s+as\\s+(?:many|much)\\s+(?P<item>[A-Za-z]+)\\s+as\\s+(?P<names>[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+)\\s+(?:combined|together|altogether)\\.?$",
+  "缺量比較守門": "^(?P<a>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?:more|fewer|less)\\s+(?P<item>[A-Za-z]+)\\s+than\\s+(?P<b>[A-Z][a-z]+)\\.?$"
+ },
+ "種": "讀者",
+ "序": 60,
+ "說明": "讀比較句變體（貨幣同義倍差、量前置差、兩人相等、所有格倍數、與合計比較）成核心比較與加總事實",
+ "讀句函式": "規則:讀句",
+ "題文": [
+  "\\b(?:twice|double|triple|half|[a-z0-9-]+\\s+times)\\s+as\\s+much\\s+money\\s+as\\b",
+  "\\b(?:the\\s+same\\s+(?:number|amount)\\s+of|an\\s+equal\\s+(?:number|amount)\\s+of)\\s+[A-Za-z]+\\b",
+  "\\b(?:twice|double|triple|half|[a-z0-9-]+\\s+times)\\s+[A-Z][a-z]+'s\\s+[A-Za-z]+\\b",
+  "\\bthan\\s+[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+\\s+(?:combined|together|altogether)\\b",
+  "\\bas\\s+[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+\\s+(?:combined|together|altogether)\\b"
+ ],
+ "事實格式": "比較(甲, 乙, 物, 倍/差)｜加總(g, [成員.物…])＋比較(甲.物, g, 物, 倍/差)"
+}

@@ -4509,6 +4509,9 @@ class _讀:
             候 = [p for p in 候 if p != s.本句主] or [p for p in sorted(s.人們) if p != s.本句主]
             框 = f'；角色框：受格不指本句主詞 {s.本句主}'
             if not 候:
+                s.記(w, '〔指代未定〕', f'受格不指本句主詞 {s.本句主}，又沒別的人選')
+                s.缺主幹 = True
+                s.指代未定 = f'{w} 不指主詞 {s.本句主}，前文沒別的人'
                 return None
         if 格 == '主格' and 類 == '人' and (len(候) > 1):
             低 = s.句文.lower()

@@ -1,0 +1,8 @@
+{"型": "正例", "題": "A television costs 891 dollars after a 10 percent discount followed by a 10 percent tax on the discounted price. What was its original price in dollars?", "標": 900}
+{"型": "正例", "題": "A computer costs 1080 dollars after an 8 percent tax is added. What was its price before tax in dollars?", "標": 1000}
+{"型": "正例", "題": "A bag originally costs 360 dollars. Its price is reduced by 25 percent. What is its sale price in dollars?", "標": 270}
+{"型": "換說法", "題": "A restaurant bill is 240 dollars before a 12.5 percent service charge. What is the final bill in dollars?", "標": 270}
+{"型": "換說法", "題": "A bank account has a balance of 45 dollars. Its owner withdraws 80 dollars and then deposits 12 dollars. What is the final balance in dollars?", "標": -23}
+{"型": "換數字", "題": "The temperature is 7 degrees Celsius below zero. It rises by 12 degrees and then falls by 9 degrees. What is the final temperature in degrees Celsius?", "標": -4}
+{"型": "換數字", "題": "At sunrise, the temperature is -8 degrees Celsius. By noon, it is 6 degrees Celsius. By how many degrees Celsius has the temperature risen?", "標": 14}
+{"型": "缺欄必拒", "題": "A television costs 891 dollars after a 120 percent discount followed by a 10 percent tax on the discounted price. What was its original price in dollars?", "標": "拒"}

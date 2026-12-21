@@ -1,0 +1,14 @@
+{"型": "正例", "題": "A train leaves at 8:00 a.m. on Monday and arrives at 10:30 a.m. on Tuesday. How many minutes does the journey last?", "標": 1590}
+{"型": "正例", "題": "A train leaves at 8:00 a.m. and arrives at 10:30 a.m. two days later. How many minutes does the journey last?", "標": 3030}
+{"型": "正例", "題": "A movie starts at 2:35 p.m. and lasts 110 minutes. How many minutes after midnight of the same day does the movie end?", "標": 985}
+{"型": "換說法", "題": "A train departs on Monday at 8:00 a.m. It gets to its destination on Tuesday at 10:30 a.m. How many minutes does the journey last?", "標": 1590}
+{"型": "換說法", "題": "The journey begins at 8:00 a.m. Monday and ends at 10:30 a.m. Tuesday. How many minutes does the trip take?", "標": 1590}
+{"型": "換說法", "題": "A bus departs on Monday at 10:45 pm. It reaches its stop on Wednesday at 1:15 am. How many hours does the trip take?", "標": "53/2"}
+{"型": "換說法", "題": "A flight takes off at 9:00 a.m. and lands at 11:30 a.m. the next day. How many minutes does the flight take?", "標": 1590}
+{"型": "換說法", "題": "A train departs on Monday at 11:30 p.m. and reaches its destination on Wednesday at 2:30 a.m. Its average speed is 60 km per hour. How far does it travel?", "標": 1620}
+{"型": "換數字", "題": "A train leaves at 9:15 a.m. on Sunday and arrives at 11:45 a.m. on Monday. How many minutes does the trip take?", "標": 1590}
+{"型": "換所求", "題": "A ferry leaves at 11:15 p.m. on Saturday and arrives at 4:45 a.m. on Sunday. How many minutes after midnight on Sunday does the ferry arrive?", "標": 285}
+{"型": "換所求", "題": "A ferry leaves at 11:15 p.m. on Saturday and arrives at 4:45 a.m. on Sunday. How many hours does the trip take?", "標": "11/2"}
+{"型": "多趟防錯", "題": "Train A leaves at 8:00 a.m. on Monday and arrives at 10:00 a.m. on Tuesday. Train B leaves at 9:00 a.m. on Monday and arrives at 11:00 a.m. on Wednesday. How many minutes does Train B take?", "標": "拒"}
+{"型": "缺欄必拒", "題": "A train leaves on Monday and arrives on Wednesday. How many minutes does the journey last?", "標": "拒"}
+{"型": "不觸發", "題": "Tom has 20 apples. He buys 12 apples. How many apples does Tom have now?", "標": 32}

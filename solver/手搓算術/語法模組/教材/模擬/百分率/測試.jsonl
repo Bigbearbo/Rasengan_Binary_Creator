@@ -1,0 +1,14 @@
+{"型": "正例", "題": "$1200 is invested at 5% annual simple interest for 3 years. How much interest is earned?", "標": 180}
+{"型": "正例", "題": "$1200 is invested at 5% annual simple interest for 3 years. What is the total amount at the end?", "標": 1380}
+{"型": "正例", "題": "A deposit at 4% annual simple interest for 5 years earns $160 in interest. What was the principal?", "標": 800}
+{"型": "正例", "題": "The price increases from $80 to $100. What is the percent increase?", "標": 25}
+{"型": "正例", "題": "The population decreases from 250 to 200. What is the percent decrease?", "標": 20}
+{"型": "正例", "題": "A coat sells for $96 following a 20% markdown. What was the original price?", "標": 120}
+{"型": "正例", "題": "A bill amounts to $162 including an 8% surcharge. What was the original price?", "標": 150}
+{"型": "換說法", "題": "A store marks up a lamp costing $80 by 25%. What is the selling price?", "標": 100}
+{"型": "換說法", "題": "In a class of 40 students, 14 wear glasses. What percent of the students wear glasses?", "標": 35}
+{"型": "換數字", "題": "35% of a budget is $140. What is the total budget?", "標": 400}
+{"型": "換數字", "題": "A loan of $2500 is borrowed at 6% annual simple interest for 2 years. How much interest is earned?", "標": 300}
+{"型": "缺欄必拒", "題": "$1000 is invested at 5% annual simple interest. How much interest is earned?", "標": "拒"}
+{"型": "缺欄必拒", "題": "A jacket has a 25% discount. What is the original price?", "標": "拒"}
+{"型": "不觸發", "題": "Ben has 9 apples and buys 4 more apples. How many apples does Ben have now?", "標": 13}

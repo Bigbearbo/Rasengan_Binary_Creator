@@ -1,0 +1,11 @@
+{"型": "正例", "題": "There are 35 chickens and rabbits on a farm. Together they have 94 legs. How many rabbits are there?", "標": 12}
+{"型": "正例", "題": "A box contains 30 coins. Each coin is worth either 5 cents or 10 cents. The total value is 240 cents. How many 10-cent coins are in the box?", "標": 18}
+{"型": "正例", "題": "A farmer has chickens and rabbits. There are 50 heads and 140 legs in total. Each chicken has 2 legs, and each rabbit has 4 legs. How many chickens are there?", "標": 30}
+{"型": "換說法", "題": "A school buys 25 notebooks and pens in total. Each notebook costs 6 dollars, and each pen costs 2 dollars. The total cost is 90 dollars. How many notebooks does the school buy?", "標": 10}
+{"型": "換說法", "題": "There are 20 ducks and cows on a farm. Together they have 56 legs. How many ducks are there?", "標": 12}
+{"型": "換數字", "題": "A jar contains 24 coins. Each coin is worth either 5 cents or 25 cents. The total value is 320 cents. How many 5-cent coins are in the jar?", "標": 14}
+{"型": "後續事件C1", "題": "A farm has 30 chickens and goats. Together they have 80 legs. Later the farmer buys 5 more goats. How many goats does the farm have now?", "標": 15}
+{"型": "後續減少", "題": "A farm has 30 chickens and goats. Together they have 80 legs. Later the farmer sells 4 chickens. How many chickens does the farm have now?", "標": 16}
+{"型": "換所求C2", "題": "There are 20 bicycles and tricycles in a shop. Altogether they have 46 wheels. How many wheels do the tricycles have?", "標": 18}
+{"型": "缺欄必拒", "題": "A box contains 30 coins. Each coin is worth either 5 cents or 10 cents. How many 10-cent coins are in the box?", "標": "拒"}
+{"型": "不觸發", "題": "Tom has 15 apples. He buys 8 more apples. How many apples does Tom have now?", "標": 23}

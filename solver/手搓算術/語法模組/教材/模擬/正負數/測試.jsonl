@@ -1,0 +1,14 @@
+{"型": "正例", "題": "The temperature is -5 degrees Celsius. It drops by 8 degrees. What is the new temperature?", "標": -13}
+{"型": "正例", "題": "The temperature at noon is -4 degrees. It rises by 11 degrees. What is the temperature now?", "標": 7}
+{"型": "正例", "題": "A submarine is at -40 meters. It rises 15 meters. What is its new elevation?", "標": -25}
+{"型": "換說法", "題": "The morning temperature was 6 degrees below zero. By afternoon it rose 9 degrees. What was the afternoon temperature?", "標": 3}
+{"型": "換說法", "題": "A diver is 25 meters below sea level. She descends another 12 meters. What is her new elevation?", "標": -37}
+{"型": "換說法", "題": "Sam's account has a balance of 25 dollars. He withdraws 40 dollars. What is his new balance?", "標": -15}
+{"型": "換數字", "題": "A bank account has a balance of -30 dollars. He deposits 50 dollars. What is the new balance?", "標": 20}
+{"型": "換數字", "題": "The temperature is -2 degrees Celsius. It rises by 10 degrees. Then it drops by 14 degrees. What is the final temperature?", "標": -6}
+{"型": "換數字", "題": "A hiker starts at 30 meters below sea level. He climbs 85 meters. What is the final elevation?", "標": 55}
+{"型": "缺欄必拒", "題": "The temperature is -5 degrees Celsius. It changes by 8 degrees. What is the new temperature?", "標": "拒"}
+{"型": "缺欄必拒", "題": "It drops by 8 degrees. What is the new temperature?", "標": "拒"}
+{"型": "缺欄必拒", "題": "The temperature is -5 degrees Celsius. It drops by some degrees. What is the new temperature?", "標": "拒"}
+{"型": "缺欄必拒", "題": "A submarine is at -40 meters. It rises 15 feet. What is its new elevation?", "標": "拒"}
+{"型": "不觸發", "題": "Tom has 12 apples. He buys 5 more apples. How many apples does Tom have now?", "標": 17}

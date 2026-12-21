@@ -1,0 +1,135 @@
+{
+ "名": "跨日時刻句",
+ "種": "讀者",
+ "序": 32,
+ "先於敘": true,
+ "說明": "逐句辨識原子時間事件（起點時刻、終點時刻、星期與時刻任意順序、N 天後、歷時、搭配時刻的均速），送模擬教材 跨日時刻 增量展開事實表",
+ "讀句函式": "規則:讀",
+ "依賴": [
+  "跨日時刻"
+ ],
+ "題文": [
+  "(?i)\\b\\d{1,2}:\\d{2}\\s*(?:a\\.m\\.|p\\.m\\.|am|pm)\\b",
+  "(?i)\\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\\b",
+  "(?i)\\bminutes\\s+after\\s+midnight\\b"
+ ],
+ "事實格式": "每句輸出原子時間事實（起點時刻／終點時刻／歷時／平均速率）交 跨日時刻 增量寫入 比較(倍 60/1440/速率) 與 加總 事實",
+ "星期表": {
+  "monday": 0,
+  "tuesday": 1,
+  "wednesday": 2,
+  "thursday": 3,
+  "friday": 4,
+  "saturday": 5,
+  "sunday": 6
+ },
+ "數詞表": {
+  "one": 1,
+  "two": 2,
+  "three": 3,
+  "four": 4,
+  "five": 5,
+  "six": 6,
+  "seven": 7,
+  "eight": 8,
+  "nine": 9,
+  "ten": 10
+ },
+ "詞表": {
+  "起點動詞": [
+   "leaves",
+   "leave",
+   "left",
+   "departs",
+   "depart",
+   "departed",
+   "starts",
+   "start",
+   "started",
+   "begins",
+   "begin",
+   "began",
+   "sets off",
+   "set off",
+   "takes off",
+   "take off",
+   "took off"
+  ],
+  "終點動詞": [
+   "arrives",
+   "arrive",
+   "arrived",
+   "reaches",
+   "reach",
+   "reached",
+   "gets to",
+   "get to",
+   "got to",
+   "ends",
+   "end",
+   "ended",
+   "finishes",
+   "finish",
+   "finished",
+   "lands",
+   "land",
+   "landed",
+   "concludes",
+   "conclude",
+   "concluded"
+  ],
+  "歷時動詞": [
+   "lasts",
+   "last",
+   "lasted",
+   "runs for",
+   "run for",
+   "ran for",
+   "takes",
+   "take",
+   "took",
+   "continues for",
+   "continue for"
+  ],
+  "速率動詞": [
+   "travels",
+   "travel",
+   "traveled",
+   "moves",
+   "move",
+   "runs",
+   "run",
+   "drives",
+   "drive",
+   "averages",
+   "average",
+   "maintains",
+   "maintain"
+  ]
+ },
+ "距離單位正規": {
+  "kilometer": "kilometer",
+  "kilometers": "kilometer",
+  "km": "kilometer",
+  "mile": "mile",
+  "miles": "mile",
+  "mi": "mile",
+  "meter": "meter",
+  "meters": "meter",
+  "m": "meter"
+ },
+ "問型": {
+  "問午夜後分鐘": [
+   "(?i)\\bminutes\\s+after\\s+midnight\\b"
+  ],
+  "問分鐘": [
+   "(?i)\\bhow\\s+many\\s+minutes\\b(?!\\s+after\\s+midnight)(?=.*\\b(?:last|lasts|lasted|take|takes|took|spend|spent|long|journey|trip|flight|ride|travel|between|elapsed|duration|from)\\b)"
+  ],
+  "問小時": [
+   "(?i)\\bhow\\s+many\\s+hours\\b(?!\\s+after\\s+midnight)(?=.*\\b(?:last|lasts|lasted|take|takes|took|spend|spent|long|journey|trip|flight|ride|travel|between|elapsed|duration|from)\\b)"
+  ],
+  "問距離": [
+   "(?i)\\bhow\\s+(?:many\\s+(?:kilometers?|km|miles?|mi|meters?|m)|far)\\b"
+  ]
+ }
+}
