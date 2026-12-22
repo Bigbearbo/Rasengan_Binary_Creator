@@ -113,15 +113,23 @@ def _閘詞幹(w):
         if w.endswith(suf) and len(w) > len(suf) + 2:
             v.add(w[:-len(suf)] + 換)
     return v
+_閘門金錢專動 = {'spent', 'spend', 'spends', 'paid', 'pay', 'pays', 'cost', 'costs', 'earned', 'earn', 'earns', 'bought', 'buy', 'buys'}
+_閘門金錢詞 = {'dollar', 'dollars', 'cent', 'cents', 'money', 'cash', 'price', 'cost', 'pay', 'paid', 'spend', 'spent', 'buy', 'bought', 'earn', 'earned', 'bill', 'change', 'fee', 'tax', 'tip', 'rent', 'wage', 'salary', 'budget', 'bank', 'account'}
 
 def 實體閘門(d, 題=None):
+    if d.get('層') == '詞':
+        l_txt = (d.get('左') or '').lower()
+        r_txt = (d.get('右') or '').lower().strip()
+        l_words = set(re.findall("[a-z']+", l_txt))
+        r_words = re.findall("[a-z']+", r_txt)
+        if len(r_words) == 1 and r_words[0] in _閘門金錢專動 and (not l_words & _閘門金錢詞):
+            return [f'跨域詞:{r_words[0]}']
+        return []
     if d.get('層') != '句型' or not d.get('左句型') or (not d.get('右句型')):
         return []
     槽 = set(d.get('槽位') or [])
     取 = lambda t: [w for w in re.findall("[A-Za-z']+", t) if w not in 槽 and (not (len(w) == 1 and w.isupper()))]
     左 = set((w.lower() for w in 取(d['左句型'])))
-    if 題:
-        左 |= set((w.lower() for w in re.findall("[A-Za-z']+", 題)))
     左幹 = set().union(*[_閘詞幹(w) for w in 左]) if 左 else set()
     左性 = set((_閘門代名詞[w] for w in 左 if w in _閘門代名詞))
     多 = []
@@ -132,6 +140,19 @@ def 實體閘門(d, 題=None):
             continue
         if w not in 多:
             多.append(w)
+    for s in 槽:
+        for m in re.finditer(f"\\b{re.escape(s)}\\s+of\\s+([A-Za-z']+)\\b", d['右句型']):
+            raw_noun = m.group(1)
+            noun = raw_noun.lower()
+            if raw_noun in 槽 or (len(raw_noun) == 1 and raw_noun.isupper()) or noun in _閘門功能詞:
+                continue
+            if re.search(f'\\b{re.escape(s)}\\s+of\\s+{re.escape(noun)}\\b', d['左句型'], re.I):
+                continue
+            if re.search(f'\\b(?:another\\s+{re.escape(s)}|{re.escape(s)}\\s+more|and\\s+{re.escape(s)}\\s+of\\s+{re.escape(noun)})\\b', d['左句型'], re.I):
+                continue
+            tag = f'貼錯槽:{s}_of_{noun}'
+            if tag not in 多:
+                多.append(tag)
     return 多
 
 def _閘門開():
@@ -335,6 +356,15 @@ def _生效():
             out.append(d)
         elif d.get('狀態') == '測試中' and _含測試.get():
             out.append(d)
+    if out and _閘門開():
+        留 = []
+        for d in out:
+            多 = [] if d.get('id') in 試 else 實體閘門(d)
+            if 多:
+                記閘門事件(d, 多, '套用')
+            else:
+                留.append(d)
+        out = 留
     return out
 
 def _生效句型():

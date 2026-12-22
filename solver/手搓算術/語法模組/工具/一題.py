@@ -36,7 +36,7 @@ def 載題檔(p, 題欄=None, 標欄=None, 號欄=None, 組欄=None):
     return out
 
 def _值(x):
-    return Fraction(str(x).strip().split()[0].replace('$', '').replace(',', ''))
+    return Fraction(str(x).strip().split()[0].replace('$', '').replace(',', '').rstrip('%'))
 
 def _判(r, 題) -> str:
     if 題['應拒']:
@@ -176,7 +176,7 @@ def main(argv):
     for q in 題們:
         r = Z.事實表答(q)
         print(f"{r.get('判')} {r.get('答')} ｜{str(r.get('因'))[:160]}｜{r.get('來源')}｜答者 {r.get('答者')}｜{q[:90]}")
-        for s in r.get('逐句拒因') or []:
+        for s in r.get('逐句拒因細' if '--細' in sys.argv else '逐句拒因') or []:
             print('   ', s)
         if 看表 and r.get('表'):
             print(r['表'])

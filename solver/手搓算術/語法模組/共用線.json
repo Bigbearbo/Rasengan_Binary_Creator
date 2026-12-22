@@ -1,0 +1,48 @@
+{
+ "說明": "#506 概念之間共用的線（）。每條線＝一句『每單位多少』＋往回問『需要幾單位』；前面的量是怎麼來的不用管。加說法＝在這裡加一行。",
+ "錢": "(?:\\$(?P<錢甲>\\d+(?:\\.\\d+)?)|(?P<錢乙>\\d+(?:\\.\\d+)?) dollars?)",
+ "計費句": [
+  "^[^\\d$]*{錢} (?:per|for each|for every|for one|an?) (?P<單>square [a-z]+|[a-z]+)(?: (?!.*\\b(?:each|per|every)\\b)[^\\d$?]*)?\\.$",
+  "^(?:Each|Every|One|A|An) (?P<單>(?:[a-z]+ )?[a-z]+) (?:costs?|sells for|is sold for|is priced at) {錢}(?: each)?\\.$",
+  "^(?:The )?(?P<單>[A-Za-z][a-z]+s) (?:cost|sell for|are sold for) {錢} (?:each|apiece)\\.$"
+ ],
+ "計費問": "^(?:How much (?:money )?(?:does|do|did|will|would|is|should|must|can)\\b.*\\b(?:cost|pay|spend|earn|make|charge|paid|charged|owe)\\b|What (?:is|was|will be) the (?:total )?(?:cost|price|charge|fee)\\b)",
+ "計費問不含": "\\b(?:each|per|left|change|more|less|profit|save|saved|discount|tax|tip|average|one|only|if)\\b",
+ "單價句": [
+  "^(?P<主>[A-Z][a-z]+) (?:buys|bought) (?P<數>\\d+) (?P<物>[a-z]+) with (?:all (?:of )?)?(?:his|her) (?:money|share)\\.$"
+ ],
+ "單價問": "^How much (?:does|did|is) (?:each|one|a|an) (?P<物>[a-z]+)\\b.*\\?$",
+ "占比問": "^What (?P<式>percentage|percent|fraction) of (?P<冠>the |his |her |their |all |all the )?(?:total )?(?P<物>(?:[a-z]+ )?[a-z]+) (?P<後>(?:is|are|was|were|does|did|do|remains?|remained)\\b.*?)\\?$",
+ "變化率問": "^(?:What (?:is|was) the percent(?:age)? (?P<向甲>increase|decrease)|By what percent(?:age)? (?:did|does|has|have|is|was)\\b.*\\b(?P<向乙>increased?|decreased?|grow|grown|drop|dropped|fall|fallen|rise|risen))\\b[^?]*\\?$",
+ "變化句": [
+  "\\bfrom \\$?(?P<前>\\d+(?:\\.\\d+)?)(?: [a-z]+)? to \\$?(?P<後>\\d+(?:\\.\\d+)?)\\b",
+  "\\b(?:originally|initially) (?:had|has|cost|costs|was) \\$?(?P<前>\\d+(?:\\.\\d+)?)\\b.*\\bnow (?:has|costs|is) \\$?(?P<後>\\d+(?:\\.\\d+)?)\\b"
+ ],
+ "切成": "\\b(?P<整>[a-z]+) (?:is|was) (?:cut|divided|split|sliced) into (?P<數>\\d+) (?:equal(?:-sized)? |identical )?(?P<份>[a-z]+)\\.",
+ "幾分之幾句": "\\b(?P<部>\\d+) (?:out )?of (?:the |his |her |its |their )?(?P<全>\\d+) (?P<物>[a-z]+)\\b",
+ "幾單位句": [
+  "^(?:Each|Every|One|A|An|1) (?P<物>[a-z]+)(?: of [a-z]+)? (?:covers?|can cover) (?P<底>\\d+(?:\\.\\d+)?) (?P<單>square [a-z]+)\\.$",
+  "^[^\\d]*\\b(?P<頂>\\d+(?:\\.\\d+)?) (?P<物>[a-z]+)(?: of [a-z]+)? (?:for every|for each|per|every) (?:(?P<底>\\d+(?:\\.\\d+)?) )?(?P<單>square [a-z]+|[a-z]+)\\.$"
+ ],
+ "幾單位問": "^How many (?P<物>[a-z]+)\\b(?P<後>.*)\\?$",
+ "限定": "\\b((?:on|in|during|after|before|for|by|at|from|between|until|since|every|per|with|without) [A-Za-z0-9 ]+)\\?$",
+ "不算限定": "^in (?:total|all|dollars|cents)$",
+ "圍": "\\b(?:fenc|border|edg|fram|ribbon around|around|trim)",
+ "重": [
+  "pound",
+  "kilogram",
+  "gram",
+  "ounce",
+  "ton",
+  "kg"
+ ],
+ "長": [
+  "foot",
+  "meter",
+  "yard",
+  "inch",
+  "centimeter",
+  "kilometer",
+  "mile"
+ ]
+}

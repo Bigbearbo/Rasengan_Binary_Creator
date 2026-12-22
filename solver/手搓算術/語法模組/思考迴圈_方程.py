@@ -866,8 +866,10 @@ def _目標差(本, 問):
     數們 = [x for x in _數(本) if x[0] not in 計位 and (not any((x[0] == p for p in 計位)))]
     數們 = [x for x in 數們 if not re.search('\\b(?:those|these|the)\\s+$', 本[max(0, x[0] - 7):x[0]], re.I) or not re.match('\\s*(?:weeks|days|months|hours|minutes)\\b', 本[x[1]:])]
     數們 = [x for x in 數們 if not (str(x[3]).lower() in ('one', 'a', '1') and re.match('\\s+(?:[a-z]+\\s+){0,2}?(?:containing|holding|filled with|with)\\b', 本[x[1]:], re.I))]
-    if not 數們:
-        return _拒('計畫對實際', '目標後沒有任何實際的數')
+    if re.search('\\bthan\\b[^?]*\\bplan\\w*[^?]*\\b(?:did|does|do)\\s+[^?]*\\b(?!have\\b|own\\b|hold\\b)[a-z]+\\s*\\?*\\s*$', 問, re.I):
+        數們 = [x for x in 數們 if not re.search('(?:^|[.;!?]\\s*)(?:[A-Z][a-z]+|He|She|They|(?:The|His|Her) [a-z]+)\\s+(?:already\\s+)?(?:had|has|have|owned|owns)\\s+(?:only\\s+)?\\$?$', 本[:x[0]])]
+        if not 數們:
+            return None
     差 = None
     for x in 數們:
         後x = re.split('[.;—!?]', 本[x[1]:])[0]

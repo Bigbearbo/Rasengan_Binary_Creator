@@ -55,6 +55,160 @@
    "例": "For each of the 4 tables, there are 5 chairs.",
    "式": "^For (?:each|every one) of (?:the )?(\\d+) ([a-z]+s), there (are|is|were|was) (\\d[^,.?]*)\\.$",
    "換": "There are {1} {2}. For each {單2}, there {3} {4}."
+  },
+  {
+   "狀態": "說法=問剩多長",
+   "例": "How long is the remaining rope?",
+   "中": true,
+   "式": "\\bhow long is the remaining [a-z]+\\?$",
+   "題式": "\\d (?P<位>meters|feet|inches|yards|centimeters|kilometers|miles)\\b",
+   "換": "how many {位} are left?"
+  },
+  {
+   "狀態": "說法=這條是誰的",
+   "例": "A ribbon is 5/6 meter long. Lucy uses 1/3 meter of it.",
+   "式": "^(?:A|The) (?:piece of )?(ribbon|rope|string|wire|wood|fabric|cloth|tape) is (\\S*\\d) (meter|foot|yard|inch|centimeter|feet)s? long\\.$",
+   "題式": "(?P<誰>[A-Z][a-z]+) (?:uses|used|cuts off|cut off) \\S*\\d (?:meter|foot|yard|inch|centimeter)s? of (?:it|the (?:ribbon|rope|string|wire|wood|fabric|cloth|tape))\\. How much (?:ribbon|rope|string|wire|wood|fabric|cloth|tape) (?:is|was) left",
+   "換": "{誰} has {2} {3} of {1}."
+  },
+  {
+   "狀態": "說法=用掉一段",
+   "例": "Lucy uses 1/3 meter of it.",
+   "式": "^([A-Z][a-z]+) (?:uses|used|cuts off|cut off) (\\S*\\d) (meter|foot|yard|inch|centimeter)s? of (?:it|the (?:ribbon|rope|string|wire|wood|fabric|cloth|tape))\\.$",
+   "題式": "(?m)^(?:A|The) (?:piece of )?(?:ribbon|rope|string|wire|wood|fabric|cloth|tape) is \\S*\\d (?:meter|foot|yard|inch|centimeter|feet)s? long\\.",
+   "換": "{1} uses {2} {3}."
+  },
+  {
+   "狀態": "說法=問剩多長",
+   "例": "How much ribbon is left?",
+   "式": "^How much (?:ribbon|rope|string|wire|wood|fabric|cloth|tape) (?:is|was) left\\?$",
+   "題式": "(?P<誰>[A-Z][a-z]+) (?:uses|used|cuts off|cut off) \\S*\\d (?P<位>meter|foot|yard|inch|centimeter)s? of (?:it|the (?:ribbon|rope|string|wire|wood|fabric|cloth|tape))\\.",
+   "換": "How many {複位} does {誰} have left?"
+  },
+  {
+   "狀態": "說法=圓周率",
+   "例": "Using 22/7 for pi, what is its area?",
+   "式": "^Using (\\S+) for (?:pi|π), (what [^?]*)\\?$",
+   "換": "Use {1} for pi. {大2}?"
+  },
+  {
+   "狀態": "說法=數謎加到",
+   "例": "When 5 is added to twice a number, the result is 31.",
+   "式": "^(?:When|If) (\\d+) is added to (twice|[a-z]+ times) a number, the result is (\\d+)\\.$",
+   "換": "{大2} a number plus {1} equals {3}."
+  },
+  {
+   "狀態": "說法=數謎減去",
+   "例": "When 5 is subtracted from twice a number, the result is 31.",
+   "式": "^(?:When|If) (\\d+) is subtracted from (twice|[a-z]+ times) a number, the result is (\\d+)\\.$",
+   "換": "{大2} a number minus {1} equals {3}."
+  },
+  {
+   "狀態": "說法=問速度",
+   "例": "What is its speed?",
+   "式": "^What (?:is|was) (?:its|his|her|the [a-z]+'s) speed\\?$",
+   "題式": "^(?:A|An|The) (?P<誰>[a-z]+) [a-z]+ \\S*\\d (?P<距>kilometers|miles|meters|feet) in \\S*\\d (?P<時>hour|minute|second)s?\\b",
+   "換": "What is the speed of the {誰} in {距} per {時}?"
+  },
+  {
+   "狀態": "說法=每批",
+   "例": "A recipe requires 3/4 cup of milk.",
+   "式": "^(?:A|The) recipe (?:requires|uses|needs|calls for) (\\S*\\d [a-z]+ of [a-z]+)\\.$",
+   "問含": "\\bbatch",
+   "換": "Each batch requires {1}."
+  },
+  {
+   "狀態": "說法=問幾批要多少",
+   "例": "How much milk is needed to make 3 batches?",
+   "式": "^How much ([a-z]+) (?:is|are) needed (?:to make|for) (\\S+) batches\\?$",
+   "題式": "\\d (?P<位>cup|liter|gram|pound|ounce|teaspoon|tablespoon)s? of ",
+   "換": "How many {複位} of {1} are needed for {2} batches?"
+  },
+  {
+   "狀態": "說法=問每個多重",
+   "例": "What is the mass of each bag?",
+   "式": "^What is the (?:mass|weight) of (?:each|one) ([a-z]+)\\?$",
+   "題式": "\\d (?P<位>kilograms|grams|pounds|ounces)\\b",
+   "換": "How many {位} does each {1} weigh?"
+  },
+  {
+   "狀態": "說法=折扣後價",
+   "例": "A shirt is sold for $84 after a 30% discount.",
+   "式": "^((?:A|An|The) [a-z]+) (?:is|was) sold for (\\S*\\d(?: dollars)?) after a (\\d+%) discount\\.$",
+   "換": "{1} costs {2} after a {3} discount."
+  },
+  {
+   "狀態": "說法=問原價",
+   "例": "What was its original price?",
+   "式": "^What (?:is|was) (?:its|the [a-z]+'s) original price\\?$",
+   "題式": "\\bafter a \\d+% discount",
+   "換": "What was the original price?"
+  },
+  {
+   "狀態": "說法=溫度單位",
+   "例": "4°C",
+   "中": true,
+   "式": "\\s?(?:°|º)\\s?C\\b",
+   "換": " degrees Celsius"
+  },
+  {
+   "狀態": "說法=降",
+   "例": "It drops by 9 degrees.",
+   "式": "^(It|The temperature) (?:then )?(?:drops|dropped|falls|fell|goes down|went down) by ([^,.?]*\\d[^,.?]*)\\.$",
+   "題式": "(?i)\\btemperature\\b",
+   "換": "{1} decreases by {2}."
+  },
+  {
+   "狀態": "說法=升",
+   "例": "It rises by 9 degrees.",
+   "式": "^(It|The temperature) (?:then )?(?:rises|rose|climbs|climbed|goes up|went up) by ([^,.?]*\\d[^,.?]*)\\.$",
+   "題式": "(?i)\\btemperature\\b",
+   "換": "{1} increases by {2}."
+  },
+  {
+   "狀態": "說法=打折",
+   "例": "marked down by 20%",
+   "中": true,
+   "式": "\\bmarked down by (?=\\d)",
+   "換": "discounted by "
+  },
+  {
+   "狀態": "說法=問結束時刻",
+   "例": "At what time will it finish?",
+   "式": "^(?:At what time|What time|When) (?:does|did|will) (it|the [a-z]+) (?:finish|end|be over)\\?$",
+   "換": "What time does {1} end?"
+  },
+  {
+   "狀態": "說法=年齡和",
+   "例": "Their combined age is 56 years.",
+   "式": "^(?:Their combined age|The total of their ages|Together their ages) (?:is|are|total) (\\d+)(?: years)?\\.$",
+   "換": "The sum of their ages is {1}."
+  },
+  {
+   "狀態": "說法=路程移到問句",
+   "例": "A truck travels 324 kilometers at a speed of 72 kilometers per hour.",
+   "式": "^((?:A|An|The) [a-z]+|[A-Z][a-z]+) (travels|drives|runs|walks|rides|cycles|flies) \\S*\\d (?:kilometers|miles|meters) at (?:a (?:constant |steady |uniform )?speed of |a constant )?(\\S*\\d (?:kilometers|miles|meters) per (?:hour|minute|second))\\.$",
+   "問含": "^How long (?:does|will|did) (?:the (?:journey|trip|ride|drive)|it) take\\?$",
+   "換": "{1} {2} at {3}."
+  },
+  {
+   "狀態": "說法=問要幾小時",
+   "例": "How long does the journey take?",
+   "式": "^How long (?:does|will|did) (?:the (?:journey|trip|ride|drive)|it) take\\?$",
+   "題式": "(?m)^(?:(?:A|An|The) [a-z]+|[A-Z][a-z]+) (?:travels|drives|runs|walks|rides|cycles|flies) (?P<程>\\S*\\d (?:kilometers|miles|meters)) at (?:a (?:constant |steady |uniform )?speed of |a constant )?\\S*\\d (?:kilometers|miles|meters) per (?P<時>hour|minute|second)\\.",
+   "換": "How many {時}s does it take to travel {程}?"
+  },
+  {
+   "狀態": "說法=問剩下",
+   "例": "How many cookies are left after filling as many bags as possible?",
+   "式": "^How many ([a-z]+) (?:are|will be) left (?:over )?after (?:filling|packing|making) as many (?:full )?[a-z]+ as possible\\?$",
+   "換": "How many {1} are left over?"
+  },
+  {
+   "狀態": "說法=假設開頭",
+   "例": "Suppose a tank contains 48 liters of water.",
+   "式": "^(?:Suppose|Assume|Imagine) (?:that )?((?:a|an|the|there|each|every|[A-Z][a-z]+) .+)\\.$",
+   "換": "{大1}."
   }
  ]
 }

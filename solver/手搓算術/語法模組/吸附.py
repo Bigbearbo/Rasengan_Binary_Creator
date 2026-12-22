@@ -1256,6 +1256,29 @@ def _倒推起始(q):
         return None
     return (T, f'倒推起始：{名} 起始＝T，照帳讀到期末＝{斜}×T＋{r1 - 斜 * T1}；期末 {目標} → T＝{T}（代回驗算期末＝{目標}）')
 
+def _原量換剩量(文):
+    原 = '\\b(?:original|initial|starting)\\b'
+    if not re.search(原, 文, re.I):
+        return (文, {})
+    出, 剩, 原分 = ([], Fraction(1), {})
+    for s in re.split('(?<=[.!?])\\s+', 文.strip()):
+        們 = list(re.finditer('(?i)(?:\\b(?P<a>\\d+)/(?P<b>\\d+)|\\b(?P<p>\\d+(?:\\.\\d+)?)(?: percent\\b|%)) of (?P<誰>his|her|their|its|the) (?P<原>(?:original|initial|starting) )?', s))
+        if len(們) != 1 or len(re.findall('\\d+(?:[./]\\d+)?', s)) != 1:
+            return None
+        m = 們[0]
+        f = Fraction(int(m['a']), int(m['b'])) if m['a'] else Fraction(m['p']) / 100
+        if m['原']:
+            g, f = (f, f / 剩)
+            原分[f] = g
+            s = s[:m.start()] + f"{f.numerator}/{f.denominator} of {m['誰']} " + s[m.end():]
+        elif re.search(原, s, re.I):
+            return None
+        if not 0 < f < 1:
+            return None
+        剩 *= 1 - f
+        出.append(s)
+    return (' '.join(出), 原分)
+
 def _倒推起始讀(q):
     if not _開關('吸附_倒推起始') or _借帳中[0]:
         return None
@@ -1280,12 +1303,16 @@ def _倒推起始讀(q):
     前文 = ' '.join((s for s in 句[:-2] if not re.match('^(?:' + 名 + '|He|She) (?:had|has|started with|starts with|began with) (?:some|an unknown amount of|a certain amount of|a certain number of|some number of) [a-z ]+\\.$', s)))
     if re.search('\\b(?:' + 名 + '|He|She) (?:has|had|have|starts? with|started with|began with) ' + ('\\$?\\d' if 錢 else '\\d+ ' + re.escape(物詞)), 前文):
         return None
+    換 = _原量換剩量(前文)
+    if 換 is None:
+        return None
+    前文, 原分 = 換
     問句 = f'How much money does {名} have?' if 錢 else f'How many {物詞} does {名} have?'
     if _開關('吸附_倒推正規'):
         前文 = re.sub('(\\d+(?:\\.\\d+)?)\\s*%', '\\1 percent', 前文)
         前文 = re.sub('(?i)\\b(spent|spends|used|uses|gave|gives|lost|loses|sold|sells|ate|eats)\\b([^.]*?)\\b(and then|then|and) (\\$?\\d+(?:\\.\\d+)? [a-z]+ (?:on|for|to)\\b)', lambda m: f'{m.group(1)}{m.group(2)}{m.group(3)} {m.group(1)} {m.group(4)}', 前文)
         前文 = re.sub('(?i)\\b(lost|spent|used|gave|sold|ate)\\b([^.]*?) and then (found|got|received|earned|won|bought|collected) ', lambda m: f'{m.group(1)}{m.group(2)}. {名} then {m.group(3)} ', 前文)
-    return {'名': 名, '物詞': 物詞, '前文': 前文, '問句': 問句, '目標': 目標}
+    return {'名': 名, '物詞': 物詞, '前文': 前文, '問句': 問句, '目標': 目標, '原分': 原分}
 
 def 倒推起始讀題(q):
     q = _前處理(q)
@@ -1307,7 +1334,7 @@ def 倒推起始讀題(q):
         if not isinstance(r, dict) or not r.get('交錄'):
             return {'答': 答[0], '記': None, '步': [答[1]], '工具': ['倒推起始']}
         錄們.append((T, r['交錄']))
-    return {'答': 答[0], '記': {'錄們': 錄們, '目標': 讀['目標']}, '步': [答[1]], '工具': ['倒推起始']}
+    return {'答': 答[0], '記': {'錄們': 錄們, '目標': 讀['目標'], '原分': 讀.get('原分') or {}}, '步': [答[1]], '工具': ['倒推起始']}
 
 def _交_倒推起始(簿, 記, 答):
 
@@ -1346,6 +1373,12 @@ def _交_倒推起始(簿, 記, 答):
             elif 前1 and 前2 and (d1 / 前1 == d2 / 前2):
                 r = d1 / 前1
                 甲乙 = ('外', 實(h)) if r > 0 else (實(h), '外')
+                if r < 0 and -r in (記.get('原分') or {}):
+                    y = f'原份{len(簿.量名)}'
+                    簿.量名[y] = None
+                    簿.事實.append(('比較', ID(), 0, y, f'{實(h)}.{簿.物號(k)}@t0', 簿.物號(k), '倍', 記['原分'][-r]))
+                    簿.事實.append(('移轉', ID(), t, 甲乙[0], 甲乙[1], 簿.物號(k), y))
+                    continue
                 簿.事實.append(('取分', ID(), t, 甲乙[0], 甲乙[1], 簿.物號(k), abs(r)))
             else:
                 return False
@@ -3028,6 +3061,8 @@ def _平分變化(q, 只讀=False):
     if not _開關('吸附_平分變化') or _借帳中[0]:
         return None
     q = _數詞轉(q)
+    if 只讀 and re.search('\\d\\.\\d', q):
+        return None
     q = re.sub('\\b(Room|Table|Bus|Gate|Aisle|Grade|Section|Lab|Floor|Building|Car|Cabin|Station|Platform|Route|Lane|Hall|Unit|Apartment|Level|Court|Field|Pier|Dock|Booth|Ward|Block|Zone|Area|Camp)[ _](\\d+)\\b', '\\1_N\\2', q)
     句 = _分句(q)
     if len(句) < 2:
