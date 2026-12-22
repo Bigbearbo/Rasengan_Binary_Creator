@@ -1964,6 +1964,9 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
         if 候:
             f = 候[1]
         if (主, 物) not in 讀.見:
+            前文 = ' '.join((getattr(讀, '句們', None) or [])[:句])
+            if 物 == 'time' and re.search('(?i)\\b(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)\\b', 前文):
+                return '【漏讀】the time 指前面說的那段時間，還接不回去'
             讀.見.add((主, 物))
             名 = 讀.簿.新量名('x')
             讀.簿.量名[名] = None

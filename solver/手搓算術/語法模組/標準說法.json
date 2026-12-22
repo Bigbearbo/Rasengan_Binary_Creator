@@ -209,6 +209,404 @@
    "例": "Suppose a tank contains 48 liters of water.",
    "式": "^(?:Suppose|Assume|Imagine) (?:that )?((?:a|an|the|there|each|every|[A-Z][a-z]+) .+)\\.$",
    "換": "{大1}."
+  },
+  {
+   "狀態": "說法=單價unit_price_of",
+   "例": "The unit price of a pen is 4 dollars.",
+   "式": "^The unit price of (?:a|an|each) ([a-z]+) is (\\S*\\d+ (?:dollars|cents))\\.$",
+   "換": "Each {1} costs {2}."
+  },
+  {
+   "狀態": "說法=前置單價At_N_dollars_a",
+   "例": "At 4 dollars a pen, Tom buys 6 pens.",
+   "式": "^At (\\S*\\d+ (?:dollars|cents)) (?:a|per) ([a-z]+), ([A-Z][a-z]+) (?:buys|bought) (\\d+) ([a-z]+s)\\.$",
+   "換": "Each {2} costs {1}. {3} buys {4} {5}."
+  },
+  {
+   "狀態": "說法=標價price_tag_of",
+   "例": "A pen has a price tag of 4 dollars.",
+   "式": "^(?:A|An|Each) ([a-z]+) (?:has|carries) a price tag of (\\S*\\d+ (?:dollars|cents))\\.$",
+   "換": "Each {1} costs {2}."
+  },
+  {
+   "狀態": "說法=零售價retails_for",
+   "例": "A mug retails for 9 dollars.",
+   "式": "^(?:A|An|Each) ([a-z]+) (?:retails|retailed) for (\\S*\\d+ (?:dollars|cents))\\.$",
+   "換": "Each {1} costs {2}."
+  },
+  {
+   "狀態": "說法=單價price_per_is",
+   "例": "The price per pen is 4 dollars.",
+   "式": "^The (?:price|cost) per ([a-z]+) is (\\S*\\d+ (?:dollars|cents))\\.$",
+   "換": "Each {1} costs {2}."
+  },
+  {
+   "狀態": "說法=貼紙定價sticker_price",
+   "例": "The sticker price of a pen is 4 dollars.",
+   "式": "^The sticker price of (?:a|an|each) ([a-z]+) is (\\S*\\d+ (?:dollars|cents))\\.$",
+   "換": "Each {1} costs {2}."
+  },
+  {
+   "狀態": "說法=貨架標價shelf_tag_reads",
+   "例": "The shelf tag for a pen reads 4 dollars.",
+   "式": "^The shelf tag for (?:a|an|each) ([a-z]+) reads (\\S*\\d+ (?:dollars|cents))\\.$",
+   "換": "Each {1} costs {2}."
+  },
+  {
+   "狀態": "說法=問總計grand_total",
+   "例": "What is the grand total for Tom's purchase?",
+   "式": "^What (?:is|was) the grand total for ([A-Z][a-z]+)'s purchase\\?$",
+   "換": "How much does {1} spend?"
+  },
+  {
+   "狀態": "說法=前置容器In_each_of",
+   "例": "In each of the 5 boxes, there are 8 apples.",
+   "式": "^In each of (?:the )?(\\d+) ([a-z]+s), there (?:are|were) (\\d+) ([a-z]+s)\\.$",
+   "換": "There are {1} {2}. Each {單2} has {3} {4}."
+  },
+  {
+   "狀態": "說法=每排幾個合句",
+   "例": "Chairs are arranged in 7 rows of 6 chairs.",
+   "式": "^[A-Z][a-z]+s (?:are|were) arranged in (\\d+) ([a-z]+s) of (\\d+) ([a-z]+s)\\.$",
+   "換": "There are {1} {2}. Each {單2} has {3} {4}."
+  },
+  {
+   "狀態": "說法=分組每組幾個",
+   "例": "Students are placed in 4 groups of 7 students.",
+   "式": "^[A-Z][a-z]+s (?:are|were) (?:placed|grouped|organized) in (\\d+) ([a-z]+s) of (\\d+) ([a-z]+s)\\.$",
+   "換": "There are {1} {2}. Each {單2} has {3} {4}."
+  },
+  {
+   "狀態": "說法=跨容器裝配stocked_at_across",
+   "例": "Boxes are stocked at 8 apples each across 5 boxes.",
+   "式": "^[A-Z][a-z]+s (?:are|were) stocked at (\\d+) ([a-z]+s) each across (\\d+) ([a-z]+s)\\.$",
+   "換": "There are {3} {4}. Each {單4} has {1} {2}."
+  },
+  {
+   "狀態": "說法=從總數分裝makes_bags_of",
+   "例": "Tom makes bags of 5 cookies from his 23 cookies.",
+   "式": "^([A-Z][a-z]+) (?:makes|forms) ([a-z]+s) of (\\d+) ([a-z]+s) from (?:his|her) (\\d+) [a-z]+s\\.$",
+   "換": "{1} has {5} {4}. {1} puts {3} {4} in each {單2}."
+  },
+  {
+   "狀態": "說法=數量超過",
+   "例": "Amy's apples exceed Tom's apples by 5.",
+   "式": "^([A-Z][a-z]+)'s ([a-z]+s) (?:exceed|exceeded) ([A-Z][a-z]+)'s [a-z]+s by (\\d+)\\.$",
+   "換": "{1} has {4} more {2} than {3}."
+  },
+  {
+   "狀態": "說法=比較多出extra",
+   "例": "Amy has 6 extra marbles compared to Tom.",
+   "式": "^([A-Z][a-z]+) (?:has|had) (\\d+) extra ([a-z]+s) compared (?:to|with) ([A-Z][a-z]+)\\.$",
+   "換": "{1} has {2} more {3} than {4}."
+  },
+  {
+   "狀態": "說法=比較少compared_with",
+   "例": "Ben has 4 fewer cards compared with Sam.",
+   "式": "^([A-Z][a-z]+) (?:has|had) (\\d+) fewer ([a-z]+s) compared (?:to|with) ([A-Z][a-z]+)\\.$",
+   "換": "{1} has {2} fewer {3} than {4}."
+  },
+  {
+   "狀態": "說法=數量高出higher_than",
+   "例": "Amy's count of apples is 5 higher than Tom's.",
+   "式": "^([A-Z][a-z]+)'s count of ([a-z]+s) is (\\d+) higher than ([A-Z][a-z]+)'s\\.$",
+   "換": "{1} has {3} more {2} than {4}."
+  },
+  {
+   "狀態": "說法=領先leads_by",
+   "例": "Amy leads Tom by 5 apples.",
+   "式": "^([A-Z][a-z]+) (?:leads|led) ([A-Z][a-z]+) by (\\d+) ([a-z]+s)\\.$",
+   "換": "{1} has {3} more {4} than {2}."
+  },
+  {
+   "狀態": "說法=問兩者差多少",
+   "例": "What is the difference between Amy's apples and Tom's apples?",
+   "式": "^What (?:is|was) the difference between ([A-Z][a-z]+)'s ([a-z]+s) and ([A-Z][a-z]+)'s [a-z]+s\\?$",
+   "換": "How many more {2} does {1} have than {3}?"
+  },
+  {
+   "狀態": "說法=落後trails_by",
+   "例": "Ben trails Sam by 4 cards.",
+   "式": "^([A-Z][a-z]+) (?:trails|trailed) ([A-Z][a-z]+) by (\\d+) ([a-z]+s)\\.$",
+   "換": "{1} has {3} fewer {4} than {2}."
+  },
+  {
+   "狀態": "說法=問超過幾個",
+   "例": "By how many apples does Amy exceed Tom?",
+   "式": "^By how many ([a-z]+s) (?:does|did) ([A-Z][a-z]+) (?:exceed|outnumber) ([A-Z][a-z]+)\\?$",
+   "換": "How many more {1} does {2} have than {3}?"
+  },
+  {
+   "狀態": "說法=年紀is_aged",
+   "例": "Tom is aged 12.",
+   "式": "^([A-Z][a-z]+) (?:is|was) aged (\\d+)\\.$",
+   "換": "{1} is {2} years old."
+  },
+  {
+   "狀態": "說法=年紀at_the_age_of",
+   "例": "Amy is at the age of 9.",
+   "式": "^([A-Z][a-z]+) (?:is|was) at the age of (\\d+)\\.$",
+   "換": "{1} is {2} years old."
+  },
+  {
+   "狀態": "說法=年長senior_to",
+   "例": "Ben is 5 years senior to Mia.",
+   "式": "^([A-Z][a-z]+) is (\\d+) years senior to ([A-Z][a-z]+)\\.$",
+   "換": "{1} is {2} years older than {3}."
+  },
+  {
+   "狀態": "說法=年幼junior_to",
+   "例": "Mia is 3 years junior to Ben.",
+   "式": "^([A-Z][a-z]+) is (\\d+) years junior to ([A-Z][a-z]+)\\.$",
+   "換": "{1} is {2} years younger than {3}."
+  },
+  {
+   "狀態": "說法=早出生幾年",
+   "例": "Amy was born 6 years before Tom.",
+   "式": "^([A-Z][a-z]+) was born (\\d+) years before ([A-Z][a-z]+)\\.$",
+   "換": "{1} is {2} years older than {3}."
+  },
+  {
+   "狀態": "說法=晚出生幾年",
+   "例": "Leo was born 4 years after Nina.",
+   "式": "^([A-Z][a-z]+) was born (\\d+) years after ([A-Z][a-z]+)\\.$",
+   "換": "{1} is {2} years younger than {3}."
+  },
+  {
+   "狀態": "說法=問幾年後幾歲",
+   "例": "What will Tom's age be in 5 years?",
+   "式": "^What will ([A-Z][a-z]+)'s age be in (\\d+) years\\?$",
+   "換": "How old will {1} be in {2} years?"
+  },
+  {
+   "狀態": "說法=年齡超過exceeds_age",
+   "例": "Amy's age exceeds Tom's age by 4 years.",
+   "式": "^([A-Z][a-z]+)'s age (?:exceeds|exceeded) ([A-Z][a-z]+)'s age by (\\d+) years\\.$",
+   "換": "{1} is {3} years older than {2}."
+  },
+  {
+   "狀態": "說法=問涵蓋路程how_much_ground",
+   "例": "How much ground does the car cover?",
+   "式": "^How much ground (?:does|did|will) (it|the [a-z]+) cover\\?$",
+   "題式": "\\d+ (?P<位>kilometers|miles|meters) per ",
+   "換": "How many {位} does {1} travel?"
+  },
+  {
+   "狀態": "說法=問行駛總里程travel_distance",
+   "例": "What is the car's travel distance?",
+   "式": "^What (?:is|was) (the [a-z]+)'s travel distance\\?$",
+   "題式": "\\d+ (?P<位>kilometers|miles|meters) per ",
+   "換": "How many {位} does {1} travel?"
+  },
+  {
+   "狀態": "說法=問移動速率rate_of_travel",
+   "例": "What is the rate of travel of the bus?",
+   "式": "^What (?:is|was) the rate of travel of (the [a-z]+)\\?$",
+   "題式": "\\d+ (?P<距>kilometers|miles|meters) in \\d+ (?P<時>hour|minute|second)s?",
+   "換": "What is the speed of {1} in {距} per {時}?"
+  },
+  {
+   "狀態": "說法=祈使求速率Compute_speed",
+   "例": "Compute the bus's travel rate.",
+   "式": "^(?:Compute|Find|Calculate) (the [a-z]+)'s travel rate\\.$",
+   "題式": "\\d+ (?P<距>kilometers|miles|meters) in \\d+ (?P<時>hour|minute|second)s?",
+   "換": "What is the speed of {1} in {距} per {時}?"
+  },
+  {
+   "狀態": "說法=問移動速率At_what_rate",
+   "例": "At what rate is the bus moving?",
+   "式": "^At what (?:rate|pace) (?:is|was) (the [a-z]+) (?:moving|traveling|going)\\?$",
+   "題式": "\\d+ (?P<距>kilometers|miles|meters) in \\d+ (?P<時>hour|minute|second)s?",
+   "換": "What is the speed of {1} in {距} per {時}?"
+  },
+  {
+   "狀態": "說法=問平均速度velocity",
+   "例": "What is the average velocity of the train?",
+   "式": "^What (?:is|was) the (?:average )?velocity of (the [a-z]+)\\?$",
+   "題式": "\\d+ (?P<距>kilometers|miles|meters) in \\d+ (?P<時>hour|minute|second)s?",
+   "換": "What is the speed of {1} in {距} per {時}?"
+  },
+  {
+   "狀態": "說法=大幅降價slashed_by",
+   "例": "The price is slashed by 15%.",
+   "式": "^(It|The price) (?:is|was) slashed by (\\d+%)\\.$",
+   "換": "It is discounted by {2}."
+  },
+  {
+   "狀態": "說法=價格折減",
+   "例": "It has a 10% price reduction.",
+   "式": "^(It|The [a-z]+) (?:has|had|gets|got) a (\\d+%) (?:price reduction|price cut)\\.$",
+   "換": "It is discounted by {2}."
+  },
+  {
+   "狀態": "說法=問折後數額post_discount_figure",
+   "例": "What is the post-discount figure for the shirt?",
+   "式": "^What (?:is|was) the post-discount (?:figure|tag) for (?:it|the [a-z]+)\\?$",
+   "題式": "discounted by \\d+%",
+   "換": "What is the final price?"
+  },
+  {
+   "狀態": "說法=問折前標價pre_discount_price",
+   "例": "What was the pre-discount price of the shirt?",
+   "式": "^What (?:is|was) the pre-discount price(?: of (?:it|the [a-z]+))?\\?$",
+   "題式": "after a \\d+% discount",
+   "換": "What was the original price?"
+  },
+  {
+   "狀態": "說法=前置總數Of_his_N",
+   "例": "Of his 24 apples, Tom eats 1/4.",
+   "式": "^Of (his|her) (\\d+) ([a-z]+s), ([A-Z][a-z]+) (eats|uses|sells) (\\d+/\\d+)\\.$",
+   "換": "{4} has {2} {3}. {4} {5} {6} of {1} {3}."
+  },
+  {
+   "狀態": "說法=前置來源From_his_N",
+   "例": "From his 24 apples, Tom uses 1/4 of them.",
+   "式": "^From (his|her) (\\d+) ([a-z]+s), ([A-Z][a-z]+) (eats|uses|sells) (\\d+/\\d+) of them\\.$",
+   "換": "{4} has {2} {3}. {4} {5} {6} of {1} {3}."
+  },
+  {
+   "狀態": "說法=前置Out_of_N",
+   "例": "Out of his 24 apples, Tom eats a fraction of 1/4.",
+   "式": "^Out of (his|her) (\\d+) ([a-z]+s), ([A-Z][a-z]+) (eats|uses|sells) a fraction of (\\d+/\\d+)\\.$",
+   "換": "{4} has {2} {3}. {4} {5} {6} of {1} {3}."
+  },
+  {
+   "狀態": "說法=名詞化攝取量intake_is",
+   "例": "Tom's intake is 1/4 of his apples.",
+   "式": "^([A-Z][a-z]+)'s intake is (\\d+/\\d+) of (his|her) ([a-z]+s)\\.$",
+   "換": "{1} eats {2} of {3} {4}."
+  },
+  {
+   "狀態": "說法=名詞化份額eaten_portion",
+   "例": "Tom's eaten portion is 1/4 of his apples.",
+   "式": "^([A-Z][a-z]+)'s eaten portion is (\\d+/\\d+) of (his|her) ([a-z]+s)\\.$",
+   "換": "{1} eats {2} of {3} {4}."
+  },
+  {
+   "狀態": "說法=被動份額A_portion_of",
+   "例": "A portion of 1/4 of Tom's apples is eaten.",
+   "式": "^A portion of (\\d+/\\d+) of ([A-Z][a-z]+)'s ([a-z]+s) (?:is|are) eaten\\.$",
+   "換": "{2} eats {1} of his {3}."
+  },
+  {
+   "狀態": "說法=精確分數Exactly_frac_out_of",
+   "例": "Exactly 1/4 out of Tom's apples are eaten.",
+   "式": "^Exactly (\\d+/\\d+) out of ([A-Z][a-z]+)'s ([a-z]+s) (?:are|were) eaten\\.$",
+   "換": "{2} eats {1} of his {3}."
+  },
+  {
+   "狀態": "說法=問被吃掉的數量count_of_eaten",
+   "例": "What is the count of apples eaten by Tom?",
+   "式": "^What (?:is|was) the count of ([a-z]+s) eaten by ([A-Z][a-z]+)\\?$",
+   "換": "How many {1} does {2} eat?"
+  },
+  {
+   "狀態": "說法=問最終吃掉end_up_eaten",
+   "例": "How many of the apples end up eaten by Tom?",
+   "式": "^How many of the ([a-z]+s) end up eaten by ([A-Z][a-z]+)\\?$",
+   "換": "How many {1} does {2} eat?"
+  },
+  {
+   "狀態": "說法=長方形鄰邊adjacent_sides",
+   "例": "A rectangle has adjacent sides of 8 meters and 5 meters.",
+   "式": "^(?:A|The) rectangle has adjacent sides of (\\S*\\d+ (?:meters|centimeters|inches|feet|yards)) and (\\S*\\d+ (?:meters|centimeters|inches|feet|yards))\\.$",
+   "換": "A rectangle has a length of {1} and a width of {2}."
+  },
+  {
+   "狀態": "說法=長方形兩邊two_sides",
+   "例": "The two sides of a rectangle are 8 meters and 5 meters.",
+   "式": "^The two sides of (?:a|the) rectangle are (\\S*\\d+ (?:meters|centimeters|inches|feet|yards)) and (\\S*\\d+ (?:meters|centimeters|inches|feet|yards))\\.$",
+   "換": "A rectangle has a length of {1} and a width of {2}."
+  },
+  {
+   "狀態": "說法=正方形每邊edge長度",
+   "例": "A square is 6 meters on every edge.",
+   "式": "^(?:A|The) square is (\\S*\\d+ (?:meters|centimeters|inches|feet|yards)) on (?:every|each) edge\\.$",
+   "換": "A square has a side length of {1}."
+  },
+  {
+   "狀態": "說法=問邊界總長",
+   "例": "What is the total boundary length of the rectangle?",
+   "式": "^What is the (?:total )?boundary length of the (rectangle|square)\\?$",
+   "換": "What is the perimeter of the {1}?"
+  },
+  {
+   "狀態": "說法=問四邊總和sum_of_sides",
+   "例": "What is the sum of all four sides of the square?",
+   "式": "^What is the sum of (?:all four|the four) sides of the (rectangle|square)\\?$",
+   "換": "What is the perimeter of the {1}?"
+  },
+  {
+   "狀態": "說法=問內部空間大小size_of_region",
+   "例": "What is the size of the region inside the rectangle?",
+   "式": "^What is the size of the region inside the (rectangle|square)\\?$",
+   "換": "What is the area of the {1}?"
+  },
+  {
+   "狀態": "說法=問四邊總長total_length_of_four_sides",
+   "例": "What is the total length of all four sides of the rectangle?",
+   "式": "^What is the total length of all four sides of the (rectangle|square)\\?$",
+   "換": "What is the perimeter of the {1}?"
+  },
+  {
+   "狀態": "說法=開始時間starting_time_of",
+   "例": "The starting time of the movie is 2:15 PM.",
+   "式": "^The starting time of (?:the|a) ([a-z]+) is (\\d{1,2}:\\d{2} (?:AM|PM))\\.$",
+   "換": "A {1} starts at {2}."
+  },
+  {
+   "狀態": "說法=開始commences_at",
+   "例": "A meeting commences at 10:15 AM.",
+   "式": "^((?:A|An|The) [a-z]+) (?:commences|commenced) at (\\d{1,2}:\\d{2} (?:AM|PM))\\.$",
+   "換": "{1} starts at {2}."
+  },
+  {
+   "狀態": "說法=開打kicks_off_at",
+   "例": "A game kicks off at 4:00 PM.",
+   "式": "^((?:A|An|The) [a-z]+) (?:kicks|kicked) off at (\\d{1,2}:\\d{2} (?:AM|PM))\\.$",
+   "換": "{1} starts at {2}."
+  },
+  {
+   "狀態": "說法=片長runtime_of",
+   "例": "The movie has a runtime of 1 hour and 30 minutes.",
+   "式": "^(It|The [a-z]+) (?:has|had) a (?:runtime|running time) of (\\d+ hours? and \\d+ minutes?|\\d+ hours?|\\d+ minutes?)\\.$",
+   "換": "It lasts {2}."
+  },
+  {
+   "狀態": "說法=時長has_a_duration_of",
+   "例": "It has a duration of 1 hour and 45 minutes.",
+   "式": "^(It|The [a-z]+) (?:has|had) a duration of (\\d+ hours? and \\d+ minutes?|\\d+ hours?|\\d+ minutes?)\\.$",
+   "換": "It lasts {2}."
+  },
+  {
+   "狀態": "說法=問結束鐘面時刻clock_time",
+   "例": "At what clock time is the movie over?",
+   "式": "^At what clock time (?:is|was|will) (?:it|the [a-z]+) (?:over|finished|done)\\?$",
+   "換": "What time does it end?"
+  },
+  {
+   "狀態": "說法=結束concludes_at",
+   "例": "A class starts at 9:00 AM and concludes at 10:30 AM.",
+   "式": "^((?:A|An|The) [a-z]+) starts at (\\d{1,2}:\\d{2} (?:AM|PM)) and (?:concludes|concluded) at (\\d{1,2}:\\d{2} (?:AM|PM))\\.$",
+   "換": "{1} starts at {2} and ends at {3}."
+  },
+  {
+   "狀態": "說法=結束wraps_up_at",
+   "例": "A lesson starts at 1:10 PM and wraps up at 2:25 PM.",
+   "式": "^((?:A|An|The) [a-z]+) starts at (\\d{1,2}:\\d{2} (?:AM|PM)) and (?:wraps|wrapped) up at (\\d{1,2}:\\d{2} (?:AM|PM))\\.$",
+   "換": "{1} starts at {2} and ends at {3}."
+  },
+  {
+   "狀態": "說法=問時長duration",
+   "例": "What is the duration of the class?",
+   "式": "^What (?:is|was) the duration of (?:it|the [a-z]+)\\?$",
+   "換": "How long does it last?"
+  },
+  {
+   "狀態": "說法=問經過時間elapses",
+   "例": "How much time elapses during the class?",
+   "式": "^How much time (?:elapses|elapsed) during (?:it|the [a-z]+)\\?$",
+   "換": "How long does it last?"
   }
  ]
 }

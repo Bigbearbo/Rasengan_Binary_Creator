@@ -70,6 +70,8 @@ def _子問們(單: str, 餘: list[str], 問: str, 價句: str) -> list[tuple[st
         倍 = _換(餘, 物們[0], 單) if len(物們) == 1 else None
         return [(f'What is the perimeter of the {物們[0]}?', 倍)] if 倍 else []
     出 = []
+    買 = re.compile('\\b(?:buys?|bought|purchase[sd]?)\\b', re.I)
+    只買 = bool(re.search('\\b(?:spend|spent|pay|paid)\\b', 問, re.I) and any((買.search(s) for s in 餘)))
     if 單 in _表['重']:
         物們 = [m[1] for s in 餘 if (m := re.search('\\bweight of (?:the )?\\d+ ([a-z]+s)\\b', s))]
         倍 = _換(餘, 物們[0], 單) if len(物們) == 1 else None
@@ -81,7 +83,7 @@ def _子問們(單: str, 餘: list[str], 問: str, 價句: str) -> list[tuple[st
     問人 = [w for w in re.findall('\\b[A-Z][a-z]+', 問)[1:]]
     for s in 餘:
         m = re.match(f'((?:An?|The) [a-z]+|[A-Z][a-z]+|He|She|They) ([a-z]+) \\d[\\d.]* {re.escape(_複(單))}\\b|((?:An?|The) [a-z]+|[A-Z][a-z]+|He|She|They) ([a-z]+) 1 {re.escape(單)}\\b', s)
-        if m:
+        if m and (not (只買 and (not 買.search(s)))):
             主, 動 = (m[1] or m[3], m[2] or m[4])
             主 = re.sub('^An? ', 'the ', 主)
             主 = 主.lower() if 主.split()[0] in ('The', 'He', 'She', 'They', 'the') else 主

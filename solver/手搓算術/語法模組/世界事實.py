@@ -2548,6 +2548,9 @@ def _率問(讀者, 問句):
                 別 = [n for n in 號名.values() if n != 底名 and (not 提(底名)) and 提(n) and (_單(n) != _單(問.get('單位') or ''))]
                 if 別:
                     return f'世界事實·率：問的是 {別[0]}，率量的底是 {底名}'
+    錯 = _花費問對人(讀者, s, 候[0]['名'])
+    if 錯:
+        return 錯
     簿.量名['答'] = None
     _設(讀者, '換', dict(問, 值=1))
     物 = 簿.物號(_單(問['單位']))
@@ -2995,6 +2998,31 @@ def _率主們(讀者, 總名們) -> dict:
         if c.get('格') in 總名們 and c.get('角色') == '率' and 主.get(i) and (c.get('格') not in 出):
             出[c.get('格')] = 主[i]
     return 出
+
+def _花費問對人(讀者, s, 總名):
+    主 = _問單主(s)
+    if not 主 or not re.search('(?i)\\b(?:spend|spent|pay|paid)\\b', s):
+        return None
+    簿, 句們 = (讀者.簿, getattr(讀者, '句們', None) or [])
+    i = next((k for k, f in enumerate(簿.事實) if f[0] == '率' and f[3] == 總名 and ('.' in str(f[4])) and ('@' not in str(f[4]))), None)
+    if i is None:
+        return None
+    底主, 底物 = str(簿.事實[i][4]).split('.')[:2]
+    買 = {}
+    for f in 簿.事實:
+        m = re.match('S(\\d+)\\.', str(f[1]))
+        if f[0] == '移轉' and f[3] == '外' and (f[5] == 底物) and m and (int(m[1]) < len(句們)) and re.search('(?i)\\b(?:buys?|bought|purchases?|purchased)\\b', 句們[int(m[1])]):
+            買.setdefault(f[4], []).append(f[6])
+    if not 買:
+        return None
+    問號 = next((v for k, v in 簿.人.items() if str(k).lower() == 主), None)
+    if 問號 is None and len(買) == 1 and (主 in ('he', 'she')):
+        問號 = next(iter(買)) if 底主 in 買 else None
+    if 問號 is None or len(買.get(問號, [])) != 1:
+        return '世界事實·率：問的人買了幾件對不上（價錢不能乘別人的件數）'
+    f = 簿.事實[i]
+    簿.事實[i] = f[:4] + (買[問號][0],) + f[5:]
+    return None
 
 def _問單主(s) -> str | None:
     m = _問主樣.search(s)

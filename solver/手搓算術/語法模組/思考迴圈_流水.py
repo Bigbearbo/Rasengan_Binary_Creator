@@ -512,6 +512,29 @@ def 單價(q):
     return {'答': v, '步': 步, '工具': ['率乘·求率（單價）', '率乘·求總']}
 _率樣 = re.compile('(?P<r>\\d+(?:\\.\\d+)?) (?P<u>[a-z]+) (?:per|an|a|each|every) (?P<t>hour|minute|second|day)\\b', re.I)
 _段樣 = re.compile('(?P<n>\\d+(?:\\.\\d+)?) (?P<tu>hours?|minutes?|seconds?|days?)\\b', re.I)
+_段主樣 = re.compile('^(?:(?:then|next|later|after that|first|finally|in the [a-z]+|on [A-Z][a-z]+),? )*(?:(?:an?|the|another|his|her|their) )?(?P<s>[A-Za-z]+(?: [a-z]+)?)', re.I)
+_段代 = {'he', 'she', 'it', 'they', 'then', 'and'}
+
+def _各段是誰(本, 率們, 問):
+    主們, 前 = ([], None)
+    for m in 率們:
+        a = max((本.rfind(x, 0, m.start()) for x in '.!?')) + 1
+        ms = _段主樣.match(本[a:m.start()].strip())
+        名 = ms['s'].lower().split() if ms else None
+        if 名 and 名[0] in _段代:
+            名 = 前
+        主們.append(名)
+        前 = 名
+    if any((x is None for x in 主們)) or (len({x[0] for x in 主們}) == 1 and len({tuple(x) for x in 主們}) == 1):
+        return list(range(len(率們)))
+    mq = re.search('\\b(?:does|did|do|will|can|has|have) (?P<s>(?:(?:the|an?|his|her) )?[A-Za-z]+(?: [a-z]+)?(?: and [A-Za-z ]+?)?) ', 問, re.I)
+    問主 = [w for w in mq['s'].lower().split() if w not in ('the', 'a', 'an', 'his', 'her')] if mq else []
+    if len({x[0] for x in 主們}) == 1 and len(主們[0]) and (not (問主 and any((x[:2] == 問主[:2] for x in 主們)))):
+        return list(range(len(率們)))
+    if not 問主 or 問主[0] in ('they', 'both', 'all', 'these', 'those') or 'and' in 問主:
+        return list(range(len(率們)))
+    中 = [i for i, x in enumerate(主們) if 問主[0] == x[0] and (len(x) < 2 or len(問主) < 2 or 問主[1] == x[1] or (len({y[0] for y in 主們}) > 1))]
+    return 中 or None
 
 def 速率(q):
     if not _開('思考迴圈_速率'):
@@ -547,6 +570,11 @@ def 速率(q):
                 e = 本.find('.', m.end())
                 if not (a < p and (e == -1 or p < e)):
                     return None
+        if len(率們) > 1:
+            號 = _各段是誰(本, 率們, 問)
+            if 號 is None:
+                return None
+            率們, 段們 = ([率們[i] for i in 號], [段們[i] for i in 號])
         合 = F(0)
         步 = list(混說)
         for m, (p, n, tu) in zip(率們, 段們):
