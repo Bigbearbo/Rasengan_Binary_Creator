@@ -1210,3 +1210,8 @@ def 部分反推(q: str) -> str:
         if m:
             return ' '.join([f"{m['q']} of the {m['o']} in the {m['y']} are {m['a']}.", f"There are {m['n']} {m['a']} in the {m['y']}.", 句們[-1]])
     return q
+
+def 比例說法(q: str) -> str:
+    for 式, 換 in (載().get('比例說法') or {}).get('式們') or []:
+        q = re.sub(式, lambda m: 換.replace('{1}', m[1]).replace('{2}', m[2]).replace('{3}', ':' + m[3] if m[3] else ''), q)
+    return q

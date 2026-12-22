@@ -24,7 +24,8 @@ def _圖形底(簿, 形詞, 屬詞):
     if 形詞:
         圖詞, _ = 圖形._圖形們()
         形 = 圖詞.get(形詞)
-        們 = [r for r in 們 if 形 and r['實體鍵'][1] == 形.split('·')[-1]]
+        名形 = {r['實體鍵'] for r in 表.查('圖形', None, '物名') if r['註'] == 形詞}
+        們 = [r for r in 們 if 形 and r['實體鍵'][1] == 形.split('·')[-1] or r['實體鍵'] in 名形]
     return [(r['量號'], r['物號'], r['註']) for r in 們]
 
 def _子類底(簿, 名詞):
@@ -54,7 +55,7 @@ def 讀(讀者, 句號: int, 句: str):
     m = re.match(_句型('取部分'), s)
     if not m:
         mu = re.match(_表['句型']['不定部分'], s)
-        if mu and _不定部分改屬性(讀者.簿, mu['底'], mu['謂'], (getattr(讀者, '句們', None) or [])[:句號]):
+        if mu and _不定部分改屬性(讀者.簿, mu['底'], mu['謂'], (getattr(讀者, '句們', None) or [])[:句號], (getattr(讀者, '句們', None) or [''])[-1]):
             return f'【規則守門】「{句.strip()[:60]}」沒說改了多少（不猜）'
         return '不歸'
     p = M._分值(m['q'].lower())
@@ -67,10 +68,23 @@ def 讀(讀者, 句號: int, 句: str):
     候 = None
     if ma:
         候 = _圖形底(簿, ma['形'], ma['屬'])
+        if 候 == [] and ma['屬'] == 'area' and _文圖形底('it', (getattr(讀者, '句們', None) or [])[:句號]):
+            候 = _世界幾何面積(讀者) or []
         if 候 is not None and (not 候):
             return f'【規則守門】「{底字}」是圖形屬性，簿上沒有對得上的圖形量（不猜）'
         if 候 is not None and len(候) >= 2:
             return f'【規則守門】「{底字}」可指 {len(候)} 個圖形量，指誰不明'
+    if 候 is None and (mn or 底字 == 'it') and _是圖形物(簿, mn['名'] if mn else 'it'):
+        候 = _圖形底(簿, mn['名'] if mn else None, 'area')
+        if len(候) != 1:
+            return f'【規則守門】「{底字}」指圖形，簿上圖形面積量 {len(候)} 個（不猜）'
+        ma = re.match(_表['句型']['屬性回指'], 'its area')
+    if (候 is None and (mn or 底字 == 'it') or (ma and (not 候))) and _文圖形底(底字 if not ma else 'it', (getattr(讀者, '句們', None) or [])[:句號]) and (not ma or ma['屬'] == 'area'):
+        候 = _世界幾何面積(讀者)
+        if 候:
+            ma = re.match(_表['句型']['屬性回指'], 'its area')
+    if 候 is None and (mn or 底字 == 'it') and _文圖形底(底字, (getattr(讀者, '句們', None) or [])[:句號]):
+        return f'【規則守門】「{底字}」指前文的圖形物，簿上沒讀出它的面積（不猜）'
     if 候 is None and mn:
         候 = _子類底(簿, mn['名'])
         if len(候) >= 2:
@@ -105,7 +119,7 @@ def 讀(讀者, 句號: int, 句: str):
     否 = _表['否定詞']
     頭 = _表['問頭']
     既有 = list(getattr(讀者, '教材問標', None) or [])
-    讀者.教材問標 = 既有 + [{'_比例鍵': f'取部分餘{句號}', '問型': [f'{頭}(?=.*(?:{否})){型}'], '量': 餘}, {'_比例鍵': f'取部分{句號}', '問型': [f'{頭}(?!.*(?:{否})){型}'], '量': 部}]
+    讀者.教材問標 = 既有 + [{'_比例鍵': f'取部分餘{句號}', '問型': [f'{頭}(?=.*(?:{否})){型}'], '量': 餘, '優先': True}, {'_比例鍵': f'取部分{句號}', '問型': [f'{頭}(?!.*(?:{否})){型}'], '量': 部, '優先': True}]
     return None
 
 def _屬性事件(謂: str):
@@ -164,7 +178,7 @@ def _讀屬性部分(讀者, 句號, 句, m, 底, 物, 底詞, 屬):
         簿.數格[句號, x[0]] = {'格': f'比較@t{t}', '值': x[2], '文': x[3], '主': 底, '物': 物, '角色': '分子'}
     中心 = {底詞} | set(_表['部分中心詞'])
     鍵名 = f'取部分屬{底}'
-    讀者.教材問標 = [x for x in getattr(讀者, '教材問標', None) or [] if x.get('_比例鍵') != 鍵名] + [{'_比例鍵': 鍵名, '選': lambda q, _簿=簿, _鍵=鍵, _中=中心: _屬性問(_簿, _鍵, _中, q)}]
+    讀者.教材問標 = [x for x in getattr(讀者, '教材問標', None) or [] if x.get('_比例鍵') != 鍵名] + [{'_比例鍵': 鍵名, '優先': True, '選': lambda q, _簿=簿, _鍵=鍵, _中=中心: _屬性問(_簿, _鍵, _中, q)}]
     return None
 
 def _屬性問(簿, 鍵, 中心, q: str):
@@ -216,20 +230,59 @@ def 收尾(讀者, 項):
     簿.行角色[ID + 'u'] = '角色=未改屬性其餘'
     return None
 
-def _不定部分改屬性(簿, 底字, 謂, 前句=None):
+def _是圖形物(簿, 名):
     import 子表
     import 圖形
-    頭 = re.split(',|\\band\\b|\\bbut\\b', 謂)[0].strip()
-    詞 = set(re.findall('[a-z]+', 頭))
-    if not (_屬性事件(頭) or 詞 & _修飾全集()):
+    表 = 子表.取(簿)
+    if not 表.查('圖形'):
         return False
-    ma = re.match(_表['句型']['屬性回指'], 底字)
-    if ma and _圖形底(簿, ma['形'], ma['屬']) is not None:
+    if 名 == 'it':
         return True
     圖詞, _ = 圖形._圖形們()
-    mn = re.match('^the ([a-z]+)$', 底字)
-    if 子表.取(簿).查('圖形') and (底字 == 'it' or bool(mn and mn[1] in 圖詞)):
+    return 名 in 圖詞 or any((r['註'] == 名 for r in 表.查('圖形', None, '物名')))
+
+def _世界幾何面積(讀者):
+    import 世界事實 as W
+    簿 = 讀者.簿
+    舊問, 前長, 舊未接 = (簿.問, len(簿.事實), set(getattr(讀者, '未接', set()) or set()))
+    if '答' in 簿.量名:
+        return None
+    try:
+        r = W.幾何問(讀者, 'What is its area?')
+    except Exception:
+        r = '例外'
+    if r is not None:
+        del 簿.事實[前長:]
+        簿.量名.pop('答', None)
+        簿.問, 讀者.未接 = (舊問, 舊未接)
+        return None
+    新 = 簿.新量名('面積')
+    簿.量名[新] = None
+    簿.量名.pop('答', None)
+    for k in range(前長, len(簿.事實)):
+        f = 簿.事實[k]
+        簿.事實[k] = tuple((新 if x == '答' else x for x in f))
+    簿.問 = 舊問
+    f = next((f for f in 簿.事實[前長:] if f[1] == 'W幾何問'))
+    return [(新, f[5], '')]
+
+def _文圖形底(底字, 前句) -> bool:
+    import 圖形
+    圖詞, _ = 圖形._圖形們()
+    前 = list(前句 or [])
+    if not any((re.search('(?i)\\b' + 圖形._字式(圖詞) + '\\b', x) for x in 前)):
+        return False
+    if 底字 == 'it':
         return True
-    形們 = [mn[1]] if mn and mn[1] in 圖詞 else list(圖詞) if 底字 == 'it' else []
-    前文 = ' '.join(前句 or [])
-    return any((re.search(f'(?i)\\b(?:a|an|the) {re.escape(w)}\\b', 前文) for w in 形們))
+    mn = re.match('^the ([a-z]+)$', 底字)
+    return bool(mn and mn[1] in set(圖詞) | 圖形.圖形物名(前))
+
+def _不定部分改屬性(簿, 底字, 謂, 前句=None, 問=''):
+    ma = re.match(_表['句型']['屬性回指'], 底字)
+    是 = ma and _圖形底(簿, ma['形'], ma['屬']) is not None and _文圖形底('it', 前句) or (not ma and _文圖形底(底字, 前句))
+    if not 是:
+        return False
+    整 = "(?i)\\b(?:its (?:area|perimeter)|(?:area|perimeter) of (?:the|this|that) [a-z ]+?|the [a-z]+'s (?:area|perimeter))\\s*(?:in [a-z ]+)?\\?\\s*$"
+    if re.search(整, 問) and (not set(re.findall('[a-z]+', 問.lower())) & (_修飾全集() | {'part', 'portion'})):
+        return False
+    return True

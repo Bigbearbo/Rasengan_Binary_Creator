@@ -2,12 +2,14 @@
 from __future__ import annotations
 import re
 
-def 讀問(讀者, 問句: str):
+def 讀問(讀者, 問句: str, 只優先: bool=False):
     標們 = getattr(讀者, '教材問標', None)
     if not 標們:
         return '不歸'
     q = (問句 or '').strip()
     for 項 in 標們:
+        if 只優先 and (not 項.get('優先')):
+            continue
         if callable(項.get('選')):
             r = 項['選'](q)
             if isinstance(r, tuple):

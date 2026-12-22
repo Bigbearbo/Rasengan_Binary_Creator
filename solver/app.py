@@ -463,7 +463,7 @@ COPY_JS = """(x) => {
 
 
 # 12-12 使用者 11:3x「我們的引擎可以調整參數方便別人測試其他檔案?」：上傳題檔分頁（讀檔沿用 工具\跑檔.讀檔）
-MAX_FILE_PROBLEMS = 500  # 12-21 使用者 03:11（原 100）
+MAX_FILE_PROBLEMS = 5000  # 12-22 使用者 12:09「本來就只能一次500題，我們自己寫的程式，你可以去改高點」（原 500；全尺開發題 4,726）
 # 12-16：四個實驗開關（四七零／拆解層／造表線_接主答_範圍／駁）連程式一起拿掉，一律照服務版預設（指揮圖「收起 4 個實驗開關」）
 
 
@@ -515,6 +515,8 @@ def test_file(f, version=FACT):
             wrong.append((t["號"], text, ans, t["標"]))
         rows.append({"version": "中文版" if _is_zh(text) else version, "id": t["號"], "verdict": v, "column": col, "answer": None if ans is None else str(ans),
                      "gold": t["標"], "type": t.get("類") or "", "problem": text,
+                     # 12-22 使用者 12:09「跑慢的再覆驗就行」：帶拒因，回歸端才分得出「逾時」和「真的拒答」
+                     "refusal": str(d.get("refusal") or "")[:200] if v == "拒" and isinstance(d, dict) else "",
                      # 12-21 使用者 21:18「對數字和對單位分開對，回答句不用對」：帶單位給驗證.py 對單位
                      "unit": ((d.get("raw") or {}).get("單位") if col == "主" else None) if isinstance(d, dict) else None,
                      "display": ((d.get("raw") or {}).get("答顯示") if col == "主" else None) if isinstance(d, dict) else None,

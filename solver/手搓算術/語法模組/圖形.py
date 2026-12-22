@@ -126,11 +126,15 @@ def 認領(讀者, 句們):
         return set()
     所 = 概念詞.值表('量·圖形所求', '所求')
     圖詞, _ = _圖形們()
+    物名 = 圖形物名(設)
+    名式 = _字式(set(圖詞) | 物名)
     要屬 = {}
     for i, s in enumerate(設):
         for w, 求 in 所.items():
-            if re.search('(?i)\\b(?:its|(?:the|this|that)\\s+' + _字式(圖詞) + "'s)\\s+" + re.escape(w) + '\\b', s):
+            if re.search('(?i)\\b(?:its|(?:the|this|that)\\s+' + 名式 + "'s)\\s+" + re.escape(w) + '\\b', s):
                 要屬.setdefault(求, w)
+        if re.search('(?i)\\bof\\s+(?:the\\s+' + 名式 + "|it)\\b(?!')", s) and (not re.search('(?i)\\b(?:area|perimeter|side|length|width|radius)\\s+of\\s+(?:the|it)\\b', s)):
+            要屬.setdefault('面積', 'area')
     if not 要屬:
         return set()
     w0 = next(iter(要屬.values()))
@@ -154,11 +158,28 @@ def 認領(讀者, 句們):
         形 = 記['形']
         冪 = {'面積': 2, '表面積': 2, '體積': 3}.get(求, 1)
         表.記('圖形', ('形', 形), 求, 簿.問, min(圖句), 物號=簿.物號('長'), 註={1: '', 2: 'square ', 3: 'cubic '}[冪] + u)
+        for n in 物名:
+            表.記('圖形', ('形', 形), '物名', None, min(圖句), 註=n)
         簿.問 = 舊問
     for i in 圖句:
         for x in M._數們(設[i]):
             簿.數格[i, x[0]] = {'格': '幾何', '值': x[2], '文': x[3], '主': '圖形', '物': x[5] or '', '角色': '幾何'}
     return set(圖句)
+
+def 圖形物名(句們) -> set:
+    圖詞, _ = _圖形們()
+    出 = set()
+    for s in 句們:
+        if not re.search('(?i)\\b' + _字式(圖詞) + '\\b', s):
+            continue
+        m = re.match('(?i)^\\s*(?:a|an|the)\\s+(?:[a-z-]+\\s+)*?([a-z]+)\\s+(?:has|have|is|was|measures|with)\\b', s)
+        if m:
+            出.add(m[1].lower())
+        for m in re.finditer('(?i)\\b(?:a|an)\\s+' + _字式(圖詞) + '(?:\\s+([a-z]+))?\\b', s):
+            w = (m[1] or '').lower()
+            if w and w not in ('has', 'have', 'is', 'was', 'with', 'of', 'that', 'which', 'and', 'measures', 'shaped'):
+                出.add(w)
+    return 出
 
 def 圖形解(q):
     記 = _圖形記(q)

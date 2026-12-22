@@ -1871,7 +1871,7 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
         收方再給 = re.search('\\b' + m送['b'] + ' (?:then |also )?(?:gives?|gave)\\b', 讀.原文)
         主號 = 讀.簿.人.get(讀.主(m送['s']))
         已收分送 = any((x[0] == '移轉' and x[4] == 主號 and (讀.簿.量角色.get(x[6], {}).get('角色') == '分送') for x in 讀.簿.事實))
-        收有帳 = bool(m雙) and (lambda 收: bool(收) and bool(_持物們(讀, 收)))(讀.主(m送['b'], 受=True))
+        收有帳 = (lambda 收: bool(收) and bool(_持物們(讀, 收)))(讀.主(m送['b'], 受=True))
         if 收方再給 or 已收分送 or 收有帳 or m送['r'] or (m送['w'] or '').startswith('what '):
             if m送['w'] in ('them', 'it') and any((x[0] == '移轉' and 主號 in x[3:5] for x in 讀.簿.事實)):
                 return '【漏讀】轉送代詞的基量可能已改變'
@@ -3811,6 +3811,15 @@ def _讀問(讀者, 問句):
         讀者.簿.問 = _缺問標
         return None
     快 = _簿快照(讀者)
+    if any((x.get('優先') for x in getattr(讀者, '教材問標', None) or [])):
+        import 教材問句讀者
+        r = 教材問句讀者.讀問(讀者, 問句, 只優先=True)
+        if r is None:
+            讀者.讀問源 = '教材問句·優先'
+            return None
+        _簿還原(讀者, 快)
+        if r != '不歸':
+            return r
     因 = _問(讀者, 問句)
     if not 因 and getattr(讀者, '未接', None):
         快問 = _簿快照(讀者)

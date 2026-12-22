@@ -20,6 +20,7 @@ _RE_比例列 = re.compile(f'(?i)\\bin\\s+the\\s+ratio\\s+(?P<r1>{_NUM})\\s*:\\s
 _RE_三名 = re.compile('\\b(?P<n1>[A-Z][a-z]+),\\s*(?P<n2>[A-Z][a-z]+),?\\s+and\\s+(?P<n3>[A-Z][a-z]+)\\b')
 _RE_兩名 = re.compile('\\b(?P<n1>[A-Z][a-z]+)\\s+and\\s+(?P<n2>[A-Z][a-z]+)\\b')
 _RE_分配總 = re.compile(f'(?i)\\b(?:a\\s+(?:sum|total)\\s+of\\s+)?\\$?(?P<total>{_NUM})\\s+(?P<unit>[a-z]+)\\s+(?:(?:is|are)\\s+(?:divided|shared|split)|in\\s+total)\\b')
+_RE_錢總 = re.compile(f'(?i)(?:^|\\s)\\$(?P<total>{_NUM})\\s+(?:is|are|was|were)\\s+(?:divided|shared|split)\\b')
 _RE_動詞總 = re.compile(f'(?i)\\b(?:share|divide|split|have)\\s+\\$?(?P<total>{_NUM})\\s+(?P<unit>[a-z]+)\\b')
 _RE_分數移轉 = re.compile('(?i)\\b(?P<src>[A-Z][a-z]+)\\s+gives?\\s+(?P<frac>[a-z-]+|\\d+/\\d+)\\s+of\\s+(?:her|his|their)\\s+[a-z]+\\s+to\\s+(?P<dst>[A-Z][a-z]+)\\b')
 
@@ -82,7 +83,7 @@ def 讀(讀者, 句號: int, 句: str):
         if re.fullmatch('[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)+\\.?', s):
             表.記('比例', _主鍵, '前置名', None, 句號, 註='|'.join(re.findall('[A-Z][a-z]+', s)))
             return None
-        m_tot = _RE_分配總.search(s) or _RE_動詞總.search(s)
+        m_tot = _RE_錢總.search(s) or _RE_分配總.search(s) or _RE_動詞總.search(s)
         if m_tot:
             m3 = _RE_三名.search(s)
             m2 = _RE_兩名.search(s) if not m3 else None
@@ -97,7 +98,8 @@ def 讀(讀者, 句號: int, 句: str):
                 表.記('比例', _主鍵, '前置名', None, 句號, 註='')
             else:
                 names = None
-            事實們.append({'事實': '分配總量', '總': F(m_tot.group('total')), '單位': _單(m_tot.group('unit')), '名們': names})
+            錢 = _RE_錢總.search(s)
+            事實們.append({'事實': '分配總量', '總': F(m_tot.group('total')), '單位': 'dollar' if 錢 else _單(m_tot.group('unit')), '名們': names})
         m_rat = _RE_比例列.search(s)
         if m_rat:
             rs = [F(m_rat.group('r1')), F(m_rat.group('r2'))]
