@@ -16,6 +16,34 @@ def _註冊問標(讀者, 鍵: str, 問型表: list[str], 量名: str | None=Non
         項['量'] = 量名
     讀者.教材問標 = [項] + 既有 if 優先 else 既有 + [項]
 
+def _差標延後(讀者, 物: str, 大名: str, 小名: str):
+
+    def 選(q, 項, _讀者=讀者):
+        if not any((re.search(p, q) for p in 項['問型'])):
+            return None
+        簿 = _讀者.簿
+        if any((f[0] == '移轉' and f[5] == 物 and (not str(f[1]).startswith('RT')) for f in 簿.事實)):
+            if re.search('(?i)\\bdifference\\b', q):
+                return None
+            甲, 乙 = (小名, 大名) if 項.get('拒因') else (大名, 小名)
+            if re.search('(?i)\\b(?:fewer|less)\\b', q):
+                甲, 乙 = (乙, 甲)
+            p甲, p乙 = (簿.人.get(甲), 簿.人.get(乙))
+            if not (p甲 and p乙):
+                return None
+            T = getattr(_讀者, 't', 0)
+            d = 簿.新量名('問時差')
+            簿.量名[d] = None
+            ID = f'RTq{len(簿.事實) + 1}'
+            簿.事實.append(('比較', ID, T, f'{p甲}.{物}@t{T}', f'{p乙}.{物}@t{T}', 物, '差', d))
+            簿.行角色[ID] = f'角色=問時點兩人差 t{T}'
+            return ('量', d)
+        return 項['拒因'] if 項.get('拒因') else ('量', 項['量'])
+    for 項 in getattr(讀者, '教材問標', None) or []:
+        if 項.get('_比例鍵') in ('兩份差', '兩份差反拒'):
+            項['選'] = lambda q, _項=dict(項): 選(q, _項)
+            項['優先'] = True
+
 def _移除問標(讀者, 鍵: str):
     讀者.教材問標 = [m for m in getattr(讀者, '教材問標', None) or [] if m.get('_比例鍵') != 鍵]
 
@@ -32,7 +60,7 @@ def _單人問型(目標名: str, 他名們: list[str]) -> list[str]:
     排除 = '(?!.*\\b(?:more\\b.*\\bthan|fewer\\b.*\\bthan|less\\b.*\\bthan|difference|combined|altogether|in\\s+total)\\b)'
     if 他阻:
         排除 += f'(?!.*\\b(?:{他阻})\\b)'
-    return [f'(?i){排除}\\b{esc}\\b']
+    return [f'(?i)^{排除}.*\\b{esc}\\b']
 
 def _取比項列(表) -> list[dict]:
     表項: list[dict] = []
@@ -213,6 +241,7 @@ def 建立比例(讀者, 句號: int, 句: str, 結構: dict):
                     big_esc, sml_esc = (re.escape(names[max_i]), re.escape(names[min_i]))
                     _註冊問標(讀者, '兩份差', ['(?i)\\bdifference\\b', f'(?i)\\bhow\\s+(?:many|much)\\s+more\\b.*\\b{big_esc}\\b.*\\bthan\\b.*\\b{sml_esc}\\b', f'(?i)\\bhow\\s+(?:many|much)\\s+(?:fewer|less)\\b.*\\b{sml_esc}\\b.*\\bthan\\b.*\\b{big_esc}\\b'], 差名, 優先=True)
                     _註冊問標(讀者, '兩份差反拒', [f'(?i)\\bhow\\s+(?:many|much)\\s+more\\b.*\\b{sml_esc}\\b.*\\bthan\\b.*\\b{big_esc}\\b', f'(?i)\\bhow\\s+(?:many|much)\\s+(?:fewer|less)\\b.*\\b{big_esc}\\b.*\\bthan\\b.*\\b{sml_esc}\\b'], 優先=True, 拒因='【規則守門】問句比較方向與按比分配大小相反，差值為負')
+                    _差標延後(讀者, 物, names[max_i], names[min_i])
             if len(ratios) == 3:
                 mid_i = sorted(range(3), key=lambda i: ratios[i])[1]
                 _註冊問標(讀者, '中間份', ['(?i)\\bmiddle\\b'], 份名們[mid_i], 優先=False)

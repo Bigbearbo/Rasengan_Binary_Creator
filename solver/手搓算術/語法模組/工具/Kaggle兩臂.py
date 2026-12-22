@@ -223,7 +223,8 @@ class 掃描器:
 
     def 查檔(self, 名, b):
         壞 = {}
-        if 禁名.search(名.rsplit('/', 1)[-1]) and (not 名.endswith('.py')):
+        教材自測 = re.search('/語法模組/教材/(?:模擬|讀者)/[^/]+/測試\\.jsonl$', 名)
+        if 禁名.search(名.rsplit('/', 1)[-1]) and (not 名.endswith('.py')) and (not 教材自測):
             壞['檔名'] = 1
         if _金鑰樣.search(b):
             壞['金鑰'] = 1

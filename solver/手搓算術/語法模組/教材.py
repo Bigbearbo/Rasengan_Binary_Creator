@@ -115,6 +115,9 @@ def 先讀們() -> list:
 def 讀者們() -> list:
     return [(e['名'], f) for e in 掃() if e['種'] == '讀者' and (not e['觸發'].get('先於敘')) and 上線(e['名']) and (f := 函式(e, '讀句函式'))]
 
+def 問優先讀者們() -> list:
+    return [(e['名'], f) for e in 掃() if e['種'] == '讀者' and 上線(e['名']) and (f := 函式(e, '讀問優先函式'))]
+
 def 問讀者們() -> list:
     return [(e['名'], f) for e in 掃() if e['種'] == '讀者' and 上線(e['名']) and (f := 函式(e, '讀問函式'))]
 

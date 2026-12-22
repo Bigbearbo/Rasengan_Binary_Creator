@@ -12,7 +12,7 @@ import uuid
 模組 = os.path.dirname(這)
 根 = os.path.normpath(os.path.join(模組, '..', '..', '..'))
 相對 = os.path.relpath(模組, 根)
-暫 = '__internal__/u0449'
+暫 = '__internal__/暫存'
 垃圾 = '__internal__/預備垃圾桶'
 禁 = re.compile('test|保留|盲測|驗收半|隨機驗收|封存', re.I)
 

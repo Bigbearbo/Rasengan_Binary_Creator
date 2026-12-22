@@ -1,0 +1,8 @@
+{"題": "A square has an area of 64 square meters. Tom walks once around its edge at 2 meters per second. How many seconds does the walk take?", "標": "16", "型": "正例"}
+{"題": "A square garden has a perimeter of 40 meters. Amy walks around it once at 4 meters per second. How many seconds does it take her?", "標": "10", "型": "正例"}
+{"題": "A square has a side length of 9 meters. Ben runs twice around its edge at 3 meters per second. How many seconds does the run take?", "標": "24", "型": "換說法"}
+{"題": "A rectangle is 10 meters long and 6 meters wide. Kim jogs once around the rectangle at 4 meters per second. How many seconds does the jog take?", "標": "8", "型": "換說法"}
+{"題": "A square has an area of 100 square meters. Tom walks once around its edge at 5 meters per second. How many seconds does the walk take?", "標": "8", "型": "換數字"}
+{"題": "A square has an area of 49 square feet. Lily walks three times around its edge at 7 feet per second. How many seconds does the walk take?", "標": "12", "型": "換數字"}
+{"題": "Tom walks once around a square at 2 meters per second. How many seconds does the walk take?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A square has an area of 64 square meters. Tom walks once around its edge. How many seconds does the walk take?", "標": "拒", "型": "缺欄必拒"}

@@ -49,6 +49,119 @@ def _寫並列合計(讀者, 句號: int, 句: str, 人名們: list[str], item_r
     讀者.物最近 = 物幹
     return None
 
+def _寫並列平均(讀者, 句號: int, 句: str, 人名們: list[str], item_raw: str):
+    import 教材
+    import 每句出事實 as M
+    from fractions import Fraction
+    數們 = M._數們(句)
+    if len(數們) != 1 or len(人名們) < 2:
+        return '不歸：並列平均要恰好一個題給數、至少兩人'
+    物幹 = M._幹(item_raw)
+    簿 = 讀者.簿
+    物號 = 簿.物號(物幹)
+    x = 數們[0]
+    for p in 人名們:
+        if (p, 物幹) not in 讀者.見:
+            讀者.見.add((p, 物幹))
+            xm = 簿.新量名('x')
+            簿.量名[xm] = None
+            id0 = f'S{句號}.{len(簿.事實) + 1}'
+            簿.事實.append(('量', id0, 0, 簿.人號(p), 物號, xm))
+            簿.量角色[xm] = {'句': 句號, '文': '', '角色': '起始', '由': []}
+            教材.註(簿, id0, _名)
+    均, g = (簿.新量名('均'), 簿.新量名('g'))
+    簿.量名[均], 簿.量名[g] = (x[2], None)
+    ID = f'S{句號}.{len(簿.事實) + 1}'
+    部 = [f'{簿.人號(p)}.{物號}' for p in 人名們]
+    簿.事實.append(('加總', ID, 讀者.t, g, 部))
+    簿.事實.append(('比較', ID + 'a', 讀者.t, g, 均, 物號, '倍', Fraction(len(人名們))))
+    讀者.登記(句號, x, 均, 人名們[0], 物幹, '平均', ID)
+    簿.行角色[ID + 'a'] = f'角色=平均×人數 句{句號} n={len(人名們)}'
+    教材.註(簿, ID, _名)
+    教材.註(簿, ID + 'a', _名)
+    讀者.物最近 = 物幹
+    讀者.並列平均 = list(getattr(讀者, '並列平均', None) or []) + [{'人': list(人名們), '物': 物幹}]
+    return None
+
+def 讀問優先(讀者, q: str):
+    r = _平均問(讀者, q)
+    if isinstance(r, tuple):
+        讀者.簿.問 = r[1]
+        return None
+    return r or '不歸'
+
+def _帳人們(簿) -> dict:
+    帳 = {}
+    for f in 簿.事實:
+        if f[0] == '量':
+            對 = [(f[3], f[4])]
+        elif f[0] == '移轉':
+            對 = [(f[3], f[5]), (f[4], f[5])]
+        else:
+            continue
+        for 人, 物號 in 對:
+            if isinstance(人, str) and 人 != '外' and (人 not in 帳.setdefault(物號, [])):
+                帳[物號].append(人)
+    return 帳
+
+def _平均問(讀者, q: str):
+    from fractions import Fraction
+    import 每句出事實 as M
+    m = re.match(_表['正則']['平均問'], q.strip())
+    if not m:
+        return None
+    簿 = 讀者.簿
+    群們 = getattr(讀者, '並列平均', None) or []
+    帳 = {k: v for k, v in _帳人們(簿).items() if len(v) >= 2}
+    if 群們:
+        物們 = {x['物'] for x in 群們}
+        if len(物們) != 1:
+            return None
+        物號 = 簿.物號(next(iter(物們)))
+    else:
+        if len(帳) != 1:
+            return None
+        物號 = next(iter(帳))
+    物 = {v: k for k, v in 簿.物.items()}.get(物號)
+    if m['u'] and M._幹(m['u']) != 物:
+        return None
+    有帳 = 帳.get(物號, [])
+    of = (m['of'] or '').strip()
+    if not of:
+        if 群們:
+            if len(群們) != 1:
+                return '【規則守門】問 their average，題身有不只一個平均群組（指誰不明）'
+            人號們 = [簿.人號(p) for p in 群們[0]['人']]
+        else:
+            人號們 = list(有帳)
+            全員 = {p for v in _帳人們(簿).values() for p in v}
+            if 全員 - set(人號們):
+                return '【規則守門】問 their average，題身有人沒有這個物的帳（指誰不明）'
+    elif re.search('\\b(two|three|four|five|six|\\d+)\\b', of.lower()):
+        w = re.search('\\b(two|three|four|five|six|\\d+)\\b', of.lower())[1]
+        n = int(w) if w.isdigit() else _表['數詞'][w]
+        if len(有帳) != n:
+            return None
+        人號們 = list(有帳)
+    else:
+        人號們 = [簿.人.get(p) for p in _拆人名(of)]
+        if len(人號們) < 2 or any((p not in 有帳 for p in 人號們)):
+            return None
+    if len(人號們) < 2:
+        return None
+    t = getattr(讀者, 't', 0)
+    g, 均 = (簿.新量名('g'), 簿.新量名('均'))
+    簿.量名[g] = 簿.量名[均] = None
+    ID = f'SQ{len(簿.事實) + 1}'
+    簿.事實.append(('加總', ID, t, g, [f'{p}.{物號}' for p in 人號們]))
+    簿.事實.append(('比較', ID + 'a', t, g, 均, 物號, '倍', Fraction(len(人號們))))
+    簿.行角色[ID] = '角色=問時點成員合計'
+    簿.行角色[ID + 'a'] = '角色=問平均'
+    import 教材
+    教材.註(簿, ID, _名)
+    教材.註(簿, ID + 'a', _名)
+    return ('量', 均)
+
 def _讀並列各自(讀者, 句號: int, 句: str, m):
     import 教材
     import 每句出事實 as M
@@ -85,6 +198,9 @@ def 讀句(讀者, 句號: int, 句: str):
     m1 = re.match(正則['並列合計'], s)
     if m1:
         return _寫並列合計(讀者, 句號, s, _拆人名(m1.group('names')), m1.group('item'))
+    m_avg = re.match(正則['並列平均'], s)
+    if m_avg:
+        return _寫並列平均(讀者, 句號, s, _拆人名(m_avg.group('names')), m_avg.group('item'))
     m_rem = re.match(正則['殘段合計'], s)
     if m_rem and 句號 > 0:
         句們 = getattr(讀者, '句們', None) or []

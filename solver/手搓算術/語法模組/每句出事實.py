@@ -3820,6 +3820,18 @@ def _讀問(讀者, 問句):
         _簿還原(讀者, 快)
         if r != '不歸':
             return r
+    import 教材
+    for 名, f in 教材.問優先讀者們():
+        try:
+            r = f(讀者, 問句)
+        except Exception as e:
+            r = f'{名} 例外 {type(e).__name__}'
+        if r is None:
+            讀者.讀問源 = f'教材·{名}·優先'
+            return None
+        _簿還原(讀者, 快)
+        if r != '不歸':
+            return r
     因 = _問(讀者, 問句)
     if not 因 and getattr(讀者, '未接', None):
         快問 = _簿快照(讀者)
@@ -3966,6 +3978,38 @@ def 讀(q: str):
         因 = f'【規則守門】代名詞指誰不明：{_代名歧義旗[0]}；（讀不出：{因}）'
     return (簿, 因)
 
+def _分類延續(讀者):
+    簿, T = (讀者.簿, getattr(讀者, 't', 0))
+    if not T:
+        return
+    for f in list(簿.事實):
+        if f[0] != '加總' or f[2] >= T or (not str(簿.行角色.get(f[1], '')).startswith('角色=分類加總')):
+            continue
+        全, 部們 = (f[3], f[4])
+        if not isinstance(全, str) or '@' in 全 or '.' not in 全 or any(('@' in str(p) or '.' not in str(p) for p in 部們)):
+            continue
+        人, 全物 = 全.split('.', 1)
+        部物 = {str(p).split('.', 1)[1] for p in 部們 if str(p).split('.', 1)[0] == 人}
+        if len(部物) != len(部們):
+            continue
+        動物 = {g[5] for g in 簿.事實 if g[0] in ('移轉', '取分') and g[2] > f[2] and (人 in (g[3], g[4]))}
+        if 全物 in 動物 and 動物 & 部物:
+            return '【規則守門】分類後全類跟子類都有變動（全類的變動屬哪一類不知道），子類比例算不定（不猜）'
+        if not 動物 or 全物 in 動物 or (not 動物 <= 部物):
+            continue
+        for g in [g for g in 簿.事實 if g[0] in ('移轉', '取分') and g[2] > f[2] and (人 in (g[3], g[4])) and (g[5] in 部物)]:
+            ID = f'{g[1]}全'
+            if any((h[1] == ID for h in 簿.事實)):
+                continue
+            量 = g[6]
+            if g[0] == '取分':
+                量 = 簿.新量名('子類取量')
+                簿.量名[量] = None
+                簿.事實.append(('比較', ID + 'q', g[2], 量, f'{人}.{g[5]}@t{g[2] - 1}', g[5], '倍', g[6]))
+                簿.行角色[ID + 'q'] = f'角色=子類取分量 t{g[2]}'
+            簿.事實.append(('移轉', ID, g[2], g[3], g[4], 全物, 量))
+            簿.行角色[ID] = f'角色=分類全類跟著變 t{g[2]}'
+
 def _讀本(q: str):
     q = _速率縮寫問(q)
     句們 = _句們(q)
@@ -4052,6 +4096,9 @@ def _讀本(q: str):
         return (None, f'{因}：{句們[-1][:80]}')
     import 教材
     因 = 教材.收尾(讀者)
+    if 因:
+        return (None, 因)
+    因 = _分類延續(讀者)
     if 因:
         return (None, 因)
     mq = re.search('(?i)\\bhow many (?:[a-z-]+ ){0,2}?([a-z]+)\\b', 句們[-1])

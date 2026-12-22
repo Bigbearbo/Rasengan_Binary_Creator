@@ -2325,7 +2325,7 @@ def _借帳數(讀者):
     我的 = {d['名'] for d in _率狀(讀者)}
     付格 = {d['名'] for d in _類狀(讀者, '錢')}
     for d in _率狀(讀者):
-        if d['知'] or d['每']:
+        if d['知'] or d['每'] or d.get('連'):
             continue
         單 = lambda c: 'dollars' if str(c.get('文', '')).startswith('$') else c.get('物')
         if 量綱(d['單位'])[0] == '美元貨幣' and _率找零(讀者, d):
@@ -2559,7 +2559,7 @@ def _率問(讀者, 問句):
                 連 |= 名們
                 變 = True
     借 = set(getattr(讀者, '率借', []))
-    別人 = [c for c in 簿.數格.values() if c.get('格') not in {d['名'] for d in 量們} | getattr(讀者, '率無關', set()) and id(c) not in 借]
+    別人 = [c for c in 簿.數格.values() if c.get('格') not in {d['名'] for d in 量們} | getattr(讀者, '率無關', set()) | 連 and id(c) not in 借]
     if 別人 and (not any(('.' in x for x in 連))):
         return '世界事實·率：帳上的題給數沒接到所求（' + '、'.join((str(c.get('文')) for c in 別人[:3])) + '）'
     用過 = {str(x) for g in 簿.事實 if g[0] != '率' for x in g[3:] if isinstance(x, str)} | {str(y) for g in 簿.事實 if g[0] != '率' for x in g[3:] if isinstance(x, list) for y in x}
@@ -4270,7 +4270,7 @@ def 幾何句(讀者, 句號, 句):
             讀者.未接 = getattr(讀者, '未接', set()) | {d['名']}
     return r
 
-def 幾何問(讀者, 問句):
+def 幾何問(讀者, 問句, 求格=False):
     import 物件集合
     r = 物件集合.物件問(讀者, 問句)
     if r != '不歸':
@@ -4302,7 +4302,7 @@ def 幾何問(讀者, 問句):
         if any((_必中(v, {'詞': 詞}) for 等 in 等們 for v in 等['槽'].values() if v['量綱'] == 'A^2')):
             u = f'square {u}'
         問 = {'單位': u, '每': None, '詞': 詞, '剩': False}
-    問名, 因 = _幾何件解(讀者, 等們, 量們, 問, 'g')
+    問名, 因 = _幾何件解(讀者, 等們, 量們, 問, 'g', 可給=求格)
     if 因:
         return 因
     簿 = 讀者.簿
@@ -4313,6 +4313,35 @@ def 幾何問(讀者, 問句):
     簿.問 = '答'
     讀者.未接 = getattr(讀者, '未接', set()) - {d['名'] for d in 量們}
     return None
+
+def 幾何求格(讀者, 問句, 前='幾何格'):
+    簿 = 讀者.簿
+    舊問, 前長, 舊未接 = (簿.問, len(簿.事實), set(getattr(讀者, '未接', set()) or set()))
+    if '答' in 簿.量名 or '換' in 簿.量名:
+        return None
+    try:
+        r = 幾何問(讀者, 問句, 求格=True)
+    except Exception:
+        r = '例外'
+    if r is not None:
+        del 簿.事實[前長:]
+        簿.量名.pop('答', None)
+        簿.問, 讀者.未接 = (舊問, 舊未接)
+        return None
+    新, 新換 = (簿.新量名(前), 簿.新量名(前 + '換'))
+    簿.量名[新] = None
+    簿.量名.pop('答', None)
+    簿.量名[新換] = 簿.量名.pop('換', None)
+    for 表 in (getattr(簿, '量值', None), getattr(簿, '量式', None)):
+        if 表 is not None and '換' in 表:
+            表[新換] = 表.pop('換')
+    改 = {'答': 新, '換': 新換}
+    for k in range(前長, len(簿.事實)):
+        f = 簿.事實[k]
+        簿.事實[k] = (f[0], f'K.{新換}' if f[1] == 'K.換' else f[1]) + tuple((改.get(x, x) if isinstance(x, str) else x for x in f[2:]))
+    簿.問 = 舊問
+    f = next((f for f in 簿.事實[前長:] if f[1] == 'W幾何問'))
+    return (新, f[5])
 
 def _形等們(形):
     return [x for x in 載入() if x.get('類') == '幾何' and 形 in {_形歸.get(w, w) for w in x.get('題詞') or []}]
@@ -4331,7 +4360,7 @@ def _件主們(讀者):
     return out
 _非屬主 = {'is', 'was', 'has', 'had', 'with', 'that', 'which', 'whose', 'of', 'and', 'are', 'were', 'measures', 'measuring', 'in', 'inside'}
 
-def _幾何件解(讀者, 等們, 量們, 問, 前綴):
+def _幾何件解(讀者, 等們, 量們, 問, 前綴, 可給=False):
     標 = '' if 前綴 == 'g' else 前綴
     槽們 = {}
     for 等 in 等們:
@@ -4362,6 +4391,8 @@ def _幾何件解(讀者, 等們, 量們, 問, 前綴):
             return (None, f'世界事實·幾何：兩個數都配到 {候[0]}')
         綁[候[0]] = d['名']
     問候 = [k for k in 配(問) if k not in 綁]
+    if not 問候 and 可給 and (len(配(問)) == 1):
+        問候 = 配(問)
     if len(問候) != 1:
         return (None, f'世界事實·幾何：所求配到 {len(問候)} 個槽')
     簿 = 讀者.簿

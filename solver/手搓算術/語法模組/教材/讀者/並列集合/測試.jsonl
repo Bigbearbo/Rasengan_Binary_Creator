@@ -9,3 +9,7 @@
 {"型": "缺欄必拒", "題": "Tom had 10 books. Tom and Mia both receive books. How many books does Tom have now?", "標": "拒"}
 {"型": "缺欄必拒", "題": "They both receive 7 books. How many books does Tom have now?", "標": "拒"}
 {"型": "不觸發", "題": "Tom has 12 apples. Mia has 8 apples. How many apples do they have altogether?", "標": 20}
+{"型": "正例", "題": "Amy, Ben and Cara have an average of 30 dollars. Amy gives Ben 5 dollars. What is their new average?", "標": 30}
+{"型": "換說法", "題": "Amy and Ben have an average of 20 dollars. Cara has 50 dollars. What is the average of the three of them?", "標": 30}
+{"型": "換數字", "題": "Amy, Ben and Cara have an average of 30 dollars. Amy gives Dan 6 dollars. What is their new average?", "標": 28}
+{"型": "缺欄必拒", "題": "Amy and Ben have an average of 12 stickers. Ann and Kim have an average of 8 stickers. What is their average?", "標": "拒"}

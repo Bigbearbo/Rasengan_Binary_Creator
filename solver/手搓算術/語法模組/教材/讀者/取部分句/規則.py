@@ -243,28 +243,8 @@ def _是圖形物(簿, 名):
 
 def _世界幾何面積(讀者):
     import 世界事實 as W
-    簿 = 讀者.簿
-    舊問, 前長, 舊未接 = (簿.問, len(簿.事實), set(getattr(讀者, '未接', set()) or set()))
-    if '答' in 簿.量名:
-        return None
-    try:
-        r = W.幾何問(讀者, 'What is its area?')
-    except Exception:
-        r = '例外'
-    if r is not None:
-        del 簿.事實[前長:]
-        簿.量名.pop('答', None)
-        簿.問, 讀者.未接 = (舊問, 舊未接)
-        return None
-    新 = 簿.新量名('面積')
-    簿.量名[新] = None
-    簿.量名.pop('答', None)
-    for k in range(前長, len(簿.事實)):
-        f = 簿.事實[k]
-        簿.事實[k] = tuple((新 if x == '答' else x for x in f))
-    簿.問 = 舊問
-    f = next((f for f in 簿.事實[前長:] if f[1] == 'W幾何問'))
-    return [(新, f[5], '')]
+    r = W.幾何求格(讀者, 'What is its area?', '面積')
+    return [(r[0], r[1], '')] if r else None
 
 def _文圖形底(底字, 前句) -> bool:
     import 圖形
