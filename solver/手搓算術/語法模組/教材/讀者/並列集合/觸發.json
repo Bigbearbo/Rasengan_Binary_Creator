@@ -125,6 +125,113 @@
    "jointly"
   ]
  },
+ "不點名群": {
+  "_說明": "五十三任 12-22（GPT 1356 #88～#92；併入 比率平均.py 的平均／知和與 Beta 算術平均，全線只此一條）：平均×個數＝合計。<角>＝群的名詞、<物>＝平均的量、<得><失>＝動詞表、<列>＝數列、<均>＝平均詞。外人＝一定不在群裡的對象（friend 可能在群裡，不收）；非份＝這些單位當個數時是速率，不收；動詞屬性＝動詞帶出的量。立群之後有一句讀不懂就守門。",
+  "給": [
+   "give",
+   "gives",
+   "gave"
+  ],
+  "外人": [
+   "teacher",
+   "shop",
+   "store",
+   "charity",
+   "shopkeeper",
+   "clerk",
+   "parent",
+   "parents",
+   "mother",
+   "father",
+   "bank",
+   "school"
+  ],
+  "群名": [
+   "group",
+   "class",
+   "team",
+   "club",
+   "them",
+   "line",
+   "room"
+  ],
+  "序數": {
+   "third": 3,
+   "fourth": 4,
+   "fifth": 5,
+   "sixth": 6,
+   "seventh": 7,
+   "eighth": 8,
+   "ninth": 9,
+   "tenth": 10,
+   "eleventh": 11,
+   "twelfth": 12
+  },
+  "率屬性": [
+   "speed",
+   "rate"
+  ],
+  "泛稱": [
+   "amount",
+   "number",
+   "value",
+   "money"
+  ],
+  "順序": [
+   "內轉",
+   "給外",
+   "得",
+   "失",
+   "各得",
+   "各失",
+   "加入",
+   "離開",
+   "部分"
+  ],
+  "句型": {
+   "群": "(?i)^(?:a group of\\s+)?(?P<k>\\d+|two|three|four|five|six)\\s+(?P<role>[a-z]+)\\s+(?:have|has|had|own|scored|earned)\\s+an?\\s+<均>(?:\\s+(?P<attr>[a-z]+))?\\s+of\\s+(?P<num>\\d+(?:\\.\\d+)?)(?:\\s+(?P<item>[a-z]+))?(?:\\s+each)?\\s*\\.?$",
+   "內轉": "(?i)^(?:(?:then|later|after that|next|now),?\\s+)?(?:one|a|1)\\s+<角>\\s+<給>\\s+(?:another\\s+<角>\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+<物>|(?P<num2>\\d+(?:\\.\\d+)?)\\s+<物>\\s+to\\s+another\\s+<角>)\\s*\\.?$",
+   "給外": "(?i)^(?:(?:then|later|after that|next|now),?\\s+)?(?:one|a|another|1)\\s+<角>\\s+<給>\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+<物>\\s+to\\s+(?:a|the|his|her|their)\\s+<外人>\\s*\\.?$",
+   "得": "(?i)^(?:(?:then|later|after that|next|now),?\\s+)?(?:one|a|another|1)\\s+<角>\\s+<得>\\s+(?P<num>\\d+(?:\\.\\d+)?)(?:\\s+more)?\\s+<物>(?:\\s+from\\s+(?:a|the|his|her|their)\\s+<外人>)?\\s*\\.?$",
+   "失": "(?i)^(?:(?:then|later|after that|next|now),?\\s+)?(?:one|a|another|1)\\s+<角>\\s+<失>\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+<物>(?:\\s+(?:on|at)\\s+(?:a|an|the|some)?\\s*[a-z]+)?\\s*\\.?$",
+   "各得": "(?i)^(?:(?:then|later|after that|next|now),?\\s+)?(?:each|every)\\s+<角>\\s+<得>\\s+(?P<num>\\d+(?:\\.\\d+)?)(?:\\s+more)?\\s+<物>(?:\\s+from\\s+(?:a|the|his|her|their)\\s+<外人>)?\\s*\\.?$",
+   "各失": "(?i)^(?:(?:then|later|after that|next|now),?\\s+)?(?:each|every)\\s+<角>\\s+<失>\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+<物>(?:\\s+(?:on|at)\\s+(?:a|an|the|some)?\\s*[a-z]+)?\\s*\\.?$",
+   "加入": "(?i)^(?:(?:then|later|after that|next|now),?\\s+)?(?:a|an|one|another)\\s+(?:new\\s+|(?P<序><序數>)\\s+)?<角>\\s+(?:with|who\\s+has)\\s+(?:(?:a|an)\\s+<物>\\s+of\\s+)?(?P<num>\\d+(?:\\.\\d+)?)(?:\\s+<物>)?\\s+(?:joins|joined)(?:\\s+(?:the|their)?\\s*<群名>)?\\s*\\.?$",
+   "離開": "(?i)^(?:(?:then|later|after that|next|now),?\\s+)?(?:a|an|one)\\s+<角>\\s+(?:with|who\\s+has)\\s+(?:(?:a|an)\\s+<物>\\s+of\\s+)?(?P<num>\\d+(?:\\.\\d+)?)(?:\\s+<物>)?\\s+(?:leaves|left)(?:\\s+(?:the|their)?\\s*<群名>)?\\s*\\.?$",
+   "群均句": "(?i)^the\\s+<均>(?:\\s+(?P<attr>[a-z]+))?\\s+of\\s+(?:(?:the|these|those|his|her|their|all)\\s+)*(?P<k>\\d+|two|three|four|five|six)\\s+(?:[a-z]+\\s+)?(?P<role>[a-z]+)\\s+(?:is|was|equals)\\s+(?P<num>\\d+(?:\\.\\d+)?)(?:\\s+(?P<item>[a-z]+))?\\s*\\.?$",
+   "群人均": "^(?:[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey|(?:[Aa]n?|[Tt]he)\\s+[a-z]+)\\s+(?P<v>scored|scores|got|gets|has|had|earned|earns)\\s+an?\\s+<均>(?:\\s+(?P<attr>[a-z]+))?\\s+of\\s+(?P<num>\\d+(?:\\.\\d+)?)(?:\\s+(?P<item>[a-z]+))?\\s+(?:on|in|over|across|for)\\s+(?:(?:the|these|those|his|her|their|all)\\s+)*(?P<k>\\d+|two|three|four|five|six)\\s+(?:[a-z]+\\s+)?(?P<role>[a-z]+)\\s*\\.?$",
+   "群和": "(?i)^the\\s+(?:sum|total)\\s+of\\s+(?:(?:the|these|those|his|her|their|all)\\s+)*(?P<k>\\d+|two|three|four|five|six)\\s+(?:[a-z]+\\s+)?(?P<role>[a-z]+)\\s+(?:is|was|equals)\\s+(?P<num>\\d+(?:\\.\\d+)?)(?:\\s+(?P<item>[a-z]+))?\\s*\\.?$",
+   "群屬和": "(?i)^the\\s+(?:(?:sum|total)\\s+of\\s+(?:the|their)\\s+|total\\s+)(?P<attr>[a-z]+)\\s+of\\s+(?:(?:the|these|those|his|her|their|all)\\s+)*(?P<k>\\d+|two|three|four|five|six)\\s+(?:[a-z]+\\s+)?(?P<role>[a-z]+)\\s+(?:is|are|was)\\s+(?P<num>\\d+(?:\\.\\d+)?)(?:\\s+(?P<item>[a-z]+)(?:\\s+old)?)?\\s*\\.?$",
+   "群列": "^(?:[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey|(?:[Aa]n?|[Tt]he)\\s+[a-z]+)\\s+(?P<v>scored|got|read|ran|walked|earned|spent|collected|sold|baked|made|saved)\\s+<列>(?:\\s+(?P<item>[a-z]+))?\\s+(?:on|in|over|across|for)\\s+(?:(?:the|these|those|his|her|their|all)\\s+)*(?P<k>\\d+|two|three|four|five|six)\\s+(?P<role>[a-z]+)\\s*\\.?$",
+   "部分": "(?i)^(?P<k2>\\d+)\\s+of\\s+(?:(?:the|these|those)\\s+(?:<角>|numbers)|them)\\s+(?:are|were)\\s+<列>\\s*\\.?$",
+   "問均": "(?i)^(?:what\\s+(?:is|was|will\\s+be|would\\s+be)|find|calculate|determine)\\s+(?:their|the|his|her)\\s+(?:new\\s+)?<均>(?:\\s+(?P<adj>(?!of\\b|for\\b|on\\b|in\\b|now\\b)[a-z]+))??(?:\\s+(?P<attr>(?!of\\b|for\\b|on\\b|in\\b|now\\b)[a-z]+))?(?:\\s+of\\s+(?P<of1>[a-z]+)(?=\\s+(?:of|for|in|now)\\b|\\s*[?.]?$))?(?:\\s+(?:of|for|on)\\s+(?:(?:the|these|those|his|her|their|all|a|an|each)\\s+)*(?:(?:remaining|other)\\s+)?(?:(?P<n>\\d+|two|three|four|five|six)\\s+)?(?:remaining\\s+)?(?:(?P<adj2>[a-z]+)\\s+)??(?P<role>(?!group|class|team|money)[a-z]+)|\\s+of\\s+(?:the\\s+(?:group|class|team)|them))?(?:\\s+in\\s+(?P<u>[a-z]+))?(?:\\s+now)?\\s*[?.]?$",
+   "問和": "(?i)^(?:what\\s+(?:is|was)|find|calculate)\\s+(?:their|the|his|her)\\s+(?:sum|total)(?:\\s+(?P<attr>(?!of\\b|for\\b|on\\b|in\\b)[a-z]+))?(?:\\s+(?:of|for|on)\\s+(?:(?:the|these|those|his|her|their|all|a|an|each)\\s+)*(?:(?:remaining|other)\\s+)?(?:(?P<n>\\d+|two|three|four|five|six)\\s+)?(?:remaining\\s+)?(?:(?P<adj2>[a-z]+)\\s+)??(?P<role>(?!group|class|team|money)[a-z]+)|\\s+of\\s+(?:the\\s+(?:group|class|team)|them))?\\s*[?.]?$|^how\\s+(?:many|much)\\s+(?:total\\s+)?(?P<of1>[a-z]+)\\s+(?:do|does|did)\\s+(?:[a-z]+|the\\s+[a-z]+)\\s+(?:score|get|earn|have)\\s*(?:now\\s+)?(?:(?:in\\s+total|altogether|in\\s+all)(?:\\s+now)?)?\\s*\\?$",
+   "問缺": "(?i)^what\\s+(?:is|was)\\s+the\\s+(?:other|missing|remaining|last|(?P<序><序數>))\\s+(?P<role>[a-z]+)\\s*\\??$"
+  },
+  "平均詞": [
+   "average",
+   "mean"
+  ],
+  "列": "(?P<list>\\d+(?:\\.\\d+)?(?:\\s*,\\s*\\d+(?:\\.\\d+)?)*\\s*,?\\s*and\\s+\\d+(?:\\.\\d+)?)",
+  "非份": [
+   "hour",
+   "hours",
+   "minute",
+   "minutes",
+   "second",
+   "seconds"
+  ],
+  "動詞屬性": {
+   "scored": "score",
+   "scores": "score"
+  },
+  "同量": {
+   "score": [
+    "point",
+    "mark"
+   ]
+  }
+ },
  "先於敘": true,
  "動詞表": {
   "得": [
@@ -221,10 +328,11 @@
   "six": 6
  },
  "種": "讀者",
- "序": 50,
+ "序": 9,
  "說明": "讀並列主詞合計（A, B, and C have N X in total/altogether）與並列各自持有／得失（A and B both/each <verb> N X）成核心事實；五十二任 12-22 #501 卡二丁（總指揮核：群組沿用本卡、their 綁這一群、不另做複數主詞解析）：並列平均（A, B and C have an average of M X）＝合計 g、比較(g, 均, 倍 n)；問 their (new) average → 問時點的 加總(g', 成員)、比較(g', 均', 倍 n)",
  "讀句函式": "規則:讀句",
  "題文": [
+  "(?i)\\b(?:average|mean)\\b.*\\bof\\b|\\b(?:sum|total)\\b.*\\bof\\b|\\b(?:average|mean)\\b",
   "\\b[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+\\s+(?:have|had|own|owned|hold|held)\\s+\\d+(?:\\.\\d+)?\\s+[A-Za-z]+\\s+(?:in total|altogether|combined|together)\\b",
   "\\b[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+\\s+(?:both|each)\\s+[a-z]+\\s+\\d+(?:\\.\\d+)?\\s+[A-Za-z]+\\b",
   "\\b[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+\\s+(?:have|had|own|owned|hold|held)\\s+an\\s+average\\s+of\\s+\\d"

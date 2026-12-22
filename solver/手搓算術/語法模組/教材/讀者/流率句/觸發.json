@@ -5,8 +5,11 @@
  "先於敘": true,
  "說明": "示範教材（Claude 12-21，給 Neon 對照）：每句只產自己那句的事實、綁到簿上的容器／機器、寫進共用 讀者.簿；不算答案、不留私人表、沒有題型公式。率×時長累積、加上原有量、相減相比，全交因果模擬／通用求解（主線既有的 率＋移轉 公理）。",
  "讀句函式": "規則:讀",
- "讀問函式": "規則:讀問",
+ "讀問優先函式": "規則:讀到界問",
  "收尾函式": "規則:收尾",
+ "依賴": [
+  "容器滿載度句"
+ ],
  "事實格式": "率(g, T, 物, r)＋移轉(外 -> 容器, 物, g)／移轉(容器 -> 外, 物, g)；T＝簿上同一時間單位共用的一個時長量（簿.時長[單位]）",
  "題文": [
   "(?i)\\b\\d+(?:\\.\\d+)?\\s+[a-z]+(?:\\s+of\\s+[a-z]+)?\\s+(?:per|a|an|each|every)\\s+(?:second|minute|hour|day|week)\\b"
@@ -60,22 +63,53 @@
    "valve"
   ]
  },
- "率尾": "(?P<n>\\d+(?:\\.\\d+)?) (?P<u>[a-z]+)(?: of [a-z]+)? (?:per|a|an|each|every) (?P<t>[a-z]+)",
+ "率尾": "(?P<n>\\d+(?:\\.\\d+)?) (?P<u>[a-z]+)(?: of [a-z]+)? (?:per|a|an|each|every) (?P<t>[a-z]+)(?: at the same time)?",
+ "容器": "(?:(?:the|an?|an empty|each) [a-z]+|it|[a-z]+ (?-i:[A-Z]))",
+ "接流出": "(?i)^(?P<前>.+?),? and (?:it |water )?(?P<後>(?:flows|leaks|drains|runs|pours|drips|goes|is pumped) out(?: of .+?)?(?: at)? .+)$",
+ "缺流速": [
+  "(?i)\\b(?:flows?|flowing|pours?|runs?|leaks?|leaking|drains?|draining|drips?|dripping|(?:is|being) pumped|comes?) (?:in|into|out|away|from)\\b",
+  "(?i)\\b(?:is|starts?|begins?) (?:to )?(?:leak|drain|drip)(?:ing)?\\b",
+  "(?i)\\b(?:another|second|third|other|also (?:has|have) an?|there is (?:also )?an?)\\b[a-z ]*\\b(?:drain|leak|hole|pipe|tap|faucet|pump|inlet|outlet|hose)\\b"
+ ],
+ "沒在流": "(?i)\\b(?:no|not|never|nothing|closed|shut|off|blocked|plugged|stops?|stopped)\\b",
  "句型": {
-  "流入": "(?i)^(?:(?:the )?[a-z]+ )?(?P<動>flows|pours|runs|drips|is pumped|is poured|comes|goes) in(?:to (?P<容>(?:the|an?|an empty) [a-z]+))?(?: at(?: a rate of)?)? {率尾}\\.?$",
-  "流出": "(?i)^(?:(?:the )?[a-z]+ )?(?P<動>leaks|drains|flows|runs|is pumped|pours|drips|goes) out(?: of (?P<容>(?:the|an?) [a-z]+))?(?: at(?: a rate of)?)? {率尾}\\.?$",
+  "流入": "(?i)^(?:(?:the )?[a-z]+ )?(?P<動>flows|pours|runs|drips|is pumped|is poured|comes|goes) in(?:to (?P<容>{容器}))?(?: at(?: a rate of)?)? {率尾}\\.?$",
+  "流出": "(?i)^(?:(?:the )?[a-z]+ )?(?P<動>leaks|drains|flows|runs|is pumped|pours|drips|goes) out(?: of (?P<容>{容器}))?(?: at(?: a rate of)?)? {率尾}\\.?$",
   "裝置進": "(?i)^(?:an?|the|one) (?P<裝>(?:pipe|tap|faucet|hose|pump|inlet)(?: [A-Z])?) (?:fills|adds|pumps|pours|puts)(?: (?P<容>the [a-z]+) (?:at|with))? {率尾}(?: into (?P<容2>the [a-z]+))?\\.?$",
   "裝置出": "(?i)^(?:an?|the|one) (?P<裝>(?:drain|outlet|leak|hole|pipe|pump)(?: [A-Z])?) (?:drains|removes|empties|takes out|lets out)(?: (?P<容>the [a-z]+) (?:at|of))? {率尾}(?: (?:from|out of) (?P<容2>the [a-z]+))?\\.?$",
-  "產出": "^(?P<主>Machine [A-Z]|(?:The )?(?:first|second) machine|[A-Z][a-z]+) (?:can )?(?:makes|make|produces|produce|prints|print|bakes|bake|packs|pack|builds|build|fills|fill) {率尾}\\.?$",
   "時長": "(?i)^(?:the |both |all )?(?:[a-z]+ )*?(?:run|runs|work|works|flow|flows|operate|operates|is left open|are left open|stays? open|keeps? running) for (?P<n>\\d+(?:\\.\\d+)?) (?P<t>[a-z]+)\\.?$",
   "裸時長": "(?i)^(?:after |for |in )?(?P<n>\\d+(?:\\.\\d+)?) (?P<t>[a-z]+)\\.?$",
   "關閉": "(?i)^(?:the |a |an )?(?P<裝>[a-z]+(?: [A-Z])?) (?:is|was|stays|stayed|remains|remained|is kept|was kept|is left|was left) (?:closed|shut|turned off|switched off|blocked|plugged|not open|not opened|not running)(?: (?P<全>the whole time|all the time|the entire time|throughout|for the whole (?:time|period))| for the first (?P<n>\\d+(?:\\.\\d+)?) (?P<t>[a-z]+))?\\.?$",
   "空": "(?i)\\b(?:an empty|the empty|is empty|was empty|empty at first)\\b"
  },
+ "界": {
+  "空": [
+   "empty",
+   "empties",
+   "emptied",
+   "drain",
+   "drained"
+  ],
+  "滿": [
+   "full",
+   "fill",
+   "filled"
+  ]
+ },
+ "到界問": {
+  "頭": "(?:(?:after |in )?how (?:many (?:more )?(?P<t>[a-z]+)|long)(?: (?:will it be|will it take|would it take|does it take|did it take|is it|will pass|pass|will the water (?:flow|drain|run)))?|(?:find|determine|calculate) (?:the (?:number of (?P<t2>[a-z]+)|time)(?: (?:it (?:will )?takes?|needed|required))?))",
+  "容": "(?:it|(?:the )?(?P<c>[a-z]+(?: [a-z]+)?))",
+  "界": "(?P<界>empty|empties|emptied|drain|drained|full|fill|filled)",
+  "型": [
+   "(?i)^{頭} (?:until|till|before) {容} (?:is|will be|becomes?|gets?)(?: completely| totally)? {界}(?: up| completely)?\\s*[?.]?$",
+   "(?i)^{頭} (?:until|till|before) {容} {界}(?: up| completely)?\\s*[?.]?$",
+   "(?i)^{頭} (?:for )?{容} to(?: be| become| get)?(?: completely| totally)? {界}(?: up| completely)?\\s*[?.]?$",
+   "(?i)^{頭} to(?: completely)? {界}(?: up)? {容}(?: up| completely)?\\s*[?.]?$",
+   "(?i)^{頭} will {容} (?:be|become)(?: completely| totally)? {界}\\s*[?.]?$"
+  ]
+ },
  "問型": {
-  "時長問": "(?i)^how (?:many (?P<t>[a-z]+)|long(?: in (?P<t2>[a-z]+))?) (?:will|would|does|did) it take(?: for)?(?: (?P<主>(?:the [a-z]+|Machine [A-Z]|[A-Z][a-z]+)))? to (?:hold|have|contain|reach|get|collect|make|produce|fill up with|be filled with) (?P<n>\\d+(?:\\.\\d+)?) (?P<u>[a-z]+)(?: of [a-z]+)?\\??$",
-  "末量問": "(?i)^how (?:many|much) (?P<u>[a-z]+)(?: of [a-z]+)? (?:are|is|will be|will there be) in (?P<容>the [a-z]+)(?: (?:after|at the end of) (?P<n>\\d+(?:\\.\\d+)?) (?P<t>[a-z]+))?\\??$",
-  "產差問": "^How many more (?P<u>[a-z]+) (?:does|did|will|can) (?P<A>Machine [A-Z]|(?:the )?(?:first|second) machine|[A-Z][a-z]+) (?:make|produce|print|bake|pack|build|fill) than (?P<B>Machine [A-Z]|(?:the )?(?:first|second) machine|[A-Z][a-z]+)(?: in (?P<n>\\d+(?:\\.\\d+)?) (?P<t>[a-z]+))?\\?$",
-  "產合問": "(?i)^how many (?P<u>[a-z]+) (?:do|did|will|can) (?:the (?:two|2) machines|both machines|they|the machines)(?: make| produce| print| bake| pack| build)(?: (?:together|altogether|in total))?(?: in (?P<n>\\d+(?:\\.\\d+)?) (?P<t>[a-z]+))?(?: (?:together|altogether|in total))?\\??$"
+  "剩多少問": "(?i)^how (?:much|many [a-z]+ of) (?P<w>[a-z]+) (?:is|will be|remains|will remain)(?: left| remaining| there)? in the (?P<c>[a-z]+(?: [a-z]+)?)\\s*\\??$",
+  "時長問": "(?i)^how (?:many (?P<t>[a-z]+)|long(?: in (?P<t2>[a-z]+))?) (?:will|would|does|did) it take(?: for)?(?: (?P<主>the [a-z]+))? to (?:hold|have|contain|reach|fill up with|be filled with) (?P<n>\\d+(?:\\.\\d+)?) (?P<u>[a-z]+)(?: of [a-z]+)?\\??$"
  }
 }

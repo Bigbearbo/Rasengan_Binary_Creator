@@ -157,7 +157,7 @@
   ]
  },
  "活動時長": {
-  "_說明": "五十二任 12-22（總指揮：組合出題 時長相加／混合單位／省略動詞 族）：活動時長.py 整題讀者用。時長片語 → 分鐘數（數＋minute(s)／hour(s) 另由 單位換算 換）；再段詞＝這段接在前一段後面（another 10 minutes／10 more minutes）；總詞＝問句尾的合計副詞（可省）",
+  "_說明": "五十二任 12-22（總指揮：組合出題 時長相加／混合單位／省略動詞 族）：活動時長.py 整題讀者用。時長片語 → 分鐘數（數＋minute(s)／hour(s) 另由 單位換算 換）；再段詞＝這段接在前一段後面（another 10 minutes／10 more minutes）；總詞＝問句尾的合計副詞（可省）；可省略活動＝Then 40 minutes. 沒寫動詞也接得上的活動（行進／停留類由 事件框架_時間帳 判，不列；Codex 0bdb38115）",
   "時長片語": {
    "half an hour": 30,
    "a half hour": 30,
@@ -175,7 +175,15 @@
    "minute",
    "minutes",
    "hour",
-   "hours"
+   "hours",
+   "second",
+   "seconds"
+  ],
+  "可省略活動": [
+   "play",
+   "work",
+   "talk",
+   "run"
   ],
   "再段詞": [
    "another",
@@ -884,37 +892,6 @@
   "its": "it",
   "their": "they"
  },
- "全但停詞": [
-  "for",
-  "to",
-  "in",
-  "on",
-  "at",
-  "and",
-  "from",
-  "with",
-  "of",
-  "into",
-  "by",
-  "but",
-  "then",
-  "each",
-  "every",
-  "per"
- ],
- "全但留動": [
-  "kept",
-  "keeps",
-  "keep",
-  "saved",
-  "saves",
-  "save",
-  "retained",
-  "retains",
-  "retain",
-  "held onto",
-  "held on to"
- ],
  "否定部分受詞": [
   "of them",
   "of the",
@@ -1134,6 +1111,179 @@
     "(?i)\\bin\\s+(?:a|the)\\s+(\\d+)\\s*:\\s*(\\d+)(?:\\s*:\\s*(\\d+))?\\s+ratio\\b",
     "in the ratio {1}:{2}{3}"
    ]
+  ]
+ },
+ "答案單位": {
+  "_說明": "五十三任 12-22：答案單位.py 用。速率縮寫→單位/單位；速率字母只在 X/Y 寫法裡認；片語停詞＝How many 複數物 後面不屬於物名的副詞、介詞",
+  "速率縮寫": {
+   "mph": "mi/h",
+   "kph": "km/h",
+   "kmh": "km/h",
+   "fps": "ft/s"
+  },
+  "速率字母": {
+   "h": "hour",
+   "hr": "hour",
+   "s": "second",
+   "m": "meter",
+   "mi": "mile",
+   "ft": "foot"
+  },
+  "片語停詞": [
+   "actually",
+   "under",
+   "over",
+   "above",
+   "below",
+   "beyond",
+   "short",
+   "ahead",
+   "behind",
+   "across",
+   "inside",
+   "outside",
+   "through",
+   "ever",
+   "just",
+   "also",
+   "again",
+   "together",
+   "today",
+   "tomorrow",
+   "yesterday",
+   "tonight"
+  ]
+ },
+ "未發生": {
+  "_說明": "五十三任 12-22（Neon 審主線自答錯 9 題）：題文正規._未發生／_末量子句／選一不明 用",
+  "得被動": [
+   "given",
+   "handed",
+   "sent",
+   "offered",
+   "paid",
+   "awarded",
+   "passed",
+   "lent",
+   "sold",
+   "shipped"
+  ],
+  "被動否定": [
+   "was not",
+   "were not",
+   "wasn't",
+   "weren't",
+   "was never",
+   "were never",
+   "has not been",
+   "have not been"
+  ],
+  "主動否定": [
+   "did not",
+   "didn't",
+   "never"
+  ],
+  "給原": [
+   "give",
+   "gave",
+   "send",
+   "sent",
+   "hand",
+   "handed",
+   "lend",
+   "lent",
+   "pay",
+   "paid",
+   "sell",
+   "sold"
+  ],
+  "計畫動": [
+   "promised to",
+   "planned to",
+   "agreed to",
+   "intended to",
+   "wanted to",
+   "offered to",
+   "meant to",
+   "was going to",
+   "decided to"
+  ],
+  "計畫原": [
+   "promise",
+   "plan",
+   "agree",
+   "intend",
+   "want",
+   "offer",
+   "mean",
+   "decide"
+  ],
+  "沒做": [
+   "forgot",
+   "never did",
+   "did not",
+   "didn't",
+   "changed his mind",
+   "changed her mind",
+   "did not do it",
+   "didn't do it",
+   "could not",
+   "couldn't"
+  ],
+  "替換問": [
+   "more",
+   "fewer",
+   "less",
+   "extra",
+   "save",
+   "saved",
+   "difference",
+   "instead",
+   "planned",
+   "plan",
+   "would",
+   "if",
+   "short",
+   "than",
+   "originally",
+   "supposed"
+  ],
+  "給動": [
+   "gave",
+   "sold",
+   "sent",
+   "handed",
+   "lent",
+   "donated",
+   "gives",
+   "sells",
+   "sends",
+   "hands",
+   "lends",
+   "donates"
+  ],
+  "留動": [
+   "kept",
+   "keeps",
+   "still has",
+   "still had"
+  ],
+  "選一略過": [
+   "each",
+   "per",
+   "every",
+   "for",
+   "can",
+   "could",
+   "may",
+   "might",
+   "if",
+   "either way",
+   "minutes",
+   "hours",
+   "more",
+   "less",
+   "fewer"
   ]
  }
 }

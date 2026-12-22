@@ -37,17 +37,12 @@ def 讀檔(p):
                 答 = 答.split('####')[-1].strip()
             out.append({'號': d.get('題號') or d.get('id') or d.get('ID') or d.get('k') or i, '文': 文, '標': 答, '類': next((d[k] for k in 類欄 if d.get(k)), ''), '應拒': bool(d.get('應拒'))})
     else:
-        塊們 = re.split('\\n\\s*(?:---+)?\\s*\\n', open(p, encoding='utf-8-sig').read())
-        for i, 塊 in enumerate((b for b in 塊們 if b.strip()), 1):
-            標 = None
-            行們 = []
-            for 行 in 塊.strip().splitlines():
-                m = re.match('\\s*(?:Answer|答案)\\s*[:：]\\s*(.+)', 行)
-                if m:
-                    標 = m.group(1).strip()
-                else:
-                    行們.append(行)
-            out.append({'號': i, '文': ' '.join(行們).strip(), '標': 標, '類': ''})
+        工具夾 = os.path.dirname(os.path.abspath(__file__))
+        if 工具夾 not in sys.path:
+            sys.path.insert(0, 工具夾)
+        import 題目入口
+        for i, x in enumerate(題目入口.切題(open(p, encoding='utf-8-sig').read()), 1):
+            out.append({'號': i, '文': x['題'], '標': x['答'], '類': ''})
     return [t for t in out if t['文']]
 
 def 路分類(r):

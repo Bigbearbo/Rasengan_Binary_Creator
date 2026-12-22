@@ -20,6 +20,13 @@ def _問物(題, 單位):
             基 = m[2]
     return 基 + 每 + 分母
 
+def _多問同單位(題):
+    import 題文正規
+    句 = 題文正規.切句(題, '縮寫合併')
+    身 = ' '.join((s for s in 句 if '?' not in s))
+    標 = [答案單位.問句單位(f'{身} {s}') for s in 句 if '?' in s]
+    return bool(標) and all((x['狀態'] == '定' and 答案單位.同(x['單位'], 標[0]['單位']) for x in 標))
+
 def 加顯示(題, 原):
     if 原.get('判') != '答' or 原.get('答') is None or (not 答案單位.開()):
         return 原
@@ -29,7 +36,7 @@ def 加顯示(題, 原):
         數 = Fraction(值)
     except (ValueError, ZeroDivisionError):
         return r
-    if 題.count('?') > 1:
+    if 題.count('?') > 1 and (not _多問同單位(題)):
         return r
     u, 源 = 答案單位.答單位(題, 原)
     if 源 == '問句':

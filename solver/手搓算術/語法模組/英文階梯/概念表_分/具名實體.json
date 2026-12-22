@@ -1,0 +1,83 @@
+{
+ "說明": "具名實體.py／具名圖形.py 的字表（五十三任 12-22）。代號＝類名後面單獨一個大寫字母（Square A、Tank B）；I 不收（會跟代名詞混）",
+ "代號": "[A-HJ-Z]",
+ "共同": {
+  "both": 2,
+  "the two": 2,
+  "the": 0,
+  "each": 0,
+  "every": 0,
+  "all": 0,
+  "all the": 0,
+  "all of the": 0,
+  "each of the": 0,
+  "both of the": 2,
+  "both the": 2,
+  "each of the two": 2
+ },
+ "圖形": {
+  "剩詞": [
+   "has",
+   "have",
+   "is",
+   "are",
+   "was",
+   "with",
+   "and",
+   "a",
+   "an",
+   "the",
+   "its",
+   "it",
+   "measures",
+   "of",
+   "also",
+   "by",
+   "same"
+  ],
+  "倍": {
+   "twice": "2",
+   "double": "2",
+   "triple": "3",
+   "half": "1/2",
+   "the same as": "1",
+   "equal to": "1"
+  },
+  "關係": [
+   "(?i)^{甲} (?:has|have) (?:an? |the )?(?P<屬>{屬詞})(?: that is|,? which is)? (?P<倍>{倍}) (?:as (?:long|wide|high|tall|large|big|great) as )?(?:(?:that|the {屬詞}) of )?{乙}(?:'s(?: {屬詞})?)?\\.?$",
+   "(?i)^the (?P<屬>{屬詞}) of {甲} (?:is|equals) (?P<倍>{倍}) (?:as (?:long|wide|high|tall|large|big|great) as )?(?:(?:that|the {屬詞}) of )?{乙}(?:'s(?: {屬詞})?)?\\.?$",
+   "(?i)^{甲}'s (?P<屬>{屬詞}) (?:is|equals) (?P<倍>{倍}) (?:as (?:long|wide|high|tall|large|big|great) as )?(?:(?:that|the {屬詞}) of )?{乙}(?:'s(?: {屬詞})?)?\\.?$",
+   "(?i)^{甲} (?:has|have) the (?P<同>same) (?P<屬>{屬詞}) as {乙}\\.?$",
+   "(?i)^{甲} is (?P<倍>{倍}) as (?P<屬>{形詞}) as {乙}\\.?$"
+  ],
+  "問": {
+   "單": [
+    "(?i)^(?:what is|what's|find|calculate|determine|compute) (?:the )?(?P<求>{求}) of {甲}$",
+    "(?i)^(?:what is|what's|find|calculate|determine|compute) {甲}'s (?P<求>{求})$"
+   ],
+   "合": [
+    "(?i)^(?:what is|find|calculate|determine|compute) (?:their|the) (?:total|combined) (?P<求>{求})(?P<誰>| of {群})$",
+    "(?i)^(?:what is|find|calculate|determine|compute) the (?:sum|total) of (?:their|the) (?P<求>{求})(?P<誰>| of {群})$",
+    "(?i)^(?:what is|find|calculate|determine|compute) the (?P<求>{求}) of (?P<誰>{群}) (?:altogether|combined|in total|together)$"
+   ],
+   "差": [
+    "(?i)^how much (?P<比>[a-z]+) is the (?P<求>{求}) of {甲} than (?:that|the {求}) of {乙}$",
+    "(?i)^how much (?P<比>[a-z]+) is {甲}'s (?P<求>{求}) than {乙}'s(?: {求})?$",
+    "(?i)^by how much (?:is|does) the (?P<求>{求}) of {甲} (?P<比>[a-z]+|exceed)(?: than)? (?:that|the {求}) of {乙}$"
+   ]
+  },
+  "大": [
+   "larger",
+   "greater",
+   "bigger",
+   "more",
+   "longer",
+   "exceed"
+  ],
+  "小": [
+   "smaller",
+   "less",
+   "shorter"
+  ]
+ }
+}

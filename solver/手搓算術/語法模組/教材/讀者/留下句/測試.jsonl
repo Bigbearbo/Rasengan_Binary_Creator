@@ -1,0 +1,14 @@
+{"題": "Tom has 50 marbles. He gives away all of his marbles except 4. How many marbles does he have left?", "標": "4", "型": "正例"}
+{"題": "A bucket holds 40 liters of water. All but one fifth of the water is removed. How much water remains?", "標": "8", "型": "正例"}
+{"題": "Dana has 300 dollars. She donates all but 40% of her money. How much money does she have left?", "標": "120", "型": "正例"}
+{"題": "Mia has 36 stickers. She sells all but 7 of her stickers. How many stickers does Mia have now?", "標": "7", "型": "換說法"}
+{"題": "Rosa has 72 buttons. She throws away all but 1/8 of her buttons. How many buttons does she have left?", "標": "9", "型": "換說法"}
+{"題": "Paul has 70 cards. He sells all of his cards except 20%. How many cards does he have left?", "標": "14", "型": "換說法"}
+{"題": "A farmer has 17 sheep. All but 9 run away. How many sheep remain?", "標": "9", "型": "換說法"}
+{"題": "Sara had 45 beads. She kept all but 12 of her beads. How many beads does Sara have now?", "標": "33", "型": "換說法"}
+{"題": "Finn has 56 cards and Lily has 4 cards. He gives Lily all but 20 of his cards. How many cards does Lily have now?", "標": "40", "型": "換說法"}
+{"題": "Sam has 80 dollars. He spends all but one fourth of his money. How much money does he have left?", "標": "20", "型": "換數字"}
+{"題": "Tom has 64 marbles. He gives away all of his marbles except 9. How many marbles does he have left?", "標": "9", "型": "換數字"}
+{"題": "Tom has 50 marbles. He gives away all of his marbles except the red ones. How many marbles does he have left?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom has 50 marbles and Ben has 8 marbles. All but 4 of the marbles are lost. How many marbles are left?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom has 50 marbles. He gives away all of his marbles except 60. How many marbles does he have left?", "標": "拒", "型": "缺欄必拒"}

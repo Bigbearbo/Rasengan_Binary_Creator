@@ -1,0 +1,44 @@
+{
+ "名": "容器滿載度句",
+ "種": "讀者",
+ "序": 25,
+ "先於敘": true,
+ "說明": "容器滿容量＋滿載比例（half full／75% full／3/4 of its capacity／1/4 empty）→ 現量；後續注入／排出；還差多少才滿。Neon #533／#544 交件，五十三任 12-22 改接共用數詞（數.取值）、單位（單位換算.單位），刪私表",
+ "讀句函式": "規則:讀句",
+ "讀問優先函式": "規則:讀問",
+ "收尾函式": "規則:收尾",
+ "依賴": [
+  "流率句"
+ ],
+ "事實格式": "子表 容器滿載.容量＝cap；比較(初, cap, 倍 p)＋量(容器, 單位, 初)；1/4 empty＝比較(空, cap, 倍 p)＋加總(cap, 初, 空)；注入／排出＝移轉；問還差＝加總(cap, 容器.單位@t, 差)",
+ "題文": [
+  "(?i)\\b(?:full|empty|of its (?:total |full )?capacity)\\b",
+  "(?i)\\bcapacity\\b.*\\bfill\\b"
+ ],
+ "片段": {
+  "量": "(?P<n>\\d+(?:\\.\\d+)?) (?P<u>[a-z]+)(?: of (?P<質>[a-z]+))?",
+  "容": "(?P<c>[a-z]+(?: [a-z]+)?)",
+  "它": "(?:it|(?:the )?(?P<c>[a-z]+(?: [a-z]+)?))",
+  "滿": "(?:(?:initially|currently|originally|at first|now|already) )?(?:(?P<全>(?:completely )?full)|(?:filled (?:to|with) )?(?P<比>[^,?]+?) (?:full|(?P<空>empty)|of its (?:total |full )?capacity))(?: (?:of|with) [a-z]+| (?:at first|now|initially))?",
+  "接": "(?:(?:then|next|later|afterwards|after that),? )?"
+ },
+ "句型": {
+  "容量": "(?i)^(?:(?:(?P<空頭>an empty)|an?|the|one) )?{容} (?:(?P<空中>is (?:initially |currently )?empty) and )?(?:has a (?:total |maximum )?capacity of|can hold(?: up to| at most| a maximum of)?|(?P<持>holds)|holds (?:up to|at most)) {量}(?: when (?:it is )?(?:completely )?full)?(?:,? and (?:it )?(?P<後>(?:is|was) .+?))?\\.?$",
+  "容量是": "(?i)^the capacity of (?:an?|the) {容} is {量}(?:,? and (?:it )?(?P<後>(?:is|was) .+?))?\\.?$",
+  "容量前置": "(?i)^(?:an?|the|one) (?P<n>\\d+(?:\\.\\d+)?)[- ](?P<u>[a-z]+) {容} (?P<後>(?:is|was) .+?)\\.?$",
+  "全空": "(?i)^(?:both )?(?P<甲>.+?)(?:,? and (?P<乙>.+?))? (?:is|are|was|were) (?:both |initially |currently )*empty(?: at first)?\\.?$",
+  "滿載": "(?i)^{它} (?:is|was) {滿}\\.?$",
+  "滿載後": "(?i)^(?:is|was) {滿}$",
+  "注入": [
+   "(?i)^{接}(?P<誰>someone|[a-z]+|a tap|a pipe) (?:pours?|poured|adds?|added|puts?|put) {量}(?: (?:in|into|to) {它})?\\.?$",
+   "(?i)^{接}{量} (?:is|are|was|were) (?:added|poured)(?: (?:in|into|to) {它})?\\.?$"
+  ],
+  "排出": [
+   "(?i)^{接}{量} (?:leaks? out|leaked out|drains? out|drained out|(?:is|are|was|were) (?:removed|drained|used|taken out|poured out))(?: (?:of|from) {它})?\\.?$",
+   "(?i)^{接}(?P<誰>someone|[a-z]+|a drain) (?:removes?|removed|drains?|drained|takes? out|took out|pours? out|poured out|uses?|used) {量}(?: from {它})?\\.?$"
+  ]
+ },
+ "問型": {
+  "還差": "(?i)^how (?:many|much) more (?P<u>[a-z]+)(?: of [a-z]+)? (?:(?:is|are) (?:needed|required) to fill|(?:must|should|can) be added to fill|(?:does it|do (?:you|we)) (?:take|need) to fill)(?: up)? {它}(?: up| completely)?\\?*$"
+ }
+}

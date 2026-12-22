@@ -141,6 +141,17 @@ def solve(text, version=FACT):
     return r
 
 
+def _逐句拒因(raw, 只錯=False):
+    """每句一行：✓ 誰讀成了／✗ 讀不懂＋每個讀者說的原因（指揮前置 的 逐句拒因，只給顯示）。"""
+    out, keep = [], False
+    for s in (raw or {}).get("逐句拒因") or []:
+        if s.startswith("第"):
+            keep = "✗" in s[:8]
+        if keep or not 只錯:
+            out.append(s.replace("|", "/").replace("$", "＄"))
+    return out
+
+
 def _solve_steps(text, version=FACT):
     """逐題產生：每解完一題 yield 一次「目前為止」的 7 格（第一格標進度），最後 yield 完整結果。"""
     text = (text or "").strip()
@@ -188,7 +199,7 @@ def _solve_steps(text, version=FACT):
         verdict = _verdict(ans, gold)
         results.append((col, ans, gold, verdict))
         raw = d.get("raw") or {}
-        why = "" if ans is not None and col == "主" else str(d.get("refusal") or raw.get("拒因") or "")[:120].replace("|", "/")
+        why = "" if ans is not None and col == "主" else str(d.get("refusal") or raw.get("拒因") or "")[:400].replace("|", "/")
         bnote = ""
         if before is not None:
             bnote = f" (before correction / 訂正前 {before[0]} {before[1] if before[1] is not None else '—'})"
@@ -203,6 +214,8 @@ def _solve_steps(text, version=FACT):
             fields += [f"Gold / 標答: {gold}", f"Result / 對錯: {verdict}"]
         if why:
             fields.append(f"Refusal / 拒因: {why}")
+            # 12-22 使用者「之後把拒因寫詳細點」：多題只列讀不懂的句子，單題在下面列全部
+            fields += _逐句拒因(raw, 只錯=True)
         fields.append(f"Problem / 題目: {it['題'][:120]}{'…' if len(it['題']) > 120 else ''}")
         blk = "  \n".join(fields)
         rows.append(blk)
@@ -227,7 +240,8 @@ def _solve_steps(text, version=FACT):
     if corr_md:
         corr_md = "\n\n" + corr_md
     if n == 1:
-        head = r[0] + f"\n\nVersion / 版本 · {label}" + (f"\n\nGold / 標答: {gold} → {verdict}" if gold is not None else "") + corr_md + "\n\n" + summ
+        detail = _逐句拒因(raw) if why else []
+        head = r[0] + ("\n\n" + "  \n".join(["**Sentence by sentence / 逐句**"] + detail) if detail else "") + f"\n\nVersion / 版本 · {label}" + (f"\n\nGold / 標答: {gold} → {verdict}" if gold is not None else "") + corr_md + "\n\n" + summ
         yield (head,) + tuple(r[1:])
         return
     # 12-21 使用者 08:40「跑完題目，原本的跑題條那裡輸出整體成績，這樣我就不用往下拉」（規格：發布\Space頁面規格.md）

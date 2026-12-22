@@ -1,7 +1,7 @@
 # solver/ — Speaking Python solver (English main line + early Chinese reader)
 
 Updated: 2026-12-22 (auto-synced every 12 h by `GitHub同步.py`; first sync 2026-12-14)
-Version: development repo HEAD `f1c3f5f2a46e45146f83fbcaeda1ffa3732274cf` (also in `FROZEN_COMMIT.txt`).
+Version: development repo HEAD `937701a5a642fcb6a3b7e1aa52e1a8f1eb9adede` (also in `FROZEN_COMMIT.txt`).
 Previous snapshot (v1.0, 2026-12-05): tag `archive/solver-v1.0-20261205`.
 
 Same package as the Hugging Face Space *speaking-python*: rule-based Python, no LLM / API calls.

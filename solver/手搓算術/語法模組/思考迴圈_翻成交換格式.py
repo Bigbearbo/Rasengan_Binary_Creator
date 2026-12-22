@@ -131,7 +131,7 @@ class _簿:
         return f'{前}{self.名數}'
 
     def 可分(self, 單) -> bool:
-        return '/' in 單 or 單 == 'dollar' or 單 in ('速', '長', '時', 'percent') or (self.T模._維(單) is not None) or (self.物註.get(self.物.get(單)) == '可分') or _不可數(單)
+        return '/' in 單 or 單 == 'dollar' or 單 in ('速', '長', '時', 'percent') or (self.T模._維(單) is not None) or (單 == 'number') or (self.物註.get(self.物.get(單)) == '可分') or _不可數(單)
 
     def 輸出(self, b):
         T模 = self.T模

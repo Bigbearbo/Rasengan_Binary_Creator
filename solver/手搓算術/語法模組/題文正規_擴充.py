@@ -575,11 +575,19 @@ def 跨日時刻(q: str) -> bool:
 def 容器單量漏進表(q: str, 表文: str) -> str:
     if not 表文:
         return ''
+    from fractions import Fraction
+    單量式 = '(?i)\\bEach [a-z]+ (?:contains|holds|has) (\\d+(?:\\.\\d+)?) [a-z]+\\b'
+    在表 = lambda n: re.search(f'(?<![\\d./]){re.escape(n)}(?![\\d./])', 表文)
     q_chk = 每件雙屬性正規(q)
-    for m in re.finditer('(?i)\\bEach [a-z]+ (?:contains|holds|has) (\\d+(?:\\.\\d+)?) [a-z]+\\b', q_chk):
-        num = m.group(1)
-        if not re.search(f'(?<![\\d.]){re.escape(num)}(?![\\d.])', 表文):
-            return num
+    原們 = re.findall(單量式, q_chk)
+    漏們 = [(i, n) for i, n in enumerate(原們) if not re.search(f'(?<![\\d.]){re.escape(n)}(?![\\d.])', 表文)]
+    if not 漏們:
+        return ''
+    換們 = re.findall(單量式, 每件雙屬性正規(題文正規.單位統一(q)))
+    for i, n in 漏們:
+        if len(換們) == len(原們) and 換們[i] != n and 在表(str(Fraction(換們[i]))):
+            continue
+        return n
     return ''
 
 def 樹回退止血(原: str, r: dict) -> str:

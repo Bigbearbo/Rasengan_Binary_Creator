@@ -1365,6 +1365,12 @@ def 率主限題文(q):
     if 限 and (not re.search(f'(?i)\\bon the {限[0]} {限[1]}\\b', 身)):
         if any(((_率限(x) or ('', ''))[1] == 限[1] for x in 率們)):
             return f"【關係讀錯】問句問 on the {' '.join(限)}，題身的率是別的路段的"
+    時們 = [x for x in 句們[:-1] if re.search('(?i)\\bfor \\S+ (?:more )?(?:second|minute|hour|day|week|month|year)s?\\b', x)]
+    m = len(時們) == 1 and re.match('(?i)^\\s*(?:his|her|their|its) (?:[a-z]+ )?([a-z]+) [a-z]+ for \\S+ [a-z]+\\s*\\.?\\s*$', 時們[0])
+    if m:
+        主們 = [_率動根(x) for x in 率們]
+        if all(主們) and all((a[0].split()[-1] != m.group(1).lower() for a in 主們)):
+            return f'【關係讀錯】時長是 {m.group(1)} 的，題身的率是 {主們[0][0]} 的（時長不能借給別人）'
     return None
 
 def 問人不在題身(q):
@@ -4496,13 +4502,18 @@ def 多價各展開(q: str) -> str:
                 物們.append(w[:-1] + 'ies' if re.search('[^aeiou]y$', w) else w + ('es' if re.search('(?:s|sh|ch|x)$', w) else 's'))
             else:
                 物們.append(m.group(2).lower())
+    指 = 題文正規.全指對象(q)
+    if isinstance(指, tuple):
+        單 = {w.rstrip('s') for w in 指[1]}
+        物們 = [w for w in 物們 if w in 指[1] or w.rstrip('s') in 單]
+        句們[指[0]] = re.sub('\\b(?:both|all)(?: of them)?(?=[.!]$)', '1 of each', 句們[指[0]])
     if len(物們) < 2 or len(set(物們)) != len(物們) or re.search(_字RE('找零問'), 句們[-1]):
         return q
     RE = re.compile('^(?P<s>.*?\\b(?:' + '|'.join(map(re.escape, 買動)) + ')) (?P<n>\\d+(?:\\.\\d+)?) (?:' + '|'.join(map(re.escape, sorted(各指, key=len, reverse=True))) + ')(?P<e>[.!])$')
     import 思考迴圈_方程 as 方
     改 = False
     for i, t in enumerate(句們[:-1]):
-        m = RE.match(方._數正規(t))
+        m = RE.match(t) or RE.match(方._數正規(t))
         if m:
             句們[i] = f"{m['s']} " + ' and '.join((f"{m['n']} {w}" for w in 物們)) + m['e']
             改 = True

@@ -1,0 +1,30 @@
+{"題": "A tank has a capacity of 200 liters. It is initially half full. Someone pours 30 liters into the tank. How many liters of water are in the tank now?", "標": "130", "型": "正例"}
+{"題": "A tank can hold 120 liters of water. It is one-fourth full. Then 25 liters of water are added. How many liters of water are in the tank now?", "標": "55", "型": "正例"}
+{"題": "A water tank holds 80 liters when full. It is currently 25 percent full. How many liters of water are in the tank?", "標": "20", "型": "正例"}
+{"題": "A bucket has a capacity of 50 liters. It is three-fifths full. How many more liters of water are needed to fill it?", "標": "20", "型": "正例"}
+{"題": "A tank has a capacity of 100 liters. It is half full. Then 15 liters of water leak out. How many liters of water remain in the tank?", "標": "35", "型": "正例"}
+{"題": "The capacity of a barrel is 160 liters. It is filled to 3/4 of its capacity. How many more liters of water are needed to fill it?", "標": "40", "型": "換說法"}
+{"題": "A jar holds 40 liters when full. The jar is 40% full. Someone adds 10 liters into the jar. How many liters of water are in the jar now?", "標": "26", "型": "換說法"}
+{"題": "A container has a capacity of 240 liters. It is three-eighths full. Then 30 liters of water are removed. How many liters of water remain in the container?", "標": "60", "型": "換數字"}
+{"題": "A pool has a capacity of 500 liters. It is twenty percent full. Someone pours 150 liters into the pool. How many more liters of water are needed to fill it?", "標": "250", "型": "換數字"}
+{"題": "A tank is initially half full. Someone pours 30 liters into the tank. How many liters of water are in the tank now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A tank has a capacity of 100 liters. It is 5/4 full. How many liters of water are in the tank?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A tank has a capacity of 100 liters. It is half full. Then 10 gallons of water are added. How many liters of water are in the tank now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A tank has a capacity of 100 liters. It is half full. Someone pours 80 liters into the tank. How many liters of water are in the tank now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A tank holds 120 liters and is 75% full. Water drains out at 5 liters per minute. How many minutes until the tank is empty?", "標": "18", "型": "正例"}
+{"題": "A tank has a capacity of 200 liters. It is three-fifths full. Water leaks out at 4 liters per minute. How long will it take for the tank to be empty?", "標": "30", "型": "換說法"}
+{"題": "A pool can hold 600 gallons of water. The pool is half full. Water flows into the pool at 20 gallons per minute. How many minutes will it take to fill the pool?", "標": "15", "型": "換數字"}
+{"題": "A tank holds 120 liters and is 1/4 empty. Water drains out at 5 liters per minute. How many minutes until the tank is empty?", "標": "18", "型": "換說法"}
+{"題": "A tank can hold 120 liters. Water drains out at 5 liters per minute. How many minutes until the tank is empty?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A tank holds 120 liters. Water drains out at 5 liters per minute. How many minutes until the tank is empty?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A tank is 75% full. Water drains out at 5 liters per minute. How many minutes until the tank is empty?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A tank holds 120 liters and is 75% full. Water flows into the tank at 3 liters per minute. Water drains out at 5 liters per minute. How many minutes until the tank is empty?", "標": "45", "型": "正例"}
+{"題": "A tank holds 120 liters and is 75% full. Water flows into the tank at 5 liters per minute. Water drains out at 2 liters per minute. How many minutes until the tank is full?", "標": "10", "型": "換數字"}
+{"題": "A tank holds 120 liters and is 75% full. Water flows into the tank at 5 liters per minute. Water drains out at 2 liters per minute. How many minutes until the tank is empty?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A tank holds 120 liters and is 75% full. A barrel holds 80 liters and is half full. Water drains out of the barrel at 5 liters per minute. How many minutes until the barrel is empty?", "標": "8", "型": "正例"}
+{"題": "A tank holds 120 liters and is 75% full. Another tank holds 80 liters and is half full. Water drains out at 5 liters per minute. How many minutes until the tank is empty?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A tank holds 120 liters and is almost full. Water drains out at 5 liters per minute. How many minutes until the tank is empty?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tank A is empty and has a capacity of 60 liters. Tank B has a capacity of 90 liters. Water flows into Tank A at 5 liters per minute and flows out at 1 liter per minute. How many minutes will it take to fill Tank A?", "標": "15", "型": "正例"}
+{"題": "Tank B has a capacity of 90 liters. Tank A is empty and has a capacity of 60 liters. Water flows into Tank A at 5 liters per minute and flows out at 1 liter per minute. How many minutes will it take to fill Tank A?", "標": "15", "型": "換說法"}
+{"題": "Tank A is empty and has a capacity of 60 liters. Tank B has a capacity of 90 liters. Water flows into Tank A at 5 liters per minute and flows out at 1 liter per minute. How many minutes will it take to fill the tank?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tank A is empty and has a capacity of 60 liters. Tank A has a capacity of 80 liters. Water flows into Tank A at 5 liters per minute and flows out at 1 liter per minute. How many minutes will it take to fill Tank A?", "標": "拒", "型": "缺欄必拒"}

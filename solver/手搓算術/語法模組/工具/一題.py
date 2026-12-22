@@ -176,6 +176,8 @@ def main(argv):
     for q in 題們:
         r = Z.事實表答(q)
         print(f"{r.get('判')} {r.get('答')} ｜{str(r.get('因'))[:160]}｜{r.get('來源')}｜答者 {r.get('答者')}｜{q[:90]}")
+        for s in r.get('逐句拒因') or []:
+            print('   ', s)
         if 看表 and r.get('表'):
             print(r['表'])
 if __name__ == '__main__':

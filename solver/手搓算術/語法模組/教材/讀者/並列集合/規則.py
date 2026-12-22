@@ -84,7 +84,8 @@ def _寫並列平均(讀者, 句號: int, 句: str, 人名們: list[str], item_r
     return None
 
 def 讀問優先(讀者, q: str):
-    r = _平均問(讀者, q)
+    群 = _不點名群(讀者)
+    r = _不點名群問(讀者, q, 群) if 群 else _平均問(讀者, q)
     if isinstance(r, tuple):
         讀者.簿.問 = r[1]
         return None
@@ -194,6 +195,9 @@ def _讀並列各自(讀者, 句號: int, 句: str, m):
 
 def 讀句(讀者, 句號: int, 句: str):
     s = 句.strip()
+    群 = _不點名群(讀者)
+    if 群:
+        return _讀不點名群(讀者, 句號, s, 群)
     正則 = _表['正則']
     m1 = re.match(正則['並列合計'], s)
     if m1:
@@ -222,6 +226,216 @@ def 讀句(讀者, 句號: int, 句: str):
         if len(已有) < 2:
             return '【規則守門】並列代詞找不到先前提到的成員，不猜主詞'
     return '不歸：不是並列集合句型'
+_立群鍵 = ('群', '群均句', '群人均', '群和', '群屬和', '群列')
+_問鍵 = ('問均', '問缺', '問和')
+
+def _單(w: str) -> str:
+    from 分層 import 詞形
+    return 詞形.詞組單數(w.lower()) if w else ''
+
+def _個數(w: str) -> int:
+    return int(w) if w.isdigit() else _表['數詞'][w.lower()]
+
+def _群式(鍵: str, 群: dict | None=None) -> str:
+    表 = _表['不點名群']
+    式 = 表['句型'][鍵].replace('<列>', 表['列']).replace('<均>', f"(?:{_式(表['平均詞'])})").replace('<序數>', _式(表['序數']))
+    for 記, 詞們 in (('<得>', _表['動詞表']['得']), ('<失>', _表['動詞表']['失']), ('<給>', 表['給']), ('<外人>', 表['外人']), ('<群名>', 表['群名'])):
+        式 = 式.replace(記, f'(?:{_式(詞們)})')
+    if 群:
+        式 = 式.replace('<角>', f"(?:{_式(群['角們'])})").replace('<物>', f"(?:{_式(群['物們'])})(?:s|es)?")
+    return 式
+
+def _不點名群(讀者):
+    if hasattr(讀者, '_不點名群'):
+        return 讀者._不點名群
+    讀者._不點名群 = None
+    句們 = [x.strip() for x in getattr(讀者, '句們', None) or []]
+    表 = _表['不點名群']
+    中 = [(i, 鍵, m) for i, x in enumerate(句們[:-1]) for 鍵 in _立群鍵 if (m := re.match(_群式(鍵), x))]
+    if len(中) != 1 or 中[0][0] != 0:
+        return None
+    i, 鍵, m = 中[0]
+    d = m.groupdict()
+    均詞 = f"(?i)\\b(?:{_式(表['平均詞'])}|ratio)\\b"
+    if any((re.search(均詞, x) for j, x in enumerate(句們[:-1]) if j != i)):
+        return None
+    問 = next(((k, mq) for k in _問鍵 if (mq := re.match(_群式(k), 句們[-1]))), None)
+    if 問 is None:
+        if 鍵 in ('群和', '群屬和') and re.search(均詞, 句們[-1]):
+            讀者._不點名群 = {'句': i, '鍵': 鍵, '守門': '【規則守門】不點名群的平均：問平均的問句沒認得，個數不能當資料值'}
+        return 讀者._不點名群
+    屬, 位, 角 = ((d.get('attr') or '').lower(), (d.get('item') or '').lower(), d['role'].lower())
+    if 屬 in 表['率屬性'] or 角 in 表['非份'] or _個數(d['k']) < 1:
+        return None
+    if 鍵 in ('群均句', '群和') and (not 屬) and (not 位):
+        位 = 角
+    物們 = {_單(w) for w in (屬, 位, 表['動詞屬性'].get((d.get('v') or '').lower(), '')) if w}
+    if not 物們:
+        return None
+    物們 |= {y for w in 物們 for y in 表['同量'].get(w, [])}
+    角單 = _單(角)
+    讀者._不點名群 = {'句': i, '鍵': 鍵, '角': 角單, '角們': sorted({角, 角單}), '人數': _個數(d['k']), '物們': sorted(物們), '物': _單(位 or 屬) or sorted(物們)[0], '問': 問[0]}
+    return 讀者._不點名群
+
+def _登餘數(讀者, 句號: int, 數們, 用過: set, 主: str, 群: dict):
+    for y in 數們:
+        if y[0] not in 用過:
+            讀者.登記(句號, y, '人數', 主, 群['角'], '人數', '')
+
+def _登列(讀者, 句號: int, 數們, 段, 主: str, 物: str, ID: str) -> list:
+    簿, 名們 = (讀者.簿, [])
+    for y in 數們:
+        if 段[0] <= y[0] < 段[1]:
+            名 = 簿.新量名('項')
+            簿.量名[名] = y[2]
+            讀者.登記(句號, y, 名, 主, 物, '清單項', ID)
+            名們.append(名)
+    return 名們
+
+def _讀不點名群(讀者, 句號: int, 句: str, 群: dict):
+    import 教材
+    import 每句出事實 as M
+    from fractions import Fraction
+    if 句號 < 群['句']:
+        return '不歸'
+    if 群.get('守門'):
+        return 群['守門']
+    簿, 物, 主 = (讀者.簿, 群['物'], 群['角'] + '群')
+    數們 = M._數們(句)
+    if 句號 == 群['句']:
+        鍵 = 群['鍵']
+        m = re.match(_群式(鍵), 句)
+        物號 = 簿.物號(物)
+        總 = 簿.新量名('g')
+        簿.量名[總] = None
+        讀者.見.add((主, 物))
+        ID = f'S{句號}.{len(簿.事實) + 1}'
+        簿.事實.append(('量', ID, 0, 簿.人號(主), 物號, 總))
+        簿.量角色[總] = {'句': 句號, '文': '', '角色': '起始', '由': []}
+        教材.註(簿, ID, _名)
+        if 鍵 == '群列':
+            項們 = _登列(讀者, 句號, 數們, m.span('list'), 主, 物, ID + 'a')
+            if len(項們) != 群['人數']:
+                return '【規則守門】不點名群：列出來的數和個數對不上'
+            簿.事實.append(('加總', ID + 'a', 0, 總, 項們))
+            用過 = {y[0] for y in 數們 if m.start('list') <= y[0] < m.end('list')}
+        else:
+            x = next((y for y in 數們 if y[0] == m.start('num')), None)
+            if x is None:
+                return '【規則守門】不點名群：立群句的數沒讀到'
+            用過 = {x[0]}
+            if 鍵 in ('群和', '群屬和'):
+                簿.量名[總] = x[2]
+                讀者.登記(句號, x, 總, 主, 物, '合計', ID)
+            else:
+                均 = 簿.新量名('均')
+                簿.量名[均] = x[2]
+                簿.事實.append(('比較', ID + 'a', 0, 總, 均, 物號, '倍', Fraction(群['人數'])))
+                讀者.登記(句號, x, 均, 主, 物, '平均', ID + 'a')
+        if 簿.事實[-1][1] == ID + 'a':
+            簿.行角色[ID + 'a'] = f"角色=平均×個數 句{句號} n={群['人數']}"
+            教材.註(簿, ID + 'a', _名)
+        _登餘數(讀者, 句號, 數們, 用過, 主, 群)
+        讀者.物最近 = 物
+        群['帳'], 群['讀過'] = (總, {句號})
+        return None
+    for 鍵 in _表['不點名群']['順序']:
+        m = re.match(_群式(鍵, 群), 句)
+        if not m:
+            continue
+        d = m.groupdict()
+        if 鍵 == '部分':
+            if 群['讀過'] != {群['句']} or 群.get('缺') or 群['鍵'] == '群列':
+                break
+            ID = f'S{句號}.{len(簿.事實) + 1}'
+            項們 = _登列(讀者, 句號, 數們, m.span('list'), 主, 物, ID)
+            if len(項們) != int(d['k2']) or len(項們) + 1 != 群['人數']:
+                return '【規則守門】不點名群：部分的個數不對，或缺的不只一個'
+            缺 = 簿.新量名('缺')
+            簿.量名[缺] = None
+            簿.事實.append(('加總', ID, 0, 群['帳'], 項們 + [缺]))
+            教材.註(簿, ID, _名)
+            群['缺'] = 缺
+            _登餘數(讀者, 句號, 數們, {y[0] for y in 數們 if m.start('list') <= y[0] < m.end('list')}, 主, 群)
+            群['讀過'].add(句號)
+            return None
+        起 = next((m.start(k) for k in ('num', 'num2') if d.get(k)))
+        x = next((y for y in 數們 if y[0] == 起), None)
+        if x is None:
+            break
+        if d.get('序') and _表['不點名群']['序數'][d['序'].lower()] != 群['人數'] + 1:
+            return '【規則守門】不點名群：第幾個和原本個數接不上'
+        if 鍵 == '內轉':
+            讀者.登記(句號, x, '群內互給', 主, 物, '群內互給', '')
+        elif 鍵 in ('得', '加入'):
+            讀者.移轉(句號, x, '外', 主, 物, '收到' if 鍵 == '得' else '帶著加入')
+        elif 鍵 in ('失', '給外', '離開'):
+            讀者.移轉(句號, x, 主, '外', 物, '給出' if 鍵 != '離開' else '帶著離開')
+        else:
+            d名, 每 = (簿.新量名('d'), 簿.新量名('每'))
+            簿.量名[d名], 簿.量名[每] = (None, x[2])
+            讀者.t += 1
+            ID = f'S{句號}.{len(簿.事實) + 1}'
+            簿.事實.append(('比較', ID, 讀者.t, d名, 每, 簿.物號(物), '倍', Fraction(群['人數'])))
+            讀者.登記(句號, x, 每, 主, 物, '每人', ID)
+            教材.註(簿, ID, _名)
+            甲, 乙 = ('外', 簿.人號(主)) if 鍵 == '各得' else (簿.人號(主), '外')
+            簿.事實.append(('移轉', ID + 'b', 讀者.t, 甲, 乙, 簿.物號(物), d名))
+        if 鍵 != '內轉':
+            教材.註(簿, 簿.事實[-1][1], _名)
+        _登餘數(讀者, 句號, 數們, {x[0]}, 主, 群)
+        群['人數'] += {'加入': 1, '離開': -1}.get(鍵, 0)
+        群['讀過'].add(句號)
+        return None
+    return f'【規則守門】不點名群的平均：這句沒讀懂，合計或個數可能變了：{句[:60]}'
+
+def _不點名群問(讀者, q: str, 群: dict):
+    import 教材
+    from fractions import Fraction
+    if 群.get('守門'):
+        return 群['守門']
+    m = re.match(_群式(群['問']), q.strip())
+    if not m or '帳' not in 群:
+        return None
+    漏 = [i for i in range(群['句'], len([x for x in 讀者.句們 if x.strip()]) - 1) if i not in 群['讀過']]
+    if 漏:
+        return f'【規則守門】不點名群的平均：這句沒算進去，合計或個數可能變了：{讀者.句們[漏[0]][:60]}'
+    d = m.groupdict()
+    泛 = set(_表['不點名群']['泛稱'])
+    if any((d.get(k) and _單(d[k]) not in set(群['物們']) | 泛 for k in ('attr', 'u', 'of1'))):
+        return '【規則守門】不點名群的平均：問的不是這個量'
+    立 = re.findall('[a-z]+', 讀者.句們[群['句']].lower())
+    if any((d.get(k) and d[k].lower() not in 立 and (_單(d[k]) not in map(_單, 立)) for k in ('adj', 'adj2'))):
+        return '【規則守門】不點名群的平均：問句多了題身沒說的形容詞'
+    if d.get('role') and _單(d['role']) not in {群['角']} | set(群['物們']) | 泛:
+        return '【規則守門】不點名群的平均：問的不是這一群'
+    n = (d.get('n') or '').lower()
+    if n and _個數(n) != 群['人數']:
+        return '【規則守門】不點名群的平均：問的個數和現在的個數對不上'
+    if 群['人數'] < 1:
+        return '【規則守門】不點名群的平均：沒有人了'
+    簿 = 讀者.簿
+    if 群['問'] == '問缺':
+        if not 群.get('缺') or (d.get('序') and _表['不點名群']['序數'][d['序'].lower()] != 群['人數']):
+            return '【規則守門】不點名群的平均：沒有剛好缺一個，或問的不是缺的那個'
+        簿.物註[簿.物號(群['物'])] = '可分'
+        return ('量', 群['缺'])
+    物號 = 簿.物號(群['物'])
+    g = 簿.新量名('g')
+    簿.量名[g] = None
+    ID = f'SQ{len(簿.事實) + 1}'
+    簿.事實.append(('加總', ID, 讀者.t, g, [f"{簿.人號(群['角'] + '群')}.{物號}"]))
+    簿.行角色[ID] = '角色=問時點群合計'
+    教材.註(簿, ID, _名)
+    if 群['問'] == '問和':
+        return ('量', g)
+    簿.物註[物號] = '可分'
+    均 = 簿.新量名('均')
+    簿.量名[均] = None
+    簿.事實.append(('比較', ID + 'a', 讀者.t, g, 均, 物號, '倍', Fraction(群['人數'])))
+    簿.行角色[ID + 'a'] = '角色=問平均'
+    教材.註(簿, ID + 'a', _名)
+    return ('量', 均)
 _段快: dict = {}
 _數式 = '\\d+(?:\\.\\d+)?'
 _名式 = '(?!and\\b)[a-z][a-z-]*'

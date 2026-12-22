@@ -13,3 +13,11 @@
 {"型": "換說法", "題": "Amy and Ben have an average of 20 dollars. Cara has 50 dollars. What is the average of the three of them?", "標": 30}
 {"型": "換數字", "題": "Amy, Ben and Cara have an average of 30 dollars. Amy gives Dan 6 dollars. What is their new average?", "標": 28}
 {"型": "缺欄必拒", "題": "Amy and Ben have an average of 12 stickers. Ann and Kim have an average of 8 stickers. What is their average?", "標": "拒"}
+{"型": "正例", "題": "Five students have an average of 40 dollars each. One student spends 15 dollars. What is their new average amount of money?", "標": 37}
+{"型": "換說法", "題": "Five students have an average score of 70. A student with a score of 50 leaves the group. What is the average score of the remaining students?", "標": 75}
+{"型": "換數字", "題": "Eight girls have an average of 10 stickers each. Each girl gets 3 more stickers. What is their new average?", "標": 13}
+{"型": "正例", "題": "The average of 5 numbers is 12. Four of the numbers are 8, 10, 15, and 9. What is the fifth number?", "標": 18}
+{"型": "正例", "題": "Tom scored 80, 90, and 100 on three tests. What is his average score?", "標": 90}
+{"型": "缺欄必拒", "題": "Five students have an average score of 70. A student leaves the group. What is the average score of the remaining students?", "標": "拒"}
+{"型": "缺欄必拒", "題": "The average of 5 numbers is 12. Three of the numbers are 8, 10, and 15. What is the fifth number?", "標": "拒"}
+{"型": "缺欄必拒", "題": "The average of 5 numbers is 12. One number is changed. What is their sum?", "標": "拒"}

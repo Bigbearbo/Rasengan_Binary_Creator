@@ -20,6 +20,41 @@ def 開():
         v = os.environ.get('答案單位')
     return str(v) not in ('0', 'False', 'false')
 
+def _字表():
+    return 題文正規.載()['答案單位']
+
+def _速率寫法(u):
+    表 = _字表()
+    u = 表['速率縮寫'].get(u, u)
+    if u.count('/') != 1:
+        return None
+    import 單位換算
+    出 = []
+    for x in u.split('/'):
+        單 = 單位換算.單位(x)
+        名 = 表['速率字母'].get(x) or (單.english[0] if 單 and 單.english else None)
+        if not 名:
+            return None
+        出.append(名)
+    return f'{_複(出[0])} per {出[1]}'
+
+def _並列物(文):
+    m = re.match('((?:[a-z][a-z-]*,? ){1,8}?and [a-z][a-z-]*(?: [a-z][a-z-]*)?)', 文.lower())
+    if not m:
+        return None
+    項 = [x.strip() for x in re.split(',\\s*(?:and\\s+)?|\\s+and\\s+', m[1]) if x.strip()]
+    出 = []
+    for i, x in enumerate(項):
+        字 = x.split()
+        if i == len(項) - 1 and len(字) == 2 and (_單(字[0]) != 字[0]):
+            字 = 字[:1]
+        if not 字 or any((w in _停 or w in _動 for w in 字)) or _單(字[-1]) == 字[-1]:
+            return None
+        出.append(' '.join(字))
+    if len(出) < 2:
+        return None
+    return ' and '.join(出) if len(出) == 2 else ', '.join(出[:-1]) + ', and ' + 出[-1]
+
 def _單(w):
     try:
         import 英文讀解_問句單位 as Q
@@ -70,6 +105,8 @@ def _名詞片語(字們):
             continue
         if lw in _停 or not re.fullmatch("[a-z][a-z\\-']*|\\$", lw):
             break
+        if out and _單(out[-1]) != out[-1] and (lw in _字表()['片語停詞'] or lw.endswith('ly')):
+            break
         if out and (lw in _動 or (lw.endswith('ed') and lw not in _非ed) or lw.endswith('ing')):
             break
         out.append(lw)
@@ -95,6 +132,10 @@ def 問句單位(題):
     q = 問.lower()
     if _純數.search(q):
         return {'單位': None, '型': '純數', '狀態': '不適用'}
+    u = re.search('\\bin ([a-z]+/[a-z]+|' + '|'.join(_字表()['速率縮寫']) + ')\\s*(?:\\?|\\.|,|$)', q)
+    寫 = _速率寫法(u.group(1)) if u else None
+    if 寫:
+        return {'單位': 寫, '型': '率', '狀態': '定'}
     u = re.search('\\bin ((?:square |cubic )?[a-z]+(?: per [a-z]+)?)\\s*(?:\\?|,|$)', q)
     if u and (_單(u.group(1).split()[-1]) in _時間 | _距離 | {'dollar', 'cent', 'percent', 'pound', 'ounce', 'kilogram', 'gram', 'liter', 'gallon', 'cup', 'milliliter', 'ton', 'quart', 'pint'} or ' per ' in u.group(1)):
         型 = '率' if ' per ' in u.group(1) else '錢' if 'dollar' in u.group(1) or 'cent' in u.group(1) else '量'
@@ -111,7 +152,7 @@ def 問句單位(題):
     m = re.search('\\bhow many\\s+(.*)', 問, re.I)
     if m:
         字 = re.findall("\\$|[A-Za-z][A-Za-z\\-']*", m.group(1))
-        np = _名詞片語(字)
+        np = _並列物(m.group(1)) or _名詞片語(字)
         if not np:
             return {'單位': None, '型': '物', '狀態': '未定' if not re.search('\\bhow many times\\b', q) else '不適用'}
         頭 = _單(np.split(' of ')[0].split()[-1])
@@ -135,7 +176,8 @@ def 問句單位(題):
                 return {'單位': u.group(1), '型': '量', '狀態': '定'}
             return {'單位': None, '型': '量', '狀態': '未定'}
         if re.search('\\b' + _錢動 + '\\b', q) or '$' in 題 or re.search('\\bdollars?\\b|\\bcents?\\b', 題, re.I):
-            if re.search('\\bweigh|\\bheavy\\b|\\bpounds?\\b|\\bkilograms?\\b|\\bounces?\\b', q):
+            尾 = q[re.search('\\bhow much\\b', q).start():]
+            if re.search('\\bweigh|\\bheavy\\b', 尾) or (re.search('\\bpounds?\\b|\\bkilograms?\\b|\\bounces?\\b', 尾) and (not re.search('\\b(?:cost|costs|pay|paid|spend|spent|charge|charged)\\b', 尾))):
                 return {'單位': None, '型': '重量', '狀態': '未定'}
             每 = _每(q)
             if 每 and (not re.search('\\b(?:altogether|in total|total)\\b', q)):
@@ -162,6 +204,12 @@ def 問句單位(題):
         if np:
             頭 = _單(np.split()[-1])
             return {'單位': np, '型': '時間' if 頭 in _時間 else '物', '狀態': '定'}
+    m = re.search('\\bwhat (?:is|was|are|were|will)\\b[^?]*\\bin ([a-z]+)\\s*\\?', q)
+    if m and _單(m.group(1)) != m.group(1):
+        import 數詞
+        數 = '(?:\\d|\\b(?:' + '|'.join(sorted(數詞.整數詞(), key=len, reverse=True)) + '))'
+        if re.search(數 + '\\s+(?:[a-z]+\\s+)?' + m.group(1) + '\\b', 題.lower()):
+            return {'單位': m.group(1), '型': '物', '狀態': '定'}
     return {'單位': None, '型': '其他', '狀態': '未定'}
 _所求RE = re.compile('^所求：@?(\\S+) 的 ([a-z][a-z\\- ]*?)(?:（|$|\\s*$)')
 _帳物RE = (re.compile('^所求：.*?(?:\\S+ 的 |現在的 )([a-z][a-z\\-]*(?: [a-z][a-z\\-]*)?)(?=[（＝= ]|$)'), re.compile('^所求：(pieces of [a-z]+)'), re.compile('^短句：起點 (?:\\d[\\d,./]* )?([a-z][a-z\\-]*(?: [a-z][a-z\\-]*)?)(?=（|＝)'), re.compile('^短句：\\d+ [a-z]+×\\d+ ([a-z][a-z\\-]*)'), re.compile('^短句：.*?\\S+ 有 ([a-z][a-z\\-]*)：s\\d+ ='))

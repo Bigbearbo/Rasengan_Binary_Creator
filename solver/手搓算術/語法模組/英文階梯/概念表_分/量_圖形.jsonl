@@ -64,6 +64,7 @@
 {"詞": "halfway", "概念": "量", "細類": "量·圖形·滿度", "槽位對應": {"比": "1/2"}, "條件": "一半", "例": "filled halfway with water", "來源": "大修 12-16 圖形拆樣板"}
 {"詞": "surface area", "概念": "量", "細類": "量·圖形所求", "槽位對應": {"所求": "表面積"}, "條件": "表面積（三維圖形各面面積和；比 area 長先比對）", "例": "What is its total surface area in square centimeters?", "來源": "思考迴圈五十一任 12-21（0802 Q054／Q055）"}
 {"詞": "edge length", "概念": "量", "細類": "量·圖形屬性", "槽位對應": {"屬性": "邊", "形": "名詞"}, "條件": "an edge length of N＝邊", "例": "A cube has an edge length of 7 centimeters", "來源": "思考迴圈五十一任 12-21（GPT1715 #62）"}
+{"詞": "side length", "概念": "量", "細類": "量·圖形屬性", "槽位對應": {"屬性": "邊", "形": "名詞"}, "條件": "a side length of N＝邊", "例": "A square has a side length of 6 centimeters", "來源": "思考迴圈五十三任 12-22（具名圖形）"}
 {"詞": "hold", "概念": "量", "細類": "量·圖形所求", "槽位對應": {"所求": "體積"}, "條件": "問句 can it hold／does it hold＝容量（裝滿的量；有說幾分滿由 _滿度 擋）", "例": "How many liters of water can it hold?", "來源": "思考迴圈五十一任 12-21（GPT1715 #66）"}
 {"詞": "combined", "概念": "量", "細類": "量·圖形多部件", "條件": "設句說的是幾條邊／幾個部件合起來的量，不是單一屬性 → 圖形概念不收（拒）", "例": "In a square, three sides have a combined length of 33 meters", "來源": "思考迴圈五十一任 12-21（Codex 圖形反解 48 題：三邊和當邊長答 1089）"}
 {"詞": "together", "概念": "量", "細類": "量·圖形多部件", "條件": "設句說的是幾條邊／幾個部件合起來的量，不是單一屬性 → 圖形概念不收（拒）", "例": "In a square, three sides have a combined length of 33 meters", "來源": "思考迴圈五十一任 12-21（Codex 圖形反解 48 題：三邊和當邊長答 1089）"}

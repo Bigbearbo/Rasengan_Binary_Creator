@@ -446,7 +446,6 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
     q = 只換改到的句(q, 題文正規.述語分類)
     q = 只換改到的句(q, 題文正規.合稱量問)
     q = 只換改到的句(q, 題文正規.時段前)
-    q = 只換改到的句(q, 題文正規.全但)
     q = 只換改到的句(q, 率時長.率乘時長)
     q = 只換改到的句(q, 題文正規.同句them還原)
     q = 只換改到的句(q, 題文正規.被動分詞前置量)
@@ -532,8 +531,30 @@ def 事實表答(q: str) -> dict:
         return r
     return _事實表答一(q)
 
+def _逐句拒因(因: str) -> list[str]:
+    import 每句出事實 as 每
+    表 = {k: v for k, v in 每.讀跡表.items() if v}
+    if not 表:
+        return []
+    跡 = next((v for k, v in 表.items() if k and k in str(因 or '')), None) or max(表.values(), key=len)
+    行 = []
+    for i, (句, 成, 試) in sorted(跡.items()):
+        if 成:
+            行.append(f'第{i + 1}句 ✓ {成}：{句}')
+            continue
+        行.append(f'第{i + 1}句 ✗ 讀不懂：{句}')
+        略 = [名 for 名, x in 試 if str(x or '不歸').startswith('不歸') or '無匹配' in str(x)]
+        行 += [f"\u3000\u3000{名}：{str(x).removeprefix(名 + '：')[:160]}" for 名, x in 試 if 名 not in 略]
+        if 略:
+            行.append('\u3000\u3000不是它們管的句型：' + '、'.join(略))
+    return 行
+
 def _事實表答一(q: str) -> dict:
+    import 每句出事實 as 每
+    每.讀跡表.clear()
     r = _事實表答入(q)
+    if isinstance(r, dict) and r.get('判') != '答':
+        r['逐句拒因'] = _逐句拒因(r.get('因'))
     if isinstance(r, dict):
         r['答者'] = 答者(r)
         import 教材
@@ -576,7 +597,9 @@ def _事實表答入(q: str) -> dict:
     q = 題文空白正規(q)
     import 問句讀法
     q = 問句讀法.假設子句入身(q)
-    因 = _模糊量(q) or _混類事件(q) or 率時長.時率跨日缺工時(q) or 率時長.反比工時(q) or 題文正規.泛稱指不明(q)
+    因 = _模糊量(q) or _混類事件(q) or 率時長.時率跨日缺工時(q) or 率時長.反比工時(q) or 題文正規.泛稱指不明(q) or 題文正規.選一不明(q)
+    if not 因 and isinstance((指 := 題文正規.全指對象(q)), str):
+        因 = 指
     if 因:
         return {'判': '拒', '答': None, '因': 因, '表': '', '類': '規則守門', '來源': '題給量守門'}
     因 = 世界事實.率主限題文(q) or 世界事實.問人不在題身(q) or 世界事實.留原處(q) or 世界事實.異主詞動帳(q) or 問句讀法.來源日不唯一(q) or 世界事實.百分鏈守門題文(q) or 問句讀法.問後事件非末(q) or 問句讀法.問動不符率(q) or 問句讀法.外人買無來源(q)

@@ -637,7 +637,7 @@ def 待辦登記():
 def _命令(版, 參):
     相 = '分層/事實表量測.py'
     if not 版 or 版 == '磁碟':
-        return [sys.executable, '-B', '-X', 'utf8', str(工具檔), '跑', *參]
+        return [sys.executable, '-B', '-X', 'utf8', str(HERE / '事實表量測.py'), '跑', *參]
     return [sys.executable, '-B', '-X', 'utf8', str(團隊系統 / '鎖版跑.py'), f'--版={版}', f'--磁碟={相}', 相, '跑', *參]
 
 def 量版(版, 出, 基準, 標籤, 選題=None, 比路線=True, 樹讀者='全部', 受影響題=(), 逾時=4 * 3600):
@@ -656,7 +656,7 @@ def 量版(版, 出, 基準, 標籤, 選題=None, 比路線=True, 樹讀者='全
     Path(str(出) + '.耗時.json').unlink(missing_ok=True)
     log = open(str(出) + '.log', 'w', encoding='utf-8')
     try:
-        subprocess.run(_命令(版, 參), cwd=str(正分層.parent), stdout=log, stderr=subprocess.STDOUT, timeout=逾時, creationflags=CNW, env=dict(os.environ, PYTHONHASHSEED='0'))
+        subprocess.run(_命令(版, 參), cwd=str(HERE.parent if not 版 or 版 == '磁碟' else 正分層.parent), stdout=log, stderr=subprocess.STDOUT, timeout=逾時, creationflags=CNW, env=dict(os.environ, PYTHONHASHSEED='0'))
     except subprocess.TimeoutExpired:
         return None
     finally:
@@ -966,7 +966,7 @@ def 抽樣快驗(基準帳, 受影響題=None, n=200, 種子=None, 標籤='抽�
         記(f'受影響題自動算：{len(受影響題)} 題')
     選, 種子, 必數, 抽數 = 抽樣選題(基準帳, 受影響題, n, 種子)
     出 = 帳夾 / f"抽樣_{標籤}_{time.strftime('%m%d_%H%M%S')}.jsonl"
-    記(f'抽樣快驗：受影響＋小尺 {必數} 題、上一版答對隨機抽 {抽數} 題（種子 {種子}），共 {len(選)} 題；量磁碟現況（不比舊路線）')
+    記(f'抽樣快驗：受影響＋小尺 {必數} 題、上一版答對隨機抽 {抽數} 題（種子 {種子}），共 {len(選)} 題；量磁碟現況（不比舊路線）｜樹 {ROOT.parent}')
     報 = 量版('磁碟', 出, 基準帳, 標籤, 選題=選, 比路線=False, 樹讀者=樹讀者, 逾時=3600)
     if 報 is None:
         記('沒量成，看 ' + str(出) + '.log')

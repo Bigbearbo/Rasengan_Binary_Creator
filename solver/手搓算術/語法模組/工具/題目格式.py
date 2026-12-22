@@ -9,6 +9,28 @@ _粗體 = re.compile('[*_`>]{1,3}(?=\\S)|(?<=\\S)[*_`]{1,3}')
 
 def 是註解(s):
     return s.lstrip().startswith(註解頭)
+_整題行 = re.compile('^[A-Z0-9$].*[.!;。！]\\s*\\S.*[?？]$')
+_接續頭 = re.compile('^(?:Then|He|She|They|It|His|Her|Their|Its|This|That|These|Those|If|After|Later|Next|Now|Also|And|But|So|How|What|Which|Who|When|Where)\\b')
+
+def _一行一題補斷(行們):
+    全 = 單 = 長 = 0
+    for l in 行們:
+        if l.startswith('答案: '):
+            全 += 1
+            單 += 長 == 1
+            長 = 0
+        elif l == '':
+            長 = 0
+        elif not 是註解(l) and (not _保留行.match(l)):
+            長 += 1
+    if 全 < 3 or 單 < 全 * 0.7:
+        return 行們
+    出 = []
+    for l in 行們:
+        if 出 and _整題行.match(出[-1]) and _整題行.match(l) and (not _接續頭.match(l)):
+            出.append('')
+        出.append(l)
+    return 出
 
 def 整理(文):
     文 = (文 or '').replace('\r', '').replace('\u3000', ' ').replace('\xa0', ' ')
@@ -47,7 +69,7 @@ def 整理(文):
         出.append(s)
     while 出 and 出[-1] == '':
         出.pop()
-    return '\n'.join(出)
+    return '\n'.join(_一行一題補斷(出))
 
 def 標準化(文):
     題們 = []
