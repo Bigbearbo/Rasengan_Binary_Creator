@@ -485,7 +485,12 @@ def test_file(f, version=FACT):
         return "Upload a .jsonl / .json / .txt file first. / 請先上傳題檔。", None
     path = getattr(f, "name", f)
     try:
-        items = 跑檔.讀檔(path)
+        if str(path).lower().endswith((".json", ".jsonl")):
+            items = 跑檔.讀檔(path)
+        else:
+            # 12-22 使用者 13:55「放檔案測試好像沒有做貼題目那裡的格式處理？同一批題放檔案100拒絕，題目有題號」→ 文字檔跟貼題走同一個 切題
+            items = [{"號": i, "文": x["題"], "標": x["答"], "類": ""}
+                     for i, x in enumerate(ENTRY.切題(open(path, encoding="utf-8-sig").read()), 1)]
     except Exception as ex:     # noqa: BLE001
         return f"Could not read the file / 讀不了這個檔：{type(ex).__name__}: {str(ex)[:200]}", None
     if not items:
