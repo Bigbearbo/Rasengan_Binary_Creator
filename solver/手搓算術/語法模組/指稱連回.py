@@ -32,3 +32,12 @@ def 縮寫連回(q):
             if 新 != s:
                 句們[i], 改 = (新, True)
     return ' '.join(句們) if 改 else q
+
+def 中心詞選(詞們, 中心們, 候選們: dict, 修飾全集=()):
+    詞 = set(詞們)
+    候修 = set().union(*候選們.values()) if 候選們 else set()
+    if not 詞 & set(中心們) and (not 詞 & 候修):
+        return None
+    if (詞 & set(修飾全集)) - 候修:
+        return []
+    return [名 for 名, 修 in 候選們.items() if 修 and 修 <= 詞]

@@ -430,6 +430,68 @@
    "Calculate": "Calculate the total minutes {甲} {v2}."
   }
  },
+ "概念組合": {
+  "說明": "#501 （GPT 六題 __internal__/組合六題.txt）：兩個概念接在同一本事實表上；變化＝換數／換未知數／加無關物件句。型＝正方面積百分、比後移轉、子集百分、正方繞周、水槽排空、平均移轉",
+  "顏色": [
+   "red",
+   "blue",
+   "green",
+   "yellow"
+  ],
+  "邊數詞": {
+   "2": "Two",
+   "3": "Three"
+  },
+  "分數詞": {
+   "2": "one half",
+   "3": "one third",
+   "4": "one fourth",
+   "5": "one fifth"
+  },
+  "干擾": {
+   "正方面積百分": "{名} has {n} {物}.",
+   "比後移轉": "Dan has {n} {物}.",
+   "子集百分": "The school also has {n} teachers.",
+   "正方繞周": "{名} has {n} {物}.",
+   "水槽排空": "A bucket nearby holds {n} liters.",
+   "平均移轉": "Dan has {n} {物}."
+  },
+  "句": {
+   "正方面積百分": {
+    "邊和": "{K詞} sides of a square add up to {T} {u}. {p}% of its area is painted {c}.",
+    "給邊": "A square has sides of {s} {u}. {p}% of its area is painted {c}."
+   },
+   "正方面積百分問": {
+    "塗": "How many square {u} are painted {c}?",
+    "沒塗": "How many square {u} are not painted {c}?",
+    "塗·縮寫": "What is the {c} area in square {u}?",
+    "沒塗·未塗": "What is the unpainted area in square {u}?"
+   },
+   "比後移轉": "{N} dollars is shared between {A} and {B} in the ratio {a}:{b}. {A} then gives {B} {k詞} of {A她} share.",
+   "比後移轉問": {
+    "收方": "How many dollars does {B} have now?",
+    "給方": "How many dollars does {A} have now?"
+   },
+   "子集百分": "A school has {N} students. {p1}% of them are boys. {p2}% of the boys join a contest.",
+   "子集百分問": {
+    "參加": "How many boys join the contest?",
+    "沒參加": "How many boys do not join the contest?"
+   },
+   "正方繞周": "A square has an area of {A2} square meters. {名} walks once around its edge at {v} meters per second.",
+   "正方繞周問": {
+    "秒": "How many seconds does the walk take?"
+   },
+   "水槽排空": "A tank holds {C} liters and is {p}% full. Water drains out at {r} liters per minute.",
+   "水槽排空問": {
+    "分": "How many minutes until the tank is empty?"
+   },
+   "平均移轉": "Amy, Ben and Cara have an average of {M} dollars. Amy gives Ben {t} dollars.",
+   "平均移轉問": {
+    "新平均": "What is their new average?",
+    "總數": "How many dollars do they have in total now?"
+   }
+  }
+ },
  "題族": {
   "說明": "：題族＝固定名＋最短代表題＋生成規則（情境）＋預設種子；同名不重出。組合出題.py 族／出 --族 <名>",
   "持有移轉／祈使問句／正式動詞": {
@@ -481,6 +543,11 @@
    "情境": "圖形省略",
    "代表題": "The total length of three sides of a square is 45 inches. What is its perimeter? → 60",
    "種子": "2116"
+  },
+  "概念組合／共用事實表": {
+   "情境": "概念組合",
+   "代表題": "Three sides of a square add up to 54 inches. 25% of its area is painted red. How many square inches are painted red? → 81",
+   "種子": "1222"
   },
   "時長相加／混合單位／省略動詞": {
    "情境": "時長相加",

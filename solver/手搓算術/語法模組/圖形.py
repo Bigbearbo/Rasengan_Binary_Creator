@@ -118,6 +118,48 @@ def 讀(讀者, q):
         return '不歸'
     return None if _交_圖形(讀者.簿, 記, None) else '不歸'
 
+def 認領(讀者, 句們):
+    import 子表
+    import 每句出事實 as M
+    設 = 句們[:-1]
+    if len(設) < 2:
+        return set()
+    所 = 概念詞.值表('量·圖形所求', '所求')
+    圖詞, _ = _圖形們()
+    要屬 = {}
+    for i, s in enumerate(設):
+        for w, 求 in 所.items():
+            if re.search('(?i)\\b(?:its|(?:the|this|that)\\s+' + _字式(圖詞) + "'s)\\s+" + re.escape(w) + '\\b', s):
+                要屬.setdefault(求, w)
+    if not 要屬:
+        return set()
+    w0 = next(iter(要屬.values()))
+    圖句 = [i for i, s in enumerate(設) if _圖形記(f'{s} What is its {w0}?') is not None]
+    if not 圖句 or len(圖句) == len(設):
+        return set()
+    底 = ' '.join((設[i] for i in 圖句))
+    單們 = {x[5] for i in 圖句 for x in M._數們(設[i]) if x[5] and _長度mm(x[5])}
+    if len(單們) != 1:
+        return set()
+    u = 單們.pop()
+    簿 = 讀者.簿
+    表 = 子表.取(簿)
+    for 求, w in 要屬.items():
+        記 = _圖形記(f'{底} What is its {w}?')
+        if 記 is None or 記.get('反'):
+            return set()
+        舊問 = 簿.問
+        if not _交_圖形(簿, 記, None):
+            return set()
+        形 = 記['形']
+        冪 = {'面積': 2, '表面積': 2, '體積': 3}.get(求, 1)
+        表.記('圖形', ('形', 形), 求, 簿.問, min(圖句), 物號=簿.物號('長'), 註={1: '', 2: 'square ', 3: 'cubic '}[冪] + u)
+        簿.問 = 舊問
+    for i in 圖句:
+        for x in M._數們(設[i]):
+            簿.數格[i, x[0]] = {'格': '幾何', '值': x[2], '文': x[3], '主': '圖形', '物': x[5] or '', '角色': '幾何'}
+    return set(圖句)
+
 def 圖形解(q):
     記 = _圖形記(q)
     if 記 is None or 記.get('反') or 記.get('附'):
@@ -288,7 +330,7 @@ def _圖形記(q):
     敘 = '、'.join((f'{k} {v}' for k, (v, _) in 基.items())) + (f"；{邊和['K']} 條邊合起來 {邊和['N']}" if 邊和 is not None else '')
     頭 = f'短句：（圖形概念）{名}：{敘}' + (f'；π＝{π}' if π is not None else '') + (f'；裝到容量的 {滿}' if 滿 is not None else '')
     關係 = f'關係：{求}＝{式}（概念表 {形}）' + (f'；答案單位 {答單}' if 答單 else '')
-    記['頭'], 記['關係'] = (頭, 關係)
+    記['頭'], 記['關係'], 記['形'] = (頭, 關係, 名)
     return 記
 
 def _邊和句(s, 圖詞, 點, 多部件):

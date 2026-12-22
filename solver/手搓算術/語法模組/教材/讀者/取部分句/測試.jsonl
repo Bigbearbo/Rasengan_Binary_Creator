@@ -1,0 +1,15 @@
+{"題": "Three sides of a square add up to 54 inches. 25% of its area is painted red. How many square inches are painted red?", "標": "81", "型": "正例"}
+{"題": "A school has 800 students. 40% of them are boys. 25% of the boys join a contest. How many boys join the contest?", "標": "80", "型": "正例"}
+{"題": "A square has sides of 18 inches. 25% of its area is painted red. How many square inches are not painted red?", "標": "243", "型": "換說法"}
+{"題": "A school has 800 students. 40% of them are boys. 25% of the boys join a contest. How many boys do not join the contest?", "標": "240", "型": "換說法"}
+{"題": "Two sides of a square add up to 20 inches. 50% of its area is painted blue. How many square inches are painted blue?", "標": "50", "型": "換數字"}
+{"題": "A school has 500 students. 60% of them are girls. 20% of the girls join a club. How many girls join the club?", "標": "60", "型": "換數字"}
+{"題": "Three sides of a square add up to 54 inches. 25% of its area is painted red. How many square feet are painted red?", "標": "9/16", "型": "換說法"}
+{"題": "A school has 800 students. 25% of the boys join a contest. How many boys join the contest?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom has a box. 25% of its area is painted red. How many square inches are painted red?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A square has a side length of 20 cm. Twenty-five percent of its area is painted red. What is the red area in square centimeters?", "標": "100", "型": "正例"}
+{"題": "A square has a side length of 20 cm. 25% of its area is painted red. 30% of its area is painted blue. What is the unpainted area?", "標": "180", "型": "換說法"}
+{"題": "A square has a side length of 12 m. Half of its area is colored green. How many square meters are not colored?", "標": "72", "型": "換數字"}
+{"題": "A square has a side length of 20 cm. Part of its area is painted red. What is the red area?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A square has a side length of 20 cm. 25% of its area is painted. What is the red area?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A rectangle is 6 m long and 4 m wide. Part of it is painted white, and the rest is black. What is the white area?", "標": "拒", "型": "缺欄必拒"}

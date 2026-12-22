@@ -8,6 +8,14 @@ def 讀問(讀者, 問句: str):
         return '不歸'
     q = (問句 or '').strip()
     for 項 in 標們:
+        if callable(項.get('選')):
+            r = 項['選'](q)
+            if isinstance(r, tuple):
+                讀者.簿.問 = r[1]
+                return None
+            if r:
+                return r
+            continue
         型們 = 項.get('問型') or []
         if any((re.search(p, q, re.I) for p in 型們)):
             拒因 = 項.get('拒因')

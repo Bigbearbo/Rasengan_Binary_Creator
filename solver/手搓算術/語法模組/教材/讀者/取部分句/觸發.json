@@ -1,0 +1,56 @@
+{
+ "名": "取部分句",
+ "種": "讀者",
+ "序": 25,
+ "先於敘": true,
+ "說明": "#501（ 核卡甲）：「P of <底> <謂語>」（25% of its area is painted red／25% of the boys join a contest）——底回指簿上已有的量（圖形認領登在子表的屬性量、分類帳的子類格），寫 比較(部分, 底, 倍 P)＋加總(底, 部分, 其餘)；問句對上謂語 → 部分，謂語前有否定 → 其餘。底有兩個以上可指 → 拒（總指揮 B 裁定：不挑最近）；底是圖形屬性卻找不到 → 拒（不留錢的誤讀）。 ＝改屬性事件（painted <顏色>），部分帶屬性；問句「red area／the painted part／the part painted red」走 指稱連回.中心詞選（縮寫反查）對到那一份，多色時 unpainted＝底−各色合計。",
+ "讀句函式": "規則:讀",
+ "題文": [
+  "(?i)\\b(?:\\d+(?:\\.\\d+)?(?:%| percent)|half|(?:one|two|three|a) (?:half|thirds?|fourths?|quarters?|fifths?))\\s+of\\s+(?:its|the)\\b",
+  "(?i)\\b(?:part|some|a part|a portion|a section) of (?:its|it|the)\\b"
+ ],
+ "事實格式": "比較(部分, 底, 物, 倍 P)＋加總(底, [部分, 其餘])；問標：謂語實詞全在問句 → 部分；另有否定詞 → 其餘",
+ "句型": {
+  "取部分": "^(?P<q>{分片}) of (?P<底>its [a-z]+|the [a-z]+'s [a-z]+|the [a-z]+) (?P<謂>(?!of\\b)[a-z][a-z ]*?)\\s*[.!]?$",
+  "屬性回指": "^(?:its|the (?P<形>[a-z]+)'s) (?P<屬>[a-z]+)$",
+  "名詞回指": "^the (?P<名>[a-z]+)$",
+  "不定部分": "^(?:part|some|a part|a portion|a section) of (?P<底>its [a-z]+|the [a-z]+'s [a-z]+|the [a-z]+|it) (?P<謂>.+?)\\s*[.!]?$"
+ },
+ "謂語虛詞": [
+  "is",
+  "are",
+  "was",
+  "were",
+  "be",
+  "been",
+  "a",
+  "an",
+  "the",
+  "to",
+  "in",
+  "of",
+  "by",
+  "on",
+  "at",
+  "for",
+  "with"
+ ],
+ "否定詞": "\\b(?:not|never|no)\\b|n't\\b",
+ "問頭": "(?i)^\\s*(?:how many|how much|what)\\b",
+ "改屬性動詞": {
+  "paint": "顏色",
+  "color": "顏色",
+  "colour": "顏色",
+  "dye": "顏色",
+  "shade": "顏色"
+ },
+ "部分中心詞": [
+  "part",
+  "portion",
+  "region",
+  "section",
+  "piece"
+ ],
+ "屬性謂語": "^(?:(?:is|are|was|were|gets|got|get|has been|have been) )?(?P<動>[a-z]+) ?(?P<值>[a-z]+)?$",
+ "收尾函式": "規則:收尾"
+}

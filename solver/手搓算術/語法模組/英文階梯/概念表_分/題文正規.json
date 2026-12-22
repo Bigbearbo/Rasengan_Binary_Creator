@@ -156,6 +156,38 @@
    "best friend"
   ]
  },
+ "活動時長": {
+  "_說明": "五十二任 12-22（總指揮：組合出題 時長相加／混合單位／省略動詞 族）：活動時長.py 整題讀者用。時長片語 → 分鐘數（數＋minute(s)／hour(s) 另由 單位換算 換）；再段詞＝這段接在前一段後面（another 10 minutes／10 more minutes）；總詞＝問句尾的合計副詞（可省）",
+  "時長片語": {
+   "half an hour": 30,
+   "a half hour": 30,
+   "a quarter of an hour": 15,
+   "quarter of an hour": 15,
+   "three quarters of an hour": 45,
+   "three-quarters of an hour": 45,
+   "an hour and a half": 90,
+   "one and a half hours": 90,
+   "an hour": 60,
+   "one hour": 60,
+   "two hours": 120
+  },
+  "時長單位": [
+   "minute",
+   "minutes",
+   "hour",
+   "hours"
+  ],
+  "再段詞": [
+   "another",
+   "more"
+  ],
+  "總詞": [
+   "in total",
+   "altogether",
+   "total",
+   "all together"
+  ]
+ },
  "泛稱回指": {
   "_說明": "五十二任 12-22（組合出題 2302 指代移轉：Tom has 33 marbles. The boy buys 14 more. … the boy has now?）：the＋泛稱人物詞 回指題中唯一同性別人名（條件見 題文正規.泛稱回指）。詞 → 性（m／f，同 知識庫\\人名性別.json）、複（複數形；題中出現複數＝另有其人，不換）",
   "詞": {

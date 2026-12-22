@@ -1355,6 +1355,12 @@ _分詞 = '(?i:' + _分片.replace('(?P<f>', '(?:') + ')'
 _分被 = re.compile('^(?P<f>' + _分詞 + ") of (?:the |its |his |her |their |that |this |(?:a |the )?(?P<p>[a-z]+)'s )?(?P<a>original |remaining |leftover )?(?P<o>[a-z]+)(?: (?:in|at|from) (?:the |a |an )?(?P<c>[a-z]+))? (?:(?:was|were|is|are|got|get|gets|has been|have been) (?:then |later )?(?P<v>(?:poured out|taken away|taken out|given away|lent out|thrown away|[a-z]+ed|sold|lost|eaten|taken|drunk|spent|stolen))|(?P<v2>fly away|flies away|flew away|die|dies|died|run away|ran away|escape|escaped|wander off|wandered off))(?: (?:in|on|at|during|by|over) (?:the |a )?[a-z]+(?: [a-z]+)?)?\\s*[.!]?$")
 _分主 = re.compile('^(?P<s>It|[A-Z][a-z]+|The [a-z]+) (?:then |also |first )?(?P<v>[a-z]+) (?P<f>' + _分詞 + ') of (?:the |its |that |this )?(?P<a>original |remaining |leftover )?(?P<o>[a-z]+)(?P<t> (?:into|in|on|at|to|for|during) [A-Za-z ]+?)?\\s*[.!]?$')
 _分送 = re.compile('(?P<s>[A-Z][a-z]+) (?:then |also )?(?:gives?|gave) ' + _分片 + ' of (?:(?P<w>them|it|what (?:she|he|they) received)|(?P<屬>the|his|her|their) (?P<o>[a-z]+)(?P<r> (?:she|he|they) received)?) to (?P<b>[A-Z][a-z]+)[.!]?')
+_分送雙 = re.compile('(?P<h>(?P<s>[A-Z][a-z]+) (?:then |also )?(?:gives?|gave) )(?P<b>[A-Z][a-z]+) (?P<x>' + _分片.replace('(?P<f>', '(?:') + ' of (?:his|her|their) [a-z]+)(?P<e>[.!]?)$')
+
+def _持物們(讀, 主) -> set:
+    人 = 讀.簿.人.get(主)
+    名 = {號: w for w, 號 in 讀.簿.物.items()}
+    return {x for p, x in 讀.見 if p == 主} | {名.get(f[4]) for f in 讀.簿.事實 if f[0] == '量' and 人 and (f[3] == 人) and 名.get(f[4])}
 
 def _收量們(讀, 主, 物):
     人, 號 = (讀.簿.人號(主), 讀.簿.物號(物))
@@ -1367,7 +1373,14 @@ def _分送指稱相符(主, 指):
 def _分送入帳(讀, 句, m, 數):
     主, 收 = (讀.主(m['s']), 讀.主(m['b'], 受=True))
     物 = _幹(m['o']) if m['o'] else 讀.物最近
-    if not 主 or not 收 or 主 == 收 or ((主, 物) not in 讀.見):
+    持 = _持物們(讀, 主) if 主 else set()
+    if m['o'] and 物 not in 持 and (m['o'] != 'money') and (物 not in 讀.簿.物):
+        if len(持) != 1:
+            return f"【規則守門】「{m['屬']} {m['o']}」可指 {len(持)} 種持有物，指誰不明"
+        物 = next(iter(持))
+    elif m['o'] == 'money' and 'dollar' in 持:
+        物 = 'dollar'
+    if not 主 or not 收 or 主 == 收 or (物 not in 持):
         return '【漏讀】分送的兩端或來源帳不明'
     if not m['o'] and len({x for p, x in 讀.見 if p == 主}) != 1:
         return '【漏讀】分送的代詞有多種物'
@@ -1852,15 +1865,17 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
     if r is not False:
         return r
     s原 = s
-    m送 = _分送.fullmatch(s)
+    m雙 = _分送雙.fullmatch(s)
+    m送 = _分送.fullmatch(f"{m雙['h']}{m雙['x']} to {m雙['b']}{m雙['e']}" if m雙 else s)
     if m送:
         收方再給 = re.search('\\b' + m送['b'] + ' (?:then |also )?(?:gives?|gave)\\b', 讀.原文)
         主號 = 讀.簿.人.get(讀.主(m送['s']))
         已收分送 = any((x[0] == '移轉' and x[4] == 主號 and (讀.簿.量角色.get(x[6], {}).get('角色') == '分送') for x in 讀.簿.事實))
-        if 收方再給 or 已收分送 or m送['r'] or (m送['w'] or '').startswith('what '):
+        收有帳 = bool(m雙) and (lambda 收: bool(收) and bool(_持物們(讀, 收)))(讀.主(m送['b'], 受=True))
+        if 收方再給 or 已收分送 or 收有帳 or m送['r'] or (m送['w'] or '').startswith('what '):
             if m送['w'] in ('them', 'it') and any((x[0] == '移轉' and 主號 in x[3:5] for x in 讀.簿.事實)):
                 return '【漏讀】轉送代詞的基量可能已改變'
-            return _分送入帳(讀, 句, m送, 數)
+            return _分送入帳(讀, 句, m送, _數們(m送.string) if m雙 else 數)
     r = _分給收方另有帳(讀, s)
     if r:
         return r
@@ -3971,6 +3986,11 @@ def _讀本(q: str):
     if 因 is None:
         讀者.簿.整題讀 = '時刻帳'
         return (讀者.簿, None)
+    import 活動時長
+    讀者 = _讀者()
+    if 活動時長.讀(讀者, q) is None:
+        讀者.簿.整題讀 = '活動時長'
+        return (讀者.簿, None)
     import 圖形
     讀者 = _讀者()
     因 = 圖形.讀(讀者, q)
@@ -4007,7 +4027,11 @@ def _讀本(q: str):
     讀者.原文 = q
     讀者.句們 = 句們
     讀者.問年 = bool(re.search('(?i)\\bhow old\\b|\\bhow many years\\b[^?]*\\b(?:old|ages?|age)\\b', 句們[-1]))
+    import 圖形
+    圖句 = 圖形.認領(讀者, 句們)
     for i, s in enumerate(句們[:-1]):
+        if i in 圖句:
+            continue
         因 = _讀一句(讀者, i, s)
         if 因:
             return (None, f'{因}：{s[:80]}')

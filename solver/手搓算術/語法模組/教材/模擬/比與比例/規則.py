@@ -45,17 +45,20 @@ def _取比項列(表) -> list[dict]:
         idx += 1
     return 表項
 
+def _簿上物們(簿) -> list:
+    們 = [str(c.get('物')) for c in 簿.數格.values() if c.get('物')] + [w for w in 簿.物 if w != '個']
+    return [x for w in 們 for x in str(w).split()]
+
 def _合稱分配(讀者, 表, 句號, t, r_ba, r_bb, r_cc, 容器, 原a, 原b, 新增ID, 結構):
     from 常識 import 集合 as 集
     簿 = 讀者.簿
     ua, ub, uc = (r_ba['註'], r_bb['註'], r_cc['註'])
     r_原 = 表.末('比例', ('縮放', 'corr'), '原字')
     原c = r_原['註'] if r_原 else uc
-    全文 = ' '.join(getattr(讀者, '句們', None) or [])
-    他們 = re.findall('\\b\\d+(?:\\.\\d+)?\\s+([a-z]+)\\b', 全文)
-    r = 集.合稱(ua, ub, uc, 容器, 他們)
+    r = 集.合稱(ua, ub, uc, 容器, _簿上物們(簿))
     if r['值'] != 1:
         return f"【規則守門】比例單位 {uc} 與基準（{ua}、{ub}）不符：常識 {r['句']}"
+    表.記('比例', ('合稱', '查'), '合稱待查', None, 句號, 註=f"{ua}|{ub}|{uc}|{容器 or ''}")
     a, b, c = (簿.量名[r_ba['量號']], 簿.量名[r_bb['量號']], 簿.量名[r_cc['量號']])
     for 份比 in (a, b):
         if (c * 份比 / (a + b)).denominator != 1:
@@ -328,6 +331,12 @@ def 收尾檢查(讀者, 項: dict):
     import 子表
     簿 = 讀者.簿
     表 = 子表.取(簿)
+    from 常識 import 集合 as 集
+    for r_合 in 表.查('比例', ('合稱', '查'), '合稱待查'):
+        ua, ub, uc, 容器 = r_合['註'].split('|')
+        r = 集.合稱(ua, ub, uc, 容器 or None, _簿上物們(簿))
+        if r['值'] != 1:
+            return f"【規則守門】比例單位 {uc} 與基準（{ua}、{ub}）不符：常識 {r['句']}"
     具名列 = 表.查('比例', None, '具名份')
     if not 具名列:
         return None
