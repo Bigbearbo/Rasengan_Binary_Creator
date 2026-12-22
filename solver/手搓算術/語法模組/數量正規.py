@@ -1,0 +1,102 @@
+# -*- coding: utf-8 -*-
+import re
+from fractions import Fraction
+import 數詞 as N
+import 概念詞 as K
+from functools import lru_cache
+_字 = {**N.個, **N.十}
+_位 = '|'.join((k for k, v in N.個.items() if v < 10))
+_詞 = '|'.join(_字)
+_整 = f'(?:{_詞})(?:[ -](?:{_位}))?(?:\\s+hundred(?:\\s+(?:and\\s+)?(?:{_詞})(?:[ -](?:{_位}))?)?)?'
+_點 = f'point\\s+(?:{_位})(?:\\s+(?:{_位}))*'
+_部分 = re.compile('^\\s*(?:of\\b|off\\b|discount\\b|decrease\\b|reduction\\b|(?:are|is|were|was)\\b)', re.I)
+_減 = re.compile('\\b(?:decreas(?:e[ds]?|ing)|reduc(?:e[ds]?|ing)|fell|drop(?:s|ped)?|spent|spends?|lost|loses?|gave away|gives? away|discount(?:ed)?|down)(?:\\s+by)?\\s*$', re.I)
+
+@lru_cache(maxsize=1)
+def _數量式(版):
+    分數詞 = set(K.說法('吸附·分數詞'))
+    半 = '|'.join((re.escape(w) for w, v in K.值表('吸附·倍字', '倍').items() if w and w in 分數詞 and (v == Fraction(1, 2)))) or '(?!)'
+    _量 = re.compile(f'(?<![\\w./,+-])(?=[\\w.−-])(?P<負>[-−]\\s*|minus\\s+|negative\\s+)?(?P<整>{_整}|\\d{{1,3}}(?:,\\d{{3}})+|\\d+|(?=\\.\\d|point\\s))(?P<點>\\s+{_點}|(?<!\\w){_點}|\\.\\d+|(?P<加半>[ -]and[ -]a[ -](?:{半})\\b)|[ \\t]+(?P<分子>\\d+)/(?P<分母>\\d+)(?![./]\\d))?(?P<百分>\\s*(?:[%％]|percent\\b))?(?!\\w)', re.I)
+    return _量
+
+def _小整(s):
+    if s in _字:
+        return _字[s]
+    a, *b = s.replace('-', ' ').split()
+    if a in N.十 and len(b) == 1 and (0 < N.個.get(b[0], 99) < 10):
+        return N.十[a] + N.個[b[0]]
+    raise ValueError(s)
+
+def _整值(s):
+    if not s:
+        return '0'
+    s = s.replace(',', '')
+    if s.isdecimal():
+        return s
+    a, sep, b = ' '.join(s.lower().split()).partition(' hundred')
+    if not sep:
+        return str(_小整(a))
+    if not 0 < N.個.get(a, 99) < 10:
+        raise ValueError(s)
+    return str(N.個[a] * 100 + (_小整(b.strip().removeprefix('and ')) if b else 0))
+
+def _帶分值(m):
+    if max((len(m[k]) for k in ('整', '分子', '分母'))) > 64:
+        raise ValueError('帶分數過長')
+    a, b = (int(m['分子']), int(m['分母']))
+    if not 0 < a < b:
+        raise ValueError('帶分數需要正真分數')
+    digits = []
+    while a and len(digits) < 64:
+        digit, a = divmod(10 * a, b)
+        digits.append(str(digit))
+    if a:
+        return None
+    return str(int(m['整'])) + '.' + ''.join(digits)
+
+def 正規(q):
+    _量 = _數量式(K.版())
+    來源, 拒因 = ([], [])
+
+    def 記錄(m):
+        點, 比 = (m['點'], m['百分'])
+        if not 比 and (not 點 or (點.startswith('.') and m['整'])):
+            return
+        try:
+            新 = _整值(m['整'])
+        except ValueError:
+            return
+        if m['分子']:
+            if not m['整'].isdecimal():
+                return
+            try:
+                新 = _帶分值(m)
+            except ValueError as exc:
+                拒因.append(str(exc))
+                return
+            if 新 is None:
+                return
+        elif m['加半']:
+            新 += '.5'
+        elif 點:
+            新 += 點 if 點.startswith('.') else '.' + ''.join((str(N.個[x]) for x in 點.lower().split()[1:]))
+        if m['負']:
+            新 = '-' + 新
+        if 比:
+            後, 前 = (q[m.end():], q[:m.start()])
+            if len(新) > 128:
+                拒因.append('百分數過長')
+                return
+            比較 = re.search('\\b(?:increased|grew|rose|up)\\s+to\\s*$', 前, re.I) or re.match('^\\s+of\\s+(?:\\$?\\d|(?:that|this)\\b|(?:its |the )?(?:original|previous|last year)\\b)', 後, re.I)
+            if (_減.search(前) or (_部分.match(後) and (not 比較))) and (not 0 <= Fraction(新) <= 100):
+                拒因.append('部分、折扣或減少的百分比須在 0～100')
+            新 += '%'
+        來源.append((m.start(), m.end(), m[0], 新))
+    for m in _量.finditer(q):
+        記錄(m)
+    out, i = ([], 0)
+    來源.sort()
+    for a, b, old, new in 來源:
+        out.extend([q[i:a], new])
+        i = b
+    return (''.join(out) + q[i:], 來源, next(iter(拒因), None))

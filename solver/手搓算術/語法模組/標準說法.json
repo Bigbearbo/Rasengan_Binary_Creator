@@ -1,0 +1,60 @@
+{
+ "說明": "#504 共用概念·先後／每：各種說法 → 主線已經會讀的一種標準說法。只換說法、不刪資訊、不先算；加說法＝加一行。{單1}＝第1組改單數、{三單2}＝第2組動詞改第三人稱（過去式不變）。問不含＝問句有這些字就不換。說法收集：視窗Gemini v15.1／v16（12-22）；標準說法：Claude 照主線實測挑。",
+ "規則": [
+  {
+   "狀態": "先後=倒敘",
+   "例": "Before Nina gave 4 shells to Tom, she had 13 shells.",
+   "式": "^Before ([A-Z][a-z]+) ([^,?]*\\d[^,?]*), (he|she) ((?:had|has) [^,.?]*\\d[^,.?]*)\\.$",
+   "換": "{1} {4} before {3} {2}."
+  },
+  {
+   "狀態": "先後=倒敘",
+   "例": "Leo ate 5 cookies after he baked 20 cookies.",
+   "式": "^([A-Z][a-z]+) ([a-z]+ [^,.?]*?\\d[^,.?]*?) after (he|she) ([a-z]+ [^,.?]*\\d[^,.?]*)\\.$",
+   "換": "After {1} {4}, {3} {2}."
+  },
+  {
+   "狀態": "先後=沒照計畫",
+   "例": "Leo planned to sell 9 books, but he sold only 4 books.",
+   "式": "^([A-Z][a-z]+) (?:planned|wanted|intended|hoped|meant) to [^,.?]*\\d[^,.?]*,? but (?:(?:he|she) )?(?:only |actually )?([a-z]+) (?:only |just )?(\\d[^,.?]*)\\.$",
+   "換": "{1} {2} {3}.",
+   "問不含": "\\b(?:plan|want|intend|hope|mean|than|short|fewer|less|more|percent|fraction|goal|target)"
+  },
+  {
+   "狀態": "每=每份",
+   "例": "The students each bring 2 books.",
+   "式": "^(?:All )?(?:[Tt]he|[Oo]f the) ([a-z]+s) each ([a-z]+) ([^,.?]*\\d[^,.?]*)\\.$",
+   "換": "Each of the {1} {三單2} {3}."
+  },
+  {
+   "狀態": "每=每份",
+   "例": "The students bring 2 books apiece.",
+   "式": "^(?:All )?[Tt]he ([a-z]+s) ([a-z]+) (\\d+ (?!dollars|cents)[a-z][^,.?]*?) apiece\\.$",
+   "換": "Each of the {1} {三單2} {3}."
+  },
+  {
+   "狀態": "每=頻率",
+   "例": "Tom reads 5 pages daily.",
+   "式": "^([^?]*\\d[^?]*?) daily\\.$",
+   "換": "{1} every day."
+  },
+  {
+   "狀態": "每=頻率",
+   "例": "Tom saves 5 dollars weekly.",
+   "式": "^([^?]*\\d[^?]*?) weekly\\.$",
+   "換": "{1} every week."
+  },
+  {
+   "狀態": "每=頻率",
+   "例": "Tom pays 50 dollars monthly.",
+   "式": "^([^?]*\\d[^?]*?) monthly\\.$",
+   "換": "{1} every month."
+  },
+  {
+   "狀態": "每=逐一",
+   "例": "For each of the 4 tables, there are 5 chairs.",
+   "式": "^For (?:each|every one) of (?:the )?(\\d+) ([a-z]+s), there (are|is|were|was) (\\d[^,.?]*)\\.$",
+   "換": "There are {1} {2}. For each {單2}, there {3} {4}."
+  }
+ ]
+}

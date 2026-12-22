@@ -260,6 +260,17 @@ def 被動方向沒對上(q, 表) -> str:
                     return f'無施事被動「{m.group(0)}」是移出，樹表寫成從外進來'
     return ''
 
+def _整份移出(s, 前文, 動, M) -> bool:
+    帶數 = {x.lower() for x in re.findall('\\b\\d[\\d,]*(?:\\.\\d+)?\\s+([a-z]+(?: [a-z]+)?)', 前文)}
+    帶數 |= {x.split()[0] for x in 帶數}
+    for m in re.finditer('(?<![A-Za-z])(?=([a-z]+) (?:(?:away|out|off) )?(?:(?:all|both|every|each) )?(?:of )?(?:the |his |her |their |its )?([a-z]+)( [a-z]+)?)', s):
+        起 = m.group(1)
+        if 起.endswith('ing') or s[:m.start()].endswith('to ') or (not (M._方向().get(起) or 動.fullmatch(起))):
+            continue
+        if {m.group(2), m.group(2) + (m.group(3) or '')} & 帶數:
+            return True
+    return False
+
 def 移轉句沒進表(q, 表) -> str:
     import 每句出事實 as M
     import 問句讀法 as Q
@@ -302,6 +313,9 @@ def 移轉句沒進表(q, 表) -> str:
         有數字 = re.search('\\d', s) or any((w in 數詞 for w in 字))
         if K == K前 and (not 有數字) and (not re.match('(?i)\\s*(?:how|what)\\b', s)) and (not _W.全買句文(s, 句們)):
             if any((w in 倍詞 for w in 字)) or (any((w in 指回 for w in 字)) and any((M._方向().get(w) for w in 字 if not 動.search(w) and (not w.endswith('ing'))))):
+                K += 1
+                沒數 += 1
+            elif _整份移出(s, ''.join((x + ' ' for x in 句們[:句們.index(s)])), 動, M):
                 K += 1
                 沒數 += 1
         elif K == K前 and 改 and 有數字:

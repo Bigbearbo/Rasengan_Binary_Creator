@@ -7230,3 +7230,41 @@ def _解內續(q):
     交錄 = {'錄': list(錄), '末帳': 末帳, '問法': 問法[0], '問主': h, '問物': x, '代號表': 代號表, '問時': '起始' if 問起始 and 起帳[0] is not None else '快照' if 帳 != 末帳 else '末'}
     _末交錄[0] = dict(交錄, 吸附判=None)
     return {'值': v, '過程': ['短句：（吸附底層）' + '；'.join(說), f'答：{v}'] + _代號表說明(代號表), '吸附過程': r['過程'], '未讀': r['未讀'], '代號表': 代號表, '交錄': 交錄}
+_份量快 = None
+
+def _份量式():
+    global _份量快
+    if _份量快 is None:
+        import 每句出事實 as M
+        d = _節點們()['吸附·份量']
+        串 = lambda w: '|'.join((re.escape(x) for x in sorted(w, key=len, reverse=True)))
+        限 = '(?:' + 串(d['限定']) + ')\\b'
+        除 = '(?:' + 串(d['除了']) + ')'
+        值 = {k.lower(): v for k, v in d['值'].items()}
+        前 = '(?i)(?<![\\w$/.-])(?:'
+        樣 = 前 + '(?P<除>all (?:of (?:' + 限 + ' )?[a-z]+(?: [a-z]+)? )?' + 除 + ' (?P<n>\\d+(?:\\.\\d+)?)(?P<除後> of(?= ' + 限 + ' [a-z]| them\\b)|(?= [a-z]+)))|(?P<說>' + 串(值) + ')(?: of)?(?= (?P<限>' + 限 + ') [a-z]| (?P<代>them|it)\\b|(?<=entire)|(?<=whole))|(?P<分>' + M._分片.replace('(?P<f>', '(?:') + ') of(?= ' + 限 + ' [a-z]| (?:them|it)\\b))'
+        _份量快 = (re.compile(樣), 值)
+    return _份量快
+
+def 掛份量(s: str, 佔: str):
+    樣, 值 = _份量式()
+    們 = list(樣.finditer(s))
+    if len(們) != 1 or 佔 in s:
+        return None
+    m = 們[0]
+    import 每句出事實 as M
+    後 = s[m.end():]
+    if m['除']:
+        v, 除 = (None, Fraction(m['n']))
+        接 = ' of' if m['除後'] else ''
+        if not 接:
+            接 = ' of the'
+    else:
+        除, 接 = (None, ' of')
+        v = Fraction(值[m['說'].lower()]) if m['說'] else M._分值(m['分'])
+        if m['說'] and (not m['限']) and (not m['代']):
+            接 = ' of the'
+    mo = re.match(' (?:(?:' + '|'.join(map(re.escape, _節點們()['吸附·份量']['限定'])) + ')\\b )?([a-z]+(?: [a-z]+)?)', 後)
+    if v is not None and (not 0 <= v <= 1 or re.search('\\b(?:' + '|'.join(map(re.escape, _節點們()['吸附·份量']['除了'])) + ') (?:for )?(?:\\d|a |one |half)', 後)):
+        return None
+    return (s[:m.start()] + 佔 + 接 + 後, {'值': v, '除': 除, '文': m.group(0), '起': m.start(), '迄': m.end(), '物': mo.group(1) if mo else '', '代': bool(re.match(' (?:them|it)\\b', 後))})

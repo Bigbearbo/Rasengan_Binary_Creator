@@ -175,7 +175,8 @@
    "amount",
    "number",
    "value",
-   "money"
+   "money",
+   "one"
   ],
   "順序": [
    "內轉",
@@ -186,7 +187,8 @@
    "各失",
    "加入",
    "離開",
-   "部分"
+   "部分",
+   "部分單"
   ],
   "句型": {
    "群": "(?i)^(?:a group of\\s+)?(?P<k>\\d+|two|three|four|five|six)\\s+(?P<role>[a-z]+)\\s+(?:have|has|had|own|scored|earned)\\s+an?\\s+<均>(?:\\s+(?P<attr>[a-z]+))?\\s+of\\s+(?P<num>\\d+(?:\\.\\d+)?)(?:\\s+(?P<item>[a-z]+))?(?:\\s+each)?\\s*\\.?$",
@@ -204,6 +206,7 @@
    "群屬和": "(?i)^the\\s+(?:(?:sum|total)\\s+of\\s+(?:the|their)\\s+|total\\s+)(?P<attr>[a-z]+)\\s+of\\s+(?:(?:the|these|those|his|her|their|all)\\s+)*(?P<k>\\d+|two|three|four|five|six)\\s+(?:[a-z]+\\s+)?(?P<role>[a-z]+)\\s+(?:is|are|was)\\s+(?P<num>\\d+(?:\\.\\d+)?)(?:\\s+(?P<item>[a-z]+)(?:\\s+old)?)?\\s*\\.?$",
    "群列": "^(?:[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey|(?:[Aa]n?|[Tt]he)\\s+[a-z]+)\\s+(?P<v>scored|got|read|ran|walked|earned|spent|collected|sold|baked|made|saved)\\s+<列>(?:\\s+(?P<item>[a-z]+))?\\s+(?:on|in|over|across|for)\\s+(?:(?:the|these|those|his|her|their|all)\\s+)*(?P<k>\\d+|two|three|four|five|six)\\s+(?P<role>[a-z]+)\\s*\\.?$",
    "部分": "(?i)^(?P<k2>\\d+)\\s+of\\s+(?:(?:the|these|those)\\s+(?:<角>|numbers)|them)\\s+(?:are|were)\\s+<列>\\s*\\.?$",
+   "部分單": "(?i)^(?:one|1)\\s+(?:<角>|of\\s+(?:them|(?:the|these|those)\\s+(?:\\d+\\s+)?(?:<角>|numbers)))\\s+(?:is|was)\\s+(?P<list>\\d+(?:\\.\\d+)?(?:,?\\s+and\\s+another(?:\\s+(?:one|<角>))?\\s+(?:is|was)\\s+\\d+(?:\\.\\d+)?)?)\\s*\\.?$",
    "問均": "(?i)^(?:what\\s+(?:is|was|will\\s+be|would\\s+be)|find|calculate|determine)\\s+(?:their|the|his|her)\\s+(?:new\\s+)?<均>(?:\\s+(?P<adj>(?!of\\b|for\\b|on\\b|in\\b|now\\b)[a-z]+))??(?:\\s+(?P<attr>(?!of\\b|for\\b|on\\b|in\\b|now\\b)[a-z]+))?(?:\\s+of\\s+(?P<of1>[a-z]+)(?=\\s+(?:of|for|in|now)\\b|\\s*[?.]?$))?(?:\\s+(?:of|for|on)\\s+(?:(?:the|these|those|his|her|their|all|a|an|each)\\s+)*(?:(?:remaining|other)\\s+)?(?:(?P<n>\\d+|two|three|four|five|six)\\s+)?(?:remaining\\s+)?(?:(?P<adj2>[a-z]+)\\s+)??(?P<role>(?!group|class|team|money)[a-z]+)|\\s+of\\s+(?:the\\s+(?:group|class|team)|them))?(?:\\s+in\\s+(?P<u>[a-z]+))?(?:\\s+now)?\\s*[?.]?$",
    "問和": "(?i)^(?:what\\s+(?:is|was)|find|calculate)\\s+(?:their|the|his|her)\\s+(?:sum|total)(?:\\s+(?P<attr>(?!of\\b|for\\b|on\\b|in\\b)[a-z]+))?(?:\\s+(?:of|for|on)\\s+(?:(?:the|these|those|his|her|their|all|a|an|each)\\s+)*(?:(?:remaining|other)\\s+)?(?:(?P<n>\\d+|two|three|four|five|six)\\s+)?(?:remaining\\s+)?(?:(?P<adj2>[a-z]+)\\s+)??(?P<role>(?!group|class|team|money)[a-z]+)|\\s+of\\s+(?:the\\s+(?:group|class|team)|them))?\\s*[?.]?$|^how\\s+(?:many|much)\\s+(?:total\\s+)?(?P<of1>[a-z]+)\\s+(?:do|does|did)\\s+(?:[a-z]+|the\\s+[a-z]+)\\s+(?:score|get|earn|have)\\s*(?:now\\s+)?(?:(?:in\\s+total|altogether|in\\s+all)(?:\\s+now)?)?\\s*\\?$",
    "問缺": "(?i)^what\\s+(?:is|was)\\s+the\\s+(?:other|missing|remaining|last|(?P<序><序數>))\\s+(?P<role>[a-z]+)\\s*\\??$"

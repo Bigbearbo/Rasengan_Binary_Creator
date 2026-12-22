@@ -1,0 +1,90 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import json
+import re
+from pathlib import Path
+表檔 = Path(__file__).resolve().parent / '螺旋語版本表.json'
+_快: dict = {}
+
+def 版本表() -> dict:
+    時 = 表檔.stat().st_mtime_ns
+    if _快.get('時') != 時:
+        _快.update(時=時, 表=json.loads(表檔.read_text(encoding='utf-8')))
+    return _快['表']
+
+def 格式(版: int | None=None) -> dict:
+    表 = 版本表()
+    return 表['格式'][str(版 or 表['現行格式'])]
+
+def 詞版(詞: str):
+    d = 版本表()['詞'].get(詞)
+    return (d['包'], d['起']) if d else None
+
+def 狀態們() -> dict:
+    return 版本表()['狀態']
+
+def _認格式(首行: str):
+    for 號 in sorted(map(int, 版本表()['格式']), reverse=True):
+        頭 = 格式(號)['行頭']['版']
+        if 首行.startswith(頭):
+            包們 = {m[1]: int(m[2]) for m in re.finditer('(\\S+?)v(\\d+)', 首行[len(頭):])}
+            if 包們.pop('格式', 1) == 號:
+                return (號, 包們)
+    raise ValueError(f"第一行要寫語言版本，例：{格式()['行頭']['版']}核心v1")
+
+def 拆信(信: str) -> tuple[dict, list[str]]:
+    行們 = 信.split('\n')
+    號, 包們 = _認格式(行們[0])
+    內 = [x for x in 行們[1:] if x.strip()]
+    現 = 版本表()['現行格式']
+    return (包們, 內 if 號 == 現 else [_換格式(x, 號, 現) for x in 內])
+
+def _換格式(x: str, 從: int, 到: int) -> str:
+    舊, 新 = (格式(從), 格式(到))
+    種 = 種類(x, 從)
+    if 種 not in 舊['行頭']:
+        return x
+    身 = x[len(舊['行頭'][種]):]
+    if 種 not in 舊['欄']:
+        return 新['行頭'][種] + 身
+    值 = dict(zip(舊['欄'][種], 身.split(舊['分隔'], len(舊['欄'][種]) - 1)))
+    return 新['行頭'][種] + 新['分隔'].join((值.get(k, '') for k in 新['欄'][種]))
+
+def 種類(x: str, 格: int | None=None) -> str:
+    return next((k for k, 頭 in 格式(格)['行頭'].items() if x.startswith(頭)), '事實')
+
+def 取(行們: list[str], 種: str) -> list[str]:
+    頭 = 格式()['行頭'][種]
+    return [x[len(頭):] for x in 行們 if x.startswith(頭)]
+
+def 取欄(行們: list[str], 種: str) -> list[dict]:
+    f = 格式()
+    return [dict(zip(f['欄'][種], x.split(f['分隔'], len(f['欄'][種]) - 1))) for x in 取(行們, 種)]
+
+def 行(種: str, *值) -> str:
+    f = 格式()
+    欄 = f['欄'].get(種)
+    if 欄 is None:
+        return f['行頭'][種] + ' '.join(map(str, 值))
+    if len(值) != len(欄):
+        raise ValueError(f"{種} 要 {len(欄)} 欄：{'、'.join(欄)}")
+    淨 = [str(v).replace(f['分隔'], '／').replace('\n', ' ') for v in 值]
+    if 種 == '掛' and 淨[欄.index('狀態')].split('=')[0] not in 狀態們():
+        raise ValueError(f"狀態沒登記：{淨[欄.index('狀態')]}（先加進 螺旋語版本表.json）")
+    return f['行頭'][種] + f['分隔'].join(淨)
+
+def 事實詞(行們: list[str]) -> list[str]:
+    出 = []
+    for x in 行們:
+        if 種類(x) == '事實' and (m := re.match('(?:t[\\d.]+ )?([^\\s(（]+)', x)):
+            出.append(m[1])
+    return 出
+
+def 組信(行們: list[str]) -> str:
+    高 = {'核心': 1}
+    for w in 事實詞(行們):
+        if (v := 詞版(w)):
+            高[v[0]] = max(高.get(v[0], 0), v[1])
+    現 = 版本表()['現行格式']
+    頭 = ([f'格式v{現}'] if 現 != 1 else []) + [f'{k}v{v}' for k, v in 高.items()]
+    return '\n'.join([格式()['行頭']['版'] + ' '.join(頭), *行們])

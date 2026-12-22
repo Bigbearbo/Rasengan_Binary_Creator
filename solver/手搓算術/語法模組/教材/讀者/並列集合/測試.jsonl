@@ -21,3 +21,6 @@
 {"型": "缺欄必拒", "題": "Five students have an average score of 70. A student leaves the group. What is the average score of the remaining students?", "標": "拒"}
 {"型": "缺欄必拒", "題": "The average of 5 numbers is 12. Three of the numbers are 8, 10, and 15. What is the fifth number?", "標": "拒"}
 {"型": "缺欄必拒", "題": "The average of 5 numbers is 12. One number is changed. What is their sum?", "標": "拒"}
+{"型": "正例", "題": "The sum of two numbers is 0. One number is 4.5. What is the other number?", "標": "-9/2"}
+{"型": "正例", "題": "The sum of three numbers is 20. One number is 4 and another is 6. What is the third number?", "標": 10}
+{"型": "缺欄必拒", "題": "The sum of three numbers is 20. One number is 4. What is the other number?", "標": "拒"}

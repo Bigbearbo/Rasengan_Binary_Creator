@@ -174,6 +174,9 @@ def _雙收方(句們) -> set:
 def _思考迴圈表(q):
     import 思考迴圈 as T
     import 思考迴圈_翻成交換格式 as 翻
+    q = re.sub('(?<![\\d/])(\\d+)/(\\d+)(?= (?:liters?|litres?|meters?|metres?|kilometers?|miles?|feet|foot|yards?|inch(?:es)?|pounds?|ounces?|grams?|kilograms?|gallons?|quarts?|pints?|cups?|tablespoons?|teaspoons?|hours?|minutes?|acres?)\\b)', lambda m: str(float(F(int(m[1]), int(m[2])))) if int(m[2]) and F(int(m[1]), int(m[2])) * 1000 % 1 == 0 else m[0], q)
+    if re.search('(?<![\\d/])\\d+/\\d+ (?:liters?|litres?|meters?|metres?|kilometers?|miles?|feet|foot|yards?|inch(?:es)?|pounds?|ounces?|grams?|kilograms?|gallons?|quarts?|pints?|cups?|tablespoons?|teaspoons?|hours?|minutes?|acres?)\\b', q) or re.search('\\b(?:smallest|fewest|least|minimum) (?:possible )?number of (?:coins|bills)\\b', q, re.I):
+        return None
     _句s0 = 每句出事實_句們(q)
     _身 = {w.lower() for s in _句s0[:-1] for w in re.findall('[A-Za-z]+', s)}
     for _m in re.finditer('\\b(?:the|in|on|of|from) ([a-z]+) ([a-z]+s)\\b', _句s0[-1] if _句s0 else ''):
@@ -552,7 +555,22 @@ def _逐句拒因(因: str) -> list[str]:
 def _事實表答一(q: str) -> dict:
     import 每句出事實 as 每
     每.讀跡表.clear()
-    r = _事實表答入(q)
+    from 數量正規 import 正規
+    正題, 來源, 拒因 = 正規(q)
+    if not 拒因:
+        import 吸附_發生
+        正題, 拒因 = 吸附_發生.照問句(正題)
+        if not 拒因:
+            import 標準說法
+            正題 = 標準說法.照題(正題)
+    if 拒因:
+        末各源.clear()
+        末路.clear()
+        r = {'判': '拒', '答': None, '因': 拒因, '表': '', '類': '規則守門', '來源': '題給量守門'}
+    else:
+        r = _事實表答入(正題)
+    if 來源 and isinstance(r, dict):
+        r['數量來源'] = 來源
     if isinstance(r, dict) and r.get('判') != '答':
         r['逐句拒因'] = _逐句拒因(r.get('因'))
     if isinstance(r, dict):

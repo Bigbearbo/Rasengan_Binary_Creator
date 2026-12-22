@@ -141,15 +141,9 @@ def solve(text, version=FACT):
     return r
 
 
-def _逐句拒因(raw, 只錯=False):
-    """每句一行：✓ 誰讀成了／✗ 讀不懂＋每個讀者說的原因（指揮前置 的 逐句拒因，只給顯示）。"""
-    out, keep = [], False
-    for s in (raw or {}).get("逐句拒因") or []:
-        if s.startswith("第"):
-            keep = "✗" in s[:8]
-        if keep or not 只錯:
-            out.append(s.replace("|", "/").replace("$", "＄"))
-    return out
+def _逐句拒因(raw):
+    """哪一句看不懂、沒懂的地方（指揮前置 的 逐句拒因；12-22 使用者「直接說哪句，哪裡沒懂就行了」）。沒有 → []。"""
+    return [str(s).replace("|", "/").replace("$", "＄") for s in (raw or {}).get("逐句拒因") or []]
 
 
 def _solve_steps(text, version=FACT):
@@ -213,9 +207,8 @@ def _solve_steps(text, version=FACT):
         if gold is not None:
             fields += [f"Gold / 標答: {gold}", f"Result / 對錯: {verdict}"]
         if why:
-            fields.append(f"Refusal / 拒因: {why}")
-            # 12-22 使用者「之後把拒因寫詳細點」：多題只列讀不懂的句子，單題在下面列全部
-            fields += _逐句拒因(raw, 只錯=True)
+            白 = _逐句拒因(raw)
+            fields += ["Not understood / 看不懂:"] + 白 if 白 else [f"Refusal / 拒因: {why}"]
         fields.append(f"Problem / 題目: {it['題'][:120]}{'…' if len(it['題']) > 120 else ''}")
         blk = "  \n".join(fields)
         rows.append(blk)
@@ -241,7 +234,7 @@ def _solve_steps(text, version=FACT):
         corr_md = "\n\n" + corr_md
     if n == 1:
         detail = _逐句拒因(raw) if why else []
-        head = r[0] + ("\n\n" + "  \n".join(["**Sentence by sentence / 逐句**"] + detail) if detail else "") + f"\n\nVersion / 版本 · {label}" + (f"\n\nGold / 標答: {gold} → {verdict}" if gold is not None else "") + corr_md + "\n\n" + summ
+        head = r[0] + ("\n\n" + "  \n".join(["**Not understood / 看不懂**"] + detail) if detail else "") + f"\n\nVersion / 版本 · {label}" + (f"\n\nGold / 標答: {gold} → {verdict}" if gold is not None else "") + corr_md + "\n\n" + summ
         yield (head,) + tuple(r[1:])
         return
     # 12-21 使用者 08:40「跑完題目，原本的跑題條那裡輸出整體成績，這樣我就不用往下拉」（規格：發布\Space頁面規格.md）
@@ -423,7 +416,7 @@ def _render(d):
     elif d["answered"]:
         head = f"### Answer / 答案: **{display}**\n\nRoute / 走的路: `{d['route']}` · {d['seconds']} s"
     else:
-        head = f"### Refused / 拒答\n\nReason / 原因: {d['refusal']}\n\n{d['seconds']} s"
+        head = "### Refused / 拒答\n\n" + ("" if _逐句拒因(d.get("raw")) else f"Reason / 原因: {d['refusal']}\n\n") + f"{d['seconds']} s"
     if sentence:
         head += "\n\n" + sentence
     extra = d["extra"] or "—"
