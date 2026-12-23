@@ -178,10 +178,11 @@ def _讀流(讀者, 句號: int, s: str, 起: int, 迄: int, 同):
             return '不歸：per 後面不是時間單位'
         數們 = [x for x in M._數們(s) if 起 <= x[0] < 迄]
         x = next((x for x in 數們 if x[0] == 起 + m.start('n')), None)
-        if x is None or len(數們) != 1:
+        gd = m.groupdict()
+        長 = next((y for y in 數們 if gd.get('長') and y[0] == 起 + m.start('長')), None)
+        if x is None or len(數們) != 1 + (長 is not None):
             return '不歸：流率句要恰好一個題給數'
         物 = M._幹(m['u'].lower())
-        gd = m.groupdict()
         主們 = _容器們(讀者, gd.get('容') or gd.get('容2'), 物, 同)
         向 = '進' if 型 in ('流入', '裝置進') else '出'
         if not 主們:
@@ -193,6 +194,11 @@ def _讀流(讀者, 句號: int, s: str, 起: int, 迄: int, 同):
             因 = _寫流(讀者, 句號, 段, 帳主, 物, x, 單, 向, _裝置名(型, gd, 向, 帳主))
             if 因:
                 return 因
+        if 長:
+            因 = _定時長(讀者, gd['長'], gd['長單'])
+            if 因:
+                return 因
+            讀者.登記(句號, 長, '時長', '', '時長', '時長', f'S{句號}.T')
         _留收尾(讀者)
         return 主們
     return None

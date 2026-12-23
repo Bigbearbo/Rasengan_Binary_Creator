@@ -3197,6 +3197,15 @@ def 造(q):
     q1, _r = _提.整題(q)
     q1 = _降大寫物(q1)
     句 = 題文正規.切句(re.sub('\\s+', ' ', q1).strip(), '舊一格前瞻錢數')
+    del 走過[:]
+    del 列源[:]
+    列源號.clear()
+    原句們[:] = list(句)
+    源狀_ = [list(句), list(range(1, len(句) + 1))]
+    del 未實現列[:]
+    句態記.clear()
+    del 還原記[:]
+    del 通報記[:]
     try:
         import os as _os形
         if _os形.environ.get('造表線_形幹', '1') != '0':
@@ -3225,15 +3234,6 @@ def 造(q):
                 return (率_[0], '')
     except Exception:
         pass
-    del 走過[:]
-    del 列源[:]
-    列源號.clear()
-    原句們[:] = list(句)
-    源狀_ = [list(句), list(range(1, len(句) + 1))]
-    del 未實現列[:]
-    句態記.clear()
-    del 還原記[:]
-    del 通報記[:]
     try:
         import 省略還原 as _還u
         句, 記u_ = _還u.單位歸一(句)

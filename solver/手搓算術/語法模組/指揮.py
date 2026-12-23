@@ -1,0 +1,290 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import os
+import 份與整體
+import 備援
+import 出口檢查
+import 分裝比例
+import 吸附_發生
+import 句法解壓
+import 開題守門
+import 題文正規_擴充
+import 題面改寫
+import 一樣多幾倍
+import 共用線
+import 共用線_分份
+import 成組期間
+import 拒因白話
+import 教材
+import 數量正規
+import 標準說法
+import 每句出事實
+import 答案整理
+import 答題顯示
+import 問句讀法
+from 交模擬算 import 算一張表, 起始沒提到補零再算, 轉成分數, 逐組試算候選配法
+末路: list = []
+末各源: list = []
+末缺數源: list = []
+末改寫: list = []
+
+def 拒答(因, 類, 來源, 表='') -> dict:
+    return {'判': '拒', '答': None, '因': 因, '表': 表, '類': 類, '來源': 來源}
+
+def 解題(q: str) -> dict:
+    選擇題 = 教材.找('選擇題')
+    if not (選擇題 and 教材.上線('選擇題')):
+        return 解一題(q)
+    if (選項 := 教材.函式(選擇題, '拆函式')(q)):
+        return 教材.函式(選擇題, '答函式')(q, 選項, 解一題)
+    r = 解一題(q)
+    r['答型'] = 教材.函式(選擇題, '答型函式')(q, r)
+    return r
+
+def 解一題(q: str) -> dict:
+    每句出事實.讀跡表.clear()
+    正題, 數量來源, 拒因, 步驟 = 把題說完整(q)
+    if 拒因:
+        末各源.clear()
+        末路.clear()
+        r = 拒答(拒因, '規則守門', '題給量守門')
+    elif (折 := 共用線.折價(正題, 讀題)):
+        r = 折
+    else:
+        r = 分份的題聽分份的(正題, 讀題(正題))
+        if r.get('判') != '答':
+            r = 往回多問一步(q, 正題, r) or r
+    if r.get('判') == '答' and (漏 := 出口檢查.問句沒用到(正題, r.get('表') or '')):
+        r = dict(r, 判='拒', 答=None, 因=f'【漏讀】問句的「{漏}」沒有用到', 類='漏讀', 來源='出口覆蓋·問句')
+    末改寫[:] = 步驟
+    return 標上怎麼答的(q, 正題, 數量來源, r)
+
+def 把題說完整(q: str) -> tuple:
+    步驟 = []
+
+    def 記(名, 文):
+        步驟.append((名, 文))
+        return 文
+    正題, 數量來源, 拒因 = 數量正規.正規(q)
+    記('數字', 正題)
+    if 拒因:
+        return (正題, 數量來源, 拒因, 步驟)
+    正題 = 記('成組和期間', 成組期間.正規(正題)[0])
+    正題, 拒因 = 吸附_發生.照問句(正題)
+    記('有沒有發生', 正題)
+    if 拒因:
+        return (正題, 數量來源, 拒因, 步驟)
+    正題 = 記('標準說法', 標準說法.照題(正題))
+    正題 = 記('補完整', 句法解壓.補完整(正題)[0])
+    正題 = 記('一樣多／幾倍', 題面改寫.問多幾元說法一致(正題, 一樣多幾倍.照題(正題)))
+    正題 = 記('分裝／比例', 分裝比例.照題(正題))
+    return (正題, 數量來源, None, 步驟)
+
+def 分份的題聽分份的(正題: str, r: dict) -> dict:
+    if r.get('判') == '答' and 答案整理.哪條路答的(r) != '事實表':
+        return 份與整體.接(正題) or 共用線_分份.接(正題) or r
+    份 = 份與整體.接(正題)
+    if not 份:
+        return r
+    if r.get('判') != '答':
+        return 份
+    if 份與整體.同答(r, 份):
+        return r
+    return dict(份, 判='拒', 答=None, 類='守門', 因=f"【份與整體】兩種讀法不同：{r.get('答')} 和 {份.get('答') or 份.get('因')}")
+
+def 往回多問一步(q: str, 正題: str, r: dict) -> dict | None:
+    原跡 = dict(每句出事實.讀跡表)
+    接 = 共用線.接(正題, str(r.get('因') or '')) or 分裝比例.兩頭問(正題, 讀題, q)
+    if not 接:
+        每句出事實.讀跡表.clear()
+        每句出事實.讀跡表.update(原跡)
+    return 接
+
+def 標上怎麼答的(q: str, 正題: str, 數量來源, r: dict) -> dict:
+    if 數量來源:
+        r['數量來源'] = 數量來源
+    if r.get('判') != '答':
+        r['逐句拒因'], r['逐句拒因細'] = 拒因白話.列出哪句沒懂(r.get('因'), 正題)
+    r['答者'] = 答案整理.哪條路答的(r)
+    r['教材'], r['教材候選'] = 教材.標(r, q)
+    題 = 題面改寫.題文空白縮成一個(q)
+    r = 答題顯示.加顯示(題, r)
+    換 = 答案整理.換成問句要的單位(r)
+    return r if 換 is r else 答題顯示.加顯示(題, 換)
+
+def 讀題(q: str) -> dict:
+    q = 題面改寫.題文空白縮成一個(q)
+    q = 問句讀法.假設子句入身(q)
+    if (因 := 開題守門.題給量擋下(q)):
+        return 拒答(因, '規則守門', '題給量守門')
+    if (因 := 開題守門.問法跟題身對不上(q)):
+        return 切到問的時點再讀(q, 因) or 拒答(因, '關係讀錯', '率主限')
+    if (因 := 開題守門.有一份沒寫數量(q)):
+        r = 缺量交模擬判(題面改寫.題面正規化(q), 因, 題面改寫.題面正規化(q, 事實表改寫=False))
+        return 出口檢查.沒把題目用完就改拒(q, 答案整理.多個答照問句順序排(q, r))
+    r = 備援.拒答後換題面重讀(q, 讀一遍拒了問樹讀者)
+    r = 答案整理.多個答照問句順序排(q, r)
+    r = 出口檢查.沒把題目用完就改拒(q, r)
+    r = 答案整理.分鐘換回鐘面(r)
+    return 題文正規_擴充.後置止血守門(q, r)
+
+def 切到問的時點再讀(q: str, 因: str) -> dict | None:
+    if 因 != 問句讀法.問後事件非末(q) or not (切們 := 問句讀法.問後事件切題(q)):
+        return None
+    答們 = [讀題(x) for x in 切們]
+    if all((r.get('判') == '答' for r in 答們)) and len({r.get('答') for r in 答們}) == 1:
+        return dict(答們[-1], 來源=f'after 切題（{len(切們)} 處）｜' + str(答們[-1].get('來源')))
+    return None
+
+def 讀一遍拒了問樹讀者(q: str) -> dict:
+    r = 讀一遍(q)
+    if (整 := 開題守門.整箱移出沒扣(q)):
+        return 拒答(f"【規則守門】{整}：{(r.get('因') or '')[:80]}", '規則守門', r.get('來源'), r.get('表') or '')
+    if r.get('判') == '答':
+        if (漏數 := 題文正規_擴充.容器單量漏進表(q, str(r.get('表') or ''))):
+            return 拒答(f'【規則守門】容器單量句（Each … {漏數}）未進事實表，拒答以防漏算', '規則守門', r.get('來源'), r.get('表') or '')
+        return r
+    if r.get('類') == '規則守門':
+        return r
+    r = 備援.問樹讀者(q, r)
+    if r.get('判') == '答':
+        末各源.append(('樹讀者', {'判': '答', '值': r['答']}))
+        末路[:] = ['樹讀者']
+    return r
+
+def 讀一遍(q: str) -> dict:
+    末各源.clear()
+    末路.clear()
+    if (借還 := 開題守門.問擁有卻只寫借還(q)):
+        return 拿掉借還句再讀(*借還)
+    基本題面 = 題面改寫.題面正規化(q, 事實表改寫=False)
+    題面 = 題面改寫.題面正規化(q)
+    if (因 := 開題守門.得失沒寫數(題面)):
+        return 缺量交模擬判(題面, 因, 基本題面)
+    if (因 := 開題守門.每人一份沒寫人數(題面)):
+        return 拒答(因, '規則守門', '守門')
+    if (r := 開題守門.合作完工守門(題面)):
+        return r
+    表們, 讀因, 拒 = 備援.問整題讀者(基本題面)
+    if 拒:
+        return 拒
+    簿, 因 = 派句讀(題面, 基本題面)
+    if 簿 is None and str(因 or '').startswith('【規則守門】'):
+        return 拒答(因, '規則守門', '每句出事實')
+    if 簿 is not None:
+        源, 表, r = 收事實交模擬(題面, 簿)
+        if 源 == '每句出事實' and r.get('判') != '答' and (getattr(簿, '整題讀', None) == '圖形關係'):
+            return 拒答(f"【規則守門】圖形的關係都讀懂了，條件不夠：{r.get('拒因') or ''}", '規則守門', '每句出事實', 表)
+        表們.append((源, 表, r))
+    末各源[:] = [(源, r) for 源, _, r in 表們]
+    return 合成一個答(題面, 表們, 簿, 讀因 or (因 if 簿 is None else None))
+
+def 拿掉借還句再讀(剩題: str | None, 拿掉幾句: int) -> dict:
+    if 剩題 is None:
+        return 拒答('【規則守門】問擁有（own／belong），題身只有借出／借入（保管）事件，擁有與保管分不清', '規則守門', '守門')
+    r = 讀一遍(剩題)
+    return dict(r, 來源=f"保管格（拿掉保管句 {拿掉幾句}）＋{r.get('來源')}") if r.get('判') == '答' else r
+
+def 派句讀(題面: str, 基本題面: str) -> tuple:
+    簿, 因 = 每句出事實.讀(題面)
+    if 簿 is None and (not str(因 or '').startswith('【規則守門】')):
+        簿, _ = 每句出事實.讀缺量(題面, 基本題面)
+    return (簿, 因)
+
+def 收事實交模擬(題面: str, 簿) -> tuple:
+    if getattr(簿, '候選組們', None):
+        return 逐組試算候選配法(簿)
+    表 = 簿.輸出(None)[1]
+    r = 算一張表(表)
+    if r.get('判') == '未定' and getattr(簿, '整題讀', None) != '圖形關係' and (not 開題守門.誰持有不定量(題面)):
+        if (補 := 起始沒提到補零再算(題面, 簿)):
+            return ('每句出事實（起始預設0）', *補)
+    return ('每句出事實', 表, r)
+
+def 合成一個答(題面: str, 表們: list, 簿, 讀因) -> dict:
+    末缺數源[:] = 出口檢查.單獨答卻有數沒進表的來源(題面, 表們)
+    表們 = 出口檢查.拿掉漏讀的表(題面, 表們, 簿)
+    答們 = []
+    for 源, 表, r in 表們:
+        if r.get('判') == '拒':
+            return 拒答(f"【表對但解不出】{源} 因果模擬判拒：{r.get('拒因') or ''}", '表對但解不出', 源, 表)
+        值 = r.get('值') if r.get('多值') else 轉成分數(r.get('值'))
+        if r.get('判') == '答' and 值 is not None:
+            答們.append((源, 表, 值))
+    if os.environ.get('指揮前置_逐句改寫', '1') != '0' and (接 := 逐句接力(題面, 表們)):
+        末路[:] = [接.pop('路')]
+        return 接
+    末路[:] = ['②多源比對']
+    if (破 := 出口檢查.物名被切斷的表(答們)):
+        答們 = [x for x in 答們 if x not in 破]
+        if not 答們:
+            return 拒答('【漏讀】這句有數，沒有句型對上：分數或數字被切斷，讀成了別的東西', '漏讀', 破[0][0], 破[0][1])
+    if 答們 and os.environ.get('指揮前置_出口覆蓋', '1') != '0':
+        有逐句讀的 = any((源.startswith(('每句出事實', '世界事實')) for 源, _, _ in 答們))
+        沒讀 = 出口檢查.沒人讀的句(題面, [表 for _, 表, _ in 答們], 登記過的數(簿) if 有逐句讀的 else set())
+        if 沒讀:
+            return 拒答(f'【漏讀】這句沒人讀懂、寫出的數沒進任何表：{沒讀[:60]}', '漏讀', '出口覆蓋', 答們[0][1])
+    if len({值 for _, _, 值 in 答們}) > 1:
+        return 拒答('【關係讀錯】工具交的事實互相衝突：' + '；'.join((f'{源}={值}' for 源, _, 值 in 答們)), '關係讀錯', '衝突', 答們[0][1])
+    if 答們:
+        return {'判': '答', '答': 答們[0][2], '因': '', '表': 答們[0][1], '類': '答', '來源': '＋'.join((源 for 源, _, _ in 答們))}
+    if 表們:
+        源, 表, r = 表們[0]
+        return 拒答(f"【表對但解不出】{源} 因果模擬{r.get('判')}：{r.get('拒因') or ''}", '表對但解不出', 源, 表)
+    類 = 讀因[1:讀因.index('】')] if 讀因 and 讀因.startswith('【') and ('】' in 讀因) else '漏讀'
+    return 拒答(讀因 or '【漏讀】沒有工具讀得出', 類, '')
+
+def 登記過的數(簿) -> set:
+    if 簿 is None:
+        return set()
+    已登 = set(getattr(簿, '數格', {}) or {})
+    for 組 in getattr(簿, '候選組們', None) or ():
+        已登 |= set(getattr(組, '數格', {}) or {}) if not isinstance(組, (list, tuple, dict)) else set()
+    return 已登
+
+def 逐句接力(題面: str, 表們: list) -> dict | None:
+    import 事實行說話
+    句們 = 每句出事實._句們(題面)
+    if len(句們) < 2:
+        return None
+    主 = next(((源, 表, r) for 源, 表, r in 表們 if 源.startswith('每句出事實') and isinstance(表, str)), None)
+    他 = [(源, 表) for 源, 表, _ in 表們 if not 源.startswith('每句出事實') and isinstance(表, str) and 表]
+    if 主 is not None:
+        改 = 事實行說話.逐句改寫(句們, [('每句出事實', 主[1])] + 他, set())
+        if 改['衝突']:
+            return dict(拒答(f"【關係讀錯】同一句兩條線讀成不同意思：{改['衝突']}", '關係讀錯', '逐句衝突', 主[1]), 路='①衝突')
+        if 主[2].get('判') == '答' and (值 := 轉成分數(主[2].get('值'))) is not None:
+            return {'判': '答', '答': 值, '因': '', '表': 主[1], '類': '答', '來源': 主[0] + '（逐句①）', '路': '①'}
+        return None
+    壞 = {句們.index(s) for s, _ in 每句出事實.讀不出的句(題面) if s in 句們[:-1]}
+    if not 壞 or not 他:
+        return None
+    改 = 事實行說話.逐句改寫(句們, 他, 壞)
+    if 改['衝突']:
+        return dict(拒答(f"【關係讀錯】同一句兩條線讀成不同意思：{改['衝突']}", '關係讀錯', '逐句衝突'), 路='①衝突')
+    if not 改['題'] or 壞 - {i for k, _, _ in 改['改'] for i in k}:
+        return None
+    if 題給數(每句出事實._句們(改['題'])) != 題給數(句們):
+        return None
+    簿, _ = 每句出事實.讀(改['題'])
+    if 簿 is None or getattr(簿, '候選組們', None):
+        return None
+    表 = 簿.輸出(None)[1]
+    r = 算一張表(表)
+    if r.get('判') != '答' or (值 := 轉成分數(r.get('值'))) is None:
+        return None
+    說明 = '；'.join((f"句{k}［{源}］→ {' '.join(新)}" for k, 源, 新 in 改['改']))
+    return {'判': '答', '答': 值, '因': f"（逐句改寫）{說明}｜改寫後題面：{改['題']}", '表': 表, '類': '答', '來源': '每句出事實（逐句改寫①）', '路': '①改寫'}
+
+def 題給數(句們: list) -> list:
+    return sorted((x[2] for s in 句們[:-1] for x in 每句出事實._數們(s) if x[2] is not None))
+
+def 缺量交模擬判(題面: str, 因: str, 基本題面: str | None=None) -> dict:
+    簿, _ = 每句出事實.讀缺量(題面, 基本題面)
+    if 簿 is None:
+        return 拒答(因, '規則守門', '缺量格')
+    表 = 簿.輸出(None)[1]
+    r = 算一張表(表)
+    if r.get('判') == '答' and (值 := 轉成分數(r.get('值'))) is not None:
+        return {'判': '答', '答': 值, '因': '', '表': 表, '類': '答', '來源': '每句出事實（缺量格）'}
+    return 拒答(f"{因}（缺量格在求解鏈上：{r.get('拒因') or r.get('判')}）", '規則守門', '缺量格', 表)

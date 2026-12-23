@@ -773,6 +773,20 @@
    "式": "^There (are|were) (\\d+) ([a-z]+s) of (\\d+) ([a-z]+s)\\.$",
    "問不含": "\\b(?:left|leftover|remain\\w*|extra|fit)\\b",
    "換": "There {1} {2} {3}. Each {單3} has {4} {5}."
+  },
+  {
+   "狀態": "說法=容器長寬高",
+   "例": "A rectangular tank has a length of 80 cm, a width of 50 cm, and a height of 40 cm.",
+   "式": "^((?:An?|The|One|An empty) (?:rectangular )?(?:[a-z]+ )?(?:tank|aquarium|pool|container|tub|vat)) has a length of (\\S*\\d(?: [a-z]+)?), a width of (\\S*\\d(?: [a-z]+)?),? and a (?:height|depth) of (\\S*\\d(?: [a-z]+)?)\\.$",
+   "題式": "(?i)\\b(?:liters?|milliliters?)\\b",
+   "換": "{1} is {2} long, {3} wide, and {4} high."
+  },
+  {
+   "狀態": "說法=長方形幾乘幾",
+   "例": "A rectangular garden measures 18 meters by 5 meters. 75% of its area is used for flowers.",
+   "式": "^((?:An?|The) rectangular [a-z]+) measures (\\S*\\d(?: [a-z]+)?) by (\\S*\\d [a-z]+)\\.$",
+   "題式": "\\bof its area\\b",
+   "換": "{1} is {2} long and {3} wide."
   }
  ]
 }

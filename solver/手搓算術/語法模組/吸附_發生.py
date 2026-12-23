@@ -7,7 +7,7 @@ import 螺旋語 as 語
 _表 = json.loads((Path(__file__).resolve().parent / '吸附_發生.json').read_text(encoding='utf-8'))
 _片 = _表['正則片段']
 _問現在 = re.compile('\\b(?:now|currently|today|at the moment|at present|so far)\\b', re.I)
-_問以後 = re.compile('\\b(?:will|tomorrow|next (?:day|week|month|year)|tonight)\\b', re.I)
+_問以後 = re.compile('\\b(?:(?-i:will)|tomorrow|next (?:day|week|month|year)|tonight)\\b', re.I)
 _問別的 = re.compile("\\b(?:if|would|plan(?:s|ned)?|want(?:s|ed)?|than|instead|not|more does|more did|supposed)\\b|n't", re.I)
 _不定 = re.compile('\\b(?:' + '|'.join(map(re.escape, _表['不確定詞'])) + ')\\b', re.I)
 
@@ -20,6 +20,13 @@ def _變(原形: str, 形: str) -> str:
         return 題文正規.過去式(低)
     return 低 + 'es' if re.search('(?:s|x|z|ch|sh|o)$', 低) else 低[:-1] + 'ies' if re.search('[^aeiou]y$', 低) else 低 + 's'
 
+def _是動詞(詞: str, 標: dict) -> bool:
+    import 詞形
+    if 詞.lower() in _表['動詞變位表']:
+        return True
+    形 = 詞形.動詞還原(詞.lower())
+    return bool(形) and (not 詞[0].isupper()) and (標['詞型'] == '前副詞' or 形[0] == 詞.lower())
+
 def _掛一句(號: int, 句: str):
     for 條 in _表['必拒規則']:
         if (m := re.search(條['正則'], 句, re.I)):
@@ -29,7 +36,10 @@ def _掛一句(號: int, 句: str):
     if (m := re.search(_片['縮寫'], 句)):
         句 = 句[:m.start()] + f'{m[1]} will {m[2]}' + 句[m.end():]
     for 標 in _表['未實現標記表']:
-        m = re.search(_片['詞界前'] + re.escape(標['詞']) + _片['詞界配動詞後'], 句, re.I)
+        式 = re.compile(_片['詞界前'] + re.escape(標['詞']) + _片['詞界配動詞後'], re.I)
+        m = 式.search(句)
+        while m and (not _是動詞(m[1], 標)):
+            m = 式.search(句, m.start() + 1)
         if not m:
             continue
         if m[1].lower() in _表['狀態動詞']:

@@ -329,7 +329,7 @@ def _圖形記(q):
     if 答單:
         uu = _單位(答單)
         if str(uu.dim).startswith('容量'):
-            if 求 != '體積' or '公制' not in next(iter(制們)):
+            if 求 != '體積' or '公制' not in next(iter(制們)) or '公制' not in str(uu.dim):
                 return None
             後倍 = Fraction(1, 1000) / Fraction(uu.factor)
         else:
@@ -344,6 +344,9 @@ def _圖形記(q):
         後倍 = 1 / next(iter(fs)) ** 冪本
     if 滿 is not None:
         if not (求 == '體積' and 液):
+            return None
+        現問 = 點['量·圖形·現量問']['槽位對應']
+        if not re.search('(?i)' + 現問['式'], 問句) or re.search('(?i)' + 現問['排式'], 問句):
             return None
         後倍 = 後倍 * 滿
     elif 液 and 求 == '體積':

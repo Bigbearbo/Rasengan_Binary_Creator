@@ -507,6 +507,10 @@ def _讀問(s, 圖):
 def _跨(圖):
     return any((z[0] != '值' and z[1][0] != z[2][0] for z in 圖.事))
 
+def _由面積反推(圖, 問):
+    算 = lambda e, x: x not in _詞()['邊屬'][圖.件[e]['形']]
+    return bool(問 and 圖.事 and (len(圖.件) == 1) and all((z[0] == '值' and 算(*z[1]) for z in 圖.事)) and 算(*問[0]) and (圖.事[0][1] != 問[0]))
+
 def _寫(讀者, 圖):
     import 圖形
     簿 = 讀者.簿
@@ -565,7 +569,7 @@ def 認領(讀者, 句們):
     for s in [*沒, *([句們[-1]] if 問 is None and re.match('(?i)if\\b', 句們[-1]) else [])]:
         if len(形們(s)) > 1 and (not re.search('\\d', s)):
             return f'【規則守門】兩個圖形的關係讀不懂：{s[:60]}'
-    if not _跨(圖2):
+    if not _跨(圖2) and (not (not 沒 and _由面積反推(圖2, 問))):
         if 問 and 圖2.事:
             有數 = {z[1][0] for z in 圖2.事}
             形 = 圖2.件[問[0][0]]['形']

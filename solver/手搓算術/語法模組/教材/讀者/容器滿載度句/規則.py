@@ -39,18 +39,53 @@ def _容量句(s: str):
             return m
     return None
 
+def _尺寸句(s: str):
+    return next((m for p in _表['句型']['尺寸'] if (m := _式(p).match(s))), None)
+
+def _介紹句(s: str):
+    return _容量句(s) or _尺寸句(s)
+
+def _題單位(讀者):
+    句們 = [x.strip() for x in getattr(讀者, '句們', None) or ['']]
+    找 = lambda ss: {u for s in ss for w in re.findall(_表['單位位置'], s) if (u := _單位(w))}
+    們 = 找(句們[:-1]) or 找(句們[-1:])
+    return 們.pop() if len(們) == 1 else None
+
+def _要滿容量(讀者) -> bool:
+    句們 = [x.strip() for x in getattr(讀者, '句們', None) or ['']]
+    餘 = [x for x in 句們[:-1] if not _尺寸句(x)]
+    return bool(_有滿載(讀者) or _問到界(讀者) or 餘 or _還差問(句們[-1]))
+
+def _還差問(問句: str):
+    return _式(_表['問型']['還差']).match(問句.strip()) or _式(_表['問型']['還能裝']).match(問句.strip())
+
+def _尺寸容量(簿, m, 單: str):
+    import 圖形
+    邊們 = [(n, u if u and 圖形._長度mm(u) else '') for n, u in re.findall('(\\d+(?:\\.\\d+)?)(?: ([a-z]+))?', m['寸'], re.I)]
+    尾 = next((u for _, u in reversed(邊們) if u), '')
+    a, b, c = [f'{n} {u or 尾}'.strip() for n, u in 邊們]
+    記 = 圖形._圖形記(f'A rectangular box is {a} long, {b} wide, and {c} high. What is its volume in {單}s?') if 尾 else None
+    舊問 = 簿.問
+    if 記 is None or not 圖形._交_圖形(簿, 記, None):
+        return f'【規則守門】容器的長寬高換不成 {單}'
+    cap, 簿.問 = (簿.問, 舊問)
+    return cap
+
 def _容名(讀者, 名: str) -> str:
     import 具名實體
     if 具名實體.拆(名):
         return 具名實體.名(*具名實體.拆(名))
     心 = 名.split()[-1].lower()
-    全 = {m['c'].lower() for x in getattr(讀者, '句們', None) or [] if (m := _容量句(x.strip())) and m['c'].lower().split()[-1] == 心}
+    全 = {m['c'].lower() for x in getattr(讀者, '句們', None) or [] if (m := _介紹句(x.strip())) and m['c'].lower().split()[-1] == 心}
     return 心 if len(全) <= 1 else 名.lower()
+
+def _後(m):
+    return next(((m[g], m.start(g)) for g in ('後', '後接') if m.groupdict().get(g)), None)
 
 def _有滿載(讀者) -> bool:
     for x in getattr(讀者, '句們', None) or []:
-        m = _容量句(x.strip())
-        if _式(_表['句型']['滿載']).match(x.strip()) or (m and m['後']):
+        m = _介紹句(x.strip())
+        if _式(_表['句型']['滿載']).match(x.strip()) or (m and _後(m)):
             return True
     return False
 
@@ -122,7 +157,7 @@ def _寫空(讀者, 句號, 鍵):
 
 def _讀空(讀者, 句號, 名們, 表):
     import 具名實體
-    if not any((_容量句(x.strip()) for x in getattr(讀者, '句們', None) or [])):
+    if not any((_介紹句(x.strip()) for x in getattr(讀者, '句們', None) or [])):
         return '不歸：題目沒說容器裝多少'
     for 名 in 名們:
         if 表.列實體(_域) and (not 具名實體.拆(名)):
@@ -144,37 +179,46 @@ def 讀句(讀者, 句號: int, 句: str):
     import 子表
     s = 句.strip()
     簿, 表 = (讀者.簿, 子表.取(讀者.簿))
-    m = _容量句(s)
+    m = _介紹句(s)
     if m:
-        if not _有滿載(讀者) and (m.groupdict().get('持') and m['質'] or not _問到界(讀者)):
+        寸 = m.groupdict().get('寸')
+        if 寸 and (not (_題單位(讀者) and _要滿容量(讀者))):
+            return '不歸：沒說水用什麼單位量，或只問這個容器能裝多少'
+        if not 寸 and (not _有滿載(讀者)) and (m.groupdict().get('持') and m['質'] or not _問到界(讀者)):
             return '不歸：題目沒說滿載比例、也沒問到空／到滿，holds N liters of water 照原讀法'
         import 具名實體
         名 = m['c']
         if m.re is _式(_表['句型']['容量']) and s.lower().startswith(名.lower()) and (not 具名實體.拆(名)):
             return '不歸：沒有冠詞也沒有代號，不是在介紹容器'
-        主, 單 = (_容名(讀者, 名), _單位(m['u']))
+        主, 單 = (_容名(讀者, 名), _題單位(讀者) if 寸 else _單位(m['u']))
         if 主 in 簿.人:
             return '【規則守門】同名容器說了兩次，分不出是哪一個'
-        值 = F(m['n'])
-        if 值 <= 0:
-            return '【規則守門】容器容量要大於 0'
-        cap = 簿.新量名('容量')
-        簿.量名[cap] = 值
+        if 寸:
+            cap = _尺寸容量(簿, m, 單)
+            if cap.startswith('【'):
+                return cap
+        else:
+            值 = F(m['n'])
+            if 值 <= 0:
+                return '【規則守門】容器容量要大於 0'
+            cap = 簿.新量名('容量')
+            簿.量名[cap] = 值
         鍵 = ('人', 簿.人號(主))
         表.記(_域, 鍵, '容量', cap, 句號, 物號=簿.物號(單), 註=主)
-        _登(讀者, 句號, s, m.span('n'), cap, 主, 單, '容器滿容量', f'S{句號}.容量')
+        _登(讀者, 句號, s, m.span('寸' if 寸 else 'n'), cap, 主, 單, '容器滿容量', f'S{句號}.容量')
         讀者.末名, 讀者.物最近 = (主, 單)
         讀者.見.add((主, 單))
+        後 = _後(m)
         gd = m.groupdict()
         if gd.get('空頭') or gd.get('空中') or 表.末('容器空', ('名', 主.lower()), '空'):
-            if m['後']:
+            if 後:
                 return '【規則守門】同一個容器的滿載比例說了兩次'
             _寫空(讀者, 句號, 鍵)
-        if m['後']:
-            m2 = _式(_表['句型']['滿載後']).match(m['後'])
+        if 後:
+            m2 = _式(_表['句型']['滿載後']).match(後[0])
             if not m2:
                 return '不歸：and 後面不是滿載比例'
-            return _寫滿載(讀者, 句號, s, m2, m.start('後'), 鍵)
+            return _寫滿載(讀者, 句號, s, m2, 後[1], 鍵)
         return None
     m = _式(_表['句型']['全空']).match(s)
     if m:
@@ -218,19 +262,49 @@ def _讀進出(讀者, 句號, s, m, 向, 表):
 def 讀問(讀者, 問句: str):
     import 子表
     簿, 表 = (讀者.簿, 子表.取(讀者.簿))
-    m = _式(_表['問型']['還差']).match(問句.strip())
-    if not m or not 表.列實體(_域):
+    if not 表.列實體(_域):
+        return '不歸'
+    m = _式(_表['問型']['占滿']).match(問句.strip())
+    if m:
+        return _問占滿(讀者, 表, m)
+    m = _式(_表['問型']['現裝']).match(問句.strip())
+    現問 = bool(m)
+    m = m or _還差問(問句)
+    if not m or _是時間(m['u']):
         return '不歸'
     鍵, 因 = _找容(表, m['c'])
     if 因:
         return 因
     格 = 表.末(_域, 鍵, '容量')
-    if not _單位(m['u']) or 簿.物號(_單位(m['u'])) != 格['物號'] or (not 表.末(_域, 鍵, '初')):
+    現有 = 表.末(_域, 鍵, '初') or any((f[0] == '量' and f[3] == 鍵[1] and (f[4] == 格['物號']) for f in 簿.事實))
+    if not _單位(m['u']) or 簿.物號(_單位(m['u'])) != 格['物號'] or (not 現有):
         return '【規則守門】問還差多少：單位不同或沒說現在多滿'
+    if 現問:
+        簿.問 = f"{鍵[1]}.{格['物號']}@t{讀者.t}"
+        return None
     差 = 簿.新量名('差')
     簿.量名[差] = None
     _寫(簿, '加總', 讀者.t, 格['量號'], [f"{鍵[1]}.{格['物號']}@t{讀者.t}", 差])
     簿.問 = 差
+    return None
+
+def _是時間(w) -> bool:
+    import 教材
+    return bool(教材.規則('流率句')._時(w))
+
+def _問占滿(讀者, 表, m):
+    簿 = 讀者.簿
+    鍵, 因 = _找容(表, m['c'] or m['c2'])
+    if 因:
+        return 因
+    格 = 表.末(_域, 鍵, '容量')
+    if not any((f[0] == '量' and f[3] == 鍵[1] and (f[4] == 格['物號']) for f in 簿.事實)):
+        return '【規則守門】問占容量多少：沒說現在有多少'
+    占, 百 = (簿.新量名('占'), 簿.新量名('占百分'))
+    簿.量名[占] = 簿.量名[百] = None
+    _寫(簿, '比較', 讀者.t, f"{鍵[1]}.{格['物號']}@t{讀者.t}", 格['量號'], 格['物號'], '倍', 占)
+    _寫(簿, '比較', 讀者.t, 百, 占, 格['物號'], '倍', F(100))
+    簿.問 = 百
     return None
 
 def 收尾(讀者, 鍵):

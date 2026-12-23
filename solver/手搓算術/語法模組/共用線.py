@@ -15,7 +15,43 @@ _變化率問, _變化句 = (re.compile(_表['變化率問']), [re.compile(s) fo
 _圍 = re.compile(_表['圍'], re.I)
 _限定, _不算限定 = (re.compile(_表['限定']), re.compile(_表['不算限定']))
 _折價句 = [re.compile(x) for x in _表['折價句']]
+_計費句.append(_式(_表['計費句方']))
 _深 = [0]
+
+def _分(式名: str, i=None):
+    import 每句出事實 as M
+    式 = _表[式名] if i is None else _表[式名][i]
+    return re.compile(式.replace('{分片}', M._分片.replace('(?P<f>', '(?:')))
+
+def _去分(問: str) -> str:
+    return _分('部分問').sub(lambda m: m[0][len(m['q']) + 4:], 問)
+
+def _算哪部分(餘: list[str], 問: str, 價句: str):
+    import 每句出事實 as M
+    比 = F(1)
+    if re.search(_表['不只一塊'], 問) or _分('部分問').search(_去分(問)) or any((re.search(_表['部分否定'], s) for s in [*餘, 問])):
+        return None
+    if (m := _分('部分問').search(問)):
+        比 = M._分值(m['q'].lower())
+        if 比 is None or not 0 < 比 <= 1:
+            return None
+    elif re.search(_表['部分沒說'], 問):
+        return None
+    部們 = [(s, m) for s in 餘 for i in range(len(_表['部分句'])) if (m := _分('部分句', i).match(s))]
+    餘句 = [(s, m) for s in 餘 if (m := re.match(_表['其餘句'], s))]
+    用 = [s for s, _ in 部們 + 餘句]
+    if any((s not in [x for x, _ in 餘句] and re.search(_表['部分沒說'], s) for s in 餘)):
+        return None
+    if not 部們:
+        return None if 餘句 else (比, [])
+    字 = lambda s: {_單數(w) for w in re.findall('[a-z]+', s.lower())}
+    問字 = 字(價句) if re.search(_表['只問總價'], 問) else 字(問)
+    物 = [字(m['做']) & 字(價句) & 問字 - set(_表['部分虛字']) for _, m in 部們 + 餘句]
+    中 = [i for i, x in enumerate(物) if x]
+    比們 = [M._分值(m['q'].lower()) for _, m in 部們]
+    if len(中) != 1 or None in 比們 or (not 0 < sum(比們) <= 1) or (比 != 1) or (len(餘句) > 1):
+        return None
+    return (比們[中[0]] if 中[0] < len(部們) else 1 - sum(比們), 用)
 
 def _單數(w: str) -> str:
     import 詞形
@@ -35,10 +71,12 @@ def _主詞物(句們: list[str], 式: str) -> list[str]:
             出.append(m[1])
     return list(dict.fromkeys(出))
 
-def _換(句們: list[str], 物: str, 單: str) -> F | None:
+def _換(句們: list[str], 物: str, 單: str, 圖形: bool=False) -> F | None:
     import 單位換算
     要 = _單數(單.split()[-1])
     有 = {_單數(m) for s in 句們 if re.search(f'\\b{物.split()[-1]}\\b', s) for m in re.findall('\\d (?:square )?([a-z]+)', s)} & set(_表['長'] + _表['重'])
+    if not 有 and 圖形:
+        有 = {_單數(m) for s in 句們 for m in re.findall('\\d (?:square )?([a-z]+)', s)} & set(_表['長'])
     if len(有) != 1:
         return None
     有 = 有.pop()
@@ -54,6 +92,13 @@ def _問別樣(單: str, 餘: list[str], 問: str, 價句: str) -> bool:
     問到 = 字(問) & 題身物
     return bool(問到) and (not 問到 & (字(價句) | {_單數(單.split()[-1])}))
 
+def _問到的(物們: list[str], 問: str) -> list[str]:
+    import 圖形關係
+    問形 = {w for w in 圖形關係._詞()['圖詞'] if re.search(f'\\b{w}\\b(?! (?:meter|foot|feet|yard|inch|centimeter|kilometer|mile))', 問)}
+    if 問形 and (not any((問形 & set(o.split()) for o in 物們))):
+        return []
+    return [o for o in 物們 if re.search(f'\\b{o}\\b', 問)] or [o for o in 物們 if re.search(f'\\b{o.split()[-1]}\\b', 問)] or 物們
+
 def _子問們(單: str, 餘: list[str], 問: str, 價句: str) -> list[tuple[str, F]]:
     單 = ' '.join((_單數(w) for w in 單.lower().split()))
     m = _限定.search(問)
@@ -61,14 +106,17 @@ def _子問們(單: str, 餘: list[str], 問: str, 價句: str) -> list[tuple[st
     if 限 and (單.startswith('square ') or 單 in _表['重'] or (單 in _表['長'] and _圍.search(問 + ' ' + 價句))):
         return []
     if 單.startswith('square '):
-        物們 = _主詞物(餘, '\\b(?:long|wide|high|tall|side|area|square|radius|diameter)\\b')
-        指 = [o for o in 物們 if re.search(f'\\b{o.split()[-1]}\\b', 問)]
-        選 = 指 or 物們
-        倍 = _換(餘, 選[0], 單) if len(選) == 1 else None
-        return [(f'What is the area of the {選[0]}?', 倍)] if 倍 else []
+        物們 = _主詞物(餘, '\\b(?:long|wide|high|tall|side|area|square|radius|diameter|by|length|width)\\b')
+        部 = _算哪部分(餘, 問, 價句)
+        if 部 is None:
+            return []
+        選 = _問到的(物們, 問)
+        倍 = _換(餘, 選[0], 單, True) if len(選) == 1 else None
+        return [(f'What is the area of the {選[0]}?', 倍 * 部[0], *部[1])] if 倍 else []
     if 單 in _表['長'] and _圍.search(問 + ' ' + 價句):
-        物們 = _主詞物(餘, '\\b(?:long|wide|side|square|rectang)')
-        倍 = _換(餘, 物們[0], 單) if len(物們) == 1 else None
+        物們 = _主詞物(餘, '\\b(?:long|wide|side|square|rectang|by|length|width)')
+        物們 = _問到的(物們, 問)
+        倍 = _換(餘, 物們[0], 單, True) if len(物們) == 1 and (not _分('部分問').search(問)) else None
         return [(f'What is the perimeter of the {物們[0]}?', 倍)] if 倍 else []
     出 = []
     買 = re.compile('\\b(?:buys?|bought|purchase[sd]?)\\b', re.I)
@@ -103,8 +151,8 @@ def _子問們(單: str, 餘: list[str], 問: str, 價句: str) -> list[tuple[st
 def _往回問(單: str, 餘: list[str], 問: str, 率句: str):
     import 指揮前置
     得 = []
-    for 子, 倍 in _子問們(單, 餘, 問, 率句):
-        r = 指揮前置._事實表答一(' '.join([*餘, 子]))
+    for 子, 倍, *去 in _子問們(單, 餘, 問, 率句):
+        r = 指揮前置._事實表答一(' '.join([*(s for s in 餘 if s not in 去), 子]))
         if r.get('判') == '答':
             得.append((F(str(r['答'])) * 倍, r, 子))
     if not 得 or len({x[0] for x in 得}) != 1 or 得[0][0] <= 0:
@@ -128,7 +176,7 @@ def _有東西沒價(句們: list[str], 單: str) -> bool:
 
 def _線們(句們: list[str]):
     問 = 句們[-1]
-    if _計費問.search(問) and (not _計費問不含.search(問)):
+    if _計費問.search(問) and (not _計費問不含.search(_去分(問))):
         for i, s in enumerate(句們[:-1]):
             for 式 in _計費句:
                 if (m := 式.match(s)):

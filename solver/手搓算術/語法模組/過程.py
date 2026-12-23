@@ -8,36 +8,16 @@ def _句們(題: str) -> list[str]:
     return 句法解壓.切句(題)
 
 def _補們(題: str) -> tuple[str, list[str]]:
-    import 一樣多幾倍
-    import 分裝比例
-    import 吸附_發生
-    import 成組期間
-    import 標準說法
-    from 數量正規 import 正規
-    行 = []
-
-    def 記(名, 前, 後):
-        if 後 == 前:
-            return 後
-        甲, 乙 = (_句們(前), _句們(後))
-        for 標, a, b, c, d in difflib.SequenceMatcher(a=甲, b=乙, autojunk=False).get_opcodes():
-            if 標 != 'equal':
-                行.append(f"補（{名}）：{' '.join(甲[a:b])}  →  {' '.join(乙[c:d])}")
-        return 後
-    新, _, 因 = 正規(題)
-    x = 記('數字', 題, 新)
-    if 因:
-        return (x, 行)
-    x = 記('成組和期間', x, 成組期間.正規(x)[0])
-    新, 因 = 吸附_發生.照問句(x)
-    x = 記('有沒有發生', x, 新 if isinstance(新, str) else x)
-    if 因:
-        return (x, 行)
-    x = 記('標準說法', x, 標準說法.照題(x))
-    import 句法解壓
-    x = 記('補完整', x, 句法解壓.補完整(x)[0])
-    x = 記('一樣多／幾倍', x, 一樣多幾倍.照題(x))
-    return (記('分裝／比例', x, 分裝比例.照題(x)), 行)
+    import 指揮
+    行, 前 = ([], 題)
+    for 名, 後 in 指揮.末改寫:
+        if 後 != 前:
+            甲, 乙 = (_句們(前), _句們(後))
+            for 標, a, b, c, d in difflib.SequenceMatcher(a=甲, b=乙, autojunk=False).get_opcodes():
+                if 標 != 'equal':
+                    行.append(f"補（{名}）：{' '.join(甲[a:b])}  →  {' '.join(乙[c:d])}")
+        前 = 後
+    return (前, 行)
 
 def _白話表(表: str) -> tuple[dict, list[str], str]:
     名, 值 = ({}, {})

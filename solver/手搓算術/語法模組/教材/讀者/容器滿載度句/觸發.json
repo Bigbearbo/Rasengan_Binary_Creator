@@ -13,20 +13,28 @@
  "事實格式": "子表 容器滿載.容量＝cap；比較(初, cap, 倍 p)＋量(容器, 單位, 初)；1/4 empty＝比較(空, cap, 倍 p)＋加總(cap, 初, 空)；注入／排出＝移轉；問還差＝加總(cap, 容器.單位@t, 差)",
  "題文": [
   "(?i)\\b(?:full|empty|of its (?:total |full )?capacity)\\b",
-  "(?i)\\bcapacity\\b.*\\bfill\\b"
+  "(?i)\\bcapacity\\b.*\\bfill\\b",
+  "(?i)\\b(?:tank|aquarium|container|pool|box|tub|vat)\\b.*\\b(?:fill|liters?|gallons?|milliliters?)\\b"
  ],
  "片段": {
   "量": "(?P<n>\\d+(?:\\.\\d+)?) (?P<u>[a-z]+)(?: of (?P<質>[a-z]+))?",
   "容": "(?P<c>[a-z]+(?: [a-z]+)?)",
-  "它": "(?:it|(?:the )?(?P<c>[a-z]+(?: [a-z]+)?))",
+  "它": "(?:it|(?:the )?(?P<c>[a-z]+(?: (?!(?:up|completely)\\b)[a-z]+)?))",
   "滿": "(?:(?:initially|currently|originally|at first|now|already) )?(?:(?P<全>(?:completely )?full)|(?:filled (?:to|with) )?(?P<比>[^,?]+?) (?:full|(?P<空>empty)|of its (?:total |full )?capacity))(?: (?:of|with) [a-z]+| (?:at first|now|initially))?",
+  "邊": "\\d+(?:\\.\\d+)?(?: [a-z]+)?",
   "接": "(?:(?:then|next|later|afterwards|after that),? )?"
  },
+ "單位位置": "(?i)\\b(?:\\d+(?:\\.\\d+)?|how (?:many|much))(?: more| additional)? ([a-z]+)\\b",
  "句型": {
   "容量": "(?i)^(?:(?:(?P<空頭>an empty)|an?|the|one) )?{容} (?:(?P<空中>is (?:initially |currently )?empty) and )?(?:has a (?:total |maximum )?capacity of|can hold(?: up to| at most| a maximum of)?|(?P<持>holds)|holds (?:up to|at most)) {量}(?: when (?:it is )?(?:completely )?full)?(?:,? and (?:it )?(?P<後>(?:is|was) .+?))?\\.?$",
   "容量是": "(?i)^the capacity of (?:an?|the) {容} is {量}(?:,? and (?:it )?(?P<後>(?:is|was) .+?))?\\.?$",
   "容量前置": "(?i)^(?:an?|the|one) (?P<n>\\d+(?:\\.\\d+)?)[- ](?P<u>[a-z]+) {容} (?P<後>(?:is|was) .+?)\\.?$",
   "全空": "(?i)^(?:both )?(?P<甲>.+?)(?:,? and (?P<乙>.+?))? (?:is|are|was|were) (?:both |initially |currently )*empty(?: at first)?\\.?$",
+  "尺寸": [
+   "(?i)^(?:(?P<空頭>an empty)|an?|the|one) (?:rectangular )?{容} (?:is|has) (?P<寸>{邊} long, {邊} wide,? and {邊} (?:high|tall|deep))\\.?$",
+   "(?i)^(?:(?P<空頭>an empty)|an?|the|one) (?:rectangular )?{容} has (?P<寸>a length of {邊}, a width of {邊},? and a (?:height|depth) of {邊})\\.?$",
+   "(?i)^(?:(?P<空頭>an empty)|an?|the|one) (?:rectangular )?{容} (?:measures|measuring|is|(?:has|with) (?:internal |inside |inner |interior )?(?:dimensions|measurements)(?: of)?) (?P<寸>{邊} (?:by|x|×) {邊} (?:by|x|×) {邊})(?:,? and (?:it )?(?P<後>(?:is|was) .+?)| (?P<後接>(?:is|was) .+?))?\\.?$"
+  ],
   "滿載": "(?i)^{它} (?:is|was) {滿}\\.?$",
   "滿載後": "(?i)^(?:is|was) {滿}$",
   "注入": [
@@ -39,6 +47,9 @@
   ]
  },
  "問型": {
-  "還差": "(?i)^how (?:many|much) more (?P<u>[a-z]+)(?: of [a-z]+)? (?:(?:is|are) (?:needed|required) to fill|(?:must|should|can) be added to fill|(?:does it|do (?:you|we)) (?:take|need) to fill)(?: up)? {它}(?: up| completely)?\\?*$"
+  "還差": "(?i)^how (?:many|much) (?:(?:more|additional) |(?=.*\\b(?:added|poured|needed|required)(?: in| into it)? to fill\\b)|(?=[a-z]+ of (?:space|room)\\b))(?P<u>[a-z]+)(?: of [a-z]+)? (?:(?:is|are) (?:needed|required) to fill|(?:must|should|can) be (?:added|poured)(?: in)? to fill|(?:does it|do (?:you|we)) (?:take|need) to fill|(?:(?<=space )|(?<=room ))(?:is|are) (?:left|still left|empty|still empty|available|still available) in)(?: up)? {它}(?: up| completely)?\\?*$",
+  "還能裝": "(?i)^how (?:many|much) (?:more|additional) (?P<u>[a-z]+)(?: of [a-z]+)? can {它} (?:still )?hold(?: now)?\\?*$",
+  "現裝": "(?i)^how (?:many|much) (?P<u>[a-z]+)(?: of [a-z]+)? does {它} (?:now hold|currently hold|hold now|hold currently)\\?*$",
+  "占滿": "(?i)^what (?:percent|percentage) of (?:the|its) (?:(?!(?:total |full )?capacity)(?P<c>[a-z]+(?: [a-z]+)?)(?:'s (?:total |full )?capacity)?|(?:total |full )?capacity(?: of (?:the )?(?P<c2>[a-z]+))?) is (?:now )?(?:filled|full)(?: with [a-z]+)?(?: now)?\\?*$"
  }
 }

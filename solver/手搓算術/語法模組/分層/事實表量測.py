@@ -374,7 +374,40 @@ def _跑題帳():
         print(f'（跑題帳開不了，照量不入帳：{type(e).__name__} {str(e)[:80]}）')
         return None
 
-def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=(), 前=None, 記=print, 標籤='', 選題=None, 比路線=True):
+def _雲端先跑(題們, 出帳, 題帳, 標籤, 記):
+    if 題帳 is None:
+        記('【退回本機】Space實驗 沒用：算不出版本指紋，或設了改行為的環境變數')
+        return {}
+    入, 出 = (str(出帳) + '.雲入.json', str(出帳) + '.雲果.jsonl')
+    環 = {k: os.environ[k] for k in ('結果沿用', '引擎後備秒', '指揮前置量測', '指揮前置_樹讀者')}
+    檔 = {尺: str(MOD / v) for 尺, v in 尺表.items() if v.endswith('.jsonl')}
+    檔 |= {尺表[k]: v for k, v in 檔.items()}
+    Path(入).write_text(json.dumps({'根': str(ROOT.parent), '紋': 題帳[2], '標籤': 標籤 or '抽樣', '環': 環, '題': [{'號': t['號'], '尺': 名, '檔': 檔.get(名), '文': t['文']} for 名, t in 題們]}, ensure_ascii=False), encoding='utf-8')
+    Path(出).unlink(missing_ok=True)
+    r = subprocess.Popen([sys.executable, '-B', '-X', 'utf8', str(ROOT / '團隊系統' / 'Space實驗.py'), '量', 入, 出], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, encoding='utf-8', errors='replace', creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), env={k: v for k, v in os.environ.items() if k not in 環})
+    末 = ''
+    for l in r.stdout:
+        末 = l.strip() or 末
+        記('〔Space實驗〕' + l.rstrip())
+        sys.stdout.flush()
+    果 = {}
+    from fractions import Fraction
+    型 = {'Fraction': Fraction, 'int': int, 'float': float}
+    if os.path.exists(出):
+        for l in open(出, encoding='utf-8'):
+            try:
+                x = json.loads(l)
+            except ValueError:
+                continue
+            事 = x['果']
+            if 事.get('答') is not None:
+                事['答'] = 型.get(x['答型'], str)(事['答'])
+            果[x['文']] = {'事': 事, '末路': x['末路'], '末各源': x['末各源']}
+    if r.wait():
+        記(f'【退回本機】Space實驗 沒跑完（{末[:200]}）；已收 {len(果)} 題照用，其餘本機跑')
+    return 果
+
+def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=(), 前=None, 記=print, 標籤='', 選題=None, 比路線=True, 機='本機'):
     題帳 = _跑題帳()
     裝追蹤()
     os.chdir(MOD)
@@ -405,6 +438,11 @@ def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=
     L樹.設指紋(指紋(樹檔))
     L路 = 層('路線', False)
     L路.設指紋(指紋(路清單))
+    雲 = {}
+    if 機 == 'Space實驗':
+        t1 = time.time()
+        雲 = _雲端先跑(全, 出帳, 題帳, 標籤, 記)
+        秒['Space實驗'] = round(time.time() - t1, 1)
     import 指揮前置 as 指
     try:
         import 三線_造表線 as Z
@@ -427,7 +465,7 @@ def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=
 
     def 事實表答快(q):
         k = L事.鍵(q)
-        中, v = L事.取(k)
+        中, v = (True, 雲[q]) if q in 雲 else L事.取(k)
         if 中:
             指.末路[:] = v['末路']
             指.末各源[:] = v.get('末各源', [])
@@ -527,7 +565,7 @@ def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=
             for 名, t in 全:
                 e = 全列[名, t['號']]['事實表']
                 if e['判'] in ('對', '錯', '拒'):
-                    S.入帳(c, 紋, t['文'], {'verdict': e['判'], 'answer': e['答'], 'gold': str(t['標']), 'column': e['答者'], 'reason': e['因'], 'hw': '本機'})
+                    S.入帳(c, 紋, t['文'], {'verdict': e['判'], 'answer': e['答'], 'gold': str(t['標']), 'column': e['答者'], 'reason': e['因'], 'hw': 'Space實驗' if t['文'] in 雲 else '本機'})
             c.commit()
             c.close()
             記(f'結果已寫進跑題帳（{版名}，{紋}）')
@@ -542,7 +580,7 @@ def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=
             路終 = 存清單('路線', 路新清單)
             L路.存(指紋(路終), 寫)
     各尺秒 = collections.Counter()
-    報 = {'標籤': 標籤, '時間': time.strftime('%Y-%m-%d %H:%M:%S'), '題數': len(全), '快取': 快取, '總秒': round(time.time() - t00, 1), '分段秒': dict(秒), '快取層': {L.名: {'命中': L.命中, '未中': L.未中, '未中真算秒': round(L.秒, 1), '指紋': L.指, '檔數': len({'事實表': 事清單, '樹': 樹檔, '路線': 路清單}[L.名])} for L in (L事, L樹, L路)}, '路計': dict(路計), '量測中改檔': 改檔, '初判': 初判, '各尺判': {n: dict(collections.Counter((r['事實表']['判'] for (nn, _), r in 全列.items() if nn == n))) for n in dict.fromkeys((n for n, _ in 全))}}
+    報 = {'標籤': 標籤, '時間': time.strftime('%Y-%m-%d %H:%M:%S'), '題數': len(全), '快取': 快取, '總秒': round(time.time() - t00, 1), '分段秒': dict(秒), '快取層': {L.名: {'命中': L.命中, '未中': L.未中, '未中真算秒': round(L.秒, 1), '指紋': L.指, '檔數': len({'事實表': 事清單, '樹': 樹檔, '路線': 路清單}[L.名])} for L in (L事, L樹, L路)}, 'Space實驗題數': sum((t['文'] in 雲 for _, t in 全)), '路計': dict(路計), '量測中改檔': 改檔, '初判': 初判, '各尺判': {n: dict(collections.Counter((r['事實表']['判'] for (nn, _), r in 全列.items() if nn == n))) for n in dict.fromkeys((n for n, _ in 全))}}
     if 基準:
         對 = 對照(舊帳, 全列)
         報['對照'] = {'基準': str(基準), **{k: 對[k] for k in ('對→錯', '對→拒', '拒→錯', '拒→對', '其他', '新題')}}
@@ -577,7 +615,7 @@ def main(a):
         選 = None
         if '--選題檔' in kv:
             選 = {tuple(x) for x in json.loads(Path(kv['--選題檔']).read_text(encoding='utf-8'))}
-        報 = 量(尺們, kv['--出'], kv.get('--基準'), '--不快取' not in a, kv.get('--樹讀者', '全部'), [x for x in kv.get('--受影響題', '').split(',') if x], int(kv['--前']) if '--前' in kv else None, 標籤=kv.get('--標籤', ''), 選題=選, 比路線='--不比路線' not in a)
+        報 = 量(尺們, kv['--出'], kv.get('--基準'), '--不快取' not in a, kv.get('--樹讀者', '全部'), [x for x in kv.get('--受影響題', '').split(',') if x], int(kv['--前']) if '--前' in kv else None, 標籤=kv.get('--標籤', ''), 選題=選, 比路線='--不比路線' not in a, 機=kv.get('--機', '本機'))
         print(json.dumps({k: v for k, v in 報.items() if k not in ('初判',)}, ensure_ascii=False, indent=1))
         return 1 if 有退步(報.get('對照')) else 0
     return 流水線(a)
@@ -689,7 +727,7 @@ def _命令(版, 參):
         return [sys.executable, '-B', '-X', 'utf8', str(HERE / '事實表量測.py'), '跑', *參]
     return [sys.executable, '-B', '-X', 'utf8', str(團隊系統 / '鎖版跑.py'), f'--版={版}', f'--磁碟={相}', 相, '跑', *參]
 
-def 量版(版, 出, 基準, 標籤, 選題=None, 比路線=True, 樹讀者='全部', 受影響題=(), 逾時=4 * 3600):
+def 量版(版, 出, 基準, 標籤, 選題=None, 比路線=True, 樹讀者='全部', 受影響題=(), 逾時=4 * 3600, 機='本機'):
     帳夾.mkdir(parents=True, exist_ok=True)
     參 = [f'--出={出}', f'--標籤={標籤}', f'--樹讀者={樹讀者}']
     if 基準:
@@ -698,6 +736,8 @@ def 量版(版, 出, 基準, 標籤, 選題=None, 比路線=True, 樹讀者='全
         參.append('--受影響題=' + ','.join(受影響題))
     if not 比路線:
         參.append('--不比路線')
+    if 機 != '本機':
+        參.append(f'--機={機}')
     if 選題 is not None:
         sf = Path(str(出) + '.選題.json')
         sf.write_text(json.dumps(sorted(選題), ensure_ascii=False), encoding='utf-8')
@@ -1009,17 +1049,22 @@ def 前提交帳():
     except (OSError, ValueError):
         return None
 
-def 抽樣快驗(基準帳, 受影響題=None, n=200, 種子=None, 標籤='抽樣', 樹讀者='全部', 記=_記, 樣們=(), 前帳=None):
+def 抽樣快驗(基準帳, 受影響題=None, n=200, 種子=None, 標籤='抽樣', 樹讀者='全部', 記=_記, 樣們=(), 前帳=None, 機='本機'):
     if 受影響題 is None:
         受影響題 = 算受影響題(基準帳, 樣們)
         記(f'受影響題自動算：{len(受影響題)} 題')
     選, 種子, 必數, 抽數 = 抽樣選題(基準帳, 受影響題, n, 種子)
     出 = 帳夾 / f"抽樣_{標籤}_{time.strftime('%m%d_%H%M%S')}.jsonl"
     記(f'抽樣快驗：受影響＋小尺 {必數} 題、上一版答對隨機抽 {抽數} 題（種子 {種子}），共 {len(選)} 題；量磁碟現況（不比舊路線）｜樹 {ROOT.parent}')
-    報 = 量版('磁碟', 出, 基準帳, 標籤, 選題=選, 比路線=False, 樹讀者=樹讀者, 逾時=3600)
+    報 = 量版('磁碟', 出, 基準帳, 標籤, 選題=選, 比路線=False, 樹讀者=樹讀者, 逾時=3600, 機=機)
     if 報 is None:
         記('沒量成，看 ' + str(出) + '.log')
         return 2
+    if 機 != '本機':
+        for l in open(str(出) + '.log', encoding='utf-8', errors='replace'):
+            if l.startswith('【退回本機】'):
+                記(l.strip())
+        記(f"{機} 跑 {報['Space實驗題數']} 題、本機跑其餘 {報['題數'] - 報['Space實驗題數']} 題；分段秒 {json.dumps(報['分段秒'], ensure_ascii=False)}")
     對 = 報['對照']
     記(f"【對基準帳（累計：含基準之後前幾批的功勞）】{Path(基準帳).name}｜{報['總秒']} 秒｜對→錯 {len(對['對→錯'])} {對['對→錯'][:8]}｜對→拒 {len(對['對→拒'])} {對['對→拒'][:8]}｜拒→錯 {len(對['拒→錯'])}｜拒→對 {len(對['拒→對'])}｜快取 {json.dumps({k: v['命中'] for k, v in 報['快取層'].items()}, ensure_ascii=False)}｜量測中改檔 {報['量測中改檔'] or '無'}")
     前帳 = 前帳 or 前提交帳()

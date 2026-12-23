@@ -28,3 +28,19 @@
 {"題": "Tank B has a capacity of 90 liters. Tank A is empty and has a capacity of 60 liters. Water flows into Tank A at 5 liters per minute and flows out at 1 liter per minute. How many minutes will it take to fill Tank A?", "標": "15", "型": "換說法"}
 {"題": "Tank A is empty and has a capacity of 60 liters. Tank B has a capacity of 90 liters. Water flows into Tank A at 5 liters per minute and flows out at 1 liter per minute. How many minutes will it take to fill the tank?", "標": "拒", "型": "缺欄必拒"}
 {"題": "Tank A is empty and has a capacity of 60 liters. Tank A has a capacity of 80 liters. Water flows into Tank A at 5 liters per minute and flows out at 1 liter per minute. How many minutes will it take to fill Tank A?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A rectangular tank is 80 cm long, 50 cm wide, and 40 cm high. It is 25% full. How many more liters of water are needed to fill the tank?", "標": "120", "型": "正例"}
+{"題": "A rectangular tank has a length of 80 cm, a width of 50 cm, and a height of 40 cm. It is 25% full. How many more liters of water are needed to fill the tank?", "標": "120", "型": "正例"}
+{"題": "A rectangular tank has internal dimensions of 80 cm by 50 cm by 40 cm. It is three quarters full. How many liters of water must be added to fill it completely?", "標": "40", "型": "正例"}
+{"題": "An empty rectangular water tank is 60 cm long, 40 cm wide, and 25 cm high. Water flows into it at 6 liters per minute. How many minutes does it take to fill the tank?", "標": "10", "型": "正例"}
+{"題": "A tank has a capacity of 80 liters. It is 75% full. Water flows out at 3 liters per minute for 8 minutes. What percent of the capacity is filled with water now?", "標": "45", "型": "正例"}
+{"題": "A rectangular tank is 80 cm long, 50 cm wide, and 40 cm high. It is 25% full. Water flows into it at 5 gallons per minute. How many minutes does it take to fill the tank?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A rectangular tank is 80 cm long and 50 cm wide. It is 25% full. How many liters of water are in the tank?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A tank contains 40 liters of water. Water flows in at 3 liters per minute for 5 minutes. What percent of the tank is filled with water now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A rectangular tank is 80 cm long, 50 cm wide, and 40 cm high. It is 25% full. How many liters of water must be added to fill the tank?", "標": "120", "型": "還差"}
+{"題": "A rectangular tank is 80 cm long, 50 cm wide, and 40 cm high. It is 25% full. How many liters of water should be added to fill the tank completely?", "標": "120", "型": "還差"}
+{"題": "A rectangular tank is 80 cm long, 50 cm wide, and 40 cm high. It is 25% full. How many additional liters of water are needed to fill it?", "標": "120", "型": "還差"}
+{"題": "A rectangular tank is 80 cm long, 50 cm wide, and 40 cm high. It is 25% full. How many liters of space are left in the tank?", "標": "120", "型": "還差"}
+{"題": "A rectangular tank is 80 cm long, 50 cm wide, and 40 cm high. It is 25% full. How many liters of water must be added to fill the bucket?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A tank holds 160 liters. The tank is one quarter full. How many more liters of water can it hold?", "標": "120", "型": "還差"}
+{"題": "A tank holds 160 liters. The tank is one quarter full. How many liters of water does it hold now?", "標": "40", "型": "正例"}
+{"題": "A tank holds 160 liters. The tank is one quarter full. How many liters of space are left in the tank?", "標": "120", "型": "還差"}

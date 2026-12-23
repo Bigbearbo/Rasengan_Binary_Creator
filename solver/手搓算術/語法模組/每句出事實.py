@@ -1543,7 +1543,7 @@ def _分原換算(讀, 主, 物, f, 句: str, 百: bool=False):
     try:
         for g in 前:
             f = f / (1 - F(g[6]))
-    except (TypeError, ZeroDivisionError):
+    except (TypeError, ValueError, ZeroDivisionError):
         return _分原兩讀拒
     if not 0 < f < 1 or 百:
         return '【關係讀錯】分數 of them 換算成現量超過剩下的（或百分比，這版不換算）'
@@ -4266,15 +4266,14 @@ def _分類延續(讀者):
 
 def _讀本(q: str):
     q = _速率縮寫問(q)
+    簿, 因 = _逐句讀(q)
+    if 簿 is not None:
+        return (簿, 因)
+    整簿, 整因 = _整題讀(q)
+    return (整簿, 整因) if 整簿 is not None or 整因 != '不歸' else (簿, 因)
+
+def _整題讀(q: str):
     句們 = _句們(q)
-    if len(句們) == 1:
-        import 問句操作
-        讀者 = _讀者()
-        因 = 問句操作.讀算式(讀者, 句們[0])
-        if 因 is None:
-            return (讀者.簿, None)
-        if 因 != '不歸':
-            return (None, f'{因}：{句們[0][:80]}')
     import 數謎
     讀者 = _讀者()
     因 = 數謎.讀(讀者, 題文正規.切句(q.strip()))
@@ -4301,14 +4300,6 @@ def _讀本(q: str):
         return (讀者.簿, None)
     if 因.startswith('【規則守門】'):
         return (None, 因)
-    import 圖形關係
-    讀者 = _讀者()
-    因 = 圖形關係.讀(讀者, 句們)
-    if 因 is None:
-        讀者.簿.整題讀 = '圖形關係'
-        return (讀者.簿, None)
-    if 因 != '不歸':
-        return (None, 因)
     import 圖形
     讀者 = _讀者()
     因 = 圖形.讀(讀者, q)
@@ -4316,13 +4307,6 @@ def _讀本(q: str):
         讀者.簿.整題讀 = '圖形'
         return (讀者.簿, None)
     if 因.startswith('【規則守門】'):
-        return (None, 因)
-    import 槽位模擬
-    讀者 = _讀者()
-    因 = 槽位模擬.讀(讀者, 句們)
-    if 因 is None:
-        return (讀者.簿, None)
-    if 因 != '不歸':
         return (None, 因)
     import 比率平均
     讀者 = _讀者()
@@ -4339,9 +4323,36 @@ def _讀本(q: str):
         return (讀者.簿, None)
     if 因 != '不歸':
         return (None, 因)
+    return (None, '不歸')
+
+def _逐句讀(q: str):
+    句們 = _句們(q)
+    if len(句們) == 1:
+        import 問句操作
+        讀者 = _讀者()
+        因 = 問句操作.讀算式(讀者, 句們[0])
+        if 因 is None:
+            return (讀者.簿, None)
+        if 因 != '不歸':
+            return (None, f'{因}：{句們[0][:80]}')
     _祈使問 = bool(句們 and re.match('(?i)^(?:find|calculate|compute|determine)\\b', 句們[-1].strip()))
     if not 句們 or (not 句們[-1].endswith('?') and (not _祈使問)) or (len(句們) < 2 and (not _祈使問)):
         return (None, '【不支援】沒有問句')
+    import 圖形關係
+    讀者 = _讀者()
+    因 = 圖形關係.讀(讀者, 句們)
+    if 因 is None:
+        讀者.簿.整題讀 = '圖形關係'
+        return (讀者.簿, None)
+    if 因 != '不歸':
+        return (None, 因)
+    import 槽位模擬
+    讀者 = _讀者()
+    因 = 槽位模擬.讀(讀者, 句們)
+    if 因 is None:
+        return (讀者.簿, None)
+    if 因 != '不歸':
+        return (None, 因)
     讀者 = _讀者()
     讀者.子類 = _子類表(句們)
     讀者.原文 = q

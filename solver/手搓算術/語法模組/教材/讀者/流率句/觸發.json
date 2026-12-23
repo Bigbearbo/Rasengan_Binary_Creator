@@ -63,7 +63,7 @@
    "valve"
   ]
  },
- "率尾": "(?P<n>\\d+(?:\\.\\d+)?) (?P<u>[a-z]+)(?: of [a-z]+)? (?:per|a|an|each|every) (?P<t>[a-z]+)(?: at the same time)?",
+ "率尾": "(?P<n>\\d+(?:\\.\\d+)?) (?P<u>[a-z]+)(?: of [a-z]+)? (?:per|a|an|each|every) (?P<t>[a-z]+)(?: at the same time)?(?: for (?P<長>\\d+(?:\\.\\d+)?) (?P<長單>[a-z]+))?",
  "容器": "(?:(?:the|an?|an empty|each) [a-z]+|it|[a-z]+ (?-i:[A-Z]))",
  "接流出": "(?i)^(?P<前>.+?),? and (?:it |water )?(?P<後>(?:flows|leaks|drains|runs|pours|drips|goes|is pumped) out(?: of .+?)?(?: at)? .+)$",
  "缺流速": [
