@@ -37,6 +37,8 @@ def 字義句(s: str) -> str:
     數們 = _個數.findall(s)
     if len(數們) == 1 and re.search('\\b(?:square|cubic) [a-z]', s) and (not re.search('\\b(?:has|have|had) an? (?:[a-z]+ )?(?:area|volume) of\\b', s)):
         m = _單位倒.match(s) or _單位句.search(s)
+        if m and re.search('(?i)\\b(?:of|in|on|around|than|by) $', s[:m.start()]):
+            return s
         if m and (not (m.start() == 0 and '中' not in m.groupdict())) and (_不看.search(m['中']) is None) and (not re.search('\\d', s[:m.start()])) or (m and '中' not in m.groupdict()):
             稱 = 'volume' if m['次'] == 'cubic' else 'area'
             冠 = m['冠'] or ''

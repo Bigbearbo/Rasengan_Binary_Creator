@@ -332,54 +332,50 @@ def _is_zh(text):
     return zh > 0 and zh * 2 > zh + en
 
 
-def _zh_answer(out):
-    """讀結構化答案欄：取 接力() 輸出裡以 '答案' 開頭的那一行（最後一行為準），不在全文裡亂抓數字。"""
-    rows = [x.strip() for x in out.splitlines() if x.strip().startswith("'答案'")]
-    if not rows:
-        return None
-    row = rows[-1]
-    m = re.match(r"'答案' '數量（(-?[\d.]+)", row)
-    if m:
-        return m.group(1)
-    m = re.match(r"'答案' (.+)$", row)     # 位置題等非數量答案：原樣顯示
-    return m.group(1).strip("'") if m else None
+_ZH_LOCK = __import__("threading").Lock()
 
 
-def _zh_reader():
-    if "m" not in _ZH:
-        import importlib.util
-        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "solver", "中文", "交換", "中文原型", "主線", "位置.py")
-        s = importlib.util.spec_from_file_location("中文位置", p)
-        m = importlib.util.module_from_spec(s)
-        s.loader.exec_module(m)
-        _ZH["m"] = m
-    return _ZH["m"]
+def _zh_ask(q, 秒=60):
+    """問中文服務（solver/中文/…/服務.py，自己一個程序、只載一次）；程序死了或逾時 → 關掉、下一題重開。"""
+    import json, subprocess, sys, threading
+    根 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "solver")
+    夾 = os.path.join(根, "中文", "交換", "中文原型", "主線")
+    with _ZH_LOCK:
+        p = _ZH.get("p")
+        if p is None or p.poll() is not None:
+            env = dict(os.environ, PYTHONIOENCODING="utf-8", 中文舊讀法夾=夾, 語法模組夾=os.path.join(根, "手搓算術", "語法模組"))
+            p = _ZH["p"] = subprocess.Popen([sys.executable, "-B", "-X", "utf8", os.path.join(夾, "服務.py")], stdin=subprocess.PIPE,
+                                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env, text=True, encoding="utf-8")
+        鐘 = threading.Timer(秒, p.kill)
+        鐘.start()
+        try:
+            p.stdin.write(json.dumps({"題": q}, ensure_ascii=False) + "\n")
+            p.stdin.flush()
+            行 = p.stdout.readline()
+        finally:
+            鐘.cancel()
+        if not 行:
+            _ZH.pop("p", None)
+            raise RuntimeError("中文程式沒有回答（檔案不齊或逾時）")
+    r = json.loads(行)
+    if r.get("例外"):
+        raise RuntimeError(r["例外"])
+    return r
 
 
 def _solve_zh(text):
     import time
     t0 = time.time()
     q = re.sub(r"(?<=[一-鿿\d])\s+(?=[一-鿿\d])", "", text.replace("\n", ""))   # 「有 8 張」→「有8張」，只去字與數字間空白
-    try:
-        out = _zh_reader().接力(q)
-        ok, why = True, ""
-    except ValueError as ex:
-        out, ok, why = "", False, str(ex)
-    sec = round(time.time() - t0, 2)
-    ans = _zh_answer(out) if ok else None
+    r = _zh_ask(q)
+    sec, ans, 說 = round(time.time() - t0, 2), r["答"], r["說明"] or ""
     d = {"answered": ans is not None, "answer": ans, "route": "中文版", "seconds": sec,
-         "refusal": ("中文版還讀不懂這句：" + why) if not ok else ("中文版讀懂了，但沒有讀到問句或答案" if ans is None else ""),
-         "raw": {"欄": "主" if ans is not None else "拒"}}
+         "refusal": "" if ans is not None else "中文版還讀不懂：" + 說, "raw": {"欄": "主" if ans is not None else "拒"}}
     _LAST["d"] = d
-    lines = [x for x in out.splitlines() if x.strip()]
     if ans is not None:
         head = f"### Answer / 答案: **{ans}**\n\nRoute / 走的路: `中文版` · {sec} s"
-    elif ok:
-        head = f"### Read / 讀懂了（中文版）\n\n沒有問句可答；下面是它讀成的事件。 · {sec} s"
-    else:
-        head = f"### Refused / 拒答\n\nReason / 原因: 中文版還讀不懂這句：{why}\n\n{sec} s"
-    原文 = [x for x in lines if x.startswith("'原文'")]
-    return (head, _lines(原文, "—"), _lines(lines, "—"), "—", "—", "—", "—")
+        return (head, _lines([text.strip()], "—"), _lines([x for x in 說.splitlines() if x.strip()], "—"), "—", "—", "—", "—")
+    return (f"### Refused / 拒答\n\nReason / 原因: 中文版還讀不懂：{說}\n\n{sec} s", _lines([text.strip()], "—"), "—", "—", "—", "—", "—")
 
 
 def _solve_one(text, version=FACT):

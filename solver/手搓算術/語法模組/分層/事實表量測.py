@@ -374,9 +374,9 @@ def _跑題帳():
         print(f'（跑題帳開不了，照量不入帳：{type(e).__name__} {str(e)[:80]}）')
         return None
 
-def _雲端先跑(題們, 出帳, 題帳, 標籤, 記):
+def _雲端先跑(題們, 出帳, 題帳, 標籤, 記, 機):
     if 題帳 is None:
-        記('【退回本機】Space實驗 沒用：算不出版本指紋，或設了改行為的環境變數')
+        記(f'【退回本機】{機} 沒用：算不出版本指紋，或設了改行為的環境變數')
         return {}
     入, 出 = (str(出帳) + '.雲入.json', str(出帳) + '.雲果.jsonl')
     環 = {k: os.environ[k] for k in ('結果沿用', '引擎後備秒', '指揮前置量測', '指揮前置_樹讀者')}
@@ -384,11 +384,11 @@ def _雲端先跑(題們, 出帳, 題帳, 標籤, 記):
     檔 |= {尺表[k]: v for k, v in 檔.items()}
     Path(入).write_text(json.dumps({'根': str(ROOT.parent), '紋': 題帳[2], '標籤': 標籤 or '抽樣', '環': 環, '題': [{'號': t['號'], '尺': 名, '檔': 檔.get(名), '文': t['文']} for 名, t in 題們]}, ensure_ascii=False), encoding='utf-8')
     Path(出).unlink(missing_ok=True)
-    r = subprocess.Popen([sys.executable, '-B', '-X', 'utf8', str(ROOT / '團隊系統' / 'Space實驗.py'), '量', 入, 出], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, encoding='utf-8', errors='replace', creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), env={k: v for k, v in os.environ.items() if k not in 環})
+    r = subprocess.Popen([sys.executable, '-B', '-X', 'utf8', str(ROOT / '團隊系統' / 'Space實驗.py'), *(['Colab'] if 機 == 'Colab' else []), '量', 入, 出], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, encoding='utf-8', errors='replace', creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), env={k: v for k, v in os.environ.items() if k not in 環})
     末 = ''
     for l in r.stdout:
         末 = l.strip() or 末
-        記('〔Space實驗〕' + l.rstrip())
+        記(f'〔{機}〕' + l.rstrip())
         sys.stdout.flush()
     果 = {}
     from fractions import Fraction
@@ -404,7 +404,7 @@ def _雲端先跑(題們, 出帳, 題帳, 標籤, 記):
                 事['答'] = 型.get(x['答型'], str)(事['答'])
             果[x['文']] = {'事': 事, '末路': x['末路'], '末各源': x['末各源']}
     if r.wait():
-        記(f'【退回本機】Space實驗 沒跑完（{末[:200]}）；已收 {len(果)} 題照用，其餘本機跑')
+        記(f'【退回本機】{機} 沒跑完（{末[:200]}）；已收 {len(果)} 題照用，其餘本機跑')
     return 果
 
 def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=(), 前=None, 記=print, 標籤='', 選題=None, 比路線=True, 機='本機'):
@@ -439,10 +439,10 @@ def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=
     L路 = 層('路線', False)
     L路.設指紋(指紋(路清單))
     雲 = {}
-    if 機 == 'Space實驗':
+    if 機 in ('Space實驗', 'Colab'):
         t1 = time.time()
-        雲 = _雲端先跑(全, 出帳, 題帳, 標籤, 記)
-        秒['Space實驗'] = round(time.time() - t1, 1)
+        雲 = _雲端先跑(全, 出帳, 題帳, 標籤, 記, 機)
+        秒[機] = round(time.time() - t1, 1)
     import 指揮前置 as 指
     try:
         import 三線_造表線 as Z
@@ -565,7 +565,7 @@ def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=
             for 名, t in 全:
                 e = 全列[名, t['號']]['事實表']
                 if e['判'] in ('對', '錯', '拒'):
-                    S.入帳(c, 紋, t['文'], {'verdict': e['判'], 'answer': e['答'], 'gold': str(t['標']), 'column': e['答者'], 'reason': e['因'], 'hw': 'Space實驗' if t['文'] in 雲 else '本機'})
+                    S.入帳(c, 紋, t['文'], {'verdict': e['判'], 'answer': e['答'], 'gold': str(t['標']), 'column': e['答者'], 'reason': e['因'], 'hw': 機 if t['文'] in 雲 else '本機'})
             c.commit()
             c.close()
             記(f'結果已寫進跑題帳（{版名}，{紋}）')
@@ -762,18 +762,18 @@ def _全壞號(對):
     return {x for _, 清 in _壞題們(對) for x in 清}
 
 def 相關提交(基, 頭):
-    清 = set()
-    for n in ('事實表', '樹'):
-        f = 快取夾 / f'清單_{n}.json'
-        if f.exists():
-            清 |= {'專案/' + x for x in json.loads(f.read_text(encoding='utf-8')) if _算依賴(str(ROOT / x))}
+    if str(ROOT / '團隊系統') not in sys.path:
+        sys.path.append(str(ROOT / '團隊系統'))
+    import 版本指紋 as 指
+    讀, 夾 = 指._範圍()
+    自長 = 指._自長()
     out = _git('log', '--reverse', '--format=@@%H', '--name-only', f'{基}..{頭}', '--', '專案')
     cs, cur = ([], None)
     for l in out.splitlines():
         if l.startswith('@@'):
             cur = l[2:]
             cs.append([cur, False])
-        elif cur and l.strip() in 清:
+        elif cur and l.strip().startswith('專案/') and 指._要(l.strip()[len('專案/'):], 讀, 夾, 自長):
             cs[-1][1] = True
     return [c for c, 相 in cs if 相]
 
