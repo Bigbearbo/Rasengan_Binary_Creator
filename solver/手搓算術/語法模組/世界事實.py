@@ -418,10 +418,26 @@ def 價的兩邊(題: str):
     問位 = _問價位(句們[-1])
     m = 問位 and _問價句.fullmatch(句們[-1].strip())
     物 = m and (m['物1'] or m['物2'])
-    if not 問位 or len(數) != 1 or (物 and (not re.search(f'\\b{物}\\b', ' '.join(句們[:-1]), re.I))):
+    價句 = next((x for x in 句們[:-1] if _價的位(x, 數[0])), '') if 數 else ''
+    主段 = re.split('\\b(?:next to|near|beside|with|in|on|from|under|behind|by)\\b', 價句)[0]
+    if not 問位 or len(數) != 1 or (物 and (not re.search(f'\\b{物}\\b', 主段, re.I))):
         return None
     給 = {w for s in 句們[:-1] if (w := _價的位(s, 數[0]).get('discount'))}
     return (Fraction(數[0]), next(iter(給)), 問位) if len(給) == 1 else None
+
+def 問旁邊的東西(題: str) -> bool:
+    句們 = 題文正規.切句(題 or '')
+    m = _問價句.fullmatch(句們[-1].strip()) if len(句們) > 1 else None
+    物 = m and (m['物1'] or m['物2'])
+    價句們 = [x for x in 句們[:-1] if 物 and re.search(f'\\b{物}\\b', x, re.I)]
+    return bool(物 and 價句們) and all((re.match(f'(?:After [^,]*, )?(?:A|An|The|One) (?:[a-z]+ )?[a-z]+ (?:next to|near|beside|under|behind|by) (?:a|an|the) (?:[a-z]+ )?{物}\\b', x, re.I) for x in 價句們))
+
+def 沒說是哪邊的價(題: str) -> bool:
+    句們 = 題文正規.切句(題 or '')
+    if len(句們) != 3 or _問價位(句們[-1]) != '前':
+        return False
+    價, 折 = 句們[:2]
+    return bool(re.search('\\bdiscount\\b', 折) and re.search('\\d ?(?:%|percent)', 折) and (not re.search('\\d ?(?:%|percent)|\\b(?:now|sale|after|before|original|originally|regular|usually|normally|discounted|sold)\\b', 價, re.I)) and re.search('\\bcosts?\\b|\\bprice\\b', 價) and (not re.search('\\b(?:now|after|before)\\b', 折, re.I)))
 
 def _必中(槽, 項):
     if 槽.get('向') and 項.get('向') and (項.get('主類') == '人') and (槽['向'] != 項['向']):
@@ -585,7 +601,7 @@ def _題正規(q, 容量=True):
     q = re.sub('(?i)\\b(\\d+) (\\d+(?:\\.\\d+)?) dollars?(?:-dollar)? (bills?|notes?)\\b', lambda m: f'{m.group(1)} {_單(m.group(3))}s at {m.group(2)} dollars per {_單(m.group(3))}', q)
     q = re.sub('(?i)((?:,|\\band)\\s+|^\\s*(?=1 ))(1|one|a|an) ([a-z]+) at (\\d+(?:\\.\\d+)?) dollars\\b(?!\\s+(?:per|each|apiece))', lambda m: f'{m.group(1)}{m.group(2)} {m.group(3)} at {m.group(4)} dollars per {_單(m.group(3))}', q)
     q = re.sub('(?i)\\b(?:every|each) one\\s+(?:at|for)\\s+(\\d+(?:\\.\\d+)?)\\s+(dollars?|cents?)\\b(?!\\s+(?:each|apiece|per))', 'at \\1 \\2 each', q)
-    q = re.sub('(?i)\\b([a-z]+s)\\s+(?:(?:that|which)\\s+)?(?:at|for|cost|costs|are|sell for|sells for|is priced at|are priced at)\\s+(\\d+(?:\\.\\d+)?)\\s+(dollars?|cents?)\\s+(?:each|apiece|a piece)\\b', lambda m: m.group(0) if _表單位(m.group(1)) else f'{m.group(1)} at {m.group(2)} {m.group(3)} per {_單(m.group(1))}' if re.search('\\d\\s+$', q[:m.start()]) else f'{m.group(2)} {m.group(3)} per {_單(m.group(1))}', q)
+    q = re.sub('(?i)\\b([a-z]+s)\\s+(?:(?:that|which)\\s+)?(?:at|for|cost|costs|are|sell for|sells for|is priced at|are priced at)\\s+(\\d+(?:\\.\\d+)?)\\s+(dollars?|cents?)\\s+(?:each|apiece|a piece)\\b', lambda m: m.group(0) if _表單位(m.group(1)) else f'{m.group(1)} at {m.group(2)} {m.group(3)} per {_單(m.group(1))}' if re.search('\\d\\s+(?:[a-z]+\\s+){0,2}$', q[:m.start()], re.I) else f'{m.group(2)} {m.group(3)} per {_單(m.group(1))}', q)
     q = re.sub('(?i)\\b(into|in)\\s+(?:equal\\s+|even\\s+|same-size\\s+)?([a-z]+s)\\s+of\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+(?:each|apiece))?\\b', lambda m: f'{m.group(1)} {m.group(3)} {m.group(4)} per {_單(m.group(2))}' if not _表單位(m.group(4)) else m.group(0), q)
     q = re.sub('(?i)\\b([a-z]+s)\\s+(?:that|which)\\s+(?:can\\s+)?(?:hold|fit|seat|carry|contain)s?\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+(?:each|apiece|at most|maximum))?\\b', lambda m: f'{m.group(2)} {m.group(3)} per {_單(m.group(1))}', q)
     q = re.sub('(?i)\\b([a-z]+s)\\s+(?:holding|containing|carrying|seating|fitting)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+)(?:\\s+(?:each|apiece|at most|maximum))?\\b', lambda m: f'{m.group(2)} {m.group(3)} per {_單(m.group(1))}', q)
@@ -2443,6 +2459,7 @@ def _率合計問(讀者, s, 量們):
     簿.問 = g
     讀者.未接 = getattr(讀者, '未接', set()) - 率名 - 用
     return None
+只是一筆進出 = '【關係讀錯】問的是有幾個，這條率算的只是帳上一筆進出'
 
 def _率問(讀者, 問句):
     量們 = _率狀(讀者)
@@ -2571,6 +2588,8 @@ def _率問(讀者, 問句):
     錯 = _花費問對人(讀者, s, 候[0]['名'])
     if 錯:
         return 錯
+    if any((f[0] == '移轉' and f[6] == 候[0]['名'] for f in 簿.事實)) and re.search(f"(?i)\\b(?:does|do|did|will) .+ (?:{'|'.join(_主限表()['問有動詞'])})\\b|\\bleft\\b", s):
+        return 只是一筆進出
     簿.量名['答'] = None
     _設(讀者, '換', dict(問, 值=1))
     物 = 簿.物號(_單(問['單位']))
@@ -2883,6 +2902,8 @@ def _率實購(讀者, s, 未):
     率行 = {f[3]: f for f in 簿.事實 if f[0] == '率'}
     名單 = {d['名']: d for d in _率狀(讀者)}
     錢 = [d for d in 未 if d['名'] in 率行 and 量綱(d['單位'])[0] == '美元貨幣']
+    if len(錢) >= 2 and isinstance((哪 := _問哪幾條(讀者, s, 錢, 率行)), str):
+        return (None, 哪)
     底們 = {率行[d['名']][4]: d['名'] for d in 錢}
     if len(錢) < 2 or any((d not in 錢 and d['名'] not in 底們 for d in 未)):
         return (未, [])
@@ -3090,6 +3111,39 @@ def _代名指(讀者, 代) -> str | None:
             前 = su
     return 指.pop() if len(指) == 1 and None not in 指 else None
 
+def _問哪幾條(讀者, s, 未, 率行):
+    s0 = re.sub('(?i)(?: (?:in (?:total|all)|altogether|together|combined))?\\s*\\??$', '', s.strip())
+    m = re.match('(?i)^how (?:many|much) [a-z]+ of (?P<x>.+?) (?:are|is|were|was|do|does|did|will|can)\\b', s0) or re.match("(?i)^how (?:much|many)(?: money| [a-z]+)? (?:do|does|did|will|would) (?P<x>(?:the|these|those|all|his|her|their|[A-Z][a-z]+'s)\\b.*?|[a-z]+s) (?:cost|weigh)$", s0)
+    if not m:
+        return None
+    詞們 = {e['名']: e for e in _率狀(讀者)}
+    物 = {}
+    for d in 未:
+        底 = 詞們.get(率行[d['名']][4])
+        if 底 is None:
+            return None
+        w = 底.get('詞') or []
+        物[d['名']] = {_單(底['單位'])} | ({_單(w[w.index('of') + 1])} if 'of' in w[:-1] else set())
+        號 = re.match('W(\\d+)\\.', str(率行[d['名']][1]))
+        句們 = getattr(讀者, '句們', None) or []
+        if 號 and int(號[1]) < len(句們):
+            物[d['名']] |= {_單(x.lower()) for x in re.findall('\\b\\d+(?:\\.\\d+)? [a-z]+ of ([a-z]+)', 句們[int(號[1])], re.I)}
+    import 問句讀法
+    總稱 = {_單(w) for w in 問句讀法.載().get('總稱') or []}
+    留 = set()
+    for x in re.split('(?i),? and |, ', m['x']):
+        x = re.sub("(?i)^(?:(?:the|these|those|all|of|his|her|their|both|\\d+|[A-Z][a-z]+'s) )+", '', x + ' ').strip().lower()
+        頭 = _單(re.split(' of ', x)[-1].split()[-1]) if x else ''
+        if not 頭 or 頭 in 總稱:
+            return None
+        中 = {n for n, v in 物.items() if 頭 in v}
+        if not 中 and all((any((_上位含(a, 頭) for a in v)) for v in 物.values())):
+            中 = set(物)
+        if not 中:
+            return f"世界事實·率：問的是 {x}，各條率是 {'、'.join(sorted(set().union(*物.values())))} 的"
+        留 |= 中
+    return 留 if len(留) < len(未) else None
+
 def _率和問(讀者, s, 問, 未, 單=False):
     簿 = 讀者.簿
     帳補 = False
@@ -3127,6 +3181,17 @@ def _率和問(讀者, s, 問, 未, 單=False):
                     if c.get('格') in (d['名'], 率行[d['名']][4]):
                         c['角色'] = '【未用：問句只問另一種】' + str(c.get('角色') or '')
         未 = 指
+    哪 = _問哪幾條(讀者, s, 未, 率行) if len(未) >= 2 else None
+    if isinstance(哪, str):
+        return 哪
+    if 哪:
+        for d in 未:
+            if d['名'] not in 哪:
+                讀者.未接 = getattr(讀者, '未接', set()) - {d['名'], 率行[d['名']][4]}
+                for c in 簿.數格.values():
+                    if c.get('格') in (d['名'], 率行[d['名']][4]):
+                        c['角色'] = '【未用：問句只問另一樣】' + str(c.get('角色') or '')
+        未 = [d for d in 未 if d['名'] in 哪]
     主們 = _率主們(讀者, {d['名'] for d in 未})
     if (su := _問單主(s)) and (len(set(主們.values())) >= 2 or (帳補 and len(主們) != len(未))):
         if su in ('he', 'she'):

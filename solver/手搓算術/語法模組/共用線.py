@@ -135,7 +135,7 @@ def _線們(句們: list[str]):
         for i, s in enumerate(句們[:-1]):
             for 式 in _計費句:
                 if (m := 式.match(s)):
-                    if _有東西沒價(句們, m['單']):
+                    if _有東西沒價(句們, m['單']) or any((j != i and re.search(f"(?i)\\b{re.escape(_單數(m['單'].lower()))}(?:e?s)?\\b", x) and re.search('(?i)\\b(?:costs?|prices?)\\b', x) and re.search('\\$|\\b(?:dollars?|cents?)\\b', x) for j, x in enumerate(句們[:-1]))):
                         break
                     yield ('計費', F(m['錢甲'] or m['錢乙']), m['單'], i)
                     break

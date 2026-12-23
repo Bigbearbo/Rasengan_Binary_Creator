@@ -97,6 +97,20 @@
    "purchased"
   ]
  },
+ "換過的字": {
+  "added": [
+   "got"
+  ],
+  "removed": [
+   "lost"
+  ],
+  "put": [
+   "got"
+  ],
+  "taken": [
+   "lost"
+  ]
+ },
  "持有動詞": [
   "have",
   "own",

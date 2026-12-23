@@ -182,6 +182,39 @@ def _就地(題: str):
         新 = s[:起['起']] + 共用線._寫(值) + s[起['訖']:]
         return (句們[:i] + [新] + [句們[k] for k in 跳] + 句們[j:], 值, 起, '、'.join(說))
     return None
+_實 = '(?:the |a |an |its |his |her |their |each |every )?'
+
+def 別的在變(題: str) -> str | None:
+    句們 = [s for s in re.split('(?<=[.?!]) ', re.sub('\\s+', ' ', 題.strip())) if s]
+    動 = f"(?:(?:is|are|was|were|has been|have been|has|had) )?(?:{_動('降', '升', '使降', '使升')})"
+    for i, s in enumerate(句們[:-1]):
+        m = re.search(f"(?P<名>[A-Za-z][A-Za-z' -]*?) {動} (?:by )?(?P<q>{_成})(?![\\w/])", s, re.I)
+        if not m or not i or len(re.findall(f'\\bby {_成}', s, re.I)) > 1 or re.search('\\bfrom\\b[^.]*\\d', s[m.end():]):
+            continue
+        別處 = {_單(w) for w in re.findall('[a-z]+', ' '.join(句們[:i] + 句們[i + 1:]).lower())}
+        有錢 = re.search('\\$|\\bdollars?\\b|\\bcents?\\b', 題) is not None
+        名 = re.sub('^.*?(?:, |\\b(?:and|but|then|while|when|if|after|because) )(?=\\S)', '', re.sub('(?: (?:then|now|also|later|suddenly|soon))+$', '', m['名'].lower()))
+        沒提過 = lambda x: not any((_單(w) in 別處 for w in x.split() if w not in _虛))
+        if (k := re.fullmatch(f'{_實}(?:[a-z]+ )?(?P<量>[a-z]+) of {_實}(?P<物>[a-z]+(?: [a-z]+)?)(?: (?:that |which )?(?:he|she|they|it|[a-z]+) (?:wants|likes|needs|uses|sells?|buys?))?', 名)):
+            if 沒提過(k['物']):
+                return s
+        elif (k := re.fullmatch(f"{_實}(?P<主>[a-z]+)'s? (?P<量>[a-z]+(?: [a-z]+)?)", 名)):
+            if 沒提過(k['主']) and k['主'] not in _表['賣的人'] or (' ' in k['量'] and 沒提過(k['量']) and (k['量'].split()[-1] not in _表['量名'])):
+                return s
+        類 = _表['量名'].get(名.split(' of ')[0].split()[-1])
+        if re.match(_實 + 'number of ', 名) and 有錢 and (not re.search('(?<![$\\d.,])\\d', ' '.join(句們[:i]))):
+            return s
+        if 類 == '錢' and (not 有錢) or (類 in ('長', '重') and 有錢 and (not re.search('(?<![$\\d.,])\\d', ' '.join(句們[:i])))):
+            return s
+    return None
+
+def 查(題: str, r: dict, 解) -> str | None:
+    if r.get('判') != '答' or not (句 := 別的在變(題)):
+        return None
+    少 = 解(re.sub('\\s+', ' ', 題.strip()).replace(句, '').replace('  ', ' ')) or {}
+    if 少.get('判') == '答' and str(少.get('答')) == str(r.get('答')):
+        return None
+    return f'【出口】變的是別的東西，不能算到問的量上：{句}'
 _長重 = {'meter', 'centimeter', 'millimeter', 'kilometer', 'inch', 'foot', 'feet', 'yard', 'mile', 'liter', 'milliliter', 'gallon', 'gram', 'kilogram', 'pound', 'ounce', 'cup', 'quart', 'ton'}
 
 def _認字(題: str):
@@ -217,21 +250,37 @@ def _認字(題: str):
         return None
     左 = max((低.rfind(x, 0, 成.start()) + len(x) for x in ('. ', '? ', ', but ', ', and ', ' and ', '; '))) if any((低.rfind(x, 0, 成.start()) >= 0 for x in ('. ', '? ', ', but ', ', and ', ' and ', '; '))) else 0
     右 = min([x for x in (低.find('. ', 成.end()), 低.find(', how', 成.end()), 低.find(', what', 成.end())) if x >= 0] or [len(低)])
+    if (k := re.match('(?:over|during|in|on|by|after|at|within) [^,.]*, ', 低[左:成.start()])):
+        if not re.search('\\d', k[0]):
+            左 += k.end()
     段 = 低[左:右]
+    if re.search('\\b(?:will|shall)\\b', 段) and re.search('\\bnow\\b|\\bcurrently\\b', 問):
+        return None
     少 = re.search(f"\\b{_動('降', '使降', '自己跑掉', '拿走')}\\b", 段) or any((re.search(f'\\b{re.escape(w)}\\b', 段) for w in 字['少']))
     多 = re.search(f"\\b{_動('升', '使升')}\\b", 段) or any((re.search(f'\\b{re.escape(w)}\\b', 段) for w in 字['多']))
     if bool(少) == bool(多):
         return None
-    數句 = 低[max(低.rfind('. ', 0, 數.start()), -2) + 2:]
+    數句 = 低[低.rfind('. ', 0, 數.start()) + 2 if '. ' in 低[:數.start()] else 0:]
     數句詞 = {_單(w) for w in re.findall('[a-z]+', re.split('[.?!] ', 數句)[0])}
     錢數 = 低[數.start() - 1] == '$' or re.match(' dollars?\\b', 低[數.end():]) is not None
     if (k := re.search(f"\\b{_動('降', '升')}\\b", 低[左:成.start()])) and '%' not in 低[左:左 + k.start()]:
         前詞 = [w for w in re.findall('[a-z]+', 低[左:左 + k.start()]) if len(w) > 2 and w not in _虛 and (w not in 字['可當背景']) and (w not in _表['量名'])]
-        if any((_單(w) not in 數句詞 for w in 前詞)):
+        if any((_單(w) not in 數句詞 and (not set(_表['換個名字'].get(w, [])) & 數句詞) for w in 前詞)):
             return None
     if any((_單(w) not in 數句詞 for w in re.findall('\\b(?:amount|volume|level|quantity|number|price|cost|weight|length|value|supply) of (?:the |its |his |her |their )?([a-z]+)', 低[左:成.start()]))):
         return None
-    for 名 in re.findall("\\b(?:the|an?|his|her|its|their|[a-z]+'s) (?:[a-z]+'s )?([a-z]+(?: [a-z]+)?)", 低[左:成.start()]):
+    if not 錢數 and any((_表['量名'].get(w) == '錢' for w in re.findall('\\b([a-z]+) (?:of [a-z ]+)?(?=' + _動('降', '升', '使降', '使升') + '\\b)', 低[左:成.start()]))):
+        return None
+    if re.search('\\b(?:second|third|other|another|different)\\b', 段):
+        return None
+    if (k := re.match('(?: ?%| percent)? of (?:the |this |that )?([a-z]+)', 低[成.end():])) and re.match(' [a-z]+(?:[.,;?!]| (?!of\\b))', 低[數.end():]) and _單位([_單(w) for w in re.findall('[a-z]+', 低[數.end():])[:1]]) and (_單(k[1]) not in 數句詞) and (k[1] not in _表['量名']) and (k[1] not in ('it', 'this', 'that', 'total', 'amount')) and (k[1] not in _表['裝在裡面的']):
+        return None
+    if (k := re.search('\\b(?:does|do|did|will) (?:the |a )?([a-z]+) (?:still |now )?(?:have|own|keep)\\b', 問)) and k[1] not in ('he', 'she', 'they', 'it', 'we', 'you', 'i') and (_單(k[1]) not in 數句詞):
+        return None
+    拿 = re.search(f"\\b{_動('拿走')} $", 低[左:成.start()]) and (not re.search(f"\\b{_動('降', '升')} by", 段))
+    if 拿 and (k := re.match("(?: ?%| percent)? of (his|her|their|its|[a-z]+'s) ([a-z]+)", 低[成.end():])) and (_單(k[2]) not in 數句詞) and (k[2] not in _表['量名']):
+        return None
+    for 名 in [] if 拿 else re.findall("\\b(?:the|an?|his|her|its|their|[a-z]+'s) (?:[a-z]+'s )?([a-z]+(?: [a-z]+)?)", 低[左:成.start()]):
         詞 = [w for w in map(_單, 名.split()) if w not in ('cost', 'is', 'are', 'was', 'were', 'has', 'have', 'had', 'now', 'be', 'contain', 'hold', 'sell', 'get')]
         量 = next((_表['量名'][w] for w in 名.split() if w in _表['量名']), None)
         實 = [w for w in 詞 if w not in {_單(x) for x in 字['可當背景']} and w not in {_單(x) for x in _表['量名']}]
@@ -258,6 +307,8 @@ def _認字(題: str):
             return None
         if not re.search('\\b(?:costs?|price|money|dollars?|sells?|marked|worth|off|discount(?:ed)?|spends?|spent|cheaper)\\b', 段):
             return None
+    elif _單位(後) and (k := re.search('\\bhow much (?:of the )?([a-z]+)', 問)) and (_單(k[1]) in 後[1:] or (len(後) < 2 and re.search(f' of the {k[1]}\\b', 段))):
+        pass
     elif not 後 or not (後[0] in 問詞 or (re.search('\\b(?:how long|what is the (?:new )?length)\\b', 問) and 'long' in 低)):
         return None
     elif (件 := re.search('\\bhow many ([a-z]+) of ([a-z]+)', 問)):
@@ -274,13 +325,24 @@ def _認字(題: str):
 def _單位(後: list) -> bool:
     return bool(後) and 後[0] in _長重
 
+def 漏了幾成(題: str, r: dict):
+    if r.get('判') != '答' or not (得 := _認字(題)):
+        return None
+    try:
+        沒動 = F(str(r['答'])) == 得[0]
+    except (ValueError, ZeroDivisionError):
+        return None
+    import 共用線
+    註 = f'{共用線._寫(得[0])} {得[2]} → {共用線._寫(得[1])}'
+    return 共用線._成({'判': '答', '類': '答', '因': '', '表': 註}, 得[1], '量少幾成', 註) if 沒動 else None
+
 def 接(題: str, 解, 因: str=''):
     倒進 = re.search('(?i)\\binto (?:an?|the|another) (?:(?:empty|new|second|large|small|other) )?([a-z]+)\\b', 題)
     if 倒進 and re.search(f'(?i)\\b(?:in|inside) (?:the|that) (?:\\w+ )?{倒進[1]}\\b', re.split('(?<=[.?!]) ', 題)[-1]):
         return None
     if (r := _逐件(題, 解, 因)):
         return r
-    if 因.startswith(('【條件不足】', '【份與整體】', '【規則守門】')) or not (得 := _認字(題)):
+    if 因.startswith(('【條件不足】', '【份與整體】', '【規則守門】')) and '拿走的那筆沒接上' not in 因 or not (得 := _認字(題)):
         return None
     import 共用線
     T, 值, 說 = 得
@@ -324,13 +386,18 @@ def 先看(題: str, 解):
         return None
     return 接(題, 解) or {'判': '拒', '答': None, '因': '【漏讀】by 幾分之幾沒帶單位，是少（多）幾成，接不上是誰的幾成', '表': '', '類': '漏讀', '來源': '量少幾成'}
 自測例 = [('A tank contains 500 liters of water. The amount of water drops by 1/5. How many liters of water are left?', '400'), ('A tank contains 500 liters of water. The amount of water decreases by 10%. Then it decreases by 20%. How many liters of water remain?', '360'), ('A shirt costs $40. The price drops by 1/5. How much does the shirt cost now?', '32'), ('A rope is 48 meters long. Jack uses 3/8 of the rope. How many meters of rope remain?', '30'), ('John has 120 dollars. He spends 25% of his money on food and 30% of his initial money on books. How much money does John have left?', '54'), ('John has 120 dollars. He spends half of his money on food and a third of the remaining money on books. How much money does John have left?', '40'), ('A pond has 60 fish. The number of fish increases by a quarter. How many fish are there now?', '75'), ('A tank contains 500 liters of water. The amount of water drops by 1/5. How much water did the tank lose?', None), ('Ann has 60 stamps. Ben uses 1/4 of the stamps. How many stamps does Ann have left?', None), ('Ann has 60 stamps. She uses 1/4 of the stamps. She uses 1/3 of the stamps. How many stamps are left?', None), ('A bag has 30 apples. 1/4 of the apples rot. How many apples are left?', None), ('The temperature was -6 degrees. The temperature rose by 11 degrees. What is the temperature now?', None)]
+自測別的 = [('Lia has $80. The price of milk increases by 10%. How much money does Lia have now?', True), ("A phone costs $200. The phone's battery life drops by 10%. How much does the phone cost now?", True), ("A van holds 12 boxes. The driver's pay drops by 50%. How many boxes does the van hold now?", True), ('A bag of milk costs $5. The price of milk increases by 10%. How much does a bag of milk cost now?', False), ("A town has 500 people. The town's population grows by 10%. How many people are in the town now?", False), ("A bike costs $120. The shop's price drops by 25%. How much does the bike cost now?", False), ("The river rose. The river's water level climbed by 30 percent from 120 centimeters. What was the water level?", False)]
 if __name__ == '__main__':
     import 指揮
     壞 = 0
+    for q, 期 in 自測別的:
+        if bool(別的在變(q)) != 期:
+            壞 += 1
+            print('✗ 別的在變', 期, q)
     for q, 期 in 自測例:
         r = 接(q, 指揮.讀題)
         if (str(r['答']) if r else None) != 期:
             壞 += 1
             print('✗', 期, r and r['答'], q)
-    print(f'量少幾成 {len(自測例) - 壞}/{len(自測例)}')
+    print(f'量少幾成 {len(自測例) + len(自測別的) - 壞}/{len(自測例) + len(自測別的)}')
     raise SystemExit(1 if 壞 else 0)

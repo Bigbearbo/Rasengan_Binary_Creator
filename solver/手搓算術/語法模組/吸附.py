@@ -896,6 +896,23 @@ def _倒出分數(q):
 _容器字 = 'barrel|bin|folder|drum|tank|box|jar|bucket|bottle|jug|pot|bag|basket|crate|can|tub|pail|carton|container|pitcher|vat|sack|chest|drawer|tray|tin|cabinet|cupboard|closet|pantry|fridge|refrigerator|freezer|locker|pouch|case|bowl|kettle|flask|canister|keg|cooler|trunk|envelope|binder|shelf|pool|pond|silo|hamper'
 _液單 = {'liter', 'liters', 'litre', 'litres', 'gallon', 'gallons', 'cup', 'cups', 'ml', 'milliliters', 'quart', 'quarts', 'pint', 'pints', 'ounce', 'ounces', 'pound', 'pounds', 'kilograms', 'kg', 'grams'}
 
+def _哪一份的(後, N, 步們):
+    import 詞形
+    根 = lambda w: 詞形.動詞原形(w) or w
+    if re.match('(?i)\\s*of (?:the |its |his |her |their )?(?:original|initial|starting)(?: [a-z]+){1,2}\\b', 後):
+        return 0
+    取 = [(i, 種, v, c) for i, (種, v, c) in enumerate(步們, 1) if 種 in ('分', '取', '份取')]
+    if (m := re.match('(?i)\\s*of (?:the |those )(\\d+(?:\\.\\d+)?)\\b', 後)):
+        if Fraction(m[1]) == N:
+            return 0 if not any((種 == '取' and v == N for _, 種, v, _ in 取)) else False
+        同 = [i for i, 種, v, _ in 取 if 種 == '取' and v == Fraction(m[1])]
+        return 同[0] if len(同) == 1 else False
+    m = re.match('(?i)\\s*of the ([a-z]+(?:ed|en)|sold|spilt|lost) (?:amount|volume|quantity|part|portion|water|[a-z]+s)\\b', 後) or re.match('\\s*of (?:(?:what|the (?!remaining\\b)[a-z]+ that) (?:was|were|had been|he|she|they|[A-Z][a-z]+)|the (?!remaining\\b)[a-z]+ (?:he|she|they|[A-Z][a-z]+)) (?:had )?((?!left\\b|remain|there\\b)[a-z]+)\\b', 後)
+    if not m:
+        return None
+    同 = [i for i, _, _, c in 取 if 根(m[1].lower()) in {根(w) for w in re.findall('[a-z]+', c.lower())}]
+    return 同[0] if len(同) == 1 and len(取) == 1 else False
+
 def _容器分數取走(q, 只讀=False):
     if not _開關('吸附_容器分數取走') or _借帳中[0]:
         return None
@@ -938,13 +955,32 @@ def _容器分數取走(q, 只讀=False):
     if not any((re.search(f'(?i)\\b{re.escape(w)}s?\\b', 問) for w in 物詞)):
         return None
     子們 = [c.strip() for c in re.split('(?i)(?<=[.!])\\s+|,\\s*(?:and\\s+)?(?:then\\s+)?|\\s+and (?:then|afterwards|afterward|later)\\s+|\\s+then\\s+', 餘) if c and c.strip()]
-    帳, 取們, 補過 = (N, [], False)
+    帳, 取們, 補過, 步量 = (N, [], False, {})
     步們 = []
     for c in 子們:
         c = re.sub('(?i)^(?:after|once|then|later|next|finally)\\s+', '', c.strip().rstrip('.'))
         f, mf = _找分數(c)
         數們 = re.findall('(?<![/\\d])\\d+(?:\\.\\d+)?(?![/\\d])', c if mf is None else c[:mf.start()] + c[mf.end():])
         if f is not None:
+            哪 = _哪一份的(c[mf.end():], N, 步們)
+            回 = re.search('(?i)\\b(?:returned|returns|return)\\b|\\b(?:put|puts|poured|pours|added|adds|pumped|pumps)\\b.*\\bback\\b', c)
+            if 哪 is not None:
+                指數 = re.match('\\s*of (?:the |those )\\d', c[mf.end():])
+                if 哪 is False or f > 1 or (哪 == 0 and 回) or (len(數們) != (1 if 指數 else 0)) or (not re.search('(?i)\\b(?:[a-z]+ed|uses?|takes?|taken|sells?|sold|drinks?|drunk|removes?|drains?|returns?|puts?|pours?)\\b', c)):
+                    return None
+                量 = (N if 哪 == 0 else 步量[哪]) * f
+                帳 += 量 if 回 else -量
+                if 帳 < 0:
+                    return None
+                步量[len(步們) + 1] = 量
+                步們.append(('份補' if 回 else '份取', (f, 哪), c))
+                if 回:
+                    補過 = True
+                else:
+                    取們.append(量)
+                continue
+            if 回:
+                return None
             if 數們 or f >= 1:
                 return None
             if not 料 and (m料0 := re.match('(?i)^\\s*of the ([a-z]+)\\b', c[mf.end():])) and (m料0.group(1).lower() not in ('remaining', 'rest')):
@@ -961,6 +997,7 @@ def _容器分數取走(q, 只讀=False):
             量 = 帳 * f
             帳 -= 量
             取們.append(量)
+            步量[len(步們) + 1] = 量
             步們.append(('分', f, c))
             continue
         if not 數們:
@@ -988,6 +1025,7 @@ def _容器分數取走(q, 只讀=False):
         if 處所 and re.search('(?i)\\b(?:taken|took|takes|removed|removes|handed out|hands out|hand out|gave out|gives out|borrowed|borrows|sold|sells|used|uses|eaten|ate|eats|picked up|picks up|lent|lends|carried off|knocked off|fell off|given away|bought|buys|shelved|shelves|carried|carries|grabbed|grabs|unloaded|unloads|cleared|clears|packed|packs|moved|moves|took down|takes down)\\b', c) and (not re.search('(?i)\\b(?:back|returned|returns)\\b', c)):
             帳 -= v
             取們.append(v)
+            步量[len(步們) + 1] = v
             步們.append(('取', v, c))
             continue
         return None
@@ -1024,6 +1062,25 @@ def _交_容器分數取走(簿, 記, 答):
             問用格 = '取'
         elif 種 == '分':
             簿.事實.append(('取分', f'K{t}', t, 器, '外', 物, Fraction(v)))
+        elif 種 in ('份取', '份補'):
+            f, 哪 = v
+            底 = f'{器}.{物}@t0'
+            if 哪:
+                前種, 前v, 前句 = 記['步'][哪 - 1]
+                if 前種 == '份取':
+                    底 = f'份{哪}'
+                else:
+                    底 = f'拿{哪}'
+                    簿.量名[底] = None if 前種 == '分' else Fraction(前v)
+                    if 前種 == '分':
+                        _量角(簿, 底, f'拿走的量（{前句[:40]}）', 由=(f'{器}.{物}@t{哪 - 1}',))
+                        簿.事實.append(('比較', f'K{t}b', t, 底, f'{器}.{物}@t{哪 - 1}', 物, '倍', Fraction(前v)))
+                    else:
+                        _量角(簿, 底, '拿走的量', 題, 前v)
+            簿.量名[f'份{t}'] = None
+            _量角(簿, f'份{t}', f'這份的量（{句[:40]}）', 由=(底,))
+            簿.事實.append(('比較', f'K{t}a', t, f'份{t}', 底, 物, '倍', Fraction(f)))
+            簿.事實.append(('移轉', f'K{t}', t, *((器, '外') if 種 == '份取' else ('外', 器)), 物, f'份{t}'))
         elif 種 == '補':
             簿.事實.append(('移轉', f'K{t}', t, '外', 器, 物, Fraction(v)))
         else:

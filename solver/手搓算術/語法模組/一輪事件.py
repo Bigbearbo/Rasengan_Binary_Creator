@@ -196,6 +196,9 @@ def 讀一輪(句們: list[str]):
         普事, 特事 = ({'錢': p, '付錢的': 1}, {'錢': 特價, '免費的': int(特價 == 0), '付錢的': int(特價 != 0)})
         if re.search('\\b(?:pay|spend|cost|total)\\b', 問) and 問.startswith('How much'):
             return ([(普, '照價', 普事), (特, '特價', 特事)], 步, '錢', False)
+        問的 = re.match('^How many (?:free )?(?:[a-z-]+ )??([a-z-]+) (?:are|were|is|was|will|does|do|did|can|free)\\b', 問)
+        if 問的 and _單(問的[1]) != 單:
+            return None
         if re.search('\\bfree\\b', 問) and 特價 == 0:
             return ([(普, '照價', 普事), (特, '免費', 特事)], 步, '免費的', False)
         return None

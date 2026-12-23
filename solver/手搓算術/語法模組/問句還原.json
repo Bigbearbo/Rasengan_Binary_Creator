@@ -198,6 +198,14 @@
  "標價動詞": [
   "cost"
  ],
+ "不是拿到": {
+  "get": [
+   "right",
+   "wrong",
+   "correct",
+   "incorrect"
+  ]
+ },
  "一共": [
   "",
   "in total",

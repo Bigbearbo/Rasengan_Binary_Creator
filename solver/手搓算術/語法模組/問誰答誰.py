@@ -59,13 +59,15 @@ def _問一種答全部(題: str, 行們: list) -> str | None:
                 continue
             待 += [x for x in 新 if x not in 見]
             見 |= set(新)
-    if len(set(總們)) < 2:
+    份 = len(set(總們)) or sum(('重複(' in l and m_物 in l for l in 行們)) if (m_物 := (re.search('\\.(物\\d+)', 問) or [None, None])[1]) else len(set(總們))
+    if 份 < 2:
         return None
     身 = re.split('(?<=[.?!])\\s+', 題.strip())[:-1]
     身詞 = {單(w) for s in 身 for w in _字.findall(s)}
-    if any((w != 物 and 大類小類._是一種(w, 物) for w in 身詞)):
+    import 共用線_價目
+    if any((w != 物 and 大類小類._是一種(w, 物) for w in 身詞)) or (物 not in 身詞 and re.fullmatch('|'.join(共用線_價目._表['統稱']), m[1].split()[-1].lower())):
         return None
-    return f'【出口】問的只是 {m[1]}，表上把 {len(set(總們))} 種加在一起' if 物 in 身詞 else f'【出口】題目沒說過 {m[1]}，表上卻拿別的東西加起來'
+    return f'【出口】問的只是 {m[1]}，表上把 {份} 種加在一起' if 物 in 身詞 else f'【出口】題目沒說過 {m[1]}，表上卻拿別的東西加起來'
 
 def 查(題: str, 表) -> str | None:
     if isinstance(表, str) and (因 := _問一種答全部(題, [l.split('#')[0].strip() for l in 表.splitlines()])):

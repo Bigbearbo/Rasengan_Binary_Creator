@@ -67,7 +67,16 @@
   "burn",
   "snip off",
   "tear off",
-  "drain"
+  "drain",
+  "steal",
+  "take out",
+  "take away",
+  "take",
+  "pump out",
+  "scoop out",
+  "unload",
+  "carry away",
+  "siphon off"
  ],
  "幾成名": [
   "amount",
@@ -120,6 +129,73 @@
   "weigh",
   "weighs",
   "weighed"
+ ],
+ "裝在裡面的": [
+  "water",
+  "juice",
+  "milk",
+  "oil",
+  "soup",
+  "paint",
+  "gas",
+  "gasoline",
+  "petrol",
+  "fuel",
+  "diesel",
+  "tea",
+  "coffee",
+  "lemonade",
+  "soda",
+  "syrup",
+  "sauce",
+  "honey",
+  "wine",
+  "beer",
+  "cider",
+  "punch",
+  "liquid",
+  "solution",
+  "mixture",
+  "acid",
+  "contents",
+  "content",
+  "sand",
+  "flour",
+  "rice",
+  "sugar",
+  "salt",
+  "grain",
+  "wheat",
+  "soil",
+  "gravel",
+  "coal"
+ ],
+ "換個名字": {
+  "production": [
+   "make",
+   "produce"
+  ],
+  "output": [
+   "make",
+   "produce"
+  ],
+  "speed": [
+   "travel",
+   "drive",
+   "run"
+  ],
+  "earnings": [
+   "earn"
+  ]
+ },
+ "賣的人": [
+  "shop",
+  "store",
+  "seller",
+  "market",
+  "supermarket",
+  "dealer",
+  "company"
  ],
  "現在問": "\\b(?:left|remain|remains|remained|remaining|now|new|currently|still|after (?:that|this|the (?:change|increase|decrease|drop|sale)))\\b",
  "不是問現在": "\\b(?:original|originally|initial|initially|before|first|start|started|beginning|lose|lost|decreased?|increased?|dropp?e?d?|used?|sold|spent|spend|gone|more|fewer|less|than|percent|fraction|part)\\b|%",
@@ -186,7 +262,7 @@
    "that is",
    "equal to"
   ],
-  "不碰": "\\b(?:about|around|almost|nearly|roughly|approximately|another|other|others|except|instead|twice|double|both|or|each|every|per|than|originally|original|average|rest|remaining (?!rope|ribbon|string|wire)|before|last|ago|if .* would|and then|again|sells? for)\\b",
+  "不碰": "\\b(?:would|could|might|(?:wants?|wanted|plans?|planned|hopes?|hoped|wish(?:es|ed)?|tries|tried|about|going|intends?|intended) to|about|around|almost|nearly|roughly|approximately|another|other|others|except|instead|twice|double|both|or|each|every|per|than|originally|original|average|rest|remaining (?!rope|ribbon|string|wire)|before|last|ago|if .* would|and then|again|sells? for)\\b",
   "還有別的": "\\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dozen|couple|pair|all but|area|perimeter|square|wanted to|plans? to|exactly one|most expensive|least)\\b",
   "可當背景": [
    "sale",

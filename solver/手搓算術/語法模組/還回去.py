@@ -11,43 +11,45 @@ def 照題(題: str) -> str:
     if not re.search('(?i)\\breturn(?:s|ed)?\\b', 題):
         return 題
     句們 = 題文正規.切句(題)
-    主 = 物 = 近 = None
-    處 = set()
+    持有們 = {}
+    近 = None
     出 = []
     for s in 句們:
         if s.endswith('?'):
             出.append(s)
             continue
         m = re.match('^(?P<主>(?:The |A |An )?[A-Z]?[a-z]+(?: [a-z]+)?) (?:has|had|have|owns|owned|starts with|started with|checked out|checks out|borrowed|borrows|bought|buys) \\$?\\d[\\d,]* (?P<物>(?:[a-z]+ ){0,3}?[a-z]+)(?P<尾>(?: (?:in|on|at|from|inside) .*)?)[.!]', s)
-        if m and 主 is None:
-            主, 物 = (m['主'], _幹(m['物'].split()[-1]))
-            近 = re.sub('^(?:The|A|An) ', '', 主)
+        if m:
+            名 = re.sub('^(?:The|A|An) ', '', m['主'])
+            物 = _幹(m['物'].split()[-1])
             處 = {_幹(w) for w in re.findall('[a-z]+', re.sub('^ from .*', '', m['尾']))} - {'in', 'on', 'at', 'the', 'his', 'her', 'their', 'a'}
+            持有們[名] = (物, 處)
+            近 = 名
             出.append(s)
             continue
-        if 主:
-            名 = re.sub('^(?:The|A|An) ', '', 主)
+        if 持有們:
             頭 = re.match('^(?:Then,? |Later,? |After that,? |Next,? |On [A-Z][a-z]+,? )?(?P<誰>(?:The |the )?[A-Za-z]+(?: [a-z]+)??) (?:then |later |also )?[a-z]+', s)
             誰 = re.sub('^(?:The|the) ', '', 頭['誰']) if 頭 else ''
             代 = 誰.lower() in _代 | {'it'}
             if 誰 and (not 代):
                 近 = 誰
-            同人 = 誰 == 名 or (代 and 近 == 名)
+            目標 = 近 if 代 else 誰
+            if 目標 in 持有們 and (not re.search("\\b(?:not|never|will|would|plans?|wants?|if)\\b|n't\\b", s)):
+                物, 處 = 持有們[目標]
 
-            def 換(k):
-                if k['o'] and _幹(k['o'].split()[-1]) != 物:
-                    return k[0]
-                到 = re.match(' to (?:the |his |her |their )?([a-z]+)', s[k.end():])
-                if 到 and _幹(到[1]) in 處:
-                    return k[0]
-                動 = {'returns': 'gives back', 'returned': 'gave back', 'return': 'give back'}[k['v']]
-                return f"{動} {k['n']}{(' ' + k['o'] if k['o'] else '')}"
-            if 同人 and (not re.search("\\b(?:not|never|will|would|plans?|wants?|if)\\b|n't\\b", s)):
+                def 換(k):
+                    if k['o'] and _幹(k['o'].split()[-1]) != 物:
+                        return k[0]
+                    到 = re.match(' to (?:the |his |her |their )?([a-z]+)', s[k.end():])
+                    if 到 and _幹(到[1]) in 處:
+                        return k[0]
+                    動 = {'returns': 'gives back', 'returned': 'gave back', 'return': 'give back'}[k['v']]
+                    return f"{動} {k['n']}{(' ' + k['o'] if k['o'] else '')}"
                 前主 = re.search('\\b(?:and|but|then|while) (?!then\\b|later\\b)(?:[A-Z][a-z]+|(?:the|his|her|a|an) [a-z]+) returns?(?:ed)?\\b', s)
                 if not 前主:
                     s = re.sub('\\b(?P<v>returns|returned|return) (?P<n>\\d[\\d,]*)(?: (?:of (?:the |his |her |their )?)?(?P<o>(?:(?!to\\b|and\\b|but\\b|then\\b|on\\b|in\\b|at\\b|the\\b)[a-z]+ ){0,2}(?!to\\b|and\\b|but\\b|then\\b|on\\b|in\\b|at\\b)[a-z]+))?', lambda k: 換(_殼(k)), s)
                     if 誰.lower() == 'it' and re.search('\\bg[ia]ves? back \\d', s):
-                        s = re.sub('^It\\b', 'The ' + 名, s)
+                        s = re.sub('^It\\b', 'The ' + 目標, s)
         出.append(s)
     return ' '.join(出)
 

@@ -43,7 +43,7 @@ _組 = {}
 for _g, _ws in _詞['互斥組'].items():
     for _w in _ws:
         _組.setdefault(根(_w), set()).add(_g)
-_集 = {k: {根(w) for w in _詞[k]} for k in ('不可數', '錢', '通稱', '人稱', '部件', '單個部件', '持', '養', '留', '活動', '取用', '失補', '得補', '收到', '賺付', '單選動', '染', '離開', '看到', '處理', '吃喝', '向誰拿', '被動不明', '平均詞')}
+_集 = {k: {根(w) for w in _詞[k]} for k in ('不可數', '錢', '通稱', '人稱', '部件', '單個部件', '持', '養', '留', '活動', '取用', '失補', '得補', '收到', '賺付', '單選動', '染', '離開', '看到', '處理', '吃喝', '向誰拿', '被動不明', '平均詞', '成人', '靜動', '小孩')}
 _也 = re.compile('\\b(?:' + _詞['也'] + ')\\b', re.I)
 _同動 = [{根(w) for w in g} for g in _詞['同動']]
 
@@ -96,7 +96,13 @@ def _量(s: str) -> list:
     out = []
     for 型, 式 in _量式:
         m = 式.match(s)
-        if not m or 型 == '除':
+        if not m:
+            continue
+        if 型 == '除':
+            q = {'型': '除', '數': F(m['除數']), '字': [], '基': None}
+            餘 = s[m.end():].lstrip()
+            名 = re.sub('^(?:them|(?:the|his|her|their)\\b) ?', '', m['除名'] or '').split()
+            out += [(dict(q, 字=名), 餘)] if 名 else [(dict(q, 字=字), 餘2) for 字, 餘2 in _名詞(餘)]
             continue
         g = {k: v for k, v in m.groupdict().items() if v}
         q = {'型': 型, '數': None, '字': [], '基': None}
@@ -125,6 +131,9 @@ def _基(s: str) -> list:
     for w in _詞['指回']:
         if re.match(w + '(?= |$)', s):
             return [({'型': '指', '字': []}, s[len(w):].lstrip())]
+    if (m := re.match('(?:the|his|her|their) ([a-z-]+) (?:that|who|which) (?:' + _be + ') not ([a-z-]+)(?= |$)', s)):
+        if _複數(m[1]):
+            return [({'型': '非份', '字': [m[1]], '述': m[2]}, s[m.end():].lstrip())]
     if (m := re.match(_限定 + ' (?:(' + _數 + ') )?', s)):
         return [({'型': '名', '數': F(m[1]) if m[1] else None, '字': 字}, 餘) for 字, 餘 in _名詞(s[m.end():]) if 字]
     return []
@@ -237,6 +246,18 @@ def _子句(s: str, 前: dict) -> dict | None:
     if (m := re.match('^(?:the )?([a-z -]+|[A-Z][a-z]+) (?:' + _總動 + ') (' + _數 + ') ([a-z]+)$', s)) and 根(m[3]) in _集['錢'] and (not _量(s)):
         if 旗['合'] or 'ticket' in m[1] or 前 == {}:
             return {'種': '總', '主': m[1], '數': F(m[2]), '位': 根(m[3]), '原': None}
+    if (m := re.match('^(?P<n>' + _數 + ') (?P<甲>[a-z -]+?) (?:' + _詞['佔'] + ') (?P<分>' + _分片 + ') of (?:(?P<冠>a|an|the|his|her|their) )(?P<乙>[a-z -]+?)(?: (?P<地>(?:in|on|at) (?:a|an|the|his|her|their) [a-z ]+))?$', s)):
+        if _複數(m['甲'].split()[-1]) or F(m['n']) == 1:
+            return {'種': '佔', '數': F(m['n']), '甲': m['甲'], '分': 每._分值(m['分']), '乙': m['乙'], '地': m['地']}
+    if (m := re.match('^the ratio of (?P<甲>[a-z -]+?) to (?P<乙>[a-z -]+?) (?:is|was) (?P<a>\\d+)(?::| to )(?P<b>\\d+)$', s)):
+        return {'種': '比', '主': None, '甲': m['甲'], '乙': m['乙'], '倍': F(int(m['a']), int(m['b'])) if int(m['b']) else F(0), '用': (F(m['a']), F(m['b']))}
+    一份 = '(?:all(?: of)?|' + _分片 + ' of|' + _數 + ' of)(?: the)? [a-z]+'
+    if (m := re.match('^(' + 一份 + '(?:, ' + 一份 + ')*,? and ' + 一份 + ') (.+)$', s)) and (_是動詞(m[2].split()[0]) or m[2].startswith('have ')) and (not re.search('\\d', m[2])):
+        各 = []
+        for x in re.split(',? and |, ', m[1]):
+            y = re.match('(?:(all)(?: of)?|(' + _分片 + ') of|(' + _數 + ') of)(?: the)? ([a-z]+)$', x)
+            各.append((y[4], F(1) if y[1] else 每._分值(y[2]) if y[2] else None, F(y[3]) if y[3] else None))
+        return {'種': '同做', '各': 各, '述': m[2]}
     for q, 餘 in _量(s):
         if (m := re.match('^' + _be + ' (.+)$', 餘)):
             return _述(q, m[1], 旗, True)
@@ -312,6 +333,7 @@ class 帳:
 
     def __init__(self):
         self.名, self.行, self.些, self.群們, self.事們, self.價, self.主詞, self.類們, self.延後, self.人們 = ({}, [], set(), [], [], {}, None, [], [], [])
+        self.可直答, self.用過, self.無重疊 = (set(), set(), False)
 
     def 新(self, 字, 物='item'):
         v = f'v{len(self.名) + 1}'
@@ -382,6 +404,12 @@ class 帳:
                 if p['詞'] == 形 | {名}:
                     p['群'] = p.get('群') or self.開群(名, g['主'], None, 形, 現=p['值'], 父=g)
                     return (p['群'], frozenset())
+        if 形 and 名 in _集['人稱']:
+            中 = [(g, p) for g in 候 for p in g['份'] if p['類'] == '動' and 形 <= p['詞'] and (not p['否'])]
+            if len(中) == 1:
+                g, p = 中[0]
+                p['群'] = p.get('群') or self.開群(g['名'], g['主'], None, 形, 現=p['值'], 父=g)
+                return (p['群'], frozenset())
         for g in 候:
             if g['種'] and (not 形) and (名 in _集['通稱']):
                 return (g, frozenset())
@@ -404,7 +432,9 @@ class 帳:
             return False
         p, q = (a['頭'], b['頭'])
         if a['類'] == '名':
-            return not (p == q or p in _組 or q in _組 or _是人(p) or _是人(q) or _屬(p, q) or _屬(q, p))
+            果 = p != q and all((_屬(w, 'fruit') for w in (p, q)))
+            組 = lambda w: _組.get(w, set()) - ({'味'} if 果 else set())
+            return not (p == q or 組(p) or 組(q) or _是人(p) or _是人(q) or _屬(p, q) or _屬(q, p))
         if a['類'] == '地':
             return a['介'] == b['介']
         if a['類'] == '動':
@@ -439,7 +469,7 @@ class 帳:
         if 份['餘'] and (not g['份']) and (not g['出']):
             raise 不懂('前面沒有講過份')
         for p in g['份']:
-            if not self.互斥(p, 份):
+            if not self.無重疊 and (not self.互斥(p, 份)):
                 raise 不懂(f"{'/'.join(sorted(p['詞']))} 和 {'/'.join(sorted(份['詞']))} 可能重疊")
         v = 份['值'] = self.取(g, q, ' '.join([*sorted(份['詞']), g['名'] or '']))
         g['份'].append(份)
@@ -454,7 +484,20 @@ class 帳:
             g['封'] = True
 
     def 取(self, g, q, 字):
+        if q['型'] == '除':
+            raise 不懂('all but 只有拿走、或說是哪一種的時候才懂')
         基 = q['基']
+        if 基 and 基['型'] == '非份':
+            中 = [p for p in g['份'] if not p['否'] and p['詞'] == _詞根(基['述']) - {g['名']}]
+            if len(中) != 1 or g['事'] or q['型'] not in ('分', '數'):
+                raise 不懂('不是那一份的，是哪些')
+            餘 = self.新('not ' + 基['述'], g['名'] or 'item')
+            self.加總(g['現'], [中[0]['值'], 餘])
+            v = self.新(字, g['名'] or 'item')
+            self.倍於(v, 餘, q['數']) if q['型'] == '分' else self.等於(v, q['數'])
+            外 = self.新('else', g['名'] or 'item')
+            self.加總(餘, [v, 外])
+            return v
         if 基 and 基['型'] == '剩':
             if not g['底份'] and (not g['出']):
                 raise 不懂('前面沒有講過份，哪來的 rest')
@@ -504,7 +547,104 @@ def _讀子句(z: 帳, c: dict):
             c = dict(c, 主=誰)
         _讀有(z, c)
     else:
-        {'事': _讀事, '是': _讀是, '染': _讀染, '比': _讀比, '每': _讀每, '類': _讀類, '總': _讀總, '數': _讀數}[c['種']](z, c)
+        {'事': _讀事, '是': _讀是, '染': _讀染, '比': _讀比, '每': _讀每, '類': _讀類, '總': _讀總, '數': _讀數, '佔': _讀佔, '同做': _讀同做}[c['種']](z, c)
+
+def _讀佔(z, c):
+    if z.群們:
+        raise 不懂('前面講過別的東西，佔的是哪個整體')
+    if not 0 < c['分'] < 1:
+        raise 不懂('佔的不是一部分')
+    乙, 甲 = (c['乙'].split(), c['甲'].split())
+    集體 = not _複數(乙[-1])
+    if 集體 and (c['地'] or len(乙) > 2 or (not any((_是成員(w, 根(乙[-1])) for w in ('member', 'student', 'player', 'person', 根(甲[-1])))))):
+        raise 不懂('整體不是一群')
+    g = z.開群(None, 根(乙[-1])) if 集體 else z.開群(根(乙[-1]), None, c['地'], frozenset((根(w) for w in 乙[:-1])))
+    if 集體:
+        g['集體'] = 根(乙[-1])
+        g['地'] = frozenset((根(w) for w in 乙[:-1]))
+    無名 = 集體 and len(甲) == 1 and _是成員(根(甲[0]), g['集體']) or (not 集體 and 根(甲[-1]) == g['名'] and (len(甲) == 1))
+    v = z.新(c['甲'], g['名'] or 'item')
+    z.等於(v, c['數'])
+    z.倍於(v, g['現'], c['分'])
+    if not 無名:
+        份 = dict(z.份述(c['甲'], g), 值=v, 沒給=False)
+        g['份'].append(份)
+        g['底份'].append(v)
+
+def _讀重疊(z, 三):
+    if any((c['種'] != '是' or c['否'] or c['量']['型'] not in ('數', '分') or ((c['量']['基'] or {}).get('型') == '剩') for c in 三)):
+        raise 不懂('重疊的三個數')
+    g = _選群(z, 三[0]['量'])
+    if g['份'] or g['事']:
+        raise 不懂('重疊以前就分過')
+    a, b = (z.份述(c['述'], g) for c in 三[:2])
+    if a['類'] != b['類'] or a['詞'] == b['詞'] or (a['類'] == '動' and a['頭'] != b['頭']):
+        raise 不懂('both 說的不是同一類事')
+    va, vb, 都 = (z.取(g, c['量'], c['述']) for c in 三)
+    只a, 只b, 無 = (z.新(x, g['名'] or 'item') for x in ('only ' + 三[0]['述'], 'only ' + 三[1]['述'], 'neither'))
+    z.加總(va, [只a, 都])
+    z.加總(vb, [只b, 都])
+    z.加總(g['現'], [只a, 只b, 都, 無])
+    z.可直答 |= {va, vb, 都}
+    g['重'] = {'甲': (a, va, 只a), '乙': (b, vb, 只b), '都': 都, '無': 無}
+
+def _問重疊(z, g, 尾: str):
+    重, 尾 = (g['重'], 尾.strip())
+    (a, va, 只a), (b, vb, 只b) = (重['甲'], 重['乙'])
+    共 = a['詞'] & b['詞']
+    詞 = _詞根(re.sub('\\b(?:exactly|only|just|at least|either|or|both|and|neither|nor|one|of|two|\\d+|activit(?:y|ies)|languages?|subjects?|groups?|things?|not)\\b', ' ', 尾))
+    if 詞 - 共 - (a['詞'] | b['詞']) - {g['名']}:
+        raise 不懂('重疊的問句')
+    特 = 詞 - 共 - {g['名']}
+    兩, 甲, 乙 = (not 特 or 特 == (a['詞'] | b['詞']) - 共, 特 == a['詞'] - 共, 特 == b['詞'] - 共)
+
+    def 和(*份):
+        v = z.新('union', g['名'] or 'item')
+        z.加總(v, list(份))
+        return v
+    if re.search('\\bneither\\b', 尾) and 兩:
+        return 重['無']
+    if re.search('\\bonly\\b.*\\b(?:one|1)\\b', 尾) and 兩:
+        return 和(只a, 只b)
+    if re.search('\\bboth\\b', 尾) and 兩:
+        return 重['都']
+    if re.search('\\b(?:at least one|or)\\b', 尾) and 兩 and (not re.search('\\bnot\\b', 尾)):
+        return 和(只a, 只b, 重['都'])
+    if 甲 or 乙:
+        只 = re.search('\\b(?:only|just)\\b', 尾)
+        if re.search('\\bnot\\b', 尾):
+            if 只:
+                raise 不懂('重疊的問句')
+            return 和(重['無'], 只b if 甲 else 只a)
+        return (只a if 只 else va) if 甲 else 只b if 只 else vb
+    raise 不懂('重疊的問句')
+
+def _是成員(名: str, 集體: str) -> bool:
+    from 常識 import 集合
+    return 集合.屬於(名, 集體).get('方式') == '成員' or (名 in _集['人稱'] and 名 in ('member', 'person', 'people') and any((集合.屬於(w, 集體).get('方式') == '成員' for w in ('student', 'player', 'child', 'member'))))
+
+def _讀同做(z, c):
+    g = next((x for x in reversed(z.群們) if not x['父']), None)
+    if not g or g['事'] or sum((not x['父'] for x in z.群們)) != 1:
+        raise 不懂('哪一群的人一起做')
+    用, 份們 = ([], [])
+    for 名, 分, 數 in c['各']:
+        p = _份照詞(z, 名)
+        if p in 份們 or p not in g['份']:
+            raise 不懂('同一份說兩次')
+        v = z.新(名 + ' ' + c['述'], g['名'] or 'item')
+        z.倍於(v, p['值'], 分) if 分 is not None else z.等於(v, 數)
+        if 分 is None or 分 != 1:
+            差 = z.新(名 + ' not ' + c['述'], g['名'] or 'item')
+            z.加總(p['值'], [v, 差])
+        用.append(v)
+        份們.append(p)
+    if not g['封'] or len(份們) != len(g['份']):
+        raise 不懂('還有別的份，沒說他們做不做')
+    v = z.新(c['述'], g['名'] or 'item')
+    z.加總(v, 用)
+    g.setdefault('同做', []).append((_詞根(c['述']), v))
+    g.setdefault('各做', []).extend(((p, _詞根(c['述']), x) for p, x in zip(份們, 用)))
 
 def _讀有(z, c):
     項, 主, 地 = (c['項'], c['主'], c['地'])
@@ -679,10 +819,14 @@ def _讀數(z, c):
         z.加份(g, dict(_裸量, 型='數', 數=c['數']), z.份述(c['類'], g))
 
 def _讀比(z, c):
+    z.用過 |= set(c.get('用') or ())
     if z.群們 and (not z.群們[-1]['份']) and (not z.群們[-1]['事']):
         g = z.群們[-1]
         a, b = (z.份述(s, g) for s in (c['甲'], c['乙']))
-        if not any(('性別' in _組.get(x, set()) for x in a['詞'])) or not z.互斥(a, b):
+        if g['名'] in _集['成人'] and (a['詞'] | b['詞']) & {'boy', 'girl', 'child', 'kid'}:
+            raise 不懂('大人裡面沒有小孩')
+        老少 = a['詞'] | b['詞'] in ({'child', 'adult'}, {'kid', 'adult'}) and bool(c.get('用'))
+        if not (老少 or any(('性別' in _組.get(x, set()) for x in a['詞']))) or not z.互斥(a, b):
             raise 不懂('這兩種不一定是全部')
         甲, 乙 = (z.加份(g, _裸量, a)['值'], z.加份(g, _裸量, b)['值'])
         z.封(g)
@@ -722,7 +866,7 @@ def _讀是(z, c):
         z.等於(g['現'], q['數'])
         return
     首 = 述.split()[0]
-    if (每._方向().get(首) == '失' and 根(首) not in _組 if c['be'] else 根(首) in _集['離開'] and re.search('^left$|away$| off$|^escaped$', 述)) and (not c['否']):
+    if (首 in _詞['不在了'] and (not re.match('[a-z]+ from ', 述)) or (每._方向().get(首) == '失' and 根(首) not in _組) if c['be'] else 根(首) in _集['離開'] and re.search('^left$|away$| off$|^escaped$', 述)) and (not c['否']):
         附 = _附們(述)[1]
         if 根(首) in _集['被動不明'] or ' by ' in 述 or any((p == 'to' and z.誰(x, True) == g['主'] for p, x in 附)):
             raise 不懂('是拿走還是得到')
@@ -730,7 +874,14 @@ def _讀是(z, c):
         return
     if c['時']:
         raise 不懂('份帶了時間')
+    if q['型'] == '除':
+        if c['否'] or c['價'] or g['份'] or g['事'] or (not (c['be'] or 根(首) in _集['靜動'] or '及格' in _組.get(根(首), ()))):
+            raise 不懂('除了哪些以外說不清')
+        z.可直答.add(z.加份(g, dict(_裸量, 型='數', 數=q['數']), z.份述(述, g, True))['值'])
+        z.加份(g, dict(_裸量, 型='剩'), z.份述(述, g))
+        return
     份 = z.加份(g, q, z.份述(述, g, c['否']))
+    份['動過'] = not c['be'] and 根(首) not in _集['靜動']
     if c['價']:
         z.價[份['值'], c['價'][0]] = c['價'][1]
 
@@ -750,8 +901,14 @@ def _出(z, g, q, 事):
     if len(動們) > 1 and 動們 & (_集['處理'] | _集['活動']) and (not any((動們 <= x for x in _同動))):
         raise 不懂('東西沒有真的拿走，rest 是哪些')
     g['處理'] = bool(動們 & _集['處理'])
-    v = z.取(g, q, 事['動'] + ' ' + (g['名'] or ''))
+    除 = q['型'] == '除'
+    if 除 and (份 or g['處理']):
+        raise 不懂('除了哪些以外都拿走')
+    v = z.新(事['動'] + ' ' + (g['名'] or ''), g['名'] or 'item') if 除 else z.取(g, q, 事['動'] + ' ' + (g['名'] or ''))
     新 = z.新('left ' + (g['名'] or ''), g['名'] or 'item')
+    if 除:
+        z.等於(新, q['數'])
+        z.可直答.add(新)
     if 份:
         z.加總(底, [*底份, v])
         z.加總(新, [p['值'] for p in 份])
@@ -920,8 +1077,20 @@ def _對附(e, 詞):
 
 def _問(z, 字, 尾, 旗, 起, 錢):
     名, 形 = (根(字[-1]) if 字 else None, frozenset((根(w) for w in 字[:-1])))
-    名 = None if 名 == 'one' else 名
+    名, 原尾 = (None if 名 == 'one' else 名, 尾)
+    if any((g['出'] for g in z.群們)):
+        尾 = re.sub('^((?:' + _be + ')) (?:here|present|there)$', '\\1 left', 尾)
     剩, 尾 = (bool(_剩尾.search(' ' + 尾)), _剩尾.sub('', ' ' + 尾).strip())
+    if (m := re.match('^(?:' + _be + ') neither ([A-Za-z -]+?) nor ([A-Za-z -]+)$', 尾)):
+        if 剩 or 起 or 錢 or 形:
+            raise 不懂('neither 的時間')
+        a, b = (_份照詞(z, m[1]), _份照詞(z, m[2]))
+        中 = [g for g in z.群們 if any((p is a for p in g['份'])) and any((p is b for p in g['份']))]
+        if a is b or len(中) != 1 or 名 not in (None, 中[0]['名']) or 中[0]['事']:
+            raise 不懂('neither 的兩份不在同一群')
+        v = z.新('neither', 中[0]['名'] or 'item')
+        z.加總(中[0]['現'], [a['值'], b['值'], v])
+        return v
     時 = frozenset().union(*[_詞根(t) for t in 旗['時']])
     if (否 := bool(re.search('(?:^| )(?:not|no)\\b', 尾))):
         尾 = re.sub('(?:^| )(?:(?:do|does|did|have|has|had|can) )?(?:not|no)\\b', ' ', 尾).strip()
@@ -929,15 +1098,21 @@ def _問(z, 字, 尾, 旗, 起, 錢):
     if not 否 and (m := re.match('^(?:do|does|did|will|would|can) (.+)$', 尾)):
         w = m[1].split()
         for k in range(1, min(4, len(w))):
-            if (w[k] == 'have' or 詞形.動詞原形(w[k]) == w[k]) and w[k - 1] not in ('the', 'a', 'his', 'her', 'their'):
-                主, 動, 餘 = (' '.join(w[:k]), w[k], ' '.join(w[k + 1:]))
+            if (w[k] in ('have', 'own') or 詞形.動詞原形(w[k]) == w[k]) and w[k - 1] not in ('the', 'a', 'his', 'her', 'their'):
+                主, 動, 餘 = (' '.join(w[:k]), 'have' if w[k] == 'own' else w[k], ' '.join(w[k + 1:]))
                 break
         else:
             raise 不懂('問誰做什麼')
     if not z.群們:
         raise 不懂('沒有東西')
     末, 代 = (z.群們[-1], bool(主 and 主 in _代))
+    if 末.get('重'):
+        if 名 not in (None, 末['名']) or 形 or 剩 or 起 or 錢 or 時:
+            raise 不懂('重疊的問句')
+        return _問重疊(z, 末, 原尾 if not re.search('\\b(?:only|just|exactly)\\b', z.題問) else 'only ' + 原尾)
     人 = z.誰(主) if 主 else None
+    if re.search('\\bown\\b', 尾) and any((g['事'] for g in z.群們)):
+        raise 不懂('own 問的是誰的，不是現在有幾個')
     if 名 in _集['部件'] | _集['單個部件']:
         if 否 or 剩 or 起 or 形 or 時 or 末['事']:
             raise 不懂('問句的部件')
@@ -975,6 +1150,29 @@ def _問(z, 字, 尾, 旗, 起, 錢):
     中 = []
     for g in z.群們:
         餘詞 = 詞 - z.群詞(g) - (_集['錢'] if g['名'] in _集['錢'] else set())
+        員 = bool(g['父'] and 形 and (形 <= g['飾']) and (名 in _集['人稱'])) or bool(名 and g.get('集體') and _是成員(名, g['集體']) and (not any((名 in p['詞'] for p in g['份']))))
+        if 員:
+            餘詞 -= {名}
+        做 = [v for 述, v in g.get('同做', ()) if 餘詞 - ({名} if 名 in _集['人稱'] | _集['通稱'] else set()) == 述]
+        for p, 述, x in g.get('各做', ()):
+            if 餘詞 == 述 | p['詞']:
+                做 = [x]
+                if 否:
+                    做 = [z.新('not doing', g['名'] or 'item')]
+                    z.加總(p['值'], [x, 做[0]])
+                中.append(做[0])
+                break
+        else:
+            x = None
+        if x is not None:
+            continue
+        if 做:
+            if 否:
+                v = z.新('not doing', g['名'] or 'item')
+                z.加總(g['現'], [做[0], v])
+                做 = [v]
+            中.append(做[0])
+            continue
         if 人 and g['主'] and (人 != g['主']) and (人[0].isupper() or not 餘詞):
             continue
         if not 否 and (not 餘詞 or (餘詞 == {名} and g['種'] and (名 in _集['通稱'] or (名 and _合稱(g, 名, z.題))) and (not any((名 in p['詞'] for p in g['份']))))):
@@ -982,22 +1180,32 @@ def _問(z, 字, 尾, 旗, 起, 錢):
                 raise 不懂('過去的哪一刻')
             if 餘詞 and sum((not h['父'] for h in z.群們)) > 1:
                 raise 不懂('統稱不只一群')
+            靜 = not g['事'] and g['起'] == g['現'] and all((p['類'] in ('形', '名') and (not p.get('動過')) or (p['類'] == '動' and p['頭'] in _集['靜動']) for p in g['份']))
+            if g['份'] and 靜 and (sum((not h['父'] for h in z.群們)) == 1):
+                z.可直答.add(g['現'])
             講過 = _只說了樣子(g) and any((r[0] == '量' and r[1] == g['現'] for r in z.行))
-            if g['份'] and (not g['封']) and (not 講過) or ((g.get('活') or g.get('處理')) and 動 == 'have'):
+            if g['份'] and (not g['封']) and (not 靜) and (not 講過) or ((g.get('活') or g.get('處理')) and 動 == 'have'):
                 raise 不懂('講了幾份又問整體')
             中.append(g['現'])
         for p in g['份']:
             標 = p['詞'] - z.群詞(g) or p['詞']
-            if (餘詞 == 標 or (餘詞 and 餘詞 < 標 and (not any((w in _組 for w in 標 - 餘詞))))) and (名 in (None, g['名']) or 名 in p['詞'] or (g['名'] is None and 名 in _集['通稱'])):
+            if (餘詞 == 標 or (餘詞 and 餘詞 < 標 and (not any((w in _組 for w in 標 - 餘詞))))) and (員 or 名 in (None, g['名']) or 名 in p['詞'] or (g['名'] is None and 名 in _集['通稱'])):
                 if 否 == p['否']:
                     中.append(p['值'])
-                else:
+                elif not any((x is not p and x['詞'] == p['詞'] and (x['否'] == 否) for x in g['份'])):
                     中.append(z.新('not ' + ' '.join(sorted(p['詞'])), g['名'] or 'item'))
                     z.加總(g['現'], [p['值'], 中[-1]])
+    if not 中 and (not 否) and (名 in ('boy', 'girl')):
+        另 = {'girl', 'boy'} - {名}
+        有 = [(g, p) for g in z.群們 for p in g['份'] if g['名'] in _集['小孩'] and p['詞'] == 另 and (not p['否']) and (not g['事']) and (not g['封'])]
+        if len(有) == 1 and 詞 - z.群詞(有[0][0]) <= {名}:
+            中.append(z.新(名, 有[0][0]['名']))
+            z.加總(有[0][0]['現'], [有[0][1]['值'], 中[-1]])
     for e in z.事們:
         餘詞 = 詞 - z.群詞(e['群'])
         if e['主'] is None and (not 主) and (not 否) and 餘詞 and (餘詞 <= e['詞'] | _詞根(e['收'] or '')):
             中.append(e['值'])
+            z.可直答.add(e['值'])
     if len(set(中)) != 1:
         raise 不懂(f'問句對到 {len(set(中))} 個量')
     return 中[0]
@@ -1057,12 +1265,21 @@ def 讀(題: str):
     if (m := re.match('^(?:if )?(.+?), (how (?:many|much) .+)$', 問)):
         身, 問 = ([*身, m[1]], m[2])
     z = 帳()
-    z.題 = ' '.join(句們)
+    z.題, z.題問 = (' '.join(句們), 問)
+    _無 = re.compile('(?:' + _詞['無重疊'] + ')$')
+    z.無重疊 = any((_無.match(s) for s in 身))
     for s in 身:
+        if _無.match(s):
+            if not any((g['份'] for g in z.群們)):
+                raise 不懂('說的是哪幾份不重疊')
+            continue
         if (m := _頭群.match(s)):
             z.開群(根(m['名']), 根(m['主']) if m['主'] else None, m['地'], 值=F(m['n']))
             s = m['餘']
         子們 = [dict(c, 也=bool(_也.search(s))) for c in _切子句(s)]
+        if len(子們) == 3 and 子們[2]['種'] == '是' and re.search('(?:^| )both$', 子們[2]['述']):
+            _讀重疊(z, 子們)
+            continue
         for c in 子們:
             _讀子句(z, c)
         if len(子們) > 1 and all((c['種'] == '是' for c in 子們)) and any((c['量']['型'] == '些' for c in 子們)) and z.群們[-1]['份'] and (not z.群們[-1]['出']):
@@ -1070,13 +1287,27 @@ def 讀(題: str):
     for g, 位, n, 誰 in z.延後:
         z.等於(_部件總(z, g, 位, 誰), n)
     v = _讀問(z, 問)
-    if any((r[0] == '量' and r[1] == v for r in z.行)) and (not (_問整體或其中一份(z, v) and (not re.search('\\b(?:now|currently|still|left|alive|today)\\b', 問)))):
+    if any((r[0] == '量' and r[1] == v for r in z.行)) and (因 := _不能直接照抄(身, 問)):
+        raise 不懂(因)
+    if v not in z.可直答 and (sum((not g['父'] for g in z.群們)) != 1 or any((g['事'] or any((p.get('動過') for p in g['份'])) for g in z.群們))) and any((r[0] == '量' and r[1] == v for r in z.行)) and (not (_問整體或其中一份(z, v) and (not re.search('\\b(?:now|currently|still|left|alive|today)\\b', 問)))):
         raise 不懂('問的就是題目講過的數')
     用 = {x for r in z.行 for x in r if isinstance(x, F)} | {n for *_, n in z.類們}
     全 = {F(n) for n in re.findall('(?<![\\d/.])\\d+(?:\\.\\d+)?(?![\\d/%]|\\.\\d| percent|[ -]' + _分母 + ')', ' '.join(身))}
-    if (漏 := (全 - 用 - {F(1)})):
+    if (漏 := (全 - 用 - z.用過 - {F(1)})):
         raise 不懂(f'{[str(x) for x in 漏]} 沒用到')
     return (z, v)
+
+def _不能直接照抄(身: list, 問: str) -> str:
+    import 詞形
+    if re.search('\\d', 問):
+        return '問句裡的數沒用到'
+    根動 = lambda s: {詞形.動詞原形(w) or w for w in re.findall('[a-z]+', s.lower())}
+    m = re.search('\\b(?:did|does|do) (.+)', 問)
+    if m and (動 := (根動(m[1]) - {'have', 'own', 'be', 'the', 'in', 'on', 'to'})):
+        有數 = [根動(s) for s in 身 if re.search('\\d', s)]
+        if any((sum((v in x for x in 有數)) > 1 and any((詞形.動詞原形(w) == v and w != v for s in 身 for w in re.findall('[a-z]+', s.lower()))) for v in 動)):
+            return '同一個動作不只一筆，不能只挑一筆'
+    return ''
 
 def _只說了樣子(g) -> bool:
     return bool(g['份']) and (not g['事']) and all((p.get('只是樣子') for p in g['份']))

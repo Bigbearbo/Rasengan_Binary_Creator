@@ -491,6 +491,8 @@ def 各自(題: str) -> str:
 def 照題(題: str) -> str:
     if '\n' in 題.strip():
         return 題
+    import 描述展開
+    題 = 描述展開.照題(題)
     import 同義詞
     題 = 同義詞.換(題)
     題 = re.sub('\\bthe ([a-z]+(?: [a-z]+)?) (?:that|which) (?:(?:still )?remain(?:ed|s)?|(?:are|were|is|was) (?:still )?(?:left(?: over)?|remaining)|(?:he|she|they|it) (?:still (?:has|have|had)|(?:has|have|had) left))\\b', 'the remaining \\1', 題)

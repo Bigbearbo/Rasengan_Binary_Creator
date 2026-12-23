@@ -19,7 +19,7 @@ def 載():
                 d = json.loads(L)
                 if '殼' in d:
                     殼們.append((d['殼'], d['運算']))
-                for k in ('泛詞', '份詞', '合計詞', '末詞', '起詞', '物同', '量詞', '群數寫法', '量綱殼', '命令詞', '幾何組合', '問句換說', '多日詞', '日數詞', '時長合計詞', '時長相對詞', '並列散量', '鐘點句', '擁有保管', '物件集合', '移轉句', '率主限', '留原處', '多價買全', '異主詞動帳', '均分組', '樹讀者守門', '持鈔', '模糊量詞', '不定持有', '錢向', '率時長', '不及物得失', '材料耗用', '比率平均', '量材問', '全但', '句尾起詞', '反比施事上位', '取自一容器', '另外有', '原地動作', '量測形容', '數謎', '時長之間', '來源日', '動作族'):
+                for k in ('泛詞', '份詞', '合計詞', '末詞', '起詞', '物同', '量詞', '群數寫法', '量綱殼', '命令詞', '幾何組合', '問句換說', '多日詞', '日數詞', '時長合計詞', '時長相對詞', '並列散量', '鐘點句', '擁有保管', '物件集合', '移轉句', '率主限', '留原處', '多價買全', '異主詞動帳', '均分組', '樹讀者守門', '持鈔', '模糊量詞', '不定持有', '錢向', '率時長', '不及物得失', '材料耗用', '比率平均', '量材問', '全但', '句尾起詞', '反比施事上位', '取自一容器', '另外有', '原地動作', '量測形容', '數謎', '時長之間', '來源日', '動作族', '總稱'):
                     if k in d:
                         詞[k] = d[k]
         殼們.sort(key=lambda x: -len(x[0]))
@@ -39,6 +39,32 @@ def 來源日不唯一(q: str):
         return f'【關係讀錯】問句限定來源日，題身有多個日子 {sorted(錨們)}：要分批帳（還沒做），不猜'
     return None
 
+def 多幾個變得失(c: str, 問: str) -> str:
+    m = re.match('^(?P<s>[A-Z][a-z]+|he|she|they|we|I|He|She|They|We) (?:had|has|have) (?P<錢>\\$)?(?P<n>\\d[\\d,]*(?:\\.\\d+)?) (?:(?P<x1>[a-z]+) )?(?P<向>more|fewer|less|extra|additional)(?: (?P<x2>[a-z]+(?: [a-z]+)?))?$', c)
+    if not m or 'than' in c.split():
+        return c
+    人 = re.search('\\b(?:would|will|does|do|did|can|could) ([A-Z][a-z]+|he|she|they|we|I)\\b', 問)
+    if not 人 or (人[1].lower() != m['s'].lower() and (人[1].lower() in _代詞) == (m['s'].lower() in _代詞)):
+        return c
+    物 = m['x2'] or m['x1']
+    if not 物 and (not m['錢']):
+        q = re.match('(?i)how many (?P<x>[a-z]+(?: [a-z]+)?) (?:would|will|does|do|did|can|could)\\b', 問)
+        物 = q['x'] if q else 'dollars' if re.match('(?i)how much money\\b', 問) else ''
+        if not 物:
+            return c
+    得 = m['向'] not in ('fewer', 'less')
+    單 = m['s'][:1].isupper() and m['s'].lower() not in ('i', 'we', 'they') or m['s'].lower() in ('he', 'she')
+    return f"{m['s']} {('get' if 得 else 'lose') + ('s' if 單 else '')} {m['錢'] or ''}{m['n']}{(' ' + 物 if 物 else '')}"
+_代詞 = {'he', 'she', 'they', 'we', 'i'}
+
+def 假設沒接上(q: str) -> str | None:
+    m = re.search('(?:^|(?<=[.!?])\\s+)([^.!?]*\\?)\\s*$', q)
+    if not m or not (子 := re.search('\\b[Ii]f ([^,?]*)', m.group(1))):
+        return None
+    if re.search('\\b(?:had|has|have) \\$?\\d[\\d,.]* (?:[a-z]+ )?(?:more|fewer|less)\\b(?!.*\\bthan\\b)', 子.group(1)) or (re.search('\\bwould\\b', m.group(1)) and re.search('\\d.*\\b(?:more|fewer|less)\\b.*\\bthan\\b', 子.group(1))) or (re.search('\\bwould\\b', m.group(1)) and re.search("\\b(?:not|never|no)\\b|n't\\b", 子.group(1))):
+        return f'【不支援】問句的假設沒接上：if {子.group(1).strip()}'
+    return None
+
 def 假設子句入身(q: str) -> str:
     m = re.search('(?:^|(?<=[.!?])\\s+)([^.!?]*\\?)\\s*$', q)
     if not m:
@@ -48,7 +74,7 @@ def 假設子句入身(q: str) -> str:
     g = re.match(f'^If (?P<c>{主} [^,?]*\\d[^,?]*), (?P<q>(?:how|what) [^?]*\\?)$', 問) or re.match(f'^(?P<q>(?:How|What) [^?]*?),? if (?P<c>{主} [^?]*\\d[^?]*)\\?$', 問)
     if not g:
         return q
-    c = g.group('c')
+    c = 多幾個變得失(g.group('c'), g.group('q'))
     if re.search('^\\S+(?:,? (?:and )?[A-Z][a-z]+)* (?i:had|has|have|is|are|was|were|would|could|should|will|wants?|needs?|plans?)\\b|\\b(?:more than|less than|fewer than|at least|at most|instead)\\b', c):
         return q
     import 每句出事實 as M

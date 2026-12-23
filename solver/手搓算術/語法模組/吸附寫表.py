@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
+import os
 import re
 import sys
 from fractions import Fraction
-M = '__internal__/語法模組'
+M = os.path.dirname(os.path.abspath(__file__))
 if M not in sys.path:
     sys.path.insert(0, M)
 import 吸附 as 吸

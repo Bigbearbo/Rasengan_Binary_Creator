@@ -5,7 +5,8 @@ import 題文正規
 
 def 題給量擋下(q: str) -> str | None:
     import 率時長
-    因 = 模糊量(q) or 混類事件(q) or 率時長.時率跨日缺工時(q) or 率時長.反比工時(q) or 題文正規.泛稱指不明(q) or 題文正規.選一不明(q) or 正在增減沒寫數(q)
+    import 問句讀法
+    因 = 模糊量(q) or 混類事件(q) or 率時長.時率跨日缺工時(q) or 率時長.反比工時(q) or 題文正規.泛稱指不明(q) or 題文正規.選一不明(q) or 正在增減沒寫數(q) or 問句讀法.假設沒接上(q)
     if not 因 and isinstance((指 := 題文正規.全指對象(q)), str):
         因 = 指
     return 因

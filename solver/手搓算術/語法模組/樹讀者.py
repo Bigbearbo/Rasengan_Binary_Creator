@@ -168,6 +168,8 @@ def 問詞沒對上(q, 表) -> str:
     身 = {_幹(w) for s in 句們[:-1] for w in re.findall('[A-Za-z]+', s)}
     身 |= {_幹(w) for w in re.findall('(?m)^名 \\S+ = ([^;]+)', str(表)) for w in re.findall('[A-Za-z]+', w)}
     for m in re.finditer('(?i)\\b(in|on|at|into|onto) (?:(?:the|a|an|his|her|their|its|both|all|each|every|\\d+) )?([a-z]+)\\b', 問):
+        if M.末了片語(問[m.start():])[0]:
+            continue
         片 = f'{m.group(1)} {m.group(2)}'.lower()
         if 片 in 略 or m.group(2).lower() in 略 or any((片 in w or w.startswith(片) for w in 略)):
             continue
@@ -246,6 +248,27 @@ def 問型沒對上(q, 表) -> str:
     if not 類 or '吸附·持有' in 類:
         return ''
     return f'問句問事件量「{m.group(0)}」，樹表問的是存量格'
+
+def 合計混了原來的(q, 表) -> str:
+    import 每句出事實 as M
+    import 共用前處理 as _共
+    句們 = M._句們(q)
+    表 = str(表)
+    m = re.search('(?m)^問 (y\\d+)\\s*$', 表)
+    和 = m and re.search(f'(?m)^t\\d+ 加總\\({m[1]}, ([^)]+)\\)', 表)
+    if len(句們) < 2 or not 和:
+        return ''
+    問, 格們 = (句們[-1], [x.strip().split('.')[0] for x in 和[1].split(',')])
+    原 = {a for a, v in re.findall('(?m)^t0 量\\(([^,]+), [^,]+, ([^)]+)\\)', 表) if v != '0'} & {*格們}
+    收 = {b for a, b in re.findall('(?m)^t\\d+ 移轉\\((\\S+) -> ([^,]+),', 表)} & {*格們}
+    if not 原 or not 收 - 原:
+        return ''
+    送 = re.search('(?i)^how (?:many|much)\\b[^?]*?\\b(?:were|was|are|is|have been|has been|had been) ([a-z]+)\\b', 問)
+    if 送 and _共.原形_語形(送[1].lower()) != 送[1].lower() and re.search(f'(?i)\\b{送[1]}\\b|\\b{_共.原形_語形(送[1].lower())}', ' '.join(句們[:-1])) or (送 and 送[1].lower() in ('given', 'sent', 'lent', 'sold')):
+        return '問的是送出去幾個，樹把原來有的也加進去'
+    if re.search('(?i)\\b(?:left|remaining|remains?|remained)\\b', 問) and (not re.search('(?i)\\b(?:have|has)\\b', 問)):
+        return '問還剩幾個，樹把送給別人的也加進去'
+    return ''
 _出類 = ('吸附·失', '吸附·賣', '吸附·被動移出')
 
 def 被動方向沒對上(q, 表) -> str:
@@ -350,6 +373,8 @@ def 問處帳沒事件(q, 表) -> str:
     import 每句出事實 as M
     句們 = M._句們(q)
     處 = re.search('\\b(?:in|on|at|inside) (?:the|a|an|that|this) ([a-z]+)', 句們[-1]) if 句們 else None
+    if 處 and M.末了片語(句們[-1][處.start():])[0]:
+        處 = None
     if 名 and 處 and (處.group(1) not in ('test', 'exam', 'quiz', 'worksheet', 'homework')) and 名.group(1).split()[0][:1].isupper() and (名.group(1).split()[0].lower() not in 句們[-1].lower()):
         return f'問句問 {處.group(1)} 裡的量，表卻問 {名.group(1)} 的帳（問的地方沒對上）'
     if not 名 or not {'物', '位置'} & set(名.group(2).split()):
@@ -722,7 +747,7 @@ def 讀(原題: str, 主沒用=(), 範=None):
         return None
     from 三線_造表線 import 簽名 as _簽
     正 = 指.題面正規化(原題)
-    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 加入別處(正, 表) or 合計給一人(正, 表) or 泛稱人預設起始(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 處名是統計量(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 日數沒對上(原題, 表) or 混單位沒換算(原題, 表) or 容量讀成持有(正, 表) or 欠當成付(正, 表) or 整種拿走沒讀(正, 表)
+    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 加入別處(正, 表) or 合計給一人(正, 表) or 泛稱人預設起始(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 處名是統計量(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 合計混了原來的(正, 表) or 日數沒對上(原題, 表) or 混單位沒換算(原題, 表) or 容量讀成持有(正, 表) or 欠當成付(正, 表) or 整種拿走沒讀(正, 表)
     if 擋:
         末擋.append(擋)
         return None

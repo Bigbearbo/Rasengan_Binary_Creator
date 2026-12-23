@@ -1,0 +1,43 @@
+{
+ "說明": "描述展開（視窗opus6號 12-23）：一句話省掉的東西、個數、主詞，照前面說過的補回來，一句一件事。只看描述句，不看問句。",
+ "買": [
+  "buys?",
+  "bought",
+  "purchases?",
+  "purchased",
+  "orders?",
+  "ordered"
+ ],
+ "賣": [
+  "sells?",
+  "sold",
+  "resells?",
+  "resold"
+ ],
+ "全部": [
+  "them all",
+  "all of them",
+  "them",
+  "all of these",
+  "these",
+  "every one of them",
+  "each of them",
+  "each one",
+  "every one",
+  "each"
+ ],
+ "一個的錢": [
+  "each",
+  "apiece",
+  "a piece",
+  "per piece",
+  "per item"
+ ],
+ "折": [
+  "discounted",
+  "reduced",
+  "marked down",
+  "cut",
+  "lowered"
+ ]
+}

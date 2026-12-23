@@ -126,7 +126,7 @@ def _讀空句(讀, 句: str):
     快, 身, 抄過 = (主線._簿快照(讀), {k: v for k, v in vars(讀).items() if k != '簿'}, {})
     vars(讀).update({k: _抄(v, 抄過) for k, v in 身.items()})
     裝們 = [v for v in vars(簿).values() if type(v) in (dict, list, set)] + [主線._代名歧義旗, 主線._剩全旗, 主線._讀跡]
-    存們 = [type(v)(v) for v in 裝們]
+    存們, 簿有 = ([type(v)(v) for v in 裝們], set(vars(簿)))
     try:
         句們 = [x for x in 主線._句們(' '.join([*(讀.句們 or [])[:-1], 句, *(讀.句們 or [])[-1:]])) if 占 in x]
         率前 = len(getattr(讀, '率量', None) or [])
@@ -148,6 +148,8 @@ def _讀空句(讀, 句: str):
         for 裝, 存 in zip(裝們, 存們):
             裝.clear()
             (裝.extend if type(裝) is list else 裝.update)(存)
+        for k in set(vars(簿)) - 簿有:
+            delattr(簿, k)
         for k in set(vars(讀)) - set(身) - {'簿'}:
             delattr(讀, k)
         vars(讀).update(身)
@@ -170,6 +172,12 @@ def _要講到(尾: str) -> set:
     尾 = re.sub('\\b(?:to|from) (?:the |his |her |their )?[A-Za-z]+', ' ', 尾)
     return {主線._幹(w.lower()) for w in re.findall('[A-Za-z]+', 尾)} - _表()['不算指定']
 
+def _前面那個(讀, 號: str, 名: dict) -> str:
+    if 號 == '外' or 號 in 讀.簿.人.values():
+        return 號
+    中 = [v for k, v in 讀.簿.人.items() if k.endswith(f' {名.get(號)}')]
+    return 中[0] if len(中) == 1 else 號
+
 def 讀問(讀, 問句: str) -> str | None:
     還 = 還原(問句, ' '.join((讀.句們 or [])[:-1]))
     if not 還:
@@ -177,12 +185,17 @@ def 讀問(讀, 問句: str) -> str | None:
     空句, 主, 動, 尾 = 還
     if 動 in _表()['標價動詞'] and 主:
         return _價錢(讀, 主, 尾)
+    if set(尾.lower().split()) & set(_表()['不是拿到'].get(動, ())):
+        return '不歸'
     讀出 = _讀空句(讀, 空句)
     if not 讀出:
         return '不歸'
     if isinstance(讀出, str):
         return 讀出
     行, 名 = 讀出
+    if f'{動} {名.get(行[5])}' in 讀.簿.物:
+        return '不歸'
+    行 = tuple((_前面那個(讀, x, 名) if i in (3, 4) else x for i, x in enumerate(行)))
     因 = _對帳(讀, 行, 名, 動, 尾)
     有起始 = any((f[0] == '量' and f[2] == 0 and (f[3] in 行[3:5]) and (f[4] == 行[5]) and (讀.簿.量名.get(f[5]) if isinstance(f[5], str) else f[5]) for f in 讀.簿.事實))
     return f'{因}（有起始量）' if 因 and 因 != '不歸' and 有起始 else 因
@@ -200,7 +213,9 @@ def _對帳(讀, 行, 名: dict, 動: str, 尾: str) -> str | None:
         if len(合) > 1 and 動 not in 問句點名._表()['也算']:
             return f'【關係讀錯】問的動作（{說}，{動}）帳上有 {len(合)} 筆，不知道問哪一次'
         簿.問 = ' + '.join((f'({_量(f)})' for f in 合)) if len(合) > 1 else _量(合[0])
-        讀.未接 = set(getattr(讀, '未接', None) or ()) - {f[6] for f in 合 if not f[1]}
+        接上 = {f[6] for f in 合 if not f[1]} | {x for f in 合 if f[0] == '率' for x in f[3:5]}
+        反向 = {x['名'] for x in getattr(讀, '率量', None) or [] if x.get('散') and x.get('向') == ('失' if 來 == '外' else '得') and (簿.物.get(x.get('頭')) == 物)}
+        讀.未接 = set(getattr(讀, '未接', None) or ()) - 接上 - 反向
         return None
     if any((x.get('散') and x.get('向') for x in getattr(讀, '率量', None) or [])):
         return '不歸'
@@ -223,12 +238,17 @@ def _價錢(讀, 主: str, 尾: str) -> str | None:
 def _說的是(讀, 來, 去, 物, 動: str) -> list:
     簿 = 讀.簿
     形 = _詞根(動) | set(問句點名._表()['也算'].get(動, ()))
+    換 = set(問句點名._表()['換過的字'].get(動, ()))
     倒 = {w for v in _表()['另一頭'].get(動, ()) for w in _詞根(v)}
     出 = []
     for f in 簿.事實:
         if f[0] in ('移轉', '取分') and f[5] == 物 and (來 == '外' or f[3] == 來) and (去 == '外' or f[4] == 去):
             話 = {w.lower() for w in re.findall('[A-Za-z]+', _那段話(讀, f))}
-            if 動 in 主線._泛收動詞() and f[4] == 去 or 話 & 形 or ('外' not in f[3:5] and 話 & 倒):
+            if 動 in 主線._泛收動詞() and f[4] == 去 or 話 & 形 or (話 & 換 and 'some' in 話 and isinstance(f[6], str)) or ('外' not in f[3:5] and 話 & 倒):
+                出.append((f, 話))
+        elif f[0] == '率' and f[5] == 物 and (來 == '外') and (主線._方向().get(題文正規.過去式(動)) == '得'):
+            話 = {w.lower() for w in re.findall('[A-Za-z]+', _那段話(讀, f))}
+            if 話 & 形 and (f[3] == f'{去}.{物}' or list(簿.人.values()) == [去]) and (not any((g[0] in ('移轉', '取分', '加總') and any((f[3] == x or (isinstance(x, list) and f[3] in x) for x in g[3:])) for g in 簿.事實))):
                 出.append((f, 話))
     我, 向 = (來, '失') if 來 != '外' else (去, '得')
     for x in getattr(讀, '率量', None) or []:
@@ -239,6 +259,8 @@ def _說的是(讀, 來, 去, 物, 動: str) -> list:
     return 出
 
 def _量(f) -> str:
+    if f[0] == '率':
+        return f'{f[3]}@t{f[2]}' if '.' in f[3] else f[3]
     if f[0] == '移轉' and isinstance(f[6], str):
         return f[6]
     格, 失 = (f'{f[3]}.{f[5]}', True) if f[3] != '外' else (f'{f[4]}.{f[5]}', False)

@@ -40,6 +40,13 @@ def 載入能力卡():
         _能力卡快取 = out
     return _能力卡快取
 
+def _起始說了卻當0(q, 表) -> str:
+    if not re.search('(?m)^t0 量\\([^,]+, [^,]+, 0\\)', str(表 or '')):
+        return ''
+    身 = q[:q.rfind('.') + 1]
+    有 = re.findall('\\b(?:have|has|had) (\\d+(?:\\.\\d+)?)\\b(?=[^.?]*\\b(?:together|altogether|in total|in all|combined)\\b)', 身) + re.findall('\\b[A-Z][a-z]+ and [A-Z][a-z]+ (?:have|had) (\\d+(?:\\.\\d+)?)\\b', 身)
+    return next((n for n in 有 if not re.search(f'(?<![\\d.]){re.escape(n)}(?![\\d.])', 表)), '')
+
 def 逐張能力卡讀成表(q):
     import 思考迴圈 as T
     import 思考迴圈_指揮 as 指
@@ -85,7 +92,11 @@ def 逐張能力卡讀成表(q):
         if not 交 or 簿.未交:
             yield (卡['名'], None, '；'.join((f'{a}：{b}' for a, b in 簿.未交))[:120] or '沒交成')
             continue
-        yield (f"卡:{卡['名']}", 簿.輸出(None)[1], '')
+        表 = 簿.輸出(None)[1]
+        if (漏 := _起始說了卻當0(q, 表)):
+            yield (f"卡:{卡['名']}", None, f'題身說有 {漏}，卡卻從 0 算起')
+            continue
+        yield (f"卡:{卡['名']}", 表, '')
 
 def 倒推卡讀成表(q):
     import 思考迴圈_方程 as 方
@@ -140,6 +151,8 @@ def 思考迴圈讀格讀成表(q):
     import 思考迴圈 as T
     import 思考迴圈_翻成交換格式 as 翻
     import 每句出事實
+    if re.search('(?i)\\b(?:in|at|by) the (?:very )?end of [^.?]*\\?\\s*$', q) and (not 每句出事實.末了片語(q)[0]):
+        return None
     q = re.sub('(?<![\\d/])(\\d+)/(\\d+)(?= (?:liters?|litres?|meters?|metres?|kilometers?|miles?|feet|foot|yards?|inch(?:es)?|pounds?|ounces?|grams?|kilograms?|gallons?|quarts?|pints?|cups?|tablespoons?|teaspoons?|hours?|minutes?|acres?)\\b)', lambda m: str(float(F(int(m[1]), int(m[2])))) if int(m[2]) and F(int(m[1]), int(m[2])) * 1000 % 1 == 0 else m[0], q)
     if re.search('(?<![\\d/])\\d+/\\d+ (?:liters?|litres?|meters?|metres?|kilometers?|miles?|feet|foot|yards?|inch(?:es)?|pounds?|ounces?|grams?|kilograms?|gallons?|quarts?|pints?|cups?|tablespoons?|teaspoons?|hours?|minutes?|acres?)\\b', q) or re.search('\\b(?:smallest|fewest|least|minimum) (?:possible )?number of (?:coins|bills)\\b', q, re.I):
         return None
@@ -368,9 +381,16 @@ def _不能交給樹讀者(原: str, r: dict) -> dict | None:
         return r
     if (跨 := 開題守門.跨日時刻(原)):
         return dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：{跨}，鐘面相減不對")
-    if '（有起始量）' in str(r.get('因') or ''):
+    if re.search('（有起始量）|故事裡沒有這件事', str(r.get('因') or '')):
         return r
     return None
+
+def 樹把兩種容器當一種(句們) -> str:
+    裝 = {}
+    for s in 句們[:-1]:
+        if (m := re.match('(?i)^(?:each|every) ([a-z]+) of ([a-z]+(?: [a-z]+)?) (?:weighs|costs|holds|contains|has|is)\\b', s.strip())):
+            裝.setdefault(m[1].lower(), set()).add(m[2].lower())
+    return next((f"{c} 有 {'、'.join(sorted(v))} 兩種，樹當成同一種" for c, v in 裝.items() if len(v) > 1), '')
 
 def _樹答不能收(原: str, r: dict, t: dict) -> dict | None:
     import 每句出事實
@@ -382,6 +402,8 @@ def _樹答不能收(原: str, r: dict, t: dict) -> dict | None:
     _句s = 每句出事實._句們(原)
     if (修 := 樹把全體當子類(_句s, t.get('答'))):
         return dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：{修}")
+    if (種 := 樹把兩種容器當一種(_句s)):
+        return dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：{種}")
     if (雙 := 兩人一起收到沒說各幾個(_句s)) and any((re.search('\\b' + re.escape(a) + '\\b', _句s[-1]) for a in 雙)):
         return dict(r, 因=f"{r.get('因') or ''}｜樹讀者沒收：問的人跟別人一起收到，每人分幾個沒說")
     return None

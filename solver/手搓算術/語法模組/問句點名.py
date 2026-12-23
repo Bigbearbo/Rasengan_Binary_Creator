@@ -213,19 +213,17 @@ def _讀合計(讀, s: str, 有合計詞: bool):
         頭數 = len(re.findall('\\b' + re.escape(物們[-1].split()[-1]) + '\\b', m.get('物') or ''))
         if len(人片) > 1 or len({x.split()[-1] for x in 物們}) > 1 or 頭數 > 1:
             return '【不支援】問兩個以上的人或東西，沒寫合計詞：合計或各自分不清'
-    動, 省 = ((m.get('動') or '').lower(), False)
+    動 = (m.get('動') or '').lower()
     if not m.get('主') and (not 動) and (len(物們) == 1) and (' ' in 物們[0]):
         前, 末 = 物們[0].rsplit(' ', 1)
         帳物 = {o for _, o in 讀.見}
         if 末.lower() in 主線._方向() and 讀.物名(前) in 帳物 and (讀.物名(物們[0]) not in 帳物):
-            物們, 動, 省 = ([前], 末.lower(), True)
+            物們, 動 = ([前], 末.lower())
     物們 = _攤成小類(讀, 物們, 動)
     if m.get('主'):
         人們, 缺 = _誰們(讀, m['主'], 物們, 動)
     else:
         人們, 缺 = _有的人(讀, 物們, 動)
-        if 省 and len(人們) > 1:
-            return f"【不支援】問 {物們[0]} {動} 的合計，沒說是 {'、'.join(人們)} 哪一個的"
         缺 = 缺 or (None if 人們 else f"{'、'.join(物們)}（沒有人有）")
     if 缺:
         return f'【關係讀錯】問合計，缺 {缺} 的帳' + _懸著(讀)

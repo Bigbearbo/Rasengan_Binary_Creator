@@ -2,13 +2,13 @@
 from __future__ import annotations
 import os
 import re
-import 圖形事實
 import 字義
 import 備援
 import 出口檢查
 import 寫了沒讀進去
 import 分段時薪
 import 分裝比例
+import 原來在前
 import 吸附_發生
 import 句法解壓
 import 開題守門
@@ -25,6 +25,8 @@ import 共用線
 import 共用線_名目
 import 共用線_買賣
 import 共用線_還差
+import 圖形事實
+import 尺寸圖
 import 成組期間
 import 拒因白話
 import 教材
@@ -32,6 +34,8 @@ import 數量正規
 import 文法還原
 import 標準說法
 import 讀說法
+import 混合物
+import 前後帳
 import 機構主人
 import 不動句
 import 大類小類
@@ -52,6 +56,7 @@ import 問句說法
 import 問句說法二
 import 問誰答誰
 import 時刻起訖
+import 編號
 import 約略量
 import 題文正規
 from 交模擬算 import 算一張表, 起始沒提到補零再算, 轉成分數, 逐組試算候選配法
@@ -79,10 +84,12 @@ def _解題本(q: str) -> dict:
     return r
 
 def 解一題(q: str) -> dict:
-    r = 約略量.答(q, 解一本)
+    if (因 := 編號.問幾個對不上(q)):
+        return 拒答(因, '規則守門', '守門')
+    r = 約略量.答(編號.去(q), 解一本)
     if r.get('判') != '答' and 補成整句.照題(q) != q:
         with 補成整句.先不補():
-            原 = 約略量.答(q, 解一本)
+            原 = 約略量.答(編號.去(q), 解一本)
         if 原.get('判') == '答':
             return 原
     return r
@@ -98,7 +105,11 @@ def 解一本(q: str) -> dict:
         r = 份
     elif (名目 := 共用線_名目.加減(正題, 讀題)):
         r = 名目
-    elif (圖 := (圖形事實.接(正題) or 圖形事實.接(q))):
+    elif (混 := 混合物.接(q)):
+        r = 混
+    elif (前後 := 前後帳.接(q)):
+        r = 前後
+    elif (圖 := (尺寸圖.接(q) or 圖形事實.接(正題) or 圖形事實.接(q))):
         r = 圖
     elif (滿 := (盡量裝滿.接(正題, 讀題) or 盡量裝滿.接(q, 讀題))):
         r = 滿
@@ -116,6 +127,9 @@ def 解一本(q: str) -> dict:
             r = 往回多問一步(q, 正題, r, dict(步驟)['成組和期間']) or r
     if r.get('判') == '答' and (因 := 問誰答誰.查(正題, r.get('表'))):
         r = dict(r, 判='拒', 答=None, 因=因, 類='漏讀', 來源='出口檢查·問誰答誰')
+    r = 量少幾成.漏了幾成(正題, r) or r
+    if r.get('判') == '答' and (因 := 量少幾成.查(正題, r, 讀題)):
+        r = dict(r, 判='拒', 答=None, 因=因, 類='關係讀錯', 來源='出口檢查·別的在變')
     if r.get('判') == '答' and (漏 := 出口檢查.問句沒用到(正題, r.get('表') or '')):
         r = dict(r, 判='拒', 答=None, 因=f'【漏讀】問句的「{漏}」沒有用到', 類='漏讀', 來源='出口覆蓋·問句')
     r = 寫了沒讀進去.交卷前(dict(步驟)['數字'], r)
@@ -133,6 +147,7 @@ def 把題說完整(q: str) -> tuple:
     if 拒因:
         return (正題, 數量來源, 拒因, 步驟)
     正題 = 記('成組和期間', 成組期間.正規(正題)[0])
+    正題 = 記('原來在前', 原來在前.排回(正題))
     正題 = 記('補成整句', 補成整句.照題(正題))
     正題 = 記('還回去', 還回去.照題(正題))
     正題 = 記('字義', 字義.照題(正題))

@@ -960,6 +960,30 @@ def 模擬(文字或表, 覆寫=None):
         out.append(r)
     return out
 
+def 所問用到的表(文字: str) -> str | None:
+    原們 = 文字.splitlines()
+    表 = 讀表(文字)
+    用 = {問['號'] for 問 in 表['問們']}
+
+    def 走(問文: str) -> bool:
+        結們 = 模擬(問文)
+        for r in 結們:
+            用.update((int(m[1]) for s in r['鏈'] if (m := re.match('(?:聯立 )?行(\\d+)｜', s)) and 0 < int(m[1]) <= len(原們)))
+        return bool(結們) and all((r['判'] == '答' for r in 結們))
+    if not 走(文字):
+        return None
+    無問 = ['' if n in 用 and re.match('\\s*問\\s', s) else s for n, s in enumerate(原們, 1)]
+    while True:
+        字們 = {w for n in 用 for w in re.findall('\\w+', re.split('\\s#', 原們[n - 1])[0])}
+        新 = {d['號'] for d in (*表['量們'].values(), *表['名們'].values()) if d['號'] not in 用 and re.match('\\s*[名量]\\s+(\\w+)', 原們[d['號'] - 1]) and (re.match('\\s*[名量]\\s+(\\w+)', 原們[d['號'] - 1])[1] in 字們)}
+        除們 = [d for d in 表['整除們'] if d['號'] not in 用 and {d['商'], d['餘'], d['進']} & 字們]
+        if not 新 and (not 除們):
+            return '\n'.join((s for n, s in enumerate(原們, 1) if n in 用))
+        用 |= 新 | {d['號'] for d in 除們}
+        for d in 除們:
+            for 式 in (d['總'], d['每份']):
+                走('\n'.join([*無問, f'問 {式}']))
+
 def 完整順序帳(文字):
     import hashlib
     out = {'scope': 'native_explicit_order_v0', 'table_sha256': hashlib.sha256(文字.encode()).hexdigest() if type(文字) is str else None, 'branch': 'actual', 'complete': False, 'ledger': [], 'events': [], 'status': 'unverified', 'answer_authorized': False, 'source_semantics_verified': False}

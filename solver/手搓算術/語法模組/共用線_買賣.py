@@ -63,57 +63,6 @@ def _指回(賣: list[str], 買: list[str]) -> list[str] | None:
 _量問 = re.compile(f'How (?:many (?P<物>[a-z]+(?: [a-z]+)?)|much(?: money)?) (?P<助>does|did) (?P<主>{_主}) (?P<動>[a-z]+)(?: in total| altogether| in all)?\\?')
 _回頭 = re.compile('\\b(?:rest|remaining|left|half|twice|as (?:many|much)|than|of (?:them|it|these|those)|%|percent|if|would|net)\\b|\\d/\\d', re.I)
 _深 = [0]
-
-def _去減(句們: list[str], 主: str, 動: str, 錢: bool, 物: str='') -> list[str] | None:
-    import 吸附
-    減 = f'(?:{吸附._減動}|loses?' + ('|buys?|bought|purchase[sd]?' if 錢 else '') + ')'
-    主式 = f'(?:{re.escape(主)}|He|She|It|They)'
-    出, 拿 = ([], 0)
-    for s in 句們:
-        if re.match(f'{主式} (?:then |later |also )?{減}\\b', s, re.I):
-            if re.search(f'\\band (?:then |later |also )?(?!{減}\\b)[a-z]+s?\\b(?= (?:an? |another )?\\S*\\d)', s):
-                return None
-            拿 += 1
-            continue
-        if 物 and (g := re.match('(?:\\d+|Some) (?:of (?:the|them) )?(?:[a-z]+ )?([a-z]+) (?:(?:are|were|get|got) )?([a-z]+)', s)) and _同字(g[1], 物) and (g[2] not in ('are', 'were')) and (not g[2].startswith(動[:3])):
-            拿 += 1
-            continue
-        k = re.search(f',? (?:and|but) (?:then |later |also )?{減} (?=\\S*\\d|\\$)', s)
-        if k:
-            if re.search('\\b(?:and|but)\\b', s[k.end():]):
-                return None
-            s, 拿 = (s[:k.start()] + '.', 拿 + 1)
-        出.append(s)
-    return 出 if 拿 and 出 else None
-
-def _動作量(句們: list[str], m, 解) -> dict | None:
-    import 吸附
-    import 詞形
-    主, 動 = (m['主'], m['動'])
-    if re.match('(?:he|she|it|they)$', 主):
-        g = re.match('(An? [a-z]+|The [a-z]+|[A-Z][a-z]+)\\b', 句們[0])
-        if not g or len({w for s in 句們 for w in re.findall('^[A-Z][a-z]+', s)} - {g[1], 'A', 'An', 'The', 'He', 'She', 'It', 'They', 'Each', 'There'}) > 0:
-            return None
-        主 = re.sub('^An? ', 'the ', g[1])
-    文 = ' '.join(句們)
-    同 = {w for w in re.findall('[a-z]+', 文) if 詞形.動詞原形(w) == 動}
-    if not 同 or not any((re.fullmatch(吸附._增動, w) for w in 同)) or _回頭.search(文) or (動 in ('make', 'get') and (not m['物'])):
-        return None
-    去 = _去減(句們, 主, 動, not m['物'], (m['物'] or '').split(' ')[-1])
-    if not 去:
-        return None
-    得 = _問(解, 去, m[0]) or (_問(解, 去, m[0].replace('How much d', 'How much money d', 1)) if m[0].startswith('How much d') else None)
-    if 得:
-        import 共用線
-        return 共用線._成(得[1], 得[0], '動作量', f'只算 {動}，不扣後來弄少的')
-    _深[0] += 1
-    try:
-        原 = 解(' '.join([*句們, m[0]])) or {}
-    finally:
-        _深[0] -= 1
-    if 原.get('判') == '答':
-        return {'判': '拒', '答': None, '因': f'【漏讀】問 {動} 了多少，題裡又有弄少的動作，分不清', '表': '', '類': '漏讀', '來源': '共用線·動作量'}
-    return 原
 _同問 = re.compile(f'How (?:many (?P<物>[a-z]+(?: [a-z]+)?)|much money) (?:does|did) (?P<主>{_主}) (?P<動>[a-z]+)(?P<粒> away| up)?(?P<時> (?:on|in|at|during) [A-Za-z ]+?)?(?: in total| altogether| in all)?\\?')
 _幾人問 = re.compile('How many (?P<物>[a-z]+) (?P<動>[a-z]+) (?P<粒>off|on|away|out|in|up|down)(?: in total| altogether| in all)?\\?')
 _不加 = re.compile("\\b(?:each|every|per|both|together|apiece|times|about|if|would|will|not|only|another|average)\\b|n't\\b", re.I)
@@ -255,6 +204,41 @@ def _每個賺(句們: list[str]) -> tuple | None:
     一個 = re.search('\\b(?:each|per|every|one)\\b', 問)
     n = F(1) if 一個 else F(件.pop())
     return (n * 賺, f"{共用線._寫(n)} 個 ×（賣 {共用線._寫(價['賣'][0])} − 買 {共用線._寫(價['買'][0])}）")
+_問某樣 = re.compile('^How much do (?:the|these|those) (?P<x>[a-z]+s(?:(?:, | and |, and )(?:the )?[a-z]+s?)*) cost(?: in total| altogether)?\\?$')
+
+def _沒提到(句們: list[str]) -> dict | None:
+    if not (m := _問某樣.fullmatch(句們[-1])):
+        return None
+    價 = [w for s in 句們[:-1] for w in re.findall('\\b\\d+ (?:[a-z]+ )?([a-z]+) (?:at|for) \\$?\\d+(?:\\.\\d+)?(?: dollars?)? each\\b', s)]
+    import 世界事實
+    import 問句讀法
+    單 = 世界事實._單
+    有 = {單(w) for s in 句們[:-1] for w in re.findall('[a-z]+', s.lower())} | {單(w) for w in 問句讀法.載().get('總稱') or []}
+    缺 = [x for x in re.split('(?:,? and |, )(?:the )?', m['x']) if 單(x) not in 有 and (not any((世界事實._上位含(w, 單(x)) for w in 價)))]
+    if len(價) < 2 or not 缺:
+        return None
+    return {'判': '拒', '答': None, '因': f"【規則守門】題裡沒有 {'、'.join(缺)}，標價的是 {'、'.join(價)}", '表': '', '類': '規則守門', '來源': '共用線_買賣'}
+
+def _省多少(句們: list[str]) -> dict | None:
+    if not re.fullmatch('How much(?: money)? (?:does|did|do|will) [A-Za-z ]+ save(?: in total| altogether)?\\?', 句們[-1]):
+        return None
+    import 描述展開
+    import 交模擬算
+    import 共用線
+    折 = [k for s in 句們[:-1] if (k := 描述展開._折.match(s.rstrip('. ')))]
+    if not 折:
+        return None
+    帳 = 描述展開.展開帳(句們[:-1])
+    記 = [m for _, _, x in 帳 if (m := re.fullmatch('第 (\\d+) 句的單價 (\\S+) → (\\S+)（每個.*）', x))]
+    拒 = {'判': '拒', '答': None, '因': '【規則守門】問省多少，折扣對不上唯一一樣東西', '表': '', '類': '規則守門', '來源': '共用線_買賣'}
+    if len(折) != 1 or len(記) != 1:
+        return 拒
+    件 = [m for x in 帳[int(記[0][1]) - 1][1] for m in re.finditer('\\b(\\d+) (?:[a-z]+ )?[a-z]+ (?:at|for) (\\S+) dollars', x) if m[2] == 記[0][3]]
+    if len(件) != 1 or len(re.findall('\\d+', ' '.join(句們[:-1]))) != 3:
+        return 拒
+    表 = f'名 物1 = dollar ; 可分\n量 件 = {件[0][1]}\n量 折前 = {記[0][2]}\n量 折後 = {記[0][3]}\n量 每個省 = ?\n量 省 = ?\nt1 比較(折前, 折後, 物1, 差 每個省)\nt1 率(省, 件, 物1, 每個省)\n問 省\n'
+    r = 交模擬算.算一張表(表)
+    return 共用線._成({}, r['值'], '省', 記[0][0]) if r.get('判') == '答' else 拒
 
 def 答(題: str, 解) -> dict | None:
     import 共用線
@@ -265,10 +249,13 @@ def 答(題: str, 解) -> dict | None:
     if len(句們) < 2:
         return None
     import 一輪事件
+    import 幾段合成
     import 共用線_同一堆
     import 共用線_價目
     import 共用線_到貨
     if (r := 一輪事件.答(句們)):
+        return r
+    if (r := 幾段合成.答(句們)):
         return r
     if (r := 共用線_同一堆.答(句們, 解)):
         return r
@@ -277,6 +264,10 @@ def 答(題: str, 解) -> dict | None:
     if (r := 共用線_到貨.答(句們)):
         return r
     if (r := 共用線_價目.答(句們, 解)):
+        return r
+    if (r := _沒提到(句們)):
+        return r
+    if (r := _省多少(句們)):
         return r
     if (r := 一輪事件.沒讀懂(句們)):
         return r
@@ -288,8 +279,8 @@ def 答(題: str, 解) -> dict | None:
             return 共用線._成({}, v, '同一個動作', f"{m['動']} 的每一筆相加")
     if _還要做.fullmatch(句們[-1]) or ((m := _量問.fullmatch(問)) and any((_分數字.search(s) and re.search('\\band \\$?\\d', s) and re.search(f"\\b{re.escape(m['動'][:3])}", s) for s in 句們[:-1]))):
         return _樹不算(句們, 解)
-    if (m := _量問.fullmatch(句們[-1])) and (r := _動作量(句們[:-1], m, 解)):
-        return r
+    if (m := re.fullmatch('How much (?:does|did|do) the [a-z]+ cost(?: (?:[Tt]he [a-z]+|[A-Z][a-z]+|him|her|them|it))?(?: in total| altogether)?\\?', 句們[-1])) and re.search('\\b(?:sells?|sold)\\b', ' '.join(句們[:-1])) and (拆 := _拆(句們[:-1])) and 拆[1] and 拆[2]:
+        句們 = [*句們[:-1], f'How much did {拆[0]} spend?']
     花, 收, 率 = (_花問.fullmatch(句們[-1]), _收問.fullmatch(句們[-1]), _率問.fullmatch(句們[-1]))
     if not (花 or 收 or 率) or not (拆 := _拆(句們[:-1])):
         return None

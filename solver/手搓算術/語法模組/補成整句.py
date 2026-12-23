@@ -72,7 +72,7 @@ def _補人(s: str, 前們: list) -> str:
     if not re.match(f'^(?:[A-Z][^\\d,]*, )?(?:{_數}|{_字式}) (?:get|got|climb|climbed|step|stepped|board|boarded) (?:on|off|in|out|aboard)\\b', s, re.I):
         return s
     for p in reversed(前們):
-        for m in reversed(list(re.finditer(f'(?:{_數}) (passengers|people|riders|children|students|kids|tourists|workers|travelers)\\b', p))):
+        for m in reversed(list(re.finditer(f'(?:{_數}) (passengers|people|riders|children|students|kids|tourists|workers|travelers|commuters|guests|visitors|shoppers|customers|members|players|runners|hikers|employees|staff|teachers|parents|adults|boys|girls|men|women|friends|fans|attendees|swimmers|skiers|cyclists|campers|patrons)\\b', p))):
             return re.sub(f'(?<![\\d,.])\\b({_數}|{_字式}) (?=(?:get|got|climb|climbed|step|stepped|board|boarded) (?:on|off|in|out|aboard)\\b)', f'\\1 {m[1]} ', s, flags=re.I)
     return s
 
