@@ -4359,6 +4359,10 @@ def 幾何問(讀者, 問句, 求格=False):
         if any((_必中(v, {'詞': 詞}) for 等 in 等們 for v in 等['槽'].values() if v['量綱'] == 'A^2')):
             u = f'square {u}'
         問 = {'單位': u, '每': None, '詞': 詞, '剩': False}
+    import 單位換算
+    底 = lambda u: re.sub('^(?:square|cubic) ', '', str(u))
+    if any((d['項']['單位'] and 單位換算.單位(底(d['項']['單位'])) and 單位換算.單位(底(問['單位'])) and (單位換算.倍(底(d['項']['單位']), 底(問['單位'])) is None) for d in 量們)):
+        return '世界事實·幾何：題給的單位換不成問的單位'
     問名, 因 = _幾何件解(讀者, 等們, 量們, 問, 'g', 可給=求格)
     if 因:
         return 因

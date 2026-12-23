@@ -6,3 +6,8 @@
 {"題": "A square has an area of 49 square feet. Lily walks three times around its edge at 7 feet per second. How many seconds does the walk take?", "標": "12", "型": "換數字"}
 {"題": "Tom walks once around a square at 2 meters per second. How many seconds does the walk take?", "標": "拒", "型": "缺欄必拒"}
 {"題": "A square has an area of 64 square meters. Tom walks once around its edge. How many seconds does the walk take?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A square garden has an area of 225 square meters. A person walks around its perimeter at 1.5 meters per second. How many seconds does half a lap take?", "標": "20", "型": "換說法"}
+{"題": "A square garden has an area of 225 square meters. A person walks around its perimeter at 1.5 meters per second. How many seconds do 3 laps take?", "標": "120", "型": "換說法"}
+{"題": "A square garden has an area of 225 square meters. A person walks around its perimeter at 1.5 meters per second. How many seconds does one complete lap take?", "標": "40", "型": "正例"}
+{"題": "A square garden has an area of 225 square meters. Tom walks around its perimeter twice at 1.5 meters per second. How many seconds does one lap take?", "標": "40", "型": "換說法"}
+{"題": "A square garden has an area of 225 square meters. A person walks around its perimeter at 1.5 meters per second. How many minutes do 3 laps take?", "標": "2", "型": "換說法"}

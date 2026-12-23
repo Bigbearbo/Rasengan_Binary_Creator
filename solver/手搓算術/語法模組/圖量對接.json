@@ -1,0 +1,825 @@
+{
+ "說明": "圖量對接.py 的字表和句型（關係代數線 12-23）。{…}＝下面「片」裡的小段。加說法＝在這裡加一行；一行只寫一種句子，不寫題型組合。",
+ "片": {
+  "數": "(?:\\d+/\\d+|\\d+(?:\\.\\d+)?)",
+  "長": "(?:(?:kilo|centi|milli)?meters?|feet|foot|yards?|inch(?:es)?|miles?|cm|mm|km|m|ft)",
+  "容": "(?:liters?|milliliters?|mL|L|gallons?)",
+  "時": "(?:seconds?|minutes?|hours?)",
+  "量": "{數}[ -](?:(?:square|cubic) )?(?:{長}|{容})",
+  "流": "{數} {容}(?: of [a-z]+)? (?:per|a|an|each|every) {時}",
+  "錢": "(?:\\$ ?{數}|{數} dollars?)",
+  "每": "(?:per|for each|for every|for one|for 1|a|each|every)",
+  "圖": "(?:(?:an?|the|this|that|its|one) [a-z0-9 -]+?|it)",
+  "物": "[a-z]+(?: [a-z]+){0,3}?",
+  "同時": "(?: (?:from|through) (?:an?|the|one) (?:[a-z]+ )?(?:pipe|tap|hose|leak|hole|drain|crack|outlet|inlet))?(?: at the same time| simultaneously)?",
+  "速": "(?:at|at a (?:constant |steady |uniform )?(?:speed|rate|pace) of)",
+  "進": "(?:flows?|runs?|pours?|streams?|comes?|goes|enters?|is (?:pumped|poured|added|fed))",
+  "出": "(?:flows?|runs?|pours?|streams?|comes?|goes|leaks?|drains?|drips?|is (?:pumped|drained|poured|let))",
+  "收": "(?:receives|gains|gets|takes in|is filled at|is being filled at|fills at)",
+  "失": "(?:loses|leaks|drains(?: at)?|is drained at|is emptied at|empties at|losing|leaking|draining(?: at)?)",
+  "蓋": "(?:needed|used|required|necessary)(?: (?:to|for) (?:cover|covering|tile|tiling|pave|paving|paint|painting|fill|do) (?P<圖問>{圖})(?: completely| exactly| entirely)?)?"
+ },
+ "形": {
+  "square": "正方形",
+  "square-shaped": "正方形",
+  "rectangle": "長方形",
+  "rectangular": "長方形",
+  "cube": "正方體",
+  "cubic": "正方體",
+  "cube-shaped": "正方體",
+  "rectangular prism": "長方體",
+  "cuboid": "長方體",
+  "box-shaped": "長方體"
+ },
+ "形單獨": [
+  "square",
+  "rectangle",
+  "cube",
+  "rectangular prism",
+  "cuboid"
+ ],
+ "英": {
+  "正方形": "square",
+  "長方形": "rectangle",
+  "正方體": "cube",
+  "長方體": "rectangular prism"
+ },
+ "修飾": [
+  "small",
+  "large",
+  "big",
+  "new",
+  "flat",
+  "solid",
+  "plain",
+  "wooden",
+  "metal",
+  "glass",
+  "certain",
+  "whole",
+  "entire",
+  "school",
+  "public",
+  "tall",
+  "deep",
+  "long"
+ ],
+ "平面物": [
+  "wall",
+  "photo",
+  "picture",
+  "poster",
+  "board",
+  "sign",
+  "door",
+  "window",
+  "banner",
+  "painting",
+  "screen",
+  "mirror",
+  "billboard",
+  "flag",
+  "curtain",
+  "blackboard",
+  "whiteboard",
+  "mural",
+  "gate",
+  "panel"
+ ],
+ "冠": [
+  "a",
+  "an",
+  "the",
+  "this",
+  "that",
+  "its",
+  "one",
+  "1"
+ ],
+ "不是物": [
+  "not",
+  "never",
+  "no",
+  "and",
+  "or",
+  "but",
+  "with",
+  "without",
+  "of",
+  "per",
+  "both",
+  "half",
+  "twice",
+  "double",
+  "triple",
+  "other",
+  "another",
+  "remaining",
+  "rest",
+  "remainder",
+  "each",
+  "every",
+  "all",
+  "some",
+  "part",
+  "after",
+  "before",
+  "then",
+  "while",
+  "that",
+  "which",
+  "whose",
+  "who",
+  "its",
+  "his",
+  "her",
+  "their",
+  "smaller",
+  "larger",
+  "second",
+  "first",
+  "third",
+  "more",
+  "less",
+  "extra",
+  "costs",
+  "cost",
+  "is",
+  "are",
+  "has",
+  "have",
+  "from",
+  "until",
+  "only",
+  "except",
+  "if",
+  "outside",
+  "inside",
+  "gate",
+  "pair",
+  "box",
+  "pack",
+  "dozen",
+  "border",
+  "path"
+ ],
+ "屬": {
+  "perimeter": "周長",
+  "boundary": "周長",
+  "boundary length": "周長",
+  "total boundary length": "周長",
+  "total boundary": "周長",
+  "total length of the boundary": "周長",
+  "distance around": "周長",
+  "total distance around": "周長",
+  "outer boundary": "周長",
+  "length around": "周長",
+  "area": "面積",
+  "total area": "面積",
+  "surface": "面積",
+  "floor area": "面積",
+  "surface area": "表面積",
+  "total surface area": "表面積",
+  "volume": "體積",
+  "capacity": "體積",
+  "total volume": "體積",
+  "total capacity": "體積",
+  "full capacity": "體積",
+  "side": "邊",
+  "sides": "邊",
+  "side length": "邊",
+  "side lengths": "邊",
+  "edge": "邊",
+  "edges": "邊",
+  "edge length": "邊",
+  "edge lengths": "邊",
+  "each side": "邊",
+  "each edge": "邊",
+  "one side": "邊",
+  "1 side": "邊",
+  "one edge": "邊",
+  "1 edge": "邊",
+  "every side": "邊",
+  "every edge": "邊",
+  "length of each side": "邊",
+  "length of one side": "邊",
+  "length of 1 side": "邊",
+  "length of one edge": "邊",
+  "length of 1 edge": "邊",
+  "length of each edge": "邊",
+  "each of its sides": "邊",
+  "each of its edges": "邊",
+  "length": "長",
+  "longer side": "長",
+  "long side": "長",
+  "longer sides": "長",
+  "width": "寬",
+  "shorter side": "寬",
+  "short side": "寬",
+  "shorter sides": "寬",
+  "breadth": "寬",
+  "height": "高",
+  "depth": "高"
+ },
+ "形容": {
+  "long": "長",
+  "wide": "寬",
+  "broad": "寬",
+  "high": "高",
+  "tall": "高",
+  "deep": "高",
+  "around": "周長",
+  "on each side": "邊",
+  "on every side": "邊",
+  "on a side": "邊",
+  "along each side": "邊",
+  "in length": "長",
+  "in width": "寬",
+  "in height": "高",
+  "in depth": "高",
+  "in area": "面積",
+  "in perimeter": "周長",
+  "in volume": "體積"
+ },
+ "英屬": {
+  "周長": "perimeter",
+  "面積": "area",
+  "表面積": "surface area",
+  "體積": "volume",
+  "邊": "side length",
+  "長": "length",
+  "寬": "width",
+  "高": "height"
+ },
+ "句型": [
+  [
+   "圖",
+   "^(?:each|every|one|1) (?P<屬>side|edge) (?:is|measures|has a length of) (?P<量>{量})(?: long| in length)?$"
+  ],
+  [
+   "部分",
+   "^(?P<做>[a-z]+(?: [a-z]+){0,2}) (?:is|are) (?:planted|grown|laid|spread|placed) on (?P<分>{分}) of (?P<圖>{圖})$"
+  ],
+  [
+   "磚",
+   "^(?P<圖>[a-z]+s) measuring (?P<性>{量} by {量}) covers? (?P<蓋>{圖})$"
+  ],
+  [
+   "價",
+   "^(?:the )?(?P<做>{物}) (?:is|are) (?P<錢>{錢}) {每} (?P<單>(?:square |cubic )?{長}|{容})$"
+  ],
+  [
+   "價",
+   "^(?:the |an? )?(?P<做>{物}) (?:costs?|is sold for|sells for) (?P<錢>{錢}) (?:for every|per|for each) (?P<底>{數}) (?P<單>(?:square |cubic )?{長}|{容})(?: of (?:its|the) (?:perimeter|boundary|area|edge))?$"
+  ],
+  [
+   "滿",
+   "^(?P<圖>{圖}) (?:starts|starts out|starts off|begins) (?P<空>empty|full)$"
+  ],
+  [
+   "工",
+   "^(?:(?:an?|the|1) )?(?P<誰>[a-z]+) (?:can )?(?P<做>mows?|paints?|cleans?|waters?|plows?|sweeps?|mops?|seeds?|paves?|rakes?|polish(?:es)?|weeds?|tiles?) (?P<數>{數}) (?P<單>square {長}) (?:per|each|every|an?|in 1|in one) (?P<時>{時})$"
+  ],
+  [
+   "數邊",
+   "^(?P<k>\\d) of (?:its sides|the sides|these sides|the edges) (?P<合>total|add up to|have a total length of|have a combined length of) (?P<量>{量})$"
+  ],
+  [
+   "有形",
+   "^(?P<圖>{圖}) has 4 equal sides$"
+  ],
+  [
+   "有形",
+   "^(?:an?|the) [a-z]+ has (?P<圖>an? (?:square|rectangular) [a-z]+)$"
+  ],
+  [
+   "有形",
+   "^(?:an?|the|1) [a-z]+ (?:wants to|plans to|needs to|is going to|will|is) (?:fence|fencing|enclose|enclosing|surround|surrounding|tile|tiling|cover|covering|pave|paving) (?P<圖>{圖})$"
+  ],
+  [
+   "鋪",
+   "^(?P<圖>{圖}) (?:is|will be|is being|must be|is to be) (?:completely )?(?:covered|tiled|paved) (?:with|using|by) (?:[a-z]+ )??(?P<做>[a-z]+s) (?:that |which )?(?:each )?(?:cover|have an area of|covering|with an area of|of) (?P<數>{數}) (?P<單>square {長})(?: each)?$"
+  ],
+  [
+   "磚",
+   "^(?:each|every|one|1) (?P<圖>[a-z]+) is an? (?P<形>square|rectangle) (?:(?:with|of|measuring|that measures|that is|whose) )?(?P<性>.+)$"
+  ],
+  [
+   "磚",
+   "^the (?P<圖>[a-z]+s) are (?P<形>squares|rectangles) (?:(?:with|of|measuring|that measure|that are|whose) )?(?P<性>.+)$"
+  ],
+  [
+   "圖",
+   "^the (?P<屬>distance around|length around) (?P<圖>{圖}) (?:is|measures|equals) (?P<量>{量})(?: long)?$"
+  ],
+  [
+   "圖",
+   "^(?P<圖>an empty [a-z -]+?) holds (?P<量>{數} {容})(?: of [a-z]+)?$"
+  ],
+  [
+   "圖",
+   "^(?P<圖>{圖}) holds (?P<量>{數} {容})(?: of [a-z]+)? when (?:it is )?(?:completely )?full$"
+  ],
+  [
+   "速",
+   "^(?:(?:the|an?|1) )?(?P<誰>[a-z]+) (?:walks?|runs?|jogs?|moves?|rides?|cycles?|travels?|goes) {速} (?P<數>{數}) (?P<單>{長}) per (?P<時>{時})$"
+  ],
+  [
+   "數邊",
+   "^(?P<k>\\d) of (?:them|its sides|the sides|these sides|the edges)(?: measure| are| total| have a total length of| add up to| make up)(?: a total of)? (?P<量>{量})(?: long)? (?P<合>in total|altogether|in all|combined|together)$"
+  ],
+  [
+   "數邊",
+   "^(?P<k>\\d) sides of (?P<圖>{圖}) (?:measure|are|have) (?P<量>{量})(?: long)? (?P<合>in total|altogether|in all|combined|together)$"
+  ],
+  [
+   "數邊",
+   "^(?P<k>\\d) sides of (?P<圖>{圖}) (?P<合>total|add up to|have a total length of|have a combined length of|together measure) (?P<量>{量})$"
+  ],
+  [
+   "數邊",
+   "^(?P<合>together|altogether|in total),? (?P<k>\\d) sides of (?P<圖>{圖}) (?:measure|are) (?P<量>{量})(?: long)?$"
+  ],
+  [
+   "數邊",
+   "^the (?P<合>total length|combined length|sum) of (?P<k>\\d) sides of (?P<圖>{圖}) (?:is|measures) (?P<量>{量})$"
+  ],
+  [
+   "有形",
+   "^4 equal sides (?:form|make|make up|enclose) (?P<圖>an? square(?: [a-z]+)?)$"
+  ],
+  [
+   "有形",
+   "^(?P<圖>{圖}) (?:is|has the shape of|is in the shape of|is shaped like) an? (?P<形>square|rectangle|cube)$"
+  ],
+  [
+   "有形",
+   "^(?P<圖>{圖}) is (?P<形>square|rectangular)$"
+  ],
+  [
+   "滿",
+   "^(?P<圖>{圖}) is (?:currently |initially |now |at first )?(?P<分>{分}) (?:full|filled)(?: (?:of|with) (?P<液>[a-z]+))?$"
+  ],
+  [
+   "滿",
+   "^(?P<圖>{圖}) is (?:currently |initially |now )?(?:filled|full) to (?P<分>{分}) of (?:its|the) (?:total |full )?(?:capacity|volume|height|depth)(?: with (?P<液>[a-z]+))?$"
+  ],
+  [
+   "滿",
+   "^(?P<分>{分}) of (?P<圖>{圖}) is (?:currently |initially |now )?(?:filled with|full of) (?P<液>[a-z]+)$"
+  ],
+  [
+   "滿",
+   "^(?P<液>water|juice|milk|oil) fills (?P<分>{分}) of (?P<圖>{圖})$"
+  ],
+  [
+   "滿",
+   "^(?P<圖>{圖}) is (?:initially |currently |now |at first |completely )?(?P<空>empty|full)(?: now| at first| at the start)?(?: of [a-z]+)?$"
+  ],
+  [
+   "滿",
+   "^(?P<圖>{圖}) is (?:completely )?(?P<空>full of|filled with|filled to the top with|filled to the brim with) [a-z]+$"
+  ],
+  [
+   "部分",
+   "^the (?:rest|remainder|remaining (?:part|area))(?: of (?P<圖>{圖}))? (?:is|will be) (?P<做>[a-z]+(?: [a-z]+){0,3})$"
+  ],
+  [
+   "部分",
+   "^(?P<分>{分}) of (?:the (?:total |whole |entire )?area(?: of (?P<圖>{圖}))?|its (?:total |whole |entire )?area|(?P<圖二>{圖})) (?:is|are|will be) (?P<做>[a-z]+(?: [a-z]+){0,3})$"
+  ],
+  [
+   "部分",
+   "^(?:an? |the )?(?P<做>[a-z]+(?: [a-z]+){0,3}?) (?:will |should |must )?(?:covers?|takes? up|occup(?:y|ies)|fills?) (?P<分>{分}) of (?:the (?:total |whole |entire )?area(?: of (?P<圖>{圖}))?|its (?:total |whole |entire )?area|(?P<圖二>{圖}))$"
+  ],
+  [
+   "圖",
+   "^(?:the |its )(?P<屬>{屬})(?: of (?P<圖>{圖}))? (?:is|are|measures?|equals?|is equal to) (?:exactly )?(?P<量>{量})(?: long| each)?$"
+  ],
+  [
+   "圖",
+   "^(?:each|every|one|1) (?P<屬>side|edge) of (?P<圖>{圖}) (?:is|measures|has a length of) (?:exactly )?(?P<量>{量})(?: long| in length)?$"
+  ],
+  [
+   "圖",
+   "^(?P<圖>{圖})'s (?P<屬>{屬}) (?:is|are|measures?|equals?) (?:exactly )?(?P<量>{量})(?: long| each)?$"
+  ],
+  [
+   "圖",
+   "^(?:the |its )(?:internal |inside |inner |interior )?dimensions(?: of (?P<圖>{圖}))? (?:are|measure) (?P<性>.+)$"
+  ],
+  [
+   "圖",
+   "^(?P<圖>{圖}) (?:covers|occupies|takes up|encloses|spans|fills|contains) (?:an area of |a volume of |a space of )?(?:exactly )?(?P<量>{數} (?:square|cubic) {長})(?: of (?:land|ground|space))?$"
+  ],
+  [
+   "圖",
+   "^(?P<圖>{圖}) (?:can hold|can contain|can store) (?P<量>{數} {容})(?: of [a-z]+)?(?: when full)?$"
+  ],
+  [
+   "圖",
+   "^(?P<圖>{圖}) (?:is|has|measures|have) (?P<性>.+)$"
+  ],
+  [
+   "價",
+   "^(?:the |a |an )?(?P<做>{物}) (?:costs?|is sold for|sells for|is priced at) (?P<錢>{錢}) {每} (?P<單>(?:square |cubic )?{長}|{容})(?: of [a-z]+(?: [a-z]+)?)?$"
+  ],
+  [
+   "價",
+   "^(?:the )?(?P<做>(?:price|cost) of (?:the )?{物}) is (?P<錢>{錢}) {每} (?P<單>(?:square |cubic )?{長}|{容})$"
+  ],
+  [
+   "價",
+   "^(?:each|every|one|1|a) (?P<單>(?:square |cubic )?{長}|{容})(?P<做>(?: of (?:the )?{物})?) (?:costs?|is sold for|sells for) (?P<錢>{錢})(?P<做二>(?: to {物})?)$"
+  ],
+  [
+   "價",
+   "^it costs (?P<錢>{錢}) (?:to|for) (?P<做>{物}) (?:one|1|each|every|a|per) (?P<單>(?:square |cubic )?{長})(?: of (?:the )?{物})?$"
+  ],
+  [
+   "價",
+   "^it costs (?P<錢>{錢}) {每} (?P<單>(?:square |cubic )?{長}) (?:to|for) (?P<做>{物})$"
+  ],
+  [
+   "價",
+   "^(?:the |an? )?(?P<做>{物}) charges? (?P<錢>{錢}) {每} (?P<單>(?:square |cubic )?{長})(?: (?:to|for) (?P<做二>{物}))?$"
+  ],
+  [
+   "件價",
+   "^(?:each|every|one|1|an?) (?P<做>[a-z]+) (?:costs?|is sold for|sells for) (?P<錢>{錢})$"
+  ],
+  [
+   "件價",
+   "^(?:the )?(?P<做>[a-z]+s) (?:cost|sell for|are sold for) (?P<錢>{錢}) (?:each|apiece)$"
+  ],
+  [
+   "速",
+   "^(?:(?:the|an?) )?(?P<誰>[a-z]+) (?:walks?|runs?|jogs?|moves?|rides?|cycles?|travels?|goes) (?P<路>(?:all the way |once )?(?:around|along) .+?) {速} (?P<數>{數}) (?P<單>{長}) per (?P<時>{時})$"
+  ],
+  [
+   "速",
+   "^(?:(?:the|an?) )?(?P<誰>[a-z]+) (?:walks?|runs?|jogs?|moves?|rides?|cycles?|travels?|goes) {速} (?P<數>{數}) (?P<單>{長}) per (?P<時>{時}) (?P<路>(?:all the way |once )?(?:around|along) .+?)$"
+  ],
+  [
+   "速",
+   "^{速} (?P<數>{數}) (?P<單>{長}) per (?P<時>{時}),? (?:(?:the|an?) )?(?P<誰>[a-z]+) (?:walks?|runs?|jogs?|moves?|rides?|cycles?|travels?|goes) (?P<路>(?:all the way |once )?(?:around|along) .+?)$"
+  ],
+  [
+   "鋪",
+   "^(?:each|every|one|1|an?) (?:[a-z]+ )??(?P<做>[a-z]+)(?: of [a-z]+)? (?:covers?|can cover|has an area of|is enough (?:for|to cover)) (?:an area of )?(?P<數>{數}) (?P<單>square {長})$"
+  ],
+  [
+   "鋪",
+   "^(?:the )?(?:[a-z]+ )??(?P<做>[a-z]+s) (?:each cover|cover|each have an area of|have an area of) (?P<數>{數}) (?P<單>square {長})(?: each)?$"
+  ],
+  [
+   "磚",
+   "^(?:each|every|one|1) (?P<圖>[a-z -]+?) (?:has|is|measures) (?P<性>.+)$"
+  ],
+  [
+   "磚",
+   "^(?:the )?(?P<圖>(?:square|rectangular) [a-z]+s) (?:each )?(?:have|are|measure) (?P<性>.+?)(?: each)?$"
+  ],
+  [
+   "磚",
+   "^(?P<圖>(?:square|rectangular) [a-z]+s) (?:with|of|measuring|that measure|that are|whose) (?P<性>.+?) (?:will |completely |exactly )?(?:cover|are used to cover|are laid on|pave|fill) (?P<蓋>{圖})(?: exactly| completely| perfectly)?(?:,? without (?:any )?gaps or overlaps|,? with no gaps or overlaps)?$"
+  ],
+  [
+   "磚",
+   "^(?P<蓋>{圖}) (?:is|will be|must be) (?:completely |exactly |entirely )?(?:covered|tiled|paved) (?:with|by|using) (?P<圖>(?:square|rectangular) [a-z]+s) (?:with|of|measuring|that measure|that are|whose) (?P<性>.+?)(?:,? without (?:any )?gaps or overlaps|,? with no gaps or overlaps)?$"
+  ],
+  [
+   "倒",
+   "^(?:all (?:of )?)?(?:the|its|this) (?P<液>water|juice|milk|oil|liquid) is (?:then )?(?:poured|put|drained|emptied|transferred) (?:out )?into (?:[a-z-]+ )?(?P<做>[a-z]+s) (?:that |which )?(?:can )?(?:each )?(?:hold|holding|contain|with a capacity of|of)(?: exactly)? (?P<數>{數}) (?P<單>{容})(?: of [a-z]+)?(?: each)?$"
+  ],
+  [
+   "倒",
+   "^(?:all (?:of )?)?(?:the|its|this) (?P<液>water|juice|milk|oil|liquid) is (?:then )?(?:poured|put|drained|emptied|transferred) (?:out )?into (?P<數>{數})-(?P<單>liter|milliliter|gallon) (?P<做>[a-z]+s)$"
+  ],
+  [
+   "倒空",
+   "^(?:all (?:of )?)?(?:the|its|this) (?P<液>water|juice|milk|oil|liquid) is (?:then )?(?:poured|put|drained|emptied|transferred) (?:out )?into (?:[a-z]+ )?(?P<做>[a-z]+s)$"
+  ],
+  [
+   "裝",
+   "^(?:each|every|one|1|an?) (?:[a-z]+ )??(?P<做>bottle|jar|jug|bucket|cup|can|glass|container|flask|pitcher|barrel|pail) (?:holds|contains|can hold|has a capacity of)(?: exactly)? (?P<數>{數}) (?P<單>{容})(?: of [a-z]+)?$"
+  ],
+  [
+   "入",
+   "^(?P<液>[a-z]+) {進} (?:in|into (?P<圖>{圖})|(?P<圖二>{圖})) {速} (?P<率>{流}){同時}$"
+  ],
+  [
+   "入",
+   "^(?P<液>[a-z]+) {進} {速} (?P<率>{流}) into (?P<圖>{圖}){同時}$"
+  ],
+  [
+   "入",
+   "^(?:an?|the|one) (?:[a-z]+ )?(?:pipe|tap|hose|pump|faucet|inlet) (?:fills (?P<圖>{圖}) at|(?:pours|pumps|adds|puts|brings)(?: in)?) (?P<率>{流})(?: of [a-z]+)?(?: (?:in|into (?P<圖二>{圖})))?{同時}$"
+  ],
+  [
+   "入",
+   "^(?P<圖>{圖}) {收} (?P<率>{流}){同時}$"
+  ],
+  [
+   "出",
+   "^(?P<液>[a-z]+) {出} (?:out|away|from (?P<圖>{圖})|out (?:of|from) (?P<圖二>{圖})) {速} (?P<率>{流}){同時}$"
+  ],
+  [
+   "出",
+   "^(?P<液>[a-z]+) {出} {速} (?P<率>{流}) (?:out|out of (?P<圖>{圖})|from (?P<圖二>{圖})){同時}$"
+  ],
+  [
+   "出",
+   "^(?:an?|the|one) (?:[a-z]+ )?(?:pipe|drain|leak|hole|pump|outlet) (?:drains (?P<圖>{圖}) at|(?:drains|removes|takes|loses|lets)(?: out)?) (?P<率>{流})(?: (?:out|out of (?P<圖二>{圖})|from (?P<圖三>{圖})))?{同時}$"
+  ],
+  [
+   "出",
+   "^(?P<圖>{圖}) (?:{失}|drains at|leaks at|leaks water at|loses water at|is draining at|is leaking at) (?P<率>{流}){同時}$"
+  ],
+  [
+   "入出",
+   "^(?P<液>[a-z]+) {進} (?:in|into (?P<圖>{圖})|(?P<圖二>{圖})) {速} (?P<率>{流}) (?:and|while)(?: it| water)?(?: also)? {出} (?:out|out of {圖}) {速} (?P<率二>{流}){同時}$"
+  ],
+  [
+   "入出",
+   "^(?P<圖>{圖}) {收} (?P<率>{流}) (?:while|and)(?: simultaneously| also| at the same time)?(?: it)?(?: is)? {失} (?P<率二>{流}){同時}$"
+  ],
+  [
+   "出入",
+   "^(?P<圖>{圖}) {失} (?P<率>{流}) (?:while|and)(?: simultaneously| also| at the same time)?(?: it)?(?: is)? (?:{收}|receiving|gaining|getting) (?P<率二>{流}){同時}$"
+  ],
+  [
+   "折",
+   "^(?:the )?(?:total |final |whole )?(?:cost|price|bill|total) is (?:then )?(?:discounted|reduced) by (?P<百>{數})(?:%| percent)$"
+  ],
+  [
+   "折",
+   "^an? (?P<百>{數})(?:%| percent) discount is (?:then )?(?:given|applied|offered)(?: (?:on|to) the (?:total |whole )?(?:cost|price|bill|total))?$"
+  ],
+  [
+   "折",
+   "^there is an? (?P<百>{數})(?:%| percent) discount(?: on the (?:total |whole )?(?:cost|price|bill|total))?$"
+  ],
+  [
+   "折",
+   "^the (?:store|shop|seller|company|builder|worker|supplier|contractor) (?:gives|offers|takes)(?: them)? (?:an? )?(?P<百>{數})(?:%| percent) (?:discount|off)(?: (?:on )?the (?:total |whole )?(?:cost|price|bill|total))?$"
+  ]
+ ],
+ "問型": [
+  [
+   "圈",
+   "^how (?:many (?P<時>{時})|long) (?:does|will|would) an? [a-z]+ (?:need|take) to (?:walk|run|jog|go|ride|travel|cycle|move|get) (?:all the way )?around (?P<圖>{圖}) (?P<次>once|one time|1 time|twice|\\d+ times)$"
+  ],
+  [
+   "滿瓶",
+   "^how many (?:full |whole )?(?P<做>[a-z]+) (?:are|will be|get) (?:completely |fully )?filled$"
+  ],
+  [
+   "錢",
+   "^what (?:is|will be|would be) the (?:total |final |overall )?cost (?:to|for|of) (?P<做>[a-z]+(?: [a-z]+){0,5})(?: after the discount)?(?: in dollars)?$"
+  ],
+  [
+   "錢",
+   "^what (?:will|would|does|do) (?P<做>[a-z]+(?: [a-z]+){0,4}) cost(?: in total| altogether| after the discount)?(?: in dollars)?$"
+  ],
+  [
+   "件",
+   "^how many (?P<做>[a-z]+) of [a-z]+ (?:are|will be|would be) {蓋}$"
+  ],
+  [
+   "工",
+   "^how (?:many (?P<時>{時})|long) (?:does|will|would) it take(?: (?:him|her|them|the [a-z]+|[a-z]+))? to (?P<做>mow|paint|clean|water|plow|sweep|mop|seed|pave|rake|polish|weed|tile) (?P<圖>{圖})$"
+  ],
+  [
+   "屬體",
+   "^how many (?P<單>{容})(?: of [a-z]+)? (?:does|can|will|could) (?P<圖>{圖}) (?:hold|contain)(?: when (?:it is )?(?:completely )?full)?$"
+  ],
+  [
+   "現",
+   "^how many (?P<單>{容})(?: of [a-z]+)? (?:are|is) (?:there )?in (?P<圖>{圖})(?: now)?$"
+  ],
+  [
+   "圈",
+   "^how (?:many (?P<時>{時})|long) (?:does|will|would|do) (?:it take(?: (?:him|her|them|the [a-z]+|[a-z]+))? to (?:walk|run|jog|go|ride|travel|cycle|move|get) (?:all the way )?around(?: (?P<圖>{圖}))?|(?:he|she|they|the [a-z]+|[a-z]+) (?:need|take) to (?:walk|run|jog|go|ride|travel|cycle|move|get) (?:all the way )?around(?: (?P<圖二>{圖}))?)(?: (?P<次>once|one time|1 time|twice|\\d+ times))$"
+  ],
+  [
+   "圈",
+   "^how (?:many (?P<時>{時})|long) (?:does|will|would|do) (?:he|she|it|they|the [a-z]+|[a-z]+) (?:need|take) (?:for|to (?:complete|finish|make|run|walk|do)) (?P<圈>\\d+|one|a)(?: complete| full| whole| single)? laps?(?: around (?P<圖>{圖}))?$"
+  ],
+  [
+   "滿",
+   "^how (?:many (?:more )?(?P<時>{時})|long) (?:will|does|would) it take to fill(?: up)?$"
+  ],
+  [
+   "錢",
+   "^how much (?:money )?(?:will|does|must|did) (?:he|she|it|they|the (?P<誰>[a-z]+)|(?P<誰二>[a-z]+)) (?:pay|spend|have to pay|need to pay)(?: in total| altogether| in all| after the discount)?(?: (?:for|on) (?P<做>[a-z]+(?: [a-z]+){0,3}))?(?: in dollars)?$"
+  ],
+  [
+   "屬",
+   "^what is (?:the )(?P<屬>distance around|length around) (?P<圖>{圖})(?:,? in (?P<單>{長}))?$"
+  ],
+  [
+   "屬",
+   "^how many (?P<單>(?:square |cubic )?(?:{長}|{容})) (?:is|are) (?:the |its )(?P<屬>{屬})(?: of (?P<圖>{圖}))?$"
+  ],
+  [
+   "圈",
+   "^how many (?P<時>{時}) (?:does|will|would) (?P<圈>\\d+|one|a)(?: more)??(?: complete| full| whole| single)? laps?(?: around (?P<圖>{圖}))? take$"
+  ],
+  [
+   "圈",
+   "^how long (?:does|will|would) (?P<圈>\\d+|one|a)(?: complete| full| whole| single)? laps?(?: around (?P<圖>{圖}))? take(?: in (?P<時>{時}))?$"
+  ],
+  [
+   "圈",
+   "^how (?:many (?P<時>{時})|long) (?:does|will|would) it take(?: (?:him|her|them|the [a-z]+|[a-z]+))? to (?:walk|run|jog|go|ride|travel|complete|finish|make|cycle|move) (?:(?P<圈>\\d+|one|a)(?: complete| full| whole| single)? laps?(?: around (?P<圖>{圖}))?|(?:all the way )?around (?P<圖二>{圖}) (?P<次>once|one time|1 time|twice|\\d+ times))$"
+  ],
+  [
+   "件",
+   "^how many (?:full |square |whole |such )??(?P<做>[a-z]+) (?:are|will be|would be) {蓋}$"
+  ],
+  [
+   "件",
+   "^how many (?:square |such )?(?P<做>[a-z]+) (?:does|will|would|do) (?:it|they|you) (?:take|need) to (?:cover|tile|pave) (?P<圖問>{圖})(?: completely| exactly)?$"
+  ],
+  [
+   "滿瓶",
+   "^how many (?:full |whole )?(?P<做>[a-z]+) (?:can|will|could) be (?:completely |fully )?filled(?: completely)?$"
+  ],
+  [
+   "件",
+   "^how many (?P<做>[a-z]+) are (?:needed|required|used)(?: (?:to|for) (?:hold|store|holding) (?:all (?:of )?)?the [a-z]+)?$"
+  ],
+  [
+   "滿",
+   "^how (?:many (?:more )?(?P<時>{時})|much longer|long) (?:(?:will|does|would) it (?:take )?(?:be )?)?(?:until|before|till|for) (?P<圖>{圖}) (?:is|to be|becomes) (?:completely )?full$"
+  ],
+  [
+   "滿",
+   "^how (?:many (?:more )?(?P<時>{時})|much longer|long) (?:will|does|would) it take(?: [a-z]+)? to fill(?: up)? (?P<圖>{圖})(?: completely| up)?$"
+  ],
+  [
+   "滿",
+   "^how (?:many (?:more )?(?P<時>{時})|long) (?:will|does|would) (?P<圖>{圖}) take to (?:fill|become full)(?: up| completely)?$"
+  ],
+  [
+   "滿",
+   "^(?:after|in) how many (?P<時>{時}) (?:will|is) (?P<圖>{圖}) (?:be )?(?:completely )?full$"
+  ],
+  [
+   "空",
+   "^how (?:many (?:more )?(?P<時>{時})|much longer|long) (?:(?:will|does|would) it (?:take )?(?:be )?)?(?:until|before|till|for) (?P<圖>{圖}) (?:is|to be|becomes) (?:completely )?empty$"
+  ],
+  [
+   "空",
+   "^how (?:many (?:more )?(?P<時>{時})|much longer|long) (?:will|does|would) it take(?: [a-z]+)? to (?:empty|drain)(?: (?P<圖>{圖}))?(?: completely)?$"
+  ],
+  [
+   "空",
+   "^how (?:many (?:more )?(?P<時>{時})|long) (?:will|does|would) (?P<圖>{圖}) take to (?:empty|drain|become empty)(?: completely)?$"
+  ],
+  [
+   "空",
+   "^(?:after|in) how many (?P<時>{時}) (?:will|is) (?P<圖>{圖}) (?:be )?(?:completely )?empty$"
+  ],
+  [
+   "錢",
+   "^how much (?:money )?(?:does|will|would|did) it cost(?: [a-z]+)? to (?P<做>[a-z]+(?: [a-z]+){0,5})(?: in dollars)?$"
+  ],
+  [
+   "錢",
+   "^how much (?:money )?(?:does|will|would|do) (?P<做>[a-z]+(?: [a-z]+){0,4}) cost(?: in total| altogether| now| after the discount)?(?: in dollars)?$"
+  ],
+  [
+   "錢",
+   "^(?:what|how much) (?:is|will be|would be|was) (?P<做>(?:the )?(?:(?:total|final|discounted|overall|new|whole) )*(?:[a-z]+ )??(?:cost|price|bill)(?: of (?:the )?[a-z]+(?: [a-z]+){0,3})?)(?: after the discount)?(?: in dollars)?$"
+  ],
+  [
+   "錢",
+   "^what does it cost(?: [a-z]+)? to (?P<做>[a-z]+(?: [a-z]+){0,5})(?: in dollars)?$"
+  ],
+  [
+   "屬",
+   "^what is (?:the |its )(?P<屬>{屬})(?: of (?P<圖>{圖}))?(?:,? in (?P<單>(?:square |cubic )?(?:{長}|{容})))?$"
+  ],
+  [
+   "屬",
+   "^what is (?P<圖>{圖})'s (?P<屬>{屬})(?:,? in (?P<單>(?:square |cubic )?(?:{長}|{容})))?$"
+  ],
+  [
+   "屬",
+   "^how long is (?:the )?(?P<屬>each side|each edge|one edge|1 edge|one side|1 side|every side|every edge|longer side|shorter side)(?: of (?P<圖>{圖}))?(?:,? in (?P<單>{長}))?$"
+  ],
+  [
+   "屬面",
+   "^what is the enclosed area(?:,? in (?P<單>square {長}))?$"
+  ],
+  [
+   "屬面",
+   "^what (?:area|size of area) (?:does|do) (?P<圖>{圖}|the sides|the four sides) (?:cover|enclose|occupy|take up)(?:,? in (?P<單>square {長}))?$"
+  ],
+  [
+   "屬周",
+   "^how far is it (?:all the way )?around (?P<圖>{圖})(?:,? in (?P<單>{長}))?$"
+  ],
+  [
+   "屬周",
+   "^how (?:many (?P<單>{長})|far) (?:is|are) (?:it|the distance) around (?P<圖>{圖})$"
+  ],
+  [
+   "塗",
+   "^(?:what|how much) area (?:is|will be) (?P<做>[a-z]+(?: [a-z]+){0,2})(?:,? in (?P<單>square {長}))?$"
+  ],
+  [
+   "塗",
+   "^what is the area (?:of|for) the (?P<做>[a-z]+ (?:part|section|region)|[a-z]+)(?:,? in (?P<單>square {長}))?$"
+  ],
+  [
+   "塗",
+   "^what is the (?P<做>painted|planted|covered|shaded|tiled) area(?:,? in (?P<單>square {長}))?$"
+  ],
+  [
+   "塗",
+   "^how many (?P<單>square {長}) (?:is|are|will be) (?P<做>[a-z]+(?: [a-z]+){0,3})$"
+  ],
+  [
+   "件",
+   "^how many (?:square |such )?(?P<做>[a-z]+) (?:does|will|would) (?P<圖問>{圖}) (?:need|require|take)$"
+  ]
+ ],
+ "圍": "\\b(?:fenc\\w*|border\\w*|edg(?:e|es|ing)|fram(?:e|es|ing)|trim\\w*|boundary|perimeter|around|wall|hedge)\\b",
+ "繞": [
+  "^(?:all the way |once )?(?:around|along) (?:the |its )(?:whole |entire |outer |outside )?(?:perimeter|boundary|edges?|border|outside)(?: of (?P<圖>{圖}))?$",
+  "^(?:all the way |once )?around (?P<圖>{圖})$"
+ ],
+ "虛字": [
+  "the",
+  "a",
+  "an",
+  "is",
+  "are",
+  "be",
+  "will",
+  "of",
+  "to",
+  "for",
+  "with",
+  "by",
+  "in",
+  "it",
+  "its",
+  "and",
+  "used",
+  "use",
+  "cover",
+  "covered",
+  "area",
+  "part",
+  "section",
+  "region",
+  "total",
+  "square",
+  "one",
+  "each",
+  "per",
+  "used",
+  "color",
+  "coloured",
+  "colored"
+ ],
+ "問白名單": [
+  "total",
+  "final",
+  "cost",
+  "price",
+  "bill",
+  "new",
+  "overall",
+  "discounted",
+  "discount",
+  "entire",
+  "whole",
+  "fence",
+  "enclose",
+  "surround",
+  "around",
+  "complete",
+  "completely",
+  "boundary",
+  "perimeter",
+  "area",
+  "border",
+  "edge",
+  "cover",
+  "tile",
+  "fill",
+  "all",
+  "full",
+  "after",
+  "put",
+  "building",
+  "build",
+  "install",
+  "place"
+ ]
+}

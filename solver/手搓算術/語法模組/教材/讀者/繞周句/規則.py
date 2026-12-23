@@ -78,8 +78,28 @@ def 讀(讀者, 句號: int, 句: str):
     教材.註(簿, ID, _名)
     d路['連'] = True
     讀者.未接 = set(getattr(讀者, '未接', set()) or set()) - {路}
-    讀者.教材問標 = list(getattr(讀者, '教材問標', None) or []) + [{'_比例鍵': f'繞周{句號}', '優先': True, '選': lambda q, _讀者=讀者, _路=路, _u=mr['u'], _動=m['動']: _問時長(_讀者, q) or _問路程(_讀者, q, _路, _u, _動, 時)}]
+    讀者.教材問標 = list(getattr(讀者, '教材問標', None) or []) + [{'_比例鍵': f'繞周{句號}', '優先': True, '選': lambda q, _讀者=讀者, _路=路, _u=mr['u'], _動=m['動']: _問幾圈(_讀者, q, 圈, 句號) or _問時長(_讀者, q) or _問路程(_讀者, q, _路, _u, _動, 時)}]
     return None
+
+def _問幾圈(讀者, q, 走圈, 句號):
+    import 世界事實 as W
+    m = re.match(_表['句型']['問幾圈'], q.strip())
+    if not m:
+        return None
+    w = m['n'].lower()
+    n = {'half': Fraction(1, 2)}.get(w) or (Fraction(w) if w[0].isdigit() else Fraction(1))
+    if W.率問(讀者, f"How many {m['u']} does it take?" if m['u'] else 'How long does it take?') is not None:
+        return None
+    if n == 走圈:
+        return ('量', 讀者.簿.問)
+    簿 = 讀者.簿
+    新 = 簿.新量名('幾圈時長')
+    簿.量名[新] = None
+    ID = f'RZ問{句號}'
+    簿.事實.append(('比較', ID, getattr(讀者, 't', 0), 新, 簿.問, 簿.物號('時長'), '倍', n / 走圈))
+    簿.行角色[ID] = f'角色=問幾圈 問句 圈數={n}'
+    簿.問 = 新
+    return ('量', 新)
 
 def _問時長(讀者, q):
     import 世界事實 as W

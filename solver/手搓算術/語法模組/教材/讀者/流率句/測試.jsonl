@@ -27,3 +27,4 @@
 {"題": "A water tank has a capacity of 60 liters. It already contains 20 liters of water. Water flows into it at 5 liters per minute and flows out at 1 liter per minute. How many minutes will it take to fill the tank?", "標": "10", "型": "換說法"}
 {"題": "A tank contains 90 liters of water. Water flows out at 4 liters per minute for 10 minutes. How many liters of water are in the tank now?", "標": "50", "型": "正例"}
 {"題": "A tank contains 90 liters of water. Water flows out at 4 liters per minute for 10 seconds. How many liters of water are in the tank now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "An empty water tank has a capacity of 150 liters. Water flows out of the tank at 4 liters per minute. Water flows into the tank at 12 liters per minute. How many minutes will it take to empty the tank?", "標": "拒", "型": "缺欄必拒"}

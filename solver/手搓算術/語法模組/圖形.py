@@ -429,6 +429,8 @@ def _反記(q, 問句, 形, 點, 值, 已知, 滿, π, 屬性表, 去單):
     問屬 &= 要
     if 問屬 - set(值) != 缺:
         return None
+    if any((re.search('(?i)\\b' + re.escape(w) + '\\b', 問句) for w in [*概念詞.說法('量·圖形邊和'), *(d['詞'] for d in 概念詞._說法行('量·圖形多部件'))])):
+        return None
     if ('π' in 式) != (π is not None):
         return None
     冪本 = {'面積': 2, '表面積': 2, '周長': 1, '體積': 3}[求所]

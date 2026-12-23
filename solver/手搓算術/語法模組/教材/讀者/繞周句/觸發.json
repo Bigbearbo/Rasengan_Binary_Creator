@@ -13,6 +13,7 @@
   "繞周": "^(?P<主>.+?) (?P<動>{移動}) (?:(?P<圈>{圈數}) )?(?:all the way )?around (?P<底>{底})(?: (?P<圈2>{圈數}))? (?P<率>at (?:a (?:constant |steady )?(?:speed|rate|pace) of )?\\d+(?:\\.\\d+)? [a-z]+ (?:per|a|an|each|every) [a-z]+)\\s*[.!]?$",
   "底": "its (?:edge|edges|border|boundary|perimeter|outside|sides)|the (?:edge|edges|border|boundary|perimeter|outside) of (?:the [a-z]+|it)|the [a-z]+'s (?:edge|edges|border|boundary|perimeter)|the [a-z]+|it",
   "問時長": "(?i)^how (?:many (?P<u>[a-z]+)|long(?: in (?P<u2>[a-z]+))?) (?:does|did|will|would) (?P<事>the (?:{事件名})|it|this|that) take(?: (?:him|her|them|[A-Z][a-z]+))?\\s*\\??$",
+  "問幾圈": "(?i)^how (?:many (?P<u>[a-z]+)|long) (?:does|do|did|will|would) (?P<n>\\d+(?:\\.\\d+)?|\\d+/\\d+|half|one|an?|each|every)(?: of)?(?: an?)?(?: (?:complete|full|whole|single))? (?:laps?|rounds?|loops?|circuits?)(?: (?:around|of) [a-z' ]+)? take(?: (?:him|her|them|[A-Z][a-z]+))?\\s*\\??$",
   "問路程": "^how (?:many|much) (?P<u>[a-z]+) (?:does|did|will|would) (?:[A-Z][a-z]+|he|she|they|the [a-z]+) (?P<v>[a-z]+)(?: in total| altogether| in all)?\\s*\\??$"
  },
  "移動": [

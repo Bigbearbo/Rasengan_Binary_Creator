@@ -41,6 +41,8 @@ def 加顯示(題, 原):
     u, 源 = 答案單位.答單位(題, 原)
     if 源 == '問句':
         u = _問物(題, u)
+    if not u and 原.get('量單位'):
+        u, 源 = (原['量單位'], '圖量')
     r.update(單位=u, 單位來源=源)
     短 = (u or '').replace('square centimeters', 'cm²').replace('square meters', 'm²')
     if 短.startswith(('liters of ', 'litres of ')) and ' per ' not in 短:

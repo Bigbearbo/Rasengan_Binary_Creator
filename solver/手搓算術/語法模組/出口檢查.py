@@ -388,7 +388,7 @@ def _問的東西沒給數(句們) -> str:
     import 每句出事實
     幹 = lambda w: 每句出事實._幹(w.lower())
     m = re.search('\\b(?:of|does|did|do|will|is|was|can|has) the ([a-z]+)(?= (?:travel|go|drive|cover|have|need|hold|cost|weigh|run|move)\\b|\\?| in [a-z ]+\\?)', 句們[-1])
-    if not m:
+    if not m or re.search(f'\\b(?:is|was) the {m[1]} (?:cost|run|move|cover|drive|need)\\b', 句們[-1]):
         return ''
     方單 = '(?i)\\bsquare (?=(?:centi|milli|kilo)?met|inch|feet|foot|yard|mile|unit|(?:c|m|k)?m\\b)'
     x, 身 = (幹(m[1]), [re.sub(方單, '', s) for s in 句們[:-1]])
