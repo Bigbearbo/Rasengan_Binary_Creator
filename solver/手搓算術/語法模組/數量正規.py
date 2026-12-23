@@ -53,6 +53,7 @@ def _帶分值(m):
     if a:
         return None
     return str(int(m['整'])) + '.' + ''.join(digits)
+_半元 = re.compile('\\b(?:half a dollar|a half[- ]dollar|half[- ]a[- ]dollar)\\b(?! coins?\\b)', re.I)
 
 def 正規(q):
     _量 = _數量式(K.版())
@@ -94,6 +95,8 @@ def 正規(q):
         來源.append((m.start(), m.end(), m[0], 新))
     for m in _量.finditer(q):
         記錄(m)
+    for m in _半元.finditer(q):
+        來源.append((m.start(), m.end(), m[0], '50 cents'))
     out, i = ([], 0)
     來源.sort()
     for a, b, old, new in 來源:

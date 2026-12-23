@@ -321,7 +321,7 @@
   "殘段合計": "^(?P<last>[A-Z][a-z]+)\\s+(?:have|had|own|owned|hold|held)\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+(?P<item>[A-Za-z]+)\\s+(?:in total|altogether|combined|together)\\.?$",
   "純人名句": "^(?P<names>[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*)\\.?$",
   "並列平均": "^(?P<names>[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+)\\s+(?:have|had|own|owned|hold|held)\\s+an\\s+average\\s+of\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+(?P<item>[A-Za-z]+)(?:\\s+each)?\\.?$",
-  "平均問": "(?i)^(?:what\\s+(?:is|will\\s+be|would\\s+be)|find|calculate|determine)\\s+(?:their|the)\\s+(?P<new>new\\s+)?average(?:\\s+(?:amount|number))?(?:\\s+of\\s+(?:money|[a-z]+))?(?:\\s+of\\s+(?P<of>the\\s+(?:three|four|five|two|\\w+)(?:\\s+of\\s+them)?|all\\s+(?:three|four|five|\\d+|of\\s+them)|[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+))?(?:\\s+in\\s+(?P<u>[a-z]+))?(?:\\s+now)?\\s*[?.]?$"
+  "平均問": "(?i)^(?:what\\s+(?:is|will\\s+be|would\\s+be)|find|calculate|determine)\\s+(?:their|the)\\s+(?P<new>new\\s+)?average(?:\\s+(?:amount|number))?(?:\\s+of\\s+(?:money|[a-z]+))?(?:\\s+(?:of|for)\\s+(?P<of>the\\s+(?:three|four|five|two|\\w+)(?:\\s+of\\s+them)?|all\\s+(?:of\\s+them|\\w+)|[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+))?(?:\\s+in\\s+(?P<u>[a-z]+))?(?:\\s+now)?\\s*[?.]?$"
  },
  "數詞": {
   "two": 2,

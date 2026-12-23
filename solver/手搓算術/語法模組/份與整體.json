@@ -1,0 +1,739 @@
+{
+ "說明": "「一份與整體」概念的詞（份與整體.py 讀）。加說法＝加詞；程式裡不寫死英文詞。{分} 由程式代入（每句出事實._分片）。",
+ "看到": [
+  "see",
+  "count"
+ ],
+ "處理": [
+  "paint",
+  "wash",
+  "clean",
+  "color",
+  "dye",
+  "break",
+  "fix",
+  "repair",
+  "decorate",
+  "wrap"
+ ],
+ "吃喝": [
+  "eat",
+  "drink",
+  "pour",
+  "spill"
+ ],
+ "單個": "a|an|one|each|every|per",
+ "向誰拿": [
+  "get",
+  "receive",
+  "take",
+  "borrow"
+ ],
+ "被動不明": [
+  "donate"
+ ],
+ "平均詞": [
+  "mean",
+  "average",
+  "each",
+  "per"
+ ],
+ "也": "also|too|as well|another|additional",
+ "縮寫": [
+  [
+   "\\b(do|does|did|is|are|was|were|has|have|had)n't\\b",
+   "\\1 not"
+  ],
+  [
+   "\\bcan(?:'t|not)\\b",
+   "can not"
+  ],
+  [
+   "\\bof (?:which|whom)\\b",
+   "of them"
+  ],
+  [
+   "\\bone of (?=them|the)\\b",
+   "1 of "
+  ],
+  [
+   "\\ba (?=(?:third|fourth|quarter|fifth|sixth|eighth|tenth|half) of\\b)",
+   "1 "
+  ],
+  [
+   "\\bhalf (?=the |them\\b|his |her |their )",
+   "half of "
+  ],
+  [
+   "\\ball (?=the |them\\b|his |her |their |these |those )(?!the (?:rest|remaining|other|others)\\b)",
+   "all of "
+  ]
+ ],
+ "句首可去": "then|next|finally|later|lastly|also|first|afterwards?|after that|so|as a result|in the end|here|so far|among them|of these|of those|of them|the next day|now|currently|today",
+ "句中可去": "also|then|both|only|just|exactly|already|still|currently|each of them",
+ "現在": "now|currently|in the end|left|remaining|still|left over",
+ "合計尾": "in total|altogether|in all|total|combined|all together|as a whole",
+ "合計頭": "in total|altogether|in all|together",
+ "剩尾": "left over|left|remaining",
+ "量": {
+  "除": "(?:all|everyone|everybody)(?: of)?(?: (?P<除名>them|(?:the |his |her |their )?[a-z -]+?))? (?:but|except|except for|with the exception of) (?P<除數>\\d+(?:\\.\\d+)?)(?: of (?:them|the [a-z]+))?",
+  "剩": "(?:all )?(?:of )?(?:the|his|her|their) (?:rest|remainder|others)\\b|(?:all )?(?:of )?(?:the|his|her|their) (?:other|remaining|leftover)(?: (?P<剩數>\\d+(?:\\.\\d+)?))?(?: ones\\b)?|what (?:is|was) left|all that (?:is|was) left|everything else",
+  "分": "(?P<分>{分})",
+  "又": "(?P<又數>\\d+(?:\\.\\d+)?|some|several|a few) (?:more|additional|extra)\\b|another (?P<又數2>\\d+(?:\\.\\d+)?)|(?P<又數3>more)\\b",
+  "些": "(?:some|several|a few|a number of|a certain number of|an unknown number of|a group of|many|certain)\\b",
+  "全": "all(?= of (?:them|the|his|her|their))",
+  "數": "(?P<數>\\d+(?:\\.\\d+)?)(?![\\d/%.])"
+ },
+ "剩基": "the rest|the remainder|the others|what (?:is|was) left|(?:the|his|her|their) (?:remaining|leftover|other)(?: ones| [a-z -]+?)?|(?:the|his|her|their) rest of the [a-z]+",
+ "指回": [
+  "them",
+  "these",
+  "those",
+  "it",
+  "all of them"
+ ],
+ "限定": [
+  "the",
+  "his",
+  "her",
+  "their",
+  "its",
+  "these",
+  "those",
+  "this",
+  "that",
+  "my",
+  "our",
+  "a",
+  "an",
+  "all"
+ ],
+ "名停": [
+  "is",
+  "are",
+  "was",
+  "were",
+  "be",
+  "been",
+  "do",
+  "does",
+  "did",
+  "has",
+  "have",
+  "had",
+  "will",
+  "would",
+  "can",
+  "could",
+  "not",
+  "and",
+  "or",
+  "but",
+  "in",
+  "on",
+  "at",
+  "to",
+  "for",
+  "from",
+  "with",
+  "by",
+  "of",
+  "into",
+  "than",
+  "as",
+  "who",
+  "that",
+  "which",
+  "there",
+  "each",
+  "more",
+  "less",
+  "fewer",
+  "how",
+  "many",
+  "much",
+  "while",
+  "if",
+  "when",
+  "he",
+  "she",
+  "they",
+  "it",
+  "left",
+  "away",
+  "per",
+  "every",
+  "times",
+  "twice",
+  "number",
+  "inside",
+  "near",
+  "some",
+  "rest"
+ ],
+ "不變複數": [
+  "people",
+  "children",
+  "men",
+  "women",
+  "sheep",
+  "fish",
+  "deer",
+  "money",
+  "cash",
+  "geese",
+  "mice",
+  "oxen",
+  "candy",
+  "fruit",
+  "water",
+  "juice",
+  "milk",
+  "rice",
+  "flour",
+  "sugar",
+  "cattle",
+  "change",
+  "ones"
+ ],
+ "不可數": [
+  "money",
+  "cash",
+  "water",
+  "juice",
+  "milk",
+  "rice",
+  "flour",
+  "sugar",
+  "dollar",
+  "cent",
+  "time"
+ ],
+ "錢": [
+  "money",
+  "cash",
+  "dollar",
+  "change"
+ ],
+ "通稱": [
+  "animal",
+  "vehicle",
+  "insect",
+  "bug",
+  "creature",
+  "head",
+  "item",
+  "thing",
+  "person",
+  "toy",
+  "object",
+  "pet",
+  "bird",
+  "plant",
+  "piece",
+  "one",
+  "member",
+  "fruit",
+  "flower",
+  "bike",
+  "total"
+ ],
+ "部件": [
+  "leg",
+  "wheel",
+  "tire"
+ ],
+ "單個部件": [
+  "head"
+ ],
+ "be": "(?:are|were|is|was|will be|have been|has been)",
+ "持": [
+  "have",
+  "own",
+  "contain",
+  "hold",
+  "include",
+  "possess",
+  "carry"
+ ],
+ "養": [
+  "raise",
+  "keep",
+  "house",
+  "display"
+ ],
+ "留": [
+  "keep",
+  "save",
+  "retain"
+ ],
+ "活動": [
+  "read",
+  "run",
+  "walk",
+  "drive",
+  "jog",
+  "swim",
+  "write",
+  "type",
+  "score",
+  "solve",
+  "cycle",
+  "hike",
+  "ride",
+  "travel",
+  "watch",
+  "study",
+  "practice"
+ ],
+ "取用": [
+  "take",
+  "read",
+  "use",
+  "drive",
+  "travel",
+  "walk",
+  "complete",
+  "finish",
+  "paint",
+  "wash",
+  "clean",
+  "solve",
+  "borrow"
+ ],
+ "失補": [
+  "pour",
+  "drain",
+  "spill",
+  "put",
+  "place",
+  "store",
+  "pack",
+  "share",
+  "plant",
+  "set",
+  "hand",
+  "pay",
+  "pass",
+  "deliver",
+  "mail"
+ ],
+ "得補": [
+  "pack",
+  "prepare",
+  "print",
+  "order",
+  "stock",
+  "see",
+  "count",
+  "save",
+  "gather",
+  "draw",
+  "grow",
+  "hire",
+  "invite",
+  "build"
+ ],
+ "動詞附": [
+  "away",
+  "out",
+  "up",
+  "off",
+  "down",
+  "back",
+  "home"
+ ],
+ "同動": [
+  [
+   "give",
+   "hand",
+   "send",
+   "donate",
+   "pass"
+  ],
+  [
+   "spend",
+   "pay",
+   "use"
+  ],
+  [
+   "put",
+   "place",
+   "store"
+  ],
+  [
+   "run",
+   "jog"
+  ],
+  [
+   "collect",
+   "gather",
+   "pick"
+  ]
+ ],
+ "收到": [
+  "get",
+  "receive"
+ ],
+ "虛": [
+  "the",
+  "a",
+  "an",
+  "of",
+  "is",
+  "are",
+  "was",
+  "were",
+  "be",
+  "been",
+  "to",
+  "for",
+  "in",
+  "on",
+  "at",
+  "by",
+  "his",
+  "her",
+  "their",
+  "its",
+  "from",
+  "with",
+  "into",
+  "it",
+  "them",
+  "do",
+  "does",
+  "did",
+  "will",
+  "and",
+  "my",
+  "our",
+  "all",
+  "ones",
+  "that",
+  "who",
+  "which",
+  "themselves",
+  "himself",
+  "herself",
+  "own",
+  "him",
+  "being",
+  "have",
+  "has",
+  "had",
+  "there"
+ ],
+ "否": [
+  "not",
+  "no",
+  "neither",
+  "never"
+ ],
+ "時": "(?:on |last |this |next )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?: (?:morning|afternoon|evening|night))?|(?:in|during) the (?:morning|afternoon|evening|first week|second week|first hour|second hour)|at night|yesterday|today|tomorrow|last week|this week|on the (?:first|second|third|fourth|next|same|last) (?:day|night)|during (?:the )?(?:first|second|third) (?:day|week|hour)",
+ "地": "(?:in|on|at|inside|near|from|of) (?:the|a|an|his|her|their|one|this) (?:[a-z-]+ ){0,2}[a-z-]+",
+ "每": "(?:each|every|a|an|one|the price of each|the cost of each)",
+ "單價動": "(?:has|have|had|costs?|is|are|was|were|holds?|sells? for|sold for|is worth|are worth|was worth|were worth|weighs?)",
+ "每個尾": "(?:each|apiece|a piece)",
+ "總動": "(?:have|has|had|costs?|are worth|were worth|is worth|weigh|weighed|made|sold for|were sold for|brought in|paid|earned|collected)",
+ "倍字": {
+  "twice": "2",
+  "double": "2",
+  "triple": "3",
+  "thrice": "3",
+  "half": "1/2"
+ },
+ "賺付": [
+  "make",
+  "earn",
+  "get",
+  "receive",
+  "collect",
+  "cost",
+  "worth",
+  "pay",
+  "spend",
+  "take",
+  "raise",
+  "sell",
+  "charge",
+  "bring",
+  "in"
+ ],
+ "互斥組": {
+  "色": [
+   "red",
+   "blue",
+   "green",
+   "yellow",
+   "black",
+   "white",
+   "brown",
+   "pink",
+   "purple",
+   "orange",
+   "gray",
+   "grey",
+   "gold",
+   "silver",
+   "golden"
+  ],
+  "性別": [
+   "boy",
+   "girl",
+   "man",
+   "woman",
+   "male",
+   "female",
+   "lady",
+   "gentleman"
+  ],
+  "長幼": [
+   "adult",
+   "child",
+   "senior",
+   "kid",
+   "teenager",
+   "teen",
+   "baby",
+   "student",
+   "regular",
+   "youth"
+  ],
+  "大小": [
+   "large",
+   "small",
+   "medium",
+   "big",
+   "tiny",
+   "little",
+   "huge",
+   "jumbo"
+  ],
+  "長短": [
+   "long",
+   "short",
+   "tall"
+  ],
+  "新舊": [
+   "new",
+   "old",
+   "used"
+  ],
+  "冷熱": [
+   "hot",
+   "cold",
+   "warm"
+  ],
+  "味": [
+   "chocolate",
+   "vanilla",
+   "strawberry",
+   "lemon",
+   "mint",
+   "cherry",
+   "caramel",
+   "plain",
+   "grape",
+   "blueberry",
+   "peanut",
+   "oatmeal",
+   "sugar",
+   "raisin",
+   "coconut",
+   "cinnamon",
+   "banana",
+   "apple",
+   "mango",
+   "peach"
+  ],
+  "書類": [
+   "fiction",
+   "nonfiction",
+   "non-fiction",
+   "history",
+   "science",
+   "mystery",
+   "poetry",
+   "math",
+   "comic",
+   "art",
+   "biography",
+   "romance",
+   "cookbook",
+   "novel",
+   "textbook",
+   "magazine",
+   "dictionary",
+   "fantasy"
+  ],
+  "材": [
+   "wooden",
+   "metal",
+   "plastic",
+   "glass",
+   "paper",
+   "cotton",
+   "wool",
+   "silk",
+   "leather",
+   "steel",
+   "wood"
+  ],
+  "形": [
+   "round",
+   "square",
+   "triangular",
+   "oval",
+   "circular",
+   "rectangular"
+  ],
+  "及格": [
+   "pass",
+   "fail"
+  ],
+  "開關": [
+   "open",
+   "close",
+   "empty",
+   "full"
+  ],
+  "生熟": [
+   "ripe",
+   "unripe",
+   "rotten"
+  ],
+  "慣手": [
+   "left-handed",
+   "right-handed"
+  ],
+  "婚": [
+   "married",
+   "single",
+   "engaged"
+  ],
+  "年級": [
+   "freshman",
+   "sophomore",
+   "junior",
+   "senior"
+  ],
+  "國": [
+   "japanese",
+   "french",
+   "canadian",
+   "german",
+   "italian",
+   "korean",
+   "american",
+   "mexican",
+   "chinese",
+   "spanish",
+   "british"
+  ],
+  "身分": [
+   "teacher",
+   "student",
+   "parent",
+   "child",
+   "coach",
+   "player"
+  ],
+  "好壞": [
+   "broken",
+   "working",
+   "good",
+   "bad",
+   "damaged",
+   "fine",
+   "defective",
+   "spoiled",
+   "fresh",
+   "cracked"
+  ],
+  "票": [
+   "adult",
+   "child",
+   "senior",
+   "student",
+   "regular",
+   "vip",
+   "kid"
+  ],
+  "男孩": [
+   "man",
+   "boy",
+   "girl"
+  ],
+  "女孩": [
+   "woman",
+   "boy",
+   "girl"
+  ],
+  "男小": [
+   "man",
+   "child"
+  ],
+  "女小": [
+   "woman",
+   "child"
+  ],
+  "大男": [
+   "adult",
+   "boy"
+  ],
+  "大女": [
+   "adult",
+   "girl"
+  ]
+ },
+ "起頭": "at first|at the start|at the beginning|in the beginning|to start with|to begin with|originally|initially",
+ "人稱": [
+  "student",
+  "child",
+  "kid",
+  "person",
+  "people",
+  "member",
+  "player",
+  "passenger",
+  "guest",
+  "visitor",
+  "worker",
+  "employee",
+  "runner",
+  "singer",
+  "camper",
+  "customer",
+  "pupil",
+  "swimmer"
+ ],
+ "單選動": [
+  "go",
+  "come",
+  "walk",
+  "choose",
+  "order",
+  "vote",
+  "stay",
+  "live",
+  "sit",
+  "travel",
+  "arrive",
+  "pick"
+ ],
+ "染": [
+  "paint",
+  "color",
+  "dye"
+ ],
+ "離開": [
+  "leave",
+  "fly",
+  "escape",
+  "run",
+  "swim",
+  "hop",
+  "get"
+ ]
+}

@@ -14,6 +14,7 @@ _占比問, _切成, _幾分之幾句 = (re.compile(_表['占比問']), re.compi
 _變化率問, _變化句 = (re.compile(_表['變化率問']), [re.compile(s) for s in _表['變化句']])
 _圍 = re.compile(_表['圍'], re.I)
 _限定, _不算限定 = (re.compile(_表['限定']), re.compile(_表['不算限定']))
+_折價句 = [re.compile(x) for x in _表['折價句']]
 _深 = [0]
 
 def _單數(w: str) -> str:
@@ -83,6 +84,8 @@ def _子問們(單: str, 餘: list[str], 問: str, 價句: str) -> list[tuple[st
     問人 = [w for w in re.findall('\\b[A-Z][a-z]+', 問)[1:]]
     for s in 餘:
         m = re.match(f'((?:An?|The) [a-z]+|[A-Z][a-z]+|He|She|They) ([a-z]+) \\d[\\d.]* {re.escape(_複(單))}\\b|((?:An?|The) [a-z]+|[A-Z][a-z]+|He|She|They) ([a-z]+) 1 {re.escape(單)}\\b', s)
+        if m and (物 := re.search(f'\\b{re.escape(_複(單))} of ([a-z]+) ([a-z]+)\\b', s)) and (價 := re.match('(?:The )?([A-Za-z]+) ([a-z]+) (?:costs?|sells?|is|are)\\b', 價句)) and (物[2].rstrip('s') == 價[2].rstrip('s')) and (物[1] != 價[1].lower()):
+            return []
         if m and (not (只買 and (not 買.search(s)))):
             主, 動 = (m[1] or m[3], m[2] or m[4])
             主 = re.sub('^An? ', 'the ', 主)
@@ -108,12 +111,29 @@ def _往回問(單: str, 餘: list[str], 問: str, 率句: str):
         return None
     return 得[0]
 
+def _有東西沒價(句們: list[str], 單: str) -> bool:
+    import 句法解壓
+    import 標準說法
+    from 每句出事實 import _幹
+    單幹 = _幹(單.split()[-1].lower())
+    if 單幹 in {_幹(w) for w in re.findall('[a-z]+', 句們[-1].lower())}:
+        return False
+    買 = re.compile('(?i)\\b(?:' + '|'.join(map(re.escape, 標準說法._清.get('動詞') or ['bought'])) + ')\\b')
+    買句 = [s for s in 句們[:-1] if 買.search(s)]
+    物們 = {_幹(x) for x in 句法解壓._數物們(買句)}
+    if 單幹 not in 物們:
+        return False
+    有價 = {_幹(w) for s in 句們[:-1] if re.search('\\$|\\bdollars?\\b|\\bcents?\\b', s) for w in re.findall('[a-z]+', s.lower())}
+    return bool(物們 - {單幹} - 有價)
+
 def _線們(句們: list[str]):
     問 = 句們[-1]
     if _計費問.search(問) and (not _計費問不含.search(問)):
         for i, s in enumerate(句們[:-1]):
             for 式 in _計費句:
                 if (m := 式.match(s)):
+                    if _有東西沒價(句們, m['單']):
+                        break
                     yield ('計費', F(m['錢甲'] or m['錢乙']), m['單'], i)
                     break
     elif (m0 := _幾單位問.match(問)):
@@ -216,11 +236,39 @@ def _變化率(句們: list[str], m) -> dict | None:
     出['單位'] = '%'
     return 出
 
+def 折價(題: str, 解):
+    if not re.search('\\b(?:discount|coupon|voucher)\\b', 題, re.I) or _深[0]:
+        return None
+    import 題文正規
+    句們 = [s.strip() for s in 題文正規.切句(題.strip())]
+    中 = [(i, m) for i, s in enumerate(句們[:-1]) for 式 in _折價句 if (m := 式.match(s))]
+    if len(中) != 1 or not re.search('\\bdiscount|coupon|voucher\\b', 句們[中[0][0]], re.I):
+        return None
+    if not _計費問.match(句們[-1]) or _計費問不含.search(句們[-1]) or re.search('\\b(?:earn|make|charge)\\b', 句們[-1]):
+        return None
+    i, m = 中[0]
+    餘 = 句們[:i] + 句們[i + 1:]
+    if re.search('\\b(?:discounts?|coupons?|vouchers?)\\b|%|\\bpercent\\b', ' '.join(餘), re.I):
+        return None
+    _深[0] += 1
+    try:
+        子r = 解(' '.join(餘)) or {}
+    finally:
+        _深[0] -= 1
+    折 = F(m['折'] or m['折乙'])
+    if 子r.get('判') != '答' or not re.fullmatch('-?\\d+(?:[./]\\d+)?', str(子r.get('答'))) or F(str(子r['答'])) < 折:
+        return dict(子r, 判='拒', 答=None, 類='漏讀', 因=f'【漏讀】折價 {_寫(折)} 元接不上：不看折價時要付多少，答不出', 來源='共用線·折價')
+    return _成(子r, F(str(子r['答'])) - 折, '折價', f"{子r['答']} － {_寫(折)}")
+
 def 接(題: str, 原因: str=''):
     if _深[0] >= 3 or 原因.startswith('【規則守門】'):
         return None
     import 題文正規
-    句們 = [s.strip() for s in 題文正規.切句(re.sub('(?<=\\d),(?=\\d{3}\\b)', '', 題.strip()))]
+    import 共用線_分份
+    題 = re.sub('(?<=\\d),(?=\\d{3}\\b)', '', 題.strip())
+    if (份 := 共用線_分份.接(題)):
+        return 份
+    句們 = [s.strip() for s in 題文正規.切句(題)]
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return None
     if (m0 := _變化率問.match(句們[-1])):

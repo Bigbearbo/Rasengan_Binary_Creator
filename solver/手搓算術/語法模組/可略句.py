@@ -140,6 +140,9 @@ def 判斷(題: str) -> list[dict]:
         if not 目['物']:
             判('不可略', '問句沒鎖定單一所求物')
             continue
+        if re.search('(?i)\\b\\d+(?:\\.\\d+)? of (?:them|these|those)\\b', s):
+            判('不可略', 'of them 指前面的東西')
+            continue
         if _未實現.search(s) and (not _轉折.search(s)):
             if _意圖即所問(s, 問):
                 判('不可略', '意圖就是問句要算的情境（問句 will／would…，同一物）')

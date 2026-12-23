@@ -1,0 +1,302 @@
+{
+ "說明": "#506 共用線的兩條：① 分份＝一整份（件數／時間／工作量／路程／錢）分給幾個人，拿幾分之幾、幾個、剩下的；② 餘數＝每份裝幾個，問裝不滿的。加說法＝在這裡加一個詞。取走動詞用 移轉_得失 表、單位用 單位換算，不在這裡重寫。",
+ "指回": [
+  "it",
+  "them",
+  "these",
+  "those"
+ ],
+ "基": {
+  "時間": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "長度": [
+   "distance",
+   "way",
+   "trip",
+   "journey",
+   "route",
+   "road",
+   "path",
+   "race"
+  ],
+  "貨幣": [
+   "money",
+   "cash",
+   "amount",
+   "bill",
+   "cost",
+   "price",
+   "prize",
+   "profit"
+  ],
+  "件數": [],
+  "其他": []
+ },
+ "工作": [
+  "work",
+  "job",
+  "task",
+  "chore",
+  "project",
+  "trip",
+  "journey",
+  "drive",
+  "shift"
+ ],
+ "通稱": [
+  "total"
+ ],
+ "切成的": {
+  "book": [
+   "page"
+  ],
+  "novel": [
+   "page"
+  ],
+  "report": [
+   "page"
+  ],
+  "pizza": [
+   "slice",
+   "piece"
+  ],
+  "cake": [
+   "slice",
+   "piece"
+  ],
+  "pie": [
+   "slice",
+   "piece"
+  ],
+  "bread": [
+   "slice",
+   "piece"
+  ],
+  "loaf": [
+   "slice"
+  ]
+ },
+ "基形容": [
+  "total",
+  "whole",
+  "entire",
+  "original"
+ ],
+ "剩形容": [
+  "remaining",
+  "leftover"
+ ],
+ "剩詞": "(?:the (?:rest|remainder|leftovers)|(?:whatever|what) (?:is|was|are|were) (?:left|remaining)|(?:whatever|what) (?:remains|remained))",
+ "順序詞": "(?:Then|then|Next|next|Later|later|Afterwards?|afterwards?|After that|after that|Finally|finally|Lastly|lastly|First|first|also)",
+ "換基順序詞": [
+  "then",
+  "next",
+  "later",
+  "afterward",
+  "afterwards",
+  "after that"
+ ],
+ "切": ",? (?:and|while|but|whereas|with) |; |, ",
+ "助動": [
+  "will",
+  "has",
+  "have",
+  "had",
+  "is",
+  "are",
+  "was",
+  "were"
+ ],
+ "分走動詞": [
+  "get",
+  "receive",
+  "take",
+  "keep",
+  "have",
+  "own",
+  "collect",
+  "claim",
+  "eat",
+  "drink",
+  "use",
+  "consume",
+  "finish",
+  "do",
+  "complete",
+  "handle",
+  "clean",
+  "work",
+  "contribute",
+  "cover",
+  "pay",
+  "spend",
+  "lead",
+  "hike",
+  "drive",
+  "walk",
+  "run",
+  "ride",
+  "cycle",
+  "travel",
+  "paint",
+  "wash",
+  "read",
+  "carry",
+  "deliver",
+  "pick",
+  "pack",
+  "plant",
+  "write",
+  "type",
+  "cook",
+  "bake",
+  "fold",
+  "grade",
+  "sort",
+  "peel",
+  "water",
+  "mow",
+  "build",
+  "dig",
+  "solve",
+  "answer",
+  "buy",
+  "grab"
+ ],
+ "動後虛詞": [
+  "for",
+  "up",
+  "out",
+  "off",
+  "on"
+ ],
+ "給動詞": [
+  "give",
+  "hand",
+  "pass",
+  "send",
+  "sell",
+  "donate",
+  "lend",
+  "leave"
+ ],
+ "當": "^(?:is|was|are|were|being) (?:responsible for|in charge of)$|^(?:takes|took|taking) care of$",
+ "同類動詞": {
+  "件數": [
+   "get",
+   "receive",
+   "take",
+   "have",
+   "keep",
+   "own",
+   "collect",
+   "claim",
+   "grab"
+  ],
+  "其他": [
+   "get",
+   "receive",
+   "take",
+   "have",
+   "keep",
+   "own",
+   "collect",
+   "claim",
+   "grab"
+  ],
+  "貨幣": [
+   "get",
+   "receive",
+   "take",
+   "have",
+   "keep",
+   "own",
+   "collect",
+   "claim",
+   "grab"
+  ],
+  "長度": [
+   "travel",
+   "drive",
+   "walk",
+   "run",
+   "ride",
+   "cycle",
+   "cover"
+  ]
+ },
+ "付錢": [
+  "pay",
+  "cover",
+  "contribute"
+ ],
+ "花時間": [
+  "spend",
+  "work",
+  "take",
+  "do",
+  "contribute"
+ ],
+ "不清": "\\b(?:some|few|several|most|many|any|none|nobody|not|never|neither|nor|about|around|almost|nearly|approximately|roughly|least|if|would|might|may|or|except|instead|another|else|again|extra|additional|both|same|together with)\\b|n't\\b",
+ "不直取": "\\b(?:each|every|per|apiece|daily|weekly|hourly|a (?:day|week|month|year|person|time)|more|less|fewer|than|times|twice|half|double|triple|dozen|pairs?|old|ago|later|equally|between|from)\\b|/|%",
+ "問": "^(?:How (?:many|much) (?P<物>[a-z][a-z ]*?)|(?:For how|How) (?P<長>long|far)(?:,? in (?P<位>[a-z]+),?)?) (?P<助>does|did|do|will) (?P<誰>[A-Z][a-z]+|the [a-z]+|(?:his|her|their|my) [a-z]+) (?P<動>[a-z][a-z ]*?)(?:,? in (?P<位2>[a-z]+))?\\?$",
+ "問剩": "^How (?:many|much) (?P<物>[a-z][a-z ]*?) (?:(?:is|are|was|were|will be) (?:still )?(?:left|remaining)(?: over)?|remains?|remained)\\?$",
+ "問尾虛詞": [
+  "for",
+  "the",
+  "of",
+  "on",
+  "a",
+  "to",
+  "in",
+  "from"
+ ],
+ "靜句": "^[A-Z][A-Za-z ']*? (?:is|are|was|were|has|have|had) (?P<數>\\d+) (?P<物>(?:[a-z]+ )?[a-z]+)(?: [a-z ]+)?\\.$",
+ "靜句不含": "\\b(?:each|every|per|more|less|fewer|than|times|twice)\\b",
+ "持有句": "^(?P<人>There|[A-Z][a-z]+|The [a-z]+|(?:His|Her|Their) [a-z]+)(?: and [A-Z][a-z]+)? (?:is|are|was|were|has|have|had|owns?|holds?|contains?|share|split|divide) \\D*\\d",
+ "餘數問": [
+  "^How many (?P<物>(?:[a-z]+ )?[a-z]+) (?:are|were|will be|would be) (?:left ?over|left-over|leftover|extra|unpacked)\\?$",
+  "^How many (?P<物>(?:[a-z]+ )?[a-z]+) (?:does|do|did|will) (?P<誰>he|she|they|[A-Z][a-z]+|the [a-z]+) have (?:left ?over|left-over|leftover|as leftovers)\\?$",
+  "^How many (?:extra|leftover|left-over|remaining|unpacked) (?P<物>(?:[a-z]+ )?[a-z]+) (?:are there|will there be|were there|are left|(?:does|do|did|will) (?P<誰>he|she|they|[A-Z][a-z]+|the [a-z]+) have)\\?$",
+  "^How many (?P<物>(?:[a-z]+ )?[a-z]+) (?:do not|don't|does not|did not|didn't|will not|won't|cannot|can't) fit (?:in|into) (?:a|any) (?:full|complete) (?P<器>[a-z]+)\\?$",
+  "^How many (?P<物>(?:[a-z]+ )?[a-z]+) (?:are|were|will be) not (?:in|on|part of) (?:a|any) (?:full|complete) (?P<器>[a-z]+)\\?$",
+  "^What (?:is|was|will be) the remainder\\?$"
+ ],
+ "每份句": [
+  "^(?:Then )?(?P<人>[A-Z][a-z]+|The [a-z]+) (?:then )?(?:puts?|packs?|packed|places?|placed|arranges?|arranged) (?P<n>\\d+) (?P<物>(?:[a-z]+ )?[a-z]+|of them) (?:in|into|on|onto|to) (?:each|every|a) (?P<器>[a-z]+)\\.$",
+  "^(?:Then )?(?P<人>[A-Z][a-z]+|The [a-z]+) (?:then )?(?:puts?|packs?|packed|places?|placed|arranges?|arranged|sorts?|sorted|groups?|grouped|divides?|divided|separates?|separated) (?P<物>them|(?:the|his|her|their) [a-z]+) (?:in|into) (?P<器>[a-z]+) of (?P<n>\\d+)(?: each)?\\.$",
+  "^(?P<人>[A-Z][a-z]+|The [a-z]+) (?:uses?|used|needs?|needed) (?P<n>\\d+) (?P<物>(?:[a-z]+ )?[a-z]+) (?:for|in|per) (?:each|every|one) (?P<器>[a-z]+)\\.$",
+  "^(?P<人>They|The [a-z]+) (?:then )?(?:form|formed|make|made|get into|got into) (?P<器>teams|groups|rows|squads|lines) of (?P<n>\\d+)\\.$",
+  "^(?P<n>\\d+)(?: (?P<物>[a-z]+))? (?:are |were |go |fit )?(?:put |packed |placed )?(?:in|into|to) (?:each|every|a) (?P<器>[a-z]+)\\.$",
+  "^(?:Each|Every|A) (?P<器>[a-z]+) (?:holds|can hold|contains|fits|takes|needs) (?P<n>\\d+) (?P<物>(?:[a-z]+ )?[a-z]+)\\.$",
+  "^(?:Then )?(?P<人>[A-Z][a-z]+|(?:The|An?) [a-z]+) (?:then )?(?:shares?|shared|divides?|divided|splits?|distributes?|distributed) (?P<物>them|(?:the|his|her|their) [a-z]+)(?: equally| evenly)? (?:among|between|into) (?:(?:his|her|their|the) )?(?P<n>\\d+) (?:equal )?(?P<器>[a-z]+)(?: equally| evenly)?\\.$"
+ ],
+ "餘數拆": [
+  [
+   "^(?P<甲>\\d+ (?:[a-z]+ )?[a-z]+), (?P<乙>\\d+ in (?:each|every) [a-z]+)\\.$",
+   "There are \\g<甲>. \\g<乙>."
+  ],
+  [
+   "^(?P<甲>[A-Z].*\\d (?:[a-z]+ )?[a-z]+), (?P<乙>\\d+ in (?:each|every) [a-z]+)\\.$",
+   "\\g<甲>. \\g<乙>."
+  ],
+  [
+   "^(?P<人>[A-Z][a-z]+|(?:The|An?) [a-z]+) (?P<動>shares|shared|divides|divided|splits|distributes|distributed|packs|packed|puts|places|placed|sorts|sorted|arranges|arranged) (?P<甲>\\d+ (?:[a-z]+ )?[a-z]+(?<!ly)) (?P<乙>(?:equally |evenly )?(?:among|between|into) (?:(?:his|her) )?\\d+ (?:equal )?[a-z]+(?: equally| evenly)?|(?:in|into) [a-z]+ of \\d+)\\.$",
+   "\\g<人> has \\g<甲>. \\g<人> \\g<動> them \\g<乙>."
+  ],
+  [
+   "^(?P<人>[A-Z][a-z]+|The [a-z]+) (?P<甲>.*\\d (?:[a-z]+ )?[a-z]+),? and (?P<乙>(?:puts|packs|places|divides|shares|sorts|arranges) .*\\d.*)\\.$",
+   "\\g<人> \\g<甲>. \\g<人> \\g<乙>."
+  ]
+ ]
+}

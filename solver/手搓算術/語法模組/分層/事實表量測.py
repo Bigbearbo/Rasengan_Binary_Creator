@@ -325,8 +325,14 @@ def 讀帳(p):
 
 def 對照(舊, 新, 只=None):
     out = {'對→錯': [], '對→拒': [], '拒→錯': [], '拒→對': [], '其他': [], '新題': 0, '各尺': {}}
+    try:
+        sys.path.append(str(Path(__file__).resolve().parents[3] / '團隊系統'))
+        import 爭議題
+        爭 = 爭議題.是
+    except ImportError:
+        爭 = lambda *_: False
     for k in sorted(新, key=lambda x: (x[0], str(x[1]))):
-        if 只 is not None and k not in 只:
+        if 只 is not None and k not in 只 or 爭(k[1]):
             continue
         b = 新[k]['事實表']['判']
         out['各尺'].setdefault(k[0], collections.Counter())[b] += 1
@@ -340,7 +346,36 @@ def 對照(舊, 新, 只=None):
         (out[類] if 類 in out else out['其他']).append(f'{k[1]}' + ('' if 類 in out else f'（{類}）'))
     return out
 
+def _跑題帳():
+    團 = '__internal__/團隊系統'
+    if any((k.startswith(('指揮前置_', '通用求解', '教材_', '因果模擬_')) for k in os.environ)) or not os.path.exists(os.path.join(團, '版本指紋.py')):
+        return None
+    try:
+        import importlib.util as U
+        s = U.spec_from_file_location('帳_Space回歸', os.path.join(團, 'Space回歸.py'))
+        S = U.module_from_spec(s)
+        s.loader.exec_module(S)
+        鎖, 根 = (os.environ.get('鎖版跑'), str(ROOT.parent))
+        無窗 = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+
+        def 紋於(類, 物):
+            r = subprocess.run([sys.executable, '-B', '-X', 'utf8', os.path.join(團, '版本指紋.py'), 類, 物], capture_output=True, env={k: v for k, v in os.environ.items() if not k.startswith('鎖版')} | {'PYTHONIOENCODING': 'utf-8'}, creationflags=無窗)
+            if r.returncode:
+                raise RuntimeError(r.stderr.decode('utf-8', 'replace')[-80:])
+            return r.stdout.decode('utf-8').split()[0]
+
+        def 現():
+            return 紋於('提交', 鎖) if 鎖 else 紋於('樹', 根)
+        號 = 鎖 or subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=根, capture_output=True, text=True, creationflags=無窗).stdout.strip()
+        名 = '主線' if 鎖 else {'agent共用': '主線', 'agent共用_測試版': '測試版'}.get(os.path.basename(根).lower(), os.path.basename(根))
+        紋 = 現()
+        return (S, 現, 紋, f'{名} {號[:9]}' + ('' if 鎖 or 紋於('提交', 號) == 紋 else '＋未提交'))
+    except Exception as e:
+        print(f'（跑題帳開不了，照量不入帳：{type(e).__name__} {str(e)[:80]}）')
+        return None
+
 def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=(), 前=None, 記=print, 標籤='', 選題=None, 比路線=True):
+    題帳 = _跑題帳()
     裝追蹤()
     os.chdir(MOD)
     sys.path.insert(0, str(MOD))
@@ -484,6 +519,20 @@ def 量(尺們, 出帳, 基準=None, 快取=True, 樹讀者='全部', 優先題=
     改檔 = sorted((_相對(p) for p in 開始雜湊 if 結束雜湊.get(p) != 開始雜湊[p]))
     if 改檔:
         記('量測中改檔：' + '、'.join(改檔[:6]) + '；本輪結果不寫快取')
+    if 題帳 and (not 改檔) and (題帳[1]() == 題帳[2]):
+        try:
+            S, _, 紋, 版名 = 題帳
+            c = S._庫()
+            S.記名(c, 紋, 版名)
+            for 名, t in 全:
+                e = 全列[名, t['號']]['事實表']
+                if e['判'] in ('對', '錯', '拒'):
+                    S.入帳(c, 紋, t['文'], {'verdict': e['判'], 'answer': e['答'], 'gold': str(t['標']), 'column': e['答者'], 'reason': e['因'], 'hw': '本機'})
+            c.commit()
+            c.close()
+            記(f'結果已寫進跑題帳（{版名}，{紋}）')
+        except Exception as e:
+            記(f'跑題帳沒寫成：{type(e).__name__} {str(e)[:80]}')
     if 快取:
         事終, 樹終 = (存清單('事實表', 事新清單), 存清單('樹', 樹檔))
         寫 = not 改檔

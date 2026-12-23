@@ -533,9 +533,13 @@ def test_file(f, version=FACT):
                      "unit": ((d.get("raw") or {}).get("單位") if col == "主" else None) if isinstance(d, dict) else None,
                      "display": ((d.get("raw") or {}).get("答顯示") if col == "主" else None) if isinstance(d, dict) else None,
                      "gold_unit": gold_split(t["標"])[1] if t["標"] is not None else None})
+    # 12-23：結果檔和摘要都寫清楚是哪一版程式（使用者 02:45 拿舊版結果當新版看）
+    commit = _which_commit(version)
+    for r in rows:
+        r["commit"] = commit
     names = {"對": "right / 對", "錯": "wrong / 錯", "拒": "refused / 拒", "通報": "notice column only / 只在通報欄",
              "答": "answered, no gold / 有答無標答", "例外": "engine exception / 例外"}
-    md = (f"English / 英文 · {version}\n\n**{len(items)} problems / 題** — " + " · ".join(f"{names[k]}: **{count[k]}**" for k in names if count[k]) + note)
+    md = (f"English / 英文 · {version} · code / 程式版本 `{commit}`\n\n**{len(items)} problems / 題** — " + " · ".join(f"{names[k]}: **{count[k]}**" for k in names if count[k]) + note)
     if len(by_type) > 1:
         md += "\n\n**By type / 分類小計**  \n" + "  \n".join(
             f"{k or '(no type / 無類)'}: " + ", ".join(f"{names[x].split(' /')[0]} {c[x]}" for x in names if c[x])
@@ -548,6 +552,15 @@ def test_file(f, version=FACT):
     out.write("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n")
     out.close()
     return md, out.name
+
+
+def _which_commit(version):
+    """這個版本選項用的解題程式編號（FROZEN_COMMIT.txt 前 9 碼）。"""
+    sub = "solver_beta" if "Beta" in str(version) else "solver"
+    try:
+        return open(os.path.join(os.path.dirname(os.path.abspath(__file__)), sub, "FROZEN_COMMIT.txt"), encoding="utf-8").read().strip()[:9]
+    except OSError:
+        return "?"
 
 
 def _solve_tab(version):

@@ -16,8 +16,8 @@ _RE_對應基準 = re.compile(f'(?i)^(?:in\\s+a\\s+[a-z ]+,\\s*)?(?P<a>{_NUM})\\
 _RE_配方基準 = re.compile(f'(?i)^(?:a|an|the)\\s+(?P<h>[a-z ]+?)\\s+(?:uses?|contains?|mixes?|combines?|has|needs?)\\s+(?P<ua>[a-z]+)\\s+and\\s+(?P<ub>[a-z]+)\\s+in\\s+the\\s+ratio\\s+(?P<a>{_NUM})\\s*:\\s*(?P<b>{_NUM})\\.?$')
 _RE_對應量A = re.compile(f'(?i)^(?:you\\s+have|there\\s+(?:is|are|were)|a\\s+player\\s+has|she\\s+has|he\\s+has|the\\s+model\\s+has|(?:the|this)\\s+[a-z]+\\s+has)\\s+(?P<c>{_NUM})\\s+(?:[a-z]+\\s+of\\s+)?(?P<uc>[a-z]+)(?:\\s+(?:in\\s+(?:total|all)|altogether|in\\s+(?:the|this)\\s+[a-z]+))?\\.?$')
 _RE_對應量B = re.compile(f'(?i)^(?:(?:two|2)\\s+[a-z]+\\s+are\\s+(?P<c1>{_NUM})\\s+(?P<uc1>[a-z]+)\\s+apart\\s+on\\s+the\\s+(?:map|drawing|plan|blueprint)|(?:if\\s+)?(?:it|the\\s+[a-z]+|a\\s+[a-z]+|they|we|you)\\s+(?:uses?|has|have|needs?|contains?)\\s+(?P<c2>{_NUM})\\s+(?:[a-z]+\\s+of\\s+)?(?P<uc2>[a-z]+))(?:,.*)?\\.?$')
-_RE_比例列 = re.compile(f'(?i)\\bin\\s+the\\s+ratio\\s+(?P<r1>{_NUM})\\s*:\\s*(?P<r2>{_NUM})(?:\\s*:\\s*(?P<r3>{_NUM}))?\\b')
-_RE_三名 = re.compile('\\b(?P<n1>[A-Z][a-z]+),\\s*(?P<n2>[A-Z][a-z]+),?\\s+and\\s+(?P<n3>[A-Z][a-z]+)\\b')
+_RE_比例列 = re.compile(f'(?i)\\bin\\s+the\\s+ratio\\s+(?P<r1>{_NUM})\\s*:\\s*(?P<r2>{_NUM})(?P<rx>(?:\\s*:\\s*{_NUM})*)')
+_RE_多名 = re.compile('\\b(?P<列>[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)+),?\\s+and\\s+(?P<末>[A-Z][a-z]+)\\b')
 _RE_兩名 = re.compile('\\b(?P<n1>[A-Z][a-z]+)\\s+and\\s+(?P<n2>[A-Z][a-z]+)\\b')
 _RE_分配總 = re.compile(f'(?i)\\b(?:a\\s+(?:sum|total)\\s+of\\s+)?\\$?(?P<total>{_NUM})\\s+(?P<unit>[a-z]+)\\s+(?:(?:is|are)\\s+(?:divided|shared|split)|in\\s+total)\\b')
 _RE_錢總 = re.compile(f'(?i)(?:^|\\s)\\$(?P<total>{_NUM})\\s+(?:is|are|was|were)\\s+(?:divided|shared|split)\\b')
@@ -85,11 +85,11 @@ def 讀(讀者, 句號: int, 句: str):
             return None
         m_tot = _RE_錢總.search(s) or _RE_分配總.search(s) or _RE_動詞總.search(s)
         if m_tot:
-            m3 = _RE_三名.search(s)
+            m3 = _RE_多名.search(s)
             m2 = _RE_兩名.search(s) if not m3 else None
             r_pre = 表.末('比例', _主鍵, '前置名')
             if m3:
-                names = [m3.group('n1'), m3.group('n2'), m3.group('n3')]
+                names = re.findall('[A-Z][a-z]+', m3.group('列')) + [m3.group('末')]
             elif m2:
                 names = [m2.group('n1'), m2.group('n2')]
             elif r_pre and r_pre.get('註'):
@@ -103,8 +103,7 @@ def 讀(讀者, 句號: int, 句: str):
         m_rat = _RE_比例列.search(s)
         if m_rat:
             rs = [F(m_rat.group('r1')), F(m_rat.group('r2'))]
-            if m_rat.group('r3'):
-                rs.append(F(m_rat.group('r3')))
+            rs += [F(x) for x in re.findall(_NUM, m_rat.group('rx'))]
             事實們.append({'事實': '比例列', '比們': rs})
     if not 事實們:
         return '不歸'

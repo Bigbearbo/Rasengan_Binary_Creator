@@ -1,0 +1,1362 @@
+{
+ "_說明": "模組能力登記（唯一來源）。改這份 → python 工具\\查模組.py 驗 → 表。視窗opus3號 12-23 建；",
+ "一題怎麼走": [
+  [
+   "1",
+   "題面整理",
+   "題文正規.py、題文正規_擴充.py、數量正規.py、吸附_發生.py、標準說法.py、省略指回.py",
+   "切句、把說法換成會讀的說法。一個字串進、一個字串出"
+  ],
+  [
+   "2",
+   "整題讀者",
+   "數謎、生產時段、時刻帳、活動時長、圖形、槽位模擬、比率平均、整體部分",
+   "整題都認得才收，不認得回「不歸」"
+  ],
+  [
+   "3",
+   "逐句讀者",
+   "教材（先於敘）→ 每句出事實._敘 → 能力卡、教材",
+   "一句讀成幾行事實，寫進同一本簿"
+  ],
+  [
+   "4",
+   "問句",
+   "問句讀法.py、每句出事實._問、問句操作.py",
+   "找出問的是簿上哪一格"
+  ],
+  [
+   "5",
+   "求解",
+   "因果模擬.py、通用求解.py",
+   "唯一會算的地方；缺格或矛盾就拒"
+  ],
+  [
+   "6",
+   "接不起來時",
+   "共用線.py、句法解壓.py、可略句.py、樹讀者.py、思考迴圈.py",
+   "從問句往回找線、拆長句、略過無關句、換讀者"
+  ],
+  [
+   "7",
+   "出口",
+   "指揮前置.py（各守門）、答句.py、答案單位.py",
+   "該拒就拒，加單位和完整答句"
+  ]
+ ],
+ "能力": [
+  {
+   "類": "持有與增減",
+   "能力": "持有、給、收",
+   "模組": [
+    "每句出事實.py（_敘）"
+   ],
+   "例": [
+    {
+     "題": "Tom has 12 apples. He gives 5 apples to Ben. How many apples does Tom have now?",
+     "標": "7"
+    }
+   ]
+  },
+  {
+   "類": "持有與增減",
+   "能力": "一串事件後剩多少",
+   "模組": [
+    "每句出事實.py（_敘）"
+   ],
+   "例": [
+    {
+     "題": "A shop had 40 cakes. It sold 15 cakes and baked 9 more. How many cakes does the shop have now?",
+     "標": "34"
+    }
+   ]
+  },
+  {
+   "類": "持有與增減",
+   "能力": "反推原本有多少",
+   "模組": [
+    "每句出事實.py",
+    "因果模擬.py（反解）"
+   ],
+   "例": [
+    {
+     "題": "Tom had some marbles. He gave away 8 marbles. Now he has 14 marbles. How many marbles did Tom have at first?",
+     "標": "22"
+    }
+   ]
+  },
+  {
+   "類": "持有與增減",
+   "能力": "反推中間變了多少",
+   "模組": [
+    "每句出事實.py（讀缺量）",
+    "世界事實.py（末量接帳）"
+   ],
+   "例": [
+    {
+     "題": "There were 18 ducks in a pond. Some more ducks joined them. There are now 26 ducks in the pond. How many ducks joined them?",
+     "標": "8"
+    }
+   ]
+  },
+  {
+   "類": "持有與增減",
+   "能力": "全給掉只留 N",
+   "模組": [
+    "教材/讀者/留下句"
+   ],
+   "例": [
+    {
+     "題": "Tom had 20 stamps. He gave away all but 6 of them. How many stamps did he give away?",
+     "標": "14"
+    }
+   ]
+  },
+  {
+   "類": "比較",
+   "能力": "多幾個、少幾個",
+   "模組": [
+    "每句出事實.py（_敘 比較）"
+   ],
+   "例": [
+    {
+     "題": "Ben has 9 pens. Amy has 4 more pens than Ben. How many pens do they have altogether?",
+     "標": "22"
+    }
+   ]
+  },
+  {
+   "類": "比較",
+   "能力": "幾倍、一半",
+   "模組": [
+    "每句出事實.py（_比倍、_倍省略）"
+   ],
+   "例": [
+    {
+     "題": "Ben has 8 books. Amy has 3 times as many books as Ben. How many books does Amy have?",
+     "標": "24"
+    }
+   ]
+  },
+  {
+   "類": "比較",
+   "能力": "一串比較",
+   "模組": [
+    "每句出事實.py"
+   ],
+   "例": [
+    {
+     "題": "Al has 4 apples. Ben has 3 more apples than Al. Tom has twice as many apples as Ben. How many apples does Tom have?",
+     "標": "14"
+    }
+   ]
+  },
+  {
+   "類": "比較",
+   "能力": "同一個人的兩種東西比",
+   "模組": [
+    "每句出事實.py",
+    "教材/讀者/比較句",
+    "樹讀者.py"
+   ],
+   "例": [
+    {
+     "題": "Tom has twice as many horses as cows. He has 4 cows. How many horses does Tom have?",
+     "標": "8"
+    }
+   ]
+  },
+  {
+   "類": "比較",
+   "能力": "場景裡的東西比（There are）",
+   "模組": [
+    "每句出事實.py",
+    "教材/讀者/比較句"
+   ],
+   "例": [
+    {
+     "題": "There are 9 horses on a farm. There are 3 fewer cows than horses. How many cows are there?",
+     "標": "6"
+    },
+    {
+     "題": "There are 9 horses on a farm. There are twice as many cows as horses. How many cows are there?",
+     "標": "18"
+    }
+   ]
+  },
+  {
+   "類": "比較",
+   "能力": "年齡（幾年後）",
+   "模組": [
+    "每句出事實.py（年齡敘事）",
+    "思考迴圈_時點.py"
+   ],
+   "例": [
+    {
+     "題": "Tom is 12 years old. Amy is 3 years older than Tom. How old will Amy be in 5 years?",
+     "標": "20"
+    }
+   ]
+  },
+  {
+   "類": "比較",
+   "能力": "一樣多",
+   "模組": [
+    "教材/讀者/比較句",
+    "每句出事實.py"
+   ],
+   "例": [
+    {
+     "題": "Tom has 5 marbles. Ben has as many marbles as Tom. How many marbles do they have altogether?",
+     "標": "10"
+    },
+    {
+     "題": "Tom has 5 marbles. Ben has the same number of marbles as Tom. How many marbles does Ben have?",
+     "標": "5"
+    }
+   ]
+  },
+  {
+   "類": "分類與部分",
+   "能力": "分類相加、其餘",
+   "模組": [
+    "每句出事實.py（分類加總、_分類延續）"
+   ],
+   "例": [
+    {
+     "題": "There are 30 marbles in a bag. 12 are red and the rest are blue. How many blue marbles are there?",
+     "標": "18"
+    }
+   ]
+  },
+  {
+   "類": "分類與部分",
+   "能力": "上位詞合計（玫瑰＋鬱金香＝花）",
+   "模組": [
+    "常識/集合.py（屬於）",
+    "世界事實.py（_散並列和問）"
+   ],
+   "例": [
+    {
+     "題": "There are 5 roses and 4 tulips. How many flowers are there in total?",
+     "標": "9"
+    }
+   ]
+  },
+  {
+   "類": "分類與部分",
+   "能力": "一部分人的分數、其餘幾人",
+   "模組": [
+    "教材/讀者/取部分句",
+    "每句出事實.py（份量 of）"
+   ],
+   "例": [
+    {
+     "題": "There are 40 students in a class. 3/5 of them are girls. How many boys are there?",
+     "標": "16"
+    }
+   ]
+  },
+  {
+   "類": "分數與百分比",
+   "能力": "取分數後剩多少",
+   "模組": [
+    "每句出事實.py（份量 of）"
+   ],
+   "例": [
+    {
+     "題": "Tom has 24 candies. He eats 1/3 of them. How many candies are left?",
+     "標": "16"
+    }
+   ]
+  },
+  {
+   "類": "分數與百分比",
+   "能力": "剩下的再取分數",
+   "模組": [
+    "每句出事實.py（份量 of）"
+   ],
+   "例": [
+    {
+     "題": "Lucy had 120 dollars. She spent 1/4 of it on food and 1/3 of the remaining money on a book. How much money does she have left?",
+     "標": "60"
+    }
+   ]
+  },
+  {
+   "類": "分數與百分比",
+   "能力": "從部分反推全部",
+   "模組": [
+    "教材/讀者/百分率句",
+    "教材/模擬/百分率"
+   ],
+   "例": [
+    {
+     "題": "25% of a number is 15. What is the number?",
+     "標": "60"
+    },
+    {
+     "題": "Tom has some marbles. 25% of his marbles are red. He has 15 red marbles. How many marbles does Tom have?",
+     "標": "60"
+    },
+    {
+     "題": "35% of a budget is $140. What is the total budget?",
+     "標": "400"
+    }
+   ]
+  },
+  {
+   "類": "分數與百分比",
+   "能力": "打折",
+   "模組": [
+    "世界事實.py（錢句）",
+    "宣告/能力卡/百分比改價.json"
+   ],
+   "例": [
+    {
+     "題": "A coat costs 80 dollars. It is 25% off. What is the sale price?",
+     "標": "60"
+    }
+   ]
+  },
+  {
+   "類": "分數與百分比",
+   "能力": "連續漲跌、加稅",
+   "模組": [
+    "世界事實.py（_百分鏈）",
+    "教材/模擬/百分鏈"
+   ],
+   "例": [
+    {
+     "題": "A coat costs 200 dollars. It is discounted by 20 percent, and then a 10 percent tax is added. What is the final price in dollars?",
+     "標": "176"
+    }
+   ]
+  },
+  {
+   "類": "分數與百分比",
+   "能力": "折後價反推原價",
+   "模組": [
+    "世界事實.py（錢句）",
+    "教材/讀者/百分率句"
+   ],
+   "例": [
+    {
+     "題": "A shirt costs 60 dollars after a 25% discount. What was the original price?",
+     "標": "80"
+    }
+   ]
+  },
+  {
+   "類": "分數與百分比",
+   "能力": "單利",
+   "模組": [
+    "教材/讀者/百分率句",
+    "教材/模擬/百分率"
+   ],
+   "例": [
+    {
+     "題": "Tom deposits 500 dollars at 4% simple interest per year. How much interest does he earn in 3 years?",
+     "標": "60"
+    },
+    {
+     "題": "A principal of 500 dollars earns 4% simple interest per year. What is the total interest after 3 years?",
+     "標": "60"
+    },
+    {
+     "題": "$1200 is invested at 5% annual simple interest for 3 years. How much interest is earned?",
+     "標": "180"
+    }
+   ]
+  },
+  {
+   "類": "分數與百分比",
+   "能力": "百分比一步步推、反推",
+   "模組": [
+    "教材/讀者/變化鏈正反推句"
+   ],
+   "例": [
+    {
+     "題": "A television costs 891 dollars after a 10 percent discount followed by a 10 percent tax on the discounted price. What was its original price in dollars?",
+     "標": "900"
+    }
+   ]
+  },
+  {
+   "類": "率、單價、時間",
+   "能力": "單價×件數",
+   "模組": [
+    "世界事實.py（率句）"
+   ],
+   "例": [
+    {
+     "題": "Pens cost 3 dollars each. Tom buys 7 pens. How much does he pay?",
+     "標": "21"
+    }
+   ]
+  },
+  {
+   "類": "率、單價、時間",
+   "能力": "買兩種東西、找零",
+   "模組": [
+    "世界事實.py（率句、錢句）"
+   ],
+   "例": [
+    {
+     "題": "Tom buys 2 pens at 3 dollars each and 4 books at 5 dollars each. He pays with 50 dollars. How much change does he get?",
+     "標": "24"
+    }
+   ]
+  },
+  {
+   "類": "率、單價、時間",
+   "能力": "每小時×幾小時",
+   "模組": [
+    "世界事實.py（率句）",
+    "率時長.py"
+   ],
+   "例": [
+    {
+     "題": "A machine makes 15 toys per hour. How many toys does it make in 6 hours?",
+     "標": "90"
+    }
+   ]
+  },
+  {
+   "類": "率、單價、時間",
+   "能力": "速度求距離",
+   "模組": [
+    "世界事實.py（率句）"
+   ],
+   "例": [
+    {
+     "題": "A car travels at 60 kilometers per hour. How far does it travel in 3 hours?",
+     "標": "180"
+    }
+   ]
+  },
+  {
+   "類": "率、單價、時間",
+   "能力": "距離÷速度求時間",
+   "模組": [
+    "世界事實.py（率句）",
+    "思考迴圈.py"
+   ],
+   "例": [
+    {
+     "題": "A car travels 150 kilometers at 50 kilometers per hour. How many hours does the trip take?",
+     "標": "3"
+    }
+   ]
+  },
+  {
+   "類": "率、單價、時間",
+   "能力": "兩人合作完工",
+   "模組": [
+    "合作完工.py"
+   ],
+   "例": [
+    {
+     "題": "Tom can paint a fence in 6 hours. Ben can paint the same fence in 3 hours. How many hours will it take them to paint the fence together?",
+     "標": "2"
+    }
+   ]
+  },
+  {
+   "類": "率、單價、時間",
+   "能力": "單位換算後再算",
+   "模組": [
+    "單位換算.py",
+    "世界事實.py（_設）"
+   ],
+   "例": [
+    {
+     "題": "A machine fills 4 bottles per minute. How many bottles does it fill in 2 hours?",
+     "標": "480"
+    }
+   ]
+  },
+  {
+   "類": "率、單價、時間",
+   "能力": "存錢幾週才夠",
+   "模組": [
+    "世界事實.py（_目標錢）"
+   ],
+   "例": [
+    {
+     "題": "Tom saves 15 dollars each week. He wants to buy a 90 dollar game. How many weeks does he need to save?",
+     "標": "6"
+    }
+   ]
+  },
+  {
+   "類": "率、單價、時間",
+   "能力": "每天幾小時、工作幾天的工資",
+   "模組": [
+    "率時長.py",
+    "思考迴圈.py"
+   ],
+   "例": [
+    {
+     "題": "Tom earns 12 dollars per hour. He works 5 hours each day for 4 days. How much does he earn?",
+     "標": "240"
+    }
+   ]
+  },
+  {
+   "類": "率、單價、時間",
+   "能力": "利潤",
+   "模組": [
+    "世界事實.py（錢句）",
+    "宣告/能力卡/待切換/吸附_買賣利潤.json"
+   ],
+   "例": [
+    {
+     "題": "A shop buys a toy for 8 dollars and sells it for 13 dollars. It sells 20 toys. What is the total profit?",
+     "標": "100"
+    },
+    {
+     "題": "Tom buys a toy for 8 dollars and sells it for 13 dollars. How much profit does he make?",
+     "標": "5"
+    }
+   ]
+  },
+  {
+   "類": "容器與分裝",
+   "能力": "每盒幾個×幾盒",
+   "模組": [
+    "世界事實.py（率句）",
+    "教材/讀者/容器裝量"
+   ],
+   "例": [
+    {
+     "題": "There are 6 boxes. Each box has 8 pencils. How many pencils are there?",
+     "標": "48"
+    }
+   ]
+  },
+  {
+   "類": "容器與分裝",
+   "能力": "平分",
+   "模組": [
+    "世界事實.py（_均分句）",
+    "宣告/能力卡/待切換/吸附_平分變化.json"
+   ],
+   "例": [
+    {
+     "題": "24 cookies are shared equally among 6 children. How many cookies does each child get?",
+     "標": "4"
+    }
+   ]
+  },
+  {
+   "類": "容器與分裝",
+   "能力": "要幾個容器（進位）",
+   "模組": [
+    "每句出事實.py",
+    "宣告/能力卡/分裝取整.json"
+   ],
+   "例": [
+    {
+     "題": "20 people are going on a trip. Each car holds 6 people. How many cars are needed?",
+     "標": "4"
+    }
+   ]
+  },
+  {
+   "類": "容器與分裝",
+   "能力": "裝滿後剩幾個（餘數）",
+   "模組": [
+    "共用線.py（餘數）"
+   ],
+   "例": [
+    {
+     "題": "Tom has 29 eggs. He puts them into boxes of 6. How many eggs are left over?",
+     "標": "5"
+    }
+   ]
+  },
+  {
+   "類": "容器與分裝",
+   "能力": "座位、空位",
+   "模組": [
+    "槽位模擬.py"
+   ],
+   "例": [
+    {
+     "題": "A bus has 12 rows of 4 seats. 35 seats are taken. How many seats are empty?",
+     "標": "13"
+    },
+    {
+     "題": "A bus has 48 seats. 35 seats are taken. How many seats are empty?",
+     "標": "13"
+    }
+   ]
+  },
+  {
+   "類": "容器與分裝",
+   "能力": "外箱→內盒→單件",
+   "模組": [
+    "教材/讀者/容器拆箱與層級句",
+    "宣告/能力卡/乘法鏈.json"
+   ],
+   "例": [
+    {
+     "題": "A crate holds 5 boxes. Each box holds 12 pens. How many pens are in 3 crates?",
+     "標": "180"
+    },
+    {
+     "題": "There are 3 crates. Each crate has 5 boxes. Each box has 12 pens. How many pens are there?",
+     "標": "180"
+    }
+   ]
+  },
+  {
+   "類": "容器與分裝",
+   "能力": "水箱滿載幾成",
+   "模組": [
+    "教材/讀者/容器滿載度句"
+   ],
+   "例": [
+    {
+     "題": "A tank holds 120 liters. It is 1/4 full. How many liters are needed to fill the tank?",
+     "標": "90"
+    },
+    {
+     "題": "A tank has a capacity of 120 liters. It is 1/4 full. How many more liters of water are needed to fill it?",
+     "標": "90"
+    }
+   ]
+  },
+  {
+   "類": "容器與分裝",
+   "能力": "同時進水排水",
+   "模組": [
+    "教材/讀者/流率句",
+    "宣告/能力卡/進出水.json"
+   ],
+   "例": [
+    {
+     "題": "A tank has 60 liters of water. A pipe adds 8 liters per minute and a drain removes 3 liters per minute. How many liters are in the tank after 10 minutes?",
+     "標": "110"
+    }
+   ]
+  },
+  {
+   "類": "比與平均",
+   "能力": "按比分配",
+   "模組": [
+    "教材/讀者/比例句",
+    "教材/模擬/比與比例"
+   ],
+   "例": [
+    {
+     "題": "Tom and Ben share 60 dollars in the ratio 2:3. How much does Ben get?",
+     "標": "36"
+    }
+   ]
+  },
+  {
+   "類": "比與平均",
+   "能力": "比＋其中一份",
+   "模組": [
+    "比率平均.py"
+   ],
+   "例": [
+    {
+     "題": "The ratio of boys to girls is 3:5. There are 15 girls. How many boys are there?",
+     "標": "9"
+    }
+   ]
+  },
+  {
+   "類": "比與平均",
+   "能力": "平均",
+   "模組": [
+    "教材/讀者/並列集合",
+    "比率平均.py"
+   ],
+   "例": [
+    {
+     "題": "Tom scored 80, 90 and 70 on three tests. What is his average score?",
+     "標": "80"
+    }
+   ]
+  },
+  {
+   "類": "比與平均",
+   "能力": "給平均反推其中一個",
+   "模組": [
+    "教材/讀者/並列集合"
+   ],
+   "例": [
+    {
+     "題": "The average of three numbers is 20. Two of the numbers are 15 and 22. What is the third number?",
+     "標": "23"
+    }
+   ]
+  },
+  {
+   "類": "比與平均",
+   "能力": "加一個人後平均變了",
+   "模組": [
+    "教材/讀者/平均數句",
+    "教材/模擬/平均數"
+   ],
+   "例": [
+    {
+     "題": "The average age of 4 children is 10. A child aged 15 joins them. What is the new average age?",
+     "標": "11"
+    },
+    {
+     "題": "The average score of 4 students is 10. When a new student joins, the average becomes 11. What is the new student's score?",
+     "標": "15"
+    },
+    {
+     "題": "A student has an average score of 80 points on four tests. After taking a fifth test, the average becomes 84 points. What is the score on the fifth test?",
+     "標": "100"
+    }
+   ]
+  },
+  {
+   "類": "比與平均",
+   "能力": "比＋其中一組又變了",
+   "模組": [
+    "教材/讀者/比例子群句"
+   ],
+   "例": [
+    {
+     "題": "The ratio of red balls to blue balls is 2:3. There are 100 balls altogether. 25% of the red balls are removed. How many red balls remain?",
+     "標": "30"
+    }
+   ]
+  },
+  {
+   "類": "圖形",
+   "能力": "長方形面積、周長",
+   "模組": [
+    "圖形.py"
+   ],
+   "例": [
+    {
+     "題": "A rectangle is 8 meters long and 5 meters wide. What is its perimeter?",
+     "標": "26"
+    }
+   ]
+  },
+  {
+   "類": "圖形",
+   "能力": "面積反推邊",
+   "模組": [
+    "圖形.py"
+   ],
+   "例": [
+    {
+     "題": "A rectangle has an area of 48 square cm and a width of 6 cm. What is its length?",
+     "標": "8"
+    }
+   ]
+  },
+  {
+   "類": "圖形",
+   "能力": "體積、表面積",
+   "模組": [
+    "圖形.py"
+   ],
+   "例": [
+    {
+     "題": "A box is 5 cm long, 4 cm wide and 3 cm high. What is its volume?",
+     "標": "60"
+    },
+    {
+     "題": "A rectangular prism has a length of 5 cm, a width of 4 cm, and a height of 3 cm. What is its volume?",
+     "標": "60"
+    }
+   ]
+  },
+  {
+   "類": "圖形",
+   "能力": "直角三角形（畢氏）",
+   "模組": [
+    "教材/讀者/直角三角形句",
+    "教材/模擬/畢氏定理"
+   ],
+   "例": [
+    {
+     "題": "A right triangle has legs of 6 cm and 8 cm. How long is the hypotenuse?",
+     "標": "10"
+    }
+   ]
+  },
+  {
+   "類": "圖形",
+   "能力": "圖形接計價",
+   "模組": [
+    "共用線.py（計費）",
+    "圖形.py"
+   ],
+   "例": [
+    {
+     "題": "A garden is 10 meters long and 6 meters wide. Fencing costs 5 dollars per meter. How much does it cost to fence the garden?",
+     "標": "160"
+    }
+   ]
+  },
+  {
+   "類": "圖形",
+   "能力": "兩個圖形相等互推",
+   "模組": [
+    "具名圖形.py",
+    "圖形.py"
+   ],
+   "例": [
+    {
+     "題": "The perimeter of a square is equal to the perimeter of a rectangle that is 12 cm long and 8 cm wide. What is the area of the square?",
+     "標": "100"
+    },
+    {
+     "題": "A square and a rectangle have the same perimeter. The rectangle is 12 cm long and 8 cm wide. What is the side length of the square?",
+     "標": "10"
+    }
+   ]
+  },
+  {
+   "類": "圖形",
+   "能力": "繞圖形走一圈",
+   "模組": [
+    "教材/讀者/繞周句",
+    "圖形.py"
+   ],
+   "例": [
+    {
+     "題": "A square has an area of 64 square meters. Tom walks once around its edge at 2 meters per second. How many seconds does the walk take?",
+     "標": "16"
+    }
+   ]
+  },
+  {
+   "類": "時刻與時長",
+   "能力": "幾點出發、走多久、幾點到",
+   "模組": [
+    "時刻帳.py",
+    "事件框架_時間帳.py"
+   ],
+   "例": [
+    {
+     "題": "A train leaves at 8:30 a.m. It travels for 2 hours 45 minutes. When does it arrive?",
+     "標": "11:15 a.m."
+    }
+   ]
+  },
+  {
+   "類": "時刻與時長",
+   "能力": "時長相加（分、時混用）",
+   "模組": [
+    "活動時長.py"
+   ],
+   "例": [
+    {
+     "題": "Tom reads for 45 minutes and then reads for another half an hour. How many minutes does Tom read in all?",
+     "標": "75"
+    },
+    {
+     "題": "Tom walks for half an hour and then another 20 minutes. How many minutes does Tom walk?",
+     "標": "50"
+    },
+    {
+     "題": "Tom ran for 30 minutes. Then he ran for another 20 minutes. How many minutes did Tom run in total?",
+     "標": "50"
+    }
+   ]
+  },
+  {
+   "類": "時刻與時長",
+   "能力": "跨日",
+   "模組": [
+    "教材/讀者/跨日時刻句",
+    "教材/模擬/跨日時刻"
+   ],
+   "例": [
+    {
+     "題": "A ship leaves at 10:00 p.m. on Monday and arrives at 6:00 a.m. on Tuesday. How many hours does the trip take?",
+     "標": "8"
+    }
+   ]
+  },
+  {
+   "類": "代數與數",
+   "能力": "一個數經過一串運算",
+   "模組": [
+    "數謎.py"
+   ],
+   "例": [
+    {
+     "題": "A number is multiplied by 4, then 9 is added. The result is 37. Find the number.",
+     "標": "7"
+    }
+   ]
+  },
+  {
+   "類": "代數與數",
+   "能力": "解方程",
+   "模組": [
+    "數謎.py（讀方程）",
+    "通用求解.py"
+   ],
+   "例": [
+    {
+     "題": "Solve for x: 3x + 5 = 20.",
+     "標": "5"
+    }
+   ]
+  },
+  {
+   "類": "代數與數",
+   "能力": "兩數和與差",
+   "模組": [
+    "教材/讀者/聯立條件句",
+    "教材/模擬/二元一次聯立"
+   ],
+   "例": [
+    {
+     "題": "The sum of two numbers is 30. Their difference is 6. What is the larger number?",
+     "標": "18"
+    }
+   ]
+  },
+  {
+   "類": "代數與數",
+   "能力": "雞兔同籠",
+   "模組": [
+    "教材/讀者/聯立配置句",
+    "教材/模擬/聯立配置"
+   ],
+   "例": [
+    {
+     "題": "A farm has 20 chickens and rabbits. They have 56 legs in total. How many rabbits are there?",
+     "標": "8"
+    }
+   ]
+  },
+  {
+   "類": "代數與數",
+   "能力": "連續整數",
+   "模組": [
+    "數謎.py（讀相鄰數）",
+    "數的關係.py（英文讀法）"
+   ],
+   "例": [
+    {
+     "題": "The sum of three consecutive integers is 48. What is the largest integer?",
+     "標": "17"
+    },
+    {
+     "題": "The sum of three consecutive numbers is 48. What is the smallest number?",
+     "標": "15"
+    }
+   ]
+  },
+  {
+   "類": "代數與數",
+   "能力": "正負數（溫度）",
+   "模組": [
+    "教材/讀者/正負數句",
+    "教材/模擬/正負數"
+   ],
+   "例": [
+    {
+     "題": "The temperature was -3 degrees. It rose by 8 degrees. What is the temperature now?",
+     "標": "5"
+    }
+   ]
+  },
+  {
+   "類": "代數與數",
+   "能力": "最大公因數、最小公倍數",
+   "模組": [
+    "數謎.py（讀公因倍）"
+   ],
+   "例": [
+    {
+     "題": "What is the least common multiple of 6 and 8?",
+     "標": "24"
+    },
+    {
+     "題": "Find the greatest common factor of 12 and 18.",
+     "標": "6"
+    }
+   ]
+  },
+  {
+   "類": "代數與數",
+   "能力": "機率",
+   "模組": [],
+   "例": [
+    {
+     "題": "A bag has 3 red balls and 5 blue balls. What is the probability of picking a red ball?",
+     "標": "3/8"
+    },
+    {
+     "題": "A bag has 3 red balls and 5 blue balls. One ball is picked at random. What is the probability that it is red?",
+     "標": "3/8"
+    }
+   ]
+  },
+  {
+   "類": "代數與數",
+   "能力": "文字敘述的方程",
+   "模組": [
+    "教材/讀者/方程敘述句",
+    "教材/模擬/一元一次方程"
+   ],
+   "例": [
+    {
+     "題": "Three times a number plus 5 is 26. What is the number?",
+     "標": "7"
+    }
+   ]
+  },
+  {
+   "類": "常識與代指",
+   "能力": "常識：動物幾隻腳",
+   "模組": [
+    "常識/集合.py（屬性）",
+    "教材/讀者/屬性句",
+    "教材/模擬/常識復述"
+   ],
+   "例": [
+    {
+     "題": "There are 6 dogs and 2 ducks. How many legs are there in total?",
+     "標": "28"
+    },
+    {
+     "題": "There are 6 dogs. How many legs do the dogs have in total?",
+     "標": "24"
+    },
+    {
+     "題": "There are 9 spiders. A spider has 8 legs. How many legs are there in total?",
+     "標": "72"
+    }
+   ]
+  },
+  {
+   "類": "常識與代指",
+   "能力": "代名詞、換說法",
+   "模組": [
+    "每句出事實.py（_代指）",
+    "省略指回.py"
+   ],
+   "例": [
+    {
+     "題": "Mary bought 5 pens. They cost 3 dollars each. How much did she pay?",
+     "標": "15"
+    },
+    {
+     "題": "Mary bought 5 pens. Each pen cost 3 dollars. How much did she pay?",
+     "標": "15"
+    }
+   ]
+  },
+  {
+   "類": "常識與代指",
+   "能力": "一打、一雙",
+   "模組": [
+    "數詞.py"
+   ],
+   "例": [
+    {
+     "題": "Tom buys 3 dozen eggs. He uses 10 eggs. How many eggs are left?",
+     "標": "26"
+    }
+   ]
+  },
+  {
+   "類": "常識與代指",
+   "能力": "干擾句（用不到的數）",
+   "模組": [
+    "可略句.py",
+    "樹讀者.py"
+   ],
+   "例": [
+    {
+     "題": "Tom is 9 years old. He has 12 marbles. He loses 4 marbles. How many marbles does he have left?",
+     "標": "8"
+    }
+   ]
+  },
+  {
+   "類": "常識與代指",
+   "能力": "選擇題",
+   "模組": [
+    "教材/讀者/選擇題"
+   ],
+   "例": [
+    {
+     "題": "Tom has 5 apples. He buys 3 more. How many apples does he have? (a) 2 (b) 8 (c) 15",
+     "標": "(b)"
+    }
+   ]
+  },
+  {
+   "類": "常識與代指",
+   "能力": "大約（照算，答案說 about）",
+   "模組": [
+    "約略量.py"
+   ],
+   "例": [
+    {
+     "題": "Tom has about 30 apples. He eats 5 apples. How many apples are left?",
+     "標": "25"
+    },
+    {
+     "題": "Tom has around 80 apples. He eats 5 apples. How many apples are left?",
+     "標": "60"
+    }
+   ]
+  },
+  {
+   "類": "該拒答",
+   "能力": "缺數",
+   "模組": [
+    "因果模擬.py（未定就拒）",
+    "指揮前置.py"
+   ],
+   "例": [
+    {
+     "題": "Tom has some apples. He gives 3 apples to Ben. How many apples does Tom have now?",
+     "標": "拒"
+    }
+   ]
+  },
+  {
+   "類": "該拒答",
+   "能力": "問的東西沒提過",
+   "模組": [
+    "世界事實.py（問人不在題身）"
+   ],
+   "例": [
+    {
+     "題": "Tom has 5 apples. How many oranges does Ben have?",
+     "標": "拒"
+    }
+   ]
+  }
+ ],
+ "共用零件": [
+  [
+   "數字詞（two、dozen、half、twice）",
+   "數詞.py：整數詞；數.py：吃數、取值",
+   "英文數字的唯一一份表。不要自己再列 one～twenty"
+  ],
+  [
+   "詞形（bought→buy、geese→goose）",
+   "詞形.py：動詞原形、幹、詞形們",
+   "唯一詞形入口，查不到才問 WordNet"
+  ],
+  [
+   "單位換算",
+   "單位換算.py：單位、倍",
+   "2 hours→120 minutes；表在 知識庫\\換算.json"
+  ],
+  [
+   "一個概念的各種說法",
+   "概念詞.py：說法、正規；表在 英文階梯\\概念表_分\\*.jsonl",
+   "加新說法先改表，不寫死在程式"
+  ],
+  [
+   "動詞是得到還是失去",
+   "介面\\提供_詞彙.py：動詞方向；表 移轉_得失.jsonl",
+   "新動詞加進表就會，不用寫句型"
+  ],
+  [
+   "A 是不是 B 的一種、幾隻腳",
+   "常識/集合.py：屬於、屬性、上位鏈",
+   "玫瑰是花、狗 4 隻腳"
+  ],
+  [
+   "人、動物、地點、物的分類",
+   "骨架.py：名類、量詞表、時間點",
+   "WordNet＋詞類帳"
+  ],
+  [
+   "人名、性別",
+   "句子成分.py：是人名；吸附.py：_性別",
+   "he／she 指誰要用"
+  ],
+  [
+   "切句",
+   "題文正規.py：切句",
+   "分得出 p.m.、Rs. 的句點；不要自己 split('.')"
+  ],
+  [
+   "一句拆成幾句",
+   "句法解壓.py：攤平；每句出事實.py：_拆子句",
+   "一句塞兩件事時用"
+  ],
+  [
+   "代名詞、省略補回",
+   "省略指回.py：填；每句出事實.py：_代指",
+   "them、the others、of them"
+  ],
+  [
+   "縮寫指回前面的東西",
+   "指稱連回.py：縮寫連回",
+   "The shop＝前面的 pet shop"
+  ],
+  [
+   "Tank A、Shop B 這種代號",
+   "具名實體.py：找、拆",
+   "全系統只有這裡認代號"
+  ],
+  [
+   "一群人、一組東西",
+   "集合表.py：建、運算開；集合類型.py：可相加",
+   "能不能相加也在這裡判"
+  ],
+  [
+   "跨句要暫存的狀態",
+   "子表.py：取",
+   "主表沒有格子時才用；不要掛在讀者身上"
+  ],
+  [
+   "寫一行事實",
+   "每句出事實.py 的 讀者.量、讀者.移轉、讀者.比較、讀者.登記",
+   "量、移轉、比較、加總、率、取分"
+  ],
+  [
+   "題身的數有沒有都用到",
+   "讀者.登記；工具\\數字全消費.py",
+   "漏登記會被當漏讀拒掉"
+  ],
+  [
+   "解一組式子",
+   "通用求解.py：解；因果模擬.py：模擬",
+   "讀者只寫關係，不要自己算"
+  ],
+  [
+   "反過來把事實說成英文",
+   "事實行說話.py",
+   "讓別的讀者看得懂"
+  ],
+  [
+   "計費、餘數、分份的接線",
+   "共用線.py、共用線_分份.py",
+   "一個概念算出來的量，接到下一個概念"
+  ],
+  [
+   "答案的單位和整句",
+   "答案單位.py、答句.py",
+   "20 apples＋一句完整答句"
+  ]
+ ],
+ "加功能放哪": [
+  [
+   "新的一種句子",
+   "教材\\讀者\\<名>\\（說明、觸發、規則、測試）",
+   "先看 教材\\格式.md；測試沒全過不會上線，記得跑 教材.py 驗"
+  ],
+  [
+   "新的數學關係",
+   "教材\\模擬\\<名>\\",
+   "只寫關係，不算答案"
+  ],
+  [
+   "同一個意思的新說法",
+   "標準說法.json 或 概念表_分\\*.jsonl",
+   "只加表"
+  ],
+  [
+   "新動詞",
+   "概念表_分\\移轉_得失.jsonl 等",
+   "先跑 工具\\通用動詞介詞盤點.py 看是不是已經會"
+  ],
+  [
+   "兩個概念接不起來",
+   "共用線.py",
+   "例：先算周長再乘單價"
+  ],
+  [
+   "該拒卻答",
+   "題文正規_擴充.py：後置止血守門，或 指揮前置.py 的守門",
+   "只把答改成拒，不改答案"
+  ]
+ ],
+ "工具": [
+  [
+   "跑題（唯一入口，結果進同一本帳）",
+   "專案\\團隊系統\\驗證.py 題檔 [--版 …] [--歷史]",
+   "--歷史 看各版本的成績和哪幾題變了"
+  ],
+  [
+   "看一題怎麼讀、誰答的",
+   "工具\\一題.py --表 \"題\"；工具\\各源.py \"題\"",
+   ""
+  ],
+  [
+   "改完先抽樣看有沒有退步",
+   "工具\\抽樣快驗.py --基 <上版帳>",
+   "過了才提交"
+  ],
+  [
+   "兩個版本差在哪幾題",
+   "工具\\路徑差.py 題檔 --A <commit>",
+   ""
+  ],
+  [
+   "自動出泛化題",
+   "工具\\組合出題.py 出",
+   ""
+  ],
+  [
+   "把對抗題收成固定回歸",
+   "工具\\對抗題併尺.py 題檔 --寫",
+   ""
+  ],
+  [
+   "找同概念的所有函式",
+   "工具\\程式連線表.py 區 <概念>",
+   "例：區 移轉"
+  ],
+  [
+   "拒答原因分群",
+   "分層\\事實表診斷.py",
+   ""
+  ],
+  [
+   "視窗 AI 改了檔要在桌機量",
+   "視窗AI(APP)用\\改版測試\\<名>.zip",
+   "由 改版測試.py 跑，回件附逐題差"
+  ],
+  [
+   "只有題目要解",
+   "解題入口\\丟檔\\題目\\<名>.txt",
+   "結果在 丟檔\\結果\\"
+  ]
+ ],
+ "舊路": [
+  [
+   "引擎.py（舊總路）",
+   "一路拒了換下一路。現在主路是 指揮前置.事實表答，新功能不要加在這裡"
+  ],
+  [
+   "英文讀解*.py、英文樣板_*.py",
+   "122 支，多半是照題目補的樣板。主路只借它的逐句記帳"
+  ],
+  [
+   "吸附.py 與 宣告\\能力卡\\吸附_*.json",
+   "退場中（#482）。能力還在用，但新讀法改寫成教材"
+  ],
+  [
+   "造表線\\、樹讀者.py",
+   "樹。事實表讀不出時的後備"
+  ],
+  [
+   "分層\\",
+   "早期的分層解題，加上量測工具。量測工具還在用"
+  ],
+  [
+   "三線合併、句型卡、拆解前處理、事件框架*.py（事件框架_時間帳.py 除外，時刻題在用）",
+   "主路幾乎不走，只在找舊做法時看"
+  ]
+ ]
+}

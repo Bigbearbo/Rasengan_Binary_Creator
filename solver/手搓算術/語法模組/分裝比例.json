@@ -1,0 +1,130 @@
+{
+ "說明": "通用詞卡七（分裝與比例介係詞 into／between／out of、difference between）的詞表。加說法＝加詞，不改程式。視窗Claude 12-23。",
+ "分裝動詞": [
+  "pack",
+  "put",
+  "place",
+  "divide",
+  "group",
+  "sort",
+  "split",
+  "separate",
+  "arrange",
+  "package",
+  "organize",
+  "bundle",
+  "distribute",
+  "pour",
+  "load"
+ ],
+ "平分動詞": [
+  "share",
+  "split",
+  "divide",
+  "distribute"
+ ],
+ "得到動詞": [
+  "get",
+  "receive"
+ ],
+ "切動詞": [
+  "cut",
+  "divide",
+  "split",
+  "saw",
+  "slice"
+ ],
+ "不是東西的單位": [
+  "cm",
+  "kg",
+  "g",
+  "ml",
+  "km",
+  "mm",
+  "oz",
+  "lb",
+  "m",
+  "centimeter",
+  "meter",
+  "foot",
+  "feet",
+  "inch",
+  "yard",
+  "gram",
+  "kilogram",
+  "pound",
+  "ounce",
+  "liter",
+  "milliliter",
+  "gallon",
+  "minute",
+  "hour",
+  "second",
+  "day",
+  "percent"
+ ],
+ "長度單位": {
+  "meter": "meters",
+  "foot": "feet",
+  "inch": "inches",
+  "yard": "yards",
+  "centimeter": "centimeters"
+ },
+ "兩樣結果": [
+  {
+   "動": [
+    "answered",
+    "answers",
+    "got",
+    "gets"
+   ],
+   "尾": [
+    "correctly",
+    "right",
+    "correct"
+   ],
+   "合": "correct",
+   "反": "wrong",
+   "問反": [
+    "wrong",
+    "incorrect",
+    "incorrectly",
+    "not answer correctly",
+    "not get right",
+    "miss"
+   ]
+  },
+  {
+   "動": [
+    "made",
+    "makes"
+   ],
+   "尾": [
+    ""
+   ],
+   "物": [
+    "shots",
+    "free throws",
+    "baskets",
+    "throws"
+   ],
+   "合": "made",
+   "反": "missed",
+   "問反": [
+    "miss",
+    "not make"
+   ]
+  }
+ ],
+ "第三種可能": [
+  "tie",
+  "tied",
+  "draw",
+  "blank",
+  "skip",
+  "skipped",
+  "unanswered",
+  "omitted",
+  "left out"
+ ]
+}

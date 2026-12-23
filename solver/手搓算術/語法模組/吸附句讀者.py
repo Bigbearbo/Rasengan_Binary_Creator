@@ -564,6 +564,9 @@ def _讀剩餘收攏問(讀者, 問句: str) -> str | None:
         if len(候帳) != 1:
             return f'吸附句讀·Q2a：同物帳不唯一（{len(候帳)}）'
         主, 物 = 候帳[0]
+        裝 = re.search('(?i)\\b\\d+ ([a-z]+) (?:are|were) (?:each )?filled\\b', 原句)
+        if 裝 and 裝[1].rstrip('s') != str(主).split()[-1].lower().rstrip('s'):
+            向 = '失'
         實 = 讀者.簿.人號(主)
         讀者.t += 1
         ID = f'AQ.{len(讀者.簿.事實) + 1}'

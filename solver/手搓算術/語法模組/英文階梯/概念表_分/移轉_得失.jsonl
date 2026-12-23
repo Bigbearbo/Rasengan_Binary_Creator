@@ -113,3 +113,6 @@
 {"詞": "ship", "概念": "量", "細類": "移轉·失", "詞類": "動詞", "來源": "思考迴圈二十九任 12-19（N671 It shipped 45 boxes＝送出）"}
 {"詞": "transfer", "概念": "量", "細類": "移轉·失", "詞類": "動詞", "來源": "五十一任 12-20（審 Neon 92c3bdd55：Leo transfers／Sam passes some of his X to B＝移轉，讓缺量守門接住）"}
 {"詞": "pass", "概念": "量", "細類": "移轉·失", "詞類": "動詞", "來源": "五十一任 12-20（審 Neon 92c3bdd55：Leo transfers／Sam passes some of his X to B＝移轉，讓缺量守門接住）"}
+{"詞": "take out", "概念": "量", "細類": "移轉·失", "詞類": "動詞", "來源": "Claude 12-23 通用動詞盤點（He returned 5／took out 5 原本當不改數量，被略過答錯）"}
+{"詞": "takes out", "概念": "量", "細類": "移轉·失", "詞類": "動詞", "來源": "Claude 12-23 通用動詞盤點（He returned 5／took out 5 原本當不改數量，被略過答錯）"}
+{"詞": "took out", "概念": "量", "細類": "移轉·失", "詞類": "動詞", "來源": "Claude 12-23 通用動詞盤點（He returned 5／took out 5 原本當不改數量，被略過答錯）"}

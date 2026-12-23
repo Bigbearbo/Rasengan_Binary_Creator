@@ -1,0 +1,241 @@
+{
+ "說明": "關係代數線 12-23：兩個圖形之間的關係句用的詞（圖形關係.py）。圖形詞、屬性詞、公式都在 英文階梯/概念表_分/量_圖形.jsonl，這裡只放句子怎麼連。加說法＝在這裡加詞。",
+ "先換": [
+  [
+   "\\b(?:is|are) (?:exactly )?(?:the same (?:length|size) as|as (?:long|wide|tall|high|large|big) as|equal in length to)(?= )",
+   "is equal to"
+  ],
+  [
+   "\\bidentical (?=(?:areas?|perimeters?)\\b)",
+   "equal "
+  ],
+  [
+   "\\b(?:is|are) (?:identical to|the same as|equal to)\\b",
+   "is equal to"
+  ],
+  [
+   "\\bequals\\b",
+   "is equal to"
+  ],
+  [
+   "\\b(?:matches|match)\\b",
+   "is equal to"
+  ],
+  [
+   "\\b(?:that|which) (?:is|are) equal to\\b",
+   "equal to"
+  ],
+  [
+   "\\bdimensions of(?= \\d)",
+   "dimensions"
+  ],
+  [
+   "\\b(?:its|the) dimensions are\\b",
+   "it measures"
+  ]
+ ],
+ "可略詞": [
+  "exactly",
+  "also",
+  "total",
+  "own"
+ ],
+ "修飾詞": [
+  "small",
+  "large",
+  "big",
+  "new",
+  "certain",
+  "flat",
+  "plain"
+ ],
+ "不定冠": [
+  "a",
+  "an",
+  "another",
+  "one"
+ ],
+ "定冠": [
+  "the",
+  "this",
+  "that"
+ ],
+ "序": {
+  "first": 1,
+  "second": 2,
+  "other": 0
+ },
+ "又一": [
+  "another",
+  "second",
+  "different"
+ ],
+ "多屬性": {
+  "side length": "邊",
+  "side lengths": "邊",
+  "length of each side": "邊",
+  "length of one side": "邊",
+  "length of a side": "邊",
+  "length of the side": "邊",
+  "length of its side": "邊",
+  "length of its sides": "邊",
+  "length of the sides": "邊",
+  "length of each of its sides": "邊",
+  "each side": "邊",
+  "each of its sides": "邊",
+  "one side": "邊",
+  "all sides": "邊"
+ },
+ "複數屬性": [
+  "length",
+  "width",
+  "height",
+  "base"
+ ],
+ "大": [
+  "more",
+  "greater",
+  "larger",
+  "bigger",
+  "longer",
+  "wider",
+  "taller",
+  "higher"
+ ],
+ "小": [
+  "less",
+  "smaller",
+  "shorter",
+  "narrower",
+  "lower"
+ ],
+ "倍": {
+  "twice": "2",
+  "double": "2",
+  "triple": "3",
+  "half": "1/2",
+  "one-half": "1/2",
+  "one half": "1/2",
+  "one third": "1/3",
+  "one-third": "1/3",
+  "a third": "1/3",
+  "two thirds": "2/3",
+  "two-thirds": "2/3",
+  "one quarter": "1/4",
+  "one-quarter": "1/4",
+  "a quarter": "1/4",
+  "one fourth": "1/4",
+  "one-fourth": "1/4",
+  "three quarters": "3/4",
+  "three-quarters": "3/4",
+  "three fourths": "3/4",
+  "three-fourths": "3/4",
+  "one fifth": "1/5",
+  "one-fifth": "1/5",
+  "two fifths": "2/5",
+  "two-fifths": "2/5",
+  "three fifths": "3/5",
+  "three-fifths": "3/5",
+  "four fifths": "4/5",
+  "four-fifths": "4/5"
+ },
+ "倍形": [
+  "long",
+  "wide",
+  "tall",
+  "high",
+  "large",
+  "big",
+  "great",
+  "much"
+ ],
+ "連句": [
+  [
+   ",",
+   "and"
+  ],
+  [
+   ",",
+   "while"
+  ],
+  [
+   ",",
+   "but"
+  ],
+  [
+   "and"
+  ],
+  [
+   "while"
+  ],
+  [
+   "whereas"
+  ],
+  [
+   ",",
+   "whereas"
+  ],
+  [
+   ";"
+  ],
+  [
+   ","
+  ]
+ ],
+ "祈使": [
+  "find",
+  "calculate",
+  "compute",
+  "determine"
+ ],
+ "文法詞": [
+  "has",
+  "have",
+  "is",
+  "are",
+  "was",
+  "were",
+  "measures",
+  "measure",
+  "measuring",
+  "with",
+  "having",
+  "whose",
+  "that",
+  "which",
+  "of",
+  "and",
+  "or",
+  "by",
+  "in",
+  "as",
+  "to",
+  "the",
+  "a",
+  "an",
+  "its",
+  "it",
+  "than",
+  "both",
+  "same",
+  "equal",
+  "common",
+  "while",
+  "but",
+  "whereas",
+  "what",
+  "how",
+  "does",
+  "do",
+  "if",
+  "square",
+  "cubic",
+  "on",
+  "for",
+  "inside",
+  "from",
+  "into",
+  "dimensions",
+  "each"
+ ]
+}

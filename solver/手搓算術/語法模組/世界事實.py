@@ -2533,7 +2533,7 @@ def _率問(讀者, 問句):
     r = _率和問(讀者, s, 問, 未, 單=bool(略))
     if r != '不歸':
         return r
-    if re.search('(?i)\\b(?:more|less|fewer)\\b.*\\bthan\\b', s):
+    if re.search('(?i)\\b(?:more|less|fewer)\\b.*\\bthan\\b|\\b(?:farther|further)\\b', s):
         return '世界事實·率：比較差問句沒讀成兩條率的差（不拿單一條率答）'
     候 = [d for d in 量們 if _項綱同(問, d['單位'], d['每']) and (not 未 or not d['知'])]
     if len(未) > 1 or len(候) != 1 or (未 and 候[0] is not 未[0]):
@@ -2926,6 +2926,13 @@ def _率錢向(讀者, 名):
                 return 詞向[w]
     return None
 
+def _率前字(讀者, 名):
+    句們 = getattr(讀者, '句們', None) or []
+    for (句, 位), c in 讀者.簿.數格.items():
+        if c.get('格') == 名 and isinstance(句, int) and isinstance(位, int) and (句 < len(句們)):
+            return re.findall('[a-z]+', str(句們[句])[:位].lower())
+    return []
+
 def _率差問(讀者, s, 問, 未):
     m = re.search('(?i)\\b(more|less|fewer)\\b(.*)\\bthan\\b(.*)$', s)
     if not m:
@@ -3131,6 +3138,10 @@ def _率和問(讀者, s, 問, 未, 單=False):
         if None in 向們.values() or not (有淨 or 虧問) or re.search('(?i)\\bthan\\b', s):
             return '世界事實·率：收入和支出的率混在一起，問法讀不出（不是淨額）'
     else:
+        出詞 = set(json.loads((Path(__file__).resolve().parent / '介面' / '組塊表.json').read_text(encoding='utf-8')).get('流出動詞', {}).get('字') or []) | {'removes', 'removing', 'remove'}
+        流 = {d['名']: any((w in 出詞 for w in _率前字(讀者, d['名']))) for d in 未}
+        if len(set(流.values())) == 2:
+            return '世界事實·率：流進和流出的率混在一起，各流多久讀不出'
         淨必混 = _損益問詞()
         if len(未) >= 2 and any((re.search('(?i)\\b' + re.escape(w) + '\\b', s) for w in 淨必混)):
             return '世界事實·率：問利潤／虧損，各條率的收支方向讀不出（相加不是淨額）'
@@ -3655,12 +3666,18 @@ def _百分鏈(讀者, 問句, 問, 量們, 借):
         簿.量名[新] = None
         行們.append(('加總', 'W錢鏈費', 讀者.t, 新, [鏈, d['名']]))
         鏈 = 新
+    問句 = str((getattr(讀者, '句們', None) or [''])[-1])
+    利問 = any((re.search('(?i)\\b' + re.escape(w) + '\\b', 問句) for w in _損益問詞()))
+    if 利問 and (反推 or re.search('(?i)percent|%', 問句) or any((re.search('(?i)\\b' + re.escape(w) + '\\b', 問句) for w in _損益問詞('虧損'))) or (not re.search('(?i)\\b(?:costs?|costing|bought|buys?|paid|pays?)\\b', ' '.join(讀者.句們[:-1])))):
+        return '世界事實·錢：問利潤／虧損，成本是哪個價讀不出'
     簿.事實 += 行們
     簿.量名['答'] = None
     _設(讀者, '換', dict(問, 值=1))
     if 反推:
         簿.事實.append(('比較', 'W錢鏈反', 讀者.t, 給名, 鏈, 物, '倍', '換'))
         簿.事實.append(('比較', 'W錢鏈問', 讀者.t, 原, '答', 物, '倍', '換'))
+    elif 利問:
+        簿.事實.append(('比較', 'W錢鏈問', 讀者.t, 鏈, 原, 物, '差', '答'))
     else:
         簿.事實.append(('比較', 'W錢鏈問', 讀者.t, 鏈, '答', 物, '倍', '換'))
     簿.問 = '答'
@@ -4305,6 +4322,10 @@ def 幾何句(讀者, 句號, 句):
     return r
 
 def 幾何問(讀者, 問句, 求格=False):
+    import 圖形關係
+    r = 圖形關係.問(讀者, 問句)
+    if r != '不歸':
+        return r
     import 物件集合
     r = 物件集合.物件問(讀者, 問句)
     if r != '不歸':

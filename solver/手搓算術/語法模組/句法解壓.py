@@ -145,3 +145,64 @@ def 攤平(題: str) -> tuple[str, list[str]]:
     if not 規:
         return (題, [])
     return (' '.join(出), list(dict.fromkeys(規)))
+_數字 = '\\d+(?:\\.\\d+)?'
+_單元 = {'dollar', 'cent', 'hour', 'minute', 'second', 'day', 'week', 'month', 'year', 'mile', 'meter', 'kilometer', 'foot', 'inch', 'pound', 'gram', 'kilogram', 'page'}
+_修飾快 = None
+
+def _修飾詞() -> str:
+    global _修飾快
+    if _修飾快 is None:
+        檔 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '英文階梯', '概念表_分', '集合類型.jsonl')
+        詞 = [w for l in open(檔, encoding='utf-8') if l.strip() and (d := json.loads(l)).get('組別') == '屬性修飾詞' for w in d['詞形']]
+        _修飾快 = '(?:' + '|'.join(sorted(map(re.escape, 詞), key=len, reverse=True)) + ')'
+    return _修飾快
+
+def _數物們(句們: list[str]) -> list[str]:
+    import 每句出事實
+    出 = []
+    for s in 句們:
+        for m in re.finditer(f'(?<![\\d.$]){_數字} (?:{_修飾詞()} )?([a-z]+s)\\b', s):
+            if 每句出事實._幹(m[1]) not in _單元 and m[1] not in 出:
+                出.append(m[1])
+    return 出
+
+def _補一句(s: str, 前: list[str], 題: str):
+    修 = _修飾詞()
+    物 = _數物們(前)
+    m = re.match(f'^(They|These|Each|Each one|Each of them) (costs?|cost|weighs?|is worth|are worth|sells? for|sold for) (?:only )?(\\$?{_數字}[^.?!]*?)(?: each| apiece)?([.!])$', s)
+    if m and len(物) == 1 and (m[1].startswith('Each') or re.search('\\b(?:each|apiece)[.!]$', s)):
+        動 = {'costs': 'cost', 'weighs': 'weigh', 'is worth': 'are worth', 'sells for': 'sell for'}.get(m[2], m[2])
+        return ([f'The {物[0]} {動} {m[3]} each{m[4]}'], f'{m[1]}＝{物[0]}')
+    m = re.search(f'\\b({_數字}) ({修}) ([a-z]+s),? and ({_數字}) ({修})(?=[.,!?]|$)', s)
+    if m:
+        return ([s[:m.end()] + ' ' + m[3] + s[m.end():]], f'{m[5]}＝{m[5]} {m[3]}')
+    m = re.match(f'^({_數字}) (?:of them )?(are|were) ({修})([.!])$', s)
+    if m and len(物) == 1:
+        return ([f'{m[1]} {物[0]} {m[2]} {m[3]}{m[4]}'], f'{m[1]}＝{m[1]} {物[0]}')
+    m = re.match(f'^((?:An?|The) [a-z]+) (costs|weighs|is worth) (\\$?)({_數字})( [a-z]+)?,? and ((?:an?|the) [a-z]+) (\\$?)({_數字})([.!])$', s)
+    if m and (m[3] or m[5]):
+        單 = m[5] or ''
+        return ([f'{m[1]} {m[2]} {m[3]}{m[4]}{單}.', f'{_首大(m[6])} {m[2]} {m[3]}{m[8]}{單}{m[9]}'], f'{m[6]}＝{m[6]} {m[2]}…{單.strip() or m[3]}')
+    m = re.match(f'^((?:On|In) [A-Z][a-z]+), ({_數字})([.!])$', s)
+    if m and 前 and (k := re.match(f'^([A-Z][a-z]+ [a-z]+) {_數字} ([a-z]+(?: [a-z]+)?) ((?:on|in) [A-Z][a-z]+)[.!]$', 前[-1])):
+        return ([f'{k[1]} {m[2]} {k[2]} {m[1][0].lower()}{m[1][1:]}{m[3]}'], f'{m[2]}＝{k[1]} {m[2]} {k[2]}')
+    m = re.match(f'^([A-Z][a-z]+) (worked|works) ({_數字})( (?:on|in|last|this|yesterday|today)\\b[^.?!]*)?([.!])$', s)
+    率 = {x.lower() for x in re.findall('(?i)(?:dollars?|\\$\\d+(?:\\.\\d+)?) (?:an?|per|each|every) (hour|day|week)\\b', 題)}
+    if m and len(率) == 1:
+        單 = next(iter(率))
+        return ([f"{m[1]} {m[2]} {m[3]} {單}{('' if m[3] == '1' else 's')}{m[4] or ''}{m[5]}"], f'{m[3]}＝{m[3]} {單}s')
+    return None
+
+def 補完整(題: str) -> tuple[str, list[tuple[str, str, str]]]:
+    出, 記 = ([], [])
+    for s in 切句(題):
+        r = _補一句(s, 出, 題)
+        if r:
+            記.append((s, ' '.join(r[0]), r[1]))
+            出 += r[0]
+        else:
+            出.append(s)
+    if 記 and (m := re.match(f'^How many are (not )?({_修飾詞()})\\?$', 出[-1])) and (len((物 := _數物們(出[:1]))) == 1):
+        記.append((出[-1], f"How many {物[0]} are {m[1] or ''}{m[2]}?", f'How many＝How many {物[0]}'))
+        出[-1] = 記[-1][1]
+    return (' '.join(出), 記) if 記 else (題, [])

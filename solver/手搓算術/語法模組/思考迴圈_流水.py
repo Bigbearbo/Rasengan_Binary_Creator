@@ -571,6 +571,8 @@ def 速率(q):
                 if not (a < p and (e == -1 or p < e)):
                     return None
         if len(率們) > 1:
+            if re.search('\\b(?:farther|further|longer|difference|compared|apart)\\b', 問, re.I):
+                return None
             號 = _各段是誰(本, 率們, 問)
             if 號 is None:
                 return None

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
+from fractions import Fraction as F
 _教 = ('比例句', '比與比例')
 _主鍵 = ('比例', 'main')
 _距離單位 = {'cm', 'm', 'km', 'mi', 'in', 'ft', 'yd', 'mm'}
@@ -43,6 +44,27 @@ def _差標延後(讀者, 物: str, 大名: str, 小名: str):
         if 項.get('_比例鍵') in ('兩份差', '兩份差反拒'):
             項['選'] = lambda q, _項=dict(項): 選(q, _項)
             項['優先'] = True
+
+def _名標延後(讀者, 物: str, 名: str):
+    鍵 = f'名_{名.lower()}'
+
+    def 選(q, 項, _讀者=讀者):
+        if not any((re.search(p, q) for p in 項['問型'])):
+            return None
+        簿 = _讀者.簿
+        p = _找人號(簿, 名)
+        if p and (not re.search('(?i)\\b(?:at first|originally|initially|in the beginning|at the start|before)\\b', q)) and any((f[0] == '移轉' and f[5] == 物 and (p in (f[3], f[4])) and (not str(f[1]).startswith('RT')) for f in 簿.事實)):
+            T = getattr(_讀者, 't', 0)
+            d = 簿.新量名('問時量')
+            簿.量名[d] = None
+            ID = f'RTq{len(簿.事實) + 1}'
+            簿.事實.append(('比較', ID, T, f'{p}.{物}@t{T}', d, 物, '倍', F(1)))
+            簿.行角色[ID] = f'角色=問時點的帳 t{T}'
+            return ('量', d)
+        return ('量', 項['量'])
+    for 項 in getattr(讀者, '教材問標', None) or []:
+        if 項.get('_比例鍵') == 鍵:
+            項['選'] = lambda q, _項=dict(項): 選(q, _項)
 
 def _移除問標(讀者, 鍵: str):
     讀者.教材問標 = [m for m in getattr(讀者, '教材問標', None) or [] if m.get('_比例鍵') != 鍵]
@@ -198,7 +220,7 @@ def 建立比例(讀者, 句號: int, 句: str, 結構: dict):
             unit, 名註 = r_tot['註'].split(';', 1)
             原名們 = 名註.split('|') if 名註 else []
             有真名 = bool(原名們) and len(原名們) == len(ratios)
-            names = 原名們 if 有真名 else ['first', 'second', 'third'][:len(ratios)]
+            names = 原名們 if 有真名 else [['first', 'second', 'third'][i] if i < 3 else f'part{i + 1}' for i in range(len(ratios))]
             物 = r_tot['物號'] or 簿.物號(unit)
             u名 = 簿.新量名('每份')
             t名 = r_tot['量號']
@@ -227,6 +249,8 @@ def 建立比例(讀者, 句號: int, 句: str, 結構: dict):
             結構['_登量'], 結構['_登物'] = (t名, unit)
             for nm, p名 in zip(names, 份名們):
                 _註冊問標(讀者, f'名_{nm.lower()}', _單人問型(nm, names), p名, 優先=False)
+                if 有真名:
+                    _名標延後(讀者, 物, nm)
             max_i = max(range(len(ratios)), key=lambda i: ratios[i])
             min_i = min(range(len(ratios)), key=lambda i: ratios[i])
             if ratios[max_i] != ratios[min_i]:

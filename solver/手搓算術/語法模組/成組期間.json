@@ -1,0 +1,165 @@
+{
+ "組詞接法": {
+  "pair": "of",
+  "pairs": "of",
+  "couple": "of",
+  "score": "of",
+  "dozen": ""
+ },
+ "雙件": [
+  "gloves",
+  "socks",
+  "shoes",
+  "boots",
+  "earrings",
+  "mittens",
+  "sandals"
+ ],
+ "可數": [
+  "eggs",
+  "pens",
+  "apples",
+  "books",
+  "oranges",
+  "marbles",
+  "pages",
+  "cookies",
+  "pencils",
+  "balls",
+  "students",
+  "cards",
+  "roses"
+ ],
+ "追加": "couple",
+ "增量": "more",
+ "計分": "score",
+ "雙件詞": [
+  "pair",
+  "pairs"
+ ],
+ "保留組別": [
+  "a pair of scissors",
+  "a pair of pants",
+  "cost",
+  "costs",
+  "paid",
+  "price",
+  "each",
+  "per",
+  "per pair",
+  "a pair each",
+  "each pair",
+  "per dozen",
+  "each dozen",
+  "how many pairs",
+  "how many dozen",
+  "per couple",
+  "each couple",
+  "how many couples",
+  "each costs",
+  "per group",
+  "each group",
+  "half",
+  "quarter",
+  "third",
+  "and a",
+  "point",
+  "times",
+  "another",
+  "about",
+  "around",
+  "almost",
+  "approximately",
+  "at least",
+  "at most",
+  "more than",
+  "less than",
+  "nearly"
+ ],
+ "期間": [
+  "for",
+  "in",
+  "over"
+ ],
+ "率": [
+  "a",
+  "per",
+  "each",
+  "every"
+ ],
+ "時間": {
+  "day": "days",
+  "week": "weeks",
+  "month": "months",
+  "year": "years",
+  "hour": "hours"
+ },
+ "可換": [
+  [
+   "week",
+   "day"
+  ],
+  [
+   "year",
+   "month"
+  ]
+ ],
+ "工作週": [
+  "workweek",
+  "work week",
+  "working week"
+ ],
+ "日": "day",
+ "週": "week",
+ "工作日數": 5,
+ "每工作日": [
+  "per weekday",
+  "each weekday",
+  "every weekday",
+  "a weekday"
+ ],
+ "單週": [
+  "for a week",
+  "in a week"
+ ],
+ "問句": [
+  "how many",
+  "how much"
+ ],
+ "歧義": [
+  "over",
+  "under",
+  "more than",
+  "less than",
+  "at least",
+  "at most",
+  "about",
+  "around",
+  "almost",
+  "approximately",
+  "nearly",
+  "only",
+  "except",
+  "weekends",
+  "weekdays",
+  "weekend",
+  "holiday",
+  "holidays",
+  "business days",
+  "working days",
+  "leap",
+  "equals",
+  "equal to",
+  "next",
+  "last",
+  "first",
+  "half",
+  "quarter",
+  "third",
+  "every other",
+  "and a",
+  "point",
+  "times",
+  "another"
+ ]
+}

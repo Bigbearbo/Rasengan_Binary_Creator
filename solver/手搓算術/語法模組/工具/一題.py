@@ -19,8 +19,18 @@ def _取(d, 指定, 候選):
         if k in d:
             return d[k]
     return None
+爭議跳過 = []
 
-def 載題檔(p, 題欄=None, 標欄=None, 號欄=None, 組欄=None):
+def 載題檔(p, 題欄=None, 標欄=None, 號欄=None, 組欄=None, 含爭議=False):
+    out = _載題檔全(p, 題欄, 標欄, 號欄, 組欄)
+    if 含爭議:
+        return out
+    sys.path.append(str(Path(__file__).resolve().parents[3] / '團隊系統'))
+    import 爭議題
+    爭議跳過[:] = [t['號'] for t in out if 爭議題.是(t['號'], t['題'])]
+    return [t for t in out if t['號'] not in 爭議跳過]
+
+def _載題檔全(p, 題欄=None, 標欄=None, 號欄=None, 組欄=None):
     p = Path(p)
     if p.suffix == '.txt':
         t = p.read_text(encoding='utf-8')
@@ -54,43 +64,43 @@ def 因群鍵(因):
     return ((m.group(1) or '') + (m.group(2) or ''))[:50]
 
 def _查帳準備(argv):
-    import subprocess
     if '--不查帳' in argv or any((a in argv for a in ('--只錯', '--組欄', '--因群', '--只'))):
         return None
-    if any((k.startswith(('指揮前置_', '通用求解', '教材_', '因果模擬_')) for k in os.environ)):
+    if any((k.startswith(('指揮前置_', '通用求解', '教材_', '因果模擬_', '鎖版')) for k in os.environ)):
         return None
-    根 = Path(HERE).resolve().parents[3]
-    槽 = {'agent共用': '主線', 'agent共用_測試版': '測試版'}.get(根.name.lower())
-    if not 槽:
+    團 = '__internal__/團隊系統'
+    if not os.path.exists(os.path.join(團, '版本指紋.py')):
         return None
-
-    def g(*a):
-        return subprocess.run(['git', '-C', str(根), *a], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60).stdout
-    for ln in g('status', '--porcelain', '--untracked-files=no', '--', '專案/手搓算術/語法模組').splitlines():
-        f = ln[3:].strip().strip('"')
-        名 = os.path.basename(f)
-        if f.endswith(('.jsonl', '.txt', '.md')) or re.search('狀態|暫存|監看|基準|帳|快取|會讀詞', 名):
-            continue
-        if 名 == '上線.json':
-            if not [x for x in g('diff', '-U0', '--', f).splitlines() if x[:1] in '+-' and (not x.startswith(('+++', '---'))) and ('"時"' not in x)]:
-                continue
-        return None
-    v = g('rev-parse', 'HEAD').strip()[:12]
-    if not v:
-        return None
-    sys.path.insert(0, str(根 / '專案' / '團隊系統'))
+    根 = str(Path(HERE).resolve().parents[3])
     try:
-        import Space回歸 as S
-        return (S._庫(), v, 槽, S)
-    except Exception:
+        import importlib.util as U
+
+        def 載(名):
+            s = U.spec_from_file_location('帳_' + 名, os.path.join(團, 名 + '.py'))
+            m = U.module_from_spec(s)
+            s.loader.exec_module(m)
+            return m
+        S, V = (載('Space回歸'), 載('版本指紋'))
+        紋 = V.指紋(根)
+        c = S._庫()
+        import subprocess
+        號 = subprocess.run(['git', '-C', 根, 'rev-parse', '--short=9', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        名 = {'agent共用': '主線', 'agent共用_測試版': '測試版'}.get(os.path.basename(根).lower(), os.path.basename(根))
+        S.記名(c, 紋, f'{名} {號}' + ('' if V.指紋(號) == 紋 else '＋未提交'))
+        S.詞庫 = V.詞庫版本(根)
+        return (c, 紋, S, lambda: V.指紋(根))
+    except Exception as e:
+        print(f'（查帳開不了，照跑：{type(e).__name__}）')
         return None
 
 def 標檔(argv):
     import 指揮前置 as Z
     p = argv[argv.index('--標檔') + 1]
     帳庫 = _查帳準備(argv)
-    帳中 = 0
-    題們 = 載題檔(p, _參(argv, '--題欄'), _參(argv, '--標欄'), _參(argv, '--號欄'), _參(argv, '--組欄'))
+    帳中, 詞異, 待入 = (0, 0, [])
+    題們 = 載題檔(p, _參(argv, '--題欄'), _參(argv, '--標欄'), _參(argv, '--號欄'), _參(argv, '--組欄'), '--含爭議' in argv)
+    if 爭議跳過:
+        print(f"（爭議題不跑，跳過 {len(爭議跳過)} 題：{'、'.join(爭議跳過[:10])}；硬要跑加 --含爭議）")
     只 = _參(argv, '--只')
     if 只:
         題們 = [t for t in 題們 if re.search(只, t['題'] or '')]
@@ -103,16 +113,12 @@ def 標檔(argv):
     for 題 in 題們:
         舊 = None
         if 帳庫:
-            c, v, 槽, S = 帳庫
-            row = c.execute('select 結果 from 結果 where 版本=? and 版=? and 題鍵=?', (v, 槽, S._鍵(題['題']))).fetchone()
-            if row:
-                try:
-                    舊 = json.loads(row[0])
-                except ValueError:
-                    舊 = None
+            舊 = 帳庫[2].查帳(帳庫[0], 帳庫[1], 題['題'])
         if 舊 and 舊.get('verdict') in ('對', '錯', '拒'):
             帳中 += 1
-            r = {'判': '拒', '因': '（帳）', '答者': 舊.get('column') or ''} if 舊.get('answer') in (None, '', 'None') else {'判': '答', '答': 舊.get('answer'), '因': '（帳）', '答者': 舊.get('column') or ''}
+            詞異 += 舊.get('lex') != 帳庫[2].詞庫
+            r = {'因': 舊.get('reason') or '（帳）', '來源': 舊.get('source'), '答者': 舊.get('column') or '', '單位': 舊.get('unit'), '答顯示': 舊.get('display'), '答句': 舊.get('sentence')}
+            r.update({'判': '拒'} if 舊.get('answer') in (None, '', 'None') else {'判': '答', '答': 舊.get('answer')})
         else:
             with contextlib.redirect_stdout(io.StringIO()):
                 try:
@@ -120,11 +126,10 @@ def 標檔(argv):
                 except Exception as e:
                     r = {'判': '拒', '因': f'【例外】{e!r}'}
             if 帳庫:
-                c, v, 槽, S = 帳庫
                 k0 = _判(r, 題)
                 答0 = r.get('答')
-                y = {'verdict': k0, 'answer': None if r.get('判') != '答' else str(答0) if isinstance(答0, Fraction) else 答0, 'gold': 題['標'], 'column': r.get('答者') or Z.答者(r)}
-                c.execute('insert or replace into 結果 values(?,?,?,?,?,?)', (v, 槽, S._鍵(題['題']), 題['題'], json.dumps(y, ensure_ascii=False, default=str), __import__('time').strftime('%m-%d %H:%M')))
+                y = {'verdict': k0, 'answer': None if r.get('判') != '答' else str(答0) if isinstance(答0, Fraction) else 答0, 'gold': 題['標'], 'column': r.get('答者') or Z.答者(r), 'reason': str(r.get('因') or '')[:300], 'source': str(r.get('來源') or '')[:200], 'unit': r.get('單位'), 'display': r.get('答顯示'), 'sentence': r.get('答句'), 'hw': '本機', 'lex': 帳庫[2].詞庫}
+                待入.append((題['題'], y))
         k = _判(r, 題)
         組 = 題['組'][:組前] if 組前 else 題['組']
         計[組][k] += 1
@@ -150,11 +155,20 @@ def 標檔(argv):
     新, 舊 = (路計[False], 路計[True])
     print(f"新路（事實表）對 {新['對']}／錯 {新['錯']}｜舊路（後備）對 {舊['對']}／錯 {舊['錯']}｜拒 {新['拒'] + 舊['拒']}")
     if 帳庫:
-        帳庫[0].commit()
-        帳庫[0].close()
-        print(f'帳裡直接回 {帳中}／{len(題們)}（{帳庫[2]} {帳庫[1]}；--不查帳 強制重跑）')
+        c, 紋, S, 重算 = 帳庫
+        if not 待入 or 重算() == 紋:
+            for 文, y in 待入:
+                S.入帳(c, 紋, 文, y)
+            c.commit()
+            話 = f'新入帳 {len(待入)}'
+        else:
+            話 = '跑的途中程式被改過，這次不入帳'
+        c.close()
+        if 詞異:
+            print(f'（直接回的有 {詞異} 題是詞庫長大前跑的；要用現在的詞庫重跑加 --不查帳）')
+        print(f'帳裡直接回 {帳中}／{len(題們)}，{話}（版本 {紋}；--不查帳 強制重跑）')
     else:
-        print('（沒查帳：工作樹有改動、或有改行為的旗標／環境變數、或加了 --不查帳）')
+        print('（沒查帳：有改行為的旗標／環境變數、或加了 --不查帳、或這台電腦沒有帳）')
     if 舊錯:
         print('舊路錯（不擋提交，靠事實表學會來消）：' + '、'.join(舊錯))
     if 帳出:

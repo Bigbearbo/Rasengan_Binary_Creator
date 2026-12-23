@@ -1,6 +1,11 @@
 {
  "說明": "#506 概念之間共用的線（）。每條線＝一句『每單位多少』＋往回問『需要幾單位』；前面的量是怎麼來的不用管。加說法＝在這裡加一行。",
  "錢": "(?:\\$(?P<錢甲>\\d+(?:\\.\\d+)?)|(?P<錢乙>\\d+(?:\\.\\d+)?) dollars?)",
+ "折價句": [
+  "^(?:[A-Z][a-z]+|He|She|They|I|We)(?: also)? (?:has|had|have|uses|used|gets|got|receives|received|applies|applied|was given|is given) an? (?:\\$(?P<折>\\d+(?:\\.\\d+)?)|(?P<折乙>\\d+(?:\\.\\d+)?)[ -]dollars?)(?:[ -]off)? (?:discount|coupon|voucher)\\.$",
+  "^(?:[A-Z][a-z]+|He|She|They|I|We)(?: also)? (?:has|had|have|uses|used|gets|got|receives|received|applies|applied) an? (?:coupon|voucher|discount) (?:for|of|worth) (?:\\$(?P<折>\\d+(?:\\.\\d+)?)|(?P<折乙>\\d+(?:\\.\\d+)?) dollars)(?: off)?\\.$",
+  "^(?:The (?:store|shop|cashier|seller|clerk|owner|discount) |There (?:is|was) )(?:is |was |gives |gave |offers |offered )?(?:[A-Z][a-z]+ |him |her |them )?(?:an? )?(?:\\$(?P<折>\\d+(?:\\.\\d+)?)|(?P<折乙>\\d+(?:\\.\\d+)?)[ -]dollars?)(?:[ -]off)?(?: discount| coupon)?\\.$"
+ ],
  "計費句": [
   "^[^\\d$]*{錢} (?:per|for each|for every|for one|an?) (?P<單>square [a-z]+|[a-z]+)(?: (?!.*\\b(?:each|per|every)\\b)[^\\d$?]*)?\\.$",
   "^(?:Each|Every|One|A|An) (?P<單>(?:[a-z]+ )?[a-z]+) (?:costs?|sells for|is sold for|is priced at) {錢}(?: each)?\\.$",

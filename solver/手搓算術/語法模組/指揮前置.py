@@ -576,26 +576,54 @@ def _事實表答一(q: str) -> dict:
     from 數量正規 import 正規
     正題, 來源, 拒因 = 正規(q)
     if not 拒因:
+        import 成組期間
+        正題 = 成組期間.正規(正題)[0]
         import 吸附_發生
         正題, 拒因 = 吸附_發生.照問句(正題)
         if not 拒因:
             import 標準說法
             正題 = 標準說法.照題(正題)
-    if 拒因:
+            import 句法解壓
+            正題 = 句法解壓.補完整(正題)[0]
+            import 一樣多幾倍
+            前題, 正題 = (正題, 一樣多幾倍.照題(正題))
+            if 正題 != 前題 and ' dollars as ' in 正題:
+                正題 = re.sub('\\bHow much more money (does|do|did|will)\\b', 'How many more dollars \\1', 正題)
+            import 分裝比例
+            正題 = 分裝比例.照題(正題)
+    import 共用線
+    if not 拒因 and (折 := 共用線.折價(正題, _事實表答入)):
+        r = 折
+    elif 拒因:
         末各源.clear()
         末路.clear()
         r = {'判': '拒', '答': None, '因': 拒因, '表': '', '類': '規則守門', '來源': '題給量守門'}
     else:
         r = _事實表答入(正題)
+        if isinstance(r, dict) and r.get('判') == '答' and (答者(r) != '事實表'):
+            import 份與整體
+            import 共用線_分份
+            r = 份與整體.接(正題) or 共用線_分份.接(正題) or r
+        elif isinstance(r, dict):
+            import 份與整體
+            份 = 份與整體.接(正題)
+            if 份 and r.get('判') == '答' and (not 份與整體.同答(r, 份)):
+                r = dict(份, 判='拒', 答=None, 類='守門', 因=f"【份與整體】兩種讀法不同：{r.get('答')} 和 {份.get('答') or 份.get('因')}")
+            elif 份 and r.get('判') != '答':
+                r = 份
         if isinstance(r, dict) and r.get('判') != '答':
             import 每句出事實 as 每
             import 共用線
             原跡 = dict(每.讀跡表)
             接 = 共用線.接(正題, str(r.get('因') or ''))
             if not 接:
+                接 = 分裝比例.兩頭問(正題, _事實表答入, q)
+            if not 接:
                 每.讀跡表.clear()
                 每.讀跡表.update(原跡)
             r = 接 or r
+    if isinstance(r, dict) and r.get('判') == '答' and (漏 := 問句沒用到(正題, r.get('表') or '')):
+        r = dict(r, 判='拒', 答=None, 因=f'【漏讀】問句的「{漏}」沒有用到', 類='漏讀', 來源='出口覆蓋·問句')
     if 來源 and isinstance(r, dict):
         r['數量來源'] = 來源
     if isinstance(r, dict) and r.get('判') != '答':
@@ -1133,6 +1161,8 @@ def _事實表答本(q: str) -> dict:
         表 = 簿.輸出(None)[1]
         r = _模擬(表)
         源 = '每句出事實'
+        if r.get('判') != '答' and getattr(簿, '整題讀', None) == '圖形關係':
+            return {'判': '拒', '答': None, '因': f"【規則守門】圖形的關係都讀懂了，條件不夠：{r.get('拒因') or ''}", '表': 表, '類': '規則守門', '來源': 源}
         if r.get('判') == '未定' and (not _不定持有(q)):
             問帳 = str(簿.問 or '').split('@')[0]
             起帳 = {f[5]: f'{f[3]}.{f[4]}' for f in 簿.事實 if f[0] == '量' and len(f) > 5 and isinstance(f[5], str)}
@@ -1150,6 +1180,15 @@ def _事實表答本(q: str) -> dict:
                         首事.setdefault(str(端), 向)
             給方 = {k for k, v in 首事.items() if v == '給'}
             候 = [n for n, 角 in 簿.量角色.items() if 角.get('預設候選') and 簿.量名.get(n, 0) is None and (起帳.get(n) in 問帳們) and (起帳.get(n, '').split('.')[0] not in 給方)]
+            人名 = {v: k for k, v in 簿.人.items()}
+            文們 = 每句出事實._句們(q)[:-1]
+
+            def 先提過(n):
+                人 = 起帳.get(n, '').split('.')[0]
+                名 = 人名.get(人)
+                句 = [int(m[1]) for f in 簿.事實 if f[0] == '移轉' and 人 in (f[3], f[4]) and (m := re.match('S(\\d+)\\.', str(f[1])))]
+                return bool(名 and 句 and any((re.search(f'\\b{re.escape(str(名))}\\b', s) and re.search('\\d', s) for s in 文們[:min(句)])))
+            候 = [n for n in 候 if not 先提過(n)]
             if 候:
                 for n in 候:
                     簿.量名[n] = 0
@@ -1294,6 +1333,58 @@ def 人數當物量(q: str, 表) -> str:
             if '吸附·常用集體' in 典.get((w,), []) and M._幹(w) not in {M._幹(' '.join(名詞))} | ({名詞[0], M._幹(名詞[-1])} if len(名詞) == 2 else set()):
                 return f'題身 {n} {w} 是人數，表上當成 {物名.get(物, 物)} 的量'
     return ''
+_期名 = {'monthly': 'month', 'weekly': 'week', 'daily': 'day', 'yearly': 'year'}
+
+def 問句沒用到(q: str, 表: str) -> str:
+    from fractions import Fraction as _F
+    句們 = [s for s in 題文正規.切句(q.strip()) if s.strip()]
+    if len(句們) >= 2 and (not re.search('\\d', __import__('數量正規').正規(q)[0])) and (物 := re.search('(?i)\\bhow many ([a-z]+)', 句們[-1])) and re.search(f'(?i)(?<!as )\\b(?:a few|several|some|many|a lot of|lots of|plenty of) (?:[a-z]+ )?{物[1]}\\b', ' '.join(句們[:-1])):
+        return 物[1]
+    if len(句們) >= 2 and (約 := re.search('(?i)\\b(?:about|almost|nearly|roughly|approximately|around) (?:twice|half|double|triple|\\d+ times) (?:as |the |that\\b)', ' '.join(句們[:-1]))):
+        return 約[0].strip()
+    if len(句們) >= 2 and (占 := re.search('(?i)\\b\\d+ (?:out of|in) every \\d+ ([a-z]+)', ' '.join(句們[:-1]))):
+        import 每句出事實
+        幹, 餘 = (每句出事實._幹, ' '.join(句們[:-1]).replace(占[0], ' '))
+        有 = [幹(w) for m in re.finditer('(?<![\\w.])\\d[\\d,.]*((?: [a-z]+){1,3})', 餘) for w in m[1].split()]
+        if 有 and 幹(占[1].lower()) not in 有 and (幹(占[1].lower()) not in [幹(w) for w in re.findall('[a-z]+', 餘.lower())]):
+            return 占[1]
+    if not 表 or len(句們) < 2:
+        return ''
+    身, 問 = (' '.join(句們[:-1]), 句們[-1])
+    數樣 = '(?<![\\w/.])\\d[\\d,]*(?:\\.\\d+)?(?![\\w/%]|[.,]\\d)'
+    取 = lambda s: [(m, _F(m[0].rstrip(',').replace(',', ''))) for m in re.finditer(數樣, s)]
+    值, 身數 = (出口覆蓋數([表]), {n for _, n in 取(身)})
+    for m, n in 取(問):
+        if n not in 值 and n not in 身數 and (not re.search('(?i)\\b(?:the|these|those|all|both) $', 問[:m.start()])):
+            return ' '.join(問[m.start():].split()[:2]).rstrip('?.,')
+    期 = '(year|month|week|day)'
+    問期 = {x.lower() for x in re.findall(f'(?i)\\b(?:whole|entire|full|next|a|one|per|each|every|the) {期}\\b', 問)}
+    率期 = {x.lower() for x in re.findall(f'(?i)\\b(?:per|a|each|every) {期}\\b', q)} | {_期名[x.lower()] for x in re.findall('(?i)\\b(monthly|weekly|daily|yearly)\\b', q)}
+    if 問期 and 率期 and (not 問期 & 率期) and ('常識：1 ' not in re.sub('常識：1 percent', '', 表)) and (not re.search('\\b(?:12|52|365|7|30)\\b', 表)):
+        return next(iter(問期))
+    所求 = re.search('^問 (\\w+)\\s*$', 表, re.M)
+    if re.search('(?i)\\b(?:average|mean)\\b', 問) and 所求 and re.search(f'加總\\({所求[1]},', 表):
+        return 'average'
+    return '' if '問 圖形所求' in 表 else _問的東西沒給數(句們)
+_物主動 = '(?:has|have|is|travels?|moves?|goes|runs?|drives?|holds?|weighs?|costs?)'
+
+def _問的東西沒給數(句們) -> str:
+    import 每句出事實
+    幹 = lambda w: 每句出事實._幹(w.lower())
+    m = re.search('\\b(?:of|does|did|do|will|is|was|can|has) the ([a-z]+)(?= (?:travel|go|drive|cover|have|need|hold|cost|weigh|run|move)\\b|\\?| in [a-z ]+\\?)', 句們[-1])
+    if not m:
+        return ''
+    方單 = '(?i)\\bsquare (?=(?:centi|milli|kilo)?met|inch|feet|foot|yard|mile|unit|(?:c|m|k)?m\\b)'
+    x, 身 = (幹(m[1]), [re.sub(方單, '', s) for s in 句們[:-1]])
+    if any(((k := re.search('\\b(?:an?|the) ([a-z]+) (?:is|equals) (?:equal to |the same as )?(?:that|the [a-z ]+?) of (?:an?|the) ([a-z]+)\\b.*\\d', s)) and 幹(k[1]) == x != 幹(k[2]) for s in 身)):
+        return m[1]
+    有 = [s for s in 身 if x in {幹(w) for w in re.findall('[A-Za-z]+', s)}]
+    主句 = [(s, 幹(n[1])) for s in 身 if (n := re.match('(?:A|An|The) ([a-z]+) ' + _物主動 + '\\b', s))]
+    if not 有:
+        return m[1] if len({y for _, y in 主句}) >= 2 else ''
+    if any((re.search('\\d', s) for s in 有)) or not any((re.search('\\b(?:same|equal|as)\\b', s) for s in 有)):
+        return ''
+    return m[1] if any((re.search('\\d', s) and y != x for s, y in 主句)) else ''
 
 def 出口沒讀的句(q: str, 表們, 已登=frozenset()) -> str | None:
     import 每句出事實
@@ -1312,9 +1403,33 @@ def 出口沒讀的句(q: str, 表們, 已登=frozenset()) -> str | None:
             數.append(n in 值 or (百 and (n / 100 in 值 or 1 - n / 100 in 值 or 1 + n / 100 in 值)))
         if 數 and (not any(數)) and _該讀(s):
             return s
+        if 數 and (not any(數)) and _方向待定句(s, 每句出事實._句們(q)[-1]):
+            return s
         if 數 and (not all(數)) and _被動件事件(s, 每句出事實._句們(q)[-1]):
             return s
     return None
+_待定快 = None
+
+def _方向待定句(s: str, 問句: str) -> bool:
+    global _待定快
+    import json as _j
+    from pathlib import Path as _待定P
+    import 骨架
+    import 每句出事實
+    if _待定快 is None:
+        import 概念詞
+        表 = _待定P(__file__).resolve().parent / '英文階梯' / '概念表_分' / '移轉_得失.jsonl'
+        _待定快 = {w for l in open(表, encoding='utf-8') if (d := _j.loads(l)).get('細類') == '移轉·方向待定' and re.fullmatch('[a-z]+', d.get('詞') or '') for w in [d['詞'], *概念詞.詞形(d['詞'])]}
+    if re.search('\\b(?:would|could|should|if|unless|plans?|planned|wants?|wanted|hopes?|hoped|promised?|promises|intends?|going to|needs?|needed|expects?)\\b', s, re.I):
+        return False
+    try:
+        骨 = 骨架.骨架(s)
+    except Exception:
+        return False
+    if not 骨 or (骨.get('動') or '').lower() not in _待定快 or (not 骨.get('物')):
+        return False
+    物 = 每句出事實._幹(str(骨['物']).lower())
+    return any((每句出事實._幹(w) == 物 for w in re.findall('[a-z]+', 問句.lower())))
 
 def _被動件事件(s: str, 問句: str) -> bool:
     try:

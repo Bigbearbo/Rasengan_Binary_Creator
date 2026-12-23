@@ -840,6 +840,7 @@ def _拆子句(x, 方):
     if mz and (not re.match('^Before\\s+(?:that|this|then),', x)) and (not re.search('\\d', mz.group(1))) and (not any((_方向().get(w) for w in mz.group(1).split()))) and (not re.search('(?:ing|ed)\\b', mz.group(1))):
         x = x[mz.end():]
     x = re.sub('^(?:Then|Later(?: on)?|Next|After that|Afterwards?|Finally|Soon after),?\\s+(?=[A-Za-z])', lambda m: '', x)
+    x = re.sub('\\b(among|between) ((?:[A-Z][a-z]+, )+[A-Z][a-z]+), and (?=[A-Z][a-z]+\\b)', '\\1 \\2 and ', x)
     x = x[:1].upper() + x[1:]
     x = _主動化(x)
     try:
@@ -4205,6 +4206,9 @@ def _子類表(句們: list[str]) -> dict:
             if 修 in _非修飾 or 頭 in _非修飾 or (not re.search('s$', 頭)) or (修.endswith('s') and (not 修.endswith('ss'))):
                 continue
             表.setdefault(_幹(頭), set()).add(修)
+        for m in re.finditer('\\b(?:more|fewer|less|as many) ([a-z]+) ([a-z]+s)\\b[^.?!]*?\\b(?:than|as) (?:(?:he|she|they|it) (?:has|have|had|does|did) )?([a-z]+) ([a-z]+s)\\b', s):
+            if _幹(m[2]) == _幹(m[4]) and m[1] != m[3] and (not {m[1], m[3]} & set(_非修飾)):
+                表.setdefault(_幹(m[2]), set()).update((m[1], m[3]))
     return {k: v for k, v in 表.items() if len(v) >= 2}
 _代名歧義旗: list = []
 _剩全旗: list = []
@@ -4297,6 +4301,14 @@ def _讀本(q: str):
         return (讀者.簿, None)
     if 因.startswith('【規則守門】'):
         return (None, 因)
+    import 圖形關係
+    讀者 = _讀者()
+    因 = 圖形關係.讀(讀者, 句們)
+    if 因 is None:
+        讀者.簿.整題讀 = '圖形關係'
+        return (讀者.簿, None)
+    if 因 != '不歸':
+        return (None, 因)
     import 圖形
     讀者 = _讀者()
     因 = 圖形.讀(讀者, q)
@@ -4336,7 +4348,10 @@ def _讀本(q: str):
     讀者.句們 = 句們
     讀者.問年 = bool(re.search('(?i)\\bhow old\\b|\\bhow many years\\b[^?]*\\b(?:old|ages?|age)\\b', 句們[-1]))
     import 圖形
-    圖句 = 圖形.認領(讀者, 句們)
+    圖句 = 圖形關係.認領(讀者, 句們)
+    if isinstance(圖句, str):
+        return (None, 圖句)
+    圖句 = 圖句 or 圖形.認領(讀者, 句們)
     for i, s in enumerate(句們[:-1]):
         if i in 圖句:
             continue

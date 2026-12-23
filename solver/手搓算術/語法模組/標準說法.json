@@ -1,6 +1,152 @@
 {
  "說明": "#504 共用概念·先後／每：各種說法 → 主線已經會讀的一種標準說法。只換說法、不刪資訊、不先算；加說法＝加一行。{單1}＝第1組改單數、{三單2}＝第2組動詞改第三人稱（過去式不變）。問不含＝問句有這些字就不換。說法收集：視窗Gemini v15.1／v16（12-22）；標準說法：Claude 照主線實測挑。",
+ "買賣清單": {
+  "說明": "標準說法.買賣清單 的字表；加說法＝加一個字",
+  "動詞": [
+   "bought",
+   "buys",
+   "buy",
+   "purchased",
+   "purchases",
+   "purchase",
+   "ordered",
+   "orders",
+   "order",
+   "got",
+   "gets",
+   "sold",
+   "sells",
+   "sell",
+   "picked up",
+   "picks up",
+   "pick up",
+   "picked out"
+  ],
+  "前動": [
+   "wants to",
+   "wanted to",
+   "needs to",
+   "needed to",
+   "plans to",
+   "decides to",
+   "decided to",
+   "has to",
+   "also",
+   "then",
+   "later"
+  ],
+  "價錢引": [
+   "at",
+   "for",
+   "worth",
+   "costing",
+   "priced at",
+   "valued at",
+   "sold at",
+   "sold for",
+   "selling for",
+   "selling at",
+   "that cost",
+   "that costs",
+   "which cost",
+   "which costs",
+   "that are",
+   "that were",
+   "that is",
+   "that was",
+   "which were",
+   "which are",
+   "costing him",
+   "costing her",
+   "at a price of",
+   "at a cost of",
+   "for the price of",
+   "at the price of",
+   "at the cost of",
+   "that cost him",
+   "that cost her",
+   "for only",
+   "for just",
+   "at only"
+  ],
+  "每個": [
+   "each",
+   "apiece",
+   "a piece",
+   "each one"
+  ],
+  "花在": [
+   "spent",
+   "spends",
+   "spend",
+   "paid",
+   "pays"
+  ],
+  "花費問": "\\b(?:spend|spent|pay|paid|left|remain|remains|remaining|change)\\b",
+  "花費問不含": "\\b(?:more|less|fewer|than|each|per|average|percent|percentage|fraction|if|how many)\\b",
+  "物不含": [
+   "and",
+   "for",
+   "at",
+   "with",
+   "that",
+   "which",
+   "costs",
+   "cost",
+   "priced",
+   "worth",
+   "more",
+   "off",
+   "discount",
+   "less",
+   "than",
+   "each",
+   "additional",
+   "total"
+  ]
+ },
  "規則": [
+  {
+   "狀態": "說法=縮寫否定",
+   "例": "How many students don't ride the bus?",
+   "中": true,
+   "式": "\\b(do|does|did|is|are|was|were|has|have|had)n't(?= (?!he\\b|she\\b|they\\b|it\\b|you\\b|we\\b)[a-z])",
+   "換": "{1} not"
+  },
+  {
+   "狀態": "先後=問最初",
+   "例": "How much money does Amy receive from the original division?",
+   "中": true,
+   "式": "\\bfrom the (?:original|initial|first) (?:division|split|sharing|share|distribution)\\b",
+   "換": "originally"
+  },
+  {
+   "狀態": "說法=在哪裡",
+   "例": "Working at a shop, Bob sells 30 pens at $2 each.",
+   "式": "^(?:Working|Shopping|Eating|Dining|Volunteering|Helping|Helping out) (at|in) ((?:a|an|the|his|her|their) [a-z -]+), ((?:[A-Z][a-z]+|he|she|they) [^?]*)$",
+   "換": "{大1} {2}, {3}"
+  },
+  {
+   "狀態": "說法=問剩多少錢",
+   "例": "What amount of money remains with Amy?",
+   "式": "^(?:What|How much)(?: is the)?(?: total)?(?: amount(?: of)?)? money (?:remains|is left|remained|was left|is remaining) (?:with|for|to) ([A-Z][a-z]+)(?: (?:after|now|once)\\b[^?\\d]*)?\\?$",
+   "換": "How much money does {1} have left?",
+   "題式": "\\A(?![\\s\\S]*(?:%|\\d/\\d|\\b(?:half|third|thirds|quarter|quarters|fourth|fifth|percent|twice|thrice|double|triple|times|same|rest)\\b))[\\s\\S]*\\$"
+  },
+  {
+   "狀態": "說法=問剩多少錢",
+   "例": "What is the amount of money Wyatt has remaining?",
+   "式": "^What (?:is|was|will be) the (?:total )?amount(?: of money)? (?:that )?([A-Z][a-z]+) (?:has|had|will have) (?:remaining|left|left over)(?: (?:after|now|once)\\b[^?\\d]*)?\\?$",
+   "題式": "\\A(?![\\s\\S]*(?:%|\\d/\\d|\\b(?:half|third|thirds|quarter|quarters|fourth|fifth|percent|twice|thrice|double|triple|times|same|rest)\\b))[\\s\\S]*\\$",
+   "換": "How much money does {1} have left?"
+  },
+  {
+   "狀態": "說法=問剩多少錢",
+   "例": "How much money does Delores have remaining?",
+   "式": "^(?:In dollars, )?[Hh]ow much(?: money)? (?:does|did|will|would) ([A-Z][a-z]+) (?:still )?have (?:remaining|left over)(?: (?:after|now|once)\\b[^?\\d]*)?\\?$",
+   "題式": "\\A(?![\\s\\S]*(?:%|\\d/\\d|\\b(?:half|third|thirds|quarter|quarters|fourth|fifth|percent|twice|thrice|double|triple|times|same|rest)\\b))[\\s\\S]*\\$",
+   "換": "How much money does {1} have left?"
+  },
   {
    "狀態": "先後=倒敘",
    "例": "Before Nina gave 4 shells to Tom, she had 13 shells.",
@@ -607,6 +753,26 @@
    "例": "How much time elapses during the class?",
    "式": "^How much time (?:elapses|elapsed) during (?:it|the [a-z]+)\\?$",
    "換": "How long does it last?"
+  },
+  {
+   "狀態": "說法=多幾單位沒說比誰",
+   "例": "How many miles farther did Tamika drive?",
+   "式": "^How many (?:more )?([a-z]+)(?: farther| further)? (did|does) ([A-Z][a-z]+) ([a-z]+)\\?$",
+   "問含": "\\b(?:more|farther|further)\\b",
+   "換": "How many more {1} {2} {3} {4} than {另人}?"
+  },
+  {
+   "狀態": "說法=多幾單位",
+   "例": "How many miles farther did Tamika drive than Logan?",
+   "式": "^How many ([a-z]+) (?:farther|further) (did|does) ([A-Z][a-z]+) ([a-z]+) than ([A-Z][a-z]+)(?: did| does)?\\?$",
+   "換": "How many more {1} {2} {3} {4} than {5}?"
+  },
+  {
+   "狀態": "說法=幾盒各幾個",
+   "例": "There are 3 boxes of 12 pencils.",
+   "式": "^There (are|were) (\\d+) ([a-z]+s) of (\\d+) ([a-z]+s)\\.$",
+   "問不含": "\\b(?:left|leftover|remain\\w*|extra|fit)\\b",
+   "換": "There {1} {2} {3}. Each {單3} has {4} {5}."
   }
  ]
 }

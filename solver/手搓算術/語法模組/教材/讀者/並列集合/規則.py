@@ -48,6 +48,9 @@ def _寫並列合計(讀者, 句號: int, 句: str, 人名們: list[str], item_r
     教材.註(簿, ID, _名)
     讀者.物最近 = 物幹
     return None
+import 數詞 as _數詞
+_人數詞 = {w: v for w, v in _數詞.個.items() if v >= 2}
+_人數式 = '\\b(' + '|'.join(sorted(_人數詞, key=len, reverse=True)) + '|\\d+)\\b'
 
 def _寫並列平均(讀者, 句號: int, 句: str, 人名們: list[str], item_raw: str):
     import 教材
@@ -98,6 +101,8 @@ def _帳人們(簿) -> dict:
             對 = [(f[3], f[4])]
         elif f[0] == '移轉':
             對 = [(f[3], f[5]), (f[4], f[5])]
+        elif f[0] == '比較':
+            對 = [(str(x).split('@')[0], f[5]) for x in (f[3], f[4]) if str(x).split('@')[0] in 簿.人.values()]
         else:
             continue
         for 人, 物號 in 對:
@@ -121,6 +126,9 @@ def _平均問(讀者, q: str):
         物號 = 簿.物號(next(iter(物們)))
     else:
         if len(帳) != 1:
+            問幹 = {'dollar' if w.lower() == 'money' else M._幹(w) for w in re.findall('[A-Za-z]+', q)}
+            帳 = {k: v for k, v in 帳.items() if {v2: k2 for k2, v2 in 簿.物.items()}.get(k) in 問幹}
+        if len(帳) != 1:
             return None
         物號 = next(iter(帳))
     物 = {v: k for k, v in 簿.物.items()}.get(物號)
@@ -138,9 +146,9 @@ def _平均問(讀者, q: str):
             全員 = {p for v in _帳人們(簿).values() for p in v}
             if 全員 - set(人號們):
                 return '【規則守門】問 their average，題身有人沒有這個物的帳（指誰不明）'
-    elif re.search('\\b(two|three|four|five|six|\\d+)\\b', of.lower()):
-        w = re.search('\\b(two|three|four|five|six|\\d+)\\b', of.lower())[1]
-        n = int(w) if w.isdigit() else _表['數詞'][w]
+    elif re.search(_人數式, of.lower()):
+        w = re.search(_人數式, of.lower())[1]
+        n = int(w) if w.isdigit() else _人數詞[w]
         if len(有帳) != n:
             return None
         人號們 = list(有帳)
@@ -234,7 +242,7 @@ def _單(w: str) -> str:
     return 詞形.詞組單數(w.lower()) if w else ''
 
 def _個數(w: str) -> int:
-    return int(w) if w.isdigit() else _表['數詞'][w.lower()]
+    return int(w) if w.isdigit() else _人數詞[w.lower()]
 
 def _群式(鍵: str, 群: dict | None=None) -> str:
     表 = _表['不點名群']
