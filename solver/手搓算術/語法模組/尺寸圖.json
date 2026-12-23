@@ -206,6 +206,7 @@
   "cubic": "正方體"
  },
  "略形容": [
+  "chicken",
   "large",
   "small",
   "big",
@@ -477,6 +478,7 @@
    "a",
    "an",
    "the",
+   "my",
    "it",
    "its",
    "is",
@@ -506,6 +508,9 @@
    "left",
    "leaving",
    "leaves",
+   "opening",
+   "dad",
+   "mom",
    "leave",
    "open",
    "needs",
@@ -538,6 +543,8 @@
   "環": [
    "around",
    "surrounds",
+   "surrounded",
+   "by",
    "wide",
    "all",
    "sides",
@@ -560,6 +567,8 @@
   ],
   "水深": [
    "water",
+   "fills",
+   "to",
    "filled",
    "poured",
    "into",
@@ -580,6 +589,7 @@
   "切": [
    "cut",
    "cuts",
+   "pieces",
    "into",
    "divided",
    "divides",
@@ -618,6 +628,9 @@
   "圍": [
    "puts",
    "put",
+   "putting",
+   "must",
+   "have",
    "goes",
    "around",
    "all",

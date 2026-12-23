@@ -102,6 +102,9 @@ def 拆問(問: str, 身們=()):
 def 照題(題):
     import 題文正規
     句們 = 題文正規.切句(題)
+    if 句們 and (m := re.fullmatch('(?i)using (pi = [\\d.]+|[\\d.]+ for pi), ((?:find|calculate|what|how) .+?)[.?]', 句們[-1])):
+        句們[-1:] = [f'Use {m[1]}.', f'{m[2][0].upper()}{m[2][1:]}?']
+        題 = ' '.join(句們)
     if not 句們 or not 句們[-1].endswith('?'):
         return 題
     法 = 拆問(句們[-1], 句們[:-1])

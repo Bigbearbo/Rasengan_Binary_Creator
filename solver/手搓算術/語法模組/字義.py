@@ -228,6 +228,48 @@ _全裝 = re.compile(f"(?P<c>\\b{_數} (?:[a-z-]+ )?{_名}),? all (?={_或(_詞[
 
 def _all是每(句: str) -> str:
     return _全裝.sub('\\g<c>, each ', 句)
+_掉 = re.compile(f'^(?P<前>{_誰} (?:(?:accidentally|also|then) )?)drop(?P<時>s|ped) (?P<量>{_數}(?: (?:of (?:the|his|her|their|them)|(?!degrees|points|percent|dollars|feet|pounds|places)[a-z]+))*?)(?P<後>(?: (?:on (?:the|his|her) way(?: (?:home|back|there|to [a-z ]+))?|on the (?:street|road|bus|train)|by accident|along the way))?)\\.$')
+
+def _讀掉了(句: str, 題: str):
+    m = _掉.match(句)
+    if not m or re.search('\\b(?:off|in|into|inside|onto|to|down)\\b', m['量']) or re.search('\\bdrop\\b|\\bpick(?:s|ed) (?:them|it|the|some|\\w+ of them) |\\bpick(?:s|ed) up (?:them|it|the|\\w+ of them|all)\\b|\\b(?:breaks?|broken?|cracks?|cracked|survive)', 題):
+        return None
+    return f"{m['前']}{('loses' if m['時'] == 's' else 'lost')} {m['量']}{m['後']}."
+_給字 = dict(_詞['帶給']['字'])
+_帶給 = re.compile(f'^(?P<前>{_誰} (?:(?:then|also|later) )?)(?P<動>{_或(_給字)}) (?:(?P<乙>[A-Z][a-z]+) (?P<量>{_數} {_名})|(?P<量2>{_數} {_名}) (?:over )?to (?P<乙2>[A-Z][a-z]+))\\.$')
+
+def _讀帶給(句: str, 別句: str):
+    m = _帶給.match(句)
+    乙 = m and (m['乙'] or m['乙2'])
+    if not m or not re.search(f'\\b{乙} (?:has|had|have|owns|owned) \\d', 別句) or 乙 in m['前']:
+        return None
+    return f"{m['前']}{_給字[m['動']]} {m['量'] or m['量2']} to {乙}."
+_沒事 = _詞['沒發生事']
+_狀態句 = re.compile(f"^(?:There|{_誰}|(?:A|An|Each|Every) [a-z]+) (?:(?P<現>{_或(_沒事['狀態動詞'])})|(?P<過>{_或(_沒事['過去狀態'])})) [^,;]+\\.$")
+_合計現 = re.compile(f"\\b({_或(_沒事['合計'])}) now\\?$", re.I)
+_問原來 = re.compile(f"^(How many .+? (?:does|do|did) .+? have) {_或(_沒事['原來'])}\\?$", re.I)
+
+def _去問句時間(句們: list):
+    import 每句出事實
+    問 = 句們[-1]
+    新 = _合計現.sub('\\1?', 問) if _合計現.search(問) else _問原來.sub('\\1?', 問)
+    if 新 == 問:
+        return None
+    時 = set()
+    for s in 句們[:-1]:
+        m = _狀態句.match(s)
+        if not m or 每句出事實._句向(s) & {'得', '失'} or re.search(f"\\b{_或(_沒事['時間詞'])}\\b", s, re.I) or re.search(' (?:and|but|while) (?:he|she|it|they|then)\\b', s):
+            return None
+        時.add('現' if m['現'] else '過')
+    return [*句們[:-1], 新] if len(時) == 1 else None
+_序裝 = _詞['第幾個裝著']
+_裝字 = dict(_序裝['字'])
+_第幾裝 = re.compile(f"\\b(?P<前>the {_或(_序裝['序'])}(?: (?!and\\b)[a-z]+)?) (?P<動>includes|included) (?={_數} )", re.I)
+_問第幾裝 = re.compile(f"\\b(?P<前>(?:does|did) the {_或(_序裝['序'])}(?: [a-z]+)?) include\\b", re.I)
+
+def _讀第幾裝(句: str):
+    新 = _第幾裝.sub(lambda m: f"{m['前']} {_裝字[m['動'].lower()]} ", 句) if 句.endswith('.') else _問第幾裝.sub('\\g<前> contain', 句)
+    return 新 if 新 != 句 else None
 
 def 照題(題: str) -> str:
     句們 = re.split('(?<=[.!?])\\s+', 題.strip())
@@ -240,13 +282,14 @@ def 照題(題: str) -> str:
         題 = ' '.join(清)
     原 = 題
     出, 動 = ([], False)
-    句們 = [_all是每(s) for s in 句們]
+    句們 = [_讀第幾裝(s) or s for s in map(_all是每, 句們)]
+    句們 = _去問句時間(句們) or 句們
     if ' '.join(句們) != ' '.join(題.split()):
         動 = True
     for i, 句 in enumerate(句們):
         新 = None
         if i < len(句們) - 1 and 句.endswith('.'):
-            新 = _讀換(句) or _讀還(句, ' '.join(句們[:i])) or _讀不在(句, 句們[-1]) or _讀其中(句, 句們[i - 1] if i else '', ' '.join(句們[i + 1:])) or _讀每第幾(句)
+            新 = _讀掉了(句, 題) or _讀帶給(句, ' '.join(句們[:i] + 句們[i + 1:])) or _讀換(句) or _讀還(句, ' '.join(句們[:i])) or _讀不在(句, 句們[-1]) or _讀其中(句, 句們[i - 1] if i else '', ' '.join(句們[i + 1:])) or _讀每第幾(句)
         if 新 and '. ' in 新 and (' of the ' in 新):
             整, 份 = 新.split('. ', 1)
             新 = f'{整}. {_讀不在(份, 句們[-1]) or 份}'

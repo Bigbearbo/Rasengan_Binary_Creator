@@ -551,7 +551,20 @@ def _做插話(句們: list[str]) -> list | None:
 
 def _原形們(鍵: str) -> list[str]:
     return sorted({_原(w) for w in _表[鍵]} | set(_表[鍵]))
-_做們 = (_做插話, _做黏句, _做已有, _做兩時, _做早上, _做比, _做連字號, _做間接問, _做同做, _做倒裝, _做各有, _做條件, _做帶著, _做整體, _做因為, _做放走, _做其中, _做先後)
+_一樣 = '(?:\\d+|an?) (?:more )?(?:[a-z-]+ ){0,2}?[a-z-]+'
+_共尾 = re.compile(f'^(?P<頭>(?:[A-Z][a-z]+(?: [a-z]+)*, )?(?:Then |Later )?(?:{_人}|[Hh]e|[Ss]he|[Tt]hey|(?:The|His|Her|Their) [a-z]+)) (?P<動>[a-z]+) (?P<列>{_一樣}(?:, {_一樣})*,? and {_一樣}) (?P<尾>(?:to|from) (?:{_人}|him|her|them|(?:the|his|her|their|a|an) [a-z]+(?: [a-z]+)?))(?P<時> (?:today|yesterday|on [A-Z][a-z]+))?\\.$')
+
+def _做共用尾(句們: list[str]) -> list | None:
+    for i, s in enumerate(句們[:-1]):
+        m = _共尾.match(s)
+        if not m or _原(m['動']) not in _表['得到'] + _表['失去']:
+            continue
+        樣 = re.split(',? and |, ', m['列'])
+        if any((re.search('\\b(?:to|from|of|for|each|dollars?|cents?)\\b', x) for x in 樣)):
+            continue
+        return [(i, [f"{m['頭']} {m['動']} {x} {m['尾']}{m['時'] or ''}." for x in 樣], '共用尾')]
+    return None
+_做們 = (_做共用尾, _做插話, _做黏句, _做已有, _做兩時, _做早上, _做比, _做連字號, _做間接問, _做同做, _做倒裝, _做各有, _做條件, _做帶著, _做整體, _做因為, _做放走, _做其中, _做先後)
 
 def 還原(題: str) -> tuple[str, list[tuple[str, str, str]]]:
     if '\n' in 題.strip() or not re.search('\\d', 題):

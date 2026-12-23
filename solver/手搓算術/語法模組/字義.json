@@ -176,6 +176,134 @@
    "of their"
   ]
  },
+ "沒發生事": {
+  "說明": "描述只講現在有幾個、沒有誰做了什麼 → 問 altogether now、at first 都是問那個數，時間詞拿掉",
+  "狀態動詞": [
+   "has",
+   "have",
+   "holds",
+   "hold",
+   "contains",
+   "contain",
+   "owns",
+   "own",
+   "is",
+   "are"
+  ],
+  "過去狀態": [
+   "had",
+   "held",
+   "contained",
+   "owned",
+   "was",
+   "were"
+  ],
+  "時間詞": [
+   "now",
+   "then",
+   "later",
+   "first",
+   "before",
+   "after",
+   "afterwards",
+   "today",
+   "yesterday",
+   "tomorrow",
+   "ago",
+   "originally",
+   "initially",
+   "already",
+   "still",
+   "left",
+   "start",
+   "started",
+   "beginning",
+   "until",
+   "when",
+   "once",
+   "used"
+  ],
+  "合計": [
+   "altogether",
+   "in total",
+   "in all",
+   "combined",
+   "together"
+  ],
+  "原來": [
+   "at first",
+   "originally",
+   "initially",
+   "in the beginning",
+   "to begin with",
+   "to start with",
+   "at the start",
+   "at the beginning"
+  ]
+ },
+ "帶給": {
+  "說明": "把東西帶到一個人那裡＝交給他；帶到地方（to school）不是",
+  "字": [
+   [
+    "brings",
+    "gives"
+   ],
+   [
+    "brought",
+    "gave"
+   ],
+   [
+    "takes",
+    "gives"
+   ],
+   [
+    "took",
+    "gave"
+   ],
+   [
+    "carries",
+    "gives"
+   ],
+   [
+    "carried",
+    "gave"
+   ],
+   [
+    "delivers",
+    "gives"
+   ],
+   [
+    "delivered",
+    "gave"
+   ]
+  ]
+ },
+ "第幾個裝著": {
+  "說明": "The first included 9 carnations：第一束裡有 9 朵，include＝contain",
+  "序": [
+   "first",
+   "second",
+   "third",
+   "fourth",
+   "fifth",
+   "last",
+   "other"
+  ],
+  "字": [
+   [
+    "includes",
+    "contains"
+   ],
+   [
+    "included",
+    "contained"
+   ],
+   [
+    "include",
+    "contain"
+   ]
+  ]
+ },
  "還": {
   "說明": "同一個意思換成主線會的那個字：左邊任何一個 → 右邊",
   "字": [

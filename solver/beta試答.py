@@ -22,6 +22,7 @@ SOLVER_BETA_DIR = os.path.join(os.path.dirname(SOLVER_DIR), "solver_beta")
 _鎖 = threading.Lock()
 _載 = None
 _proc = None
+首題秒 = 90
 
 
 def 底版():
@@ -126,13 +127,16 @@ def _試答子程序(q, 秒=20):
 
         t = threading.Thread(target=_讀, daemon=True)
         t.start()
-        t.join(秒)
+        # 剛開的子程序第一題要載入模組和編譯規則（閒的桌機量到 14 秒）；照 20 秒算，機器一忙就殺掉重開、永遠暖不起來（12-24 v1.34.0 冒煙）
+        限 = 秒 if getattr(p, "答過", False) else max(秒, 首題秒)
+        t.join(限)
         if t.is_alive():
             _殺子()
-            return {"判": "錯誤", "因": f"Beta 模組出錯（逾時 {秒} 秒）"}
+            return {"判": "錯誤", "因": f"Beta 模組出錯（逾時 {限} 秒）"}
         if "err" in box or not box.get("line"):
             _殺子()
             return {"判": "錯誤", "因": "Beta 模組出錯（子程序異常結束）"}
+        p.答過 = True
         try:
             return json.loads(box["line"])
         except Exception as e:      # noqa: BLE001

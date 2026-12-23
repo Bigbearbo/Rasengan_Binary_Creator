@@ -171,6 +171,10 @@ def 判斷(題: str) -> list[dict]:
                 if not any((re.search(f'\\b{re.escape(n)}s?\\b', o.lower()) for o in 身 if o is not s for n in 名們)):
                     判('可略', f"S1 純靜態句，物件 {名們} 跟所求 {目['物']} 不相交")
                     continue
+            無主 = [o for o in 身 if (m := re.match('^\\d[\\d,]* (?:of the )?([a-z]+) (?!(?:is|are|was|were|costs?)\\b)[a-z]+', o)) and _幹(m[1]) in 名們]
+            if 重疊 and 無主:
+                判('不可略', f'沒說是誰的：{無主[0][:50]}')
+                continue
             if 重疊 and (not 目['合']) and (len(目['主']) == 1) and (主 not in (None, 'There', 'He', 'She', 'They', 'It')) and (主.lower() != 目['主'][0].lower()) and (not any((re.search(f'\\b{re.escape(主.lower())}\\b', o.lower()) and _連帶.search(o.lower()) for o in 身 if o is not s))):
                 判('可略', f"S2 他者 {主} 的純靜態初始帳（問 {目['主'][0]}），沒有比較／合計連結")
                 continue

@@ -91,6 +91,39 @@ def _去方(w):
             return w[:-len(f)]
     return w
 
+def _時點(片):
+    詞 = 庫['發生沒']
+    有 = lambda 類: any((w in 片 for w in 詞[類].split()))
+    動 = f"(?:[再又也就]|[^，。0-9]{{0,4}}?[給幫向跟])?(?:{'|'.join(詞['得失'].split())})"
+    未 = 有('未來') or 有('打算') or (bool(re.search(f'(?:(?<![不機社誤])[想會要]|準備)(?:再|又|也)?{動}', 片)) and (not re.search('每|需要|只要|重要|一共要|總共要|共要', 片)))
+    return {'未': bool(未), '成': 有('成真'), '兩可': bool(re.search(f"(?:{'|'.join(詞['兩可'].split())}){動}", 片))}
+
+def 發生的(題):
+    片 = re.split('([，。！？?；;])', 題)
+    句 = 片[0::2]
+    標 = 片[1::2] + ['']
+    數 = f'[0-9{_中}]'
+    問 = next((i for i in range(len(句) - 1, -1, -1) if re.search('幾|多少', 句[i])), None)
+    if 問 is None:
+        return 題
+    未 = [i for i, x in enumerate(句) if i != 問 and re.search(數, x) and _時點(x)['未']]
+    if re.search('平分|平均|每', 題):
+        return 題
+    if any((w in 句[問] for w in ('現在', '目前'))) and any((_時點(x)['兩可'] and re.search(數, x) for x in 句[:問])):
+        raise 拒('決定了，但沒說做了沒')
+    if not 未:
+        return 題
+    問句 = '，'.join(句[max([i + 1 for i in range(問) if 標[i] in '。！？?；;' or re.search(數, 句[i])] + [0]):問 + 1])
+    if _時點(問句)['未'] or re.search('後|到時', 問句):
+        return 題
+    if any((_時點(x)['成'] for x in 句)):
+        raise 拒('打算的事後來有沒有做，還不會')
+    if not any((w in 問句 for w in 庫['時點']['今'].split() + ['今天'] if w != '最後')):
+        raise 拒('有還沒發生的事，不清楚問的是現在還是以後')
+    if any((i > 未[0] and i != 問 and (i not in 未) and re.search(數, x) for i, x in enumerate(句))):
+        raise 拒('還沒發生的事後面又有別的數量，不清楚發生了沒')
+    return ''.join((x + b for i, (x, b) in enumerate(zip(句, 標)) if i not in 未))
+
 def 題內詞(句們):
     物, 人 = (set(), {})
     全 = '，'.join(句們)

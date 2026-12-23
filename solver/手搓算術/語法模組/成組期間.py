@@ -18,8 +18,36 @@ def 含(q, xs):
 成組 = re.compile(f'(?<![\\w.,/+$-]){量} +(?P<g>{選(組)})\\b', re.I)
 率 = re.compile(f"\\b{選(表['率'])} +(?P<u>{選(時間)})\\b", re.I)
 期 = re.compile(f"\\b(?P<p>{選(表['期間'])}) +{量} +(?P<t>{選([*時間, *時間.values(), *表['工作週']])})\\b", re.I)
+_打 = 'dozens?'
+_問幾打 = re.compile(f'\\bhow many (?:(?:more|fewer|less) )?(?P<打>{_打}(?: of)? )(?P<x>[a-z]+)\\b[^.?!]*\\?$', re.I)
+
+def 用打來數(q):
+    問 = _問幾打.search(q)
+    if not 問:
+        return None
+    x, 改 = (re.escape(問['x']), [(問.start('打'), 問.end('打'), 問['打'], '')])
+    身 = q[:max(q.rfind('. ', 0, 問.start()), 0)]
+    問頭 = q[len(身):問.start('打')] + q[問.end('打'):]
+    if not 身 or re.search('\\d', 問頭) or 含(身 + '.', ['each', 'per', 'every', 'half', 'quarter', 'third', 'score', 'pair', 'pairs', 'percent']) or re.search('[$%/]|\\d[.,]\\d', 身):
+        return None
+    for m in re.finditer(f"\\b(?:\\d+|{選([k for k in 數 if k not in ('a', 'an')])}|an?(?= dozen\\b))\\b", 身, re.I):
+        n, 尾 = (int(m[0]) if m[0].isdigit() else 數.get(m[0].lower(), 1), 身[m.end():])
+        if (t := re.match(f' {_打}(?: of)?(?= )(?! (?:and|or)\\b)', 尾, re.I)):
+            改.append((m.start(), m.end() + t.end(), m[0] + t[0], str(n)))
+        elif re.match(' times\\b', 尾):
+            continue
+        elif re.match(f' (?:more |fewer |less )?{x}\\b', 尾, re.I) and n % N.倍['dozen'] == 0:
+            改.append((m.start(), m.end(), m[0], str(n // N.倍['dozen'])))
+        else:
+            return None
+    出 = q
+    for a, b, _, 新 in sorted(改, reverse=True):
+        出 = 出[:a] + 新 + 出[b:]
+    return (出, sorted(改)) if len(改) > 1 else None
 
 def 正規(q):
+    if (打 := 用打來數(q)):
+        return 打
     改 = []
 
     def 記(m, 新):

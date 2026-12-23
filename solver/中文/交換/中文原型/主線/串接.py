@@ -27,6 +27,10 @@ def _舊讀(題):
 
 def 解(題):
     法 = os.environ.get('中文讀法', '串接')
+    try:
+        題 = 解題.D.發生的(題)
+    except 解題.拒 as e:
+        return {'答': None, '誰答': None, '新': (None, f'衝突：{e}'), '舊': None}
     新 = None if 法 == '舊' else 解題.解(題)
     if 新 and (新[0] is not None or 法 == '新' or 新[1].startswith('衝突：')):
         return {'答': 新[0], '誰答': '新' if 新[0] is not None else None, '新': 新, '舊': None}

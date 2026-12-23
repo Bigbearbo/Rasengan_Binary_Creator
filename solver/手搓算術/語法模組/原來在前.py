@@ -8,6 +8,14 @@ def _去時間(句: str) -> str:
     s = re.sub(f'(?i)^{_時},? (?=\\S)', '', 句.rstrip('.').strip())
     return re.sub(f'(?i),? {_時}$', '', s)
 _原有 = re.compile(f'^(?P<誰>{_誰}|It|it|I|We) (?:had|started with|began with) (?P<n>\\$?\\d[\\d,]*(?:\\.\\d+)?)(?P<物> [a-z]+(?: [a-z]+)?)?(?: (?:at first|before|before that|originally|to start with|to begin with|in the beginning))?$')
+_那之前 = re.compile('^Before (?:that|this|it|then|[a-z]+ing(?: (?:it|this|them|(?:the|this|that|his|her|their|these|those) [a-z]+))?), (?P<誰>[A-Z][a-z]+) had (?P<餘>\\$?\\d[\\d,]*(?:\\.\\d+)?(?: [a-z]+){0,2})\\.$')
+
+def _那之前有(句們: list):
+    for i, 句 in enumerate(句們[1:-1], 1):
+        m = _那之前.match(句)
+        if m and len(re.findall(f"\\b{m['誰']}\\b", ' '.join(句們[:i]))) == 1 and (not re.search(f"\\b{m['誰']} (?:has|had|started|began)\\b", ' '.join(句們[:i]))):
+            return [f"{m['誰']} had {m['餘']}.", *句們[:i], *句們[i + 1:]]
+    return None
 
 def _排(句們: list):
     import 每句出事實
@@ -37,5 +45,5 @@ def _排(句們: list):
 
 def 排回(題: str) -> str:
     句們 = re.split('(?<=[.!?])\\s+', 題.strip())
-    出 = _排(句們)
+    出 = _那之前有(句們) or _排(句們)
     return ' '.join(出) if 出 else 題

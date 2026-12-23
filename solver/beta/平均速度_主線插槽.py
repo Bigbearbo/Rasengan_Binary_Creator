@@ -77,6 +77,13 @@ def _載入規則() -> Dict[str, Any]:
     _快取規則 = {'模糊式': 模糊式, '數值式': 數值式, '距對照': 距對照, '時對照': 時對照, '速對照': 速對照, '距換表': 距換表, '時換表': 時換表, '順流詞': 順流詞, '逆流詞': 逆流詞, '敘述式們': 敘述式們, '問殼們': 問殼們, '相對敘述式們': 相對敘述式們, '相對問殼們': 相對問殼們}
     return _快取規則
 
+def _轉非負數(字: str) -> Optional[Fraction]:
+    try:
+        v = Fraction(字.replace(',', ''))
+        return v if v >= 0 else None
+    except Exception:
+        return None
+
 def _轉正數(s: str) -> Optional[Fraction]:
     try:
         v = Fraction(s.replace(',', '').strip())
@@ -284,9 +291,9 @@ def _讀相對句(讀者: Any, i: int, s: str, 規: Dict[str, Any]) -> Optional[
         if 型 == '相向相遇':
             if m.group(1):
                 _登或找相對格(簿, 相狀, i, m.start(1), m.group(1), Fraction(2), '相對主體數')
-            dv, v1v, v2v = (_轉正數(m.group(2)), _轉正數(m.group(4)), _轉正數(m.group(6)))
+            dv, v1v, v2v = (_轉非負數(m.group(2)), _轉正數(m.group(4)), _轉正數(m.group(6)))
             du, su1, su2 = (_規距(m.group(3), 規), _規速(m.group(5), 規), _規速(m.group(7), 規))
-            if not (dv and v1v and v2v and du and su1 and su2):
+            if dv is None or not (v1v and v2v and du and su1 and su2):
                 return '相對運動句：相向數值或單位無效'
             dg, d換 = _登或找相對格(簿, 相狀, i, m.start(2), m.group(2), dv, '相對距離')
             v1g, _ = _登或找相對格(簿, 相狀, i, m.start(4), m.group(4), v1v, '相對速率')
@@ -297,6 +304,96 @@ def _讀相對句(讀者: Any, i: int, s: str, 規: Dict[str, Any]) -> Optional[
             if not (rd and rv1 and rv2) or not (核維度(rd[0]) and 核維度(rv1[0]) and 核維度(rv2[0])):
                 return '相對運動句：相向維度不相容'
             相狀['相向'] = {'距基': rd[1], 'v1基': rv1[1], 'v2基': rv2[1]}
+            if i >= 0:
+                相狀['已讀句'].add(i)
+            return None
+        if 型 == '相向距':
+            if m.group(1):
+                _登或找相對格(簿, 相狀, i, m.start(1), m.group(1), Fraction(2), '相對主體數')
+            dv, du = (_轉非負數(m.group(2)), _規距(m.group(3), 規))
+            if dv is None or not du:
+                return '相對運動句：相向距無效'
+            dg, d換 = _登或找相對格(簿, 相狀, i, m.start(2), m.group(2), dv, '相對距離')
+            rd = _轉距基(簿, t, 號, dg, du, d換, 規)
+            if not rd or not 核維度(rd[0]):
+                return '相對運動句：相向距維度不相容'
+            相狀.setdefault('相向分', {})['距基'] = rd[1]
+            if 'v1基' in 相狀['相向分'] and 'v2基' in 相狀['相向分']:
+                相狀['相向'] = {'距基': rd[1], 'v1基': 相狀['相向分']['v1基'], 'v2基': 相狀['相向分']['v2基']}
+            if i >= 0:
+                相狀['已讀句'].add(i)
+            return None
+        if 型 == '相向雙速':
+            if m.group(1):
+                _登或找相對格(簿, 相狀, i, m.start(1), m.group(1), Fraction(1), '相對主體數')
+            v1v, v2v = (_轉正數(m.group(2)), _轉正數(m.group(4)))
+            su1, su2 = (_規速(m.group(3), 規), _規速(m.group(5), 規))
+            if not (v1v and v2v and su1 and su2):
+                return '相對運動句：相向雙速無效'
+            v1g, _ = _登或找相對格(簿, 相狀, i, m.start(2), m.group(2), v1v, '相對速率')
+            v2g, _ = _登或找相對格(簿, 相狀, i, m.start(4), m.group(4), v2v, '相對速率')
+            rv1 = _轉速基(簿, t, 號, v1g, su1, 規)
+            rv2 = _轉速基(簿, t, 號, v2g, su2, 規)
+            if not (rv1 and rv2) or not (核維度(rv1[0]) and 核維度(rv2[0])):
+                return '相對運動句：相向雙速維度不相容'
+            相狀.setdefault('相向分', {})['v1基'] = rv1[1]
+            相狀['相向分']['v2基'] = rv2[1]
+            if '距基' in 相狀['相向分']:
+                相狀['相向'] = {'距基': 相狀['相向分']['距基'], 'v1基': rv1[1], 'v2基': rv2[1]}
+            if i >= 0:
+                相狀['已讀句'].add(i)
+            return None
+        if 型 == '單句追及':
+            前名, 後名 = (m.group(1).strip().lower(), m.group(6).strip().lower())
+            dv, du = (_轉非負數(m.group(2)), _規距(m.group(3), 規))
+            v1v, su1 = (_轉正數(m.group(4)), _規速(m.group(5), 規))
+            v2v, su2 = (_轉正數(m.group(7)), _規速(m.group(8), 規))
+            if dv is None or not (du and v1v and su1 and v2v and su2):
+                return '相對運動句：單句追及無效'
+            dg, d換 = _登或找相對格(簿, 相狀, i, m.start(2), m.group(2), dv, '相對距離')
+            v1g, _ = _登或找相對格(簿, 相狀, i, m.start(4), m.group(4), v1v, '相對速率')
+            v2g, _ = _登或找相對格(簿, 相狀, i, m.start(7), m.group(7), v2v, '相對速率')
+            rd = _轉距基(簿, t, 號, dg, du, d換, 規)
+            rv1 = _轉速基(簿, t, 號, v1g, su1, 規)
+            rv2 = _轉速基(簿, t, 號, v2g, su2, 規)
+            if not (rd and rv1 and rv2) or not (核維度(rd[0]) and 核維度(rv1[0]) and 核維度(rv2[0])):
+                return '相對運動句：單句追及維度不相容'
+            相狀['初距'] = {'前': 前名, '後': 後名, '距基': rd[1]}
+            相狀['主體速'][前名] = rv1[1]
+            相狀['主體速'][後名] = rv2[1]
+            if i >= 0:
+                相狀['已讀句'].add(i)
+            return None
+        if 型 == '追及前句':
+            前名 = m.group(1).strip().lower()
+            dv, du = (_轉非負數(m.group(2)), _規距(m.group(3), 規))
+            v1v, su1 = (_轉正數(m.group(4)), _規速(m.group(5), 規))
+            if dv is None or not (du and v1v and su1):
+                return '相對運動句：追及前句無效'
+            dg, d換 = _登或找相對格(簿, 相狀, i, m.start(2), m.group(2), dv, '相對距離')
+            v1g, _ = _登或找相對格(簿, 相狀, i, m.start(4), m.group(4), v1v, '相對速率')
+            rd = _轉距基(簿, t, 號, dg, du, d換, 規)
+            rv1 = _轉速基(簿, t, 號, v1g, su1, 規)
+            if not (rd and rv1) or not (核維度(rd[0]) and 核維度(rv1[0])):
+                return '相對運動句：追及前句維度不相容'
+            相狀['主體速'][前名] = rv1[1]
+            相狀['前追待配'] = {'前': 前名, '距基': rd[1]}
+            if i >= 0:
+                相狀['已讀句'].add(i)
+            return None
+        if 型 == '追及後句':
+            if '前追待配' not in 相狀:
+                continue
+            後名 = m.group(1).strip().lower()
+            v2v, su2 = (_轉正數(m.group(2)), _規速(m.group(3), 規))
+            if not (v2v and su2):
+                return '相對運動句：追及後句無效'
+            v2g, _ = _登或找相對格(簿, 相狀, i, m.start(2), m.group(2), v2v, '相對速率')
+            rv2 = _轉速基(簿, t, 號, v2g, su2, 規)
+            if not rv2 or not 核維度(rv2[0]):
+                return '相對運動句：追及後句維度不相容'
+            相狀['主體速'][後名] = rv2[1]
+            相狀['初距'] = {'前': 相狀['前追待配']['前'], '後': 後名, '距基': 相狀['前追待配']['距基']}
             if i >= 0:
                 相狀['已讀句'].add(i)
             return None
@@ -440,7 +537,7 @@ def _解相對問(讀者: Any, 問句: str, 規: Dict[str, Any]) -> Optional[str
     if 問型 == '相遇問':
         if not 相狀['相向']:
             return '相對運動問：缺少相向條件'
-        tu = _規時(m.group(1), 規)
+        tu = _規時(m.group(1) or m.group(2), 規)
         if not tu:
             return '相對運動問：目標時間單位無效'
         合速 = _補量(簿)
@@ -453,8 +550,8 @@ def _解相對問(讀者: Any, 問句: str, 規: Dict[str, Any]) -> Optional[str
         簿.問 = 答
         return None
     if 問型 == '追及問':
-        tu = _規時(m.group(1), 規)
-        追者 = m.group(2).strip().lower()
+        tu = _規時(m.group(1) or m.group(4), 規)
+        追者 = (m.group(2) or m.group(5) or '').strip().lower()
         if not tu or 追者 not in 相狀['主體速']:
             return '相對運動問：缺少追及者速率或時間單位'
         v追 = 相狀['主體速'][追者]
@@ -682,7 +779,12 @@ def 平均速度問(讀者: Any, 問句: str) -> Optional[str]:
         if 規['模糊式'] and 規['模糊式'].search(原文):
             return '平均速度問：含模糊量詞'
         return _解相對問(讀者, 問句, 規)
-    if not any((式.match(問句.strip()) for _, 式 in 規['問殼們'])):
+    命中問型 = ''
+    for 型, 式 in 規['問殼們']:
+        if 式.match(問句.strip()):
+            命中問型 = 型
+            break
+    if not 命中問型:
         return '平均速度問：非平均速度問句'
     原文 = getattr(讀者, '原文', '') or ''
     if 規['模糊式'] and 規['模糊式'].search(原文):
@@ -696,6 +798,16 @@ def 平均速度問(讀者: Any, 問句: str) -> Optional[str]:
     if 狀態.get('來源') == '插槽':
         允許角色 = {'均速距離', '均速時間', '均速速率'}
         _通報未用數格(讀者, 簿, lambda k, c: c.get('角色') in 允許角色, '平均速度問')
+    if 命中問型 == '求路程問':
+        if len(狀態['距格們']) != 1:
+            return '平均速度問：求路程行程段不為一段'
+        數號 = 狀態['數號']
+        答名 = _補量(簿)
+        一格 = _補量(簿, Fraction(1))
+        編 = f'S0.{len(簿.事實) + 1}'
+        簿.事實.append(('比較', 編, 讀者.t, 狀態['距格們'][0], 答名, 數號, '倍', 一格))
+        簿.問 = 答名
+        return None
     if len(狀態['距格們']) < 2 or len(狀態['距格們']) != len(狀態['時格們']):
         return '平均速度問：行程段不足兩段'
     數號 = 狀態['數號']

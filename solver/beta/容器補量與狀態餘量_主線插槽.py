@@ -208,10 +208,17 @@ def 容器補量與狀態餘量問(讀者: Any, 問句: str) -> Optional[str]:
         簿.問 = f'{主號}.{物號}'
         return None
     if 問型 == '容器總量問':
+        問物 = _幹(命中.group(1))
         補態 = getattr(讀者, '容器補量', None)
+        if not 補態 and 規['補量式']:
+            for _s in (getattr(讀者, '句們', None) or [])[:-1]:
+                _mb = 規['補量式'].match((_s or '').strip())
+                if _mb and _幹(_mb.group(2)) == 問物:
+                    _bv = Fraction(_mb.group(1))
+                    補態 = {'物': 問物, '補格': _借格(簿, _bv, set()), '補值': _bv}
+                    break
         if not 補態:
             return '容器總量問：無容器補量事件'
-        問物 = _幹(命中.group(1))
         if 問物 != 補態['物']:
             return '容器總量問：問句物品與補量物品不符'
         物號 = 簿.物.get(問物)
