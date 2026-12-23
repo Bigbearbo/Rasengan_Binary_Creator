@@ -100,7 +100,7 @@ def _年齡敘事(s: str) -> str:
     if not re.search('(?i)years? old|older|younger|as old as|\\bages?\\b|birthday', s):
         return s
     s = re.sub('(?i)\\b(?:exactly|just) (?=twice|half|\\d+ times|three times|four times|\\d+ years (?:older|younger))', '', s)
-    s = re.sub('\\b(?:(?:his|her|their|the) )?(?:(?!(?:of|as|than|to|with|and|by|for|at|in|on)\\b)[a-z-]+ ){0,2}?' + _角色名詞 + ' (?=(?:Uncle |Aunt |Coach |Dr\\. |Mr\\. |Ms\\. |Mrs\\. )?[A-Z][a-z]+\\b)', '', s)
+    s = re.sub("(?:\\b[A-Z][a-z]+['’]s )?(?<!['’])\\b(?:(?:[Hh]is|[Hh]er|[Tt]heir|[Tt]he) )?(?:(?!(?:of|as|than|to|with|and|by|for|at|in|on)\\b)[a-z-]+ ){0,2}?" + _角色名詞 + ' (?=(?:Uncle |Aunt |Coach |Dr\\. |Mr\\. |Ms\\. |Mrs\\. )?[A-Z][a-z]+\\b)', '', s)
     s = re.sub('\\b(?:his|her|their) (?=(?:Uncle|Aunt) [A-Z])', '', s)
     s = re.sub('(?i)\\b(?:celebrated|celebrates|turned|turns) (?:his|her|their) ([a-z]+(?:-[a-z]+)?|\\d+(?:st|nd|rd|th)) birthday(?: (?:this morning|today|yesterday|this week))?', lambda m: f'is {_序數值(m.group(1))} years old' if _序數值(m.group(1)) else m.group(0), s)
     s = re.sub('(?:^|(?<=[.!?]\\s))(?:Having|Living|Every|While|During|Before|After|At|On|In|Inside|Along|Wrapped|Walking|Sitting)\\b[^,]*?,\\s+(?=[A-Z])', lambda m: '' if not re.search('\\d', m.group(0)) or (re.search('\\b(?:more than|over|nearly|almost|about|for)\\s+\\d+\\s+years\\b', m.group(0)) and len(re.findall('\\d+', m.group(0))) == 1) else m.group(0), s)
@@ -685,7 +685,7 @@ def _被動正規(s: str) -> str:
     s = re.sub('(?:[,;] (?:and |but |then |and then |and later )?| (?:and|but|before) (?:then |later )?)(?=(?:\\$?\\d+(?:\\.\\d+)?|[Ss]everal|[Ss]ome) (?:of (?:those|them|these) )?(?:[a-z-]+ ){0,3}?(?:was|were) )', 題文正規.全但不切, s)
     s = re.sub('(?:^|(?<=[.!?]\\s))(?P<p>(?:(?:Then|Later|After that),?\\s+)?\\$?\\d+(?:\\.\\d+)? (?:more )?(?:[a-z-]+ ){0,3}?(?:are|were|is|was) [a-z]+\\b[^.!?,;]*?)(?:,\\s*(?:and\\s+)?(?:then\\s+|later\\s+|after that\\s+)?(?P<s>(?:he|she|they|[A-Z][a-z]+)\\s+[a-z]+)|\\s+and\\s+(?:then\\s+|later\\s+)?(?P<s2>(?:he|she|they)\\s+[a-z]+))', lambda m: f"{m['p']}. {(m['s'] or m['s2'])[0].upper()}{(m['s'] or m['s2'])[1:]}", s)
     s = _雙收各(s)
-    s = re.sub('\\b(had|has|began with|started with|starts with|begins with|had only) \\$(\\d+(?:\\.\\d+)?)(?=\\s*(?:[.,;]|and\\b|$))', '\\1 \\2 dollars', s)
+    s = re.sub('\\b(had|has|began with|started with|starts with|begins with|had only) \\$(\\d+(?:\\.\\d+)?)(?=\\s*(?:[.,;](?!\\d)|and\\b|$))', '\\1 \\2 dollars', s)
     並 = __import__('問句讀法').載().get('並列散量') or {}
     持動 = '|'.join(map(re.escape, 並.get('另一持有動') or ['has']))
     多個 = '|'.join(map(re.escape, 並.get('另一多個詞') or ['third']))
@@ -1709,6 +1709,19 @@ def _部分各(讀, 句: int, s: str, 數):
     讀.登記(句, 數[1], z, 群, 物, '每人', ID)
     讀.移轉(句, (None, None, z, f"{m['k']} each"), '外', 群, 物, '收到')
     return None
+_未成 = re.compile('\\b(?:(?:is|are|was|were) (?:[a-z]+ly |also |still |now )?[a-z]+ing|(?:wants?|wanted|plans?|planned|hopes?|hoped|needs?|needed|tr(?:y|ies|ied)|would like|(?:is|are|was|were) (?:going|trying|planning|hoping|wanting)) to [a-z]+)\\b', re.I)
+_有量意 = re.compile('\\b(?:some|rest|remain(?:s|ing|der)?|leftovers?|left|every|all|any|more|another|several|few|many|both|other|half|part|away|out|then|after|if)\\b', re.I)
+
+def _還沒做(讀, s: str) -> str:
+    if not _未成.search(s) or _有量意.search(s):
+        return s
+    詞們 = {_幹(w) for w in re.findall('[a-z]+', s)}
+    if 詞們 & {_幹(str(x[1]).split()[-1]) for x in 讀.見 if isinstance(x, tuple) and len(x) > 1 and x[1]}:
+        return s
+    問 = ((getattr(讀, '句們', None) or [''])[-1] or '').lower()
+    if {_幹(w) for w in re.findall('\\ban? (?:[a-z]+ ){0,2}?([a-z]+)\\b', s)} & {_幹(w) for w in re.findall('[a-z]+', re.split('\\b(?:does|do|did|is|are|will|has|have|were|was)\\b', 問)[0])}:
+        return s
+    return _未成.sub(' ', s)
 
 def _敘(讀: _讀者, 句: int, s: str) -> str | None:
     s = re.sub('^((?:[A-Z][a-z]+|He|She|They|The [a-z]+) (?:has|had|have|owns|owned|got|bought) \\$?\\d+(?:\\.\\d+)? (?:[a-z-]+ )?[a-z]+) to [a-z]+(?: (?:away|out|off|up))?(?=\\s*[.!]?$)', '\\1', s)
@@ -2318,7 +2331,8 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
             讀.簿.量角色[u] = {'句': 句, '文': s, '角色': '未知內部移轉量', '由': []}
             讀.移轉(句, (None, None, u, f"some {m_uk['物']}"), 甲, 乙, 物根, '給出')
             return None
-        if (any((_方向().get(w.lower()) for w in re.findall('[A-Za-z]+', s))) or _被動事件.search(s)) and (not 讀.問年):
+        餘 = _還沒做(讀, s)
+        if (any((_方向().get(w.lower()) for w in re.findall('[A-Za-z]+', 餘))) or _被動事件.search(餘)) and (not 讀.問年):
             return '【漏讀】有得失事件但沒有數（未知量不猜）'
         return None
     m = re.match('^(?:Together,?\\s+)?(?:(?P<a>' + _主片 + ') and (?:his |her )?(?P<b>' + _主片 + ') (?:have|share) a (?:combined|total) age of (?P<n>\\d+)(?: years)?|(?:the )?(?:combined |total )?(?:sum of the )?ages of (?P<a2>' + _主片 + ') and (?:his |her )?(?P<b2>' + _主片 + ') (?:add up to|total|is|are|sum to|equal|come to) (?P<n2>\\d+)(?: years)?)(?: (?:today|now|this year))?\\s*[.!]?$', s, re.I)

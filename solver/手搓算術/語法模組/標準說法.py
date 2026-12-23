@@ -416,10 +416,45 @@ def _差價(句們: list[str]) -> str | None:
             名們 = [名[w] for w in 物]
             return ' '.join(出 + [f"How many dollars do {', '.join(名們[:-1])}{(',' if len(名們) > 2 else '')} and {名們[-1]} have in total?"])
     return None
+_一位 = '(?:(?:[Hh]is|[Hh]er|[Tt]heir|[Tt]he) (?:[a-z]+ )?[a-z]+(?: [A-Z][a-z]+)?|[A-Z][a-z]+)'
+_序 = '(?:first|second|third|fourth|fifth|sixth|last)'
+_各頭 = re.compile(f'^(?P<前>.*?, (?:and|but|while) |(?:Then|Later|Next|After that|Yesterday|Today|Separately|Finally|Initially|Originally|Recently|Similarly|Eventually|Currently),? |(?:On|In|At|During|Last|This|After) [^,.\\d]+, )?(?:(?P<位>{_一位}(?:, {_一位})*,? and {_一位})|(?P<冠>[Tt]he) (?P<序>{_序}(?:, {_序})*,? and {_序}) (?P<眾>[a-z]+s)) (?:(?P<各>each) (?P<動>[a-z]+)|(?P<動2>[a-z]+))(?P<給> (?:him|her|[A-Z][a-z]+))? (?P<數>\\$?\\d+(?:\\.\\d+)?) (?P<尾>[^.?!]*)\\.$')
+_各尾不拆 = re.compile('\\b(?:they|them|their|each|every|per|other|together|than|more|less|fewer|of the|of their|times|percent|total|altogether|both|if|who|which|that|when|while|and|but|then)\\b|[%\\d/]')
+
+def 各自(題: str) -> str:
+    import 詞形
+    片 = re.split('(?<=[.!?])(\\s+)', 題.strip())
+    for i in range(0, len(片) - 1, 2):
+        if not (m := _各頭.match(片[i])):
+            continue
+        尾 = m['尾']
+        if not m['各']:
+            if not (e := re.fullmatch('(.+?),? (?:each|apiece)', 尾)):
+                continue
+            尾 = e[1]
+        動 = m['動'] or m['動2']
+        if _各尾不拆.search(尾) or 動 in ('are', 'were', 'is', 'was', 'do', 'did', 'can', 'will', 'must', 'should', 'of'):
+            continue
+        if m['位']:
+            位們 = re.split(',? and |, ', m['位'])
+        else:
+            單 = 詞形.幹(m['眾']) or m['眾'][:-1]
+            位們 = [f"{m['冠']} {x} {單}" for x in re.split(',? and |, ', m['序'])]
+        if not all((re.fullmatch(_一位, x) for x in 位們)):
+            continue
+        前文 = ''.join(片[:i])
+        if any((re.search(f'\\b{re.escape(x)} (?:has|had|have|starts? with|started with) [^.?!]*?\\d', 前文) for x in 位們)):
+            continue
+        動 = 'has' if 動 == 'have' else _三單(動)
+        前 = re.sub(', (?:and|but|while) $', '. ', m['前'] or '')
+        片[i] = 前 + ' '.join((f"{x[0].upper() + x[1:]} {動}{m['給'] or ''} {m['數']} {尾}." for x in 位們))
+    return ''.join(片)
 
 def 照題(題: str) -> str:
     if '\n' in 題.strip():
         return 題
-    題 = 差量(佔比(買賣清單(題)))
+    import 同義詞
+    題 = 同義詞.換(題)
+    題 = 差量(佔比(買賣清單(各自(題))))
     _, 行們 = 語.拆信(換(語.組信([語.行('文', 題.strip())])))
     return 語.取(行們, '文')[0] if 語.取(行們, '掛') else 題

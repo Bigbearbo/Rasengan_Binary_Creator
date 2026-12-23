@@ -2718,7 +2718,7 @@ def _數詞轉(q):
     q = re.sub('(?i)\\b(\\d+)\\s+thousand\\b(?!-)(?:,?\\s+(?:and\\s+)?(\\d+)\\s+hundred\\b(?!-))?(?:,?\\s+(?:and\\s+)?(\\d{1,2})\\b(?![,.]?\\d| hundred))?', 合, q)
     q = re.sub('(?i)\\b()(\\d+)\\s+hundred\\b(?!-)(?:\\s+(?:and\\s+)?(\\d{1,2})\\b(?![,.]?\\d| hundred))?', 合, q)
     q = re.sub('(?i)\\b1 (of|another)\\b', 'one \\1', q)
-    q = re.sub('(?i)\\b(each|no|every) 1\\b', '\\1 one', q)
+    q = re.sub('(?i)\\b(each|no|every) 1\\b(?![.,/]\\d)', '\\1 one', q)
     return q
 _組字 = 'teams?|groups?|rows?|tables?|boxes|box|bags?|packs?|packets?|vans?|buses|bus|cars?|sections?|shelves|shelf|classes|class|squads?|tents?|baskets?|crates?|cartons?|trays?|plates?|jars?|cabins?|rooms?|benches|bench|lines?|circles?|stacks?|piles?|bundles?|bunches|bunch|cases?|bins?|buckets?|trucks?|boats?'
 _人字 = 'people|persons|kids|children|students|players|guests|campers|singers|members|workers|visitors|passengers|soloists|teachers|adults|boys|girls|friends|dancers|runners|scouts'
@@ -3718,6 +3718,9 @@ def _比鏈合計(q, 只讀=False):
     比物 = {_幹(w) for w in re.findall('\\bas (?:many|much) ([a-z]+)\\b', ' '.join(句[:-1]))}
     合物 = re.search('(?<![_\\w])\\d+(?:\\.\\d+)? ([a-z]+)\\b', 合[2])
     if 比物 and 合物 and (_幹(合物.group(1)) not in 比物) and (len(比物) == 1) and (合物.group(1) not in ('more', 'fewer', 'less', 'times', 'of')):
+        return None
+    差物 = {_幹(w) for w in re.findall(f'\\b\\d+ (?:{增字}|{減字}) (?:[a-z]+ )?([a-z]+) than\\b', ' '.join(句[:-1]))}
+    if 合物 and _幹(合物.group(1)) in ('dollar', 'cent') and 差物 and (not 差物 & {'dollar', 'cent', 'money'}):
         return None
     成員 = {p for p in 式 if set(p.split()) <= 合字}
     if len(成員) < 2:

@@ -85,6 +85,22 @@ def _都算到(r: dict, 餘: list[str]) -> bool:
     要 = {F(x) for x in re.findall('\\d+(?:\\.\\d+)?', ' '.join(餘))}
     return 要 <= 指揮前置.出口覆蓋數([re.sub('物\\d+|人集合\\w|t[\\d.]+(?= )|@t\\d+|\\b[a-z]+\\d+\\b', '', x) for _, x in 走])
 
+def _只看這種(餘: list[str], 物名: str, 標句: str) -> list[str]:
+    問料 = re.fullmatch('[a-z]+ of ([a-z]+)', 物名)
+    if not 問料:
+        return 餘
+    別 = {m for m in re.findall('\\d [a-z]+ of ([a-z]+)', 標句)} - {問料[1]}
+    if not 別:
+        return 餘
+    別項 = f'\\d+(?:\\.\\d+)? [a-z]+ of {_或(別)}\\b'
+    出 = []
+    for s in 餘:
+        s = re.sub(f'(?:,? and |, ){別項}', '', s)
+        s = re.sub(f'{別項}(?:,? and |, )(?=\\d)', '', s)
+        if not re.search(別項, s):
+            出.append(s)
+    return 出
+
 def _現有(餘: list[str], 誰: str | None, 物名: str, 動: str | None):
     import 指揮前置
     做 = 動 in _表['做']
@@ -204,6 +220,11 @@ def _求差(身, 問, 人):
     else:
         return None
     餘 = [s for j, s in enumerate(身) if j not in 去]
+    for 正, 同們 in _表['同動'].items():
+        if 動 == 正 or any((re.search(f'\\b{x}\\b', 後) for x in 同們)):
+            餘, 動 = ([re.sub(f'\\b{_或(同們)}(?= \\d)', 正 + 'ed', s) for s in 餘], 正)
+    if 標們:
+        餘 = _只看這種(餘, 物名, 身[標們[0][0]])
     if 標們 and (not 錢) and (形 := re.search(f'\\d ((?:[a-z]+ )+){re.escape(物名)}\\b', 身[標們[0][0]])):
         if any((x.strip() and x.split()[-1] != 形[1].split()[-1] for x in re.findall(f'\\d ((?:[a-z]+ )*){re.escape(物名)}\\b', ' '.join(餘)))):
             return None

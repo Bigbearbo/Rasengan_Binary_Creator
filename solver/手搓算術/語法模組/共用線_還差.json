@@ -80,6 +80,15 @@
   "deliver",
   "build"
  ],
+ "同動": {
+  "add": [
+   "put in",
+   "puts in",
+   "poured in",
+   "mixed in",
+   "stirred in"
+  ]
+ },
  "過去": {
   "sell": "sold",
   "make": "made",

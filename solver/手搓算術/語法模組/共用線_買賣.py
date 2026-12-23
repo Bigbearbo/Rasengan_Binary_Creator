@@ -236,6 +236,12 @@ def 答(題: str, 解) -> dict | None:
     句們 = [s.strip() for s in 題文正規.切句(題.strip())]
     if len(句們) < 2:
         return None
+    import 共用線_價目
+    import 共用線_到貨
+    if (r := 共用線_到貨.答(句們)):
+        return r
+    if (r := 共用線_價目.答(句們, 解)):
+        return r
     if _多少錢問.fullmatch(句們[-1]) and (v := _花掉(句們[:-1])) is not None:
         return 共用線._成({}, v, '花掉', '原有 − 剩下')
     問 = re.sub('^How much d', 'How much money d', 句們[-1])

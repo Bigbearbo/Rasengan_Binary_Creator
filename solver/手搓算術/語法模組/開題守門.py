@@ -5,10 +5,32 @@ import 題文正規
 
 def 題給量擋下(q: str) -> str | None:
     import 率時長
-    因 = 模糊量(q) or 混類事件(q) or 率時長.時率跨日缺工時(q) or 率時長.反比工時(q) or 題文正規.泛稱指不明(q) or 題文正規.選一不明(q)
+    因 = 模糊量(q) or 混類事件(q) or 率時長.時率跨日缺工時(q) or 率時長.反比工時(q) or 題文正規.泛稱指不明(q) or 題文正規.選一不明(q) or 正在增減沒寫數(q)
     if not 因 and isinstance((指 := 題文正規.全指對象(q)), str):
         因 = 指
     return 因
+_正在 = re.compile('\\b(?:is|are|was|were) (?:[a-z]+ly |also |still |now )?(?P<動>[a-z]+ing)(?P<粒> (?:away|out|up|off))?(?: (?:his|her|their|the|some|some of|more|some more|of|them))*(?: [a-z]+){0,2}? (?P<物>[a-z]+)\\b', re.I)
+_問還有幾個 = re.compile('\\bhow many (?:[a-z]+ ){0,2}?(?P<物>[a-z]+) (?:(?:does|do|did|will) .+ (?:have|has|own|keep)\\b|(?:are|were|is) (?:there|left|remaining)|remain)', re.I)
+
+def 正在增減沒寫數(q: str) -> str | None:
+    import 每句出事實
+    句們 = [s for s in 題文正規.切句(q) if s.strip()]
+    if len(句們) < 3 or not (問 := _問還有幾個.search(句們[-1])):
+        return None
+    幹, 方 = (每句出事實._幹, 每句出事實._方向())
+    物, 有數 = (幹(問['物'].lower()), re.compile('\\d|\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|half|all|rest|none|twice)\\b', re.I))
+    for i, s in enumerate(句們[:-1]):
+        if 有數.search(s) or not any((re.search('\\d', t) and 物 in {幹(w) for w in re.findall('[a-z]+', t.lower())} for t in 句們[:i])):
+            continue
+        for m in _正在.finditer(s):
+            向 = 方.get(m['動'].lower())
+            if 向 not in ('得', '失') or 物 not in {幹(w) for w in re.findall('[a-z]+', s[m.start('動') + len(m['動']):].lower())}:
+                continue
+            後 = 句們[i + 1:-1]
+            if any((有數.search(t) and any((方.get(w) == 向 for w in re.findall('[a-z]+', t.lower()))) for t in 後)) or any((re.search('\\b(?:now|left|remain\\w*)\\b.*\\d|\\d.*\\b(?:left|remain\\w*)\\b', t, re.I) for t in 後)):
+                continue
+            return f"【規則守門】正在{('得到' if 向 == '得' else '失去')}所問的東西，但沒說幾個（未知量）：{s[:60]}"
+    return None
 
 def 問法跟題身對不上(q: str) -> str | None:
     import 世界事實

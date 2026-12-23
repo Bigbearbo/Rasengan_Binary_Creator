@@ -522,7 +522,7 @@ def _數正規(q):
     import 句子成分 as _句成
     import 吸附 as _吸
     q = _吸._數詞轉(_句成.複合數詞正規(q)[0])
-    q = re.sub('\\b(\\d+) dozen\\b', lambda m: str(int(m.group(1)) * 12), q)
+    q = re.sub('(?<![\\d.,/])(\\d+(?:\\.\\d+)?) dozen\\b', lambda m: str(v) if (v := (F(m.group(1)) * 12)).denominator == 1 else m.group(0), q)
 
     def 連(m):
         v = _值(m.group(1))

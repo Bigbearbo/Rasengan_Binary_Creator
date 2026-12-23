@@ -122,7 +122,7 @@ def 改寫(q, 只數=None):
     說們, 換們 = ([], [])
     for m in _複合.finditer(身):
         a, b = (單位(數後單位(m['u1'])), 單位(數後單位(m['u2'])))
-        if a and b and (a.dim == b.dim == 求單.dim):
+        if a and b and (a.dim == b.dim == 求單.dim) and (a.canon != b.canon):
             v = (Fraction(m['n1'].replace(',', '')) * a.factor + Fraction(m['n2'].replace(',', '')) * b.factor) / 求單.factor
             換們.append((m.start(), m.end(), f'{_數字(v)} {_複數(求字)}'))
             說們.append(f'換算猜測：{m[0]} = {_數字(v)} {_複數(求字)}')

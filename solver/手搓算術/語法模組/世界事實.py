@@ -3195,6 +3195,7 @@ def _率和問(讀者, s, 問, 未, 單=False):
                 if c.get('格') == d['名']:
                     c['角色'] = f'【未用：{標}】問花費時{標}的錢只做檢查'
     return None
+_要超過 = re.compile('\\b(?:to|in order to) (?:beat|exceed|surpass|top|outdo|outscore|break) ', re.I)
 
 def _整除問(讀者, s, 問):
     import 每句出事實 as M
@@ -3206,9 +3207,10 @@ def _整除問(讀者, s, 問):
     _, RID, _t, 總名, 底名, 物, 每份 = 率行[0]
     總d = next((d for d in 量們 if d['名'] == 總名), None)
     底d = next((d for d in 量們 if d['名'] == 底名), None)
-    if not 總d or not 底d or 總d['知'] or 底d['知'] or (not isinstance(每份, Fraction)) or (每份 <= 0) or (每份.denominator != 1):
+    超 = _要超過.search(s)
+    if not 總d or not 底d or (總d['知'] and (not 超)) or 底d['知'] or (not isinstance(每份, Fraction)) or (每份 <= 0) or (每份.denominator != 1):
         return '不歸'
-    if not str(量綱(總d['單位'])[0]).startswith('件:'):
+    if not 超 and (not str(量綱(總d['單位'])[0]).startswith('件:')):
         return '不歸'
     q = s.lower()
     if re.search(f"\\b\\d+(?:\\.\\d+)? (?:[a-z]+ )?{re.escape(_單(總d['單位']))}", q):
@@ -3233,9 +3235,13 @@ def _整除問(讀者, s, 問):
     elif m最少 and _綱同(m最少.group(1), 底d['單位']):
         型 = '進'
     elif 問 and (not 問.get('每')) and _綱同(問['單位'], 底d['單位']):
-        if re.search('\\b(?:need|needed|needs|required|require|at least|minimum|fewest)\\b', q):
+        if 超:
+            型 = '超'
+        elif re.search('\\b(?:need|needed|needs|required|require|at least|minimum|fewest)\\b', q):
             型 = '進'
         elif re.search('\\b(?:full|fill|filled|fills|complete)\\b', q):
+            型 = '商'
+        elif re.search('\\bhow many (?:[a-z]+ ){1,3}(?:can|could) (?:be [a-z]+|(?:he|she|they|it|we|you|i|(?:the |his |her |their )?[a-z]+) (?!be\\b)[a-z]+)', q):
             型 = '商'
         else:
             型 = '整'
@@ -3253,14 +3259,18 @@ def _整除問(讀者, s, 問):
     持 = sorted({(a, o) for a, o in 讀者.見 if M._幹(o) == M._幹(總d['單位'])})
     if any((d.get('向') == '失' for d in 散們)):
         return '不歸'
-    if len(散們) == 1 and (not 持):
+    if 總d['知']:
+        if 其他 or 持:
+            return '世界事實·率：分組的總數不是恰好一筆'
+        總 = 總名
+    elif len(散們) == 1 and (not 持):
         總 = 散們[0]['名']
     elif not 散們 and len(持) == 1:
         總 = f'{簿.人號(持[0][0])}.{簿.物號(M._幹(持[0][1]))}@t{讀者.t}'
     else:
         return '世界事實·率：分組的總數不是恰好一筆'
     簿.事實.remove(率行[0])
-    for x in (總名, 底名):
+    for x in (底名,) if 總d['知'] else (總名, 底名):
         簿.量名.pop(x, None)
     商, 餘 = (簿.新量名('商'), 簿.新量名('餘'))
     進 = 簿.新量名('進') if 型 == '進' else None
@@ -3270,7 +3280,11 @@ def _整除問(讀者, s, 問):
     簿.事實.append(('整除', f'{RID}整', 讀者.t, 總, 每份, 商, 餘, 進, 型 == '差'))
     if 型 == '整':
         簿.量名[餘] = Fraction(0)
-    簿.問 = {'商': 商, '餘': 餘, '進': 進, '整': 商}.get(型)
+    if 型 == '超':
+        多 = 簿.新量名('多')
+        簿.量名[多], 簿.量名[(超名 := 簿.新量名('超'))] = (Fraction(1), None)
+        簿.事實.append(('加總', f'{RID}超', 讀者.t, 超名, [商, 多]))
+    簿.問 = {'商': 商, '餘': 餘, '進': 進, '整': 商}.get(型) if 型 != '超' else 超名
     if 型 == '差':
         差 = 簿.新量名('差')
         簿.量名[差] = None

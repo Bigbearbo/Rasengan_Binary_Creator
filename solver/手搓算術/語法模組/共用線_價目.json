@@ -1,0 +1,54 @@
+{
+ "說明": "通用概念「價目」（視窗opus6號 12-23）：花多少＝每樣的單價 × 那個人買的件數，再加起來。加說法＝在這裡加一個字。",
+ "買": [
+  "buy",
+  "purchase",
+  "order",
+  "get",
+  "pick up"
+ ],
+ "標價": [
+  "costs",
+  "cost",
+  "is",
+  "are",
+  "sells for",
+  "sell for",
+  "is priced at",
+  "are priced at",
+  "is sold for",
+  "are sold for",
+  "goes for",
+  "go for"
+ ],
+ "店賣": [
+  "sells",
+  "sold",
+  "offers",
+  "charges",
+  "is selling"
+ ],
+ "包": [
+  "pack",
+  "box",
+  "bag",
+  "set",
+  "case",
+  "carton",
+  "bundle",
+  "packet"
+ ],
+ "花": [
+  "spend",
+  "pay"
+ ],
+ "一起": [
+  "they",
+  "together",
+  "in total",
+  "altogether",
+  "in all"
+ ],
+ "尾": "(?: (?:for|from|at|on|in|to|with|this|last|yesterday|today|after|during) (?:[a-zA-Z']+ ?){1,6})?",
+ "不接": "\\b(?:if|half|twice|double|triple|percent|discount|off|coupon|voucher|sale|tax|tip|fee|change|left|budget|dozen|every|per|than|return(?:s|ed)?|share|split|tickets? for|saved?|earn(?:s|ed)?|times|bills?|refund|deliver[a-z]*|shipping|rent[a-z]*|exchange[a-z]*|would|will|could|can|wants?|needs?|plans?|about|or|not|only|except|instead|expensive|cheaper|original[a-z]*|usual[a-z]*|normal[a-z]*|regular[a-z]*|now)\\b|%|\\d/\\d|n't\\b"
+}

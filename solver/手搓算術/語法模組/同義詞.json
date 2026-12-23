@@ -1,0 +1,143 @@
+{
+ "說明": "同義詞換成標準說法（Claude 12-23 10:00 派；視窗opus6號）。認字不認整句：加一個說法＝加一行。式裡 {數}＝一個數、{量}＝數＋單位、{形}＝圖形的東西（square park、rectangular tank）。題要＝整題要有這些字才換。從上到下換，前面換出來的字後面還能接著換。 「單位句不看、合計字」給 同義詞.py 的字義句用：立方單位＝體積、平方單位＝面積、名字列＋歲數＋合計的字＝年齡和、比＋錢＋名字列＝按比分。",
+ "形容": "square|rectangular|circular|triangular|cubic",
+ "圖形": "square|rectangle|circle|triangle|cube",
+ "合計字": "\\b(?:sum|sums|total|totals|combined|add|adds|added|together|altogether|in all)\\b",
+ "單位句不看": "\\b(?:per|each|every|more|less|than|left|remain[a-z]*|need[a-z]*|use[ds]?|using|los[a-z]*|cut[a-z]*|remov[a-z]*|add[a-z]*|sell[a-z]*|sold|buy[a-z]*|bought|paint[a-z]*|tiles?|not|only|half|about|cost[a-z]*|if|of its|of the|another|after|flow[a-z]*|hold[a-z]*|contain[a-z]*|fill(?:ed)? with|water|perimeter|length|width|side|radius|total|surface)\\b|n't\\b|%",
+ "表": [
+  {
+   "例": "A rectangular field has a boundary of 112 meters.",
+   "式": "\\b(?:total )?(?:boundary|border|outer edge|outline)(?: length)?\\b(?= [^.?!]*\\d)",
+   "換": "perimeter",
+   "題要": "\\b(?:square|rectang|triang|circ|field|park|yard|garden|plot|lot)",
+   "題不要": "\\bborder\\b[^.?!]*\\bwide\\b"
+  },
+  {
+   "例": "What is the total boundary length of the rectangle?",
+   "式": "\\b(?:total boundary(?: length)?|boundary length|(?<=[Ii]ts )boundary)\\b",
+   "換": "perimeter",
+   "題要": "\\b(?:square|rectang|triang|circ|field|park|yard|garden|plot|lot)",
+   "題不要": "\\bborder\\b[^.?!]*\\bwide\\b"
+  },
+  {
+   "例": "The perimeter of a rectangular park is 112 meters long.",
+   "式": "\\b(perimeter\\b[^.?!\\d]*? )(?:is|totals|measures|comes to) ({量}) (?:long|in length|in total|around)\\b",
+   "換": "\\1is \\2"
+  },
+  {
+   "例": "The perimeter of a rectangular field totals 112 meters.",
+   "式": "\\b(perimeter\\b[^.?!\\d]*? )(?:totals|comes to) ({量})",
+   "換": "\\1is \\2"
+  },
+  {
+   "例": "One of its shorter sides is 23 meters long.",
+   "式": "\\b(?:[Oo]ne of )?([Ii]ts|[Tt]he) shorter sides? (?:is|measures) ({量})(?: long)?",
+   "換": "\\1 width is \\2",
+   "題要": "\\brectang"
+  },
+  {
+   "例": "One of its longer sides is 30 meters long.",
+   "式": "\\b(?:[Oo]ne of )?([Ii]ts|[Tt]he) longer sides? (?:is|measures) ({量})(?: long)?",
+   "換": "\\1 length is \\2",
+   "題要": "\\brectang"
+  },
+  {
+   "例": "Liam spends 20% of his part.",
+   "式": "(?<=[.!?] )([A-Z][a-z]+)( [^.?!]*?) of (his|her) (?:own )?(?:share|part|portion)\\b",
+   "換": "\\1\\2 of \\3 money",
+   "題要": "\\bratio\\b.*\\bdollars|\\bdollars\\b.*\\bratio\\b",
+   "代名對": [
+    1,
+    3
+   ]
+  },
+  {
+   "例": "Each of 18 bottles is filled with 3/4 liter of juice.",
+   "式": "\\bEach of (?:the |these )?({數}) ([a-z]+?)(e?s) (?:is filled with|contains|holds|has) ({數} [a-z]+ of [a-z]+)\\.",
+   "換": "There are \\1 \\2\\3. Each {單2\\3} contains \\4."
+  },
+  {
+   "例": "There are 18 identical bottles, with 3/4 liter of juice in each.",
+   "式": "(?:\\bThere are |(?<=[.!?] )|^)({數}) (?:identical |equal )?([a-z]+?)(e?s),? (?:each )?(?:hold|contain|have|with|holding|containing) ({數} [a-z]+ of [a-z]+) (?:in each|each|apiece)\\.",
+   "換": "There are \\1 \\2\\3. Each {單2\\3} contains \\4."
+  },
+  {
+   "例": "What is the combined mass of the rice?",
+   "式": "\\b(total|combined) mass(?= of (?:the|all the) [a-z]+\\?|(?: in [a-z]+)?\\?)",
+   "換": "\\1 weight",
+   "題不要": "\\bdensity\\b|\\d [a-z ]*trees?\\b.*\\d [a-z ]*trees?\\b"
+  },
+  {
+   "例": "Blue paint covers 40% of it.",
+   "式": "\\b([A-Z][a-z]+) paint (?:covers|will cover) ({數}%) of (?:it|its surface|the ({形}|board|wall))\\.",
+   "換": "\\2 of its area is painted {小1}."
+  },
+  {
+   "例": "What area does Square P cover?",
+   "式": "\\bWhat area (?:does|do|did) (.+?) (?:cover|occupy|take up|enclose)\\b",
+   "換": "What is the area of \\1"
+  },
+  {
+   "例": "What is the enclosed area?",
+   "式": "\\bWhat is the (?:enclosed|total enclosed) area\\b",
+   "換": "What is its area"
+  },
+  {
+   "例": "What area is painted blue?",
+   "式": "\\bWhat area is (?:painted|colou?red) ([a-z]+)\\b",
+   "換": "What is the \\1 area"
+  },
+  {
+   "例": "Blue paint covers 40% of a square board whose side measures 15 cm.",
+   "式": "\\b([A-Z][a-z]+) paint (?:covers|will cover) ({數}%|{數} percent) of an? ({形}) (?:whose sides? (?:measures?|is|are)|with (?:a side length|sides?) of) ({量})\\.",
+   "換": "A \\3 has a side length of \\4. \\2 of its area is painted {小1}."
+  },
+  {
+   "例": "a square park with sides of 18 meters",
+   "式": "\\bwith (side|edge)s of ({量})\\b(?! by\\b)",
+   "換": "with a \\1 length of \\2"
+  },
+  {
+   "例": "The perimeter of a rectangular field measures 112 meters.",
+   "式": "\\b((?:perimeter|area|volume|side length|width|length|height|depth)(?: of (?:an?|the) [a-z ]+?)?) measures ({量})",
+   "換": "\\1 is \\2"
+  },
+  {
+   "例": "Rectangle P measures 17 cm by 9 cm",
+   "式": "\\b(Rectangle [A-Z]) measures ({數})(?: [a-z]+)? by ({數}) ([a-z]+)",
+   "換": "\\1 is \\2 \\4 long and \\3 \\4 wide"
+  },
+  {
+   "例": "Its internal dimensions are 60 cm by 25 cm by 40 cm.",
+   "式": "\\b[Ii]ts (?:internal |inner |inside )?dimensions are ({數})(?: [a-z]+)? by ({數})(?: [a-z]+)? by ({數}) ([a-z]+)",
+   "換": "The tank is \\1 \\4 long, \\2 \\4 wide, and \\3 \\4 high",
+   "題要": "\\btank\\b"
+  },
+  {
+   "例": "A rectangular tank with internal dimensions of 80 cm by 25 cm by 40 cm is 60% full.",
+   "式": "\\b(An? (?:empty )?(?:rectangular )?(?:tank|container|aquarium|pool)) with (?:internal |inner |inside )?dimensions of ({數})(?: [a-z]+)? by ({數})(?: [a-z]+)? by ({數}) ([a-z]+) is ",
+   "換": "\\1 is \\2 \\5 long, \\3 \\5 wide, and \\4 \\5 high. It is "
+  },
+  {
+   "例": "Four equal sides form a square. Three of them measure 57 cm in total.",
+   "式": "\\b(?:Four|4) equal sides form a square\\. ({數}|[A-Z][a-z]+) of them (?:measure|are) ({量}) (?:in total|altogether|in all)",
+   "換": "The total length of {小1} sides of a square is \\2"
+  },
+  {
+   "例": "Three sides of the board measure 45 cm in total.",
+   "式": "\\b({數}|Two|Three) sides of (an?|the) ([a-z ]+?) measure ({量}) (?:in total|altogether|in all)",
+   "換": "The total length of {小1} sides of \\2 \\3 is \\4"
+  },
+  {
+   "例": "What is their combined amount now?",
+   "式": "\\bWhat is their (?:combined|total) amount(?: of money)?( now)?(?: afterward| in the end)?\\?",
+   "換": "How much money do they have altogether\\1?",
+   "題要": "\\bdollars?\\b|\\$"
+  },
+  {
+   "例": "A shipment consists of 24 bags containing 5/8 kilogram of rice each.",
+   "式": "\\b(?:An?|The) [a-z]+ (?:consists of|contains|has) ({數}) ([a-z]+?)(e?s) (?:containing|holding|with) ({數} [a-z]+ of [a-z]+) each\\.",
+   "換": "There are \\1 \\2\\3. Each {單2\\3} contains \\4."
+  }
+ ]
+}

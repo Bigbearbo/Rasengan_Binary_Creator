@@ -1,0 +1,92 @@
+{
+ "說明": "通用概念「到貨」（視窗opus6號 12-23）：訂了 N 箱、每箱 M 個，最後算數的有幾箱 → 幾個。每句只看它把箱數怎麼改。加說法＝在這裡加一個字。",
+ "箱": [
+  "box",
+  "carton",
+  "crate",
+  "case",
+  "pack",
+  "package",
+  "packet",
+  "bundle",
+  "bag",
+  "container",
+  "basket",
+  "jar",
+  "tray",
+  "roll",
+  "tin",
+  "tub",
+  "sack"
+ ],
+ "訂": [
+  "ordered",
+  "orders",
+  "requested",
+  "reserved",
+  "asked for",
+  "order had",
+  "order for",
+  "order was for",
+  "order specified",
+  "scheduled a delivery of",
+  "bought",
+  "has",
+  "had",
+  "have",
+  "owns",
+  "packed",
+  "filled"
+ ],
+ "到": [
+  "arrived",
+  "came",
+  "was delivered",
+  "were delivered",
+  "was received",
+  "were received",
+  "reached",
+  "got through"
+ ],
+ "送到": [
+  "delivered",
+  "received",
+  "accepted",
+  "brought"
+ ],
+ "出貨": [
+  "was shipped",
+  "were shipped",
+  "was sent",
+  "were sent"
+ ],
+ "沒到": [
+  "did not arrive",
+  "never arrived",
+  "didn't arrive",
+  "was lost",
+  "were lost",
+  "went missing",
+  "was missing",
+  "were missing",
+  "was not delivered",
+  "were not delivered",
+  "did not come",
+  "never came",
+  "was canceled",
+  "were canceled",
+  "was cancelled",
+  "were cancelled",
+  "is empty",
+  "are empty",
+  "was empty",
+  "were empty"
+ ],
+ "取消": [
+  "canceled",
+  "cancelled",
+  "withdrew"
+ ],
+ "說不準": "\\b(?:reinstat|joke|joked|mistaken|wrong|never took effect|consider|if|would|might|maybe|gift|donat|donor|another|extra|separate|unrelated|replacement (?:box|cart|cas|pack|crate|bag)|loose|later ordered|reorder|half|twice|broken|cracked|damaged|rejected|sent back|returned|monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|tomorrow|more|fewer|less)[a-z]*\\b|%|\\d/\\d",
+ "問不接": "\\b(?:by|before|after|per|one of|single|one|each|first|second|donat[a-z]*|gift|separate|withdrawn|would|fewer|more|less|than|together|combined|half|on|left|still|if)\\b"
+}

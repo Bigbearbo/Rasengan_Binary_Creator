@@ -65,6 +65,8 @@ def 掛(信: str) -> str:
     其他 = [x for x in 行們 if 語.種類(x) not in ('文',)]
     return 語.組信([語.行('文', ' '.join(出)), *其他, *(疑們 or 掛們)])
 _問剩 = re.compile('\\b(?:left|remain(?:s|ing)?|still)\\b', re.I)
+_問要做 = re.compile('\\b(?:must|should|can|could|needs?|has to|have to)\\b', re.I)
+_理由 = re.compile('\\b(?:because|since|as|even though|although|though) .*', re.I)
 _也許已 = re.compile('\\b(?:might|may|could)(?: not)? have (?!to\\b)[a-z]+\\b[^.?!]*\\d', re.I)
 _二選一 = re.compile('\\d[^.?!]*\\b(?:into|in|to|from|on) (?P<甲>(?:the )?[A-Za-z]+(?: [A-Z0-9]\\b)?) or (?:(?:into|in|to|from|on) )?(?P<乙>(?:the )?[A-Za-z]+(?: [A-Z0-9]\\b)?)')
 
@@ -87,8 +89,26 @@ def _去掉那半(句: str, 詞: str):
         if re.search('\\b(?:them|it|those)\\b', d) or not re.match('(?i)(?:he|she|they|his|her|their|the|an?)\\b [a-z]|[A-Z][a-z]+ |\\d+ .*\\b(?:was|were|is|are)\\b', d):
             return (None, False)
     return ('. '.join((d[0].upper() + d[1:].rstrip('.') for d in 留)) + '.', True)
+_帶量 = re.compile('\\d|\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|dozen|half|twice|double|triple|third|quarter|all|each|every|per|rest|remaining|more|less|fewer|same|only|another|both|times|if|percent)\\b|%', re.I)
+_人主 = '(?:he|she|they|it|(?-i:[A-Z][a-z]+)|(?:the|his|her|their) [a-z]+)'
+_理由尾 = re.compile(f',? (?:because|since) (?P<理>{_人主} [a-z]+\\b[^,.;]*)(?=[.]$)', re.I)
+_理由頭 = re.compile(f'^(?:Because|Since|Although|Though|Even though) (?P<理>{_人主} [a-z]+\\b[^,.;]*), (?=(?-i:[A-Z][a-z]+ [a-z]+ ))', re.I)
+
+def 不念理由(題: str) -> str:
+    片 = re.split(f"({_片['分句']})", 題)
+    for i, s in enumerate(片):
+        if s.endswith('?') or not re.search('\\d', s):
+            continue
+        for 式 in (_理由尾, _理由頭):
+            if (m := 式.search(s)) and (not _帶量.search(m['理'])):
+                t = s[:m.start()] + s[m.end():]
+                if re.search('\\d', t) and (not re.match('(?i)(?:and|but)\\b', t)):
+                    s = t
+        片[i] = s
+    return ''.join(片)
 
 def 照問句(題: str):
+    題 = 不念理由(題)
     信 = 掛(語.組信([語.行('文', 題)]))
     _, 行們 = 語.拆信(信)
     掛們 = [x for x in 語.取欄(行們, '掛') if x['狀態'].startswith('未實現')]
@@ -103,6 +123,8 @@ def 照問句(題: str):
     if not 問.endswith('?') or _問別的.search(問) or len(原) != len(淨):
         return (題, None)
     問 = 問[m.start():] if (m := re.search('(?i)\\bhow\\b|\\bwhat\\b', 問)) else 問
+    if _問要做.search(問):
+        return (題, None)
     現, 後 = (bool(_問現在.search(問)), bool(_問以後.search(問)))
     剩 = bool(_問剩.search(問))
     if 現 == 後 and (not 剩):
@@ -114,6 +136,8 @@ def 照問句(題: str):
             return (題, f"【規則守門】沒有{x['原字']}全部／一定比例，不代表都沒有，剩多少沒說：{原[i][:80]}")
         if not re.search('\\d', 原[i]) or re.search('\\binstead\\b', 原[i], re.I) or (細 == '打算' and re.search('\\bbut\\b', 原[i])):
             return (題, None)
+        if (理 := _理由.search(原[i])) and re.search(f"\\b{re.escape(x['原字'])}\\b", 理[0], re.I) and re.search('\\d', 原[i][:理.start()]):
+            continue
         if 細 == '否定' and x['詞'].lower() in ('kept', 'keeps', 'keep', 'left', 'leaves', 'leave', 'had', 'has'):
             return (題, None)
         if 細 == '否定' or 現:

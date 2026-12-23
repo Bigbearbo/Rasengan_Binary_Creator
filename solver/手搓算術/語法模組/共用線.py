@@ -72,6 +72,7 @@ def _子問們(單: str, 餘: list[str], 問: str, 價句: str) -> list[tuple[st
         return []
     import 詞形
     問人 = [w for w in re.findall('\\b[A-Z][a-z]+', 問)[1:]]
+    誰們, 做 = (set(), set())
     for s in 餘:
         m = re.match(f'((?:An?|The) [a-z]+|[A-Z][a-z]+|He|She|They) ([a-z]+) \\d[\\d.]* {re.escape(_複(單))}\\b|((?:An?|The) [a-z]+|[A-Z][a-z]+|He|She|They) ([a-z]+) 1 {re.escape(單)}\\b', s)
         if m and (物 := re.search(f'\\b{re.escape(_複(單))} of ([a-z]+) ([a-z]+)\\b', s)) and (價 := re.match('(?:The )?([A-Za-z]+) ([a-z]+) (?:costs?|sells?|is|are)\\b', 價句)) and (物[2].rstrip('s') == 價[2].rstrip('s')) and (物[1] != 價[1].lower()):
@@ -83,6 +84,12 @@ def _子問們(單: str, 餘: list[str], 問: str, 價句: str) -> list[tuple[st
             原 = 詞形.動詞原形(動)
             if 原 and (not (問人 and 主[0].isupper() and (主 not in 問人))):
                 出.append(f"How many {_複(單)} {('do' if 主 == 'they' else 'does')} {主} {原}{限}?")
+                做.add(原)
+                if 主 not in ('he', 'she', 'they'):
+                    誰們.add(主)
+    if len(誰們) > 1:
+        出 = [f'How many {_複(單)} did they {做.pop()} in total{限}?'] if len(做) == 1 else []
+        return [(x, F(1)) for x in 出]
     if any((_幾單位句[0].match(s) and _同(_幾單位句[0].match(s)['物'], 單) for s in 餘)):
         出.append(f'How many {_複(單)} are needed{限}?')
     if 問人 and (not 出):
