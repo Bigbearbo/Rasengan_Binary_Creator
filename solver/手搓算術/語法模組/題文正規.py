@@ -1007,6 +1007,9 @@ def 歸屬句(q: str) -> str:
     return re.sub(f'(?:(?<=^)|(?<=[.!?] ))(?P<n>\\d+(?:\\.\\d+)?) (?P<x>[a-z]+(?: [a-z]+)?) (?P<v>{_式(動們)}) (?:to )?(?P<S>[A-Z][a-z]+)\\.', 換, q)
 
 def 單位統一(q: str) -> str:
+    import 英文讀解_七六錢幣 as 錢幣
+    if (r := 錢幣.改寫(q)):
+        q = r[0]
     import 單位換算 as 換
     from fractions import Fraction
 
@@ -1127,6 +1130,7 @@ def 關係子句拆(q: str) -> str:
                 return m.group(0)
             return f"{m['N']} {m['r']}"
         q = re.sub('(?:(?<=^)|(?<=[.!?] ))(?P<N>[A-Z][a-z]+), who (?:' + _表式('移動動詞') + ') \\d+(?:\\.\\d+)? (?:' + _表式('時距單位') + ')[^,.?!]*, (?P<r>[a-z][^.?!]*[.!])', 剝干擾, q)
+    q = re.sub('(?:(?<=^)|(?<=[.!?] ))(?P<N>[A-Z][a-z]+), who (?P<c>(?:has|had|owns|owned) (?:\\d+ (?:more|fewer|less)|twice as many|half as many|\\d+ times as many|three times as many) [a-z]+(?: [a-z]+)? (?:than|as) [A-Z][a-z]+), (?P<r>[a-z][^.?!]*[.!])', lambda m: f"{m['N']} {m['c']}. {m['N']} {m['r']}" if 是人名(m['N'], q) else m[0], q)
 
     def _單容(w):
         if w.endswith(('boxes', 'dishes', 'batches', 'pouches')):

@@ -1,0 +1,91 @@
+{
+ "說明": "賺幾成.py 用（視窗Claude 12-23）。照字義認角色，加說法加一個字，不寫整句。",
+ "賺": [
+  "profit",
+  "gain",
+  "markup",
+  "marked up",
+  "mark up",
+  "marks up",
+  "up by",
+  "more"
+ ],
+ "賠": [
+  "loss",
+  "less",
+  "below"
+ ],
+ "買進": [
+  "buy",
+  "buys",
+  "bought",
+  "purchase",
+  "purchases",
+  "purchased",
+  "cost",
+  "costs",
+  "paid",
+  "pays",
+  "pay",
+  "wholesale",
+  "price",
+  "make",
+  "makes",
+  "made"
+ ],
+ "每件": [
+  "each",
+  "apiece",
+  "per",
+  "a piece",
+  "every"
+ ],
+ "問賺": [
+  "profit",
+  "gain",
+  "earn",
+  "make"
+ ],
+ "問賠": [
+  "loss",
+  "lose"
+ ],
+ "問賣價": [
+  "selling price",
+  "sell for",
+  "sold for",
+  "sale price",
+  "revenue",
+  "receive",
+  "take in",
+  "sales"
+ ],
+ "問合計": [
+  "total",
+  "altogether",
+  "in all",
+  "all",
+  "revenue",
+  "sales"
+ ],
+ "照成本": [
+  "cost",
+  "paid",
+  "pays",
+  "pay",
+  "purchase price",
+  "buying price",
+  "price it paid",
+  "original price"
+ ],
+ "不碰": "\\b(?:wants?|wanted|hopes?|hoped|plans?|planned|would|stolen|at cost|per dozen|what percent|selling price of the profit|of (?:the|its) selling price|of (?:the|its) sale price|discount|discounted|off|tax|tip|fee|shipping|rent|half|rest|remaining|some|only|broken|about|around|nearly|if .* had|before|originally|other|another|twice|average|percentage|percent of)\\b",
+ "賣出": [
+  "sell",
+  "sells",
+  "sold",
+  "selling",
+  "resell",
+  "resells",
+  "resold"
+ ]
+}

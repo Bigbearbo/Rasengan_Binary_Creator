@@ -69,6 +69,17 @@ def _片語們(詞: list[str]) -> list[dict]:
             i += 1
     return out
 
+def _補名(s: str) -> str:
+    m = re.search('(?i),? (?:with |and )?(\\d+) (?=(?:in|into|on|to) each\\b)', s)
+    名 = re.findall('\\b(?:the|his|her|their) ([a-z]+s)\\b', s)
+    if not m or len(名) != 1 or (not _複(名[0])):
+        return s
+    新 = re.sub('\\b(?:the|his|her|their) ' + 名[0] + '\\b ?', '', s[:m.start()] + s[m.end():], count=1)
+    c = re.search('(?i)(?:in|into|on|to) each\\b *', 新)
+    新 = 新[:c.start()].rstrip(' ,') + 新[c.end():]
+    k = re.search('\\b(?:in|into|inside|on|onto) (?=\\d)', 新)
+    return f'{新[:k.start()]}{m[1]} {名[0]} {k[0]}each of {新[k.end():]}' if k else s
+
 def _主(詞: list[str]) -> str | None:
     if len(詞) == 1 and re.fullmatch('[A-Z][a-z]+', 詞[0]):
         return 詞[0]
@@ -80,6 +91,7 @@ def _主(詞: list[str]) -> str | None:
 
 def _一句(s: str) -> dict | None:
     表 = _表()
+    s = _補名(s)
     詞 = _字.findall(s.strip().rstrip('.'))
     if sum((any((c.isdigit() for c in w)) for w in 詞)) != 2:
         return None
@@ -112,6 +124,8 @@ def _一句(s: str) -> dict | None:
         C = 片[0]
         if C['頭'] > k:
             return None
+        if C['尾'] == k and 片[1]['頭'] == k + 2 and (詞[k + 1].lower() in 表['在']) and any((w.lower() in 表['放'] for w in 詞[:C['頭']])):
+            C = 片[1]
     if C is None:
         return None
     X = 片[0] if C is 片[1] else 片[1]
@@ -129,6 +143,8 @@ def _一句(s: str) -> dict | None:
             return None
         餘 = [i for i in 餘 if i > 動位]
     容 = 表['裝'] | 表['需'] | 表['在'] | 表['帶'] | 表['冠'] | 表['虛'] | {','}
+    if 動 in 表['放']:
+        容 = 容 | 表['附']
     需 = any((詞[i].lower() in 表['需'] for i in 餘))
     被 = 主 is None and (not 所有) and any((詞[i].lower() in ('were', 'was', 'are', 'is') for i in 餘))
     if 被 and (放 := [i for i in 餘 if 詞[i].lower() in 表['放']]):
@@ -288,6 +304,10 @@ def 放出(題: str):
     句們 = [x.strip() for x in 題文正規.切句(題) if x.strip()]
     if len(句們) < 3 or not re.search('(?i)\\b(?:left|left over|leftover|remain|remains|remaining)\\b', 句們[-1]) or re.search('(?i)\\b(?:start\\w*|beginning|originally|initially|before|at first)\\b', 句們[-1]):
         return None
+    if len(句們) == 3 and (m := re.match('(?i)^(?:he|she|they) (?:had|started with|began with) (\\d+ [a-z]+)(?: at first| to start with| before)?\\.$', 句們[1])) and _一句(方._數正規(句們[0])):
+        主 = _一句(方._數正規(句們[0]))['主']
+        if 主:
+            句們 = [f'{主[0].upper() + 主[1:]} had {m[1]}.', 句們[0], 句們[2]]
     for i, s in enumerate(句們[1:-1], 1):
         d = _一句(方._數正規(s))
         if not d or d['需'] or (not d['主']) or (d['動'] not in 表['放'] | 表['用']) or (not _可當容器(d['C'])):

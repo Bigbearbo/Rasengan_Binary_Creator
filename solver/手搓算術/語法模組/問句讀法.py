@@ -87,11 +87,11 @@ def 外人買無來源(q: str):
     句們 = M._句們(q or '')
     動 = '|'.join(map(re.escape, 顧.get('動', [])))
     for i, s in enumerate(句們[:-1]):
-        m = re.match(f'^(?:The|A|An) (?P<h>[a-z]+) (?:{動}) (?P<n>\\d+) (?P<o>[a-z]+)(?P<尾>[^.]*)\\.?$', s)
+        m = re.match(f'^(?:The|A|An) (?P<h>[a-z]+) (?:{動}) (?P<n>\\d+) (?:more |additional |extra )?(?P<o>[a-z]+)(?P<尾>[^.]*)\\.?$', s)
         if not m or m['h'] in 顧.get('顧客', []):
             continue
         o = M._幹(m['o'])
-        持們 = [t for t in 句們[:i] if not re.match(f"(?i)^(?:the |a |an )?{re.escape(m['h'])}\\b", t) and re.search(f"\\b(?:has|had|have|owns|owned|holds|held|sells|sold|stocks|stocked)\\b \\d+ {re.escape(m['o'])}\\b", t)]
+        持們 = [t for t in 句們[:i] if not re.match(f"(?i)^(?:the |a |an )?(?:[a-z]+ )?{re.escape(m['h'])}\\b", t) and re.search(f"\\b(?:has|had|have|owns|owned|holds|held|sells|sold|stocks|stocked)\\b \\d+ {re.escape(m['o'])}\\b", t)]
         if not 持們:
             continue
         mf = re.search('\\bfrom (?:the |a |an )?([a-z]+)', m['尾'])

@@ -85,6 +85,11 @@ def 讀(讀者, 句號: int, 句: str):
             out = F(m_out.group('out')) if m_out else None
             if init < 0 or (out is not None and out < 0):
                 return '【規則守門】初量或流出量不可為負'
+            import 每句出事實 as M
+            身句 = (getattr(讀者, '句們', None) or [])[:-1]
+            用 = 3 + (m_init is not None) + (m_out is not None)
+            if sum((len(M._數們(x)) for x in 身句)) > 用:
+                return '不歸'
             讀者.t = t
             初 = 簿.新量名('原有量')
             箱, 每箱盒, 每盒件 = (簿.新量名('外箱數'), 簿.新量名('每箱盒數'), 簿.新量名('每盒件數'))

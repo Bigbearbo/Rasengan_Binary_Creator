@@ -1,0 +1,267 @@
+{
+ "說明": "問句還原.py 用的字。問句只有 How 是問（換成 x）；第二個字是單位資訊；其餘每個字留在描述句，只調語序、助動詞、詞形。這裡只放字，不放句型。",
+ "單位資訊": {
+  "many": {
+   "量": "個"
+  },
+  "much": {
+   "量": "量或錢",
+   "單位": [
+    "liter",
+    "gallon",
+    "milliliter",
+    "cup",
+    "kilogram",
+    "gram",
+    "pound",
+    "ounce",
+    "ton"
+   ]
+  },
+  "far": {
+   "量": "長度",
+   "單位": [
+    "mile",
+    "kilometer",
+    "meter",
+    "foot",
+    "yard",
+    "block"
+   ]
+  },
+  "long": {
+   "量": "時間或長度",
+   "單位": [
+    "second",
+    "minute",
+    "hour",
+    "day",
+    "week",
+    "month",
+    "year",
+    "mile",
+    "kilometer",
+    "meter",
+    "centimeter",
+    "foot",
+    "inch",
+    "yard"
+   ]
+  },
+  "old": {
+   "量": "年齡",
+   "單位": [
+    "year"
+   ],
+   "預設": "year",
+   "留字": true
+  },
+  "tall": {
+   "量": "長度",
+   "單位": [
+    "meter",
+    "centimeter",
+    "foot",
+    "inch",
+    "yard"
+   ],
+   "留字": true
+  },
+  "high": {
+   "量": "長度",
+   "單位": [
+    "meter",
+    "centimeter",
+    "foot",
+    "inch",
+    "yard"
+   ],
+   "留字": true
+  },
+  "wide": {
+   "量": "長度",
+   "單位": [
+    "meter",
+    "centimeter",
+    "foot",
+    "inch",
+    "yard"
+   ],
+   "留字": true
+  },
+  "deep": {
+   "量": "長度",
+   "單位": [
+    "meter",
+    "centimeter",
+    "foot",
+    "inch",
+    "yard"
+   ],
+   "留字": true
+  },
+  "often": {
+   "量": "次率"
+  },
+  "fast": {
+   "量": "速率"
+  }
+ },
+ "複數例外": {
+  "foot": "feet",
+  "inch": "inches"
+ },
+ "錢": "dollar",
+ "過去例外": {
+  "read": "read",
+  "go": "went",
+  "cut": "cut",
+  "put": "put",
+  "hit": "hit",
+  "set": "set"
+ },
+ "現在例外": {
+  "have": "has"
+ },
+ "助動詞": [
+  "did",
+  "does",
+  "do",
+  "will",
+  "must",
+  "can",
+  "should",
+  "was",
+  "were",
+  "is",
+  "are"
+ ],
+ "不留的助動詞": [
+  "did",
+  "does",
+  "do"
+ ],
+ "be": [
+  "was",
+  "were",
+  "is",
+  "are"
+ ],
+ "代名主詞": [
+  "he",
+  "she",
+  "they",
+  "it",
+  "we",
+  "i",
+  "you"
+ ],
+ "受詞代名詞": [
+  "him",
+  "them",
+  "me",
+  "us"
+ ],
+ "限定詞": [
+  "the",
+  "a",
+  "an",
+  "his",
+  "her",
+  "their",
+  "its",
+  "my",
+  "our"
+ ],
+ "另一頭": {
+  "buy": [
+   "sell"
+  ],
+  "sell": [
+   "buy"
+  ],
+  "borrow": [
+   "lend"
+  ],
+  "lend": [
+   "borrow"
+  ],
+  "take": [
+   "give"
+  ],
+  "give": [
+   "take",
+   "get",
+   "receive"
+  ]
+ },
+ "標價動詞": [
+  "cost"
+ ],
+ "一共": [
+  "",
+  "in total",
+  "altogether",
+  "in all"
+ ],
+ "附在動詞後": [
+  "away",
+  "up",
+  "out",
+  "off",
+  "back"
+ ],
+ "懸空介詞": [
+  "with",
+  "on",
+  "in",
+  "for",
+  "at",
+  "to",
+  "from"
+ ],
+ "接子句": [
+  "so",
+  "after",
+  "before",
+  "if",
+  "until",
+  "when",
+  "while",
+  "because",
+  "once",
+  "since",
+  "off"
+ ],
+ "不算指定": [
+  "the",
+  "a",
+  "an",
+  "his",
+  "her",
+  "their",
+  "its",
+  "on",
+  "in",
+  "at",
+  "for",
+  "by",
+  "during",
+  "of",
+  "to",
+  "from",
+  "with",
+  "him",
+  "them",
+  "then",
+  "that",
+  "this",
+  "there",
+  "herself",
+  "himself",
+  "themselve",
+  "day",
+  "you",
+  "and"
+ ]
+}

@@ -100,6 +100,8 @@ def _名詞片語(字們):
         字們 = 字們[1:]
     for i, w in enumerate(字們):
         lw = w.lower()
+        if not out and lw == 'play':
+            return None
         if lw == 'of' and out and (i + 1 < len(字們)) and (字們[i + 1].lower() not in _停 | {'them', 'the', 'his', 'her', 'their'}):
             out.append('of')
             continue
@@ -119,7 +121,7 @@ def _名詞片語(字們):
     return ' '.join(out) or None
 
 def _每(問):
-    m = re.search('\\b(?:per|each|every|a|an)\\s+(?!few\\b|lot\\b|total\\b|bit\\b|half\\b|week\\b(?=s))([a-z][a-z\\-]*)\\s*(?:\\?|$|,|\\b(?:cost|costs|sell|sold|earn|make|pay)\\b)', 問.lower())
+    m = re.search('\\b(?:per|each|every|(?<!\\bin )(?<!\\bfor )(?<!\\bover )(?:a|an))\\s+(?!few\\b|lot\\b|total\\b|bit\\b|half\\b|week\\b(?=s))([a-z][a-z\\-]*)\\s*(?:\\?|$|,|\\b(?:cost|costs|sell|sold|earn|make|pay)\\b)', 問.lower())
     if m and m.group(1) not in _停:
         return _單(m.group(1))
     m = re.search('\\b(?:per|for each|for every|each)\\s+([a-z][a-z\\-]*)\\b', 問.lower())

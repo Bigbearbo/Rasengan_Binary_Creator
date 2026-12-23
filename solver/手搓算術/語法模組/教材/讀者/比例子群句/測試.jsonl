@@ -30,3 +30,7 @@
 {"題": "The ratio of red balls to blue balls is 2:3. There are 100 balls altogether. 25% of the red balls are removed. How many red balls were there at first?", "標": "40", "型": "起始"}
 {"題": "The ratio of red balls to blue balls is 2:3. There are 100 balls altogether. 25% of the red balls are removed. How many green balls remain?", "標": "拒", "型": "缺欄必拒"}
 {"題": "A school has 400 students. The ratio of boys to girls is 3:5. 150% of the girls join the music club. How many girls join the music club?", "標": "拒", "型": "越界"}
+{"題": "A fruit basket contains apples and pears in the ratio 2:3. There are 26 apples. Then 2 pears are eaten. How many pears remain?", "標": "37", "型": "正例"}
+{"題": "A bag holds red and green marbles in the ratio 4:5. There are 20 red marbles. Then 7 green marbles are lost. How many green marbles are left?", "標": "18", "型": "正例"}
+{"題": "A box contains pens and pencils in a ratio of 3 to 7. There are 50 pens and pencils in total. 5 pencils are taken out. How many pencils remain?", "標": "30", "型": "正例"}
+{"題": "A shelter has cats and animals in the ratio 3:5. There are 40 animals. How many cats are there?", "標": "拒", "型": "反例"}

@@ -12,3 +12,8 @@
 {"型": "多趟防錯", "題": "Train A leaves at 8:00 a.m. on Monday and arrives at 10:00 a.m. on Tuesday. Train B leaves at 9:00 a.m. on Monday and arrives at 11:00 a.m. on Wednesday. How many minutes does Train B take?", "標": "拒"}
 {"型": "缺欄必拒", "題": "A train leaves on Monday and arrives on Wednesday. How many minutes does the journey last?", "標": "拒"}
 {"型": "不觸發", "題": "Tom has 20 apples. He buys 12 apples. How many apples does Tom have now?", "標": 32}
+{"題": "A movie starts at 11:38 p.m. and lasts 2 hours and 47 minutes. What time does it end?", "標": "2:25 a.m.", "型": "正例"}
+{"題": "A movie ends at 4:20 p.m. It lasts 105 minutes. What time did it start?", "標": "2:35 p.m.", "型": "換說法"}
+{"題": "A train leaves at 10:45 p.m. and arrives at 1:15 a.m. How many minutes does the trip take?", "標": "150", "型": "換說法"}
+{"題": "A train leaves at 2 p.m. and arrives at 5:15 p.m. How many minutes does the trip take?", "標": "195", "型": "換數字"}
+{"題": "A movie starts at 2:35 p.m. What time does it end?", "標": "拒", "型": "缺欄必拒"}

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
+from decimal import Decimal
 from fractions import Fraction
 import 引擎請求開關 as 請求開關
 import 規則語言
@@ -75,6 +76,16 @@ def _數字(v):
     v = Fraction(v)
     return str(v.numerator) if v.denominator == 1 else f'{float(v):g}'
 
+def _題面數(v):
+    v = Fraction(v)
+    分 = v.denominator
+    for p in (2, 5):
+        while 分 % p == 0:
+            分 //= p
+    if 分 != 1:
+        return f'{v.numerator}/{v.denominator}'
+    return _數字(v) if Fraction(_數字(v)) == v else format(Decimal(v.numerator) / Decimal(v.denominator), 'f')
+
 def _單數(字):
     u = 單位(字)
     return u.english[0] if u and u.english[0].isascii() else 字
@@ -124,7 +135,7 @@ def 改寫(q, 只數=None):
         a, b = (單位(數後單位(m['u1'])), 單位(數後單位(m['u2'])))
         if a and b and (a.dim == b.dim == 求單.dim) and (a.canon != b.canon):
             v = (Fraction(m['n1'].replace(',', '')) * a.factor + Fraction(m['n2'].replace(',', '')) * b.factor) / 求單.factor
-            換們.append((m.start(), m.end(), f'{_數字(v)} {_複數(求字)}'))
+            換們.append((m.start(), m.end(), f'{_題面數(v)} {_複數(求字)}'))
             說們.append(f'換算猜測：{m[0]} = {_數字(v)} {_複數(求字)}')
     for m in _數單.finditer(身):
         u = 單位(數後單位(m['u']))
@@ -134,7 +145,7 @@ def 改寫(q, 只數=None):
         if not g:
             return None
         v = Fraction(m['n'].replace(',', '')) * g['倍']
-        換們.append((m.start(), m.end(), f'{_數字(v)} {_複數(求字)}'))
+        換們.append((m.start(), m.end(), f'{_題面數(v)} {_複數(求字)}'))
         if g['說'] not in 說們:
             說們.append(g['說'])
     if not 換們 or (只數 is not None and (not any((Fraction(m['n'].replace(',', '')) in 只數 for m in _數單.finditer(身) if 單位(m['u']) and 單位(m['u']).dim == 求單.dim and (單位(m['u']).canon != 求canon))))):

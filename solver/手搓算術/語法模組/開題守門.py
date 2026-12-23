@@ -230,6 +230,8 @@ def 模糊量(q: str) -> str | None:
                     continue
                 if w == 'at most' and re.search('(?i)\\b(?:' + _式d('容器量詞') + ')\\s+[a-z-]+\\s+(?:' + _式d('容器容量動詞') + ')\\s+$', 前文) and re.search('(?i)\\b(?:' + _式d('容量問詞') + ')\\b', (題文正規.切句(q) or [''])[-1]):
                     continue
+                if w == 'at most' and re.search('(?i)\\b(?:each|every) [a-z]+ (?:has|have|had|gets?|takes?) $', 前文) and re.search('(?i)\\b(?:least|fewest|minimum|smallest) (?:number|amount)\\b|\\bat least how many\\b', (題文正規.切句(q) or [''])[-1]):
+                    continue
                 if w == 'at least' and re.search('(?i)\\b(?:' + _式d('門檻條件前') + ')\\b', 前文) and re.search('(?i)\\b(?:' + _式d('門檻優惠詞') + ')\\b', s):
                     continue
                 if w == 'up to' and re.search('(?i)\\b(?:an?|per)\\s+(?:' + _式d('分界率單位') + ')\\b', 前文) and re.search('(?i)\\b(?:' + _式d('分界超出詞') + ')\\b', s[m.end():]):

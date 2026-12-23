@@ -71,6 +71,9 @@ def 加減(題: str, 解, 深=None):
                 項.append((r, 號))
             else:
                 餘.append(t)
+    只問 = re.search('\\bfor the (?:[a-z]+ )?([a-z]+)\\?$', 問)
+    if 只問 and any((r['名'] in ('delivery', 'shipping', 'parking') for r, _ in 項)) and (re.search(f'\\d+ (?:[a-z]+ )?{只問[1]}\\b', ' '.join(餘)) or 只問[1] in {r['名'] for r, _ in 項}):
+        return None
     if not 項 or not 餘 or _有名.search(' '.join(餘)):
         return None
     人 = {w for w in re.findall('\\b[A-Z][a-z]+\\b', ' '.join(句們)) if w not in _非人}

@@ -227,6 +227,34 @@ def _花掉(句們: list[str]) -> F | None:
     if not (甲 and 乙) or len(re.findall('\\d+(?:\\.\\d+)?', 文)) != 2 or F(乙['n']) > F(甲['n']) or re.search('\\b(?:earn|find|found|got|receiv|gave|give|lost|lose|half)', 文):
         return None
     return F(甲['n']) - F(乙['n'])
+_錢數 = re.compile('\\$(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?) dollars?')
+_買字, _賣字 = (re.compile('\\b(?:buys?|bought|purchase[sd]?|costs?|pa(?:ys?|id)|orders?|ordered)\\b', re.I), re.compile('\\b(?:sells?|sold|resells?|resold)\\b', re.I))
+
+def _每個賺(句們: list[str]) -> tuple | None:
+    import 共用線
+    身, 問 = (' '.join(句們[:-1]), 句們[-1])
+    if not re.search('\\bprofit\\b', 問) or re.search('\\b(?:percent|percentage|rate|margin|if|more|than)\\b|%|\\d', 問) or re.search('\\b(?:half|rest|other|remaining|broken|tax|fee|rent|discount|except|only|dozen|pack|box|twice|more|less|than|gives?|gave|lost|unsold)\\b|%|\\d/\\d', 身):
+        return None
+    價 = {'買': [], '賣': []}
+    每 = False
+    for 段 in re.split('(?<=\\.)\\s+|,? (?:and|but|then) |, ', 身):
+        錢 = [F(a or b) for a, b in _錢數.findall(段)]
+        買, 賣 = (_買字.search(段), _賣字.search(段))
+        if not 錢:
+            continue
+        if len(錢) != 1 or bool(買) == bool(賣) or (not re.search('\\b(?:each|apiece|every|per|a piece|one)\\b', 段, re.I) and (not 每)):
+            return None
+        每 = bool(re.match('(?:Each|Every|One|An?)\\b', 段)) and (not 段.endswith('.'))
+        價['買' if 買 else '賣'].append(錢[0])
+    件 = {x for x in re.findall('\\b\\d+(?:\\.\\d+)?\\b', _錢數.sub(' ', 身))}
+    if len(價['買']) != 1 or len(價['賣']) != 1 or len(件) != 1:
+        return None
+    賺 = 價['賣'][0] - 價['買'][0]
+    if 賺 < 0:
+        return None
+    一個 = re.search('\\b(?:each|per|every|one)\\b', 問)
+    n = F(1) if 一個 else F(件.pop())
+    return (n * 賺, f"{共用線._寫(n)} 個 ×（賣 {共用線._寫(價['賣'][0])} − 買 {共用線._寫(價['買'][0])}）")
 
 def 答(題: str, 解) -> dict | None:
     import 共用線
@@ -236,11 +264,21 @@ def 答(題: str, 解) -> dict | None:
     句們 = [s.strip() for s in 題文正規.切句(題.strip())]
     if len(句們) < 2:
         return None
+    import 一輪事件
+    import 共用線_同一堆
     import 共用線_價目
     import 共用線_到貨
+    if (r := 一輪事件.答(句們)):
+        return r
+    if (r := 共用線_同一堆.答(句們, 解)):
+        return r
+    if (賺 := _每個賺(句們)) is not None:
+        return 共用線._成({}, 賺[0], '每個賺', 賺[1])
     if (r := 共用線_到貨.答(句們)):
         return r
     if (r := 共用線_價目.答(句們, 解)):
+        return r
+    if (r := 一輪事件.沒讀懂(句們)):
         return r
     if _多少錢問.fullmatch(句們[-1]) and (v := _花掉(句們[:-1])) is not None:
         return 共用線._成({}, v, '花掉', '原有 − 剩下')

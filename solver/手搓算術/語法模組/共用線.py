@@ -70,6 +70,12 @@ def _子問們(單: str, 餘: list[str], 問: str, 價句: str) -> list[tuple[st
             return [(f'What is the total weight of the {物們[0]}?', 倍)]
     if _問別樣(單, 餘, 問, 價句):
         return []
+    動過 = {s: m[1] for s in 餘 if (m := re.search(f'\\d {re.escape(_複(單))} (?:are|were) ([a-z]+)\\b', s)) and (not any((式.match(s) for 式 in _幾單位句)))}
+    for 詞 in 動過.values():
+        if re.search(f'\\bthe {詞}\\b', 問):
+            return [(f'How many {_複(單)} are {詞}?', F(1))]
+    if 動過 and any((s not in 動過 and re.search(f'\\d {re.escape(_複(單))}\\b', s) for s in 餘)) and (not re.search(_表['問剩下'], 問)):
+        return []
     import 詞形
     問人 = [w for w in re.findall('\\b[A-Z][a-z]+', 問)[1:]]
     誰們, 做 = (set(), set())

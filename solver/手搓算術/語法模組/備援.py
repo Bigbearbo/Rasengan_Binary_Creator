@@ -3,7 +3,10 @@ from __future__ import annotations
 import os
 import re
 from fractions import Fraction as F
+import 份與整體
+import 共用線_分份
 import 出口檢查
+import 答案整理
 import 題文正規
 import 題文正規_擴充
 import 開題守門
@@ -354,6 +357,8 @@ def _不能交給樹讀者(原: str, r: dict) -> dict | None:
         return dict(r, 類='規則守門', 因=f"【規則守門】兩物件面積差未定：{r.get('因')}")
     if '未定' in str(r.get('因') or '') and 開題守門.誰持有不定量(原):
         return dict(r, 類='規則守門', 因=f"【規則守門】起始量寫了 some／a few 沒給數，算不出：{(r.get('因') or '')[:80]}")
+    if (歷 := next((x for x in re.split('(?<=[.!?])\\s+', 原)[:-1] if 每句出事實._說來歷.match(x)), None)):
+        return dict(r, 類='規則守門', 因=f'【規則守門】說的是從哪來、怎麼來，不是進來或離開幾個：{歷}')
     if (容 := 開題守門.容量未知容器(原)):
         return dict(r, 類='規則守門', 因=f"【規則守門】問的物裝在 {容}，每個 {容} 裝幾個沒說：{(r.get('因') or '')[:80]}")
     if (止 := 題文正規_擴充.樹回退止血(原, r)):
@@ -400,6 +405,18 @@ def 問樹讀者(原: str, r: dict) -> dict:
         return 不收
     t['因'] = f"（事實表拒：{(r.get('因') or '')[:80]}）樹讀者答"
     return t
+
+def 分份的題聽分份的(正題: str, r: dict) -> dict:
+    if r.get('判') == '答' and 答案整理.哪條路答的(r) != '事實表':
+        return 份與整體.接(正題) or 共用線_分份.接(正題) or r
+    份 = 份與整體.接(正題)
+    if not 份:
+        return r
+    if r.get('判') != '答':
+        return 份
+    if 份與整體.同答(r, 份):
+        return r
+    return dict(份, 判='拒', 答=None, 類='守門', 因=f"【份與整體】兩種讀法不同：{r.get('答')} 和 {份.get('答') or 份.get('因')}")
 _換題面也沒用的類 = ('規則守門', '關係讀錯')
 _換題面也沒用的因 = ('規則守門', '因果模擬判拒', '工具交的事實互相衝突', '同一句兩條線讀成不同意思', '配法不唯一', '未知量')
 

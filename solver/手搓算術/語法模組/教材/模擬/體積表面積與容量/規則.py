@@ -1,12 +1,55 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import re
 from fractions import Fraction as F
 _教 = ('立體容量句', '體積表面積與容量')
+_問單位 = re.compile('(?i)\\b(?:in|how many) (?:(?:square|cubic) )?([a-z]+)\\b')
+
+def _換到所問單位(讀者, 問句, 量, 維, unit, 物, t):
+    import 單位換算
+    import 教材
+    全 = 單位換算.數後單位
+    問 = next((u for w in _問單位.findall(問句) if (u := 單位換算.單位(全(w.lower())))), None)
+    原 = 單位換算.單位(全(unit))
+    if 問 is None:
+        return 量
+    if 原 is None:
+        return None
+    if 問.dim == 原.dim:
+        倍們 = [單位換算.倍(原.english[0], 問.english[0])] * 維
+    elif 維 == 3 and (到公分 := 單位換算.倍(原.english[0], 'centimeter')) and (升 := 單位換算.倍('milliliter', 問.english[0])):
+        倍們 = [到公分] * 維 + [升]
+    else:
+        return None
+    if None in 倍們:
+        return None
+    簿 = 讀者.簿
+    for 倍 in 倍們:
+        if 倍 == F(1):
+            continue
+        新 = 簿.新量名('換單位')
+        簿.量名[新] = None
+        ID = f'換{新}'
+        簿.事實.append(('比較', ID, t, 新, 量, 物, '倍', 倍))
+        簿.行角色.setdefault(ID, '角色=單位換算')
+        教材.註(簿, ID, *_教)
+        量 = 新
+    return 量
+
+def _問標(讀者, 型們, 量, 維, unit, 物, t):
+
+    def 選(問句):
+        if not any((re.search(p, 問句) for p in 型們)):
+            return None
+        綁 = _換到所問單位(讀者, 問句, 量, 維, unit, 物, t)
+        return None if 綁 is None else ('量', 綁)
+    return {'選': 選}
 
 def _建長方體(讀者, 句號, unit, l, w, h, vol, 問型, 數登記們):
     import 教材
     簿 = 讀者.簿
     物 = 簿.物號(unit)
+    簿.物註[物] = '可分'
     t = 讀者.t + 1
     讀者.t = t
     l名 = 簿.新量名('長')
@@ -34,22 +77,15 @@ def _建長方體(讀者, 句號, unit, l, w, h, vol, 問型, 數登記們):
     簿.事實.append(('比較', id6, t, sa, hs, 物, '倍', F(2)))
     新增ID = [id1, id2, id3, id4, id5, id6]
     問標 = []
-    if unit == 'cm':
-        cap_l = 簿.新量名('容量升')
-        簿.量名[cap_l] = None
-        id7 = f'VL{句號}L'
-        簿.事實.append(('比較', id7, t, v名, cap_l, 物, '倍', F(1000)))
-        新增ID.append(id7)
-        問標.append({'問型': 問型['問型_容量升'], '量': cap_l})
     for sn, x, target_key, tag in 數登記們:
         tgt = {'l': l名, 'w': w名, 'h': h名, 'vol': v名}[target_key]
         讀者.登記(sn, x, tgt, '*', unit, '立體數', tag)
     for ID in 新增ID:
         簿.行角色.setdefault(ID, '角色=體積表面積與容量')
         教材.註(簿, ID, *_教)
-    問標.append({'問型': 問型['問型_表面積'], '量': sa})
-    問標.append({'問型': 問型['問型_高'], '量': h名})
-    問標.append({'問型': 問型['問型_體積'], '量': v名})
+    問標.append(_問標(讀者, 問型['問型_表面積'], sa, 2, unit, 物, t))
+    問標.append(_問標(讀者, 問型['問型_高'], h名, 1, unit, 物, t))
+    問標.append(_問標(讀者, 問型['問型_體積'] + 問型['問型_容量升'], v名, 3, unit, 物, t))
     讀者.教材問標 = getattr(讀者, '教材問標', []) + 問標
     return None
 
@@ -127,6 +163,7 @@ def 建立立體(讀者, 句號: int, 句: str, 結構: dict):
         return _建長方體(讀者, 句號, unit, 半['l'], gd['w'], None, 半['vol'], 問型, regs)
     if 型 == 'cube_s':
         物 = 簿.物號(unit)
+        簿.物註[物] = '可分'
         t = 讀者.t + 1
         讀者.t = t
         s名 = 簿.新量名('邊長')
@@ -146,10 +183,11 @@ def 建立立體(讀者, 句號: int, 句: str, 結構: dict):
         for ID in (id1, id2, id3):
             簿.行角色.setdefault(ID, '角色=體積表面積與容量')
             教材.註(簿, ID, *_教)
-        讀者.教材問標 = getattr(讀者, '教材問標', []) + [{'問型': 問型['問型_表面積'], '量': sa}, {'問型': 問型['問型_體積'], '量': vol}]
+        讀者.教材問標 = getattr(讀者, '教材問標', []) + [_問標(讀者, 問型['問型_表面積'], sa, 2, unit, 物, t), _問標(讀者, 問型['問型_體積'] + 問型['問型_容量升'], vol, 3, unit, 物, t)]
         return None
     if 型 == 'tank_cap':
         物 = 簿.物號(unit)
+        簿.物註[物] = '可分'
         cap = 簿.新量名('水箱容量')
         簿.量名[cap] = gd['cap']
         for idx, x in enumerate(數們):

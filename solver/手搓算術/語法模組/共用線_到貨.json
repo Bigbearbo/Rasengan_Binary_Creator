@@ -1,5 +1,5 @@
 {
- "說明": "通用概念「到貨」（視窗opus6號 12-23）：訂了 N 箱、每箱 M 個，最後算數的有幾箱 → 幾個。每句只看它把箱數怎麼改。加說法＝在這裡加一個字。",
+ "說明": "通用概念「到貨」（視窗opus6號 12-23）：訂了 N 箱、每箱 M 個，最後算數的有幾箱 → 幾個。每一小句只看：哪幾箱、算數還是沒算數。加說法＝在 字義 加一個字（正則片段，不分大小寫）。",
  "箱": [
   "box",
   "carton",
@@ -17,9 +17,19 @@
   "roll",
   "tin",
   "tub",
-  "sack"
+  "sack",
+  "tank",
+  "bucket",
+  "envelope",
+  "drawer",
+  "bin",
+  "chest",
+  "shelf",
+  "shelve"
  ],
  "訂": [
+  "There are",
+  "There were",
   "ordered",
   "orders",
   "requested",
@@ -38,55 +48,74 @@
   "packed",
   "filled"
  ],
- "到": [
-  "arrived",
-  "came",
-  "was delivered",
-  "were delivered",
-  "was received",
-  "were received",
-  "reached",
-  "got through"
- ],
- "送到": [
-  "delivered",
-  "received",
-  "accepted",
-  "brought"
- ],
- "出貨": [
-  "was shipped",
-  "were shipped",
-  "was sent",
-  "were sent"
- ],
- "沒到": [
-  "did not arrive",
-  "never arrived",
-  "didn't arrive",
-  "was lost",
-  "were lost",
-  "went missing",
-  "was missing",
-  "were missing",
-  "was not delivered",
-  "were not delivered",
-  "did not come",
-  "never came",
-  "was canceled",
-  "were canceled",
-  "was cancelled",
-  "were cancelled",
-  "is empty",
-  "are empty",
-  "was empty",
-  "were empty"
- ],
- "取消": [
-  "canceled",
-  "cancelled",
-  "withdrew"
- ],
- "說不準": "\\b(?:reinstat|joke|joked|mistaken|wrong|never took effect|consider|if|would|might|maybe|gift|donat|donor|another|extra|separate|unrelated|replacement (?:box|cart|cas|pack|crate|bag)|loose|later ordered|reorder|half|twice|broken|cracked|damaged|rejected|sent back|returned|monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|tomorrow|more|fewer|less)[a-z]*\\b|%|\\d/\\d",
- "問不接": "\\b(?:by|before|after|per|one of|single|one|each|first|second|donat[a-z]*|gift|separate|withdrawn|would|fewer|more|less|than|together|combined|half|on|left|still|if)\\b"
+ "說不準": "\\b(?:reinstat|joke|joked|mistaken|wrong(?! (?:address|place|store|house|city|town))|never took effect|consider|if|would|might|maybe|gift|donat|donor|another|extra|separate|unrelated|replacement (?:box|cart|cas|pack|crate|bag)|loose|later ordered|reorder|half|twice|broken|cracked|damaged|rejected|sent back|returned|monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|tomorrow|more|fewer|less)[a-z]*\\b|%|\\d/\\d",
+ "問不接": "\\b(?:by|before|after|per|one of|single|one|each|first|second|donat[a-z]*|gift|separate|withdrawn|would|fewer|more|less|than|together|combined|half|on|left|still|if)\\b",
+ "字義": {
+  "沒算": [
+   "cancell?ed",
+   "withdrew",
+   "withdrawn",
+   "called off",
+   "lost",
+   "misplaced",
+   "missing",
+   "stolen",
+   "disappeared",
+   "vanished",
+   "destroyed",
+   "empty",
+   "sank",
+   "fell off",
+   "forgot(?:ten)?",
+   "left behind",
+   "(?:the|a) wrong (?:address|place|store|house|city|town)"
+  ],
+  "算": [
+   "arrived?",
+   "c[ao]me",
+   "delivered",
+   "received?",
+   "reach(?:ed)?",
+   "got",
+   "get",
+   "showed up",
+   "show up",
+   "turned up",
+   "turn up",
+   "made it",
+   "make it",
+   "dropped off",
+   "accepted",
+   "brought",
+   "handed over",
+   "landed",
+   "full",
+   "picked up"
+  ],
+  "出": [
+   "shipped",
+   "ship",
+   "sent",
+   "send",
+   "dispatched",
+   "mailed"
+  ],
+  "否": [
+   "not",
+   "never",
+   "fail(?:ed|s)? to",
+   "without",
+   "didn't",
+   "wasn't",
+   "weren't",
+   "haven't",
+   "hasn't"
+  ],
+  "問": [
+   "have",
+   "there",
+   "in (?:the|all(?: the)?|his|her|their|those) [a-z]+",
+   "end up with"
+  ]
+ }
 }

@@ -40,11 +40,13 @@ def _數(s) -> Fraction | None:
         return None
 
 def _列(文: str) -> list:
-    a, b = (文.find('['), 文.rfind(']'))
-    try:
-        return [d for d in json.loads(文[a:b + 1]) if isinstance(d, dict)]
-    except ValueError:
-        return []
+    出 = []
+    for m in re.finditer('\\{[^{}]*\\}', 文):
+        try:
+            出.append(json.loads(m[0]))
+        except ValueError:
+            pass
+    return 出
 
 def _問(家, 話, 長, **kw):
     import 免費AI池 as 池
@@ -85,7 +87,9 @@ def 主程式():
         rng.shuffle(種子)
         批 = [種子[i:i + 10] for i in range(0, min(len(種子), 每輪), 10)]
         with ThreadPoolExecutor(3) as 池:
-            原 = [d for r in 池.map(lambda b: 出(輪, b, 10), 批) for d in r]
+            回們 = list(池.map(lambda b: 出(輪, b, 10), 批))
+            缺 = [b[len(r):] for b, r in zip(批, 回們) if len(b) - len(r) >= 3]
+            原 = [d for r in 回們 + list(池.map(lambda b: 出(輪, b, len(b)), 缺)) for d in r]
         過 = []
         for d in 原:
             try:
@@ -100,6 +104,6 @@ def 主程式():
         _寫(分層 / f'連續題_{標籤}_第{輪}輪_開發.txt', 收[0::2], 頭 + '｜開發用')
         _寫(保留 / f'連續題_{標籤}_第{輪}輪_留考.txt', 收[1::2], 頭 + '｜留考：不看題目，只報總數')
         print(f'第 {輪} 輪：出 {len(原)}、算式對 {len(過)}、兩邊答案一樣 {len(收)} → 開發 {len(收[0::2])}、留考 {len(收[1::2])}', flush=True)
-        種子 = [d['q'] for d in 收] or 種子
+        種子 = [d['q'] for d in 收[0::2]] or 種子
 if __name__ == '__main__':
     主程式()

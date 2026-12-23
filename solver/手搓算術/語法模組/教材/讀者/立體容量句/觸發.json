@@ -21,7 +21,7 @@
   "(?i)\\bsurface\\s+area\\b"
  ],
  "問型_容量升": [
-  "(?i)\\b(?:capacity\\s+in\\s+liters?|volume\\s+in\\s+liters?|how\\s+many\\s+liters?)\\b"
+  "(?i)\\b(?:capacity\\s+in\\s+liters?|volume\\s+in\\s+liters?|how\\s+many\\s+liters?\\b[^?]*\\b(?:holds?|contains?|fits?|fill|capacity))\\b"
  ],
  "問型_高": [
   "(?i)\\b(?:its\\s+height|the\\s+height)\\b"

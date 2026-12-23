@@ -123,7 +123,7 @@ def _記號(s: str, 圖: _圖):
     出, i = ([], 0)
     while i < len(字):
         w = 位(i)
-        if w[0].isdigit():
+        if w[0].isdecimal():
             n = F(w)
             if 位(i + 1) == 'times':
                 出.append(('倍', n))

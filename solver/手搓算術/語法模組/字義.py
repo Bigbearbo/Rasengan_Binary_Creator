@@ -1,0 +1,255 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import json
+import re
+from pathlib import Path
+import 數詞
+import 詞形
+_詞 = json.loads((Path(__file__).resolve().parent / '字義.json').read_text(encoding='utf-8'))
+
+def _或(詞們) -> str:
+    return '(?:' + '|'.join((re.escape(w) for w in sorted(詞們, key=len, reverse=True))) + ')'
+_整 = {w: v for w, v in 數詞.整數詞(百=False, 打=False).items() if v}
+_序 = {**{w: v for w, v in 數詞.分母值.items() if w != 'half'}, 'second': 2}
+_數 = '(?:\\d+|' + _或(_整) + ')\\b'
+_名 = '(?:[a-z]+s|people|children|men|women|fish|sheep|deer|mice|geese|teeth)'
+_時 = _或(_詞['時間'])
+_be = '(?:is|are|was|were)'
+
+def _值(s: str) -> int:
+    return int(s) if s.isdigit() else _整[s.lower()]
+
+def _去時間(句: str) -> str:
+    s = 句.rstrip('.').strip()
+    s = re.sub(f'^{_時},? (?=\\S)', '', s, flags=re.I)
+    s = re.sub(f',? {_時}$', '', s, flags=re.I)
+    return re.sub(f'\\b({_be}|have|has) {_時} ', '\\1 ', s, flags=re.I)
+_量 = f'(?P<n>{_數})(?: (?P<of>of (?:the|his|her|their|these|those) {_名}|of them|{_名}))?'
+_從 = '(?: from (?:the|his|her|their|its|this) (?P<處>[a-z]+))?'
+
+def _不在式(格):
+    return re.compile(f"^{_量} (?:(?:{_be}|went|go|have gone|has gone|have been|has been) {_或(格['樣子'])}|(?:have |has )?{_或(格['動作'])}){_從}$", re.I)
+_不在, _死 = (_不在式(_詞['不在']), _不在式(_詞['死']))
+_缺了 = re.compile(f"^(?:it|they|he|she|the [a-z]+|[A-Z][a-z]+) {_或(_詞['不在']['缺了'])} (?P<n>{_數}) (?P<of>of (?:the|his|her|their|its) {_名}|of them|{_名}){_從}$", re.I)
+
+def _讀不在(句: str, 問: str):
+    格 = _詞['不在']
+    if re.search(格['問不是現在'], 問, re.I) or (re.search(格['以前'], 句, re.I) and re.search('\\b(?:now|today)\\b', 問, re.I)):
+        return None
+    s = _去時間(句)
+    m = re.search(格['問現在'], 問, re.I) and (_不在.match(s) or _缺了.match(s)) or (re.search(_詞['死']['問活'], 問, re.I) and _死.match(s))
+    if not m or (m['處'] and (not re.search(f"\\b{m['處']}\\b", 問, re.I))):
+        return None
+    return f"{_值(m['n'])} {m['of'] or 'of them'} were taken away."
+_中 = _詞['其中']
+_修 = '[a-z][a-z-]*(?: [a-z][a-z-]*)?'
+_整體 = re.compile(f'^(?P<前>(?:.*? )??)(?P<n>{_數}) (?P<修>(?:[a-z-]+ )??)(?P<x>{_名})(?P<後>(?: (?!and\\b|or\\b)[a-z]+)*)$', re.I)
+
+def _那一份(s: str, x: str, 帶: str):
+    m = re.match(f'^(?P<n>{_數}) (?P<餘>.+)$', s.strip(), re.I)
+    if not m:
+        return None
+    餘, 明 = (m['餘'], 帶 in ('of which', 'of whom', 'out of which', 'among which'))
+    if (t := re.match('^of (?:them|which|whom|those|these) (.+)$', 餘, re.I)):
+        餘, 明 = (t[1], True)
+    if (t := re.match(f'^(?:that |which |who )?(?:{_be}|being) (.+)$', 餘, re.I)):
+        餘, 明 = (t[1], True)
+    if (t := re.match(f'^({_修}) (?:{re.escape(x)}|ones)$', 餘, re.I)):
+        餘, 明 = (t[1], True)
+    elif not re.fullmatch(_名, 餘) and (not (明 and re.fullmatch(_修, 餘))):
+        return None
+    elif 帶 in ('with', 'and') and (not 明):
+        return None
+    if 帶 != 'including' and any((詞形.動詞原形(w) not in (None, w) for w in 餘.lower().split() if not re.search('(?i)' + _或(_詞['不在']['樣子']), 餘))):
+        return None
+    if set(餘.lower().split()) & set(_中['其中不含']) or (帶 == 'and' and (not 明)):
+        return None
+    return (_值(m['n']), 餘)
+
+def _接其中(整: str, 份: str, 帶: str, 後文: str=''):
+    m = _整體.match(整.strip())
+    if not m:
+        return None
+    if re.search('\\b(?:each|per|every)\\b', 整, re.I):
+        p = _那一份(份, m['x'], 帶)
+        if not p or p[0] >= _值(m['n']) or re.search('\\b(?:not|other|rest|remaining|' + '|'.join(p[1].split()) + ')\\b', 後文, re.I) or (not re.search(f"\\b{m['x']}\\b", 後文, re.I)):
+            return None
+        return 整.strip() + '.'
+    p = _那一份(份, m['x'], 帶)
+    if not p or p[0] >= _值(m['n']) or p[1].lower() == m['x'].lower():
+        return None
+    整 = 整.strip()
+    return f"{整[:1].upper()}{整[1:]}. {p[0]} of the {m['x']} are {p[1]}."
+_每裝 = re.compile(f"^(?P<整>(?:Each|Every) (?P<c>[a-z]+) (?:has|holds|contains) (?P<n>{_數}) (?P<x>{_名})),? {_或(_中['直接帶出'])} (?P<份>[^,]+)$")
+
+def _讀整種拿走(句們: list):
+    import 每句出事實
+    for i, 句 in enumerate(句們[:-1]):
+        if not (m := _每裝.match(句.rstrip('.'))) or not (p := _那一份(m['份'], m['x'], 'including')) or re.search(f'\\b{re.escape(p[1])}\\b', 句們[-1]):
+            continue
+        拿 = [(j, t) for j, s in enumerate(句們[:-1]) if j > i and (t := re.match(f"^(?P<誰>{_誰}) (?P<動>[a-z]+)(?: away| out)? (?:all (?:of )?)?(?:the|his|her|their) {re.escape(p[1])} (?:{m['x']}|ones)(?: away| out)?$", _去時間(s))) and (每句出事實._方向().get(t['動']) == '失')]
+        有 = [j for j, s in enumerate(句們[:-1]) if re.search(f"\\b{_數} {m['c']}(?:e?s)\\b", s)]
+        if len(拿) != 1 or len(有) != 1 or 有[0] == i or (有[0] > 拿[0][0]):
+            return None
+        j, t = 拿[0]
+        出 = {i: m['整'] + '.', j: f"{t['誰']} takes {p[0]} {m['x']} out of each {m['c']}."}
+        序 = [有[0], *[k for k in range(len(句們)) if k != 有[0]]] if 有[0] > i else range(len(句們))
+        return [出.get(k, 句們[k]) for k in 序]
+    return None
+
+def _讀其中(句: str, 前句: str, 後文: str):
+    s = re.sub(' \\((including [^()]*)\\)', ', \\1', 句.rstrip('.').strip())
+    if (m := re.match(f'^including ([^,]+), (.+)$', s, re.I)):
+        return _接其中(m[2], m[1], 'including', 後文)
+    if (m := re.match(f"^(?P<整>[^,]+),? {_或(_中['直接帶出'])} (?P<份>[^,]+)$", s, re.I)):
+        return _接其中(m['整'], m['份'], 'including', 後文)
+    if (m := re.match(f"^(?P<整>[^,]+), (?:and )?(?P<帶>{_或(_中['說明才算'])}) (?P<份>[^,]+)$", s, re.I)):
+        return _接其中(m['整'], m['份'], m['帶'].lower(), 後文)
+    if (m := re.match(f'^(?P<整>[^,]+), (?:and )?(?P<份>{_數} of (?:them|which|whom) [^,]+)$', s, re.I)):
+        return _接其中(m['整'], m['份'], 'of them', 後文)
+    if (m := re.match(f"^(?P<主>[A-Z][a-z]+)'s (?P<n>{_數}) (?P<x>{_名}) {_或(_中['包括'])} (?P<份>[^,]+)$", s)):
+        return _接其中(f"{m['主']} has {m['n']} {m['x']}", m['份'], 'including', 後文)
+    if (m := re.match(f"^{_或(_中['整句帶出'])} (?P<份>[^,]+)$", s, re.I)) and (w := _整體.match(前句.rstrip('.').strip())):
+        p = _那一份(m['份'], w['x'], 'including')
+        return f"{p[0]} of the {w['x']} are {p[1]}." if p and p[0] < _值(w['n']) else None
+    return None
+_每 = _詞['每第幾']
+_群 = f'(?:1|one) (?:in|out of|of)(?: every| each)? (?P<k>{_數}) (?P<xs>{_名})'
+_件 = '(?:a|an|one|1) (?P<件>(?:free )?[a-z]+(?: [a-z]+)?)'
+_誰給 = '(?P<誰>(?:the|a|an) [a-z]+(?: [a-z]+)?|[A-Z][a-z]+)'
+_每式 = [re.compile(s, re.I) for s in (f"^{_群} {_或(_每['得到'])} {_件}$", f"^{_件} {_或(_每['歸'])} {_群}$", f"^{_誰給} (?P<給>{_或(_每['給'])}) {_件} to {_群}$", f"^{_誰給} (?P<給>{_或(_每['給'])}) {_群} {_件}$")]
+
+def _讀每第幾(句: str):
+    s = _去時間(句)
+    for 式 in _每式:
+        if not (m := 式.match(s)):
+            continue
+        g = m.groupdict()
+        n, x = (_值(g['k']), g['xs'])
+        if n < 2 or re.search('\\b(?:to|for|at|of|and|that|with)\\b', g['件']):
+            return None
+        誰, 給 = (g.get('誰') or 'the place', g.get('給') or 'gives')
+        return f"{誰[:1].upper()}{誰[1:]} {給} 1 {g['件']} for every {n} {x}."
+    return None
+_換, _還, _欠 = (_詞['換'], _詞['還'], _詞['欠'])
+_誰 = '(?:[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey|[Tt]he [a-z]+)'
+_受 = '(?:[A-Z][a-z]+|him|her|them|the [a-z]+)'
+_份量 = f"(?P<{{0}}>{_數}(?: {_或(_換['修飾'])})?(?: [a-z]+)? {_名}|{_數}(?: {_或(_換['修飾'])})?)"
+_換式 = [re.compile(x) for x in (f"^(?P<誰>{_誰}) {_或(_換['動作'])} {_份量.format('出')}(?: (?:to|with) {_受})? for {_份量.format('入')}(?: (?:from|with) {_受})?$", f"^(?P<誰>{_誰}) (?:gives|gave) (?:(?P<對>{_受}) )?{_份量.format('出')}(?: to (?P<對2>{_受}))? {_或(_換['換來'])} {_份量.format('入')}$")]
+
+def _讀換(句: str):
+    s = _去時間(句)
+    for 式 in _換式:
+        if not (m := 式.match(s)):
+            continue
+        出, 入 = (re.sub(f"(?<=\\d) {_或(_換['修飾'])}\\b", '', m[k]) for k in ('出', '入'))
+        if ' ' not in 入 and ' ' in 出:
+            入 += ' ' + 出.split()[-1]
+        入 = re.sub('\\bones$', 出.split()[-1], 入)
+        if ' ' not in 出 or ' ' not in 入:
+            return None
+        誰 = {'him': 'He', 'her': 'She', 'them': 'They'}.get(m['誰'], m['誰'][:1].upper() + m['誰'][1:])
+        if (對 := (m.groupdict().get('對') or m.groupdict().get('對2'))):
+            主 = {'him': 'He', 'her': 'She', 'them': 'They'}.get(對, 對[:1].upper() + 對[1:])
+            受 = {'He': 'him', 'She': 'her', 'They': 'them'}.get(誰, 誰 if not 誰.startswith('The ') else 'the ' + 誰[4:])
+            return f'{誰} gives {對} {出}. {主} gives {受} {入}.'
+        return f'{誰} gives away {出}. {誰} gets {入}.'
+    return None
+_還字 = [(re.compile(f'(?<!\\bis )(?<!\\bare )(?<!\\bwas )(?<!\\bwere )(?<!\\bbeen )\\b{a}\\b'), b) for a, b in sorted(_還['字'], key=lambda x: -len(x[0]))]
+_帶回 = [(re.compile(f'\\b{a} ({_數}(?: of (?:the|them|his|her|their))?(?: [a-z]+)??(?: {_名})?) back\\b'), b) for a, b in _還['帶回']]
+_讓借 = re.compile(f'^(?P<甲>{_誰}) (?:lets|let) (?P<乙>{_受}) borrow (?P<n>.+)$')
+_借走 = re.compile(f"\\b(are|were|is|was) (?:out )?{_或(_還['借走了'])}\\b")
+
+def _讀還(句: str, 前文: str):
+    s = 句.rstrip('.')
+    for 式, b in _還字:
+        s = 式.sub(b, s)
+    for 式, b in _帶回:
+        s = 式.sub(lambda m: f'{b} {m[1]}', s)
+    if (m := _讓借.match(s)):
+        s = f"{m['甲']} lends {m['n']} to {m['乙']}"
+    s = _借走.sub('\\1 checked out', s)
+    s = re.sub(f'\\bpays back ({_受}) ', 'pays \\1 back ', s)
+    if (m := re.search(f'\\breturn(?:s|ed) ({_數}) of them\\b', s)) and (名 := re.findall(f'\\b(?:lends?|lent|loans?|loaned|borrows?|borrowed)\\b[^.]*?\\d+ ({_名})\\b', 前文)):
+        s = s[:m.start(1)] + f'{m[1]} {名[-1]}' + s[m.end():]
+    return s + '.' if s != 句.rstrip('.') else None
+_錢 = '(?:\\$(?P<d{0}>\\d+(?:\\.\\d+)?)|(?P<n{0}>\\d+(?:\\.\\d+)?) dollars)'
+_人名 = '(?:[A-Z][a-z]+|he|she|He|She|his [a-z]+|her [a-z]+|the bank|The bank|him|her)'
+_欠句 = re.compile(f"^(?P<甲>{_人名}) (?:(?P<欠>{_或(_欠['欠'])})|(?P<借>{_或(_欠['借'])})|(?P<還>{_或(_欠['還'])})) (?:(?P<乙>{_人名}) (?:back )?)?(?:another )?{_錢.format(1)}(?: more)?(?: back)?(?: (?:to|from) (?P<丙>{_人名}))?$")
+
+def _讀欠(句們: list):
+    if not re.search(_欠['問'], 句們[-1], re.I) or not re.match('(?i)^how (?:much|many)\\b', 句們[-1]) or re.search('\\d|\\b(?:each|per|month|week|day|altogether|total)\\b', 句們[-1], re.I):
+        return None
+    出, 人, 主 = ([], set(), None)
+    for k, 句 in enumerate(句們[:-1]):
+        m = _欠句.match(_去時間(句))
+        if not m or (not k and m['還']):
+            return None
+        if m['甲'][0].isupper() and m['甲'] not in ('He', 'She', 'The bank'):
+            if 主 and m['甲'] != 主:
+                return None
+            主 = 主 or m['甲']
+        人 |= {x for x in (m['乙'], m['丙']) if x and x not in ('he', 'she', 'him', 'her')}
+        錢 = m['d1'] or m['n1']
+        出.append(f"The debt {('has' if not k else 'loses' if m['還'] else 'gets')} {錢} dollars.")
+    問主 = re.findall('\\b(?:does|did|will|must) ([A-Z][a-z]+)\\b', 句們[-1])
+    if not 主 or len(人) > 1 or (問主 and 問主[0] != 主) or (len(出) < 2):
+        return None
+    return [*出, 'How many dollars does the debt have now?']
+_還清 = re.compile(f'^(?P<甲>{_誰}) (?:pays|paid|has paid|pays off|paid off|repays|repaid|returns|returned|gives back|gave back|settles|settled) (?:(?P<乙>{_受}) )?(?:(?:back|the money|the debt|his debt|her debt|it|the loan|what (?:he|she) owes|in full) )*(?:to (?P<丙>{_受}) )?$')
+_欠多少 = re.compile(f"^(?P<甲>{_人名}) {_或(_欠['欠'])} (?:(?P<乙>{_人名}) )?{_錢.format(1)}(?: to (?P<丙>{_人名}))?$")
+
+def _拆還(句: str):
+    m = re.match('^(.+?),? and (?:then )?((?:pays|paid|repays|repaid) .+)$', 句.rstrip('.'))
+    d = m and _欠多少.match(m[1])
+    return [m[1] + '.', f"{d['甲'][:1].upper() + d['甲'][1:]} {m[2]}."] if d else None
+
+def _讀還清(句們: list):
+    句們 = [x for s in 句們 for x in _拆還(s) or [s]]
+    欠們 = [(i, m) for i, s in enumerate(句們[:-1]) if (m := _欠多少.match(_去時間(s)))]
+    還們 = [(i, m) for i, s in enumerate(句們[:-1]) if not re.search('\\d', s) and re.search('\\b(?:back|debt|loan|owes|full|repa)', s) and (m := _還清.match(_去時間(s) + ' '))]
+    if len(欠們) == 1 and (not 還們) and (not re.search(_欠['問'], 句們[-1], re.I)):
+        i, 欠 = 欠們[0]
+        錢, 誰 = (欠['d1'] or 欠['n1'], 欠['乙'] or 欠['丙'])
+        付們 = [s for s in 句們[i + 1:-1] if (m := _欠句.match(_去時間(s))) and m['還'] and ((m['d1'] or m['n1']) == 錢) and ((m['乙'] or m['丙'] or 'her') in (誰, 'her', 'him'))]
+        return [s for k, s in enumerate(句們) if k != i] if len(付們) == 1 and 誰 else None
+    if len(欠們) != 1 or len(還們) != 1 or 還們[0][0] < 欠們[0][0]:
+        return None
+    (i, 欠), (j, 還) = (欠們[0], 還們[0])
+    代 = {'he', 'she', 'they'}
+    if 還['甲'].lower() not in 代 and 欠['甲'].lower() not in 代 and (還['甲'] != 欠['甲']):
+        return None
+    乙 = 欠['乙'] or 欠['丙']
+    if not 乙:
+        return None
+    付 = f"{欠['甲'][:1].upper() + 欠['甲'][1:]} pays {乙} {欠['d1'] or 欠['n1']} dollars."
+    return [付 if k == j else s for k, s in enumerate(句們) if k != i]
+_全裝 = re.compile(f"(?P<c>\\b{_數} (?:[a-z-]+ )?{_名}),? all (?={_或(_詞['每']['裝'])} {_數} )", re.I)
+
+def _all是每(句: str) -> str:
+    return _全裝.sub('\\g<c>, each ', 句)
+
+def 照題(題: str) -> str:
+    句們 = re.split('(?<=[.!?])\\s+', 題.strip())
+    if len(句們) < 2:
+        return 題
+    if (欠 := _讀欠(句們)):
+        return ' '.join(欠)
+    if (清 := (_讀還清(句們) or _讀整種拿走(句們))):
+        句們 = 清
+        題 = ' '.join(清)
+    原 = 題
+    出, 動 = ([], False)
+    句們 = [_all是每(s) for s in 句們]
+    if ' '.join(句們) != ' '.join(題.split()):
+        動 = True
+    for i, 句 in enumerate(句們):
+        新 = None
+        if i < len(句們) - 1 and 句.endswith('.'):
+            新 = _讀換(句) or _讀還(句, ' '.join(句們[:i])) or _讀不在(句, 句們[-1]) or _讀其中(句, 句們[i - 1] if i else '', ' '.join(句們[i + 1:])) or _讀每第幾(句)
+        if 新 and '. ' in 新 and (' of the ' in 新):
+            整, 份 = 新.split('. ', 1)
+            新 = f'{整}. {_讀不在(份, 句們[-1]) or 份}'
+        動 |= bool(新)
+        出.append(新 or 句)
+    return ' '.join(出) if 動 else 原

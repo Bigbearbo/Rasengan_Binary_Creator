@@ -315,6 +315,8 @@
  ],
  "正則": {
   "並列合計": "^(?P<names>[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+)\\s+(?:have|had|own|owned|hold|held)\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+(?P<item>[A-Za-z]+)\\s+(?:in total|altogether|combined|together)\\.?$",
+  "並列合動": "^(?:[Tt]hen,? )?(?P<names>[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+|[Tt]hey)\\s+(?P<verb>[a-z]+)\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+(?:more\\s+|extra\\s+|additional\\s+)?(?P<item>[a-z]+)\\s+(?:together|combined|in total|altogether|between them)\\s*\\.?$",
+  "並列both給": "^(?P<names>[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+)\\s+both\\s+[a-z]+\\s+\\d+(?:\\.\\d+)?\\s+(?:[a-z]+\\s+)?[a-z]+\\s+to\\s+(?P<to>[A-Z][a-z]+)\\s*\\.?$",
   "並列各自": "^(?P<names>[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+)\\s+(?P<dist>both|each)\\s+(?P<verb>[a-z]+)\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+(?P<item>[A-Za-z]+)\\.?$",
   "並列缺數守門": "^(?P<names>[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+)\\s+(?:both|each)\\s+(?P<verb>[a-z]+)\\s+(?P<item>[a-z]+)\\.?$",
   "代詞並列守門": "^(?:They|We)\\s+(?:both|each)\\s+(?P<verb>[a-z]+)\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+(?P<item>[A-Za-z]+)\\.?$",

@@ -1,0 +1,106 @@
+{
+ "名": "同動作句",
+ "種": "讀者",
+ "序": 4,
+ "先於敘": true,
+ "說明": "整題只有一個動作（都是 bought、都是 read…）時，不用懂動詞的意思：每筆＝誰＋哪個時候＋哪一種 → 一個量。some、the rest、the others、ones、another、each／both、twice as many、that、the same number、including、which is… 只寫一次，每個動詞都能用。加說法＝在 量說法 加一行",
+ "讀句函式": "規則:讀",
+ "依賴": [],
+ "題文": [
+  "\\b(?:the rest|the others?|the remaining|ones|another|each|both|twice|half|double|triple|times|same|as (?:many|much)|more|fewer|less|including|which (?:is|was)|than)\\b"
+ ],
+ "事實格式": "量 筆 = N；加總(整體, [各筆])；加總(甲, [乙, 差])；比較(甲, 乙, 倍 k)",
+ "數": "\\$?\\d[\\d,]*(?:\\.\\d+)?",
+ "倍字": {
+  "twice": "2",
+  "double": "2",
+  "triple": "3",
+  "three times": "3",
+  "four times": "4",
+  "five times": "5",
+  "six times": "6",
+  "ten times": "10",
+  "half": "1/2",
+  "a third": "1/3",
+  "one third": "1/3",
+  "a quarter": "1/4",
+  "one fourth": "1/4"
+ },
+ "量說法": [
+  [
+   "某",
+   "some(?: more)?(?: of (?:them|the {物}))?(?: {物})?"
+  ],
+  [
+   "剩",
+   "the (?:rest|others|other {物}|remaining {物}|rest of (?:them|the {物}))"
+  ],
+  [
+   "同",
+   "(?:the same (?:number|amount)(?: of {物})?|as (?:many|much)(?: {物})?)(?: as {比對})?"
+  ],
+  [
+   "比",
+   "(?P<倍>{倍}) (?:as (?:many|much)(?: {物})?(?: as {比對})?|the (?:number|amount)(?: of {物})?(?: {比對}| as {比對})?|that(?: many| much| number| amount)?(?: {物})?)"
+  ],
+  [
+   "比",
+   "(?P<差>{數}) (?:(?P<向>more|fewer|less)(?: {物})?|{物} (?P<向二>more|fewer|less))(?: than (?:(?P<倍>{倍})(?: as (?:many|much)(?: {物})?(?: as)?)? ?)?(?:that|{比對})?)?"
+  ],
+  [
+   "又",
+   "(?:another|an additional|an extra) (?P<數>{數})(?: more)?(?: {物})?"
+  ],
+  [
+   "又",
+   "(?P<數>{數}) (?:additional|extra)(?: {物})?"
+  ],
+  [
+   "數",
+   "(?:a total of )?(?P<數>{數})(?: of (?:them|the {物}))?(?: {物})?"
+  ]
+ ],
+ "星期": "(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day",
+ "月": "(?:January|February|March|April|May|June|July|August|September|October|November|December)",
+ "時": "(?:on (?:{星期}|(?:the )?(?:first|second|third|fourth|fifth|next|last|following|other) (?:day|night|trip|visit))(?: (?:morning|afternoon|evening|night))?|in (?:{月}|the (?:morning|afternoon|evening|spring|summer|fall|autumn|winter|first (?:hour|week|month|game|half|round)|second (?:hour|week|month|game|half|round)|third (?:hour|week|month|game|round)))|(?:last|this|the next|the following|the previous) (?:day|week|month|year|night|morning|spring|summer|fall|winter|season)|yesterday(?: (?:morning|afternoon))?|today|at (?:night|noon|lunch|dinner|breakfast)|for (?:lunch|dinner|breakfast))",
+ "比代時": [
+  "the day before",
+  "the previous day"
+ ],
+ "總時": "(?:(?:in|over|during) (?:those |the )?(?:two|three|four|five|2|3|4|5|both) (?:days|weeks|months|years|hours|trips|games)|in total|altogether|in all|total|combined|together)",
+ "人代": [
+  "he",
+  "she",
+  "they",
+  "i",
+  "we",
+  "it"
+ ],
+ "冠": [
+  "the",
+  "his",
+  "her",
+  "their",
+  "a",
+  "an",
+  "my"
+ ],
+ "尾可去": " (?:for (?:his|her|their|the) (?:birthday|party|friends?|family|class|school|trip|collection|garden)|at (?:the|a) (?:store|shop|market|school|beach|park|fair|library|farm)|from (?:the|a) (?:store|shop|market|library|farm)|in (?:the|a|his|her) (?:garden|yard|park|store|shop))$",
+ "句中去": "\\b(?:also|only|just|then|already)\\b ",
+ "不碰": "\\b(?:left|remain(?:s|ed)?|now|still|if|would|will|gave|gives?|lost and|per|every|percent|average|at least|at most|about|around|before|after|originally|enough|need(?:s|ed)?|cost|costs|price|worth|change|not (?!{色}))\\b|%",
+ "狀態動": [
+  "have",
+  "own",
+  "hold",
+  "contain",
+  "keep"
+ ],
+ "非動": [
+  "be",
+  "do",
+  "were",
+  "was",
+  "is",
+  "are"
+ ]
+}

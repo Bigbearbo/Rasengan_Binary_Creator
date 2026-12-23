@@ -89,6 +89,10 @@ def _解子句(s: str, 已知類: set[str], M) -> list[dict]:
                 return [{'事實': '未辨異動', '類': k}]
     return []
 
+def _兩類同單位(全題: str, M) -> bool:
+    類單 = {(M._幹(m['k'].lower()), M._幹(m['u'].lower())) for m in _RE_單類屬性.finditer(全題)}
+    return len({k for k, _ in 類單}) >= 2 and len({u for _, u in 類單}) < len(類單)
+
 def 讀(讀者, 句號: int, 句: str):
     import 教材
     import 子表
@@ -98,7 +102,7 @@ def 讀(讀者, 句號: int, 句: str):
         return '不歸：模擬教材 聯立配置 沒上線'
     句們 = getattr(讀者, '句們', None) or []
     全題 = ' '.join(句們)
-    有配置線索 = bool(_RE_頭腳總.search(全題) or _RE_面額二選.search(全題) or (_RE_雙類總.search(全題) and (_RE_總值A.search(全題) or _RE_總值B.search(全題) or _RE_總值C.search(全題) or _RE_單類屬性.search(全題))) or (len(_RE_單類屬性.findall(全題)) >= 2))
+    有配置線索 = bool(_RE_頭腳總.search(全題) or _RE_面額二選.search(全題) or (_RE_雙類總.search(全題) and (_RE_總值A.search(全題) or _RE_總值B.search(全題) or _RE_總值C.search(全題) or _RE_單類屬性.search(全題))) or _兩類同單位(全題, M))
     if not 有配置線索:
         return '不歸'
     表 = 子表.取(讀者.簿)

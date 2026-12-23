@@ -417,15 +417,53 @@ def _差價(句們: list[str]) -> str | None:
             return ' '.join(出 + [f"How many dollars do {', '.join(名們[:-1])}{(',' if len(名們) > 2 else '')} and {名們[-1]} have in total?"])
     return None
 _一位 = '(?:(?:[Hh]is|[Hh]er|[Tt]heir|[Tt]he) (?:[a-z]+ )?[a-z]+(?: [A-Z][a-z]+)?|[A-Z][a-z]+)'
-_序 = '(?:first|second|third|fourth|fifth|sixth|last)'
-_各頭 = re.compile(f'^(?P<前>.*?, (?:and|but|while) |(?:Then|Later|Next|After that|Yesterday|Today|Separately|Finally|Initially|Originally|Recently|Similarly|Eventually|Currently),? |(?:On|In|At|During|Last|This|After) [^,.\\d]+, )?(?:(?P<位>{_一位}(?:, {_一位})*,? and {_一位})|(?P<冠>[Tt]he) (?P<序>{_序}(?:, {_序})*,? and {_序}) (?P<眾>[a-z]+s)) (?:(?P<各>each) (?P<動>[a-z]+)|(?P<動2>[a-z]+))(?P<給> (?:him|her|[A-Z][a-z]+))? (?P<數>\\$?\\d+(?:\\.\\d+)?) (?P<尾>[^.?!]*)\\.$')
+_序 = '(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|last)'
+_各頭 = re.compile(f'^(?P<前>.*?, (?:and|but|while) |(?:Then|Later|Next|After that|Yesterday|Today|Separately|Finally|Initially|Originally|Recently|Similarly|Eventually|Currently),? |(?:On|In|At|During|Last|This|After) [^,.\\d]+, )?(?:(?P<位>{_一位}(?:, {_一位})*,? and {_一位})|(?P<冠>[Tt]he) (?P<序>{_序}(?:, {_序})*,? and {_序}) (?P<眾>[a-z]+s|children|people|men|women)) (?:(?P<各>each) (?P<動>[a-z]+)|(?P<動2>[a-z]+))(?P<給> (?:him|her|[A-Z][a-z]+))? (?P<數>\\$?\\d+(?:\\.\\d+)?) (?P<尾>[^.?!]*)\\.$')
 _各尾不拆 = re.compile('\\b(?:they|them|their|each|every|per|other|together|than|more|less|fewer|of the|of their|times|percent|total|altogether|both|if|who|which|that|when|while|and|but|then)\\b|[%\\d/]')
+_都 = re.compile(f'\\b(?:[Bb]oth(?: of)?|[Ee]ach of|[Ee]very one of) (?P<位>{_一位}(?:, {_一位})*,? and {_一位}) (?P<動>[a-z]+) ')
+_也 = re.compile(f'^(?P<甲>{_一位}) (?P<事>[a-z]+ (?:[A-Z][a-z]+ |him |her )?\\$?\\d[^,.]*?),? (?:and (?:so|then so) (?:did|does|do|has|had) (?P<乙>{_一位}(?: and {_一位})?)|(?:and|as) (?:did|does) (?P<丙>{_一位})|and (?P<丁>{_一位}) (?:did|does) (?:too|as well|the same|likewise|the same thing))\\.$')
+_幾人 = re.compile("^(?P<前>(?:(?:Then|Later|Next|After that|Today|Yesterday),? )?)(?:All (?:of )?)?(?P<冠>(?:[Hh]is|[Hh]er|[Tt]heir|[Tt]he|[A-Z][a-z]+'s) )?(?P<幾>\\d+|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en|[Ee]leven|[Tt]welve)(?: of (?:his|her|their|the))? (?P<眾>(?:(?!each)[a-z]+ )?(?!each)[a-z]+) (?P<各>each )?(?P<動>[a-z]+(?: (?:off|away|up|out|down))?) (?P<數>\\d+) (?P<尾>[^.?!]*)\\.$")
+_不是動作 = {'has', 'have', 'had', 'hold', 'holds', 'held', 'contain', 'contains', 'contained', 'cost', 'costs', 'weigh', 'weighs', 'weighed', 'need', 'needs', 'needed', 'want', 'wants', 'wanted', 'more', 'is', 'are', 'was', 'were'}
+
+def _每人一份(s: str, 問剩: bool, 全題: str='') -> str:
+    import 數詞
+    import 詞形
+    s = re.sub(f'({_一位},? and {_一位}) (?:all|both) (?=[a-z]+ [^.]*\\beach\\b)', '\\1 ', s)
+    s = re.sub('^(?:[Ee]ach|[Ee]very one|[Aa]ll) of ([Tt]he|[Hh]is|[Hh]er|[Tt]heir) (\\d+|[a-z]+) ([a-z]+s|children|people) (?=[a-z]+ \\d)', lambda m: f'{m[1][0].upper() + m[1][1:]} {m[2]} {m[3]} each ', s) if not s.startswith(('All', 'all')) else s
+    s = re.sub('\\bhelped (?:themselves|himself|herself) to\\b', 'took', s)
+    if (m := _都.search(s)):
+        s = s[:m.start()] + f"{m['位']} each {m['動']} " + s[m.end():]
+    elif (m := _也.match(s)):
+        s = f"{m['甲']} and {m['乙'] or m['丙'] or m['丁']} each {m['事']}."
+    elif (m := re.match(f'(.*?\\b[Tt]he {_序})((?:,? (?:and )?the {_序})+) ([a-z]+) (?=each\\b)', s)):
+        s = f"{m[1]}{m[2].replace('the ', '')} {('children' if m[3] == 'child' else m[3] + 's')} " + s[m.end():]
+    if 問剩 and (m := _幾人.match(s)) and (m['動'] not in _不是動作):
+        尾 = m['尾']
+        if not m['各']:
+            if not (e := re.fullmatch('(.+?),? (?:each|apiece)', 尾)):
+                return s
+            尾 = e[1]
+        n = int(數詞.一到(12).get(m['幾'].lower(), m['幾']))
+        if n >= 2 and (not _各尾不拆.search(尾)) and (len(re.findall(f"\\b{m['眾'].split()[-1]}\\b", 全題)) == 1):
+            冠 = m['冠'] or 'The '
+            s = f"{m['前']}{(冠[0].lower() + 冠[1:] if m['前'] and 冠[0] in 'THI' and (冠.split()[0] in ('The', 'His', 'Her', 'Their')) else 冠)}{m['眾']} {m['動']} {n * int(m['數'])} {尾}."
+    elif 問剩 and (m := _各頭.match(s)) and m['序'] and m['各'] and (not m['前']) and (m['動'] not in _不是動作) and (not _各尾不拆.search(m['尾'])) and ('$' not in m['數']):
+        n = len(re.split(',? and |, ', m['序']))
+        s = f"The {m['眾']} {m['動']}{m['給'] or ''} {(n * int(m['數']) if m['數'].isdigit() else 0)} {m['尾']}." if m['數'].isdigit() else s
+    return s
 
 def 各自(題: str) -> str:
     import 詞形
     片 = re.split('(?<=[.!?])(\\s+)', 題.strip())
+    問剩 = bool(re.search('\\b(?:left|remain(?:s|ing)?)\\b[^.?]*\\?$', 題.strip()))
+    for i in range(2, len(片) - 1, 2):
+        if (m := re.match(f'(?:And )?({_一位}) (?:did|does) (?:too|as well|the same|likewise|the same thing)\\.$|(?:And )?[Ss]o (?:did|does) ({_一位})\\.$', 片[i])) and (前 := re.fullmatch(f'(?:.*, )?{_一位} ([a-z]+ [^.,]*?\\d[^.,]*)\\.', 片[i - 2])):
+            片[i] = f'{m[1] or m[2]} {前[1]}.'
     for i in range(0, len(片) - 1, 2):
+        原, 片[i] = (片[i], _每人一份(片[i], 問剩, 題))
         if not (m := _各頭.match(片[i])):
+            if not 問剩 or re.search('\\beach\\b', 片[i]):
+                片[i] = 原
             continue
         尾 = m['尾']
         if not m['各']:
@@ -433,12 +471,12 @@ def 各自(題: str) -> str:
                 continue
             尾 = e[1]
         動 = m['動'] or m['動2']
-        if _各尾不拆.search(尾) or 動 in ('are', 'were', 'is', 'was', 'do', 'did', 'can', 'will', 'must', 'should', 'of'):
+        if 尾 != 'of them' and _各尾不拆.search(尾) or 動 in ('are', 'were', 'is', 'was', 'do', 'did', 'can', 'will', 'must', 'should', 'of'):
             continue
         if m['位']:
             位們 = re.split(',? and |, ', m['位'])
         else:
-            單 = 詞形.幹(m['眾']) or m['眾'][:-1]
+            單 = {'children': 'child', 'people': 'person', 'men': 'man', 'women': 'woman'}.get(m['眾']) or 詞形.幹(m['眾']) or m['眾'][:-1]
             位們 = [f"{m['冠']} {x} {單}" for x in re.split(',? and |, ', m['序'])]
         if not all((re.fullmatch(_一位, x) for x in 位們)):
             continue
@@ -455,6 +493,7 @@ def 照題(題: str) -> str:
         return 題
     import 同義詞
     題 = 同義詞.換(題)
+    題 = re.sub('\\bthe ([a-z]+(?: [a-z]+)?) (?:that|which) (?:(?:still )?remain(?:ed|s)?|(?:are|were|is|was) (?:still )?(?:left(?: over)?|remaining)|(?:he|she|they|it) (?:still (?:has|have|had)|(?:has|have|had) left))\\b', 'the remaining \\1', 題)
     題 = 差量(佔比(買賣清單(各自(題))))
     _, 行們 = 語.拆信(換(語.組信([語.行('文', 題.strip())])))
     return 語.取(行們, '文')[0] if 語.取(行們, '掛') else 題

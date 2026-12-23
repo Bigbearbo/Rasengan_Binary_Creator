@@ -9,7 +9,7 @@
   "跨日時刻"
  ],
  "題文": [
-  "(?i)\\b\\d{1,2}:\\d{2}\\s*(?:a\\.m\\.|p\\.m\\.|am|pm)\\b",
+  "(?i)\\b\\d{1,2}(?::\\d{2})?\\s*(?:a\\.m\\.|p\\.m\\.|am|pm)\\b",
   "(?i)\\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\\b",
   "(?i)\\bminutes\\s+after\\s+midnight\\b"
  ],
@@ -119,6 +119,15 @@
   "m": "meter"
  },
  "問型": {
+  "問幾點到": [
+   "(?i)^(?!.*\\bmidnight\\b)(?:(?:at )?what time|when)\\b.*\\b(?:end|ends|ended|finish|finishes|arrive|arrives|over|reach|reaches|get|land|lands)\\b"
+  ],
+  "問午夜後起": [
+   "(?i)\\bminutes\\s+after\\s+midnight\\b.*\\b(?:start|starts|started|begin|begins|began|leave|leaves|left|depart|departs)\\b"
+  ],
+  "問幾點起": [
+   "(?i)^(?!.*\\bmidnight\\b)(?:(?:at )?what time|when)\\b.*\\b(?:start|starts|started|begin|begins|began|leave|leaves|left|depart|departs|take off)\\b"
+  ],
   "問午夜後分鐘": [
    "(?i)\\bminutes\\s+after\\s+midnight\\b"
   ],

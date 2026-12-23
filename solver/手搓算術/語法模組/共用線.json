@@ -8,6 +8,7 @@
  ],
  "計費句方": "^(?:Each|Every|One|A) (?P<單>square [a-z]+) of (?:the )?[a-z]+ (?:costs?|sells for|is sold for|is priced at) {錢}\\.$",
  "部分問": "(?i)\\b(?P<q>{分片}) of (?:the |its |this )?(?:area of the )?(?P<物>[a-z]+(?: [a-z]+)?)",
+ "問剩下": "(?i)\\b(?:remaining|left|rest|leftover|unused|now)\\b",
  "計費問": "^(?:How much (?:money )?(?:does|do|did|will|would|is|should|must|can)\\b.*\\b(?:cost|pay|spend|earn|make|charge|paid|charged|owe)\\b|What (?:is|was|will be) the (?:total )?(?:cost|price|charge|fee)\\b)",
  "計費問不含": "\\b(?:each|per|left|change|more|less|profit|save|saved|discount|tax|tip|average|one|only|if)\\b",
  "單價句": [

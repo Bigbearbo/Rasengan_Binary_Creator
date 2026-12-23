@@ -1,0 +1,321 @@
+{
+ "說明": "字義.py 的字表：每個概念登記有哪些詞，懂一個詞就加一個字；不登記句型。視窗opus4號 12-23（照 Claude 12-23 10:08「補說法一律教字義」、使用者的識字法）",
+ "時間": [
+  "now",
+  "today",
+  "currently",
+  "right now",
+  "at the moment",
+  "this morning",
+  "this afternoon",
+  "this week",
+  "tonight",
+  "yesterday",
+  "already",
+  "suddenly",
+  "unfortunately",
+  "however",
+  "later",
+  "then",
+  "on monday",
+  "on tuesday",
+  "on wednesday",
+  "on thursday",
+  "on friday",
+  "on saturday",
+  "on sunday",
+  "one day",
+  "last night"
+ ],
+ "不在": {
+  "樣子": [
+   "missing",
+   "gone",
+   "absent",
+   "away",
+   "nowhere to be found",
+   "not here",
+   "not there",
+   "not present",
+   "not in class",
+   "not at school",
+   "away sick",
+   "out sick",
+   "at home sick",
+   "home sick",
+   "sick at home",
+   "no longer there",
+   "no longer here"
+  ],
+  "動作": [
+   "disappeared",
+   "disappear",
+   "vanished",
+   "vanish",
+   "did not come",
+   "do not come",
+   "did not show up",
+   "did not attend",
+   "did not come to school",
+   "did not come to class",
+   "can not be found",
+   "cannot be found",
+   "could not be found"
+  ],
+  "缺了": [
+   "is missing",
+   "are missing",
+   "was missing",
+   "were missing"
+  ],
+  "以前": "\\b(?:yesterday|last (?:night|week|month|year|monday|tuesday|wednesday|thursday|friday))\\b",
+  "問現在": "\\b(?:now|left|still|remain\\w*|present|today|attend\\w*|came|(?:are|is|were|was) (?:there )?(?:in|on|at) (?:the |his |her |their )?[a-z]+)\\b",
+  "問不是現在": "\\b(?:missing|gone|absent|away|altogether|total|in all|first|original\\w*|did|bought|before|dead|should|enrolled|disappear\\w*|vanish\\w*)\\b"
+ },
+ "死": {
+  "樣子": [
+   "dead"
+  ],
+  "動作": [
+   "died"
+  ],
+  "問活": "\\b(?:alive|living|live)\\b"
+ },
+ "其中": {
+  "直接帶出": [
+   "including",
+   "which include",
+   "which includes",
+   "which included"
+  ],
+  "說明才算": [
+   "among them",
+   "among which",
+   "with",
+   "of which",
+   "of whom",
+   "out of which"
+  ],
+  "整句帶出": [
+   "this includes",
+   "these include",
+   "that includes",
+   "this included",
+   "these included",
+   "they include",
+   "among them are",
+   "among them were",
+   "among these are"
+  ],
+  "包括": [
+   "include",
+   "included"
+  ],
+  "其中不含": [
+   "more",
+   "extra",
+   "additional",
+   "other",
+   "new",
+   "another",
+   "each",
+   "per",
+   "every",
+   "minute",
+   "minutes",
+   "hour",
+   "hours",
+   "day",
+   "days",
+   "dollar",
+   "dollars",
+   "cent",
+   "cents"
+  ]
+ },
+ "每": {
+  "裝": [
+   "holding",
+   "containing",
+   "with",
+   "having",
+   "carrying",
+   "filled with",
+   "weighing",
+   "costing"
+  ]
+ },
+ "換": {
+  "動作": [
+   "trades",
+   "traded",
+   "trade",
+   "swaps",
+   "swapped",
+   "swap",
+   "exchanges",
+   "exchanged",
+   "exchange",
+   "trades in",
+   "traded in",
+   "trades away",
+   "traded away"
+  ],
+  "換來": [
+   "in exchange for",
+   "in return for",
+   "in trade for"
+  ],
+  "修飾": [
+   "new",
+   "other",
+   "different",
+   "more",
+   "of her",
+   "of his",
+   "of their"
+  ]
+ },
+ "還": {
+  "說明": "同一個意思換成主線會的那個字：左邊任何一個 → 右邊",
+  "字": [
+   [
+    "brings back",
+    "returns"
+   ],
+   [
+    "brought back",
+    "returned"
+   ],
+   [
+    "takes back",
+    "returns"
+   ],
+   [
+    "took back",
+    "returned"
+   ],
+   [
+    "repays",
+    "pays back"
+   ],
+   [
+    "repaid",
+    "paid back"
+   ],
+   [
+    "has returned",
+    "returned"
+   ],
+   [
+    "has paid back",
+    "paid back"
+   ]
+  ],
+  "帶回": [
+   [
+    "brings",
+    "returns"
+   ],
+   [
+    "brought",
+    "returned"
+   ],
+   [
+    "takes",
+    "returns"
+   ],
+   [
+    "took",
+    "returned"
+   ]
+  ],
+  "借走了": [
+   "on loan",
+   "out on loan",
+   "signed out"
+  ]
+ },
+ "欠": {
+  "欠": [
+   "owes",
+   "owed",
+   "still owes",
+   "has a debt of",
+   "is in debt for"
+  ],
+  "借": [
+   "borrows",
+   "borrowed",
+   "has borrowed",
+   "gets a loan of",
+   "got a loan of",
+   "took a loan of"
+  ],
+  "還": [
+   "pays",
+   "paid",
+   "pays back",
+   "paid back",
+   "has paid",
+   "has paid back",
+   "repays",
+   "repaid",
+   "gives",
+   "gave",
+   "gives back",
+   "gave back",
+   "returns",
+   "returned",
+   "pays off",
+   "paid off",
+   "has returned",
+   "has repaid"
+  ],
+  "問": "\\b(?:owes?|left to pay|left to repay|still has to pay|still have to pay|need to pay back|have to pay back|have to repay)\\b"
+ },
+ "每第幾": {
+  "得到": [
+   "gets",
+   "receives",
+   "wins",
+   "earns",
+   "takes home",
+   "got",
+   "received",
+   "won",
+   "is given",
+   "was given",
+   "is handed",
+   "was handed",
+   "is awarded",
+   "gets handed",
+   "will get",
+   "will receive"
+  ],
+  "給": [
+   "gives",
+   "gives away",
+   "gives out",
+   "hands",
+   "hands out",
+   "offers",
+   "awards",
+   "gave",
+   "gave away",
+   "handed",
+   "handed out",
+   "offered"
+  ],
+  "歸": [
+   "goes to",
+   "went to",
+   "is given to",
+   "was given to",
+   "is handed to",
+   "is handed out to",
+   "is awarded to",
+   "is given away to"
+  ]
+ }
+}

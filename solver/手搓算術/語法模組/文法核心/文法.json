@@ -1,0 +1,4006 @@
+{
+ "說明": "選擇題教材的字表（程式不寫英文字）。#514 v4（在 v3 基礎上，依真實 GPT 拒答題實句檢驗補齊：完成分詞 Having + Vpp、無 by 及物/不及物主被動與情態被動辨識、分數/百分比/部分量詞 of 主謂一致、Wh 疑問句助動詞倒裝與填空、可數/不可數修飾詞跳越、介系詞後關係代名詞 which/whom、後位縮減分詞片語 Vpp/V-ing、need 等不定詞動詞補齊；全字表外置，程式層零英文字面常數）。",
+ "空格": [
+  "_{2,}",
+  "\\(\\s*\\)"
+ ],
+ "情態": [
+  "can",
+  "could",
+  "will",
+  "would",
+  "should",
+  "must",
+  "may",
+  "might",
+  "shall",
+  "can't",
+  "cannot",
+  "won't",
+  "wouldn't",
+  "shouldn't",
+  "couldn't",
+  "mustn't"
+ ],
+ "接原形": [
+  "do",
+  "does",
+  "did",
+  "don't",
+  "doesn't",
+  "didn't",
+  "to",
+  "let",
+  "lets",
+  "help",
+  "helps",
+  "make",
+  "makes"
+ ],
+ "完成助": [
+  "has",
+  "have",
+  "had",
+  "hasn't",
+  "haven't",
+  "hadn't"
+ ],
+ "過去完成助": [
+  "had",
+  "hadn't"
+ ],
+ "完成原形助": [
+  "have"
+ ],
+ "被動原形助": [
+  "be"
+ ],
+ "be助": [
+  "am",
+  "is",
+  "are",
+  "was",
+  "were",
+  "be",
+  "been",
+  "being",
+  "isn't",
+  "aren't",
+  "wasn't",
+  "weren't",
+  "'m",
+  "'s",
+  "'re"
+ ],
+ "助動形表": {
+  "be": [
+   "原"
+  ],
+  "been": [
+   "分"
+  ],
+  "being": [
+   "進"
+  ],
+  "am": [
+   "現我",
+   "系我"
+  ],
+  "is": [
+   "三",
+   "系三"
+  ],
+  "are": [
+   "非三",
+   "系非三"
+  ],
+  "was": [
+   "過單"
+  ],
+  "were": [
+   "過複"
+  ],
+  "has": [
+   "三"
+  ],
+  "have": [
+   "原",
+   "非三"
+  ],
+  "had": [
+   "過",
+   "分",
+   "過單",
+   "過複"
+  ],
+  "does": [
+   "三"
+  ],
+  "do": [
+   "原",
+   "非三"
+  ],
+  "did": [
+   "過",
+   "過單",
+   "過複"
+  ],
+  "will": [
+   "將",
+   "情態"
+  ],
+  "won't": [
+   "將",
+   "情態"
+  ],
+  "hasn't": [
+   "三"
+  ],
+  "haven't": [
+   "原",
+   "非三"
+  ],
+  "hadn't": [
+   "過",
+   "過單",
+   "過複"
+  ],
+  "isn't": [
+   "三",
+   "系三"
+  ],
+  "aren't": [
+   "非三",
+   "系非三"
+  ],
+  "wasn't": [
+   "過單"
+  ],
+  "weren't": [
+   "過複"
+  ],
+  "doesn't": [
+   "三"
+  ],
+  "don't": [
+   "原",
+   "非三"
+  ],
+  "didn't": [
+   "過",
+   "過單",
+   "過複"
+  ]
+ },
+ "被動標記": [
+  "by"
+ ],
+ "跳過副詞": [
+  "not",
+  "never",
+  "already",
+  "just",
+  "always",
+  "often",
+  "usually",
+  "also",
+  "still",
+  "really",
+  "sometimes",
+  "originally",
+  "subsequently",
+  "currently",
+  "previously",
+  "completely",
+  "initially"
+ ],
+ "句首略詞": [
+  "yesterday",
+  "today",
+  "tomorrow",
+  "now",
+  "tonight",
+  "later",
+  "soon",
+  "look",
+  "listen",
+  "last",
+  "next",
+  "right",
+  "currently",
+  "night",
+  "week",
+  "year",
+  "morning",
+  "afternoon",
+  "evening",
+  "day"
+ ],
+ "過去標記": [
+  "yesterday",
+  "last",
+  "ago",
+  "earlier",
+  "once"
+ ],
+ "現在標記": [
+  "every",
+  "usually",
+  "always",
+  "often",
+  "sometimes",
+  "never",
+  "each day",
+  "each week",
+  "on weekends",
+  "nowadays"
+ ],
+ "未來標記": [
+  "tomorrow",
+  "soon",
+  "later",
+  "tonight"
+ ],
+ "進行標記": [
+  "now",
+  "right now",
+  "at the moment",
+  "at this moment",
+  "currently",
+  "look!",
+  "listen!"
+ ],
+ "完成標記": [
+  "since",
+  "so far"
+ ],
+ "第三人稱單數主詞": [
+  "he",
+  "she",
+  "it",
+  "this",
+  "that",
+  "everyone",
+  "everybody",
+  "someone",
+  "somebody",
+  "nobody",
+  "each",
+  "every",
+  "one",
+  "neither",
+  "either",
+  "everything",
+  "something",
+  "anything",
+  "nothing",
+  "anyone",
+  "anybody"
+ ],
+ "非第三人稱單數主詞": [
+  "i",
+  "you",
+  "we",
+  "they",
+  "these",
+  "those",
+  "people",
+  "children",
+  "both",
+  "several",
+  "many",
+  "few",
+  "others"
+ ],
+ "第一人稱單數": [
+  "i"
+ ],
+ "存在引導": [
+  "there"
+ ],
+ "並列連詞": [
+  "and"
+ ],
+ "就近連詞": [
+  "nor",
+  "or"
+ ],
+ "就近雙詞": [
+  [
+   "but",
+   "also"
+  ]
+ ],
+ "關聯連詞組": [
+  {
+   "前": "neither",
+   "後": "nor"
+  },
+  {
+   "前": "either",
+   "後": "or"
+  },
+  {
+   "前": "both",
+   "後": "and"
+  },
+  {
+   "前": "not only",
+   "後": "but also"
+  }
+ ],
+ "連詞選項集": [
+  "neither",
+  "either",
+  "both",
+  "nor",
+  "or",
+  "and",
+  "but",
+  "not only",
+  "but also",
+  "not"
+ ],
+ "主詞介系詞": [
+  "of",
+  "in",
+  "on",
+  "with",
+  "at",
+  "from",
+  "near",
+  "behind",
+  "under",
+  "about",
+  "for",
+  "by"
+ ],
+ "冠詞前綴": [
+  "the",
+  "a",
+  "an",
+  "my",
+  "your",
+  "his",
+  "her",
+  "our",
+  "their",
+  "this",
+  "that",
+  "these",
+  "those"
+ ],
+ "主格代名詞": [
+  "i",
+  "he",
+  "she",
+  "we",
+  "they"
+ ],
+ "受格代名詞": [
+  "me",
+  "him",
+  "her",
+  "us",
+  "them"
+ ],
+ "反身代名詞": [
+  "myself",
+  "yourself",
+  "himself",
+  "herself",
+  "itself",
+  "ourselves",
+  "themselves",
+  "yourselves"
+ ],
+ "反身對應": {
+  "i": "myself",
+  "you": "yourself",
+  "he": "himself",
+  "she": "herself",
+  "it": "itself",
+  "we": "ourselves",
+  "they": "themselves",
+  "boy": "himself",
+  "man": "himself",
+  "father": "himself",
+  "dad": "himself",
+  "brother": "himself",
+  "uncle": "himself",
+  "king": "himself",
+  "girl": "herself",
+  "woman": "herself",
+  "mother": "herself",
+  "mom": "herself",
+  "sister": "herself",
+  "aunt": "herself",
+  "queen": "herself",
+  "cat": "itself",
+  "dog": "itself",
+  "bird": "itself",
+  "robot": "itself",
+  "machine": "itself"
+ },
+ "反身複數": "themselves",
+ "介系詞": [
+  "to",
+  "with",
+  "for",
+  "from",
+  "at",
+  "about",
+  "of",
+  "by",
+  "behind",
+  "near",
+  "beside",
+  "between",
+  "without",
+  "after",
+  "before",
+  "in",
+  "on",
+  "under",
+  "across",
+  "through",
+  "around",
+  "above",
+  "below",
+  "along",
+  "against",
+  "among",
+  "into",
+  "onto",
+  "over",
+  "during"
+ ],
+ "動名詞介系詞": [
+  "at",
+  "in",
+  "on",
+  "of",
+  "for",
+  "about",
+  "without",
+  "by",
+  "before",
+  "after",
+  "from"
+ ],
+ "不定詞標記": [
+  "to"
+ ],
+ "動名詞動詞": [
+  "enjoy",
+  "avoid",
+  "finish",
+  "mind",
+  "suggest",
+  "keep",
+  "practice",
+  "practise",
+  "admit",
+  "deny",
+  "consider",
+  "miss",
+  "postpone",
+  "delay",
+  "risk",
+  "imagine",
+  "quit",
+  "recommend",
+  "dislike",
+  "escape",
+  "regret"
+ ],
+ "不定詞動詞": [
+  "decide",
+  "want",
+  "hope",
+  "plan",
+  "refuse",
+  "promise",
+  "agree",
+  "choose",
+  "expect",
+  "learn",
+  "manage",
+  "offer",
+  "prepare",
+  "pretend",
+  "seem",
+  "wish",
+  "afford",
+  "fail",
+  "hesitate",
+  "intend",
+  "arrange",
+  "demand",
+  "need",
+  "attempt",
+  "deserve",
+  "tend",
+  "appear",
+  "claim",
+  "consent",
+  "determine",
+  "strive",
+  "seek",
+  "threaten",
+  "volunteer"
+ ],
+ "雙補語動詞": [
+  "like",
+  "love",
+  "hate",
+  "begin",
+  "start",
+  "continue",
+  "prefer",
+  "stop",
+  "remember",
+  "forget",
+  "try",
+  "regret"
+ ],
+ "原形受詞動詞": [
+  "make",
+  "let",
+  "have"
+ ],
+ "不定詞受詞動詞": [
+  "ask",
+  "tell",
+  "want",
+  "advise",
+  "allow",
+  "encourage",
+  "expect",
+  "force",
+  "invite",
+  "order",
+  "persuade",
+  "remind",
+  "teach",
+  "warn",
+  "get"
+ ],
+ "時間介系詞核心": [
+  "in",
+  "on",
+  "at"
+ ],
+ "at時間詞": [
+  "noon",
+  "midnight",
+  "night",
+  "dawn",
+  "dusk",
+  "sunset",
+  "sunrise"
+ ],
+ "on星期詞": [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+  "weekdays",
+  "weekends",
+  "weekday",
+  "weekend"
+ ],
+ "in月份詞": [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december"
+ ],
+ "in季節詞": [
+  "spring",
+  "summer",
+  "autumn",
+  "fall",
+  "winter"
+ ],
+ "in時段詞": [
+  "morning",
+  "afternoon",
+  "evening"
+ ],
+ "受詞動詞": [
+  "help",
+  "helps",
+  "helped",
+  "call",
+  "calls",
+  "called",
+  "see",
+  "sees",
+  "saw",
+  "tell",
+  "tells",
+  "told",
+  "give",
+  "gives",
+  "gave",
+  "ask",
+  "asks",
+  "asked",
+  "meet",
+  "meets",
+  "met",
+  "invite",
+  "invites",
+  "invited",
+  "thank",
+  "thanks",
+  "thanked",
+  "like",
+  "likes",
+  "liked",
+  "love",
+  "loves",
+  "loved",
+  "visit",
+  "visits",
+  "visited"
+ ],
+ "冠詞": [
+  "a",
+  "an"
+ ],
+ "an開頭例外": [
+  "hour",
+  "honest",
+  "honor",
+  "heir"
+ ],
+ "a開頭例外": [
+  "uni",
+  "use",
+  "usu",
+  "eu",
+  "one",
+  "once",
+  "ewe"
+ ],
+ "母音": "aeiou",
+ "單數限定": [
+  "a",
+  "an",
+  "one",
+  "each",
+  "every",
+  "this",
+  "that",
+  "another"
+ ],
+ "複數限定": [
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "many",
+  "several",
+  "few",
+  "these",
+  "those",
+  "both",
+  "some",
+  "all",
+  "eleven",
+  "twelve",
+  "twenty",
+  "thirty",
+  "forty",
+  "fifty",
+  "sixty",
+  "seventy",
+  "eighty",
+  "ninety",
+  "hundred",
+  "thousand",
+  "dozen"
+ ],
+ "可數限定詞": [
+  "many",
+  "few",
+  "a few",
+  "several"
+ ],
+ "不可數限定詞": [
+  "much",
+  "little",
+  "a little"
+ ],
+ "不可數名詞": [
+  "water",
+  "milk",
+  "sugar",
+  "money",
+  "time",
+  "information",
+  "bread",
+  "rice",
+  "homework",
+  "advice",
+  "music",
+  "juice",
+  "salt",
+  "flour",
+  "rain",
+  "snow",
+  "coffee",
+  "tea",
+  "sand",
+  "butter",
+  "cheese",
+  "meat",
+  "air",
+  "furniture",
+  "luggage",
+  "soup",
+  "oil",
+  "honey",
+  "gold",
+  "paper",
+  "weather",
+  "news",
+  "traffic",
+  "fun",
+  "equipment",
+  "progress",
+  "heat",
+  "courage",
+  "noise",
+  "shock"
+ ],
+ "關係詞全集": [
+  "who",
+  "which",
+  "that",
+  "whom",
+  "whose",
+  "where",
+  "when"
+ ],
+ "人關係詞": [
+  "who",
+  "that"
+ ],
+ "物關係詞": [
+  "which",
+  "that"
+ ],
+ "所有格關係詞": [
+  "whose"
+ ],
+ "地點關係詞": [
+  "where"
+ ],
+ "時間關係詞": [
+  "when"
+ ],
+ "地點先行詞": [
+  "city",
+  "town",
+  "village",
+  "school",
+  "park",
+  "house",
+  "room",
+  "hotel",
+  "shop",
+  "store",
+  "restaurant",
+  "hospital",
+  "library",
+  "country",
+  "place",
+  "street",
+  "beach",
+  "island",
+  "office",
+  "museum",
+  "station",
+  "garden",
+  "cafe",
+  "farm",
+  "building",
+  "factory",
+  "hall",
+  "airport",
+  "theater",
+  "theatre",
+  "campus",
+  "company",
+  "branch",
+  "studio",
+  "lab",
+  "laboratory",
+  "clinic",
+  "market",
+  "warehouse",
+  "center",
+  "centre"
+ ],
+ "時間先行詞": [
+  "day",
+  "year",
+  "month",
+  "week",
+  "time",
+  "moment",
+  "morning",
+  "afternoon",
+  "evening",
+  "night",
+  "summer",
+  "winter",
+  "spring",
+  "autumn",
+  "season",
+  "hour",
+  "weekend",
+  "holiday"
+ ],
+ "關係子句主詞開頭": [
+  "i",
+  "you",
+  "he",
+  "she",
+  "it",
+  "we",
+  "they",
+  "my",
+  "your",
+  "his",
+  "her",
+  "our",
+  "their",
+  "the",
+  "a",
+  "an",
+  "this",
+  "that",
+  "these",
+  "those",
+  "there"
+ ],
+ "人先行詞": [
+  "boy",
+  "girl",
+  "man",
+  "woman",
+  "teacher",
+  "student",
+  "friend",
+  "doctor",
+  "child",
+  "person",
+  "people",
+  "worker",
+  "singer",
+  "writer",
+  "driver",
+  "player",
+  "neighbor",
+  "cousin",
+  "sister",
+  "brother",
+  "father",
+  "mother",
+  "dad",
+  "mom",
+  "chef",
+  "nurse",
+  "artist",
+  "coach",
+  "farmer",
+  "kid",
+  "engineer",
+  "applicant",
+  "employee",
+  "director",
+  "professor",
+  "scientist",
+  "lawyer",
+  "witness",
+  "customer",
+  "client",
+  "visitor",
+  "guest",
+  "member",
+  "speaker",
+  "author",
+  "leader",
+  "owner",
+  "passenger",
+  "staff",
+  "manager",
+  "boss",
+  "president",
+  "officer",
+  "clerk",
+  "assistant",
+  "consultant",
+  "supervisor"
+ ],
+ "物先行詞": [
+  "book",
+  "car",
+  "house",
+  "box",
+  "bag",
+  "dog",
+  "cat",
+  "movie",
+  "song",
+  "game",
+  "phone",
+  "letter",
+  "cake",
+  "gift",
+  "picture",
+  "bridge",
+  "river",
+  "city",
+  "school",
+  "shop",
+  "store",
+  "table",
+  "chair",
+  "pen",
+  "coat",
+  "dress",
+  "toy",
+  "bike",
+  "train",
+  "bus",
+  "bird",
+  "tree",
+  "flower",
+  "ball",
+  "hat",
+  "cup",
+  "desk",
+  "road",
+  "mountain",
+  "puzzle",
+  "ribbon",
+  "number",
+  "animal",
+  "bottle",
+  "shirt",
+  "tank",
+  "drink",
+  "recipe",
+  "equation",
+  "expression",
+  "fraction",
+  "figure",
+  "shape",
+  "square",
+  "rectangle",
+  "cube",
+  "prism",
+  "circle",
+  "triangle",
+  "line",
+  "point",
+  "price",
+  "amount",
+  "sum",
+  "value",
+  "score",
+  "test",
+  "problem",
+  "question",
+  "rule",
+  "plan",
+  "idea",
+  "project",
+  "system",
+  "device",
+  "tool",
+  "machine",
+  "product",
+  "item",
+  "card",
+  "note",
+  "painting",
+  "photo",
+  "film",
+  "story",
+  "article",
+  "report",
+  "door",
+  "window",
+  "wall",
+  "floor",
+  "roof",
+  "lake",
+  "fruit",
+  "apple",
+  "orange",
+  "bread",
+  "food",
+  "water",
+  "milk",
+  "coffee",
+  "tea",
+  "juice",
+  "money",
+  "coin",
+  "dollar",
+  "ticket",
+  "key",
+  "watch",
+  "clock",
+  "glass",
+  "plate",
+  "bowl",
+  "pencil",
+  "paper",
+  "sticker",
+  "notebook",
+  "backpack",
+  "computer",
+  "laptop",
+  "camera",
+  "bicycle",
+  "plane",
+  "ship",
+  "boat",
+  "chicken",
+  "rabbit",
+  "cookie",
+  "egg",
+  "group",
+  "collection",
+  "distance",
+  "area",
+  "volume",
+  "factor",
+  "multiple",
+  "contract",
+  "proposal",
+  "service",
+  "policy",
+  "program",
+  "document",
+  "form",
+  "essay",
+  "design",
+  "award",
+  "budget",
+  "schedule",
+  "event",
+  "meeting",
+  "concert",
+  "rain",
+  "delay",
+  "storm",
+  "flight",
+  "traffic",
+  "mistake",
+  "lecture",
+  "shelf",
+  "weather",
+  "news",
+  "museum"
+ ],
+ "比較標記": [
+  "than"
+ ],
+ "最高級前": [
+  "the"
+ ],
+ "比較不規則": {
+  "good": [
+   "better",
+   "best"
+  ],
+  "well": [
+   "better",
+   "best"
+  ],
+  "bad": [
+   "worse",
+   "worst"
+  ],
+  "far": [
+   "farther",
+   "farthest"
+  ],
+  "little": [
+   "less",
+   "least"
+  ],
+  "many": [
+   "more",
+   "most"
+  ],
+  "much": [
+   "more",
+   "most"
+  ]
+ },
+ "比較詞": [
+  "more",
+  "less"
+ ],
+ "最高詞": [
+  "most",
+  "least"
+ ],
+ "是否問首": [
+  "is",
+  "are",
+  "am",
+  "was",
+  "were",
+  "do",
+  "does",
+  "did",
+  "can",
+  "could",
+  "will",
+  "would",
+  "should",
+  "has",
+  "have",
+  "had",
+  "must",
+  "may"
+ ],
+ "字詞問首": [
+  "who",
+  "whom",
+  "whose",
+  "which",
+  "where",
+  "why"
+ ],
+ "數值問": [
+  "how many",
+  "how much",
+  "how long",
+  "how far",
+  "how old",
+  "how fast",
+  "what percent",
+  "what fraction",
+  "what is the total",
+  "what is the sum",
+  "what was the total"
+ ],
+ "疑問助動原形": [
+  "do",
+  "does",
+  "did",
+  "don't",
+  "doesn't",
+  "didn't"
+ ],
+ "疑問詞": [
+  "what",
+  "where",
+  "when",
+  "why",
+  "how",
+  "who",
+  "whom",
+  "which"
+ ],
+ "未來情態": [
+  "will",
+  "won't"
+ ],
+ "假設情態": [
+  "would",
+  "wouldn't",
+  "could",
+  "couldn't",
+  "might"
+ ],
+ "條件引導": [
+  "if"
+ ],
+ "假設be": [
+  "were"
+ ],
+ "完成助三": [
+  "has",
+  "hasn't"
+ ],
+ "be進行對應": {
+  "am": "進行我",
+  "is": "進行三",
+  "are": "進行",
+  "was": "過進行三",
+  "were": "過進行"
+ },
+ "被動be對應": {
+  "am": "現被我",
+  "is": "現被三",
+  "are": "現被非三",
+  "was": "過被單",
+  "were": "過被複",
+  "isn't": "現被三",
+  "aren't": "現被非三",
+  "wasn't": "過被單",
+  "weren't": "過被複",
+  "be": "原被"
+ },
+ "附加問正轉負": {
+  "is": "isn't",
+  "are": "aren't",
+  "am": "aren't",
+  "was": "wasn't",
+  "were": "weren't",
+  "do": "don't",
+  "does": "doesn't",
+  "did": "didn't",
+  "has": "hasn't",
+  "have": "haven't",
+  "had": "hadn't",
+  "can": "can't",
+  "could": "couldn't",
+  "will": "won't",
+  "would": "wouldn't",
+  "should": "shouldn't",
+  "must": "mustn't"
+ },
+ "附加問負轉正": {
+  "isn't": "is",
+  "aren't": "are",
+  "wasn't": "was",
+  "weren't": "were",
+  "don't": "do",
+  "doesn't": "does",
+  "didn't": "did",
+  "hasn't": "has",
+  "haven't": "have",
+  "hadn't": "had",
+  "can't": "can",
+  "cannot": "can",
+  "couldn't": "could",
+  "won't": "will",
+  "wouldn't": "would",
+  "shouldn't": "should",
+  "mustn't": "must"
+ },
+ "否定副詞": [
+  "not",
+  "never",
+  "hardly",
+  "seldom",
+  "rarely",
+  "nobody",
+  "nothing",
+  "neither"
+ ],
+ "附加問代詞集": [
+  "i",
+  "you",
+  "he",
+  "she",
+  "it",
+  "we",
+  "they",
+  "there"
+ ],
+ "附加問代詞對應": {
+  "i": "i",
+  "you": "you",
+  "he": "he",
+  "she": "she",
+  "it": "it",
+  "we": "we",
+  "they": "they",
+  "there": "there",
+  "this": "it",
+  "that": "it",
+  "these": "they",
+  "those": "they",
+  "everyone": "they",
+  "everybody": "they",
+  "someone": "they",
+  "somebody": "they",
+  "nobody": "they",
+  "boy": "he",
+  "man": "he",
+  "father": "he",
+  "dad": "he",
+  "brother": "he",
+  "uncle": "he",
+  "king": "he",
+  "son": "he",
+  "girl": "she",
+  "woman": "she",
+  "mother": "she",
+  "mom": "she",
+  "sister": "she",
+  "aunt": "she",
+  "queen": "she",
+  "daughter": "she",
+  "cat": "it",
+  "dog": "it",
+  "bird": "it",
+  "book": "it",
+  "car": "it",
+  "house": "it",
+  "weather": "it",
+  "movie": "it",
+  "cake": "it",
+  "train": "it",
+  "bus": "it",
+  "test": "it",
+  "exam": "it",
+  "game": "it",
+  "song": "it",
+  "food": "it",
+  "water": "it"
+ },
+ "附加問代詞預設複": "they",
+ "附加問助動映射": {
+  "現我": "do",
+  "非三": "do",
+  "三": "does",
+  "過單": "did",
+  "過複": "did",
+  "過": "did"
+ },
+ "不定冠詞": {
+  "單": "a",
+  "母": "an"
+ },
+ "時間介系詞": {
+  "點": "at",
+  "日": "on",
+  "段": "in"
+ },
+ "比較詞尾": {
+  "比": "er",
+  "比變": "ier",
+  "最": "est",
+  "最變": "iest"
+ },
+ "未來次詞前": [
+  "next"
+ ],
+ "未來次詞後": [
+  "week",
+  "month",
+  "year",
+  "day",
+  "night",
+  "morning",
+  "afternoon",
+  "evening",
+  "weekend",
+  "time",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+  "spring",
+  "summer",
+  "autumn",
+  "fall",
+  "winter",
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december"
+ ],
+ "可選完成標記": [
+  "already",
+  "yet",
+  "ever",
+  "just",
+  "never"
+ ],
+ "規則過去尾": "ed",
+ "完成分詞助": [
+  "having"
+ ],
+ "及物動詞": [
+  "apply",
+  "divide",
+  "arrange",
+  "cut",
+  "locate",
+  "consume",
+  "need",
+  "sell",
+  "purchase",
+  "cover",
+  "mark",
+  "price",
+  "offer",
+  "contain",
+  "multiply",
+  "raise",
+  "allocate",
+  "distribute",
+  "assign",
+  "require",
+  "produce",
+  "calculate",
+  "measure",
+  "remove",
+  "reduce",
+  "increase",
+  "subtract",
+  "add",
+  "spend",
+  "build",
+  "write",
+  "make",
+  "give",
+  "take",
+  "send",
+  "keep",
+  "put",
+  "set",
+  "hold",
+  "find",
+  "buy",
+  "pay",
+  "choose",
+  "break",
+  "draw",
+  "show",
+  "throw",
+  "grow",
+  "teach",
+  "tell",
+  "ask",
+  "call",
+  "bring",
+  "carry",
+  "clean",
+  "close",
+  "open",
+  "repair",
+  "fix",
+  "paint",
+  "wash",
+  "cook",
+  "eat",
+  "drink",
+  "use",
+  "wear",
+  "invent",
+  "discover",
+  "design",
+  "deliver",
+  "publish",
+  "steal",
+  "solve",
+  "check",
+  "finish",
+  "complete",
+  "pack",
+  "fill",
+  "store",
+  "place",
+  "print",
+  "record",
+  "collect",
+  "combine",
+  "split",
+  "share",
+  "transfer",
+  "convert",
+  "weigh",
+  "count",
+  "rank",
+  "sort",
+  "list",
+  "select",
+  "pick",
+  "replace",
+  "update",
+  "cancel",
+  "approve",
+  "reject",
+  "accept",
+  "receive",
+  "obtain",
+  "retain",
+  "save",
+  "protect",
+  "support",
+  "create",
+  "develop",
+  "install",
+  "operate",
+  "control",
+  "manage",
+  "organize",
+  "plan",
+  "prepare",
+  "serve",
+  "treat",
+  "test",
+  "examine",
+  "inspect",
+  "evaluate",
+  "compare",
+  "estimate",
+  "determine",
+  "compute",
+  "express",
+  "represent",
+  "define",
+  "describe",
+  "explain",
+  "prove",
+  "verify",
+  "invite",
+  "award",
+  "ship",
+  "export",
+  "import",
+  "launch",
+  "announce",
+  "schedule",
+  "postpone",
+  "confirm",
+  "report",
+  "translate",
+  "edit",
+  "review",
+  "adopt",
+  "load",
+  "unload",
+  "bake",
+  "wrap",
+  "seal",
+  "lock",
+  "unlock",
+  "submit",
+  "upload",
+  "download",
+  "fold",
+  "iron",
+  "sign",
+  "release",
+  "provide",
+  "assemble",
+  "discuss",
+  "say",
+  "pass",
+  "want",
+  "reach",
+  "forgive",
+  "surprise",
+  "remind",
+  "blame",
+  "introduce",
+  "decide",
+  "redesign",
+  "own",
+  "earn",
+  "possess",
+  "owe",
+  "knit",
+  "plant"
+ ],
+ "不及物動詞": [
+  "consist",
+  "belong",
+  "exist",
+  "remain",
+  "depend",
+  "result",
+  "occur",
+  "happen",
+  "arrive",
+  "appear",
+  "disappear",
+  "rise",
+  "fall",
+  "lie",
+  "sit",
+  "stand",
+  "sleep",
+  "walk",
+  "run",
+  "swim",
+  "jump",
+  "fly",
+  "go",
+  "come",
+  "stay",
+  "live",
+  "work",
+  "wait",
+  "talk",
+  "speak",
+  "laugh",
+  "cry",
+  "smile",
+  "play",
+  "study",
+  "travel",
+  "rain",
+  "snow",
+  "bloom",
+  "shine",
+  "succeed",
+  "fail",
+  "agree",
+  "differ",
+  "vary",
+  "exceed",
+  "account",
+  "blow",
+  "permit",
+  "matter",
+  "dance",
+  "leave"
+ ],
+ "屬格介詞": [
+  "of"
+ ],
+ "比例量詞": [
+  "half",
+  "third",
+  "thirds",
+  "quarter",
+  "quarters",
+  "fourth",
+  "fourths",
+  "fifth",
+  "fifths",
+  "sixth",
+  "sixths",
+  "seventh",
+  "sevenths",
+  "eighth",
+  "eighths",
+  "ninth",
+  "ninths",
+  "tenth",
+  "tenths",
+  "percent",
+  "percentage",
+  "most",
+  "some",
+  "all",
+  "none",
+  "part",
+  "rest",
+  "plenty",
+  "lots",
+  "majority",
+  "minority"
+ ],
+ "介後物關係詞": [
+  "which"
+ ],
+ "介後人關係詞": [
+  "whom"
+ ],
+ "分詞後介詞": [
+  "in",
+  "at",
+  "by",
+  "to",
+  "for",
+  "from",
+  "on",
+  "of",
+  "with",
+  "between",
+  "among",
+  "into",
+  "onto",
+  "over",
+  "under",
+  "through",
+  "across",
+  "around",
+  "about",
+  "after",
+  "before",
+  "during",
+  "near",
+  "beside",
+  "behind",
+  "above",
+  "below",
+  "beyond",
+  "along",
+  "against"
+ ],
+ "問句助動選項集": [
+  "do",
+  "does",
+  "did",
+  "is",
+  "are",
+  "am",
+  "was",
+  "were",
+  "has",
+  "have",
+  "had",
+  "don't",
+  "doesn't",
+  "didn't",
+  "isn't",
+  "aren't",
+  "wasn't",
+  "weren't"
+ ],
+ "at鐘點後綴": [
+  "o'clock",
+  "am",
+  "pm"
+ ],
+ "被動後時間副詞": [
+  "today",
+  "tonight",
+  "soon",
+  "later",
+  "early",
+  "already",
+  "recently",
+  "yesterday",
+  "tomorrow",
+  "now",
+  "immediately",
+  "quickly",
+  "promptly",
+  "properly",
+  "carefully",
+  "completely",
+  "safely",
+  "directly"
+ ],
+ "否定倒裝首詞": [
+  "never",
+  "seldom",
+  "rarely",
+  "hardly",
+  "scarcely",
+  "little",
+  "nowhere"
+ ],
+ "否定倒裝雙詞": [
+  [
+   "not",
+   "only"
+  ],
+  [
+   "not",
+   "until"
+  ],
+  [
+   "no",
+   "sooner"
+  ],
+  [
+   "only",
+   "then"
+  ],
+  [
+   "only",
+   "later"
+  ]
+ ],
+ "倒裝助動選項集": [
+  "do",
+  "does",
+  "did",
+  "have",
+  "has",
+  "had",
+  "is",
+  "are",
+  "was",
+  "were",
+  "can",
+  "will",
+  "would",
+  "could"
+ ],
+ "虛擬語氣動詞": [
+  "suggest",
+  "recommend",
+  "insist",
+  "demand",
+  "require",
+  "propose",
+  "request",
+  "order",
+  "urge",
+  "command",
+  "advise"
+ ],
+ "虛擬語氣形容詞": [
+  "important",
+  "essential",
+  "necessary",
+  "vital",
+  "crucial",
+  "imperative",
+  "urgent"
+ ],
+ "從句引導詞": [
+  "that"
+ ],
+ "虛擬情態詞": [
+  "should"
+ ],
+ "獨立分詞引導": [
+  "with"
+ ],
+ "固定複數前綴": [
+  [
+   "a",
+   "number",
+   "of"
+  ],
+  [
+   "a",
+   "variety",
+   "of"
+  ],
+  [
+   "a",
+   "couple",
+   "of"
+  ],
+  [
+   "both",
+   "of"
+  ],
+  [
+   "several",
+   "of"
+  ],
+  [
+   "many",
+   "of"
+  ],
+  [
+   "few",
+   "of"
+  ],
+  [
+   "a",
+   "few",
+   "of"
+  ]
+ ],
+ "動名詞介詞片語": [
+  [
+   "look",
+   "forward",
+   "to"
+  ],
+  [
+   "looks",
+   "forward",
+   "to"
+  ],
+  [
+   "looked",
+   "forward",
+   "to"
+  ],
+  [
+   "looking",
+   "forward",
+   "to"
+  ],
+  [
+   "object",
+   "to"
+  ],
+  [
+   "objects",
+   "to"
+  ],
+  [
+   "objected",
+   "to"
+  ],
+  [
+   "in",
+   "addition",
+   "to"
+  ],
+  [
+   "with",
+   "a",
+   "view",
+   "to"
+  ]
+ ],
+ "be後動名詞片語": [
+  [
+   "used",
+   "to"
+  ],
+  [
+   "accustomed",
+   "to"
+  ],
+  [
+   "committed",
+   "to"
+  ],
+  [
+   "devoted",
+   "to"
+  ],
+  [
+   "opposed",
+   "to"
+  ],
+  [
+   "dedicated",
+   "to"
+  ]
+ ],
+ "變化系動詞": [
+  "get",
+  "gets",
+  "got",
+  "gotten",
+  "getting",
+  "become",
+  "becomes",
+  "became",
+  "becoming"
+ ],
+ "分裂引導詞": [
+  "it"
+ ],
+ "分裂系動詞": [
+  "is",
+  "was"
+ ],
+ "分裂選項集": [
+  "that",
+  "who",
+  "which",
+  "where",
+  "when",
+  "what",
+  "whom",
+  "whose"
+ ],
+ "分裂主連詞": [
+  "that"
+ ],
+ "分裂人連詞": [
+  "who"
+ ],
+ "分裂物干擾連詞": [
+  "which"
+ ],
+ "否定直到雙詞": [
+  "not",
+  "until"
+ ],
+ "名詞子句選項集": [
+  "what",
+  "that",
+  "whether",
+  "if",
+  "which",
+  "who",
+  "where",
+  "when"
+ ],
+ "名詞子句核心": [
+  "what",
+  "that",
+  "whether",
+  "if"
+ ],
+ "是否引導詞": [
+  "whether"
+ ],
+ "條件是否詞": [
+  "if"
+ ],
+ "缺口引導詞": [
+  "what"
+ ],
+ "完整引導詞": [
+  "that"
+ ],
+ "是否配對尾": [
+  "or",
+  "not"
+ ],
+ "是否配對連詞": [
+  "or"
+ ],
+ "不確定表語": [
+  "unknown",
+  "uncertain",
+  "unclear",
+  "doubtful",
+  "question"
+ ],
+ "名詞子句動詞": [
+  "know",
+  "believe",
+  "think",
+  "understand",
+  "remember",
+  "hear",
+  "see",
+  "show",
+  "explain",
+  "say",
+  "mean",
+  "wonder",
+  "doubt",
+  "tell",
+  "forget",
+  "ask",
+  "decide",
+  "learn",
+  "notice",
+  "realize",
+  "find",
+  "guess",
+  "care"
+ ],
+ "原級標記": [
+  "as"
+ ],
+ "直到過去提示": [
+  "midnight",
+  "yesterday",
+  "last",
+  "ago",
+  "then",
+  "1990",
+  "2000",
+  "2010",
+  "2020"
+ ],
+ "直到未來提示": [
+  "tomorrow",
+  "next",
+  "soon",
+  "friday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "saturday",
+  "sunday"
+ ],
+ "地點專名提示": [
+  "taipei",
+  "tokyo",
+  "london",
+  "paris",
+  "tainan",
+  "kaohsiung",
+  "taiwan",
+  "japan"
+ ],
+ "非限定人關係詞": [
+  "who"
+ ],
+ "非限定物關係詞": [
+  "which"
+ ],
+ "讓步連詞": [
+  "although",
+  "though",
+  "even though"
+ ],
+ "讓步介詞": [
+  "despite",
+  "in spite of"
+ ],
+ "因果連詞": [
+  "because",
+  "since"
+ ],
+ "因果介詞": [
+  "because of",
+  "due to",
+  "owing to"
+ ],
+ "讓步因果選項集": [
+  "although",
+  "though",
+  "even though",
+  "despite",
+  "in spite of",
+  "because",
+  "since",
+  "because of",
+  "due to",
+  "owing to",
+  "unless",
+  "while",
+  "if"
+ ],
+ "程度so詞": [
+  "so"
+ ],
+ "程度such詞": [
+  "such"
+ ],
+ "程度選項集": [
+  "so",
+  "such",
+  "very",
+  "too",
+  "quite",
+  "how"
+ ],
+ "量詞so前": [
+  "many",
+  "much",
+  "few",
+  "little"
+ ],
+ "程度結果引導": [
+  "that"
+ ],
+ "過去完成引導": [
+  "by the time",
+  "before"
+ ],
+ "未來完成標記": [
+  "by next",
+  "by tomorrow",
+  "by the end of next",
+  "by 2030",
+  "by 2035",
+  "by 2040"
+ ],
+ "假設倒裝選項集": [
+  "had",
+  "were",
+  "should",
+  "have",
+  "has",
+  "was",
+  "did",
+  "do",
+  "does",
+  "would",
+  "will"
+ ],
+ "未來時間前導": [
+  "by the time"
+ ],
+ "祈使引導詞": [
+  "please",
+  "kindly"
+ ],
+ "虛擬願望動詞": [
+  "wish",
+  "wishes",
+  "wished"
+ ],
+ "該做時間前綴": [
+  "it is time",
+  "it is high time",
+  "it is about time",
+  "it's time",
+  "it's high time",
+  "it's about time"
+ ],
+ "現在時間標記": [
+  "now",
+  "right now",
+  "today",
+  "at present",
+  "at the moment",
+  "currently"
+ ],
+ "感官動詞原形": [
+  "see",
+  "hear",
+  "watch",
+  "notice",
+  "feel",
+  "observe"
+ ],
+ "完成被動分詞": [
+  "been"
+ ],
+ "持續時間前導": [
+  "for"
+ ],
+ "持續時間單位": [
+  "second",
+  "seconds",
+  "minute",
+  "minutes",
+  "hour",
+  "hours",
+  "day",
+  "days",
+  "week",
+  "weeks",
+  "month",
+  "months",
+  "year",
+  "years",
+  "decade",
+  "decades",
+  "ages",
+  "long",
+  "while"
+ ],
+ "過去完成進行連詞": [
+  "before",
+  "when",
+  "by the time",
+  "until"
+ ],
+ "倒裝配對表": [
+  {
+   "前": "no sooner",
+   "後": "than"
+  },
+  {
+   "前": "hardly",
+   "後": "when"
+  },
+  {
+   "前": "scarcely",
+   "後": "when"
+  }
+ ],
+ "倒裝配對選項集": [
+  "than",
+  "when",
+  "then",
+  "that",
+  "while",
+  "as",
+  "where",
+  "which",
+  "before"
+ ],
+ "彷彿連詞": [
+  "as if",
+  "as though"
+ ],
+ "寧願片語": [
+  [
+   "would",
+   "rather"
+  ]
+ ],
+ "過去習慣片語": [
+  "used",
+  "to"
+ ],
+ "複合關代核心": [
+  "whoever",
+  "whatever",
+  "whichever",
+  "whomever"
+ ],
+ "複合關代選項集": [
+  "whoever",
+  "whatever",
+  "whichever",
+  "whomever",
+  "who",
+  "what",
+  "which",
+  "that",
+  "whom"
+ ],
+ "複合關代人主": [
+  "whoever"
+ ],
+ "複合關代事物": [
+  "whatever"
+ ],
+ "複合關代選擇": [
+  "whichever"
+ ],
+ "部分介詞": [
+  "of"
+ ],
+ "事件不及物動詞": [
+  "happen",
+  "matter",
+  "occur",
+  "arise"
+ ],
+ "主格含同形代詞": [
+  "i",
+  "you",
+  "he",
+  "she",
+  "it",
+  "we",
+  "they"
+ ],
+ "固定單數前綴": [
+  [
+   "each",
+   "of"
+  ],
+  [
+   "every",
+   "one",
+   "of"
+  ],
+  [
+   "neither",
+   "of"
+  ],
+  [
+   "either",
+   "of"
+  ],
+  [
+   "one",
+   "of"
+  ],
+  [
+   "no",
+   "one"
+  ],
+  [
+   "the",
+   "number",
+   "of"
+  ],
+  [
+   "many",
+   "a"
+  ],
+  [
+   "many",
+   "an"
+  ],
+  [
+   "more",
+   "than",
+   "one"
+  ]
+ ],
+ "單數分配前綴": [
+  "each",
+  "every"
+ ],
+ "方向倒裝副詞": [
+  "here",
+  "there"
+ ],
+ "地點倒裝介詞": [
+  "in",
+  "on",
+  "under",
+  "behind",
+  "near",
+  "beside",
+  "above",
+  "below",
+  "at",
+  "outside",
+  "inside",
+  "around",
+  "across",
+  "along",
+  "beyond",
+  "between",
+  "among",
+  "opposite"
+ ],
+ "情態完成推測詞": [
+  "must"
+ ],
+ "情態完成後悔詞": [
+  "should"
+ ],
+ "情態完成否定推測詞": [
+  "can't",
+  "cannot",
+  "couldn't"
+ ],
+ "情態完成可能詞": [
+  "may",
+  "might",
+  "could"
+ ],
+ "情態完成推測線索": [
+  "wet",
+  "footprints",
+  "lights are on",
+  "lights are off",
+  "empty",
+  "tired",
+  "exhausted",
+  "crying",
+  "smiling",
+  "broken",
+  "missing",
+  "stolen",
+  "evidence",
+  "obviously",
+  "clearly",
+  "definitely",
+  "surely",
+  "look at",
+  "already gone",
+  "all gone",
+  "muddy",
+  "flooded",
+  "puddles"
+ ],
+ "情態完成後悔線索": [
+  "too late",
+  "missed",
+  "failed",
+  "regret",
+  "mistake",
+  "earlier",
+  "more carefully",
+  "instead",
+  "forgot",
+  "lost the",
+  "broken down",
+  "caught a cold",
+  "got wet",
+  "ran out",
+  "still stuck",
+  "angry at you"
+ ],
+ "情態完成否定推測線索": [
+  "impossible",
+  "no way",
+  "was in",
+  "were in",
+  "at home",
+  "abroad",
+  "never met",
+  "didn't know",
+  "doesn't know",
+  "asleep all",
+  "locked from",
+  "not even there",
+  "wasn't there",
+  "weren't there",
+  "cannot be",
+  "can't be",
+  "never been to"
+ ],
+ "簡略倒裝肯定詞": [
+  "so"
+ ],
+ "簡略倒裝否定詞": [
+  "neither",
+  "nor"
+ ],
+ "簡略倒裝引導": [
+  "so",
+  "neither",
+  "nor"
+ ],
+ "否定極性標記": [
+  "not",
+  "never",
+  "hardly",
+  "seldom",
+  "rarely",
+  "scarcely",
+  "barely",
+  "nobody",
+  "nothing",
+  "none",
+  "no",
+  "don't",
+  "doesn't",
+  "didn't",
+  "isn't",
+  "aren't",
+  "wasn't",
+  "weren't",
+  "hasn't",
+  "haven't",
+  "hadn't",
+  "can't",
+  "cannot",
+  "couldn't",
+  "won't",
+  "wouldn't",
+  "shouldn't",
+  "mustn't"
+ ],
+ "否定情態還原": {
+  "can't": "can",
+  "cannot": "can",
+  "couldn't": "could",
+  "won't": "will",
+  "wouldn't": "would",
+  "shouldn't": "should",
+  "mustn't": "must"
+ },
+ "簡略助動選項集": [
+  "am",
+  "is",
+  "are",
+  "was",
+  "were",
+  "do",
+  "does",
+  "did",
+  "have",
+  "has",
+  "had",
+  "can",
+  "could",
+  "will",
+  "would",
+  "should",
+  "must",
+  "may",
+  "might"
+ ],
+ "簡略be現在": {
+  "我": "am",
+  "三": "is",
+  "非三": "are"
+ },
+ "簡略be過去": {
+  "我": "was",
+  "三": "was",
+  "非三": "were"
+ },
+ "簡略完現在": {
+  "我": "have",
+  "三": "has",
+  "非三": "have"
+ },
+ "簡略完過去": {
+  "我": "had",
+  "三": "had",
+  "非三": "had"
+ },
+ "簡略do現在": {
+  "我": "do",
+  "三": "does",
+  "非三": "do"
+ },
+ "簡略do過去": {
+  "我": "did",
+  "三": "did",
+  "非三": "did"
+ },
+ "否定be現在": [
+  "isn't",
+  "aren't"
+ ],
+ "否定be過去": [
+  "wasn't",
+  "weren't"
+ ],
+ "否定完現在": [
+  "hasn't",
+  "haven't"
+ ],
+ "否定完過去": [
+  "hadn't"
+ ],
+ "否定do現在": [
+  "don't",
+  "doesn't"
+ ],
+ "否定do過去": [
+  "didn't"
+ ],
+ "使役被動動詞": [
+  "have",
+  "get"
+ ],
+ "需被動動名動詞": [
+  "need",
+  "want",
+  "require"
+ ],
+ "使役物受詞名詞": [
+  "hair",
+  "car",
+  "house",
+  "room",
+  "computer",
+  "phone",
+  "watch",
+  "bike",
+  "bicycle",
+  "window",
+  "windows",
+  "door",
+  "doors",
+  "roof",
+  "teeth",
+  "eyes",
+  "coat",
+  "shoes",
+  "bag",
+  "report",
+  "letter",
+  "photo",
+  "picture",
+  "package",
+  "luggage",
+  "desk",
+  "chair",
+  "clock",
+  "glasses",
+  "laptop",
+  "camera",
+  "shirt",
+  "dress",
+  "flowers",
+  "grass",
+  "lawn",
+  "garden",
+  "floor",
+  "machine",
+  "wall",
+  "road",
+  "bridge",
+  "book",
+  "books",
+  "plan",
+  "engine",
+  "website",
+  "server",
+  "system",
+  "software",
+  "device",
+  "printer"
+ ],
+ "集合形容詞": [
+  "rich",
+  "poor",
+  "young",
+  "old",
+  "elderly",
+  "injured",
+  "wounded",
+  "unemployed",
+  "homeless",
+  "blind",
+  "deaf",
+  "sick",
+  "disabled",
+  "dead",
+  "living"
+ ],
+ "度量衡單位詞": [
+  "mile",
+  "miles",
+  "kilometer",
+  "kilometers",
+  "kilometre",
+  "kilometres",
+  "meter",
+  "meters",
+  "metre",
+  "metres",
+  "foot",
+  "feet",
+  "yard",
+  "yards",
+  "inch",
+  "inches",
+  "dollar",
+  "dollars",
+  "euro",
+  "euros",
+  "pound",
+  "pounds",
+  "yuan",
+  "yen",
+  "cent",
+  "cents",
+  "hour",
+  "hours",
+  "minute",
+  "minutes",
+  "second",
+  "seconds",
+  "day",
+  "days",
+  "week",
+  "weeks",
+  "month",
+  "months",
+  "year",
+  "years",
+  "kilogram",
+  "kilograms",
+  "kg",
+  "gram",
+  "grams",
+  "ton",
+  "tons",
+  "liter",
+  "liters",
+  "litre",
+  "litres",
+  "gallon",
+  "gallons"
+ ],
+ "感嘆what詞": [
+  "what",
+  "what a",
+  "what an"
+ ],
+ "感嘆how詞": [
+  "how"
+ ],
+ "感嘆選項集": [
+  "what",
+  "what a",
+  "what an",
+  "how",
+  "how a",
+  "how an"
+ ],
+ "感嘆不定結構": {
+  "單": "what a",
+  "母": "what an",
+  "無": "what"
+ },
+ "否定不定詞首": [
+  "not"
+ ],
+ "所有格代名詞": [
+  "my",
+  "your",
+  "his",
+  "her",
+  "its",
+  "our",
+  "their"
+ ],
+ "動名詞邏輯動詞": [
+  "mind",
+  "appreciate",
+  "excuse",
+  "imagine",
+  "dislike",
+  "forgive"
+ ],
+ "間接疑問詞": [
+  "where",
+  "when",
+  "why",
+  "how",
+  "what",
+  "who",
+  "whether",
+  "if"
+ ],
+ "雙詞疑問開頭": [
+  [
+   "what",
+   "time"
+  ],
+  [
+   "how",
+   "long"
+  ],
+  [
+   "how",
+   "far"
+  ],
+  [
+   "how",
+   "old"
+  ],
+  [
+   "how",
+   "much"
+  ],
+  [
+   "how",
+   "many"
+  ],
+  [
+   "which",
+   "bus"
+  ],
+  [
+   "which",
+   "way"
+  ]
+ ],
+ "過去主句引導": [
+  "asked",
+  "wondered",
+  "forgot",
+  "knew",
+  "explained",
+  "told",
+  "wanted"
+ ],
+ "最好首詞": [
+  "had",
+  "d",
+  "i'd",
+  "you'd",
+  "he'd",
+  "she'd",
+  "we'd",
+  "they'd"
+ ],
+ "最好尾詞": [
+  "better"
+ ],
+ "否原干擾首詞": [
+  "don't",
+  "doesn't",
+  "didn't",
+  "do",
+  "does",
+  "did"
+ ],
+ "無論選項集": [
+  "whoever",
+  "whatever",
+  "whichever",
+  "however",
+  "no matter who",
+  "no matter what",
+  "no matter which",
+  "no matter how",
+  "no matter where",
+  "no matter when"
+ ],
+ "無論讓步詞": [
+  "no matter who",
+  "no matter what",
+  "no matter which",
+  "no matter how",
+  "no matter where",
+  "no matter when"
+ ],
+ "無論程度詞": [
+  "no matter how",
+  "however"
+ ],
+ "無論人主詞": [
+  "no matter who",
+  "whoever"
+ ],
+ "無論事物詞": [
+  "no matter what",
+  "whatever"
+ ],
+ "無論選擇詞": [
+  "no matter which",
+  "whichever"
+ ],
+ "常見程度形副": [
+  "hard",
+  "fast",
+  "late",
+  "early",
+  "far",
+  "much",
+  "many",
+  "tall",
+  "difficult",
+  "tired",
+  "busy",
+  "rich",
+  "poor",
+  "old",
+  "young",
+  "strong",
+  "weak",
+  "long",
+  "short",
+  "cold",
+  "hot",
+  "expensive",
+  "heavy",
+  "bad",
+  "good",
+  "well"
+ ],
+ "連綴感官動詞": [
+  "look",
+  "looks",
+  "looked",
+  "sound",
+  "sounds",
+  "sounded",
+  "smell",
+  "smells",
+  "smelled",
+  "smelt",
+  "taste",
+  "tastes",
+  "tasted",
+  "feel",
+  "feels",
+  "felt",
+  "seem",
+  "seems",
+  "seemed",
+  "appear",
+  "appears",
+  "appeared",
+  "become",
+  "becomes",
+  "became",
+  "remain",
+  "remains",
+  "remained",
+  "stay",
+  "stays",
+  "stayed",
+  "grow",
+  "grows",
+  "grew",
+  "turn",
+  "turns",
+  "turned",
+  "be",
+  "am",
+  "is",
+  "are",
+  "was",
+  "were",
+  "been"
+ ],
+ "形副配對表": {
+  "happy": "happily",
+  "careful": "carefully",
+  "quick": "quickly",
+  "quiet": "quietly",
+  "delicious": "deliciously",
+  "sad": "sadly",
+  "angry": "angrily",
+  "polite": "politely",
+  "fluent": "fluently",
+  "clear": "clearly",
+  "calm": "calmly",
+  "nervous": "nervously",
+  "gentle": "gently",
+  "serious": "seriously",
+  "brave": "bravely",
+  "safe": "safely",
+  "easy": "easily",
+  "loud": "loudly",
+  "slow": "slowly",
+  "soft": "softly",
+  "sweet": "sweetly",
+  "bright": "brightly",
+  "terrible": "terribly",
+  "comfortable": "comfortably",
+  "wonderful": "wonderfully"
+ },
+ "程度副詞": [
+  "very",
+  "so",
+  "quite",
+  "too",
+  "really",
+  "extremely",
+  "rather",
+  "pretty",
+  "fairly",
+  "awfully",
+  "incredibly",
+  "especially",
+  "truly",
+  "deeply",
+  "totally",
+  "completely",
+  "absolutely"
+ ],
+ "數字詞集": [
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+  "nineteen",
+  "twenty",
+  "thirty",
+  "forty",
+  "fifty",
+  "sixty",
+  "seventy",
+  "eighty",
+  "ninety",
+  "hundred",
+  "thousand",
+  "million",
+  "billion",
+  "a",
+  "half"
+ ],
+ "時間條件代未來連詞": [
+  "when",
+  "until",
+  "before",
+  "after",
+  "once",
+  "unless",
+  "if"
+ ],
+ "時間條件雙詞連詞": [
+  [
+   "as",
+   "soon",
+   "as"
+  ],
+  [
+   "as",
+   "long",
+   "as"
+  ],
+  [
+   "provided",
+   "that"
+  ],
+  [
+   "in",
+   "case"
+  ]
+ ],
+ "動名詞慣用尾詞": [
+  "worth",
+  "busy"
+ ],
+ "禁不住前導": [
+  "can't",
+  "cannot",
+  "couldn't"
+ ],
+ "禁不住尾詞": [
+  "help"
+ ],
+ "困難樂趣名詞": [
+  "difficulty",
+  "trouble",
+  "fun",
+  "problems",
+  "time"
+ ],
+ "困難樂趣前動詞": [
+  "have",
+  "has",
+  "had",
+  "having"
+ ],
+ "花費動名動詞": [
+  "spend",
+  "spends",
+  "spent"
+ ],
+ "花費不定動詞": [
+  "take",
+  "takes",
+  "took"
+ ],
+ "情緒分詞對表": {
+  "bored": "boring",
+  "excited": "exciting",
+  "interested": "interesting",
+  "surprised": "surprising",
+  "tired": "tiring",
+  "amazed": "amazing",
+  "disappointed": "disappointing",
+  "confused": "confusing",
+  "satisfied": "satisfying",
+  "frightened": "frightening",
+  "worried": "worrying",
+  "embarrassed": "embarrassing",
+  "annoyed": "annoying",
+  "shocked": "shocking",
+  "fascinated": "fascinating"
+ },
+ "情緒後介詞": [
+  "in",
+  "at",
+  "with",
+  "by",
+  "about",
+  "of"
+ ],
+ "情緒人主詞": [
+  "i",
+  "you",
+  "he",
+  "she",
+  "we",
+  "they",
+  "student",
+  "students",
+  "teacher",
+  "teachers",
+  "child",
+  "children",
+  "boy",
+  "boys",
+  "girl",
+  "girls",
+  "man",
+  "men",
+  "woman",
+  "women",
+  "audience",
+  "crowd",
+  "everyone",
+  "everybody",
+  "someone",
+  "somebody",
+  "people",
+  "visitors",
+  "guests",
+  "passengers",
+  "customers",
+  "employees",
+  "workers",
+  "engineers",
+  "fans",
+  "readers",
+  "viewers",
+  "listeners",
+  "team",
+  "staff",
+  "parents",
+  "friends",
+  "manager",
+  "director",
+  "hiker",
+  "hikers",
+  "runner",
+  "runners",
+  "traveler",
+  "travelers",
+  "speaker",
+  "speakers"
+ ],
+ "情緒事物主詞": [
+  "it",
+  "movie",
+  "film",
+  "story",
+  "book",
+  "novel",
+  "speech",
+  "lecture",
+  "news",
+  "result",
+  "results",
+  "trip",
+  "journey",
+  "concert",
+  "show",
+  "game",
+  "match",
+  "weather",
+  "work",
+  "job",
+  "task",
+  "problem",
+  "question",
+  "exam",
+  "test",
+  "class",
+  "lesson",
+  "course",
+  "meeting",
+  "report",
+  "proposal",
+  "exhibition",
+  "museum",
+  "view",
+  "scenery",
+  "experience",
+  "situation",
+  "performance",
+  "design",
+  "software",
+  "plan",
+  "idea",
+  "documentary",
+  "flight",
+  "article",
+  "video",
+  "song",
+  "album",
+  "project"
+ ],
+ "副詞尾": "ly",
+ "重做前綴": "re",
+ "完成分詞前導": [
+  "having"
+ ],
+ "複合量詞單位單": [
+  "year",
+  "month",
+  "week",
+  "day",
+  "hour",
+  "minute",
+  "second",
+  "mile",
+  "meter",
+  "foot",
+  "inch",
+  "kilometer",
+  "pound",
+  "kilogram",
+  "dollar",
+  "euro",
+  "page",
+  "word",
+  "floor",
+  "story",
+  "room",
+  "seat",
+  "star",
+  "person",
+  "chapter",
+  "row",
+  "shelf",
+  "layer",
+  "section"
+ ],
+ "複合量詞單位複": [
+  "years",
+  "months",
+  "weeks",
+  "days",
+  "hours",
+  "minutes",
+  "seconds",
+  "miles",
+  "meters",
+  "feet",
+  "inches",
+  "kilometers",
+  "pounds",
+  "kilograms",
+  "dollars",
+  "euros",
+  "pages",
+  "words",
+  "floors",
+  "stories",
+  "rooms",
+  "seats",
+  "stars",
+  "people",
+  "chapters",
+  "rows",
+  "shelves",
+  "layers",
+  "sections"
+ ],
+ "複合尾詞": [
+  "old",
+  "long",
+  "wide",
+  "tall",
+  "high",
+  "deep",
+  "thick"
+ ],
+ "習慣變化系動詞": [
+  "be",
+  "am",
+  "is",
+  "are",
+  "was",
+  "were",
+  "been",
+  "get",
+  "gets",
+  "got",
+  "getting",
+  "become",
+  "becomes",
+  "became"
+ ],
+ "工具材料事物主詞": [
+  "wood",
+  "steel",
+  "iron",
+  "glass",
+  "plastic",
+  "paper",
+  "water",
+  "oil",
+  "cotton",
+  "tool",
+  "knife",
+  "hammer",
+  "scissors",
+  "key",
+  "thermometer",
+  "microscope",
+  "telescope",
+  "camera",
+  "sensor",
+  "machine",
+  "device",
+  "software",
+  "app",
+  "computer",
+  "robot",
+  "laser",
+  "satellite",
+  "drone",
+  "bridge",
+  "cable",
+  "battery",
+  "energy",
+  "electricity",
+  "solar",
+  "medicine",
+  "vaccine",
+  "pen",
+  "pencil",
+  "brush"
+ ],
+ "程度倒裝so首": [
+  "so"
+ ],
+ "程度倒裝such首": [
+  "such"
+ ],
+ "程度倒裝連詞": [
+  "that"
+ ],
+ "過去情態": [
+  "could",
+  "couldn't",
+  "would",
+  "wouldn't",
+  "might",
+  "should",
+  "had"
+ ],
+ "片語動詞小品詞": [
+  "up",
+  "down",
+  "out",
+  "in",
+  "on",
+  "off",
+  "away",
+  "back",
+  "over",
+  "around"
+ ],
+ "部件_關係代詞人": [
+  "who"
+ ],
+ "部件_被動施事介詞": [
+  "by"
+ ],
+ "部件_被動受事介詞": [
+  "to"
+ ],
+ "部件_時間前綴引導": [
+  "before",
+  "after",
+  "earlier",
+  "later",
+  "meanwhile",
+  "previously"
+ ],
+ "部件_數字詞值": {
+  "one": "1",
+  "two": "2",
+  "three": "3",
+  "four": "4",
+  "five": "5",
+  "six": "6",
+  "seven": "7",
+  "eight": "8",
+  "nine": "9",
+  "ten": "10",
+  "eleven": "11",
+  "twelve": "12",
+  "fifteen": "15",
+  "twenty": "20",
+  "thirty": "30",
+  "forty": "40",
+  "fifty": "50",
+  "hundred": "100"
+ },
+ "部件_有動詞現在": "has",
+ "部件_定冠詞": "The",
+ "部件_不定冠詞": "A",
+ "人名頭銜": [
+  "dr",
+  "prof",
+  "mr",
+  "mrs",
+  "ms",
+  "miss",
+  "sir",
+  "lady",
+  "lord",
+  "capt",
+  "col",
+  "gen",
+  "sen",
+  "gov",
+  "rep",
+  "rev",
+  "pres",
+  "judge",
+  "chief",
+  "saint",
+  "st"
+ ],
+ "部件_背景狀態動詞": [
+  "had",
+  "has",
+  "have",
+  "started",
+  "began",
+  "owned",
+  "held",
+  "possessed",
+  "kept"
+ ],
+ "部件_並列連詞": [
+  "and",
+  "or"
+ ],
+ "部件_複合量詞後導介詞": [
+  "with",
+  "at"
+ ],
+ "部件_反事實引導": [
+  "against",
+  "instead"
+ ],
+ "部件_分號問句疑問詞": [
+  "how",
+  "what",
+  "which",
+  "who",
+  "whose",
+  "where",
+  "when"
+ ],
+ "部件_前時引導": [
+  "before"
+ ],
+ "部件_後時引導": [
+  "after",
+  "when"
+ ],
+ "部件_人稱主格代詞": [
+  "he",
+  "she",
+  "they"
+ ],
+ "部件_並列接續副詞": [
+  "then",
+  "later",
+  "afterward",
+  "afterwards",
+  "also"
+ ],
+ "部件_並列動作動詞": [
+  "gives",
+  "gave",
+  "receives",
+  "received",
+  "buys",
+  "bought",
+  "sells",
+  "sold",
+  "spends",
+  "spent",
+  "loses",
+  "lost",
+  "finds",
+  "found",
+  "eats",
+  "ate",
+  "gets",
+  "got",
+  "takes",
+  "took",
+  "earns",
+  "earned",
+  "pays",
+  "paid",
+  "picks",
+  "picked",
+  "collects",
+  "collected",
+  "discards",
+  "discarded",
+  "donates",
+  "donated",
+  "returns",
+  "returned",
+  "adds",
+  "added",
+  "removes",
+  "removed",
+  "makes",
+  "made",
+  "bakes",
+  "baked",
+  "sends",
+  "sent",
+  "hands",
+  "handed",
+  "keeps",
+  "kept"
+ ],
+ "部件_並列主語限定詞": [
+  "a",
+  "an",
+  "the",
+  "his",
+  "her",
+  "their",
+  "each"
+ ],
+ "部件_並列狀態動詞": [
+  "costs",
+  "cost",
+  "is",
+  "are",
+  "was",
+  "were",
+  "has",
+  "have",
+  "had",
+  "weighs",
+  "holds",
+  "contains"
+ ],
+ "部件_受格轉主格代詞": {
+  "him": "He",
+  "her": "She",
+  "them": "They"
+ },
+ "部件_物主被動增補詞": [
+  "more"
+ ],
+ "部件_物主被動單數冠詞": [
+  "A",
+  "An",
+  "One"
+ ],
+ "部件_物主被動對象介詞": [
+  "for"
+ ],
+ "部件_未實現意圖引導": [
+  "want to",
+  "wants to",
+  "wanted to",
+  "plan to",
+  "plans to",
+  "planned to",
+  "promise to",
+  "promises to",
+  "promised to",
+  "hope to",
+  "hopes to",
+  "hoped to",
+  "intend to",
+  "intends to",
+  "intended to"
+ ],
+ "部件_未實現承諾動詞": [
+  "promise",
+  "promises",
+  "promised"
+ ],
+ "部件_轉折連詞": [
+  "but"
+ ],
+ "部件_限定副詞": [
+  "only"
+ ],
+ "部件_取消引導": [
+  "forgot",
+  "didn't",
+  "did not",
+  "never did",
+  "decided not to"
+ ],
+ "部件_被動計畫分詞": [
+  "planned"
+ ],
+ "部件_未實現被動否定": [
+  "was not",
+  "were not"
+ ],
+ "部件_未實現被動代詞": [
+  "it",
+  "they"
+ ],
+ "部件_替代片語": [
+  "instead of"
+ ],
+ "部件_轉折實做動詞": [
+  "buy",
+  "buys",
+  "bought",
+  "give",
+  "gives",
+  "gave",
+  "eat",
+  "eats",
+  "ate",
+  "spend",
+  "spends",
+  "spent",
+  "sell",
+  "sells",
+  "sold",
+  "take",
+  "takes",
+  "took",
+  "get",
+  "gets",
+  "got",
+  "pick",
+  "picks",
+  "picked",
+  "read",
+  "reads",
+  "bake",
+  "bakes",
+  "baked",
+  "make",
+  "makes",
+  "made",
+  "use",
+  "uses",
+  "used",
+  "lose",
+  "loses",
+  "lost",
+  "receive",
+  "receives",
+  "received"
+ ],
+ "部件_複數加es尾": [
+  "s",
+  "x",
+  "z",
+  "ch",
+  "sh"
+ ],
+ "部件_母音字母": [
+  "a",
+  "e",
+  "i",
+  "o",
+  "u"
+ ],
+ "部件_複數詞尾": [
+  "s",
+  "es",
+  "y",
+  "ies",
+  "f",
+  "ves"
+ ],
+ "部件_泛指單數冠詞": [
+  "A",
+  "An"
+ ],
+ "部件_單價動詞單": [
+  "costs"
+ ],
+ "部件_單價動詞複": "cost",
+ "部件_單價幣別": [
+  "dollar",
+  "dollars",
+  "cent",
+  "cents"
+ ],
+ "部件_單價逐件副詞": "each",
+ "部件_單價找零護欄": [
+  "change"
+ ],
+ "部件_容器關代介詞": [
+  "from",
+  "in"
+ ],
+ "部件_容器關代詞": [
+  "that",
+  "which"
+ ],
+ "部件_容器容納動詞": [
+  "holds",
+  "contains",
+  "has"
+ ],
+ "部件_容器所有介詞": [
+  "of"
+ ],
+ "部件_購置動詞": [
+  "buy",
+  "buys",
+  "bought",
+  "purchase",
+  "purchases",
+  "purchased"
+ ],
+ "部件_也副詞": [
+  "also"
+ ],
+ "部件_逐項片語": [
+  "of each"
+ ],
+ "部件_全買片語": [
+  "all of them"
+ ],
+ "部件_兩者代詞": [
+  "both"
+ ],
+ "部件_單數購冠詞": [
+  "a",
+  "an",
+  "the"
+ ],
+ "部件_複轉單長尾": [
+  "ches",
+  "shes",
+  "xes",
+  "zes",
+  "sses"
+ ],
+ "部件_前往動詞": [
+  "goes",
+  "went",
+  "walks",
+  "walked",
+  "comes",
+  "came"
+ ],
+ "部件_前往介詞": [
+  "to"
+ ],
+ "部件_攜帶介詞": [
+  "with"
+ ],
+ "部件_鈔票名詞": [
+  "bill",
+  "note"
+ ],
+ "部件_持有現在過去": [
+  "has",
+  "had"
+ ],
+ "部件_價格介詞": [
+  "for"
+ ],
+ "部件_美元複數": "dollars",
+ "部件_升縮寫對照": [
+  "L",
+  "liters"
+ ],
+ "部件_毫升混用護欄": [
+  "mL",
+  "ml",
+  "milliliter",
+  "milliliters"
+ ],
+ "部件_疑問多寡詞": "How much",
+ "部件_疑問助動詞": [
+  "does",
+  "did",
+  "do",
+  "will"
+ ],
+ "部件_花費動詞": [
+  "spend",
+  "pay"
+ ],
+ "部件_金錢頭名詞": "money",
+ "部件_找零名詞": "change",
+ "部件_找零動詞": [
+  "get",
+  "receive"
+ ],
+ "部件_剩餘結尾語": "have left",
+ "部件_走入動詞": [
+  "walk",
+  "walks",
+  "walked",
+  "go",
+  "goes",
+  "went",
+  "come",
+  "comes",
+  "came"
+ ],
+ "部件_走入介詞": "into",
+ "部件_攜赴動詞": [
+  "take",
+  "takes",
+  "took",
+  "bring",
+  "brings",
+  "brought"
+ ],
+ "部件_付款動詞": [
+  "pay",
+  "pays",
+  "paid"
+ ],
+ "部件_美元單複式": [
+  "dollar",
+  "dollars"
+ ],
+ "部件_各自他們": "Each of them",
+ "部件_擁有統計動詞": [
+  "has",
+  "had",
+  "own",
+  "owns",
+  "owned",
+  "keep",
+  "keeps",
+  "kept",
+  "collect",
+  "collects",
+  "collected"
+ ],
+ "部件_給予動詞": [
+  "give",
+  "gives",
+  "gave"
+ ],
+ "部件_所有格代詞": [
+  "his",
+  "her",
+  "their"
+ ],
+ "部件_全部代詞組": "all of them",
+ "部件_存在開頭": "There",
+ "部件_存在動詞": [
+  "are",
+  "were"
+ ],
+ "部件_全指排除動詞": [
+  "buy",
+  "buys",
+  "bought"
+ ],
+ "部件_過去習慣現在護欄": [
+  "now"
+ ],
+ "部件_並列同做護欄": [
+  "did too",
+  "so did",
+  "does too",
+  "so does"
+ ],
+ "部件_轉折問差護欄": [
+  "fewer",
+  "less",
+  "more",
+  "than planned",
+  "save",
+  "saved",
+  "difference",
+  "instead"
+ ],
+ "部件_未來問句護欄": [
+  "will",
+  "going to",
+  "plan",
+  "plans",
+  "need",
+  "needs"
+ ],
+ "部件_未來時間詞": [
+  "tomorrow",
+  "next",
+  "later",
+  "tonight",
+  "soon"
+ ],
+ "部件_未實現未來動詞": [
+  "promised",
+  "promises",
+  "planned",
+  "plans",
+  "hoped",
+  "hopes",
+  "wanted",
+  "wants",
+  "intended",
+  "intends",
+  "decided",
+  "decides"
+ ],
+ "部件_不定詞標記": "to",
+ "部件_親屬或定語開頭": [
+  "his",
+  "her",
+  "their",
+  "my",
+  "the"
+ ],
+ "部件_拒因散數關鍵字": [
+  "漏讀",
+  "散數",
+  "沒有數",
+  "沒接到"
+ ],
+ "部件_可略句來源字": "可略句",
+ "部件_異體容器護欄": [
+  "another",
+  "other",
+  "second"
+ ]
+}

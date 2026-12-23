@@ -323,14 +323,17 @@ def 讀帳(p):
                 d['neon30', f'neon30-{m.group(1)}'] = {'尺': 'neon30', '號': f'neon30-{m.group(1)}', '事實表': {'判': m.group(2), '答': None}}
     return d
 
-def 對照(舊, 新, 只=None):
-    out = {'對→錯': [], '對→拒': [], '拒→錯': [], '拒→對': [], '其他': [], '新題': 0, '各尺': {}}
+def _爭議判():
     try:
         sys.path.append(str(Path(__file__).resolve().parents[3] / '團隊系統'))
         import 爭議題
-        爭 = 爭議題.是
+        return 爭議題.是
     except ImportError:
-        爭 = lambda *_: False
+        return lambda *_: False
+
+def 對照(舊, 新, 只=None):
+    out = {'對→錯': [], '對→拒': [], '拒→錯': [], '拒→對': [], '其他': [], '新題': 0, '各尺': {}}
+    爭 = _爭議判()
     for k in sorted(新, key=lambda x: (x[0], str(x[1]))):
         if 只 is not None and k not in 只 or 爭(k[1]):
             continue
@@ -1078,7 +1081,8 @@ def 抽樣快驗(基準帳, 受影響題=None, n=200, 種子=None, 標籤='抽�
     elif not 前帳:
         記('【對上一個提交的帳】沒有全尺通過帳可比（先 事實表 起點／放行）')
     try:
-        基, 新 = (讀帳(基準帳), 讀帳(出))
+        爭 = _爭議判()
+        基, 新 = (讀帳(基準帳), {k: v for k, v in 讀帳(出).items() if not 爭(k[1])})
         影 = set(受影響題)
         for k in sorted(新):
             if k[1] in 影:

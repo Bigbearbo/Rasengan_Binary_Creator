@@ -1,0 +1,95 @@
+{
+ "說明": "視窗opus5號 12-23：按身分算的票價。加一個字就會。",
+ "身分": {
+  "大人": [
+   "adult",
+   "adults",
+   "grown-up",
+   "grown-ups"
+  ],
+  "小孩": [
+   "child",
+   "children",
+   "kid",
+   "kids"
+  ],
+  "學生": [
+   "student",
+   "students"
+  ],
+  "老人": [
+   "senior",
+   "seniors"
+  ],
+  "老師": [
+   "teacher",
+   "teachers"
+  ],
+  "會員": [
+   "member",
+   "members"
+  ],
+  "非會員": [
+   "non-member",
+   "non-members",
+   "nonmember",
+   "nonmembers"
+  ],
+  "青少年": [
+   "teenager",
+   "teenagers",
+   "teen",
+   "teens"
+  ],
+  "嬰兒": [
+   "toddler",
+   "toddlers"
+  ]
+ },
+ "票": [
+  "ticket",
+  "tickets",
+  "admission",
+  "admissions",
+  "entry",
+  "pass",
+  "passes",
+  "fare",
+  "fares"
+ ],
+ "問總價": "(?:\\btotal (?:cost|price|amount|bill|admission|fare)|\\bhow much (?:money )?(?:do|does|did|will|would|must|should|is|are|was) .*\\b(?:pay|spend|cost|owe|need|tickets?|all|total|altogether)\\b)",
+ "問排除": [
+  "change",
+  "left",
+  "more",
+  "less",
+  "each",
+  "per",
+  "average",
+  "difference",
+  "save",
+  "profit",
+  "than"
+ ],
+ "不碰": [
+  "free",
+  "half",
+  "discount",
+  "coupon",
+  "off",
+  "except",
+  "only one",
+  "twice",
+  "change",
+  "bill",
+  "refund",
+  "leave",
+  "leaves",
+  "left",
+  "extra",
+  "fee",
+  "per hour",
+  "each day",
+  "not"
+ ]
+}

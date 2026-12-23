@@ -1,0 +1,77 @@
+{
+ "說明": "一輪事件（ 的做法；視窗opus6號）：一輪＝前 X−1 個普通事件＋第 X 個特殊事件，包在一起重複，交因果模擬。加說法＝在這裡加一個字（正則片段）。",
+ "免費": [
+  "(?:is|are|comes?|was|were) free(?: of charge)?",
+  "for free",
+  "costs? nothing",
+  "on the house",
+  "at no (?:cost|charge)",
+  "without (?:charge|paying)"
+ ],
+ "半價": [
+  "half[- ]price",
+  "half off",
+  "at half (?:the )?price",
+  "50% off",
+  "half the (?:usual |normal |regular )?price"
+ ],
+ "停": [
+  "rests?",
+  "rested",
+  "takes? (?:a |the )?(?:day off|break|rest)",
+  "took (?:a |the )?(?:day off|break|rest)",
+  "is (?:a )?(?:rest day|day off|closed|off)",
+  "stays? home",
+  "does not \\w+",
+  "do not \\w+",
+  "did not \\w+",
+  "doesn't \\w+",
+  "skips?",
+  "skipped",
+  "is closed",
+  "closes"
+ ],
+ "得到": [
+  "gets?",
+  "got",
+  "receives?",
+  "received",
+  "wins?",
+  "won",
+  "is given",
+  "was given",
+  "is handed",
+  "was handed",
+  "is awarded",
+  "earns?",
+  "takes? home"
+ ],
+ "給": [
+  "gives?(?: away| out)?",
+  "gave(?: away| out)?",
+  "hands?(?: out)?",
+  "handed(?: out)?",
+  "offers?",
+  "awards?",
+  "awarded"
+ ],
+ "再來": [
+  "over and over",
+  "again and again",
+  "repeat(?:s|ed|ing|edly)?",
+  "this pattern",
+  "this cycle",
+  "keeps? (?:going|doing)",
+  "all year",
+  "in a cycle"
+ ],
+ "條件": "\\b(?:if|unless|members?|only (?:for|on|when|with)|after the|except (?!that|on)|with (?:a|the) coupon|at least|minimum|over \\$|until|starting|first \\d+)\\b",
+ "週期單位": {
+  "day": [
+   "day",
+   "night",
+   "morning",
+   "evening"
+  ]
+ }
+}

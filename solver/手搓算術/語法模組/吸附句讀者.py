@@ -354,6 +354,8 @@ def _讀修飾語單數移轉(讀者, 句號: int, 句: str) -> str | None:
     if re.search('(?i)\\b(?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?|\\d+/\\d+)\\b[^.]*?\\bof\\b', 句):
         return '吸附句讀·S2：句裡還有分數片語（a quarter of the X were sold, and 6 arrived），不是單數句'
     x = 數們[0]
+    if re.match('(?i)\\s*(?:more|fewer|less)\\b.*\\bthan\\b', 句[x[1]:]):
+        return '吸附句讀·S2：這個數是兩邊的差（7 more in the evening than on Monday），不是賣了 7'
     if re.match("(?i)\\s*(?:am|pm|a\\.m\\.|p\\.m\\.|o'clock)\\b", 句[x[1]:]):
         return '吸附句讀·S2：唯一數為時刻'
     淨 = _前修飾.sub('', 句).strip()

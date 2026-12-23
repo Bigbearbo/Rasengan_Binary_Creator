@@ -1,0 +1,129 @@
+{
+ "說明": "讀說法的字表（視窗opus2號 12-23）。一個字＝一個意思；加說法＝在對的那一格加一個字，不寫整句。",
+ "指前面那群": [
+  "whom",
+  "which"
+ ],
+ "那個": [
+  "that",
+  "those"
+ ],
+ "兩件事並列": [
+  "while",
+  "whereas",
+  "and",
+  "but"
+ ],
+ "先後": [
+  "before",
+  "prior to"
+ ],
+ "收進來": [
+  "admit",
+  "enroll",
+  "accept",
+  "welcome",
+  "recruit"
+ ],
+ "後來": [
+  "afterward",
+  "afterwards",
+  "after that",
+  "after this",
+  "thereafter",
+  "in the end"
+ ],
+ "每": [
+  "every",
+  "each"
+ ],
+ "對每": [
+  "for",
+  "to",
+  "per"
+ ],
+ "整體裡": [
+  "of",
+  "out of",
+  "among",
+  "from"
+ ],
+ "各照順序": [
+  "respectively",
+  "in that order",
+  "in order"
+ ],
+ "也一樣前": [
+  "so",
+  "as"
+ ],
+ "也一樣後": [
+  "too",
+  "as well",
+  "also",
+  "likewise",
+  "the same"
+ ],
+ "動詞就是": {
+  "put back": "return",
+  "pour in": "add",
+  "add in": "add",
+  "throw in": "add"
+ },
+ "長度單位": [
+  "kilometers",
+  "kilometer",
+  "miles",
+  "mile",
+  "meters",
+  "meter",
+  "feet",
+  "foot",
+  "yards",
+  "yard",
+  "km"
+ ],
+ "剩": [
+  "remains",
+  "is left",
+  "is left over",
+  "remained",
+  "was left"
+ ],
+ "那麼多": [
+  "that many",
+  "that much",
+  "that number",
+  "that amount"
+ ],
+ "屬性": [
+  "side",
+  "side length",
+  "weight",
+  "height",
+  "length",
+  "width",
+  "age",
+  "area",
+  "perimeter",
+  "volume",
+  "price",
+  "capacity",
+  "radius",
+  "diameter",
+  "edge",
+  "edge length",
+  "mass"
+ ],
+ "屬性動": [
+  "is",
+  "was",
+  "are",
+  "were",
+  "measures",
+  "measured",
+  "equals",
+  "weighs",
+  "stands at"
+ ]
+}

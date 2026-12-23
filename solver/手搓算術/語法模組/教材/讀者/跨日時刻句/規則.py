@@ -17,10 +17,11 @@ _RE_起 = re.compile('(?i)\\b' + _詞組正則(_詞表['起點動詞']) + '\\b')
 _RE_終 = re.compile('(?i)\\b' + _詞組正則(_詞表['終點動詞']) + '\\b')
 _RE_歷 = re.compile('(?i)\\b' + _詞組正則(_詞表['歷時動詞']) + '\\b')
 _RE_速動 = re.compile('(?i)\\b' + _詞組正則(_詞表['速率動詞']) + '\\b')
-_RE_時刻 = re.compile('(?i)\\b(?P<h>\\d{1,2}):(?P<m>\\d{2})\\s*(?P<ap>a\\.?m\\.?|p\\.?m\\.?)(?!\\w)')
+_RE_時刻 = re.compile('(?i)\\b(?P<h>\\d{1,2})(?::(?P<m>\\d{2}))?\\s*(?P<ap>a\\.?m\\.?|p\\.?m\\.?)(?!\\w)')
 _RE_星期 = re.compile('(?i)\\b(?:on\\s+)?(?P<wd>' + '|'.join(_星期.keys()) + ')\\b')
 _RE_幾天後 = re.compile('(?i)\\b(?:(?P<d>\\d+|' + '|'.join(_數詞.keys()) + ')\\s+days?\\s+later|the\\s+(?P<next>next|following)\\s+day)\\b')
 _RE_歷時量 = re.compile('(?i)\\b(?P<dur>\\d+(?:\\.\\d+)?)\\s+(?P<u>minutes?|mins?|hours?|hrs?)\\b')
+_RE_走多久 = re.compile('(?i)\\b(?:travel(?:s|ed)?|drives?|drove|flies|flew|goes|went|walks?|walked|rides?|rode) for \\d')
 _RE_均速 = re.compile('(?i)(?:speed\\s+(?:of|is)\\s+|at\\s+)(?P<spd>\\d+(?:\\.\\d+)?)\\s+(?P<u>kilometers?|km|miles?|mi|meters?|m)\\s+(?:per\\s+hour|/\\s*h(?:r|our)?)')
 _RE_午夜 = re.compile('(?i)\\bmidnight\\b')
 
@@ -35,7 +36,7 @@ def _轉24時(h: int, m: int, ap: str):
     return None
 
 def _拆子句(句: str) -> list[str]:
-    parts = re.split('(?i)(?:,|;)?\\s+\\b(?:and|while)\\b\\s+|\\s*;\\s*', 句.strip())
+    parts = re.split('(?i)(?:,|;)?\\s+\\b(?:and|while)\\b\\s+(?!\\d+(?:\\.\\d+)?\\s+(?:minutes?|mins?)\\b)|\\s*;\\s*', 句.strip())
     parts = [p.strip(' .') for p in parts if p.strip(' .')]
     if len(parts) <= 1:
         return [句.strip()]
@@ -70,10 +71,10 @@ def _解子句(子句: str, 狀態: dict) -> tuple[list[dict], str | None]:
     has_dur_v = bool(_RE_歷.search(s))
     事實們: list[dict] = []
     if m_tm and (has_start or has_end):
-        h = _轉24時(int(m_tm.group('h')), int(m_tm.group('m')), m_tm.group('ap'))
+        h = _轉24時(int(m_tm.group('h')), int(m_tm.group('m') or 0), m_tm.group('ap'))
         if h is None:
             return ([], '【規則守門】時刻數值不合法（小時須 1–12、分鐘須 0–59）')
-        m_val = int(m_tm.group('m'))
+        m_val = int(m_tm.group('m') or 0)
         wd = _星期[m_wd.group('wd').lower()] if m_wd else None
         days_later = None
         if m_dl:
@@ -96,9 +97,23 @@ def _解子句(子句: str, 狀態: dict) -> tuple[list[dict], str | None]:
         ev = '終點缺時刻' if has_end and (not has_start) else '起點缺時刻'
         事實們.append({'事件': ev, 'wd': _星期[m_wd.group('wd').lower()]})
         return (事實們, None)
-    if has_dur_v and (狀態.get('有起點') or 狀態.get('本句有起點')):
-        m_du = _RE_歷時量.search(s)
-        if m_du:
+    if (has_dur_v or _RE_走多久.search(s)) and (狀態.get('有起點') or 狀態.get('本句有起點') or 狀態.get('有終點')):
+        段們 = list(_RE_歷時量.finditer(s))
+        if len(段們) >= 2 and re.search('(?i)\\b(?:longer|shorter|earlier|later|late|less|more|than|every|each|per|before|instead|usual(?:ly)?)\\b', s):
+            return ([], '【規則守門】一句裡好幾段時間，有的是比較或週期，不是接著走的')
+        組們, i = ([], 0)
+        while i < len(段們):
+            時 = 段們[i]['u'].lower().startswith('h')
+            連 = 時 and i + 1 < len(段們) and 段們[i + 1]['u'].lower().startswith('m') and re.fullmatch('(?i),?\\s+(?:and\\s+)?', s[段們[i].end():段們[i + 1].start()])
+            組們.append({'事件': '歷時', 'dur': F(段們[i]['dur']), 'unit': 'hour' if 時 else 'minute', **({'零': F(段們[i + 1]['dur'])} if 連 else {})})
+            i += 2 if 連 else 1
+        if len(組們) >= 2:
+            return ([], '【規則守門】活動歷時須大於 0') if any((x['dur'] <= 0 for x in 組們)) else (事實們 + 組們, None)
+        if len(段們) == 2 and 段們[0]['u'].lower().startswith('h') and 段們[1]['u'].lower().startswith('m') and re.fullmatch('(?i),?\\s+(?:and\\s+)?', s[段們[0].end():段們[1].start()]):
+            事實們.append({'事件': '歷時', 'dur': F(段們[0]['dur']), 'unit': 'hour', '零': F(段們[1]['dur'])})
+            return (事實們, None)
+        if len(段們) == 1:
+            m_du = 段們[0]
             dur = F(m_du.group('dur'))
             if dur <= 0:
                 return ([], '【規則守門】活動歷時須大於 0')
@@ -142,6 +157,9 @@ def 讀(讀者, 句號: int, 句: str):
                 狀態['最近事件'] = '終點'
             全事實.append(f)
     if not 全事實:
+        return '不歸'
+    收 = sum((1 + ('零' in f) for f in 全事實 if f['事件'] == '歷時'))
+    if 收 and 收 != len(_RE_歷時量.findall(句)):
         return '不歸'
     結構 = {'事實們': 全事實, '問型': _表['問型']}
     因 = 模擬函(讀者, 句號, 句, 結構)

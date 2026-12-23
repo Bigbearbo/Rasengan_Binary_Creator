@@ -4,6 +4,7 @@ import os
 import re
 from collections import Counter
 from fractions import Fraction as F
+import 寫了沒讀進去
 import 數量正規
 import 題文正規
 from 題面改寫 import 題面正規化
@@ -129,6 +130,18 @@ def 沒人讀的句(q: str, 表們, 已登=frozenset()) -> str | None:
             return s
     return None
 
+def 拿出來沒從原處扣(q: str, 表) -> str:
+    import 每句出事實 as M
+    句們 = M._句們(q)
+    名 = {v.strip(): k for k, v in re.findall('(?m)^名 (\\S+) = ([^;\\n]+?)\\s*(?:;|$)', str(表))}
+    for i, s in enumerate(句們[:-1]):
+        m = re.match('(?:Then |Later,? |Next,? )?([A-Z][a-z]+) (?:takes? out|took out|removes?|removed|pulls? out|pulled out) \\d', s)
+        if not m or m[1] not in 名 or re.search(f'\\b{m[1]}\\b', ' '.join(句們[:i]) + ' ' + 句們[-1]) or re.search('\\bfrom (?:his|her|their)\\b', s):
+            continue
+        if re.search(f'移轉\\({re.escape(名[m[1]])}(?:@\\S+)? -> 外', str(表)):
+            return f'{m[1]} 是從別處拿出來的，表上沒從原處扣'
+    return ''
+
 def 把人數當成物的數量(q: str, 表) -> str:
     import 吸附 as _A
     import 每句出事實 as M
@@ -136,6 +149,8 @@ def 把人數當成物的數量(q: str, 表) -> str:
     物名 = dict(re.findall('(?m)^名 (物\\d+) = ([^;\\n]+?)\\s*(?:;|$)', str(表)))
     身 = ' '.join(M._句們(q)[:-1])
     for 物, n in re.findall('(?m)^t\\d+ 量\\([^,]+, (物\\d+), (\\d+(?:\\.\\d+)?)\\)', str(表)):
+        if 物名.get(物) and re.search(f'(?<![\\w.]){re.escape(n)} (?:[a-z]+ )?{re.escape(物名[物].strip().split()[-1])}', 身):
+            continue
         for m in re.finditer(f'(?<![\\w.]){re.escape(n)} ([a-z]+)\\b', 身):
             w = m.group(1).lower()
             名詞 = 物名.get(物, '').strip().lower().split()
@@ -173,7 +188,7 @@ def 拿掉漏讀的表(q: str, 表們, 簿) -> list:
     import 每句出事實
     漏源 = [源 for 源, 表, r in 表們 if r.get('判') == '答' and 有容器沒說裝幾個(表)]
     整題讀源 = {'每句出事實'} if 簿 is not None and getattr(簿, '整題讀', None) else set()
-    漏源 += [源 for 源, 表, r in 表們 if r.get('判') == '答' and isinstance(表, str) and (源 not in 整題讀源 and (_樹.移轉句沒進表(q, 表) or _樹.問處帳沒事件(q, 表)) or 把人數當成物的數量(q, 表) or 每句出事實.外人當持有(q, 表))]
+    漏源 += [源 for 源, 表, r in 表們 if r.get('判') == '答' and isinstance(表, str) and (源 not in 整題讀源 and (_樹.移轉句沒進表(q, 表) or _樹.問處帳沒事件(q, 表)) or 把人數當成物的數量(q, 表) or 每句出事實.外人當持有(q, 表) or 拿出來沒從原處扣(q, 表))]
     return [(源, 表, r) for 源, 表, r in 表們 if 源 not in 漏源]
 
 def 物名被切斷的表(答們) -> list:
@@ -197,12 +212,50 @@ def _把做完的工作讀成收到(q, 問, 表, r) -> str:
     return ''
 
 def _問剩下卻只有得到(q, 問, 表, r) -> str:
-    事行 = [L for L in 表.splitlines() if re.match('t\\d+ ', L) and (not re.match('t\\d+ 量\\(', L))]
-    剩 = _守門字表().get('剩下問') or []
+    事行 = [L for L in 表.splitlines() if re.match('t\\d+ ', L) and (not re.match('t\\d+ (?:量|率)\\(', L))]
+    剩 = (_守門字表().get('剩下問') or []) + ['remaining']
     m主 = re.search('(?m)^問 ([^.\\s@]+)\\.', 表)
     收全是主 = bool(m主) and all((re.match(f't\\d+ 移轉\\([^,]*-> {re.escape(m主.group(1))},', L) for L in 事行))
     if 剩 and 事行 and (收全是主 or all((re.match('t\\d+ 移轉\\(外 ->', L) for L in 事行))) and re.search('(?i)\\b(?:' + '|'.join(map(re.escape, 剩)) + ')\\b(?! over\\b| to\\b)', 問):
         return f"問剩下，帳上卻只有得到事件、沒有任何移出（原答 {r.get('答')}）：{問[:80]}"
+    問帳 = re.search('(?m)^問 ([^.\\s@]+)\\.([^\\s@]+)', 表)
+    if 剩 and 問帳 and re.search('(?i)\\b(?:remain(?:s|ing)?|left)\\b(?! over\\b| to\\b)', 問) and (not any((問帳[1] in L and 問帳[2] in L for L in 事行))):
+        未知 = set(re.findall('(?m)^量 (\\S+) = \\?', 表))
+        for 誰, 物, 量 in re.findall('(?m)^t0 量\\(([^,]+), ([^,]+), ([^)\\s]+)\\)', 表):
+            if 量 in 未知 and any((re.match(f't\\d+ (?:移轉|取分)\\({re.escape(誰)} -> 外, {re.escape(物)},', L) for L in 事行)):
+                return f"問剩下，問的那本帳沒動過，拿走的那筆沒接上（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def _從零個拿走一份(q, 問, 表, r) -> str:
+    零 = set(re.findall('(?m)^量 (\\S+) = 0\\s*$', 表))
+    for 誰, 物 in re.findall('(?m)^t\\d+ 取分\\(([^,]+) -> 外, ([^,]+),', 表):
+        起 = re.search(f'(?m)^t0 量\\({re.escape(誰)}, {re.escape(物)}, ([^)\\s]+)\\)', 表)
+        if 起 and 起[1] in 零 | {'0'} and (not re.search(f'(?m)^t\\d+ \\S+\\([^\\n]*-> {re.escape(誰)}, {re.escape(物)},', 表)):
+            return f"拿走的那一份是從 0 個裡拿的，沒接到前面那堆（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+_分母字 = {'half': 2, 'halves': 2, 'third': 3, 'quarter': 4, 'fourth': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10}
+_分子字 = {'a': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9}
+_幾分之幾樣 = re.compile('(?i)\\b(' + '|'.join(_分子字) + '|\\d)[ -](halves|half|(?:third|quarter|fourth|fifth|sixth|seventh|eighth|ninth|tenth)s?)\\b(?= (?:of|is|are|was|were)\\b)')
+
+def _一路上剩多少(表) -> set:
+    帳, 出 = ({}, set())
+    for 誰, 物, n in re.findall('(?m)^t0 量\\(([^,]+), ([^,]+), (-?\\d+(?:/\\d+)?)\\)', 表):
+        帳[誰, 物] = F(n)
+    for 給, 收, 物, n in re.findall('(?m)^t\\d+ 移轉\\((.+?) -> ([^,]+), ([^,]+), (\\d+(?:/\\d+)?)\\)', 表):
+        for 誰, 向 in ((給, -1), (收, 1)):
+            if (誰, 物) in 帳:
+                帳[誰, 物] += 向 * F(n)
+                出.add(帳[誰, 物])
+    return 出
+
+def _幾分之幾沒進表(q, 問, 表, r) -> str:
+    值 = 表上出現的數([表])
+    for s in 題文正規.切句(q)[:-1]:
+        for m in _幾分之幾樣.finditer(s):
+            子, 母 = (_分子字.get(m[1].lower()) or int(m[1]), _分母字[m[2].lower().removesuffix('s') if m[2].lower() != 'halves' else 'halves'])
+            f = F(子, 母)
+            if 子 < 母 and (not {f, 1 - f, 1 + f, 1 / f, 1 / (1 - f), F(母)} & 值) and (not {v * x for v in 值 | {F(60)} | _一路上剩多少(表) for x in (f, 1 - f) if v} & 值):
+                return f"「{m[0]}」沒進表（原答 {r.get('答')}）：{s[:80]}"
     return ''
 
 def _兩個專名併成一帳(q, 問, 表, r) -> str:
@@ -311,10 +364,85 @@ def _有一筆得失沒進表(q, 問, 表, r) -> str:
             前 = re.findall('[A-Za-z]+', s[:x[0]])[-2:]
             if (str(x[2]) in 缺 or str(x[2]) in 少) and 問幹 and 後 and (每句出事實._幹(後[0]) == 問幹) and re.fullmatch('\\d+', str(x[2])) and (str(x[2]) != str(r.get('答'))) and re.search('(?m)^t\\d+ ', 表) and any((w.lower() in 方向 for w in 前)) and (not set(map(str.lower, 前)) & 保管) and 這句一定要讀進表(s) and (not _乘除過才進表(x, s, 表)):
                 return f"問的物有一筆得失 {x[2]} 沒進表（原答 {r.get('答')}）：{s[:80]}"
-            if str(x[2]) in 缺 and 每句出事實._不及物向(s[x[1]:x[1] + 60].split(',')[0]):
+            if str(x[2]) in 缺 and 每句出事實._不及物向(s[x[1]:x[1] + 60].split(',')[0], 只舊=True):
                 return f"不及物得失句的數 {x[2]} 沒進表（原答 {r.get('答')}）：{s[:80]}"
     return ''
-_小檢查們 = (_問率卻答總量, _把做完的工作讀成收到, _問剩下卻只有得到, _兩個專名併成一帳, _容器沒接到裡面的東西, _問兩人沒寫合計, _問好幾樣卻只算一樣, _把分配詞當成持有者, _期末的量讀成起始, _一句題有數沒進表, _有一筆得失沒進表)
+_說狀況 = {'地方動': 'leave|leaves|left|enter|enters|entered|join|joins|joined|board|boards|boarded|exit|exits|exited|quit|quits|reach|reaches|reached', '代': 'them|it|him|her|us|me|they|one|another|more|some more', '丟了就不在': 'jobs?|positions?|lives|life|seats?|places?|spots?', '搭車的地方': 'station|stop|terminal|airport|platform|dock|pier|port|harbor|stand', '不是受詞': 'in|on|at|to|into|onto|from|of|off|out|away|up|down|over|back|by|with|without|for|around|through|across|after|before|during|and|but|then|now|again|home|here|there|together|early|late|today|yesterday|tomorrow|later|inside|outside|who|that|which|is|are|was|were|as|than'}
+
+def 說自己的事(句: str, 問: str, 題: str):
+    問m = re.match('(?i)how many ([a-z]+) (?:(?:are|were) (?:there )?(?:in|on|at) |(?:does|do|did) (?:the|a|an) [a-z]+ have)', 問.strip())
+    m = 問m and re.match(f'^(?:Then )?(\\d+) (?:of the )?{問m[1]} ((?:are |were |also |often |always )*)([a-z]+)(?: (.+?))?[.!]?$', 句.strip())
+    if not m:
+        return None
+    正在, 動, 後 = (m[2], m[3], m[4] or '')
+    表 = _說狀況
+    if re.match('(?:is|are|was|were|has|have|had)$', 動) or (正在.strip().endswith(('are', 'were')) and (not 動.endswith('ing'))):
+        return None
+    if re.match('to (?:another|a different|other)\\b', 後):
+        return None
+    來歷 = re.match('from (?:[A-Z]|other |different |the same |[a-z]+ famil)', 後) and 動 in ('come', 'comes', 'came')
+    物 = re.match(f"(?:(their|his|her|its|the|a|an|some|no|new|two|\\d+) )?((?:[A-Za-z-]+ )*?)([A-Za-z]+)(?= (?:{表['不是受詞']}|last|every|each|this)\\b|$)", 後)
+    if 來歷:
+        return int(m[1])
+    if not 物 or (re.match(f"(?:{表['不是受詞']}|every|each|last|this|next|{表['代']})\\b(?! [a-z]+s\\b)", 後) and (not 物[1])):
+        return None
+    頭 = 物[3].lower()
+    地們 = {w.lower() for w in re.findall('(?i)\\b(?:in|on|at) (?:the |a |an )?([a-z]+)', 題)} | {w.lower() for w in re.findall('(?i)\\b(?:a|an|the) ([a-z]+) (?:has|have|had)\\b', 題)}
+    if 頭 in 地們 or re.fullmatch(表['代'], 頭) or re.fullmatch(表['丟了就不在'], 頭):
+        return None
+    if re.fullmatch(表['地方動'], 動) and 物[1] not in ('their', 'his', 'her', 'its'):
+        return None
+    if 動 in ('take', 'takes', 'took', 'catch', 'catches', 'caught') and re.search('\\b(?:bus|train|taxi|plane|boat|ferry|cab)\\b', 後):
+        if re.search(f"\\b(?:{表['搭車的地方']})\\b", 問.lower()) or not re.search('\\bto (?:school|work|class)\\b', 後):
+            return None
+    return int(m[1])
+
+def 搭車走了(句: str, 問: str):
+    m = re.match('(?:Then )?(\\d+) (?:of the )?[a-z]+ (?:take|takes|took|catch|caught|board|boarded) (?:a|an|the) (?:[a-z]+ )?(?:bus|train|taxi|plane|boat|ferry|cab)\\b', 句.strip())
+    return int(m[1]) if m and re.search(f"\\b(?:in|on|at) (?:the |a )?(?:[a-z]+ )?(?:{_說狀況['搭車的地方']})\\b", 問.lower()) else None
+
+def _把自己的事當成進出(q, 問, 表, r) -> str:
+    import 每句出事實
+    句們 = 每句出事實._句們(q)
+    try:
+        答 = F(str(r.get('答')))
+    except (ValueError, ZeroDivisionError):
+        return ''
+    for i, s in enumerate(句們[:-1]):
+        n, 走 = (說自己的事(s, 句們[-1], q), 搭車走了(s, 句們[-1]))
+        if n is None and 走 is None:
+            continue
+        別 = [F(x[2]) for j, t in enumerate(句們[:-1]) if j != i for x in 每句出事實._數們(t)]
+        if 走 is not None:
+            if any((答 == b + 走 for b in 別)):
+                return f"{走} 是搭車離開，不是進來（原答 {r.get('答')}）：{s[:80]}"
+            continue
+        真別 = [F(x[2]) for j, t in enumerate(句們[:-1]) if j != i and 說自己的事(t, 句們[-1], q) is None for x in 每句出事實._數們(t)]
+        if any((答 in (a + b, a - b) for ia, a in enumerate(真別) for ib, b in enumerate(真別) if ia != ib)):
+            continue
+        if any((答 in (b + n, b - n) for b in 別)):
+            return f"{n} 是在說那幾個自己的事，不是進來或離開（原答 {r.get('答')}）：{s[:80]}"
+    return ''
+
+def _折扣同一邊卻改了價(q, 問, 表, r) -> str:
+    import 世界事實
+    邊 = 世界事實.價的兩邊(q)
+    if 邊 and 邊[1] == 邊[2] and (str(邊[0]) != str(r.get('答'))):
+        return f"題目給的 {邊[0]} 和問的都是折扣{邊[1]}的價錢，不該再算（原答 {r.get('答')}）"
+    return ''
+
+def _每第幾個沒進表(q, 問, 表, r) -> str:
+    import 數詞
+    值 = 表上出現的數([表])
+    for m in re.finditer('(?i)\\bevery (?:([a-z]+)|(\\d+)(?:st|nd|rd|th)) (?!of\\b)[a-z]+', q):
+        n = 數詞.分母值.get(m[1].lower()) if m[1] else int(m[2])
+        句 = q[q.rfind('. ', 0, m.start()) + 1:].split('. ')[0]
+        if re.search('(?i)\\b(?:pay|spend|cost)\\b', 問) and (not re.search('(?i)\\b(?:free|half|off|discount\\w*|extra|costs?|dollars?|cents?)\\b|[$%]', 句)):
+            continue
+        if n and m[1] != 'half' and (not {F(n), F(1, n)} & 值):
+            return f"每第 {n} 個一次沒進表（原答 {r.get('答')}）：{m[0]}"
+    return ''
+_小檢查們 = (_每第幾個沒進表, _把自己的事當成進出, _折扣同一邊卻改了價, _問率卻答總量, _把做完的工作讀成收到, _問剩下卻只有得到, _從零個拿走一份, _幾分之幾沒進表, _兩個專名併成一帳, _容器沒接到裡面的東西, _問兩人沒寫合計, _問好幾樣卻只算一樣, _把分配詞當成持有者, _期末的量讀成起始, _一句題有數沒進表, _有一筆得失沒進表) + 寫了沒讀進去.檢查們
 
 def 沒把題目用完就改拒(q: str, r: dict) -> dict:
     if r.get('判') != '答':

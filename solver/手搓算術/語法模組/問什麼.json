@@ -1,0 +1,98 @@
+{
+ "說明": "問什麼.py 的字表：每個字只寫它是什麼意思。加說法＝加一個字，不加整句。（視窗opus8號 12-23）",
+ "個數": [
+  "count",
+  "tally",
+  "inventory",
+  "stock"
+ ],
+ "錢帳": [
+  "balance",
+  "money"
+ ],
+ "現在": [
+  "final",
+  "current",
+  "remaining",
+  "present",
+  "now",
+  "ending",
+  "closing",
+  "latest"
+ ],
+ "起初": [
+  "original",
+  "starting",
+  "initial",
+  "beginning",
+  "opening"
+ ],
+ "合起來": [
+  "combined",
+  "joint",
+  "total",
+  "overall"
+ ],
+ "量": {
+  "長": [
+   "length",
+   "width",
+   "height",
+   "depth",
+   "side",
+   "base",
+   "perimeter",
+   "circumference",
+   "radius",
+   "diameter",
+   "distance",
+   "far",
+   "tall",
+   "wide",
+   "deep",
+   "separation",
+   "lap"
+  ],
+  "面積": [
+   "area"
+  ],
+  "體積": [
+   "volume",
+   "capacity"
+  ],
+  "速度": [
+   "speed",
+   "pace"
+  ],
+  "重量": [
+   "weight",
+   "mass",
+   "weigh",
+   "weighs",
+   "heavy"
+  ],
+  "錢": [
+   "price",
+   "revenue",
+   "cost",
+   "bill",
+   "profit",
+   "fare",
+   "expense"
+  ],
+  "得分": [
+   "score"
+  ]
+ },
+ "花時間": [
+  "take",
+  "takes",
+  "took",
+  "last",
+  "lasts",
+  "lasted",
+  "until",
+  "before",
+  "wait"
+ ]
+}

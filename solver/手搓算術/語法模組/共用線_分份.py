@@ -405,6 +405,8 @@ def 餘數(句們: list[str]):
     份物 = re.sub('^(?:of them|them|(?:the|his|her|their) )', '', 份g.get('物') or '')
     if 份物 and _單數(份物.split()[-1]) != _單數(物.split()[-1]):
         return None
+    if len(份物.split()) > 1 and len(物.split()) > 1 and (份物.split()[0] != 物.split()[0]):
+        return None
     if re.fullmatch('The [a-z]+', 份g.get('人') or '') and _單數(份['人'].split()[1]) != _單數(物) and (not any((re.search(f"\\b{份['人'].split()[1]}\\b", s, re.I) for s in 餘句))):
         return None
     全 = _全份(餘句, 物, 只問主人=True)
@@ -429,4 +431,5 @@ def 接(題: str):
     句們 = [s.strip() for s in 題文正規.切句(題)]
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return None
-    return 餘數(句們) or 分份(句們)
+    import 盡量裝滿
+    return 餘數(句們) or 分份(句們) or 盡量裝滿.剩幾個(題)

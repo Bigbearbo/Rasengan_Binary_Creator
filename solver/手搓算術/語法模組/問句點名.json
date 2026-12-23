@@ -1,0 +1,144 @@
+{
+ "說明": "問句點名（）：指揮看問句帶哪一類的線索字，就點那一類的問句讀者。這裡只放說法，程式在 問句點名.py。",
+ "式的記號": "〔主〕＝誰（可以是一串人）、〔動〕＝動詞、〔比〕＝比較詞。合計詞、比較詞先認出來拿掉才比對。",
+ "合計詞": [
+  "all together",
+  "put together",
+  "altogether",
+  "in total",
+  "in all(?= ?$|,)",
+  "combined",
+  "together"
+ ],
+ "合計殼": [
+  [
+   "^(?:what (?:is|was)|what's|find|calculate) the (?:combined |total )+(?:number|amount) of ",
+   "what is the number of "
+  ],
+  [
+   "^how many total ",
+   "how many "
+  ],
+  [
+   "^(how many [a-z ]+?) total (?=do |does |did |are |were )",
+   "\\1 "
+  ]
+ ],
+ "幾個地方": "(?i) (?:are|were) (?:there )?(?:in|on|at) the (?P<n>\\d+|two|three|four|five|six) (?P<群>[a-z]+)$",
+ "比較詞": {
+  "more": 1,
+  "fewer": -1,
+  "less": -1
+ },
+ "不歸我": [
+  "each",
+  "every",
+  "per",
+  "old",
+  "older",
+  "younger",
+  "age",
+  "ages",
+  "years",
+  "times",
+  "average",
+  "percent",
+  "%",
+  "fraction",
+  "if",
+  "need",
+  "needs",
+  "needed",
+  "cost",
+  "costs",
+  "spend",
+  "pay",
+  "earn",
+  "tall",
+  "taller",
+  "long",
+  "longer",
+  "far",
+  "farther",
+  "fast",
+  "faster"
+ ],
+ "誰": "(?:[A-Z][A-Za-z]+(?: [A-Z][a-z]+)?|[Tt]hey|[Hh]e|[Ss]he|[Ii]t|(?:the|his|her|their|a|an|all|both|these|those) (?:(?:of|the|his|her|\\d+) )*[a-z]+(?: [a-z]+)??|(?:all |the )+\\d+)",
+ "動": "(?!and\\b|or\\b|of\\b|than\\b|in\\b|on\\b|at\\b|with\\b|there\\b)[a-z]+",
+ "殼": [
+  "^how (?:many (?P<物>(?:(?! (?:are|were|is|was) ).)+?)|much (?P<錢>money)) (?:(?:do|does|did|will) )?(?P<主>〔主〕) (?:all )?(?P<動>〔動〕)(?P<尾>(?: .+)?)$",
+  "^what (?:is|was) the (?:number|amount) of (?P<物>.+?) (?:that )?(?P<主>〔主〕) (?:now |all |both )?(?P<動>〔動〕)(?P<尾>(?: .+)?)$",
+  "^how many (?P<物>.+?) (?:are|were) (?:held|owned|kept) by (?P<主>〔主〕)$",
+  "^how many (?P<物>.+?) (?:are|were|is) (?:there )?(?:in|on|at|inside) (?P<主>〔主〕)(?P<尾>(?: now| left)?)$",
+  "^(?i:how many|what is the number of) (?P<物>(?!.*\\b(?:do|does|did|will|they|he|she)\\b)[a-z][a-z, ]*?) (?:that )?(?:are|were|was|have been|had been) (?P<動>(?!there|left|now)〔動〕)$",
+  "^(?i:how many|what is the number of) (?P<物>(?!.*\\b(?:do|does|did|will|they|he|she)\\b)[a-z][a-z, ]*?)(?: (?:are|were)(?: there)?)?(?P<尾>(?: now| left)?)$"
+ ],
+ "差殼": [
+  "^how (?:many|much) (?P<比>〔比〕) (?P<物>.+?) (?:do|does|did|will) (?P<主>〔主〕) (?P<動>〔動〕)(?P<尾>(?: .+?)?)(?: more| fewer)? (?:than|compared to) (?P<二>.+)$",
+  "^how (?:many|much) (?P<比>〔比〕) (?P<物>.+?) than (?P<二>.+?) (?:do|does|did|will) (?P<主>〔主〕) (?P<動>〔動〕)(?P<尾>(?: now| left)?)$",
+  "^how (?:many|much) (?P<比>〔比〕) (?P<物>.+?) than (?P<二>.+?) (?:are|were) there(?: (?:in|on|at) (?P<主>〔主〕))?(?P<尾>(?: now| left)?)$",
+  "^how (?:many|much) (?P<比>〔比〕) (?P<物>.+?) did (?P<主>〔主〕) (?P<動>〔動〕)$"
+ ],
+ "than後": [
+  "^(?P<主>〔主〕)(?: (?:has|have|had|does|do|did|will)(?: have)?)?(?P<尾>(?: (?:now|left|remaining|left over|right now|originally|at first|initially|at the start|in the beginning))?)$",
+  "^(?P<主>〔主〕) (?:did )?(?P<動>〔動〕)(?P<尾>(?: (?:away|out|off))?(?: to .+)?)$"
+ ],
+ "也算": {
+  "spend": [
+   "buy",
+   "buys",
+   "bought",
+   "purchased"
+  ],
+  "spent": [
+   "buy",
+   "buys",
+   "bought",
+   "purchased"
+  ]
+ },
+ "持有動詞": [
+  "have",
+  "own",
+  "hold",
+  "contain",
+  "keep",
+  "possess",
+  "had",
+  "owned",
+  "has",
+  "owns"
+ ],
+ "全體": [
+  "they",
+  "everyone"
+ ],
+ "幾個": {
+  "two": 2,
+  "both": 2,
+  "three": 3,
+  "four": 4,
+  "five": 5,
+  "six": 6
+ },
+ "群主": "^(?P<n1>both )?(?:all )?(?:of )?(?:the |these |those )?(?P<n>\\d+ |two |three |four |five |six )?(?:of them|(?P<群>[a-z]+))$",
+ "現在": [
+  "now",
+  "there",
+  "left",
+  "remaining",
+  "left over",
+  "right now",
+  "at the end"
+ ],
+ "起初": [
+  "originally",
+  "at first",
+  "initially",
+  "at the start",
+  "in the beginning",
+  "to begin with",
+  "to start with",
+  "before"
+ ]
+}

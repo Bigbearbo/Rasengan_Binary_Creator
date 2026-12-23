@@ -1,0 +1,113 @@
+{
+ "說明": "視窗opus5號 12-23：大類小類。WordNet 沒收或收得窄的「是一種」，補在這裡；加一個字就會。鍵＝大類，值＝小類（寫「animal 的一種」用 *animal）。",
+ "是一種": {
+  "restaurant": [
+   "pizzeria",
+   "diner",
+   "cafe",
+   "cafeteria",
+   "bistro",
+   "steakhouse",
+   "grill"
+  ],
+  "coin": [
+   "quarter",
+   "penny",
+   "nickel",
+   "dime"
+  ],
+  "pet": [
+   "*animal",
+   "puppy",
+   "kitten",
+   "bunny"
+  ],
+  "vegetable": [
+   "tomato",
+   "pepper",
+   "cucumber",
+   "potato",
+   "corn",
+   "pumpkin"
+  ],
+  "toy": [
+   "doll",
+   "puzzle",
+   "robot",
+   "yo-yo",
+   "teddy",
+   "top"
+  ],
+  "drink": [
+   "soda",
+   "juice",
+   "water",
+   "milk",
+   "tea",
+   "coffee"
+  ],
+  "snack": [
+   "cookie",
+   "chip",
+   "cracker",
+   "pretzel",
+   "candy"
+  ],
+  "treat": [
+   "cookie",
+   "cupcake",
+   "candy",
+   "brownie"
+  ],
+  "dessert": [
+   "cookie",
+   "cupcake",
+   "brownie",
+   "cake",
+   "pie"
+  ],
+  "student": [
+   "boy",
+   "girl"
+  ],
+  "supply": [
+   "pencil",
+   "pen",
+   "eraser",
+   "notebook"
+  ],
+  "shoe": [
+   "boot",
+   "loafer",
+   "sneaker",
+   "sandal",
+   "slipper",
+   "heel"
+  ],
+  "hat": [
+   "cap",
+   "beanie",
+   "beret",
+   "visor",
+   "helmet",
+   "bonnet"
+  ],
+  "book": [
+   "comic",
+   "atlas",
+   "novel",
+   "storybook",
+   "textbook",
+   "cookbook"
+  ],
+  "tool": [
+   "hammer",
+   "wrench",
+   "saw",
+   "drill",
+   "mallet",
+   "plier",
+   "screwdriver"
+  ]
+ }
+}

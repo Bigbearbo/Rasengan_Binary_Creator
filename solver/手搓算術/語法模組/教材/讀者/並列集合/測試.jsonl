@@ -24,3 +24,6 @@
 {"型": "正例", "題": "The sum of two numbers is 0. One number is 4.5. What is the other number?", "標": "-9/2"}
 {"型": "正例", "題": "The sum of three numbers is 20. One number is 4 and another is 6. What is the third number?", "標": 10}
 {"型": "缺欄必拒", "題": "The sum of three numbers is 20. One number is 4. What is the other number?", "標": "拒"}
+{"型": "缺欄必拒", "題": "Ben has 10 cards and Ann has 5 cards. Both of them buy 2 more cards together. How many cards does Ann have now?", "標": "拒"}
+{"型": "缺欄必拒", "題": "Ben has 10 cards and Ann has 5 cards. They buy 2 more cards together. How many cards does Ben have now?", "標": "拒"}
+{"型": "缺欄必拒", "題": "Sara has 20 stickers and Ken has 15 stickers. They both give 5 stickers to Lucy. How many stickers does Lucy have now?", "標": "拒"}

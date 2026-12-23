@@ -630,6 +630,10 @@ def 樹回退止血(原: str, r: dict) -> str:
     總詞 = 表.get('總和詞') or ['in total']
     if re.search('(?i)\\b(?:' + '|'.join((re.escape(w) for w in 總詞)) + ')\\b', 原) and re.search('(?i)\\b(?:more|fewer|less|twice as many|\\d+ times as many)\\b', 原) and (len(re.findall('\\b[A-Z][a-z]+\\b', 原.split('.')[0])) >= 3):
         return '多人總和比較關係未解不交樹猜'
+    if '問合計的成員題身沒有帳' in 因:
+        return '問合計但有人沒有帳不交樹猜'
+    if '漏讀' in 因 and re.search('(?i)\\b(?:' + '|'.join(map(re.escape, 表.get('平均問詞') or ['average'])) + ')\\b', 原) and any((w in 因.lower() for w in 表.get('已是總數詞') or [])):
+        return '句子說的已是總數，不交樹重算平均'
     容動 = 表.get('容器動詞') or []
     if '工具交的事實互相衝突' in 因 and 容動 and re.search('(?i)\\beach\\s+[a-z]+\\s+(?:' + '|'.join((re.escape(w) for w in 容動)) + ')\\s+\\d+', 原):
         return '容器單量衝突不交樹猜'

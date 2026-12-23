@@ -292,33 +292,6 @@ def _位(項):
             del d[k]
     return d
 
-def _真相消(位):
-    分 = {}
-    for (g, _u), e in 位.items():
-        分.setdefault(g, []).append(e)
-    for g, es in 分.items():
-        if len(es) == 1:
-            continue
-        if sorted(es) != [-1, 1]:
-            return False
-    return True
-
-def _收維(位):
-    d = {}
-    for (g, _u), e in 位.items():
-        d[g] = d.get(g, 0) + e
-        if d[g] == 0:
-            del d[g]
-    return d
-
-def _乘維(a, b, e=1):
-    d = dict(a)
-    for k, v in b.items():
-        d[k] = d.get(k, 0) + e * v
-        if d[k] == 0:
-            del d[k]
-    return d
-
 def _項綱(項):
     分子, 子名 = 量綱(項.get('單位'))
     分母, 母名 = 量綱(項.get('每')) if 項.get('每') else (None, None)
@@ -406,15 +379,60 @@ def _去中心語(等式, 項):
     if not 去:
         return 項
     return dict(項, 詞=[w for i, w in enumerate(詞) if i not in 去])
+_前後字 = re.compile('\\b(before|after) (?:(?:a|an|the|this|that|its|any) )?(?:\\$?\\d[\\d.,]*(?: ?%| percent| dollars?|-dollar)? )?(?:(?:store|sale|price|sales) )?(discount|markdown|reduction|tax|taxes|tip)\\b', re.I)
+
+def _前後位(句: str) -> dict:
+    位 = {}
+    for m in _前後字.finditer(句 or ''):
+        事 = {'markdown': 'discount', 'reduction': 'discount', 'taxes': 'tax'}.get(m[2].lower(), m[2].lower())
+        位.setdefault(事, set()).add('前' if m[1].lower() == 'before' else '後')
+    return {k: next(iter(v)) for k, v in 位.items() if len(v) == 1}
+_問價句 = re.compile('(?:what (?P<時1>is|was|will be) (?:the|its) (?:(?P<修>final|sale|new|discounted|reduced|original|regular|usual|normal|full) )?(?:price|cost)(?: of the (?P<物1>[a-z]+))?|how much (?P<時2>does|did|will) (?:it|the (?P<物2>[a-z]+)) (?P<原>originally )?cost)(?P<尾>(?: now| originally| (?:before|after) [a-z0-9% ]+)?)\\?', re.I)
+
+def _問價位(問: str):
+    m = _問價句.fullmatch(問.strip())
+    if not m:
+        return None
+    尾, 修 = (m['尾'].strip().lower(), (m['修'] or '').lower())
+    if 尾.startswith(('before', 'after')):
+        位 = _前後位(問).get('discount')
+        return 位 if not 修 or 位 == ('前' if 修 in ('original', 'regular', 'usual', 'normal', 'full') else '後') else None
+    if 修 in ('original', 'regular', 'usual', 'normal', 'full') or m['原'] or 尾 == 'originally':
+        return '前'
+    return '後' if 修 or 尾 == 'now' or (m['時1'] or m['時2']).lower() in ('is', 'does', 'will', 'will be') else None
+
+def _價的位(句: str, 值):
+    數 = [m for m in re.finditer('(?<![\\d.,])\\d[\\d,]*(?:\\.\\d+)?(?! ?%| percent)(?![\\d.,]*\\d| ?%| percent)', 句)]
+    if len(數) != 1 or Fraction(數[0][0].replace(',', '')) != Fraction(str(值)):
+        return {}
+    for m in _前後字.finditer(句):
+        if m.end() <= 數[0].start() and re.search('\\b(?:on|that|which|of)\\b', 句[m.end():數[0].start()].split(',')[0]):
+            return {}
+    return _前後位(句)
+
+def 價的兩邊(題: str):
+    句們 = 題文正規.切句(題 or '')
+    if len(句們) != 2 or len(re.findall('\\d ?(?:%|percent)', 題)) != 1:
+        return None
+    數 = [x.replace(',', '') for x in re.findall('(?<![\\d.,])\\d[\\d,]*(?:\\.\\d+)?(?![\\d.,]*\\d| ?%| percent)', ' '.join(句們))]
+    問位 = _問價位(句們[-1])
+    m = 問位 and _問價句.fullmatch(句們[-1].strip())
+    物 = m and (m['物1'] or m['物2'])
+    if not 問位 or len(數) != 1 or (物 and (not re.search(f'\\b{物}\\b', ' '.join(句們[:-1]), re.I))):
+        return None
+    給 = {w for s in 句們[:-1] if (w := _價的位(s, 數[0]).get('discount'))}
+    return (Fraction(數[0]), next(iter(給)), 問位) if len(給) == 1 else None
 
 def _必中(槽, 項):
     if 槽.get('向') and 項.get('向') and (項.get('主類') == '人') and (槽['向'] != 項['向']):
+        return False
+    if any((項['位'].get(事, 槽.get('位')) != 槽.get('位') for 事 in 槽.get('位詞') or [] if 項.get('位'))):
         return False
     必 = 槽.get('必詞')
     字 = ' ' + ' '.join(項.get('詞') or []).lower() + ' '
     if any((f' {w} ' in 字 for w in 槽.get('禁詞') or [])):
         return False
-    if not 必:
+    if not 必 or any(((項.get('位') or {}).get(事) == 槽.get('位') for 事 in 槽.get('位詞') or [])):
         return True
     return any((f' {w} ' in 字 for w in 必))
 
@@ -3195,7 +3213,7 @@ def _率和問(讀者, s, 問, 未, 單=False):
                 if c.get('格') == d['名']:
                     c['角色'] = f'【未用：{標}】問花費時{標}的錢只做檢查'
     return None
-_要超過 = re.compile('\\b(?:to|in order to) (?:beat|exceed|surpass|top|outdo|outscore|break) ', re.I)
+_要超過 = re.compile('\\b(?:to|and) [a-z]+ (?:up )?(?:with )?an? (?:higher|bigger|larger|greater) (?:[a-z]+ )?than |\\b(?:to|in order to) (?:beat|exceed|surpass|top|outdo|outscore|break|pass|overtake|get ahead of|finish ahead of|set an? (?:new )?record) ?|\\b(?:to|and|will|must|so (?:that )?(?:he|she|they|it)) (?:[a-z]+) (?:strictly )?more (?:[a-z]+ )?than (?=[A-Z]|the |his |her |last |anyone)', re.I)
 
 def _整除問(讀者, s, 問):
     import 每句出事實 as M
@@ -3655,14 +3673,15 @@ def _百分鏈(讀者, 問句, 問, 量們, 借):
         if not 向 and _有詞(表.get('接續', []), ' '.join(前[-2:])) and 前向:
             向, 續 = (前向, True)
         介 = 前[-1] if 前 else ''
-        成 = 介 in 表.get('成', [])
+        成 = 介 in 表.get('成', []) and (not 後向)
         if not 成 and (not 向):
             return f'世界事實·錢：第 {j + 1} 個百分比是漲還是降讀不出'
         參 = 鏈
         if 'of' in 後全[:2]:
             指 = ' '.join(後全[後全.index('of') + 1:][:3])
             原指, 尾指 = (_有詞(表.get('指原', []), 指), _有詞(表.get('指尾', []), 指))
-            if bool(原指) == bool(尾指):
+            同價 = 鏈 == 原 and re.search('\\b(?:price|cost|value)\\b', 指)
+            if bool(原指) == bool(尾指) and (not 同價):
                 return f'世界事實·錢：N% of {指} 指的是哪個價讀不出'
             參 = 原 if 原指 else 鏈
         新 = 簿.新量名('錢')
@@ -3807,10 +3826,27 @@ def _類問(讀者, 問句, 類, 等們, 借=(), 問=None):
     問 = dict(問, 詞=_去介片(問.get('詞') or []))
     項們 = [d['項'] for d in 量們] + list(借)
     鍵們 = [d['鍵'] for d in 量們] + [x['鍵'] for x in 借]
+    同邊 = None
+    if 類 == '錢':
+        原句們 = 題文正規.切句(讀者.原文 or '')
+        錢項 = [x for x in 項們 if 量綱(x.get('單位'))[0] == '美元貨幣']
+        for x in 錢項:
+            位們 = [w for w in (_價的位(s, x['值']) for s in 原句們[:-1]) if w]
+            x['位'] = 位們[0] if len(位們) == 1 else {}
+        問位 = _前後位(原句們[-1]) if 原句們 else {}
+        if len(原句們) > 1 and (p := _問價位(原句們[-1])):
+            問位.setdefault('discount', p)
+        問 = dict(問, 位=問位)
+        邊 = 價的兩邊(讀者.原文)
+        if 邊 and 邊[1] == 邊[2] and (len(錢項) == 1) and (錢項[0] in 項們[:len(量們)]):
+            同邊 = 量們[項們.index(錢項[0])]['名']
     簿 = 讀者.簿
     物 = 簿.物號(類)
     簿.物註[物] = '可分'
-    組們 = _配組(讀者, 類, 等們, 量們, 項們, 鍵們, 問, 物)
+    if 同邊:
+        組們 = [{'事實': [('比較', 'W錢c0問', 讀者.t, 同邊, '答', 物, '倍', '換')], '量名': {}, '問': '答', '用數': list(鍵們), '答範圍': '>0', '來源': '世界事實·錢:折扣同一邊，題目給的就是所求'}]
+    else:
+        組們 = _配組(讀者, 類, 等們, 量們, 項們, 鍵們, 問, 物)
     if isinstance(組們, str):
         return 組們
     併用 = False

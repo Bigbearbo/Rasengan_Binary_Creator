@@ -1,0 +1,100 @@
+{
+ "說明": "路程關係.py 的字表（視窗opus8號 12-23）。每個字只寫它是什麼意思；加說法＝加一個字。走的動詞跟 行程.json 共用。",
+ "反方向": [
+  "opposite directions",
+  "opposite ways",
+  "away from each other"
+ ],
+ "同方向": [
+  "same direction",
+  "same way",
+  "same road",
+  "same straight road",
+  "same path",
+  "same trail"
+ ],
+ "方位": [
+  "east",
+  "west",
+  "north",
+  "south"
+ ],
+ "同起點": [
+  "same place",
+  "same point",
+  "same spot",
+  "same starting point",
+  "same town",
+  "same station",
+  "same park",
+  "start together",
+  "leave together",
+  "starts together",
+  "set off together",
+  "together"
+ ],
+ "問相隔": [
+  "far apart",
+  "separation",
+  "distance between",
+  "apart"
+ ],
+ "問多走": [
+  "how much farther",
+  "how much further",
+  "how many more"
+ ],
+ "回來": [
+  "return",
+  "returns",
+  "returned",
+  "returning",
+  "back",
+  "round-trip"
+ ],
+ "一樣的路": [
+  "the same distance",
+  "the same way",
+  "the same route",
+  "the same road",
+  "the same path",
+  "the same trail",
+  "along the same route",
+  "along the same road",
+  "along the same path",
+  "by the same route",
+  "on the same road"
+ ],
+ "整趟": [
+  "whole",
+  "entire",
+  "round trip",
+  "round-trip",
+  "both ways",
+  "overall",
+  "total",
+  "altogether",
+  "in all"
+ ],
+ "含在內": [
+  "including",
+  "includes",
+  "included",
+  "include"
+ ],
+ "停": [
+  "stop",
+  "break",
+  "rest",
+  "pause",
+  "delay"
+ ],
+ "在動": [
+  "moving",
+  "in motion",
+  "traveling",
+  "riding",
+  "driving",
+  "walking"
+ ]
+}

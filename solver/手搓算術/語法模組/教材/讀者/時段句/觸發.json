@@ -1,0 +1,173 @@
+{
+ "名": "時段句",
+ "種": "讀者",
+ "序": 34,
+ "先於敘": true,
+ "說明": "視窗opus8號 12-23（Claude 12-23 09:26 派）：教「這段時間在做、那段時間在休息」。每句只記誰、做什麼、多久；產量交現成的率讀者，這裡只把在做的時段接到率空著的那一格。",
+ "讀句函式": "規則:讀",
+ "讀問優先函式": "規則:讀問",
+ "事實格式": "子表 時段（人＋活動 → 段／停／整），只放量號；問句時寫 加總(做了多久, 各段)",
+ "題文": [
+  "(?i)\\b(?:for|another|more|break|shift|period)\\b[^.?!]*\\b(?:seconds?|minutes?|hours?|hrs?|mins?)\\b",
+  "(?i)\\b(?:seconds?|minutes?|hours?)\\b"
+ ],
+ "單位": {
+  "second": "second",
+  "seconds": "second",
+  "sec": "second",
+  "minute": "minute",
+  "minutes": "minute",
+  "min": "minute",
+  "mins": "minute",
+  "hour": "hour",
+  "hours": "hour",
+  "hr": "hour",
+  "hrs": "hour"
+ },
+ "片語": {
+  "half an hour": [
+   "1/2",
+   "hour"
+  ],
+  "a half hour": [
+   "1/2",
+   "hour"
+  ],
+  "half hour": [
+   "1/2",
+   "hour"
+  ],
+  "an hour and a half": [
+   "3/2",
+   "hour"
+  ],
+  "a quarter of an hour": [
+   "1/4",
+   "hour"
+  ],
+  "three quarters of an hour": [
+   "3/4",
+   "hour"
+  ],
+  "3 quarters of an hour": [
+   "3/4",
+   "hour"
+  ],
+  "half a minute": [
+   "1/2",
+   "minute"
+  ],
+  "an hour": [
+   "1",
+   "hour"
+  ],
+  "a minute": [
+   "1",
+   "minute"
+  ]
+ },
+ "停": [
+  "rest",
+  "stop",
+  "pause",
+  "break",
+  "halt",
+  "sleep",
+  "nap",
+  "idle",
+  "wait",
+  "relax",
+  "quit"
+ ],
+ "停語": [
+  "is off",
+  "was off",
+  "are off",
+  "were off",
+  "is idle",
+  "was idle",
+  "is closed",
+  "was closed",
+  "is down",
+  "was down",
+  "is stopped",
+  "was stopped",
+  "shuts down",
+  "shut down",
+  "breaks down",
+  "broke down",
+  "takes a break",
+  "took a break",
+  "takes a rest",
+  "took a rest",
+  "takes a nap",
+  "took a nap",
+  "has a break",
+  "had a break",
+  "is turned off",
+  "was turned off",
+  "is switched off",
+  "was switched off",
+  "is shut down",
+  "was shut down",
+  "is broken",
+  "was broken",
+  "is jammed",
+  "is paused",
+  "was paused"
+ ],
+ "通用做": [
+  "work",
+  "run",
+  "operate",
+  "continue",
+  "go",
+  "be"
+ ],
+ "不是活動": [
+  "last",
+  "take",
+  "spend",
+  "need",
+  "want",
+  "plan",
+  "have",
+  "get",
+  "leave",
+  "arrive",
+  "start",
+  "end",
+  "begin",
+  "finish",
+  "heat",
+  "close",
+  "open",
+  "cost",
+  "earn",
+  "pay",
+  "charge",
+  "rent",
+  "park",
+  "save"
+ ],
+ "整": [
+  "shift",
+  "period",
+  "workday",
+  "session"
+ ],
+ "裡面": "(?i)\\b(?:within|during) (?:the|its|his|her|their|those|that|this) (?:[a-z0-9]+ )?(?:operating|working|shifts?|periods?|days?|time)\\b",
+ "每": "(?i)\\b(?:each|every|per|a day|a week|daily|weekly)\\b",
+ "開著": [
+  "on",
+  "running",
+  "working",
+  "operating",
+  "open",
+  "in use",
+  "in operation",
+  "active",
+  "turned on",
+  "switched on"
+ ]
+}

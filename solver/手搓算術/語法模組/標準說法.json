@@ -459,6 +459,21 @@
    "換": "{1} increases by {2}."
   },
   {
+   "狀態": "說法=剩下的那些",
+   "例": "half of the crayons that remain",
+   "中": true,
+   "式": "\\bof the ([a-z]+s) (?:that|which) (?:remain|remained|are left|were left)\\b",
+   "換": "of the remaining {1}"
+  },
+  {
+   "狀態": "說法=剩下的",
+   "例": "half of what remains（同題有 half of that 的，原本就會，不換）",
+   "中": true,
+   "題式": "^(?!.*\\bof that\\b)",
+   "式": "\\bof (?:what (?:remains|remained|is left|was left)|what's left)\\b",
+   "換": "of the rest"
+  },
+  {
    "狀態": "說法=打折",
    "例": "marked down by 20%",
    "中": true,

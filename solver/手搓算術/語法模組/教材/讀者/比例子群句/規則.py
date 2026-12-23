@@ -12,13 +12,25 @@ def _幹們(片: str) -> tuple:
     return tuple((M._幹(w) for w in 片.lower().split()))
 
 def _比(句: str):
-    m = re.match(_表['句型']['比'], 句.strip())
+    s = 句.strip()
+    if (後 := re.match(_表['句型']['比在後'], s)):
+        們 = re.split(',? and |, ', 後['們'])
+        尾 = 們[-1].split()
+        if len(尾) == 2 and all((' ' not in x and (not x.endswith('s')) for x in 們[:-1])):
+            們 = [f'{x} {尾[1]}' for x in 們[:-1]] + [們[-1]]
+        s = f"The ratio of {' to '.join(們)} in the {後['處']} is {後['r']}."
+    m = re.match(_表['句型']['比'], s)
     if not m:
         return None
     們 = [re.sub('^the ', '', x) for x in re.split(' to ', m['們'].lower())]
     份 = [int(x) for x in re.findall('\\d+', m['r'])]
     if len(們) != len(份) or 0 in 份 or len({_幹們(x) for x in 們}) != len(們):
         return None
+    if 後:
+        import 大類小類
+        尾們 = [x.split()[-1] for x in 們]
+        if any((大類小類._是一種(甲, 乙) for 甲 in 尾們 for 乙 in 尾們 if 甲 != 乙)):
+            return None
     return ([(x, _幹們(x)) for x in 們], 份, (m['處'] or '').lower())
 
 class _群:
@@ -40,6 +52,12 @@ def _取群(讀者):
         return 群
     句們 = getattr(讀者, '句們', None) or []
     比們 = [(i, r) for i, s in enumerate(句們) if (r := _比(s))]
+    if 比們 and re.match(_表['句型']['比在後'], 句們[比們[0][0]].strip()):
+        鍵 = {k[-1] for k in (_幹們(x) for x, _ in 比們[0][1][0])}
+        import 每句出事實 as M
+        for i, s in enumerate(句們[:-1]):
+            if i != 比們[0][0] and any((M._幹(w) not in 鍵 for w in re.findall('(?<![\\w.])\\d+ ([a-z]+)', s) if w not in ('of', 'more', 'red'))) and (not re.search(f"\\b(?:{'|'.join(map(re.escape, 鍵))})", s)):
+                return None
     if len(比們) != 1:
         return None
     i, (組們, 份們, 處) = 比們[0]
@@ -114,12 +132,16 @@ def 讀(讀者, 句號: int, 句: str):
         _寫(讀者, 句號, '加總', 群.總, [群.起[k] for k in 群.鍵們])
         群.讀過.add(句號)
         return None
+    全 = '(?:the )?' + '(?:,? and |, )'.join((re.escape(' '.join(x.split())) for x, _ in 群.組們))
+    s = re.sub(f'(?i)(?<=\\d ){全}(?= (?:altogether|in total|in all)\\b)', 'items', s)
     m = re.match(_表['句型']['數量'], s)
     if m and len(數) == 1:
         k = _幹們(m['o'])
         處 = 群.處 or (m['處'] or m['主'] or '').lower()
         if k in 群.鍵們:
             格 = 群.起[k]
+        elif k == _幹們('items') and s != 句.strip():
+            格, 群.總字 = (群.總, k[0])
         elif len(k) == 1 and _合稱(群, m['o'].lower(), 處 or 'class'):
             格, 群.總字, 群.處 = (群.總, k[0], 處)
         else:

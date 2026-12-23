@@ -258,5 +258,5 @@
 {"題": "After three dry weeks, the water level in the town reservoir dropped by 1.8 meters. Before the dry spell, the water level stood at 14.5 meters. How high is the water level now in meters?", "標": "127/10", "型": "換說法"}
 {"題": "Matthew had 31 points in a trivia game. He won 25 points during the science round. He lost 14 points on the final question. How many points does Matthew have at the end of the game?", "標": "42", "型": "正例"}
 {"題": "The Hawks had 12 points in the match. They gained 9 points in the third round. How many points did the Hawks have at the end of the match?", "標": "21", "型": "正例"}
-{"題": "A shirt costs $40. The price drops by 1/5. How much does the shirt cost now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A shirt costs $40. The price drops by 1/5. How much does the shirt cost now?", "標": 32, "型": "不觸發"}
 {"題": "The price of a shirt was 40 dollars. It dropped by 1/2 dollar. What is the price now?", "標": "79/2", "型": "換說法"}

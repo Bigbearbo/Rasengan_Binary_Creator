@@ -1,0 +1,32 @@
+{
+ "說明": "加入哪裡.py 用（視窗Claude 12-23）。這些動詞說的是「裡面的人又歸到哪一組」，人沒有離開原來的地方；寫原形，詞形自動展開，片語的動詞在前。",
+ "歸組": [
+  "join",
+  "sign up for",
+  "sign up to",
+  "enroll in",
+  "register for",
+  "take part in",
+  "participate in",
+  "volunteer for",
+  "belong to",
+  "try out for",
+  "choose",
+  "pick",
+  "compete in",
+  "enter",
+  "attend",
+  "play in",
+  "sing in"
+ ],
+ "一組都沒": [
+  "neither",
+  "no club",
+  "not in any",
+  "none of",
+  "any club",
+  "no team",
+  "either club",
+  "any of the"
+ ]
+}

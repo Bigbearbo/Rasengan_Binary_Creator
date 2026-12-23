@@ -171,6 +171,32 @@ def _平均問(讀者, q: str):
     教材.註(簿, ID + 'a', _名)
     return ('量', 均)
 
+def _寫並列合動(讀者, 句號: int, 句: str, m):
+    import 教材
+    import 每句出事實 as M
+    數們 = M._數們(句)
+    向 = _判動詞向(m.group('verb'))
+    if len(數們) != 1 or 向 not in ('得', '失'):
+        return '不歸：不是一起得／一起失一個數'
+    人名們 = sorted(讀者.具名人們()) if m.group('names').lower() == 'they' else _拆人名(m.group('names'))
+    if len(人名們) < 2 or (m.group('names').lower() == 'they' and len(人名們) != 2):
+        return '不歸：一起做的人點不出來'
+    簿, 物幹, 部 = (讀者.簿, M._幹(m.group('item')), [])
+    for p in 人名們:
+        x = 簿.新量名('x')
+        簿.量名[x] = None
+        讀者.移轉(句號, (None, None, x, '一起，各人多少沒說'), *(('外', p) if 向 == '得' else (p, '外')), 物幹, '收到' if 向 == '得' else '給出')
+        教材.註(簿, 簿.事實[-1][1], _名)
+        部.append(x)
+    g = 簿.新量名('g')
+    簿.量名[g] = 數們[0][2]
+    ID = f'S{句號}.{len(簿.事實) + 1}'
+    簿.事實.append(('加總', ID, 0, g, 部))
+    讀者.登記(句號, 數們[0], g, '＋'.join(人名們), 物幹, '一起的合計', ID)
+    簿.讀懂沒給量 = '一起做的事，各人多少沒說'
+    教材.註(簿, ID, _名)
+    return None
+
 def _讀並列各自(讀者, 句號: int, 句: str, m):
     import 教材
     import 每句出事實 as M
@@ -222,6 +248,12 @@ def 讀句(讀者, 句號: int, 句: str):
             if mp:
                 人名們 = [p.strip() for p in mp.group('names').split(',') if p.strip()] + [m_rem.group('last')]
                 return _寫並列合計(讀者, 句號, s, 人名們, m_rem.group('item'))
+    m合 = re.match(正則['並列合動'], s)
+    if m合:
+        return _寫並列合動(讀者, 句號, s, m合)
+    m兩 = re.match(正則['並列both給'], s)
+    if m兩 and re.search(f"\\b{m兩.group('to')}\\b", (getattr(讀者, '句們', None) or [''])[-1]):
+        return '【規則守門】both … give N to 某人：各給 N 還是一共 N 兩種讀法都通，問收方就不猜'
     m2 = re.match(正則['並列各自'], s)
     if m2:
         return _讀並列各自(讀者, 句號, s, m2)
@@ -559,6 +591,10 @@ def 各自代稱(q: str) -> str:
             if m:
                 新 = f"{全名} each {m['v']}{m['r']}."
         if 新 is None:
+            continue
+        if (兩讀 := re.search('\\bto ([A-Z][a-z]+)\\s*\\.?$', 新)) and re.search(f'\\b{兩讀[1]}\\b', 句們[-1]) and re.search('(?i)\\bboth\\b', 身句) and (not re.search('(?i)\\beach\\b', 身句)):
+            句們[i] = 前 + 新.replace(' each ', ' both ', 1)
+            改 = True
             continue
         v = re.match('(?i)^.*?\\beach\\s+([a-z]+)', 新).group(1).lower()
         if v in 不換:

@@ -8,16 +8,16 @@
  ],
  "基": {
   "時間": [
-   "",
-   "",
-   "",
-   "",
-   "",
-   "",
-   "",
-   "",
-   "",
-   ""
+   "time",
+   "work",
+   "job",
+   "task",
+   "chore",
+   "project",
+   "shift",
+   "trip",
+   "journey",
+   "drive"
   ],
   "長度": [
    "distance",

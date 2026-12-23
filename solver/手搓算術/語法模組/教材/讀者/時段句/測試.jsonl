@@ -1,0 +1,13 @@
+{"題": "Tom works for 5 hours, rests for 2 hours, and then works for 3 hours. How many hours does Tom work?", "標": "8", "型": "正例"}
+{"題": "A pump runs for 30 minutes and is off for 10 minutes. Then it runs for another 25 minutes. How many minutes does the pump run?", "標": "55", "型": "換說法"}
+{"題": "Tom walks for half an hour and then 20 more minutes. How many minutes did Tom walk in total?", "標": "50", "型": "換說法"}
+{"題": "A machine produces 7 parts per minute. It runs for 15 minutes, stops for 4 minutes, and then runs for another 8 minutes. How many parts does it produce altogether?", "標": "161", "型": "正例"}
+{"題": "A machine produces 9 parts per hour. During a 12-hour period, it stops for 4 hours. How many parts does it produce?", "標": "72", "型": "正例"}
+{"題": "A machine produces 6 parts per minute. It runs for half an hour, stops for 10 minutes, and then runs for another 15 minutes. How many parts does it produce?", "標": "270", "型": "換說法"}
+{"題": "Tom earns 15 dollars per hour. He works for 4 hours, takes a 1-hour break, and then works for 3 hours. How much money does Tom earn?", "標": "105", "型": "換數字"}
+{"題": "Mia jogs for 20 minutes, walks for 10 minutes, and then jogs for 15 minutes. How many minutes does Mia jog?", "標": "35", "型": "換說法"}
+{"題": "Priya swims for 30 minutes. Jack swims for 10 minutes. How many minutes did Priya swim?", "標": "30", "型": "正例"}
+{"題": "A machine makes 10 parts per hour. It runs for 8 hours. It stops for 2 hours. How many parts does it make?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom reads for 30 minutes and swims for 40 minutes. How many minutes does Tom work?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A machine produces 7 parts per minute. It runs for 15 minutes. How many parts does it produce?", "標": "105", "型": "不觸發"}
+{"題": "A tap runs for 10 minutes at 5 liters per minute. Then it runs for 6 minutes at 3 liters per minute. How many liters of water flow out?", "標": "68", "型": "不觸發"}

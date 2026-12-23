@@ -1,0 +1,25 @@
+{
+ "說明": "誰的那堆.py 用（視窗Claude 12-23）。動詞寫原形，詞形自動展開。這些動詞動的可能是自己的東西，沒說是誰的就拒；其他失去類動詞一律當成前面那堆。",
+ "可能是自己的": [
+  "lose",
+  "sell",
+  "spend",
+  "donate",
+  "give",
+  "mail",
+  "trade",
+  "return",
+  "misplace"
+ ],
+ "拿出來": [
+  "take out",
+  "pull out",
+  "lift out",
+  "scoop out",
+  "fish out",
+  "carry out",
+  "take away",
+  "remove",
+  "withdraw"
+ ]
+}

@@ -1,0 +1,215 @@
+{
+ "說明": "文法還原.py 的字表。加說法＝加一個字，不用加句型。動詞的形（原形／過去／分詞／進行）不列在這裡，一律問 文法核心.動形。",
+ "帶著": [
+  "carrying",
+  "holding",
+  "containing",
+  "having",
+  "owning",
+  "keeping",
+  "storing",
+  "bearing"
+ ],
+ "有": [
+  "had",
+  "has",
+  "have",
+  "owned",
+  "owns",
+  "own"
+ ],
+ "本來有": [
+  "already",
+  "originally",
+  "initially",
+  "previously"
+ ],
+ "之前尾": [
+  "before",
+  "before that",
+  "earlier",
+  "previously",
+  "beforehand",
+  "already"
+ ],
+ "之前頭": [
+  "Before that",
+  "Before then",
+  "Previously",
+  "Earlier",
+  "Until then"
+ ],
+ "間接問頭": [
+  "(?:can|could|will|would) you (?:please )?(?:tell me|figure out|find out|work out|say|calculate|determine|guess)",
+  "do you know",
+  "i wonder",
+  "i want to know",
+  "(?:please )?(?:tell me|find out|figure out|work out|calculate|determine|find)"
+ ],
+ "地點介詞": [
+  "on",
+  "in",
+  "under",
+  "behind",
+  "beside",
+  "near",
+  "inside",
+  "at",
+  "above",
+  "below",
+  "beneath",
+  "by",
+  "next to",
+  "in front of",
+  "on top of"
+ ],
+ "在著動詞": [
+  "lie",
+  "sit",
+  "stand",
+  "hang",
+  "rest",
+  "live",
+  "be",
+  "remain",
+  "wait"
+ ],
+ "得到": [
+  "get",
+  "buy",
+  "receive",
+  "find",
+  "collect",
+  "earn",
+  "win",
+  "gain",
+  "catch",
+  "make",
+  "save",
+  "pick",
+  "borrow",
+  "bake"
+ ],
+ "失去": [
+  "lose",
+  "sell",
+  "give away",
+  "give",
+  "eat",
+  "use",
+  "spend",
+  "donate",
+  "throw away",
+  "lend",
+  "break"
+ ],
+ "不當物": [
+  "them",
+  "it",
+  "times",
+  "time",
+  "percent",
+  "years",
+  "hours",
+  "minutes",
+  "days",
+  "weeks",
+  "months"
+ ],
+ "放走動": "lose",
+ "放走尾": [
+  "go",
+  "loose",
+  "escape",
+  "fly away"
+ ],
+ "放生尾": [
+  "free",
+  "loose"
+ ],
+ "買賣": [
+  "buy",
+  "sell",
+  "purchase",
+  "order"
+ ],
+ "錢本身": [
+  "bills",
+  "notes",
+  "coins"
+ ],
+ "以前": [
+  "yesterday",
+  "last (?:year|month|week|night|summer|winter|spring|fall|monday|tuesday|wednesday|thursday|friday|saturday|sunday)",
+  "this morning",
+  "this afternoon",
+  "before",
+  "earlier",
+  "at first",
+  "originally"
+ ],
+ "現在": [
+  "now",
+  "today",
+  "currently",
+  "this (?:year|month|week|summer|winter|spring|fall|evening)"
+ ],
+ "以後": [
+  "tomorrow",
+  "next (?:year|month|week|summer|winter|spring|fall)",
+  "soon"
+ ],
+ "裝有": [
+  "held",
+  "holds",
+  "had",
+  "has",
+  "contained",
+  "contains"
+ ],
+ "放進拿出": [
+  "put",
+  "add",
+  "take",
+  "pour",
+  "remove",
+  "place",
+  "drop",
+  "pull"
+ ],
+ "親友": [
+  "sister",
+  "brother",
+  "cousin",
+  "friend",
+  "mother",
+  "father",
+  "son",
+  "daughter",
+  "uncle",
+  "aunt",
+  "neighbor",
+  "classmate",
+  "wife",
+  "husband"
+ ],
+ "想": [
+  "thinks",
+  "thought",
+  "guessed",
+  "guesses",
+  "believes",
+  "believed",
+  "estimated",
+  "expected"
+ ],
+ "互相": "\\b(?:each other|the other|one another|swap(?:ped|s)?|trade[ds]?|exchange[ds]?)\\b",
+ "不是各有": "\\b(?:in total|in all|altogether|together|combined|between them|except|but|\\d+ of)\\b",
+ "條件問今": [
+  "now",
+  "currently",
+  "right now",
+  "at the moment",
+  ""
+ ]
+}

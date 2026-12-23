@@ -182,6 +182,19 @@ def 問詞沒對上(q, 表) -> str:
                 return f'問句「{m.group(0)} {m2.group(1)}」的 {m.group(2)} 題身沒有（題身只有別的子類）'
     return ''
 
+def _做的人不是問的人(問主: str, 動: str, 形們: set, 身: str) -> str:
+    import 每句出事實 as M
+    代 = {'he': 'm', 'she': 'f'}.get(問主.lower())
+    if not 代 and (not re.fullmatch('[A-Z][a-z]+', 問主)):
+        return ''
+    做 = []
+    for m in re.finditer('\\b(?:' + '|'.join(map(re.escape, 形們)) + ')\\b', 身):
+        k = re.search('(?:^|[.!?,;] |\\b(?:then|Then|when|When|after|After|before|Before) )([A-Z][a-z]+) (?:also |then |just )?$', 身[:m.start()])
+        if not k or not (性 := M._人性別(k[1])) or (性 == 代 if 代 else k[1] == 問主):
+            return ''
+        做.append(k[1])
+    return f"問句問 {問主} 的「{動}」，題身做這件事的是 {'、'.join(dict.fromkeys(做))}" if 做 else ''
+
 def 問事件沒出現(q) -> str:
     import 每句出事實 as M
     import 吸附 as A
@@ -206,7 +219,7 @@ def 問事件沒出現(q) -> str:
     形們 = {w.lower() for w in K.詞形(動)} | {動}
     身詞 = [w.lower() for w in re.findall('[A-Za-z]+', 身)]
     if any((w in 形們 for w in 身詞)):
-        return ''
+        return _做的人不是問的人(後[0], 動, 形們, 身)
     身概 = {n for i in range(len(身詞)) for k in (1, 2) for n in 典.get(tuple(身詞[i:i + k]), []) if len(身詞[i:i + k]) == k}
     if 問概 & 身概:
         return ''
@@ -337,7 +350,7 @@ def 問處帳沒事件(q, 表) -> str:
     import 每句出事實 as M
     句們 = M._句們(q)
     處 = re.search('\\b(?:in|on|at|inside) (?:the|a|an|that|this) ([a-z]+)', 句們[-1]) if 句們 else None
-    if 名 and 處 and 名.group(1).split()[0][:1].isupper() and (名.group(1).split()[0].lower() not in 句們[-1].lower()):
+    if 名 and 處 and (處.group(1) not in ('test', 'exam', 'quiz', 'worksheet', 'homework')) and 名.group(1).split()[0][:1].isupper() and (名.group(1).split()[0].lower() not in 句們[-1].lower()):
         return f'問句問 {處.group(1)} 裡的量，表卻問 {名.group(1)} 的帳（問的地方沒對上）'
     if not 名 or not {'物', '位置'} & set(名.group(2).split()):
         return ''
@@ -480,6 +493,24 @@ def 分類them兩群(q, 表) -> str:
         return f'分類句 of them 前面有 {len(起物)} 種物，指哪一群不明'
     return ''
 
+def 欠當成付(q, 表) -> str:
+    import 字義
+    import 每句出事實 as M
+    欠 = 字義._或(字義._詞['欠']['欠'])
+    for s in M._句們(q)[:-1]:
+        if re.search(f'(?i)\\b{欠}\\b', s):
+            return f'欠不等於付：{s[:60]}'
+    return ''
+
+def 整種拿走沒讀(q, 表) -> str:
+    import 每句出事實 as M
+    向 = M._方向()
+    for s in M._句們(q)[1:-1]:
+        m = re.search('\\b([a-z]+)(?: away| out)? (?:all (?:of )?)?(?:the|his|her|their|its) ([a-z]+) ([a-z]+)\\b', s)
+        if m and (not re.search('\\d', s)) and (向.get(m[1]) == '失') and (m[2] not in ('other', 'remaining', 'rest', 'leftover')) and re.search(f'\\d+ {m[2]}\\b', q):
+            return f'「{m[0]}」沒讀進表'
+    return ''
+
 def 放入每份讀成得(q, 表) -> str:
     import 每句出事實 as M
     字 = str(表)
@@ -494,6 +525,10 @@ def 放入每份讀成得(q, 表) -> str:
         別 = [l for l in 字.splitlines() if '重複(' not in l and '【預設】' not in l and (re.search(f'量\\({P_}, {物_}, ', l) or re.search(f'移轉\\({P_} -> [^,]+, {物_},', l) or re.search(f'移轉\\(外 -> {P_}, {物_},', l))]
         if 別:
             return f'「put N into each」記成 {P.strip()} 得，{P.strip()} 同物另有帳（{別[0].strip()[:40]}），容器裡和手上的混在一本'
+    for t, P, 物 in re.findall('(?m)^t(\\d+) 重複\\([^,]+@t\\d+, 移轉\\(外 -> ([^,]+), ([^,]+), \\w+\\)\\)', 字):
+        for t0, y in re.findall(f'(?m)^t(\\d+) 移轉\\({re.escape(P.strip())} -> [^,]+, {re.escape(物.strip())}, (\\w+)\\)', 字):
+            if int(t0) < int(t) and re.search(f'(?m)^t\\d+ 比較\\([^)]*\\b{re.escape(y)}\\b[^)]*倍 ', 字):
+                return f'{P.strip()} 買進的幾包排在照比例拿走之後，先後不對'
     return ''
 
 def 問子類沒進問格(q, 表) -> str:
@@ -687,7 +722,7 @@ def 讀(原題: str, 主沒用=(), 範=None):
         return None
     from 三線_造表線 import 簽名 as _簽
     正 = 指.題面正規化(原題)
-    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 加入別處(正, 表) or 合計給一人(正, 表) or 泛稱人預設起始(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 處名是統計量(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 日數沒對上(原題, 表) or 混單位沒換算(原題, 表) or 容量讀成持有(正, 表)
+    擋 = 獨答驗(原題, z, 主沒用, _簽(z.get('走過'))) or _事件數沒用(z) or 問詞沒對上(正, 表) or 問事件沒出現(正) or 被動方向沒對上(正, 表) or 移轉句沒進表(正, 表) or 問處帳沒事件(正, 表) or 狀態子集沒對上(正, 表) or 問子類沒進問格(正, 表) or 去向別處(正, 表) or 加入別處(正, 表) or 合計給一人(正, 表) or 泛稱人預設起始(正, 表) or 錢方向單位沒對上(正, 表) or 剩工作問(正, 表) or 倍數問沒對上(正, 表) or 改價數沒用(正, 表) or 放入每份讀成得(正, 表) or 處名也是物(正, 表) or 處名是統計量(正, 表) or 分類them兩群(正, 表) or 問型沒對上(正, 表) or 日數沒對上(原題, 表) or 混單位沒換算(原題, 表) or 容量讀成持有(正, 表) or 欠當成付(正, 表) or 整種拿走沒讀(正, 表)
     if 擋:
         末擋.append(擋)
         return None

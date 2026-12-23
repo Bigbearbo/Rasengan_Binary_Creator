@@ -101,7 +101,7 @@ def _只看這種(餘: list[str], 物名: str, 標句: str) -> list[str]:
             出.append(s)
     return 出
 
-def _現有(餘: list[str], 誰: str | None, 物名: str, 動: str | None):
+def _現有(餘: list[str], 誰: str | None, 物名: str, 動: str | None, 要在手: bool=False):
     import 指揮前置
     做 = 動 in _表['做']
     if 誰:
@@ -115,6 +115,8 @@ def _現有(餘: list[str], 誰: str | None, 物名: str, 動: str | None):
         r = 指揮前置._事實表答一(' '.join([*餘, 子]))
         if r.get('判') == '答' and re.fullmatch('\\d+(?:[./]\\d+)?', str(r['答'])):
             得.append((F(str(r['答'])), r, 子, _都算到(r, 餘)))
+    if 要在手 and len({x[0] for x in 得}) > 1:
+        得 = [x for x in 得 if x[2] == 問們[-1]]
     準 = [x[:3] for x in 得 if x[3]]
     return 準[0] if 準 and len({x[0] for x in 得}) == 1 else None
 
@@ -230,7 +232,7 @@ def _求差(身, 問, 人):
             return None
     if not re.search('\\d', ' '.join(餘)) or _現有說不準.search(' '.join(餘)):
         return None
-    得 = _現有(_填名(餘, 人), 誰, 物名, 動)
+    得 = _現有(_填名(餘, 人), 誰, 物名, 動, bool(標們) and 標們[0][2] not in _表['做'])
     if not 得 or 得[0] > 值:
         return None
     return 共用線._成(得[1], 值 - 得[0], '還差', f'{得[2]} → {共用線._寫(得[0])}，目標 {共用線._寫(值)} − {共用線._寫(得[0])}')

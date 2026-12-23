@@ -1,0 +1,11 @@
+{"題": "A bus has 60 seats. Initially, 47 seats are occupied. At the next stop, 12 seated passengers get off and 8 new passengers each take an empty seat. How many seats are empty now?", "標": "17", "型": "換數字"}
+{"題": "There are 3 buses. Each bus has 40 seats. 95 seats are taken. How many seats are empty?", "標": "25", "型": "正例"}
+{"題": "There are 144 passengers on a train. The train has 108 seats, and all the seats are occupied. How many passengers are standing?", "標": "36", "型": "正例"}
+{"題": "A bus has 36 seats. All the seats are taken and 9 people are standing. How many people are on the bus?", "標": "45", "型": "正例"}
+{"題": "A bus has 40 seats. Some seats are taken. How many seats are empty?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A bus has 40 seats. Yesterday 30 seats were taken. How many seats are empty?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A bus has 36 seats. 20 people are sitting and 4 are standing. 6 people get off. How many seats are empty?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom has 20 apples. 8 apples are taken. How many apples does Tom have now?", "標": "12", "型": "不觸發"}
+{"題": "A bus has 30 passengers. 12 passengers get off. How many passengers are on the bus now?", "標": "18", "型": "不觸發"}
+{"題": "A table has 6 chairs. 2 chairs are taken away. How many chairs are left?", "標": "4", "型": "不觸發"}
+{"題": "A coach has 52 seats. All of the seats are occupied and 7 people are standing. How many people are on the coach?", "標": "59", "型": "換說法"}

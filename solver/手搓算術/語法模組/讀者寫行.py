@@ -1,0 +1,71 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import json
+import os
+import re
+from collections import namedtuple
+import 螺旋語 as 語
+數字 = namedtuple('數字', '位 字 值')
+名字 = namedtuple('名字', '位 字')
+_字快 = None
+
+def 字表() -> dict:
+    global _字快
+    if _字快 is None:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '描述入口.json'), encoding='utf-8') as f:
+            _字快 = json.load(f)
+    return _字快
+
+def 數們(句: str) -> list:
+    import 數
+    出 = [數字(n.起, 句[n.起:n.迄], str(n.值)) for n in 數.吃數(句)]
+    蓋 = [(d.位, d.位 + len(d.字)) for d in 出]
+    for m in re.finditer('\\bx\\b|(?i:\\b(?:' + '|'.join(字表()['不定數']) + ')\\b)', 句):
+        if not any((a <= m.start() < b for a, b in 蓋)):
+            出.append(數字(m.start(), m[0], 'x' if m[0] == 'x' else None))
+    return sorted(出)
+
+def 少(d: 數字) -> 數字:
+    return d._replace(值='-' + d.值)
+
+class 一句:
+
+    def __init__(self, 句: str, 誰: str):
+        self.句, self.誰, self.數, self.行們 = (句, 誰, 數們(句), [])
+        self._件 = 0
+        self._空們 = {}
+
+    def 名(self, 起: int, 迄: int) -> 名字:
+        return 名字(起, self.句[起:迄])
+
+    def 空(self, 缺: str, 位: int | None=None, 字: str='') -> str:
+        代 = f'空{len(self._空們) + 1}'
+        self._空們[代] = 名字(位, 字) if 字 else None
+        self.行們.append(語.行('空', 代, 缺, f'{字}@{位}' if 字 else '', self.誰))
+        return 代
+
+    def 寫(self, 種: str, *格們, 角色: str, 時: str='沒說', 性質: str='', 依: tuple=()) -> int:
+        self._件 += 1
+        文, 參 = ([], 語.版本表()['詞'][種]['參'])
+
+        def 一格(標, x):
+            if isinstance(x, (list, tuple)) and (not isinstance(x, (數字, 名字))):
+                return '(' + ' '.join([標, *('(' + ' '.join((一格(標, z) for z in y)) + ')' for y in x)]) + ')'
+            原 = self._空們.get(x) if isinstance(x, str) else x
+            if 原:
+                文.append(f'(文 {標}@{原.位} "{原.字}")')
+            return f'"{x.字}"' if isinstance(x, 名字) else str(x.值) if isinstance(x, 數字) else str(x)
+        寫 = [一格(標, x) for 標, x in zip(參, 格們, strict=True)]
+        文 += [f'(文 依@{x.位} "{x.字}")' for x in 依]
+        尾 = [f'(性質 {性質})'] if 性質 else []
+        文 = list(dict.fromkeys(文))
+        位 = next((i for i, x in enumerate(self.行們) if 語.種類(x) == '空'), len(self.行們))
+        self.行們[位:位] = [f"({' '.join([種, str(self._件), 時, *寫, *尾])})", f"(源 {self._件} {self.誰} 本句 {角色} _ {' '.join(文)})"]
+        return self._件
+
+    def 早於(self, 前: int, 後: int) -> None:
+        self._件 += 1
+        self.行們.append(f'(早於 {self._件} 沒說 {前} {後})')
+
+    def 不懂(self, 詞: str) -> list:
+        return [語.行('不懂', self.誰, 詞, self.句)]

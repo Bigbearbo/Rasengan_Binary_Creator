@@ -3,6 +3,8 @@ from fractions import Fraction
 import re
 import 答案單位
 import 答句
+import 問什麼
+import 描述搬到前面
 import 集合類型
 
 def _問物(題, 單位):
@@ -38,13 +40,16 @@ def 加顯示(題, 原):
         return r
     if 題.count('?') > 1 and (not _多問同單位(題)):
         return r
+    原題, 題 = (題, 描述搬到前面.照題(題))
     u, 源 = 答案單位.答單位(題, 原)
     if 源 == '問句':
         u = _問物(題, u)
     if not u and 原.get('量單位'):
         u, 源 = (原['量單位'], '圖量')
+    if not u and (補 := 問什麼.單位(題)):
+        u, 源 = (補, '問什麼')
     r.update(單位=u, 單位來源=源)
-    短 = (u or '').replace('square centimeters', 'cm²').replace('square meters', 'm²')
+    短 = (u or '').replace('square centimeters', 'cm²').replace('square meters', 'm²').replace('cubic centimeters', 'cm³').replace('cubic meters', 'm³')
     if 短.startswith(('liters of ', 'litres of ')) and ' per ' not in 短:
         短 = 短.split()[0]
     if 數.denominator == 1 or abs(數) <= 10 ** 300:
@@ -57,7 +62,7 @@ def 加顯示(題, 原):
     else:
         r['答顯示'] = 值 + (' ' + 短 if 短 else '')
         return r
-    句 = 答句.加(題, r.copy(), 重讀=False)
+    句 = 答句.加(原題, r.copy(), 重讀=False)
     for k in ('答句', '答句自檢', '答句自檢說明'):
         if k in 句:
             r[k] = 句[k]
