@@ -1,6 +1,6 @@
 # RAW 索引（solver/ 的 raw 連結，給 GPT 等直接讀）
 
-版本：開發倉 HEAD `f7c15a38db3e3b1c1357e4a6895ed3433734de06`；產生：2026-12-24 05:56（GitHub同步.py 每 12 小時同步時重產）
+版本：開發倉 HEAD `f7c15a38db3e3b1c1357e4a6895ed3433734de06`；產生：2026-12-24 06:25（GitHub同步.py 每 12 小時同步時重產）
 
 ## 入口
 
@@ -58,6 +58,8 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%88%87%E5%88%86%E5%89%A9%E9%A4%98%E6%AF%94%E4%BE%8B_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%89%8D%E5%BE%8C%E6%99%82%E5%BA%8F%E8%88%87%E6%8A%98%E5%8D%8A%E7%B5%A6%E9%A4%98_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%89%8D%E5%BE%8C%E6%99%82%E5%BA%8F%E8%88%87%E6%8A%98%E5%8D%8A%E7%B5%A6%E9%A4%98_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%8F%97%E7%9B%8A%E8%88%87%E8%A2%AB%E7%B5%A6%E5%A2%9E%E6%B8%9B_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%8F%97%E7%9B%8A%E8%88%87%E8%A2%AB%E7%B5%A6%E5%A2%9E%E6%B8%9B_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%90%88%E4%BD%9C%E5%B7%A5%E7%A8%8B_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%90%88%E4%BD%9C%E5%B7%A5%E7%A8%8B_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%90%8C%E5%AE%B9%E5%99%A8%E5%88%86%E9%A1%9E%E6%AF%94%E8%BC%83_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
@@ -98,8 +100,6 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%B9%B3%E5%9D%87%E9%80%9F%E5%BA%A6_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%B9%B4%E9%BD%A1%E6%8E%A8%E7%A7%BB%E6%AF%94%E8%BC%83%E9%8F%88%E8%88%87%E5%BA%8F%E6%95%B8%E7%9B%92%E7%B5%84_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%B9%B4%E9%BD%A1%E6%8E%A8%E7%A7%BB%E6%AF%94%E8%BC%83%E9%8F%88%E8%88%87%E5%BA%8F%E6%95%B8%E7%9B%92%E7%B5%84_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%B9%BE%E4%BD%95%E7%95%A2%E6%B0%8F%E9%AB%94%E7%A9%8D%E8%88%87%E7%B5%B1%E8%A8%88%E9%A0%86%E5%BA%8F_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%B9%BE%E4%BD%95%E7%95%A2%E6%B0%8F%E9%AB%94%E7%A9%8D%E8%88%87%E7%B5%B1%E8%A8%88%E9%A0%86%E5%BA%8F_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%B9%BE%E4%BD%95%E7%B5%B1%E8%A8%88%E6%BF%83%E5%BA%A6%E8%88%87%E8%A2%AB%E5%8B%95%E9%80%86%E6%8E%A8%E8%A3%9C%E5%85%85_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%B9%BE%E4%BD%95%E7%B5%B1%E8%A8%88%E6%BF%83%E5%BA%A6%E8%88%87%E8%A2%AB%E5%8B%95%E9%80%86%E6%8E%A8%E8%A3%9C%E5%85%85_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E5%BA%8F%E6%95%B8%E6%AF%94%E8%BC%83%E9%8F%88_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
@@ -112,6 +112,8 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%95%B4%E9%AB%94%E5%9D%87%E5%88%86%E8%88%87%E4%BB%BD%E9%A1%8D%E7%AD%89%E5%88%87_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%95%B8%E5%88%97%E7%B5%B1%E8%A8%88%E6%AF%94%E4%BE%8B%E5%B0%BA_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%95%B8%E5%88%97%E7%B5%B1%E8%A8%88%E6%AF%94%E4%BE%8B%E5%B0%BA_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%99%82%E9%96%93%E5%8D%80%E9%96%93_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
+https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%99%82%E9%96%93%E5%8D%80%E9%96%93_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%99%82%E9%96%93%E6%B5%81%E7%8E%87%E8%88%87%E5%AE%B9%E5%99%A8%E6%AF%8F%E5%A4%B1_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%99%82%E9%96%93%E6%B5%81%E7%8E%87%E8%88%87%E5%AE%B9%E5%99%A8%E6%AF%8F%E5%A4%B1_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E6%99%82%E9%96%93%E9%80%9F%E7%8E%87%E6%8F%9B%E7%AE%97_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
@@ -136,18 +138,12 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E7%99%BE%E5%88%86%E6%AF%94%E8%AE%8A%E5%8C%96_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E7%9B%B4%E6%8E%A5%E7%AE%97%E5%BC%8F_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E7%9B%B4%E6%8E%A5%E7%AE%97%E5%BC%8F_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E7%A8%85%E7%8E%87%E5%B0%8F%E8%B2%BB%E8%88%87%E5%90%AB%E7%A8%85%E5%83%B9_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E7%A8%85%E7%8E%87%E5%B0%8F%E8%B2%BB%E8%88%87%E5%90%AB%E7%A8%85%E5%83%B9_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E7%AB%8B%E9%AB%94%E5%B9%BE%E4%BD%95%E8%88%87%E6%A2%AF%E5%BD%A2_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E7%AB%8B%E9%AB%94%E5%B9%BE%E4%BD%95%E8%88%87%E6%A2%AF%E5%BD%A2_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E7%AD%89%E5%B7%AE%E6%95%B8%E5%88%97_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E7%AD%89%E5%B7%AE%E6%95%B8%E5%88%97_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E7%B7%A8%E8%99%9F%E5%AF%A6%E9%AB%94%E8%88%87%E6%A8%99%E7%B1%A4%E6%95%B8%E5%AD%97_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E7%B7%A8%E8%99%9F%E5%AF%A6%E9%AB%94%E8%88%87%E6%A8%99%E7%B1%A4%E6%95%B8%E5%AD%97_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E8%A4%87%E5%90%88%E9%80%9F%E7%8E%87%E6%8F%9B%E7%AE%97_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E8%A4%87%E5%90%88%E9%80%9F%E7%8E%87%E6%8F%9B%E7%AE%97_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E8%A8%AD%E5%82%99%E6%A7%BD%E4%BD%8D%E5%B8%B8%E8%AD%98_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E8%A8%AD%E5%82%99%E6%A7%BD%E4%BD%8D%E5%B8%B8%E8%AD%98_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E8%B2%B7%E8%B3%A3%E5%88%A9%E6%BD%A4%E5%B7%AE%E9%A1%8D%E8%88%87%E9%9B%99%E6%97%A5%E9%8A%B7%E5%94%AE%E5%B8%B3%E6%9C%AC_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E8%B2%B7%E8%B3%A3%E5%88%A9%E6%BD%A4%E5%B7%AE%E9%A1%8D%E8%88%87%E9%9B%99%E6%97%A5%E9%8A%B7%E5%94%AE%E5%B8%B3%E6%9C%AC_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E8%B7%A8%E6%97%A5%E6%99%82%E5%88%BB%E8%88%87%E6%99%82%E6%AE%B5%E9%81%8B%E7%AE%97_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
@@ -156,8 +152,6 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E8%BC%89%E5%85%B7%E4%B8%8A%E4%B8%8B%E8%BB%8A%E8%88%87%E5%AE%B9%E5%99%A8%E6%AF%8F%E5%A2%9E%E6%B8%9B_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E9%80%9A%E7%94%A8%E7%8E%87%E8%88%87%E8%B7%A8%E6%97%8F%E5%8D%94%E4%BD%9C_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E9%80%9A%E7%94%A8%E7%8E%87%E8%88%87%E8%B7%A8%E6%97%8F%E5%8D%94%E4%BD%9C_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E9%80%9F%E7%8E%87%E4%B8%AD%E6%96%B7%E8%88%87%E6%9C%89%E6%95%88%E5%B7%A5%E6%99%82_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
-https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E9%80%9F%E7%8E%87%E4%B8%AD%E6%96%B7%E8%88%87%E6%9C%89%E6%95%88%E5%B7%A5%E6%99%82_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E9%80%9F%E7%8E%87%E5%BA%AB%E5%AD%98%E8%88%87%E9%80%A3%E7%BA%8C%E5%88%86%E5%8F%96_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E9%80%9F%E7%8E%87%E5%BA%AB%E5%AD%98%E8%88%87%E9%80%A3%E7%BA%8C%E5%88%86%E5%8F%96_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.py
 https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/beta/%E9%80%B1%E6%9C%9F%E7%B4%AF%E7%A9%8D%E8%88%87%E5%AE%B9%E5%99%A8%E6%95%A3%E8%A3%9D_%E4%B8%BB%E7%B7%9A%E6%8F%92%E6%A7%BD.jsonl
