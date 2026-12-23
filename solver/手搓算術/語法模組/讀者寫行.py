@@ -21,8 +21,11 @@ def 數們(句: str) -> list:
     出 = [數字(n.起, 句[n.起:n.迄], str(n.值)) for n in 數.吃數(句)]
     蓋 = [(d.位, d.位 + len(d.字)) for d in 出]
     for m in re.finditer('\\bx\\b|(?i:\\b(?:' + '|'.join(字表()['不定數']) + ')\\b)', 句):
+        if re.fullmatch('(?i:in all)[ ?.,!]*', 句[max(0, m.start() - 3):]):
+            continue
         if not any((a <= m.start() < b for a, b in 蓋)):
             出.append(數字(m.start(), m[0], 'x' if m[0] == 'x' else None))
+    出 += [數字(m.start(), m[0], '0') for m in re.finditer('\\b[Nn]o(?= (?!more\\b|longer\\b)[a-z]+s\\b)', 句)]
     return sorted(出)
 
 def 少(d: 數字) -> 數字:
@@ -44,7 +47,7 @@ class 一句:
         self.行們.append(語.行('空', 代, 缺, f'{字}@{位}' if 字 else '', self.誰))
         return 代
 
-    def 寫(self, 種: str, *格們, 角色: str, 時: str='沒說', 性質: str='', 依: tuple=()) -> int:
+    def 寫(self, 種: str, *格們, 角色: str, 時: str='沒說', 性質='', 依: tuple=()) -> int:
         self._件 += 1
         文, 參 = ([], 語.版本表()['詞'][種]['參'])
 
@@ -57,11 +60,22 @@ class 一句:
             return f'"{x.字}"' if isinstance(x, 名字) else str(x.值) if isinstance(x, 數字) else str(x)
         寫 = [一格(標, x) for 標, x in zip(參, 格們, strict=True)]
         文 += [f'(文 依@{x.位} "{x.字}")' for x in 依]
-        尾 = [f'(性質 {性質})'] if 性質 else []
+        尾 = [f'(性質 {性質})'] if isinstance(性質, str) and 性質 else [f'(性質 {k} {一格(k, v)})' for k, v in dict(性質 or {}).items()]
         文 = list(dict.fromkeys(文))
-        位 = next((i for i, x in enumerate(self.行們) if 語.種類(x) == '空'), len(self.行們))
+        位 = next((i for i, x in enumerate(self.行們) if 語.種類(x) in ('空', '用')), len(self.行們))
         self.行們[位:位] = [f"({' '.join([種, str(self._件), 時, *寫, *尾])})", f"(源 {self._件} {self.誰} 本句 {角色} _ {' '.join(文)})"]
         return self._件
+
+    def 用到(self, 說: str, 起: int, 迄: int) -> None:
+        字 = self.句[起:迄].strip(' ,')
+        if 字 and 起 >= 0:
+            起 += len(self.句[起:迄]) - len(self.句[起:迄].lstrip(' ,'))
+            self.行們.append(語.行('用', 說, f'{字}@{起}', self.誰))
+
+    def 用到組(self, m, 起: int, 說們: dict, 從: int=0) -> None:
+        for 組, 說 in 說們.items():
+            if m.groupdict().get(組) and 起 + m.start(組) >= 從:
+                self.用到(說, 起 + m.start(組), 起 + m.end(組))
 
     def 早於(self, 前: int, 後: int) -> None:
         self._件 += 1

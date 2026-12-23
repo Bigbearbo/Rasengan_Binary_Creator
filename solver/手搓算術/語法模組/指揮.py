@@ -58,6 +58,7 @@ import 問誰答誰
 import 時刻起訖
 import 編號
 import 約略量
+import 走新入口
 import 題文正規
 from 交模擬算 import 算一張表, 起始沒提到補零再算, 轉成分數, 逐組試算候選配法
 末路: list = []
@@ -84,6 +85,9 @@ def _解題本(q: str) -> dict:
     return r
 
 def 解一題(q: str) -> dict:
+    return 走新入口.選(q, 走舊路(q))
+
+def 走舊路(q: str) -> dict:
     if (因 := 編號.問幾個對不上(q)):
         return 拒答(因, '規則守門', '守門')
     r = 約略量.答(編號.去(q), 解一本)
@@ -117,7 +121,7 @@ def 解一本(q: str) -> dict:
         r = 成
     elif (認 := (加入哪裡.接(正題) or 賺幾成.接(正題))):
         r = 認
-    elif (每 := 每天重複.接(正題, 解一題)):
+    elif (每 := 每天重複.接(正題, 走舊路)):
         r = 每
     else:
         r = 備援.分份的題聽分份的(正題, 讀題(正題))

@@ -215,6 +215,17 @@
   "dollar",
   "change"
  ],
+ "真類說明": "這些類的界線清楚，可以查常識判每樣東西算不算（桌子不是車）；toy、pet 看人怎麼用（球也算玩具），常識說不是也不能當真，不列",
+ "真類": [
+  "animal",
+  "bird",
+  "bug",
+  "creature",
+  "flower",
+  "fruit",
+  "insect",
+  "vehicle"
+ ],
  "通稱": [
   "animal",
   "vehicle",
@@ -527,6 +538,13 @@
    "old",
    "used"
   ],
+  "狀況": [
+   "new",
+   "used",
+   "broken",
+   "torn",
+   "damaged"
+  ],
   "冷熱": [
    "hot",
    "cold",
@@ -695,6 +713,71 @@
   "大女": [
    "adult",
    "girl"
+  ]
+ },
+ "互斥同邊": [
+  [
+   "big",
+   "large",
+   "huge",
+   "jumbo"
+  ],
+  [
+   "small",
+   "little",
+   "tiny"
+  ],
+  [
+   "gray",
+   "grey"
+  ],
+  [
+   "gold",
+   "golden"
+  ],
+  [
+   "wood",
+   "wooden"
+  ],
+  [
+   "kid",
+   "child"
+  ],
+  [
+   "teen",
+   "teenager",
+   "youth"
+  ],
+  [
+   "round",
+   "circular"
+  ],
+  [
+   "broken",
+   "damaged",
+   "defective",
+   "cracked",
+   "bad"
+  ],
+  [
+   "fresh",
+   "good",
+   "fine",
+   "working"
+  ],
+  [
+   "old",
+   "used"
+  ]
+ ],
+ "互斥_點名": {
+  "第幾": [
+   "first",
+   "second",
+   "third",
+   "fourth",
+   "fifth",
+   "last"
   ]
  },
  "起頭": "at first|at the start|at the beginning|in the beginning|to start with|to begin with|originally|initially",

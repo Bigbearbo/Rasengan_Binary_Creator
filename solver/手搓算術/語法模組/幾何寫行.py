@@ -1,0 +1,266 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import re
+from fractions import Fraction as F
+import 尺寸句 as 法
+import 幾何量讀者 as 認
+import 尺寸相比
+import 東西多大
+import 占位讀者
+from 讀者寫行 import 一句
+_性 = {'長', '寬', '高', '邊', '其他邊', '最後一邊', '每一邊', '周長', '面積', '底面積', '表面積', '體積', '水深', '水量', '半徑', '直徑', '底', '圖長', '實長', '剩面積', '稜和', '空', '底周', '花費'}
+_冠 = {'a', 'an', 'the', 'his', 'her', 'their', 'its', 'my', 'our', 'one', 'each', 'every', 'another', 'this', 'that', 'of', 'is', 'has', 'in', 'and', 'on', 'by', 'with', 'to', 'covers', 'cover', 'around', 'inside'}
+_單 = '(?:(?:square|cubic) )?[A-Za-z]+(?:\\^?[23²³])?'
+
+class _放不下(Exception):
+    pass
+
+class _不是地(Exception):
+    pass
+
+def _拆行(行):
+    return re.findall('(?:新|舊)?"[^"]*"\\S*|[^\\s()]+', 行)
+
+def _名位(筆, 詞, 從=0):
+    n = 詞.split()
+    式 = '[ -]'.join((re.escape(w) for w in n[:-1] + [n[-1][:-1] if len(n[-1]) > 3 and n[-1][-1] in 'yfe' else n[-1]]))
+    們 = [m for m in re.finditer(f'(?i)(?<![\\w-]){式}[a-z]*', 筆.句) if 法._單數(m[0].split()[-1].lower()) == 法._單數(n[-1]) and m.start() >= 從]
+    if not 們:
+        raise _放不下(f'找不到 {詞}')
+    起, 迄 = 們[0].span()
+    if (m := re.search('(?:piece|sheet|plot|patch|block) of $', 筆.句[:起])):
+        起 = m.start()
+    while (m := re.search("([A-Za-z]+(?:-[A-Za-z]+)*(?:'s)?) $", 筆.句[:起])):
+        if m[1].lower() in _冠 or 法._單位(m[1].lower()) or m[1].lower() in 法._數字 or any((d.位 <= m.start() < d.位 + len(d.字) for d in 筆.數)):
+            break
+        起 = m.start()
+    return 筆.名(起, 迄)
+
+class _寫手:
+
+    def __init__(self, 句, 行們):
+        self.筆 = 一句(句, '幾何量')
+        self.空原 = {x.split('｜')[1]: x.split('｜')[2:4] for x in 行們 if x.startswith('空')}
+        self.空號, self.用 = ({}, [])
+        兩地 = '"點"' in ' '.join(行們)
+        一 = re.match('(?i)one [a-z]+ (?:is|has|that)\\b', 句)
+        self.多 = tuple((d for d in self.筆.數 if 一 and d.位 == 0 or (d.值 is None and d.字.lower() in ('each', 'every', 'all', 'rest', 'both')) or (兩地 and d.字.lower() == 'two')))
+
+    def 主(self, 格):
+        if 格.startswith('空'):
+            種, 原 = self.空原[格]
+            if 格 not in self.空號:
+                m = re.search('\\b[Ii]ts?\\b', self.筆.句) if 原 == 'It' else None
+                self.空號[格] = self.筆.空('東西', m.start(), m[0]) if m else self.筆.空('東西')
+            return self.空號[格]
+        if (m := re.match('(?:新|舊)?"([^"]*)"', 格)):
+            if m[1] == '點':
+                m = re.search('(?:(?<=[Tt]wo )|(?<=[Tt]he )|(?<=[Tt]hese ))[a-z]+(?= (?:are|is) )', self.筆.句)
+                if not m:
+                    raise _放不下('兩點之間')
+                return self.筆.名(*m.span())
+            return _名位(self.筆, m[1])
+        raise _放不下(格)
+
+    def 值(self, 字):
+        m = re.match('x|-?\\d+(?:/\\d+)?', 字)
+        if not m:
+            raise _放不下(字)
+        對 = [d for d in self.筆.數 if d.值 is not None and (d.值 == m[0] or (d.值 != 'x' and m[0] != 'x' and (F(d.值) == F(m[0]))))]
+        對 = [d for d in 對 if d not in self.用] or 對
+        if not 對:
+            raise _放不下(f'數 {m[0]} 對不回原文')
+        d = next((x for x in 對 if self.單位(x)), 對[0]) if len(字) > len(m[0]) else 對[0]
+        self.用.append(d)
+        return d
+
+    def 單位(self, d, 次方=1):
+        尾 = self.筆.句[d.位 + len(d.字):]
+        隔 = re.match('(?:(?:,? and |, | by |-by-)[\\d./]+)*', 尾).end()
+        for m in [m for m in [re.match(f'[ -]?({_單})', 尾[隔:])] if m]:
+            for 長 in (m[1], m[1].split()[0]):
+                try:
+                    if (u := 法._記號(f'¿ {長}')) and len(u) == 1 and (u[0][0] == '量') and u[0][2]:
+                        起 = d.位 + len(d.字) + 隔 + m.start(1)
+                        return self.筆.名(起, 起 + len(長))
+                except Exception:
+                    pass
+        return None
+
+    def 寫(self, 種, *格, 單=None, 角):
+        多, self.多 = (self.多, ())
+        self.筆.寫(種, *格, 角色=角, 依=(*self.依, *(x for x in 多 if x not in self.依), *([單] if 單 else [])))
+
+    @staticmethod
+    def 字(單):
+        return 單.字.replace(' ', '_') if 單 else '沒寫'
+
+    def 一行(self, 行):
+        種, _號, *格 = _拆行(行)
+        self.依 = ()
+        剩 = '剩下' in 格
+        if 種 == '量' and 格[0] == '圓周率':
+            m = re.search('(?i)\\bpi\\b|π', self.筆.句)
+            if not m:
+                raise _放不下('圓周率')
+            self.寫('尺寸', '圓周率', '值', '沒寫', self.值(格[2]), 單=self.筆.名(*m.span()), 角='尺寸')
+        elif 種 == '比較' and 格[1:4] == ['水量', '體積', '倍']:
+            d = self.值(格[4])
+            self.寫('尺寸', self.主(格[0]), '幾分滿', '沒寫', d, 角='尺寸')
+        elif 種 == '環':
+            d = self.值(格[2])
+            單 = self.單位(d)
+            self.寫('尺寸', self.主(格[0]), '環寬', self.字(單), d, 單=單, 角='尺寸')
+            self.寫('圍', self.主(格[0]), self.主(格[1]), 角='圍起來')
+        elif 種 == '量':
+            主, 性, 值, *尾 = 格
+            性 = 性.split('·')[0]
+            扣 = next((x[2:-1] for x in 尾 if x.startswith('扣')), None)
+            if 性 not in _性 or '每邊一樣' in 尾:
+                raise _放不下(' '.join([性, *尾]))
+            if 剩 and '^2' not in 值 and 格[0].startswith('空') and (not 扣) and (not re.search('(?i)\\b(?:area|space|land|uncovered|covered|planted|painted|painting|plants|plant)\\b', self.筆.句)):
+                raise _放不下('剩下的是不是面積')
+            d = self.值(值)
+            主 = self.主(主)
+            單 = self.單位(d)
+            self.寫('尺寸', 主, '剩面積' if 剩 else 性, self.字(單), d, 單=單, 角='尺寸')
+            if 扣:
+                self.寫('扣', 主, _名位(self.筆, 扣), 角='扣掉')
+        elif 種 == '圍':
+            物, 對, *尾 = 格
+            if 對 == '一部分':
+                raise _放不下('只圍一部分')
+            籬 = _名位(self.筆, 物.strip('"'))
+            if 尾:
+                d = self.值(尾[0])
+                單 = self.單位(d)
+                self.寫('尺寸', 籬, '圍長', self.字(單), d, 單=單, 角='圍起來')
+                if not 對.startswith('空'):
+                    self.寫('圍', 籬, self.主(對), 角='圍起來')
+            else:
+                self.寫('圍', 籬, self.主(對), 角='圍起來')
+        elif 種 == '移轉' and 格[1] == '外':
+            d = self.值(格[3])
+            m = re.search('(?i)\\b(?:fenc(?:e|ing)|ropes?|gate|opening|gap)\\b', self.筆.句)
+            if not m:
+                raise _放不下('缺口')
+            單 = self.單位(d)
+            self.寫('尺寸', self.筆.名(*m.span()), '缺口', self.字(單), d, 單=單, 角='沒圍的一段')
+        elif 種 == '整除':
+            整, 小, _形, 值 = 格
+            d = self.值(值)
+            m = next((m for m in re.finditer('[a-z]+', self.筆.句) if 法._單數(m[0]) == 小.strip('"')), None)
+            if not m:
+                raise _放不下('切成什麼')
+            單 = self.單位(d)
+            多的 = [x for x in self.筆.數 if x not in self.用]
+            self.多 = (*self.多, *(x for x in 多的 if x.值 == d.值))
+            self.寫('切', self.主(整), self.筆.名(*m.span()), self.字(單), d, 單=單, 角='切小塊')
+        elif 種 == '移轉':
+            來, 去, 性, 值, *尾 = 格
+            if 值 == '它的面積':
+                self.寫('佔', self.主(來), self.主(去), '整塊', '1', 角='佔掉')
+                return
+            if '"' not in 去:
+                raise _放不下('缺口')
+            d = self.值(值)
+            來, 去, 單 = (self.主(來), self.主(去), self.單位(d))
+            if not 單:
+                raise _放不下('沒寫單位')
+            件 = int(尾[0][1:]) if 尾 else 1
+            if 件 > 1:
+                self.依 = tuple((x for x in self.筆.數 if x.值 == str(件) and x != d))
+                if 件 > 12 or not self.依:
+                    raise _放不下('每個各佔')
+            for _ in range(件):
+                self.寫('佔', 來, 去, self.字(單), d, 單=單, 角='佔掉')
+        elif 種 == '取分':
+            來, 去, 性, 值, *尾 = 格
+            來, 去 = (self.主(來), self.主(去))
+            if not isinstance(來, str) and 來.字.split()[-1] != 法._單數(來.字.split()[-1]):
+                raise _不是地
+            d = self.值(值) if 值 != '1' else '1'
+            self.寫('佔', 來, 去, '剩下的' if 剩 else '全部的', d, 角='佔掉幾分之幾')
+        else:
+            raise _放不下({'量': '圓周率'}.get(種, 種))
+
+def _比例(句):
+    筆 = 一句(句, '幾何量')
+    數 = [d for d in 筆.數 if d.值 not in (None, 'x')]
+    if (m := re.search('(?<!\\d)1 ?: ?(\\d[\\d,]*)(?!\\d)', 句)):
+        數 = [d for d in 筆.數 if d.位 in (m.start(), m.start(1))]
+        if len(數) == 2 and 數[0].值 == '1':
+            筆.寫('尺寸', '地圖', '圖長', '沒寫', 數[0], 角色='比例尺')
+            筆.寫('尺寸', '地圖', '實長', '沒寫', 數[1], 角色='比例尺')
+            return _交代(筆)
+    if len(數) != 2:
+        raise _放不下('比例')
+    手 = _寫手.__new__(_寫手)
+    手.筆 = 筆
+    前, 後 = 數
+    甲, 乙 = [手.單位(d) for d in 數]
+    if not 甲 or not 乙:
+        raise _放不下('沒寫單位的比例')
+    大 = [法._記號(f'¿ {u.字}')[0][2] for u in (甲, 乙)]
+    圖在前 = re.search('(?i)\\b(?:represents?|stands? for|equals?|is equal to|corresponds? to|means|=|to|is|for every|for)\\b', 句[前.位:後.位])
+    if not 圖在前 or (大[0] == 大[1] and 前.值 == 後.值):
+        raise _放不下('比例的方向')
+    if re.search('(?i)\\bfor (?:every|each)\\b', 句[前.位:後.位]) and (not re.search('(?i)\\b(?:map|drawing|plan|model)\\b', 句)):
+        raise _放不下('比例的方向')
+    每 = [d for d in 筆.數 if d.值 is None and d.字.lower() in ('every', 'each')]
+    for 哪, 單, d in (('圖長', 甲, 前), ('實長', 乙, 後)):
+        筆.寫('尺寸', '地圖', 哪, 手.字(單), d, 角色='比例尺', 依=(單, *(每 if 哪 == '圖長' else ())))
+    return _交代(筆)
+
+def _交代(筆):
+    格 = {i for x in 筆.行們 if x.startswith('(源') for p, w in re.findall('\\(文 \\S+?@(\\d+) "([^"]*)"\\)', x) for i in range(int(p), int(p) + len(w))}
+    數位 = {i for d in 筆.數 for i in range(d.位, d.位 + len(d.字))}
+    for m in re.finditer("[A-Za-z]+(?:[-'][A-Za-z]+)*", 筆.句):
+        if m.start() not in 格 | 數位:
+            筆.用到('尺寸的說法', *m.span())
+    return 筆.行們
+
+def _通用(句) -> list:
+    if (行們 := (尺寸相比.讀(句) or 東西多大.讀(句))):
+        return 行們
+    for m in re.finditer(',? (?:and|while|but) (?=(?:the|its|it) )', 句):
+        if (甲 := (尺寸相比.讀(句[:m.start()]) or 東西多大.讀(句[:m.start()]))) and (乙 := (尺寸相比.讀((後 := (句[m.end()].upper() + 句[m.end() + 1:]))) or 東西多大.讀(後))):
+            n, k = (sum((x.startswith('(源') for x in 甲)), sum((x.startswith('空｜') for x in 甲)))
+            乙 = [re.sub('^\\((\\S+) (\\d+) ', lambda x: f'({x[1]} {int(x[2]) + n} ', re.sub('空(\\d+)', lambda x: f'空{int(x[1]) + k}', re.sub('@(\\d+)', lambda x: f'@{int(x[1]) + m.end()}', x))) for x in 乙]
+            乙 = [x.replace(f'@{m.end()} "{後[0]}', f'@{m.end()} "{句[m.end()]}').replace(f'｜{後[0]}', f'｜{句[m.end()]}') if f'@{m.end()}' in x else x for x in 乙]
+            全 = 甲 + 乙
+            return [x for x in 全 if x.startswith('(')] + [x for x in 全 if not x.startswith('(')]
+    return []
+
+def 讀(句: str) -> list[str]:
+    if (m := re.fullmatch('It is cut into (x) ([a-z]+)\\.', 句)):
+        筆 = 一句(句, '幾何量')
+        筆.寫('尺寸', 筆.名(*m.span(2)), '個數', '沒寫', next((d for d in 筆.數 if d.字 == 'x')), 角色='切小塊')
+        return _交代(筆)
+    行們 = 認.讀(句)
+    if not 行們:
+        return _通用(句)
+    if 行們[0].startswith('不懂'):
+        return 行們
+    if any(('"幾分滿"' in x or re.search('^\\(比較 .* 水量 體積 倍 ', x) for x in 行們)) and 占位讀者.讀(句):
+        return []
+    if (又 := next((_拆行(x)[2] for x in 行們 if '同一筆' in x), None)):
+        行們 = [re.sub('(\\(移轉 #\\d+ )空\\d+', lambda m: m[1] + 又, x) for x in 行們]
+    事 = [x for x in 行們 if x.startswith('(')]
+    if re.search('(?i)\\b(?:can|could) (?:hold|contain)\\b|\\bcapacity\\b|\\bholds up to\\b', 句) and (not re.search('\\bx\\b', 句)):
+        return []
+    if len(事) == 1 and (' 水量 ' in 事[0] and re.search('(?i)\\bof (?:[a-z]+)', 句) or ' 個數 ' in 事[0]) and 事[0].startswith('(量'):
+        return []
+    try:
+        if len(事) == 1 and 事[0].startswith('(率'):
+            return _比例(句)
+        if re.search('(?i)\\banother\\b(?! side)', 句):
+            raise _放不下('another')
+        手 = _寫手(句, 行們)
+        for x in 事:
+            手.一行(x)
+        return _交代(手.筆)
+    except _不是地:
+        return []
+    except _放不下 as e:
+        return _通用(句) or 一句(句, '幾何量').不懂(f'還沒有寫法：{e}')

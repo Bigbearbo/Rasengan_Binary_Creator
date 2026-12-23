@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+import 數詞
 _表 = json.loads((Path(__file__).resolve().parent / '讀說法.json').read_text(encoding='utf-8'))
 
 def _或(k):
@@ -252,6 +253,24 @@ def _也一樣(句, 前, 題):
             return None
         受 = re.sub('\\b(?:his|her)\\b', 誰們 + "'s", 受)
     return (([源 + '.'] if 留 else []) + [f'{_大(誰們)} {_配(k[1], 誰們, k[1])} {受}.'], {'字': 'so', '義': '同一件事換人', '甲': 誰們, '乙': 源})
+_給同物 = re.compile(f"^(?P<誰>{_名}|He|She|The [a-z]+) (?P<v>[a-z]+) (?P<n>\\d+) (?P<x>[a-z]+s) to (?P<a>[A-Za-z' ]+?)(?P<接>\\.|,? and (?P<餘>.+))$")
+_倍給 = re.compile(f"^(?P<倍>half|twice|double|triple|(?:{_數詞}) times|\\d+ times) (?:{_或('那麼多')}|as many)(?: (?P<y>[a-z]+s))? to (?P<b>[A-Za-z' ]+)\\.$")
+
+def _同人那麼多(句, 前, 題):
+    後, 源, 留 = (None, _給同物.match(句), True)
+    if 源 and 源['餘']:
+        後 = _倍給.match(源['餘'])
+    elif 前 and (源 := _給同物.match(前[-1])) and (not 源['餘']):
+        m = re.match(f'^(?P<誰>{_名}|He|She|The [a-z]+) (?P<v>[a-z]+) (?P<餘>.+)$', 句)
+        後, 留 = (m and m['v'] == 源['v'] and (m['誰'] in (源['誰'], 'He', 'She')) and _倍給.match(m['餘']), False)
+    if not 後:
+        return None
+    n, 倍 = (int(源['n']), 後['倍'])
+    if 倍 == 'half' and n % 2:
+        return None
+    值 = n // 2 if 倍 == 'half' else n * (數詞.倍數詞.get(倍) or int(_值(倍.split()[0])))
+    頭 = [f"{源['誰']} {源['v']} {源['n']} {源['x']} to {源['a']}."] if 留 else []
+    return ([*頭, f"{源['誰']} {源['v']} {值} {後['y'] or 源['x']} to {後['b']}."], {'字': 'that many', '義': '同一個人再給一次', '倍': 倍, '值': 值})
 
 def _那麼多(句, 前, 題):
     m = re.search(f"\\b(half|twice|double|triple|{_數詞} times|\\d+ times|\\d+/\\d+)(?: of)? {_或('那麼多')}(?: ([a-z]+s))?", 句)
@@ -319,7 +338,7 @@ def _錢剩多少(句, 前, 題):
     if len(人) != 1 or re.search('\\b(?:his|her|their) (?:mother|father|mom|dad|sister|brother|friend|aunt|uncle)\\b', 題):
         return None
     return ([f'How much money does {人.pop()} have left?'], {'字': 'remains', '義': '那個人剩的'})
-讀法們 = [_整體裡, _指前面, _那個, _先後, _每對, _各照順序, _也一樣, _那麼多, _後來, _動詞就是, _多遠, _錢剩多少]
+讀法們 = [_同人那麼多, _整體裡, _指前面, _那個, _先後, _每對, _各照順序, _也一樣, _那麼多, _後來, _動詞就是, _多遠, _錢剩多少]
 
 def _句(s):
     s = s.strip().rstrip(',')

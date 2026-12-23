@@ -55,10 +55,196 @@ def 後半(尾: str) -> str:
     詞們 = 尾.split()
     k = next((i for i, w in enumerate(詞們) if w.lower() in _表()['接子句']), None)
     return '' if k is None else ' '.join(詞們[k:])
+_問頭 = '(?:how|what|calculate|find|determine)\\b'
+_條件頭 = '(?:if|when|while|suppose|supposing|assuming|given|knowing|considering|because|since|once|until|unless|as)\\b'
+_助 = {'do', 'does', 'did', 'will', 'would', 'can', 'could', 'should', 'must', 'is', 'are', 'was', 'were', 'have', 'has', 'had'}
+
+def _換成描述(問句: str, 前文: str) -> str:
+    import 問什麼
+    if (前 := 前文.strip()) and (新 := 問什麼.照題(f'{前} {問句.strip()}')) != f'{前} {問句.strip()}' and 新.startswith(前):
+        問句 = 新[len(前):].strip()
+    s = re.sub('\\s*[?.]+\\s*$', '', 問句.strip())
+    s = re.sub("(?i)\\bwhat's\\b", 'What is', s)
+    s = re.sub("(?<=[a-z])'ll\\b", ' will', re.sub("(?<=[a-z])'ve\\b", ' have', s))
+    s = re.sub('(?i),? assuming [^,]+$', '', s)
+    尾巴 = ''
+    if (m := re.match(f'(?i)(?!{_問頭})(?P<頭>[^,?]+), (?:then )?(?={_問頭})', s)):
+        if re.match(f'(?i){_條件頭}', m['頭']):
+            return ''
+        尾巴, s = (' ' + m['頭'][0].lower() + m['頭'][1:], s[m.end():])
+    s = re.sub('(?i)^(?:calculate|find|determine) (?=the )', 'What is ', s)
+    單 = ''
+    if (m := re.search('(?i),? \\(?in ([a-z]+)\\)?(?:, | (?=(?:do|does|did|will|would|is|are|was|were)\\b)|$)', s)) and re.match('(?i)how (?!many\\b)', s) and (m[1].lower() in _單位們()):
+        單, s = (m[1].lower(), (s[:m.start()] + ' ' + s[m.end():]).strip())
+    s = re.sub('(?i)\\b(?:will|would) (.{1,40}?) be able to ', 'can \\1 ', s)
+    import 骨架
+    if (m := re.match('(?i)^what (?:is|was|are|were|will be|would be) the (?P<共>(?:combined |grand )?total |combined )?(?P<什>number|amount) of (?P<餘>.+)$', s)):
+        句 = _幾個的(m['餘'], bool(m['共']), m['什'].lower(), 骨架._剖(s + '?'), s)
+        return 句 + 尾巴 + '.' if 句 else ''
+    if (m := re.match('(?i)^what (?:is|was|will be) the remaining number of ([a-z]+)$', s)):
+        return f'{占} {m[1]} are left{尾巴}.'
+    m = re.match('(?i)^how (\\w+)\\b', s)
+    字 = m[1].lower() if m else ''
+    if 字 not in _表()['單位資訊']:
+        return ''
+    if 字 == 'much' and (m := re.match('(?i)how much (?:money )?(do|does|did|will|would) (.+) cost$', s)) and (not re.search('\\b(?:it|to|if|when|that)\\b', m[2])):
+        單 = 單 or _單位('much', '', 前文)
+        return f"{m[2][0].upper() + m[2][1:]} {('costs' if m[1].lower() == 'does' else 'cost')} {占} {單}{尾巴}." if 單 else ''
+    文 = [t for t in 骨架._剖(s + '?') if t.text != '?']
+    助 = next((t for t in 文[2:] if t.text.lower() in _助), None)
+    if 助 is None and 字 == 'many' and (not 尾巴) and ((動 := next((t for t in 文 if t.dep_ == 'ROOT'), None)) is not None) and (動.i > 1) and (骨架._原形(動) == 'remain'):
+        return f'{占} {_接(文[2:])}.'
+    if 助 is None:
+        return ''
+    動 = 助 if 助.dep_ in ('ROOT', 'ccomp') and 助.pos_ in ('AUX', 'VERB') else 助.head
+    if (有 := next((t for t in 文[助.i + 1:動.i] if t.text.lower() == 'have' and t.i < 動.i), None)):
+        if 動.text.lower() in ('left', 'remaining', 'remain'):
+            主 = next((c for c in 動.children if c.dep_ in ('nsubj', 'nsubjpass') and 助.i < c.i < 有.i), None)
+            if 主 is None or min((t.i for t in 主.subtree)) != 助.i + 1:
+                return ''
+            眾 = 主.tag_ in ('NNS', 'NNPS') or 主.text.lower() in ('they', 'we', 'i', 'you') or any((c.dep_ == 'conj' for c in 主.children))
+            return _有剩(文, 助, 主, 有, 眾, 字, 單, 前文) + 尾巴 + '.'
+    主 = next((c for c in 動.children if c.dep_ in ('nsubj', 'nsubjpass') and c.i > 助.i), None)
+    if 主 is None or 動.i == 助.i or (動.tag_ == 'VBG' and 助.text.lower() not in _表()['be']) or (動.i < 主.i) or (主.text.lower() == 'there') or (動.pos_ not in ('VERB', 'AUX')):
+        return ''
+    物 = _接(文[2:助.i])
+    if (m := re.search('(?i) (?:in total|in all|altogether)$', 物)):
+        物, 尾巴 = (物[:m.start()], m[0] + 尾巴)
+    if 字 != 'many':
+        單 = 單 or _單位(字, 物.lower(), 前文)
+        if not 單 and (not 物):
+            return ''
+        物 = 單 if 物.lower() in ('', 'money') else f'{單} of {物}' if 單 and ' ' not in 物 else 物
+        if _表()['單位資訊'][字].get('留字'):
+            物 = f'{物} {字}'
+    主起, 主迄 = (助.i + 1, max((t.i for t in 主.subtree if t.i < 動.i)) + 1)
+    if 主.i < 主起 or any((t.i < 主起 and t.i > 助.i for t in 主.subtree)):
+        return ''
+    主字 = _接(文[主起:主迄])
+    中 = [t for t in 文[主迄:動.i] if t.text.lower() not in ('be', 'been', 'have')]
+    if any((t.dep_ == 'neg' for t in 文[助.i + 1:動.i])):
+        return f'{主字[:1].upper() + 主字[1:]} {助.text.lower()} {_接(文[主迄:動.i + 1])} {占} {物} {_接(文[動.i + 1:])}'.rstrip() + 尾巴 + '.' if 主迄 < 動.i else ''
+    眾 = 主.tag_ in ('NNS', 'NNPS') or 主.text.lower() in ('they', 'we', 'i', 'you') or any((c.dep_ == 'conj' for c in 主.children))
+    被 = any((c.dep_ == 'auxpass' for c in 動.children))
+    if 被:
+        return ''
+    助字, 原 = (助.text.lower(), 骨架._原形(動) if '_' not in 動.lemma_ else 動.text.lower())
+    if 原 == 'be':
+        return ''
+    末句 = re.split('(?<=[.!?]) +', 前文.strip())[-1]
+    if 助字 == 'would' and (re.search('(?i)\\b(?:if|had|were)\\b', 問句) or re.match("(?:[A-Z][\\w']*|(?:The|His|Her|Their|A|An) [\\w' ]+?) (?:had|were|was)\\b", 末句)):
+        return None
+    還差 = re.search('\\bmore\\b', 物) or any((t.text.lower() == 'still' for t in 中))
+    if 原 == 'have' and (not 還差) and (動.i + 2 < len(文) + 1) and (_接(文[動.i + 1:動.i + 2]).lower() == 'to') and (動.i + 2 < len(文)) and (文[動.i + 2].pos_ == 'VERB'):
+        if 文[動.i + 2].text.lower() == 'spend' and 動.i + 3 == len(文):
+            return ''
+        動 = 文[動.i + 2]
+        原, 助字 = (骨架._原形(動), 'does' if 助字 in ('will', 'would') and (not 眾) else 'do' if 助字 in ('will', 'would') else 助字)
+    if 助字 in ('do', 'does', 'did'):
+        述 = 'cost' if (助字, 原) == ('did', 'cost') else _形(助字, 原)
+    elif 助字 in ('will', 'would') and any((t.text.lower() == 'have' for t in 文[助.i:動.i])):
+        述 = _形('did', 原)
+    elif 助字 in ('will', 'would'):
+        述 = 原 if 眾 else _形('does', 原)
+    elif 助字 in ('have', 'has', 'had'):
+        述 = _形('did', 原)
+    elif 助字 in _表()['be'] and 動.tag_ == 'VBG':
+        if 原 == 'go' and _接(文[動.i + 1:動.i + 2]).lower() == 'to' and (動.i + 2 < len(文)) and (文[動.i + 2].pos_ == 'VERB'):
+            動 = 文[動.i + 2]
+            原 = 骨架._原形(動)
+        述 = _形('did' if 助字 in ('was', 'were') else 'do' if 眾 else 'does', 原)
+    elif 助字 in _表()['be']:
+        述 = f'{助字} {動.text}'
+    else:
+        述 = f'{助字} {原}'
+    k = 動.i + 1
+    if k + 1 < len(文) and 文[k].text.lower() == 'to' and (文[k + 1].pos_ == 'VERB') and (原 not in ('get', 'take', 'cost')) and (k + 2 == len(文) or 文[k + 2].pos_ in ('ADP', 'ADV', 'PART', 'SCONJ', 'CCONJ', 'PUNCT') or 文[k + 2].dep_ in ('prt', 'advmod', 'npadvmod', 'mark')):
+        述, k = (f'{述} to {文[k + 1].text}', k + 2)
+    if k < len(文) and (文[k].dep_ == 'prt' and 文[k].text.lower() not in ('in', 'on', 'at') or 文[k].text.lower() == 'home' or (文[k].text.lower() in _表()['附在動詞後'] and (not (k + 1 < len(文) and 文[k + 1].dep_ in ('det', 'poss'))))):
+        述, k = (f'{述} {文[k].text}', k + 1)
+    if 原 in ('take', 'cost') and 主.text.lower() == 'it' and (到 := next((t.i for t in 文[k:] if t.text.lower() == 'to'), None)) and (到 > k) and (文[k].pos_ in ('DET', 'NOUN', 'PROPN', 'PRON', 'ADJ', 'NUM')):
+        述, k = (f'{述} {_接(文[k:到])}', 到)
+    elif k < len(文) and (文[k].text.lower() in _表()['受詞代名詞'] or (文[k].text.lower() == 'her' and (k + 1 == len(文) or 文[k + 1].pos_ not in ('NOUN', 'ADJ', 'PROPN', 'NUM'))) or (文[k].dep_ in ('dative', 'dobj') and 文[k].pos_ == 'PROPN' and __import__('句子成分').是人名(文[k].text))):
+        述, k = (f'{述} {文[k].text}', k + 1)
+    餘 = 文[k:]
+    if len(餘) and 餘[-1].text.lower() in _表()['懸空介詞']:
+        述, 餘 = (f'{述} {_接(餘)}', [])
+    if 原 not in ('spend', 'take') and any((t.dep_ == 'dobj' and t.head.i == 動.i for t in 餘)) and re.match('(?:more )?(?:second|minute|hour|day|week|month|year)s?$', 物):
+        餘述 = _接(餘)
+        return ' '.join((x for x in (主字[:1].upper() + 主字[1:], _接(中), 述, 餘述, 'for', 占, 物) if x)) + 尾巴 + '.'
+    if 助字 not in ('do', 'does', 'did', 'will', 'would', 'have', 'has', 'had'):
+        述, 中 = (' '.join((x for x in (述.split()[0], _接(中), *述.split()[1:]) if x)), [])
+    句 = ' '.join((x for x in (主字[:1].upper() + 主字[1:], _接(中), 述, 占, 物, _接(餘)) if x))
+    return 句 + 尾巴 + '.'
+
+def _有剩(文, 助, 主, 有, 眾: bool, 字: str, 單: str, 前文: str) -> str:
+    物 = _接(文[2:助.i])
+    if 字 != 'many':
+        單 = 單 or _單位(字, 物.lower(), 前文)
+        物 = 單 or 物 if 物.lower() in ('', 'money') else f'{單} of {物}' if 單 and ' ' not in 物 else 物
+    主字 = _接(文[助.i + 1:有.i])
+    述 = 'had' if 助.text.lower() == 'did' else 'have' if 眾 else 'has'
+    return ' '.join((x for x in (主字[:1].upper() + 主字[1:], 述, 占, 物, _接(文[有.i + 1:])) if x))
+
+def _單位們() -> set:
+    d = _表()
+    return {y for v in d['單位資訊'].values() for u in v.get('單位', []) for y in (u, u + 's', d['複數例外'].get(u, u))} | {'dollars', 'cents'}
+
+def _接(詞們) -> str:
+    return ''.join((t.text + t.whitespace_ for t in 詞們)).strip()
+
+def _幾個的(餘: str, 共: bool, 什: str, 剖, s: str) -> str:
+    文 = [t for t in 剖 if t.text != '?']
+    頭 = next((t for t in 文 if t.text.lower() == 什 and t.i < 7), None)
+    of = 頭 is not None and next((c for c in 頭.children if c.text == 'of'), None)
+    物 = of and next((c for c in of.children if c.dep_ == 'pobj'), None)
+    if not 物:
+        return ''
+    關 = next((t for t in 文 if t.dep_ == 'relcl' and t.head in (頭, 物) and (t.i > 物.i)), None)
+    物字 = _接(文[of.i + 1:物.i + 1])
+    物字 = 'dollars' if 物字.lower() == 'money' else 物字
+    if 什 == 'amount' and 物字 != 'dollars':
+        return ''
+    末 = ' in total' if 共 else ''
+    if 關 is None:
+        後 = 文[物.i + 1:]
+        if 後 and 後[0].text.lower() in ('in', 'on', 'at', 'inside', 'under') and (物字 != 'dollars') and (not any((t.pos_ in ('VERB', 'AUX') for t in 後))):
+            return f'There are {占} {物字} {_接(後)}{末}'
+        return ''
+    主 = next((c for c in 關.children if c.dep_ in ('nsubj', 'nsubjpass')), None)
+    if 主 is None or 主.i <= 物.i:
+        return ''
+    if 主.text.lower() in ('that', 'which', 'who'):
+        return f'{占} {物字} {_接(文[主.i + 1:])}{末}'
+    起 = min((t.i for t in 主.subtree))
+    述 = 文[max((t.i for t in 主.subtree)) + 1:關.i + 1]
+    if any((t.dep_ in ('neg', 'auxpass') for t in 述)):
+        return ''
+    if 述[0].text.lower() in ('will', 'would'):
+        import 骨架
+        眾 = 主.tag_ in ('NNS', 'NNPS') or 主.text.lower() in ('they', 'we', 'i', 'you') or any((c.dep_ == 'conj' for c in 主.children))
+        原 = 骨架._原形(關)
+        動字 = 原 if 眾 else _形('does', 原)
+    else:
+        動字 = _接(述)
+    主字 = _接(文[起:max((t.i for t in 主.subtree)) + 1])
+    return ' '.join((x for x in (主字[:1].upper() + 主字[1:], 動字, 占, 物字, _接(文[關.i + 1:])) if x)) + 末
 
 def 還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
+    if 省物:
+        if (換 := _換成描述(問句, 前文)) is None:
+            return None
+        if 換:
+            return (換, None, '', '')
     d = _表()
     s = re.sub('\\s*[?.]+\\s*$', '', 問句.strip())
+    s = re.sub('(?i)^assuming [^,]+, (?=how |what )', '', s)
+    s = re.sub('(?i),? assuming [^,]+$', '', s)
+    if (m := re.match('(?i)^what (?:percent|percentage) (.*?)(?:is|are) ((?!there\\b).+)$', s)):
+        return (f'{占} percent {m[1]}is {m[2]}.', None, 'is', '')
+    if (m := re.match('(?i)^how much (?!money\\b)([a-z ]+?) (remains?|is left)\\b(.*)$', s)):
+        return (f'{占} {m[1]} {m[2]}{m[3]}.', None, m[2].split()[0].lower(), m[3].strip())
+    s = re.sub('(?i)^at least (?=how many )', '', s)
     m = re.match('(?i)^(?:what (?:is|was|are|were)|find) (the .+)$', s)
     if m:
         return (f'{m[1][0].upper()}{m[1][1:]} is {占}.', None, 'is', '')
@@ -82,6 +268,9 @@ def 還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
         物 = 單 if 物.lower() in ('', 'money') else f'{單} of {物}' if 單 and ' ' not in 物 else 物
         if d['單位資訊'][字].get('留字'):
             物 = f'{物} {字}'
+    if 助 in ('do', 'does', 'did') and 物 and 後 and re.match('(?i)(?:\\d|(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)$)', 後[0]) and (價 := next((i for i, w in enumerate(後) if w in d['標價動詞']), 0)):
+        主 = ' '.join(後[:價])
+        return (' '.join([主[0].upper() + 主[1:], 'cost' if 助 != 'does' else 'costs', 占, 物, *後[價 + 1:]]) + '.', 主, 'cost', ' '.join(後[價 + 1:]))
     if not 後 or 後[0] == 'not':
         return (f"{占} {物} {助} {' '.join(後)}.", None, 助, ' '.join(後)) if 省物 and len(後) > 1 and 物 and (助 in d['be']) else None
     if 後[0].lower() == 'there':

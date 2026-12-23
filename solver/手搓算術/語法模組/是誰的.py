@@ -1,0 +1,35 @@
+# -*- coding: utf-8 -*-
+from 讀者寫行 import 字表
+
+def 小類(小: str, 大: str) -> bool:
+    小, 大 = (小.lower(), 大.lower())
+    return 小.endswith(' ' + 大) and (' of ' not in 小 or ' of ' in 大) or 小.startswith(大 + ' of ')
+
+def _手上的小類(人, 物, 提過, 有量) -> list:
+    return [] if (人, 物) in 有量 or 物 not in 提過 else [o for q, o in 有量 if q == 人 and o in 提過 and 小類(提過[o].字, 提過[物].字)]
+
+def 歸到(f, 提過, 有量):
+    小 = _手上的小類(f[3], f[5], 提過, 有量)
+    return 小[0] if len(小) == 1 else None
+
+def 說不清(問的: tuple, f: list, 事們: list, 提過: dict, 有量: set, 動詞: str, 兩頭=False):
+    人, 物 = 問的
+    if 物 not in 提過 or f[5] not in 提過 or 提過[物].字.split()[-1] != 提過[f[5]].字.split()[-1]:
+        return None
+    if 人 in f[3:5] and _手上的小類(人, f[5], 提過, 有量):
+        return f'{提過[f[5]].字} 是哪一種，沒說'
+    if 人 in f[3:5] and (人, f[5]) not in 有量 and 小類(提過[物].字, 提過[f[5]].字):
+        return f'{提過[f[5]].字} 是不是 {提過[物].字}，沒說'
+    if 人 in f[3:5] and (人, f[5]) in 有量:
+        return None
+    if 人 in 提過 and 人 not in f[3:5] and 提過[人].稱 and any((p in 提過 and 提過[p].字 == 提過[人].稱 for p in f[3:5])):
+        return f'{提過[人].稱} 是不是 {提過[人].字}，沒說'
+    手上 = {*有量, *((g[4], g[5]) for g in 事們 if g[0] in ('移轉', '取分') and g[3] == '外' and (g[4] in 提過) and 提過[g[4]].字[0].isupper())}
+    別人有 = [q for q, o in 手上 if o in 提過 and (o == f[5] or 小類(提過[o].字, 提過[f[5]].字))]
+    動 = [p for p in f[3:5] if p in 提過]
+    if 動 and (f[3] in 提過 and str(f[6]).startswith('k') or 動詞 in 字表()['從地方拿的動作']) and ((動[0], f[5]) not in 有量) and any((q != 動[0] for q in 別人有)):
+        return f'{提過[動[0]].字} 動的那些 {提過[f[5]].字} 是從哪裡來的，沒說'
+    for p in () if 兩頭 else 動:
+        if 提過[p].字.islower() and (p, f[5]) not in 有量 and (p != 人 or 提過[p].字 in 字表()['泛稱的人']) and (人 not in f[3:5] or p == 人) and any((q != p and (o == f[5] or (o in 提過 and 小類(提過[f[5]].字, 提過[o].字))) for q, o in 手上)):
+            return f'{提過[p].字} 那幾個 {提過[f[5]].字} 是誰的，沒說'
+    return None

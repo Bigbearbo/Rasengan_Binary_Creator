@@ -41,7 +41,14 @@ def 問一次(描述: str, 問: str) -> tuple:
     完 = [x for x in 有 if x['停'] is None]
     return (r, (完 or 有 or [{'句': [], '表': [], '停': '沒走逐句讀'}])[0])
 
+def 新入口問一次(描述: str, 問: str) -> tuple:
+    import 描述入口
+    r = 描述入口.解(描述 + ' ' + 問)
+    return ({**r, '答者': '描述入口'}, {'句': [], '表': r['行們'], '停': r['因'] if r['因'].startswith('描述沒讀懂') else None})
+
 def 判(r: dict, 標: str) -> str:
+    if 標 is None:
+        return '不判'
     if r.get('判') != '答':
         return '對' if 標 == '拒' else '拒'
     if 標 == '拒':
@@ -51,8 +58,9 @@ def 判(r: dict, 標: str) -> str:
     except ValueError:
         return '對' if str(r['答']) == 標 else '錯'
 
-def 跑(題檔: str, 只: str | None=None, 細: bool=False) -> dict:
-    計 = {'問': 0, '對': 0, '錯': 0, '拒': 0, '比': 0, '表同': 0, '段': 0, '整段表同': 0, '描述讀完': 0}
+def 跑(題檔: str, 只: str | None=None, 細: bool=False, 問一次=問一次) -> dict:
+    計 = {'問': 0, '對': 0, '錯': 0, '拒': 0, '不判': 0, '比': 0, '表同': 0, '段': 0, '整段表同': 0, '描述讀完': 0}
+    組計 = {}
     for 行 in open(題檔, encoding='utf-8'):
         段 = json.loads(行)
         if 只 and 只 != 段['名']:
@@ -70,6 +78,8 @@ def 跑(題檔: str, 只: str | None=None, 細: bool=False) -> dict:
             比 = ''
             if 基 is None:
                 基 = 跡
+                if '組' in 段:
+                    組計.setdefault(段['組'], {'對': 0, '錯': 0, '拒': 0})[果] += 1
             else:
                 同 = sorted(跡['表']) == sorted(基['表']) and 跡['停'] == 基['停']
                 計['比'] += 1
@@ -93,10 +103,12 @@ def 跑(題檔: str, 只: str | None=None, 細: bool=False) -> dict:
         if 細 and 基:
             for x in 基['表']:
                 print('     ', x)
-    print(f"\n{計['段']} 段 {計['問']} 問：對 {計['對']}、錯 {計['錯']}、拒 {計['拒']}；表跟該段第一問相同 {計['表同']}/{計['比']}（整段都相同 {計['整段表同']}/{計['段']} 段）；描述全部讀完的 {計['描述讀完']}/{計['問']} 問")
+    for 組, 數 in 組計.items():
+        print(f'組 {組}：' + '、'.join((f'{k} {v}' for k, v in 數.items())))
+    print(f"\n{計['段']} 段 {計['問']} 問：對 {計['對']}、錯 {計['錯']}、拒 {計['拒']}{('、沒標答只比表 ' + str(計['不判']) if 計['不判'] else '')}；表跟該段第一問相同 {計['表同']}/{計['比']}（整段都相同 {計['整段表同']}/{計['段']} 段）；描述全部讀完的 {計['描述讀完']}/{計['問']} 問")
     return 計
 if __name__ == '__main__':
     參 = sys.argv[1:]
     只 = 參[參.index('--名') + 1] if '--名' in 參 else None
     檔 = [x for x in 參 if x.endswith('.jsonl')]
-    跑(檔[0] if 檔 else os.path.join('分層', '換問句_1223.jsonl'), 只, '--細' in 參)
+    跑(檔[0] if 檔 else os.path.join('分層', '換問句_1223.jsonl'), 只, '--細' in 參, 新入口問一次 if '--新入口' in 參 else 問一次)

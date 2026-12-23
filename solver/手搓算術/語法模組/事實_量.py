@@ -1,0 +1,91 @@
+# -*- coding: utf-8 -*-
+import re
+from 事實種類 import 一種, 分不清, 拿, 登記
+from 讀者寫行 import 字表
+
+@登記
+class 量(一種):
+    名, 說有多少, 重播欄 = ('量', True, ('主體', '物品', '值'))
+
+    def 帳格(self, 參):
+        return [(參[0], 參[1])]
+
+    def 補(self, 空, f, 看):
+        if 空['缺'] != '人' or 空['原字']:
+            return None
+        填 = 看.帳.填
+        有的人 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if 填.get(o, o) == 填.get(f[4], f[4]) and 填.get(p, p) in 看.帳.提過}
+        出過 = self._出過(f, 看) & {*有的人}
+        if f[5] == 'x' and 看.說的時候(f) == '現在' and (len((全 := self._自己有(f, 看, 出過))) > 1) and 全 & 出過 and (not self._加不得(f, 看)):
+            return ('+'.join(sorted(全)), '沒說是誰的，算全部')
+        if f[5] == 'x' and 出過 and self._別人自己也有(f, 看, 出過):
+            出過 = set()
+        候 = [(p, f'{事} 有那樣東西') for p, 事 in 有的人.items() if not 出過 or p in 出過]
+        if not 候:
+            return ('那裡', '沒說在哪，記在那裡')
+        if 看.說的時候(f) != '現在' and f[5] != 'x' and ('那裡' not in 有的人):
+            候.append(('那裡', '沒說在哪'))
+        return {空['代號']: 候}
+
+    @staticmethod
+    def _加不得(f, 看) -> bool:
+        填 = 看.帳.填
+        if any((g[0] == '量' and g[1] != f[1] and (g[1] in 看.源們) and (看.說的時候(g) == '現在') for g in 看.帳.事實)):
+            return True
+        return any((g[0] == '移轉' and 填.get(g[5], g[5]) == 填.get(f[4], f[4]) and ('外' not in g[3:5]) for g in 看.帳.事實))
+
+    @staticmethod
+    def _自己有(f, 看, 出過) -> set:
+        填, 自己有 = (看.帳.填, set())
+        for g in 看.帳.事實:
+            if g[1] == f[1] or g[0] not in ('移轉', '量') or (g[0] == '量' and (g[1] not in 看.源們 or not any((格 == '主' for 格, _, _ in 看.文們(g))))):
+                continue
+            人, 物 = (g[4], g[5]) if g[0] == '移轉' else (g[3], g[4])
+            if 填.get(物, 物) == 填.get(f[4], f[4]) and 填.get(人, 人) in 看.帳.提過 and (not (g[0] == '移轉' and 填.get(g[3], g[3]) in 出過)):
+                自己有.add(填.get(人, 人))
+        return 自己有
+
+    def _別人自己也有(self, f, 看, 出過) -> bool:
+        自己有 = self._自己有(f, 看, 出過)
+        return bool(自己有 & 出過 and 自己有 - 出過)
+
+    @staticmethod
+    def _出過(f, 看) -> set:
+        填 = 看.帳.填
+        return {填.get(p, p) for g in 看.帳.事實 for p, o in 拿(g[0]).少掉(g[3:]) if 填.get(o, o) == 填.get(f[4], f[4])}
+
+    def 挑(self, 空, f, 候, 看):
+        if 空['缺'] != '人' or not {*re.findall('[a-z]+', 看.句.lower())} & {*字表()['問法的字']['剩下']}:
+            return 候
+        if f[5] == 'x' and (not 空['原字']) and self._別人自己也有(f, 看, self._出過(f, 看)):
+            return 候
+        return [x for x in 候 if x[0] in self._出過(f, 看)] or 候
+
+    def 變成(self, f, 看):
+        人們 = f[3].split('+')
+        各 = len(人們) > 1 and any((格 == '依' and 字.lower() == 'each' for 格, _, 字 in 看.文們(f)))
+        if len(人們) == 1 or (各 and 看.問):
+            self._先後說清楚了嗎(f, 看)
+            return super().變成(f, 看)
+        if 各:
+            出 = [[f[0], f'{f[1]}.{i}', f[2], p, *f[4:]] for i, p in enumerate(人們, 1)]
+            for g in 出:
+                看.抄來源(f, g, 看.角色(f))
+            return 出
+        return [['加總', f[1], f[2], f[5], ['部', *(f'{p}.{f[4]}@{f[2]}' for p in 人們)]]]
+
+    def _先後說清楚了嗎(self, f, 看):
+        if 看.問 or 看.說的時候(f) or any((g[0] == '早於' and f[1] in g[3:] for g in 看.帳.事實)):
+            return
+        填, 單 = (看.帳.填, 看.叫(f[4]).lower().split(' of ')[0].rstrip('s'))
+        主 = 看.換(f[3], 填)
+        前 = [g for g in 看.出 if any((看.換(p, 填) == 主 and (o == f[4] or (單 != 看.叫(f[4]).lower().rstrip('s') and 看.叫(o).lower().rstrip('s') == 單)) for p, o in 看.帳格(g)))]
+        if 前 and (not any((拿(g[0]).說有多少 for g in 前))):
+            raise 分不清(f'先講了有進有出，才說 {看.叫(f[3])} 有 {f[5]} 個 {看.叫(f[4])}：是之前還是之後，沒說')
+
+    def 整理(self, 事們, 要, 看):
+        import 換成元
+        return (換成元.換(事們, 要, 看), 要)
+
+    def 找(self, 要, 事們, 看):
+        return 看.加起來(self.帳格(要[3:]))

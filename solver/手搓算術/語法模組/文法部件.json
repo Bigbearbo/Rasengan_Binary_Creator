@@ -1,0 +1,507 @@
+{
+ "說明": "文法部件.py 用的字。前半從 Neon 的 文法核心（#514 v21）抽來，只留問得到的；型別照詞網的上位詞分，不列名詞清單。",
+ "動名詞動詞": [
+  "enjoy",
+  "avoid",
+  "finish",
+  "mind",
+  "suggest",
+  "keep",
+  "practice",
+  "practise",
+  "admit",
+  "deny",
+  "consider",
+  "miss",
+  "postpone",
+  "delay",
+  "risk",
+  "imagine",
+  "quit",
+  "recommend",
+  "dislike",
+  "escape",
+  "regret"
+ ],
+ "不定詞動詞": [
+  "afford",
+  "agree",
+  "appear",
+  "arrange",
+  "attempt",
+  "choose",
+  "claim",
+  "consent",
+  "decide",
+  "demand",
+  "deserve",
+  "determine",
+  "expect",
+  "fail",
+  "hesitate",
+  "hope",
+  "intend",
+  "learn",
+  "manage",
+  "need",
+  "offer",
+  "plan",
+  "prepare",
+  "pretend",
+  "promise",
+  "refuse",
+  "seek",
+  "seem",
+  "strive",
+  "tend",
+  "threaten",
+  "volunteer",
+  "want",
+  "wish"
+ ],
+ "雙補語動詞": [
+  "like",
+  "love",
+  "hate",
+  "begin",
+  "start",
+  "continue",
+  "prefer",
+  "stop",
+  "remember",
+  "forget",
+  "try",
+  "regret"
+ ],
+ "不可數名詞": [
+  "water",
+  "milk",
+  "sugar",
+  "money",
+  "time",
+  "information",
+  "bread",
+  "rice",
+  "homework",
+  "advice",
+  "music",
+  "juice",
+  "salt",
+  "flour",
+  "rain",
+  "snow",
+  "coffee",
+  "tea",
+  "sand",
+  "butter",
+  "cheese",
+  "meat",
+  "air",
+  "furniture",
+  "luggage",
+  "soup",
+  "oil",
+  "honey",
+  "gold",
+  "paper",
+  "weather",
+  "news",
+  "traffic",
+  "fun",
+  "equipment",
+  "progress",
+  "heat",
+  "courage",
+  "noise",
+  "shock"
+ ],
+ "持續時間單位": [
+  "second",
+  "seconds",
+  "minute",
+  "minutes",
+  "hour",
+  "hours",
+  "day",
+  "days",
+  "week",
+  "weeks",
+  "month",
+  "months",
+  "year",
+  "years",
+  "decade",
+  "decades",
+  "ages",
+  "long",
+  "while"
+ ],
+ "過去標記": [
+  "yesterday",
+  "last",
+  "ago",
+  "earlier",
+  "once"
+ ],
+ "未來標記": [
+  "tomorrow",
+  "soon",
+  "later",
+  "tonight"
+ ],
+ "進行標記": [
+  "now",
+  "right now",
+  "at the moment",
+  "at this moment",
+  "currently",
+  "look!",
+  "listen!"
+ ],
+ "地點先行詞": [
+  "city",
+  "town",
+  "village",
+  "school",
+  "park",
+  "house",
+  "room",
+  "hotel",
+  "shop",
+  "store",
+  "restaurant",
+  "hospital",
+  "library",
+  "country",
+  "place",
+  "street",
+  "beach",
+  "island",
+  "office",
+  "museum",
+  "station",
+  "garden",
+  "cafe",
+  "farm",
+  "building",
+  "factory",
+  "hall",
+  "airport",
+  "theater",
+  "theatre",
+  "campus",
+  "company",
+  "branch",
+  "studio",
+  "lab",
+  "laboratory",
+  "clinic",
+  "market",
+  "warehouse",
+  "center",
+  "centre"
+ ],
+ "型別": {
+  "人": [
+   "person.n.01"
+  ],
+  "動物": [
+   "animal.n.01"
+  ],
+  "食物": [
+   "food.n.01",
+   "food.n.02"
+  ],
+  "飲料": [
+   "beverage.n.01"
+  ],
+  "讀物": [
+   "publication.n.01",
+   "writing.n.02"
+  ],
+  "穿戴": [
+   "clothing.n.01",
+   "footwear.n.02",
+   "headdress.n.01",
+   "jewelry.n.01"
+  ],
+  "車": [
+   "vehicle.n.01"
+  ],
+  "容器": [
+   "container.n.01"
+  ],
+  "植物": [
+   "plant.n.02"
+  ],
+  "地方": [
+   "location.n.01",
+   "structure.n.01",
+   "area.n.05",
+   "geographical_area.n.01",
+   "way.n.06"
+  ],
+  "時間": [
+   "",
+   ""
+  ],
+  "錢": [
+   "money.n.01"
+  ],
+  "東西": [
+   "artifact.n.01",
+   "object.n.01",
+   "matter.n.03"
+  ]
+ },
+ "一群": [
+  "social_group.n.01",
+  "gathering.n.01",
+  "people.n.01"
+ ],
+ "關係詞": {
+  "who": [
+   "人"
+  ],
+  "whom": [
+   "人"
+  ],
+  "which": [
+   "非人"
+  ],
+  "that": [
+   "人",
+   "非人"
+  ],
+  "whose": [
+   "人",
+   "非人"
+  ],
+  "where": [
+   "地方"
+  ],
+  "when": [
+   "時間"
+  ]
+ },
+ "沒做成": [
+  "forget",
+  "refuse",
+  "fail",
+  "decline",
+  "avoid",
+  "miss"
+ ],
+ "做成了": [
+  "manage",
+  "remember",
+  "happen"
+ ],
+ "還不知道": [
+  "want",
+  "plan",
+  "hope",
+  "decide",
+  "promise",
+  "try",
+  "need",
+  "wish",
+  "expect",
+  "agree",
+  "offer",
+  "prepare",
+  "like",
+  "love",
+  "ask",
+  "intend",
+  "start",
+  "begin"
+ ],
+ "差一點": [
+  "almost",
+  "nearly"
+ ],
+ "未定助": [
+  "may",
+  "might",
+  "can",
+  "could",
+  "should",
+  "would",
+  "must",
+  "shall"
+ ],
+ "已完成": [
+  "already",
+  "just",
+  "ever",
+  "yet"
+ ],
+ "反身": {
+  "he": "himself",
+  "she": "herself",
+  "it": "itself",
+  "they": "themselves",
+  "we": "ourselves",
+  "i": "myself",
+  "you": "yourself"
+ },
+ "格": {
+  "主": [
+   "i",
+   "he",
+   "she",
+   "we",
+   "they"
+  ],
+  "受": [
+   "me",
+   "him",
+   "her",
+   "us",
+   "them",
+   "it",
+   "you"
+  ],
+  "所有": [
+   "my",
+   "your",
+   "his",
+   "her",
+   "its",
+   "our",
+   "their"
+  ],
+  "所有代": [
+   "mine",
+   "yours",
+   "his",
+   "hers",
+   "ours",
+   "theirs"
+  ],
+  "反身": [
+   "myself",
+   "yourself",
+   "himself",
+   "herself",
+   "itself",
+   "ourselves",
+   "themselves",
+   "yourselves"
+  ]
+ },
+ "人稱": {
+  "he": [
+   "單",
+   "男"
+  ],
+  "him": [
+   "單",
+   "男"
+  ],
+  "his": [
+   "單",
+   "男"
+  ],
+  "himself": [
+   "單",
+   "男"
+  ],
+  "she": [
+   "單",
+   "女"
+  ],
+  "her": [
+   "單",
+   "女"
+  ],
+  "hers": [
+   "單",
+   "女"
+  ],
+  "herself": [
+   "單",
+   "女"
+  ],
+  "it": [
+   "單",
+   "物"
+  ],
+  "its": [
+   "單",
+   "物"
+  ],
+  "itself": [
+   "單",
+   "物"
+  ],
+  "they": [
+   "複",
+   ""
+  ],
+  "them": [
+   "複",
+   ""
+  ],
+  "their": [
+   "複",
+   ""
+  ],
+  "theirs": [
+   "複",
+   ""
+  ],
+  "themselves": [
+   "複",
+   ""
+  ],
+  "we": [
+   "我們",
+   ""
+  ],
+  "us": [
+   "我們",
+   ""
+  ],
+  "our": [
+   "我們",
+   ""
+  ],
+  "ourselves": [
+   "我們",
+   ""
+  ],
+  "i": [
+   "我",
+   ""
+  ],
+  "me": [
+   "我",
+   ""
+  ],
+  "my": [
+   "我",
+   ""
+  ],
+  "mine": [
+   "我",
+   ""
+  ],
+  "myself": [
+   "我",
+   ""
+  ]
+ },
+ "數量詞": {
+  "many": "可數複",
+  "few": "可數複",
+  "a few": "可數複",
+  "several": "可數複",
+  "much": "不可數",
+  "little": "不可數",
+  "a little": "不可數",
+  "a": "可數單",
+  "an": "可數單"
+ }
+}

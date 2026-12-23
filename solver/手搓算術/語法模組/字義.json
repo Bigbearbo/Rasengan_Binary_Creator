@@ -241,6 +241,101 @@
    "at the beginning"
   ]
  },
+ "先做完": {
+  "說明": "After／Upon Ving、Having Ved，S 現在有 N：先做一件事、後來剩多少 → 拆成兩句。動作和「一整堆」的字取自 Codex 基本讀者_496（increase／roles／scope／詞義.json）",
+  "頭": [
+   "after",
+   "upon",
+   "having"
+  ],
+  "得到": [
+   "add",
+   "acquire"
+  ],
+  "還有": [
+   "has",
+   "had",
+   "owns",
+   "owned",
+   "possesses",
+   "possessed",
+   "retains",
+   "retained",
+   "keeps",
+   "kept"
+  ],
+  "整堆": [
+   "supply",
+   "stock",
+   "collection"
+  ],
+  "整筆錢": [
+   "funds",
+   "money",
+   "savings",
+   "cash",
+   "balance"
+  ]
+ },
+ "佔": {
+  "說明": "Red balls account for 35% of the 480 balls＝480 個裡 35% 是 red",
+  "字": [
+   "account for",
+   "accounts for",
+   "represent",
+   "represents",
+   "make up",
+   "makes up"
+  ]
+ },
+ "留下": {
+  "說明": "gave some to Ben and kept 8：自己還有 8 個",
+  "字": [
+   "kept",
+   "keeps",
+   "retained",
+   "retains"
+  ]
+ },
+ "不含": {
+  "說明": "20 people, not including 8 children：那 8 個不在 20 裡，問全部要再加",
+  "字": [
+   "not including",
+   "not counting",
+   "excluding"
+  ],
+  "什麼人都可能是": [
+   "boys",
+   "girls",
+   "men",
+   "women"
+  ],
+  "也是人": [
+   "workers"
+  ]
+ },
+ "整段期間": {
+  "說明": "這些動作說的是『這幾天都照平常過』，後面的天數可以給前面『每天…』用；別的動作（玩 6 天）不行",
+  "字": [
+   "work",
+   "continue",
+   "keep",
+   "do",
+   "stay",
+   "follow",
+   "repeat",
+   "train",
+   "practice",
+   "go",
+   "be",
+   "last"
+  ],
+  "機器": [
+   "run",
+   "operate",
+   "spin"
+  ]
+ },
  "帶給": {
   "說明": "把東西帶到一個人那裡＝交給他；帶到地方（to school）不是",
   "字": [
@@ -401,6 +496,89 @@
    "has repaid"
   ],
   "問": "\\b(?:owes?|left to pay|left to repay|still has to pay|still have to pay|need to pay back|have to pay back|have to repay)\\b"
+ },
+ "單個進出": {
+  "說明": "A passenger gets on／Ann leaves：主詞是一個人（一隻），也是進來或離開 1 個。進出的動詞用 問句殼「不及物得失」那張共用表；這裡只放那張表沒分的：只說去哪裡的、要接地方才算進來的、一次不只一個的、怎麼走的副詞",
+  "只說去哪": [
+   "go home",
+   "return home",
+   "head home",
+   "walk home",
+   "run home",
+   "drive home",
+   "go inside",
+   "go to lunch",
+   "go to work",
+   "go to school"
+  ],
+  "接地方才算進來": [
+   "land"
+  ],
+  "加入": [
+   "join"
+  ],
+  "跟他們一起": [
+   "them",
+   "the others",
+   "the group",
+   "the crowd"
+  ],
+  "沒有人": [
+   "nobody",
+   "no one",
+   "no-one",
+   "none",
+   "none of them"
+  ],
+  "死了": {
+   "說明": "A fish dies：牠還在缸裡，算不算還有幾條說不準（問還活著幾條、剩幾條才能減）",
+   "字": [
+    "die"
+   ]
+  },
+  "開車走": {
+   "說明": "There are 10 cars in the garage. Tom drives away：走的是 Tom，車多半也走了，幾台沒說",
+   "字": [
+    "drive",
+    "ride",
+    "sail"
+   ]
+  },
+  "變成別的": {
+   "egg": "hatch",
+   "bud": "bloom",
+   "seed": "sprout"
+  },
+  "不知幾個": [
+   "they",
+   "he",
+   "she",
+   "everyone",
+   "everybody",
+   "someone",
+   "somebody",
+   "all of them",
+   "some of them",
+   "most of them",
+   "both of them"
+  ],
+  "副詞": [
+   "early",
+   "late",
+   "again",
+   "too",
+   "alone",
+   "quietly",
+   "quickly",
+   "suddenly",
+   "then",
+   "also",
+   "later",
+   "soon",
+   "now",
+   "together",
+   "as well"
+  ]
  },
  "每第幾": {
   "得到": [

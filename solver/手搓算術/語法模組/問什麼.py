@@ -34,7 +34,7 @@ def _數的物(身):
             if 字 in 答案單位._停 or 字 in ('more', 'fewer', 'less'):
                 break
             單 = 答案單位._單(字)
-            if 單 in _不是物 or ((u := 單位換算.單位(字)) and any((k in u.dim for k in _維))):
+            if 單 in _不是物 or (單 != 'cup' and (u := 單位換算.單位(字)) and any((k in u.dim for k in _維))):
                 break
             if 單 != 字 or 字 in ('people', 'children', 'sheep', 'fish'):
                 出.add(單)

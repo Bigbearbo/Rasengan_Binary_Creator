@@ -226,6 +226,41 @@
  },
  "規則": [
   {
+   "狀態": "說法=買幾元的東西",
+   "例": "Tom buys 6 dollars of rice.（花 6 元，不是得到 6 元；幾包米沒說）",
+   "中": true,
+   "式": "\\b(buy|purchase|order)(s?) (\\$ ?\\d[\\d,.]*|\\d[\\d,.]* (?:dollars?|cents?|euros?))(?: worth)? of (?!the (?:money|dollars|cents)\\b|change\\b)",
+   "換": "spend{2} {3} on "
+  },
+  {
+   "狀態": "說法=買幾元的東西",
+   "例": "Tom bought $6 worth of rice.",
+   "中": true,
+   "式": "\\b(?:bought|purchased|ordered) (\\$ ?\\d[\\d,.]*|\\d[\\d,.]* (?:dollars?|cents?|euros?))(?: worth)? of (?!the (?:money|dollars|cents)\\b|change\\b)",
+   "換": "spent {1} on "
+  },
+  {
+   "狀態": "說法=買幾元的東西",
+   "例": "Tom gets 6 dollars worth of rice at the store.（一定要有 worth：gets 6 dollars of change 是拿到錢）",
+   "中": true,
+   "式": "\\bget(s?) (\\$ ?\\d[\\d,.]*|\\d[\\d,.]* (?:dollars?|cents?|euros?)) worth of (?=[a-z]+(?: [a-z]+)? (?:at|from) (?:the|a) )",
+   "換": "spend{1} {2} on "
+  },
+  {
+   "狀態": "說法=買幾元的東西",
+   "例": "spends 6 dollars on rice and 5 dollars of beans",
+   "中": true,
+   "式": "\\b((?:spends?|spent) (?:\\$ ?\\d|\\d[\\d,.]* (?:dollars?|cents?|euros?))[^.]*?(?: and|, and|,)) (\\$ ?\\d[\\d,.]*|\\d[\\d,.]* (?:dollars?|cents?|euros?))(?: worth)? of ",
+   "換": "{1} {2} on "
+  },
+  {
+   "狀態": "說法=賣幾元的東西",
+   "例": "Tom sells 6 dollars of rice.",
+   "中": true,
+   "式": "\\b(sells?|sold) (\\$ ?\\d[\\d,.]*|\\d[\\d,.]* (?:dollars?|cents?|euros?))(?: worth)? of ([a-z]+(?: (?!to\\b|at\\b|on\\b|in\\b|and\\b|from\\b)[a-z]+)?)",
+   "換": "{1} {3} for {2}"
+  },
+  {
    "狀態": "說法=縮寫否定",
    "例": "How many students don't ride the bus?",
    "中": true,

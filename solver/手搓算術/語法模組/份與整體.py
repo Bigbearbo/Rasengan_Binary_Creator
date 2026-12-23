@@ -9,6 +9,7 @@ import 句子成分
 import 單位換算
 import 每句出事實 as 每
 import 詞形
+import 開題守門
 _詞 = json.loads((Path(__file__).resolve().parent / '份與整體.json').read_text(encoding='utf-8'))
 _縮寫 = [(re.compile(a, re.I), b) for a, b in _詞['縮寫']]
 _分片 = 每._分片.replace('(?P<f>', '(?:')
@@ -43,7 +44,12 @@ _組 = {}
 for _g, _ws in _詞['互斥組'].items():
     for _w in _ws:
         _組.setdefault(根(_w), set()).add(_g)
-_集 = {k: {根(w) for w in _詞[k]} for k in ('不可數', '錢', '通稱', '人稱', '部件', '單個部件', '持', '養', '留', '活動', '取用', '失補', '得補', '收到', '賺付', '單選動', '染', '離開', '看到', '處理', '吃喝', '向誰拿', '被動不明', '平均詞', '成人', '靜動', '小孩')}
+_集 = {k: {根(w) for w in _詞[k]} for k in ('不可數', '錢', '通稱', '真類', '人稱', '部件', '單個部件', '持', '養', '留', '活動', '取用', '失補', '得補', '收到', '賺付', '單選動', '染', '離開', '看到', '處理', '吃喝', '向誰拿', '被動不明', '平均詞', '成人', '靜動', '小孩')}
+_近 = [{根(w) for w in g} for g in _詞['互斥同邊']]
+
+def 互斥(甲: str, 乙: str) -> bool:
+    a, b = (根(甲), 根(乙))
+    return a != b and (bool(_組.get(a, set()) & _組.get(b, set())) or any(({a, b} <= set(g) for g in _詞['互斥_點名'].values()))) and (not any(({a, b} <= g for g in _近)))
 _也 = re.compile('\\b(?:' + _詞['也'] + ')\\b', re.I)
 _同動 = [{根(w) for w in g} for g in _詞['同動']]
 
@@ -57,6 +63,18 @@ def _複數(w: str) -> bool:
 def _屬(a: str, b: str) -> bool:
     from 常識 import 集合
     return 集合.屬於(a, b).get('值') == 1
+
+def _只算是的(z, g, 名: str):
+    from 常識 import 集合
+    判 = [(p['值'], 集合.屬於(p['頭'], 名)['值'] if p.get('頭') else None) for p in g['份']]
+    是 = [v for v, x in 判 if x == 1]
+    if len(是) == len(判) or all((x is None for _, x in 判)):
+        return None
+    if not 是 or any((x is None for _, x in 判)):
+        raise 不懂(f'有的東西算不算 {名} 說不準')
+    v = z.新(名, 'item')
+    z.加總(v, 是)
+    return v
 
 def _合稱(g, 名: str, 題: str) -> bool:
     from 常識 import 集合
@@ -1111,7 +1129,7 @@ def _問(z, 字, 尾, 旗, 起, 錢):
             raise 不懂('重疊的問句')
         return _問重疊(z, 末, 原尾 if not re.search('\\b(?:only|just|exactly)\\b', z.題問) else 'only ' + 原尾)
     人 = z.誰(主) if 主 else None
-    if re.search('\\bown\\b', 尾) and any((g['事'] for g in z.群們)):
+    if re.search('\\bown\\b', 尾) and (any((g['事'] for g in z.群們)) or 開題守門.問擁有卻只寫借還(f'{z.題} {z.題問}')):
         raise 不懂('own 問的是誰的，不是現在有幾個')
     if 名 in _集['部件'] | _集['單個部件']:
         if 否 or 剩 or 起 or 形 or 時 or 末['事']:
@@ -1186,7 +1204,8 @@ def _問(z, 字, 尾, 旗, 起, 錢):
             講過 = _只說了樣子(g) and any((r[0] == '量' and r[1] == g['現'] for r in z.行))
             if g['份'] and (not g['封']) and (not 靜) and (not 講過) or ((g.get('活') or g.get('處理')) and 動 == 'have'):
                 raise 不懂('講了幾份又問整體')
-            中.append(g['現'])
+            只 = _只算是的(z, g, 名) if 餘詞 and 名 in _集['真類'] and (len(g['份']) > 1) and all((p['類'] == '名' for p in g['份'])) else None
+            中.append(只 or g['現'])
         for p in g['份']:
             標 = p['詞'] - z.群詞(g) or p['詞']
             if (餘詞 == 標 or (餘詞 and 餘詞 < 標 and (not any((w in _組 for w in 標 - 餘詞))))) and (員 or 名 in (None, g['名']) or 名 in p['詞'] or (g['名'] is None and 名 in _集['通稱'])):

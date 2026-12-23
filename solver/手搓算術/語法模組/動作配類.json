@@ -1,0 +1,235 @@
+{
+ "說明": "動作配哪一類東西（、17:28：東西先分類，they／it 靠類別分）。受＝詞網的上位詞，在這底下的才配；沒列的動作不篩。加一個動詞就好，不用寫句型。",
+ "字補": {
+  "說明": "詞網把 comic 只當成喜劇演員、smoothie 先當成人；這裡補上題目裡的意思",
+  "comic": [
+   "publication.n.01"
+  ],
+  "smoothie": [
+   "beverage.n.01"
+  ],
+  "milkshake": [
+   "beverage.n.01"
+  ]
+ },
+ "主": {
+  "說明": "後面沒接東西的時候（They broke.），做主詞的是哪一種。沒列的＝人或動物。",
+  "東西": [
+   "break",
+   "melt",
+   "spill",
+   "crack",
+   "burn",
+   "rot",
+   "spoil",
+   "sink",
+   "leak",
+   "tear",
+   "shatter"
+  ],
+  "都可": [
+   "arrive",
+   "come",
+   "fall",
+   "leave",
+   "disappear",
+   "return",
+   "do",
+   "can"
+  ],
+  "人的樣子": [
+   "tired",
+   "sleepy",
+   "happy",
+   "sad",
+   "hungry",
+   "thirsty",
+   "angry",
+   "proud",
+   "late",
+   "sick",
+   "busy",
+   "scared",
+   "afraid",
+   "excited",
+   "bored",
+   "worried",
+   "surprised",
+   "glad",
+   "sorry",
+   "lonely",
+   "kind",
+   "polite",
+   "brave",
+   "shy"
+  ]
+ },
+ "地方": [
+  "structure.n.01",
+  "location.n.01",
+  "furniture.n.01",
+  "support.n.10",
+  "way.n.06",
+  "geographical_area.n.01"
+ ],
+ "不對人做": [
+  "buy",
+  "sell",
+  "eat",
+  "drink",
+  "bake",
+  "cook",
+  "make",
+  "wear",
+  "read",
+  "write",
+  "spend",
+  "borrow",
+  "lend",
+  "collect",
+  "pick",
+  "plant",
+  "wash",
+  "open",
+  "break"
+ ],
+ "主的種類": {
+  "說明": "做這件事的只會是這些（詞網上位詞）；人名、詞網沒有的字不拿掉。It can sing. 是鳥不是貓",
+  "bark": [
+   "dog.n.01"
+  ],
+  "meow": [
+   "cat.n.01"
+  ],
+  "purr": [
+   "cat.n.01"
+  ],
+  "sing": [
+   "person.n.01",
+   "bird.n.01"
+  ],
+  "chirp": [
+   "bird.n.01"
+  ],
+  "fly": [
+   "bird.n.01",
+   "insect.n.01",
+   "aircraft.n.01",
+   "person.n.01"
+  ],
+  "swim": [
+   "person.n.01",
+   "fish.n.01",
+   "aquatic_vertebrate.n.01",
+   "aquatic_bird.n.01",
+   "dog.n.01"
+  ],
+  "hatch": [
+   "bird.n.01",
+   "egg.n.01",
+   "egg.n.02"
+  ],
+  "talk": [
+   "person.n.01"
+  ],
+  "laugh": [
+   "person.n.01"
+  ],
+  "read": [
+   "person.n.01"
+  ],
+  "cry": [
+   "person.n.01"
+  ],
+  "drive": [
+   "person.n.01"
+  ],
+  "write": [
+   "person.n.01"
+  ],
+  "pay": [
+   "person.n.01"
+  ],
+  "buy": [
+   "person.n.01"
+  ]
+ },
+ "受": {
+  "break": [
+   "artifact.n.01"
+  ],
+  "eat": [
+   "food.n.01",
+   "food.n.02"
+  ],
+  "taste": [
+   "food.n.01",
+   "food.n.02",
+   "beverage.n.01"
+  ],
+  "bake": [
+   "food.n.01",
+   "food.n.02"
+  ],
+  "cook": [
+   "food.n.01",
+   "food.n.02"
+  ],
+  "chew": [
+   "food.n.01",
+   "food.n.02"
+  ],
+  "drink": [
+   "beverage.n.01",
+   "liquid.n.01",
+   "juice.n.01",
+   "milk.n.01"
+  ],
+  "sip": [
+   "beverage.n.01",
+   "liquid.n.01",
+   "juice.n.01",
+   "milk.n.01"
+  ],
+  "read": [
+   "publication.n.01",
+   "writing.n.02",
+   "written_communication.n.01"
+  ],
+  "write": [
+   "writing.n.02",
+   "written_communication.n.01"
+  ],
+  "wear": [
+   "clothing.n.01",
+   "headdress.n.01",
+   "footwear.n.02",
+   "jewelry.n.01"
+  ],
+  "ride": [
+   "vehicle.n.01",
+   "equine.n.01"
+  ],
+  "drive": [
+   "vehicle.n.01"
+  ],
+  "plant": [
+   "plant.n.02",
+   "seed.n.01"
+  ],
+  "water": [
+   "plant.n.02"
+  ],
+  "feed": [
+   "animal.n.01"
+  ],
+  "pet": [
+   "animal.n.01"
+  ],
+  "spend": [
+   "money.n.01",
+   "coin.n.01",
+   "monetary_unit.n.01"
+  ]
+ }
+}

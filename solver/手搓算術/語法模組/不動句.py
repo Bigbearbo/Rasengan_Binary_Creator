@@ -77,12 +77,25 @@ def _別人的事(句們: list) -> list:
             出.append(s)
     留 = ' '.join((s for s in 句們[:-1] if s not in 出))
     return 出 if all((re.search(f'\\b{re.escape(x)}\\b', 留) for x in 兩)) else []
+_問有 = re.compile('^How many (?P<x>[a-z]+) (?:does|do) (?P<主>[A-Z][a-z]+) have(?: now| in total| in all| altogether)?\\?$')
+
+def _放自己那裡(句們: list) -> list:
+    import 詞形
+    m, 表 = (_問有.match(句們[-1]), _載()['放自己那裡'])
+    if not m:
+        return []
+    for i, s in enumerate(句們[:-1]):
+        t = re.match(f"^(?P<誰>{m['主']}|He|She) (?P<v>[a-z]+) \\d+ (?:of (?:his|her|the|them) ?)?(?:{m['x']} )?(?:in|into|inside) (?:his|her) (?:[a-z]+ )?(?P<處>[a-z]+)\\.$", s)
+        別 = ' '.join(句們[:i] + 句們[i + 1:])
+        if t and 詞形.動詞原形(t['v']) in 表['動'] and (t['處'] in 表['處']) and (not re.search(f"\\b(?:from|out of|of|off) (?:his|her|the) (?:[a-z]+ )?{t['處']}\\b", 別)) and re.search(f"\\b{m['主']} (?:has|had) \\d+ {m['x']}\\b", 別):
+            return [s]
+    return []
 
 def 照題(題: str):
     import 詞形
     import 題文正規
     句們 = 題文正規.切句(題)
-    if (別 := _別人的事(句們)):
+    if (別 := (_別人的事(句們) or _放自己那裡(句們))):
         句們 = [s for s in 句們 if s not in 別]
         題, 去 = 照題(' '.join(句們))
         return (題, 別 + 去)

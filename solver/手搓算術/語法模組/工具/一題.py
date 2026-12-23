@@ -49,6 +49,9 @@ def _值(x):
     return Fraction(str(x).strip().split()[0].replace('$', '').replace(',', '').rstrip('%'))
 
 def _判(r, 題) -> str:
+    if '&' in str(題['標']):
+        判們 = [_判(r, {'標': x.strip(), '應拒': x.strip() == '拒'}) for x in str(題['標']).split('&')]
+        return next((k for k in ('對', '拒', '錯') if k in 判們), '錯')
     if 題['應拒']:
         return '錯' if r.get('判') == '答' else '對'
     if r.get('判') != '答':

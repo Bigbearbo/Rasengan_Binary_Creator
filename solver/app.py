@@ -260,6 +260,8 @@ def _col_ans(d):
 def _verdict(ans, gold):
     if gold is None:
         return "—"
+    if ans is None and "&" in str(gold) and "拒" in gold_split(gold)[0].split("&"):
+        return "✅ 對"
     if ans is None:
         return "—（no answer / 未作答）"
     return "✅ 對" if _same(ans, gold) else f"❌ 錯（gold / 標答 {gold}）"
@@ -272,6 +274,9 @@ def gold_split(gold):
     """12-21 使用者 21:21：標答可帶單位「Answer: 5 apples」「Answer: 90 km/h」（數字在前、單位在後、可省）→ (數字, 單位或 None)。
     後面還有數字（多答「23, 12」「23 chickens, 12 rabbits」）就不拆，原樣回。"""
     g = str(gold).strip()
+    if "&" in g:          # 12-24 使用者 03:00：爭議題標答寫兩個「80 & 81 dollars」，哪個都給過
+        parts = [gold_split(x) for x in g.split("&")]
+        return "&".join(x for x, _ in parts), next((u for _, u in parts if u), None)
     m = _GOLD_UNIT.fullmatch(g)
     if not m or not m.group(2) or re.search(r"\d", m.group(2)):
         return g, None
@@ -282,6 +287,8 @@ def _same(ans, gold):
     """12-16：分數答案寫成「544/5 (≈108.8)」（半形括號＋≈），舊版只切全形「（」→ 對的答案被判錯；分數本身與 ≈ 後的小數都拿去比。
     12-21：標答帶單位只比數字（單位另欄對，見 驗證.py）。"""
     gold = gold_split(gold)[0]
+    if "&" in str(gold):
+        return any(_same(ans, x) for x in str(gold).split("&") if x not in ("拒", "refuse"))
     s = str(ans)
     cands = {s.split("（")[0].strip(), s.split(" (")[0].strip()}
     m = re.search(r"≈\s*(-?[\d.,]+)", s)
@@ -472,6 +479,8 @@ MAX_FILE_PROBLEMS = 5000  # 12-22 使用者 12:09「本來就只能一次500題�
 
 def _file_judge(d, gold):
     col, ans = _col_ans(d)
+    if col == "拒" and "&" in str(gold) and "拒" in gold_split(gold)[0].split("&"):      # 3&拒：答 3 或拒答都給過
+        return "對", col, ans
     if col != "主":
         return ("通報" if col == "通報" else "拒"), col, ans
     if gold is None:
@@ -620,7 +629,7 @@ with gr.Blocks(title="Speaking Python") as demo:
             "Formats: `.jsonl` / `.json` with a question field (`question`, `problem`, `text`, `題`, or SVAMP `Body`+`Question`) "
             "and an optional answer field (`answer`, `label`, `gold`, `標答`; GSM8K `#### 42` endings are handled) and optional `type`; "
             "`.txt` with problems separated by a blank line or `---` and an `Answer: 42` line; a unit may follow the number "
-            "(`Answer: 5 apples`, `Answer: 90 km/h`) — number and unit are graded separately, the answer sentence is not graded.  \n"
+            "(`Answer: 5 apples`, `Answer: 90 km/h`; two accepted answers: `Answer: 80 & 81 dollars`) — number and unit are graded separately, the answer sentence is not graded.  \n"
             "答案行可帶單位（數字在前、單位在後、可省）：數字和單位分開對，答句不對。"
             "上傳題檔（最多 500 題）看對／錯／拒；有分類欄就分類小計；可下載逐題結果。"
             "")

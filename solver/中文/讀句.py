@@ -101,6 +101,20 @@ def _時點(片):
     return {"未": bool(未), "成": 有("成真"), "兩可": bool(re.search(f"(?:{'|'.join(詞['兩可'].split())}){動}", 片))}
 
 
+def 說時間(題):
+    """「星期三下午」「這個月」「第二節課時」「打烊前」：說什麼時候，不是主詞。有拿時間來比的題不動。"""
+    if re.search("比|相差|每|哪", 題): return 題
+    詞 = 庫["時間"]; 或 = lambda 類: "|".join(sorted(詞[類].split(), key=len, reverse=True)); 段 = f"(?:{或('段')})?"
+    式 = rf"(?:[上下這本]個?(?:{或('日')})[一二三四五六日天]?{段}|(?:{或('日')})[一二三四五六日天末]{段}|[上下這本]個月|第[一二三四五六七八九十]+(?:{或('課')})[時前後]?{段}|(?:{或('場合')})(?:時|前|後|的時候)|(?:過了?)?(?:幾天|不久|隔天|第二天)後?)"
+    return re.sub(rf"(^|[，。！；])((?:[一-鿿]{{2,3}}(?={式}))?){式}(?![0-9的有])", r"\1\2", 題)
+
+
+def 稱呼(題):
+    """「農夫伯伯」「陳老師」「張阿姨」：職業加稱呼、姓加稱呼，都是同一個人，只留一個名字。"""
+    職 = [w for w in 庫["人"]["?"].split() if len(w) > 1]; 尾 = "伯伯|叔叔|阿姨|爺爺|奶奶|先生|小姐"
+    return re.sub(rf"({'|'.join(職)})(?:{尾})(?![小阿])", r"\1", 題)
+
+
 def 發生的(題):
     """還沒發生的事，不進現在的帳。問現在：只留做了的；問做完以後：都留；分不出來：拒。不看是哪個動作、也不看整句樣子。"""
     片 = re.split("([，。！？?；;])", 題); 句 = 片[0::2]; 標 = 片[1::2] + [""]; 數 = f"[0-9{_中}]"
@@ -152,14 +166,44 @@ class 塊(dict):
     __getattr__ = dict.get
 
 
+_斷 = None
+
+
+def 詞界(句):
+    """斷詞器認得的完整名詞（大賣場、撲滿）和人名（承恩）→ {起點: (詞, 種)}。短的字不准從裡面切出來：大賣場裡沒有「賣」。"""
+    global _斷
+    if _斷 is None:
+        import logging, jieba, jieba.posseg as P
+        jieba.setLogLevel(logging.ERROR); 器 = jieba.Tokenizer(); 器.initialize()          # 自己一份，不動別人的
+        for w in 詞表:
+            if len(w) > 1: 器.add_word(w, 200000)
+        _斷 = P.POSTokenizer(器)
+    出, i = {}, 0
+    for t in _斷.cut(句):
+        w, 性 = t.word, t.flag
+        if len(w) > 1 and w not in 詞表 and re.fullmatch("[一-鿿]+", w) and not re.search(f"[{_中}幾]", w) and w[0] not in 角首 and w[-1] not in "裡上中內下前後時":
+            後 = 句[i + len(w):]; 接 = not 後 or any(後[:k] in 詞表 for k in (1, 2, 3)) or 後[0].isdigit()
+            會切 = any({"動", "補"} & set(詞表.get(c, {})) for c in w)                         # 只管會被短動詞切開的
+            if 性 == "nr" and len(w) in (2, 3) and 接 and not _夾動(w) and w[0] not in "和跟與同及" and (not i or 句[i - 1] in "，的給和跟與"): 出[i] = (w, "人")
+            elif 會切 and 接 and 性[:1] == "n" and 性 != "nr" and not re.search("每|新|" + "|".join(q for q in 量詞們 if len(q) == 1 and q in "枝杯斤顆瓶"), w): 出[i] = (w, "處" if w.endswith(處尾) else "物")
+        i += len(w)
+    return 出
+
+
+def _夾動(w): return any("動" in 詞表.get(c, {}) for c in w[:1])
+
+
 def 切(句, 物詞, 人詞):
     出, i, 生 = [], 0, ""
+    界 = 詞界(句)
     def 收生():
         nonlocal 生
         if 生: 出.append(塊(種="生", 文=生)); 生 = ""
     while i < len(句):
         if q := re.match(rf"第[0-9{_中}]+[一-鿿]", 句[i:]):                     # 第一組：名字，不是數量
             收生(); 出.append(塊(種="人" if q[0][-1] in "組班隊位個人排" else "詞", 文=q[0], 類=None if q[0][-1] in "組班隊位個人排" else {"略": q[0]})); i += q.end(); continue
+        if i in 界 and not 生 and not any(界[i][0].startswith(w) or w.startswith(界[i][0]) for w in 物詞 | 人詞):
+            w, 種 = 界[i]; 出.append(塊(種=種, 文=w)); i += len(w); continue
         m = _數式.match(句, i)
         每量 = False
         if 句[i] == "每" and (q := _每式.match(句, i)): m, 每量 = q, True             # 每顆＝每 1 顆

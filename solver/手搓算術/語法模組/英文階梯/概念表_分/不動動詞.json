@@ -68,6 +68,37 @@
   "wipe",
   "wrap"
  ],
+ "放自己那裡": {
+  "說明": "放進自己的這些地方還是自己的：問他有幾個時不算少",
+  "動": [
+   "put",
+   "place",
+   "store",
+   "pack",
+   "tuck",
+   "slip",
+   "stuff"
+  ],
+  "處": [
+   "bag",
+   "backpack",
+   "pocket",
+   "drawer",
+   "box",
+   "basket",
+   "locker",
+   "desk",
+   "room",
+   "closet",
+   "purse",
+   "wallet",
+   "suitcase",
+   "lunchbox",
+   "case",
+   "cupboard",
+   "bookcase"
+  ]
+ },
  "看東西": {
   "說明": "動詞碰到這些東西才算不動（折毛巾＝整理，折紙鶴＝做出來）",
   "fold": [

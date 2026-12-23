@@ -99,12 +99,18 @@ class 讀者:
         我.前主 = []; 我.前處 = None; 我.前物 = None; 我.前動 = None; 我.前量 = None; 我.人簿 = []; 我.題群 = []; 我.句主 = []; 我.處們 = set(); 我.處主 = {}; 我.別名 = {}; 我.有來去 = False; 我.共帳 = set(); 我.付了 = 我.找了 = 我.份 = 我.每次 = None; 我.所在 = {}; 我.問買 = False; 我.問人 = False; 我.前到 = None
 
     # ── 指稱：一個地方管 ──
+    def 有份(我, p):
+        """題目說過這個人有多少：直接說，或在比多少、合計裡說到，都算。"""
+        if any(h == p for h, _ in 我.表.聲明) or p in 我.共帳: return True
+        if p not in 我.表.主們: return False
+        名 = 我.表.名("H", p); return any(re.search(rf"(?:比較|加總)\(.*\b{名}\b", 行.split("//")[0]) for 行 in 我.表.行)
+
     def 誰(我, 名, 本句=()):
         if 名 in 庫["代"]:
             性 = 庫["代"][名]
             候 = [p for p in 我.人簿 if p not in 本句 and 性表.get(p, "?") in (性, "?")]
             if not 候: return 名                              # 沒介紹過的他：當一個不知名的人，問到他才會拒
-            有帳 = [p for p in 候 if any(h == p for h, _ in 我.表.聲明) or p in 我.共帳]      # 題目說過他有幾個的人優先
+            有帳 = [p for p in 候 if 我.有份(p)]      # 題目說過他有幾個的人優先
             候 = 有帳 or 候
             if len(候) == 1: return 候[0]
             我.歧.append(候); k = 我.代選[我.代序] if 我.代序 < len(我.代選) else 0; 我.代序 += 1
@@ -178,7 +184,7 @@ class 讀者:
         if g.主: return 我.們(g.主, 本)
         if g.承: return list(我.前主)
         候 = [p for p in 我.句主 if p not in 本]
-        if not 候 and not 我.前處: 候 = [p for p in 我.人簿 if p not in 本 and any(h == p for h, _ in 我.表.聲明)]
+        if not 候 and not 我.前處: 候 = [p for p in 我.人簿 if p not in 本 and 我.有份(p)]
         if len(候) > 1:
             我.歧.append(候); k = 我.代選[我.代序] if 我.代序 < len(我.代選) else 0; 我.代序 += 1
             return [候[k % len(候)]]
@@ -522,6 +528,10 @@ class 讀者:
             if not 格們: raise 拒("不知道問誰")
             t = "初" if g.時 == "初" else T.t
             for h in 格們: 我.要有(h, 物, t)
+            for h in 格們:                                                       # 鐵罐、罐子：可能是同一個，沒說清楚就不算
+                尾 = lambda x: x.rstrip("子")[-1:]
+                像 = [x for x in T.主們 if x != h and 尾(x) == 尾(h) and x.endswith(D.處尾) and h.endswith(D.處尾) and (x.endswith("子") or x in h or h in x) and not any(p == x for p, _ in T.聲明)]
+                if 像: raise 拒(f"{像[0]} 是不是 {h}，沒說清楚")
             if len(格們) == 1: return 我.格名(格們[0], 物, t)
             v = T.新變("z"); T.寫(f"t{t} 加總({v}, {', '.join(我.格名(h, 物, t) for h in 格們)})", 句); return v
         # 問事件：花多少錢
@@ -540,6 +550,9 @@ class 讀者:
               and (g.補 or 1) and 同類(e["動"], g.動文)]
         if not 對: raise 拒("故事裡沒有這件事")
         if len(對) > 1 and not g.合: raise 衝突("有好幾次，不知道問哪次")
+        做過 = {x for e in 對 for x in (e["出"], e["收"])}; 關係 = "\n".join(行.split("//")[0] for 行 in T.行 if "比較(" in 行)
+        漏 = [h for h in (主 if len(主) > 1 else T.主們 if g.合 and len(主) != 1 else []) if h not in 做過 and re.search(rf"\b{T.名('H', h)}\b", 關係)]
+        if 漏: raise 衝突(f"{漏[0]} 的數量只說比誰多比誰少，沒加進來")
         v = T.新變("e"); T.寫(f"t{T.t} 加總({v}, {', '.join(str(e['值']) for e in 對)})", 句); return v
 
     def 定值(我, 值, 句):
@@ -579,7 +592,7 @@ def 句尾(i, 句頭): return i + 1 not in 句頭                 # 「…之前
 
 
 def _試(題, 代選):
-    句們, 句頭 = [], set()
+    題 = D.說時間(D.稱呼(題)); 句們, 句頭 = [], set()
     for 大 in re.split(r"[。！？?]", 題):
         句頭.add(len(句們)); 句們 += 分句(大)
     物詞, 人詞 = D.題內詞(句們)

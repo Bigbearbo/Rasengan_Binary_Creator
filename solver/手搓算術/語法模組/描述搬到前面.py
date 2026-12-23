@@ -9,6 +9,7 @@ _尾動 = {'hold', 'contain', 'have', 'cover', 'need', 'take', 'weigh', 'cost'}
 _長 = '(?:kilomet(?:er|re)s?|centimet(?:er|re)s?|millimet(?:er|re)s?|met(?:er|re)s?|km|cm|mm|m|inch(?:es)?|feet|foot|ft|yards?)'
 _小字 = {'up', 'out', 'in', 'on', 'off', 'away', 'down', 'over', 'now', 'to', 'for', 'at', 'by', 'after', 'before'}
 _虛 = {'the', 'a', 'an', 'his', 'her', 'their', 'its', 'to', 'on', 'in', 'at', 'from', 'of', 'he', 'she', 'it', 'they', 'then', 'and', 'had', 'have', 'has', 'more'}
+_又 = '\\b(?:more|another|again|additional|extra|other)\\b'
 _分 = {'measuring': 'measures', 'containing': 'contains', 'holding': 'holds', 'weighing': 'weighs', 'costing': 'costs', 'covering': 'covers', 'having': 'has', 'carrying': 'carries', 'traveling': 'travels', 'moving': 'moves', 'with': 'has', 'of': None}
 
 def _句(s):
@@ -39,14 +40,27 @@ def _名詞帶描述(問):
 
 def _子句(問):
     出 = []
-    if (m := re.match(f'^(?:If|When|Suppose(?: that)?|Given that|Given|Assuming(?: that)?) (?P<述>.+), (?P<問>{_問頭}\\b.+)$', 問, re.I)):
+    若 = '^(?:If|When|Suppose(?: that)?|Given that|Given|Assuming(?: that)?)'
+    if (m := (re.match(f'{若} (?P<述>.+), (?:then )?(?P<問>{_問頭}\\b.+)$', 問, re.I) or re.match(f'{若} (?P<述>.+?),? (?:then )?(?P<問>(?:how (?:many|much|long|old|far|tall)|what (?:is|was)) .+)$', 問, re.I))):
+        出.append((m['述'], m['問']))
+    elif (m := re.match(f'^(?:After|Once) (?P<述>.+), (?:then )?(?P<問>{_問頭}\\b.+)$', 問)) and _先發生(m['述']):
         出.append((m['述'], m['問']))
     for 接 in ('if|given that|assuming that|assuming', 'when|once|after'):
-        if (m := re.match(f'^(?P<問>{_大問頭}\\b.*?),? (?:{接}) (?P<述>{_主} [a-z]+\\b.*)$', 問)) and (not re.match('(?:the|a) (?:first|second|other|start|end|discount|sale|trip|game)\\b', m['述'])):
-            if len(m['述'].split()) >= 4:
+        if (m := re.match(f"^(?P<問>{_大問頭}\\b.*?),? (?:{接}|{接[0].upper() + 接[1:].split('|')[0]}) (?P<述>{_主} [a-z]+\\b.*)$", 問)) and (not re.match('(?:the|a) (?:first|second|other|start|end|discount|sale|trip|game)\\b', m['述'])):
+            if len(m['述'].split()) >= (3 if 接.startswith('if') and re.search('\\d', m['述']) else 4):
                 出.append((m['述'], m['問']))
                 break
-    return 出
+    return [x for x in 出 if not _假設(*x)]
+
+def _假設(述, 問) -> bool:
+    return bool(re.search('\\b(?:would|could|might)\\b', 問) and re.search('\\b(?:had|were)\\b.*\\b(?:more|fewer|less|twice|double|triple|half|times|extra|additional|another|as (?:many|much))\\b', 述))
+
+def _先發生(述) -> bool:
+    if re.search('^(?:[a-z]+ )?(?:\\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten) (?:more |full )?(?:second|minute|hour|day|week|month|year)s?\\b|\\bfor \\S+ (?:\\S+ )?(?:second|minute|hour|day|week|month|year)s?\\b', 述):
+        return False
+    import 詞形
+    m = re.match(f'{_主} ([a-z]+)\\b', 述)
+    return len(述.split()) >= 3 and (述.split()[0].endswith('ing') or bool(m and 詞形.動詞原形(m[1])))
 
 def _說過(述, 身們):
     import 詞形
@@ -55,7 +69,18 @@ def _說過(述, 身們):
         return {詞形.動詞原形(w) or w for w in re.findall('[a-z]+', re.sub('(?<=[ ])[A-Z][a-z]+|^[A-Z][a-z]+(?= )', '', x)) if w not in _虛}
     數 = set(re.findall('\\d[\\d.,/]*', 述))
     我 = 字(述)
-    return any((數 <= set(re.findall('\\d[\\d.,/]*', b)) and 我 and (len(我 & 字(b)) >= max(1, len(我) * 0.7)) for b in 身們))
+    if (誰 := re.match('[A-Z][a-z]+', 述)):
+        身們 = [b for b in 身們 if 誰[0] in b.split()[:3] and set(re.findall('\\b[A-Z][a-z]+', 述)) <= set(re.findall('\\b[A-Z][a-z]+', b))]
+    return any((數 <= set(re.findall('\\d[\\d.,/]*', b)) and 我 and (len(我 & 字(b)) >= max(1, len(我) * 0.7)) and _同樣的人(述, b) and ({*re.findall(_又, 述)} <= {*re.findall(_又, b)}) for b in 身們))
+
+def _同樣的人(述, 句):
+    這, 那 = ([w for w in re.findall('\\b[A-Z][a-z]+', x) if w.lower() not in _虛] for x in (述, 句))
+    return [w for w in 那 if w in 這] == [w for w in 這 if w in 那] and ({*這} <= {*那} or bool(re.search('(?i)\\b(?:he|she|they|him|her|them)\\b', 句)))
+
+def _換了一天(述, 身們) -> bool:
+    from 讀者寫行 import 字表
+    天 = f"(?i) on (?:{'|'.join(字表()['哪天的字'])})\\b"
+    return bool(re.search(天, 述)) and (not _說過(述, 身們)) and _說過(re.sub(天, '', 述), 身們)
 
 def _主到哪(問, 起, 迄):
     字 = 問[起:迄].split()
@@ -72,18 +97,37 @@ def _切成(問):
     m = re.match(f'^How many (?P<塊>(?P<寸>\\d[\\d.]*[ -]{_長}(?: by \\d[\\d.]*[ -]{_長})*) (?P<物>[a-z]+)) can (?:be cut|(?:he|she|they|you|we|[A-Z][a-z]+) cut) (?:from|out of) (?P<源>it|the [a-z]+)(?P<尾> without (?:any )?(?:waste|overlap))?$', 問, re.I)
     return [([f"{_句(m['源'])} is cut into {m['塊']}{m['尾'] or ''}."], f"How many {m['物']} are there")] if m else []
 
-def _名字放前面(述, 問):
+def _提過人或東西(身們) -> bool:
+    return any((re.match("(?:[A-Z][a-z]+(?:'s)? |(?:An?|The|Two|Three|\\d+) [a-z]+)", b) and (not re.match('(?:There|It|In|On|At|If|Each|Every) ', b)) for b in 身們))
+
+def _不是他(述, 誰, 身們):
+    import 補空格
+    首, *餘 = [w.lower() for w in re.findall('[A-Za-z]+', 述)]
+    性 = 補空格._性別(誰)
+    if 性 is None:
+        return any((re.search('\\b[A-Z][a-z]+ ', b) for b in 身們))
+    return {'he': 'm', 'she': 'f'}.get(首, 性) != 性 or 誰.lower() in 餘 or bool({'m': {'him'}, 'f': {'her'}}[性] & {*餘})
+
+def _名字放前面(述, 問, 身們=()):
     首 = 述.split()[0].lower()
+    if 首.endswith('ing'):
+        import 詞形
+        s, 原 = (re.search(f'\\b(?:do|does|did|will|can) (?P<誰>[A-Z][a-z]+|he|she|they|it)(?= [a-z])', 問), 詞形.動詞原形(首))
+        變 = 詞形.動詞變化(原) if 原 else {}
+        return (f"{s['誰']} {(原 if s['誰'] == 'they' else 變['三'])}{述[len(首):]}", 問) if s and 變.get('三') else (述, 問)
+    if (m := re.fullmatch('([A-Z][a-z]+|he|she) (is|was) (\\d+)', 述)):
+        return (述 + ' years old' if re.match('(?i)how old\\b', 問) else 述, 問)
     if 首 in _代:
+        有人 = _提過人或東西(身們)
         s = re.search(f'\\b(?:are|is|do|does|did|will|can|was|were) (?P<誰>{_主})(?= [a-z]|$)', 問)
-        if s and s['誰'].lower() not in _代 and (not s['誰'].lower().startswith('the ')):
+        if s and s['誰'].lower() not in _代 and (not s['誰'].lower().startswith('the ')) and (not 有人 or (首 in ('he', 'she') and re.fullmatch('[A-Z][a-z]+', s['誰']) and (not _不是他(述, s['誰'], 身們)))):
             起, 迄 = (s.start('誰'), _主到哪(問, *s.span('誰')))
             述 = 問[起:迄] + 述[len(首):]
             if not re.match('[A-Z]', s['誰']):
                 問 = 問[:起] + 首 + 問[迄:]
     return (述, 問)
 
-def 拆問(問: str, 身們=()):
+def 拆問(問: str, 身們=(), 全搬=False):
     問 = re.sub('[?.!\\s]+$', '', 問.strip())
     出, 見 = ([([], 問)], set())
     if not _有數(問):
@@ -91,27 +135,59 @@ def 拆問(問: str, 身們=()):
     待 = [([], 問)]
     while 待:
         前, 問 = 待.pop(0)
-        新們 = [([_句(述) + '.'], 餘) for 述, 餘 in (_名字放前面(a, b) for a, b in _子句(問) if _有數(a) and (not _說過(a, 身們)))] + _名詞帶描述(問) + _切成(問)
+        新們 = [([_句(述) + '.'], 餘) for 述, 餘 in (_名字放前面(a, b, 身們) for a, b in _子句(問) if _有數(a) and (全搬 or (not _說過(a, 身們) and (not _換了一天(a, 身們)))))] + _名詞帶描述(問) + _切成(問)
         for 述們, 餘 in 新們:
             if (鍵 := (*述們, *前, 餘)) not in 見 and len(見) < 12:
                 見.add(鍵)
                 出.append((述們 + 前, 餘))
                 待.append((述們 + 前, 餘))
     return 出
+_令 = '(?:calculate|find|determine|compute)'
+_順 = [(re.compile(式), 成) for 式, 成 in (('^(?:So|Then|Now),? (?=how )|^At th(?:is|at) rate, (?=how )', ''), ('^(?:In total|Altogether|In all|Overall|Collectively),? ([Hh]ow (?:many|much)\\b(?!.*\\b(?:total|altogether|combined)\\b).*)$', '\\1 in total'), ('^(How many) (?:total|combined) ([a-z].*?)(?: in total| altogether| combined)?$', '\\1 \\2 in total'), ('^((?!.*\\bthan\\b)(?!.*\\b(?:the|in|a) (?:total|combined)$).*?),? (?:total|combined)$', '\\1 in total'), (',? (?:in all|in total),(?= [a-z])', ''), ('( in total| altogether| together) (?:for|over|in|on|during) (?:the|these|those|both|all) (?:(?:two|three|four|five) )?(?:days|weeks|months|years|nights)$', '\\1'), ('\\b(?:the (?:two|three|four|five) of them|all (?:two|three|four|five) of them|all of them)(?= (?:have|had|get|do|make|earn|spend|eat|read|buy|sell|need|pay)\\b)', 'they'), ('(?<= have) left to (?:buy|spend|use|get|give|purchase) [^,?]+$', ' left'), ('^(How .*? it take )this (?=[a-z]+ to )', '\\1the '))]
+
+def _順一順(問: str) -> str:
+    q = 問.strip().rstrip('? ')
+    if re.search('(?i)\\bif\\b', q):
+        return 問
+    for 式, 成 in _順:
+        q = 式.sub(成, q)
+    return q[0].upper() + q[1:] + '?'
+
+def _問號結尾(句們: list) -> list:
+    if len(句們) > 1 and (not 句們[-1].endswith('?')) and 句們[-2].endswith('?') and re.match('\\(?(?:There (?:are|is)|(?:1|One|A|An) )', 句們[-1]):
+        return [*句們[:-2], re.sub('^\\((.*?)\\.?\\)\\.?$', '\\1.', 句們[-1]), 句們[-2]]
+    if not 句們 or 句們[-1].endswith('?'):
+        return 句們
+    if re.match(f'(?:(?:If|When|After|Given that|Assuming(?: that)?) .+?, (?:then )?)?{_令}\\b', 句們[-1], re.I):
+        return [*句們[:-1], 句們[-1].rstrip('. ') + '?']
+    return 句們
 
 def 照題(題):
+    身們, 述們, 問 = 分開(題)
+    return ' '.join([*身們, *述們, 問]) if 問 else 題
+
+def 分開(題, 全搬=False):
     import 題文正規
-    句們 = 題文正規.切句(題)
+    句們 = []
+    for s in 題文正規.切句(題):
+        句們[-1:] = [f'{句們[-1]} {s}'] if 句們 and re.search('(?:^| )(?:Mr|Mrs|Ms|Dr|Miss)\\.$', 句們[-1]) else [*句們[-1:], s]
+    句們 = _問號結尾(句們)
+    用 = []
     if 句們 and (m := re.fullmatch('(?i)using (pi = [\\d.]+|[\\d.]+ for pi), ((?:find|calculate|what|how) .+?)[.?]', 句們[-1])):
-        句們[-1:] = [f'Use {m[1]}.', f'{m[2][0].upper()}{m[2][1:]}?']
-        題 = ' '.join(句們)
+        用, 句們[-1:] = ([f'Use {m[1]}.'], [f'{m[2][0].upper()}{m[2][1:]}?'])
     if not 句們 or not 句們[-1].endswith('?'):
-        return 題
-    法 = 拆問(句們[-1], 句們[:-1])
-    if len(法) < 2:
-        return 題
+        return (句們[:-1], 用, ''.join(句們[-1:]))
+    if len((法 := 拆問(句們[-1], 句們[:-1], 全搬))) < 2:
+        return (句們[:-1], 用, _順一順(句們[-1]))
     述們, 問 = max(法[1:], key=lambda x: len(x[0]))
-    return ' '.join(句們[:-1] + 述們 + [_句(問) + '?'])
+    return (句們[:-1], 用 + 述們, _順一順(_句(問) + '?'))
+_時候 = '(?i)\\b(?:all|total|addition|fact|\\d{4}|morning|afternoon|evening|night|noon|today|day|week|month|year|hour|minute|second|time|beginning|start|end|season|summer|winter|spring|fall|january|february|march|april|may|june|july|august|september|october|november|december|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|each|every|first|last|next|order|average|general)s?\\b'
+
+def 地方放後面(句: str) -> list:
+    m = re.fullmatch('(?P<介>In|At|On|Inside) (?P<地>[^,.]{2,45}?),? (?P<身>there (?:are|were|is|was) [^.]+?)[.]', 句)
+    if not m or re.search(_時候, m['地']) or re.search('\\b(?:in|at|on|inside|from|which|who|where|that|how|when|than|as)\\b', m['身']) or re.search('\\b(?:where|which|who|there)\\b', m['地']):
+        return []
+    return [(f"T{m['身'][1:]} {m['介'].lower()} {m['地']}.", [])]
 
 def 代回(題):
     import 題文正規
@@ -125,11 +201,11 @@ def 代回(題):
 
 def _自測():
     壞 = 0
-    for 題, 期 in (('How much does Ann spend in a week if she buys 1 milk every day?', 'Ann buys 1 milk every day. How much does Ann spend in a week?'), ('If two trains leave the same station at 80 km/h and 65 km/h, how far apart are they after 3 hours?', 'Two trains leave the same station at 80 km/h and 65 km/h. How far apart are they after 3 hours?'), ('What is the average speed of a cyclist who travels 48 km in 3 hours?', 'A cyclist travels 48 km in 3 hours. What is the average speed of the cyclist?'), ('How far apart are two cyclists after 2 hours if they leave the same point at 11 km/h and 8 km/h?', 'Two cyclists leave the same point at 11 km/h and 8 km/h. How far apart are they after 2 hours?'), ('A jug holds 15 liters. How many liters are left after 3 cups are filled with 2 liters each?', 'A jug holds 15 liters. 3 cups are filled with 2 liters each. How many liters are left?'), ('What is the area of a square with a perimeter of 24 cm?', 'A square has a perimeter of 24 cm. What is the area of the square?'), ('What is the height of a box with a volume of 120 cubic centimeters and a base area of 20 square centimeters?', 'A box has a volume of 120 cubic centimeters and a base area of 20 square centimeters. What is the height of the box?'), ('How much water can a tank measuring 5 cm by 4 cm by 3 cm hold?', 'A tank measures 5 cm by 4 cm by 3 cm. How much water can the tank hold?'), ('What is the actual length in kilometers of a road that is 5 cm long on the map?', 'A road is 5 cm long on the map. What is the actual length in kilometers of the road?'), ('A tank is 40 cm long. If it contains 8 liters of water, how deep is the water?', 'A tank is 40 cm long. It contains 8 liters of water. How deep is the water?'), ('How deep is the water in a tank with a base area of 1000 square centimeters if it contains 8 liters of water?', 'A tank has a base area of 1000 square centimeters. It contains 8 liters of water. How deep is the water in the tank?'), ('How much space does a box take up if it is 16 cm long, 8 cm wide and 6 cm high?', 'A box is 16 cm long, 8 cm wide and 6 cm high. How much space does it take up?'), ('How much water does a fish tank hold if it is 10 cm long, 4 cm wide and 5 cm high?', 'A fish tank is 10 cm long, 4 cm wide and 5 cm high. How much water does it hold?'), ('A sheet is 20 cm long and 10 cm wide. How many 2 cm by 2 cm squares can be cut from it?', 'A sheet is 20 cm long and 10 cm wide. It is cut into 2 cm by 2 cm squares. How many squares are there?'), ('A board is 12 cm long and 6 cm wide. How many 3 cm by 2 cm rectangles can Tom cut from the board?', 'A board is 12 cm long and 6 cm wide. The board is cut into 3 cm by 2 cm rectangles. How many rectangles are there?'), ('A sheet is 20 cm long. How many red squares can be cut from it?', None), ('A rope is 30 m long. How many 5 m ropes does Tom have?', None), ('Ben has 30 stickers. Ben gave 6 stickers to Amy. How many stickers did Ben have after he gave 6 stickers to Amy?', None), ('Tom has 10 apples. Tom gives 3 apples to Sam. If Tom gives 3 apples to Sam, how many apples does Tom have?', None), ('20 ducks fly away. 30 percent are stolen. How many ducks remain after the three nights?', None), ('How far apart are they two hours after the second starts?', None), ('How many apples are left after 3 days?', None), ('How old is Ben if Ben is older?', None), ('How long until they are 6 km apart if they start together?', None), ('Tom has 5 pens. How many pens does Tom have?', None), ('How many boxes with lids does Tom have?', None)):
+    for 題, 期 in (('How much does Ann spend in a week if she buys 1 milk every day?', 'Ann buys 1 milk every day. How much does Ann spend in a week?'), ('If two trains leave the same station at 80 km/h and 65 km/h, how far apart are they after 3 hours?', 'Two trains leave the same station at 80 km/h and 65 km/h. How far apart are they after 3 hours?'), ('What is the average speed of a cyclist who travels 48 km in 3 hours?', 'A cyclist travels 48 km in 3 hours. What is the average speed of the cyclist?'), ('How far apart are two cyclists after 2 hours if they leave the same point at 11 km/h and 8 km/h?', 'Two cyclists leave the same point at 11 km/h and 8 km/h. How far apart are they after 2 hours?'), ('A jug holds 15 liters. How many liters are left after 3 cups are filled with 2 liters each?', 'A jug holds 15 liters. 3 cups are filled with 2 liters each. How many liters are left?'), ('What is the area of a square with a perimeter of 24 cm?', 'A square has a perimeter of 24 cm. What is the area of the square?'), ('What is the height of a box with a volume of 120 cubic centimeters and a base area of 20 square centimeters?', 'A box has a volume of 120 cubic centimeters and a base area of 20 square centimeters. What is the height of the box?'), ('How much water can a tank measuring 5 cm by 4 cm by 3 cm hold?', 'A tank measures 5 cm by 4 cm by 3 cm. How much water can the tank hold?'), ('What is the actual length in kilometers of a road that is 5 cm long on the map?', 'A road is 5 cm long on the map. What is the actual length in kilometers of the road?'), ('A tank is 40 cm long. If it contains 8 liters of water, how deep is the water?', 'A tank is 40 cm long. It contains 8 liters of water. How deep is the water?'), ('How deep is the water in a tank with a base area of 1000 square centimeters if it contains 8 liters of water?', 'A tank has a base area of 1000 square centimeters. It contains 8 liters of water. How deep is the water in the tank?'), ('How much space does a box take up if it is 16 cm long, 8 cm wide and 6 cm high?', 'A box is 16 cm long, 8 cm wide and 6 cm high. How much space does it take up?'), ('How much water does a fish tank hold if it is 10 cm long, 4 cm wide and 5 cm high?', 'A fish tank is 10 cm long, 4 cm wide and 5 cm high. How much water does it hold?'), ('A sheet is 20 cm long and 10 cm wide. How many 2 cm by 2 cm squares can be cut from it?', 'A sheet is 20 cm long and 10 cm wide. It is cut into 2 cm by 2 cm squares. How many squares are there?'), ('A board is 12 cm long and 6 cm wide. How many 3 cm by 2 cm rectangles can Tom cut from the board?', 'A board is 12 cm long and 6 cm wide. The board is cut into 3 cm by 2 cm rectangles. How many rectangles are there?'), ('Anya has 4 times as many erasers as Andrea. If Andrea has 4 erasers, how many erasers does Anya have?', 'Anya has 4 times as many erasers as Andrea. Andrea has 4 erasers. How many erasers does Anya have?'), ('Amy is 5 years older than Ben. If Ben is 25, how old is Amy?', 'Amy is 5 years older than Ben. Ben is 25 years old. How old is Amy?'), ('The sea has 9 fish. If there are 5 dolphins in the sea, calculate the total number of dolphins in the sea.', 'The sea has 9 fish. There are 5 dolphins in the sea. Calculate the total number of dolphins in the sea?'), ('Tom has 9 pens. After Tom sells 3 pens, how many pens does Tom have?', 'Tom has 9 pens. Tom sells 3 pens. How many pens does Tom have?'), ('Tom has 9 pens. After selling 3 pens, how many pens does Tom have?', 'Tom has 9 pens. Tom sells 3 pens. How many pens does Tom have?'), ('The doves laid 3 eggs. Calculate the total number of doves Gia has now.', 'The doves laid 3 eggs. Calculate the total number of doves Gia has now?'), ('A ruler is 9 inches long. How long is it in centimeters? (There are 2.5 centimeters per inch.)', 'A ruler is 9 inches long. There are 2.5 centimeters per inch. How long is it in centimeters?'), ('Mr. Lee has 8 pens. In total, how many pens did Mr. Lee buy?', 'Mr. Lee has 8 pens. How many pens did Mr. Lee buy in total?'), ('Ann saves 5 cents a day. How much does Ann save in 9 days, in dollars?', None), ('Tom has 9 pens. In 5 days, how many miles per day does he run?', None), ('They drink. How many cups do the three of them eat in all?', 'They drink. How many cups do they eat in all?'), ('Bo spent 9 dollars. How much did Bo spend in total for the two weeks?', 'Bo spent 9 dollars. How much did Bo spend in total?'), ('Bo has 9 pens. How many more pens does Bo have than Al and Cy combined?', None), ('Ann has 10 pens. Tom gave Ben 3 pens. How many pens does Ann have after Ann gave Ben 3 pens?', 'Ann has 10 pens. Tom gave Ben 3 pens. Ann gave Ben 3 pens. How many pens does Ann have?'), ('Ann has 10 pens. Ann gave Cy 3 pens. How many pens does Ann have after Ann gave Ben 3 pens?', 'Ann has 10 pens. Ann gave Cy 3 pens. Ann gave Ben 3 pens. How many pens does Ann have?'), ('Tom has 12 apples. How many apples would he have if he had 3 more?', None), ('Tom has 12 apples. If he had 3 fewer apples, how many apples would he have?', None), ('Tom has 12 apples. How many apples would he have if he lost 5 of them?', 'Tom has 12 apples. He lost 5 of them. How many apples would he have?'), ('They share 9 hats. Calculate the number of hats each gets.', 'They share 9 hats. Calculate the number of hats each gets?'), ('Ann has 10 pens. Tom has 6 pens. How many pens does Ann have after he gave Ben 3 pens?', 'Ann has 10 pens. Tom has 6 pens. He gave Ben 3 pens. How many pens does Ann have?'), ('Ann has 10 pens. Tom has 6 pens. How many pens does Tom have after she gives him 3 pens?', 'Ann has 10 pens. Tom has 6 pens. She gives him 3 pens. How many pens does Tom have?'), ('A sheet is 20 cm long. How many red squares can be cut from it?', None), ('A rope is 30 m long. How many 5 m ropes does Tom have?', None), ('Ben has 30 stickers. Ben gave 6 stickers to Amy. How many stickers did Ben have after he gave 6 stickers to Amy?', None), ('Tom has 10 apples. Tom gives 3 apples to Sam. If Tom gives 3 apples to Sam, how many apples does Tom have?', None), ('20 ducks fly away. 30 percent are stolen. How many ducks remain after the three nights?', None), ('How far apart are they two hours after the second starts?', None), ('How many apples are left after 3 days?', None), ('How old is Ben if Ben is older?', None), ('How long until they are 6 km apart if they start together?', None), ('Tom has 5 pens. How many pens does Tom have?', None), ('How many boxes with lids does Tom have?', None)):
         if 照題(題) != (期 or 題):
             壞 += 1
             print('壞', 題, '→', 照題(題))
-    print('描述搬到前面 自測 26 題，壞', 壞)
+    print('描述搬到前面 自測 47 題，壞', 壞)
     return 壞
 if __name__ == '__main__':
     raise SystemExit(bool(_自測()))

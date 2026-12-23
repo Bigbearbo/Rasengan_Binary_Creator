@@ -1,6 +1,66 @@
 {
- "說明": "描述入口.py、讀者寫行.py、補空格.py 用的字。讀者們＝已經搬好的描述讀者（模組:函式），搬好一支加一支；空的＝新入口還沒上線。",
- "讀者們": [],
+ "說明": "描述入口.py、讀者寫行.py、補空格.py 用的字。全部的字＝取分的值可以寫 1；隔開先後的字＝同一個動作連著講，有這些字就是一件接一件。讀者們＝已經搬好的描述讀者（模組:函式），搬好一支加一支；事實種類們＝每一種事實自己的檔，加一種加一個；空的＝新入口還沒上線。拆句們＝一句切成一件一段，照順序叫（句 → [(段, 連[, 標])]，標了的段組完再叫同一支的「組後」）；看表拆句們＝要看前面的表才知道拆成哪幾段（of each color）；沒人認才叫＝沒人認或沒讀懂的句子才叫的那一支；虛字、不能當作看過就好的字、不當名字的字＝查每個字都要交代用的。",
+ "讀者們": [
+  "倍差分數讀者:讀",
+  "持有讀者:讀",
+  "移轉讀者:讀",
+  "合計讀者:讀",
+  "總價讀者:讀",
+  "時間速度讀者:讀",
+  "容量讀者:讀",
+  "占位讀者:讀",
+  "混合讀者:讀",
+  "率讀者:讀",
+  "漲跌讀者:讀",
+  "集合讀者:讀",
+  "屬性讀者:讀",
+  "幾何寫行:讀",
+  "做幾個讀者:讀"
+ ],
+ "沒人認才叫": "做了讀者:讀",
+ "拆句們": [
+  "描述搬到前面:地方放後面",
+  "時間速度讀者:切花",
+  "切先後:切",
+  "帶多大:切",
+  "分開說:各人",
+  "分開說:幾人",
+  "分開說:因為",
+  "分開說:她有過",
+  "分開說:其中",
+  "補省略:補",
+  "拆價:切"
+ ],
+ "看表拆句們": [
+  "分開說:前後者",
+  "分開說:一個另一個",
+  "分開說:那個人",
+  "分開說:那些",
+  "分開說:總數",
+  "分開說:每樣"
+ ],
+ "事實種類們": [
+  "事實_量",
+  "事實_移轉",
+  "事實_取分",
+  "事實_比較",
+  "事實_變價",
+  "事實_比物",
+  "事實_比倍差",
+  "事實_加總",
+  "事實_總價",
+  "事實_率",
+  "事實_早於",
+  "事實_省略",
+  "事實_做量",
+  "事實_容量",
+  "事實_混合",
+  "事實_同一",
+  "事實_做",
+  "事實_份",
+  "事實_標號",
+  "事實_尺寸"
+ ],
  "不定數": [
   "some",
   "several",
@@ -19,6 +79,16 @@
   "enough"
  ],
  "代名詞": {
+  "old": {
+   "類": [
+    "時間"
+   ]
+  },
+  "heavy": {
+   "類": [
+    "單位"
+   ]
+  },
   "he": {
    "類": [
     "人"
@@ -60,7 +130,9 @@
     "組織",
     "動物",
     "物品",
-    "容器"
+    "容器",
+    "未定",
+    "單位"
    ]
   },
   "its": {
@@ -68,7 +140,9 @@
     "組織",
     "動物",
     "物品",
-    "容器"
+    "容器",
+    "未定",
+    "單位"
    ]
   },
   "they": {
@@ -107,10 +181,138 @@
   "everything",
   "nothing"
  ],
+ "省了東西的量字": [
+  "couple",
+  "more",
+  "less",
+  "fewer",
+  "extra",
+  "additional"
+ ],
+ "又一次的字": [
+  "more",
+  "another",
+  "again",
+  "additional",
+  "extra",
+  "other"
+ ],
+ "指整批的字": [
+  "it",
+  "them"
+ ],
+ "同一批的字": [
+  "them",
+  "these",
+  "those"
+ ],
+ "對不起來": [
+  "矛盾",
+  "負的"
+ ],
+ "省了什麼": {
+  "說明": "5 left. 這種後面省了字、分不出動作的：每個字有哪幾種補法，補了等於哪幾件事（格子順序照版本表的參；? ＝沒寫多少）。剩＝跟算出來的一樣，不另外少掉；少到剩＝中間少掉幾個沒寫",
+  "left": {
+   "剩": [
+    [
+     "量",
+     "持有",
+     "主",
+     "物",
+     "值"
+    ]
+   ],
+   "少到剩": [
+    [
+     "移轉",
+     "失去",
+     "主",
+     "外",
+     "物",
+     "?"
+    ],
+    [
+     "量",
+     "持有",
+     "主",
+     "物",
+     "值"
+    ]
+   ],
+   "走": [
+    [
+     "移轉",
+     "失去",
+     "主",
+     "外",
+     "物",
+     "值"
+    ]
+   ]
+  }
+ },
+ "走的線索": [
+  "then",
+  "later",
+  "because"
+ ],
  "不算東西的字": [
   "times"
  ],
+ "全部的字": [
+  "rest",
+  "remainder",
+  "all"
+ ],
+ "問法的字": {
+  "多少錢": [
+   "how much (?:more |less )?money"
+  ],
+  "合計": [
+   "altogether",
+   "in total",
+   "in all",
+   "total",
+   "combined"
+  ],
+  "擁有": [
+   "own",
+   "owns",
+   "owned"
+  ],
+  "剩下": [
+   "left",
+   "remain",
+   "remains",
+   "remaining"
+  ]
+ },
+ "指前面那裡的字": [
+  "there",
+  "here"
+ ],
+ "可能拿手上的來做": [
+  "plant"
+ ],
+ "借的動作": [
+  "borrow",
+  "lend",
+  "lend·out",
+  "return",
+  "give·back"
+ ],
+ "隔開先後的字": [
+  "then",
+  "later",
+  "next",
+  "after",
+  "afterwards",
+  "finally"
+ ],
  "不算名字的形容詞": [
+  "remaining",
+  "leftover",
+  "original",
   "more",
   "fewer",
   "less",
@@ -118,11 +320,342 @@
   "much",
   "other",
   "same",
-  "total",
-  "first",
-  "second",
-  "last",
+  "total"
+ ],
+ "稱呼性別": {
+  "m": [
+   "mr",
+   "sir",
+   "actor",
+   "boy",
+   "boyfriend",
+   "brother",
+   "dad",
+   "daddy",
+   "father",
+   "gentleman",
+   "godfather",
+   "grandfather",
+   "grandpa",
+   "grandson",
+   "husband",
+   "king",
+   "man",
+   "mr",
+   "nephew",
+   "papa",
+   "prince",
+   "sir",
+   "son",
+   "stepfather",
+   "uncle",
+   "waiter"
+  ],
+  "f": [
+   "mrs",
+   "ms",
+   "miss",
+   "actress",
+   "aunt",
+   "daughter",
+   "girl",
+   "girlfriend",
+   "godmother",
+   "grandma",
+   "grandmother",
+   "granny",
+   "lady",
+   "madam",
+   "miss",
+   "mom",
+   "mommy",
+   "mother",
+   "mrs",
+   "ms",
+   "mum",
+   "nana",
+   "niece",
+   "princess",
+   "queen",
+   "sister",
+   "stepmother",
+   "waitress",
+   "wife",
+   "woman"
+  ]
+ },
+ "一群的字": [
+  "group",
+  "crowd",
+  "bunch",
+  "team",
+  "class"
+ ],
+ "一樣的字": {
+  "money": "dollar",
+  "$": "dollar"
+ },
+ "時間的字": [
+  "seconds?",
+  "minutes?",
+  "hours?",
+  "days?",
+  "weeks?",
+  "months?",
+  "years?"
+ ],
+ "虛字": [
+  "the",
+  "a",
+  "an",
+  "is",
+  "are",
+  "was",
+  "were",
+  "be",
+  "been",
+  "am",
+  "there",
+  "it's",
+  "and",
+  "but",
+  "while",
+  "whereas",
+  "or",
+  "of",
+  "to",
+  "from",
+  "in",
+  "on",
+  "at",
+  "for",
+  "by",
+  "with",
+  "also",
+  "just",
+  "only",
+  "then",
+  "later",
   "next",
-  "new"
+  "finally",
+  "afterwards",
+  "too",
+  "exactly",
+  "both"
+ ],
+ "不能當作看過就好的字": [
+  "than",
+  "unless",
+  "if",
+  "not",
+  "never",
+  "no",
+  "without",
+  "except",
+  "who",
+  "which",
+  "until",
+  "instead",
+  "enough",
+  "per",
+  "each",
+  "every",
+  "more",
+  "less",
+  "fewer"
+ ],
+ "名字裡不能丟的字": [
+  "other",
+  "another"
+ ],
+ "不當名字的字": [
+  "during",
+  "after",
+  "before",
+  "over",
+  "under",
+  "in",
+  "on",
+  "at",
+  "by",
+  "with",
+  "without",
+  "for",
+  "of",
+  "to",
+  "from",
+  "having",
+  "when",
+  "given",
+  "since",
+  "because",
+  "until",
+  "while",
+  "if",
+  "each",
+  "every",
+  "both",
+  "all",
+  "some",
+  "another",
+  "how",
+  "what",
+  "and",
+  "but",
+  "starting",
+  "there",
+  "this",
+  "that",
+  "these",
+  "those",
+  "first",
+  "last",
+  "then",
+  "now",
+  "later",
+  "next",
+  "one",
+  "former",
+  "latter",
+  "hers",
+  "theirs",
+  "mine",
+  "ours",
+  "yours"
+ ],
+ "問文法": true,
+ "還沒做的動作": [
+  "want",
+  "hope",
+  "plan",
+  "need",
+  "decide",
+  "try",
+  "forget",
+  "refuse",
+  "wish",
+  "promise"
+ ],
+ "當一個的字": [
+  "a",
+  "an",
+  "another"
+ ],
+ "上下車的動作": [
+  "get·on",
+  "get·off",
+  "board"
+ ],
+ "指整堆的字": [
+  "his",
+  "her",
+  "their",
+  "its",
+  "the"
+ ],
+ "只是走動的動作": [
+  "go",
+  "come",
+  "walk",
+  "drive",
+  "run",
+  "ride",
+  "travel",
+  "hurry",
+  "arrive",
+  "visit"
+ ],
+ "還的動作": [
+  "return",
+  "give·back",
+  "hand·back",
+  "receive·back",
+  "get·back"
+ ],
+ "從地方拿的動作": [
+  "pick",
+  "remove",
+  "take·out"
+ ],
+ "先說時候的樣子": [
+  "(?:(?:on|in|at|during) )?(?:the |last |next |that )*(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day(?: (?:morning|afternoon|evening|night))?\\b",
+  "(?:in|during) the (?:morning|afternoon|evening)\\b",
+  "at (?:noon|night|midnight)\\b",
+  "(?:the next|that) (?:day|morning|afternoon|evening|night|week)\\b",
+  "(?:yesterday|today|tonight|tomorrow)\\b"
+ ],
+ "各還是一共沒說的字": [
+  "both"
+ ],
+ "泛稱的人": [
+  "boy",
+  "girl",
+  "man",
+  "woman",
+  "kid",
+  "child",
+  "student",
+  "lady",
+  "person"
+ ],
+ "哪天的字": [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+  "morning",
+  "afternoon",
+  "evening",
+  "night",
+  "yesterday",
+  "today",
+  "spring",
+  "summer",
+  "autumn",
+  "winter"
+ ],
+ "東西沒動的動作": [
+  "keep",
+  "store",
+  "own"
+ ],
+ "整天不停的東西": [
+  "tap",
+  "faucet",
+  "pipe",
+  "pump",
+  "hose",
+  "leak",
+  "drip",
+  "river",
+  "stream",
+  "fountain",
+  "spring",
+  "clock",
+  "light",
+  "candle",
+  "satellite"
+ ],
+ "名字裡夾了就看不懂的字": [
+  "whose",
+  "who",
+  "which",
+  "that",
+  "where"
  ]
 }

@@ -173,7 +173,7 @@ def _量在(字們, 題) -> tuple | None:
     return ('x',) if 數[0] is None else ('數', 數[0])
 
 def _讀事(s: str, 題: _題, 假=False, 問=False, 回指=False) -> _事 | None:
-    if re.search('\\b(?:and|but|so|,) (?:(?:he|she|it|they|now|still|then) )*(?:has|have|had) (?:only |just )?[\\w.]+ (?:[a-z]+ )?(?:left|remaining|now)\\b', s):
+    if re.search('\\b(?:and|but|so|,) (?:(?:he|she|it|they|now|still|then) )*(?:(?:has|have|had) (?:only |just )?[\\w.]+ (?:[a-z]+ )?(?:left|remaining|now)\\b|(?:has|have|had|keeps?|kept) (?:only |just )?(?:\\d|(?:' + '|'.join(_英數) + ')\\b))', s):
         raise _不懂
     n = 1
     if (m := re.search(' each (week|day|month|year) for (\\w+) \\1s?$', s)):
@@ -205,6 +205,8 @@ def _讀事(s: str, 題: _題, 假=False, 問=False, 回指=False) -> _事 | Non
     if len(動們) != 1:
         raise _不懂
     _查字(字們, 題, 述=False)
+    if any((類 == '倍' for 類, _ in 字們)):
+        raise _不懂
     向, 量 = (動們[0], _量在(字們, 題))
     if n != 1:
         if 量[0] != '數':
@@ -699,7 +701,7 @@ def 接(題文: str) -> dict | None:
             return None
     return 共用線._成({'判': '答', '類': '答', '因': '', '表': f'{文}\n問 {式}'}, 值, '前後帳', '變動前後各一格')
 _度量 = {'liter', 'milliliter', 'gallon', 'cup', 'gram', 'kilogram', 'pound', 'ounce', 'dollar', 'meter', 'ton', 'quart', 'pint'}
-自測例 = [('A tank contains 75 liters after a quarter of its water was removed. How much water did it contain before the removal?', '100'), ('Two boxes contain 70 balls altogether. Moving five balls from the first box to the second makes their counts equal. How many balls were in the first box originally?', '40'), ("Ada now has 26 coins. Ben had twice as many as Ada before she received 3 more. Find Ben's count before her receipt.", '46'), ('Ada gave Ben 7 cards. Ben now has 23 cards, including those he received. How many did Ben originally have?', '16'), ('Two boxes hold 84 balls. The first has twice as many as the second. How many balls must move from the first to the second to make the counts equal?', '14'), ("Ada has 14 coins. Ben has twice as many as Ada will have after receiving 5. Find Ben's current count.", '38'), ('Ada and Ben have 44 coins. If Ada gives Ben 3, both have equal counts. How many did Ada start with?', '25'), ('There are 148 peanuts in a jar. If Brock ate one-fourth of the peanuts and Bonita ate 29 peanuts, how many peanuts remain in the jar now?', None), ('A box has 20 balls after 5 blue balls were added. How many blue balls were in the box before?', None), ('Ada has 13 coins. She receives 5. How many coins does she have?', None), ('Tom needs 20 dollars before buying 3 books. How many books does Tom have?', None), ('Tom needs 20 books before buying 3 books. How many books does Tom have?', None), ('Tom had 30 stamps. He sold some and had 18 left. How many did he sell?', None), ('Mia had 50 dollars. She bought a book and had 38 dollars left. How much did she pay for the book?', None), ('Ada now has 13 coins. Ben received 5. How many did Ben have before?', None)]
+自測例 = [('A tank contains 75 liters after a quarter of its water was removed. How much water did it contain before the removal?', '100'), ('Two boxes contain 70 balls altogether. Moving five balls from the first box to the second makes their counts equal. How many balls were in the first box originally?', '40'), ("Ada now has 26 coins. Ben had twice as many as Ada before she received 3 more. Find Ben's count before her receipt.", '46'), ('Ada gave Ben 7 cards. Ben now has 23 cards, including those he received. How many did Ben originally have?', '16'), ('Two boxes hold 84 balls. The first has twice as many as the second. How many balls must move from the first to the second to make the counts equal?', '14'), ("Ada has 14 coins. Ben has twice as many as Ada will have after receiving 5. Find Ben's current count.", '38'), ('Ada and Ben have 44 coins. If Ada gives Ben 3, both have equal counts. How many did Ada start with?', '25'), ('There are 148 peanuts in a jar. If Brock ate one-fourth of the peanuts and Bonita ate 29 peanuts, how many peanuts remain in the jar now?', None), ('A box has 20 balls after 5 blue balls were added. How many blue balls were in the box before?', None), ('Ada has 13 coins. She receives 5. How many coins does she have?', None), ('Tom needs 20 dollars before buying 3 books. How many books does Tom have?', None), ('Tom needs 20 books before buying 3 books. How many books does Tom have?', None), ('Tom had 30 stamps. He sold some and had 18 left. How many did he sell?', None), ('Tom gave 5 pens to Ben and twice that many to Sam. How many pens did Tom give to Sam?', None), ('Tom had 30 stamps. He sold some and kept 18. How many did he sell?', None), ('Mia had 50 dollars. She bought a book and had 38 dollars left. How much did she pay for the book?', None), ('Ada now has 13 coins. Ben received 5. How many did Ben have before?', None)]
 if __name__ == '__main__':
     壞 = 0
     for q, 期 in 自測例:

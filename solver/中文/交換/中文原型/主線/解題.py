@@ -140,13 +140,21 @@ class 讀者:
         我.問人 = False
         我.前到 = None
 
+    def 有份(我, p):
+        if any((h == p for h, _ in 我.表.聲明)) or p in 我.共帳:
+            return True
+        if p not in 我.表.主們:
+            return False
+        名 = 我.表.名('H', p)
+        return any((re.search(f'(?:比較|加總)\\(.*\\b{名}\\b', 行.split('//')[0]) for 行 in 我.表.行))
+
     def 誰(我, 名, 本句=()):
         if 名 in 庫['代']:
             性 = 庫['代'][名]
             候 = [p for p in 我.人簿 if p not in 本句 and 性表.get(p, '?') in (性, '?')]
             if not 候:
                 return 名
-            有帳 = [p for p in 候 if any((h == p for h, _ in 我.表.聲明)) or p in 我.共帳]
+            有帳 = [p for p in 候 if 我.有份(p)]
             候 = 有帳 or 候
             if len(候) == 1:
                 return 候[0]
@@ -251,7 +259,7 @@ class 讀者:
             return list(我.前主)
         候 = [p for p in 我.句主 if p not in 本]
         if not 候 and (not 我.前處):
-            候 = [p for p in 我.人簿 if p not in 本 and any((h == p for h, _ in 我.表.聲明))]
+            候 = [p for p in 我.人簿 if p not in 本 and 我.有份(p)]
         if len(候) > 1:
             我.歧.append(候)
             k = 我.代選[我.代序] if 我.代序 < len(我.代選) else 0
@@ -765,6 +773,11 @@ class 讀者:
             t = '初' if g.時 == '初' else T.t
             for h in 格們:
                 我.要有(h, 物, t)
+            for h in 格們:
+                尾 = lambda x: x.rstrip('子')[-1:]
+                像 = [x for x in T.主們 if x != h and 尾(x) == 尾(h) and x.endswith(D.處尾) and h.endswith(D.處尾) and (x.endswith('子') or x in h or h in x) and (not any((p == x for p, _ in T.聲明)))]
+                if 像:
+                    raise 拒(f'{像[0]} 是不是 {h}，沒說清楚')
             if len(格們) == 1:
                 return 我.格名(格們[0], 物, t)
             v = T.新變('z')
@@ -792,6 +805,11 @@ class 讀者:
             raise 拒('故事裡沒有這件事')
         if len(對) > 1 and (not g.合):
             raise 衝突('有好幾次，不知道問哪次')
+        做過 = {x for e in 對 for x in (e['出'], e['收'])}
+        關係 = '\n'.join((行.split('//')[0] for 行 in T.行 if '比較(' in 行))
+        漏 = [h for h in (主 if len(主) > 1 else T.主們 if g.合 and len(主) != 1 else []) if h not in 做過 and re.search(f"\\b{T.名('H', h)}\\b", 關係)]
+        if 漏:
+            raise 衝突(f'{漏[0]} 的數量只說比誰多比誰少，沒加進來')
         v = T.新變('e')
         T.寫(f"t{T.t} 加總({v}, {', '.join((str(e['值']) for e in 對))})", 句)
         return v
@@ -838,6 +856,7 @@ def 句尾(i, 句頭):
     return i + 1 not in 句頭
 
 def _試(題, 代選):
+    題 = D.說時間(D.稱呼(題))
     句們, 句頭 = ([], set())
     for 大 in re.split('[。！？?]', 題):
         句頭.add(len(句們))

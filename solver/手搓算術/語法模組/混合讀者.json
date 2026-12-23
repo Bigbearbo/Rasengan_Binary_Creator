@@ -1,0 +1,75 @@
+{
+ "說明": "混合讀者.py、事實_混合.py 用的字（視窗opus1號 12-23）。單位左邊是寫法，右邊是同一種寫法統一後的名字。",
+ "單位": {
+  "ml": "ml",
+  "milliliter": "ml",
+  "milliliters": "ml",
+  "l": "liter",
+  "liter": "liter",
+  "liters": "liter",
+  "gallon": "gallon",
+  "gallons": "gallon",
+  "ounce": "ounce",
+  "ounces": "ounce",
+  "cup": "cup",
+  "cups": "cup",
+  "quart": "quart",
+  "quarts": "quart",
+  "pint": "pint",
+  "pints": "pint",
+  "gram": "gram",
+  "grams": "gram",
+  "kilogram": "kilogram",
+  "kilograms": "kilogram",
+  "kg": "kilogram",
+  "pound": "pound",
+  "pounds": "pound"
+ },
+ "混的東西": [
+  "drink",
+  "mixture",
+  "solution",
+  "punch",
+  "beverage",
+  "blend",
+  "liquid",
+  "cocktail",
+  "alloy",
+  "contents",
+  "total",
+  "remainder",
+  "content"
+ ],
+ "加": [
+  "added",
+  "poured in",
+  "mixed in",
+  "stirred in"
+ ],
+ "倒": [
+  "poured out",
+  "removed",
+  "drained",
+  "taken out",
+  "drained out",
+  "spilled",
+  "drained off",
+  "poured off"
+ ],
+ "蒸": [
+  "evaporates",
+  "evaporated",
+  "evaporate",
+  "boils off",
+  "boiled off"
+ ],
+ "形容": [
+  "pure",
+  "plain",
+  "fresh",
+  "uniform",
+  "extra",
+  "more",
+  "additional"
+ ]
+}

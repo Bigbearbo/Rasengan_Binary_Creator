@@ -1,0 +1,196 @@
+{
+ "說明": "集合讀者.py 用的字。狀態分詞＝過去分詞當樣子講、東西還在的（taken seats、broken eggs）；拿走、賣掉、吃掉這種會少掉的不列，那是移轉。走掉的動作＝人或東西會離開、會變的，不算樣子。",
+ "狀態分詞": [
+  "taken",
+  "occupied",
+  "unoccupied",
+  "reserved",
+  "painted",
+  "covered",
+  "broken",
+  "cracked",
+  "closed",
+  "locked",
+  "filled",
+  "damaged",
+  "torn",
+  "married",
+  "seated",
+  "striped",
+  "spotted",
+  "colored",
+  "decorated",
+  "dressed",
+  "injured",
+  "used",
+  "unused",
+  "wrapped"
+ ],
+ "壞了的": [
+  "broken",
+  "cracked",
+  "torn",
+  "damaged",
+  "rotten",
+  "spoiled",
+  "dead",
+  "sold",
+  "taken",
+  "used"
+ ],
+ "走掉的動作": [
+  "leave",
+  "go",
+  "come",
+  "fly",
+  "fall",
+  "escape",
+  "die",
+  "join",
+  "arrive",
+  "enter",
+  "park",
+  "stop",
+  "get",
+  "return",
+  "melt",
+  "break",
+  "move",
+  "travel",
+  "wait",
+  "stand",
+  "sit",
+  "do",
+  "be"
+ ],
+ "走掉的詞": [
+  "yesterday",
+  "tonight",
+  "tomorrow",
+  "earlier",
+  "later",
+  "away",
+  "off",
+  "out",
+  "back",
+  "left",
+  "more",
+  "there",
+  "here",
+  "now",
+  "gone",
+  "missing"
+ ],
+ "小孩的字": [
+  "child",
+  "kid",
+  "student",
+  "pupil"
+ ],
+ "反面": [
+  [
+   "present",
+   "absent"
+  ],
+  [
+   "empty",
+   "taken"
+  ],
+  [
+   "empty",
+   "occupied"
+  ],
+  [
+   "unoccupied",
+   "occupied"
+  ],
+  [
+   "empty",
+   "filled"
+  ],
+  [
+   "clean",
+   "dirty"
+  ],
+  [
+   "rotten",
+   "good"
+  ],
+  [
+   "boys",
+   "girls"
+  ],
+  [
+   "men",
+   "women"
+  ],
+  [
+   "seated",
+   "standing"
+  ],
+  [
+   "asleep",
+   "awake"
+  ],
+  [
+   "open",
+   "closed"
+  ]
+ ],
+ "反面當作": {
+  "men": "沒有小孩",
+  "women": "沒有小孩"
+ },
+ "裝得下的動作": [
+  "hold",
+  "carry",
+  "seat",
+  "fit",
+  "contain",
+  "store",
+  "take",
+  "be",
+  "have",
+  "buy",
+  "get",
+  "make"
+ ],
+ "一直是的動作": [
+  "live",
+  "study",
+  "sing",
+  "have"
+ ],
+ "通勤的動作": [
+  "walk",
+  "ride",
+  "take",
+  "drive",
+  "bike",
+  "cycle",
+  "go"
+ ],
+ "在哪什麼時候": [
+  "in",
+  "on",
+  "at",
+  "near",
+  "by",
+  "after",
+  "before",
+  "during"
+ ],
+ "時間尾": [
+  "today",
+  "currently"
+ ],
+ "不算樣子的動詞類": [
+  "verb.possession",
+  "verb.change",
+  "verb.consumption",
+  "verb.creation",
+  "verb.contact",
+  "verb.stative",
+  "verb.weather"
+ ]
+}

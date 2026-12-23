@@ -1,0 +1,56 @@
+{
+ "說明": "漲跌讀者的字（視窗opus2號 2026-12-23）。漲、跌＝動詞原形；打折＝說的是便宜了幾成。",
+ "漲": [
+  "rise",
+  "increase",
+  "raise",
+  "climb",
+  "jump",
+  "grow",
+  "go up",
+  "mark up"
+ ],
+ "跌": [
+  "fall",
+  "decrease",
+  "drop",
+  "reduce",
+  "lower",
+  "decline",
+  "discount",
+  "go down",
+  "mark down",
+  "cut"
+ ],
+ "原來": [
+  "original",
+  "regular",
+  "initial",
+  "normal",
+  "starting",
+  "old",
+  "usual",
+  "full"
+ ],
+ "現在": [
+  "new",
+  "final",
+  "current",
+  "sale",
+  "discounted",
+  "reduced"
+ ],
+ "原來時": [
+  "originally",
+  "initially",
+  "normally",
+  "at first",
+  "before",
+  "before that"
+ ],
+ "現在時": [
+  "now",
+  "after that",
+  "today"
+ ]
+}

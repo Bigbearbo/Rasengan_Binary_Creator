@@ -74,6 +74,9 @@ def 起始沒提到補零再算(q, 簿):
     候 = [n for n in 候 if not 先提過(n)]
     if not 候:
         return None
+    問 = ' '.join(next((map(str, f[4]) for f in 簿.事實 if f[0] == '加總' and f[3] == 簿.問), [str(簿.問 or '')]))
+    if (set(re.findall('@t(\\d+)', 問)) == {'0'} or 問 in 候) and any((re.search(f'(?<!\\w){re.escape(x)}(?!\\w)', 問) for n in 候 for x in (n, 起帳[n]))):
+        return (簿.輸出(None)[1], {'判': '拒', '拒因': '題目沒說原本有幾個'})
     for n in 候:
         簿.量名[n] = 0
         簿.量角色[n] = dict(簿.量角色[n], 角色='起始·預設0（依 12-07 使用者決定）')

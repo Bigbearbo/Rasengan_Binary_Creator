@@ -1,0 +1,52 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import json
+import os
+import sys
+import time
+from fractions import Fraction
+from pathlib import Path
+import 約略量
+import 答案整理
+import 答題顯示
+from 鎖追加_入口 import 追加
+清單 = Path(__file__).resolve().parent / '介面' / '新舊答案不同.jsonl'
+
+def 開著() -> bool:
+    return os.environ.get('走新入口', '0') == '1'
+
+def 選(題: str, 舊: dict) -> dict:
+    if not 開著():
+        return 舊
+    新 = 約略量.答(題, 新路)
+    if 新.get('判') != '答':
+        return 舊
+    if 舊.get('判') == '答' and (not 一樣(新['答'], 舊['答'])):
+        追加(str(清單), json.dumps({'時間': time.strftime('%Y-%m-%d %H:%M'), '題': 題, '新': 新['答'], '舊': str(舊['答']), '舊來源': 舊.get('來源'), '新表': 新['表']}, ensure_ascii=False))
+        return dict(舊, 判='拒', 答=None, 因=f"新舊兩條路答案不同（新 {新['答']}、舊 {舊['答']}）", 類='新舊不同', 來源='走新入口', 單位=None, 答顯示=None, 答句=None)
+    return 新
+
+def 新路(題: str) -> dict:
+    import 描述入口
+    import 螺旋語 as 語
+    r = 描述入口.解(題)
+    行們 = [*r['行們'], *r['問行們']]
+    if r['判'] != '答' or 語.取欄(行們, '不懂'):
+        return {'判': '拒', '答': None, '因': r['因'], '類': '漏讀', '來源': '描述入口', '表': ''}
+    果 = {'判': '答', '答': str(r['答']), '因': '', '類': '答', '來源': '描述入口', '表': '\n'.join([*行們, str(r['表'])])}
+    果['答者'] = 答案整理.哪條路答的(果)
+    return 答題顯示.加顯示(題, 果)
+
+def 一樣(甲, 乙) -> bool:
+    try:
+        return Fraction(str(甲)) == Fraction(str(乙))
+    except (ValueError, ZeroDivisionError):
+        return str(甲).strip().lower() == str(乙).strip().lower()
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    幾 = int(sys.argv[1]) if len(sys.argv) > 1 else 20
+    行們 = 清單.read_text(encoding='utf-8').splitlines() if 清單.is_file() else []
+    print(f'共 {len(行們)} 筆，最後 {min(幾, len(行們))} 筆：')
+    for 行 in 行們[-幾:]:
+        x = json.loads(行)
+        print(f"新 {x['新']}｜舊 {x['舊']}（{x['舊來源']}）｜{x['題']}")

@@ -163,12 +163,17 @@ def 照題(題: str):
         if not re.search('\\d', 段):
             if re.search('(?i)\\b(?:rest|all|half|remaining|both|every|some|several|many|a few|a number)\\b', 段):
                 return (題, None)
+            import 字義
+            if 字義.誰進出(段, 問, 題):
+                return (題, None)
             continue
         if re.match('(?:Each|Every)\\b', 段) or re.search('\\b(?:contains?|holds?)\\b', 段):
             return (題, None)
         if re.search(f'\\d (?:[a-z-]+ ){{0,3}}?{re.escape(物.split()[-1])},? (?:and|or) (?:[a-z-]+ ){{0,2}}[a-z-]+s$', 段):
             return (題, None)
         g = _找件(段, 物, 表)
+        if not g and (自動 := re.match('(?:Then )?\\d+ (?:of the )?([a-z]+) [a-z]+', 段)) and (詞形.幹(自動[1]) == 詞形.幹(物.split()[-1])):
+            return (題, None)
         if not g and len(re.findall('\\d+', 段)) == 1 and _別的東西(段[re.search('\\d+', 段).end():], 物, 表):
             有事 = True
             continue

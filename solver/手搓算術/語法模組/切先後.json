@@ -1,0 +1,62 @@
+{
+ "說明": "切先後.py 用的字（視窗opus1號 12-23）。動詞寫原形，詞形自動展開；會一種新說法就加字。",
+ "之後": [
+  "after",
+  "once"
+ ],
+ "之前": [
+  "before"
+ ],
+ "加強": [
+  "right",
+  "just",
+  "immediately",
+  "shortly",
+  "soon",
+  "even"
+ ],
+ "進去": [
+  "add",
+  "put",
+  "pour",
+  "place",
+  "insert",
+  "load",
+  "donate",
+  "drop"
+ ],
+ "出來": [
+  "remove",
+  "take",
+  "drain",
+  "eat",
+  "sell",
+  "use",
+  "lose",
+  "throw",
+  "drink",
+  "steal",
+  "withdraw",
+  "pour out",
+  "take out",
+  "take away",
+  "borrow",
+  "spill",
+  "leak"
+ ],
+ "還沒發生": [
+  "will",
+  "would",
+  "could",
+  "might",
+  "may",
+  "should",
+  "must",
+  "can",
+  "if",
+  "plans",
+  "wants",
+  "hopes",
+  "needs"
+ ]
+}

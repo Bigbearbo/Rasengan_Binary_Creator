@@ -1,0 +1,85 @@
+# -*- coding: utf-8 -*-
+import re
+from fractions import Fraction as F
+from 事實種類 import 一種, 分不清, 性質, 沒做過, 登記
+
+@登記
+class 比較(一種):
+    名, 說有多少 = ('比較', True)
+
+    def 發生(self, 參):
+        return '事' in 性質(參)
+
+    def 帳格(self, 參):
+        return [(x, 參[2]) for x in 參[:2] if x != '外']
+
+    def 旁邊的人(self, 參, 代):
+        們 = super().旁邊的人(參, 代)
+        return 們[::-1] if 們 else 們
+
+    def 可寫(self, 文們):
+        return {'多成', '少成', *(['1'] if any((格 == '值' and re.match('(?i)as ', 字) for 格, _, 字 in 文們)) else ())}
+
+    def 補(self, 空, f, 看):
+        動 = 性質(f).get('事')
+        if not 動 or 空['缺'] != '人' or 空['代號'] != f[4] or (f[3] == f[4]) or (not re.search('(?i)day|week|month|year|morning|afternoon|evening|night', 空['原字'])):
+            return None
+        帳 = 看.帳
+        f = 看.換(f, 帳.填)
+        前 = [g for g in (看.換(g, 帳.填) for g in 帳.事實) if g[0] == '移轉' and f[3] in g[3:5] and (看.動詞(g) == 看.原形(動))]
+        if len(前) != 1:
+            return (None, f"跟{('哪一次' if 前 else '什麼')}比沒說清楚：{空['原字'].rpartition('@')[0]}")
+        return (f[3], f'寫了另一天、沒說跟誰比：跟自己 {前[0][1]} 那次比')
+
+    def 變成(self, f, 看):
+        super().變成(f, 看)
+        動 = 性質(f).get('事')
+        if not 動 or 看.問:
+            return [f]
+        甲, 乙, 物, 型, 值 = f[3:8]
+        型, 值 = 化(型, 值)
+        g = _那次(乙, 物, 動, 看, _哪天(f, 看))
+        新 = ['移轉', *f[1:3], *(甲 if x == 乙 else x for x in g[3:5]), g[5], ['算', 型, 看.那筆的數(g), 值]]
+        看.抄來源(f, 新, 看.角色(g))
+        return [新]
+
+    def 找(self, 要, 事們, 看):
+        甲, 乙, 物, 型, 值 = 要[3:8]
+        if 型 not in ('差', '倍') or 值 not in ('x', '-x'):
+            return super().找(要, 事們, 看)
+        if (動 := 性質(要).get('事')):
+            a, b = (看.那筆的數(_那次(x, 物, 動, 看)) for x in (甲, 乙))
+        else:
+            格甲, 格乙 = (看.格們(甲, 物), 看.格們(乙, 物))
+            if not 格甲 or not 格乙:
+                return (None, f'表上沒有 {看.叫(乙 if 格甲 else 甲)} 的 {看.叫(物)}')
+            a, b = (f"({' + '.join(g)})" for g in (格甲, 格乙))
+        if 型 == '倍':
+            return (f'{a} / {b}', '')
+        return (f'{a} - {b}' if 值 == 'x' else f'{b} - {a}', '')
+
+    def 入簿(self, 號, t, 參, 簿):
+        甲, 乙, 物, 型, 值 = 參[:5]
+        簿.寫(self.名, 號, t, 簿.值(甲), 簿.值(乙), 物, *(x if x in ('差', '倍') else 簿.值(x) for x in 化(型, 值)))
+
+def 化(型, 值) -> tuple:
+    return ('倍', str(1 + F(值) * (1 if 型 == '多成' else -1))) if 型 in ('多成', '少成') and re.fullmatch('[\\d./]+', 值) else (型, 值)
+
+def 算(簿, 型, 底, 值, 物, t) -> str:
+    型, 值 = 化(型, 值)
+    名 = 簿.未知('份')
+    簿.寫('比較', None, t, 名, 簿.值(底), 物, 型, 簿.值(值))
+    return 名
+
+def _哪天(f, 看):
+    return next((字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依' and 字.lower().endswith('day')), '')
+
+def _那次(人, 物, 動, 看, 日=''):
+    中 = [g for g in 看.搬的們() if 人 in g[3:5] and 看.同類(物, [g[5]]) and (看.動詞(g) == 看.原形(動))]
+    if 日:
+        句們 = dict(看.帳.提到們)
+        中 = [g for g in 中 if any((x.字.lower() == 日 for x in 句們.get(int(g[1][1:].split('.')[0]), ())))]
+    if len(中) != 1:
+        頭 = f'{看.叫(人)} {動} {看.叫(物)}：'
+        raise 分不清(f'{頭}表上有 {len(中)} 次，不知道比哪一次' if 中 else 沒做過(f'{頭}表上沒有這件事'))
+    return 中[0]

@@ -1,0 +1,122 @@
+{
+ "說明": "占位讀者.py 用的字（視窗opus1號 12-23）。會一種新說法就加字。",
+ "位子": [
+  "seat",
+  "spot",
+  "space",
+  "chair",
+  "place",
+  "bench",
+  "table",
+  "room",
+  "bed",
+  "stall",
+  "desk",
+  "locker",
+  "slot"
+ ],
+ "人坐的": [
+  "seat",
+  "chair",
+  "bench",
+  "bed"
+ ],
+ "佔了": [
+  "occupied",
+  "taken",
+  "filled",
+  "booked",
+  "reserved",
+  "used",
+  "full"
+ ],
+ "空的": [
+  "empty",
+  "unoccupied",
+  "available",
+  "free",
+  "vacant",
+  "open",
+  "unfilled",
+  "untaken",
+  "left",
+  "remaining"
+ ],
+ "坐著": [
+  "seated",
+  "sitting",
+  "parked"
+ ],
+ "坐下": [
+  "sit down",
+  "sits down",
+  "sat down",
+  "take a seat",
+  "take an empty seat",
+  "take seats",
+  "took seats"
+ ],
+ "起來": [
+  "stand up",
+  "stands up",
+  "stood up",
+  "get up",
+  "got up"
+ ],
+ "沒坐": [
+  "standing"
+ ],
+ "在等": [
+  "waiting",
+  "in line",
+  "waiting in line",
+  "waiting outside",
+  "waiting for a ride",
+  "lined up",
+  "outside"
+ ],
+ "不是地方": [
+  "stop",
+  "station",
+  "moment",
+  "time",
+  "beginning",
+  "end",
+  "noon",
+  "line",
+  "row",
+  "front",
+  "back"
+ ],
+ "別的時候": [
+  "yesterday",
+  "tomorrow",
+  "last",
+  "next",
+  "tonight",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+  "ago",
+  "week",
+  "will",
+  "would",
+  "might",
+  "could",
+  "may",
+  "should",
+  "if"
+ ],
+ "公升": {
+  "mL": 1,
+  "ml": 1,
+  "milliliter": 1,
+  "L": 1000,
+  "l": 1000,
+  "liter": 1000
+ }
+}

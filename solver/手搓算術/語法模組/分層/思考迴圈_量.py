@@ -19,6 +19,8 @@ def _參(名, 預=None):
     return a[a.index(名) + 1] if 名 in a and a.index(名) + 1 < len(a) else 預
 
 def _同(a, g):
+    if '&' in str(g):
+        return any((_同(a, x) for x in str(g).split('&')))
     try:
         return abs(float(F(str(a))) - float(F(str(g).replace(',', '').replace('$', '').strip()))) < 1e-06
     except Exception:

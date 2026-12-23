@@ -1,0 +1,162 @@
+# -*- coding: utf-8 -*-
+import 事實_比較
+import 換成問的單位
+import 是誰的
+import 詞形
+import 螺旋語 as 語
+from 事實種類 import 一種, 分不清, 沒做過, 登記, 拿
+from 讀者寫行 import 字表
+
+def _問的(看):
+    return next((看.換(f, 看.帳.填) for f in 看.帳.事實 if {'x', '-x'} & {str(x) for x in f}), None)
+
+def _同物(帳, 甲, 乙) -> bool:
+    return 甲 not in 帳.提過 or any((h == 甲 or (h in 帳.提過 and 是誰的.小類(帳.提過[h].字, 帳.提過[甲].字)) for h in 帳.可能是(乙)))
+
+def _量和質(字: str) -> tuple:
+    import 移轉讀者
+    頭, _, 質 = 字.lower().partition(' of ')
+    單 = 詞形.幹(頭) or 頭
+    return (單, 質) if 單 in 移轉讀者.字['容量單位'] else ('', '')
+
+@登記
+class 移轉(一種):
+    名, 是事件, 搬東西, 重播欄 = ('移轉', True, True, ('給方', '收方', '物品', '值'))
+
+    def 帳格(self, 參):
+        return [(x, 參[2]) for x in 參[:2] if x != '外']
+
+    def 少掉(self, 參):
+        return [(參[0], 參[2])] if 參[0] != '外' else []
+
+    def 補(self, 空, f, 看):
+        字 = 空['原字'].rpartition('@')[0].lower()
+        if 空['缺'] == '數':
+            if not 字 and any((d['代號'] == f[5] and d['原字'].split('@')[0].lower() in 字表()['指整批的字'] for d in 看.空們)):
+                份 = next((g for g in reversed(看.帳.事實) if g[1] != f[1] and g[0] == '份'), None)
+                if 份 and _同物(看.帳, f[5], 份[4]):
+                    return (份[6], f'{份[1]} 說的那幾個') if str(份[6]).isdigit() else (None, 'them 是哪幾個，沒說')
+                前 = [g for g in 看.帳.事實 if g[1] != f[1] and g[0] in ('移轉', '取分')]
+                if 前 and 前[-1][4] == '外' and _同物(看.帳, f[5], 前[-1][5]) and any((d['代號'] == f[3] and (not d['原字']) for d in 看.空們)):
+                    return (None, 'them 是剛掉出去的那幾個，還是手上全部，沒說')
+                return ('全部', '吃了 them：指整批，沒另外說幾個')
+            if 字 in 字表()['指整堆的字']:
+                return ('全部', f'{字} 那一堆，沒說幾個：全部')
+            return ('1', f'{字} 就是一個') if 字 in 字表()['當一個的字'] else None
+        if 空['缺'] == '東西' and (not 字) and (看.角色(f) in 字表()['上下車的動作']):
+            車 = {p for 格 in f[3:5] for p in 看.帳.可能是(格)}
+            有 = {o: f'{g[1]} 說車上有' for g in 看.帳.事實 if g[1] != f[1] for 主, o in [*看.帳格(g), *([(g[3], g[4])] if g[0] == '裝載' and 看.角色(g) == '載著' else [])] if o in 看.帳.提過 and set(看.帳.可能是(主)) & 車 and (看.叫(o).lower().split()[-1] not in ('seat', 'chair', 'bench'))}
+            return {空['代號']: list(有.items())} if 有 else None
+        if 空['缺'] != '人' or 字 or self._另一頭不明(空['代號'], f, 看):
+            return None
+        候 = self._另一頭(空['代號'], f, 看)
+        return {空['代號']: 候} if 候 else (None, '沒寫是誰的，表上也找不到')
+
+    def _另一頭不明(self, 代, f, 看) -> bool:
+        return '不明' in 看.帳.未定.get(f[4] if f[3] == 代 else f[3], ())
+
+    def 挑(self, 空, f, 候, 看):
+        return [] if 空['缺'] == '人' and (not 空['原字']) and self._另一頭不明(空['代號'], f, 看) else 候
+
+    def _另一頭(self, 代, f, 看) -> list:
+        帳, 來空 = (看.帳, f[3] == 代)
+        自己, 前 = (set(帳.可能是(f[4] if 來空 else f[3])), [g for g in 帳.事實 if g[1] != f[1]])
+        if 看.角色(f) in 字表()['還的動作']:
+            return list({p: f'{g[1]} 過手的' for g in 前 if g[0] == self.名 and _同物(帳, f[5], g[5]) for 對, q in [(g[4], g[3]) if 來空 else (g[3], g[4])] if set(帳.可能是(q)) & 自己 for p in 帳.可能是(對) if p in 帳.提過}.items())
+        if any((g[0] == '量' and g[3] in ('外', '那裡') and _同物(帳, f[5], g[4]) for g in 前)):
+            前 = [g for g in 前 if not 拿(g[0]).是事件]
+        有 = {p: f'{g[1]} 有這樣東西' for g in 前 for 主, o in 看.帳格(g) if _同物(帳, f[5], o) or _同物(帳, o, f[5]) for p in 帳.可能是(主) if p in 帳.提過}
+        if 來空 and 自己 & {*有}:
+            return [('外', '收的人自己也有，沒說是誰給的')]
+        有 = {p: 因 for p, 因 in 有.items() if p not in 自己}
+        if not 有 and 看.角色(f) in 字表()['上下車的動作']:
+            有 = {x.號: '前面提過的車' for x in 帳.提過.values() if x.類 != '人' and (not x.多) and (x.號 != f[5])}
+        return list(有.items()) or ([] if 自己 == {'外'} else [('外', '前面沒有人有這樣東西')])
+
+    def 變成(self, f, 看):
+        if f[6] == '全部':
+            return [['取分', *f[1:6], '1', '現在']]
+        if 看.問 or not (要 := _問的(看)):
+            return super().變成(f, 看)
+        if '擁有' in 看.問法 and {看.角色(f), 看.動詞(f)} & {*字表()['借的動作']}:
+            return []
+        事們 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[1] != 要[1]]
+        *事們, f = 換成問的單位.先換好([*事們, f], 要, 看)
+        有量 = {格 for g in 事們 if not 拿(g[0]).是事件 and (not (g[0] == '量' and 看.角色(g) == '剩下')) for 格 in 看.帳格(g)}
+        早 = {(g[4], g[5]) for g in 事們 if g[0] == self.名 and g[1] != f[1] and (int(g[2][1:]) < int(f[2][1:]))}
+        if (f[4], f[5]) in 有量 | 早 and (f[3], f[5]) not in 有量 | 早 and {字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依'} & {'them', 'these', 'those', 'the'}:
+            raise 分不清(f'那 {f[6]} 個 {看.叫(f[5])} 是 {看.叫(f[4])} 本來就有的裡面的，不是又多了')
+        動 = 看.動詞(f)
+        if 動 in 字表()['可能拿手上的來做'] and (f[4], f[5]) in 有量 | {(g[4], g[5]) for g in 事們 if g[0] == self.名 and int(g[2][1:]) < int(f[2][1:]) and (看.動詞(g) != 動)}:
+            起 = {格: 位 for 格, 位, _ in 看.文們(f)}
+            if 起.get('去', 起.get('物', 0)) < 起.get('物', 0) and (not {字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依'} & {*字表()['又一次的字']}):
+                raise 分不清(f'{動} 的 {f[6]} 個 {看.叫(f[5])} 是 {看.叫(f[4])} 手上那些，還是另外的，沒說')
+        if (小 := 是誰的.歸到(f, 看.提過, 有量)):
+            return [[*f[:5], 小, *f[6:]]]
+        if f[5] in 看.提過 and _量和質(看.叫(f[5]))[0] and (not any(((p, f[5]) in 有量 for p in f[3:5]))):
+            裝的 = sorted({o for p, o in 有量 if p in f[3:5] and o in 看.提過 and 看.提過[o].字.lower().startswith(看.提過[f[5]].字.lower() + ' of ')})
+            if len(裝的) > 1:
+                raise 分不清(f'{看.叫(f[5])} 是哪一種，沒說')
+            if 裝的:
+                return [[*f[:5], 裝的[0], *f[6:]]]
+        for 人, 物 in 看.帳格(要):
+            if 人 in f[3:5] and 物 != f[5] and ({物, f[5]} <= {*看.提過}):
+                (甲單, 甲質), (乙單, 乙質) = (_量和質(看.叫(物)), _量和質(看.叫(f[5])))
+                if 甲單 and 乙單 and (甲質 == 乙質 or not 甲質 or (not 乙質)):
+                    if 甲單 != 乙單:
+                        raise 分不清(f'{看.叫(物)} 和 {看.叫(f[5])} 單位不同，還不會換')
+                    if (人, 物) in 有量 and (人, f[5]) not in 有量:
+                        return [[*f[:5], 物, *f[6:]]]
+        for 人, 物 in 看.帳格(要):
+            if 人 in f[3:5] and 物 != f[5] and (not any((g[0] == '份' for g in 看.帳.事實))) and ({物, f[5]} <= {*看.提過}) and ((人, 物) in 有量) and ((人, f[5]) not in 有量) and (' of ' not in 看.提過[f[5]].字) and 看.提過[f[5]].字.lower().endswith(' ' + 看.提過[物].字.lower()):
+                return [[*f[:5], 物, *f[6:]]]
+        兩頭 = (f[3], f[5]) in 有量 and {'來', '去'} <= {格 for 格, _, _ in 看.文們(f)}
+        for 人, 物 in 看.帳格(要):
+            因們 = [是誰的.說不清((p, 物), f, 事們, 看.提過, 有量, 看.角色(f), 兩頭) for p in 看.帳.可能是(人)]
+            if all(因們):
+                raise 分不清(因們[0])
+        if '剩下' in 看.問法 and f[4] in [p for p, _ in 看.帳格(要)] and (not any((拿(g[0]).是事件 and g[3] == f[4] for g in 事們))):
+            raise 分不清('問剩下，可是只有拿進來、沒有拿走')
+        return super().變成(f, 看)
+
+    def 整理(self, 事們, 要, 看):
+        import 換成元
+        return (換成元.換(事們, 要, 看), 要)
+
+    def 沒算到(self, f, 要, 看):
+        填 = 看.帳.填
+        頭們 = {填.get(x, x) for x in f[3:5]}
+        寫到 = {填.get(x.號, x.號) for n, 們 in 看.帳.提到們 if n == int(f[1][1:].split('.')[0]) for x in 們}
+        那裡 = {字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依'} & {*字表()['指前面那裡的字']}
+        for 處, 物 in 看.帳格(要):
+            if 處 not in 頭們 and 處 in 看.提過 and (看.提過[處].類 != '人') and (處 in 寫到 or 那裡) and 看.同類(物, [填.get(f[5], f[5])]):
+                return f"這件事寫到 {('那裡' if 處 not in 寫到 else 看.叫(處))}，{看.叫(處)} 的 {看.叫(物)} 有沒有跟著變，沒說"
+        原 = {d['號']: d['原句'] for d in 語.取欄(看.帳.行們, '拆')}
+        句 = 原.get(f[1][1:].split('.')[0], '')
+        if f[3] == '外' or any((g[0] == self.名 and g[4] != f[4] and (原.get(g[1][1:].split('.')[0]) == 句) for g in 看.帳.事實)):
+            return None
+        字們 = {w.lower() for w in 句.rstrip('.').split()}
+        if f[4] != '外' and 字們 & {*字表()['各還是一共沒說的字']} and ('each' not in 字們) and any((p == f[4] and 看.同類(o, [f[5]]) for p, o in 看.帳格(要))):
+            return f'{句} 是各 {f[6]} 還是一共 {f[6]}，沒說'
+        return None
+
+    def 找(self, 要, 事們, 看):
+        來, 去, 物 = 要[3:6]
+        中 = [f for f in 看.搬的們() if 看.同類(物, [f[5]]) and all((q in ('外', v) for q, v in zip((來, 去), f[3:5]))) and ('外' not in (來, 去) or 看.動詞(f) == 看.動詞(要))]
+        天 = [看.哪天(f) for f in 中]
+        if (日 := 看.哪天(要)):
+            if 中 and (not all(天)):
+                return (None, f"有的沒說是哪一天，不知道算不算 {'、'.join(sorted(日))} 的")
+            中, 天 = ([f for f, d in zip(中, 天) if 日 <= d], [])
+        各天 = len(天) > 1 and all(天) and (len({*map(frozenset, 天)}) == len(天))
+        if not 中 or (len(中) > 1 and '合計' not in 看.問法 and (not 各天)):
+            頭 = f'{看.叫(來)}→{看.叫(去)} 的 {看.叫(物)}：'
+            return (None, f'{頭}表上有 {len(中)} 筆，不知道問哪一次' if 中 else 沒做過(f'{頭}表上沒有這件事'))
+        return (' + '.join(map(看.那筆的數, 中)), '')
+
+    def 入簿(self, 號, t, 參, 簿):
+        來, 去, 物, 值 = 參
+        簿.開帳(self.帳格(參))
+        值 = 事實_比較.算(簿, *值[1:], 物, t) if isinstance(值, list) else 簿.值(值)
+        簿.記數(號, 值)
+        簿.寫(self.名, 號, t, 來, 去, 物, 值)
