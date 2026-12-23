@@ -1,0 +1,262 @@
+{"題": "The price of a toy was 14 dollars. It went up by 5 dollars. What is the price now?", "標": "19", "型": "正例"}
+{"題": "The price of a toy was 14 dollars. It increased by 5 dollars. What is the price now?", "標": "19", "型": "正例"}
+{"題": "The price of a toy was 14 dollars. It climbed by 5 dollars. What is the price now?", "標": "19", "型": "正例"}
+{"題": "The price of a toy was 14 dollars. It jumped by 5 dollars. What is the price now?", "標": "19", "型": "正例"}
+{"題": "The price of a toy was 14 dollars. It fell by 5 dollars. What is the price now?", "標": "9", "型": "正例"}
+{"題": "The price of a toy was 14 dollars. It shrank by 5 dollars. What is the price now?", "標": "9", "型": "正例"}
+{"題": "The price of a toy was 14 dollars. It was reduced by 5 dollars. What is the price now?", "標": "9", "型": "正例"}
+{"題": "The price of a toy was 14 dollars. It went down by 5 dollars. What is the price now?", "標": "9", "型": "正例"}
+{"題": "The price rose from 14 dollars to 19 dollars. By how much did the price increase?", "標": "5", "型": "正例"}
+{"題": "The price rose from 14 to 19 dollars. How many dollars did the price go up?", "標": "5", "型": "正例"}
+{"題": "The population of a town was 200. The population increased by 50. What is the population now?", "標": "250", "型": "正例"}
+{"題": "A town's population was 1,200. It grew by 300 people. What is the town's new population?", "標": "1500", "型": "正例"}
+{"題": "Tom's score was 14. It went up by 5. What is his score now?", "標": "19", "型": "正例"}
+{"題": "Tom's score rose by 5 points to 19 points. What was his original score?", "標": "14", "型": "正例"}
+{"題": "The temperature fell from 20 degrees to 12 degrees. How many degrees did the temperature drop?", "標": "8", "型": "正例"}
+{"題": "The temperature was 20 degrees. It dropped to 12 degrees. By how much did the temperature decrease?", "標": "8", "型": "正例"}
+{"題": "The rent was 800 dollars. The rent increased by 10%. What is the new rent?", "標": "880", "型": "正例"}
+{"題": "The population of a village was 500. It decreased by 20 percent. What is the population now?", "標": "400", "型": "正例"}
+{"題": "The price of a shirt was 30 dollars. The store raised the price by 6 dollars. What is the new price of the shirt?", "標": "36", "型": "正例"}
+{"題": "The price of a shirt was 30 dollars. The store lowered the price to 24 dollars. By how much did the price fall?", "標": "6", "型": "正例"}
+{"題": "The number of students in a club was 25. The number of students increased by 8. What is the number of students now?", "標": "33", "型": "正例"}
+{"題": "A toy costs 20 dollars. The price goes up by 4 dollars. How much does the toy cost now?", "標": "24", "型": "正例"}
+{"題": "After the price rose by 7 dollars, it was 30 dollars. What was the original price?", "標": "23", "型": "正例"}
+{"題": "The price of a book increased by 5 dollars. The price is now 21 dollars. What was the price before the increase?", "標": "16", "型": "正例"}
+{"題": "The water level was 40 inches. It rose by 6 inches and then fell by 9 inches. What is the water level now?", "標": "37", "型": "正例"}
+{"題": "The price of gold was 50 dollars. It rose by 8 dollars. Then it dropped by 3 dollars. What is the final price?", "標": "55", "型": "正例"}
+{"題": "Sam's weight increased by 4 kilograms to 52 kilograms. What was his weight before?", "標": "48", "型": "正例"}
+{"題": "There was an increase of 12 dollars in the rent. The rent was 600 dollars at first. What is the rent now?", "標": "612", "型": "正例"}
+{"題": "Last year the salary was 3000 dollars. This year it rose to 3200 dollars. How much did the salary increase?", "標": "200", "型": "正例"}
+{"題": "The price of a toy was 14 dollars. It changed by 5 dollars. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of a toy increased by 5 dollars. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of a toy was 14 dollars. It rose 5 times. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of a toy was 14 dollars. It rose by about 5 dollars. What is the price now?", "標": 19, "型": "換說法"}
+{"題": "The price of a toy was 14 dollars. It increased by some dollars. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of a toy was 14 dollars. The price of a hat was 20 dollars. It went up by 5 dollars. What is the price of the toy now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of a toy was 14 dollars. The price of a hat went up by 5 dollars. What is the price of the hat now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of a toy was 14 dollars. It went up by at least 5 dollars. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price fell from 19 dollars to 14 dollars. By how much did the price increase?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of a toy was 14 dollars. It went up by 5 dollars each week. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of a toy was 14 dollars. The price of a hat was 20 dollars. The price of the toy went up by 5 dollars. What is the price of the toy now?", "標": "19", "型": "正例"}
+{"題": "Noah's spelling test score was 78 points last week, and this week his score changed by 6 points. What is Noah's spelling test score this week in points?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The school cafeteria serves tacos every Thursday. Between September and December, the number of students buying hot lunch rose from 185 to 232. By how many students did that number rise?", "標": "47", "型": "換說法"}
+{"題": "Last winter, the city bus fare was 2.25 dollars. In spring, the bus fare rose to 3.00 dollars. By how many dollars did the bus fare rise?", "標": "3/4", "型": "換說法"}
+{"題": "The museum added a new dinosaur exhibit last spring. After the exhibit opened, weekend attendance at the museum rose by 20 percent from its previous level of 350 visitors. What was the new weekend attendance in visitors?", "標": "420", "型": "換說法"}
+{"題": "After the coach added a new kicking drill, Owen's swimming score rose by 13 points to 91 points. What was Owen's score in points before the new drill?", "標": "78", "型": "換說法"}
+{"題": "The downtown movie theater painted its lobby last month. On Saturday, the ticket price at the theater increased by 3 dollars, and small bags of popcorn were handed out to children. What is the ticket price in dollars now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The library air conditioner was repaired on Tuesday. During the afternoon storm, the room temperature dropped to 19 degrees Celsius from 27 degrees Celsius. By how many degrees Celsius did the temperature drop?", "標": "8", "型": "換說法"}
+{"題": "Every Friday, the corner bakery sells fresh sourdough loaves. Last week a loaf's price was 6 dollars, and this week the price rose by at least 2 dollars. What is the price of a loaf in dollars this week?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Snow began melting as soon as the morning sun came out. From morning to afternoon, the snow depth on the playground dropped from 24 centimeters to 15 centimeters. By how many centimeters did the snow depth drop?", "標": "9", "型": "換說法"}
+{"題": "Heavy fog rolled across the suspension bridge at dusk. Once the fog arrived, the traffic speed on the bridge fell by 18 kilometers per hour to 47 kilometers per hour. What was the traffic speed before the fog arrived in kilometers per hour?", "標": "65", "型": "換說法"}
+{"題": "During the autumn festival, attendance at the town fair increased by 140 people from last year's attendance of 860 people. What was the ticket price at the town fair in dollars?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A plaid flannel shirt hung on the front rack of the store. During the clearance sale, the shirt's price was reduced by 25 percent from its original price of 84 dollars. What was the sale price in dollars?", "標": "63", "型": "換說法"}
+{"題": "In the school supply shop, the price of a backpack was 32 dollars and the price of a lunchbox was 14 dollars. Last week, it went up by 5 dollars. How much does the backpack cost now in dollars?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The corner gas station hangs bright yellow flags above the pumps. Starting at 3.20 dollars per gallon on Monday, the gasoline price went up four separate times during the week. What was the gasoline price in dollars per gallon at the end of the week?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The neighborhood bakery uses organic flour from a local mill. After the cost of a loaf of rye bread went up by 0.65 dollars, it reached 4.20 dollars. How many dollars did a loaf of rye bread cost before the increase?", "標": "71/20", "型": "換說法"}
+{"題": "Because the building got a new roof, the monthly rent for the Park family's apartment was raised by 85 dollars. Their rent used to be 1,150 dollars a month. What is their new monthly rent in dollars?", "標": "1235", "型": "換說法"}
+{"題": "Nora practiced free throws every afternoon after school. Her basketball shooting score started at 58 points in September and climbed to 84 points in November. By how many points did her score climb?", "標": "26", "型": "換說法"}
+{"題": "After the mechanic tuned the engine, the race car's lap time fell from 54.6 seconds to 51.2 seconds. By how many seconds did the lap time fall?", "標": "17/5", "型": "換說法"}
+{"題": "The price of a gallon of apple cider started the year at 4.50 dollars. In March it went down by 0.40 dollars, in June it jumped by 0.75 dollars, and in September it was lowered by 0.20 dollars. How many dollars did a gallon of apple cider cost in September?", "標": "93/20", "型": "換說法"}
+{"題": "The post office painted its lobby blue last summer. Today, the shipping cost for a small parcel was reduced by 2.5 dollars from the regular cost of 11.2 dollars. How much is the shipping cost now in dollars?", "標": "87/10", "型": "換說法"}
+{"題": "The lake has a wooden dock on the north shore. In August, the lake's depth stood at 6.4 meters, and by October the depth fell to 4.9 meters. By how many meters did the lake's depth fall?", "標": "3/2", "型": "換說法"}
+{"題": "At noon, the outdoor temperature on the patio was 26 degrees Celsius. By midnight, the temperature had fallen by 9 degrees Celsius. What was the midnight temperature in degrees Celsius?", "標": "17", "型": "換說法"}
+{"題": "Rain kept many shoppers indoors last weekend. Attendance at the Saturday farmers market was 420 people two weeks ago, and this Saturday attendance shrank by 65 people. What was this Saturday's attendance in people?", "標": "355", "型": "換說法"}
+{"題": "The school garden has a sunny corner near the wooden shed. On Monday, the number of students in the garden club was 22; on Tuesday it increased by 6, on Wednesday it grew by 5, and on Thursday it dipped by 4. How many students were in the garden club on Thursday?", "標": "29", "型": "換說法"}
+{"題": "Mr. Gomez works at the bakery on Oak Street. His hourly pay was 16 dollars last year and was raised to 19.5 dollars this January. By how many dollars was his hourly pay raised?", "標": "7/2", "型": "換說法"}
+{"題": "Entering the open highway, the delivery van's speed jumped from 45 kilometers per hour to 80 kilometers per hour. By how many kilometers per hour did the van's speed jump?", "標": "35", "型": "換說法"}
+{"題": "The express train has green seats in every car. Leaving the tunnel, the train's speed jumped by 28 kilometers per hour from its earlier speed of 64 kilometers per hour. What was the train's speed after leaving the tunnel in kilometers per hour?", "標": "92", "型": "換說法"}
+{"題": "During the autumn book fair, the price of a hardcover atlas was reduced by 20 percent, bringing the price down to 36 dollars. What was the price of the atlas in dollars before the reduction?", "標": "45", "型": "換說法"}
+{"題": "The school band bought new music stands in March. Attendance at the annual spring concert was 248 people last year and increased to 315 people this year. By how many people did attendance increase?", "標": "67", "型": "換說法"}
+{"題": "Spring rains filled all the small creeks in the valley. Over three days, the river's water level climbed by 30 percent from 120 centimeters. What was the water level in centimeters after those three days?", "標": "156", "型": "換說法"}
+{"題": "When the new steel bridge opened, the town shuttle's speed was 40 kilometers per hour. First its speed rose by 25 percent, and later it increased by 7 kilometers per hour. What was the shuttle's speed after both changes in kilometers per hour?", "標": "57", "型": "換說法"}
+{"題": "Ben helps wash the family car every Sunday. His weekly allowance used to be 15 dollars, and this month it went up by 4.5 dollars. How many dollars is his weekly allowance now?", "標": "39/2", "型": "換說法"}
+{"題": "The clothing store hung bright red banners near the entrance. During the weekend sale, the cost of a wool coat was reduced to 45 dollars from 68 dollars. By how many dollars was the coat's cost reduced?", "標": "23", "型": "換說法"}
+{"題": "Rainwater poured into the backyard rain barrel overnight. By morning, the water level in the barrel had climbed by 27 centimeters to 85 centimeters. What was the water level in the barrel in centimeters the night before?", "標": "58", "型": "換說法"}
+{"題": "Because fewer travelers visited during the rainy season, hotel room rent in the seaside village was cut from 160 dollars to 115 dollars per night. By how many dollars did the nightly rent decrease?", "標": "45", "型": "換說法"}
+{"題": "Liam planted a sunflower beside the garden fence. On Monday morning, the sunflower's height was 48 centimeters, and over the next two weeks its height rose by 19 centimeters. What was its height after those two weeks in centimeters?", "標": "67", "型": "換說法"}
+{"題": "A backpack cost $38 at the start of the month. Last week, the store raised the price by $7. What is the new price of the backpack?", "標": "45", "型": "換說法"}
+{"題": "The water level in a tank was 14.5 inches in the morning. During the afternoon, the water level dropped by 3.2 inches. What was the water level in the afternoon?", "標": "113/10", "型": "換說法"}
+{"題": "The outdoor temperature was 18 degrees at noon. By evening, it fell to 11 degrees, and overnight it dropped by 4 more degrees. What was the temperature overnight?", "標": "7", "型": "換說法"}
+{"題": "Nora paid $800 in monthly rent last year. This year, her landlord increased the rent by 15 percent. How much is Nora's monthly rent this year?", "標": "920", "型": "換說法"}
+{"題": "A crate of apples weighed 60 kilograms before sorting. After damaged apples were removed, the weight decreased by 25 percent. What was the weight of the crate after sorting?", "標": "45", "型": "換說法"}
+{"題": "The population of Oak Town grew by 450 people in 2023 and then fell by 120 people in 2024. At the end of 2024, the population was 5,330. What was the population before the growth in 2023?", "標": "5000", "型": "換說法"}
+{"題": "A diver recorded a pond depth of 9.4 meters in April. By August, the depth had decreased to 6.8 meters. By how many meters did the depth decrease?", "標": "13/5", "型": "換說法"}
+{"題": "A bicycle sold for $240 in March. The shop cut the price by $30 in April, raised it by $15 in May, and cut it by $25 in June. What was the price of the bicycle in June?", "標": "200", "型": "換說法"}
+{"題": "At 6 AM, a river stood at a water level of 42 inches. The level rose by 8 inches by noon and then fell by 5 inches by 6 PM. What was the water level at noon?", "標": "50", "型": "換說法"}
+{"題": "A lamp cost $46 and a rug cost $82 in January. In February, the price of the lamp increased by $8 and the price of the rug decreased by $12. How much did the lamp cost in February?", "標": "54", "型": "換說法"}
+{"題": "A notebook cost $10 and a backpack cost $40 last week. This week, the notebook price went up by 20 percent and the backpack price went down by 15 percent. What is the price of the backpack this week?", "標": "34", "型": "換說法"}
+{"題": "A sweater cost $52 and a coat cost $110 before the sale. During the sale, the sweater price dropped to $39 and the coat price dropped to $85. By how many dollars did the price of the sweater drop?", "標": "13", "型": "換說法"}
+{"題": "The water depth at a pier was 7.6 feet at low tide. As the tide came in, the depth increased by 4.5 feet, and later it decreased by 1.3 feet. What was the water depth after the decrease?", "標": "54/5", "型": "換說法"}
+{"題": "After its price was cut by 20 percent, a desk sold for $160. What was the original price of the desk before the cut?", "標": "200", "型": "換說法"}
+{"題": "A book club grew from 30 members in January to 40 members in February. In March, the number of members increased by 10 percent. How many members were in the book club in March?", "標": "44", "型": "換說法"}
+{"題": "Kai's hourly wage increased from $16 to $20 last year. Next month, his wage will increase by another 25 percent from $20. What will Kai's hourly wage be next month?", "標": "25", "型": "換說法"}
+{"題": "During a weekend sale, the price of a winter coat dropped by $18. On Monday, the store raised the price by $7. What was the price of the winter coat on Monday?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The population of Pine City increased by 620 people in 2022 and decreased by 140 people in 2023. What was the population of Pine City at the end of 2023?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The temperature in a greenhouse was 72 degrees at noon. By 4 PM, the temperature had changed by 5 degrees. What was the temperature at 4 PM?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A box of books weighed 28 pounds before lunch. In the afternoon, the weight of the box changed by 6 pounds. How many pounds did the box weigh in the afternoon?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Sam paid $840 in monthly rent last year. This year, his monthly rent changed by $50. How much is Sam's monthly rent this year?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A winter coat at Redwood Outfitters cost 68 dollars. During a weekend sale, the price went down by 14 dollars. What is the price of the coat now?", "標": "54", "型": "換說法"}
+{"題": "At dawn, the temperature in Pine Valley was 9 degrees. By noon, it climbed to 23 degrees. How much did the temperature go up?", "標": "14", "型": "換說法"}
+{"題": "After a new exhibit opened, daily attendance at the Harbor Museum climbed from 240 visitors to 315 visitors. How much did the attendance increase?", "標": "75", "型": "換說法"}
+{"題": "Farah earned an hourly wage of 20 dollars at the print shop. Her manager raised her wage by 15 percent. What is Farah's hourly wage now?", "標": "23", "型": "換說法"}
+{"題": "The town of Alderton had a population of 800 people ten years ago. Over the decade, its population declined by 25 percent. What is the population of Alderton now?", "標": "600", "型": "換說法"}
+{"題": "Last year, the chess club had 40 members. This year, the number of members grew by 30 percent. How many members does the chess club have now?", "標": "52", "型": "換說法"}
+{"題": "A bicycle at Maple Sports was priced at 250 dollars. The owner lowered its price by 20 percent. What does the bicycle cost now?", "標": "200", "型": "換說法"}
+{"題": "During winter, a bear's weight dropped by 38 kilograms. At the end of winter, the bear weighed 194 kilograms. How many kilograms did the bear weigh at first?", "標": "232", "型": "換說法"}
+{"題": "At midnight, the outdoor temperature was 11 degrees. It fell by 4 degrees before sunrise, rose by 13 degrees by afternoon, and then dipped by 5 degrees at dusk. What was the temperature at dusk?", "標": "15", "型": "換說法"}
+{"題": "On Thursday, rain raised the depth of a pond by 15 centimeters. On Friday, sunny weather lowered the depth by 9 centimeters to 126 centimeters. What was the depth of the pond on Thursday?", "標": "135", "型": "換說法"}
+{"題": "At Westside Market, a melon cost 6 dollars and a jar of honey cost 11 dollars. The price of the jar of honey went up by 3 dollars. What is the price of a jar of honey now?", "標": "14", "型": "換說法"}
+{"題": "A notebook cost 4 dollars and a backpack cost 32 dollars at the school store. The notebook's price rose by 1 dollar, while the backpack's price fell by 5 dollars. How much does the backpack cost now?", "標": "27", "型": "換說法"}
+{"題": "A small cafe paid 1200 dollars in rent last month. This month, the landlord increased the rent by 10 percent. What is the rent this month?", "標": "1320", "型": "換說法"}
+{"題": "After dropping by 50 percent, a jacket's price is 34 dollars. What was the price of the jacket at first?", "標": "68", "型": "換說法"}
+{"題": "At Central Hardware, a hammer cost 18 dollars and a drill cost 80 dollars. The price of the drill went down by 25 percent. What does the drill cost now?", "標": "60", "型": "換說法"}
+{"題": "Last month, the price of a train ticket between Ridgewood and Lakeview went up by 6 dollars. This month, it went down by 2 dollars. What is the price of the train ticket now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "During the dry season, the water level in Birch Lake fell by 1.5 meters. After autumn storms, the water level rose by 2.2 meters. What was the water level at first?", "標": "拒", "型": "缺欄必拒"}
+{"題": "At sunrise, the temperature on the mountain was 12 degrees. By midday, the temperature changed by 5 degrees. What was the temperature at midday?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Monthly rent for an apartment in Hilltop was 840 dollars last year. This year, the rent changed by 65 dollars. What is the monthly rent now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "At the opening show, attendance was 150 people. On the second night, attendance rose by 30 people, and on the third night, it changed by 20 people. How many people attended on the third night?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of a cap was 50 dollars. It rose by 25%. What is the price now?", "標": "125/2", "型": "換說法"}
+{"題": "The price of a bag increased by 25 percent and then decreased by 20 percent. The original price is 200 dollars. What is the final price in dollars?", "標": "200", "型": "換說法"}
+{"題": "A store lowers the price of a lamp by 50 percent and then raises the lowered price by 50 percent. The original price is 80 dollars. What is the final price in dollars?", "標": "60", "型": "換說法"}
+{"題": "The original price of a coat was 80 dollars. The store reduced the price by 15 dollars. What is the new price?", "標": "65", "型": "換說法"}
+{"題": "The new price of a coat is 80 dollars. The store reduced the price by 15 dollars. What was the original price?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The store reduced the price of a coat by 15 dollars. The new price is 80 dollars. What was the original price?", "標": "95", "型": "換說法"}
+{"題": "The rent was 800 dollars. It went up by 50 dollars a month. What is the rent now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price at Store A was 10 dollars. The price at Store B rose by 5 dollars. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "At Store A, the price of milk was 10 dollars. At Store B, the price of milk rose by 5 dollars. What is the price of milk now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of milk was 10 dollars. It rose by 5 dollars. The store then gave a 2 dollar discount. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of milk was 10 dollars. It rose by 5 dollars. Then the price doubled. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of milk was 10 dollars. On Monday it rose by 5 dollars. On Tuesday it fell by 3 dollars. What was the price on Monday?", "標": "15", "型": "換說法"}
+{"題": "The score was 12. It rose by 5 percentage points. What is the score now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The temperature was 3 degrees. It fell by 8 degrees. It then rose to 1 degree. How many degrees did the temperature rise?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The interest rate was 5 percent. It rose by 2 percent. What is the interest rate now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Amy read pages 5 through 12. How many pages did she read?", "標": "8", "型": "換說法"}
+{"題": "Tom climbed from floor 3 to floor 8. How many floors did he climb?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom read from page 11 to page 20. How many chapters did he read?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom read from page 11 to page 20. Ben read 3 pages. How many pages did Tom read?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of milk was 4 dollars. The price rose last week. What is the price of milk now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Between morning and noon, the temperature rose by 4 degrees to 20 degrees. What was the temperature in the morning?", "標": "16", "型": "換說法"}
+{"題": "The price was 10 dollars in May. It rose by 2 dollars in June. It fell by 1 dollar in July. What was the price in June?", "標": "12", "型": "換說法"}
+{"題": "The price was 10 dollars in May. It rose by 2 dollars in June. It fell by 1 dollar in July. What was the price in August?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of rice was 10 dollars. The price rose by 2 dollars. Last year the price fell by 1 dollar. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price is 20 dollars today. Yesterday it rose by 5 dollars. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The water level fell by 3 inches before noon. It was 40 inches at first. What was the water level after noon?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A coat at Store A cost 60 dollars. The price of the coat at Store B went up by 5 dollars. What does the coat cost now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A coat at Redwood Outfitters cost 68 dollars. The price went down by 14 dollars. What does the coat cost now?", "標": "54", "型": "換說法"}
+{"題": "The population was 120 people. It increased by 35 people. What is the population now?", "標": "155", "型": "換數字"}
+{"題": "The temperature was 18 degrees. It rose by 7 degrees. What is the temperature now?", "標": "25", "型": "換數字"}
+{"題": "The score was 64 points. It climbed by 12 points. What is the score now?", "標": "76", "型": "換數字"}
+{"題": "The attendance was 210 people. It grew by 40 people. What is the attendance now?", "標": "250", "型": "換數字"}
+{"題": "The rent was $800. It jumped by $75. What is the rent now?", "標": "875", "型": "換數字"}
+{"題": "The price was 30 dollars. It decreased by 8 dollars. What is the price now?", "標": "22", "型": "換數字"}
+{"題": "The temperature was 24 degrees. It fell by 9 degrees. What is the temperature now?", "標": "15", "型": "換數字"}
+{"題": "The weight was 52 kilograms. It dropped by 6 kilograms. What is the weight now?", "標": "46", "型": "換數字"}
+{"題": "The fee was $45. It went down by $9. What is the fee now?", "標": "36", "型": "換數字"}
+{"題": "The enrollment was 300 people. It declined by 45 people. What is the enrollment now?", "標": "255", "型": "換數字"}
+{"題": "The length was 40 meters. It shrank by five meters. What is the length now?", "標": "35", "型": "換數字"}
+{"題": "The bill was 95 dollars. It was reduced by 15 dollars. What is the bill now?", "標": "80", "型": "換數字"}
+{"題": "The price was 14 dollars. It rose to 19 dollars. By how much did the price increase?", "標": "5", "型": "換數字"}
+{"題": "The score was 85 points. It fell to 72 points. By how many points did the score decrease?", "標": "13", "型": "換數字"}
+{"題": "The temperature fell from 25 degrees to 18 degrees. By how many degrees did the temperature drop?", "標": "7", "型": "換數字"}
+{"題": "The salary climbed from $500 to $620. What was the increase in salary?", "標": "120", "型": "換數字"}
+{"題": "Tom read from page 11 to page 20. How many pages did he read?", "標": "10", "型": "換數字"}
+{"題": "Amy solved from problem 5 to problem 16. How many problems did she solve?", "標": "12", "型": "換數字"}
+{"題": "The price was 80 dollars. It increased by 25%. What is the price now?", "標": "100", "型": "換數字"}
+{"題": "The population was 200 people. It decreased by 15%. What is the population now?", "標": "170", "型": "換數字"}
+{"題": "The price increased by 5 dollars to 19 dollars. What was the original price?", "標": "14", "型": "換數字"}
+{"題": "After the price dropped by 12 dollars, it was 48 dollars. What was the original price?", "標": "60", "型": "換數字"}
+{"題": "After the price increased by 25%, it was 100 dollars. What was the original price?", "標": "80", "型": "換數字"}
+{"題": "The price increased by 5 dollars. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The population decreased by 20%. What is the population now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price rose from 20 dollars to 15 dollars. By how much did the price increase?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The score fell from 70 points to 85 points. By how many points did the score decrease?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The temperature was 20 degrees. It increased. What is the temperature now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The weight was 10 kilograms. It dropped by 15 kilograms. What is the weight now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price was 50 dollars. It decreased by 120%. What is the price now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom read from page 20 to page 11. How many pages did he read?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom grew 5 flowers. Ben grew 8 flowers. How many flowers did they grow in total?", "標": "13", "型": "不觸發"}
+{"題": "Ava began a trivia game with 50 points. She won 25 points in round one, lost 18 points in round two, and won 12 points in round three. What was her score after round three?", "標": "69", "型": "換說法"}
+{"題": "Ava began a trivia game with 50 points. She won 25 points in round one, lost 18 points in round two, and won 12 points in round three. What was her score after round two?", "標": "57", "型": "換說法"}
+{"題": "Maya's score was 140 points. She lost 35 points on the first turn, gained 50 points on the second turn, and lost 15 points on the third turn. What was her score after the second turn?", "標": "155", "型": "換說法"}
+{"題": "Tom's score was 20. He scored 6 more points. What is his score now?", "標": "26", "型": "換說法"}
+{"題": "Tom's score was 20 points. He lost 4 points and then gained 9 points. What is Tom's new score?", "標": "25", "型": "換說法"}
+{"題": "In May, the weight of a dog was 16 kilograms. The dog gained 3 kilograms in June and then gained 2 kilograms in July. What was the weight of the dog in July?", "標": "21", "型": "換說法"}
+{"題": "A puppy weighed 12 pounds. It gained 7 pounds. How much does the puppy weigh now?", "標": "19", "型": "換說法"}
+{"題": "Ben weighed 90 kilograms. He lost 8 kilograms. What is his weight now?", "標": "82", "型": "換說法"}
+{"題": "A chess club had 26 members. In October, 9 new members joined, and in November, 4 members left. How many members were in the chess club after November?", "標": "31", "型": "換說法"}
+{"題": "The membership of a gym was 200. Then 15 members left. What is the membership now?", "標": "185", "型": "換說法"}
+{"題": "A swim club had 80 members in spring. Over the summer, membership grew by 25 percent, and in autumn, 6 members left. How many members did the swim club have in autumn?", "標": "94", "型": "換說法"}
+{"題": "A plant's height was 12 inches. The plant grew 5 inches. What is the plant's height now?", "標": "17", "型": "換說法"}
+{"題": "Tom's score was 20 points. Ben's score was 30 points. He gained 5 points. What is Tom's score now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom's score was 20 points. He gained 5 points in each round. What is his score now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom's score was 20 points. He gained a few points. What is his score now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom's score was 20 points. He lost 5 pencils. What is his score now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Ann's score was 20 points. Ben's score was 30 points. Ann won 5 points from Ben. What is Ben's score now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom's score was 20 points. He missed 3 questions. What is his score now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom had 12 points. He gained 5 points. How many points does Tom have now?", "標": "17", "型": "換說法"}
+{"題": "Liam had 18 points in a math game at Park School. He earned 7 more points in the second round. How many points does Liam have now?", "標": "25", "型": "換說法"}
+{"題": "The Blue Jays started the basketball game with 12 points. They scored 15 points in the second quarter and lost 4 points for a rule break. What is the team's score now?", "標": "23", "型": "換說法"}
+{"題": "A young dog at Oak Shelter weighed 14 pounds in March. It put on 5 pounds in April and gained 3.5 pounds in May. How many pounds does the dog weigh now?", "標": "45/2", "型": "換說法"}
+{"題": "A sunflower in the garden was 16 inches tall on Monday. Its height rose by 4 inches during the week and rose by 2.5 inches the next week. How many inches tall is the sunflower now?", "標": "45/2", "型": "換說法"}
+{"題": "The chess club at Hilltop Elementary had 24 members in September. In October, 6 students joined, 4 members quit in November, and 3 new students joined in December. How many members are in the chess club now?", "標": "29", "型": "換說法"}
+{"題": "Nora won 9 points in the spelling bee at Lincoln Hall. Now she has 31 points. How many points did Nora have at first?", "標": "22", "型": "換說法"}
+{"題": "A goat at Green Farm put on 6 kilograms in summer and lost 2 kilograms in winter. At the end of winter, the goat weighed 38 kilograms. How many kilograms did the goat weigh at first?", "標": "34", "型": "換說法"}
+{"題": "In January, 5 students joined the art club at West Library. In February, 8 members left, and in March, 4 students joined. There are now 19 members in the club. How many members did the art club have at first?", "標": "18", "型": "換說法"}
+{"題": "Owen had 40 points on his science quiz at Brook School. His score rose by 25 percent after he completed the bonus task. How many points does Owen have now?", "標": "50", "型": "換說法"}
+{"題": "The robotics club at Maple Center had 30 members last year. The number of members increased by 20 percent in the fall, and then 4 members left in the winter. How many members does the club have now?", "標": "32", "型": "換說法"}
+{"題": "A tomato plant on the balcony was 20 inches tall at the start of June. Its height rose by 10 inches in June, and then its height increased by 10 percent in July. How many inches tall is the plant now?", "標": "33", "型": "換說法"}
+{"題": "A bear at Pine Zoo weighed 200 pounds in autumn. During winter, the bear lost 15 percent of its weight, and in spring it gained 12 pounds. How many pounds does the bear weigh now?", "標": "182", "型": "換說法"}
+{"題": "Chloe started a board game in the gym with 25 points. She earned 12 points on her first turn and lost 7 points on her second turn. How many points did Chloe have right after her first turn?", "標": "37", "型": "換說法"}
+{"題": "A calf at Sunny Meadow weighed 45 kilograms in May. It gained 11 kilograms in June and lost 3 kilograms in July. How many more kilograms did the calf weigh at the end of July than in May?", "標": "8", "型": "換說法"}
+{"題": "In the trivia contest at City Hall, Mateo lost 8 points in Round 1 and gained 15 points in Round 2. He had started the contest with 20 points. How many points does Mateo have now?", "標": "27", "型": "換說法"}
+{"題": "The Eagles lost 20 percent of their score during a penalty at North Stadium. They now have 48 points. How many points did the Eagles have before the penalty?", "標": "60", "型": "換說法"}
+{"題": "A sheep at Hill Farm weighed 80 pounds before winter. Over the season, the sheep put on 15 percent of its weight. How many pounds does the sheep weigh now?", "標": "92", "型": "換說法"}
+{"題": "Priya began the gymnastics meet at Valley Gym with 0 points. She scored 8.5 points on the vault, 9.2 points on the bars, and lost 0.7 points for stepping out of bounds. What is Priya's total score now?", "標": "17", "型": "換說法"}
+{"題": "A piglet at Brook Farm weighed 12 kilograms at birth. It gained 4.5 kilograms in the first month, gained 5.5 kilograms in the second month, and lost 1 kilogram in the third month. How many kilograms did the piglet weigh at the end of the second month?", "標": "22", "型": "換說法"}
+{"題": "The Bears started the tournament at Civic Field with 5 points. They won 12 points in Game 1, lost 3 points in Game 2, and earned 18 points in Game 3. How many points do the Bears have now?", "標": "32", "型": "換說法"}
+{"題": "The science club at Ridge School had 22 members on Monday. On Tuesday, 7 students joined, and on Wednesday, 2 members quit. How many more members did the science club have on Wednesday than on Monday?", "標": "5", "型": "換說法"}
+{"題": "Before summer camp, a pony at Star Ranch weighed 310 pounds. It lost 18 pounds in July and put on 12 pounds in August. How many pounds does the pony weigh now?", "標": "304", "型": "換說法"}
+{"題": "A bean plant in Room 4 was 4.2 inches tall on Tuesday morning. By Friday afternoon, its height had risen by 3.6 inches. How many inches tall is the bean plant now?", "標": "39/5", "型": "換說法"}
+{"題": "After his score rose by 10 percent in the final round at Central School, Tariq had 55 points. How many points did Tariq have before the final round?", "標": "50", "型": "換說法"}
+{"題": "After the first frame of the bowling match at West Lanes, the Falcons had 42 points. They scored 19 points in the second frame, 14 points in the third frame, and lost 5 points on a foul in the fourth frame. How many points did the Falcons have right after the second frame?", "標": "61", "型": "換說法"}
+{"題": "The music club at Valley Center had 28 members last month. This month, 9 members left the club. How many members are in the music club now?", "標": "19", "型": "換說法"}
+{"題": "A rose bush at City Park was 30 inches tall in March. It grew 10 percent taller in April and grew another 4 inches in May. How many inches tall is the rose bush now?", "標": "37", "型": "換說法"}
+{"題": "The Sharks had 60 points before halftime at Harbor Gym. Their score rose by 25 percent in the third quarter, and then they lost 9 points in the fourth quarter. How many points do the Sharks have now?", "標": "66", "型": "換說法"}
+{"題": "In October, 8 students joined the band club at Pine School, and 3 members left in November. How many members are in the band club now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Ava started a board game at Maple Hall with 25 points. She earned a few points on her first turn and lost 3 points on her second turn. How many points does Ava have now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A cat at River Shelter weighed 9 pounds in January. It put on some weight in February and gained 1.5 pounds in March. How many pounds does the cat weigh now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The hiking club at West Center had 32 members in spring. Several members quit in June, and 5 new members joined in July. How many members does the club have now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Leo started the science test at Hill School with 10 bonus points. He earned 4 points for each question he answered correctly. How many points does Leo have now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The Hawks began the tournament at North Gym with 15 points. The team scored 6 points in each round they played. How many points do the Hawks have at the end of the tournament?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Mia earned 5 points for every puzzle she solved at Brook Library and finished with 45 points. How many points did Mia have at first?", "標": "拒", "型": "缺欄必拒"}
+{"題": "At the library trivia night, Hannah started with 28 points. She earned 15 points in the history round and lost 9 points on a bonus gamble. How many points does Hannah have now?", "標": "34", "型": "換說法"}
+{"題": "After losing 6 pounds over the winter and putting on 9 pounds in the spring, a harbor seal at the coastal rescue center weighed 148 pounds. How many pounds did the seal weigh at first?", "標": "145", "型": "換說法"}
+{"題": "The Cedar Creek chess club had 32 members in September. Nine new students joined in October, and 4 members left before the winter break. How many members does the chess club have now?", "標": "37", "型": "換說法"}
+{"題": "A young alpaca at the mountain farm weighed 40 kilograms in April. Over the summer, its weight increased by 25 percent. How many kilograms did the alpaca weigh after the summer?", "標": "50", "型": "換說法"}
+{"題": "A sled dog named Yukon weighed 62 pounds before training season in Fairbanks. His weight rose by 8 pounds in October and rose by 4 more pounds in November. How many pounds did Yukon weigh after November?", "標": "74", "型": "換說法"}
+{"題": "A giant tortoise at the valley sanctuary weighed 112 kilograms in January. It gained 4.5 kilograms during the rainy season. Later, it lost 2 kilograms during a fast, and then put on 1.5 kilograms in August. How many kilograms does the tortoise weigh now?", "標": "116", "型": "換說法"}
+{"題": "The Riverbend gardening club had 40 members in April. By July, its membership rose by 15 percent. How many members does the gardening club have in July?", "標": "46", "型": "換說法"}
+{"題": "A sapling in the town arboretum stood 50 inches tall in March. Its height increased by 10 percent in April, and it grew another 4 inches in May. How many inches tall was the sapling at the end of May?", "標": "59", "型": "換說法"}
+{"題": "Before winter, a brown bear at the northern park weighed 410 pounds. During hibernation she lost 95 pounds, and in the spring she gained 40 pounds. How many pounds did the bear weigh right after hibernation?", "標": "315", "型": "換說法"}
+{"題": "A bean plant in Room 12 measured 4 inches tall on Monday. It grew 2.5 inches by Wednesday, 3 inches by Friday, and 1.5 inches over the weekend. How many inches did the bean plant grow in total?", "標": "7", "型": "換說法"}
+{"題": "Tessa began the science bowl with 36 points. Her score rose by 19 points in the earth round and fell by 8 points in the physics round. What was Tessa's score after the earth round?", "標": "55", "型": "換說法"}
+{"題": "At the city youth center, the pottery club opened with 17 members. Six people joined in week one. In week two, 3 members left, and 8 new members joined in week three. How many members does the pottery club have now?", "標": "28", "型": "換說法"}
+{"題": "In the arcade skee-ball league, Omar started the final game with 135 points. He scored 48 more points during that game. What is Omar's score now?", "標": "183", "型": "換說法"}
+{"題": "An indoor fern was 15 inches tall when Diego bought it. Over the rainy season, its height increased by 20 percent. How many inches tall is the fern now?", "標": "18", "型": "換說法"}
+{"題": "The downtown Makerspace club began the year with 68 members. Membership rose by 25 percent in spring, and then 5 members left in summer. How many members does the club have after summer?", "標": "80", "型": "換說法"}
+{"題": "A rosebush along the library fence grew 4 inches in April and grew another 5.5 inches in May. How many inches tall was the rosebush at the end of May?", "標": "拒", "型": "缺欄必拒"}
+{"題": "In October, 7 new students joined the Fairview robotics club, and 3 members left the club in November. How many members did the robotics club have at the end of November?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Kenji entered the final round of the board game with 44 points. On his first turn, he earned a few points. On his second turn, he lost 6 points. How many points does Kenji have now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "A rescued sea lion at the bay center weighed 195 pounds in March. Over the next two months, she put on several pounds before losing 4 pounds in June. How many pounds did the sea lion weigh after June?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The Summit hiking club had 38 members at the start of summer. Some new hikers joined in July, and 5 members moved away in August. How many members are in the hiking club now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Every word Jonah spelled correctly at the spelling bee earned him 4 points. He started the contest with 20 points and lost 3 points on a tiebreaker. How many points does Jonah have now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of a hat was 10 dollars in May. It rose by 5 dollars, and in June, it fell by 3 dollars. What was the price in June?", "標": "12", "型": "換說法"}
+{"題": "Tom's score was 20 points. There are 5 points left on the board. What is Tom's score now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Tom's score was 20 points. He won 5 points. Ben cheered for him. He lost 2 points. What is Tom's score now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "Mia's score was 40 points. She earned 10 points per question. What is her score now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The team's score was 12 points. The team scored 9 points and lost 2 points. What is the team's score now?", "標": "19", "型": "換說法"}
+{"題": "After three dry weeks, the water level in the town reservoir dropped by 1.8 meters. Before the dry spell, the water level stood at 14.5 meters. How high is the water level now in meters?", "標": "127/10", "型": "換說法"}
+{"題": "Matthew had 31 points in a trivia game. He won 25 points during the science round. He lost 14 points on the final question. How many points does Matthew have at the end of the game?", "標": "42", "型": "正例"}
+{"題": "The Hawks had 12 points in the match. They gained 9 points in the third round. How many points did the Hawks have at the end of the match?", "標": "21", "型": "正例"}
+{"題": "A shirt costs $40. The price drops by 1/5. How much does the shirt cost now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "The price of a shirt was 40 dollars. It dropped by 1/2 dollar. What is the price now?", "標": "79/2", "型": "換說法"}

@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import functools
 import json
 import os
 import re
@@ -13,10 +14,21 @@ def 載() -> dict:
     return _表
 
 def _式(詞們) -> str:
+    return _串(tuple(詞們))
+
+@functools.lru_cache(maxsize=1024)
+def _串(詞們) -> str:
     return '|'.join((re.escape(w) for w in sorted(詞們, key=len, reverse=True)))
 切句模式 = {'舊': '(?<=[.?!])\\s+', '舊無問號': '(?<=[.!])\\s+', '舊無驚嘆': '(?<=[.?])\\s+', '舊單空白': '(?<=[.?!])\\s', '舊留空白': '(?<=[.!?])(\\s+)', '舊含分號': '(?<=[.?!;])\\s+', '舊前瞻大寫': '(?<=[.?!])\\s+(?=[A-Z])', '舊前瞻大寫數': '(?<=[.?!])\\s+(?=[A-Z\\d])', '舊前瞻大寫零九': '(?<=[.?!])\\s+(?=[A-Z0-9])', '舊前瞻錢數': '(?<=[.?!])\\s+(?=[A-Z$\\d])', '舊前瞻錢數引號': '(?<=[.!?])\\s+(?=[A-Z$\\d\\"\'])', '舊稱謂': '(?<!\\bMr\\.)(?<!\\bMs\\.)(?<!\\bMrs\\.)(?<!\\bDr\\.)(?<=[.!?])\\s+', '舊稱謂前瞻錢數': '(?<!\\bMr\\.)(?<!\\bMrs\\.)(?<!\\bMs\\.)(?<!\\bDr\\.)(?<=[.?!])\\s+(?=[A-Z$\\d])', '舊稱謂前瞻錢數括號': '(?<!\\bMr\\.)(?<!\\bMrs\\.)(?<!\\bMs\\.)(?<!\\bDr\\.)(?<=[.?!])\\s+(?=[A-Z$\\d(])', '舊稱謂St前瞻錢數引號': '(?<!\\bMr\\.)(?<!\\bMrs\\.)(?<!\\bMs\\.)(?<!\\bDr\\.)(?<!\\bSt\\.)(?<=[.!?])\\s+(?=[A-Z$\\d\\"\'])', '舊前瞻句首': '(?<=[.?!])\\s+(?=[A-Z0-9$\\"\'(])', '舊無問號含分號': '(?<=[.!;])\\s+', '舊無問號一格': '(?<=[.!]) ', '舊一格': '(?<=[.?!]) ', '舊一格前瞻錢數': '(?<=[.?!]) (?=[A-Z$\\d])', '舊只句點': '(?<=[.])\\s+', '舊前瞻大寫括號': '(?<=[.?!])\\s+(?=[A-Z(])', '舊含逗號': '(?<=[.?!,])\\s+', '舊問句前': '(?<=[.!?])\\s+(?=[^.!?]*\\?\\s*$)'}
 _編 = {k: re.compile(v) for k, v in 切句模式.items()}
 句號可換 = frozenset(('舊', '舊單空白', '舊前瞻大寫', '舊前瞻大寫數', '舊前瞻大寫零九', '舊前瞻錢數', '舊前瞻錢數引號', '舊稱謂', '舊稱謂前瞻錢數', '舊稱謂前瞻錢數括號', '舊稱謂St前瞻錢數引號'))
+_題號 = re.compile('^\\s*(?:(?:Q|Question|Problem|Exercise|No\\.|#)\\s*)?(?:\\(\\d{1,4}\\)|\\d{1,4}\\s*[.):、])\\s+(?=[\\"“\'‘]?[A-Z$])')
+
+def 去題號(q: str) -> str:
+    m = _題號.match(q)
+    if not m or re.search('\\n\\s*\\d{1,4}[.)]\\s+[A-Z]', q[m.end():]):
+        return q
+    return q[m.end():]
 
 def 切句(q, 模式=None, maxsplit=0) -> list:
     if 模式 is None:
@@ -227,6 +239,128 @@ def _先發生(句們: list) -> bool:
         i += 2
     return 改
 
+def _倒著講(句們: list) -> bool:
+    if len(句們) < 3 or not 句們[-1].rstrip().endswith('?'):
+        return False
+    表 = 載()
+    s, t = (句們[-3], 句們[-2])
+    態動 = _式(表['先前_狀態動'])
+    ms = re.match(f"^(?P<s>(?:[Tt]he |[Aa]n? |[Hh]is |[Hh]er )?[A-Za-z][A-Za-z']*(?: [a-z']+){{0,5}}?) (?P<v>{態動}) (?P<r>(?:(?:now|still|only) )?(?:an? [a-z ]+ of )?\\$?\\d[^!?;]*)[.!]$", s)
+    mt = re.match(f"^(?P<時>(?:{_式(表['先前句首'])})(?: (?:{_式(表['先前句首_範圍'])}))?),? (?P<x>(?P<s>{_主式}|he|she|it|they) (?P<r>[^!?]*\\d[^!?]*))[.!]$", t, re.I)
+    if not ms or not mt or len(re.findall('\\d+(?:\\.\\d+)?', ms['r'])) != 1:
+        return False
+    if re.search(f"\\b(?:{_式(表['先前句首'])}|later|after)\\b", mt['r'], re.I):
+        return False
+    if re.match(f'(?:{態動})\\b(?! (?:given|sold|bought|lost|eaten|used|spent|made|found|won|gained|picked))', mt['r']):
+        return False
+    主, 代 = (ms['s'], mt['s'].lower())
+    if 代 not in _代 and 代 != 主.lower() and (not (代.startswith('the ') and re.sub('^(?:the|an?|his|her) ', '', 主.lower()).endswith(代[4:]))):
+        return False
+    if 代 in ('he', 'she') and re.search('\\b(?:and|or)\\b', 主):
+        return False
+    專 = re.fullmatch('[A-Z][a-z]+', 主) or re.match("[A-Z][a-z]+'s\\b", 主)
+    後主 = 主 if 專 else re.sub('^an? ', 'the ', 主[0].lower() + 主[1:])
+    事主 = mt['s'] if 代 not in _代 else 後主
+    事 = f"{事主[0].upper()}{事主[1:]} {mt['r'].strip()}."
+    句們[-3:-1] = [事, f"After that, {後主} {ms['v']} {ms['r'].strip()}."]
+    return True
+
+def _動同義(甲: str, 乙: str) -> bool:
+    k = (甲, 乙)
+    if k not in _同義快:
+        try:
+            from 詞網帳 import wn
+            A, B = (wn.synsets(甲, wn.VERB), wn.synsets(乙, wn.VERB))
+            _同義快[k] = bool(set(A) & set(B)) or any((x in y.hypernyms() or y in x.hypernyms() for x in A for y in B))
+        except Exception:
+            return False
+    return _同義快[k]
+_同義快: dict = {}
+
+def 另有所指(子: str, 事: str) -> bool:
+    import 詞形
+    虛 = set(載()['重提_虛字'])
+
+    def 形(w):
+        return {w, 詞形.動詞原形(w) or w, 詞形.幹(w) or w}
+    字 = lambda x: [w.lower() for w in re.findall('[A-Za-z]+', re.sub("'s\\b", '', x))]
+    有 = set().union(*[形(w) for w in 字(事)]) if 字(事) else set()
+    return any((w not in 虛 and (not 形(w) & 有) and (w in 載()['重提_另件'] or (i > 0 and 詞形.動詞原形(w) in (None, w))) for i, w in enumerate(字(子)[1:])))
+
+def _同一件事(子: str, 事: str, 表: dict) -> bool:
+    import 詞形
+    from 每句出事實 import _方向
+    向表 = _方向()
+    虛 = set(表['重提_虛字'])
+
+    def 拆(x):
+        return re.findall('\\d+(?:\\.\\d+)?|[A-Za-z]+', re.sub('(?<=\\d),(?=\\d{3})', '', re.sub("'s\\b", '', x)))
+
+    def 形(w):
+        return {w, 詞形.動詞原形(w) or w, 詞形.幹(w) or w}
+    子字, 事字 = ([w.lower() for w in 拆(子)], [w.lower() for w in 拆(事)])
+    事形 = set().union(*[形(w) for w in 事字]) if 事字 else set()
+    數 = [w for w in 子字 if w[0].isdigit()]
+    事向 = set()
+    for n in 數:
+        for k in [k for k, w in enumerate(事字) if w == n]:
+            事向.add(next((向表[w] for w in reversed(事字[:k]) if w in 向表 and w not in 虛), None))
+    if any((n not in 事字 for n in 數)):
+        return False
+    定數 = bool(數) and re.search(f"(?i)\\b(?:{_式(表['重提_定指'])})\\s+(?:[a-z]+\\s+)?\\$?\\d", 子)
+    有動 = False
+    有主 = bool(re.match('(?i)(?:he|she|it|they|[A-Z][a-z]+) ', 子))
+    for w in 子字:
+        if w[0].isdigit() or w in 虛:
+            continue
+        if w in 表['重提_事名']:
+            if not any((v in 事形 for v in 表['重提_事名'][w])):
+                return False
+            有動 = True
+            continue
+        動 = 詞形.動詞原形(w)
+        if 形(w) & 事形:
+            有動 = 有動 or bool(動 and (動 != w or 有主) and any((詞形.動詞原形(x) == 動 for x in 事字)))
+            continue
+        向 = '失' if w in 表['重提_已去'] else '得' if w in 表['重提_已來'] else 向表.get(w)
+        if 向 and 定數 and (事向 == {向}):
+            有動 = True
+            continue
+        if 動 and 數 and any((_動同義(動, y) for y in {詞形.動詞原形(x) for x in 事字 if x not in 虛} if y and y != w)):
+            有動 = True
+            continue
+        return False
+    return 有動
+
+def 重提正規(q: str) -> str:
+    句們 = 切句(q)
+    return ' '.join(句們) if len(句們) > 2 and _重提(句們) else q
+
+def _重提(句們: list) -> bool:
+    表 = 載()
+    時 = _式(表['重提_時間字'])
+    改 = False
+    for i in range(1, len(句們)):
+        s = 句們[i].strip()
+        if not s.endswith(('.', '!')):
+            continue
+        前 = next((句們[j] for j in range(i - 1, -1, -1) if re.search('\\d', 句們[j])), None)
+        if not 前:
+            continue
+        m = re.match(f'(?i)^(?:(?:and|but|then|so),? )?(?:{時}) (?P<子>[^,;]+), (?P<主>[^;]+)$', s)
+        if m and _同一件事(m['子'], 前, 表):
+            句們[i] = f"After that, {m['主']}"
+            改 = True
+            continue
+        m = re.match(f'(?i)^(?P<主>[^,;]*\\d[^,;]*?),? (?:after|once|following) (?P<子>[^,;]+)[.!]$', s)
+        if m and re.search(f"\\d|\\b(?:{_式(表['重提_事名'])})\\b", m['子']) and _同一件事(m['子'], 前, 表):
+            主 = m['主']
+            if re.match('(?:He|She|They|It|The|His|Her|Their)\\b', 主):
+                主 = 主[0].lower() + 主[1:]
+            句們[i] = f'After that, {主}.'
+            改 = True
+    return 改
+
 def 事件正規(q: str) -> str:
     句們 = 切句(q)
     if len(句們) < 2:
@@ -235,6 +369,7 @@ def 事件正規(q: str) -> str:
     改 = _末量子句(句們) or 改
     改 = _未遂(句們) or 改
     改 = _先發生(句們) or 改
+    改 = _倒著講(句們) or 改
     改 = _並列分詞合一(句們) or 改
     if 改:
         q = ' '.join(句們)

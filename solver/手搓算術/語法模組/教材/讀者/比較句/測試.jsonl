@@ -1,0 +1,26 @@
+{"型": "正例", "題": "Emma and Jack have 100 apples in total. Emma gives 15 apples to Jack. After the transfer, they have the same number of apples. How many apples did Emma have originally?", "標": 65}
+{"型": "正例", "題": "Mia has 9 books. Tom has twice Mia's books. How many books does Tom have?", "標": 18}
+{"型": "正例", "題": "Mia has 6 apples. Ben has 4 apples. Tom has 5 more apples than Mia and Ben combined. How many apples does Tom have?", "標": 15}
+{"型": "正例", "題": "Mia has 6 apples. Ben has 4 apples. Tom has twice as many apples as Mia and Ben combined. How many apples does Tom have?", "標": 20}
+{"型": "換說法", "題": "Tom and Mia have 80 dollars in total. Tom gives 10 dollars to Mia. Now they have the same amount of money. How many dollars did Tom have originally?", "標": 50}
+{"型": "換說法", "題": "Mia has 12 pens. Tom has three times Mia's pens. How many pens does Tom have?", "標": 36}
+{"型": "換數字", "題": "Alice and Ben have 120 stamps in total. Alice gives 20 stamps to Ben. After the transfer, they have an equal number of stamps. How many stamps did Alice have originally?", "標": 80}
+{"型": "換數字", "題": "Mia has 7 pens. Ben has 5 pens. Tom has three times as many pens as Mia and Ben combined. How many pens does Tom have?", "標": 36}
+{"型": "缺欄必拒", "題": "Mia has 8 apples. Tom has more apples than Mia. How many apples does Tom have?", "標": "拒"}
+{"型": "缺欄必拒", "題": "Emma has 10 apples. Jack has 8 apples. Lily has 6 apples. Now they have the same number of apples. How many apples does Emma have?", "標": "拒"}
+{"型": "不觸發", "題": "Tom has 12 apples. Mia has 3 times as many apples as Tom. How many apples does Mia have?", "標": 36}
+{"型": "正例", "題": "There are twice as many cows as horses on a farm. There are 9 horses. How many cows are there?", "標": 18}
+{"型": "正例", "題": "Tom has twice as many horses as cows. He has 4 cows. How many horses does Tom have?", "標": 8}
+{"型": "正例", "題": "There were 3 times as many cardinals as bluebirds, but half as many swallows as bluebirds. There were 2 swallows. How many cardinals were there?", "標": 12}
+{"型": "不觸發", "題": "There are 10 pens in the box. There are 3 fewer pencils than pens. How many pencils are there?", "標": 7}
+{"型": "換說法", "題": "On a farm there are twice as many cows as horses. There are 9 horses. How many cows are there?", "標": 18}
+{"型": "換說法", "題": "At the park there are 5 giraffes and twice as many penguins. How many penguins are there?", "標": 10}
+{"型": "不觸發", "題": "There are 12 red marbles in a jar. There are 5 more blue marbles than red marbles. How many marbles are there in total?", "標": 29}
+{"型": "換數字", "題": "Tom has 11 horses. Tom has 3 times as many cows as horses. How many animals does Tom have?", "標": 44}
+{"型": "缺欄必拒", "題": "There are twice as many cows as horses. How many cows are there?", "標": "拒"}
+{"型": "缺欄必拒", "題": "There are 9 horses in the barn. There are twice as many cows as horses in the field. How many cows are there in total?", "標": "拒"}
+{"型": "缺欄必拒", "題": "There are 9 horses. There are twice as many cows as goats. How many cows are there?", "標": "拒"}
+{"型": "不觸發", "題": "Tom has 6 cows. Ann has twice as many cows as Tom. How many cows does Ann have?", "標": 12}
+{"型": "不觸發", "題": "There are 20 birds in a tree. 6 of them are blue. How many birds are not blue?", "標": 14}
+{"型": "不觸發", "題": "There were 18 ducks swimming in a pond. Some more ducks joined them. There are now 26 ducks in the pond. How many ducks joined them?", "標": 8}
+{"型": "不觸發", "題": "There are 5 ducks in a pond. 3 more ducks join them. How many ducks are in the pond now?", "標": 8}

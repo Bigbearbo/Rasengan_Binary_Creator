@@ -45,6 +45,10 @@ def _切(s):
     return _詞.findall(s)
 
 def _元素(s):
+    return list(_元素們(s))
+
+@functools.lru_cache(maxsize=8192)
+def _元素們(s):
     out = []
     for t in _切(s):
         if t == ',':
@@ -59,6 +63,7 @@ def _元素(s):
             out.append(('字', t))
     return out
 
+@functools.lru_cache(maxsize=8192)
 def 是問句式(s):
     els = _元素(s)
     return bool(els) and els[-1] == ('點', '?')
@@ -120,6 +125,10 @@ def _動詞字面(els):
     return None
 
 def 展開(左, 右):
+    return list(_展開(左, 右))
+
+@functools.lru_cache(maxsize=8192)
+def _展開(左, 右):
     out = [(左, 右)]
     L, R = (_元素(左), _元素(右))
     i, j = (_動詞字面(L), _動詞字面(R))

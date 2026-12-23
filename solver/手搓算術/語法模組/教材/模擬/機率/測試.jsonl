@@ -1,0 +1,12 @@
+{"型": "正例", "題": "A bag has 3 red balls and 5 blue balls. What is the probability of picking a red ball?", "標": "3/8"}
+{"型": "正例", "題": "A bag has 3 red balls and 5 blue balls. What is the probability of not picking a red ball?", "標": "5/8"}
+{"型": "正例", "題": "A bag has 3 red balls, 5 blue balls, and 2 green balls. What is the probability of picking a red or green ball?", "標": "1/2"}
+{"型": "換說法", "題": "A bag has 3 red balls and 5 blue balls. One ball is picked at random. What is the probability that it is red?", "標": "3/8"}
+{"型": "換說法", "題": "There are 20 balls in a bag. 8 are red and the rest are blue. One ball is picked at random. What is the probability that it is blue?", "標": "3/5"}
+{"型": "換說法", "題": "A bag has 3 red balls and 5 blue balls. 2 red balls are added to the bag. What is the probability of picking a red ball?", "標": "1/2"}
+{"型": "換數字", "題": "A spinner has 10 equal sections, 4 of which are green. What is the probability of landing on green as a percent?", "標": "40"}
+{"型": "換數字", "題": "In a class of 40 students, 15 are boys. One student is chosen at random. What is the probability of not choosing a boy?", "標": "5/8"}
+{"型": "缺欄必拒", "題": "A bag has 3 red balls and some blue balls. What is the probability of picking a red ball?", "標": "拒"}
+{"型": "缺欄必拒", "題": "A bag has 4 red balls and 6 blue balls. Two balls are drawn at random. What is the probability that both are red?", "標": "拒"}
+{"型": "缺欄必拒", "題": "In a class of 20 students, 25 are girls. What is the probability of choosing a girl?", "標": "拒"}
+{"型": "不觸發", "題": "Ben has 9 pens. Amy has 4 more pens than Ben. How many pens do they have altogether?", "標": "22"}

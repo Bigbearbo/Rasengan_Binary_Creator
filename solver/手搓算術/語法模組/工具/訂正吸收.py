@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import hashlib, itertools, json, os, random, re, sys, time
+import functools, hashlib, itertools, json, os, random, re, sys, time
 from pathlib import Path as _語法模組路
 import sys as _語法模組sys
 if str(_語法模組路(__file__).resolve().parents[1]) not in _語法模組sys.path:
@@ -117,6 +117,13 @@ _閘門金錢專動 = {'spent', 'spend', 'spends', 'paid', 'pay', 'pays', 'cost'
 _閘門金錢詞 = {'dollar', 'dollars', 'cent', 'cents', 'money', 'cash', 'price', 'cost', 'pay', 'paid', 'spend', 'spent', 'buy', 'bought', 'earn', 'earned', 'bill', 'change', 'fee', 'tax', 'tip', 'rent', 'wage', 'salary', 'budget', 'bank', 'account'}
 
 def 實體閘門(d, 題=None):
+    return list(_實體閘門記(d.get('層'), d.get('左'), d.get('右'), d.get('左句型'), d.get('右句型'), tuple(d.get('槽位') or ())))
+
+@functools.lru_cache(maxsize=16384)
+def _實體閘門記(層, 左, 右, 左句型, 右句型, 槽位):
+    return tuple(_實體閘門({'層': 層, '左': 左, '右': 右, '左句型': 左句型, '右句型': 右句型, '槽位': 槽位}))
+
+def _實體閘門(d, 題=None):
     if d.get('層') == '詞':
         l_txt = (d.get('左') or '').lower()
         r_txt = (d.get('右') or '').lower().strip()
@@ -407,6 +414,13 @@ def _句型正規化(q):
     return (q2, [f"句型 {by[i]['左句型']} => {by[i]['右句型']} #{i} v{by[i].get('版本', 1)}" for i in ids if i in by])
 
 def 生字正規化(q):
+    import 一題內記住
+    if _暫.get() is not None:
+        return _生字正規化本(q)
+    q2, 用 = 一題內記住.取('生字正規化', (q, _含測試.get(), os.environ.get('訂正候選關'), os.environ.get('訂正候選試')), lambda: _生字正規化本(q))
+    return (q2, list(用))
+
+def _生字正規化本(q):
     if not _開('生字訂正入口') or not 自學開():
         return (q, [])
     if not any((d.get('層') == '詞' for d in _生效())):

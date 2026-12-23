@@ -1,0 +1,141 @@
+{
+ "名": "機率句",
+ "種": "讀者",
+ "序": 10,
+ "先於敘": true,
+ "說明": "逐句辨識單次隨機抽樣情境、多色容器／轉盤／母群子集／公正骰子與硬幣樣本空間，以及機率問句（單事件、補事件 not、互斥聯集 or、百分比機率），交模擬教材 機率 寫入 加總 與 比較(倍) 事實表，零算術交因果模擬求解。",
+ "讀句函式": "規則:讀",
+ "讀問優先函式": "規則:讀機率問",
+ "依賴": [
+  "機率"
+ ],
+ "事實格式": "交模擬教材 機率 寫入 加總(總數, 各互斥子項) 與 比較(分子, 總數, 機率物[可分], 倍, 機率)",
+ "題文": [
+  "(?i)\\b(?:probability|chance)\\b"
+ ],
+ "多抽禁詞": [
+  "(?i)\\b(?:without replacement|with replacement|in a row|both are|all\\s+(?:2|3|two|three)\\b|(?:2|3|two|three|four)\\s+[a-z]+\\s+are\\s+(?:picked|chosen|drawn|selected)|(?:pick|choose|draw|select)s?\\s+(?:2|3|two|three|four)\\s+[a-z]+|rolled\\s+(?:twice|2\\s+times|two\\s+times)|flipped\\s+(?:twice|2\\s+times|two\\s+times)|(?:2|two)\\s+(?:fair\\s+)?(?:dice|coins))\\b"
+ ],
+ "未知禁詞": [
+  "(?i)\\b(?:some|several|a few|unknown|unfair|weighted|biased|loaded)\\b"
+ ],
+ "單抽句": [
+  "(?i)^(?:one|1|a|an)\\s+(?P<物>[a-z]+(?:\\s+[a-z]+)?)\\s+is\\s+(?:picked|chosen|drawn|selected)\\s+(?:at random|randomly)(?:\\s+from\\s+(?:the\\s+)?[a-z]+(?:\\s+[a-z]+)?)?\\.?$",
+  "(?i)^(?:you|someone|[A-Z][a-z]+)\\s+(?:picks?|chooses?|draws?|selects?)\\s+(?:one|1|a|an)\\s+(?P<物>[a-z]+(?:\\s+[a-z]+)?)\\s+(?:at random|randomly)(?:\\s+from\\s+(?:the\\s+)?[a-z]+(?:\\s+[a-z]+)?)?\\.?$",
+  "(?i)^if\\s+(?:one|1|a|an)\\s+(?P<物>[a-z]+(?:\\s+[a-z]+)?)\\s+is\\s+(?:picked|chosen|drawn|selected)\\s+(?:at random|randomly)(?:\\s+from\\s+(?:the\\s+)?[a-z]+(?:\\s+[a-z]+)?)?,?\\.?$"
+ ],
+ "單項容器句": [
+  "(?i)^there\\s+are\\s+(?P<數>\\d+)\\s+(?P<標>[a-z]+\\s+[a-z]+)(?:\\s+in\\s+(?:a|the)\\s+(?P<容>bag|box|jar|basket|hat|urn|bowl|drawer|pouch|sack|container))?\\.?$"
+ ],
+ "多項容器句": [
+  "(?i)^(?:a|the)\\s+(?P<容>bag|box|jar|basket|hat|urn|bowl|drawer|pouch|sack|container)\\s+(?:has|contains|holds)\\s+(?P<項>.+)\\.?$",
+  "(?i)^there\\s+are\\s+(?P<項>.+?)\\s+in\\s+(?:a|the)\\s+(?P<容>bag|box|jar|basket|hat|urn|bowl|drawer|pouch|sack|container)\\.?$"
+ ],
+ "項切分": "(?i)(?:,\\s*(?:and\\s+)?|\\s+and\\s+)",
+ "單項": "(?i)^(?P<數>\\d+)\\s+(?P<標>[a-z]+(?:\\s+[a-z]+){0,2})$",
+ "轉盤句": [
+  "(?i)^(?:a|the)\\s+(?P<容>spinner|wheel)\\s+(?:has|is divided into)\\s+(?P<總>\\d+)\\s+equal\\s+(?:sections|parts|sectors|slices),?\\s+(?:(?P<部>\\d+)\\s+of\\s+which\\s+are\\s+(?P<標>[a-z]+)|and\\s+(?P<部二>\\d+)\\s+(?:of\\s+them\\s+)?are\\s+(?P<標二>[a-z]+))\\.?$",
+  "(?i)^(?:a|the)\\s+(?P<容>spinner|wheel)\\s+(?:has|is divided into)\\s+(?P<總>\\d+)\\s+equal\\s+(?:sections|parts|sectors|slices)\\s*[:;]\\s*(?P<項>.+)\\.?$"
+ ],
+ "母群子集句": [
+  "(?i)^in\\s+(?:a|the)\\s+(?P<容>class|group|club|team|deck|batch|box|bag|jar)\\s+of\\s+(?P<總>\\d+)\\s+(?P<單>[a-z]+),?\\s+(?P<部>\\d+)\\s+(?:of\\s+them\\s+)?are\\s+(?P<標>[a-z]+(?:\\s+[a-z]+)?)\\.?$",
+  "(?i)^out\\s+of\\s+(?P<總>\\d+)\\s+(?P<單>[a-z]+),?\\s+(?P<部>\\d+)\\s+(?:of\\s+them\\s+)?are\\s+(?P<標>[a-z]+(?:\\s+[a-z]+)?)\\.?$",
+  "(?i)^(?:a|the)\\s+(?P<容>deck|pack|batch|box|bag|class|group)\\s+(?:has|contains)\\s+(?P<總>\\d+)\\s+(?P<單>[a-z]+),?\\s+(?:and\\s+)?(?P<部>\\d+)\\s+(?:of\\s+(?:which|them)\\s+)?are\\s+(?P<標>[a-z]+(?:\\s+[a-z]+)?)\\.?$"
+ ],
+ "骰子句": [
+  "(?i)^(?:a|the)\\s+(?:fair|standard)\\s+(?P<面>\\d+)-sided\\s+die\\s+is\\s+(?:rolled|tossed|thrown)(?:\\s+once)?\\.?$",
+  "(?i)^(?:you|[A-Z][a-z]+)\\s+rolls?\\s+(?:a|the)\\s+(?:fair|standard)\\s+(?P<面>\\d+)-sided\\s+die(?:\\s+once)?\\.?$",
+  "(?i)^(?:a|the)\\s+(?:fair|standard)\\s+die\\s+is\\s+(?:rolled|tossed|thrown)(?:\\s+once)?\\.?$"
+ ],
+ "硬幣句": [
+  "(?i)^(?:a|the)\\s+fair\\s+coin\\s+is\\s+(?:flipped|tossed)(?:\\s+once)?\\.?$",
+  "(?i)^(?:you|[A-Z][a-z]+)\\s+(?:flips?|tosses?)\\s+(?:a|the)\\s+fair\\s+coin(?:\\s+once)?\\.?$"
+ ],
+ "增減事件句": [
+  "(?i)^(?:(?P<數>\\d+)\\s+(?:more\\s+)?(?P<標>[a-z]+(?:\\s+[a-z]+){0,2})\\s+are\\s+(?P<動>added|put|placed|removed|taken out)|(?:[A-Z][a-z]+|someone)\\s+(?P<動二>adds?|puts?|places?|removes?|takes? out)\\s+(?P<數二>\\d+)\\s+(?:more\\s+)?(?P<標二>[a-z]+(?:\\s+[a-z]+){0,2}))(?:\\s+(?:to|into|from)\\s+(?:the\\s+)?[a-z]+)?\\.?$"
+ ],
+ "增動詞": [
+  "added",
+  "put",
+  "placed",
+  "add",
+  "adds",
+  "puts",
+  "places"
+ ],
+ "減動詞": [
+  "removed",
+  "taken out",
+  "remove",
+  "removes",
+  "take out",
+  "takes out"
+ ],
+ "百分比問詞": "(?i)\\b(?:as\\s+a\\s+percent(?:age)?|in\\s+percent(?:age)?)\\b",
+ "問句前綴": "(?i)^(?:if\\s+(?:one|1|a|an)\\s+[a-z]+(?:\\s+[a-z]+)?\\s+is\\s+(?:picked|chosen|drawn|selected)\\s+(?:at random|randomly)(?:\\s+from\\s+(?:the\\s+)?[a-z]+)?,\\s*)?(?:what\\s+is|find|calculate)\\s+the\\s+(?:probability|chance)\\s+",
+ "問句尾雜": "(?i)(?:\\s+(?:as\\s+a\\s+percent(?:age)?|in\\s+percent(?:age)?|as\\s+a\\s+fraction))?[?.\\s]*$",
+ "問型_補": [
+  "(?i)^of\\s+not\\s+(?:picking|choosing|drawing|selecting|getting|landing\\s+on)\\s+(?:a\\s+|an\\s+|the\\s+)?(?P<目>[a-z]+(?:\\s+[a-z]+){0,2})$",
+  "(?i)^that\\s+(?:it|the\\s+[a-z]+(?:\\s+[a-z]+)?)\\s+is\\s+not\\s+(?:a\\s+|an\\s+|the\\s+)?(?P<目>[a-z]+(?:\\s+[a-z]+){0,2})$",
+  "(?i)^of\\s+(?:picking|choosing|drawing|selecting|getting)\\s+(?:a\\s+|an\\s+)?[a-z]+\\s+that\\s+is\\s+not\\s+(?P<目>[a-z]+(?:\\s+[a-z]+){0,2})$"
+ ],
+ "問型_聯": [
+  "(?i)^of\\s+(?:picking|choosing|drawing|selecting|getting|landing\\s+on)\\s+(?:a\\s+|an\\s+|the\\s+)?(?P<目一>[a-z]+(?:\\s+[a-z]+)?)\\s+or\\s+(?:a\\s+|an\\s+|the\\s+)?(?P<目二>[a-z]+(?:\\s+[a-z]+){0,2})$",
+  "(?i)^that\\s+(?:it|the\\s+[a-z]+(?:\\s+[a-z]+)?)\\s+is\\s+(?:a\\s+|an\\s+|the\\s+)?(?P<目一>[a-z]+(?:\\s+[a-z]+)?)\\s+or\\s+(?:a\\s+|an\\s+|the\\s+)?(?P<目二>[a-z]+(?:\\s+[a-z]+){0,2})$"
+ ],
+ "問型_骰": [
+  "(?i)^of\\s+(?:rolling|getting)\\s+(?:a\\s+|an\\s+)?(?P<事>even\\s+number|odd\\s+number|number\\s+greater\\s+than\\s+\\d+|number\\s+less\\s+than\\s+\\d+|number\\s+at\\s+least\\s+\\d+|number\\s+at\\s+most\\s+\\d+|at\\s+least\\s+\\d+|at\\s+most\\s+\\d+|\\d+)$"
+ ],
+ "問型_幣": [
+  "(?i)^of\\s+(?:getting|landing\\s+on|flipping|tossing)\\s+(?P<面>heads?|tails?)$",
+  "(?i)^that\\s+(?:it|the\\s+coin)\\s+(?:lands\\s+on|shows)\\s+(?P<面>heads?|tails?)$"
+ ],
+ "問型_單": [
+  "(?i)^of\\s+(?:picking|choosing|drawing|selecting|getting|landing\\s+on)\\s+(?:a\\s+|an\\s+|the\\s+)?(?P<目>[a-z]+(?:\\s+[a-z]+){0,2})$",
+  "(?i)^that\\s+(?:it|the\\s+[a-z]+(?:\\s+[a-z]+)?)\\s+is\\s+(?:a\\s+|an\\s+|the\\s+)?(?P<目>[a-z]+(?:\\s+[a-z]+){0,2})$"
+ ],
+ "骰事件_偶": "(?i)^even\\s+number$",
+ "骰事件_奇": "(?i)^odd\\s+number$",
+ "骰事件_大於": "(?i)^number\\s+greater\\s+than\\s+(?P<界>\\d+)$",
+ "骰事件_小於": "(?i)^number\\s+less\\s+than\\s+(?P<界>\\d+)$",
+ "骰事件_至少": "(?i)^(?:number\\s+)?at\\s+least\\s+(?P<界>\\d+)$",
+ "骰事件_至多": "(?i)^(?:number\\s+)?at\\s+most\\s+(?P<界>\\d+)$",
+ "骰事件_單面": "^(?P<界>\\d+)$",
+ "停用冠詞": [
+  "a",
+  "an",
+  "the",
+  "one",
+  "ball",
+  "balls",
+  "marble",
+  "marbles",
+  "card",
+  "cards",
+  "section",
+  "sections",
+  "student",
+  "students",
+  "ticket",
+  "tickets",
+  "item",
+  "items",
+  "piece",
+  "pieces"
+ ],
+ "複數規則": {
+  "去三尾": "ies",
+  "補尾字": "y",
+  "去二尾": "es",
+  "二尾前字": [
+   "s",
+   "x",
+   "z",
+   "h",
+   "o"
+  ],
+  "去單尾": "s"
+ },
+ "可分物名": "probability",
+ "百分物名": "percent"
+}

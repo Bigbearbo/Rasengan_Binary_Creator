@@ -2528,7 +2528,7 @@ def _序排(t):
     t = t.strip().strip(',;')
     if not t:
         return []
-    m = re.match('^(?P<a>.+?),\\s*(?:because|since|even though|though|as)\\s+(?P<b>.+)$', t, re.I)
+    m = re.match('^(?P<a>.+?),\\s*(?:because|since|even though|though|as(?!\\s+well\\s+as\\b))\\s+(?P<b>.+)$', t, re.I)
     if m:
         return _序排(m.group('b')) + [m.group('a')]
     m = re.match('^(?P<a>.+?),\\s*having\\s+(?:earlier\\s+|just\\s+|already\\s+)?(?P<b>.+)$', t, re.I)

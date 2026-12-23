@@ -1,0 +1,15 @@
+{"表": "每", "詞": ["each", "every"], "說明": "指一個一個的容器（每份句.py；視窗opus4號 12-23）"}
+{"表": "每後置", "詞": ["each", "apiece"], "說明": "放在份量後面：7 pens each"}
+{"表": "裝", "詞": ["hold", "holds", "held", "holding", "contain", "contains", "contained", "containing", "has", "have", "had", "having", "carries", "carried", "carrying", "includes", "included"], "說明": "容器當主詞：每盒裝 7 枝"}
+{"表": "持", "詞": ["has", "have", "had", "owns", "owned", "keeps", "kept"], "說明": "人當主詞：Tom 有 5 盒"}
+{"表": "放", "詞": ["puts", "put", "places", "placed", "packs", "packed", "arranges", "arranged", "loads", "loaded", "stacks", "stacked", "fills", "filled", "stores", "stored", "slips", "slipped"], "說明": "人把東西放進容器。放之前就有的東西不能再算一次 → 前文提過內容物、後文講剩下的就不動"}
+{"表": "在", "詞": ["in", "into", "inside", "on", "onto"], "說明": "容器前面的介詞"}
+{"表": "帶", "詞": ["with", "of"], "說明": "5 boxes with／of 7 pens"}
+{"表": "冠", "詞": ["the", "a", "an", "his", "her", "their", "its", "these", "those"], "說明": "冠詞、所有格"}
+{"表": "虛", "詞": ["there", "are", "is", "were", "was", "that", "which", "one", "them"], "說明": "沒有另外帶事實的字"}
+{"表": "不當修飾", "詞": ["more", "fewer", "less", "extra", "additional", "other", "another", "left", "remaining", "new", "empty", "full", "same", "different", "of", "and", "or", "than", "times", "total", "percent", "dozen", "hundred", "thousand", "million", "half", "only", "about", "loose"], "說明": "出現在數和名詞中間就不是單純的「N 個東西」"}
+{"表": "不收容器類", "詞": ["人", "時間", "錢"], "說明": "名詞類別_WordNet：每人、每小時、每元 不是容器"}
+{"表": "用", "詞": ["uses", "used"], "說明": "每份都用掉一些：uses 7 pens in each of 5 games；只給 放出 用"}
+{"表": "裝", "詞": ["lasts", "lasted", "lasting", "weighs", "weighed", "weighing", "seats", "seated", "seating", "bears", "bearing", "consists", "consisted", "consisting", "comprises", "comprising", "features", "featuring", "yields", "yielded", "yielding", "produces", "produced", "producing", "provides", "provided", "providing", "measures", "measuring", "totaling"], "說明": "每個有多少（時間、重量、座位、成分…）；跟裝一樣是 N×M"}
+{"表": "需", "詞": ["requires", "required", "requiring", "needs", "needed", "needing", "takes", "took", "taking", "uses", "used", "using", "consumes", "consumed", "consuming"], "說明": "每個要用多少。要用不等於有 → 那樣東西只在問句再出現才換"}
+{"表": "持", "詞": ["consists", "consisted", "contains", "contained", "holds", "held", "includes", "included", "houses", "housed"], "說明": "房子、社區、商店當主人"}

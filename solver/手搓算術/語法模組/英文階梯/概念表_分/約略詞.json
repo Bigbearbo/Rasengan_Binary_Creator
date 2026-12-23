@@ -1,0 +1,92 @@
+{
+ "約": [
+  "about",
+  "around",
+  "approximately",
+  "approx.",
+  "approx",
+  "roughly",
+  "close to"
+ ],
+ "略少": [
+  "nearly",
+  "almost"
+ ],
+ "數後": [
+  "or so"
+ ],
+ "不是約略前": {
+  "about": [
+   "book",
+   "books",
+   "story",
+   "stories",
+   "movie",
+   "movies",
+   "film",
+   "films",
+   "song",
+   "songs",
+   "poem",
+   "poems",
+   "article",
+   "articles",
+   "talk",
+   "talks",
+   "talked",
+   "talking",
+   "read",
+   "reads",
+   "learn",
+   "learns",
+   "learned",
+   "know",
+   "knows",
+   "knew",
+   "think",
+   "thinks",
+   "thought",
+   "heard",
+   "facts",
+   "dream",
+   "worried",
+   "excited",
+   "happy"
+  ],
+  "around": [
+   "fence",
+   "path",
+   "rope",
+   "ribbon",
+   "border",
+   "string",
+   "wrap",
+   "wraps",
+   "wrapped",
+   "tied",
+   "ties",
+   "gather",
+   "gathered",
+   "sit",
+   "sits",
+   "sat",
+   "stand",
+   "stood",
+   "walkway"
+  ],
+  "close to": [
+   "live",
+   "lives",
+   "lived",
+   "located",
+   "stands",
+   "sits",
+   "house",
+   "home",
+   "school",
+   "store",
+   "shop"
+  ]
+ },
+ "說明": "視窗opus3號 12-23；。約＝那個值附近、略少＝差一點到；界線詞（at least／at most／over…）在 模糊量詞，照舊"
+}

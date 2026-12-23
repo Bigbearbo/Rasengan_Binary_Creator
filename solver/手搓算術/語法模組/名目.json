@@ -1,0 +1,107 @@
+{
+ "說明": "錢的名目（視窗opus2號 12-23， 點頭）。每個名目只記一件事：付錢時算加還是扣、收錢時算不算進去。加名目＝在 名目 加一個字；前面可以帶一兩個修飾字（sales tax、late fee）。",
+ "名目": {
+  "tip": {
+   "付": 1,
+   "收": 1
+  },
+  "tips": {
+   "付": 1,
+   "收": 1
+  },
+  "gratuity": {
+   "付": 1,
+   "收": 1
+  },
+  "tax": {
+   "付": 1
+  },
+  "taxes": {
+   "付": 1
+  },
+  "fee": {
+   "付": 1
+  },
+  "fees": {
+   "付": 1
+  },
+  "charge": {
+   "付": 1
+  },
+  "surcharge": {
+   "付": 1
+  },
+  "toll": {
+   "付": 1
+  },
+  "tolls": {
+   "付": 1
+  },
+  "shipping": {
+   "付": 1
+  },
+  "delivery": {
+   "付": 1
+  },
+  "handling": {
+   "付": 1
+  },
+  "parking": {
+   "付": 1
+  },
+  "shipping cost": {
+   "付": 1
+  },
+  "delivery cost": {
+   "付": 1
+  },
+  "discount": {
+   "付": -1
+  },
+  "coupon": {
+   "付": -1
+  },
+  "voucher": {
+   "付": -1
+  },
+  "rebate": {
+   "付": -1
+  },
+  "gift card": {
+   "付": -1
+  },
+  "bonus": {
+   "收": 1
+  },
+  "commission": {
+   "收": 1
+  },
+  "reward": {
+   "收": 1
+  }
+ },
+ "錢": "(?:\\$(?P<錢甲>\\d+(?:\\.\\d+)?)|(?P<錢乙>\\d+(?:\\.\\d+)?)[ -]dollars?)",
+ "主": "(?P<主>[A-Z][a-z]+|He|She|They|I|We|he|she|they|we)",
+ "出動": "(?:pays|paid|pay|leaves|left|leave|gives|gave|give|adds|added|add|tips|tipped|spends|spent|spend|has to pay|had to pay|have to pay|must pay|(?:is|was|were|are)(?: also)? charged)",
+ "入動": "(?:gets|got|get|receives|received|receive|earns|earned|earn|makes|made|make|has|had|have|uses|used|use|applies|applied|was given|is given|were given)",
+ "副": "(?: also| then| later)?",
+ "尾": "(?: (?:for|to|from|on|at|off|in) (?!each|every|one|all but)(?:the |his |her |their |a |an |that )?[a-z]+(?: [a-z]+)?)?",
+ "句": [
+  "^(?:The|His|Her|Their) (?:[a-z]+ ){0,2}?{名}{尾} (?:is|was|costs?|comes to|came to|will be) (?:an (?:extra|additional) )?{錢}\\.$",
+  "^There (?:is|was) (?:also )?an? (?:extra |additional )?{錢}(?:[ -]off)? (?:[a-z]+ ){0,2}?{名}{尾}\\.$",
+  "^There (?:is|was) (?:also )?an? (?:[a-z]+ ){0,2}?{名}{尾} of {錢}\\.$",
+  "^{主}{副} {動} (?:an? |his |her |their |the )?(?:extra |additional )?{錢}(?:[ -]off)? (?:[a-z]+ ){0,2}?{名}{尾}\\.$",
+  "^{主}{副} {動} an? (?:[a-z]+ ){0,2}?{名} (?:of|for|worth) {錢}(?:[ -]off)?{尾}\\.$",
+  "^{主}{副} {動} (?:an (?:extra|additional) )?{錢} (?:in|for|as) (?:the |a |an )?(?:[a-z]+ ){0,2}?{名}\\.$",
+  "^(?:The|An?) (?:store|shop|cashier|seller|clerk|owner|manager|boss|company) {入給} (?:(?P<給>[A-Z][a-z]+|him|her|them) )?(?:an? )?{錢}(?:[ -]off)? (?:[a-z]+ ){0,2}?{名}{尾}\\.$"
+ ],
+ "沒說多少": "^{主}{副} (?:{出動}|{入動}) an? (?:[a-z]+ ){0,2}?{名}{尾}\\.$",
+ "入給": "(?:gives|gave|offers|offered)",
+ "拆尾": "(?:,? (?:and|plus)(?: then| also)?|, plus) (?=(?:an? |an extra |an additional )?(?:\\$\\d|\\d|{出動} |{入動} |tips? ))",
+ "底句": "^(?:An?|The|One|[A-Z][a-z]+'s) [a-z ]+? (?:costs?|was|is|came to|comes to|is priced at) {錢}\\.$|^[A-Z][a-z]+ (?:bought|buys|orders|ordered|got|gets) an? [a-z ]+? (?:for|that costs|that cost|costing) {錢}\\.$",
+ "底收": "^(?P<主>[A-Z][a-z]+) (?:earns|earned|makes|made|is paid|was paid|gets paid) {錢}(?: (?:a|per|each|every) (?P<期>day|week|month|year|hour))?\\.$",
+ "付問": "^(?:In total, )?(?:How much (?:money )?(?:does|do|did|will|would|is|should|must)\\b.*\\b(?:cost|pay|spend|paid)\\b|What (?:is|was|will be) the (?:total|final|total final) (?:cost|price|bill|amount)\\b)",
+ "收問": "^How much (?:money )?(?:does|do|did|will|would|is|was)\\b.*\\b(?:earn|make|get|receive|paid)\\b",
+ "問不含": "\\b(?:each|per|left|change|more|less|than|profit|save|saved|savings?|discount|tax|taxes|tips?|fees?|bonus|commission|shipping|delivery|average|one|only|if|before|without|excluding|after|back|originally|every|hour|week|month|year|days?|weeks|months|years|hours|borrow|owe|person|people|friends?)\\b",
+ "題不含": "%|\\bpercent|\\b(?:include[sd]?|including|inclusive|includes|excluding|unless|split|share[sd]?|instead|refunded|returned|double|twice|half|triple|third|quarter)\\b"
+}

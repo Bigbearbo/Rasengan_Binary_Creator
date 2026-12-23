@@ -755,6 +755,8 @@ def _出(z, g, q, 事):
     g.update(現=新, 底=新, 底份=[], 出=g['出'] + 1, 事=g['事'] + 1, 份=[], 剛入=False)
     z.事們.append(dict(事, 群=g, 值=v, 向='出'))
     _傳上(z, g)
+    if 事['收'] and any((h['主'] == 事['收'] and any((p['詞'] == {g['名']} for p in h['份'])) for h in z.群們)):
+        z.找群([g['名']], 事['收'])
     for h in z.群們:
         if 事['收'] and h is not g and (h['主'] == 事['收']) and (h['名'] == g['名']):
             _入(z, h, v)

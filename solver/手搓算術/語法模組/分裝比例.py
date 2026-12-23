@@ -53,6 +53,12 @@ def _分裝(句們):
             else:
                 前名 = {x for t in 句們[:i] for x in re.findall(f'\\b{_數} ((?:[a-z]+ )?[a-z]+s)\\b', t)}
                 物 = 前名.pop() if len(前名) == 1 else ''
+        import 數詞
+        成組 = set(數詞.成組詞) | set(數詞.倍) | {x + 's' for x in 數詞.倍}
+        while 物 and 物.split()[0] in 成組 | {'of'}:
+            物 = ' '.join(物.split()[1:])
+        if 物 and set(物.split()) & 成組:
+            物 = ''
         if not 物 or _是單位(物):
             出.append(s)
             continue

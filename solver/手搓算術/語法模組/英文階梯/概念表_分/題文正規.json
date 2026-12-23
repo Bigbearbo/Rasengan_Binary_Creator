@@ -41,6 +41,209 @@
   "before that",
   "before"
  ],
+ "重提_時間字": [
+  "after",
+  "right after",
+  "shortly after",
+  "soon after",
+  "just after",
+  "as soon as",
+  "once",
+  "when",
+  "following",
+  "with",
+  "having",
+  "now that",
+  "since",
+  "because of"
+ ],
+ "重提_虛字": [
+  "a",
+  "an",
+  "the",
+  "those",
+  "these",
+  "that",
+  "this",
+  "his",
+  "her",
+  "their",
+  "its",
+  "he",
+  "she",
+  "they",
+  "it",
+  "them",
+  "him",
+  "all",
+  "of",
+  "to",
+  "from",
+  "for",
+  "in",
+  "on",
+  "at",
+  "by",
+  "into",
+  "out",
+  "up",
+  "away",
+  "off",
+  "had",
+  "has",
+  "have",
+  "having",
+  "been",
+  "being",
+  "was",
+  "were",
+  "is",
+  "are",
+  "be",
+  "just",
+  "already",
+  "only",
+  "first",
+  "then",
+  "and",
+  "so",
+  "same",
+  "very",
+  "both"
+ ],
+ "重提_定指": [
+  "those",
+  "these",
+  "the",
+  "that",
+  "his",
+  "her",
+  "their",
+  "its"
+ ],
+ "重提_事名": {
+  "sale": [
+   "sell"
+  ],
+  "purchase": [
+   "buy",
+   "purchase"
+  ],
+  "loss": [
+   "lose"
+  ],
+  "gift": [
+   "give",
+   "receive",
+   "get"
+  ],
+  "donation": [
+   "donate",
+   "give"
+  ],
+  "deposit": [
+   "deposit",
+   "put"
+  ],
+  "withdrawal": [
+   "withdraw",
+   "take"
+  ],
+  "delivery": [
+   "deliver",
+   "receive",
+   "get"
+  ],
+  "win": [
+   "win"
+  ],
+  "penalty": [
+   "lose"
+  ],
+  "payment": [
+   "pay"
+  ],
+  "harvest": [
+   "harvest",
+   "pick"
+  ],
+  "giveaway": [
+   "give"
+  ],
+  "theft": [
+   "steal"
+  ],
+  "snack": [
+   "eat"
+  ],
+  "spill": [
+   "spill"
+  ],
+  "discovery": [
+   "find",
+   "discover"
+  ],
+  "shipment": [
+   "receive",
+   "ship",
+   "get"
+  ]
+ },
+ "重提_另件": [
+  "another",
+  "again",
+  "more",
+  "extra",
+  "additional",
+  "second",
+  "new",
+  "other",
+  "further",
+  "today",
+  "yesterday",
+  "tomorrow"
+ ],
+ "重提_已去": [
+  "gone"
+ ],
+ "重提_已來": [
+  "added"
+ ],
+ "先前句首": [
+  "earlier",
+  "previously",
+  "prior to that",
+  "before that",
+  "before then"
+ ],
+ "先前句首_範圍": [
+  "today",
+  "that day",
+  "that morning",
+  "that week",
+  "that month",
+  "that year",
+  "in the day",
+  "in the week",
+  "in the year",
+  "this week",
+  "this month",
+  "this year"
+ ],
+ "先前_狀態動": [
+  "has",
+  "have",
+  "had",
+  "owns",
+  "own",
+  "is",
+  "are",
+  "was",
+  "were",
+  "weighs",
+  "weighed",
+  "costs"
+ ],
  "已經詞": [
   "already"
  ],

@@ -398,6 +398,120 @@
    "hall"
   ]
  },
+ "漲跌沒說幾成": {
+  "_說明": "視窗opus3號 12-23：價格打折／漲價卻沒說幾成或多少錢（It is on sale, and then a 10 percent tax is added）→ 問價錢算不定，拒；後面有補同方向的成數或重新報價就不擋",
+  "狀態減": [
+   "on sale",
+   "discounted",
+   "marked down"
+  ],
+  "狀態加": [
+   "marked up"
+  ],
+  "動減": [
+   "reduce",
+   "reduces",
+   "reduced",
+   "lower",
+   "lowers",
+   "lowered",
+   "decrease",
+   "decreases",
+   "decreased",
+   "drop",
+   "drops",
+   "dropped",
+   "fall",
+   "falls",
+   "fell",
+   "cut",
+   "cuts"
+  ],
+  "動加": [
+   "increase",
+   "increases",
+   "increased",
+   "raise",
+   "raises",
+   "raised",
+   "rise",
+   "rises",
+   "rose",
+   "go up",
+   "goes up",
+   "went up"
+  ],
+  "說了多少": [
+   "half",
+   "double",
+   "doubles",
+   "doubled",
+   "triple",
+   "triples",
+   "tripled",
+   "twice",
+   "third",
+   "quarter",
+   "fourth",
+   "fifth",
+   "tenth",
+   "same"
+  ],
+  "補減": [
+   "off",
+   "discount",
+   "markdown",
+   "reduction",
+   "less",
+   "sale",
+   "reduced",
+   "reduce",
+   "reduces",
+   "lowered",
+   "lowers",
+   "decreased",
+   "decreases",
+   "drops",
+   "dropped",
+   "falls",
+   "fell"
+  ],
+  "補加": [
+   "markup",
+   "increase",
+   "increased",
+   "increases",
+   "raised",
+   "raises",
+   "rises",
+   "rose",
+   "more",
+   "up"
+  ],
+  "再一次": [
+   "another",
+   "additional",
+   "further",
+   "extra",
+   "then",
+   "again"
+  ],
+  "原價詞": [
+   "original",
+   "originally",
+   "regular",
+   "initial",
+   "initially"
+  ],
+  "問價": [
+   "price",
+   "cost",
+   "costs",
+   "pay",
+   "paid",
+   "how much"
+  ]
+ },
  "回退止血守門": {
   "_說明": "12-21 Neon（使用者GPT_1221_0223 11 錯止血；字表放 JSON 不寫死程式）：擋住樹讀者接手誤答、反向折扣加稅正向套算、可略句誤略補集句、問修飾子集卻答含率總數。",
   "容器動詞": [

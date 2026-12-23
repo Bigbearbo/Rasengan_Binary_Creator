@@ -5,7 +5,8 @@
  "交事實": "吸附:_交_買賣利潤",
  "線索": {
   "問": [
-   "(?i)\\bprofit\\b"
+   "(?i)\\bprofit\\b",
+   "(?i)\\breceive (?:in total )?from selling\\b"
   ],
   "題": []
  },

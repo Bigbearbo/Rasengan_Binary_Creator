@@ -44,3 +44,6 @@
 {"題": "A tank holds 160 liters. The tank is one quarter full. How many more liters of water can it hold?", "標": "120", "型": "還差"}
 {"題": "A tank holds 160 liters. The tank is one quarter full. How many liters of water does it hold now?", "標": "40", "型": "正例"}
 {"題": "A tank holds 160 liters. The tank is one quarter full. How many liters of space are left in the tank?", "標": "120", "型": "還差"}
+{"題": "A tank holds 120 liters. It is 1/4 full. How many liters are needed to fill the tank?", "標": "90", "型": "正例"}
+{"題": "A bucket holds 40 liters. It is 3/4 full. How many liters of water are needed to fill it?", "標": "10", "型": "換說法"}
+{"題": "A pool has a capacity of 300 gallons. It is 20% full. How many gallons does it take to fill the pool?", "標": "240", "型": "換數字"}

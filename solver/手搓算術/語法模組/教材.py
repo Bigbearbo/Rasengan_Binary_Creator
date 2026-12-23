@@ -40,6 +40,7 @@ def 掃() -> list[dict]:
 
 def 找(名: str) -> dict | None:
     return next((x for x in 掃() if x['名'] == 名), None)
+import 一題內記住
 
 def 雜湊(e: dict) -> str:
     h = hashlib.sha1()
@@ -62,7 +63,7 @@ def 上線(名: str) -> bool:
     if 強 and (強 == '*' or 名 in 強.split(',')):
         return True
     e, d = (找(名), _上線表().get(名) or {})
-    return bool(e and (not e['缺檔']) and d.get('過') and (d.get('雜湊') == 雜湊(e)))
+    return bool(e and (not e['缺檔']) and d.get('過') and (d.get('雜湊') == 一題內記住.取('教材雜湊', 名, lambda: 雜湊(e))))
 
 def 冒煙(名們, 印=print) -> dict:
     表 = {}

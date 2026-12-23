@@ -47,7 +47,7 @@
   ]
  },
  "問型": {
-  "還差": "(?i)^how (?:many|much) (?:(?:more|additional) |(?=.*\\b(?:added|poured|needed|required)(?: in| into it)? to fill\\b)|(?=[a-z]+ of (?:space|room)\\b))(?P<u>[a-z]+)(?: of [a-z]+)? (?:(?:is|are) (?:needed|required) to fill|(?:must|should|can) be (?:added|poured)(?: in)? to fill|(?:does it|do (?:you|we)) (?:take|need) to fill|(?:(?<=space )|(?<=room ))(?:is|are) (?:left|still left|empty|still empty|available|still available) in)(?: up)? {它}(?: up| completely)?\\?*$",
+  "還差": "(?i)^how (?:many|much) (?:(?:more|additional) |(?=.*\\b(?:added|poured|needed|required)(?: in| into it)? to fill\\b)|(?=[a-z]+ of (?:space|room)\\b)|(?=(?:gallons|liters)(?: of [a-z]+)? does it take to fill\\b))(?P<u>[a-z]+)(?: of [a-z]+)? (?:(?:is|are) (?:needed|required) to fill|(?:must|should|can) be (?:added|poured)(?: in)? to fill|(?:does it|do (?:you|we)) (?:take|need) to fill|(?:(?<=space )|(?<=room ))(?:is|are) (?:left|still left|empty|still empty|available|still available) in)(?: up)? {它}(?: up| completely)?\\?*$",
   "還能裝": "(?i)^how (?:many|much) (?:more|additional) (?P<u>[a-z]+)(?: of [a-z]+)? can {它} (?:still )?hold(?: now)?\\?*$",
   "現裝": "(?i)^how (?:many|much) (?P<u>[a-z]+)(?: of [a-z]+)? does {它} (?:now hold|currently hold|hold now|hold currently)\\?*$",
   "占滿": "(?i)^what (?:percent|percentage) of (?:the|its) (?:(?!(?:total |full )?capacity)(?P<c>[a-z]+(?: [a-z]+)?)(?:'s (?:total |full )?capacity)?|(?:total |full )?capacity(?: of (?:the )?(?P<c2>[a-z]+))?) is (?:now )?(?:filled|full)(?: with [a-z]+)?(?: now)?\\?*$"

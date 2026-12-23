@@ -1683,6 +1683,8 @@ def _鐘點句(讀者, 句號, 句):
             h = h % 12 + (12 if ap in {w.replace('.', '') for w in 表.get('下午詞', [])} else 0)
         return h * 60 + mm
     a, b = (分(*m.group(1, 2, 3)), 分(*m.group(4, 5, 6)))
+    if b is not None and re.search('(?i)\\b(?:next|following) (?:day|morning|afternoon|evening|night)\\b', 句):
+        b += 24 * 60
     if a is None or b is None or bool(m.group(3)) != bool(m.group(6)) or (b <= a):
         return '世界事實·率：鐘點讀不出時長（跨午或 am／pm 只寫一邊）'
     import 單位換算

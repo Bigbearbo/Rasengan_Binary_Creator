@@ -115,7 +115,10 @@ def 版():
     return (開(), _快.get('mt'))
 
 def 節點們() -> dict:
-    return {d['詞']: d for d in _表() if d.get('細類') == '節點'}
+    列 = _表()
+    if '節點們' not in _快:
+        _快['節點們'] = {d['詞']: d for d in 列 if d.get('細類') == '節點'}
+    return _快['節點們']
 
 def _關():
     import sys

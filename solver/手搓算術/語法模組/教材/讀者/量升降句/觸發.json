@@ -1,0 +1,712 @@
+{
+ "名": "量升降句",
+ "種": "讀者",
+ "序": 24,
+ "先於敘": true,
+ "說明": "主詞是一個量（price、score、population…），動詞說它升或降，by／to／from 說差多少、變成多少、原來多少。只寫事實，不算答案。加一個動詞或量名＝下面的表加一個字",
+ "讀句函式": "規則:讀",
+ "依賴": [],
+ "題文": [
+  "\\b(?:increas|decreas|declin|reduc|rais|lower|shr[aiu]nk|r[io]se|climb|gr[eo]w|jump|dropp?|f[ae]ll|w?[eo]nt (?:up|down)|goes (?:up|down))",
+  "\\bfrom (?:page|chapter|lesson|question|problem|exercise) \\d",
+  "\\b(?:pages|chapters|lessons|questions|problems|exercises) \\d+ (?:to|through) \\d",
+  "\\b(?:gain|earn|w[io]n|los[et]|scor)[a-z]* \\S+ (?:more )?(?:points?|pounds?|kilograms?)\\b",
+  "\\bmembers? (?:left|joined|quit)\\b"
+ ],
+ "事實格式": "量 態後 = ? ; 量 變 = N ; t 加總(態後, [態前, 變])（升）／加總(態前, [態後, 變])（降）；by N%＝比較(變, 態前, 倍 N/100)；to N＝態後 = N；from N＝態前 = N",
+ "升": [
+  "increase",
+  "rise",
+  "climb",
+  "grow",
+  "jump",
+  "go up",
+  "soar",
+  "surge"
+ ],
+ "降": [
+  "decrease",
+  "fall",
+  "drop",
+  "decline",
+  "shrink",
+  "go down",
+  "come down",
+  "plunge",
+  "dip",
+  "sink"
+ ],
+ "專動": [
+  "increase",
+  "decrease",
+  "decline"
+ ],
+ "使升": [
+  "raise",
+  "increase",
+  "mark up",
+  "bump up"
+ ],
+ "使降": [
+  "lower",
+  "reduce",
+  "cut",
+  "decrease",
+  "mark down",
+  "bring down"
+ ],
+ "名詞升": [
+  "increase",
+  "rise",
+  "jump",
+  "growth",
+  "raise"
+ ],
+ "名詞降": [
+  "decrease",
+  "drop",
+  "fall",
+  "decline",
+  "reduction",
+  "cut"
+ ],
+ "中性": [
+  "change"
+ ],
+ "量名": [
+  "price",
+  "cost",
+  "fare",
+  "rent",
+  "fee",
+  "salary",
+  "wage",
+  "pay",
+  "toll",
+  "tuition",
+  "score",
+  "grade",
+  "mark",
+  "rating",
+  "weight",
+  "mass",
+  "height",
+  "length",
+  "width",
+  "depth",
+  "population",
+  "attendance",
+  "enrollment",
+  "membership",
+  "temperature",
+  "level",
+  "speed",
+  "value",
+  "balance",
+  "bill",
+  "allowance",
+  "volume",
+  "production",
+  "output",
+  "stock",
+  "number",
+  "time",
+  "elevation",
+  "altitude",
+  "humidity",
+  "pressure",
+  "profit",
+  "income",
+  "revenue",
+  "budget",
+  "debt",
+  "amount",
+  "total"
+ ],
+ "同量名": {
+  "cost": "price",
+  "membership": "number of members",
+  "number of residents": "population",
+  "number of people": "population",
+  "number of students": "number of students"
+ },
+ "可負": [
+  "temperature",
+  "balance"
+ ],
+ "別人管": {
+  "量名": [
+   "temperature",
+   "balance"
+  ],
+  "讀者": "正負數句"
+ },
+ "差": [
+  "by"
+ ],
+ "到": [
+  "to"
+ ],
+ "從": [
+  "from"
+ ],
+ "加註": [
+  "another",
+  "a further",
+  "further",
+  "an additional",
+  "additional",
+  "exactly"
+ ],
+ "百分": [
+  "percent",
+  "%",
+  "per cent"
+ ],
+ "非單位": [
+  "times",
+  "time",
+  "fold",
+  "percentage",
+  "or",
+  "and",
+  "more",
+  "each",
+  "every",
+  "per",
+  "a",
+  "an",
+  "in",
+  "on",
+  "to",
+  "from",
+  "by",
+  "of",
+  "at",
+  "for",
+  "after",
+  "before",
+  "over",
+  "during",
+  "last",
+  "this",
+  "now",
+  "then",
+  "today",
+  "later",
+  "ago"
+ ],
+ "現在": [
+  "now",
+  "currently",
+  "today",
+  "at present"
+ ],
+ "最初": [
+  "originally",
+  "initially",
+  "at first",
+  "at the start",
+  "at the beginning",
+  "in the beginning",
+  "to begin with"
+ ],
+ "新": [
+  "new",
+  "current",
+  "final",
+  "latest",
+  "present",
+  "ending",
+  "sale"
+ ],
+ "舊": [
+  "original",
+  "old",
+  "initial",
+  "starting",
+  "previous",
+  "first",
+  "beginning",
+  "regular",
+  "earlier",
+  "usual"
+ ],
+ "合計": [
+  "in total",
+  "altogether",
+  "in all",
+  "overall"
+ ],
+ "拒型": [
+  "(?i)\\bchang(?:e|es|ed) by \\$?\\d"
+ ],
+ "現值動": [
+  "be",
+  "stand",
+  "reach",
+  "measure",
+  "become"
+ ],
+ "起值動": [
+  "start",
+  "begin",
+  "use to be",
+  "open"
+ ],
+ "略頭": [
+  "during",
+  "by",
+  "in",
+  "on",
+  "at",
+  "after",
+  "before",
+  "over",
+  "since",
+  "through",
+  "throughout",
+  "because",
+  "when",
+  "once",
+  "as",
+  "while",
+  "for",
+  "near",
+  "across",
+  "this",
+  "last",
+  "next",
+  "the next",
+  "the following",
+  "the same",
+  "then",
+  "later",
+  "next",
+  "also",
+  "again",
+  "finally",
+  "soon",
+  "suddenly",
+  "afterwards",
+  "overnight",
+  "yesterday",
+  "entering",
+  "leaving",
+  "following",
+  "unfortunately",
+  "meanwhile",
+  "first",
+  "and",
+  "tonight",
+  "late",
+  "early",
+  "one",
+  "between",
+  "despite",
+  "until",
+  "within",
+  "from"
+ ],
+ "略禁": [
+  "each",
+  "every",
+  "per",
+  "daily",
+  "weekly",
+  "monthly",
+  "yearly",
+  "hourly",
+  "if",
+  "unless",
+  "not",
+  "never",
+  "no",
+  "about",
+  "around",
+  "almost",
+  "nearly",
+  "roughly",
+  "approximately",
+  "least",
+  "most",
+  "more",
+  "less",
+  "than",
+  "some",
+  "several",
+  "times",
+  "time",
+  "twice",
+  "double",
+  "doubled",
+  "triple",
+  "tripled",
+  "half",
+  "halved",
+  "second",
+  "another",
+  "other",
+  "either",
+  "or",
+  "average",
+  "would",
+  "might",
+  "may",
+  "could",
+  "should",
+  "plan",
+  "plans",
+  "planned",
+  "expected",
+  "except",
+  "only"
+ ],
+ "時詞": [
+  "noon",
+  "midnight",
+  "night",
+  "day",
+  "days",
+  "week",
+  "weeks",
+  "month",
+  "months",
+  "year",
+  "years",
+  "hour",
+  "hours",
+  "morning",
+  "afternoon",
+  "evening",
+  "spring",
+  "summer",
+  "fall",
+  "autumn",
+  "winter",
+  "season",
+  "semester",
+  "weekend",
+  "term",
+  "quarter",
+  "today",
+  "tomorrow",
+  "yesterday",
+  "overnight",
+  "then",
+  "later",
+  "sale",
+  "storm",
+  "break",
+  "dawn",
+  "dusk",
+  "sunrise",
+  "sunset",
+  "start",
+  "end",
+  "beginning",
+  "lunchtime",
+  "dinner",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+  "birth",
+  "halftime",
+  "opening",
+  "closing"
+ ],
+ "時段位": [
+  "day",
+  "week",
+  "month",
+  "year",
+  "hour",
+  "minute",
+  "decade"
+ ],
+ "變字": [
+  "change",
+  "double",
+  "triple",
+  "quadruple",
+  "halve",
+  "adjust",
+  "stay",
+  "remain",
+  "return",
+  "vary",
+  "twice"
+ ],
+ "問末": [
+  "at the end",
+  "in the end",
+  "after both changes",
+  "after all the changes",
+  "after all of these changes",
+  "after these changes",
+  "after those changes"
+ ],
+ "問數": {
+  "people": [
+   "population",
+   "attendance",
+   "membership",
+   "enrollment"
+  ],
+  "residents": [
+   "population"
+  ],
+  "members": [
+   "membership"
+  ],
+  "visitors": [
+   "attendance"
+  ],
+  "students": [
+   "enrollment"
+  ]
+ },
+ "略飾": [
+  "nightly",
+  "daily",
+  "weekly",
+  "monthly",
+  "yearly",
+  "hourly",
+  "annual",
+  "total",
+  "overall"
+ ],
+ "影響字": [
+  "discount",
+  "tax",
+  "coupon",
+  "tip",
+  "off",
+  "refund",
+  "sale",
+  "deal",
+  "replaced",
+  "reset"
+ ],
+ "結果動": [
+  "bringing",
+  "making",
+  "leaving",
+  "putting"
+ ],
+ "序號段": {
+  "說明": "from page 11 to page 20＝10 頁，頭尾都算。樓層、階梯不收（3 樓爬到 8 樓是 5 層）。概念與初版詞表：電腦Gemini #515",
+  "單位": [
+   "page",
+   "chapter",
+   "lesson",
+   "question",
+   "problem",
+   "exercise"
+  ],
+  "動": [
+   "read",
+   "study",
+   "complete",
+   "solve",
+   "answer",
+   "do",
+   "finish",
+   "review",
+   "print",
+   "copy",
+   "check"
+  ]
+ },
+ "動詞量": {
+  "cost": "price",
+  "sell for": "price",
+  "be priced at": "price",
+  "weigh": "weight"
+ },
+ "帶數": {
+  "動": [
+   "have",
+   "start with",
+   "begin with",
+   "end with",
+   "finish with",
+   "hold",
+   "open with"
+  ],
+  "物": {
+   "members": "number of members",
+   "residents": "population",
+   "points": "score"
+  },
+  "末動": [
+   "end",
+   "finish"
+  ]
+ },
+ "兩端動": [
+  "go",
+  "change",
+  "move"
+ ],
+ "先後字": {
+  "過去": [
+   "yesterday",
+   "last",
+   "previous",
+   "ago",
+   "earlier"
+  ],
+  "現在": [
+   "today",
+   "this",
+   "tonight"
+  ],
+  "未來": [
+   "tomorrow",
+   "next"
+  ]
+ },
+ "回合字": [
+  "day",
+  "frame",
+  "game",
+  "grade",
+  "half",
+  "inning",
+  "lap",
+  "month",
+  "quarter",
+  "quiz",
+  "round",
+  "set",
+  "stage",
+  "test",
+  "turn",
+  "week"
+ ],
+ "得失": [
+  {
+   "量": "score",
+   "單位": [
+    "point"
+   ],
+   "得": [
+    "gain",
+    "earn",
+    "win",
+    "score",
+    "get",
+    "receive",
+    "add",
+    "pick up"
+   ],
+   "失": [
+    "lose",
+    "drop"
+   ]
+  },
+  {
+   "量": "weight",
+   "單位": [
+    "pound",
+    "kilogram",
+    "ounce",
+    "gram"
+   ],
+   "得": [
+    "gain",
+    "put on"
+   ],
+   "失": [
+    "lose"
+   ]
+  },
+  {
+   "量": "height",
+   "單位": [
+    "inch",
+    "foot",
+    "centimeter",
+    "meter"
+   ],
+   "得": [
+    "grow"
+   ],
+   "失": []
+  }
+ ],
+ "來去": {
+  "說明": "9 new members joined／4 members left：人自己是主詞",
+  "物": [
+   "member",
+   "student",
+   "people",
+   "person",
+   "kid",
+   "child"
+  ],
+  "來": [
+   "join",
+   "enroll"
+  ],
+  "去": [
+   "leave",
+   "quit",
+   "resign"
+  ],
+  "飾": [
+   "new",
+   "more",
+   "other",
+   "additional",
+   "old"
+  ],
+  "算作": "number of members"
+ },
+ "序字": {
+  "first": 1,
+  "second": 2,
+  "third": 3,
+  "fourth": 4,
+  "fifth": 5,
+  "sixth": 6
+ },
+ "形容量": {
+  "tall": "height",
+  "high": "height",
+  "heavy": "weight",
+  "long": "length",
+  "deep": "depth",
+  "wide": "width"
+ },
+ "泛主": [
+  "team",
+  "town",
+  "village",
+  "city"
+ ],
+ "形容動": [
+  "be",
+  "stand",
+  "measure",
+  "reach"
+ ]
+}

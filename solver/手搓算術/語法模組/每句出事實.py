@@ -276,7 +276,7 @@ def _重複事件(c: str, 前們: list[str]) -> bool:
         物 = re.search('\\d+(?:\\.\\d+)? ([a-z]+)', x)
         return (主.group(1).lower() if 主 else '', tuple(數), _幹(物.group(1)) if 物 else '')
     k = 鍵(c)
-    return bool(k[1]) and any((鍵(y) == k for y in 前們))
+    return bool(k[1]) and any((鍵(y) == k and (not 題文正規.另有所指(c, y)) for y in 前們))
 
 def _前置時序(s: str) -> str:
     import 句法解壓 as _解
@@ -393,7 +393,7 @@ def _動名前置(x: str, 前們: list[str], 表) -> list[str] | None:
             return None
         出.append(f'{主} {形[1]} {餘.strip()}.')
     主句 = 主句[0].upper() + 主句[1:]
-    if not 問主 and m.group(1) == 'After' and re.match('^\\S+\\s+(?:had|has|have)\\s+\\$?\\d', 主句):
+    if not 問主 and m.group(1) == 'After' and re.match('^\\S+\\s+(?:(?:had|has|have)\\s+(?:an? [a-z ]+ of )?|weigh(?:s|ed)\\s+)\\$?\\d', 主句):
         主句 = 'After that, ' + 主句
     return 出 + [主句] if m.group(1) == 'After' else [主句] + 出
 
@@ -520,6 +520,7 @@ def _句們(q: str) -> list[str]:
     import 思考迴圈_題面 as 面
     import 思考迴圈_方程 as 方
     q = _速率縮寫問(q)
+    q = re.sub('\\b(lbs?|oz|hrs?|mins?|secs?|yds?|gals?|qts?|pts?)\\.(?=\\s+[a-z])', '\\1', q)
     s = 方._數正規(面.正規(q))
     s = re.sub('(?<=[.!?])[ \\t]{2,}(?=(?:If|Given that|Suppose)\\b)', ' ', s)
     s = _年齡敘事(s)
@@ -827,18 +828,48 @@ def _主動化(x):
             主1, 述1 = (f'{主1} {w1}', 餘1)
         x = f'{主1} {述1}. {主1} {m.group(3)} {m.group(4)}'
     m = re.match('^(' + _主片 + ') ([a-z]+) (\\d+(?:\\.\\d+)? [a-z]+[^,]*?) and (\\d+(?:\\.\\d+)? [a-z]+.*?)\\.?$', x)
-    if m and _方向().get(m.group(2)):
+    if m and _方向().get(m.group(2)) and (not re.search('\\bwith (?:his|her|their|its|[A-Z])[^,]*$', m.group(3))):
         x = f'{m.group(1)} {m.group(2)} {m.group(3)}. {m.group(1)} {m.group(2)} {m.group(4)}'
     m = re.match('^(' + _主片 + ') ([a-z]+) (.+? of (?:his|her|their) (?:money|[a-z]+)(?: on [a-z ]+?)?) and ((?:half|one|a|two|three|1|\\d)[ -]?[a-z]* of (?:his|her|their) (?:remaining |leftover )?(?:money|[a-z]+)(?: on [a-z ]+?)?)\\.?$', x)
     if m:
         x = f'{m.group(1)} {m.group(2)} {m.group(3)}. {m.group(1)} {m.group(2)} {m.group(4)}'
     return x
 _ing過去 = {'giving': 'gave', 'receiving': 'received', 'buying': 'bought', 'selling': 'sold', 'eating': 'ate', 'spending': 'spent', 'losing': 'lost', 'getting': 'got', 'finding': 'found', 'taking': 'took', 'making': 'made', 'lending': 'lent', 'sending': 'sent', 'winning': 'won', 'paying': 'paid', 'putting': 'put', 'throwing': 'threw', 'baking': 'baked'}
+_名單段 = re.compile('^[A-Z][a-z]+(?:, [A-Z][a-z]+)+\\.?$')
+_助動 = re.compile("\\b(?:have|do|does|did|will|would|can|could|should|must|may|might|am)\\b|\\b(?:it|he|she|that|there)['’]s\\b|\\w['’](?:re|ve|ll)\\b", re.I)
+_多久段 = re.compile('(?:Over|In|During|For|After|Within|Every) (?:the )?(?:(?:last|next|past|first) )?\\d+ (?:second|minute|hour|day|week|month|year)s?\\.?$')
+
+def _碎段(c: str) -> bool:
+    if _名單段.match(c):
+        return True
+    if not re.search('\\d', c) or _助動.search(c):
+        return False
+    if _多久段.match(c) or re.match('[A-Z][a-z]+ing ', c):
+        return False
+    import 詞形
+    if re.match('(?:The|An?) [a-z]+s \\d', c) and (r := 詞形.動詞還原(c.split()[1])) and (r[1] == '三'):
+        return False
+    字 = re.findall("[A-Za-z']+|\\d[\\d.,/]*", c)
+    for i, w in enumerate(字):
+        前 = 字[i - 1].lower() if i else ''
+        if 前 in ('a', 'an', 'the', 'his', 'her', 'their', 'its', 'of', 'in', 'on', 'at', 'with', 'for', 'from', 'by', 'each', 'every') or 前[:1].isdigit():
+            continue
+        r = 詞形.動詞還原(w.lower()) if w.isalpha() else None
+        if r and r[1] != '進':
+            return False
+    return True
 
 def _拆子句(x, 方):
+    out = _拆子句本(x, 方)
+    if len(out) > 1 and any((_碎段(c) for c in out)) and (not _碎段(x)):
+        return [x]
+    return out
+
+def _拆子句本(x, 方):
     mz = re.match('^(?:Before|After|During|At|By)\\s+((?:the |her |his |their |a )?[a-z]+(?: [a-z]+)?),\\s+(?=[A-Z])', x)
     if mz and (not re.match('^Before\\s+(?:that|this|then),', x)) and (not re.search('\\d', mz.group(1))) and (not any((_方向().get(w) for w in mz.group(1).split()))) and (not re.search('(?:ing|ed)\\b', mz.group(1))):
         x = x[mz.end():]
+    x = re.sub('^After (?:the|this|that) [a-z]+, (?=[A-Za-z])', '', x)
     x = re.sub('^(?:Then|Later(?: on)?|Next|After that|Afterwards?|Finally|Soon after),?\\s+(?=[A-Za-z])', lambda m: '', x)
     x = re.sub('\\b(among|between) ((?:[A-Z][a-z]+, )+[A-Z][a-z]+), and (?=[A-Z][a-z]+\\b)', '\\1 \\2 and ', x)
     x = x[:1].upper() + x[1:]
@@ -848,6 +879,8 @@ def _拆子句(x, 方):
     except Exception:
         return [x]
     子們 = [c.strip().rstrip('.') for c in 子們 if c.strip()]
+    if len(子們) == 2 and re.match('After an? \\d', x) and (not re.match('(?i)after\\b', 子們[0])) and re.match("(?:[A-Z][A-Za-z']*|the|his|her|it)\\b[^,]*? (?:is|are|was|were|became|has|had|weighs|weighed|reached) (?:an? [a-z ]+ of )?\\$?\\d", 子們[1]):
+        子們[1] = 'After that, ' + 子們[1]
     細 = []
     for c in 子們:
         if re.match('^(?:Before\\s+(?:that|this|then)|Previously|Earlier),\\s+', c, re.I) and (not re.search('\\d.*,', c)):
@@ -3877,7 +3910,9 @@ def _簿還原(讀者, 快):
 def _同名類(b: str, 類們: list) -> bool:
     try:
         import 骨架
-        return bool(類們) and all((骨架.名類(b) == 骨架.名類(c) != '未知' for c in 類們))
+        import 英文讀解_代指段
+        對 = {_幹(w): {_幹(x) for x in 另} for w, (_, 另) in 英文讀解_代指段._二分名詞對().items()}
+        return bool(類們) and all((b in 對.get(c, ()) and 骨架.名類(b) == 骨架.名類(c) != '未知' for c in 類們))
     except Exception:
         return False
 
@@ -4372,6 +4407,10 @@ def _逐句讀(q: str):
     import 世界事實 as _世
     _世.末量接帳(讀者)
     _世.懸空接起始(讀者)
+    import 容器帳
+    因 = 容器帳.接(讀者, 句們)
+    if 因:
+        return (None, 因)
     因 = _讀問(讀者, 句們[-1])
     if 因:
         return (None, f'{因}：{句們[-1][:80]}')

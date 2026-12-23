@@ -408,6 +408,21 @@ def 換題面也沒用的拒(r: dict) -> bool:
 
 def 拒答後換題面重讀(q: str, 讀題) -> dict:
     r = 讀題(q)
+    import 每份句
+    if (出 := 每份句.放出(q)):
+        r5 = 每份句答的要用到每個數(出[0], 讀題(出[0]))
+        if r5.get('判') == '答' and str(r5.get('答')) != str(r.get('答')):
+            return dict(r5, 來源=f"每份句（放出）＋{r5.get('來源') or ''}", 因=f"（原讀：{r.get('答') or (r.get('因') or '')[:60]}）放進容器＝離開手上｜{r5.get('因') or ''}")
+        if r.get('判') == '答' and r5.get('判') != '答' and re.fullmatch('\\d+(?:\\.\\d+)?(?:/\\d+)?', str(r['答'])) and (F(str(r['答'])) > F(出[1].replace(',', ''))):
+            return {'判': '拒', '答': None, '因': f"【規則守門】東西放進容器後剩下的（{r['答']}）比原有的（{出[1]}）多", '表': r.get('表') or '', '類': '規則守門', '來源': r.get('來源')}
+    漏 = bool(re.search('(?m)^名 \\S+ = (?:each|every)\\b', str(r.get('表') or '')))
+    if r.get('判') == '答' and (漏 or '= 那裡 ; 位置' in str(r.get('表') or '')):
+        q_e, 規份 = 每份句.正規(q)
+        r4 = 每份句答的要用到每個數(q_e, 讀題(q_e)) if 規份 else {}
+        if r4.get('判') == '答' and str(r4.get('答')) != str(r.get('答')):
+            if 漏 or ('= 那裡 ; 位置' not in str(r4.get('表') or '') and 'There are' not in q_e):
+                return dict(r4, 來源=f"每份句（{'＋'.join(規份)}）＋{r4.get('來源') or ''}", 因=f"（原讀丟了主人：{r.get('答')}）｜{r4.get('因') or ''}")
+            return {'判': '拒', '答': None, '因': f"【規則守門】每份句兩種讀法不同（{r.get('答')}／{r4.get('答')}）", '表': r.get('表') or '', '類': '規則守門', '來源': r.get('來源')}
     if r.get('判') == '答' or 換題面也沒用的拒(r) or os.environ.get('指揮前置_拒答回退', '1') == '0':
         return r
     import 句法解壓
@@ -420,6 +435,11 @@ def 拒答後換題面重讀(q: str, 讀題) -> dict:
             return dict(r2, 來源=f"句法解壓（{'＋'.join(規)}）＋{r2.get('來源') or ''}", 因=f"（原題拒：{(r.get('因') or '')[:60]}）句法解壓後答｜{r2.get('因') or ''}")
         if 換題面也沒用的拒(r2):
             return r
+    q_e, 規份 = 每份句.正規(q)
+    if 規份:
+        r4 = 每份句答的要用到每個數(q_e, 讀題(q_e))
+        if r4.get('判') == '答':
+            return dict(r4, 來源=f"每份句（{'＋'.join(規份)}）＋{r4.get('來源') or ''}", 因=f"（原題拒：{(r.get('因') or '')[:60]}）每份句換說法後答｜{r4.get('因') or ''}")
     for 底 in [q_d, q] if 規 else [q]:
         q_c, 略句 = 可略句.略(底)
         if not 略句:
@@ -431,3 +451,8 @@ def 拒答後換題面重讀(q: str, 讀題) -> dict:
             路 = '句法解壓＋可略句' if 底 is not q else '可略句'
             return dict(r3, 來源=f"{路}＋{r3.get('來源') or ''}", 因=f"（原題拒）{路}，略：{' / '.join((s[:50] for s in 略句))}｜{r3.get('因') or ''}")
     return r
+
+def 每份句答的要用到每個數(q: str, r: dict) -> dict:
+    import 每份句
+    r2 = 出口檢查.重讀答的要用到每個數(q, dict(r, 表=每份句.乘積註(q, r.get('表') or '')))
+    return r if r2.get('判') == '答' else r2

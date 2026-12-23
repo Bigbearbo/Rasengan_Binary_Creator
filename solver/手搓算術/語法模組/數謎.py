@@ -147,11 +147,139 @@ def 讀方程(讀者, 句們: list) -> str | None:
     簿.事實.append(('加總', 'W方程右', 0, 和, 負))
     簿.問 = '答'
     return None
+_整註 = '可負 可數不可分'
+
+def _開整(簿, 值, 前='a', 註=_整註):
+    名 = 簿.新量名(前)
+    簿.量名[名] = 值
+    簿.量註[名] = 註
+    return 名
+
+def 讀公因倍(讀者, 句們: list) -> str | None:
+    表 = _表().get('公因倍') or {}
+    if not 表 or len(句們) != 1:
+        return '不歸'
+    因, 倍 = ('|'.join(表.get(k) or ['(?!)']) for k in ('公因', '公倍'))
+    m = re.fullmatch('(?i)(?:' + '|'.join(表.get('問頭') or []) + ')\\s+(?:the\\s+)?(?:(?P<因>' + 因 + ')|(?P<倍>' + 倍 + '))\\s+(?:of|for|between)\\s+(?:the numbers\\s+)?(?P<數>\\d+(?:(?:,\\s*(?:and\\s+)?|\\s+and\\s+)\\d+)+)\\s*[?.]?', 句們[0].strip())
+    if not m:
+        return '不歸'
+    數 = [int(x) for x in re.findall('\\d+', m['數'])]
+    if min(數) < 1:
+        return '【規則守門】公因數、公倍數只收正整數'
+    簿 = 讀者.簿
+    物 = 簿.物號('數')
+    簿.物註[物] = '可分'
+    步 = 0
+
+    def 公因(a名, a, b名, b):
+        nonlocal 步
+        while True:
+            步 += 1
+            商, 餘 = (_開整(簿, None, '商'), _開整(簿, None, '餘'))
+            簿.事實.append(('整除', f'W輾轉{步}', 0, a名, b名, 商, 餘, None, False))
+            if a % b == 0:
+                return (b名, b)
+            a名, a, b名, b = (b名, b, 餘, a % b)
+    名, 值 = (_開整(簿, Fraction(數[0])), 數[0])
+    for n in 數[1:]:
+        n名 = _開整(簿, Fraction(n))
+        g名, g = 公因(名, 值, n名, n)
+        if m['因']:
+            名, 值 = (g名, g)
+            continue
+        份, 零, 倍名 = (_開整(簿, None, '份'), _開整(簿, Fraction(0), '零'), _開整(簿, None, '倍'))
+        步 += 1
+        簿.事實.append(('整除', f'W輾轉{步}', 0, 名, g名, 份, 零, None, False))
+        簿.事實.append(('比較', f'W公倍{步}', 0, 倍名, n名, 物, '倍', 份))
+        名, 值 = (倍名, 值 // g * n)
+    簿.問 = 名
+    return None
+
+def 讀相鄰數(讀者, 句們: list) -> str | None:
+    if not re.search('(?i)\\b(?:consecutive|successive)\\b', ' '.join(句們)):
+        return '不歸'
+    import 數的關係 as 關
+    if 關.sp is None:
+        return '不歸'
+    文 = ' '.join(句們)
+    try:
+        if not 關.適用(文):
+            return '不歸'
+        讀 = 關._讀者(關._詞們(文))
+        讀.讀()
+    except Exception:
+        return '不歸'
+    群, 問 = (讀.群, 讀.問)
+    if 群.類 not in ('seq', 'mult') or isinstance(問, (list, tuple, 關.分數對)) or len(群.syms) != 1:
+        return '不歸'
+    x = 群.syms[0]
+    限 = 群.限.get(x) or set()
+    if 'neg' in 限:
+        return '不歸'
+    註 = '可數不可分' if 限 & {'pos', 'nonneg'} else _整註
+    try:
+        式們 = [關.sp.Poly(關.sp.expand(a - b), x) for a, b, _ in 讀.式]
+        問式 = 關.sp.Poly(關.sp.expand(問), x)
+    except Exception:
+        return '不歸'
+    if any((f.degree() != 1 for f in 式們)) or 問式.degree() > 1:
+        return '不歸'
+    簿 = 讀者.簿
+    物 = 簿.物號('數')
+    簿.物註[物] = '可分'
+    F = lambda v: Fraction(int(v.p), int(v.q))
+    n = [0]
+
+    def 加(整, 部們):
+        n[0] += 1
+        簿.事實.append(('加總', f'W相鄰{n[0]}', 0, 整, 部們))
+
+    def 乘(名, 底, k):
+        n[0] += 1
+        簿.事實.append(('比較', f'W相鄰{n[0]}', 0, 名, 底, 物, '倍', k))
+    基 = _開整(簿, None, '數', 註)
+    if 限 & {'even', 'odd'}:
+        半, 雙 = (_開整(簿, None, '半'), _開整(簿, None, '雙'))
+        乘(雙, 半, Fraction(2))
+        加(基, [雙, _開整(簿, Fraction(1 if 'odd' in 限 else 0))])
+    成名 = {}
+    for e in 群.成員 if 群.類 == 'seq' else []:
+        差 = F(關.sp.expand(e - x))
+        成名[關.sp.expand(e)] = 基 if 差 == 0 else _開整(簿, None, '數', 註)
+        if 差 != 0:
+            加(成名[關.sp.expand(e)], [基, _開整(簿, 差)])
+
+    def 線(係, 常, 前='式'):
+        名 = 基
+        if 係 != 1:
+            名 = _開整(簿, None, '項', '可負')
+            乘(名, 基, 係)
+        if 常 == 0:
+            return 名
+        和 = _開整(簿, None, 前, '可負')
+        加(和, [名, _開整(簿, 常, '常', '可負')])
+        return 和
+    for (a, b, _), f in zip(讀.式, 式們):
+        a, b = (關.sp.expand(關.sp.sympify(v)) for v in (a, b))
+        if b.is_number and 成名 and (關.sp.expand(a - sum(成名)) == 0):
+            加(_開整(簿, F(關.sp.Rational(b)), '和', '可負'), list(成名.values()))
+        else:
+            c1, c0 = (F(v) for v in f.all_coeffs())
+            零 = _開整(簿, Fraction(0), '零', '可負')
+            加(零, [線(c1, c0)])
+    q = 關.sp.expand(問)
+    if q in 成名:
+        簿.問 = 成名[q]
+    else:
+        係 = 問式.all_coeffs()
+        簿.問 = 線(F(係[0]), F(係[1])) if len(係) == 2 else 線(Fraction(0), F(係[0]))
+    return None
 
 def 讀(讀者, 句們: list) -> str | None:
-    因 = 讀方程(讀者, 句們)
-    if 因 != '不歸':
-        return 因
+    for 讀法 in (讀方程, 讀公因倍, 讀相鄰數):
+        因 = 讀法(讀者, 句們)
+        if 因 != '不歸':
+            return 因
     表 = _表()
     if not 表 or len(句們) < 2:
         return '不歸'

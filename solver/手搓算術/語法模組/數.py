@@ -17,6 +17,10 @@ class 數(NamedTuple):
     角色: str = ''
 
 def _alt(ws) -> str:
+    return _串(tuple(ws))
+
+@lru_cache(maxsize=1024)
+def _串(ws) -> str:
     return '(?:' + '|'.join(sorted((re.escape(w) for w in ws), key=len, reverse=True)) + ')'
 
 @lru_cache(maxsize=1)

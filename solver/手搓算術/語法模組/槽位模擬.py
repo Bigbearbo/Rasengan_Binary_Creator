@@ -84,12 +84,12 @@ def _讀(讀者, 句們) -> str | None:
             設備.append((s, int(m['n']), _幹(m['d']), m['場'].lower()))
             排 = _幹(m['r'])
             continue
-        m = re.fullmatch(f"(?:The|A|An) (?:[a-z]+ )?(?P<場>[a-z]+) (?:{_選('設備動詞')}) (?P<n>\\d+) (?P<r>[a-z]+) with (?P<k>\\d+) (?P<d>[a-z]+) in each (?P<r2>[a-z]+)\\.", s)
-        if m and _幹(m['r']) == _幹(m['r2']):
+        m = re.fullmatch(f"(?:The|A|An) (?:[a-z]+ )?(?P<場>[a-z]+) (?:{_選('設備動詞')}) (?P<n>\\d+) (?P<r>[a-z]+) (?:with|of) (?P<k>\\d+) (?P<d>[a-z]+)(?: each| in each (?P<r2>[a-z]+)| per (?P<r3>[a-z]+))?\\.", s)
+        if m and _幹(m['r']) == _幹(m['r2'] or m['r3'] or m['r']):
             設備.append((s, int(m['n']), _幹(m['d']), m['場'].lower()))
             排, 每排0 = (_幹(m['r']), int(m['k']))
             continue
-        m = re.fullmatch(f"(?:The|A|An) (?:[a-z]+ )?(?P<場>[a-z]+) (?:{_選('設備動詞')}) (?P<n>\\d+) (?:(?:{_選('設備修飾')}) )?(?P<d>[a-z]+)\\.", s) or re.fullmatch(f'There (?:are|were) (?P<n>\\d+) (?P<d>[a-z]+) (?:in|on|at) {_場式}\\.', s) or re.fullmatch('There (?:are|were) (?P<n>\\d+) (?P<d>[a-z]+)\\.', s)
+        m = re.fullmatch(f"(?:The|A|An) (?:[a-z]+ )?(?P<場>[a-z]+) (?:{_選('設備動詞')}) (?P<n>\\d+) (?:(?:{_選('設備修飾')}) )?(?P<d>[a-z]+)\\.", s) or re.fullmatch(f"There (?:are|were) (?P<n>\\d+) (?:(?:{_選('設備修飾')}) )?(?P<d>[a-z]+) (?:in|on|at) {_場式}\\.", s) or re.fullmatch('There (?:are|were) (?P<n>\\d+) (?P<d>[a-z]+)\\.', s)
         if m:
             設備.append((s, int(m['n']), _幹(m['d']), (m.groupdict().get('場') or '').lower() or None))
     總們 = []
@@ -98,10 +98,16 @@ def _讀(讀者, 句們) -> str | None:
         設備 = [d for d in 設備 if d[2] != 問詞]
     if len(設備) > 1 and 問場:
         設備 = [d for d in 設備 if d[3] and _幹(d[3]) == _幹(問場)] or 設備
+    別樣 = set()
+    if len({d[2] for d in 設備}) > 1 and len({d[3] for d in 設備}) == 1:
+        留 = {問詞} if 種 in ('空', '缺') else {d[2] for d in 設備 if any((re.search(f"\\b{re.escape(d[2])}s? (?:is|are|was|were) (?:{_選('佔被動')})\\b", s) for s in 身))}
+        if len(留) == 1:
+            別樣 = {d[0] for d in 設備 if d[2] not in 留}
+            設備 = [d for d in 設備 if d[2] in 留]
     if len(設備) != 1:
         return '不歸' if not 設備 else '【漏讀】槽位題：設備句不只一句（哪一個場所的位子不唯一）'
     設句, n, 設, 場 = 設備[0]
-    略句 = {d[0] for d in 總們} | {s for s in 身 if s != 設句 and re.fullmatch(f"(?:The|A|An) (?:[a-z]+ )?[a-z]+ (?:{_選('設備動詞')}) \\d+ {re.escape(設)}s?\\.", s)}
+    略句 = 別樣 | {d[0] for d in 總們} | {s for s in 身 if s != 設句 and re.fullmatch(f"(?:The|A|An) (?:[a-z]+ )?[a-z]+ (?:{_選('設備動詞')}) \\d+ {re.escape(設)}s?\\.", s)}
     每排 = 每排0
     if 種 in ('空', '缺') and 問詞 != 設 or (種 in ('上', '站') and 問詞 == 設):
         return '不歸'
@@ -253,10 +259,17 @@ def _讀(讀者, 句們) -> str | None:
 def _句前整理(s: str) -> str:
     import 英文拆接
     s = re.sub('^Another (?=\\d|[a-z])', '', s)
+    s = re.sub('^((?:The|A|An) (?:[a-z]+ )?[a-z]+) also (?=has|had|have)', '\\1 ', s)
     s = re.sub('(^|, and |, | and )([A-Za-z]+(?:-[a-z]+)?)(?= [a-z])', lambda m: m.group(1) + (d if m.group(2).lower() != 'one' and re.fullmatch('\\d+', (d := 英文拆接.數字詞(m.group(2)))) else m.group(2)), s)
     return s[0].upper() + s[1:] if s else s
 
 def _拆設備句(s: str) -> list[str]:
+    m = re.fullmatch('(?P<a>There (?:are|were) \\d+ [a-z]+ (?:on|in|at) an? (?P<場>(?:[a-z]+ )?[a-z]+)) with (?P<b>\\d+ [a-z]+(?:,? and .*)?)\\.', s)
+    if m:
+        return [m['a'] + '.', *_拆設備句(f"The {m['場']} has {m['b']}.")]
+    m = re.fullmatch('(?P<a>(?:(?:The|A|An) (?:[a-z]+ )?[a-z]+ (?:has|had)|There (?:are|were)) \\d+ (?:[a-z]+ )*?(?P<d>[a-z]+)(?P<場> (?:in|on|at) (?:the|a|an) [a-z ]+?)?)(?:, of which (?P<n1>\\d+)|, (?P<n2>\\d+) of which|,? and (?P<n3>\\d+) of (?:them|these)) (?P<v>(?:are|were|have been) [a-z]+)\\.', s)
+    if m:
+        return [m['a'] + '.', f"{m['n1'] or m['n2'] or m['n3']} {m['d']} {m['v']}."]
     m = re.fullmatch('(?P<a>(?:The|A|An) (?:[a-z]+ )?[a-z]+ (?:has|had|have) \\d+ [a-z ]+?),? and (?P<b>(?:all|every|carries|carried|\\d)\\b.*)\\.', s)
     if not m:
         return [s]

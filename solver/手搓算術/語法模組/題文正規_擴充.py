@@ -518,9 +518,35 @@ def 補集問不可略(底: str, 略句: list) -> bool:
     止血表 = 載().get('回退止血守門') or {}
     return any((w in 問句尾 for w in 止血表.get('補集問詞') or ())) and any((re.search('\\d', s) for s in 略句))
 
+def 漲跌沒說幾成(q: str) -> str | None:
+    表 = 載().get('漲跌沒說幾成') or {}
+    句們 = [s.lower().replace(',', ' , ') for s in 切句(q)]
+    if not 表 or len(句們) < 2:
+        return None
+    詞 = lambda k: '(?:' + '|'.join(map(re.escape, sorted(表[k], key=len, reverse=True))) + ')'
+    if not re.search('\\b' + 詞('問價') + '\\b', 句們[-1]):
+        return None
+    段們 = [d for s in 句們[:-1] for d in re.split('\\s*,?\\s+(?:and then|then|and|but)\\s+|\\s,\\s', s) if d.strip()]
+    for i, d in enumerate(段們):
+        明說不知 = bool(re.search('\\bby (?:some|a certain|an unknown) (?:percent|percentage|amount)\\b', d))
+        if not 明說不知 and (re.search('\\d', d) or re.search('\\b' + 詞('說了多少') + '\\b', d)):
+            continue
+        向 = next((k for k in ('減', '加') if re.search('\\b(?:is|are|was|were|goes|went|put) (?:now |later |then )?' + 詞('狀態' + k) + '\\b', d) or re.search('\\bprices?\\b(?: of [a-z0-9 ]+?)? (?:(?:is|are|was|were) )?' + 詞('動' + k) + '\\b', d) or re.search('\\b' + 詞('動' + k) + ' (?:the|its|his|her|their) (?:[a-z]+ )?prices?\\b', d)), None)
+        if not 向:
+            continue
+        別 = [re.sub('\\bthe [a-z]+(?:ed|er) price\\b', 'the price', x) for x in 段們[:i] + 段們[i + 1:]]
+        if not 明說不知 and (not re.search('\\b' + 詞('再一次') + '\\b', d)) and any((re.search('\\d', x) and re.search('\\b' + 詞('補' + 向) + '\\b', x) and (not re.search('\\b' + 詞('再一次') + '\\b', x)) for x in 別)):
+            continue
+        if any((re.search('\\d(?!\\d*(?:\\.\\d+)? ?(?:%|percent))', re.sub('\\d+(?:\\.\\d+)? ?(?:%|percent)', '', x)) and (not re.search('\\b' + 詞('原價詞') + '\\b', x)) for x in 段們[i + 1:])):
+            continue
+        return d.strip()
+    return None
+
 def 後置止血守門(q: str, r: dict) -> dict:
     if not isinstance(r, dict) or r.get('判') != '答':
         return r
+    if (漲 := 漲跌沒說幾成(q)):
+        return {'判': '拒', '答': None, '因': f'【規則守門】價格有漲跌但沒說幾成（算不定）：{漲[:60]}', '表': r.get('表') or '', '類': '規則守門', '來源': ''}
     if '教材=' in str(r.get('表') or ''):
         return r
     表 = 載().get('回退止血守門') or {}

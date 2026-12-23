@@ -4,6 +4,7 @@ import os
 import 份與整體
 import 備援
 import 出口檢查
+import 分段時薪
 import 分裝比例
 import 吸附_發生
 import 句法解壓
@@ -13,6 +14,9 @@ import 題面改寫
 import 一樣多幾倍
 import 共用線
 import 共用線_分份
+import 共用線_名目
+import 共用線_買賣
+import 共用線_還差
 import 成組期間
 import 拒因白話
 import 教材
@@ -22,6 +26,13 @@ import 每句出事實
 import 答案整理
 import 答題顯示
 import 問句讀法
+import 一題內記住
+import 問句說法
+import 問句說法二
+import 問誰答誰
+import 時刻起訖
+import 約略量
+import 題文正規
 from 交模擬算 import 算一張表, 起始沒提到補零再算, 轉成分數, 逐組試算候選配法
 末路: list = []
 末各源: list = []
@@ -32,6 +43,11 @@ def 拒答(因, 類, 來源, 表='') -> dict:
     return {'判': '拒', '答': None, '因': 因, '表': 表, '類': 類, '來源': 來源}
 
 def 解題(q: str) -> dict:
+    with 一題內記住.開一題():
+        return _解題本(q)
+
+def _解題本(q: str) -> dict:
+    q = 題文正規.去題號(q)
     選擇題 = 教材.找('選擇題')
     if not (選擇題 and 教材.上線('選擇題')):
         return 解一題(q)
@@ -42,18 +58,25 @@ def 解題(q: str) -> dict:
     return r
 
 def 解一題(q: str) -> dict:
+    return 約略量.答(q, 解一本)
+
+def 解一本(q: str) -> dict:
     每句出事實.讀跡表.clear()
     正題, 數量來源, 拒因, 步驟 = 把題說完整(q)
     if 拒因:
         末各源.clear()
         末路.clear()
         r = 拒答(拒因, '規則守門', '題給量守門')
-    elif (折 := 共用線.折價(正題, 讀題)):
-        r = 折
+    elif (名目 := 共用線_名目.加減(正題, 讀題)):
+        r = 名目
     else:
         r = 分份的題聽分份的(正題, 讀題(正題))
+        if r.get('判') == '答':
+            r = 共用線_還差.接(正題) or r
         if r.get('判') != '答':
-            r = 往回多問一步(q, 正題, r) or r
+            r = 往回多問一步(q, 正題, r, dict(步驟)['成組和期間']) or r
+    if r.get('判') == '答' and (因 := 問誰答誰.查(正題, r.get('表'))):
+        r = dict(r, 判='拒', 答=None, 因=因, 類='漏讀', 來源='出口檢查·問誰答誰')
     if r.get('判') == '答' and (漏 := 出口檢查.問句沒用到(正題, r.get('表') or '')):
         r = dict(r, 判='拒', 答=None, 因=f'【漏讀】問句的「{漏}」沒有用到', 類='漏讀', 來源='出口覆蓋·問句')
     末改寫[:] = 步驟
@@ -75,9 +98,11 @@ def 把題說完整(q: str) -> tuple:
     if 拒因:
         return (正題, 數量來源, 拒因, 步驟)
     正題 = 記('標準說法', 標準說法.照題(正題))
+    正題 = 記('問句說法', 問句說法.照題(問句說法二.照題(正題)))
     正題 = 記('補完整', 句法解壓.補完整(正題)[0])
     正題 = 記('一樣多／幾倍', 題面改寫.問多幾元說法一致(正題, 一樣多幾倍.照題(正題)))
     正題 = 記('分裝／比例', 分裝比例.照題(正題))
+    正題 = 記('講第二次', 題文正規.重提正規(正題))
     return (正題, 數量來源, None, 步驟)
 
 def 分份的題聽分份的(正題: str, r: dict) -> dict:
@@ -92,9 +117,9 @@ def 分份的題聽分份的(正題: str, r: dict) -> dict:
         return r
     return dict(份, 判='拒', 答=None, 類='守門', 因=f"【份與整體】兩種讀法不同：{r.get('答')} 和 {份.get('答') or 份.get('因')}")
 
-def 往回多問一步(q: str, 正題: str, r: dict) -> dict | None:
+def 往回多問一步(q: str, 正題: str, r: dict, 全題: str) -> dict | None:
     原跡 = dict(每句出事實.讀跡表)
-    接 = 共用線.接(正題, str(r.get('因') or '')) or 分裝比例.兩頭問(正題, 讀題, q)
+    接 = 共用線.接(正題, str(r.get('因') or '')) or (共用線_還差.接(全題) if 全題 != 正題 else None) or 分裝比例.兩頭問(正題, 讀題, q) or 時刻起訖.接(正題, 讀題)
     if not 接:
         每句出事實.讀跡表.clear()
         每句出事實.讀跡表.update(原跡)
@@ -114,6 +139,8 @@ def 標上怎麼答的(q: str, 正題: str, 數量來源, r: dict) -> dict:
 
 def 讀題(q: str) -> dict:
     q = 題面改寫.題文空白縮成一個(q)
+    if (只算問的 := (共用線_買賣.答(q, 讀題) or 分段時薪.答(q, 讀題))):
+        return 只算問的
     q = 問句讀法.假設子句入身(q)
     if (因 := 開題守門.題給量擋下(q)):
         return 拒答(因, '規則守門', '題給量守門')

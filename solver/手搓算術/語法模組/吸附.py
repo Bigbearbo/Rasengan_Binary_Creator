@@ -2346,43 +2346,78 @@ def _兩物差(q):
     if 差 < 0:
         return None
     return (差, f'兩物差：{m.group(5)} 的 {m.group(2)} {a}、{m.group(3)} {b}（各照帳）→ 差 {差}')
+_利潤主 = '(?:the [a-z]+(?: [a-z]+)?|[A-Z][a-z]+|it|he|she|they)'
+_利潤問式 = [('虧', f'^How much (?:money )?(?:did|does|will|would) {_利潤主} lose(?: in total| altogether)?\\?$|^What (?:is|was) the (?:total )?loss\\?$'), ('利', f'^(?:How much|How many dollars of|How many dollars in) (?:total )?(?:profit|money in profit) (?:did|does|will|would) {_利潤主} (?:make|earn|get)(?: in total| altogether)?\\?$'), ('利', "^What (?:is|was|will be) (?:the|its|his|her|their|[Tt]he [a-z]+'s|[A-Z][a-z]+'s) (?:total |combined |overall |entire )?profit(?: in dollars)?\\?$"), ('收', f'^How much(?: money)? (?:did|does|will|would) {_利潤主} (?:receive|get|collect)(?: in total)? from selling (?:all )?(?:of )?the [a-z]+\\?$')]
+_買賣動 = 'bought|buys|buy|purchased|purchases|acquired|acquires|sold|sells|sell'
+_買賣正 = [('\\b(sells?|sold) (?:them all|all of them|the entire (?:supply|stock|batch|lot)|the whole (?:supply|stock|batch|lot))(?= (?:for|at)\\b)', '\\1 them'), ('\\b(sells?|sold) (?:each|every) (?:one )?(?!of\\b)([a-z]+) (for|at) (\\$?\\d+(?:\\.\\d+)?(?: dollars?)?)(?= *[.,])', '\\1 each \\2 \\3 \\4 each'), ('\\b([Tt]he (?:rest|remaining [a-z]+|others)) (?:are|were) (?:all )?sold (?=for|at)', lambda m: 'It sold ' + m[1].lower() + ' '), ('\\bat an individual (?:cost|price) of (\\$?\\d+(?:\\.\\d+)?(?: dollars?)?)', 'at \\1 each')]
+_買賣筆 = re.compile(f'\\b(?P<動>{_買賣動}) (?:(?:all (?:of )?(?:the |its |his |her |their )?)?(?P<n>\\d+)|(?P<剩>(?:all (?:of )?)?the remaining|(?:all )?the rest of (?:the|its|his|her)|the rest|(?:all )?the others?)(?: (?P<剩n>\\d+))?|(?P<全>(?:all (?:of )?)?(?:the|its|his|her|their)(?= [a-z]+ (?:for|at)\\b)|them|(?P<每>each|every)))(?: (?:more |extra |additional )?(?!for\\b|at\\b)(?P<物>[a-z]+(?: [a-z]+){{0,2}}?))? (?:(?:for|at) \\$?(?P<價>\\d+(?:\\.\\d+)?)(?: dollars?)? (?:each|apiece|per [a-z]+)(?:,? (?:with|at|after) an? (?P<折>\\d+(?:\\.\\d+)?)% discount(?: on (?:every|each) (?:sale|[a-z]+))?)?|(?:at|for) a (?P<賺賠>profit|loss) of (?P<成>\\d+(?:\\.\\d+)?)%(?: (?:of|on|over) (?:the|its) (?:cost|buying|purchase|original)(?: price| cost)?)?)')
+_買賣損 = re.compile("(?:^|(?<=\\. ))(?P<n>\\d+)(?: of (?:them|the [a-z]+)| [a-z]+)? (?:are|were|get|got) (?:damaged|broken|defective|spoiled|rotten|lost|stolen)(?: and (?:cannot|can't|could not) be sold)?\\.")
+_利數 = '\\d+(?:\\.\\d+)?'
 
 def _買賣利潤讀(q):
     句 = _分句(q)
-    虧 = bool(re.match('^How much (?:money )?(?:did|does|will|would) (?:the [a-z]+(?: [a-z]+)?|[A-Z][a-z]+|it|he|she|they) lose(?: in total| altogether)?\\?$|^What (?:is|was) the (?:total )?loss\\?$', 句[-1]))
-    if not 虧 and (not re.match('^How much (?:profit|money in profit) (?:did|does|will|would) (?:the [a-z]+(?: [a-z]+)?|[A-Z][a-z]+|it|he|she|they) (?:make|earn|get)(?: in total| altogether)?\\?$|^What (?:is|was) the (?:total )?profit\\?$', 句[-1])):
+    問 = next((名 for 名, 式 in _利潤問式 if re.match(式, 句[-1])), None)
+    if not 問:
         return None
     本文 = ' '.join(句[:-1])
-    筆 = list(re.finditer('\\b(?P<動>bought|buys|buy|purchased|purchases|sold|sells|sell) (?:(?:all (?:of )?(?:the |its |his |her |their )?)?(?P<n>\\d+)|(?P<剩>(?:all (?:of )?)?the remaining|(?:all )?the rest of (?:the|its|his|her)|the rest|(?:all )?the other)|(?P<全>(?:all (?:of )?)?(?:the|its|his|her|their)(?= [a-z]+ (?:for|at)\\b)))(?: (?:more |extra |additional )?(?P<物>[a-z]+(?: [a-z]+){0,2}?))? (?:for|at) \\$?(?P<價>\\d+(?:\\.\\d+)?)(?: dollars?)? (?:each|apiece|per [a-z]+)', 本文))
-    費們 = [Fraction(m.group(1)) for m in re.finditer('\\b(?:paid|pays|spent|spends) (?:another |an extra |a )?\\$?(\\d+(?:\\.\\d+)?)(?: dollars?)? (?:for|on|in) (?!each\\b)', 本文)]
-    if not 筆 or len(re.findall('\\d+(?:\\.\\d+)?', 本文)) != sum((2 if m.group('n') else 1 for m in 筆)) + len(費們):
+    import 數詞
+    本文 = re.sub('(?:^|(?<=\\. ))([A-Z][a-z]+)(?= (?:are|were|get|got|of)\\b)', lambda m: str(數詞.個.get(m[1].lower(), m[1])), 本文)
+    if any((w in 數詞.個 or w in 數詞.十 for w in re.findall('[a-z]+', re.sub('\\bone\\b', '', 本文.lower())))):
         return None
+    for 式, 換 in _買賣正:
+        本文 = re.sub(式, 換, 本文)
+    省 = re.compile(f'(\\b(?:{_買賣動})\\b)([^.]*? (?:each|apiece|per [a-z]+),? and )(?=(?:\\d+|the remaining|the rest|the others?)\\b[^.]*? (?:for|at) \\$?\\d)')
+    本文 = 省.sub('\\1\\2\\1 ', 本文)
+    筆 = list(_買賣筆.finditer(本文))
+    費們 = [Fraction(m.group(1)) for m in re.finditer('\\b(?:paid|pays|spent|spends) (?:another |an extra |a )?\\$?(\\d+(?:\\.\\d+)?)(?: dollars?)? (?:for|on|in) (?!each\\b)', 本文)]
+    損們 = list(_買賣損.finditer(本文))
+    if not 筆 or len(損們) > 1 or len(re.findall(_利數, 本文)) != sum((len(re.findall(_利數, m[0])) for m in 筆)) + len(費們) + len(損們):
+        return None
+    是買 = lambda m: m.group('動')[0] in 'bpa'
+    買筆 = [m for m in 筆 if 是買(m)]
+    損 = Fraction(損們[0]['n']) if 損們 else Fraction(0)
     讀 = []
     買數 = 賣數 = Fraction(0)
     for m in 筆:
-        買 = m.group('動').startswith(('b', 'p'))
+        買 = 是買(m)
         n = Fraction(m.group('n')) if m.group('n') else None
-        if n is None and (買 or (m.group('全') and 賣數)):
+        if n is None and (買 or (m.group('全') and (賣數 or 損))):
             return None
-        讀.append((買, n, Fraction(m.group('價'))))
+        if m.group('每') and (len(買筆) != 1 or _單(m['物'].split()[-1]) != _單((買筆[0]['物'] or '').split(' of ')[0].split()[-1])):
+            return None
+        倍 = 1 - Fraction(m['折'] or 0) / 100
+        if m['成']:
+            if 買 or len(買筆) != 1 or (not 買筆[0]['價']) or 買筆[0]['折']:
+                return None
+            價, 倍 = (Fraction(買筆[0]['價']), 1 + Fraction(m['成']) / 100 * (1 if m['賺賠'] == 'profit' else -1))
+        else:
+            價 = Fraction(m['價'])
+        if 倍 < 0 or (n is not None and 損 and (not 買)):
+            return None
+        讀.append((買, n, 價, 倍))
         if 買:
             買數 += n
         else:
-            賣數 += n if n is not None else 買數 - 賣數
-    if not any((b for b, _, _ in 讀)) or all((b for b, _, _ in 讀)) or 賣數 > 買數:
+            賣 = n if n is not None else 買數 - 損 - 賣數
+            if m['剩n'] and Fraction(m['剩n']) != 賣:
+                return None
+            賣數 += 賣
+    if not any((r[0] for r in 讀)) or all((r[0] for r in 讀)) or 賣數 + 損 > 買數:
         return None
-    if sum((1 for b, n, _ in 讀 if n is None)) > 1:
+    if sum((1 for r in 讀 if r[1] is None)) > 1:
         return None
-    return {'筆': 讀, '費': 費們, '題': q, '虧': 虧}
+    return {'筆': 讀, '費': 費們, '損': 損, '題': q, '虧': 問 == '虧', '收': 問 == '收'}
 
 def _買賣利潤樣板算(記):
     進 = 出 = 進數 = 出數 = Fraction(0)
-    for 買, n, 價 in 記['筆']:
-        n = n if n is not None else 進數 - 出數
+    for 買, n, 價, 倍 in 記['筆']:
+        n = n if n is not None else 進數 - 出數 - (記.get('損') or 0)
         if 買:
-            進, 進數 = (進 + n * 價, 進數 + n)
+            進, 進數 = (進 + n * 價 * 倍, 進數 + n)
         else:
-            出, 出數 = (出 + n * 價, 出數 + n)
+            出, 出數 = (出 + n * 價 * 倍, 出數 + n)
+    if 記.get('收'):
+        return 出
     v = 出 - 進 - sum(記.get('費') or [])
     return (-v if v <= 0 else None) if 記.get('虧') else v
 
@@ -2390,19 +2425,28 @@ def _交_買賣利潤(簿, 記, 答):
     import 思考迴圈_翻成交換格式 as 翻
     錢 = 簿.物號('dollar')
     買件, 賣件, 買額, 賣額 = ([], [], [], [])
-    for i, (買, n, 價) in enumerate(記['筆']):
+    for i, (買, n, 價, 倍) in enumerate(記['筆']):
         件 = 簿.新量名('件')
         簿.量名[件] = None if n is None else Fraction(n)
         額 = 簿.新量名('額')
         簿.量名[額] = None
         翻._率事實(簿, f'P{i}', 0, 額, 件, 錢, 價)
+        if 倍 != 1:
+            實 = 簿.新量名('額')
+            簿.量名[實] = None
+            簿.事實.append(('比較', f'P倍{i}', 0, 實, 額, 錢, '倍', 倍))
+            額 = 實
         (買件 if 買 else 賣件).append(件)
         (買額 if 買 else 賣額).append(額)
     if any((簿.量名[c] is None for c in 賣件)):
         總件 = 簿.新量名('件')
         簿.量名[總件] = None
+        壞 = []
+        if 記.get('損'):
+            壞 = [簿.新量名('件')]
+            簿.量名[壞[0]] = Fraction(記['損'])
         簿.事實.append(('加總', 'P件', 0, 總件, list(買件)))
-        簿.事實.append(('加總', 'P賣', 0, 總件, list(賣件)))
+        簿.事實.append(('加總', 'P賣', 0, 總件, list(賣件) + 壞))
     成本, 收入, 利潤 = (簿.新量名('成本'), 簿.新量名('收入'), 簿.新量名('利潤'))
     for x in (成本, 收入, 利潤):
         簿.量名[x] = None
@@ -2418,7 +2462,7 @@ def _交_買賣利潤(簿, 記, 答):
         簿.事實.append(('加總', 'P虧', 0, 成本, [收入, 利潤]))
     else:
         簿.事實.append(('加總', 'P利潤', 0, 收入, [成本, 利潤]))
-    簿.問 = 利潤
+    簿.問 = 收入 if 記.get('收') else 利潤
     return True
 
 def _買賣利潤(q):

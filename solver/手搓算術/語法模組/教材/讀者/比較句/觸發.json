@@ -11,7 +11,13 @@
   "one-fourth": "1/4",
   "a half": "1/2",
   "a third": "1/3",
-  "a quarter": "1/4"
+  "a quarter": "1/4",
+  "thrice": "3",
+  "one third": "1/3",
+  "one quarter": "1/4",
+  "one-quarter": "1/4",
+  "one fourth": "1/4",
+  "one half": "1/2"
  },
  "數詞表": {
   "two": "2",
@@ -41,7 +47,11 @@
   "所有格倍數": "^(?P<a>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?P<mult>twice|double|triple|half|one-half|one-third|one-fourth|(?:[a-z0-9-]+)\\s+times)\\s+(?P<b>[A-Z][a-z]+)'s\\s+(?P<item>[A-Za-z]+)\\.?$",
   "合計比較差": "^(?P<a>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?P<num>\\d+(?:\\.\\d+)?)\\s+(?P<dir>more|fewer|less)\\s+(?P<item>[A-Za-z]+)\\s+than\\s+(?P<names>[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+)\\s+(?:combined|together|altogether)\\.?$",
   "合計比較倍": "^(?P<a>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?P<mult>twice|double|triple|half|one-half|one-third|one-fourth|(?:[a-z0-9-]+)\\s+times)\\s+as\\s+(?:many|much)\\s+(?P<item>[A-Za-z]+)\\s+as\\s+(?P<names>[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+)\\s+(?:combined|together|altogether)\\.?$",
-  "缺量比較守門": "^(?P<a>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?:more|fewer|less)\\s+(?P<item>[A-Za-z]+)\\s+than\\s+(?P<b>[A-Z][a-z]+)\\.?$"
+  "缺量比較守門": "^(?P<a>[A-Z][a-z]+)\\s+(?:has|had)\\s+(?:more|fewer|less)\\s+(?P<item>[A-Za-z]+)\\s+than\\s+(?P<b>[A-Z][a-z]+)\\.?$",
+  "同主兩物": "^(?:(?:In|On|At|Inside) (?:the|a|an) (?P<地0>[A-Za-z]+(?: [a-z]+)?),? )?(?P<s>[Tt]here (?:are|were)|(?:(?:The|A|An|His|Her|Their) )?[A-Za-z]+(?: [a-z]+)? (?:has|have|had|owns|keeps))(?: also)? (?:(?P<num>\\d+(?:\\.\\d+)?) (?P<dir>more|fewer|less)|(?P<mult>[a-z0-9.-]+(?: times| third| quarter| fourth| half)?) as many) (?P<x>(?:[a-z-]+ )?[a-z]+)(?: (?:in|on|at|inside) (?:the|a|an|this|that|his|her|their) (?P<地>[A-Za-z]+(?: [a-z]+)?))? (?:than|as) (?:there (?:are|were) )?(?P<y>(?:[a-z-]+ )?[a-z]+)(?: (?:in|on|at|inside) (?:the|a|an|this|that|his|her|their) (?P<地2>[A-Za-z]+(?: [a-z]+)?))?\\s*\\.?$",
+  "場景數": "^(?:(?:In|On|At|Inside) (?:the|a|an) (?P<地0>[A-Za-z]+(?: [a-z]+)?),? )?[Tt]here (?:is|are|was|were)(?: only| also)? (?P<num>\\d+(?:\\.\\d+)?) (?P<x>(?:[a-z-]+ )?[a-z]+)(?: (?:in|on|at|inside) (?:the|a|an|this|that|his|her|their) (?P<地>[A-Za-z]+(?: [a-z]+)?))?\\s*\\.?$",
+  "省略兩物": "^(?:[Tt]here (?:are|were) )?(?P<mult>[A-Za-z0-9.-]+(?: times| third| quarter| fourth| half)?) as many (?P<x>(?:[a-z-]+ )?[a-z]+)\\s*\\.?$",
+  "並列比較": ",? (?:but|and) (?:there (?:are|were) )?(?=(?:\\d+(?:\\.\\d+)? (?:more|fewer|less)|[a-z0-9.-]+(?: times| third| quarter| fourth| half)? as many) (?:[a-z-]+ )?[a-z]+ (?:than|as)\\b)"
  },
  "種": "讀者",
  "序": 60,
@@ -52,7 +62,43 @@
   "\\b(?:the\\s+same\\s+(?:number|amount)\\s+of|an\\s+equal\\s+(?:number|amount)\\s+of)\\s+[A-Za-z]+\\b",
   "\\b(?:twice|double|triple|half|[a-z0-9-]+\\s+times)\\s+[A-Z][a-z]+'s\\s+[A-Za-z]+\\b",
   "\\bthan\\s+[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+\\s+(?:combined|together|altogether)\\b",
-  "\\bas\\s+[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+\\s+(?:combined|together|altogether)\\b"
+  "\\bas\\s+[A-Z][a-z]+(?:,\\s*[A-Z][a-z]+)*,?\\s+and\\s+[A-Z][a-z]+\\s+(?:combined|together|altogether)\\b",
+  "(?i)\\bthere (?:are|were)\\b[^.?!]*\\b(?:as many|more|fewer|less)\\b[^.?!]*\\b(?:as|than)\\b",
+  "\\b(?:has|have|had|owns|keeps)\\b[^.?!]*\\bas many\\b[^.?!]*\\bas\\b"
  ],
- "事實格式": "比較(甲, 乙, 物, 倍/差)｜加總(g, [成員.物…])＋比較(甲.物, g, 物, 倍/差)"
+ "事實格式": "比較(甲, 乙, 物, 倍/差)｜加總(g, [成員.物…])＋比較(甲.物, g, 物, 倍/差)",
+ "不規則複數": [
+  "children",
+  "people",
+  "men",
+  "women",
+  "fish",
+  "sheep",
+  "deer",
+  "mice",
+  "geese",
+  "feet",
+  "teeth"
+ ],
+ "不是物": [
+  "his",
+  "her",
+  "their",
+  "the",
+  "him",
+  "them",
+  "he",
+  "she",
+  "it",
+  "my",
+  "your",
+  "our",
+  "days",
+  "weeks",
+  "months",
+  "years",
+  "hours",
+  "minutes"
+ ],
+ "地點": "\\b(?:in|on|at|inside|In|On|At|Inside) (?:the|a|an|this|that|his|her|their) ([A-Za-z]+(?: [a-z]+)?)(?=[,.]| there\\b| (?:as|than)\\b|$)"
 }
