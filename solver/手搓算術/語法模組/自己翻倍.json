@@ -1,0 +1,60 @@
+{
+ "_說明": "自己翻倍.py 用。翻倍動詞（double／triple／quadruple／halve）在 概念表_分\\吸附.jsonl 的 吸附·倍變；得失動詞在 移轉_得失.jsonl。這裡只放這支自己要的字。",
+ "總稱": [
+  "collection",
+  "supply",
+  "stock",
+  "stockpile",
+  "stash",
+  "inventory",
+  "holdings",
+  "total",
+  "money",
+  "savings",
+  "cash"
+ ],
+ "數目": [
+  "number",
+  "amount",
+  "quantity",
+  "count",
+  "size"
+ ],
+ "副詞": [
+  "then",
+  "later",
+  "also",
+  "soon",
+  "quickly",
+  "recently",
+  "eventually",
+  "finally",
+  "now",
+  "just"
+ ],
+ "尾可略": [
+  "",
+  "today",
+  "yesterday",
+  "later",
+  "again",
+  "soon after",
+  "that day",
+  "the next day",
+  "last week",
+  "last month",
+  "last year",
+  "this week",
+  "this month",
+  "this year",
+  "that week",
+  "that month",
+  "that year",
+  "overnight"
+ ],
+ "還有": [
+  "left",
+  "remaining",
+  "still"
+ ]
+}

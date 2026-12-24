@@ -1,0 +1,78 @@
+{
+ "_說明": "高低位置.py 用。升降動詞的主表在 教材\\讀者\\量升降句\\觸發.json（升／降）；這裡只放人和東西自己上下移動才用的字。加字直接加在這裡。",
+ "升": [
+  "ascend",
+  "soar",
+  "lift"
+ ],
+ "降": [
+  "dive",
+  "descend",
+  "plunge",
+  "sink"
+ ],
+ "要看方向字": [
+  "go",
+  "move",
+  "swim",
+  "float",
+  "slide",
+  "slip",
+  "fly",
+  "crawl",
+  "walk",
+  "drift",
+  "travel",
+  "hike",
+  "glide",
+  "jump"
+ ],
+ "往上": [
+  "up",
+  "higher",
+  "upward",
+  "upwards",
+  "toward the surface",
+  "towards the surface"
+ ],
+ "往下": [
+  "down",
+  "deeper",
+  "lower",
+  "downward",
+  "downwards"
+ ],
+ "再": [
+  "another",
+  "an additional",
+  "a further",
+  "by",
+  "up",
+  "down",
+  "by another"
+ ],
+ "深": [
+  "below sea level",
+  "below the surface",
+  "below the water",
+  "underwater",
+  "under water",
+  "under the sea",
+  "deep"
+ ],
+ "高": [
+  "high",
+  "above sea level",
+  "above the ground",
+  "above ground",
+  "off the ground",
+  "in the air",
+  "up a cliff",
+  "up the cliff",
+  "up a mountain",
+  "up the mountain",
+  "up a wall",
+  "up the wall",
+  "up"
+ ]
+}

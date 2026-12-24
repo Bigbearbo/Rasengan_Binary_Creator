@@ -4019,6 +4019,14 @@ def _讀一句本(讀者, i, s):
 
 def _讀一句試(讀者, i, s, 試: list):
     快 = _簿快照(讀者)
+    import 自己翻倍
+    if (r := 自己翻倍.讀(讀者, i, s)) is None:
+        讀者.讀句源 = getattr(讀者, '讀句源', {}) | {i: '自己翻倍'}
+        return None
+    _簿還原(讀者, 快)
+    if r != '不歸':
+        試.append(('自己翻倍', r))
+        return r
     import 教材
     for 名, f in 教材.先讀們():
         try:

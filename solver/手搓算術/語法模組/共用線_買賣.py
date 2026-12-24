@@ -6,11 +6,12 @@ _買, _賣 = ('(?:buys?|bought|purchase[sd]?)', '(?:sells?|sold)')
 _錢 = '(?:\\$ ?\\d|\\d[\\d.,]* dollars?\\b)'
 _主 = '(?:[Tt]he [a-z]+(?: [a-z]+)?|[A-Z][a-z]+|he|she|it|they)'
 _花問 = re.compile(f'How much(?: money)? (?P<助>does|did) (?P<主>{_主}) (?:pay|spend)(?: in total| altogether)?(?: (?:for|on|to buy) (?:the |all the )?[a-z]+)?\\?')
-_收問 = re.compile(f'How much(?: money)? (?P<助>does|did) (?P<主>{_主}) receive(?: in total| altogether)?(?: (?:from selling|for) (?:the |all the )?[a-z]+)?\\?')
+_收問 = re.compile(f'How much(?: (?P<收入>revenue)| money)? (?P<助>does|did) (?P<主>{_主}) (?:receive|take in|collect|bring in|(?(收入)(?:make|earn|get)|receive))(?: in total| altogether)?(?: (?:(?:from selling|for) (?:the |all the )?[a-z]+|(?:from|in) (?:the |its |his |her |their )?sales?))?\\?')
+_賺問 = re.compile(f'How much money (?:does|did) (?P<主>{_主}) (?:make|earn)(?: in total| altogether)?\\?')
 _率問 = re.compile('What (?:is|was) (?:the|his|her|its|their) (?:percent(?:age)? (?P<種甲>profit|loss)|(?P<種乙>profit|loss) percent(?:age)?|(?P<種丙>profit|loss) as a percent(?:age)?)(?: (?:of|based on|on) (?:the|his|her|its|their) (?:original |total )?(?:cost|purchase|buying)(?: price)?)?\\?')
 _首 = re.compile(f'(?P<主>An? [a-z]+|The [a-z]+|[A-Z][a-z]+) {_買}\\b')
 _賣接 = re.compile(f',? and (?:then |later |subsequently )?{_賣} (?=it\\b|them\\b|all\\b|the\\b|each\\b|every\\b|\\d)')
-_賣句 = re.compile(f'(?P<主>{_主}|He|She|It|They) (?:then |later )?{_賣} (?=it\\b|them\\b|all\\b|the\\b|each\\b|every\\b|\\d)')
+_賣句 = re.compile(f'(?P<主>{_主}|(?:(?:Later|Then|Next),? )?(?:He|She|It|They|he|she|it|they)) (?:then |later )?{_賣} (?=it\\b|them\\b|all\\b|the\\b|each\\b|every\\b|\\d)')
 
 def _拆(句們: list[str]):
     m = _首.match(句們[0])
@@ -32,7 +33,7 @@ def _拆(句們: list[str]):
                 return None
             if 有賣:
                 g = _賣句.match(t)
-                if not g or g['主'].lower() not in (主.lower(), 'he', 'she', 'it', 'they') or (not re.search(_錢, t)):
+                if not g or re.sub('^(?:later|then|next),? ', '', g['主'].lower()) not in (主.lower(), 'he', 'she', 'it', 'they') or (not re.search(_錢, t)):
                     return None
                 賣.append(t)
             elif 有買:
@@ -49,9 +50,24 @@ def _問(解, 句們, 子):
         return None
     return (F(str(r['答'])), r)
 
+def _不回頭(解):
+
+    def 問(題):
+        _深[0] += 1
+        try:
+            return 解(題)
+        finally:
+            _深[0] -= 1
+    return 問
+
 def _指回(賣: list[str], 買: list[str]) -> list[str] | None:
     出 = []
     for t in 賣:
+        if (m := re.search(f'({_賣}) (\\d+) of (?:them|these|those|the [a-z]+)\\b', t)):
+            名 = re.findall(f'\\b{_買} \\d+ ([a-z]+(?: [a-z]+)?) (?:for|at)\\b', ' '.join(買))
+            if len(名) != 1:
+                return None
+            t = f'{t[:m.end(2)]} {名[0]}{t[m.end():]}'
         m = re.search(f'({_賣}) (it|them|all|the|each|every)\\b', t)
         if m:
             物 = re.search(f'\\b{_買} (an? [a-z]+(?: [a-z]+)?) for\\b', ' '.join(買))
@@ -281,6 +297,11 @@ def 答(題: str, 解) -> dict | None:
         return _樹不算(句們, 解)
     if (m := re.fullmatch('How much (?:does|did|do) the [a-z]+ cost(?: (?:[Tt]he [a-z]+|[A-Z][a-z]+|him|her|them|it))?(?: in total| altogether)?\\?', 句們[-1])) and re.search('\\b(?:sells?|sold)\\b', ' '.join(句們[:-1])) and (拆 := _拆(句們[:-1])) and 拆[1] and 拆[2]:
         句們 = [*句們[:-1], f'How much did {拆[0]} spend?']
+    if _賺問.fullmatch(句們[-1]) and (拆 := _拆(句們[:-1])) and 拆[1] and 拆[2] and (r := _問(_不回頭(解), 句們, '')):
+        花 = _問(解, 拆[1], f'How much money did {拆[0]} spend?')
+        得 = _問(解, _指回(拆[2], 拆[1]) or ['-'], f'How much money did {拆[0]} receive?')
+        if 花 and 得 and (r[0] == 花[0] + 得[0]):
+            return {'判': '拒', '答': None, '因': '【漏讀】買的錢和賣的錢混在一起加', '表': '', '類': '漏讀', '來源': '共用線·買賣'}
     花, 收, 率 = (_花問.fullmatch(句們[-1]), _收問.fullmatch(句們[-1]), _率問.fullmatch(句們[-1]))
     if not (花 or 收 or 率) or not (拆 := _拆(句們[:-1])):
         return None

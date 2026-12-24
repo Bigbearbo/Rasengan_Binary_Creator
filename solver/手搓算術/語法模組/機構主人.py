@@ -164,6 +164,9 @@ def 照題(題: str):
             if re.search('(?i)\\b(?:rest|all|half|remaining|both|every|some|several|many|a few|a number)\\b', 段):
                 return (題, None)
             import 字義
+            import 自己翻倍
+            if 自己翻倍.是(段):
+                return (題, None)
             if 字義.誰進出(段, 問, 題):
                 return (題, None)
             continue

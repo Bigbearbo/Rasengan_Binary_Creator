@@ -416,7 +416,7 @@
 {"日期": "2026-12-19 21:19", "id": "c5a3fbc271", "處": "套用", "多出": ["paint", "containers", "container"], "左": "On each tray she set A cups, and in each cup she placed B.", "右": "Each paint tray has A containers. Each container has B."}
 {"日期": "2026-12-20 02:10", "id": "d9f5622b64", "處": "落地", "多出": ["costume"], "左": "A sewed B onto each of C.", "右": "There are C. A put B on each costume."}
 {"日期": "2026-12-20 02:40", "id": "4187212d8e", "處": "落地", "多出": ["she"], "左": "What is the total cost in dollars before tax?", "右": "How many dollars did she spend in total?"}
-{"日期": "2026-12-24 20:52", "id": "995cd19000", "處": "套用", "多出": ["跨域詞:spends"], "左": null, "右": null}
-{"日期": "2026-12-24 20:52", "id": "d928560223", "處": "套用", "多出": ["跨域詞:spent"], "左": null, "右": null}
-{"日期": "2026-12-24 20:52", "id": "7409130086", "處": "套用", "多出": ["跨域詞:spends"], "左": null, "右": null}
-{"日期": "2026-12-24 20:52", "id": "be59aa60c0", "處": "套用", "多出": ["跨域詞:spent"], "左": null, "右": null}
+{"日期": "2026-12-24 21:55", "id": "995cd19000", "處": "套用", "多出": ["跨域詞:spends"], "左": null, "右": null}
+{"日期": "2026-12-24 21:55", "id": "d928560223", "處": "套用", "多出": ["跨域詞:spent"], "左": null, "右": null}
+{"日期": "2026-12-24 21:55", "id": "7409130086", "處": "套用", "多出": ["跨域詞:spends"], "左": null, "右": null}
+{"日期": "2026-12-24 21:55", "id": "be59aa60c0", "處": "套用", "多出": ["跨域詞:spent"], "左": null, "右": null}

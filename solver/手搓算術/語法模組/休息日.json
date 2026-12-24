@@ -1,0 +1,44 @@
+{
+ "_說明": "休息日.py 用。一週七天的名字（常識）和「不做、休息」「只有那幾天做」的說法。加說法直接加在這裡。",
+ "一週": [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday"
+ ],
+ "周末": [
+  "Saturday",
+  "Sunday"
+ ],
+ "除外": [
+  "except",
+  "except for",
+  "except on",
+  "excluding",
+  "other than",
+  "but not on",
+  "but not"
+ ],
+ "休息在前": [
+  "is closed",
+  "was closed",
+  "are closed",
+  "closes",
+  "does not open",
+  "is not open",
+  "does not work",
+  "doesn't work",
+  "does not run",
+  "rests",
+  "stays closed",
+  "takes a break"
+ ],
+ "休息在後": [
+  "takes",
+  "has",
+  "gets"
+ ]
+}
