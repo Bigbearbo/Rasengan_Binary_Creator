@@ -1,0 +1,161 @@
+# -*- coding: utf-8 -*-
+from 基本.共用 import 表
+
+def _大(t) -> bool:
+    return t.text[:1].isupper() and t.text.isalpha() and (len(t.text) > 1)
+
+def _是數(t) -> bool:
+    return t.pos_ == 'NUM' or t.like_num
+
+def _量詞(t, 種=('時間', '度量')) -> bool:
+    from 基本.共用 import 主型
+    return t.text.isalpha() and t.text.islower() and (t.text in ('times', 'time') or 主型(t) in 種)
+
+def 數字和單位(原):
+    for t in 原[:-3]:
+        if _是數(t) and 原[t.i + 1].text == '-' and _量詞(原[t.i + 2], ('時間', '度量', '錢')) and (原[t.i + 3].text != '-') and (原[t.i + 3].pos_ in ('NOUN', 'ADJ')) and (原[t.i + 3].text.lower() not in ('old', 'long', 'wide', 'tall', 'high', 'deep')) and (not t.whitespace_):
+            i = t.i
+            return ({i: (i + 2, 'nummod', 'NUM', 'CD'), i + 1: (i + 2, 'punct', 'PUNCT', 'HYPH'), i + 2: (('名', i + 3), 'compound', 'NOUN', 'NN')}, {})
+    return None
+
+def 一次多少(原):
+
+    def 段(i):
+        if not (i + 3 < len(原) and _是數(原[i]) and _量詞(原[i + 1]) and (原[i + 2].text.lower() in ('per', 'a', 'an', 'each', 'every')) and _量詞(原[i + 3], ('時間',)) and (原[i + 3].tag_ != 'NNS')):
+            return None
+        return {i + 2: (i + 1, 'prep', 'ADP', 'IN'), i + 3: (i + 2, 'pobj', 'NOUN', 'NN')} if 原[i + 2].text.lower() == 'per' else {i + 2: (i + 3, 'det', 'DET', 'DT'), i + 3: (i + 1, 'npadvmod', 'NOUN', 'NN')}
+    for t in 原[:-7]:
+        if (一 := 段(t.i)) is None:
+            continue
+        後 = t.i + 4 + (原[t.i + 4].text == ',')
+        if (二 := 段(後)) is None or (後 + 4 < len(原) and (not (原[後 + 4].is_punct or 原[後 + 4].pos_ in ('ADP', 'SCONJ', 'CCONJ', 'PART')))):
+            continue
+        逗 = {t.i + 4: (('動', t.i + 1), 'punct', 'PUNCT', ',')} if 後 == t.i + 5 else {}
+        return (一 | 逗 | {後: (後 + 1, 'nummod', 'NUM', 'CD'), 後 + 1: (('動', t.i + 1), 'npadvmod', 'NOUN', 'NNS')} | 二, {})
+    return None
+
+def 人的名單(原):
+    k = next((t.i for t in 原[1:-1] if t.text.lower() == 'and' and _大(原[t.i + 1])), None)
+    if k is None:
+        return None
+    們, i, 逗 = ([k + 1], k - 1, 原[k - 1].text == ',')
+    i -= 逗
+    while i >= 0 and _大(原[i]):
+        們.insert(0, i)
+        if i < 2 or 原[i - 1].text != ',':
+            break
+        i -= 2
+    if len(們) > 2 and 們[0] == 1 and (原[0].pos_ in ('ADP', 'SCONJ')):
+        們.pop(0)
+    if len(們) < 3 or (not 逗 and 們[0] and (原[們[0] - 1].pos_ == 'ADP')) or (們[-1] + 1 < len(原) and (_大(原[們[-1] + 1]) or 原[們[-1] + 1].text == "'s")):
+        return None
+    前, 後 = (原[們[0] - 1] if 們[0] else None, 原[們[-1] + 1] if 們[-1] + 1 < len(原) else None)
+    if 前 is not None and (_大(前) or 前.pos_ == 'NOUN' or 前.text.lower() == 'that') or (後 is not None and 後.pos_ in ('PRON', 'NOUN')):
+        return None
+    頭 = 們[0]
+    return ({j: (頭, 'punct', 'PUNCT', ',') if 原[j].text == ',' else (頭, 'conj', 'PROPN', 'NNP') for j in range(頭 + 1, k)}, {})
+
+def _一項(原, i):
+    if not (i < len(原) and (_是數(原[i]) or 原[i].text.lower() in ('a', 'an'))):
+        return None
+    j = i + 1
+    while j < len(原) and 原[j].pos_ in ('ADJ', 'NOUN') and 原[j].text.isalpha() and (not _大(原[j])):
+        j += 1
+    if j == i + 1 or 原[j - 1].pos_ != 'NOUN':
+        return None
+    頭 = j - 1
+    if j + 1 < len(原) and 原[j].text.lower() == 'of' and (原[j + 1].pos_ == 'NOUN'):
+        j += 2
+    return (頭, j)
+
+def 東西的名單(原):
+    for t in 原:
+        if t.i and (原[t.i - 1].pos_ in ('ADJ', 'NUM', 'DET') or 原[t.i - 1].text == ','):
+            continue
+        項, i = ([], t.i)
+        while (一 := _一項(原, i)) is not None:
+            項.append((i, *一))
+            i = 一[1]
+            if i + 1 < len(原) and 原[i].text == ',':
+                i += 1
+            if i + 1 < len(原) and 原[i].text.lower() == 'and':
+                if (末 := _一項(原, i + 1)) is not None:
+                    項.append((i + 1, *末))
+                break
+            if 原[i - 1].text != ',':
+                break
+        if len(項) < 3 or 原[項[-1][0] - 1].text.lower() != 'and' or (項[-1][2] < len(原) and (not (原[項[-1][2]].is_punct or 原[項[-1][2]].pos_ in ('ADP', 'SCONJ')))):
+            continue
+        首, 拿 = (項[0][1], {})
+        for 起, 頭, 迄 in 項[1:-1]:
+            for j in range(起, 迄):
+                拿[j] = (首, 'conj', 'NOUN', 原[j].tag_) if j == 頭 else (頭, 'nummod', 'NUM', 'CD') if j == 起 and _是數(原[j]) else (頭, 'det', 'DET', 'DT') if j == 起 else (頭, 'amod' if 原[j].pos_ == 'ADJ' else 'compound', 原[j].pos_, 原[j].tag_) if j < 頭 else (頭, 'prep', 'ADP', 'IN') if j == 頭 + 1 else (頭 + 1, 'pobj', 'NOUN', 原[j].tag_)
+        拿 |= {j: (首, 'punct', 'PUNCT', ',') for j in range(項[0][2], 項[-1][0] - 1) if j not in 拿}
+        return (拿, {})
+    return None
+
+def 兩個人(原):
+    import 句子成分
+    for t in 原[1:-1]:
+        甲, 乙 = (原[t.i - 1], 原[t.i + 1])
+        if t.text.lower() != 'and' or not (_大(甲) and _大(乙) and 句子成分.是人名(甲.text, 原.text) and 句子成分.是人名(乙.text, 原.text)):
+            continue
+        前, 後 = (原[甲.i - 1] if 甲.i else None, 原[乙.i + 1] if 乙.i + 1 < len(原) else None)
+        if 前 is not None and (_大(前) and 甲.i > 1 or 前.text in (',', 'and', '&', "'s") or 前.pos_ in ('NOUN', 'ADJ')) or 後 is None or _大(後) or (後.text in ("'s", "'", 'and', '&', '-')) or (後.pos_ in ('NOUN', 'PROPN')):
+            continue
+        if 乙.head == 甲 and 乙.dep_ == 'conj' and (not (前 is not None and 前.text.lower() == 'for' and (後.text.lower() == 'to'))):
+            continue
+        if 前 is not None and 前.text.lower() == 'both':
+            continue
+        if 前 is not None and any((x.pos_ == 'VERB' for x in 原[:甲.i])) and (後.pos_ in ('VERB', 'AUX')):
+            continue
+        return ({t.i: (甲.i, 'cc', 'CCONJ', 'CC'), 乙.i: (甲.i, 'conj', 'PROPN', 'NNP')}, {甲.i: ('Kids' if 甲.i == 0 else 'kids', 'PROPN', 'NNP')})
+    return None
+
+def 除了(原):
+    k = next((t.i for t in 原[:-2] if t.text.lower() == 'all' and 原[t.i + 1].text.lower() in ('but', 'except') and (原[t.i + 2].pos_ == 'NUM' or 原[t.i + 2].text == '$')), None)
+    return None if k is None else ({j: (j + 1, 'advmod', 'SCONJ', 'WRB') for j in (k, k + 1)}, {})
+
+def 以前(原):
+    k = next((t.i for t in 原[1:-2] if t.text.lower() == 'used' and 原[t.i + 1].text.lower() == 'to' and (原[t.i + 2].tag_ == 'VB') and (原[t.i - 1].lemma_ not in ('be', 'get'))), None)
+    return None if k is None else ({j: (j + 1, 'advmod', 'SCONJ', 'WRB') for j in (k, k + 1)}, {})
+
+def 綁(原, 剖):
+    for 列 in sorted(表()['先綁'], key=lambda x: x['先後']):
+        if (得 := globals()[列['名']](原)) is not None and (新 := _放回(原, *得, 剖)) is not None:
+            return 新
+    return None
+
+def _放回(原, 拿掉: dict, 換字: dict, 剖):
+    from spacy.tokens import Doc
+    from 基本.剖 import _繞圈
+    對 = [t.i for t in 原 if t.i not in 拿掉]
+    新文 = 剖(''.join(((換字[t.i][0] if t.i in 換字 else t.text) + (' ' if t.i + 1 in 拿掉 and t.i not in 拿掉 and (max(拿掉) + 1 < len(原)) and (not 原[_下一個(t.i, 拿掉)].is_punct) else '' if t.i + 1 in 拿掉 else t.whitespace_) for t in 原 if t.i not in 拿掉)))
+    if len(新文) != len(對):
+        return None
+    回 = {舊: j for j, 舊 in enumerate(對)}
+
+    def 誰(掛):
+        if isinstance(掛, int):
+            return 掛
+        種, i = 掛
+        n = 新文[回[i]]
+        要 = ('VERB', 'AUX') if 種 == '動' else ('NOUN', 'PROPN')
+        找 = [n, *n.ancestors] if 種 == '名' else list(n.ancestors)
+        return next((對[x.i] for x in 找 if x.pos_ in 要), None)
+    格 = []
+    for t in 原:
+        if t.i in 拿掉:
+            掛, 依, 性, 標 = 拿掉[t.i]
+            格.append((誰(掛), 依, 性, 標, t.text if 性 == 'PROPN' else t.lemma_))
+        else:
+            n = 新文[回[t.i]]
+            性, 標 = 換字[t.i][1:] if t.i in 換字 else (n.pos_, n.tag_)
+            格.append((對[n.head.i], n.dep_, 性, 標, n.lemma_ if n.text == t.text else t.text if 性 == 'PROPN' else t.lemma_))
+    頭 = [x[0] for x in 格]
+    if None in 頭 or any((_繞圈(頭, i) for i in range(len(頭)))):
+        return None
+    return Doc(原.vocab, words=[t.text for t in 原], spaces=[bool(t.whitespace_) for t in 原], heads=頭, deps=[x[1] for x in 格], pos=[x[2] for x in 格], tags=[x[3] for x in 格], lemmas=[x[4] for x in 格])
+
+def _下一個(i: int, 拿掉: dict) -> int:
+    return next((j for j in range(i + 1, max(拿掉) + 2) if j not in 拿掉))

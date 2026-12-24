@@ -131,15 +131,6 @@ class _容量:
         佔, 因 = self.佔(有[0][0], len({p for (p, o), _ in self.有幾個(位) if not self.情形(o)}) == 1, 位)
         return (f'{有[0][1]} - ({佔})', '') if 佔 else _說(因)
 
-    def 空的開始(self, 處, 物) -> str:
-        搬 = [f for f in self.看.搬的們() if 處 in f[3:5] and self.同類(物, f[5])]
-        if not 搬 or any((f[4] != 處 or self.看.源們[f[1]][2] != '行成事實' or '又' in self.況(f) for f in 搬)):
-            return ''
-        if any((p == 處 and self.同類(物, o) for f in self.事們 if f[0] != '移轉' for p, o in 拿(f[0]).帳格(f[3:]))):
-            return ''
-        self.看.記下(f'{self.看.叫(處)} 本來是空的', '題目沒說，預設 0')
-        return ' + '.join((self.看.那筆的數(f) for f in 搬))
-
     def 還能裝(self, 要):
         處, 物 = (要[3], 要[4])
         限 = self.上限(處, 物, _單位(self.看, 要))
@@ -157,7 +148,7 @@ class _容量:
             if not 佔:
                 return _說(因)
         elif 裡:
-            佔 = self.空的開始(限[3], 物) or ' + '.join(裡)
+            佔 = ' + '.join(裡)
         else:
             return _說('沒說現在裝了幾個')
         return (f'{總} - ({佔})', '')

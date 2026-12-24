@@ -620,6 +620,57 @@
   "lady",
   "person"
  ],
+ "先後的日子": [
+  [
+   "monday",
+   "tuesday",
+   "wednesday",
+   "thursday",
+   "friday",
+   "saturday",
+   "sunday"
+  ],
+  [
+   "morning",
+   "afternoon",
+   "evening",
+   "night"
+  ],
+  [
+   "yesterday",
+   "today",
+   "tomorrow"
+  ],
+  [
+   "早上",
+   "上午",
+   "中午",
+   "下午",
+   "傍晚",
+   "晚上"
+  ],
+  [
+   "前天",
+   "昨天",
+   "今天",
+   "明天",
+   "後天"
+  ],
+  [
+   "星期一",
+   "星期二",
+   "星期三",
+   "星期四",
+   "星期五",
+   "星期六",
+   "星期日"
+  ],
+  [
+   "去年",
+   "今年",
+   "明年"
+  ]
+ ],
  "哪天的字": [
   "monday",
   "tuesday",

@@ -16,12 +16,30 @@ def 登記() -> dict:
 
 def 開(名: str) -> bool:
     部, 寫 = (登記()['接描述入口'], {x for x in re.split('[,、\\s]+', os.environ.get('吃基本行', '')) if x})
-    if (外 := (寫 - {*部, '提到', '全部', '沒有'})):
+    if (外 := (寫 - {*部, '提到', '中文', '全部', '沒有'})):
         raise ValueError(f"部件登記.json 沒有這個部件：{'、'.join(sorted(外))}")
-    return bool(寫 & {名, '全部'}) if 寫 else (部 | {'提到': 登記()['提到']})[名]['預設']
+    return bool(寫 & {名, '全部'}) if 寫 else (部 | {k: 登記()[k] for k in ('提到', '中文')})[名]['預設']
+
+@functools.lru_cache(maxsize=1)
+def _有中文讀者() -> bool:
+    import importlib.util
+    return importlib.util.find_spec('基本') is not None and importlib.util.find_spec('基本.中文') is not None
+
+def 是中文(句: str) -> bool:
+    return bool(re.search('[一-鿿]', 句)) and _有中文讀者()
+
+def 只說一個(d: dict) -> bool:
+    from 基本.查 import 數是
+    return 數是(d, '一個')
+
+def 照基本行(句: str) -> bool:
+    return 是中文(句) or 開('提到')
 
 @functools.lru_cache(maxsize=64)
 def 基本行(句: str) -> tuple:
+    if 是中文(句):
+        from 基本.中文 import 讀 as 中文
+        return tuple(中文.基本(句))
     import 基本
     return tuple(基本.讀(句))
 
@@ -31,6 +49,45 @@ def _給基本行(部件):
     def 讀(句: str) -> list:
         return [語.行('不懂', *(語.取欄([x], '不懂')[0] | {'原句': 句}).values()) if 語.種類(x) == '不懂' else x for x in 部件(list(基本行(str(句))))]
     return 讀
+
+def 中文題(題: str) -> bool:
+    return 是中文(題) and 開('中文')
+
+def _主角(段: str) -> tuple:
+    行 = [x.split('｜') for x in 基本行(段)]
+    if any((x[0] in ('沒讀', '疑', '群') for x in 行)) or not (動 := {x[1] for x in 行 if x[0] == '動'}):
+        return (False, None)
+    主 = {x[1]: x[3] for x in 行 if x[0] == '角' and x[2] == '主'}
+    if '空' in 主.values():
+        return (False, '' if set(主.values()) == {'空'} else None)
+    人 = [x for x in 行 if x[0] in ('詞', '代') and x[2].startswith('人')]
+    return (動 <= set(主), 人[0][4] if len(人) == 1 and 人[0][0] == '詞' and (set(主.values()) == {人[0][1]}) else None)
+
+def _幾個人(題: str) -> int:
+    return len({x[4] for 段 in re.findall('[^。！？!?，,\\n]+', 題) for x in (y.split('｜') for y in 基本行(段 + '。')) if x[0] == '詞' and x[2] == '人'})
+
+def _照逗號切(句: str, 題: str) -> list:
+    段們 = 句[:-1].split('，')
+    出, 誰 = ([], None)
+    for i, 段 in enumerate(段們):
+        尾 = 句[-1] if i == len(段們) - 1 else '。'
+        站, 主 = _主角(段 + 尾)
+        if not 站 and 主 == '' and 誰 and (尾 != '？' or _幾個人(題) == 1):
+            段, (站, 主) = (誰 + 段, _主角(誰 + 段 + 尾))
+        if not 站:
+            return [句]
+        誰 = 主
+        出.append(段 + 尾)
+    return 出
+
+def 中文切題(題: str) -> tuple:
+    句們 = [s.strip() for s in re.findall('[^。！？!?\\n]+[。！？!?]?', 題.replace(',', '，').replace('?', '？')) if s.strip()]
+    全 = [y for s in 句們 for y in (_照逗號切(s, 題) if '，' in s and s[-1] in '。？' else [s])]
+    return (全[:-1], 全[-1], 0)
+
+def 中文部件們() -> list:
+    檔, 名 = 登記()['中文']['讀'].split(':')
+    return [getattr(importlib.import_module(檔), 名)]
 
 def 部件們() -> list:
     return [_給基本行(getattr(importlib.import_module(檔), 名)) for k, v in 登記()['接描述入口'].items() if 開(k) for 檔, 名 in [v['讀'].split(':')]]
@@ -45,9 +102,10 @@ def 東西們(句: str, 基: list, 名們, 數位: set) -> list:
     詞 = {d['號']: d for d in 語.取欄(基, '詞')}
     角們, 動 = (語.取欄(基, '角'), {d['號']: d['原形'] for d in 語.取欄(基, '動')})
     有數 = {d['跟'] for d in 語.取欄(基, '數') if d['位'] and int(d['位']) in 數位}
+    說一個 = {d['跟'] for d in 語.取欄(基, '數') if d['位'] and 只說一個(d)}
     裡 = {r['號']: r['誰'] for r in 角們 if r['角色'] == '內' and r['號'] in 詞 and (r['誰'] in 詞)}
     一群 = {a for a in 裡 if 詞[a]['原形'] in 字表['一群的字']}
-    併掉 = {裡[a] for a in 裡 if a not in 一群 and a in 有數 and (裡[a] not in 有數)}
+    併掉 = {裡[a] for a in 裡 if a not in 一群 and a in 有數 | 說一個 and (裡[a] not in 有數)}
     就是 = _就是誰(角們, 動, 詞)
 
     def 在(p, 名):

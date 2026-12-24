@@ -227,6 +227,15 @@
   "insect",
   "vehicle"
  ],
+ "什麼都可能是": [
+  "item",
+  "thing",
+  "object",
+  "gift",
+  "present",
+  "prize",
+  "toy"
+ ],
  "通稱": [
   "animal",
   "vehicle",

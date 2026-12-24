@@ -60,8 +60,33 @@ def 沒寫零(句) -> list:
     return [(m.end() - 1, m.end() - 1, [('0', None)]) for m in re.finditer('(?<![\\d.])\\.(?=\\d)', 句) for m in [re.compile('\\.').match(句, m.start())]]
 
 def 句尾單位(句) -> list:
-    m = re.search('(?<=\\d )[A-Za-z]{1,3}(?=\\.$)', 句)
+    m = re.search('(?<=\\d )[A-Za-z]{1,3}(?=\\.$)|(?<=[a-z] )[A-Z](?=\\.$)', 句)
     return [(m.end(), m.end(), [(' ', None)])] if m else []
+
+def 錢號在後(句) -> list:
+    return [(m.start(), m.end(), [('$', m.end() - 1), (m[1], m.start())]) for m in re.finditer('(?<![\\w$.,])(\\d[\\d,]*(?:\\.\\d+)?)\\$(?!\\d)', 句)]
+
+def 除了的說法(句) -> list:
+    from 基本.共用 import 表
+    return [(m.start(1), m.end(1), [('except', m.start(1))]) for m in re.finditer(f"(?<=[a-z\\d] )({_或(表()['除外的說法'])})(?= [\\w$])", 句)]
+
+def 用錢付(句) -> list:
+    return [(m.start(1), m.end(1), [('with', m.start(1))]) for m in re.finditer('\\b(?:pays?|paid|paying) (using)(?= )', 句)]
+
+def 鈔票(句) -> list:
+    import 問句讀法
+    鈔 = _或((w for w in 問句讀法.載()['持鈔']['鈔詞'] if not w.endswith('s')))
+    出 = []
+    for m in re.finditer(f'(?i)\\b(?:(?:an?|one|his|her) )(?:(?P<元>\\$) ?(?P<數>\\d[\\d,.]*)|(?P<數二>\\d[\\d,.]*|[a-z]+)[ -]dollar) (?:{鈔})\\b(?! for\\b)', 句):
+        if m['元']:
+            出.append((m.start(), m.end(), [('$', m.start('元')), (m['數'], m.start('數'))]))
+        elif _是數(m['數二']):
+            出.append((m.start(), m.end(), [(m['數二'], m.start('數二')), (' ', None), ('dollars', m.end('數二') + 1)]))
+    return 出
+
+def _是數(字: str) -> bool:
+    import 數
+    return 數.取值(字) is not None
 
 def 旁的話(句) -> list:
     import 字義

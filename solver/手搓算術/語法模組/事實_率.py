@@ -2,11 +2,12 @@
 from __future__ import annotations
 import re
 import 詞形
+from 基本.查 import 動作是
 from 事實_取分 import _底時 as 取分底時
 from 事實種類 import 一種, 分不清, 沒做過, 登記
-_買, _賣 = ({'buy', 'purchase', 'order'}, {'sell'})
-_付錢 = {'spend', 'pay', 'cost', '付'}
-_收錢 = {'make', 'earn', 'get', 'receive', 'collect', '收'}
+_買, _賣 = (動作是('買'), 動作是('賣'))
+_付錢 = 動作是('付錢')
+_收錢 = 動作是('收錢')
 _時綱 = '時間'
 _費 = {'fee', 'tax', 'tip', 'shipping', 'postage', 'toll', 'fine', 'deposit', 'surcharge', 'delivery'}
 _裡面 = {'物品', '未定', '人', '動物', '容器'}
@@ -60,11 +61,15 @@ class 率(一種):
         表 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if not {'x', '-x'} & {str(x) for x in g}]
         表 = [是誰的.從哪拿(g, 表, 看.動詞(g), 看.提過) if g[0] == '移轉' else g for g in 表]
         有們 = [g for g in 表 if g[0] in ('量', '移轉') and _數得(名(說(g)[0]), 名(底))]
+        if (哪種 := self.說的是哪種(f, 看, {p for g in 有們 for p in g[3:4 if g[0] == '量' else 5]})):
+            有們 = [g for g in 有們 if ' of ' not in 名(說(g)[0]) or any((_數得(名(說(g)[0]).split(' of ')[-1], w) for w in 哪種))]
         if (正 := [g for g in 有們 if 說(g)[0] == 底]):
             種們 = {名(說(g)[0]).removeprefix(名(底) + ' of ') for g in 有們 if 名(說(g)[0]).startswith(名(底) + ' of ')}
             if 種們 - {名(物)}:
                 raise 分不清(f'{名(底)} 有好幾種，不知道是不是都算')
             有們 = 有們 if 種們 else 正
+        if len(有們) == 1 and str(說(有們[0])[1]) == '1' and (名(說(有們[0])[0]) != 名(底)) and any((格 == '底' and w.lower() != (詞形.幹(w.lower()) or w.lower()) for 格, _, w in 入._文們(看.源們[f[1]]))):
+            raise 分不清(f'{名(底)} 有好幾個，題目只說了 1 個 {名(說(有們[0])[0])}')
         本, 配對 = ([], False)
         if any((int(d['號']) == _句號(號) and f'{拆價.價}=' in d['補的'] for d in 語.取欄(看.帳.行們, '拆'))):
             價句們 = {int(d['號']) for d in 語.取欄(看.帳.行們, '拆') if f'{拆價.價}=' in d['補的']}
@@ -163,6 +168,16 @@ class 率(一種):
                 出.append(['移轉', 號 + '次', t, *(('外', 人) if 向 == '得' else (人, '外')), 物, 總])
                 看.抄來源(f, 出[-1], next((r['原形'] for _, w in 依 if (r := 詞形.查動詞(w.lower()))), '每'))
         return 出
+
+    def 說的是哪種(self, f, 看, 做事的) -> list:
+        from 基本 import 查
+        if 看.提過.get(f[4]) is None or 看.提過[f[4]].類 != '單位' or 看.角色(f) != '每一個':
+            return []
+        依位 = {p for 格, p, _ in 看.文們(f) if 格 == '依'}
+        們 = next((們 for n, 們 in 看.帳.提到們 if n == _句號(f[1])), [])
+        if (頭 := next((w for 格, p, w in 看.文們(f) if 格 == '依' and p == 0 and (w.lower() not in 查.用處的字('每一個'))), '')) and (not any((x.位 == 0 for x in 們))):
+            return [頭.lower()]
+        return [x.字.lower() for x in 們 if x.位 in 依位 and x.號 not in {f[4], f[5], *做事的} and (x.類 not in ('錢', '單位', _時綱))]
 
     def 每一次都是這個價(self, f, 有們, 表, 名, 看) -> list:
         if 看.提過[f[5]].類 != '錢' or 看.角色(f) != '每一個':

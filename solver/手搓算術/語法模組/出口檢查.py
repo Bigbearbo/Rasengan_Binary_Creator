@@ -655,13 +655,28 @@ def 問句沒用到(q: str, 表: str, 算過=()) -> str:
     句們 = [s for s in 題文正規.切句(q.strip()) if s.strip()]
     if len(句們) < 2:
         return ''
-    if (漏 := (_所問物只說有一些(q, 句們) or _倍數說得不準(句們) or _占比的母群沒給數(句們) or _問的是另一個(句們) or _有人進出沒算到(q, 句們, 算過) or _買了沒說多少錢(句們))):
+    if (漏 := (_所問物只說有一些(q, 句們) or _倍數說得不準(句們) or _占比的母群沒給數(句們) or _問的是另一個(句們) or _問的地方沒講過(句們) or _有人進出沒算到(q, 句們, 算過) or _買了沒說多少錢(句們))):
         return 漏
     if not 表:
         return ''
     if (漏 := (_問句的數沒進表(句們, 表) or _問的期間沒換算(q, 句們[-1], 表) or _問平均卻答合計(句們[-1], 表))):
         return 漏
     return '' if '問 圖形所求' in 表 else _問的東西沒給數(句們)
+
+def _問的地方沒講過(句們) -> str:
+    from 詞網帳 import wn
+    from 大類小類 import _是一種
+    import 份與整體
+    m = re.search('(?i)\\b(?:in|inside|on) (?:the|his|her|their|my|its) (?:[a-z]+ )?(?!(?:now|left|altogether)\\b)([a-z]+)(?: now| left| altogether| in total)?\\s*\\?\\s*$', 句們[-1])
+    if not m or re.search('(?i)\\b(?:left|remain|remains|remaining)\\b|\\d', 句們[-1]):
+        return ''
+    處, 義 = (m[1].lower(), wn.synsets(m[1].lower(), 'n'))
+    if not 義 or not {x.name() for p in 義[0].hypernym_paths() for x in p} & {'container.n.01', 'furniture.n.01', 'room.n.01'}:
+        return ''
+    字們 = {w.lower() for s in 句們[:-1] for w in re.findall('[A-Za-z]+', s)}
+    if any((份與整體.根(w) == 份與整體.根(處) or _是一種(w, 處) or _是一種(處, w) for w in 字們)):
+        return ''
+    return f"{m[0].rstrip('? ')}"
 
 def _問的是另一個(句們) -> str:
     import 份與整體

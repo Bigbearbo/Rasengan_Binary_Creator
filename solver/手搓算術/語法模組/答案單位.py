@@ -94,6 +94,10 @@ def _問句(題):
 _動 = set('play plays live lives work works attend attends ride rides read reads watch watches like likes love loves want wants\n remain remains stay stays fit fits sit sits stand stands run runs walk walks swim swims fly flies drive drives win wins lose loses\n cost costs weigh weighs hold holds contain contains wear wears own owns study studies voted vote say says think thinks know knows\n see sees find finds keep keeps put puts bring brings carry carries fall falls grow grows live die dies pass passes fail fails\n does did'.split())
 _非ed = {'red', 'bed', 'shed', 'sled', 'seed', 'feed', 'reed', 'speed', 'bread', 'thread', 'head', 'lead', 'sped', 'weed', 'hundred'}
 
+def _會當動詞(字) -> bool:
+    from 詞網帳 import wn
+    return bool(wn.synsets(字, 'v'))
+
 def _名詞片語(字們):
     out = []
     while 字們 and 字們[0].lower() in ('total', 'more', 'fewer', 'less', 'additional', 'extra', 'different', 'other'):
@@ -108,6 +112,8 @@ def _名詞片語(字們):
         if lw in _停 or not re.fullmatch("[a-z][a-z\\-']*|\\$", lw):
             break
         if out and _單(out[-1]) != out[-1] and (lw in _字表()['片語停詞'] or lw.endswith('ly')):
+            break
+        if out and _單(out[-1]) != out[-1] and (i + 1 < len(字們)) and (字們[i + 1].lower() in ('the', 'a', 'an', 'his', 'her', 'their', 'its', 'my')) and _會當動詞(lw):
             break
         if out and (lw in _動 or (lw.endswith('ed') and lw not in _非ed) or lw.endswith('ing')):
             break
@@ -347,6 +353,6 @@ def 彙總(紀錄們):
     清單 = [x for x in 紀錄們 if x.get('單位判') == '錯']
     return (行, 清單)
 if __name__ == '__main__':
-    for 題, 期 in (('A crate holds 24 oranges. Noah adds 15 more oranges to the crate. How many oranges are in the crate now?', 'oranges'), ('Tom buys 3 crafts for 36 dollars. How much does each craft cost?', 'dollars per craft'), ('Tom buys 3 crafts for 12 dollars each. How much does he spend?', 'dollars'), ('How many more pieces of candy does Ann have than Bob?', 'pieces of candy'), ('How many times as many apples does Ann have?', None), ('Sam ran 3 miles in 30 minutes. How long, in minutes, will it take to run 5 miles?', 'minutes'), ('How much money does she have left?', 'dollars'), ('How many hours does he work per week?', 'hours per week')):
+    for 題, 期 in (('A crate holds 24 oranges. Noah adds 15 more oranges to the crate. How many oranges are in the crate now?', 'oranges'), ('Tom buys 3 crafts for 36 dollars. How much does each craft cost?', 'dollars per craft'), ('Tom buys 3 crafts for 12 dollars each. How much does he spend?', 'dollars'), ('How many more pieces of candy does Ann have than Bob?', 'pieces of candy'), ('How many times as many apples does Ann have?', None), ('How many students join the music club?', 'students'), ('How many birds leave the tree?', 'birds'), ('How many cards fill a box?', 'cards'), ('How many music club students are there?', 'music club students'), ('How many glasses of the red juice are left?', 'glasses'), ('Sam ran 3 miles in 30 minutes. How long, in minutes, will it take to run 5 miles?', 'minutes'), ('How much money does she have left?', 'dollars'), ('How many hours does he work per week?', 'hours per week')):
         print(問句單位(題), '期', 期)
     print(同('dollars', '$'), 同('dollars', 'dollars per craft'), 同('oranges', 'orange'), 同('hrs', 'hours'), 同('red marbles', 'marbles'), 同('red marbles', 'blue marbles'), 合成(12, 'dollars per craft'), 合成(1, 'oranges'))

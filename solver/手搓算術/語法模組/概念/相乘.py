@@ -115,7 +115,7 @@ def _收(句們: list) -> tuple:
     return (*_分段(list(同.values()), 量們), 沒)
 
 def _分段(率們: list, 量們: list) -> tuple:
-    for 趟 in {r.趟 for r in 率們 if r.趟}:
+    for 趟 in dict.fromkeys((r.趟 for r in 率們 if r.趟)):
         快 = [x for x in 率們 if x.趟 == 趟]
         久 = [x for x in 量們 if x.趟 == 趟 and any((_換(x.值, x.物, r.底) is not None for r in 快))]
         if min(len(快), len(久)) > 1:

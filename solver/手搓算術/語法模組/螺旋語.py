@@ -104,3 +104,67 @@ def 組信(行們: list[str]) -> str:
     現 = 版本表()['現行格式']
     頭 = ([f'格式v{現}'] if 現 != 1 else []) + [f'{k}v{v}' for k, v in 高.items()]
     return '\n'.join([格式()['行頭']['版'] + ' '.join(頭), *行們])
+
+class 不完整(ValueError):
+    pass
+
+def _包(層: int, 名: str, 行們: list[str], 幾件: int) -> list[str]:
+    return [行('開', 層, 名, 幾件), *行們, 行('句號', 層, 名)]
+
+def 組層(句們: list[tuple]) -> str:
+    表 = 版本表()['分層']
+    出 = []
+    for 名, 原文, 行們 in 句們:
+        段 = {'原文': 原文.split('\n')} if 原文 else {}
+        for x in 行們:
+            段.setdefault(表['歸'].get(種類(x), '讀到'), []).append(x)
+        有 = [t for t in 表['標籤'] if t in 段]
+        出 += _包(2, 名, [y for t in 有 for y in _包(1, t, 段[t], len(段[t]))], len(有))
+    return '\n'.join([行('層', len(表['層名']), '、'.join(表['層名'])), *_包(3, '題', 出, len(句們))])
+
+def 拆層(信: str) -> dict:
+    行們, 表, i = (信.split('\n'), 版本表()['分層'], 1)
+    if 行們[0] != 行('層', len(表['層名']), '、'.join(表['層名'])):
+        raise 不完整('開頭沒說有幾層')
+
+    def 開(層):
+        nonlocal i
+        d = 拆(行們[i])[1] if i < len(行們) and 種類(行們[i]) == '開' else {}
+        if d.get('層') != str(層) or not d['幾件'].isdigit():
+            raise 不完整(f'第 {i + 1} 行該開第 {層} 層')
+        i += 1
+        return (d['名'], int(d['幾件']))
+
+    def 收(層, 名):
+        nonlocal i
+        if i >= len(行們) or 行們[i] != 行('句號', 層, 名):
+            raise 不完整(f'第 {i + 1} 行該收第 {層} 層的 {名}')
+        i += 1
+    出 = {}
+    題, 幾句 = 開(3)
+    for _ in range(幾句):
+        句, 幾段 = 開(2)
+        if 句 in 出:
+            raise 不完整(f'{句} 寫了兩次')
+        出[句] = {}
+        for _ in range(幾段):
+            標, 幾行 = 開(1)
+            if 標 not in 表['標籤'] or 標 in 出[句]:
+                raise 不完整(f'「{標}」沒有這種段，或寫了兩次')
+            出[句][標] = 行們[i:i + 幾行]
+            i += 幾行
+            收(1, 標)
+        收(2, 句)
+    收(3, 題)
+    if i != len(行們):
+        raise 不完整('題的句號後面還有東西')
+    return 出
+
+def 沒回的(拆好: dict) -> list[tuple]:
+    問 = [(句, d['代號']) for 句, 段 in 拆好.items() for d in 取欄(段.get('詢問', []), '空')]
+    答 = set()
+    for 句, 段 in 拆好.items():
+        for 代 in [d['代號'] for 種 in ('填', '選') for d in 取欄(段.get('答覆', []), 種)]:
+            誰們 = [q for q in 問 if q[1] == 代]
+            答 |= {(句, 代)} & {*誰們} or ({*誰們} if len(誰們) == 1 else set())
+    return [q for q in 問 if q not in 答]

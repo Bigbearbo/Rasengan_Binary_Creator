@@ -61,6 +61,36 @@ def _是(字: str, 用: str) -> bool:
 def _用處名() -> frozenset:
     return frozenset((u for us in _用處表().values() for u in us))
 
+def 鈔票() -> frozenset:
+    import 問句讀法
+    return frozenset(問句讀法.載()['持鈔']['鈔詞'])
+
+@lru_cache(4096)
+def 動作類(動: str) -> str:
+    if not 動.isascii():
+        檔 = Path(__file__).with_name('中文') / '對照表.json'
+        表 = json.loads(檔.read_text(encoding='utf-8'))['動作'] if 檔.exists() else {}
+        return next((k for k, v in 表.items() if 動 in v.split()), '不明')
+    import 文法部件
+    return 文法部件.動型(動)[0]
+
+@lru_cache(1)
+def _用錢的() -> dict:
+    return json.loads(Path(__file__).with_name('登記.json').read_text(encoding='utf-8'))['用錢的動作']
+
+class 動作是:
+    _類 = {'買': '用錢換進來', '賣': '用錢換出去'}
+
+    def __init__(self, *用們, 還有=()):
+        self.用們, self.還有 = (用們, frozenset(還有))
+
+    def __contains__(self, 動) -> bool:
+        return 動 in self.還有 or any((動 in _用錢的()[u] or (u in self._類 and bool(動) and (動作類(動) == self._類[u])) for u in self.用們))
+
+    def __or__(self, 別):
+        return 動作是(*self.用們, *別.用們, 還有=self.還有 | 別.還有) if isinstance(別, 動作是) else 動作是(*self.用們, 還有=self.還有 | set(別))
+    __ror__ = __or__
+
 def 數是(d: dict, 用: str) -> bool:
     return _是(d['原字'], 用) or _是(d['值'], 用)
 

@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
+import re
 import 螺旋語 as 語
 import 詞形
-from 基本.查 import 查行, 看不懂 as 不會
+from 基本.查 import 用處的字, 查行, 看不懂 as 不會
 from 移轉字 import 動詞表, 字
 from 讀者寫行 import 一句, 數字
 看得懂的角 = ('主', '受', '到', '從', '處', '時')
@@ -10,10 +11,15 @@ from 讀者寫行 import 一句, 數字
 沒說死 = {'both', 'all', 'each', 'every', 'some', 'most', 'any', 'several', 'few', 'none', 'no'}
 不是地方的 = {'時間', '錢', '度量', '不明'}
 一起還是各自 = {'both', 'either', 'neither'}
+失的類 = {'交出去', '用掉', '用錢換出去'}
 數得出幾個 = ('幾個', '其中', '省略', '除了', '倍', '幾成')
 可以少 = ('沒有跟到東西', '可是沒有東西', '沒進任何一件事')
 只是想的說的 = {'verb.cognition', 'verb.communication', 'verb.emotion'}
 在比 = {'than', 'each', 'every', 'per', 'average'}
+
+def 是收錢的(字: str) -> bool:
+    from 思考迴圈_價目 import _收錢人
+    return bool(re.fullmatch(_收錢人, 字, re.I))
 
 def 基本義(原形: str) -> str:
     from 詞網帳 import wn
@@ -33,8 +39,10 @@ class 筆記:
 
 def 讀(行們: list) -> list:
     料 = 句料(行們)
-    件們 = [(v, *得失) for v in 料.動們 if (得失 := 料.得失(v))]
+    付找們 = {v['號']: x for v in 料.動們 if (x := 料.付找(v))}
+    件們 = [(v, *得失) for v in 料.動們 if v['號'] not in 付找們 and (得失 := 料.得失(v))]
     記 = 筆記()
+    記.行們 += 付找們.values()
     try:
         if 件們:
             料.先看能不能讀(件們)
@@ -121,6 +129,22 @@ class 句料(查行):
     def 放著(self, 號) -> bool:
         return self.類.get(號) == '放' and any((r['角色'] == '處' and r['依據'] == '語序' for r in self.角.get(號, [])))
 
+    def 付找(self, v) -> str:
+        號, 錢的 = (v['號'], lambda x: self.型別(x) == '錢' and len(self.數.get(x, [])) == 1 and (self.數[x][0]['怎麼跟'] == '幾個'))
+        主, 受, 帶, 到 = (self.誰(號, 色) for 色 in ('主', '受', '帶', '到'))
+        找回 = lambda x: self.卡.get(x, {}).get('原形') in 用處的字('找回的錢')
+        if v['情形'] not in ('發生', '沒說') or len(主) != 1 or 主[0] == '空':
+            return ''
+        if (錢 := ([x for x in 帶 if 錢的(x)] if v['原形'] == 'pay' else [x for x in 受 if 錢的(x)] if len(到) == 1 and 是收錢的(self.字(到[0])) and (self.類.get(號) in 失的類) else [])):
+            格 = ('付', self.數[錢[0]][0])
+        elif self.類.get(號) in ('拿到', '有') and (錢 := [x for x in 受 if len(self.數.get(x, [])) == 1 and (找回(x) or (錢的(x) and any((找回(y) for y in self.誰(號, '處')))))]):
+            格 = ('找', self.數[錢[0]][0])
+        else:
+            return ''
+        if len(錢) != 1 or not (格[1]['值'] == 'x' or re.fullmatch('\\d+(\\.\\d+)?(/\\d+)?', 格[1]['值'])):
+            return ''
+        return 語.行('找錢', 主[0], 錢[0], *((格[1]['值'], '') if 格[0] == '付' else ('', 格[1]['值'])), 號, f"{格[1]['原字']}@{格[1]['位']}", '移轉')
+
     def 自己走(self, v):
         import 文法部件
         主, 受 = (self.誰(v['號'], '主'), self.誰(v['號'], '受'))
@@ -183,6 +207,8 @@ class 句料(查行):
         帶們 = [x for x in self.誰(v['號'], '帶') if any((n['怎麼跟'] == '幾個' for n in self.數.get(x, [])))]
         if len(帶們) > 1:
             raise 不會('、'.join((self.字(x) for x in 帶們)))
+        if v['原形'] in ('take', 'bring') and any((self.型別(x) == '錢' for x in self.誰(v['號'], '受'))) and self.誰(v['號'], '到') and all((self.型別(x) == '地方' for x in self.誰(v['號'], '到'))):
+            raise 不歸我
         if v['原形'] in 字['放進去'] and (not self.誰(v['號'], '到')) and any((self.型別(d['號']) == '地方' for d in self.全部('沒讀'))):
             raise 不會(v['原字'])
 

@@ -16,6 +16,15 @@ def 算在裡面(小號: str, 大號: str, 提過: dict) -> bool:
     小, 大 = (詞頭(提過[小號].字), 詞頭(提過[大號].字))
     return 小 != 大 and (_是一種(小, 大) or (提過[小號].類 == '人' and 提過[小號].字[:1].isupper() and (大 in ('people', 'person', 'passenger'))))
 
+def 說不準在不在裡面(小號: str, 大號: str, 提過: dict) -> bool:
+    import 份與整體
+    from 大類小類 import _是一種
+    if not {小號, 大號} <= {*提過} or 提過[小號].類 in ('錢', '人', '時間', '單位'):
+        return False
+    可 = {*份與整體._詞['什麼都可能是']}
+    小, 大 = (份與整體.根(詞頭(提過[x].字)) for x in (小號, 大號))
+    return 大 in 可 and 小 not in 可 and (not _是一種(小, 大)) and (not (大 == 'toy' and _是一種(小, 'food')))
+
 def 詞頭(名: str) -> str:
     return 名.lower().partition(' of ')[0].split()[-1]
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from functools import lru_cache
 import 螺旋語 as 語
-from 基本.共用 import 開頭那群, 表, 展, 號, 實, 是人, 是份, 是詞
+from 基本.共用 import 主型, 開頭那群, 表, 展, 號, 實, 是人, 是份, 是詞
 
 def _原形(t) -> str:
     import 詞形
@@ -50,7 +50,8 @@ def 修飾(句, 文, 行們):
     別的 += [語.行('修', 號(t), c.text.lower(), c.idx, '修飾') for t in 文 if 號(t) in 有 for 中 in t.children if 中.dep_ == 'compound' and 中.i < t.i and (號(中) not in 有) for c in 中.subtree if c != 中 and c.dep_ in ('amod', 'compound') and (c.pos_ in ('ADJ', 'NOUN')) and (not 是份(c))]
     出 = 別的 + [語.行('修', 號(t), c.text.lower(), c.idx, '修飾') for t in 文 if 號(t) in 有 for c in t.children if (c.dep_ in ('amod', 'compound') or (c.dep_ == 'det' and c.text.lower() in ('this', 'that', 'these', 'those'))) and c.i < t.i and (c.text.lower() not in ('many', 'much', 'own', 'more', 'fewer', 'less', *表()['沒說死的數'])) and (not 是份(c)) and (not (c.i and c.text.lower() == 'dozen'))] + [語.行('修', 號(實(t)), c.text.lower(), c.idx, '修飾') for t in 文 if 號(t) in 有 for c in t.children if c.text.lower() in ('double', 'triple') and 文[c.i + 1].pos_ == 'NOUN' and (c.dep_ in ('amod', 'compound', 'nmod')) and (c.i + 1 < t.i)] + [語.行('修', 號(t), c.text.lower(), c.idx, '修飾') for t in 文 if 號(t) in 有 for c in t.subtree if c.text.lower() in ('more', 'fewer', 'less') and c.i < t.i and (c.head == t or c.head.head == t)]
     出 += [語.行('修', 號(t), c.text.lower(), c.idx, '修飾') for t in 文 if (t.pos_ == 'NUM' or (t.text.lower() == 'one' and 號(t) not in 有)) and t.dep_ in ('dobj', 'nsubj', 'pobj', 'nsubjpass', 'attr') for c in t.children if c.dep_ == 'amod' and c.i < t.i and (c.text.lower() in ('last', 'first', 'next', 'other', 'remaining') or t.text.lower() == 'one')]
-    出 += [語.行('修', 號(實(t)), 'total', c.idx, '修飾') for t in 文 if t.text.lower() in ('amount', 'number') and 號(實(t)) in 有 and (實(t) != t) for c in t.children if c.text.lower() == 'total']
+    出 += [語.行('修', 號(實(t)), c.text.lower(), c.idx, '修飾') for t in 文 if t.text.lower() in ('amount', 'number') and 號(實(t)) in 有 and (實(t) != t) for c in t.children if c.text.lower() in ('total', 'same', 'combined', 'equal')]
+    出 += [語.行('修', 號(t), k.text.lower(), k.idx, '修飾') for t in 文 if 號(t) in 有 for c in t.children if c.dep_ == 'amod' and c.tag_ in ('VBN', 'VBG', 'JJ') and (c.i < t.i) for k in c.children if k.i < c.i and k.text.isalpha() and (k.dep_ == 'advmod' and k.text.lower().endswith('ly') or (k.dep_ == 'npadvmod' and k.pos_ == 'NOUN' and (文[k.i + 1].text == '-'))) and (not 是份(k)) and (主型(k) not in ('時間', '度量', '錢'))]
     蓋 = {int(d['位']) for d in 語.取欄(出, '修')}
     for c in 文:
         數字 = next((k for k in c.children if k.dep_ == 'nummod' and k.i < c.i), None) if c.text.lower() in ('more', 'fewer', 'less') else c.head if c.text.lower() in 表()['數的修飾'] else None

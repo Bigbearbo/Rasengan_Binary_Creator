@@ -4,12 +4,38 @@ import importlib
 import inspect
 import json
 import re
-from collections import Counter
+from collections import Counter, deque
+from contextlib import contextmanager
 from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
-_不算認領 = ('疑', '不懂', '沒用', '沒乘', '清', '比誰')
+_不算認領 = ('疑', '不懂', '空', '沒用', '沒乘', '清', '比誰')
+一題最多, 留最後 = (200, 10)
+
+class 超時(Exception):
+    pass
+
+class 行帳:
+
+    def __init__(self):
+        self.幾行, self.最後, self.停 = (0, deque(maxlen=留最後), False)
+
+    def 記(self, 誰: str, k: int, r: str) -> None:
+        if self.停 or self.幾行 >= 一題最多:
+            self.停 = True
+            raise 超時(f'傳了 {一題最多} 行還沒完，最後是 {誰}')
+        self.幾行 += 1
+        self.最後.append((誰, k, r))
+_現在這題: list = []
+
+@contextmanager
+def 這一題():
+    _現在這題.append(行帳())
+    try:
+        yield _現在這題[-1]
+    finally:
+        _現在這題.pop()
 
 @lru_cache(None)
 def 登記() -> dict:
@@ -57,6 +83,7 @@ class 桌:
     def __init__(self, 基本們):
         self.基本 = 基本們
         self.行, self.退的, self.舊接法 = ([], [], [])
+        self.推理, self.推的 = ([], [])
 
     def 會叫(self) -> dict:
         有們 = [記號們(x) for x in self.基本]
@@ -174,7 +201,7 @@ def 該問(名: str, 有: set) -> bool:
     t = 叫誰().get(名)
     return t is None or t['底'] + sum((t['分'].get(x, 0) for x in 有)) >= t['門']
 
-def _叫(p: dict, 句們, b: 桌) -> tuple:
+def _叫(p: dict, 句們, b: 桌, 答覆=()) -> tuple:
     檔, 名 = p['讀'].split(':')
     模 = importlib.import_module(檔)
     if p['收'] == '前行':
@@ -183,6 +210,8 @@ def _叫(p: dict, 句們, b: 桌) -> tuple:
     讀 = 讀 or getattr(模, 名)
     參 = list(inspect.signature(讀).parameters)
     多 = {'前行': [r for _, _, r in b.行]} if '前行' in 參 else {}
+    if 答覆:
+        多['答覆'] = list(答覆)
     抄 = [list(x) for x in b.基本]
     收行 = 參[0].startswith('行們')
     if p['收'] == '整題':
@@ -191,21 +220,46 @@ def _叫(p: dict, 句們, b: 桌) -> tuple:
         return ([(k, r) for k, 行 in enumerate(抄, 1) for r in 讀(行, **多)], False)
     return ([(k, r) for k, (句, 行) in enumerate(zip(句們, 抄), 1) for r in (讀(句, 行們=行, **多) if '行們' in 參 else 讀(句, **多))], True)
 
-def 傳(句們: list, 順序=None, 基本們=None) -> 桌:
+def _試叫(名: str, 句們, b: 桌, 答覆=()) -> tuple:
+    try:
+        return _叫(登記()['部件'][名], 句們, b, 答覆)
+    except Exception as e:
+        return ([(0, 語.行('不懂', 名, *((str(e).replace('｜', ' '), '') if '不懂' in type(e).__name__ else (f'當掉了 {type(e).__name__}', str(e)[:60].replace('｜', ' ')))))], False)
+
+def _收(b: 桌, 名: str, 行們: list, 放: list, 帳: 行帳) -> None:
+    表 = 登記()
+    for k, r in ((k, _成行(r)) for k, r in 行們):
+        帳.記(名, k, r)
+        (放 if _種(r) in (*表['部件'][名]['寫'], *表['都能寫']) and (not _該讓(r)) else b.退的).append((名, k, r))
+
+def _補空(b: 桌, 句們, 名們: list, 補, 用得到, 帳: 行帳) -> None:
+    for 名 in 名們:
+        答覆 = []
+        for k, r in [(k, r) for 誰, k, r in b.行 if 誰 == 名 and _種(r) == '空' and (用得到 is None or 用得到(r))]:
+            候, d = (補(r, k, b), _格(r))
+            們 = ' '.join((h for h, _ in 候))
+            行 = 語.行('填', d['代號'], *候[0], 們, '傳行') if len(候) == 1 else 語.行('未定', d['代號'], 們, '傳行', 句們[k - 1] if k else '')
+            帳.記('傳行', k, 行)
+            b.推理.append((名, k, 行))
+            if len(候) == 1:
+                答覆.append((k, 行))
+        if 答覆:
+            _收(b, 名, _試叫(名, 句們, b, 答覆)[0], b.推的, 帳)
+
+def 傳(句們: list, 順序=None, 基本們=None, 補=None, 用得到=None) -> 桌:
     import 基本
     表 = 登記()
+    帳 = _現在這題[-1] if _現在這題 else 行帳()
     b = 桌([基本.讀(s) for s in 句們] if 基本們 is None else [list(x) for x in 基本們])
     for 輪 in sorted({p['輪'] for p in 表['部件'].values()}):
         們, 收 = ([k for k, p in 表['部件'].items() if p['輪'] == 輪], {})
         for 名 in sorted(們, key=lambda k: 順序.index(k) if 順序 else 0):
-            try:
-                收[名] = _叫(表['部件'][名], 句們, b)
-            except Exception as e:
-                收[名] = ([(0, 語.行('不懂', 名, *((str(e).replace('｜', ' '), '') if '不懂' in type(e).__name__ else (f'當掉了 {type(e).__name__}', str(e)[:60].replace('｜', ' ')))))], False)
+            收[名] = _試叫(名, 句們, b)
         for 名 in 們:
             行們, 舊 = 收[名]
             if 舊:
                 b.舊接法.append(名)
-            for k, r in ((k, _成行(r)) for k, r in 行們):
-                (b.行 if _種(r) in (*表['部件'][名]['寫'], *表['都能寫']) and (not _該讓(r)) else b.退的).append((名, k, r))
+            _收(b, 名, 行們, b.行, 帳)
+        if 補:
+            _補空(b, 句們, 們, 補, 用得到, 帳)
     return b

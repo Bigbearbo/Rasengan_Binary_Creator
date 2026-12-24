@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
+from 基本.查 import 動作是
 from fractions import Fraction as F
 import 螺旋語 as 語
 from 事實種類 import 一種, 分不清, 性質, 攤, 登記
@@ -41,7 +42,7 @@ class _價類(一種):
             if o and (not str(o).startswith('空')) and (o not in 們):
                 們.append(o)
         if len(們) == 1:
-            if 'x' in 攤(f) and any((g[0] == '移轉' and g[5] == 們[0] and (g[4] != '外') and (g[6] != '1') and (看.動詞(g) in ('buy', 'purchase', 'order')) for g in _都(看))):
+            if 'x' in 攤(f) and any((g[0] == '移轉' and g[5] == 們[0] and (g[4] != '外') and (g[6] != '1') and (看.動詞(g) in 動作是('買')) for g in _都(看))):
                 return (None, '問的是一個的價錢，還是買的全部，沒說')
             return (們[0], '講過價錢的只有這一樣')
         return (None, '誰的價錢沒說清楚' if 們 else '沒說是什麼的價錢')
@@ -57,7 +58,7 @@ class _價類(一種):
 
     @staticmethod
     def _問付(問, 看) -> bool:
-        return 問[0] == '移轉' and 問[4] == '外' and (問[6] == 'x') and _是錢(問[5], 看) and (看.動詞(問) in ('pay', 'spend'))
+        return 問[0] == '移轉' and 問[4] == '外' and (問[6] == 'x') and _是錢(問[5], 看) and (看.動詞(問) in 動作是('付錢'))
 
     def 找(self, 要, 事們, 看):
         問 = _問的(看)
@@ -79,7 +80,7 @@ class _價類(一種):
             return (str(_算到(標[0], _第幾(標[2], 變們, len(變們)), 變們, 知, 看)), '')
         人, 共 = (問[3], F(0))
         動錢 = [f for f in 們 if f[0] in ('移轉', '取分') and 人 in f[3:5]]
-        買們 = [f for f in 動錢 if f[0] == '移轉' and f[4] == 人 and (f[3] == '外') and (看.動詞(f) in ('buy', 'purchase', 'order'))]
+        買們 = [f for f in 動錢 if f[0] == '移轉' and f[4] == 人 and (f[3] == '外') and (看.動詞(f) in 動作是('買'))]
         if not 買們 or len(買們) != len(動錢):
             raise 分不清('還買了什麼、付了什麼，沒有全部算得到')
         if (漏 := next((g for g in 們 if g[0] == '變價' and g[3] not in {f[5] for f in 買們}), None)):

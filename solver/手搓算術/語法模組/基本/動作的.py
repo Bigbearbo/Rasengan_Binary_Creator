@@ -175,7 +175,7 @@ def 從哪到哪(句, 文, 行們):
         if v.lemma_ != 'be' or ((_說誰在哪(v) or _子(v, 'acomp', 'attr') or any((k.dep_ == 'npadvmod' for c in _子(v, 'advmod') for k in c.children))) and (not any((是空主(c) for c in v.children))) and (not any((是剩的(c) for c in v.children)))):
             掛 = 介片(v, 表()['在的介詞'])
             掛 += [(c, x) for c in 文 if c.pos_ == 'ADP' and c.text.lower() in 表()['在的介詞'] and (c.head.pos_ == 'NOUN') and _是量(c.head) and (next((a for a in c.ancestors if a.pos_ in ('VERB', 'AUX')), None) == v) for k in c.children if k.dep_ == 'pobj' for x in 展(k) if (c, x) not in 掛 and (not 是合計(x))]
-            掛 = [(介, x) for 介, x in 掛 if x.text.lower() != 'each' and (v.lemma_ != 'be' or 介.i > v.i)]
+            掛 = [(介, x) for 介, x in 掛 if x.text.lower() != 'each' and (v.lemma_ != 'be' or 介.i > v.i or (介.head == v and x.pos_ != 'NUM' and (介.i == 0 or 文[介.i - 1].is_punct)))]
             出 += [_角(v, '處', x, 介.text.lower(), '從哪到哪') for 介, x in 掛 if not 是時間(x) and (not _快慢(介, x)) and (not 是錢(x)) and (not _幾點(v, 介, x)) and (not _頭尾(介, x))]
             出 += [_角(v, '量', _斜(x) or x, 'at', '從哪到哪') for 介, x in 介片(v, ('at',)) if _快慢(介, x)]
             出 += [_角(v, '量', x, 'by', '從哪到哪') for 介, x in _介(v, ('by',)) if _by是多少(x) or (介.dep_ != 'agent' and (not 是人(x)) and (':' not in x.text) and any((c.dep_ == 'nummod' for c in x.children)))]
@@ -245,6 +245,13 @@ def 關係子句(句, 文, 行們):
     import 文法部件
     出 = []
     for v in 動們(文, 行們):
+        if v.dep_ in ('relcl', 'acl') and v.tag_ == 'VB' and any((c.text.lower() == 'to' and c.dep_ == 'aux' for c in v.children)) and (not _子(v, 'nsubj', 'dobj', 'attr', 'acomp')) and (v.lemma_ != 'be'):
+            先, 上 = (實(v.head), next((a for a in v.head.ancestors if a.pos_ == 'VERB'), None))
+            if 主型(先) in ('人', '時間', '地方') or 是人(先) or (v.head.dep_ == 'pobj' and 先 == v.head) or (v.head.dep_ == 'attr' and (not any((是空主(c) for c in v.head.head.children)))) or any((c.dep_ == 'prep' and (not any((k.dep_ in ('pobj', 'pcomp') for k in c.children))) for c in v.children)):
+                continue
+            出.append(_角(v, '受', 先, '前面那個名詞', '關係子句'))
+            出 += [_角(v, '主', x, f'跟 {上.text} 同一個', '關係子句') for c in (_子(上, 'nsubj') if 上 is not None and 上.lemma_ in ('have', 'need', 'want', 'buy', 'get') else []) if not 關係的(c) for x in 展(c)]
+            continue
         if v.dep_ not in ('relcl', 'acl') or (v.lemma_ == 'be' and (not any((關係的(c) for c in v.children)))) or (v.dep_ == 'acl' and v.tag_ != 'VBN' and (v.tag_ != 'VBG')):
             continue
         先 = 實(v.head)
@@ -389,6 +396,8 @@ def 多少錢(句, 文, 行們):
 def 動作的修飾(句, 文, 行們):
     有 = {d['號'] for d in 語.取欄(行們, '動')}
     出 = [語.行('修', 號(v), t.text.lower(), t.idx, '動作的修飾') for v in 動們(文, 行們) for c in v.children if not _怎麼樣(c) for t in [c, *(k for k in c.children if k.dep_ == 'conj' and k.pos_ == 'ADJ' and (c.dep_ in ('advmod', 'acomp')))] if c.dep_ in ('advmod', 'prt', 'acomp', 'oprd') and t.pos_ in ('ADV', 'ADP', 'ADJ', 'PART') and (v.lemma_ != 'be') and (not 是時間(t)) and (not 是次數(t)) and (t.text.lower() not in ('altogether', 'together', 'total', 'left', *表()['虛字'])) and (號(v) in 有)]
+    出 += [語.行('修', 號(v), c.text.lower(), c.idx, '動作的修飾') for v in 動們(文, 行們) if v.lemma_ == 'be' and 號(v) in 有 for c in v.children if c.dep_ == 'advmod' and c.pos_ == 'ADV' and c.text.lower().endswith('ly') and (c.text.lower() not in 表()['虛字'])]
+    出 += [語.行('修', 號(v), 'each other', t.idx, '動作的修飾') for t in 文[:-1] if t.text.lower() == 'each' and 文[t.i + 1].text.lower() == 'other' for v in [next((a for a in t.ancestors if a.pos_ in ('VERB', 'AUX') and 號(a) in 有), None)] if v is not None]
     寫了 = {語.取欄([x], '修')[0]['位'] for x in 出} | {d['位'] for d in 語.取欄(行們, '修')}
     for t in 文:
         if t.pos_ == 'ADV' and t.dep_ == 'advmod' and (str(t.idx) not in 寫了) and (t.head.pos_ in ('ADP', 'ADV', 'NUM', 'ADJ')) and (t.text.lower() not in ('very', 'too', 'how', 'as', 'twice', 'thrice', 'half')) and (not 是時間(t)) and (t.text.lower() not in ('altogether', 'together', 'total', 'left', 'each', *表()['虛字'], *表()['數的修飾'])):
@@ -473,5 +482,10 @@ def 沒讀到(句, 文, 行們):
     各 = any((d['依據'].endswith(' each') for d in 語.取欄(行們, '角')))
     數 = [(int(d['位']), int(d['位']) + len(d['原字'])) for d in 語.取欄(行們, '數')]
     出 += [號(t) for t in 文 if (t.pos_ in ('ADJ', 'ADV', 'NUM') or t.text.lower() in ('each', 'apiece')) and t.text.lower() not in 表()['虛字'] and (not (各 and t.text.lower() == 'each')) and (t.idx not in 蓋) and (not any((a <= t.idx < b for a, b in 數))) and (號(t) not in 出)]
+    互 = {t.idx for t in 文[1:] if t.text.lower() == 'other' and 文[t.i - 1].text.lower() == 'each'}
+    修到 = {d['位'] for d in 語.取欄(行們, '修')}
+    出 = [x for x in 出 if x not in {d['號'] for d in 語.取欄(行們, '詞') if d['位'] in 修到}]
+    問單 = {d['單位'] for d in 語.取欄(行們, '問')} - {''}
+    出 = [x for x in 出 if not any((號(t) == x and (t.idx in 互 or (x in 問單 and t.dep_ == 'pobj' and (t.head.text.lower() == 'in'))) for t in 文))]
     附 = _附著(文, 行們, set(出))
     return [語.行('沒讀', x, '沒讀到') for x in dict.fromkeys(出) if x not in {語.取欄([y], '附')[0]['誰'] for y in 附}] + 附

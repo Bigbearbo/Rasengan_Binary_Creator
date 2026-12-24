@@ -31,6 +31,8 @@ def _問(問行, 行們, 連) -> str:
     名, 飾 = (_根(料.卡[物]['原形']), {m['修'].lower() for m in 料.修.get(物, [])} - {'total', 'whole', 'all', 'different'})
     if 料.卡[物]['原形'].lower() in ('percent', 'percentage', 'fraction'):
         raise 不懂('問的是占多少，不是總共')
+    if any((d['算什麼'] not in ('幾個', '總共', '') for d in 語.取欄(問行, '問'))) or 語.取(問行, '要'):
+        raise 不懂('問的不是總共有幾個')
     內 = next((_根(料.卡[x]['原形']) for x in 料.誰(物, '內') if x in 料.卡), '')
     事 = [r['號'] for r in 料.全部('角', 誰=物) if r['號'] in 料.類]
     if any((v['情形'] == '沒做' for v in 料.動們)) or 料.有字 & {'more', 'left', 'now', 'fewer', 'each'}:
@@ -50,6 +52,8 @@ def _問(問行, 行們, 連) -> str:
         if 像 is None and 內:
             像 = 是一種(d['名'], 內)
         在 = 誰 is None or d['代號'] in 裡 or (bool(自) and 自 <= 誰)
+        if 像 is not False and (not 在) and any(('代' in str(x) for x in 自)):
+            raise 不懂('有一筆不知道是誰的')
         if not 在:
             if 自 and 自 & (誰 or set()) and (像 is not False):
                 raise 不懂(f"{d['值']} {d['名']} 不只是他們的")

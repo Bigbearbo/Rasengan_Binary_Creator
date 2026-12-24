@@ -78,7 +78,7 @@ def _同動作(甲, 乙) -> bool:
 def _同一件(甲, 乙) -> bool:
     import 詞形
     原 = lambda x: {詞形.動詞原形(w) or w for w in x}
-    return bool(原(甲) & 原(乙)) or 原(乙) <= {'spend'}
+    return bool(原(甲) & 原(乙)) or 原(乙) <= {'spend', '花'}
 
 def 配趟(事們, 角色) -> list:
     趟們 = []

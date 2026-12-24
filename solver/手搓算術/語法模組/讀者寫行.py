@@ -17,6 +17,9 @@ def 字表() -> dict:
     return _字快
 
 def 數們(句: str) -> list:
+    import 接基本行
+    if 接基本行.是中文(句):
+        return sorted((數字(int(d['位']), d['原字'], d['值'] if re.fullmatch('[\\d./]+|x', d['值']) else None) for d in 語.取欄(接基本行.基本行(str(句)), '數') if d['位'] != '' and (not 接基本行.只說一個(d))))
     import 數
     出 = [數字(n.起, 句[n.起:n.迄], str(n.值)) for n in 數.吃數(句)]
     蓋 = [(d.位, d.位 + len(d.字)) for d in 出]

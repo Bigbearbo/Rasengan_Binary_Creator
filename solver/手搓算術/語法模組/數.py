@@ -85,7 +85,7 @@ def 吃數(s: str) -> list[數]:
         out.append(數(F(v), s[a:b], a, b, 種, 單, 角))
         return True
     低 = s.lower()
-    for m in re.finditer('\\$\\s?(\\d[\\d,]*(?:\\.\\d+)?)', s):
+    for m in re.finditer('\\$\\s?(\\d[\\d,]*(?:\\.\\d+)?|\\.\\d+)', s):
         t = m.group(1).rstrip(',')
         收(m.start(), m.start(1) + len(t), _數字值(t), '錢', 'dollar')
     for m in re.finditer('(?<![\\w./])(\\d+)\\s+(\\d+)/(\\d+)(?![\\w/])', s):

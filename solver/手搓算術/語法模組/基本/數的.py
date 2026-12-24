@@ -112,6 +112,8 @@ def 認數(句, 文, 行們):
             物 = next((x for x in 文 if x.dep_ in ('nsubj', 'dobj', 'nsubjpass') and 號(x) in 有), None)
             出 = [x for x in 出 if 語.取欄([x], '數')[0]['跟'] != 號(t)] + [語.行('數', 問值.問(t.text, '一組幾個', 物.text if 物 is not None else ''), t.text, t.idx, 號(t), '幾個', '認數')]
     for t in 文:
+        if t.text.lower() == 'each' and t.i + 1 < len(文) and (文[t.i + 1].text.lower() == 'other'):
+            continue
         if t.text.lower() == 'all' and t.i + 1 < len(文) and (文[t.i + 1].text.lower() in ('but', 'except')):
             continue
         if (t.text.lower() in 表()['沒說死的數'] or (t.text.lower() in ('number', 'amount', 'total') and 是份(t))) and (not any((a <= t.idx < b for a, b in 蓋))) and (t.dep_ in ('det', 'amod', 'predet') or any((c.text.lower() == 'of' for c in t.children))):

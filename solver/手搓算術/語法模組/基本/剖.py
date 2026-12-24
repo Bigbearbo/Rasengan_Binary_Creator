@@ -11,13 +11,10 @@ def 剖(句: str):
 
 def _剖好(句: str):
     import 骨架
+    from 基本 import 先綁
     原 = 骨架._剖(re.sub('\\bx\\b', '7', 句))
-    if (新 := _名單(原)) is not None:
-        return 新
     原 = _換名字(原) or 原
-    if (新 := _除了(原)) is not None:
-        return 新
-    if (新 := _以前(原)) is not None:
+    if (新 := 先綁.綁(原, _剖好)) is not None:
         return 新
     罐 = next((t.i for t in 原[1:-1] if t.text.lower() == 'can' and 原[t.i - 1].text.lower() in ('every', 'each', 'a', 'another', 'one')), None)
     if 罐 is not None and 原[罐].pos_ != 'NOUN':
@@ -77,54 +74,6 @@ def _換名字(原):
         return None
     新文 = 骨架._剖(''.join((換.get(t.i, t.text) + t.whitespace_ for t in 原)))
     return _抄(原, 新文, list(range(len(原)))) if len(新文) == len(原) else None
-
-def _名單(原):
-    from spacy.tokens import Doc
-    大 = lambda t: t.text[:1].isupper() and t.text.isalpha() and (len(t.text) > 1)
-    k = next((t.i for t in 原[1:-1] if t.text.lower() == 'and' and 大(原[t.i + 1])), None)
-    if k is None:
-        return None
-    們, i, 逗 = ([k + 1], k - 1, 原[k - 1].text == ',')
-    i -= 逗
-    while i >= 0 and 大(原[i]):
-        們.insert(0, i)
-        if i < 2 or 原[i - 1].text != ',':
-            break
-        i -= 2
-    if len(們) > 2 and 們[0] == 1 and (原[0].pos_ in ('ADP', 'SCONJ')):
-        們.pop(0)
-    if len(們) < 3 or (not 逗 and 們[0] and (原[們[0] - 1].pos_ == 'ADP')) or (們[-1] + 1 < len(原) and (大(原[們[-1] + 1]) or 原[們[-1] + 1].text == "'s")):
-        return None
-    前, 後 = (原[們[0] - 1] if 們[0] else None, 原[們[-1] + 1] if 們[-1] + 1 < len(原) else None)
-    if 前 is not None and (大(前) or 前.pos_ == 'NOUN' or 前.text.lower() == 'that') or (後 is not None and 後.pos_ in ('PRON', 'NOUN')):
-        return None
-    頭, 尾, 中 = (們[0], 們[-1], set(range(們[0] + 1, k)))
-    對 = [t.i for t in 原 if t.i not in 中]
-    文 = ''.join((t.text + ' ' if t.i == 頭 else t.text_with_ws for t in 原 if t.i not in 中))
-    新文 = _剖好(文)
-    if len(新文) != len(對):
-        return None
-    回 = {舊: j for j, 舊 in enumerate(對)}
-    甲, 乙 = (新文[回[頭]], 新文[回[尾]])
-    if 乙.head.i != 甲.i or 乙.dep_ != 'conj':
-        return None
-    格 = [(對[新文[回[t.i]].head.i], *(getattr(新文[回[t.i]], x) for x in ('dep_', 'pos_', 'tag_', 'lemma_'))) if t.i in 回 else (頭, 'punct', 'PUNCT', ',', ',') if t.text == ',' else (頭, 'conj', 'PROPN', 'NNP', t.text) for t in 原]
-    頭們, 依, 詞性, 標, 原形 = map(list, zip(*格))
-    return Doc(原.vocab, words=[t.text for t in 原], spaces=[bool(t.whitespace_) for t in 原], heads=頭們, deps=依, pos=詞性, tags=標, lemmas=原形)
-
-def _除了(原):
-    k = next((t.i for t in 原[:-2] if t.text.lower() == 'all' and 原[t.i + 1].text.lower() in ('but', 'except') and (原[t.i + 2].pos_ == 'NUM' or 原[t.i + 2].text == '$')), None)
-    if k is None:
-        return None
-    新文 = _剖好(''.join((t.text_with_ws for t in 原 if t.i not in (k, k + 1))))
-    return _抄(原, 新文, [t.i for t in 原 if t.i not in (k, k + 1)])
-
-def _以前(原):
-    k = next((t.i for t in 原[1:-2] if t.text.lower() == 'used' and 原[t.i + 1].text.lower() == 'to' and (原[t.i + 2].tag_ == 'VB') and (原[t.i - 1].lemma_ not in ('be', 'get'))), None)
-    if k is None:
-        return None
-    新文 = _剖好(''.join((t.text_with_ws for t in 原 if t.i not in (k, k + 1))))
-    return _抄(原, 新文, [t.i for t in 原 if t.i not in (k, k + 1)])
 
 def _有幾個(t) -> bool:
     return any((c.i < t.i and (c.dep_ == 'nummod' or c.text.lower() in ('a', 'an')) for c in t.children))
@@ -254,6 +203,15 @@ def _兩個受詞(文):
             改[t.i], 改[乙.i] = ((物.i, 'nsubj'), (t.i, 'conj'))
         if t.pos_ in ('ADP', 'SCONJ') and t.dep_ == 'prep' and (t.i > 1) and ((前 := 文[t.i - (2 if 文[t.i - 1].text.lower() == 'not' else 1)]).pos_ in ('NOUN', 'PROPN')) and (文[t.i - 1].text.lower() == 'not' or t.text.lower() in (*表()['在外面的介詞'], *表()['除外的介詞'])) and (物 != 前) and (物.pos_ in ('VERB', 'AUX', 'NOUN')):
             改[t.i] = (前.i, 'prep')
+        if t.tag_ == 'VB' and t.dep_ in ('ccomp', 'advcl', 'xcomp') and (物.lemma_ in ('need', 'want', 'have')) and (t.i == 物.i + 2) and (文[t.i - 1].text.lower() == 'to') and (not any((c.dep_ == 'dobj' and c.i > t.i for c in t.children))) and ((多 := next((x.head for x in 文[:物.i] if x.text.lower() in ('many', 'much') and x.i and (文[x.i - 1].text.lower() == 'how') and (x.head.pos_ == 'NOUN') and (x.head.head in (t, 物))), None)) is not None):
+            改[t.i], 改[多.i] = ((多.i, 'relcl'), (物.i, 'dobj'))
+        if t.dep_ in ('acl', 'relcl') and t.tag_ in ('VBN', 'VBD') and (t.i == 物.i + 1) and (物.pos_ == 'NOUN') and (物.dep_ == 'ROOT' or (物.dep_ == 'conj' and 物.head.pos_ == 'VERB')) and (t.lemma_ == 'leave') and (not any((c.dep_ in ('agent', 'nsubj', 'aux', 'auxpass') for c in t.children))) and (not (後 is not None and 後.text.lower() in ('by', 'to', 'in', 'on', 'over'))):
+            改[t.i], 改[物.i], 性[t.i] = ((t.i if 物.dep_ == 'ROOT' else 物.head.i, 物.dep_), (t.i, 'nsubj'), ('VERB', 'VBD'))
+            改 |= {c.i: (t.i, c.dep_) for c in 物.children if c.dep_ == 'punct' and c != t}
+        if t.text.lower() in ('on', 'off') and t.dep_ in ('advmod', 'prt', 'prep') and (物.lemma_ == 'be') and (t.i > 物.i) and (後 is None or 後.is_punct or 後.dep_ == 'cc') and (not any((True for _ in t.children))) and (not any((c.dep_ in ('attr', 'acomp') for c in 物.children))):
+            改[t.i], 性[t.i] = ((物.i, 'acomp'), ('ADJ', 'JJ'))
+        if t.dep_ == 'prep' and t.text.lower() in 表()['除外的介詞'] and (物.lemma_ == 'be') and t.i and (文[t.i - 1].text.lower() == 'there') and (們 := [c for c in 物.children if c.dep_ in ('nsubj', 'attr') and c.pos_ == 'NOUN']):
+            改[t.i] = (們[0].i, 'prep')
         if t.dep_ == 'npadvmod' and t.pos_ == 'NOUN' and any((c.dep_ == 'nummod' for c in t.children)) and (物.pos_ == 'ADP') and (物.i == t.i + 1) and (物.head.pos_ == 'VERB') and (not any((c.dep_ == 'dobj' for c in 物.head.children))) and (主型(t) == '度量'):
             改[t.i] = (物.head.i, 'npadvmod')
         if t.text.lower() == 'times' and t.dep_ in ('npadvmod', 'appos') and _有幾個(t) and (物.pos_ == 'NOUN') and _有幾個(物) and (物.i < t.i) and ((上 := next((a for a in 物.ancestors if a.pos_ == 'VERB'), None)) is not None) and (後 is None or 後.is_punct or 後.text.lower() in ('a', 'an', 'each', 'every', 'per', 'this', 'last')):

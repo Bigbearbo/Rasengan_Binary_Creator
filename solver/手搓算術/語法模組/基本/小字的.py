@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import 數詞
 import 螺旋語 as 語
 from 基本.共用 import 號, 表
 _寫的 = ('每一個', '又一份', '比多少', '全部', '指前面那個')
@@ -17,6 +18,10 @@ def 用處(句, 文, 行們):
             種 = ''
         if 種:
             出.append(語.行('用處', 號(t), 種, t.text, t.idx, '用處'))
+    有數, 有 = ({d['位'] for d in 語.取欄(行們, '數')}, {d['號'] for d in 語.取欄(行們, '動')})
+    for t in 文:
+        if t.text.lower() in 數詞.合稱 and str(t.idx) not in 有數 and ((v := next((a for a in t.ancestors if a.pos_ in ('VERB', 'AUX') and 號(a) in 有), None)) is not None):
+            出.append(語.行('用處', 號(v), '全部', t.text, t.idx, '用處'))
     return 出 + _範圍(句, 文, 行們)
 
 def _範圍(句, 文, 行們) -> list:

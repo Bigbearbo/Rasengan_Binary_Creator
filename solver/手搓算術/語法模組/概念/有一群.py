@@ -44,13 +44,17 @@ def 一句(料: 查行, k: int) -> list:
         if (裡 := [x for x in 掛 if h in 料.誰(x, '內')]):
             return any((數是(n, '一個') for x in 裡 for n in 料.數.get(x, [])))
         return 散 or (bool(掛 or 動均) and (not any((h in 料.誰(a, '主') for a in 事))))
+    次 = {d['誰'] for d in 料.全部('角') if d['角色'] == '次'}
+    比字 = {d['位'] for d in 料.全部('字') if d['級'] == '多少'}
     for n in 料.全部('數'):
         h, 單位 = (n['跟'], '')
+        if h in 次:
+            continue
         if 料.型別(h) == '度量' and n['怎麼跟'] == '幾個' and (len((物 := [x for x in 料.誰(h, '內') if x in 料.卡 and (not 料.是代(x)) and (not x.startswith('字'))])) == 1):
             單位, h = (' '.join([*(m['修'].lower() for m in 料.修.get(h, [])), 料.卡[h]['原形'].lower()]), 物[0])
             if any((m['值'].isdigit() for m in 料.數.get(h, []))):
                 continue
-        錢 = 料.型別(h) == '錢' and n['怎麼跟'] == '幾個' and any((h in 料.誰(a, '受') and any((料.是人(x) or 料.是代(x) or 料.型別(x) in ('一群人', '組織', '店') for x in 料.誰(a, '主'))) for a in 形))
+        錢 = 料.型別(h) == '錢' and n['怎麼跟'] == '幾個' and any((h in 料.誰(a, '受') and 料.類.get(a) != '是' and any((料.是人(x) or 料.是代(x) or 料.型別(x) in ('一群人', '組織', '店') for x in 料.誰(a, '主'))) for a in 形))
         if 錢:
             單位 = 料.卡[h]['原形'].lower()
         if not n['值'].isdigit() or 數是(n, '一個') or n['怎麼跟'] not in ('幾個', '省略', '其中') or (料.型別(h) in _不是東西 and (not 錢)):
@@ -68,21 +72,27 @@ def 一句(料: 查行, k: int) -> list:
             continue
         每個 = lambda x: any((數是(m, '每一個') for m in 料.數.get(x, [])))
         飾 = {m['修'].lower() for m in 料.修.get(h, [])}
+        多出 = [m['修'] for m in 料.修.get(h, []) if m['位'] in 比字]
         位 = int(n['位'] or 0)
+        跟人比 = any((r['角色'] == '比' for a in 事 for r in 料.角.get(a, [])))
+        if 多出 and (not 跟人比) and all((not 原形[a] for a in 事)):
+            continue
         前數 = any((m is not n and m['值'].isdigit() and (int(m['位'] or 0) < 位) for m in 料.數.get(頭, [])))
         if 前數 and any((r['角色'] == '比' for a in 事 for r in 料.角.get(a, []))) or (飾 & _比 - _又 and any((m['修'].lower() in _比 - _又 and int(m['位'] or 0) > 位 for m in 料.修.get(頭, [])))) or (飾 & _比 and any((r['角色'] == '比' for a in 事 for r in 料.角.get(a, [])))):
+            情 = '比'
+        elif 多出 and 跟人比:
             情 = '比'
         elif 每個(頭) or any((頭 in 料.誰(r['號'], '每') for r in 角們)) or any((每個(x) for x in 伴 + 裝)) or any((m['值'].isdigit() and int(m['值']) > 1 for x in 裝 for m in 料.數.get(x, []))) or any((料.卡.get(x, {}).get('單複') == '單' and _能裝(料.卡[x]['原形'].lower()) for x in 裝)) or 料.誰(h, '每') or any((料.誰(a, '每') and 頭 in 料.誰(a, '受') for a in 事)):
             情 = '每'
         elif str(位) in 裝得下 or (事 and all((形[a] not in ('發生', '沒說') for a in 事))):
             情 = '沒'
-        elif 位 and any((m['修'].lower() in _比 and m['位'] and (int(m['位']) < 位) for m in 料.修.get(頭, []))) or any((0 <= 位 - 尾 <= 2 for 尾, _ in 粗)) or any((m is not n and '沒說幾個' in 字的用處(m['值']) for m in 料.數.get(頭, []))):
+        elif 位 and any((m['修'].lower() in _比 and m['位'] and (m['位'] not in 比字) and (int(m['位']) < 位) for m in 料.修.get(頭, []))) or any((0 <= 位 - 尾 <= 2 for 尾, _ in 粗)) or any((m is not n and '沒說幾個' in 字的用處(m['值']) for m in 料.數.get(頭, []))):
             情 = '約'
         elif 均的(頭, 事):
             情 = '均'
         elif any((_是要(義.get(a, '')) for a in 事)):
             情 = '要'
-        elif 飾 & _又:
+        elif 飾 & _又 or 多出:
             情 = '又'
         elif 單位 and 料.誰(h, '屬') or n['怎麼跟'] != '幾個' or any((原形[a] == 'include' and h in 料.誰(a, '受') for a in 事)):
             情 = '裡' if n['怎麼跟'] != '省略' or any((頭 in 料.誰(a, '主') for a in 事)) else '是' if any((r['角色'] == '樣' for r in 角們)) else '省'

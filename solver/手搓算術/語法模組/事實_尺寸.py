@@ -203,6 +203,8 @@ class _有尺寸(一種):
         return {空['代號']: [(x[0], f'{x[2]} 講過它的尺寸') for x in 候]}
 
     def 找(self, 要, 事們, 看):
+        if (變 := next((f for f in 事們 if f[0] == '做率' and (f[3] == 要[3] or str(f[3]).startswith('不明')) and (f[5].rstrip('s') == str(要[5]).rstrip('s'))), None)):
+            return (None, f'尺寸：一直在變（{變[4]}），還不會算')
         try:
             return (str(_算(要, 事們, 看)), '')
         except (不接, 排表.接不上, 法.不懂, 法.條件不夠) as e:

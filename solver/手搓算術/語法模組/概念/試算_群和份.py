@@ -39,6 +39,11 @@ def _問(料: 看, 行們, 料們) -> str:
     for w in list(字):
         if w not in 全 and w.startswith('un') and (_根(w[2:]) in 全) and (not 否):
             字, 否 = (字 - {w} | {_根(w[2:])}, True)
+    from 常識.兩半 import 另一半
+    寫法 = {**{_根(v['原字']): v['原字'].lower() for v in 料.動們}, **{_根(d['原字']): d['原字'].lower() for d in 料.全部('字')}}
+    for w in list(字):
+        if w not in 全 and len((反 := {x for x in 另一半(寫法.get(w, w)) if _根(x) in 全 or x in 全})) == 1 and (not 否):
+            字, 否 = (字 - {w} | {next((x for x in (*反, *map(_根, 反)) if x in 全))}, True)
     首料 = 料們[int(群['句']) - 1]
     首號 = next((x for x in 首料.卡 if 首料.名(x) == 群['名'] and any((n['值'] == 群['值'] for n in 首料.數.get(x, [])))), '')
     if any((n['值'] == 群['值'] and n['原字'] != n['值'] and n['原字'][:1].isdigit() for n in 首料.數.get(首號, []))) and h in 料.卡 and (料.名(h) != 群['名']):
@@ -54,6 +59,14 @@ def _問(料: 看, 行們, 料們) -> str:
     別 = {料2.名(x) for 料2 in 料們 for x in 料2.卡 if 料2.名(x) not in 首料.飾(首號) and (not _同群(群['名'], 料2.名(x))) and any((_整數(n['值']) and n['怎麼跟'] == '幾個' for n in 料2.數.get(x, []))) and (料2.型別(x) not in _度量)} - 全樣 - {群['名'], ''}
     if h in 料.卡 and 料.名(h) in 別:
         raise 不懂(f'問的是另一群：{料.名(h)}')
+    變 = {_根(v['原形']) for 料2 in 料們 for v in 料2.動們 if 料2.類.get(v['號']) in ('拿到', '交出去', '用掉')}
+    問動 = {_根(v['原形']) for v in 料.動們}
+    if 變 and (原 & {'still', 'before', 'left', 'now', 'already'} or any((料.類.get(v['號']) == '有' and h in 料.誰(v['號'], '受') and any((料.是人(x) or 料.是代(x) for x in 料.誰(v['號'], '主'))) for v in 料.動們))):
+        raise 不懂('有進出，問的是哪個時候的，歸移轉')
+    主們 = [x for a in 首料.事們(首號) for x in 首料.誰(a, '主') if 首料.是人(x) and x != 首號] if 首料.型別(首號) != '人' else []
+    問主 = [x for a in 料.事們(h) for x in 料.誰(a, '主') if 料.是人(x)]
+    if len(主們) > 1 and len(問主) == 1:
+        raise 不懂('那群是幾個人的，只問其中一個')
     if not 要:
         原飾 = set().union(*(首料.飾(x) for x in 首料.卡 if 首料.名(x) == 群['名']))
         if h in 料.卡 and 料.飾(h) - 原飾:
