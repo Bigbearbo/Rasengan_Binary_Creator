@@ -58,6 +58,15 @@ class 桌:
         self.基本 = 基本們
         self.行, self.退的, self.舊接法 = ([], [], [])
 
+    def 會叫(self) -> dict:
+        有們 = [記號們(x) for x in self.基本]
+        全句, 全有 = (set(range(1, len(有們) + 1)), set().union(*有們))
+        return {名: {k for k, 有 in enumerate(有們, 1) if 該問(名, 有)} if p['收'] == '一句' else 全句 if p['收'] == '前行' or 該問(名, 全有) else set() for 名, p in 登記()['部件'].items() if '輪' in p}
+
+    def 漏叫(self) -> list:
+        會 = self.會叫()
+        return [x for x in self.行 if _種(x[2]) not in _不算認領 and x[0] in 會 and (not (會[x[0]] if not x[1] else x[1] in 會[x[0]]))]
+
     def 取(self, 種: str) -> list:
         return [{**_格(r), '部件': 誰, '第幾句': k} for 誰, k, r in self.行 if _種(r) == 種]
 
@@ -146,6 +155,24 @@ def _該讓(行: str) -> bool:
     import 文法部件
     from 基本.查 import 查行
     return any((_種(行) == x['行'] and (字 := str(_格(行).get(x['格'], '')).strip()) and (x['型別'] in 文法部件.型別(字)) and (查行.量什麼(字) != '重量') for x in 登記()['讓']))
+_記號欄 = ('型別', '類', '怎麼跟', '角色', '哪種', '情形')
+
+@lru_cache(None)
+def 叫誰() -> dict:
+    p = Path(__file__).resolve().parents[1] / '叫誰.json'
+    return json.loads(p.read_text(encoding='utf-8'))['部件'] if p.is_file() else {}
+
+def 記號們(行們: list) -> set:
+    出 = set()
+    for x in 行們:
+        種 = _種(x)
+        出.add(種)
+        出 |= {f'{種}.{k}={v}' for k, v in _格(x).items() if k in _記號欄 and v}
+    return 出
+
+def 該問(名: str, 有: set) -> bool:
+    t = 叫誰().get(名)
+    return t is None or t['底'] + sum((t['分'].get(x, 0) for x in 有)) >= t['門']
 
 def _叫(p: dict, 句們, b: 桌) -> tuple:
     檔, 名 = p['讀'].split(':')

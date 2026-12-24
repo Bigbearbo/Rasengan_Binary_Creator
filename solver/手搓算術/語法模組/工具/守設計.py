@@ -265,6 +265,8 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
         if f.樹 and (相.startswith('概念/') or (幹.endswith('部件') and 幹 != '文法部件')) and (not 幹.startswith('試算_')):
             for 行, 式 in 比英文字(f):
                 記('部件自己比英文字', f, 行, 式, 式[:90])
+            for 名, 行, 段 in 不走協議(f):
+                記(名, f, 行, 段, 段[:90])
             for 行, s in f.字串們():
                 if 頭們 and isinstance(行, int) and (m := re.match('([一-龥]{1,3})｜', s)) and (m[1] not in 頭們):
                     記('行沒登記', f, 行, m[1], m[1] + '｜')
@@ -344,6 +346,20 @@ def 比英文字(f: 檔):
             式 = ast.unparse(n.args[0])
             if re.search('[a-z]{2,}', re.sub('\\\\\\\\?[a-zA-Z]|\\[[^\\]]*\\]|\\?P<[^>]*>|\\{[^}]*\\}|^[rf]+(?=[\'\\"])', '', 式)):
                 yield (n.lineno, 式)
+
+def 不走協議(f: 檔):
+    for n in ast.walk(f.樹):
+        行 = getattr(n, 'lineno', 0)
+        if not 行 or f.在自測(行) or (not isinstance(n, ast.Call)):
+            continue
+        名 = n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, 'id', '')
+        首 = n.args[0].value if n.args and isinstance(n.args[0], ast.Constant) else None
+        if 名 in ('split', 'rsplit', 'partition', 'rpartition') and 首 == '｜' or (名 == 'join' and isinstance(n.func, ast.Attribute) and isinstance(n.func.value, ast.Constant) and (n.func.value.value == '｜')):
+            yield ('自己拆行拼行', 行, ast.unparse(n))
+        if 名 in ('取', '取欄', '看') and any((isinstance(a, ast.Constant) and a.value == '問' for a in n.args)):
+            yield ('零件讀問行', 行, ast.unparse(n))
+        if isinstance(n.func, ast.Attribute) and getattr(n.func.value, 'id', '') == 're' and any((isinstance(x, ast.Name) and x.id in ('句', '原句') or (isinstance(x, ast.Attribute) and x.attr in ('句', '原句')) for a in n.args[1:] for x in ast.walk(a))):
+            yield ('回頭從原句找', 行, ast.unparse(n))
 
 def 偷看(f: 檔):
     讀 = next((n for n in f.樹.body if isinstance(n, ast.FunctionDef) and n.name == '讀'), None)
