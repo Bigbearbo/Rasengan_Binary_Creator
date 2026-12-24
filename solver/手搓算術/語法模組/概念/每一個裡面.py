@@ -260,6 +260,8 @@ def _做成(s, 動) -> list:
     return 出
 
 def _裝什麼(s, 底) -> list:
+    if 底 not in s.詞:
+        return []
     return [x for x in s.角色(底, '內') if x in s.詞 and (not s.幾(x)) and (not s.單(x))] if s.詞[底]['型別'] == '容器' or _能裝(s.名(底)) else []
 
 def _底樣(s, 底) -> str:

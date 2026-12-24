@@ -13,7 +13,7 @@ import 螺旋語 as 語
 import 補空格
 import 詞形
 from 事實種類 import 全部, 分不清, 性質, 拿, 攤, 是性質, 沒做過
-from 讀者寫行 import 字表, 數們
+from 讀者寫行 import 字表, 數們, 數字
 提 = namedtuple('提', '號 類 字 位 多 稱', defaults=(False, ''))
 指揮 = '讀者指揮'
 無關 = '沒有讀者認這一句'
@@ -57,6 +57,7 @@ def _文們(源: list) -> list:
 
 def _換(x, 表: dict):
     return [_換(y, 表) for y in x] if isinstance(x, list) else re.sub('空\\d+', lambda m: 表.get(m[0], m[0]), str(x))
+路由們 = []
 錯們 = []
 
 class 出錯(Exception):
@@ -163,6 +164,38 @@ def _用到(行們: list) -> set:
     return {p for 源 in _源們(行們).values() for _, p, _ in _文們(源)}
 
 def 讀一句(句: str, 讀者們: list) -> list:
+    共 = next((r for r in 讀者們 if getattr(r, '__name__', '') == '行成事實'), None)
+    if 共 is None:
+        return _各讀各的(句, 讀者們)
+    舊, 先, 數位 = ([r for r in 讀者們 if r is not 共], _叫(共, 句), {d.位: d.字 for d in 數們(句)})
+    吃, 想吃 = (_用到(先) & {*數位}, {})
+
+    def 剩下的(讀):
+
+        def 讀剩(句):
+            行們 = list(讀(句))
+            if (搶 := (_用到(行們) & 吃)):
+                想吃[讀剩.__name__] = [數位[p] for p in sorted(搶)]
+            return [] if 搶 or 語.取欄(行們, '不懂') else 行們
+        讀剩.__name__ = getattr(讀, '__name__', '讀者')
+        return 讀剩
+
+    def 記(結果: str, 行們們: list) -> list:
+        誰 = lambda 們: sorted({str(源[2]) for 行們 in 們 for 源 in _源們(行們).values()})
+        筆 = {'句': 句, '誰吃': 誰([先]) if 結果 == '共用先讀' else 誰(行們們), '吃的字': [數位[p] for p in sorted(吃)], '也想吃': dict(想吃), '結果': 結果}
+        if 筆 not in 路由們:
+            路由們.append(筆)
+        return 行們們
+    if not 先:
+        return 記('共用沒讀，舊的讀', _各讀各的(句, 舊))
+    if (不懂 := 語.取欄(先, '不懂')):
+        return 記(f"共用說不懂（{不懂[0]['詞']}），舊的讀", _各讀各的(句, 舊))
+    果 = _各讀各的(句, [lambda 句: 先, *map(剩下的, 舊)])
+    if (漏 := [d['詞'] for 行們 in 果 for d in 語.取欄(行們, '不懂')]):
+        return 記(f"共用吃了，剩下沒人讀（{'、'.join(漏)}），還給舊的", _各讀各的(句, 舊))
+    return 記('共用先讀', 果)
+
+def _各讀各的(句: str, 讀者們: list) -> list:
     數 = 數們(句)
     交 = [行們 for 讀 in 讀者們 if (行們 := _叫(讀, 句))]
     if len(交) > 1 and len((整 := [行們 for 行們 in 交 if (事 := 事實們(行們)) and all((拿(f[0]).整句歸我 for f in 事)) and ({d.位 for d in 數} <= _用到(行們))])) == 1:
@@ -186,6 +219,7 @@ def _沒讀完(句: str, 數: list, 交們: list) -> list:
     if len(用) != len(set(用)):
         return [語.行('不懂', '、'.join(sorted((_源們(行們)['1'][2] for 行們 in 交們))), 兩支都認, 句)]
     編 = {p + len(w) - len(w.split()[-1]) for 行們 in 交們 for 源 in _源們(行們).values() for _, p, w in _文們(源) if _有編號(w)}
+    編 |= {_字和位(d['原字'])[1] for 行們 in 交們 for d in 語.取欄(行們, '用') if d['說'] == '哪一個'}
     漏 = [d.字 for d in 數 if d.位 not in 用 and d.位 not in 編] or (_沒交代(句, 數, 交們) if 交們 else [])
     return [語.行('不懂', 指揮, '、'.join(漏), 句)] if 漏 else []
 
@@ -229,6 +263,10 @@ class 指揮帳:
     @property
     def 句號(self) -> int:
         return self.提到們[0][0] if self.提到們 else -1
+
+    def 說過好幾個(self) -> dict:
+        群 = {x.號 for _, 們 in self.提到們 for x in 們 if x.多}
+        return {h: x._replace(多=x.多 or h in 群) for h, x in self.提過.items()}
 
     def 可能是(self, 格: str) -> list:
         return [self.填[格]] if 格 in self.填 else self.未定.get(格, [格])
@@ -282,6 +320,7 @@ def _稱呼是誰(句: str, 帳) -> dict:
 def _剖東西(句: str, 名們, 數位: set):
     import 骨架
     import 換成問的單位
+    from 基本.剖 import 是助當名
     文 = 骨架._剖(re.sub('\\bx\\b', '7', 句))
     全名 = {}
     for t in 文:
@@ -291,7 +330,7 @@ def _剖東西(句: str, 名們, 數位: set):
                     全名[t.i], 全名[受.i] = (受, None)
         if t.text.lower() in 字表()['一群的字'] and t.i not in 全名 and any((p.dep_ == 'pobj' and p.pos_ == 'NOUN' for c in t.children if c.text == 'of' for p in c.children)):
             全名[t.i] = None
-    專 = {t.i for t in 文 if t.pos_ == 'PROPN' or (t.i == 0 and t.pos_ == 'NOUN' and t.text.istitle() and 補空格.是人名(t.text))}
+    專 = {t.i for t in 文 if t.pos_ == 'PROPN' or (t.i == 0 and t.pos_ == 'NOUN' and t.text.istitle() and 補空格.是人名(t.text)) or 是助當名(t)}
 
     def 在(p, 名):
         return 名[0] <= p < 名[0] + len(名[1])
@@ -300,7 +339,7 @@ def _剖東西(句: str, 名們, 數位: set):
             continue
         if t.text == '$':
             字, 位, 類, 我 = (字表()['一樣的字']['$'], t.idx, '錢', None)
-        elif (t.pos_ in ('NOUN', 'PROPN') or _當名詞(t)) and t.dep_ != 'compound' and (t.idx not in 數位) and (t.text.lower() not in 字表()['不算東西的字']):
+        elif (t.pos_ in ('NOUN', 'PROPN') or _當名詞(t) or t.i in 專) and t.dep_ != 'compound' and (t.idx not in 數位) and (t.text.lower() not in 字表()['不算東西的字']):
             前 = [c for c in t.children if c.i < t.i and c.dep_ in ('compound', 'amod') and (c.idx not in 數位) and (c.text.lower() not in 字表()['不算名字的形容詞'])]
             我 = next((n for n in 名們 if 在(t.idx, n)), None)
             if not 我 and any((在(c.idx, n) for c in 前 for n in 名們)):
@@ -317,7 +356,13 @@ def _剖東西(句: str, 名們, 數位: set):
             if (受 := 全名.get(t.i)):
                 修 = [c.text.lower() for c in 受.children if c.i < 受.i and c.dep_ in ('compound', 'amod')]
                 字 = ' '.join([字, 'of', *修, 骨架._原形(受)])
-            類 = _大類(字.split(' of ')[0], t.text, t.dep_ in ('nsubj', 'nsubjpass', 'dative'), t.i in 專)
+            成 = '人' if 是助當名(t) else 接基本行.挑成(句, t.idx, t.text) if t.i in 專 else ''
+            是人 = 成 == '人'
+            if 成 == '時間':
+                字 = 'in ' + 字
+            if 是人 and 我 and 我[1].endswith(t.text):
+                位, 字 = 我[:2]
+            類 = '人' if 是人 else _大類(字.split(' of ')[0], t.text, t.dep_ in ('nsubj', 'nsubjpass', 'dative'), t.i in 專)
         else:
             continue
         主 = next((c for c in t.head.children if c.dep_ == 'nsubj'), None) if t.dep_ == 'attr' and 類 == '人' else None
@@ -367,7 +412,7 @@ def 提到(句: str, 行們, 名們=(), 基=(), 略=(), 有幾個=()) -> str:
             return
         if 類 == '容器' and (not 多) and 字.lower().startswith('empty ') and (not any((x.字.lower().split()[-1] == 字.lower().split()[-1] for x in 舊.values()))):
             字, 位 = (字[6:], 位 + 6)
-        if (認 := 同名.認(句, 位, 字, 類, 多, 帳, 位 in 有幾個, 有的)):
+        if (認 := 同名.認(句, 位, 字, 類, 多, 帳, 位 in 有幾個, 有的, 基 or 接基本行.誰是誰(str(句)))):
             if 認[0] == '不清' and any((p <= 位 < p + len(w) for p, w, _ in 名們)):
                 raise 認不得(認[1])
             if 認[0] == '同':
@@ -398,10 +443,11 @@ def 提到(句: str, 行們, 名們=(), 基=(), 略=(), 有幾個=()) -> str:
         *前, 末 = w.split()
         if any((p <= q < p + len(w) for _, q in 出)) or 末.lower() in {'$', *字表()['不算東西的字'], *字表()['代名詞']} or p in 數位:
             continue
-        專名 = 末[0].isupper() and (p > 0 or 補空格.是人名(末))
+        是人 = 末[0].isupper() and 接基本行.挑成(句, p + len(w) - len(末), 末) == '人'
+        專名 = 是人 or (末[0].isupper() and (p > 0 or 補空格.是人名(末)))
         原 = 末 if 專名 else 詞形.幹(末.lower()) or 末.lower()
         原 = 字表()['一樣的字'].get(原, 原)
-        記(' '.join([*(x if 專名 else x.lower() for x in 前), 原]), _大類(原, 末, 主位, 專名), p, not 專名 and 原 != 末.lower())
+        記(' '.join([*(x if 專名 else x.lower() for x in 前), 原]), '人' if 是人 else _大類(原, 末, 主位, 專名), p, not 專名 and 原 != 末.lower())
     return 語.行('句', 帳.句號 + 1, '、'.join((x for x, _ in sorted(出, key=lambda x: x[1]))))
 
 def _第幾個(n: int) -> str:
@@ -439,6 +485,7 @@ def _組一句(句: str, 交們: list, 行們: list, 前文=(), 同句=0) -> lis
     交們, 群行, 群位 = _說那一群(句, 交們, 行們, max((int(d['代號'][1:]) for d in 語.取欄(行們, '空')), default=0))
     出 = [提到(句, 行們, _寫的名字(交們), 基, 群位, _講有幾個的(交們))]
     出 += 接基本行.卡們(出[0], 基, 指揮帳(行們).提過, 指揮) if 基 else []
+    出 += 同名.歸行(句, 出[0], 基 or 接基本行.誰是誰(str(句)), 指揮帳(行們), 指揮, {_字和位(d['原字'])[1] for 交 in 交們 for d in 語.取欄(交, '用') if d['說'] == '哪一個'})
     if not 交們:
         return 出 + 壞 if 壞 or _背景(句, 出) else 出 + [語.行('不懂', 指揮, 無關, 句)]
     帳 = 指揮帳([*行們, *出])
@@ -509,6 +556,12 @@ def _補空格(句: str, 新: list, 行們: list, 前文=(), 同句=0) -> list:
         if 代 in 帳.填:
             continue
         f, 旁 = next(((f, 旁) for f in 帳.事實 if (旁 := 拿(f[0]).旁邊的人(f[3:], 代)) is not None))
+        if 空['缺'] == '人' and 空['原字'].split('@')[0].lower() in 字表()['指前面那些']:
+            前 = [g for g in 帳.事實 if g[1].startswith(f'S{帳.句號 - 1}.')]
+            if len(前) != 1 or 前[0][0] != '量':
+                return 新 + [語.行('不懂', 指揮, f"{空['原字'].split('@')[0]} 指前面哪個數，說不清", 句)]
+            新.append(語.行('填', 代, 前[0][3], '前一句說的那一筆', '', 指揮))
+            continue
         定 = 拿(f[0]).補(空, f, 看(帳, _源們([*行們, *新]), 句, 空們, 行們, 前文=前文, 同句=同句))
         if isinstance(定, tuple) and (not 定[0]):
             return 新 + [語.行('不懂', 指揮, 定[1], 句)]
@@ -531,11 +584,11 @@ def _補空格(句: str, 新: list, 行們: list, 前文=(), 同句=0) -> list:
             空 = {**空, '缺': '誰或什麼'}
             候 = [c for c in 補空格.找人(提到們, [帳.填.get(x, x) for x in 旁], 缺=空['缺']) if c[0] in 有的]
         elif 空['缺'] == '人':
-            東西 = {o for g in 帳.事實 for _, o in _帳格(g)}
+            東西 = {o for g in 帳.事實 for p, o in _帳格(g) if 帳.填.get(p, p) != '那裡'}
             候 = 補空格.找人(提到們, [*(帳.填.get(x, x) for x in 旁), *東西])
         else:
             候 = 補空格.找東西(next((有 for x in 旁 if (有 := 帳.有的(x, f[1]))), []), 提到們)
-        候 = 補空格.分類別({**空, **_動作(句, int(位) if 位 else None, 空['缺'])}, 候, 帳.提過)
+        候 = 補空格.分類別({**空, **_動作(句, int(位) if 位 else None, 空['缺'])}, 候, 帳.說過好幾個() if 空['缺'] == '人' and 空['原字'].split('@')[0].lower() in 字表()['代名詞'] and 字表()['代名詞'][空['原字'].split('@')[0].lower()].get('好幾個') else 帳.提過)
         if not 候 and {'x', '-x'} & set(攤(f)):
             return 新 + [語.行('不懂', 指揮, f"{代} 補不上：{空['原字'] or '沒寫'}（{空['缺']}）", 句)]
         候 = 拿(f[0]).挑(空, f, 候, 看(帳, _源們([*行們, *新]), 句, 空們, 行們, 前文=前文, 同句=同句))
@@ -773,7 +826,7 @@ class 看:
             if x.類 == '時間' and (not x.字.isascii()):
                 if x.字 not in 用處的字('現在', '一開始') and 我 == next((p for p in 起們 if p >= x.位), 我):
                     出.add(x.字)
-            elif (日 := ({*x.字.lower().split()} & {*字表()['哪天的字']})):
+            elif x.類 != '人' and (日 := ({*x.字.lower().split()} & {*字表()['哪天的字']})):
                 在 = [p for p in 起們 if p <= x.位]
                 出 |= 日 if not 在 or 在[-1] == 我 else set()
         return 出
@@ -824,7 +877,7 @@ class 看:
 
     def 格們(self, 人, 物) -> list:
         全 = list(dict.fromkeys((g for f in self.事們 for g in _帳格(f))))
-        if any((o == 人 for _, o in 全)):
+        if any((o == 人 for _, o in 全)) and 人 not in self.__dict__.get('乘過幾隻', {}).values():
             raise 分不清(f'{self.叫(人)} 有好幾個，寫的是每一個還是全部')
         有 = [o for p, o in 全 if p == 人]
         if self.提過[物].類 == '錢' and (別種 := [o for o in 有 if o != 物 and self.提過[o].類 == '錢' and (' ' not in self.提過[o].字)]):
@@ -854,13 +907,19 @@ class 看:
 class 寫簿:
 
     def __init__(self, 簿, 事們=(), 問='', 角色=None):
-        self.簿, self.見, self.事們, self.角色, self.記, self.數 = (簿, set(), 事們, 角色, {}, {})
+        self.簿, self.見, self.事們, self.角色, self.記, self.數, self.等 = (簿, set(), 事們, 角色, {}, {}, {})
         self.要的 = set(re.findall('⟨(.+?)⟩', f'{問} {事們}'))
 
     def 要數(self, 號) -> bool:
         return 號 in self.要的
 
     def 記數(self, 號, 值):
+        if (名 := self.等.pop(號, None)):
+            if isinstance(值, str):
+                __import__('事實_比較').一樣(self, 名, 值)
+            else:
+                self.簿.量名[名] = 值
+            值 = 名
         if self.要數(號) and (not isinstance(值, str)):
             名 = self.簿.新量名('數')
             self.簿.量名[名], 值 = (值, 名)
@@ -868,6 +927,8 @@ class 寫簿:
 
     def 值(self, v):
         if (m := re.fullmatch('⟨([^⟨⟩]+)⟩', str(v))):
+            if m[1] not in self.數:
+                self.數[m[1]] = self.等[m[1]] = self.未知('數')
             return self.數[m[1]]
         if re.fullmatch('k\\d+', str(v)):
             self.簿.量名[v] = None
@@ -979,14 +1040,24 @@ def _漏的數(題: str, 問: str, 行們: list, 問行們: list, 找們: list) 
     def 數出(句):
         return [d for d in 數們(句) if d.值 not in (None, 'x')]
 
+    def 格裡的數(w):
+        if not re.search('[一-鿿]', w) or not 接基本行.是中文(w):
+            return 數出(w)
+        from 常識 import 中文數
+        值 = 中文數.值(w)
+        return 數出(w) if 值 is None else [數字(0, w, str(值))]
+
     def 寫了(行, 依):
-        return [d.值 for 源 in _源們(行).values() for 格, _, w in _文們(源) if 依 or 格 != '依' for d in 數出(w)]
+        return [d.值 for 源 in _源們(行).values() for 格, _, w in _文們(源) if 依 or 格 != '依' for d in 格裡的數(w)]
     拆的 = [str(F(n)) for d in 語.取欄(行們, '拆') for n in re.findall('\\d+(?:/\\d+|\\.\\d+)?', re.sub('@\\d+', '', d['補的']))]
     丟了 = [x.值 for d in 語.取欄(行們, '丟') for x in 數出(d['丟的'])]
     幾人 = {F(d['填了'].count('+') + 1) for d in 語.取欄(問行們, '填') if '+' in d['填了']}
     幾人 = [d.值 for d in 數出(題) if re.match(' of them\\b[^.]*\\?', 題[d.位 + len(d.字):]) and F(d.值) in 幾人]
     換掉 = [x.值 for d in 語.取欄(問行們, '丟') if d['為什麼'].startswith('換成 ') for x in 數出(d['丟的']) if x.值 not in {y.值 for y in 數出(d['為什麼'].split('（')[0])}]
-    for 文, 有 in ((題, 寫了([*行們, *問行們], True) + 拆的 + 丟了 + 幾人 + 換掉), (問, 寫了(問行們, False) + 換掉)):
+
+    def 哪一個(行):
+        return [d['值'] for d in 語.取欄(行, '歸') if d['哪種'] == '說一個']
+    for 文, 有 in ((題, 寫了([*行們, *問行們], True) + 拆的 + 丟了 + 幾人 + 換掉 + 哪一個([*行們, *問行們])), (問, 寫了(問行們, False) + 換掉 + 哪一個(問行們))):
         for d in 數出(文):
             if d.值 in 有:
                 有.remove(d.值)
@@ -1141,6 +1212,7 @@ def 讀者們() -> list:
 
 def 解(題: str, 用=None) -> dict:
     錯們.clear()
+    路由們.clear()
     import 拔問
     from 概念 import 傳行
     題, 幾位 = 拔問.拿掉吩咐(題)
@@ -1169,7 +1241,7 @@ def 解(題: str, 用=None) -> dict:
             elif F(str(果['答'])) != F(旁['答']):
                 果 = {**果, '判': '拒', '答': None, '因': f"兩邊答得不一樣：{果['答']}、{旁['答']}"}
     錯 = list(dict.fromkeys(錯們))
-    return {**果, '出錯': 錯, **({'判': '拒', '答': None, '因': f'程式出錯：{錯[0]}', '選': [], '表': ''} if 錯 else {})}
+    return {**果, '路由': list(路由們), '出錯': 錯, **({'判': '拒', '答': None, '因': f'程式出錯：{錯[0]}', '選': [], '表': ''} if 錯 else {})}
 
 def _記成進出的句(題: str, 行們: list) -> set:
     描述 = 切題(題)[0]
@@ -1183,12 +1255,24 @@ def _記成進出的句(題: str, 行們: list) -> set:
 
 def _解(題: str, 用: list) -> dict:
     描述, 問句, 搬來 = 切題(題)
+    果 = _解句們(題, 描述, 問句, 搬來, 用)
+    if 果['判'] == '答' or 錯們 or (not 問句.endswith(('?', '？'))):
+        return 果
+    from 概念 import 跟帳無關
+    if not (丟 := 跟帳無關.哪幾句(描述, 問句)):
+        return 果
+    新 = _解句們(題, [s for i, s in enumerate(描述) if i not in 丟], 問句, sum((i not in 丟 for i in range(len(描述) - 搬來, len(描述)))), 用, [語.行('丟', 描述[i], 因, 指揮) for i, 因 in 丟.items()])
+    return 新 if 新['判'] == '答' else 果
+
+def _解句們(題: str, 描述: list, 問句: str, 搬來: int, 用: list, 丟們=()) -> dict:
     果 = {'判': '拒', '答': None, '因': '', '行們': [], '問行們': [], '選': [], '表': ''}
     if any((s.endswith(('?', '？')) for s in 描述)) or not 問句.endswith(('?', '？')):
         return {**果, '因': '要剛好一個問句，放在最後'}
-    果['行們'] = 收描述(描述, 用, 搬來=搬來)
+    果['行們'] = [*丟們, *收描述(描述, 用, 搬來=搬來)]
     if (壞 := _要緊的不懂(果['行們'], [])):
         return {**果, '因': f"描述沒讀懂（{壞['詞']}）：{壞['原句']}"}
+    if (均 := __import__('問平均').答(描述, 問句, 果['行們'], 用)) is not None:
+        return {**果, **均}
     空句 = 問句轉換(問句, ' '.join(描述))
     問行們 = 收描述([空句], 用, 果['行們'])[len(果['行們']):] if 空句 else []
     if (都認 := [d for d in 語.取欄(問行們, '不懂') if d['詞'] == 兩支都認]):

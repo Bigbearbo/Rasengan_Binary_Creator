@@ -15,3 +15,10 @@ def _表() -> dict:
 
 def 另一半(字: str) -> frozenset:
     return frozenset(_表().get(字.lower(), ()))
+
+@lru_cache(1)
+def _字頭() -> tuple:
+    return tuple(json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['否定字頭'])
+
+def 相反(長: str, 短: str) -> bool:
+    return any((長.lower() == 頭 + 短.lower() for 頭 in _字頭()))

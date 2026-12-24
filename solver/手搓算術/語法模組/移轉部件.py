@@ -250,7 +250,8 @@ def 頭是(原, 字頭) -> bool:
 def _寫(記, 料, v, 原, 向) -> None:
     號 = v['號']
     角 = {色: 料.誰(號, 色) for 色 in 看得懂的角}
-    被 = '空' in 角['主']
+    省主 = any((r['角色'] == '主' and r['誰'] == '空' and (r['寫的'] == '主動') for r in 料.角[號]))
+    被 = '空' in 角['主'] and (not 省主)
     if 向 == '搬':
         物, 甲, 乙 = 料.搬(v)
         值, 數 = _多少(料, 物)
@@ -360,7 +361,7 @@ def _寫(記, 料, v, 原, 向) -> None:
             值, 數 = _值(物) if isinstance(物, dict) else _多少(料, 物, 自己)
         if 原 == 'leave' and 值 == 'x':
             raise 不會(v['原字'])
-        來, 去 = _兩頭(向, 對方, 還, 頭, any((r['角色'] == '到' and r['依據'] == 'to' for r in 料.角[號])), bool(到), *(lambda 們=們: _人(料, 們[0], 們 is 主) if 們 else None for 們 in (主, 到, 從)))
+        來, 去 = _兩頭(向, 對方, 還, 頭, any((r['角色'] == '到' and r['依據'] == 'to' for r in 料.角[號])), bool(到), *(lambda 們=們: _人(料, 們[0], 們 is 主) if 們 else '沒寫' if 省主 and 們 is 主 else None for 們 in (主, 到, 從)))
         if 自己 and (not 從):
             來 = '外' if 向 != '失' else 來
         if 省了:

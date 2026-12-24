@@ -208,7 +208,7 @@ def _讀(筆, 句: str, 有: str, 始: str) -> list:
         時 = 時 or ('現在' if m['今'] else '起初' if m['初'] else None)
         筆.用到組(m, 起, {'今': '時候', '初': '時候'})
     elif (m := re.match(f"(?P<主>(?!(?:The|A|An|His|Her|Their|Another) (?:{有}) )[A-Za-z][A-Za-z.' -]*?|(?:The|A|An|His|Her|Their|Another) store) (?:(?P<副>now|currently|also|still|only|already|each|originally|initially|then) )?(?P<動>{始}|{有}) (?!owners?\\b|keepers?\\b|clerks?\\b|managers?\\b)(?P<副二>now |still |only |just )?", 文)):
-        if _不實.search(m['主']) or (m['副'] == 'each' and m['主'].lower() != 'they' and (not re.fullmatch('[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+', m['主']))):
+        if _不實.search(m['主'] if m['動'] in ('have', 'own', 'hold') else re.sub('\\b(?:May|Will)$', 'Tom', m['主'])) or (m['副'] == 'each' and m['主'].lower() != 'they' and (not re.fullmatch('[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+', m['主']))):
             return []
         主段 = (起 + m.start('主'), 起 + m.end('主'))
         筆.用到組(m, 起, {'副': '時候', '動': '動', '副二': '時候'})
@@ -242,7 +242,11 @@ def _讀(筆, 句: str, 有: str, 始: str) -> list:
     if 時 and 時尾 and (時 != 時尾):
         raise _不懂('時間')
     時 = 時 or 時尾 or '沒說'
-    if (w := next((w for w in re.findall('[a-z]+', 餘[:長]) if w in _約 and (not (w == 'some' and re.search('\\d.* and some (?!of\\b)[a-z]', 餘[:長])))), None)):
+    沒量 = 餘
+    for d in 筆.數:
+        if d.值 is not None and re.search('\\bdozen\\b', d.字) and (d.位 >= 餘起):
+            沒量 = 沒量[:d.位 - 餘起] + '0' * len(d.字) + 沒量[d.位 - 餘起 + len(d.字):]
+    if (w := next((w for w in re.findall('[a-z]+', 沒量[:長]) if w in _約 and (not (w == 'some' and re.search('\\d.* and some (?!of\\b)[a-z]', 餘[:長])))), None)):
         raise _不懂(w)
     們 = _東西們(筆, 餘起, 餘起 + 長)
     if sum((bool(物 and _裝量.match(物.字.split(' of ')[0])) for _, 物 in 們)) > 1 and (not (all((物 and ' of ' in 物.字 for _, 物 in 們)) and len({物.字.split(' of ')[1] for _, 物 in 們}) == len(們))):

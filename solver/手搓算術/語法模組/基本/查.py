@@ -66,6 +66,11 @@ def 鈔票() -> frozenset:
     return frozenset(問句讀法.載()['持鈔']['鈔詞'])
 
 @lru_cache(4096)
+def 是現金(原形: str) -> bool:
+    from 大類小類 import _是一種
+    return 原形 in 鈔票() or 原形 == 'coin' or _是一種(原形, 'coin')
+
+@lru_cache(4096)
 def 動作類(動: str) -> str:
     if not 動.isascii():
         檔 = Path(__file__).with_name('中文') / '對照表.json'

@@ -84,6 +84,28 @@
   [
    "broken",
    "intact"
+  ],
+  [
+   "agree",
+   "disagree"
+  ],
+  [
+   "lit",
+   "unlit"
+  ],
+  [
+   "ripe",
+   "unripe"
   ]
- ]
+ ],
+ "否定字頭": [
+  "un",
+  "in",
+  "im",
+  "ir",
+  "il",
+  "dis",
+  "non"
+ ],
+ "否定字頭說明": "disagree＝dis＋agree：去掉字頭剩下的是一個字，意思相反，不能當成同一個字的變形。"
 }

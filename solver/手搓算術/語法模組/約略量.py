@@ -87,6 +87,9 @@ def 答(q: str, 解) -> dict:
     r = dict(r, 約略=記)
     if r.get('判') == '答' and r.get('答') is not None:
         r['約略答'] = _用到(淨, 記, r['答'], 解)
+        import 題文正規
+        if r['約略答'] and re.search('(?i)\\b(?:' + '|'.join(_表()['剛好']) + ')\\b', 題文正規.切句(q)[-1]):
+            return dict(r, 判='拒', 答=None, 因=f"【規則守門】題目只說 {記[0]['詞']} {記[0]['數']}，問的是剛好（原答 {r['答']}）", 類='規則守門', 來源='約略量·問剛好', 約略答=False, 答顯示=None, 答句=None)
         if r['約略答']:
             for k in ('答顯示', '答句'):
                 if isinstance(r.get(k), str):

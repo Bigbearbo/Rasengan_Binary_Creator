@@ -68,6 +68,12 @@ class _讀法:
                 continue
             if '動類' in 條 and _動類(動.get(d['號'], {}).get('原形', '')) not in 條['動類']:
                 continue
+            if any((r['號'] == d['號'] and (r['角色'] in 條.get('同一件沒有', ()) or r['依據'] in 條.get('前面沒有', ())) for r in 全角)) or ('同一件有' in 條 and (not any((r['號'] == d['號'] and r['角色'] in 條['同一件有'] for r in 全角)))):
+                continue
+            if '前面有' in 條 and (not any((r['號'] == d['號'] and r['角色'] == '時' and (r['依據'] in 條['前面有']) for r in 全角))):
+                continue
+            if '主是' in 條 and (not any((r['號'] == d['號'] and r['角色'] == '主' and (r['誰'] in 詞) and (詞[r['誰']]['型別'] in 條['主是']) for r in 全角))):
+                continue
             if '受' in 條:
                 受們 = [詞[r['誰']] for r in 全角 if r['號'] == d['號'] and r['角色'] == '受' and (r['誰'] in 詞)]
                 型們 = {'地方' if _也是地方(x['原形']) else x['型別'] for x in 受們}
@@ -112,11 +118,17 @@ def 挑(句: str, 行們: list) -> tuple:
             continue
         if 們 == ['人'] and 原 == '時間' and 句子成分.是人名(m[0]):
             們 = ['人', '時間']
+        elif 們 == ['人'] and 原 in 表()['也能當名字']:
+            法 = _讀法(基本.照著讀(句, 當={**當, m.start(): '人'}), m.start(), '人')
+            if not 法.不通() and (條 := next((x for x in 表()['也能當名字'][原] if 法.合(x)), None)):
+                當[m.start()] = '人'
+                出.append((m.start(), '人', '推的', 條['因'], '人 ' + 原))
+            continue
         if '地方' in 們 and (not _真的地名(m[0])):
             們.remove('地方')
         if len(們) < 2 or (not 原 and '時間' not in 們):
             continue
-        型, 怎, 因 = 挑一個(lambda k: 基本.讀(句, 當={m.start(): k}), m.start(), 們, 原)
+        型, 怎, 因 = 挑一個(lambda k: 基本.照著讀(句, 當={**當, m.start(): k}), m.start(), 們, 原)
         if 原 == '地方' and 型 == '人' and (not 句子成分.是人名(m[0])) and ('在做事' not in 因):
             continue
         if 型 and 型 != 原 and (原 or 型 != '時間' or (怎 == '推的' and (not 因.startswith('當')))):
@@ -127,12 +139,12 @@ def 挑(句: str, 行們: list) -> tuple:
 
 def 讀(句: str) -> list:
     import 基本
-    行們 = 基本.讀(句)
+    行們 = 基本.照著讀(句)
     當, 出 = 挑(句, 行們)
     if not 出:
         return 行們
     if 當:
-        行們 = 基本.讀(句, 當=當)
+        行們 = 基本.照著讀(句, 當=當)
     號 = {d['位']: d['號'] for d in 語.取欄(行們, '詞')}
     for 位, 型, 怎, 因, 候 in 出:
         if str(位) in 號:

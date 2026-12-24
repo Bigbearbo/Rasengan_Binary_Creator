@@ -6,6 +6,7 @@ from pathlib import Path
 import 移轉字
 import 詞形
 from 移轉字 import 動詞表
+from 基本.查 import 用處的字
 from 讀者寫行 import 一句, 名字, 字表
 字 = {**移轉字.字, **json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))}
 _詞式 = re.compile("(?:Mrs?|Ms|Dr)\\.|[A-Za-z]+(?=n't\\b)|n't\\b|[A-Za-z]+(?:-[A-Za-z]+)*(?:'s\\b)?|[^\\sA-Za-z]")
@@ -318,7 +319,7 @@ def 讀後(們, i, 事) -> int:
         elif '值' not in 事 and '物主' not in 事 and re.fullmatch("[A-Z][a-z]+'s", w) and (i + 1 < len(們)) and 們[i + 1].數:
             事['物主'], i = (w, i + 1)
         elif '值' not in 事 and '收' not in 事 and (not w.endswith("'s")):
-            k = next((k for k in range(i + 1, len(們)) if 們[k].數 and (not (們[i] == 'x' and k == i)) or _冠(們, k) or 們[k].低 == 'the' or _整堆(們, k)), len(們))
+            k = next((k for k in range(i + 1, len(們)) if 們[k].數 and (not (們[i] == 'x' and k == i)) or _冠(們, k) or 們[k].低 == 'the' or (們[k].低 in 字['誰的'] and [w.低 for w in 們[k + 1:k + 2]] == ['own']) or _整堆(們, k)), len(們))
             if k == len(們) or k - i > 4 or (not _像人(們[i:k])):
                 raise _不懂(' '.join(們[i:]))
             事['收'], 事['直接'], i = (們[i:k], True, k)
@@ -365,6 +366,8 @@ def 讀物(們, i, 事) -> int:
         事['依'], i = ((*事['依'], 們[i + 1].數), i + 2)
     事['of the'] = 們[i + 1] if i + 1 < len(們) and 們[i].低 == 'of' and (們[i + 1].低 in ('the', 'his', 'her', 'their', 'its')) else None
     while i < n and 們[i].低 in 字['墊']:
+        if 們[i].低 in 用處的字('又一份') and 事.get('動') and (not 事.get('被')):
+            事['依'] = (*事['依'], 名字(們[i].起, str(們[i])))
         們[i].說, i = ('哪些', i + 1)
     if i < n and 們[i].低 == 'x' and (量 != 'x'):
         事['物'] = [們[i]]

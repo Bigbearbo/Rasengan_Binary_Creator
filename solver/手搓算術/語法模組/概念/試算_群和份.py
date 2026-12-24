@@ -1,9 +1,16 @@
 # -*- coding: utf-8 -*-
+import json
 from fractions import Fraction as F
+from functools import lru_cache
+from pathlib import Path
 import 螺旋語 as 語
 from 基本.查 import 查行
 from 概念 import 群和份 as 群
-from 概念.群和份 import _不算樣, _什麼人都可能是, _剩, _同源, _同群, _大類, _度量, _整數, _根, _變動, _通稱, _鏈, 不懂, 份表, 看
+from 概念.群和份 import _說樣子, _不算樣, _什麼人都可能是, _剩, _同源, _同群, _大類, _度量, _整數, _根, _變動, _通稱, _鏈, 不懂, 份表, 看
+
+@lru_cache(1)
+def _時間字() -> frozenset:
+    return frozenset(json.loads((Path(__file__).resolve().parents[1] / '字義.json').read_text(encoding='utf-8'))['時間'])
 
 def 問(問行: list, 行們: list, 行們們: list) -> tuple:
     try:
@@ -34,7 +41,7 @@ def _問(料: 看, 行們, 料們) -> str:
     if not 料.事們(h):
         字 |= 料.全字() - {'be', 'have', 'do'}
     字 = 字 | {_根(料.卡[d['號']]['原字']) for d in 料.全部('沒讀') if d['號'] in 料.卡} - {群['名']}
-    字 = {w for w in 字 if w != 群['名'] and (not (w.isdigit() and w == 群['值']))} - {'neither', 'nor', 'how', 'many', 'still'}
+    字 = {w for w in 字 if w != 群['名'] and (not (w.isdigit() and w == 群['值']))} - {'neither', 'nor', 'how', 'many', 'still', 'yet'}
     全 = set().union(*(料2.意(x) for 料2 in 料們 for x in 料2.卡), *({_根(v['原形'])} for 料2 in 料們 for v in 料2.動們), *(樣 for _, 樣, _ in 份.values()))
     for w in list(字):
         if w not in 全 and w.startswith('un') and (_根(w[2:]) in 全) and (not 否):
@@ -94,6 +101,15 @@ def _問(料: 看, 行們, 料們) -> str:
     if len(中) == 1 and (沒 := {w for w in 字 - 要 - 首字 - _通稱 - _剩 - 同問 if not _大類(w, 群['名']) and (not any((_同源(w, x) for x in 首字 | 要)))}):
         raise 不懂(f"{'、'.join(sorted(沒))} 跟哪一份有關，看不出來")
     if len(中) == 1:
+        句 = {d['號']: d for d in 語.取欄(行們, '份')}
+        for g, d in 句.items():
+            料2 = 料們[int(d['句']) - 1]
+            if d['從'] == 中[0] and any((料2.類.get(v['號']) in ('拿到', '交出去', '用掉', '用錢換出去', '用錢換進來') and _根(v['原形']) in 份[g][1] for v in 料2.動們)):
+                raise 不懂('問的那一份後來又有進出，歸移轉')
+        料2, 問修 = (料們[int(句[中[0]]['句']) - 1], 字 | 原 | {_根(m['修']) for ms in 料.修.values() for m in ms})
+        if (少 := ({_根(m['修']) for v in 料2.動們 if _根(v['原形']) in 份[中[0]][1] & 要 for m in 料2.修.get(v['號'], []) if not _說樣子(m['修'].lower())} & 份[中[0]][1] - 問修 - _時間字())):
+            raise 不懂(f"那一份說的是 {'、'.join(sorted(少))}，問句沒說")
+    if len(中) == 1:
         料2 = 料們[next((int(d['句']) for d in 語.取欄(行們, '份') if d['號'] == 中[0])) - 1]
         for a in 料2.類:
             for 色 in ('樣', '主', '受', '處'):
@@ -118,6 +134,14 @@ def _問(料: 看, 行們, 料們) -> str:
         並 = [首料.意(x) for x in 首料.誰(r['號'], r['角色']) if x in 首料.卡 and x != 首號]
         if r['角色'] != '主' and len(並) > 1 and (0 < sum((bool(x & 問全) for x in 並)) < len(並)):
             raise 不懂('整群裡有好幾種，只問其中一種')
+    if len(中) == 1:
+        料2 = 料們[next((int(d['句']) for d in 語.取欄(行們, '份') if d['號'] == 中[0])) - 1]
+        for d in 料2.全部('並列'):
+            們 = [x for h2 in d['號們'].split('、') if (x := (料2.意(h2) & 份[中[0]][1]))]
+            if len(們) > 1 and any((x & 要 for x in 們)) and (not all((x <= 要 for x in 們))):
+                raise 不懂('那一份有好幾種，只問其中一種')
+    if 'neither' in 原 and len(中) == 1 and (not 否):
+        否 = True
     if 'not' in 原 and (not 否):
         raise 不懂('有 not，沒讀到是哪一件事')
     if 否 and 要 <= 後 and (len(中) != 1) and (頂 := [g for g in 份 if 份[g][1] and 份[g][2] not in ('其餘', '空') and ('不' not in 份[g][1]) and (份[g][0] == '群1' or not 份[份[g][0]][1])]) and all((份[g][0] in ('群1', *頂) or not 份[份[g][0]][1] for g in 份)):

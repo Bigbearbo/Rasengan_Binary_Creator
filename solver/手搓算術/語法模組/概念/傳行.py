@@ -10,7 +10,7 @@ from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
-_不算認領 = ('疑', '不懂', '空', '沒用', '沒乘', '清', '憑', '比誰')
+_不算認領 = ('疑', '不懂', '空', '沒用', '沒乘', '清', '憑', '疑種', '比誰')
 一題最多, 留最後 = (200, 10)
 
 class 超時(Exception):

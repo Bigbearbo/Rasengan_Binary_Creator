@@ -60,11 +60,16 @@ class 看得到的:
         self.疑 = [(d['號'], d['為什麼']) for d in 語.取欄(行們, '疑')]
         self.比字 = [self.字[k] for k, v in self.級.items() if v == '比較']
         self.個數 = {x for _, _, x in self.量字}
+        self.指前 = None
         self._補卡()
 
     def _補卡(self):
         表 = 字表()
-        for 號 in {誰 for _, 角, 誰, _ in self.角 if 角 in ('主', '比') and 誰 in self.字}:
+        for 動, 角, 號, _ in list(self.角):
+            if 角 == '主' and 號 in self.字 and (self.字[號].lower() in 表['前面那些']) and (self.動.get(動, {}).get('原') == 'be') and self.角們(動, '比'):
+                self.卡[號] = {'型': '代', '多': False, '字': self.字[號], '原': self.字[號].lower(), '位': self.字位[號]}
+                self.指前 = 動
+        for 號 in {誰 for _, 角, 誰, _ in self.角 if 角 in ('主', '比') and 誰 in self.字 and (誰 not in self.卡)}:
             w, p = (self.字[號], self.字位[號])
             if self.級[號] == '比較' or not w.isalpha() or w.lower() in 表['不是名字'] or (not (w[0].isupper() or w.lower() in 表['第幾個'])):
                 continue
@@ -295,6 +300,8 @@ def _一動(行, 動) -> 比較 | None:
     受 = 受[0] if 受 else None
     樣 = [行.字.get(x, '') for x, _ in 行.角們(動, '樣')]
     樣卡 = next((x for x, _ in 行.角們(動, '樣') if x in 行.卡), None)
+    if 動 == 行.指前 and 受 is None and 樣卡 and (行.卡[樣卡]['型'] not in ('人', '代', '度量', '時間', '錢')):
+        受, 樣卡 = (樣卡, None)
     比們 = [(行.正身(x), 線) for x, 線 in 行.角們(動, '比') if x in 行.卡 or x not in 行.字]
     if not 比們 and 原 not in 表['拿來比']:
         比們 = [(對, 'than') for 別, 值 in 行.動.items() if 值['原'] in 表['拿來比'] for 角 in ('到', '帶') for 對, _ in 行.角們(別, 角)]

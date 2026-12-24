@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
-import sys, random, collections
+import sys, random, collections, re
 sys.path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..'))
-import 指揮
 R = random.Random(int(sys.argv[1]) if len(sys.argv) > 1 else 5)
 每型 = int(sys.argv[2]) if len(sys.argv) > 2 else 24
 寫 = {2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 12: 'twelve', 15: 'fifteen', 20: 'twenty'}
@@ -60,27 +59,49 @@ def 出(型):
         a = 12 if 說軸 == 2 else a
         q = f'{人} has {N(a)} {物}. {他} has {倍} {物} as {小}. How many {物} does {他} have?'
         答 = [a * 2, a * 3, a // 2][說軸]
-    return (q, 答, (人軸, '東西' + 物軸, 數軸, f'說法{說軸 + 1}'))
+    抽樣 = (人軸, 他軸, 物軸, 說軸)
+    return (q, 答, 題面軸(q, *抽樣, 人, 他, 物))
+
+def 題面軸(q, 人軸, 他軸, 物軸, 說軸, 人, 他, 物):
+    文 = q.lower()
+    軸 = [f'說法{說軸 + 1}']
+    if 人.lower() in 文:
+        軸.append(人軸)
+    if 他.lower() in 文:
+        軸.append('第二人物' + 他軸)
+    if 物.lower() in 文:
+        軸.append('東西' + 物軸)
+    有數 = bool(re.search('\\b[0-9]+\\b', 文))
+    有字 = bool(set(re.findall('[a-z]+', 文)).intersection(寫.values()))
+    if 有數 and 有字:
+        軸.append('混用')
+    elif 有字:
+        軸.append('寫成字')
+    elif 有數:
+        軸.append('數字')
+    return tuple(軸)
 型們 = ['拿走剩幾個', '得到有幾個', '兩人一共', '比多少', '多幾個是幾個', '每個裡幾個', '平分', '買東西花多少', '找錢', '幾倍']
-總 = collections.Counter()
-軸計 = collections.defaultdict(collections.Counter)
-例 = []
-for 型 in 型們:
-    計 = collections.Counter()
-    for _ in range(每型):
-        q, 答, 軸 = 出(型)
-        r = 指揮.解一題(q)
-        我 = r.get('答')
-        k = '拒' if 我 is None else '對' if str(我) == str(答) else '錯'
-        計[k] += 1
-        總[k] += 1
-        for x in 軸:
-            軸計[x][k] += 1
-        if k != '對':
-            例.append((k, 型, 答, 我, q, str(r.get('因'))[:70]))
-    print(型, dict(計), flush=True)
-print('合計', dict(總))
-for x, c in sorted(軸計.items(), key=lambda t: -t[1]['對'] / sum(t[1].values())):
-    print(f"{x}: 對 {c['對']}/{sum(c.values())} 錯 {c['錯']}")
-for e in sorted(例, key=lambda e: e[0] != '錯')[:45]:
-    print(*e, sep=' | ')
+if __name__ == '__main__':
+    import 指揮
+    總 = collections.Counter()
+    軸計 = collections.defaultdict(collections.Counter)
+    例 = []
+    for 型 in 型們:
+        計 = collections.Counter()
+        for _ in range(每型):
+            q, 答, 軸 = 出(型)
+            r = 指揮.解一題(q)
+            我 = r.get('答')
+            k = '拒' if 我 is None else '對' if str(我) == str(答) else '錯'
+            計[k] += 1
+            總[k] += 1
+            for x in 軸:
+                軸計[x][k] += 1
+            if k != '對':
+                例.append((k, 型, 答, 我, q, str(r.get('因'))[:70]))
+        print(型, dict(計), flush=True)
+    print('合計', dict(總))
+    for x, c in sorted(軸計.items(), key=lambda t: -t[1]['對'] / sum(t[1].values())):
+        print(f"{x}: 對 {c['對']}/{sum(c.values())} 錯 {c['錯']}")
+    for e in sorted(例, key=lambda e: e[0] != '錯')[:45]:
+        print(*e, sep=' | ')

@@ -43,6 +43,12 @@ def 基本行(句: str) -> tuple:
     import 基本
     return tuple(基本.讀(句))
 
+def 挑成(句: str, 位: int, 字: str) -> str:
+    from 基本 import 多義的
+    if not re.search('[A-Za-z]', 字) or '時間' not in 多義的.候選(字):
+        return ''
+    return next((d['型別'] for d in 語.取欄(基本行(句), '詞') if d['位'] == str(位)), '')
+
 def 中文題(題: str) -> bool:
     return 是中文(題) and 開('中文')
 
@@ -53,8 +59,8 @@ def _主角(段: str) -> tuple:
     主 = {x[1]: x[3] for x in 行 if x[0] == '角' and x[2] == '主'}
     if '空' in 主.values():
         return (False, '' if set(主.values()) == {'空'} else None)
-    人 = [x for x in 行 if x[0] in ('詞', '代') and x[2].startswith('人')]
-    return (動 <= set(主), 人[0][4] if len(人) == 1 and 人[0][0] == '詞' and (set(主.values()) == {人[0][1]}) else None)
+    人 = [(x[1], x[4] if x[0] == '詞' else x[2]) for x in 行 if x[0] == '詞' and x[2] == '人' or (x[0] == '代' and x[3].startswith('人'))]
+    return (動 <= set(主), 人[0][1] if len(人) == 1 and set(主.values()) == {人[0][0]} else None)
 
 def _只說有(段: str) -> bool:
     行 = [x.split('｜') for x in 基本行(段)]
@@ -166,6 +172,9 @@ def 卡們(句行: str, 基: list, 提過: dict, 誰寫: str) -> list:
         因 = f'前面講過 {提過[號].字}' if 號 in 提過 else '新的'
         出.append(語.行('卡', 號, w['型別'] if w else '不明', 字, w['屬於'] if w else '', f"句{d['號']} {(w['號'] if w else '')}@{位}", 因 if w else 因 + '、基本行沒有，部件寫的', 誰寫))
     return 出
+
+def 誰是誰(句: str) -> tuple:
+    return 基本行(句) if 部件們() or 照基本行(句) else ()
 
 def 翻回(文: str, 行們: list) -> str:
     名 = {a: b for d in 語.取欄(行們, '句') for a, b in re.findall('([^、=]+)=[^=]+=(.+?)(?:·多)?@\\d+', d['提到'])}

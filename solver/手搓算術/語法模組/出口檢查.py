@@ -288,6 +288,8 @@ def _容器沒接到裡面的東西(q, 問, 表, r) -> str:
 
 def _問兩人沒寫合計(q, 問, 表, r) -> str:
     import 教材
+    if re.search('(?i)\\brespectively\\b', 問) and len(r.get('答們') or []) < 2:
+        return f"問的是各自幾個，只交了一個數（原答 {r.get('答')}）"
     if re.match('^How (?:many|much) .+? (?:do|did|will) both [A-Z][a-z]+ and [A-Z][a-z]+ ', 問) and (not 教材.規則('並列集合').合計(問)):
         return f"問 both A and B 沒寫合計詞，合計或各自分不清（原答 {r.get('答')}）"
     return ''
@@ -494,7 +496,8 @@ def _把別的動作算進去(q, 問, 表, r) -> str:
     for s in 題文正規.切句(身.strip()):
         字 = 原形(s)
         for n in re.findall('(?<![\\w/.])\\d+(?:\\.\\d+)?', s):
-            數句.setdefault(n, []).append(v not in 字 and any((每句出事實._方向().get(w) == '失' for w in 字)))
+            半 = 原形(next((x for x in re.split(', (?=(?:she|he|they|then|and|but)\\b)', s) if re.search(f'(?<![\\w/.]){re.escape(n)}(?![\\w.])', x)), s))
+            數句.setdefault(n, []).append(v not in 半 and (v in 字 or any((每句出事實._方向().get(w) == '失' for w in 半))))
     別 = {n for n, x in 數句.items() if all(x)}
     量名 = {m[1]: m[2] for m in re.finditer('(?m)^量 (\\S+) = (\\S+)', 表)}
     行 = 表.split('\n')
@@ -614,16 +617,6 @@ def _天數是做別的事的(q, 問, 表, r) -> str:
                 return f'「{後}」是 {v2} 的時間，{v} 幾{率[3]}沒說'
     return ''
 
-def _問的動作沒人做(q, 問, 表, r) -> str:
-    import 每句出事實
-    import 詞形
-    m = re.match('(?i)^How many [a-z ]+? (?:are|were|is|was) ([a-z]+)(?: (?:in total|in all|altogether))\\?$', 問.strip())
-    v = m and 詞形.動詞原形(m[1].lower())
-    身 = [s for s in 題文正規.切句(q[:len(q) - len(問)].strip()) if re.search('\\d', s)]
-    if not v or not 身 or 每句出事實._方向().get(v) != '失' or any((詞形.動詞原形(w) == v for w in re.findall('[a-z]+', q[:len(q) - len(問)].lower()))):
-        return ''
-    return f'問 {v} 幾個，題目沒有人 {v}' if all((每句出事實._句向(s) - {None} == {'得'} for s in 身)) else ''
-
 def _有筆進出只抄了數(q, 問, 表, r) -> str:
     import 字義
     名 = re.search('(?i)\\bhow many ([a-z]+)', 問)
@@ -636,7 +629,7 @@ def _問多幾個卻只抄一個(q, 問, 表, r) -> str:
     if re.match('(?i)^how many more [a-z]+ (?:are|were) (?:there )?(?:in|on|at) the [a-z ]+\\?$', 問.strip()) and re.search(f"(?<![\\d.]){re.escape(str(r.get('答')))}(?![\\d.])", q[:len(q) - len(問)]):
         return '問多幾個，答的卻是其中一個地方有幾個'
     return ''
-_小檢查們 = (_有筆進出只抄了數, _問多幾個卻只抄一個, _不含的沒算, _借的不算他的, _天數是做別的事的, _問的動作沒人做, _比平常多卻沒說平常, _問一段卻加了幾段, _把沒問的人也加進去, _同一堆加了兩次, _問幾打卻答幾個, _掉了又撿回來, _名字夾了副詞, _問的不是做的那樣東西, _把別的動作算進去, _每第幾個沒進表, _把自己的事當成進出, _折扣同一邊卻改了價, _問率卻答總量, _把做完的工作讀成收到, _問剩下卻只有得到, _從零個拿走一份, _幾分之幾沒進表, _兩個專名併成一帳, _容器沒接到裡面的東西, _問兩人沒寫合計, _問好幾樣卻只算一樣, _把分配詞當成持有者, _期末的量讀成起始, _一句題有數沒進表, _有一筆得失沒進表) + 寫了沒讀進去.檢查們
+_小檢查們 = (_有筆進出只抄了數, _問多幾個卻只抄一個, _不含的沒算, _借的不算他的, _天數是做別的事的, _比平常多卻沒說平常, _問一段卻加了幾段, _把沒問的人也加進去, _同一堆加了兩次, _問幾打卻答幾個, _掉了又撿回來, _名字夾了副詞, _問的不是做的那樣東西, _把別的動作算進去, _每第幾個沒進表, _把自己的事當成進出, _折扣同一邊卻改了價, _問率卻答總量, _把做完的工作讀成收到, _問剩下卻只有得到, _從零個拿走一份, _幾分之幾沒進表, _兩個專名併成一帳, _容器沒接到裡面的東西, _問兩人沒寫合計, _問好幾樣卻只算一樣, _把分配詞當成持有者, _期末的量讀成起始, _一句題有數沒進表, _有一筆得失沒進表) + 寫了沒讀進去.檢查們
 
 def 沒把題目用完就改拒(q: str, r: dict) -> dict:
     if r.get('判') != '答':
@@ -655,7 +648,7 @@ def 問句沒用到(q: str, 表: str, 算過=()) -> str:
     句們 = [s for s in 題文正規.切句(q.strip()) if s.strip()]
     if len(句們) < 2:
         return ''
-    if (漏 := (_所問物只說有一些(q, 句們) or _倍數說得不準(句們) or _占比的母群沒給數(句們) or _問的是另一個(句們) or _有人進出沒算到(q, 句們, 算過) or _買了沒說多少錢(句們))):
+    if (漏 := (_所問物只說有一些(q, 句們) or _倍數說得不準(句們) or _占比的母群沒給數(句們) or _有人進出沒算到(q, 句們, 算過) or _買了沒說多少錢(句們))):
         return 漏
     if not 表:
         return ''
@@ -682,33 +675,6 @@ def 問句沒用到_照基本行(描述們: list, 問句: str) -> str:
         return 沒說
     不管 = 用處的字('現在', '一開始') | (用處的字('今天') if not 時們 else set())
     return next(iter(sorted(問時 - 時們 - 不管) + sorted(問組 - 組們)), '')
-
-def _問的是另一個(句們) -> str:
-    import 份與整體
-    from 大類小類 import _是一種
-    根 = 份與整體.根
-    字 = [w.lower() for w in re.findall("[A-Za-z][A-Za-z'-]*|\\d[\\d.,]*|[^\\sA-Za-z\\d]", ' '.join(句們[:-1]))]
-    有 = {根(w) for w in 字}
-    問字 = re.findall("[A-Za-z][A-Za-z'-]*|[^\\sA-Za-z]", 句們[-1])
-    序列 = re.search('(?i)\\b(?:each|every|next|following|previous|than|then|consecutive)\\b', ' '.join(句們[:-1]))
-    for a, n in zip(問字, 問字[1:]):
-        if not a.islower() or not n.islower() or 根(a) in 有 or (a in ('last',)):
-            continue
-        前 = [字[i - 1] if i else '' for i, w in enumerate(字) if 根(w) == 根(n)]
-        修 = [p for p in 前 if p.isalpha() and p not in ('the', 'this', 'that')]
-        if 修 and len([p for p in 前 if p in ('the', 'this', 'that')]) + len(修) == len(前) and all((份與整體.互斥(a, p) for p in 修)):
-            if 序列 and any(({a, p} <= set(g) for p in 修 for g in 份與整體._詞['互斥_點名'].values())):
-                continue
-            return f'{a} {n}'
-        if 前 and (not 修) and any((a in 份與整體._詞['互斥組'][g] for g in ('色', '大小'))) and (n not in 份與整體._詞['名停']) and (not any((份與整體.互斥(a, w) for w in 有))):
-            return f'{a} {n}'
-    m = re.search('(?i)\\b(?:area|volume|perimeter|circumference) of (?:the|a|an) (?:[a-z]+ )?([a-z]+)\\?$', 句們[-1])
-    主 = [x[1].lower() for s in 句們[:-1] if (x := re.match('(?:A|An|The) (?:[a-z]+ )*?([a-z]+) (?:is|has|measures|was)\\b[^.]*\\d', s))]
-    import 尺寸句
-    圖字 = 尺寸句._詞
-    if m and 主 and (根(m[1].lower()) not in 有) and (m[1].lower() in {*圖字['體'], *圖字['面'], *圖字['塊']} - set(圖字['泛稱'])) and (not any((_是一種(x, m[1]) or _是一種(m[1], x) for x in 主))):
-        return f'the {m[1]}'
-    return ''
 
 def _有人進出沒算到(q, 句們, 算過=()) -> str:
     import 字義

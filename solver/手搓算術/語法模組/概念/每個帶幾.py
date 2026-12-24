@@ -67,6 +67,7 @@ class 句(查行):
             跟 = self.數.get(d['號'], [])
             幾 = [n for n in 跟 if n['怎麼跟'] == '幾個' and _是數(n['值']) and (not 數是(n, '一個'))]
             w = 名詞(d['號'], _根(d['原形']), int(d['位']), int(d['位']) + len(d['原字']), set(), F(幾[0]['值']) if 幾 else None, any((數是(n, '每一個') for n in 跟)))
+            w.約 = next((x for n in 幾[:1] if (x := 有一群.不剛好(self, n))), '')
             w.修數 = [n['值'] for n in 跟 if n['怎麼跟'] == '修']
             w.修 = frozenset([_根(m['修']) for m in self.修.get(d['號'], []) if m['修'].lower() not in _不分種] + w.修數)
             w.多, w.冠, w.零 = (d['單複'] == '多', any((數是(n, '一個') for n in 跟)), any((n['值'] in ('0', 'no', 'none') for n in 跟)))
@@ -75,6 +76,7 @@ class 句(查行):
                 w.幾 = None
             self.詞們.append(w)
         self.有 = {w.號: w for w in self.詞們}
+        self.提 = {d['號']: d['怎麼'] for d in self.全部('提到')}
         self.問 = [n['跟'] for n in self.全部('數') if n['值'] == 'x']
         self.分數 = any(('/' in n['值'] for n in self.全部('數')))
         self.漏數 = [n['原字'] for n in self.全部('數') if _是數(n['值']) and n['跟'] not in self.有 and (not any((r['角色'] in ('時', '處') for r in self.全部('角', 誰=n['跟']))))]
@@ -106,6 +108,8 @@ def _歸我(們) -> bool:
     if any((sum((x[2] == b for x in 配)) >= 2 for *_, b in 配)):
         return True
     部們 = {w.名 for s in 們 for w in s.詞們 if _身上的(w.名)}
+    if len({w.名 for s in 們 for w in s.詞們 if w.多 and _硬幣(w.名)}) >= 2:
+        return True
     return any((len({w.名 for s in 們 for w in s.詞們 if w.多 and w.名 not in 部們 and _每件(w.名, b)}) >= 2 for b in 部們))
 
 def _冠當每(們):
@@ -212,7 +216,7 @@ def _讀(們) -> list:
             for w in s.詞們:
                 if _身上的(w.名) or w.名 in 錢們 or (not w.多):
                     continue
-                if any((_每件(w.名, b) for b in 部們 | 錢們)) or (not 部們 | 錢們 and w.幾 is not None and _有零件(w.名)):
+                if any((_每件(w.名, b) for b in 部們 | 錢們)) or (not 部們 | 錢們 and w.幾 is not None and (_有零件(w.名) or _硬幣(w.名))):
                     表.加(名詞(w.號, w.名, w.位, w.迄, [], w.幾, w.每))
     else:
         for s in 們:
@@ -234,6 +238,34 @@ def _讀(們) -> list:
     專們 = [專 for s in 們 if (專 := {w.名 for w in s.詞們 if w.專 and w.號 in {h for a in s.類 for h in s.誰(a, '主') + s.誰(a, '處')}}) and any((w.幾 is not None for w in s.詞們))]
     if any((a - b and b - a for a in 專們 for b in 專們)):
         raise 不懂('說了不只一個人或地方')
+    算到 = lambda w: w.幾 is not None and (表.找(w) or w.名 in 部們 | 錢們 or _總稱(w.名, tuple((k[0] for k in 種))))
+    if (粗 := next((w for s in 們 for w in s.詞們 if w.約 and 算到(w)), None)):
+        raise 不懂(f'{粗.約} {粗.幾} {粗.名}，不是剛好這麼多')
+    if (另 := next((w for s in 們 for w in s.詞們 if ('另外' in s.提.values() or any((m['修'].lower() in _再一個 for 們2 in s.修.values() for m in 們2))) and 算到(w)), None)):
+        raise 不懂(f'{另.幾} {另.名} 是另外的')
+    for s in 們:
+        for w in s.詞們:
+            if 表.找(w) and any((n['怎麼跟'] == '其中' and n['值'] not in ('0', 'no', 'none') for n in s.數.get(w.號, []))) and any((x.名 in 部們 or x.名 in 錢們 or _身上的(x.名) for _, x in s.同事(w))):
+                raise 不懂(f'有幾個 {w.名} 帶的跟別的不一樣')
+    說過幾個, 說過 = (0, False)
+    if (單 := next((w for s in 們 for d in s.全部('並列') if (同 := [s.有[h] for h in d['號們'].split('、') if h in s.有]) and any((表.找(x) for x in 同)) for w in 同 if w.冠 and (not w.多) and (w.幾 is None) and (not 表.找(w)) and (not s.誰(w.號, '內'))), None)):
+        raise 不懂(f'還有一個 {單.名}')
+    for s in 們:
+        動到 = {h for a, 類 in s.類.items() if 類 in ('拿到', '交出去', '用掉', '用錢換出去', '用錢換進來', '移動') for h in s.誰(a, '主') + s.誰(a, '受')}
+        if 說過幾個 and any((w.幾 is not None and w.號 in 動到 and 算到(w) and (w.名 not in 部們) for w in s.詞們)):
+            raise 不懂('後來又有進出')
+        換手 = {h for a, 類 in s.類.items() if 類 == '用錢換出去' or (類 in ('交出去', '拿到', '用掉') and '空' in s.誰(a, '主')) for h in s.誰(a, '受')}
+        if 說過 and any((w.幾 is not None and w.號 in 換手 and 表.找(w) for w in s.詞們)):
+            raise 不懂('後來又有進出')
+        說過 |= any((w.幾 is not None and 算到(w) and ((w.號, s.k) not in 用掉的) for w in s.詞們))
+        說過幾個 += any((w.幾 is not None and 算到(w) and (w.名 not in 部們) and ((w.號, s.k) not in 用掉的) for w in s.詞們))
+    前次 = {}
+    for s in 們:
+        for w in s.詞們:
+            if w.幾 is not None and w.名 not in 部名 and (k := 表.找(w)):
+                if k in 前次 and (not (前次[k] == w.幾 and s.提.get(w.號) == '前面的')):
+                    raise 不懂(f'{w.名} 有幾個說了兩次')
+                前次[k] = w.幾
     出 = [語.行('種', k) for k in 名們] + [語.行('帶', 表.字(a), b, v, '題目') for (a, b), v in 帶.items()]
     共同 = {k[0] for k in 種} if len({k[0] for k in 種}) == 1 else set()
     未, 有總 = ([], False)

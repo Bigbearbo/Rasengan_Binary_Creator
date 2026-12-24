@@ -51,6 +51,10 @@ def _單位(字: str, 物: str, 前文: str) -> str:
         有 = [u for u in 訊.get('單位', []) if re.search(f"(?i)\\b(?:{u}s?|{d['複數例外'].get(u, u)})\\b", 前文)] or [訊.get('預設')]
     return d['複數例外'].get(有[0]) or 有[0] + 's' if len(有) == 1 and 有[0] else ''
 
+def _寫過的單位(樣: str, 前文: str) -> str:
+    有 = {w.lower() for w in re.findall('(?i)' + 樣.format('[a-z]+'), 前文)}
+    return 有.pop() if len(有) == 1 else ''
+
 def 後半(尾: str) -> str:
     詞們 = 尾.split()
     k = next((i for i, w in enumerate(詞們) if w.lower() in _表()['接子句']), None)
@@ -86,6 +90,11 @@ def _換成描述(問句: str, 前文: str) -> str:
     if (m := re.search('(?i),? \\(?in ([a-z]+)\\)?(?:, | (?=(?:do|does|did|will|would|is|are|was|were)\\b)|$)', s)) and re.match('(?i)how (?!many\\b)', s) and (m[1].lower() in _單位們()):
         單, s = (m[1].lower(), (s[:m.start()] + ' ' + s[m.end():]).strip())
     s = re.sub('(?i)\\b(?:will|would) (.{1,40}?) be able to ', 'can \\1 ', s)
+    if (m := re.fullmatch('(?i)how (?:much|many ([a-z]+)) ([a-z]+er) (is|are|was|were) (.+?) than ([^,]+)', s)):
+        from 概念 import 比較
+        原, 反 = (比較.原級(m[2].lower()), {'short': '(?:tall|long)', 'narrow': 'wide', 'shallow': 'deep'})
+        單 = m[1] or ('years' if 原 in ('old', 'young') else _寫過的單位(f'\\d ({{}}) (?:{反.get(原, 原)}|{反.get(原, 原)}er|{原}er|{原[:-1]}er)\\b' if 原 not in ('heavy', 'light') else 'weigh(?:s|ed)? [\\d.,]+ ({})\\b', 前文))
+        return f'{m[4][0].upper() + m[4][1:]} {m[3].lower()} {占} {單} {m[2].lower()} than {m[5]}{尾巴}.' if 單 else ''
     import 骨架
     m = re.match('(?i)^how (\\w+)\\b', s)
     字 = m[1].lower() if m else ''
@@ -117,7 +126,7 @@ def _換成描述(問句: str, 前文: str) -> str:
     if (m := re.search('(?i) (?:in total|in all|altogether)$', 物)):
         物, 尾巴 = (物[:m.start()], m[0] + 尾巴)
     if 字 != 'many':
-        單 = 單 or _單位(字, 物.lower(), 前文)
+        單 = 單 or (_寫過的單位('weigh(?:s|ed)? [\\d.,]+ ({})\\b', 前文) if not 物 and 骨架._原形(動) == 'weigh' else '') or _單位(字, 物.lower(), 前文)
         if not 單 and (not 物):
             return ''
         物 = 單 if 物.lower() in ('', 'money') else f'{單} of {物}' if 單 and ' ' not in 物 else 物

@@ -1,0 +1,270 @@
+{"類": "誰", "題目": "Tom has 30 shirts. 1/3 of Ben's shirts are blue. How many blue shirts does Tom have?", "標": "拒"}
+{"類": "誰", "題目": "Mia has 24 cups. 1/4 of Leo's cups are red. How many red cups does Mia have?", "標": "拒"}
+{"類": "誰", "題目": "Anna has 40 stamps. Half of Joe's stamps are old. How many old stamps does Anna have?", "標": "拒"}
+{"類": "誰", "題目": "Kim owns 50 books. 2/5 of Sam's books are new. How many new books does Kim own?", "標": "拒"}
+{"類": "誰", "題目": "One bird eats 7 worms. There are 5 birds and 3 fish. How many worms does one fish eat?", "標": "拒"}
+{"類": "誰", "題目": "She has 18 buttons in her jar, and he has 22 buttons in his jar. If she gives him 4 buttons, how many buttons does he have now?", "標": "26"}
+{"類": "誰", "題目": "Tom has 30 shirts. 1/3 of Tom's shirts are blue. How many blue shirts does Tom have?", "標": "10", "答得出": 1}
+{"類": "誰", "題目": "Tom has 30 shirts. 1/3 of the shirts are blue. How many blue shirts does Tom have?", "標": "10", "答得出": 1}
+{"類": "誰", "題目": "Tom has 30 shirts. Ben has 12 shirts. 1/3 of Ben's shirts are blue. How many blue shirts does Ben have?", "標": "4", "答得出": 1}
+{"類": "地方", "題目": "There were 90 pigeons on the roof. 1/3 of the pigeons are gray. Another roof has some pigeons. How many gray pigeons are on the other roof?", "標": "拒"}
+{"類": "地方", "題目": "There are 40 fish in the tank. Another tank has some fish. How many fish are in the other tank?", "標": "拒"}
+{"類": "地方", "題目": "A box has 20 pens. Another box has a few pens. How many pens are in the other box?", "標": "拒"}
+{"類": "地方", "題目": "There are 15 cups on the table. The other table has some cups. How many cups are on the other table?", "標": "拒"}
+{"類": "地方", "題目": "Tom has 9 cards. He loses 4 cards. How many cards does Tom have in the drawer?", "標": "拒"}
+{"類": "地方", "題目": "There are 40 fish in the tank. Another tank has 12 fish. How many fish are in the other tank?", "標": "12"}
+{"類": "地方", "題目": "There are 15 cups in the box. Tom takes 4 cups out of the box. How many cups are left in the box?", "標": "11", "答得出": 1}
+{"類": "地方", "題目": "There are 9 books on the shelf and 6 books on the desk. Tom takes 2 books from the desk. How many books are on the shelf now?", "標": "9", "答得出": 1}
+{"類": "時候", "題目": "Jack collected marbles. In the morning he found 33 marbles. In the afternoon he found 16 more marbles. How many marbles did Jack find in the morning?", "標": "33"}
+{"類": "時候", "題目": "Emma had 45 books on her shelf at the beginning of the week. She got 10 more on Tuesday. Then she got 12 more on Thursday. How many books did Emma have at the beginning of the week?", "標": "45"}
+{"類": "時候", "題目": "Oliver had 72 marbles in his pocket on the way to school. He lost 15 on the playground. Then he lost 8 more on the way home. How many marbles did Oliver have on the way to school?", "標": "72"}
+{"類": "時候", "題目": "Zoe had 65 seashells in her bucket on the first day of her trip. She collected 30 more on the second day. Then she collected 20 more on the third day. How many seashells did Zoe have on the first day?", "標": "65"}
+{"類": "時候", "題目": "Mia had 50 stickers at the start of the month. She used 12 stickers in the second week. She used 6 more in the third week. How many stickers did Mia have at the start of the month?", "標": "50"}
+{"類": "時候", "題目": "Tom had 9 pens yesterday. He lost 4 pens today. How many pens did Tom have yesterday?", "標": "9"}
+{"類": "時候", "題目": "A baker sells 30 cakes on Monday. He sells 20 cakes on Tuesday. How many cakes does he sell in the two days?", "標": "50", "答得出": 1}
+{"類": "時候", "題目": "Tom reads 10 pages in the morning and 15 pages in the afternoon. How many pages does Tom read in total?", "標": "25", "答得出": 1}
+{"類": "時候", "題目": "Ben had 20 coins in the morning. He spent 5 coins at lunch. How many coins did he have in the evening?", "標": "15", "答得出": 1}
+{"類": "哪種", "題目": "Coach Vance bought 50 tennis balls and 40 golf balls for the sports club. During practice, the team lost 12 tennis balls and 8 golf balls. How many tennis balls are left?", "標": "38"}
+{"類": "哪種", "題目": "A shop had 30 glass jars and 20 metal jars. It sold 6 glass jars and 5 metal jars. How many glass jars are left?", "標": "24", "答得出": 1}
+{"類": "哪種", "題目": "The library has 42 books on the shelf. 15 of them are fiction books, of which 5 are mysteries. How many non-mystery fiction books are there?", "標": "10"}
+{"類": "哪種", "題目": "A red box is 3 feet by 4 feet by 5 feet. What is the volume of the blue box?", "標": "拒"}
+{"類": "哪種", "題目": "Tom has 12 pens. He loses 3 pens. How many red pens does Tom have?", "標": "拒"}
+{"類": "哪種", "題目": "There are 12 red pens and 8 blue pens. Tom takes 3 red pens. How many red pens are left?", "標": "9", "答得出": 1}
+{"類": "哪種", "題目": "A shop has 12 red hats and 8 blue hats. How many hats does the shop have in total?", "標": "20", "答得出": 1}
+{"類": "哪種", "題目": "The ratio of red beads to blue beads is 2:5. There are 30 red beads. Ten blue beads are removed. How many blue beads remain?", "標": "65", "答得出": 1}
+{"類": "部分", "題目": "There are 130 lights in a building. 3/10 of the lights are off. How many lights are on?", "標": "91"}
+{"類": "部分", "題目": "There are 80 doors in a hotel. 1/4 of the doors are open. How many doors are closed?", "標": "60", "答得出": 1}
+{"類": "部分", "題目": "There are 60 lamps in a hall. 2/5 of the lamps are on. How many lamps are off?", "標": "36"}
+{"類": "部分", "題目": "There are 48 children in a class. 1/6 of the children are absent. How many children are present?", "標": "40", "答得出": 1}
+{"類": "部分", "題目": "Ada keeps 17 markers in a cup on her desk. 8 of those markers are borrowed from the art room. The rest are her own markers. How many markers are her own?", "標": "9"}
+{"類": "部分", "題目": "Tom has 12 fish. 5 of the fish are asleep. How many fish does Tom have awake?", "標": "7"}
+{"類": "部分", "題目": "Ben has 18 lamps. 7 of the lamps are on. How many lamps does Ben have off?", "標": "11"}
+{"類": "部分", "題目": "A shop has 42 roses and 24 daisies. Fifteen of the daisies are yellow, and the others are white. How many white roses are there?", "標": "拒"}
+{"類": "部分", "題目": "There are 130 lights in a building. 3/10 of the lights are off. How many lights are off?", "標": "39", "答得出": 1}
+{"類": "部分", "題目": "There are 12 dogs in a park. 5 of the dogs are brown. How many dogs are in the park?", "標": "12", "答得出": 1}
+{"類": "部分", "題目": "Nora owns 17 lanterns. She lent 6 of them to Milo for the week. How many lanterns does Nora still own?", "標": "17", "答得出": 1}
+{"類": "底", "題目": "A shop has 90 lamps. 1/3 of the lamps are tall. Half of the remaining lamps are gold. How many gold lamps are there?", "標": "30"}
+{"類": "底", "題目": "A shop has 60 cups. 1/4 of the cups are blue. 1/3 of the remaining cups are tall. How many tall cups are there?", "標": "15"}
+{"類": "底", "題目": "Tom has 40 pens. 1/4 of the pens are red. Half of the other pens are long. How many long pens are there?", "標": "15"}
+{"類": "底", "題目": "A farm has 120 hens. 1/3 of the hens are brown. Half of the remaining hens are white. How many white hens are there?", "標": "40", "答得出": 1}
+{"類": "底", "題目": "A shop has 90 lamps. 1/3 of the lamps are tall. Half of the tall lamps are gold. How many gold lamps are there?", "標": "15", "答得出": 1}
+{"類": "底", "題目": "Tom has 40 dollars. He buys 5 books for 6 dollars each. He gives half of his remaining money to his sister. How much money does Tom have left?", "標": "5", "答得出": 1}
+{"類": "底", "題目": "A shop has 90 lamps. 1/3 of the lamps are tall. How many lamps are not tall?", "標": "60", "答得出": 1}
+{"類": "大約", "題目": "About a third of the 90 hikers got lost. Exactly how many hikers got lost?", "標": "拒"}
+{"類": "大約", "題目": "Tom has about 30 apples. He eats 5 apples. Exactly how many apples are left?", "標": "拒"}
+{"類": "大約", "題目": "Nearly 40 people came to the park. 8 people left. Precisely how many people are in the park now?", "標": "拒"}
+{"類": "大約", "題目": "A bag has around 50 beads. Mia takes 10 beads. How many beads are left, exactly?", "標": "拒"}
+{"類": "大約", "題目": "Tom has about 30 apples. He eats 5 apples. How many apples are left?", "標": "25", "答得出": 1}
+{"類": "大約", "題目": "Tom has 30 apples. He eats 5 apples. Exactly how many apples are left?", "標": "25", "答得出": 1}
+{"類": "大約", "題目": "Tom has exactly 12 pens. He loses 3 pens. How many pens does he have now?", "標": "9", "答得出": 1}
+{"類": "率", "題目": "Tom earns 20 dollars an hour. He works 8 hours a day 4 days a week. How much money does he earn in a week?", "標": "640"}
+{"類": "率", "題目": "Sara earns 15 dollars an hour. She works 6 hours a day, 5 days a week. How much money does she earn in a week?", "標": "450"}
+{"類": "率", "題目": "Ann drinks 4 glasses of water per day. Each glass is 5 ounces. How many ounces of water does she drink per day?", "標": "20"}
+{"類": "率", "題目": "Ann drinks 4 glasses of water per day. Each glass holds 5 ounces. How many ounces of water does she drink per day?", "標": "20"}
+{"類": "率", "題目": "Ben eats 3 bags of nuts per day. Each bag is 7 ounces. How many ounces of nuts does he eat per day?", "標": "21"}
+{"類": "率", "題目": "Leo reads 2 books per week. Each book has 90 pages. How many pages does Leo read per week?", "標": "180"}
+{"類": "率", "題目": "Tom works 8 hours a day. He is 30 years old. How many hours does he work in 5 days?", "標": "40", "答得出": 1}
+{"類": "率", "題目": "Ann drinks 4 glasses of water per day. Each glass is 5 ounces. How many glasses of water does she drink per day?", "標": "4", "答得出": 1}
+{"類": "率", "題目": "A bag costs 60 dollars. The price increases by 15%. How much does the bag cost now?", "標": "69", "答得出": 1}
+{"類": "率", "題目": "Apples cost 3 dollars each and pears cost 5 dollars each. Tom buys 2 apples. How much does a pear cost?", "標": "5", "答得出": 1}
+{"類": "沒接上", "題目": "There are 13 pinecones on the porch bench. A dog carries 4 pinecones away from the porch bench into the yard. How many pinecones are on the porch bench?", "標": "9"}
+{"類": "沒接上", "題目": "There were 15 students and 8 teachers on a bus. Four students got off at the park. How many people are still on the bus?", "標": "19"}
+{"類": "沒接上", "題目": "There were 20 men and 10 women on a train. Six men got off at the station. How many people are still on the train?", "標": "24"}
+{"類": "沒接上", "題目": "The playground committee wants to plant 85 flowers around the flagpole. The volunteers have planted 47 flowers this morning. How many more flowers are left to plant?", "標": "38"}
+{"類": "沒接上", "題目": "There are 19 crayons in a box. Anna used 8 crayons, and Leo used 3 more than Anna. How many crayons are still in the box?", "標": "0"}
+{"類": "沒接上", "題目": "Lily found 11 shiny seashells buried in the dry sand. She put 4 shells into her pants pocket to carry them. While walking, she dropped 2 of the pocket shells into the wet surf. How many shells does Lily have altogether now?", "標": "9"}
+{"類": "沒接上", "題目": "Lily was going to buy 12 crayons, but she changed her mind and bought 8 instead. She already had 15 crayons at home. How many crayons does Lily have now?", "標": "23"}
+{"類": "沒接上", "題目": "There are 8 apples in the first basket and 4 apples in the second basket. How many more apples are in the first basket?", "標": "4"}
+{"類": "沒接上", "題目": "There are 4 people in the room and 3 people in the kitchen. 2 people leave the kitchen. How many people are in the room now?", "標": "4", "答得出": 1}
+{"類": "沒接上", "題目": "There are 10 apples in the basket. Tom ate 3 oranges. How many apples are in the basket now?", "標": "10", "答得出": 1}
+{"類": "沒接上", "題目": "A basket had 60 apples. Three workers each removed 7 apples from the basket. How many apples remain in the basket?", "標": "39", "答得出": 1}
+{"類": "沒發生", "題目": "Ella had 35 beads and used 12 to make a bracelet. She almost used 8 more but stopped. How many beads does Ella have left?", "標": "23"}
+{"類": "沒發生", "題目": "Tom had 40 cards and gave away 15. He nearly sold 10 more but changed his mind. How many cards does Tom have left?", "標": "25", "答得出": 1}
+{"類": "沒發生", "題目": "Mia had 28 eggs and used 6. She almost dropped 5 more but caught them. How many eggs does Mia have left?", "標": "22", "答得出": 1}
+{"類": "沒發生", "題目": "Tom has almost 30 apples. He eats 5 apples. How many apples are left?", "標": "25", "答得出": 1}
+{"類": "沒發生", "題目": "Tom has 30 apples. He eats 5 apples. How many apples does he have left?", "標": "25", "答得出": 1}
+{"類": "沒說多少", "題目": "Tom has 150 stickers in his collection. He decides to give a portion of them to his younger brother. How many stickers does Tom have remaining?", "標": "拒"}
+{"類": "沒說多少", "題目": "There were 10 balloons in the room. Some more balloons floated in. How many balloons are in the room now?", "標": "拒"}
+{"類": "沒說多少", "題目": "Ben has 25 marbles. He gives some of his marbles to Ann. How many marbles does Ben have now?", "標": "拒"}
+{"類": "沒說多少", "題目": "Mia had 30 cookies. She ate several of them. How many cookies does she have left?", "標": "拒"}
+{"類": "沒說多少", "題目": "Jake has 12 marbles and gives some to his friend Sam. Now Jake has 5 marbles left. How many marbles did he give to Sam?", "標": "7", "答得出": 1}
+{"類": "沒說多少", "題目": "There are 20 cookies in a jar. After eating some, there are 8 cookies left. How many cookies were eaten?", "標": "12", "答得出": 1}
+{"類": "每一份", "題目": "One bird eats 7 worms. How many worms do 5 birds eat?", "標": "35"}
+{"類": "每一份", "題目": "6 friends played a game. Each friend scored an average of 15 points. How many points did they score in total?", "標": "90", "答得出": 1}
+{"類": "每一份", "題目": "Sarah can walk 4 kilometers in 2 hours and 30 minutes. How many kilometers can she walk in an hour?", "標": "8/5"}
+{"類": "每一份", "題目": "Class A has an average score of 80. Class B has an average score of 90. What is the average score of both classes combined?", "標": "拒"}
+{"類": "每一份", "題目": "One bird eats 7 worms. How many worms does one bird eat?", "標": "7"}
+{"類": "每一份", "題目": "Sarah walks 4 kilometers in 1 hour. How many kilometers does she walk in an hour?", "標": "4"}
+{"類": "錢", "題目": "Tom saved $2 and 10 cents. How many cents did Tom save?", "標": "210"}
+{"類": "錢", "題目": "Jackson has $2 and 15 cents. How many cents does Jackson have?", "標": "215"}
+{"類": "錢", "題目": "Mia has 3 dollars and 25 cents. How many cents does Mia have?", "標": "325", "答得出": 1}
+{"類": "錢", "題目": "Tom has 25 cents. How many cents does Tom have?", "標": "25", "答得出": 1}
+{"類": "只有", "題目": "Sophia baked 16 cookies. Only the chocolate ones are for sale. She has 10 chocolate cookies. Each cookie costs $1. How much money can she make?", "標": "10"}
+{"類": "只有", "題目": "Noah has 19 blocks. Only the red ones are used for building. He has 12 red blocks. How many blocks is he using?", "標": "12"}
+{"類": "只有", "題目": "Isabella has 18 flowers. Only the yellow ones are for the vase. She has 9 yellow flowers. How many flowers are in the vase?", "標": "9"}
+{"類": "只有", "題目": "Noah has 19 red blocks and 12 blue blocks. How many blocks does Noah have?", "標": "31", "答得出": 1}
+{"類": "例外", "題目": "A library has 8 shelves of books, with 10 books on each shelf, except the bottom shelf which has 5 extra books. The library is currently closed. If the library opens, how many books will it have on the shelves?", "標": "85"}
+{"類": "例外", "題目": "A library has 8 shelves of books, with 10 books on each shelf. How many books are on the shelves?", "標": "80", "答得出": 1}
+{"類": "地方", "題目": "There are 14 cups on the shelf. Tom puts 3 cups on the shelf. How many cups are on the shelf now?", "標": "17"}
+{"類": "地方", "題目": "There are 12 birds in the tree. 5 birds fly away. How many birds are left in the tree?", "標": "7", "答得出": 1}
+{"類": "每一份", "題目": "Each box holds 6 pens. There are 4 boxes. How many pens are there in total?", "標": "24", "答得出": 1}
+{"類": "每一份", "題目": "Tom reads 12 pages every day. How many pages does he read in 5 days?", "標": "60", "答得出": 1}
+{"類": "每一份", "題目": "Mia bakes 9 cakes a day. How many cakes does she bake in a day?", "標": "9", "答得出": 1}
+{"類": "錢", "題目": "Ann has 5 dollars. She spends 2 dollars. How many dollars does Ann have left?", "標": "3", "答得出": 1}
+{"類": "只有", "題目": "Mia has 12 red blocks and 9 blue blocks. How many red blocks does Mia have?", "標": "12", "答得出": 1}
+{"類": "只有", "題目": "A shop has 20 cakes. It sells 8 cakes. How many cakes are left?", "標": "12", "答得出": 1}
+{"類": "例外", "題目": "There are 6 tables. Each table has 4 chairs. How many chairs are there?", "標": "24", "答得出": 1}
+{"類": "例外", "題目": "There are 5 bags. Each bag has 7 apples. Tom adds 3 extra apples. How many apples are there in total?", "標": "38", "答得出": 1}
+{"類": "沒發生", "題目": "Tom has 30 cards. He gives 12 cards to Ben. He does not give any cards to Ann. How many cards does Tom have left?", "標": "18", "答得出": 1}
+{"類": "率", "題目": "Tom earns 20 dollars an hour. He works 8 hours a day. How much money does he earn in a day?", "標": "160"}
+{"類": "率", "題目": "A farmer picks 5 baskets of pears per day. Each basket is 9 pounds. How many pounds of pears does he pick per day?", "標": "45"}
+{"類": "率", "題目": "Kim earns 12 dollars an hour. She works 7 hours a day, 3 days a week. How much does Kim earn in a week?", "標": "252"}
+{"類": "率", "題目": "Lee drinks 6 cups of tea per day. Each cup is 8 ounces. Lee is 40 years old. How many ounces of tea does Lee drink per day?", "標": "48"}
+{"類": "各自", "題目": "Paul has 35 cards and Ray has 19 cards. How many cards do Ray and Paul have, respectively?", "標": "拒"}
+{"類": "各自", "題目": "Ken earned $50. He spent $12. Dan earned $30. He spent $8. How much money do Dan and Ken have left, respectively?", "標": "拒"}
+{"類": "各自", "題目": "Mia has 8 pens and Ann has 5 pens. How many pens do Ann and Mia have, respectively?", "標": "拒"}
+{"類": "各自", "題目": "Paul has 35 cards and Ray has 19 cards. How many cards do Ray and Paul have in total?", "標": "54", "答得出": 1}
+{"類": "每一份", "題目": "One bird eats 7 seeds, and one cat eats 4 treats. There are 5 birds and 2 cats. How many seeds do the birds eat?", "標": "35"}
+{"類": "每一份", "題目": "One bird eats 7 seeds. There are 5 fish in the pond. How many seeds do the fish eat?", "標": "拒"}
+{"類": "每一份", "題目": "A group of 6 friends spent $15 each on average. What is the total amount spent by all 6 friends?", "標": "90"}
+{"類": "每一份", "題目": "Two sticks measure 3 meters and 50 centimeters. What is their average length in centimeters?", "標": "175"}
+{"類": "他是誰", "題目": "Tom and Ben each had 10 marbles. He gave 3 marbles to Amy. How many marbles does Tom have now?", "標": "拒"}
+{"類": "他是誰", "題目": "Mia and Ann each had 12 pens. She lost 4 pens. How many pens does Mia have now?", "標": "拒"}
+{"類": "他是誰", "題目": "Tom and Jack each have 20 cards. He sold 5 cards. How many cards does Jack have left?", "標": "拒"}
+{"類": "他是誰", "題目": "Tom and Ann each had 10 marbles. He gave 3 marbles to Ben. How many marbles does Tom have now?", "標": "7", "答得出": 1}
+{"類": "他是誰", "題目": "Tom had 10 marbles. He gave 3 marbles to Amy. How many marbles does Tom have now?", "標": "7", "答得出": 1}
+{"類": "裝著", "題目": "Tom has a box in the kitchen with 10 apples. He puts 5 apples into the box. How many apples are in the box now?", "標": "15"}
+{"類": "裝著", "題目": "Mia has a jar with 12 beads. She puts 4 beads into the jar. How many beads are in the jar now?", "標": "16"}
+{"類": "裝著", "題目": "Ben has a bag on the table with 9 coins. He puts 6 coins into the bag. How many coins are in the bag now?", "標": "15"}
+{"類": "裝著", "題目": "Tom has an empty box. He puts 5 apples into the box. How many apples are in the box now?", "標": "5", "答得出": 1}
+{"類": "放進", "題目": "There are 20 books on the table. Mia puts 6 books on the table. How many books are on the table now?", "標": "26"}
+{"類": "放進", "題目": "There are 9 eggs in the basket. Ben puts 4 eggs in the basket. How many eggs are in the basket now?", "標": "13", "答得出": 1}
+{"類": "放進", "題目": "There are 12 plates in the sink. Ann places 5 plates in the sink. How many plates are in the sink now?", "標": "17", "答得出": 1}
+{"類": "放進", "題目": "There are 14 cups on the shelf. Tom puts 3 cups into a box. How many cups are on the shelf now?", "標": "11", "答得出": 1}
+{"類": "放進", "題目": "There are 9 eggs in the basket. Ben puts 4 more eggs in the basket. How many eggs are in the basket now?", "標": "13", "答得出": 1}
+{"類": "放進", "題目": "There are 14 cups on the shelf. Tom breaks 3 cups on the shelf. How many cups are left on the shelf?", "標": "11", "答得出": 1}
+{"類": "方向", "題目": "Leo has 28 toy cars on his shelf. By the time his mom looked, he had already put away 11 cars. How many cars did Leo leave out?", "標": "17"}
+{"類": "方向", "題目": "Mia has 20 blocks on the rug. She put away 6 blocks. How many blocks are left out?", "標": "14"}
+{"類": "方向", "題目": "Sam has 15 books on his desk. He puts 4 books away. How many books are left on the desk?", "標": "11"}
+{"類": "方向", "題目": "Ann had 30 crayons on the table. She puts away 12 crayons. How many crayons are still on the table?", "標": "18"}
+{"類": "方向", "題目": "The class garden had 24 flowers. The teacher picked 9 flowers for a vase. How many flowers are still in the garden?", "標": "15"}
+{"類": "方向", "題目": "The orchard had 40 apples. The farmer picked 12 apples for a pie. How many apples are still in the orchard?", "標": "28"}
+{"類": "方向", "題目": "The pond had 18 frogs. A boy caught 5 frogs. How many frogs are left in the pond?", "標": "13"}
+{"類": "方向", "題目": "Tom has 18 baseball cards. He put 7 of them into an album. His sister took 4 cards to play a game. How many baseball cards does Tom have left?", "標": "14"}
+{"類": "方向", "題目": "Kim has 20 stamps. She put 8 of them into a folder. Her brother took 5 stamps. How many stamps does Kim have left?", "標": "15"}
+{"類": "方向", "題目": "Both Emily and David have marbles in their bags. Emily has 18 marbles, and David has 22 marbles. If they give 8 marbles to their friend, how many marbles do they have left in total?", "標": "32"}
+{"類": "方向", "題目": "Ann has 10 pens and Bob has 14 pens. They give 6 pens to their teacher. How many pens do they have left in total?", "標": "18"}
+{"類": "方向", "題目": "Sue has 12 shells and Max has 9 shells. If they give 5 shells to their cousin, how many shells do they have left altogether?", "標": "16"}
+{"類": "方向", "題目": "The class garden had 24 flowers. The teacher picked 9 flowers from the garden. How many flowers are left in the garden?", "標": "15", "答得出": 1}
+{"類": "方向", "題目": "Tom has 18 cards. He gives 7 cards to his sister. How many cards does Tom have left?", "標": "11", "答得出": 1}
+{"類": "方向", "題目": "Ann has 10 pens and Bob has 14 pens. Ann gives 6 pens to Bob. How many pens do they have in total?", "標": "24", "答得出": 1}
+{"類": "方向", "題目": "Emily has 18 marbles, and David has 22 marbles. Emily gives away 8 marbles. How many marbles do they have left in total?", "標": "32", "答得出": 1}
+{"類": "方向", "題目": "Sam has 15 books on his desk. He buys 4 books. How many books does Sam have now?", "標": "19", "答得出": 1}
+{"類": "合計重複", "題目": "Mike ran 10 laps around the track. He ran 5 more laps at practice. He stopped after running 15 laps total. How many laps did Mike run at practice?", "標": "5"}
+{"類": "合計重複", "題目": "Ann read 12 pages. She read 8 more pages at night. She stopped after reading 20 pages in total. How many pages did Ann read at night?", "標": "8"}
+{"類": "合計重複", "題目": "Joe swam 6 laps. He swam 4 more laps later. He rested after swimming 10 laps in all. How many laps did Joe swim?", "標": "10", "答得出": 1}
+{"類": "合計重複", "題目": "Mike ran 10 laps in the morning and 5 laps at night. How many laps did Mike run in total?", "標": "15", "答得出": 1}
+{"類": "合計重複", "題目": "Tom bought 15 apples in total. He ate 4 apples. How many apples does Tom have left?", "標": "11", "答得出": 1}
+{"類": "合計重複", "題目": "Tom and Ann have 15 apples in total. Tom has 10 apples. How many apples does Ann have?", "標": "5", "答得出": 1}
+{"類": "問句的數", "題目": "Ava, Mason, and Lucas are trading toy cars. Ava hands 9 cars to Mason, and Mason gives 4 cars to Lucas. If Lucas started the day with 15 cars, how many cars does Lucas end up with?", "標": "19"}
+{"類": "問句的數", "題目": "Ann gives 6 pens to Bob, and Bob gives 2 pens to Carl. If Carl started the week with 10 pens, how many pens does Carl end up with?", "標": "12"}
+{"類": "問句的數", "題目": "Leo gives 5 cards to Max. If Max began the game with 20 cards, how many cards does Max have now?", "標": "25"}
+{"類": "問句的數", "題目": "Mia, Leo, and Sam are collecting stickers. Mia gives 12 stickers to Leo, and Leo then gives 5 stickers to Sam. If Mia started with 45 stickers, how many stickers does Sam end up with?", "標": "5", "答得出": 1}
+{"類": "問句的數", "題目": "Emma is given 5 stickers by Lucy. If Lucy originally had 18 more stickers than Emma, how many more stickers does Lucy have than Emma now?", "標": "8", "答得出": 1}
+{"類": "問句的數", "題目": "Tom eats 3 apples. If Tom had 10 apples, how many apples does Tom have now?", "標": "7"}
+{"類": "外面", "題目": "A toy box had 32 toys in it, but 10 were taken out to play with. Later, 4 of the toys were put back in the box. How many toys are still out of the box?", "標": "6"}
+{"類": "外面", "題目": "A drawer had 20 spoons in it. 8 spoons were taken out. Then 3 spoons were put back in the drawer. How many spoons are still out of the drawer?", "標": "5"}
+{"類": "外面", "題目": "The jar had 15 cookies in it. 6 cookies were taken out. 2 cookies were put back in the jar. How many cookies are outside the jar?", "標": "4"}
+{"類": "外面", "題目": "The box had 32 toys. Tom took 10 toys out of the box. How many toys are left in the box?", "標": "22", "答得出": 1}
+{"類": "外面", "題目": "A jar has 15 cookies. Tom took 6 cookies from the jar. How many cookies are in the jar now?", "標": "9", "答得出": 1}
+{"類": "外面", "題目": "There are 12 birds in the cage and 5 birds outside the cage. How many birds are outside the cage?", "標": "5"}
+{"類": "沒做", "題目": "The zoo wanted to feed 65 monkeys, but the keeper forgot to bring 20 bananas. He gave each monkey one banana. How many monkeys received a banana?", "標": "45"}
+{"類": "沒做", "題目": "Lily planted 15 flowers. She forgot to water 4 of them. How many flowers did she water?", "標": "11"}
+{"類": "沒做", "題目": "Tom has 12 plants. He forgot to water 5 of them. How many plants did Tom water?", "標": "7"}
+{"類": "沒做", "題目": "Ann bought 20 stamps. She forgot to use 6 of them. How many stamps did Ann use?", "標": "14"}
+{"類": "沒做", "題目": "A movie theater had 150 seats. They cancelled a screening, freeing up 40 seats that were already reserved. If 85 seats were occupied for the next showing, how many seats were still empty?", "標": "65"}
+{"類": "沒做", "題目": "A bus has 50 seats. A group left, freeing up 12 seats. If 30 seats were occupied, how many seats were still empty?", "標": "20"}
+{"類": "沒做", "題目": "Lily planted 15 flowers. She watered 4 flowers. How many flowers did she water?", "標": "4", "答得出": 1}
+{"類": "沒做", "題目": "A theater has 150 seats. 85 seats were occupied. How many seats were empty?", "標": "65", "答得出": 1}
+{"類": "沒做", "題目": "Tom has 12 apples. He eats 5 of them. How many apples does Tom have left?", "標": "7", "答得出": 1}
+{"類": "裝著", "題目": "Emma had 18 crayons in her box. She found 4 crayons under the table and then her mom gave her a new box with 7 crayons. How many crayons does Emma have now?", "標": "29"}
+{"類": "裝著", "題目": "Tom has 10 marbles. His dad gave him a bag with 6 marbles. How many marbles does Tom have now?", "標": "16", "答得出": 1}
+{"類": "裝著", "題目": "Sue had 9 pens. She bought a new pack of 5 pens. How many pens does Sue have now?", "標": "14", "答得出": 1}
+{"類": "裝著", "題目": "Max has 12 cards. He got another box containing 8 cards. How many cards does Max have now?", "標": "20", "答得出": 1}
+{"類": "裝著", "題目": "Tom has 10 marbles. His dad gave him 6 marbles. How many marbles does Tom have now?", "標": "16", "答得出": 1}
+{"類": "裝著", "題目": "There is a box with 7 crayons on the table. Emma has 18 crayons. How many crayons does Emma have?", "標": "18", "答得出": 1}
+{"類": "裝著", "題目": "Sue had 9 pens. She found 5 pens in a box. How many pens does Sue have now?", "標": "14", "答得出": 1}
+{"類": "單位", "題目": "Jenny has 25 cents. She finds 3 nickels on the floor. She spends 10 cents on a candy bar. How much money does she have now?", "標": "3/10"}
+{"類": "單位", "題目": "Tom has 50 cents. He finds 2 dimes. How much money does he have now?", "標": "7/10"}
+{"類": "單位", "題目": "Ann has 30 cents. She gets 4 quarters. She spends 20 cents. How much money does Ann have now?", "標": "11/10"}
+{"類": "單位", "題目": "Jenny has 25 cents. She spends 10 cents. How many cents does she have now?", "標": "15", "答得出": 1}
+{"類": "單位", "題目": "Tom has 3 nickels. How many nickels does Tom have?", "標": "3", "答得出": 1}
+{"類": "單位", "題目": "Tom has 3 nickels. He finds 2 nickels. How many nickels does Tom have now?", "標": "5", "答得出": 1}
+{"類": "別的動作", "題目": "Riley drew 7 pictures. After showing 2 to her teacher, she drew 3 more. How many pictures did Riley draw in total?", "標": "10"}
+{"類": "別的動作", "題目": "Mia baked 8 cookies. After giving 3 to her friend, she baked 5 more. How many cookies did Mia bake in total?", "標": "13", "答得出": 1}
+{"類": "別的動作", "題目": "Leo wrote 6 letters. After showing 4 to his mom, he wrote 2 more. How many letters did Leo write in all?", "標": "8"}
+{"類": "別的動作", "題目": "Riley drew 7 pictures. Then she drew 3 more pictures. How many pictures did Riley draw in total?", "標": "10", "答得出": 1}
+{"類": "別的動作", "題目": "Mia baked 8 cookies. She baked 5 more cookies. How many cookies did Mia bake in total?", "標": "13", "答得出": 1}
+{"類": "別的動作", "題目": "Leo wrote 6 letters. He wrote 2 more letters. How many letters did Leo write?", "標": "8", "答得出": 1}
+{"類": "例外", "題目": "There are 5 baskets of apples. Each basket has 7 apples. One basket has 6 apples. How many apples are there in total?", "標": "34"}
+{"類": "例外", "題目": "A farmer has 9 apple trees. Each tree has 5 apples. One tree has only 4 apples. How many apples are there in total?", "標": "44"}
+{"類": "例外", "題目": "There are 6 bags. Each bag has 8 oranges. One bag has only 3 oranges. How many oranges are there in total?", "標": "43"}
+{"類": "例外", "題目": "A class has 5 students. Each student gets 4 stickers. One student is absent. How many stickers are given out?", "標": "16"}
+{"類": "例外", "題目": "A class has 10 students. Each student gets 3 pencils. One student is absent. How many pencils are given out?", "標": "27"}
+{"類": "例外", "題目": "There are 5 baskets of apples. Each basket has 7 apples. How many apples are there in total?", "標": "35", "答得出": 1}
+{"類": "例外", "題目": "A class has 5 students. Each student gets 4 stickers. How many stickers are given out?", "標": "20", "答得出": 1}
+{"類": "例外", "題目": "A farmer has 9 apple trees. Each tree has 5 apples. How many apples are there in total?", "標": "45", "答得出": 1}
+{"類": "放回", "題目": "The school cafeteria started with 130 sandwiches. 55 sandwiches were taken for lunch. After the break, 20 sandwiches were placed back on the tray. How many sandwiches are left?", "標": "95"}
+{"類": "放回", "題目": "The garden had 88 carrots. Sam harvested 40 carrots, then later he put back 5 carrots that were too small. How many carrots remain in the garden?", "標": "53"}
+{"類": "放回", "題目": "Maya baked 48 cookies. She gave 18 of them to her next-door neighbor. The next day, the neighbor returned 6 cookies she could not eat. How many cookies does Maya have now?", "標": "36"}
+{"類": "放回", "題目": "Kim had 40 stamps. She gave 15 of them to her cousin. Later, the cousin returned 4 stamps. How many stamps does Kim have now?", "標": "29", "答得出": 1}
+{"類": "放回", "題目": "The shop had 90 pens. 30 pens were taken for a class. Later, 12 pens were placed back on the shelf. How many pens are left?", "標": "72", "答得出": 1}
+{"類": "放回", "題目": "A library had 60 books. 25 books were borrowed. Later 10 books were put back on the shelf. How many books are left?", "標": "45", "答得出": 1}
+{"類": "放回", "題目": "Tom had 20 library books. He returned 8 books. How many books does Tom have now?", "標": "12", "答得出": 1}
+{"類": "放回", "題目": "The shelf had 30 cups. Ann took 9 cups. How many cups are left on the shelf?", "標": "21", "答得出": 1}
+{"類": "加兩次", "題目": "Sarah has 13 seashells in a jar. She finds 4 more seashells on the beach and puts them in the jar. How many seashells are in the jar now?", "標": "17"}
+{"類": "加兩次", "題目": "Tom has 9 coins in a box. He finds 5 more coins and puts them in the box. How many coins are in the box now?", "標": "14"}
+{"類": "加兩次", "題目": "Mia has 20 beads in a bag. She buys 6 more beads and puts them in the bag. How many beads are in the bag now?", "標": "26"}
+{"類": "加兩次", "題目": "Tom has 9 coins. He finds 5 coins. Then he finds 5 more coins. How many coins does Tom have now?", "標": "19", "答得出": 1}
+{"類": "加兩次", "題目": "There are 13 seashells in a jar. Sarah puts 4 more seashells in the jar. How many seashells are in the jar now?", "標": "17", "答得出": 1}
+{"類": "加兩次", "題目": "Mia has 20 beads. She buys 6 more beads. How many beads does Mia have now?", "標": "26", "答得出": 1}
+{"類": "同樣一份", "題目": "Maya baked cookies for 1 hour and 20 minutes on Saturday and the same amount of time on Sunday. How many minutes did she spend baking in total?", "標": "160"}
+{"類": "同樣一份", "題目": "Mia read for 45 minutes on Monday and the same amount of time on Tuesday. How many minutes did she read in total?", "標": "90"}
+{"類": "同樣一份", "題目": "Joe ran 6 miles on Monday and the same number of miles on Friday. How many miles did Joe run in total?", "標": "12"}
+{"類": "同樣一份", "題目": "Maya baked for 1 hour and 20 minutes. How many minutes did she bake in total?", "標": "80", "答得出": 1}
+{"類": "同樣一份", "題目": "Joe ran 6 miles on Monday and 5 miles on Friday. How many miles did Joe run in total?", "標": "11", "答得出": 1}
+{"類": "同樣一份", "題目": "Joe ran 6 miles. Ann ran the same number of miles. How many miles did Joe run?", "標": "6", "答得出": 1}
+{"類": "沒買", "題目": "Tom sees 5 pens. Each pen costs 3 dollars. How much does Tom spend?", "標": "拒"}
+{"類": "沒買", "題目": "Tom finds 5 pens. Each one costs 3 dollars. How much does Tom spend?", "標": "拒"}
+{"類": "沒買", "題目": "Tom wants 5 pens. Each pen costs 3 dollars. How much does Tom spend?", "標": "拒"}
+{"類": "沒買", "題目": "Tom draws 5 pens. Each one costs 3 dollars. How much does Tom spend?", "標": "拒"}
+{"類": "沒買", "題目": "Tom counts 5 pens. Each pen costs 3 dollars. How much does Tom spend?", "標": "拒"}
+{"類": "沒買", "題目": "Ann has 6 books. Each book costs 5 dollars. How much did Ann pay?", "標": "拒"}
+{"類": "沒買", "題目": "Mia makes 4 cakes. Each cake costs 6 dollars. How much does Mia spend?", "標": "拒"}
+{"類": "沒買", "題目": "Leo collects 7 stamps. Each stamp costs 2 dollars. How much does Leo spend in total?", "標": "拒"}
+{"類": "沒買", "題目": "Tom buys 5 pens. Each pen costs 3 dollars. How much does Tom spend?", "標": "15", "答得出": 1}
+{"類": "沒買", "題目": "Tom orders 5 pens. Each pen costs 3 dollars. How much does Tom spend?", "標": "15", "答得出": 1}
+{"類": "沒買", "題目": "Tom gets 5 pens. Each pen costs 3 dollars. How much does Tom spend?", "標": "15", "答得出": 1}
+{"類": "沒買", "題目": "Tom needs to buy 5 pens. Each pen costs 3 dollars. How much does Tom spend?", "標": "15", "答得出": 1}
+{"類": "沒買", "題目": "Each pen costs 3 dollars. How much would 5 pens cost?", "標": "15", "答得出": 1}
+{"類": "沒買", "題目": "5 pens at $3 each. How much does Tom pay?", "標": "15", "答得出": 1}
+{"類": "沒買", "題目": "Tom rents 2 bikes. Each bike costs 9 dollars. How much does Tom pay?", "標": "18", "答得出": 1}
+{"類": "沒買", "題目": "Tom sees 5 pens. He buys 2 pens. Each pen costs 3 dollars. How much does Tom spend?", "標": "6", "答得出": 1}
+{"類": "沒買", "題目": "Tom needs 5 pens. Each pen costs 3 dollars. How much will Tom spend?", "標": "15", "答得出": 1}
+{"類": "沒買", "題目": "Mia watches 3 movies. Each movie costs 8 dollars. How much does Mia spend?", "標": "24", "答得出": 1}
+{"類": "沒買", "題目": "The bill is $60. 4 friends split the bill equally. How much money does each friend pay?", "標": "15", "答得出": 1}
+{"類": "沒買", "題目": "Tom sees 5 pens. Each pen costs 3 dollars. How much do the pens cost in total?", "標": "15", "答得出": 1}
+{"類": "沒買", "題目": "Tom has 5 pens. Each pen costs 3 dollars. How much does Tom spend?", "標": "拒"}
+{"類": "沒買", "題目": "Tom sells 5 pens. Each pen costs 3 dollars. How much does Tom spend?", "標": "拒"}
+{"類": "沒買", "題目": "Tom sold 5 pens for 3 dollars each. How much did Tom spend?", "標": "拒"}
+{"類": "沒買", "題目": "Tom gives 5 pens to Ann. Each pen costs 3 dollars. How much does Tom spend?", "標": "拒"}
+{"類": "沒買", "題目": "Tom loses 5 pens. Each pen costs 3 dollars. How much did Tom pay?", "標": "拒"}
+{"類": "沒買", "題目": "Tom buys 5 pens. Each pen costs 3 dollars. How much does Tom earn?", "標": "拒"}
+{"類": "沒買", "題目": "Tom sees 5 pens. Each pen costs 3 dollars. How much does Tom earn?", "標": "拒"}
+{"類": "沒買", "題目": "Tom finds 5 shells. Each shell is 3 dollars. How much does Tom earn?", "標": "拒"}
+{"類": "沒買", "題目": "Tom sells 5 pens. Each pen costs 3 dollars. How much does Tom earn?", "標": "15"}
+{"類": "沒買", "題目": "Ann buys 5 pens from Tom. Each pen costs 3 dollars. How much does Ann spend?", "標": "15"}
+{"類": "沒買", "題目": "Tom bought 5 pens for 3 dollars each. How much did Tom spend?", "標": "15"}
+{"類": "沒買", "題目": "Tom sold 5 pens for 3 dollars each. How much did Tom earn?", "標": "15"}
+{"類": "沒買", "題目": "Tom washes 5 cars. Each car costs 3 dollars. How much does Tom earn?", "標": "15"}
+{"類": "沒買", "題目": "Tom uses 5 bags. Each bag costs 3 dollars. How much did Tom spend?", "標": "15"}

@@ -159,3 +159,59 @@ class 變價(_價類):
 @登記
 class 價(_價類):
     名, 整句歸我 = ('價', True)
+
+@登記
+class 價比(一種):
+    名, 是事件, 整句歸我 = ('價比', True, True)
+
+    def 可寫(self, 文們):
+        return {'差', '倍', '多成', '少成', '1'}
+
+    @staticmethod
+    def _價們(看, 要的) -> dict:
+        from 事實_比較 import 化
+        全 = _都(看)
+        說的 = {}
+        for g in 全:
+            if g[0] == '率' and _是錢(g[5], 看) and _字面(g[6]):
+                說的.setdefault(g[4], set()).add((F(g[6]), g[5]))
+        知 = {o: next(iter(v)) for o, v in 說的.items() if len(v) == 1}
+        比們 = [g for g in 全 if g[0] == '價比' and 'x' not in g]
+        動過 = True
+        while 動過:
+            動過 = False
+            for g in 比們:
+                甲, 乙, (型, 值) = (g[3], g[4], 化(*g[5:7]))
+                if 甲 == 乙 or not _字面(值) or (F(值) == 0 and 型 == '倍'):
+                    raise 分不清('價錢怎麼比，沒說清楚')
+                得 = 知[乙][0] + F(值) if 乙 in 知 and 型 == '差' else 知[乙][0] * F(值) if 乙 in 知 else None
+                if 得 is not None and 甲 in 知 and (知[甲][0] != 得):
+                    raise 分不清(f'{看.叫(甲)} 的價錢說了兩種')
+                if 得 is not None and 甲 not in 知 and (甲 not in 說的):
+                    知[甲], 動過 = ((得, 知[乙][1]), True)
+                elif 甲 in 知 and 乙 not in 知 and (乙 not in 說的):
+                    知[乙], 動過 = ((知[甲][0] - F(值) if 型 == '差' else 知[甲][0] / F(值), 知[甲][1]), True)
+        for o in 要的:
+            if o not in 知 or any((g[0] in ('價', '變價') and g[3] in {o, *(x for g in 比們 for x in g[3:5])} for g in 全)):
+                raise 分不清(f'{看.叫(o)} 一個多少錢，' + ('不只一種' if len(說的.get(o, ())) > 1 or o in 知 else '還不知道'))
+            if 知[o][0] <= 0:
+                raise 分不清('價錢變成負的')
+        return 知
+
+    def 變成(self, f, 看):
+        if 看.問:
+            return [f]
+        知 = self._價們(看, f[3:5])
+        有 = {g[4] for g in _都(看) if g[0] == '率' and g[6] != 'x'} | {g[7] for g in 看.出 if g[0] == '率' and len(g) > 7}
+        出 = []
+        for i, o in enumerate((o for o in f[3:5] if o not in 有)):
+            出.append(['率', f"{f[1]}{'價' * i}", f[2], f"未{f[1][1:].replace('.', '0')}價{i}", o, 知[o][1], str(知[o][0])])
+            看.抄來源(f, 出[-1], '每一個')
+        return 出
+
+    def 找(self, 要, 事們, 看):
+        知 = self._價們(看, 要[3:5])
+        (a, 錢), (b, 錢二) = (知[要[3]], 知[要[4]])
+        if 錢 != 錢二 or 要[5] not in ('差', '倍') or 要[6] not in ('x', '-x'):
+            raise 分不清('兩樣東西的價錢，這樣比還不會')
+        return (str(a / b if 要[5] == '倍' else a - b if 要[6] == 'x' else b - a), '')

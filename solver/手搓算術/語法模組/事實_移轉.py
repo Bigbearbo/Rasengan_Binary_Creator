@@ -64,7 +64,7 @@ class 移轉(一種):
         自己, 前 = (set(帳.可能是(f[4] if 來空 else f[3])), [g for g in 帳.事實 if g[1] != f[1]])
         if 看.角色(f) in 字表()['還的動作']:
             return list({p: f'{g[1]} 過手的' for g in 前 if g[0] == self.名 and _同物(帳, f[5], g[5]) for 對, q in [(g[4], g[3]) if 來空 else (g[3], g[4])] if set(帳.可能是(q)) & 自己 for p in 帳.可能是(對) if p in 帳.提過}.items())
-        if any((g[0] == '量' and g[3] in ('外', '那裡') and _同物(帳, f[5], g[4]) for g in 前)):
+        if any((g[0] == '量' and (g[3] in ('外', '那裡') or (來空 and g[3] in 帳.提過 and (帳.提過[g[3]].類 in ('容器', '物品', '地方')))) and _同物(帳, f[5], g[4]) for g in 前)):
             前 = [g for g in 前 if not 拿(g[0]).是事件]
         有 = {p: f'{g[1]} 有這樣東西' for g in 前 for 主, o in 看.帳格(g) if _同物(帳, f[5], o) or _同物(帳, o, f[5]) or 是誰的.算在裡面(f[5], o, 帳.提過) for p in 帳.可能是(主) if p in 帳.提過}
         if 來空 and 自己 & {*有}:

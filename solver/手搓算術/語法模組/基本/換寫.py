@@ -2,6 +2,7 @@
 import re
 from fractions import Fraction
 from functools import lru_cache
+import 數詞
 
 def _或(詞們) -> str:
     return '|'.join((re.escape(w) for w in sorted(詞們, key=len, reverse=True)))
@@ -52,6 +53,41 @@ def 一半的(句) -> list:
 
 def 倍的那個(句) -> list:
     return [(m.start(1), m.end(1), [('as much as', m.start(1))]) for m in re.finditer('\\b(?:twice|thrice|half|times) (that of|what)\\b', 句)]
+_倍 = f'(?P<倍>{_或(數詞.倍數詞)}|(?:\\d[\\d.]*|[a-z]+) times|(?:\\d+/\\d+|[a-z]+-(?:thirds?|fourths?|fifths?|quarters?|halves)|a (?:third|quarter|fifth))(?P<的> of)?)'
+_幾倍的數 = re.compile(f'\\b(?:(?P<差>\\d[\\d,.]*|[a-z]+) (?P<多>more|less|fewer) than )?{_倍} (?P<數目>the (?:number|amount) of|as many) (?P<物>[a-z]+(?: [a-z]+){{0,2}}?) (?P<那>that |as )?(?P<誰>[A-Z][a-z]+|he|she|they|it|I|we|(?:the|his|her|their|my) [a-z]+(?: [a-z]+)?)(?: (?P<動>[a-z]+)(?: to)?)?(?=[.,?!;]| (?:and|in|on|at|for|last|the)\\b)')
+
+def 幾倍的數目(句) -> list:
+    import 數
+    import 文法部件
+    出 = []
+    for m in _幾倍的數.finditer(句):
+        前面 = {文法部件._原(w) for w in re.findall('[a-z]+', 句[:m.start()])}
+        if m['數目'] == 'as many' and (not (m['差'] and m['那'] == 'as ')):
+            continue
+        if m['誰'] in ('he', 'she', 'they', 'it', 'I', 'we') and 句[m.end():m.end() + 1] not in set('.,?!;'):
+            continue
+        if m['動'] and 文法部件._原(m['動']) not in 前面 | {'do'} or (not m['動'] and m['那'] != 'as ') or (m['差'] and 數.取值(m['差']) is None) or (m['倍'].endswith(' times') and 數.取值(m['倍'].split()[0]) is None):
+            continue
+        物同 = re.search('\\b(?:more|less|fewer) (?P<物>[a-z]+(?: [a-z]+){0,2}) than $', 句[:m.start()])
+        if 物同 and 物同['物'] != m['物']:
+            continue
+        倍 = m['倍'][:-3] if m['的'] else m['倍']
+        if m['倍'] in 數詞.倍數詞 and 數詞.倍數詞[m['倍']] >= 2:
+            倍 = 'twice' if 數詞.倍數詞[m['倍']] == 2 else str(數詞.倍數詞[m['倍']])
+        if m['差']:
+            出.append((m.end('多'), m.end('多'), [(' ', None), (m['物'], m.start('物'))]))
+        出.append((m.start('倍'), m.end('物' if m['差'] or 物同 else '數目'), [(倍, m.start('倍')), (' times as many' if m['倍'] in 數詞.倍數詞 and 倍.isdigit() else ' as many', None)]))
+        if m['那'] == 'that ':
+            出.append((m.start('那'), m.end('那') - 1, [('as', None)]))
+        elif not m['那']:
+            出.append((m.start('誰'), m.start('誰'), [('as ', None)]))
+        if m['動'] and 句[m.end():m.end() + 1] in set('.,?!;'):
+            出.append((m.end('誰'), m.end(), []))
+    return 出
+
+def 句首的時候(句) -> list:
+    import 文法部件
+    return [(m.end(), m.end(), [(',', None)]) for m in re.finditer('^(?:Last|Next|This) ([A-Z]?[a-z]+)(?= [A-Z][a-z]+ [a-z])', 句) if 文法部件.主型(m[1].lower()) == '時間']
 
 def 大寫的不(句) -> list:
     return [(m.start(), m.end(), [('not', m.start())]) for m in re.finditer('\\bNOT\\b', 句)]
@@ -102,6 +138,14 @@ def 幾個裡面幾個(句) -> list:
 
 def 省掉的那是(句) -> list:
     return [(m.start(1), m.start(1), [('which is ', None)]) for m in re.finditer('(?<=[a-z]), (\\d+) (?:more|fewer|less) than (?=[A-Z][a-z]+[.,])', 句)]
+_省that = re.compile('(?i:\\b(?:average|mean|total) (?:number|amount) of )(?P<物>[a-z]+(?: [a-z]+)?) (?P<誰>(?:(?:Mr|Mrs|Ms|Dr)\\. )?[A-Z][a-z]+(?: [A-Z][a-z]+)?(?: and [A-Z][a-z]+)?) (?P<動>[a-z]+)\\b')
+
+def 省掉的that(句) -> list:
+    import 詞形
+    return [(m.start('誰'), m.start('誰'), [('that ', None)]) for m in _省that.finditer(句) if 詞形.動詞原形(m['動']) and m['物'].split()[-1] not in ('that', 'which', 'of', 'and', 'for')]
+
+def 重說的有(句) -> list:
+    return [(m.start(1), m.end(1), []) for m in re.finditer('^(?:That|This) (?:is|was) (?:[^,.]+ )?(?:more|fewer|less|many|much)\\b[^,.]* (?:than|as) [^,.]+?( (?:has|have|had|does|did))(?=\\.?$)', 句)]
 
 def 列在後面(句) -> list:
     return [(m.start(), m.end(), []) for m in re.finditer('(?<=[a-z] )the following(?: [a-z]+)?: (?=[\\da-z])', 句)]
@@ -146,6 +190,8 @@ def 共用的名詞(句) -> list:
     出 = []
     for m in _列.finditer(句):
         首 = m['物'].split()[0]
+        if ',' not in m['列'] and re.search('\\w \\b(?:box|[A-Z][a-z]+) $', 句[:m.start()]):
+            continue
         if re.search('(?i)\\b(?:between|from|ages?|grades?|pages?|numbers?|rooms?|chapters?) $', 句[:m.start()]) or ((詞形.幹(首) or 首) == 首 and 首 not in _單複同形() and (m['物'] not in _縮())):
             continue
         for n in re.finditer('\\d[\\d.]*', m['列']):

@@ -503,6 +503,34 @@
   "除外": "all the boys except Tom：不算 Tom",
   "次": "做了幾次：rides 3 times"
  },
+ "時刻的字": [
+  "o'clock",
+  "am",
+  "pm",
+  "a.m.",
+  "p.m.",
+  "點"
+ ],
+ "只是想的動作": [
+  "want",
+  "plan",
+  "hope",
+  "wish",
+  "intend",
+  "想",
+  "打算",
+  "計畫",
+  "希望"
+ ],
+ "喜歡的動作": [
+  "like",
+  "love",
+  "enjoy",
+  "adore",
+  "喜歡",
+  "愛",
+  "喜愛"
+ ],
  "打算的動詞": [
   "think",
   "consider",
@@ -630,6 +658,9 @@
   "今天": [
    "today",
    "今天"
+  ],
+  "值多少": [
+   "worth"
   ],
   "一開始": [
    "originally",

@@ -41,9 +41,13 @@ class 比較(一種):
             return [f]
         甲, 乙, 物, 型, 值 = f[3:8]
         型, 值 = 化(型, 值)
-        g = _那次(乙, 物, 動, 看, _哪天(f, 看))
+        try:
+            g = _那次(乙, 物, 動, 看, _哪天(f, 看))
+        except 分不清:
+            if (g := _後面那次(乙, 物, 動, 看, {f[1]})) is None:
+                raise
         新 = ['移轉', *f[1:3], *(甲 if x == 乙 else x for x in g[3:5]), g[5], ['算', 型, 看.那筆的數(g), 值]]
-        看.抄來源(f, 新, 看.角色(g))
+        看.抄來源(f, 新, 看.角色(g) if 看.動詞(g) == 看.原形(動) else 看.原形(動))
         return [新]
 
     def 找(self, 要, 事們, 看):
@@ -51,7 +55,11 @@ class 比較(一種):
         if 型 not in ('差', '倍') or 值 not in ('x', '-x'):
             return super().找(要, 事們, 看)
         if (動 := 性質(要).get('事')):
-            a, b = (看.那筆的數(_那次(x, 物, 動, 看)) for x in (甲, 乙))
+            日 = _哪天(要, 看)
+            別 = 看.哪天(要) - {日} if 日 else set()
+            if 日 and len(別) != 1:
+                raise 分不清('兩邊各是哪一天，沒說清楚')
+            a, b = (看.那筆的數(_那次(x, 物, 動, 看, d)) for x, d in ((甲, next(iter(別), '')), (乙, 日)))
         else:
             格甲, 格乙 = (看.格們(甲, 物), 看.格們(乙, 物))
             if not 格甲 or not 格乙:
@@ -74,14 +82,31 @@ def 算(簿, 型, 底, 值, 物, t) -> str:
     簿.寫('比較', None, t, 名, 簿.值(底), 物, 型, 簿.值(值))
     return 名
 
+def _後面那次(人, 物, 動, 看, 過):
+    if any((人 in g[3:5] and 看.動詞(g) == 看.原形(動) for g in 看.搬的們())):
+        return None
+    全 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if not {'x', '-x'} & {str(x) for x in g} and g[1] not in 過]
+    中 = [g for g in 全 if g[0] == '移轉' and 人 in g[3:5] and (看.動詞(g) == 看.原形(動))] + [g for g in 全 if g[0] == '比較' and g[3] == 人 and (看.原形(性質(g).get('事', '')) == 看.原形(動))]
+    if len(中) != 1 or not 看.同類(物, [中[0][5]]):
+        return None
+    if 中[0][0] == '移轉':
+        return 中[0]
+    底 = next((h for h in 看.搬的們() if 中[0][4] in h[3:5] and 看.動詞(h) == 看.原形(動)), None) or _後面那次(中[0][4], 中[0][5], 動, 看, 過 | {中[0][1]})
+    return 底 and [*底[:1], *中[0][1:3], *(人 if x == 中[0][4] else x for x in 底[3:5]), *底[5:]]
+
+def 一樣(簿, 甲, 乙) -> None:
+    簿.寫('比較', None, 0, 甲, 乙, '公尺', '差', F(0))
+
 def _哪天(f, 看):
-    return next((字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依' and 字.lower().endswith('day')), '')
+    from 讀者寫行 import 字表
+    日們 = {*字表()['哪天的字']}
+    return next((字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依' and 字.lower() in 日們), '')
 
 def _那次(人, 物, 動, 看, 日=''):
     中 = [g for g in 看.搬的們() if 人 in g[3:5] and 看.同類(物, [g[5]]) and (看.動詞(g) == 看.原形(動))]
     if 日:
         句們 = dict(看.帳.提到們)
-        中 = [g for g in 中 if any((x.字.lower() == 日 for x in 句們.get(int(g[1][1:].split('.')[0]), ())))]
+        中 = [g for g in 中 if any((日 in x.字.lower().split() for x in 句們.get(int(g[1][1:].split('.')[0]), ())))]
     if len(中) != 1:
         頭 = f'{看.叫(人)} {動} {看.叫(物)}：'
         raise 分不清(f'{頭}表上有 {len(中)} 次，不知道比哪一次' if 中 else 沒做過(f'{頭}表上沒有這件事'))

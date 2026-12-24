@@ -29,6 +29,18 @@ def _剩(句, _):
     if (m := re.fullmatch(f'({_主}) (has|have|had) ({_物}) remaining(.*)\\.', 句)):
         yield (f'{m[1]} {m[2]} {m[3]} left{m[4]}.', 'remaining＝剩下')
 
+def _裡面(句, _):
+    if (m := re.fullmatch(f'(?:There (?:is|are|was|were) )?({_物})(?: (?:is|are|was|were))? (?:in|inside) ((?:the|his|her|their) [a-z]+ (?:in|on|under|by) the [a-z]+)( now)?\\.', 句)):
+        yield (f"{m[2][0].upper() + m[2][1:]} has {m[1]}{m[3] or ''}.", '在它裡面＝它有')
+
+def _達標(句, _):
+    if (m := re.fullmatch('(.+?\\bx) (more )?(.+?),? (?:in order )?to (?:reach|meet|hit|achieve) (?:the|his|her|their|its) (?:goal|target|quota)\\.', 句)):
+        yield (f'{m[1]} more {m[3]}.', '為了達標＝還差')
+
+def _差多少錢(句, 描述們):
+    if (m := re.fullmatch(f"({_主}) (?:still )?(needs?|needed|(?:needs?|has|have) to (?:save|earn|raise|make|collect)) x(?: more)?( to [a-z' ]+)?\\.", 句)) and any((re.search('\\$\\d|\\d dollars', s) and re.search('\\b(?:needs?|needed|wants?|goal|must|has to)\\b', s) for s in 描述們)) and (not re.search('\\bper\\b|\\beach\\b', ' '.join(描述們))):
+        yield (f"{m[1]} {m[2]} x more dollars{m[3] or ''}.", '還差的是錢')
+
 def _要做(句, 描述們):
     if (m := re.fullmatch(f"({_主}) (?:needs? to|has to|have to|must|should|can|could|is able to|are able to|wants? to|plans? to) ([a-z]+) ({_物}|x)(| for [a-z' ]+| to [A-Z][a-z]+)\\.", 句)):
         做過 = any((w != m[2] and 詞形.動詞原形(w) == m[2] for s in 描述們 for w in re.findall('[a-z]+', s)))
@@ -93,7 +105,7 @@ def 換們(句: str, 描述們=()) -> list:
     待 = [(句, '')]
     while 待:
         這, 因 = 待.pop(0)
-        for 換 in (_同義, _大家, _到最後, _剩, _要做):
+        for 換 in (_同義, _大家, _到最後, _剩, _裡面, _達標, _差多少錢, _要做):
             for 新, 為 in 換(這, 描述們):
                 if 新 not in 見:
                     見.add(新)

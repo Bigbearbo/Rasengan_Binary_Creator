@@ -47,7 +47,9 @@ def 讀(句: str) -> list:
         return []
     尾 = 句[i:].rstrip(' .')
     合 = re.fullmatch(f' (?:{_合計})', 尾)
-    if 尾 and (not 合) and (問 or 頭 or re.search('\\d', 尾) or (not re.match(',? (?:in|on|at|during|by|from|with|for|yesterday|today|this|last)\\b', 尾))):
+    from 讀者寫行 import 字表
+    那天 = 問 and (not 頭) and (m := re.fullmatch(' (?:on|in) ([A-Z][a-z]+)', 尾)) and (m[1].lower() in 字表()['哪天的字'])
+    if 尾 and (not 合) and (not 那天) and (問 or 頭 or re.search('\\d', 尾) or (not re.match(',? (?:in|on|at|during|by|from|with|for|yesterday|today|this|last)\\b', 尾))):
         return []
     if 頭 and 問:
         return []

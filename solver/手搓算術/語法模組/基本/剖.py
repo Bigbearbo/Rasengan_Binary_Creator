@@ -9,10 +9,21 @@ def 剖(句: str):
     from 基本.共用 import 編號
     return 編號(_剖好(句))
 
+def 是助當名(t) -> bool:
+    文 = t.doc
+    return t.tag_ == 'MD' and t.text[0].isupper() and (t.i > 0 and 文[t.i - 1].text not in ('"', '“', ':') or not 文.text.rstrip().endswith('?') or (t.i + 1 < len(文) and 文[t.i + 1].tag_ in ('VBZ', 'VBD')))
+
 def _剖好(句: str):
     import 骨架
     from 基本 import 先綁
     原 = 骨架._剖(re.sub('\\bx\\b', '7', 句))
+    if (們 := {t.i for t in 原 if 是助當名(t)}):
+        替 = {}
+        for i in sorted(們):
+            替.setdefault(原[i].text, next((n for n in _名[::-1] if n not in 替.values() and n not in 原.text), 原[i].text))
+        新文 = _剖好(''.join(((替[t.text] if t.i in 們 else t.text) + t.whitespace_ for t in 原)))
+        if len(新文) == len(原):
+            return _抄(原, 新文, list(range(len(原))))
     原 = _換名字(原) or 原
     if (新 := 先綁.綁(原, _剖好)) is not None:
         return 新
@@ -132,6 +143,8 @@ def _兩個受詞(文):
             改[t.i] = (物.head.head.i, 'conj')
         if t.pos_ == 'NUM' and t.i == 物.i + 1 and (物.pos_ in ('PROPN', 'NOUN')) and (物.dep_ in ('dative', 'dobj')) and (動.pos_ == 'VERB') and 是人(物) and (後 is not None) and (後.text.lower() == 'of'):
             改[t.i], 改[物.i] = ((動.i, 'dobj'), (動.i, 'dative'))
+        if t.pos_ == 'PROPN' and t.dep_ in ('compound', 'nmod', 'nummod') and (物.pos_ == 'NUM') and (物.i > t.i) and (物.dep_ == 'dobj') and (物.head.pos_ == 'VERB') and (物.head.i < t.i) and 是人(t):
+            改[t.i] = (物.head.i, 'dative')
         if t.dep_ == 'dobj' and 物.lemma_ in ('sit', 'lie', 'stand', 'hang') and (t.i > 物.i) and any((c.dep_ == 'prep' and c.i < 物.i for c in 物.children)) and (not any((c.dep_ in ('nsubj', 'nsubjpass') for c in 物.children))):
             改[t.i] = (物.i, 'nsubj')
         if t.tag_ == 'VBG' and t.dep_ in ('csubj', 'csubjpass') and (後 is not None) and (後.dep_ == 'dobj') and (後.head == t) and (後.tag_ == 'NNS') and t.i and (文[t.i - 1].pos_ == 'NUM') and (文[t.i - 1].head == t):
