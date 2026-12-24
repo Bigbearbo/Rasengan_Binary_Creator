@@ -1,0 +1,986 @@
+{
+ "繼承": [
+  {
+   "物": "merchant",
+   "屬性": "好處",
+   "期望": "1",
+   "工具": "(答 好處 merchant 1 依據 (題內 友善npc) (屬於 merchant 友善npc 方式 類))",
+   "註": "題內一層",
+   "對": true
+  },
+  {
+   "物": "長老",
+   "屬性": "好處",
+   "期望": "3",
+   "工具": "(答 好處 長老 3 依據 (題內 長老))",
+   "註": "子類自己寫的蓋過 友善NPC",
+   "對": true
+  },
+  {
+   "物": "bandit",
+   "屬性": "好處",
+   "期望": null,
+   "工具": "(缺 屬性 好處 物 bandit)",
+   "註": "敵對NPC 沒有好處",
+   "對": true
+  },
+  {
+   "物": "merchant",
+   "屬性": "會說話",
+   "期望": "是",
+   "工具": "(答 會說話 merchant 是 依據 (題內 npc) (屬於 merchant 友善npc 方式 類) (屬於 友善npc npc 方式 類))",
+   "註": "三層：merchant → 友善NPC → NPC",
+   "對": true
+  },
+  {
+   "物": "Tom",
+   "屬性": "好處",
+   "期望": null,
+   "工具": "(缺 屬性 好處 物 tom)",
+   "註": "成員不繼承群體的屬性",
+   "對": true
+  },
+  {
+   "物": "penguin",
+   "屬性": "會飛",
+   "期望": "否",
+   "工具": "(答 會飛 penguin 否 通常 依據 (屬性 penguin))",
+   "註": "例外蓋過 bird",
+   "對": true
+  },
+  {
+   "物": "butterfly",
+   "屬性": "腳數",
+   "期望": "6",
+   "工具": "(答 腳數 butterfly 6 通常 依據 (屬性 insect) (屬於 butterfly insect 方式 類))",
+   "註": "資料庫鏈：butterfly → insect",
+   "對": true
+  }
+ ],
+ "反例": [
+  {
+   "A": "fern",
+   "B": "flower",
+   "期望": 0,
+   "工具": "(答 屬於 fern flower 否 通常 依據 (上位 pteridophyte vascular_plant))",
+   "對": true
+  },
+  {
+   "A": "carrot",
+   "B": "flower",
+   "期望": 0,
+   "工具": "(答 屬於 carrot flower 否 通常 依據 (上位 herb vascular_plant))",
+   "對": true
+  },
+  {
+   "A": "grass",
+   "B": "flower",
+   "期望": 0,
+   "工具": "(答 屬於 grass flower 否 通常 依據 (上位 gramineous_plant herb))",
+   "對": true
+  },
+  {
+   "A": "leaf",
+   "B": "flower",
+   "期望": 0,
+   "工具": "(答 屬於 leaf flower 否 通常 依據 (部分 leaf plant))",
+   "對": true
+  },
+  {
+   "A": "spider",
+   "B": "insect",
+   "期望": 0,
+   "工具": "(答 屬於 spider insect 否 通常 依據 (上位 arachnid arthropod))",
+   "對": true
+  },
+  {
+   "A": "rose",
+   "B": "flower",
+   "期望": 1,
+   "工具": "(答 屬於 rose flower 是 方式 類 通常 依據 (集合事實))",
+   "對": true
+  },
+  {
+   "A": "daisy",
+   "B": "flower",
+   "期望": 1,
+   "工具": "(答 屬於 daisy flower 是 方式 類 通常 依據 (集合事實))",
+   "對": true
+  },
+  {
+   "A": "tulip",
+   "B": "flower",
+   "期望": 1,
+   "工具": "(答 屬於 tulip flower 是 方式 類 通常 依據 (集合事實))",
+   "對": true
+  },
+  {
+   "A": "cow",
+   "B": "pet",
+   "期望": null,
+   "工具": "(疑 屬於 cow pet)",
+   "對": true
+  },
+  {
+   "A": "dog",
+   "B": "pet",
+   "期望": 1,
+   "工具": "(答 屬於 dog pet 是 方式 未定 通常 依據 (角色 pet 通常))",
+   "對": true
+  },
+  {
+   "A": "table",
+   "B": "pet",
+   "期望": 0,
+   "工具": "(答 屬於 table pet 否 通常 依據 (角色 pet 限 animal))",
+   "對": true
+  },
+  {
+   "A": "white horse",
+   "B": "horse",
+   "期望": 1,
+   "工具": "(答 屬於 white_horse horse 是 方式 類 通常 依據 (圈 同字頭))",
+   "對": true
+  },
+  {
+   "A": "horse",
+   "B": "white horse",
+   "期望": 0,
+   "工具": "(答 屬於 horse white_horse 否 通常 依據 (反向 white_horse 屬於 horse))",
+   "對": true
+  },
+  {
+   "A": "box of donuts",
+   "B": "donut",
+   "期望": 0,
+   "工具": "(答 屬於 box_of_donut donut 否 通常 依據 (容器 box))",
+   "對": true
+  },
+  {
+   "A": "box of donuts",
+   "B": "box",
+   "期望": 1,
+   "工具": "(答 屬於 box_of_donut box 是 方式 類 通常 依據 (中心詞 box))",
+   "對": true
+  }
+ ],
+ "甲": [
+  {
+   "題": "train-312",
+   "行": "rate(emu, leg, 2, emu). #常識",
+   "工具": "(答 腳數 emu 2 通常 依據 (屬性 emu))",
+   "期望": "2",
+   "對": true
+  },
+  {
+   "題": "train-328",
+   "行": "rate(car, tire, 4, car). #常識",
+   "工具": "(答 輪數 car 4 通常 依據 (屬性 car))",
+   "期望": "4",
+   "對": true
+  },
+  {
+   "題": "train-328",
+   "行": "rate(motorcycle, tire, 2, motorcycle). #常識",
+   "工具": "(答 輪數 motorcycle 2 通常 依據 (屬性 motorcycle))",
+   "期望": "2",
+   "對": true
+  },
+  {
+   "題": "train-1095",
+   "行": "have(bicycle, tire, 2, each) #常識",
+   "工具": "(答 輪數 bicycle 2 通常 依據 (屬性 bicycle))",
+   "期望": "2",
+   "對": true
+  },
+  {
+   "題": "train-1095",
+   "行": "have(unicycle, tire, 1, each) #常識",
+   "工具": "(答 輪數 unicycle 1 通常 依據 (屬性 unicycle))",
+   "期望": "1",
+   "對": true
+  },
+  {
+   "題": "train-1095",
+   "行": "have(tricycle, tire, 3, each) #常識",
+   "工具": "(答 輪數 tricycle 3 通常 依據 (屬性 tricycle))",
+   "期望": "3",
+   "對": true
+  },
+  {
+   "題": "train-1214",
+   "行": "rate(dog, leg, 4, dog). #常識",
+   "工具": "(答 腳數 dog 4 通常 依據 (屬性 dog))",
+   "期望": "4",
+   "對": true
+  },
+  {
+   "題": "train-1214",
+   "行": "rate(chicken, leg, 2, chicken). #常識",
+   "工具": "(答 腳數 chicken 2 通常 依據 (屬性 chicken))",
+   "期望": "2",
+   "對": true
+  },
+  {
+   "題": "train-1816",
+   "行": "rate(dog, leg, 4, dog) #常識",
+   "工具": "(答 腳數 dog 4 通常 依據 (屬性 dog))",
+   "期望": "4",
+   "對": true
+  },
+  {
+   "題": "train-1816",
+   "行": "rate(person, leg, 2, person) #常識",
+   "工具": "(答 腳數 person 2 通常 依據 (屬性 person))",
+   "期望": "2",
+   "對": true
+  },
+  {
+   "題": "train-3446",
+   "行": "have(bicycle, wheel, 2, -) #常識",
+   "工具": "(答 輪數 bicycle 2 通常 依據 (屬性 bicycle))",
+   "期望": "2",
+   "對": true
+  },
+  {
+   "題": "train-3446",
+   "行": "have(tricycle, wheel, 3, -) #常識",
+   "工具": "(答 輪數 tricycle 3 通常 依據 (屬性 tricycle))",
+   "期望": "3",
+   "對": true
+  },
+  {
+   "題": "train-1388",
+   "行": "not(spider, insect) #常識",
+   "工具": "(答 屬於 spider insect 否 通常 依據 (上位 arachnid arthropod))",
+   "期望": "否",
+   "對": true
+  },
+  {
+   "題": "train-1388",
+   "行": "屬於(spider, insect)",
+   "自學": true,
+   "工具": "(答 屬於 spider insect 否 通常 依據 (上位 arachnid arthropod))",
+   "期望": "否",
+   "對": true
+  },
+  {
+   "題": "train-1388",
+   "行": "屬於(ant, insect)",
+   "自學": true,
+   "工具": "(答 屬於 ant insect 是 方式 類 通常 依據 (圈 自學1))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-1388",
+   "行": "屬於(ladybug, insect)",
+   "自學": true,
+   "工具": "(答 屬於 ladybug insect 是 方式 類 通常 依據 (圈 自學1))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-1388",
+   "行": "屬於(spider, insect)",
+   "自學": false,
+   "工具": "(答 屬於 spider insect 否 通常 依據 (上位 arachnid arthropod))",
+   "期望": "否",
+   "對": true
+  },
+  {
+   "題": "train-1388",
+   "行": "屬於(ant, insect)",
+   "自學": false,
+   "工具": "(答 屬於 ant insect 是 方式 類 通常 依據 (圈 學過_ant→昆蟲))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-1388",
+   "行": "屬於(ladybug, insect)",
+   "自學": false,
+   "工具": "(答 屬於 ladybug insect 是 方式 類 通常 依據 (圈 學過_ladybug→昆蟲))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-2710",
+   "行": "屬於(cow, animal)",
+   "自學": true,
+   "工具": "(答 屬於 cow animal 是 方式 類 通常 依據 (圈 自學2))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-2710",
+   "行": "屬於(pig, animal)",
+   "自學": true,
+   "工具": "(答 屬於 pig animal 是 方式 類 通常 依據 (圈 自學2))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-2710",
+   "行": "屬於(goat, animal)",
+   "自學": true,
+   "工具": "(答 屬於 goat animal 是 方式 類 通常 依據 (圈 自學1))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-2710",
+   "行": "屬於(cow, animal)",
+   "自學": false,
+   "工具": "(答 屬於 cow animal 是 方式 類 通常 依據 (圈 學過_cow→動物))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-2710",
+   "行": "屬於(pig, animal)",
+   "自學": false,
+   "工具": "(答 屬於 pig animal 是 方式 類 通常 依據 (圈 學過_pig→動物))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-2710",
+   "行": "屬於(goat, animal)",
+   "自學": false,
+   "工具": "(答 屬於 goat animal 是 方式 類 通常 依據 (圈 學過_goat→動物))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-76",
+   "行": "屬於(potato, vegetable)",
+   "自學": true,
+   "工具": "(答 屬於 potato vegetable 是 方式 類 通常 依據 (圈 自學1))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-76",
+   "行": "屬於(cucumber, vegetable)",
+   "自學": true,
+   "工具": "(答 屬於 cucumber vegetable 是 方式 類 通常 依據 (圈 自學1))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-76",
+   "行": "屬於(pepper, vegetable)",
+   "自學": true,
+   "工具": "(答 屬於 pepper vegetable 是 方式 類 通常 依據 (圈 自學1))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-76",
+   "行": "屬於(potato, vegetable)",
+   "自學": false,
+   "工具": "(答 屬於 potato vegetable 是 方式 類 通常 依據 (圈 學過_potato→蔬菜))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-76",
+   "行": "屬於(cucumber, vegetable)",
+   "自學": false,
+   "工具": "(答 屬於 cucumber vegetable 是 方式 類 通常 依據 (圈 WordNet上位詞))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-76",
+   "行": "屬於(pepper, vegetable)",
+   "自學": false,
+   "工具": "(缺 屬於 pepper vegetable)",
+   "期望": "是",
+   "對": false
+  },
+  {
+   "題": "train-1066",
+   "行": "屬於(orange, fruit)",
+   "自學": true,
+   "工具": "(答 屬於 orange fruit 是 方式 類 通常 依據 (圈 自學2))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-1066",
+   "行": "屬於(apple, fruit)",
+   "自學": true,
+   "工具": "(答 屬於 apple fruit 是 方式 類 通常 依據 (圈 自學2))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-1066",
+   "行": "屬於(orange, fruit)",
+   "自學": false,
+   "工具": "(答 屬於 orange fruit 是 方式 類 通常 依據 (圈 學過_orange→水果))",
+   "期望": "是",
+   "對": true
+  },
+  {
+   "題": "train-1066",
+   "行": "屬於(apple, fruit)",
+   "自學": false,
+   "工具": "(答 屬於 apple fruit 是 方式 類 通常 依據 (圈 學過_apple→水果))",
+   "期望": "是",
+   "對": true
+  }
+ ],
+ "乙": [
+  {
+   "題": "train-312",
+   "標答": "20",
+   "原卡": {
+    "status": "ok",
+    "value": "20",
+    "reason": "",
+    "對": true
+   },
+   "去常識行": {
+    "status": "拒",
+    "value": null,
+    "reason": "沒有這個率：leg／emu",
+    "對": false
+   },
+   "工具補": {
+    "status": "ok",
+    "value": "20",
+    "reason": "",
+    "對": true
+   }
+  },
+  {
+   "題": "train-328",
+   "標答": "84",
+   "原卡": {
+    "status": "ok",
+    "value": "84",
+    "reason": "",
+    "對": true
+   },
+   "去常識行": {
+    "status": "拒",
+    "value": null,
+    "reason": "沒有這個率：tire／car",
+    "對": false
+   },
+   "工具補": {
+    "status": "ok",
+    "value": "84",
+    "reason": "",
+    "對": true
+   }
+  },
+  {
+   "題": "train-1095",
+   "標答": "10",
+   "原卡": {
+    "status": "拒",
+    "value": null,
+    "reason": "有未讀句",
+    "對": false
+   },
+   "去常識行": {
+    "status": "拒",
+    "value": null,
+    "reason": "沒有這個時點：bicycle／tire／each",
+    "對": false
+   },
+   "工具補": {
+    "status": "拒",
+    "value": null,
+    "reason": "有未讀句",
+    "對": false
+   }
+  },
+  {
+   "題": "train-1214",
+   "標答": "10",
+   "原卡": {
+    "status": "ok",
+    "value": "10",
+    "reason": "",
+    "對": true
+   },
+   "去常識行": {
+    "status": "拒",
+    "value": null,
+    "reason": "沒有這個率：leg／dog",
+    "對": false
+   },
+   "工具補": {
+    "status": "ok",
+    "value": "10",
+    "reason": "",
+    "對": true
+   }
+  },
+  {
+   "題": "train-1816",
+   "標答": "12",
+   "原卡": {
+    "status": "拒",
+    "value": null,
+    "reason": "問題不是剛好一個",
+    "對": false
+   },
+   "去常識行": {
+    "status": "拒",
+    "value": null,
+    "reason": "問題不是剛好一個",
+    "對": false
+   },
+   "工具補": {
+    "status": "拒",
+    "value": null,
+    "reason": "問題不是剛好一個",
+    "對": false
+   }
+  },
+  {
+   "題": "train-3446",
+   "標答": "96",
+   "原卡": {
+    "status": "拒",
+    "value": null,
+    "reason": "有未讀句",
+    "對": false
+   },
+   "去常識行": {
+    "status": "拒",
+    "value": null,
+    "reason": "有未讀句",
+    "對": false
+   },
+   "工具補": {
+    "status": "拒",
+    "value": null,
+    "reason": "有未讀句",
+    "對": false
+   }
+  },
+  {
+   "題": "train-1388",
+   "標答": "21",
+   "原卡": {
+    "status": "拒",
+    "value": null,
+    "reason": "有未讀句",
+    "對": false
+   },
+   "去常識行": {
+    "status": "拒",
+    "value": null,
+    "reason": "解不出（資料不足）",
+    "對": false
+   },
+   "工具補": {
+    "status": "拒",
+    "value": null,
+    "reason": "有未讀句",
+    "對": false
+   }
+  }
+ ],
+ "摘要": {
+  "繼承對": 7,
+  "繼承數": 7,
+  "反例對": 15,
+  "反例數": 15,
+  "甲對": 34,
+  "甲數": 35,
+  "乙": {
+   "原卡": 3,
+   "去常識行": 0,
+   "工具補": 3
+  },
+  "乙數": 7
+ },
+ "丙": [
+  {
+   "關係": "屬性",
+   "參": [
+    "spider",
+    "腳數"
+   ],
+   "庫": "(答 腳數 spider 8 通常 依據 (屬性 spider))",
+   "問句": [
+    "How many legs does a spider have? Answer with one number.",
+    "Does a spider have legs? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "數": "8",
+     "有": "是",
+     "判": "合理",
+     "值": "8"
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "數": "8",
+     "有": "是",
+     "判": "合理",
+     "值": "8"
+    }
+   ],
+   "回話": "(答 腳數 spider 8 通常 依據 (屬性 spider))"
+  },
+  {
+   "關係": "屬性",
+   "參": [
+    "insect",
+    "腳數"
+   ],
+   "庫": "(答 腳數 insect 6 通常 依據 (屬性 insect))",
+   "問句": [
+    "How many legs does a insect have? Answer with one number.",
+    "Does a insect have legs? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "數": "6",
+     "有": "是",
+     "判": "合理",
+     "值": "6"
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "數": "6",
+     "有": "是",
+     "判": "合理",
+     "值": "6"
+    }
+   ],
+   "回話": "(答 腳數 insect 6 通常 依據 (屬性 insect))"
+  },
+  {
+   "關係": "屬性",
+   "參": [
+    "penguin",
+    "會飛"
+   ],
+   "庫": "(答 會飛 penguin 否 通常 依據 (屬性 penguin))",
+   "問句": [
+    "Can a penguin fly? Answer yes or no.",
+    "Is a penguin unable to fly? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "正": "否",
+     "反": "是",
+     "判": "合理",
+     "值": "否"
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "正": "否",
+     "反": "是",
+     "判": "合理",
+     "值": "否"
+    }
+   ],
+   "回話": "(答 會飛 penguin 否 通常 依據 (屬性 penguin))"
+  },
+  {
+   "關係": "屬性",
+   "參": [
+    "tricycle",
+    "輪數"
+   ],
+   "庫": "(答 輪數 tricycle 3 通常 依據 (屬性 tricycle))",
+   "問句": [
+    "How many wheels does a tricycle have? Answer with one number.",
+    "Does a tricycle have wheels? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "數": "3",
+     "有": "是",
+     "判": "合理",
+     "值": "3"
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "數": "3",
+     "有": "是",
+     "判": "合理",
+     "值": "3"
+    }
+   ],
+   "回話": "(答 輪數 tricycle 3 通常 依據 (屬性 tricycle))"
+  },
+  {
+   "關係": "屬性",
+   "參": [
+    "octopus",
+    "腕數"
+   ],
+   "庫": "(答 腕數 octopus 8 通常 依據 (屬性 octopus))",
+   "問句": [
+    "How many arms does a octopus have? Answer with one number.",
+    "Does a octopus have arms? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "數": "8",
+     "有": "是",
+     "判": "合理",
+     "值": "8"
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "數": "8",
+     "有": "是",
+     "判": "合理",
+     "值": "8"
+    }
+   ],
+   "回話": "(答 腕數 octopus 8 通常 依據 (屬性 octopus))"
+  },
+  {
+   "關係": "屬性",
+   "參": [
+    "crab",
+    "腳數"
+   ],
+   "庫": "(缺 屬性 腳數 物 crab)",
+   "問句": [
+    "How many legs does a crab have? Answer with one number.",
+    "Does a crab have legs? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "數": "10",
+     "有": "是",
+     "判": "合理",
+     "值": "10"
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "數": "10",
+     "有": "是",
+     "判": "合理",
+     "值": "10"
+    }
+   ],
+   "回話": "(答 腳數 crab 10 通常 依據 (屬性 crab) (候選 模型))"
+  },
+  {
+   "關係": "屬性",
+   "參": [
+    "starfish",
+    "腕數"
+   ],
+   "庫": "(缺 屬性 腕數 物 starfish)",
+   "問句": [
+    "How many arms does a starfish have? Answer with one number.",
+    "Does a starfish have arms? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "數": "5",
+     "有": "是",
+     "判": "合理",
+     "值": "5"
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "數": "5",
+     "有": "是",
+     "判": "合理",
+     "值": "5"
+    }
+   ],
+   "回話": "(答 腕數 starfish 5 通常 依據 (屬性 starfish) (候選 模型))"
+  },
+  {
+   "關係": "屬性",
+   "參": [
+    "centipede",
+    "腳數"
+   ],
+   "庫": "(缺 屬性 腳數 物 centipede)",
+   "問句": [
+    "How many legs does a centipede have? Answer with one number.",
+    "Does a centipede have legs? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "判": "答型",
+     "回": [
+      "Centipedes do not have a fixed number of legs; the number varies by species and age, but it is always an odd number of pairs (e.g., 15, 17",
+      "Yes"
+     ]
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "數": "100",
+     "有": "是",
+     "判": "合理",
+     "值": "100"
+    }
+   ],
+   "回話": "(疑 屬性 腳數 物 centipede 候選 100)"
+  },
+  {
+   "關係": "屬於",
+   "參": [
+    "spider",
+    "insect"
+   ],
+   "庫": "(答 屬於 spider insect 否 通常 依據 (上位 arachnid arthropod))",
+   "問句": [
+    "Is a spider a kind of insect? Answer yes or no.",
+    "Does a insect normally have spiders as its own parts or members (not things just placed in or on it)? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "類": "否",
+     "有": "否",
+     "判": "合理",
+     "值": "不屬於"
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "類": "否",
+     "有": "否",
+     "判": "合理",
+     "值": "不屬於"
+    }
+   ],
+   "回話": "(答 屬於 spider insect 否 通常 依據 (候選 模型))"
+  },
+  {
+   "關係": "屬於",
+   "參": [
+    "wheel",
+    "bicycle"
+   ],
+   "庫": "(答 屬於 wheel bicycle 是 方式 部分 通常 依據 (屬性 bicycle 輪數 2))",
+   "問句": [
+    "Is a wheel a kind of bicycle? Answer yes or no.",
+    "Does a bicycle normally have wheels as its own parts or members (not things just placed in or on it)? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "類": "否",
+     "有": "是",
+     "判": "合理",
+     "值": "部分"
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "類": "否",
+     "有": "是",
+     "判": "合理",
+     "值": "部分"
+    }
+   ],
+   "回話": "(答 屬於 wheel bicycle 是 方式 部分 通常 依據 (屬性 bicycle 輪數 2))"
+  },
+  {
+   "關係": "屬於",
+   "參": [
+    "block",
+    "town"
+   ],
+   "庫": "(答 屬於 block town 是 方式 部分 通常 依據 (集合事實))",
+   "問句": [
+    "Is a block a kind of town? Answer yes or no.",
+    "Does a town normally have blocks as its own parts or members (not things just placed in or on it)? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "類": "否",
+     "有": "是",
+     "判": "合理",
+     "值": "部分"
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "類": "否",
+     "有": "否",
+     "判": "合理",
+     "值": "不屬於"
+    }
+   ],
+   "回話": "(疑 方式 block town 候選 不屬於 部分)"
+  },
+  {
+   "關係": "屬於",
+   "參": [
+    "book",
+    "car"
+   ],
+   "庫": "(缺 屬於 book car)",
+   "問句": [
+    "Is a book a kind of car? Answer yes or no.",
+    "Does a car normally have books as its own parts or members (not things just placed in or on it)? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "類": "否",
+     "有": "否",
+     "判": "合理",
+     "值": "不屬於"
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "類": "否",
+     "有": "否",
+     "判": "合理",
+     "值": "不屬於"
+    }
+   ],
+   "回話": "(答 屬於 book car 否 通常 依據 (候選 模型))"
+  },
+  {
+   "關係": "屬於",
+   "參": [
+    "pepper",
+    "vegetable"
+   ],
+   "庫": "(答 屬於 pepper vegetable 是 方式 類 通常 依據 (圈 自學1))",
+   "問句": [
+    "Is a pepper a kind of vegetable? Answer yes or no.",
+    "Does a vegetable normally have peppers as its own parts or members (not things just placed in or on it)? Answer yes or no."
+   ],
+   "模型": [
+    {
+     "模型": "nvidia/nemotron-3-ultra-550b-a55b:free",
+     "類": "是",
+     "有": "否",
+     "判": "合理",
+     "值": "類"
+    },
+    {
+     "模型": "nvidia/nemotron-3.5-super-vl:free",
+     "類": "否",
+     "有": "否",
+     "判": "合理",
+     "值": "不屬於"
+    }
+   ],
+   "回話": "(疑 方式 pepper vegetable 候選 不屬於 類)"
+  }
+ ]
+}

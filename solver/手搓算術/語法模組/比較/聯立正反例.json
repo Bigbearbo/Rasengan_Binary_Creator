@@ -1,0 +1,865 @@
+[
+ {
+  "名": "二元聯立求x",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "6",
+   "backend": "exact_linear",
+   "prefix": "加 乘 除 1 2 10 乘 除 1 2 2"
+  }
+ },
+ {
+  "名": "二元聯立求y",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    }
+   ],
+   "known": {},
+   "query": "y"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "4",
+   "backend": "exact_linear"
+  }
+ },
+ {
+  "名": "三元聯立",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      [
+       "add",
+       "x",
+       "y"
+      ],
+      "z"
+     ],
+     "right": 6
+    },
+    {
+     "left": [
+      "add",
+      [
+       "sub",
+       [
+        "mul",
+        2,
+        "x"
+       ],
+       "y"
+      ],
+      "z"
+     ],
+     "right": 3
+    },
+    {
+     "left": [
+      "sub",
+      [
+       "add",
+       "x",
+       [
+        "mul",
+        2,
+        "y"
+       ]
+      ],
+      "z"
+     ],
+     "right": 2
+    }
+   ],
+   "known": {},
+   "query": "z"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "3",
+   "backend": "exact_linear"
+  }
+ },
+ {
+  "名": "負數解",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": "-1/2"
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": "-3/2"
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "-1",
+   "backend": "exact_linear"
+  }
+ },
+ {
+  "名": "精確分數解",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": "-1/2"
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": "-3/2"
+    }
+   ],
+   "known": {},
+   "query": "y"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "1/2",
+   "backend": "exact_linear"
+  }
+ },
+ {
+  "名": "首欄需交換列",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "y",
+      "z"
+     ],
+     "right": 5
+    },
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 3
+    },
+    {
+     "left": [
+      "add",
+      "x",
+      "z"
+     ],
+     "right": 4
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "1",
+   "backend": "exact_linear"
+  }
+ },
+ {
+  "名": "矩形冗餘系統",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    },
+    {
+     "left": [
+      "add",
+      [
+       "mul",
+       2,
+       "x"
+      ],
+      [
+       "mul",
+       2,
+       "y"
+      ]
+     ],
+     "right": 20
+    }
+   ],
+   "known": {},
+   "query": "y"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "4",
+   "backend": "exact_linear"
+  }
+ },
+ {
+  "名": "線性相依無限多解",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "add",
+      [
+       "mul",
+       2,
+       "x"
+      ],
+      [
+       "mul",
+       2,
+       "y"
+      ]
+     ],
+     "right": 20
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "underdetermined"
+  }
+ },
+ {
+  "名": "聯立互相矛盾",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 11
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "contradictory_equation"
+  }
+ },
+ {
+  "名": "零係數全零列不足",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "sub",
+      "x",
+      "x"
+     ],
+     "right": 0
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "underdetermined"
+  }
+ },
+ {
+  "名": "零係數非零常數矛盾",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "sub",
+      "x",
+      "x"
+     ],
+     "right": 1
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "contradictory_equation"
+  }
+ },
+ {
+  "名": "已知query不能遮住聯立矛盾",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 11
+    },
+    {
+     "left": "t",
+     "right": 3
+    }
+   ],
+   "known": {
+    "t": 3
+   },
+   "query": "t"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "contradictory_equation"
+  }
+ },
+ {
+  "名": "已知query仍要求全系統唯一",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "add",
+      [
+       "mul",
+       2,
+       "x"
+      ],
+      [
+       "mul",
+       2,
+       "y"
+      ]
+     ],
+     "right": 20
+    },
+    {
+     "left": "t",
+     "right": 3
+    }
+   ],
+   "known": {
+    "t": 3
+   },
+   "query": "t"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "underdetermined"
+  }
+ },
+ {
+  "名": "已知係數來源留proof",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      [
+       "mul",
+       "k",
+       "x"
+      ],
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    }
+   ],
+   "known": {
+    "k": 2
+   },
+   "query": "x",
+   "prefixes": {
+    "k": "加 1 1"
+   }
+  },
+  "預期": {
+   "status": "ok",
+   "value": "4",
+   "backend": "exact_linear"
+  },
+  "proof_expect": {
+   "known_inputs": {
+    "k": {
+     "value": "2",
+     "prefix": "加 1 1"
+    }
+   },
+   "source_contains": [
+    "乘 加 1 1 x"
+   ]
+  }
+ },
+ {
+  "名": "已知右常數保留前綴",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": "k"
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    }
+   ],
+   "known": {
+    "k": 200
+   },
+   "query": "x",
+   "prefixes": {
+    "k": "乘 2 100"
+   }
+  },
+  "預期": {
+   "status": "ok",
+   "value": "101",
+   "backend": "exact_linear"
+  },
+  "proof_expect": {
+   "known_inputs": {
+    "k": {
+     "value": "200",
+     "prefix": "乘 2 100"
+    }
+   },
+   "rhs_prefixes": [
+    "乘 2 100",
+    "2"
+   ]
+  },
+  "prefix_contains": [
+   "乘 2 100"
+  ]
+ },
+ {
+  "名": "右常數減左常數保留來源",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      [
+       "add",
+       "x",
+       "y"
+      ],
+      "a"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    }
+   ],
+   "known": {
+    "a": 2
+   },
+   "query": "x",
+   "prefixes": {
+    "a": "加 1 1"
+   }
+  },
+  "預期": {
+   "status": "ok",
+   "value": "5",
+   "backend": "exact_linear"
+  },
+  "proof_expect": {
+   "rhs_prefixes": [
+    "減 10 加 1 1",
+    "2"
+   ]
+  },
+  "prefix_contains": [
+   "減 10 加 1 1"
+  ]
+ },
+ {
+  "名": "兩邊都有同變數與常數",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      3
+     ],
+     "right": [
+      "add",
+      [
+       "mul",
+       2,
+       "x"
+      ],
+      5
+     ]
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "-2",
+   "backend": "exact_linear"
+  },
+  "proof_expect": {
+   "rhs_prefixes": [
+    "減 5 3"
+   ]
+  }
+ },
+ {
+  "名": "解後非線性query可求值",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    }
+   ],
+   "known": {},
+   "query": [
+    "mul",
+    "x",
+    "y"
+   ]
+  },
+  "預期": {
+   "status": "ok",
+   "value": "24",
+   "backend": "exact_linear"
+  }
+ },
+ {
+  "名": "query另有未定變數",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    }
+   ],
+   "known": {},
+   "query": "z"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "underdetermined"
+  }
+ },
+ {
+  "名": "真正非線性平方拒答",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "mul",
+      "x",
+      "x"
+     ],
+     "right": 4
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "unresolved_by_single_unknown_solver"
+  }
+ },
+ {
+  "名": "非線性與線性混合仍拒答",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "mul",
+      "x",
+      "y"
+     ],
+     "right": 6
+    },
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 5
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "unresolved_by_single_unknown_solver"
+  }
+ },
+ {
+  "名": "重複線性變數",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "x"
+     ],
+     "right": 6
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "3",
+   "backend": "exact_linear"
+  }
+ },
+ {
+  "名": "全零原始列仍檢查",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "x"
+     ],
+     "right": 0
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "6",
+   "backend": "exact_linear"
+  }
+ },
+ {
+  "名": "分數已知係數",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      [
+       "mul",
+       "k",
+       "x"
+      ],
+      "y"
+     ],
+     "right": 4
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    }
+   ],
+   "known": {
+    "k": "1/2"
+   },
+   "query": "x"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "4",
+   "backend": "exact_linear"
+  }
+ },
+ {
+  "名": "舊單未知成功路徑仍優先",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      3
+     ],
+     "right": 8
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "5",
+   "backend": "single_unknown"
+  }
+ }
+]

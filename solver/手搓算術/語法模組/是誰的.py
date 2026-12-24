@@ -1,9 +1,20 @@
 # -*- coding: utf-8 -*-
 from 讀者寫行 import 字表
+少掉的說不清 = '少掉的那些'
+
+def 題目沒說(因: str) -> bool:
+    return 因.endswith('沒說') and (少掉的說不清 in 因 or ('拿到的那些' in 因 and '來的' in 因)) or '算不算進手上有的，沒說' in 因
 
 def 小類(小: str, 大: str) -> bool:
     小, 大 = (小.lower(), 大.lower())
     return 小.endswith(' ' + 大) and (' of ' not in 小 or ' of ' in 大) or 小.startswith(大 + ' of ')
+
+def 算在裡面(小號: str, 大號: str, 提過: dict) -> bool:
+    from 大類小類 import _是一種
+    if not {小號, 大號} <= {*提過} or ' of ' in 提過[小號].字 or ' of ' in 提過[大號].字:
+        return False
+    小, 大 = (詞頭(提過[小號].字), 詞頭(提過[大號].字))
+    return 小 != 大 and (_是一種(小, 大) or (提過[小號].類 == '人' and 提過[小號].字[:1].isupper() and (大 in ('people', 'person', 'passenger'))))
 
 def 詞頭(名: str) -> str:
     return 名.lower().partition(' of ')[0].split()[-1]
@@ -37,6 +48,8 @@ def 說不清(問的: tuple, f: list, 事們: list, 提過: dict, 有量: set, �
     if f[3] == '外' and 人 in 提過 and (提過[人].類 != '人') and ((人, f[5]) in 有量) and (f[4] in 提過) and (提過[f[4]].類 == '人'):
         return f'{提過[f[4]].字} 拿到的那些 {提過[f[5]].字} 是不是從 {提過[人].字} 來的，沒說'
     手上 = {*有量, *((g[4], g[5]) for g in 事們 if g[0] in ('移轉', '取分') and g[3] == '外' and (g[4] in 提過) and 提過[g[4]].字[0].isupper())}
+    if f[4] == '外' and 人 in 提過 and (提過[人].類 != '人') and ((人, f[5]) in 有量) and (f[3] in 提過) and (提過[f[3]].類 == '人') and ((f[3], f[5]) not in 手上):
+        return f'{提過[f[3]].字} {少掉的說不清} {提過[f[5]].字} 是不是 {提過[人].字} 的，沒說'
     別人有 = [q for q, o in 手上 if o in 提過 and (o == f[5] or 小類(提過[o].字, 提過[f[5]].字))]
     動 = [p for p in f[3:5] if p in 提過]
     if 動 and (f[3] in 提過 and str(f[6]).startswith('k') or 動詞 in 字表()['從地方拿的動作']) and ((動[0], f[5]) not in 有量) and any((q != 動[0] for q in 別人有)):

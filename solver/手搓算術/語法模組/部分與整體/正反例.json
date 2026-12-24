@@ -1,0 +1,1685 @@
+[
+ {
+  "名": "兩部分求整體並保留來源與外部ID",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "8",
+   "prefix": "加 3 5",
+   "evidence": "  caller source: statement 3\npartition P-1  ",
+   "partition_id": "P-1",
+   "step_variables": [
+    "whole basket"
+   ]
+  }
+ },
+ {
+  "名": "反求第二部分",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "whole basket": 8,
+    "part-A": 3
+   },
+   "query": "part B"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "5",
+   "prefix": "減 8 3",
+   "step_variables": [
+    "part B"
+   ]
+  }
+ },
+ {
+  "名": "反求第一部分",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "whole basket": 8,
+    "part B": 5
+   },
+   "query": "part-A"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "3",
+   "prefix": "減 8 5"
+  }
+ },
+ {
+  "名": "三部分保序平衡樹且同屬性不當互斥證明",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": null,
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": null,
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part-C",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": null,
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 1,
+    "part B": 2,
+    "part-C": 3
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "6",
+   "prefix": "加 1 加 2 3"
+  }
+ },
+ {
+  "名": "單一部分和零量",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 0
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "0",
+   "prefix": "0"
+  }
+ },
+ {
+  "名": "精確分數",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": "1/3",
+    "part B": "1/6"
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "1/2",
+   "prefix": "加 除 1 3 除 1 6"
+  }
+ },
+ {
+  "名": "保留前段運算前綴",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 200,
+    "part B": 5
+   },
+   "query": "whole basket",
+   "prefixes": {
+    "part-A": "乘 2 100"
+   }
+  },
+  "預期": {
+   "status": "ok",
+   "value": "205",
+   "prefix": "加 乘 2 100 5"
+  }
+ },
+ {
+  "名": "全已知仍檢查關係",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "whole basket": 8,
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "8",
+   "prefix": "8"
+  }
+ },
+ {
+  "名": "整體10紅7綠5且查已知紅仍矛盾",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "whole basket": 10,
+    "part-A": 7,
+    "part B": 5
+   },
+   "query": "part-A"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "contradictory_equation"
+  }
+ },
+ {
+  "名": "兩個未知不得補零",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "insufficient_partwhole_values"
+  }
+ },
+ {
+  "名": "問句已知不能遮住兩個未知",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "whole basket": 8
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "insufficient_partwhole_values"
+  }
+ },
+ {
+  "名": "整體為正仍抓到已知負部分",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": -1
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "negative_quantity"
+  }
+ },
+ {
+  "名": "問句已知仍抓到隱藏推導負部分",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "whole basket": 1,
+    "part-A": 2
+   },
+   "query": "part-A"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "negative_quantity"
+  }
+ },
+ {
+  "名": "查詢未知部分推導為負",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "whole basket": 1,
+    "part-A": 2
+   },
+   "query": "part B"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "negative_quantity"
+  }
+ },
+ {
+  "名": "部分ID重複",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "duplicate_container_id"
+  }
+ },
+ {
+  "名": "整體不能再當自己的部分",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "whole basket",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "duplicate_container_id"
+  }
+ },
+ {
+  "名": "單位不同",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "box",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "container_structure_mismatch"
+  }
+ },
+ {
+  "名": "實體不同",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "orange",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "container_structure_mismatch"
+  }
+ },
+ {
+  "名": "持有者不同",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "hua",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "container_structure_mismatch"
+  }
+ },
+ {
+  "名": "時點不同",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": 0
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "time_mismatch"
+  }
+ },
+ {
+  "名": "布林不可當時間",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": true
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_state_time"
+  }
+ },
+ {
+  "名": "缺時點",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece"
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "missing_state_time"
+  }
+ },
+ {
+  "名": "缺互斥聲明",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "missing_partition_declaration"
+  }
+ },
+ {
+  "名": "可反求仍不能省略完整聲明",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "whole basket": 8,
+    "part-A": 3
+   },
+   "query": "part B"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "missing_partition_declaration"
+  }
+ },
+ {
+  "名": "缺聲明來源",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "missing_partition_evidence"
+  }
+ },
+ {
+  "名": "明示有重疊不可直接相加",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": false,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "unsupported_partition"
+  }
+ },
+ {
+  "名": "明示不完整不可當整體",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": false,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "unsupported_partition"
+  }
+ },
+ {
+  "名": "整數1不可冒充互斥布林",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": 1,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_partition_declaration"
+  }
+ },
+ {
+  "名": "前綴已知值不一致",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket",
+   "prefixes": {
+    "part-A": "加 1 1"
+   }
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "prefix_value_mismatch"
+  }
+ },
+ {
+  "名": "浮點數拒收",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3.0,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_numeric_type"
+  }
+ },
+ {
+  "名": "布林不可當數量",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": true,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_numeric_type"
+  }
+ },
+ {
+  "名": "未知外部ID拒收",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5,
+    "unit": "piece"
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_known_ids"
+  }
+ },
+ {
+  "名": "卡根未知欄位拒收",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ],
+    "merge_other_partitions": true
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_partwhole_card_fields"
+  }
+ },
+ {
+  "名": "空部分清單拒收",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": []
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "whole basket"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_parts"
+  }
+ },
+ {
+  "名": "外部ID不自動trim",
+  "輸入": {
+   "card": {
+    "partition": {
+     "id": "P-1",
+     "disjoint": true,
+     "exhaustive": true,
+     "evidence": "  caller source: statement 3\npartition P-1  "
+    },
+    "whole": {
+     "id": "whole basket",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "parts": [
+     {
+      "id": "part-A",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "red",
+      "unit": "piece",
+      "time": -1
+     },
+     {
+      "id": "part B",
+      "owner": "ming",
+      "entity": "apple",
+      "attribute": "green",
+      "unit": "piece",
+      "time": -1
+     }
+    ]
+   },
+   "known": {
+    "part-A": 3,
+    "part B": 5
+   },
+   "query": "part B "
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_query_id"
+  }
+ }
+]

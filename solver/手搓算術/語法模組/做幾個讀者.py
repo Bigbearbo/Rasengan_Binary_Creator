@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
-import 動作分類
+import 文法部件
 import 骨架
 from 持有讀者 import _不懂, _主
 from 讀者寫行 import 一句
@@ -25,7 +25,7 @@ def 讀(句: str) -> list:
     主 = next((c for c in 動.children if c.dep_ == 'nsubj'), None)
     受 = next((c for c in 動.children if c.dep_ == 'dobj'), None)
     原 = 骨架._原形(動)
-    if 主 is None or 受 is None or 受.i < 動.i or (主.text.lower() in ('they', 'we', 'i', 'you', 'who', 'which', 'that')) or (動作分類.類(原) != '不動'):
+    if 主 is None or 受 is None or 受.i < 動.i or (主.text.lower() in ('they', 'we', 'i', 'you', 'who', 'which', 'that')) or (文法部件.動向(原) != '不動'):
         return []
     主起, 主迄 = (min((t.idx for t in 主.subtree)), max((t.idx + len(t.text) for t in 主.subtree)))
     頭 = 句[:主起]

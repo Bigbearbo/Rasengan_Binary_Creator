@@ -1,0 +1,1421 @@
+[
+ {
+  "名": "轉出求後量",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "11",
+   "prefix": "減 13 2"
+  }
+ },
+ {
+  "名": "轉入求後量",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "h0",
+     "owner": "hua",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "h1",
+     "owner": "hua",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 8,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "10",
+   "prefix": "加 8 2"
+  }
+ },
+ {
+  "名": "轉出求前量",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "after": 11,
+    "quantity": 2
+   },
+   "query": "before"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "13",
+   "prefix": "加 11 2"
+  }
+ },
+ {
+  "名": "轉入求前量含精確小數字串",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "h0",
+     "owner": "hua",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "h1",
+     "owner": "hua",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "after": "10.0",
+    "quantity": "2.0"
+   },
+   "query": "before"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "8",
+   "prefix": "減 10 2"
+  }
+ },
+ {
+  "名": "轉出求轉移量",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "after": 11
+   },
+   "query": "quantity"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "2",
+   "prefix": "減 13 11"
+  }
+ },
+ {
+  "名": "轉入求轉移量",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "h0",
+     "owner": "hua",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "h1",
+     "owner": "hua",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 8,
+    "after": 10
+   },
+   "query": "quantity"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "2",
+   "prefix": "減 10 8"
+  }
+ },
+ {
+  "名": "零量零庫存",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 0,
+    "quantity": 0
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "0",
+   "prefix": "減 0 0"
+  }
+ },
+ {
+  "名": "精確分數字串",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": "3/2",
+    "quantity": "1/2"
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "1",
+   "prefix": "減 除 3 2 除 1 2"
+  }
+ },
+ {
+  "名": "負時間座標仍有正確先後",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -2
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "11",
+   "prefix": "減 13 2"
+  }
+ },
+ {
+  "名": "證據原樣保留",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed",
+    "evidence": "  caller: event E1 completed\nsource line 3  "
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "11",
+   "prefix": "減 13 2",
+   "evidence": "  caller: event E1 completed\nsource line 3  "
+  }
+ },
+ {
+  "名": "負轉移量",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": -2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "negative_transfer_quantity"
+  }
+ },
+ {
+  "名": "已知負庫存",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": -1,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "negative_stock"
+  }
+ },
+ {
+  "名": "已知問句不能遮住負後量",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 1,
+    "quantity": 2
+   },
+   "query": "before"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "negative_stock"
+  }
+ },
+ {
+  "名": "已知問句不能遮住負前量",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "h0",
+     "owner": "hua",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "h1",
+     "owner": "hua",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "after": 1,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "negative_stock"
+  }
+ },
+ {
+  "名": "已知問句不能遮住負轉移量",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 3,
+    "after": 5
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "negative_transfer_quantity"
+  }
+ },
+ {
+  "名": "三量全知數值矛盾",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2,
+    "after": 12
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "contradictory_equation"
+  }
+ },
+ {
+  "名": "只有轉移量不補零初值",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "insufficient_transfer_values"
+  }
+ },
+ {
+  "名": "已知問句仍須足夠事件條件",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 8
+   },
+   "query": "before"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "insufficient_transfer_values"
+  }
+ },
+ {
+  "名": "缺完成階段",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "missing_event_phase"
+  }
+ },
+ {
+  "名": "未完成事件拒收",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "planned"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "unsupported_event_phase"
+  }
+ },
+ {
+  "名": "缺狀態時間",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece"
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "missing_state_time"
+  }
+ },
+ {
+  "名": "布林不可當時間",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": true
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_state_time"
+  }
+ },
+ {
+  "名": "時間倒序",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": -1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_time_order"
+  }
+ },
+ {
+  "名": "同一狀態不能作前後",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "same_state_id"
+  }
+ },
+ {
+  "名": "前後持有者不符",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "hua",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "container_structure_mismatch"
+  }
+ },
+ {
+  "名": "前後實體不符",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "orange",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "container_structure_mismatch"
+  }
+ },
+ {
+  "名": "前後屬性不符",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": "red",
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "container_structure_mismatch"
+  }
+ },
+ {
+  "名": "前後單位不符",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "box",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "container_structure_mismatch"
+  }
+ },
+ {
+  "名": "自我轉移不偷選方向",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "ming",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "self_transfer_unsupported"
+  }
+ },
+ {
+  "名": "持有者非事件參與者",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "alice",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "owner_not_participant"
+  }
+ },
+ {
+  "名": "沒有轉出也沒有轉入者",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "missing_transfer_participant"
+  }
+ },
+ {
+  "名": "浮點數拒收",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13.0,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_numeric_type"
+  }
+ },
+ {
+  "名": "布林不可當數量",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": true,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_numeric_type"
+  }
+ },
+ {
+  "名": "卡根多餘欄位拒收",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed",
+    "event_type": "borrow"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_transfer_card_fields"
+  }
+ },
+ {
+  "名": "容器多餘欄位拒收",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1,
+     "quantity": 11
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_container_fields"
+  }
+ },
+ {
+  "名": "已知量多餘單位拒收",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2,
+    "unit": "piece"
+   },
+   "query": "after"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_transfer_roles"
+  }
+ },
+ {
+  "名": "問句未知角色",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "sender"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_query_role"
+  }
+ },
+ {
+  "名": "前綴與已知量矛盾",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after",
+   "prefixes": {
+    "before": "加 8 4"
+   }
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "prefix_value_mismatch"
+  }
+ },
+ {
+  "名": "前綴不完整消耗拒收",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after",
+   "prefixes": {
+    "before": "加 8 5 9"
+   }
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_prefix"
+  }
+ },
+ {
+  "名": "前綴零除拒收",
+  "輸入": {
+   "card": {
+    "before": {
+     "id": "m0",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 0
+    },
+    "after": {
+     "id": "m1",
+     "owner": "ming",
+     "entity": "apple",
+     "attribute": null,
+     "unit": "piece",
+     "time": 1
+    },
+    "sender": "ming",
+    "recipient": "hua",
+    "phase": "completed"
+   },
+   "known": {
+    "before": 13,
+    "quantity": 2
+   },
+   "query": "after",
+   "prefixes": {
+    "before": "除 13 0"
+   }
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "division_by_zero"
+  }
+ }
+]

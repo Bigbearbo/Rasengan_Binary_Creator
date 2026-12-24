@@ -1,0 +1,1181 @@
+{
+ "說明": "基本讀者的零件表（派工單 白板/派工單/基本讀者_接口與分工.md）。一個零件只會一件事；需要＝要先有哪種行，寫出＝會寫哪種行。需要的行沒人寫 → 一啟動就報錯。加新說法＝加一個零件，或教其中一個。",
+ "零件": [
+  {
+   "名": "認詞",
+   "需要": [],
+   "寫出": [
+    "詞"
+   ],
+   "會": "名詞：原形、型別、單複"
+  },
+  {
+   "名": "團體",
+   "需要": [],
+   "寫出": [
+    "團體"
+   ],
+   "會": "bakery＝店、school、team＝組織：自己會做事的"
+  },
+  {
+   "名": "認別的字",
+   "需要": [],
+   "寫出": [
+    "字"
+   ],
+   "會": "red、left、15：不是東西也不是動作的字，原字寫在這裡"
+  },
+  {
+   "名": "代名詞",
+   "需要": [],
+   "寫出": [
+    "代"
+   ],
+   "會": "he、them、his：留空，寫線索"
+  },
+  {
+   "名": "認動作",
+   "需要": [],
+   "寫出": [
+    "動"
+   ],
+   "會": "動詞原形、有沒有發生、時態"
+  },
+  {
+   "名": "動作歸類",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "類"
+   ],
+   "會": "give、hand、mail＝交出去；buy、find＝拿到；eat、use＝用掉"
+  },
+  {
+   "名": "修飾",
+   "需要": [
+    "詞"
+   ],
+   "寫出": [
+    "修"
+   ],
+   "會": "red pens 的 red"
+  },
+  {
+   "名": "認數",
+   "需要": [
+    "詞"
+   ],
+   "寫出": [
+    "數"
+   ],
+   "會": "3、dozen、half、a：值，跟著哪個東西"
+  },
+  {
+   "名": "問數",
+   "需要": [
+    "詞"
+   ],
+   "寫出": [
+    "數",
+    "要"
+   ],
+   "會": "How many pens、x pens：值寫 x"
+  },
+  {
+   "名": "問什麼",
+   "需要": [
+    "詞",
+    "數",
+    "角"
+   ],
+   "寫出": [
+    "問"
+   ],
+   "會": "How many pens in total、Which team has the highest total score：問的是什麼、怎麼算、要數還是名字"
+  },
+  {
+   "名": "候選們",
+   "需要": [
+    "詞"
+   ],
+   "寫出": [
+    "候"
+   ],
+   "會": "May 可能是人或月份、crane 可能是動物或機器：列出來，不先挑"
+  },
+  {
+   "名": "不帶",
+   "需要": [
+    "數",
+    "角"
+   ],
+   "寫出": [
+    "不帶"
+   ],
+   "會": "3 times the number of candies Adam has：Adam 有的不是 3 倍"
+  },
+  {
+   "名": "從哪群",
+   "需要": [
+    "數"
+   ],
+   "寫出": [
+    "群"
+   ],
+   "會": "2/5 of the volunteers who brought gloves：這個 2/5 是哪一群裡的，那群的字從哪到哪"
+  },
+  {
+   "名": "主動",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "Ann gave 3 pens：主、受"
+  },
+  {
+   "名": "收的人",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "gave Tom 3 pens、gave 3 pens to Tom、bought a hat for Leo"
+  },
+  {
+   "名": "被動",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "were given to Tom by Ann、Tom was given 3 pens；沒寫 by 誰 → 主 留空"
+  },
+  {
+   "名": "從哪到哪",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "from the field to the barn、in the kitchen"
+  },
+  {
+   "名": "什麼時候",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "yesterday、on Monday"
+  },
+  {
+   "名": "那裡有",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "當",
+    "角"
+   ],
+   "會": "There are 5 cups in the box、5 cups are in the box：都當成 the box has 5 cups"
+  },
+  {
+   "名": "是什麼樣",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "5 pens are red：樣"
+  },
+  {
+   "名": "關係子句",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "the coins (that) Ben lost：lose 的受＝coins"
+  },
+  {
+   "名": "借主語",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "Ann bought 3 pens and gave…：第二個動詞的主也是 Ann"
+  },
+  {
+   "名": "同一個人",
+   "需要": [
+    "詞"
+   ],
+   "寫出": [
+    "當"
+   ],
+   "會": "his sister Mia：兩個號是同一個人"
+  },
+  {
+   "名": "名詞後面",
+   "需要": [
+    "詞"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "the ratio of boys to girls、25 cm by 20 cm"
+  },
+  {
+   "名": "裝的",
+   "需要": [
+    "詞"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "5 bags of rice：袋子裡是 rice"
+  },
+  {
+   "名": "每一",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "per day、a day、every hour"
+  },
+  {
+   "名": "多久",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "for 5 days"
+  },
+  {
+   "名": "並列的",
+   "需要": [
+    "詞",
+    "動"
+   ],
+   "寫出": [
+    "並列"
+   ],
+   "會": "Tom, Ann, and Ben：and 接的是哪幾個、是東西還是動作還是句子"
+  },
+  {
+   "名": "幾次",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "rides the coaster 3 times：次＝3"
+  },
+  {
+   "名": "跟誰比",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "than Leo、as many as dogs"
+  },
+  {
+   "名": "帶著",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "the girl with 3 pens"
+  },
+  {
+   "名": "多少錢",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "for 9 dollars、at $2 each"
+  },
+  {
+   "名": "動作的修飾",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "修"
+   ],
+   "會": "gives away、poured equally、still"
+  },
+  {
+   "名": "合起來",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "altogether、in all、left：照寫掛在動詞上"
+  },
+  {
+   "名": "東西在哪",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "10 muffins on each tray"
+  },
+  {
+   "名": "怎麼連",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "連"
+   ],
+   "會": "After losing 5, Hugo found 2：lost 早於 found；if、because、while"
+  },
+  {
+   "名": "誰的",
+   "需要": [
+    "詞"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "Tom's pens、the pens of Tom、his pens"
+  },
+  {
+   "名": "用處",
+   "需要": [
+    "詞",
+    "角"
+   ],
+   "寫出": [
+    "用處"
+   ],
+   "會": "each＝每一個、another＝又一份、2 more than＝比多少、more than 10＝不只"
+  },
+  {
+   "名": "怎麼提到",
+   "需要": [
+    "詞",
+    "角",
+    "數",
+    "用處"
+   ],
+   "寫出": [
+    "提到"
+   ],
+   "會": "a dog＝新的、another dog＝另外、the dog＝前面的、the second dog＝第幾個；每出現一次寫一行，不決定是不是同一個"
+  },
+  {
+   "名": "沒讀到",
+   "需要": [
+    "詞",
+    "代",
+    "動",
+    "角",
+    "當",
+    "修",
+    "數",
+    "連"
+   ],
+   "寫出": [
+    "沒讀",
+    "附"
+   ],
+   "會": "有意思的字沒有人寫進去 → 照寫出來"
+  }
+ ],
+ "角色": {
+  "或": "Mia or Leo：是其中一個，掛在前面那個身上（第 9 版加）",
+  "主": "做的人",
+  "受": "被做的東西",
+  "到": "收的人、去的地方",
+  "從": "從誰、從哪裡",
+  "處": "在哪裡",
+  "時": "什麼時候",
+  "樣": "是什麼樣子（派工單沒有，先加，請核）",
+  "屬": "東西是誰的（同上）",
+  "內": "袋子、公升裡面是什麼（同上）",
+  "每": "每一個什麼（同上）",
+  "久": "做多久（同上）",
+  "比": "跟誰比（同上）",
+  "帶": "with 後面（同上）",
+  "價": "多少錢（同上）",
+  "共": "altogether、in all（同上）",
+  "剩": "left（同上）",
+  "為": "for 什麼：6 eggs for a cake（第 3 版加，請核）",
+  "量": "25 cm long、4 years younger 的 cm、years（同上）",
+  "不在": "the pens not in the box、listings outside section B：是不在那裡的那些",
+  "除外": "all the boys except Tom：不算 Tom",
+  "次": "做了幾次：rides 3 times"
+ },
+ "打算的動詞": [
+  "think",
+  "consider",
+  "talk",
+  "dream",
+  "plan",
+  "want",
+  "intend",
+  "hope",
+  "decide",
+  "expect",
+  "aim",
+  "wish"
+ ],
+ "時間當東西的動詞": [
+  "be",
+  "have",
+  "take",
+  "last",
+  "spend",
+  "need",
+  "save",
+  "waste",
+  "lose",
+  "use",
+  "require",
+  "give",
+  "add",
+  "get",
+  "leave",
+  "earn",
+  "gain",
+  "allow"
+ ],
+ "方位字": [
+  "east",
+  "west",
+  "north",
+  "south",
+  "left",
+  "right"
+ ],
+ "團體往上查": {
+  "店": [
+   "mercantile_establishment",
+   "place_of_business",
+   "workplace",
+   "commercial_enterprise"
+  ],
+  "組織": [
+   "organization",
+   "institution",
+   "depository",
+   "educational_institution",
+   "medical_building",
+   "social_group"
+  ]
+ },
+ "整組的字": [
+  "full",
+  "complete",
+  "whole",
+  "entire"
+ ],
+ "剩零頭的字": [
+  "leftover"
+ ],
+ "一次的事": [
+  "event",
+  "act",
+  "activity",
+  "group_action",
+  "travel"
+ ],
+ "用處": {
+  "說明": "小字拿來做什麼（； 派 視窗opus8號 收成一份）。部件問 基本/查.py 的 用處()、數是()、修是()，不自己比字。加一個字只加在這裡。一個字可以有兩種用處（more），看句子決定。",
+  "每一個": [
+   "each",
+   "every",
+   "per",
+   "apiece",
+   "每",
+   "各"
+  ],
+  "又一份": [
+   "another",
+   "additional",
+   "extra",
+   "further",
+   "more"
+  ],
+  "比多少": [
+   "more",
+   "fewer",
+   "less",
+   "多",
+   "少"
+  ],
+  "全部": [
+   "all",
+   "whole",
+   "total",
+   "entire"
+  ],
+  "指前面那個": [
+   "the",
+   "this",
+   "that",
+   "these",
+   "those",
+   "same",
+   "its"
+  ],
+  "一開始": [
+   "originally",
+   "initially",
+   "原本",
+   "原來",
+   "本來",
+   "起初",
+   "一開始",
+   "開始"
+  ],
+  "一個": [
+   "a",
+   "an",
+   "一"
+  ],
+  "沒有": [
+   "0",
+   "no",
+   "none",
+   "any"
+  ],
+  "沒說幾個": [
+   "some",
+   "several",
+   "many",
+   "much",
+   "few",
+   "most",
+   "any"
+  ],
+  "其餘": [
+   "other",
+   "others",
+   "rest",
+   "remaining",
+   "remainder",
+   "else"
+  ],
+  "往前": [
+   "ago",
+   "earlier",
+   "before"
+  ],
+  "往後": [
+   "later",
+   "after"
+  ],
+  "這段時間": [
+   "during",
+   "over",
+   "within",
+   "throughout"
+  ],
+  "再過": [
+   "in"
+  ],
+  "接著那段": [
+   "next",
+   "last",
+   "past",
+   "following",
+   "previous",
+   "first",
+   "final"
+  ],
+  "回來": [
+   "back"
+  ],
+  "來回": [
+   "round",
+   "round-trip"
+  ],
+  "單趟": [
+   "way"
+  ],
+  "整段連著": [
+   "single",
+   "straight",
+   "consecutive",
+   "whole",
+   "entire",
+   "full"
+  ],
+  "旁邊": [
+   "beside",
+   "besides",
+   "near",
+   "nearby",
+   "next",
+   "close",
+   "closer",
+   "nearer",
+   "adjacent",
+   "by",
+   "behind",
+   "before",
+   "after",
+   "outside",
+   "around",
+   "between",
+   "among",
+   "under",
+   "underneath",
+   "beneath",
+   "below",
+   "above",
+   "over",
+   "across",
+   "against",
+   "along",
+   "past",
+   "off",
+   "for",
+   "with",
+   "without",
+   "of",
+   "about",
+   "toward",
+   "towards"
+  ],
+  "又做一次": [
+   "again",
+   "又",
+   "再"
+  ],
+  "另外的": [
+   "another",
+   "other",
+   "others",
+   "另",
+   "另外",
+   "別"
+  ]
+ },
+ "沒說死的數": [
+  "some",
+  "any",
+  "all",
+  "every",
+  "each",
+  "several",
+  "few",
+  "most",
+  "both",
+  "no",
+  "none"
+ ],
+ "數的修飾": [
+  "only",
+  "just",
+  "about",
+  "around",
+  "exactly",
+  "nearly",
+  "almost",
+  "approximately",
+  "roughly",
+  "another",
+  "additional",
+  "extra",
+  "further"
+ ],
+ "虛字": [
+  "very",
+  "really",
+  "quite",
+  "as",
+  "how",
+  "many",
+  "much",
+  "also",
+  "not",
+  "n't",
+  "own",
+  "so",
+  "there",
+  "just",
+  "even",
+  "too",
+  "why",
+  "when",
+  "where"
+ ],
+ "時間字": [
+  "then",
+  "sunrise",
+  "sunset",
+  "dawn",
+  "dusk",
+  "nightfall",
+  "midday",
+  "bedtime",
+  "lunchtime",
+  "dinnertime",
+  "summer",
+  "winter",
+  "autumn",
+  "later",
+  "first",
+  "next",
+  "finally",
+  "before",
+  "after",
+  "ago",
+  "again",
+  "yesterday",
+  "today",
+  "tomorrow",
+  "tonight",
+  "now",
+  "later",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december"
+ ],
+ "去的介詞": [
+  "to",
+  "into",
+  "onto"
+ ],
+ "從的介詞": [
+  "from",
+  "off"
+ ],
+ "單位縮寫": {
+  "L": "liters",
+  "gal": "gallons",
+  "min": "minute",
+  "hr": "hour",
+  "h": "hour",
+  "sec": "second",
+  "s": "second"
+ },
+ "裝得下的介詞": [
+  "in",
+  "on",
+  "at",
+  "inside"
+ ],
+ "在的介詞": [
+  "between",
+  "in",
+  "on",
+  "at",
+  "under",
+  "inside",
+  "near",
+  "behind",
+  "beside",
+  "along",
+  "across",
+  "above",
+  "below",
+  "around",
+  "among"
+ ],
+ "代名詞": {
+  "he": "人 單 男",
+  "him": "人 單 男",
+  "his": "人 單 男",
+  "himself": "人 單 男",
+  "she": "人 單 女",
+  "her": "人 單 女",
+  "hers": "人 單 女",
+  "herself": "人 單 女",
+  "it": "東西 單",
+  "its": "東西 單",
+  "itself": "東西 單",
+  "they": "多",
+  "them": "多",
+  "their": "多",
+  "theirs": "多",
+  "themselves": "多",
+  "i": "說話的人 單",
+  "me": "說話的人 單",
+  "my": "說話的人 單",
+  "mine": "說話的人 單",
+  "we": "說話的人 多",
+  "us": "說話的人 多",
+  "our": "說話的人 多",
+  "ours": "說話的人 多",
+  "you": "聽的人",
+  "your": "聽的人",
+  "yours": "聽的人"
+ },
+ "地名往上查": [
+  "location.n.01",
+  "region.n.03"
+ ],
+ "月份星期往上查": [
+  "calendar_month.n.01",
+  "calendar_day.n.01",
+  "day_of_the_week.n.01"
+ ],
+ "星期往上查": [
+  "day_of_the_week.n.01"
+ ],
+ "替身": {
+  "大寫": {
+   "人": [
+    "Tom",
+    "Ann",
+    "Ben",
+    "Mia",
+    "Leo",
+    "Sue"
+   ],
+   "時間": [
+    "January",
+    "December"
+   ],
+   "地方": [
+    "Texas",
+    "Ohio"
+   ]
+  },
+  "小寫": {
+   "人": [
+    "boy",
+    "teacher"
+   ],
+   "動物": [
+    "dog",
+    "cat"
+   ],
+   "食物": [
+    "apple",
+    "egg"
+   ],
+   "容器": [
+    "box",
+    "bag"
+   ],
+   "東西": [
+    "toy",
+    "machine"
+   ],
+   "讀物": [
+    "book",
+    "letter"
+   ],
+   "穿戴": [
+    "hat",
+    "shirt"
+   ],
+   "車": [
+    "car",
+    "truck"
+   ],
+   "植物": [
+    "tree",
+    "flower"
+   ],
+   "家具": [
+    "chair",
+    "table"
+   ],
+   "一群人": [
+    "team",
+    "class"
+   ],
+   "地方": [
+    "park",
+    "beach"
+   ],
+   "時間": [
+    "day",
+    "week"
+   ],
+   "錢": [
+    "dollar"
+   ],
+   "度量": [
+    "pound",
+    "foot"
+   ],
+   "飲料": [
+    "juice",
+    "milk"
+   ]
+  }
+ },
+ "只是覺得的動詞": [
+  "think",
+  "believe",
+  "hope",
+  "guess",
+  "suppose",
+  "assume",
+  "imagine",
+  "expect",
+  "suspect"
+ ],
+ "能的形容詞": {
+  "able": "",
+  "unable": "不"
+ },
+ "附著的介詞": [
+  "for",
+  "in",
+  "on",
+  "by",
+  "about",
+  "through",
+  "with",
+  "at",
+  "to",
+  "from",
+  "into",
+  "during",
+  "over",
+  "because"
+ ],
+ "東西自己會的動詞": [
+  "contain",
+  "hold",
+  "include",
+  "show",
+  "feature",
+  "remain",
+  "fall",
+  "grow",
+  "bloom",
+  "cost",
+  "weigh",
+  "measure",
+  "last",
+  "serve",
+  "fit",
+  "lie",
+  "hang",
+  "run",
+  "read",
+  "say",
+  "leave",
+  "melt"
+ ],
+ "在外面的介詞": [
+  "outside"
+ ],
+ "除外的介詞": [
+  "except",
+  "excluding",
+  "besides"
+ ],
+ "算什麼的字": {
+  "總共": [
+   "total",
+   "altogether",
+   "combined",
+   "sum",
+   "together"
+  ],
+  "平均": [
+   "average",
+   "mean"
+  ],
+  "最大": [
+   "maximum",
+   "highest",
+   "most"
+  ],
+  "最小": [
+   "minimum",
+   "least",
+   "lowest",
+   "smallest",
+   "fewest",
+   "shortest",
+   "cheapest",
+   "youngest",
+   "slowest",
+   "lightest",
+   "earliest",
+   "coolest",
+   "coldest",
+   "nearest",
+   "closest",
+   "quietest",
+   "narrowest",
+   "shallowest",
+   "thinnest",
+   "softest",
+   "weakest",
+   "darkest",
+   "dimmest",
+   "driest",
+   "calmest",
+   "tiniest",
+   "poorest",
+   "emptiest",
+   "slimmest"
+  ]
+ },
+ "貼著名詞才算": {
+  "平均": [
+   "typical"
+  ],
+  "總共": [
+   "cumulative",
+   "overall",
+   "aggregate",
+   "accumulated"
+  ],
+  "最大": [
+   "peak",
+   "top",
+   "max"
+  ],
+  "最小": [
+   "min"
+  ]
+ },
+ "先算的極": {
+  "minimum": "最小",
+  "min": "最小",
+  "maximum": "最大",
+  "max": "最大",
+  "peak": "最大"
+ },
+ "叫人算的字": [
+  "count",
+  "calculate",
+  "find",
+  "compute",
+  "determine",
+  "give",
+  "show",
+  "list",
+  "total",
+  "tell",
+  "return",
+  "output",
+  "print",
+  "report",
+  "get",
+  "pull",
+  "grab",
+  "fetch",
+  "identify",
+  "name",
+  "sum",
+  "add",
+  "average",
+  "need",
+  "want"
+ ],
+ "動詞就是算法": {
+  "count": "幾個",
+  "sum": "總共",
+  "add": "總共",
+  "total": "總共",
+  "average": "平均"
+ },
+ "範圍的說法": {
+  "最少": [
+   "at least",
+   "no less than",
+   "no fewer than",
+   "not less than",
+   "a minimum of"
+  ],
+  "最多": [
+   "at most",
+   "no more than",
+   "not more than",
+   "up to",
+   "a maximum of"
+  ],
+  "不只": [
+   "more than",
+   "over",
+   "above"
+  ],
+  "不到": [
+   "less than",
+   "fewer than",
+   "under",
+   "below"
+  ],
+  "大約": [
+   "about",
+   "around",
+   "approximately",
+   "almost",
+   "nearly",
+   "roughly"
+  ]
+ },
+ "用數回答的": [
+  "price",
+  "size",
+  "year",
+  "time",
+  "percentage",
+  "number",
+  "amount",
+  "cost",
+  "length",
+  "weight",
+  "age",
+  "floor",
+  "grade",
+  "speed",
+  "temperature",
+  "height",
+  "width",
+  "score"
+ ],
+ "被要求的動詞": [
+  "require",
+  "suppose",
+  "oblige",
+  "expect"
+ ]
+}

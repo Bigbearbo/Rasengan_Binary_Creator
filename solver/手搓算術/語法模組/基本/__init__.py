@@ -1,0 +1,319 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import random
+import re
+import 螺旋語 as 語
+from 基本 import 動作的, 合理, 名詞的, 多義的, 數的, 小字的, 問的, 提到的
+from 基本.共用 import 表
+_在哪 = {名: getattr(檔, 名) for 檔 in (名詞的, 數的, 動作的, 小字的, 多義的, 問的, 提到的) for 名 in vars(檔) if 名 in {p['名'] for p in 表()['零件']}}
+
+def 檢查(零件=None) -> list:
+    剩, 層們, 寫了 = (list(表()['零件'] if 零件 is None else 零件), [], set())
+    會寫 = {x for p in 剩 for x in p['寫出']}
+    for p in 剩:
+        if (缺 := [x for x in p['需要'] if x not in 會寫]):
+            raise ValueError(f"基本讀者：{p['名']} 需要 {'、'.join(缺)}，沒有零件會寫")
+        if p['名'] not in _在哪:
+            raise ValueError(f"基本讀者：登記了 {p['名']}，沒有程式")
+        if (錯 := [x for x in p['寫出'] if x not in 語.格式()['行頭']]):
+            raise ValueError(f"基本讀者：{p['名']} 要寫 {'、'.join(錯)}，螺旋語版本表沒有")
+    while 剩:
+        還沒寫完 = lambda x: any((x in q['寫出'] for q in 剩))
+        層 = [p for p in 剩 if not any((還沒寫完(x) for x in p['需要']))]
+        if not 層:
+            raise ValueError(f"基本讀者：{'、'.join((p['名'] for p in 剩))} 互相等")
+        層們.append(層)
+        剩 = [p for p in 剩 if p not in 層]
+        寫了 |= {x for p in 層 for x in p['寫出']}
+    return 層們
+_層們 = 檢查()
+
+def 讀(句: str, 亂: int | None=None, 當: dict | None=None) -> list:
+    外, 旁 = _先整理(句, 當)
+    段們 = _補省略(str(外))
+    if 段們 == [str(外)]:
+        段們 = [外]
+    else:
+        段們 = [_接位(x, 外) for x in 段們]
+    出 = _讀一段(句, 亂) if str(段們[0]) == 句 and (not 當) else _合(句, [_讀一段(str(x), 亂) for x in 段們], 段們)
+    for k, x in enumerate(出):
+        if 語.種類(x) in ('數', '問') and (d := 語.取欄([x], 語.種類(x))[0])['位'] and (int(d['位']) in 外.原字):
+            出[k] = 語.行(語.種類(x), *(d | {'原字': 外.原字[int(d['位'])]}).values())
+            if 語.種類(x) == '數' and 'percent' in 外.原字[int(d['位'])]:
+                出.append(語.行('要', 'x*100', 100, 外.原字[int(d['位'])], d['位'], '問數'))
+    出 = _換回來(出, 外, 當) if 當 else 出
+    return 出 + [語.行('旁', 句[a:b], a, '旁的話') for a, b in 旁]
+
+def _換回來(行們: list, 外, 當: dict) -> list:
+    import 詞形
+    出, 定 = ([], set())
+    for x in 行們:
+        種 = 語.種類(x)
+        d = 語.取欄([x], 種)[0] if 種 in ('詞', '字') else {}
+        if d.get('位') and int(d['位']) in 當:
+            字 = 外.原字[int(d['位'])]
+            定.add(d['號'])
+            x = 語.行(種, *(d | {'原字': 字, '原形': 詞形.幹(字) or 字} | ({'屬於': ''} if 種 == '詞' else {})).values())
+        出.append(x)
+    return [x for x in 出 if 語.種類(x) != '候' or 語.取欄([x], '候')[0]['號'] not in 定]
+
+def _先整理(句, 當=None) -> tuple:
+    import 補省略
+    from 基本 import 換寫
+    換們, 旁, 到, 塊 = ([], [], 0, [])
+    for 做 in (換寫.夾在中間的合計, 換寫.長乘寬, 換寫.比的空格, 換寫.又一半, 換寫.一半的, 換寫.倍的那個, 換寫.大寫的不, 換寫.問幾成, 換寫.最多最少, 換寫.斜線的每, 換寫.沒寫零, 換寫.句尾單位, 換寫.旁的話, 換寫.速度縮寫, 換寫.幾點, 換寫.共用的名詞, 換寫.省掉的of):
+        換們 += [(a, b, 新, 做) for a, b, 新 in 做(句) if not any((a < y and x < b for x, y, *_ in 換們))]
+    原字 = {}
+    for 位, 型 in (當 or {}).items():
+        字 = re.match('[A-Za-z]+', 句[位:])[0]
+        原字[位] = 字
+        換們.append((位, 位 + len(字), [(多義的.替身(字, 型, 句), 位)], 多義的.替身))
+    for a, b, 新, 做 in sorted(換們, key=lambda x: x[:2]):
+        塊 += [(句[到:a], 到), *新]
+        if 做 is 換寫.旁的話:
+            m = re.search('\\w.*\\w', 句[a:b])
+            旁.append((a + m.start(), a + m.end()))
+        elif 做 in (換寫.幾點, 換寫.問幾成, 換寫.又一半):
+            原字[a] = 句[a:b]
+        到 = b
+    塊 = [x for x in [*塊, (句[到:], 到)] if x[0]]
+    if 旁 and 塊 and 塊[0][1] and 塊[0][0][0].islower():
+        塊[0] = (塊[0][0][0].upper() + 塊[0][0][1:], 塊[0][1])
+    段 = 補省略.段(塊)
+    段.原字 = 原字
+    return (段, 旁)
+
+def _接位(內, 外):
+    import 補省略
+    塊 = []
+    for t, p in 內.塊 if hasattr(內, '塊') else [(內, 0)]:
+        for i, 字 in enumerate(t):
+            q = None if p is None else 外.原位(p + i)
+            if 塊 and (塊[-1][1] is None and q is None or (塊[-1][1] is not None and q == 塊[-1][1] + len(塊[-1][0]))):
+                塊[-1] = (塊[-1][0] + 字, 塊[-1][1])
+            else:
+                塊.append((字, q))
+    return 補省略.段(塊)
+
+def _補省略(句) -> list:
+    import 補省略
+    from 基本.分筆 import _冒號清單 as 分筆_清單, 分筆
+    import 數
+    import 骨架
+    if (們 := 分筆_清單(句)):
+        return 們
+    件們 = [x for x, *_ in 補省略.補(句)] if ' and ' in 句 or ',' in 句 else []
+    if len(件們) > 1 and (not 數.吃數(str(件們[0]))) and (not any((t.pos_ in ('VERB', 'AUX') for t in 骨架._剖(str(件們[0]))))):
+        件們 = [句]
+    段們 = [y for x in 件們 for y in 分筆(x)]
+    return 段們 if len(段們) > 1 or (段們 and str(段們[0]) != 句) else [句]
+
+def _合(句, 讀們, 段們) -> list:
+
+    def 在原句(段, i):
+        if (原 := 段.原位(i)) is None and (字 := re.match("\\w[\\w'-]*", str(段)[i:])) and (m := re.search(f'\\b{re.escape(字[0])}\\b', 句)):
+            原 = m.start()
+        return 原
+    出, 有, 幾, 用過 = ([], {}, {}, set())
+    for 行們, 段 in zip(讀們, 段們):
+        換, 新 = ({'': '', '空': '空'}, [])
+        帶數 = {}
+        for d in 語.取欄(行們, '數'):
+            帶數.setdefault(d['跟'], []).append(在原句(段, int(d['位'])))
+        for d in 語.取欄(行們, '修'):
+            if d['位'] and 在原句(段, int(d['位'])) is None:
+                帶數.setdefault(d['號'], []).append(d['修'])
+        for x in 行們:
+            種 = 語.種類(x)
+            d = 語.取欄([x], 種)[0]
+            if '號' in d and '位' in d and (種 != '修'):
+                頭, 原 = (d['號'].rstrip('0123456789'), 在原句(段, int(d['位'])))
+                鍵 = (頭, 原, *帶數.get(d['號'], [])) if 頭 != '動' and 原 is not None else (頭, 原, id(段))
+                if 鍵 not in 有:
+                    幾[頭] = 幾.get(頭, 0) + 1
+                    有[鍵] = f'{頭}{幾[頭]}'
+                換[d['號']] = 有[鍵]
+        for x in 行們:
+            種 = 語.種類(x)
+            d = 語.取欄([x], 種)[0]
+            for k in ('號', '跟', '誰', '對誰', '當成', '依據'):
+                if k in d and d[k] in 換:
+                    d[k] = 換[d[k]]
+            if '號們' in d:
+                d['號們'] = '、'.join((換.get(x, x) for x in d['號們'].split('、')))
+            for k in ('數的位', '起', '迄'):
+                if d.get(k):
+                    原 = 在原句(段, int(d[k]) - (k == '迄'))
+                    d[k] = '' if 原 is None else 原 + (k == '迄')
+            if '位' in d and d['位']:
+                原 = 在原句(段, int(d['位']))
+                d['位'] = '' if 原 is None else 原
+                if 原 is not None and '原字' in d and (句[原:原 + len(d['原字'])].lower() == d['原字'].lower()):
+                    d['原字'] = 句[原:原 + len(d['原字'])]
+            新.append(語.行(種, *d.values()))
+        出 += [x for x in 新 if x not in 出]
+        if len(段們) > 1:
+            字在 = [段.原位(i) if 字.strip(' .?!,') else None for i, 字 in enumerate(str(段))]
+            動們 = [d['號'] for d in 語.取欄(新, '動')]
+            出.append(語.行('段', 段們.index(段) + 1, 動們[0] if 動們 else '', _連起來(set(字在) - {None}, 句), _連起來(set(字在) & 用過, 句), '切段'))
+            用過 |= set(字在) - {None}
+    return 出
+
+def _連起來(位們, 句) -> str:
+    塊 = []
+    for i in sorted(位們):
+        if 塊 and (not 句[塊[-1][1]:i].strip()):
+            塊[-1][1] = i + 1
+        else:
+            塊.append([i, i + 1])
+    return '、'.join((f'{a}-{b}' for a, b in 塊))
+
+def _讀一段(句: str, 亂) -> list:
+    from 基本.剖 import 剖, 換字剖
+    文 = 剖(句)
+    一 = _跑(句, 文, 亂)
+    怪一 = 合理.怪(句, 文, 一)
+    文二 = 換字剖(句, 文)
+
+    def 再試():
+        文三 = 換字剖(句, 文, 連不明=True)
+        三 = _跑(句, 文三, 亂) if 文三 is not None else None
+        return 三 if 三 is not None and (not 合理.怪(句, 文三, 三)) else 一 + 怪一
+    根 = lambda x: next((t.pos_ for t in x if t.dep_ == 'ROOT'), '')
+    if 文二 is None or (根(文) in ('VERB', 'AUX') and 根(文二) not in ('VERB', 'AUX')):
+        return 再試() if 怪一 else 一
+    二 = _跑(句, 文二, 亂)
+    怪二 = 合理.怪(句, 文二, 二)
+    附一, 附二 = (len(語.取欄(一, '附')), len(語.取欄(二, '附')))
+    if not 怪一 and (not 怪二) and (附二 < 附一):
+        return 二
+    if 怪一 and (not 怪二) and (not 附二):
+        return 二
+    if 怪一 and (not 怪二):
+        return 一 + 怪一
+    if 怪一 or 怪二:
+        return 再試() if 怪一 and 怪二 else 一 + 怪一
+    return 一 + ([語.行('疑', x, '換成普通的字再剖，誰對誰不一樣', '合理') for x in _哪裡不一樣(一, 二)] if 樣子(一) != 樣子(二) else [])
+
+def _哪裡不一樣(一, 二) -> list:
+
+    def 在哪(行們):
+        return {d['號']: d['位'] for 種 in ('詞', '代', '字', '動') for d in 語.取欄(行們, 種)}
+
+    def 件們(行們):
+        位, 出 = (在哪(行們), set())
+        那裡有 = {d['號'] for d in 語.取欄(行們, '當') if d['依據'] == '那裡有'}
+        for d in 語.取欄(行們, '角'):
+            色 = '受' if d['角色'] == '量' else d['角色']
+            if d['誰'] in 位:
+                出.add((位[d['誰']], 色, 位.get(d['號'], '')))
+            elif d['誰'] == '空' and d['號'] not in 那裡有:
+                出.add((位.get(d['號'], ''), 色, d['誰']))
+            if 色 == '屬':
+                出.add((位.get(d['號'], ''), 色, 位.get(d['誰'], '')))
+        for d in 語.取欄(行們, '數'):
+            出.add((位.get(d['跟'], d['位']), d['值'], d['怎麼跟'], d['位']))
+        for d in 語.取欄(行們, '修'):
+            出.add((d['位'], '修動作', '') if d['號'].startswith('動') else (位.get(d['號'], ''), '修', d['修']))
+        for d in 語.取欄(行們, '動'):
+            出.add((d['位'], '情形', d['情形']))
+        for d in 語.取欄(行們, '連'):
+            出 |= {(位.get(d[k], ''), '連', d['怎麼連']) for k in ('號', '對誰')}
+        for d in 語.取欄(行們, '當'):
+            出.add((位.get(d['號'], ''), '當', 位.get(d['當成'], d['當成'])))
+        for d in 語.取欄(行們, '沒讀'):
+            出.add((位.get(d['號'], ''), '沒讀', ''))
+        return 出
+    別的 = lambda 行們: sorted((x for x in 行們 if 語.種類(x) in ('要', '群', '段')))
+    號在 = {p: h for h, p in 在哪(一).items()}
+    位們 = {x[0] for x in 件們(一) ^ 件們(二)}
+    return [''] if 別的(一) != 別的(二) or not 位們 <= set(號在) else [號在[p] for p in sorted(位們, key=int)]
+
+def _跑(句, 文, 亂) -> list:
+    行們 = []
+    for 層 in _層們:
+        層 = list(層)
+        if 亂 is not None:
+            random.Random(亂).shuffle(層)
+        新 = []
+        for p in 層:
+            出 = _在哪[p['名']](句, 文, tuple(行們))
+            if (外 := ({語.種類(x) for x in 出} - set(p['寫出']))):
+                raise ValueError(f"基本讀者：{p['名']} 寫了沒登記的 {'、'.join(外)}")
+            新 += 出
+        if (重 := {x for x in 新 if 新.count(x) > 1}):
+            新 = list(dict.fromkeys(新)) + [語.行('疑', 語.取欄([x], 語.種類(x))[0].get('號', ''), f"{語.拆(x)[1].get('寫的', '')} 把同一行寫了兩次", 語.拆(x)[1].get('寫的', '')) for x in sorted(重)]
+        行們 += sorted(新, key=lambda x: _排(x, 文))
+    return 行們
+
+def _排(x: str, 文):
+    d = 語.取欄([x], 語.種類(x))[0]
+    位 = d.get('位') or next((t.idx for t in 文 if 文.user_data['號'][t.i] == d.get('號')), 0) if '起' not in d else d['起']
+    return (int(位), 語.種類(x), x)
+
+def 衝突(行們: list) -> list:
+    格 = {}
+    for x, d in zip(語_取(行們, '角'), 語.取欄(行們, '角')):
+        格.setdefault((d['號'], d['角色']), {}).setdefault(d['寫的'], []).append((d['誰'], x))
+    return [x for 們 in 格.values() if len({frozenset((g for g, _ in v)) for v in 們.values()}) > 1 and len(們) > 1 for v in 們.values() for _, x in v]
+
+def 語_取(行們: list, 種: str) -> list:
+    return [x for x in 行們 if 語.種類(x) == 種]
+
+def 樣子(行們: list, 看='原形') -> str:
+    詞 = {d['號']: d[看].lower() for d in 語.取欄(行們, '詞')} | {d['號']: d['原字'].lower() for 種 in ('字', '代') for d in 語.取欄(行們, 種)}
+    東西 = {d['號'] for d in 語.取欄(行們, '詞')}
+    同 = {d['號']: d['當成'] for d in 語.取欄(行們, '當') if d['當成'] in 東西}
+    修, 數, 屬 = ({}, {}, {})
+    for d in 語.取欄(行們, '修'):
+        修.setdefault(d['號'], []).append(d['修'])
+    for d in 語.取欄(行們, '數'):
+        數.setdefault(d['跟'], []).append({'其中': '其中', '倍': '倍', '第幾': '第', '編號': '號', '除了': '除了', '修': '-'}.get(d['怎麼跟'], '') + d['值'])
+    for d in 語.取欄(行們, '角'):
+        if d['號'] in 東西 or d['號'].startswith('字'):
+            屬.setdefault(同.get(d['號'], d['號']), []).append((d['角色'], d['誰']))
+    省的 = {d['跟'] for d in 語.取欄(行們, '數') if d['值'] == 'x' and d['怎麼跟'] != '程度'}
+    不 = {(d['號'], d['角色'], d['誰'], {'其中': '其中', '倍': '倍'}.get(n['怎麼跟'], '') + n['值']) for d in 語.取欄(行們, '不帶') for n in 語.取欄(行們, '數') if n['位'] == d['數的位'] and n['跟'] == d['誰']}
+
+    def 角名(r, 過=()):
+        原 = 數.get(r['誰'])
+        if 原:
+            數[r['誰']] = [x for x in 原 if (r['號'], r['角色'], r['誰'], x) not in 不]
+        字 = 名(r['誰'], 過)
+        if 原:
+            數[r['誰']] = 原
+        return 字
+
+    def 名(h, 過=()):
+        h = 同.get(h, h)
+        if h in 過:
+            return 詞.get(h, h)
+        過 = (*過, h)
+        if h.startswith('字') and h in 數:
+            裡 = sorted((f'{色}{名(x, 過)}' for 色, x in 屬.get(h, [])))
+            if re.fullmatch('[a-z]+', 詞.get(h, '')) and all((x.startswith('倍') or x == 'x' for x in 數[h])) and (h not in 省的):
+                return ' '.join([*sorted(數[h]), 詞[h]])
+            return ' '.join([*sorted(修.get(h, [])), '省略的' + ' '.join([*sorted(數[h]), *裡])])
+        return ' '.join([*sorted(數.get(h, [])), *sorted((f"{色}{角名({'號': h, '角色': 色, '誰': x}, 過)}" for 色, x in 屬.get(h, []))), *sorted(修.get(h, [])), 詞.get(h, h)])
+    當 = {d['號']: d['當成'] for d in 語.取欄(行們, '當') if d['當成'] not in 東西}
+    件 = []
+    for d in 語.取欄(行們, '動'):
+        角 = sorted({f"{r['角色']}={(詞.get(r['依據'], r['依據'] if r['依據'] in ('before', 'after') else '') if r['角色'] == '量' else r['依據'] + ' ' if r['角色'] == '處' and r['依據'] in (*表()['在的介詞'], 'by') and (r['依據'] not in 表()['裝得下的介詞']) else '')}{角名(r)}" for r in 語.取欄(行們, '角') if r['號'] == d['號']})
+        件.append(f"{' '.join([*sorted(修.get(d['號'], [])), 當.get(d['號'], d['原形'])])}·{d['情形']}（{'、'.join(角)}）")
+    動名 = {d['號']: d['原形'] for d in 語.取欄(行們, '動')}
+    件 += [f"{動名[d['號']]} {d['怎麼連']} {動名[d['對誰']]}" for d in 語.取欄(行們, '連') if d['怎麼連'] != '形容']
+    漏 = sorted((動名.get(d['號']) or 名(d['號']) for d in 語.取欄(行們, '沒讀')))
+    省, 要 = (sorted(數.get('', [])), [d['要'] for d in 語.取欄(行們, '要')])
+    return '；'.join(sorted(件)) + (f"｜要 {'、'.join(要)}" if 要 else '') + (f"｜省略 {'、'.join(省)}" if 省 else '') + (f"｜附 {'、'.join(sorted((d['介'] + ' ' + 名(d['誰']) for d in 語.取欄(行們, '附'))))}" if 語.取欄(行們, '附') else '') + (f"｜沒讀 {'、'.join(漏)}" if 漏 else '') + (f'｜疑 {len(疑)}' if (疑 := 語.取欄(行們, '疑')) else '')
+
+def 只留類(行們: list) -> list:
+    出 = []
+    for x in 行們:
+        種 = 語.種類(x)
+        if 種 == '候':
+            continue
+        d = 語.取欄([x], 種)[0]
+        if 種 == '詞':
+            d |= {'原字': '', '原形': '', '屬於': ''}
+        出.append(語.行(種, *({**d, **{k: '' for k in ('位', '數的位', '起', '迄', '字在哪', '抄的') if k in d}}[k] for k in d)))
+    return 出

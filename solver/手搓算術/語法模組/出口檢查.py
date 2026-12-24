@@ -651,11 +651,11 @@ def 沒把題目用完就改拒(q: str, r: dict) -> dict:
 _期間副詞 = {'monthly': 'month', 'weekly': 'week', 'daily': 'day', 'yearly': 'year'}
 _物主動 = '(?:has|have|is|travels?|moves?|goes|runs?|drives?|holds?|weighs?|costs?)'
 
-def 問句沒用到(q: str, 表: str) -> str:
+def 問句沒用到(q: str, 表: str, 算過=()) -> str:
     句們 = [s for s in 題文正規.切句(q.strip()) if s.strip()]
     if len(句們) < 2:
         return ''
-    if (漏 := (_所問物只說有一些(q, 句們) or _倍數說得不準(句們) or _占比的母群沒給數(句們) or _問的是另一個(句們) or _有人進出沒算到(q, 句們) or _買了沒說多少錢(句們))):
+    if (漏 := (_所問物只說有一些(q, 句們) or _倍數說得不準(句們) or _占比的母群沒給數(句們) or _問的是另一個(句們) or _有人進出沒算到(q, 句們, 算過) or _買了沒說多少錢(句們))):
         return 漏
     if not 表:
         return ''
@@ -690,13 +690,15 @@ def _問的是另一個(句們) -> str:
         return f'the {m[1]}'
     return ''
 
-def _有人進出沒算到(q, 句們) -> str:
+def _有人進出沒算到(q, 句們, 算過=()) -> str:
     import 字義
     問 = 句們[-1]
     頭 = re.match('(?i)((?:when|after|if|once) .+?),? (?=how many\\b)', 問)
     for s in [*句們[:-1], *([頭[1]] if 頭 else [])]:
         for 段 in re.split(f'(?:,| and| but| then|;)+ (?:then )?(?=(?:an?|another|one|they|everyone|he|she|{字義._數}|[A-Z][a-z]+) )', s.rstrip('.')):
             誰 = 段 and 字義.誰進出(段.strip(), 問, q)
+            if 誰 and 誰[1] is not None and (s in 算過):
+                continue
             if 誰 and (誰[1] is None or (not re.search('\\d', 段) and (not (誰[1] > 1 and re.match(f'{字義._數}\\b', 段.strip(), re.I))))):
                 return 段.strip()[:60]
     return ''

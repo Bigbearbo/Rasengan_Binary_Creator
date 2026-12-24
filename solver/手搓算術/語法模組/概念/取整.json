@@ -1,0 +1,45 @@
+{
+ "說明": "除不盡時往哪邊取。加說法＝加一個字或片語。字從主線 分層/容器取整.py 的 _至少、_至多 搬來，再加盲測看到的。",
+ "往上": [
+  "need",
+  "needs",
+  "needed",
+  "have to",
+  "has to",
+  "had to",
+  "must",
+  "should",
+  "enough",
+  "require",
+  "requires",
+  "required",
+  "at least",
+  "minimum",
+  "necessary",
+  "fewest",
+  "smallest number"
+ ],
+ "往下": [
+  "can",
+  "could",
+  "at most",
+  "maximum",
+  "the most",
+  "greatest number",
+  "largest number",
+  "full",
+  "fully",
+  "complete",
+  "completely"
+ ],
+ "餘": [
+  "left over",
+  "leftover",
+  "left",
+  "remain",
+  "remains",
+  "remaining",
+  "remainder",
+  "unpacked"
+ ]
+}

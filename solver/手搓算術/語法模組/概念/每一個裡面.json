@@ -1,0 +1,27 @@
+{
+ "說明": "每一個裡面.py 用的修飾字，都是原形。加說法＝加一個字；數字、單位、東西不放這裡。",
+ "均分": [
+  "equally",
+  "evenly",
+  "equal",
+  "equitably",
+  "identical",
+  "平"
+ ],
+ "最多": [
+  "most",
+  "maximum",
+  "up"
+ ],
+ "最少": [
+  "least",
+  "minimum"
+ ],
+ "不只": [
+  "more"
+ ],
+ "不到": [
+  "fewer",
+  "less"
+ ]
+}

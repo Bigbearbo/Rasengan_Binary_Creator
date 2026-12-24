@@ -1,5 +1,30 @@
 {
  "說明": "字義.py 的字表：每個概念登記有哪些詞，懂一個詞就加一個字；不登記句型。視窗opus4號 12-23（照 Claude 12-23 10:08「補說法一律教字義」、使用者的識字法）",
+ "旁的話": [
+  "however",
+  "on the other hand",
+  "unfortunately",
+  "luckily",
+  "fortunately",
+  "sadly",
+  "happily",
+  "surprisingly",
+  "as usual",
+  "of course",
+  "in fact",
+  "actually",
+  "as a result",
+  "for example",
+  "in addition",
+  "moreover",
+  "furthermore",
+  "additionally",
+  "besides",
+  "indeed",
+  "by the way",
+  "to be honest",
+  "suddenly"
+ ],
  "時間": [
   "now",
   "today",
@@ -533,6 +558,14 @@
    "in the morning",
    "in the afternoon",
    "in the evening"
+  ],
+  "還沒到的時候": [
+   "tomorrow",
+   "next week",
+   "next month",
+   "next year",
+   "next time",
+   "soon"
   ],
   "跟他們一起": [
    "them",

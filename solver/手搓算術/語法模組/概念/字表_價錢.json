@@ -1,0 +1,135 @@
+{
+ "說明": "概念 價錢 的字（視窗opus2號 2026-12-24 第2版）。漲跌的動詞先查主線 量少幾成.json，再問詞網；這裡只放兩邊都沒有的。",
+ "價名": [
+  "price",
+  "cost",
+  "value",
+  "bill",
+  "tag",
+  "amount",
+  "fee",
+  "fare"
+ ],
+ "漲": [
+  "bump",
+  "lift",
+  "markup",
+  "increase",
+  "raise",
+  "hike",
+  "rise",
+  "add",
+  "surcharge",
+  "up",
+  "upward",
+  "above",
+  "higher",
+  "more"
+ ],
+ "跌": [
+  "discount",
+  "markdown",
+  "reduction",
+  "decrease",
+  "cut",
+  "drop",
+  "coupon",
+  "voucher",
+  "rebate",
+  "savings",
+  "off",
+  "down",
+  "downward",
+  "below",
+  "lower",
+  "less",
+  "cheaper",
+  "save",
+  "subtract",
+  "deduct"
+ ],
+ "變了沒說多少": [
+  "change",
+  "update",
+  "adjust"
+ ],
+ "原來": [
+  "original",
+  "regular",
+  "initial",
+  "normal",
+  "starting",
+  "old",
+  "usual",
+  "full",
+  "list",
+  "shelf",
+  "sticker",
+  "tag",
+  "ticket",
+  "retail",
+  "catalog"
+ ],
+ "最早": [
+  "originally",
+  "initially",
+  "normally",
+  "regularly",
+  "usually"
+ ],
+ "現在": [
+  "now",
+  "today",
+  "currently",
+  "new",
+  "final",
+  "remaining",
+  "advertised",
+  "listed",
+  "asking"
+ ],
+ "條件": [
+  "only",
+  "if",
+  "unless",
+  "except",
+  "either",
+  "weekdays",
+  "weekends",
+  "select",
+  "whether"
+ ],
+ "合起來": [
+  "total",
+  "combined",
+  "altogether",
+  "together"
+ ],
+ "只用在價錢": [
+  "off",
+  "discount",
+  "markdown",
+  "coupon",
+  "voucher",
+  "rebate",
+  "surcharge",
+  "markup",
+  "sale",
+  "clearance",
+  "mark",
+  "cheaper",
+  "expensive"
+ ],
+ "各自": [
+  "each",
+  "apiece",
+  "individually",
+  "separately"
+ ],
+ "牌子": [
+  "sign",
+  "tag",
+  "sticker",
+  "label"
+ ]
+}

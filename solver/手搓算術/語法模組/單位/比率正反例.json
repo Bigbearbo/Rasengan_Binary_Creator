@@ -1,0 +1,1196 @@
+{
+ "說明": "比率單位正反例。來源：視窗GPT 20261126 GEM比率換算 test_panel.py（seed 928813）rate_cases.json 120 例＋semantic_boundary 1 例（問 cents per minute 卻標 cent/hour，程式腦問句覆核要拒）。kind=api 走 gm.units.convert_ratio（單位\\測試.py），kind=native 走 程式腦（測試\\資訊句固定測試.py）。expected=null 要拒答。Claude子代理（合併視窗GPT成果）11-26 移入。",
+ "例": [
+  {
+   "defs": [],
+   "expected": "5/12",
+   "from": "dollar/hour",
+   "id": "rate-api-0-0",
+   "kind": "api",
+   "to": "cent/minute",
+   "value": "1/4"
+  },
+  {
+   "expected": "5/3",
+   "id": "rate-native-0-0",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 1, hour). \"Lena produces 1 dollar per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/hour, cent/minute)). \"What is the rate in cent per minute?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "485/6",
+   "from": "dollar/hour",
+   "id": "rate-api-0-1",
+   "kind": "api",
+   "to": "cent/minute",
+   "value": "97/2"
+  },
+  {
+   "expected": "485/3",
+   "id": "rate-native-0-1",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 97, hour). \"Lena produces 97 dollar per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/hour, cent/minute)). \"What is the rate in cent per minute?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "38/3",
+   "from": "dollar/hour",
+   "id": "rate-api-0-2",
+   "kind": "api",
+   "to": "cent/minute",
+   "value": "38/5"
+  },
+  {
+   "expected": "190/3",
+   "id": "rate-native-0-2",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 38, hour). \"Lena produces 38 dollar per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/hour, cent/minute)). \"What is the rate in cent per minute?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "5/2",
+   "from": "dollar/hour",
+   "id": "rate-api-0-3",
+   "kind": "api",
+   "to": "cent/minute",
+   "value": "3/2"
+  },
+  {
+   "expected": "10",
+   "id": "rate-native-0-3",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 6, hour). \"Lena produces 6 dollar per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/hour, cent/minute)). \"What is the rate in cent per minute?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "25/3",
+   "from": "dollar/hour",
+   "id": "rate-api-0-4",
+   "kind": "api",
+   "to": "cent/minute",
+   "value": "5"
+  },
+  {
+   "expected": "25/3",
+   "id": "rate-native-0-4",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 5, hour). \"Lena produces 5 dollar per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/hour, cent/minute)). \"What is the rate in cent per minute?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "10/3",
+   "from": "dollar/hour",
+   "id": "rate-api-0-5",
+   "kind": "api",
+   "to": "cent/minute",
+   "value": "2"
+  },
+  {
+   "expected": "100/3",
+   "id": "rate-native-0-5",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 20, hour). \"Lena produces 20 dollar per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/hour, cent/minute)). \"What is the rate in cent per minute?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "1",
+   "from": "dollar/hour",
+   "id": "rate-api-0-6",
+   "kind": "api",
+   "to": "cent/minute",
+   "value": "3/5"
+  },
+  {
+   "expected": "5",
+   "id": "rate-native-0-6",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 3, hour). \"Lena produces 3 dollar per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/hour, cent/minute)). \"What is the rate in cent per minute?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "115",
+   "from": "dollar/hour",
+   "id": "rate-api-0-7",
+   "kind": "api",
+   "to": "cent/minute",
+   "value": "69"
+  },
+  {
+   "expected": "115",
+   "id": "rate-native-0-7",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 69, hour). \"Lena produces 69 dollar per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/hour, cent/minute)). \"What is the rate in cent per minute?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "504/25",
+   "from": "meter/second",
+   "id": "rate-api-1-0",
+   "kind": "api",
+   "to": "kilometer/hour",
+   "value": "28/5"
+  },
+  {
+   "expected": "504/5",
+   "id": "rate-native-1-0",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, meter, 28, second). \"Lena produces 28 meter per second.\" #1",
+    "ask(convert(rate(Lena, meter, ?, second), meter/second, kilometer/hour)). \"What is the rate in kilometer per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "198",
+   "from": "meter/second",
+   "id": "rate-api-1-1",
+   "kind": "api",
+   "to": "kilometer/hour",
+   "value": "55"
+  },
+  {
+   "expected": "396",
+   "id": "rate-native-1-1",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, meter, 110, second). \"Lena produces 110 meter per second.\" #1",
+    "ask(convert(rate(Lena, meter, ?, second), meter/second, kilometer/hour)). \"What is the rate in kilometer per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "1764/5",
+   "from": "meter/second",
+   "id": "rate-api-1-2",
+   "kind": "api",
+   "to": "kilometer/hour",
+   "value": "98"
+  },
+  {
+   "expected": "1764/5",
+   "id": "rate-native-1-2",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, meter, 98, second). \"Lena produces 98 meter per second.\" #1",
+    "ask(convert(rate(Lena, meter, ?, second), meter/second, kilometer/hour)). \"What is the rate in kilometer per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "234/25",
+   "from": "meter/second",
+   "id": "rate-api-1-3",
+   "kind": "api",
+   "to": "kilometer/hour",
+   "value": "13/5"
+  },
+  {
+   "expected": "234/5",
+   "id": "rate-native-1-3",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, meter, 13, second). \"Lena produces 13 meter per second.\" #1",
+    "ask(convert(rate(Lena, meter, ?, second), meter/second, kilometer/hour)). \"What is the rate in kilometer per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "396/5",
+   "from": "meter/second",
+   "id": "rate-api-1-4",
+   "kind": "api",
+   "to": "kilometer/hour",
+   "value": "22"
+  },
+  {
+   "expected": "396/5",
+   "id": "rate-native-1-4",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, meter, 22, second). \"Lena produces 22 meter per second.\" #1",
+    "ask(convert(rate(Lena, meter, ?, second), meter/second, kilometer/hour)). \"What is the rate in kilometer per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "396/5",
+   "from": "meter/second",
+   "id": "rate-api-1-5",
+   "kind": "api",
+   "to": "kilometer/hour",
+   "value": "22"
+  },
+  {
+   "expected": "396",
+   "id": "rate-native-1-5",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, meter, 110, second). \"Lena produces 110 meter per second.\" #1",
+    "ask(convert(rate(Lena, meter, ?, second), meter/second, kilometer/hour)). \"What is the rate in kilometer per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "747/10",
+   "from": "meter/second",
+   "id": "rate-api-1-6",
+   "kind": "api",
+   "to": "kilometer/hour",
+   "value": "83/4"
+  },
+  {
+   "expected": "1494/5",
+   "id": "rate-native-1-6",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, meter, 83, second). \"Lena produces 83 meter per second.\" #1",
+    "ask(convert(rate(Lena, meter, ?, second), meter/second, kilometer/hour)). \"What is the rate in kilometer per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "423/5",
+   "from": "meter/second",
+   "id": "rate-api-1-7",
+   "kind": "api",
+   "to": "kilometer/hour",
+   "value": "47/2"
+  },
+  {
+   "expected": "1692/5",
+   "id": "rate-native-1-7",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, meter, 94, second). \"Lena produces 94 meter per second.\" #1",
+    "ask(convert(rate(Lena, meter, ?, second), meter/second, kilometer/hour)). \"What is the rate in kilometer per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "81/50",
+   "from": "gram/minute",
+   "id": "rate-api-2-0",
+   "kind": "api",
+   "to": "kilogram/hour",
+   "value": "27"
+  },
+  {
+   "expected": "81/25",
+   "id": "rate-native-2-0",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, gram, 54, minute). \"Lena produces 54 gram per minute.\" #1",
+    "ask(convert(rate(Lena, gram, ?, minute), gram/minute, kilogram/hour)). \"What is the rate in kilogram per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "81/250",
+   "from": "gram/minute",
+   "id": "rate-api-2-1",
+   "kind": "api",
+   "to": "kilogram/hour",
+   "value": "27/5"
+  },
+  {
+   "expected": "81/50",
+   "id": "rate-native-2-1",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, gram, 27, minute). \"Lena produces 27 gram per minute.\" #1",
+    "ask(convert(rate(Lena, gram, ?, minute), gram/minute, kilogram/hour)). \"What is the rate in kilogram per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "243/500",
+   "from": "gram/minute",
+   "id": "rate-api-2-2",
+   "kind": "api",
+   "to": "kilogram/hour",
+   "value": "81/10"
+  },
+  {
+   "expected": "243/50",
+   "id": "rate-native-2-2",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, gram, 81, minute). \"Lena produces 81 gram per minute.\" #1",
+    "ask(convert(rate(Lena, gram, ?, minute), gram/minute, kilogram/hour)). \"What is the rate in kilogram per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "21/200",
+   "from": "gram/minute",
+   "id": "rate-api-2-3",
+   "kind": "api",
+   "to": "kilogram/hour",
+   "value": "7/4"
+  },
+  {
+   "expected": "21/50",
+   "id": "rate-native-2-3",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, gram, 7, minute). \"Lena produces 7 gram per minute.\" #1",
+    "ask(convert(rate(Lena, gram, ?, minute), gram/minute, kilogram/hour)). \"What is the rate in kilogram per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "39/40",
+   "from": "gram/minute",
+   "id": "rate-api-2-4",
+   "kind": "api",
+   "to": "kilogram/hour",
+   "value": "65/4"
+  },
+  {
+   "expected": "39/10",
+   "id": "rate-native-2-4",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, gram, 65, minute). \"Lena produces 65 gram per minute.\" #1",
+    "ask(convert(rate(Lena, gram, ?, minute), gram/minute, kilogram/hour)). \"What is the rate in kilogram per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "21/125",
+   "from": "gram/minute",
+   "id": "rate-api-2-5",
+   "kind": "api",
+   "to": "kilogram/hour",
+   "value": "14/5"
+  },
+  {
+   "expected": "21/25",
+   "id": "rate-native-2-5",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, gram, 14, minute). \"Lena produces 14 gram per minute.\" #1",
+    "ask(convert(rate(Lena, gram, ?, minute), gram/minute, kilogram/hour)). \"What is the rate in kilogram per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "18/25",
+   "from": "gram/minute",
+   "id": "rate-api-2-6",
+   "kind": "api",
+   "to": "kilogram/hour",
+   "value": "12"
+  },
+  {
+   "expected": "36/25",
+   "id": "rate-native-2-6",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, gram, 24, minute). \"Lena produces 24 gram per minute.\" #1",
+    "ask(convert(rate(Lena, gram, ?, minute), gram/minute, kilogram/hour)). \"What is the rate in kilogram per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "153/100",
+   "from": "gram/minute",
+   "id": "rate-api-2-7",
+   "kind": "api",
+   "to": "kilogram/hour",
+   "value": "51/2"
+  },
+  {
+   "expected": "153/25",
+   "id": "rate-native-2-7",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, gram, 102, minute). \"Lena produces 102 gram per minute.\" #1",
+    "ask(convert(rate(Lena, gram, ?, minute), gram/minute, kilogram/hour)). \"What is the rate in kilogram per hour?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "150",
+   "from": "liter/minute",
+   "id": "rate-api-3-0",
+   "kind": "api",
+   "to": "milliliter/second",
+   "value": "9"
+  },
+  {
+   "expected": "750",
+   "id": "rate-native-3-0",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, liter, 45, minute). \"Lena produces 45 liter per minute.\" #1",
+    "ask(convert(rate(Lena, liter, ?, minute), liter/minute, milliliter/second)). \"What is the rate in milliliter per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "375",
+   "from": "liter/minute",
+   "id": "rate-api-3-1",
+   "kind": "api",
+   "to": "milliliter/second",
+   "value": "45/2"
+  },
+  {
+   "expected": "1500",
+   "id": "rate-native-3-1",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, liter, 90, minute). \"Lena produces 90 liter per minute.\" #1",
+    "ask(convert(rate(Lena, liter, ?, minute), liter/minute, milliliter/second)). \"What is the rate in milliliter per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "1675/6",
+   "from": "liter/minute",
+   "id": "rate-api-3-2",
+   "kind": "api",
+   "to": "milliliter/second",
+   "value": "67/4"
+  },
+  {
+   "expected": "3350/3",
+   "id": "rate-native-3-2",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, liter, 67, minute). \"Lena produces 67 liter per minute.\" #1",
+    "ask(convert(rate(Lena, liter, ?, minute), liter/minute, milliliter/second)). \"What is the rate in milliliter per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "800",
+   "from": "liter/minute",
+   "id": "rate-api-3-3",
+   "kind": "api",
+   "to": "milliliter/second",
+   "value": "48"
+  },
+  {
+   "expected": "800",
+   "id": "rate-native-3-3",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, liter, 48, minute). \"Lena produces 48 liter per minute.\" #1",
+    "ask(convert(rate(Lena, liter, ?, minute), liter/minute, milliliter/second)). \"What is the rate in milliliter per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "340/3",
+   "from": "liter/minute",
+   "id": "rate-api-3-4",
+   "kind": "api",
+   "to": "milliliter/second",
+   "value": "34/5"
+  },
+  {
+   "expected": "1700/3",
+   "id": "rate-native-3-4",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, liter, 34, minute). \"Lena produces 34 liter per minute.\" #1",
+    "ask(convert(rate(Lena, liter, ?, minute), liter/minute, milliliter/second)). \"What is the rate in milliliter per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "625/3",
+   "from": "liter/minute",
+   "id": "rate-api-3-5",
+   "kind": "api",
+   "to": "milliliter/second",
+   "value": "25/2"
+  },
+  {
+   "expected": "2500/3",
+   "id": "rate-native-3-5",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, liter, 50, minute). \"Lena produces 50 liter per minute.\" #1",
+    "ask(convert(rate(Lena, liter, ?, minute), liter/minute, milliliter/second)). \"What is the rate in milliliter per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "400/3",
+   "from": "liter/minute",
+   "id": "rate-api-3-6",
+   "kind": "api",
+   "to": "milliliter/second",
+   "value": "8"
+  },
+  {
+   "expected": "4000/3",
+   "id": "rate-native-3-6",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, liter, 80, minute). \"Lena produces 80 liter per minute.\" #1",
+    "ask(convert(rate(Lena, liter, ?, minute), liter/minute, milliliter/second)). \"What is the rate in milliliter per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "330",
+   "from": "liter/minute",
+   "id": "rate-api-3-7",
+   "kind": "api",
+   "to": "milliliter/second",
+   "value": "99/5"
+  },
+  {
+   "expected": "1650",
+   "id": "rate-native-3-7",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, liter, 99, minute). \"Lena produces 99 liter per minute.\" #1",
+    "ask(convert(rate(Lena, liter, ?, minute), liter/minute, milliliter/second)). \"What is the rate in milliliter per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "49/25",
+   "from": "foot/minute",
+   "id": "rate-api-4-0",
+   "kind": "api",
+   "to": "inch/second",
+   "value": "49/5"
+  },
+  {
+   "expected": "98/5",
+   "id": "rate-native-4-0",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, foot, 98, minute). \"Lena produces 98 foot per minute.\" #1",
+    "ask(convert(rate(Lena, foot, ?, minute), foot/minute, inch/second)). \"What is the rate in inch per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "41/10",
+   "from": "foot/minute",
+   "id": "rate-api-4-1",
+   "kind": "api",
+   "to": "inch/second",
+   "value": "41/2"
+  },
+  {
+   "expected": "82/5",
+   "id": "rate-native-4-1",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, foot, 82, minute). \"Lena produces 82 foot per minute.\" #1",
+    "ask(convert(rate(Lena, foot, ?, minute), foot/minute, inch/second)). \"What is the rate in inch per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "11/10",
+   "from": "foot/minute",
+   "id": "rate-api-4-2",
+   "kind": "api",
+   "to": "inch/second",
+   "value": "11/2"
+  },
+  {
+   "expected": "11",
+   "id": "rate-native-4-2",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, foot, 55, minute). \"Lena produces 55 foot per minute.\" #1",
+    "ask(convert(rate(Lena, foot, ?, minute), foot/minute, inch/second)). \"What is the rate in inch per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "82/25",
+   "from": "foot/minute",
+   "id": "rate-api-4-3",
+   "kind": "api",
+   "to": "inch/second",
+   "value": "82/5"
+  },
+  {
+   "expected": "82/5",
+   "id": "rate-native-4-3",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, foot, 82, minute). \"Lena produces 82 foot per minute.\" #1",
+    "ask(convert(rate(Lena, foot, ?, minute), foot/minute, inch/second)). \"What is the rate in inch per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "71/50",
+   "from": "foot/minute",
+   "id": "rate-api-4-4",
+   "kind": "api",
+   "to": "inch/second",
+   "value": "71/10"
+  },
+  {
+   "expected": "71/5",
+   "id": "rate-native-4-4",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, foot, 71, minute). \"Lena produces 71 foot per minute.\" #1",
+    "ask(convert(rate(Lena, foot, ?, minute), foot/minute, inch/second)). \"What is the rate in inch per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "62/5",
+   "from": "foot/minute",
+   "id": "rate-api-4-5",
+   "kind": "api",
+   "to": "inch/second",
+   "value": "62"
+  },
+  {
+   "expected": "62/5",
+   "id": "rate-native-4-5",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, foot, 62, minute). \"Lena produces 62 foot per minute.\" #1",
+    "ask(convert(rate(Lena, foot, ?, minute), foot/minute, inch/second)). \"What is the rate in inch per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "21/10",
+   "from": "foot/minute",
+   "id": "rate-api-4-6",
+   "kind": "api",
+   "to": "inch/second",
+   "value": "21/2"
+  },
+  {
+   "expected": "42/5",
+   "id": "rate-native-4-6",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, foot, 42, minute). \"Lena produces 42 foot per minute.\" #1",
+    "ask(convert(rate(Lena, foot, ?, minute), foot/minute, inch/second)). \"What is the rate in inch per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "64/5",
+   "from": "foot/minute",
+   "id": "rate-api-4-7",
+   "kind": "api",
+   "to": "inch/second",
+   "value": "64"
+  },
+  {
+   "expected": "64/5",
+   "id": "rate-native-4-7",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, foot, 64, minute). \"Lena produces 64 foot per minute.\" #1",
+    "ask(convert(rate(Lena, foot, ?, minute), foot/minute, inch/second)). \"What is the rate in inch per second?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "260",
+   "from": "dollar/day",
+   "id": "rate-api-5-0",
+   "kind": "api",
+   "to": "cent/day",
+   "value": "13/5"
+  },
+  {
+   "expected": "1300",
+   "id": "rate-native-5-0",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 13, day). \"Lena produces 13 dollar per day.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, day), dollar/day, cent/day)). \"What is the rate in cent per day?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "575",
+   "from": "dollar/day",
+   "id": "rate-api-5-1",
+   "kind": "api",
+   "to": "cent/day",
+   "value": "23/4"
+  },
+  {
+   "expected": "2300",
+   "id": "rate-native-5-1",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 23, day). \"Lena produces 23 dollar per day.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, day), dollar/day, cent/day)). \"What is the rate in cent per day?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "2400",
+   "from": "dollar/day",
+   "id": "rate-api-5-2",
+   "kind": "api",
+   "to": "cent/day",
+   "value": "24"
+  },
+  {
+   "expected": "9600",
+   "id": "rate-native-5-2",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 96, day). \"Lena produces 96 dollar per day.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, day), dollar/day, cent/day)). \"What is the rate in cent per day?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "3500",
+   "from": "dollar/day",
+   "id": "rate-api-5-3",
+   "kind": "api",
+   "to": "cent/day",
+   "value": "35"
+  },
+  {
+   "expected": "3500",
+   "id": "rate-native-5-3",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 35, day). \"Lena produces 35 dollar per day.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, day), dollar/day, cent/day)). \"What is the rate in cent per day?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "1450",
+   "from": "dollar/day",
+   "id": "rate-api-5-4",
+   "kind": "api",
+   "to": "cent/day",
+   "value": "29/2"
+  },
+  {
+   "expected": "2900",
+   "id": "rate-native-5-4",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 29, day). \"Lena produces 29 dollar per day.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, day), dollar/day, cent/day)). \"What is the rate in cent per day?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "320",
+   "from": "dollar/day",
+   "id": "rate-api-5-5",
+   "kind": "api",
+   "to": "cent/day",
+   "value": "16/5"
+  },
+  {
+   "expected": "3200",
+   "id": "rate-native-5-5",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 32, day). \"Lena produces 32 dollar per day.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, day), dollar/day, cent/day)). \"What is the rate in cent per day?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "9900",
+   "from": "dollar/day",
+   "id": "rate-api-5-6",
+   "kind": "api",
+   "to": "cent/day",
+   "value": "99"
+  },
+  {
+   "expected": "9900",
+   "id": "rate-native-5-6",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 99, day). \"Lena produces 99 dollar per day.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, day), dollar/day, cent/day)). \"What is the rate in cent per day?\" #2"
+   ]
+  },
+  {
+   "defs": [],
+   "expected": "2080",
+   "from": "dollar/day",
+   "id": "rate-api-5-7",
+   "kind": "api",
+   "to": "cent/day",
+   "value": "104/5"
+  },
+  {
+   "expected": "10400",
+   "id": "rate-native-5-7",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 104, day). \"Lena produces 104 dollar per day.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, day), dollar/day, cent/day)). \"What is the rate in cent per day?\" #2"
+   ]
+  },
+  {
+   "defs": [
+    [
+     "month",
+     4,
+     "week",
+     "In this world one month equals 4 weeks.",
+     null
+    ]
+   ],
+   "expected": "875",
+   "from": "dollar/month",
+   "id": "local-0",
+   "kind": "api",
+   "to": "cent/week",
+   "value": "35"
+  },
+  {
+   "defs": [
+    [
+     "month",
+     5,
+     "week",
+     "In this world one month equals 5 weeks.",
+     null
+    ]
+   ],
+   "expected": "1040",
+   "from": "dollar/month",
+   "id": "local-1",
+   "kind": "api",
+   "to": "cent/week",
+   "value": "52"
+  },
+  {
+   "defs": [
+    [
+     "month",
+     5,
+     "week",
+     "In this world one month equals 5 weeks.",
+     null
+    ]
+   ],
+   "expected": "540",
+   "from": "dollar/month",
+   "id": "local-2",
+   "kind": "api",
+   "to": "cent/week",
+   "value": "27"
+  },
+  {
+   "defs": [
+    [
+     "month",
+     5,
+     "week",
+     "In this world one month equals 5 weeks.",
+     null
+    ]
+   ],
+   "expected": "580",
+   "from": "dollar/month",
+   "id": "local-3",
+   "kind": "api",
+   "to": "cent/week",
+   "value": "29"
+  },
+  {
+   "defs": [
+    [
+     "month",
+     4,
+     "week",
+     "In this world one month equals 4 weeks.",
+     null
+    ]
+   ],
+   "expected": "1725",
+   "from": "dollar/month",
+   "id": "local-4",
+   "kind": "api",
+   "to": "cent/week",
+   "value": "69"
+  },
+  {
+   "defs": [
+    [
+     "month",
+     4,
+     "week",
+     "In this world one month equals 4 weeks.",
+     null
+    ]
+   ],
+   "expected": "1750",
+   "from": "dollar/month",
+   "id": "local-5",
+   "kind": "api",
+   "to": "cent/week",
+   "value": "70"
+  },
+  {
+   "defs": [
+    [
+     "month",
+     5,
+     "week",
+     "In this world one month equals 5 weeks.",
+     null
+    ]
+   ],
+   "expected": "1460",
+   "from": "dollar/month",
+   "id": "local-6",
+   "kind": "api",
+   "to": "cent/week",
+   "value": "73"
+  },
+  {
+   "defs": [
+    [
+     "month",
+     4,
+     "week",
+     "In this world one month equals 4 weeks.",
+     null
+    ]
+   ],
+   "expected": "2125",
+   "from": "dollar/month",
+   "id": "local-7",
+   "kind": "api",
+   "to": "cent/week",
+   "value": "85"
+  },
+  {
+   "defs": [],
+   "expected": null,
+   "from": "dollar/hour",
+   "id": "unknown_calendar",
+   "kind": "api",
+   "to": "dollar/month",
+   "value": "12"
+  },
+  {
+   "defs": [],
+   "expected": null,
+   "from": "dollar/hour",
+   "id": "swapped_axes",
+   "kind": "api",
+   "to": "hour/dollar",
+   "value": "12"
+  },
+  {
+   "defs": [],
+   "expected": null,
+   "from": "dollar/hour",
+   "id": "scalar_target",
+   "kind": "api",
+   "to": "dollar",
+   "value": "12"
+  },
+  {
+   "defs": [],
+   "expected": null,
+   "from": "dollar/hour/second",
+   "id": "compound_arity",
+   "kind": "api",
+   "to": "cent/minute",
+   "value": "12"
+  },
+  {
+   "defs": [
+    [
+     "bucket",
+     2,
+     "liter",
+     "Each oil bucket contains 2 liters.",
+     "oil"
+    ]
+   ],
+   "expected": null,
+   "from": "bucket/hour",
+   "id": "item_scoped",
+   "kind": "api",
+   "to": "liter/minute",
+   "value": "12"
+  },
+  {
+   "defs": [
+    [
+     "bucket",
+     2,
+     "liter",
+     "",
+     null
+    ]
+   ],
+   "expected": null,
+   "from": "bucket/hour",
+   "id": "missing_source",
+   "kind": "api",
+   "to": "liter/minute",
+   "value": "12"
+  },
+  {
+   "defs": [
+    [
+     "hour",
+     50,
+     "minute",
+     "Redefine hour as 50 minutes.",
+     null
+    ]
+   ],
+   "expected": null,
+   "from": "hour/minute",
+   "id": "shadow_fixed",
+   "kind": "api",
+   "to": "minute/hour",
+   "value": "12"
+  },
+  {
+   "defs": [
+    [
+     "month",
+     4,
+     "week",
+     "One month equals four weeks.",
+     null
+    ],
+    [
+     "month",
+     5,
+     "week",
+     "One month equals five weeks.",
+     null
+    ]
+   ],
+   "expected": null,
+   "from": "dollar/week",
+   "id": "conflicting_definition",
+   "kind": "api",
+   "to": "dollar/month",
+   "value": "12"
+  },
+  {
+   "expected": null,
+   "id": "mislabel_source",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 12, hour). \"Lena earns 12 dollars per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/minute, cent/minute)). \"How many cents per minute does Lena earn?\" #2"
+   ]
+  },
+  {
+   "expected": null,
+   "id": "rate_as_duration",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 12, hour). \"Lena earns 12 dollars per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), hour, minute)). \"How many cents per minute does Lena earn?\" #2"
+   ]
+  },
+  {
+   "expected": null,
+   "id": "wrong_actor",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 12, hour). \"Lena earns 12 dollars per hour.\" #1",
+    "ask(convert(rate(Noor, dollar, ?, hour), dollar/hour, cent/minute)). \"How many cents per minute does Lena earn?\" #2"
+   ]
+  },
+  {
+   "expected": null,
+   "id": "ambiguous_rate",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 12, hour). \"Lena earns 12 dollars per hour.\" #1",
+    "rate(Lena, dollar, 15, hour). \"Lena earns 15 dollars per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/hour, cent/minute)). \"How many cents per minute does Lena earn?\" #2"
+   ]
+  },
+  {
+   "expected": null,
+   "id": "missing_rate",
+   "kind": "native",
+   "lines": [
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/hour, cent/minute)). \"How many cents per minute does Lena earn?\" #2"
+   ]
+  },
+  {
+   "expected": null,
+   "id": "raw_unbound",
+   "kind": "native",
+   "lines": [
+    "ask(convert(12, dollar/hour, cent/minute)). \"How many cents per minute does Lena earn?\" #2"
+   ]
+  },
+  {
+   "expected": null,
+   "id": "unknown_month",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 12, hour). \"Lena earns 12 dollars per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/hour, cent/month)). \"How many cents per minute does Lena earn?\" #2"
+   ]
+  },
+  {
+   "expected": null,
+   "id": "wrong_den_ref",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 12, hour). \"Lena earns 12 dollars per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, minute), dollar/hour, cent/minute)). \"How many cents per minute does Lena earn?\" #2"
+   ]
+  },
+  {
+   "id": "semantic_boundary_mislabel_target",
+   "kind": "native",
+   "lines": [
+    "rate(Lena, dollar, 12, hour). \"Lena earns 12 dollars per hour.\" #1",
+    "ask(convert(rate(Lena, dollar, ?, hour), dollar/hour, cent/hour)). \"How many cents per minute does Lena earn?\" #2"
+   ],
+   "expected": null
+  }
+ ]
+}

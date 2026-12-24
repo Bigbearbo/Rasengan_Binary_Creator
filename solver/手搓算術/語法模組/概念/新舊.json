@@ -1,0 +1,26 @@
+{
+ "說明": "新舊.py 的字：同一個東西換過、變過以後，說的是哪一個。懂一個字就加在這裡。",
+ "新": [
+  "new",
+  "newer",
+  "current",
+  "present",
+  "latest",
+  "updated",
+  "replacement",
+  "新",
+  "現在"
+ ],
+ "舊": [
+  "old",
+  "older",
+  "original",
+  "previous",
+  "former",
+  "prior",
+  "earlier",
+  "舊",
+  "原來",
+  "以前"
+ ]
+}

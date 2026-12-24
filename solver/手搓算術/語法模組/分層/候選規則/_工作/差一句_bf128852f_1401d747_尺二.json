@@ -1,0 +1,10638 @@
+{
+ "版": "bf128852f",
+ "口徑": "1401d747",
+ "尺": "尺二",
+ "題": {
+  "train-1590": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "John used to buy 4 coffees a day for $2 each.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "They raised the price by 50% so he cut the number of coffees he drinks in half.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6673": {
+   "欄": "拒",
+   "答": null,
+   "標": "9",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Sherman has a 30-minute commute to the office and a 30-minute commute home every day.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "On the weekends, he spends 2 hours, each day, driving his kids to their different activities.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1108": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "綁定：人沒綁：Heike 只當比較對象，沒給量",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6149": {
+   "欄": "拒",
+   "答": null,
+   "標": "21",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Jasmine buys 6 bags of chips and 4 times as many tins of cookies",
+   "卡": [
+    [
+     0,
+     "A bag of chips weighs 20 ounces, and a tin of cookies weighs 9 ounces.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1469": {
+   "欄": "主",
+   "答": "0",
+   "標": "21",
+   "對": false,
+   "拒因": ""
+  },
+  "train-1461": {
+   "欄": "拒",
+   "答": null,
+   "標": "18",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Mark made a chalkboard that is 3 feet wide.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "It is 2 times as long as it is wide.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5813": {
+   "欄": "拒",
+   "答": null,
+   "標": "10",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "If 2 machines in a factory make 10 cell phones each minute, how many machines would it take to make 50 cell phones a minute?",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3270": {
+   "欄": "拒",
+   "答": null,
+   "標": "59",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He saw that the Spam is $3 per can, the peanut butter is $5 per jar, and the bread is $2 per loaf.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3108": {
+   "欄": "主",
+   "答": "70",
+   "標": "70",
+   "對": true,
+   "拒因": ""
+  },
+  "train-2974": {
+   "欄": "拒",
+   "答": null,
+   "標": "10100",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     2,
+     "It then takes him 49 times that long to get a level of proficiency to start playing in local tournaments.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "After that, he devotes his life to chess and spends 100 times as much as the combined time to get proficient to becoming a master.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-877": {
+   "欄": "拒",
+   "答": null,
+   "標": "168",
+   "對": false,
+   "拒因": "問句的條件讀不出：If her brother picked 3 baskets each containing 15 strawberries",
+   "卡": [
+    [
+     1,
+     "She picked 8 times the amount of strawberries her brother picked and her parents picked 93 strawberries less than her.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-276": {
+   "欄": "拒",
+   "答": null,
+   "標": "1000",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "There are 14 books in the series, and each book has 200 pages.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-866": {
+   "欄": "拒",
+   "答": null,
+   "標": "100",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Jake is retrieving the notes on a communal board, putting all of the red notes in the complaints bin and all of the blue notes in the compliments bin.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The red notes were in 5 rows with 6 notes in each row.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "There are 2 blue notes under each of the red notes, as well as another 10 blue notes scattered at the bottom of the board.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5587": {
+   "欄": "拒",
+   "答": null,
+   "標": "12",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "I have purchased 5 blue apples at the store.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5491": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6785": {
+   "欄": "主",
+   "答": "65",
+   "標": "65",
+   "對": true,
+   "拒因": ""
+  },
+  "train-3218": {
+   "欄": "主",
+   "答": "32",
+   "標": "32",
+   "對": true,
+   "拒因": ""
+  },
+  "train-5785": {
+   "欄": "拒",
+   "答": null,
+   "標": "11",
+   "對": false,
+   "拒因": "讀英文四九守門·比較句有差：「4 more non-fiction books than」，過程找不到 ±4 的那一份",
+   "卡": [],
+   "差一句": false
+  },
+  "train-1485": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句的條件讀不出：If there are 3 times as many pink as orange balls",
+   "卡": [
+    [
+     1,
+     "20 balls are red, 10 are blue, and the rest are either pink or orange.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5168": {
+   "欄": "拒",
+   "答": null,
+   "標": "51",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She spent half the amount and bought a toy.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "She then spent half of the remaining money and bought her brother a book.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5166": {
+   "欄": "拒",
+   "答": null,
+   "標": "93",
+   "對": false,
+   "拒因": "讀英文四八守門·所求即給：所求 ticket 就是題目給的 ticket = 25，沒有要算的",
+   "卡": [],
+   "差一句": false
+  },
+  "train-7204": {
+   "欄": "主",
+   "答": "115",
+   "標": "115",
+   "對": true,
+   "拒因": ""
+  },
+  "train-5744": {
+   "欄": "拒",
+   "答": null,
+   "標": "83",
+   "對": false,
+   "拒因": "問句的條件讀不出：If together they buy 6 one day passes to a tourist attraction for $28 per ticket",
+   "卡": [],
+   "差一句": false
+  },
+  "train-2340": {
+   "欄": "拒",
+   "答": null,
+   "標": "51",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "In the history section, he shelves 12 books.",
+     "動詞不認得",
+     "shelves"
+    ],
+    [
+     4,
+     "In the children’s section, he shelves 8 books but finds 4 that were left in the wrong place that he adds to his cart to shelve elsewhere.",
+     "句讀不出",
+     null
+    ],
+    [
+     5,
+     "He still has 16 books to shelve.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-141": {
+   "欄": "拒",
+   "答": null,
+   "標": "72",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Larry spends half an hour twice a day walking and playing with his dog.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5937": {
+   "欄": "拒",
+   "答": null,
+   "標": "42",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Beth loses 5 red, twice as many blue, and 3 times as many yellow ones than red ones",
+   "卡": [
+    [
+     0,
+     "Beth has 72 marbles of three colors.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2052": {
+   "欄": "拒",
+   "答": null,
+   "標": "75",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-4118": {
+   "欄": "拒",
+   "答": null,
+   "標": "3",
+   "對": false,
+   "拒因": "問句的條件讀不出：If her guests finish all the pie, on average ",
+   "卡": [
+    [
+     1,
+     "She knows that each serving requires 1.5 apples and she has 12 quests.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4435": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     1,
+     "He bought a gallon of milk for $3, two boxes of cereal for $3.5 each, 4 bananas for $.25 each, four apples that cost $.5 each and a number of boxes of cookies.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The cookies cost twice as much per box as the gallon of milk.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1303": {
+   "欄": "拒",
+   "答": null,
+   "標": "54",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Terry spent 6$ for breakfast on Monday, twice as much on Tuesday, and on Wednesday Terry spent double what he did the previous two days combined.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2173": {
+   "欄": "拒",
+   "答": null,
+   "標": "12",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-2072": {
+   "欄": "拒",
+   "答": null,
+   "標": "32",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A box of six popsicles was left out in the sun and is slowly melting.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Every time a popsicle melts the remaining popsicles melt twice as fast as the previous one.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2468": {
+   "欄": "拒",
+   "答": null,
+   "標": "8",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A psychiatrist has 4 patients that need 25 sessions in total.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Another patient needs 5 more than that.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3832": {
+   "欄": "拒",
+   "答": null,
+   "標": "36",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "The florist uses red, yellow, orange, and purple flowers, and each bouquet contains 9 flowers of any color combinations.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "This week he planted 125 seeds for each color of flower.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Unfortunately, a fungus killed 45 red flowers, 61 yellow, 30 orange, and 40 purple flowers.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7131": {
+   "欄": "拒",
+   "答": null,
+   "標": "305",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Donna worked 2 hours every morning walking dogs in her neighborhood for $10.00 an hour.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "5 days a week, after school, she worked at a card shop for 2 hours and made $12.50 an hour.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "On the weekends, she usually made $10.00 an hour babysitting and was guaranteed 4 hours every Saturday from her neighbor.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5500": {
+   "欄": "拒",
+   "答": null,
+   "標": "1330",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "The store is currently offering the entire set at 15% off.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "If he signs up for the store credit card and uses it to buy the set, he will save an additional 10% off on the discounted set.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5786": {
+   "欄": "拒",
+   "答": null,
+   "標": "18",
+   "對": false,
+   "拒因": "shelby 沒有 bag of popcorn 的帳",
+   "卡": [
+    [
+     1,
+     "She and her mom made a dozen bags of buttered popcorn and 10 bags of caramel popcorn.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Her brother Alan took 3 bags of buttered popcorn and 1 bag of caramel popcorn for his friends.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5616": {
+   "欄": "拒",
+   "答": null,
+   "標": "32",
+   "對": false,
+   "拒因": "問句尾巴看不懂：to get to the cave",
+   "卡": [
+    [
+     1,
+     "Xena has a 600 foot head start, but the dragon can burn her if it gets within 120 feet of her.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6749": {
+   "欄": "主",
+   "答": "60",
+   "標": "60",
+   "對": true,
+   "拒因": ""
+  },
+  "train-4791": {
+   "欄": "拒",
+   "答": null,
+   "標": "70",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A cougar is sleeping for 4 hours at night, and a zebra for 2 hours more.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5825": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-4864": {
+   "欄": "拒",
+   "答": null,
+   "標": "48",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Martha is knitting winter clothes for her 3 grandchildren, who are all the same size (identical triplets.) Each set of clothes consists of a woolen hat, a scarf, a sweater, a pair of mittens, and a pair of wooly socks.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "A scarf takes her 3 hours.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "A sock takes an hour and a half.",
+     "句讀不出",
+     null
+    ],
+    [
+     5,
+     "Each sweater takes her 6 hours.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2669": {
+   "欄": "拒",
+   "答": null,
+   "標": "10",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Beatrice looked at 42 TVs in all",
+   "卡": [
+    [
+     1,
+     "First she looks at 8 TVs at one store in person.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Then she looks at three times as many TVs at an online store.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4034": {
+   "欄": "拒",
+   "答": null,
+   "標": "24",
+   "對": false,
+   "拒因": "問句的條件讀不出：If a score below 80% qualified as failing, and 50 percent of the remaining students who didn't score 100% score over 80%",
+   "卡": [
+    [
+     0,
+     "Out of the 80 students who took the biology exam, only 2/5 of them managed to score 100%.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1310": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She assigns 45 problems for homework.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "There are twice as many multiple choice problems as free response, and 7 more free response than true/false.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6851": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句的條件讀不出：If he buys 8 small ones and leaves with $1 in change",
+   "卡": [
+    [
+     1,
+     "They cost $3 for small glasses and $5 for large ones.",
+     "動詞不認得",
+     "cost"
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5763": {
+   "欄": "拒",
+   "答": null,
+   "標": "673",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "In a fundraiser car wash activity, the 5th graders raised $147 on Friday.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "On Saturday, they made $7 more than twice their Friday earnings.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Their earnings on Sunday are $78 more than their earnings on Friday.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6724": {
+   "欄": "拒",
+   "答": null,
+   "標": "146",
+   "對": false,
+   "拒因": "問句沒說場所，帳上有多個主人",
+   "卡": [
+    [
+     0,
+     "A group of 4 fruit baskets contains 9 apples, 15 oranges, and 14 bananas in the first three baskets and 2 less of each fruit in the fourth basket.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6272": {
+   "欄": "拒",
+   "答": null,
+   "標": "25",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Violet randomly picks a candy from the bag",
+   "卡": [],
+   "差一句": false
+  },
+  "train-2807": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He tracks his time for the week and on Monday is takes him 2 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "On Tuesday it takes him 4 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "On Wednesday it takes him 3 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "On Thursday it takes him 4 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     5,
+     "Before Friday arrives he looks at his old way of getting dressed and sees that it was taking him 3 minutes on average to get dressed.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5658": {
+   "欄": "拒",
+   "答": null,
+   "標": "15",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Dilan, Martha, Phillip, and Veronica went to the park together to have some fun.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "They all had a different number of marbles: Dilan had 14 marbles, Martha had 20 marbles, Phillip had 19 marbles and finally, Veronica had only 7 marbles.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2933": {
+   "欄": "拒",
+   "答": null,
+   "標": "29",
+   "對": false,
+   "拒因": "資訊丟失（交付檢查）：第 3 句讀不出（沒有句型對上），裡面的數量沒進等式：On Thursday, 56 books are brought back and 35 boo",
+   "卡": [
+    [
+     2,
+     "On Thursday, 56 books are brought back and 35 books are taken out again on Friday.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5830": {
+   "欄": "拒",
+   "答": null,
+   "標": "105",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Hansel has a created album on Spotify that contains 25 songs and each song is 3 minutes long.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2536": {
+   "欄": "拒",
+   "答": null,
+   "標": "900",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "In a day, she can make 30 such postcards.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5865": {
+   "欄": "拒",
+   "答": null,
+   "標": "24",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     0,
+     "Out of the 200 apples in an orchard, 40 percent were rotten.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Also, 70 percent of the rotten apples smelled.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-585": {
+   "欄": "拒",
+   "答": null,
+   "標": "760",
+   "對": false,
+   "拒因": "how many more 沒寫 than，帳上有別人的事件＝隱含比較，讀不出比哪個",
+   "卡": [
+    [
+     0,
+     "Maddy's 4th grade class needs to make 1000 Valentine's Day cards to get a pizza party.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5882": {
+   "欄": "拒",
+   "答": null,
+   "標": "26",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She and her husband each have 1 whole slice and her daughters split 1 slice.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "She uses a thick sliced bread that comes 12 slices per loaf.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6957": {
+   "欄": "拒",
+   "答": null,
+   "標": "64",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "They say the first year of a dog's life equals 15 human years.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The second year of a dog's life equals 9 human years and after that, every year of a dog's life equals 5 human years.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5734": {
+   "欄": "拒",
+   "答": null,
+   "標": "152",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He climbs his full ladder, which has 11 steps, 10 times today.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He also climbs his smaller ladder, which has 6 steps, 7 times today.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-993": {
+   "欄": "拒",
+   "答": null,
+   "標": "13",
+   "對": false,
+   "拒因": "問句的條件讀不出：If each of Rick's sisters got 3 cards",
+   "卡": [
+    [
+     1,
+     "He decided to only keep 15 cards and so he gave Miguel some of the cards.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Then, he saw 8 friends and decided to give them 12 cards each, and the remaining cards were given equally to his 2 sisters.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6708": {
+   "欄": "拒",
+   "答": null,
+   "標": "482000",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She tells her daughter that she outbid her rival Joe by paying $2000 more than thrice his bid.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5647": {
+   "欄": "拒",
+   "答": null,
+   "標": "100",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Carol fills up her gas tank as she is driving home for college, which is 220 miles away.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She can get 20 miles to the gallon in her car, which has a 16-gallon gas tank.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1144": {
+   "欄": "拒",
+   "答": null,
+   "標": "28",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "His oldest brother is 1 year older than twice Michael's age when Michael was a year younger.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "His younger brother is 5 years old, which is a third of the age of the older brother.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5386": {
+   "欄": "主",
+   "答": "33",
+   "標": "33",
+   "對": true,
+   "拒因": ""
+  },
+  "train-1747": {
+   "欄": "主",
+   "答": "2",
+   "標": "2",
+   "對": true,
+   "拒因": ""
+  },
+  "train-1039": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "85% of them have at least 1 resident, while 60% of the apartments have at least two residents.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-368": {
+   "欄": "拒",
+   "答": null,
+   "標": "11",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She gave the cashier $25 and got no change.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2229": {
+   "欄": "拒",
+   "答": null,
+   "標": "96",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Zainab earns $2 an hour passing out flyers at the town square.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She passes out flyers on Monday, Wednesday, and Saturday each week, for 4 hours at a time.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3661": {
+   "欄": "拒",
+   "答": null,
+   "標": "53",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Gabby planted a watermelon vine, a peach tree, and two plum trees in the spring.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "She only got one watermelon to grow, but she got twelve more peaches than that, and three times that number of plums.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1285": {
+   "欄": "主",
+   "答": "60",
+   "標": "60",
+   "對": true,
+   "拒因": ""
+  },
+  "train-5931": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Jake's dad can drive the distance from their house to the water park in 30 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He spends half that journey driving 28 miles per hour and the other half driving 60 miles per hour on the highway.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5033": {
+   "欄": "拒",
+   "答": null,
+   "標": "66",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "First, he walks 4 blocks to the park.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Then he walks 7 blocks to the high school.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6175": {
+   "欄": "拒",
+   "答": null,
+   "標": "92",
+   "對": false,
+   "拒因": "沒有可讀的句子",
+   "卡": [],
+   "差一句": false
+  },
+  "train-145": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "James watched 2 episodes of Jeopardy and 2 episodes of Wheel of Fortune.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Jeopardy is 20 minutes and Wheel of Fortune is twice as long.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7139": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He has 400 books in total and proceeds to divide them into two separate equally-sized categories repeatedly until he has each book in a category with 24 other books.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6370": {
+   "欄": "拒",
+   "答": null,
+   "標": "9220",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A mechanic charges $60 an hour to repair a car.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3840": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Fred has 38 red marbles, half as many green ones, and the rest are dark blue.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5978": {
+   "欄": "拒",
+   "答": null,
+   "標": "11",
+   "對": false,
+   "拒因": "問句的條件讀不出：If each bracelet uses 12 large beads, and Caitlin has 528 beads with equal amounts of large and small beads",
+   "卡": [
+    [
+     1,
+     "Each bracelet takes twice as many small beads as it does large beads.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7016": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6834": {
+   "欄": "拒",
+   "答": null,
+   "標": "33",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     1,
+     "She sent 6 letters in January, 9 letters in February, and in March she sent triple the number of letters she sent in January.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5764": {
+   "欄": "拒",
+   "答": null,
+   "標": "12",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Two old ladies spent the afternoon walking through Central Park.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The first lady walked twice as far as the second lady.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3989": {
+   "欄": "拒",
+   "答": null,
+   "標": "50",
+   "對": false,
+   "拒因": "沒有 @class 的帳",
+   "卡": [
+    [
+     0,
+     "Ms.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Jones got thank you cards from 30% of her class.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5879": {
+   "欄": "拒",
+   "答": null,
+   "標": "10",
+   "對": false,
+   "拒因": "讀英文四九守門·所求是物：所求「are located on her upper torso, with 1/3」是一段子句，不是物",
+   "卡": [],
+   "差一句": false
+  },
+  "train-702": {
+   "欄": "主",
+   "答": "27",
+   "標": "27",
+   "對": true,
+   "拒因": ""
+  },
+  "train-1623": {
+   "欄": "拒",
+   "答": null,
+   "標": "240",
+   "對": false,
+   "拒因": "問句的條件讀不出：If 3/4 of the men at the party were single",
+   "卡": [
+    [
+     0,
+     "There were 60 women at the party, and three-fourths of these women were married and brought their husbands with them to the party.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7125": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "問句尾巴看不懂：to return to the store",
+   "卡": [
+    [
+     1,
+     "He goes through his wallet and finds two $20 bills.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Checking his pockets, he finds four $10 bills.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-871": {
+   "欄": "拒",
+   "答": null,
+   "標": "1979",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "In 2021, Wayne is 37 years old.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "His brother Peter is 3 years older than him and their sister Julia is 2 years older than Peter.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7134": {
+   "欄": "主",
+   "答": "10",
+   "標": "10",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6491": {
+   "欄": "拒",
+   "答": null,
+   "標": "75",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "The first 100 channels cost $100 and the next 100 channels cost half that much.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7033": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "The four guards agreed to a rotating schedule to cover the nine hours of the night shift.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6866": {
+   "欄": "拒",
+   "答": null,
+   "標": "1",
+   "對": false,
+   "拒因": "問句的條件讀不出：If 5 less than 15 geese leave the park",
+   "卡": [
+    [
+     0,
+     "At the duck park, there are 25 mallard ducks and ten less than twice as many geese as ducks.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Then, a small flock of 4 ducks arrived at the park and joined the birds already there.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5011": {
+   "欄": "拒",
+   "答": null,
+   "標": "150",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "They are running a Mother's day special and offering 25% off their regular rate.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Charlotte is treating herself, her daughter and 3 granddaughters to a spa day.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6153": {
+   "欄": "拒",
+   "答": null,
+   "標": "370",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "To buy a book, you pay $20 for each of the first 5 books at the supermarket, and for each additional book you buy over $20, you receive a discount of $2.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5932": {
+   "欄": "拒",
+   "答": null,
+   "標": "8",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Jenine can sharpen a pencil 5 times before it runs out.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6651": {
+   "欄": "拒",
+   "答": null,
+   "標": "177",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-4923": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Austin and Jake start descending from the 9th floor of a building at the same time.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The stairs have 30 steps across each floor.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5948": {
+   "欄": "拒",
+   "答": null,
+   "標": "106000",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the house they wish to build requires 2000 square meters, 10000 bricks, and 500 roof tiles",
+   "卡": [
+    [
+     0,
+     "A quantity surveyor is figuring the construction costs for a couple that wishes to build a house.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The costs are as follows: land costs $50 per square meter, bricks cost $100 per 1000 bricks and roof tiles cost $10 per roof tile.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5822": {
+   "欄": "拒",
+   "答": null,
+   "標": "574",
+   "對": false,
+   "拒因": "問句的條件讀不出：If they predict they'll get twice the amount of customers on Saturday as they had on Friday",
+   "卡": [],
+   "差一句": false
+  },
+  "train-5839": {
+   "欄": "主",
+   "答": "5",
+   "標": "5",
+   "對": true,
+   "拒因": ""
+  },
+  "train-1874": {
+   "欄": "拒",
+   "答": null,
+   "標": "17",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He gave 12 to his brother, 9 to his sister, and he gave 7 to his cousin.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-43": {
+   "欄": "拒",
+   "答": null,
+   "標": "60",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "An earthquake caused four buildings to collapse.",
+     "動詞不認得",
+     "caused"
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3225": {
+   "欄": "拒",
+   "答": null,
+   "標": "14",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Chris bought 8 movies on DVD for $12 each and 4 movies on Blu-ray for $18 each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4888": {
+   "欄": "拒",
+   "答": null,
+   "標": "25",
+   "對": false,
+   "拒因": "patrick 沒有 dollar 的帳",
+   "卡": [
+    [
+     0,
+     "Patrick has been saving money to buy a bicycle that costs $150.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He saved half the price but he then lent $50 to his friend.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3235": {
+   "欄": "拒",
+   "答": null,
+   "標": "43",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     3,
+     "On Sunday, he goes to church and comes back, sits down, and reads 20 pages of the book.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3864": {
+   "欄": "主",
+   "答": "12",
+   "標": "12",
+   "對": true,
+   "拒因": ""
+  },
+  "train-7108": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Now that he is an adult, he can jump 1 jump per second.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6918": {
+   "欄": "拒",
+   "答": null,
+   "標": "33",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     0,
+     "Jennifer's boyfriend left 5 texts about the grocery shopping, 5 times more texts asking why she wasn't responding, and a number of texts equal to 10% of all the texts he sent previously saying he was calling the police.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5677": {
+   "欄": "拒",
+   "答": null,
+   "標": "50",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "A page is 450 words.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1556": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句的條件讀不出：If each of them ate 2 slices of pizza",
+   "卡": [
+    [
+     0,
+     "Alyana has a pizza that is cut into 16 slices.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "After she and her friends finish eating, there are 4 slices left.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-964": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Kevin holds the world record for eating the biggest quantity of hot wings in 8 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He can eat 64 wings without stopping.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7073": {
+   "欄": "拒",
+   "答": null,
+   "標": "80",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Leila spent 3/4 of her savings on make-up and the rest on a sweater.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-665": {
+   "欄": "拒",
+   "答": null,
+   "標": "24",
+   "對": false,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：He sends each of his kids to school with 3 apples",
+   "卡": [
+    [
+     1,
+     "He sends each of his kids to school with 3 apples for their two favorite teachers.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "His wife Jill bakes two apple pies, using 10 apples per pie.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5424": {
+   "欄": "拒",
+   "答": null,
+   "標": "29",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-2620": {
+   "欄": "拒",
+   "答": null,
+   "標": "22",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Ryan wasted a third of his tokens on Pac-Man, a fourth of his tokens on Candy Crush, and 7 on Ski-ball.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Then, his parents bought him seven times as many tokens as he spent on Ski-ball.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5447": {
+   "欄": "拒",
+   "答": null,
+   "標": "73",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He fills the pot with 41 degree water.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Once the water reaches 212 degrees and is boiling, Jason needs to cook his pasta for 12 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "Then it will take him 1/3 that long to mix the pasta with the sauce and make a salad.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5274": {
+   "欄": "拒",
+   "答": null,
+   "標": "45",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Toms car gets 50 miles to the gallon.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7362": {
+   "欄": "拒",
+   "答": null,
+   "標": "9",
+   "對": false,
+   "拒因": "問句的條件讀不出：If 2 of the boys are the same age and the third boy is 11 years old",
+   "卡": [
+    [
+     0,
+     "The sum of the ages of three boys is 29.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2487": {
+   "欄": "主",
+   "答": "80",
+   "標": "80",
+   "對": true,
+   "拒因": ""
+  },
+  "train-5329": {
+   "欄": "拒",
+   "答": null,
+   "標": "26",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A park has three colors of flowering crepe myrtle trees planted: red, white, and pink.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "When they bloom, a third of them are pink, but only two are red.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5703": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Frank is making hamburgers and he wants to sell them to make $50.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Frank is selling each hamburger for $5 and 2 people purchased 4 and another 2 customers purchased 2 hamburgers.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6068": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：She gives her mom 8 dollars and invests half the ",
+   "卡": [
+    [
+     1,
+     "She gives her mom 8 dollars and invests half what is left in a money market.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "She spends some money on 5 items that costs 50 cents each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3277": {
+   "欄": "拒",
+   "答": null,
+   "標": "14",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Jane is currently working for the company and is 28 years old",
+   "卡": [
+    [
+     0,
+     "The minimum age required to be employed at a company is 25 years.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6811": {
+   "欄": "主",
+   "答": "6",
+   "標": "6",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6639": {
+   "欄": "拒",
+   "答": null,
+   "標": "12",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She bought the pen for half the price of the pencil.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6578": {
+   "欄": "拒",
+   "答": null,
+   "標": "3300",
+   "對": false,
+   "拒因": "問句的條件讀不出：If only four sixths of the books are left",
+   "卡": [],
+   "差一句": false
+  },
+  "train-872": {
+   "欄": "主",
+   "答": "170",
+   "標": "170",
+   "對": true,
+   "拒因": ""
+  },
+  "train-7471": {
+   "欄": "拒",
+   "答": null,
+   "標": "308",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Janet, a third grade teacher, is picking up the sack lunch order from a local deli for the field trip she is taking her class on.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "There are 35 children in her class, 5 volunteer chaperones, and herself.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "She she also ordered three additional sack lunches, just in case there was a problem.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7385": {
+   "欄": "拒",
+   "答": null,
+   "標": "4455",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Bob has a cube of silver that measures 3 inches on each side.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Each ounce of silver sells for $25.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "He sells it for 110% of its silver value.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6917": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-3105": {
+   "欄": "拒",
+   "答": null,
+   "標": "52",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A type C school bus contains 13 rows of seats, with an aisle running down the middle of the bus, splitting each row into two sections.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "If the school only allowed two students to sit in each section, how many students could be seated on the bus?",
+     "動詞不認得",
+     "allowed"
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5921": {
+   "欄": "拒",
+   "答": null,
+   "標": "10",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He calls his dad, who lives in the same city as him, and they talk for 45 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Then he calls his brother, who lives on the other side of the world, and they talk for 31 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Local calls cost 5 cents a minute, while international calls cost 25 cents a minute.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-833": {
+   "欄": "拒",
+   "答": null,
+   "標": "27",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Nadia walked 18 kilometers, which was twice as far as Hannah walked.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6328": {
+   "欄": "拒",
+   "答": null,
+   "標": "1400",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "James decides to buy two suits.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The first is an off-the-rack suit which costs $300.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The second is a tailored suit that costs three as much plus an extra $200 for tailoring.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4010": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句的條件讀不出：If these cookies are shared amongst 16 people equally",
+   "卡": [
+    [
+     0,
+     "Beth bakes 4, 2 dozen batches of cookies in a week.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2840": {
+   "欄": "主",
+   "答": "11",
+   "標": "11",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6701": {
+   "欄": "拒",
+   "答": null,
+   "標": "200",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "From Sunday to Thursday, Prudence sleeps 6 hours a night.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "She also takes a 1-hour nap on Saturday and Sunday.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1301": {
+   "欄": "拒",
+   "答": null,
+   "標": "480",
+   "對": false,
+   "拒因": "沒有 @shower 的帳",
+   "卡": [
+    [
+     0,
+     "Each wall of a 3 sided shower has 8 tiles running the width of the wall and 20 tiles running the height of the wall.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1314": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-5633": {
+   "欄": "主",
+   "答": "4",
+   "標": "4",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6922": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "問句的條件讀不出：If one rabbit can eat enough grass to clear 10 square yards of lawn area per day, and Wendi owns 100 rabbits",
+   "卡": [
+    [
+     0,
+     "Wendi lives on a plot of land that is 200 feet by 900 feet of grassland.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3844": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Elizabeth buys both sets and they cost $80.00 per set",
+   "卡": [
+    [
+     1,
+     "The couple registered for 2 steak knife sets and each set contains 4 steak knives.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1283": {
+   "欄": "拒",
+   "答": null,
+   "標": "90",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Dan spent an hour doing 400 work tasks at $0.25 each.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Then Dan spent an hour doing 5 work tasks at $2.00 each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4820": {
+   "欄": "拒",
+   "答": null,
+   "標": "70",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He drinks 90% of one bottle and gives 70% of the other two bottles to his friends.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-513": {
+   "欄": "拒",
+   "答": null,
+   "標": "44",
+   "對": false,
+   "拒因": "問句的條件讀不出：If she gives her sister 2 of each fruit",
+   "卡": [
+    [
+     0,
+     "Jennifer has ten pears, 20 oranges, and twice as many apples as pears.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4749": {
+   "欄": "拒",
+   "答": null,
+   "標": "50",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Lassie eats half of her bones on Saturday.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5599": {
+   "欄": "拒",
+   "答": null,
+   "標": "184",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "When doing her exercises, Mairead runs for 40 miles, walks for 3/5 times as many miles as she ran, and walks for five times the number of miles she jogged.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6134": {
+   "欄": "拒",
+   "答": null,
+   "標": "300",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Suddenly a military plane flew by, and 3/4 of the students looked up.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1766": {
+   "欄": "主",
+   "答": "153",
+   "標": "153",
+   "對": true,
+   "拒因": ""
+  },
+  "train-7092": {
+   "欄": "拒",
+   "答": null,
+   "標": "8",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Jon’s textbooks weigh three times as much as Brandon’s textbooks.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Jon has four textbooks that weigh two, eight, five and nine pounds respectively.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3248": {
+   "欄": "拒",
+   "答": null,
+   "標": "70",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "1/4 of them bombed their finals because they were going through difficult breakups.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "1/3rd of the rest didn't show up to take the test, and another 20 got less than a D.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7342": {
+   "欄": "拒",
+   "答": null,
+   "標": "11",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "There's a sale at your favorite \"Any item $10\" retailer.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "If you buy 1 shirt you pay $10.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "If you buy 2, you get the second one at a 50% discount.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "If you buy 3, you get the third one at a 60% discount.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5310": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "The books she is checking out have 100 words per page and are 80 pages long.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5278": {
+   "欄": "拒",
+   "答": null,
+   "標": "54",
+   "對": false,
+   "拒因": "沒有 @box 的帳",
+   "卡": [
+    [
+     0,
+     "A box has 2 dozen water bottles and half a dozen more apple bottles than water bottles.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1561": {
+   "欄": "拒",
+   "答": null,
+   "標": "135",
+   "對": false,
+   "拒因": "問句的條件讀不出：If she decides to only keep 1/4 of the stamps",
+   "卡": [
+    [
+     0,
+     "Marie has 4 notebooks with 20 stamps each.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She also has two binders with 50 stamps each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6374": {
+   "欄": "拒",
+   "答": null,
+   "標": "12",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Jen is practicing the triple-flip while Tyler is practicing the double-flip.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Jen did sixteen triple-flips during practice.",
+     "動詞不認得",
+     "did"
+    ],
+    [
+     3,
+     "Tyler flipped in the air half the number of times Jen did.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-398": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "The girl scouts earned $30 total from selling delicious cookies.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5779": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Betty has 3 red beads for every 2 blue beads that she has.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5833": {
+   "欄": "拒",
+   "答": null,
+   "標": "51",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Every shirt costs $5, every hat $4, and a pair of jeans $10.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1860": {
+   "欄": "拒",
+   "答": null,
+   "標": "11",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A movie that's 1.5 hours long is being replayed 6 times in one movie theater each day.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "There is a 20-minute advertisement before the start of the movie.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1487": {
+   "欄": "拒",
+   "答": null,
+   "標": "300",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "10 hens do lay 80 eggs in 10 days.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Martin decided to buy 15 more hens.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6147": {
+   "欄": "主",
+   "答": "28",
+   "標": "28",
+   "對": true,
+   "拒因": ""
+  },
+  "train-5158": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "they 沒有前文主詞群",
+   "卡": [
+    [
+     2,
+     "Dalton watched 7 movies, Hunter watched 12, and Alex watched 15.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "They all watched 2 movies together, but every other movie they watched was different.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-571": {
+   "欄": "拒",
+   "答": null,
+   "標": "27",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Anthony has 12 cats and dogs, 2/3 of which are cats.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Leonel has half times as many cats as Anthony and seven more dogs than Anthony.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6212": {
+   "欄": "拒",
+   "答": null,
+   "標": "14",
+   "對": false,
+   "拒因": "eden 沒有 stuffed bear 的帳",
+   "卡": [
+    [
+     1,
+     "She took out her favorite 8 bears and then equally divided the other bears among her 3 sisters.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Daragh's youngest sister, Eden, already had 10 stuffed bears.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7327": {
+   "欄": "通報",
+   "答": "2",
+   "標": "36",
+   "對": false,
+   "拒因": "數字出處：數 60、10 沒讀成任何角色（沒進帳、也沒標未用）"
+  },
+  "train-3999": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "The first is 4 inches wide and 5 inches tall.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The second is 3 inches wide and 6 inches tall.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1305": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "綁定：物沒綁：所求 bat，陳述有 glove",
+   "卡": [],
+   "差一句": false
+  },
+  "train-5499": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Grayson drives a motorboat for 1 hour at 25 mph and then 0.5 hours for 20 mph.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Rudy rows in his rowboat for 3 hours at 10 mph.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1752": {
+   "欄": "拒",
+   "答": null,
+   "標": "210",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "In a 50-question test with two marks for each question, Meghan learned that she scored 20 marks less than her friend Jose, who scored 40 more marks than their friend Alisson.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2190": {
+   "欄": "拒",
+   "答": null,
+   "標": "45",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Jenny signs up for dinner theater with 5 of her friends.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Each person pays $50 for the ticket and $10 for their entrée, and half the people also buy unlimited drink tickets for $30/person.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Then the dinner theater is canceled due to COVID, and each person gets a 90% refund.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5288": {
+   "欄": "拒",
+   "答": null,
+   "標": "140",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-2814": {
+   "欄": "拒",
+   "答": null,
+   "標": "42",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "On a shopping trip in a crowded store, Josie had to wait 3 minutes for a cart, 13 minutes for an employee to unlock a cabinet to get her a product, 14 minutes for a stocker to restock a shelf with what she wanted, and 18 minutes in line to check out.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Her shopping trip took an hour and a half.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5052": {
+   "欄": "拒",
+   "答": null,
+   "標": "1750",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Professor Oscar reviews all 10 questions on each exam.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3368": {
+   "欄": "拒",
+   "答": null,
+   "標": "1200",
+   "對": false,
+   "拒因": "讀英文四九守門·數字詞有出處：「three」＝3，過程沒有用到",
+   "卡": [],
+   "差一句": false
+  },
+  "train-5959": {
+   "欄": "拒",
+   "答": null,
+   "標": "73",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Meanwhile, Lulu made 16 mini cupcakes, 12 pop tarts, and 14 blueberry pies.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5356": {
+   "欄": "拒",
+   "答": null,
+   "標": "16",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6285": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Maggie went to Lou's aquarium and saw 100 goldfish in the aquarium.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She asked if she could take some home to care for, and she was allowed to catch half of them.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "While using a catching net, she caught 3/5 of the total number of goldfish she was allowed to take home.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3541": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "沒有 @each of the car 的帳",
+   "卡": [
+    [
+     0,
+     "There are 10 cars parked in a mall’s parking lot, each with the same number of customers inside.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Each customer only makes 1 purchase.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-361": {
+   "欄": "拒",
+   "答": null,
+   "標": "200",
+   "對": false,
+   "拒因": "資訊丟失（交付檢查）：第 3 句讀不出（沒有句型對上），裡面的數量沒進等式：After the storm, the Skipper used his GPS device ",
+   "卡": [
+    [
+     2,
+     "After the storm, the Skipper used his GPS device to determine the new location of the ship, and he discovered that he was only one-third of the way to his destination.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5665": {
+   "欄": "拒",
+   "答": null,
+   "標": "160",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "In Mariam's neighborhood, there are 40 houses on one side of the main road passing through the neighborhood and three times as many homes on the other side of the road.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2812": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6336": {
+   "欄": "拒",
+   "答": null,
+   "標": "25",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     2,
+     "Marco decides to trade one-fifth of these duplicates for completely new cards to his friend Josh.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3720": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A baker sells pastries for $5 and works 7 days a week.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "On Monday he sold 2.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Every day the number of sales increases by 1 compared to the previous day.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4286": {
+   "欄": "拒",
+   "答": null,
+   "標": "50",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Lizzy's school choir has a mixture of 80 blonde and black-haired girls.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Their teacher decides to add 10 more girls to the choir, who turns out to be blonde.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6664": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the total cost of all the items is $35",
+   "卡": [
+    [
+     0,
+     "Amber goes to the store and buys 10 rolls of toilet paper, 7 rolls of paper towels, and 3 boxes of tissues.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6318": {
+   "欄": "拒",
+   "答": null,
+   "標": "300",
+   "對": false,
+   "拒因": "問句的條件讀不出：If it takes Lexie 20 minutes to run a mile",
+   "卡": [
+    [
+     0,
+     "Celia runs twice as fast as Lexie.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7279": {
+   "欄": "拒",
+   "答": null,
+   "標": "364000",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Each cow gives 1000 oz of milk per day.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1565": {
+   "欄": "拒",
+   "答": null,
+   "標": "13",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She applies a base coat that takes 2 minutes to dry, two color coats that take 3 minutes each to dry, and a clear top coat that takes 5 minutes to dry.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5861": {
+   "欄": "拒",
+   "答": null,
+   "標": "45",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "This item is $20.00 to start.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "Ralph also has a 10% coupon on his purchase, which he uses after the 20% discount on the item with the small issue.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3889": {
+   "欄": "拒",
+   "答": null,
+   "標": "8",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     2,
+     "She has 20 red pencils, twice as many blue pencils, 40 yellow pencils, and has as many green pencils as she has red and blue pencils combined.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4582": {
+   "欄": "拒",
+   "答": null,
+   "標": "75",
+   "對": false,
+   "拒因": "robie 沒有 card 的帳",
+   "卡": [
+    [
+     0,
+     "Robie filled some plastic boxes with hockey cards.",
+     "動詞不認得",
+     "filled"
+    ],
+    [
+     1,
+     "There were 10 cards in each box but 5 cards were not placed in a box.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He gave away 2 boxes to his friends and he has 5 boxes with him.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5481": {
+   "欄": "拒",
+   "答": null,
+   "標": "97",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Calvin and Phoebe each have 8 more pastries than Frank but only five less than Grace.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6143": {
+   "欄": "主",
+   "答": "120",
+   "標": "120",
+   "對": true,
+   "拒因": ""
+  },
+  "train-659": {
+   "欄": "拒",
+   "答": null,
+   "標": "50",
+   "對": false,
+   "拒因": "例外 IndexError: list index out of range",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6311": {
+   "欄": "拒",
+   "答": null,
+   "標": "102",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "If it's above $50.00 then they will charge 20% of the purchase price for shipping.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7353": {
+   "欄": "拒",
+   "答": null,
+   "標": "13",
+   "對": false,
+   "拒因": "問句的條件讀不出：If there was a 10-minute intermission, and all the songs were 5 minutes except for one song that lasted 10 minutes",
+   "卡": [
+    [
+     0,
+     "Jay went to watch a singer in a one hour 20 minutes concert.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-420": {
+   "欄": "拒",
+   "答": null,
+   "標": "35",
+   "對": false,
+   "拒因": "問句的條件讀不出：If she spent a total of 2 hours",
+   "卡": [
+    [
+     0,
+     "Miriam spent 30 minutes doing laundry, 15 minutes cleaning the bathroom, a certain amount of time cleaning her room, and 40 minutes doing homework.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3276": {
+   "欄": "拒",
+   "答": null,
+   "標": "45",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "If you take the fastest speed of a rabbit and double it, add 4 to that then double it again you get 188.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1762": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Andy is checking to see if all the cars in the parking lot paid for their parking.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "75% of the cars have valid tickets, and 1/5th that number have permanent parking passes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-427": {
+   "欄": "拒",
+   "答": null,
+   "標": "23248",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "By last week, she had saved $3,000.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Pleased with her progress, she has decided to continue saving $276 per month, for 4 years.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "Today, Sheila’s family secretly added $7,000 into the piggy bank.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5707": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Max has a collection of stamps in three colors: 20 red stamps, 80 blue stamps and 7 yellow ones.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He already sold 20 red stamps for the price of $1.1 for each stamp and 80 blue stamps for the price of $0.8 for each stamp.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1268": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "The toothpaste in Anne's family's bathroom contains 105 grams.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Anne's dad uses 3 grams at each brushing, her mom uses 2 grams, Anne and her brother use 1 gram each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2516": {
+   "欄": "拒",
+   "答": null,
+   "標": "40",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6051": {
+   "欄": "主",
+   "答": "5",
+   "標": "5",
+   "對": true,
+   "拒因": ""
+  },
+  "train-2937": {
+   "欄": "拒",
+   "答": null,
+   "標": "168",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "The lunchroom is full of students: 40% are girls and the remainder are boys.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "There are 2 monitors for every 15 students.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Every boy drinks, on average, 1 carton of milk, and every girl drinks, on average, 2 cartons of milk.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5210": {
+   "欄": "拒",
+   "答": null,
+   "標": "40",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6533": {
+   "欄": "拒",
+   "答": null,
+   "標": "50",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Yesterday, he drank 48 ounces of water, which is 4% less than what he drank two days ago.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5080": {
+   "欄": "拒",
+   "答": null,
+   "標": "375",
+   "對": false,
+   "拒因": "問句的條件讀不出：If both of them save half of their earnings on the same savings account",
+   "卡": [
+    [
+     1,
+     "Her friend Zahra received 1/3 less money when she sold the same amount of handmade crafts at Etsy.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2627": {
+   "欄": "拒",
+   "答": null,
+   "標": "25",
+   "對": false,
+   "拒因": "代名詞沒有前文主詞",
+   "卡": [
+    [
+     0,
+     "A child is making a 5-level pyramid by stacking some blocks.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "For the next rows, he has 2 less than the blocks he has from its bottom row.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4770": {
+   "欄": "拒",
+   "答": null,
+   "標": "63",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Ed had $80 and he stayed in the hotel for 6 hours last night and 4 hours this morning",
+   "卡": [
+    [
+     1,
+     "Staying at the hotel cost was $1.50 per hour every night and $2 per hour every morning.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4032": {
+   "欄": "拒",
+   "答": null,
+   "標": "21",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He is part of a big project, which involves 70 scientists in total.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Half of them are from Europe and one-fifth are from Canada.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "The rest are from the USA.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6369": {
+   "欄": "拒",
+   "答": null,
+   "標": "25",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A rope has a length of 200 meters.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Stefan cuts the rope into four equal parts, gives his mother half of the cut pieces, and subdivides the remaining pieces into two more equal parts.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4908": {
+   "欄": "拒",
+   "答": null,
+   "標": "100",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Each closet can fit 1/4 as much as Ali's closet, which can fit 200 pairs of jeans.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6155": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句的條件讀不出：If each can is filled to full capacity instead",
+   "卡": [
+    [
+     0,
+     "A pickup truck can fill 20 eight gallon water cans (each can filled three quarters of its capacity) in three hours.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6304": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "Albert has collected 20 more rocks than Jose.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4026": {
+   "欄": "拒",
+   "答": null,
+   "標": "205",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6230": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "tom 沒有 apple slice 的帳",
+   "卡": [
+    [
+     1,
+     "Tom gave 3/8ths of the apple slices to his friend Jerry, then ate half of the remaining slices.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1611": {
+   "欄": "拒",
+   "答": null,
+   "標": "525",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     3,
+     "On the first day, they traveled 200 miles.",
+     "動詞不認得",
+     "traveled"
+    ],
+    [
+     3,
+     "On the first day, they traveled 200 miles.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "On the second day, they traveled 3/4 as far.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6146": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "Erika saved $155 and her brother saved only half of the cost of the gift.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3962": {
+   "欄": "主",
+   "答": "14",
+   "標": "14",
+   "對": true,
+   "拒因": ""
+  },
+  "train-5736": {
+   "欄": "主",
+   "答": "22",
+   "標": "22",
+   "對": true,
+   "拒因": ""
+  },
+  "train-564": {
+   "欄": "主",
+   "答": "15",
+   "標": "15",
+   "對": true,
+   "拒因": ""
+  },
+  "train-7169": {
+   "欄": "拒",
+   "答": null,
+   "標": "25",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-2478": {
+   "欄": "主",
+   "答": "32",
+   "標": "32",
+   "對": true,
+   "拒因": ""
+  },
+  "train-238": {
+   "欄": "主",
+   "答": "7",
+   "標": "7",
+   "對": true,
+   "拒因": ""
+  },
+  "train-5631": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "kim 沒有 hour of class 的帳",
+   "卡": [
+    [
+     0,
+     "Kim takes 4 classes in school that last 2 hours each.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She drops 1 class.",
+     "動詞不認得",
+     "drops"
+    ]
+   ],
+   "差一句": false
+  },
+  "train-879": {
+   "欄": "拒",
+   "答": null,
+   "標": "80",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     0,
+     "Jake amasses a fortune of 80 bitcoin.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He then gives half of all the bitcoins to his brother.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7076": {
+   "欄": "拒",
+   "答": null,
+   "標": "95",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "The number of Oreos and cookies in a box is in the ratio 4:9.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Zane bought each Oreo at $2 and each cookie at $3.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5579": {
+   "欄": "拒",
+   "答": null,
+   "標": "296",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Amaya scored 20 marks fewer in Maths than she scored in Arts.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She also got 10 marks more in Social Studies than she got in Music.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2076": {
+   "欄": "拒",
+   "答": null,
+   "標": "42000",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Lightning McQueen, the race car, cost 140000$.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Mater only cost 10 percent of that, and Sally McQueen cost triple what Mater costs.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5473": {
+   "欄": "拒",
+   "答": null,
+   "標": "1200",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She makes $10 a day for her first month working online, and double that per day in her second month.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Her third month she makes the same amount per day as the previous month, but only works every other day.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1436": {
+   "欄": "拒",
+   "答": null,
+   "標": "7",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Charlie owns one flute, two horns, and a harp.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Carli owns twice as many flutes as Charlie, half as many horns as Charlie, but no harps.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-382": {
+   "欄": "拒",
+   "答": null,
+   "標": "160",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "It takes David 10 minutes to wash 4 windows.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7421": {
+   "欄": "拒",
+   "答": null,
+   "標": "160",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "$2,400 in prize money will be given away.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "The next ten winners will each receive a 10th of the remaining amount.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4170": {
+   "欄": "主",
+   "答": "80",
+   "標": "80",
+   "對": true,
+   "拒因": ""
+  },
+  "train-4967": {
+   "欄": "拒",
+   "答": null,
+   "標": "140000",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A company has a tank that is already filled at a maximum capacity of 350,000 gallons of water.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "It stayed like that for 10 hours.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3656": {
+   "欄": "拒",
+   "答": null,
+   "標": "10",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A hand-crank pencil sharpener can sharpen one pencil every forty-five seconds.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "An electric version can sharpen one in twenty seconds.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2506": {
+   "欄": "拒",
+   "答": null,
+   "標": "8",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Tom has only been getting 6 hours of sleep a day.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He increases that by 1/3.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3431": {
+   "欄": "拒",
+   "答": null,
+   "標": "7",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "The winner is the person who runs the most laps around the school in 12 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "The winner is awarded a gift certificate equal to $3.5 for every one hundred meters they run.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "The winner runs 24 laps around the school.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3233": {
+   "欄": "拒",
+   "答": null,
+   "標": "82",
+   "對": false,
+   "拒因": "最後一句不是問句",
+   "卡": [],
+   "差一句": false
+  },
+  "train-1854": {
+   "欄": "拒",
+   "答": null,
+   "標": "224",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     0,
+     "A bushel of corn weighs 56 pounds and each individual ear of corn weighs .5 pounds.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1003": {
+   "欄": "拒",
+   "答": null,
+   "標": "1440",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Cheryl spends $400 more on her monthly cell phone expenses than on the electricity bill, which costs $800",
+   "卡": [
+    [
+     0,
+     "Cheryl is signing up for a golf tournament that costs 20% more than her monthly cell phone expenses to enter the tournament.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6955": {
+   "欄": "拒",
+   "答": null,
+   "標": "60",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He practiced twice as long on Monday as on Tuesday.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "On Tuesday, he practiced 10 minutes less than on Wednesday.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "On Wednesday, he practiced 5 minutes more than on Thursday.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5087": {
+   "欄": "拒",
+   "答": null,
+   "標": "38",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Carter usually bakes 6 cheesecakes, 5 muffins, and 8 red velvet cakes regularly for a week.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "For this week he was able to bake triple the number of cheesecakes, muffins, chocolate moist cakes, and red velvet cakes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3365": {
+   "欄": "主",
+   "答": "66",
+   "標": "66",
+   "對": true,
+   "拒因": ""
+  },
+  "train-525": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Carla's car gets 25 miles per gallon, and gas costs $2.50",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6529": {
+   "欄": "拒",
+   "答": null,
+   "標": "7",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Tom was putting hardwood flooring into his living room that measured 16' long and 20' wide.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The flooring comes 10 sq ft per box and he has already put down 250 sq ft of flooring.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6052": {
+   "欄": "主",
+   "答": "1800",
+   "標": "1800",
+   "對": true,
+   "拒因": ""
+  },
+  "train-3579": {
+   "欄": "拒",
+   "答": null,
+   "標": "168",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-2671": {
+   "欄": "拒",
+   "答": null,
+   "標": "18",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Tropical Storm Sally brings 3 days of rain to southern Texas.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The first day it rained 4 inches.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The second day it rained 5 times as much as the first day, and the third day it rained 6 inches less than the sum of the first two days.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7041": {
+   "欄": "拒",
+   "答": null,
+   "標": "65",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-7395": {
+   "欄": "主",
+   "答": "420",
+   "標": "420",
+   "對": true,
+   "拒因": ""
+  },
+  "train-3206": {
+   "欄": "拒",
+   "答": null,
+   "標": "1575000",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "They sell each computer for $150.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3422": {
+   "欄": "拒",
+   "答": null,
+   "標": "400",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "James buys 2 puzzles that are 2000 pieces each.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He anticipates for these larger puzzles he can do 100 pieces every 10 minutes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6084": {
+   "欄": "拒",
+   "答": null,
+   "標": "225",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "There are 15 girls and 10 boys in Ms.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Smith's class.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2665": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Last week he was able to catch 5 fish for every 2 hours he was fishing.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3264": {
+   "欄": "拒",
+   "答": null,
+   "標": "3",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Sammy has 8 gifts to wrap.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Each gift requires 1.5 meters of ribbon.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Unfortunately, she has no available ribbon so Tom let her use his 15-meter long ribbon.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-847": {
+   "欄": "拒",
+   "答": null,
+   "標": "11",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "While cultivating a small farm, a farmer spent $50 on corn seeds, $35 on fertilizers and pesticides, and $15 on labor.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "After a successful harvest, he was able to gather 10 bags of corn.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3111": {
+   "欄": "拒",
+   "答": null,
+   "標": "1200",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "His former rent was $2 per square foot for a 750 square foot apartment.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "His new apartment cost $2800 per month, which he splits evenly with the roommate.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3877": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句的條件讀不出：If 1 foot of ribbon is left after Marissa uses 0.7 feet of ribbon to tie each box",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6489": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "squirrel 沒有 acorn 的帳",
+   "卡": [
+    [
+     0,
+     "A squirrel had stashed 210 acorns to last him the three winter months.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "It divided the pile into thirds, one for each month, and then took some from each third, leaving 60 acorns for each winter month.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-682": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Roe saved $10 per month from January to July and saved $15 per month from August to November.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6848": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [],
+   "差一句": false
+  },
+  "train-565": {
+   "欄": "拒",
+   "答": null,
+   "標": "294",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     0,
+     "Tracy, Michelle, and Kati take a road trip that is a total of 1000 miles.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Tracy drives 20 miles more than twice Michelle, and Michelle drives 3 times the amount that Katie drives.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-845": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "In a show, there can be 5 actors at a time.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Every actor is in the show for about 15 minutes, and then another 5 actors come in.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1559": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "讀英文四八守門·倍數詞未用：題中「twice」，過程找不到用過 ×2 的算式",
+   "卡": [],
+   "差一句": false
+  },
+  "train-3214": {
+   "欄": "通報",
+   "答": "240",
+   "標": "1840",
+   "對": false,
+   "拒因": "數字出處：數 10 沒讀成任何角色（沒進帳、也沒標未用）"
+  },
+  "train-7412": {
+   "欄": "拒",
+   "答": null,
+   "標": "39",
+   "對": false,
+   "拒因": "讀英文四八守門·倍數詞未用：題中「half」，過程找不到用過 1/2 的算式",
+   "卡": [],
+   "差一句": false
+  },
+  "train-1103": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "There are six centerpieces, and each centerpiece uses 8 roses, twice as many orchids as roses, and a certain number of lilies.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-839": {
+   "欄": "拒",
+   "答": null,
+   "標": "584",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     4,
+     "Just to be on the safe side, they get enough eggs to make 25 extra omelets.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5817": {
+   "欄": "拒",
+   "答": null,
+   "標": "50",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Jenny wants to sell some girl scout cookies and has the choice of two neighborhoods to visit.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Neighborhood A has 10 homes which each will buy 2 boxes of cookies.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Neighborhood B has 5 homes, each of which will buy 5 boxes of cookies.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4480": {
+   "欄": "拒",
+   "答": null,
+   "標": "80",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A pipe is clogged so that only 2 ounces of cleaner can run through the pipe per minute.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "After fifteen minutes, the cleaner has unclogged it enough that 3 ounces can run through per minute.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Ten minutes later, the clog is cleared enough for 4 ounces to run through per minute.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6271": {
+   "欄": "主",
+   "答": "110",
+   "標": "110",
+   "對": true,
+   "拒因": ""
+  },
+  "train-1132": {
+   "欄": "拒",
+   "答": null,
+   "標": "1065",
+   "對": false,
+   "拒因": "沒有 @factory 的帳",
+   "卡": [
+    [
+     0,
+     "In a factory that employed 852 people, 25% more workers have just been hired.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6939": {
+   "欄": "拒",
+   "答": null,
+   "標": "112",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "John watches a TV show and they announce they are going to do 1 more season.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Each season is 22 episodes except for the last season which is 4 episodes longer.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "There were 9 seasons before the announcement.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4141": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "James has 18 chocolate bars to sell for the swim team.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-735": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Marcos has to get across a 5 mile lake in his speedboat in 10 minutes so he can make it to work on time.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6496": {
+   "欄": "拒",
+   "答": null,
+   "標": "14400",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "The post office receives 60 letters and 20 packages per day.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3964": {
+   "欄": "拒",
+   "答": null,
+   "標": "320",
+   "對": false,
+   "拒因": "沒有 @conference center 的帳",
+   "卡": [
+    [
+     1,
+     "Each room can hold up to 80 people.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Today, the conference center is only 2/3 full.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5389": {
+   "欄": "拒",
+   "答": null,
+   "標": "640",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "It takes Nissa 10 seconds to clip each of her cats' nails.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "90 seconds to clean each of her ears, and 5 minutes to shampoo her.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5806": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He counted and there were 8 ice cubes in his glass.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Later when he prepares a pitcher of lemonade he puts two times as many ice cubes in the pitcher.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Then it is time to refill the ice cube trays which have 12 spaces each for ice cubes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4145": {
+   "欄": "拒",
+   "答": null,
+   "標": "3000",
+   "對": false,
+   "拒因": "問句的條件讀不出：If his car payment is $400 and he pays 1/3 of his gross income in taxes",
+   "卡": [
+    [
+     0,
+     "Ben spends 20% of his after-tax income on his car.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5187": {
+   "欄": "主",
+   "答": "14",
+   "標": "14",
+   "對": true,
+   "拒因": ""
+  },
+  "train-3393": {
+   "欄": "拒",
+   "答": null,
+   "標": "64",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Katya ate half a pound of peanut butter fudge, while Boris ate 2 pounds of fudge.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6130": {
+   "欄": "主",
+   "答": "10",
+   "標": "10",
+   "對": true,
+   "拒因": ""
+  },
+  "train-5585": {
+   "欄": "主",
+   "答": "143",
+   "標": "143",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6356": {
+   "欄": "主",
+   "答": "11",
+   "標": "11",
+   "對": true,
+   "拒因": ""
+  },
+  "train-4760": {
+   "欄": "拒",
+   "答": null,
+   "標": "540",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "John weighs one-quarter times more than what Mary weighs.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Mary weighs 20 lbs less than Jamison's weight.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2965": {
+   "欄": "拒",
+   "答": null,
+   "標": "10",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Every ten games, one of her tennis balls wears out.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Every five games, she loses a ball.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Every four games, she buys a canister of three balls.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "She started with two balls and gave one to her partner.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7356": {
+   "欄": "拒",
+   "答": null,
+   "標": "57",
+   "對": false,
+   "拒因": "代名詞沒有前文主詞",
+   "卡": [
+    [
+     1,
+     "For toppings, he has 3 cheese, 4 meat and 5 vegetable options, one of which is peppers.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He can have only one selection from each topping category (one cheese, one meat and one vegetable).",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4918": {
+   "欄": "拒",
+   "答": null,
+   "標": "54",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "In the final game of the basketball season, four players scored points.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Chandra scored twice as many points as did Akiko.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Akiko scored 4 more points than did Michiko, and Michiko scored half as many points as did Bailey.",
+     "句讀不出",
+     null
+    ],
+    [
+     0,
+     "In the final game of the basketball season, four players scored points.",
+     "動詞不認得",
+     "scored"
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1145": {
+   "欄": "拒",
+   "答": null,
+   "標": "171",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-1143": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Kendra went to the shop with a $100 bill and bought 2 wooden toys and 3 hats",
+   "卡": [
+    [
+     0,
+     "The price of buying a wooden toy at the new Craftee And Best store is $20, and the cost of buying a hat is $10.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1156": {
+   "欄": "拒",
+   "答": null,
+   "標": "500",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A beadshop earns a third of its profit on Monday, a quarter of its profit on Tuesday and the rest of its profit on Wednesday.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The shop makes a total profit of $1,200.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6642": {
+   "欄": "拒",
+   "答": null,
+   "標": "147",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     0,
+     "Larry started off having 150 channels from his cable company.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "They took 20 channels away and replaced those with 12 channels.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "He calls back and that package adds 7 more channels.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3539": {
+   "欄": "拒",
+   "答": null,
+   "標": "35",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     3,
+     "Rupert is 3 and 1/2 times older than Peter.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6091": {
+   "欄": "拒",
+   "答": null,
+   "標": "235",
+   "對": false,
+   "拒因": "問句的條件讀不出：If they had to open 12 boxes, and they had 5 samples left over at the end of the day",
+   "卡": [
+    [
+     1,
+     "The last Saturday, the sample product came in boxes of 20.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3109": {
+   "欄": "拒",
+   "答": null,
+   "標": "11",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Lou Senior took 3 cookies out of the cookie jar and ate them.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Since he didn't get caught by his wife, he went back the next day and took another 3 cookies out of the jar.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "But after eating just one of the cookies, he felt guilty about it and put the other two cookies back.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "So, Louie Junior took seven cookies out of the jar and hid them in his bedroom for later.",
+     "句讀不出",
+     null
+    ],
+    [
+     5,
+     "The next morning, Debra, Lou's wife looked into the cookie jar and reacted by accusing her husband of eating half of the cookies out of the cookie jar.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-812": {
+   "欄": "拒",
+   "答": null,
+   "標": "72",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     3,
+     "Julie caught half the amount of candy as Tabitha caught and Carlos caught twice as much candy as Stan.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7259": {
+   "欄": "拒",
+   "答": null,
+   "標": "46",
+   "對": false,
+   "拒因": "綁定：物沒綁：所求 cup，陳述有 lemonade",
+   "卡": [],
+   "差一句": false
+  },
+  "train-3701": {
+   "欄": "拒",
+   "答": null,
+   "標": "40",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     0,
+     "John has a sneezing fit for 2 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He sneezes once every 3 seconds.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1639": {
+   "欄": "拒",
+   "答": null,
+   "標": "95",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Ashley had already blown up 12 balloons for the party when Andy took over and started blowing them up at a rate of 2 every five minutes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6131": {
+   "欄": "拒",
+   "答": null,
+   "標": "156",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the trucks held 2 people each, the buses held 15 people each, the taxis held 2 people each, the motorbikes held 1 person each, and the cars held 3 people each",
+   "卡": [
+    [
+     1,
+     "He has counted 52 vehicles so far today.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He saw 12 trucks, a couple of buses, twice as many taxis, some motorbikes, and 30 cars.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7287": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "nicole 沒有 candy bar 的帳",
+   "卡": [
+    [
+     1,
+     "She needs 5 more candy bars to have 3 times as many as Kevin, and Kevin has 4 candy bars less than Nicole.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5802": {
+   "欄": "拒",
+   "答": null,
+   "標": "2089",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Hannah ran 9 kilometers on Monday.",
+     "動詞不認得",
+     "ran"
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1424": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Christian had $5.00 saved up and Sue had $7.00.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Christian then mowed 4 of his neighbors' yards, charging $5.00 each, while Sue walked 6 dogs for her neighbors, charging $2.00 per dog.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2972": {
+   "欄": "拒",
+   "答": null,
+   "標": "300",
+   "對": false,
+   "拒因": "問句的條件讀不出：If John paid $380 for all these items",
+   "卡": [
+    [
+     1,
+     "He then buys a table that is 3 times the price of the chair.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Then, he buys a couch that is 5 times the price of the table.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-580": {
+   "欄": "拒",
+   "答": null,
+   "標": "100",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She builds her igloo in rows, using a total of 10 rows of bricks of snow.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The bottom half of the igloo has 12 bricks of snow in each row while the top half of the igloo has 8 bricks of snow in each row.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4442": {
+   "欄": "拒",
+   "答": null,
+   "標": "72",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "The weights come in 2-pound steel ingots.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Each ingot cost $5 and if you buy more than 10 you get a 20% discount.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5801": {
+   "欄": "拒",
+   "答": null,
+   "標": "130",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Aubree saw 20 beavers and 40 chipmunks by a tree when going to school and scared them away when they saw her.",
+     "動詞不認得",
+     "saw"
+    ],
+    [
+     1,
+     "While coming back from school, she realized the number of beavers had doubled and the number of chipmunks had decreased by 10.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3230": {
+   "欄": "拒",
+   "答": null,
+   "標": "400",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "A giraffe statue takes 120 grams of jade and sells for $150.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "An elephant statue takes twice as much jade and sells for $350.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4771": {
+   "欄": "拒",
+   "答": null,
+   "標": "338",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "It cost $150 to rent the car.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He also had to buy 8 gallons of gas to fill it up and gas is $3.50 per gallon.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "The final expense is $.50 per mile.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5430": {
+   "欄": "拒",
+   "答": null,
+   "標": "25",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-7386": {
+   "欄": "通報",
+   "答": "80",
+   "標": "20",
+   "對": false,
+   "拒因": "數字出處：數 30 沒讀成任何角色（沒進帳、也沒標未用）"
+  },
+  "train-4805": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "A quarter of the island's chess players have never lost to an AI.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2496": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the total value of the swag bag is $20,000",
+   "卡": [
+    [
+     0,
+     "This year the Oscar swag bags include two diamond earrings that cost $6,000 each, a new iPhone that costs $2,000, and some designer scarves that each cost $1,500.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3998": {
+   "欄": "拒",
+   "答": null,
+   "標": "4800",
+   "對": false,
+   "拒因": "讀英文四八守門·倍數詞未用：題中「twice」，過程找不到用過 ×2 的算式",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6598": {
+   "欄": "主",
+   "答": "15",
+   "標": "15",
+   "對": true,
+   "拒因": ""
+  },
+  "train-7191": {
+   "欄": "拒",
+   "答": null,
+   "標": "54",
+   "對": false,
+   "拒因": "問句的條件讀不出：If she can sell each seashell for $1.20",
+   "卡": [
+    [
+     1,
+     "On Tuesday, she picks half as many seashells as she did on Monday.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5226": {
+   "欄": "拒",
+   "答": null,
+   "標": "168",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A party venue has 4 tables that seat 6 people each, 16 tables that seat 4 people each, and 8 round tables that seat 10 people each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4615": {
+   "欄": "主",
+   "答": "18",
+   "標": "18",
+   "對": true,
+   "拒因": ""
+  },
+  "train-731": {
+   "欄": "主",
+   "答": "400",
+   "標": "400",
+   "對": true,
+   "拒因": ""
+  },
+  "train-152": {
+   "欄": "主",
+   "答": "44",
+   "標": "44",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6911": {
+   "欄": "拒",
+   "答": null,
+   "標": "60",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "They already have 20 tubs left in storage but they need a total of 100 tubs for the week.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-151": {
+   "欄": "拒",
+   "答": null,
+   "標": "283",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "This week she sent 50 less than double what she sent last week.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5135": {
+   "欄": "拒",
+   "答": null,
+   "標": "8",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Candles come in boxes of 12 and cost $2.5 a box.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Candles come in boxes of 12 and cost $2.5 a box.",
+     "動詞不認得",
+     "cost"
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2053": {
+   "欄": "拒",
+   "答": null,
+   "標": "350",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Every day for 30 days he picks 4 apples from his orchard.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "After a month, Adam has collected all the remaining apples, which were 230.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2309": {
+   "欄": "拒",
+   "答": null,
+   "標": "9080",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A new factory opens up and hires 20 people to make t-shirts.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Each person makes on average 20 shirts per day during their 8-hour shift.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The employees each get paid $12 an hour plus $5 per shirt they make.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "The company sells shirts for $35 each.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "Nonemployee expenses come out to $1000 a day.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7180": {
+   "欄": "拒",
+   "答": null,
+   "標": "15",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He figured every guest would drink 2 sodas and he was inviting 15 people to the party.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Every 6 pack of canned sodas was on sale for $3.00.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3219": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "問句的條件讀不出：If each chair cost the same amount",
+   "卡": [
+    [
+     0,
+     "Cory bought a patio table and 4 chairs for $135.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The patio table cost $55.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2505": {
+   "欄": "拒",
+   "答": null,
+   "標": "3",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "One necklace is worth $34.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Bob decided to buy one for his wife.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "But, he also bought a book, which is $5 more expensive than the necklace.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Before he went shopping, Bob set a limit and decided not to spend more than $70.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3256": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "On the first day, he ate half of the sandwiches he made.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The next day he ate 2 sandwiches less.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4592": {
+   "欄": "拒",
+   "答": null,
+   "標": "126",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "On their first expedition, they stayed for three weeks on the island.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "They spent two weeks more on the second expedition than they spent on their first expedition.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "They spent twice as many weeks on their last expedition as they spent on their second expedition.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-203": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Benny bought  2 soft drinks for$ 4 each and 5 candy bars.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He spent a total of 28 dollars.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5501": {
+   "欄": "拒",
+   "答": null,
+   "標": "140",
+   "對": false,
+   "拒因": "問句的條件讀不出：If there were originally 32 green apples",
+   "卡": [
+    [
+     1,
+     "A truck arrives and delivers another 340 green apples.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4621": {
+   "欄": "拒",
+   "答": null,
+   "標": "72",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     0,
+     "John has to restring 3 basses with 4 strings each, twice as many guitars which have 6 strings each, and 3 fewer 8 string guitars than the normal guitars.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5201": {
+   "欄": "拒",
+   "答": null,
+   "標": "270",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Three train stations are 2 hours apart from one another.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Kira travels from the first station to the third, taking a 30 minutes break at the second station.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5077": {
+   "欄": "拒",
+   "答": null,
+   "標": "35",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Yesterday, he started to read 35 pages.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Today, he read 5 fewer pages than yesterday.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6864": {
+   "欄": "拒",
+   "答": null,
+   "標": "61",
+   "對": false,
+   "拒因": "問句的條件讀不出：If 5 cups were damaged and 30 were not used",
+   "卡": [
+    [
+     0,
+     "Liezl prepared four sets of 2-dozen paper cups for her daughter's birthday party.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4334": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Joan is answering English and Math exams with 30 and 15 questions, respectively.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6559": {
+   "欄": "拒",
+   "答": null,
+   "標": "7",
+   "對": false,
+   "拒因": "問句沒說場所，帳上有多個主人",
+   "卡": [
+    [
+     0,
+     "June made a design with 20 equal tiles.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Three tiles are yellow and the number of blue tiles is one more than the number of yellow tiles.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Six tiles are purple and the remaining tiles are white.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2760": {
+   "欄": "拒",
+   "答": null,
+   "標": "27",
+   "對": false,
+   "拒因": "讀英文四八守門·倍數詞未用：題中「twice」，過程找不到用過 ×2 的算式",
+   "卡": [],
+   "差一句": false
+  },
+  "train-5836": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "It takes 3 ounces of wax to detail Kellan’s car and 4 ounces to detail his SUV.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He bought an 11-ounce bottle of vehicle wax, but spilled 2 ounces before using it.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5204": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "John spent 3 years of his life exploring the jungle.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He then spent half as much time writing up notes about his travels.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "It took .5 years to write his book once he was done with the notes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3689": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Johnny is a guitar player and he has three colors of guitar picks: red, blue, and yellow.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Half of his picks are red, one-third of the picks are blue, and the rest are yellow.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6445": {
+   "欄": "主",
+   "答": "21",
+   "標": "21",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6142": {
+   "欄": "拒",
+   "答": null,
+   "標": "165",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "The rooms on the first floor cost $15 per month and the rooms on the 2nd floor cost $20 per month.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The rooms on the third floor cost twice as much as the rooms on the first floor, but only two rooms are occupied.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2535": {
+   "欄": "拒",
+   "答": null,
+   "標": "360",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Jamie earns $10 an hour by delivering flyers.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "It takes her 3 hours each time she delivers flyers.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2458": {
+   "欄": "拒",
+   "答": null,
+   "標": "2888",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Robert, a sales agent, earns a basic salary of $1250 per month and,  10% commission on his monthly sales.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Last month, his total sales were $23600.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He allocated 20% of his total earnings to savings and the rest of the money to his monthly expenses.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4322": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Melinda is taking a 1200-mile trip with her family to visit their cousins.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6128": {
+   "欄": "拒",
+   "答": null,
+   "標": "12000",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "An opera house has 150 rows; each row has ten seats.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2197": {
+   "欄": "拒",
+   "答": null,
+   "標": "60",
+   "對": false,
+   "拒因": "問句的條件讀不出：If she yells at the obedient dog 12 times",
+   "卡": [
+    [
+     1,
+     "She has to yell at the stubborn dog four times for every one time she yells at the obedient dog.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2621": {
+   "欄": "拒",
+   "答": null,
+   "標": "16",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "In Fifi's closet, she hangs all of her clothes on colored plastic hangers.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She has clothes hanging on 7 pink hangers, 4 green hangers, one less blue hanger than there are green hangers, and one less yellow hanger than there are blue hangers.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-403": {
+   "欄": "主",
+   "答": "35",
+   "標": "35",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6716": {
+   "欄": "拒",
+   "答": null,
+   "標": "50",
+   "對": false,
+   "拒因": "問句的條件讀不出：If he colors in 2 6 inch by 2 inch rectangles",
+   "卡": [
+    [
+     0,
+     "TreShaun's full marker has enough ink in it to paint three 4 inch by 4 inch squares.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4827": {
+   "欄": "拒",
+   "答": null,
+   "標": "216",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "If a quarter of the balls in the ball pit are red and a fifth of the remaining balls are blue.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4309": {
+   "欄": "拒",
+   "答": null,
+   "標": "4500",
+   "對": false,
+   "拒因": "問句的條件讀不出：If each truckload costs $75, and there's a 20% sales tax",
+   "卡": [
+    [
+     2,
+     "Each truckload of asphalt will cover 800 square feet of road.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3279": {
+   "欄": "拒",
+   "答": null,
+   "標": "160",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Four kids can wash three whiteboards in 20 minutes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6267": {
+   "欄": "拒",
+   "答": null,
+   "標": "288",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "In her final year, she spent 1/5 of her day watching TV and 1/4 of the time left on studying.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4151": {
+   "欄": "拒",
+   "答": null,
+   "標": "160",
+   "對": false,
+   "拒因": "問句的條件讀不出：If she gets paid 10 cents per bottle and 3 cents per can",
+   "卡": [
+    [
+     2,
+     "Jenny can carry a total of 100 ounces.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "She collects 20 cans and as many bottles as she can carry.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3429": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "On Saturday, she practices piano three times as much as on a weekday.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1142": {
+   "欄": "主",
+   "答": "7",
+   "標": "7",
+   "對": true,
+   "拒因": ""
+  },
+  "train-4187": {
+   "欄": "拒",
+   "答": null,
+   "標": "2700",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Jeremy bought a computer for $3000, and some accessories for 10% of the price of the computer.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-430": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "代名詞沒有前文主詞",
+   "卡": [
+    [
+     0,
+     "Tanya went to the grocery store to buy some fruit.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She bought 6 pears, 4 Granny Smith apples, 2 pineapples, and a small basket of plums, which were all placed in a single paper bag.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Therefore, as Tanya walked home, half of the fruit fell out of the bag.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "When she later counted the fruit left in the bag, there were only 9 pieces remaining.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3972": {
+   "欄": "拒",
+   "答": null,
+   "標": "150",
+   "對": false,
+   "拒因": "問句的條件讀不出：If strawberries have 4 calories each and yogurt has 17 calories per ounce",
+   "卡": [
+    [
+     0,
+     "Zoe ate a snack of 12 strawberries and 6 ounces of yogurt.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-862": {
+   "欄": "拒",
+   "答": null,
+   "標": "15",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "5 squirrels collected 575 acorns.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1019": {
+   "欄": "主",
+   "答": "29",
+   "標": "29",
+   "對": true,
+   "拒因": ""
+  },
+  "train-2357": {
+   "欄": "拒",
+   "答": null,
+   "標": "2000",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Tim had a birthday party with a clown that cost $100 an hour for 4 hours.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He also rented a bounce house for half the time that cost 3 times as much an hour.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Everything else for the party cost $1000.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-434": {
+   "欄": "拒",
+   "答": null,
+   "標": "80",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He has gotten 8 haircuts and knows that he needs 2 more to reach his goal.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-435": {
+   "欄": "拒",
+   "答": null,
+   "標": "230",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "The retail price at the bike shop stands at $600.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "She saved $120 toward the purchase.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1734": {
+   "欄": "拒",
+   "答": null,
+   "標": "300",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "His average points per game is 20, and his teammates' average points per game is 40.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5818": {
+   "欄": "主",
+   "答": "100",
+   "標": "100",
+   "對": true,
+   "拒因": ""
+  },
+  "train-5792": {
+   "欄": "主",
+   "答": "22",
+   "標": "22",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6676": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "沒有 @each artifact wing 的帳",
+   "卡": [
+    [
+     0,
+     "A museum has eight different wings displaying four times as many artifacts as paintings displayed.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Three of the wings are dedicated to paintings.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "One painting is so large it takes up an entire wing, and the other two wings house 12 smaller paintings each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7271": {
+   "欄": "拒",
+   "答": null,
+   "標": "14",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Cristina brings 7 photos, John brings 10 photos and Sarah brings 9 photos.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3134": {
+   "欄": "拒",
+   "答": null,
+   "標": "9050",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-5289": {
+   "欄": "拒",
+   "答": null,
+   "標": "100",
+   "對": false,
+   "拒因": "問句的條件讀不出：If one ton of paper recycles for $20",
+   "卡": [
+    [
+     1,
+     "The Monday-Saturday papers weigh 8 ounces each.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The Sunday paper weighs twice as much.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "He doesn't deliver them for 10 weeks.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7359": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the 2 pairs of jeans for James cost the same price",
+   "卡": [
+    [
+     0,
+     "To get ready for the new school year, Mary brought her two kids shopping.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She bought her son James, a coat for $40 and two pairs of jeans.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "She bought his sister Jamie, a pair of shoes for $30.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "The total cost of the items was $110.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7410": {
+   "欄": "拒",
+   "答": null,
+   "標": "38",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Boris has 24 books and he donates a fourth of his books to the library.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Cameron has 30 books and he donates a third of his books to the library.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-957": {
+   "欄": "拒",
+   "答": null,
+   "標": "240",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A charcoal grill burns fifteen coals to ash every twenty minutes of grilling.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The grill ran for long enough to burn three bags of coals.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1865": {
+   "欄": "拒",
+   "答": null,
+   "標": "35",
+   "對": false,
+   "拒因": "代名詞沒有前文主詞",
+   "卡": [
+    [
+     1,
+     "Her mother gives her 2 more dimes, 10 quarters, and twice as many nickels as she has.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-970": {
+   "欄": "拒",
+   "答": null,
+   "標": "98",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Johann and two friends are to deliver 180 pieces of certified mail.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "His friends each deliver 41 pieces of mail.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4333": {
+   "欄": "拒",
+   "答": null,
+   "標": "225",
+   "對": false,
+   "拒因": "問句沒說場所，帳上有多個主人",
+   "卡": [
+    [
+     0,
+     "The show Magic King was on the air for 10 seasons and 20 episodes per season for the first half of seasons and 25 for the second half of the show.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5555": {
+   "欄": "主",
+   "答": "840",
+   "標": "840",
+   "對": true,
+   "拒因": ""
+  },
+  "train-64": {
+   "欄": "拒",
+   "答": null,
+   "標": "840",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "James earns $20 an hour while working at his main job.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He earns 20% less while working his second job.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He works 30 hours at his main job and half that much at his second job.",
+     "動詞不認得",
+     "works"
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5353": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the stock is worth $100",
+   "卡": [
+    [
+     0,
+     "A pet shop has 2 puppies and some kittens.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "A puppy costs $20, and a kitten costs $15.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5232": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "問句的條件讀不出：If she had one and a half times as much coconut scent as almond scent and used all her coconut scent up too",
+   "卡": [
+    [
+     2,
+     "This time, she made twice as many lavender candles as coconut candles, along with a batch of almond candles.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "She ran out of almond scent after making ten candles.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6424": {
+   "欄": "拒",
+   "答": null,
+   "標": "18",
+   "對": false,
+   "拒因": "讀英文四九守門·所求是物：所求「of the students failed」是一段子句，不是物",
+   "卡": [],
+   "差一句": false
+  },
+  "train-2350": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Roger has twice the recommended number of apps",
+   "卡": [
+    [
+     0,
+     "For Roger's phone to function optimally, he can have a maximum of 50 apps on his phone.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "However, the recommended number of apps is 35.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1431": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句的條件讀不出：If he drives at the same speed",
+   "卡": [
+    [
+     2,
+     "The next day, he is driving to see another friend who lives 200 miles away from his friend.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6312": {
+   "欄": "拒",
+   "答": null,
+   "標": "18",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     1,
+     "Tom has three eighths as many apples at Ben has.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7086": {
+   "欄": "拒",
+   "答": null,
+   "標": "895",
+   "對": false,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：It made 3 times as much selling cotton candy",
+   "卡": [
+    [
+     1,
+     "It made three times as much selling cotton candy.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "For a 5-day activity, the booth has to pay $30 rent and $75 for the cost of the ingredients.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5546": {
+   "欄": "拒",
+   "答": null,
+   "標": "130",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     0,
+     "Shelly has ten $10 bills and four fewer $5 bills.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5412": {
+   "欄": "拒",
+   "答": null,
+   "標": "1750",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "She pours 200 milliliters of water for every player so they can get hydrated.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Unfortunately, there was a water spill and 250ml of water was spilled.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1173": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Audrey was asleep for 10 hours last night and dreamed for 2/5 of the time.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1289": {
+   "欄": "拒",
+   "答": null,
+   "標": "1450",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Gary has 30 grams of gold that cost $15 per gram.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Anna has 50 grams of gold for the cost of $20 per gram.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2375": {
+   "欄": "主",
+   "答": "16",
+   "標": "16",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6962": {
+   "欄": "主",
+   "答": "240",
+   "標": "240",
+   "對": true,
+   "拒因": ""
+  },
+  "train-236": {
+   "欄": "主",
+   "答": "825",
+   "標": "825",
+   "對": true,
+   "拒因": ""
+  },
+  "train-114": {
+   "欄": "拒",
+   "答": null,
+   "標": "15",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     0,
+     "Ed has 2 dogs, 3 cats and twice as many fish as cats and dogs combined.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4933": {
+   "欄": "拒",
+   "答": null,
+   "標": "392",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Gloria has five times as many dimes as quarters in her graduation money.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She decides to put 2/5 of the quarters aside for future use.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-508": {
+   "欄": "拒",
+   "答": null,
+   "標": "75",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "James drives 30 mph for half an hour and then twice as long for twice the speed.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7423": {
+   "欄": "拒",
+   "答": null,
+   "標": "10",
+   "對": false,
+   "拒因": "問句的條件讀不出：If David sells it for $1.20 per kilogram",
+   "卡": [
+    [
+     0,
+     "A sack of rice, which is 50 kilograms,  costs $50.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7158": {
+   "欄": "拒",
+   "答": null,
+   "標": "240",
+   "對": false,
+   "拒因": "問句的條件讀不出：If there are four quarters in a school year",
+   "卡": [
+    [
+     1,
+     "By the end of each quarter, each student makes two artworks.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2223": {
+   "欄": "拒",
+   "答": null,
+   "標": "14",
+   "對": false,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：She gave half to her brother Rick",
+   "卡": [
+    [
+     1,
+     "She gave half to her brother Rick.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He gave half of his to his friend Shane.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6319": {
+   "欄": "拒",
+   "答": null,
+   "標": "396",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "A store is running a sale for 20% off.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4803": {
+   "欄": "拒",
+   "答": null,
+   "標": "1",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She needed 2 pounds of apples that were on sale for $2.00 per pound.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The pre-made pie crust cost $2.00.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "The lemon cost $.50 and the butter cost $1.50.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-423": {
+   "欄": "拒",
+   "答": null,
+   "標": "28",
+   "對": false,
+   "拒因": "mom 沒有 dollar 的帳",
+   "卡": [
+    [
+     1,
+     "She left with €55.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "She bought 2 packs of bananas for €4 each, pears for €2, asparagus for €6 and finally a chicken for €11.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5393": {
+   "欄": "拒",
+   "答": null,
+   "標": "174000",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "A 400 square foot Kitchen module costs $20000 and a 150 square foot bathroom module costs $12,000.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "All other modules cost $100 per square foot.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2066": {
+   "欄": "拒",
+   "答": null,
+   "標": "24",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A restaurant is offering a fundraiser one day where they donate $2 for every $10  donated by customers.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The average customer donates 3 and there are 40 customers that day.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5958": {
+   "欄": "拒",
+   "答": null,
+   "標": "900",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He can lift 90 pounds with one arm in the exercise known as \"the curl.\"  In an exercise known as \"the military press,\" he can lift over his head twice the weight that he can curl.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "His favorite exercise is known as \"the squat\" and he can squat 5 times the weight that he can lift in the military press.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4015": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "While he deletes 50 emails he gets another 15 sent to him.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "While he deletes 20 more he receives 5 more emails.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "After he is done deleting all his old emails he has just the new emails left, including 10 more that were sent to him.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5719": {
+   "欄": "主",
+   "答": "10",
+   "標": "10",
+   "對": true,
+   "拒因": ""
+  },
+  "train-433": {
+   "欄": "主",
+   "答": "1140",
+   "標": "1140",
+   "對": true,
+   "拒因": ""
+  },
+  "train-5746": {
+   "欄": "拒",
+   "答": null,
+   "標": "24",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "12 archeology students and 4 teachers went on a field trip to a dinosaur museum.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Student tickets cost $1 each, and adult tickets cost $3 each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3714": {
+   "欄": "拒",
+   "答": null,
+   "標": "3214",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "He works a job earning $20 per hour and works 10 hours.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "He then finds he can sell cookies for $4 each, and he sells 24 pieces of cookies.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "With the money he has so far, he buys a lottery ticket for $10 and wins $500.",
+     "句讀不出",
+     null
+    ],
+    [
+     5,
+     "Finally, he gets $500 from both of his sisters as a gift.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6101": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Cary is saving money to buy a new pair of shoes that cost $120.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He has already saved $30.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He earns $5 for every lawn he mows.",
+     "動詞不認得",
+     "mows"
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4619": {
+   "欄": "拒",
+   "答": null,
+   "標": "22",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Bill earned $9 for every ounce of fool's gold he sold",
+   "卡": [
+    [
+     1,
+     "He successfully sells 8 ounces to a merchant, but when he tries to sell to the sheriff he's arrested, fined $50 and run out of town on a rail.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6263": {
+   "欄": "拒",
+   "答": null,
+   "標": "142",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Freddie and his team are collecting blankets for three days to be donated to the Children Shelter Organization.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "On the first day, each of them gave 2 blankets.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "On the last day, they set up boxes at schools and got a total of 22 blankets.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1886": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "讀英文四九守門·干擾須無關：10 標干擾，但它寫在問句裡（問句的條件）",
+   "卡": [],
+   "差一句": false
+  },
+  "train-5856": {
+   "欄": "拒",
+   "答": null,
+   "標": "135",
+   "對": false,
+   "拒因": "讀英文四九守門·所求是物：所求「as long as her math homework, and her sc」是一段子句，不是物",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6789": {
+   "欄": "拒",
+   "答": null,
+   "標": "585",
+   "對": false,
+   "拒因": "問句的條件讀不出：If his pay is $650",
+   "卡": [
+    [
+     0,
+     "It's payday but Jebb has to pay 10% for the tax.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6382": {
+   "欄": "拒",
+   "答": null,
+   "標": "255",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "A children's camp comprising of 4 groups purchased 13 cases for a 3-day camp.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The first group has 14 children, the second group has 16 children, the third group has 12 children, and the fourth group has half of the number of the first three groups combined.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5510": {
+   "欄": "主",
+   "答": "105",
+   "標": "105",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6763": {
+   "欄": "主",
+   "答": "30",
+   "標": "30",
+   "對": true,
+   "拒因": ""
+  },
+  "train-5049": {
+   "欄": "拒",
+   "答": null,
+   "標": "33",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "His dad tells him that the number, when multiplied by 3, is three less than twice 51.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-411": {
+   "欄": "拒",
+   "答": null,
+   "標": "58",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     0,
+     "Max has 8 children and each of his children has the same number of children as he does except for 2 who have 5 children each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5071": {
+   "欄": "拒",
+   "答": null,
+   "標": "60",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A football club has a balance of $100 million.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The club then sells 2 of its players at $10 million each, and buys 4 more at $15 million each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5655": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Lolita can drink 3 boxes of milk during weekdays.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "During Saturdays, she can drink twice the number of boxes of milk than on the weekdays, and during Sundays, she can drink thrice the number of boxes of milk than on the weekdays.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4439": {
+   "欄": "拒",
+   "答": null,
+   "標": "13",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "The store buys the shirt for $20, but charges 30% for profit.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "However, the shirt is on sale for 50% off the selling price.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6723": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "The last time Bob cut his hair he cut it to 6 inches.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "His hair is now 36 inches long.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3091": {
+   "欄": "主",
+   "答": "78",
+   "標": "78",
+   "對": true,
+   "拒因": ""
+  },
+  "train-837": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "While walking her pack of dogs, she gets tangled up in the leashes of another dog walker and their 3 dogs.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "There are 36 legs tangled up in leashes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7111": {
+   "欄": "拒",
+   "答": null,
+   "標": "49",
+   "對": false,
+   "拒因": "問句的條件讀不出：If he gives 10 feathers to his sister and sells half the remaining feathers",
+   "卡": [
+    [
+     0,
+     "Jerry finds six hawk feathers and 17 times as many eagle feathers as hawk feathers.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6003": {
+   "欄": "拒",
+   "答": null,
+   "標": "270",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Mr.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5574": {
+   "欄": "拒",
+   "答": null,
+   "標": "60",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He practices for 3 hours every weekday, on Saturdays he practices for 5 hours, and he takes Sundays off.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6060": {
+   "欄": "拒",
+   "答": null,
+   "標": "80",
+   "對": false,
+   "拒因": "問句的條件讀不出：If they bought the pencils at $4 each at the store",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6725": {
+   "欄": "拒",
+   "答": null,
+   "標": "195",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She can earn $30 per day and can earn $15 more when she works a 2 hour overtime shift.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She can earn $30 per day and can earn $15 more when she works a 2 hour overtime shift.",
+     "動詞不認得",
+     "works"
+    ]
+   ],
+   "差一句": true
+  },
+  "train-813": {
+   "欄": "拒",
+   "答": null,
+   "標": "80",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     0,
+     "Tom cannot afford a normal doctor, so he goes to a discount clinic that is 70% cheaper.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "It takes two visits, though, instead of 1.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "A normal doctor charges $200 for a visit.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1928": {
+   "欄": "拒",
+   "答": null,
+   "標": "640",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the train made 3 more round trips that day, taking the same number of people as the first trip in each trip",
+   "卡": [
+    [
+     0,
+     "A passenger train transports passengers between two stations located in two separate cities.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "On a particular day, the train carried 100 passengers from one station to the other one way, and on the return trip carried 60 passengers.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5835": {
+   "欄": "拒",
+   "答": null,
+   "標": "40000",
+   "對": false,
+   "拒因": "問句的條件讀不出：If all 3 necklaces were equal in price, and the earrings were 3 times as expensive as any one necklace",
+   "卡": [
+    [
+     0,
+     "Princess Daphne bought three necklaces and a set of earrings for a total of $240,000.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6236": {
+   "欄": "拒",
+   "答": null,
+   "標": "80",
+   "對": false,
+   "拒因": "問句的條件讀不出：If she has already written 200 words",
+   "卡": [
+    [
+     1,
+     "Abigail can type 300 words in half an hour.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3724": {
+   "欄": "拒",
+   "答": null,
+   "標": "45",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "His aunt sent him a card with $75 and his grandfather sent him a card that had $150 in it.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5627": {
+   "欄": "拒",
+   "答": null,
+   "標": "129",
+   "對": false,
+   "拒因": "問句的條件讀不出：If each debugging only finds 3 errors, and Genevieve fixes the errors each time before proceeding",
+   "卡": [
+    [
+     1,
+     "She has written 4300 lines of code so far.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Every 100 lines of code, she debugs the program.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7426": {
+   "欄": "拒",
+   "答": null,
+   "標": "8",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "90 kg were used to make fruit juice and 60 kg were given to a restaurant.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The rest was sold in 5 kg bags and their sale brought in $408.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2176": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "綁定：物沒綁：陳述的物 sister、year 不一致",
+   "卡": [],
+   "差一句": false
+  },
+  "train-1583": {
+   "欄": "拒",
+   "答": null,
+   "標": "200",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "James can buy a new computer for $600 and have it last 6 years, or buy 2 used computers for $200 each that each last 3 years.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7065": {
+   "欄": "拒",
+   "答": null,
+   "標": "101",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "After school, Juan walked home and saw the following: 15 cars, 3 bicycles, 8 pickup trucks and 1 tricycle.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6878": {
+   "欄": "拒",
+   "答": null,
+   "標": "32139",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-7320": {
+   "欄": "拒",
+   "答": null,
+   "標": "60",
+   "對": false,
+   "拒因": "@bowl 是放入的目的地，不是 alicia 的全部帳",
+   "卡": [
+    [
+     1,
+     "Pedro has that many gumballs plus an additional number of gumballs equal to three times the number Alicia has.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "They put their gumballs in a bowl, and later Pedro takes out 40% of the gumballs to eat.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1460": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-3976": {
+   "欄": "拒",
+   "答": null,
+   "標": "28",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Jess and her family play Jenga, a game made up of 54 stacked blocks in which each player removes one block in turns until the stack falls.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The 5 players, including Jess, play 5 rounds in which each player removes one block.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1442": {
+   "欄": "拒",
+   "答": null,
+   "標": "11",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He can tear 30 cards at a time.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "A new deck of cards has 55 cards if you include the jokers and blank cards.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3991": {
+   "欄": "拒",
+   "答": null,
+   "標": "90",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-1171": {
+   "欄": "拒",
+   "答": null,
+   "標": "430",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-5390": {
+   "欄": "拒",
+   "答": null,
+   "標": "15",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A milk teas shop was able to sell a total of 50 cups of milk tea yesterday.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Two-fifths of their sales are winter melon flavor, three-tenths are Okinawa flavor, and the rest are chocolate flavor.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5536": {
+   "欄": "拒",
+   "答": null,
+   "標": "136",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "After adding together all of their earnings, Maya found out that they had made $380.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "The organization made $57 from broccoli and the sales of the carrots are twice as much as the sales of broccoli.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "Then, their sales for the spinach is $16 more than half of the sales of carrots.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3398": {
+   "欄": "主",
+   "答": "45",
+   "標": "45",
+   "對": true,
+   "拒因": ""
+  },
+  "train-4105": {
+   "欄": "拒",
+   "答": null,
+   "標": "49",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Andrew eats 14 donuts on Monday, and half as many on Tuesday.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "On Wednesday Andrew eats 4 times as many as he did on Monday.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-517": {
+   "欄": "拒",
+   "答": null,
+   "標": "12",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Roger rode his bike for 2 miles this morning, and then 5 times that amount in the evening.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5096": {
+   "欄": "拒",
+   "答": null,
+   "標": "180",
+   "對": false,
+   "拒因": "問句的條件讀不出：If it takes 2 weeks for Sally to finish her book",
+   "卡": [
+    [
+     0,
+     "Sally reads 10 pages of a book on weekdays and 20 pages on weekends.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6430": {
+   "欄": "拒",
+   "答": null,
+   "標": "56",
+   "對": false,
+   "拒因": "問句的條件讀不出：If he goes on Sunday, Tuesday, and Thursday",
+   "卡": [
+    [
+     2,
+     "When he walks, he goes 2 MPH.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "When he runs he goes 10 MPH.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5637": {
+   "欄": "拒",
+   "答": null,
+   "標": "50",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     1,
+     "Petersons bought 10 tumblers for $45 each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6094": {
+   "欄": "拒",
+   "答": null,
+   "標": "13",
+   "對": false,
+   "拒因": "資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Walter goes to the zoo, where he spends a certain",
+   "卡": [
+    [
+     0,
+     "Walter goes to the zoo, where he spends a certain amount of time looking at the seals, eight times as long looking at the penguins, and 13 minutes looking at the elephants.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-127": {
+   "欄": "拒",
+   "答": null,
+   "標": "55",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Three cats sat on a fence, meowing at the moon.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The second cat meowed twice as frequently as the first cat.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "And the third cat meowed at one-third the frequency of the second cat.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6346": {
+   "欄": "拒",
+   "答": null,
+   "標": "144",
+   "對": false,
+   "拒因": "book 沒有 page 的帳",
+   "卡": [
+    [
+     1,
+     "He read 8 pages every day and by the 12th of April, he had covered two-thirds of the book.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3825": {
+   "欄": "拒",
+   "答": null,
+   "標": "23",
+   "對": false,
+   "拒因": "資訊丟失（交付檢查）：第 3 句讀不出（沒有句型對上），裡面的數量沒進等式：Pat then added 5 of the removed jellybeans back i",
+   "卡": [
+    [
+     2,
+     "Pat then added 5 of the removed jellybeans back in, and then removed 4 more.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6240": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the sum of their ages is 36",
+   "卡": [
+    [
+     0,
+     "Leonard is 4 years younger than Nina who is half as old as Jerome.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4721": {
+   "欄": "拒",
+   "答": null,
+   "標": "31",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "In 6 years, Carla will be 30 years old.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The sum of the current ages of Carla and Louis is 55.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7087": {
+   "欄": "拒",
+   "答": null,
+   "標": "220",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "To earn an airplane pilot certificate, Sangita is required to fly 1,500 hours.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She has already completed 50 hours of day flying, 9 hours of night flying, and 121 hours flying cross-country.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5062": {
+   "欄": "拒",
+   "答": null,
+   "標": "39",
+   "對": false,
+   "拒因": "問句的條件讀不出：If 5 rooms have 4 windows and 8 rooms have 3 windows",
+   "卡": [
+    [
+     0,
+     "Every room in a building has at least two windows and a maximum of 4 windows.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "There are 122 windows total.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5711": {
+   "欄": "拒",
+   "答": null,
+   "標": "3",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Biff makes $12/hour working online and has to pay $2/hour to access the bus's WiFi",
+   "卡": [
+    [
+     1,
+     "He spends $11 on the ticket, $3 on drinks and snacks, and $16 on a new pair of headphones to listen to music.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5687": {
+   "欄": "拒",
+   "答": null,
+   "標": "66",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Maddie bought 2 packs of white T-shirts and 4 packs of blue T-shirts for her basketball team.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The white T-shirts come in packs of 5, and the blue T-shirts come in packs of 3.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Each T-shirt cost $3.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7397": {
+   "欄": "拒",
+   "答": null,
+   "標": "80",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the average person funds $10 to a project they're interested in",
+   "卡": [],
+   "差一句": false
+  },
+  "train-2970": {
+   "欄": "拒",
+   "答": null,
+   "標": "54",
+   "對": false,
+   "拒因": "問句的條件讀不出：If after another 3 months the bunnies conceived and gave birth to 2 kittens each",
+   "卡": [
+    [
+     1,
+     "They matured after four months, and he gave 2/5 of them to his friend Rodney.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3577": {
+   "欄": "拒",
+   "答": null,
+   "標": "1",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "The town is having a race to see who can run around the town square 7 times the fastest.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The town square is 3/4 of a mile long.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The winner finishes the race in 42 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "Last year's winner finished in 47.25 minutes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4636": {
+   "欄": "主",
+   "答": "40",
+   "標": "40",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6969": {
+   "欄": "拒",
+   "答": null,
+   "標": "21",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     1,
+     "It costs 4 tickets to ride the rollercoaster, 4 tickets to ride the Catapult and 1 ticket to ride the Ferris wheel.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5222": {
+   "欄": "拒",
+   "答": null,
+   "標": "16",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He can buy 1 gallon of mayo at Costco for 8 dollars.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "At the normal store, a 16-ounce bottle costs $3.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5330": {
+   "欄": "拒",
+   "答": null,
+   "標": "27200",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Steve makes 40000$ a year as a teacher.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He loses 20 percent to taxes, 10 percent to healthcare, and 800$ to local union dues.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3382": {
+   "欄": "拒",
+   "答": null,
+   "標": "15",
+   "對": false,
+   "拒因": "問句的條件讀不出：If last year Andrew worked 300 days and took 5 days off in March and twice as many in September",
+   "卡": [
+    [
+     0,
+     "Andrew works in a company that provides a generous vacation allotment: for every 10 days worked, you get 1 vacation day.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6914": {
+   "欄": "拒",
+   "答": null,
+   "標": "65",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He has the website generate 15 suggestions but, after watching each in one, he doesn't like any of them.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Billy's very picky so he does this a total of 5 times before he finally finds a video he thinks is worth watching.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "He then picks the 5th show suggested on the final suggestion list.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5550": {
+   "欄": "拒",
+   "答": null,
+   "標": "400",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "While driving up a road, Philip passed through 5 intersections.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "4 crosswalks marked each intersection with a total of 20 lines per crosswalk.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3423": {
+   "欄": "拒",
+   "答": null,
+   "標": "52",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "There is 4 less than double the number of chickens free ranging as in the run.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4812": {
+   "欄": "拒",
+   "答": null,
+   "標": "203",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "On Tuesday, it sells 40 more dinners than it did Monday.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "On Wednesday, it sells half the amount of dinners it sold on Tuesday.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "On Thursday they changed their recipe, and then sold 3 more dinners than they did on Wednesday.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4107": {
+   "欄": "拒",
+   "答": null,
+   "標": "60",
+   "對": false,
+   "拒因": "問句的條件讀不出：If she spends a total of 510 seconds watching YouTube",
+   "卡": [
+    [
+     0,
+     "Kimiko watches four YouTube videos.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The first video is 2 minutes long, the second video is 4 minutes and 30 seconds, and the last two videos are equal in length.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5125": {
+   "欄": "拒",
+   "答": null,
+   "標": "32",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Jonathan ran 7.5 kilometers.",
+     "動詞不認得",
+     "ran"
+    ],
+    [
+     1,
+     "Mercedes ran twice that distance and Davonte ran 2 kilometers farther than Mercedes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1932": {
+   "欄": "拒",
+   "答": null,
+   "標": "19200",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6490": {
+   "欄": "拒",
+   "答": null,
+   "標": "76",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She made a $15 deposit and then followed by a $4 withdrawal.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5881": {
+   "欄": "拒",
+   "答": null,
+   "標": "8",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He drives 20 miles to work each way 5 days a week.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1901": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "The total distance between 2 towns is 200 miles.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Roger and his friend drove 1/4 of the total distance, taking 1 hour to do so.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "They take lunch for another 1 hour and then drove the remaining distance going at the same speed as before.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2945": {
+   "欄": "拒",
+   "答": null,
+   "標": "17",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Polly takes an average of 28 seconds per move, while Peter takes an average of 40 seconds per move.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The match ends after 30 moves.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2344": {
+   "欄": "拒",
+   "答": null,
+   "標": "70",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Olivia's insurance premium starts out at $50/month.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "It goes up 10% for every accident and $5/month for every ticket.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6751": {
+   "欄": "拒",
+   "答": null,
+   "標": "50",
+   "對": false,
+   "拒因": "dennis 沒有 dollar 的帳",
+   "卡": [
+    [
+     0,
+     "After buying shirts worth $27 from a store, Dennis received 2 $10 bills and $3 in loose coins for his change.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7113": {
+   "欄": "拒",
+   "答": null,
+   "標": "39",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "One contains 11 ounces, one contains 13 ounces, one contains 12 ounces, one contains 16 ounces, and one contains 10 ounces.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He pours the ten-ounce bucket into a bigger bucket, along with one of the other four.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "The total in the bigger bucket is now 23 ounces.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6012": {
+   "欄": "拒",
+   "答": null,
+   "標": "40",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the tree grows twice as fast as the boy does",
+   "卡": [
+    [
+     0,
+     "A mother planted a 16-inch tree on her son's first birthday.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2016": {
+   "欄": "拒",
+   "答": null,
+   "標": "310",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Vikki worked 42 hours in one week.",
+     "動詞不認得",
+     "worked"
+    ],
+    [
+     1,
+     "Her hourly pay rate is $10.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "From her weekly earnings, 20% is deducted as tax, 5% is deducted as insurance cover, and $5 is deducted for union dues.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-991": {
+   "欄": "拒",
+   "答": null,
+   "標": "72000",
+   "對": false,
+   "拒因": "問句的條件讀不出：If each unicorn moves 3 meters forward with each step",
+   "卡": [
+    [
+     0,
+     "There are six unicorns in the Enchanted Forest.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Everywhere a unicorn steps, four flowers spring into bloom.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The six unicorns are going to walk all the way across the forest side-by-side, a journey of 9 kilometers.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-880": {
+   "欄": "拒",
+   "答": null,
+   "標": "21",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Mr.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2480": {
+   "欄": "拒",
+   "答": null,
+   "標": "36",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A school choir needs robes for each of its 30 singers.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Currently, the school has only 12 robes so they decided to buy the rest.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3272": {
+   "欄": "拒",
+   "答": null,
+   "標": "1800",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "John has a very inefficient toilet that uses 5 gallons of water per flush and his household flushed 15 times per day.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He replaced it with a toilet that uses 80% less water per flush.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2952": {
+   "欄": "拒",
+   "答": null,
+   "標": "12",
+   "對": false,
+   "拒因": "問句的條件讀不出：If 45 people show up for class, then another 15 come in a while later",
+   "卡": [
+    [
+     0,
+     "For every 5 people that attend a poetry class, the teacher gives one of the students a lollipop.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2236": {
+   "欄": "拒",
+   "答": null,
+   "標": "58",
+   "對": false,
+   "拒因": "evie 沒有 shell 的帳",
+   "卡": [
+    [
+     2,
+     "At the end of 6 days, she gives 2 shells to her brother.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7458": {
+   "欄": "拒",
+   "答": null,
+   "標": "3",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Polly and Gerald went for a fun afternoon riding mini race cars at the munchkin track, which is a one-quarter mile circular track.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Polly managed to circle the track 12 times in one half hour, but Gerald's car was malfunctioning, and he only moved at an average speed half of what Polly did.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1782": {
+   "欄": "主",
+   "答": "45",
+   "標": "45",
+   "對": true,
+   "拒因": ""
+  },
+  "train-1758": {
+   "欄": "拒",
+   "答": null,
+   "標": "17",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the whole team score 50 points",
+   "卡": [
+    [
+     0,
+     "In a Volleyball competition, Lizzie was able to score 4 points.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Nathalie's score is 3 more than Lizzie's score and Aimee's score is twice the score of Lizzie and Nathalie combined.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The rest of the points were made by their teammates.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3843": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句沒說場所，帳上有多個主人",
+   "卡": [
+    [
+     0,
+     "Nancy bought a pie sliced it into 8 pieces.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She gave 1/2 to Joe and Darcy, and she gave 1/4 to Carl.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-804": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句的條件讀不出：If they each have one baby",
+   "卡": [
+    [
+     0,
+     "A zoo has 16 pandas, paired into mates (in the same zoo).",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Only 25% of the panda couples get pregnant after mating.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6702": {
+   "欄": "拒",
+   "答": null,
+   "標": "30",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Ten percent of the attendees were school faculty and staff.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Of the remaining attendees, two-thirds were girls.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6185": {
+   "欄": "拒",
+   "答": null,
+   "標": "11250",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-5524": {
+   "欄": "拒",
+   "答": null,
+   "標": "200",
+   "對": false,
+   "拒因": "問句的條件讀不出：If he repair 3 phones last Monday, 5 phones last Tuesday, 2 laptops on Wednesday, and 4 laptops last Thursday",
+   "卡": [
+    [
+     0,
+     "Gondor is a technician, he earns $10 from repairing a phone and $20 from repairing a laptop.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2947": {
+   "欄": "拒",
+   "答": null,
+   "標": "135",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-5001": {
+   "欄": "拒",
+   "答": null,
+   "標": "800",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     1,
+     "She charges $20.00 per drawing.",
+     "動詞不認得",
+     "charges"
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2367": {
+   "欄": "拒",
+   "答": null,
+   "標": "10",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "In a restaurant, the chef prepared 17 meals to sell for lunch.",
+     "動詞不認得",
+     "prepared"
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6011": {
+   "欄": "拒",
+   "答": null,
+   "標": "4",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-4885": {
+   "欄": "拒",
+   "答": null,
+   "標": "80",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "If Jade earns $1600 per month and spent 75% of it on living expenses, one-fifth on insurance, and saves the rest, how much does she save per month?",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5319": {
+   "欄": "拒",
+   "答": null,
+   "標": "32",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "400 adults and 200 children go to a Broadway show.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The price of an adult ticket is twice that of a child's ticket.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2515": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "They get 5 points for interrupting, 10 points for insulting their classmates, and 25 points for throwing things.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "If they get 100 points, they have to go to the office.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3968": {
+   "欄": "主",
+   "答": "8",
+   "標": "8",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6668": {
+   "欄": "拒",
+   "答": null,
+   "標": "10",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the tank can hold up to 12 gallons of gas",
+   "卡": [
+    [
+     0,
+     "Winston had 10 gallons of gas in his car’s gas tank.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He drives to the store and uses 6 gallons of gas.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Then he drives to the doctor’s office and uses 2 gallons of gas.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6073": {
+   "欄": "拒",
+   "答": null,
+   "標": "34",
+   "對": false,
+   "拒因": "問句的條件讀不出：If 10 light bulbs in the foyer are broken and there are 35 light bulbs in the kitchen",
+   "卡": [
+    [
+     0,
+     "Three fifths of the light bulbs in the kitchen are broken.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "A third of the light bulbs in the foyer are also broken.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6672": {
+   "欄": "拒",
+   "答": null,
+   "標": "10",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     3,
+     "Patty has $15 to buy cookies.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "Each pack of cookies contains 24 cookies and costs $3.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4423": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句的條件讀不出：If there are 8 total guests",
+   "卡": [
+    [
+     3,
+     "The cake costs 15 dollars, and soda is $3 a bottle.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "Each bottle of soda has 12 servings and they buy as many bottles of soda as they can afford.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5323": {
+   "欄": "拒",
+   "答": null,
+   "標": "2",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "Tom takes four times as long as Elizabeth does to climb the hill.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1729": {
+   "欄": "拒",
+   "答": null,
+   "標": "27",
+   "對": false,
+   "拒因": "問句尾巴看不懂：in his collection",
+   "卡": [
+    [
+     1,
+     "In his collection, he has 12 giant roaches, 3 scorpions, half as many crickets as roaches, and twice as many caterpillars as scorpions.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-722": {
+   "欄": "拒",
+   "答": null,
+   "標": "210",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Coral is reading a book that is 600 pages long.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She reads half of it in the first week, and 30 percent of the remaining pages the second week.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5971": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Matt can buy key chains in packs of 10 for $20 or in packs of 4 for $12.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1855": {
+   "欄": "拒",
+   "答": null,
+   "標": "100",
+   "對": false,
+   "拒因": "沒有 @town 的帳",
+   "卡": [
+    [
+     0,
+     "In a town where 60% of the citizens own a pet, half own a dog and 30 own a cat.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6092": {
+   "欄": "拒",
+   "答": null,
+   "標": "14",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Part of Stella's job is to restock the toilet paper in each of the 6 bathrooms at the bed and breakfast.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "She buys the toilet paper in bulk, and each pack contains 1 dozen rolls.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3839": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Quentavious leaves with 2 nickels",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6326": {
+   "欄": "主",
+   "答": "160",
+   "標": "160",
+   "對": true,
+   "拒因": ""
+  },
+  "train-2821": {
+   "欄": "拒",
+   "答": null,
+   "標": "20",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [
+    [
+     1,
+     "He cuts that into 12-ounce steaks.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1338": {
+   "欄": "拒",
+   "答": null,
+   "標": "118",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "My new house has 12 medium ceiling lights but I have seen small and large ceiling lights in other rooms.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "The small ones require 1 bulb, the medium ones require 2, and the large ones need 3 bulbs.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3079": {
+   "欄": "拒",
+   "答": null,
+   "標": "49",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "For the summer, the clothing store has a 50% discount for all items.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "On Wednesdays, there is an additional $10.00 off on all jeans after the summer discount is applied.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Before the sales tax applies, the cost of a pair of jeans is $14.50.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3660": {
+   "欄": "拒",
+   "答": null,
+   "標": "200",
+   "對": false,
+   "拒因": "問句的條件讀不出：If his expenses are 80% of total sales for the day",
+   "卡": [
+    [
+     1,
+     "His ice cream cones are $5 each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1490": {
+   "欄": "拒",
+   "答": null,
+   "標": "3",
+   "對": false,
+   "拒因": "資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Tommy ordered a total weight of 10 kilograms of a",
+   "卡": [
+    [
+     0,
+     "Tommy ordered a total weight of 10 kilograms of apple, orange, grape, and strawberry fruits.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5202": {
+   "欄": "拒",
+   "答": null,
+   "標": "15",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "The snack machine at Richmond High School sells candy bars for $2 each and chips for $.50 each.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4017": {
+   "欄": "拒",
+   "答": null,
+   "標": "200",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "The visit cost $300 and the cast cost $200.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6961": {
+   "欄": "主",
+   "答": "110",
+   "標": "110",
+   "對": true,
+   "拒因": ""
+  },
+  "train-4892": {
+   "欄": "拒",
+   "答": null,
+   "標": "8500",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "His trip costs $7,000, and his bills cost $3,500.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5423": {
+   "欄": "主",
+   "答": "14",
+   "標": "24",
+   "對": false,
+   "拒因": ""
+  },
+  "train-6882": {
+   "欄": "拒",
+   "答": null,
+   "標": "1000",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Once he gets the money, he recharges his debit card with half of his pay.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "In June, he earned $5000 and bought himself a used car worth $1500.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6699": {
+   "欄": "拒",
+   "答": null,
+   "標": "4100",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "A storm destroyed all 20 of his rose bushes.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "He decides to replant all the rose bushes.",
+     "句讀不出",
+     null
+    ],
+    [
+     5,
+     "The final expense is 100 cubic feet of soil sold for $5 per cubic foot.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6566": {
+   "欄": "拒",
+   "答": null,
+   "標": "55",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "First he orders 3 dozen chairs for 3 dozen guests he invites.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "Eventually, Thomas finds out that 5 of the guests he originally invited can't make it.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5129": {
+   "欄": "拒",
+   "答": null,
+   "標": "96",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Karlee has 100 grapes and 3/5 as many strawberries as grapes.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Giana and Ansley, two of her friends, come visiting, and she gives each of them 1/5 of each fruit.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5723": {
+   "欄": "主",
+   "答": "270",
+   "標": "270",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6995": {
+   "欄": "拒",
+   "答": null,
+   "標": "60",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the number of rats was 6 times the number of chihuahuas",
+   "卡": [
+    [
+     0,
+     "Bill thought he bought 70 chihuahuas, but some of them turned out to be rats.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2613": {
+   "欄": "拒",
+   "答": null,
+   "標": "3",
+   "對": false,
+   "拒因": "所求動詞沒有同單位的量",
+   "卡": [],
+   "差一句": false
+  },
+  "train-965": {
+   "欄": "拒",
+   "答": null,
+   "標": "21",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the total price of the meal comes to $67 and they have a coupon for $4",
+   "卡": [],
+   "差一句": false
+  },
+  "train-5156": {
+   "欄": "拒",
+   "答": null,
+   "標": "83",
+   "對": false,
+   "拒因": "man 沒有 cow 的帳",
+   "卡": [
+    [
+     0,
+     "A man used to have 39 cows but last year 25 of them died and he sold 6 of them.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "This year the number of the cows increased by 24 and the man bought 43 more.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "His friend gave him 8 cows as a gift.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6818": {
+   "欄": "拒",
+   "答": null,
+   "標": "15",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "1 chocolate bar costs $1.50 and can be broken into 3 sections to make 3 s'mores.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Ron is hosting a boy scout camp out in his backyard for 15 scouts.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7387": {
+   "欄": "拒",
+   "答": null,
+   "標": "400",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Amanda makes $50.00 an hour and works for 10 hours a day",
+   "卡": [
+    [
+     0,
+     "Jose threatened to withhold 20% of Amanda's pay if she does not finish her sales report by midnight.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2765": {
+   "欄": "拒",
+   "答": null,
+   "標": "22",
+   "對": false,
+   "拒因": "問句的條件讀不出：If 220 people ordered ice cream on Saturday, and 20% of those ordered vanilla ice cream",
+   "卡": [
+    [
+     0,
+     "Saturday at the ice cream shop, there were twice as many people who ordered vanilla ice cream as ordered chocolate ice cream.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7079": {
+   "欄": "拒",
+   "答": null,
+   "標": "36",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Before class, another teacher brought him 30 more pencils.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6082": {
+   "欄": "拒",
+   "答": null,
+   "標": "33",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-972": {
+   "欄": "拒",
+   "答": null,
+   "標": "13",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the elevator is on the top floor",
+   "卡": [
+    [
+     0,
+     "An elevator is on the 9th floor.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "It goes down 7 floors, then up 3  floors, then up 8 floors.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-3729": {
+   "欄": "拒",
+   "答": null,
+   "標": "40",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Stan wants a playlist to cover his entire run",
+   "卡": [
+    [
+     1,
+     "He has 10 3-minute songs and 15 2-minute songs on his playlist.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "His entire run takes 100 minutes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6620": {
+   "欄": "拒",
+   "答": null,
+   "標": "3000",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Robby, Jaylen and Miranda are employed at a Cheesecake factory, earning $10 per hour.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "They work 10 hours a day, five days a week.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Robby saves 2/5 of his salary, Jaylene saves 3/5 of his salary, while Miranda saves half of her salary.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7021": {
+   "欄": "拒",
+   "答": null,
+   "標": "10",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "There is a road stretching 3 miles from the base camp to the chain challenge.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Every 20 minutes, a car comes down the road from the base camp towards the chain challenge.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4142": {
+   "欄": "拒",
+   "答": null,
+   "標": "340",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Quinten sees three buildings downtown and decides to estimate their heights.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He knows from a book on local buildings that the one in the middle is 100 feet tall.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The one on the left looks like it is 80% of the height of the middle one.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "The one on the right looks 20 feet shorter than if the building on the left and middle were stacked on top of each other.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-2057": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Jack, who weighs 60 pounds, wants to play on the see-saw with his cousin Anna, who weighs 40 pounds.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4604": {
+   "欄": "拒",
+   "答": null,
+   "標": "123",
+   "對": false,
+   "拒因": "問句的條件讀不出：If their bus has a driver and an assistant, and the total number of boys on the trip is 50",
+   "卡": [
+    [
+     0,
+     "On a trip to visit the local museum, Mr.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-192": {
+   "欄": "拒",
+   "答": null,
+   "標": "670",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Apple sold 100 iPhones at their New York store today for an average cost of $1000.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "They also sold 20 iPads for an average cost of $900 and 80 Apple TVs for an average cost of $200.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6941": {
+   "欄": "拒",
+   "答": null,
+   "標": "60",
+   "對": false,
+   "拒因": "問句的條件讀不出：If there were 60 male adults, and the total number of people in the church was 200",
+   "卡": [
+    [
+     0,
+     "Last Sunday, Logan went to church and realized that the number of children present was 80.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3707": {
+   "欄": "拒",
+   "答": null,
+   "標": "3",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Colleen is making a batch of 48 cookies.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She's going to add 108 chocolate chips and one-third as many M&Ms to the whole batch.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6014": {
+   "欄": "拒",
+   "答": null,
+   "標": "18",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Each soup cost as much as the 3 combined sodas.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The sandwich cost 3 times as much as the soup.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4750": {
+   "欄": "拒",
+   "答": null,
+   "標": "75",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Onum Lake has 25 more trout than Boast Pool.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "There are 75 fish in Boast Pool.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Riddle Pond has half as many fish as Onum Lake.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1141": {
+   "欄": "拒",
+   "答": null,
+   "標": "25",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A pet store owner had 12 birds, 9 puppies, 5 cats, and 15 spiders.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Half the birds were sold and 3 puppies were adopted.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "Then, someone left the spider enclosure open and 7 of them went loose.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-7403": {
+   "欄": "拒",
+   "答": null,
+   "標": "2080",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He trains twice a day for 4  hours each time for all but 2 days per week.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3283": {
+   "欄": "拒",
+   "答": null,
+   "標": "1040",
+   "對": false,
+   "拒因": "問句的條件讀不出：If the guest bedroom is a quarter of the size of the master bedroom suite, and the house is 2300 sq ft total",
+   "卡": [
+    [
+     0,
+     "A house’s living room, dining room and kitchen take up 1,000 sq ft.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2471": {
+   "欄": "拒",
+   "答": null,
+   "標": "650",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "John books 3 nights at a hotel room for $250 a night.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He has a $100 discount.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5254": {
+   "欄": "拒",
+   "答": null,
+   "標": "7",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "He painted 9 pebbles red and 13 pebbles blue.",
+     "動詞不認得",
+     "painted"
+    ],
+    [
+     2,
+     "He then divided the remaining pebbles equally into 3 groups, and painted them purple, yellow, and green.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-6310": {
+   "欄": "拒",
+   "答": null,
+   "標": "14",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Tracy weighs 52 kg and Jake weighs 8kg more than Tracy",
+   "卡": [
+    [
+     0,
+     "Tracy, John and Jake found their combined weight to be 158 kilograms.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-4994": {
+   "欄": "主",
+   "答": "66",
+   "標": "66",
+   "對": true,
+   "拒因": ""
+  },
+  "train-6674": {
+   "欄": "拒",
+   "答": null,
+   "標": "12",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "William left Missouri by 7:00 AM and arrived at his hometown by 8:00 PM.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "He had 3 stops of 25, 10 and 25 minutes respectively during the journey.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1902": {
+   "欄": "拒",
+   "答": null,
+   "標": "605",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     2,
+     "She counted 80 antelopes, 34 more rabbits than antelopes, 42 fewer hyenas than the total number of antelopes and rabbits combined, 50 more wild dogs than hyenas, and the number of leopards was half the number of rabbits.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-2617": {
+   "欄": "拒",
+   "答": null,
+   "標": "60",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Mark builds an apartment that is 16 by 10 feet.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "There are 6 rooms in total.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "All the rooms are the same size except the living room which is as big as 3 other rooms.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-364": {
+   "欄": "主",
+   "答": "45",
+   "標": "45",
+   "對": true,
+   "拒因": ""
+  },
+  "train-5359": {
+   "欄": "拒",
+   "答": null,
+   "標": "6",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Cassie is an athletic person and tries to drink at least 12 cups of water a day to stay hydrated while being active.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "Her water bottle holds 16 ounces.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-695": {
+   "欄": "主",
+   "答": "4",
+   "標": "4",
+   "對": true,
+   "拒因": ""
+  },
+  "train-7434": {
+   "欄": "拒",
+   "答": null,
+   "標": "7000",
+   "對": false,
+   "拒因": "問句的條件讀不出：If he sells each box of apples for $35",
+   "卡": [
+    [
+     0,
+     "Travis has 10000 apples, and he is planning to sell these apples in boxes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-1892": {
+   "欄": "拒",
+   "答": null,
+   "標": "85",
+   "對": false,
+   "拒因": "讀英文四九守門·比較問要差：問多幾個／差多少，過程卻是加總、沒有減法",
+   "卡": [],
+   "差一句": false
+  },
+  "train-6358": {
+   "欄": "拒",
+   "答": null,
+   "標": "5",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-1576": {
+   "欄": "拒",
+   "答": null,
+   "標": "27000",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Pogo travels 6000 meters across the soil of Mars, and Grimzi travels for 6000 meters across the fine sands of Pluto",
+   "卡": [
+    [
+     0,
+     "When Pogo, the four-legged martian, walks across the soft Martian soil, it leaves 4 footprints every meter.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "But Grimzi, the three-legged Plutonian, leaves only 3 footprints in the soft sands of Pluto for every 6 meters it walks.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1723": {
+   "欄": "拒",
+   "答": null,
+   "標": "135",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Emani has $150, and they decide to combine and share the money equally",
+   "卡": [
+    [
+     0,
+     "Emani has $30 more money than Howard.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3851": {
+   "欄": "拒",
+   "答": null,
+   "標": "12423",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Peter knows that the distance an airplane travels between Spain and Russia is 7019 km, while the distance between Spain and Germany is 1615 km.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-5387": {
+   "欄": "拒",
+   "答": null,
+   "標": "675",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [],
+   "差一句": false
+  },
+  "train-2047": {
+   "欄": "拒",
+   "答": null,
+   "標": "625",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "John buys a vacuum cleaner for $250 and a dishwasher for $450.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "She has a $75 off coupon.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-861": {
+   "欄": "拒",
+   "答": null,
+   "標": "160",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "A dental office gives away 2 toothbrushes to every patient who visits.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "His 8 hour days are packed and each visit takes .5 hours.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-4788": {
+   "欄": "拒",
+   "答": null,
+   "標": "355",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Each student needs to buy five complete uniforms, each consisting of pants, shirt, tie and socks.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The pants cost $20, the shirt costs twice as much as the pants, the tie costs 1/5 as much as the shirt and the socks cost $3/pair.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-5862": {
+   "欄": "拒",
+   "答": null,
+   "標": "56",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "The first car averages 50 miles per gallon of gas.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "The second car averages 10 miles per gallon of gas.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "And the third car averages 15 miles per gallon of gas.",
+     "句讀不出",
+     null
+    ],
+    [
+     4,
+     "He splits his 450-mile monthly driving mileage equally amongst his three cars.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-1180": {
+   "欄": "拒",
+   "答": null,
+   "標": "72",
+   "對": false,
+   "拒因": "問句的條件讀不出：If Monty was having a family reunion for 36 family members",
+   "卡": [],
+   "差一句": false
+  },
+  "train-4431": {
+   "欄": "主",
+   "答": "18",
+   "標": "18",
+   "對": true,
+   "拒因": ""
+  },
+  "train-1715": {
+   "欄": "主",
+   "答": "14",
+   "標": "14",
+   "對": true,
+   "拒因": ""
+  },
+  "train-4011": {
+   "欄": "拒",
+   "答": null,
+   "標": "16",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Hannah hangs a 2 foot by 4 foot painting on a 5 foot by 10 foot wall.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-6372": {
+   "欄": "拒",
+   "答": null,
+   "標": "82",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "She spent 10 minutes downloading the Mac version, only to realize she needed the Windows version, which took three times as long to download.",
+     "句讀不出",
+     null
+    ],
+    [
+     2,
+     "During her first call, the audio glitched twice for 4 minutes each time and the video glitched once for 6 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     3,
+     "She spent twice as long talking without glitches as with glitches.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-526": {
+   "欄": "拒",
+   "答": null,
+   "標": "10",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "On Monday, Mack writes in his journal for 60 minutes at a rate of 1 page every 30 minutes.",
+     "句讀不出",
+     null
+    ],
+    [
+     1,
+     "On Tuesday, Mack writes in his journal for 45 minutes at a rate of 1 page every 15 minutes.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": false
+  },
+  "train-207": {
+   "欄": "拒",
+   "答": null,
+   "標": "72",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "John volunteers at a shelter twice a month for 3 hours at a time.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-3275": {
+   "欄": "拒",
+   "答": null,
+   "標": "100",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     1,
+     "Nathalie eats one-eighth of the cake, and Pierre eats double what Nathalie ate.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  },
+  "train-7159": {
+   "欄": "拒",
+   "答": null,
+   "標": "160",
+   "對": false,
+   "拒因": "問句讀不出所求",
+   "卡": [
+    [
+     0,
+     "Ishmael, Ponce, and Jalen measured their weight and realized Ishmael was 20 pounds heavier than Ponce and that Ponce was 10 pounds lighter than Jalen.",
+     "句讀不出",
+     null
+    ]
+   ],
+   "差一句": true
+  }
+ }
+}

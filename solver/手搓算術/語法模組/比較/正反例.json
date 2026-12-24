@@ -1,0 +1,709 @@
+[
+ {
+  "名": "加法求結果",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "source": 8,
+    "quantity": 5
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "13",
+   "prefix": "加 8 5"
+  }
+ },
+ {
+  "名": "加法求基準",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "target": 13,
+    "quantity": 5
+   },
+   "query": "source"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "8",
+   "prefix": "減 13 5"
+  }
+ },
+ {
+  "名": "加法求差",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "source": 8,
+    "target": 13
+   },
+   "query": "quantity"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "5",
+   "prefix": "減 13 8"
+  }
+ },
+ {
+  "名": "倍數求結果",
+  "call": "relate",
+  "輸入": {
+   "card": "mul",
+   "known": {
+    "source": 4,
+    "quantity": 3
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "12",
+   "prefix": "乘 4 3"
+  }
+ },
+ {
+  "名": "倍數求基準",
+  "call": "relate",
+  "輸入": {
+   "card": "mul",
+   "known": {
+    "target": 12,
+    "quantity": 3
+   },
+   "query": "source"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "4",
+   "prefix": "除 12 3"
+  }
+ },
+ {
+  "名": "倍數求倍",
+  "call": "relate",
+  "輸入": {
+   "card": "mul",
+   "known": {
+    "source": 4,
+    "target": 12
+   },
+   "query": "quantity"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "3",
+   "prefix": "除 12 4"
+  }
+ },
+ {
+  "名": "精確分數",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "source": "1/3",
+    "quantity": "1/6"
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "1/2",
+   "prefix": "加 除 1 3 除 1 6"
+  }
+ },
+ {
+  "名": "精確小數",
+  "call": "relate",
+  "輸入": {
+   "card": "mul",
+   "known": {
+    "source": "1.25",
+    "quantity": 4
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "5",
+   "prefix": "乘 除 5 4 4"
+  }
+ },
+ {
+  "名": "零正向",
+  "call": "relate",
+  "輸入": {
+   "card": "mul",
+   "known": {
+    "source": 0,
+    "quantity": 7
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "0",
+   "prefix": "0"
+  }
+ },
+ {
+  "名": "零基準與未知倍數",
+  "call": "relate",
+  "輸入": {
+   "card": "mul",
+   "known": {
+    "source": 0
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "0",
+   "prefix": "0"
+  }
+ },
+ {
+  "名": "零倍欠定",
+  "call": "relate",
+  "輸入": {
+   "card": "mul",
+   "known": {
+    "target": 0,
+    "quantity": 0
+   },
+   "query": "source"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "underdetermined"
+  }
+ },
+ {
+  "名": "零倍矛盾",
+  "call": "relate",
+  "輸入": {
+   "card": "mul",
+   "known": {
+    "target": 5,
+    "quantity": 0
+   },
+   "query": "source"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "contradictory_equation"
+  }
+ },
+ {
+  "名": "零基準欠定",
+  "call": "relate",
+  "輸入": {
+   "card": "mul",
+   "known": {
+    "source": 0,
+    "target": 0
+   },
+   "query": "quantity"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "underdetermined"
+  }
+ },
+ {
+  "名": "零基準矛盾",
+  "call": "relate",
+  "輸入": {
+   "card": "mul",
+   "known": {
+    "source": 0,
+    "target": 5
+   },
+   "query": "quantity"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "contradictory_equation"
+  }
+ },
+ {
+  "名": "資料不足",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "quantity": 5
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "insufficient",
+   "reason": "underdetermined"
+  }
+ },
+ {
+  "名": "全已知衝突",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "source": 8,
+    "quantity": 5,
+    "target": 14
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "contradictory_equation"
+  }
+ },
+ {
+  "名": "角色標籤不是數量",
+  "call": "relate",
+  "輸入": {
+   "card": {
+    "relation": "add",
+    "source": "leo",
+    "target": "nora"
+   },
+   "known": {
+    "source": 8,
+    "quantity": 5
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "13",
+   "prefix": "加 8 5"
+  }
+ },
+ {
+  "名": "組合問小明",
+  "call": "solve",
+  "輸入": {
+   "equations": [
+    {
+     "left": "m0",
+     "right": [
+      "add",
+      8,
+      5
+     ]
+    },
+    {
+     "left": "m1",
+     "right": [
+      "sub",
+      "m0",
+      2
+     ]
+    },
+    {
+     "left": "h1",
+     "right": [
+      "add",
+      8,
+      2
+     ]
+    }
+   ],
+   "known": {},
+   "query": "m1"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "11",
+   "prefix": "減 加 8 5 2"
+  }
+ },
+ {
+  "名": "組合問小華",
+  "call": "solve",
+  "輸入": {
+   "equations": [
+    {
+     "left": "m0",
+     "right": [
+      "add",
+      8,
+      5
+     ]
+    },
+    {
+     "left": "m1",
+     "right": [
+      "sub",
+      "m0",
+      2
+     ]
+    },
+    {
+     "left": "h1",
+     "right": [
+      "add",
+      8,
+      2
+     ]
+    }
+   ],
+   "known": {},
+   "query": "h1"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "10",
+   "prefix": "加 8 2"
+  }
+ },
+ {
+  "名": "組合問合計",
+  "call": "solve",
+  "輸入": {
+   "equations": [
+    {
+     "left": "m0",
+     "right": [
+      "add",
+      8,
+      5
+     ]
+    },
+    {
+     "left": "m1",
+     "right": [
+      "sub",
+      "m0",
+      2
+     ]
+    },
+    {
+     "left": "h1",
+     "right": [
+      "add",
+      8,
+      2
+     ]
+    }
+   ],
+   "known": {},
+   "query": [
+    "add",
+    "m1",
+    "h1"
+   ]
+  },
+  "預期": {
+   "status": "ok",
+   "value": "21",
+   "prefix": "加 減 加 8 5 2 加 8 2"
+  }
+ },
+ {
+  "名": "聯立x",
+  "call": "solve",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    }
+   ],
+   "known": {},
+   "query": "x"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "6",
+   "prefix": "加 乘 除 1 2 10 乘 除 1 2 2"
+  }
+ },
+ {
+  "名": "聯立y",
+  "call": "solve",
+  "輸入": {
+   "equations": [
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    }
+   ],
+   "known": {},
+   "query": "y"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "4",
+   "prefix": "加 乘 除 1 2 10 乘 除 -1 2 2"
+  }
+ },
+ {
+  "名": "已知目標不能遮住未解約束",
+  "call": "solve",
+  "輸入": {
+   "equations": [
+    {
+     "left": "t",
+     "right": 3
+    },
+    {
+     "left": [
+      "add",
+      "x",
+      "y"
+     ],
+     "right": 10
+    },
+    {
+     "left": [
+      "sub",
+      "x",
+      "y"
+     ],
+     "right": 2
+    }
+   ],
+   "known": {
+    "t": 3
+   },
+   "query": "t"
+  },
+  "預期": {
+   "status": "ok",
+   "value": "3",
+   "prefix": "3"
+  }
+ },
+ {
+  "名": "已知目標不能遮住矛盾",
+  "call": "solve",
+  "輸入": {
+   "equations": [
+    {
+     "left": "t",
+     "right": 3
+    },
+    {
+     "left": 0,
+     "right": 5
+    }
+   ],
+   "known": {
+    "t": 3
+   },
+   "query": "t"
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "contradictory_equation"
+  }
+ },
+ {
+  "名": "未知關係",
+  "call": "relate",
+  "輸入": {
+   "card": "rate",
+   "known": {
+    "source": 8,
+    "quantity": 5
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "unsupported_relation"
+  }
+ },
+ {
+  "名": "額外單位不忽略",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "source": 8,
+    "quantity": 5,
+    "unit": "apples"
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_comparison_roles"
+  }
+ },
+ {
+  "名": "未知問句角色",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "source": 8,
+    "quantity": 5
+   },
+   "query": "owner"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_query_role"
+  }
+ },
+ {
+  "名": "浮點數不當精確值",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "source": 0.1,
+    "quantity": 5
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_numeric_type"
+  }
+ },
+ {
+  "名": "布林不當整數",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "source": true,
+    "quantity": 5
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_numeric_type"
+  }
+ },
+ {
+  "名": "關係卡不忽略單位",
+  "call": "relate",
+  "輸入": {
+   "card": {
+    "relation": "add",
+    "unit": "cents"
+   },
+   "known": {
+    "source": 8,
+    "quantity": 5
+   },
+   "query": "target"
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_relation_card_fields"
+  }
+ },
+ {
+  "名": "保留換算前綴",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "target": 200,
+    "quantity": 5
+   },
+   "query": "source",
+   "prefixes": {
+    "target": "乘 2 100"
+   }
+  },
+  "預期": {
+   "status": "ok",
+   "value": "195",
+   "prefix": "減 乘 2 100 5"
+  }
+ },
+ {
+  "名": "前綴數值矛盾",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "target": 200,
+    "quantity": 5
+   },
+   "query": "source",
+   "prefixes": {
+    "target": "乘 2 10"
+   }
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "prefix_value_mismatch"
+  }
+ },
+ {
+  "名": "前綴殘餘拒收",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "target": 200,
+    "quantity": 5
+   },
+   "query": "source",
+   "prefixes": {
+    "target": "乘 2 100 9"
+   }
+  },
+  "預期": {
+   "status": "unsupported",
+   "reason": "invalid_prefix"
+  }
+ },
+ {
+  "名": "前綴零除",
+  "call": "relate",
+  "輸入": {
+   "card": "add",
+   "known": {
+    "target": 200,
+    "quantity": 5
+   },
+   "query": "source",
+   "prefixes": {
+    "target": "除 2 0"
+   }
+  },
+  "預期": {
+   "status": "inconsistent",
+   "reason": "division_by_zero"
+  }
+ }
+]

@@ -34,11 +34,12 @@ def _上位(義們) -> set:
 @lru_cache(maxsize=4096)
 def 型別(字: str) -> tuple:
     尾 = 字.split()[-1]
-    if 尾[:1].isupper():
+    縮寫 = re.fullmatch('[A-Z]{2,}s', 尾)
+    if 尾[:1].isupper() and (not 縮寫):
         import 句子成分
         if 句子成分.是人名(尾):
             return ('人',)
-    義 = _義(尾)[:2]
+    義 = [x for x in _義(尾[:-1] if 縮寫 else 尾) if 尾[:1].isupper() and (not 縮寫) or not x.instance_hypernyms()][:2]
     上, 首 = (_上位(義), _上位(義[:1]))
     出 = [k for k, v in 字表()['型別'].items() if (首 if k == '人' else 上) & set(v)]
     if 上 & set(字表()['一群']):
@@ -46,6 +47,109 @@ def 型別(字: str) -> tuple:
     if len(出) > 1 and '東西' in 出:
         出.remove('東西')
     return tuple(出)
+
+@lru_cache(maxsize=4096)
+def 主型(字: str) -> str:
+    if 字.split()[-1][:1].isupper():
+        return '人' if '人' in 型別(字) else '不明'
+    import 詞形
+    if (補 := 字表()['主型補'].get(詞形.幹(字.split()[-1].lower()) or 字.split()[-1].lower())):
+        return 補
+    if 型別(字) and '人' not in 型別(字) and (_是人(字) is None):
+        return '不明'
+    表 = {**字表()['型別'], '一群人': 字表()['一群']}
+    出 = [next((k for k in 字表()['主型先後'] if k in 表 and _上位([x]) & set(表[k])), '不明') for x in _義(字.split()[-1])[:2]] + ['不明', '不明']
+    return 出[1] if 出[0] == '不明' or (出[0] == '東西' and 出[1] in ('食物', '飲料')) else 出[0]
+
+@lru_cache(maxsize=1)
+def _主線的動向() -> dict:
+    夾, 出 = (Path(__file__).resolve().parent / '英文階梯' / '概念表_分', {})
+    for 檔 in ('移轉_得失.jsonl', '移轉_不動帳.jsonl', '移轉_動詞列.jsonl'):
+        for l in (夾 / 檔).read_text(encoding='utf-8').splitlines():
+            try:
+                d = json.loads(l)
+            except ValueError:
+                continue
+            if (細 := str(d.get('細類'))) == '消耗' or 細.startswith('移轉·'):
+                出.setdefault(str(d.get('詞')), '不動' if 細 in ('消耗', '移轉·不動', '移轉·不動帳') else 細[-1] if 細[-1] in '得失' else '看情況')
+    return 出
+
+def 只是看想(原形: str, 物: str='') -> bool:
+    計 = _各類次數(原形)
+    if 5 * 計.get('verb.creation', 0) >= sum(計.values()) > 0:
+        return False
+    if 原形 in _主線的動向():
+        return _主線的動向()[原形] == '不動'
+    if 原形 in 字表()['動向補']:
+        return 字表()['動向補'][原形] == '不動'
+    return any(計.values()) and max(計, key=計.get) == 'verb.perception'
+
+@lru_cache(maxsize=4096)
+def _各類次數(原形: str) -> dict:
+    from 詞網帳 import wn
+    計 = {}
+    for 義 in wn.synsets(原形, 'v'):
+        for l in 義.lemmas():
+            if l.name().lower() == 原形:
+                計[義.lexname()] = 計.get(義.lexname(), 0) + l.count()
+    return 計
+
+def 走動(原形: str) -> bool:
+    計 = _各類次數(原形)
+    return 原形 in ('join', 'enter') or (any(計.values()) and max(計, key=計.get) == 'verb.motion')
+
+@lru_cache(maxsize=4096)
+def 動向(原形: str) -> str:
+    if 原形 in _主線的動向():
+        return _主線的動向()[原形]
+    if 原形 in 字表()['動向補']:
+        return 字表()['動向補'][原形]
+    計 = _各類次數(原形)
+    if not 計 or not any(計.values()):
+        return ''
+    不動的, 會動的 = ({'verb.perception', 'verb.cognition', 'verb.communication', 'verb.competition'}, {'verb.possession', 'verb.contact', 'verb.consumption', 'verb.change', 'verb.creation'})
+    return '不動' if max(計, key=計.get) in 不動的 and 2 * sum((計.get(k, 0) for k in 會動的)) < sum(計.values()) else ''
+_得的, _失的 = (('拿到', '做出', '用錢換進來'), ('交出去', '用掉', '用錢換出去'))
+
+@lru_cache(maxsize=4096)
+def 動型(原: str, 有收的人: bool=False, 小詞: tuple=()) -> tuple:
+    類, 依 = _詞網動型(原, 有收的人)
+    片 = next((f'{原} {x}' for x in 小詞 if f'{原} {x}' in _主線的動向()), 原)
+    向 = _主線的動向().get(片)
+    if 向 == '看情況':
+        return (類, f'{依}；主線：{片} 是得還是失看情況')
+    該 = {'得': _得的, '失': _失的}.get(向)
+    if 該 is None or 類 in 該:
+        return (類, 依)
+    return (該[0 if 向 == '得' or 有收的人 else 1], f'主線：{片}＝{向}' + (f'；也可能 {類}' if 類 not in ('不明', '做') else ''))
+
+@lru_cache(maxsize=4096)
+def _詞網動型(原: str, 有收的人: bool=False) -> tuple:
+    from 詞網帳 import wn
+    義 = wn.synsets(原, 'v')
+    if not 義:
+        return ('不明', '詞網沒有')
+    表 = 字表()['動作型別']
+    if 原 == 'be':
+        return ('是', 'be')
+    if (首 := _動類(義[0], 表)) in ('用錢換進來', '用錢換出去'):
+        return (首, f'詞網 {義[0].name()}')
+    if 有收的人 and any((x.lexname() in ('verb.possession', 'verb.contact', 'verb.motion') for x in 義[:6])) and ('拿到' not in [_動類(x, 表) for x in 義[:1]]):
+        return ('交出去', '句子寫了給誰')
+    if 原 in 字表()['動型補']:
+        return (字表()['動型補'][原], '字表')
+    for k, x in enumerate(義[:2]):
+        if (類 := _動類(x, 表)) and (k == 0 or 類 not in ('有', '是')):
+            return (類, f'詞網 {x.name()}')
+    return ('做', f'詞網 {義[0].name()}')
+
+def _動類(義, 表: dict):
+    鏈 = [x.name() for x in 義.hypernym_paths()[0]][::-1]
+    return next((k for i, 名 in enumerate(鏈[:4]) for k, v in 表.items() if 名 in v and i <= {'移動': 2, '用掉': 1}.get(k, 3)), None)
+
+def 屬於(字: str) -> list:
+    from 常識 import 集合
+    return [x.replace(' ', '_') for x, _ in 集合.上位鏈(字.split()[-1].lower())[:3]]
 
 def _是人(字: str, 看幾個=2):
     型 = 型別(字)
@@ -176,6 +280,8 @@ def _狀(t, 表) -> tuple:
         return ('沒做', 'almost＝差一點')
     if any((c.dep_ == 'mark' and c.text.lower() in ('if', 'unless') for c in t.children)):
         return ('不知道', 'if 後面是假設')
+    if t.dep_ in ('xcomp', 'ccomp') and _原(t.head.text) in 表['只是想的'] and any((c.dep_ in ('nsubj', 'nsubjpass') for c in t.head.children)) and (not (t.dep_ == 'xcomp' and _原(t.head.text) in 表['還不知道'])):
+        return ('沒做', f'{t.head.text}＝只是想的')
     if t.dep_ in ('xcomp', 'advcl', 'ccomp') and 'to' in 助:
         前, (前狀, _) = (_原(t.head.text), _狀(t.head, 表))
         轉 = any((c.dep_ == 'conj' and any((g.text.lower() == 'but' for g in t.head.children)) for c in t.head.children))
@@ -202,6 +308,13 @@ def _狀(t, 表) -> tuple:
     if t.tag_ in ('VBD', 'VBN'):
         return ('做了', '過去式或完成')
     return ('平常', '現在式')
+
+def 自己走(原字: str, 小詞=(), 動型: str='', 誰: str='') -> tuple:
+    import 字義
+    for 片 in (*(f'{原字} {x}' for x in 小詞), 原字):
+        if (向 := 字義.進出方向(片.lower(), 誰)):
+            return (片.lower(), {'失': '離開', '得': '進來'}[向])
+    return (f'{原字} away'.lower(), '離開') if 動型 == '移動' and 'away' in 小詞 else ('', '')
 
 def 剩下的(群: dict, 後來: list) -> dict | None:
     成 = 群.get('成員') or []
@@ -318,14 +431,18 @@ def _考什麼(左, 填, 右, 選):
 
 def _通_since(左, 填, 右):
     尾 = re.sub('[.?!]$', '', 右.strip()).lower()
-    完 = re.search("\\b(?:has|have|had|'ve|'s)\\b", 左.lower())
-    段 = bool(re.match('(?:(?:an?|\\d+|[a-z]+) )?(?:[a-z]+ )?(?:time|' + '|'.join(字表()['持續時間單位']) + ')$', 尾)) and (not re.match('(?:last|this|next|the) ', 尾))
+    完 = re.search("\\b(?:has|have|had|been|'ve|'s)\\b", 左.lower())
+    單位 = '|'.join(字表()['持續時間單位'])
+    點 = bool(re.match('^(?:last|this|next|the) ', 尾) or re.match('^(?:19|20)\\d{2}$', 尾) or re.match('^(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|yesterday|noon|midnight|morning|childhood)\\b', 尾) or re.search('\\bago$', 尾) or re.match('^(?:he|she|they|we|i|it|[a-z]+)\\s+(?:was|were|moved|arrived|started|began|left|met|graduated)\\b', 尾))
+    段 = not 點 and bool(re.match('^(?:(?:over|more than|about|nearly|almost|at least|around) )?(?:(?:a few|several|many|an?|\\d+|[a-z]+) )?(?:[a-z]+ )?(?:time|' + 單位 + ')$', 尾))
     if not 完:
         return (None, '不是完成式')
+    if not 段 and (not 點):
+        return (None, f'無法判斷 {尾} 是時間段還是起點')
     if 填 == 'for':
         return (段, f"{尾} {('是一段時間' if 段 else '是時間點，不能配 for')}")
     if 填 == 'since':
-        return (not 段, f"{尾} {('是一段時間，不能配 since' if 段 else '是起點')}")
+        return (點, f"{尾} {('是起點' if 點 else '是一段時間，不能配 since')}")
     return (False, '完成式從那時到現在，用 since／for')
 
 def _通_關係(左, 填, 右):
@@ -363,6 +480,9 @@ def _通_數量(左, 填, 右):
         return ((填 == 'any' if 否 else 填 == 'some' or None) if 可 != '可數單' else False, '否定句用 any' if 否 else '肯定句用 some')
     if 填 == 'little' and re.search('\\bhow $', 低) or (填 == 'few' and re.search('\\b(?:how|too) $', 低) and (可 != '可數複')):
         return (False, f'{名.text} 不配 {填}')
+    if 填 in ('how many', 'how much'):
+        要 = 字表()['數量詞'][填]
+        return (可 == 要, f'{名.text} 是{可}，配 {填}')
     if re.search('\\bhow $', 低) and 填 not in ('many', 'much'):
         return (False, 'how 後面用 many／much')
     if re.search('\\ba $', 低) and 填 not in ('few', 'little'):
@@ -377,8 +497,13 @@ def _通_格(左, 填, 右):
     前 = 左文[-1] if len(左文) else None
     右詞 = re.findall("[A-Za-z']+", 右)
     右首 = _剖(右.strip())[0] if 右詞 else None
-    if 右首 is not None and 右首.pos_ in ('NOUN', 'ADJ') and re.match('\\s*[a-z]', 右):
+    前原 = _原(前.text) if 前 is not None else ''
+    是雙賓 = 前 is not None and 前原 in set(字表().get('雙賓動詞') or ())
+    右冠 = bool(re.match('\\s*(?:a|an|the|\\d+)\\b', 右.lower()))
+    if not 是雙賓 and 右首 is not None and (右首.pos_ in ('NOUN', 'ADJ')) and re.match('\\s*[a-z]', 右):
         return (填 in 表['所有'], f'{右首.text} 前面要「誰的」')
+    if 是雙賓 and 右冠 and (填 in 表['所有']) and (填 not in 表['受']):
+        return (False, f'雙賓動詞 {前.text} 後面是間接受詞，不能放所有格 {填}')
     if 前 is None or (前.pos_ in ('CCONJ',) and len(左文) == 1):
         return (填 in 表['主'], '句首當主詞')
     if 前.pos_ == 'AUX' or 前.lemma_ == 'be':
@@ -392,7 +517,7 @@ def _通_格(左, 填, 右):
         return (False, '動詞、介系詞後面用受格')
     主 = _左主(左文)
     數性 = 字表()['人稱'].get(填)
-    別人 = [t for t in 左文 if t.pos_ in ('PROPN', 'NOUN') and t.i != 主.i]
+    別人 = [t for t in 左文 if t.pos_ in ('PROPN', 'NOUN') and (主 is None or t.i != 主.i)]
     if 主 is not None and (not 別人) and 數性 and _同身(主, 填) and (前.pos_ != 'ADP'):
         return (False, f'{填} 要指別人，前面只有 {主.text}')
     if 主 is not None and 前.text.lower() == 'by' and _同身(主, 填):

@@ -1,0 +1,123 @@
+{
+ "說明": "共用概念「比較」的字（視窗opus2號 2026-12-24 草稿，等 概念\\字表.json 定格式再併進去）。一個字一個意思，不寫句型。",
+ "多": [
+  "多",
+  "more",
+  "greater",
+  "higher",
+  "larger",
+  "bigger",
+  "extra",
+  "additional",
+  "above"
+ ],
+ "少": [
+  "少",
+  "fewer",
+  "less",
+  "lower",
+  "smaller",
+  "below"
+ ],
+ "屬性多": {
+  "old": "年齡",
+  "tall": "高",
+  "long": "長",
+  "heavy": "重",
+  "wide": "寬",
+  "deep": "深",
+  "thick": "厚",
+  "expensive": "價錢",
+  "fast": "快",
+  "far": "遠",
+  "warm": "溫度",
+  "hot": "溫度"
+ },
+ "屬性少": {
+  "young": "年齡",
+  "short": "長",
+  "light": "重",
+  "narrow": "寬",
+  "shallow": "深",
+  "thin": "厚",
+  "cheap": "價錢",
+  "slow": "快",
+  "cold": "溫度",
+  "cool": "溫度"
+ },
+ "屬性動": {
+  "weigh": "重",
+  "cost": "價錢",
+  "measure": "長"
+ },
+ "屬性名": {
+  "age": "年齡",
+  "height": "高",
+  "weight": "重",
+  "length": "長",
+  "width": "寬",
+  "price": "價錢",
+  "cost": "價錢",
+  "depth": "深",
+  "size": "大小"
+ },
+ "倍字尾": [
+  "times",
+  "time"
+ ],
+ "同": [
+  "same",
+  "equal",
+  "equals"
+ ],
+ "超過": [
+  "exceed",
+  "outnumber",
+  "surpass",
+  "outscore",
+  "lead",
+  "beat"
+ ],
+ "落後": [
+  "trail",
+  "lag"
+ ],
+ "差距": [
+  "difference",
+  "gap"
+ ],
+ "量名": [
+  "number",
+  "count",
+  "amount",
+  "quantity",
+  "total"
+ ],
+ "標準": [
+  "than",
+  "as",
+  "to",
+  "with"
+ ],
+ "拿來比": [
+  "compare"
+ ],
+ "有": [
+  "have",
+  "own",
+  "possess",
+  "hold",
+  "contain",
+  "be",
+  "keep"
+ ],
+ "合起來": [
+  "sum",
+  "total",
+  "average",
+  "rest",
+  "combined",
+  "duration",
+  "what"
+ ]
+}

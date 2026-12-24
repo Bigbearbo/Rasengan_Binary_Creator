@@ -64,9 +64,9 @@ def _值(v):
     return v if v == 'x' or re.fullmatch('k\\d+', str(v)) else F(str(v))
 
 def _每幾(f):
-    字 = 性質(f).get('每幾')
     import 數
-    return F(str(數.吃數(字)[0].值)) if 字 else F(1)
+    幾 = lambda 字: F(str(數.吃數(字)[0].值)) if 字 else F(1)
+    return 幾(性質(f).get('每幾')) / 幾(性質(f).get('幾次'))
 
 def _同動作(甲, 乙) -> bool:
     import 詞形
@@ -258,9 +258,9 @@ class _做(一種):
         return [f]
 
     def 沒算到(self, f, 要, 看):
-        import 動作分類
+        import 文法部件
         動 = 看.原形(f[4].split('·')[0])
-        if f[0] == '做量' and '剩下' not in 看.問法 and (動作分類.類(動) == '不動') and 動作分類.只是看想(動, f[5].replace('·', ' ')):
+        if f[0] == '做量' and '剩下' not in 看.問法 and (文法部件.動向(動) == '不動') and 文法部件.只是看想(動, f[5].replace('·', ' ')):
             return None
         種 = None if f[0] == '做流' else _單位(f[5])[0]
         if 種 in (None, '長', '時') or 看.角色(f).startswith('鐘點') or 要[0] in _趟的 or any((g[0] == '做流' and g[3:5] == f[3:5] for g in 看.事們)):

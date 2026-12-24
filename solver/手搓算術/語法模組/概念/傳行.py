@@ -1,0 +1,184 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import importlib
+import inspect
+import json
+import re
+from collections import Counter
+from fractions import Fraction
+from functools import lru_cache
+from pathlib import Path
+import 螺旋語 as 語
+_不算認領 = ('疑', '不懂', '沒用', '沒乘', '清', '比誰')
+
+@lru_cache(None)
+def 登記() -> dict:
+    d = json.loads((Path(__file__).resolve().parents[1] / '部件登記.json').read_text(encoding='utf-8'))
+    d['部件'] = {k: v for k, v in d['部件'].items() if '輪' in v}
+    查主人(d)
+    return d
+
+def 查主人(d: dict) -> None:
+    主 = {}
+    for 名, p in d['部件'].items():
+        for 種 in p['寫']:
+            if 種 in 主 and 種 not in d['共寫']:
+                raise ValueError(f'「{種}」有兩個主人：{主[種]}、{名}')
+            主[種] = 名
+
+def _值(w: str):
+    try:
+        return Fraction(w)
+    except (ValueError, ZeroDivisionError):
+        return None
+
+def _格(行: str) -> dict:
+    try:
+        return 語.拆(行)[1]
+    except (KeyError, ValueError):
+        return {'全部': 行.split('｜')[1:]}
+
+def _種(行: str) -> str:
+    return 行.split('｜', 1)[0]
+
+def _認領的(行: str) -> set:
+    格們 = 登記()['認領'].get(_種(行))
+    if 格們 is None:
+        return set()
+    格 = _格(行)
+    字 = ' '.join((str(格.get(g, '')) for g in 格們)) if 格們 else 行
+    return {v for w in re.split('[｜ "()]+', 字) if (v := _值(w)) is not None}
+
+def _在哪句(k: int, 行: str) -> int:
+    return k or max((int(n) for n in re.findall('@(\\d+)', 行)), default=0)
+
+class 桌:
+
+    def __init__(self, 基本們):
+        self.基本 = 基本們
+        self.行, self.退的, self.舊接法 = ([], [], [])
+
+    def 取(self, 種: str) -> list:
+        return [{**_格(r), '部件': 誰, '第幾句': k} for 誰, k, r in self.行 if _種(r) == 種]
+
+    def 寫過(self, 種: str) -> list:
+        return [r for _, _, r in self.行 if _種(r) == 種]
+
+    def 清了(self, k: int, 疑: str) -> bool:
+        d = 語.取欄([疑], '疑')[0]
+        return any((j in (0, k) and _種(r) == '清' and (_格(r)['號'] == d['號']) and (_格(r)['為什麼'] == d['為什麼']) for _, j, r in self.行))
+
+    @property
+    def 疑們(self) -> list:
+        return [('基本讀者', k, r) for k, 行們 in enumerate(self.基本, 1) for r in 行們 if _種(r) == '疑' and (not self.清了(k, r))] + [x for x in self.行 if _種(x[2]) in ('疑', '不懂')]
+
+    def _寫了(self) -> list:
+        return [(_在哪句(k, r), r) for _, k, r in self.行 if _種(r) not in (*_不算認領, '乘', '除')]
+
+    def 每個數(self) -> list:
+        import 數詞
+        寫了 = [(k, _認領的(r), set(re.split('[｜ ]+', r))) for k, r in self._寫了()]
+        出 = []
+        for k, 行們 in enumerate(self.基本, 1):
+            名 = {d['號']: {d['原形'], d['原字'], f"{d['號']}@{k}"} for d in 語.取欄(行們, '詞')}
+            數們 = [d for d in 語.取欄(行們, '數') if d['值'][:1].isdigit() and d['怎麼跟'] != '編號' and (d['原字'].lower() not in 數詞.冠)]
+            幾次 = Counter((_值(d['值']) for d in 數們))
+            for d in 數們:
+                v = _值(d['值'])
+                行 = [(值們, 字) for j, 值們, 字 in 寫了 if j in (0, k) and v in 值們]
+                出.append((k, d['位'], d['原字'], bool(行 if 幾次[v] == 1 else [1 for _, 字 in 行 if 字 & (名.get(d['跟'], set()) | {f"{d['位']}@{k}"})])))
+        return 出
+
+    def 漏的數(self) -> list:
+        return [(k, 字) for k, _, 字, 有 in self.每個數() if not 有]
+
+    def 沒人寫(self) -> list:
+        有寫 = {k for k, _ in self._寫了()}
+        出 = []
+        for k, 行們 in enumerate(self.基本, 1):
+            if k in 有寫:
+                continue
+            數 = [字 for j, _, 字, _ in self.每個數() if j == k]
+            沒 = [d for d in 語.取欄(行們, '數') if d['值'] in ('0', 'none', 'no')] + [d for d in 語.取欄(行們, '動') if d['情形'] in ('沒做', '不能')]
+            if 沒 or 數:
+                出.append((k, f"「{(沒[0]['原字'] if 沒 else 數[0])}」沒有一支部件寫"))
+        return 出
+
+    def 句行(self) -> list:
+        出 = [[] for _ in self.基本]
+        for _, k, r in self.行:
+            if _種(r) not in (*_不算認領, '乘', '除') and 0 < _在哪句(k, r) <= len(出):
+                出[_在哪句(k, r) - 1].append(r)
+        return 出
+
+    def 從哪來(self, 乘的: str) -> list:
+        句行 = self.句行()
+        return [句行[int(a)][int(b)] for a, b in (x.split('.') for x in _格(乘的)['從'].split())]
+
+    def 集合(self):
+        from . import 建集合
+        們 = {}
+        for 誰, _, r in self.行:
+            if 語.種類(r) in ('集', '疑'):
+                們.setdefault(誰, []).append(r)
+        return 建集合.建(list(們.values()), self.基本)
+
+    def 擋(self, 用到) -> str:
+        if (沒 := self.沒人寫()):
+            return f'第 {沒[0][0]} 句 {沒[0][1]}'
+        用到, 句 = (set(用到), {int(x.split('@')[1]) for x in 用到})
+        for k, 行們 in enumerate(self.基本, 1):
+            號們 = {d['號'] for 種 in ('詞', '代', '動', '字') for d in 語.取欄(行們, 種)}
+            數的 = {d['號'] for d in 語.取欄(行們, '字') if d['原字'][:1].isdigit() or any((n['位'] == d['位'] for n in 語.取欄(行們, '數')))}
+            for d in (語.取欄([r], '疑')[0] for r in 行們 if _種(r) == '疑' and (not self.清了(k, r))):
+                h = d['號']
+                if h in 數的 or f'{h}@{k}' in 用到 or (h not in 號們 and k in 句):
+                    return f"第 {k} 句的 {h} 有疑：{d['為什麼']}"
+        for 誰, k, r in self.行:
+            if _種(r) == '疑' and {x if '@' in x else f'{x}@{k}' for x in 語.拆(r)[1]['號'].split()} & 用到:
+                return f'{誰}：{r}'
+        return ''
+
+def _成行(r) -> str:
+    return r if isinstance(r, str) else '｜'.join([type(r).__name__, *('' if x is None else ' '.join(map(str, x)) if isinstance(x, (tuple, list)) else str(x).replace('｜', ' ') for x in r)])
+
+def _該讓(行: str) -> bool:
+    import 文法部件
+    from 基本.查 import 查行
+    return any((_種(行) == x['行'] and (字 := str(_格(行).get(x['格'], '')).strip()) and (x['型別'] in 文法部件.型別(字)) and (查行.量什麼(字) != '重量') for x in 登記()['讓']))
+
+def _叫(p: dict, 句們, b: 桌) -> tuple:
+    檔, 名 = p['讀'].split(':')
+    模 = importlib.import_module(檔)
+    if p['收'] == '前行':
+        return ([(0, r) for r in getattr(模, 名)(b.句行())], False)
+    讀 = getattr(模, '讀全', None) if p['收'] == '整題' else None
+    讀 = 讀 or getattr(模, 名)
+    參 = list(inspect.signature(讀).parameters)
+    多 = {'前行': [r for _, _, r in b.行]} if '前行' in 參 else {}
+    抄 = [list(x) for x in b.基本]
+    收行 = 參[0].startswith('行們')
+    if p['收'] == '整題':
+        return ([(0, r) for r in 讀(抄 if 收行 else list(句們), **多)], not 收行)
+    if 收行:
+        return ([(k, r) for k, 行 in enumerate(抄, 1) for r in 讀(行, **多)], False)
+    return ([(k, r) for k, (句, 行) in enumerate(zip(句們, 抄), 1) for r in (讀(句, 行們=行, **多) if '行們' in 參 else 讀(句, **多))], True)
+
+def 傳(句們: list, 順序=None, 基本們=None) -> 桌:
+    import 基本
+    表 = 登記()
+    b = 桌([基本.讀(s) for s in 句們] if 基本們 is None else [list(x) for x in 基本們])
+    for 輪 in sorted({p['輪'] for p in 表['部件'].values()}):
+        們, 收 = ([k for k, p in 表['部件'].items() if p['輪'] == 輪], {})
+        for 名 in sorted(們, key=lambda k: 順序.index(k) if 順序 else 0):
+            try:
+                收[名] = _叫(表['部件'][名], 句們, b)
+            except Exception as e:
+                收[名] = ([(0, 語.行('不懂', 名, *((str(e).replace('｜', ' '), '') if '不懂' in type(e).__name__ else (f'當掉了 {type(e).__name__}', str(e)[:60].replace('｜', ' ')))))], False)
+        for 名 in 們:
+            行們, 舊 = 收[名]
+            if 舊:
+                b.舊接法.append(名)
+            for k, r in ((k, _成行(r)) for k, r in 行們):
+                (b.行 if _種(r) in (*表['部件'][名]['寫'], *表['都能寫']) and (not _該讓(r)) else b.退的).append((名, k, r))
+    return b

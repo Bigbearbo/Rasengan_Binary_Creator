@@ -378,6 +378,9 @@ def _進出詞() -> tuple:
                 向.setdefault(v, 格[0])
     return (_或(向), 向, 去, 接)
 
+def 進出方向(片語: str, 誰: str='') -> str:
+    return '' if 誰 and 片語 in _變成別的(誰) else _進出詞()[1].get(片語, '')
+
 @lru_cache(None)
 def _變成別的(h: str) -> frozenset:
     import 每句出事實
@@ -447,6 +450,8 @@ def 誰進出(句: str, 問: str, 題: str):
     while not re.search('\\d', 後) and (旁 := re.search(f"(?:.* |^)(?P<整>(?:{_或(_單['什麼時候在哪發生'])})\\b(?P<地>.*))$", 後)):
         if 旁['整'].startswith('at ') and (向[動] == '得' and ' ' not in 動 or 旁['地'].split(' ')[-1] in 處們):
             break
+        if re.search(f"\\b(?:{_或(_單['還沒到的時候'])})\\b", 旁['整']):
+            return None
         後 = 後[:旁.start('整')].strip()
     起地 = re.fullmatch('(?:(?:in|into|on|onto|at|from|off|out of|inside) )?(?:the|this|that) (?:[a-z]+ )?([a-z]+)', 後)
     if 帶人 and 向[動] == '得' and (not re.match('with (?:the|them)\\b', 後)):

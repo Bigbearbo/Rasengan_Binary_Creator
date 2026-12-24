@@ -33,7 +33,7 @@ def _表():
         分母複[w] = d
         分母複['halves' if w == 'half' else w + 's'] = d
     倍 = {w: v for w, v in _詞.倍數詞.items() if v != F(1, 2)}
-    return {'個十': 個十, '大': 大, '數詞': {**個十, **大}, '分母': 分母複, '倍': 倍, '打': _詞.倍['dozen'], '成組': dict(_詞.成組詞), '冠': dict(_詞.冠), '編號': set(_R.說法('量·數·編號名詞')), '百分': _R.編譯('量·數·百分比', 不分大小寫=True), '錢': _R.值('量·數·錢', '元'), '比': _R.編譯('量·數·比', 不分大小寫=True), '非one': re.compile('\\b' + _R.編譯('量·數·非數one', 不分大小寫=True) + '\\b')}
+    return {'個十': 個十, '大': 大, '數詞': {**個十, **大}, '分母': 分母複, '倍': 倍, '打': _詞.倍['dozen'], '成組': dict(_詞.成組詞), '冠': dict(_詞.冠), '編號': set(_R.說法('量·數·編號名詞')), '百分': _R.編譯('量·數·百分比', 不分大小寫=True), '錢': _R.值('量·數·錢', '元'), '比': _R.編譯('量·數·比', 不分大小寫=True), '非one': re.compile('(?<![a-z]-)\\b' + _R.編譯('量·數·非數one', 不分大小寫=True) + '\\b')}
 
 def _單(s: str, e: int) -> str:
     u = re.match('[- ]([a-z]+)', s[e:e + 16].lower())
@@ -97,6 +97,8 @@ def 吃數(s: str) -> list[數]:
             收(m.start(), m.end(), F(int(m.group(1)), int(m.group(2))), '分數', _單(s, m.end()))
     for m in re.finditer('(?<![\\w.])(\\d[\\d,]*(?:\\.\\d+)?)\\s*(?:%|' + T['百分'] + '\\b)', s, re.I):
         收(m.start(), m.end(), _數字值(m.group(1)) / 100, '百分比')
+    for m in re.finditer('\\b(' + _alt(T['數詞']) + '(?:(?:[- ]| and )' + _alt(T['數詞']) + ')*) ' + T['百分'] + '\\b', s, re.I):
+        收(m.start(), m.end(), None if (v := _詞值([w for w in re.findall('[a-z]+', m.group(1).lower()) if w != 'and'])) is None else v / 100, '百分比')
     有比 = re.search('\\b' + T['比'] + '\\b', 低)
     for m in re.finditer('(?<![\\w.:])(\\d+):(\\d+)(?![\\w:])', s):
         a, b = (int(m.group(1)), int(m.group(2)))
@@ -117,6 +119,8 @@ def 吃數(s: str) -> list[數]:
     for m in re.finditer('\\b(an?|\\d+|' + 詞們 + ')[- ](' + 分母們 + ')\\b', s, re.I):
         k = m.group(1).lower()
         子 = F(1) if k in T['冠'] else _數字值(k) if k[0].isdigit() else _詞值([k])
+        if 子 is not None and 子 >= T['分母'][m.group(2).lower()] and (not m.group(2).lower().endswith('s')) and (not re.match(' of\\b', s[m.end():])) or re.match('[- ]grade', s[m.end():], re.I):
+            continue
         if 子 is not None:
             收(m.start(), m.end(), 子 / T['分母'][m.group(2).lower()], '分數詞')
     for m in re.finditer('\\bhalf\\b', s, re.I):

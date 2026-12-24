@@ -3170,6 +3170,8 @@ def _問(讀: _讀者, s: str) -> str | None:
         return '【不支援】有懸空率量的剩餘問句交率問卡'
     import 思考迴圈_方程 as _方
     s = re.sub('\\b([a-z]+(?:-[a-z]+)?)(?=\\?$)', lambda mm: _方._串(_方._值(mm.group(1))) if _方._值(mm.group(1)) is not None else mm.group(1), s)
+    if any((p is None and o == '年齡' for p, o in 讀.見)):
+        return '有一個年紀不知道是誰的'
     if 讀.年齡:
         年人 = sorted({p for p, o in 讀.見 if o == '年齡'})
 

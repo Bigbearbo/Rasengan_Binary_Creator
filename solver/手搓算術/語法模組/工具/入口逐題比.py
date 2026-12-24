@@ -22,7 +22,7 @@ def 讀題(檔: str) -> list:
     return [(號, 題, 兩答.get(號, 標)) for 號, 題, 標 in 出]
 
 def 判(r: dict, 標) -> str:
-    return 判分('例外' if r.get('出錯') else r['判'], r.get('答'), 標, 答們=r.get('答們'))
+    return 判分('例外' if r.get('出錯') else r['判'], r.get('答'), 標, 答們=r.get('答們'), 收據=r)
 
 def 跑(題檔: str, 出檔: str) -> None:
     sys.path[:0] = [_根]

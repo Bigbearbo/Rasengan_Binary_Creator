@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 from fractions import Fraction as F
+import 詞形
 import 題文正規
 _次 = {'twice': 2, 'two': 2, 'three': 3, 'four': 4, 'five': 5}
 _分 = {'half': F(1, 2), 'third': F(1, 3), 'quarter': F(1, 4), 'fourth': F(1, 4), 'fifth': F(1, 5)}
@@ -207,6 +208,36 @@ def 給了別人自己沒少(q, 問, 表, r) -> str:
             return f"「{給[0]}」給出去的沒有從自己扣（原答 {r.get('答')}）：{問[:80]}"
     return ''
 
+def 原本答成後來的(q, 問, 表, r) -> str:
+    if not re.search('(?i)\\b(?:at first|originally|initially|to (?:start|begin) with|in the beginning|at the (?:start|beginning))\\b', 問):
+        return ''
+    import 切先後
+    句們 = [x for x in 題文正規.切句(q.strip()) if x.strip()][:-1]
+    給過 = [x for y in 句們 for x in re.split(',? and |, ', y) if 切先後._拿出去(x) and any(((v := 切先後._動(w)) and v[1] == '過' for w in re.findall('[a-z]+', x)))]
+    for x in 句們 if 給過 else ():
+        m = re.search('\\b(kept|keeps|has|have) (\\d[\\d,]*) ', x)
+        if m and str(r.get('答')) == m[2].replace(',', ''):
+            return f"「{m[0].strip()}」是後來的，不是原本的（原答 {r.get('答')}）：{問[:60]}"
+    return ''
+
+def 還沒到卻先算了(q, 問, 表, r) -> str:
+    import 字義
+    還沒 = f"(?i)\\b(?:{'|'.join(map(re.escape, 字義._單['還沒到的時候']))})\\b"
+    if re.search(還沒, 問) or not re.search('(?i)\\b(?:now|currently|at the moment|does|do|is|are)\\b', 問) or re.search('(?i)\\b(?:will|would|going to|need|needs|have to|has to|must|should|plan|plans|want|wants)\\b', 問):
+        return ''
+    import 切先後
+    from 移轉讀者 import 動詞表
+    表們 = 動詞表()
+    表數 = set(re.findall('(?<![\\w@.])\\d+(?:/\\d+)?(?![\\w.])', re.sub('#[^\\n]*', '', 表)))
+    for x in 題文正規.切句(q.strip())[:-1]:
+        字 = re.findall('[a-z]+', x.lower())
+        數 = {str(y) for y in _句數(x)} | ({'1'} if re.search('(?i)\\b(?:an?|another)\\b', x) else set())
+        if 表 and 數 and (not 數 & 表數):
+            continue
+        if re.search(還沒, re.sub('(?i)\\bas soon as\\b', '', x)) and any(((v := 切先後._動(w)) and v[1] != '助' and (v[0] in 表們 or any((f'{v[0]} {y}' in 表們 for y in 字))) for w in 字)):
+            return f"「{x.strip()[:60]}」還沒發生，問的是現在（原答 {r.get('答')}）"
+    return ''
+
 def 剩的把拿走的加回來(q, 問, 表, r) -> str:
     餘 = re.search('(?i)\\b(?:the )?(?:remaining|rest|others?)\\b[^.]*?\\b(?:is|are|was|were)\\b(?: colou?r(?:ed)?)? ([a-z]+)\\s*\\.', q)
     if not re.search('(?i)\\b(?:left|remain(?:s|ing)?|rest)\\b', 問) and (not (餘 and re.search(f'\\b{re.escape(餘[1])}\\b', 問))):
@@ -387,7 +418,47 @@ def 關掉的沒扣(q, 問, 表, r) -> str:
         if 幹(物) == 幹(m[1].lower()) and F(str(r.get('答'))) % int(數) == 0 and re.search(f'(?i)\\b(?:each|every|per) {幹(物)}', q):
             return f"「{m[0]}」沒有扣掉，還是用 {數} {物} 算（原答 {r.get('答')}）：{問[:80]}"
     return ''
-檢查們 = (其他人卻加進來, 回家那段沒走, 共同的沒扣, 關掉的沒扣, 問差多少卻答合計, 合計漏了一個, 兩人合起來當一人, 地方當成東西, 每本的錢只算一筆, 比例沒用到, 放進自己的當成沒了, 小孩也是人, 問的樣子沒讀進去, 零下讀成零上, 每一份只加一次, 兩種每一份加成一種, 加幾成加到時數上, 每天一段當成整天, 再做一次沒算, 給了別人自己沒少, 剩的把拿走的加回來, 拿走幾成卻變多, 送到哪裡讀反了, 做完還要多久沒看全部, 平分卻沒有除, 比較詞當成東西, 問兩個人只算一個, 連做幾次只做一次, 問變了多少卻答變成多少, 分數的對象寫明了沒照用, 便宜的錢當成加收, 全程平均少一段, 收到讀成給出, 問剩下卻原封不動, 幾倍沒進表, 免費的沒扣, 每份加收只收一次)
+
+def 問其中一種狀態卻答全部(q, 問, 表, r) -> str:
+    份 = re.findall('(?m)^\\(份 \\S+ \\S+ \\S+ (\\S+) "([^"]+)" (\\d+(?:/\\d+)?)\\)', 表)
+    物 = (re.findall('\\(文 物@\\d+ "([^"]+)"\\)', 表) or [''])[-1]
+    for 號, 詞, 數 in 份:
+        名 = re.search(f'(?m)^名 {re.escape(號)} = ([^;]+?) *;', 表)
+        事 = '\n'.join(re.findall('(?m)^t\\d+ .*$', 表))
+        if 名 and len(物.split()) > len(名[1].split()) and 物.lower().startswith(名[1].lower()) and (F(數) not in _表上的數(事)) and any((F(n) == F(str(r.get('答'))) for n in re.findall('(?m)^t0 量\\([^,]+, [^,]+, (\\d+(?:/\\d+)?)\\)', 表))):
+            return f"問「{物}」，表答的是全部，{數} 個 {詞} 的沒用到（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 問的最後一個字沒用到(q, 問, 表, r) -> str:
+    m = re.search('(?i)\\b(?:have|has|are|were|is|was)(?: there)? (on|off|in|out|up|down)\\s*\\?\\s*$', 問)
+    if m and (y := re.search('(?m)^問 (\\S+)\\s*$', 表)) and re.search(f'(?m)^t0 加總\\({re.escape(y[1])}, ', 表):
+        return f"問的是「{m[1]}」的，表答的是全部（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def _弄壞(字: str) -> bool:
+    wn, 原 = (詞形._wn(), 詞形.動詞原形(字.strip('.,')))
+    return bool(wn and 原) and any((h.name() in ('break.v.02', 'break.v.05', 'destroy.v.01') for x in wn.synsets(原, 'v')[:2] for p in x.hypernym_paths() for h in p))
+
+def 沒懂的那句動到所問(題, r) -> dict:
+    表, 問 = (str(r.get('表') or ''), 題文正規.切句(題)[-1])
+    句 = re.search('沒讀懂[^：]*：\\s*(?:an?|one|another)\\s+(.+)', str((r.get('新路') or {}).get('因') or ''), re.I)
+    物 = re.search('(?i)\\bhow many ([a-z]+)', 問)
+    if r.get('判') != '答' or not 句 or (not 物) or _事件行(表) or re.search('(?i)\\b(?:at first|originally|to begin with|to start with|in the beginning|initially)\\b', 問):
+        return r
+    import 每句出事實
+    頭 = 句[1].lower().split()[:5]
+    if re.fullmatch('\\d+(?:/\\d+)?', str(r['答'])) and F(str(r['答'])) in _表上的數(表) and any((詞形.同幹(物[1].lower(), w.strip('.,')) for w in 頭)) and (not re.search('(?i)\\btomorrow\\b|\\bnext \\w+', 句[1])) and ('失' in 每句出事實._不及物向(句[1]) or any(map(_弄壞, 頭))):
+        return dict(r, 判='拒', 答=None, 因=f"【規則守門】沒讀懂的那句講的是其中一個{物[1]}，答的還是原來的數（原答 {r['答']}）：{句[0][-80:]}", 類='規則守門', 來源='交卷前·沒懂的那句動到所問')
+    return r
+
+def 問一共卻只算一邊(q, 問, 表, r) -> str:
+    if not re.search('(?i)\\bare there (?:now )?(?:in total|altogether|in all|total)(?: now)?\\s*\\?\\s*$', 問):
+        return ''
+    y = re.search('(?m)^問 ([^.\\s@]+)\\.([^.\\s@]+)', 表)
+    if y and (m := re.search(f'(?m)^t\\d+ (?:移轉|移動)\\((?:{re.escape(y[1])} -> (?!外)[^,]+|(?!外)\\S+ -> {re.escape(y[1])}), {re.escape(y[2])}, ', 表)):
+        return f"問一共有幾個，東西換手的兩邊只算了一邊（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+檢查們 = (問一共卻只算一邊, 問其中一種狀態卻答全部, 問的最後一個字沒用到, 原本答成後來的, 還沒到卻先算了, 其他人卻加進來, 回家那段沒走, 共同的沒扣, 關掉的沒扣, 問差多少卻答合計, 合計漏了一個, 兩人合起來當一人, 地方當成東西, 每本的錢只算一筆, 比例沒用到, 放進自己的當成沒了, 小孩也是人, 問的樣子沒讀進去, 零下讀成零上, 每一份只加一次, 兩種每一份加成一種, 加幾成加到時數上, 每天一段當成整天, 再做一次沒算, 給了別人自己沒少, 剩的把拿走的加回來, 拿走幾成卻變多, 送到哪裡讀反了, 做完還要多久沒看全部, 平分卻沒有除, 比較詞當成東西, 問兩個人只算一個, 連做幾次只做一次, 問變了多少卻答變成多少, 分數的對象寫明了沒照用, 便宜的錢當成加收, 全程平均少一段, 收到讀成給出, 問剩下卻原封不動, 幾倍沒進表, 免費的沒扣, 每份加收只收一次)
 
 def 交卷前(題: str, r: dict) -> dict:
     if r.get('判') != '答' or not (表 := str(r.get('表') or '')):

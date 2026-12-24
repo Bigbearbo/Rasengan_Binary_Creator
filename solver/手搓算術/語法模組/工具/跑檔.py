@@ -77,10 +77,19 @@ def _同(a, b):
         return Fraction(str(a).replace(',', '').replace('$', '')) == Fraction(str(b).replace(',', '').replace('$', ''))
     except (ValueError, ZeroDivisionError):
         return str(a).strip().lower() == str(b).strip().lower()
+_當掉字 = re.compile('^例外(?![一-鿿])|程式出錯|例外\\s*[：:]?\\s*[A-Za-z_.]*(?:Error|Exception|Interrupt|Iteration|Exit|Expired)\\b')
 
-def 判分(判, 答, 標, *, 答們=None):
-    if 判 in ('例外', '當掉'):
+def 判分(判, 答, 標, *, 答們=None, 收據=None, 比=_同):
+    r = 收據 or {}
+    原因 = [str(r.get(k) or '') for k in ('拒因', '因', 'reason', '說明')]
+    if 判 != '答':
+        原因.extend((str(v.get('拒因') or v.get('因') or '') for v in (r.get('各路') or {}).values() if isinstance(v, dict)))
+    if 判 in ('逾時', '未送', '未驗', '超時') or any((x.startswith(('【逾時】', '【工人掛掉】')) for x in 原因)):
+        return '未驗'
+    if 判 in ('例外', '當掉') or r.get('verdict') in ('例外', '當掉') or r.get('例外') or r.get('出錯') or (判 != '答' and any((_當掉字.search(x) for x in 原因))):
         return '例外'
+    if 判 not in ('答', '拒') or (判 == '答' and (答 is None or not str(答).strip())):
+        return '未驗'
     if 標 is None:
         return '不判'
     s = str(標).strip()
@@ -91,18 +100,19 @@ def 判分(判, 答, 標, *, 答們=None):
         if not 有答:
             return '拒'
         要 = s.split('、')
-        return '對' if 答們 and len(答們) >= len(要) and all((_同(x, y) for x, y in zip(答們, 要))) else '錯'
+        return '對' if isinstance(答們, (tuple, list)) and len(答們) == len(要) and all((比(x, y) for x, y in zip(答們, 要))) else '錯'
     選項 = ['拒' if x.strip() in ('x', 'None') else x.strip() for x in s.split('&') if x.strip()]
     if not 有答:
         return '該拒對' if any((x.startswith('拒') for x in 選項)) else '拒'
-    return '對' if any((_同(答, x) for x in 選項 if not x.startswith('拒'))) else '錯'
+    if '&' in str(答) and '&' in s:
+        return '錯'
+    return '對' if any((比(答, x) for x in 選項 if not x.startswith('拒'))) else '錯'
 
 def 判主欄(r, 標, 應拒=False):
     欄, 答 = (r.get('欄'), r.get('答'))
-    有答 = 欄 == '主' and 答 is not None
-    例 = 欄 in ('例外', '當掉') or r.get('出錯') or (not 有答 and (str(r.get('拒因')).startswith(('例外', '程式出錯：')) or any((str((v or {}).get('拒因')).startswith('例外') for v in (r.get('各路') or {}).values() if isinstance(v, dict)))))
-    果 = 判分('例外' if 例 else '答' if 有答 else '拒', 答, '拒' if 標 is None and 應拒 else 標, 答們=r.get('答們'))
-    return ('答' if 有答 else '拒') if 果 == '不判' else 果
+    判 = r.get('判') or {'主': '答', '通報': '拒', '拒答': '拒'}.get(欄, 欄)
+    果 = 判分(判, 答, '拒' if 標 is None and 應拒 else 標, 答們=r.get('答們'), 收據=r)
+    return 判 if 果 == '不判' else 果
 
 def main(a):
     if not a or a[0] in ('-h', '--help'):

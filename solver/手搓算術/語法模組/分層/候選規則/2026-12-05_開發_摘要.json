@@ -1,0 +1,346 @@
+{
+ "時間": "",
+ "版": "81e6cf0a2",
+ "口徑": "d5104d710a12",
+ "基線": {
+  "主": 401,
+  "拒": 143,
+  "通報": 6
+ },
+ "拒答題": 143,
+ "群數": 52,
+ "群表": [
+  [
+   "VERB|dobj/nsubj",
+   23,
+   2
+  ],
+  [
+   "未定位:問句讀不出所求",
+   10,
+   0
+  ],
+  [
+   "未定位:問句的條件讀不出",
+   10,
+   0
+  ],
+  [
+   "VERB|dobj/nsubj+並列",
+   10,
+   0
+  ],
+  [
+   "VERB|dobj/nsubj/prep",
+   9,
+   0
+  ],
+  [
+   "VERB|dobj/nsubj/prep+並列",
+   8,
+   0
+  ],
+  [
+   "VERB|nsubj/prep",
+   6,
+   0
+  ],
+  [
+   "VERB|nsubj/prep+並列",
+   5,
+   0
+  ],
+  [
+   "PROPN|",
+   4,
+   0
+  ],
+  [
+   "VERB|advcl/dobj/nsubj",
+   4,
+   0
+  ],
+  [
+   "AUX|attr/nsubj",
+   4,
+   0
+  ],
+  [
+   "VERB|ccomp/nsubj",
+   3,
+   0
+  ],
+  [
+   "VERB|nsubj",
+   2,
+   0
+  ],
+  [
+   "VERB|nsubj+並列",
+   2,
+   0
+  ],
+  [
+   "未定位:資訊丟失",
+   2,
+   0
+  ],
+  [
+   "VERB|advcl/nsubj/xcomp",
+   2,
+   0
+  ],
+  [
+   "VERB|ccomp/dobj/nsubj+並列",
+   2,
+   0
+  ],
+  [
+   "VERB|dobj/nsubj/xcomp",
+   2,
+   0
+  ],
+  [
+   "VERB|nsubjpass/prep+並列",
+   2,
+   0
+  ],
+  [
+   "VERB|dative/dobj/nsubj",
+   1,
+   1
+  ],
+  [
+   "未定位:@farm 沒有 pet",
+   1,
+   0
+  ],
+  [
+   "AUX|acomp/nsubj",
+   1,
+   0
+  ],
+  [
+   "AUX|attr/nsubj/xcomp+並列",
+   1,
+   0
+  ],
+  [
+   "NOUN|nsubj/nummod/prep+並列",
+   1,
+   0
+  ],
+  [
+   "VERB|advcl/nsubj/prep+並列",
+   1,
+   0
+  ],
+  [
+   "VERB|advcl/nsubj+並列",
+   1,
+   0
+  ],
+  [
+   "AUX|attr/nsubj/prep",
+   1,
+   0
+  ],
+  [
+   "AUX|nsubj",
+   1,
+   0
+  ],
+  [
+   "未定位:olivia 沒有 coin 的帳",
+   1,
+   0
+  ],
+  [
+   "VERB|nsubj/xcomp+並列",
+   1,
+   0
+  ],
+  [
+   "VERB|dobj/nsubj/prep/xcomp",
+   1,
+   0
+  ],
+  [
+   "VERB|advcl/xcomp+並列",
+   1,
+   0
+  ],
+  [
+   "VERB|attr/expl+並列",
+   1,
+   0
+  ],
+  [
+   "AUX|attr/prep",
+   1,
+   0
+  ],
+  [
+   "未定位:沒有 @block 的帳",
+   1,
+   0
+  ],
+  [
+   "未定位:所求動詞沒有同單位的量",
+   1,
+   0
+  ],
+  [
+   "VERB|advcl/nsubjpass",
+   1,
+   0
+  ],
+  [
+   "VERB|dative/dobj/nsubj+並列",
+   1,
+   0
+  ],
+  [
+   "VERB|nsubj/xcomp",
+   1,
+   0
+  ],
+  [
+   "NUM|prep+並列",
+   1,
+   0
+  ],
+  [
+   "NOUN|poss",
+   1,
+   0
+  ],
+  [
+   "VERB|ccomp/dobj/nsubj/prep+並列",
+   1,
+   0
+  ],
+  [
+   "VERB|ccomp/nsubj/prep+並列",
+   1,
+   0
+  ],
+  [
+   "VERB|advcl/dobj/nsubj/prep",
+   1,
+   0
+  ],
+  [
+   "VERB|nsubj/prep/xcomp",
+   1,
+   0
+  ],
+  [
+   "AUX|advcl/attr/nsubj",
+   1,
+   0
+  ],
+  [
+   "VERB|dobj/nsubjpass",
+   1,
+   0
+  ],
+  [
+   "NOUN|compound/prep/relcl",
+   1,
+   0
+  ],
+  [
+   "VERB|ccomp/nsubj+並列",
+   1,
+   0
+  ],
+  [
+   "VERB|advcl/nsubj/xcomp+並列",
+   1,
+   0
+  ],
+  [
+   "VERB|ccomp/nsubj/xcomp+並列",
+   1,
+   0
+  ],
+  [
+   "VERB|dobj/nummod+並列",
+   1,
+   0
+  ]
+ ],
+ "拼法": {
+  "a": {
+   "提": 0,
+   "可上線": 0,
+   "救題": 0
+  },
+  "b": {
+   "提": 3,
+   "可上線": 3,
+   "救題": 3
+  },
+  "c": {
+   "提": 0,
+   "可上線": 0,
+   "救題": 0
+  }
+ },
+ "試讀": {
+  "a": {
+   "拒": 14,
+   "推進": 1
+  },
+  "b": {
+   "推進": 2,
+   "拒": 2,
+   "對": 3
+  },
+  "c": {
+   "拒": 117
+  }
+ },
+ "推進例": [
+  {
+   "題號": "mawps-kscEAQ082dlYQiEp",
+   "拼法": "b",
+   "左": "provideed",
+   "右": "donateed",
+   "句型": "VERB|nsubj/dobj/advmod",
+   "結": "推進"
+  },
+  {
+   "題號": "asdiv-nluds-0166",
+   "拼法": "b",
+   "左": "lasts",
+   "右": "have",
+   "句型": "VERB|nsubj/npadvmod",
+   "結": "推進"
+  },
+  {
+   "題號": "train-2794",
+   "拼法": "a",
+   "左": "repairs",
+   "右": "make",
+   "句型": "VERB|nsubj/dobj",
+   "結": "推進"
+  }
+ ],
+ "題集": "開發",
+ "自學": {
+  "本輪提出": 3,
+  "自驗可上線": 3,
+  "救題": 3,
+  "自學率": "3/3"
+ },
+ "整份真跑": {
+  "狀態": "指定補答一致",
+  "救題": 3,
+  "範圍外差": 0,
+  "範圍外例": [],
+  "待修": []
+ },
+ "秒": 269
+}

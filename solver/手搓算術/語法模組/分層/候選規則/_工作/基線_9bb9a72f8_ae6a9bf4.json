@@ -1,0 +1,91 @@
+{
+ "格式": "規則對拍-v1",
+ "版": "9bb9a72f8",
+ "口徑": "ae6a9bf44c0cbd0c2aa3a261b4916a40e157743c4e5daa4990bdba7ea04b357b",
+ "題": {
+  "自測-1": {
+   "題面SHA256": "a3bf272efcd6e1b7c7decae353d2b2319203db221d6ba79e50c55393e148e24c",
+   "欄": "主",
+   "答": "14",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 14",
+    "短句：tom 有 marble：s2 = n1(20)",
+    "短句：tom gave n3(6) marble（失）：s4 = 前帳 − n3(6)",
+    "短句：ann 的 marble 起點沒說：set s5",
+    "短句：ann 得 n3(6) marble：s6 = 前帳 + n3(6)",
+    "所求：tom 的 marble（現在）",
+    "答：14",
+    "【推測：結構流向】zorbed＋to 人 → 給出（Tom has 20 marbles. He gave 6 marbles to Ann. How many marbles does Tom have now?）"
+   ],
+   "標記": [
+    "【推測：結構流向】"
+   ],
+   "路": "英文讀解",
+   "族": null
+  },
+  "自測-2": {
+   "題面SHA256": "469e1baefe8a9ebd1fa63c0a84e99655e1e94385380f2ebf7bd96a352229d231",
+   "欄": "主",
+   "答": "33",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 33",
+    "短句：mia 有 sticker：s2 = n1(45)",
+    "短句：mia gave n3(12) sticker（失）：s4 = 前帳 − n3(12)",
+    "短句：leo 的 sticker 起點沒說：set s5",
+    "短句：leo 得 n3(12) sticker：s6 = 前帳 + n3(12)",
+    "所求：mia 的 sticker（現在）",
+    "答：33",
+    "【推測：結構流向】zorbed＋to 人 → 給出（Mia has 45 stickers. She gave 12 stickers to Leo. How many stickers does Mia have now?）"
+   ],
+   "標記": [
+    "【推測：結構流向】"
+   ],
+   "路": "英文讀解",
+   "族": null
+  },
+  "自測-3": {
+   "題面SHA256": "f7e16ba3a0dc40c2f627cdc3563e2305e8ce0441a6cbee35ba17335be39e8989",
+   "欄": "主",
+   "答": "23",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 23",
+    "短句：ben 有 card：s2 = n1(30)",
+    "短句：ben gave n3(7) card（失）：s4 = 前帳 − n3(7)",
+    "短句：sue 的 card 起點沒說：set s5",
+    "短句：sue 得 n3(7) card：s6 = 前帳 + n3(7)",
+    "所求：ben 的 card（現在）",
+    "答：23"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "自測-4": {
+   "題面SHA256": "b3777b20aba545254684137d1b838b38d8ac8b0148789f8210722b9a891831dd",
+   "欄": "拒",
+   "答": null,
+   "拒因": "生字 frobbed 方向多解（失去、得到）",
+   "步驟": [
+    "［英文讀解］沒答：生字 frobbed 方向多解（失去、得到）"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "自測-5": {
+   "題面SHA256": "fd8dc95eac23305543de7856c92c6788da5ca5d16f0b450784a5b78028e08564",
+   "欄": "拒",
+   "答": null,
+   "拒因": "生字 zorbed 方向多解（失去、得到）",
+   "步驟": [
+    "［英文讀解］沒答：生字 zorbed 方向多解（失去、得到）"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  }
+ }
+}

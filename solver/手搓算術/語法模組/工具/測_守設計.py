@@ -69,6 +69,23 @@ def 要(名, 真, 看=''):
 要('方言換完自測沒過（作者要的其實是 2）：改回去', '倍率(w)' in 碼 and '自測沒過' in str(報['沒換']), 報)
 碼, 報, *_ = 跑('數詞 = 3\n\n\ndef 甲(w):\n    return 倍率(w)\n')
 要('自己有東西叫 數詞：不換', '倍率(w)' in 碼 and '撞名' in str(報['沒換']), 報)
+碼, 報, *_ = 跑('_數 = {"one": 1, "two": 2}\n\n\ndef 找(w):\n    return _數.get(w, 0)\n')
+要('不認得的字回 0：提醒作者（視窗Gemini 的必過題）', any((x['規則'] == '不知道當成零' for x in 報['還要你改'])), 報)
+表1 = '{"現行格式": 2, "格式": {"2": {"行頭": {"有": "有｜", "變": "變｜"}, "欄": {"有": ["號", "名"], "變": ["怎", "幾"]}}}}'
+
+def 看行(表2: str, 部='') -> str:
+    with tempfile.TemporaryDirectory(prefix='測守_') as t:
+        for 夾, 表 in (('新', 表2), ('舊', 表1)):
+            Path(t, 夾, '概念').mkdir(parents=True)
+            Path(t, 夾, '工具', '方言表').mkdir(parents=True)
+            Path(t, 夾, '螺旋語版本表.json').write_text(表, encoding='utf-8')
+        Path(t, '新', '概念', '小部件.py').write_text(頭 + 部, encoding='utf-8')
+        return subprocess.run([sys.executable, '-B', '-X', 'utf8', str(此 / '守設計.py'), '看', str(Path(t, '新')), '--比', str(Path(t, '舊'))], capture_output=True, text=True, encoding='utf-8').stdout
+要('加一個新行頭：可以', '一種行兩個意思' not in (果 := 看行(表1.replace('"變": "變｜"', '"變": "變｜", "群": "群｜"').replace('"變": ["怎", "幾"]', '"變": ["怎", "幾"], "群": ["號"]'))), 果)
+要('舊的行頭改了欄：擋', '一種行兩個意思' in (果 := 看行(表1.replace('"變": ["怎", "幾"]', '"變": ["物", "值", "誰"]'))), 果)
+要('同一個行頭在表裡寫兩次：擋', '寫了兩次' in (果 := 看行(表1.replace('"變": ["怎", "幾"]', '"變": ["怎", "幾"], "變": ["物"]'))), 果)
+要('部件寫了沒登記的行：擋；登記過的不擋', '群｜' in (果 := 看行(表1, 'def 讀(行們):\n    return ["群｜1", "有｜1｜pen"]\n')) and 'L3｜有｜' not in 果, 果)
+要('部件拿正則比英文字：提醒；只認數字的不算', '部件自己比英文字：1 處' in (果 := 看行(表1, 'import re\n\n\ndef 讀(行們):\n    return re.match(r"\\\\d+", "3"), re.search(r"the rest", "a")\n')), 果)
 一 = {'寫': '幾打', '收': ['數'], '換成': '〔數〕 / 12', '匯入': 'import 數詞', '意思': '幾個 12', '查不到': ''}
 with tempfile.TemporaryDirectory(prefix='測守_') as t:
     夾 = Path(t, '工具', '方言表')
@@ -78,5 +95,28 @@ with tempfile.TemporaryDirectory(prefix='測守_') as t:
     subprocess.run([sys.executable, '-B', '-X', 'utf8', str(此 / '守設計.py'), '方言', t], capture_output=True)
     果 = {p.stem: [x['寫'] for x in json.loads(p.read_text(encoding='utf-8'))['寫法']] for p in 夾.glob('*.json')}
     要('兩個人都這樣寫、意思一樣：搬到共用；意思不一樣：各留各的', 果 == {'甲': [], '乙': ['半'], '丙': ['半'], '共用': ['幾打']}, 果)
+
+def 交(舊讀, 舊碼, 新讀, 新碼, 動):
+    sys.path.insert(0, str(此))
+    import 守設計
+    with tempfile.TemporaryDirectory(prefix='測守_') as t:
+        模 = Path(t, '專案', '手搓算術', '語法模組')
+        模.mkdir(parents=True)
+
+        def 寫(讀, 碼):
+            (模 / '描述入口.json').write_text(json.dumps({'讀者們': 讀, '拆句們': [], '沒人認才叫': '無', '事實種類們': []}, ensure_ascii=False), encoding='utf-8')
+            (模 / '探讀者.py').write_text(碼, encoding='utf-8')
+        g = lambda *a: subprocess.run(['git', '-C', t, '-c', 'user.name=測', '-c', 'user.email=t@t', *a], capture_output=True)
+        (寫(舊讀, 舊碼), g('init'), g('add', '-A'), g('commit', '-m', '舊'), 寫(新讀, 新碼))
+        return sum((x['規則'] == 偷 for x in 守設計.提交多的(t, [模 / n for n in 動])))
+偷 = '偷看'
+頭文 = '"""例：Tom has 5 pens. → 5"""\n'
+看, 沒看 = (頭文 + 'def 讀(句):\n    return thing.問句\n', 頭文 + 'def 讀(句):\n    return 句\n')
+要('舊檔這次才登記成讀者：偷看要擋', 交([], 看, ['探讀者'], 看, ['描述入口.json']) == 1)
+要('同上，又順手改了註解', 交([], 看, ['探讀者'], 看 + '# 註\n', ['描述入口.json', '探讀者.py']) == 1)
+一行 = 頭文 + 'def 讀(句):\n    x = thing.問句\n'
+要('同一行抄成兩行：多一處', 交(['探讀者'], 一行, ['探讀者'], 一行 + '    x = thing.問句\n', ['探讀者.py']) == 1)
+要('整行往後搬：不算', 交(['探讀者'], 一行, ['探讀者'], 一行.replace('    x =', '    y = 1\n    x ='), ['探讀者.py']) == 0)
+要('登記過的讀者新寫一處：擋', 交(['探讀者'], 沒看, ['探讀者'], 看, ['探讀者.py']) == 1)
 print(f"\n{('全過' if not 壞 else '沒過 ' + str(len(壞)) + ' 條')}")
 raise SystemExit(bool(壞))

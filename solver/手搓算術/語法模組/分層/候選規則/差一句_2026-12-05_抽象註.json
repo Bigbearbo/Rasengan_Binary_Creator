@@ -1,0 +1,776 @@
+[
+ {
+  "尺": "隨機開發",
+  "題號": "train-577",
+  "卡住句": "Each team is made up of 10 members, and each member needs a pair of roller skates to compete in and another pair of skates as a backup.",
+  "抽象洩漏": [
+   {
+    "模板": "A is made up of B, and C needs a D of roller E to compete in and another pair of skates as a F => There are B on A. C gets 2 pairs of E. One D is for competing. The other pair is for F",
+    "洩漏字": [
+     "pairs",
+     "One",
+     "competing"
+    ]
+   },
+   {
+    "模板": "Each A is made up of B members, and each member needs a C of roller D to compete in and another pair of skates as E => Every A has B people. Each person needs 2 pairs of D. One C is used during the competition. The other pair is kept as E",
+    "洩漏字": [
+     "pairs",
+     "One"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "隨機開發",
+  "題號": "train-2186",
+  "卡住句": "At first, he was driving at 80 miles/hour for about 6 hours, then the speed limit changed and he had to slow down to 60 miles/hour, and so he drove at this speed for 4 hours.",
+  "抽象洩漏": [
+   {
+    "模板": "At first, he was driving at A/B for about C, then D changed and he had to slow down to E/hour, and so he drove at this speed for F => Jeff drove A per B for C. Then D changed. He drove E per hour for F",
+    "洩漏字": [
+     "Jeff"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "隨機開發",
+  "題號": "train-4740",
+  "卡住句": "If 3 boys each make 12 muffins for a bake sale, and 2 other girls are making 20 muffins each, how many total muffins will be for sale?",
+  "抽象不準": [
+   {
+    "模板": "If A boys each make B for a bake sale, and C other girls are making D muffins each, how many total muffins will be for sale? => There are A boys. Each boy makes B. There are C girls. Each girl makes D muffins. How many muffins are there in total?",
+    "改後": false,
+    "答": null
+   }
+  ]
+ },
+ {
+  "尺": "隨機開發",
+  "題號": "train-5206",
+  "卡住句": "The control plant with no fertilizer grows 36 inches high, the plant with bone meal grows to 125% of the height of the control plant, and the cow manure plant grows to 200% of the height of the bone meal plant.",
+  "抽象洩漏": [
+   {
+    "模板": "A with no fertilizer grows B inches high, the plant with C grows to D of the height of the control plant, and E grows to F of the height of G => A grows B inches. G grows D as tall as the control plant. E grows F as tall as the C plant",
+    "洩漏字": [
+     "tall",
+     "tall"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "隨機開發",
+  "題號": "train-6719",
+  "卡住句": "One-third of them are girls.",
+  "抽象洩漏": [
+   {
+    "模板": "A of them are B => A of the children are B. The rest are boys",
+    "洩漏字": [
+     "children",
+     "boys"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "隨機開發",
+  "題號": "train-7122",
+  "卡住句": "Mark bought 2 pounds of tomatoes for $5 per pound and 5 pounds of apples, at $6 per pound.",
+  "抽象洩漏": [
+   {
+    "模板": "A bought B of C for D per E and F of G, at H per pound => A bought B of C. Each E of tomatoes costs D. Mark bought F of G. Each pound of apples costs H",
+    "洩漏字": [
+     "Mark"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "尺二",
+  "題號": "train-5481",
+  "卡住句": "Calvin and Phoebe each have 8 more pastries than Frank but only five less than Grace.",
+  "抽象洩漏": [
+   {
+    "模板": "A and B each have C than D but only five less than E => A has C than D. B has 8 more pastries than Frank. Calvin has 5 less pastries than E",
+    "洩漏字": [
+     "pastries",
+     "Frank",
+     "Calvin",
+     "pastries"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "尺二",
+  "題號": "train-3825",
+  "卡住句": "Pat then added 5 of the removed jellybeans back in, and then removed 4 more.",
+  "抽象洩漏": [
+   {
+    "模板": "A then added B of the removed jellybeans back in, and then removed C => A put B jellybeans back into the jar. Pat then took out C jellybeans",
+    "洩漏字": [
+     "Pat"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "開發",
+  "題號": "mawps-5vJzJQYLLMKYZrez",
+  "卡住句": "Helen awarded him some more.",
+  "抽象洩漏": [
+   {
+    "模板": "A awarded him some more => A gave Candace some books. Candace received more books from Helen",
+    "洩漏字": [
+     "Candace",
+     "Candace",
+     "Helen"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "開發",
+  "題號": "asdiv-nluds-0354",
+  "卡住句": "If Lizzie's group is composed of 54 people and they have 17 more members than the other group, how many people are working together to clean the city?",
+  "抽象不準": [
+   {
+    "模板": "If A is composed of B and they have C more members than D, how many people are working together to clean E? => A has B. They have C more people than D. How many people are working together to clean E?",
+    "改後": false,
+    "答": null
+   },
+   {
+    "模板": "If A is composed of B and they have C more members than D, how many people are X together to clean E? => A has B. They have C more people than D. How many people are X together to clean E?",
+    "改後": false,
+    "答": null
+   }
+  ]
+ },
+ {
+  "尺": "開發",
+  "題號": "asdiv-nluds-0497",
+  "卡住句": "Susie and her sister gathered all 98 of their teddy bears and placed them on the shelves in their bedroom.",
+  "抽象洩漏": [
+   {
+    "模板": "A and her B gathered all C of their D and placed them on E in their bedroom => A and her B have C D. They put the teddy bears on E",
+    "洩漏字": [
+     "teddy"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "開發",
+  "題號": "svamp-chal-923",
+  "卡住句": "The book had 3 chapters, each with the same number of pages.",
+  "抽象洩漏": [
+   {
+    "模板": "A had B, each with C of D => A has B. Each chapter has C of D",
+    "洩漏字": [
+     "chapter"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "開發",
+  "題號": "train-485",
+  "卡住句": "He works 35 hours a week, spread equally over 5 workdays.",
+  "抽象洩漏": [
+   {
+    "模板": "He works A hours a week, spread equally over B => He works A hours in a week. The week has B. The hours are divided equally among the workdays",
+    "洩漏字": [
+     "workdays"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "mawps-QXBMBUhwkzFAYpwS",
+  "卡住句": "Frieda awarded him some more.",
+  "抽象洩漏": [
+   {
+    "模板": "A awarded him some more => A gave Robert some strawberries. Robert had more strawberries after that",
+    "洩漏字": [
+     "Robert",
+     "Robert"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "mawps-0qhgRkzrjJOcxRtB",
+  "卡住句": "Matthew awarded him some more.",
+  "抽象洩漏": [
+   {
+    "模板": "A awarded him some more => A gave Marsha some plums. Marsha received more plums from Matthew",
+    "洩漏字": [
+     "Marsha",
+     "plums",
+     "Marsha",
+     "plums",
+     "Matthew"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "mawps-eOa9tZbEd8DRSBF0",
+  "卡住句": "Benny bought 7 dozen eggs from the grocery store to bake some cakes.",
+  "抽象洩漏": [
+   {
+    "模板": "A bought B from C to bake some D => A bought B. Benny bought eggs from C. Benny bought eggs to bake D",
+    "洩漏字": [
+     "Benny",
+     "eggs",
+     "Benny",
+     "eggs"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "mawps-dNirC0vAyIkz8h4I",
+  "卡住句": "Juan awarded him some more.",
+  "抽象洩漏": [
+   {
+    "模板": "A awarded him some more => A gave Christina some avocado. Christina had more avocado after that",
+    "洩漏字": [
+     "Christina",
+     "avocado",
+     "Christina",
+     "avocado"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "mawps-WmCxnH52jebLoaiy",
+  "卡住句": "Each box holds 6 blocks and there are 5 boxes in a case.",
+  "抽象不準": [
+   {
+    "模板": "A X B and there are C in D => A X B. There are C in D",
+    "改後": false,
+    "答": null
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "mawps-bqI6XBSDkB9NXpoD",
+  "卡住句": "Virginia awarded him some more.",
+  "抽象洩漏": [
+   {
+    "模板": "A awarded him some more => A gave Angeline some nectarines. Angeline received more nectarines",
+    "洩漏字": [
+     "Angeline",
+     "nectarines",
+     "Angeline",
+     "nectarines"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "mawps-mNZRAz2HXaPMkqeL",
+  "卡住句": "David awarded him some more.",
+  "抽象洩漏": [
+   {
+    "模板": "A awarded him some more => A gave Robert some pears. Robert had more pears after that",
+    "洩漏字": [
+     "Robert",
+     "pears",
+     "Robert",
+     "pears"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "asdiv-nluds-0098",
+  "卡住句": "If she sharpens two inches off on Monday and two inches on Tuesday, how long will her pencil be then?",
+  "抽象不準": [
+   {
+    "模板": "If she sharpens two inches off on A and two inches on B, how long will her C be then? => She sharpens 2 inches on A. She sharpens 2 inches on B. How long is her C then?",
+    "改後": false,
+    "答": null
+   }
+  ],
+  "抽象洩漏": [
+   {
+    "模板": "If she sharpens two inches off on A and two inches on B, how long will her C be then? => On A, she removes 2 inches from the C. On B, she removes 2 inches again. How long is the pencil now?",
+    "洩漏字": [
+     "pencil"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "asdiv-nluds-0250",
+  "卡住句": "On his ride home, he counted 36 students sitting on the left side of the bus and 27 sitting on the right.",
+  "抽象洩漏": [
+   {
+    "模板": "On his ride home, he counted A sitting on B of the bus and C sitting on D => Buddy saw A on B. He saw C students on D side",
+    "洩漏字": [
+     "Buddy",
+     "students"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "asdiv-nluds-0292",
+  "卡住句": "There she gave 51 sets of Egyptian mask from her collection of 90.",
+  "抽象洩漏": [
+   {
+    "模板": "There she gave A of Egyptian mask from her collection of B => Alicia had B sets of masks. She gave away A",
+    "洩漏字": [
+     "Alicia",
+     "sets",
+     "masks"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "asdiv-nluds-0684",
+  "卡住句": "Hilt bought 15 boxes of citrus fruits from a fundraiser.",
+  "抽象洩漏": [
+   {
+    "模板": "A bought B of C from D => Mrs. A bought B. Each box is C. They came from D",
+    "洩漏字": [
+     "Mrs"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "asdiv-nluds-0902",
+  "卡住句": "Now Mark has exactly double the number of marbles that Evan has.",
+  "抽象洩漏": [
+   {
+    "模板": "Now A has exactly double the number of marbles that B has => A has two times as many marbles as B. Mark has more marbles than Evan",
+    "洩漏字": [
+     "Mark",
+     "Evan"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "asdiv-nluds-1653",
+  "卡住句": "During a class election the ratio of students who voted for candidate A compared to candidate B was 2:1.",
+  "抽象洩漏": [
+   {
+    "模板": "During a class election the ratio of students who voted for A compared to B was 2:1 => The ratio of votes for A to B is 2 to 1. Candidate a's votes are twice as many as candidate b's votes",
+    "洩漏字": [
+     "votes",
+     "Candidate",
+     "votes",
+     "candidate",
+     "votes"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "asdiv-nluds-1931",
+  "卡住句": "Gwen prepared ninety-eight books to sell in the flea market.",
+  "抽象洩漏": [
+   {
+    "模板": "A prepared B-C to sell in D => A had B-C. She was going to sell them in D",
+    "洩漏字": [
+     "She"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "asdiv-nluds-2113",
+  "卡住句": "A company was offering a special on cell phones for $2 each.",
+  "抽象洩漏": [
+   {
+    "模板": "A was offering B on C for D each => A has B. The special is on C. Each cell phone costs D",
+    "洩漏字": [
+     "phone"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "外池",
+  "題號": "svamp-chal-129",
+  "卡住句": "Over the weekend Fred delivered newspapers earning 111 dollars and washed cars earning 34 dollars.",
+  "抽象洩漏": [
+   {
+    "模板": "Over the weekend A delivered B earning C and washed D earning E => A earned C from delivering B. Fred earned E from washing D",
+    "洩漏字": [
+     "Fred"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-A1三十四-反例-2#2",
+  "卡住句": "Priya has baked 45 cookies so far, but the bake sale calls for 63 cookies.",
+  "抽象洩漏": [
+   {
+    "模板": "A has baked B so far, but C calls for D => A has made B. C needs D",
+    "洩漏字": [
+     "needs"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-A1三十二-時序帳-6#1",
+  "卡住句": "She shared 9 candies with Ben.",
+  "抽象洩漏": [
+   {
+    "模板": "She shared A with B => Sara gave A to B",
+    "洩漏字": [
+     "Sara"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-讀英文十三-省略ones#1",
+  "卡住句": "She traded 8 stickers with a friend and later received 15 new ones for her birthday.",
+  "抽象洩漏": [
+   {
+    "模板": "She traded A with B and later received C new ones for her D => She gave A to B. She got C new stickers for her D",
+    "洩漏字": [
+     "stickers"
+    ]
+   },
+   {
+    "模板": "She traded A with B and later received C new ones for her D => She gave A to B. She received C stickers on her D",
+    "洩漏字": [
+     "stickers"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-讀英文十三-一盒的量#2",
+  "卡住句": "He traded 15 stickers with his classmate.",
+  "抽象洩漏": [
+   {
+    "模板": "He traded A with his B => Sam gave A to his B",
+    "洩漏字": [
+     "Sam"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-讀英文十九-NIM反例-Priya#2",
+  "卡住句": "He sold 9 cards at a yard sale, and later that week bought 22 new ones from a hobby shop.",
+  "抽象洩漏": [
+   {
+    "模板": "He sold A at a yard sale, and later that week bought B new ones from C => Jordan sold A. Jordan bought B cards from C",
+    "洩漏字": [
+     "Jordan",
+     "Jordan",
+     "cards"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-A1四十一-百分比補集-反動作#1",
+  "卡住句": "The organizer of a charity gala anticipates 600 guests, yet roughly 5% are typically no-shows.",
+  "抽象不準": [
+   {
+    "模板": "A of a charity gala anticipates B, yet roughly C are typically no-shows => A expects B. About C of them usually don't show up",
+    "改後": false,
+    "答": null
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-讀英文二七-需主-反1#2",
+  "卡住句": "Sara needs 50 seashells for her art project.",
+  "抽象洩漏": [
+   {
+    "模板": "A needs B for her art project => A needs B. Sara has no seashells yet. Sara wants to collect seashells for her art",
+    "洩漏字": [
+     "Sara",
+     "seashells",
+     "Sara",
+     "seashells"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-讀英文二十-AdaBen-給出#0",
+  "卡住句": "He traded 8 of them to his friend Liam.",
+  "抽象洩漏": [
+   {
+    "模板": "He traded A of them to his friend B => He gave A stickers to B",
+    "洩漏字": [
+     "stickers"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-A1四十二-關係量-換時點-1#1",
+  "卡住句": "Lena baked 15 more cookies than Marco yesterday.",
+  "抽象洩漏": [
+   {
+    "模板": "A baked B more cookies than C yesterday => A baked cookies. C baked B fewer cookies than Lena",
+    "洩漏字": [
+     "Lena"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-A1四十二-關係量-換時點-1#2",
+  "卡住句": "Oscar planted 20 more trees than Nina yesterday.",
+  "抽象洩漏": [
+   {
+    "模板": "A planted B more trees than C yesterday => A planted trees. C planted B fewer trees than Oscar",
+    "洩漏字": [
+     "Oscar"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-A1三十九-百分比問部分-7#0",
+  "卡住句": "All the remaining students joined the band.",
+  "抽象不準": [
+   {
+    "模板": "All the remaining A X B => The rest of the A X B",
+    "改後": false,
+    "答": null
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-A1三十七-乘積速率-1#0",
+  "卡住句": "Maya arranged 40 boxes of candles with 15 candles in every box, finishing the job in 8 hours.",
+  "抽象失敗": [
+   "Maya arranged 40 boxes. Each box has 15 candles. Maya finished arranging all boxes in 8 hours."
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-A1三十八-比例分配-2#0",
+  "卡住句": "During the school fair, Maya collected red marbles and blue marbles in the ratio of 3:5.",
+  "抽象洩漏": [
+   {
+    "模板": "During the school fair, A collected red marbles and B in C of 3:5 => A collected red and B. C of red to blue marbles is 3:5",
+    "洩漏字": [
+     "blue"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-讀英文二一-一件率-反#2",
+  "卡住句": "Later, 5 more sailboats sailed in.",
+  "抽象洩漏": [
+   {
+    "模板": "Later, A more sailboats sailed in => Later, A sailboats came into the harbor",
+    "洩漏字": [
+     "harbor"
+    ]
+   },
+   {
+    "模板": "Later, A sailed in => A joined the harbor",
+    "洩漏字": [
+     "harbor"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-使用者規則二-反推帳-1#1",
+  "卡住句": "Once she traded 12 of them with a friend, 28 were left in her album.",
+  "抽象洩漏": [
+   {
+    "模板": "Once she traded A of them with a B, C were left in her album => Aisha gave A stickers to her B. Then she had C stickers left",
+    "洩漏字": [
+     "Aisha",
+     "stickers",
+     "stickers"
+    ]
+   },
+   {
+    "模板": "Once she traded A of them with a friend, B were left in her C => Aisha gave away A stickers. Now she has B stickers in her C",
+    "洩漏字": [
+     "Aisha",
+     "stickers",
+     "stickers"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-使用者規則二-反推帳-1#2",
+  "卡住句": "He misplaced 8 of them on the way home and ended up with 37 in his binder.",
+  "抽象洩漏": [
+   {
+    "模板": "He misplaced A of them on B home and ended up with C in his D => Omar lost A cards on B home. He has C cards left in his D",
+    "洩漏字": [
+     "Omar",
+     "cards",
+     "cards"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-A1四十八-反推起點-換數#0",
+  "卡住句": "She shared half of it with her brother, then bought a snack for $8.",
+  "抽象洩漏": [
+   {
+    "模板": "She shared A of it with her B, then bought C for D => Maya gave A of the money to her B. Then she spent D on C",
+    "洩漏字": [
+     "Maya",
+     "money"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-A1三十九-需求減已做-1#1",
+  "卡住句": "So far, she has collected $18 from her grandparents, $12 from her uncle, and $5 from a cousin.",
+  "抽象洩漏": [
+   {
+    "模板": "So far, she has collected A from her B, C from her D, and E from a F => Sophia has A from her B. Sophia has C from her D. Sophia has E from her F",
+    "洩漏字": [
+     "Sophia",
+     "Sophia",
+     "Sophia"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-A1四十九-合計守恆-買進#0",
+  "卡住句": "Maria gets 6 more stickers as a gift.",
+  "抽象洩漏": [
+   {
+    "模板": "A gets B more stickers as C => A gets B stickers. Maria receives stickers as C",
+    "洩漏字": [
+     "Maria"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-使用者規則七-地點片語-3#0",
+  "卡住句": "She dropped 4 of them, but later found 9 more along the beach.",
+  "抽象洩漏": [
+   {
+    "模板": "She dropped A of them, but later found B more along the beach => Lena lost A seashells. Then she found B seashells",
+    "洩漏字": [
+     "Lena",
+     "seashells",
+     "seashells"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-使用者規則六-場所帳-51#0",
+  "卡住句": "After 3 boys left the library, another 4 girls entered the library.",
+  "抽象不準": [
+   {
+    "模板": "After A X B, another C entered the library => A X B. C went into the library",
+    "改後": false,
+    "答": null
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-讀英文三三-NIM七-預設零-1#0",
+  "卡住句": "He traded 24 of them with a classmate, then won 19 more at a school fair.",
+  "抽象洩漏": [
+   {
+    "模板": "He traded A of them with B, then won C more at D => Liam gave A stickers to B. Liam got C stickers at D",
+    "洩漏字": [
+     "Liam",
+     "stickers",
+     "Liam",
+     "stickers"
+    ]
+   }
+  ]
+ },
+ {
+  "尺": "NIM",
+  "題號": "變形-使用者規則二-物品帳-5#2",
+  "卡住句": "On her way home she handed 7 to her cousin and dropped 3 in the sand.",
+  "抽象洩漏": [
+   {
+    "模板": "On her way home she handed A to her B and dropped C in D => Nina gave A seashells to her B. Nina dropped C seashells in D",
+    "洩漏字": [
+     "Nina",
+     "seashells",
+     "Nina",
+     "seashells"
+    ]
+   },
+   {
+    "模板": "On her way home she handed A to her B and dropped C in the sand => Nina gave A seashells to her B. Then she dropped C seashells",
+    "洩漏字": [
+     "Nina",
+     "seashells",
+     "seashells"
+    ]
+   },
+   {
+    "模板": "On her way home she handed A to her B and dropped C in the sand => Nina gave A seashells to her B. She also dropped C seashells",
+    "洩漏字": [
+     "Nina",
+     "seashells",
+     "seashells"
+    ]
+   }
+  ]
+ }
+]

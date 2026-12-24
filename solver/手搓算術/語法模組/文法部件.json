@@ -226,7 +226,8 @@
    "jewelry.n.01"
   ],
   "車": [
-   "vehicle.n.01"
+   "vehicle.n.01",
+   "public_transport.n.01"
   ],
   "容器": [
    "container.n.01"
@@ -237,6 +238,7 @@
   "地方": [
    "location.n.01",
    "structure.n.01",
+   "facility.n.01",
    "area.n.05",
    "geographical_area.n.01",
    "way.n.06"
@@ -246,7 +248,14 @@
    "time_unit.n.01"
   ],
   "錢": [
-   "money.n.01"
+   "money.n.01",
+   "monetary_unit.n.01"
+  ],
+  "度量": [
+   "unit_of_measurement.n.01"
+  ],
+  "家具": [
+   "furniture.n.01"
   ],
   "東西": [
    "artifact.n.01",
@@ -254,6 +263,126 @@
    "matter.n.03"
   ]
  },
+ "動作型別": {
+  "有": [
+   "have.v.01",
+   "have.v.02",
+   "own.v.01",
+   "possess.v.01",
+   "hold.v.11",
+   "hold.v.02",
+   "incorporate.v.02",
+   "keep.v.01"
+  ],
+  "是": [
+   "be.v.01"
+  ],
+  "用錢換進來": [
+   "buy.v.01"
+  ],
+  "用錢換出去": [
+   "sell.v.01"
+  ],
+  "拿到": [
+   "get.v.01",
+   "find.v.01",
+   "take.v.08",
+   "gather.v.01",
+   "roll_up.v.02",
+   "win.v.01",
+   "pick.v.02"
+  ],
+  "交出去": [
+   "transfer.v.05",
+   "give.v.01",
+   "give.v.03",
+   "give.v.08",
+   "lend.v.01",
+   "send.v.01",
+   "send.v.02",
+   "mail.v.01",
+   "distribute.v.01",
+   "spend.v.02",
+   "pay.v.01"
+  ],
+  "用掉": [
+   "consume.v.02",
+   "eat.v.01",
+   "drink.v.01",
+   "use.v.01",
+   "lose.v.01",
+   "discard.v.01"
+  ],
+  "放": [
+   "put.v.01",
+   "load.v.01",
+   "pour.v.01",
+   "insert.v.02"
+  ],
+  "移動": [
+   "travel.v.01",
+   "move.v.02",
+   "leave.v.01",
+   "arrive.v.01",
+   "move.v.03"
+  ],
+  "做出": [
+   "make.v.03",
+   "create_from_raw_material.v.01",
+   "create.v.05",
+   "produce.v.02",
+   "bake.v.01"
+  ]
+ },
+ "動向補": {
+  "admit": "看情況",
+  "attend": "不動",
+  "play": "不動",
+  "visit": "不動",
+  "meet": "不動",
+  "greet": "不動",
+  "help": "不動",
+  "sing": "不動",
+  "hire": "",
+  "rent": "",
+  "charge": "",
+  "deliver": ""
+ },
+ "動型補": {
+  "make": "做出",
+  "take": "拿到",
+  "share": "做",
+  "cut": "做",
+  "save": "有"
+ },
+ "主型補": {
+  "stage": "地方",
+  "coin": "東西",
+  "stamp": "東西",
+  "class": "一群人",
+  "group": "一群人",
+  "head": "不明",
+  "fry": "食物",
+  "brownie": "食物"
+ },
+ "主型先後": [
+  "人",
+  "一群人",
+  "動物",
+  "錢",
+  "時間",
+  "度量",
+  "車",
+  "家具",
+  "容器",
+  "穿戴",
+  "讀物",
+  "食物",
+  "飲料",
+  "植物",
+  "地方",
+  "東西"
+ ],
  "一群": [
   "social_group.n.01",
   "gathering.n.01",
@@ -284,6 +413,25 @@
    "時間"
   ]
  },
+ "只是想的": [
+  "dream",
+  "daydream",
+  "imagine",
+  "fantasize",
+  "envision",
+  "visualize",
+  "pretend",
+  "wish"
+ ],
+ "常一起算的": [
+  "invite",
+  "bring",
+  "take",
+  "join",
+  "accompany",
+  "meet",
+  "host"
+ ],
  "沒做成": [
   "forget",
   "refuse",
@@ -502,6 +650,24 @@
   "little": "不可數",
   "a little": "不可數",
   "a": "可數單",
-  "an": "可數單"
- }
+  "an": "可數單",
+  "how many": "可數複",
+  "how much": "不可數"
+ },
+ "雙賓動詞": [
+  "give",
+  "send",
+  "buy",
+  "tell",
+  "show",
+  "offer",
+  "lend",
+  "pass",
+  "bring",
+  "hand",
+  "teach",
+  "make",
+  "write",
+  "read"
+ ]
 }

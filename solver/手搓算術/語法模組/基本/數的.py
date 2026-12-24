@@ -1,0 +1,177 @@
+# -*- coding: utf-8 -*-
+import re
+from fractions import Fraction
+import 數詞
+import 螺旋語 as 語
+from 基本.共用 import 是次數, 實, 開頭那群, 號, 先行, 是份, 表, 成組物, 說別的
+from 常識 import 問值
+_幾倍 = '(?i) (?:times )?as (?:many|much)\\b| times\\b| the (?:number|amount) of\\b'
+
+def _跟(文, 起, 迄, 有) -> tuple:
+    中 = [t for t in 文 if 起 <= t.idx < 迄]
+    if not 中:
+        return ('', '省略')
+    if any((t.text == '$' for t in 中)) and (物 := 說別的(next((t for t in 中 if t.text == '$')))) is not None and (號(物) in 有):
+        return (號(物), '修')
+    if any((t.text == '$' for t in 中)):
+        return (號(next((t for t in 中 if t.text == '$'))), '幾個')
+    for t in 中:
+        if any((c.text.lower() == 'of' and c.i > t.i for c in t.children)) and (受 := 先行(t)) != t:
+            return (號(受), '其中')
+        if t.head.text == 'of' and t.head.i > t.i:
+            continue
+    for t in 中:
+        if t.pos_ == 'NUM' and t.dep_ == 'nsubj' and (先行(t) != t):
+            return (號(先行(t)), '其中')
+        頭 = t
+        while (頭.i in {x.i for x in 中} or 頭.text.lower() in ('more', 'fewer', 'less', 'additional', 'extra')) and 頭.head != 頭 and (頭.dep_ in ('nummod', 'quantmod', 'amod', 'advmod', 'npadvmod', 'det', 'compound', 'predet')):
+            頭 = 頭.head
+        if 號(頭) in 有:
+            return (號(頭), '幾個')
+    末 = 中[-1].i + 1
+    if 末 < len(文) and 文[末].text.lower() == 'of':
+        後 = next((t for t in 文[末 + 1:] if 號(t) in 有 or (t.pos_ == 'PRON' and t.dep_ != 'poss')), None)
+        return (號(後), '其中') if 後 is not None else ('', '省略')
+    return ('', '省略')
+
+def _字母編號(文, 有) -> list:
+    return [語.行('數', t.text, t.text, t.idx, 號(t.head), '編號', '認數') for t in 文 if len(t.text) == 1 and t.pos_ == 'SYM' and t.text.isupper() and (t.dep_ == 'appos') and (號(t.head) in 有)]
+
+def 認數(句, 文, 行們):
+    import 數
+    有, 出, 蓋 = ({d['號'] for d in 語.取欄(行們, '詞')}, [], [])
+    import 句子成分
+    import 編號
+    們 = 數.吃數(句)
+    for 甲, 乙 in zip(們, 們[1:]):
+        if re.fullmatch('(?i) and (?:an? )?', 句[甲.迄:乙.起]) and re.match(' ?dozen\\b', 句[乙.迄:] if 乙.種類 != '打' else 'dozen') and (乙.值 in (Fraction(1, 2), Fraction(6))):
+            打 = 問值.問('dozen', '一組幾個')
+            們 = [甲._replace(值=甲.值 * 打 + 打 / 2, 迄=句.index('dozen', 乙.起) + 5, 種類='打') if x is 甲 else x for x in 們 if x is not 乙]
+    for n in 們:
+        迄 = n.迄 + (len(句[n.迄:]) - len(句[n.迄:].lstrip()) and 0)
+        蓋.append((n.起, n.迄))
+        跟, 怎 = _跟(文, n.起, 迄, 有)
+        後 = next((t for t in 文 if t.idx >= n.迄), None)
+        if 後 is not None and (組 := 成組物(後)):
+            蓋[-1] = (n.起, 後.idx + len(後.text))
+            出.append(語.行('數', n.值 * 組[0], 句[n.起:後.idx + len(後.text)], n.起, 號(組[1]), '幾個', '認數'))
+            continue
+        if n.種類 == '成組' and 後 is not None and (後.pos_ == 'NUM'):
+            出.append(語.行('數', 1, 句[n.起], n.起, next((號(t) for t in 文 if n.起 < t.idx < n.迄 and 號(t) in 有), ''), '幾個', '認數'))
+            continue
+        if n.種類 == '成組' and 跟 and (字 := re.search('([a-z]+) of$', 句[n.起:n.迄].lower())):
+            物 = next((t for t in 文 if 號(t) == 跟))
+            出.append(語.行('數', n.值 / 問值.問(字[1], '一組幾個') * 問值.問(字[1], '一組幾個', 物.text), 句[n.起:n.迄], n.起, 跟, '幾個', '認數'))
+            continue
+        if re.fullmatch('(?i)a quarter', 句[n.起:n.迄]) and (幣 := next((t for t in 文 if n.起 <= t.idx < n.迄 and t.text.lower() == 'quarter' and (號(t) in 有)), None)) is not None:
+            出.append(語.行('數', 1, 句[n.起:n.起 + 1], n.起, 號(幣), '幾個', '認數'))
+            continue
+        if n.種類 == '分數詞' and 句[n.起:n.迄].lower().endswith(' quarters') and (not re.match(' of\\b', 句[n.迄:])) and ((幣 := next((t for t in 文 if t.text.lower() == 'quarters' and 號(t) in 有), None)) is not None):
+            出.append(語.行('數', n.值 * 4, 句[n.起:n.迄 - 9], n.起, 號(幣), '幾個', '認數'))
+            continue
+        if re.match(_幾倍, 句[n.迄:]) and (not any((是次數(t) and t.idx >= n.迄 and (not 句[n.迄:t.idx].strip()) for t in 文))):
+            跟, 怎 = (跟 or next((號(t) for t in 文 if t.idx >= n.迄 and 號(t) in 有), ''), '倍')
+        if (後面 := re.match('(?i) (?:times )?as (many|much)(?= (?:on|in|at|during|from|to)\\b| ?[.,])', 句[n.迄:])) and (字 := next((t for t in 文 if t.idx == n.迄 + 後面.start(1)), None)) is not None:
+            跟, 怎 = (號(字), '倍')
+        if n.種類 == '倍數詞' and 跟 and re.match(' the [a-z]+ of\\b', 句[n.迄:]) and (句[n.起:n.迄].lower() != 'half'):
+            怎 = '倍'
+        if not 跟 and n.迄 < len(句) and (句[n.迄] == '-') and ((後 := next((t for t in 文 if t.idx > n.迄 and 號(t) in 有), None)) is not None):
+            跟, 怎 = (號(後), '修')
+        if any((t.text.lower() in ('except', 'but') and t.i and (文[t.i - 1].text.lower() == 'all') and (t.idx + len(t.text) + 1 == n.起) for t in 文)):
+            怎 = '除了'
+        if n.種類 == '倍數詞' or re.match(' (?:times )?as [a-z]+ as\\b', 句[n.迄:]):
+            if (形 := re.match(' (?:times )?as ([a-z]+) as\\b', 句[n.迄:])) and (字 := next((t for t in 文 if t.idx == n.迄 + 形.start(1)), None)) is not None:
+                跟, 怎 = (號(字), '倍')
+        if n.種類 == '倍數詞' and 句[n.起:n.迄].lower() in ('double', 'triple') and ((後 := next((t for t in 文 if t.idx > n.迄), None)) is not None) and (後.pos_ == 'NOUN') and (後.dep_ in ('compound', 'nmod') or 後.head.i > 後.i):
+            continue
+        if n.種類 == '整數' and n.值 > 1 and (怎 == '幾個') and ((物 := next((t for t in 文 if 號(t) == 跟), None)) is not None) and (物.tag_ == 'NN') and any((c.text.lower() in ('a', 'an') and c.idx < n.起 for c in 物.children)) and any((c.dep_ in ('compound', 'nmod', 'amod') and c.idx > n.起 for c in 物.children)):
+            怎 = '修'
+        if (次 := next((t for t in 文 if t.idx == n.起 and 是次數(t)), None)) is not None:
+            跟, 怎 = (號(次), '次數')
+        if any((是次數(t) and 號(t) == 跟 for t in 文)):
+            怎 = '次數'
+        if n.種類 == '百分比' and 怎 == '幾個':
+            怎 = '幾成'
+        if (m := re.fullmatch('(?i)an? ([a-z]+)', 句[n.起:n.迄])) and (第 := 問值.問(m[1], '第幾')) and (怎 == '幾個') and (not re.match(' of\\b', 句[n.迄:])) and ((頭 := next((t for t in 文 if 號(t) == 跟))).tag_ == 'NN') and (號(頭).rstrip('0123456789') not in ('度量', '容器', '時間', '錢')):
+            出.append(語.行('數', 第, 句[n.起:n.迄], n.起, 跟, '第幾', '認數'))
+            continue
+        前 = next((t for t in reversed(文) if t.idx + len(t.text) <= n.起), None)
+        if 跟 and 怎 == '幾個' and (前 is not None) and (號(前) == 跟) and (前.tag_ in ('NN', 'NNP')) and (句[前.idx + len(前.text):n.起] == ' ') and (n.種類 == '整數') and (前.text.lower() in {*編號._詞['東西'], *編號._詞['有次序']} or not 句子成分.是人名(前.text)) and (not re.match(' ?:', 句[n.迄:])):
+            怎 = '編號'
+        if n.種類 == '序數' and 跟:
+            怎 = '第幾'
+        if not 跟 and (自 := next((t for t in 文 if n.起 <= t.idx < n.迄 and (t.dep_ in ('nsubj', 'nsubjpass', 'dobj', 'pobj', 'attr', 'conj', 'appos') or (t.dep_ in ('nummod', 'npadvmod') and t.head.text.lower() in ('more', 'fewer', 'less'))) and 號(t).startswith('字')), None)):
+            跟 = 號(自)
+        出.append(語.行('數', n.值, 句[n.起:n.迄], n.起, 跟, 怎, '認數'))
+    出 += [語.行('數', 數詞.次數詞[t.text.lower()], t.text, t.idx, 號(t), '次數', '認數') for t in 文 if t.text.lower() in 數詞.次數詞 and 是次數(t) and (not any((a <= t.idx < b for a, b in 蓋)))]
+    for t in 文:
+        if t.text.lower() in ('a', 'an') and t.dep_ == 'det' and (號(t.head) in 有) and (not any((d['跟'] == 號(t.head) for d in 語.取欄(出, '數')))) and (not any((a <= t.idx < b for a, b in 蓋))):
+            出.append(語.行('數', 1, t.text, t.idx, 號(t.head), '幾個', '認數'))
+    for t in 文:
+        if 號(t) in 有 and 問值.問(t.text, '一組幾個') and (成組物(t) is None) and (t.head.text.lower() == 'per' or t.dep_ == 'npadvmod' or any((c.text.lower() in ('each', 'every') for c in t.children))):
+            物 = next((x for x in 文 if x.dep_ in ('nsubj', 'dobj', 'nsubjpass') and 號(x) in 有), None)
+            出 = [x for x in 出 if 語.取欄([x], '數')[0]['跟'] != 號(t)] + [語.行('數', 問值.問(t.text, '一組幾個', 物.text if 物 is not None else ''), t.text, t.idx, 號(t), '幾個', '認數')]
+    for t in 文:
+        if t.text.lower() == 'all' and t.i + 1 < len(文) and (文[t.i + 1].text.lower() in ('but', 'except')):
+            continue
+        if (t.text.lower() in 表()['沒說死的數'] or (t.text.lower() in ('number', 'amount', 'total') and 是份(t))) and (not any((a <= t.idx < b for a, b in 蓋))) and (t.dep_ in ('det', 'amod', 'predet') or any((c.text.lower() == 'of' for c in t.children))):
+            出.append(語.行('數', t.text.lower(), t.text, t.idx, *_跟(文, t.idx, t.idx + len(t.text), 有), '認數'))
+    return 出 + _字母編號(文, 有)
+
+def _在哪句(t, 物):
+    外 = {物, *(a for a in 物.ancestors if a.pos_ in ('NOUN', 'NUM', 'PROPN') and a.i < 物.i)}
+    return next((a for a in (t, *t.ancestors) if a.dep_ in ('relcl', 'acl') and (a.head in 外 or 實(a.head) == 物) or (a.dep_ == 'pcomp' and 物 in a.children)), None)
+
+def 不帶(句, 文, 行們):
+    的 = {號(t): t for t in reversed(list(文))}
+    出 = []
+    for 數 in 語.取欄(行們, '數'):
+        物 = 的.get(數['跟'])
+        if 數['怎麼跟'] not in ('其中', '倍', '幾成') or not any((c.isdigit() for c in 數['值'])) or 物 is None:
+            continue
+        在 = _在哪句(next((t for t in 文 if t.idx + len(t.text) > int(數['位']))), 物)
+        出 += [語.行('不帶', d['號'], d['角色'], d['誰'], 數['位'], '不帶') for d in 語.取欄(行們, '角') if d['誰'] == 數['跟'] and d['號'] in 的 and (_在哪句(的[d['號']], 物) != 在)]
+    return list(dict.fromkeys(出))
+
+def 從哪群(句, 文, 行們):
+    出 = []
+    for t in 文:
+        if t.text.lower() not in ('of', 'among') or (t.pos_ != 'ADP' and t.dep_ != 'prep'):
+            continue
+        for k in (c for c in t.children if c.dep_ == 'pobj'):
+            數們 = [d for d in 語.取欄(行們, '數') if d['怎麼跟'] == '其中' and int(d['位']) < t.idx and (d['跟'] in (號(k), 號(實(k))))]
+            多 = [] if 數們 else [d for d in 語.取欄(行們, '數') if any((號(c) == d['跟'] for c in 文 if c.dep_ in ('nsubj', 'nsubjpass') and c.i > t.i and (開頭那群(c) is not None) and (號(實(開頭那群(c))) == 號(實(k)))))]
+            字 = sorted(k.subtree, key=lambda x: x.i)
+            出 += [語.行('群', d['位'], 號(實(k)), 字[0].idx, 字[-1].idx + len(字[-1].text), '從哪群') for d in [*數們[-1:], *多]]
+    return 出
+
+def 問數(句, 文, 行們):
+    有, 出 = ({d['號'] for d in 語.取欄(行們, '詞')}, [])
+    for t in 文 if 句.rstrip().endswith('?') else ():
+        if t.text.lower() == 'how' and t.i + 1 < len(文) and (文[t.i + 1].pos_ in ('ADJ', 'ADV')) and (文[t.i + 1].text.lower() not in ('many', 'much', 'often')):
+            出.append(語.行('數', 'x', 句[t.idx:文[t.i + 1].idx + len(文[t.i + 1].text)], t.idx, 號(文[t.i + 1]), '程度', '問數'))
+        if t.text.lower() == 'what' and t.head.lemma_ == 'be' and ((主 := next((c for c in t.head.children if c.dep_ in ('nsubj', 'attr') and c != t and (c.i > t.i) and (號(實(c)) in 有) and (c.text != '%')), None)) is not None):
+            出.append(語.行('數', 'x', t.text, t.idx, 號(主) if 號(主) in 有 else 號(實(主)), '是多少', '問數'))
+    for m in re.finditer('\\b(?:how (?:many|much)|x)\\b', 句, re.I):
+        跟, 怎 = _跟(文, m.start(), m.end(), 有)
+        後 = next((t for t in 文 if t.idx >= m.end()), None)
+        滿 = 後 is not None and 後.text.lower() in 表()['整組的字'] and (後.i + 1 < len(文))
+        後 = 文[後.i + 1] if 滿 and 成組物(文[後.i + 1]) else 後
+        if 後 is not None and (組 := 成組物(後)):
+            字 = 句[m.start():後.idx + len(後.text)]
+            出.append(語.行('數', 'x', 字, m.start(), 號(組[1]), '幾個', '問數'))
+            if 組[0] != 1:
+                出.append(語.行('要', '裝滿幾組' if 滿 else f'x/{組[0]}', 組[0], 字, m.start(), '問數'))
+            continue
+        if not 跟 and (自 := next((t for t in 文 if m.start() <= t.idx < m.end() and t.dep_ in ('nsubj', 'nsubjpass', 'dobj') and 號(t).startswith('字')), None)) is not None:
+            跟 = 號(自)
+        if m[0].lower() == 'x' and re.match(_幾倍, 句[m.end():]):
+            跟, 怎 = (跟 or next((號(t) for t in 文 if t.idx >= m.end() and 號(t) in 有), ''), '倍')
+        出.append(語.行('數', 'x', m[0], m.start(), 跟, 怎, '問數'))
+        名 = next((t for t in 文 if 跟 and 號(t) == 跟), None)
+        動 = next((a for a in (名.ancestors if 名 is not None else ()) if a.pos_ in ('VERB', 'AUX')), None)
+        if 名 is not None and (any((c.text.lower() in 表()['整組的字'] for c in 名.children)) or (動 is not None and 動.lemma_ == 'fill' and any((c.text.lower() in ('can', 'could') for c in 動.children)))):
+            出.append(語.行('要', '裝滿幾組', '', 句[m.start():名.idx + len(名.text)], m.start(), '問數'))
+        elif 名 is not None and (any((c.text.lower() in 表()['剩零頭的字'] for c in 名.children)) or (動 is not None and re.match('[\\w ]*\\b(?:left ?over|leftover)\\b', 句[名.idx:]))):
+            出.append(語.行('要', '剩幾個', '', 句[m.start():名.idx + len(名.text)], m.start(), '問數'))
+    return 出

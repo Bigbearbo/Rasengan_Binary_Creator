@@ -49,17 +49,16 @@ def _值(x):
     return Fraction(str(x).strip().split()[0].replace('$', '').replace(',', '').rstrip('%'))
 
 def _判(r, 題) -> str:
-    if '&' in str(題['標']):
-        判們 = [_判(r, {'標': x.strip(), '應拒': x.strip() == '拒'}) for x in str(題['標']).split('&')]
-        return next((k for k in ('對', '拒', '錯') if k in 判們), '錯')
-    if 題['應拒']:
-        return '錯' if r.get('判') == '答' else '對'
-    if r.get('判') != '答':
-        return '拒'
-    try:
-        return '對' if _值(r.get('答')) == _值(題['標']) else '錯'
-    except (ValueError, ZeroDivisionError, IndexError):
-        return '對' if str(r.get('答')).strip() == str(題['標']).strip() else '錯'
+    from 工具.跑檔 import 判分
+
+    def 比(a, b):
+        try:
+            return _值(a) == _值(b)
+        except (ValueError, ZeroDivisionError, IndexError):
+            return str(a).strip() == str(b).strip()
+    標 = '拒' if 題.get('應拒') else 題['標']
+    v = 判分(r.get('判'), r.get('答'), 標, 答們=r.get('答們'), 收據=r, 比=比)
+    return '對' if v == '該拒對' else v
 
 def 因群鍵(因):
     因 = re.sub('\\d+(?:[./]\\d+)?', 'N', 因 or '')
@@ -120,7 +119,7 @@ def 標檔(argv):
         if 舊 and 舊.get('verdict') in ('對', '錯', '拒'):
             帳中 += 1
             詞異 += 舊.get('lex') != 帳庫[2].詞庫
-            r = {'因': 舊.get('reason') or '（帳）', '來源': 舊.get('source'), '答者': 舊.get('column') or '', '單位': 舊.get('unit'), '答顯示': 舊.get('display'), '答句': 舊.get('sentence')}
+            r = {'答們': 舊.get('答們'), '因': 舊.get('reason') or '（帳）', '來源': 舊.get('source'), '答者': 舊.get('column') or '', '單位': 舊.get('unit'), '答顯示': 舊.get('display'), '答句': 舊.get('sentence')}
             r.update({'判': '拒'} if 舊.get('answer') in (None, '', 'None') else {'判': '答', '答': 舊.get('answer')})
         else:
             with contextlib.redirect_stdout(io.StringIO()):
@@ -131,7 +130,7 @@ def 標檔(argv):
             if 帳庫:
                 k0 = _判(r, 題)
                 答0 = r.get('答')
-                y = {'verdict': k0, 'answer': None if r.get('判') != '答' else str(答0) if isinstance(答0, Fraction) else 答0, 'gold': 題['標'], 'column': r.get('答者') or Z.答者(r), 'reason': str(r.get('因') or '')[:300], 'source': str(r.get('來源') or '')[:200], 'unit': r.get('單位'), 'display': r.get('答顯示'), 'sentence': r.get('答句'), 'hw': '本機', 'lex': 帳庫[2].詞庫}
+                y = {'執行': r.get('判'), '答們': r.get('答們'), 'verdict': k0, 'answer': None if r.get('判') != '答' else str(答0) if isinstance(答0, Fraction) else 答0, 'gold': 題['標'], 'column': r.get('答者') or Z.答者(r), 'reason': str(r.get('因') or '')[:300], 'source': str(r.get('來源') or '')[:200], 'unit': r.get('單位'), 'display': r.get('答顯示'), 'sentence': r.get('答句'), 'hw': '本機', 'lex': 帳庫[2].詞庫}
                 待入.append((題['題'], y))
         k = _判(r, 題)
         組 = 題['組'][:組前] if 組前 else 題['組']

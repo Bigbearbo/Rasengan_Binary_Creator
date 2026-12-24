@@ -2,12 +2,12 @@
 from __future__ import annotations
 import json
 import re
-from functools import lru_cache
 from pathlib import Path
+import 移轉字
 import 詞形
+from 移轉字 import 動詞表
 from 讀者寫行 import 一句, 字表
-字 = json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))
-_得失 = Path(__file__).resolve().parent / '英文階梯' / '概念表_分' / '移轉_得失.jsonl'
+字 = {**移轉字.字, **json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))}
 _詞式 = re.compile("(?:Mrs?|Ms|Dr)\\.|[A-Za-z]+(?=n't\\b)|n't\\b|[A-Za-z]+(?:-[A-Za-z]+)*(?:'s\\b)?|[^\\sA-Za-z]")
 
 class _不懂(Exception):
@@ -24,25 +24,6 @@ class 詞(str):
     @property
     def 低(self):
         return self.lower()
-
-@lru_cache(1)
-def 動詞表() -> dict:
-    出 = {}
-
-    def 加(原, 向, 蓋=False):
-        頭, _, 尾 = 原.partition(' ')
-        for x in {頭, *詞形.動詞變化(頭).values()}:
-            if 蓋 or f'{x} {尾}'.strip() not in 出:
-                出[f'{x} {尾}'.strip()] = (原, 向)
-    for l in _得失.read_text(encoding='utf-8').splitlines():
-        d = json.loads(l) if l.strip() else {}
-        if d.get('細類') in ('移轉·得', '移轉·失') and re.fullmatch('[a-z]+(?: [a-z]+)*', d.get('詞') or ''):
-            加(d['詞'], d['細類'][-1])
-    for w, 向 in 字['加動詞'].items():
-        加(w, 向, True)
-    for w in 字['看介詞']:
-        加(w, '看介詞', True)
-    return 出
 
 def 切詞(筆) -> list:
     句, 出, i, 數們 = (筆.句.replace('’', "'"), [], 0, {d.位: d for d in 筆.數})

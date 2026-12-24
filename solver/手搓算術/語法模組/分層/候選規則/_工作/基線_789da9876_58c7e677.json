@@ -1,0 +1,7443 @@
+{
+ "格式": "規則對拍-v1",
+ "版": "789da9876",
+ "口徑": "58c7e677b38b1315bc62c7ba5c3ca06cff4c1767d51937e42bd6034e7817399f",
+ "題": {
+  "train-14": {
+   "題面SHA256": "9646c1dc9939f268f57613f37f2264d20720261283ad70383e5f14400edd9749",
+   "欄": "主",
+   "答": "5",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 5",
+    "短句：（說法表）Joy can read 8 pages of a book in 20 minutes → 20 minute 做 8 pages of a book → 每 minute 的率 r1：20×r1＝8",
+    "短句：1 minute ＝ 1/60 hour（單位換算）",
+    "所求：（說法表：速率模擬）期數＝總量 ÷ 每 minute 的 pages of a book（how many {U} (?:did|does|will|would) it take {S} to [a-z]+ {N} {X} → 期數(X, N)）",
+    "答：5"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-20": {
+   "題面SHA256": "e04a6ba1b453a05d7c06fdbe4bca8fe555b80ae46a5a1cbf2000a512cee86887",
+   "欄": "主",
+   "答": "38",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 38",
+    "短句：類別模式，每個實體一個變數",
+    "等式：snowflake stamp = 11；truck stamp = snowflake stamp + 9；rose stamp = truck stamp - 13",
+    "所求：合計 snowflake stamp＋truck stamp＋rose stamp",
+    "答：38",
+    "（A1三十三：A1四十七:關係網通用·關係網通用 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-30": {
+   "題面SHA256": "54641b315d08f6ef56f7445c5c5abc5cee8bbdea39a60249c63455e04a9d934f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Bill and Dale eat 50% of their pizzas and Ann and Cate eat 75% of the pizzas",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Bill and Dale eat 50% of their pizzas and Ann and Cate eat 75% of the pizzas"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-37": {
+   "題面SHA256": "93770ce83bb6a7d05823dc2fa244dcc03d02e123db2878a866e397f46527d33a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-47": {
+   "題面SHA256": "da19d532632e5c0c9836f52869d0411180c6118f95b8e9b2f88bee8f34e53279",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-56": {
+   "題面SHA256": "3e5339a3e7ac9ba5923c9815da5d33891a6fe3fe6d1ea9c31b31d4f0824b55ad",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he finish his assignment in 2 hours",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he finish his assignment in 2 hours"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-92": {
+   "題面SHA256": "bbea436386b91790ddc0e60cc82090242f5155a6a1d6310da8a4198b1011b8a1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Sally makes $6 per day and Bob makes $4 per day",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Sally makes $6 per day and Bob makes $4 per day"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-103": {
+   "題面SHA256": "982bb7ba92ce3a552ce799f7476802c38876943159768745459c505075081d87",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-112": {
+   "題面SHA256": "70a740fd442649c25c3c7d890aaed065cbb97ab3c9e405ffd56de123b79d013e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If they added all these photos to the family gallery",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If they added all these photos to the family gallery"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-135": {
+   "題面SHA256": "3fb7b2b7c18e962cc94884c9ed5e0dc898ba48a7e3888c03542fca278ebf4e11",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Kennedy's house is 10000 square feet",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Kennedy's house is 10000 square feet"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-140": {
+   "題面SHA256": "48bad5ba9a97e2f5cd56e20e60c09ee603104682b2be29439fcaa9469aa7f126",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-150": {
+   "題面SHA256": "49673df393bce538cc34e6d27961de8f7fe258afb311863a73c2495375d6a3f1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "代名詞沒有前文主詞",
+   "步驟": [
+    "［英文讀解］沒答：代名詞沒有前文主詞"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-177": {
+   "題面SHA256": "8e13a537fa9932bd9d46001b13015a7ee4fd4c4b14b99915fcde7d0500cc6f80",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-180": {
+   "題面SHA256": "d97a5c9ee51fb6a9038d9c02c58671e501124e86d345256a511a097f644d22ae",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-184": {
+   "題面SHA256": "847ecd7170e23c786fb3b6e513d0ac485b03a6f4e779b2e5bdea5a32c50550a1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-223": {
+   "題面SHA256": "6b075ae39723aa60ad2b9b0ef4e2bb0814a486c02a2c77180fdc57ce05eec03c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-225": {
+   "題面SHA256": "cd85f4303586dae8ca140db455d6de79eef9daa8027c159f4a1867fdc4bce628",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-241": {
+   "題面SHA256": "d12931525eb9794afd625c31231e8b2d5582b56685fd83317a8b71eaf254cacc",
+   "欄": "主",
+   "答": "12",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 12",
+    "短句：總 72",
+    "部分：laptop 36、netbook 24",
+    "其餘＝72−60＝12",
+    "所求＝12",
+    "答：12",
+    "（A1三十三：A1四十七:合計句·其餘分割 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-252": {
+   "題面SHA256": "4d7b09c7693ffce898a3e396f96e995954da6b93a1c5518c503d3f302219131a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-265": {
+   "題面SHA256": "d034bab3019892ce6766ae52c99aefedb0ea38eee6a6206f83b4c7557d1f57a7",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Barry stands on Larry's shoulders",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Barry stands on Larry's shoulders"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-281": {
+   "題面SHA256": "ed556c6d5aeb27e9cd43775f689674635657c9da89915e07e1d551e49ce35c07",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Betty's account balance is $3,456",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Betty's account balance is $3,456"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-373": {
+   "題面SHA256": "2cac02d192a29596fde5c6c3de6685cbecc4df3e59f0151a253d3438faa1b628",
+   "欄": "拒",
+   "答": null,
+   "拒因": "例外 RecursionError: maximum recursion depth exceeded",
+   "步驟": [
+    "［英文讀解］沒答：例外 RecursionError: maximum recursion depth exceeded"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-376": {
+   "題面SHA256": "a7507877b45e3454af2cecb51fe783cf10a611cdc20187b7406dbd2bc87dd0f4",
+   "欄": "主",
+   "答": "7",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 7",
+    "短句：具名變數 Suraya、Caleb、Kayla；等式 3 條",
+    "解：Suraya＝27；Caleb＝15；Kayla＝20",
+    "所求解析：差：Suraya−Kayla＝7",
+    "（A1三十一：關係量 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-392": {
+   "題面SHA256": "c96c5e61d01beab7ca4be32e45a38abe29cd06b08acf705aa4cc390f0a638b78",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-404": {
+   "題面SHA256": "ab33ed460818f0873f6d081ccec929292c422955b1700fb614aa5d7fe506f658",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the farmer also owns 9 horses and each horse consumes 3 bales of hay a day",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the farmer also owns 9 horses and each horse consumes 3 bales of hay a day"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-409": {
+   "題面SHA256": "c920e199692264faf99af67be18d84ea44cf18103175d17c859f5477fd229c82",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-429": {
+   "題面SHA256": "3e537eb1d37caf218545db15950a6ac37e2e9190d6aa312099cddad98495fe2c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-431": {
+   "題面SHA256": "a7fe285ab9bb4a82cb894cf8d999ebcb7c520377c93ecd90a27b8293ef45f203",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-437": {
+   "題面SHA256": "c63d776db3f7289807766817d1a81487a2129d8300dcc9fac8c1e989537bd247",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-522": {
+   "題面SHA256": "e27d77b617db860a1b8ab3037b8c5826da598f6785f570ff9e4ee29ddeb1fe99",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If 5 less than 20 hoots per minute are heard coming out of the barn",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If 5 less than 20 hoots per minute are heard coming out of the barn"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-523": {
+   "題面SHA256": "093da06f13c7ffd18cd4403df29436f586ac412321c69b708ba43fc908e1e33f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-551": {
+   "題面SHA256": "ca6b11e76fb976ef8097254cb7cd874e80aa656c437b406ececd9e28e973b730",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-555": {
+   "題面SHA256": "1330837a96c6b5c20b471972d83bfae43169cad0c0c9ea66eb8215cd86fad32e",
+   "欄": "主",
+   "答": "121",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 121",
+    "短句：人模式，每個實體一個變數",
+    "等式：jacob = edward/2；edward = 3*brian；brian = 22",
+    "所求：合計 jacob＋edward＋brian",
+    "答：121",
+    "（A1三十三：A1四十七:關係網通用·關係網通用 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-556": {
+   "題面SHA256": "f90d6bdb35e99e474da1136f983871836a08a11d311285f624a223bef7f17512",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Roberto's starting salary was $80,000",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Roberto's starting salary was $80,000"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-558": {
+   "題面SHA256": "f87265f19b036249ea28e381e15def02ce13cfbdd1c1123b55c7f424beb67825",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-567": {
+   "題面SHA256": "ee266691974b157722c2208f47cd791474c1dbc20de87c9a4cd84dd119b0fbf3",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-572": {
+   "題面SHA256": "2e0ade69589fa376e0ad885f852462642c2cd6c7bd9e12f819276243f3e79d19",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-577": {
+   "題面SHA256": "16df157ad2815e47786155de234348dae5d8b576928d4ffc212e4d3724bed037",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-668": {
+   "題面SHA256": "a15ad74eaabc1bb114314ca5b18c46cd7e4f0e852f9ba9127ecfed9981043b0c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-678": {
+   "題面SHA256": "48402299b94f8d260a6921e8fbd82d70ce448986c50e66885b2e30c57bb7bb75",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the ball flies for 8 seconds before hitting the ground, and Belinda's border collie can run 5 feet/second",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the ball flies for 8 seconds before hitting the ground, and Belinda's border collie can run 5 feet/second"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-684": {
+   "題面SHA256": "6e81318b7149a652e5889afd36e7be181a0e1b12dcb7cd1df5ee6334b397d456",
+   "欄": "主",
+   "答": "25",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 25",
+    "短句：200 page 對 20 hour（正比）；問 250 page",
+    "每 1 page ＝ 20/200 hour；250 page → 25 hour",
+    "答：25",
+    "（A1三十：正比二量 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-688": {
+   "題面SHA256": "b6991c2ff4153876233e6d71ea19a9c29bfdaac54acf6d865d79cc16fad5f4ed",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-697": {
+   "題面SHA256": "a0a8e97451cc11f06466d5e6b6b7b28f45e21fa96f8e904e1807acabb7ea7384",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If his SAT exam is 6 weeks away",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If his SAT exam is 6 weeks away"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-698": {
+   "題面SHA256": "3718fb01bb0831e8ba354011a9ab9a5ec4bf32c5d3a60aa0b95ea603e3a83caa",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-704": {
+   "題面SHA256": "ce0d6272a144e0b0495c99608bc3afa56f6b04dfcda42430c4c1b43d88301621",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-712": {
+   "題面SHA256": "44569716111b0570e8ee9a27cc27f0fcd8291acd6a68e1581b9e9b063accaa74",
+   "欄": "主",
+   "答": "25",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 25",
+    "短句：買 3 pens for school×1",
+    "短句：買 4 notebooks×3",
+    "短句：買 2 folders×5",
+    "短句：付款（找零用）50",
+    "所求：找零＝付款 50−花費 25",
+    "答：25",
+    "（使用者規則一：交易族·交易帳 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-724": {
+   "題面SHA256": "76285f69b76ee5e42c751691d4ba151c23f06e4b27e90b308e12ac3ec5c3d1c5",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-806": {
+   "題面SHA256": "f4fd25256b1313b65799643c356680f362f370244618d4b5644be4e7a80244cc",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Donna bought the porcelain vase and paid 10% sales tax",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Donna bought the porcelain vase and paid 10% sales tax"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-810": {
+   "題面SHA256": "29fdfd6fc2cc34d9eba92041286faaa223872ef9a81ad3bd496edadeccf4e152",
+   "欄": "主",
+   "答": "22",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 22",
+    "說法改寫〔時序帳〕：still own／have now → have",
+    "改寫後：Tyler has 21 CDs. He gives away a third of his CDs to his friend. Then he goes to the music store and buys 8 brand new CDs. How many CDs does Tyler have?",
+    "說法改寫〔句型改寫56〕：場景子句",
+    "改寫後重讀：Tyler has 21 CDs. He gives away a third of his CDs to his friend. He goes to the music store and buys 8 brand new CDs. How many CDs does Tyler have?",
+    "短句：（第 3 句沒有數量，只當背景：He goes to the music store）",
+    "短句：tyler buys n4(8) brand new cd（得）：s5 = 前帳 + n4(8)",
+    "所求：tyler 的 cd（現在）",
+    "答：22",
+    "（讀英文三三 前端切：Tyler has 21 cds. He gives away a third of his cds to his friend. He goes to the music store. He buys 8 brand new cds. How many cds does Tyler have?）",
+    "（讀英文三十一 輸入標準化：CDs→cds；CDs→cds（his CDs：約 99% CDs 不是人名）；CDs→cds；CDs→cds）",
+    "答：22",
+    "（A1三十三：A1四十七:單帳鏈·句型改寫56 樣板）",
+    "（A1三十三：A1四十四:說法重讀 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-815": {
+   "題面SHA256": "4d01a6b65ed23069cb5205b69759166b0aeaaa4340d1527421c44f9e88481593",
+   "欄": "拒",
+   "答": null,
+   "拒因": "讀英文四八守門·倍數詞未用：題中「a fourth」，過程找不到用過 1/4 的算式",
+   "步驟": [
+    "［英文讀解］沒答：讀英文四八守門·倍數詞未用：題中「a fourth」，過程找不到用過 1/4 的算式"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-816": {
+   "題面SHA256": "1e95c4df448b4af50b81480029a3e63b064ae422344b3a2df0ba696ec60cafdc",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-856": {
+   "題面SHA256": "a796fbe209cd50c78bb005e0507c69747d2c3257e01dcd6731f49d808da0583e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-863": {
+   "題面SHA256": "02cd4131aa23e6544f31633e33ea19c0e0f3ebced7a43c537fd0071102af76d8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-961": {
+   "題面SHA256": "60e4db7def8e010fce313ad446b9c52ce6840ab2c745248480c79d5166c07169",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-974": {
+   "題面SHA256": "85b1f958e50b1e79ead8b64b42da2a698ad80548048ea7ea63b645d0160f71fc",
+   "欄": "拒",
+   "答": null,
+   "拒因": "讀英文四八守門·總問無加：問合計，過程沒有加總",
+   "步驟": [
+    "［英文讀解］沒答：讀英文四八守門·總問無加：問合計，過程沒有加總"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-977": {
+   "題面SHA256": "7feaa9329ff5c4d51e93fa0193abaf9fd0d376fa2971da13b9ee729aa02f5a16",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-982": {
+   "題面SHA256": "c456a9ded063d929d73fdc9368f14bf34860bbe9ee6fdfb84f2e99d0d64b228a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If each tray makes 12 cookies",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If each tray makes 12 cookies"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-985": {
+   "題面SHA256": "ca8e3ad7be0f85059671881aafcf00ca0f9783224b6d2d2397abfe2ce0e31d52",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-986": {
+   "題面SHA256": "bffa36579e832d9196486568f178979f69e8ab973a6ec3b9ecc4d2f91ee1f073",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the number of times they went throughout the month was divided equally among 4 weeks",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the number of times they went throughout the month was divided equally among 4 weeks"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-989": {
+   "題面SHA256": "7c02a84c0722b1ff14a4dc02a7e38295a446a10e7af09f314b533863094cd6b3",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-994": {
+   "題面SHA256": "d9fedc485c6d329ec9aa714c25ac757b3f5bbe19c7dc68f0fae17c1dbc0b96b5",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-995": {
+   "題面SHA256": "de49bdcd87a5f5a9a9dcb3e756d35d3eb58cf910231019e5b5f2746f4671f54d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If today they're celebrating 30 years of marriage and their combined age is exactly 5 times what Josh's age was when they married",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If today they're celebrating 30 years of marriage and their combined age is exactly 5 times what Josh's age was"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1012": {
+   "題面SHA256": "f1f430231d8dbdbb17bbc8319b0cbfed022319edc125bccaf671c2849d6cad25",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1022": {
+   "題面SHA256": "e69344dcb4e753f65c24d846c5eee977c36352a101692891f1d0bc5d8b532ca6",
+   "欄": "拒",
+   "答": null,
+   "拒因": "綁定：人沒綁：Leah 只當比較對象，沒給量",
+   "步驟": [
+    "［英文讀解］沒答：綁定：人沒綁：Leah 只當比較對象，沒給量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1024": {
+   "題面SHA256": "bfcac22d36dac9dcd298400c91a0d575f2af5e54e77c6252bc45e2fbfca0b56c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1034": {
+   "題面SHA256": "93e31ecd08bedebe9435480e48678d8ded601225d5410fd5198cf7ba9bc22a30",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：When Betty makes cheesecake, she sweetens it with",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：When Betty makes cheesecake, she sweetens it with"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1035": {
+   "題面SHA256": "ffc75ea503068d4cf8f03e61b6792c55dcfd5c6c9a95fe9d599050258c614499",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1038": {
+   "題面SHA256": "a612de9c83f93800ffa62842830a100ab317759de6a5e5e9ca09f002f8486eb4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1123": {
+   "題面SHA256": "6c4b60ac8b9c1882040d33f3e6a6511884e5c62793e443e59683fcfd341d4b41",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1125": {
+   "題面SHA256": "02fae77ac81ab2af9002e0e8d62d0ca17cd606159b8b171ce53c0f904c69e240",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1129": {
+   "題面SHA256": "f5a155206ea2eb912473644d0f28e3361296c1f59e601e4f249ac784f4bd3e2f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1157": {
+   "題面SHA256": "63762811d5b3d44d3bb40414f40c4b88fb9cb1176f3f8408300a9bb7004d99ea",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1161": {
+   "題面SHA256": "abf7f5b9109d064892c5210bf03cdd928e322f49a1bdab5585447c05215ef476",
+   "欄": "拒",
+   "答": null,
+   "拒因": "meena 沒有 cookie 的帳",
+   "步驟": [
+    "［英文讀解］沒答：meena 沒有 cookie 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1165": {
+   "題面SHA256": "dcf0468541d7bdb6e591c413a5239ac13131d7b334d0318d739232852d5c1763",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he needs 8 shingles to cover one square foot of roof",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he needs 8 shingles to cover one square foot of roof"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1166": {
+   "題面SHA256": "55f63c97cff5f96cf65a54458dbe42bd608c917ce393c9396f94bada1ec55cef",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1172": {
+   "題面SHA256": "df2eac99c3a615c851bd6dc409cded143d8b7501050e496ef88b308c91b5d5fc",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1190": {
+   "題面SHA256": "39cf8693bbed981918a0e99708a5a79ad89cc90204f2574857242cb5b233129a",
+   "欄": "主",
+   "答": "26",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 26",
+    "短句：人模式，每個實體一個變數",
+    "等式：kiarra = 2*bea；job = 3*bea；figaro = job + 7；harry = figaro/2；kiarra = 30",
+    "所求：harry",
+    "答：26",
+    "（A1三十三：A1四十七:關係網通用·關係網通用 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-1256": {
+   "題面SHA256": "3287dd38ff3dece00daef8a7381a9356332b433ac92bebb2c6606e955a238a3d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1263": {
+   "題面SHA256": "f90f1cdeb0123f583287b624d5031bcf6a5e65ac36db70e302e64bb83b404e9d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "phil 沒有 None 的帳",
+   "步驟": [
+    "［英文讀解］沒答：phil 沒有 None 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1275": {
+   "題面SHA256": "ee6f2338b6e7feb516f1e8634e0821415fcd027e00ecccfca399d4daef5e65e3",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1276": {
+   "題面SHA256": "aaf566211d92e2ce231072dc5dbf33bac29f7badfaa60fb8c83dab0b432137e4",
+   "欄": "主",
+   "答": "33",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 33",
+    "短句：Kaylin＝1×Sarah−5",
+    "短句：Sarah＝2×Eli＋0",
+    "短句：Eli＝1×Freyja＋9",
+    "所求：Kaylin＝33",
+    "答：33",
+    "（A1三十三：A1三十四:關係鏈 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-1291": {
+   "題面SHA256": "19c4a0a233d9abcbd7d633ba24d7721b340a9f86abbcfaed8429b008abe9d908",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1318": {
+   "題面SHA256": "cebbf29b184722c332edbfe87b444b6a76cc15dde5d4c1d4ff0f387aa8c11357",
+   "欄": "拒",
+   "答": null,
+   "拒因": "方程解不出所求（未知量不夠）；缺：length(ruby)（未知量）",
+   "步驟": [
+    "［英文讀解］沒答：方程解不出所求（未知量不夠）；缺：length(ruby)（未知量）"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1320": {
+   "題面SHA256": "878945f47bbcb7d0f5cb54358186155b27d9eecd6c72640b347129dbee2f9280",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1321": {
+   "題面SHA256": "9b3dac9669822c0ae6da2dec6927d45f872cfcae889eef624799ef6df8ffe34b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1329": {
+   "題面SHA256": "cd5c3f864c8a00d3d59369e0f52f1e36059ae8c030d652a29d199825e4aa8862",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1333": {
+   "題面SHA256": "de5a699aca767e773a4246813064e1e72c168ca95f32458908736ea14c23d045",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1405": {
+   "題面SHA256": "3d9f71a46bcfea8c6ce7f4cc73b7e69dfa3f2428038eb23fd3e4ee86d51e69f5",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1411": {
+   "題面SHA256": "d1c857b853722144620280bf103a72d24b2b3a26f576749afd786c6d166e8d68",
+   "欄": "拒",
+   "答": null,
+   "拒因": "leo 沒有 word 的帳",
+   "步驟": [
+    "［英文讀解］沒答：leo 沒有 word 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1428": {
+   "題面SHA256": "95517d025f6bc87ca23ef54204f04d67b66f3e210abe57ec31d070d5dc8a6ff4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "沒有可讀的句子",
+   "步驟": [
+    "［英文讀解］沒答：沒有可讀的句子"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1437": {
+   "題面SHA256": "22a27cd2d353c9eef0de61bc6e75424bd7521ff94d06e5ad61650a1507de5cfe",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1439": {
+   "題面SHA256": "b082321f6c5e2b4b65b4016b604662209df5ca53088b12a2dd5465f2689a701d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1449": {
+   "題面SHA256": "37fd1642a761d2013d563ab7aeefeae742b69428ad46f2b2f6b23f1e8bbe10c7",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：數字 2 沒被答案用到（擾動驗：改它答案不變；通報、不擋）",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：數字 2 沒被答案用到（擾動驗：改它答案不變；通報、不擋）"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1451": {
+   "題面SHA256": "ad86e062cd4ef084c9b74740e9e164469f3fc851639ceb48a9f76589f04b6041",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1453": {
+   "題面SHA256": "cdc3ef367e94dcbd61e40938b7ff64c978d83a0d7fa4e15e865e1a327f2066b4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1458": {
+   "題面SHA256": "c5be575b625cb0bf88a5fb4cb9ce5bb51c0233ae1e941428417f842b076e0d2a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If they tip 20% of the total for the waiter",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If they tip 20% of the total for the waiter"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1467": {
+   "題面SHA256": "754148f18d38d9d80f320b3e5b82c229c7ae67a9b6620da0c4f95dd0c9547c1c",
+   "欄": "主",
+   "答": "8",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 8",
+    "短句：janine 的 bottle cap 起點沒說：set s1",
+    "短句：sammy 的 bottle cap 起點沒說：set s3",
+    "短句：sammy 的 bottle cap = 【janine】 + 2",
+    "短句：billie 的 bottle cap 起點沒說：set s4",
+    "短句：janine 的 bottle cap = 3 × 【billie】",
+    "短句：（現在）billie 有 bottle cap：帳 = n8(2)",
+    "所求：sammy 的 bottle cap（現在）",
+    "答：8"
+   ],
+   "標記": [
+    "【janine】",
+    "【billie】"
+   ],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-1470": {
+   "題面SHA256": "e5dea34aeb7d9354a4f75a9989c846b078f6672008673964bcec8f2405944290",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1471": {
+   "題面SHA256": "2defcec13f83925e1f95f5a5c2d4fd5ad0a7b3136a0c825f36f9763fe214c954",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1554": {
+   "題面SHA256": "687020c0930fc45dcc428caaf37ebbec150d1a50d28105899dfe5257ba368826",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If there are 28 cans on Jerry's desk",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If there are 28 cans on Jerry's desk"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1558": {
+   "題面SHA256": "c3f5adea43c3db9a3e7ea7d0b7be7d18153470eb425867ed3fe46cf0fbd28955",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1568": {
+   "題面SHA256": "5b1a7060daaefcc5941a0c23bf219274fb18de7fe4cfb23fb045a3c4d6cdc662",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If one muffin sold for $4",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If one muffin sold for $4"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1578": {
+   "題面SHA256": "522c68bd0cf2ed7a6f17e6dabc34b85f0949f67c493d6110acf4a484a461c95b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1580": {
+   "題面SHA256": "2b227dcf45508907e3f5868297423d3f26f225768b5ea262867fbab8dbd26d46",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1587": {
+   "題面SHA256": "94489f78d36094c6be202e5f5cc8949a37dbd9645f7dfc9e9e5a3278b0ce6180",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1588": {
+   "題面SHA256": "4fc7d22c866e798c07c879572a32bb52c58fdbb47e9f4d645e4ff87db75eeb0b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "代名詞沒有前文主詞",
+   "步驟": [
+    "［英文讀解］沒答：代名詞沒有前文主詞"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1598": {
+   "題面SHA256": "09db1e2f102b56a0a17ac1442221e88a2cdc29b9bf24bf01b0e861c5199b628d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1600": {
+   "題面SHA256": "82799c27fa9b553d7d1f4aad8bc8df8c2dede318b91a085bf18211c4598659e2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "讀英文四八守門·其餘總非總：總 20 那句講的是其中一部分（If 20 minnows have red bellies, how many）",
+   "步驟": [
+    "［英文讀解］沒答：讀英文四八守門·其餘總非總：總 20 那句講的是其中一部分（If 20 minnows have red bellies, how many）"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1610": {
+   "題面SHA256": "6352261ebcbd47ca26c96cb51db5ccd13aeaca630df7b3a992f4c66098e73213",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：Then she drank 3 times that much water in the aft",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：Then she drank 3 times that much water in the aft"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1638": {
+   "題面SHA256": "0b0594ec0ca69be4192777025c8b8f49f83882c91e632ce1c1b245580d0ad57b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the house's downpayment is $108000",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the house's downpayment is $108000"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1712": {
+   "題面SHA256": "805fe9370c294921c00988161d8e8bd27d3c121916dc15129339a331186b20c8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1714": {
+   "題面SHA256": "07ec80d4b0248dd547a0cfbeb63618af3143b553d77b33da2af805655a2e196e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "@場 沒有 box",
+   "步驟": [
+    "［英文讀解］沒答：@場 沒有 box"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1720": {
+   "題面SHA256": "30d4107feb07f1e8a86c40abdc37eada90da321f3478ecfe956d933fb69b9e71",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1727": {
+   "題面SHA256": "2f232ad7ae8e40d4cdab366c172e2eddab41f5996aaf2c35aae00f5a14e20246",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1731": {
+   "題面SHA256": "e7f7ec724a57028fe29ae9fdf5dc3a04d1baaafc76fbfccd4a93a574f3a633ad",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1736": {
+   "題面SHA256": "a046f134c6728d1512d29621a27c3337745095bd19a87602e222290a6500a521",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1740": {
+   "題面SHA256": "78db60c10909596e133fbf55d63d95dbbdcbcc33e52ef22bf0e1e6d41138391a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1746": {
+   "題面SHA256": "a16a49a39c8d754b42ca201b94f1feb7020d8e04e95e7fde5d778d2085940ed0",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1760": {
+   "題面SHA256": "ef0a0f542e90718bb3badb9477ecc862b571e450c8dba247790f8c2d4329ad93",
+   "欄": "主",
+   "答": "35",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 35",
+    "【預設】容器起始量沒說，預設 0（empty）",
+    "短句：速率 1.5 pound/week",
+    "短句：時段 1：10 week × 1.5 = 這段的 pound",
+    "短句：速率 2.5 pound/week（另一個來源，速率相加）",
+    "短句：時段 2：8 week × 2.5 = 這段的 pound",
+    "所求：各時段的 pound 累加（full＝容量）",
+    "答：35"
+   ],
+   "標記": [
+    "【預設】"
+   ],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-1764": {
+   "題面SHA256": "740003ecccd90cc202a6e6838fd6a96697ff47d322839e0835dda56093e7ffe4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1769": {
+   "題面SHA256": "6461957f4153e12ba48cfab67813550f12b00c44430b97a48225263aa205037c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1784": {
+   "題面SHA256": "3780564b31b779b51284836126ea07461bfa8330150c5e1f4dbaa7003de29646",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1853": {
+   "題面SHA256": "b9535aab42e4c2e53c48f451676cd1027ae50cc44a91ea4e46a8ab201ce88d45",
+   "欄": "拒",
+   "答": null,
+   "拒因": "沒有可讀的句子",
+   "步驟": [
+    "［英文讀解］沒答：沒有可讀的句子"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1864": {
+   "題面SHA256": "85c74ed431054f9dbeecc6d33daa15067c0be55f89bebb4d3f0150edb62ca3c5",
+   "欄": "主",
+   "答": "55",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 55",
+    "時間點：現在＝0，In N years＝+N，N years ago＝−N；age(人,t)＝age(人,0)+t（每人同加）",
+    "等式：age_Raven + 5 = 4*age_Phoebe + 20；age_Phoebe = 10",
+    "所求：age_Raven",
+    "答：55",
+    "（A1三十三：A1三十六:時間軸量 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-1868": {
+   "題面SHA256": "9d268e1aed0e655fdede11953b370047d767688aa3d46c4829c18ffe8077d09b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the road they're running on is 5000 feet long",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the road they're running on is 5000 feet long"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1869": {
+   "題面SHA256": "18d0cc5b06fa60ac521e52b44db0cafa5c7830124cd277e93d0531ce7245d5f7",
+   "欄": "拒",
+   "答": null,
+   "拒因": "francie 沒有 dollar 的帳",
+   "步驟": [
+    "［英文讀解］沒答：francie 沒有 dollar 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1875": {
+   "題面SHA256": "c9523542c5f07f5f8b7cf7fdae487d902ac7bab5c7495e987c0b4e28ba845405",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1879": {
+   "題面SHA256": "d54ff6e5269984217e90f379fd579d44ef5f8f0ac6c9733c63de608d4c388f1f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1881": {
+   "題面SHA256": "a25b51b5920e33109af3451bda682f34f164fdee3a349baf57d518aca44cbd2e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1921": {
+   "題面SHA256": "64f622100e97f832a0bd7db65fe2b69e015c0445b0106aa60584e08be6cba354",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1931": {
+   "題面SHA256": "15ee7ae773cdb4bcd9201b815b3df60e8f3872d71173f4a322f4163b8014c2cc",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1936": {
+   "題面SHA256": "305c387576167a5ddd914282d99990deca16e80ce6d869a903facc4efe77e0f4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-1938": {
+   "題面SHA256": "81d952a0dcded8d7c834094df59c36f787a95da1eaacd1f2c0ba58dbe9123443",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If both the math and science books cost $3 each",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If both the math and science books cost $3 each"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2013": {
+   "題面SHA256": "6f94fc6af03c553b461f99eb439b20ea3e2cc9f0e83736b0362d6ffcbdfe8605",
+   "欄": "主",
+   "答": "56",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 56",
+    "短句：@box 有 crayon：s2 = n1(120)",
+    "短句：（子集分割）new = one third × 整體 crayon",
+    "短句：（二分屬性）@box 有 new crayon：s6 ＝ 子集 new",
+    "短句：（子集分割）broken = 20% × 整體 crayon",
+    "短句：（二分屬性）@box 有 broken crayon：s10 ＝ 子集 broken",
+    "短句：（子集分割）其餘 slightly used = 整體 crayon − 已分出的部分",
+    "所求：（子集分割）slightly used 這一部分",
+    "答：56"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-2017": {
+   "題面SHA256": "5a7bba5d6c9f146f774cdfd7884b93f6c8cad696f03d4a74870ec7a86f6d1be1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the cashier gave Jed only $5 bills for his change",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the cashier gave Jed only $5 bills for his change"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2021": {
+   "題面SHA256": "8358beff78b09865c4db9417d33a074939c7d512181710cf04822f3b6484b37d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2023": {
+   "題面SHA256": "69122ae929f31ab42f82c0cf95de09941f834b4611feed8efa89881ee6d92a98",
+   "欄": "拒",
+   "答": null,
+   "拒因": "沒有可讀的句子",
+   "步驟": [
+    "［英文讀解］沒答：沒有可讀的句子"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2028": {
+   "題面SHA256": "c39b39de01580833d364f5249589a00c9a9ef1816a56559eafdfb207cb9d6bf2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2031": {
+   "題面SHA256": "1406c61467b2f26bca7ec4c95cdf267e60900d21beef247bc07380dd651385af",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2037": {
+   "題面SHA256": "6a0f6a5f7ab5a3d2c73112c8d879a91c49f4856d6dc3e6b2d2f9d742890a1f53",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2050": {
+   "題面SHA256": "b05cc5bb46ec7c769eca2fe1bd44fd0c09c43eb89aeb5637787c2185fcbefc3f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2056": {
+   "題面SHA256": "74b6f24335a979c924ec2bde750e0fa6d1c6475115a80f3cbf7878b9d85834dc",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2058": {
+   "題面SHA256": "80b72c81837f6787032a8d5a6f7104a2b4573d97e44582bd3841b96a1dba5e64",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Tobee, Jay, and Sean are on the same team",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Tobee, Jay, and Sean are on the same team"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2065": {
+   "題面SHA256": "7dcaa4b39331ce606b56d861a3c8e3225933fc2bdc782d15c3bf95efa77ac995",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2080": {
+   "題面SHA256": "39ac6de0ab8c338315b45148f7bbb14d3cb7b7e2fbf3f341229602fd0cbeabfb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he cuts 5 normal haircuts, 3 special haircuts, and 2 trendy haircuts per day",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he cuts 5 normal haircuts, 3 special haircuts, and 2 trendy haircuts per day"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2081": {
+   "題面SHA256": "d22f2e9440048ecd5b7648f089bf0570414a9059e72b1179d7b9fdb729ec641c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Cassidy got 4 grades below a B",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Cassidy got 4 grades below a B"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2083": {
+   "題面SHA256": "d17d1a39450695c32dd7f0ec6ecacc4bc0166bca4772f95cf579dccbe271c981",
+   "欄": "主",
+   "答": "84",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 84",
+    "短句：6ounce^1 day^-1；5ounce^1 can^-1；10$^1 can^-1",
+    "所求：單位消成 {'$': 1, 'week': -1}（有倒除）＝84",
+    "答：84",
+    "（A1三十三：A1四十七:率乘量·量綱鏈54 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-2087": {
+   "題面SHA256": "e6d7e05064939cccb4d05031ed4a39f777900caffa84df0936fcff39d9a990f2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2157": {
+   "題面SHA256": "a70ae26eb2ac03bc303bb7920e9c895b3b8589ecc8d711c0666b5541bf568e0c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Rona is 8 years old",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Rona is 8 years old"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2178": {
+   "題面SHA256": "038ea49933310f0117203be97c83e5c8452f8650cf3048ff2d712b7a141732f2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2183": {
+   "題面SHA256": "dfdc68c6d0a32f019a7fec9ef9c35a702480a7b13dcd0f3e0ea5668c0bf90fb9",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2186": {
+   "題面SHA256": "c0ea13e8b12f7a422d64fa93939a443f6ca75898fef7a0fb943fb2f6840b92b7",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：At first, he was driving at 80 miles/hour for abo",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：At first, he was driving at 80 miles/hour for abo"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2188": {
+   "題面SHA256": "b5b66bdda52c32bb41c69dc388525a58a98677d2431b0b17c7166df88e37df8f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2212": {
+   "題面SHA256": "73ecc0e6e18804b4523e9e6196d890ad9391e01205406ed2fba56539cfa2e637",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2225": {
+   "題面SHA256": "5b411e93c3d5101f46bc728de16e343b5fbd45b8099a6be4cd673cc6034b2f9c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Bob's current salary is 20% more than his salary last year",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Bob's current salary is 20% more than his salary last year"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2231": {
+   "題面SHA256": "f8bd0b67654dd5f168eb2eab67f2d2d8eca593fa13fd895dfa43b75af4fceb00",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the couple want 3 slices each and the children want 1 slice each",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the couple want 3 slices each and the children want 1 slice each"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2237": {
+   "題面SHA256": "9f4a1192e23afb0d8fd3470797e8f926c7818baadfd2bbcbec6c88a95dcf5a0c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "mary 沒有 dollar 的帳",
+   "步驟": [
+    "［英文讀解］沒答：mary 沒有 dollar 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2313": {
+   "題面SHA256": "d1b113e7bab25cacaecb634e10dfc2c292edcf5de107b37f4006e29b5314b88a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：In 8 more years, Brian will be 40 years old",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：In 8 more years, Brian will be 40 years old"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2332": {
+   "題面SHA256": "20de114415054fcaa1d8553046ab960d4c2058a2ac7db72ce4737ba53e86ecfe",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2347": {
+   "題面SHA256": "30450b63a78fa5f50b7b59d882ad7bdc7cfadbbf4fc78fd0e936bceaa0b34175",
+   "欄": "主",
+   "答": "96",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 96",
+    "短句：人模式，每個實體一個變數",
+    "等式：rubert = 4*james；james = 3*adam；adam = 6",
+    "所求：合計 rubert＋james＋adam",
+    "答：96",
+    "（A1三十三：A1四十七:關係網通用·關係網通用 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-2353": {
+   "題面SHA256": "656685134e4b030e0ca80ebf47b45b825383fe4b727ae02200731677a62a4347",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2380": {
+   "題面SHA256": "626709f1bcbff452596b083dbff5513bb65955d6bff0283435d96844b321c684",
+   "欄": "拒",
+   "答": null,
+   "拒因": "james 沒有 ounce of milk 的帳",
+   "步驟": [
+    "［英文讀解］沒答：james 沒有 ounce of milk 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2389": {
+   "題面SHA256": "0e10de9274faacfbd6928648c42ac761b926aff6b9f351e595d615ddd5a8d1c7",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2461": {
+   "題面SHA256": "bb3555a6f0b1c48d3847b164d12f482b9261da7eb9389421b05fc4c56b6e96a4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2462": {
+   "題面SHA256": "cd921b6ce7c7810813e673cdb4d5809d2a9fb82f0df4ffa497fabe4d9f252581",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he got 2 demerits per instance for showing up late 6 times and 15 demerits",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he got 2 demerits per instance for showing up late 6 times and 15 demerits"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2518": {
+   "題面SHA256": "1abef5d76fb865a42b8976fa5a97c51859ddf86e4bd855c5c2fa4a4b7c9d384f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If she spends 300 MB watching Youtube and 2/5 of what's left on Facebook",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If she spends 300 MB watching Youtube and 2/5 of what's left on Facebook"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2525": {
+   "題面SHA256": "1e6bf9b920db398104d992c7a687e59dbff6a69981a1e626e851de867e35449c",
+   "欄": "主",
+   "答": "32",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 32",
+    "短句：類別模式，每個實體一個變數",
+    "等式：red crayon = 14；blue crayon = red crayon + 5；yellow crayon = 2*blue crayon - 6",
+    "所求：yellow crayon",
+    "答：32",
+    "（A1三十三：A1四十七:關係網通用·關係網通用 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-2538": {
+   "題面SHA256": "3a16324c1f7df387e71e921442e64d34fe09489ebff5a37d09762f4140a4f3a0",
+   "欄": "拒",
+   "答": null,
+   "拒因": "randi 沒有 nickel 的帳",
+   "步驟": [
+    "［英文讀解］沒答：randi 沒有 nickel 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2607": {
+   "題面SHA256": "53e044e9b43f5e7299c04671e56d2aaf9b6b06e3c0b461093b82c77ffd7293f6",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2610": {
+   "題面SHA256": "1ac0cc44f98778159390755ae61a8a28985567a0b8ecd482e381980da38c8e79",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he sells 12 eggs for $3",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he sells 12 eggs for $3"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2615": {
+   "題面SHA256": "20bef1b962c4ef00523e5f5b27c86f5d03d81c798362391ebbdfa16e8e33768b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2623": {
+   "題面SHA256": "faf2ecacf56598954a4d0215319226a31f07b22bbb1a0dd2941ef866a3c9196e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2630": {
+   "題面SHA256": "08d4604fee97d7af3ca4c37e22dbba9419dbf150b9a260f897c9383cb7819674",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2633": {
+   "題面SHA256": "7bf54375e92642dee1ba8c01ff2ed022b468f0e6ce8aa6a1ff4b63042aa70f77",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2638": {
+   "題面SHA256": "79c891dbde00da025b9e6efd34f793286e55314c98f06426fc4f967906cc8d32",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Bridge and Sarah have $3 between them",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Bridge and Sarah have $3 between them"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2641": {
+   "題面SHA256": "c0d9c38a649295cb52aaa74d0eca19c07bc1cd476dd4707c6ea6a42f721b9293",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2649": {
+   "題面SHA256": "0a776180c16da5783cc70de9df83539b9fa5cb1fafaee6d63c7ba17334f806e1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2679": {
+   "題面SHA256": "bebcb9f2dd3f023fcf7ecc239c7c3301e712cf4f8f4bbea131ee4f76dd6e44f4",
+   "欄": "主",
+   "答": "106",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 106",
+    "碼序列：問句 [410]（410 平均）；題身 []",
+    "短句：值們＝120、113、85",
+    "所求：平均＝Σ÷3＝106",
+    "答：106",
+    "（使用者規則一：平均族·碼平均 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-2682": {
+   "題面SHA256": "0afa403d8630e63ef373b4bccd35489250f81952b1bf6c941db771917dcc8787",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2683": {
+   "題面SHA256": "cd588520c19ebe9386986b707a63c226ee341b0dfe8c9407a90052cc0f1b3006",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：On Saturday, she went back and bought 12 more",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：On Saturday, she went back and bought 12 more"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2687": {
+   "題面SHA256": "225c9bc0a710d8ec860895aa8bd89c6425e49caaca36dbfcf21343a17ea155ca",
+   "欄": "拒",
+   "答": null,
+   "拒因": "讀英文四八守門·總問無加：問合計，過程沒有加總",
+   "步驟": [
+    "［英文讀解］沒答：讀英文四八守門·總問無加：問合計，過程沒有加總"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2757": {
+   "題面SHA256": "c9adad7308e715696e52ff8a4d21bafe6f379105b9506a4708a5e9b61263b911",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Fernanda had $300 in her savings account and adds the money she's been paid by her debtors to the savings account",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Fernanda had $300 in her savings account and adds the money she's been paid by her debtors to the savings ac"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2779": {
+   "題面SHA256": "0efef2c20055ca3a27b04d4a9250eb482738f0d9ebddba1951af6551231aa5ab",
+   "欄": "拒",
+   "答": null,
+   "拒因": "they 沒有前文主詞群",
+   "步驟": [
+    "［英文讀解］沒答：they 沒有前文主詞群"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2796": {
+   "題面SHA256": "bfc68c21019de767e459c2c12f0e498b6a1636b0c31c24533f47c67a1bcff3e1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2800": {
+   "題面SHA256": "6eb07f90b487c6b0d94205415b07181ee491a17610c6e9af1d4f7de17730ae47",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2803": {
+   "題面SHA256": "4cf2a72e97eb8b3bfa4f5dece50342055a905bfe5731f08d09684b3be76d7476",
+   "欄": "主",
+   "答": "12",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 12",
+    "短句：todd 有 dollar：s2 = n1(20)",
+    "短句：todd 的 candy bar 起點沒說：set s5",
+    "短句：todd buys n3(4) candy bar（得）：s6 = 前帳 + n3(4)",
+    "短句：todd spend q8 dollar（失）：s9 = 前帳 − q8",
+    "短句：（單價）每 candy bar 2 dollar；todd 花掉 4 × 2 dollar",
+    "所求：todd 的 dollar（現在）",
+    "答：12"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-2819": {
+   "題面SHA256": "b298d866ba44969aa732f80fd803c3ec9d5f4eff6fc2849c57574dd52f7d40da",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2824": {
+   "題面SHA256": "3ebc3e0f98106edd20872558f8d21cb8c09d6b2a6adce693096f74fd4aff31f5",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2831": {
+   "題面SHA256": "52a498a15179a075b9bd819e7326ee2dca6d8b9b2f2857e0bf3b8d129e9ce500",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2836": {
+   "題面SHA256": "338f59ae8078f47200b2f3a41fcc947bca408937263933954c73ca174bd73c04",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If each fish gives him 2 fillets",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If each fish gives him 2 fillets"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2939": {
+   "題面SHA256": "4f036959dc86d568cf61e01b65d9be0dc212f6d1d31dd6b3b630578b75e0c5bb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2941": {
+   "題面SHA256": "1069b802b0e1d04e31c241999651341d757c9a2d72578f1ae29f24c78931f2d3",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2943": {
+   "題面SHA256": "e0e3ec2cbd207f4a1c0b182a2ae868bb8b951289656b47a621d7f689337ed335",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2948": {
+   "題面SHA256": "488336499816c2003a5d5825e64d09e0325d88ce545d2264424b673523130068",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2953": {
+   "題面SHA256": "8154c2fe695bb6bdd2991db94a5b33475d0da31cdb66e668cfa9a30a25cf6345",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2975": {
+   "題面SHA256": "2cda569c3fe7c64374315bd8010ab3646eb9363becbbecf9d0dd53dfd3afcf5a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Tanya has 20 erasers, and half of them are red",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Tanya has 20 erasers, and half of them are red"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2988": {
+   "題面SHA256": "2686258d590d2f1cb38b1c621a9fa312c4c1ba0ce664366c9e1b18e8e2e42479",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-2990": {
+   "題面SHA256": "545a636da0a6e1e243d37f448fe377b95dfd03de2fada4aaaff350a2793bd3aa",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3062": {
+   "題面SHA256": "c64b3f7d97eb33ac4cebe646300a7818add8a673b4c3c2ccc0fd85367d82fa5c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3067": {
+   "題面SHA256": "10371d8f6d27b4fd09d547d68a689a0ffa1bd24ee19995f682dfda276c572044",
+   "欄": "主",
+   "答": "66",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 66",
+    "短句：人模式，每個實體一個變數",
+    "等式：stefan = vail + 16；vail = aiguo - 5；aiguo = 20",
+    "所求：合計 stefan＋vail＋aiguo",
+    "答：66",
+    "（A1三十三：A1四十七:關係網通用·關係網通用 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-3069": {
+   "題面SHA256": "03d54adc878cd79c86d24b1644800e8ea2451c5a76e12f6f6116959040f56e59",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3081": {
+   "題面SHA256": "ec005650898afde52ce60c29df67000756018e64bf87d162d0f22f42e14f9cdf",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3095": {
+   "題面SHA256": "160388577d72c8a02cf78e50fd56a1b28dae2207ab4e963fb88bfcb6abb1801b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3102": {
+   "題面SHA256": "202a1906a81e5ded0be9a9f72ad19a7b8ce31076425304e06cfa29b04ffeff94",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If 2 students did not eat their animal crackers",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If 2 students did not eat their animal crackers"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3122": {
+   "題面SHA256": "beb5a3d668f5b9a497d815594e1373a9112566a7642955eb0d95b8e2a3ba56c1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3128": {
+   "題面SHA256": "1ab6755229430153916ba52fb53c725a54e6b8b9cc4c47276ffae8992684a9ed",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3132": {
+   "題面SHA256": "2039f7599a30383423e424b80ef5e532303180ea063b319f55679077093ac815",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3215": {
+   "題面SHA256": "3f2edf6e556480ff5b10875d422164fc55dd290bdf06579d62e7d42fd97e2c3a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If its original volume is 500cm³",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If its original volume is 500cm³"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3236": {
+   "題面SHA256": "e78d3c1a4db526237a1b87e20c3d613b867e62ce1d9cc097cdcaebb2fc3275a3",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3239": {
+   "題面SHA256": "d8c7748f3c991b0750556bd6c0898185d214df673961e682d72c847f472a9693",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3251": {
+   "題面SHA256": "c40e60207b82325842607862fe8cb567416f01727d3e8d1a59db622a79e972c3",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3262": {
+   "題面SHA256": "f8a9990dc595fd5352c29f2f9eede1a50c1383b99c8f47d730bdade6854a963b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3271": {
+   "題面SHA256": "6b6c30fe0de4f6af8105b996fc9c98a962bdbfa87bdde7323b197c46b2f05a8a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3281": {
+   "題面SHA256": "dfc975c82325f9929dcb8d1a6c1a592d1b1b5c0b69118108f8fa4d6805714012",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If she buys a bag that has 32 cups of dog food",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If she buys a bag that has 32 cups of dog food"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3358": {
+   "題面SHA256": "aff84d52fb7bd7e3507910be0d2b964b3b5bab3f05048066fe3babae81dcf62e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "讀英文四八守門·倍數詞未用：題中「buy one get one」，過程找不到用過 1/2 的算式",
+   "步驟": [
+    "［英文讀解］沒答：讀英文四八守門·倍數詞未用：題中「buy one get one」，過程找不到用過 1/2 的算式"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3360": {
+   "題面SHA256": "be95ef03a3047fafce297e7d62e7748e6edd70cc5da802bb839d87bdcc3f2480",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3371": {
+   "題面SHA256": "965e776cdf11a536568eeb14bf331fe7df100b490d2d78d11ff02b425a35a5f8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "first chapter 沒有 page 的帳",
+   "步驟": [
+    "［英文讀解］沒答：first chapter 沒有 page 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3386": {
+   "題面SHA256": "2b8e7814f9fc87c5a816d7b580ac49ea24597f82045c070db8e5140ab64cf9bb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3394": {
+   "題面SHA256": "d95a195b3bbf81b2df25af7b2298890f75fa66699a2f1906e6be09ae092da091",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3430": {
+   "題面SHA256": "b34e198f974930c8648e1be6b3a58bffd2fbacf20b5e0d6b49d35514d6478c44",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3505": {
+   "題面SHA256": "000e06b86ec039f6d38085cd7915501d996678e5231ee61b51c587ee621ed87a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3506": {
+   "題面SHA256": "0e157340e6f5f2e13ddc639dbed84fa0839fb1c7f517cba19959213b81e9cc28",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the cashier gives her the smallest number of coins possible as change",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the cashier gives her the smallest number of coins possible as change"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3512": {
+   "題面SHA256": "bc26de06297e4cb4b9a0b82b6b27f1e22308554f502fe9f37d29b1445758b0a0",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he missed 2 days within a week",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he missed 2 days within a week"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3527": {
+   "題面SHA256": "589fbf3a43799f53809681eb50bc54ae96c6f87867c26c651dd68cbdc59bae52",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If she gets paid $104 for the day",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If she gets paid $104 for the day"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3532": {
+   "題面SHA256": "c769ffcd998cdf4bb5f68b3a971e88552ffb4a572359e6328bbaaf58e01a9784",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3542": {
+   "題面SHA256": "085c07c991b7f6dcb260cc3c8b10ca7c09936e9be099cd1fe3dc729248882c73",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3545": {
+   "題面SHA256": "ef501045f6355ea3ca0372f9e13f5044610eaa463709e02386a0b5d5d6190214",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3556": {
+   "題面SHA256": "e71f412f4404903ec2c7185cddb9f665a286281d4e4d404cd5104d3d9440961d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Kathleen saved $21 in June, $46 in July, and $45 ",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Kathleen saved $21 in June, $46 in July, and $45 "
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3560": {
+   "題面SHA256": "f28e9418b4c7275188dd4b0ddb65a1783a0390ac0e2f9dc4d1ef25dcabd91f04",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3563": {
+   "題面SHA256": "d31b5943d5813ce2d4f4b3ea1ba734bb240835cab533f7bf48f474c7055091bb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：The red basket holds half as many fruits as the b",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：The red basket holds half as many fruits as the b"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3581": {
+   "題面SHA256": "009b88c9325c4ac2a4a15210c6dbc05a810bb1637a7ac72389f15c2957dde29c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the machine sells for $180",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the machine sells for $180"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3669": {
+   "題面SHA256": "fd4cb4a65d82d76049be4885e32a2453eebe545fa435cb5830a705526f0a0326",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he sold 3/5 of the chocolate-flavored ice creams and 2/3 of the mango-flavored ice creams",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he sold 3/5 of the chocolate-flavored ice creams and 2/3 of the mango-flavored ice creams"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3677": {
+   "題面SHA256": "14ead56fa58a736c190b1fa72d1c4a013be9ea90146455d4d6f188905b81cff5",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3680": {
+   "題面SHA256": "3de1237638ae1eb2a2301f6af34373f8a23063fa3a50f3536016459f1036ac35",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the rest are authentic",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the rest are authentic"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3695": {
+   "題面SHA256": "0b2422332bbf1e4bfa67374267f27c8635cc784a7467ac1c3ceac8f448522280",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he pays with a $100 bill",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he pays with a $100 bill"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3710": {
+   "題面SHA256": "ac93d764ba1e486f4208f527430e3e9c85ebf32a80bdae0cf1fc25d59843a452",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the average completion time of the last 3 students was 35 seconds, and the average completion time of all 4 runners was 30 seconds",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the average completion time of the last 3 students was 35 seconds, and the average completion time of all 4 "
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3719": {
+   "題面SHA256": "d1848c848baf4c5216edd26814e0e19f1bad2845075e4b929f502c8db1b8c6c6",
+   "欄": "拒",
+   "答": null,
+   "拒因": "georgia 沒有 problem 的帳",
+   "步驟": [
+    "［英文讀解］沒答：georgia 沒有 problem 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3730": {
+   "題面SHA256": "d9db4d5ad6ac2c49a540e33c7143ab1f0d7631c8c924d1fd19e47d85da269a27",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3732": {
+   "題面SHA256": "ffc4f4cad7718da9042818989173d2d96e4d604e1d902e0a327492e6fa23cc29",
+   "欄": "主",
+   "答": "27",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 27",
+    "短句：總 60",
+    "部分：homework/math 15、homework/spelling 18",
+    "其餘＝60−33＝27",
+    "所求＝27",
+    "答：27",
+    "（A1三十三：A1四十七:合計句·其餘分割 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-3738": {
+   "題面SHA256": "87256adc607d1a0b206dd6b8a50a5721ba937d22425a70be2b1f86a5e3fa4a20",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3820": {
+   "題面SHA256": "263ec5236fbc2a8c06207da2ef03861162dc739a254fca16f4a49b3e9dcf8306",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If it takes Jack 4 minutes to put his shoes on, and 3 minutes longer to help each toddler with their shoes",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If it takes Jack 4 minutes to put his shoes on, and 3 minutes longer to help each toddler with their shoes"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3847": {
+   "題面SHA256": "4c9fe1964701d7db2a4e9112315a18f872a75a7c515de2159b8cf076cdc7bad5",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If a crowd contains 24 people named Barry, 20 people named Kevin, 80 people named Julie, and 50 people named Joe",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If a crowd contains 24 people named Barry, 20 people named Kevin, 80 people named Julie, and 50 people named Jo"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3848": {
+   "題面SHA256": "8e31a3a5e0a55d16caa81dde00f9164710416605f4dafaa9e740be175fdea68b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3850": {
+   "題面SHA256": "d3500c6a51440599b2bfd235961ece031b4164d2347db589ac5fcdbf56034f55",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3852": {
+   "題面SHA256": "ef8c3e069e09be99bc748772b09dc1443f26c0b10df760c6cf966280f39fc577",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3855": {
+   "題面SHA256": "fb147e284930bd01f515fd59f1c9c9d3b4ecba3b473d1bcdb599d0e52263a434",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3860": {
+   "題面SHA256": "2457fec63745be024bff75f8d542cf49c94473849dfd825c38369cad4d5ace0b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3863": {
+   "題面SHA256": "eaac29ae75c2b21f3a6003bd634c5ee0e277eb2ad64a6239c1edf95a9ad15038",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3871": {
+   "題面SHA256": "a9b06f274dc6f6835cfcc3017e365a163426f63e06d5feb3d48b531174e08878",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3876": {
+   "題面SHA256": "4a1eec842952316b848a618e8aded7de85f1eaaed502dbf8978c51fd10fa774d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3879": {
+   "題面SHA256": "a61e3124356258cf781fd0681c84929c6e4d5bdfbb2124a917c01a1415b5232b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3888": {
+   "題面SHA256": "bf03bb440085ba2d05d63bff8114f54adad740ce2b6034beb15af1c6f9141572",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3958": {
+   "題面SHA256": "737c503ebf01857ce8baac8b721e598900c3b83ed85ad61ac964d1fe12951767",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3960": {
+   "題面SHA256": "559cf0c98c602f79d2bcde25f95f50d574b2c3c805cfc6bd3e29b6b77eae7ff5",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If they earn $0.50 per view",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If they earn $0.50 per view"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3969": {
+   "題面SHA256": "492d1bf1cfd26cb27935d5c429a24a31079fb228c78d1b0eb158f83996e157b8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3971": {
+   "題面SHA256": "3d7b1a4581d1093575bfb5cf3526c78d20913a0c77b9c0adb67f94a367c0e47e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-3980": {
+   "題面SHA256": "8265a249c672cca98f4b3095a72bda6f491f71d4d8250460d13fd22bcb1e4bc5",
+   "欄": "主",
+   "答": "18",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 18",
+    "短句：類別模式，每個實體一個變數",
+    "等式：cardinal = 3*bluebird；swallow = bluebird/2；swallow = 2",
+    "所求：合計 cardinal＋bluebird＋swallow",
+    "答：18",
+    "（A1三十三：A1四十七:關係網通用·關係網通用 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-3995": {
+   "題面SHA256": "ef3c4d8ead99e0e705dd9e678f02bb80cf565ebf7a881d2b520ef817e0f31e6d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If her kitchen is 48 inches by 72 inches",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If her kitchen is 48 inches by 72 inches"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4012": {
+   "題面SHA256": "f9635082abe595da74191b87ca62d2b4785cdaaf0c6b6a09c403a451ccb0d781",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句尾巴看不懂：to pay",
+   "步驟": [
+    "［英文讀解］沒答：問句尾巴看不懂：to pay"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4040": {
+   "題面SHA256": "14ddc950f575feda0516bee92ccda5498af69e75d994ae886ec6e7d783b21246",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the adults eat 1/3 of the cookies and then gives the rest to the children to divide equally",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the adults eat 1/3 of the cookies and then gives the rest to the children to divide equally"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4115": {
+   "題面SHA256": "daab452c76c510dd50fc09b9469d006e3a8acb57f54bcbfdd0f80b7457feee8c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4127": {
+   "題面SHA256": "0fa3293ed56dabb2f3da573097c132a6e2595dbd5525308c488ec1f9e18b9b34",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the flower shop sold a total of 350 daisies for 4 days",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the flower shop sold a total of 350 daisies for 4 days"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4137": {
+   "題面SHA256": "e71b8c250246f37d4d30358f9e22f2a94be550a9a4641c35102ac8032a91c0d8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Diego baked 12 cakes for his sister's birthday",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Diego baked 12 cakes for his sister's birthday"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4153": {
+   "題面SHA256": "9d5ef97aa003ed5582f56be6d820018b06044c556685251d39f85a0f9d9ded03",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4159": {
+   "題面SHA256": "45dc3e5288f6fce17615ca79c3dfa21c27a3b71c472a24d4dc0a2f3ba0f97b8b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If each butterfly spends 3 times as much time as a larva as in a cocoon",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If each butterfly spends 3 times as much time as a larva as in a cocoon"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4161": {
+   "題面SHA256": "db8e3cbcb517b9a03828677a89fc696b09e839184e4f0fd605e4ec2bf64ec96a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If each row has 400 flowers and Mrwells cuts 60% of the flowers",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If each row has 400 flowers and Mrwells cuts 60% of the flowers"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4166": {
+   "題面SHA256": "1e6697c83a02ebe66b7b06fa71f3a9ed3bf0165c354d7fcc48c9480bd7cd8cb5",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4172": {
+   "題面SHA256": "3764bef72466849b1ff62d0c4a1677b9e984c0e291d4d9198704d467bf6663c8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4173": {
+   "題面SHA256": "f64028a32d172d13db192c6ec941d4188ba13891051e5fa954df380c89ad8c72",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If each burger takes 1/4 cup of sauce and each pulled pork sandwich takes 1/6 cup",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If each burger takes 1/4 cup of sauce and each pulled pork sandwich takes 1/6 cup"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4181": {
+   "題面SHA256": "c97e89eb7dbf1b6f48a072eef45e12f0dcf8880cfd4c37538a3cb616d340768a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4182": {
+   "題面SHA256": "e1fb00e1c85e1e9b06602e1a7a8659504632a17fdd397fba5b3216cf4ffa83e0",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4189": {
+   "題面SHA256": "6f37496bfbddd612c67802b3eac30af12d191557c0e384af305996100890f886",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Luke is 20",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Luke is 20"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4272": {
+   "題面SHA256": "1fd3bbca19278717395f0b022b910d02d49b649dae9c6af903179b401f1cc8e8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4294": {
+   "題面SHA256": "509fde99878162e065429808e9b0e8f97c9193193b298ff3bdc6e2f824e53411",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4310": {
+   "題面SHA256": "c2106b9c61a580e9fd2117809ec20feec107a20f213417ff759787b20619506d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If there were 70 students in the class yesterday and 30 students are absent today",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If there were 70 students in the class yesterday and 30 students are absent today"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4317": {
+   "題面SHA256": "2dc5362cc5d2d4065e8ddc4cf621d7752cd24bfb822ef85a228fb7a13ba38244",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If she finished reading 4 books last month",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If she finished reading 4 books last month"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4318": {
+   "題面SHA256": "7484c4ab566369be8cfb757ea9f7cde325d65a02a5444cba87d4a3d93700ba66",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4327": {
+   "題面SHA256": "90ef053f02ec8061ab15b62f665ea85e1b35c102a9178933659e346bec9b774f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4340": {
+   "題面SHA256": "32fcc917eba955323090f0dcbef265d38bcf4e207b495fb77abd9c35036a0151",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If 20 kids attend Saturday's class and half that many attend Sunday's class",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If 20 kids attend Saturday's class and half that many attend Sunday's class"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4410": {
+   "題面SHA256": "511009e95e3a0cd6fd86403bfa8c990e12760b4f96cf3e324ff4b36a878429ae",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4424": {
+   "題面SHA256": "1550147fd4f00e6818ddf233ed26891360d341a142e76b2c5354aa70607a2ebc",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the total number of guests at the party is 200, given all this information",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the total number of guests at the party is 200, given all this information"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4429": {
+   "題面SHA256": "4427428e8d49cb3b997585ccdfcbfbb83b317f72d4be6683bd8d13a14fd534ee",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4437": {
+   "題面SHA256": "c8c088b2562d7e9ed6de63c4155707105d8a7658d306e9857397e58aa653319b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4438": {
+   "題面SHA256": "ed4cb4418932050a3d18e07f2a62747b6d6d6b6d4e94c83fc8ea29d41c3b072a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4448": {
+   "題面SHA256": "6a943bb781811b8235f388b2c7fc33192cd6048e39a2f29a3d4b5fef4ce7bef1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4452": {
+   "題面SHA256": "64001e66c68859d7fa87cff36b1ef2ff03f639fe037a79d77af1cf6448f7ec5b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If there are 5 volkswagon Bugs in the parking lot",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If there are 5 volkswagon Bugs in the parking lot"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4469": {
+   "題面SHA256": "70ff20b5684fdf0b45f1e77f4339a48b5016aa1b4a8bebfc17fbf2ede59b66d9",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4485": {
+   "題面SHA256": "746e731ec1e514a4f922eb0c9e6bb3d4fd7f18ef5e72d09cde24db4325f805ff",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4557": {
+   "題面SHA256": "af7a110fd79635653807d9df686f5db6363853fc8b8ae77007501036c74c3755",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：Jim has specially engineered lemon trees that pro",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：Jim has specially engineered lemon trees that pro"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4572": {
+   "題面SHA256": "23643fb4032b2cf793afe49f7acf737897d9cdab73b053920799299a7a280807",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4581": {
+   "題面SHA256": "537826576bbf272d73a250003252f07bf635066bb23f5cc4c1b21f469998ca05",
+   "欄": "拒",
+   "答": null,
+   "拒因": "最後一句不是問句",
+   "步驟": [
+    "［英文讀解］沒答：最後一句不是問句"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4591": {
+   "題面SHA256": "68096e5d5ddef673312feac325c09232e16531be90ad5d5b2606036e81650ebf",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4593": {
+   "題面SHA256": "80f1e0aae06fdf4e9124b301587be2c38a4b40ff1fed8573a857e1e9b5b67313",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4598": {
+   "題面SHA256": "b91b2a31663e988e82efc47385facf44101d32aa71f0bd21d2d8d22a2fee1e0f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4599": {
+   "題面SHA256": "0a70a72afbb52f1e59c67da86e912fee0283fdea7da30ae5aa3c93919a719419",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If one fluid ounce is equal to 30 ml",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If one fluid ounce is equal to 30 ml"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4608": {
+   "題面SHA256": "a8717bb3faf4c9979a5cdd5fe8c47562be9a15388fe527331afb22a842d8d4f7",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4609": {
+   "題面SHA256": "78e4cf5f2ce6eafe777fb1f4118c091f10317271715a247d7d8907d2ef1d08d9",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4620": {
+   "題面SHA256": "8da530d8c84cf625579605fff6256939c405fc5e1e67b21ba1a28bef0acfcda1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4631": {
+   "題面SHA256": "c472a8bfe24d248e751459f375aa45e4625a16fc48f9d265230fa4244160761e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4717": {
+   "題面SHA256": "b63518542d5b565c631df59ac41a6052d2a8146bbd9903b620a5d3e5c9d8c0b1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "they 沒有前文主詞群",
+   "步驟": [
+    "［英文讀解］沒答：they 沒有前文主詞群"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4725": {
+   "題面SHA256": "271359665273f05c3f70859bab83f9232c5453250921c1239b16abf9e9464373",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4728": {
+   "題面SHA256": "5aafe569479dcd0d2ffdd0692d739f143eec9737e8904bf409f4091ce82c5dfd",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4736": {
+   "題面SHA256": "0cf57173700fb3d58fc9ce0dec37bf21b466c0752e652d8da6e1b986e3d0481f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4740": {
+   "題面SHA256": "0c494b9c92950e4d319c4fca7d788f65490e6c81092c690d6dcdd34eed4818f4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4748": {
+   "題面SHA256": "4fd13bc7163987032fb8614ebacc4de4e9915004dcf06f05ed8c1cbe7bc478ce",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If there were $15 left in the cookie jar",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If there were $15 left in the cookie jar"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4811": {
+   "題面SHA256": "93b264ffe7b265315041d3c1aac11838cc97e90f71679575c26edab68a146c9b",
+   "欄": "主",
+   "答": "6",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 6",
+    "短句：總 100",
+    "部分：blue/eye 19、brown/eye 50、black/eye 25",
+    "其餘＝100−94＝6",
+    "所求＝6",
+    "答：6",
+    "（A1三十三：A1四十七:合計句·其餘分割 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-4813": {
+   "題面SHA256": "7eda04f3bdc3ed0e8e55aba0677b5076c26dc3d57a36a21ad4024e7c8bb5625e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4814": {
+   "題面SHA256": "e593d8f4327ef5b2d2267c8099bb76b3268b1583f511675122b141046c3494f2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If she has a total of 93 emails and phone messages combined",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If she has a total of 93 emails and phone messages combined"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4818": {
+   "題面SHA256": "063dba1e50942b69cd60bdecd7254e73a2234ad93600110389231f8453173461",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4822": {
+   "題面SHA256": "13851556e85f219514b44107b9527e07b739bcab5c4efed269efb9f84c91c1ad",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4858": {
+   "題面SHA256": "ef5f2140fcc3a08209250d1f882cbeea3eb2c9cac34ede754fbce6dfa19942d7",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4882": {
+   "題面SHA256": "f72823b566ee5e8e91cd08ea3994825cc53ef6275ed6fd055ea676ea17898171",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the number of shoppers in the store is 480",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the number of shoppers in the store is 480"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4896": {
+   "題面SHA256": "3483aa538a6bb93b4acfde6245bf835d89a6e7fa737954d7cf9b589840ad0ce1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If each box has 20 face masks, and he bought the 3 boxes for $15",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If each box has 20 face masks, and he bought the 3 boxes for $15"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4924": {
+   "題面SHA256": "8e13f27c2870663a353280ae6ca6cfa81e78934fa7b87bffa8aa617b1f34578c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4931": {
+   "題面SHA256": "a5ab2686a2669797c5f1a27fd72a54bd7426d80276b202eba5c43544184c590d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4934": {
+   "題面SHA256": "b91658f66dd85dd54b86f9d176f24df8f14cd4b918005724454ff754ed73d93d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4938": {
+   "題面SHA256": "82fd0b1c63065d3eef517ca3f15ecd98a61c0ae2b180ea3600c31d1a5b63cbd8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4944": {
+   "題面SHA256": "ce5add7395cb735c0bbaf7a8258fa3850a0f00ede9f12d356ad7c44ce3112e65",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4946": {
+   "題面SHA256": "c369deb8f9f7733d5669cd82657dd3bfbabdb81e79024a821c590f3d51e4ccc2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "【缺量：每包幾個】題目用「three buckets of seeds」進出 seeds，沒給每bucket幾個（缺資訊，不交後備路）",
+   "步驟": [
+    "［英文讀解］沒答：【缺量：每包幾個】題目用「three buckets of seeds」進出 seeds，沒給每bucket幾個（缺資訊，不交後備路）"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4963": {
+   "題面SHA256": "bda22ba8f66f1dfa7c73d1dae729a8f82c27f9bc75cb99c5aef3ce9f2ef99e12",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4965": {
+   "題面SHA256": "336a393d534749f4d7cdf30a3999a795adad1faec20d0c6fb6614793cbd3c76f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the first shirt costs $15",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the first shirt costs $15"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4973": {
+   "題面SHA256": "a30ea822dfd6ec074ded519905235c0d8adc418f48d1c1e2480701eb4cf0b879",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4976": {
+   "題面SHA256": "e8f00fbdf09bc30f91593ebf709c473b1af4777f8b5995cf6081f7c430c1d49f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-4983": {
+   "題面SHA256": "8101a6bb9957c2b3807c45eafc04796634d23449ac99d0d9a7256f47b5ecaf68",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Violet can carry 4.8 L of water",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Violet can carry 4.8 L of water"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5014": {
+   "題面SHA256": "afb683526f98f8c97d910a1c08a7e028fe319c1b0c28841f1918f133002749a0",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5019": {
+   "題面SHA256": "f87994eb8497a0c866ad0d7a2142f5d43586aa35b040083c81a806dfac8eae13",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5021": {
+   "題面SHA256": "3729b741ed20e6b2b7ceb29932a8ee2f9c77578a5be6364716f12fc1ec36f960",
+   "欄": "拒",
+   "答": null,
+   "拒因": "jesse 沒有 dollar 的帳",
+   "步驟": [
+    "［英文讀解］沒答：jesse 沒有 dollar 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5026": {
+   "題面SHA256": "f044d22c481fa80252edd2da503a4bfe2490451b27d5b595480a7b93d77e9402",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5040": {
+   "題面SHA256": "d6a962e555a3b2d8296c9aad4ba833c0bdc7dada8747b7d1b520813c913894a3",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5041": {
+   "題面SHA256": "445b474247cf8a80aadb3842344a2d8e6328cf106b96fe8275b8911386f57a68",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5042": {
+   "題面SHA256": "2a1e0c812334771e2c04e93225b4180aed6ba5404c2e65cba21eb1f17028e883",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5067": {
+   "題面SHA256": "b96be179f9ff3698464796259a29132e1e02016065cf59a14eadc39923103c9d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5085": {
+   "題面SHA256": "2777d0932f10d2227e710fcc4465c05262a0f085300a4f4d76a795b5ef908cec",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If 130000 people move out of Salem, and half of Salem's population is women",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If 130000 people move out of Salem, and half of Salem's population is women"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5091": {
+   "題面SHA256": "002dd973651a1a9fcb14c8a23a6f1fb5cb0d56a922fa47b06586488dab4c6e0d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5093": {
+   "題面SHA256": "c44533905b93da47455a34169241daae283fce162d65d9ea5b8240dc0d8eb879",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the total number of times Matt rode during that 2 weeks is 3 times the number of times Maurice had ridden before his visit",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the total number of times Matt rode during that 2 weeks is 3 times the number of times Maurice had ridden be"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5107": {
+   "題面SHA256": "e869c39f1307b34c9a3779e278bae60985a6796a32a31b503aafc332cabcd01d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the total interest is $1500",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the total interest is $1500"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5110": {
+   "題面SHA256": "cbaab59ab5359e1afd83f89af4917bea7e8542e77368a61c2061a0dd76d0a3bb",
+   "欄": "主",
+   "答": "7",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 7",
+    "部分和帳：問沒給數的那一份",
+    "12−(3＋2)＝7",
+    "答：7",
+    "（A1三十三：A1四十七:部分比例·部分和帳 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-5112": {
+   "題面SHA256": "b1a13e1c2607a71a3dc6fc9e885fe9b76184667e5cc4a1abb3b37caeb4e699ba",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5116": {
+   "題面SHA256": "cab0a33074e06e797164aa13f54c271c6d18608190a8b030e85be5613c858b3a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "marge 沒有 dollar 的帳",
+   "步驟": [
+    "［英文讀解］沒答：marge 沒有 dollar 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5117": {
+   "題面SHA256": "fb2028e015745ddda098b179ab1a516d98190a902685d46d765f5a9950ab6c2a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5121": {
+   "題面SHA256": "391857b91ba50ffc9be08ed9d1607a95147c2ea7df2b5d63526dc780cac156bd",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5126": {
+   "題面SHA256": "c32f3550eab2a75961b64fbed32393d49ce03c88c6752e83eeb3448772cf862c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5130": {
+   "題面SHA256": "7f4099b09a80d9c97834aa0bfdc960f31d94fd324c59c9644f1d53d977110661",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5131": {
+   "題面SHA256": "d97a575f39bd6c7a8c0a06c7264069a94ed5afcae803f2f97cd2bf685a26ff87",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Connor, Amy, and Jason belong to the same team",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Connor, Amy, and Jason belong to the same team"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5134": {
+   "題面SHA256": "a51949ce73961f470ab2711a7ef55a676f3667c6ff96b2f54000ee917d037143",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5164": {
+   "題面SHA256": "0297ed2653c5350da67ab0e5e9b5590064716a0384c24dc28e46278609c3e20e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5167": {
+   "題面SHA256": "5a766efc7c22cc3c55474f175fae0302ca6d7af21ca9561a82e6789c60460b62",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5175": {
+   "題面SHA256": "ed8d5c30a5531f8d2797085223637a6a9ae37f72f3f5d49c7045d2a6b56567af",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Kaydence's father is 60 years old, Kaydence's mother 2 years younger than Kaydence's father, Kaydence's brother 1/2 the age of Kaydence's father, and Kaydence's sister 40 years old",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Kaydence's father is 60 years old, Kaydence's mother 2 years younger than Kaydence's father, Kaydence's brot"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5180": {
+   "題面SHA256": "507c60fffc6bb6c9b30ca965cc9c7fb925b8a5d6afb30ca1b2fa7d2b6ae9c3cb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5185": {
+   "題面SHA256": "34660f70f4c2844f846d5e8de32118fc17a440d571b4612e9df3401b87a06211",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Sam and Shelly go fishing 5 times",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Sam and Shelly go fishing 5 times"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5197": {
+   "題面SHA256": "673c9c124a29fd78a06abef463f269def371f8cd8b3b94389c3de4d44d7a7df6",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5206": {
+   "題面SHA256": "5b7e231213fed4eb4673a2675f789f588444f92b8bcabe83c721fd587eda11df",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5207": {
+   "題面SHA256": "a7350fe3e186e59a802ac1e3b4d310724ebf32758617e45a4b5a4f959187418f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "geric 沒有 bill 的帳",
+   "步驟": [
+    "［英文讀解］沒答：geric 沒有 bill 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5233": {
+   "題面SHA256": "1c13071ce16f80e1922f995e704cd2e50b7d6853c6d3d301fdbb97c52ccad793",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5245": {
+   "題面SHA256": "ceca5ec883029045078a6f065bd2876188bcd89c5f77d73ce4ab852db2096b60",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5246": {
+   "題面SHA256": "c00f0ee25b7c53f75ea56dcf0640ebd1323b004811c5f63cd3a63bfe048c06c4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5247": {
+   "題面SHA256": "ef3c132aea74d14ec9045bc0e9c8bea626073c9a95436618726c80cca78bd5a8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5255": {
+   "題面SHA256": "7d15d193e06b375b3ea9b6789d86926905d9188ab7929b5ff43f819aa8e6d211",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5277": {
+   "題面SHA256": "cb269076b3066cfcd210cbf8ea9783eb252cc189385eb5fe4c44a8fbee2b386f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5287": {
+   "題面SHA256": "ce39154223bf1404b0039b45eeec717ef2e946925387fb56035ea32ee2981f4d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5297": {
+   "題面SHA256": "36e8f700d6e5e5844fe8f462520478c9eda9ce67065732de608539f054e90fa1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5306": {
+   "題面SHA256": "1d1018dd20fb5560036fc97ba4673cdfdec87791db41faf3ef9320480e363fce",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5318": {
+   "題面SHA256": "f9e1d7da396dc4e62c0ac84168c0370bdf0e41a4efde88331a729c9f7e110922",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5320": {
+   "題面SHA256": "a14708cc209cfcfac9e1177700a6f7cde9ac850fcd0c5c2b52fc81bd725e3559",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he leaves the water running for 9 hours, then dumps out 12 liters",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he leaves the water running for 9 hours, then dumps out 12 liters"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5354": {
+   "題面SHA256": "d101d81edfbc67c4376bfa0436df596387c703deccb1bb8959b99671b173ee13",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5358": {
+   "題面SHA256": "21a22855289fe6e8fd42e639233483518639b5722ab2d3f60c229ed2a9ebbbfa",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5363": {
+   "題面SHA256": "288cef1b9f5b8d3fa1eaa3fceded37dba5c65ae532d8591a129f10ef4d0eb659",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5394": {
+   "題面SHA256": "510a1b892ed516a94ce9e576d5d6a384d264e1579c06f0ee528d8961402f7dfe",
+   "欄": "主",
+   "答": "48",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 48",
+    "說法改寫〔無名親屬〕：his sister＝同一個人 Sister",
+    "改寫後重讀：Hannah has 5 times as many dolls as Sister. Sister has 8 dolls. How many dolls do they have altogether?",
+    "短句：hannah 的 doll = 5 × 【sister】",
+    "短句：（現在）sister 有 doll：帳 = n6(8)",
+    "【規則（推測轉正）】they ＝ 有 doll 的人合計：hannah + sister",
+    "所求：hannah 的 doll（現在）",
+    "所求：sister 的 doll（現在）",
+    "答：48",
+    "答：48",
+    "（A1三十三：A1四十七:關係網通用·無名親屬 樣板）"
+   ],
+   "標記": [
+    "【sister】",
+    "【規則（推測轉正）】"
+   ],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-5402": {
+   "題面SHA256": "e9c99eb6365c31de00d0c2763089cf2c6ee3ce15862ce87cdde1dc50b840cd92",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the aircraft took 3 times as many hours to fly to Miami than it took to fly from New York to Chicago",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the aircraft took 3 times as many hours to fly to Miami than it took to fly from New York to Chicago"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5403": {
+   "題面SHA256": "151ad60f712ea44ea7e6d0bd5fe422d51075e6c1c38cfc5d0e70205b8f4a881a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "brody' calculator 沒有 hour of battery 的帳",
+   "步驟": [
+    "［英文讀解］沒答：brody' calculator 沒有 hour of battery 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5425": {
+   "題面SHA256": "17de0e207e2eab658f3c326c0c4fb8ec2fe55bc4fbb768c4f996bd5f41ee365a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5442": {
+   "題面SHA256": "73711a1f4130ec16fefe87aa93beda9700033931dd9a02c842bad28ff28a3561",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the total number of strings among the ukuleles, guitars, and violins is 40 strings",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the total number of strings among the ukuleles, guitars, and violins is 40 strings"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5451": {
+   "題面SHA256": "ffce29335a3766c0ca546daaeb43a69d124dd363574063f7d3f9b642997c44d5",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If lace costs $6/m",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If lace costs $6/m"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5460": {
+   "題面SHA256": "8b0ab5f9900cde61844252a90d5e50effbe515b62231108aad979e9e872e7099",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5462": {
+   "題面SHA256": "48d822b9b2d5a8538d474e98becd554c57a0f5484b55e921a5330f0fbb451392",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If they start in the same place and skate in straight lines in opposite directions for 3 hours",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If they start in the same place and skate in straight lines in opposite directions for 3 hours"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5469": {
+   "題面SHA256": "3920d64afd434cebd9ac440121c0a18f44ae6c65e8cfd6d089a18e9f3e5cfa70",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5472": {
+   "題面SHA256": "c2f739b0356c551bedf60a459274c572aee5b1a60a3232ed54e5fcfbda32085a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If they perform 5 phone repairs, 2 laptop repairs, and 2 computer repairs for this week",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If they perform 5 phone repairs, 2 laptop repairs, and 2 computer repairs for this week"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5498": {
+   "題面SHA256": "eedce859313951ce6ca85ac3551719eb58aec4e829cca45ca00b9454fcf406c0",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5503": {
+   "題面SHA256": "a7d4a36e88ea3a2fc747a174de0658b56b947deedb91376574957368dc78e80a",
+   "欄": "主",
+   "答": "30",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 30",
+    "短句：yanna 的 butter cookie 起點沒說：set s2",
+    "短句：yanna baked n1(20) butter cookie（得）：s3 = 前帳 + n1(20)",
+    "短句：yanna 的 biscuit 起點沒說：set s5",
+    "短句：yanna baked n4(40) biscuit（得）：s6 = 前帳 + n4(40)",
+    "短句：yanna baked n7(10) butter cookie（得）：s8 = 前帳 + n7(10)",
+    "短句：yanna baked n9(20) biscuit（得）：s10 = 前帳 + n9(20)",
+    "所求：yanna bake 的 biscuit − yanna bake 的 butter cookie",
+    "答：30"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-5516": {
+   "題面SHA256": "a98e97500a17fd0dedff7f29507d1ca2a5f8756d1b5d8a303d341e9e924ca545",
+   "欄": "拒",
+   "答": null,
+   "拒因": "mouse 沒有 life 的帳",
+   "步驟": [
+    "［英文讀解］沒答：mouse 沒有 life 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5518": {
+   "題面SHA256": "6c08ac41be1d41244b2a7eae6ecce86734445bbbe2793781afd743c8d00c4cee",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the number of Bennett's brothers is 2 less than twice the number of Aaron's brothers",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the number of Bennett's brothers is 2 less than twice the number of Aaron's brothers"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5526": {
+   "題面SHA256": "1b42e91e5b769854d108a8b122de20a6a970205f54c29a867f2348e77d443e88",
+   "欄": "拒",
+   "答": null,
+   "拒因": "讀英文四八守門·倍數詞未用：每月的量問一年，過程沒有 12",
+   "步驟": [
+    "［英文讀解］沒答：讀英文四八守門·倍數詞未用：每月的量問一年，過程沒有 12"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5545": {
+   "題面SHA256": "0c1c5e004c594362f328e86a8a580a2a49a54050db5df6c4fa450349412f5edd",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5547": {
+   "題面SHA256": "70c2c6f33abb57c53679fd7763a42606dd53f84e9dc6c1ed41c221ee9e7231fc",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句沒說場所，帳上有多個主人",
+   "步驟": [
+    "［英文讀解］沒答：問句沒說場所，帳上有多個主人"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5549": {
+   "題面SHA256": "059e7090102b50b781f22af31627429ef54b56ba049f702fe211fa488651669a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5551": {
+   "題面SHA256": "c45d28971aed009825b317bd65526035f949b1e0593ab681ab2082bdf4446a85",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5553": {
+   "題面SHA256": "d4236422b450de61f1549f3c9e00b05bd03946a61060beafce79611c5caee2e7",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5563": {
+   "題面SHA256": "9b8354bb5cc2bb2fb58b775c64666503d02ce3d8d41a35decda3ec86787b4148",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5571": {
+   "題面SHA256": "8c76a3acdae0c45f0d223918696fc79e8e290b3663a55e6d945272f7602ac267",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5573": {
+   "題面SHA256": "0ccc0eed40bbfcb1684b24f9919258610b07e0c257937998276c70c9b8f1d98b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If on Saturday she counts that there are 7 muffins left",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If on Saturday she counts that there are 7 muffins left"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5583": {
+   "題面SHA256": "dc8482dc259e200c13a7c163645ecae8b15a7d34e1d7a613eda6a1d327f3b384",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5606": {
+   "題面SHA256": "f50fb90cd5d201fd66ee001d127bf53466be776aa583f368821a7cb78823d7f8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he has 3 hours of free time available, and he uses this time to clean his apartment",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he has 3 hours of free time available, and he uses this time to clean his apartment"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5634": {
+   "題面SHA256": "88a8a273c26e0f5821c782f2a8d992eaf1667e06e59d903149e1577e280652d1",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If 32000 copies of the paper cover version were sold at $0.20 each and 15000 copies of the hardcover version were sold at $0.40 each",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If 32000 copies of the paper cover version were sold at $0.20 each and 15000 copies of the hardcover version we"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5663": {
+   "題面SHA256": "9e852740052f37a1258cd8b0e50953e8ed47488beba465f70187cb365381fb8a",
+   "欄": "通報",
+   "答": "7/2",
+   "拒因": "數字出處：數 2 沒讀成任何角色（沒進帳、也沒標未用）",
+   "步驟": [
+    "［英文讀解］沒答：數字出處：數 2 沒讀成任何角色（沒進帳、也沒標未用）",
+    "［通報欄］英文讀解 算得 7/2，但有【丟失】／【未用】→ 照答進通報欄、主答欄拒",
+    "起點 14",
+    "依序 ×(1−1/2)×(1−1/2)",
+    "剩 7/2",
+    "（A1三十三：A1四十七:部分比例·連續剩餘 樣板）",
+    "沒答：數 2 沒讀成任何角色（沒進帳、也沒標未用）（數字出處守門；原答 7/2）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-5666": {
+   "題面SHA256": "8de8210f04d99135744b1ce515b3e75abb157ad49ba4c848c827b0bd7e455408",
+   "欄": "拒",
+   "答": null,
+   "拒因": "讀英文四八守門·倍數詞未用：硬幣「nickels」＝5¢，過程沒有 5",
+   "步驟": [
+    "［英文讀解］沒答：讀英文四八守門·倍數詞未用：硬幣「nickels」＝5¢，過程沒有 5"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5683": {
+   "題面SHA256": "b523e56fd992b0e0e6c39a2b4a67f8e723cffa69e581376be99f866d71e2436c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5685": {
+   "題面SHA256": "1ec962b0bda030292cf0bd917241f0812a6a7b9612d26d5f2817ee8240b40f53",
+   "欄": "主",
+   "答": "80",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 80",
+    "時間點：現在＝0，In N years＝+N，N years ago＝−N；age(人,t)＝age(人,0)+t（每人同加）",
+    "等式：age_Cornelia + 10 = 3*age_Kilee + 30；age_Kilee = 20",
+    "所求：age_Cornelia",
+    "答：80",
+    "（A1三十三：A1三十六:時間軸量 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-5688": {
+   "題面SHA256": "03d9b99e48fe759e4b9d0b3b19d79f5f945791f4d3902c85efe8b1a27b109c2f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5704": {
+   "題面SHA256": "dfc8174d8960ed66e141b0971b5eeb4562e5c6b1220315505b05d6b0e469ff91",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5710": {
+   "題面SHA256": "a5b3105f5f984f86cb7cec35841706c8d2eb4199f294c155d3dddec4a22bdbdc",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he can save up $700 each month",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he can save up $700 each month"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5726": {
+   "題面SHA256": "62de47d850e8863bc81e9310be69cda2e5f2c502231fe498c648109e3918a2a2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the total amount of money they have is $75",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the total amount of money they have is $75"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5745": {
+   "題面SHA256": "5f568677af1702b73c5cc2dc698e0342c293fd4eb9d3efecf57a702f82325063",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5748": {
+   "題面SHA256": "f34eda2ff2b838062cbf697166331b25655e7b884967c12a84198b172e121ecb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Lake View's population is 24000",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Lake View's population is 24000"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5767": {
+   "題面SHA256": "7fc87926a63fb4a7d9777fbe2571f8f070401f0a8ae2bc767f2e968e7716ec7c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If they decide to combine their bananas and share them equally between themselves",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If they decide to combine their bananas and share them equally between themselves"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5780": {
+   "題面SHA256": "341f6b2f225b69c4acc00a40e3547a2213e5bdbaf72297fcc25e269bca0452ad",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5781": {
+   "題面SHA256": "b975c9c40224ed9b6dda6e3b934ca7706089e7042787589f04bccce67aa3a14a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5782": {
+   "題面SHA256": "c4b1a0bd18d4b291f3611f372478439e08ed98cd0448550d6ae0385f5a6344a2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If she adds the pictures from Bali to her collection",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If she adds the pictures from Bali to her collection"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5795": {
+   "題面SHA256": "d6d8e5dea6c1c5484f3daaceaaa8b67fdd014858b5ff83feec81bac87035ae33",
+   "欄": "主",
+   "答": "14",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 14",
+    "短句：總 40",
+    "部分：rose 16、tulip 10",
+    "其餘＝40−26＝14",
+    "所求＝14",
+    "答：14",
+    "（A1三十三：A1四十七:合計句·其餘分割 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-5800": {
+   "題面SHA256": "be5b727dd1697a344dca904d0c61ffae2cb3662bc5cafec7d68d5af76533029c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If she has already made 8 drawings",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If she has already made 8 drawings"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5807": {
+   "題面SHA256": "b63af3be14e673a5ef4a6528dcba7a59be0834da2f956b34707e461eb3ee894a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5824": {
+   "題面SHA256": "a0e9cffd762fda2c9f57b47adc784fcf450034f12232905e478b9eb643a27b17",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5826": {
+   "題面SHA256": "6216c43e9abacf3d07b1657372ae9fc75eafeb9ac0f0707b5c0128ba7039041a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5827": {
+   "題面SHA256": "41cb4e6f41ead4104ac25d88a5818d5bea79a5f5fa721f1fd2710d5917778a98",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5828": {
+   "題面SHA256": "b7598daf29a0deb710ec97b85dab9b137acb4e46e87d7fb48c37426114769bcd",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5834": {
+   "題面SHA256": "538c8079cf0ba8c73ae689a5c74c709bf1bf1f792e0e291a4800b6700ddf7a62",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If 39 cars have parked and 1/2 of the spaces of the back are filled",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If 39 cars have parked and 1/2 of the spaces of the back are filled"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5855": {
+   "題面SHA256": "a931cff81b4be135a2846ca4fb7051a25223bbcb9c4e1c78b752cf985fdb3196",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5863": {
+   "題面SHA256": "5ec3cc48e5271ab852ea65b4ec748c8f3d2ef97930b3b18ea331be38d665e8b8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If she mixes the spinach with 6 ounces of cream cheese and 4 ounces of eggs",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If she mixes the spinach with 6 ounces of cream cheese and 4 ounces of eggs"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5871": {
+   "題面SHA256": "f43723f398b5cb15d66119cc6f071d5b1e285fbfbb700706a6d20e9183d2a050",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5877": {
+   "題面SHA256": "b27fd90f33ae3b192ba6fc23342ced1c5316d2098d2ea144c9e755fb9a1fcfda",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5887": {
+   "題面SHA256": "c72fdff593bb1b03940884be1894ad787d80d6eeffe547ff24928f056bce11b2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5890": {
+   "題面SHA256": "3ba48abaf022ca28a129256893c53abe3dd38c5715c3b0e0341e747404065b73",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5892": {
+   "題面SHA256": "e23e2a88795011b5094e1e0cf7f64cd44e731a0d0453ab56eb77033db4a504b5",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If there were twice as many adult women as adult men in the event, and the rest were children",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If there were twice as many adult women as adult men in the event, and the rest were children"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5913": {
+   "題面SHA256": "860f0bf7237ce5fffcbd6b62341d8d12ef9930a57d4e11f433ff898050940ae8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5915": {
+   "題面SHA256": "3e3bc6c467b470986951a45f96b7b23130dd119077d20382599c5a71368691a8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：He gave out 2 crates to Susan, who he admires and",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：He gave out 2 crates to Susan, who he admires and"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5918": {
+   "題面SHA256": "f13514e67ff289563d77238b81b5a3acfecb3e8348967042e8e51ccc0af54847",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5920": {
+   "題面SHA256": "580b134d77b755152688d891863fbd03405d099741fc022dcf5802de8e6e2afb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5946": {
+   "題面SHA256": "b62d9d828251088bfe5e32fa13c4431c680bb4043c647d1fe3eebe1455b2cc13",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the capacity of Wallace's water heater is 40 gallons and it's 3/4 full",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the capacity of Wallace's water heater is 40 gallons and it's 3/4 full"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5949": {
+   "題面SHA256": "7890981840c760217b19ef90e6b100732a6eb7cbe66ce5aa19ddfee9606f078e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5966": {
+   "題面SHA256": "b1d176a20059a44d1cb4e9c0af60d733c64dfec868d17646b38521fb95d8c28a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "xander 沒有 page 的帳",
+   "步驟": [
+    "［英文讀解］沒答：xander 沒有 page 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5972": {
+   "題面SHA256": "9f4d46de4c13b33b8fe7343c973475e380ba8729841826c31c98e0a293b75a78",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5973": {
+   "題面SHA256": "084f5611c1f0d5bd9ed60db521636ee7b603d3f85b64a320bc038a70367e89ca",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5977": {
+   "題面SHA256": "28b41504ecd2cb6927c62c33311760214c902c40fbdb6a778a9c3c233d6b466c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-5980": {
+   "題面SHA256": "7567c3cea327eb9df530b21a0759e58b428e540c19747a83dff9a4d8c5b6652b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6000": {
+   "題面SHA256": "09a7a3cacaf8f41d57d58da0888563bc3b7d345c558b4a4edc73a0b01fab153d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6001": {
+   "題面SHA256": "537a8f3b08c5806a551ed0578203a1e3a4f42ddc334648462e6f4189f3d71bc8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6009": {
+   "題面SHA256": "ddde18d310eee03ce62ae7f9d67117292d2ae474482b0fcb802149d399dcb151",
+   "欄": "拒",
+   "答": null,
+   "拒因": "沒有 @vase 的帳",
+   "步驟": [
+    "［英文讀解］沒答：沒有 @vase 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6010": {
+   "題面SHA256": "b1573c48fdae01cde49dad57a0c05ec7f107009ae2e370459dece04128701266",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6015": {
+   "題面SHA256": "004a30a54ef6ddc1ed5d42b803d2a63986d049ceb0f63e2f220f1d3703586063",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6019": {
+   "題面SHA256": "a1557f2cac16ed88865a3bc27472d6be47aa8a0f7e9825a5558fb09ae9906163",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6022": {
+   "題面SHA256": "82f494e3e352f23285e06e6d8a8dce583b6a3879d2fd48e3441d6fa65786aeb0",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If they make trips together carrying their maximum number of coconuts each time",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If they make trips together carrying their maximum number of coconuts each time"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6025": {
+   "題面SHA256": "b52c630e9c9027bf4463f85640d7827c40b759b8320150a9dd094061e7d6609e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Kendra and Tony decide to keep 2 pens each and give the remaining pens to their friends one pen per friend",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Kendra and Tony decide to keep 2 pens each and give the remaining pens to their friends one pen per friend"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6037": {
+   "題面SHA256": "06ad6e8eb1435ff527484bb5fd0a1c6f9fcb906e9db9e90f839c1ed7d4f92f9c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6043": {
+   "題面SHA256": "112b77693ec7b3225c6369c70a5db2507453cbbab2462e0cb62cbefc9e42d846",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6048": {
+   "題面SHA256": "995de59e2f9dbd4f63ce19d1ff1e1da295890fd3dbe43cd2afc1a2677db19ccc",
+   "欄": "主",
+   "答": "14",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 14",
+    "短句：承諾（未完成移轉，不進帳本）：In the cafeteria, Athena wants to buy snacks for her friends",
+    "短句：athena 的 sandwich 起點沒說：set s3",
+    "短句：athena bought n1(3) sandwich（得）：s4 = 前帳 + n1(3)",
+    "短句：athena 的 dollar 起點沒說：set s7",
+    "短句：athena spend q6 dollar（失）：s8 = 前帳 − q6",
+    "短句：（單價）每 sandwich 3 dollar；athena 花掉 3 × 3 dollar",
+    "短句：athena 的 fruit drink 起點沒說：set s11",
+    "短句：athena bought n9(2) fruit drink（得）：s12 = 前帳 + n9(2)",
+    "短句：athena spend q14 dollar（失）：s15 = 前帳 − q14",
+    "短句：（單價）每 fruit drink 2.5 dollar；athena 花掉 2 × 2.5 dollar",
+    "所求：athena 花的錢合計：q6 + q14",
+    "答：14"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-6055": {
+   "題面SHA256": "2a6d78071d3b6b5dcaae40497b91b06848ee20c1efd5dc64674b0185f8218891",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6056": {
+   "題面SHA256": "f9e1d3ca4fb627c60dfad681668b746f8a8cf67c982a551b6a6798beb7b74f6a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6098": {
+   "題面SHA256": "71e01f6214d1d04dcae1b4ac78b14fc6ac358e15300accbe9bc066ae52885519",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Matt has reached 220 steps above the entrance",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Matt has reached 220 steps above the entrance"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6103": {
+   "題面SHA256": "2130fcfe13ae2610716065c5b5fd2dbb2e68a0f39a666d616f5cc6877c3a94ea",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：Jeff comes by, and takes 6 cans of soda from Tim",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：Jeff comes by, and takes 6 cans of soda from Tim"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6125": {
+   "題面SHA256": "e4d0cc5648296e39b4ab18ceea6caab7461e8615700df663084f80052f04314d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6132": {
+   "題面SHA256": "076a21ae5c1a6ef4629b231a87f05ebea8c738469dca4bc14c1e94d8e9c73571",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6136": {
+   "題面SHA256": "425bd7d52df3d36f74d99a1bea29ca6ccf9bfec5b6321e615a0094ad7543aaaa",
+   "欄": "通報",
+   "答": "3",
+   "拒因": "數字出處：數 4 沒讀成任何角色（沒進帳、也沒標未用）",
+   "步驟": [
+    "［英文讀解］沒答：數字出處：數 4 沒讀成任何角色（沒進帳、也沒標未用）",
+    "［通報欄］英文讀解 算得 3，但有【丟失】／【未用】→ 照答進通報欄、主答欄拒",
+    "短句：總量 24 cookie",
+    "短句：平均分進 8 個 pack",
+    "所求：每個 pack＝24÷8＝3",
+    "（使用者規則一：陳述六族·均分每組 樣板）",
+    "沒答：數 4 沒讀成任何角色（沒進帳、也沒標未用）（數字出處守門；原答 3）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-6152": {
+   "題面SHA256": "d1bb9139c02f36a0a5d1a763afd2ccf486666b79332dc3348133fe6889adc161",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6156": {
+   "題面SHA256": "33c89dcee9949324c70828835cadb2ae7a4e83f0831bcaf5fab32c631918f647",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6179": {
+   "題面SHA256": "5b87b6c3736e51e815a8838596da7714db89d0595e86bbd641ae8d436fea60fa",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6193": {
+   "題面SHA256": "f5afd81e472b87f7d5a4ac248d56fe56484ca69eca854206d231c12c8314c752",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6194": {
+   "題面SHA256": "d0edf5374c956e43dc9f49a119857a4bc09da1ff4da22a40d80b6ac8343c8540",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If they watch 1 episode every monday and 2 episodes every wednesday each week",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If they watch 1 episode every monday and 2 episodes every wednesday each week"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6199": {
+   "題面SHA256": "23c8137cb7382f4b4f63776316d244a04bd3547f151e72f54bb1ecf03bb83415",
+   "欄": "主",
+   "答": "59",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 59",
+    "短句：人模式，每個實體一個變數",
+    "等式：building a = 4；building a = building b - 9；building c = 5*building b - 6",
+    "所求：building c",
+    "答：59",
+    "（A1三十三：A1四十七:關係網通用·關係網通用 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-6216": {
+   "題面SHA256": "eaaf5c701a4af1d607d40f0ac651b696412ba14732f2ad4632dbca788312f6a6",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If they only buy softballs instead, which cost $9 each",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If they only buy softballs instead, which cost $9 each"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6238": {
+   "題面SHA256": "a37ef70eeb27a1540a30cdfcbc725d4f066c2c39ab483ed690798f0eee4f9619",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the 3 of them will split the total expenses",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the 3 of them will split the total expenses"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6243": {
+   "題面SHA256": "e9f0a40d44c4798564bc9853b57b83146dc3376da56657d98f87e0ca29077b40",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6245": {
+   "題面SHA256": "0c1ada61a1f05908f8caddecd6348d5c25c2153418718acbf4b54a941b79939f",
+   "欄": "主",
+   "答": "80",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 80",
+    "短句：人模式，每個實體一個變數",
+    "等式：shawna = 7；sheila = 5*shawna；sheila = danny - 3",
+    "所求：合計 shawna＋sheila＋danny",
+    "答：80",
+    "（A1三十三：A1四十七:關係網通用·關係網通用 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-6247": {
+   "題面SHA256": "0320ce7ff9f20f45b14add69f664b78b4e730ba3ee407b213fcf0e18995f5768",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6258": {
+   "題面SHA256": "3679f036da7ae8e439bddade6301eaf25cadcfa851ee95ca9e6c11397eca4f16",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the number of listens per month doubles",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the number of listens per month doubles"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6264": {
+   "題面SHA256": "147a69f6a5d37562617c47373046cfc242b78485deba7ded5583a5b7be158e6b",
+   "欄": "主",
+   "答": "50",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 50",
+    "短句：類別模式，每個實體一個變數",
+    "等式：boy = girl + 33；boy + girl = 133",
+    "所求：girl",
+    "答：50",
+    "（A1三十三：A1四十七:關係網通用·關係網通用 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-6266": {
+   "題面SHA256": "2fdd7ca7cb1d01fb2e51b65fde004f8291f83c518cddcd80cedcbf5054818a3f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6296": {
+   "題面SHA256": "2d9577a29e050ca537476dd18b4e42f0fe1d8cd10fa1c1e0386d021e4fef03f4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If each jar has 5 marbles and each clay pot has 3 times as many",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If each jar has 5 marbles and each clay pot has 3 times as many"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6299": {
+   "題面SHA256": "d9dbbf9579843fffd326afdbd10e1794a01e131f3f0b0b2f023a4b5d99860394",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If she was born in 1992 and has been fencing for 16 years",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If she was born in 1992 and has been fencing for 16 years"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6343": {
+   "題面SHA256": "40a35acf28800519a6610338c61f84f90e9d8cd67b83d2b13ad4d4cc47b47f1b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6344": {
+   "題面SHA256": "b5aa9b53c47378e1f685a29451e31d3412a151799af2d32c9017367043006ca4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6355": {
+   "題面SHA256": "2706feda71e57310d03dd8a6edea066e60f512dad137d02f7c46b63536be67fc",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he spent $141 for the pattern, thread, and fabric",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he spent $141 for the pattern, thread, and fabric"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6366": {
+   "題面SHA256": "920708dc45b5e230a9a80eee2955f27eb7d8bdd955ba2f531518ea410f832841",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6380": {
+   "題面SHA256": "56ce3291e70b8a2212e32cee9e1fc23783c64cb3e20f04d358ddfca28554ff9e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6392": {
+   "題面SHA256": "34069260bbe4464f8107eba7dbe669ba8ff1c4b40f7ddf98d02ba5fac67ca8b4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6414": {
+   "題面SHA256": "955690a333f8669eae47c2139483ddcdf1005b537ef0639744a79f123b22094e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6425": {
+   "題面SHA256": "e4051810afec50e5364d82dd24df05380c4b9d131d9e28e7540527cc2484fc43",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6428": {
+   "題面SHA256": "09a9f15cc018d3de1dc4421124801d408ef40ca1dd29270f1ea49d10c96088fe",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6435": {
+   "題面SHA256": "893e3a5ca02afb558d3bfa4f8af4b2914b6063ee9127dd707d7101d31e5100fd",
+   "欄": "主",
+   "答": "62",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 62",
+    "短句：1 20； 42",
+    "所求：合計＝62",
+    "答：62",
+    "（A1三十三：A1四十七:序列鏈·序列鏈 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-6442": {
+   "題面SHA256": "4bf969542525710d7e2950b14b83634379e1398e0466a46777a7187e07806170",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6447": {
+   "題面SHA256": "ec0032a15154ae6db0a0cc27877074c0c695a2438c277e37bc941e572f86c599",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6461": {
+   "題面SHA256": "afa71304c9442f3ca734d4110085e9f556c28126a2a196f533cfac8bb230d519",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：He gave 3/8 of his money to his mother and 3/10 t",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 2 句讀不出（沒有句型對上），裡面的數量沒進等式：He gave 3/8 of his money to his mother and 3/10 t"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6462": {
+   "題面SHA256": "d8c38d388e78fbeb826ee091c582740288099ea9b2296e41dee204bf18fc5186",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6472": {
+   "題面SHA256": "d5e9623f075bbbe6e56a0cc2f32d09e457bcf5eb6dc72ee34dad8b2dfa5f2d77",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If 3 of Teairra's shirts are plaid and 5 of Teairra's pants are purple",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If 3 of Teairra's shirts are plaid and 5 of Teairra's pants are purple"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6474": {
+   "題面SHA256": "e1c639af15986eb6520c1237f907a0ebc467d931b18c10b020f7d38f9ff9c679",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6484": {
+   "題面SHA256": "760686a8257c19d46696e426c32eb91a9231c5654918af1ef97248fa5f96caed",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6487": {
+   "題面SHA256": "671470a1f1a4e5006e7c79996b68c7c6cec7b7bbfbadaa44ffff08b20b39a29d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Zack give his 3 friends 20 marbles each and kept 5",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Zack give his 3 friends 20 marbles each and kept 5"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6517": {
+   "題面SHA256": "6fd1be8949c1f6a2e79c510f1b98f5af3c9f241394f48a27f854c32d363572cd",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6527": {
+   "題面SHA256": "0a4ba65e4affb4bd28184c27e874dc7c1eaabcfb3d1f195f42a2cd901c179ac3",
+   "欄": "拒",
+   "答": null,
+   "拒因": "讀英文四八守門·倍數詞未用：題中「twice」，過程找不到用過 ×2 的算式",
+   "步驟": [
+    "［英文讀解］沒答：讀英文四八守門·倍數詞未用：題中「twice」，過程找不到用過 ×2 的算式"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6530": {
+   "題面SHA256": "743dcb7ec3e13bd992511641353e072673c4904ad8c9fe247cfc92bf2a37bf94",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6535": {
+   "題面SHA256": "4f5a28e8b5edb78b9e9f0293ab44d7ed0ab161e8900c3f5bc4c4a38e093d612b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6548": {
+   "題面SHA256": "466107427e4ebdfe00d85e19ebac0114a51d9946a44ecc260182d31204ad23d2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If they bring $40 with them",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If they bring $40 with them"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6570": {
+   "題面SHA256": "e0ec5fd219d12b112aba637326ddc60351bc6befd762f5db74eb86f995d3842d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6584": {
+   "題面SHA256": "24557e57b8ceb3e94edaf6979fc96f8e15d2bdb7054f0aad68a9d2ab3d451e20",
+   "欄": "拒",
+   "答": null,
+   "拒因": "綁定：人沒綁：問句的 Eugene 陳述裡沒出現",
+   "步驟": [
+    "［英文讀解］沒答：綁定：人沒綁：問句的 Eugene 陳述裡沒出現"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6588": {
+   "題面SHA256": "2b24fe3f2a6c14627763552587d7318b50cb06d611062b4900cf3d68b5870867",
+   "欄": "拒",
+   "答": null,
+   "拒因": "沒有 @jar 的帳",
+   "步驟": [
+    "［英文讀解］沒答：沒有 @jar 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6590": {
+   "題面SHA256": "5e479a5d657ea8f0ce4ab38f4ffa25c1b8ae7fa48436857a27619225464c5715",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6591": {
+   "題面SHA256": "92ae9d064aac493727f8ab6a74b03ec930d6aae963c39a6eb3c44c9a7c34c0a4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6607": {
+   "題面SHA256": "1de3035942c081fc6ed01702cfb2291e7f9c4b585345dc85d0dc040e42c29706",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6616": {
+   "題面SHA256": "1d7fdba141578dec8989b78451a837c215082241bb7c8e84e2cb2c96a9be13f2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6621": {
+   "題面SHA256": "edf7e5a795e1e8b611afd7922d048474ea4c6f60c924f21c2f6198c3fbc9620f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the store was short-staffed and the self-checkout was broken for 3 days",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the store was short-staffed and the self-checkout was broken for 3 days"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6624": {
+   "題面SHA256": "1a80c2dcd6f8422818445721cc95ab2a0f89fa3ef9084b9cb7b844a79723ea7a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6629": {
+   "題面SHA256": "48b7386ec2daefbcb7f0e3fd464c17ee4799d965eee3a978d9b12d78101b27c8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6631": {
+   "題面SHA256": "68561daa81d8e1c2a0f382976f6e34aae1f8229f9d1f17545650c41acbe8b595",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6635": {
+   "題面SHA256": "c5ba7f3b32103aec65dbc2a147ed19effaa2765aa3682bec9d6abc5a5f870c4b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6666": {
+   "題面SHA256": "e36e4c41d58bdbbe6a14bac0c05c587b642e0a440ec4b3daf54abc34f90e07b2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6670": {
+   "題面SHA256": "b7632ee41494461c5f941960b9fbc31bb775277caa1f8f17240f7e8d76b07dc6",
+   "欄": "拒",
+   "答": null,
+   "拒因": "方程解不出所求（未知量不夠）；缺：T（未知量）",
+   "步驟": [
+    "［英文讀解］沒答：方程解不出所求（未知量不夠）；缺：T（未知量）"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6689": {
+   "題面SHA256": "f7f2bdd33bb7942fed9a2222e2aa870bd10873dfe0b937a7b7677b24e9001fcb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "讀英文四八守門·干擾每個：6 標干擾，但下一句「Each one services 30 people an」用 each 接著講它",
+   "步驟": [
+    "［英文讀解］沒答：讀英文四八守門·干擾每個：6 標干擾，但下一句「Each one services 30 people an」用 each 接著講它"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6703": {
+   "題面SHA256": "9d6a9478563b5ea31fa09fdc3219ca57b30dc18e9f353867659bf60f9d528b57",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6710": {
+   "題面SHA256": "6aaf94daeedd470f67facbe4e3092e302826a875c4496d0e8f4f39b5d3c6b025",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6719": {
+   "題面SHA256": "f264977562c7d119a26990f6a8455440bcd30eb378cecdf86fc7e33cb5e05c39",
+   "欄": "拒",
+   "答": null,
+   "拒因": "@classroom 沒有 boy",
+   "步驟": [
+    "［英文讀解］沒答：@classroom 沒有 boy"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6722": {
+   "題面SHA256": "9dff14915bc1d76fdd227e3eb9949225b92ea465166a08398d72639dc1eb0de2",
+   "欄": "主",
+   "答": "40",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 40",
+    "短句：具名變數 yesterday、today；等式 2 條",
+    "解：yesterday＝15；today＝25",
+    "所求解析：總量：yesterday＋today＝40",
+    "（A1三十一：關係量 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-6733": {
+   "題面SHA256": "3c78e7240a2e05154346cdc621a210411be4081ab8a009067ec3d6f1425ba09f",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6741": {
+   "題面SHA256": "e88d873f063ec97b4d80698474dce0d4a059cdbe08b81fbbaec98ddd5e0c7237",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Cesar watched 1/3 of the series before the school closed",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Cesar watched 1/3 of the series before the school closed"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6746": {
+   "題面SHA256": "7863ebd8ab37c495949e8f06fec21fbbcf3f888d986d61aaabfee7479f4189a6",
+   "欄": "拒",
+   "答": null,
+   "拒因": "they 沒有前文主詞群",
+   "步驟": [
+    "［英文讀解］沒答：they 沒有前文主詞群"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6764": {
+   "題面SHA256": "eb4e1cea8c1b0208d5fbaeeba3c0c6c4e93c461200eca92e70bd82d9e331ed74",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6770": {
+   "題面SHA256": "097f252dbac010df8634fd838fbf5818aff57d773e0204a28790283d4bca88d9",
+   "欄": "拒",
+   "答": null,
+   "拒因": "沒有 @library 的帳",
+   "步驟": [
+    "［英文讀解］沒答：沒有 @library 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6777": {
+   "題面SHA256": "c85c55c2fe7c778695454d7d0d1c2011bf12e9df6b57c384f73ab5bac072b1a8",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6780": {
+   "題面SHA256": "a861879984de3535b6ceca3b6eda8c4751b17bb354a0ef0c72425fb44ef2d8b3",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6782": {
+   "題面SHA256": "c796f4b7c9a9d5de98d85e08d32ad9ae20fde91ab10f7f4013fc6738a3ec4a85",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6788": {
+   "題面SHA256": "ac433499699406b2f89764805ef0da61fe0b2d19f191ea167e825d0226eb68b7",
+   "欄": "拒",
+   "答": null,
+   "拒因": "roberta 沒有 dollar 的帳",
+   "步驟": [
+    "［英文讀解］沒答：roberta 沒有 dollar 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6792": {
+   "題面SHA256": "eece5d16d8f8e95492c7c27795c2065b9d7d7bb23ccbad6426073aabcd7ea6fa",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6803": {
+   "題面SHA256": "5e14b77ea2c56fa189efaa88d4d5f0ecb11a6d8bd4c4c57b9b79a4a6b42efdc4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6809": {
+   "題面SHA256": "eec8369288866004ad6063fd81a8139476f49deb9e700a2d4eb5fd843849d8db",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If each task takes him 2 hours to complete and he works 10 hours a day for a whole week",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If each task takes him 2 hours to complete and he works 10 hours a day for a whole week"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6815": {
+   "題面SHA256": "52380c4918106e71632d020886c5225b965dc76399ac907f243ee88012dbd072",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If these are the only animals in the zoo",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If these are the only animals in the zoo"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6816": {
+   "題面SHA256": "58106199ce0797a1176e2ad5adb7e0c7c0b974a35fc19f98850599a50b6927bb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6817": {
+   "題面SHA256": "17ac8637c1157b7acd2cbb5a6b65b27318d4efbd2c01f5cdb0667010c39fea0e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6831": {
+   "題面SHA256": "22c873bab2c31d09ec8af302e09d6d546c4b9e8a6c122f11df046d4c533a2138",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6836": {
+   "題面SHA256": "957d0c8488e08401dfc3b452a3ce3e04e80f7dea55eb9f122fc82d96e32e2951",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6840": {
+   "題面SHA256": "27f52bfd79fd55fbab5df530bdeed5d7df98879714ad1047ed1b694babcc7a68",
+   "欄": "拒",
+   "答": null,
+   "拒因": "bob 沒有 None 的帳",
+   "步驟": [
+    "［英文讀解］沒答：bob 沒有 None 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6844": {
+   "題面SHA256": "202a514d80d7c03b06277c286c9d988ef71a3cdc526733f921b7c1c510216201",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6854": {
+   "題面SHA256": "caef1a5f05de2c5943e2887312729353ba893bfc961ab425221f4c99c4ae978c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6856": {
+   "題面SHA256": "b382478ac366f879a156cad5a2b872baae324ee2d093cd73ff1893d8ee5e4850",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6871": {
+   "題面SHA256": "b77c94c453ebdc5619c5b2e4d46cbb0912aac2f70abac3bf8c44c0f89754fae0",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6876": {
+   "題面SHA256": "d1233126df2f6923956b7eef695642a2f95d8f84b4212bdf2cb0c591b787b120",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6897": {
+   "題面SHA256": "99b896ac2ba48bd91b60932741baae7e6f347f9a060cd9b8f461df4a86b1c97a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6900": {
+   "題面SHA256": "21455a1be8ab7486b4ddb3e1c9e03bf7c1a0d8fdd9aa00487b0a8729a433ca7a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "沒有 @whole house 的帳",
+   "步驟": [
+    "［英文讀解］沒答：沒有 @whole house 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6920": {
+   "題面SHA256": "3c272fabb90f01447c2864705a8ad230194e5d7416ffc45ba91101ba8510f407",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6935": {
+   "題面SHA256": "0b9da76490838dcbad78272e2165f90acb56362d12b05452002d7ad294abcb29",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6937": {
+   "題面SHA256": "b8ad5ebdc9c122515299dc8d71363bf9d5ab9253f56221f862ffc73c55e75702",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If a kilogram of sugar costs $1.50",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If a kilogram of sugar costs $1.50"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6938": {
+   "題面SHA256": "7f72de8476e8941d182eec428e2259d16e9c2880c5c95ffef15e4358010defb4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6948": {
+   "題面SHA256": "f23b5650604b75b3125be5911f910f2e50aa59c2412edf95ac1fb689fc672367",
+   "欄": "拒",
+   "答": null,
+   "拒因": "kim 沒有 cherry sapling 的帳",
+   "步驟": [
+    "［英文讀解］沒答：kim 沒有 cherry sapling 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6966": {
+   "題面SHA256": "e4572f4c8d2ec0e11e4b5165846f46f31aa278d336cebc2adb1fcab3759dbdf2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6970": {
+   "題面SHA256": "0b8cf440e771cbbe0c131c4103383e0356191f3dc2f229e0b49b1be2576fe1d6",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-6987": {
+   "題面SHA256": "9f67d4454c2e2a82bdaf41f246afad50725288e89bc2576c123307d4cf44d930",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7000": {
+   "題面SHA256": "baf6dde0ba5cfacc1c5b4fb02a2d9db265f8246f061ab913145da8cfdb376293",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7006": {
+   "題面SHA256": "aebe3ed7fa5ff2b1464e8f9eef053d3aaaec5f3ca5ea4a991347f213fddb1cfc",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he buys the least amount necessary",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he buys the least amount necessary"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7007": {
+   "題面SHA256": "08d23bef665da49b610aaf8779daf1e5dd00cda621b901babe68cae9a62c120e",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If she has 23 pieces left at the end",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If she has 23 pieces left at the end"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7012": {
+   "題面SHA256": "e0ba12321857a76b24c0a8b0a78c670d5c5a9d10df170951b33222f64b96f1fe",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Jacob earns $6 per hour",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Jacob earns $6 per hour"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7013": {
+   "題面SHA256": "7854b2144c45011c7d41400544dc5b4bb4419a53e1d23bb006eec3f3edf426db",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7028": {
+   "題面SHA256": "ebdd67871e08e57936fe375cc49ed90d550451ec31a0084eab49a12034fed97b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7029": {
+   "題面SHA256": "2015e0faf814608ed237e1138218ec9eb185082c88dcc8f7d1d1dda4272522e2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Hilton had a box of 26 marbles that he was playin",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 1 句讀不出（沒有句型對上），裡面的數量沒進等式：Hilton had a box of 26 marbles that he was playin"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7044": {
+   "題面SHA256": "65afc10ab48082a8d927ac3849749b1007b8418f19f7be9ed1052665c4ecbdb3",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7048": {
+   "題面SHA256": "8e224e635bbba2064e0bf872a7d4b8f86057ba3cb5d411b930e0d01671c2296b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If there are 4 members and they've earned $400",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If there are 4 members and they've earned $400"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7063": {
+   "題面SHA256": "cf2e7a1addffbcf5695dbb491afecc5a3b489bf0f8e5f055c429435ecb5f4505",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7075": {
+   "題面SHA256": "23b4b5099ff1c7098b369fe5a93c45d10855599941e69d40ac659ecd88501e0a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If each pack weighs 250 grams and has 20 grams of sugar left",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If each pack weighs 250 grams and has 20 grams of sugar left"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7080": {
+   "題面SHA256": "c504c49a7ede7d29a8f9fd98b3922de25754169933f6a08f22a42bcca6c2de2c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7083": {
+   "題面SHA256": "80e71d54af72b847817d0dee276bd5d4b6b9ed597e8061776d12954522983541",
+   "欄": "拒",
+   "答": null,
+   "拒因": "資訊丟失（交付檢查）：第 3 句讀不出（沒有句型對上），裡面的數量沒進等式：From her remaining books, she donates a third of ",
+   "步驟": [
+    "［英文讀解］沒答：資訊丟失（交付檢查）：第 3 句讀不出（沒有句型對上），裡面的數量沒進等式：From her remaining books, she donates a third of "
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7085": {
+   "題面SHA256": "39e40e9e56e472733824b5277f29fd3cd9796648ad71b1b3ac361d91f7dc2d6d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7088": {
+   "題面SHA256": "f117d0e69b3935cb561c3ce7ceab0b2d15aca6877886b829b35c462fde385f33",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7089": {
+   "題面SHA256": "c6052cf18fbe37cee972538f9b54d3d2e35715d0e4ecc0678c1c71069be0a5fb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7094": {
+   "題面SHA256": "1a7098cb1a7b15293b31def51b18fc4abca9e940bf2a2aa7a60c5a9490a32b0a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7101": {
+   "題面SHA256": "bcb26577e64e3d02511123adba49d1a173a11b7c876ab0238541ebf11943e087",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7114": {
+   "題面SHA256": "56c2ecd703687f2d592861f7db8e244868ebd0ec48144425b476c39416d89b30",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7122": {
+   "題面SHA256": "17aaa0158dc84be98917029ec370ec2cee6bfa0bb6fcc44897a1bc7d3ca4f4b4",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7144": {
+   "題面SHA256": "3e35116c51fba802ff5cd16abeef0cfcc93d0362d6bfce1268cb8e84151b37cb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If the initial price was $1000",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If the initial price was $1000"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7150": {
+   "題面SHA256": "533bb50756f473bd8d0695e90b90761bfa67ea6115dc7a2e647d915fddef2e2c",
+   "欄": "主",
+   "答": "32",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 32",
+    "短句：具名變數 Lindsey、Cathy、Susan、Carol；等式 4 條",
+    "解：Lindsey＝9；Cathy＝5；Susan＝8；Carol＝10",
+    "所求解析：總量：Lindsey＋Cathy＋Susan＋Carol＝32",
+    "（A1三十一：關係量 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-7151": {
+   "題面SHA256": "e54606d1aa93df3899b6e38e1d9fcfed5cd69663d7c9d71408bf677daaf1bcbb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7155": {
+   "題面SHA256": "098370511b49550b81855edc35c217beec6e53ed02a94838f8a0560a6bbd89b0",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If Pablo only works on puzzles for a maximum of 7 hours each day",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If Pablo only works on puzzles for a maximum of 7 hours each day"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7163": {
+   "題面SHA256": "6e7e69f416b5b31fa23dcbcc8f945049820995fe90b1c61e95904bba2b714e44",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7164": {
+   "題面SHA256": "9e728c74b1c3e9ca63fb993f71511067e0c256a1e1e3d01b27cf06e2525c80d2",
+   "欄": "拒",
+   "答": null,
+   "拒因": "最後一句不是問句",
+   "步驟": [
+    "［英文讀解］沒答：最後一句不是問句"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7166": {
+   "題面SHA256": "7a2826876d8926fca3a3146840273fe9c5ed1442f68905d246d50d1977dd8347",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7172": {
+   "題面SHA256": "ee3ab43cb09a86d98e4beec428e5c382549b030afdb512900452b0ecf654b615",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7181": {
+   "題面SHA256": "ce85fc1fb3921f7dedf75084c581e3901d7cd56b0b437358be40dc492d2ed687",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If economy class is half full, and business class and first class have the same number of people together as economy class",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If economy class is half full, and business class and first class have the same number of people together as ec"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7186": {
+   "題面SHA256": "2ee5a2e764f198e2f446fdbe050588609d8799317f03bf89c2340aca462aa0b3",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7190": {
+   "題面SHA256": "ff0032e31a2568cdf131bcb99365780cc8f6db3c381f6d8c8ef03f1ca3a9f90c",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7199": {
+   "題面SHA256": "8dab9dbbef5f23a47688d7067eb9f6e015e4e3bd5438c470631b7880e90d6c06",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7207": {
+   "題面SHA256": "744c897756cc14814f376a375d97afe8724b3699bdf35ce6776ea6f2fe6cd03b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7208": {
+   "題面SHA256": "4bf4a8cd080290cf65630fcfbd2b96dfdd2e8b288a1a5d15f3af0a63d611b69d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7219": {
+   "題面SHA256": "b25aeb29868ffc5c64cc36cdb4dc8dccb902359b3eb6669b4b646817348806fb",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7248": {
+   "題面SHA256": "4fc70ba7a87fd9776c985c0f0f926a7b92728c290cf0aa07943af3e27db654d9",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7254": {
+   "題面SHA256": "3e35767ac53923b1658e9772151b140ab1662c3d32baf884e9aac995fb40013d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If he has 23 country CDs",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If he has 23 country CDs"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7266": {
+   "題面SHA256": "47a2c9dc0a01f708bc69eca89b0fe02bb29fec9a8544afa9ae6f839068f98535",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7272": {
+   "題面SHA256": "f736b9c1df96f3f57853df60d2a94ef1a70107e0ba72bcebc7c894e8f35752ff",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7273": {
+   "題面SHA256": "8a1ff0a4330a8e3a855cbc340377dc6b515b8d85c100df900aecb593595ba3aa",
+   "欄": "拒",
+   "答": null,
+   "拒因": "讀英文四八守門·專名所求：問 kia，過程讀了別的專名卻沒讀到 kia",
+   "步驟": [
+    "［英文讀解］沒答：讀英文四八守門·專名所求：問 kia，過程讀了別的專名卻沒讀到 kia"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7289": {
+   "題面SHA256": "6d0d2b9ff8d7fca9b72509fd3be433dfec45b58df3d2f460cf9a5e71eb8ecba9",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句的條件讀不出：If she had 2 $10 bills",
+   "步驟": [
+    "［英文讀解］沒答：問句的條件讀不出：If she had 2 $10 bills"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7300": {
+   "題面SHA256": "347ef2faa4b5a65d8ce3c9150284172564d7f8d48b96aff66c285c3199c0a32a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "john 沒有 dollar 的帳",
+   "步驟": [
+    "［英文讀解］沒答：john 沒有 dollar 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7317": {
+   "題面SHA256": "d069920b5c17ef6d75952b9c80657ac0d95679ceb07f4d5418c469efadcaf14b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句尾巴看不懂：to wait in total",
+   "步驟": [
+    "［英文讀解］沒答：問句尾巴看不懂：to wait in total"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7321": {
+   "題面SHA256": "4582476465dd76a0ecc3bb84cf302da141e471befb0b5e70f3abbc79e24cb16a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7323": {
+   "題面SHA256": "7197e0b0ec74773551aaccbaada11fc39a2818ebb5fc9b77c233a04f84516a88",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7348": {
+   "題面SHA256": "9c8b0299c943680f85a43638fb4e58f348bcd3ddbb9619f8dfd269b19e238f25",
+   "欄": "主",
+   "答": "33",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 33",
+    "短句：1 12； 21",
+    "所求：合計＝33",
+    "答：33",
+    "（A1三十三：A1四十七:序列鏈·序列鏈 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-7357": {
+   "題面SHA256": "f9a8996145dbc0644cf1accabb6d63ba0a8929077883adb859a4ff7a8527dcb5",
+   "欄": "拒",
+   "答": null,
+   "拒因": "所求動詞沒有同單位的量",
+   "步驟": [
+    "［英文讀解］沒答：所求動詞沒有同單位的量"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7363": {
+   "題面SHA256": "3f1b744ebaebfa920eeeb9198ae56b4edcec0c5892413e9deb7e31382b527aa3",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7365": {
+   "題面SHA256": "8b5cba02f75a62428a8a6f48a366ef876354ac55fbe40f4e9411d8d76ba20d6d",
+   "欄": "拒",
+   "答": null,
+   "拒因": "bill 沒有 dollar 的帳",
+   "步驟": [
+    "［英文讀解］沒答：bill 沒有 dollar 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7375": {
+   "題面SHA256": "275ccc709ea35f169c98992acdf2b500593d1c324b4332090f9eab90f1ec535a",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7384": {
+   "題面SHA256": "79da31100846578da34a0f7ee948eba4e1ea770ccf34f7e1d5b842fdac125bd5",
+   "欄": "主",
+   "答": "26",
+   "拒因": "",
+   "步驟": [
+    "［英文讀解］答 26",
+    "時間點：現在＝0，In N years＝+N，N years ago＝−N；age(人,t)＝age(人,0)+t（每人同加）",
+    "等式：age_Ramon + 20 = 2*age_Loui；age_Loui = 23",
+    "所求：age_Ramon",
+    "答：26",
+    "（A1三十三：A1三十六:時間軸量 樣板）"
+   ],
+   "標記": [],
+   "路": "英文讀解",
+   "族": null
+  },
+  "train-7390": {
+   "題面SHA256": "b20548ec6b0492f2de6a60f5ec0f5f395dcf1c9f0462d5453ad83aa90b67095b",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7445": {
+   "題面SHA256": "964752b6995ad6a99627670fa97e98d9ef6871e4fc6b5d3534421ad431e69fab",
+   "欄": "拒",
+   "答": null,
+   "拒因": "沒有 @bus after the third stop 的帳",
+   "步驟": [
+    "［英文讀解］沒答：沒有 @bus after the third stop 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7446": {
+   "題面SHA256": "70091b56f61b8edd382c66581c91ddd17d691009ec7be5d8f3b261dc7cbeb2cf",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7453": {
+   "題面SHA256": "c08fb0d3027c5a7ba46fad528790194d733558cc05e3ef9779d88d8993dd1792",
+   "欄": "拒",
+   "答": null,
+   "拒因": "沒有 @combined list 的帳",
+   "步驟": [
+    "［英文讀解］沒答：沒有 @combined list 的帳"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7457": {
+   "題面SHA256": "d76e5ecade79aacc9462a5a088bb0b8fd977b58792a8a189e365fd527e605933",
+   "欄": "拒",
+   "答": null,
+   "拒因": "讀英文四八守門·所求即給：所求 mark 就是題目給的 mark = 88，沒有要算的",
+   "步驟": [
+    "［英文讀解］沒答：讀英文四八守門·所求即給：所求 mark 就是題目給的 mark = 88，沒有要算的"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7470": {
+   "題面SHA256": "4bd20731e5c9544c19d045f2cb5f0dfedf25a29f1571675311275b6741b123ba",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  },
+  "train-7472": {
+   "題面SHA256": "b35fb988695127045be815ff2d52e36eb9b0a51707f697dd87cb8d1c44cd9a86",
+   "欄": "拒",
+   "答": null,
+   "拒因": "問句讀不出所求",
+   "步驟": [
+    "［英文讀解］沒答：問句讀不出所求"
+   ],
+   "標記": [],
+   "路": null,
+   "族": null
+  }
+ }
+}

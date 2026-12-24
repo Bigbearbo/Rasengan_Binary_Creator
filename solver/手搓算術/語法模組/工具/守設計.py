@@ -245,18 +245,29 @@ def 查類別(根):
         return 記[w]
     return 類
 
-def 查(根: Path, 限=None, 母: Path=None) -> list:
+def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
     根, 出 = (Path(根).resolve(), [])
     母 = Path(母).resolve() if 母 else 根
-    全, (讀, 事), 方 = (檔們(根, 限), 讀者名(母), 方言們(母))
+    全, (讀, 事), 方 = (檔們(根, 限), 讀者名(Path(名單) if 名單 else 母), 方言們(母))
     類 = None
+    頭們, 重 = 行頭表(母)
 
     def 記(名, f, 行, 鍵, 話):
         if 名 not in 表['例外'].get(Path(f.相).name, []) and '守設計放行' not in (f.行[行 - 1] if isinstance(行, int) and 0 < 行 <= len(f.行) else ''):
             出.append({'規則': 名, '檔': f.相, '行': 行, '鍵': 鍵, '話': 話, '文': f.行[行 - 1].strip() if isinstance(行, int) and 0 < 行 <= len(f.行) else str(行)})
+    if 限 is None or '螺旋語版本表.json' in 限:
+        頭, 重 = 行頭表(根)
+        出 += [{'規則': '一種行兩個意思', '檔': '螺旋語版本表.json', '行': k, '鍵': f"{k}:{'、'.join(v or [])}", '話': f"{k}：{'、'.join(v or ['沒寫欄'])}", '文': k} for k, v in 頭.items()]
+        出 += [{'規則': '一種行兩個意思', '檔': '螺旋語版本表.json', '行': k, '鍵': '重:' + k, '話': f'{k} 在表裡寫了兩次，後面的把前面的蓋掉', '文': '重:' + k} for k in 重]
     for 相, f in 全.items():
         幹 = Path(相).stem
         是讀, 是家 = (幹 in 讀 or 幹 in 事, 家.search(相))
+        if f.樹 and (相.startswith('概念/') or (幹.endswith('部件') and 幹 != '文法部件')) and (not 幹.startswith('試算_')):
+            for 行, 式 in 比英文字(f):
+                記('部件自己比英文字', f, 行, 式, 式[:90])
+            for 行, s in f.字串們():
+                if 頭們 and isinstance(行, int) and (m := re.match('([一-龥]{1,3})｜', s)) and (m[1] not in 頭們):
+                    記('行沒登記', f, 行, m[1], m[1] + '｜')
         for 行, d, _ in 字數表們(f):
             字 = [w for w in d if 數字樣.match(w.lower())]
             if len(字) >= 2 and len(字) * 2 >= len(d):
@@ -315,6 +326,25 @@ def 查(根: Path, 限=None, 母: Path=None) -> list:
 def _說明行(f):
     return [(n.lineno, n.end_lineno) for n in ast.walk(f.樹) if id(n) in f.說明]
 
+def 行頭表(根: Path) -> tuple:
+    p, 重 = (根 / '螺旋語版本表.json', [])
+    if not p.exists():
+        return ({}, 重)
+
+    def 收(對):
+        重.extend((k for k, c in C.Counter((k for k, _ in 對)).items() if c > 1))
+        return dict(對)
+    d = json.loads(p.read_text(encoding='utf-8'), object_pairs_hook=收)
+    f = d['格式'][str(d['現行格式'])]
+    return ({k: f['欄'].get(k) for k in f['行頭']}, 重)
+
+def 比英文字(f: 檔):
+    for n in ast.walk(f.樹):
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and (getattr(n.func.value, 'id', '') == 're') and n.args and (not f.在自測(n.lineno)):
+            式 = ast.unparse(n.args[0])
+            if re.search('[a-z]{2,}', re.sub('\\\\\\\\?[a-zA-Z]|\\[[^\\]]*\\]|\\?P<[^>]*>|\\{[^}]*\\}|^[rf]+(?=[\'\\"])', '', 式)):
+                yield (n.lineno, 式)
+
 def 偷看(f: 檔):
     讀 = next((n for n in f.樹.body if isinstance(n, ast.FunctionDef) and n.name == '讀'), None)
     if 讀 and ([a.arg for a in 讀.args.args] != ['句'] or 讀.args.vararg or 讀.args.kwarg or 讀.args.kwonlyargs):
@@ -328,22 +358,42 @@ def 提交多的(庫, 檔們_: list) -> list:
     import tempfile
     根 = Path(庫, '專案', '手搓算術', '語法模組').resolve()
     限 = [p.relative_to(根).as_posix() for p in (Path(x).resolve() for x in 檔們_) if p.is_relative_to(根) and p.exists()]
-    新 = 查(根, set(限)) if 限 else []
-    if not 新:
+    if not 限:
         return []
+    舊檔 = lambda 相: r.stdout if (r := subprocess.run(['git', '-C', str(根), 'show', 'HEAD:./' + 相], capture_output=True)).returncode == 0 else None
     with tempfile.TemporaryDirectory(prefix='守設計_') as t:
-        for 相 in 限:
-            r = subprocess.run(['git', '-C', str(根), 'show', 'HEAD:./' + 相], capture_output=True)
-            if r.returncode == 0:
+
+        def 放(相):
+            if (b := 舊檔(相)) is not None:
                 p = Path(t, 相)
                 p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_bytes(r.stdout)
-        return 新多的(新, 查(Path(t), set(限), 母=根))
+                p.write_bytes(b)
+        放('描述入口.json')
+        新讀 = set().union(*讀者名(根)) - set().union(*讀者名(Path(t)))
+        限 += [p.relative_to(根).as_posix() for 幹 in sorted(新讀) for p in 根.glob(f'**/{幹}.py') if p.relative_to(根).as_posix() not in 限]
+        for 相 in 限:
+            放(相)
+        return 新多的(查(根, set(限)), 查(Path(t), set(限), 母=根, 名單=Path(t)))
 
 def 新多的(新: list, 舊: list) -> list:
-    數新, 數舊 = (C.Counter(((x['規則'], x['檔'], x['鍵']) for x in t)) for t in (新, 舊))
-    舊檔, 舊行 = ({x['檔'] for x in 舊}, {(x['規則'], x['檔'], x['鍵'], x['文']) for x in 舊})
-    return [x for x in 新 if 數新[(k := (x['規則'], x['檔'], x['鍵']))] > 數舊[k] and (not 數舊[k] or (*k, x['文']) not in 舊行) and (not (x['規則'] == '新檔說明沒有例題' and x['檔'] in 舊檔))]
+    舊有, 舊頭 = ({x['檔'] for x in 舊}, {x['文'] for x in 舊 if x['規則'] == '一種行兩個意思'})
+    新 = [x for x in 新 if (x['規則'] != '一種行兩個意思' or x['文'] in 舊頭 or x['鍵'].startswith('重:')) and (not (x['規則'] == '新檔說明沒有例題' and x['檔'] in 舊有))]
+    鍵 = lambda x: (x['規則'], x['檔'], x['鍵'])
+    總, 行 = (C.Counter(map(鍵, 舊)), C.Counter(((*鍵(x), x['文']) for x in 舊)))
+    剩 = []
+    for x in 新:
+        if 行[(k := (*鍵(x), x['文']))]:
+            行[k] -= 1
+            總[鍵(x)] -= 1
+        else:
+            剩.append(x)
+    出 = []
+    for x in 剩:
+        if 總[鍵(x)] > 0:
+            總[鍵(x)] -= 1
+        else:
+            出.append(x)
+    return 出
 
 def 印(報: list) -> int:
     g = C.OrderedDict()
@@ -355,7 +405,7 @@ def 印(報: list) -> int:
             continue
         r = 規[名]
         擋 += r['等級'] == '擋'
-        print(f"\n[{r['等級']}] {名}：{len(g[名])} 處{('（能幫你換一部分，用 換）' if r.get('自動') else '')}\n  使用者：{r['原話']}\n  改成：{r['改成']}")
+        print(f"\n[{r['等級']}] {名}：{len(g[名])} 處{('（能幫你換一部分，用 換）' if r.get('自動') else '')}\n  {r.get('誰', '使用者')}：{r['原話']}\n  改成：{r['改成']}")
         for (檔名, 行), 話 in list(g[名].items())[:40]:
             print(f"  - {檔名} {('L' + str(行) if isinstance(行, int) else 行)}｜{'、'.join(dict.fromkeys(話))[:110]}")
         if len(g[名]) > 40:
@@ -592,6 +642,8 @@ def 主(a: list) -> int:
             return 2
         return 換(根, Path(取('--比')).resolve(), 取('--誰'), 出夾)
     報 = 查(根)
+    if '--比' not in a:
+        報 = [x for x in 報 if x['規則'] != '一種行兩個意思' or x['鍵'].startswith('重:')]
     return 印(新多的(報, 查(Path(取('--比')))) if '--比' in a else 報)
 if __name__ == '__main__':
     raise SystemExit(主(sys.argv[1:]))
