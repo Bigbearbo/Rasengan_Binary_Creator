@@ -76,9 +76,9 @@ def 換算表(甲, 乙):
         pass
     值們 = set()
     for e in _知識庫():
-        if a not in [單數(w) for w in e.get('詞', [])]:
-            continue
         c = e.get('換算', {})
+        if a not in [單數(w) for w in e.get('詞', [])] and a != c.get('每'):
+            continue
         if '值' in c and 單數(c.get('單位', '')) == b:
             值們.add(F(c['值']))
     if len(值們) == 1:
@@ -122,7 +122,7 @@ def 數詞表(甲, 乙):
     if m and 單數(m.group(2)) == 單數(乙):
         return F(_數詞[m.group(1)])
     return None
-_表 = {('car', 'tire'): 4, ('car', 'wheel'): 4, ('motorcycle', 'tire'): 2, ('bicycle', 'tire'): 2, ('bicycle', 'wheel'): 2, ('bike', 'wheel'): 2, ('bike', 'tire'): 2, ('tricycle', 'tire'): 3, ('tricycle', 'wheel'): 3, ('unicycle', 'tire'): 1, ('unicycle', 'wheel'): 1, ('person', 'leg'): 2, ('dog', 'leg'): 4, ('dog', 'foot'): 4, ('dog', 'back leg'): 2, ('parrot', 'leg'): 2, ('chicken', 'leg'): 2, ('emu', 'leg'): 2, ('horse', 'horseshoe'): 4, ('horse', 'leg'): 4, ('cat', 'leg'): 4, ('spider', 'leg'): 8, ('emu', 'head'): 1, ('rectangle', 'pair of sides'): 2, ('rectangle', 'side pair'): 2, ('rectangular plot', 'pair of sides'): 2, ('rectangle', 'side'): 4, ('square', 'side'): 4, ('triangle', 'side'): 3, ('road', 'opposite side'): 2, ('parent', 'person'): 2, ('parents', 'person'): 2, ('parents', 'parent'): 2, ('both', '-'): 2, ('typical earth day', 'hour'): 24, ('sandwich', 'slice of bread'): 2, ('egg', 'yolk'): 1, ('three-pointer', 'point'): 3}
+_表 = {('car', 'tire'): 4, ('car', 'wheel'): 4, ('motorcycle', 'tire'): 2, ('bicycle', 'tire'): 2, ('bicycle', 'wheel'): 2, ('bike', 'wheel'): 2, ('bike', 'tire'): 2, ('tricycle', 'tire'): 3, ('tricycle', 'wheel'): 3, ('unicycle', 'tire'): 1, ('unicycle', 'wheel'): 1, ('person', 'leg'): 2, ('person', 'hand'): 2, ('dog', 'leg'): 4, ('dog', 'foot'): 4, ('dog', 'back leg'): 2, ('parrot', 'leg'): 2, ('chicken', 'leg'): 2, ('emu', 'leg'): 2, ('horse', 'horseshoe'): 4, ('horse', 'leg'): 4, ('cat', 'leg'): 4, ('spider', 'leg'): 8, ('emu', 'head'): 1, ('rectangle', 'pair of sides'): 2, ('rectangle', 'side pair'): 2, ('rectangular plot', 'pair of sides'): 2, ('rectangle', 'side'): 4, ('square', 'side'): 4, ('triangle', 'side'): 3, ('road', 'opposite side'): 2, ('parent', 'person'): 2, ('parents', 'person'): 2, ('parents', 'parent'): 2, ('both', '-'): 2, ('typical earth day', 'hour'): 24, ('sandwich', 'slice of bread'): 2, ('egg', 'yolk'): 1, ('three-pointer', 'point'): 3}
 _時點標籤 = {'start', 'end', 'now', 'before', 'after', 'left', 'initial', 'final', 'begin', 'beginning'}
 _個體乙 = {'person', 'people', 'self', 'himself', 'herself', 'share', 'part', 'whole', 'count'}
 _非個體 = {'they', 'both', 'all', 'parents', 'parent', 'couple', 'team', 'half', 'quarter', 'third', 'fourth', 'fifth', 'fold', 'twice', 'double', 'triple', 'dozen', 'pair', 'percent', 'percentage'}

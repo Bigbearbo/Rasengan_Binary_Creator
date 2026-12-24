@@ -10,6 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 語法 = os.path.dirname(HERE)
 
 def 同值(a, b) -> bool:
+    if '&' in str(b):
+        return any((同值(a, x) for x in str(b).split('&')))
     try:
         return Fraction(str(a).replace(',', '').replace('$', '')) == Fraction(str(b).replace(',', '').replace('$', ''))
     except (ValueError, ZeroDivisionError):

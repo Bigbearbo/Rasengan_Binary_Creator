@@ -193,10 +193,10 @@ def _名字行(主, 專名=False):
 
 def 讀(句: str) -> list[str]:
     尾 = len(句.rstrip(' .'))
-    if (m := re.fullmatch('The cost for the whole thing is (?P<值>x) dollars', 句[:尾])):
+    if (m := re.fullmatch('The amount for the whole thing is (?P<值>x)(?: (?P<單>[a-z]+))?', 句[:尾])):
         筆 = 一句(句, '幾何量')
-        筆.寫('尺寸', 筆.空('東西'), '花費', 'dollars', next((d for d in 筆.數 if d.字 == 'x')), 角色='花費', 依=(筆.名(m.end('值') + 1, 尾),))
-        return 交代(筆, '花費')
+        筆.寫('尺寸', 筆.空('東西'), '用量', m['單'] or '沒寫', next((d for d in 筆.數 if d.字 == 'x')), 角色='用量', 依=(筆.名(*m.span('單')),) if m['單'] else ())
+        return 交代(筆, '用量')
     if (行們 := (_屬性多少(句, 尾) or _佔或裝滿(句, 尾))):
         return 行們
     for 式 in _站:

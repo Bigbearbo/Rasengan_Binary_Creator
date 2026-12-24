@@ -724,7 +724,11 @@ def _買了沒說多少錢(句們) -> str:
     if (找 := re.search('\\b(?:gets?|got|receives?|received) [^.]*?\\d[^.]*? (?:of|in) change\\b', 身)):
         return 找[0]
     買 = re.search('\\b(?:buys?|bought|purchase[sd]?|orders?|ordered|sells?|sold) (?:\\d[\\d,]*|an?|some|the|his|her) (?!dollars?\\b|cents?\\b)[a-z]+', 身)
-    if not 買:
+    if not 買 or re.search('(?i)\\b(?:at first|originally|to (?:start|begin)|in the beginning|before)\\b', 問):
+        return ''
+    人 = re.search('\\b(?:does|do|did|has|have|will) ([A-Z][a-z]+)\\b', 問)
+    句 = next((x for x in 句們[:-1] if 買[0] in x), '')
+    if 人 and 人[1] not in 句 and re.match('[A-Z][a-z]+ (?:then |also |just )?(?:buys?|bought|purchase|order|sells?|sold)', 句) and (not re.match('(?:He|She|They|We|It|Then)\\b', 句)):
         return ''
     餘 = re.sub('\\b(?:has|have|had|(?:start|began|begin)\\w* (?:out )?with|with|gives?|gave|gets?|got|finds?|found|saves|saved) (?:him |her |[A-Z][a-z]+ )?(?:\\$ ?\\d[\\d,.]*|\\d[\\d,.]* (?:dollars?|cents?))', ' ', 身)
     return 買[0] if not re.search('\\$|\\b(?:dollars?|cents?)\\b', 餘) else ''
@@ -761,8 +765,10 @@ def _問句的數沒進表(句們, 表) -> str:
     return ''
 
 def _問的期間沒換算(q, 問, 表) -> str:
+    前 = re.match('(?i)^(?:if|given|since|when)\\b.*, (?=(?:what|how)\\b)', 問)
+    q, 問 = (q[:len(q) - len(問)] + (前[0] if 前 else ''), 問[前.end():] if 前 else 問)
     期 = '(year|month|week|day)'
-    問期 = {x.lower() for x in re.findall(f'(?i)\\b(?:whole|entire|full|next|a|one|per|each|every|the) {期}\\b', 問)}
+    問期 = {x.lower() for x in re.findall(f'(?i)\\b(?:whole|entire|full|next|a|one|per|each|every|the) {期}\\b', 問)} | {_期間副詞[x.lower()] for x in re.findall('(?i)\\b(monthly|weekly|daily|yearly)\\b', 問)}
     率期 = {x.lower() for x in re.findall(f'(?i)\\b(?:per|a|each|every) {期}\\b', q)} | {_期間副詞[x.lower()] for x in re.findall('(?i)\\b(monthly|weekly|daily|yearly)\\b', q)}
     if 問期 and 率期 and (not 問期 & 率期) and ('常識：1 ' not in re.sub('常識：1 percent', '', 表)) and (not re.search('\\b(?:12|52|365|7|30)\\b', 表)):
         return next(iter(問期))

@@ -4,7 +4,10 @@ import json
 import os
 import re
 import sys
-from fractions import Fraction
+if __package__:
+    from .跑檔 import 判分
+else:
+    from 跑檔 import 判分
 _根 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def 讀題(檔: str) -> list:
@@ -14,19 +17,12 @@ def 讀題(檔: str) -> list:
             出 += [(f"{d['名']}#{i}", d['描述'] + ' ' + q, 標) for i, (q, 標) in enumerate(d['問'], 1)]
         else:
             出.append((d['題號'], d['題目'], d['標答']))
-    return 出
-
-def _數(x):
-    m = re.search('-?\\d+(?:\\.\\d+)?(?:/\\d+)?', str(x).replace(',', ''))
-    return Fraction(m[0]) if m else None
+    with open(os.path.join(_根, '英文階梯', '標答修正.jsonl'), encoding='utf-8') as f:
+        兩答 = {x['題號']: '&'.join(map(str, x['可接受'])) for x in map(json.loads, filter(str.strip, f)) if len(x.get('可接受') or []) > 1}
+    return [(號, 題, 兩答.get(號, 標)) for 號, 題, 標 in 出]
 
 def 判(r: dict, 標) -> str:
-    if 標 is None:
-        return '不判'
-    該拒 = str(標).strip().startswith('拒') or _數(標) is None
-    if r['判'] != '答':
-        return '該拒對' if 該拒 else '拒'
-    return '錯' if 該拒 else '對' if _數(r['答']) == _數(標) else '錯'
+    return 判分('例外' if r.get('出錯') else r['判'], r.get('答'), 標, 答們=r.get('答們'))
 
 def 跑(題檔: str, 出檔: str) -> None:
     sys.path[:0] = [_根]
@@ -41,11 +37,11 @@ def 跑(題檔: str, 出檔: str) -> None:
                 r = 描述入口.解(題)
             except Exception as e:
                 r = {'判': '當掉', '答': None, '因': repr(e)[:200], '行們': [], '問行們': [], '選': []}
-            果 = '當掉' if r['判'] == '當掉' else 判(r, 標)
+            果 = 判(r, 標)
             計[果] += 1
             if 果 == '拒':
                 因計[re.sub('：.*', '', r['因'])] += 1
-            if 果 in ('錯', '當掉'):
+            if 果 in ('錯', '例外'):
                 print(f"{果} {號}｜{題}｜標 {標}｜答 {r['答']} {r['因']}", flush=True)
             f.write(json.dumps({'題號': 號, '題': 題, '標': 標, '果': 果, '答': str(r['答']), '因': r['因'], '行': [*r['行們'], '──', *r['問行們'], *r['選']]}, ensure_ascii=False) + '\n')
     print('合計 ' + '、'.join((f'{k} {v}' for k, v in 計.most_common())))
@@ -55,15 +51,15 @@ def 跑(題檔: str, 出檔: str) -> None:
 def 比(前檔: str, 後檔: str) -> int:
     前, 後 = ({d['題號']: d for d in map(json.loads, open(x, encoding='utf-8'))} for x in (前檔, 後檔))
     同號 = [k for k in 前 if k in 後]
-    變 = [k for k in 同號 if any((前[k][x] != 後[k][x] for x in ('行', '答', '因')))]
+    變 = [k for k in 同號 if any((前[k][x] != 後[k][x] for x in ('行', '答', '因', '標', '果')))]
     for k in 變:
         a, b = (前[k], 後[k])
-        print(f"{k}｜{a['題']}｜標 {a['標']}\n   {a['果']} {a['答']} {a['因']}\n → {b['果']} {b['答']} {b['因']}")
+        print(f"{k}｜{a['題']}｜標 {a['標']}\n   {a['果']} {a['答']} {a['因']}\n → 標 {b['標']}｜{b['果']} {b['答']} {b['因']}")
         for 記, 甲, 乙 in (('－', a['行'], b['行']), ('＋', b['行'], a['行'])):
             for x in 甲:
                 if x not in 乙:
                     print(f'      {記} {x}')
-    print(f'{len(同號)} 題都有（只有前 {len(前) - len(同號)}、只有後 {len(後) - len(同號)}）；行、答案、拒因有變 {len(變)} 題；' + '、'.join((f'{x[0]}→{x[1]} {n}' for x, n in collections.Counter(((前[k]['果'], 後[k]['果']) for k in 變 if 前[k]['果'] != 後[k]['果'])).most_common())))
+    print(f'{len(同號)} 題都有（只有前 {len(前) - len(同號)}、只有後 {len(後) - len(同號)}）；行、答案、拒因、標答或判定有變 {len(變)} 題；' + '、'.join((f'{x[0]}→{x[1]} {n}' for x, n in collections.Counter(((前[k]['果'], 後[k]['果']) for k in 變 if 前[k]['果'] != 後[k]['果'])).most_common())))
     return 1 if 變 else 0
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')

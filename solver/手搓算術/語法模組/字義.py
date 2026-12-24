@@ -443,7 +443,16 @@ def 誰進出(句: str, 問: str, 題: str):
         return None
     動, 後 = (m['動'], re.sub(f'^{_副}|{_副}$', '', m['後']).strip())
     處們 = {(q['處'] or q['處2'] or '').split(' ')[-1]} - {''} or {w.lower() for w in re.findall('\\b(?:in|on|at) (?:an?|the|his|her) (?:[a-z]+ )??([a-z]+)(?=[.,]| and\\b)', 題)}
+    帶人 = re.search('(?:^| )with (?!no\\b)', 後)
+    while not re.search('\\d', 後) and (旁 := re.search(f"(?:.* |^)(?P<整>(?:{_或(_單['什麼時候在哪發生'])})\\b(?P<地>.*))$", 後)):
+        if 旁['整'].startswith('at ') and (向[動] == '得' and ' ' not in 動 or 旁['地'].split(' ')[-1] in 處們):
+            break
+        後 = 後[:旁.start('整')].strip()
     起地 = re.fullmatch('(?:(?:in|into|on|onto|at|from|off|out of|inside) )?(?:the|this|that) (?:[a-z]+ )?([a-z]+)', 後)
+    if 帶人 and 向[動] == '得' and (not re.match('with (?:the|them)\\b', 後)):
+        後 = 後[:帶人.start()].strip()
+    else:
+        帶人 = None
     if 後 in _單['跟他們一起']:
         if 向[動] != '得':
             return None
@@ -458,7 +467,7 @@ def 誰進出(句: str, 問: str, 題: str):
         from 句子成分 import 是人名
         from 大類小類 import _是一種
         return (向[動], None) if 原 in _單['開車走']['字'] and 是人名(m['主'], 題) and _是一種(詞形.幹(q['h'].lower()), 'vehicle') else None
-    if 動 in _變成別的(q['h']) or 早 or (原 in _單['死了']['字'] and (not re.search('(?i)\\b(?:left|remain\\w*|stay\\w*)\\b', 問))):
+    if 動 in _變成別的(q['h']) or 早 or 帶人 or (原 in _單['死了']['字'] and (not re.search('(?i)\\b(?:left|remain\\w*|stay\\w*)\\b', 問))):
         return (向[動], None)
     if 幾[1] == '數' and 後 not in _單['跟他們一起']:
         return None

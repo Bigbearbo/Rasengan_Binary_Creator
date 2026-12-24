@@ -34,19 +34,12 @@ for 尺 in 尺們:
 print('全部', n, '題（', len(尺們), '份尺）｜改寫結果有差', len(差), '題｜', round(time.time() - t0), '秒', flush=True)
 import collections
 計 = collections.Counter()
-from 跑檔 import *
-from fractions import Fraction
-
-def 值(x):
-    try:
-        return Fraction(str(x).strip().split()[0].replace('$', '').replace(',', ''))
-    except Exception:
-        return str(x).strip()
+from 跑檔 import _同
 for 尺, t in 差:
     with contextlib.redirect_stdout(io.StringIO()):
         r = Z.事實表答(t['文'])
     應拒 = str(t['標']).strip() in ('拒', 'None', '') or t['標'] is None
-    判 = ('錯' if 應拒 else '對' if 值(r['答']) == 值(t['標']) else '錯') if r['判'] == '答' else '拒'
+    判 = ('錯' if 應拒 else '對' if _同(r['答'], t['標']) else '錯') if r['判'] == '答' else '拒'
     前 = 帳.get((尺, str(t['號'])), '?')
     計[前 + '→' + 判] += 1
     if 前 != 判 or 判 == '錯':

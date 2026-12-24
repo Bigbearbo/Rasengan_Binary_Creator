@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
+import 數詞
 import 尺寸句 as 法
 import 東西多大 as 大
 from 讀者寫行 import 一句, 少
 _屬 = 'length|width|height|depth|side|side length|area|perimeter|volume|radius|diameter|base'
 _倍 = '(?:(?P<倍>[\\w./]+) times|(?P<倍字>twice|double|triple|half(?: of)?)|(?P<分>(?:an?|one|two|three|\\d+)[ -](?:third|quarter|fourth|fifth|sixth|eighth|tenth)s?|\\d+/\\d+)(?: of)?)'
-_倍值 = {'twice': '2', 'double': '2', 'triple': '3', 'half': '1/2', 'half of': '1/2'}
+_倍值 = {w: str(n) for w, n in 數詞.倍數詞.items()}
 _形 = {'long': '長', 'wide': '寬', 'high': '高', 'tall': '高', 'deep': '高'}
 _比形 = {'longer': '長', 'wider': '寬', 'higher': '高', 'taller': '高', 'deeper': '高'}
 _東西 = f'(?:(?i:{大._冠}) )?{大._名字}'

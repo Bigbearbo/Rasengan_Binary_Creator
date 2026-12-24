@@ -451,15 +451,15 @@ def _哪部分(題: _題, 要: dict) -> F:
         raise 不懂('問的是整塊')
     return f
 
-def _求(單: tuple, 率們: list, 題: _題, 要: dict) -> F:
+def _求(單: tuple, 率們: list, 題: _題, 要: dict, 末=None) -> F:
     if not 率們:
-        return _圖量(題, 單, 要)
+        return (末 or _圖量)(題, 單, 要)
     得 = []
     for i, (a, 甲, b, 乙, _) in enumerate(率們):
         for 此, 彼, 比 in ((甲, 乙, a / b), (乙, 甲, b / a)):
             if (k := _倍(此, 單)) is None:
                 continue
-            另 = _求(彼, 率們[:i] + 率們[i + 1:], 題, 要)
+            另 = _求(彼, 率們[:i] + 率們[i + 1:], 題, 要, 末)
             if 彼[0] == '件' and 另.denominator != 1:
                 raise 不懂('件數不是整數')
             得.append(另 * 比 * k)

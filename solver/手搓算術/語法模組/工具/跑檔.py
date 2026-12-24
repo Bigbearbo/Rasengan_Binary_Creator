@@ -69,12 +69,40 @@ def 路分類(r):
 
 def _同(a, b):
     s = str(b).strip()
+    if '&' in s:
+        return any((_同(a, x) for x in s.split('&')))
     if s == '爭議' or s.startswith('爭議:'):
         return s == '爭議' or any((_同(a, x) for x in s.split(':', 1)[1].split('|')))
     try:
         return Fraction(str(a).replace(',', '').replace('$', '')) == Fraction(str(b).replace(',', '').replace('$', ''))
     except (ValueError, ZeroDivisionError):
         return str(a).strip().lower() == str(b).strip().lower()
+
+def 判分(判, 答, 標, *, 答們=None):
+    if 判 in ('例外', '當掉'):
+        return '例外'
+    if 標 is None:
+        return '不判'
+    s = str(標).strip()
+    有答 = 判 == '答' and 答 is not None
+    if s == '爭議' or s.startswith('爭議:'):
+        return '爭議答' if 有答 else '爭議拒'
+    if '、' in s:
+        if not 有答:
+            return '拒'
+        要 = s.split('、')
+        return '對' if 答們 and len(答們) >= len(要) and all((_同(x, y) for x, y in zip(答們, 要))) else '錯'
+    選項 = ['拒' if x.strip() in ('x', 'None') else x.strip() for x in s.split('&') if x.strip()]
+    if not 有答:
+        return '該拒對' if any((x.startswith('拒') for x in 選項)) else '拒'
+    return '對' if any((_同(答, x) for x in 選項 if not x.startswith('拒'))) else '錯'
+
+def 判主欄(r, 標, 應拒=False):
+    欄, 答 = (r.get('欄'), r.get('答'))
+    有答 = 欄 == '主' and 答 is not None
+    例 = 欄 in ('例外', '當掉') or r.get('出錯') or (not 有答 and (str(r.get('拒因')).startswith(('例外', '程式出錯：')) or any((str((v or {}).get('拒因')).startswith('例外') for v in (r.get('各路') or {}).values() if isinstance(v, dict)))))
+    果 = 判分('例外' if 例 else '答' if 有答 else '拒', 答, '拒' if 標 is None and 應拒 else 標, 答們=r.get('答們'))
+    return ('答' if 有答 else '拒') if 果 == '不判' else 果
 
 def main(a):
     if not a or a[0] in ('-h', '--help'):
@@ -104,17 +132,9 @@ def main(a):
             因 = str(r.get('拒因') or '')
         except Exception as e:
             欄, 答, 因 = ('例外', None, type(e).__name__)
-            r = {}
+            r = {'欄': 欄, '拒因': 因}
         路 = 路分類(r)
-        if str(t['標']).strip() == '爭議' or str(t['標']).strip().startswith('爭議:'):
-            判 = '爭議答' if 欄 == '主' and 答 is not None else '爭議拒'
-        elif 欄 == '主' and 答 is not None and (t['標'] is not None) and ('、' in str(t['標'])):
-            要, 答們 = (str(t['標']).split('、'), r.get('答們') or [])
-            判 = '對' if len(答們) >= len(要) and all((_同(x, y) for x, y in zip(答們, 要))) else '錯'
-        elif 欄 == '主' and 答 is not None:
-            判 = ('錯' if t.get('應拒') else '答') if t['標'] is None else '對' if _同(答, t['標']) else '錯'
-        else:
-            判 = '例外' if 欄 == '例外' else '拒'
+        判 = 判主欄(r, t['標'], t.get('應拒'))
         計[判] += 1
         類計[t['類']][判] += 1
         if 判 == '拒':

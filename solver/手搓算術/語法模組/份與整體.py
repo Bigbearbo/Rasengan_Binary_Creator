@@ -85,6 +85,10 @@ def _合稱(g, 名: str, 題: str) -> bool:
 def _是人(a: str) -> bool:
     return _屬(a, 'person') and (not _屬(a, 'animal'))
 
+def _一人一物(p: str, q: str) -> bool:
+    from 常識 import 集合
+    return any((_是人(a) and (集合.屬於(b, 'person').get('值') == 0 or _屬(b, 'animal')) for a, b in ((p, q), (q, p))))
+
 @lru_cache(None)
 def _每件(種: str, 部: str):
     if 部 in _集['單個部件']:
@@ -450,9 +454,11 @@ class 帳:
             return False
         p, q = (a['頭'], b['頭'])
         if a['類'] == '名':
+            if _是人(p) != _是人(q):
+                return _一人一物(p, q)
             果 = p != q and all((_屬(w, 'fruit') for w in (p, q)))
             組 = lambda w: _組.get(w, set()) - ({'味'} if 果 else set())
-            return not (p == q or 組(p) or 組(q) or _是人(p) or _是人(q) or _屬(p, q) or _屬(q, p))
+            return not (p == q or 組(p) or 組(q) or _是人(p) or _屬(p, q) or _屬(q, p))
         if a['類'] == '地':
             return a['介'] == b['介']
         if a['類'] == '動':

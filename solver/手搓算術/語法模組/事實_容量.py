@@ -4,6 +4,7 @@ import re
 from fractions import Fraction as F
 from pathlib import Path
 import 占位讀者
+import 換成問的單位
 import 詞形
 from 事實種類 import 一種, 分不清, 拿, 攤, 登記
 _字 = json.loads(Path(__file__).with_name('占位讀者.json').read_text(encoding='utf-8'))
@@ -20,8 +21,7 @@ def _幹(w: str) -> str:
     return 詞形.幹(w) or w
 
 def _換算(要: str, 有: str) -> str:
-    大小 = _字['公升']
-    return str(F(大小[有], 大小[要])) if 要 in 大小 and 有 in 大小 else ''
+    return str(n) if (n := 換成問的單位.倍(有, 要)) is not None else ''
 
 class _容量:
 
@@ -158,6 +158,8 @@ class _容量:
         每 = self.每個裝(箱)
         if len(每) != 1:
             return _說(f'沒說 {self.看.叫(箱)} 最多裝幾個' if not 每 else '上限有兩種')
+        if any((self.況(f)[-1] == '剛好' for f in self.限)):
+            return _說('每個要剛好裝滿，要幾個才夠說不準')
         (幾, 物), = 每
         裝 = [f for f in self.看.同問 if f[0] == '裝載' and self.況(f)[0] == '要裝']
         總 = self.要裝的(要, 物, 箱)
@@ -278,6 +280,8 @@ class 裝載(一種):
     def 變成(self, f, 看):
         if 看.問 or 看.源們[f[1]][4] not in ('幾成滿', '也許滿', '幾成佔', '幾成空', '載著'):
             return [f]
+        if str(f[5])[:1].isdigit() and 看.源們[f[1]][4].startswith('幾成') and (F(f[5]) > 1):
+            raise 分不清(f'最多只能裝滿，題目說裝了 {f[5]}')
         事實 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
         if 看.源們[f[1]][4] == '載著':
             if not any((g[0] == '量' and g[3] == f[3] and (看.叫(g[4]).lower().split()[-1] in _字['位子']) for g in 事實)):

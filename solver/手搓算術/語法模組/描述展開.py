@@ -141,6 +141,23 @@ def 展開帳(句們: list[str], 併價: bool=True, 補每: bool=True) -> list[t
 def 展開(句們: list[str], 併價: bool=True, 補每: bool=True) -> list[str]:
     return [x for _, xs, _ in 展開帳(句們, 併價, 補每) for x in xs]
 
+def 補部位數(題: str) -> str:
+    m = re.search("\\b[Ee]ach of (?:(?P<代>his|her)|(?P<人>[A-Z][a-z]+)'s) (?P<部>[a-z]+)\\b", 題)
+    if not m or re.search(f"(?i)\\b(?:\\d+|one|two|both|left|right|other|broken) (?:[a-z]+ )?{_單(m['部'])}", 題):
+        return 題
+    import 句子成分
+    from 分層 import 常識工具
+    from 常識 import 集合
+    幾 = 常識工具.查('person', _單(m['部']))
+    人 = [m['人']] if m['人'] else sorted({w for w in re.findall('\\b[A-Z][a-z]+\\b', 題[:m.start()]) if 句子成分.是人名(w, 題)})
+    if not 幾 or 幾[0] < 2 or len(人) != 1:
+        return 題
+    是什麼 = re.findall(f"\\b{人[0]}(?: is| was|,) (?:an?|the|his|her) (?:[a-z]+ )*?([a-z]+)(?=[,.]| (?:who|with|that)\\b)|\\b(?:[Aa]n?|[Tt]he|[Hh]is|[Hh]er|[Mm]y|[Oo]ur|[A-Z][a-z]+'s) (?:[a-z]+ )*?([a-z]+),? (?:named |called )?{人[0]}\\b", 題)
+    if any((w and 集合.屬於(w, 'animal').get('值') == 1 for x in 是什麼 for w in x)):
+        return 題
+    頭 = max((x.end() for x in re.finditer('[.!?]\\s+', 題[:m.start()])), default=0)
+    return f"{題[:頭]}{人[0]} has {幾[0]} {m['部']}. {題[頭:]}"
+
 def 照題(題: str) -> str:
     片 = re.split('(?<=[.!?])\\s+', 題.strip())
     k = next((i for i, x in enumerate(片) if x.endswith('?') or re.match('(?:Find|What|How|Calculate|Determine|If)\\b', x)), len(片))

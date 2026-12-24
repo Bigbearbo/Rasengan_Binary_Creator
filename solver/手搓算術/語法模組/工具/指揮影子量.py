@@ -15,12 +15,7 @@ import 引擎
 import 思考迴圈_指揮 as 指揮
 import 跑檔
 帳檔 = MOD / '分層' / '靠樣板算帳.jsonl'
-
-def _同(a, b):
-    try:
-        return F(str(a)) == F(str(b))
-    except Exception:
-        return str(a).strip() == str(b).strip()
+_同 = 跑檔._同
 
 def 讀(p):
     p = Path(p)

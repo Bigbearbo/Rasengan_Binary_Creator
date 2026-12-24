@@ -2,18 +2,19 @@
 from __future__ import annotations
 import re
 import 尺寸句 as 法
+import 數詞
 import 幾何寫行
 import 東西多大 as 大
 from 補省略 import 段
-_數 = '(?:\\d[\\d.,/]*|\\.\\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)'
+_數 = '(?:\\d[\\d.,/]*|\\.\\d+|' + '|'.join(數詞.一到(12)) + ')'
 _冠 = f'(?P<冠>(?i:an?|the|his|her|their|its|my|our|this|that)|(?:all |the )?{_數}) '
 _非 = '(?!(?:an?|the|his|her|their|its|my|our|in|on|at|for|with|and|that|which|inside|outside|out|back|front|right|left|end|side)\\b)'
 _字 = f"{_非}[a-z][a-z'’-]*"
 _名 = f'(?P<主>{_字}(?: (?:of )?{_字}){{0,2}}?)'
-_長 = '(?:inch(?:es)?|foot|feet|ft|cm|centimeters?|meters?|m|yards?|yd|miles?|km|in)'
+_長 = '[a-z]+'
 _幾乘 = f'{_數}(?:[ -]?{_長})?(?: ?-?(?:by|x)-? ?{_數}[ -]?{_長}| by {_數}[ -]?{_長} by {_數}[ -]?{_長})'
 _帶句 = re.compile(f"(?<![\\w-]){_冠}{_名}(?P<地>(?: (?:on|in|inside|near|behind) (?:it|them|the [a-z]+))?)(?P<逗>,?) (?P<連>that|which)(?P<是>'s| is| are| was| were| each| measures?| measured| will be)(?P<又> each| measure| about)? (?P<多>\\.?\\d.*)$")
-_前掛 = re.compile(f'(?<![\\w-]){_冠}(?:(?P<形>small|large|square|rectangular|big) )?(?P<多>{_幾乘}|{_數}[ -]square[ -](?:foot|feet|meters?|inch|yards?)) {_名}(?= (?:for|on|in|with|made|to|of his|of her|and)\\b|[,.]|$)')
+_前掛 = re.compile(f'(?<![\\w-]){_冠}(?:(?P<形>small|large|square|rectangular|big) )?(?P<多>{_幾乘}|{_數}[ -]square[ -][a-z]+) {_名}(?= (?:for|on|in|with|made|to|of his|of her|and)\\b|[,.]|$)')
 _不拆 = re.compile("(?i)\\b(?:not|never|no|if|unless|without|instead|or|than|cuts?|cutting|removes?d?|digs?|dug|tears?|carves?d?|except|worth|increases?d?|reduces?d?)\\b|n't\\b")
 
 def _原樣(句):

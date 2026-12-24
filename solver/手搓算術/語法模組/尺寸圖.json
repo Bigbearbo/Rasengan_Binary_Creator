@@ -874,13 +874,6 @@
   "area",
   "region"
  ],
- "多邊": {
-  "triangle": 3,
-  "quadrilateral": 4,
-  "pentagon": 5,
-  "hexagon": 6,
-  "octagon": 8
- },
  "邊的字": [
   "a",
   "an",

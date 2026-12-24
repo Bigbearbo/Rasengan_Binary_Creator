@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import re
 from fractions import Fraction as F
 import 文法部件
 import 單位換算
@@ -11,6 +12,13 @@ def _單位(字: str):
 def 倍(從: str, 到: str):
     a, b = (_單位(從), _單位(到))
     return F(a.factor) / F(b.factor) if a and b and (a.dim == b.dim) else None
+
+def 寫全(文: str) -> str:
+
+    def 全(m):
+        u = _單位(m[2])
+        return f'{m[1]}{u.english[1]}' if u and u.english[1].isascii() else m[0]
+    return re.sub('(\\d ?)(mL|ml|L|kg|g|mg|cm|mm|km|m|oz|lb|lbs)\\b(?!\\.\\d)', 全, 文)
 
 def 單和質(名: str) -> tuple:
     單, _, 質 = 名.lower().partition(' of ')
@@ -28,7 +36,12 @@ def 照問的(事們, 要, 提過) -> list:
     同類 = {h: (n, 質) for h in {h for f in 事們 if not 拿(f[0]).不進帳 for h in 物們(f)} - {問} for 單, 質 in [單和質(提過[h].字)] if 單 and (n := 倍(單, 問單))}
     幾種 = len({問質, *(質 for _, 質 in 同類.values())} - {''})
     同 = {h: x for h, x in 同類.items() if x[1] == 問質 or 幾種 == 1}
-    if not 同 or any((f[0] == '率' and 同.get(h, (0, 問質))[1] != 問質 for f in 事們 for h in 物們(f))):
+
+    def 裝這個(底):
+        底 = 提過[底].字.lower() if 底 in 提過 else ''
+        種 = {x.字.lower().partition(' of ')[2] for x in 提過.values() if x.字.lower().startswith(底 + ' of ')} if 底 else set()
+        return 種 == {問質} or (not 種 and bool(問質) and 底.startswith(問質 + ' '))
+    if not 同 or any((f[0] == '率' and 同.get(h, (0, 問質))[1] != 問質 and (not 裝這個(f[4] if f[4] in 提過 or len(f) < 8 else f[7])) for f in 事們 for h in 物們(f))):
         return 事們
     出 = []
     for f in 事們:

@@ -71,7 +71,14 @@ def 寫(句們):
             單位 = [_單(u) for u in re.findall(_數 + ' ([a-z]+)', 餘身 if K位 is None else 餘身[:K位[0]] + ' ' + 餘身[K位[1]:], re.I)]
             if K is None and (not (份 or re.search('\\btheir average\\b', 問, re.I))) and (len(set(單位)) != 1):
                 return None
-            行 = [f'量 q{i} = {v} ; 第 {i} 個數' for i, v in enumerate(值, 1)]
+            留 = 餘身 if K位 is None else 餘身[:K位[0]] + ' ' * (K位[1] - K位[0]) + 餘身[K位[1]:]
+            if len((號 := re.findall('(?<![\\w.)-])(?<!\\d )([-−+]?)' + _數 + '\\b', 留))) == len(值):
+                值 = ['-' + v if h in ('-', '−') else v for h, v in zip(號, 值)]
+            else:
+                return None
+            if any((v[0] == '-' for v in 值)) and (not re.search('\\b(?:degrees?|temperatures?|balances?)\\b', 全, re.I)) or re.search('\\bbelow (?:zero|0|freezing)\\b', 全, re.I):
+                return None
+            行 = [f"量 q{i} = {v} ; {('可負 ' if v[0] == '-' else '')}第 {i} 個數" for i, v in enumerate(值, 1)]
             行.append(f"量 k1 = {len(值)} ; 一共幾個數（{('題目說的' if K is not None else '數出來的')}）")
             行.append('問 ( ' + ' + '.join((f'q{i}' for i in range(1, len(值) + 1))) + ' ) / k1')
             return ('\n'.join(行), '平均：幾個數的總和 ÷ 個數')

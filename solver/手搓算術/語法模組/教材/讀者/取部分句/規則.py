@@ -31,7 +31,7 @@ def _圖形底(簿, 形詞, 屬詞):
 def _子類底(簿, 名詞):
     import 每句出事實 as M
     幹 = M._幹(名詞)
-    號們 = [號 for 名, 號 in 簿.物.items() if len(str(名).split()) >= 2 and any((M._幹(w) == 幹 for w in str(名).split())) and (not str(名).startswith('not'))]
+    號們 = [號 for 名, 號 in 簿.物.items() if len(str(名).split()) >= 2 and any((M._幹(w) == 幹 for w in str(名).split()[:None if 幹 not in 簿.物 else -1])) and (not str(名).startswith('not'))]
     格們 = []
     for f in 簿.事實:
         for x in f[3:]:

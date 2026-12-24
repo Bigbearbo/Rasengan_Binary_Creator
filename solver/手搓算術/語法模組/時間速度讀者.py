@@ -82,6 +82,7 @@ class _讀:
     def 時(self, 事, p, 角):
         主, 動 = 事 if len(事) == 2 else ('無', *事)
         全 = tuple((self.筆.名(m.start() + 3, m.end()) for m in re.finditer('\\b[Ii]n all\\b(?=[ ?.,!]*$)', self.句) if m.start() + 3 not in self.用))
+        全 += tuple((d for i, d in self.數.items() if d.字.lower() == 'another' and i + len('another ') == p['n'][0]))
         self.用 |= {d.位 for d in 全}
         self.筆.寫('做量', 主, 動.字, self.句[slice(*p['u'])].replace(' ', '·'), self.值(p['n']), 角色=角 + r合(self), 依=(動, self.詞(p['u']), *全))
 
@@ -93,12 +94,18 @@ class _讀:
         self.筆.寫('做率', 事[0], 事[1].字, 物.字.replace(' ', '·'), t.字, self.值(p['n']), 角色=角 + r合(self), 依=(事[1], 物, t, *每們))
 
 def r合(r):
-    return '·合計' if re.search('(?i)\\b(?:in total|in all|altogether|together|(?:whole|entire) [a-z]+)\\b', r.句) else ''
+    if re.search('(?i)\\b(?:in total|in all|altogether|(?:whole|entire) [a-z]+)\\b', r.句):
+        return '·合計'
+    return '·合計·一起' if re.search('(?i)\\btogether\\b', r.句) else ''
+
+def _又一個動作(r, 頭, m) -> bool:
+    字 = re.match(' ?(?P<v>[a-z]+)', r.遮[m.end():])
+    return bool(字) and bool(_找動(r.遮, m.end() + 字.start('v'), m.end() + 字.end('v'), ['結束'])) and (not re.search('\\bbetween\\b', r.遮[頭:m.start()]))
 
 def _分段(r):
     出, 頭 = ([], 0)
     for m in _接.finditer(r.遮):
-        if m.start() < 頭 or not re.search('[\\d\\ue001-\\ue005]', r.遮[頭:m.start()]) or re.search('\\bbetween\\b[^,]*$|\\ue002$', r.遮[頭:m.start()]) or (r.遮[m.start() - 1] == r.遮[m.end() + 1:m.end() + 2] == '\ue004' and 'then' not in m[0]) or (re.match(' ?[A-Z]', r.遮[m.end():]) and (not re.search('[\\ue001]$', r.遮[頭:m.start()]))):
+        if m.start() < 頭 or not re.search('[\\d\\ue001-\\ue005]', r.遮[頭:m.start()]) or (re.search('\\bbetween\\b[^,]*$|\\ue002$', r.遮[頭:m.start()]) and (not _又一個動作(r, 頭, m))) or (r.遮[m.start() - 1] == r.遮[m.end() + 1:m.end() + 2] == '\ue004' and 'then' not in m[0]) or (re.match(' ?[A-Z]', r.遮[m.end():]) and (not re.search('[\\ue001]$', r.遮[頭:m.start()]))):
             continue
         出.append((頭, m.start()))
         頭 = m.end()
@@ -315,7 +322,7 @@ def _收尾(r) -> list:
         前 = [i for i in 源們 if min(位[i]) < p]
         尾 = max((min((x for x in 位[i] if x > min(位[i]))) if len(位[i]) > 1 else 位[i][0] for i in 前), default=0)
         for i in [i for i in 前 if (min((x for x in 位[i] if x > min(位[i]))) if len(位[i]) > 1 else 位[i][0]) == 尾] or 源們:
-            r.筆.行們[i] = re.sub('^(\\(源 \\S+ \\S+ \\S+ \\S+)', lambda m: m[1] + '·地' + 字.replace(' ', '_'), r.筆.行們[i])
+            r.筆.行們[i] = re.sub('^(\\(源 \\S+ \\S+ \\S+ \\S+)', lambda m: m[1] + '·地' + ('來回_' if re.search('(?i)\\band back\\b', 句) else '') + 字.replace(' ', '_'), r.筆.行們[i])
     for a, b in 交們:
         r.筆.用到('場合、虛字', a, b)
     return r.筆.行們
@@ -441,8 +448,9 @@ _比式 = [re.compile(x + f' {_比人}[.]?') for x in (f'{_誰} (?:for )?{_倍�
 _比問 = re.compile(f'{_誰} (?P<n>x) (?P<向>more|fewer|less) (?P<u>[a-z]+) than {_比人}(?: (?:in|for|over) (?P<m>{_N}) (?P<t2>{_T}))[.]?')
 _去某地 = re.compile(f'(?P<s>(?P<h>[A-Z][a-z]+|He|She|They)) (?P<v>leaves|left) (?:home|the house|his house|her house)(?: at (?P<n>\\d{{1,2}}(?::\\d\\d)?) ?(?P<u>[APap]\\.?[Mm]\\.?))? to (?:visit|go to|see|reach|get to) (?:the|a|an|his|her) (?P<地>(?:[a-z]+ )?[a-z]+)(?: that is)? (?P<n2>{_N}) (?P<u2>{_L}) away[.]?')
 _離某地 = re.compile(f'(?P<s>(?:(?:The|the) )?(?P<h>[A-Za-z]+)) (?P<v>is|was) (?:now |still )?(?P<n>x) (?P<u>{_L}) (?:away )?from the (?P<地>(?:[a-z]+ )?[a-z]+)[.]?')
+_那一趟 = re.compile('The (?P<合>total )?(?P<u>distance|speed)(?: (?:traveled|travelled|covered))? is (?P<n>x)(?: (?P<u2>(?!in\\b)[a-z]+))?[.]?')
 _離家多久 = re.compile(f'(?P<s>(?P<h>[A-Z][a-z]+)) stops? (?P<n>x) (?P<u>{_T}) after leaving home (?P<v>[a-z]+ing)[.]?')
-_多遠多久 = re.compile(f'{_誰} (?P<n>x) (?P<u>far|long)(?P<合>(?: in total| in all| altogether)?)(?: in (?P<m>{_N}) (?P<t2>{_T}))?[.]?')
+_多遠多久 = re.compile(f'{_誰} (?P<n>x) (?P<u>far|long|fast)(?P<合>(?: in total| in all| altogether)?)(?: in (?P<m>{_N}) (?P<t2>{_T}))?[.]?')
 _人串 = '(?:(?P<代>him|her|them|me|us|you|it)|(?P<名>[A-Z][a-z]+)|(?:the|a|an|his|her|their|its) (?P<普>(?:[a-z]+ ){0,2}?[a-z]+))'
 _花費 = re.compile(f"(?:Then |And |But )?[Ii]t (?:takes|took|will take|would take) (?:{_人串} )?(?P<n>{_N}) (?P<u>{_T}) (?:for {_人串.replace('?P<代>', '?P<代2>').replace('?P<名>', '?P<名2>').replace('?P<普>', '?P<普2>')} )?to (?P<v>[a-z]+)(?: (?P<m>{_N}|each) (?P<o>(?:[a-z-]+ )?[a-z-]+(?: of [a-z]+)?)|{_花尾[_花尾.index('(?P<物>'):]})[.]?")
 
@@ -532,8 +540,24 @@ def _整句式(r) -> list:
     if (m := _離家多久.fullmatch(句)) and (主 := r.詞(m.span('h'))):
         r.時((主, r.詞(m.span('v'))), {'n': m.span('n'), 'u': m.span('u')}, '離家後')
         return r.筆.行們
+    if (m := _那一趟.fullmatch(句)):
+        名, 主 = (r.詞(m.span('u')), r.空('人'))
+        if m['u'] == 'speed' and m['u2']:
+            return []
+        if m['u'] == 'speed':
+            r.筆.寫('做率', 主, 名.字, 名.字, 名.字, r.值(m.span('n')), 角色='走', 依=(名,))
+        else:
+            單 = r.詞(m.span('u2')) if m['u2'] else 名
+            r.筆.寫('做量', 主, 名.字, 單.字, r.值(m.span('n')), 角色='走' + ('·合計' if m['合'] else ''), 依=(名, 單) if m['u2'] else (名,))
+        return r.筆.行們
+    if (m := _多遠多久.fullmatch(句)) and m['u'] == 'fast':
+        if m['合'] or m['m'] or (not _動詞嗎(m['v'])) or (not (主 := 誰(m))):
+            return []
+        動, 名 = (r.詞(m.span('v')), r.詞(m.span('u')))
+        r.筆.寫('做率', 主, 動.字, 名.字, 名.字, r.值(m.span('n')), 角色='走', 依=(動, 名))
+        return r.筆.行們
     if (m := _多遠多久.fullmatch(句)) and _動詞嗎(m['v']) and (主 := 誰(m)):
-        r.時((主, r.詞(m.span('v'))), {'n': m.span('n'), 'u': m.span('u')}, '走' if _找動(句, *m.span('v'), ['走']) or _是走(m['v']) else '做')
+        r.時((主, r.詞(m.span('v'))), {'n': m.span('n'), 'u': m.span('u')}, '持續' if _找動(句, *m.span('v'), ['持續']) else '走' if _找動(句, *m.span('v'), ['走']) or _是走(m['v']) else '做')
         if m['m']:
             r.時((主, r.詞(m.span('v'))), {'n': m.span('m'), 'u': m.span('t2')}, '走')
         return r.筆.行們

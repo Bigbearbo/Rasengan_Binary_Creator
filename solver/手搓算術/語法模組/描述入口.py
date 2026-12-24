@@ -273,6 +273,7 @@ def _稱呼是誰(句: str, 帳) -> dict:
 
 def 提到(句: str, 行們, 名們=()) -> str:
     import 骨架
+    import 換成問的單位
     帳, 表, 出 = (指揮帳(行們), 語.版本表()['運算大類'], [])
     舊 = {x.字.lower(): x for x in 帳.提過.values()}
     數位 = {i for d in 數們(句) for i in range(d.位, d.位 + len(d.字)) if d.字 != '$'}
@@ -324,6 +325,9 @@ def 提到(句: str, 行們, 名們=()) -> str:
             頭 = t.text if t.i in 專 else 骨架._原形(t)
             if '_' in 頭:
                 頭 = 詞形.幹(t.text.lower()) or t.text.lower()
+            前 = [c for c in 前 if not (c.i and t.doc[c.i - 1].like_num and 換成問的單位.單和質(c.text)[0])]
+            if (受 := 全名.get(t.i)):
+                頭 = 換成問的單位.單和質(f'{t.text} of x')[0] or 頭
             頭 = 字表()['一樣的字'].get(頭, 頭)
             字, 位 = (' '.join([c.text if t.pos_ == 'PROPN' else c.text.lower() for c in 前] + [頭]), min([c.idx for c in 前] + [t.idx]))
             if (受 := 全名.get(t.i)):
@@ -815,6 +819,8 @@ def _成簿(事們: list, 提過: dict, 問: str, 源們: dict):
     簿 = 翻._簿(T)
     for x in 提過.values():
         (簿.人 if any((x.號 == p for f in 事們 for p, _ in _帳格(f))) else 簿.物).setdefault(x.字, x.號)
+        if x.類 == '單位' and ' ' not in x.字 and _是容器(x.字):
+            簿.物註[x.號] = '不可分'
     寫 = 寫簿(簿, 事們, 問, lambda f: 源們[f[1]][4])
     for f in sorted(事們, key=lambda f: int(f[2][1:])):
         _請(f, 拿(f[0]).入簿, f[1], int(f[2][1:]), f[3:], 寫)
@@ -832,7 +838,9 @@ def _漏的數(題: str, 問: str, 行們: list, 問行們: list, 找們: list) 
         return [d.值 for 源 in _源們(行).values() for 格, _, w in _文們(源) if 依 or 格 != '依' for d in 數出(w)]
     拆的 = [str(F(n)) for d in 語.取欄(行們, '拆') for n in re.findall('\\d+(?:/\\d+|\\.\\d+)?', re.sub('@\\d+', '', d['補的']))]
     丟了 = [x.值 for d in 語.取欄(行們, '丟') for x in 數出(d['丟的'])]
-    for 文, 有 in ((題, 寫了([*行們, *問行們], True) + 拆的 + 丟了), (問, 寫了(問行們, False))):
+    幾人 = {F(d['填了'].count('+') + 1) for d in 語.取欄(問行們, '填') if '+' in d['填了']}
+    幾人 = [d.值 for d in 數出(題) if re.match(' of them\\b[^.]*\\?', 題[d.位 + len(d.字):]) and F(d.值) in 幾人]
+    for 文, 有 in ((題, 寫了([*行們, *問行們], True) + 拆的 + 丟了 + 幾人), (問, 寫了(問行們, False))):
         for d in 數出(文):
             if d.值 in 有:
                 有.remove(d.值)
@@ -945,13 +953,15 @@ def 題文末句(題: str) -> str:
     return 題文正規.切句(題)[-1]
 
 def 切題(題: str) -> tuple:
+    import 拔問
     import 描述搬到前面
-    身們, 述們, 問 = 描述搬到前面.分開(題.replace('’', "'"), 全搬=True)
+    身們, 述們, 問 = 描述搬到前面.分開(拔問.找問(題.replace('’', "'")), 全搬=True)
     return (身們 + 述們, 問, len(述們))
 
 def 問句轉換(問句: str, 前文: str='') -> str:
     import 問句還原
-    還 = 問句還原.還原(問句, 前文, 省物=True)
+    import 換成問的單位
+    還 = 問句還原.還原(問句, 換成問的單位.寫全(前文) if re.match('(?i)how much\\b', 問句) else 前文, 省物=True)
     return re.sub(' +(?=[ .])', '', 還[0].replace(問句還原.占, 'x')) if 還 else ''
 
 def _問法行(問句: str) -> str:
@@ -973,8 +983,15 @@ def 讀者們() -> list:
 
 def 解(題: str, 用=None) -> dict:
     錯們.clear()
+    import 拔問
+    題, 幾位 = 拔問.拿掉吩咐(題)
     try:
         果 = _解(題, 讀者們() if 用 is None else 用)
+        if 幾位 is not None and 果['判'] == '答' and ((F(str(果['答'])) * 10 ** 幾位).denominator != 1):
+            果 = {**果, '判': '拒', '答': None, '因': f'要取到小數第 {幾位} 位，還不會'}
+        import 出口檢查
+        if 果['判'] == '答' and (漏 := 出口檢查.問句沒用到(題, '')):
+            果 = {**果, '判': '拒', '答': None, '因': f'出口檢查：{漏}'}
     except Exception as e:
         _記錯(e, 題)
         果 = {'行們': [], '問行們': []}
@@ -983,7 +1000,6 @@ def 解(題: str, 用=None) -> dict:
 
 def _解(題: str, 用: list) -> dict:
     描述, 問句, 搬來 = 切題(題)
-    問句 = re.sub('(?i)^((?:find|calculate|determine) .+)\\.$', '\\1?', 問句)
     果 = {'判': '拒', '答': None, '因': '', '行們': [], '問行們': [], '選': [], '表': ''}
     if any((s.endswith('?') for s in 描述)) or not 問句.endswith('?'):
         return {**果, '因': '要剛好一個問句，放在最後'}

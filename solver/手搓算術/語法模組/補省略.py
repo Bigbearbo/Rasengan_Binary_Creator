@@ -116,6 +116,10 @@ def _時長(字) -> int:
     m = re.match('|'.join(字表()['先說時候的樣子']), ' '.join(字))
     return len(m[0].split()) if m else 0
 
+def _比到人(左: list) -> bool:
+    i = max((i for i, w in enumerate(左) if w in ('as', 'than')), default=len(左))
+    return i + 1 < len(左) and all((re.match('[A-Z]', w) or w in (',', 'and') for w in 左[i + 1:]))
+
 def _切(s: str):
     出, 起, 缺, 比過 = ([], 0, '', False)
     for m in _接.finditer(s):
@@ -133,7 +137,9 @@ def _切(s: str):
         if not 左有動 or (not (比過 and _比開頭.match(s[m.end():])) and re.search('\\b(?:who|which|that|if|when|than|between|both)\\b', ' '.join(左))):
             continue
         新 = None
-        if (主長 := _主長(右)) and (not (m['接'] == ', ' and _是數(右[0]) and (_動(右[主長])[1] != '助'))):
+        if (主長 := _主長(右)) and _比到人(左) and (not any((_是數(w) for w in 右))):
+            continue
+        if 主長 and (not (m['接'] == ', ' and _是數(右[0]) and (_動(右[主長])[1] != '助'))):
             新 = ''
         elif 時長 and _主長(右[時長:]):
             新 = ''

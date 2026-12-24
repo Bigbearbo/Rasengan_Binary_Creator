@@ -5,6 +5,9 @@ def 小類(小: str, 大: str) -> bool:
     小, 大 = (小.lower(), 大.lower())
     return 小.endswith(' ' + 大) and (' of ' not in 小 or ' of ' in 大) or 小.startswith(大 + ' of ')
 
+def 詞頭(名: str) -> str:
+    return 名.lower().partition(' of ')[0].split()[-1]
+
 def _手上的小類(人, 物, 提過, 有量) -> list:
     return [] if (人, 物) in 有量 or 物 not in 提過 else [o for q, o in 有量 if q == 人 and o in 提過 and 小類(提過[o].字, 提過[物].字)]
 
@@ -12,9 +15,16 @@ def 歸到(f, 提過, 有量):
     小 = _手上的小類(f[3], f[5], 提過, 有量)
     return 小[0] if len(小) == 1 else None
 
+def 從哪拿(f: list, 表: list, 動詞: str, 提過: dict) -> list:
+    if f[0] != '移轉' or f[4] != '外' or 動詞 not in 字表()['從地方拿的動作'] or (f[3] not in 提過):
+        return f
+    有 = {g[3] for g in 表 if g[0] == '量' and g[4] == f[5]} | {g[4] for g in 表 if g[0] == '移轉' and g[5] == f[5] and (g[1] != f[1])}
+    處, = 有 if len(有) == 1 else (f[3],)
+    return f if 處 == f[3] or 處 == '外' or (處 in 提過 and 提過[處].類 == '人') else [*f[:3], 處, *f[4:]]
+
 def 說不清(問的: tuple, f: list, 事們: list, 提過: dict, 有量: set, 動詞: str, 兩頭=False):
     人, 物 = 問的
-    if 物 not in 提過 or f[5] not in 提過 or 提過[物].字.split()[-1] != 提過[f[5]].字.split()[-1]:
+    if 物 not in 提過 or f[5] not in 提過 or 詞頭(提過[物].字) != 詞頭(提過[f[5]].字):
         return None
     if 人 in f[3:5] and _手上的小類(人, f[5], 提過, 有量):
         return f'{提過[f[5]].字} 是哪一種，沒說'
@@ -24,6 +34,8 @@ def 說不清(問的: tuple, f: list, 事們: list, 提過: dict, 有量: set, �
         return None
     if 人 in 提過 and 人 not in f[3:5] and 提過[人].稱 and any((p in 提過 and 提過[p].字 == 提過[人].稱 for p in f[3:5])):
         return f'{提過[人].稱} 是不是 {提過[人].字}，沒說'
+    if f[3] == '外' and 人 in 提過 and (提過[人].類 != '人') and ((人, f[5]) in 有量) and (f[4] in 提過) and (提過[f[4]].類 == '人'):
+        return f'{提過[f[4]].字} 拿到的那些 {提過[f[5]].字} 是不是從 {提過[人].字} 來的，沒說'
     手上 = {*有量, *((g[4], g[5]) for g in 事們 if g[0] in ('移轉', '取分') and g[3] == '外' and (g[4] in 提過) and 提過[g[4]].字[0].isupper())}
     別人有 = [q for q, o in 手上 if o in 提過 and (o == f[5] or 小類(提過[o].字, 提過[f[5]].字))]
     動 = [p for p in f[3:5] if p in 提過]

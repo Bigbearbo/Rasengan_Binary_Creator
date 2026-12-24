@@ -140,6 +140,15 @@ def 自學過(小, 大):
             _自快 = {}
     a, b = (詞組單數(str(小).strip().lower()), 詞組單數(str(大).strip().lower()))
     return _自快.get((a, b), 0) or _自快.get((a, {'people': 'person'}.get(b, b)), 0)
+_人的說法 = {'person', 'people', 'human', 'individual'}
+
+def _真的是人(a):
+    try:
+        from 分層.名稱對齊 import _第一義在
+        from 常識 import 集合 as _集
+        return bool(_第一義在(a, 'person') or _集._上位類是(a, 'person'))
+    except ImportError:
+        return True
 
 def 是子集(小, 大):
     a, b = (詞組單數(str(小).strip().lower()), 詞組單數(str(大).strip().lower()))
@@ -157,7 +166,8 @@ def 是子集(小, 大):
         return '學過的類別：' + '→'.join([學[0][0]] + [y for _, _, y in 學])
     上 = _上位(a)
     if 上 is not None and (b in 上 or {'people': 'person'}.get(b, b) in 上):
-        return 'WordNet 上位詞'
+        if b not in _人的說法 or _真的是人(a):
+            return 'WordNet 上位詞'
     v = _查(a)
     if v:
         if any((str(s).split('.')[0].replace('_', ' ') in (b, 'edible ' + b) for s in v.get('is_a', []) + [v.get('義', '')])):

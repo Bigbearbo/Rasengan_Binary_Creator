@@ -517,6 +517,23 @@
   "加入": [
    "join"
   ],
+  "什麼時候在哪發生": [
+   "at",
+   "during",
+   "before",
+   "after",
+   "around",
+   "by",
+   "through",
+   "near",
+   "when",
+   "while",
+   "because",
+   "for",
+   "in the morning",
+   "in the afternoon",
+   "in the evening"
+  ],
   "跟他們一起": [
    "them",
    "the others",

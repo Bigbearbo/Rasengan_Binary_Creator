@@ -81,6 +81,14 @@ def _等份(句們):
         出 += [f'{m[2].capitalize()} {m[4]} is {m[3]} {u} long.', f'{m[1]} it into {m[5]} equal {m[6]}.'] if m else [s]
     return 出 + [re.sub('^How long', f'How many {u} long', 句們[-1])]
 
+def _連自己(句們):
+    import 數詞
+    字 = {**數詞.整數詞(百=False, 打=False), **數詞.冠, 'another': 1}
+    自, 份 = ('(?:himself|herself|itself|themselves|myself|yourself)', f"(?P<n>\\d+|{'|'.join(字)}) (?:other |of (?:his|her|their|my|your) )?(?P<x>[a-z]+)")
+    式 = f"\\b(between|among|amongst) (?:{自} and (?:(?:his|her|their|my|your|the) )?{份}|(?:(?:his|her|their|my|your|the) )?{份.replace('<n>', '<n2>').replace('<x>', '<x2>')} and {自})(?= *[.,;?]| each| equally| evenly)"
+    人 = lambda n, x: f'among {int(字.get(n, n)) + 1} {x}' if int(字.get(n, n)) > 1 else 'among 2 people'
+    return [re.sub(式, lambda m: 人(m['n'] or m['n2'], m['x'] or m['x2']), s) for s in 句們]
+
 def _點名平分(句們):
     if len(句們) != 2:
         return 句們
@@ -166,7 +174,7 @@ def 照題(題: str) -> str:
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return 題
     新 = 句們
-    for f in (_分裝, _等份, _點名平分, _每N中K, _N中K):
+    for f in (_連自己, _分裝, _等份, _點名平分, _每N中K, _N中K):
         新 = f(新)
     return ' '.join(新) if 新 != 句們 else 題
 

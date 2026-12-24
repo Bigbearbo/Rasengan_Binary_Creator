@@ -276,8 +276,11 @@ def _貼標(身: list[str], 問: str) -> str | None:
     標, 頭 = (名(q[1]), 眾.split()[-1])
     身 = list(身)
     身[i0] = f'A group has {m0[1]} {頭}.'
+    前 = ''
     for j, mj, kj in 份們:
-        身[j] = f"{mj['f'][:1].upper() + mj['f'][1:]} of the {頭} are {(標 if j == i else ('not' if kj[0] else '') + 名(kj[1]))}."
+        底 = f'{前} {頭}' if 前 and mj['t'].lower() == 'them' else 頭
+        前 = 標 if j == i else ('not' if kj[0] else '') + 名(kj[1])
+        身[j] = f"{mj['f'][:1].upper() + mj['f'][1:]} of the {底} are {前}."
     return ' '.join(身 + [f"How many {('not' if q[0] != k[0] else '')}{標} {頭} are there?"])
 _差 = json.loads((Path(__file__).resolve().parent / '標準說法.json').read_text(encoding='utf-8')).get('差量') or {}
 _差或 = lambda k: '(?:' + '|'.join(sorted(_差.get(k) or ['x'], key=len, reverse=True)) + ')'
@@ -492,7 +495,7 @@ def 照題(題: str) -> str:
     if '\n' in 題.strip():
         return 題
     import 描述展開
-    題 = 描述展開.照題(題)
+    題 = 描述展開.補部位數(描述展開.照題(題))
     import 同義詞
     題 = 同義詞.換(題)
     題 = re.sub('\\bthe ([a-z]+(?: [a-z]+)?) (?:that|which) (?:(?:still )?remain(?:ed|s)?|(?:are|were|is|was) (?:still )?(?:left(?: over)?|remaining)|(?:he|she|they|it) (?:still (?:has|have|had)|(?:has|have|had) left))\\b', 'the remaining \\1', 題)

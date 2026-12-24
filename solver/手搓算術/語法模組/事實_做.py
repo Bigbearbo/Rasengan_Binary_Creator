@@ -29,6 +29,11 @@ class 做(一種):
 
     def 沒算到(self, f, 要, 看):
         import 動作分類
+        if 要[0] in ('做量', '做率'):
+            import 事實_做量
+            受 = 看.換(f[5], 看.帳.填) if f[5] != '無' else f[3]
+            做的 = {p for g in 看.帳.事實 if g[0] in ('做量', '做率') for p in 看.換(g[3], 看.帳.填).split('+')}
+            return f'{看.叫(f[3])} {f[4]}，之後多快沒說' if 事實_做量.會變快慢(看.原形(f[4])) and set(受.split('+')) & 做的 else None
         問的 = 看.換(要[4], 看.帳.填) if 要[0] == '量' else ''
         if f[5] == '無' and getattr(看.提過.get(問的), '類', '') == '人' and 動作分類.走動(看.原形(f[4])):
             return f'有人 {f[4]}，問的又是幾個人，算不算沒說'

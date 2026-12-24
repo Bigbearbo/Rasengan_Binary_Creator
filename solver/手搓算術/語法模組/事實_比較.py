@@ -34,6 +34,9 @@ class 比較(一種):
     def 變成(self, f, 看):
         super().變成(f, 看)
         動 = 性質(f).get('事')
+        if not 動 and (not 看.問) and (看.說的時候(f) == '現在') and any((g[0] == '量' and g[3] == f[3] and (g[5 if len(g) > 6 else 4] == f[5]) for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != f[1])):
+            raise 分不清(f'{看.叫(f[3])} 以前有幾個說過了，現在又用比較講，中間變了多少還不會算')
+        動 = 性質(f).get('事')
         if not 動 or 看.問:
             return [f]
         甲, 乙, 物, 型, 值 = f[3:8]

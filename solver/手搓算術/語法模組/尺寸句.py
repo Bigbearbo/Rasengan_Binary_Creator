@@ -5,10 +5,11 @@ import re
 from fractions import Fraction as F
 from functools import lru_cache
 from pathlib import Path
+import 數詞
 _詞 = json.loads((Path(__file__).resolve().parent / '尺寸圖.json').read_text(encoding='utf-8'))
-_分字 = {'half': F(1, 2), 'third': F(1, 3), 'thirds': F(1, 3), 'quarter': F(1, 4), 'quarters': F(1, 4), 'fourth': F(1, 4), 'fourths': F(1, 4), 'fifth': F(1, 5), 'fifths': F(1, 5), 'sixth': F(1, 6), 'sixths': F(1, 6), 'eighth': F(1, 8), 'eighths': F(1, 8), 'tenth': F(1, 10), 'tenths': F(1, 10)}
-_數字 = {w: i for i, w in enumerate('one two three four five six seven eight nine ten eleven twelve'.split(), 1)}
-_數字 |= {'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
+_分字 = {w + s: F(1, n) for w, n in 數詞.分母值.items() for s in ('', 's')}
+_數字 = {**數詞.一到(12), **數詞.十}
+_詞['多邊'] = {w: int(e['換算']['值']) for e in json.loads((Path(__file__).resolve().parent / '知識庫' / '換算.json').read_text(encoding='utf-8'))['換算'] if e.get('語境') == '邊數' for w in e['詞'] if not w.endswith('s') and w not in ('square', 'rectangle')}
 _be = ('is', 'are', 'was', 'were')
 
 class 不懂(Exception):

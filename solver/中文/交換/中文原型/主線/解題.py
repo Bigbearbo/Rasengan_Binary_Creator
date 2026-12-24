@@ -36,6 +36,7 @@ class 事實表:
         我.段, 我.局 = (0, {0: 0})
         我.格 = {}
         我.未定 = set()
+        我.隱零 = set()
         我.今格 = set()
         我.懸 = []
         我.聲明 = set()
@@ -66,7 +67,8 @@ class 事實表:
 
         def 換(m):
             return 't0' if m[2] == '初' else f't{起[int(m[1])] + int(m[2])}'
-        return [re.sub('t<(-?\\d+):(\\d+|初)>', 換, 行) for 行 in 我.行]
+        行們 = [re.sub('t<(-?\\d+):(\\d+|初)>', 換, 行) for 行 in 我.行]
+        return sorted(行們[:-1], key=lambda x: int(re.match('t(\\d+)', x)[1]) if re.match('t\\d', x) else -1) + 行們[-1:]
 
     def 名(我, 類, x):
         表 = 我.主們 if 類 == 'H' else 我.物們
@@ -98,6 +100,7 @@ class 事實表:
             raise 拒('先說現在、後說以前的順序還不會')
         if 收 and (not 出) and (not any((k == 物 for _, k in 我.格))) and (not re.search('又|再|多', 句)):
             我.量(收, 物, 0, 句, 0)
+            我.隱零.add(收)
         if not 明 and (not 我.有帳(出, 物)) and (not 我.有帳(收, 物)):
             我.懸.append((出, 收, 物, 句))
         我.t += 1
@@ -156,6 +159,8 @@ class 讀者:
                 return 名
             有帳 = [p for p in 候 if 我.有份(p)]
             候 = 有帳 or 候
+            if any((p in 我.表.隱零 for p in 候)):
+                候 = 候 + [p for p in 我.人簿 if p not in 候 and p not in 本句 and (性表.get(p, '?') in (性, '?')) and any((e['收'] == p for e in 我.表.事件))]
             if len(候) == 1:
                 return 候[0]
             我.歧.append(候)
@@ -168,7 +173,10 @@ class 讀者:
         出 = []
         for x in 名們 or []:
             if x == '群':
-                出 += 我.題群 if len(我.題群) >= 2 else list(我.人簿)
+                關 = ' '.join(我.表.行)
+                只給 = {e['出'] for e in 我.表.事件} - {h for h, _ in 我.表.聲明} - {e['收'] for e in 我.表.事件}
+                只給 = {p for p in 只給 if p and (not re.search(f"(?:比較|加總)\\([^)]*\\b{我.表.名('H', p)}\\b", 關))}
+                出 += 我.題群 if len(我.題群) >= 2 else [p for p in 我.人簿 if p not in 只給]
             else:
                 y = 我.誰(x, 本句)
                 出.append(y)
@@ -269,6 +277,7 @@ class 讀者:
 
     def 記(我, g, 句):
         T = 我.表
+        我.本句 = 句
         if g.量二:
             二, g['量二'] = (g.量二, None)
             我.記(D.塊(g, 量二=None), 句)
@@ -398,7 +407,19 @@ class 讀者:
             上 = T.事件[-1] if T.事件 else None
             if g.承量 and 上 and (上['物'] == 物) and 上['收'] and (上['收'] == 收們[0]):
                 return
+            if g.承量 and 上 and (上['物'] == 物) and 上['出'] and (收們[0] in 我.處們) and (收們[0] != 上['出']) and 我.前動 and (我.前動.動 == '取') and (我.前動.補 is None) and (not 我.前動.從):
+                raise 拒('摘了放到別處：沒說從哪裡摘')
             if g.承量 and 上 and (上['物'] == 物) and (上['出'] == 出們[0]) and 出們[0]:
+                T.行.pop()
+                T.源.pop()
+                T.事件.pop()
+                T.t -= 1
+            elif g.承量 and 上 and (上['物'] == 物) and 上['出'] and (上['出'] == 收們[0]) and (上['收'] is None) and (出們 == [None]) and 我.前動 and (not 我.前動.從):
+                T.行.pop()
+                T.源.pop()
+                T.事件.pop()
+                T.t -= 1
+            if g.承量 and T.事件 and ((上 := T.事件[-1])['物'] == 物) and (上['出'] is None) and 上['收'] and (上['收'] == 出們[0]) and 我.前動 and (我.前動.動 == '取') and (not 我.前動.從):
                 T.行.pop()
                 T.源.pop()
                 T.事件.pop()
@@ -450,6 +471,9 @@ class 讀者:
             我.處(h)
         題處, 在, 到 = [我.處(h) if h else None for h in (g.題處, g.在, g.到)]
         從 = [我.處(x) if x in 我.處們 or x == '此處' else 我.誰(x, 主) for x in g.從 or []]
+        前 = T.事件[-1] if T.事件 else None
+        if g.給 and g.給[0] in 庫['代'] and 前 and 前['出'] and 前['收'] and 主 and (前['出'] not in 主) and (前['收'] not in 主) and re.search('[也又再]', getattr(我, '本句', '')) and (性表.get(前['收'], '?') in (庫['代'][g.給[0]], '?')):
+            g['給'] = [前['收']]
         給 = [我.處(x) if x in 我.處們 else x for x in 我.們(g.給, 主)]
         if any((x in 我.處們 for x in 給)) and 念 not in ('轉出', '均'):
             到, 給 = (給[0], [])
@@ -463,6 +487,8 @@ class 讀者:
             raise 衝突('好幾個地方都有，沒說是哪個')
         近 = lambda 排=(): next((h for h in (受 or []) + [題處, 在, 我.前處] + 我.前主 + 我.句主 if 有(h) and h not in 排), None)
         主帳 = [h for h in 主 if 有(h)]
+        if 念 == '雙向' and g.全文.endswith('走') and 主帳 and (g.被 is None) and (not (從 or 給 or 題處 or 在)) and (主帳[0] not in 我.處們) and any((k == 物 and h not in 主 for h, k in T.聲明)):
+            raise 衝突(f'{g.全文}：沒說是從誰那裡')
         if 念 == '雙向':
             念 = '轉出' if 給 or 補 == '給' else '轉入' if 從 or not (補 == '離' and 主帳 and (g.被 is None)) else '轉出'
         if 念 == '轉出' and 補 == '來' and (not (給 or 到)) and (g.被 is None) and (g.動文 in ('還', '送', '退', '交')):
@@ -478,6 +504,8 @@ class 讀者:
         if 念 in ('放', '取', '未知動', '動身', '生出') and (not 給):
             if 念 == '動身' and 補 is None:
                 補 = 我.動身向(g.動文)
+            if 念 == '取' and 主 and 在 and (補 is None) and (not 有(在)) and (not (從 or 到 or 題處 or 受)) and (not 有(我.前處)) and (主[0] not in 我.處們):
+                return (None, 主[0], 主)
             if 念 == '取' and 主帳 and (not (從 or 到 or 題處 or 在 or 受 or 有(我.前處))):
                 return (None, 主[0], 主)
             if 念 == '動身' and 補 == '離' and 到 and (g.動文 in ('離開', '離去', '退出')):
@@ -541,7 +569,7 @@ class 讀者:
             if 源 and (not 從) and (源 not in 我.處們):
                 raise 衝突(f'{g.全文}：沒說是從誰那裡')
             if 補 == '離' and (not 源) and (念 == '轉入'):
-                raise 衝突(f'{g.全文}：不知道從哪裡')
+                raise 拒(f'{g.全文}：不知道從哪裡')
             if 源 in 我.處們 and 收 and (not 給) and (收[0] not in 我.處們):
                 for p in 收:
                     if 我.處主.get(源) != p:
@@ -602,12 +630,12 @@ class 讀者:
     def 記付(我, g, 主, 句):
         if g.量 is None:
             return
-        if g.給 and g.給[0] not in 店家:
-            g['動'], g['動文'] = ('轉出', '給')
-            return 我.記(g, 句)
         if g.動 == '找' and g.量 and (g.量.位 in 錢字) and (g.量.數 not in ('?', '某', '全')):
             我.找了 = g.量.數
             return
+        if g.給 and g.給[0] not in 店家:
+            g['動'], g['動文'] = ('轉出', '給')
+            return 我.記(g, 句)
         if g.動 == '付' and g.量 and (g.量.位 in 錢字) and (g.量.數 not in ('?', '某', '全')):
             我.付了 = g.量.數
             我.設主(主)
@@ -761,7 +789,7 @@ class 讀者:
             for h in 格們:
                 if not T.有帳(h, 物) and 物 == '人' and 我.有來去:
                     T.量(h, 物, 0, 句, 0)
-        if g.動 in ('有', None) and '花' not in 句:
+        if g.動 in ('有', None) and (not (物 == '錢' and '花' in 句)):
             if not 格們:
                 格們 = 我.前主 if any((T.有帳(h, 物) for h in 我.前主)) else [我.前處] if 我.前處 else []
             if not 格們 and g.合:
@@ -847,20 +875,21 @@ def 同類(a, b):
     群 = [{'轉出', '雙向', '轉入', '買入', '均'}, {'放'}, {'取', '雙向'}, {'消去'}, {'生出'}, {'動身'}]
     return a == b or any((ca in s and cb in s for s in 群))
 
-def 分句(題):
+def 分句(題, 全題=''):
     題 = re.sub('\\s', '', 題)
     題 = re.sub('^【.*?】', '', 題)
-    return [re.sub('(?<=.)(以後|之後|的時候|後|時)$', '', s) for s in re.split('[，。！？?,；;：:]', 題) if s]
+    題 = re.sub('從([^，。！？0-9]{1,4}?)(?:手上|手中|手裡|身上)', '從\\1那裡', 題)
+    return [D.主人的(re.sub('(?<=.)(以後|之後|的時候|後|時)$', '', s), 全題 or 題) for s in re.split('[，。！？?,；;：:]', 題) if s]
 
 def 句尾(i, 句頭):
     return i + 1 not in 句頭
 
 def _試(題, 代選):
-    題 = D.說時間(D.稱呼(題))
     句們, 句頭 = ([], set())
+    題 = D.說時間(D.稱呼(D.不是問(題)))
     for 大 in re.split('[。！？?]', 題):
         句頭.add(len(句們))
-        句們 += 分句(大)
+        句們 += 分句(大, 題)
     物詞, 人詞 = D.題內詞(句們)
     R = 讀者(代選)
     R.單位 = {}
@@ -949,7 +978,37 @@ def _試(題, 代選):
     return (表, R)
 
 def _沒說原本(T):
-    return [h for h, k in T.格 if (h, k) not in T.聲明 and any((e['收'] == h and e['物'] == k for e in T.事件))]
+    關 = ' '.join((x for x in T.行 if re.search('比較\\(H|加總\\(\\d', x)))
+    return [(h, k) for h, k in T.格 if (h, k) not in T.聲明 and (not re.search(f"\\b{T.名('H', h)}\\b", 關)) and any((e['收'] == h and e['物'] == k for e in T.事件))]
+
+def _真的沒說(題, 表, 缺, T):
+    題 = re.sub('\\s', '', 題)
+    問句 = 分句(題)[-1]
+    m = re.match('問 (H\\d+)\\.K\\d+@t(\\d+)', 表[-1])
+    問的 = m and next((h for h, _ in 缺 if T.名('H', h) == m[1]), None)
+    if not 問的:
+        return
+    if m[2] == '0':
+        raise 衝突(f'問的就是 {問的} 原本有幾個，題目沒說')
+    if 問的 not in 問句 and (not any((d in 問句 for d in 庫['代']))):
+        raise 拒(f'{問的} 不像是問句問的人')
+    if any((h != 問的 and f'{問的}的{h}' in 題 for h in T.主們)):
+        raise 拒(f'{問的} 還有別的地方放東西')
+    價 = [x for x in re.findall('([0-9]+)(?:元|塊錢)', 題) if not any((re.search(f'\\b{x}\\b', 行) for 行 in 表))]
+    if '錢' in {k for h, k in 缺 if h == 問的} and any((x['人'] != 問的 for x in T.花費)):
+        raise 拒('拿到錢之後有人買東西，沒說是誰買的')
+    if 價:
+        raise 拒(f"錢沒有算進去：{'、'.join(價)}")
+
+def 沒提過就送出(表):
+    問 = re.match('問 (H\\d+)\\.(K\\d+)', 表[-1])
+    if not 問:
+        return False
+    h = 問[1]
+    出 = {m[1] for x in 表 for m in re.finditer(f'移轉\\({h} -> \\S+, (K\\d+),', x)}
+    有 = {m[1] for x in 表 for m in re.finditer(f'(?:量\\({h}|-> {h}|比較\\({h}), (?:H\\d+, )?(K\\d+),', x)}
+    有 |= {m[1] for x in 表[:-1] for m in re.finditer(f'{h}\\.(K\\d+)\\b', x)}
+    return bool(出 - 有)
 
 def 解(題, 詳=False):
     答們, 選, 待 = ({}, [], [()])
@@ -964,7 +1023,9 @@ def 解(題, 詳=False):
                 continue
             r = CS.模擬('\n'.join(表))[-1]
             if (r['判'] != '答' or r.get('推測')) and (缺 := _沒說原本(R.表)):
-                raise 衝突(f"爭議：沒說 {'、'.join(缺)} 原本有幾個")
+                _真的沒說(題, 表, 缺, R.表)
+                表 = 表[:-1] + [f"t0 量({R.表.名('H', h)}, {R.表.名('K', k)}, 0)" for h, k in 缺] + 表[-1:]
+                r = CS.模擬('\n'.join(表))[-1]
             if r['判'] != '答':
                 raise 衝突(f"算不出：{r['判']} {r.get('拒因')}")
             if r.get('推測'):
@@ -976,6 +1037,8 @@ def 解(題, 詳=False):
         if len(答們) != 1:
             raise 衝突('代名詞不同人答案不同' if 答們 else '沒有答案')
         v, 表 = next(iter(答們.items()))
+        if 沒提過就送出(表):
+            raise 拒('送出去的東西前面沒提過')
         return (str(v), '\n'.join(表))
     except 衝突 as e:
         return (None, '衝突：' + str(e))

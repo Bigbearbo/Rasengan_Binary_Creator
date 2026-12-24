@@ -10,7 +10,7 @@
   "\\b(?:increas|decreas|declin|reduc|rais|lower|shr[aiu]nk|r[io]se|climb|gr[eo]w|jump|dropp?|f[ae]ll|w?[eo]nt (?:up|down)|goes (?:up|down))",
   "\\bfrom (?:page|chapter|lesson|question|problem|exercise) \\d",
   "\\b(?:pages|chapters|lessons|questions|problems|exercises) \\d+ (?:to|through) \\d",
-  "\\b(?:gain|earn|w[io]n|los[et]|scor)[a-z]* \\S+ (?:more )?(?:points?|pounds?|kilograms?)\\b",
+  "\\b(?:gain|earn|w[io]n|los[et]|scor)[a-z]* \\S+ (?:more )?(?:points?|goals?|pounds?|kilograms?)\\b",
   "\\bmembers? (?:left|joined|quit)\\b"
  ],
  "事實格式": "量 態後 = ? ; 量 變 = N ; t 加總(態後, [態前, 變])（升）／加總(態前, [態後, 變])（降）；by N%＝比較(變, 態前, 倍 N/100)；to N＝態後 = N；from N＝態前 = N",
@@ -554,7 +554,8 @@
   "物": {
    "members": "number of members",
    "residents": "population",
-   "points": "score"
+   "points": "score",
+   "goals": "score"
   },
   "末動": [
    "end",
@@ -606,7 +607,8 @@
   {
    "量": "score",
    "單位": [
-    "point"
+    "point",
+    "goal"
    ],
    "得": [
     "gain",

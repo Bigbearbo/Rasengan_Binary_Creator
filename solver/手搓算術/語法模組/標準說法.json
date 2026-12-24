@@ -509,6 +509,59 @@
    "換": "of the rest"
   },
   {
+   "狀態": "說法=身上長滿",
+   "例": "Each of her arms is covered with 20 spots, and …",
+   "中": true,
+   "式": "^(Each of (?:his|her|[A-Z][a-z]+'s) [a-z]+) is covered (?:with|in) (?=\\d)",
+   "換": "{1} has "
+  },
+  {
+   "狀態": "說法=每隻上面有",
+   "例": "There are 60 spots on each of her arms and 80 spots on the rest of her body.",
+   "式": "^There are (\\d+ [a-z]+) on each of her ([a-z]+) and (\\d+ [a-z]+) on the rest of her body\\.$",
+   "換": "Each of her {2} has {1}, and she has {3} on the rest of her body."
+  },
+  {
+   "狀態": "說法=每隻上面有",
+   "例": "There are 60 spots on each of his arms and 80 spots on the rest of his body.",
+   "式": "^There are (\\d+ [a-z]+) on each of his ([a-z]+) and (\\d+ [a-z]+) on the rest of his body\\.$",
+   "換": "Each of his {2} has {1}, and he has {3} on the rest of his body."
+  },
+  {
+   "狀態": "說法=一年前",
+   "例": "Kim was 5 years old a year ago.",
+   "中": true,
+   "式": "\\b(?:a|one) year ago\\b",
+   "換": "1 year ago"
+  },
+  {
+   "狀態": "說法=幾年前的年齡",
+   "例": "Kim's age 1 year ago was 5.",
+   "式": "^([A-Z][a-z]+)'s age (\\d+) (years?) ago was (\\d+)(?: years)?\\.$",
+   "換": "{1} was {4} years old {2} {3} ago."
+  },
+  {
+   "狀態": "說法=去年的年齡",
+   "例": "Kim was 5 last year.（問年齡才換）",
+   "問含": "\\b(?:old|age)\\b",
+   "式": "^([A-Z][a-z]+) was (\\d+)(?: years old)? last year\\.$",
+   "換": "{1} was {2} years old 1 year ago."
+  },
+  {
+   "狀態": "說法=價錢超過",
+   "例": "the soup's price exceeds the pie's price by $4",
+   "中": true,
+   "式": "\\bthe ([a-z]+)'s (?:price|cost) exceeds the ([a-z]+)'s(?: price| cost)? by (\\$\\d+(?:\\.\\d+)?)",
+   "換": "the {1} costs {3} more than the {2}"
+  },
+  {
+   "狀態": "說法=價錢超過",
+   "例": "the price of the soup exceeds that of the pie by $4",
+   "中": true,
+   "式": "\\bthe (?:price|cost) of the ([a-z]+) exceeds (?:that|the price|the cost) of the ([a-z]+) by (\\$\\d+(?:\\.\\d+)?)",
+   "換": "the {1} costs {3} more than the {2}"
+  },
+  {
    "狀態": "說法=打折",
    "例": "marked down by 20%",
    "中": true,

@@ -2,6 +2,7 @@
 import json
 import re
 from pathlib import Path
+import 換成問的單位
 from 事實種類 import 一種, 分不清, 攤, 登記
 _表 = json.loads(Path(__file__).with_name('混合讀者.json').read_text(encoding='utf-8'))
 _單位式 = re.compile(f"^({'|'.join(sorted(_表['單位'], key=len, reverse=True))}) of (.+)$", re.I)
@@ -129,7 +130,7 @@ class _混帳:
 
     def 抄回(self, 杯, 末, 處們):
         看, 變過 = (self.看, self.t > 0)
-        已有 = {tuple(f[3:5]) for f in 看.帳.事實 if f[0] == '量'}
+        已有 = {tuple(f[3:5]) for f in 看.帳.事實 if f[0] == '量' and 'x' not in 攤(f)}
         for 物, x in list(看.提過.items()):
             if 物.startswith('混') or x.類 == '人':
                 continue
@@ -196,7 +197,9 @@ def _攤開(看, f, 抄=True):
     return (帳, 杯, 問, 處們)
 
 def _叫杯(看, 處們) -> set:
-    return {號 for 號, x in 看.提過.items() if not 號.startswith('混') and x.類 != '人' and (號 in 處們 or x.字.lower() in {*_表['混的東西'], 'container'})}
+    那裡們 = [f for f in (看.換(g, 看.帳.填) for g in 看.帳.事實) if f[0] == '量' and f[3] == '那裡']
+    沒說在哪 = {'那裡'} if 那裡們 and all(('x' in 攤(f) for f in 那裡們)) else set()
+    return 沒說在哪 | {號 for 號, x in 看.提過.items() if not 號.startswith('混') and x.類 != '人' and (號 in 處們 or x.字.lower() in {*_表['混的東西'], 'container'})}
 
 @登記
 class 混(一種):
@@ -216,7 +219,20 @@ class 混(一種):
         帳.抄回(杯, max(末, 帳.t), _叫杯(看, 處們))
         return 帳.行
 
+    def 接手(self, 要, 事們, 看):
+        if 要[0] != '量' or 要[4] not in 看.提過:
+            return False
+        單, _, 質 = 看.叫(要[4]).lower().partition(' of ')
+        處們 = {f[3] for f in 事們 if f[0] == '量'}
+        處 = next(iter(處們)) if 要[3] in ('那裡', '外') and len(處們) == 1 else 要[3]
+        if 處 in 看.提過 and 看.提過[處].類 == '人':
+            return False
+        裡 = {f[4]: 換成問的單位.單和質(看.叫(f[4])) for f in 事們 if f[0] == '量' and f[3] == 處 and (f[4] in 看.提過)}
+        return ((質 or 單) == 'mixture' or ((質 or 單) == 'liquid' and all(('容量' in 換成問的單位._單位(u).dim for u, _ in 裡.values() if u)))) and len(裡) > 1 and (len({u for u, _ in 裡.values()}) == 1) and all((u and w for u, w in 裡.values())) and (not 質 or 換成問的單位.倍(next(iter(裡.values()))[0], 單) == 1)
+
     def 找(self, 要, 事們, 看):
+        if 要[0] == '量':
+            return (' + '.join(dict.fromkeys((f'{f[3]}.{f[4]}@t{看.現}' for f in 事們 if f[0] == '量' and f[3] in ({要[3]} if 要[3] not in ('那裡', '外') else {g[3] for g in 事們 if g[0] == '量'})))), '')
         if 要[2] == 't0':
             return (None, '問的是一開始，還沒做')
         種 = 看.源們[要[1]][4].split('·')[0]

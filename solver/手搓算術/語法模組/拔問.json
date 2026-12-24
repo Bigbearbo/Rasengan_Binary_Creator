@@ -1,0 +1,54 @@
+{
+ "說明": "拔問.py 用的字。命令詞（calculate、find…）不寫在這裡，叫 英文階梯/概念表_分/問句殼.jsonl 的那一份。加一種問法＝加一個字。",
+ "問是什麼": [
+  "what is",
+  "what's",
+  "what was",
+  "what are",
+  "what were",
+  "what will be",
+  "what would be"
+ ],
+ "客氣話": [
+  "then",
+  "please",
+  "can you",
+  "could you",
+  "let's",
+  "you need to",
+  "we need to",
+  "try to"
+ ],
+ "幾個": [
+  "number",
+  "count",
+  "quantity"
+ ],
+ "多少": [
+  "amount",
+  "sum"
+ ],
+ "加起來": [
+  "total",
+  "combined",
+  "overall",
+  "entire",
+  "whole"
+ ],
+ "可以不管": [
+  "exact",
+  "final",
+  "new",
+  "current",
+  "resulting"
+ ],
+ "錢": [
+  "money",
+  "dollars",
+  "cash"
+ ],
+ "還在": [
+  "remaining",
+  "left"
+ ]
+}

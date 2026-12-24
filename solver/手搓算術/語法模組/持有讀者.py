@@ -4,6 +4,7 @@ from functools import lru_cache
 import 概念詞
 import 詞形
 import 占位讀者
+import 文法部件
 from 讀者寫行 import 一句
 _約 = set('about around approximately roughly nearly almost over under least most some several few many dozen dozens couple pair half quarter third enough or between up'.split())
 _停 = _約 | set('in on at inside under with from for to by and but or while that which who whose each every than as now left remaining altogether total all today still then after before when if so because per worth\nis are was were has have had initially originally first together combined of costing weighing containing during until since more fewer less yesterday tomorrow there only just'.split())
@@ -43,6 +44,13 @@ def _位子的事():
     況, 位 = ('|'.join(表['佔了'] + 表['空的']), '|'.join(表['位子']))
     return re.compile(f'\\b(?:{況}) (?:{位})(?:s|es)?\\b|\\b(?:{位})(?:s|es)? (?:(?:is|are|was|were) )?(?:still |now )?(?:left|remaining)\\b', re.I)
 
+@lru_cache(maxsize=1)
+def _變動前() -> str:
+    import json
+    from pathlib import Path
+    名 = '|'.join(json.loads(Path(__file__).with_name('前後帳.json').read_text(encoding='utf-8'))['名詞事件'])
+    return f',? before(?: (?:the|this|that|his|her|its|their) (?:{名})| [a-z]+ing any(?: (?:away|out|off|more|of (?:them|it)))?| that)?$'
+
 def _尾巴(s: str) -> tuple:
     時 = 處 = None
     while True:
@@ -52,6 +60,10 @@ def _尾巴(s: str) -> tuple:
             if 時 and 時 != 新:
                 raise _不懂(m[0].strip(' ,'))
             時 = 新
+        elif 時 is None and re.search('\\bx\\b', s) and (m := re.search(_變動前(), s)):
+            時 = '起初'
+        elif not re.search('\\bx\\b', s) and (m := re.search(' before ([a-z]+)$', s)) and {'食物', '地方'} & {*文法部件.型別(m[1])}:
+            pass
         elif (m := re.search(f',? (?:{_不改})$| to (?!the\\b|his\\b|her\\b|a\\b)[a-z]+$', s)):
             pass
         elif (m := re.search(_用途, s)) and (not re.search('\\b(?:not|no|than|and|but|or|who|which|that|if|when|after|before|each|every|per|half|twice|times|hours?|minutes?|days?|weeks?|months?|years?|more|less|fewer|other|one|two|three|another|cost|total|\\w+teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty)\\b', m[0])):
@@ -141,7 +153,7 @@ def 讀(句: str) -> list:
     筆 = 一句(句, '持有讀者')
     if re.search('\\b(?:can|could) (?:only |each )?(?:hold|contain|carry|fit|seat|take|store)\\b|\\b(?:room|space) for\\b', 句):
         return []
-    if re.match('(?:After(?! that\\b)|Before|When|While|Once|If|Until|Since)\\b', 句) or re.search('[a-z,] (?:after|before|when|while|once|if|until|since) (?!that\\b|lunch|dinner|school|breakfast)[a-z]+ [a-z]+', 句, re.I):
+    if re.match('(?:After(?! that\\b)|Before|When|While|Once|If|Until|Since)\\b', 句) or (re.search('[a-z,] (?:after|before|when|while|once|if|until|since) (?!that\\b|lunch|dinner|school|breakfast)[a-z]+ [a-z]+', 句, re.I) and (not (re.search('\\bx\\b', 句) and re.search(_變動前(), 句.rstrip(' .'))))):
         return []
     try:
         們 = _讀(筆, 句, 有, 始)
@@ -160,7 +172,7 @@ def 讀(句: str) -> list:
     for 主, 時, 數, 物 in 們:
         if 物 and 物.字.split()[-1] == 'ones':
             物 = 筆.空('東西', 物.位, 物.字)
-        筆.寫('量', 主, 物 or 筆.空('東西'), 數 if 數.值 is not None else 筆.空('數', 數.位, 數.字), 角色='持有', 時=時, 依=依)
+        筆.寫('量', 主, 物 or 筆.空('東西'), 數 if 數.值 is not None else 筆.空('數', 數.位, 數.字), 角色='持有·變動前' if getattr(筆, '變動前', False) else '持有', 時=時, 依=依)
     return 筆.行們
 讀.__name__ = '持有讀者'
 
@@ -226,6 +238,7 @@ def _讀(筆, 句: str, 有: str, 始: str) -> list:
     if re.match('(?:the|an?|his|her|its|their|some|all) (?!\\$?\\d)', 餘) and (not any((d.位 == 餘起 and d.值 is not None for d in 筆.數))):
         return []
     長, 時尾, 處 = _尾巴(餘)
+    筆.變動前 = 時尾 == '起初' and bool(re.search(_變動前(), 餘.rstrip(' .')))
     if 時 and 時尾 and (時 != 時尾):
         raise _不懂('時間')
     時 = 時 or 時尾 or '沒說'

@@ -41,6 +41,34 @@
  },
  "上位類": {
   "_說明": "A1 第五十三任（12-04，NIM 盒裝合計／清單合計：baked goods、writing tools 查不到；toy car 被上位鏈 car→motor vehicle 判成不是 toy）。題目常用的「總稱」：同義＝問句可能的寫法；上位鏈認＝A 的上位鏈（WordNet／詞分類庫）走到這些字就算是；通常＝上位鏈認不到（多義、WordNet 第一義走偏，例 brownie→girl scout、cake→dish）但通常屬於的成員；前綴＝『前綴 X』的複合詞（toy car）屬於這一類。只回『是』，認不到就照舊交給後面的判斷（不在這裡判否）。",
+  "person": {
+   "同義": [
+    "person",
+    "people",
+    "human",
+    "individual"
+   ],
+   "上位鏈認": [],
+   "通常": [
+    "driver",
+    "operator"
+   ],
+   "單字": [
+    "model",
+    "fan",
+    "agent",
+    "principal",
+    "male",
+    "female",
+    "rower",
+    "supporter",
+    "mason",
+    "miner",
+    "drummer",
+    "goalie"
+   ],
+   "來源": "常識：指人很常用、但 WordNet 第一義不是人的詞（driver 第一義走到 operator→原因、model 是樣子、fan 是風扇）。第一義就是人的不用列"
+  },
   "baked good": {
    "同義": [
     "baked good",

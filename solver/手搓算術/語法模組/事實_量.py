@@ -21,6 +21,10 @@ class 量(一種):
         if f[5] == 'x' and 出過 and self._別人自己也有(f, 看, 出過):
             出過 = set()
         候 = [(p, f'{事} 有那樣東西') for p, 事 in 有的人.items() if not 出過 or p in 出過]
+        if not 候 and f[5] == 'x':
+            近 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if 填.get(o, o) in 看.帳.提過 and 填.get(p, p) in 看.帳.提過 and 看.同類(填.get(f[4], f[4]), [填.get(o, o)])}
+            if len(近) == 1:
+                return (next(iter(近)), f'{next(iter(近.values()))} 只有這裡有那種東西')
         if not 候:
             return ('那裡', '沒說在哪，記在那裡')
         if 看.說的時候(f) != '現在' and f[5] != 'x' and ('那裡' not in 有的人):
@@ -55,6 +59,8 @@ class 量(一種):
         return {填.get(p, p) for g in 看.帳.事實 for p, o in 拿(g[0]).少掉(g[3:]) if 填.get(o, o) == 填.get(f[4], f[4])}
 
     def 挑(self, 空, f, 候, 看):
+        if 空['缺'] == '東西' and f[3] == 空['代號'] and (f[4] in 看.帳.提過):
+            候 = [x for x in 候 if x[0] != f[4] and (not (' of ' in 看.叫(f[4]) and 看.叫(f[4]).lower().endswith(' ' + 看.叫(x[0]).lower())))] or 候
         if 空['缺'] != '人' or not {*re.findall('[a-z]+', 看.句.lower())} & {*字表()['問法的字']['剩下']}:
             return 候
         if f[5] == 'x' and (not 空['原字']) and self._別人自己也有(f, 看, self._出過(f, 看)):
@@ -88,4 +94,6 @@ class 量(一種):
         return (換成元.換(事們, 要, 看), 要)
 
     def 找(self, 要, 事們, 看):
+        if 看.角色(要).endswith('變動前') and len((動過 := {g[1] for g in 看.搬的們() if (要[3], 要[4]) in 看.帳格(g)})) > 1:
+            return (None, f'動過 {len(動過)} 次，不知道問的是哪一次之前')
         return 看.加起來(self.帳格(要[3:]))

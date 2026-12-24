@@ -21,7 +21,7 @@ def _式們() -> dict:
     單 = lambda v: 詞形.動詞變化(v)
     本 = {f for v in _表['本來就是裝得下'] for f in (v, *單(v).values()) if not f.endswith('ing')}
     副 = '(?: (?:only|each|both|now|safely|comfortably|also|still|all))*'
-    return {'裝': re.compile(f"(?<=[A-Za-z]) (?:holds?|held)(?= (?:up to|at most|a maximum of|no more than) \\d)|\\b(?:can|could|is able to|are able to){副} (?:{或(_表['裝'])})\\b|(?<=[a-z]) {或(本)}(?= (?:{_多} )?(?:\\d|x\\b|[a-z]+(?:-[a-z]+)? [a-z]))(?! (?:for|in|on|at|of|are|is|were|was|and|or)\\b)"), '擺': re.compile(f"\\b(?:can|could|may){副} (?:{或(_表['擺'])}|be (?:safely )?{或(_表['被擺'])})(?: up| down)?(?= (?:in|on|inside|into|at)\\b)"), '空間': re.compile(f"\\b(?:has|have|had|with) (?:enough |a |an |only |a total |a maximum |a seating |a storage )*{或(_表['空間'])} (?:for|of|to (?:hold|seat|fit|store|carry))\\b"), '容量是': re.compile('\\b(?:capacity|maximum load|limit)(?: of (?P<誰>[^,]+?))? (?:is|was)\\b')}
+    return {'裝': re.compile(f"(?<=[A-Za-z]) (?:holds?|held)(?= (?:up to|at most|a maximum of|no more than) \\d)|\\b(?:can|could|is able to|are able to){副} (?:{或(_表['裝'])})\\b|\\b(?:must|has to|should) (?:{或(_表['裝'])})(?= exactly \\d)|(?<=[a-z]) {或(本)}(?= (?:{_多} )?(?:\\d|x\\b|[a-z]+(?:-[a-z]+)? [a-z]))(?! (?:for|in|on|at|of|are|is|were|was|and|or)\\b)"), '擺': re.compile(f"\\b(?:can|could|may){副} (?:{或(_表['擺'])}|be (?:safely )?{或(_表['被擺'])})(?: up| down)?(?= (?:in|on|inside|into|at)\\b)"), '空間': re.compile(f"\\b(?:has|have|had|with) (?:enough |a |an |only |a total |a maximum |a seating |a storage )*{或(_表['空間'])} (?:for|of|to (?:hold|seat|fit|store|carry))\\b"), '容量是': re.compile('\\b(?:capacity|maximum load|limit)(?: of (?P<誰>[^,]+?))? (?:is|was)\\b')}
 
 class _不懂(Exception):
     pass
@@ -194,7 +194,9 @@ def 讀(句: str) -> list:
             _尾(筆, 物[1] if 物 else d.位 + len(d.字))
             if (多 := [x for x in 數 if x is not d and (not (x.位 == 0 and x.字 == 'One'))]):
                 raise _不懂(多[0].字)
-        筆.用到('裝得下', *m.span())
+        if (剛 := re.match('must|has to|should', m[0])):
+            筆.用到('一定要', m.start(), m.start() + 剛.end())
+        筆.用到('裝得下', m.start() + (剛.end() if 剛 else 0), m.end())
         if 誰:
             主 = _誰(筆, *誰)
     except _不懂 as e:
@@ -203,6 +205,6 @@ def 讀(句: str) -> list:
     if any((x.值 is None and x not in 依 for x in 筆.數)):
         return 一句(句, '容量讀者').不懂(next((x.字 for x in 筆.數 if x.值 is None and x not in 依)))
     趟 = re.search('\\b(?:per|(?:on|in|with|for) (?:each|every|one)|each|every) (?P<名>trip|load|ride|time)\\b', 句)
-    筆.寫('率', 主, 筆.名(*趟.span('名')) if 趟 and 趟['名'] != 'time' else '外', 筆.名(*物) if 物 else 筆.空('東西'), d, 角色='裝得下', 性質='上限', 依=依)
+    筆.寫('率', 主, 筆.名(*趟.span('名')) if 趟 and 趟['名'] != 'time' else '外', 筆.名(*物) if 物 else 筆.空('東西'), d, 角色='裝得下·剛好' if re.match('must|has to|should', 句[m.start():]) else '裝得下', 性質='上限', 依=依)
     return 筆.行們
 讀.__name__ = '容量讀者'

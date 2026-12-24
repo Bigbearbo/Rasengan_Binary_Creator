@@ -218,7 +218,7 @@ def _上位類是(a, b):
             continue
         通 = {正(x) for x in e.get('通常', [])}
         ws = a.split()
-        if a in 通 or (len(ws) > 1 and ws[-1] in 通):
+        if a in 通 or (len(ws) > 1 and ws[-1] in 通) or a in e.get('單字', []):
             return f'{名} 通常'
         if len(ws) > 1 and ws[0] in e.get('前綴', []):
             return f'{名} 前綴 {ws[0]}'

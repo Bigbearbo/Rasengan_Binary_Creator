@@ -697,7 +697,7 @@ def _規劃本(句們: tuple):
     if any((a > b for a, b in zip(序, 序[1:]))) or (any((re.search('(?i)\\bfrom [a-z]+ to [a-z]+', x) for r in 本 for x in r['略'])) and len(本) > 1):
         return None
     管 = _表['別人管']
-    問 = dict(問, 鍵=鍵)
+    問 = dict(問, 鍵=鍵, 句=句們[-1])
     if 問['問'] in ('態', '差'):
         點 = _定點(問, 本)
         if 點 is None:
@@ -769,6 +769,8 @@ def _定點(問, 本):
     if len(對) == 1:
         i = 對[0]
         if 本[i]['型'] == '態' and 變 and (i < 變[0]) and re.match('(?i)(?:at|by|in) the (?:very )?end of\\b', 時):
+            return 末
+        if 本[i]['型'] == '態' and 變 and (i < 變[0]) and re.match('(?i)(?:in |by )?this\\b|today\\b', 時) and re.search('(?i)\\b(?:is|are|do|does)\\b', 問['句']) and re.search('(?i)\\b(?:was|were|had)\\b', 本[i]['文']):
             return 末
         起, 訖 = _兩端(本[i])
         if 集 & 起:

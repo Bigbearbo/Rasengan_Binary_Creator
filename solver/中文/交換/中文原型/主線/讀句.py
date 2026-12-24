@@ -91,6 +91,9 @@ def _去方(w):
             return w[:-len(f)]
     return w
 
+def 不是問(題):
+    return re.sub('(?:又?過了?|這|前|隔了?)(?:好)?幾(?:天|週|個月|年|分鐘|個?小時)(?:後|以後|之後)?|幾(?:天|週|個月|年|分鐘|個?小時)(?:後|以後|之後)', '後來', 題)
+
 def _時點(片):
     詞 = 庫['發生沒']
     有 = lambda 類: any((w in 片 for w in 詞[類].split()))
@@ -138,6 +141,34 @@ def 發生的(題):
         raise 拒('還沒發生的事後面又有別的數量，不清楚發生了沒')
     return ''.join((x + b for i, (x, b) in enumerate(zip(句, 標)) if i not in 未))
 
+def 指現在(題):
+    return re.sub('(?:之後|以後|後)?才?(?:變成|剩下|成為|是|有)?(?:現在|目前|剩下)的(?:數量|數目|樣子)', '', 題)
+
+def 主人的(句, 題):
+    for m in re.finditer(f'([一-鿿]{{2,4}})的(?=[0-9{_中}]+[一-鿿])', 句):
+        for 長 in (4, 3, 2):
+            人 = m[1][-長:]
+            前 = 句[:m.end(1) - 長]
+            if len(人) != 長 or (題.count(人) < 2 and 人 not in 全人) or (人 in 詞表 and '動' in 詞表[人]):
+                continue
+            核 = 前[:-1] if 前.endswith('了') else 前
+            for n in (3, 2, 1):
+                w = 核[-n:]
+                根 = w[:-1] if len(w) > 1 and w[-1] in '走掉去' and (w not in 詞表) else w
+                念 = 詞表.get(根, {}).get('動')
+                if len(w) != n or not 念 or len(核) <= n:
+                    continue
+                誰, 物 = (核[:-n], 句[m.end():])
+                if re.search('[從向跟和給被把]', 誰):
+                    break
+                if 念 in ('雙向', '取', '轉入', '買入'):
+                    return f'{誰}從{人}那裡{w}了{物}'
+                if 念 == '消去':
+                    頭 = re.match('(?:後來|之後|接著|然後|隔天|最後|昨天|今天|早上|下午|晚上)?', 誰)[0]
+                    return f'{頭}{人}被{誰[len(頭):]}{w}了{物}'
+                break
+    return 句
+
 def 題內詞(句們):
     物, 人 = (set(), {})
     全 = '，'.join(句們)
@@ -148,6 +179,9 @@ def 題內詞(句們):
             尾 = 句[m.end():]
             尾 = 尾.split('的')[-1]
             名 = _量後名(尾, 0) if 尾 else ''
+            if re.fullmatch('[一-鿿]花|花[生瓶盆束瓣燈環籃]', 尾):
+                物.add(尾)
+                continue
             if 名 and 名 == 尾 and (名 not in 詞表 or 名 in 物人) and (len(名) <= 6) and (尾[0] not in '裡上') and (_去方(名) == 名):
                 物.add(名)
         頭 = re.match('[一-鿿]{1,4}', 句)

@@ -222,6 +222,8 @@ def 拆事(們) -> list:
         else:
             if j is None:
                 raise _不懂(' '.join(們[i:]))
+            if 出 and i > 1 and (們[i - 1].低 == 'and') and (們[i - 2] != ',') and (i + 1 < j) and (們[i + 1].低 == 'then') and 們[i].islower():
+                raise _不懂(們[i])
             動, 向, n = 找動(們, j)
             _看('動作', 們[j:j + n])
             事 = 讀主(們[i:j], 出[-1] if 出 else None, 動 in 字['上下車'])
@@ -325,6 +327,8 @@ def 讀後(們, i, 事) -> int:
             _看('又', 們[i:i + 2])
             i += 2
         elif '值' not in 事 and (w.低 in ('another', 'only', 'just', 'exactly', 'his', 'their', 'the') or (w.低 == 'her' and 事['向'] == '失' and (事['動'].split()[0] not in 字['帶收方']))) and (i + 1 < len(們)) and 們[i + 1].數:
+            if w.數:
+                事['依'] = (*事['依'], w.數)
             w.說, i = ('哪些', i + 1)
         elif w.低 in 字['介詞']:
             i = 讀介(們, i, 事)
@@ -376,7 +380,7 @@ def 讀物(們, i, 事) -> int:
     事['份'] = '留' not in 事 and (量.低 in ('all', 'rest') or bool(分 and (i >= n or 們[i].低 in {*字['介詞'], *_接, *字['時間'], *字['限'], *字['人代']} or 百 or (量.低 == 'half'))))
     if [w.低 for w in 們[i:i + 2]] == ['of', 'all']:
         事['依'], i = ((*事['依'], 們[i + 1].數), i + 2)
-    事['of the'] = [w.低 for w in 們[i:i + 2]] == ['of', 'the']
+    事['of the'] = 們[i + 1] if i + 1 < len(們) and 們[i].低 == 'of' and (們[i + 1].低 in ('the', 'his', 'her', 'their', 'its')) else None
     while i < n and 們[i].低 in 字['墊']:
         們[i].說, i = ('哪些', i + 1)
     if i < n and 們[i].低 == 'x' and (量 != 'x'):
@@ -398,7 +402,7 @@ def 讀物(們, i, 事) -> int:
         i += 1
     if len(名) > 1 and 名[-1].低 == 'more':
         名.pop().說 = '又'
-    if 事.get('of the') and 名:
+    if 事.get('of the') and (名 or 事['of the'].低 != 'the'):
         事['那堆的'] = True
     if 名 and 詞形.幹(名[0].低) == 'percent':
         raise _不歸
@@ -413,7 +417,7 @@ def 讀物(們, i, 事) -> int:
     elif i + 1 < n and 們[i].低 == 'of' and 名:
         名 = [*名, *們[i:i + 3]]
         i += 3
-    if 量.startswith('$') and [w.低 for w in 名[:2]] == ['worth', 'of'] and (事['動'].split()[0] in ('buy', 'purchase', 'order')):
+    if 量.startswith('$') and [w.低 for w in 名[:2]] == ['worth', 'of'] and (事['動'].split()[0] in 字['花錢買']):
         _看('買什麼', 名)
         名 = []
     if 量.startswith('$') and 名 or any((詞形.幹(w.低) in ('dollar', 'cent') for w in 名[:-1])):
@@ -551,7 +555,7 @@ def 寫(筆, 事):
         raise _不歸
     if 事['被'] and 事['動'] == 'take' and 事['物'] and (詞形.幹(事['物'][-1].低) in 字['占的東西']) and (not {'收', '給', '由'} & {*事}):
         raise _不歸
-    if 事['動'].split()[0] in ('buy', 'purchase', 'order') and 事['值'].startswith('$'):
+    if 事['動'].split()[0] in 字['花錢買'] and 事['值'].startswith('$'):
         if 事['被'] or {'收', '給', '由'} & {*事} or (not 事['主']):
             raise _不懂(事['值'])
         事.update(動='spend', 向='失')
@@ -593,7 +597,7 @@ def 寫(筆, 事):
     else:
         去 = _人(筆, 主) if 主 else '外'
         來 = _人(筆, 給) if 給 else 筆.空('人') if 事.get('回') or 事['動'] in 字['一定有對方'] or (事['動'] in 字['從別人手上'] and (事['被'] or _來拿(主))) or (事['物'] and 事['物'][-1].低 in 字['物代']) or (事.get('那堆的') and (not 事.get('直接'))) else '外'
-    if 動頭 in ('buy', 'purchase', 'order') and 事['值'].startswith('$'):
+    if 動頭 in 字['花錢買'] and 事['值'].startswith('$'):
         raise _不歸
     物段 = 事['物']
     物 = 物段[0].數 if 物段 and 物段[0] == 'x' else 筆.空('東西', 物段[-1].起, 物段[-1]) if 物段 and 物段[-1].低 in 字['物代'] else 筆.名(事['值'].起, 事['值'].起 + 1) if not 物段 and 事['值'].startswith('$') else 筆.名(物段[0].起, 物段[-1].止) if 物段 else 筆.空('東西')
@@ -603,7 +607,7 @@ def 寫(筆, 事):
     if 事['動'] == 'find' and 其中幾個(事):
         raise _不懂(事['動'])
     if 其中幾個(事):
-        依 = (*依, 筆.名(事['物'][0].起, 事['物'][-1].止) if 事['物'][-1].低 in ('them', 'these', 'those') else 筆.名(事['物'][0].起 - 4, 事['物'][0].起 - 1))
+        依 = (*依, 筆.名(事['of the'].起, 事['of the'].止) if 事.get('of the') else 筆.名(事['物'][0].起, 事['物'][-1].止))
     if 事['動'] in 字表()['可能拿手上的來做']:
         依 = (*依, *(筆.名(m.start(), m.end()) for m in re.finditer('[a-z]+', 筆.句) if m.group() in 字表()['又一次的字']))
     角 = 事['動'] + (' back' if 事.get('回') and 'back' not in 事['動'] else '')

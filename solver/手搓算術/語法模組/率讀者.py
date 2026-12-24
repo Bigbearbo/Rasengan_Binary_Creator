@@ -10,7 +10,7 @@ _記 = {'each', 'every', 'per', 'apiece'}
 _單個 = {'a', 'an', 'one', 'each', 'every'}
 _錢 = {'dollar', 'cent', '$', 'buck', 'euro', 'pound sterling'}
 _不歸 = re.compile('\\b(?:than|twice|thrice|double[sd]?|triple[sd]?|times|half|percent|discount(?:s|ed)?|off|refunds?|average[sd]?|averaging|mean|if|unless|instead|as (?:many|much)|except|remaining|rest|more|fewer|less|another|extra|additional|overtime)\\b|%|\\d/\\d', re.I)
-_容量 = re.compile('\\b(?:can|could|able to)\\b[^,;]*\\b(?:hold|fit|carry|seat|contain|store|take|accommodate|pack)\\b|\\bcan fit\\b|\\bseats\\b (?=\\d|[a-z]+ (?:people|passengers|students))|\\b(?:up to|at most|maximum)\\b', re.I)
+_容量 = re.compile('\\b(?:can|could|able to)\\b[^,;]*\\b(?:hold|fit|carry|seat|contain|store|take|accommodate|pack)\\b|\\bcan fit\\b|\\bseats\\b (?=\\d|[a-z]+ (?:people|passengers|students))|\\b(?:up to|at most|maximum)\\b|\\b(?:must|has to|should) (?:hold|contain|carry|fit) exactly\\b', re.I)
 _第幾 = re.compile('\\b(?:every|each) (?:other|\\d+(?:st|nd|rd|th)|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\\b', re.I)
 _價動 = {'cost', 'sell', 'price', 'charge', 'be'}
 _指物 = {'them', 'it', 'these', 'those', 'all', 'one', 'ones', 'this', 'that', 'they'}
@@ -28,9 +28,16 @@ def _是時間(字: str) -> bool:
     import 文法部件
     return bool(字) and '時間' in 文法部件.型別(字)
 
+def _罐(句: str) -> str:
+
+    def 換(m):
+        後 = 詞形.查動詞(m['後']) if m['後'] else None
+        return m['前'] + ('tin' if m['前'] or m['後'] == 'of' or (後 and 後['形'] == '三') else m['罐']) + m[0][len(m['前']) + 3:]
+    return re.sub(f"(?i)(?P<前>\\b(?:{'|'.join(sorted(_記 | _單個))}|1|the|this|that) |)\\b(?P<罐>can)\\b(?: (?P<後>[a-z]+))?", 換, 句)
+
 def _物們(句: str, 筆) -> tuple:
     import 骨架
-    文 = 骨架._剖(re.sub('\\bx\\b', '7', 句))
+    文 = 骨架._剖(re.sub('\\bx\\b', '7', _罐(句)))
     數們 = {i: d for d in 筆.數 for i in range(d.位, d.位 + len(d.字)) if d.值 is not None}
     出, 用過 = ([], set())
     for t in 文:
@@ -48,7 +55,7 @@ def _物們(句: str, 筆) -> tuple:
         b, 頭 = (t.i, t)
         if b + 2 < len(文) and 文[b + 1].text == 'of' and (文[b + 2].pos_ in ('NOUN', 'ADJ', 'PROPN') or (文[b + 2].tag_ == 'VBG' and b + 3 < len(文) and (文[b + 3].pos_ == 'NOUN'))) and (文[b + 2].idx not in 數們):
             c = b + 2
-            while c + 1 < len(文) and (文[c].pos_ in ('ADJ', 'NOUN') or 文[c].tag_ == 'VBG') and (文[c + 1].pos_ == 'NOUN') and (文[c + 1].idx not in 數們):
+            while c + 1 < len(文) and (文[c].pos_ in ('ADJ', 'NOUN') or 文[c].tag_ == 'VBG') and (文[c + 1].pos_ == 'NOUN') and (文[c + 1].idx not in 數們) and (文[c + 1].text.lower() not in _裝動):
                 c += 1
             if 文[c].pos_ in ('NOUN', 'PROPN'):
                 b = c
@@ -78,7 +85,7 @@ def _物們(句: str, 筆) -> tuple:
             continue
         if t.pos_ == 'PRON' and t.text.lower() not in _指物 | _人代 or (t.text.lower() == 'all' and 出 and (出[-1].頭 in _指物)):
             continue
-        出.append(物(文[a].idx, 文[b].idx + len(文[b].text), 骨架._原形(頭) if 頭.pos_ != 'PROPN' else 頭.text, 數, 限 or '', 頭.pos_ == 'PRON' and 頭.text.lower() in _人代 or (頭.pos_ == 'PRON' and 頭.text.lower() == 'they') or 頭.pos_ == 'PROPN', 頭.tag_ in ('NNS', 'NNPS') or 頭.text.lower() in ('them', 'these', 'those', 'they', 'all')))
+        出.append(物(文[a].idx, 文[b].idx + len(文[b].text), 骨架._原形(頭) if 頭.pos_ != 'PROPN' or 頭.text.islower() else 頭.text, 數, 限 or '', 頭.pos_ == 'PRON' and 頭.text.lower() in _人代 or (頭.pos_ == 'PRON' and 頭.text.lower() == 'they') or (頭.pos_ == 'PROPN' and (not 頭.text.islower())), 頭.tag_ in ('NNS', 'NNPS') or 頭.text.lower() in ('them', 'these', 'those', 'they', 'all')))
     有主 = {x.數.位 for x in 出 if x.數 is not None}
     for d in 筆.數:
         if d.值 is not None and d.位 not in 有主 and (not d.字.startswith('$')) and (not re.match('[-A-Za-z:/]|,\\d', 句[d.位 + len(d.字):] or '.')) and (d.位 == 0 or 句[d.位 - 1] not in '$-'):
@@ -278,9 +285,9 @@ def _讀(句: str, 筆) -> list:
         return _折(句, 筆)
     if re.search('\\bwhose\\b', 句):
         return []
-    if not 筆.數 or _不歸.search(句 if _幾分之幾.match(句) else _幾分之幾.sub('', 句)) or _容量.search(句):
+    if not 筆.數 or _不歸.search(句 if _幾分之幾.match(句) else _幾分之幾.sub('', 句)) or _容量.search(_罐(句)):
         return []
-    if ' into ' in 句 and (裝 := 容量讀者.讀(句)) and (not 裝[0].startswith('不懂')):
+    if (' into ' in 句 or re.search('\\bholds?\\b', 句)) and (裝 := 容量讀者.讀(句)) and (not 裝[0].startswith('不懂')):
         return []
     if not _錢號.search(句) and any((re.search('(?i)\\bevery $', 句[:d.位]) and (後 := re.match(' ([a-z]+)', 句[d.位 + len(d.字):])) and _是時間(後[1]) for d in 筆.數 if d.值 is not None)):
         return []

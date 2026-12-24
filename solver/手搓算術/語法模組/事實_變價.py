@@ -74,12 +74,16 @@ class _價類(一種):
                 raise 分不清('問的是漲跌之前還是之後的價錢，沒說')
             if not 變們 and 標[2] and (標[2] != '過') and (標[2] in ('原', '現')) and (not any((f[0] == '價' and f[3] == 標[0] and (性質(f).get('那時') == 標[2]) for f in 們))):
                 raise 分不清('只說過一個價錢，沒說有沒有變')
+            if 標[2] == '原' and any(('打折' in 性質(f) for f in 變們)) and (not any((性質(f).get('那時') for f in 們 if f[0] == '價' and f[3] == 標[0]))):
+                raise 分不清('題目給的是打折前還是打折後的價錢，沒說')
             return (str(_算到(標[0], _第幾(標[2], 變們, len(變們)), 變們, 知, 看)), '')
         人, 共 = (問[3], F(0))
         動錢 = [f for f in 們 if f[0] in ('移轉', '取分') and 人 in f[3:5]]
         買們 = [f for f in 動錢 if f[0] == '移轉' and f[4] == 人 and (f[3] == '外') and (看.動詞(f) in ('buy', 'purchase', 'order'))]
         if not 買們 or len(買們) != len(動錢):
             raise 分不清('還買了什麼、付了什麼，沒有全部算得到')
+        if (漏 := next((g for g in 們 if g[0] == '變價' and g[3] not in {f[5] for f in 買們}), None)):
+            raise 分不清(f'{看.叫(漏[3])} 打折、漲跌了，還不會算進付的錢')
         for f in 買們:
             變們, 知 = _價表(f[5], 們, 看)
             if any(('打折' not in 性質(g) and _先後(g) > _先後(f) for g in 變們)):
@@ -111,7 +115,10 @@ def _價表(物, 們, 看) -> tuple:
                 raise 分不清(f'{看.叫(物)} 的價錢不是一個數')
             if not 標[2] and any(('打折' in 性質(g) and _先後(g) < _先後(f) for g in 變們)):
                 raise 分不清('打折寫在前、價錢寫在後，那是打折前還是打折後的價錢，沒說')
-            k = _第幾(標[2], 變們, None) if 標[2] else sum((_先後(g) < _先後(f) for g in 變們))
+            過了 = [g for g in 變們 if _先後(g)[0] <= _先後(f)[0]]
+            if 標[2] == '現' and 變們 and (not 過了):
+                raise 分不清('現在的價錢寫在漲跌前面，是漲跌之前還是之後，沒說')
+            k = len(過了) if 標[2] == '現' and 過了 else _第幾(標[2], 變們, None) if 標[2] else sum((_先後(g) < _先後(f) for g in 變們))
             if 知.setdefault(k, F(標[1])) != F(標[1]):
                 raise 分不清(f'{看.叫(物)} 同一個時候說了兩個價錢')
     if not 知:
@@ -119,28 +126,27 @@ def _價表(物, 們, 看) -> tuple:
     return (變們, 知)
 
 def _算到(物, 終, 變們, 知, 看) -> F:
-
-    def 走(k, v):
-        while k != 終:
-            前進 = k < 終
-            型, 值 = 變們[k if 前進 else k - 1][4:6]
-            if not _字面(值):
-                raise 分不清('漲跌多少不是一個數')
-            if 型 == '差':
-                v += F(值) * (1 if 前進 else -1)
-            else:
-                倍 = 1 + F(值) * (1 if 型 == '多成' else -1)
-                if 倍 <= 0:
-                    raise 分不清('打折打到沒有了')
-                v = v * 倍 if 前進 else v / 倍
-            k += 1 if 前進 else -1
-        return v
-    算 = {走(k, v) for k, v in 知.items()}
-    if len(算) > 1:
+    時們 = [(F(1), F(0))]
+    for f in 變們:
+        型, 值 = f[4:6]
+        if not _字面(值):
+            raise 分不清('漲跌多少不是一個數')
+        倍, 加 = 時們[-1]
+        if 型 == '差':
+            加 += F(值)
+        else:
+            成 = F(值) * (1 if 型 == '多成' else -1)
+            倍, 加 = (倍 + 成, 加) if 性質(f).get('底') == '原' else (倍 * (1 + 成), 加 * (1 + 成))
+        if 倍 <= 0:
+            raise 分不清('打折打到沒有了')
+        時們.append((倍, 加))
+    原們 = {(v - 時們[k][1]) / 時們[k][0] for k, v in 知.items()}
+    if len(原們) > 1:
         raise 分不清(f'{看.叫(物)} 的幾個價錢對不起來')
-    if min(算) < 0:
+    原 = 原們.pop()
+    if min((原 * 倍 + 加 for 倍, 加 in 時們)) < 0:
         raise 分不清('價錢變成負的')
-    return 算.pop()
+    return 原 * 時們[終][0] + 時們[終][1]
 
 @登記
 class 變價(_價類):

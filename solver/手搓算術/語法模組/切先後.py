@@ -8,6 +8,7 @@ from pathlib import Path
 import 補省略
 import 詞形
 from 補省略 import 段
+from 讀者寫行 import 字表
 _表 = json.loads(Path(__file__).with_name('切先後.json').read_text(encoding='utf-8'))
 _數 = '(?:\\$?\\d+(?:,\\d{3})*(?:\\.\\d+)?(?:/\\d+)?|(?i:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|half)|x)'
 _份 = '(?:(?:a|one|two|three) (?:half|third|quarter|fourth|fifth|sixth|eighth|tenth)s?|half|\\d+/\\d+|\\d+%)'
@@ -193,6 +194,41 @@ def 切(句: str) -> list:
             從連.append(('去' if 介 == 'to' else '來', 主, 主位))
     從件, 主件 = (件(_收(從塊, 尾, len(s)), 從連, True), 件(_收(主塊, 尾, len(s)), 主連, False))
     return [從件, 主件] if 接詞 in _表['之後'] else [主件, 從件]
+
+def 留著的(句: str) -> list:
+    if not (留字 := {w for w in re.findall('[a-z]+', 句) if (v := _動(w)) and v[0] in _表['留著'] and (v[1] in ('過', '三'))}):
+        return []
+    們 = 補省略.補(句)
+    留 = [k for k, (x, _) in enumerate(們) if (主 := _主(str(x))) and any((_只有幾個(str(x)[len(主):], w) for w in 留字))]
+    if len(留) != 1 or len(們) < 2:
+        return []
+    段落, 連 = 們.pop(留[0])
+    文 = str(段落)
+    主 = _主(文)
+    if not all((_主(str(x)) == 主 and _有數量(str(x)) and _拿出去(str(x)) for x, _ in 們)):
+        return []
+    塊 = _塊們('', None)
+    塊.塊 = list(段落.塊)
+    m = re.search(f"\\b(?:{'|'.join(留字)})\\b", 文)
+    塊.換(len(文) - 1, len(文) - 1, [(' ' + 字表()['問法的字']['剩下'][0], None)])
+    塊.換(m.start(), m.end(), [('had' if _動(m[0])[1] == '過' else 'has', 段落.原位(m.start()))])
+    return [件(x, 線, False) for x, 線 in [*們, (段(塊.塊), 連)]]
+
+def _只有幾個(文: str, 留: str) -> bool:
+    文 = 文.rstrip(' .!')
+    們 = _數後的物(文)
+    return len(們) == 1 and re.fullmatch(f' {留} {_數}', 文[:們[0][0]]) is not None and (文[們[0][0]:].strip() == 們[0][1])
+
+def _拿出去(文: str) -> bool:
+    from 移轉讀者 import 動詞表
+    詞們 = 補省略._詞(文)
+    for i, w in enumerate(詞們):
+        if (v := _動(w)) and v[1] != '助':
+            表 = 動詞表()
+            小 = next((x for x in 詞們[i + 1:] if f'{v[0]} {x}' in 表), None)
+            原 = f'{v[0]} {小}' if 小 else v[0]
+            return 原 in 表 and 表[原][1] == '失'
+    return False
 
 def _有數詞頭(主: str) -> bool:
     return bool(re.match(f'{_數}\\b|{_份}\\b', 主))

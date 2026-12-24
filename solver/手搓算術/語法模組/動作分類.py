@@ -36,11 +36,11 @@ def 走動(原形: str) -> bool:
 
 def 只是看想(原形: str, 物: str='') -> bool:
     計 = _各類次數(原形)
-    首 = max(計, key=計.get) if any(計.values()) else ''
-    if 首 == 'verb.communication' and 物:
-        import 文法部件
-        return '人' in 文法部件.型別(物)
-    return 首 in ('verb.perception', 'verb.cognition')
+    if 5 * 計.get('verb.creation', 0) >= sum(計.values()) > 0:
+        return False
+    if 原形 in _主線的():
+        return _主線的()[原形] == '不動'
+    return any(計.values()) and max(計, key=計.get) == 'verb.perception'
 
 @lru_cache(None)
 def 類(原形: str) -> str:

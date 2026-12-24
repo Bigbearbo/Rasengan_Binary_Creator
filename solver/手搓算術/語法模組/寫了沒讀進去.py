@@ -17,13 +17,14 @@ def 比較詞當成東西(q, 問, 表, r) -> str:
     return ''
 
 def 問兩個人只算一個(q, 問, 表, r) -> str:
-    m = re.search('\\b([A-Z][a-z]+) and ([A-Z][a-z]+)\\b', 問)
+    m = re.search('\\b([A-Z][a-z]+)(?:, ([A-Z][a-z]+))*,? and ([A-Z][a-z]+)\\b', 問)
+    們 = re.findall('[A-Z][a-z]+', m[0]) if m else []
     if not m or not re.search('(?i)\\b(?:combined|together|altogether|total|sum|in all)\\b', 問):
         return ''
     帳 = re.search('(?m)^問 ([^.\\s@]+)\\.', 表)
     名 = 帳 and re.search(f'(?m)^名 {re.escape(帳[1])} = ([^;\\n]+?) ;', 表)
-    if 名 and 名[1].strip() in m.groups():
-        return f"問 {m[1]} 和 {m[2]} 合計，表只問了 {名[1].strip()}（原答 {r.get('答')}）：{問[:80]}"
+    if 名 and 名[1].strip() in 們:
+        return f"問 {'、'.join(們)} 合計，表只問了 {名[1].strip()}（原答 {r.get('答')}）：{問[:80]}"
     return ''
 
 def 連做幾次只做一次(q, 問, 表, r) -> str:
@@ -89,8 +90,9 @@ def _表上的數(表) -> set:
 def 幾倍沒進表(q, 問, 表, r) -> str:
     值 = _表上的數(表)
     for s in 題文正規.切句(q)[:-1]:
-        for m in re.finditer('(?i)\\b(?:(half|twice)|(two|three|four|five|\\d+) times) as (?:many|much|long|far|old|tall|heavy|fast|expensive)\\b', s):
-            倍 = F(1, 2) if m[1] and m[1].lower() == 'half' else F(_次.get((m[1] or m[2]).lower()) or int(m[2]))
+        for m in re.finditer('(?i)\\b(?:(half|twice)|(two|three|four|five|\\d+) times) as (?:many|much|long|far|old|tall|heavy|fast|expensive)\\b|(?<!than )\\b(half|twice|double|triple) (?:that|the [a-z]+) of (?=the|[A-Z]|his|her|their|its)', s):
+            import 數詞
+            倍 = F(數詞.倍數詞[m[3].lower()]) if m[3] else F(1, 2) if m[1] and m[1].lower() == 'half' else F(_次.get((m[1] or m[2]).lower()) or int(m[2]))
             題數 = _表上的數(q)
             答 = _表上的數(str(r.get('答') or ''))
             乘 = {v * 倍 for v in 題數 if v}
@@ -121,7 +123,271 @@ def 每份加收只收一次(q, 問, 表, r) -> str:
             if 單 and int(單[1]) > 1:
                 return f"「{m[0]}」每份都要加收，表裡沒有乘（原答 {r.get('答')}）：{s[:80]}"
     return ''
-檢查們 = (比較詞當成東西, 問兩個人只算一個, 連做幾次只做一次, 問變了多少卻答變成多少, 分數的對象寫明了沒照用, 便宜的錢當成加收, 全程平均少一段, 收到讀成給出, 問剩下卻原封不動, 幾倍沒進表, 免費的沒扣, 每份加收只收一次)
+
+def _數字詞():
+    import 數詞
+    return '|'.join((w for w in 數詞.整數詞(百=False, 打=False) if w != 'one'))
+_多字 = _數字詞()
+
+def _句數(s):
+    import 數詞
+    字 = 數詞.整數詞(百=False, 打=False)
+    return [F(字[x.lower()]) if x.lower() in 字 else F(x.rstrip(',').replace(',', '')) for x in re.findall('(?<![\\w.])\\d[\\d,]*(?:\\.\\d+)?(?![\\w%])|\\b[A-Za-z]+\\b', s) if x[0].isdigit() or (x.lower() in 字 and x.lower() != 'one')]
+
+def _有乘(表) -> bool:
+    return bool(re.search('(?m)^t\\d+ (?:率|重複|乘方|取分)\\(|倍 |\\d\\*', 表))
+
+def 每一份只加一次(q, 問, 表, r) -> str:
+    for s in 題文正規.切句(q):
+        for m in re.finditer("(?i)\\beach of (?:his|her|its|their|[A-Z][a-z]+'s) (?!\\d)(?:[a-z]+ )??([a-z]+s)\\b", s):
+            if re.search(f'(?i)\\b(?:one|1) (?:[a-z]+ )?{m[1][:-1]}\\b', q) and re.search('(?m)^t\\d+ (?:率|重複)\\(', 表) and re.search('(?m)^量 \\w+ = 1$|= 1(?: |$)', 表):
+                return f"「{m[0]}」不只一個，不能只算 1 個（原答 {r.get('答')}）：{s[:80]}"
+            半 = next((x for x in re.split(',|\\band (?=\\d|(?:he|she|it|they) )', s) if m[0] in x), s)
+            for n in _句數(半):
+                if len(re.findall(f'(?m)^t\\d+ (?:量|移轉)\\([^\\n]*, {n}\\)', 表)) == 1 and (not re.search(f'(?m)^t\\d+ 率\\([^\\n]*\\b{n}\\b|\\b{n}\\*|\\*{n}\\b', 表)):
+                    return f"「{m[0]}」每個都有 {n}，表只加了一次（原答 {r.get('答')}）：{s[:80]}"
+        m = re.search('(?i)\\b(?:every|each) ([a-z]+) (?:has|have|brings?|gets?) (an? [a-z]+(?:,? and an? [a-z]+)*)|\\b([a-z]+s),? who each (?:has|have|brings?|gets?) (an? [a-z]+(?:,? and an? [a-z]+)*)', s)
+        if m and (not _有乘(表)) and re.search('(?i)\\b(?:total|altogether|in all|people|how many)\\b', 問):
+            return f"「{m[0]}」要乘人數，表裡沒有乘（原答 {r.get('答')}）：{s[:80]}"
+    return ''
+
+def 兩種每一份加成一種(q, 問, 表, r) -> str:
+    身 = ' '.join(題文正規.切句(q))
+    處 = {x.lower() for x in re.findall('(?i)\\b(?:each|every|per) ([a-z]+)\\b', 身)}
+    if len(處) < 2:
+        return ''
+    import 標準說法
+    數 = set(_句數(身)) | set(_句數(標準說法.照題(q)))
+    for n in {F(x) for x in re.findall('(?m)^t\\d+ 率\\([^\\n]*, (\\d+(?:/\\d+)?)\\)', 表)} - 數:
+        if any((a != n - a and n - a in 數 for a in 數)):
+            return f"每份 {n} 是兩種每一份加起來的（{'、'.join(sorted(處))}），題目沒有這個數（原答 {r.get('答')}）"
+    return ''
+
+def 加幾成加到時數上(q, 問, 表, r) -> str:
+    for s in 題文正規.切句(q):
+        m = re.search('(?i)\\b(?:hourly [a-z]+|(?:pay|wage|rate|salary|earnings|price|speed)s?)\\b[^.,]*?\\b(\\d+)(?:%| percent) (higher|more|lower|less)\\b', s)
+        if m:
+            倍 = 1 + (1 if m[2].lower() in ('higher', 'more') else -1) * F(int(m[1]), 100)
+            for t in re.findall('(?i)\\b(\\d+) (?:hours?|days?|weeks?|minutes?)\\b', s):
+                if re.search(f'(?m)^t\\d+ 量\\([^\\n]*, {F(t) * 倍}\\)', 表):
+                    return f"「{m[0]}」漲的是錢，表卻把 {t} 小時改成 {F(t) * 倍}（原答 {r.get('答')}）：{s[:80]}"
+    return ''
+
+def 每天一段當成整天(q, 問, 表, r) -> str:
+    日 = re.findall('(?m)^量 (\\S+) = \\d+ ; 常識：1 (?:day|week|month) = \\d+ (?:second|minute|hour)\\b', 表)
+    if not 日 or not any((re.search(f'(?m)^t\\d+ 加總\\([^\\n]*\\d\\*{re.escape(k)}\\b', 表) for k in 日)):
+        return ''
+    段 = '(?:\\d+(?:\\.\\d+)?|an?|half an) (?:hours?|minutes?)\\b'
+    for s in 題文正規.切句(q):
+        m = re.search(f'(?i)\\b(?:every|each) (?:day|night|morning)\\b[^.]*?\\b{段}|{段}[^.]*?\\b(?:(?:every|each|per|a) (?:day|night|morning)|daily|on each of \\S+ days)\\b', s)
+        if m:
+            return f"「{m[0]}」每天只有一段時間，表把整天都算進去（原答 {r.get('答')}）：{s[:80]}"
+    return ''
+
+def 再做一次沒算(q, 問, 表, r) -> str:
+    句們 = 題文正規.切句(q)
+    for i, s in enumerate(句們):
+        m = re.search('(?i)\\brepeat(?:s|ed)? (?:this|that|the|it)\\b[^.]*?\\b(?:a second time|again|once more|one more time)\\b', s) or re.search('(?i)\\b(?:returns?|returned|goes back|went back|c[oa]mes? back|walk(?:s|ed) back|drove back)\\b[^.]*?\\b(?:as (?:he|she|they|it) (?:had )?c[oa]me|the same (?:way|route|path|road))\\b', s)
+        if not m:
+            continue
+        數 = _句數(s[:m.start()]) or next((x for t in reversed(句們[:i]) if (x := _句數(t))), [])
+        值 = _表上的數(表)
+        if 數 and (not any((2 * n in 值 or len(re.findall(f'(?m)^t\\d+ .*[ (]{n}\\)', 表)) > 1 for n in [*數, sum(數)]))) and (not re.search('(?m)^t\\d+ 重複\\(|倍 2\\)|2\\*', 表)):
+            return f"「{m[0]}」要再算一次，表只算一次（原答 {r.get('答')}）：{s[:80]}"
+    return ''
+
+def 給了別人自己沒少(q, 問, 表, r) -> str:
+    if not re.search('(?i)\\b(?:keep|keeps|kept|left|remain\\w*|still have)\\b', 問):
+        return ''
+    給 = re.search('(?i)\\b(?:shared|shares|gave|gives|distributed|distributes|handed out|divided|split) (?:some|part|a few|several)\\b[^.]*?\\b(?:to|with|among|between)\\b', q)
+    帳 = re.search('(?m)^問 ([^.\\s@]+)\\.(\\S+?)(?:@\\S+)?\\s*$', 表)
+    if 給 and 帳:
+        人 = re.escape(帳[1])
+        if not re.search(f'(?m)^t\\d+ (?:移轉|移動|取分)\\({人} ->', 表) and re.search(f'(?m)^t\\d+ (?:移轉|移動)\\(外 -> (?!{人}\\b)', 表):
+            return f"「{給[0]}」給出去的沒有從自己扣（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 剩的把拿走的加回來(q, 問, 表, r) -> str:
+    餘 = re.search('(?i)\\b(?:the )?(?:remaining|rest|others?)\\b[^.]*?\\b(?:is|are|was|were)\\b(?: colou?r(?:ed)?)? ([a-z]+)\\s*\\.', q)
+    if not re.search('(?i)\\b(?:left|remain(?:s|ing)?|rest)\\b', 問) and (not (餘 and re.search(f'\\b{re.escape(餘[1])}\\b', 問))):
+        return ''
+    if 餘 and re.search('(?i)%|\\bpercent\\b|\\b(?:half|thirds?|quarters?|fourths?|fifths?)\\b', q):
+        return ''
+    m = re.search('(?m)^問 (\\S+)\\s*$', 表)
+    加 = m and re.search(f'(?m)^t\\d+ 加總\\({re.escape(m[1])}, ([^\\n]+)\\)', 表)
+    try:
+        大 = F(str(r.get('答'))) >= max(_句數(q))
+    except (ValueError, ZeroDivisionError):
+        return ''
+    if 加 and 大 and (餘 or any((re.search(f'(?<!\\S){re.escape(x)}\\.', 加[1]) for x in re.findall('(?m)^t[1-9]\\d* .*?(?:移轉|移動)\\(外 -> ([^,\\s]+),', 表)))):
+        return f"問剩下，表把拿走的也加進去（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 拿走幾成卻變多(q, 問, 表, r) -> str:
+    if not (m := re.search('(?i)\\b([a-z]+) (\\d+)(?:%| percent) of (?:them|these|those|it|the)\\b', q)) or int(m[2]) in (0, 100):
+        return ''
+    for 處, 物, y, 倍 in re.findall('(?m)^t\\d+ 比較\\(([^.\\s]+)\\.([^@\\s,]+)@\\S+, ([^,\\s]+), [^,]+, 倍 (\\d+(?:/\\d+)?)\\)', 表):
+        if F(倍) == F(100, int(m[2])) and re.search(f'(?m)^t\\d+ (?:移轉|移動)\\(外 -> {re.escape(處)}, {re.escape(物)}, {re.escape(y)}\\)', 表):
+            return f"「{m[0]}」是從裡面拿的，表卻加進去（原答 {r.get('答')}）"
+    return ''
+
+def 送到哪裡讀反了(q, 問, 表, r) -> str:
+    for m in re.finditer('(?i)\\b(\\d[\\d,]*) (?:[a-z]+ ){1,3}(?:is|are|was|were) (?:delivered|brought|shipped|sent|added|donated|returned) (?:back )?to (?:the|its|his|her|their) ([a-z]+)', q):
+        if re.search(f'(?i)\\b{m[2]} (?:has|had|starts?|started|begins?|began|owns?)\\b', q[:m.start()]) and re.search(f"(?m)^t\\d+ (?:移轉|移動)\\([^\\n]+ -> 外, [^,\\n]+, {m[1].replace(',', '')}\\)", 表):
+            return f"「{m[0]}」是送進來的，表卻扣掉（原答 {r.get('答')}）"
+        if not re.search(f'(?i)\\b{m[2]}\\b', q[:m.start()] + 問) and re.search('(?i)\\bthe ([a-z]+)\\b', 問) and re.search(f"(?m)^t\\d+ (?:移轉|移動)\\(外 -> [^,\\n]+, [^,\\n]+, {m[1].replace(',', '')}\\)", 表):
+            return f"「{m[0]}」是送去別處，表卻加進來（原答 {r.get('答')}）"
+    return ''
+
+def 做完還要多久沒看全部(q, 問, 表, r) -> str:
+    if not re.search('(?i)\\bhow (?:many more|much longer|much more)\\b.*\\b(?:finish|complete|be done)', 問):
+        return ''
+    for 帳, 物, n in re.findall('(?m)^t0 量\\(([^,\\n]+), ([^,\\n]+), (\\d+(?:/\\d+)?)\\)', 表):
+        if len(re.findall(f'{re.escape(帳)}(?:\\.{re.escape(物)}\\b|, {re.escape(物)},| ->)', 表)) == 1:
+            return f"問還要多久做完，全部的 {n} 沒有用到（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 平分卻沒有除(q, 問, 表, r) -> str:
+    m = re.search('(?i)\\b(?:shared?|split|divided?) (?:(?:them|it|the [a-z]+) )?(?:equally|evenly)\\b', 問)
+    if m and (not re.search('(?m)^t\\d+ (?:率|取分|平分|重複)\\(|1/\\d|/\\d', 表)) and (y := re.search('(?m)^問 (\\S+)\\s*$', 表)) and re.search(f'(?m)^t\\d+ 加總\\({re.escape(y[1])}, ', 表):
+        return f"「{m[0]}」要除人數，表只有合計（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def _所問(表):
+    m = re.search('(?m)^問 (\\S+)\\s*$', 表)
+    if not m:
+        return ''
+    同 = re.search(f'(?m)^t\\d+ 比較\\((\\S+), {re.escape(m[1])}, [^,]+, 倍 (?:換|1)\\)', 表)
+    return 同[1] if 同 and ('倍 1)' in 同[0] or re.search('(?m)^量 換 = 1\\s*$', 表)) else m[1]
+
+def 問差多少卻答合計(q, 問, 表, r) -> str:
+    m = re.search("(?i)\\bdifference (?:in [a-z ]+? )?between\\b|\\bexceed(?:s|ed)?\\b|\\bto (?:match|equal)\\b|\\b(?:matches|equals) (?=(?-i:[A-Z][a-z]+'s)\\b|his\\b|her\\b|their\\b|that of\\b)|\\b(?:earn|make) the same as\\b", 問)
+    x = m and _所問(表)
+    if x and (加 := re.search(f'(?m)^t\\d+ 加總\\({re.escape(x)}, ([^)]*,[^)]*)\\)', 表)) and ('-' not in 加[1]) and ('差 ' not in 表):
+        return f"問「{m[0]}」，表卻把兩邊加起來（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 合計漏了一個(q, 問, 表, r) -> str:
+    if not re.search('(?i)\\b(?:they|the three|all three|the four)\\b', 問) or not re.search('(?i)\\b(?:altogether|in all|in total|total|combined|together)\\b', 問):
+        return ''
+    加 = re.search(f"(?m)^t\\d+ 加總\\({re.escape(_所問(表) or '無')}, ([^\\n]+)\\)", 表)
+    if not 加 or not (物 := re.search('\\.([^\\s@,.]+)', 加[1])):
+        return ''
+    有 = set(re.findall(f'([^\\s,.(]+)\\.{re.escape(物[1])}\\b', 加[1]))
+    人 = set(re.findall(f'(?m)^t0 比較\\(([^\\s,.(]+)(?:\\.{re.escape(物[1])}(?:@t0)?)?, [^\\n]*\\b{re.escape(物[1])}\\b', 表))
+    if len(有) >= 2 and (漏 := {x for x in 人 - 有 if re.search(f'(?m)^名 {re.escape(x)} = ', 表)}):
+        名 = re.search(f'(?m)^名 {re.escape(sorted(漏)[0])} = ([^;\\n]+?) ;', 表)
+        return f"問他們一共，{(名[1] if 名 else 漏)} 沒有加進去（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 兩人合起來當一人(q, 問, 表, r) -> str:
+    for m in re.finditer('\\b([A-Z][a-z]+) and ([A-Z][a-z]+) (?:have |has |had |scored |did )?(?:combined|together|put together)\\b|\\bcombined [a-z]+ of ([A-Z][a-z]+) and ([A-Z][a-z]+)\\b', q[:len(q) - len(問)]):
+        前 = re.search('(?i)\\b(?:(?:more|fewer|less) [a-z ]*than|(?:times|twice|half|double|triple)\\b[^.,]*)\\s*(?:the )?$', q[:m.start()])
+        甲乙 = [x for x in m.groups() if x]
+        號 = [n[1] if (n := re.search(f'(?m)^名 (\\S+) = {x} ;', 表)) else '' for x in 甲乙]
+        if not 前 or not all(號):
+            continue
+        a, b = (re.escape(x) for x in 號)
+        兩個 = [行 for 行 in re.findall('(?m)^t\\d+ 加總\\(([^\\n]+)\\)', 表) if re.search(f'\\b{a}\\.', 行) and re.search(f'\\b{b}\\.', 行) and (len([x for x in 行.split(', ')[1:]]) == 2)]
+        if not 兩個 and re.search(f'(?m)^t\\d+ 比較\\([^,]+, (?:{a}|{b})\\b', 表):
+            return f"「{m[0]}」要先加起來再比，表只拿一個人的（原答 {r.get('答')}）"
+    return ''
+
+def 地方當成東西(q, 問, 表, r) -> str:
+    for m in re.finditer('(?i)\\b(\\d+|[a-z]+) (?:in|on|at|inside|under) (?:the|his|her|their|a|an|my) ([a-z]+)\\b', q):
+        物 = re.search(f'(?m)^名 (\\S+) = {re.escape(m[2].lower())} ;', 表)
+        n = _句數(m[1])
+        if 物 and n and (not re.search(f'(?i)\\b(?:\\d+|[a-z]+ed|how many|{_多字}) {re.escape(m[2])}(?:e?s)?\\b', q)) and re.search(f'(?m)^t\\d+ 量\\([^,\\n]+, {re.escape(物[1])}, {n[0]}\\)', 表):
+            return f"「{m[0]}」是放的地方，表當成有 {n[0]} 個 {m[2]}（原答 {r.get('答')}）"
+    return ''
+
+def 每本的錢只算一筆(q, 問, 表, r) -> str:
+    for m in re.finditer('(?i)\\b(?:each|every) ([a-z]+) (?:costs?|is|was|weighs?|sells for|sold for) \\$?(\\d+)\\b', q):
+        筆 = [_句數(x)[0] for x in re.findall(f'(?i)\\b(\\d+|{_多字}) {re.escape(m[1])}s? (?=(?:about|of|for|with|on|from|in|to)\\b)', q) if _句數(x)]
+        率 = re.findall(f'(?m)^t\\d+ 率\\([^,\\n]+, ([^,\\n]+), [^,\\n]+, {m[2]}\\)', 表)
+        if len(筆) < 2 or len(率) != 1:
+            continue
+        底 = re.search(f'(?m)^量 {re.escape(率[0])} = (\\d+)\\s*$', 表)
+        if 底 and F(底[1]) in 筆 and (F(底[1]) != sum(筆)):
+            return f"{m[1]} 有 {len(筆)} 筆，每個 {m[2]} 只乘了 {底[1]}（原答 {r.get('答')}）：{m[0]}"
+    return ''
+
+def 比例沒用到(q, 問, 表, r) -> str:
+    項 = re.findall('(?m)^量 (比項\\S+) = ', 表)
+    if 項 and (not re.search('(?m)^t\\d+ (?:加總|比較|率|取分)\\(', 表)) and (_表上的數(str(r.get('答'))) <= set(_句數(q))) and (not any((len(re.findall(f'\\b{re.escape(x)}\\b', 表)) > 1 for x in 項))):
+        return f"比例記下來了但沒有用到（原答 {r.get('答')}）：{問[:80]}"
+    from 每句出事實 import _幹 as 幹
+    for m in re.finditer('(?i)\\b(\\d+) ([a-z]+) for (?:each|every) ([a-z]+)\\b', q):
+        for 名, 物 in re.findall('(?m)^名 (\\S+) = ([a-z ]+?) ;', 表):
+            if 幹(物) == 幹(m[3].lower()) and re.search(f'(?m)^t0 量\\([^,\\n]+, {re.escape(名)}, {m[1]}\\)', 表):
+                return f"「{m[0]}」的 {m[1]} 是 {m[2]} 的，表記成 {m[3]}（原答 {r.get('答')}）"
+    return ''
+
+def 放進自己的當成沒了(q, 問, 表, r) -> str:
+    m = re.search('(?i)\\bputs? (?:\\d+ [a-z]+ |them |all of them |it )?(?:in|into|inside) (?:his|her|the|their) ([a-z]+)\\b', q)
+    if m and re.search(f'(?i)\\b(?:has|have|had) [^.]*\\bin (?:his|her|the|their) {m[1]}\\b', q[:m.start()]) and re.search('(?m)^名 (\\S+) = put_', 表) and re.search('(?m)^名 \\S+ = left_', 表):
+        return f"「{m[0]}」還是自己的，表卻扣掉（原答 {r.get('答')}）"
+    return ''
+
+def 小孩也是人(q, 問, 表, r) -> str:
+    if not re.search('(?i)^how many people\\b.*\\b(?:in total|in all|altogether|total)\\b', 問) or re.search('(?i)\\b(?:of (?:them|whom|the people)|who are|including)\\b', q):
+        return ''
+    m = re.search('(?m)^問 ([^.\\s@]+)\\.([^.\\s@]+)', 表)
+    if not m or re.search('(?m)^t\\d+ (?:加總|移轉|移動)\\(', 表):
+        return ''
+    from 常識 import 集合
+    for 物, 字 in re.findall('(?m)^名 (\\S+) = ([a-z]+) ;', 表):
+        if 物 != m[2] and re.search(f'(?m)^t0 量\\([^,\\n]+, {re.escape(物)}, \\S+\\)', 表) and (集合.屬於(字, 'person', 用候選=False).get('值') == 1):
+            return f"{字} 也是人，沒有加進去（原答 {r.get('答')}）：{問[:80]}"
+    for 物, 字 in re.findall('(?m)^名 (\\S+) = ([a-z]+)_person ;', 表):
+        if 物 != m[1] and re.search(f'(?m)^t0 量\\({re.escape(物)}, ', 表) and (集合.屬於(字, 'person', 用候選=False).get('值') == 1):
+            return f"{字} 也是人，沒有加進去（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 問的樣子沒讀進去(q, 問, 表, r) -> str:
+    m = re.match('(?i)^how many (?!of\\b|more\\b|total\\b|other\\b)([a-z]+) ([a-z]+)\\b', 問)
+    if m and re.search(f'(?i)\\b(?:are|is|were|was) {m[1]}\\b', q[:q.rfind(問)]) and (not re.search(f'(?i){re.escape(m[1])}', 表)) and (not re.search('(?m)^t\\d+ (?!量\\()', 表)):
+        return f"問的是「{m[1]} {m[2]}」，表裡沒有 {m[1]}（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 零下讀成零上(q, 問, 表, r) -> str:
+    for n in re.findall('(?<![\\w$)-])(?<!\\d )-(\\d+(?:\\.\\d+)?) degrees?\\b', q):
+        if F(n) in (值 := _表上的數(表)) and -F(n) not in 值:
+            return f"「-{n}」讀成 {n}（原答 {r.get('答')}）"
+    return ''
+
+def 回家那段沒走(q, 問, 表, r) -> str:
+    去 = re.search('(?i)\\b(\\d+(?:\\.\\d+)?) [a-z]+ from (?:his|her|the|their) ([a-z]+) to \\w+', q)
+    if not 去 or not re.search(f'(?i)\\b(?:comes?|came|goes|went|gets?|got|walks?|walked|returns?|returned|drives?|drove) (?:back )?(?:to )?(?:his|her|the|their )?\\s*(?:{去[2]}|home)\\b', q[去.end():]):
+        return ''
+    for 全 in re.findall('(?i)(\\d+(?:\\.\\d+)?) [a-z]+ (?:in total|in all|altogether)\\b', q[去.end():]):
+        if F(str(r.get('答'))) == F(全) - F(去[1]) and re.search('(?i)\\b(?:distance|how far|how many)\\b', 問):
+            return f"去 {去[1]} 又回到 {去[2]}，回來那段沒算（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 共同的沒扣(q, 問, 表, r) -> str:
+    m = re.search('(?i)\\b(?:they|both|[A-Z][a-z]+ and [A-Z][a-z]+) (?:share|have) (\\d+) (?:of the same |mutual |common )?([a-z]+)(?: in common)?\\.', q)
+    if not m or not re.search('(?i)\\bshare\\b|\\bcommon\\b|\\bsame\\b|\\bmutual\\b', m[0]) or (not re.search('(?i)\\b(?:total|combined|altogether|in all|different)\\b', 問)):
+        return ''
+    if len(set(re.findall('\\d+', q))) > 2:
+        return f"共同的 {m[1]} 個 {m[2]} 沒有扣掉一次（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 其他人卻加進來(q, 問, 表, r) -> str:
+    if re.search('(?i)\\bthe (?:others|other [a-z]+s|rest)\\b', 問) and (not re.search('(?i)\\b(?:total|altogether|in all|combined|and)\\b', 問)) and (m := re.search("(?i)\\b([A-Z][a-z]+)'s (?:team|family|class|group|club|crew)\\b", q)) and re.search(f'(?m)^t\\d+ 加總\\([^\\n]*處1\\.|^t\\d+ 加總\\([^\\n]*人集合A\\.', 表) and re.search(f'\\b{m[1]} [a-z]+ \\d', q) and (not re.search(f'\\b(?:the others|the rest) [a-z]+ \\d', q)):
+        return f"問其他人，卻把 {m[1]} 自己也加進去（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 關掉的沒扣(q, 問, 表, r) -> str:
+    m = re.search('(?i)\\b(?:the (?:final|last|top|first|bottom|ground|second|third)|one(?: of the)?) ([a-z]+) (?:is|are|was|were) (?:off-limits|off limits|closed|shut|unavailable|out of order|blocked)\\b', q)
+    if not m or not re.search('(?i)\\b(?:could|can|available|open|usable|be used)\\b', 問):
+        return ''
+    from 每句出事實 import _幹 as 幹
+    for 數, 物 in re.findall('\\b(\\d+) ([a-z]+)\\b', q[:m.start()]):
+        if 幹(物) == 幹(m[1].lower()) and F(str(r.get('答'))) % int(數) == 0 and re.search(f'(?i)\\b(?:each|every|per) {幹(物)}', q):
+            return f"「{m[0]}」沒有扣掉，還是用 {數} {物} 算（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+檢查們 = (其他人卻加進來, 回家那段沒走, 共同的沒扣, 關掉的沒扣, 問差多少卻答合計, 合計漏了一個, 兩人合起來當一人, 地方當成東西, 每本的錢只算一筆, 比例沒用到, 放進自己的當成沒了, 小孩也是人, 問的樣子沒讀進去, 零下讀成零上, 每一份只加一次, 兩種每一份加成一種, 加幾成加到時數上, 每天一段當成整天, 再做一次沒算, 給了別人自己沒少, 剩的把拿走的加回來, 拿走幾成卻變多, 送到哪裡讀反了, 做完還要多久沒看全部, 平分卻沒有除, 比較詞當成東西, 問兩個人只算一個, 連做幾次只做一次, 問變了多少卻答變成多少, 分數的對象寫明了沒照用, 便宜的錢當成加收, 全程平均少一段, 收到讀成給出, 問剩下卻原封不動, 幾倍沒進表, 免費的沒扣, 每份加收只收一次)
 
 def 交卷前(題: str, r: dict) -> dict:
     if r.get('判') != '答' or not (表 := str(r.get('表') or '')):

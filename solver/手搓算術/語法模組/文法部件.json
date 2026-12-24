@@ -242,8 +242,8 @@
    "way.n.06"
   ],
   "時間": [
-   "",
-   ""
+   "time_period.n.01",
+   "time_unit.n.01"
   ],
   "錢": [
    "money.n.01"
