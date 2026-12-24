@@ -429,6 +429,18 @@ def 有效題數(臂結果, 號們):
     臂結果 = 臂結果 or {}
     return sum((1 for k in 號們 if _分(臂結果.get(k)) in ('對', '錯', '拒', '該拒而拒')))
 
+def 缺和重複(臂們: dict, 號們: list) -> list:
+    次 = {}
+    for h in 號們:
+        次[h] = 次.get(h, 0) + 1
+    重 = [h for h, n in 次.items() if n > 1]
+    話 = [f'題集重複 {len(重)} 個題號：{重[:10]}'] if 重 else []
+    for 臂, 果 in 臂們.items():
+        缺, 多 = ([h for h in 次 if h not in (果 or {})], [h for h in 果 or {} if h not in 次])
+        if 缺 or 多:
+            話.append(f'{臂}臂 缺 {len(缺)}：{缺[:10]}、多出 {len(多)}：{多[:10]}，這一臂還沒比完')
+    return 話
+
 def 摘要(舊, 新, 號們):
     計舊, 計新, 變 = ({}, {}, [])
     for k in 號們:
@@ -497,6 +509,9 @@ def 取(任務):
             print(f'⚠ [{名}] 結果不可用：有效題數 {有效}/{len(號們)}（< 90%，其餘是例外或缺）')
             錯 += f'{名}: 不可用 有效 {有效}/{len(號們)}；'
         print(f'[{名}] 有效題數 {有效}/{len(號們)}')
+        for 話 in 缺和重複({'舊': r.get('舊'), '新': r.get('新')}, 號們):
+            print(f'⚠ [{名}] {話}')
+            錯 += f'{名}: {話}；'
         變 = 摘要(r['舊'], r['新'], 號們)
         (d / f'兩臂_{名}.json').write_text(json.dumps({'舊': r['舊'], '新': r['新'], '變': 變, '有效題數': 有效, '總': len(號們), '不可用': 有效 < 0.9 * len(號們)}, ensure_ascii=False), encoding='utf-8')
         if r.get('秒'):

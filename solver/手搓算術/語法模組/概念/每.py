@@ -37,14 +37,29 @@ def _管誰(料: 查行, 行: list):
         主 = [x['誰'] for x in 角們 if x['號'] == r['號'] and x['角色'] == '主']
         if len(主) != 1:
             raise 看不懂('好幾個人各自一份，還不會換成一個代表')
-        底 = 主[0]
-        if 底 not in 詞 or 詞[底]['單複'] != '多':
-            raise 看不懂(f"{字['原字']} 說的不是主角")
+        好幾個 = [x for x in dict.fromkeys((x['誰'] for x in 角們 if x['號'] == r['號'] and x['角色'] in ('主', '到', '受'))) if x in 詞 and 詞[x]['單複'] == '多']
+        配的 = max((n for n in 數 if n['位'].isdigit() and int(n['位']) < int(字['位']) and n['原字'][:1] and (n['怎麼跟'] in ('幾個', '省略'))), key=lambda n: int(n['位']), default=None)
+        動 = next((v for v in 料.動們 if v['號'] == r['號']), None)
+        在前 = 動 is not None and int(字['位']) < int(動['位'])
+        受們 = [x['誰'] for x in 角們 if x['號'] == r['號'] and x['角色'] == '受']
+        底們 = [x for x in 主 if x in 好幾個] if 在前 else [x for x in 好幾個 if (配的 is None or x != 配的['跟']) and (not (x in 受們 and len(受們) > 1))]
+        if 主[0] in 底們 and len(底們) > 1 or len(底們) != 1:
+            raise 看不懂(f"{字['原字']} 說的是哪一種，看不準")
+        底 = 底們[0]
         幾 = [n for n in 數 if n['跟'] == 底]
         別的 = [n for n in 數 if n['跟'] != 底 and n['怎麼跟'] in ('幾個', '省略')]
         if len(幾) > 1 or len(別的) != 1:
             raise 看不懂(f"{字['原字']} 說的是哪一種，看不準")
         return (底, {int(字['位'])}, 幾[0] if 幾 else None)
+    用處 = [u for u in 料.全部('用處') if u['哪種'] == '每一個']
+    掛 = [r for r in 角們 if r['角色'] == '每' and r['號'] in 詞 and (r['誰'] in 詞) and (詞[r['誰']]['單複'] == '多') and (詞[r['誰']]['型別'] != '時間')]
+    if len(掛) == 1 and len(用處) == 1 and (not 們):
+        底 = 掛[0]['誰']
+        幾 = [n for n in 數 if n['跟'] == 底 and n['怎麼跟'] == '幾個']
+        if any((r['角色'] == '內' and r['誰'] == 底 for r in 角們)):
+            raise 看不懂(f"{用處[0]['原字']} 說的是哪一層，看不準")
+        if len(幾) <= 1:
+            return (底, {int(用處[0]['位'])}, 幾[0] if 幾 else None)
     隔 = {d['位'] for d in 們}
     if (剩 := [u['原字'] for u in 料.全部('用處') if u['哪種'] == '每一個' and u['位'] not in 隔]):
         raise 看不懂(f'{剩[0]} 說的是誰，沒讀到')
@@ -53,7 +68,7 @@ def _管誰(料: 查行, 行: list):
 def _同一件事(料: 查行, 底: str, 已吃) -> None:
     角們 = 料.全部('角')
     我 = [r for r in 角們 if r['誰'] == 底]
-    if any((r['角色'] == '每' for r in 我)):
+    if any((r['角色'] == '每' and (not 料.一個('詞', 號=r['號'])) for r in 我)):
         raise 看不懂('每做一次多少，還不會')
     if any((r['角色'] == '比' for r in 我)):
         raise 看不懂('跟每一個比，看不準是哪一個跟哪一個')
@@ -108,8 +123,12 @@ def 換句(句: str, 記: dict) -> str:
     else:
         幾 = min([p for p in 記['吃'] if p < 名起], default=名起)
         修 = [int(m['位']) for m in 語.取欄(原, '修') if m['號'] == 記['底']]
-        if 修 or 句[:幾].strip().lower() not in ('', 'the'):
+        定 = next((int(m['位']) for m in 語.取欄(原, '提到') if m['號'] == 記['底'] and m['怎麼'] == '前面的' and m['位'].isdigit() and (int(m['位']) < 幾)), 幾)
+        前文 = 句[:定]
+        if 修 or any((r['號'] == 記['底'] and r['角色'] == '屬' for r in 語.取欄(原, '角'))):
             return ''
+        if 前文.strip():
+            return '' if 記['底'] in {r['誰'] for r in 語.取欄(原, '角') if r['角色'] == '主'} else 前文 + ('an ' if 詞['原形'][:1].lower() in 'aeio' else 'a ') + 詞['原形'] + 句[名迄:每位].rstrip() + 句[每迄:]
         起, 名, 尾 = (0, 詞['原形'], 句[名迄:每位].rstrip() + 句[每迄:])
         動 = next((v for v in 語.取欄(原, '動') if int(v['位']) > 名起), None)
         if 動 and 動['時態'] == '現在':

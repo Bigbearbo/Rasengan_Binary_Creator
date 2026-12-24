@@ -68,7 +68,7 @@ class 檔:
 
 def 檔們(根: Path, 限=None) -> dict:
     出 = {}
-    for p in sorted([*根.glob('*.py'), *根.glob('*.json'), *根.glob('教材/**/*.py'), *根.glob('教材/**/觸發.json'), *根.glob('概念/**/*.py'), *根.glob('概念/**/*.json')]):
+    for p in sorted([*根.glob('*.py'), *根.glob('*.json'), *根.glob('教材/**/*.py'), *根.glob('教材/**/觸發.json'), *根.glob('概念/**/*.py'), *根.glob('概念/**/*.json'), *根.glob('基本/**/*.py')]):
         相 = p.relative_to(根).as_posix()
         if 限 is not None and 相 not in 限 or 略.search(相) or 家.search(相) or (p.stat().st_size > 2000000):
             continue
@@ -319,6 +319,13 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
                     碼 = l.split('  #')[0]
                     if (m := re.search(r['式'], 碼)) and (not f.在自測(i)) and (not 碼.lstrip().startswith('#')) and (not any((a <= i <= b for a, b in _說明行(f)))):
                         記(名, f, i, 碼.strip(), 碼.strip()[:90])
+        if f.樹:
+            for 行, 在, 名 in 同名的(f):
+                記('同一層兩個同名函式', f, 行, f'{在}.{名}', f'{在} 裡的 {名} 寫了兩次，前面那個不會跑')
+            if 新路.search(相):
+                for 行, 名 in 讀開關(f):
+                    if 名 not in 表['開關准用']:
+                        記('新路偷加開關', f, 行, 名, f'讀環境變數 {名}')
         if f.樹 and '/' not in 相:
             說 = ast.get_docstring(f.樹) or ''
             if not re.search('[A-Z][a-z]+ [a-z]+ .*[.?]', 說):
@@ -369,8 +376,55 @@ def 偷看(f: 檔):
         名 = n.attr if isinstance(n, ast.Attribute) else n.arg if isinstance(n, ast.arg) else ''
         if 名 in {'原題', '句們', '全文', '題文', '題身', '整題', '問句', '問題', '末句'} and (not f.在自測(n.lineno)):
             yield (n.lineno, f'碰到 {名}')
+新路 = re.compile('^(?:概念/|基本/|描述入口|接基本行|走新入口|事實_|事實種類|補空格|問句還原|讀者寫行)')
 
-def 提交多的(庫, 檔們_: list) -> list:
+def 讀開關(f: 檔):
+    for n in ast.walk(f.樹):
+        名 = None
+        if isinstance(n, ast.Call) and n.args and re.search('(?:environ\\.get|\\bgetenv)$', ast.unparse(n.func)):
+            名 = n.args[0]
+        elif isinstance(n, ast.Subscript) and isinstance(n.ctx, ast.Load) and ast.unparse(n.value).endswith('environ'):
+            名 = n.slice
+        elif isinstance(n, ast.Compare) and isinstance(n.ops[0], (ast.In, ast.NotIn)) and ast.unparse(n.comparators[0]).endswith('environ'):
+            名 = n.left
+        if 名 is not None and (not f.在自測(n.lineno)):
+            yield (n.lineno, 名.value if isinstance(名, ast.Constant) else ast.unparse(名))
+
+def 同名的(f: 檔):
+    for 層 in [f.樹, *(n for n in ast.walk(f.樹) if isinstance(n, ast.ClassDef))]:
+        見 = set()
+        for n in 層.body:
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and (not any((re.search('\\.(?:setter|deleter|getter|register)\\b|overload', ast.unparse(x)) for x in n.decorator_list))) and (n.name != '_'):
+                if n.name in 見:
+                    yield (n.lineno, getattr(層, 'name', '最外層'), n.name)
+                見.add(n.name)
+交代期限 = '2026-12-27'
+
+def 欠交代(d: dict, 今天: str) -> tuple:
+    if d.get('預設'):
+        return ('', False)
+    if (缺 := [k for k in ('為什麼關', '哪天再看') if not str(d.get(k) or '').strip()]):
+        return ('沒寫 ' + '、'.join(缺), 今天 > 交代期限)
+    日 = str(d['哪天再看'])
+    try:
+        if time.strftime('%Y-%m-%d', time.strptime(日, '%Y-%m-%d')) != 日:
+            raise ValueError
+    except ValueError:
+        return (f'哪天再看 寫「{日}」看不懂，要寫成 2026-12-27 這種', True)
+    return (f"{日} 就該看了：{d['為什麼關']}", True) if 日 < 今天 else ('', False)
+
+def 過期開關(根: Path, 今天: str) -> list:
+    p = Path(根, '部件登記.json')
+    if not p.is_file():
+        return []
+    出 = []
+    for n, d in json.loads(p.read_text(encoding='utf-8')).get('部件', {}).items():
+        欠, 擋 = 欠交代(d, 今天)
+        if 擋:
+            出.append({'規則': '開關過期', '檔': '部件登記.json', '行': n, '鍵': n, '話': f"{n}（{d.get('主人') or '沒寫主人'}）{欠}", '文': n})
+    return 出
+
+def 提交多的(庫, 檔們_: list, 今天: str='') -> list:
     import tempfile
     根 = Path(庫, '專案', '手搓算術', '語法模組').resolve()
     限 = [p.relative_to(根).as_posix() for p in (Path(x).resolve() for x in 檔們_) if p.is_relative_to(根) and p.exists()]
@@ -389,7 +443,8 @@ def 提交多的(庫, 檔們_: list) -> list:
         限 += [p.relative_to(根).as_posix() for 幹 in sorted(新讀) for p in 根.glob(f'**/{幹}.py') if p.relative_to(根).as_posix() not in 限]
         for 相 in 限:
             放(相)
-        return 新多的(查(根, set(限)), 查(Path(t), set(限), 母=根, 名單=Path(t)))
+        過 = 過期開關(根, 今天 or time.strftime('%Y-%m-%d')) if any((x.endswith('.py') or x == '部件登記.json' for x in 限)) else []
+        return 新多的(查(根, set(限)), 查(Path(t), set(限), 母=根, 名單=Path(t))) + 過
 
 def 新多的(新: list, 舊: list) -> list:
     舊有, 舊頭 = ({x['檔'] for x in 舊}, {x['文'] for x in 舊 if x['規則'] == '一種行兩個意思'})

@@ -41,7 +41,7 @@ def _原形(tok) -> str:
         l = tok.lemma_.lower()
         if w.endswith('ies') and l == w[:-3] + 'y' and _已知(w[:-1]):
             return w[:-1]
-        if l == w and tok.pos_ == 'NOUN' and (w != 'people'):
+        if tok.pos_ == 'NOUN' and (l == w or w.endswith('s')) and (w != 'people'):
             return 詞形.幹(w) or w
         return l
     for 尾, 換 in (('ies', 'y'), ('es', ''), ('s', ''), ('ed', ''), ('ing', '')):

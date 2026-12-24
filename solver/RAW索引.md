@@ -1,6 +1,6 @@
 # RAW 索引（solver/ 的 raw 連結，給 GPT 等直接讀）
 
-版本：開發倉 HEAD `038704213de6a000b70cdf971c8dd5b270b7b17d`；產生：2026-12-25 04:42（GitHub同步.py 每 12 小時同步時重產）
+版本：開發倉 HEAD `b0f0a76ce86df4ffb4bef177e7d8cdb6145c751f`；產生：2026-12-25 06:42（GitHub同步.py 每 12 小時同步時重產）
 
 ## 入口
 
@@ -3153,7 +3153,7 @@ https://raw.githubusercontent.com/Bigbearbo/Rasengan_Binary_Creator/main/solver/
 - solver/中文/字典補充.json（8.9 MB）
 - solver/中文/交換/中文原型/主線/字典補充.json（8.9 MB）
 - solver/手搓算術/語法模組/積木螺旋語_規則_掃.json（2.8 MB）
-- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（14.2 MB）
+- solver/手搓算術/語法模組/介面/讀不懂帳.jsonl（14.4 MB）
 - solver/手搓算術/語法模組/概念表_分/詞網帳.jsonl（16.8 MB）
 - solver/手搓算術/語法模組/知識庫/名詞類別_WordNet.json（5.8 MB）
 - solver/手搓算術/語法模組/知識庫/詞形庫.json（1.4 MB）
