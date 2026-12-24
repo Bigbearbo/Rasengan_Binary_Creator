@@ -15,7 +15,7 @@ def 登記() -> dict:
     return json.loads(Path(__file__).with_name('部件登記.json').read_text(encoding='utf-8'))
 
 def 開(名: str) -> bool:
-    部, 寫 = (登記()['接描述入口'], {x for x in re.split('[,、\\s]+', os.environ.get('吃基本行', '')) if x})
+    部, 寫 = (登記()['部件'], {x for x in re.split('[,、\\s]+', os.environ.get('吃基本行', '')) if x})
     if (外 := (寫 - {*部, '提到', '中文', '全部', '沒有'})):
         raise ValueError(f"部件登記.json 沒有這個部件：{'、'.join(sorted(外))}")
     return bool(寫 & {名, '全部'}) if 寫 else (部 | {k: 登記()[k] for k in ('提到', '中文')})[名]['預設']
@@ -43,13 +43,6 @@ def 基本行(句: str) -> tuple:
     import 基本
     return tuple(基本.讀(句))
 
-def _給基本行(部件):
-
-    @functools.wraps(部件)
-    def 讀(句: str) -> list:
-        return [語.行('不懂', *(語.取欄([x], '不懂')[0] | {'原句': 句}).values()) if 語.種類(x) == '不懂' else x for x in 部件(list(基本行(str(句))))]
-    return 讀
-
 def 中文題(題: str) -> bool:
     return 是中文(題) and 開('中文')
 
@@ -63,6 +56,10 @@ def _主角(段: str) -> tuple:
     人 = [x for x in 行 if x[0] in ('詞', '代') and x[2].startswith('人')]
     return (動 <= set(主), 人[0][4] if len(人) == 1 and 人[0][0] == '詞' and (set(主.values()) == {人[0][1]}) else None)
 
+def _只說有(段: str) -> bool:
+    行 = [x.split('｜') for x in 基本行(段)]
+    return {x[2] for x in 行 if x[0] == '類'} == {'有'} and (not any((x[0] in ('沒讀', '疑', '群') for x in 行)))
+
 def _幾個人(題: str) -> int:
     return len({x[4] for 段 in re.findall('[^。！？!?，,\\n]+', 題) for x in (y.split('｜') for y in 基本行(段 + '。')) if x[0] == '詞' and x[2] == '人'})
 
@@ -74,7 +71,7 @@ def _照逗號切(句: str, 題: str) -> list:
         站, 主 = _主角(段 + 尾)
         if not 站 and 主 == '' and 誰 and (尾 != '？' or _幾個人(題) == 1):
             段, (站, 主) = (誰 + 段, _主角(誰 + 段 + 尾))
-        if not 站:
+        if not 站 and (not (主 == '' and _只說有(段 + 尾) and (not _幾個人(題)))):
             return [句]
         誰 = 主
         出.append(段 + 尾)
@@ -90,7 +87,14 @@ def 中文部件們() -> list:
     return [getattr(importlib.import_module(檔), 名)]
 
 def 部件們() -> list:
-    return [_給基本行(getattr(importlib.import_module(檔), 名)) for k, v in 登記()['接描述入口'].items() if 開(k) for 檔, 名 in [v['讀'].split(':')]]
+    開的 = [k for k in 登記()['部件'] if 開(k)]
+    if not 開的:
+        return []
+
+    def 行成事實(句: str) -> list:
+        from 概念 import 行成事實 as 翻
+        return 翻.讀(str(句), 只開=開的)
+    return [行成事實]
 東西 = namedtuple('東西', '字 類 位 多 開頭 就是 名')
 
 def 開頭(類: str) -> str:

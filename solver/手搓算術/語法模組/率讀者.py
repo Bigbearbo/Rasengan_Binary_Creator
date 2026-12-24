@@ -4,6 +4,7 @@ import re
 from collections import namedtuple
 import 容量讀者
 import 詞形
+from 基本.查 import 用處的字
 from 讀者寫行 import 一句
 物 = namedtuple('物', '起 迄 頭 數 限 人 複')
 _記 = {'each', 'every', 'per', 'apiece'}
@@ -201,7 +202,8 @@ def _在旁邊(句: str, x) -> bool:
 _狀態動 = {'have', 'contain', 'hold', 'cost', 'weigh', 'be', 'need', 'come', 'carry', 'seat', 'own', 'include', 'require', 'cover', 'measure', 'price', 'charge', 'sell', 'buy', 'do', 'can', 'will', 'must', 'should', 'yield', 'provide', 'consist', 'average', 'fit'}
 
 def _在做什麼(文, 筆) -> str:
-    return next((t.lemma_.lower() for t in 文 if t.pos_ == 'VERB' and t.lemma_.lower() not in _狀態動 and (t.dep_ not in ('amod', 'compound'))), '')
+    從每個 = any((t.text.lower() == 'from' and any((k.dep_ == 'pobj' and any((c.text.lower() in 用處的字('每一個') for c in k.children)) for k in t.children)) for t in 文))
+    return next((t.lemma_.lower() for t in 文 if t.pos_ == 'VERB' and (從每個 or t.lemma_.lower() not in _狀態動) and (t.dep_ not in ('amod', 'compound'))), '')
 
 def _裝著(句: str, 底, x) -> bool:
     起 = min(x.起, x.數.位)

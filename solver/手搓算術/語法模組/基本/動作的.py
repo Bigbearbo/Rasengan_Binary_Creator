@@ -79,7 +79,7 @@ def 認動作(句, 文, 行們):
         if 狀 == '不知道' and t.dep_ in ('xcomp', 'advcl', 'ccomp', 'conj') and (not (t.dep_ == 'ccomp' and t.head.lemma_ in 表()['只是覺得的動詞'])) and any((a.lemma_ in 表()['打算的動詞'] for a in t.ancestors if a.pos_ == 'VERB')):
             狀 = '打算'
         態 = '更早' if t.tag_ == 'VBN' and any((c.text.lower() in ('had', "'d") for c in _子(t, 'aux'))) or (t.i > 1 and 文[t.i - 2].text.lower() == 'used' and (文[t.i - 1].text.lower() == 'to') and (t.tag_ == 'VB')) else '過去' if t.tag_ in ('VBD', 'VBN') or any((c.tag_ == 'VBD' for c in _子(t, 'aux', 'auxpass'))) else '現在'
-        出.append(語.行('動', 號(t), t.text, 'be' if t.lemma_ == 'be' else 文法部件._原(t.text), _情形.get(狀, 狀), 態, t.idx, '認動作'))
+        出.append(語.行('動', 號(t), t.text, 'be' if t.lemma_ == 'be' else 'lay' if t.text.lower() == 'lay' and (t.tag_ in ('VB', 'VBP') or _子(t, 'dobj')) else 文法部件._原(t.text), _情形.get(狀, 狀), 態, t.idx, '認動作'))
     return 出
 
 def 動作歸類(句, 文, 行們):
@@ -112,6 +112,8 @@ def 主動(句, 文, 行們):
         後 = next((c for c in v.children if c.dep_ == 'conj' and c.pos_ == 'VERB' and (c.i == v.i + 2) and (v.doc[v.i + 1].text.lower() == 'and')), None)
         if not 受 and 後 is not None and _子(後, 'dobj') and (not _子(後, 'nsubj')) and (文法部件.動向(文法部件._原(v.text)) in ('得', '失')):
             受 = _子(後, 'dobj')
+        出 += [_角(v, '到', x, '受詞', '主動') for c in 受 if v.lemma_ in ('owe', 'pay') and len(受) == 1 and 是人(c) and (not 關係的(c)) for x in 展(c)]
+        受 = [c for c in 受 if not (v.lemma_ in ('owe', 'pay') and len(受) == 1 and 是人(c))]
         出 += [_角(v, '受', x, '受詞', '主動') for c in 受 if not 關係的(c) and (not 是次數(c)) for x in 展(c) if not _睡多久(v, c) and (x.text.lower() != 'each' or (len(受) == 1 and len(展(c)) == 1))]
     return 出
 
@@ -188,10 +190,13 @@ def 從哪到哪(句, 文, 行們):
             出 += [_角(v, '處', x, 'by', '從哪到哪') for 介, x in _介(v, ('by',)) if x.pos_ == 'NOUN' and 號(x).rstrip('0123456789') in ('地方', '家具', '東西', '植物', '容器') and (not _by是多少(x)) and any((c.text.lower() in ('the', 'a', 'an') for c in x.children))]
     return 出
 
+def _某一天(t) -> bool:
+    return t.i == 1 and t.doc[0].text == 'One' and (t.doc[0].head == t) and (t.tag_ == 'NN')
+
 def 什麼時候(句, 文, 行們):
     出 = []
     for v in 動們(文, 行們):
-        出 += [_角(v, '時', x, '', '什麼時候') for x in _子(v, 'npadvmod', 'advmod') if 是時間(x) and (not any((c.dep_ == 'nummod' or c.text.lower() in ('a', 'an', 'each', 'every') for c in x.children)))]
+        出 += [_角(v, '時', x, '', '什麼時候') for x in _子(v, 'npadvmod', 'advmod') if 是時間(x) and _某一天(x) or (是時間(x) and (not any((c.dep_ == 'nummod' or c.text.lower() in ('a', 'an', 'each', 'every') for c in x.children))))]
         出 += [_角(v, '時', y, '', '什麼時候') for x in _子(v, 'npadvmod') if 是時間(x) for y in x.children if y.dep_ == 'conj' and 是時間(y) and (not any((c.dep_ == 'nummod' for c in y.children)))]
         出 += [_角(v, '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, ('from', 'to')) if 是時間(x) and x.text[0].isupper()]
         出 += [_角(v, '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, ('after', 'before', 'during', 'until', 'since', 'over', 'throughout', 'through', 'by')) if (x.pos_ in ('NOUN', 'PROPN') or (':' in x.text and 是時間(x))) and (介.text.lower() not in ('over', 'through', 'by') or 是時間(x))]
@@ -207,10 +212,11 @@ def 那裡有(句, 文, 行們):
         if v.lemma_ != 'be':
             continue
         there = any((是空主(c) for c in v.children))
-        處 = [x for _, x in 介片(v, 表()['裝得下的介詞']) if not 是時間(x)] + [c for c in _子(v, 'advmod') if c.text.lower() in ('here', 'inside', 'outside', 'upstairs') or (c.text.lower() == 'there' and (not there))]
+        特價 = lambda 介, x: 介.text.lower() == 'on' and x.text.lower() == 'sale' and (not any((c.dep_ in ('det', 'poss') for c in x.children)))
+        處 = [x for 介, x in 介片(v, 表()['裝得下的介詞']) if not 是時間(x) and (not 特價(介, x))] + [c for c in _子(v, 'advmod') if c.text.lower() in ('here', 'inside', 'outside', 'upstairs') or (c.text.lower() == 'there' and (not there))]
         物 = [x for c in (_子(v, 'attr', 'nsubj', 'dobj') if there else _子(v, 'nsubj')) if not 是空主(c) for x in 展(c)]
         剩 = any((是剩的(c) for c in v.children))
-        旁邊 = [] if 處 else [(介, x) for 介, x in 介片(v, 表()['在的介詞']) if not 是時間(x)]
+        旁邊 = [] if 處 else [(介, x) for 介, x in 介片(v, 表()['在的介詞']) if not 是時間(x) and (not 特價(介, x))]
         if not 物 or (not there and (not 處 and (not 旁邊) and (not 剩) or _子(v, 'attr', 'acomp') or any((k.dep_ == 'npadvmod' for c in _子(v, 'advmod') for k in c.children)) or any((x.pos_ in ('PROPN', 'PRON') for x in 物)))):
             continue
         出.append(語.行('當', 號(v), 'have', '那裡有', '那裡有'))
@@ -296,7 +302,7 @@ def 借主語(句, 文, 行們):
                     break
                 if all((關係的(c) for c in 主)):
                     出.append(_角(v, '主', '空', '看不出跟誰同一個', '借主語'))
-                if 上.lemma_ == 'take' and all((c.text.lower() == 'it' for c in 主)):
+                if 上.lemma_ in ('take', 'cost') and all((c.text.lower() == 'it' for c in 主)):
                     出.append(_角(v, '主', '空', 'it takes 沒說是誰', '借主語'))
                     break
                 出 += [_角(v, '主', x, f'跟 {上.text} 同一個', '借主語') for c in 主 if not 關係的(c) for x in 展(c)]
@@ -372,7 +378,7 @@ def 多久(句, 文, 行們):
         出 += [_角(v, '量', 實(k), 'ago', '多久') for c in _子(v, 'advmod') if v.lemma_ == 'be' and c.text.lower() == 'ago' for k in _子(c, 'npadvmod')]
         出 += [_角(v, '久' if _有多久(x) else '為', x, 'for', '多久') for _, x in _介(v, ('for',)) if 是時間(x)]
         出 += [_角(v, '久', x, 'in', '多久') for _, x in _介(v, ('in',)) if 是時間(x) and any((c.dep_ == 'nummod' for c in x.children))]
-        出 += [_角(v, '久', x, '', '多久') for x in [*(y for c in _子(v, 'npadvmod') for y in [c, *(k for k in c.children if k.dep_ == 'conj' and 是時間(k))]), *(c for c in _子(v, 'dobj') if _睡多久(v, c))] if 是時間(x) and any((c.dep_ == 'nummod' for c in x.children)) and (not any((c.text.lower() in ('every', 'each') for c in x.children)))]
+        出 += [_角(v, '久', x, '', '多久') for x in [*(y for c in _子(v, 'npadvmod') for y in [c, *(k for k in c.children if k.dep_ == 'conj' and 是時間(k))]), *(c for c in _子(v, 'dobj') if _睡多久(v, c))] if 是時間(x) and any((c.dep_ == 'nummod' for c in x.children)) and (not any((c.text.lower() in ('every', 'each') for c in x.children))) and (not _某一天(x))]
     return 出
 
 def 跟誰比(句, 文, 行們):
@@ -384,6 +390,7 @@ def 跟誰比(句, 文, 行們):
         出 += [_角(v, '比', x, 介.text.lower(), '跟誰比') for 介, x in _介(v, ('than',))]
         出 += [_角(v, '比', x, 介.text.lower(), '跟誰比') for 介 in _家(v) if 引比的(介) for c in 介.children if c.dep_ == 'prep' for k in c.children if k.dep_ == 'pobj' for x in 展(k)]
         出 += [] if v.lemma_ == 'be' else [_角(v, '量', 實(k), 號(a), '跟誰比') for a in _家(v) if a.pos_ in ('ADJ', 'ADV') for k in a.children if k.dep_ == 'npadvmod' and k.text.lower() != 'times']
+        出 += [_角(v, '比', x, 'as', '跟誰比') for c in _子(v, 'dobj') for 介 in [*c.subtree, *v.children] if 介.text.lower() == 'as' and 介.dep_ == 'prep' and (介.i > c.i) and any((k.text.lower() == 'same' and k.i < 介.i for k in c.children)) for k in 介.children if k.dep_ == 'pobj' for x in 展(k)]
         出 += [_角(v, '比', x, 'as', '跟誰比') for 介, x in _介(v, ('as',)) if any((t.text.lower() == 'as' and t.i < 介.i for t in 文))]
     return 出
 
@@ -482,6 +489,8 @@ def 沒讀到(句, 文, 行們):
     各 = any((d['依據'].endswith(' each') for d in 語.取欄(行們, '角')))
     數 = [(int(d['位']), int(d['位']) + len(d['原字'])) for d in 語.取欄(行們, '數')]
     出 += [號(t) for t in 文 if (t.pos_ in ('ADJ', 'ADV', 'NUM') or t.text.lower() in ('each', 'apiece')) and t.text.lower() not in 表()['虛字'] and (not (各 and t.text.lower() == 'each')) and (t.idx not in 蓋) and (not any((a <= t.idx < b for a, b in 數))) and (號(t) not in 出)]
+    用過 = [(int(d['位']), int(d['位']) + len(d['原字'])) for d in 語.取欄(行們, '用處') if d['哪種'] in ('最多', '最少', '大約')]
+    出 = [x for x in 出 if not any((號(t) == x and (any((a <= t.idx < b for a, b in 用過)) or (t.text.lower() == 'only' and t.i and (文[t.i - 1].text.lower() == 'not'))) for t in 文))]
     互 = {t.idx for t in 文[1:] if t.text.lower() == 'other' and 文[t.i - 1].text.lower() == 'each'}
     修到 = {d['位'] for d in 語.取欄(行們, '修')}
     出 = [x for x in 出 if x not in {d['號'] for d in 語.取欄(行們, '詞') if d['位'] in 修到}]

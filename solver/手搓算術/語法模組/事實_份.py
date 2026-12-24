@@ -83,6 +83,8 @@ class 份(一種):
             看.記下(群[0], 'how many are there：只講過這一群')
             要 = [*要[:3], 群[0], *要[4:]]
         for 主, 物 in 群們:
+            if (漏 := _只在比較裡(事們, [f for f in 份們 if (f[3], f[4]) == (主, 物)], 物, 看.提過)):
+                raise 分不清(f'{漏} 也是分出來的一種，只說了跟別種差多少，The rest 還不會把它扣掉')
             事們, 要 = _一群([*事們], 要, 看, 主, 物, [f for f in 份們 if (f[3], f[4]) == (主, 物)])
         if 要[0] == '份':
             raise 分不清(f'前面沒說過 {要[5]} 的有幾個')
@@ -107,6 +109,17 @@ def _也是一份(f, 份們, 群們, 提過):
     if f[3] not in (主, '那裡') or f[4] == 物 or 物 not in 提過 or (f[2] != 份們[0][2]) or (not (m := re.fullmatch('(.+) (\\S+)', 提過[f[4]].字.lower()))) or (_單(m[2]) != _單(提過[物].字.lower())) or (m[1] in {g[5].lower() for g in 份們}):
         return f
     return ['份', *f[1:3], 主, 物, m[1], f[5]]
+
+def _只在比較裡(事們, 份們, 物, 提過) -> str:
+    if 物 not in 提過 or not any((g[6] == '其餘' for g in 份們)):
+        return ''
+    講過, 群 = ({g[5].lower() for g in 份們 if g[6] != '其餘'}, _單(提過[物].字.lower()))
+    for x in (x for f in 事們 if f[0].startswith('比') for x in f[3:] if isinstance(x, str) and x in 提過 and (x != 物)):
+        字 = 提過[x].字.lower()
+        前, _, 尾 = 字.rpartition(' ')
+        if 前 and _單(尾) in (群.split()[-1], 'one') and (前 not in 講過) or (not 前 and 提過[x].類 == '未定' and (字 not in 講過)):
+            return 字
+    return ''
 
 def _單(字: str) -> str:
     import 詞形

@@ -29,7 +29,7 @@ def _問(料: 看, 行們, 料們) -> str:
         字, 否 = (字 | x, 否 or y)
         後 |= x if y else set()
     原 = {_根(d['原字']) for d in 料.全部('字')}
-    if 料.有字 & {'more', 'fewer', 'less', 'than'} or 料.全部('角', 角色='比'):
+    if 料.有字 & {'more', 'fewer', 'less', 'than'} or 料.比多少():
         raise 不懂('問的是差多少')
     if not 料.事們(h):
         字 |= 料.全字() - {'be', 'have', 'do'}
@@ -100,8 +100,30 @@ def _問(料: 看, 行們, 料們) -> str:
                 並 = [料2.意(x) for x in 料2.誰(a, 色) if x in 料2.卡 and 料2.意(x) & 份[中[0]][1]]
                 if len(並) > 1 and 0 < sum((bool(x & 要) for x in 並)) < len(並):
                     raise 不懂('那一份有好幾種，只問其中一種')
+    if len(中) == 1 and '@' in (位 := next((d['數位'] for d in 語.取欄(行們, '份') if d['號'] == 中[0]))):
+        料2 = 料們[int(位.split('@')[1]) - 1]
+        號們 = {n['跟'] for n in 料2.全部('數') if n['位'] == 位.split('@')[0]}
+        後動 = {v['號'] for v in 料2.動們 if v['情形'] != '不知道' and int(v['位'] or 0) > int(位.split('@')[0])}
+        件 = [料2.說(r['號'], r['誰'])[0] for r in 料2.全部('角', 角色='主') if r['號'] in 後動 and r['誰'] in 號們 and any((x['號'] in 後動 and x['寫的'] == '借主語' and (x['誰'] == r['誰']) for x in 料2.全部('角')))]
+        if len(件) > 1 and any((not x & 要 for x in 件)):
+            raise 不懂('那幾個做的不只一件事，只問其中一件')
+    if len(中) == 1 and any((g != 中[0] and 份[g][0] == 份[中[0]][0] and (份[中[0]][1] <= 份[g][1]) for g in 份)):
+        raise 不懂('那一份跟別份差在哪，沒讀到')
+    if len(中) == 1:
+        料2 = 料們[next((int(d['句']) for d in 語.取欄(行們, '份') if d['號'] == 中[0])) - 1]
+        if (沒 := ({w for x in 料2.全部('沒讀') if x['號'] in 料2.卡 for w in 料2.意(x['號'])} & 份[中[0]][1] - 字)):
+            raise 不懂(f"那一份還有 {'、'.join(sorted(沒))}，怎麼接的沒讀到")
+    問全 = 料.全字()
+    for r in 首料.全部('角'):
+        並 = [首料.意(x) for x in 首料.誰(r['號'], r['角色']) if x in 首料.卡 and x != 首號]
+        if r['角色'] != '主' and len(並) > 1 and (0 < sum((bool(x & 問全) for x in 並)) < len(並)):
+            raise 不懂('整群裡有好幾種，只問其中一種')
     if 'not' in 原 and (not 否):
         raise 不懂('有 not，沒讀到是哪一件事')
+    if 否 and 要 <= 後 and (len(中) != 1) and (頂 := [g for g in 份 if 份[g][1] and 份[g][2] not in ('其餘', '空') and ('不' not in 份[g][1]) and (份[g][0] == '群1' or not 份[份[g][0]][1])]) and all((份[g][0] in ('群1', *頂) or not 份[份[g][0]][1] for g in 份)):
+        沾 = [g for g in 頂 if 要 & 份[g][1]]
+        if len(沾) > 1 and 要 <= set().union(*(份[g][1] for g in 沾)) and all((any((要 & 份[g][1] == {w} for w in 要)) or 要 <= 份[g][1] for g in 沾)):
+            return ('問', ' '.join(沾), '都不是')
     if len(中) != 1:
         raise 不懂('對到兩份' if 中 else '沒有一份全部對得上')
     if 否 and 份[中[0]][0] in 份 and 後 & 份[份[中[0]][0]][1]:
@@ -120,6 +142,13 @@ def 答(題: str) -> tuple:
         return (None, '不歸它', 行們)
     if 語.取(行們, '不懂') or 語.取(行們, '空'):
         return (None, 行們[0], 行們)
+    原行 = 行們
+    if not 語.取欄(行們, '整')[0]['值']:
+        份們 = 語.取欄(行們, '份')
+        對 = [(a, b) for a in 份們 for b in 份們 if '/' in a['值'] and b['值'].isdigit() and (a['樣'] == b['樣']) and (a['從'] == b['從'] == '群1')]
+        if len(對) == 1 and (全 := (F(對[0][1]['值']) / F(對[0][0]['值']))).denominator == 1:
+            整 = 語.取欄(行們, '整')[0]
+            行們 = [語.行('整', '群1', 整['名'], 全, 整['句'])] + [x for x in 行們[1:] if 語.取欄([x], '份') and 語.取欄([x], '份')[0]['號'] != 對[0][1]['號']]
     問的 = 問(底[-1], 行們, 底[:-1])
     if 問的[0] == '不懂':
         return (None, '｜'.join(問的), 行們)
@@ -137,10 +166,28 @@ def 答(題: str) -> tuple:
             raise ValueError('分法不同，可能重疊')
         return 算(母) - sum((算(g) for g, (m, _, v) in 份.items() if m == 母 and v != '其餘'))
     d = {'號': 問的[1], '是': 問的[2]}
+    if d['是'] == '都不是':
+        們 = d['號'].split()
+        for 母 in {份[g][0] for g in 們}:
+            if not 群.不重疊(行們, 母):
+                return (None, '那幾份可能重疊', 行們)
+        try:
+            v = 總 - sum((算(g) for g in 們))
+        except ValueError as e:
+            return (None, str(e), 行們)
+        return (str(v), '｜'.join(問的), 原行) if v.denominator == 1 and v >= 0 else (None, f'不是整數：{v}', 行們)
     try:
         v = 算(d['號'])
         if d['是'] == '不是':
-            v = 算(份[d['號']][0] if d['號'] in 份 else '群1') - v
+            底號 = 份[d['號']][0] if d['號'] in 份 else '群1'
+            while 底號 in 份 and (not 份[底號][1]):
+                if {_根(x['原字']) for x in 語.取欄(底[-1], '字') + 語.取欄(底[-1], '詞')} & _剩:
+                    return (None, '問的是剩下的裡面不是的，還不會', 行們)
+                底號 = 份[底號][0]
+            問字 = 看(底[-1], 0).全字()
+            if 底號 in 份 and (not 份[底號][1] & 問字):
+                return (None, f"只說了 {'、'.join(sorted(份[底號][1]))} 裡的，別的沒說", 行們)
+            v = 算(底號) - v
     except ValueError as e:
         return (None, str(e), 行們)
     要 = 語.取(底[-1], '要')
@@ -156,4 +203,4 @@ def 答(題: str) -> tuple:
         return (None, '問的是幾分之幾', 行們)
     if v.denominator != 1 or v < 0:
         return (None, f'不是整數：{v}', 行們)
-    return (str(v), '｜'.join(問的), 行們)
+    return (str(v), '｜'.join(問的), 原行)

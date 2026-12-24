@@ -144,10 +144,11 @@ def _一個(料, n, i):
         if 料名 and _是混合(字(跟)):
             return 行(號們(裝 + [跟]), 料名[-1], '成分')
         return 行(號們(裝), 號們([跟]), '成分')
-    if 料.動們 and next((v['情形'] for v in 料.動們 if v['號'] == 動), '') in _還沒:
+    這時 = next((v['情形'] for v in 料.動們 if v['號'] == 動), '')
+    if 料.動們 and 這時 in _還沒 and (not (這時 == '能' and 色 == '主')):
         return 語.行('不懂', '幾成', f"{n['原字']} 這件事還沒發生", f'第{i}句')
-    誰 = [跟] if n['怎麼跟'] != '省略' else []
-    走了 = 料.類.get(動) in ('移動', *_減) and 色 == '主' and {m['修'].lower() for m in 料.修.get(動, [])} & {'away', 'out', 'off'}
+    誰 = [跟] if n['怎麼跟'] != '省略' else [d['誰'] for d in 角 if d['號'] == 跟 and d['角色'] == '內' and (d['誰'] in 料.卡)]
+    走了 = 這時 != '能' and 料.類.get(動) in ('移動', *_減) and (色 == '主') and {m['修'].lower() for m in 料.修.get(動, [])} & {'away', 'out', 'off'}
     if (料.類.get(動) in ('移動', *_減) and 色 == '受' or 走了) and (not 其他('為')):
         return 行(號們(誰), '', '拿走')
     if 色 == '樣' and 誰:
@@ -160,6 +161,8 @@ def _一個(料, n, i):
         份 = [w for m in 料.修.get(動, []) if (w := _哪一邊(m['修'].lower()))][:1]
         if 份:
             return 行(號們(誰), 份[0], '佔')
+    if 色 == '到' and 誰 and (n['怎麼跟'] == '其中'):
+        return 行(號們(誰), '', '佔')
     if not 在 or 色 in ('處', '從', '到'):
         return 語.行('不懂', '幾成', f"{n['原字']} 不知道是什麼的幾成", f'第{i}句')
     return 行(號們(誰), 號們(份), '佔')

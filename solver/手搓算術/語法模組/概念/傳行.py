@@ -10,7 +10,7 @@ from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
-_不算認領 = ('疑', '不懂', '空', '沒用', '沒乘', '清', '比誰')
+_不算認領 = ('疑', '不懂', '空', '沒用', '沒乘', '清', '憑', '比誰')
 一題最多, 留最後 = (200, 10)
 
 class 超時(Exception):
@@ -62,10 +62,10 @@ def _格(行: str) -> dict:
     try:
         return 語.拆(行)[1]
     except (KeyError, ValueError):
-        return {'全部': 行.split('｜')[1:]}
+        return {'全部': [行]}
 
 def _種(行: str) -> str:
-    return 行.split('｜', 1)[0]
+    return 語.種類(行)
 
 def _認領的(行: str) -> set:
     格們 = 登記()['認領'].get(_種(行))
@@ -102,7 +102,11 @@ class 桌:
 
     def 清了(self, k: int, 疑: str) -> bool:
         d = 語.取欄([疑], '疑')[0]
-        return any((j in (0, k) and _種(r) == '清' and (_格(r)['號'] == d['號']) and (_格(r)['為什麼'] == d['為什麼']) for _, j, r in self.行))
+        if '沒有跟到東西' in d['為什麼'] or '有數' in d['為什麼']:
+            return False
+        對 = lambda 種: [f for _, j, r in self.行 if j in (0, k) and _種(r) == 種 and ((f := _格(r))['號'] == d['號']) and (f['為什麼'] == d['為什麼'])]
+        憑們 = {f['誰'] for f in 對('憑') if f['原字']}
+        return any((f['誰說的'] in 憑們 for f in 對('清')))
 
     @property
     def 疑們(self) -> list:
@@ -176,7 +180,7 @@ class 桌:
         return ''
 
 def _成行(r) -> str:
-    return r if isinstance(r, str) else '｜'.join([type(r).__name__, *('' if x is None else ' '.join(map(str, x)) if isinstance(x, (tuple, list)) else str(x).replace('｜', ' ') for x in r)])
+    return r if isinstance(r, str) else 語.行(type(r).__name__, *('' if x is None else ' '.join(map(str, x)) if isinstance(x, (tuple, list)) else x for x in r))
 
 def _該讓(行: str) -> bool:
     import 文法部件
@@ -246,13 +250,13 @@ def _補空(b: 桌, 句們, 名們: list, 補, 用得到, 帳: 行帳) -> None:
         if 答覆:
             _收(b, 名, _試叫(名, 句們, b, 答覆)[0], b.推的, 帳)
 
-def 傳(句們: list, 順序=None, 基本們=None, 補=None, 用得到=None) -> 桌:
+def 傳(句們: list, 順序=None, 基本們=None, 補=None, 用得到=None, 只開=None) -> 桌:
     import 基本
     表 = 登記()
     帳 = _現在這題[-1] if _現在這題 else 行帳()
     b = 桌([基本.讀(s) for s in 句們] if 基本們 is None else [list(x) for x in 基本們])
     for 輪 in sorted({p['輪'] for p in 表['部件'].values()}):
-        們, 收 = ([k for k, p in 表['部件'].items() if p['輪'] == 輪], {})
+        們, 收 = ([k for k, p in 表['部件'].items() if p['輪'] == 輪 and (只開 is None or k in 只開)], {})
         for 名 in sorted(們, key=lambda k: 順序.index(k) if 順序 else 0):
             收[名] = _試叫(名, 句們, b)
         for 名 in 們:

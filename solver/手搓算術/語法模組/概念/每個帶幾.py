@@ -2,8 +2,10 @@
 from __future__ import annotations
 from fractions import Fraction as F
 from functools import lru_cache
+import 數詞
 import 螺旋語 as 語
 from 基本.查 import 用處的字, 數是, 查行
+from 概念 import 有一群
 
 class 不懂(Exception):
     pass
@@ -69,7 +71,7 @@ class 句(查行):
             w.修 = frozenset([_根(m['修']) for m in self.修.get(d['號'], []) if m['修'].lower() not in _不分種] + w.修數)
             w.多, w.冠, w.零 = (d['單複'] == '多', any((數是(n, '一個') for n in 跟)), any((n['值'] in ('0', 'no', 'none') for n in 跟)))
             w.專 = d['原字'][:1].isupper() and (not d['屬於'])
-            if w.幾 == 1 and (not w.多):
+            if w.幾 == 1 and (not w.多) and (not (幾[0]['原字'].lower() not in 數詞.冠 and self.誰(d['號'], '每'))):
                 w.幾 = None
             self.詞們.append(w)
         self.有 = {w.號: w for w in self.詞們}
@@ -114,7 +116,7 @@ def _冠當每(們):
                 continue
             帶 = [s.有[h] for h in s.誰(w.號, '帶') if h in s.有 and s.有[h].幾 is not None]
             if w.冠 and (not w.多):
-                中 += [(w, x, '冠') for 色, x in s.同事(w) if x.幾 is not None and 色 in ('受', '樣', '量', '價') and (x.名 != w.名) and (x.位 > w.位) and (not x.號.startswith('度量'))]
+                中 += [(w, x, '冠') for 色, x in s.同事(w) if x.幾 is not None and 色 in ('受', '樣', '量', '價') and (x.名 != w.名) and (x.位 > w.位) and (not x.號.startswith('度量') or (色 == '受' and 有一群._能裝(w.名)))]
             elif w.多 and 帶:
                 中.append((w, 帶[0], '帶'))
     for w, b, 種 in 中:
@@ -142,6 +144,8 @@ def _配每(s) -> list:
         if any((h not in s.有 for h in s.誰(a, '每'))):
             受 = [s.有[h] for 色 in ('受', '樣', '量', '價', '到') for h in s.誰(a, 色) if h in s.有 and s.有[h].幾 is not None and (h not in 用)]
             主 = [s.有[h] for h in s.誰(a, '主') if h in s.有] or [s.有[h] for h in s.誰(a, '受') if h in s.有 and s.有[h] not in 受]
+            if 受 and (not 主) and all((any((h in s.有 and s.有[h].幾 is not None for h in s.誰(x.號, '內'))) for x in 受)):
+                continue
             if 受 and (not 主):
                 raise 不懂(f'{受[0].幾} {受[0].名} 是每一個什麼的')
             for k in 主 if len(受) == 1 else []:

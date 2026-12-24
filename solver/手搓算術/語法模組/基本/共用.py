@@ -59,7 +59,7 @@ def 主型(t) -> str:
         return '人' if '人' in 文法部件.型別(t.text) or (not 文法部件.型別(t.text) and t.tag_ == 'NNP' and (t.ent_type_ in ('PERSON', ''))) else 文法部件.主型(t.text.lower())
     鎖 = 詞義.鎖(t.doc.text, t.idx)
     型 = 鎖.get('型別') if 鎖 else None
-    自 = 文法部件.主型(t.text)
+    自 = 文法部件.主型(t.text.lower() if t.i == 0 and t.pos_ == 'NOUN' else t.text)
     return 型 if 型 in 文法部件.字表()['主型先後'] and (not (型 == '東西' and 自 in ('家具', '車', '容器', '穿戴'))) else 自
 
 def 動們(文, 行們) -> list:
@@ -175,7 +175,7 @@ def 是人(t) -> bool:
     import 文法部件
     if t.pos_ == 'PRON':
         return '人' in 表()['代名詞'].get(t.text.lower(), '多') or t.text.lower() == 'them'
-    return t.pos_ == 'PROPN' or bool({'人', '一群人'} & set(文法部件.型別(t.text)))
+    return t.pos_ == 'PROPN' or bool({'人', '一群人'} & set(文法部件.型別(t.text.lower() if t.i == 0 and t.pos_ == 'NOUN' else t.text)))
 
 def 是時間(t) -> bool:
     import 骨架
@@ -198,6 +198,9 @@ def 是剩的(t) -> bool:
     if t.text.lower() != 'left' or t.dep_ == 'ROOT' or any((c.dep_ in ('nsubj', 'auxpass', 'dobj') for c in t.children)):
         return False
     return any((a.lemma_ in ('have', 'be', 'get') for a in t.ancestors))
+
+def 叫人算的(t) -> bool:
+    return t is not None and t.lemma_.lower() in 表()['叫人算的字'] and (t.text.lower() == t.lemma_.lower()) and (t.i == 0 or t.doc[t.i - 1].text.lower() in (',', 'and', 'then', 'please', ';')) and (not any((c.dep_ in ('nsubj', 'aux') for c in t.children)))
 
 def 是次數(t) -> bool:
     if t.text.lower() == 'once':

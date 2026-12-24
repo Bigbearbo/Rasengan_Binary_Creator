@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 import 螺旋語 as 語
-from 基本.共用 import 旁有硬幣, 表
+from 基本.共用 import 叫人算的, 旁有硬幣, 表
 from 詞網帳 import wn
 _要受 = {'交出去', '拿到', '用掉', '放', '用錢換進來', '用錢換出去'}
 
@@ -42,7 +42,7 @@ def 怪(句, 文, 行們) -> list:
             加(文.user_data['號'][t.i], '兩個人還是同一個人，看不出來')
         if t.dep_ == 'nsubj' and t.tag_ == 'NNS' and (t.head.tag_ == 'VBZ') and (t.i < t.head.i) and (not any((c.dep_ in ('conj', 'nummod') for c in t.children))) and any((c.dep_ in ('poss', 'det') for c in t.children)):
             加(文.user_data['號'][t.i], '單複數對不上，主詞可能剖錯')
-        if t.lemma_ == 'have' and {c.head.lemma_ for c in t.children if c.tag_ in ('WDT', 'WP')} | {t.head.lemma_ for c in t.children if c.tag_ in ('WDT', 'WP') and t.dep_ == 'relcl'} & {x.lemma_ for c in t.children if c.dep_ == 'dobj' for x in (c, *c.conjuncts)} - {'have'}:
+        if t.lemma_ == 'have' and t.dep_ == 'relcl' and any((c.tag_ in ('WDT', 'WP') for c in t.children)) and (t.head.lemma_ in {x.lemma_ for c in t.children if c.dep_ == 'dobj' for x in (c, *c.conjuncts)}):
             加(文.user_data['號'][t.i], '東西有它自己，可能掛錯')
         if t.tag_ == 'MD' and t.dep_ == 'aux' and (t.head.tag_ in ('VBD', 'VBZ')) and (not any((c.dep_ in ('neg', 'aux') and c != t for c in t.head.children))):
             加(文.user_data['號'][t.head.i], f'{t.text} 後面不是原形，不是助動詞')
@@ -85,7 +85,7 @@ def 怪(句, 文, 行們) -> list:
             pass
         elif 類.get(d['號']) in _要受 and d['號'] not in 自己會 and (d['情形'] not in ('不知道', '打算', '能', '必須', '不能')) and ('受' not in 色) and (not 色 & {'比', '價', '量', '帶'}):
             加(d['號'], f"{類[d['號']]}，可是沒有東西")
-        if '主' not in 色 and d['情形'] not in ('不知道', '打算', '能', '必須', '不能') and (not (len(動) == 1 and 文[0].tag_ == 'VB')):
+        if '主' not in 色 and d['情形'] not in ('不知道', '打算', '能', '必須', '不能') and (not (len(動) == 1 and 文[0].tag_ == 'VB')) and (not 叫人算的(next((t for t in 文 if 文.user_data['號'][t.i] == d['號']), None))):
             加(d['號'], '沒有誰做的')
         if d['原形'] != 'be' and (not wn.synsets(d['原形'], 'v')):
             加(d['號'], f"{d['原字']} 不是動詞")

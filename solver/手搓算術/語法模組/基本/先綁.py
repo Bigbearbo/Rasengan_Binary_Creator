@@ -11,6 +11,13 @@ def _量詞(t, 種=('時間', '度量')) -> bool:
     from 基本.共用 import 主型
     return t.text.isalpha() and t.text.islower() and (t.text in ('times', 'time') or 主型(t) in 種)
 
+def 名字後面的說明(原):
+    for t in 原[:-6]:
+        if _大(t) and t.i and (原[t.i - 1].pos_ == 'VERB') and (原[t.i + 1].text == ',') and (原[t.i + 2].text.lower() in ('his', 'her', 'their')) and (原[t.i + 3].pos_ == 'NOUN') and (原[t.i + 4].text == ',') and _是數(原[t.i + 5]):
+            i = t.i
+            return ({i + 1: (i, 'punct', 'PUNCT', ','), i + 2: (i + 3, 'poss', 'PRON', 'PRP$'), i + 3: (i, 'appos', 'NOUN', 'NN'), i + 4: (i, 'punct', 'PUNCT', ',')}, {})
+    return None
+
 def 數字和單位(原):
     for t in 原[:-3]:
         if _是數(t) and 原[t.i + 1].text == '-' and _量詞(原[t.i + 2], ('時間', '度量', '錢')) and (原[t.i + 3].text != '-') and (原[t.i + 3].pos_ in ('NOUN', 'ADJ')) and (原[t.i + 3].text.lower() not in ('old', 'long', 'wide', 'tall', 'high', 'deep')) and (not t.whitespace_):

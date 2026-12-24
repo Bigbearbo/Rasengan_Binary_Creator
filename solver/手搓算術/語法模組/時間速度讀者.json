@@ -112,6 +112,7 @@
   "sell"
  ],
  "不懂": "\\b(?:if|about|nearly|almost|at least|at most|twice|half as|faster|slower|later|earlier|more than|less than|except|each way|toward|towards|takes? (?!an? |x )[A-Za-z]+ (?:\\d+|an?)|percent (?:per|every|each)|[AP]M after|\\d% (?:per|every|each))\\b",
+ "跟誰比": "(?i)\\bthan (?!\\d|x\\b|half\\b|an? |one\\b|two\\b|three\\b|four\\b|five\\b|six\\b|seven\\b|eight\\b|nine\\b|ten\\b)|\\bas (?:far|long|fast|many|much)\\b.* as\\b",
  "接著": [
   "then",
   "next",

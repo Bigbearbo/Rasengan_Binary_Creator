@@ -1,0 +1,102 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import re
+import 問句還原
+import 數詞
+import 詞形
+import 螺旋語 as 語
+_主 = "(?:(?:The|His|Her|Their|My|Each) )?[A-Za-z]+(?:'s [a-z]+)?(?: and [A-Z][a-z]+)?"
+_物 = 'x(?: [a-z][a-z-]*){1,4}?'
+_最後 = '(?:at|by|in) the (?:very )?end(?: of (?:the|this|that) (?:day|week|month|year|trip|game|party))?|in the end|afterwards?|now|(?:over )?in total'
+_不能拿掉 = '\\b(?:still|another|additional|extra|enough|at least|only|more|fewer|less)\\b|\\d'
+
+def _三單(主: str, 動: str) -> str:
+    們 = ' and ' in 主 or 主.split()[0].lower() in ('they', 'we', 'you', 'i')
+    return 動 if 們 else 問句還原._形('does', 動)
+
+def _有(主: str) -> str:
+    return 'have' if _三單(主, 'go') == 'go' else 'has'
+
+def _剩(句, _):
+    if (m := re.fullmatch(f'({_主}) (?:is|are|was|were|will be|has been) left with ({_物})(?: ({_最後}))?\\.', 句)):
+        yield (f'{m[1]} {_有(m[1])} {m[2]} left.', 'left with＝剩下')
+    if (m := re.fullmatch(f'({_主}) (?:is|are|was|were) left ({_物}) with(?: ({_最後}))?\\.', 句)):
+        yield (f'{m[1]} {_有(m[1])} {m[2]} left.', 'left with＝剩下')
+    if (m := re.fullmatch(f'({_主}) (?:end|ends|ended) up with ({_物})(?: ({_最後}))?\\.', 句)):
+        yield (f'{m[1]} {_有(m[1])} {m[2]} now.', 'ended up with＝最後有')
+    if (m := re.fullmatch(f"({_物}) (?:(?:will )?remain(?:s|ed)?|(?:is|are|was|were|will be) (?:remaining|left over|left))(?: ((?:in|on|at) [a-z' ]+))?(?: ({_最後}))?\\.", 句)):
+        yield (f"There are {m[1]} left{(' ' + m[2] if m[2] else '')}.", 'remained＝剩下')
+    if (m := re.fullmatch(f'({_主}) (has|have|had) ({_物}) remaining(.*)\\.', 句)):
+        yield (f'{m[1]} {m[2]} {m[3]} left{m[4]}.', 'remaining＝剩下')
+
+def _要做(句, 描述們):
+    if (m := re.fullmatch(f"({_主}) (?:needs? to|has to|have to|must|should|can|could|is able to|are able to|wants? to|plans? to) ([a-z]+) ({_物}|x)(| for [a-z' ]+| to [A-Z][a-z]+)\\.", 句)):
+        做過 = any((w != m[2] and 詞形.動詞原形(w) == m[2] for s in 描述們 for w in re.findall('[a-z]+', s)))
+        if not 做過 and ' to ' not in m[3] + m[4].removeprefix(' to ') and (not re.search(_不能拿掉, m[3] + m[4])) and (not re.fullmatch('hold|fit|carry|seat|contain|store|be|have', m[2])) and (詞形.動詞原形(m[2]) == m[2]):
+            yield (f'{m[1]} {_三單(m[1], m[2])} {m[3]}{m[4]}.', f'問的是要 {m[2]} 多少')
+
+def _到最後(句, 描述們):
+    m = re.fullmatch(f'(.+?\\b(?:left|has|have)\\b.*?) (?:after|once) ((?:all (?:of )?)?(?:these|those|this|that|his|her|their|the|paying|[a-z]+ing)\\b[^,]*)\\.', 句)
+    if not m or re.search('\\d|\\b(?:first|second|third|last|next|one|two|three|four|five|x|if|before|then)\\b|\\b(?:' + '|'.join(('days?', 'weeks?', 'months?', 'years?', 'hours?', 'minutes?', 'morning', 'Monday', 'Friday')) + ')\\b', m[2]):
+        return
+    if re.match('(?:all (?:of )?)?(?:these|those|this|that)\\b', m[2]):
+        yield (m[1] + '.', f'after {m[2]}＝題目說的都算完')
+        return
+    動們 = {詞形.動詞原形(w) for w in re.findall('[a-z]+', m[2]) if w.endswith('ing')} - {None}
+    末 = next((s for s in reversed(描述們) if re.search('\\d', s)), '')
+    幹 = lambda w: 詞形.幹(w) or w
+    東西 = {幹(w) for w in re.findall('[a-z]+', m[2]) if not w.endswith('ing')} - {'all', 'of', 'the', 'his', 'her', 'their', 'and', 'for', 'to'}
+    if 動們 and 動們 <= {詞形.動詞原形(w) for w in re.findall('[a-z]+', 末)} and (東西 <= {幹(w) for w in re.findall('[a-z]+', 末)}):
+        yield (m[1] + '.', f'題目最後講的就是 {m[2]}')
+
+def _人們(描述們, 型別=('人',)) -> set:
+    import 接基本行
+    return {d['原字'] for s in 描述們 for d in 語.取欄(接基本行.基本行(s), '詞') if d['型別'] in 型別}
+
+def _大家(句, 描述們):
+    合 = '(?:altogether|together|in total|combined)'
+    名 = _人們(描述們)
+    if (m := re.fullmatch(f'(?:(?:The|These|All) )(two|three|four|five|six) (?:[a-z]+ )?[a-z]+ ([a-z]+) (x .+?) {合}(?: in total)?\\.', 句)):
+        if len(名) == 數詞.個[m[1]]:
+            yield (f'They {m[2]} {m[3]} in total.', f'題目剛好講了這 {數詞.個[m[1]]} 個人')
+    if (m := re.fullmatch(f'([A-Z][a-z]+) and ([A-Z][a-z]+) ([a-z]+) (x .+?) {合}\\.', 句)):
+        if _人們(描述們, ('人', '一群人')) == {m[1], m[2]}:
+            yield (f'They {m[3]} {m[4]} in total.', '題目剛好講了這兩個人')
+
+def _同義(句, 描述們):
+    if re.search('\\bin all\\.$', 句):
+        yield (re.sub('\\bin all\\.$', 'in total.', 句), 'in all＝in total')
+    if (m := re.fullmatch('(.+ had x .+?) originally\\.', 句)):
+        yield (f'{m[1]} at first.', 'originally＝at first')
+    if (m := re.fullmatch(f'({_物}) belong(?:s|ed)? to ([A-Z][a-z]+|him|her|them)\\.', 句)):
+        yield (f"{ {'him': 'He', 'her': 'She', 'them': 'They'}.get(m[2], m[2])} {('own' if m[2] == 'them' else 'owns')} {m[1]}.".strip(), 'belong to＝own：借出去的還是他的')
+    if (m := re.fullmatch(f'({_主}|A [a-z]+ [a-z ]+?) (?:takes|took) x (hours|minutes|seconds|days) to ([a-z]+) (\\d[\\d./]* [a-z]+)( .+)?\\.', 句)) and {*re.findall('[a-z]+', m[5] or '')} <= {w for s in 描述們 for w in re.findall('[a-z]+', s)}:
+        yield (f"{m[1]} {_三單(m[1], m[3])} {m[4]}{m[5] or ''} in x {m[2]}.", 'takes … to …＝花這麼久')
+    if (m := re.fullmatch('It (?:takes|took) (him|her|them|[A-Z][a-z]+) x (hours|minutes|seconds|days|weeks) to ([a-z]+) (\\d[\\d./]*(?: [a-z]+){1,3}|(?:the|all|his|her)(?: [a-z]+){1,4})\\.', 句)):
+        誰 = {'him': 'He', 'her': 'She', 'them': 'They'}.get(m[1], m[1])
+        yield (f'{誰} {_三單(誰, m[3])} {m[4]} in x {m[2]}.', 'takes … to …＝花這麼久')
+    if (m := re.fullmatch('(The [a-z ]+?s) cost x (dollars|cents) in total\\.', 句)):
+        yield (f'{m[1]} cost x {m[2]}.', '那一堆合起來的價錢')
+    if re.fullmatch('The total (?:cost|price|bill|amount(?: of money)?)(?: in (dollars|cents))? (?:is|was) x\\.', 句) and len((名 := _人們(描述們))) == 1:
+        動 = {詞形.動詞原形(w) for s in 描述們 for w in re.findall('[a-z]+', s)}
+        if 'buy' in 動 and (not 動 & {'sell', 'return', 'earn', 'receive'}):
+            yield (f"{名.pop()} spends x {('cents' if 'cents' in 句 else 'dollars')} in total.", '只有一個人買東西，總花費＝他花的錢')
+    if (m := re.fullmatch('The change (he|she|they|[A-Z][a-z]+) (?:received|receives|gets|got|should (?:get|receive)|will (?:get|receive)) is x\\.', 句)):
+        yield (f"{m[1][0].upper()}{m[1][1:]} {_三單(m[1], 'get')} x dollars in change.", 'change＝找的錢')
+    if (m := (re.fullmatch('(?:The cashier |He |She |They )?(?:(?:should|will|must) )?(?:gives?|gets?|receives?) (?:(him|her|them) )?back x (dollars|cents)\\.', 句) or re.fullmatch('The cashier (?:should|will|must) (?:give|return) (him|her|them) x (dollars|cents) in change\\.', 句))):
+        誰 = {'him': 'He', 'her': 'She', 'them': 'They'}.get(m[1]) or next((w for w in ('He', 'She', 'They') if 句.startswith(w + ' ')), '')
+        if 誰:
+            yield (f"{誰} {('get' if 誰 == 'They' else 'gets')} x {m[2]} in change.", '拿回來的＝找的錢')
+
+def 換們(句: str, 描述們=()) -> list:
+    出, 見 = ([], {句})
+    待 = [(句, '')]
+    while 待:
+        這, 因 = 待.pop(0)
+        for 換 in (_同義, _大家, _到最後, _剩, _要做):
+            for 新, 為 in 換(這, 描述們):
+                if 新 not in 見:
+                    見.add(新)
+                    出.append((新, f'{因}、{為}'.strip('、')))
+                    待.append(出[-1])
+    return 出

@@ -25,7 +25,7 @@ def 斜線的每(句) -> list:
     return 出
 
 def 夾在中間的合計(句) -> list:
-    return [(m.start(), m.end(), [('altogether', m.start())]) for m in re.finditer('\\bin (?:all|total)(?= and )', 句)]
+    return [(m.start(), m.end(), [('altogether', m.start())]) for m in re.finditer('\\bin (?:all|total)(?= and )|\\bin all(?=[.,?!]|$)', 句)]
 
 def 長乘寬(句) -> list:
     return [(m.start(1), m.end(1), [('by', m.start(1))]) for m in re.finditer('(?<=\\d )([x×])(?= \\d)', 句)]
@@ -87,6 +87,24 @@ def 鈔票(句) -> list:
 def _是數(字: str) -> bool:
     import 數
     return 數.取值(字) is not None
+
+def 跟誰比(句) -> list:
+    from 基本.共用 import 表
+    from 詞網帳 import wn
+    用 = 表()['用處']
+    return [(m.start(), m.end(), [('than', m.start())]) for m in re.finditer('\\b(?:as )?compared (?:to|with)\\b', 句) if any((w in 用['比多少'] or (w.endswith('er') and w not in 用['另外的'] and (wn.synsets(w, 'a') or wn.synsets(w, 'r'))) for w in re.findall('[a-z]+', 句[:m.start()].lower()))) and (not re.search('\\bthan\\b', 句))]
+
+def 每一個的(句) -> list:
+    return [(m.start(), m.end(), [('Each' if m[0][0].isupper() else 'each', m.start())]) for m in re.finditer('\\b(?:[Ee]very|[Ee]ach) (?:single )?one(?= of (?:the|his|her|their|its|my|these|those)\\b)', 句)]
+
+def 幾個裡面幾個(句) -> list:
+    return [(m.start(1), m.end(1), []) for m in re.finditer('(?<=\\d )(out )(?=of (?:the )?\\d)', 句)]
+
+def 省掉的那是(句) -> list:
+    return [(m.start(1), m.start(1), [('which is ', None)]) for m in re.finditer('(?<=[a-z]), (\\d+) (?:more|fewer|less) than (?=[A-Z][a-z]+[.,])', 句)]
+
+def 列在後面(句) -> list:
+    return [(m.start(), m.end(), []) for m in re.finditer('(?<=[a-z] )the following(?: [a-z]+)?: (?=[\\da-z])', 句)]
 
 def 旁的話(句) -> list:
     import 字義

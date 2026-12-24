@@ -515,8 +515,8 @@ def _掉了又撿回來(q, 問, 表, r) -> str:
     return ''
 
 def _把沒問的人也加進去(q, 問, 表, r) -> str:
-    m = re.search('(?m)^問 (\\w+)\\s*$', 表)
-    加 = m and re.search(f'(?m)^t\\d+ 加總\\({re.escape(m[1])}, ([^)]*)\\)', 表)
+    m = re.search('(?m)^問 (\\w+)(?:\\.\\w+@t\\d+)?\\s*$', 表)
+    加 = m and re.search(f'(?m)^t\\d+ 加總\\({re.escape(m[1])}(?:\\.\\w+@t\\d+)?, ([^)]*)\\)', 表)
     if not 加 or re.search('(?i)\\b(?:they|their|them|others?|rest|each|all|everyone|both|than|average)\\b', 問):
         return ''
     員 = list(dict.fromkeys((x.strip().split('.')[0] for x in 加[1].split(','))))
@@ -655,7 +655,7 @@ def 問句沒用到(q: str, 表: str, 算過=()) -> str:
     句們 = [s for s in 題文正規.切句(q.strip()) if s.strip()]
     if len(句們) < 2:
         return ''
-    if (漏 := (_所問物只說有一些(q, 句們) or _倍數說得不準(句們) or _占比的母群沒給數(句們) or _問的是另一個(句們) or _問的地方沒講過(句們) or _有人進出沒算到(q, 句們, 算過) or _買了沒說多少錢(句們))):
+    if (漏 := (_所問物只說有一些(q, 句們) or _倍數說得不準(句們) or _占比的母群沒給數(句們) or _問的是另一個(句們) or _有人進出沒算到(q, 句們, 算過) or _買了沒說多少錢(句們))):
         return 漏
     if not 表:
         return ''
@@ -663,20 +663,25 @@ def 問句沒用到(q: str, 表: str, 算過=()) -> str:
         return 漏
     return '' if '問 圖形所求' in 表 else _問的東西沒給數(句們)
 
-def _問的地方沒講過(句們) -> str:
-    from 詞網帳 import wn
-    from 大類小類 import _是一種
-    import 份與整體
-    m = re.search('(?i)\\b(?:in|inside|on) (?:the|his|her|their|my|its) (?:[a-z]+ )?(?!(?:now|left|altogether)\\b)([a-z]+)(?: now| left| altogether| in total)?\\s*\\?\\s*$', 句們[-1])
-    if not m or re.search('(?i)\\b(?:left|remain|remains|remaining)\\b|\\d', 句們[-1]):
-        return ''
-    處, 義 = (m[1].lower(), wn.synsets(m[1].lower(), 'n'))
-    if not 義 or not {x.name() for p in 義[0].hypernym_paths() for x in p} & {'container.n.01', 'furniture.n.01', 'room.n.01'}:
-        return ''
-    字們 = {w.lower() for s in 句們[:-1] for w in re.findall('[A-Za-z]+', s)}
-    if any((份與整體.根(w) == 份與整體.根(處) or _是一種(w, 處) or _是一種(處, w) for w in 字們)):
-        return ''
-    return f"{m[0].rstrip('? ')}"
+def 問句沒用到_照基本行(描述們: list, 問句: str) -> str:
+    import 接基本行
+    from 基本.中文.斷 import 表 as 中文表
+    from 基本.查 import 用處的字
+    組 = set(中文表['量詞']['組'].split())
+
+    def 收(句):
+        行 = [x.split('｜') for x in 接基本行.基本行(句)]
+        return ({x[4].lower() for x in 行 if x[0] == '詞' and x[2] == '時間'}, {x[2] for x in 行 if x[0] in ('修', '代') and x[-1] in ('量詞', '認量詞')} & 組)
+    時們, 組們 = (set().union(*z) for z in zip(*(收(s) for s in 描述們))) if 描述們 else (set(), set())
+    問時, 問組 = 收(問句)
+    問行 = [x.split('｜') for x in 接基本行.基本行(問句)]
+    問的 = {x[4] for x in 問行 if x[0] == '數' and x[1] == 'x'}
+    說過 = {x[4] for s in 描述們 for x in (y.split('｜') for y in 接基本行.基本行(s)) if x[0] == '詞'}
+    不擋 = any((x[0] == '角' and x[2] == '剩' for x in 問行)) or any((x[0] == '數' and x[1] != 'x' for x in 問行))
+    if not 不擋 and (沒說 := next((x[4] for x in 問行 if x[0] == '詞' and x[2] in ('地方', '容器', '家具') and (x[1] not in 問的) and (x[4] not in 說過)), '')):
+        return 沒說
+    不管 = 用處的字('現在', '一開始') | (用處的字('今天') if not 時們 else set())
+    return next(iter(sorted(問時 - 時們 - 不管) + sorted(問組 - 組們)), '')
 
 def _問的是另一個(句們) -> str:
     import 份與整體

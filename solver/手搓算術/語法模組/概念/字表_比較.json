@@ -1,7 +1,6 @@
 {
  "說明": "共用概念「比較」的字（視窗opus2號 2026-12-24 草稿，等 概念\\字表.json 定格式再併進去）。一個字一個意思，不寫句型。",
  "多": [
-  "多",
   "more",
   "greater",
   "higher",
@@ -12,7 +11,6 @@
   "above"
  ],
  "少": [
-  "少",
   "fewer",
   "less",
   "lower",
@@ -45,6 +43,20 @@
   "cold": "溫度",
   "cool": "溫度"
  },
+ "不照規則": {
+  "farther": "far",
+  "further": "far"
+ },
+ "一趟的屬性": [
+  "遠",
+  "長",
+  "快"
+ ],
+ "一趟的量": [
+  "distance",
+  "time",
+  "speed"
+ ],
  "屬性動": {
   "weigh": "重",
   "cost": "價錢",
@@ -110,6 +122,83 @@
   "contain",
   "be",
   "keep"
+ ],
+ "計": [
+  "many",
+  "much"
+ ],
+ "盡量": [
+  "possible",
+  "can",
+  "could"
+ ],
+ "重說": {
+  "do": "do",
+  "does": "do",
+  "did": "do",
+  "have": "have",
+  "has": "have",
+  "had": "have",
+  "is": "be",
+  "are": "be",
+  "was": "be",
+  "were": "be"
+ },
+ "現在字": [
+  "now",
+  "currently"
+ ],
+ "先後字": [
+  "first",
+  "then",
+  "next",
+  "later",
+  "finally",
+  "afterwards"
+ ],
+ "不擋的疑": [
+  "沒有跟到東西",
+  "沒讀到",
+  "有數，可是沒進任何一件事",
+  "可是沒有東西"
+ ],
+ "成組": [
+  "pair",
+  "pairs",
+  "set",
+  "sets",
+  "dozen",
+  "dozens"
+ ],
+ "第幾個": [
+  "first",
+  "second",
+  "third",
+  "fourth",
+  "fifth",
+  "sixth",
+  "last",
+  "next",
+  "other",
+  "former",
+  "latter",
+  "one",
+  "youngest",
+  "oldest"
+ ],
+ "不是名字": [
+  "there",
+  "this",
+  "that",
+  "these",
+  "those",
+  "who",
+  "which",
+  "what",
+  "each",
+  "both",
+  "all",
+  "none"
  ],
  "合起來": [
   "sum",

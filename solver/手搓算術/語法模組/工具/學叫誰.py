@@ -12,7 +12,7 @@ sys.path.insert(0, str(根))
 最少 = 60
 
 def 部件們() -> dict:
-    return {k: p for k, p in json.loads((根 / '部件登記.json').read_text(encoding='utf-8'))['部件'].items() if '輪' in p and p['收'] != '前行'}
+    return {k: p for k, p in json.loads((根 / '部件登記.json').read_text(encoding='utf-8'))['部件'].items() if '輪' in p and p['收'] == '一句'}
 
 def 記(題檔, 出):
     from 概念 import 傳行

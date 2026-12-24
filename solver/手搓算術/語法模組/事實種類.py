@@ -37,6 +37,7 @@ def 性質(格們) -> dict:
 
 class 一種:
     名, 是事件, 不進帳, 搬東西, 說有多少, 看同問, 整句歸我, 重播欄 = ('', False, False, False, False, False, False, ())
+    分單複 = True
 
     def __init__(self, 名: str=''):
         self.名 = self.名 or 名

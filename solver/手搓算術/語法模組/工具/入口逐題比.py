@@ -24,13 +24,31 @@ def 讀題(檔: str) -> list:
 def 判(r: dict, 標) -> str:
     return 判分('例外' if r.get('出錯') else r['判'], r.get('答'), 標, 答們=r.get('答們'), 收據=r)
 
-def 跑(題檔: str, 出檔: str) -> None:
+def 查叫誰(題: str, 查: bool) -> dict:
+    if not 查:
+        return {'檢查': False}
+    try:
+        import 題文正規
+        from 概念 import 傳行
+        句們 = [x for x in 題文正規.切句(題, '縮寫合併') if not x.strip().endswith('?')]
+        return {'檢查': True, '漏叫': [list(x) for x in 傳行.傳(句們).漏叫()]} if 句們 else {'檢查': False, '因': '只有問句'}
+    except Exception as e:
+        return {'檢查': False, '因': repr(e)[:80]}
+
+def 印叫誰(收據們: list) -> None:
+    查過 = [(號, x['漏叫']) for 號, x in 收據們 if x['檢查']]
+    漏 = [(號, x) for 號, x in 查過 if x]
+    print(f'叫誰：檢查過 {len(查過)} 題（零漏叫 {len(查過) - len(漏)}、有漏叫 {len(漏)}），未檢查 {len(收據們) - len(查過)} 題')
+    for 號, x in 漏[:20]:
+        print(f'  漏叫 {號}｜' + '；'.join((f'{a}：{c}' for a, _, c in x)))
+
+def 跑(題檔: str, 出檔: str, *旗) -> None:
     sys.path[:0] = [_根]
     題檔, 出檔 = (os.path.abspath(題檔), os.path.abspath(出檔))
     os.chdir(_根)
     os.environ['詞類帳寫'] = '0'
     import 描述入口
-    計, 因計 = (collections.Counter(), collections.Counter())
+    計, 因計, 叫們 = (collections.Counter(), collections.Counter(), [])
     with open(出檔, 'w', encoding='utf-8', newline='\n') as f:
         for 號, 題, 標 in 讀題(題檔):
             try:
@@ -43,10 +61,12 @@ def 跑(題檔: str, 出檔: str) -> None:
                 因計[re.sub('：.*', '', r['因'])] += 1
             if 果 in ('錯', '例外'):
                 print(f"{果} {號}｜{題}｜標 {標}｜答 {r['答']} {r['因']}", flush=True)
-            f.write(json.dumps({'題號': 號, '題': 題, '標': 標, '果': 果, '答': str(r['答']), '因': r['因'], '行': [*r['行們'], '──', *r['問行們'], *r['選']]}, ensure_ascii=False) + '\n')
+            叫們.append((號, 查叫誰(題, '--查叫誰' in 旗)))
+            f.write(json.dumps({'題號': 號, '叫誰': 叫們[-1][1], '題': 題, '標': 標, '果': 果, '答': str(r['答']), '因': r['因'], '行': [*r['行們'], '──', *r['問行們'], *r['選']]}, ensure_ascii=False) + '\n')
     print('合計 ' + '、'.join((f'{k} {v}' for k, v in 計.most_common())))
     for k, v in 因計.most_common(12):
         print(f'  拒 {v}｜{k}')
+    印叫誰(叫們)
 
 def 比(前檔: str, 後檔: str) -> int:
     前, 後 = ({d['題號']: d for d in map(json.loads, open(x, encoding='utf-8'))} for x in (前檔, 後檔))
@@ -63,4 +83,4 @@ def 比(前檔: str, 後檔: str) -> int:
     return 1 if 變 else 0
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    raise SystemExit({'跑': 跑, '比': 比}[sys.argv[1]](*sys.argv[2:4]))
+    raise SystemExit({'跑': 跑, '比': 比}[sys.argv[1]](*sys.argv[2:4 + (sys.argv[1] == '跑')]))

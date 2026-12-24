@@ -679,7 +679,19 @@ def _起首(s: str, 題: _題) -> str:
     頭 = s.split(' ', 1)[0]
     return s if 頭 in 題.名單 else s[0].lower() + s[1:]
 
+def _大數換成數字(題文: str) -> str | None:
+    import 數
+    import 數詞
+    for x in sorted(數.吃數(題文), key=lambda x: -x.起):
+        if {w.rstrip('s') for w in re.findall('[a-z]+', x.字.lower())} & {*數詞.倍} and x.值.denominator == 1:
+            if re.match('-[a-z]', 題文[x.迄:]):
+                return None
+            題文 = 題文[:x.起] + str(x.值) + 題文[x.迄:]
+    return 題文
+
 def 接(題文: str) -> dict | None:
+    if (題文 := _大數換成數字(題文)) is None:
+        return None
     try:
         題 = _讀(題文)
         if not 題:

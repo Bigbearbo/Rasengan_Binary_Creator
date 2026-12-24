@@ -25,8 +25,19 @@ class 找錢(一種):
             return (人.pop(), '付錢的那個人') if len(人) == 1 else (None, '找錢給誰沒說')
         return None
 
+    def _換成錢(self, f, 看):
+        價 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[0] == '率' and g[4] == f[4] and ('裝' in 看.角色(g))]
+        if f[4] not in 看.提過 or 看.提過[f[4]].類 == '錢' or (not 價):
+            return f
+        if len(價) > 1 or not _是數(價[0][6]):
+            raise 分不清(f'{看.叫(f[4])} 一張多少，說了好幾種')
+        return [*f[:4], 價[0][5], *(str(Fraction(str(x)) * Fraction(str(價[0][6]))) if _是數(x) else x for x in f[5:7]), *f[7:]]
+
+    def 變成(self, f, 看):
+        return [self._換成錢(f, 看)]
+
     def _付找(self, 事們, 人, 看):
-        們 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[0] == self.名]
+        們 = [self._換成錢(看.換(g, 看.帳.填), 看) for g in 看.帳.事實 if g[0] == self.名]
         們 = [g for g in 們 if g[3] == 人 and 'x' not in g]
         return ([g[5] for g in 們 if _是數(g[5])], [g[6] for g in 們 if _是數(g[6])])
 

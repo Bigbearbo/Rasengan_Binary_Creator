@@ -425,6 +425,8 @@ def 讀(句: str) -> list:
         return []
     if _表['每天幾個讓給率讀者'] and _每天幾個(r):
         return []
+    if re.search(_表['跟誰比'], 句):
+        return _整句式(r)
     if (行們 := _有進出(句)):
         return 行們
     if _整句式(r):
@@ -441,11 +443,7 @@ _花主 = "(?:(?:Then|And|But|Finally,?|After that,?) )?(?P<s>(?P<二>[A-Z][a-z]
 _花尾 = "(?P<v>[a-z]+ing)(?P<物>(?: (?!(?:and|or|but|while|which|that|who|before|after|than|as|when|if|then|every|each|per|times?|days?|hours?|minutes?|seconds?|weeks?|total|all|altogether|more|less|longer|half|twice|together|one|two|three|four|five|six|seven|eight|nine|ten)\\b)[a-z'’-]+){0,7}?)"
 _花段 = f'(?P<n>{_N}) (?P<u>{_T})(?: (?P<e>per|a|an|every|each) (?P<t>day|night|week))? {_花尾}'
 _花做 = re.compile(f'{_花主} {_花段}(?P<合> in total| in all| altogether)?(?: (?:in|for|over) (?P<m>{_N}) (?P<t2>{_T}))?[.]?')
-_比人 = '(?P<乙>[A-Z][a-z]+|he|she|it|(?:the|his|her|their) (?:[a-z]+ )?[a-z]+|(?:[A-Z][a-z]+) and [A-Z][a-z]+)(?: (?P<乙動>[a-z]+))?'
-_倍字 = f'(?P<k>twice|half|(?:{_N}) times|x times)'
-_長時 = f'(?:{_L}|{_T})'
-_比式 = [re.compile(x + f' {_比人}[.]?') for x in (f'{_誰} (?:for )?{_倍字} as (?P<u>far|long|fast) as', f'{_誰} (?:for )?{_倍字} as many (?P<u>{_長時}) as', f'{_誰} (?:for )?{_倍字} the (?P<u>distance|time|speed)(?: that| of)?', f'{_誰} (?:for )?(?P<n>{_N}) (?P<向>more|fewer|less) (?P<u>{_長時}) than', f'{_誰} (?:for )?(?P<n>{_N}) (?P<u>{_長時}) (?P<向>more|longer|farther|further|less|fewer|shorter) than', f'{_誰} (?P<n>{_N}) (?P<u>mph|kph|{_L}(?: per hour|/h)) (?P<向>faster|slower) than')]
-_比問 = re.compile(f'{_誰} (?P<n>x) (?P<向>more|fewer|less) (?P<u>[a-z]+) than {_比人}(?: (?:in|for|over) (?P<m>{_N}) (?P<t2>{_T}))[.]?')
+_比了多久 = re.compile(f"{_誰} x [a-z ]+ than [A-Za-z' ]+ (?:in|for|over) (?P<m>{_N}) (?P<t2>{_T})[.]?")
 _去某地 = re.compile(f'(?P<s>(?P<h>[A-Z][a-z]+|He|She|They)) (?P<v>leaves|left) (?:home|the house|his house|her house)(?: at (?P<n>\\d{{1,2}}(?::\\d\\d)?) ?(?P<u>[APap]\\.?[Mm]\\.?))? to (?:visit|go to|see|reach|get to) (?:the|a|an|his|her) (?P<地>(?:[a-z]+ )?[a-z]+)(?: that is)? (?P<n2>{_N}) (?P<u2>{_L}) away[.]?')
 _離某地 = re.compile(f'(?P<s>(?:(?:The|the) )?(?P<h>[A-Za-z]+)) (?P<v>is|was) (?:now |still )?(?P<n>x) (?P<u>{_L}) (?:away )?from the (?P<地>(?:[a-z]+ )?[a-z]+)[.]?')
 _那一趟 = re.compile('The (?P<合>total )?(?P<u>distance|speed)(?: (?:traveled|travelled|covered))? is (?P<n>x)(?: (?P<u2>(?!in\\b)[a-z]+))?[.]?')
@@ -491,6 +489,10 @@ def _整句式(r) -> list:
         if re.fullmatch(_表['不當主語'], 代.split()[0]) or _只是名詞(m['v']) or (' ' in 代 and (not _只是名詞(代.split()[1]))):
             return None
         return r.空('人', 位) if 代 in ('he', 'she', 'they', 'we', 'i', 'you') else r.空('東西', 位) if 代 == 'it' else r.詞(位)
+    if re.search(_表['跟誰比'], 句):
+        if (m := _比了多久.fullmatch(句)) and _動詞嗎(m['v']) and (主 := 誰(m)):
+            r.時((主, r.詞(m.span('v'))), {'n': m.span('m'), 'u': m.span('t2')}, '做')
+        return r.筆.行們
     if (行們 := _讀花費(r)) is not None:
         return 行們
     if (m := _每幾.fullmatch(句)) and (not re.search(f'(?i)\\b(?:{_T}|more|fewer|less|times?|additional|dollars?|percent)\\b', m['u'])) and _像東西(m['u']) and (主 := 誰(m)):
@@ -520,14 +522,6 @@ def _整句式(r) -> list:
         return r.筆.行們
     if (m := _花做.fullmatch(句)) and _動詞嗎(m['v']):
         return _寫花(r, m, 誰)
-    for 式 in _比式:
-        if (m := 式.fullmatch(句)) and _動詞嗎(m['v']) and (not m['乙動'] or _動詞嗎(m['乙動'])) and (主 := 誰(m)):
-            return _寫比(r, m, 主)
-    if (m := _比問.fullmatch(句)) and _動詞嗎(m['v']) and (not m['乙動'] or _動詞嗎(m['乙動'])) and (主 := 誰(m)):
-        行們 = _寫比(r, m, 主)
-        if 行們:
-            r.時((主, r.詞(m.span('v'))), {'n': m.span('m'), 'u': m.span('t2')}, '做')
-        return r.筆.行們 if 行們 else []
     if (m := _去某地.fullmatch(句)):
         主, 動 = (誰(m), r.詞(m.span('v')))
         if m['n']:
@@ -567,9 +561,6 @@ def _整句式(r) -> list:
         return r.筆.行們
     return []
 
-def 比多遠多久(句: str) -> bool:
-    return any((式.fullmatch(句) for 式 in _比式)) and (not re.search('(?i)\\b(?:has|have|had|is|are|was|were)\\b', 句))
-
 def _動詞嗎(字) -> bool:
     import 詞形通用
     return any((性 == 'v' for 性, _, _ in 詞形通用.讀法們(字)))
@@ -602,29 +593,6 @@ def 切花(句: str) -> list:
     if len(段們) < 2 or not all(((x := re.fullmatch(_花段, 段)) and _動詞嗎(x['v']) for 段 in 段們)):
         return []
     return [(f"{m['頭']} {段}.", []) for 段 in 段們]
-
-def _寫比(r, m, 主) -> list:
-    組, 位, 乙 = (m.groupdict(), m.span('乙'), m['乙'])
-    動 = r.詞(m.span('v'))
-    乙格 = r.空('東西', 位) if 乙 == 'it' else r.空('人', 位) if 乙 in ('he', 'she') or ' and ' in 乙 else r.詞((位[0] + 乙.index(' ') + 1, 位[1]) if re.match('(?:the|his|her|their) ', 乙) else 位)
-    單 = r.詞(m.span('u'))
-    if 組.get('k'):
-        型, 值 = ('倍', {'twice': '2', 'half': '1/2'}.get(m['k'].lower()))
-        d = next((d for d in r.筆.數 if d.位 == m.start('k')), None)
-        值格 = d if d and d.值 else None
-        if 值格 is None and 值 is None:
-            return []
-        if 值格 is None:
-            return []
-    else:
-        型, 值格 = ('差', r.值(m.span('n')))
-        if isinstance(值格, str):
-            return []
-        if m['向'] in ('fewer', 'less', 'shorter', 'slower'):
-            值格 = 值格._replace(值='-' + 值格.值)
-    乙動 = m['乙動'] if m['乙動'] and m['乙動'] not in ('did', 'does', 'do') else None
-    r.筆.寫('比做量', 主, 動.字, 乙格, 單.字.replace(' ', '·'), 型, 值格, 角色='比', 性質={'事': r.詞(m.span('乙動'))} if 乙動 else '', 依=(動, 單))
-    return r.筆.行們
 
 def _像東西(字) -> bool:
     import 詞形通用

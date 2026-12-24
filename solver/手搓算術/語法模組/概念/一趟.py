@@ -126,6 +126,9 @@ def _回來(料, 動) -> str:
                 return 號
     return ''
 
+def _來回的趟(料, 動) -> list:
+    return [x for x in 料.誰(動['號'], '受') if 料.原形(x) == 'trip' and any(('來回' in 字的用處(m['修']) for m in 料.修.get(x, [])))]
+
 def _來回(料, 出) -> list:
     行 = []
     if any((d['號'] in 料.卡 and 料.原形(d['號']) == 'time' for d in 料.全部('疑'))):
@@ -134,7 +137,7 @@ def _來回(料, 出) -> list:
         if 動['情形'] not in _算數的情形 or any((x[2] == 動['號'] and x[3] == '遠' for x in 出)):
             continue
         主 = 料.誰(動['號'], '主')
-        趟們 = [x for x in 料.誰(動['號'], '受') if 料.原形(x) == 'trip' and any(('來回' in 字的用處(m['修']) for m in 料.修.get(x, [])))]
+        趟們 = _來回的趟(料, 動)
         if len(主) != 1 or len(趟們) > 1:
             continue
         if 趟們:
@@ -167,6 +170,8 @@ def _一件(料, 動) -> list:
         raise _不懂('是幾次，還是幾倍')
     掛 = {x: 每x[0] for _, x in 物們 if (每x := [t for t in 料.誰(x, '每') if 料.是一段(t)])}
     if any((x not in 每 and x not in 久們 and (x not in 假每) for x in 料.誰(號, '每'))) or (any((數是(n, '每一個') for x in 料.誰(號, '主') for n in 料.數.get(x, []))) and 每):
+        return []
+    if 每 and (not 掛) and ({x for _, x in 物們} <= {*(趟 := _來回的趟(料, 動))}) and (趟 or _回來(料, 動)):
         return []
     歸別人 = {x for _, x in 物們 if x not in 掛 and 料.誰(x, '每')}
     if 每 and (not 掛):

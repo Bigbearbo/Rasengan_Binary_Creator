@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
+import 詞形
 import 題文正規
 from fractions import Fraction
 _nlp = [None]
@@ -40,6 +41,8 @@ def _原形(tok) -> str:
         l = tok.lemma_.lower()
         if w.endswith('ies') and l == w[:-3] + 'y' and _已知(w[:-1]):
             return w[:-1]
+        if l == w and tok.pos_ == 'NOUN' and (w != 'people'):
+            return 詞形.幹(w) or w
         return l
     for 尾, 換 in (('ies', 'y'), ('es', ''), ('s', ''), ('ed', ''), ('ing', '')):
         if w.endswith(尾) and len(w) - len(尾) >= 3:

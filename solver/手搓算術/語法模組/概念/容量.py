@@ -12,9 +12,13 @@ def _字() -> dict:
 
 @lru_cache(None)
 def _進去(原形: str, 小字: tuple) -> bool:
+    import 文法部件
+    if 小字 and {'off', 'out', 'away'} & set(小字):
+        return False
+    if (向 := 文法部件.自己走(原形, 小字)[1]):
+        return 向 == '進來'
     from 詞網帳 import wn
-    名們 = [f'{原形}_{x}' for x in 小字 if wn.synsets(f'{原形}_{x}', 'v')] or [原形] * (not 小字 or not {'off', 'out', 'away'} & set(小字))
-    return any((p.name() == 'enter.v.01' for 名 in 名們 for x in wn.synsets(名, 'v')[:3] for q in x.hypernym_paths() for p in q))
+    return any((p.name() == 'enter.v.01' for x in wn.synsets(原形, 'v')[:3] for q in x.hypernym_paths() for p in q))
 
 def _裝的(料: 查行, 號們: list) -> str:
     if len(號們) != 1:

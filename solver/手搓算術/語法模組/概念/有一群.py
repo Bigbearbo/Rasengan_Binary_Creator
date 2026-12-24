@@ -27,10 +27,36 @@ def _能裝(原形: str) -> bool:
 def 只有一箱(料: 查行, h: str) -> bool:
     裝 = [r['號'] for r in 料.全部('角', 誰=h) if r['角色'] == '內' and r['號'] in 料.卡]
     return len(裝) == 1 and 料.卡[裝[0]].get('單複') == '單' and (not any((數是(m, '每一個') for m in 料.數.get(裝[0], []))))
+_剛好 = {'exactly', 'only', 'just', 'whom', 'which'} | 用處的字('全部', '指前面那個', '每一個', '又一份')
+
+def _中間(料: 查行, a: int, b: int) -> bool:
+    return any((d['位'] and a < int(d['位']) < b for 種 in ('詞', '代', '動', '數') for d in 料.全部(種)))
+
+def 不剛好(料: 查行, n: dict) -> str:
+    起 = int(n['位'] or 0)
+    迄 = 起 + len(n['原字'])
+    for d in 料.全部('用處'):
+        if d['哪種'] in _不準 and d['位'] and (int(d['位']) < 起 and (not _中間(料, int(d['位']), 起)) or (2 <= int(d['位']) - 迄 <= 4 and d['哪種'] != '大約')):
+            return d['原字']
+    return ''
+
+def 沒看懂的(料: 查行, n: dict) -> str:
+    起 = int(n['位'] or 0)
+    迄 = 起 + len(n['原字'])
+    到 = min((int(g['起']) for g in 料.全部('群') if g['數的位'] == n['位'] and int(g['起']) > 迄), default=迄)
+    有事 = {r['誰'] for r in 料.全部('角')} | {d['號'] for d in 料.全部('用處')} | {d['號'] for d in 料.全部('連')} | {g['誰'] for g in 料.全部('群')}
+    for d in 料.全部('字'):
+        a = int(d['位'] or 0)
+        if d['位'] and (a + len(d['原字']) == 起 - 1 or 迄 < a < 到) and (d['號'] not in 有事) and (d['原字'].lower() not in _剛好) and (not d['原字'][:1].isdigit()):
+            return d['原字']
+    沒 = {d['號'] for d in 料.全部('沒讀')}
+    for d in 料.全部('詞'):
+        if d['號'] in 沒 and d['位'] and (int(d['位']) < 起) and (not _中間(料, int(d['位']), 起)) and (not any((x['位'] and int(d['位']) < int(x['位']) < 起 for x in 料.全部('字')))):
+            return d['原字']
+    return ''
 
 def 一句(料: 查行, k: int) -> list:
     出 = []
-    粗 = [(int(d['位']) + len(d['原字']), d['哪種']) for d in 料.全部('用處') if d['哪種'] in _不準 and d['位']]
     形 = {d['號']: d['情形'] for d in 料.動們}
     原形 = {d['號']: d['原形'].lower() for d in 料.動們}
     義 = {d['號']: d['依據'].split()[-1] for d in 料.全部('類') if d['依據']}
@@ -86,7 +112,7 @@ def 一句(料: 查行, k: int) -> list:
             情 = '每'
         elif str(位) in 裝得下 or (事 and all((形[a] not in ('發生', '沒說') for a in 事))):
             情 = '沒'
-        elif 位 and any((m['修'].lower() in _比 and m['位'] and (m['位'] not in 比字) and (int(m['位']) < 位) for m in 料.修.get(頭, []))) or any((0 <= 位 - 尾 <= 2 for 尾, _ in 粗)) or any((m is not n and '沒說幾個' in 字的用處(m['值']) for m in 料.數.get(頭, []))):
+        elif 位 and any((m['修'].lower() in _比 and m['位'] and (m['位'] not in 比字) and (int(m['位']) < 位) for m in 料.修.get(頭, []))) or 不剛好(料, n) or any((m is not n and '沒說幾個' in 字的用處(m['值']) for m in 料.數.get(頭, []))):
             情 = '約'
         elif 均的(頭, 事):
             情 = '均'

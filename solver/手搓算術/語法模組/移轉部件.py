@@ -2,7 +2,7 @@
 import re
 import 螺旋語 as 語
 import 詞形
-from 基本.查 import 用處的字, 查行, 看不懂 as 不會
+from 基本.查 import 鈔票, 用處的字, 查行, 看不懂 as 不會
 from 移轉字 import 動詞表, 字
 from 讀者寫行 import 一句, 數字
 看得懂的角 = ('主', '受', '到', '從', '處', '時')
@@ -100,8 +100,15 @@ def 寫成事實(句: str, 行們: list, 進出們=None) -> list:
 
 class 句料(查行):
 
+    def __init__(self, 行們):
+        super().__init__(行們)
+        self.編 = {號: d for 號, 組 in self.數.items() for d in 組 if d['怎麼跟'] == '編號'}
+        self.有面額 = {號 for 號, 組 in self.數.items() if self.卡.get(號, {}).get('原形') in 鈔票() and any((d['怎麼跟'] == '修' for d in 組))}
+        self.數 = {號: [d for d in 組 if d['怎麼跟'] != '編號' and (not (d['怎麼跟'] == '修' and self.卡.get(號, {}).get('原形') in 鈔票()))] for 號, 組 in self.數.items()}
+
     def 名(self, 號, 誰的=False) -> tuple:
-        return self.全名(號, 誰的, 不算=字['墊'])
+        起, 迄 = self.全名(號, 誰的, 不算=字['墊'])
+        return (起, max(迄, int(self.編[號]['位']) + len(self.編[號]['原字'])) if 號 in self.編 else 迄)
 
     def 歸別人(self, 號) -> bool:
         價 = [int(n['位']) for x in self.誰(號, '價') for n in self.數.get(x, []) if n['位']]
@@ -119,7 +126,9 @@ class 句料(查行):
         兩頭 = [self.誰(號, '從'), self.誰(號, '到')]
         if not 兩頭[0] and (not self.誰(號, '受')) and any((self.是人(x) for x in 兩頭[1])):
             兩頭[0] = [y for x in self.誰(號, '主') for y in self.誰(x, '屬') if self.是人(y)]
-        if any((len(們) != 1 or (self.型別(們[0]) in 不是地方的 or (not self.型別(們[0]) and (not self.是人(們[0])))) or any((n['值'] != '1' for n in self.數.get(們[0], []))) for 們 in 兩頭)) or 兩頭[0] == 兩頭[1]:
+        if not 兩頭[0] and v['原形'] == 'move' and self.誰(號, '受') and (len(兩頭[1]) == 1) and (self.型別(兩頭[1][0]) in ('地方', '容器')) and any((d['怎麼'] == '另外' for d in self.全部('提到', 號=兩頭[1][0]))):
+            兩頭[0] = ['沒寫']
+        if any((們 != ['沒寫'] and (len(們) != 1 or (self.型別(們[0]) in 不是地方的 or (not self.型別(們[0]) and (not self.是人(們[0])))) or any((n['值'] != '1' for n in self.數.get(們[0], [])))) for 們 in 兩頭)) or 兩頭[0] == 兩頭[1]:
             return None
         受 = self.誰(號, '受')
         物們 = 受 if 受 and (v['原形'] == 'move' or 'transport' in self.據.get(號, '')) else [] if 受 else [x for x in self.誰(號, '主') if x != '空']
@@ -130,7 +139,7 @@ class 句料(查行):
         return self.類.get(號) == '放' and any((r['角色'] == '處' and r['依據'] == '語序' for r in self.角.get(號, [])))
 
     def 付找(self, v) -> str:
-        號, 錢的 = (v['號'], lambda x: self.型別(x) == '錢' and len(self.數.get(x, [])) == 1 and (self.數[x][0]['怎麼跟'] == '幾個'))
+        號, 錢的 = (v['號'], lambda x: (self.型別(x) == '錢' or x in self.有面額) and len(self.數.get(x, [])) == 1 and (self.數[x][0]['怎麼跟'] == '幾個'))
         主, 受, 帶, 到 = (self.誰(號, 色) for 色 in ('主', '受', '帶', '到'))
         找回 = lambda x: self.卡.get(x, {}).get('原形') in 用處的字('找回的錢')
         if v['情形'] not in ('發生', '沒說') or len(主) != 1 or 主[0] == '空':
@@ -245,7 +254,7 @@ def _寫(記, 料, v, 原, 向) -> None:
     if 向 == '搬':
         物, 甲, 乙 = 料.搬(v)
         值, 數 = _多少(料, 物)
-        return 記.寫(_人(料, 甲), _人(料, 乙), 物, 值, 原, v, 數)
+        return 記.寫(甲 if 甲 == '沒寫' else _人(料, 甲), _人(料, 乙), 物, 值, 原, v, 數)
     主, 到, 從 = ([x for x in 角[色] if x != '空' and 料.字(x).lower() != 'more'] for 色 in ('主', '到', '從'))
     if 主 and 料.字(主[0]).lower() in ('who', 'that'):
         主 = [x for d in 料.動們 if d['原形'] == 'be' and any((料.是代(y) for y in 料.誰(d['號'], '主'))) for x in 料.誰(d['號'], '樣') if x in 料.卡]

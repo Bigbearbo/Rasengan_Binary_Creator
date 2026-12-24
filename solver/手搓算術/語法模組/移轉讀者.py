@@ -6,7 +6,7 @@ from pathlib import Path
 import 移轉字
 import 詞形
 from 移轉字 import 動詞表
-from 讀者寫行 import 一句, 字表
+from 讀者寫行 import 一句, 名字, 字表
 字 = {**移轉字.字, **json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))}
 _詞式 = re.compile("(?:Mrs?|Ms|Dr)\\.|[A-Za-z]+(?=n't\\b)|n't\\b|[A-Za-z]+(?:-[A-Za-z]+)*(?:'s\\b)?|[^\\sA-Za-z]")
 
@@ -71,7 +71,7 @@ def 找動(們, i):
 
 def _述(們, i) -> bool:
     前 = 們[i - 1] if i else None
-    return bool(找動(們, i)) and i > 0 and (not (前.數 and 前 != 'x' and (找動(們, i)[0] not in ('get on', 'get off')))) and (前.低 not in {*字['限'], *字['介詞']}) and (not 前.endswith("'s")) and (not (們[i].低.endswith('ing') and 前.低 not in 字['被動']))
+    return bool(找動(們, i)) and i > 0 and (not (前.數 and (前 != 'x' or i > 1) and (找動(們, i)[0] not in ('get on', 'get off')))) and (前.低 not in {*字['限'], *字['介詞']}) and (not 前.endswith("'s")) and (not (們[i].低.endswith('ing') and 前.低 not in 字['被動']))
 
 def _冠(們, i) -> bool:
     return 們[i].低 in ('a', 'an', 'another') and i + 1 < len(們) and (not 們[i + 1].數) and bool(re.match('[a-z]', 們[i + 1])) and (們[i + 1].低 not in 字['墊'])
@@ -307,6 +307,8 @@ def 讀後(們, i, 事) -> int:
         elif '值' not in 事 and w.低 in ('an', 'a', 'the') and (i + 2 < len(們)) and (們[i + 1].低 in ('additional', 'extra', 'other')) and 們[i + 2].數:
             _看('又', 們[i:i + 2])
             i += 2
+        elif '值' not in 事 and w.低 in 字['誰的'] and (i + 2 < len(們)) and (們[i + 1].低 == 'own') and 們[i + 2].數:
+            w.說, 事['依'], i = ('哪些', (*事['依'], 名字(們[i + 1].起, str(們[i + 1]))), i + 2)
         elif '值' not in 事 and (w.低 in ('another', 'only', 'just', 'exactly', 'his', 'their', 'the') or (w.低 == 'her' and 事['向'] == '失' and (事['動'].split()[0] not in 字['帶收方']))) and (i + 1 < len(們)) and 們[i + 1].數:
             if w.數:
                 事['依'] = (*事['依'], w.數)

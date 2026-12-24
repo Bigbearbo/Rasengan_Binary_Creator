@@ -55,6 +55,7 @@ def 讀全(行們們: list) -> list:
             raise 不懂(f'有比較、幾倍或幾分之幾，要先算出來')
         if (沒數 := [h for h, d in 料.卡.items() if not 料.是代(h) and (not any((n['值'].isdigit() for n in 料.數.get(h, [])))) and (d['原字'].lower() in _其餘 or (d.get('單複') == '多' and any((m['修'].lower() in _其餘 for m in 料.修.get(h, [])))))]):
             raise 不懂(f"{料.卡[沒數[0]]['原字']} 有幾個要先算出來")
+        兩個都 = {d['號'] for d in 料.全部('用處') if d['哪種'] == '全部' and d['原字'].lower() == 'both'} - {r['號'] for r in 料.全部('角', 角色='每')}
         for x in 語.取欄(有一群.一句(料, k), '有'):
             h = x['號'].split('@')[0]
             if h not in 料.卡:
@@ -68,7 +69,9 @@ def 讀全(行們們: list) -> list:
                 動 = next((v['原形'] for r in 事 for v in 料.動們 if v['號'] == r['號']), '')
             類 = 料.類.get(事[0]['號'], '') if 事 else ''
             主 = [r for e in dict.fromkeys((r['號'] for r in 事)) for r in 料.誰(e, '主') if r != h and r in 料.卡]
-            各 = '各' if len(主) > 1 and (any((料.誰(r['號'], '每') for r in 事)) or (類 in _靜 and 'both' in 料.有字)) else ''
+            if 兩個都 & {r['號'] for r in 事}:
+                raise 不懂('both 是一人一份，還是一起這麼多')
+            各 = '各' if len(主) > 1 and any((料.誰(r['號'], '每') for r in 事)) else ''
             名 = _根(料.卡[h]['原形']) if 料.卡[h].get('原形') else ''
             出.append(語.行('筆', f'{h}@{k}', ' '.join((f'{m}@{k}' for m in 主)), 名, ' '.join(sorted((m['修'].lower() for m in 料.修.get(h, [])))), x['值'], f'{類}:{動}', 各 or ('' if x['情形'] == '有' else x['情形'])))
     return 出

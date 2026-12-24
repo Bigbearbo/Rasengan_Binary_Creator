@@ -298,16 +298,44 @@ class _做(一種):
                 量[_名(d, '速')] = d.速[1] if d.速 else None
             簿.寫('比較', None, 0, _名(d, 種), _名(d, '時'), '公尺', '倍', _名(d, '速'))
 
+def _一隻或一群(要, 事們, 看) -> tuple:
+
+    def 多(號, 句號):
+        return next((x.多 for n, 們 in 看.帳.提到們 if n == 句號 for x in 們 if x.號 == 號), None)
+    句號 = lambda f: int(f[1][1:].split('.')[0])
+    問的 = 多(要[3], 句號(要))
+    說們 = [f for f in 事們 if f[0] in ('做量', '做率') and f[3] == 要[3] and _同動作({f[4].lower()}, {要[4].lower()})]
+    if 問的 is None or not 說們 or {多(f[3], 句號(f)) for f in 說們} <= {問的, None}:
+        return ('1', '')
+    名 = 看.叫(要[3])
+    幾們 = [f for f in 事們 if f[0] == '量' and f[4] == 要[3]]
+    動過 = any((f[0] == '移轉' and f[5] == 要[3] for f in 事們))
+    if 問的 and len(說們) == 1 and (說們[0][0] == '做率') and (len(幾們) == 1) and (not 動過) and (_值(幾們[0][5]) is not None):
+        return (str(幾們[0][5]), '')
+    return (None, f"題目說的是{('一個' if 問的 else '好幾個')} {名}，問的是{('好幾個' if 問的 else '一個')}，對不起來")
+
 def _整天都在做(看, 趟, 天數的單位) -> str:
     import 詞形
     from 讀者寫行 import 字表
     尾 = 看.叫(趟.主).lower().split()[-1]
     return f'{看.叫(趟.主)} 一天做幾小時沒說' if 看.提過.get(趟.主) and (not {尾, 詞形.幹(尾)} & {*字表()['整天不停的東西']}) and 趟.每時 and (趟.每時 < _一天() <= 天數的單位) else ''
 
+def _看幾隻(找):
+
+    def 新找(self, 要, 事們, 看):
+        答 = 找(self, 要, 事們, 看)
+        if not isinstance(答, tuple) or 答[0] is None:
+            return 答
+        倍, 因 = _一隻或一群(要, 事們, 看)
+        return (None, 因) if 倍 is None else 答 if 倍 == '1' else (f'({倍}) * ({答[0]})', 答[1])
+    return 新找
+
 @登記
 class 做量(_做):
+    分單複 = False
     名, 看同問 = ('做量', True)
 
+    @_看幾隻
     def 找(self, 要, 事們, 看):
         趟們, 同問, 誰 = (配趟(事們, 看.角色), 看.同問, '、'.join(map(看.叫, 要[3].split('+'))))
         種, 倍 = self._問的單位(要[5], 事們)
@@ -497,6 +525,7 @@ class 比做量(_做):
 
 @登記
 class 做率(_做):
+    分單複 = False
     名, 看同問 = ('做率', True)
 
     def 換問句(self, 問句):
@@ -511,6 +540,7 @@ class 做率(_做):
         主 = {'his': 'He', 'her': 'She', 'its': 'It'}.get(m['s']) or m['s'][0].upper() + m['s'][1:-2]
         return [f"{主} travels x {m['u']}."]
 
+    @_看幾隻
     def 找(self, 要, 事們, 看):
         中 = [t for t in 配趟(事們, 看.角色) if t.類 in ('走', '做') and t.主 in 要[3].split('+') and _同動作(t.動, {要[4].lower()})]
         if not 中 or (len(中) > 1 and len({t.速 for t in 中}) != 1) or (中[0].速 is None and len(中) > 1) or any((g[0] != '做流' for g in 看.同問)):

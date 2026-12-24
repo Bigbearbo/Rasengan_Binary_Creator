@@ -742,5 +742,202 @@
    "scrap",
    "break"
   ]
+ },
+ "那裡的人": {
+  "說明": "視窗opus7號 12-24：只給 是誰的.py 用，單數。員工＝那裡的東西歸他經手（連同上面「只在這裡算自己人」）；客人＝來拿或來給的。只當提示：還要那種東西只有那裡有、題目沒寫別的來源，才算",
+  "員工": {
+   "baker": [
+    "bakery"
+   ],
+   "cook": [
+    "cafe",
+    "restaurant",
+    "kitchen",
+    "diner"
+   ],
+   "chef": [
+    "cafe",
+    "restaurant",
+    "kitchen",
+    "diner"
+   ],
+   "keeper": [
+    "zoo",
+    "aquarium"
+   ],
+   "librarian": [
+    "library"
+   ],
+   "gardener": [
+    "garden",
+    "greenhouse",
+    "nursery"
+   ],
+   "florist": [
+    "florist",
+    "shop"
+   ],
+   "shopkeeper": [
+    "store",
+    "shop",
+    "market",
+    "supermarket",
+    "bakery",
+    "bookstore",
+    "grocery",
+    "florist",
+    "deli",
+    "cafe",
+    "restaurant"
+   ],
+   "storekeeper": [
+    "store",
+    "shop",
+    "market",
+    "supermarket",
+    "bakery",
+    "bookstore",
+    "grocery",
+    "florist",
+    "deli",
+    "cafe",
+    "restaurant"
+   ],
+   "cashier": [
+    "store",
+    "shop",
+    "market",
+    "supermarket",
+    "bakery",
+    "bookstore",
+    "grocery",
+    "florist",
+    "deli",
+    "cafe",
+    "restaurant"
+   ],
+   "clerk": [
+    "store",
+    "shop",
+    "market",
+    "supermarket",
+    "bakery",
+    "bookstore",
+    "grocery",
+    "florist",
+    "deli",
+    "cafe",
+    "restaurant"
+   ],
+   "staff": [
+    "shelter",
+    "zoo",
+    "library",
+    "museum",
+    "hospital",
+    "store",
+    "shop"
+   ]
+  },
+  "客人": {
+   "customer": [
+    "store",
+    "shop",
+    "market",
+    "supermarket",
+    "bakery",
+    "bookstore",
+    "grocery",
+    "florist",
+    "deli",
+    "cafe",
+    "restaurant"
+   ],
+   "shopper": [
+    "store",
+    "shop",
+    "market",
+    "supermarket",
+    "bakery",
+    "bookstore",
+    "grocery",
+    "florist",
+    "deli",
+    "cafe",
+    "restaurant"
+   ],
+   "visitor": [
+    "shelter"
+   ],
+   "family": [
+    "shelter"
+   ],
+   "volunteer": [
+    "library",
+    "shelter"
+   ],
+   "parent": [
+    "store",
+    "shop",
+    "market",
+    "supermarket",
+    "bakery",
+    "bookstore",
+    "grocery",
+    "florist",
+    "deli",
+    "cafe",
+    "restaurant"
+   ],
+   "fisherman": [
+    "lake",
+    "river",
+    "pond",
+    "sea"
+   ],
+   "fisher": [
+    "lake",
+    "river",
+    "pond",
+    "sea"
+   ]
+  },
+  "外面的地方": [
+   "road",
+   "sidewalk",
+   "park",
+   "beach",
+   "home",
+   "forest",
+   "shop"
+  ],
+  "員工也得": [
+   "make",
+   "plant",
+   "buy"
+  ],
+  "客人也拿": [
+   "catch"
+  ],
+  "不算給那裡": [
+   "give"
+  ],
+  "自己帶的": [
+   "own"
+  ],
+  "店": [
+   "store",
+   "shop",
+   "market",
+   "supermarket",
+   "bakery",
+   "bookstore",
+   "grocery",
+   "florist",
+   "deli",
+   "cafe",
+   "restaurant"
+  ],
+  "店說明": "店員在自己店裡 buy：替店進貨還是自己買，沒說 → 不算"
  }
 }

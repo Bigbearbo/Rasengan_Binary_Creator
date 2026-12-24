@@ -28,6 +28,8 @@ def _跟(文, 起, 迄, 有) -> tuple:
             頭 = 頭.head
         if 號(頭) in 有:
             return (號(頭), '幾個')
+    if (滿 := next((t.head.head if t.head.text == '%' else t.head for t in 中 if (t.head if t.head.text == '%' else t).dep_ in ('npadvmod', 'advmod', 'nummod') and (t.head.head if t.head.text == '%' else t.head).dep_ == 'acomp'), None)) is not None and 滿.pos_ == 'ADJ' and (滿.tag_ == 'JJ') and (not any((c.text.lower() in ('more', 'less', 'than', 'as') for c in 滿.children))):
+        return (號(滿), '幾成')
     末 = 中[-1].i + 1
     if 末 < len(文) and 文[末].text.lower() == 'of':
         後 = next((t for t in 文[末 + 1:] if 號(t) in 有 or (t.pos_ == 'PRON' and t.dep_ != 'poss')), None)
@@ -98,12 +100,22 @@ def 認數(句, 文, 行們):
         前 = next((t for t in reversed(文) if t.idx + len(t.text) <= n.起), None)
         if 跟 and 怎 == '幾個' and (前 is not None) and (號(前) == 跟) and (前.tag_ in ('NN', 'NNP')) and (句[前.idx + len(前.text):n.起] == ' ') and (n.種類 == '整數') and (前.text.lower() in {*編號._詞['東西'], *編號._詞['有次序']} or not 句子成分.是人名(前.text)) and (not re.match(' ?:', 句[n.迄:])):
             怎 = '編號'
+        if n.種類 == '序數' and re.search('(?i)\\ban? $', 句[:n.起]) and re.match(' of\\b', 句[n.迄:]) and (n.值 > 2):
+            出.append(語.行('數', Fraction(1, int(n.值)), 句[n.起:n.迄], n.起, 跟, '其中', '認數'))
+            continue
         if n.種類 == '序數' and 跟:
             怎 = '第幾'
         if not 跟 and (自 := next((t for t in 文 if n.起 <= t.idx < n.迄 and (t.dep_ in ('nsubj', 'nsubjpass', 'dobj', 'pobj', 'attr', 'conj', 'appos') or (t.dep_ in ('nummod', 'npadvmod') and t.head.text.lower() in ('more', 'fewer', 'less'))) and 號(t).startswith('字')), None)):
             跟 = 號(自)
         出.append(語.行('數', n.值, 句[n.起:n.迄], n.起, 跟, 怎, '認數'))
     出 += [語.行('數', 數詞.次數詞[t.text.lower()], t.text, t.idx, 號(t), '次數', '認數') for t in 文 if t.text.lower() in 數詞.次數詞 and 是次數(t) and (not any((a <= t.idx < b for a, b in 蓋)))]
+    for t in 文:
+        if t.text.lower() == 'one' and t.pos_ in ('NUM', 'DET') and (not any((a <= t.idx < b for a, b in 蓋))) and (not any((d['位'] == str(t.idx) for d in 語.取欄(出, '數')))):
+            if t.dep_ == 'nummod' and 號(t.head) in 有 and (not any((d['跟'] == 號(t.head) for d in 語.取欄(出, '數')))):
+                出.append(語.行('數', 1, t.text, t.idx, 號(t.head), '幾個', '認數'))
+            elif any((c.text.lower() == 'of' for c in t.children)) and 先行(t) != t:
+                但 = t.i > 1 and 文[t.i - 1].text.lower() in ('but', 'except') and (文[t.i - 2].text.lower() == 'all')
+                出.append(語.行('數', 1, t.text, t.idx, 號(先行(t)), '除了' if 但 else '其中', '認數'))
     for t in 文:
         if t.text.lower() in ('a', 'an') and t.dep_ == 'det' and (號(t.head) in 有) and (not any((d['跟'] == 號(t.head) for d in 語.取欄(出, '數')))) and (not any((a <= t.idx < b for a, b in 蓋))):
             出.append(語.行('數', 1, t.text, t.idx, 號(t.head), '幾個', '認數'))

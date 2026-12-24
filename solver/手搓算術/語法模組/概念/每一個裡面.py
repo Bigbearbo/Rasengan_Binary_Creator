@@ -7,7 +7,6 @@ from pathlib import Path
 import 螺旋語 as 語
 from 基本.查 import 字的用處, 數是, 查行
 字表 = {k: frozenset(v) for k, v in json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8')).items() if k != '說明'}
-界字 = {字: 界 for 界 in ('最多', '最少', '不只', '不到') for 字 in 字表[界] if 字 != 'up'}
 _減 = ('交出去', '用掉', '用錢換出去')
 _增 = ('拿到', '用錢換進來')
 _像人 = ('人', '一群人')
@@ -75,14 +74,13 @@ def _是次(s, 號) -> bool:
 
 def _界(s, 物) -> str:
     for n in s.料.數.get(物, []):
-        for 字 in s.料.全部('字'):
-            if n['位'] and 字['原字'].lower() in 界字 and (int(字['位']) < int(n['位'])) and (not any((int(字['位']) < s.位(x) < int(n['位']) for x in s.詞))):
-                界, 前 = (界字[字['原字'].lower()], int(字['位']))
-                if 界 in ('最多', '最少'):
-                    return 界
-                前面 = [x for 頭 in ('字', '詞', '動', '代', '數') for x in s.料.全部(頭) if x.get('位') and int(x['位']) + len(x['原字']) + 1 == 前]
-                反 = any((x['原字'].lower() == 'not' or '沒有' in 字的用處(x['原字']) or x.get('情形') in ('沒做', '不能') for x in 前面))
-                return '不知道' if not 前面 or any((x.get('情形') == '不知道' for x in 前面)) else {'不只': '最多', '不到': '最少'}[界] if 反 else 界
+        for u in s.料.全部('用處'):
+            if u['哪種'] not in ('最多', '最少', '不只', '不到') or not n['位'] or (not u['位']) or (int(u['位']) > int(n['位'])) or any((int(u['位']) < s.位(x) < int(n['位']) for x in s.詞)):
+                continue
+            情形們 = {v['情形'] for v in s.料.動們 if int(v['位']) < int(u['位']) and (not any((int(v['位']) < int(w['位']) < int(u['位']) for w in s.料.動們)))}
+            if u['哪種'] in ('不只', '不到') and '不知道' in 情形們:
+                return '不知道'
+            return {'不只': '最多', '不到': '最少'}.get(u['哪種'], u['哪種']) if 情形們 & {'沒做', '不能'} else u['哪種']
     return ''
 
 def _那個(前們, 不是):
@@ -306,13 +304,12 @@ def 讀全(行們們: list) -> list:
             if _界(s, 物) == '不知道':
                 出.append(語.行('不懂', '每份', f'{值} 前面有個字沒讀到，不知道是不只還是最多', f'第{s.i}句'))
                 continue
-            if any((m['修'].lower() in 界字 and 界字[m['修'].lower()] in ('不只', '不到') and (int(m['位']) > int(n['位'] or 0)) for m in s.料.修.get(物, []) for n in s.料.數.get(物, []) if s.幾(物) and n['怎麼跟'] == '幾個')):
+            if any(('比多少' in 字的用處(m['修']) and int(m['位']) > int(n['位'] or 0) for m in s.料.修.get(物, []) for n in s.料.數.get(物, []) if s.幾(物) and n['怎麼跟'] == '幾個')):
                 continue
             修動 = s.修(動) if s.料.類.get(動) == '有' else s.修(動) - {'up'}
             上限 = any(('up to' in d['為什麼'] for d in s.料.全部('疑')))
-            最多 = 上限 or (修動 | s.修(物) | {s.名(d['號']) for d in s.角 if d['角色'] == '內' and d['誰'] == 物}) & 字表['最多']
             能 = 動 and s.料.類.get(動) == '有' and any((v['號'] == 動 and v['情形'] in ('不知道', '能') for v in s.料.動們))
-            出.append(語.行('每份', 底句.名(底), 底幾 or 1, s.名(物), 值, _界(s, 物) or ('最多' if 最多 or 能 else '裝'), 多久.get(物, ''), f'{底}@{底句.i}', f'{物}@{s.i}', _底樣(底句, 底)))
+            出.append(語.行('每份', 底句.名(底), 底幾 or 1, s.名(物), 值, _界(s, 物) or ('最多' if 上限 or 能 else '裝'), 多久.get(物, ''), f'{底}@{底句.i}', f'{物}@{s.i}', _底樣(底句, 底)))
     return 出
 
 def 讀(行們: list) -> list:

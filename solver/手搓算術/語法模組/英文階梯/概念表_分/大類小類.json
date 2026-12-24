@@ -1,6 +1,16 @@
 {
  "說明": "視窗opus5號 12-23：大類小類。WordNet 沒收或收得窄的「是一種」，補在這裡；加一個字就會。鍵＝大類，值＝小類（寫「animal 的一種」用 *animal）。",
  "是一種": {
+  "tally": [
+   "dataset",
+   "database",
+   "score",
+   "scoreboard",
+   "total",
+   "savings",
+   "record",
+   "tab"
+  ],
   "restaurant": [
    "pizzeria",
    "diner",

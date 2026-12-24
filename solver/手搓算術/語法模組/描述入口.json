@@ -58,6 +58,7 @@
   "事實_早於",
   "事實_省略",
   "事實_做量",
+  "事實_離",
   "事實_容量",
   "事實_混合",
   "事實_同一",
@@ -150,6 +151,12 @@
     "單位"
    ]
   },
+  "他們": {
+   "好幾個": true
+  },
+  "她們": {
+   "好幾個": true
+  },
   "they": {
    "好幾個": true
   },
@@ -193,6 +200,12 @@
   "fewer",
   "extra",
   "additional"
+ ],
+ "發現的動作": [
+  "discover",
+  "find",
+  "notice",
+  "spot"
  ],
  "又一次的字": [
   "more",
@@ -271,25 +284,36 @@
  ],
  "問法的字": {
   "多少錢": [
-   "how much (?:more |less )?money"
+   "how much (?:more |less )?money",
+   "多少錢",
+   "多少元"
   ],
   "合計": [
    "altogether",
    "in total",
    "in all",
    "total",
-   "combined"
+   "combined",
+   "一共",
+   "總共",
+   "合計",
+   "加起來",
+   "合起來"
   ],
   "擁有": [
    "own",
    "owns",
-   "owned"
+   "owned",
+   "belong",
+   "belongs",
+   "belonged"
   ],
   "剩下": [
    "left",
    "remain",
    "remains",
-   "remaining"
+   "remaining",
+   "剩"
   ]
  },
  "指前面那裡的字": [
@@ -315,6 +339,8 @@
   "finally"
  ],
  "不算名字的形容詞": [
+  "多",
+  "少",
   "remaining",
   "leftover",
   "original",

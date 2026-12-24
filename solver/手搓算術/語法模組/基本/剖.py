@@ -50,6 +50,15 @@ def 換字剖(句: str, 文, 連不明=False):
         return None
     return 編號(Doc(文.vocab, words=[t.text for t in 文], spaces=[bool(t.whitespace_) for t in 文], heads=[t.head.i for t in 新文], deps=[t.dep_ for t in 新文], pos=[t.pos_ for t in 新文], tags=[t.tag_ for t in 新文], lemmas=[n.lemma_ if n.text == t.text else t.lemma_ if n.pos_ == t.pos_ else t.text.lower() for n, t in zip(新文, 文)]))
 
+def _句首複數(原) -> bool:
+    import 句子成分
+    import 詞形
+    from 詞網帳 import wn
+    t, 低 = (原[0], 原[0].text.lower())
+    單 = 詞形.幹(低) or 低
+    動 = next((x for x in 原[1:] if x.pos_ in ('VERB', 'AUX')), None)
+    return t.text.isalpha() and t.pos_ in ('PROPN', 'NOUN') and (單 != 低) and bool(wn.synsets(單, 'n')) and (低 not in 句子成分._表()[2]) and (動 is not None) and (動.tag_ != 'VBZ') and (動.text.lower() in ('are', 'were', 'had') or 動.text.lower() == 動.lemma_.lower())
+
 def _換名字(原):
     import 骨架
     import 句子成分
@@ -65,7 +74,7 @@ def _換名字(原):
             continue
         if not (w[0].isupper() and w.isalpha() and (len(w) > 2)) or t.ent_type_ in ('DATE', 'TIME'):
             continue
-        名 = 句子成分.是人名(w, 原.text)
+        名 = 句子成分.是人名(w, 原.text) and (not (t.i == 0 and _句首複數(原)))
         if 名 and t.pos_ not in ('PROPN', 'NOUN') and (t.i or t.dep_ in ('advmod', 'nsubj', 'amod')):
             換[t.i] = 換.get(next((i for i in 換 if 原[i].text == w), -1)) or next((n for n in _名 if n not in 換.values() and n not in 原.text), w)
         elif not 名 and t.i == 0 and (t.pos_ == 'PROPN') and (t.dep_ in ('nsubj', 'nsubjpass')) and ((詞形.幹(w.lower()) or w.lower()) != w.lower()):
@@ -93,7 +102,7 @@ def _兩個受詞(文):
     from 基本.共用 import 是人
     import 句子成分
     import 文法部件
-    from 基本.共用 import 表, 主型, 只是副詞, 是時間
+    from 基本.共用 import 表, 主型, 只是副詞, 是份, 是時間
     from 詞網帳 import wn
     改, 性 = ({}, {})
     for t in 文:
@@ -205,6 +214,27 @@ def _兩個受詞(文):
             改[t.i] = (前.i, 'prep')
         if t.tag_ == 'VB' and t.dep_ in ('ccomp', 'advcl', 'xcomp') and (物.lemma_ in ('need', 'want', 'have')) and (t.i == 物.i + 2) and (文[t.i - 1].text.lower() == 'to') and (not any((c.dep_ == 'dobj' and c.i > t.i for c in t.children))) and ((多 := next((x.head for x in 文[:物.i] if x.text.lower() in ('many', 'much') and x.i and (文[x.i - 1].text.lower() == 'how') and (x.head.pos_ == 'NOUN') and (x.head.head in (t, 物))), None)) is not None):
             改[t.i], 改[多.i] = ((多.i, 'relcl'), (物.i, 'dobj'))
+        在 = t.dep_ == 'prep' and t.text.lower() in ('in', 'on', 'at') and any((k.dep_ == 'pobj' and (not 是時間(k)) and (k.text.lower() not in ('beginning', 'end', 'start')) for k in t.children))
+        if 在 and 物.pos_ == 'NOUN' and (物.dep_ in ('attr', 'conj', 'pobj')) and ((是 := next((a for a in 物.ancestors if a.lemma_ == 'be'), None)) is not None) and any((c.dep_ == 'expl' and c.text.lower() == 'there' for c in 是.children)) and all((x.pos_ != 'VERB' and x.lemma_ != 'with' for x in 文[是.i + 1:t.i])):
+            改[t.i] = (是.i, 'prep')
+        if 在 and 物.lemma_ == 'have' and t.i and ((受 := next((c for c in 物.children if c.dep_ == 'dobj' and c.i == t.i - 1 and _有幾個(c)), None)) is not None):
+            改[t.i] = (受.i, 'prep')
+        if 在 and 物.pos_ == 'NOUN' and (物.dep_ == 'dobj') and (t.text.lower() != 'at') and (文法部件.動型(文法部件._原(物.head.text))[0] == '放'):
+            改[t.i] = (物.head.i, 'prep')
+        if t.text.lower() == 'each' and t.dep_ == 'dep' and (物.pos_ == 'VERB') and (t.i < 物.i):
+            改[t.i] = (物.i, 'advmod')
+        if t.dep_ == 'nmod' and t.text.lower() in ('next', 'last') and 是時間(物):
+            改[t.i] = (物.i, 'amod')
+        if t.dep_ == 'prt' and any((k.dep_ == 'pobj' for k in t.children)):
+            改[t.i] = (物.i, 'prep')
+        if t.dep_ == 'prep' and t.text.lower() == 'to' and (物.dep_ == 'pobj') and (物.head.text.lower() == 'of') and (物.head.head.lemma_ == 'ratio'):
+            改[t.i] = (物.head.head.i, 'prep')
+        if 在 and 是份(物) and ((裡 := next((k for c in 物.children if c.text.lower() == 'of' and c.i < t.i for k in c.children if k.dep_ == 'pobj' and k.pos_ == 'NOUN'), None)) is not None) and (t.i == max((x.i for x in 裡.subtree if x.i < t.i)) + 1):
+            改[t.i] = (裡.i, 'prep')
+        if t.dep_ == 'ccomp' and 物.lemma_ == 'be' and any((c.text.lower() == 'it' and c.dep_ == 'nsubj' for c in 物.children)) and any((c.dep_ == 'nsubj' and c.text.lower() in ('who', 'that') for c in t.children)) and ((誰 := next((c for c in 物.children if c.dep_ == 'attr' and c.i < t.i), None)) is not None):
+            改[t.i] = (誰.i, 'relcl')
+        if t.dep_ == 'prep' and t.text.lower() == 'on' and (t.i > 物.i) and ((花 := next((a for a in t.ancestors if a.lemma_ == 'spend'), None)) is not None) and (花 != 物) and any((a.dep_ == 'pcomp' for a in [物, *物.ancestors] if a.i > 花.i)) and (not any((c.text.lower() == 'on' for c in 花.children))) and any((k.dep_ == 'pobj' and (not 是時間(k)) for k in t.children)):
+            改[t.i] = (花.i, 'prep')
         if t.dep_ in ('acl', 'relcl') and t.tag_ in ('VBN', 'VBD') and (t.i == 物.i + 1) and (物.pos_ == 'NOUN') and (物.dep_ == 'ROOT' or (物.dep_ == 'conj' and 物.head.pos_ == 'VERB')) and (t.lemma_ == 'leave') and (not any((c.dep_ in ('agent', 'nsubj', 'aux', 'auxpass') for c in t.children))) and (not (後 is not None and 後.text.lower() in ('by', 'to', 'in', 'on', 'over'))):
             改[t.i], 改[物.i], 性[t.i] = ((t.i if 物.dep_ == 'ROOT' else 物.head.i, 物.dep_), (t.i, 'nsubj'), ('VERB', 'VBD'))
             改 |= {c.i: (t.i, c.dep_) for c in 物.children if c.dep_ == 'punct' and c != t}
