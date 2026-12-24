@@ -170,8 +170,10 @@ def _問(料) -> tuple:
         if not 幾 and d['角色'] != '每' or (幾 and (not 幾[0].replace('/', '').isdigit())):
             raise 不乘('問的是哪一段時間，不清楚')
         時 = (料.卡[d['誰']]['原形'], F(幾[0]) if 幾 else F(1))
-    有幾 = lambda x: [n['值'] for n in 料.數.get(x, []) if n['怎麼跟'] == '幾個' and n['值'].isdigit()]
+    有幾 = lambda x: [n['值'] for n in 料.數.get(x, []) if n['怎麼跟'] in ('幾個', '其中') and n['值'].isdigit()]
     for x in 主:
+        if 料.卡.get(x, {}).get('是代') and 有幾(x):
+            raise 不乘('them 是什麼，問句沒寫')
         if x in 料.卡 and 有幾(x):
             另.append((料.卡[x]['原形'], F(有幾(x)[0]), ' '.join((m['修'].lower() for m in 料.修.get(x, [])))))
     if 動['原形'] == 'be' and (主 in ([], ['空'], [號]) or 另):

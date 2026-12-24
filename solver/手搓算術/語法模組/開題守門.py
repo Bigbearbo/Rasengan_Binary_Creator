@@ -203,6 +203,36 @@ def 誰持有不定量(q: str) -> set:
         名們.add(mn.group(1) if mn else '?')
     return 名們
 
+def 是容量(s: str) -> bool:
+    import 問句讀法
+    d = 問句讀法.載().get('模糊量詞') or {}
+    return bool(re.search('\\b(?:' + '|'.join(map(re.escape, [*(d.get('容器容量動詞') or []), *(d.get('容量情態') or [])])) + ')\\b', s))
+
+def 界線有用處(w: str, s: str, 起: int, 迄: int, q: str) -> bool:
+    import 問句讀法
+    d = 問句讀法.載().get('模糊量詞') or {}
+    前文, 比較詞 = (s[:起], set(d.get('比較詞') or []))
+    合計前 = '|'.join(map(re.escape, d.get('合計前動') or []))
+    情態 = '|'.join(map(re.escape, d.get('容量情態') or [])) or '(?!)'
+
+    def _式d(k):
+        return '|'.join(map(re.escape, sorted(d.get(k) or [], key=len, reverse=True))) or '(?!)'
+    if w == 'up to' and 合計前 and re.search('(?i)\\b(?:' + 合計前 + ')\\s+$', 前文):
+        return True
+    if w in 比較詞 and re.search('\\d[\\d,]*(?:\\.\\d+)?%?\\s+(?:[a-z]+\\s+)?$', 前文):
+        return True
+    if re.search('\\b(?:' + 情態 + ')\\b', 前文):
+        return True
+    if w == 'at most' and re.search('(?i)\\b(?:' + _式d('容器量詞') + ')\\s+[a-z-]+\\s+(?:' + _式d('容器容量動詞') + ')\\s+$', 前文) and re.search('(?i)\\b(?:' + _式d('容量問詞') + ')\\b', (題文正規.切句(q) or [''])[-1]):
+        return True
+    if w == 'at most' and re.search('(?i)\\b(?:each|every) [a-z]+ (?:has|have|had|gets?|takes?) $', 前文) and re.search('(?i)\\b(?:least|fewest|minimum|smallest) (?:number|amount)\\b|\\bat least how many\\b', (題文正規.切句(q) or [''])[-1]):
+        return True
+    if w == 'at least' and re.search('(?i)\\b(?:' + _式d('門檻條件前') + ')\\b', 前文) and re.search('(?i)\\b(?:' + _式d('門檻優惠詞') + ')\\b', s):
+        return True
+    if w == 'up to' and re.search('(?i)\\b(?:an?|per)\\s+(?:' + _式d('分界率單位') + ')\\b', 前文) and re.search('(?i)\\b(?:' + _式d('分界超出詞') + ')\\b', s[迄:]):
+        return True
+    return False
+
 def 模糊量(q: str) -> str | None:
     import 問句讀法
     d = 問句讀法.載().get('模糊量詞') or {}
@@ -210,32 +240,13 @@ def 模糊量(q: str) -> str | None:
     if not 前:
         return None
     錢才 = set(d.get('錢單位才算') or [])
-    比較詞 = set(d.get('比較詞') or [])
-    合計前 = '|'.join(map(re.escape, d.get('合計前動') or []))
-    情態 = '|'.join(map(re.escape, d.get('容量情態') or [])) or '(?!)'
-
-    def _式d(k):
-        return '|'.join(map(re.escape, sorted(d.get(k) or [], key=len, reverse=True))) or '(?!)'
     句們 = [s for s in 題文正規.切句(q) if s and (not s.endswith('?'))]
     for s in 句們:
         for w in sorted(前, key=len, reverse=True):
             for m in re.finditer('(?i)\\b' + re.escape(w) + '\\s+(\\$\\s?)?(\\d[\\d,]*(?:\\.\\d+)?)(?:\\s+(dollars?))?', s):
-                前文 = s[:m.start()]
                 if w in 錢才 and (not (m.group(1) or m.group(3))):
                     continue
-                if w == 'up to' and 合計前 and re.search('(?i)\\b(?:' + 合計前 + ')\\s+$', 前文):
-                    continue
-                if w in 比較詞 and re.search('\\d[\\d,]*(?:\\.\\d+)?%?\\s+(?:[a-z]+\\s+)?$', 前文):
-                    continue
-                if re.search('(?i)\\b(?:' + 情態 + ')\\b', 前文):
-                    continue
-                if w == 'at most' and re.search('(?i)\\b(?:' + _式d('容器量詞') + ')\\s+[a-z-]+\\s+(?:' + _式d('容器容量動詞') + ')\\s+$', 前文) and re.search('(?i)\\b(?:' + _式d('容量問詞') + ')\\b', (題文正規.切句(q) or [''])[-1]):
-                    continue
-                if w == 'at most' and re.search('(?i)\\b(?:each|every) [a-z]+ (?:has|have|had|gets?|takes?) $', 前文) and re.search('(?i)\\b(?:least|fewest|minimum|smallest) (?:number|amount)\\b|\\bat least how many\\b', (題文正規.切句(q) or [''])[-1]):
-                    continue
-                if w == 'at least' and re.search('(?i)\\b(?:' + _式d('門檻條件前') + ')\\b', 前文) and re.search('(?i)\\b(?:' + _式d('門檻優惠詞') + ')\\b', s):
-                    continue
-                if w == 'up to' and re.search('(?i)\\b(?:an?|per)\\s+(?:' + _式d('分界率單位') + ')\\b', 前文) and re.search('(?i)\\b(?:' + _式d('分界超出詞') + ')\\b', s[m.end():]):
+                if 界線有用處(w, s, m.start(), m.end(), q):
                     continue
                 return f'【規則守門】題給量不精確（{w} {m.group(0)[len(w):].strip()}）：{s[:80]}'
     return None

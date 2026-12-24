@@ -125,7 +125,8 @@ def 東西們(句: str, 基: list, 名們, 數位: set) -> list:
         return n['位'] and int(n['位']) < p < int(n['位']) + len(n['原字'])
 
     def 修飾(號, 專):
-        字們 = [(int(m['位']), m['修']) for m in 語.取欄(基, '修') if m['號'] == 號 and m['位'] and (m['寫的'] != '量詞') and (int(m['位']) < int(詞[號]['位'])) and (int(m['位']) not in 數位 | 詞位)]
+        數起 = max((int(n['位']) for n in 語.取欄(基, '數') if n['跟'] == 號 and n['位'] and (int(n['位']) in 數位) and (n['怎麼跟'] == '幾個') and (int(n['位']) < int(詞[號]['位']))), default=-1)
+        字們 = [(int(m['位']), m['修']) for m in 語.取欄(基, '修') if m['號'] == 號 and m['位'] and (int(m['位']) > 數起) and (m['寫的'] != '量詞') and (int(m['位']) < int(詞[號]['位'])) and (int(m['位']) not in 數位 | 詞位)]
         return [(p, 句[p:p + len(w)] if 專 else w) for p, w in sorted(字們) if w not in 字表['不算名字的形容詞']]
     詞位, 出 = ({int(d['位']) for d in 詞.values() if d['位']}, [])
     for 號, d in 詞.items():

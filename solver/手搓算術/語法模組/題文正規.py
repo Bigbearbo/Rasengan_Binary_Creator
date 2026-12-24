@@ -29,15 +29,18 @@ def 去題號(q: str) -> str:
     if not m or re.search('\\n\\s*\\d{1,4}[.)]\\s+[A-Z]', q[m.end():]):
         return q
     return q[m.end():]
+_上下午後小寫 = re.compile('\\b[aApP]\\.[mM]\\.\\s+[a-z]')
 
 def 切句(q, 模式=None, maxsplit=0) -> list:
     if 模式 is None:
-        return re.split('(?<=[.!?])\\s+', str(q or '').strip(), maxsplit=maxsplit)
+        q = str(q or '').strip()
+        if not _上下午後小寫.search(q):
+            return re.split('(?<=[.!?])\\s+', q, maxsplit=maxsplit)
     if 模式 == '句號':
         return _句號切句(q)
     if 模式 == '縮寫合併':
         return _縮寫合併切句(q)
-    if 模式 in 句號可換 and 切句句號開():
+    if 模式 is None or (模式 in 句號可換 and 切句句號開()):
         句們 = _句號切句(q)
         if maxsplit and len(句們) > maxsplit:
             句們 = 句們[:maxsplit] + [' '.join(句們[maxsplit:])]
@@ -73,6 +76,7 @@ def 切句句號開():
         v = os.environ.get('切句句號')
     return str(v) in ('1', 'True', 'true')
 _句首樣 = re.compile('[A-Z0-9$\\"“”\'(]')
+_接著說時候 = re.compile('\\s*(?:the|each|every|that|this)(?: (?:next|following|same|very))? (?:day|night|morning|afternoon|evening|week|weekday|weekend|month)s?\\b')
 _收尾符 = '”"\')]’'
 
 def _句號表():
@@ -118,7 +122,7 @@ def 是句號(q, i, 全小寫=None):
     if 全小寫 and 下.islower() and (詞 not in 可結尾縮寫):
         return True
     m = re.match('([a-z]+)\\b', 後.lstrip())
-    if m and m.group(1) in 句首詞:
+    if m and m.group(1) in 句首詞 and (not (詞 in ('a.m', 'p.m') and _接著說時候.match(後))):
         return True
     return False
 

@@ -28,6 +28,10 @@ def _是東西(原形) -> bool:
     return _在(原形, {'physical_entity.n.01'})
 
 @lru_cache(None)
+def _是缺口(原形) -> bool:
+    return _在(原形, {'opening.n.01', 'opening.n.10', 'consequence.n.01', 'wound.n.01', 'appearance.n.01'})
+
+@lru_cache(None)
 def _是地方(原形) -> bool:
     return _在(原形, {'structure.n.01', 'location.n.01', 'facility.n.01'}, 4)
 
@@ -80,6 +84,8 @@ def _關係(料) -> list:
             for 號2 in 料.類:
                 if 號2 not in 倒 and any((m in 誰(號2, '主', '受') for m in 受)):
                     出 += [(c, m) for c in 裡(號2, '處') for m in 受]
+        elif k == '有' and 動.get(號, {}).get('情形') in ('能', '不能'):
+            continue
         elif k == '有':
             主 = [c for c in 誰(號, '主') if 能裝(c)]
             出 += [(c, m) for c in 主 or 裡(號, '處', '到') for m in 受]
@@ -107,7 +113,7 @@ def _關係(料) -> list:
         if m.startswith('度量'):
             return _量什麼(詞[m]['原形']).startswith('長度') and (not 料.誰(m, '內'))
         return not _裝得下(詞[m]['原形']) and (not any((n['原字'][:1].isdigit() for n in 料.數.get(m, [])))) and any((x.startswith(('度量', '錢')) for x in 料.誰(m, '內')))
-    return list(dict.fromkeys(((c, m) for c, m in 出 if c != m and (not 性質(m)))))
+    return list(dict.fromkeys(((c, m) for c, m in 出 if c != m and (not 性質(m)) and (not (m in 詞 and _是缺口(詞[m]['原形']))))))
 
 def 讀全(行們們: list, 起: int=1) -> list:
     if any((isinstance(x, str) for x in 行們們)):

@@ -4,6 +4,7 @@ import re
 from fractions import Fraction as F
 import 寫明沒照算
 import 問的跟算的
+import 少算了一筆
 import 詞形
 import 題文正規
 _次 = {'twice': 2, 'two': 2, 'three': 3, 'four': 4, 'five': 5}
@@ -369,6 +370,9 @@ def 除了的沒扣(q, 問, 表, r) -> str:
         m = re.search(f'(?i)\\bevery day {除}(?: on)? [A-Z][a-z]+days?\\b', x)
         if m and str(r.get('答')) in {str(n * 7 * w) for n in _句數(x) for w in {1, *(k for y in [*句們, 問] for k in _句數(y))}}:
             return f"休息的那天也算進去了（原答 {r.get('答')}）：{x[:60]}"
+        m = re.search(f'\\b(?i:(?:each|every)(?: one)?(?: of)?(?: the)? [a-z]+|everyone|everybody)(?: {除}|[^.,]*? except(?: for)?) (?!.*day\\b)', x)
+        if m and str(r.get('答')) in {str(a * b) for a in _句數(x) for y in [*句們, 問] if y != x for b in _句數(y)}:
+            return f"除外的那幾個也算進去了（原答 {r.get('答')}）：{x[:60]}"
     return ''
 
 def 拿走一份卻沒扣(q, 問, 表, r) -> str:
@@ -387,6 +391,65 @@ def 拿走一份卻沒扣(q, 問, 表, r) -> str:
                 if 根(件[1].lower()) in (根(m[2].lower()), 根(m[4].lower())) and 動們 and any((k == 動們[-1] or k.startswith(動們[-1] + ' ') for k in 動詞表())) and (not re.search("(?i)\\b(?:not|never|each|every)\\b|n't", y)):
                     return f"「{件[0]}」走了或來了，表裡沒有（原答 {r.get('答')}）：{y[:60]}"
     return ''
+
+def _整個走的容器(q: str) -> tuple:
+    句們 = 題文正規.切句(q.strip())
+    if len(句們) < 3 or not re.search('(?i)\\bhow many\\b', 句們[-1]):
+        return None
+    import 基本
+    import 螺旋語 as 語
+    from 概念 import 放在一起, 每一個裡面
+    底 = [基本.讀(x) for x in 句們[:-1]]
+    詞 = {f"{d['號']}@{k}": d for k, y in enumerate(底, 1) for d in 語.取欄(y, '詞')}
+    裝 = [(詞[x['在哪']]['原形'], 詞[m]['原形'], x['在哪']) for x in 語.取欄(放在一起.讀全(底), '集') for m in x['成員'].split() if x['在哪'] in 詞 and m in 詞]
+    裝 += [(x['底'], x['物'], x['底號']) for x in 語.取欄(每一個裡面.讀全(底), '每份') if x['底幾個'] == '1']
+    for k, y in enumerate(底[1:], 2):
+        類 = {d['號']: d['類'] for d in 語.取欄(y, '類')}
+        發生 = {d['號'] for d in 語.取欄(y, '動') if d['情形'] == '發生'}
+        前面的 = {d['號'] for d in 語.取欄(y, '提到') if d['怎麼'] == '前面的'}
+        切開 = {d['跟'] for d in 語.取欄(y, '數') if not re.fullmatch('\\d+', d['值']) or d['怎麼跟'] != '幾個'}
+        for a in 語.取欄(y, '角'):
+            種 = 類.get(a['號'], '')
+            if a['角色'] != '受' or a['誰'] in 切開 or a['號'] not in 發生 or (f"{a['誰']}@{k}" not in 詞) or (not (種 in ('移動', '用掉', '交出去', '用錢換出去') or (種 in ('拿到', '用錢換進來') and a['誰'] in 前面的))):
+                continue
+            箱 = 詞[f"{a['誰']}@{k}"]['原形']
+            if (內 := {物 for 底名, 物, 在 in 裝 if 底名 == 箱 and int(在.rsplit('@', 1)[-1]) < k}):
+                return (句們[k - 1], 內, {x[0] for x in 裝} - {底名 for 底名, 物, _ in 裝 if 物 == 箱})
+    return None
+
+def 容器走了裡面沒動(q, 問, 表, r) -> str:
+    if re.search('(?:移轉|移動)\\(', 表) or not (走 := _整個走的容器(q)):
+        return ''
+    句, 內, 箱們 = 走
+    import 基本
+    import 螺旋語 as 語
+    y = 基本.讀(問)
+    詞們 = 語.取欄(y, '詞')
+    問號 = {n['跟'] for n in 語.取欄(y, '數') if n['值'] == 'x'}
+    if any((d['號'] not in 問號 and d['原形'] in 箱們 and (d['單複'] != '多') for d in 詞們)):
+        return ''
+    return f"整個容器動了，裡面的 {'、'.join(sorted(內))} 有沒有跟著走，表裡沒寫（原答 {r.get('答')}）：{句[:60]}" if {d['原形'] for d in 詞們 if d['號'] in 問號} & 內 else ''
+
+def 賣了幾盒裡面沒少(q, 問, 表, r) -> str:
+    帳 = re.search('(?m)^問 ([^.\\s@]+)\\.([^.\\s@]+)', 表)
+    名 = dict(re.findall('(?m)^名 (\\S+) = ([^;\\n]+?) ;', 表))
+    走 = {m[1] for m in re.finditer('(?m)^t\\d+ (?:移轉|用掉)\\([^,\\n]+, ([^,\\s]+), ', 表)}
+    if not 帳 or not 走 or 帳[2] in 走 or (帳[2] not in 名):
+        return ''
+    身 = q[:len(q) - len(問)]
+    for 箱 in {名[x] for x in 走 if x in 名}:
+        放 = re.search(f'(?i)\\b(?:{re.escape(名[帳[2]])}\\w*|them|it)\\b[^.]*\\b(?:in|into|inside|among|between)\\b[^.]*\\b{re.escape(箱)}(?:e?s)?\\b', 身)
+        if 放 and re.search(f'(?i)\\b{re.escape(箱)}(?:e?s)?\\b', 身[放.end():]) and (not re.search(f'(?i)\\bempty {re.escape(箱)}', 身)):
+            return f"走的是 {箱}，裝在裡面的 {名[帳[2]]} 沒有跟著少（原答 {r.get('答')}）：{身[放.start():][:70]}"
+    return ''
+
+def 每包幾個都沒用到(q, 問, 表, r) -> str:
+    物 = re.search('(?i)\\bhow many (?:more |other )?([a-z]+)', 問)
+    if not 物 or not (上 := _表上的數(表)):
+        return ''
+    根 = re.escape(re.sub('(?:ies|es|s)$', '', 物[1].lower()) or 物[1].lower())
+    每 = {int(m[1] or m[2]) for m in re.finditer(f'(?i)\\b(\\d+) {根}\\w* (?:in|per|inside|on) (?:each|every)\\b|\\b(?:each|every) [a-z]+ (?:has|had|holds?|held|contains?|contained) (\\d+) {根}', q[:len(q) - len(問)])}
+    return f"每包 {'、'.join(map(str, sorted(每)))} 個都沒用到（原答 {r.get('答')}）：{問[:60]}" if 每 and 1 not in 每 and (not 每 & {int(x) for x in 上 if x == int(x)}) else ''
 
 def 比價錢方向反了(q, 問, 表, r) -> str:
     m = re.search('(?i)\\bhow (?:much|many) more (?:[a-z]+ )?(?:does|do|did) ([A-Z][a-z]+) have than the ([a-z]+) costs?\\b', 問)
@@ -558,6 +621,16 @@ def 問差多少卻答合計(q, 問, 表, r) -> str:
         return f"問「{m[0]}」，表卻把兩邊加起來（原答 {r.get('答')}）：{問[:80]}"
     return ''
 
+def 問他們卻只算一個(q, 問, 表, r) -> str:
+    if not re.search('(?i)\\b(?:do|did|will) (?:they|both|the (?:two|three|four))\\b', 問) or not re.search('(?i)\\b(?:altogether|in all|in total|total|combined|together)\\b', 問):
+        return ''
+    帳 = re.search('(?m)^問 ([^.\\s@]+)\\.([^.\\s@]+)', 表)
+    名 = 帳 and re.search(f'(?m)^名 {re.escape(帳[1])} = ([^;\\n]+?) ;', 表)
+    if not 名 or re.search('(?i)\\b(?:and|they|them|both|all|total|together)\\b', 名[1]):
+        return ''
+    另 = [m[1] for m in re.finditer(f'(?m)^t0 量\\(([^,]+), {re.escape(帳[2])}, ([^)\\s]+)\\)', 表) if m[1] != 帳[1] and m[2] not in ('0', '空1')]
+    return f"問他們一共，表只問了一個，另外還有人有（原答 {r.get('答')}）：{問[:80]}" if 另 and (not re.search('(?m)^t\\d+ (?:移轉|移動|加總)\\(', 表)) else ''
+
 def 合計漏了一個(q, 問, 表, r) -> str:
     if not re.search('(?i)\\b(?:they|the three|all three|the four)\\b', 問) or not re.search('(?i)\\b(?:altogether|in all|in total|total|combined|together)\\b', 問):
         return ''
@@ -725,7 +798,20 @@ def 問一共卻只算一邊(q, 問, 表, r) -> str:
     if y and (m := re.search(f'(?m)^t\\d+ (?:移轉|移動)\\((?:{re.escape(y[1])} -> (?!外)[^,]+|(?!外)\\S+ -> {re.escape(y[1])}), {re.escape(y[2])}, ', 表)):
         return f"問一共有幾個，東西換手的兩邊只算了一邊（原答 {r.get('答')}）：{問[:80]}"
     return ''
-檢查們 = (問的地方沒說過, 問一共卻只算一邊, 原本答成後來的, 還沒到卻先算了, 換了類卻沒搬, 每一個都拿卻只拿一次, 一進一出卻加起來, 拿走一個卻沒扣, 拿走一份卻沒扣, 比價錢方向反了, 兩批袋子乘了兩次, 代號丟了, 除了的沒扣, 又來一個沒加, 問一份卻答全部, 要買的沒說價錢, 問另一個卻答這一個, 兩家的人當成一個, 沒做卻當成做了, 問那幾個卻只算第一個, 每週都花卻只花一次, 兩段只加一段, 其他人卻加進來, 回家那段沒走, 共同的沒扣, 關掉的沒扣, 問差多少卻答合計, 合計漏了一個, 兩人合起來當一人, 地方當成東西, 每本的錢只算一筆, 比例沒用到, 放進自己的當成沒了, 小孩也是人, 零下讀成零上, 每一份只加一次, 兩種每一份加成一種, 加幾成加到時數上, 每天一段當成整天, 再做一次沒算, 給了別人自己沒少, 剩的把拿走的加回來, 拿走幾成卻變多, 送到哪裡讀反了, 做完還要多久沒看全部, 平分卻沒有除, 比較詞當成東西, 問兩個人只算一個, 連做幾次只做一次, 問變了多少卻答變成多少, 分數的對象寫明了沒照用, 便宜的錢當成加收, 全程平均少一段, 收到讀成給出, 問剩下卻原封不動, 幾倍沒進表, 免費的沒扣, 每份加收只收一次, *寫明沒照算.檢查們, *問的跟算的.檢查們)
+
+def 裝的不一樣多卻照舊乘(q, 問, 表, r) -> str:
+    句們 = 題文正規.切句(q.strip())[:-1]
+    for i, 句 in enumerate(句們):
+        m = re.search('(?i)\\b(?:different|unknown|varying) (?:numbers?|amounts?|quantit(?:y|ies)) of ([a-z]+)|\\bnot (?:all )?(?:have|hold|contain|has) the same (?:number|amount) of ([a-z]+)', 句)
+        if not m:
+            continue
+        根 = re.sub('(?:ies|es|s)$', '', (m[1] or m[2]).lower())
+        下 = 句們[i + 1] if i + 1 < len(句們) else ''
+        說了 = _句數(句[m.end():]) or (re.search('(?i)\\b(?:first|second|one of|the other|these|those|they|each)\\b', 下) and _句數(下))
+        if not 說了 and re.search(f'(?i)\\bhow many (?:[a-z]+ ){{0,2}}{re.escape(根)}', 問):
+            return f"{m[0]}，幾個沒說（原答 {r.get('答')}）：{句[:70]}"
+    return ''
+檢查們 = (裝的不一樣多卻照舊乘, 問的地方沒說過, 問一共卻只算一邊, 問他們卻只算一個, 原本答成後來的, 還沒到卻先算了, 換了類卻沒搬, 每一個都拿卻只拿一次, 一進一出卻加起來, 拿走一個卻沒扣, 拿走一份卻沒扣, 容器走了裡面沒動, 賣了幾盒裡面沒少, 每包幾個都沒用到, 比價錢方向反了, 兩批袋子乘了兩次, 代號丟了, 除了的沒扣, 又來一個沒加, 問一份卻答全部, 要買的沒說價錢, 問另一個卻答這一個, 兩家的人當成一個, 沒做卻當成做了, 問那幾個卻只算第一個, 每週都花卻只花一次, 兩段只加一段, 其他人卻加進來, 回家那段沒走, 共同的沒扣, 關掉的沒扣, 問差多少卻答合計, 合計漏了一個, 兩人合起來當一人, 地方當成東西, 每本的錢只算一筆, 比例沒用到, 放進自己的當成沒了, 小孩也是人, 零下讀成零上, 每一份只加一次, 兩種每一份加成一種, 加幾成加到時數上, 每天一段當成整天, 再做一次沒算, 給了別人自己沒少, 剩的把拿走的加回來, 拿走幾成卻變多, 送到哪裡讀反了, 做完還要多久沒看全部, 平分卻沒有除, 比較詞當成東西, 問兩個人只算一個, 連做幾次只做一次, 問變了多少卻答變成多少, 分數的對象寫明了沒照用, 便宜的錢當成加收, 全程平均少一段, 收到讀成給出, 問剩下卻原封不動, 幾倍沒進表, 免費的沒扣, 每份加收只收一次, *寫明沒照算.檢查們, *問的跟算的.檢查們, *少算了一筆.檢查們)
 
 def 交卷前(題: str, r: dict) -> dict:
     if r.get('判') != '答' or not (表 := str(r.get('表') or '')):
@@ -734,7 +820,7 @@ def 交卷前(題: str, r: dict) -> dict:
     事 = re.search('(?m)^t\\d+ ', 表)
     if not 事:
         表 = '\n'.join((f'量 註{i} = {n}' for i, n in enumerate(re.findall('\\d+(?:/\\d+|\\.\\d+)?', 表))))
-    for 檢查 in 檢查們 if 事 else (幾倍沒進表, 免費的沒扣, *寫明沒照算.檢查們, *問的跟算的.不看表的):
+    for 檢查 in 檢查們 if 事 else (幾倍沒進表, 免費的沒扣, *寫明沒照算.檢查們, *問的跟算的.不看表的, *少算了一筆.不看表的):
         if (因 := 檢查(題, 問, 表, r)):
             return dict(r, 判='拒', 答=None, 因=f'【規則守門】{因}', 類='規則守門', 來源=f'交卷前·{檢查.__name__}')
     return r

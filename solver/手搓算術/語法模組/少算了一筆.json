@@ -1,0 +1,328 @@
+{
+ "說明": "少算了一筆.py 讀的詞。加說法＝加詞。每一格是可以直接放進比對式的片段。",
+ "問原來": [
+  "at first",
+  "at the start",
+  "at the beginning",
+  "in the beginning",
+  "originally",
+  "initially",
+  "start with",
+  "started with",
+  "begin with",
+  "began with",
+  "start out with",
+  "started out with"
+ ],
+ "問一共": [
+  "in total",
+  "altogether",
+  "in all",
+  "total",
+  "combined",
+  "together",
+  "both"
+ ],
+ "問現在": [
+  "now",
+  "left",
+  "remain",
+  "remains",
+  "remaining",
+  "still"
+ ],
+ "只問一個": [
+  "each",
+  "every",
+  "per",
+  "one",
+  "apiece"
+ ],
+ "跟別的比": [
+  "than",
+  "as many",
+  "as much",
+  "as far",
+  "as long",
+  "twice",
+  "times",
+  "half",
+  "same",
+  "double",
+  "triple"
+ ],
+ "現在有": [
+  "has",
+  "have",
+  "had",
+  "is",
+  "are"
+ ],
+ "以前有": [
+  "used to (?:have|own|be)",
+  "once (?:had|owned)",
+  "previously (?:had|owned)",
+  "(?:had|owned) (?=[^.]*\\b(?:last|before|previously|earlier)\\b)"
+ ],
+ "以前的事": [
+  "earlier",
+  "previously",
+  "before that",
+  "already"
+ ],
+ "放": [
+  "put",
+  "place",
+  "move",
+  "store",
+  "keep",
+  "transfer",
+  "set",
+  "drop",
+  "slip",
+  "tuck",
+  "pack",
+  "hide",
+  "stash",
+  "stack",
+  "arrange",
+  "shift",
+  "slide",
+  "pour",
+  "load"
+ ],
+ "收得到": [
+  "offered",
+  "refunded",
+  "rewarded",
+  "awarded",
+  "paid",
+  "handed",
+  "given",
+  "granted",
+  "gifted",
+  "tipped",
+  "reimbursed",
+  "sent",
+  "mailed",
+  "served"
+ ],
+ "要點頭的": [
+  "offered"
+ ],
+ "點頭": [
+  "took",
+  "takes",
+  "accepted",
+  "accepts",
+  "kept",
+  "keeps"
+ ],
+ "搖頭": [
+  "refus(?:e|es|ed)",
+  "declin(?:e|es|ed)",
+  "reject(?:s|ed)?",
+  "turned down",
+  "but",
+  "not",
+  "didn't"
+ ],
+ "弄光": [
+  "finish",
+  "cook",
+  "plant",
+  "share",
+  "eat",
+  "drink",
+  "use",
+  "sell",
+  "give",
+  "lose",
+  "spend",
+  "donate",
+  "consume",
+  "distribute",
+  "trade",
+  "burn",
+  "break",
+  "hand",
+  "throw",
+  "devour",
+  "gobble",
+  "toss",
+  "discard"
+ ],
+ "留著": [
+  "kept",
+  "keeps",
+  "saved",
+  "saves"
+ ],
+ "走了": [
+  "leaves?",
+  "left",
+  "quits?",
+  "graduates?",
+  "graduated",
+  "retires?",
+  "retired",
+  "moves? away",
+  "moved away",
+  "drops? out",
+  "dropped out",
+  "transfers? out",
+  "transferred out"
+ ],
+ "來了": [
+  "joins?",
+  "joined",
+  "arrives?",
+  "arrived",
+  "enters?",
+  "entered",
+  "enrolls?",
+  "enrolled",
+  "comes?",
+  "came",
+  "transfers? in",
+  "transferred in"
+ ],
+ "裡面的": [
+  "including",
+  "of (?:them|which|whom|these|those)",
+  "of the"
+ ],
+ "放進去的": [
+  "released",
+  "added",
+  "placed",
+  "put",
+  "poured",
+  "moved",
+  "brought",
+  "introduced",
+  "dropped",
+  "delivered",
+  "stocked",
+  "loaded",
+  "returned"
+ ],
+ "空的": [
+  "empty",
+  "closed",
+  "broken",
+  "vacant",
+  "locked",
+  "blocked",
+  "unavailable",
+  "out of order"
+ ],
+ "算人數": [
+  "filled",
+  "occupied",
+  "taken",
+  "used",
+  "available",
+  "open",
+  "full"
+ ],
+ "加收": [
+  "tip",
+  "tax",
+  "sales tax",
+  "service charge",
+  "service fee",
+  "gratuity",
+  "surcharge",
+  "fee"
+ ],
+ "沒說幾個": [
+  "a few",
+  "some",
+  "several",
+  "many",
+  "a couple of",
+  "a number of"
+ ],
+ "比多少": [
+  "more",
+  "less",
+  "fewer",
+  "additional",
+  "extra",
+  "[a-z]+er"
+ ],
+ "隊": [
+  "team",
+  "group",
+  "class",
+  "club",
+  "crew",
+  "family",
+  "squad",
+  "they",
+  "the [a-z]+s"
+ ],
+ "不是動作": [
+  "have",
+  "be",
+  "own",
+  "hold",
+  "contain",
+  "need",
+  "want",
+  "remain",
+  "stay",
+  "weigh",
+  "cost",
+  "do",
+  "leave"
+ ],
+ "給別人": [
+  "give",
+  "sell",
+  "lend",
+  "send",
+  "hand",
+  "pass",
+  "pay",
+  "mail",
+  "donate",
+  "offer",
+  "return",
+  "bring"
+ ],
+ "時候": [
+  "morning",
+  "afternoon",
+  "evening",
+  "night",
+  "day",
+  "week",
+  "weekend",
+  "month",
+  "year",
+  "end",
+  "beginning",
+  "start"
+ ],
+ "不收": [
+  "refus(?:e|es|ed)",
+  "declin(?:e|es|ed)",
+  "reject(?:s|ed)?",
+  "turned (?:it|them) down"
+ ],
+ "從那裡拿": [
+  "take",
+  "remove",
+  "pick",
+  "grab",
+  "borrow",
+  "draw"
+ ],
+ "還的": [
+  "return(?:s|ed)?",
+  "g[ai]ve(?:s)? back",
+  "g[ai]ves? (?:\\d+ [a-z]+ )?back"
+ ]
+}

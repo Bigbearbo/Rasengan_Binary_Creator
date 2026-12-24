@@ -309,6 +309,8 @@ def _問好幾樣卻只算一樣(q, 問, 表, r) -> str:
 def _把分配詞當成持有者(q, 問, 表, r) -> str:
     非 = set(_守門字表().get('非實體首詞') or [])
     m非 = next((m for m in re.finditer('(?m)^名 \\S+ = ([^;]+?) ; (?:人|位置)', 表) if m.group(1).split()[0].lower() in 非), None)
+    if m非 and (兩 := re.fullmatch('(?i)another ([a-z]+)', m非.group(1).strip())) and (not re.search('(?i)\\b(?:each|every)\\b', q)) and re.search(f'(?i)\\b(?:an?|one) {兩[1]}\\b.*\\banother {兩[1]}\\b', q, re.S) and (len(re.findall(f'(?mi)^名 \\S+ = (?:(?:an?|one|another) )?{兩[1]} ;', 表)) >= 2):
+        return ''
     return f"表把分配詞「{m非.group(1)}」當成持有者（原答 {r.get('答')}）" if m非 else ''
 
 def _期末的量讀成起始(q, 問, 表, r) -> str:

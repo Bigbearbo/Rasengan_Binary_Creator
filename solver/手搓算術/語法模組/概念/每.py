@@ -1,0 +1,163 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import re
+import 螺旋語 as 語
+from 基本.查 import 字的用處, 查行, 看不懂
+_不全 = {'not', 'almost', 'nearly', 'hardly', 'practically'}
+
+def _是每(字: str) -> bool:
+    return '每一個' in 字的用處(字)
+
+def _換號(行: str, 舊: str, 新: str) -> str:
+    return re.sub(f'(?<![^\\W\\d_]){re.escape(舊)}(?!\\d)', 新, 行)
+
+def _管誰(料: 查行, 行: list):
+    詞 = {d['號']: d for d in 料.全部('詞')}
+    數 = 料.全部('數')
+    修 = 料.全部('修')
+    if any((d['修'] == 'each other' for d in 修)):
+        return None
+    們 = sorted((d for d in 數 if _是每(d['原字'])), key=lambda d: int(d['位']))
+    for d in 們:
+        底 = d['跟']
+        if d['怎麼跟'] != '其中' and any((x['號'] == 底 and x['修'] == 'other' for x in 修)):
+            continue
+        if 底 not in 詞:
+            raise 看不懂(f"{d['原字']} 後面省了是哪一個")
+        幾 = [n for n in 數 if n['跟'] == 底 and n['怎麼跟'] == '幾個' and (not _是每(n['原字']))]
+        if d['怎麼跟'] != '其中' and 幾:
+            raise 看不懂(f"每 {幾[0]['原字']} 個一組，還不會")
+        if len(幾) > 1:
+            raise 看不懂(f"{詞[底]['原字']} 有兩個數")
+        return (底, {int(d['位'])}, 幾[0] if 幾 else None)
+    角們 = 料.全部('角')
+    for r in 角們:
+        if r['角色'] != '每' or not (字 := next((f for f in 料.全部('字') if f['號'] == r['誰'] and _是每(f['原字'])), None)):
+            continue
+        主 = [x['誰'] for x in 角們 if x['號'] == r['號'] and x['角色'] == '主']
+        if len(主) != 1:
+            raise 看不懂('好幾個人各自一份，還不會換成一個代表')
+        底 = 主[0]
+        if 底 not in 詞 or 詞[底]['單複'] != '多':
+            raise 看不懂(f"{字['原字']} 說的不是主角")
+        幾 = [n for n in 數 if n['跟'] == 底]
+        別的 = [n for n in 數 if n['跟'] != 底 and n['怎麼跟'] in ('幾個', '省略')]
+        if len(幾) > 1 or len(別的) != 1:
+            raise 看不懂(f"{字['原字']} 說的是哪一種，看不準")
+        return (底, {int(字['位'])}, 幾[0] if 幾 else None)
+    隔 = {d['位'] for d in 們}
+    if (剩 := [u['原字'] for u in 料.全部('用處') if u['哪種'] == '每一個' and u['位'] not in 隔]):
+        raise 看不懂(f'{剩[0]} 說的是誰，沒讀到')
+    return None
+
+def _同一件事(料: 查行, 底: str, 已吃) -> None:
+    角們 = 料.全部('角')
+    我 = [r for r in 角們 if r['誰'] == 底]
+    if any((r['角色'] == '每' for r in 我)):
+        raise 看不懂('每做一次多少，還不會')
+    if any((r['角色'] == '比' for r in 我)):
+        raise 看不懂('跟每一個比，看不準是哪一個跟哪一個')
+    for r in 我:
+        if r['角色'] == '主' and [x for x in 角們 if x['號'] == r['號'] and x['角色'] == '主' and (x['誰'] != 底)]:
+            raise 看不懂('不只每一個，還有別人一起做')
+        if (兩 := [x['誰'] for x in 角們 if x['號'] == r['號'] and x['誰'] in 已吃]):
+            raise 看不懂(f"一件事裡有兩個每：{'、'.join(兩)}")
+_跟每有關 = {'數': lambda g, 底, 位, 字: g['位'] in 位, '字': lambda g, 底, 位, 字: g['號'] in 字, '用處': lambda g, 底, 位, 字: g['位'] in 位, '角': lambda g, 底, 位, 字: g['角色'] == '每' and g['誰'] in 字, '提到': lambda g, 底, 位, 字: g['號'] == 底, '群': lambda g, 底, 位, 字: g['誰'] == 底}
+
+def 吃(行們: list, 第幾個: int=1, 已吃=()):
+    行 = [str(x) for x in 行們]
+    料 = 查行(行)
+    if (誰 := _管誰(料, 行)) is None:
+        return None
+    底, 位, 幾 = 誰
+    詞 = {d['號']: d for d in 料.全部('詞')}
+    d = 詞[底]
+    if any((f['原字'].lower() in _不全 and f['位'].isdigit() and (int(f['位']) < min(位)) for f in 料.全部('字'))) or any((m['修'].lower() in _不全 and m['號'] == 底 for m in 料.全部('修'))):
+        raise 看不懂('不是每一個都這樣')
+    if d['型別'] == '時間':
+        raise 看不懂(f"每 {d['原形']} 是時間，還不會")
+    _同一件事(料, 底, 已吃)
+    號 = re.sub('\\d+$', '', 底) + str(90 + 第幾個)
+    吃的 = 位 | ({int(幾['位'])} if 幾 else set())
+    字號 = {f['號'] for f in 料.全部('字') if f['位'].isdigit() and int(f['位']) in 吃的}
+    出 = []
+    for x in 行:
+        種 = 語.種類(x)
+        g = 語.拆(x)[1] if 種 in ('詞', *_跟每有關) else {}
+        if 種 in _跟每有關 and _跟每有關[種](g, 底, {str(p) for p in 吃的}, 字號):
+            continue
+        出.append(_換號(語.改(x, 單複='單', 原字=d['原形']) if 種 == '詞' and g['號'] == 底 else x, 底, 號))
+    用 = min(位)
+    出 += [語.行('數', '1', 'one', str(用), 號, '幾個', '每'), 語.行('提到', 號, '新的', 'one', str(用), '每')]
+    群 = [n for n in 料.全部('詞') if n['號'] != 底 and n['原形'] == d['原形'] and (int(n['位']) < int(d['位']))]
+    return (出, {'誰': '每', '代表': 號, '底': 底, '名': d['原形'], '幾個': 幾['值'] if 幾 else '', '哪一批': 群[-1]['號'] if 群 else '', '字': next(iter(sorted(位))), '吃': 吃的, '原': 行})
+
+def 換句(句: str, 記: dict) -> str:
+    原 = 記['原']
+    詞 = next((d for d in 語.取欄(原, '詞') if d['號'] == 記['底']))
+    每們 = [u for u in 語.取欄(原, '用處') if u['哪種'] == '每一個']
+    if len(每們) != 1:
+        return ''
+    每位, 名起 = (記['字'], int(詞['位']))
+    名迄 = 名起 + len(詞['原字'])
+    每迄 = 每位 + len(每們[0]['原字'])
+    if 每位 < 名起:
+        中 = 句[每迄:名起] if 詞['單複'] == '單' else ' '
+        起, 迄, 名 = (每位, 名迄, (中 + 詞['原形']).strip())
+        尾 = 句[迄:]
+    else:
+        幾 = min([p for p in 記['吃'] if p < 名起], default=名起)
+        修 = [int(m['位']) for m in 語.取欄(原, '修') if m['號'] == 記['底']]
+        if 修 or 句[:幾].strip().lower() not in ('', 'the'):
+            return ''
+        起, 名, 尾 = (0, 詞['原形'], 句[名迄:每位].rstrip() + 句[每迄:])
+        動 = next((v for v in 語.取欄(原, '動') if int(v['位']) > 名起), None)
+        if 動 and 動['時態'] == '現在':
+            import 詞形
+            三 = 'has' if 動['原形'] == 'have' else 'is' if 動['原形'] == 'be' else 詞形.動詞變化(動['原形']).get('三')
+            if not 三 or not 尾.lstrip().startswith(動['原字']):
+                return ''
+            尾 = 尾.replace(動['原字'], 三, 1)
+    冠 = 'an' if 名[:1].lower() in 'aeio' else 'a'
+    return 句[:起] + (冠.capitalize() if 起 == 0 else 冠) + ' ' + 名 + 尾
+
+def _用到(行: str, 原: list, 名: dict) -> set:
+    from . import 傳行
+    值們 = 傳行._認領的(行)
+    字 = set(re.split('[｜ @]+', 行))
+    數 = [d for d in 語.取欄(原, '數') if not _是每(d['原字'])]
+    出 = set()
+    for d in 數:
+        v = 傳行._值(d['值'])
+        if v is None or v not in 值們:
+            continue
+        if sum((傳行._值(n['值']) == v for n in 數)) == 1 or 字 & {d['位'], d['跟'], *名.get(d['跟'], ())}:
+            出.add(int(d['位']))
+    return 出
+
+def 組(行們: list, 記: dict, 第幾句: int=1) -> list:
+    名 = {d['號']: (d['原字'], d['原形']) for d in 語.取欄(記['原'], '詞')}
+    出 = []
+    for x in 行們:
+        行, 位 = x if isinstance(x, tuple) else (str(x), set())
+        if 語.種類(行) == '有' and 語.拆(行)[1]['號'].split('@')[0] == 記['代表']:
+            continue
+        換 = _換號(行, 記['代表'], 記['底'])
+        出.append((換, 位 | _用到(換, 記['原'], 名)))
+    if not 出:
+        return []
+    return 出 + [(語.行('代表', f"{記['底']}@{第幾句}", 記['名'], 記['幾個'], '一個', 記['哪一批'], '', f"{記['字']}@{第幾句}"), set(記['吃']))]
+
+def 全吃(行們: list, 最多: int=4):
+    行, 記們 = (list(行們), [])
+    while (r := 吃(行, len(記們) + 1, {m['代表'] for m in 記們})) is not None:
+        行, 記 = r
+        記們.append(記)
+        if len(記們) > 最多:
+            raise 看不懂('一句吃了太多次「每」')
+    return (行, 記們)
+
+def 全組(行們: list, 記們: list, 第幾句: int=1) -> list:
+    for 記 in reversed(記們):
+        行們 = 組(行們, 記, 第幾句)
+    return [x if isinstance(x, tuple) else (str(x), set()) for x in 行們]

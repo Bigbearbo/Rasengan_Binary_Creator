@@ -8,15 +8,6 @@
    "表": "比較\\((\\S+), \\1, [^,]+, 差"
   },
   {
-   "名": "界線量當確數",
-   "定律": "超過 40、至少兩倍只說了界線，不知道剛好幾個",
-   "例外": "問最少、最多幾個",
-   "題": "(?i)\\b(?:has|have|had|owns?|there (?:are|were)) (?:over|more than|at least|at most|under|less than|fewer than) (?:\\d+|twice|two|three)\\b(?! (?:hours?|days?|weeks?|months?|years?|minutes?)\\b)",
-   "題無": "(?i)\\b(?:if|when|every|each time|must|needs?|until|minimum)\\b",
-   "問": "(?i)\\bhow (?:many|much)\\b",
-   "問無": "(?i)\\b(?:at least|at most|minimum|maximum|fewest|least|greatest|most|over|more than)\\b"
-  },
-  {
    "名": "剩多少又扣一次",
    "定律": "leaving 14 是說剩下多少，不是再拿走 14",
    "例外": "14 在題裡另外出現過",
