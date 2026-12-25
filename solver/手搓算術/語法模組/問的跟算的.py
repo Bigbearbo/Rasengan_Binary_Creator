@@ -192,15 +192,22 @@ def _哪種不同(身, 問, 表, r) -> str:
         修, 頭 = (物[-2], 根(物[-1]))
         if (x := re.match('non-?([a-z]+)$', 物[0])) and re.search(f'\\b\\d+ (?:of (?:them|these|those|which) )?(?:[a-z]+ )?{x[1][:4]}', 文) and (not re.search('non|not|other|rest|別的|餘', 表)):
             return f'問的是不要 {x[1]} 的，算的沒有分開'
+        from 基本.並排的 import _能當樣子
         種們 = {}
-        for x in re.finditer('(?i)(?<![\\w.])(\\d+) (?:[a-z]+ )??([a-z]+) ([a-z]+)\\b', 文):
-            if 根(x[3]) == 頭:
-                種們.setdefault(x[2].lower(), set()).add(_值(x[1]))
-        別 = {k: v for k, v in 種們.items() if k != 修 and k not in 份與整體._詞['名停'] + ['of', 'the', 'more', 'other', 'new', 'total', 'additional', 'extra']}
-        if 修 in 種們 and 別 and (修 not in 名們) and (not re.search(f"(?i)\\b(?:{_或('跟別的比')}|ratio)\\b", 文)):
-            用 = 連到(表)[0]
+        for x in re.finditer('(?i)(?<![\\w.])(\\d+)((?: [a-z]+){2,5})', 文):
+            們 = x[2].lower().split()
+            尾 = next((i for i, w in enumerate(們) if i and 根(w) == 頭), 0)
+            樣們 = 們[:尾] if 尾 and all((_能當樣子(w) for w in 們[:尾])) else 們[尾 - 1:尾] if 0 < 尾 < 3 else []
+            for w in 樣們:
+                種們.setdefault(w, set()).add(_值(x[1]))
+        別 = {k: v for k, v in 種們.items() if k not in 問.lower().split() and k not in 份與整體._詞['名停'] + ['of', 'the', 'more', 'other', 'new', 'total', 'additional', 'extra']}
+        名表 = dict(re.findall('(?m)^名 (\\S+) = ([^;\\n]+?) ;', 表.lower()))
+        加的 = [名表.get(x.rsplit('.', 1)[-1].strip(), '').split() for l in re.findall('加總\\([^,]+, ([^)]+)\\)', 表.lower()) for x in l.split(',')]
+        混 = any((n and 根(n[-1]) == 頭 and (修 not in n) for n in 加的))
+        if 修 in 種們 and 別 and (修 not in 名們 or 混) and (not re.search(f"(?i)\\b(?:{_或('跟別的比')}|ratio)\\b", 文)):
+            用, 要 = (連到(表)[0], set.intersection(*(種們[w] for w in 物[:-1] if w in 種們)))
             for k, v in 別.items():
-                if v <= 用 and (not v & 種們[修]):
+                if v <= 用 and (not v & 要) and (str(r.get('答')) not in {str(x) for x in 要}):
                     return f'問的是 {修} {物[-1]}，把 {k} 的也算進去'
     return ''
 

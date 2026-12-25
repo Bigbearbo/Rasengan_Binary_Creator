@@ -199,7 +199,7 @@ def 他的地方(要: tuple, 表: list, 帳) -> tuple:
         誰的.update({x.號: next(iter(人們)) for x in 們 if len(人們) == 1 and x.號 not in 誰的 and (x.字.lower() in 字表()['隨身的地方'])})
     同 = {x for x in 提過 if 提過[x].類 != '人' and x not in 誰的 and (詞頭(提過[x].字) in {詞頭(提過[y].字) for y in 問到})}
     量們, 搬 = ([f for f in 表 if f[0] == '量' and f[4] in 同], [f for f in 表 if f[0] == '移轉' and f[5] in 同])
-    出 = {}
+    出, 一共 = ({}, 要[0] == '加總' or '+' in str(要[3]))
     for 人 in dict.fromkeys((誰的.get(x, x) for x in 問到)):
         有 = {f[3] for f in 量們 if f[5] != 'x' and 誰的.get(f[3]) == 人}
         處, = 有 if len(有) == 1 else ('',)
@@ -216,7 +216,7 @@ def 他的地方(要: tuple, 表: list, 帳) -> tuple:
         elif 處 in 問到:
             if any((f[4] == 人 and f[3] != 處 for f in 搬)):
                 return ({}, f'{叫} 的 {哪}：{叫} 拿到的{_他的地方說不清[0]}')
-        elif any(({人, 處} <= {*f[3:5]} for f in 搬)):
+        elif any(({人, 處} <= {*f[3:5]} for f in 搬)) and (not 一共):
             return ({}, f'{叫} 的 {哪} 裡的{_他的地方說不清[1]}')
         elif (別人 := ({f[3] for f in 搬 if f[4] == '外'} - {人, 處} - {f[4] for f in 搬} - {f[3] for f in 量們} & {*提過})):
             return ({}, f'{叫} 的 {哪}：{提過[next(iter(別人))].字} {_他的地方說不清[2]}')

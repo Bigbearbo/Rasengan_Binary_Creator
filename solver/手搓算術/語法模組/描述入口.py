@@ -1113,6 +1113,7 @@ def 查(行們: list, 問行們: list, 題: str) -> dict:
     if 不清:
         return 拒(不清)
     表上 = [[*f[:3], *(他的.get(x, x) if isinstance(x, str) else x for x in f[3:])] for f in 表上]
+    表上 = [f for f in 表上 if not (他的 and 拿(f[0]).搬東西 and (f[3] == f[4]))]
     if any((格 == '物' and w.lower().startswith('dozen ') for f in 找們 for 格, _, w in _文們(源們.get(f[1], [])))):
         return 拒('問的是幾打，還不會換')
     同問 = [_換(f, 帳.填) for f in 事實們(問行們) if f[0] != '早於' and (not {'x', '-x'} & set(攤(f)))]

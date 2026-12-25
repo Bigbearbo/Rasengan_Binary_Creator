@@ -268,3 +268,14 @@
 {"類": "沒買", "題目": "Tom sold 5 pens for 3 dollars each. How much did Tom earn?", "標": "15"}
 {"類": "沒買", "題目": "Tom washes 5 cars. Each car costs 3 dollars. How much does Tom earn?", "標": "15"}
 {"類": "沒買", "題目": "Tom uses 5 bags. Each bag costs 3 dollars. How much did Tom spend?", "標": "15"}
+{"類": "樣子疊兩個", "題目": "Tom has 3 big white horses and 5 small black horses. How many white horses does Tom have?", "標": "3"}
+{"類": "樣子疊兩個", "題目": "Tom has 3 big white horses and 5 small white horses. How many big horses does Tom have?", "標": "3"}
+{"類": "樣子疊兩個", "題目": "Tom has 3 big white horses and 5 small white horses. How many big white horses does Tom have?", "標": "3"}
+{"類": "樣子疊兩個", "題目": "Ann has 4 large green balls and 6 tiny yellow balls. How many green balls does Ann have?", "標": "4"}
+{"類": "樣子疊兩個", "題目": "Ben bought 7 new wooden chairs and 2 old plastic chairs. How many wooden chairs did Ben buy?", "標": "7"}
+{"類": "樣子疊兩個", "題目": "There are 9 tall red cups and 4 short blue cups on the shelf. How many short cups are on the shelf?", "標": "4"}
+{"類": "樣子疊兩個", "題目": "Tom has 3 big white horses and 5 small white horses. How many white horses does Tom have?", "標": "8", "答得出": 1}
+{"類": "樣子疊兩個", "題目": "Tom has 3 big white horses and 5 small black horses. How many horses does Tom have?", "標": "8", "答得出": 1}
+{"類": "樣子疊兩個", "題目": "Ann has 4 large green balls and 6 tiny green balls. How many green balls does Ann have in all?", "標": "10", "答得出": 1}
+{"類": "樣子疊兩個", "題目": "Ben bought 7 new wooden chairs and 2 old wooden chairs. How many wooden chairs did Ben buy?", "標": "9", "答得出": 1}
+{"類": "樣子疊兩個", "題目": "A box has 6 red balls, 4 blue balls, and 5 green balls. How many red and green balls are in the box?", "標": "11", "答得出": 1}

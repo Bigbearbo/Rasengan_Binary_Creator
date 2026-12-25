@@ -19,12 +19,8 @@ def _參(名, 預=None):
     return a[a.index(名) + 1] if 名 in a and a.index(名) + 1 < len(a) else 預
 
 def _同(a, g):
-    if '&' in str(g):
-        return any((_同(a, x) for x in str(g).split('&')))
-    try:
-        return abs(float(F(str(a))) - float(F(str(g).replace(',', '').replace('$', '').strip()))) < 1e-06
-    except Exception:
-        return False
+    from 工具.對答案 import 同
+    return 同(a, g)
 
 def _train拒():
     尺 = json.load(open(MOD / '英文階梯' / '隨機池.json', encoding='utf-8'))

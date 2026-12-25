@@ -366,6 +366,70 @@ def _做放走(句們: list[str]) -> list | None:
                 動 = _表['放走動'] if 前詞 in ('will', 'would', 'can') else _變(_表['放走動'], '三' if m['v'].endswith('s') else '過')
                 return [(i, [f"{s[:m.start()]}{動} {m['量']}{s[m.end():]}"], '放走')]
     return None
+_大小 = re.compile('\\b(?P<冠>an?|each|every|one) (?P<n>\\d+(?:\\.\\d+)?|[a-z]+)(?P<接>[- ])(?P<單>[A-Za-z]+)(?: (?P<物>[a-z]+)(?P<裝> of [a-z]+(?: [a-z]+)?)?)?(?= (?:costs?|sells? for|sold for|is sold for|(?:is|are|was) priced at)\\b)', re.I)
+_怎麼說 = {'重量': 'weighs {} {}', '長度': 'is {} {} long', '時間': 'lasts {} {}', '曆時間': 'lasts {} {}', '容量': 'holds {} {}'}
+
+def 大小說出來(題: str) -> str:
+    import 數詞
+    import 詞形
+    import 事實行說話
+    import 換成問的單位
+    數 = 數詞.一到(20)
+    單數 = lambda w: (詞形.幹(w) or w) == w
+    們 = [m for m in _大小.finditer(題) if (m['n'][0].isdigit() or m['n'].lower() in 數) and m['n'].lower() not in ('1', 'one')]
+    們 = [m for m in 們 if m['單'].lower() not in _表['不是大小'] and m['物'] not in _表['不是大小'] and 單數(m['物'] or m['單']) and (換成問的單位._單位(m['單']) or 單數(m['單']))]
+    們 = [m for m in 們 if not re.search('(?i)\\b(?:how|what)\\b[^.?!]*$', 題[:m.start()])]
+    if not 們:
+        return 題
+    全名 = lambda w: u.english[0] if (u := 換成問的單位._單位(w)) else w
+    連 = 題
+    for m in reversed(們):
+        連 = f"{連[:m.start('接')]}-{全名(m['單'])}{連[m.end('單'):]}"
+    m, u, 物 = (們[0], 換成問的單位._單位(們[0]['單']), 們[0]['物'])
+    if len(們) > 1 or not 物 or m['單'].lower() in _表['只補連字號']:
+        return 連
+    單們 = '|'.join({re.escape(w) for w in (m['單'], *(u.english if u else ()))})
+    if any((全名(k[1].lower()) in (全名(m['單']), m['單'].lower()) for k in re.finditer('(?i)\\b(?:\\d+(?:\\.\\d+)?|[a-z]+) ([a-z]+)\\b(?=[^.?!]*\\?)', 題) if (字 := k[0].split()[0].lower())[0].isdigit() or 字 in 數 or 字 in ('one', 'a', 'an', 'per', 'each', 'every'))):
+        return 連
+    短 = re.sub(f"(?i)\\b{re.escape(m['n'])}[- ](?:{單們}) ([a-z]+)", lambda k: k[1] if (詞形.幹(k[1].lower()) or k[1].lower()) == 物 else k[0], 題)
+    if any(((詞形.幹(k[2]) or k[2]) == 物 and (not (k[1][0].isdigit() or k[1].lower() in 數 or k[1].lower() in _表['東西前面的小字'])) for k in re.finditer('([A-Za-z\\d$.]+)[ -](?=([a-z]+))', 短))):
+        return 連
+    如何 = next((v for k, v in _怎麼說.items() if u and u.dim.startswith(k)), 'has {} {}').format(m['n'], u.english[1] if u else 事實行說話.複(m['單'].lower()))
+    短 = re.sub(f'\\b([Aa])n?(?= {物}\\b)', lambda k: k[1] + 'n' * (物[0] in 'aeiou'), 短)
+    頭 = max([0, *(k.end() for k in re.finditer('[.?!] +(?=[A-Z])', 短) if k.end() <= m.start('冠'))])
+    return f"{短[:頭]}Each {物}{m['裝'] or ''} {如何}. {短[頭:]}"
+_大小別的 = re.compile('\\b(?P<冠>an?|the|his|her|their|each|every|one|\\d+|[a-z]+) (?P<n>\\d+(?:\\.\\d+)?|[a-z]+)(?P<接>[- ])(?P<單>[A-Za-z]+) (?P<物>[a-z]+)(?P<裝> of (?!the\\b|his\\b|her\\b|their\\b)[a-z]+)?(?=[ .,])', re.I)
+
+def 大小都說出來(題: str) -> str:
+    import 數詞
+    import 詞形
+    import 事實行說話
+    import 換成問的單位
+    數 = 數詞.一到(20)
+    是數 = lambda w: w[0].isdigit() or w.lower() in 數
+    們 = []
+    for m in _大小別的.finditer(題):
+        u, 物 = (換成問的單位._單位(m['單']), 詞形.幹(m['物'].lower()) or m['物'].lower())
+        幾 = 是數(m['冠']) and m['冠'].lower() not in ('1', 'one')
+        if not (是數(m['n']) and m['n'].lower() not in ('1', 'one') and (幾 or m['冠'].lower() in _表['東西前面的小字'] or m['冠'].lower() == 'one')):
+            continue
+        if m['單'].lower() in _表['不是大小'] + _表['只補連字號'] or 物 in _表['不是大小'] or (m['物'].lower() != 物) != bool(幾) or (m['單'] in u.english[1:] and m['單'] != u.english[0] if u else (詞形.幹(m['單'].lower()) or m['單'].lower()) != m['單'].lower()):
+            continue
+        if not {'容器', '東西', '食物'} & {*__import__('文法部件').型別(物)}:
+            continue
+        們.append((m, u, 物))
+    if len(們) != 1:
+        return 題
+    m, u, 物 = 們[0]
+    if '?' in 題[m.end():] and (not re.search('[.!]', 題[m.end():])):
+        return 題
+    短 = 題[:m.start('n')] + 題[m.start('物'):]
+    if re.search(f"(?i)\\b{re.escape(m['n'])}[- ]{re.escape(m['單'])}", 短) or any(((詞形.幹(k[2].lower()) or k[2].lower()) == 物 and (not (是數(k[1]) or k[1].lower() in _表['東西前面的小字'])) for k in re.finditer('([A-Za-z\\d$.]+)[ -](?=([A-Za-z]+))', 短))):
+        return 題
+    短 = re.sub(f'\\b([Aa])n?(?= {物}\\b)', lambda k: k[1] + 'n' * (物[0] in 'aeiou'), 短)
+    如何 = next((v for k, v in _怎麼說.items() if u and u.dim.startswith(k)), 'has {} {}').format(m['n'], u.english[1] if u else 事實行說話.複(m['單'].lower()))
+    頭 = max([0, *(k.end() for k in re.finditer('[.?!] +(?=[A-Z])', 短) if k.end() <= m.start('冠'))])
+    return f"{短[:頭]}Each {物}{m['裝'] or ''} {如何}. {短[頭:]}"
 _頁 = re.compile('\\b(?P<冠>[Aa]n?|[Tt]he|[Hh]is|[Hh]er) (?P<n>\\d+)-(?P<單>page) (?P<物>[a-z]+)\\b')
 
 def _做連字號(句們: list[str]) -> list | None:

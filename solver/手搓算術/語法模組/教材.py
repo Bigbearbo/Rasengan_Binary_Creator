@@ -43,6 +43,15 @@ def 找(名: str) -> dict | None:
 import 一題內記住
 
 def 雜湊(e: dict) -> str:
+    with os.scandir(e['夾']) as 們:
+        簽 = tuple(sorted(((x.name, x.stat().st_mtime_ns, x.stat().st_size) for x in 們 if x.is_file())))
+    有 = _雜湊過.get(str(e['夾']))
+    if not 有 or 有[0] != 簽:
+        有 = _雜湊過[str(e['夾'])] = (簽, _算雜湊(e))
+    return 有[1]
+_雜湊過 = {}
+
+def _算雜湊(e: dict) -> str:
     h = hashlib.sha1()
     for p in sorted(e['夾'].glob('*')):
         if p.is_file() and p.suffix in ('.py', '.json', '.jsonl', '.md'):

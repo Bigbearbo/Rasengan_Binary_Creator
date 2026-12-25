@@ -66,7 +66,8 @@ def _物們(句: str, 筆) -> tuple:
         數 = 限 = None
         k = a - 1
         連 = k >= 0 and 文[k].text == '-'
-        if 連 and 骨架._原形(文[a]) not in _錢:
+        if 連 and (骨架._原形(文[a]) not in _錢 or a < t.i):
+            a += k >= 1 and 文[k - 1].idx in 數們 and (a < t.i)
             k = -1
         elif 連:
             k -= 1

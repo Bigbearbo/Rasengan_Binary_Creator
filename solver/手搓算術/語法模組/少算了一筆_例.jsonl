@@ -407,6 +407,172 @@
 {"類": "少算·剛好和至少滿和空", "題目": "A bus has 60 seats. It is two-thirds full. How many seats are taken?", "標": "40"}
 {"類": "少算·剛好和至少滿和空", "題目": "A tank holds 120 liters. It is half empty. How many liters are in the tank?", "標": "60", "答得出": 1}
 {"類": "少算·剛好和至少滿和空", "題目": "A tank holds 120 liters. It is one-fourth full. How many liters are in the tank?", "標": "30", "答得出": 1}
+{"類": "少算·前後", "題目": "Yara ate 3 plums before lunch and 4 plums after lunch. How many plums did Yara eat before lunch?", "標": "3", "答得出": 1}
+{"類": "少算·前後", "題目": "Yara ate 3 plums before lunch and 4 plums after lunch. How many plums did Yara eat?", "標": "7", "答得出": 1}
+{"類": "少算·前後", "題目": "Yara ate 3 plums before lunch and 4 plums after lunch. How many plums did Yara eat in all?", "標": "7", "答得出": 1}
+{"類": "少算·前後", "題目": "Leo read 9 pages before dinner and 6 pages after dinner. How many pages did Leo read after dinner?", "標": "6"}
+{"類": "少算·前後", "題目": "Leo read 9 pages before dinner. He read 6 pages after dinner. How many pages did Leo read before dinner?", "標": "9"}
+{"類": "少算·前後", "題目": "A cook baked 12 pies before the party and 8 pies after the party. How many pies did the cook bake after the party?", "標": "8"}
+{"類": "少算·前後", "題目": "Mia found 7 shells before school. She found 5 shells after school. How many shells did Mia find after school?", "標": "5"}
+{"類": "少算·前後", "題目": "Mia found 7 shells before school. She found 5 shells after school. How many shells did Mia find in total?", "標": "12", "答得出": 1}
+{"類": "少算·前後", "題目": "A bakery sold 20 buns on Monday and 15 on Tuesday. How many did it sell before Tuesday?", "標": "20"}
+{"類": "少算·前後", "題目": "A bakery sold 20 buns on Monday and 15 buns on Tuesday. How many buns did it sell before Tuesday?", "標": "20"}
+{"類": "少算·前後", "題目": "A bakery sold 20 buns on Monday and 15 buns on Tuesday. How many buns did it sell on Tuesday?", "標": "15", "答得出": 1}
+{"類": "少算·前後", "題目": "A bakery sold 20 buns on Monday and 15 buns on Tuesday. How many buns did it sell after Monday?", "標": "15"}
+{"類": "少算·前後", "題目": "A bakery sold 20 buns on Monday and 15 buns on Tuesday. How many buns did it sell in all?", "標": "35", "答得出": 1}
+{"類": "少算·前後", "題目": "Ben ran 8 miles on Friday and 5 miles on Saturday. How many miles did Ben run before Saturday?", "標": "8"}
+{"類": "少算·前後", "題目": "A bakery sold 20 buns on Monday, 15 on Tuesday and 9 on Wednesday. How many buns did it sell before Tuesday?", "標": "20"}
+{"類": "少算·前後", "題目": "A bakery sold 20 buns on Monday, 15 buns on Tuesday and 9 buns on Wednesday. How many buns did it sell before Wednesday?", "標": "35"}
+{"類": "少算·前後", "題目": "Tom had 5 pens. Ann gave him 3 pens on Tuesday. How many pens did Tom have before Tuesday?", "標": "5", "答得出": 1}
+{"類": "少算·前後", "題目": "Mia picked 11 apples in the morning and 6 apples in the evening. How many apples did Mia pick before the evening?", "標": "11"}
+{"類": "少算·前後", "題目": "Leo ate 9 grapes before dinner and 6 grapes after dinner. How many grapes did Leo eat after dinner?", "標": "6"}
+{"類": "少算·前後", "題目": "Leo ate 9 grapes before dinner and 6 grapes after dinner. How many grapes did Leo eat before dinner?", "標": "9", "答得出": 1}
+{"類": "少算·前後", "題目": "Before lunch, Tom sold 8 cups. After lunch, he sold 5 cups. How many cups did Tom sell after lunch?", "標": "5"}
+{"類": "少算·前後", "題目": "Before lunch, Tom sold 8 cups. After lunch, he sold 5 cups. How many cups did Tom sell before lunch?", "標": "8"}
+{"類": "少算·前後", "題目": "A cook sold 5 cakes on Monday, 7 cakes on Tuesday and 9 cakes on Friday. How many cakes did the cook sell before Friday?", "標": "12"}
+{"類": "少算·前後", "題目": "A cook sold 5 cakes on Monday, 7 cakes on Tuesday and 9 cakes on Friday. How many cakes did the cook sell after Monday?", "標": "16"}
+{"類": "少算·前後", "題目": "Rosa made 12 mugs in the morning and 4 mugs in the afternoon. How many mugs did Rosa make before the afternoon?", "標": "12"}
+{"類": "少算·前後", "題目": "Rosa made 12 mugs on Monday. How many mugs did Rosa make before Monday?", "標": "拒"}
+{"類": "少算·前後", "題目": "A bakery sold 20 buns on Monday and 15 buns on Tuesday. How many buns did it sell before Monday?", "標": "拒"}
+{"類": "少算·前後", "題目": "A bakery sold 20 buns. How many buns did it sell before Tuesday?", "標": "拒"}
+{"類": "少算·前後", "題目": "A bakery sold 20 buns on Monday. How many buns did it sell after Monday?", "標": "拒"}
+{"類": "少算·前後", "題目": "Tom has 20 dollars. He spends 6 dollars. How much money will Tom have after the purchase?", "標": "14"}
+{"類": "少算·前後", "題目": "Tom has 20 dollars. He buys a ticket for 6 dollars. How much money does Tom have after the purchase?", "標": "14"}
+{"類": "少算·前後", "題目": "Tom had 5 pens. Ann gave him 3 pens. How many pens did Tom have afterwards?", "標": "8", "答得出": 1}
+{"類": "少算·大小", "題目": "A 2 liter bottle costs 4 dollars. How many dollars do 6 bottles cost?", "標": "24"}
+{"類": "少算·大小", "題目": "A 5 kg bag costs $10. How many dollars do 3 bags cost?", "標": "30"}
+{"類": "少算·大小", "題目": "A 12 oz can costs $3. How many dollars do 4 cans cost?", "標": "12"}
+{"類": "少算·大小", "題目": "A 6 pack costs 12 dollars. How many dollars do 3 packs cost?", "標": "36"}
+{"類": "少算·大小", "題目": "A 10 page notebook costs 2 dollars. How many dollars do 4 notebooks cost?", "標": "8"}
+{"類": "少算·大小", "題目": "A bag costs $10. How many dollars do 3 bags cost?", "標": "30", "答得出": 1}
+{"類": "少算·大小", "題目": "6 pens cost 12 dollars. How many dollars do 3 pens cost?", "標": "6", "答得出": 1}
+{"類": "少算·大小", "題目": "A pack of 6 pens costs 12 dollars. How much do 3 packs cost?", "標": "36"}
+{"類": "少算·大小", "題目": "A 5 kg bag costs $10. How much does 1 kg cost?", "標": "2", "答得出": 1}
+{"類": "少算·大小", "題目": "A 5 kg bag of rice costs $10. How many dollars does 1 kg of rice cost?", "標": "2", "答得出": 1}
+{"類": "少算·大小", "題目": "A 5 kg bag of rice costs $10. How much do 3 kg of rice cost?", "標": "6", "答得出": 1}
+{"類": "少算·大小", "題目": "A 3 foot rope costs $9. How much do 5 ropes cost?", "標": "45"}
+{"類": "少算·大小", "題目": "A 3-foot rope costs $9. How much do 5 ropes cost?", "標": "45"}
+{"類": "少算·大小", "題目": "A 2-liter bottle of soda costs $4. How much do 7 bottles of soda cost?", "標": "28"}
+{"類": "少算·大小", "題目": "A 5 kg bag costs $10. Tom buys 3 bags. How much does Tom pay?", "標": "30"}
+{"類": "少算·大小", "題目": "A 5 kg bag costs $10. Tom buys 3 bags. How many dollars does Tom spend?", "標": "30"}
+{"類": "少算·大小", "題目": "A 5-kg bag costs $10. How many dollars do 3 bags cost?", "標": "30", "答得出": 1}
+{"類": "少算·大小", "題目": "A 2 liter bottle weighs 4 pounds. How many pounds do 6 bottles weigh?", "標": "24"}
+{"類": "少算·大小", "題目": "One 2 liter bottle costs 4 dollars. How many dollars do 6 bottles cost?", "標": "24"}
+{"類": "少算·大小", "題目": "Each 2 liter bottle costs 4 dollars. How many dollars do 6 bottles cost?", "標": "24"}
+{"類": "少算·大小", "題目": "A shop sells a 2 liter bottle for 4 dollars. How many dollars do 6 bottles cost?", "標": "24"}
+{"類": "少算·大小", "題目": "A 20 inch pizza costs $15. How many dollars do 4 pizzas cost?", "標": "60"}
+{"類": "少算·大小", "題目": "A 3 day pass costs $30. How many dollars do 3 passes cost?", "標": "90"}
+{"類": "少算·大小", "題目": "A 100 watt bulb costs $5. How many dollars do 10 bulbs cost?", "標": "50"}
+{"類": "少算·大小", "題目": "A 12 ounce can of beans costs $3. How much do 7 cans of beans cost?", "標": "21"}
+{"類": "少算·大小", "題目": "A 5 kg bag costs $10. How many dollars do 3 kg cost?", "標": "6", "答得出": 1}
+{"類": "少算·大小", "題目": "A 5 kg bag costs $10. How many dollars does each kg cost?", "標": "2", "答得出": 1}
+{"類": "少算·大小", "題目": "12 pens cost $36. How much do 6 pens cost?", "標": "18", "答得出": 1}
+{"類": "少算·大小", "題目": "A 6 pack costs 12 dollars. How many dollars does 3 cans cost?", "標": "6"}
+{"類": "少算·大小", "題目": "A 6 pack of soda costs 12 dollars. How much does one soda cost?", "標": "2", "答得出": 1}
+{"類": "少算·大小", "題目": "A 5 kg bag of rice costs $10. How much do 20 kg of rice cost?", "標": "40", "答得出": 1}
+{"類": "少算·姊妹的不是他的", "題目": "Ann has 2 sisters. A sister has 5 dolls. How many dolls does Ann have?", "標": "拒"}
+{"類": "少算·姊妹的不是他的", "題目": "A farmer has 6 cows. A cow has 4 legs. How many legs does the farmer have?", "標": "拒"}
+{"類": "少算·姊妹的不是他的", "題目": "Tom has 3 brothers. Each brother has 7 marbles. How many marbles does Tom have?", "標": "拒"}
+{"類": "少算·姊妹的不是他的", "題目": "Mia has 4 friends. Each friend has 6 stickers. How many stickers does Mia have?", "標": "拒"}
+{"類": "少算·姊妹的不是他的", "題目": "Mia has 4 cats. Each cat has 4 paws. How many paws does Mia have?", "標": "拒"}
+{"類": "少算·姊妹的不是他的", "題目": "Mia has 10 stickers. She has 4 friends. Each friend has 6 stickers. How many stickers does Mia have?", "標": "10"}
+{"類": "少算·姊妹的不是他的", "題目": "Kim has 12 shells. She has 3 cousins. Each cousin has 4 shells. How many shells does Kim have?", "標": "12"}
+{"類": "少算·姊妹的不是他的", "題目": "Ann has 2 boxes. A box has 5 dolls. How many dolls does Ann have?", "標": "10", "答得出": 1}
+{"類": "少算·姊妹的不是他的", "題目": "A farmer has 4 baskets. Each basket has 6 eggs. How many eggs does the farmer have?", "標": "24", "答得出": 1}
+{"類": "少算·姊妹的不是他的", "題目": "A farmer has 6 cows. Each cow has 4 legs. How many legs do the cows have in total?", "標": "24", "答得出": 1}
+{"類": "少算·姊妹的不是他的", "題目": "Ann has 3 shelves. Each shelf has 5 books. How many books does Ann have?", "標": "15", "答得出": 1}
+{"類": "少算·姊妹的不是他的", "題目": "A teacher has 4 classes. Each class has 6 students. How many students does the teacher have?", "標": "24", "答得出": 1}
+{"類": "少算·姊妹的不是他的", "題目": "Tom has 3 brothers. Each brother has 6 marbles. How many marbles do the brothers have in all?", "標": "18", "答得出": 1}
+{"類": "少算·前後", "題目": "Yara ate 3 plums before lunch and 4 plums after lunch. How many plums did Yara eat after lunch?", "標": "4"}
+{"類": "少算·沒提過的事", "題目": "Tom had 5 pens. Ann gave him 3 pens. How many pens did Tom have after the party?", "標": "拒"}
+{"類": "少算·沒提過的事", "題目": "Mia had 12 shells. She lost 4 shells. How many shells did Mia have after the picnic?", "標": "拒"}
+{"類": "少算·沒提過的事", "題目": "Ben had 20 cards. He gave 6 cards to Leo. How many cards did Ben have before the game?", "標": "拒"}
+{"類": "少算·沒提過的事", "題目": "A shop had 30 hats. It sold 12 hats. How many hats did the shop have after the storm?", "標": "拒"}
+{"類": "少算·沒提過的事", "題目": "Tom had 5 pens. Ann gave him 3 pens at the party. How many pens did Tom have after the party?", "標": "8", "答得出": 1}
+{"類": "少算·沒提過的事", "題目": "Tom had 5 pens. Ann gave him 3 pens. How many pens did Tom have after that?", "標": "8", "答得出": 1}
+{"類": "少算·沒提過的事", "題目": "Tom had 5 pens. Ann gave him 3 pens. How many pens did Tom have after the gift?", "標": "8", "答得出": 1}
+{"類": "少算·沒提過的事", "題目": "A shop had 30 hats. It sold 12 hats. How many hats did the shop have after the sale?", "標": "18", "答得出": 1}
+{"類": "少算·沒提過的事", "題目": "Ben had 20 cards. He gave 6 cards to Leo. How many cards did Ben have after giving 6 cards to Leo?", "標": "14", "答得出": 1}
+{"類": "少算·沒提過的事", "題目": "Ben had 20 cards. He gave 6 cards to Leo. How many cards did Ben have after he gave cards to Leo?", "標": "14", "答得出": 1}
+{"類": "少算·沒提過的事", "題目": "Mia had 12 shells. She lost 4 shells at the picnic. How many shells did Mia have before the picnic?", "標": "12", "答得出": 1}
+{"類": "少算·前後", "題目": "Yara ate 3 more plums after lunch than before lunch. She ate 4 plums before lunch. How many more plums did Yara eat after lunch than before lunch?", "標": "3"}
+{"類": "少算·沒提過的事", "題目": "Tom had 5 pens. Ann gave him 3 pens. How many pens did Tom have after school?", "標": "拒"}
+{"類": "少算·沒提過的事", "題目": "Tom had 5 pens. Ann gave him 3 pens. How many pens did Tom have after lunch?", "標": "拒"}
+{"類": "少算·沒提過的事", "題目": "Tom ate 5 plums. How many plums did Tom eat after lunch?", "標": "拒"}
+{"類": "少算·沒提過的事", "題目": "Tom ate 5 plums. How many plums did Tom eat before the movie?", "標": "拒"}
+{"類": "少算·沒提過的事", "題目": "Tom had 5 pens. Ann gave him 3 pens. How many pens does Tom have after the storm?", "標": "拒"}
+{"類": "少算·沒提過的事", "題目": "Tom has 20 dollars. He spends 6 dollars. How much money will Tom have after the concert?", "標": "拒"}
+{"類": "少算·給的人沒提過", "題目": "Ann gave 5 pens to Ben. How many pens did Ann give Leo?", "標": "拒"}
+{"類": "少算·給的人沒提過", "題目": "Ann gave 5 pens to Ben and 3 pens to Mia. How many pens did Ann give Leo?", "標": "拒"}
+{"類": "少算·給的人沒提過", "題目": "Ann gave 5 pens to Ben and 3 pens to Leo. How many pens did Ann give Ben?", "標": "5", "答得出": 1}
+{"類": "少算·給的人沒提過", "題目": "Tom sold 9 cards to Ann. How many cards did Tom sell to Kim?", "標": "拒"}
+{"類": "少算·給的人沒提過", "題目": "Ann gave 5 pens to Ben and 3 pens to Leo. How many pens did Ann give in all?", "標": "8", "答得出": 1}
+{"類": "少算·給的人沒提過", "題目": "Ann gave 5 pens to Ben. How many pens did Ann give her teacher?", "標": "拒"}
+{"類": "少算·給的人沒提過", "題目": "Ann gave 5 pens to her brother. How many pens did Ann give her sister?", "標": "拒"}
+{"類": "少算·給的人沒提過", "題目": "Ann gave Ben 5 pens. How many pens did Ann give to Leo?", "標": "拒"}
+{"類": "少算·給的人沒提過", "題目": "Mia sent 8 letters to Tom. How many letters did Mia send to her aunt?", "標": "拒"}
+{"類": "少算·給的人沒提過", "題目": "Tom had 20 cards. He gave 6 cards to Ann. How many cards did Tom give Kim?", "標": "拒"}
+{"類": "少算·給的人沒提過", "題目": "Tom had 20 cards. He gave 6 cards to Ann. How many cards did he give his cousin?", "標": "拒"}
+{"類": "少算·給的人沒提過", "題目": "Ann gave 5 pens to her brother. How many pens did Ann give her brother?", "標": "5", "答得出": 1}
+{"類": "少算·給的人沒提過", "題目": "Tom bought 5 pens for $2 each and 3 books for $7 each. How much did Tom pay his sister?", "標": "拒"}
+{"類": "少算·給的人沒提過", "題目": "Tom bought 5 pens for $2 each. How much did Tom pay Leo?", "標": "拒"}
+{"類": "少算·給的人沒提過", "題目": "A shop sold 5 pens for $2 each and 3 books for $7 each. How much did the customers pay?", "標": "31", "答得出": 1}
+{"類": "少算·給的人沒提過", "題目": "A worker works 5 hours for $20 an hour. How much does the boss pay the worker?", "標": "100", "答得出": 1}
+{"類": "少算·賺來的當付出去", "題目": "A bookstore sold 12 hardcover novels for $18 each and 8 paperback novels for $11 each. How much did the store pay its staff?", "標": "拒"}
+{"類": "少算·賺來的當付出去", "題目": "A bookstore sold 12 hardcover novels for $18 each and 8 paperback novels for $11 each. How much did the store earn?", "標": "304", "答得出": 1}
+{"類": "少算·賺來的當付出去", "題目": "A bookstore sold 12 hardcover novels for $18 each and 8 paperback novels for $11 each. How much money did the store make in total?", "標": "304", "答得出": 1}
+{"類": "少算·賺來的當付出去", "題目": "A shop sold 5 pens for $2 each. How much did the shop pay its workers?", "標": "拒"}
+{"類": "少算·賺來的當付出去", "題目": "A shop sold 5 pens for $2 each and 3 books for $7 each. How much did the shop pay its workers?", "標": "拒"}
+{"類": "少算·賺來的當付出去", "題目": "A shop sold 5 pens for $2 each and 3 books for $7 each. How much did the shop pay for rent?", "標": "拒"}
+{"類": "少算·賺來的當付出去", "題目": "A shop sold 5 pens for $2 each and 3 books for $7 each. How much did the shop spend on rent?", "標": "拒"}
+{"類": "少算·賺來的當付出去", "題目": "A farmer sold 6 hens for $9 each and 4 ducks for $5 each. How much did the farmer pay his helper?", "標": "拒"}
+{"類": "少算·賺來的當付出去", "題目": "A farmer sold 6 hens for $9 each and 4 ducks for $5 each. How much did the farmer pay?", "標": "拒"}
+{"類": "少算·賺來的當付出去", "題目": "Tom bought 5 pens for $2 each and 3 books for $7 each. How much did Tom pay the cashier?", "標": "31", "答得出": 1}
+{"類": "少算·賺來的當付出去", "題目": "Tom bought 5 pens for $2 each and 3 books for $7 each. How much did Tom pay?", "標": "31", "答得出": 1}
+{"類": "少算·賺來的當付出去", "題目": "Tom bought 5 pens for $2 each. How much did Tom pay the cashier?", "標": "10", "答得出": 1}
+{"類": "少算·賺來的當付出去", "題目": "Tom bought 5 pens for $2 each and 3 books for $7 each. How much did Tom pay the shop?", "標": "31", "答得出": 1}
+{"類": "少算·賺來的當付出去", "題目": "Tom bought 5 pens for $2 each and 3 books for $7 each. How much did he spend in total?", "標": "31", "答得出": 1}
+{"類": "少算·賺來的當付出去", "題目": "A shop sold 5 pens for $2 each and 3 books for $7 each. How much did it pay its staff?", "標": "拒"}
+{"類": "少算·賺來的當付出去", "題目": "Tom sold 6 mugs for $4 each and 2 bowls for $9 each. How much did he pay his assistant?", "標": "拒"}
+{"類": "少算·賺來的當付出去", "題目": "Tom sold 6 mugs for $4 each and 2 bowls for $9 each. How much did he spend?", "標": "拒"}
+{"類": "少算·賺來的當付出去", "題目": "Tom sold 6 mugs for $4 each and 2 bowls for $9 each. How much did he earn?", "標": "42", "答得出": 1}
+{"類": "少算·賺來的當付出去", "題目": "Tom sold 6 mugs for $4 each and 2 bowls for $9 each. How much did Tom spend on clay?", "標": "拒"}
+{"類": "少算·賺來的當付出去", "題目": "A bakery sold 10 cakes for $12 each. The bakery sold 6 pies for $8 each. How much did the bakery pay its baker?", "標": "拒"}
+{"類": "少算·還能裝", "題目": "A hostel has 10 double beds. Each bed sleeps 2 guests. 13 guests check in. How many more guests can sleep in the hostel?", "標": "7", "答得出": 1}
+{"類": "少算·還能裝", "題目": "A bus has 12 rows. Each row seats 4 people. 30 people get on. How many more people can sit on the bus?", "標": "18"}
+{"類": "少算·還能裝", "題目": "A shelf has 5 rows. Each row holds 8 books. 29 books are on the shelf. How many more books can fit on the shelf?", "標": "11", "答得出": 1}
+{"類": "少算·還能裝", "題目": "A van has 3 benches. Each bench seats 5 children. 6 children get in. How many more children can sit in the van?", "標": "9"}
+{"類": "少算·還能裝", "題目": "A box holds 40 pens. There are 25 pens in the box. How many more pens can fit in the box?", "標": "15"}
+{"類": "少算·還能裝", "題目": "A hostel has 10 double beds. Each bed sleeps 2 guests. How many guests can sleep in the hostel?", "標": "20", "答得出": 1}
+{"類": "少算·還能裝", "題目": "A hostel has 10 double beds. Each bed sleeps 2 guests. 13 guests check in. It buys 10 more beds. How many more guests can sleep in the hostel?", "標": "27", "答得出": 1}
 {"類": "少算·一個比全部多", "題目": "Both Pete and Quinn baked 15 oatmeal and 9 raisin cookies on Friday, and on Saturday Pete baked 18 additional cookies while Quinn baked none. How many cookies did Pete bake altogether?", "標": "42"}
 {"類": "少算·一個比全部多", "題目": "Both Ann and Ben have 10 cards. Ann buys 5 cards. How many cards does Ann have?", "標": "15"}
 {"類": "少算·一個比全部多", "題目": "Ann and Ben both have 10 cards. Ann buys 5 cards. How many cards does Ann have?", "標": "15"}
+{"類": "少算·給的人本來有幾個", "題目": "Tom had 5 marbles. Ann gave him 3 marbles. How many marbles do they have together?", "標": "拒"}
+{"類": "少算·給的人本來有幾個", "題目": "Leo has 12 stamps. Mia sent him 4 stamps. How many stamps do they have in all?", "標": "拒"}
+{"類": "少算·給的人本來有幾個", "題目": "Sara had 9 cards. Then Ben handed her 6 cards. How many cards do they have altogether?", "標": "拒"}
+{"類": "少算·給的人本來有幾個", "題目": "Tom had 5 marbles and Ann had 7. Ann gave him 3 marbles. How many marbles do they have together?", "標": "12"}
+{"類": "少算·給的人本來有幾個", "題目": "Ann has 8 marbles. Tom has 5 marbles. Ann gave Tom 3 marbles. How many marbles do they have together?", "標": "13"}
+{"類": "少算·給的人本來有幾個", "題目": "Tom had 5 marbles. Ann gave him 3 marbles. How many marbles does Tom have now?", "標": "8"}
+{"類": "少算·做過的不是手上有的", "題目": "Ben ran 8 miles on Monday and 5 miles on Tuesday. How many miles does Ben have now?", "標": "拒"}
+{"類": "少算·做過的不是手上有的", "題目": "Mia studied 3 hours on Friday and 4 hours on Sunday. How many hours does Mia have?", "標": "拒"}
+{"類": "少算·做過的不是手上有的", "題目": "Leo swam 6 miles in May and 9 miles in June. How many miles does Leo have now?", "標": "拒"}
+{"類": "少算·做過的不是手上有的", "題目": "Ben ran 8 miles on Monday and 5 miles on Tuesday. How many miles did Ben run in all?", "標": "13"}
+{"類": "少算·做過的不是手上有的", "題目": "Ben has 8 pens. He buys 5 pens. How many pens does Ben have now?", "標": "13"}
+{"類": "少算·六盒其中一盒", "題目": "One of the 6 boxes has 7 books. How many books are there in all?", "標": "拒"}
+{"類": "少算·六盒其中一盒", "題目": "One of the 4 jars contains 9 candies. How many candies are there altogether?", "標": "拒"}
+{"類": "少算·六盒其中一盒", "題目": "One of her 3 bags has 5 apples. How many apples are there in total?", "標": "拒"}
+{"類": "少算·六盒其中一盒", "題目": "One of the 6 boxes has 7 books. How many books are in that box?", "標": "7"}
+{"類": "少算·六盒其中一盒", "題目": "Each of the 6 boxes has 7 books. How many books are there in all?", "標": "42"}
+{"類": "少算·沒提過的事以後", "題目": "After the cost of a loaf of rye bread went up by 0.65 dollars, it reached 4.20 dollars. How many dollars did a loaf of rye bread cost before the increase?", "標": "71/20", "答得出": 1}
+{"類": "少算·沒提過的事以後", "題目": "The price of a ticket rose by 3 dollars to 15 dollars. How many dollars did a ticket cost before the increase?", "標": "12"}
+{"類": "少算·沒提過的事以後", "題目": "The price of a coat dropped by 8 dollars to 40 dollars. How many dollars did the coat cost before the reduction?", "標": "48"}
+{"類": "少算·沒提過的事以後", "題目": "Tom had 5 pens. Ann gave him 3 pens. How many pens did Tom have after the increase?", "標": "拒"}
+{"類": "少算·沒提過的事以後", "題目": "Tom had 5 pens. Ann gave him 3 pens. How many pens did Tom have after the party?", "標": "拒"}
+{"類": "少算·給的人本來有幾個", "題目": "Adults pay 5 dollars and children pay 2 dollars at the pool. If 4 adults and 6 children go in, how much do they pay altogether?", "標": "32", "答得出": 1}
+{"類": "少算·其餘沒扣比出來的", "題目": "There are 20 marbles. 5 are red. There are 3 more blue ones than red ones. The rest are green. How many green marbles are there?", "標": "7"}
+{"類": "少算·其餘沒扣比出來的", "題目": "There are 30 beads. 8 are red. There are 4 more blue ones than red ones. The rest are white. How many white beads are there?", "標": "10"}
+{"類": "少算·其餘沒扣比出來的", "題目": "There are 25 shirts. 6 are black. There are 2 fewer gray ones than black ones. The others are white. How many white shirts are there?", "標": "15"}
+{"類": "少算·其餘沒扣比出來的", "題目": "There are 20 marbles. 5 are red. The rest are green. How many green marbles are there?", "標": "15", "答得出": 1}
+{"類": "少算·其餘沒扣比出來的", "題目": "There are 20 marbles. 5 are red and 8 are blue. The rest are green. How many green marbles are there?", "標": "7", "答得出": 1}
+{"類": "少算·給的人本來有幾個", "題目": "Emma has 50 cards. Her brother has 20 cards. She gives 10 cards to him. How many cards do they have together?", "標": "70", "答得出": 1}

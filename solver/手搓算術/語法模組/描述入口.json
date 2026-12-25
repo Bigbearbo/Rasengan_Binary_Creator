@@ -307,6 +307,7 @@
    "in all",
    "total",
    "combined",
+   "(?<!put )(?<!glued )(?<!stuck )together(?= now|\\?|$)",
    "一共",
    "總共",
    "合計",

@@ -57,6 +57,11 @@ def 幾人(句: str) -> list:
     n, 後數 = ([d for d in 數 if d.位 == m.start('數二' if m['每'] else '數')], [d for d in 數 if d.位 >= m.start('後')])
     if len(n) != 1 or not str(n[0].值).isdigit() or int(n[0].值) < 2 or (not 後數) or any((not str(d.值).isdigit() or re.match(f"[ -](?:{'|'.join(字表()['時間的字'])})\\b", 句[d.位 + len(d.字):]) for d in 後數)):
         return []
+    import 率讀者
+    裝幾個 = {d.位 for d in 後數 for w in [(句[d.位 + len(d.字):].split() or [''])[0].lower()] if not d.字.startswith('$') and (re.search('\\b(?:of|with|containing|holding) $', 句[:d.位]) and d is not 後數[0] and (not {w.strip('.,'), 詞形.幹(w.strip('.,'))} & {*率讀者._錢}) or 句[d.位 + len(d.字):][:1] == '-')}
+    後數 = [d for d in 後數 if d.位 not in 裝幾個]
+    if not 後數:
+        return []
     人 = int(n[0].值)
     塊, 連, i = ([('The ', None), (群 if not m['每'] else 群, m.start('群二' if m['每'] else '群')), (' ', None), (原 if 詞形.動詞變化(原)['三'] == 動 else 動, m.start('動')), (' ', None)], [], m.start('後'))
     for d in 後數:

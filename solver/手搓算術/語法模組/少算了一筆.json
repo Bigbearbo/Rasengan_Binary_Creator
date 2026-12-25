@@ -424,5 +424,25 @@
   "nearly",
   "almost",
   "up to"
+ ],
+ "付錢": [
+  "pay",
+  "spend"
+ ],
+ "吃的事": [
+  "meal",
+  "snack",
+  "feast"
+ ],
+ "裝得下": [
+  "sleeps?",
+  "seats?",
+  "holds?",
+  "fits?",
+  "carry",
+  "carries",
+  "carried",
+  "accommodates?",
+  "stores?"
  ]
 }

@@ -320,6 +320,11 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
                     if (m := re.search(r['式'], 碼)) and (not f.在自測(i)) and (not 碼.lstrip().startswith('#')) and (not any((a <= i <= b for a, b in _說明行(f)))):
                         記(名, f, i, 碼.strip(), 碼.strip()[:90])
         if f.樹:
+            for 行, 名 in 寫兩次的表(f):
+                記('同一張表寫兩次', f, 行, 名, f'{名} 整張設了兩次，前面那張不算數')
+            if 零件的檔.search(相) and (not 幹.startswith('試算_')):
+                for 行, 段 in 看全表(f):
+                    記('零件看全表', f, 行, 段, 段[:90])
             for 行, 在, 名 in 同名的(f):
                 記('同一層兩個同名函式', f, 行, f'{在}.{名}', f'{在} 裡的 {名} 寫了兩次，前面那個不會跑')
             if 拆名字的檔.search(相) and (not 幹.startswith('試算_')):
@@ -392,6 +397,27 @@ def 讀開關(f: 檔):
             名 = n.left
         if 名 is not None and (not f.在自測(n.lineno)):
             yield (n.lineno, 名.value if isinstance(名, ast.Constant) else ast.unparse(名))
+
+def 寫兩次的表(f: 檔):
+    見 = set()
+    for n in f.樹.body:
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and any((isinstance(x, (ast.List, ast.Tuple, ast.Dict, ast.Set)) and len(getattr(x, 'elts', None) or getattr(x, 'keys', [])) >= 2 for x in ast.walk(n.value))):
+            名 = n.targets[0].id
+            if 名 in 見 and (not any((isinstance(x, ast.Name) and x.id == 名 for x in ast.walk(n.value)))):
+                yield (n.lineno, 名)
+            見.add(名)
+零件的檔 = re.compile('^(?:概念/|事實_|問句還原|[^/]*讀者\\.py$)')
+_全表 = {'帳', '前文', '前', '源們', '還有幾個', '抄來源'}
+
+def 看全表(f: 檔):
+    for n in ast.walk(f.樹):
+        行 = getattr(n, 'lineno', 0)
+        if not 行 or f.在自測(行):
+            continue
+        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and (n.value.id == '看') and (n.attr in _全表):
+            yield (行, ast.unparse(n))
+        if isinstance(n, ast.Import) and any((a.name in ('指揮', '交模擬算') for a in n.names)) or (isinstance(n, ast.ImportFrom) and n.module in ('指揮', '交模擬算')):
+            yield (行, ast.unparse(n))
 拆名字的檔 = re.compile('^(?:概念/|描述入口|接基本行|走新入口|事實_|行成事實|是誰的|同名|補空格|換成問的單位)')
 
 def 又做一次文法(f: 檔):

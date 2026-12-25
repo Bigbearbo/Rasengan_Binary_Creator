@@ -64,9 +64,15 @@ def 取(行們: list[str], 種: str) -> list[str]:
 def 取欄(行們: list[str], 種: str) -> list[dict]:
     頭 = 格式()['行頭'][種]
     return [拆(x)[1] for x in 行們 if x.startswith(頭)]
+_拆過 = {}
 
 def 拆(x: str) -> tuple[str, dict]:
     f = 格式()
+    if _拆過.get('格') is not f:
+        _拆過.clear()
+        _拆過['格'] = f
+    if (有 := _拆過.get((x,))) is not None:
+        return (有[0], dict(有[1]))
     種 = 種類(x)
     欄 = f['欄'].get(種)
     if 欄 is None:
@@ -74,6 +80,10 @@ def 拆(x: str) -> tuple[str, dict]:
     值 = x[len(f['行頭'][種]):].split(f['分隔'])
     if len(值) != len(欄):
         raise ValueError(f'{種} 要 {len(欄)} 欄，這行有 {len(值)} 欄：{x[:80]}')
+    if len(_拆過) > 20000:
+        _拆過.clear()
+        _拆過['格'] = f
+    _拆過[x,] = (種, dict(zip(欄, 值)))
     return (種, dict(zip(欄, 值)))
 
 def 改(x: str, **新) -> str:

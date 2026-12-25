@@ -90,6 +90,17 @@ def _解題本(q: str) -> dict:
     return r
 
 def 解一題(q: str) -> dict:
+    r = _解一題(q)
+    if r.get('判') != '答' and (not _擋下的(r)) and ((拆 := 文法還原.大小都說出來(q)) != q) and ((新 := _解一題(拆)).get('判') == '答'):
+        return dict(新, 拆大小=拆)
+    return r
+
+def _擋下的(r: dict) -> bool:
+    因 = f"{r.get('因') or ''}{(r.get('新路') or {}).get('因') or ''}"
+    return '原答' in 因 or r.get('類') in ('規則守門', '新舊不同') or str(r.get('來源') or '').startswith('出口')
+
+def _解一題(q: str) -> dict:
+    q = 文法還原.大小說出來(q)
     看得動 = 七格.讀得動(q)
     r = 走新入口.選(q, 走舊路(q))
     if 看得動 and r.get('判') == '答' and (因 := 七格.沒說過(q)):

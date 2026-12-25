@@ -33,6 +33,26 @@ def 環境少什麼(根=Path('.')) -> list:
         if 們:
             少.append(f'{名} {len(們)} 個檔：' + '、'.join(們[:8]) + ('…' if len(們) > 8 else '') + 尾)
     return 少
+
+def 疊壞了(根=Path('.')) -> list:
+    sys.path.insert(0, str(此))
+    import 守設計
+    壞 = [f'有沒套上的補丁 {x.name}' for 夾 in ('', '概念', '基本') for x in (根 / 夾).glob('*.rej')]
+    for 夾 in ('', '概念', '基本', '常識'):
+        for x in sorted((根 / 夾).glob('*.py')):
+            文 = x.read_text(encoding='utf-8-sig', errors='replace')
+            if '<<<<<<< ' in 文 or '\n>>>>>>> ' in 文:
+                壞.append(f'{夾}/{x.name} 還有衝突記號')
+                continue
+            if 守設計.略.search(x.name):
+                continue
+            try:
+                f = 守設計.檔(根, str(x.relative_to(根)).replace('\\', '/'))
+            except SyntaxError as e:
+                壞.append(f'{夾}/{x.name} 第 {e.lineno} 行編不過')
+                continue
+            壞 += [f'{f.相} 第 {行} 行：{名} 寫了兩次，前面那個不會跑' for 行, 名 in [*((r, n) for r, _, n in 守設計.同名的(f)), *守設計.寫兩次的表(f)] if '守設計放行' not in f.行[行 - 1]]
+    return 壞
 會自己長的 = ('詞類帳.jsonl', '團隊參數.json')
 
 def 指紋(p) -> str:
@@ -60,6 +80,8 @@ if __name__ == '__main__':
         sys.exit()
     if len(sys.argv) < 4:
         sys.exit(__doc__)
+    if (壞 := 疊壞了()):
+        sys.exit('補丁疊壞了，一題都沒跑：\n  ' + '\n  '.join(壞))
     if (少 := 環境少什麼()):
         sys.exit('這台少東西，先補齊再量，一題都沒跑：\n  ' + '\n  '.join(少))
     if sys.argv[1] != '-':
