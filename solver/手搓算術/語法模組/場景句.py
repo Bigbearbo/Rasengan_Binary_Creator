@@ -13,13 +13,8 @@ _PRON = {'he', 'she'}
 def 價格並列開():
     if 價格並列強制 is not None:
         return 價格並列強制
-    try:
-        import sys as _s
-        _s.path.insert(0, '__internal__/團隊系統')
-        import 團隊參數
-        return bool(int(團隊參數.get('價格並列_開', 0)))
-    except Exception:
-        return False
+    import 載入
+    return bool(int(載入.參數('價格並列_開', 0)))
 _錢詞 = re.compile('(?i)^(?:dollars?|cents?|bucks?|euros?|pounds?|money|pennies|penny|nickels?|dimes?|quarters?)$')
 
 def _存不明(t, q, x):

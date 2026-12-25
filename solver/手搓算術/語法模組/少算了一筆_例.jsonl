@@ -598,3 +598,6 @@
 {"類": "少算·站著的也占了位子", "題目": "A bus has 40 seats and 26 are occupied. 5 people stand up and get off the bus. How many seats are empty?", "標": "19", "答得出": 1}
 {"類": "少算·站著的也占了位子", "題目": "A theater has 40 seats. 26 people are seated and 5 people are standing. How many seats are empty?", "標": "14", "答得出": 1}
 {"類": "少算·站著的也占了位子", "題目": "A lemonade stand has 40 cups. It sells 26 cups. How many cups are left?", "標": "14", "答得出": 1}
+{"類": "寫了沒讀·說的是原本那幾個", "題目": "Tom has 40 pens. He gives half of his pens to Ann. Then he gives a quarter of the 40 pens to Ben. How many pens does Ben get?", "標": "拒"}
+{"類": "寫了沒讀·說的是原本那幾個", "題目": "Tom has 40 pens. He gives half of his pens to Ann. Then he gives a quarter of his remaining pens to Ben. How many pens does Tom have left?", "標": "15"}
+{"類": "寫了沒讀·說的是原本那幾個", "題目": "The work takes 8 hours. Lilly works 1/4 of the 8 hours. How many hours does Lilly work?", "標": "2"}

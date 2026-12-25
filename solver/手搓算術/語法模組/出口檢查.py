@@ -650,7 +650,7 @@ def 問句沒用到(q: str, 表: str, 算過=()) -> str:
     句們 = [s for s in 題文正規.切句(q.strip()) if s.strip()]
     if len(句們) < 2:
         return ''
-    if (漏 := (_所問物只說有一些(q, 句們) or _倍數說得不準(句們) or _占比的母群沒給數(句們) or _有人進出沒算到(q, 句們, 算過) or _買了沒說多少錢(句們) or _別處的算不算在裡面(句們))):
+    if (漏 := (_所問物只說有一些(q, 句們) or _倍數說得不準(句們) or _占比的母群沒給數(句們) or _有人進出沒算到(q, 句們, 算過) or _買了沒說多少錢(句們) or _別處的算不算在裡面(句們) or _沒說弄了幾個(句們))):
         return 漏
     if not 表:
         return ''
@@ -658,16 +658,38 @@ def 問句沒用到(q: str, 表: str, 算過=()) -> str:
         return 漏
     return '' if '問 圖形所求' in 表 else _問的東西沒給數(句們)
 
+def _沒說弄了幾個(句們) -> str:
+    if ' left to ' not in 句們[-1]:
+        return ''
+    import 螺旋語 as 語
+    import 接基本行
+    from 概念 import 行成事實
+    料 = 行成事實._料(句們[-1])
+    if not (等 := 行成事實._留著要弄的(料)):
+        return ''
+    弄 = 料.動[等[1]]
+    for 行 in map(接基本行.基本行, 句們[:-1]):
+        類, 數的 = ({d['號']: d['類'] for d in 語.取欄(行, '類')}, {d['跟'] for d in 語.取欄(行, '數')})
+        if any((d['原形'] == 弄['原形'] for d in 語.取欄(行, '動'))) or any((d['誰'] in 數的 and 類.get(d['號']) not in ('有', '是', '拿到', '用錢換進來') for d in 語.取欄(行, '角'))):
+            return ''
+    return 弄['原字']
+
 def _收的人當成換手(句們, 表: str) -> str:
     import 螺旋語 as 語
     import 接基本行
     import 移轉部件
     if '移轉(' not in 表:
         return ''
+    設 = dict(re.findall('(?m)^量 (\\S+) = (\\S+)', 表))
+    搬了 = {設.get(v, v) for v in re.findall('移轉\\([^)\\n]*, ([^,)\\n]+)\\)', 表)}
+    問 = 接基本行.基本行(句們[-1])
+    問擁有 = any((d['原形'] == 'own' for d in 語.取欄(問, '動'))) or (not 語.取欄(問, '動') and [d['原字'] for d in 語.取欄(問, '字')][-1:] == ['own'])
     for 行 in map(接基本行.基本行, 句們[:-1]):
         for d in 語.取欄(行, '動'):
             號 = 移轉部件.給了誰(list(行), d['號'])
-            if 號 and any((n['跟'] == 號 and re.search(f"移轉\\([^)\\n]*, {re.escape(n['值'])}\\)", 表) for n in 語.取欄(行, '數'))):
+            if not 號 and 問擁有 and 移轉部件.放在別處(list(行), d['號']):
+                號 = next((r['誰'] for r in 語.取欄(行, '角') if r['號'] == d['號'] and r['角色'] == '受'))
+            if 號 and any((n['跟'] == 號 and n['值'] in 搬了 for n in 語.取欄(行, '數'))):
                 return d['原字']
     return ''
 

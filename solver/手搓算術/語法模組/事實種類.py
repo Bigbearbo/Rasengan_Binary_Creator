@@ -6,6 +6,9 @@ _種 = {}
 class 分不清(Exception):
     pass
 
+class 題目沒說(str):
+    pass
+
 class 沒做過(str):
     pass
 
@@ -58,6 +61,9 @@ class 一種:
 
     def 定時刻(self, 參, t):
         return 參
+
+    def 哪個動作(self, 參, 角色: str) -> str:
+        return 角色.split('·')[0]
 
     def 旁邊的人(self, 參, 代):
         return [p for p, _ in self.帳格(參) if p != 代] if 代 in 攤(參) else None

@@ -15,6 +15,19 @@ from pathlib import Path
 此 = Path(__file__).resolve().parent
 表 = json.loads((此 / '守設計.json').read_text(encoding='utf-8'))
 規 = {r['名']: r for r in 表['規則']}
+
+def 自己載(f):
+    if f.樹 is None or Path(f.相).name == '載入.py':
+        return
+    中 = re.compile('[一-龥]')
+    for n in ast.walk(f.樹):
+        if isinstance(n, ast.Import) and any((a.name == '團隊參數' for a in n.names)) or (isinstance(n, ast.ImportFrom) and n.module == '團隊參數'):
+            yield (n.lineno, ast.unparse(n))
+        elif isinstance(n, ast.Try) and any((h.type is None or re.search('Exception|ImportError|ModuleNotFoundError', ast.unparse(h.type)) for h in n.handlers)) and (not any((isinstance(y, ast.Raise) for h in n.handlers for y in ast.walk(h)))):
+            for x in n.body:
+                if isinstance(x, (ast.Import, ast.ImportFrom)) and 中.search(ast.unparse(x)) and ('團隊參數' not in ast.unparse(x)):
+                    yield (x.lineno, '默默吃掉 ' + ast.unparse(x))
+寫死路徑 = re.compile('\\s*[A-Za-z]:[\\\\/]+[^\\s\\\\/]')
 略 = re.compile('^(?:測試_|支線|_舊版|舊版|外包|網路讀題|影子入口|正版卡|入口體檢|英文讀解|英文樣板|思考迴圈|小網路|小千問|讀法收割|資訊句|造表線|倉鼠|工具/|分層/|發布)|/測試|帳\\.json|__pycache__|_備份|連線圖|能力階梯')
 家 = re.compile('^(?:常識|知識庫|單位|語形|介面)/')
 數字樣 = re.compile('^(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|thousand|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|sixty|seventy|eighty|ninety|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|half|quarter|twice|double|triple|thrice|once|couple|dozen|pair|score|day|week|month|year|hour|minute|km|cm|mm|meter|centimeter|kilometer|foot|feet|inch|yard|mile|gram|kilogram|kg|ounce|pound|liter|milliliter|gallon|quart|pint|cup|ton|penny|pennies|nickel|dime|cent|dollar|triangle|square|pentagon|hexagon|octagon|chicken|cow|dog|cat|spider|rabbit|bicycle|tricycle|car|truck|duck|bird|horse|pig|sheep|goat|monday|january)s?$')
@@ -330,6 +343,11 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
             if 拆名字的檔.search(相) and (not 幹.startswith('試算_')):
                 for 名, 行, 段 in 又做一次文法(f):
                     記(名, f, 行, 段, 段[:90])
+            for 行, s in f.字串們():
+                if isinstance(行, int) and 寫死路徑.match(s):
+                    記('路徑寫死', f, 行, s, s[:90])
+            for 行, 話 in 自己載(f):
+                記('載入沒走載入', f, 行, 話, 話)
             if 新路.search(相):
                 for 行, 名 in 讀開關(f):
                     if 名 not in 表['開關准用']:

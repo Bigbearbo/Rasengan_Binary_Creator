@@ -108,6 +108,14 @@ def 給了誰(行們: list, 號: str) -> str:
     活 = {(x, 型) for x in 們 for 型 in (('人', '動物') if 原 in 字['受詞是收的人'] else ('人',))}
     return 們[0] if len(們) == 1 and 活 & 是 else ''
 
+def 放在別處(行們: list, 號: str) -> str:
+    取 = lambda 種: 語.取欄(行們, 種)
+    角 = {色: [d['誰'] for d in 取('角') if d['號'] == 號 and d['角色'] == 色] for 色 in ('主', '受', '到', '處')}
+    型 = {d['號']: d['型別'] for 種 in ('詞', '代') for d in 取(種) if '型別' in d}
+    if 角['到'] or not 角['受'] or (not 角['主']) or (型.get(角['受'][0]) in ('地方', '人')) or (not any((d['號'] == 號 and d['原形'] in 字['放在別處'] for d in 取('動')))):
+        return ''
+    return next((x for x in 角['處'] if 型.get(x) not in ('', '時間', None)), '')
+
 class 句料(查行):
 
     def __init__(self, 行們):
@@ -347,6 +355,10 @@ def _寫(記, 料, v, 原, 向) -> None:
         原, 頭, 向 = ('spend', 'spend', '失')
     if not 向 or (被 and (not 到) and (not 從) and (頭 in 字['看不出進出的被動'])):
         raise 不會(原)
+    if 料.類.get(號) == '做出' and any((n['怎麼跟'] == '其中' for x in 受 if isinstance(x, str) for n in 料.數.get(x, []))):
+        raise 不歸我
+    if 被 and 向 == '得' and (not 到) and (not 從) and (料.類.get(號) == '做出') and (not (isinstance(受[0], str) and 料.是人(受[0]))):
+        向 = '多了'
     放 = 原 in 字['放進去'] or 料.放著(號)
     if 放 and (not 到) and (not 被):
         到 = [x['誰'] for x in 料.角[號] if x['角色'] == '處' and x['依據'] in 字['放進去的依據'] and (料.卡[x['誰']].get('單複') != '多') and (not 料.數.get(x['誰'])) and (not 料.誰(x['誰'], '屬'))][:1]
@@ -354,7 +366,7 @@ def _寫(記, 料, v, 原, 向) -> None:
     if 放 and 到 and (料.字(到[0]).lower() in 字['誰的一整堆']) and any((料.是代(x) for x in 料.誰(到[0], '屬'))):
         到, 向 = ([], '得')
     if 放 and (not 到) and (向 != '得'):
-        if not 被:
+        if not 被 and (原 != 'add' or not 料.誰(號, '受')):
             raise 不歸我
         if any((m['修'] in ('out', 'away', 'off') for m in 料.修.get(號, []))):
             raise 不會(原)
@@ -379,6 +391,8 @@ def _寫(記, 料, v, 原, 向) -> None:
         if 原 == 'leave' and 值 == 'x':
             raise 不會(v['原字'])
         來, 去 = _兩頭(向, 對方, 還, 頭, any((r['角色'] == '到' and r['依據'] == 'to' for r in 料.角[號])), bool(到), *(lambda 們=們: _人(料, 們[0], 們 is 主) if 們 else '沒寫' if 省主 and 們 is 主 else None for 們 in (主, 到, 從)))
+        if 被 and (來, 去) == ('沒寫', '外') and (向 == '得') and (值 != 'x') and isinstance(物, str) and any((m['修'] in 用處的字('又一份') for m in 料.修.get(物, []))):
+            raise 不會(原)
         if 自己 and (not 從):
             來 = '外' if 向 != '失' else 來
         if 省了:

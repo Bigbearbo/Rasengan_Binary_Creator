@@ -13,7 +13,7 @@ import 接基本行
 import 螺旋語 as 語
 import 補空格
 import 詞形
-from 事實種類 import 全部, 分不清, 性質, 拿, 攤, 是性質, 沒做過
+from 事實種類 import 全部, 分不清, 性質, 拿, 攤, 是性質, 沒做過, 題目沒說
 from 讀者寫行 import 字表, 數們, 數字
 提 = namedtuple('提', '號 類 字 位 多 稱', defaults=(False, ''))
 指揮 = '讀者指揮'
@@ -374,7 +374,8 @@ def _剖東西(句: str, 名們, 數位: set):
             頭 = t.text if t.i in 專 else 骨架._原形(t)
             if '_' in 頭:
                 頭 = 詞形.幹(t.text.lower()) or t.text.lower()
-            前 = [c for c in 前 if not (c.i and t.doc[c.i - 1].like_num and 換成問的單位.單和質(c.text)[0])]
+            量起 = [c for c in 前 if c.i and t.doc[c.i - 1].like_num and 換成問的單位.單和質(c.text)[0]]
+            前 = [c for c in 前 if c not in 量起 and (not any((c.i < 量.i for 量 in 量起)))]
             if (受 := 全名.get(t.i)):
                 頭 = 換成問的單位.單和質(f'{t.text} of x')[0] or 頭
             頭 = 字表()['一樣的字'].get(頭, 頭)
@@ -573,12 +574,38 @@ def _組一句(句: str, 交們: list, 行們: list, 前文=(), 同句=0, 抄的
         號, 說 = (f'S{帳.句號}.{件}', '_' if 說 == '沒說' else 說)
         文 = [f'(文 {格}@{p} "{w}")' for 格, p, w in _文們(源們[件])]
         出 += [_組([種, 號, f't{時[件]}', *拿(種).定時刻(參, 時[件])]), f"(源 {號} {源們[件][2]} 句{帳.句號} {源們[件][4]} {說} {' '.join(文)})"]
+    出 += _在哪做的(句, 事們, 源們, 帳.句號)
     出 += [f'(早於 S{帳.句號}.{件} t{時[前]} S{帳.句號}.{前} S{帳.句號}.{後})' for 件, 前, 後 in 早]
     用過 = set(re.findall('空\\d+', ' '.join((x for x in 出 if 語.種類(x) == '事實'))))
     出 = _補空格(句, 出 + [x for x in 空行 if 語.取欄([x], '空')[0]['代號'] in 用過] + 群行 + 依據, 行們, 前文, 同句) + 壞
     if any((not 拿(種).不進帳 for 種, *_ in 事們.values())) or any((x[4] == '沒做' for x in _源們(出).values())) or 語.種類(出[-1]) == '不懂' or _只講人(句, 出, 行們):
         return 出
     return 出 + [語.行('不懂', 指揮, 無關, 句)]
+
+def _在哪做的(句: str, 事們: dict, 源們: dict, 句號: int) -> list:
+    if not 接基本行.部件們():
+        return []
+    行 = 接基本行.基本行(str(句))
+    from 詞網帳 import wn
+    辦的 = lambda d: any((h.name() == 'event.n.01' for x in wn.synsets(d['原形'].lower(), 'n') if x.name().split('.')[0] == d['原形'].lower() for h in x.closure(lambda y: y.hypernyms())))
+    詞, 角 = ({d['號']: d for d in 語.取欄(行, '詞') if d['型別'] not in ('時間', '人', '度量', '錢') or (d['型別'] == '時間' and 辦的(d)) or (d['型別'] == '人' and d['原字'].islower())}, 語.取欄(行, '角'))
+    動們, 修, 出, 沒 = ({}, {}, [], {d['號'] for d in 語.取欄(行, '沒讀')})
+    沒讀位 = {int(d['位']) for d in 語.取欄(行, '字') if d['號'] in 沒 and d['位']}
+    for d in 語.取欄(行, '動'):
+        動們.setdefault(d['原形'].lower(), []).append(d['號'])
+    for d in 語.取欄(行, '修'):
+        修.setdefault(d['號'], []).append(d['修'].lower())
+    for 件, 源 in 源們.items():
+        動 = 拿(事們[件][0]).哪個動作(事們[件][2], str(源[4]))
+        號們 = 動們.get(詞形.動詞原形(動.lower()) or 動.lower(), ())
+        if len(號們) != 1:
+            continue
+        受 = {r['誰'] for r in 角 if r['號'] == 號們[0] and r['角色'] == '受'}
+        for h in dict.fromkeys((r['誰'] for r in 角 if r['號'] in {號們[0], *受} and r['角色'] == '處' and (r['誰'] in 詞))):
+            if int(詞[h]['位']) + len(詞[h]['原字']) + 1 in 沒讀位:
+                continue
+            出.append(語.行('歸', f'S{句號}.{件}', '在哪', ' '.join([*修.get(h, []), 詞[h]['原形'].lower()]), f"{詞[h]['原字']}@{詞[h]['位']}", 指揮))
+    return 出
 
 def _補空格(句: str, 新: list, 行們: list, 前文=(), 同句=0) -> list:
     新 = list(新)
@@ -788,18 +815,20 @@ def 收描述(句們: list, 讀者們: list, 行們=(), 順序=None, 搬來=0) -
     return 行們
 
 def _要緊的不懂(行們: list, 問行們: list):
+    import 是誰的
     帳, 問帳 = (指揮帳(行們), 指揮帳(問行們))
     問到 = [x.字.lower() for x in 問帳.提過.values()]
     問物 = {o for f in 問帳.事實 for _, o in _帳格(f)}
-    提到們, 補了, 只記 = ([], set(), [])
+    提到們, 補了, 只記, 號們 = ([], set(), [], set())
     for x in 行們:
         種 = 語.種類(x)
         if 種 == '句':
-            提到們, 補了, 只記 = ([y.字.lower() for y in 指揮帳([x]).提過.values()], set(), [])
+            提到們, 補了, 只記, 號們 = ([y.字.lower() for y in 指揮帳([x]).提過.values()], set(), [], {*指揮帳([x]).提過})
         elif 種 == '事實' and 拿((f := 拆(x))[0]).不進帳:
             只記.append(f)
         elif 種 in ('填', '未定'):
-            提到們 += [帳.提過[z].字.lower() for h in 帳.可能是(語.取欄([x], 種)[0]['代號']) for z in h.split('+') if z in 帳.提過]
+            又 = [z for h in 帳.可能是(語.取欄([x], 種)[0]['代號']) for z in h.split('+') if z in 帳.提過]
+            提到們, 號們 = (提到們 + [帳.提過[z].字.lower() for z in 又], 號們 | {*又})
         elif 種 == '空' and (原 := 語.取欄([x], '空')[0]['原字']):
             補了.add(原)
         elif 種 == '不懂':
@@ -811,7 +840,7 @@ def _要緊的不懂(行們: list, 問行們: list):
             if any(關) and (not 數們(d['原句'])):
                 return d
             if 關 and None not in 關 and (not 數們(d['原句'])):
-                if any(關) or {a.split()[-1] for a in 提到們} & {問帳.提過[o].字.lower().split()[-1] for o in 問物 if o in 問帳.提過}:
+                if any(關) or {a.split()[-1] for a in 提到們} & {問帳.提過[o].字.lower().split()[-1] for o in 問物 if o in 問帳.提過} or any((是誰的.算在裡面(h, o, 帳.提過) for h in 號們 for o in 問物)):
                     return d
                 continue
             if d['原句'][:1].islower():
@@ -870,6 +899,27 @@ class 看:
                 出 |= 日 if not 在 or 在[-1] == 我 else set()
         return 出
 
+    def 在哪(self, f) -> set:
+        return {d['值'] for d in 語.取欄(self.帳.行們, '歸') if d['代號'] == f[1] and d['哪種'] == '在哪'}
+
+    def 那裡的(self, 要, 中: list) -> tuple:
+        from 常識 import 集合
+        處 = self.在哪(要)
+        if not 處 or not 中:
+            return (中, '')
+
+        def 是(甲, 乙) -> bool:
+            r = 集合.屬於(甲, 乙, 用候選=False)
+            return 甲 == 乙 or (r.get('值') == 1 and ('meronym_' not in str(r.get('句')) or f"meronym_{甲.replace(' ', '_')}." in str(r.get('句'))))
+        地 = [self.在哪(f) for f in 中]
+        合 = [f for f, d in zip(中, 地) if any((是(x, y) for x in d for y in 處))]
+        問 = '、'.join(sorted(處))
+        if 合 and (not all(地)):
+            return (中, 題目沒說(f'有的沒說在哪裡，不知道算不算 {問} 的'))
+        if not 合 and all(地) and (not any((是(y, x) for d in 地 for x in d for y in 處))):
+            return (中, 題目沒說(f"問的是在 {問}，說過的在 {'、'.join(sorted(set().union(*地)))}"))
+        return (合 or 中, '')
+
     def 那時(self, 要, 表上: list, 末: int) -> int:
         if not 拿(要[0]).說有多少 or not (日 := self.哪天(要)):
             return 末
@@ -921,7 +971,7 @@ class 看:
         有 = [o for p, o in 全 if p == 人]
         if self.提過[物].類 == '錢' and (別種 := [o for o in 有 if o != 物 and self.提過[o].類 == '錢' and (' ' not in self.提過[o].字)]):
             raise 分不清(f'{self.叫(人)} 還有 {self.叫(別種[0])}，要先換算')
-        return [f'{人}.{o}@t{self.現}' for o in self.同類(物, 有)]
+        return [f'{人}.{o}@t{self.現}' for o in __import__('事實_量').盒外的也算(人, 物, 有, self) or self.同類(物, 有)]
 
     def 加起來(self, 對: list) -> tuple:
         出 = [self.格們(*x) for x in 對]
@@ -1061,17 +1111,6 @@ def _成簿(事們: list, 提過: dict, 問: str, 源們: dict):
     簿.問 = re.sub('⟨.+?⟩', lambda m: 寫.值(m[0]), 問)
     return 簿
 
-def _多幾個沒說比誰(帳, 表上: list, 要: list, 源們: dict) -> str:
-    有多 = lambda f: any((格 == '依' and w.lower() == 'more' for 格, _, w in _文們(源們.get(f[1], []))))
-    if not 拿(要[0]).搬東西 or not 有多(要):
-        return ''
-    同 = [f for f in 表上 if f[0] == 要[0] and f[5] == 要[5] and ((f[3] == '外') == (要[3] == '外')) and ((f[4] == '外') == (要[4] == '外'))]
-    格 = 4 if 要[3] == '外' else 3
-    他, 別人 = ([f for f in 同 if f[格] == 要[格]], [f for f in 同 if f[格] != 要[格] and f[格] in 帳.提過])
-    if len(他) == 1 and 別人 and (not 有多(他[0])):
-        return f'{帳.提過[別人[0][格]].字} 也有 {(帳.提過[要[5]].字 if 要[5] in 帳.提過 else 要[5])}，more 是跟誰比，沒說'
-    return ''
-
 def _一個還是一群(帳, 表上: list, 要: list, 問句: str) -> str:
     if 接基本行.是中文(問句) and '合計' in 帳.問法:
         return ''
@@ -1175,8 +1214,13 @@ def 查(行們: list, 問行們: list, 題: str, 到=None) -> dict:
     末, 因們 = (指揮帳(行們).t, [])
     if (因 := _一個還是一群(帳, 表上, 找們[0], next((q['原問句'] for q in 語.取欄(問行們, '問法')), ''))):
         return 拒(因)
-    if (因 := _多幾個沒說比誰(帳, 表上, 找們[0], 源們)):
-        return 拒(因)
+    到最後 = 到.現在的 if 到 is not None else frozenset()
+    if 到 is None and 拿(找們[0][0]).說有多少 and (not 接基本行.中文題(題)) and ((問時 := 看(帳, 源們).說的時候(找們[0])) in ('起初', '現在', '')):
+        到最後 = __import__('到哪').現在的那幾筆(切題(題)[0], 看(帳, 源們), 表上, 問時 != '起初')
+        if 到最後 is None and 問時 != '起初':
+            到最後 = frozenset()
+        if 到最後 is None:
+            return 拒('現在有幾個寫在前面，後面的事是在那以前還是以後，看不出來')
     沒主 = {d['代號'] for d in 語.取欄(全, '空') if d['缺'] == '人' and (not d['原字']) and (len(帳.未定.get(d['代號'], ())) > 1)}
     if 拿(找們[0][0]).是事件 and 找們[0][3] in 沒主 and any((f[0] == 找們[0][0] and f[3] in 沒主 and (f[4:-1] == 找們[0][4:-1]) for f in 表上)):
         return 拒('少掉的是誰的，沒說')
@@ -1199,8 +1243,8 @@ def 查(行們: list, 問行們: list, 題: str, 到=None) -> dict:
                 raise 分不清('問的是號碼或最多裝幾個，還不會')
             for f in {f[0]: f for f in (*事們, 要)}.values():
                 事們, 要 = _請(f, 拿(f[0]).整理, 事們, 要, 料)
+            事們 = [[*f[:2], f't{末}', *f[3:]] if f[1] in 到最後 else f for f in 事們]
             if 到 is not None:
-                事們 = [[*f[:2], f't{末}', *f[3:]] if f[1] in 到.現在的 else f for f in 事們]
                 事們 = __import__('到哪').付錢歸位(事們, (lambda t: t in 到.段) if 問事 else lambda t: t <= 到.點, 要, 料)
             料.事們 = 事們
             料.現 = 末 if 問事 else 到.點 if 到 is not None else 0 if 要[2] == 't0' else 料.那時(要, 表上, 末)
@@ -1228,7 +1272,7 @@ def 查(行們: list, 問行們: list, 題: str, 到=None) -> dict:
     當作, 算不出, 補零, 時點 = ({}, [], {}, {})
     成 = 補空格.看問句(帳.未定, 試)
     if not 成:
-        return 拒(因們[0])
+        return {**拒(因們[0]), **({'說了算': str(因們[0])} if all((isinstance(因, 題目沒說) for 因 in 因們)) else {})}
     問東西 = [d['代號'] for d in 語.取欄(問行們, '空') if d['缺'] == '東西' and d['代號'] in 帳.未定]
     if (卡 := next((因 for 選, 因 in 算不出 for 代 in 問東西 if 選[代] not in {x[代] for x, _ in 成}), None)):
         return 拒(f'問的是哪一樣沒說，其中一樣算不出來：{卡}')
@@ -1383,8 +1427,16 @@ def _解(題: str, 用: list) -> dict:
 def _問到哪(題: str, 描述: list, 用: list):
     import 到哪
     import 切先後
-    if 接基本行.中文題(題) or not (點 := 到哪.指(題文末句(題.replace('’', "'")))):
+    if 接基本行.中文題(題):
         return None
+
+    def 沒說過():
+        if not (那時 := 到哪.沒說過的時候(問, 描述)):
+            return None
+        行 = 收描述(描述, 用)
+        return {'判': '拒', '答': None, '因': (因 := f'{那時}，前面沒提過'), '行們': 行, '問行們': [], '選': [], '表': '', '說了算': '' if 語.取欄(行, '不懂') else 因}
+    if not (點 := 到哪.指((問 := 題文末句(題.replace('’', "'"))))):
+        return 沒說過()
     拒 = lambda 因: {'判': '拒', '答': None, '因': 因, '行們': 行們, '問行們': [], '選': [], '表': ''}
     行們 = 收描述(描述, 用)
     末, 分好 = (指揮帳(行們).t, False)
@@ -1417,6 +1469,8 @@ def _問到哪(題: str, 描述: list, 用: list):
         因, 分好 = (點.原文, True)
         if (到 := 到哪.分邊(點, 描述, 料, 表上)) is None:
             分好 = False
+            if 點.剛好:
+                return 沒說過()
             到, 因 = 到哪.找(點, 料, 表上)
             if isinstance(到, list):
                 return 都一樣(到, 因) or 說了算(因)

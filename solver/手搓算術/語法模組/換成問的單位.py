@@ -12,7 +12,7 @@ def _單位(字: str):
 def 倍(從: str, 到: str):
     a, b = (_單位(從), _單位(到))
     return F(a.factor) / F(b.factor) if a and b and (a.dim == b.dim) else None
-_不是東西 = '(?:of|and|or|in|on|at|to|by|from|per|for|with|than|is|was|are|were|more|less|each|every|away|ago|long|wide|tall|high|deep|old|apart|left|later|a|an|the)\\b'
+_不是東西 = '(?:of|and|or|in|on|at|to|by|from|per|for|with|than|is|was|are|were|more|less|each|every|away|ago|long|wide|tall|high|deep|old|apart|left|later|a|an|the|portion|part)\\b'
 
 def 寫全(文: str) -> str:
 

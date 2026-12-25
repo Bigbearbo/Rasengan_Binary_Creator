@@ -5,6 +5,7 @@ import 概念詞
 import 詞形
 import 占位讀者
 import 文法部件
+from 常識.兩半 import 另一半
 from 讀者寫行 import 一句
 _約 = set('about around approximately roughly nearly almost over under least most some several few many dozen dozens couple pair half quarter third enough or between up'.split())
 _停 = _約 | set('in on at inside under with from for to by and but or while that which who whose each every than as now left remaining altogether total all today still then after before when if so because per worth\nis are was were has have had initially originally first together combined of costing weighing containing during until since ago more fewer less yesterday tomorrow there only just'.split())
@@ -119,6 +120,8 @@ def _東西們(筆, 起: int, 迄: int) -> list:
                 raise _不懂(乙)
         if len(字) > 5 or (len(字) == 1 and _是樣子(句[slice(*字[0])])):
             raise _不懂(句[slice(*字[-1])])
+        if len(字) > 1 and 詞們[-2] != 'of' and 另一半(詞們[-1]):
+            筆.樣子[d.位] = 筆.名(*字.pop())
         出.append((d, 筆.名(字[0][0], 字[-1][1]) if 字 else None))
         i = j
     return 出
@@ -155,6 +158,7 @@ def 讀(句: str) -> list:
     if _位子的事().search(句) and (not re.search('\\b(?:has|have|had)\\b', 句)):
         return []
     筆 = 一句(句, '持有讀者')
+    筆.樣子 = {}
     if re.search('\\b(?:can|could) (?:only |each )?(?:hold|contain|carry|fit|seat|take|store)\\b|\\b(?:room|space) for\\b', 句):
         return []
     if re.match('(?:After(?! that\\b)|Before|When|While|Once|If|Until|Since)\\b', 句) or (re.search('[a-z,] (?:after|before|when|while|once|if|until|since) (?!that\\b|lunch|dinner|school|breakfast)[a-z]+ [a-z]+', 句, re.I) and (not (re.search('\\bx\\b', 句) and re.search(_變動前(), 句.rstrip(' .'))))):
@@ -180,6 +184,9 @@ def 讀(句: str) -> list:
     for 主, 時, 數, 物 in 們:
         if 物 and 物.字.split()[-1] == 'ones':
             物 = 筆.空('東西', 物.位, 物.字)
+        if 數.位 in 筆.樣子:
+            筆.寫('份', 主, 物, 筆.樣子[數.位], 數 if 數.值 is not None else 筆.空('數', 數.位, 數.字), 角色='佔一份')
+            continue
         筆.寫('量', 主, 物 or 筆.空('東西'), 數 if 數.值 is not None else 筆.空('數', 數.位, 數.字), 角色='持有·變動前' if getattr(筆, '變動前', False) else '持有', 時=時, 依=依)
     return 筆.行們
 讀.__name__ = '持有讀者'

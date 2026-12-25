@@ -89,26 +89,6 @@
  ],
  "反面": [
   [
-   "present",
-   "absent"
-  ],
-  [
-   "empty",
-   "taken"
-  ],
-  [
-   "empty",
-   "occupied"
-  ],
-  [
-   "unoccupied",
-   "occupied"
-  ],
-  [
-   "empty",
-   "filled"
-  ],
-  [
    "clean",
    "dirty"
   ],
@@ -127,14 +107,6 @@
   [
    "seated",
    "standing"
-  ],
-  [
-   "asleep",
-   "awake"
-  ],
-  [
-   "open",
-   "closed"
   ]
  ],
  "反面當作": {

@@ -192,6 +192,10 @@ def 換地方(f: list, 看) -> list | None:
         return None if not 自己的 and 提過[處].類 == '容器' else _停(f'放到 {提過[處].字} 的那幾個算不算剩下的，沒說')
     return [] if 自己的 or 提過[處].類 != '容器' or {'合計', '擁有'} & {*看.問法} else None
 
+def 問的沒說在不在身上(看) -> bool:
+    import 事實_升降
+    return '剩下' not in 看.問法 and (not re.search('(?i)\\b(?:with|left|now|still|remain\\w*)\\b', 事實_升降._原問句(看)))
+
 def _停(因: str):
     from 事實種類 import 分不清
     raise 分不清(因)

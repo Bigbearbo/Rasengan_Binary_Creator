@@ -17,12 +17,8 @@ _S = {}
 新關係開 = True
 
 def 開():
-    try:
-        sys.path.insert(0, '__internal__/團隊系統')
-        import 團隊參數
-        return bool(int(團隊參數.get('逐句多路_開', 0)))
-    except Exception:
-        return False
+    import 載入
+    return bool(int(載入.參數('逐句多路_開', 0)))
 
 def _K鍵(K):
     import hashlib
@@ -302,23 +298,15 @@ def 所求守門(qs, ask):
 def 說法正規化開():
     if 說法正規化強制 is not None:
         return 說法正規化強制
-    try:
-        sys.path.insert(0, '__internal__/團隊系統')
-        import 團隊參數
-        return bool(int(團隊參數.get('說法正規化_開', 0)))
-    except Exception:
-        return False
+    import 載入
+    return bool(int(載入.參數('說法正規化_開', 0)))
 場景句強制 = None
 
 def 場景句開():
     if 場景句強制 is not None:
         return 場景句強制
-    try:
-        sys.path.insert(0, '__internal__/團隊系統')
-        import 團隊參數
-        return bool(int(團隊參數.get('場景句_開', 0)))
-    except Exception:
-        return False
+    import 載入
+    return bool(int(載入.參數('場景句_開', 0)))
 比例句強制 = None
 
 def 比例句開():

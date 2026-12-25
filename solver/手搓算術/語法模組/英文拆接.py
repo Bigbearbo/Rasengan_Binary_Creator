@@ -15,13 +15,8 @@ def 開(型=None):
     e = os.environ.get('英文拆接')
     if e in ('0', '1'):
         return e == '1'
-    try:
-        路 = '__internal__/團隊系統'
-        sys.path[:] = [路, *(p for p in sys.path if p != 路)]
-        import 團隊參數
-        return bool(int(團隊參數.get('英文拆接_開', 0)))
-    except Exception:
-        return False
+    import 載入
+    return bool(int(載入.參數('英文拆接_開', 0)))
 _個 = dict(_數詞表.個)
 _十 = dict(_數詞表.十)
 _倍 = dict(_數詞表.倍)

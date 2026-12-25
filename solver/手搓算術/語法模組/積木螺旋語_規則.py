@@ -2046,7 +2046,7 @@ def main(a):
         print(__doc__)
         return 2
     if a[0] in ('掃', '擴充驗收', '落後', '派送'):
-        sys.path.insert(0, '__internal__/團隊系統')
+        sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2] / '團隊系統'))
         from 排程守門 import 守門
         守門('積木螺旋語_規則', a[0], mb=600, 分=10)
         a = [x for x in a if x not in ('--不排程', '--不等')]

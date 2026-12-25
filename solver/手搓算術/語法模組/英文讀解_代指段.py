@@ -24,12 +24,8 @@ def 開():
         return e == '1'
     if _參快取:
         return _參快取[0]
-    try:
-        sys.path.insert(0, str(_HERE.parent.parent / '團隊系統'))
-        import 團隊參數
-        v = bool(int(團隊參數.get('補集代指_開', 1)))
-    except Exception:
-        v = False
+    import 載入
+    v = bool(int(載入.參數('補集代指_開', 1)))
     _參快取.append(v)
     return v
 _讀前快 = []
@@ -44,12 +40,8 @@ def 讀前開():
         return e == '1'
     if _讀前快:
         return _讀前快[0]
-    try:
-        sys.path.insert(0, str(_HERE.parent.parent / '團隊系統'))
-        import 團隊參數
-        v = bool(int(團隊參數.get('補集代指_讀前', 0)))
-    except Exception:
-        v = False
+    import 載入
+    v = bool(int(載入.參數('補集代指_讀前', 0)))
     _讀前快.append(v)
     return v
 _表快 = []

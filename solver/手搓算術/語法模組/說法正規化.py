@@ -185,13 +185,8 @@ def _被動(s, log):
 def 句型括弧開():
     if 句型括弧強制 is not None:
         return 句型括弧強制
-    try:
-        import sys as _s
-        _s.path.insert(0, '__internal__/團隊系統')
-        import 團隊參數
-        return bool(int(團隊參數.get('句型括弧_開', 0)))
-    except Exception:
-        return False
+    import 載入
+    return bool(int(載入.參數('句型括弧_開', 0)))
 _括弧切點 = re.compile('(?:[,;] (?:and )?|\\s+and )then\\s+(?=\\S)|[,;] (?:and )?(?:after that|afterwards),? (?=\\S)', re.I)
 _括弧頭 = re.compile('^(?:Then|After that|Afterwards),? (?=\\S)')
 _條件頭 = ('if ', 'when ', 'whenever ', 'once ', 'unless ', 'so ')

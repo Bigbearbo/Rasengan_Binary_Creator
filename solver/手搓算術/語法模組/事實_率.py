@@ -156,7 +156,8 @@ class 率(一種):
                 看.抄來源(g, 甲, _動(看.源們[g[1]]))
                 出.append(甲)
             _記(看)['拆開'].update({底, *(說(g)[0] for g in 有們)})
-            講過 = {格 for g in 表 if g[0] not in ('移轉', '取分') for 格 in 看.帳格(g)}
+            import 事實_量
+            講過 = {格 for g in 表 if g[0] not in ('移轉', '取分') and (not 事實_量.散的(g, 看)) for 格 in 看.帳格(g)}
             有盒 = {(g[3], 物) for g in 出 if g[0] == '量'}
             for k, g in enumerate(list(出)):
                 if g[0] == '移轉':
@@ -170,6 +171,13 @@ class 率(一種):
                     if (g[3], g[4]) in 講過 | _記(看)['有過']:
                         if g[3] == '外':
                             raise 分不清(f'{名(物)} 有散的，又有裝在 {名(底)} 裡的，是不是同一批沒說')
+                        if 號.endswith('每') and g[2] == 't0':
+                            散 = next((x for x in 表 if x[0] == '量' and tuple(x[3:5]) == (g[3], g[4]) and ('裡' not in x[1])), None)
+                            if 散 and (not {字.lower() for x in 有們 for 格, _, 字 in 看.文們(x) if 格 == '依'} & {*入.字表()['又一次的字']}):
+                                raise 分不清(f'{看.叫(g[3])} 有 {散[5]} 個 {名(物)}，包不包含 {名(底)} 裡的，沒說')
+                            出[k] = [*g[:4], 事實_量.另記(物, 看, '另'), g[5]]
+                            看.抄來源(g, 出[k], 看.角色(g))
+                            continue
                         出[k] = ['移轉', g[1], g[2] if g[2] != 't0' else 't1', '外', g[3], g[4], g[5]]
                     _記(看)['有過'].add((g[3], g[4]))
             return 出

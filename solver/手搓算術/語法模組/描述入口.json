@@ -709,6 +709,31 @@
   "lady",
   "person"
  ],
+ "是一件事的類": [
+  "event",
+  "meal"
+ ],
+ "剛好那個時候": [
+  "at",
+  "by",
+  "on"
+ ],
+ "就是哪個時候之前": {
+  "noon": "afternoon",
+  "midday": "afternoon"
+ },
+ "不用說過的時候": [
+  "start",
+  "beginning",
+  "outset",
+  "end",
+  "today",
+  "now",
+  "this",
+  "that",
+  "total",
+  "all"
+ ],
  "先後的月份": [
   "january",
   "february",

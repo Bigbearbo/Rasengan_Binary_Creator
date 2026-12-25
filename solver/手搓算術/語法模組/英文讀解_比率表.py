@@ -24,12 +24,8 @@ def 開():
         return e == '1'
     if _參快取:
         return _參快取[0]
-    try:
-        sys.path.insert(0, str(_HERE.parent.parent / '團隊系統'))
-        import 團隊參數
-        v = bool(int(團隊參數.get('比率表_開', 0)))
-    except Exception:
-        v = False
+    import 載入
+    v = bool(int(載入.參數('比率表_開', 0)))
     _參快取.append(v)
     return v
 

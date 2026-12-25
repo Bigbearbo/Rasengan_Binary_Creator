@@ -44,6 +44,8 @@ def _原形(tok) -> str:
         if tok.pos_ == 'NOUN' and (l == w or w.endswith('s')) and (w != 'people'):
             return 詞形.幹(w) or w
         return l
+    if tok.pos_ == 'VERB' and (v := 詞形.動詞原形(w)):
+        return v
     for 尾, 換 in (('ies', 'y'), ('es', ''), ('s', ''), ('ed', ''), ('ing', '')):
         if w.endswith(尾) and len(w) - len(尾) >= 3:
             return w[:-len(尾)] + 換

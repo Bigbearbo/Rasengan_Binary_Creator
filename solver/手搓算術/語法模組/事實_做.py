@@ -64,7 +64,7 @@ class 做(一種):
         換 = [d.值 for f in 看.帳.事實 if f[0] == '做' and '沒發生' in 性質(f) and (看.換(f[3], 看.帳.填) == 人) and (原(f[4]) == 原(看.動詞(要))) and {字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依'} & {'instead', 'rather'} for 格, _, 字 in 看.文們(f) if 格 == '依' for d in 數們(字) if d.值 not in (None, 'x')]
         少 = bool(字們 & {'fewer', 'less'})
         if len(做了) != 1 or len(換) != 1 or (not re.fullmatch('\\d+', str(做了[0][6]))):
-            if 少 or 換:
+            if 換:
                 raise 分不清('問差幾個，不然會是幾個沒說清楚')
             return None
         差 = (F(換[0]) - F(做了[0][6])) * (1 if 少 else -1)

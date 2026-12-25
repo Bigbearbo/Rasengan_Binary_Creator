@@ -242,6 +242,11 @@ class 尺寸(_有尺寸):
             return any((f[0] == '佔' or (f[0] == '尺寸' and f[4] == '剩面積') for f in 事們))
         return bool(_水(要, 看)) and (not any((f[0] not in _自己 and (not _水(f, 看)) for f in 事們))) and any((f[0] == '尺寸' and _頭(看, f[3]) == _頭(看, 要[3]) for f in 事們 if f[3] in 看.提過 and 要[3] in 看.提過))
 
+    def 沒算到(self, f, 要, 看):
+        if f[4] == '剩面積' and any((o == f[3] for _, o in 看.帳格(要))):
+            return f'{看.叫(f[3])} 剩幾成說了，還不會算'
+        return None
+
     def 哪一類(self, 空, f):
         return '線' if f[4] in _線 else '裝' if f[4] in _裝 and (not 空['原字']) else '地' if f[4] in _地 and (not 空['原字']) else '多邊' if f[4] in ('其他邊', '最後一邊', '每一邊', '邊') else '都行'
 

@@ -15,7 +15,7 @@ from . import 比較 as 比
 我 = '行成事實'
 _當作的數 = '91'
 _比的字 = ('than', 'as', 'many', 'much', 'more', 'fewer', 'less', 'times', 'twice')
-_時候的話 = {'at first': '起初', 'in the beginning': '起初', 'at the start': '起初', 'in the end': '現在', 'at the end': '現在', 'now': '現在', 'currently': '現在'}
+_時候的話 = {'at first': '起初', 'in the beginning': '起初', 'at the beginning': '起初', 'at the very beginning': '起初', 'from the beginning': '起初', 'at the start': '起初', 'to begin with': '起初', 'to start with': '起初', 'in the end': '現在', 'at the end': '現在', 'now': '現在', 'currently': '現在'}
 _每的字 = ('each', 'every', 'per')
 _現在的字 = ('now', 'currently', 'away')
 _得, _失 = (('拿到', '用錢換進來', '做出'), ('交出去', '用錢換出去', '用掉'))
@@ -385,7 +385,7 @@ def _進出(寫, d) -> None:
         d = {**d, '去': 在[0]}
     if d['來'] in 料.代 and 料.誰(d['動號'], '共'):
         寫.用字(_合計的字, '合起來')
-    寫.筆.寫('移轉', 寫.人(d['來']), 寫.人(d['去']), 寫.筆.空('東西') if d['物'] == '沒寫' else 寫.一包(d['物']), 寫.筆.空('數') if 整批 else 寫.數(數) if 數 and (not 一個) else 寫.就一個(d['物'], 數), 角色=d['動'].replace(' ', '·'), 依=(*寫.再一筆(數), *_字們(料.句, ('own',) if 料.誰(d['物'], '屬') else ('them', 'these', 'those') if 數 and 數['怎麼跟'] == '其中' else ()), *(_自己的(料, d['去']) if 料.詞.get(d['去'], {}).get('型別') not in ('人', '一群人', '動物') else ())) if 數 else (), 性質={'動手': 寫.人(d['動手'])} if '動手' in d else '')
+    寫.筆.寫('移轉', 寫.人(d['來']), 寫.人(d['去']), 寫.筆.空('東西') if d['物'] == '沒寫' else 寫.一包(d['物']), 寫.筆.空('數') if 整批 else 寫.數(數) if 數 and (not 一個) else 寫.就一個(d['物'], 數), 角色=d['動'].replace(' ', '·') + ('·放著' if 移轉部件.放在別處(料.行, d['動號']) else ''), 依=(*寫.再一筆(數), *_字們(料.句, ('own',) if 料.誰(d['物'], '屬') else ('them', 'these', 'those') if 數 and 數['怎麼跟'] == '其中' else ()), *(_自己的(料, d['去']) if 料.詞.get(d['去'], {}).get('型別') not in ('人', '一群人', '動物') else ())) if 數 else (), 性質={'動手': 寫.人(d['動手'])} if '動手' in d else '')
     if d['去'] in 料.詞 and 料.詞[d['去']]['型別'] not in ('人', '一群人', '動物'):
         寫.用字(('into', 'onto'), '放到哪')
     for x in 料.誰(d['動號'], '主'):
@@ -802,6 +802,8 @@ def _歲數比(寫, 行, 動, x, 甲, 人, 數) -> None:
     現 = '還沒' if 本['情形'] == '還沒' else 本['時態']
     後 = [d['原字'].lower() for d in 語.取欄(料.行, '旁') if d['寫的'] == '說過的動作' and x.乙 is not None and (int(d['位']) > x.乙.位)]
     乙現 = {'is': '現在', 'are': '現在', 'was': '過去', 'were': '過去', 'will': '還沒'}.get(後[0], '?') if 後 else 現
+    if not 後 and x.乙 is not None and any((r['角色'] == '時' and (d := {**料.詞, **料.字}.get(r['誰'])) and d['位'] and (int(d['位']) > x.乙.位) and (d['原字'].lower() in 查.用處的字('今天', '現在')) for r in 料.角)):
+        乙現 = '現在'
     向, 幾 = _哪一刻(寫, 動, 現)
     if 乙現 not in (現, '現在'):
         raise _不懂('後面那個人說的是哪一刻，沒讀到')
@@ -1188,6 +1190,11 @@ def _不在了(寫, 號) -> bool:
             return True
     return False
 
+def _還做了站坐(料) -> str:
+    from 常識 import 兩半
+    變 = {d['號'] for d in 語.取欄(料.行, '角') if d['角色'] == '變成'}
+    return next((v['原字'] for k, v in 料.動.items() if len(料.動) > 1 and k not in 變 and any((w.startswith(v['原形']) for w in 兩半.姿勢())) and (not 料.誰(k, '受')) and any((料.類.get(m) == '移動' and set(料.誰(m, '主')) & set(料.誰(k, '主')) for m in 料.動 if m != k))), '')
+
 def _換姿勢(寫, 號, 數) -> bool:
     from 常識 import 兩半
     料 = 寫.料
@@ -1249,6 +1256,10 @@ def _相距(寫, d) -> None:
     if d['乙'] != '互相':
         _離(寫, d, 數)
         return
+    處們 = [r['誰'] for r in 料.角 if r['角色'] == '處' and r['誰'] in 料.詞]
+    圖名 = {' '.join([*前, 料.詞[x]['原形']]).lower() for x in 處們 for 前 in ([], *([m['修']] for m in 料.修 if m['號'] == x))}
+    if 圖名 & {*登記表()['圖上']}:
+        raise _不懂('地圖上量的長度，歸幾何量')
     單, 幾 = (寫.筆.名(*料.起迄(數['跟'])), 料.跟的數(d['甲']))
     寫.筆.寫('尺寸', 寫.物(d['甲']), '實長', 單.字, 寫.數(數), 角色='尺寸', 依=(單, *([寫.數(幾)] if 幾 else [])))
     寫.用字(('apart', 'distance', 'between'), '離多遠')
@@ -1472,6 +1483,8 @@ def _要管(行: str) -> bool:
 
 def _入帳(寫) -> None:
     桌 = 寫.料.桌
+    if (站坐 := _還做了站坐(寫.料)):
+        raise _不懂(站坐)
     _這段時間做多少(寫)
     變倍們 = [d for d in 桌.取('升降') if d['哪種'] == '手上']
     for 種, 做 in _會.items():

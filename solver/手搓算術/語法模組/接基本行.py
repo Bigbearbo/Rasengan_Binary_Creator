@@ -27,13 +27,16 @@ def 只用本來開的():
 
 def 新開的() -> list:
     d = 登記()
-    return [k for k, v in {**d['部件'], '提到': d['提到'], '中文': d['中文']}.items() if 開(k) and (not v['預設'])]
+    return [k for k, v in {**d['部件'], '提到': d['提到'], '中文': d['中文']}.items() if 開(k) and (not v.get('本來開的'))]
 
 def 開(名: str) -> bool:
     部, 寫 = (登記()['部件'], {x for x in re.split('[,、\\s]+', os.environ.get('吃基本行', '')) if x})
     if (外 := (寫 - {*部, '提到', '中文', '全部', '沒有'})):
         raise ValueError(f"部件登記.json 沒有這個部件：{'、'.join(sorted(外))}")
-    return bool(寫 & {名, '全部'}) if 寫 and (not _退回[0]) else (部 | {k: 登記()[k] for k in ('提到', '中文')})[名]['預設']
+    項 = (部 | {k: 登記()[k] for k in ('提到', '中文')})[名]
+    if _退回[0]:
+        return bool(項.get('本來開的'))
+    return bool(寫 & {名, '全部'}) if 寫 else 項['預設']
 
 @functools.lru_cache(maxsize=1)
 def _有中文讀者() -> bool:

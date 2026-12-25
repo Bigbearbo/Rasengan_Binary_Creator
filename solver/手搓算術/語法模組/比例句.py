@@ -16,13 +16,8 @@ _壞特徵 = re.compile('\\b(of|in|on|at|to|from|for|with|by|than|and|or|not|mor
 def 開():
     if os.environ.get('比例句') == '1':
         return True
-    try:
-        import sys as _s
-        _s.path.insert(0, '__internal__/團隊系統')
-        import 團隊參數
-        return bool(int(團隊參數.get('比例句_開', 0)))
-    except Exception:
-        return False
+    import 載入
+    return bool(int(載入.參數('比例句_開', 0)))
 
 def 比例值(t):
     t = t.lower().strip().replace('-', ' ')

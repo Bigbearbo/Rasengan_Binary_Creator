@@ -118,6 +118,7 @@ class WordNet:
             if raw is None:
                 self.missing.add((kind, key))
                 append('缺詞.jsonl', [kind, key])
+                __import__('載入').說('詞網', key, False, '沒拿到，這台沒有這個字（在有 nltk 的電腦跑 工具/併詞網.py 寫）')
                 return None
             rows = []
             export = Export(raw, lambda *row: rows.append(row), self.data['s'])

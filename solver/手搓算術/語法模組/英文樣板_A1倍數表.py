@@ -19,13 +19,8 @@ def 開():
     if e in ('0', '1'):
         return e == '1'
     if not _參快取:
-        try:
-            from pathlib import Path
-            sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / '團隊系統'))
-            import 團隊參數
-            _參快取.append(bool(int(團隊參數.get('A1倍數表_開', 0))))
-        except Exception:
-            _參快取.append(False)
+        import 載入
+        _參快取.append(bool(int(載入.參數('A1倍數表_開', 0))))
     return _參快取[0]
 import 規則語言 as _規語
 import 題文正規

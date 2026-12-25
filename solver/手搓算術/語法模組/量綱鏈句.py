@@ -7,13 +7,8 @@ _事件 = {'change', 'transfer', 'buy', 'sell', 'give', 'lost', 'cost', 'progres
 def 開():
     if os.environ.get('量綱鏈句') == '1':
         return True
-    try:
-        import sys as _s
-        _s.path.insert(0, '__internal__/團隊系統')
-        import 團隊參數
-        return bool(int(團隊參數.get('量綱鏈句_開', 0)))
-    except Exception:
-        return False
+    import 載入
+    return bool(int(載入.參數('量綱鏈句_開', 0)))
 
 def _切(body):
     mm = re.fullmatch('(\\w+)\\((.*)\\)', body.strip())

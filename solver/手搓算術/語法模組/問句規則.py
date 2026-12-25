@@ -16,12 +16,8 @@ def 開():
         return False
     if os.environ.get('問句規則') == '1':
         return True
-    try:
-        sys.path.insert(0, '__internal__/團隊系統')
-        import 團隊參數
-        return bool(int(團隊參數.get('問句規則_開', 0)))
-    except Exception:
-        return False
+    import 載入
+    return bool(int(載入.參數('問句規則_開', 0)))
 
 def _模型():
     global _nlp
@@ -169,15 +165,8 @@ def 補(主線讀, 問句, 處所=False):
     return (主, 物, 時)
 
 def 段():
-    try:
-        v = os.environ.get('問句規則段')
-        if v:
-            return int(v)
-        sys.path.insert(0, '__internal__/團隊系統')
-        import 團隊參數
-        return int(團隊參數.get('問句規則_段', 1))
-    except Exception:
-        return 1
+    import 載入
+    return int(os.environ.get('問句規則段') or 載入.參數('問句規則_段', 1))
 
 def _切(內):
     out, d, cur = ([], 0, '')

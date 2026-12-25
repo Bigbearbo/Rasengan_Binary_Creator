@@ -8,7 +8,7 @@ import 詞形
 from 基本 import 查
 from 移轉字 import 動詞表
 from 基本.分筆 import 代替的字
-from 基本.查 import 用處的字
+from 基本.查 import 動作類, 用處的字
 from 讀者寫行 import 一句, 名字, 字表
 字 = {**移轉字.字, **json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))}
 _詞式 = re.compile("(?:Mrs?|Ms|Dr)\\.|[A-Za-z]+(?=n't\\b)|n't\\b|[A-Za-z]+(?:-[A-Za-z]+)*(?:'s\\b)?|[^\\sA-Za-z]")
@@ -608,7 +608,9 @@ def 寫(筆, 事):
         if 動頭 in 字['拿自己的給']:
             來 = _人(筆, 主)
     elif not 主 and (not 給):
-        來, 去 = ('外', 筆.空('人')) if 動頭 in ('bring', 'plant') or (事['值'] == 'x' and 動頭 not in 字['花錢買']) else (筆.空('人'), '外')
+        if 事['被'] and 動頭 not in ('bring', 'plant') and (事['值'] != 'x') and (動作類(動頭) in ('拿到', '用錢換進來')) and 事['物'] and ({*用處的字('又一份')} & {*筆.句[事['值'].起:事['物'][-1].止].lower().split()}):
+            raise _不懂(事['動'])
+        來, 去 = ('外', 筆.空('人')) if 動頭 in ('bring', 'plant') or 動作類(動頭) == '做出' or (事['值'] == 'x' and 動頭 not in 字['花錢買']) else (筆.空('人'), '外')
     else:
         去 = _人(筆, 主) if 主 else '外'
         來 = _人(筆, 給) if 給 else 筆.空('人') if 事.get('回') or 事['動'] in 字['一定有對方'] or (事['動'] in 字['從別人手上'] and (事['被'] or _來拿(主))) or (事['物'] and 事['物'][-1].低 in 字['物代']) or (事.get('那堆的') and (not 事.get('直接'))) else '外'
@@ -619,6 +621,8 @@ def 寫(筆, 事):
     量 = 事['值']
     值 = 筆.空('數') if 事.get('整批') else 量.數 if 量.數 and 量.數.值 is not None and ('留' not in 事) else 筆.空('數', 量.起, 'all but' if '留' in 事 and 筆.句.startswith('all but', 量.起) else 量)
     依 = (*事['依'], *(筆.名(m.start(), m.end()) for m in re.finditer('\\b(?:altogether|in total|in all|(?<=\\s)(?:' + '|'.join(字表()['指前面那裡的字']) + '))\\b', 筆.句)))
+    if 其中幾個(事) and 動作類(動頭) == '做出':
+        raise _不懂(事['動'])
     if 事['動'] == 'find' and 其中幾個(事):
         raise _不懂(事['動'])
     if 其中幾個(事):

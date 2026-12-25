@@ -180,6 +180,7 @@ def _工人(目錄):
             sys.path.append(_us)
     except Exception:
         pass
+    import 載入
     out = sys.stdout
     with contextlib.redirect_stdout(sys.stderr):
         import 造表2 as Z2
@@ -234,7 +235,7 @@ def _工人(目錄):
                 值, 表或說 = Z2.解(case['題'])
             except Exception as e:
                 值, 表或說 = (None, f'造表例外 {type(e).__name__}: {str(e)[:100]}')
-        r = {'id': case.get('id'), '值': None if 值 is None else str(值), '走過': [list(x) for x in Z2.走過], '還原': [str(x[-1])[:120] for x in getattr(Z2, '還原記', [])][:12]}
+        r = {'id': case.get('id'), '值': None if 值 is None else str(值), '走過': [list(x) for x in Z2.走過], '還原': [str(x[-1])[:120] for x in getattr(Z2, '還原記', [])][:12], '載入': 載入.情況()}
         if 值 is not None:
             try:
                 import 事實表 as _事實表

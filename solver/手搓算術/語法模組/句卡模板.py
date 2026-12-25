@@ -18,12 +18,8 @@ def 開():
         return False
     if os.environ.get('句卡模板') == '1':
         return True
-    try:
-        sys.path.insert(0, '__internal__/團隊系統')
-        import 團隊參數
-        return bool(int(團隊參數.get('句卡模板_開', 0)))
-    except Exception:
-        return False
+    import 載入
+    return bool(int(載入.參數('句卡模板_開', 0)))
 _TOK = re.compile("\\d+/\\d+|\\$?\\d[\\d,]*(?:\\.\\d+)?%?|[A-Za-z]+(?:-[A-Za-z]+)*|['’]s\\b|[,;:]")
 _數詞 = {**_數詞表.一到(19), **_數詞表.十, 'hundred': 100, 'thousand': 1000}
 _量詞 = {'half': Fraction(1, 2), 'twice': Fraction(2), 'double': Fraction(2), 'thrice': Fraction(3), 'triple': Fraction(3), 'quarter': Fraction(1, 4), 'third': Fraction(1, 3), 'once': Fraction(1)}

@@ -80,6 +80,10 @@ class 量(一種):
 
     def 變成(self, f, 看):
         if not 看.問:
+            if 散的(f, 看):
+                出 = [*f[:4], 另記(f[4], 看, '散'), *f[5:]]
+                看.抄來源(f, 出, 看.角色(f))
+                return [出]
             if (每 := 一盒一盒說的(f, 看)):
                 return 拿('率').變成(每, 看)
             from 概念 import 交棒
@@ -114,6 +118,34 @@ class 量(一種):
         if 看.角色(要).endswith('變動前') and len((動過 := {g[1] for g in 看.搬的們() if (要[3], 要[4]) in 看.帳格(g)})) > 1:
             return (None, f'動過 {len(動過)} 次，不知道問的是哪一次之前')
         return 看.加起來(self.帳格(要[3:]))
+
+def 另記(物, 看, 註: str) -> str:
+    號, 們 = (f'{物}{註}', 看.帳.提過)
+    們.setdefault(號, 們[物]._replace(號=號, 字=f'{註} {們[物].字}'))
+    return 號
+
+def 散的(f, 看) -> bool:
+    import 事實_率
+    if f[0] != '量' or f[4] not in 看.提過 or 看.提過[f[4]].類 not in 事實_率._裡面 or (看.角色(f) != '持有') or (not re.fullmatch('\\d+', str(f[5]))):
+        return False
+    表 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
+    盒們 = [g for g in 表 if g[0] == '量' and g[3] == f[3] and (g[4] != f[4]) and (g[1].split('.')[0] == f[1].split('.')[0])]
+    return any((_同一種盒(b, g[4], 看) and o == f[4] for g in 盒們 for b, o in 裝什麼(表, 看)))
+
+def _同一種盒(甲, 乙, 看) -> bool:
+    import 詞形
+    尾 = lambda o: 詞形.幹(看.叫(o).lower().split(' of ')[0].split()[-1]) if o in 看.提過 else ''
+    return 甲 == 乙 or (bool(尾(甲)) and 尾(甲) == 尾(乙) and _是盒子(尾(乙)))
+
+def 裝什麼(表, 看) -> list:
+    return [(g[4], g[5]) for g in 表 if g[0] == '率'] + [(每[4], 每[5]) for g in 表 if g[0] == '量' and (每 := 一盒一盒說的(g, 看))]
+
+def 盒外的也算(人, 物, 有們, 看) -> list:
+    裡 = {g[1].split('.')[0] for g in 看.事們 if g[0] in ('量', '移轉') and '裡' in g[1] and ((人, 物) in 看.帳格(g))}
+    名 = ' ' + 看.叫(物).lower()
+    細 = [o for o in 有們 if o in 看.提過 and o != 物 and 看.叫(o).lower().endswith(名) and (' of ' not in 看.叫(o))]
+    先 = lambda o: next((g[1].split('.')[0] for g in 看.事們 if (人, o) in 看.帳格(g)))
+    return [物, *細] if 裡 and 細 and all((o in (f'{物}散', f'{物}另') or 先(o) in 裡 for o in 細)) else []
 
 @lru_cache(None)
 def _是盒子(字: str) -> bool:

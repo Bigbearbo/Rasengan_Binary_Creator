@@ -266,5 +266,5 @@
   "can",
   "could"
  ],
- "不碰": "\\bneed(?:s|ed)?\\b(?! to\\b)|\\b(?:lends?|lent|lending|borrow\\w*|per|percent|average|if .* then|every|at least|at most|about|around|nearly|almost|km|hours?|minutes?|speed|price|costs?|cost|profit|discount|probability|fraction|ratio of .* to|except|instead|twice in|half as|unless|not|never|or|years? old|age|older|younger|area|length|wide|long|tall|cm)\\b|%|n't\\b|:\\d\\d"
+ "不碰": "\\bleft to\\b|\\bneed(?:s|ed)?\\b(?! to\\b)|\\b(?:lends?|lent|lending|borrow\\w*|per|percent|average|if .* then|every|at least|at most|about|around|nearly|almost|km|hours?|minutes?|speed|price|costs?|cost|profit|discount|probability|fraction|ratio of .* to|except|instead|twice in|half as|unless|not|never|or|years? old|age|older|younger|area|length|wide|long|tall|cm)\\b|%|n't\\b|:\\d\\d"
 }

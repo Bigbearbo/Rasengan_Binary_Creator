@@ -251,6 +251,9 @@ def _哪種(d):
 
 class _做(一種):
 
+    def 哪個動作(self, 參, 角色):
+        return str(參[1]).strip('"')
+
     def 可寫(self, 文們):
         return {'無', *(字.replace(' ', '·') for 格, _, 字 in 文們 if 格 == '依')}
 
@@ -426,6 +429,11 @@ class 做量(_做):
         那天, 因 = self._那天的(要, 事們, 看)
         if 因:
             return (None, 因)
+        同 = [f for f in 事們 if f[0] in ('做量', '做率', '做流') and f[3] == 要[3] and _同動作({f[4].lower()}, {要[4].lower()})]
+        那裡, 因 = 看.那裡的(要, 同)
+        if 因:
+            return (None, 因)
+        那裡 = {f[1] for f in 那裡} if len(那裡) < len(同) else set()
         趟們, 同問, 誰 = (配趟(事們, 看.角色), 看.同問, '、'.join(map(看.叫, 要[3].split('+'))))
         種, 倍 = self._問的單位(要[5], 事們)
         if 倍 is None:
@@ -499,6 +507,8 @@ class 做量(_做):
                 return (None, f'問的那句還有「{f[0]}」沒用到')
         if 種 == '時' and 倍 == _單位('week')[1] and any((t.週幾 for t in 中)):
             return (None, '一週只做幾天，問幾週還不會')
+        if 那裡:
+            中 = [t for t in 中 if t.哪幾筆 & 那裡]
         if 那天:
             if any((t.哪幾筆 & 那天 and (not t.哪幾筆 <= 那天) for t in 中)):
                 return (None, '有一趟跨了兩天，那一天多少沒說')

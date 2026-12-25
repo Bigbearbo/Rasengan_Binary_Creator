@@ -24,13 +24,8 @@ _PAT_N = [('give2', re.compile(f'{_SUBJ} {_GIVE} {_RECIP} {_N} {_NX}', re.I)), (
 def 開():
     if os.environ.get('份額移轉句') == '1':
         return True
-    try:
-        import sys as _s
-        _s.path.insert(0, '__internal__/團隊系統')
-        import 團隊參數
-        return bool(int(團隊參數.get('份額移轉句_開', 0)))
-    except Exception:
-        return False
+    import 載入
+    return bool(int(載入.參數('份額移轉句_開', 0)))
 
 def _名(x):
     ws = x.lower().split()

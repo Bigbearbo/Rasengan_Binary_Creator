@@ -123,12 +123,26 @@ def 讀(讀者, 句: int, s: str):
         return None
     return '不歸'
 
+def _翻的是代名詞(句們: list, 表: str) -> str:
+    if any((w in 表 for w in ('取分(', '變倍', ' 倍 ', '比較('))):
+        return ''
+    from 概念 import 行成事實
+    for s in 句們:
+        if not re.search('(?i)\\b(?:them|it|that|these|those)\\b', s):
+            continue
+        料 = 行成事實._料(s)
+        if any((d['型'] == '倍' and d['量'] in 料.代 for d in 料.桌.取('升降'))):
+            return s
+    return ''
+
 def 沒進表(題: str, 表: str) -> str:
     import 每句出事實
     import 題文正規
     句們 = 題文正規.切句(照題(題))
     if (後 := next((x for x in 句們[:-1] if _先翻倍再說().search(x)), None)):
         return '' if '取分(' in 表 or '變倍' in 表 else 後
+    if (漏 := _翻的是代名詞(句們[:-1], 表)):
+        return 漏
     if len(句們) < 2 or not any((是(s) for s in 句們[:-1])):
         return ''
     問 = {每句出事實._幹(w) for w in re.findall('[a-z]+', 句們[-1].lower())}

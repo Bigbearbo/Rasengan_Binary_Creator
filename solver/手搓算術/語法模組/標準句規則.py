@@ -13,12 +13,8 @@ def 開(型=None):
     e = os.environ.get('標準句規則')
     if e in ('0', '1'):
         return e == '1'
-    try:
-        sys.path.insert(0, '__internal__/團隊系統')
-        import 團隊參數
-        return bool(int(團隊參數.get('標準句規則_開', 0)))
-    except Exception:
-        return False
+    import 載入
+    return bool(int(載入.參數('標準句規則_開', 0)))
 _詞 = {**_數詞表.一到(19), 'twenty': 20}
 _NW = '|'.join(_詞)
 _N = '(?:\\d+(?:\\.\\d+)?|' + _NW + ')'

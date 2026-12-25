@@ -112,7 +112,7 @@ def 一開始(句) -> list:
 
 def 省掉的that_are(句) -> list:
     import 詞形
-    m = re.match('What (?:is|was) the (?:[a-z]+ )?number of (?:[a-z]+ ){1,2}?([a-z]+(?:ed|en|ld|de|wn|ght))(?= per | each | every |\\?)', 句)
+    m = re.match('What (?:is|was) the (?:[a-z]+ )?number of (?:[a-z]+ ){1,2}?(?<!\\b(?:he|we|it) )(?<!\\bshe )(?<!\\bthey )([a-z]+(?:ed|en|ld|de|wn|ght))(?= per | each | every |\\?)', 句)
     return [(m.start(1), m.start(1), [('that are ', None)])] if m and 詞形.查動詞(m[1]) else []
 
 def 打幾折(句) -> list:
@@ -236,6 +236,8 @@ def 共用的名詞(句) -> list:
             continue
         for n in re.finditer('\\d[\\d.]*', m['列']):
             迄 = m.start() + n.end()
+            if 句[m.start() + n.start() - 1:m.start() + n.start()] == '$':
+                continue
             出.append((迄, 迄, [(' ' + _縮().get(物, 物), None)]))
     return 出
 

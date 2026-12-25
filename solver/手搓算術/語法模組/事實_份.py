@@ -4,7 +4,8 @@ import re
 from fractions import Fraction as F
 import 事實_容量
 import 螺旋語 as 語
-from 事實種類 import 一種, 分不清, 拿, 登記
+from 事實種類 import 一種, 分不清, 拿, 登記, 題目沒說
+from 常識.兩半 import 另一半, 還有別種
 
 def _非(f) -> bool:
     return ['性質', '非'] in f
@@ -246,11 +247,12 @@ def _小孩們() -> tuple:
     from 集合讀者 import 字表
     return (*字表()['小孩的字'], 'boy', 'girl', 'baby')
 
-def _反面(找, 條: str, 主: str, 物: str, 提過: dict) -> bool:
+def _反面(找, 條: str, 主: str, 物: str, 提過: dict, 種們: set) -> bool:
     from 集合讀者 import 字表
     對 = [set(x) for x in 字表()['反面'] if _剛好兩種(x[0], 物, 提過)]
     if 找[0] == '份' and 找[3:5] == [主, 物]:
-        return {找[5].lower(), 條} in 對
+        問 = 找[5].lower()
+        return {問, 條} in 對 or (條 in 另一半(問) and (not (還有別種(問) and 種們 - {條})))
     if 找[0] == '量' and 找[3] in (主, '那裡') and (找[4] in 提過):
         return any((條 in x and _單(next(iter(x - {條}))) == 提過[找[4]].字.lower() for x in 對))
     return False
@@ -266,7 +268,7 @@ def _一群(事們, 找, 看, 主, 物, 份):
     只問 = False
     種們 = {f[5].lower() for f in 份}
     問條 = 找[5].lower() if 找[0] == '份' else ''
-    反 = [] if 問條 in 種們 or (找[3] == '那裡' and any((f[0] == '份' and f[3:5] != [主, 物] for f in 事們))) else [x for x in sorted(種們) if _反面(找, x, 主, 物, 提過)]
+    反 = [] if 問條 in 種們 or (找[3] == '那裡' and any((f[0] == '份' and f[3:5] != [主, 物] for f in 事們))) else [x for x in sorted(種們) if _反面(找, x, 主, 物, 提過, 種們)]
     if 找[0] == '量' and 找[4] in 號.values():
         反 = []
     if 反 and 找[0] == '量' and any((o == 找[4] for f in 事們 for _, o in _帳格(f))):
@@ -294,7 +296,7 @@ def _一群(事們, 找, 看, 主, 物, 份):
     if 外人:
         raise 分不清(f'{提過[外人].字} 的 {名} 算不算 {(提過[主].字 if 主 in 提過 else 主)} 的，沒說')
     if 動整:
-        raise 分不清(f'拿走或加進來的 {名} 沒說是哪一種')
+        raise 分不清(題目沒說(f'拿走或加進來的 {名} 沒說是哪一種'))
     if len(整) != 1:
         raise 分不清(f'{名} 一共有幾個，沒說或說了不只一次')
     V, t = (整[0][6 - 1], 整[0][2])
