@@ -1,5 +1,93 @@
 {
  "說明": "尺寸圖.py 用的字（視窗opus4號 12-23）。加說法＝在這裡加字，不加句型。形容詞、名詞換了就會，不用再教一次句子。",
+ "哪幾邊的說法": {
+  "邊": [
+   "side"
+  ],
+  "長邊": [
+   "long"
+  ],
+  "短邊": [
+   "short"
+  ],
+  "其餘": [
+   "other",
+   "remaining"
+  ],
+  "全部": [
+   "all"
+  ],
+  "兩個": [
+   "both"
+  ],
+  "問多大": [
+   "area",
+   "perimeter",
+   "width",
+   "length",
+   "wide",
+   "long"
+  ]
+ },
+ "擋著的類": [
+  "structure",
+  "body_of_water",
+  "geological_formation"
+ ],
+ "圍的說法": [
+  "enclose",
+  "surround",
+  "go around",
+  "fence",
+  "fence in",
+  "border",
+  "go all the way around",
+  "put around",
+  "encircle"
+ ],
+ "分開": [
+  "cut",
+  "divide",
+  "split",
+  "separate",
+  "partition",
+  "slice",
+  "saw",
+  "fold"
+ ],
+ "對摺": [
+  "fold"
+ ],
+ "一樣大": [
+  "equal",
+  "identical",
+  "same",
+  "congruent",
+  "equal-sized",
+  "equally",
+  "same-sized"
+ ],
+ "比較小": [
+  "smaller",
+  "less",
+  "shorter",
+  "narrower"
+ ],
+ "比大小": {
+  "larger": "area",
+  "bigger": "area",
+  "smaller": "area",
+  "greater": "",
+  "more": "",
+  "less": "",
+  "longer": "length",
+  "shorter": "length",
+  "wider": "width",
+  "narrower": "width",
+  "taller": "height",
+  "higher": "height",
+  "deeper": "depth"
+ },
  "體": [
   "box",
   "tank",
@@ -366,7 +454,8 @@
   "free",
   "unplanted",
   "unpainted",
-  "remains"
+  "remains",
+  "leftover"
  ],
  "用於": [
   "used for",
@@ -929,6 +1018,23 @@
   "wooden",
   "paper",
   "new"
+ ],
+ "尖的圓的": [
+  "pyramid",
+  "cone",
+  "cylinder",
+  "sphere",
+  "hemisphere",
+  "ball",
+  "globe",
+  "dome",
+  "tent",
+  "wedge",
+  "ramp",
+  "tepee",
+  "spire",
+  "funnel",
+  "pipe"
  ],
  "合圖": [
   "figure",

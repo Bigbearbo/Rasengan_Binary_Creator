@@ -54,6 +54,8 @@ class _讀法:
             for 角, 做們, 因 in 規.get('不能', ()):
                 if 什麼 == 角 and (not 做們 or 做 in 做們):
                     return 因
+            if self.型 == '人' and 什麼 == '主' and (d['依據'] == '在那裡'):
+                return '東西在人裡面'
             if 什麼 == '主' and '主只配' in 規 and (做 not in 規['主只配']):
                 return self.型 + '在做事'
             if 什麼 in ('到', '從') and 動的號(d['號']) and ('到只配' in 規) and (做 not in 規['到只配']):
@@ -140,6 +142,137 @@ def 挑(句: str, 行們: list) -> tuple:
         if 怎 != '照原來':
             出.append((m.start(), 型 or 原, 怎, 因, ' '.join(們)))
     return (當, 出)
+_人造 = {'車', '容器', '家具', '穿戴', '讀物', '東西'}
+_一個一個的 = {'人', '動物', '車', '容器', '家具', '穿戴', '讀物'}
+
+def _前面換掉的(詞: dict, 行們: list) -> dict:
+    import 文法部件
+    from 常識 import 集合
+    修 = {}
+    for d in 語.取欄(行們, '修'):
+        if d['號'] in 詞 and d['位'].isdigit() and (int(d['位']) < int(詞[d['號']]['位'])) and d['修'].isalpha():
+            修.setdefault(d['號'], []).append((int(d['位']), d['修']))
+    出 = {}
+    for h, 們 in 修.items():
+        if 詞[h]['原字'].islower() and (換 := 集合.怎麼換(' '.join([w for _, w in sorted(們)] + [詞[h]['原形']]))) and (換['態'] == '換'):
+            型 = 文法部件.主型(換['成'].split()[-1]) if 換['成'] else '動物' if 集合.屬於(f"{換['前']} {換['原']}", 'animal')['值'] == 1 else '東西'
+            出[h] = (型 if 型 not in ('不明', '人') else '東西', f"{換['前']} 換掉了")
+    return 出
+
+def _冷門的(詞: dict, 行們: list) -> dict:
+    from 基本 import 多義的
+    角, 出 = (語.取欄(行們, '角'), {})
+    動 = {d['號']: d['原形'] for d in 語.取欄(行們, '動')}
+    類 = {d['號']: d['類'] for d in 語.取欄(行們, '類')}
+    有裡面 = {d['號'] for d in 角 if d['角色'] == '內'}
+    兩個都 = {d['跟'] for d in 語.取欄(行們, '數') if d['原字'].lower() == 'both'}
+    同伴 = {h: {詞[x]['型別'] for x in 們 if x != h} for 們 in ([h for h in d['號們'].split('、') if h in 詞] for d in 語.取欄(行們, '並列')) for h in 們}
+    for h, d in 詞.items():
+        if d['型別'] == '時間':
+            事 = [r for r in 角 if r['誰'] == h]
+            if any((r['角色'] == '受' and 多義的.配動詞('受', 動.get(r['號'], '')) == '食物' or (r['角色'] == '內' and r['號'].startswith(('度量', '容器'))) for r in 事)) and 多義的.有過(d['原形'], '食物'):
+                出[h] = ('食物', '能吃、能裝的不是時候')
+            elif 同伴.get(h) and 同伴[h] <= {'食物', '植物', '飲料'} and 多義的.有過(d['原形'], '食物'):
+                出[h] = ('食物', '同伴都是吃的')
+        elif d['型別'] == '度量' and h not in 有裡面 and 多義的.也是身體(d['原形']):
+            主 = {詞[r['誰']]['型別'] for r in 角 if r['角色'] == '主' and r['誰'] in 詞 and any((x['號'] == r['號'] and x['角色'] == '受' and (x['誰'] == h) and (類.get(x['號']) == '有') for x in 角))}
+            if h in 兩個都 or any((r['號'] == h and r['角色'] == '屬' for r in 角)) or (主 and 主 <= {'人', '動物', '家具'}):
+                出[h] = ('東西', '身上的，不是單位')
+    return 出
+
+def 挑普通字(句: str, 行們: list) -> list:
+    from 基本 import 多義的
+    詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
+    候 = {}
+    for d in 語.取欄(行們, '候'):
+        候.setdefault(d['號'], []).append(d['型別'])
+    換了 = _前面換掉的(詞, 行們)
+    for d in 語.取欄(行們, '角'):
+        h = d['號']
+        if h in 詞 and d['角色'] == '內' and (d['依據'] == 'of') and ('容器' not in 候.get(h, [])) and (詞.get(d['誰'], {}).get('型別') not in ('人', '動物')) and (詞[h]['型別'] in ('不明', '東西', '一群人')) and 多義的.有過(詞[h]['原形'], '容器'):
+            候[h] = [*(候.get(h) or [詞[h]['型別']]), '容器']
+    冷 = _冷門的(詞, 行們)
+    for h, (型, _) in 冷.items():
+        候[h] = [*dict.fromkeys([*(候.get(h) or [詞[h]['型別']]), 型])]
+    候 = {h: v for h, v in 候.items() if h in 詞 and h not in 換了 and 詞[h]['原字'].islower() and (len(v) > 1) and 詞[h]['原形'].isalpha()}
+    先 = [(int(詞[h]['位']), 型, '類別', 因, ' '.join(dict.fromkeys([詞[h]['型別'], 型]))) for h, (型, 因) in 換了.items() if 型 != 詞[h]['型別']]
+    if not 候:
+        return 先
+    角, 動 = (語.取欄(行們, '角'), {d['號']: d['原形'] for d in 語.取欄(行們, '動')})
+    數 = {}
+    for d in 語.取欄(行們, '數'):
+        數.setdefault(d['跟'], []).append(d)
+    提 = {d['號']: d for d in 語.取欄(行們, '提到')}
+    類們 = {d['號']: d['類'] for d in 語.取欄(行們, '類')}
+    配, 平常 = (多義的.配(), {h: 多義的.平常就是(詞[h]['原形']) for h in 詞})
+
+    def 剩(h) -> list:
+        字, 們 = (詞[h]['原形'], 候[h])
+        幾 = [d for d in 數.get(h, []) if d['怎麼跟'] == '幾個']
+        if 詞[h]['單複'] == '多' or any((d['原字'].lower() in ('a', 'an', 'one', 'each', 'every', 'another') or d['值'].isdigit() for d in 幾)):
+            留 = [k for k in 們 if 多義的.成個(字, k) != '不能數']
+        elif 詞[h]['單複'] == '單' and 字 not in 多義的.配()['單複同形'].split() and (any((d['值'] == 'some' for d in 幾)) or (not 數.get(h) and 提.get(h, {}).get('怎麼') == '沒說' and (not any((d['號'] == h and d['角色'] == '屬' for d in 角))))):
+            留 = [k for k in 們 if not (k in _一個一個的 and 多義的.成個(字, k) == '能數')]
+        else:
+            留 = 們
+        return 留 or 們
+
+    def 類別(h, 們) -> tuple:
+        字 = 詞[h]['原形']
+        for d in 角:
+            if d['號'] == h and d['角色'] == '內' and (d['依據'] == 'of') and ('容器' in 們):
+                return ('容器', '裡面裝了東西')
+            if d['誰'] != h or d['號'] not in 動:
+                continue
+            做, 色 = (動[d['號']], d['角色'])
+            if 字 in 配['不看'].get(做, '').split():
+                continue
+            受們 = {詞[r['誰']]['型別'] for r in 角 if r['號'] == d['號'] and r['角色'] == '受' and (r['誰'] in 詞)}
+            if 色 == '主' and 受們 & {'人'} and ((型 := 多義的.配動詞('載人的', 做)) in 們):
+                return (型, f'{做} 載人的')
+            if 色 == '主' and 受們 & {'動物'} and (not {'車', '容器'} & set(們)) and ((型 := 多義的.配動詞('裝活的', 做)) in 們):
+                return (型, f'{做} 活的東西')
+            if (型 := 多義的.配動詞(色, 做)) in 們:
+                return (型, f'{做} 的「{色}」')
+            if '容器' in 們 and 受們 - {'人', '時間', '錢'} and (色 == '主') and (做 == 'have' or (d['依據'] == '在那裡' and re.search(f"\\bin (?:[\\w']+ ){{0,3}}{re.escape(詞[h]['原字'])}\\b", 句))):
+                return ('容器', '東西在裡面')
+            if '容器' in 們 and (色 == '到' and d['依據'] == 'into' or (色 == '處' and d['依據'] in ('in', 'inside') and 受們 - {'人'})):
+                return ('容器', '放到裡面')
+        場 = [k for k in ('地方', '活動') if k in 們]
+        if len(場) == 1 and 詞[h]['型別'] in ('人', '時間', '度量') and (詞[h]['單複'] == '單'):
+            if re.search(f"\\b(?:{'|'.join(配['人在的地方']['字'].split())}) (?:the|a|an|his|her|their|its|this|that)(?: [a-z]+)? {re.escape(詞[h]['原字'])}\\b", 句):
+                return (場[0], '在那裡')
+            for d in 角:
+                if d['誰'] == h and (d['角色'] in ('到', '從', '為') and d['號'] in 動 and (類們.get(d['號']) not in ('交出去', '用錢換出去')) and (場[0] == '活動') or (d['角色'] == '到' and 類們.get(d['號']) == '移動') or (d['角色'] == '主' and 詞[h]['型別'] == '時間' and (d['號'] in 動) and (類們.get(d['號']) not in ('有', '是', '')))):
+                    return (場[0], '去那裡' if d['角色'] != '主' else '時候不會做事')
+        for d in 角:
+            if d['誰'] == h and d['角色'] == '受' and (d['號'] in 動) and (禁 := 多義的.配動詞('不接', 動[d['號']])) and 禁 & set(們) and (len((留 := [k for k in 們 if k not in 禁])) == 1):
+                return (留[0], f"{動[d['號']]} 不接{'、'.join((k for k in 們 if k in 禁))}")
+        return ('', '')
+    定 = {}
+    for h, 們 in 候.items():
+        留, (型, 因) = (剩(h), 冷.get(h) or 類別(h, 候[h]))
+        留 = [*留, 型] if h in 冷 else 留
+        定[h] = ('沒定', 型, 因 + '，可是單複數不合') if 型 and 型 not in 留 else ('類別', 型, 因) if 型 else ('單複數', 留[0], '數得出個' if 詞[h]['單複'] == '多' or (數.get(h) and 數[h][0]['值'] != 'some') else '數不出個') if len(留) == 1 and 平常[h] != '不明' else None
+    for 們 in ([h for h in d['號們'].split('、') if h in 詞] for d in 語.取欄(行們, '並列')):
+        for h in (h for h in 們 if h in 候):
+            伴 = {定[x][1] if 定.get(x) and 定[x][0] != '沒定' else 平常[x] if x in 候 else 詞[x]['型別'] for x in 們 if x != h} - {'不明', ''}
+            合 = 伴 & set(剩(h)) or ({k for k in 剩(h) if k in _人造} if 伴 and 伴 <= _人造 else set())
+            if 平常[h] in 剩(h) and 合 <= set(多義的.配()['不算兩種'].get(平常[h], '').split()):
+                continue
+            if len(合) == 1 and (len(伴) == 1 or 伴 <= _人造):
+                型 = next(iter(合))
+                if not 定.get(h):
+                    定[h] = ('並列', 型, '同伴都是' + 型)
+                elif 定[h][0] != '沒定' and 定[h][1] != 型:
+                    定[h] = ('沒定', '', f'{定[h][0]}說是{定[h][1]}，同伴是{型}')
+    出 = 先
+    for h, 們 in 候.items():
+        怎, 型, 因 = 定.get(h) or ('沒定', '', '旁邊看不出')
+        if 平常[h] and (not 定.get(h) or (怎 != '沒定' and 型 == 平常[h])):
+            continue
+        出.append((int(詞[h]['位']), 型 if 怎 != '沒定' else 詞[h]['型別'], 怎, 因, ' '.join(們)))
+    return 出
 
 def _可能不是人(字: str) -> bool:
     import 文法部件 as 部
@@ -179,14 +312,42 @@ def 好認的名字(題: str) -> tuple:
         回[池[0]] = w
     return (新, 回)
 
+def _換類(行們: list, 改: dict) -> list:
+    號們 = {d['號'] for d in 語.取欄(行們, '詞')}
+    換 = {}
+    for d in 語.取欄(行們, '詞'):
+        if (型 := 改.get(d['位'])) and 型 != d['型別']:
+            換[d['號']] = next((h for i in range(1, 99) if (h := f'{型}{i}') not in 號們))
+            號們.add(換[d['號']])
+    if not 換:
+        return 行們
+    出 = []
+    for x in 行們:
+        頭, *格 = x.split('｜')
+        if 頭 == '團體' and 格[0] in 換 and (not 換[格[0]].startswith('一群人')):
+            continue
+        格 = ['、'.join((換.get(h, h) for h in g.split('、'))) for g in 格]
+        if 頭 == '詞' and 格[0] in 換.values():
+            格[1] = 格[0].rstrip('0123456789')
+        出.append('｜'.join([頭, *格]))
+    return 出
+
 def 讀(句: str) -> list:
     import 基本
     行們 = 基本.照著讀(句)
     當, 出 = 挑(句, 行們)
-    if not 出:
-        return 行們
     if 當:
         行們 = 基本.照著讀(句, 當=當)
+    普 = 挑普通字(句, 行們)
+    if not 出 and (not 普):
+        return 行們
+    行們 = _換類(行們, {str(位): 型 for 位, 型, 怎, *_ in 普 if 怎 != '沒定'})
+    if (場 := {str(位) for 位, 型, 怎, *_ in 普 if 怎 != '沒定' and 型 in ('地方', '活動', '食物', '東西')}):
+        from 基本.合理 import 看型別的
+        場號 = {d['號'] for d in 語.取欄(行們, '詞') if d['位'] in 場}
+        那件 = {d['號'] for d in 語.取欄(行們, '角') if d['誰'] in 場號}
+        行們 = [x for x in 行們 if not (語.種類(x) == '疑' and (d := 語.取欄([x], '疑')[0])['號'] in 那件 and d['為什麼'].endswith(看型別的))]
+    出 = 出 + 普
     號 = {d['位']: d['號'] for d in 語.取欄(行們, '詞')}
     for 位, 型, 怎, 因, 候 in 出:
         if str(位) in 號:

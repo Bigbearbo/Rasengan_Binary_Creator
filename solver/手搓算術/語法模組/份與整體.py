@@ -1283,6 +1283,11 @@ def _前處理(題: str) -> list:
     return 出
 
 def 讀(題: str):
+    import 數
+    from 讀者寫行 import 幾枚
+    幣 = [n for n in 數.吃數(題) if 幾枚(題, n)]
+    if len(幣) > 1 or (幣 and re.search('(?i)\\b(?:a|one) quarter\\b(?! (?:of|as|full)\\b)', 題)):
+        raise 不懂('quarters 說的是幾枚硬幣，不是四分之幾')
     句們 = _前處理(題)
     if not 句們 or '?' not in 句們[-1] or any(('?' in s for s in 句們[:-1])):
         raise 不懂('問句不是最後一句')

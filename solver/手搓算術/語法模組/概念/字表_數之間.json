@@ -1,0 +1,149 @@
+{
+ "說明": "概念/數之間.py 認的字：講數字本身的句子（視窗opus3號 12-25 從程式搬出來，一字沒改）。and、then、of、by、to 這種排句子的小字留在程式裡，那是文法不是字義",
+ "數的名字": [
+  "number",
+  "integer"
+ ],
+ "是": [
+  "be",
+  "equal",
+  "give",
+  "yield",
+  "get",
+  "make",
+  "become",
+  "result",
+  "have"
+ ],
+ "做": {
+  "add": "加",
+  "subtract": "減",
+  "multiply": "乘",
+  "divide": "除",
+  "increase": "加",
+  "decrease": "減",
+  "take": "減",
+  "double": "倍",
+  "triple": "倍"
+ },
+ "幾之": {
+  "sum": "加",
+  "difference": "差",
+  "product": "乘",
+  "quotient": "除",
+  "average": "平均",
+  "mean": "平均"
+ },
+ "哪個": {
+  "large": "大",
+  "great": "大",
+  "big": "大",
+  "small": "小",
+  "little": "小",
+  "less": "小",
+  "low": "小",
+  "high": "大",
+  "middle": "中",
+  "least": "小",
+  "other": "另",
+  "another": "又",
+  "last": "末"
+ },
+ "接著算": [
+  "plus",
+  "minus",
+  "times",
+  "increased",
+  "decreased",
+  "multiplied",
+  "divided",
+  "added",
+  "subtracted"
+ ],
+ "過去": {
+  "increased": "加",
+  "decreased": "減",
+  "multiplied": "乘",
+  "divided": "除",
+  "doubled": "倍",
+  "tripled": "倍"
+ },
+ "得": [
+  "give",
+  "equal",
+  "yield",
+  "make"
+ ],
+ "結果": [
+  "result",
+  "sum",
+  "product",
+  "answer",
+  "difference"
+ ],
+ "比它多少": [
+  "more",
+  "less",
+  "fewer",
+  "great",
+  "greater"
+ ],
+ "比它少": [
+  "less",
+  "fewer"
+ ],
+ "倍": [
+  "twice",
+  "double",
+  "triple",
+  "thrice"
+ ],
+ "數的樣子": [
+  "consecutive",
+  "even",
+  "odd",
+  "positive",
+  "whole",
+  "different",
+  "natural"
+ ],
+ "最大": [
+  "great",
+  "greatest",
+  "highest",
+  "high",
+  "large",
+  "largest"
+ ],
+ "最小": [
+  "least",
+  "less",
+  "lowest",
+  "low",
+  "small",
+  "smallest"
+ ],
+ "公": [
+  "common"
+ ],
+ "因數": [
+  "factor",
+  "divisor"
+ ],
+ "倍數": [
+  "multiple"
+ ],
+ "人": [
+  "you",
+  "i",
+  "we",
+  "he",
+  "she"
+ ],
+ "想到": [
+  "think",
+  "choose",
+  "pick",
+  "have"
+ ]
+}

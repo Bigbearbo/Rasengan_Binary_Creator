@@ -2,8 +2,8 @@
 from collections import namedtuple
 from functools import lru_cache
 import 螺旋語 as 語
-指的 = namedtuple('指的', '向 原文 剩 動 名 數 物 人 誰 問誰 修 幾件 剛好', defaults=(False,))
-看到 = namedtuple('看到', '點 段 因 現在的', defaults=('', frozenset()))
+指的 = namedtuple('指的', '向 原文 剩 動 名 數 物 人 誰 問誰 修 幾件 去 剛好', defaults=('', False))
+看到 = namedtuple('看到', '點 段 因', defaults=('',))
 
 @lru_cache(None)
 def _是這個動作(名: str, 動: str) -> bool:
@@ -33,9 +33,11 @@ def 指(問句: str):
     中 = [(向們(d['原字']), d['原字'], d['對誰'] if d['號'] == 問動 else d['號']) for d in 取('連') if d['怎麼連'] == '早於' and 問動 in (d['號'], d['對誰'])]
     中 += [(向們(r['依據']), r['依據'], r['誰']) for r in 角 if r['號'] == 問動 and r['角色'] == '時' and (r['誰'] in 詞)]
     中 = [x for x in 中 if x[0]]
-    剛好 = '' if 中 else next((r['依據'] for r in 角 if r['號'] == 問動 and r['誰'] in 詞 and (r['依據'].lower() in 字表()['剛好那個時候']) and (r['角色'] in ('時', '處')) and (詞[r['誰']]['原形'].lower() not in {*字表()['不用說過的時候'], *字表()['哪天的字']})), '')
-    if 剛好:
-        中 = [('往前', 剛好, r['誰']) for r in 角 if r['號'] == 問動 and r['依據'] == 剛好 and (r['誰'] in 詞)][:1]
+    if not 中:
+        中 = [('往前', r['依據'], r['誰']) for r in 角 if r['號'] == 問動 and r['誰'] in 詞 and (r['依據'].lower() in 字表()['剛好那個時候']) and (r['角色'] in ('時', '處')) and (詞[r['誰']]['原形'].lower() not in {*字表()['不用說過的時候'], *字表()['哪天的字']})][:1]
+        剛好 = 中[0][1] if 中 else ''
+    else:
+        剛好 = ''
     接 = [int(d['位']) for d in 字們 if 中 and d['原字'].lower() == 中[0][1].lower()]
     if len(中) == 1 and (not 接) and (中[0][2] in 詞) and 詞[中[0][2]]['位']:
         接 = [x for x in [問句.lower().rfind(中[0][1].lower(), 0, int(詞[中[0][2]]['位']))] if x >= 0]
@@ -63,11 +65,35 @@ def 指(問句: str):
     物 = [d['原形'] for r in 角 if 那是動 and r['號'] == 那 and (r['角色'] == '受') and (d := 詞.get(r['誰']))]
     人 = [d['原字'] for k, d in 詞.items() if d['型別'] == '人' and 裡(k)]
     代 = {d['號']: d['原字'] for d in 取('代')}
-    字 = lambda 號: (詞.get(號) or {}).get('原字') or 代.get(號, '')
+    其他 = {d['號']: d['原字'] for d in 字們}
+    字 = lambda 號: (詞.get(號) or {}).get('原字') or 代.get(號) or 其他.get(號, '')
     主 = lambda 號: next((字(r['誰']) for r in 角 if r['號'] == 號 and r['角色'] == '主'), '')
     誰 = 主(那) if 那是動 else next((字(r['誰']) for r in 角 if r['號'] == 那 and r['角色'] == '屬'), '')
-    修 = [d['修'].lower() for d in 取('修') if d['號'] == 那] if not 那是動 else []
-    return 指的(向, 問句[起:止].strip(), 剩, 動[那]['原形'] if 那是動 else '', '' if 那是動 else _哪個時候(詞[那]['原形'].lower(), 剛好), 數, 物, 人, 誰, 主(問動), 修, '全部' if 幾件 == 'all' else 幾件, bool(剛好))
+    次們 = {k for k, d in 詞.items() if d['原形'].lower() == 'time' and 裡(k)}
+    修 = [d['修'].lower() for d in 取('修') if d['號'] in (次們 if 那是動 else {那})]
+    任 = 那是動 and any((d['值'] == 'any' for d in 取('數') if d['位'] and 起 <= int(d['位']) < 止)) or any((字(r['誰']).lower() == 'any' for r in 角 if 那是動 and r['號'] == 那 and (r['角色'] == '受')))
+    數 = [x for x in 數 if x != 'any']
+    物 = [x for x in 物 if not 任 or x not in {詞[k]['原形'] for k in 問的 if k in 詞}]
+    去 = next((詞[r['誰']]['原形'].lower() for r in 角 if 那是動 and r['號'] == 那 and (r['角色'] == '到') and (r['誰'] in 詞) and (詞[r['誰']]['型別'] != '人')), '')
+    return 指的(向, 問句[起:止].strip(), 剩, 動[那]['原形'] if 那是動 else '', '' if 那是動 else _哪個時候(詞[那]['原形'].lower(), 剛好), 數, 物, 人, 誰, 主(問動), 修, '全部' if 幾件 == 'all' or 任 else 幾件, 去, bool(剛好))
+
+def 那時候做的(問句: str) -> tuple:
+    import 接基本行
+    from 讀者寫行 import 字表
+    行 = 接基本行.基本行(問句)
+    詞, 類 = ({d['號']: d for d in 語.取欄(行, '詞')}, {d['號']: d['類'] for d in 語.取欄(行, '類')})
+    問的 = {d['跟'] for d in 語.取欄(行, '數') if d['值'] == 'x'}
+    角, 事的 = (語.取欄(行, '角'), {*字表()['是一件事的類']})
+    問動 = {r['號'] for r in 角 if r['誰'] in 問的 and r['角色'] == '受'}
+    時的 = [r for r in 角 if r['號'] in 問動 and r['誰'] in 詞 and (r['誰'] not in 問的) and (r['角色'] in ('時', '處')) and (r['依據'].lower() in ('in', *字表()['剛好那個時候'])) and (詞[r['誰']]['原形'].lower() in 字表()['哪天的字'] or 詞[r['誰']]['型別'] == '時間' or {*詞[r['誰']]['屬於'].split()} & 事的 or {n.split('.')[0] for n in _往上(詞[r['誰']]['原形'].lower())} & 事的)]
+    if len(問動) != 1 or len(時的) != 1 or 類.get(next(iter(問動))) in ('有', '是'):
+        return ('', '')
+    那 = 詞[時的[0]['誰']]
+    止 = int(那['位']) + len(那['原字'])
+    起 = 問句.lower().rfind(f" {時的[0]['依據'].lower()} ", 0, int(那['位']))
+    if 起 < 0 or 問句[止:].strip(' ?？'):
+        return ('', '')
+    return (問句[起:止].strip(), 問句[:起].rstrip() + '?')
 
 def _哪個時候(名: str, 剛好) -> str:
     from 讀者寫行 import 字表
@@ -99,9 +125,32 @@ def _是時間(名: str) -> bool:
     from 詞網帳 import wn
     return any((s.lexname() == 'noun.time' for s in wn.synsets(名, 'n')[:1]))
 
+def 去之前(點: 指的, 描述: list, 料, 表上: list):
+    import 接基本行
+    from 事實種類 import 拿
+    from 事實種類 import 攤
+    事 = [f for f in 表上 if 拿(f[0]).發生(f[3:]) and int(f[2][1:]) > 0]
+    那裡 = [int(f[2][1:]) for f in 事 if 點.去 in _旁邊說到(料, f[1].split('.')[0])]
+    去句, 在第幾句 = ([], {})
+    for k, 句 in enumerate(描述):
+        行 = 接基本行.基本行(句)
+        詞, 角 = ({d['號']: d['原形'].lower() for d in 語.取欄(行, '詞')}, 語.取欄(行, '角'))
+        去句 += [k for r in 角 if r['角色'] == '到' and 詞.get(r['誰']) == 點.去]
+        for d in 語.取欄(行, '數'):
+            在第幾句.setdefault(d['值'], set()).add(k)
+    if len(去句) > 1 or (not 去句 and (not 那裡)):
+        return None
+    if not 去句:
+        return min(那裡) - 1 if 點.向 == '往前' and all((t in 那裡 or t < min(那裡) or t > max(那裡) for t in (int(f[2][1:]) for f in 事))) else None
+    幾句 = {int(f[2][1:]): {k for v in 攤(f[3:]) for k in 在第幾句.get(str(v), ())} for f in 事}
+    if any((len(k) != 1 or 去句[0] in k for k in 幾句.values())):
+        return None
+    return max((t for t, k in 幾句.items() if [*k][0] < 去句[0]), default=0)
+
 def 找(點: 指的, 料, 表上: list) -> tuple:
     from 事實種類 import 拿
-    from 描述入口 import 字表, 攤
+    from 事實種類 import 攤
+    from 讀者寫行 import 字表
     件們 = {}
     for f in 表上:
         if 拿(f[0]).發生(f[3:]):
@@ -110,7 +159,7 @@ def 找(點: 指的, 料, 表上: list) -> tuple:
     中 = []
     for (句, 動), 們 in 件們.items():
         字們 = {料.叫(h).lower() for f in 們 for x in 攤(f[3:]) for h in str(x).split('+') if h in 料.提過}
-        if 點.動 and 動 != 點.動 or (點.名 and (not _是這個動作(點.名, 動)) and (點.名 not in _旁邊說到(料, 句))):
+        if 點.動 and 動 != 點.動 or (點.名 and (not (點.名 == 'time' and 點.修)) and (not _是這個動作(點.名, 動)) and (點.名 not in _旁邊說到(料, 句))):
             continue
         if not {*點.數} <= {str(x) for f in 們 for x in 攤(f[3:])} or any((not any((w.split()[-1] == o.lower() for w in 字們)) for o in 點.物)) or (not {p.lower() for p in 點.人} <= 字們):
             continue
@@ -123,8 +172,9 @@ def 找(點: 指的, 料, 表上: list) -> tuple:
     if (餘 or 點.幾件) and len({_誰做的(料, x[3]) for x in 中}) > 1:
         中 = [x for x in 中 if (誰 := _誰做的(料, x[3])) and 料.叫(誰).lower() == 點.問誰.lower()]
     if 餘:
-        from 數字前處理 import _序數 as 第幾
-        n = -1 if 餘 in (['last'], ['final']) else 第幾.get(餘[0]) if len(餘) == 1 else None
+        if 點.名 == 'time' and len({x[1] for x in 中}) != 1:
+            return (None, f'{點.原文}，說的是哪一件事的第幾次，看不出來' if 中 else '')
+        n = -1 if 餘 in (['last'], ['final']) else _第幾(餘[0]) if len(餘) == 1 else None
         if n is None or not 中:
             return (None, f'{點.原文}，前面沒有剛好說到' if 中 else '')
         中 = 中[n - 1:n] if n > 0 else 中[-1:]
@@ -147,38 +197,205 @@ def 同一個他(點: 指的, 料, 們: list) -> 指的:
         return 點
     return 點._replace(剩=re.sub(f'(?i)\\b{點.問誰}\\b', lambda _: 料.叫(做的), 點.剩, count=1), 問誰=料.叫(做的))
 
-def 現在的那幾筆(描述: list, 料, 表上: list, 要明說=False):
+def 拿掉時候(句: str) -> str:
+    import 接基本行
+    from 讀者寫行 import 字表
+    if not _有寫前後(句):
+        return 句
+    行 = 接基本行.基本行(句)
+    詞 = {d['號']: d for d in 語.取欄(行, '詞')}
+    有 = {d['號'] for d in 語.取欄(行, '類') if d['類'] == '有'}
+    數的 = {d['跟']: d['值'] for d in 語.取欄(行, '數') if d['怎麼跟'] == '幾個'}
+    for k, d in 詞.items():
+        次 = [m for m in 語.取欄(行, '修') if m['號'] == k and m['位']]
+        if d['原形'].lower() == 'time' and d['位'] and (len(次) == 1) and _第幾(次[0]['修']) and 語.取欄(行, '數') and (int(d['位']) + len(d['原字']) >= len(句.rstrip(' .'))):
+            頭 = 句[:int(次[0]['位'])].rstrip()
+            return 頭[:頭.rfind(' ')].rstrip() + '.'
+    if (段 := _那件以前(句, 行)):
+        頭, 尾 = (句[:段[0]].rstrip(' ,'), 句[段[1]:].lstrip(' ,'))
+        return 頭 + ('' if 尾[:1] in '.;' or not 尾 else ' ') + 尾 if 頭 else 尾[:1].upper() + 尾[1:]
+    角, 字位 = (語.取欄(行, '角'), {d['原字'].lower(): int(d['位']) for d in 語.取欄(行, '字') if d['位']})
+    for r in 角:
+        那 = 詞.get(r['誰']) if r['角色'] == '時' else None
+        if not 那 or not 那['位'] or r['誰'] in 數的 or (r['依據'].lower() not in 字位) or (not _前後(r['依據'])) or (r['號'] not in 有 and 那['原形'].lower() in 字表()['哪天的字']):
+            continue
+        if not any((x['號'] == r['號'] and x['角色'] == '受' and (數的.get(x['誰'], 'x') not in ('x', '91')) for x in 角)):
+            continue
+        起, 迄 = (字位[r['依據'].lower()], int(那['位']) + len(那['原字']))
+        if any((k != r['誰'] and d['位'] and (d['型別'] != '人') and _是時間(d['原形'].lower()) for k, d in 詞.items())):
+            continue
+        if any((d['位'] and 起 < int(d['位']) < 迄 for d in 語.取欄(行, '數'))):
+            continue
+        頭, 尾 = (句[:起].rstrip(), 句[迄:].lstrip())
+        if not 頭:
+            尾 = 尾.lstrip(', ')
+            return 尾[:1].upper() + 尾[1:]
+        return 頭 + ('' if 尾[:1] in '.,;' or not 尾 else ' ') + 尾
+    return 句
+那件 = '那件事'
+
+def _那件以前(句: str, 行: list):
+    字們 = sorted((d for d in 語.取欄(行, '字') if d['位']), key=lambda d: int(d['位']))
+    詞, 動, 角 = ({d['號']: d for d in 語.取欄(行, '詞')}, {d['號']: d for d in 語.取欄(行, '動')}, 語.取欄(行, '角'))
+    類 = {d['號']: d['類'] for d in 語.取欄(行, '類')}
+    數的 = {d['跟'] for d in 語.取欄(行, '數') if d['怎麼跟'] == '幾個' and d['值'] != 'x'}
+    有們 = [k for k in 動 if 類.get(k) == '有' and any((r['號'] == k and r['角色'] == '受' and (r['誰'] in 數的) for r in 角))]
+    if len(有們) != 1:
+        return None
+    for 甲, 乙 in zip(字們, 字們[1:]):
+        起, 迄 = (int(甲['位']), int(乙['位']) + len(乙['原字']))
+        if _前後(甲['原字'].lower()) == '往前' and 乙['原字'].lower() in ('that', 'this') and (起 + len(甲['原字']) + 1 == int(乙['位'])) and (句[迄:迄 + 1] in (',', '.')) and (len(動) == 1):
+            return (起, 迄)
+    for m in 語.取欄(行, '修'):
+        if m['號'] == 有們[0] and m['修'].lower() == 'already' and m['位'] and (len(動) == 1):
+            return (int(m['位']), int(m['位']) + len(m['修']))
+    for d in 語.取欄(行, '連'):
+        那 = 動.get(d['對誰'])
+        前字 = next((x for x in 字們[::-1] if 那 and int(x['位']) < int(那['位'] or 0)), None)
+        if d['號'] != 有們[0] or d['怎麼連'] != '早於' or len(動) != 2 or (前字 is None) or (_前後(前字['原字'].lower()) != '往前') or (類.get(d['對誰']) in ('有', '是')):
+            continue
+        起 = int(前字['位'])
+        裡 = {r['誰'] for r in 角 if r['號'] == d['對誰'] and r['角色'] != '主'}
+        物 = [詞[x] for x in 裡 if x in 詞 and 詞[x]['位'] and (int(詞[x]['位']) > int(那['位']))]
+        if len(物) != 1 or 物[0]['型別'] in ('人', '地方', '時間') or 裡 & 數的 or (句[int(物[0]['位']) - 4:int(物[0]['位'])].lower() != 'the ') or (句[起 + len(前字['原字']) + 1:int(物[0]['位'])].count(' ') != 2):
+            continue
+        迄 = int(物[0]['位']) + len(物[0]['原字'])
+        if 句[迄:迄 + 1] in (',', '.'):
+            return (起, 迄)
+    return None
+
+def _第幾(字: str):
+    from 數字前處理 import _序數
+    return _序數.get(字.lower())
+
+def _有寫前後(句: str) -> bool:
+    們 = [w.strip('.,;?!').lower() for w in 句.split()]
+    return 'time' in 們 or any(map(_前後, 們))
+
+def _狀態的時候(描述: list, 料, 表上: list) -> dict:
+    from 事實種類 import 拿
+    from 事實種類 import 攤
+    寫 = {}
+    for (動, 值), 們 in _寫了什麼時候(描述).items():
+        寫.setdefault(值, []).append((動, 們))
+    出 = {}
+    for f in 表上:
+        if 拿(f[0]).說有多少 and (not 拿(f[0]).是事件):
+            們 = {x for v in 攤(f[3:]) for 動, 標 in 寫.get(str(v), ()) if 動 in _有的動作() for x in 標}
+            if len(們) == 1:
+                出[f[1]] = 們.pop()
+    return 出
+
+@lru_cache(None)
+def _有的動作() -> frozenset:
+    return frozenset(('have', 'be', 'own', 'hold', 'contain'))
+
+def 排時候(描述: list, 料, 表上: list, 問一開始=True) -> tuple:
     import 接基本行
     from 事實種類 import 拿
-    from 描述入口 import 攤
-    現 = [f for f in 表上 if 拿(f[0]).說有多少 and (not 拿(f[0]).是事件) and (料.說的時候(f) == '現在')]
-    後 = [g for g in 表上 if 拿(g[0]).發生(g[3:]) and any((int(g[2][1:]) > int(f[2][1:]) for f in 現))]
-    if not 現 or not 後:
-        return frozenset()
+    from 看表 import _比較早
+    from 讀者寫行 import 字表
+    幾 = lambda f: int(f[2][1:])
     from 基本.查 import 字的用處
-    時態, 明說, 放上 = ({}, {}, set())
+    價們 = [r for r in 表上 if r[0] == '率']
+
+    def 動到(g) -> set:
+        格 = {*料.帳格(g)}
+        return 格 | {(p, r[5]) for r in 價們 if r[1].split('.')[0] == g[1].split('.')[0] for p, o in 格 if o == r[4]}
+    明說, 更早, 放上 = ({}, {}, set())
+    態, 又, 現有 = ({}, set(), set())
+    標們 = _狀態的時候(描述, 料, 表上)
+    狀 = [f for f in 表上 if 拿(f[0]).說有多少 and (not 拿(f[0]).是事件) and (標們.get(f[1], ('',))[0] == '往後' or 料.說的時候(f) == '現在')]
+    事 = [g for g in 表上 if 拿(g[0]).發生(g[3:]) and 幾(g) > 0]
+    if not 事:
+        return ({}, '')
     for 句 in 描述:
         行 = 接基本行.基本行(句)
         日子 = {d['號'] for d in 語.取欄(行, '詞') if d['型別'] == '時間'}
-        先做 = {d['號'] for d in 語.取欄(行, '連') if d['怎麼連'] == '早於'}
+        從前 = {d['號'] for d in 語.取欄(行, '詞') if d['型別'] == '時間' and '往前' in 字的用處(d['原形'])}
+        中 = 接基本行.是中文(句)
+        先做 = {d['號'] for d in 語.取欄(行, '連') if d['怎麼連'] == '早於'} | {r['號'] for r in 語.取欄(行, '角') if r['角色'] == '時' and r['誰'] in 從前}
         物 = {d['號'] for d in 語.取欄(行, '詞') if d['型別'] not in ('人', '動物', '地方', '時間')}
+        類有 = {x['號'] for x in 語.取欄(行, '類') if x['類'] == '有'}
         for d in 語.取欄(行, '動'):
             if any((r['號'] == d['號'] and r['角色'] == '到' and (r['誰'] in 物) for r in 語.取欄(行, '角'))):
                 放上.add(d['原形'])
-            時態.setdefault(d['原形'], set()).add('過去' if d['號'] in 先做 else d['時態'])
+            態.setdefault(d['原形'], set()).add('過去' if d['號'] in 先做 else '' if 中 else d['時態'])
             明說.setdefault(d['原形'], []).append(d['號'] in 先做 or any((r['號'] == d['號'] and r['角色'] == '時' and (r['誰'] in 日子) for r in 語.取欄(行, '角'))) or any((m['號'] == d['號'] and '往前' in 字的用處(m['修']) for m in 語.取欄(行, '修'))))
-    if 現 and (not any(('現在' in 態們 for 原, 態們 in 時態.items() if 原 in ('have', 'be', *map(料.動詞, 現))))):
-        return frozenset()
-    if 後 and any((料.動詞(g) in 放上 for g in 後)):
-        return None
-    if 要明說 and (not all((all(明說.get(料.動詞(g), [False])) for g in 後))):
-        return frozenset()
-    態 = {t for g in 後 for t in 時態.get(料.動詞(g), {''})}
-    return frozenset((f[1] for f in 現)) if 態 == {'過去'} else None if '過去' in 態 or '' in 態 else frozenset()
+            更早.setdefault(d['原形'], []).append(d['時態'] == '更早' and (not any((r['號'] == d['號'] and r['角色'] == '時' and (r['依據'] == 'by') for r in 語.取欄(行, '角')))) or any((m['號'] == d['號'] and '往前' in 字的用處(m['修']) for m in 語.取欄(行, '修'))))
+            if (d['號'] in 類有 or d['原形'] in _有的動作()) and (中 or d['時態'] == '現在'):
+                現有 |= {x['值'] for x in 語.取欄(行, '數')}
+            又 |= {d['原形']} if d['號'] not in 先做 and (d['情形'] == '又' or any((x['原字'].lower() in ('more', 'another') for x in 語.取欄(行, '字')))) else set()
+    天, 寫 = (字表()['哪天的字'], _寫了什麼時候(描述))
+
+    def 動名(g) -> str:
+        名, 做的 = (料.動詞(g), {k for k in 態 if k not in _有的動作() and k != 'be'})
+        return 名 if 名 in 態 or len(做的) != 1 else [*做的][0]
+    出 = {}
+    for f in (f for f in 表上 if 拿(f[0]).說有多少 and (not 拿(f[0]).是事件) and (f[1] not in 標們) and (料.說的時候(f) != '現在') and (f not in 狀)):
+        後 = [g for g in 事 if 幾(g) > 幾(f) and 動到(g) & {*料.帳格(f)}]
+        早的 = [g for g in 後 if _說了更早(g, 事, 更早, 料)]
+        if not 早的:
+            continue
+        if 出 or any((_說了更早(g, 事, 更早, 料) is None for g in 早的)):
+            return ({}, '有的事在那以前、有的在以後，先後排不出來')
+        次 = sorted(map(幾, 後))
+        出.update(zip([g[1] for g in sorted(後, key=lambda g: (g not in 早的, 幾(g)))], 次))
+        出[f[1]] = 次[len(早的) - 1]
+    for f in (f for f in 表上 if 標們.get(f[1]) == ('往前', 那件)):
+        先 = [g for g in 事 if 幾(g) <= 幾(f) and 動到(g) & {*料.帳格(f)}]
+        if len({g[1].split('.')[0] for g in 先}) > 1:
+            return ({}, '前面做了好幾件，說的是哪一件以前，看不出來')
+        if 先:
+            出[f[1]] = min(map(幾, 先)) - 1
+    for f in (f for f in 狀 if 標們.get(f[1]) != ('往前', 那件)):
+        物 = {o for p, o in 料.帳格(f) if p in 料.提過 and 料.提過[p].類 != '人'}
+        後 = [g for g in 事 if 幾(g) > 幾(f) and (動到(g) & {*料.帳格(f)} or 物 & {o for _, o in 動到(g)})]
+        if f[1] not in 標們 and any((幾(g) > 幾(f) and 動名(g) in 放上 and {o for _, o in 料.帳格(f)} & {o for _, o in 動到(g)} for g in 事)):
+            return ({}, '現在有幾個寫在前面，後面放上去的是本來就有的還是新的，看不出來')
+        if not 後:
+            continue
+        if f[1] not in 標們:
+            if not 現有 & {str(x) for x in f[3:]}:
+                continue
+            動們 = {動名(g) for g in 後}
+            if all((態.get(d) == {'過去'} and d not in 又 for d in 動們)):
+                if 問一開始 or all((all(明說.get(d, [False])) for d in 動們)):
+                    出[f[1]] = max((幾(x) for g in 後 for x in (g, *(r for r in 價們 if r[1].split('.')[0] == g[1].split('.')[0]))))
+            elif 問一開始 and (not 動們 & 又) and any(({'過去', ''} & 態.get(d, {'過去'}) for d in 動們)):
+                return ({}, '現在有幾個寫在前面，後面的事是在那以前還是以後，看不出來')
+            continue
+        名 = 標們[f[1]][1]
+
+        def 邊(g):
+            標 = {向 for v in map(str, g[3:]) for 向, n in 寫.get((動名(g), v), ()) if n == 名}
+            日 = 料.哪天(g) if 名 in 天 else set()
+            if 標 == {'往後'} or any((_比較早(名, d) for d in 日)):
+                return '後'
+            return '前' if 標 == {'往前'} or 名 in 日 or any((_比較早(d, 名) for d in 日)) or (名 in _旁邊說到(料, g[1].split('.')[0])) or _是這個動作(名, 動名(g)) else '?'
+        們 = [(邊(g), 幾(g)) for g in 後]
+        前 = [t for b, t in 們 if b == '前']
+        if any((b == '?' for b, _ in 們)) or (前 and any((b == '後' and t < max(前) for b, t in 們))):
+            return ({}, f'after {名} 有幾個，後面說的事是在那以前還是以後，看不出來')
+        if 前:
+            出[f[1]] = max(前)
+    return (出, '')
+
+def _說了更早(g, 事: list, 更早: dict, 料):
+    動 = 料.動詞(g)
+    說 = 更早.get(動, [])
+    同 = [x for x in 事 if 料.動詞(x) == 動]
+    if len(說) == len(同):
+        return 說[同.index(g)]
+    return None if any(說) and (not all(說)) else any(說)
+
+def 換時點(行們: list, 排: dict) -> list:
+    import re
+    return [re.sub('^(\\(\\S+ (\\S+) )t\\d+', lambda m: f'{m[1]}t{排[m[2]]}' if m[2] in 排 else m[0], x) if x.startswith('(') and (not x.startswith('(源')) else x for x in 行們]
 
 def 付錢歸位(事們: list, 在內, 要: list, 料) -> list:
     from 事實_率 import _買, _賣
-    from 描述入口 import 分不清
+    from 事實種類 import 分不清
     幾 = lambda f: int(str(f[2])[1:])
     是錢 = lambda o: o in 料.提過 and 料.提過[o].類 == '錢'
     件們 = {f[1] + '錢': f[8] for f in 事們 if f[0] == '率' and len(f) > 8 and f[8]}
@@ -200,15 +417,20 @@ def 照點分(點: 指的, 到: int, 表上: list) -> 看到:
 
 def _寫了什麼時候(描述: list) -> dict:
     import 接基本行
-    from 基本.查 import 字的用處
     出 = {}
-    for 句 in 描述:
+    for 句 in filter(_有寫前後, 描述):
         行 = 接基本行.基本行(句)
         詞 = {d['號']: d['原形'].lower() for d in 語.取欄(行, '詞')}
         動, 角 = ({d['號']: d['原形'] for d in 語.取欄(行, '動')}, 語.取欄(行, '角'))
-        數 = {d['跟']: d['值'] for d in 語.取欄(行, '數') if d['怎麼跟'] == '幾個'}
+        數 = {d['跟']: d['值'] for d in 語.取欄(行, '數') if d['怎麼跟'] in ('幾個', '省略')}
+        if _那件以前(句, 行):
+            有 = {d['號'] for d in 語.取欄(行, '類') if d['類'] == '有'}
+            for r in 角:
+                if r['號'] in 有 and r['角色'] == '受' and (r['誰'] in 數):
+                    出.setdefault((動[r['號']], 數[r['誰']]), set()).add(('往前', 那件))
+            continue
         for r in 角:
-            if r['角色'] == '時' and r['誰'] in 詞 and (r['號'] in 動) and (向 := next((u for u in ('往前', '往後') if u in 字的用處(r['依據'])), '')):
+            if r['角色'] == '時' and r['誰'] in 詞 and (r['號'] in 動) and (向 := _前後(r['依據'])):
                 for 受 in 角:
                     if 受['號'] == r['號'] and 受['角色'] == '受' and (受['誰'] in 數):
                         出.setdefault((動[r['號']], 數[受['誰']]), set()).add((向, 詞[r['誰']]))
@@ -216,7 +438,11 @@ def _寫了什麼時候(描述: list) -> dict:
 
 def 分邊(點: 指的, 描述: list, 料, 表上: list):
     from 事實種類 import 拿
-    from 描述入口 import _比較早, 字表, 攤
+    from 事實種類 import 攤
+    from 看表 import _比較早
+    from 讀者寫行 import 字表
+    if 點.名 and (not 點.修) and (not 點.幾件) and (len((同 := {int(f[2][1:]) for f in 表上 if _狀態的時候(描述, 料, 表上).get(f[1]) == (點.向, 點.名)})) == 1):
+        return 照點分(點, 同.pop(), 表上)
     是天 = 點.名 in 字表()['哪天的字']
     寫 = _寫了什麼時候(描述) if 點.名 else {}
     不清 = lambda 因: 看到(None, None, f'{點.原文}：{因}')
@@ -230,7 +456,14 @@ def 分邊(點: 指的, 描述: list, 料, 表上: list):
         if 點.名 in 日:
             return '後' if 點.向 == '往前' else '前'
         return '前' if any((_比較早(x, 點.名) for x in 日)) else '後' if any((_比較早(點.名, x) for x in 日)) else '?'
-    事 = sorted(((int(f[2][1:]), 邊(f), 料.哪天(f) if 是天 else set()) for f in 表上 if int(f[2][1:]) > 0 and 拿(f[0]).發生(f[3:])))
+    原句 = {d['號']: d['原句'] for d in 語.取欄(料.帳.行們, '拆')}
+    發生的 = [f for f in 表上 if int(f[2][1:]) > 0 and 拿(f[0]).發生(f[3:])]
+
+    def 跟著(f):
+        n = int(f[1][1:].split('.')[0])
+        前 = [g for g in 發生的 if f[0] == '率' and g[1].startswith(f'S{n - 1}.') and 原句.get(str(n)) and (原句.get(str(n)) == 原句.get(str(n - 1)))]
+        return 前[0] if len(前) == 1 else f
+    事 = sorted(((int(f[2][1:]), 邊(跟著(f)), 料.哪天(跟著(f)) if 是天 else set()) for f in 發生的))
     if not any((b for _, b, _ in 事)):
         return 不清('前面沒說過是哪一天') if 是天 and 點.名 and (not 點.修) and 事 else None
     if 點.修 or 點.幾件:
@@ -246,7 +479,7 @@ def 分邊(點: 指的, 描述: list, 料, 表上: list):
             if not 照順序 or not (前 and t < max(前) or (後 and t > min(後)) or (後 and t < min(後) and (not 前) and (點.向 == '往前'))):
                 return 不清('有的事沒說是什麼時候')
             (後 if 後 and t > min(後) else 前).append(t)
-    if 是天 and (not (前 and 後)) and (not any((點.名 in d for _, _, d in 事))) and (not 寫) and (not (點.剛好 and len(前) == len(事))):
+    if 是天 and (not (點.剛好 and 前)) and (not (前 and 後)) and (not any((點.名 in d for _, _, d in 事))) and (not 寫):
         return 不清('前面沒說過那一天')
     段 = frozenset(前 if 點.向 == '往前' else 後)
     if not 照順序:
@@ -274,7 +507,7 @@ def 沒提過(點: 指的, 描述: list, 題: str) -> bool:
 
 def 沒說過的時候(問句: str, 描述: list) -> str:
     import 接基本行
-    from 描述入口 import 字表
+    from 讀者寫行 import 字表
     行 = 接基本行.基本行(問句)
     動, 類 = (語.取欄(行, '動'), {d['號']: d['類'] for d in 語.取欄(行, '類')})
     問的 = {d['跟'] for d in 語.取欄(行, '數') if d['值'] == 'x'}
@@ -283,7 +516,7 @@ def 沒說過的時候(問句: str, 描述: list) -> str:
         return ''
     詞, 天 = ({d['號']: d for d in 語.取欄(行, '詞')}, {*字表()['哪天的字']})
     前文 = {w for 句 in 描述 for d in 語.取欄(接基本行.基本行(句), '詞') + 語.取欄(接基本行.基本行(句), '字') + 語.取欄(接基本行.基本行(句), '修') for w in (d.get('原形', '').lower(), d.get('原字', '').lower(), d.get('修', '').lower()) if w}
-    時的 = [r for r in 角 if r['號'] == 動[0]['號'] and r['誰'] in 詞 and (r['誰'] not in 問的) and (not _前後(r['依據'])) and (r['角色'] == '時' or (r['角色'] == '處' and _是一件事(詞[r['誰']])))]
+    時的 = [r for r in 角 if r['號'] == 動[0]['號'] and r['誰'] in 詞 and (r['誰'] not in 問的) and (not _前後(r['依據'])) and (r['角色'] == '時' or (r['角色'] == '處' and (詞[r['誰']]['型別'] == '時間' or _是一件事(詞[r['誰']]))))]
     if len(時的) != 1:
         return ''
     for r in 時的:
@@ -292,7 +525,7 @@ def 沒說過的時候(問句: str, 描述: list) -> str:
         修 = {m['修'].lower() for m in 語.取欄(行, '修') if m['號'] == r['誰']}
         if 名 in 字表()['不用說過的時候'] or 修 & {*字表()['不用說過的時候']} or {名, 那['原字'].lower()} & 前文 or (名 in 天 and 前文 & (天 | {*字表()['不用說過的時候']})):
             continue
-        if _是時間(名) and 名 not in 天 and (not 修) and (r['依據'].lower() != 'at'):
+        if _是時間(名) and 名 not in 天 and (not 修) and (r['依據'].lower() not in 字表()['剛好那個時候']):
             continue
         return ' '.join(filter(None, (r['依據'], *修, 那['原字'])))
     return ''

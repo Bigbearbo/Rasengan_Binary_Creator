@@ -38,6 +38,11 @@ def 這一題():
     finally:
         _現在這題.pop()
 
+def 清憑(行們: list, d: dict, 誰: str) -> list:
+    字 = {x['號']: x['原字'] for 種 in ('字', '詞', '動', '代') for x in 語.取欄(行們, 種)}
+    原 = 字.get(d['號']) or (d['為什麼'].split()[0] if '沒有跟到東西' in d['為什麼'] else '')
+    return [語.行('清', d['號'], d['為什麼'], 誰), 語.行('憑', d['號'], d['為什麼'], 原, 誰)] if 原 else []
+
 @lru_cache(None)
 def 登記() -> dict:
     d = json.loads((Path(__file__).resolve().parents[1] / '部件登記.json').read_text(encoding='utf-8'))
@@ -110,9 +115,15 @@ class 桌:
     def 寫過(self, 種: str) -> list:
         return [r for _, _, r in self.行 if _種(r) == 種]
 
+    def _不必跟(self, k: int, 疑: dict) -> bool:
+        數 = 疑['為什麼'].split()[0]
+        值們 = [n['值'] for n in 語.取欄(self.基本[k - 1], '數') if n['原字'].lower() not in ('a', 'an') and n['值'] not in ('every', 'each', 'total') and (n['跟'] == 疑['號'] if '有數' in 疑['為什麼'] else 數 in (n['原字'], n['值']))]
+        寫了 = {x for _, j, r in self.行 if j in (0, k) and _種(r) in 登記()['數不必跟東西'] for x in _認領的(r)}
+        return {_值(x) for x in 值們} <= 寫了 and (bool(值們) or ('有數' in 疑['為什麼'] and bool(寫了)))
+
     def 清了(self, k: int, 疑: str) -> bool:
         d = 語.取欄([疑], '疑')[0]
-        if '沒有跟到東西' in d['為什麼'] or '有數' in d['為什麼']:
+        if ('有數' in d['為什麼'] or '沒有跟到東西' in d['為什麼']) and (not self._不必跟(k, d)):
             return False
         對 = lambda 種: [f for _, j, r in self.行 if j in (0, k) and _種(r) == 種 and ((f := _格(r))['號'] == d['號']) and (f['為什麼'] == d['為什麼'])]
         憑們 = {f['誰'] for f in 對('憑') if f['原字']}
@@ -195,6 +206,10 @@ def _成行(r) -> str:
 def _該讓(行: str) -> bool:
     import 文法部件
     from 基本.查 import 查行
+    if _種(行) == '每份' and _格(行).get('怎麼') in ('均分', '分成'):
+        return False
+    if _種(行) == '每份' and str(_格(行).get('底號')).startswith('人'):
+        return False
     return any((_種(行) == x['行'] and (字 := str(_格(行).get(x['格'], '')).strip()) and (x['型別'] in 文法部件.型別(字)) and (查行.量什麼(字) != '重量') for x in 登記()['讓']))
 _記號欄 = ('型別', '類', '怎麼跟', '角色', '哪種', '情形')
 

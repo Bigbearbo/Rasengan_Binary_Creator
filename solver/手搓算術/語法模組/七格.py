@@ -48,33 +48,33 @@ def 格們(句: str) -> list:
 def 比何時(甲: set, 乙: set):
     if not 甲 or not 乙:
         return None
-    import 描述入口
+    import 讀者寫行
     果 = []
     for a in 甲:
         for b in 乙:
             if a == b:
                 果.append(True)
-            elif any((a.split()[-1] in 排 and b.split()[-1] in 排 for 排 in 描述入口.字表()['先後的日子'])):
+            elif any((a.split()[-1] in 排 and b.split()[-1] in 排 for 排 in 讀者寫行.字表()['先後的日子'])):
                 果.append(a.split()[-1] == b.split()[-1])
             elif a.split()[-1] == b.split()[-1] and len(a.split()) > 1 and (len(b.split()) > 1):
                 果.append(False)
     return True if True in 果 else False if 果 else None
 
 def _比較晚(甲: set, 乙: set) -> bool:
-    import 描述入口
+    import 看表
     序 = {'last': 0, 'this': 1, 'next': 2}
     for a in 甲:
         for b in 乙:
             (*前, 末), (*前二, 末二) = (a.split(), b.split())
             if 末 == 末二 and 前 and 前二 and ({前[0], 前二[0]} <= {*序}):
                 return 序[前[0]] > 序[前二[0]]
-            if 描述入口._比較早(末二, 末):
+            if 看表._比較早(末二, 末):
                 return True
     return False
 
 def _還在(甲: set, 乙: set) -> bool:
-    import 描述入口
-    return any((描述入口._比較早(a.split()[-1], b.split()[-1]) for a in 甲 for b in 乙))
+    import 看表
+    return any((看表._比較早(a.split()[-1], b.split()[-1]) for a in 甲 for b in 乙))
 
 def 比動作(問: dict, 事: dict):
     if not 問['動'] or 問['靜'] or 事['靜'] or (not 事['動']):

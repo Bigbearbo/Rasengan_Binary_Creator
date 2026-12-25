@@ -41,7 +41,13 @@ def 分類別(空: dict, 候選: list, 提過: dict) -> list:
     原 = 空['原字'].split('@')[0].lower().split(' ')[-1]
     代 = {} if 原 in ('hers', 'theirs') else 字表()['代名詞'].get(原, {})
     類們 = set(語.版本表()['缺'][空['缺']])
-    候選 = [(h, 因) for h, 因 in 候選 if 提過[h].類 in (類們 & set(代['類']) if '類' in 代 else 類們) or (空['缺'] == '東西' and (not 原) and 因.endswith('有的') and (空.get('動') not in 配類表()['不對人做']))]
+    中文量 = 空['缺'] == '東西' and bool(re.fullmatch('[\\u4e00-\\u9fff]+', 原)) and (原 not in 字表()['代名詞'])
+    候選 = [(h, 因) for h, 因 in 候選 if 提過[h].類 in (類們 & set(代['類']) if '類' in 代 else 類們) or (空['缺'] == '東西' and (not 原 or 中文量) and 因.endswith('有的') and (空.get('動') not in 配類表()['不對人做']))]
+    if 中文量:
+        from 基本.中文 import 詞庫
+        就叫 = [(h, 因) for h, 因 in 候選 if 提過[h].字 == 原]
+        候選 = 就叫 or [(h, 因) for h, 因 in 候選 if 詞庫.數得了(原, 提過[h].字) != '否']
+        候選 = [(h, 因) for h, 因 in 候選 if 詞庫.數得了(原, 提過[h].字) == '是'] or 候選
     天 = {w.lower() for w in 字表()['哪天的字']}
     候選 = [(h, 因) for h, 因 in 候選 if 提過[h].類 == '人' or 提過[h].字.lower() not in 天]
     if 空['缺'] == '東西' and (not 原) and (len(候選) > 1) and (空.get('動') in ('have', 'own')):
@@ -51,7 +57,7 @@ def 分類別(空: dict, 候選: list, 提過: dict) -> list:
         候選 = [(h, 因) for h, 因 in 候選 if not 提過[h].字[0].isupper()]
         if 原 != 'one' and (群 := [(h, 因) for h, 因 in 候選 if 提過[h].多]):
             候選 = 群
-    if 空['缺'] == '誰或什麼':
+    if 空['缺'] == '誰或什麼' and (not 代.get('指地方')):
         候選 = _做得來(空, 候選, 提過) or (候選 if 原 == 'it' else [])
     if 空.get('角') == '受':
         候選 = _配動作(空.get('動'), 候選, 提過, bool(原) or 空.get('誰') != '做了讀者')
@@ -67,7 +73,7 @@ def 分類別(空: dict, 候選: list, 提過: dict) -> list:
         return 候選
     別 = {h: 提過[h].稱 and _性別(提過[h].稱) or _性別(提過[h].字) for h, _ in 候選}
     if (對 := [(h, 因 + '、性別對得上') for h, 因 in 候選 if 別[h] == 要]):
-        return 對 + [(h, 因) for h, 因 in 候選 if 別[h] is None and 提過[h].字[0].isupper() and all((提過[x].字[0].isupper() for x, _ in 對))]
+        return 對 + [(h, 因) for h, 因 in 候選 if 別[h] is None and (接基本行.是中文(提過[h].字) and 提過[h].類 == '人' or (提過[h].字[0].isupper() and all((提過[x].字[0].isupper() for x, _ in 對))))]
     return [(h, 因) for h, 因 in 候選 if 別[h] is None and (not 提過[h].多)]
 
 def _尾字(字: str) -> str:
@@ -135,3 +141,16 @@ def 看問句(候選們: dict, 試) -> list:
         if (果 := 試(選)) is not None:
             出.append((選, 果))
     return 出
+
+def 有這樣東西的(f, 帳) -> list:
+    import 詞形
+
+    def 同(o):
+        return o in f[3:] or (f[0] == '做量' and 詞形.幹(str(f[5]).split('·')[-1].lower()) == 帳.提過[o].字.lower().split()[-1])
+    們 = list(dict.fromkeys((帳.填.get(g[3], g[3]) for g in 帳.事實 if g[0] in ('量', '裝載') and g[4] in 帳.提過 and 同(g[4]) and (g[3] in 帳.提過) and ('x' not in g))))
+    return [('+'.join(們), '有這樣東西的那幾個')] if len(們) > 1 else []
+
+def 載著的地方(行們, 帳, 物) -> set:
+    from 看表 import _源們, 事實們
+    源們 = _源們(行們)
+    return {帳.填.get(f[3], f[3]) for f in 事實們(行們) if f[0] == '裝載' and f[4] == 物 and (源們[f[1]][4] == '載著')}

@@ -6,6 +6,7 @@ from collections import namedtuple
 from functools import lru_cache
 from pathlib import Path
 import 補省略
+from 基本.查 import 用處的字
 import 詞形
 from 補省略 import 段
 from 讀者寫行 import 字表
@@ -202,7 +203,7 @@ def 留著的(句: str) -> list:
         return []
     們 = 補省略.補(句)
     留 = [k for k, (x, _) in enumerate(們) if (主 := _主(str(x))) and any((_只有幾個(str(x)[len(主):], w) for w in 留字))]
-    if len(留) != 1 or len(們) < 2:
+    if len(留) != 1 or len(們) < 2 or any(({*補省略._詞(str(x).lower())} & 用處的字('其餘') for x, _ in 們)):
         return []
     段落, 連 = 們.pop(留[0])
     文 = str(段落)
@@ -214,7 +215,7 @@ def 留著的(句: str) -> list:
     m = re.search(f"\\b(?:{'|'.join(留字)})\\b", 文)
     塊.換(len(文) - 1, len(文) - 1, [(' ' + 字表()['問法的字']['剩下'][0], None)])
     塊.換(m.start(), m.end(), [('had' if _動(m[0])[1] == '過' else 'has', 段落.原位(m.start()))])
-    return [件(x, 線, False) for x, 線 in [*們, (段(塊.塊), 連)]]
+    return [件(x, 線, False) for x, 線 in [*們, (段(塊.塊), 連 if any((格 == '主' for 格, *_ in 連)) else [*連, ('主', 主, 段落.原位(0))])]]
 
 def _只有幾個(文: str, 留: str) -> bool:
     文 = 文.rstrip(' .!')
@@ -238,6 +239,7 @@ def _有數詞頭(主: str) -> bool:
 def _收(塊: _塊們, 尾: str, 位: int) -> 段:
     們 = 塊.塊
     t, p = 們[0]
+    尾 = 尾[1:] if 們[-1][0].endswith('.') and 尾.startswith('.') else 尾
     return 段([(t[0].upper() + t[1:], p), *們[1:], (尾, 位)])
 
 def 組後(段文: str, 新: list, 句前: list, 行們: list, 前句們: list, 報數: bool) -> list:
@@ -256,7 +258,7 @@ def 排得進(段文: str, 前句們: list) -> bool:
 
 def 講過(句前: list, 行們: list, 新: list, 報數: bool) -> str:
     from 事實種類 import 拿
-    from 描述入口 import 事實們, 指揮帳
+    from 看表 import 事實們, 指揮帳
     前, 後 = (指揮帳(句前), 指揮帳([*行們, *新]))
     舊們, 新事 = ([f for f in 前.事實 if f[0] != '早於'], [f for f in 事實們(新) if 拿(f[0]).是事件])
 

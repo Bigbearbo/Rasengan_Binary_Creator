@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+import 數詞
 _詞 = json.loads((Path(__file__).resolve().parent / '編號.json').read_text(encoding='utf-8'))
 _或 = lambda 詞們: '(?:' + '|'.join(sorted(map(re.escape, dict.fromkeys(詞們)), key=len, reverse=True)) + ')'
 _後面是名 = "(?=\\s*(?:[.,;?!]|$|'s\\b)|\\s+(?:has|have|had|holds?|held|contains?|contained|carries|carried|is|are|was|were|can|could|will|did|does|do|leaves|left|leaves|arrives|arrived|departs|needs|needed|sells|sold|gets|got|receives|received|made|makes|starts|started|began|begins|scored|scores|collected|collects|won|lost|and|or|but|to|at|in|on|from|for|with|there|now|than|after|before|also|only|then|when|if|while)\\b)"
@@ -10,10 +11,9 @@ _式 = re.compile(f"(?<![\\w-])(?P<冠>(?:the|a|an) )?(?P<物>{_或(_詞['東西
 _明 = re.compile(f"(?<![\\w-])(?P<冠>(?:the|a|an) )?(?P<物>{_或(_詞['東西'] + _詞['有次序'])}) (?:number |no\\. ?|# ?)(?P<n>\\d{{1,5}})\\b", re.I)
 
 def _拼(n: int) -> str:
-    import 數詞
     個 = {v: w for w, v in 數詞.個.items()}
     return ''.join((個[int(c)] for c in str(n)))
-_第幾 = {'first': 1, 'second': 2, 'third': 3, 'fourth': 4, 'fifth': 5}
+_第幾 = 數詞.第幾
 _序式 = re.compile(f"(?<![\\w-])(?:the )(?P<序>{_或(_第幾)}) (?P<物>{_或(_詞['東西'])})\\b(?!-)", re.I)
 
 def _第幾個(題: str) -> str:
@@ -42,7 +42,7 @@ def 問幾個對不上(題: str) -> str | None:
         有.setdefault(m['物'].lower(), set()).add(m['序'].lower())
     for m in [*_式.finditer(述), *_明.finditer(述)]:
         有.setdefault(m['物'].lower(), set()).add(m['n'])
-    數 = {'two': 2, 'three': 3, 'four': 4, 'five': 5}
+    數 = {w: v for w, v in 數詞.一到(10).items() if v > 1}
     for 物, 號 in 有.items():
         if len(號) > 1 and (m := re.search(f'(?i)\\b(?:the|these|those) (?P<n>\\d+|{_或(數)}) {物}(?:s|es)\\b', 問)) and (int(數.get(m['n'].lower(), 0) or m['n']) != len(號)):
             return f"【規則守門】說了 {len(號)} 個 {物}，問的是 {m['n']} 個，指不出是哪幾個"

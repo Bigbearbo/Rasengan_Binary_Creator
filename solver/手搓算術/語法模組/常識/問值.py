@@ -51,6 +51,9 @@ def _一組幾個(字, 物):
 def _換成(字, 到):
     import 單位換算
     v = 單位換算.倍(字, 到) if 到 else None
+    if v is None and 到:
+        有 = {d['換算']['值'] for d in _換算() if 字 in d['詞'] and d['換算'].get('單位') == 到}
+        v = 有.pop() if len(有) == 1 else None
     return None if v is None else F(str(v))
 _意思 = {'幾個': _幾個, '第幾': _第幾, '幾分之幾': _幾分之幾, '倍': _倍, '一組幾個': _一組幾個, '換成': _換成}
 

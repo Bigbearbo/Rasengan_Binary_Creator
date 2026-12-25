@@ -1,0 +1,118 @@
+{
+ "說明": "概念 高低 的字（視窗opus3號 2026-12-24）。升降的動詞先問 價錢.向，再問詞網（往上查得到 rise、ascend、descend）；這裡只放兩邊都查不到的。",
+ "刻度": {
+  "溫度": [
+   "temperature"
+  ],
+  "高度": [
+   "elevation",
+   "altitude",
+   "depth",
+   "height",
+   "position"
+  ],
+  "存款": [
+   "balance",
+   "account"
+  ]
+ },
+ "單位": {
+  "溫度": [
+   "degree"
+  ],
+  "高度": [
+   "meter",
+   "foot",
+   "kilometer",
+   "mile",
+   "yard",
+   "floor"
+  ],
+  "存款": [
+   "dollar",
+   "money"
+  ]
+ },
+ "零點": [
+  "zero",
+  "sea level",
+  "level",
+  "surface",
+  "ground",
+  "freezing"
+ ],
+ "零點下": [
+  "below",
+  "under",
+  "beneath"
+ ],
+ "零點上": [
+  "above",
+  "over"
+ ],
+ "升": {
+  "溫度": [
+   "warm",
+   "gain"
+  ],
+  "高度": [
+   "gain",
+   "surface"
+  ],
+  "存款": [
+   "deposit",
+   "add",
+   "earn",
+   "receive"
+  ]
+ },
+ "降": {
+  "溫度": [
+   "cool",
+   "lose"
+  ],
+  "高度": [
+   "lose",
+   "dive"
+  ],
+  "存款": [
+   "withdraw",
+   "spend",
+   "pay"
+  ]
+ },
+ "在": [
+  "be",
+  "stand",
+  "start",
+  "begin",
+  "read",
+  "sit",
+  "have",
+  "reach",
+  "show",
+  "hover",
+  "fly",
+  "float"
+ ],
+ "哪個現在": [
+  "new",
+  "final",
+  "current",
+  "now",
+  "ending",
+  "resulting",
+  "last",
+  "present"
+ ],
+ "看後面": [
+  "go",
+  "move",
+  "come",
+  "swim",
+  "hike",
+  "walk",
+  "fly",
+  "dig"
+ ]
+}

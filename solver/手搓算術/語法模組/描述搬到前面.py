@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 import re
+import 單位換算
+from 基本.查 import 字式, 字的用處
+from 讀者寫行 import 字表
 _問頭 = '(?:how|what|when|who|which|at what|after how|in how|for how|calculate|find|determine)'
 _大問頭 = '(?:' + '|'.join((x[0].upper() + x[1:] + '|' + x for x in _問頭[3:-1].split('|'))) + ')'
 _主 = "(?:(?:an?|the|two|three|\\d+|his|her|its|their) (?:[a-z]+ )?[a-z]+(?:'s [a-z]+)?|[A-Z][a-z]+|they|it|he|she)"
@@ -80,7 +83,6 @@ def _同樣的人(述, 句):
     return [w for w in 那 if w in 這] == [w for w in 這 if w in 那] and ({*這} <= {*那} or bool(re.search('(?i)\\b(?:he|she|they|him|her|them)\\b', 句)))
 
 def _換了一天(述, 身們) -> bool:
-    from 讀者寫行 import 字表
     天 = f"(?i) on (?:{'|'.join(字表()['哪天的字'])})\\b"
     return bool(re.search(天, 述)) and (not _說過(述, 身們)) and _說過(re.sub(天, '', 述), 身們)
 
@@ -179,7 +181,10 @@ def 分開(題, 全搬=False):
         用, 句們[-1:] = ([f'Use {m[1]}.'], [f'{m[2][0].upper()}{m[2][1:]}?'])
     if not 句們 or not 句們[-1].endswith('?'):
         return (句們[:-1], 用, ''.join(句們[-1:]))
-    句們[-1] = 照舊一樣快(句們[-1])
+    句們[-1] = 一起放後面(照舊一樣快(句們[-1]))
+    if (趟 := _問來回(句們[-1])) and (not any(('回來' in 字的用處(w) for b in 句們[:-1] for w in re.findall('[a-z]+', b)))):
+        用.append(趟[0])
+        句們[-1] = 趟[1]
     if len((法 := 拆問(句們[-1], 句們[:-1], 全搬))) < 2:
         return (句們[:-1], 用, _順一順(句們[-1]))
     述們, 問 = max(法[1:], key=lambda x: len(x[0]))
@@ -187,13 +192,54 @@ def 分開(題, 全搬=False):
 _時候 = '(?i)\\b(?:all|total|addition|fact|\\d{4}|morning|afternoon|evening|night|noon|today|day|week|month|year|hour|minute|second|time|beginning|start|end|season|summer|winter|spring|fall|january|february|march|april|may|june|july|august|september|october|november|december|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|each|every|first|last|next|order|average|general)s?\\b'
 
 def 快慢放後面(句: str) -> list:
-    m = re.fullmatch('At (?P<快>(?:an? |the )?(?:(?:constant |steady )?(?:speed|rate|pace) of )?\\d[\\d.,]* ?(?:mph|kph|[a-z]+(?:/| per | an )[a-z]+)), (?P<身>[^,]+?)[.]', 句)
+    m = re.fullmatch(f"At (?P<快>(?:an? |the )?(?:(?:constant |steady )?(?:speed|rate|pace) of )?\\d[\\d.,]* ?(?:mph|kph|[a-z]+(?:/| (?:{字式('每一個', '一個')}) )[a-z]+)), (?P<身>[^,]+?)[.]", 句)
     return [(f"{m['身'][0].upper()}{m['身'][1:]} at {m['快']}.", [])] if m and (not re.search('\\b(?:if|when|while|than)\\b', m['身'])) else []
+_水流的 = '\\b(?:current|stream|river|wind|water|light|sound|still|average|walking|running|swimming|cycling|reading|typing|top|maximum|max)\\b'
+
+def _問來回(問: str):
+    頭 = f"(?P<頭>How (?:far|many [a-z]+) (?:does|did|will|do) (?P<誰>[A-Z][a-z]+|{字式('做事的代名詞')}) [a-z]+)"
+    到 = '(?: to (?P<地>(?:(?:the|his|her|their) )?[a-z]+))'
+    m = re.fullmatch(f"{頭} (?:on|in|during|for) (?:the|one|{字式('一個', '每一個')}) round[ -]trip{到}?(?P<尾> [^?]*)?\\?", 問) or re.fullmatch(f'{頭}(?: there|{到}) and back(?P<尾> [^?]*)?\\?', 問)
+    if not m:
+        return None
+    每 = re.search(f"(?:^| ){字式('每一個')} ({字式('一段時間')})$", m['尾'] or '') or re.search(f"(?:^| )(?:in|for|over) \\S+ (?!{字式('每一個')})({字式('一段時間')})s$", m['尾'] or '')
+    if 每 and (比 := 單位換算.倍(每[1], 'day')) and (比 < 1):
+        return None
+    return (f"{_句(m['誰'])} {('make' if 字表()['代名詞'].get(m['誰'], {}).get('好幾個') else 'makes')} a round trip{(' to ' + m['地'] if m['地'] else '')}{(' every ' + 每[1] if 每 else '')}.", f"{m['頭']}{m['尾'] or ' in total'}?")
+
+def 快慢說成走(句: str) -> list:
+    速 = '(?:constant |steady )?speed'
+    快 = f"(?P<快>\\d[\\d.,]* ?(?:mph|kph|km/h|[a-z]+(?:/| (?:{字式('每一個', '一個')}) )[a-z]+))"
+    m = re.match(f'^The {速} of (?P<誰>(?:an?|the|his|her|their|one|another) [a-z]+(?: [a-z]+)?|[A-Z][a-z]+(?: [A-Z])?) is {快}\\.$', 句) or re.match(f'^(?P<誰>(?:(?:An?|The|His|Her|Their|One|Another) [a-z]+(?: [a-z]+)?|[A-Z][a-z]+(?: [A-Z])?)) has an? {速} of {快}\\.$', 句)
+    if not m or re.search(_水流的, 句):
+        return []
+    return [(f"{_句(m['誰'])} travels at {m['快']}.", [])]
+
+def 來回各寫(句: str) -> list:
+    每 = f"{字式('每一個')} {字式('一段時間', '一天裡的時段')}"
+    m = re.match(f"^(?:(?P<頭>(?i:{每})),? )?(?P<誰>[A-Z][a-z]+|{字式('做事的代名詞')}|(?i:the|{字式('一個')}) [a-z]+) (?P<動>[a-z]+) (?P<去>\\S+ (?:{_長}|miles?|blocks?) (?:to|from) [^,.]+?),? and (?:then )?(?P<回>\\S+ (?:{_長}|miles?|blocks?) back(?: home)?)(?: (?P<尾>{每}))?\\.$", 句)
+    if not m or (m['頭'] and m['尾']):
+        return []
+    尾 = f" {(m['頭'] or m['尾']).lower()}" if m['頭'] or m['尾'] else ''
+    return [(f"{_句(m['誰'])} {m['動']} {m[段]}{尾}.", []) for 段 in ('去', '回')]
+
+def 每天放後面(句: str) -> list:
+    m = re.match(f"^(?P<每>(?i:{字式('每一個')})) (?P<段>{字式('一段時間', '一天裡的時段')}),? (?P<身>[A-Z][a-z]+ [a-z]+|(?:{字式('做事的代名詞')}|the [a-z]+) [a-z]+)(?P<尾>(?: [a-z]+)? for \\S+ (?:minutes?|hours?))\\.$", 句)
+    return [(f"{_句(m['身'])}{m['尾']} {m['每'].lower()} {m['段']}.", [])] if m else []
+
+def 一起放後面(問: str) -> str:
+    問 = re.sub('\\b(it take) both(?: of them| [a-z]+s)?(?: working)?(?: together)? (to .+?)(?: together)?\\?$', '\\1 them \\2 together?', 問)
+    若 = f"(?:if|when) (?:{字式('做事的代名詞')}|both|{_主} and {_主}) (?:both |all )?work together(?: at (?:these|those|the same) (?:rates?|speeds?))?"
+    m = re.match(f'^(?:(?i:{若}|working together|together)),? (?P<問>{_問頭}\\b.+)\\?$', 問) or re.match(f'^(?P<問>{_大問頭}\\b.+?),? {若}\\?$', 問)
+    if not m:
+        return 問
+    新 = _句(m['問'])
+    return (新 if re.search('\\btogether\\b', 新) else re.sub('(?: in \\S+ [a-z]+)?$', lambda x: ' together' + x[0], 新, count=1)) + '?'
 
 def 照舊一樣快(問: str) -> str:
     import 同速延續
     新 = 同速延續.換(問)
-    新 = re.sub(f'(?i)^(?:if|assuming) (?:he|she|it|they|the [a-z]+|[A-Z][a-z]+) (?:keeps?|maintains?|continues) (?:up )?{同速延續._率}, ', '', 新)
+    新 = re.sub(f"(?i)^(?:if|assuming) (?:{字式('做事的代名詞')}|the [a-z]+|[A-Z][a-z]+) (?:keeps?|maintains?|continues) (?:up )?{同速延續._率}, ", '', 新)
     新 = re.sub(f'(?i),? at {同速延續._率}\\?$', '?', 新)
     新 = re.sub('\\bin the next (?=\\d)', 'in ', 新) if 新 != 問 else 新
     return 新[:1].upper() + 新[1:]

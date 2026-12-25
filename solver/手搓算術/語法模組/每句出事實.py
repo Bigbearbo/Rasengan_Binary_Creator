@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import functools
 import re
+import 數詞
 import 題文正規
 from fractions import Fraction as F
 from pathlib import Path
@@ -88,7 +89,7 @@ def _詞原形候(w: str) -> list:
         return []
 _角色名詞 = '(?:carpenter|apprentice|assistant|niece|nephew|cousin|uncle|aunt|grandson|granddaughter|grandfather|grandmother|grandpa|grandma|teacher|boy|girl|son|daughter|swimmer|player|trainee|sister|brother|friend|neighbor|student|goalkeeper|meteorologists?|carpenters?|ranger|veterinarian|chef|nurse|coach|principal|doctor|baker|farmer|captain)'
 _序數 = {'first': 1, 'second': 2, 'third': 3, 'fourth': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10, 'eleventh': 11, 'twelfth': 12, 'thirteenth': 13, 'fourteenth': 14, 'fifteenth': 15, 'sixteenth': 16, 'seventeenth': 17, 'eighteenth': 18, 'nineteenth': 19, 'twentieth': 20, 'thirtieth': 30, 'fortieth': 40, 'fiftieth': 50, 'sixtieth': 60, 'seventieth': 70, 'eightieth': 80, 'ninetieth': 90}
-_十 = {'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
+_十 = 數詞.十
 
 def _序數值(w):
     w = w.lower()
@@ -1407,7 +1408,7 @@ def _事件基量(讀, e):
     m名 = 讀.簿.新量名('m')
     讀.簿.量名[m名] = v
     return m名
-_母 = {'half': 2, 'halves': 2, 'third': 3, 'thirds': 3, 'fourth': 4, 'fourths': 4, 'quarter': 4, 'quarters': 4, 'fifth': 5, 'fifths': 5, 'sixth': 6, 'sixths': 6, 'seventh': 7, 'sevenths': 7, 'eighth': 8, 'eighths': 8, 'ninth': 9, 'ninths': 9, 'tenth': 10, 'tenths': 10}
+_母 = 數詞.分母字
 _分片 = '(?P<f>half|(?:a|one|1|\\d+|two|three|four)[ -](?:half|halves|thirds?|fourths?|quarters?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?)|\\d+/\\d+|\\d+(?:\\.\\d+)?(?:%| percent))'
 _分句 = re.compile('^(?P<s>' + '(?:[A-Z][a-z]+(?: [A-Z][a-z]+)?|[Hh]e|[Ss]he|[Tt]hey|(?:[Tt]he|[Aa]n?|[Hh]is|[Hh]er|[Tt]heir) [a-z]+)' + ')\\s+(?:then\\s+|also\\s+|first\\s+)?(?P<v>[a-z]+(?: away)?)\\s+' + _分片 + '\\s+of\\s+(?:(?:his|her|their|its|the)\\s+(?:remaining\\s+|leftover\\s+)?(?P<o>[a-z]+)|(?P<w>what (?:he|she|they|it) (?:now |still )?(?:has|have|had)(?: left)?|them|it))(?:\\s+(?:on|for|to|at)\\s+(?:the |her |his |their |a |an )?[a-z]+(?: [a-z]+)?)?\\s*[.!]?$')
 _分詞 = '(?i:' + _分片.replace('(?P<f>', '(?:') + ')'
@@ -1559,7 +1560,7 @@ def _分值(f):
     if f == 'half':
         return F(1, 2)
     a, b = f.split(' ', 1)
-    子 = {'a': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4}.get(a) or int(a)
+    子 = {'a': 1, **數詞.一到(4)}.get(a) or int(a)
     return F(子, _母[b])
 
 def _同動分次(讀, 前, 句: str) -> bool:

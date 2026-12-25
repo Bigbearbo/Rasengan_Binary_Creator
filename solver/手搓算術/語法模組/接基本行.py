@@ -70,45 +70,129 @@ def 挑成(句: str, 位: int, 字: str) -> str:
 def 中文題(題: str) -> bool:
     return 是中文(題) and 開('中文')
 
-def _主角(段: str) -> tuple:
-    行 = [x.split('｜') for x in 基本行(段)]
-    if any((x[0] in ('沒讀', '疑', '群') for x in 行)) or not (動 := {x[1] for x in 行 if x[0] == '動'}):
-        return (False, None)
-    主 = {x[1]: x[3] for x in 行 if x[0] == '角' and x[2] == '主'}
-    if '空' in 主.values():
-        return (False, '' if set(主.values()) == {'空'} else None)
-    人 = [(x[1], x[4] if x[0] == '詞' else x[2]) for x in 行 if x[0] == '詞' and x[2] == '人' or (x[0] == '代' and x[3].startswith('人'))]
-    return (動 <= set(主), 人[0][1] if len(人) == 1 and set(主.values()) == {人[0][0]} else None)
+def _只說到了哪裡(段: str) -> bool:
+    基 = 基本行(段)
+    動 = {d['號'] for d in 語.取欄(基, '動')}
+    return bool(動) and (not 語.取欄(基, '數')) and ({d['類'] for d in 語.取欄(基, '類')} == {'移動'}) and (not any((r['號'] in 動 and r['角色'] == '主' and (r['誰'] != '空') for r in 語.取欄(基, '角'))))
 
-def _只說有(段: str) -> bool:
-    行 = [x.split('｜') for x in 基本行(段)]
-    return {x[2] for x in 行 if x[0] == '類'} == {'有'} and (not any((x[0] in ('沒讀', '疑', '群') for x in 行)))
+def _不會是它做的(段: str, 誰: str) -> bool:
+    if any((r['角色'] == '處' and r['依據'] == '語序' for r in 語.取欄(基本行(段), '角'))):
+        return True
+    if any((r['角色'] == '從' for r in 語.取欄(基本行(段), '角'))):
+        return True
+    類 = lambda 句: [d['類'] for d in 語.取欄(基本行(句), '類')]
+    if '拿到' in 類(段) and 類(段) != 類(誰 + 段):
+        return True
+    return '被' in 段 or any(('不會是' in d['為什麼'] for d in 語.取欄(基本行(誰 + 段), '疑')))
 
-def _幾個人(題: str) -> int:
-    return len({x[4] for 段 in re.findall('[^。！？!?，,\\n]+', 題) for x in (y.split('｜') for y in 基本行(段 + '。')) if x[0] == '詞' and x[2] == '人'})
+def _寫出主角(段: str, 記) -> tuple:
+    from 概念 import 說到誰
+    if (餘 := 說到誰.說其餘(基本行(段))):
+        段 = 段[:餘[0]] + '把其餘的' + 段[餘[1]:]
+    這 = 說到誰.看一段(基本行(段))
+    for 看 in 記.放回們(段[-1] == '？'):
+        上, 原段, 次 = ((), (段, 這), 0)
+        while (換 := 看(這)) and 換 != 上:
+            if 換[:2] == (0, 0) and (not 記.在說人) and (換[2] != 記.那群) and _不會是它做的(段, 換[2]):
+                break
+            if 這.代 and 換[1] > 換[0] == 這.代[1]:
+                記.代指[這.代[0]] = 換[2]
+            段, 上 = (段[:換[0]] + 換[2] + 段[換[1]:], 換)
+            這, 次 = (說到誰.看一段(基本行(段)), 次 + 1)
+            if 次 > 3:
+                段, 這 = 原段
+                break
+    if 這.缺 and 記.現在 and (not 記.在說人) and (not any((語.種類(x) in ('沒讀', '疑', '群') for x in 基本行(段)))):
+        這 = 這._replace(完整=True)
+    if 這.東西 and 段[slice(*這.東西)] != 記.量:
+        記.東西, 記.量 = (段[slice(*這.東西)], 這.量)
+    return (段, 這)
 
-def _照逗號切(句: str, 題: str) -> list:
-    段們 = 句[:-1].split('，')
-    出, 誰 = ([], None)
-    for i, 段 in enumerate(段們):
-        尾 = 句[-1] if i == len(段們) - 1 else '。'
-        站, 主 = _主角(段 + 尾)
-        if not 站 and 主 == '' and 誰 and (尾 != '？' or _幾個人(題) == 1):
-            段, (站, 主) = (誰 + 段, _主角(誰 + 段 + 尾))
-        if not 站 and (not (主 == '' and _只說有(段 + 尾) and (not _幾個人(題)))):
+def _接回放進(段們: list) -> list:
+    出 = []
+    for 段 in 段們:
+        if 出 and (行 := 基本行(段 + '。')) and any((d['類'] == '放' for d in 語.取欄(行, '類'))) and (len(語.取欄(行, '動')) == 1) and (not any((r['角色'] == '受' or (r['角色'] == '主' and r['誰'] != '空') for r in 語.取欄(行, '角')))) and (not 語.取欄(行, '數')) and ({d['類'] for d in 語.取欄(基本行(出[-1] + '。'), '類')} & {'用錢換進來', '做出', '拿到'}):
+            出[-1] += 段
+        else:
+            出.append(段)
+    return 出
+
+def _如果是真的(句: str) -> str:
+    表 = _字表()
+    頭 = next((w for w in 表['如果'] if 句.startswith(w)), '')
+    if not 頭 or 句[-1] != '？' or '，' not in 句 or any((w in 句 for w in 表['真的在假設'])):
+        return 句
+    return 句[len(頭):].lstrip('，')
+
+def _先後切(段: str) -> list:
+    from 概念 import 升降
+    基 = 基本行(段 + '。')
+    動, 角 = ({d['號']: int(d['位']) for d in 語.取欄(基, '動') if d['位']}, 語.取欄(基, '角'))
+    有數 = {n['跟'] for n in 語.取欄(基, '數')}
+    for d in 語.取欄(基, '連'):
+        前, 後 = (動.get(d['號']), 動.get(d['對誰'], len(段)))
+        起 = 段.find(d['原字'], 前 + 1) if d['怎麼連'] == '早於' and d['原字'] and (前 is not None) else -1
+        if 0 < 起 < 後 and (any((r['號'] == d['號'] and r['角色'] in ('受', '主', '變成', '量') and (r['誰'] in 有數) for r in 角)) or 升降.幾倍(段[前:起].strip())) and 段[起 + len(d['原字']):].strip():
+            return [段[:起].strip(), *_先後切(段[起 + len(d['原字']):].strip())]
+    return [段]
+
+def _照逗號切(句: str, 記) -> list:
+    import copy
+    from 概念 import 說到誰
+    句 = _如果是真的(句)
+    段們, 出, 試 = ([y for x in _接回放進(句[:-1].split('，')) for y in _先後切(x)], [], copy.deepcopy(記))
+
+    def 看(甲, 乙):
+        段 = '，'.join(段們[甲:乙 + 1])
+        if 乙 < len(段們) - 1:
+            短 = re.sub('(?<=.)(?:之後|以後|後)$', '', 段)
+            if 短 != 段 and _只說到了哪裡(短 + '。'):
+                return None
+            段 = 短
+        新 = copy.deepcopy(試)
+        段, 這 = _寫出主角(段 + (句[-1] if 乙 == len(段們) - 1 else '。'), 新)
+        return (段, 這, 新)
+    i = 0
+    while i < len(段們):
+        for j in range(i, len(段們)):
+            if (果 := 看(i, j)) is None:
+                break
+            段, 這, 新 = 果
+            if len(段們) == 1 or 這.完整 or (not 新.有人 and (這.缺 and 這.只說有 or 說到誰.說分法(基本行(段)))):
+                新.說(這)
+                試 = 新
+                出.append(段)
+                break
+        else:
+            句, 這 = _寫出主角(句, 記)
+            記.說(這)
             return [句]
-        誰 = 主
-        出.append(段 + 尾)
+        i = j + 1
+    記.__dict__.update(試.__dict__)
     return 出
 
 def 中文切題(題: str) -> tuple:
-    句們 = [s.strip() for s in re.findall('[^。！？!?\\n]+[。！？!?]?', 題.replace(',', '，').replace('?', '？')) if s.strip()]
-    全 = [y for s in 句們 for y in (_照逗號切(s, 題) if '，' in s and s[-1] in '。？' else [s])]
-    return (全[:-1], 全[-1], 0)
+    句們 = [s.strip() for s in re.findall('[^。！？!?\\n]+[。！？!?]?', re.sub('(?<!\\d),|,(?!\\d{3}(?!\\d))', '，', 題).replace('?', '？')) if s.strip()]
+    from 概念 import 說到誰
+    記 = 說到誰.說到誰()
+    全 = [y for s in 句們 for y in (_照逗號切(s, 記) if s[-1] in '。？' else [s])]
+    出, 地方們 = ([], [])
+    for s in 全[:-1]:
+        出 += 說到誰.接著放(s, 基本行(s), 地方們, 全[-1])
+        地方們 += 說到誰.有東西的地方(基本行(s))
+    return (出, 全[-1], 0)
 
 def 中文部件們() -> list:
     檔, 名 = 登記()['中文']['讀'].split(':')
     return [getattr(importlib.import_module(檔), 名)]
+
+def 再讀(句: str) -> list:
+    名們 = {k for k, d in 登記()['部件'].items() if d.get('沒讀懂才叫') and (not 開(k))}
+    if not 名們 or os.environ.get('吃基本行') or 是中文(句):
+        return []
+    from 概念 import 行成事實 as 翻
+    行們 = 翻.讀(句, frozenset(名們 | {k for k in 登記()['部件'] if 開(k)}))
+    return [] if any((語.種類(x) == '不懂' for x in 行們)) else 行們
 
 def 部件們() -> list:
     開的 = [k for k in 登記()['部件'] if 開(k)]
@@ -120,6 +204,11 @@ def 部件們() -> list:
         return 翻.讀(str(句), 只開=開的)
     return [行成事實]
 東西 = namedtuple('東西', '字 類 位 多 開頭 就是 名')
+
+def _代號名(詞: dict) -> str:
+    import 具名實體
+    拆 = getattr(具名實體, '中文拆', lambda _: None)(詞['原字']) if 詞['原字'] != 詞['原形'] and 是中文(詞['原字']) else None
+    return f'{拆[1]}{拆[0]}' if 拆 else ''
 
 def 開頭(類: str) -> str:
     return 類 if 類 in 登記()['型別對大類'] else 語.版本表()['運算大類'][類]
@@ -134,7 +223,8 @@ def 東西們(句: str, 基: list, 名們, 數位: set) -> list:
     說一個 = {d['跟'] for d in 語.取欄(基, '數') if d['位'] and 只說一個(d)}
     裡 = {r['號']: r['誰'] for r in 角們 if r['角色'] == '內' and r['號'] in 詞 and (r['誰'] in 詞) and (not (詞[r['號']]['型別'] == '人' and 詞[r['號']]['原字'][:1].isupper()))}
     一群 = {a for a in 裡 if 詞[a]['原形'] in 字表['一群的字']}
-    併掉 = {裡[a] for a in 裡 if a not in 一群 and a in 有數 | 說一個 and (裡[a] not in 有數)}
+    裝的 = {r['號'] for r in 角們 if r['角色'] == '內' and r['寫的'] == '裝的'}
+    併掉 = {裡[a] for a in 裡 if a not in 一群 and (a in 有數 | 說一個 or a in 裝的) and (裡[a] not in 有數)}
     就是 = _就是誰(角們, 動, 詞)
 
     def 在(p, 名):
@@ -146,9 +236,12 @@ def 東西們(句: str, 基: list, 名們, 數位: set) -> list:
     def 修飾(號, 專):
         數起 = max((int(n['位']) for n in 語.取欄(基, '數') if n['跟'] == 號 and n['位'] and (int(n['位']) in 數位) and (n['怎麼跟'] == '幾個') and (int(n['位']) < int(詞[號]['位']))), default=-1)
         字們 = [(int(m['位']), m['修']) for m in 語.取欄(基, '修') if m['號'] == 號 and m['位'] and (int(m['位']) > 數起) and (m['寫的'] != '量詞') and (int(m['位']) < int(詞[號]['位'])) and (int(m['位']) not in 數位 | 詞位)]
+        if 是中文(句):
+            字們 = [(p, w) for p, w in 字們 if not any((p < int(d['位']) < int(詞[號]['位']) for d in 語.取欄(基, '動') if d['位']))]
         return [(p, 句[p:p + len(w)] if 專 else w) for p, w in sorted(字們) if w.lower() not in 不算]
     詞位, 出 = ({int(d['位']) for d in 詞.values() if d['位']}, [])
     不算 = {*字表['不算名字的形容詞'], 'this', 'that', 'these', 'those'}
+    併掉 = 併掉 | {m['號'] for m in 語.取欄(基, '修') if m['修'] == '同前面的人'}
     for 號, d in 詞.items():
         if 號 in 一群 | 併掉 or 就是.get(號) == '' or (not d['位']) or (d['原字'].lower() in 字表['不算東西的字']):
             continue
@@ -161,7 +254,7 @@ def 東西們(句: str, 基: list, 名們, 數位: set) -> list:
         if not 我 and any((在(p, n) for p, _ in 修 for n in 名們)):
             continue
         修 = [] if d['原字'] == '$' else [(p, w) for p, w in 修 if not any((n[:2] != (我 or ())[:2] and 在(p, n) for n in 名們))]
-        頭 = 字表['一樣的字'].get(d['原形'], d['原形'])
+        頭 = _代號名(d) or 字表['一樣的字'].get(d['原形'], d['原形'])
         字 = ' '.join([*(w for _, w in 修), 頭])
         if 號 in 裡 and 裡[號] in 併掉:
             內 = 裡[號]
@@ -172,7 +265,7 @@ def 東西們(句: str, 基: list, 名們, 數位: set) -> list:
             前 = 我[1].split()[:-1]
             字 = ' '.join([*前[:-2], 詞形.幹(前[-2]), 'of', d['原形']] if 前[-1:] == ['of'] and len(前) > 1 else [*前, d['原形']])
         人 = 就是.get(號)
-        出.append(東西(字, 登記()['型別對大類'][型], min([位, *(p for p, _ in 修)]), d['單複'] == '多', 登記()['代號開頭'].get(型, 型), 詞[人]['原形'] if 人 else '', 我))
+        出.append(東西(字, 登記()['型別對大類'][型], min([位, *(p for p, _ in 修)]), d['單複'] == '多' or (是中文(句) and any((n['跟'] == 號 and n['怎麼跟'] == '幾個' and n['值'].isdigit() and (int(n['值']) > 1) for n in 語.取欄(基, '數')))), 登記()['代號開頭'].get(型, 型), 詞[人]['原形'] if 人 else '', 我))
     return sorted(出, key=lambda x: x.位)
 
 def _就是誰(角們, 動, 詞) -> dict:

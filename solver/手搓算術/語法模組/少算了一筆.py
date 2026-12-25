@@ -4,6 +4,7 @@ import functools
 import itertools
 import json
 import re
+import 題文正規
 from fractions import Fraction as F
 from pathlib import Path
 import 數詞
@@ -374,10 +375,10 @@ def _動同類(甲: str, 乙: str) -> bool:
     return bool(set(a) & 上(b) or set(b) & 上(a))
 
 def 兩種單位沒換成一種(q, 問, 表, r) -> str:
+    from 換成問的單位 import 倍, 是硬幣
     頭, 答 = (_問頭(問), _答(r))
-    if not 頭 or 答 is None or re.search('(?i)\\b(?:each|every|per|an?) (?:hour|minute|day|liter|second)\\b|\\d/\\d| at \\d', ' '.join((身 := _身(q, 問)))):
+    if not 頭 or 答 is None or 是硬幣(頭[0]) or re.search('(?i)\\b(?:each|every|per|an?) (?:hour|minute|day|liter|second)\\b|\\d/\\d| at \\d', ' '.join((身 := _身(q, 問)))):
         return ''
-    from 換成問的單位 import 倍
     項, 生 = ([], [])
     for s in 身:
         for n, 字, 位 in _數列(s):
@@ -422,6 +423,8 @@ def _走來(s: str) -> tuple:
     return tuple((d for d in _動數(s) if d[2] not in 有)) + tuple(走來)
 
 def 裡面的走了卻沒算(q, 問, 表, r) -> str:
+    from 換成問的單位 import 倍
+    from 換成元 import _值多少
     身, 頭, 答 = (_身(q, 問), _問頭(問), _答(r))
     if not 頭 or 答 is None or (not (_有('問現在', 問) or re.search('(?i)\\b(?:in|on|at) the [a-z]+\\?', 問))) or _有('問原來', 問):
         return ''
@@ -443,13 +446,17 @@ def 裡面的走了卻沒算(q, 問, 表, r) -> str:
             if 原形 not in ('走', '來', *_字()['從那裡拿']) and (not _向(原形)) or not 後 or 後[0].startswith('-') or (後[0] in ('more', 'other') and len(後) < 2):
                 continue
             種 = [w for w in 後 if w not in ('more', 'other', 'new', 'of', 'the', 'and', 'to', 'from')][:2]
+            if 種 and 數詞.單位的字(種[0]):
+                continue
             小 = next((k for k in range(len(種), 0, -1) if re.search(f"(?i)({_數樣})(?: of (?:them|which|whom|these|those) (?:are|were|is))? {' '.join(map(re.escape, 種[:k]))}s?\\b", ' '.join(身[:i]))), 0)
             if not 小 and 原形 not in ('走', '來') and (_根(後[0]) != _根(頭[-1])) and _同種(後[0], 頭[-1]):
                 種, 小 = ([後[0]], 1)
-            if not 小 or {_根(w) for w in 種[:小]} <= 問字 or n in _數們(' '.join(身[:i])):
+            if not 小 or {_根(w) for w in 種[:小]} <= 問字 or n in _數們(' '.join(身[:i])) or (倍(種[0], 頭[-1]) is not None):
                 continue
             種名 = 種[:小]
             if _根(種名[-1]) == _根(頭[-1]) and 小 == 1:
+                continue
+            if (幣 := _值多少(種名[-1])) and (元 := _值多少(頭[-1])) and (幣 != 元):
                 continue
             前文 = ' '.join(身[:i])
             屬 = _同種(種名[-1], 頭[-1]) or re.search(f'(?i)\\b(?:including|of (?:them|which|whom|these|those)) (?:are |were )?(?:{_數樣} )?(?:are )?{re.escape(種名[0])}', 前文) or (not re.search(f'(?i)\\b{re.escape(頭[-1])}\\b', 前文))
@@ -490,7 +497,7 @@ def 別處的也加進去(q, 問, 表, r) -> str:
     if not 處 or 處[1].split()[-1].lower() in _字()['時候']:
         return ''
     用 = 連到(表)[0]
-    數 = re.findall(f'\\$? ?({_數樣})(?: [a-z]+){{0,2}} (?:in|on) (?:his|her|the|their) ((?:[a-z]+ )?[a-z]+)', 文)
+    數 = re.findall(f'\\$? ?({_數樣})(?: [a-z]+){{0,2}} (?:in|on) (?:his|her|the|their) ((?:[a-z]+ )?(?!and\\b|or\\b)[a-z]+)', 文)
     自 = [_值(n) for n, p in 數 if p.lower() == 處[1].lower()]
     for n, p in 數:
         if 自 and p.lower() != 處[1].lower() and (_值(n) not in 自) and (_值(n) in 用) and (_答(r) is not None) and (_答(r) in _湊([x for x in map(lambda y: y[0], _數列(文)) if x != _值(n)][:5], [_值(n)])) and (not re.search(f'(?i)\\b(?:move|transfer|put|add|pour|deposit|take|took|carr)\\w*\\b[^.]*\\b(?:to|into|from) (?:his|her|the|their) {re.escape(p)}\\b', 文)):
@@ -556,7 +563,7 @@ def 有一筆沒加減(q, 問, 表, r) -> str:
     份們 = [(m[0], F(int(m[1]), int(m[2]))) for s in 身 for m in re.finditer('(?<![\\w./])(\\d+)/([1-9]\\d*)(?= of\\b)', s) if int(m[1]) < int(m[2])]
     if 剩 and len({f for _, f in 份們}) >= 2:
         for 字, f in 份們:
-            if not {f, 1 - f} & 全 and (not {f * n for n in _數們(文) if n > 1} & 全) and (答 not in {n * (1 - sum((g for _, g in 份們))) for n in _數們(文) if n > 1}):
+            if f'少 {字}' not in 表 and (not {f, 1 - f} & 全) and (not {f * n for n in _數們(文) if n > 1} & 全) and (答 not in {n * (1 - sum((g for _, g in 份們))) for n in _數們(文) if n > 1}):
                 return f'「{字}」那一份沒有扣{_原(r)}：{問[:80]}'
     return ''
 
@@ -638,10 +645,10 @@ def 一串每沒有全部乘(q, 問, 表, r) -> str:
     return ''
 
 def 同一種單位分成兩格(q, 問, 表, r) -> str:
-    from 換成問的單位 import 倍
+    from 換成問的單位 import 倍, 是硬幣
     名, 代 = (_名們(表), _代數(表))
     問行 = re.search('(?m)^問 ([^.\\s@]+)\\.([^.\\s@]+)', 代)
-    if 問行 and 問行[2] in 名:
+    if 問行 and 問行[2] in 名 and (not 是硬幣(名[問行[2]])):
         誰, 物 = (問行[1], 問行[2])
         列 = re.findall('(?m)^t\\d+ .+$', re.sub('#[^\\n]*', '', 代))
         for 別 in (k for k, v in 名.items() if k != 物 and 倍(v, 名[物]) is not None):
@@ -686,7 +693,8 @@ def 沒多沒少卻當成多了(q, 問, 表, r) -> str:
     for i, s in enumerate(身):
         for m in re.finditer('(?i)\\b([a-z]+) (?:them|these|those)\\b(?! [a-z]+s\\b)', s):
             前 = [x for x in _數列(' '.join(身[max(0, i - 1):i] + [s[:m.start()]]))] if _向(_原形(m[1])) == '失' and _原形(m[1]) not in _字()['放'] else []
-            if 前 and len(數) == 2 and (前[-1][0] == 數[-1] != 數[0]) and (答 in (數[0], 數[0] + 數[1])) and _跟著(前[-1][1], 頭[-1]) and (數[-1] < 數[0]) and (not re.search("(?i)\\b(?:if|not|never|without|instead|wants?|plans?|will|almost|\\w+n't)\\b", s)) and (not re.search(f"(?i)\\bto {_問誰(問) or '-'}\\b", s[m.end():])):
+            進出 = 前 and all((re.search(f'(?m)^t[1-9]\\d* 移[轉動]\\({式}, [^,]+, {前[-1][0]}\\)', 代) for 式 in ('外 -> [^,]+', '(?!外 ->)[^,]+ -> [^,]+')))
+            if 前 and (not (答 == 數[0] and 進出)) and (len(數) == 2) and (前[-1][0] == 數[-1] != 數[0]) and (答 in (數[0], 數[0] + 數[1])) and _跟著(前[-1][1], 頭[-1]) and (數[-1] < 數[0]) and (not re.search("(?i)\\b(?:if|not|never|without|instead|wants?|plans?|will|almost|\\w+n't)\\b", s)) and (not re.search(f"(?i)\\bto {_問誰(問) or '-'}\\b", s[m.end():])):
                 return f'「{m[0]}」是賣掉那 {數[-1]} 個，沒有扣{_原(r)}：{問[:80]}'
     return ''
 
@@ -842,6 +850,8 @@ def 那幾個不能照算(q, 問, 表, r) -> str:
     import 答案規格
     m = re.search('(?i)\\bnearest ([a-z]+(?: number)?)\\b', q)
     位 = 答案規格._讀位(m[1]) if m else None
+    if 位 is not None and 答案規格.開() and ((答案規格.規格(None, q)['取捨'] or {}).get('來源') == '明示'):
+        return ''
     if 位 is not None and (答 * F(10) ** 位).denominator != 1:
         return f'「{m[0]}」沒有照著取{_原(r)}：{問[:80]}'
     return ''
@@ -1031,16 +1041,21 @@ def 賺來的當成付出去(q, 問, 表, r) -> str:
 
 @functools.lru_cache(None)
 def _那天() -> frozenset:
-    import 描述入口
-    return frozenset((d for 排 in 描述入口.字表()['先後的日子'] for d in 排 if d.isascii()))
+    from 讀者寫行 import 字表
+    return frozenset((d for 排 in 字表()['先後的日子'] for d in 排 if d.isascii()))
+
+def _是一句話(主: str, 動: str) -> bool:
+    import 詞形
+    from 讀者寫行 import 字表
+    return bool(主) and bool(詞形.動詞原形(動)) and (主 in 字表()['代名詞'] or (詞形.幹(主) or 主) != 主)
 
 def _問前後(問: str) -> tuple:
-    事 = '(before|after) (?!(?:this|that|these|those|all|both)\\b)(?:(the|his|her|their|its|an?) )?(?:[a-z]+ )??([a-z]+)'
+    事 = '(before|after) (?!(?:this|that|these|those|all|both)\\b)(?:(the|his|her|their|its|an?) )?(?:([a-z]+) )??([a-z]+)'
     m = re.search(f'(?i)\\b{事}\\s*[?.]\\s*$', 問) or re.match(f'(?i){事}, how\\b', 問)
-    return (m[1].lower(), m[3].lower(), (m[2] or '').lower()) if m else ('', '', '')
+    return (m[1].lower(), m[4].lower(), (m[2] or '').lower()) if m and (not _是一句話((m[3] or '').lower(), m[4].lower())) else ('', '', '')
 
 def 前後答成別的(q, 問, 表, r) -> str:
-    from 描述入口 import _比較早
+    from 看表 import _比較早
     身, 頭, 答, (邊, 點, _) = (_身(q, 問), _問頭(問), _答(r), _問前後(問))
     文 = ' '.join(身)
     if 答 is None or not 邊 or (not 頭) or (not re.search('(?i)\\b(?:did|does|do|was|were)\\b', 問)) or re.search('(?i)\\b(?:have|has|had|left|remain|there|own|in|more|fewer|less|than|if)\\b', 問) or _有('跟別的比', 文) or _有('只問一個', 文) or re.search('(?i)\\bboth\\b', 文):
@@ -1233,18 +1248,22 @@ def 別的盒子裝幾個沒說(q, 問, 表, r) -> str:
             return f'「{後[0]}」說的是別的，裡面幾個沒說{_原(r)}：{問[:80]}'
     return ''
 
+def _那句(q, 話) -> str:
+    return next((x for x in 題文正規.切句(_成數(q)) if 話 in x), '')
+
 def 說了不是剛好卻照答(q, 問, 表, r) -> str:
     答 = _答(r)
     if 答 is None or re.search('(?i)\\b(?:least|most|minimum|maximum|fewest|possible|could|can|might|may)\\b', 問):
         return ''
     for m in re.finditer('(?i)\\b(at least|at most|more than|fewer than|less than|no more than|no fewer than|no less than|up to) (\\d+(?:\\.\\d+)?)(?![\\d.]*%)(?: percent)? ([a-z]+)', _成數(' '.join(_身(q, 問)))):
         物 = re.search('(?i)\\bhow (?:many|much) ([a-z]+(?: [a-z]+)*?)(?: (?:does|do|did|are|is|were|was|has|have|had|came|come|went)\\b|\\?)', 問)
-        if 答 == F(m[2]) and 物 and (_根(物[1].split()[-1].lower()) == _根(m[3].lower())):
+        同物 = 物 and _根(物[1].split()[-1].lower()) == _根(m[3].lower())
+        if 同物 and (答 == F(m[2]) or (re.search('(?i)\\b(?:each|every)\\b', _那句(q, m[0])) and any((答 == F(m[2]) * F(x) for x in re.findall('\\d+', _成數(' '.join(_身(q, 問))).replace(m[0], '')))))):
             return f'「{m[0]}」不是剛好，不知道有幾個{_原(r)}：{問[:80]}'
     return ''
 
 def 問的時刻在中間(q, 問, 表, r) -> str:
-    if _答(r) is None or not (m := re.search('(?i)\\b(?:have|has|there|left|(?:were|was|are|is) (?:in|on|inside))\\b[^?]*? (?:at|during|in the|on (?:his|her|their)) (birthday|noon|midnight|midday|breakfast|lunch|dinner|recess|school|work|practice|morning|afternoon|evening)\\?', 問)) or re.search(_數樣, 問):
+    if _答(r) is None or r.get('看了時候') or (not (m := re.search('(?i)\\b(?:have|has|there|left|(?:were|was|are|is) (?:in|on|inside))\\b[^?]*? (?:at|during|in the|on (?:his|her|their)) (birthday|noon|midnight|midday|breakfast|lunch|dinner|recess|school|work|practice|morning|afternoon|evening)\\?', 問))) or re.search(_數樣, 問):
         return ''
     文, 時 = (' '.join(_身(q, 問)), m[1])
     if not re.search(f'(?i)\\b{時}\\b', 文) and 時 not in ('afternoon', 'evening') and (not (時 in ('noon', 'midday') and re.search('(?i)\\bmorning\\b', 文) and (not re.search('(?i)\\b(?:afternoon|evening|night)\\b', 文)))) and (時 != 'morning' or _答(r) not in _數們(_成數(文))):
@@ -1257,6 +1276,8 @@ def 問的時刻在中間(q, 問, 表, r) -> str:
     先前 = re.findall('\\d+', _成數(文))
     if not 那時 and len(先前) == 2 and re.search(f'(?i)\\bafter (?:the |his |her |their )?{時}\\b', 文) and (not re.search(f'(?i)\\bbefore\\b', 文)) and (_答(r) != F(先前[0])) and re.search('(?i)\\b(?:had|has|have|there (?:were|was|are|is)) (?:\\w+ )??' + 先前[0] + '\\b', _成數(文)):
         return f'{時} 之後才有的那一筆，不算進去{_原(r)}：{問[:80]}'
+    if not 那時 and re.search('(?i)\\bat \\w+\\?', 問) and re.search(f'(?i)\\bafter (?:the |his |her |their )?{時}\\b', 文) and (not re.search(f'(?i)\\bbefore (?:the |his |her |their )?{時}\\b', 文)) and (_答(r) not in _數們(_成數(文))):
+        return f'{時} 以後的事也算進去了{_原(r)}：{問[:80]}'
     if 那時 and re.search(f'(?i)\\bafter (?:the |his |her |their )?{時}\\b', 文) and (_答(r) != F(那時[1])):
         return f'「{那時[0]}」，後來的事不算進去{_原(r)}：{問[:80]}'
     return ''
@@ -1271,5 +1292,53 @@ def 站著的也占了位子(q, 問, 表, r) -> str:
         if len(數) >= 3 and len((個 := _數們(s))) == 1 and (答 == 數[-1] - sum(數[:-1])):
             return f'站著的 {min(個)} 個也被算成占了座位{_原(r)}：{s[:60]}'
     return ''
-不看表的 = (以前的當成現在, 別的動作也加進去, 兩種單位沒換成一種, 平均和總數弄混, 全部弄光卻還在, 換地方放卻算少了, 差幾個當成另一個, 剩下的那份答成別的, 空的也算進去, 過了一天, 加收的沒算, 一打沒換成十二, 一串每沒有全部乘, 沒忘記就是做了, 問的那種沒說幾個, 有一份多少沒說, 一個比全部多, 剩下的那批算錯, 那幾個不能照算, 給他的也是他得到, 說了不平均卻平分, 只說了其中一個, 變幾倍沒算, 做出來的沒有加, 盒子裡的當成他的, 滿和空沒照說的算, 給的人沒提過, 賺來的當成付出去, 前後答成別的, 沒提過的事以後, 大小拿去除, 姊妹的當成他的, 還能裝的比裝得下的多, 給的人本來有幾個沒說, 做過的當成手上有的, 其餘沒扣比出來的那群, 散的以外還有整盒, 別的盒子裝幾個沒說, 說了不是剛好卻照答, 問的時刻在中間, 站著的也占了位子)
+
+def 別的錢換成硬幣(q, 問, 表, r) -> str:
+    from 換成問的單位 import 倍, 是硬幣
+    頭, 答, 身 = (_問頭(問), _答(r), _身(q, 問))
+    if not 頭 or 答 is None or (not 是硬幣(頭[0])) or _有('換錢', 問):
+        return ''
+    枚, 別 = ([], [])
+    for s in 身:
+        錢 = [(n, _同種(字[0], 頭[0]), 倍(字[0], 頭[0])) for n, 字, _ in _數列(s) if 字]
+        換 = _有('換錢', s)
+        if 換 and 答 in _湊(枚) and (not any((同 for _, 同, _ in 錢))) and re.search(f'(?i)\\b(?:for|into) (?:[a-z]+ )?{re.escape(頭[0])}\\b', s):
+            return f'換來的 {頭[0]} 沒算進去{_原(r)}：{s[:80]}'
+        if 換 and (not any((k and (not 同) for _, 同, k in 錢))):
+            return ''
+        枚 += [n if 同 else n * k for n, 同, k in 錢 if 同 or (k and 換)]
+        別 += [n * k for n, 同, k in 錢 if k and (not 同) and (not 換)]
+    if 枚 and 別 and (len(枚 + 別) <= 6) and (答 not in _湊(枚)) and (答 in _湊(枚 + 別)):
+        return f'把別的錢換成 {頭[0]} 加進去了{_原(r)}：{問[:80]}'
+    return ''
+
+def 問的那段時間沒提過(q, 問, 表, r) -> str:
+    時 = _或('過去的一段時間')
+    m = re.search(f"(?i)\\bdid\\b (?!.*\\b(?:have|own|cost|weigh|need|be)\\b).*?\\b({時})\\b(?!['’]s)", 問)
+    if _答(r) is None or not m:
+        return ''
+    別處 = ' '.join(_身(q, 問)) + ' ' + 問[:m.start()] + 問[m.end():]
+    if re.search(f"(?i)\\b{re.escape(m[1])}\\b(?!['’]s)", 別處) or re.search('(?i)\\b(?:each|every|per|always|usually|daily|weekly|monthly)\\b', 別處):
+        return ''
+    return f'問的是 {m[1]}，題目沒說那時候的事{_原(r)}：{問[:80]}'
+
+def 後來變的沒算進去(q, 問, 表, r) -> str:
+    表 = str(r.get('表') or '')
+    if (末 := re.findall('(?m)^問 (\\S+)\\s*$', 表)) == [] or _答(r) is None:
+        return ''
+    寫過 = {F(n) for n in re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', q.replace(',', ''))}
+    if _答(r) not in 寫過:
+        return ''
+    值 = re.search(f'(?m)^量 {re.escape(末[-1])} = (\\S+)', 表)
+    try:
+        if F(值[1] if 值 else 末[-1]) != _答(r):
+            return ''
+    except (ValueError, ZeroDivisionError):
+        return ''
+    if '\n(變價 ' in 表 and (not re.search('(?i)\\b(?:original|originally|before|initial|initially|old|first)\\b', 問)):
+        return f'題目說後來漲跌了，答的還是原來那個數{_原(r)}：{問[:80]}'
+    if re.search('(?i)\\bif\\b', 問) and any((F(n) != _答(r) for n in re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', 問.replace(',', '')))):
+        return f'問句裡的數沒有用到{_原(r)}：{問[:80]}'
+    return ''
+不看表的 = (後來變的沒算進去, 以前的當成現在, 別的動作也加進去, 兩種單位沒換成一種, 平均和總數弄混, 全部弄光卻還在, 換地方放卻算少了, 差幾個當成另一個, 剩下的那份答成別的, 空的也算進去, 過了一天, 加收的沒算, 一打沒換成十二, 一串每沒有全部乘, 沒忘記就是做了, 問的那種沒說幾個, 有一份多少沒說, 一個比全部多, 剩下的那批算錯, 那幾個不能照算, 給他的也是他得到, 說了不平均卻平分, 只說了其中一個, 變幾倍沒算, 做出來的沒有加, 盒子裡的當成他的, 滿和空沒照說的算, 給的人沒提過, 賺來的當成付出去, 前後答成別的, 沒提過的事以後, 大小拿去除, 姊妹的當成他的, 還能裝的比裝得下的多, 給的人本來有幾個沒說, 做過的當成手上有的, 其餘沒扣比出來的那群, 散的以外還有整盒, 別的盒子裝幾個沒說, 說了不是剛好卻照答, 問的時刻在中間, 站著的也占了位子, 別的錢換成硬幣, 問的那段時間沒提過)
 檢查們 = 不看表的 + (兩個每只乘一個, 問的那幾個跟前面不一樣多, 整包沒換成個數, 每人一份沒乘對, 別人給他的卻沒加, 收的人反而少了, 本來有幾個沒說, 裡面的走了卻沒算, 別處的也加進去, 有一筆沒加減, 第二段路沒算, 同一種單位分成兩格, 沒多沒少卻當成多了, 公升的蛋)

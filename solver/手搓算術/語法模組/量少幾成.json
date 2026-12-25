@@ -109,6 +109,11 @@
   "length": "長",
   "weight": "重"
  },
+ "裡面的是": {
+  "membership": "members",
+  "enrollment": "students",
+  "population": "people"
+ },
  "人": [
   "people",
   "person",

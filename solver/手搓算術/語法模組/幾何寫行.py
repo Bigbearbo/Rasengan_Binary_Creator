@@ -7,6 +7,8 @@ import 幾何量讀者 as 認
 import 尺寸相比
 import 東西多大
 import 占位讀者
+import 切成幾份
+from 基本 import 查
 from 讀者寫行 import 一句
 _性 = {'長', '寬', '高', '邊', '其他邊', '最後一邊', '每一邊', '周長', '面積', '底面積', '表面積', '體積', '水深', '水量', '半徑', '直徑', '底', '圖長', '實長', '剩面積', '稜和', '空', '底周', '用量'}
 _冠 = {'a', 'an', 'the', 'his', 'her', 'their', 'its', 'my', 'our', 'one', 'each', 'every', 'another', 'this', 'that', 'of', 'is', 'has', 'in', 'and', 'on', 'by', 'with', 'to', 'covers', 'cover', 'around', 'inside'}
@@ -123,6 +125,8 @@ class _寫手:
             d = self.值(值)
             主 = self.主(主)
             單 = self.單位(d)
+            if 性 == '邊' and (m := re.search('(?<![\\d.])(\\d+(?:\\.\\d+)?)(?: ?[a-z]+)? by (\\1)(?![\\d.])', self.筆.句)) and (m.start() == d.位):
+                self.多 = (*self.多, self.筆.名(*m.span(2)))
             self.寫('尺寸', 主, '剩面積' if 剩 else 性, self.字(單), d, 單=單, 角='尺寸')
             if 扣:
                 self.寫('扣', 主, _名位(self.筆, 扣), 角='扣掉')
@@ -230,13 +234,30 @@ def _通用(句) -> list:
             乙 = [x.replace(f'@{m.end()} "{後[0]}', f'@{m.end()} "{句[m.end()]}').replace(f'｜{後[0]}', f'｜{句[m.end()]}') if f'@{m.end()}' in x else x for x in 乙]
             全 = 甲 + 乙
             return [x for x in 全 if x.startswith('(')] + [x for x in 全 if not x.startswith('(')]
+    if set(re.findall('[a-z]+', 句.lower())) & 切成幾份.動詞們():
+        return 切成幾份.讀(句)
     return []
+
+def 剩下的說法(句: str) -> str:
+    剩, *別 = 法._詞['剩']
+    剩字 = '|'.join([*別, *查.用處的字('其餘')])
+    句 = re.sub(f'(?i)\\b(area|volume) of the (?:{剩字}) of (the [a-z]+)', f'\\1 of \\2 {剩}', 句)
+    句 = re.sub(f'(?i)\\b(area|volume) of the (?:{剩字}) ([a-z]+)', f'\\1 of the \\2 {剩}', 句)
+    句 = re.sub(f'(?i)\\bthe (?:{剩字}) (area|volume) of (the [a-z]+)', f'the \\1 of \\2 {剩}', 句)
+    return re.sub(f'(?i)\\b(area|volume) of (the [a-z]+) (?:that|which) (?:is )?(?:{剩}|{剩字})(?= in\\b| is\\b|\\s*[.?]|$)', f'\\1 of \\2 {剩}', 句)
 
 def 讀(句: str) -> list[str]:
     if (m := re.fullmatch('It is cut into (x) ([a-z]+)\\.', 句)):
         筆 = 一句(句, '幾何量')
         筆.寫('尺寸', 筆.名(*m.span(2)), '個數', '沒寫', next((d for d in 筆.數 if d.字 == 'x')), 角色='切小塊')
         return _交代(筆)
+    if (m := re.fullmatch('The water in it is (x) ((?:cubic )?[a-z]+)\\.', 句)):
+        筆 = 一句(句, '幾何量')
+        單 = 筆.名(*m.span(2))
+        筆.寫('尺寸', 筆.空('東西'), '水量', m[2].replace(' ', '_'), next((d for d in 筆.數 if d.字 == 'x')), 角色='尺寸', 依=(單,))
+        return _交代(筆)
+    if 剩下的說法(句) != 句:
+        return []
     行們 = 認.讀(句)
     if not 行們:
         return _通用(句)

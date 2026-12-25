@@ -1,0 +1,58 @@
+{
+ "說明": "在裡面.py 看的小字（視窗opus3號 12-24）。只放「哪裡」和「是不是同一批」的字，不放動詞。",
+ "不分": [
+  "more",
+  "another",
+  "other",
+  "same",
+  "different"
+ ],
+ "又": [
+  "more"
+ ],
+ "別的": [
+  "another",
+  "different"
+ ],
+ "同一個": [
+  "same"
+ ],
+ "離開": [
+  "away",
+  "out",
+  "off"
+ ],
+ "回來": [
+  "back"
+ ],
+ "沒差": [
+  "then",
+  "later",
+  "next",
+  "now",
+  "also",
+  "first",
+  "finally",
+  "just",
+  "carefully",
+  "quickly"
+ ],
+ "現在": [
+  "now",
+  "currently"
+ ],
+ "平均": [
+  "equally",
+  "evenly"
+ ],
+ "比多少": [
+  "more",
+  "fewer",
+  "less"
+ ],
+ "還沒到": [
+  "tomorrow",
+  "tonight",
+  "next"
+ ]
+}

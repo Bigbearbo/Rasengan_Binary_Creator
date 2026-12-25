@@ -69,6 +69,10 @@ class 找錢(一種):
             付, 找 = self._付找(事們, 要[3], 看)
             return (f'{付[0]} - {找[0]}', '')
         付, _ = self._付找(事們, 要[3], 看)
+        if 要[6] == 'x' and (not 付) and (not any((g[0] == '移轉' and g[5] == 要[4] and (g[3] == 要[3] or g[4] == 要[3]) and (not g[1].endswith('錢')) for g in 事們))):
+            現 = [str(g[5]) for g in 事們 if g[0] == '量' and g[3] == 要[3] and (g[4] == 要[4]) and _是數(g[5])]
+            if len(現) == 1:
+                付 = 現
         if 要[6] != 'x' or len(付) != 1:
             return (None, f"{看.叫(要[3])} 付出去多少，{('說了好幾次' if 付 else '沒說')}")
         花, 因 = self._花(要[3], 要[4], 要, 事們, 看)

@@ -1,0 +1,78 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+from functools import lru_cache
+import 螺旋語 as 語
+from 基本.查 import 數是, 查行
+_算數的 = ('發生', '沒說', '能', '必須', '還沒', '打算', '不知道')
+
+@lru_cache(None)
+def _要(原形: str) -> bool:
+    from .每一個裡面 import _要 as 要
+    return 要(原形)
+
+def _多少(查, 號) -> str:
+    if 號 not in 查.卡 or 查.型別(號) in ('錢', '人', '一群人') or 查.是代(號):
+        return ''
+    們 = [d for d in 查.數.get(號, []) if d['怎麼跟'] in ('幾個', '修') and d['位'] != '']
+    if (修 := [d for d in 們 if d['怎麼跟'] == '修']):
+        們 = 修 if 查.型別(號) != '容器' and len(查.修.get(號, [])) == 1 and all((數是(d, '一個') for d in 們 if d not in 修)) else []
+    elif len(們) > 1:
+        們 = [d for d in 們 if not 數是(d, '每一個')]
+    if len(們) != 1:
+        return ''
+    if 數是(們[0], '每一個'):
+        return '1'
+    v = 們[0]['值']
+    return v if v == 'x' or v.replace('/', '').replace('.', '').isdigit() else ''
+
+@lru_cache(1)
+def _做完() -> frozenset:
+    from 時間速度讀者 import _表
+    return frozenset(_表['結束'])
+
+def _為了做(查, 後) -> bool:
+    前 = [int(c['位']) + len(c['原字']) for c in 查.卡.values() if c['位'] and int(c['位']) < int(後['位'])]
+    return bool(前) and int(後['位']) == max(前) + len(' to ')
+
+def _兩邊(查, 動) -> tuple:
+    號, 類 = (動['號'], 查.類.get(動['號'], ''))
+    受, 主 = (查.誰(號, '受'), [x for x in 查.誰(號, '主') if x != '空'])
+    if 類 == '用掉' or _要(動['原形'].lower()):
+        後 = [w for w in 查.動們 if int(w['位'] or 0) > int(動['位']) and any((r['角色'] == '主' and (r['寫的'] == '借主語' or (w['情形'] == '不知道' and [r['誰']] == 受)) for r in 查.角.get(w['號'], [])))]
+        後 = 後 if 後 and _為了做(查, 後[0]) else []
+        while len(後) > 1 and 後[0]['原形'].lower() in _做完() and (not 查.誰(後[0]['號'], '受')):
+            後 = 後[1:]
+        if 後:
+            給 = 查.誰(號, '到')
+            return (後[0], 受, 查.誰(後[0]['號'], '受'), 給 or 主)
+        if len(主) == 1 and _要(動['原形'].lower()) and (查.型別(主[0]) not in ('人', '一群人')) and any((數是(d, '每一個') for d in 查.數.get(主[0], []))):
+            return (動, 受, 主, [])
+        return (動, 受, 查.誰(號, '為') or [x for x in 查.誰(號, '每')], 主)
+    if 類 in ('做出', '移動'):
+        料們 = [x for y in (號, *受) for x in 查.誰(y, '帶') + 查.誰(y, '用') + ([r['誰'] for r in 查.角.get(y, []) if r['角色'] == '處' and r['依據'] == 'on' and (查.型別(r['誰']) == '度量')] if 類 == '移動' else [])]
+        if 料們:
+            return (動, 料們, 受, 主)
+        if 類 == '做出' and 動['情形'] != '必須' and (len(主) == 1) and (not 查.是代(主[0])) and _多少(查, 主[0]) and (查.型別(主[0]) != '地方') and (not 查.誰(號, '每')):
+            return (動, 主, 受, [])
+    久 = [r['誰'] for r in 查.角.get(號, []) if r['角色'] == '久' and r['依據'] == 'in']
+    if 久 and 類 in ('做', '做出') and (not 查.誰(號, '時')):
+        return (動, 久, 受, 主)
+    return (動, [], [], [])
+
+def 讀(行們: list) -> list:
+    查 = 查行(行們)
+    for 動 in 查.動們:
+        if 動['情形'] not in _算數的 or not 動['位']:
+            continue
+        做, 用的, 做的, 主 = _兩邊(查, 動)
+        if len(用的) != 1 or len(做的) != 1 or 用的 == 做的 or (做['情形'] not in _算數的):
+            continue
+        用幾, 做幾 = (_多少(查, 用的[0]), _多少(查, 做的[0]))
+        if not 用幾 or not 做幾 or 用幾 == 做幾 == 'x' or (查.型別(做的[0]) == '時間'):
+            continue
+        數的 = [d for d in 查.全部('數') if d['位'] != '' and d['跟'] not in (用的[0], 做的[0]) and (not 數是(d, '一個'))]
+        主 = [x for x in 主 if not (查.是代(x) and 查.卡[x]['原字'].lower() == 'it' and (動['原形'] == 'take'))]
+        if 數的 or len(主) > 1 or 查.全部('沒讀'):
+            continue
+        return [語.行('配', 主[0] if 主 else '', 做['號'], 用的[0], 用幾, 做的[0], 做幾)]
+    return []

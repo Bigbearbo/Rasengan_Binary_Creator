@@ -60,3 +60,53 @@ def 讀(行們: list) -> list:
             continue
         出.append(語.行('相距', *兩, n['值'], 查.卡[度].get('原形', 查.小寫(度)), f"{n['原字']}@{n['位']}", '相距'))
     return 出
+
+def 不能直接加(題: str, 答) -> str:
+    import re
+    from fractions import Fraction as F
+    import 基本
+    import 題文正規
+    表 = json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))
+    字們 = set(re.findall('[a-z]+', 題.lower()))
+    句們 = 題文正規.切句(題)
+    if len(句們) < 3 or 字們 & {*表['方向說了']} or (not re.fullmatch('-?\\d+(?:/\\d+|\\.\\d+)?', str(答))):
+        return ''
+    問 = 基本.讀(句們[-1])
+    if 'from' not in 句們[-1].lower().split() or not any((n['值'] == 'x' for n in 語.取欄(問, '數'))):
+        return ''
+    距, 走 = ([], [])
+    for s in 句們[:-1]:
+        行 = 基本.讀(s)
+        if (有 := 語.取欄(讀(行), '相距')):
+            距 += [d['值'] for d in 有]
+        elif {*re.findall('[a-z]+', s.lower())} & {*表['走近']}:
+            走 += [n['值'] for n, _, _ in _量們(料(行))]
+    數 = [F(x) for x in (*距, *走) if re.fullmatch('\\d+(?:/\\d+|\\.\\d+)?', x)]
+    if len(距) == 2 == len(數) and F(str(答)) in (sum(數), abs(數[0] - 數[1])):
+        return f'兩段離多遠（{距[0]}、{距[1]}）在哪個方向，題目沒說'
+    if len(距) == 1 == len(走) and len(數) == 2 and (F(str(答)) == sum(數)):
+        return f'往那裡走 {走[0]} 是變近，不能跟 {距[0]} 加起來'
+    return ''
+
+def 走近了(描述: list, 問句: str):
+    import re
+    from fractions import Fraction as F
+    import 基本
+    近 = json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))['走近']
+    哪裡 = lambda s, 介: (m := re.search(f"(?i)\\b(?:{介})\\s+(?:the |a |an |his |her |their )?([\\w' ]+?)\\s*[.?!]*$", re.sub('(?i) now\\b', '', s.strip()))) and m[1].lower()
+    if len(描述) != 2 or not re.match('(?i)how (?:far|many \\w+) is (?:he|she|it|[A-Z]\\w+)(?: now)? from ', 問句.strip()):
+        return None
+    頭, 走 = (基本.讀(描述[0]), 基本.讀(描述[1]))
+    距, 段 = (語.取欄(讀(頭), '相距'), _量們(料(走)))
+    數 = lambda 行: [n['值'] for n in 語.取欄(行, '數')]
+    if len(距) != 1 or len(段) != 1 or len(數(頭)) != 1 or (len(數(走)) != 1) or (not all((re.fullmatch('\\d+(?:\\.\\d+)?', x) for x in (距[0]['值'], 段[0][0]['值'])))):
+        return None
+    處 = 哪裡(問句, 'from')
+    單 = 料(走)
+    遠 = 哪裡(描述[1], 'away from')
+    if not 處 or 處 != 哪裡(描述[0], 'from') or 處 != (遠 or 哪裡(描述[1], '|'.join(近))) or (單.卡[段[0][1]].get('原形') != 距[0]['單位']):
+        return None
+    全, 近了 = (F(距[0]['值']), F(段[0][0]['值']))
+    if 遠:
+        return (全 + 近了, [*讀(頭), *走], f'{全} + {近了}')
+    return (全 - 近了, [*讀(頭), *走], f'{全} - {近了}') if 近了 <= 全 else None

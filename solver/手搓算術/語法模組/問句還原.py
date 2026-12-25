@@ -27,6 +27,8 @@ def _主詞長(詞們: list) -> int:
     n = 0
     while n < len(詞們) and 詞們[n][:1].isupper():
         n += 1
+        if n + 1 < len(詞們) and 詞們[n].isdigit() and (__import__('文法部件').主型(詞們[n + 1].lower()) not in ('時間', '度量')):
+            n += 1
         if n + 1 < len(詞們) and 詞們[n] == 'and' and 詞們[n + 1][:1].isupper():
             n += 1
     return n
@@ -62,6 +64,9 @@ def 後半(尾: str) -> str:
 _問頭 = '(?:how|what|calculate|find|determine)\\b'
 _條件頭 = '(?:if|when|while|suppose|supposing|assuming|given|knowing|considering|because|since|once|until|unless|as)\\b'
 _助 = {'do', 'does', 'did', 'will', 'would', 'can', 'could', 'should', 'must', 'is', 'are', 'was', 'were', 'have', 'has', 'had'}
+
+def _多高() -> list:
+    return ['long', *(k for k, v in _表()['單位資訊'].items() if v.get('留字') and v['量'] == '長度')]
 
 def _早就做了(句: str) -> bool:
     import 骨架
@@ -114,11 +119,15 @@ def _換成描述(問句: str, 前文: str) -> str:
     if (m := re.search('(?i),? \\(?in ([a-z]+)\\)?(?:, | (?=(?:do|does|did|will|would|is|are|was|were)\\b)|$)', s)) and re.match('(?i)how (?!many\\b)', s) and (m[1].lower() in _單位們()):
         單, s = (m[1].lower(), (s[:m.start()] + ' ' + s[m.end():]).strip())
     s = re.sub('(?i)\\b(?:will|would) (.{1,40}?) be able to ', 'can \\1 ', s)
-    if (m := re.fullmatch('(?i)how (?:much|many ([a-z]+)) ([a-z]+er) (is|are|was|were) (.+?) than ([^,]+)', s)):
+    if (m := re.fullmatch('(?i)how (?:much|many ([a-z]+)) ([a-z]+er) (is|are|was|were) (.+?)(?: than ([^,]+))?', s)):
         from 概念 import 比較
         原, 反 = (比較.原級(m[2].lower()), {'short': '(?:tall|long)', 'narrow': 'wide', 'shallow': 'deep'})
         單 = m[1] or ('years' if 原 in ('old', 'young') else _寫過的單位(f'\\d ({{}}) (?:{反.get(原, 原)}|{反.get(原, 原)}er|{原}er|{原[:-1]}er)\\b' if 原 not in ('heavy', 'light') else 'weigh(?:s|ed)? [\\d.,]+ ({})\\b', 前文))
-        return f'{m[4][0].upper() + m[4][1:]} {m[3].lower()} {占} {單} {m[2].lower()} than {m[5]}{尾巴}.' if 單 else ''
+        return f"{m[4][0].upper() + m[4][1:]} {m[3].lower()} {占} {單} {m[2].lower()}{(f' than {m[5]}' if m[5] else '')}{尾巴}." if 單 else ''
+    if (m := re.fullmatch(f"(?i)how (?:many (?P<單>[a-z]+) )?(?P<多>{'|'.join(_多高())}) (?P<是>is|are|was|were) (?P<誰>(?:the|his|her|its|their|this|that) (?:(?!now)[a-z]+ ){{0,2}}(?!now)[a-z]+|[A-Z][a-z]+|it|he|she)(?P<今> now)?", s)):
+        單 = 單 or (m['單'] or _寫過的單位(f"\\d ({{}}) {m['多']}\\b", 前文)).lower()
+        if 單 in _單位們() and (m['單'] or m['多'].lower() != 'long') and (m['單'] or m['今'] or ' ' in m['誰'].partition(' ')[2]):
+            return f"{m['誰'][0].upper() + m['誰'][1:]} {m['是'].lower()} {占} {單} {m['多'].lower()}{尾巴}."
     import 骨架
     m = re.match('(?i)^how (\\w+)\\b', s)
     字 = m[1].lower() if m else ''
@@ -233,7 +242,23 @@ def _單位們() -> set:
 def _接(詞們) -> str:
     return ''.join((t.text + t.whitespace_ for t in 詞們)).strip()
 
+def _問的就是做事的(問句: str) -> tuple | None:
+    import 骨架
+    s = re.sub('\\s*[?.]+\\s*$', '', 問句.strip())
+    if not re.match('(?i)how many ', s):
+        return None
+    文 = [t for t in 骨架._剖(s + '?') if t.text != '?']
+    動 = next((t for t in 文 if t.dep_ == 'ROOT' and t.i > 2 and (t.pos_ == 'VERB') and (t.tag_ in ('VBP', 'VB', 'VBD'))), None)
+    助 = next((t for t in 文[2:] if t.text.lower() in _助), None)
+    if 動 is None or (助 is not None and (not (助.text.lower() in ('do', 'did') and 動.i == 助.i + 2 and (文[助.i + 1].dep_ == 'neg')))) or (not all((t.pos_ in ('NOUN', 'PROPN', 'ADJ') for t in 文[2:(助 or 動).i]))):
+        return None
+    return (f'{占} {_接(文[2:])}.', None, 動.text.lower(), _接(文[動.i + 1:]))
+
 def 還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
+    出 = _還原(問句, 前文, 省物)
+    return 出 if 出 is not None or not 省物 else _問的就是做事的(問句)
+
+def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     if (m := re.match('(?i)^(how .+?)\\s*\\?\\s*$', 問句.strip())):
         問句 = _做過的(m[1]) + '?'
     if 省物:
@@ -262,7 +287,7 @@ def 還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     if k is None:
         k = next((i for i, w in enumerate(詞們) if i and (_動(w) or (__import__('詞形').動詞原形(w) != w and (not w.endswith('s'))))), None)
         return None if 字 != 'many' or k is None else (f"{占} {' '.join(詞們)}.", None, 詞們[k].lower(), ' '.join(詞們[k + 1:]))
-    物, 助, 後 = (' '.join(詞們[:k]), 詞們[k].lower(), 詞們[k + 1:])
+    物, 助, 後, 留字 = (' '.join(詞們[:k]), 詞們[k].lower(), 詞們[k + 1:], False)
     if 字 == 'many':
         if not 物 and (not 省物):
             return None
@@ -271,7 +296,8 @@ def 還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
         if not 單 and (not 物):
             return None
         物 = 單 if 物.lower() in ('', 'money') else f'{單} of {物}' if 單 and ' ' not in 物 else 物
-        if d['單位資訊'][字].get('留字'):
+        留字 = d['單位資訊'][字].get('留字') or (d['單位資訊'][字].get('是長度才留字') and 助 in d['be'] and (__import__('基本.查', fromlist=['查行']).查行.量什麼(__import__('單位換算').數後單位(單) or 'x') == '長度'))
+        if 留字:
             物 = f'{物} {字}'
     if 助 in ('do', 'does', 'did') and 物 and 後 and re.match('(?i)(?:\\d|(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)$)', 後[0]) and (價 := next((i for i, w in enumerate(後) if w in d['標價動詞']), 0)):
         主 = ' '.join(後[:價])
@@ -281,6 +307,11 @@ def 還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     if 後[0].lower() == 'there':
         return (f"There {助} {占} {物}{''.join((' ' + w for w in 後[1:]))}.", None, 助, ' '.join(後[1:]))
     n = _主詞長(後)
+    if 留字 and 助 in d['be'] and n:
+        m = re.fullmatch('(.+?)(?: (?:now|then|at first|at the end|in the end|in (?:the year )?\\d{4}|\\d+ .+ ago|after .+|before .+))?', ' '.join(後))
+        n = max(len(m[1].split()), n)
+        if 字 == 'long' and 後[n:] == ['now']:
+            return (f"{' '.join(後[:n])[:1].upper()}{' '.join(後[:n])[1:]} {助} now {占} {物}.", ' '.join(後[:n]), 助, 'now')
     if not n:
         if 助 in d['不留的助動詞']:
             return None
@@ -288,7 +319,7 @@ def 還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
         return (f"{占} {物} {助} {' '.join(後)}.", None, 後[min(i, len(後) - 1)].lower(), ' '.join(後[i + 1:]))
     主 = ' '.join(後[:n])
     主句 = 主[:1].upper() + 主[1:]
-    if 助 in d['be'] and (n == len(後) or d['單位資訊'][字].get('留字')):
+    if 助 in d['be'] and (n == len(後) or 留字):
         return (f"{主句} {助} {占} {物}{''.join((' ' + w for w in 後[n:]))}.", 主, 助, ' '.join(後[n:]))
     if n == len(後):
         return None

@@ -146,6 +146,16 @@ def 開():
 def _慣例開():
     return os.environ.get('答案規格層_慣例', '0') not in ('0', 'false', 'False')
 
+def 照題目取(q: str, r: dict) -> dict:
+    規 = 規格(None, q) if r.get('判') == '答' and 開() else {}
+    if (規.get('取捨') or {}).get('來源') != '明示':
+        return r
+    try:
+        答, 說 = 套(r['答'], {'取捨': 規['取捨']})
+    except (TypeError, ValueError, ZeroDivisionError):
+        return r
+    return dict(r, 答=str(答), 精確答=str(r['答']), 答顯示=None, 答句=None) if 說 else r
+
 def 判分開():
     import sys as _s
     return os.environ.get('答案規格判分', '1') not in ('0', 'false', 'False') and '--舊判分' not in _s.argv

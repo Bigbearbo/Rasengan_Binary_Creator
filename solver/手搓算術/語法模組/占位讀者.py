@@ -2,6 +2,7 @@
 import json
 import re
 from pathlib import Path
+import 數詞
 import 詞形
 from 讀者寫行 import 一句, 數字
 _表 = json.loads(Path(__file__).with_name('占位讀者.json').read_text(encoding='utf-8'))
@@ -22,7 +23,8 @@ _主 = '(?:[A-Z][a-z]+|(?:[Tt]he|[Aa]) [a-z]+)'
 _裝 = [('要用', re.compile(f'The (?:minimum|fewest|least|smallest|lowest)(?: number of)? (?P<物>[a-z]+?)(?: (?:that (?:is|are) )?(?:needed|required|necessary))?{_為} is (?P<數>x)\\.?$')), ('要用', re.compile(f'(?:At least )?(?P<主>{_主}) (?:needs?|uses?|must (?:use|buy)) (?P<數>x) (?P<物>[a-z]+){_為}(?: at least)?\\.?$')), ('裝滿', re.compile(f'(?P<主>{_主}) (?:can |will |could )?(?:make|makes|fill|fills|prepare|prepares|pack|packs|complete) (?P<數>x) (?:(?:full|complete) (?P<物>[a-z]+)|(?P<物二>[a-z]+)(?: completely| up)?)\\.?$')), ('裝滿', re.compile('(?P<數>x) (?:full |complete )?(?P<物>[a-z]+) (?:(?:can|will|could) be|are|were) (?:completely )?(?:filled|made|packed)(?: completely| up)?\\.?$')), ('裝剩', re.compile(f'(?P<數>x) (?P<物>{_料}) (?:are|is|were|will be) left(?: over| unpacked)?(?: after (?:filling|packing|making) as many .+)?\\.?$'))]
 _盡量 = re.compile(f'{_主} (?:fills|packs|makes|filled|packed|made) as many (?:full )?(?P<物>[a-z]+) as (?:possible|(?:s?he|they|it) can)\\.?$')
 _裝進 = re.compile(f'(?:{_主} (?:packs?|packed|puts?|places?) (?P<數>\\d+) (?P<物>{_料}?)|(?P<數二>\\d+) (?P<物二>{_料}?) (?:must|need to|have to|are to) be (?:packed|put|placed)) (?:into|in) [a-z]+s\\.?$')
-_成 = '(?:\\d+(?:\\.\\d+)?%|\\d+ percent|\\d+/\\d+|half|(?:a|one|two|three|four|five|six|seven)[ -](?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?))'
+_整 = 數詞.串(數詞.整數詞(百=False, 打=False))
+_成 = f'(?:\\d+(?:\\.\\d+)?%|(?:\\d+|{_整}(?:-{_整})?) percent|\\d+/\\d+|half|(?:a|one|two|three|four|five|six|seven)[ -](?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?))'
 _幾成滿 = f'is(?: now| still| currently| initially| already| only)? (?P<成>{_成}) full(?: of (?P<料>[a-z]+(?: [a-z]+)?))?\\.?$'
 _器 = '(?:The |An? |Each |Another |This |His |Her |Their )?(?P<處>[A-Za-z][a-z]*(?: [A-Z]\\b)?(?: [a-z]+)?)'
 _滿 = [re.compile(f'{_器} (?:holds?|can hold|has a capacity of)(?: up to)? (?P<限>\\d+(?:\\.\\d+)?) (?P<單>[a-z]+)(?: of [a-z]+)?,? and {_幾成滿}'), re.compile(f'(?:The |An? |This )?(?P<限>\\d+(?:\\.\\d+)?)[ -](?P<單>[a-z]+) (?P<處>[a-z]+(?: [a-z]+)?) {_幾成滿}'), re.compile(f'{_器} (?:of|with a capacity of) (?P<限>\\d+(?:\\.\\d+)?) (?P<單>[a-z]+) {_幾成滿}'), re.compile(f'{_器} (?:is|was)(?: now| still| currently| initially| already| only)? (?:filled to|full to|at|filled to only) (?P<成>{_成}) (?:of )?(?:its |the )?(?:total |full |maximum )?capacity\\.?$'), re.compile(f'{_器} {_幾成滿}')]
@@ -220,6 +222,8 @@ def 讀(句: str) -> list:
 讀.__name__ = '占位讀者'
 
 def _在哪(筆, m, 移):
+    if m.groupdict().get('況') in _表['沒坐'] and (處 := (m.groupdict().get('處') or '')) and (_原(處) in ('stop', 'station')) and (len(處.split()) > 1) and (處.split()[0] not in ('first', 'second', 'third', 'next', 'last')):
+        return 筆.名(移 + m.start('處'), 移 + m.end('處'))
     if not m.groupdict().get('處') or _原(m['處']) in _表['不是地方'] or m['處'].split()[0] in ('first', 'second', 'third', 'gate'):
         if m.groupdict().get('處'):
             筆.用到('哪一站', 移 + m.start('處'), 移 + m.end('處'))

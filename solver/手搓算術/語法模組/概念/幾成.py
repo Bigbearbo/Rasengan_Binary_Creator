@@ -23,7 +23,10 @@ def _是混合(原形) -> bool:
 
 @lru_cache(None)
 def _是價錢(原形) -> bool:
+    from 概念.價錢 import 字表
     from 詞網帳 import wn
+    if 原形 in {*字表()['價名']} - {'tag', 'amount'}:
+        return True
     return any((p.name() in ('cost.n.01', 'monetary_value.n.01', 'financial_gain.n.01', 'sum.n.01', 'charge.n.01', 'discount.n.01') for x in wn.synsets(原形, 'n')[:3] for q in x.hypernym_paths() for p in q))
 
 def 讀全(行們們: list) -> list:
@@ -32,7 +35,7 @@ def 讀全(行們們: list) -> list:
     出 = []
     for i, 一句 in enumerate(行們們, 1):
         料, 同句 = (查行(一句), '')
-        for n in (_整群(料, n) for n in 料.全部('數')):
+        for n in (_整群(料, n) for n in [*料.全部('數'), *_說動作全部(料)]):
             if n.get('整群') == '不知道':
                 出.append(語.行('不懂', '幾成', f"{n['原字']} 前面有個字沒讀到", f'第{i}句'))
                 continue
@@ -50,15 +53,31 @@ def 讀全(行們們: list) -> list:
                         出.append(語.行('再加', 再, 格['數位']))
     return 出
 
+def _說動作全部(料) -> list:
+    出 = []
+    for m in 料.全部('修'):
+        受們 = [r['誰'] for r in 料.全部('角') if r['號'] == m['號'] and r['角色'] == '受'] if m['號'] in 料.類 and '全部' in 字的用處(m['修']) else []
+        if len(受們) == 1 and (not 料.數.get(受們[0])) and (int((料.卡.get(受們[0]) or {}).get('位') or 10 ** 6) < int(m['位'])):
+            出.append({'值': 'all', '原字': m['修'], '位': m['位'], '跟': 受們[0], '怎麼跟': '幾個'})
+    return 出
+
 def _整群(料, n) -> dict:
-    if not n['跟'] or n['怎麼跟'] not in ('其中', '幾個') or n['跟'].startswith('時間') or ('全部' not in 字的用處(n['原字'])):
+    if not n['跟'] or n['怎麼跟'] not in ('其中', '幾個') or n['跟'].startswith('時間') or ('全部' not in 字的用處(n['原字']) and (not _一個不剩(料, n))):
         return n
     if any((m is not n and m['值'][:1].isdigit() for m in 料.數.get(n['跟'], []))):
         return n
     位 = int(n['位'] or 0)
     沒讀 = {d['號'] for d in 料.全部('沒讀')}
-    前面有 = 位 == 0 or any((d.get('號') not in 沒讀 and d['位'] and (int(d['位']) + len(d.get('原字') or d['修']) + 1 == 位) for 頭 in ('字', '詞', '動', '代', '數', '修') for d in 料.全部(頭)))
+    前面有 = 位 == 0 or any((d.get('號') not in 沒讀 and d['位'] and (位 - int(d['位']) - len(d.get('原字') or d['修']) in (0, 1, 2)) for 頭 in ('字', '詞', '動', '代', '數', '修') for d in 料.全部(頭)))
     return {**n, '值': '1', '怎麼跟': '其中', '整群': '是' if 前面有 else '不知道'}
+
+def _拿走(料, 動) -> bool:
+    import 移轉部件
+    頭 = 動 and 移轉部件.兩頭(料.行們, 動)
+    return bool(頭) and 頭[0] != '外'
+
+def _一個不剩(料, n) -> bool:
+    return n['值'] in ('every', 'each') and len([m for m in 料.全部('數') if m['原字'].lower() not in ('a', 'an', 'one')]) == 1 and any((d['誰'] == n['跟'] and d['角色'] in ('受', '主') and _拿走(料, d['號']) for d in 料.全部('角')))
 
 def _成分(料, n) -> bool:
     return n['怎麼跟'] == '幾個' and '/' in n['值'] and (F(n['值']) < 1) and (料.卡.get(n['跟'], {}).get('單複') == '單') and (not n['跟'].startswith(('度量', '時間'))) and any((d['誰'] == n['跟'] and d['角色'] == '樣' and (料.類.get(d['號']) == '是') for d in 料.全部('角')))
@@ -110,7 +129,7 @@ def _一個(料, n, i):
     比 = 其他('比') or (n['怎麼跟'] == '幾成' and (料.修是(跟, '比多少') or 料.修是(跟, '又一份')))
     if 比:
         return None
-    if n['怎麼跟'] == '省略' and 'off' in 料.有字 | {m['修'].lower() for ms in 料.修.values() for m in ms}:
+    if n['怎麼跟'] == '省略' and (not (色 == '主' and 料.類.get(動) == '移動')) and ('off' in 料.有字 | {m['修'].lower() for ms in 料.修.values() for m in ms}):
         return None
 
     def 行(誰, 樣, 怎麼):
@@ -150,7 +169,9 @@ def _一個(料, n, i):
         return 語.行('不懂', '幾成', f"{n['原字']} 這件事還沒發生", f'第{i}句')
     誰 = [跟] if n['怎麼跟'] != '省略' else [d['誰'] for d in 角 if d['號'] == 跟 and d['角色'] == '內' and (d['誰'] in 料.卡)]
     走了 = 這時 != '能' and 料.類.get(動) in ('移動', *_減) and (色 == '主') and {m['修'].lower() for m in 料.修.get(動, [])} & {'away', 'out', 'off'}
-    if (料.類.get(動) in ('移動', *_減) and 色 == '受' or 走了) and (not 其他('為')):
+    走了 = 走了 or (這時 != '能' and 色 == '主' and (not 被動) and (not 其他('受')) and (料.類.get(動) in ('移動', '做')) and _拿走(料, 動))
+    換地方 = 料.類.get(動) in ('放', '拿到') and (其他('從') or (料.類[動] == '放' and (其他('到') or any((d['號'] == 動 and d['角色'] == '處' and (d['依據'] == '語序') for d in 角)))))
+    if ((料.類.get(動) in ('移動', *_減) or 換地方 or _拿走(料, 動)) and 色 == '受' or 走了) and (not 其他('為')):
         return 行(號們(誰), '', '拿走')
     if 色 == '樣' and 誰:
         return 行(號們(誰), 號們(主), '佔')

@@ -27,7 +27,9 @@ def _誰(查, 度):
         if len(件) != 1:
             return None
         動 = 件[0]['號']
-    if not 查.是動(動) or 查.卡[動]['情形'] != '發生' or 件[0]['角色'] not in ('受', '樣') or any((r['角色'] in ('比', '倍') for r in 查.角.get(動, []))):
+    if 查.是動(動) and 件[0]['角色'] == '量' and (查.小寫(件[0]['依據']) in _表()['樣']):
+        件, 重 = ([{**件[0], '角色': '受'}], 件[0]['依據'])
+    if not 查.是動(動) or 查.卡[動]['情形'] not in ('發生', '沒說') or 件[0]['角色'] not in ('受', '樣') or any((r['角色'] in ('比', '倍') for r in 查.角.get(動, []))):
         return None
     主 = 查.誰(動, '主')
     if len(主) == 1 and _是(('字',), 主[0]):
@@ -42,10 +44,10 @@ def _誰(查, 度):
         主 = 查.誰(重, '屬') + 查.誰(重, '內')
     elif 查.類.get(動) == '是' and 件[0]['角色'] == '樣' and (not 重) and _就是(查, 主[0], 動):
         pass
-    elif 查.卡[動]['原形'] not in _表()['動'] and (not (重 and 查.類.get(動) == '有')):
+    elif 查.卡[動]['原形'] not in _表()['動'] and (not (重 and (查.類.get(動) == '有' or 查.小寫(重) in _表()['樣']))):
         return None
     修 = {m['修'].lower() for m in 查.修.get(重, [])} if 重 else set()
-    if len(主) != 1 or 修 - set(_表()['合']):
+    if len(主) != 1 or 主[0] not in 查.卡 or 修 - set(_表()['合']):
         return None
     return (主[0], 重 or 動, bool(修 or 查.誰(動, '共') or any((r['角色'] == '共' for r in 查.角.get(動, [])))), 動)
 
@@ -59,7 +61,7 @@ def _一個還是一起(查, 誰, 合, 動) -> str:
     幾 = [n for n in 查.數.get(誰, []) if n['怎麼跟'] in ('幾個', '其中')]
     每 = _說每個(查, 誰, 動)
     幾個 = [Fraction(n['值']) for n in 幾 if n['值'].replace('/', '').isdigit()]
-    多 = '多' in 查.卡[誰].get('單複', 查.卡[誰].get('線索', '')) or any((k != 1 for k in 幾個))
+    多 = '多' in 查.卡[誰].get('單複', 查.卡[誰].get('線索', '')) and 1 not in 幾個 or any((k != 1 for k in 幾個))
     if 合:
         return '合重' if 多 and (not 每) else ''
     if 每 or not 多:

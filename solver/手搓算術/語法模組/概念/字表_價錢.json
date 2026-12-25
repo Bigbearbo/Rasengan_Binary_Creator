@@ -1,5 +1,19 @@
 {
  "說明": "概念 價錢 的字（視窗opus2號 2026-12-24 第2版）。漲跌的動詞先查主線 量少幾成.json，再問詞網；這裡只放兩邊都沒有的。",
+ "多久一次": [
+  "hourly",
+  "daily",
+  "weekly",
+  "monthly",
+  "yearly",
+  "annual"
+ ],
+ "按期付的": [
+  "salary",
+  "wage",
+  "rent",
+  "allowance"
+ ],
  "價名": [
   "price",
   "cost",
@@ -107,7 +121,11 @@
   "total",
   "combined",
   "altogether",
-  "together"
+  "together",
+  "一共",
+  "總共",
+  "共",
+  "合計"
  ],
  "只用在價錢": [
   "off",

@@ -44,7 +44,8 @@ def 數們(x) -> list[tuple[F, bool, int]]:
     return 出
 
 def 該拒(標) -> bool:
-    return str(標).strip(' .').lower() in ('拒', 'x', 'none', 'refuse', 'refused', 'cannot be determined', 'not enough information', '無法計算', '條件不足')
+    字 = str(標).strip(' .*').lower()
+    return 字 in ('拒', 'x', 'none') or bool(re.match("(?:the answer )?(?:should |must )?(?:be )?(?:refuse|refusal|can ?not be (?:determined|answered|solved)|can't be (?:determined|answered|solved)|cannot determine|not enough info|insufficient info|not (?:determinable|answerable)|undetermined|unanswerable|unknown\\b)|拒答|應拒|該拒|不該答|不能答|無法(?:計算|判斷|確定|作答|回答)|(?:條件|資料|資訊)不足|題目沒說", 字))
 
 def _除得盡(v: F) -> bool:
     d = v.denominator
@@ -92,7 +93,7 @@ def 同(答, 標) -> bool:
 _例 = [('50 m2', '50', 1), ('50 m²', '50', 1), ('50m^2', '50', 1), ('50 m**2', '50', 1), ('5 cm3', '5', 1), ('12 m2', '2', 0), ('50 m2', '502', 0), ('1,200', '1200', 1), ('$1,200', 1200, 1), ('1,200', '1', 0), ('$45.00', '45', 1), ('45 dollars', '$45', 1), ('-$5', '-5', 1), ('−5', '-5', 1), ('−5', '5', 0), ('3/4', '0.75', 1), ('0.75', '3/4', 1), ('1/2', '1/3', 0), ('1 1/2', '3/2', 1), ('1½', '3/2', 1), ('½', '0.5', 1), ('1 1/2', '1', 0), ('1½', '1', 0), ('11/2', '3/2', 0), ('75%', '75', 1), ('75%', '3/4', 1), ('75%', '0.75', 1), ('0.75', '75', 0), ('75%', '7.5', 0), ('20 %', '20', 1), ('0.5%', '0.5', 1), ('x = 12', '12', 1), ('3 * 4 = 12', '12', 1), ('3 * 4 = 12', '3', 0), ('**12**', '12', 1), ('12.', '12', 1), ('12.0', '12', 1), ('Answer: 12 apples', '12', 1), ('12 個', '12', 1), ('twelve', '12', 1), ('twenty-four apples', '24', 1), ('twelve', '2', 0), ('one half', '1/2', 1), ('3.33', '10/3', 1), ('3.33', '3.34', 0), ('3.33', '3', 0), ('2.35', '2.345', 0), ('3.3', '10/3', 0), ('10/3', '3.33', 1), ('0.67', '2/3', 1), ('0.66', '2/3', 0), ('\\frac{3}{4}', '3/4', 1), ('\\boxed{12}', '12', 1), ('$\\frac{3}{4}$', '4', 0), ('３０', '30', 1), ('23, 12', '23', 0), ('23, 12', '23, 12', 1), ('23, 12', '12, 23', 0), ('5 和 3', '5', 0), ('12 cm by 5 cm', '12', 0), ('5 remainder 2', '5', 0), ('2 h 30 min', '150', 1), ('2 hours 30 minutes', '2.5', 1), ('2 h 30 min', '2', 0), ('2 h 30 min', '30', 0), ('150', '2 h 30 min', 1), ('10:30 a.m.', '10:30', 1), ('9:45', '9:30', 0), ('9:30 am', '9:30 pm', 0), ('9:30', '9', 0), ('80&81', '81', 1), ('80&81', '82', 0), ('3&拒', '3', 1), ('拒', '3', 0), ('yes', 'Yes', 1), ('yes', 'no', 0), ('12', None, 0)]
 if __name__ == '__main__':
     敗 = [(標, 答, 同(答, 標), bool(該)) for 標, 答, 該 in _例 if 同(答, 標) != bool(該)]
-    敗 += [('該拒', x) for x, 該 in (('refuse', True), ('拒', True), ('Cannot be determined.', True), ('x = 12', False), ('0', False), ('none of them', False)) if 該拒(x) != 該]
+    敗 += [('該拒', x) for x, 該 in (('refuse', True), ('拒', True), ('Cannot be determined.', True), ('x = 12', False), ('Cannot be determined (price is missing)', True), ('Not enough information', True), ('資訊不足，無法判斷', True), ('unknown', True), ('5 unknown coins', False), ('12 refused orders', False), ('0', False), ('none of them', False)) if 該拒(x) != 該]
     print(f'對答案 自測 過 {len(_例) - len(敗)}／敗 {len(敗)}')
     for x in 敗:
         print('敗（標答、答、得、該）', x)

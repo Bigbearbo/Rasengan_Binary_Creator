@@ -28,6 +28,10 @@ def _量什麼(單位: str) -> str:
 def _只說哪一種(字: str) -> bool:
     return not 字的用處(字) and 字.isalpha() and (字 not in {**倍數詞, **數詞.分母值, **數詞.倍}) and (not 約略量.拆(f'Tom has {字} 5 pens.')[1])
 
+def _幾個路口(料, 動, x) -> bool:
+    from 事實_做量 import _是運動
+    return '街上量路的' in 字的用處(料.原形(x)) and _是運動(動['原形'])
+
 class _不懂(Exception):
     pass
 
@@ -40,7 +44,7 @@ class 看趟(查行):
         return _量什麼(self.原形(號)) == 什麼
 
     def 值(self, 號, 可省=False) -> str:
-        們 = [d['值'] for d in self.數.get(號, []) if d['怎麼跟'] in ('幾個', '次數')]
+        們 = [d['值'] for d in self.數.get(號, []) if d['怎麼跟'] in ('幾個', '次數') or (d['怎麼跟'] == '其中' and self.是(號, '時間') and (self.卡[號]['單複'] == '單'))]
         數們 = [v for v in 們 if _是數(v)]
         if 可省 and any((d['原字'].lower() in 倍數詞 for d in self.數.get(號, []))):
             raise _不懂(f'{self.字(號)} 前面說的是幾次')
@@ -90,7 +94,7 @@ class 看趟(查行):
             return 們.pop() if len(們) == 1 else '空'
         if self.是代(主[0]) and self.卡[主[0]]['線索'].startswith('東西'):
             花 = [w['號'] for w in self.動們 if 主[0] in self.誰(w['號'], '主') and any((self.型別(x) == '時間' for x in self.誰(w['號'], '受') + self.誰(w['號'], '久')))]
-            後 = [w['號'] for w in self.動們 if 花 and w['號'] != 花[0]]
+            後 = [w['號'] for w in self.動們 if 花 and w['號'] not in 花 and (主[0] not in self.誰(w['號'], '主'))]
             if 花 and (後 or any((self.是人(x) for x in self.誰(花[0], '受') + self.誰(花[0], '到')))):
                 人 = [x for x in self.誰(花[0], '受') + self.誰(花[0], '到') + (self.誰(後[0], '主') if 後 else []) if self.是人(x)]
                 return 人[0] if 人 else '空'
@@ -98,6 +102,15 @@ class 看趟(查行):
 
     def 角色是(self, 動, 號, 角) -> bool:
         return any((d['誰'] == 號 and d['角色'] == 角 for d in self.角.get(動, [])))
+
+@lru_cache(None)
+def _是停(名: str, 詞性: str) -> bool:
+    from 詞網帳 import wn
+    停 = {'stop.v.01', 'stop.v.05', 'discontinue.v.01', 'interrupt.v.01', 'rest.v.01', 'rest.v.05', 'stop.n.01', 'stop.n.02', 'interruption.n.02', 'inactivity.n.03', 'pause.n.01'}
+    return any((h.name() in 停 for s in wn.synsets(名, 詞性)[:2] for 路 in s.hypernym_paths() for h in 路))
+
+def 停著(料, 動) -> bool:
+    return _是停(動['原形'].lower(), 'v') or any((_是停(料.原形(x).lower(), 'n') for x in 料.誰(動['號'], '受') + 料.誰(動['號'], '主') if x in 料.卡 and (not 料.是人(x))))
 
 def _是數(v) -> bool:
     try:
@@ -126,6 +139,21 @@ def _回來(料, 動) -> str:
                 return 號
     return ''
 
+def _走回去(料, 動) -> str:
+    if '移動' not in str(料.類.get(動['號'])) or 料.誰(動['號'], '受') or any((d['角色'] != '主' and 料.數.get(d['誰']) for d in 料.角.get(動['號'], []))):
+        return ''
+    if '自己就是回來' in 字的用處(動['原形']):
+        return 動['號']
+    return next((號 for 號, c in 料.卡.items() for d in 料.全部('修') if d['號'] == 動['號'] and {'回來', '回家'} & 字的用處(d['修']) and (c.get('位') == d['位'])), '')
+
+def _走去(料, 動) -> str:
+    到 = 料.誰(動['號'], '到')
+    if any(('回來' in 字的用處(d['修']) for d in 料.全部('修') if d['號'] == 動['號'])):
+        return ''
+    if '移動' not in str(料.類.get(動['號'])) or 料.誰(動['號'], '受') or len(到) != 1 or (料.型別(到[0]) in ('人', '動物', '時間', '度量', '錢', '字', '不明')) or any((料.數.get(d['誰']) for d in 料.角.get(動['號'], []) if d['角色'] != '主')) or (not 料.是人(料.誰(動['號'], '主')[0])):
+        return ''
+    return 到[0] if 料.卡.get(到[0], {}).get('位') else ''
+
 def _來回的趟(料, 動) -> list:
     return [x for x in 料.誰(動['號'], '受') if 料.原形(x) == 'trip' and any(('來回' in 字的用處(m['修']) for m in 料.修.get(x, [])))]
 
@@ -146,6 +174,10 @@ def _來回(料, 出) -> list:
                 行.append(語.行('來回', 主[0], 動['號'], 數[0] if 數 else 1, f"{料.字(趟們[0])}@{料.卡[趟們[0]]['位']}"))
         elif (回 := _回來(料, 動)):
             行.append(語.行('來回', 主[0], 動['號'], 1, f"{料.字(回)}@{料.卡[回]['位']}"))
+        elif (回 := _走回去(料, 動)):
+            行.append(語.行('來回', 主[0], 動['號'], '1/2', f"{(料.字(回) if 回 != 動['號'] else 動['原字'])}@{(料.卡.get(回) or 動)['位']}"))
+        elif len(料.動們) == 1 and (去 := _走去(料, 動)):
+            行.append(語.行('來回', 主[0], 動['號'], '1/2', f"{料.字(去)}@{料.卡[去]['位']}"))
     return 行
 
 def 單趟(料) -> bool:
@@ -169,7 +201,10 @@ def _一件(料, 動) -> list:
     if 次們 and any((料.卡.get(y, {}).get('位') and int(料.卡[y]['位']) == int(料.卡[次們[0]]['位']) + len(料.卡[次們[0]]['原字']) + 1 for x in 料.誰(號, '受') for y in (x, *料.誰(x, '屬')))):
         raise _不懂('是幾次，還是幾倍')
     掛 = {x: 每x[0] for _, x in 物們 if (每x := [t for t in 料.誰(x, '每') if 料.是一段(t)])}
-    if any((x not in 每 and x not in 久們 and (x not in 假每) for x in 料.誰(號, '每'))) or (any((數是(n, '每一個') for x in 料.誰(號, '主') for n in 料.數.get(x, []))) and 每):
+    if any((x not in 每 and x not in 久們 and (x not in 假每) for x in 料.誰(號, '每'))):
+        return []
+    每一個做 = bool(每) and any((數是(n, '每一個') for x in 料.誰(號, '主') for n in 料.數.get(x, [])))
+    if 每一個做 and (not 久們):
         return []
     if 每 and (not 掛) and ({x for _, x in 物們} <= {*(趟 := _來回的趟(料, 動))}) and (趟 or _回來(料, 動)):
         return []
@@ -181,6 +216,8 @@ def _一件(料, 動) -> list:
         候 = 速裡 if len(速裡) == 1 == len(set(每)) else 候
         for t in dict.fromkeys(每):
             這 = 候 if len(候) == 1 and len(set(每)) == 1 and (候[0] in 速裡 or not 前一個數(料, t) or 緊跟(料, 候[0], t)) else [x for x in 候 if x not in 掛 and 緊跟(料, x, t)]
+            if not 這 and len(set(每)) == 1 and (位(料, t) < int(動['位'] or 0)):
+                這 = [x for x in 候 if x not in 久們]
             if len(這) != 1:
                 raise _不懂(f'每 {料.字(t)} 是跟哪個數一組')
             掛[這[0]] = t
@@ -190,12 +227,12 @@ def _一件(料, 動) -> list:
         if x in 歸別人 or (料.型別(x) == '錢' and x not in 掛):
             continue
         每次 = x not in 次們 and x not in 掛 and 次們 and 是每次(料, d, x, 次們[0], 掛.get(次們[0], ''))
-        種 = '快' if x in 掛 or 每次 else '次' if x in 次們 else '久' if 料.是(x, '時間') or (d['角色'] == '久' and 料.型別(x) == '時間') else '遠' if 料.是(x, '長度') else ''
-        if not 種 or (d['角色'] == '處' and x == d['誰'] and (種 != '快')):
+        種 = '快' if x in 掛 or 每次 else '次' if x in 次們 else '久' if 料.是(x, '時間') or (d['角色'] == '久' and 料.型別(x) == '時間') else '遠' if 料.是(x, '長度') or _幾個路口(料, 動, x) else ''
+        if not 種 or (d['角色'] == '處' and x == d['誰'] and (種 != '快')) or (每一個做 and 種 != '久'):
             continue
         if 種 != '快' and 料.誰(號, '樣'):
             continue
-        if d['寫的'] == '跟誰比' and d['依據'] not in 次們:
+        if d['寫的'] == '跟誰比' and d['依據'] not in 次們 and (not {'回來', '回家'} & (字的用處(d['依據']) | 字的用處(料.字(d['依據']) if d['依據'] in 料.卡 else ''))):
             raise _不懂(f'{料.字(x)} 是在比')
         if 種 == '快' and 料.型別(x) == '人' and any((料.是代(m) and 料.卡[m]['線索'].startswith('東西') for m in 料.誰(號, '主'))):
             raise _不懂(f'{料.字(x)} 是做的人，還是做出來的')
@@ -220,7 +257,8 @@ def _一件(料, 動) -> list:
         方向 = 種 in ('遠', '久') and (not 每次) and 單趟(料)
         種 = '快' if 方向 else 種
         每幾, 每什麼 = (料.值(掛[x], True), 料.原形(掛[x])) if x in 掛 else ('1', 'time') if 每次 else ('1', 'way') if 方向 else ('', '')
-        件.append((位(料, x), 主, 號, 種, 料.值(x), 'time' if x in 次們 else 料.原形(x), 每幾, 每什麼, 動['情形']))
+        情形 = '停著' if 種 == '久' and 動['情形'] in ('發生', '沒說') and 停著(料, 動) else 動['情形']
+        件.append((位(料, x), 主, 號, 種, 料.值(x), 'time' if x in 次們 else 料.原形(x), 每幾, 每什麼, 情形))
     if 件 and any((not _是數(n['值']) for x in 料.誰(號, '為') for n in 料.數.get(x, []))):
         raise _不懂('每多少走這麼遠')
     順 = sorted(件)
@@ -253,7 +291,9 @@ def 說何時(料, 動, d) -> bool:
     if d['角色'] == '量' and 料.型別(d['誰']) == '時間':
         return bool({'往前', '往後'} & (字的用處(d['依據']) | 字的用處(料.字(d['依據']))))
     from .多久 import 變成幾歲
-    return d['角色'] == '久' and 動['情形'] == '還沒' and (料.類.get(動['號']) in ('是', '有') or 變成幾歲(動['原形'])) and (not d['依據'] or '再過' in 字的用處(d['依據']))
+    import 移轉部件
+    問 = 料.類.get(動['號']) in ('有', '是') and 動['原形'] not in 移轉部件.字['加動詞'] and any((n['原字'] == 'x' for x in 料.誰(動['號'], '受') for n in 料.數.get(x, [])))
+    return d['角色'] == '久' and (動['情形'] == '還沒' or 問) and (料.類.get(動['號']) in ('是', '有') or 變成幾歲(動['原形'])) and (not d['依據'] or '再過' in 字的用處(d['依據']))
 
 def 位(料, x) -> int:
     們 = [int(n['位']) for n in 料.數[x] if n['位']] or ([int(料.卡[x]['位'])] if 料.卡.get(x, {}).get('位') else [])
@@ -266,7 +306,7 @@ def 緊跟(料, x, 每) -> bool:
 
 def 前一個數(料, 每) -> str:
     此 = 料.卡[每]['位']
-    前 = [(位(料, y), y) for y in 料.數 if y in 料.卡 and y != 每 and any((n['位'] and _是數(n['值']) for n in 料.數[y]))]
+    前 = [(位(料, y), y) for y in 料.數 if y in 料.卡 and y != 每 and any((n['位'] and _是數(n['值']) and (not (n['值'] == '1' and (not n['原字'].isdigit()))) for n in 料.數[y]))]
     return max((p for p in 前 if 此 and p[0] < int(此)), default=(0, ''))[1]
 
 def _疑(料, 出) -> None:

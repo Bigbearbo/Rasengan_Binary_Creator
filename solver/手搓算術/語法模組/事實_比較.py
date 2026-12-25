@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 from fractions import Fraction as F
+from 基本.查 import 動作類
 from 事實種類 import 一種, 分不清, 性質, 沒做過, 登記
 
 @登記
@@ -11,7 +12,7 @@ class 比較(一種):
         return '事' in 性質(參)
 
     def 帳格(self, 參):
-        return [(x, 參[2]) for x in 參[:2] if x != '外']
+        return [(p, 參[2]) for x in 參[:2] if x != '外' for p in str(x).split('+')]
 
     def 旁邊的人(self, 參, 代):
         們 = super().旁邊的人(參, 代)
@@ -37,16 +38,19 @@ class 比較(一種):
         return {o for 誰 in 帳.可能是(f[4]) for o, _ in 帳.有的(誰, f[1])}
 
     def 變成(self, f, 看):
-        super().變成(f, 看)
         動 = 性質(f).get('事')
+        super().變成(f if 動 or 看.問 else [*f[:4], '', *f[5:]], 看)
         if not 動 and (not 看.問) and (看.說的時候(f) == '現在') and any((g[0] == '量' and g[3] == f[3] and (g[5 if len(g) > 6 else 4] == f[5]) for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != f[1])):
             raise 分不清(f'{看.叫(f[3])} 以前有幾個說過了，現在又用比較講，中間變了多少還不會算')
-        動 = 性質(f).get('事')
+        動, 甲, 乙, 物, 型, 值 = (性質(f).get('事'), *f[3:8])
+        if (底數 := 性質(f).get('底數')) and (not 動) and (not 看.問):
+            出 = ['量', *f[1:3], 甲, 物, 從數算(底數, 型, 值)]
+            看.抄來源(f, 出, '持有')
+            return [出]
         if not 動 or 看.問:
             return [f]
-        甲, 乙, 物, 型, 值 = f[3:8]
         型, 值 = 化(型, 值)
-        if (質 := {k: v for k, v in 性質(f).items() if k in ('底時', '底事')}):
+        if (質 := {k: v for k, v in 性質(f).items() if k in ('底時', '底事', '底數')}):
             return [self.照底算(f, 看, 甲, 乙, 物, 型, 值, 質)]
         try:
             g = _那次(乙, 物, 動, 看, _哪天(f, 看))
@@ -62,13 +66,16 @@ class 比較(一種):
         向 = __import__('每句出事實')._方向().get(動.lower())
         if 向 not in ('得', '失'):
             raise 分不清(f'{動} 是多出來還是少掉，不知道')
-        if '底事' in 質:
+        if '底數' in 質:
+            數 = str(寫的數(性質(f)['底數']))
+        elif '底事' in 質:
             數 = 看.那筆的數(_那次(乙, 物, 質['底事'], 看))
         else:
             if not any(((乙, 物) in 看.帳格(看.換(g, 看.帳.填)) for g in 看.帳.事實 if g[1] != f[1])):
                 raise 分不清(f'{看.叫(乙)} 那時候有幾個 {看.叫(物)}，沒說')
             數 = f"{乙}.{物}@t{(0 if 質['底時'] == '最初' else int(f[2][1:]) - 1)}"
-        新 = ['移轉', *f[1:3], *(('外', 甲) if 向 == '得' else (甲, '外')), 物, ['算', 型, 數, 值]]
+        收 = 乙 if 質.get('底時') == '手上' and 乙 != 甲 and (動作類(看.原形(動)) == '交出去') and (not {字.lower() for _, _, 字 in 看.文們(f)} & {'away', 'out'}) else '外'
+        新 = ['移轉', *f[1:3], *(('外', 甲) if 向 == '得' else (甲, 收)), 物, ['算', 型, 數, 值]]
         看.抄來源(f, 新, 看.原形(動))
         return 新
 
@@ -81,7 +88,13 @@ class 比較(一種):
             別 = 看.哪天(要) - {日} if 日 else set()
             if 日 and len(別) != 1:
                 raise 分不清('兩邊各是哪一天，沒說清楚')
-            a, b = (看.那筆的數(_那次(x, 物, 動, 看, d)) for x, d in ((甲, next(iter(別), '')), (乙, 日)))
+            a, b = (看.那筆的數(_那次(x, 物, 哪件, 看, d)) for x, 哪件, d in ((甲, 動, next(iter(別), '')), (乙, 性質(要).get('乙事', 動), 日)))
+        elif 甲 == 乙 and 性質(要).get('底時') == '最初':
+            if not (格 := 看.格們(甲, 物)):
+                return (None, f'表上沒有 {看.叫(甲)} 的 {看.叫(物)}')
+            if not any((g[0] in ('移轉', '取分', '變倍', '升降') and 甲 in g[3:5] and 看.同類(物, [g[5]] if len(g) > 5 else [g[4]]) for g in 事們)):
+                raise 分不清(f'{看.叫(甲)} 的 {看.叫(物)} 有沒有變過，沒說')
+            a, b = (f"({' + '.join(格)})", f"({' + '.join((re.sub('@t[0-9]+$', '@t0', g) for g in 格))})")
         else:
             格甲, 格乙 = (看.格們(甲, 物), 看.格們(乙, 物))
             if not 格甲 or not 格乙:
@@ -93,10 +106,26 @@ class 比較(一種):
 
     def 入簿(self, 號, t, 參, 簿):
         甲, 乙, 物, 型, 值 = 參[:5]
+        if '+' in 乙:
+            合 = 簿.未知('合')
+            簿.寫('加總', f'{號}合', t, 合, [f'{p}.{物}@t{t}' for p in 乙.split('+')])
+            return 簿.寫('量', 號, t, 甲, 物, 算(簿, 型, 合, 簿.值(值), 物, t))
         簿.寫(self.名, 號, t, 簿.值(甲), 簿.值(乙), 物, *(x if x in ('差', '倍') else 簿.值(x) for x in 化(型, 值)))
 
 def 化(型, 值) -> tuple:
     return ('倍', str(1 + F(值) * (1 if 型 == '多成' else -1))) if 型 in ('多成', '少成') and re.fullmatch('[\\d./]+', 值) else (型, 值)
+
+def 寫的數(字: str) -> F:
+    from 數詞 import 整數詞
+    詞們, 塊們 = (整數詞(打=False), 字.strip('"').lstrip('$').replace(',', '').lower().split('-'))
+    try:
+        return sum((F(詞們.get(x, x)) for x in 塊們))
+    except ValueError:
+        raise 分不清(f'{字} 是多少，還不會讀') from None
+
+def 從數算(底數: str, 型: str, 值: str) -> str:
+    (型, 值), 底 = (化(型, 值), 寫的數(底數))
+    return str(底 + F(值) if 型 == '差' else 底 * F(值))
 
 def 算(簿, 型, 底, 值, 物, t) -> str:
     型, 值 = 化(型, 值)

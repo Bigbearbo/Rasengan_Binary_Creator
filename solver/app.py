@@ -239,7 +239,8 @@ def _solve_steps(text, version=FACT):
         return
     # 12-21 使用者 08:40「跑完題目，原本的跑題條那裡輸出整體成績，這樣我就不用往下拉」（規格：發布\Space頁面規格.md）
     if graded:
-        top = f"### ✅ Done / 跑完：right / 對 **{right + nright}** · wrong / 錯 **{wrong + nwrong}** · refused / 拒 **{ref}**（total / 共 {n}）"
+        總, 細 = _score_line([_kind(a, g) for c, a, g, v in results])
+        top = f"### ✅ Done / 跑完：{總}（total / 共 {n}）\n\n{細}"
     else:
         top = f"### ✅ Done / 跑完：answered / 答 **{main + note}** · refused / 拒 **{ref}**（total / 共 {n}；no gold / 沒給答案）"
     head = top + "\n\n" + summ + "\n\n---\n\n" + "\n\n---\n\n".join(rows) + "\n\n---" + corr_md + "\n\n" + summ
@@ -261,6 +262,28 @@ def _may_refuse(gold):
     """標答寫「不該答」：Answer: refuse、3 & refuse、拒。"""
     from 工具.對答案 import 該拒
     return gold is not None and any(該拒(x) for x in str(gold).split("&"))
+
+
+_KINDS = {"答對": "answered right / 答對", "該拒而拒": "rightly refused / 該拒絕而拒絕", "答錯": "answered wrong / 答錯",
+          "該拒卻答": "should have refused / 該拒絕卻答了", "不會": "could not answer / 不會答"}
+
+
+def _kind(ans, gold):
+    """一題算哪一種（貼題和上傳檔案共用）。對＝答對＋該拒而拒；錯＝答錯＋該拒卻答；拒＝不會（使用者 12-26 06:46「把題目該拒絕的寫拒絕算對，輸出成績時再細分」）。"""
+    if gold is None:
+        return None
+    if ans is None:
+        return "該拒而拒" if _may_refuse(gold) else "不會"
+    if _same(ans, gold):
+        return "答對"
+    return "該拒卻答" if all(_may_refuse(x) for x in str(gold).split("&")) else "答錯"
+
+
+def _score_line(kinds):
+    """成績一行：先總數，再細分。"""
+    n = {k: sum(1 for x in kinds if x == k) for k in _KINDS}
+    return (f"right / 對 **{n['答對'] + n['該拒而拒']}** · wrong / 錯 **{n['答錯'] + n['該拒卻答']}** · could not answer / 不會 **{n['不會']}**",
+            " · ".join(f"{_KINDS[k]} {v}" for k, v in n.items()))
 
 
 def _verdict(ans, gold):
@@ -525,13 +548,14 @@ def test_file(f, version=FACT):
             if d.get("raw", {}).get("判") == "錯誤":
                 raise RuntimeError(d["refusal"])
             v, col, ans = _file_judge(d, t["標"])
+            kind = _kind(ans, t["標"]) if col != "通報" else None
         except Exception as ex:     # noqa: BLE001
-            v, col, ans = "例外", "例外", f"{type(ex).__name__}"
+            v, col, ans, kind = "例外", "例外", f"{type(ex).__name__}", None
         count[v] += 1
         by_type[str(t.get("類") or "")][v] += 1
         if v == "錯":
             wrong.append((t["號"], text, ans, t["標"]))
-        rows.append({"version": "中文版" if _is_zh(text) else version, "id": t["號"], "verdict": v, "column": col, "answer": None if ans is None else str(ans),
+        rows.append({"version": "中文版" if _is_zh(text) else version, "id": t["號"], "verdict": v, "kind": kind, "column": col, "answer": None if ans is None else str(ans),
                      "gold": t["標"], "type": t.get("類") or "", "problem": text,
                      # 12-22 使用者 12:09「跑慢的再覆驗就行」：帶拒因，回歸端才分得出「逾時」和「真的拒答」
                      "refusal": str(d.get("refusal") or "")[:200] if v == "拒" and isinstance(d, dict) else "",
@@ -546,6 +570,8 @@ def test_file(f, version=FACT):
     names = {"對": "right / 對", "錯": "wrong / 錯", "拒": "refused / 拒", "通報": "notice column only / 只在通報欄",
              "答": "answered, no gold / 有答無標答", "例外": "engine exception / 例外"}
     md = (f"English / 英文 · {version} · code / 程式版本 `{commit}`\n\n**{len(items)} problems / 題** — " + " · ".join(f"{names[k]}: **{count[k]}**" for k in names if count[k]) + note)
+    if any(r["kind"] for r in rows):
+        md += "\n\n" + "  \n".join(_score_line([r["kind"] for r in rows]))
     if len(by_type) > 1:
         md += "\n\n**By type / 分類小計**  \n" + "  \n".join(
             f"{k or '(no type / 無類)'}: " + ", ".join(f"{names[x].split(' /')[0]} {c[x]}" for x in names if c[x])

@@ -45,8 +45,8 @@ def 載(題檔, 果檔):
     return 出
 
 def 載帳(紋):
-    import sqlite3
-    c = sqlite3.connect('file:__internal__/Space結果帳.sqlite?mode=ro', uri=True)
+    import Space回歸
+    c = Space回歸._庫()
     出 = []
     for 題, 結 in c.execute("select 題目, 結果 from 結果 where 版本=? and 版='解題'", (紋,)):
         x = json.loads(結)

@@ -6,6 +6,7 @@ from fractions import Fraction as F
 from pathlib import Path
 import 單位換算
 import 每句出事實 as 每
+from 基本.查 import 字的用處
 _表 = json.loads((Path(__file__).resolve().parent / '共用線_分份.json').read_text(encoding='utf-8'))
 _問, _問剩 = (re.compile(_表['問']), re.compile(_表['問剩']))
 _不清, _不直取 = (re.compile(_表['不清'], re.I), re.compile(_表['不直取'], re.I))
@@ -85,7 +86,7 @@ def _全份(句們: list[str], 問詞: str, 只問主人: bool=False):
     i, d, 倍 = 候[0]
     整 = 句們[i]
     m = re.match('^(' + _人 + ') [a-z]', 整)
-    主 = m[1] if m and m[1].lower() not in _代名 and (not re.match('\\S+ and ', 整)) else None
+    主 = m[1] if m and m[1].lower() not in _代名 and ('每一個' not in 字的用處(m[1])) and (not re.match('\\S+ and ', 整)) else None
     出 = {'量': d, '倍': 倍, '句': i, '主': 主, 'r': {}}
     他 = [s for j, s in enumerate(句們) if j != i and re.search('\\d', s)]
     詞 = {_單數(w) for w in re.findall('[a-z]+', 整)}

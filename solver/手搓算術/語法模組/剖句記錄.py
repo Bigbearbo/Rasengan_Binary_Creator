@@ -11,7 +11,9 @@ import threading
 import time
 from pathlib import Path
 import 引擎請求開關 as _請求
-預設檔 = Path(__file__).resolve().parent / '知識庫' / 'spaCy查詢紀錄.sqlite'
+import 分檔
+import 載入
+預設夾 = 載入.本機夾('spaCy查詢紀錄')
 上限 = int(os.environ.get('spaCy查詢紀錄筆', '200000') or 200000)
 _見: set = set()
 _庫: dict = {}
@@ -23,7 +25,7 @@ def 開() -> bool:
     return str(_請求.取('spaCy查詢記錄', '1')) != '0'
 
 def 檔() -> Path:
-    return Path(os.environ.get('spaCy查詢紀錄檔') or 預設檔)
+    return Path(os.environ.get('spaCy查詢紀錄檔') or 分檔.寫到哪(預設夾, '.sqlite', 100))
 
 def _連():
     if '連' in _庫 or _庫.get('壞'):

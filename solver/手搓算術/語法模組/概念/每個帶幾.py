@@ -4,6 +4,7 @@ from fractions import Fraction as F
 from functools import lru_cache
 import 數詞
 import 螺旋語 as 語
+import 集合表
 from 基本.查 import 用處的字, 數是, 查行
 from 概念 import 有一群
 
@@ -62,10 +63,11 @@ class 句(查行):
 
     def __init__(self, 行們, k):
         super().__init__(行們)
-        self.k, self.詞們 = (k, [])
+        self.k, self.詞們, 合過 = (k, [], set())
         for d in sorted((d for d in self.全部('詞') if d['位'] != ''), key=lambda d: int(d['位'])):
             跟 = self.數.get(d['號'], [])
-            幾 = [n for n in 跟 if n['怎麼跟'] == '幾個' and _是數(n['值']) and (not 數是(n, '一個'))]
+            幾 = [n for n in 跟 if (n['怎麼跟'] == '幾個' or (n['怎麼跟'] == '合起來' and n['位'] not in 合過)) and _是數(n['值']) and (not 數是(n, '一個'))]
+            合過 |= {n['位'] for n in 跟 if n['怎麼跟'] == '合起來'}
             w = 名詞(d['號'], _根(d['原形']), int(d['位']), int(d['位']) + len(d['原字']), set(), F(幾[0]['值']) if 幾 else None, any((數是(n, '每一個') for n in 跟)))
             w.約 = next((x for n in 幾[:1] if (x := 有一群.不剛好(self, n))), '')
             w.修數 = [n['值'] for n in 跟 if n['怎麼跟'] == '修']
@@ -199,6 +201,12 @@ def _讀(們) -> list:
         raise 不懂('有幾分之幾，歸群和份')
     if (漏 := [n for s in 們 for n in s.漏數]):
         raise 不懂(f'{漏[0]} 不知道是幾個什麼')
+    if any((s.全部('角', 角色='比') for s in 們)):
+        raise 不懂('有比較，歸比較')
+    if any((s.型別(r['誰']) == '時間' for s in 們 for r in s.全部('角', 角色='每'))):
+        raise 不懂('每段時間做幾個，歸率')
+    if any((類 in ('拿到', '交出去', '用掉', '用錢換出去', '用錢換進來') and s.誰(a, '每') for s in 們 for a, 類 in s.類.items())):
+        raise 不懂('每個人又拿到、又給出去，歸移轉')
     全名 = {w.名 for s in 們 for w in s.詞們}
     部名 = {b.名 for _, _, b in 配}
     配 = [(s, k, b) for s, k, b in 配 if k.名 not in 部名 and (not _身上的(k.名)) and (not _說全部(k.名, 全名))]
@@ -274,6 +282,8 @@ def _讀(們) -> list:
             k = 表.找(w) if w.名 not in 部們 else None
             if w.幾 is None or (w.號, s.k) in 用掉的:
                 continue
+            if any(((集合表.運算詞(v['原形']) or {}).get('運算') in ('加入', '離開') for v in s.動們 if v['號'] in {r['號'] for r in s.全部('角', 誰=w.號, 角色='主')})):
+                raise 不懂(f'{w.幾} 個 {w.名} 是後來進出的')
             if any((h in s.有 and 表.找(s.有[h]) is None and (h != w.號) for r in [{'號': w.號}, *s.全部('角', 誰=w.號)] for h in s.誰(r['號'], '每'))):
                 raise 不懂(f'{w.幾} {w.名} 是每一次的，不是一共')
             if k is not None:
@@ -282,6 +292,9 @@ def _讀(們) -> list:
                 誰 = [k, *(x for x in (表.找(y) for y in s.並(w)) if x and x != k)]
                 出.append(語.行('共', '個', w.幾, ' '.join(map(表.字, 誰))))
             elif w.名 in 部們 | 錢們:
+                事 = [r for r in s.全部('角', 誰=w.號) if r['號'] in s.類]
+                if any((r['角色'] == '主' and s.誰(r['號'], '樣') for r in 事)) or any((r['角色'] == '受' and s.類[r['號']] not in ('有', '是') and (not any((h in s.有 and 表.找(s.有[h]) for h in s.誰(r['號'], '主')))) for r in 事)):
+                    raise 不懂(f'{w.幾} {w.名} 說的是其中幾個怎麼了')
                 主 = {表.找(x) for 色, x in s.同事(w) if 色 == '主'} - {None}
                 出.append(語.行('共', w.名, w.幾, ' '.join(map(表.字, 主 if len(主) == 1 else 種))))
             elif w.名 in 共同 or _總稱(w.名, tuple((k[0] for k in 種))):

@@ -2,10 +2,20 @@
 from __future__ import annotations
 import re
 from fractions import Fraction as F
+import 擋下
 import 題文正規
 舊路答者 = ('樹讀者', '吸附卡', '思考迴圈讀格', '英文讀解')
 _舊路來源頭 = (('卡:', '吸附卡'), ('思考迴圈讀格', '思考迴圈讀格'), ('英文讀解', '英文讀解'), ('倒推卡', '吸附卡'))
 _只說改過題文的來源 = ('可略句', '句法解壓', '每份句')
+
+def 一樣(甲, 乙) -> bool:
+    try:
+        return F(str(甲)) == F(str(乙))
+    except (ValueError, ZeroDivisionError):
+        return str(甲).strip().lower() == str(乙).strip().lower()
+
+def 漏看時候(新: dict, 舊: dict) -> bool:
+    return bool(新.get('看了時候')) and (not 新.get('補了0')) and (新.get('不看時候') is not None) and any((一樣(x, 舊['答']) for x in (新['不看時候'] if isinstance(新['不看時候'], list) else [新['不看時候']])))
 
 def 哪條路答的(r: dict) -> str:
     if r.get('判') != '答':
@@ -37,11 +47,11 @@ def 換成問句要的單位(r: dict) -> dict:
         return r
     倍 = 單位換算.倍(mm[1], str(r['單位']).split()[-1])
     if 倍 is None:
-        return dict(r, 判='拒', 答=None, 類='規則守門', 因=f"【規則守門】答出的量單位 {mm[1]} 跟問句要的 {r['單位']} 不同維度（{r.get('來源')}）")
+        return 擋下.擋(r, f"【規則守門】答出的量單位 {mm[1]} 跟問句要的 {r['單位']} 不同維度（{r.get('來源')}）")
     try:
         值 = F(str(r['答'])) * 倍
     except (ValueError, ZeroDivisionError):
-        return dict(r, 判='拒', 答=None, 類='規則守門', 因=f"【規則守門】答出的量單位 {mm[1]} 要換成 {r['單位']}，答案不是數")
+        return 擋下.擋(r, f"【規則守門】答出的量單位 {mm[1]} 要換成 {r['單位']}，答案不是數")
     return dict(r, 答=str(值.numerator) if 值.denominator == 1 else str(值), 來源=f"{r.get('來源')}｜問句單位換算 {mm[1]}→{r['單位']}")
 
 def 分鐘換回鐘面(r: dict) -> dict:

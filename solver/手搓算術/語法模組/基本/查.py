@@ -52,6 +52,10 @@ def 用處的字(*用們: str) -> frozenset:
         raise ValueError(f"沒有「{'、'.join(錯)}」這種用處")
     return frozenset((w for w, us in _用處表().items() if set(us) & set(用們)))
 
+@lru_cache(None)
+def 字式(*用們: str) -> str:
+    return '(?:' + '|'.join(sorted(filter(str.isascii, 用處的字(*用們)), key=lambda w: (-len(w), w))) + ')'
+
 def _是(字: str, 用: str) -> bool:
     if 用 not in _用處名():
         raise ValueError(f"沒有「{用}」這種用處，有的是 {'、'.join(sorted(_用處名()))}")
@@ -97,6 +101,8 @@ class 動作是:
     __ror__ = __or__
 
 def 數是(d: dict, 用: str) -> bool:
+    if d['原字'] == '一':
+        return 用 == '一個' and d.get('怎麼跟') == '一份'
     return _是(d['原字'], 用) or _是(d['值'], 用)
 
 @lru_cache(None)
@@ -154,6 +160,12 @@ class 查行:
 
     def 型別(self, 號) -> str:
         return self.卡.get(號, {}).get('型別', '')
+
+    def 可能是(self, 號, 型: str) -> str:
+        沒定 = any((d['怎麼定'] in ('沒定', '分不出') for d in self.全部('型', 號=號)))
+        if 沒定:
+            return '可能' if any((d['型別'] == 型 for d in self.全部('候', 號=號))) else '不是'
+        return '是' if self.型別(號) == 型 else '不是'
 
     def 是一段(self, 號) -> bool:
         return self.型別(號) == '時間' and (not _一次的事() & set(self.卡[號]['屬於'].split()))

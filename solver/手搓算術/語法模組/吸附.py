@@ -3,6 +3,7 @@ from __future__ import annotations
 import collections
 import os as _os
 import re
+import 數詞
 from fractions import Fraction
 import 概念詞 as _K
 import 字組 as _字
@@ -515,7 +516,7 @@ def _錢幣改寫(q):
     倍 = 100 if 單 == 'cents' else 1
     q = re.sub('\\b([Hh])ow much money in (cents|dollars)\\b', lambda m: f'{m.group(1)}ow many {m.group(2)}', q)
     幣 = '|'.join(sorted(map(re.escape, 面), key=len, reverse=True))
-    數字 = {'a': 1, 'an': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10}
+    數字 = {**數詞.冠, **數詞.一到(10)}
 
     def 值(n, w):
         k = 數字.get(n.lower()) if not n.isdigit() else int(n)
@@ -698,8 +699,8 @@ def _分句(q):
     return [s for s in 題文正規.切句(q) if s]
 _減動 = 'gave away|gives away|give away|given away|just given|had given|has given|have given|gave|gives|lost|loses|sold|sells|ate|eats|stole|steals|handed out|hands out|drank|drinks|drained|drains|leaked|leaks|deleted|deletes|deletion of|sale of|traded away|trades away|threw away|throws away|to throw away|used|uses|spent|spends|removed|removes|took away|takes away|donated|donates|shared|gave out|delivered|lent|lends|paid|pays|discarded|broke|broken|popped|dropped|evaporation|withdrew|withdrawal of|giving away|giving|handing out|handing|handed|hands|selling|losing|trading away|traded|eating|using|spending|donating|removing|dropping off|dropping|lending|throwing away|delivering|shipping|shipped|serving|served|mailing|mailed|sending|sent|unloading|unloaded'
 _增動 = 'bought|buys|baked|bakes|received|receives|gained|gains|added|adds|refilled|refills|arrival of|charged|charges|collected|collects|earned|earns|picked|picks|found|finds|won|wins|got|gets|made|makes|caught|catches|deposited|deposits|deposit of|return of|returned|borrowed|planted|grew|a fresh batch of|another|laid|lays|picked up|picks up|shipment of|delivery of|buying|receiving|getting|picking up|picking|restocking|restocked|restocks|adding|baking|finding|collecting|earning|winning|making|refilling|loading|loaded|boarded|boarding|took on|taking on|brought|bringing|added on'
-_分母字 = {'half': 2, 'halves': 2, 'third': 3, 'thirds': 3, 'quarter': 4, 'quarters': 4, 'fourth': 4, 'fourths': 4, 'fifth': 5, 'fifths': 5, 'sixth': 6, 'sixths': 6, 'eighth': 8, 'eighths': 8, 'tenth': 10, 'tenths': 10, 'seventh': 7, 'sevenths': 7, 'ninth': 9, 'ninths': 9}
-_分子字 = {'a': 1, 'an': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9}
+_分母字 = 數詞.分母字
+_分子字 = {**數詞.冠, **數詞.一到(9), **{str(n): n for n in range(1, 10)}}
 
 def _找分數(s):
     m = re.search('(?i)\\b(?:(a|an|one|two|three|four|five|six|seven|eight|nine|[1-9])[\\s-]+)?(half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?)\\b', s)
@@ -2417,7 +2418,6 @@ def _買賣利潤讀(q):
     if not 問:
         return None
     本文 = ' '.join(句[:-1])
-    import 數詞
     本文 = re.sub('(?:^|(?<=\\. ))([A-Z][a-z]+)(?= (?:are|were|get|got|of)\\b)', lambda m: str(數詞.個.get(m[1].lower(), m[1])), 本文)
     if any((w in 數詞.個 or w in 數詞.十 for w in re.findall('[a-z]+', re.sub('\\bone\\b', '', 本文.lower())))):
         return None
@@ -2592,7 +2592,7 @@ def _比例分配展(記):
     if any((v is None for v in 展們.values())):
         return None
     幾方 = 記['幾方']
-    if 幾方 and ({'two': 2, 'three': 3, 'four': 4, 'five': 5}.get(幾方) or int(幾方)) != len(方們):
+    if 幾方 and ({w: v for w, v in 數詞.一到(5).items() if v > 1}.get(幾方) or int(幾方)) != len(方們):
         return None
     if 記['列方'] and set(記['列方']) != set(方們):
         return None
@@ -2755,8 +2755,8 @@ def _定速流動(q):
 def _同字(w, u):
     w, u = (w.lower(), u.lower())
     return w == u or w in (u + 's', u + 'es') or u in (w + 's', w + 'es') or (u.endswith('y') and w == u[:-1] + 'ies') or (_單(w) == _單(u))
-_個位詞 = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19}
-_十位詞 = {'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
+_個位詞 = 數詞.一到(19)
+_十位詞 = 數詞.十
 
 def _數詞轉(q):
     q = re.sub('(?<=\\d),(?=\\d{3}\\b)', '', q)
@@ -2862,8 +2862,8 @@ _平分減組動 = '(?:eliminated|left|leave|leaves|walked away|went home|go hom
 _平分扣動 = '(?:donated|set aside|gave away|gave|used|lost|ate|kept back|returned|threw away|sold|spent|put aside|handed back|gave back)'
 _平分停 = '(?=\\s*(?:[,.;:?!]|$|\\s+(?:at|in|on|for|before|after|during|near|by|to|from|with|when|while|so|and|then|of|plus|until|that|who|which|across|among|into|onto|were|was|had|have|has|is|are|each|every|carrying|bringing|holding|containing)\\b))'
 _平分停字 = {'did', 'do', 'does', 'get', 'gets', 'got', 'receive', 'receives', 'received', 'have', 'has', 'had', 'end', 'ended', 'hold', 'holds', 'held', 'keep', 'kept', 'contain', 'contained', 'carry', 'carried', 'was', 'were', 'is', 'are', 'will', 'would', 'could', 'can', 'in', 'on', 'at', 'for', 'after', 'before', 'now', 'then', 'once', 'when', 'remained', 'rested', 'sat', 'filled', 'went', 'each', 'every', 'per', 'inside', 'up', 'with', 'to', 'from', 'by', 'of', 'that', 'onto', 'into', 'their', 'his', 'her', 'its', 'our', 'your', 'the', 'a', 'an', 'during', 'while', 'clip', 'put', 'place', 'placed', 'hung', 'hang', 'stood', 'stand', 'lay', 'sit', 'rest', 'fill', 'make', 'made', 'take', 'took', 'bring', 'brought', 'use', 'used'}
-_單人分母 = {'half': 2, 'halves': 2, 'third': 3, 'thirds': 3, 'quarter': 4, 'quarters': 4, 'fourth': 4, 'fourths': 4, 'fifth': 5, 'fifths': 5, 'sixth': 6, 'sixths': 6, 'seventh': 7, 'sevenths': 7, 'eighth': 8, 'eighths': 8, 'ninth': 9, 'ninths': 9, 'tenth': 10, 'tenths': 10}
-_單人分子 = {'one': 1, 'a': 1, 'an': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5}
+_單人分母 = 數詞.分母字
+_單人分子 = {**數詞.冠, **數詞.一到(5), **{str(n): n for n in range(1, 6)}}
 _單人分數 = '(?:(?:one|a|an|two|three|four|five|[1-5])[- ])?(?:half|halves|third|thirds|quarter|quarters|fourth|fourths|fifth|fifths|sixth|sixths|seventh|sevenths|eighth|eighths|ninth|ninths|tenth|tenths)'
 _單人給動 = '(?:handed|gave|passed|transferred|donated|sent|lent|mailed|tossed|slipped|shared|poured|moved|put|placed|dropped)'
 _單人失動 = '(?:lost|used|ate|spent|sold|broke|threw away|gave away|dropped)'
@@ -3782,7 +3782,7 @@ def _比鏈合計(q, 只讀=False):
     成員 = {p for p in 式 if set(p.split()) <= 合字}
     if len(成員) < 2:
         成員 = set(式)
-    數名 = {'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6}
+    數名 = {w: v for w, v in 數詞.一到(6).items() if v > 1}
     說個數 = {數名[w.lower()] for w in re.findall('(?i)\\b(two|three|four|five|six)(?=[ -](?:[a-z]+))', ' '.join(句[:-1])) if not re.search(f'(?i)\\b{w} times\\b', ' '.join(句[:-1]))}
     if 說個數 and 說個數 != {len(成員)}:
         return None
@@ -6275,7 +6275,7 @@ def _起點片語改寫(q):
     _數字 = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|and)'
 
     def _詞數(t):
-        值 = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19, 'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
+        值 = 數詞.整數詞(百=False, 打=False)
         總 = 段 = 0
         for w in t.lower().split('-'):
             if w == 'and':
@@ -6537,7 +6537,6 @@ def _解內續(q):
     if any((x.get('問') for x in 事)):
         return None
     if 問物頭 and (容未知 := _容量未知(r.get('容量內容') or {}, 問物頭, 事)):
-        import 數詞
         if 容未知 in 數詞.成組詞 or 容未知 in 數詞.倍:
             return None
         return 拒(f'〔容量未知〕問 {問物頭}，但帳上有 {容未知} of {問物頭}，每個 {容未知} 裝幾個沒說')

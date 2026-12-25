@@ -71,7 +71,7 @@ def 何時(查, 動) -> str:
     if not 查.是動(動):
         return '沒說'
     v = 查.卡[動]
-    return {'發生': v['時態'], '還沒': '還沒', '打算': '還沒'}.get(v['情形'], '不知道')
+    return {'發生': v['時態'], '還沒': '還沒', '打算': '還沒', '沒說': '沒說'}.get(v['情形'], '不知道')
 
 def _量們(查):
     出 = []
@@ -301,7 +301,7 @@ def _多大(行們: list) -> list:
         if 種 is None and 冪 in (2, 3):
             們 = [r for r in 查.全部('角') if r['誰'] == 號 and 查.是動(r['號'])]
             每 = {'each', 'every'} & {查.小寫(k) for k in 查.卡} | {'each', 'every'} & {m['原字'].lower() for m in 查.照位}
-            自己的 = 們 and all((r['角色'] == '帶' and (not 每) or 查.卡[r['號']]['原形'] in (('be', 'measure') if 每 else ('be', 'have', 'measure')) or (not 每 and 查.小寫(r['號']) in 法._詞['蓋'] and all((_是(('地方',), m) for m in 查.誰(r['號'], '主') or ['']))) for r in 們))
+            自己的 = 們 and all((r['角色'] == '帶' and (not 每) or 查.卡[r['號']]['原形'] in (('be', 'measure') if 每 else ('be', 'have', 'measure')) for r in 們))
             if not 自己的 or 查.小寫(號) in ('liter', 'liters', 'milliliter', 'milliliters', 'l', 'ml'):
                 return []
             種 = {2: '面積', 3: '體積'}[冪]

@@ -45,8 +45,14 @@
     "centimeter",
     "foot",
     "inch",
-    "yard"
-   ]
+    "yard",
+    "cm",
+    "mm",
+    "m",
+    "km",
+    "ft"
+   ],
+   "是長度才留字": true
   },
   "old": {
    "量": "年齡",
@@ -63,7 +69,11 @@
     "centimeter",
     "foot",
     "inch",
-    "yard"
+    "yard",
+    "cm",
+    "mm",
+    "m",
+    "ft"
    ],
    "留字": true
   },
@@ -74,7 +84,11 @@
     "centimeter",
     "foot",
     "inch",
-    "yard"
+    "yard",
+    "cm",
+    "mm",
+    "m",
+    "ft"
    ],
    "留字": true
   },
@@ -85,7 +99,11 @@
     "centimeter",
     "foot",
     "inch",
-    "yard"
+    "yard",
+    "cm",
+    "mm",
+    "m",
+    "ft"
    ],
    "留字": true
   },
@@ -96,7 +114,11 @@
     "centimeter",
     "foot",
     "inch",
-    "yard"
+    "yard",
+    "cm",
+    "mm",
+    "m",
+    "ft"
    ],
    "留字": true
   },
@@ -109,7 +131,12 @@
  },
  "複數例外": {
   "foot": "feet",
-  "inch": "inches"
+  "inch": "inches",
+  "cm": "cm",
+  "mm": "mm",
+  "m": "m",
+  "km": "km",
+  "ft": "ft"
  },
  "錢": "dollar",
  "過去例外": {

@@ -8,11 +8,15 @@ from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
 from 基本.查 import 字的用處
-from 數詞 import 倍數詞
+from 數詞 import 倍數詞, 單位的字
 我 = '比較'
 比較 = namedtuple('比較', '甲 乙 型 值 物 用 物乙', defaults=(None,))
 端 = namedtuple('端', '誰 物 屬')
 _隔 = {1: ' ', 3: "'s ", 4: ' of ', 0: ''}
+
+def _哪天的字() -> list:
+    from 讀者寫行 import 字表
+    return 字表()['哪天的字']
 
 class 缺(Exception):
     pass
@@ -63,8 +67,27 @@ class 看得到的:
         self.比字 = [self.字[k] for k, v in self.級.items() if v == '比較']
         self.個數 = {x for _, _, x in self.量字}
         self.有底 = False
+        self.合字 = self._合著比(行們)
         self.指前 = None
         self._補卡()
+
+    def _合著比(self, 行們) -> list:
+        用掉 = []
+        for 動 in list(self.動):
+            比們 = [對 for 對, _ in self.角們(動, '比') if 對 in self.卡]
+            並 = next((x for d in 語.取欄(行們, '並列') if len((x := d['號們'].split('、'))) == 2 and 比們 == x), None)
+            if not 並:
+                continue
+            甲, 乙 = (self.卡[並[0]], self.卡[並[1]])
+            迄 = 乙['位'] + len(乙['字'])
+            合 = next((k for k, w in self.原形.items() if w.lower() in 字表()['合著的字'] and self.字位[k] == 迄 + 1), None)
+            if 合 is None or 乙['位'] != 甲['位'] + len(甲['字']) + 5 or any((self.修們(h) for h in 並)):
+                continue
+            甲['字'], 甲['型'], 甲['合'] = (f"{甲['字']} and {乙['字']}", '人', True)
+            self.角 = [r for r in self.角 if not (r[0] == 動 and r[1] in ('比', '共') and (r[2] != 並[0]))]
+            self.漏 = [k for k in self.漏 if k != 合]
+            用掉.append((self.字[合], self.字位[合]))
+        return 用掉
 
     def _補卡(self):
         表 = 字表()
@@ -122,6 +145,14 @@ class 看得到的:
     def 數們(self, 掛):
         return [d for d in self.數 if d['掛'] == 掛]
 
+    def 寫的數(self, 動, 物號們) -> dict | None:
+        們 = [(x, 內) for x, 線 in self.角們(動, '比') if x in self.卡 for a, 角, 內, 依 in self.角 if a == x and 角 == '內' and (依 == 'of') and (內 in self.卡)]
+        原們 = {self.卡[h]['原'] for h in 物號們 if h in self.卡}
+        數 = [(x, d) for x, 內 in 們 for d in self.數們(內) if d['種'] == '幾個' and re.fullmatch('[\\d./]+', d['值'])]
+        if 數 and (not any((self.卡[內]['原'] in 原們 for _, 內 in 們))):
+            raise 缺(f"跟 {self.卡[數[0][0]]['字']} 比，可是它的 {數[0][1]['字']} 數的是別的東西")
+        return {**數[0][1], '誰': 數[0][0]} if len(數) == len(們) == 1 else None
+
     def 緊接的(self) -> list:
         標 = sorted(((self.字位[k], w.lower()) for k, w in self.字.items() if w.lower() in ('than', 'as')))
         標 = [x for x in 標 if x[1] == 'than'] or 標[1:]
@@ -141,7 +172,7 @@ class 看得到的:
         原字 = {self.字位[k]: w for k, w in self.字.items()}
         塊 = [(卡['位'], 卡['字'])] + [(p, 原字.get(p, w)) for a, w, p in self.修 if a == 號 and 0 <= p < 卡['位'] and (w.lower() not in 表['多'] + 表['少'] + 表['同'])]
         for k, w in self.字.items():
-            if self.字位[k] + len(w) + 4 == min(塊)[0] and w.lower() in 表['成組']:
+            if self.字位[k] + len(w) + 4 == min(塊)[0] and w.lower() in 表['成組'] and (not 單位的字(w)):
                 塊.insert(0, (self.字位[k], w))
         for 內, 線 in self.角們(號, '內'):
             if 線 == 'of' and 內 in self.卡 and (self.卡[內]['位'] > 卡['位']):
@@ -296,6 +327,8 @@ def _重說對不對(行, 動, 乙號) -> None:
     行.有底 = bool(_比的底(行, 動, 乙號))
 
 def _比的底(行, 動, 乙號) -> tuple:
+    if (寫 := 行.寫的數(動, [x for 角 in ('受', '量') for x, _ in 行.角們(動, 角)])):
+        return ('寫的', 寫['字'], 寫['位'], ())
     表 = 字表()
     乙尾, 原 = (行.卡[乙號]['位'] + len(行.卡[乙號]['字']), 行.動[動]['原'])
     後 = sorted({(行.字位[k], w.lower()) for k, w in 行.字.items() if 行.字位[k] >= 乙尾} | {(v['位'], v['字'].lower()) for v in 行.動.values() if v['位'] >= 乙尾})
@@ -366,11 +399,14 @@ def _一動(行, 動) -> 比較 | None:
         return _成(行, 甲, 乙, '差', _負(_值(d)) if 原 in 表['落後'] else _值(d), 行.名(d['掛']) if d['掛'] in 行.卡 and 行.卡[d['掛']]['位'] > d['位'] else None, '有')
     if 比們 and 原 == 'do' and (not 受):
         raise 缺('as Tom does 那段，比掛在 does 上，沒回到前面的動作')
+    寫的 = 行.寫的數(動, [受, *(x for x, _ in 行.角們(動, '量'))])
+    if 寫的:
+        比們 = [(寫的['誰'], 線) for _, 線 in 比們]
     if 比們:
         if not 向 and all((線 == 'than' for _, 線 in 比們)) and (原 not in 表['拿來比']) and any((值['原'] in 表['拿來比'] for 值 in 行.動.values())):
             比們 = [(x, 'as') for x, _ in 比們]
-        than = [x for x, 線 in 比們 if 線.split()[0].lower() == 'than']
-        as_ = [x for x, 線 in 比們 if 線.split()[0].lower() == 'as']
+        哪種 = lambda 線: w if (w := (線.split() or [''])[0].lower()) in ('than', 'as') else 'than' if 向 else 'as'
+        than, as_ = ([x for x, 線 in 比們 if 哪種(線) == 'than'], [x for x, 線 in 比們 if 哪種(線) == 'as'])
         主 = 主們[0] if len(主們) == 1 and (not 行.那裡有(動)) else None
         if len(主們) > 1:
             raise 缺('好幾個人一起比，是各自還是合起來，沒說')
@@ -426,8 +462,12 @@ def _一動(行, 動) -> 比較 | None:
                 return None
             型, 值, 屬 = ('倍', _值(_只一個數(行, 數們)) if 數們 else _一倍(行), 屬 or (屬們[0] if 屬們 else None))
             單 = next((行.名(d['掛']) for d in 數們 if d['掛'] in 行.卡 and 行.卡[d['掛']]['型'] in ('度量', '時間')), None)
-        if 行.卡[乙號]['型'] == '時間' and 行.卡[乙號]['字'].islower() and (行.卡[乙號]['原'] not in 表['屬性名']) and (主 is None or 行.卡[主]['型'] != '時間'):
+        if 行.卡[乙號]['型'] == '時間' and 行.卡[乙號]['字'].islower() and (行.卡[乙號]['原'] not in (*表['屬性名'], *_哪天的字())) and (主 is None or 行.卡[主]['型'] != '時間'):
             raise 缺(f"還沒有寫法：兩個時間比 {行.卡[乙號]['字']}")
+        if 寫的:
+            if 主 is None or 屬 is not None:
+                raise 缺('跟寫出來的數比，還只會比有幾個、做了幾個')
+            return 比較(行.端(主, True).誰, 行.名(乙號), 型, 值, 物 or 單, _用(行, 動, 屬))
         if _兩樣(行, 動, 主, 受, 乙號):
             人 = 行.端(主, True).誰 if 主 else None
             return 比較(人, 人, 型, 值, 物, _用(行, 動, 屬), 行.名(乙號) if 行.卡[乙號]['原'] != 'ones' else 名(' '.join([*行.修們(乙號), 行.卡[受]['字']]), 行.名(乙號).位, str(行.名(乙號))))
@@ -534,7 +574,7 @@ def _跑(行們) -> tuple:
     行, 出, 因 = (看得到的(行們), [], [])
     for 動, 值 in 行.動.items():
         幾年後 = 值['發生'] == '還沒' and any((行.卡.get(x, {}).get('型') == '時間' for x, _ in 行.角們(動, '久') + [y for y in 行.角們(動, '時') if '往後' in 字的用處(y[1])]))
-        if 值['發生'] != '發生' and (not 幾年後):
+        if 值['發生'] not in ('發生', '沒說') and (not 幾年後):
             continue
         for 段 in _分段(行, 動) or [行]:
             try:
@@ -639,7 +679,7 @@ def 照卡(行, d) -> 比較:
         號 = d[標 + '號']
         if 號 not in 行.卡:
             raise 缺(f'{d[標]} 是哪一個，不知道')
-        return next((n for n in (行.名(號), 行.全名(號)) if n == d[標]), None) or 名(d[標], 行.名(號).位)
+        return next((n for n in (行.名(號), 行.全名(號)) if n == d[標]), None) or 名(d[標], 行.名(號).位, str(行.名(號)))
 
     def 數(值, 位):
         n = next((n for n in 行.數 if n['位'] == 位), None)

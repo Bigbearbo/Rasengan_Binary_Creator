@@ -8,5 +8,29 @@
  ],
  "名": [
   "distance"
+ ],
+ "方向說了說明": "題目有說怎麼排（在中間、同一邊、反方向）→ 兩段距離可以加減",
+ "方向說了": [
+  "between",
+  "opposite",
+  "same",
+  "straight",
+  "line",
+  "row",
+  "past",
+  "beyond",
+  "farther",
+  "further",
+  "closer",
+  "east",
+  "west",
+  "north",
+  "south",
+  "map",
+  "scale"
+ ],
+ "走近": [
+  "toward",
+  "towards"
  ]
 }

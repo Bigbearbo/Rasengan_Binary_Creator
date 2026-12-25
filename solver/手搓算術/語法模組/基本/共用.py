@@ -46,17 +46,27 @@ def 是詞(t) -> bool:
     if t.dep_ == 'compound' and t.pos_ == 'NOUN' and (t.head.pos_ == 'PROPN') and (t.i < t.head.i):
         import 文法部件
         return 文法部件.主型(t.text) == '人'
+    if 是溫標(t):
+        return False
     if t.text == '$' and 說別的(t) is not None:
         return False
     if t.text.lower() in 數詞.倍數詞 and t.text.lower() != 'half':
         return False
     return t.pos_ in ('NOUN', 'PROPN') and (not (t.dep_ in ('compound', 'nummod') and t.head.pos_ in ('NOUN', 'PROPN'))) and (not 是份(t)) and (not 是合計(t)) and (not 倍的字(t)) or t.text == '$'
 
+def 是溫標(t) -> bool:
+    return bool(t.i) and t.text.lower() in ('celsius', 'fahrenheit') and (t.doc[t.i - 1].text.lower() in ('degree', 'degrees'))
+
 def 單位縮寫(t) -> bool:
     if not t.i or not t.text.isalpha() or len(t.text) > 2 or t.text.islower() or (t.doc[t.i - 1].pos_ != 'NUM'):
         return False
     import 尺寸句
     return bool(尺寸句._單位(t.text))
+
+def 叫幾號(t) -> bool:
+    import 句子成分
+    from 詞網帳 import wn
+    return t.text[:1].isupper() and t.text.lower() not in 句子成分._表()[2] and (t.i + 1 < len(t.doc)) and (t.doc[t.i + 1].text.isdigit() or (re.fullmatch('[A-Z]', t.doc[t.i + 1].text) and t.doc[t.i + 1].dep_ == 'appos')) and (t.doc[t.i + 1].head == t) and bool(wn.synsets(t.text.lower(), 'n'))
 
 def 主型(t) -> str:
     import 文法部件
@@ -67,11 +77,13 @@ def 主型(t) -> str:
         return '時間'
     if 單位縮寫(t):
         return '度量'
+    if t.pos_ == 'PROPN' and 叫幾號(t):
+        return 文法部件.主型(t.text.lower())
     if t.pos_ == 'PROPN':
         return '人' if '人' in 文法部件.型別(t.text) or (not 文法部件.型別(t.text) and t.tag_ == 'NNP' and (t.ent_type_ in ('PERSON', ''))) else 文法部件.主型(t.text.lower())
     鎖 = 詞義.鎖(t.doc.text, t.idx)
     型 = 鎖.get('型別') if 鎖 else None
-    自 = 文法部件.主型(t.text.lower() if t.i == 0 and t.pos_ == 'NOUN' else t.text)
+    自 = 文法部件.主型(t.text.lower() if t.pos_ == 'NOUN' and (t.i == 0 or t.doc[t.i - 1].text in ('.', '!', '?') or 叫幾號(t)) else t.text)
     return 型 if 型 in 文法部件.字表()['主型先後'] and (not (型 == '東西' and 自 in ('家具', '車', '容器', '穿戴'))) else 自
 
 def 動們(文, 行們) -> list:
@@ -114,6 +126,13 @@ def 數後的of(t):
     後 = n and next((x for x in t.doc if x.idx >= n.迄), None)
     return next((k for k in 後.children if k.dep_ == 'pobj'), None) or next((g for k in 後.children if k.dep_ == 'pcomp' for g in k.children if g.text.lower() == 'what'), None) if 後 is not None and 後.text.lower() == 'of' else None
 
+def 每一組的(t) -> bool:
+    from 常識 import 問值
+    return t.dep_ == 'npadvmod' and any((c.text.lower() in ('a', 'an') for c in t.children)) and (問值.問(t.text, '一組幾個', 'x') is not None)
+
+def 又的字() -> tuple:
+    return tuple(表()['用處']['又一份'])
+
 def 成組物(t):
     from 常識 import 問值
     if t.pos_ not in ('NOUN', 'NUM', 'ADJ') or 問值.問(t.text, '一組幾個', 'x') is None:
@@ -122,7 +141,7 @@ def 成組物(t):
     if 物 is None and t.dep_ == 'quantmod' and (t.head.dep_ == 'nummod') and (t.head.head.pos_ == 'NOUN'):
         物 = t.head.head
     前 = t.doc[t.i - 1] if t.i else None
-    if 前 is not None and 前.i and (前.text.lower() in 表()['整組的字']):
+    if 前 is not None and 前.i and (前.text.lower() in (*表()['整組的字'], *又的字())):
         前 = t.doc[前.i - 1]
     if 前 is None or not (前.pos_ == 'NUM' or 前.text.lower() in ('many', 'a')) or (前.text.lower() == 'a' and 物 is None):
         return None
@@ -142,11 +161,17 @@ def 旁有硬幣(t) -> bool:
     幣 = set(wn.synsets('coin', 'n')[:1])
     return not any((c.text.lower() == 'of' for c in t.children)) and any((x != t and x.pos_ in ('NOUN', 'PROPN') and (x.lemma_.lower() != 'quarter') and any((幣 & set(s.closure(lambda y: y.hypernyms())) for s in wn.synsets(x.lemma_.lower(), 'n'))) for x in t.doc))
 
+def 是一枚(t) -> bool:
+    後 = t.doc[t.i + 1] if t.i + 1 < len(t.doc) else None
+    return t.i > 0 and t.doc[t.i - 1].text == '1' and (後 is None or (後.pos_ not in ('NOUN', 'PROPN', 'ADJ') and 後.text.lower() != 'of' and (後.text != '-')))
+
 def 是份(t) -> bool:
     import 數
     if 成組物(t) is not None:
         return True
-    if t.text.lower() == 'quarter' and 旁有硬幣(t):
+    if 每一組的(t):
+        return False
+    if t.text.lower() == 'quarter' and (旁有硬幣(t) or 是一枚(t)):
         return False
     if t.text.lower() == 'quarters' and (not any((c.text.lower() == 'of' for c in t.children))):
         return False
@@ -196,13 +221,15 @@ def 是時間(t) -> bool:
     import re
     if re.fullmatch('\\d{1,2}:\\d\\d', t.text) and 'ratio' not in t.doc.text.lower():
         return True
+    if re.fullmatch('1[5-9]\\d\\d|20\\d\\d', t.text) and t.dep_ == 'pobj' and (t.head.text.lower() in ('in', 'since', 'until')):
+        return True
     if t.lemma_.lower() == 'game' and t.dep_ == 'pobj' and (t.head.text.lower() in ('on', 'for', 'of', 'with')):
         return False
     if t.text.lower().removesuffix('s') in 表()['時間字'] and t.text[0].isupper():
         return True
     if re.fullmatch('\\d{1,2}(?:st|nd|rd|th)', t.text) and any((c.dep_ == 'compound' and c.text.lower() in 表()['時間字'] for c in t.children)):
         return True
-    return t.text.lower() in ('am', 'pm', 'a.m.', 'p.m.') and any((c.pos_ == 'NUM' for c in t.children)) or t.text.lower() in 表()['時間字'] or t.lemma_.lower() in 骨架._時間 or (t.text.lower() in ('noon', 'midnight'))
+    return t.text.lower() in ('am', 'pm', 'a.m.', 'p.m.', 'a.m', 'p.m') and any((c.pos_ == 'NUM' for c in t.children)) or t.text.lower() in 表()['時間字'] or t.lemma_.lower() in 骨架._時間 or (t.text.lower() in ('noon', 'midnight'))
 
 def 是剩的(t) -> bool:
     if t.i + 1 < len(t.doc) and t.doc[t.i + 1].text == '-':

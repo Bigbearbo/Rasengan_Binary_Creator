@@ -2,6 +2,7 @@
 from __future__ import annotations
 import random
 import re
+from functools import lru_cache
 import 數詞
 import 文法部件
 import 螺旋語 as 語
@@ -32,8 +33,12 @@ def 檢查(零件=None) -> list:
 _層們 = 檢查()
 
 def 讀(句: str) -> list:
+    return list(_讀過(句))
+
+@lru_cache(maxsize=2048)
+def _讀過(句: str) -> tuple:
     from 基本 import 挑
-    return _一字一份(挑.讀(句))
+    return tuple(_一字一份(挑.讀(句)))
 
 def _一字一份(行們: list) -> list:
     修位 = {(d['位'], d['修'].lower()): d['號'] for d in 語.取欄(行們, '修') if d['位']}
@@ -57,6 +62,12 @@ def 照著讀(句: str, 亂: int | None=None, 當: dict | None=None) -> list:
             出[k] = 語.行(語.種類(x), *(d | {'原字': 外.原字[int(d['位'])]}).values())
             if 語.種類(x) == '數' and 'percent' in 外.原字[int(d['位'])]:
                 出.append(語.行('要', 'x*100', 100, 外.原字[int(d['位'])], d['位'], '問數'))
+        elif 語.種類(x) == '字' and (d := 語.取欄([x], '字')[0])['原形'] == 'together' and d['位'] and (int(d['位']) in 外.原字):
+            出[k] = 語.行('字', *(d | {'原字': 外.原字[int(d['位'])]}).values())
+        elif 語.種類(x) == '代' and (d := 語.取欄([x], '代')[0])['位'] and (int(d['位']) in 外.原字):
+            出[k] = 語.行('代', *(d | {'原字': 外.原字[int(d['位'])]}).values())
+        elif 語.種類(x) == '詞' and (d := 語.取欄([x], '詞')[0])['原形'] == 'sum' and d['位'] and (int(d['位']) in 外.原字):
+            出[k] = 語.行('詞', *(d | {'原字': 外.原字[int(d['位'])]}).values())
     出 = 旁邊的.分哪一種(句, _換回來(出, 外, 當) if 當 else 出)
     return 出 + [語.行('旁', 句[a:b], a, '旁的話') for a, b in 旁]
 
@@ -70,6 +81,8 @@ def _換回來(行們: list, 外, 當: dict) -> list:
             字 = 外.原字[int(d['位'])]
             定.add(d['號'])
             x = 語.行(種, *(d | {'原字': 字, '原形': 字 if 當[int(d['位'])] == '人' and 字[0].isupper() else 詞形.幹(字) or 字} | ({'屬於': ''} if 種 == '詞' else {})).values())
+        elif 種 == '提到' and (t := 語.取欄([x], 種)[0])['位'] and (int(t['位']) in 當) and (t['怎麼'] == '名字'):
+            x = 語.行(種, *(t | {'憑': 外.原字[int(t['位'])]}).values())
         出.append(x)
     return [x for x in 出 if 語.種類(x) != '候' or 語.取欄([x], '候')[0]['號'] not in 定]
 
@@ -77,7 +90,7 @@ def _先整理(句, 當=None) -> tuple:
     import 補省略
     from 基本 import 換寫
     換們, 旁, 到, 塊 = ([], [], 0, [])
-    for 做 in (換寫.夾在中間的合計, 換寫.鈔票, 換寫.用錢付, 換寫.長乘寬, 換寫.長乘寬的東西, 換寫.一開始, 換寫.打幾折, 換寫.省掉的that_are, 換寫.比的空格, 換寫.又一半, 換寫.幾倍的數目, 換寫.一半的, 換寫.倍的那個, 換寫.句首的時候, 換寫.在旁邊的說法, 換寫.大寫的不, 換寫.問幾成, 換寫.最多最少, 換寫.斜線的每, 換寫.沒寫零, 換寫.錢號在後, 換寫.除了的說法, 換寫.跟誰比, 換寫.列在後面, 換寫.每幾個有幾個, 換寫.幾個裡面幾個, 換寫.省掉的那是, 換寫.每一個的, 換寫.句尾單位, 換寫.旁的話, 換寫.速度縮寫, 換寫.幾點, 換寫.共用的名詞, 換寫.兩頭共用, 換寫.在用, 換寫.省掉的of, 換寫.省掉的that, 換寫.重說的有):
+    for 做 in (換寫.夾在中間的合計, 換寫.零度以下, 換寫.鈔票, 換寫.用錢付, 換寫.還在, 換寫.上午下午, 換寫.裝滿時, 換寫.長乘寬, 換寫.長乘寬的東西, 換寫.一開始, 換寫.比的to, 換寫.每幾個配幾個, 換寫.兩色各是一種, 換寫.打幾折, 換寫.省掉的that_are, 換寫.比的空格, 換寫.又一半, 換寫.幾倍的數目, 換寫.一半的, 換寫.倍的那個, 換寫.句首的時候, 換寫.在旁邊的說法, 換寫.大寫的不, 換寫.問幾成, 換寫.最多最少, 換寫.斜線的每, 換寫.沒寫零, 換寫.錢號在後, 換寫.縮寫比什麼, 換寫.每個除了幾個, 換寫.第幾頁, 換寫.另外多付, 換寫.還有多久, 換寫.第幾和第幾, 換寫.除了的說法, 換寫.跟誰比, 換寫.列在後面, 換寫.每幾個有幾個, 換寫.幾個裡面幾個, 換寫.省掉的那是, 換寫.每一個的, 換寫.句尾單位, 換寫.旁的話, 換寫.速度縮寫, 換寫.幾點, 換寫.共用的名詞, 換寫.兩頭共用, 換寫.在用, 換寫.省掉的of, 換寫.省掉的that, 換寫.重說的有, 換寫.句尾的combined, 換寫.歲數的合計, 換寫.幾個的合計, 換寫.錢的合計, 換寫.有一共):
         換們 += [(a, b, 新, 做) for a, b, 新 in 做(句) if not any((a < y and x < b for x, y, *_ in 換們))]
     原字 = {}
     for 位, 型 in (當 or {}).items():
@@ -86,7 +99,7 @@ def _先整理(句, 當=None) -> tuple:
         換們.append((位, 位 + len(字), [(多義的.替身(字, 型, 句), 位)], 多義的.替身))
     for a, b, 新, 做 in sorted(換們, key=lambda x: x[:2]):
         塊 += [(句[到:a], 到), *新]
-        if 做 in (換寫.旁的話, 換寫.重說的有):
+        if 做 in (換寫.旁的話, 換寫.重說的有, 換寫.歲數的合計, 換寫.有一共) and re.search('\\w', 句[a:b]):
             m = re.search('\\w.*\\w', 句[a:b])
             旁.append((a + m.start(), a + m.end()))
         elif 做 is 換寫.幾倍的數目:
@@ -96,7 +109,11 @@ def _先整理(句, 當=None) -> tuple:
                 旁 += [(a + m.start(), a + m.end()) for m in re.finditer('\\bthe (?:number|amount) of\\b', 句[a:b])]
             elif not 新 or 句[a:b] == 'that':
                 旁.append((a + (句[a] == ' '), b))
-        elif 做 in (換寫.幾點, 換寫.問幾成, 換寫.又一半, 換寫.在用, 換寫.每幾個有幾個):
+        if 做 is 換寫.歲數的合計 and 新 and (新[0][1] is not None):
+            原字[新[0][1]] = 句[新[0][1]:新[0][1] + 5]
+        elif 做 is 換寫.零度以下:
+            原字[a] = 新[0][0].strip(' -')
+        elif 做 in (換寫.幾點, 換寫.問幾成, 換寫.又一半, 換寫.在用, 換寫.句尾的combined, 換寫.幾個的合計, 換寫.每幾個有幾個):
             原字[a] = 句[a:b]
         到 = b
     塊 = [x for x in [*塊, (句[到:], 到)] if x[0]]
@@ -129,6 +146,7 @@ def _補省略(句) -> list:
     if len(件們) > 1 and (not 數.吃數(str(件們[0]))) and (not any((t.pos_ in ('VERB', 'AUX') for t in 骨架._剖(str(件們[0]))))):
         件們 = [句]
     段們 = [y for x in 件們 for y in 分筆(x)]
+    段們 = [補省略.段([*y.塊[:-1], (y.塊[-1][0][:-1], y.塊[-1][1]), (' .', None)]) if hasattr(y, '塊') and y.塊[-1][0][-1:] == '.' and re.search('[a-z] [A-Z]\\.$', str(y)) else y for y in 段們]
     return 段們 if len(段們) > 1 or (段們 and str(段們[0]) != 句) else [句]
 
 def _合(句, 讀們, 段們) -> list:
@@ -143,8 +161,10 @@ def _合(句, 讀們, 段們) -> list:
         帶數 = {}
         for d in 語.取欄(行們, '數'):
             帶數.setdefault(d['跟'], []).append(在原句(段, int(d['位'])))
+        在 = [(在原句(段, int(d['位'])), d['號']) for d in 語.取欄(行們, '詞') if d['位']]
+        補的 = {h for 原, h in 在 if 原 is not None and sum((x == 原 for x, _ in 在)) > 1}
         for d in 語.取欄(行們, '修'):
-            if d['位'] and 在原句(段, int(d['位'])) is None:
+            if d['號'] in 補的 or (d['位'] and 在原句(段, int(d['位'])) is None):
                 帶數.setdefault(d['號'], []).append(d['修'])
         for x in 行們:
             種 = 語.種類(x)
@@ -252,6 +272,11 @@ def _每個裡面(一, 二) -> list:
         每 = {d['跟'] for d in 語.取欄(行們, '數') if d['值'] in ('each', 'every')}
         角 = 語.取欄(行們, '角')
         帶 = {(d['號'], d['誰']) for d in 角 if d['角色'] == '帶'}
+        if any((d['角色'] == '每' and (d['誰'], d['號']) in 帶 for d in 角)):
+            return True
+        各 = {d['號'] for d in 語.取欄(行們, '字') if d['原字'].lower() == 'each'}
+        if any((d['角色'] == '主' and d['誰'] in 各 and any((x['怎麼連'] == '形容' and x['號'] == d['號'] and (x['對誰'] in 詞) for x in 語.取欄(行們, '連'))) for d in 角)):
+            return True
         return any((d['角色'] == '處' and d['誰'] in 每 and any((物 == d['號'] and 器 in 詞 and (詞[器]['原形'] == 詞[d['誰']]['原形']) for 器, 物 in 帶)) for d in 角))
     甲, 乙 = (對(一), 對(二))
     return 一 if 甲 and (not 乙) else 二 if 乙 and (not 甲) else []
@@ -392,7 +417,7 @@ def 樣子(行們: list, 看='原形') -> str:
     for d in 語.取欄(行們, '修'):
         修.setdefault(d['號'], []).append(d['修'])
     for d in 語.取欄(行們, '數'):
-        數.setdefault(d['跟'], []).append({'其中': '其中', '倍': '倍', '第幾': '第', '編號': '號', '除了': '除了', '修': '-'}.get(d['怎麼跟'], '') + d['值'])
+        數.setdefault(d['跟'], []).append({'其中': '其中', '倍': '倍', '第幾': '第', '編號': '號', '除了': '除了', '修': '-', '合起來': '合起來', '比': '比'}.get(d['怎麼跟'], '') + d['值'])
     for d in 語.取欄(行們, '角'):
         if d['號'] in 東西 or d['號'].startswith('字'):
             屬.setdefault(同.get(d['號'], d['號']), []).append((d['角色'], d['誰']))

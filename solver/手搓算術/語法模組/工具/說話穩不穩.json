@@ -1,0 +1,279 @@
+{
+ "_說明": "同一組＝同一個意思，換說法和換數字以後，寫出來的事實行要一樣。 出；加說法直接加在後面。",
+ "移轉部件_給人": {
+  "數": [
+   [
+    12,
+    5
+   ],
+   [
+    30,
+    8
+   ]
+  ],
+  "說法": [
+   "Tom has {0} pens. He gives {1} pens to Ann. How many pens does Tom have now?",
+   "Tom has {0} pens. He gives Ann {1} pens. How many pens does Tom have now?",
+   "Tom has {0} pens. Ann gets {1} pens from Tom. How many pens does Tom have now?",
+   "Tom has {0} pens. {1} of his pens are given to Ann. How many pens does Tom have now?",
+   "Tom has {0} pens. Tom hands {1} of them to Ann. How many pens does Tom have now?"
+  ]
+ },
+ "移轉部件_掉了": {
+  "數": [
+   [
+    12,
+    5
+   ],
+   [
+    30,
+    8
+   ]
+  ],
+  "說法": [
+   "Tom has {0} pens. He loses {1} pens. How many pens does Tom have now?",
+   "Tom has {0} pens. He lost {1} of them. How many pens does Tom have now?",
+   "Tom has {0} pens. {1} of his pens are lost. How many pens does Tom have now?",
+   "Tom has {0} pens. He loses {1}. How many pens does Tom have now?",
+   "Tom has {0} pens. Then he lost {1} pens. How many pens does Tom have now?"
+  ]
+ },
+ "比較_多幾個": {
+  "數": [
+   [
+    6,
+    4
+   ],
+   [
+    15,
+    7
+   ]
+  ],
+  "說法": [
+   "Ann has {0} pens. Ben has {1} more pens than Ann. How many pens does Ben have?",
+   "Ann has {0} pens. Ben has {1} more than Ann. How many pens does Ben have?",
+   "Ann has {0} pens. Ben has {1} more pens than Ann does. How many pens does Ben have?",
+   "Ann has {0} pens. Ann has {1} fewer pens than Ben. How many pens does Ben have?",
+   "Ann has {0} pens. Compared to Ann, Ben has {1} more pens. How many pens does Ben have?"
+  ]
+ },
+ "比較_幾倍": {
+  "數": [
+   [
+    6,
+    4
+   ],
+   [
+    15,
+    3
+   ]
+  ],
+  "說法": [
+   "Ann has {0} pens. Ben has {1} times as many pens as Ann. How many pens does Ben have?",
+   "Ann has {0} pens. Ben has {1} times as many as Ann. How many pens does Ben have?",
+   "Ann has {0} pens. Ben has {1} times the number of pens Ann has. How many pens does Ben have?",
+   "Ann has {0} pens. The number of pens Ben has is {1} times that of Ann. How many pens does Ben have?"
+  ]
+ },
+ "價錢_買": {
+  "數": [
+   [
+    3,
+    4
+   ],
+   [
+    7,
+    5
+   ]
+  ],
+  "說法": [
+   "Each pen costs {0} dollars. Tom buys {1} pens. How much does Tom pay?",
+   "A pen costs {0} dollars. Tom buys {1} pens. How much does Tom pay?",
+   "Pens cost {0} dollars each. Tom buys {1} pens. How much does Tom pay?",
+   "Pens are {0} dollars each. Tom buys {1} pens. How much does Tom pay?",
+   "Tom buys {1} pens. Each pen costs {0} dollars. How much does Tom pay?",
+   "Tom buys {1} pens at {0} dollars each. How much does Tom pay?"
+  ]
+ },
+ "容量_每盒": {
+  "數": [
+   [
+    3,
+    8
+   ],
+   [
+    6,
+    12
+   ]
+  ],
+  "說法": [
+   "Tom has {0} boxes. Each box has {1} pens. How many pens does Tom have?",
+   "Tom has {0} boxes. There are {1} pens in each box. How many pens does Tom have?",
+   "Tom has {0} boxes. Every box holds {1} pens. How many pens does Tom have?",
+   "Tom has {0} boxes of {1} pens. How many pens does Tom have?",
+   "Tom has {0} boxes with {1} pens in each box. How many pens does Tom have?"
+  ]
+ },
+ "有一群_是女生": {
+  "數": [
+   [
+    40,
+    13
+   ],
+   [
+    25,
+    9
+   ]
+  ],
+  "說法": [
+   "There are {0} students in a class. {1} of them are girls. How many students are not girls?",
+   "There are {0} students in a class. {1} of the students are girls. How many students are not girls?",
+   "There are {0} students in a class. {1} students are girls. How many students are not girls?",
+   "A class has {0} students. {1} of them are girls. How many students are not girls?"
+  ]
+ },
+ "幾成_一半": {
+  "數": [
+   [
+    24
+   ],
+   [
+    40
+   ]
+  ],
+  "說法": [
+   "There are {0} students. Half of the students are girls. How many girls are there?",
+   "There are {0} students. Half of them are girls. How many girls are there?",
+   "There are {0} students. 1/2 of the students are girls. How many girls are there?",
+   "There are {0} students. 50% of the students are girls. How many girls are there?",
+   "Half of the {0} students are girls. How many girls are there?"
+  ]
+ },
+ "升降_長高": {
+  "數": [
+   [
+    90,
+    6
+   ],
+   [
+    120,
+    15
+   ]
+  ],
+  "說法": [
+   "A tree is {0} cm tall. It grows {1} cm. How tall is the tree now?",
+   "A tree is {0} cm tall. It grows by {1} cm. How tall is the tree now?",
+   "A tree is {0} cm tall. The tree grows {1} cm taller. How tall is the tree now?",
+   "A tree is {0} cm tall. Its height increases by {1} cm. How tall is the tree now?"
+  ]
+ },
+ "大小_重": {
+  "數": [
+   [
+    4,
+    3
+   ],
+   [
+    6,
+    5
+   ]
+  ],
+  "說法": [
+   "Tom has {0} bags. Each bag weighs {1} kg. How much do the bags weigh in total?",
+   "Tom has {0} bags. A bag weighs {1} kg. How much do the bags weigh in total?",
+   "Tom has {0} bags. Each bag is {1} kg. How much do the bags weigh in total?",
+   "Tom has {0} bags weighing {1} kg each. How much do the bags weigh in total?"
+  ]
+ },
+ "過多久_讀書": {
+  "數": [
+   [
+    2,
+    45
+   ],
+   [
+    3,
+    20
+   ]
+  ],
+  "說法": [
+   "Tom reads for {1} minutes each day. How many minutes does he read in {0} days?",
+   "Tom reads {1} minutes a day. How many minutes does he read in {0} days?",
+   "Every day Tom reads for {1} minutes. How many minutes does he read in {0} days?",
+   "Tom reads for {1} minutes per day. How many minutes does he read in {0} days?"
+  ]
+ },
+ "一趟_開車": {
+  "數": [
+   [
+    60,
+    3
+   ],
+   [
+    50,
+    4
+   ]
+  ],
+  "說法": [
+   "A car travels at {0} miles per hour. How many miles does it travel in {1} hours?",
+   "A car goes {0} miles per hour. How many miles does it go in {1} hours?",
+   "A car drives {0} miles each hour. How many miles does it drive in {1} hours?",
+   "The speed of a car is {0} miles per hour. How many miles does it travel in {1} hours?"
+  ]
+ },
+ "附加費": {
+  "數": [
+   [
+    20,
+    3
+   ],
+   [
+    45,
+    6
+   ]
+  ],
+  "說法": [
+   "A shirt costs {0} dollars. Shipping is {1} dollars. Tom buys a shirt. How much does Tom pay in total?",
+   "A shirt costs {0} dollars. The shipping fee is {1} dollars. Tom buys a shirt. How much does Tom pay in total?",
+   "A shirt costs {0} dollars plus {1} dollars for shipping. Tom buys a shirt. How much does Tom pay in total?",
+   "A shirt costs {0} dollars. There is a shipping fee of {1} dollars. Tom buys a shirt. How much does Tom pay in total?"
+  ]
+ },
+ "放在一起_兩樣": {
+  "數": [
+   [
+    5,
+    8
+   ],
+   [
+    12,
+    7
+   ]
+  ],
+  "說法": [
+   "Tom has {0} pens and {1} cups. How many pens does Tom have?",
+   "Tom has {0} pens. He also has {1} cups. How many pens does Tom have?",
+   "Tom has {0} pens. Tom has {1} cups. How many pens does Tom have?",
+   "Tom has {1} cups and {0} pens. How many pens does Tom have?"
+  ]
+ },
+ "一起平分": {
+  "數": [
+   [
+    24,
+    4
+   ],
+   [
+    45,
+    5
+   ]
+  ],
+  "說法": [
+   "Tom has {0} pens. He shares them equally among {1} friends. How many pens does each friend get?",
+   "Tom shares {0} pens equally among {1} friends. How many pens does each friend get?",
+   "Tom divides {0} pens equally among {1} friends. How many pens does each friend get?",
+   "{0} pens are shared equally among {1} friends. How many pens does each friend get?",
+   "Tom gives {0} pens to {1} friends equally. How many pens does each friend get?"
+  ]
+ }
+}

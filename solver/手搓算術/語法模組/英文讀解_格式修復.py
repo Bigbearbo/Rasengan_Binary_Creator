@@ -6,8 +6,10 @@ import re
 import sys
 from functools import lru_cache
 from pathlib import Path
+import 分檔
+import 載入
 _HERE = Path(__file__).resolve().parent
-帳檔 = _HERE / '分層' / '格式修復帳.jsonl'
+帳夾 = 載入.本機夾('格式修復帳')
 _保留 = {'AM', 'PM', 'US', 'USA', 'UK', 'TV', 'CD', 'DVD', 'ID', 'OK', 'PE', 'IQ', 'GPA', 'MPH', 'KM', 'KG', 'CM', 'MM', 'ML', 'GB', 'MB', 'KB', 'TB', 'LB', 'LBS', 'OZ', 'FT', 'HP', 'PC', 'IT'}
 _黏單位 = ('cm', 'mm', 'km', 'kg', 'mg', 'ml', 'lbs', 'lb', 'oz', 'ft', 'mph', 'kmh', 'gb', 'mb', 'kb')
 
@@ -99,6 +101,6 @@ def 記帳(q, 修們, 讀通, 答):
         return
     try:
         h = 雜湊(q)
-        __import__('鎖追加_入口').追加(帳檔, [json.dumps({'題文雜湊': h, '原片段': a, '修後': b, '種類': k, '讀不讀得通': bool(讀通), '答案': None if 答 is None else str(答)}, ensure_ascii=False) for a, b, k in 修們])
+        __import__('鎖追加_入口').追加(分檔.寫到哪(帳夾), [json.dumps({'題文雜湊': h, '原片段': a, '修後': b, '種類': k, '讀不讀得通': bool(讀通), '答案': None if 答 is None else str(答)}, ensure_ascii=False) for a, b, k in 修們])
     except Exception:
         pass

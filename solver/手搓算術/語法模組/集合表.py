@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
 import re
+import 數詞
 import 題文正規
 from fractions import Fraction
-_人字 = {'dad': ('人', '男'), 'father': ('人', '男'), 'mom': ('人', '女'), 'mother': ('人', '女'), 'brother': ('人', '男'), 'sister': ('人', '女'), 'son': ('人', '男'), 'daughter': ('人', '女'), 'uncle': ('人', '男'), 'aunt': ('人', '女'), 'grandma': ('人', '女'), 'grandpa': ('人', '男'), 'friend': ('人', None), 'kid': ('人', None), 'child': ('人', None), 'boy': ('人', '男'), 'girl': ('人', '女'), 'teacher': ('人', None), 'student': ('人', None), 'cousin': ('人', None), 'neighbor': ('人', None), 'baby': ('人', None)}
-_動物 = {'dog', 'cat', 'bird', 'fish', 'hamster', 'rabbit', 'parrot', 'puppy', 'kitten', 'horse', 'pony', 'turtle'}
-_店 = {'shop', 'store', 'bakery', 'cafe', 'market', 'stand', 'stall', 'restaurant'}
+from functools import lru_cache
 _集合名詞 = {'family': '人', 'team': '人', 'class': '人', 'group': '人', 'club': '人', 'crew': '人', 'band': '人', 'household': '人'}
 _屬性子集 = {'humans': ('類', '人'), 'people': ('類', '人'), 'persons': ('類', '人'), 'animals': ('類', '動物'), 'pets': ('類', '動物'), 'boys': ('性', '男'), 'girls': ('性', '女'), 'men': ('性', '男'), 'women': ('性', '女'), 'adults': ('齡', '大'), 'parents': ('齡', '大'), 'kids': ('齡', '小'), 'children': ('齡', '小')}
-_數詞 = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'both': 2}
+_數詞 = {**數詞.一到(10), **數詞.合稱}
 
 def _數(w):
     w = w.lower()
@@ -20,19 +19,24 @@ def _單(w):
             return w[:-len(尾)] + 換
     return w
 
-def _型別(詞):
+@lru_cache(None)
+def _型別(詞) -> tuple:
+    import 文法部件
+    import 補空格
+    import 詞形
+    from 常識 import 集合
     w = 詞.strip()
-    低 = re.sub('^(?:his|her|their|the|a|an|my|our)\\s+', '', w.lower())
-    低 = _單(低)
-    if 低 in _人字:
-        t, 性 = _人字[低]
-        return (t, {'性': 性, '齡': '大' if 低 in ('dad', 'father', 'mom', 'mother', 'uncle', 'aunt', 'grandma', 'grandpa', 'teacher') else '小' if 低 in ('kid', 'child', 'boy', 'girl', 'son', 'daughter', 'baby') else None})
-    if 低 in _動物:
-        return ('動物', {})
-    if 低 in _店:
-        return ('店家', {})
-    if re.fullmatch('[A-Z][a-z]+', w):
+    低 = 詞形.幹(re.sub('^(?:his|her|their|the|a|an|my|our)\\s+', '', w.lower()))
+    if re.fullmatch('[A-Z][a-z]+', w) and 文法部件.型別(低)[:1] != ('人',):
         return ('人', {})
+    是 = lambda *類們: any((集合.屬於(低, x)['值'] == 1 for x in 類們))
+    型 = 文法部件.型別(低) if 低 else ()
+    if 型[:1] == ('人',):
+        return ('人', {'性': {'m': '男', 'f': '女'}.get(補空格._性別(低)), '齡': '小' if 是('child') else '大' if 是('parent', 'grandparent', 'adult') else None})
+    if 型[:1] == ('動物',):
+        return ('動物', {})
+    if 是('mercantile establishment'):
+        return ('店家', {})
     return ('物品', {})
 
 class 表:
@@ -158,6 +162,12 @@ class 表:
         s.關(i, '子集', b)
         return i
 
+    def 每個(s, 底, n, 型別='物品', 來源='', 名=''):
+        return s._運('每個', (底, n), 型別, 來源, 名 or f"{s.節點[底]['名']} 每個 {n}") if 底 in s.節點 else None
+
+    def 平分(s, 母, 底, 來源='', 名=''):
+        return s._運('平分', (母, 底), s._型(母), 來源, 名 or f"{s.節點[母]['名']} 平分") if 母 in s.節點 and 底 in s.節點 else None
+
     def 標互斥(s, a, b):
         s.關(a, '互斥', b)
 
@@ -213,6 +223,12 @@ class 表:
                 v = m * 份
                 return int(v) if v.denominator == 1 else None
             return 份 if m is None or 0 <= 份 <= m else None
+        if 種 == '每個':
+            m = s._數(參[0], 訪)
+            return m * 參[1] if m is not None else None
+        if 種 == '平分':
+            m, d = (s._數(參[0], 訪), s._數(參[1], 訪))
+            return m // d if m is not None and d and (m % d == 0) else None
         a, b = 參
         x, y = (s._數(a, 訪), s._數(b, 訪))
         if 種 == '交':

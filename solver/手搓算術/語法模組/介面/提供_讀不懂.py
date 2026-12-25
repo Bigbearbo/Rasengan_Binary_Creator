@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 import json, os, re, sys, time, collections
 帳檔 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '讀不懂帳.jsonl')
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import 載入
+if (載入.團隊系統 / '同步降頻.py').exists():
+    帳檔 = str(載入.模組('同步降頻').常寫(帳檔))
 
 def 報(輸入):
     if isinstance(輸入, str):

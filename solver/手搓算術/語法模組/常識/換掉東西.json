@@ -1,0 +1,91 @@
+{
+ "說明": "兩個字連在一起，後面那個說是什麼（white horse 是馬）。這裡只記會把東西換掉的前面那個字（rocking horse 是玩具）。修理計劃 66：、07:10 白馬還是馬、形容詞要學好；例子多半來自 視窗Gemini 知識表 01，逐個核對過才放。懂一個字就加在「前」；後面要是哪一類才換，寫在「後」。程式：常識/集合.py 換掉了嗎",
+ "樣子": {
+  "說明": "只說樣子的字，東西不變。顏色、大小、新舊、好壞在 份與整體.json 互斥組，這裡只補那邊沒有的",
+  "補": "tan spotted striped giant young wild live dead"
+ },
+ "真的": "real actual genuine",
+ "換": [
+  {
+   "前": "stuffed plush",
+   "後": "動物",
+   "成": "toy"
+  },
+  {
+   "前": "rocking carousel",
+   "後": "動物",
+   "成": "toy"
+  },
+  {
+   "前": "rubber plastic",
+   "後": "動物 人 食物",
+   "成": "toy"
+  },
+  {
+   "前": "wooden stone marble bronze metal iron glass crystal porcelain ceramic clay wax ice snow sand lego",
+   "後": "動物 人",
+   "成": "figurine"
+  },
+  {
+   "前": "paper origami cardboard",
+   "後": "動物 人 交通工具",
+   "成": "toy"
+  },
+  {
+   "前": "gummy chocolate gingerbread marzipan",
+   "後": "動物 人 交通工具 建築",
+   "成": "candy"
+  },
+  {
+   "前": "wooden wax glass paper",
+   "後": "食物 植物",
+   "成": "decoration"
+  },
+  {
+   "前": "artificial silk plastic",
+   "後": "動物 植物",
+   "成": "decoration"
+  },
+  {
+   "前": "fake pretend counterfeit decoy",
+   "後": "什麼都算",
+   "成": "imitation"
+  },
+  {
+   "前": "play",
+   "後面這些字": "money food kitchen phone",
+   "成": "toy"
+  }
+ ],
+ "兩種都通": [
+  {
+   "說明": "玩具車、模型船：問 cars 算不算，看題目旁邊有沒有真的車（ 裁）",
+   "前": "toy",
+   "後": "動物 人 交通工具 食物",
+   "後面這些字": "gun sword phone",
+   "成": "toy"
+  },
+  {
+   "前": "model",
+   "後": "動物 交通工具 建築",
+   "成": "scale model"
+  }
+ ],
+ "整個字": {
+  "說明": "拆開看不出來的。詞網查得到、後面是動物的（guinea pig、sea lion）程式自己查，不用寫",
+  "animal": "red panda",
+  "food": "hot dog, corn dog, chili dog, bear claw, fish stick",
+  "vegetable": "sweet potato",
+  "drink": "root beer, ginger ale",
+  "spread": "peanut butter, apple butter",
+  "paper toy": "paper crane",
+  "ring": "rubber band, elastic band, hair band",
+  "device": "computer mouse, wireless mouse, optical mouse",
+  "equipment": "pommel horse",
+  "toy": "hobby horse",
+  "candy": "chocolate coin",
+  "furniture": "clothes horse",
+  "container": "piggy bank",
+  "tool": "magnifying glass"
+ }
+}

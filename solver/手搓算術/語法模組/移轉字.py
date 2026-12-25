@@ -25,3 +25,11 @@ def 動詞表() -> dict:
     for w in 字['看介詞']:
         加(w, '看介詞', True)
     return 出
+
+def 用過還在(名: str, 別的=()) -> bool:
+    from 大類小類 import _是一種
+    if ' of ' in (名 := 名.lower()) or not 名:
+        return False
+    頭 = 名.split()[-1]
+    頭, 表 = (詞形.幹(頭) or 頭, 字['用過還在'])
+    return 頭 not in 表['除了'] and (not any((x.lower().startswith(頭 + ' of ') for x in 別的))) and (頭 in 表['還有'] or any((_是一種(頭, 大) for 大 in 表['是一種'])))

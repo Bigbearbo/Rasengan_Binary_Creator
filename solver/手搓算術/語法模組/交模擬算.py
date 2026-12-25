@@ -58,12 +58,16 @@ def 起始沒提到補零再算(q, 簿):
     問帳們 = {問帳}
     if re.fullmatch('\\d[\\d./]* - \\([^()\\s]+@t\\d+\\)|\\([^()\\s]+@t\\d+\\)(?: \\+ \\([^()\\s]+@t\\d+\\))+', (簿問 := str(簿.問 or ''))):
         問帳們 |= set(re.findall('\\(([^()\\s]+)@t\\d+\\)', 簿問))
+    問帳們 |= {f'{f[3]}.{f[5]}' for f in 簿.事實 if f[0] == '移轉' and (str(f[6]) == 問帳 or re.fullmatch(f'\\({re.escape(str(f[6]))}\\) / \\d+', 問帳)) and (f[3] != '外')}
     for f in 簿.事實:
         if f[0] == '比較' and str(f[4]).split('@')[0] == 問帳:
             問帳們.add(str(f[3]).split('@')[0])
     for f in 簿.事實:
         if f[0] == '加總' and str(f[3]).split('@')[0] in 問帳們:
             問帳們 |= {str(x).split('@')[0] for x in f[4]}
+    問帳們 |= {m[1] for f in 簿.事實 if f[0] in ('比較', '取分') for 份 in [str(f[3])] if re.search(f'(?<!\\w){re.escape(份)}(?!\\w)', str(簿.問 or '')) for x in map(str, f[4:]) if (m := re.fullmatch('([^()\\s@]+\\.[^()\\s@]+)@t\\d+', x))}
+    if (m := re.match('[上下]整 ([^()\\s]+)@t\\d+ ÷', str(簿.問 or ''))):
+        問帳們.add(m[1])
     首事 = {}
     for f in sorted((f for f in 簿.事實 if f[0] == '移轉'), key=lambda f: f[2]):
         for 端, 向 in ((f[3], '給'), (f[4], '得')):
@@ -75,15 +79,19 @@ def 起始沒提到補零再算(q, 簿):
     文們 = 每句出事實._句們(q)[:-1]
     問還能 = bool(re.match('\\d[\\d./]* - ', str(簿.問 or '')))
 
+    def 原第幾句(k):
+        拆自 = getattr(簿, '拆自', None) or {}
+        return k - sum((1 for i in range(1, k + 1) if i in 拆自 and 拆自.get(i - 1) == 拆自[i]))
+
     def 先提過(n):
         人 = 起帳.get(n, '').split('.')[0]
         名 = 人名.get(人)
-        句 = [int(m[1]) for f in 簿.事實 if f[0] == '移轉' and 人 in (f[3], f[4]) and (m := re.match('S(\\d+)\\.', str(f[1])))]
+        句 = [原第幾句(int(m[1])) for f in 簿.事實 if f[0] == '移轉' and 人 in (f[3], f[4]) and (m := re.match('S(\\d+)\\.', str(f[1])))]
         return bool(名 and 句 and any((re.search(f'\\b{re.escape(str(名))}\\b', s) and re.search('\\d', s) and (not _只說裝得下(s, 問還能)) for s in 文們[:min(句)])))
 
     def 暗示有(n):
         人 = 起帳.get(n, '').split('.')[0]
-        句 = [int(m[1]) for f in 簿.事實 if f[0] == '移轉' and 人 == f[4] and (m := re.match('S(\\d+)\\.', str(f[1])))]
+        句 = [原第幾句(int(m[1])) for f in 簿.事實 if f[0] == '移轉' and 人 == f[4] and (m := re.match('S(\\d+)\\.', str(f[1])))]
         頭 = re.match('\\D*(?:\\d[\\d,./]*\\W+\\w+)?', 文們[min(句)])[0] if 句 and min(句) < len(文們) else ''
         return bool(re.search('\\b(?:more|another|already|additional|extra)\\b', 頭, re.I))
     候 = [n for n in 候 if not 先提過(n) and (not 暗示有(n))]

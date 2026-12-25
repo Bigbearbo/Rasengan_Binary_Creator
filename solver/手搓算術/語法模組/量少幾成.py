@@ -5,13 +5,14 @@ import re
 from fractions import Fraction as F
 from functools import lru_cache
 from pathlib import Path
+import 數詞
 _表 = json.loads((Path(__file__).resolve().parent / '量少幾成.json').read_text(encoding='utf-8'))
 _現在問, _非現在, _不清 = (re.compile(_表[k], re.I) for k in ('現在問', '不是問現在', '不清'))
 _倒敘 = re.compile(_表['倒敘'], re.I)
-_英分 = {'half': F(1, 2), 'third': F(1, 3), 'quarter': F(1, 4), 'fourth': F(1, 4), 'fifth': F(1, 5), 'sixth': F(1, 6), 'eighth': F(1, 8), 'tenth': F(1, 10)}
-_英數 = {'a': 1, 'an': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4}
-_成 = '(?:\\d+(?:\\.\\d+)?(?: ?%| percent)|\\d+/\\d+|(?:a|an|one|two|three|four)[ -](?:half|third|quarter|fourth|fifth|sixth|eighth|tenth)s?|half)'
-_分單 = re.compile('\\bby (?:\\d+/\\d+|(?:a|an|one|two|three|four)[ -](?:half|third|quarter|fourth|fifth|sixth|eighth|tenth)s?|half)(?=[.,?!]|$| (?:on|in|at|after|during|over|and|then|because|due|when|by|overnight|today|yesterday|this|last|the next)\\b)', re.I)
+_英分, _英數 = (數詞.分數值, {**數詞.冠, **數詞.一到(9)})
+_幾份 = f'{數詞.串(_英數)}[ -]{數詞.串(_英分)}s?'
+_成 = f'(?:\\d+(?:\\.\\d+)?(?: ?%| percent)|\\d+/\\d+|{_幾份}|half)'
+_分單 = re.compile(f'\\bby (?:\\d+/\\d+|{_幾份}|half)(?=[.,?!]|$| (?:on|in|at|after|during|over|and|then|because|due|when|by|overnight|today|yesterday|this|last|the next)\\b)', re.I)
 _尾 = '(?: (?:on|in|at|after|during|over|for|to|overnight|today|yesterday|this|last|because|due|from)\\b[^.%\\d$]*?)?'
 _頭 = '^(?:(?:Then|Later|Next|Afterwards?|After that|First|Overnight|The next day|During the [a-z]+|In the [a-z]+|On [A-Z][a-z]+|(?:That|This) [a-z]+|By [a-z]+),? )?(?:then )?'
 _虛 = set('the its his her their this that then later next after during overnight over from into with and but has have had been was were are now also suddenly slowly quickly soon today once when'.split())

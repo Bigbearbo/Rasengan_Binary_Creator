@@ -18,6 +18,8 @@ def _問(s, 行們, 們) -> str:
     種 = [d['名'] for d in 語.取欄(行們, '種')]
     部們 = {d['部'] for d in 語.取欄(行們, '帶')} | {d['部'] for d in 語.取欄(行們, '共')} - {'個'}
     要 = [w for w in s.詞們 if w.號 in s.問]
+    if (各 := _問好幾種(s, 要, 種)):
+        return ('求' if s.有字 & 帶.用處的字('合起來', '全部') else '各求', '個', ' '.join(各)) if any((d['部'] != '個' for d in 語.取欄(行們, '共'))) else ('不懂', '每個帶幾', '沒有說一共帶幾', '')
     if len(要) != 1 or s.有字 & {'more', 'fewer', 'less', 'than', 'left', 'remain'} or any((w.幾 is not None for w in s.詞們)):
         raise 帶.不懂('不是問有幾個')
     w = 要[0]
@@ -28,7 +30,10 @@ def _問(s, 行們, 們) -> str:
     if not 中 and (w.名 in 部們 or any((帶._每件(k.split('_')[-1], w.名) for k in 種))):
         誰 = [k for k in 種 for x in s.詞們 if x is not w and k.split('_')[-1] == x.名 and (set(k.split('_')[:-1]) <= x.修)]
         誰 = list(dict.fromkeys(誰))
-        if any((帶._總稱(k.split('_')[-1], (j.split('_')[-1],)) for k in 誰 for j in 種 if j not in 誰)):
+        單的 = [k for k in 誰 for x in s.詞們 if x is not w and x.名 == k.split('_')[-1] and (not x.多)]
+        if any((d['誰們'] in 單的 and d['部'] == '個' and (d['值'] != '1') for d in 語.取欄(行們, '共'))) and (not s.有字 & {'each', 'every'}):
+            raise 帶.不懂(f'問的是一個 {單的[0]}，前面有好幾個')
+        if any((帶._總稱(k.split('_')[-1], (j.split('_')[-1],)) for k in 誰 for j in 種 if j not in 誰 and j.split('_')[-1] != k.split('_')[-1])):
             誰 = 種
         return ('求', w.名, ' '.join(誰 or 種))
     if not any((d['部'] != '個' for d in 語.取欄(行們, '共'))):
@@ -38,6 +43,27 @@ def _問(s, 行們, 們) -> str:
     if len(中) == len(種) and (not w.修) or (not 中 and 帶._總稱(w.名, tuple((k.split('_')[-1] for k in 種)))):
         return ('求', '個', ' '.join(種))
     raise 帶.不懂(f'問的 {w.名} 沒說過，或分不出是哪一種')
+
+def _後來進出(底: list) -> str:
+    有過 = set()
+    for 行 in 底:
+        名 = {d['號']: 帶._根(d['原形']) for d in 語.取欄(行, '詞') if d['型別'] != '錢'}
+        類, 有數 = ({d['號']: d['類'] for d in 語.取欄(行, '類')}, {d['跟'] for d in 語.取欄(行, '數')})
+        受 = [(類.get(d['號'], ''), d['誰']) for d in 語.取欄(行, '角') if d['角色'] == '受' and d['誰'] in 名 and (d['誰'] in 有數)]
+        每 = any((d['角色'] == '每' for d in 語.取欄(行, '角'))) or any((d['哪種'] == '每一個' for d in 語.取欄(行, '用處')))
+        if (中 := [名[h] for c, h in 受 if c in ('交出去', '用掉', '放', '用錢換出去', '移動', '拿到') and 名[h] in 有過 and (not 每)]):
+            return 中[0]
+        有過 |= {名[h] for c, h in 受 if c in ('有', '是')}
+    return ''
+
+def _問好幾種(s, 要: list, 種: list) -> list:
+    if s.有字 & {'more', 'fewer', 'less', 'than', 'left', 'remain'} or any((w.幾 is not None for w in s.詞們)):
+        return []
+    if 'each' in s.有字 and all((w.名 in ('kind', 'type', 'sort') for w in 要)) and (not {w.名 for w in s.詞們} - {'kind', 'type', 'sort'} - {k.split('_')[-1] for k in 種}):
+        return 種
+    問到 = sorted({w.位: w for v in 要 for w in [v, *s.並(v)]}.values(), key=lambda w: w.位)
+    中 = [next((k for k in 種 if k.split('_')[-1] == w.名 and set(k.split('_')[:-1]) <= w.修), None) for w in 問到]
+    return 中 if len(中) > 1 and None not in 中 and (len(set(中)) == len(中)) else []
 
 def 答(題: str) -> tuple:
     import 題文正規
@@ -53,6 +79,11 @@ def 答(題: str) -> tuple:
         return (None, '不歸它', 行們)
     if 語.取(行們, '不懂'):
         return (None, 行們[0], 行們)
+    if any((d['依據'] == '題目' for d in 語.取欄(行們, '帶'))) and (後 := _後來進出(底[:-1])):
+        return (None, f'{後} 後來有進出，歸集合帳', 行們)
+    from .行成事實 import _時候的話
+    if (起 := next((話 for 話, 時 in _時候的話.items() if 時 == '起初' and 話 in 句[-1].lower()), '')):
+        return (None, f'問的是 {起}，要往回算', 行們)
     問的 = 問(底[-1], 行們, 底[:-1])
     if 問的[0] == '不懂':
         return (None, '｜'.join(問的), 行們)
@@ -69,8 +100,7 @@ def 答(題: str) -> tuple:
         return 列
     try:
         式 = [係(d['部'], d['誰們'].split()) + [F(d['值'])] for d in 語.取欄(行們, '共')]
-        d = {'部': 問的[1], '誰們': 問的[2]}
-        標 = 係(d['部'], d['誰們'].split())
+        標們 = [係(問的[1], [k]) for k in 問的[2].split()] if 問的[0] == '各求' else [係(問的[1], 問的[2].split())]
     except ValueError as e:
         return (None, str(e), 行們)
     列們, 主 = ([r[:] for r in 式], [])
@@ -86,13 +116,16 @@ def 答(題: str) -> tuple:
         主.append((c, p))
     if any((not any(r[:-1]) and r[-1] for r in 列們)):
         return (None, '對不起來', 行們)
-    v = F(0)
-    for c, p in 主:
-        k = 標[c]
-        標 = [a - k * b for a, b in zip(標, p[:-1])]
-        v += k * p[-1]
-    if any(標):
-        return (None, '還差一個條件', 行們)
-    if any((sum((bool(x) for x in p[:-1])) == 1 and (p[-1] < 0 or p[-1].denominator != 1) for _, p in 主)) or v < 0:
-        return (None, '算出來不是整數', 行們)
-    return (str(v), '｜'.join(問的), 行們)
+    得 = []
+    for 標 in 標們:
+        v = F(0)
+        for c, p in 主:
+            k = 標[c]
+            標 = [a - k * b for a, b in zip(標, p[:-1])]
+            v += k * p[-1]
+        if any(標):
+            return (None, '還差一個條件', 行們)
+        if any((sum((bool(x) for x in p[:-1])) == 1 and (p[-1] < 0 or p[-1].denominator != 1) for _, p in 主)) or v < 0:
+            return (None, '算出來不是整數', 行們)
+        得.append(str(v))
+    return (', '.join(得), '｜'.join(問的), 行們)

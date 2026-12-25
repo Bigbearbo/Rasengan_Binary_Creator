@@ -37,12 +37,14 @@ def _管誰(料: 查行, 行: list):
         主 = [x['誰'] for x in 角們 if x['號'] == r['號'] and x['角色'] == '主']
         if len(主) != 1:
             raise 看不懂('好幾個人各自一份，還不會換成一個代表')
-        好幾個 = [x for x in dict.fromkeys((x['誰'] for x in 角們 if x['號'] == r['號'] and x['角色'] in ('主', '到', '受'))) if x in 詞 and 詞[x]['單複'] == '多']
+        好幾個 = [x for x in dict.fromkeys((x['誰'] for x in 角們 if x['號'] == r['號'] and x['角色'] in ('主', '到', '受'))) if x in 詞 and (詞[x]['單複'] == '多' or any((n['跟'] == x and n['怎麼跟'] == '幾個' and n['值'].isdigit() and (int(n['值']) > 1) for n in 數)))]
         配的 = max((n for n in 數 if n['位'].isdigit() and int(n['位']) < int(字['位']) and n['原字'][:1] and (n['怎麼跟'] in ('幾個', '省略'))), key=lambda n: int(n['位']), default=None)
         動 = next((v for v in 料.動們 if v['號'] == r['號']), None)
         在前 = 動 is not None and int(字['位']) < int(動['位'])
         受們 = [x['誰'] for x in 角們 if x['號'] == r['號'] and x['角色'] == '受']
         底們 = [x for x in 主 if x in 好幾個] if 在前 else [x for x in 好幾個 if (配的 is None or x != 配的['跟']) and (not (x in 受們 and len(受們) > 1))]
+        if 字['級'] in ('每', '各'):
+            底們 = [x for x in 好幾個 if 配的 and x == 配的['跟']] or [x for x in 主 if x in 好幾個 and (not 配的)]
         if 主[0] in 底們 and len(底們) > 1 or len(底們) != 1:
             raise 看不懂(f"{字['原字']} 說的是哪一種，看不準")
         底 = 底們[0]
@@ -70,6 +72,8 @@ def _同一件事(料: 查行, 底: str, 已吃) -> None:
     我 = [r for r in 角們 if r['誰'] == 底]
     if any((r['角色'] == '每' and (not 料.一個('詞', 號=r['號'])) for r in 我)):
         raise 看不懂('每做一次多少，還不會')
+    if any((r['號'] == 底 and r['角色'] == '除外' for r in 角們)):
+        raise 看不懂('除了誰以外的每一個，還不會')
     if any((r['角色'] == '比' for r in 我)):
         raise 看不懂('跟每一個比，看不準是哪一個跟哪一個')
     for r in 我:
@@ -125,9 +129,12 @@ def 換句(句: str, 記: dict) -> str:
         修 = [int(m['位']) for m in 語.取欄(原, '修') if m['號'] == 記['底']]
         定 = next((int(m['位']) for m in 語.取欄(原, '提到') if m['號'] == 記['底'] and m['怎麼'] == '前面的' and m['位'].isdigit() and (int(m['位']) < 幾)), 幾)
         前文 = 句[:定]
-        if 修 or any((r['號'] == 記['底'] and r['角色'] == '屬' for r in 語.取欄(原, '角'))):
+        if 修:
             return ''
-        if 前文.strip():
+        誰的 = [r['依據'] for r in 語.取欄(原, '角') if r['號'] == 記['底'] and r['角色'] == '屬']
+        if 誰的 and (not (len(誰的) == 1 and 幾 < 名起 and (前文.strip() == 誰的[0]))):
+            return ''
+        if 前文.strip() and (not 誰的):
             return '' if 記['底'] in {r['誰'] for r in 語.取欄(原, '角') if r['角色'] == '主'} else 前文 + ('an ' if 詞['原形'][:1].lower() in 'aeio' else 'a ') + 詞['原形'] + 句[名迄:每位].rstrip() + 句[每迄:]
         起, 名, 尾 = (0, 詞['原形'], 句[名迄:每位].rstrip() + 句[每迄:])
         動 = next((v for v in 語.取欄(原, '動') if int(v['位']) > 名起), None)
@@ -137,8 +144,33 @@ def 換句(句: str, 記: dict) -> str:
             if not 三 or not 尾.lstrip().startswith(動['原字']):
                 return ''
             尾 = 尾.replace(動['原字'], 三, 1)
+        if 誰的:
+            return 前文 + 名 + 尾
     冠 = 'an' if 名[:1].lower() in 'aeio' else 'a'
     return 句[:起] + (冠.capitalize() if 起 == 0 else 冠) + ' ' + 名 + 尾
+_代號 = {'人': '人物', '一群人': '人物', '動物': '動物', '容器': '容器', '家具': '容器', '組織': '組織', '店': '組織'}
+
+def 換中文句(句: str, 記: dict) -> tuple:
+    原 = 記['原']
+    底 = next((d for d in 語.取欄(原, '詞') if d['號'] == 記['底']))
+    if not (類 := _代號.get(底['型別'])):
+        return ()
+    名 = next((類 + x for x in 'ABCDEFG' if 類 + x not in 句))
+    底起 = int(底['位'])
+    丟 = {*range(min([p for p in 記['吃'] if p < 底起], default=底起), 底起)}
+    又提到 = {m['位'] for m in 語.取欄(原, '修') if m['修'] == '同前面的人'}
+    接著 = False
+    for d in sorted((d for d in 語.取欄(原, '字') if d['位'].isdigit()), key=lambda d: int(d['位'])):
+        接著, 拿掉 = (d['級'] == '每', d['位'] in 又提到 or d['級'] in ('各', '每') or (接著 and d['原字'] in ('人', '位', '個')))
+        if 拿掉 and int(d['位']) != 底起:
+            丟 |= {*range(int(d['位']), int(d['位']) + len(d['原字']))}
+    新, 位 = ('', [])
+    for i, c in enumerate(句):
+        if i == 底起:
+            新, 位 = (新 + 名, 位 + [底起] * len(名))
+        if i not in 丟 and (not 底起 <= i < 底起 + len(底['原字'])):
+            新, 位 = (新 + c, 位 + [i])
+    return (新, 位, 名)
 
 def _用到(行: str, 原: list, 名: dict) -> set:
     from . import 傳行

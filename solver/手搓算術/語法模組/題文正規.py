@@ -24,12 +24,15 @@ _編 = {k: re.compile(v) for k, v in 切句模式.items()}
 句號可換 = frozenset(('舊', '舊單空白', '舊前瞻大寫', '舊前瞻大寫數', '舊前瞻大寫零九', '舊前瞻錢數', '舊前瞻錢數引號', '舊稱謂', '舊稱謂前瞻錢數', '舊稱謂前瞻錢數括號', '舊稱謂St前瞻錢數引號'))
 _題號 = re.compile('^\\s*(?:(?:Q|Question|Problem|Exercise|No\\.|#)\\s*)?(?:\\(\\d{1,4}\\)|\\d{1,4}\\s*[.):、])\\s+(?=[\\"“\'‘]?[A-Z$])')
 
+def 去條列(q: str) -> str:
+    們 = list(re.finditer('(?:^|(?<=[.!?] ))(\\d{1,2})\\. (?=[A-Z])', q))
+    return re.sub('(?:^|(?<=[.!?] ))\\d{1,2}\\. (?=[A-Z])', '', q) if len(們) > 1 and [int(m[1]) for m in 們] == list(range(1, len(們) + 1)) else q
+
 def 去題號(q: str) -> str:
     m = _題號.match(q)
     if not m or re.search('\\n\\s*\\d{1,4}[.)]\\s+[A-Z]', q[m.end():]):
         return q
     return q[m.end():]
-_上下午後小寫 = re.compile('\\b[aApP]\\.[mM]\\.\\s+[a-z]')
 
 @functools.lru_cache(maxsize=1)
 def _縮寫樣():
@@ -37,12 +40,23 @@ def _縮寫樣():
 
 def _有縮寫(q: str) -> bool:
     return bool(_縮寫樣().search(q))
+_點 = re.compile('\\b[aApP]\\.[mM]\\.\\s+[a-z]|\\bp\\.a\\.\\s|\\d\\s*in\\.\\s|\\b[A-Z]\\.\\s|[.!?][\\"”\')]\\s|(?:^|\\s)\\d+\\.\\s+[A-Z]|[a-z\\d]\\.[A-Z][a-z]|[.!?]\\s+[a-z]')
+
+@functools.lru_cache(maxsize=1)
+def _不結尾樣():
+    return re.compile('\\b(?:' + '|'.join((re.escape(w) for w in 載()['句號_不結尾縮寫'])) + ')\\.\\s', re.I)
+
+def _點不一定是句號(q: str) -> bool:
+    return bool(_有縮寫(q) or _點.search(q) or _不結尾樣().search(q) or any((_接著說星期.match(q, m.end()) for m in re.finditer('\\b[ap]\\.m\\.', q))))
 
 def 切句(q, 模式=None, maxsplit=0) -> list:
     if 模式 is None:
         q = str(q or '').strip()
-        if not _上下午後小寫.search(q) and (not _有縮寫(q)):
+        if not _點不一定是句號(q):
             return re.split('(?<=[.!?])\\s+', q, maxsplit=maxsplit)
+        舊 = re.split('(?<=[.!?])\\s+', q, maxsplit=maxsplit)
+        if not maxsplit and [re.sub('\\s+', ' ', x) for x in 舊] == _句號切句(q):
+            return 舊
     if 模式 == '句號':
         return _句號切句(q)
     if 模式 == '縮寫合併':
@@ -84,6 +98,7 @@ def 切句句號開():
     return str(v) in ('1', 'True', 'true')
 _句首樣 = re.compile('[A-Z0-9$\\"“”\'(]')
 _接著說時候 = re.compile('\\s*(?:the|each|every|that|this)(?: (?:next|following|same|very))? (?:day|night|morning|afternoon|evening|week|weekday|weekend|month)s?\\b')
+_接著說星期 = re.compile('\\s*(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\\b(?=[.,?]|\\s+(?:and|to|through|until|on|morning|afternoon|evening|night)\\b|\\s*$)')
 _收尾符 = '”"\')]’'
 
 def _句號表():
@@ -96,6 +111,16 @@ def _前詞(q, i):
     while j > 0 and (q[j - 1].isalnum() or q[j - 1] == '.'):
         j -= 1
     return (q[j:i].lower(), q[j:i])
+
+def _是名字縮寫(q, i) -> bool:
+    前 = q[:i - 1].rstrip()
+    if re.match('\\s+[A-Z]\\.', q[i + 1:]) or not 前 or 前[-1] in '.?!':
+        return True
+    m = re.search('([A-Za-z]+)$', 前) if q[i - 2].isspace() else None
+    if not m or not m[1][0].isupper():
+        return False
+    from 詞網帳 import wn
+    return not wn.synsets(m[1].lower(), 'n')
 
 def 是句號(q, i, 全小寫=None):
     if q[i] != '.':
@@ -120,13 +145,15 @@ def 是句號(q, i, 全小寫=None):
     下詞 = re.match('[A-Za-z]*', 後.lstrip()).group(0)
     if 詞 in 不結尾縮寫:
         return False
-    if len(原詞) == 1 and 原詞.isupper():
+    if len(原詞) == 1 and 原詞.isupper() and _是名字縮寫(q, i):
         return 下詞 in 句首代詞
     if 詞 == 'in' and (not re.search('\\d\\s*in$', q[:i])):
         詞 = 'in（介系詞）'
+    if 詞 in ('a.m', 'p.m') and _接著說星期.match(後):
+        return False
     if _句首樣.match(下):
         return True
-    if 全小寫 and 下.islower() and (詞 not in 可結尾縮寫):
+    if (全小寫 or re.fullmatch('[a-z]{4,}', 原詞)) and 下.islower() and (詞 not in 可結尾縮寫):
         return True
     m = re.match('([a-z]+)\\b', 後.lstrip())
     if m and m.group(1) in 句首詞 and (not (詞 in ('a.m', 'p.m') and _接著說時候.match(後))):

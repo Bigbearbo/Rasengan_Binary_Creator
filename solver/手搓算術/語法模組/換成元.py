@@ -12,7 +12,10 @@ def _乘(v, 倍):
 def _值多少(字: str):
     import 單位換算
     u = 單位換算.單位(字.lower())
-    return F(u.factor) if u and u.dim == 單位換算.單位('cent').dim else None
+    if u:
+        return F(u.factor) if u.dim == 單位換算.單位('cent').dim else None
+    from 英文讀解_七六錢幣 import _面額表
+    return F(_面額表()[字.lower()]) if 字.lower() in _面額表() else None
 
 def 換(事們, 要, 看):
     import 換成問的單位
@@ -33,8 +36,6 @@ def 換(事們, 要, 看):
             出.append(f)
         elif f[0] in _值在:
             i = _值在[f[0]]
-            if (份 := next((字 for 格, _, 字 in 看.文們(f) if 格 == '值' and 'quarter' in 字.lower()), '')):
-                raise 分不清(f'{份} 是幾枚硬幣，還是四分之幾，還分不出來')
             出.append([*f[:3], *(問 if x in 分們 else x for x in f[3:i]), f[i] if str(f[i]) in 算過 else _乘(f[i], next((分們[x] for x in f[3:i] if x in 分們))), *f[i + 1:]])
         elif f[0] == '率' and f[5] in 分們 and (not any((h in str(攤([f[4], *f[7:]])) for h in 分們))):
             出.append([*f[:5], 問, _乘(f[6], 分們[f[5]]), *f[7:]])

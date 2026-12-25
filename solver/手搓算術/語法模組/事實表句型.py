@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 import re
+import 數詞
 import 規則語言 as _R
 import 題文正規
 _單位 = '(?P<u>minutes?|hours?|seconds?|days?|weeks?|pages?|miles?|feet|foot|inches?|meters?|yards?|kilometers?)'
 _倍字 = _R.值('運算·倍·字', '倍')
-_數詞 = {'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10}
+_數詞 = {w: v for w, v in 數詞.一到(12).items() if v > 1}
 _第一 = re.compile(f'\\b(?:a|one) (?P<n>[a-z]+) that (?:was|is|lasted) (?P<v>\\d+(?:\\.\\d+)?) {_單位}(?: long)?\\b')
-_第二 = re.compile('\\banother (?P<n>[a-z]+) that (?:was|is|lasted) (?P<k>' + _R.編譯('運算·倍·字', 位置='倍數.事實表句型.第二') + '|\\d+(?:\\.\\d+)?|two|three|four|five|six|seven|eight|nine|ten)(?: times)? (?P<adj>longer|shorter|as long)\\b(?P<尾>[^.?!]*)')
+_第二 = re.compile('\\banother (?P<n>[a-z]+) that (?:was|is|lasted) (?P<k>' + _R.編譯('運算·倍·字', 位置='倍數.事實表句型.第二') + f'|\\d+(?:\\.\\d+)?|{數詞.串(_數詞)})(?: times)? (?P<adj>longer|shorter|as long)\\b(?P<尾>[^.?!]*)')
 
 def _單(w):
     w = w.lower()
@@ -209,7 +210,7 @@ def 吐種類(q):
 def 補主答(q, r):
     return _補(q, r, 判種類, 種類來源名, '［種類改變］組成與分堆（整群＝兩堆，總數守恆）', '【種類改變】')
 同工來源名 = '同工同酬'
-_同K = '(?P<k>\\d+(?:\\.\\d+)?|\\d+/\\d+|two|three|four|five|six|seven|eight|nine|ten|twice|double|thrice|triple|half|one-half|one-third|a third|one-fourth|a quarter|one-fifth|a fifth)'
+_同K = f'(?P<k>\\d+(?:\\.\\d+)?|\\d+/\\d+|{數詞.串(_數詞)}|twice|double|thrice|triple|half|one-half|one-third|a third|one-fourth|a quarter|one-fifth|a fifth)'
 _同K值 = {'twice': '2', 'double': '2', 'thrice': '3', 'triple': '3', 'half': '1/2', 'one-half': '1/2', 'one-third': '1/3', 'a third': '1/3', 'one-fourth': '1/4', 'a quarter': '1/4', 'one-fifth': '1/5', 'a fifth': '1/5'}
 _同主 = '(?:she|he|they|[A-Z][a-z]+)'
 _同總 = re.compile(f'(?P<p>[A-Z][a-z]+) (?:made|earned|makes|earns) a total of \\$(?P<T>[\\d,]+(?:\\.\\d+)?)(?: from)? (?P<a1>[a-z]+(?: [a-z]+)?) and (?P<a2>[a-z]+(?: [a-z]+)?)')

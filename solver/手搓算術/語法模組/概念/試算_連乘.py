@@ -106,6 +106,11 @@ class _題:
             raise 不乘(f'{物} 說了不只一種')
         if 量們:
             q = self.記(量們[0])
+            if _是時間(物) and _同物(q.物, 為誰.物):
+                raise 不乘(f'{q.值} {q.物} 不是用來算 {物} 的')
+            短 = ('hour', 'minute', 'second')
+            if _是時間(物) and q.物 in 短 and (物 not in 短):
+                raise 不乘(f'一{物}做幾{q.物}，沒說')
             if 為誰.主 == 物 and (not set(為誰.樣.split()) <= set(q.樣.split())):
                 raise 不乘(f'說的是 {為誰.樣} {物}，有的是 {q.樣}')
             if _是時間(物) and (not _同一件(q, 為誰)):
@@ -125,7 +130,7 @@ class _題:
             名, 幾 = 還.pop(0)
             if 幾 == 1 and (名 == 一個的 or (一個的 in ('it', 'he') and 名 == 頭.主 and (not any((q.物 == 名 for q in [*self.量們, *self.率們]))))):
                 continue
-            if 時 and 名 == 時[0] and (not any((_同物(r.物, 名) and r.行 not in self.用 for r in self.率們))):
+            if 時 and 名 == 時[0]:
                 值, 時 = (值 * 時[1] / 幾, None)
                 continue
             有 = self.幾個(名, 頭)
@@ -154,12 +159,16 @@ def _問(料) -> tuple:
     if len(問們) != 1 or 問們[0]['算什麼'] not in ('幾個', '總共') or 問們[0]['回什麼'] != '數':
         raise 不乘('問的不是一共幾個')
     號 = 問們[0]['什麼']
+    if any((n['值'] == 'x' and n['跟'] == 號 and ('dozen' in n['原字'].lower()) for n in 料.全部('數'))):
+        raise 不乘('問的是幾打，還不會換')
     動們 = [v for v in 料.動們]
     if 號 not in 料.卡 or len(動們) != 1 or 動們[0]['情形'] not in _真的:
         raise 不乘('問句看不懂')
     if (多 := [m['修'] for m in 料.全部('修') if m['修'].lower() not in ('total', 'altogether')]):
         raise 不乘(f'問句還說了 {多[0]}')
     動, 時, 另 = (動們[0], None, [])
+    if 料.型別(號) == '錢' and (not 料.卡[號]['原字'].isascii()):
+        料.卡[號]['原形'] = 'money'
     主 = [d['誰'] for d in 料.全部('角') if d['角色'] == '主' and d['號'] == 動['號']]
     for d in 料.全部('角'):
         if d['角色'] in ('主', '受', '內', '共', '屬') or d['誰'] == 號 or 料.字(d['誰']).lower() in ('total', 'all'):
@@ -178,6 +187,8 @@ def _問(料) -> tuple:
             另.append((料.卡[x]['原形'], F(有幾(x)[0]), ' '.join((m['修'].lower() for m in 料.修.get(x, [])))))
     if 動['原形'] == 'be' and (主 in ([], ['空'], [號]) or 另):
         return (料.卡[號]['原形'], 時, '', '', 'be', '', 另)
+    if 主 == ['空'] and (not 動['原字'].isascii()):
+        return (料.卡[號]['原形'], 時, '', '', 'be' if 料.類.get(動['號']) == '有' else 動['原形'], 料.類.get(動['號'], ''), 另)
     if len(主) != 1 or 主[0] not in 料.卡:
         raise 不乘('問句不知道是誰')
     一個的 = 料.卡[主[0]]['原形'] if 料.卡[主[0]].get('單複') == '單' and (not _是名字(主[0], 料.卡[主[0]])) or any((n['值'] == 'each' for n in 料.數.get(主[0], []))) else ''
@@ -186,19 +197,28 @@ def _問(料) -> tuple:
     return (料.卡[號]['原形'], 時, 一個的, 主[0], 動['原形'], 料.類.get(動['號'], ''), 另)
 
 def _一個人(料們) -> None:
-    人 = {x['原形'] for 料 in 料們 for x in 料.全部('詞') if x['原字'][:1].isupper() and (not x['屬於'])}
+    人 = {x['原形'] for 料 in 料們 for x in 料.全部('詞') if (x['原字'][:1].isupper() or (x['型別'] == '人' and (not x['原字'].isascii()))) and (not x['屬於'])}
     if len(人) > 1:
         raise 不乘('不只一個人')
 
-def 答(題: str) -> tuple:
+def 切成(題: str) -> tuple:
     import 基本
+    import 接基本行
     import 題文正規
-    from . import 傳行
+    from . import 中文補格
+    if 接基本行.中文題(題):
+        前們, 問, _ = 接基本行.中文切題(題)
+        句 = [*前們, 問]
+        return (句, 中文補格.補([list(接基本行.基本行(x)) for x in 句]))
     句 = 題文正規.切句(題)
+    return (句, [基本.讀(x) for x in 句])
+
+def 答(題: str) -> tuple:
+    from . import 傳行
+    句, 底 = 切成(題)
     try:
         if len(句) < 2:
             raise 不乘('只有一句')
-        底 = [基本.讀(x) for x in 句]
         問料 = 查行(底[-1])
         物, 時, 一個的, 主, 動, 類, 另 = _問(問料)
         _一個人([查行(x) for x in 底])
@@ -218,11 +238,21 @@ def 答(題: str) -> tuple:
         for i, 料 in enumerate(t.料, 1):
             if i not in 接了 and (料.全部('數') or any((料.型別(x) == '時間' for x in 料.卡))):
                 raise 不乘(f'第 {i} 句有數或時間，沒用到')
+            每的 = {(d['號'], d['誰']) for d in 料.全部('角') if d['角色'] in ('每', '久')}
+            if i in 接了 and any((d['角色'] in ('時', '處') and 料.型別(d['誰']) == '時間' and (料.卡[d['誰']]['原形'] != 'time') and ((d['號'], d['誰']) not in 每的) for d in 料.全部('角'))):
+                raise 不乘(f'第 {i} 句只說了某幾天')
             if i in 接了 and 料.全部('沒讀'):
                 raise 不乘(f'第 {i} 句有字沒讀到')
+            if any((n['怎麼跟'] == '其中' and n['值'] == 'each' and (料.卡.get(n['跟'], {}).get('單複') == '多') and any((d['原形'] == 料.卡[n['跟']]['原形'] and any((m['值'] == '1' for m in 料3.數.get(d['號'], []))) for 料3 in t.料[:i - 1] for d in 料3.全部('詞'))) for n in 料.全部('數'))):
+                raise 不乘('前面只說了其中一個，一共幾個沒說')
+            用字, 沒記號 = ('｜'.join(t.用), {x for 行 in t.用 if '@' not in 行 for x in 行.split('｜')})
+            if i in 接了 and (漏 := [n['原字'] for n in 料.全部('數') if n['原字'][:1].isdigit() and n['值'][:1].isdigit() and (f"{n['跟']}@{i}" not in 用字) and (n['值'] not in 沒記號) and (not (時 and 料.卡.get(n['跟'], {}).get('原形') == 時[0]))]):
+                raise 不乘(f'{漏[0]} 沒用到')
+            if i in 接了 and len(料.動們) > 1 and any((料.誰(v['號'], '時') and f"｜{v['號']}｜" not in 用字 for v in 料.動們)):
+                raise 不乘(f'第 {i} 句還說了別的時候的事')
     except 不乘 as e:
         return (None, str(e), [])
     if len(t.用) < 2 and 值 == 頭.值:
         return (None, '不用乘', [])
     問的數 = [x for x in 底[-1] if 語.種類(x) == '數' and 語.取欄([x], '數')[0]['值'][:1].isdigit()]
-    return (str(值), '', [x for x in t.用 if not x.startswith('問句 ')] + 問的數)
+    return (str(值), '', [x for x in t.用 if not x.startswith('問句 ')] + [r.行 for r in t.率們 if 時 and r.物 == 時[0] and (r.行 not in t.用)] + 問的數)

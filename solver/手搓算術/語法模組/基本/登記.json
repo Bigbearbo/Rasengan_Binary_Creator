@@ -6,6 +6,18 @@
    "訂"
   ],
   "賣": [],
+  "拿去結帳": [
+   "get",
+   "order",
+   "grab",
+   "take",
+   "pick",
+   "choose",
+   "拿",
+   "挑",
+   "選",
+   "點"
+  ],
   "送人": [
    "give",
    "send",
@@ -30,7 +42,16 @@
    "receive",
    "收",
    "收到",
-   "獲贈"
+   "獲贈",
+   "拿",
+   "拿到",
+   "得到",
+   "獲得",
+   "領到",
+   "領",
+   "分",
+   "分到",
+   "分得"
   ],
   "付錢": [
    "spend",
@@ -443,6 +464,20 @@
    "會": "Tom's pens、the pens of Tom、his pens"
   },
   {
+   "名": "連接字",
+   "需要": [
+    "詞",
+    "字",
+    "動",
+    "代",
+    "數"
+   ],
+   "寫出": [
+    "串"
+   ],
+   "會": "講數字本身的句子（number、sum…）：plus、minus、by、to、of、and 別的行沒寫到，照原字補寫位置，不說意思"
+  },
+  {
    "名": "用處",
    "需要": [
     "詞",
@@ -514,6 +549,39 @@
   "次": "做了幾次：rides 3 times",
   "變成": "做了以後是什麼樣子，依據寫是誰變（主、受）：stood up → standing"
  },
+ "值多少的字": [
+  "worth",
+  "value",
+  "值",
+  "價值"
+ ],
+ "沒花錢的動作": [
+  "see",
+  "notice",
+  "spot",
+  "look",
+  "count",
+  "draw",
+  "like",
+  "love",
+  "want",
+  "find",
+  "lose",
+  "drop",
+  "carry",
+  "throw",
+  "看",
+  "看到",
+  "看見",
+  "數",
+  "畫",
+  "喜歡",
+  "想要",
+  "找到",
+  "撿到",
+  "弄丟",
+  "掉"
+ ],
  "時刻的字": [
   "o'clock",
   "am",
@@ -616,6 +684,20 @@
   "group_action",
   "travel"
  ],
+ "講數字本身的字": [
+  "number",
+  "integer",
+  "sum",
+  "difference",
+  "product",
+  "quotient",
+  "multiple",
+  "factor",
+  "divisor",
+  "probability",
+  "chance",
+  "ratio"
+ ],
  "用處": {
   "說明": "小字拿來做什麼（； 派 視窗opus8號 收成一份）。部件問 基本/查.py 的 用處()、數是()、修是()，不自己比字。加一個字只加在這裡。一個字可以有兩種用處（more），看句子決定。",
   "每一個": [
@@ -625,6 +707,12 @@
    "apiece",
    "每",
    "各"
+  ],
+  "會有零下的": [
+   "temperature",
+   "elevation",
+   "altitude",
+   "balance"
   ],
   "又一份": [
    "another",
@@ -641,6 +729,9 @@
    "少"
   ],
   "全部": [
+   "全部",
+   "所有",
+   "全都",
    "all",
    "whole",
    "total",
@@ -673,6 +764,12 @@
   "值多少": [
    "worth"
   ],
+  "原來那些": [
+   "original",
+   "initial",
+   "starting",
+   "beginning"
+  ],
   "一開始": [
    "originally",
    "initially",
@@ -685,8 +782,7 @@
   ],
   "一個": [
    "a",
-   "an",
-   "一"
+   "an"
   ],
   "沒有": [
    "0",
@@ -709,10 +805,41 @@
    "rest",
    "remaining",
    "remainder",
-   "else"
+   "else",
+   "其餘",
+   "剩下"
+  ],
+  "留著": [
+   "keep",
+   "留",
+   "保留"
+  ],
+  "比前面說的早": [
+   "在這之前",
+   "在那之前",
+   "在此之前",
+   "這之前",
+   "那之前",
+   "更早之前",
+   "更早以前",
+   "更早",
+   "之前",
+   "以前",
+   "先前",
+   "稍早"
+  ],
+  "自己": [
+   "himself",
+   "herself",
+   "itself",
+   "themselves",
+   "自己"
   ],
   "合起來": [
    "altogether"
+  ],
+  "一起做": [
+   "together"
   ],
   "只有": [
    "only"
@@ -737,7 +864,14 @@
    "before",
    "前",
    "以前",
-   "之前"
+   "之前",
+   "在這之前",
+   "在那之前",
+   "在此之前",
+   "更早之前",
+   "更早以前",
+   "先前",
+   "稍早"
   ],
   "往後": [
    "later",
@@ -773,6 +907,75 @@
   ],
   "回來": [
    "back"
+  ],
+  "回家": [
+   "home"
+  ],
+  "自己就是回來": [
+   "return"
+  ],
+  "街上量路的": [
+   "block"
+  ],
+  "一段時間": [
+   "second",
+   "minute",
+   "hour",
+   "day",
+   "weekday",
+   "weekend",
+   "week",
+   "fortnight",
+   "month",
+   "year"
+  ],
+  "做事的代名詞": [
+   "he",
+   "she",
+   "it",
+   "they"
+  ],
+  "在跟別的比": [
+   "than",
+   "as",
+   "twice",
+   "times"
+  ],
+  "一天裡的時段": [
+   "morning",
+   "noon",
+   "afternoon",
+   "evening",
+   "night"
+  ],
+  "印在紙上": [
+   "copy",
+   "print",
+   "photocopy",
+   "stamp"
+  ],
+  "還沒做的": [
+   "remain",
+   "need"
+  ],
+  "抽走": [
+   "remove",
+   "drain",
+   "empty"
+  ],
+  "灌進去": [
+   "fill",
+   "add",
+   "pour",
+   "pump",
+   "supply",
+   "deliver"
+  ],
+  "流進去": [
+   "in"
+  ],
+  "流出來": [
+   "out"
   ],
   "來回": [
    "round",
@@ -849,6 +1052,7 @@
   "several",
   "few",
   "most",
+  "many",
   "both",
   "no",
   "none"
@@ -991,6 +1195,8 @@
  ],
  "在的介詞": [
   "between",
+  "through",
+  "past",
   "in",
   "on",
   "at",
@@ -1043,6 +1249,10 @@
   "calendar_month.n.01",
   "calendar_day.n.01",
   "day_of_the_week.n.01"
+ ],
+ "活動往上查": [
+  "celebration.n.02",
+  "contest.n.01"
  ],
  "星期往上查": [
   "day_of_the_week.n.01"
@@ -1190,6 +1400,13 @@
  "在外面的介詞": [
   "outside"
  ],
+ "關著的": [
+  "closed",
+  "shut",
+  "plugged",
+  "blocked",
+  "sealed"
+ ],
  "圖上": [
   "map",
   "blueprint",
@@ -1211,8 +1428,49 @@
   "other than",
   "excluding",
   "not including",
-  "not counting"
+  "not counting",
+  "except for",
+  "except on"
  ],
+ "整群後面才是除外": {
+  "說明": "every day but Monday、all of them but 4：緊跟在整群後面才是扣掉；He ate all of them but was hungry 是轉折，She has 3 books apart from 5 pens 是另外還有（視窗opus9號 12-24，修理計劃 01）",
+  "字": [
+   "but",
+   "apart from",
+   "aside from"
+  ],
+  "整群": [
+   "everyone",
+   "everybody",
+   "everything",
+   "every",
+   "each",
+   "all"
+  ],
+  "接著還能說": [
+   "in",
+   "during",
+   "for",
+   "at",
+   "on",
+   "last",
+   "this",
+   "next",
+   "each",
+   "every",
+   "per",
+   "and",
+   "or",
+   "while",
+   "before",
+   "after",
+   "when",
+   "because",
+   "to",
+   "from",
+   "with"
+  ]
+ },
  "除外的介詞": [
   "except",
   "excluding",
@@ -1408,6 +1666,16 @@
    "先後": 5,
    "名": "名字後面的說明",
    "會": "gave Ann, his sister, 5 toys：his sister 是在說 Ann"
+  },
+  {
+   "先後": 8,
+   "名": "合起來的名詞",
+   "會": "15 new teddy bears arrive：teddy bear 是一樣東西，bears 不是動詞"
+  },
+  {
+   "先後": 9,
+   "名": "被當成名詞的動詞",
+   "會": "15 new dogs arrive：arrive 只能是動詞"
   },
   {
    "先後": 10,

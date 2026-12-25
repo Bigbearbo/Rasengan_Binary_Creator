@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import 螺旋語 as 語
 from 基本.並排的 import 一串
-from 基本.共用 import 問的單位, 倍的字, 反的, 是次數, 引比的, 表, 主型, 比的是, 是合計, 是錢, 是剩的, 是動作, 號, 動們, 展, 並列, 實, 是人, 是時間, 是空主, 關係的, 介片
+from 基本.共用 import 叫幾號, 問的單位, 倍的字, 反的, 是次數, 引比的, 表, 主型, 比的是, 是合計, 是錢, 是剩的, 是動作, 號, 動們, 展, 並列, 實, 是人, 是時間, 是空主, 關係的, 介片
 _情形 = {'做了': '發生', '平常': '發生', '正在': '發生', '沒做': '沒做', '還沒': '還沒', '不知道': '不知道'}
 
 def _角(動, 色, 誰, 依, 零) -> str:
@@ -77,7 +77,7 @@ def 認動作(句, 文, 行們):
         狀 = 文法部件._狀(t, 文法部件.字表())[0]
         if t.dep_ in ('ccomp', 'xcomp') and t.tag_ == 'VB' and (t.head.lemma_ in ('let', 'make', 'help', 'have')) and (not _子(t, 'aux')):
             狀 = 文法部件._狀(t.head, 文法部件.字表())[0]
-        if any((c.text.lower() in ('neither', 'nor', 'never', 'hardly') for h in [t, *_子(t, 'nsubj', 'nsubjpass')] for c in [h, *h.children])) and 狀 in ('做了', '平常', '正在'):
+        if any((c.text.lower() in ('neither', 'nor', 'never', 'hardly') for h in [t, *_子(t, 'nsubj', 'nsubjpass')] for c in [h, *h.children])) and 狀 in ('做了', '平常', '正在') or (any((c.text.lower() == 'neither' and c.dep_ == 'det' for h in _子(t, 'dobj') for c in h.children)) and 狀 in ('做了', '平常', '正在')):
             狀 = '沒做'
         if t.dep_ == 'pcomp' and (t.head.text.lower() == 'without' or 代替的(t.head)):
             狀 = '沒做'
@@ -106,7 +106,7 @@ def 認動作(句, 文, 行們):
 
 def 動作歸類(句, 文, 行們):
     import 文法部件
-    出 = []
+    出, 容器們 = ([], {int(d['位']): d['型別'] for d in 語.取欄(行們, '詞') if d['位']})
     for v in 動們(文, 行們):
         有收 = bool(_子(v, 'dobj', 'nsubjpass')) and any((是人(x) for _, x in 介片(v, ('to',)))) or (bool(_子(v, 'dative')) and (not any((介.text.lower() == 'for' for 介 in _子(v, 'dative'))))) or bool(_兩受(v))
         if v.lemma_ == 'get' and (_子(v, 'prt') or any((c.dep_ == 'prep' and c.text.lower() in ('on', 'off', 'in', 'into', 'out') for c in v.children))) and (not _子(v, 'dobj', 'nsubjpass')):
@@ -116,6 +116,8 @@ def 動作歸類(句, 文, 行們):
         受們 = _子(v, 'dobj')
         if 類 == '拿到' and v.lemma_ == 'take' and any((是時間(x) for x in [*受們, *_子(v, 'npadvmod')])) and all((是時間(x) or 是人(x) for x in 受們)):
             類, 依 = ('做', '花時間')
+        if 類 == '做' and 受們 and any((容器們.get(x.idx) == '容器' and (not any((k.like_num or k.dep_ == 'det' for k in x.children))) for _, x in 介片(v, ('into',)))):
+            類, 依 = ('放', '東西 into 容器')
         出.append(語.行('類', 號(v), 類, 依, '動作歸類'))
     return 出
 
@@ -133,6 +135,7 @@ def 主動(句, 文, 行們):
             continue
         出 += [_角(v, '主', x, '主詞', '主動') for c in _子(v, 'nsubj') if not 是空主(c) and (not 關係的(c)) and (c not in _搬前面的(v)) and (not _各自(v, c)) for x in 展(c)]
         受 = [_兩受(v)[0]] if _兩受(v) else [*_子(v, 'dobj'), *_搬前面的(v)]
+        受 = 受 or _交的(v)
         受 = 受 or [c for c in _子(v, 'npadvmod') if not 是時間(c) and any((k.dep_ == 'nummod' for k in c.children))]
         後 = next((c for c in v.children if c.dep_ == 'conj' and c.pos_ == 'VERB' and (c.i == v.i + 2) and (v.doc[v.i + 1].text.lower() == 'and')), None)
         if not 受 and 後 is not None and _子(後, 'dobj') and (not _子(後, 'nsubj')) and (文法部件.動向(文法部件._原(v.text)) in ('得', '失')):
@@ -142,12 +145,16 @@ def 主動(句, 文, 行們):
         出 += [_角(v, '受', x, '受詞', '主動') for c in 受 if not 關係的(c) and (not 是次數(c)) for x in 展(c) if not _睡多久(v, c) and (x.text.lower() != 'each' or (len(受) == 1 and len(展(c)) == 1))]
     return 出
 
+def _交的(v) -> list:
+    們 = [c for c in _子(v, 'dative') if c.pos_ != 'ADP']
+    return 們 if 們 and (not _子(v, 'dobj')) and any((p.text.lower() == 'to' and 是人(實(x)) for p in v.children if p.dep_ in ('prep', 'dative') and p.pos_ == 'ADP' for x in p.children if x.dep_ == 'pobj')) else []
+
 def 收的人(句, 文, 行們):
     出 = []
     for v in 動們(文, 行們):
         if v.lemma_ == 'be':
             continue
-        出 += [_角(v, '到', x, '兩個受詞', '收的人') for c in _子(v, 'dative') if c.pos_ != 'ADP' for x in 展(c)]
+        出 += [_角(v, '到', x, '兩個受詞', '收的人') for c in _子(v, 'dative') if c.pos_ != 'ADP' and c not in _交的(v) for x in 展(c)]
         if (兩 := _兩受(v)):
             出.append(_角(v, '到', 兩[1], '兩個受詞', '收的人'))
         有得收 = any((not 是錢(實(c)) for c in _子(v, 'dobj', 'nsubjpass'))) or any((關係的(c) for c in v.children))
@@ -214,18 +221,28 @@ def _切成(v) -> list:
     們 = [x for _, x in _介(v, ('into',)) if x.tag_ == 'NNS' or any((c.dep_ == 'nummod' for c in x.children))]
     return [(物, x) for 物 in _子(v, 'dobj', 'nsubjpass')[:1] for x in 們[:1]]
 
+def _變了幾秒(v, x) -> bool:
+    from 基本 import 換寫
+    return x.tag_ == 'NNS' and _有數(x) and 換寫.會變的(v.lemma_) and ({'from', 'to'} <= {c.text.lower() for c in v.children if c.dep_ == 'prep' and any((k.dep_ == 'pobj' and k.lemma_ == x.lemma_ and _有數(k) for k in c.children))})
+
+def _有數(t) -> bool:
+    return any((c.dep_ == 'nummod' for c in t.children))
+
 def 從哪到哪(句, 文, 行們):
+    from 基本 import 換寫
     出 = []
     for v in 動們(文, 行們):
-        出 += [] if v.lemma_ == 'be' and (not any((主型(c) == '度量' for c in _子(v, 'attr')))) else [_角(v, 色, x, 介.text.lower(), '從哪到哪') for 色, 鍵 in (('到', '去的介詞'), ('從', '從的介詞')) for 介, x in 介片(v, 表()[鍵]) if not 是時間(x) and (not _方位(v, x))]
+        出 += [] if v.lemma_ == 'be' and (not any((主型(c) == '度量' for c in _子(v, 'attr')))) else [_角(v, 色, x, 介.text.lower(), '從哪到哪') for 色, 鍵 in (('到', '去的介詞'), ('從', '從的介詞')) for 介, x in 介片(v, 表()[鍵]) if (not 是時間(x) or _變了幾秒(v, x)) and (not _方位(v, x))]
         出 += [_角(v, '處', x, 介.text.lower(), '從哪到哪') for 介, x in 介片(v, ('to',)) if _方位(v, x)]
         if v.lemma_ != 'be' or ((_說誰在哪(v) or _子(v, 'acomp', 'attr') or any((k.dep_ == 'npadvmod' for c in _子(v, 'advmod') for k in c.children))) and (not any((是空主(c) for c in v.children))) and (not any((是剩的(c) for c in v.children)))):
             掛 = 介片(v, 表()['在的介詞'])
             掛 += [(c, x) for c in 文 if c.pos_ == 'ADP' and c.text.lower() in 表()['在的介詞'] and (c.head.pos_ == 'NOUN') and _是量(c.head) and (next((a for a in c.ancestors if a.pos_ in ('VERB', 'AUX')), None) == v) for k in c.children if k.dep_ == 'pobj' for x in 展(k) if (c, x) not in 掛 and (not 是合計(x))]
             掛 = [(介, x) for 介, x in 掛 if x.text.lower() != 'each' and (v.lemma_ != 'be' or 介.i > v.i or (介.head == v and x.pos_ != 'NUM' and (介.i == 0 or 文[介.i - 1].is_punct)))]
-            出 += [_角(v, '處', x, 介.text.lower(), '從哪到哪') for 介, x in 掛 if 號(x) != 問的單位(文) and (not 是時間(x)) and (not _快慢(介, x)) and (not 是錢(x)) and (not _幾點(v, 介, x)) and (not _頭尾(介, x))]
+            停 = [x for 介, x in 掛 if 介.text.lower() == 'at' and v.lemma_ in ('stand', 'stay', 'remain', 'start', 'peak', 'sit') and (主型(x) == '度量') and any((c.dep_ == 'nummod' for c in x.children))]
+            出 += [_角(v, '量', x, 'at', '從哪到哪') for x in 停]
+            出 += [_角(v, '處', x, 介.text.lower(), '從哪到哪') for 介, x in 掛 if x not in 停 and 號(x) != 問的單位(文) and (not 是時間(x)) and (not _快慢(介, x)) and (not 是錢(x)) and (not _幾點(v, 介, x)) and (not _頭尾(介, x))]
             出 += [_角(v, '量', _斜(x) or x, 'at', '從哪到哪') for 介, x in 介片(v, ('at',)) if _快慢(介, x)]
-            出 += [_角(v, '量', x, 'by', '從哪到哪') for 介, x in _介(v, ('by',)) if _by是多少(x) or (介.dep_ != 'agent' and (not 是人(x)) and (':' not in x.text) and any((c.dep_ == 'nummod' for c in x.children)))]
+            出 += [_角(v, '量', x, 'by', '從哪到哪') for 介, x in _介(v, ('by',)) if _by是多少(x) and (not (是時間(x) and x.pos_ != 'NUM' and (not any((c.dep_ == 'nummod' or c.text.lower() in ('a', 'an', 'half') for c in x.children))))) or (介.dep_ != 'agent' and (not 是人(x) or (換寫.會變的(v.text) and x.pos_ == 'NOUN' and (not _子(v, 'dobj', 'auxpass')))) and (':' not in x.text) and any((c.dep_ == 'nummod' for c in x.children)))]
         if _被動(v) and v.lemma_ in ('make', 'compose', 'build'):
             出 += [_角(v, '內', x, 'of', '從哪到哪') for h in [v, *_子(v, 'prt', 'prep')] for c in h.children if c.text.lower() == 'of' for k in c.children if k.dep_ == 'pobj' for x in 展(k)]
         if _被動(v):
@@ -233,6 +250,8 @@ def 從哪到哪(句, 文, 行們):
             出 += [_角(v, '比', x, 'like', '從哪到哪') for 介, x in _介(v, ('like',))]
         if not _被動(v):
             出 += [_角(v, '處', x, 'by', '從哪到哪') for 介, x in _介(v, ('by',)) if x.pos_ == 'NOUN' and 號(x).rstrip('0123456789') in ('地方', '家具', '東西', '植物', '容器') and (not _by是多少(x)) and any((c.text.lower() in ('the', 'a', 'an') for c in x.children))]
+    比 = {號(t) for t in 文 if t.text.lower() == 'ratio'}
+    出 = [x if not ((d := 語.取欄([x], '角')[0])['角色'] == '處' and d['誰'] in 比) else 語.行('角', d['號'], '樣', d['誰'], d['依據'], d['寫的']) for x in 出]
     分 = {(號(v), 號(x)): 介 for v in 動們(文, 行們) for 介, x in _分給(v)}
     切 = {(號(v), 號(x)): 物 for v in 動們(文, 行們) for 物, x in _切成(v)}
     出 = [x for x in 出 if not ((d := 語.取欄([x], '角')[0])['角色'] in ('處', '到') and (d['號'], d['誰']) in {**分, **切})]
@@ -243,14 +262,21 @@ def 從哪到哪(句, 文, 行們):
 def _某一天(t) -> bool:
     return t.i == 1 and t.doc[0].text == 'One' and (t.doc[0].head == t) and (t.tag_ == 'NN')
 
+def _哪件事的(v, 介, x):
+    if not (x.text.lower().replace('.', '') in ('am', 'pm') or ':' in x.text):
+        return v
+    if (近 := [w for w in v.doc[v.i + 1:介.i] if w.dep_ == 'conj' and w.pos_ == 'VERB']):
+        return 近[-1]
+    return v.head if v.dep_ == 'xcomp' and v.tag_ == 'VBG' and (v.i == v.head.i + 1) else v
+
 def 什麼時候(句, 文, 行們):
     出 = []
     for v in 動們(文, 行們):
         出 += [_角(v, '時', x, '', '什麼時候') for x in _子(v, 'npadvmod', 'advmod') if 是時間(x) and _某一天(x) or (是時間(x) and (not any((c.dep_ == 'nummod' or c.text.lower() in ('a', 'an', 'each', 'every') for c in x.children))))]
         出 += [_角(v, '時', y, '', '什麼時候') for x in _子(v, 'npadvmod') if 是時間(x) for y in x.children if y.dep_ == 'conj' and 是時間(y) and (not any((c.dep_ == 'nummod' for c in y.children)))]
-        出 += [_角(v, '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, ('from', 'to')) if 是時間(x) and x.text[0].isupper()]
-        出 += [_角(v, '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, ('after', 'before', 'during', 'until', 'since', 'over', 'throughout', 'through', 'by')) if (x.pos_ in ('NOUN', 'PROPN') or (':' in x.text and 是時間(x))) and (介.text.lower() not in ('over', 'through', 'by') or 是時間(x))]
-        出 += [_角(v, '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, 表()['在的介詞']) if _幾點(v, 介, x) or _頭尾(介, x) or (是時間(x) and (x.text.lower().replace('.', '') in ('am', 'pm') or not any((c.dep_ == 'nummod' and c.i < x.i for c in x.children))))]
+        出 += [_角(v, '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, ('from', 'to')) if 是時間(x) and (x.text[0].isupper() or x.text.lower().replace('.', '') in ('am', 'pm') or ':' in x.text)]
+        出 += [_角(v, '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, ('after', 'before', 'during', 'until', 'since', 'over', 'throughout', 'through', 'by')) if (x.pos_ in ('NOUN', 'PROPN') or (':' in x.text and 是時間(x))) and (介.text.lower() not in ('over', 'through', 'by') or 是時間(x)) and (not (介.text.lower() == 'by' and x.tag_ == 'NNS'))]
+        出 += [_角(_哪件事的(v, 介, x), '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, [k for k in 表()['在的介詞'] if k != 'through']) if _幾點(v, 介, x) or _頭尾(介, x) or (是時間(x) and (x.text.lower().replace('.', '') in ('am', 'pm') or not any((c.dep_ == 'nummod' and c.i < x.i for c in x.children))))]
     return 出
 
 def _說誰在哪(v) -> bool:
@@ -262,29 +288,45 @@ def 那裡有(句, 文, 行們):
         if v.lemma_ != 'be':
             continue
         there = any((是空主(c) for c in v.children))
+        比 = [x for _, x in 介片(v, ('in',)) if x.text.lower() == 'ratio']
+        if 比 and (not there):
+            continue
         特價 = lambda 介, x: 介.text.lower() == 'on' and x.text.lower() == 'sale' and (not any((c.dep_ in ('det', 'poss') for c in x.children)))
-        處 = [x for 介, x in 介片(v, 表()['裝得下的介詞']) if not 是時間(x) and (not 特價(介, x))] + [c for c in _子(v, 'advmod') if c.text.lower() in ('here', 'inside', 'outside', 'upstairs') or (c.text.lower() == 'there' and (not there))]
+        處 = [x for 介, x in 介片(v, 表()['裝得下的介詞']) if not 是時間(x) and (not 特價(介, x)) and (x.text.lower() != 'ratio')] + [c for c in _子(v, 'advmod') if c.text.lower() in ('here', 'inside', 'outside', 'upstairs') or (c.text.lower() == 'there' and (not there))]
         物 = [x for c in (_子(v, 'attr', 'nsubj', 'dobj') if there else _子(v, 'nsubj')) if not 是空主(c) for x in 展(c)]
         剩 = any((是剩的(c) for c in v.children))
-        旁邊 = [] if 處 else [(介, x) for 介, x in 介片(v, 表()['在的介詞']) if not 是時間(x) and (not 特價(介, x))]
+        高低 = [c for c in v.children if c.dep_ == 'prep' and any((k.dep_ == 'npadvmod' and _有數(k) for k in c.children))]
+        if 高低 and (not there):
+            continue
+        旁邊 = [] if 處 else [(介, x) for 介, x in 介片(v, 表()['在的介詞']) if not 是時間(x) and (not 特價(介, x)) and (x not in 比)]
         if not 物 or (not there and (not 處 and (not 旁邊) and (not 剩) or _子(v, 'attr', 'acomp') or any((k.dep_ == 'npadvmod' for c in _子(v, 'advmod') for k in c.children)) or any((x.pos_ in ('PROPN', 'PRON') for x in 物)))):
             continue
         出.append(語.行('當', 號(v), 'have', '那裡有', '那裡有'))
         出 += [_角(v, '受', x, '那裡有', '那裡有') for x in 物]
         出 += [_角(v, '處', x, 介.text.lower(), '那裡有') for 介, x in 旁邊]
+        出 += [_角(v, '樣', x, 'in', '那裡有') for x in 比]
         出 += [_角(v, '主', x, '在那裡', '那裡有') for x in 處] or [_角(v, '主', '空', '沒寫在哪', '那裡有')]
     return 出
 
 def 是什麼樣(句, 文, 行們):
     出 = []
     for v in 動們(文, 行們):
+        if v.lemma_ == 'become':
+            出 += [_角(v, '樣', c, '', '是什麼樣') for c in _子(v, 'attr') if any((k.dep_ == 'nummod' for k in c.children))]
         if v.lemma_ != 'be' or any((是空主(c) for c in v.children)):
             continue
         樣 = _子(v, 'acomp', 'attr') or [c for c in _子(v, 'advmod') if c.pos_ in ('ADV', 'ADJ') and any((k.dep_ == 'npadvmod' for k in c.children))]
+        樣 = 樣 or [c for c in v.children if c.text.lower() in ('on', 'off') and c.pos_ in ('ADV', 'ADJ') and (c.dep_ in ('advmod', 'prt')) and (c.i == v.i + 1) and (not list(c.children))]
         比們 = [x for x in 樣 if x.dep_ == 'attr' and any((c.text.lower() == 'than' and c.i < x.i for c in x.subtree))]
         出 += [_角(v, '比', y, 'than', '是什麼樣') for x in 比們 for y in 展(x)] if any((x.dep_ == 'acomp' for x in 樣)) else []
         樣 = [x for x in 樣 if x not in 比們] if any((x.dep_ == 'acomp' for x in 樣)) else 樣
-        if 樣 or _說誰在哪(v):
+        比 = [x for _, x in 介片(v, ('in',)) if x.text.lower() == 'ratio'] if not 樣 else []
+        if 比:
+            出 += [_角(v, '樣', x, 'in', '是什麼樣') for x in 比] + [_角(v, '處', x, 介.text.lower(), '是什麼樣') for 介, x in 介片(v, (*表()['在的介詞'], 'among', 'out')) if x not in 比 and (not 是時間(x))]
+        在時候 = any((c.dep_ == 'prep' and any((k.dep_ == 'pobj' and 是時間(k) for k in c.children)) for c in v.children)) and (not any((是剩的(c) for c in v.children))) and (not any((not 是時間(x) for _, x in 介片(v, (*表()['裝得下的介詞'], *表()['在的介詞'])))))
+        高低 = [k for c in v.children if c.dep_ == 'prep' for k in c.children if k.dep_ == 'npadvmod' and _有數(k)]
+        出 += [_角(v, '量', k, k.head.text.lower(), '是什麼樣') for k in 高低] + [_角(v, '處', x, k.head.text.lower(), '是什麼樣') for k in 高低 for c in k.head.children if c.dep_ == 'pobj' for x in 展(c) if not _說誰在哪(v)]
+        if 樣 or 比 or 在時候 or 高低 or _說誰在哪(v):
             出 += [_角(v, '主', x, '主詞', '是什麼樣') for c in _子(v, 'nsubj') if not 關係的(c) for x in 展(c)]
             出 += [_角(v, '樣', y, '', '是什麼樣') for x in 樣 for y in (展(x) if x.pos_ in ('NOUN', 'PROPN', 'NUM') else 一串(x))]
             出 += [_角(v, '量', 實(k), 號(h), '是什麼樣') for x in 樣 for h in dict.fromkeys([*一串(x), *(c for c in x.children if c.dep_ == 'conj')]) for k in h.children if (k.dep_ == 'npadvmod' or (k.dep_ in ('advmod', 'amod') and h.tag_ == 'JJR' and (k.text.lower() == 'much') and k.i and (文[k.i - 1].text.lower() == 'how'))) and k.text.lower() != 'each' and (not (h.pos_ in ('NUM', 'SYM') and 是時間(k))) and (not any((c.text.lower() == 'times' for c in k.children)))]
@@ -352,6 +394,9 @@ def 借主語(句, 文, 行們):
                     break
                 if all((關係的(c) for c in 主)):
                     出.append(_角(v, '主', '空', '看不出跟誰同一個', '借主語'))
+                if v.dep_ in ('pcomp', 'conj') and v.tag_ == 'VBG' and (v.i < 上.i) and (上.lemma_ == 'be') and any((是剩的(c) for c in 上.children)) and (not any((是人(c) for c in 主))):
+                    出.append(_角(v, '主', '空', '主句問的是東西，沒說是誰', '借主語'))
+                    break
                 if 上.lemma_ in ('take', 'cost') and all((c.text.lower() == 'it' for c in 主)):
                     出.append(_角(v, '主', '空', 'it takes 沒說是誰', '借主語'))
                     break
@@ -430,7 +475,7 @@ def 多久(句, 文, 行們):
         出 += [_角(v, '量', 實(k), k.doc[k.i + 1].text.lower(), '多久') for c in _子(v, 'advcl') for k in _子(c, 'npadvmod') if 是時間(k) and _早多久(k) and any((m.dep_ == 'mark' and m.i == k.i + 1 for m in c.children))]
         出 += [_角(v, '量', 實(k), 'ago', '多久') for c in _子(v, 'advmod') if v.lemma_ == 'be' and c.text.lower() == 'ago' for k in _子(c, 'npadvmod')]
         出 += [_角(v, '久' if _有多久(x) else '為', x, 'for', '多久') for _, x in _介(v, ('for',)) if 是時間(x)]
-        出 += [_角(v, '久', x, 'in', '多久') for _, x in _介(v, ('in',)) if 是時間(x) and _有幾(x)]
+        出 += [_角(v, '久', x, 'in', '多久') for _, x in _介(v, ('in',)) if 是時間(x) and _有幾(x) and (not 叫幾號(x))]
         出 += [_角(v, '久', x, '', '多久') for x in [*(y for c in _子(v, 'npadvmod') for y in [c, *(k for k in c.children if k.dep_ == 'conj' and 是時間(k))]), *(c for c in _子(v, 'dobj') if _睡多久(v, c))] if 是時間(x) and _有幾(x) and (not any((c.text.lower() in ('every', 'each') for c in x.children))) and (not _某一天(x))]
     return 出
 
@@ -441,6 +486,7 @@ def 跟誰比(句, 文, 行們):
         出 += [_角(v, '比', y, 'than', '跟誰比') for t in _家(v) for c in t.children if c.dep_ == 'advcl' and any((m.dep_ == 'mark' and m.text.lower() == 'than' for m in c.children)) and (not 比的是(c)) for x in _子(c, 'nsubj') for y in 展(x)]
         出 += [_角(v, '比', y, 'as', '跟誰比') for t in _家(v) for c in t.children if c.dep_ == 'advcl' and any((m.dep_ == 'mark' and m.text.lower() == 'as' and any((a.text.lower() == 'as' and a.dep_ == 'advmod' for a in 文[v.i:m.i])) for m in c.children)) and (not 比的是(c)) and (not v.lemma_ == 'be' != c.lemma_) for x in _子(c, 'nsubj') for y in 展(x)]
         出 += [_角(v, '比', x, 介.text.lower(), '跟誰比') for 介, x in _介(v, ('than',))]
+        出 += [_角(v, '比', x, 'than', '跟誰比') for c in _子(v, 'oprd') if c.text.lower() in ('less', 'more', 'fewer') for 介 in c.children if 介.text.lower() == 'than' for k in 介.children if k.dep_ == 'pobj' for x in 展(k)]
         出 += [_角(v, '比', x, 介.text.lower(), '跟誰比') for 介 in _家(v) if 引比的(介) for c in 介.children if c.dep_ == 'prep' for k in c.children if k.dep_ == 'pobj' for x in 展(k)]
         出 += [] if v.lemma_ == 'be' else [_角(v, '量', 實(k), 號(a), '跟誰比') for a in _家(v) if a.pos_ in ('ADJ', 'ADV') for k in a.children if k.dep_ == 'npadvmod' and k.text.lower() != 'times']
         出 += [_角(v, '比', x, 'as', '跟誰比') for c in _子(v, 'dobj') for 介 in [*c.subtree, *v.children] if 介.text.lower() == 'as' and 介.dep_ == 'prep' and (介.i > c.i) and any((k.text.lower() == 'same' and k.i < 介.i for k in c.children)) for k in 介.children if k.dep_ == 'pobj' for x in 展(k)]
@@ -560,6 +606,10 @@ def _默默漏掉(文, 行們) -> list:
             return any((c.dep_ == 'pcomp' and 情形.get(號(c)) == '沒做' for c in 文[t.i + 1].children))
         if any((a <= t.idx < b for a, b in 有字)) or 低 in 依據:
             return True
+        if 低 == 'plus' and t.dep_ == 'cc' and any((c.dep_ == 'conj' and c.i > t.i for c in t.head.children)):
+            return True
+        if 低 == 'neither' and any((情形.get(號(a)) == '沒做' for a in t.ancestors)):
+            return True
         if 低 == 'not' and t.i + 1 < len(文) and (文[t.i + 1].text.lower() == 'only') and any((q == '發生' for q in 情形.values())):
             return True
         if t.dep_ == 'neg' or 低 in ('not', "n't"):
@@ -582,7 +632,7 @@ def 沒讀到(句, 文, 行們):
     蓋 |= {t.idx for t in 文[:-1] if t.text.lower() in ('instead', 'rather') and 代替的(文[t.i + 1]) and any((c.dep_ == 'pcomp' and 情形.get(號(c)) == '沒做' for c in 文[t.i + 1].children))}
     蓋 |= {t.idx for t in 文 if t.text.lower() == 'never' and any((情形.get(號(a)) == '沒做' for a in t.ancestors))}
     各 = any((d['依據'].endswith(' each') for d in 語.取欄(行們, '角')))
-    數 = [(int(d['位']), int(d['位']) + len(d['原字'])) for d in 語.取欄(行們, '數')]
+    數 = [(int(d['位']) - d['值'].startswith('-'), int(d['位']) + len(d['原字'])) for d in 語.取欄(行們, '數')]
     出 += [號(t) for t in 文 if (t.pos_ in ('ADJ', 'ADV', 'NUM') or t.text.lower() in ('each', 'apiece')) and t.text.lower() not in 表()['虛字'] and (not (各 and t.text.lower() == 'each')) and (t.idx not in 蓋) and (not any((a <= t.idx < b for a, b in 數))) and (號(t) not in 出)]
     出 += [x for x in _默默漏掉(文, 行們) if x not in 出]
     用過 = [(int(d['位']), int(d['位']) + len(d['原字'])) for d in 語.取欄(行們, '用處') if d['哪種'] in ('最多', '最少', '大約')]

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
+import 數詞
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -41,7 +42,7 @@ def 換題位(對位, 跨):
     return [對位[x], 對位[y - 1] + 1]
 _個位 = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split()
 基數 = {w: i for i, w in enumerate(_個位)}
-基數.update({'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90})
+基數.update(數詞.十)
 大數 = {'hundred': 100, 'thousand': 1000, 'million': 1000000, 'billion': 1000000000}
 量詞數 = {'dozen': 12}
 倍數_舊 = {'twice': 2, 'double': 2, 'doubled': 2, 'doubles': 2, 'doubling': 2, 'triple': 3, 'tripled': 3, 'triples': 3, 'tripling': 3, 'thrice': 3, 'quadruple': 4, 'quadrupled': 4, 'quadruples': 4, 'quadrupling': 4}
@@ -57,7 +58,7 @@ def _倍數表():
     except Exception:
         return dict(倍數_舊)
 倍數 = _倍數表()
-分母 = {'half': 2, 'halves': 2, 'third': 3, 'thirds': 3, 'quarter': 4, 'quarters': 4, 'fourth': 4, 'fourths': 4, 'fifth': 5, 'fifths': 5, 'sixth': 6, 'sixths': 6, 'seventh': 7, 'sevenths': 7, 'eighth': 8, 'eighths': 8, 'ninth': 9, 'ninths': 9, 'tenth': 10, 'tenths': 10}
+分母 = 數詞.分母字
 大數_舊 = {'填表': ('hundred', 'thousand'), '收割': ('hundred', 'thousand'), '產卡': ('hundred',), '構式': ()}
 量詞_舊 = {'填表': ('dozen',), '收割': ('dozen',), '產卡': ('dozen',), '構式': ()}
 

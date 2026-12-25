@@ -1,17 +1,30 @@
 # -*- coding: utf-8 -*-
 from functools import lru_cache
 import 螺旋語 as 語
-from 基本.共用 import 主型, 開頭那群, 表, 展, 號, 實, 是人, 是份, 是詞
+from 基本.共用 import 主型, 開頭那群, 表, 展, 號, 實, 是人, 是份, 是溫標, 是詞
+
+@lru_cache(maxsize=512)
+def _縮寫的全名(字: str) -> str:
+    import 換成問的單位
+    u = 換成問的單位._單位(字) if len(字) <= 3 else None
+    return u.english[0] if u and u.english[0].isascii() and (字.lower() not in u.english) else ''
+
+def _數得出好幾個(t) -> bool:
+    if t.tag_ != 'NN' or t.pos_ != 'NOUN' or t.dep_ == 'compound' or (not any((c.dep_ == 'nummod' and c.text.lower() not in ('1', 'one') for c in t.children))):
+        return False
+    return 號(t).startswith('動物') and _原形(t) == t.text.lower() or (號(t).startswith('度量') and bool(_縮寫的全名(t.text)))
 
 def _原形(t) -> str:
     import 詞形
+    if 號(t).startswith('度量') and (全 := _縮寫的全名(t.text)):
+        return 全
     return t.text if t.pos_ == 'PROPN' else 詞形.幹(t.text.lower()) or t.lemma_.lower()
 
 def 認詞(句, 文, 行們):
     import 文法部件
     from 基本.剖 import _代號, _是多數
     沒說 = {t.i for t in 文 if (m := _代號.fullmatch(t.text)) and m[1] != '人物' and (_是多數(t) is None)}
-    return [語.行('詞', 號(t), 號(t).rstrip('0123456789'), '沒說' if t.i in 沒說 else '多' if t.tag_ in ('NNS', 'NNPS') or t.text.lower() in ('people', 'children') else '單', t.text, 'dollar' if t.text == '$' else _原形(t), ' '.join([] if t.pos_ == 'PROPN' or t.text == '$' else 文法部件.屬於(t.text)), t.idx, '認詞') for t in 文 if 是詞(t)]
+    return [語.行('詞', 號(t), 號(t).rstrip('0123456789'), '沒說' if t.i in 沒說 else '多' if t.tag_ in ('NNS', 'NNPS') or t.text.lower() in ('people', 'children') or _數得出好幾個(t) else '單', t.text, 'dollar' if t.text == '$' else _原形(t), ' '.join([] if t.pos_ == 'PROPN' or t.text == '$' else 文法部件.屬於(_原形(t))), t.idx, '認詞') for t in 文 if 是詞(t)]
 
 def 團體(句, 文, 行們):
     return [語.行('團體', 號(t), 種, '詞網', '團體') for t in 文 if 是詞(t) and t.pos_ == 'NOUN' and (號(t).rstrip('0123456789') in ('地方', '一群人', '東西', '不明')) and (種 := _哪種團體(t.lemma_.lower()))]
@@ -37,12 +50,18 @@ def 認別的字(句, 文, 行們):
 
     def 級(t):
         return '比較' if t.tag_ in ('JJR', 'RBR') else '最' if t.tag_ in ('JJS', 'RBS') else ''
-    小 = {*表()['會翻意思的小字'], *表()['分先後的小字'], 'not', "n't"}
+    from 基本.小字的 import _寫的
+    小 = {*表()['會翻意思的小字'], *表()['分先後的小字'], 'not', "n't", *(w for k in _寫的 for w in 表()['用處'].get(k, ()))} - {'the'}
+    範圍字 = {w.split()[-1] if w.split()[-1] not in ('than', 'of', 'to') else w.split()[-2] for 們 in 表()['範圍的說法'].values() for w in 們 if w.split()[-1] not in ('than', 'of', 'to') or len(w.split()) > 1}
+
+    def 用到的(t):
+        後 = 文[t.i + 1:t.i + 4]
+        return t.text.lower() in 範圍字 and any((k.pos_ in ('NUM', 'SYM') for k in 後)) or (t.text.lower() in ('a', 'an') and bool(t.i) and (t.head.dep_ in ('npadvmod', 'pobj', 'dobj')) and (文[t.i - 1].pos_ in ('NOUN', 'NUM', 'SYM')))
     比 = [t.i for t in 文 if t.text.lower() in ('than', 'as')]
 
     def 比的字(t):
         return bool(比) and (t.i in 比 or (t.pos_ == 'AUX' and t.i > 比[0] and (not any((c.dep_ in ('acomp', 'attr', 'dobj') for c in t.children)))) or (t.text.lower() == 'that' and t.tag_ in ('WDT', 'WP')))
-    return [語.行('字', 號(t), 句[t.idx:t.idx + len(t.text)], 原(t), 級(t), t.idx, '認別的字') for t in 文 if 號(t).startswith('字') and (比的字(t) or t.text.lower() in 小 or t.pos_ not in ('PUNCT', 'DET', 'ADP', 'PART', 'CCONJ', 'SPACE', 'AUX', 'SCONJ'))]
+    return [語.行('字', 號(t), 句[t.idx:t.idx + len(t.text)], 原(t), 級(t), t.idx, '認別的字') for t in 文 if 號(t).startswith('字') and (比的字(t) or 用到的(t) or t.text.lower() in 小 or (t.pos_ not in ('PUNCT', 'DET', 'ADP', 'PART', 'CCONJ', 'SPACE', 'AUX', 'SCONJ')))]
 
 def 代名詞(句, 文, 行們):
     return [語.行('代', 號(t), t.text, 表()['代名詞'][t.text.lower()], t.idx, '代名詞') for t in 文 if 號(t).startswith('代')]
@@ -56,6 +75,7 @@ def 修飾(句, 文, 行們):
     出 += [語.行('修', 號(實(t)), c.text.lower(), c.idx, '修飾') for t in 文 if t.text.lower() in ('amount', 'number') and 號(實(t)) in 有 and (實(t) != t) for c in t.children if c.text.lower() in ('total', 'same', 'combined', 'equal')]
     出 += [語.行('修', 號(t), k.text.lower(), k.idx, '修飾') for t in 文 if 號(t) in 有 for c in t.children if c.dep_ == 'amod' and c.tag_ in ('VBN', 'VBG', 'JJ') and (c.i < t.i) for k in c.children if k.i < c.i and k.text.isalpha() and (k.dep_ == 'advmod' and k.text.lower().endswith('ly') or (k.dep_ in ('npadvmod', 'advmod', 'amod') and 文[k.i + 1].text == '-')) and (not 是份(k)) and (主型(k) not in ('時間', '度量', '錢'))]
     出 += [語.行('修', 號(t), c.text.lower(), c.idx, '修飾') for t in 文 if t.pos_ == 'ADJ' and t.dep_ in ('acomp', 'attr', 'oprd', 'conj') for c in t.children if c.dep_ in ('amod', 'npadvmod', 'advmod', 'compound') and c.i < t.i and (c.pos_ == 'ADJ' and c.dep_ == 'amod' or 文[c.i + 1].text == '-') and (c.text.lower() not in ('many', 'much', 'more', 'fewer', 'less')) and (not any((k.dep_ == 'nummod' for k in c.children))) and (not c.like_num)]
+    出 += [語.行('修', 號(文[t.i - 1]), t.text.lower(), t.idx, '修飾') for t in 文 if 是溫標(t) and 號(文[t.i - 1]) in 有]
     蓋 = {int(d['位']) for d in 語.取欄(出, '修')}
     for c in 文:
         數字 = next((k for k in c.children if k.dep_ == 'nummod' and k.i < c.i), None) if c.text.lower() in ('more', 'fewer', 'less') else c.head if c.text.lower() in 表()['數的修飾'] else None

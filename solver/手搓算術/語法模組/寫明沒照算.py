@@ -69,12 +69,14 @@ def 單位對不上(q, 問, 表, r) -> str:
     return ''
 
 def 幾分之一當成一個(q, 問, 表, r) -> str:
+    import 數
     import 數詞
-    字 = 數詞.整數詞(百=False, 打=False)
+    from 讀者寫行 import 幾枚
+    字, 硬幣 = (數詞.整數詞(百=False, 打=False), {n.起 for n in 數.吃數(q) if 幾枚(q, n)})
     for m in re.finditer('(?i)\\b([a-z]+|\\d+)[ -](?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?)\\b', q):
         n = m[1].lower()
         n = n if n.isdigit() else str(字.get(n, ''))
-        if n and (not re.search(f'\\b{n}\\b', q[:m.start()] + q[m.end():])) and re.search(f'移轉\\([^)]*, {n}\\)', 代成數(表)):
+        if n and m.start() not in 硬幣 and (not re.search(f'\\b{n}\\b', q[:m.start()] + q[m.end():])) and re.search(f'移轉\\([^)]*, {n}\\)', 代成數(表)):
             return f"「{m[0]}」是分數，表卻當成 {n} 個（原答 {r.get('答')}）：{問[:80]}"
     return ''
 
@@ -148,10 +150,30 @@ def 問一類卻只算一種(q, 問, 表, r) -> str:
     頭, 問字 = (幹(種[-1]), {幹(w) for w in re.findall('[a-z]+', 問[問的.start():].lower())})
     if 頭 not in {幹(w) for w in 問的[1].lower().split()} or 幹(種[0]) in 問字 or (not re.search(f'(?i)\\b\\d+ {re.escape(種[0])} [a-z]+', q)):
         return ''
+    from 常識 import 集合
+    不算 = 集合.問的是哪些(頭, [' '.join(v) for v in 名.values() if len(v) > 1 and 幹(v[-1]) == 頭])[1]
     for _, 誰, 物, _ in _量們(表):
-        if 誰 == 帳[1] and 物 != 帳[2] and (len((別 := 名.get(物, []))) >= 2) and (頭 in map(幹, 別[1:])) and (幹(別[0]) not in 問字):
+        if 誰 == 帳[1] and 物 != 帳[2] and (' '.join(名.get(物, [])) not in 不算) and (len((別 := 名.get(物, []))) >= 2) and (頭 in map(幹, 別[1:])) and (幹(別[0]) not in 問字):
             return f"問的是 {種[-1]}，表只問了 {' '.join(種)}，漏了 {' '.join(別)}（原答 {r.get('答')}）：{問[:80]}"
     return ''
+
+def 換掉的也加了(q, 問, 表, r) -> str:
+    from 常識 import 集合
+    from 每句出事實 import _幹 as 幹
+    問的 = re.search('(?i)\\bhow many ((?:[a-z]+ )?[a-z]+)\\b', 問)
+    if not 問的:
+        return ''
+    名 = {k: v.strip() for k, v in re.findall('(?m)^名 (\\S+) = ([^;\\n]+?) ;', 表)}
+    式 = ' '.join(re.findall('(?m)^問 (.+)$', 表))
+    式 += ' '.join((句 for 個, 句 in re.findall('(?m)^t\\S+ 加總\\((\\w+), ([^)]*)\\)', 表) if 個 in 式))
+    頭 = {幹(w) for w in 問的[1].lower().split()}
+    加 = [名[k] for k in dict.fromkeys(re.findall('\\.([^\\s@,)]+)', 式)) if k in 名 and ' ' in 名[k] and (幹(名[k].split()[-1]) in 頭)]
+    if len(加) < 2:
+        return ''
+    字 = 問的[1].lower().split()
+    問名 = ' '.join([*字[:-1], 加[0].split()[-1]] if 幹(字[-1]) == 幹(加[0].split()[-1]) else [加[0].split()[-1]])
+    _, 不算, 難說 = 集合.問的是哪些(問名, 加)
+    return f"{'、'.join(不算 + 難說)} {('不是' if 不算 else '算不算')} {問名}，表把它也加了（原答 {r.get('答')}）" if 不算 or 難說 else ''
 
 def 指定一個卻全加(q, 問, 表, r) -> str:
     import 字義
@@ -263,7 +285,7 @@ def 沒發生卻算了(q, 問, 表, r) -> str:
         別句 = [x for j, x in enumerate(句們) if j != i and 寫了沒讀進去._句數(x)]
         別數 = {n for x in 別句 for n in 寫了沒讀進去._句數(x)}
         for 字, 形, 數 in _沒做的(句):
-            if 數 not in 表數 or 答 == 數 or (答 in 別數 and 數 in 別數):
+            if 數 not in 表數 or 答 == 數 or (答 in 別數 and (數 in 別數 or (len(別句) == 1 and len(別數) == 1))):
                 continue
             問動 = 問動 if 問動 is not None else _動作們(問)
             做過 = {f for _, f, 況, _ in 問動 if 況 == '發生'}
@@ -280,6 +302,7 @@ def 現在有幾個寫了(q, 問, 表, r) -> str:
     import 螺旋語 as 語
     import 題文正規
     from 基本.查 import 用處的字
+    from 讀者寫行 import 字表
     if not {*re.findall('[a-z]+', q.lower())} & {*用處的字('現在')}:
         return ''
     句們 = 題文正規.切句(q.strip())[:-1]
@@ -310,6 +333,8 @@ def 現在有幾個寫了(q, 問, 表, r) -> str:
             continue
         後 = [d for x in 行們[k + 1:-1] for d in 語.取欄(x, '動')]
         又 = any((d['原字'].lower() in ('more', 'another') for x in 行們[k + 1:-1] for d in 語.取欄(x, '字'))) or any((m['修'].lower() in ('more', 'another') for x in 行們[k + 1:-1] for m in 語.取欄(x, '修')))
+        接著 = {*用處的字('往後'), *字表()['接著做的字']}
+        又 = 又 or any((r['角色'] == '時' and x字.get(r['誰']) in 接著 for x in 行們[k + 1:-1] for x字 in [{d['號']: d['原字'].lower() for d in 語.取欄(x, '字')}] for r in 語.取欄(x, '角')))
         if 後 and (not 又) and all((d['時態'] == '過去' and d['情形'] == '發生' for d in 後)) and str(說[2]).replace('/', '').isdigit() and (F(說[2]) != 答):
             return f"題目寫了現在有 {說[2]} 個，後面的事都是以前的，不能再加減一次（原答 {r.get('答')}）：{句們[k][:80]}"
     return ''
@@ -355,8 +380,37 @@ def 本來有的沒加(q, 問, 表, r) -> str:
         return f"本來就有 {本[3]} 個，答案只算了後來的 {得[3]}（原答 {r.get('答')}）：{問[:80]}"
     return ''
 
+def 一個的一半當成全部的一半(q, 問, 表, r) -> str:
+    import 數
+    們, 答 = (數.吃數(q), _答數(r))
+    for n in 們:
+        m = re.match('(?i) of (?:an?|one) ([a-z]+)\\b', q[n.迄:]) if 答 is not None and n.值 < 1 else None
+        if m and any((k.值 > 1 and re.match(f'(?i) (?:[a-z]+ )?{m[1]}e?s\\b', q[k.迄:]) and (答 in (k.值 * n.值, k.值 * (1 - n.值))) for k in 們)):
+            return f"「{n.字}{m[0]}」說的是一個 {m[1]} 的 {n.值}，不是全部的（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 只說裝得下(q, 問, 表, r) -> str:
+    if (答 := _答數(r)) is None or not re.search('\\bcan\\b', q) or re.search('(?i)\\b(?:full|filled|fills?|capacity|empty|\\d+%)\\b', q):
+        return ''
+    import 基本
+    import 螺旋語 as 語
+    import 題文正規
+    try:
+        *描, 問行 = [基本.讀(s) for s in (*題文正規.切句(q.strip())[:-1], 問)]
+    except Exception:
+        return ''
+    能 = lambda 行: any((d['情形'] == '能' for d in 語.取欄(行, '動')))
+    數們 = lambda 行: [d['值'] for d in 語.取欄(行, '數') if d['值'].isdigit() and d['原字'].lower() not in ('a', 'an')]
+    裝得下, 其他 = ([v for 行 in 描 if 能(行) for v in 數們(行)], [v for 行 in 描 if not 能(行) for v in 數們(行)])
+    if not {d['原形'] for d in 語.取欄(問行, '動')} <= {'be', 'have'} or 能(問行) or 語.取欄(問行, '比') or (len(裝得下) != 1) or (len(其他) > 1) or (not any((d['值'] == 'x' for d in 語.取欄(問行, '數')))):
+        return ''
+    物 = lambda 行: {d['原形'] for d in 語.取欄(行, '詞') if d['號'] in {n['跟'] for n in 語.取欄(行, '數') if n['值'] in ('x', 裝得下[0])}}
+    if 答 == F(裝得下[0]) * F((其他 or ['1'])[0]) and 物(問行) & {w for 行 in 描 if 能(行) for w in 物(行)}:
+        return f"只說裝得下 {裝得下[0]}，沒說現在有幾個（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
 def 新版不會換說法(題: str, 看了哪一刻: bool=False) -> str:
     import 休息日
     import 問到哪一刻
     return '哪幾天做、問到哪一刻，描述入口還不會看' if 休息日.照題(題)[0] != 題 or (not 看了哪一刻 and 問到哪一刻.照題(題) != 題) else ''
-檢查們 = (寫明的話沒照算, 問一類卻只算一種, 指定一個卻全加, 每一份套到別種, 問兩樣只答一個, 問這種答那種, 沒發生卻算了, 人多卻更久, 單位對不上, 幾分之一當成一個, 翻倍沒進表, 休息日沒扣, 上下移動沒算, 現在剩的掛錯人, 被拿走卻沒少, 來回只算一趟, 現在有幾個寫了, 本來有的沒加)
+檢查們 = (寫明的話沒照算, 只說裝得下, 問一類卻只算一種, 換掉的也加了, 指定一個卻全加, 每一份套到別種, 問兩樣只答一個, 問這種答那種, 沒發生卻算了, 人多卻更久, 單位對不上, 幾分之一當成一個, 翻倍沒進表, 休息日沒扣, 上下移動沒算, 現在剩的掛錯人, 被拿走卻沒少, 來回只算一趟, 現在有幾個寫了, 本來有的沒加, 一個的一半當成全部的一半)

@@ -12,6 +12,11 @@ def _單位(字: str):
 def 倍(從: str, 到: str):
     a, b = (_單位(從), _單位(到))
     return F(a.factor) / F(b.factor) if a and b and (a.dim == b.dim) else None
+
+def 是硬幣(w: str) -> bool:
+    from 概念.每個帶幾 import _硬幣
+    import 詞形
+    return _硬幣(詞形.幹(w.lower()) or w.lower())
 _不是東西 = '(?:of|and|or|in|on|at|to|by|from|per|for|with|than|is|was|are|were|more|less|each|every|away|ago|long|wide|tall|high|deep|old|apart|left|later|a|an|the|portion|part)\\b'
 
 def 寫全(文: str) -> str:
@@ -29,15 +34,78 @@ def 寫全(文: str) -> str:
         前 = re.search('([A-Za-z]+|\\d+) $', 文[:m.start()])
         前 = 前 and (前[1].isdigit() or 前[1].lower() in ('a', 'an', 'the', 'each', 'every', 'one', 'his', 'her', 'their', 'this', 'that') or 前[1].lower() in 數詞.一到(20))
         return f'{m[1]}-{u.english[0]}' if 前 and u and u.english[0].isascii() and ('貨幣' not in u.dim) and (u.dim != '個數') and ({'容器', '東西', '食物'} & {*文法部件.型別(m[3])}) and (m[2] not in u.english[1:] or m[2] == u.english[0]) and (m[1] != '1') else m[0]
+    文 = 單位換算.速率全名(文)
+    文 = re.sub('\\bRs\\.? ?(\\d[\\d,]*(?:\\.\\d+)?)', lambda m: f"{m[1]} rupee{('' if m[1] == '1' else 's')}", 文)
+    文 = re.sub('(\\d[ -]?)(in|ft|yds?|hrs?|mins?|secs?)\\.(?= [a-z])', 全, 文)
+    文 = re.sub('((?:\\d[ -]?|\\b(?:[Hh]ow many|[Ee]ach|[Ee]very|[Pp]er|[Oo]ne|[Aa]) )(?:mL|ml|L|kg|g|mg|cm|mm|km|m|oz|lb|lbs))\\.(?= [a-z])', '\\1', 文)
+    標 = {m[1].lower() for m in re.finditer('\\bdegrees? (Celsius|Fahrenheit)\\b', 文)}
+    if len(標) == 1:
+        文 = re.sub('\\b(degrees?) (?:Celsius|Fahrenheit)\\b', '\\1', 文)
+    if (尾 := re.search('(?i)\\bwhat (?:is|was|will)\\b[^.?!]*?(,? in ([a-z]+))\\?$', 文)) and (尾[2] == 'degrees' or _單位(尾[2])) and re.search(f'\\d {尾[2]}\\b', 文[:尾.start()]) and (not any(((u := _單位(w)) and 尾[2] != 'degrees' and (u.dim == _單位(尾[2]).dim) and (u.canon != _單位(尾[2]).canon) for w in re.findall('\\d ([a-z]+)', 文)))):
+        文 = 文[:尾.start(1)] + '?'
+    文 = re.sub('(?<![\\w.-])(\\d+(?:\\.\\d+)?) (degrees?) below zero\\b', '-\\1 \\2', 文)
     文 = re.sub('(\\d ?)(km|m)/(h|hr|s)\\b', lambda m: f"{m[1].rstrip()} {_單位(m[2]).english[1]} per {_單位({'h': 'hr', 's': 'sec'}.get(m[3], m[3])).english[0]}", 文)
     文 = re.sub(f'(?<![\\d./])(\\d+(?:\\.\\d+)?) ([A-Za-z]+)(?= (?!{_不是東西})([a-z]+))', 連, 文)
     文 = re.sub('(\\d[ -]?)(mL|ml|L|kg|g|mg|cm|mm|km|m|oz|lb|lbs)\\b(?!\\.\\d)', 全, 文)
-    return re.sub('(?i)(\\b(?:how many|per|a|an|each|every|one|of|in|more|fewer|less) )(ml|kg|mg|cm|mm|km|oz|lbs|lb)\\b', 全, 文)
+    文 = re.sub('\\b((?:\\d[\\d.,/]*|[Hh]ow many) ([a-z]+) of) the ([a-z]+)\\b(?! (?:in|on|from|that)\\b)', lambda m: f'{m[1]} {m[3]}' if 單和質(f'{m[2]} of {m[3]}')[1] else m[0], 文)
+    return 併兩段(re.sub('(?i)(\\b(?:how many|per|a|an|each|every|one|of|in|more|fewer|less) )(ml|kg|mg|cm|mm|km|oz|lbs|lb)\\b', 全, 文))
+
+def 併兩段(文: str) -> str:
+    if not 單位換算._複合.search(文):
+        return 文
+    import 題文正規
+    句們 = 題文正規.切句(文)
+    問 = 句們[-1] if 句們 else ''
+
+    def 合(m):
+        a, b = (_單位(m['u1']), _單位(m['u2']))
+        if not a or not b or a.dim != b.dim or ('貨幣' in a.dim) or (a.dim == '個數') or (not b.english[0].isascii()):
+            return m[0]
+        大, 小 = (F(m[k].replace(',', '')) for k in ('n1', 'n2'))
+        句頭 = max((文.rfind(x, 0, m.start()) for x in ('. ', '? ', '! ')), default=-1) + 1
+        句 = 文[句頭:next((i for i in (文.find('. ', m.end()), 文.find('? ', m.end())) if i > 0), len(文))]
+        if 小 * F(b.factor) >= F(a.factor) or re.search('(?i)\\b(?:respectively|both|two)\\b', 句) or {m['u1'].lower(), m['u2'].lower()} <= {w.lower() for w in re.findall('[A-Za-z]+', 問)}:
+            return m[0]
+        共 = 大 * F(a.factor) / F(b.factor) + 小
+        if 共.denominator != 1 and 共 * 100 % 1:
+            return m[0]
+        return f'{(共 if 共.denominator == 1 else float(共))} {b.english[0 if 共 == 1 else 1]}'
+    return 單位換算._複合.sub(合, 文)
+_幾 = '(?P<n{0}>\\d[\\d,]*(?:\\.\\d+)?|an?|one)'
+_換算說法 = [re.compile(f'(?i)(?:\\(|(?:use|using|remember|note|recall|hint|assume)(?: that| the fact that|:|,)? )?{x}[.)]*') for x in (f'{_幾.format(1)} (?P<u1>[a-z]+(?: [a-z]+)?) ?(?:=|equals?|is|are|is equal to|are equal to|is the same as|has|contains) ?{_幾.format(2)} (?P<u2>[a-z]+(?: [a-z]+)?)', f'there (?:are|is) {_幾.format(1)} (?P<u1>[a-z]+(?: [a-z]+)?) (?:in|to) (?P<n2>an?|one|1|each|every) (?P<u2>[a-z]+(?: [a-z]+)?)')]
+
+def _大小倍(從: str, 到: str):
+    import 尺寸句
+    a, b = (尺寸句._單位(w.split()[-1].lower(), w.split()[0].lower() if ' ' in w else '') for w in (從, 到))
+    return a[1] ** a[3] / b[1] ** b[3] if a and b and (a[3] == b[3]) else None
+
+def 說的是換算(句: str) -> bool:
+    m = next((m for r in _換算說法 if (m := r.fullmatch(句.strip()))), None)
+    if not m:
+        return False
+    a, b = (F(1) if not n[0].isdigit() else F(n.replace(',', '')) for n in (m['n1'], m['n2']))
+    幾 = 倍(m['u1'], m['u2']) or _大小倍(m['u1'], m['u2'])
+    return 幾 is not None and a * 幾 == b
+
+def 拿掉換算(題: str) -> str:
+    import 題文正規
+    題二 = re.sub('(?<=[.?!]) \\(([^()?]+)\\)\\.?(?= |$)', lambda m: '' if 說的是換算(m[1]) else m[0], 題.strip())
+    句們 = 題文正規.切句(題二, '縮寫合併')
+    留 = [s for s in 句們 if not 說的是換算(s)]
+    return ' '.join(留) if len(留) > 1 and (len(留) < len(句們) or 題二 != 題.strip()) else 題
 
 def 單和質(名: str) -> tuple:
     單, _, 質 = 名.lower().partition(' of ')
     u = _單位(單)
     return (u.english[0], 質) if u and u.dim != '個數' and ('貨幣' not in u.dim) and (質 or '容器' not in 文法部件.型別(單)) else ('', '')
+
+def 說的就是那些(事們, 提過, 帳格) -> dict:
+    量過 = {}
+    for h, x in 提過.items():
+        if (質 := 單和質(x.字)[1]):
+            量過.setdefault(質, set()).add(h)
+    數過 = {o for f in 事們 if f[0] != '取分' and re.fullmatch('[\\d./]+|x', str(f[-1] if not isinstance(f[-1], list) else f[-2])) for _, o in 帳格(f)} | {f[3] for f in 事們 if f[0].startswith('做')}
+    return {h: next(iter(量過[x.字.lower()])) for h, x in 提過.items() if len(量過.get(x.字.lower(), ())) == 1 and h not in 數過}
 
 def 照問的(事們, 要, 提過) -> list:
 

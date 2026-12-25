@@ -5,6 +5,7 @@ import 數
 import 螺旋語 as 語
 import 詞形
 from 基本 import 查
+from 常識.集合 import 說樣子
 from 數字前處理 import _序數 as 第幾
 _不分 = ('錢', '時間', '單位')
 
@@ -25,7 +26,7 @@ def _說法(句: str, 基: list, 位: int, 字: str) -> dict:
     號, 角 = (中[0]['號'], 語.取欄(基, '角'))
     名 = {**{d['號']: d['原形'].lower() for d in 語.取欄(基, '詞')}, **{d['號']: f"代詞 {d['原字'].lower()}" for d in 語.取欄(基, '代')}}
     怎, 憑 = next(((d['怎麼'], d['憑'].lower()) for d in 語.取欄(基, '提到') if d['號'] == 號), ('', ''))
-    出 = {'怎': 怎, '憑': 憑, '那個': 怎 == '另外' and 憑 in 查.用處的字('其餘'), '是主': any((d['誰'] == 號 and d['角色'] == '主' for d in 角)), '少掉': any((d['誰'] == 號 and d['角色'] == '受' and ({x['號']: x['類'] for x in 語.取欄(基, '類')}.get(d['號']) in ('交出去', '用錢換出去', '用掉', '拿到', '用錢換進來', '移動')) for d in 角)), '跟它比': any((d['誰'] == 號 and d['角色'] in ('比', '倍') for d in 角)), '東西': bool(中[0]['型別'] not in ('不明', '度量') and 'abstraction' not in 中[0]['屬於']), '問句': any((d['值'] == 'x' for d in 語.取欄(基, '數')))}
+    出 = {'怎': 怎, '憑': 憑, '那個': 怎 == '另外' and 憑 in 查.用處的字('其餘'), '是主': any((d['誰'] == 號 and d['角色'] == '主' for d in 角)), '是受': any((d['誰'] == 號 and d['角色'] == '受' for d in 角)), '少掉': any((d['誰'] == 號 and d['角色'] == '受' and ({x['號']: x['類'] for x in 語.取欄(基, '類')}.get(d['號']) in ('交出去', '用錢換出去', '用掉', '拿到', '用錢換進來', '移動')) for d in 角)), '跟它比': any((d['誰'] == 號 and d['角色'] in ('比', '倍') for d in 角)), '東西': bool(中[0]['型別'] not in ('不明', '度量') and 'abstraction' not in 中[0]['屬於']), '問句': any((d['值'] == 'x' for d in 語.取欄(基, '數')))}
     修 = {}
     for d in 語.取欄(基, '修'):
         修.setdefault(d['號'], []).append(d['修'].lower())
@@ -98,7 +99,7 @@ def 歸行(句: str, 句行: str, 基: list, 帳, 誰寫: str, 說哪一個=(), 
 
 def 是另一個(甲: str, 乙: str) -> bool:
     頭, _, 尾 = 甲.lower().partition(' ')
-    return 頭 in 第幾 and 尾 == 乙.lower()
+    return 頭 in (*第幾, '又') and 尾 == 乙.lower()
 
 def _第幾(x) -> int:
     return 第幾.get(x.字.split()[0].lower(), 1)
@@ -123,6 +124,8 @@ def _不只一個(基, 位: int, 字: str) -> bool:
 def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, 表上有的, 基=(), 通稱=False, 抄的=False) -> tuple | None:
     if 類 in _不分 or 字[:1].isupper():
         return None
+    if re.fullmatch('[a-z]+', 字) and 說樣子(字) and (同樣 := [x for x in 帳.提過.values() if len((詞 := x.字.lower().split())) == 2 and 詞[0] == 字]):
+        return ('同', 同樣[0]) if len(同樣) == 1 else ('不清', f"{字} 是哪一種沒說：{'、'.join((x.字 for x in 同樣))}")
     多 = 多 or _不只一個(基, 位, 字)
     底, 前字 = (底名(字), re.findall('[A-Za-z]+', 句[:位])[-2:])
     全 = [x for x in 帳.提過.values() if not x.多 and x.類 not in _不分 and x.字[:1].islower() and (底名(x.字) == 底)]
@@ -133,7 +136,7 @@ def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, �
         if 序 > 有幾:
             return ('不清', f'只說有 {有幾} 個 {底}，沒有第 {序} 個')
         return next((('同', x) for x in 全 if _第幾(x) == 序), ('新', 叫(底, 序)))
-    if 有幾 > 1 and (not 多) and (not 全) and (_說法(句, list(基), 位, 底).get('憑') == 'one'):
+    if 有幾 > 1 and (not 多) and (not 全) and (not 通稱) and ((看 := _說法(句, list(基), 位, 底)).get('憑') == 'one') and (not 看.get('問句')):
         return ('新', 叫(底, 1))
     if not 全:
         return None
@@ -152,10 +155,12 @@ def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, �
                 return ('同', 前[0])
             if not (說的['那個'] and len(全) > 1):
                 return ('新', 叫(底, len(全) + 1))
+    說 = {w.lower() for w in [*前字[-1:], *字.split()[:-1]]}
+    if not 多 and len(全) > 1 and (序 := next((第幾[w] for w in 說 if w in 第幾), 0)) and (len((那 := [x for x in 全 if _第幾(x) == 序])) == 1):
+        return ('同', 那[0])
     群 = [x for x in 全 if x.號 in 表上有的]
     if not 群:
         return None
-    說 = {w.lower() for w in [*前字[-1:], *字.split()[:-1]]}
     if 說 & 查.用處的字('每一個'):
         return None
     if 多:

@@ -1,0 +1,82 @@
+# -*- coding: utf-8 -*-
+import re
+import 休息日
+from 基本.查 import 字式
+from 讀者寫行 import 字表
+_月 = '|'.join((m.capitalize() for m in 字表()['先後的月份']))
+_段 = f'(?P<段>(?:the month of )?(?P<月>{_月})|(?P<週>weekend|school week|work ?week)(?P<多>s?)|quarter(?= of (?:the|a) year\\b|[?.,]|$)(?: of (?:the|a) year)?)'
+_問段 = re.compile(f',? (?:in|over|during|for|within) (?:(?P<n>\\d+|an?|one|the|this|that) )?(?:(?:whole|full|entire) )?{_段}(?=[ ?,.])')
+_身段 = re.compile(f',? (?:in|over|during|for|throughout) (?:(?:the|a|an|one|this|that) )?(?:(?:whole|full|entire) )?{_段}(?=[ ?,.])')
+_每 = re.compile(f"\\b(?P<每>{字式('每一個', '一個')}) (?P<哪種>school |work |working )?(?P<單>day|month)\\b")
+_閏 = re.compile('\\b[Ii]n a (?P<不>non-)?leap year,? ')
+_從到 = re.compile(f',? (?:from )?(?P<日>{休息日._日} (?:to|through) {休息日._日})(?=[ .,]|$)')
+_辦幾天 = re.compile('^(?:.+?) (?:runs|lasts|goes on|is held|takes place)$')
+
+def _幾(字: str, 單: str, 閏年: bool):
+    from 常識 import 問值
+    return 問值.問('leap february' if 閏年 and 字 == 'february' else 字, '換成', 單)
+
+def _大寫(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+def 照題(題: str) -> str:
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    if len(句們) < 2 or not 句們[-1].endswith('?'):
+        return 題
+    身們, 問 = (句們[:-1], 句們[-1])
+    每們 = [m for s in 身們 for m in _每.finditer(s)]
+    if len(每們) != 1 or _每.search(問):
+        return 題
+    單, 哪種 = (每們[0]['單'], (每們[0]['哪種'] or '').strip())
+    問們 = list(_問段.finditer(問))
+    if len(問們) == 1:
+        return _問一段(題, 身們, 問, 問們[0], 單, 哪種)
+    if not 問們 and 單 == 'day' and (not 哪種) and (not re.search('\\b(?:day|week|month|year|hour|minute)s?\\b(?! of)', 問)):
+        return _從哪天到哪天(題, 身們, 問)
+    return 題
+
+def _問一段(題, 身們, 問, 段, 單, 哪種) -> str:
+    名 = (段['月'] or 段['週'] or 'quarter').lower().replace('workweek', 'work week')
+    if 哪種 and 名.split()[0] not in 哪種:
+        return 題
+    閏 = [m for s in (*身們, 問) for m in _閏.finditer(s)]
+    幾 = _幾(名, 單, bool(閏) and (not any((m['不'] for m in 閏))))
+    if 幾 is None:
+        return 題
+    新 = []
+    for s in 身們:
+        for m in reversed(list(_身段.finditer(s))):
+            if (m['月'] or m['週'] or 'quarter').lower() != 名 or not _每.search(s):
+                return 題
+            s = s[:m.start()] + s[m.end():]
+        s = _大寫(_閏.sub('', s))
+        新.append(_每.sub(lambda m: f"{m['每']} {m['單']}", s))
+    if re.search(f'\\b(?:{_月}|{休息日._日}|weekends?|weekdays?|weeks?)\\b', ' '.join(新)):
+        return 題
+    n = int(幾 * (int(段['n']) if (段['n'] or '').isdigit() else 1))
+    問 = _大寫(_閏.sub('', 問[:段.start()] + f" in {n} {單}{('s' if n > 1 else '')}" + 問[段.end():]))
+    return ' '.join([*新, 問])
+
+def _從哪天到哪天(題, 身們, 問) -> str:
+    中 = [(i, m) for i, s in enumerate(身們) for m in _從到.finditer(s)]
+    if len(中) != 1:
+        return 題
+    i, m = 中[0]
+    句, n = (身們[i], 休息日._幾天(m['日']))
+    前, 後 = (句[:m.start()], 句[m.end():])
+    if _辦幾天.match(前) and (有 := re.match(',? (?:with|and has|offering) (.+)$', 後)):
+        新句 = f'There are {有[1]}'
+    elif _每.search(前 + 後):
+        新句 = _大寫((前 + 後).strip(' ,'))
+    else:
+        return 題
+    新 = [*身們[:i], 新句, *身們[i + 1:]]
+    if re.search(f'\\b(?:{_月}|{休息日._日}|weekends?|weekdays?|weeks?)\\b', ' '.join(新) + 問) or not _每.search(新句):
+        return 題
+    return ' '.join([*新, 問[:-1].rstrip() + f' in {n} days?'])
+自測例 = [('Maya reads 10 pages every day in March. How many pages does she read in March?', 'Maya reads 10 pages every day. How many pages does she read in 31 days?'), ('Ben walks 3 kilometers each school day. How many kilometers does he walk in 1 school week?', 'Ben walks 3 kilometers each day. How many kilometers does he walk in 5 days?'), ('In a leap year, Anna drinks 3 cups of water every day in February. How many cups does she drink in February?', 'Anna drinks 3 cups of water every day. How many cups does she drink in 29 days?'), ('A cafe sells 25 muffins each day during the weekend. How many muffins does it sell over the weekend?', 'A cafe sells 25 muffins each day. How many muffins does it sell in 2 days?'), ('Leo saves 40 dollars each month. How much does he save in one quarter?', 'Leo saves 40 dollars each month. How much does he save in 3 months?'), ('Tom reads 10 pages each day from Monday to Thursday. How many pages does he read?', 'Tom reads 10 pages each day. How many pages does he read in 4 days?'), ('Mia reads 8 pages every day in May. How many pages does she read in June?', None), ('Tom bought 5 books in March and 3 books in April. How many books did he buy in March?', None), ('A shop sells 12 cakes a day from Monday to Friday. How many cakes does it sell in 2 weeks?', None), ('Tom reads 25 pages on Saturday and 30 pages on Sunday. How many pages does he read over the weekend?', None), ('A bakery sells 20 loaves a day every day except Monday. How many loaves does it sell in 2 weeks?', None), ('Ben walks 3 kilometers each school day. How many kilometers does he walk in March?', None)]
+if __name__ == '__main__':
+    壞 = [(q, 照題(q)) for q, 要 in 自測例 if 照題(q) != (要 or q)]
+    print(f'那段幾天 {len(自測例) - len(壞)}/{len(自測例)}', *壞, sep='\n')
+    raise SystemExit(1 if 壞 else 0)

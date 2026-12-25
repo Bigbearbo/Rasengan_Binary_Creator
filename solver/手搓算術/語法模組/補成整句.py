@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 import contextlib
 import re
+import 數詞
 _停 = [False]
 _數 = '\\d+(?:,\\d{3})*(?:\\.\\d+)?'
 _序 = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']
-_字數 = {'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6}
-_字式 = '(?:one|two|three|four|five|six|seven|eight|nine|ten)'
+_字數 = {w: v for w, v in 數詞.一到(12).items() if v > 1}
+_幾式 = 數詞.串(_字數)
+_字式 = 數詞.串(數詞.一到(12))
 _介 = '(?:on|in|at|during|by|after|before|to|from|for|yesterday|today|last|this|the next|the day before)\\b'
 _列 = f'(?P<列>{_數}(?:, {_數})*,? and {_數})'
 
@@ -33,12 +35,12 @@ def _第三(v):
     return 詞形.動詞變化(r[0]).get('三')
 
 def _分給(s: str) -> list | None:
-    m = re.match(f"^(?P<頭>On|In|During|For|Over) the (?P<哪>first|last|next) (?P<k>\\d|two|three|four|five|six) (?P<時>days|weeks|months|years|hours|games|tests|rounds|trips),? (?P<前>[A-Za-z][A-Za-z' ]*?) {_列} (?P<物>[a-z]+(?: [a-z]+)?)(?P<尾>(?: {_介}.*)?)$", s)
+    m = re.match(f"^(?P<頭>On|In|During|For|Over) the (?P<哪>first|last|next) (?P<k>\\d|{_幾式}) (?P<時>days|weeks|months|years|hours|games|tests|rounds|trips),? (?P<前>[A-Za-z][A-Za-z' ]*?) {_列} (?P<物>[a-z]+(?: [a-z]+)?)(?P<尾>(?: {_介}.*)?)$", s)
     if m and len((數 := _數們(m['列']))) == _幾(m['k']) == 2 and (not re.search('\\b(?:each|every|total|average|between|and)\\b', m['前'] + m['尾'])):
         if m['哪'] != 'first':
             return None
         return [f"{(m['頭'] if m['頭'] != 'Over' else 'On')} the {_序[i]} {_單(m['時'])} {m['前']} {n} {m['物']}{m['尾']}" for i, n in enumerate(數)]
-    m = re.match(f'(?i:^(?:The )?(?P<k>\\d|two|three|four|five|six)) (?P<誰>[a-z]+(?: [a-z]+)?) (?P<v>[a-z]+)(?P<中>(?: (?:up|out|in|off))?) {_列}(?P<餘>(?: [a-z][^,]*)?)$', s)
+    m = re.match(f'(?i:^(?:The )?(?P<k>\\d|{_幾式})) (?P<誰>[a-z]+(?: [a-z]+)?) (?P<v>[a-z]+)(?P<中>(?: (?:up|out|in|off))?) {_列}(?P<餘>(?: [a-z][^,]*)?)$', s)
     if m and m['v'] not in ('are', 'were') and (len((數 := _數們(m['列']))) == _幾(m['k']) == 2) and (v := _第三(m['v'])) and (not re.search('\\b(?:each|every|total|altogether|together|combined|respectively|and|average)\\b', m['餘'] + ' ' + m['誰'])):
         誰 = m['誰'].split()
         誰[-1] = _單(誰[-1])

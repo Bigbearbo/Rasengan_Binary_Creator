@@ -7,6 +7,9 @@ from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
 from 基本 import 查
+from 概念 import 字條
+from 事實種類 import 拿
+from 看表 import _帳格, _換, _源們, 事實們, 指揮帳, 看來源
 我 = '問平均'
 _不算 = {'what', 'is', 'was', 'were', 'are', 'the', 'average', 'mean', 'number', 'amount', 'of', 'on', 'how', 'many', 'much', 'did', 'do', 'does', 'per', 'each', 'every', 'a', 'an', 'in', 'across', 'by', 'for', 'all', 'that', 'their', 'his', 'her', 'its', 'to', 'at', 'from', 'and', 'money', 's', 'have', 'has', 'had', 'now'}
 
@@ -76,19 +79,18 @@ def _單(字: str) -> str:
 
 class _一題:
 
-    def __init__(self, 入, 描述, 行們, 用, 均):
-        self.入, self.描述, self.行們, self.用, self.均 = (入, 描述, 行們, 用, 均)
-        self.帳, 源們 = (入.指揮帳(行們), 入._源們(行們))
-        self.看 = 入.看(self.帳, 源們)
-        self.表 = [入._換(f, self.帳.填) for f in 入.事實們(行們)]
+    def __init__(self, 描述, 行們, 均, 回條們):
+        self.描述, self.均, self.夾 = (描述, 均, 字條.夾(我, 回條們))
+        self.帳 = 指揮帳(行們)
+        self.看 = 看來源(self.帳, _源們(行們))
+        self.表 = [_換(f, self.帳.填) for f in 事實們(行們)]
         self.問過, self.現在 = ([], False)
 
     def 問(self, 句: str) -> F:
-        新 = self.入.收描述([句], self.用, self.行們)[len(self.行們):]
-        r = self.入._問(' '.join([*self.描述, 句[:-1] + '?']), 句[:-1] + '?', 句, {'判': '拒', '答': None, '因': '', '行們': self.行們, '問行們': [], '選': [], '表': ''}, 新) if 新 else {'判': '拒', '因': '沒有一支讀得懂'}
-        if r['判'] != '答':
-            raise _不行(f"算平均要先知道「{句}」：{r['因']}")
-        self.問過.append((句, F(str(r['答'])), r))
+        答, 因 = self.夾.問(句, '換問這句')
+        if 答 is None:
+            raise _不行(f'算平均要先知道「{句}」：{因}')
+        self.問過.append((句, F(答)))
         return self.問過[-1][1]
 
     def 名(self, 號: str) -> str:
@@ -110,7 +112,7 @@ class _一題:
     def 做的(self) -> list:
         出 = []
         for f in self.表:
-            if self.入.拿(f[0]).不進帳 or f[0] not in ('移轉', '取分', '比較', '做量', '比做量') or self.動(f) != self.看.原形(self.均['動']):
+            if 拿(f[0]).不進帳 or f[0] not in ('移轉', '取分', '比較', '做量', '比做量') or self.動(f) != self.看.原形(self.均['動']):
                 continue
             物對 = self.同物(str(f[5]).replace('·', ' ').replace('_', ' ')) if f[0] == '做量' else f[6] == '同' or self.同物(str(f[6]).replace('·', ' ').replace('_', ' ')) if f[0] == '比做量' else self.是那物(f[5])
             if 物對:
@@ -192,7 +194,7 @@ def _有誰(題: _一題) -> tuple:
         raise _不行(f'平均{種}還不會')
     if 均['動'] and 題.看.原形(均['動']) != 'have':
         return ({p for p, _ in 題.做的()}, lambda 名: f"{名} {均['做']} x {均['物']}.")
-    誰 = {p for f in 題.表 for p, o in 題.入._帳格(f) if p != '外' and 題.是那物(o)}
+    誰 = {p for f in 題.表 for p, o in _帳格(f) if p != '外' and 題.是那物(o)}
     return (誰, lambda 名: f"{名} has x {均['物']}{(' now' if 題.現在 else '')}.")
 
 def _一群(題: _一題, 問句: str) -> F:
@@ -224,8 +226,29 @@ def _一群(題: _一題, 問句: str) -> F:
         說過 = any((_單(w) in map(_單, re.findall('[A-Za-z]+', s)) for s in 題.描述))
         if not 說過 and (not (人的 and _單(w) in {*map(_單, 共用字表()['泛稱的人']), 'child', 'kid', 'friend', 'people', 'person', 'student', 'boy', 'girl'})) and (人的 or not 均['幾個']):
             raise _不行(f'題目沒說誰是 {w}')
-    數們 = [題.問(怎麼問(題.名(h))) for h in sorted(誰們, key=list(提過).index)]
+    句們 = [怎麼問(題.名(h)) for h in sorted(誰們, key=list(提過).index)]
+    題.夾.先問(句們, '換問這句')
+    數們 = [題.問(句) for 句 in 句們]
     return (sum(數們) / len(數們), len(數們))
+
+def _說了合計(題: _一題):
+    from 事實種類 import 性質
+    合們 = [f for f in 題.表 if f[0] == '量' and 題.看.角色(f) == '合計']
+    if len(題.表) != 2 or len(合們) != 1:
+        return None
+    合, 均, 提過 = (合們[0], 題.均, 題.帳.提過)
+    幾 = next((f for f in 題.表 if f is not 合))
+    if 幾[0] != '量' or 幾[4] != 合[3] or 合[3] not in 提過 or 均['動'] or 均['誰'] or (均['幾個'] and F(均['幾個']) != F(幾[5])):
+        return None
+    群, 屬 = (提過[合[3]].字.lower().split(), 性質(合).get('屬性', ''))
+    說的 = {_單(w) for w in 群} | set(字表()['平均']) | {'value', 'result'}
+    字們 = [_單(w) for w in 均['物'].lower().split()]
+    屬們 = {字表()['屬性'].get(w) for w in 字們} - {None}
+    剩 = [w for w in 字們 if w not in 說的 and w not in 字表()['屬性']]
+    指 = {_單(w) for k in ('每', '群') for w in re.findall('[a-z]+', 均[k].lower())} - {'their', 'they', 'them', 'these', 'those'}
+    if (屬們 or 屬) and 屬們 - {屬} or (剩 and (not (剩 == ['score'] and (not 屬)))) or 指 - {_單(w) for w in 群}:
+        return None
+    return (F(str(合[5])), F(str(幾[5])))
 
 def _用完(問句: str, 均: dict) -> None:
     import 數詞
@@ -243,9 +266,8 @@ def _問差(問句: str) -> tuple:
     做 = m['群'] if not m['甲'] else 'they ' + {'has': 'have'}.get(m['動'], m['動'])
     return (f"What is the average number of {m['物']} {做}?", [m['甲'], m['乙']] if m['甲'] else [])
 
-def 答(描述: list, 問句: str, 行們: list, 用: list):
+def 答(描述: list, 問句: str, 行們: list, 回條們=()):
     import 基本
-    import 描述入口 as 入
     差, 點名 = _問差(問句)
     問句 = 差 or 問句
     if 'average' not in 問句.lower() and 'mean' not in 問句.lower():
@@ -261,8 +283,10 @@ def 答(描述: list, 問句: str, 行們: list, 用: list):
         均['群'], 讀出 = ('、'.join(點名), [語.改(讀出[0], 群='、'.join(點名)), *讀出[1:]])
     try:
         _用完(問句, 均)
-        題 = _一題(入, 描述, 行們, 用, 均)
+        題 = _一題(描述, 行們, 均, 回條們)
         題.現在 = bool(re.search('(?i)\\bnow\\b', 問句))
+        if (合 := _說了合計(題)):
+            return {'判': '答', '答': 合[0] / 合[1], '因': '', '選': [語.行('選', '平均', f'{合[0]}÷{合[1]}', '題目說了合起來多少、有幾個', 我)], '表': '', '問行們': 讀出}
         每 = 均['每']
         import 文法部件
         值, N = _每段時間(題, 問句) if 每 and '時間' in 文法部件.型別(_單(每)) else _每一件(題) if 每 and '人' not in 文法部件.型別(_單(每)) else _一群(題, 問句)
@@ -271,7 +295,7 @@ def 答(描述: list, 問句: str, 行們: list, 用: list):
     if 差:
         if N != 2 or len(題.問過) != 2:
             return 拒('問差多少，可是不是剛好兩個')
-        大, 小 = sorted((v for _, v, _ in 題.問過), reverse=True)
-        return {'判': '答', '答': 大 - 小, '因': '', '選': [語.行('選', '差', f'{大}－{小}', '；'.join((f'{s} → {v}' for s, v, _ in 題.問過)), 我)], '表': '\n'.join((r['表'] for _, _, r in 題.問過)), '問行們': [*讀出, *(x for _, _, r in 題.問過 for x in r['問行們'])]}
-    選 = [語.行('選', '平均', f"{(sum((v for _, v, _ in 題.問過)) if len(題.問過) > 1 and 題.問過[0][0].count(' in total') == 0 else 題.問過[-1][1])}÷{N}", '；'.join((f'{s} → {v}' for s, v, _ in 題.問過)), 我)]
-    return {'判': '答', '答': 值, '因': '', '選': 選, '表': '\n'.join((r['表'] for _, _, r in 題.問過)), '問行們': [*讀出, *(x for _, _, r in 題.問過 for x in r['問行們'])]}
+        大, 小 = sorted((v for _, v in 題.問過), reverse=True)
+        return {'判': '答', '答': 大 - 小, '因': '', '選': [語.行('選', '差', f'{大}－{小}', '；'.join((f'{s} → {v}' for s, v in 題.問過)), 我)], '表': '', '問行們': 讀出, '附上問的': True}
+    選 = [語.行('選', '平均', f"{(sum((v for _, v in 題.問過)) if len(題.問過) > 1 and 題.問過[0][0].count(' in total') == 0 else 題.問過[-1][1])}÷{N}", '；'.join((f'{s} → {v}' for s, v in 題.問過)), 我)]
+    return {'判': '答', '答': 值, '因': '', '選': 選, '表': '', '問行們': 讀出, '附上問的': True}

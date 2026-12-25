@@ -5,6 +5,7 @@ import re
 import 螺旋語 as 語
 import 詞形
 from 基本 import 查
+from . import 字條
 _會組 = ('量', '移轉')
 
 def _對位(新句: str, 句: str, 底位: int, 原字: str, 名: str) -> dict:
@@ -19,18 +20,25 @@ def _對位(新句: str, 句: str, 底位: int, 原字: str, 名: str) -> dict:
             break
     return 表
 
-def 讀(句: str, 問) -> list | None:
+def 讀(句: str, 回條們=()) -> list | None:
+    return _讀(句, 字條.夾('交棒', 回條們))
+
+def _讀(句: str, 夾) -> list | None:
     import 接基本行
-    from . import 每
-    if 接基本行.是中文(句) or not 查.用處的字('每一個') & {w.strip(',.;?!').lower() for w in 句.split()}:
+    from . import 每, 每第幾個
+    if 接基本行.是中文(句):
+        return _讀中文(句, 夾) if {'每', '各'} & {*句} else None
+    if not 查.用處的字('每一個') & {w.strip(',.;?!').lower() for w in 句.split()}:
         return None
     行們 = list(接基本行.基本行(句))
     每們 = [d for d in 語.取欄(行們, '用處') if d['哪種'] == '每一個']
     if not 每們:
         return None
     try:
-        if (隔 := [d['原字'] for d in 語.取欄(行們, '數') if d['位'] in {u['位'] for u in 每們} and any((m['號'] == d['跟'] and m['修'] == 'other' for m in 語.取欄(行們, '修')))]):
-            return [語.行('不懂', '交棒', f'{隔[0]} other 是隔一個，不是每一個', 句)]
+        if (隔 := 每第幾個.找(行們)):
+            return [語.行('不懂', '交棒', f'{隔[0][2]} 是隔幾個才一個，不是每一個', 句)]
+        if (餘 := [d['原字'] for d in 語.取欄(行們, '數') if d['位'] in {u['位'] for u in 每們} and any((m['號'] == d['跟'] and m['修'] == 'other' for m in 語.取欄(行們, '修')))]):
+            return [語.行('不懂', '交棒', f'{餘[0]} of the other 說的是其餘的，不是每一個', 句)]
         if (吃了 := 每.吃(行們)) is None:
             return None
         記 = 吃了[1]
@@ -39,17 +47,34 @@ def 讀(句: str, 問) -> list | None:
         return None
     if not 新句:
         return None
-    內 = 讀(新句, 問) if len(每們) > 1 else None
+    內 = _讀(新句, 夾) if len(每們) > 1 else None
     if len(每們) > 1 and (not 內):
         return None
-    交們 = [內] if 內 else 問(新句)
+    交們 = [內] if 內 else 夾.怎麼讀(新句)
     if not 交們 or any((語.取欄(x, '不懂') for x in 交們)):
         return None
     底 = next((d for d in 語.取欄(行們, '詞') if d['號'] == 記['底']))
     return _組回(句, 記, 交們, _對位(新句, 句, int(底['位']), 底['原字'], 記['名']).get, 底['原字'])
 
+def _讀中文(句: str, 夾) -> list | None:
+    import 接基本行
+    from . import 每
+    行們 = list(接基本行.基本行(句))
+    if any((語.種類(x) in ('沒讀', '疑') for x in 行們)):
+        return None
+    try:
+        if (吃了 := 每.吃(行們)) is None or not (換 := 每.換中文句(句, 吃了[1])):
+            return None
+    except (每.看不懂, ValueError):
+        return None
+    (新句, 位們, 代號), 記 = (換, 吃了[1])
+    交們 = 夾.怎麼讀(新句)
+    if not 交們 or any((語.取欄(x, '不懂') for x in 交們)):
+        return None
+    return _組回(句, {**記, '名': 代號}, 交們, dict(enumerate(位們)).get, next((d['原字'] for d in 語.取欄(行們, '詞') if d['號'] == 記['底'])))
+
 def _組回(句: str, 記: dict, 交們: list, 位, 原字: str) -> list | None:
-    import 描述入口 as 入
+    import 看表
     if any((語.種類(x) not in ('事實', '空', '用', '丟') for 們 in 交們 for x in 們)):
         return None
     底詞 = next((d for d in 語.取欄(記['原'], '詞') if d['號'] == 記['底']))
@@ -57,7 +82,9 @@ def _組回(句: str, 記: dict, 交們: list, 位, 原字: str) -> list | None:
     詞們 = {d['號']: d['原字'] for d in 語.取欄(記['原'], '詞')}
     跟著的 = {int(d['位']): 詞們[d['跟']] for d in 語.取欄(記['原'], '數') if d['位'] and d['跟'] in 詞們}
     出, 每位 = ([], 記['字'])
-    每字 = 句[每位:].split()[0].rstrip(',.;?!')
+    每字 = next((d['原字'] for d in 語.取欄(記['原'], '字') if d['位'] == str(每位)), 句[每位:].split()[0].rstrip(',.;?!'))
+    if not 句.startswith(每字, 每位):
+        每字 = 句[每位:句.index(' ', 每位)]
     底位 = int(底詞['位'])
     幾 = next((d for d in 語.取欄(記['原'], '數') if int(d['位']) in 記['吃'] and d['值'] == 記['幾個']), None) if 記['幾個'] else None
 
@@ -65,14 +92,16 @@ def _組回(句: str, 記: dict, 交們: list, 位, 原字: str) -> list | None:
         字, _, p = 字位.rpartition('@')
         q = 位(int(p))
         return None if q is None else f"{(原字 if 字 == 記['名'] and q == 底位 else 字 if 句.startswith(字, q) else 句[q:].split()[0].rstrip(',.;?!'))}@{q}"
-    有底 = {(n, 號) for n, 們 in enumerate(交們) for 號, 源 in 入._源們(們).items() if any((位(p) == 底位 and w == 記['名'] for _, p, w in 入._文們(源)))}
+    有底 = {(n, 號) for n, 們 in enumerate(交們) for 號, 源 in 看表._源們(們).items() if any((位(p) == 底位 and w == 記['名'] for _, p, w in 看表._文們(源)))}
     類 = {d['號']: d['類'] for d in 語.取欄(記['原'], '類')}
+    if 幾 and (not 有生命) and any((r['誰'] == 記['底'] and r['角色'] in ('處', '到') and (類.get(r['號']) == '放') for r in 語.取欄(記['原'], '角'))):
+        return None
     if not 有底 and any((r['誰'] == 記['底'] and r['角色'] in ('處', '到') and (類.get(r['號']) == '放') for r in 語.取欄(記['原'], '角'))):
         return None
     for n, 們 in enumerate(交們, 1):
-        源們 = 入._源們(們)
-        for f in 入.事實們(們):
-            文 = 入._文們(源們[f[1]])
+        源們 = 看表._源們(們)
+        for f in 看表.事實們(們):
+            文 = 看表._文們(源們[f[1]])
             if f[0] not in _會組 or [x for x in f if isinstance(x, list) and x[1] not in ('每個', '共幾個', '動手')] or any((位(p) is None for _, p, _ in 文)):
                 return None
             物 = next((w for 格, _, w in 文 if 格 == '物'), '')
@@ -83,7 +112,7 @@ def _組回(句: str, 記: dict, 交們: list, 位, 原字: str) -> list | None:
             新文 = [(格, *搬(f'{w}@{p}').rpartition('@')[::2]) for 格, p, w in 文]
             引 = lambda x, w=記['名']: f'"{(原字 if x == w and 底格 else x)}"' if not re.fullmatch('-?[\\d./]+|外|全部|x|空\\d+', str(x)) else str(x)
             if f[0] == '移轉' and 'x' in f:
-                return [語.行('不懂', '交棒', f"問每一個 {記['名']} 各幾個，還不會", 句)]
+                return None
             裡層 = ''.join((f' (性質 {x[1]} "{x[2]}")' for x in f if isinstance(x, list)))
             f = [x for x in f if not isinstance(x, list)]
             if 裡層 and f[0] != '移轉':
@@ -156,7 +185,7 @@ def 展開(f: list, 看) -> list | None:
         return None
     末 = max((i for i, x in enumerate(f) if 是性質(x) and x[1] == '每個'))
     質, 還有 = (性質(f[末:]), [x for x in f[:末] if 是性質(x)])
-    import 描述入口 as 入
+    from 讀者寫行 import 數們
     import 詞形
     幹 = lambda w: 詞形.幹(w.lower().split()[-1]) or w.lower().split()[-1]
     這句 = next((們 for n, 們 in 看.帳.提到們 if n == int(f[1][1:].split('.')[0])), [])
@@ -168,7 +197,7 @@ def 展開(f: list, 看) -> list | None:
     有們 = [g for g in 表 if g[0] == '量' and g[4] == 底]
     動們 = [g for g in 表 if g[0] in ('移轉', '取分') and g[5] == 底]
     if '共幾個' in 質:
-        d = next(iter(入.數們(質['共幾個'])), None)
+        d = next(iter(數們(質['共幾個'])), None)
         幾, 從 = (d and d.值, '')
         if not 幾 or any((str(g[5]) != str(幾) for g in 有們)):
             raise 分不清(f'{看.叫(底)} 有幾個，兩次說的不一樣')
@@ -186,7 +215,7 @@ def 展開(f: list, 看) -> list | None:
         return [率, 新]
     總 = f"裡每{f[1][1:].replace('.', '0')}"
     格 = [x for x in f[3:] if not 是性質(x)]
-    if 看.提過[底].類 not in ('人', '動物', '組織') and 底 in 格[:2] and {g[3] for g in 有們} & {*格[:2]} - {底}:
+    if 看.提過[底].類 not in ('人', '動物', '組織') and 底 in 格[:2] and {g[3] for g in 有們} & {*格[:2]} - {底} and ('剩下' not in 看.問法):
         if any((g[0] == '量' and g[3] in 格[:2] and 看.同類(格[2], [g[4]]) for g in 表)):
             raise 分不清(f'搬進自己的 {看.叫(底)}，還算不算在手上，沒說')
     if 看.提過[底].類 not in ('人', '動物', '組織') and any((g[0] == '率' and g[4] == 底 and 看.同類(格[2], [g[5]]) for g in 表)):

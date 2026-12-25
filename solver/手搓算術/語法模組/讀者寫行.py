@@ -4,6 +4,7 @@ import json
 import os
 import re
 from collections import namedtuple
+import 數詞
 import 螺旋語 as 語
 數字 = namedtuple('數字', '位 字 值')
 名字 = namedtuple('名字', '位 字')
@@ -21,15 +22,36 @@ def 數們(句: str) -> list:
     if 接基本行.是中文(句):
         return sorted((數字(int(d['位']), d['原字'], d['值'] if re.fullmatch('[\\d./]+|x', d['值']) else None) for d in 語.取欄(接基本行.基本行(str(句)), '數') if d['位'] != '' and (not 接基本行.只說一個(d))))
     import 數
-    出 = [數字(n.起, 句[n.起:n.迄], str(n.值)) for n in 數.吃數(句)]
+    from fractions import Fraction
+    from 基本 import 換寫
+    出 = [幾枚(句, n) or 數字(n.起, 句[n.起:n.迄], str(n.值)) for n in 數.吃數(句)]
+    for 起, 迄, 換 in 換寫.又一半(句):
+        出 = [d for d in 出 if not 起 <= d.位 < 迄] + [數字(起, 句[起:迄], str(Fraction(換[0][0])))]
+    組們 = {}
+    if 數詞.單位的字(句):
+        行 = 語.取欄(接基本行.基本行(str(句)), '數')
+        組們 = {int(d['位']): d for d in 行 if d['位'] and 數詞.單位的字(d['原字']) and re.fullmatch('x|[\\d./]+', d['值'])}
+        每組 = {int(d['位']) - 2 for d in 行 if d['位'] and 數詞.單位的字(d['原字']) and (' ' not in d['原字'])}
+        出 = [數字(d.位, 組們[d.位]['原字'], 組們[d.位]['值']) if d.位 in 組們 else d for d in 出 if d.位 not in 每組]
     蓋 = [(d.位, d.位 + len(d.字)) for d in 出]
     for m in re.finditer('\\bx\\b|(?i:\\b(?:' + '|'.join(字表()['不定數']) + ')\\b)', 句):
         if re.fullmatch('(?i:in all)[ ?.,!]*', 句[max(0, m.start() - 3):]):
             continue
         if not any((a <= m.start() < b for a, b in 蓋)):
-            出.append(數字(m.start(), m[0], 'x' if m[0] == 'x' else None))
+            出.append(數字(m.start(), 組們[m.start()]['原字'] if m.start() in 組們 else m[0], 'x' if m[0] == 'x' else None))
     出 += [數字(m.start(), m[0], '0') for m in re.finditer('\\b[Nn]o(?= (?!more\\b|longer\\b)[a-z]+s\\b)', 句)]
     return sorted(出)
+
+def 幾枚(句: str, n):
+    字, 後 = (句[n.起:n.迄], 句[n.迄:])
+    if n.種類 != '分數詞' or not re.match('[.,?!]| (?:and|or|to|from|in|on|at|for|with|while|now|left|each|altogether)\\b', 後):
+        return None
+    if (m := re.fullmatch('(?i)(.+)[ -]quarters|(1) quarter', 字)):
+        return 數字(n.起, m[1] or m[2], str(n.值 * 4))
+    from 英文讀解_七六錢幣 import _面額表
+    if 字.lower() == 'a quarter' and {*re.findall('[a-z]+', 句.lower())} & {*_面額表()} - {'quarter'}:
+        return 數字(n.起, 字[0], '1')
+    return None
 
 def 少(d: 數字) -> 數字:
     return d._replace(值='-' + d.值)

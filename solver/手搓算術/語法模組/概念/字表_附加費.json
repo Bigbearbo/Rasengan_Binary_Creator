@@ -1,5 +1,5 @@
 {
- "說明": "附加費.py 用。名目本身在 名目.json。動作＝付、加這筆錢的動作（include 不在裡面：已經含稅，不能再加）；帳單＝這筆是照整筆帳加的；前面的字＝寫在名目前面、不改變意思的。",
+ "說明": "附加費.py 用。名目本身在 名目.json。動作＝付、加這筆錢的動作（include 不在裡面：已經含稅，不能再加）；帳單＝這筆是照整筆帳加的；前面的字＝寫在名目前面、不改變意思的。少付的動作、少付旁邊的字＝折價券那種（名目 付＝-1，或 5 dollars off）；從 率讀者._折 的 _折的字 搬來，有一個字不在裡面就不出聲。退錢＝還東西拿回錢的那個字；全退＝前面寫這些才是全部退，half、partial 還不會。",
  "動作": [
   "be",
   "leave",
@@ -30,6 +30,54 @@
   "state",
   "city",
   "booking",
-  "processing"
+  "processing",
+  "flat",
+  "fixed",
+  "small",
+  "standard"
+ ],
+ "少付的動作": [
+  "get",
+  "receive",
+  "have",
+  "use",
+  "apply",
+  "redeem"
+ ],
+ "少付旁邊的字": [
+  "off",
+  "dollar",
+  "dollars",
+  "cent",
+  "cents",
+  "bill",
+  "total",
+  "price",
+  "cost",
+  "purchase",
+  "amount",
+  "order",
+  "whole",
+  "entire",
+  "final",
+  "also",
+  "then",
+  "store",
+  "gift",
+  "card"
+ ],
+ "要加fee": [
+  "shipping",
+  "delivery",
+  "handling",
+  "parking"
+ ],
+ "退錢": [
+  "refund"
+ ],
+ "全退": [
+  "full",
+  "complete",
+  "total"
  ]
 }

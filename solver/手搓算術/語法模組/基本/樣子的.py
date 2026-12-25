@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from 常識.兩半 import 占地方的字, 姿勢, 平常是樣子的字, 變成
@@ -52,6 +53,9 @@ def _長寬高(文) -> list:
             出, 列 = (出 + [列], [(t.i, t.i - 1, t.i - 2)])
     return [(是.i, 列) for 列 in [*出, 列] if len(列) > 1 and 列[0][2] and ((是 := 文[列[0][2] - 1]).lemma_ == 'be')]
 
+def _幾比幾(文) -> dict:
+    return {t.i: t.i - 1 for t in 文[1:] if re.fullmatch('\\d[\\d.]*(?::\\d[\\d.]*)+', t.text) and 文[t.i - 1].text.lower() == 'ratio' and (not (t.head.i == t.i - 1 and t.dep_ == 'appos'))}
+
 def 說樣子(v) -> bool:
     if _在說姿勢(v):
         return True
@@ -77,8 +81,8 @@ def 改成樣子(文):
     到現在 = {c.i: v.head.i for v in 文 if v.dep_ == 'acomp' and v.head.lemma_ == 'be' for c in v.children if c.dep_ == 'advmod' and c.text.lower() in ('still', 'already', 'now', 'currently')}
     帶字 = _動作帶的字(文)
     成們 = _幾成滿(文)
-    長們 = _長寬高(文)
-    if not 們 and (not 已) and (not 到現在) and (not 帶字) and (not 成們) and (not 長們):
+    長們, 比們 = (_長寬高(文), _幾比幾(文))
+    if not 比們 and (not 們) and (not 已) and (not 到現在) and (not 帶字) and (not 成們) and (not 長們):
         return 文
     from spacy.tokens import Doc
     頭, 依, 性, 標, 原 = ([f(t) for t in 文] for f in (lambda t: t.head.i, lambda t: t.dep_, lambda t: t.pos_, lambda t: t.tag_, lambda t: t.lemma_))
@@ -86,6 +90,15 @@ def 改成樣子(文):
         頭[i] = 是號
     for 滿, (幾, 是號) in 成們.items():
         頭[滿], 依[滿], 頭[幾], 依[幾] = (是號, 'acomp', 滿, 'npadvmod')
+    for 幾比, 比 in 比們.items():
+        if 文[比].head.i == 幾比:
+            頭[比], 依[比] = (頭[幾比], 依[幾比])
+            for c in 文[幾比].children:
+                頭[c.i] = 比 if c.i != 比 else 頭[比]
+        頭[幾比], 依[幾比], 性[比], 標[比] = (比, 'appos', 'NOUN', 'NN')
+        介 = 頭[比]
+        if 文[介].text.lower() == 'in' and 介 < 比 and ((做 := next((a for a in 文[介].ancestors if a.pos_ in ('VERB', 'AUX')), None)) is not None) and (文[頭[介]].pos_ in ('NOUN', 'PROPN')):
+            頭[介] = 做.i
     for 是號, 列 in 長們:
         for k, (形, 單, 數) in enumerate(列):
             頭[形], 依[形], 性[形], 標[形] = (是號, 'acomp', 'ADJ', 'JJ') if k == 0 else (列[k - 1][0], 'conj', 'ADJ', 'JJ')

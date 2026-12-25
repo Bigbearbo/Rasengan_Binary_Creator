@@ -4,6 +4,8 @@ import re
 from fractions import Fraction as F
 import 螺旋語 as 語
 from 基本.查 import 動作是
+from 概念 import 字條
+from 看表 import _文們, _換, _源們, 拆, 指揮帳, 看來源
 我 = '付錢加減'
 
 class _不行(Exception):
@@ -14,9 +16,9 @@ def _句號(f) -> int:
 
 class _題:
 
-    def __init__(self, 入, 題, 描述, 問句, 果, 用):
-        self.入, self.題, self.描述, self.問句, self.用 = (入, 題, 描述, 問句, 用)
-        帳 = 入.指揮帳(果['行們'])
+    def __init__(self, 描述, 問句, 行們, 回條們):
+        self.描述, self.問句 = (描述, 問句)
+        帳 = 指揮帳(行們)
         self.填, self.提過 = (帳.填, 帳.提過)
         self.附 = [f for f in 帳.事實 if f[0] == '附加']
         號們, 空們 = ({f[1] for f in self.附}, {f[3] for f in self.附})
@@ -24,24 +26,23 @@ class _題:
         def 留(x):
             種 = 語.種類(x)
             if 種 == '事實':
-                return 入.拆(x)[1] not in 號們
+                return 拆(x)[1] not in 號們
             return not (種 in ('空', '填', '未定') and 語.取欄([x], 種)[0]['代號'] in 空們)
-        源們 = 入._源們(果['行們'])
-        另加 = [語.行('丟', next((w for 格, _, w in 入._文們(源們[f[1]]) if 格 == '值')), '附加費，最後另外加', 我) for f in self.附]
-        self.果 = {**果, '行們': [x for x in 果['行們'] if 留(x)] + 另加}
-        新 = 入.指揮帳(self.果['行們'])
-        self.事 = [入._換(f, 新.填) for f in 新.事實]
-        self.看 = 入.看(新, 入._源們(self.果['行們']))
+        源們 = _源們(行們)
+        另加 = [語.行('丟', next((w for 格, _, w in _文們(源們[f[1]]) if 格 == '值')), '附加費，最後另外加', 我) for f in self.附]
+        行們 = [x for x in 行們 if 留(x)] + 另加
+        新 = 指揮帳(行們)
+        self.事 = [_換(f, 新.填) for f in 新.事實]
+        self.看, self.夾 = (看來源(新, _源們(行們)), 字條.夾(我, 回條們, 行們))
 
     def 是錢(self, o) -> bool:
         return getattr(self.提過.get(o), '類', '') == '錢'
 
     def 問(self, 句: str):
-        新 = self.入.收描述([句], self.用, self.果['行們'])[len(self.果['行們']):]
-        r = self.入._問(self.題, 句[:-1] + '?', 句, self.果, 新) if 新 else {'判': '拒', '因': '問不出來'}
-        if r['判'] != '答':
-            raise _不行(f"原本付多少還不知道：{r['因']}")
-        return (F(str(r['答'])), r)
+        答, 因 = self.夾.問(句, '帶 x 的一句')
+        if 答 is None:
+            raise _不行(f'原本付多少還不知道：{因}')
+        return F(答)
 
     def _付的(self, f) -> bool:
         return self.看.動詞(f) in 動作是('買') or self.看.動詞(f) in 動作是('付錢')
@@ -75,7 +76,7 @@ class _題:
             晚 = max(map(_句號, 動的))
             if any((f[4] not in _稅() and _句號(f) < 晚 and (self.填.get(f[3], f[3]) != '沒說') and (f[5] == '多成') for f in self._附字())):
                 raise _不行('給完小費又買東西，小費照哪幾樣算，沒說')
-            return (self.問(f'{self.名(人)} pays x dollars.')[0], True)
+            return (self.問(f'{self.名(人)} pays x dollars.'), True)
         價們 = [f for f in self.事 if f[0] == '率' and self.是錢(f[5])] + [f for f in self.事 if f[0] in ('價', '變價', '價比', '總價')]
         if len(價們) != 1 or 價們[0][0] != '率' or (not re.fullmatch('\\d+(?:\\.\\d+)?', str(價們[0][6]))) or self.提過[價們[0][4]].多:
             raise _不行('買了什麼、付了多少，沒說')
@@ -110,14 +111,13 @@ def _問什麼(題: _題) -> str:
         return '付'
     raise _不行('有稅、小費，這樣問還不會算')
 
-def 答(題: str, 描述: list, 問句: str, 果: dict, 用: list):
-    if not any((x.startswith('(附加 ') for x in 果['行們'])):
+def 答(描述: list, 問句: str, 行們: list, 回條們=()):
+    if not any((x.startswith('(附加 ') for x in 行們)):
         return None
-    import 描述入口 as 入
     if re.match('(?i)how many (?!dollars|cents)', 問句):
         return None
     try:
-        t = _題(入, 題, 描述, 問句, 果, 用)
+        t = _題(描述, 問句, 行們, 回條們)
         要 = _問什麼(t)
         成們 = [f for f in t.附 if f[5] == '多成']
         if len(成們) > 1:
@@ -127,11 +127,11 @@ def 答(題: str, 描述: list, 問句: str, 果: dict, 用: list):
         原, 記了 = t.原本(人) if 成們 or 要 == '付' or 有價 else (F(0), True)
         加 = sum((原 * F(f[6]) if f[5] == '多成' else F(f[6]) for f in t.附), F(0))
         if 要 == '剩':
-            r = 入._答(題, 描述, 問句, t.果, 用)
-            if r['判'] != '答':
-                raise _不行(r['因'])
+            剩, 因 = t.夾.問(問句, '原來那句')
+            if 剩 is None:
+                raise _不行(因)
             扣 = 加 if 記了 else 加 + 原
-            值, 說 = (F(str(r['答'])) - 扣, f"{r['答']}－{扣}")
+            值, 說 = (F(剩) - 扣, f'{剩}－{扣}')
             if 值 < 0:
                 raise _不行('錢不夠付')
         elif 要 == '附':

@@ -4,7 +4,7 @@ import re
 from fractions import Fraction as F
 import 補空格
 import 螺旋語 as 語
-from 事實種類 import 一種, 分不清, 性質, 拿, 登記
+from 事實種類 import 一種, 分不清, 性質, 拿, 登記, 題目沒說
 from 讀者寫行 import 字表, 數們
 
 @登記
@@ -106,11 +106,19 @@ class 做(一種):
             import 事實_做量
             受 = 看.換(f[5], 看.帳.填) if f[5] != '無' else f[3]
             做的 = {p for g in 看.帳.事實 if g[0] in ('做量', '做率') for p in 看.換(g[3], 看.帳.填).split('+')}
-            return f'{看.叫(f[3])} {f[4]}，之後多快沒說' if 事實_做量.會變快慢(看.原形(f[4])) and set(受.split('+')) & 做的 else None
+            if not (事實_做量.會變快慢(看.原形(f[4])) and set(受.split('+')) & 做的):
+                return None
+            後來 = any((g[0] == '做率' and int(g[1][1:].split('.')[0]) > int(f[1][1:].split('.')[0]) for g in 看.帳.事實))
+            return (題目沒說 if 事實_做量.變快慢(看.原形(f[4])) and (not 後來) else str)(f'{看.叫(f[3])} {f[4]}，之後多快沒說')
         問的 = 看.換(要[4], 看.帳.填) if 要[0] == '量' else ''
         if f[5] == '無' and getattr(看.提過.get(問的), '類', '') == '人' and 文法部件.走動(看.原形(f[4])):
             return f'有人 {f[4]}，問的又是幾個人，算不算沒說'
         return None
+
+    def 只變快慢(self, 參) -> bool:
+        import 事實_做量
+        import 詞形
+        return 事實_做量.變快慢(詞形.動詞原形(str(參[1]).strip('"').lower()) or '')
 
     def 不指什麼(self, 參):
         return 參[0] == '無'

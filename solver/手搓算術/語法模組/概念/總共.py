@@ -19,9 +19,19 @@ def 是一種(小, 大) -> bool | None:
     from 常識 import 集合
     if 小 == 大:
         return True
+    if not 小.isascii():
+        from 基本.中文 import 詞庫
+        if 大 == '東西':
+            型 = set(詞庫.查(小)['型別'])
+            return True if 型 and (not 型 & {'人', '一群人', '動物', '地方', '時間', '度量', '錢'}) else None
+        return {'是': True, '否': False}.get(詞庫.屬於(小, {'person': '人', 'animal': '動物'}.get(大, 大)))
     r = 集合.屬於(小, 大)
     if r['種'] != '答' or r['值'] is None:
-        return None
+        if (r['種'] == '缺' or r['句'].startswith('(疑 類')) and 集合.往上有(小, 大):
+            return True
+        return False if r['種'] == '缺' and 集合.一定不是(小, 大) else None
+    if r['值'] == 1 and '(圈 ' in r['句'] and 集合.跳了一類(小, 大):
+        return False if 集合.一定不是(小, 大) else None
     return r['值'] == 1 and r['方式'] != '部分'
 
 @lru_cache(None)

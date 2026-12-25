@@ -16,7 +16,7 @@ def _表():
 
 def 單位(字):
     try:
-        return _表().lookup(字) if 字 else None
+        return _表().lookup(字) or _表().by_canon.get(字) if 字 else None
     except Exception:
         return None
 

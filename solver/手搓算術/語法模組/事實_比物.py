@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
-from 事實種類 import 一種, 拿, 登記
+from 事實種類 import 一種, 性質, 拿, 登記
 from 事實_比較 import 算
 
 @登記
@@ -36,6 +36,10 @@ class 比物(一種):
         主, 甲, 乙, 型, 值 = 要[3:8]
         if 型 not in ('差', '倍') or 值 not in ('x', '-x'):
             return super().找(要, 事們, 看)
+        if (動 := 性質(要).get('事')):
+            from 事實_比較 import _那次
+            a, b = (看.那筆的數(_那次(主, x, 動, 看)) for x in (甲, 乙))
+            return (f'{a} / {b}' if 型 == '倍' else f'{a} - {b}' if 值 == 'x' else f'{b} - {a}', '')
         格甲, 格乙 = (看.格們(主, 甲), 看.格們(主, 乙))
         if not 格甲 or not 格乙:
             return (None, f'表上沒有 {看.叫(主)} 的 {看.叫(乙 if 格甲 else 甲)}')

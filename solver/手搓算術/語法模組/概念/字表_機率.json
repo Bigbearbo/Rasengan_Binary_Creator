@@ -1,0 +1,61 @@
+{
+ "說明": "概念/抽中.py、算機率.py 認的字（視窗opus3號 12-25 從程式搬出來，一字沒改）。教一個新說法＝在這裡加一個字，不用改程式",
+ "抽": [
+  "pick",
+  "draw",
+  "choose",
+  "select",
+  "take",
+  "pull",
+  "grab",
+  "get"
+ ],
+ "停在": [
+  "land",
+  "stop"
+ ],
+ "轉": [
+  "spin"
+ ],
+ "擲": [
+  "roll",
+  "toss",
+  "throw"
+ ],
+ "平常的": [
+  "fair",
+  "standard",
+  "regular",
+  "ordinary",
+  "normal"
+ ],
+ "機率": [
+  "probability",
+  "chance",
+  "likelihood"
+ ],
+ "隨便": [
+  "random",
+  "randomly"
+ ],
+ "骰子": [
+  "die"
+ ],
+ "面": [
+  "side",
+  "sided",
+  "sides"
+ ],
+ "一次": [
+  "once"
+ ],
+ "奇偶": {
+  "even": "偶",
+  "odd": "奇"
+ },
+ "大小": [
+  "color",
+  "size",
+  "shape"
+ ]
+}

@@ -27,6 +27,21 @@ def 自己載(f):
             for x in n.body:
                 if isinstance(x, (ast.Import, ast.ImportFrom)) and 中.search(ast.unparse(x)) and ('團隊參數' not in ast.unparse(x)):
                     yield (x.lineno, '默默吃掉 ' + ast.unparse(x))
+
+def 自己擋(f):
+    if f.樹 is None or Path(f.相).name == '擋下.py':
+        return
+    空 = lambda v: isinstance(v, ast.Constant) and v.value is None
+    拒 = lambda v: isinstance(v, ast.Constant) and v.value == '拒'
+    for n in ast.walk(f.樹):
+        if isinstance(n, ast.Call) and getattr(n.func, 'id', '') == 'dict' and n.args:
+            格 = {k.arg: k.value for k in n.keywords}
+        elif isinstance(n, ast.Dict) and None in n.keys:
+            格 = {k.value: v for k, v in zip(n.keys, n.values) if isinstance(k, ast.Constant)}
+        else:
+            continue
+        if 拒(格.get('判')) and 空(格.get('答')):
+            yield (n.lineno, ast.unparse(n)[:90])
 寫死路徑 = re.compile('\\s*[A-Za-z]:[\\\\/]+[^\\s\\\\/]')
 略 = re.compile('^(?:測試_|支線|_舊版|舊版|外包|網路讀題|影子入口|正版卡|入口體檢|英文讀解|英文樣板|思考迴圈|小網路|小千問|讀法收割|資訊句|造表線|倉鼠|工具/|分層/|發布)|/測試|帳\\.json|__pycache__|_備份|連線圖|能力階梯')
 家 = re.compile('^(?:常識|知識庫|單位|語形|介面)/')
@@ -46,7 +61,7 @@ class 檔:
             for n in ast.walk(我.樹):
                 if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and n.body and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant):
                     我.說明.add(id(n.body[0].value))
-            我.自測 = [(n.lineno, n.end_lineno) for n in ast.walk(我.樹) if isinstance(n, ast.FunctionDef) and '自測' in n.name or (isinstance(n, ast.If) and '__main__' in ast.unparse(n.test))]
+            我.自測 = [(n.lineno, n.end_lineno) for n in ast.walk(我.樹) if isinstance(n, ast.FunctionDef) and '自測' in n.name or (isinstance(n, ast.Assign) and ast.unparse(n.targets[0]).startswith('自測')) or (isinstance(n, ast.If) and '__main__' in ast.unparse(n.test))]
 
     def 在自測(我, 號):
         return any((a <= 號 <= b for a, b in 我.自測))
@@ -348,6 +363,8 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
                     記('路徑寫死', f, 行, s, s[:90])
             for 行, 話 in 自己載(f):
                 記('載入沒走載入', f, 行, 話, 話)
+            for 行, 話 in 自己擋(f):
+                記('擋法各寫各的', f, 行, 話, 話)
             if 新路.search(相):
                 for 行, 名 in 讀開關(f):
                     if 名 not in 表['開關准用']:
@@ -356,6 +373,8 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
             說 = ast.get_docstring(f.樹) or ''
             if not re.search('[A-Z][a-z]+ [a-z]+ .*[.?]', 說):
                 記('新檔說明沒有例題', f, 1, '檔', 相)
+        if f.樹 and 相.startswith('概念/') and (not 幹.startswith('測試_')) and (not re.search('從舊的搬：\\S|舊的沒有[^\\n：]*：\\S|舊的有 [^\\n]*重寫（[\\d-]+ 補查）', ast.get_docstring(f.樹) or '')):
+            記('沒寫從哪支舊的搬', f, 1, '檔', 相)
     return 出
 
 def _說明行(f):

@@ -2,14 +2,15 @@
 from __future__ import annotations
 import json
 import re
+import 數詞
 from fractions import Fraction as F
 from functools import lru_cache
 from pathlib import Path
 _表 = json.loads((Path(__file__).resolve().parent / '前後帳.json').read_text(encoding='utf-8'))
 _虛 = set(_表['虛'])
 _英數 = {w: i for i, w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split())}
-_英數 |= {'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
-_分 = {'half': F(1, 2), 'third': F(1, 3), 'quarter': F(1, 4), 'fourth': F(1, 4), 'fifth': F(1, 5), 'sixth': F(1, 6), 'eighth': F(1, 8), 'tenth': F(1, 10)}
+_英數 |= 數詞.十
+_分 = 數詞.分數值
 
 class _不懂(Exception):
     pass
@@ -487,6 +488,12 @@ def _分句(s, 時, 題, 問):
     if any((類 == '動' and v != '有' for 類, v in 字們)) and (not 問):
         if 時 == '末':
             raise _不懂
+        if 時 == '起先' and any((類 == '幾成' for 類, _ in 字們)):
+            主們 = [v for 類, v in 字們 if 類 == '主']
+            有的 = [字們[i - 1][1] for i, x in enumerate(字們) if i and x == ('動', '有') and (字們[i - 1][0] == '主')]
+            if not re.search(' of (?:the|his|her|their) ', s) or any((v != 主們[0] for v in 有的)):
+                raise _不懂
+            s = re.sub(' of (the|his|her|their) ', ' of \\1 original ', s, count=1)
         段們 = _切事(s, 題)
         for x in 段們:
             _讀事(re.sub('^then ', '', x), 題)
@@ -681,7 +688,6 @@ def _起首(s: str, 題: _題) -> str:
 
 def _大數換成數字(題文: str) -> str | None:
     import 數
-    import 數詞
     for x in sorted(數.吃數(題文), key=lambda x: -x.起):
         if {w.rstrip('s') for w in re.findall('[a-z]+', x.字.lower())} & {*數詞.倍} and x.值.denominator == 1:
             if re.match('-[a-z]', 題文[x.迄:]):

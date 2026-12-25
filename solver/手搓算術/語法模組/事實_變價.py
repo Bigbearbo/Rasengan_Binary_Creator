@@ -13,10 +13,29 @@ def _字面(x) -> bool:
     return bool(re.fullmatch('-?\\d+(?:\\.\\d+)?(?:/\\d+)?', str(x)))
 
 def _都(看):
-    return [看.換(f, 看.帳.填) for f in 看.帳.事實]
+    們 = [看.換(f, 看.帳.填) for f in 看.帳.事實]
+    價的 = {f[3] for f in 們 if f[0] in ('價', '變價')} | {f[4] for f in 們 if f[0] == '率' and _是錢(f[5], 看)}
+    量的 = {f[3] for f in 們 if f[0] in ('量值', '尺寸')}
+    們 = _併名(們, 看)
+    向 = {'升': '多成', '降': '少成'}
+    return [[*f[:3], f[3], 向[f[5]], f[8]] if f[0] == '升降' and f[3] in 價的 - 量的 and (f[6] == '成') and (f[5] in 向) else f for f in 們]
+
+def _併名(們: list, 看) -> list:
+    價的 = [(f[4] if f[0] == '率' else f[3], f) for f in 們 if f[0] in ('價', '變價') or (f[0] == '率' and _是錢(f[5], 看))]
+    名們 = list(dict.fromkeys((o for o, _ in 價的 if not str(o).startswith('空'))))
+    換 = {}
+    for i, o in enumerate(名們):
+        長 = [p for p in 名們 if 看.叫(p).lower().endswith(' ' + 看.叫(o).lower())]
+        if len(長) == 1 and 長[0] in 名們[:i] and all((f[0] == '變價' or (f[0] == '價' and {'那時', '何時'} & {*性質(f)}) for p, f in 價的 if p == o)):
+            換[o] = 長[0]
+    return [[*f[:3], 換[f[3]], *f[4:]] if f[0] in ('價', '變價') and f[3] in 換 else f for f in 們]
+
+def 有價的(看) -> list:
+    們 = _都(看)
+    return list(dict.fromkeys((x for f in 們 for x in ([f[3]] if f[0] in ('價', '變價') else [f[4]] if f[0] == '率' and _是錢(f[5], 看) else []) if not str(x).startswith('空'))))
 
 def _問的(看):
-    return next((f for f in _都(看) if 'x' in 攤(f)), None)
+    return next((f for f in _都(看) if {'x', '-x'} & {*攤(f)}), None)
 
 def _是錢(o, 看) -> bool:
     return 看.叫(o).lower().rstrip('·多') in ('dollar', 'dollars', '$', 'cent', 'cents')
@@ -45,32 +64,87 @@ class _價類(一種):
             if 'x' in 攤(f) and any((g[0] == '移轉' and g[5] == 們[0] and (g[4] != '外') and (g[6] != '1') and (看.動詞(g) in 動作是('買')) for g in _都(看))):
                 return (None, '問的是一個的價錢，還是買的全部，沒說')
             return (們[0], '講過價錢的只有這一樣')
-        return (None, '誰的價錢沒說清楚' if 們 else '沒說是什麼的價錢')
+        if not 們:
+            return ('那樣東西', '只說 the price，還沒說過別的東西')
+        return (None, '誰的價錢沒說清楚')
 
     def 沒算到(self, f, 要, 看):
+        if 要[0] == '量' and (not _是錢(要[4], 看)) and (not any((g[0] in ('移轉', '取分') and any((isinstance(x, str) and x in 看.提過 and _是錢(x, 看) for x in g[3:6])) for g in _都(看)))):
+            return None
         return None if self.接手(要, [], 看) else '價錢漲跌、打折讀懂了，這樣問還不會算'
+
+    def 有得問(self, 行們):
+        import 看表
+        return any((f[0] in ('變價', '價') for f in 看表.事實們(行們)))
+
+    def 換問句(self, 問句):
+        import 事實_升降
+        from 概念.價錢 import 字表
+        if (m := re.fullmatch(f"What (is|was) ((?:the|his|her|its|their|[A-Z][a-z]+'s) (?:[a-z]+ )?(?:{'|'.join(字表()['按期付的'])}))( now)?\\?", 問句.strip())):
+            return [f"{m[2][0].upper()}{m[2][1:]} {m[1]} x{m[3] or ''}."]
+        return 事實_升降.換變多少(問句, 'dollars')
 
     def 接手(self, 要, 事們, 看):
         問 = _問的(看)
         if not 問 or not (問[0] == '價' or any((f[0] in ('變價', '價') for f in _都(看)))):
             return False
-        return bool((標 := _標價(問, 看)) and 標[1] == 'x' or self._問付(問, 看))
+        return bool(問[0] == '變價' or ((標 := _標價(問, 看)) and 標[1] == 'x') or self._問付(問, 看) or self._問幾個的價(問, 看))
+
+    @staticmethod
+    def _問幾個的價(問, 看):
+        return _問幾個(問, 看) if any((f[0] in ('變價', '價') for f in _都(看))) else None
 
     @staticmethod
     def _問付(問, 看) -> bool:
         return 問[0] == '移轉' and 問[4] == '外' and (問[6] == 'x') and _是錢(問[5], 看) and (看.動詞(問) in 動作是('付錢'))
 
+    @staticmethod
+    def _問變多少(問, 們, 看) -> str:
+        物 = _本來叫(問[3], 們, 看)
+        if str(物).startswith('空'):
+            有 = {x[0] for f in 們 if (x := _標價(f, 看))}
+            if len(有) != 1:
+                raise 分不清('問的是哪一樣的價錢，沒說')
+            物 = 有.pop()
+        變們, 知 = _價表(物, 們, 看)
+        if len(變們) > 1 or (not 變們 and len(知) < 2):
+            raise 分不清('價錢變了不只一次，問哪一次沒說' if 變們 else '沒說價錢變過')
+        前, 後 = (_算到(物, k, 變們, 知, 看) for k in (0, 1)) if 變們 else (知[k] for k in sorted(知))
+        差 = 後 - 前
+        跌 = 問[4] == '少成' or 問[5] == '-x'
+        if 問[4] != '差':
+            if 前 <= 0:
+                raise 分不清('原來的價錢不是正的')
+            差 /= 前
+        差 = -差 if 跌 else 差
+        if 差 < 0:
+            raise 分不清('問的方向跟題目說的相反')
+        return str(差)
+
     def 找(self, 要, 事們, 看):
         問 = _問的(看)
-        們 = [f for f in _都(看) if f is not 問 and 'x' not in 攤(f)]
+        們 = _同一人的(問, [f for f in _都(看) if not {'x', '-x'} & {*攤(f)}], 看)
+        if 問[0] == '變價':
+            return (self._問變多少(問, 們, 看), '')
+        if (幾個 := self._問幾個的價(問, 看)):
+            變們, 知 = _價表(問[4], 們, 看)
+            if 變們 and re.search('(?i)\\b(?:was|were|did)\\b', next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), '')):
+                raise 分不清('問的是漲跌之前還是之後的價錢，沒說')
+            return (str(F(幾個[5]) * _算到(問[4], len(變們), 變們, 知, 看)), '')
         if (標 := _標價(問, 看)):
             if str(標[0]).startswith('空'):
                 有 = {x[0] for f in 們 if (x := _標價(f, 看))}
                 if len(有) != 1:
                     raise 分不清('問的是哪一樣的價錢，沒說')
                 標 = (*有, *標[1:])
+            標 = (_本來叫(標[0], 們, 看), *標[1:])
             原句 = next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), '')
             變們, 知 = _價表(標[0], 們, 看)
+            if (天 := 性質(問).get('何時')):
+                合 = [i + 1 for i, f in enumerate(變們) if _同天(f, 天)] + [sum((_先後(g) < _先後(f) for g in 變們)) for f in 們 if f[0] == '價' and f[3] == 標[0] and _同天(f, 天)]
+                if not 合:
+                    raise 分不清('那個時候的價錢，題目沒說')
+                return (str(_算到(標[0], max(合), 變們, 知, 看)), '')
             if (標[2] == '過' or (not 標[2] and re.search('(?i)\\b(?:was|did)\\b', 原句))) and (變們 or len(知) > 1):
                 raise 分不清('問的是漲跌之前還是之後的價錢，沒說')
             if not 變們 and 標[2] and (標[2] != '過') and (標[2] in ('原', '現')) and (not any((f[0] == '價' and f[3] == 標[0] and (性質(f).get('那時') == 標[2]) for f in 們))):
@@ -94,6 +168,36 @@ class _價類(一種):
             共 += F(f[6]) * _算到(f[5], len(變們), 變們, 知, 看)
         return (str(共), '')
 
+def _問幾個(問, 看):
+    if 問[0] != '率' or 問[3] != 'x' or (not _是錢(問[5], 看)):
+        return None
+    幾們 = [f for f in _都(看) if f[0] == '量' and f[4] == 問[4] and (_先後(f)[0] == _先後(問)[0]) and _字面(f[5])]
+    return 幾們[0] if len(幾們) == 1 else None
+
+def _問幾個多少(問, 看):
+    return F(件[5]) if (件 := _問幾個(問, 看)) else None
+
+def _同一人的(問, 們: list, 看) -> list:
+
+    def 誰(f):
+        return next((m[1] for 格, _, w in 看.文們(f) if 格 == '物' and (m := re.match("([A-Z][a-z]+)'s ", w))), '')
+    價的 = [f for f in 們 if f[0] in ('價', '變價')]
+    if len({誰(f) for f in 價的} - {''}) + bool(誰(問) and 誰(問) not in {誰(f) for f in 價的}) < 2:
+        return 們
+    if not 誰(問) or any((not 誰(f) for f in 價的)):
+        raise 分不清('好幾個人都有，說的是誰的，沒寫清楚')
+    return [f for f in 們 if f not in 價的 or 誰(f) == 誰(問)]
+
+def _同天(f, 天: str) -> bool:
+    return 性質(f).get('何時', '').strip('"').lower() == 天.strip('"').lower()
+
+def _本來叫(物, 們, 看):
+    有 = {(x := _標價(f, 看))[0] if f[0] != '變價' else f[3] for f in 們 if f[0] == '變價' or _標價(f, 看)}
+    if 物 in 有 or str(物).startswith('空'):
+        return 物
+    合 = [o for o in 有 if 看.叫(o).lower().endswith(' ' + 看.叫(物).lower())]
+    return 合[0] if len(合) == 1 else 物
+
 def _第幾(那時: str, 變們: list, 預設):
     if 那時 in ('原', '現'):
         return 0 if 那時 == '原' else len(變們)
@@ -109,6 +213,9 @@ def _第幾(那時: str, 變們: list, 預設):
 
 def _價表(物, 們, 看) -> tuple:
     變們 = sorted((f for f in 們 if f[0] == '變價' and f[3] == 物), key=_先後)
+    if not 變們:
+        說們 = sorted(((_先後(f), 標, f) for f in 們 if (標 := _標價(f, 看)) and 標[0] == 物 and _字面(標[1])), key=lambda x: x[0])
+        變們 = [['變價', f'S{後[0]}.0', f[2], 物, '差', '空補'] for (_, 甲, _), (後, 乙, f) in zip(說們, 說們[1:]) if 乙[2] == '現' and 甲[2] != '現' and (F(甲[1]) != F(乙[1]))][:1]
     知 = {}
     for f in 們:
         if (標 := _標價(f, 看)) and 標[0] == 物:
@@ -127,11 +234,14 @@ def _價表(物, 們, 看) -> tuple:
     return (變們, 知)
 
 def _算到(物, 終, 變們, 知, 看) -> F:
-    時們 = [(F(1), F(0))]
+    時們, 段 = ([(F(1), F(0))], [0])
     for f in 變們:
         型, 值 = f[4:6]
         if not _字面(值):
-            raise 分不清('漲跌多少不是一個數')
+            時們.append((F(1), F(0)))
+            段.append(段[-1] + 1)
+            continue
+        段.append(段[-1])
         倍, 加 = 時們[-1]
         if 型 == '差':
             加 += F(值)
@@ -141,11 +251,13 @@ def _算到(物, 終, 變們, 知, 看) -> F:
         if 倍 <= 0:
             raise 分不清('打折打到沒有了')
         時們.append((倍, 加))
-    原們 = {(v - 時們[k][1]) / 時們[k][0] for k, v in 知.items()}
+    原們 = {(v - 時們[k][1]) / 時們[k][0] for k, v in 知.items() if 段[k] == 段[終]}
+    if not 原們:
+        raise 分不清('漲跌多少不是一個數')
     if len(原們) > 1:
         raise 分不清(f'{看.叫(物)} 的幾個價錢對不起來')
     原 = 原們.pop()
-    if min((原 * 倍 + 加 for 倍, 加 in 時們)) < 0:
+    if min((原 * 倍 + 加 for (倍, 加), k in zip(時們, 段) if k == 段[終])) < 0:
         raise 分不清('價錢變成負的')
     return 原 * 時們[終][0] + 時們[終][1]
 

@@ -1102,7 +1102,7 @@ def _向(s):
         r = _向(s[mp.end():])
         if r:
             return r
-    a, b = (_進詞.search(s), _出詞.search(s))
+    a, b = (next((m for m in 詞.finditer(s) if not m[0][0].isupper()), None) for 詞 in (_進詞, _出詞))
     if a and (not b or a.start() < b.start()):
         return '入'
     return '出' if b else None
@@ -1153,6 +1153,8 @@ def 進出水(q):
     像 = bool(re.search('\\b(?:per|every|each|a|an)\\s+(?:single\\s+)?(?:second|minute|hour|day|week|weekday|morning|afternoon|evening|night)\\b|\\b(?:daily|hourly|weekly|nightly)\\b|\\brate\\b', q, re.I))
     if not 問 or re.search('%|\\bpercent|\\bcapacity\\b|\\bfull\\b(?!\\s+(?:day|week|hour|minute)s?\\b)', 本, re.I):
         return _拒('進出水', '有百分比／容量／滿（不是定速流動）') if 像 else None
+    if re.search('\\bdozens?\\b', 本, re.I):
+        return _拒('進出水', 'a dozen 沒換成數') if 像 else None
     m前 = re.match('(?i)^(.+?),\\s+(how (?:many|much)\\b.*)$', 問)
     if m前 and re.search('\\d', m前.group(1)):
         本, 問 = (f'{本} {m前.group(1)}.', m前.group(2)[0].upper() + m前.group(2)[1:])

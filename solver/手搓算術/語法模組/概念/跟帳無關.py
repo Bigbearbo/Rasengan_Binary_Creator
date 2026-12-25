@@ -32,6 +32,25 @@ def _時候(料, 問物) -> bool:
 def _喜歡(料, 問物) -> bool:
     return bool(料.動) and all((查.數是(d, '一個') for d in 料.數)) and (not 料.桌.取('進出')) and (not any((r['角色'] == '比' for r in 料.角))) and all((v['原形'] in _登記('喜歡的動作') and v['情形'] in _算數的 for v in 料.動.values()))
 
+def 沒動到東西(句: str, 問人=False, 問字=()) -> bool:
+    from .行成事實 import _料
+    料 = _料(句)
+    if not 料.動 or any((not 查.數是(d, '一個') for d in 料.數)) or 語.取(料.行, '疑') or 語.取(料.行, '沒讀') or 語.取(料.行, '群') or any((not d['線索'].startswith('人') for d in 料.代.values())):
+        return False
+    if any((料.桌.取(種) for 種 in ('進出', '成', '升降', '變倍', '比較', '變價'))) or 料.只說變了() or any(({'全部', '其餘', '沒有'} & {*查.字的用處(m['修'])} for m in 料.修)):
+        return False
+    型 = lambda h: 料.詞.get(h, {}).get('型別', '')
+    for k, v in 料.動.items():
+        受, 主 = (料.誰(k, '受'), 料.誰(k, '主'))
+        if v['情形'] not in _算數的 or v['原形'] in ('do',) or (料.類.get(k) == '做' and any(({料.詞[h]['原形'].lower(), 料.詞[h]['原字'].lower()} & {*問字} for h in 受 if h in 料.詞))):
+            return False
+        if 料.類.get(k) == '移動':
+            if 受 or not 主 or (not all((型(h) == '人' or h in 料.代 for h in 主))) or 問人:
+                return False
+        elif 料.類.get(k) not in ('做', '有', '是') or (料.類.get(k) == '做' and (not (主 and all((型(h) == '人' or h in 料.代 for h in 主)) and all((型(h) in ('人', '一群人', '地方', '車') for h in 受))))):
+            return False
+    return True
+
 def _會指回(料, 想做) -> bool:
     return not 料.數 and any((v['原形'] in 想做 for v in 料.動.values())) or any((not d['線索'].startswith('人') for d in 料.代.values())) or bool(語.取(料.行, '群')) or any((v['原形'] == 'do' for v in 料.動.values())) or any(('/' in d['值'] for d in 料.數))
 

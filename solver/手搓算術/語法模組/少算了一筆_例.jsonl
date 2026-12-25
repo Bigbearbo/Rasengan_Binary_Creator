@@ -601,3 +601,48 @@
 {"類": "寫了沒讀·說的是原本那幾個", "題目": "Tom has 40 pens. He gives half of his pens to Ann. Then he gives a quarter of the 40 pens to Ben. How many pens does Ben get?", "標": "拒"}
 {"類": "寫了沒讀·說的是原本那幾個", "題目": "Tom has 40 pens. He gives half of his pens to Ann. Then he gives a quarter of his remaining pens to Ben. How many pens does Tom have left?", "標": "15"}
 {"類": "寫了沒讀·說的是原本那幾個", "題目": "The work takes 8 hours. Lilly works 1/4 of the 8 hours. How many hours does Lilly work?", "標": "2"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 quarters. He spends 2 quarters. How many quarters are left?", "標": "6"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 quarters. He gives away 3 quarters. How many quarters does he have left?", "標": "5"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 quarters. He loses 2 quarters. How many quarters does he have now?", "標": "6"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 quarters and 3 dimes. He spends 2 quarters. How many quarters does he have left?", "標": "6"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 quarters. He finds 3 more quarters. How many quarters does he have?", "標": "11"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 quarters. How many cents does he have?", "標": "200"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 quarters. He spends 2 quarters. How many cents does he have left?", "標": "150"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 quarters. He gives 2 quarters to each of 3 friends. How many quarters does he have left?", "標": "2"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom had 8 quarters. He spent 1 quarter. How many quarters are left?", "標": "7"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Ann saves 4 quarters. Then she saves 5 quarters. How many quarters does she have?", "標": "9"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 pens. He gives away a quarter of them. How many pens are left?", "標": "6"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 pens. He gives away three quarters of the pens. How many pens are left?", "標": "2"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 quarters. He spends a quarter of them. How many quarters are left?", "標": "6"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 quarters. He spends three quarters of them. How many quarters are left?", "標": "2"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 8 quarters. He spends 3/4 of them. How many quarters are left?", "標": "2"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "A pizza is cut into 4 quarters. Tom eats 3 quarters. How many quarters are left?", "標": "1"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 20 dollars. He spends a quarter of his money. How many dollars does he have left?", "標": "15"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Two quarters of the 20 pens are red. How many pens are red?", "標": "10"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has eight quarters. He spends two quarters. How many quarters are left?", "標": "6"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 12 pens. Three quarters of the pens are red. How many pens are red?", "標": "9"}
+{"類": "少算·幾枚quarter不是四分之幾", "題目": "Tom has 12 pens. He sells three quarters of his pens. How many pens did he sell?", "標": "9"}
+{"類": "少算·一個的一半當成全部的一半", "題目": "Tom has 8 pizzas. He eats 3 quarters of a pizza. How many pizzas are left?", "標": "拒"}
+{"類": "少算·一個的一半當成全部的一半", "題目": "Tom has 8 pizzas. He eats half of a pizza. How many pizzas are left?", "標": "拒"}
+{"類": "少算·一個的一半當成全部的一半", "題目": "Tom has 8 pizzas. He eats a quarter of a pizza. How many pizzas are left?", "標": "拒"}
+{"類": "少算·定價和賣價只用一個", "題目": "Pens cost 2 dollars each. Ann sold 4 pens for 3 dollars each. How much money did Ann get?", "標": "12"}
+{"類": "少算·定價和賣價只用一個", "題目": "Pens cost 2 dollars each. Ann bought 4 pens for 3 dollars each. How much did Ann spend?", "標": "12"}
+{"類": "少算·定價和賣價只用一個", "題目": "Pens cost 2 dollars each. Ann bought 4 pens. She sold 4 pens for 3 dollars each. How much money did Ann get from selling pens?", "標": "12"}
+{"類": "少算·定價和賣價只用一個", "題目": "Pens cost 2 dollars each. Ann bought 4 pens. She sold the pens for 3 dollars each. How much profit did she make?", "標": "4"}
+{"類": "少算·定價和賣價只用一個", "題目": "Pens cost 2 dollars each. Ann bought 4 pens. How much did Ann spend?", "標": "8"}
+{"類": "少算·定價和賣價只用一個", "題目": "Pens cost 2 dollars each. Ann bought 4 pens. Then she bought 3 pens for 1 dollar each. How much did Ann spend?", "標": "11"}
+{"類": "少算·定價和賣價只用一個", "題目": "Pens cost 2 dollars each. Ann sold 4 pens for 12 dollars. How much money did Ann get?", "標": "12"}
+{"類": "少算·定價和賣價只用一個", "題目": "Pens cost 2 dollars each. Ann sold 4 books for 3 dollars each. How much money did Ann get?", "標": "12"}
+{"類": "少算·幾個一組賣", "題目": "Three pens cost 6 dollars. Ann bought 5 pens and 2 books. How much did Ann spend?", "標": "拒"}
+{"類": "少算·幾個一組賣", "題目": "Three pens cost 6 dollars. How much does one pen cost?", "標": "2"}
+{"類": "少算·幾個一組賣", "題目": "Three pens cost 6 dollars. How much do 5 pens cost?", "標": "10"}
+{"類": "少算·幾個一組賣", "題目": "Ann bought 3 pens. The pens cost 6 dollars. How much did Ann spend?", "標": "6"}
+{"類": "少算·幾個一組賣", "題目": "Three pens cost 6 dollars. Ann has 20 dollars. She buys 4 pens. How much money does she have left?", "標": "12"}
+{"類": "少算·問的那段時間沒提過", "題目": "Tom sold 45 cups this week. How many cups did Tom sell last week?", "標": "拒"}
+{"類": "少算·問的那段時間沒提過", "題目": "Tom sold 5 more cups than last week's record of 40 cups. How many cups did Tom sell last week?", "標": "拒"}
+{"類": "少算·問的那段時間沒提過", "題目": "Tom sold 45 cups last week. How many cups did Tom sell yesterday?", "標": "拒"}
+{"類": "少算·問的那段時間沒提過", "題目": "Last week Tom sold 45 cups. How many cups did Tom sell last week?", "標": "45"}
+{"類": "少算·問的那段時間沒提過", "題目": "Last week Tom sold 5 cups on Monday and 6 cups on Tuesday. How many cups did Tom sell last week?", "標": "11"}
+{"類": "少算·不是剛好", "題目": "Each cup has at least 9 beads. There are 5 cups. How many beads are there?", "標": "拒"}
+{"類": "少算·不是剛好", "題目": "Each diver found at least 4 pearls. There are 6 divers. How many pearls did they find?", "標": "拒"}
+{"類": "少算·不是剛好", "題目": "Each cup has 3 beads. There are 5 cups. Tom has at least 2 friends. How many beads are there?", "標": "15"}

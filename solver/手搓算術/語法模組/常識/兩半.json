@@ -207,5 +207,37 @@
   "dis",
   "non"
  ],
- "否定字頭說明": "disagree＝dis＋agree：去掉字頭剩下的是一個字，意思相反，不能當成同一個字的變形。"
+ "否定字頭說明": "disagree＝dis＋agree：去掉字頭剩下的是一個字，意思相反，不能當成同一個字的變形。",
+ "另一種說明": "一群裡只有兩種：學生不是男生就是女生。要看是哪一群：people 裡除了男人女人還有小孩，所以 people 只放 小孩／大人（視窗opus9號 12-25）。",
+ "另一種": [
+  {
+   "甲": "boy",
+   "乙": "girl",
+   "在": [
+    "student",
+    "child",
+    "kid",
+    "pupil",
+    "player",
+    "member",
+    "classmate",
+    "class",
+    "team"
+   ]
+  },
+  {
+   "甲": "child",
+   "乙": "adult",
+   "在": [
+    "person"
+   ]
+  },
+  {
+   "甲": "man",
+   "乙": "woman",
+   "在": [
+    "adult"
+   ]
+  }
+ ]
 }

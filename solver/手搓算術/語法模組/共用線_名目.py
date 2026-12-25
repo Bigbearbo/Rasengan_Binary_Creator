@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import re
+import 擋下
 from fractions import Fraction as F
 from pathlib import Path
 _表 = json.loads((Path(__file__).resolve().parent / '名目.json').read_text(encoding='utf-8'))
@@ -98,7 +99,7 @@ def 加減(題: str, 解, 深=None):
     值 = 底 + sum((號 * r['額'] for r, 號 in 項))
     說 = f'{共用線._寫(底)}' + ''.join((f" {('＋' if 號 > 0 else '－')} {共用線._寫(r['額'])}（{r['名']}）" for r, 號 in 項))
     if 值 < 0:
-        return dict(子r or {}, 判='拒', 答=None, 類='漏讀', 因=f'【漏讀】扣的比要付的還多：{說}', 來源='共用線·名目')
+        return 擋下.擋(dict(子r or {}, 答=str(值)), f'【漏讀】扣的比要付的還多：{說}', '漏讀', '共用線·名目')
     return 共用線._成(子r or {}, 值, '名目', 說)
 
 def _底(餘: list[str], 式: str) -> F | None:

@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from collections import namedtuple
 import 容量讀者
+import 數詞
 import 詞形
 from 基本.查 import 用處的字
 from 讀者寫行 import 一句
@@ -70,6 +71,8 @@ def _物們(句: str, 筆) -> tuple:
             a += k >= 1 and 文[k - 1].idx in 數們 and (a < t.i)
             k = -1
         elif 連:
+            k -= 1
+        if k >= 1 and 文[k].text == 'of' and (文[k - 1].idx in 數們) and 數詞.單位的字(數們[文[k - 1].idx].字):
             k -= 1
         if k >= 0 and 文[k].idx in 數們:
             數 = 數們[文[k].idx] if not 數們[文[k].idx].字.startswith('$') and (文[k].idx == 0 or 句[文[k].idx - 1] != '$') else None
@@ -148,12 +151,12 @@ def _配(句: str, 物們: list, 文, 筆) -> list | str:
                 return t.text
             頭 = not 數前 or (接動 and bool(數後)) or re.search(', (?:and |but )?$|^$|^(?:on|in|for|during) $', 句[:位], re.I)
             if 頭 and 數後:
-                import 描述入口 as 入
+                import 看表
                 裝 = 底
                 for k, x in enumerate(數後):
                     接 = 句[_尾(數後[k - 1]):min(x.起, x.數.位)] if k else ''
                     if k and 接 in (' of ', ' with ', ' containing ', ' holding ') and (not _錢的(x)) and (not _錢的(數後[k - 1])):
-                        if 接 == ' with ' and (not 入._是容器(數後[k - 1].頭)):
+                        if 接 == ' with ' and (not 看表._是容器(數後[k - 1].頭)):
                             return 'with'
                         裝 = 數後[k - 1]._replace(數=None)
                     elif k:
@@ -221,8 +224,8 @@ def _裝著(句: str, 底, x) -> bool:
     return bool(底.頭) and (not _是時間(底.頭)) and (not _是人(底.頭)) and (底.迄 <= 起 and bool(re.fullmatch('(?: each)? (?:has|have|had|contains?|contained|holds?|held|with) ', 句[底.迄:起])) or (_尾(x) <= 底.起 and bool(re.fullmatch(' (?:in|inside) (?:each|every) ', 句[_尾(x):底.起]))))
 
 def _是人(字: str) -> bool:
-    import 描述入口 as 入
-    return 入._大類(字, 字, True, False) in ('人', '動物')
+    import 看表
+    return 看表._大類(字, 字, True, False) in ('人', '動物')
 
 def _誰的(句: str, 物們: list, 底, x) -> list:
     if not 底.迄 or (底.限 not in ('each', 'every', 'per', 'a', 'an') and (not _是時間(底.頭))):
@@ -367,6 +370,8 @@ def _讀(句: str, 筆) -> list:
         單價 = x.起 in 一個 and bool(re.search('\\bat $', 間[:len(間) - (x.起 > x.數.位)] if x.數.字.startswith('$') else 間)) and (底.數 is not None)
         整筆 = x.起 in 一個 and (not 單價) and (底.數 is not None and 底.數.字.lower() not in ('1', 'one') or (底.數 is None and 底.複 and (底.限 in _定 or 底.頭.lower() in _指物 or 'worth' in 間)))
         單一 = not 整筆 and (not 單價) and (x.數.值 != 'x') and (x.起 in 一個) and (底 is 物們[0]) and (底.數 is not None)
+        if not 整筆 and 底.數 is not None and 數詞.單位的字(底.數.字, 數詞.一組當一件):
+            return 筆.不懂(句[底.起:_尾(x)])
         if 整筆:
             筆.寫('率', x.數, 底名, 物名, 筆.空('數'), 角色='整筆')
         else:

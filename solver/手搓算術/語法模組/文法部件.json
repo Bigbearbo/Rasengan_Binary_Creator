@@ -421,7 +421,18 @@
   "beaver": "動物",
   "kingfisher": "動物",
   "feeder": "容器",
-  "charger": "東西"
+  "charger": "東西",
+  "cake": "食物",
+  "bread": "食物",
+  "cream": "食物",
+  "star": "東西",
+  "kite": "東西",
+  "doll": "東西",
+  "board": "東西",
+  "battery": "東西",
+  "laundry": "穿戴",
+  "belt": "穿戴",
+  "fare": "不明"
  },
  "主型先後": [
   "人",

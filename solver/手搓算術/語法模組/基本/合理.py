@@ -5,6 +5,7 @@ from 基本 import 換寫
 from 基本.共用 import 動的號, 叫人算的, 旁有硬幣, 表
 from 詞網帳 import wn
 _要受 = {'交出去', '拿到', '用掉', '放', '用錢換進來', '用錢換出去'}
+看型別的 = ('是時間', '可是到一樣東西', '寫的是度量')
 
 def 怪(句, 文, 行們) -> list:
     角, 出 = ({}, [])
@@ -83,11 +84,12 @@ def 怪(句, 文, 行們) -> list:
     for d in 動:
         格 = 角.get(d['號'], [])
         色 = {c for c, _ in 格}
-        if d['原形'] == 'get' and any((x['號'] == d['號'] for x in 語.取欄(行們, '修'))):
+        if d['原形'] == 'get' and ('到' in 色 and '受' not in 色 or any((x['號'] == d['號'] for x in 語.取欄(行們, '修')))):
             pass
         elif 類.get(d['號']) in _要受 and d['號'] not in 自己會 and (d['情形'] not in ('不知道', '打算', '能', '必須', '不能')) and ('受' not in 色) and (not 色 & {'比', '價', '量', '帶'}):
             加(d['號'], f"{類[d['號']]}，可是沒有東西")
-        if '主' not in 色 and d['情形'] not in ('不知道', '打算', '能', '必須', '不能') and (not (len(動) == 1 and 文[0].tag_ == 'VB')) and (not 叫人算的(next((t for t in 文 if 文.user_data['號'][t.i] == d['號']), None))):
+        比的 = any((r['角色'] == '比' and r['誰'] == d['號'] for r in 語.取欄(行們, '角')))
+        if '主' not in 色 and (not 比的) and (d['情形'] not in ('不知道', '打算', '能', '必須', '不能')) and (not (len(動) == 1 and 文[0].tag_ == 'VB')) and (not 叫人算的(next((t for t in 文 if 文.user_data['號'][t.i] == d['號']), None))):
             加(d['號'], '沒有誰做的')
         if d['原形'] != 'be' and (not wn.synsets(d['原形'], 'v')):
             加(d['號'], f"{d['原字']} 不是動詞")
@@ -101,14 +103,14 @@ def 怪(句, 文, 行們) -> list:
             幾['每'] = 幾['久'] = 1
         if 幾['每'] > 1 or 幾['價'] > 1 or (幾['久'] > 1 and 幾['受'] > 1):
             加(d['號'], '好幾組，分不出哪個跟哪個')
-        if d['原形'] == 'be' and d['號'] not in 當 and (not 色 & {'樣', '處', '量'}):
+        if d['原形'] == 'be' and d['號'] not in 當 and (not 色 & {'樣', '處', '量'}) and (not ('主' in 色 and 色 & {'時', '久'})):
             加(d['號'], '是什麼，沒寫')
         變的 = next((x for 色二 in ('受', '主') for c, x in 格 if c == 色二), '')
         一個東西 = any((w['號'] == 變的 and w['單複'] == '單' and (w['型別'] in ('東西', '人', '動物', '食物', '容器', '車')) and (not 換寫._是屬性(w['原形'])) for w in 語.取欄(行們, '詞')))
         if '從' in 色 and '受' not in 色 and (d['原形'] in 表()['要有東西才變的動詞']) and any((誰 in 有數 for c, 誰 in 格 if c == '從')):
             加(d['號'], '沒說是什麼變了，可能是一個範圍')
         for 色一, 誰 in 格:
-            if 色一 in ('主', '受') and 型.get(誰) == '時間' and (d['原形'] not in ('be', 'have', 'take', 'last', 'spend', 'need')):
+            if 色一 in ('主', '受') and 型.get(誰) == '時間' and (d['原形'] not in ('be', 'have', 'take', 'last', 'spend', 'need')) and (not (色一 == '主' and 換寫.會變的(d['原形']))):
                 加(d['號'], f'{色一} 是時間')
             if 色一 in ('處', '到') and any((x['跟'] == 誰 and x['怎麼跟'] == '倍' for x in 語.取欄(行們, '數'))):
                 加(d['號'], '在哪裡，寫的是幾倍')
@@ -127,6 +129,9 @@ def 怪(句, 文, 行們) -> list:
             加(d['號'], '樣子一個有數一個沒有')
         if any((c == '從' and 誰 in 每們 & 有數 for c, 誰 in 格)) and re.search('\\bout of (?:each|every)\\b', 句):
             加(d['號'], '每幾個裡面幾個')
+        原 = {w['號']: w['原形'] for w in 語.取欄(行們, '詞')}
+        if any((r['號'] == d['號'] and r['角色'] == '主' and (r['依據'] == '前面那個名詞') and (r['誰'] in 原) and (r['誰'] != b) and (原[r['誰']] == 原.get(b)) for r in 語.取欄(行們, '角') for c, b in 格 if c == '樣')):
+            加(d['號'], '樣子寫的是同一種東西')
         主, 受 = ({x for c, x in 格 if c == '主'} - {'空'}, {x for c, x in 格 if c == '受'})
         if 主 & 受:
             加(d['號'], '主和受是同一個')
@@ -159,6 +164,11 @@ def 怪(句, 文, 行們) -> list:
     for d in 語.取欄(行們, '數'):
         if d['跟'] and d['跟'] not in 用過:
             加(d['跟'], '有數，可是沒進任何一件事')
+    前面的 = {d['誰'] for d in 語.取欄(行們, '角') if d['依據'] == '關係子句'} - {d['誰'] for d in 語.取欄(行們, '角') if d['依據'] != '關係子句'}
+    頭一個 = next((d['號'] for d in 語.取欄(行們, '動')), None)
+    for d in 語.取欄(行們, '數'):
+        if d['跟'] in 前面的 and d['怎麼跟'] == '幾個' and d['位'] and (d['跟'] not in 當) and (d['跟'] not in 角) and any((k != 頭一個 for k in 角)):
+            加(d['跟'], '只有 that 那一段說到它，主要的事沒接到')
     from 基本 import 衝突
     if 衝突(行們):
         加('', '兩個零件說法不同')

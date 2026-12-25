@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import re
+import 詞形
 from fractions import Fraction as F
 from pathlib import Path
 _表 = json.loads((Path(__file__).resolve().parent / '共用線_到貨.json').read_text(encoding='utf-8'))
@@ -61,6 +62,10 @@ def _小句(段: str, 物: str, 總: int):
         return ('全', 0, {'算': '沒', '出': '沒', '沒': '算'}[果])
     return (誰, k, 果)
 
+def _又拿來空的(身: str) -> bool:
+    from 基本.查 import 動作類
+    return any((動作類(詞形.查動詞(m[1].lower())['原形'] if 詞形.查動詞(m[1].lower()) else m[1].lower()) in ('拿到', '用錢換進來', '放') for m in re.finditer(f'\\b([A-Za-z]+) (?:{_數}) (?:more |new |extra )?empty\\b', 身)))
+
 def 答(句們: list[str], 解=None) -> dict | None:
     import 共用線
     問 = _問.match(句們[-1])
@@ -111,6 +116,10 @@ def 答(句們: list[str], 解=None) -> dict | None:
     少, 到, 出 = (sum(帳['幾', '沒']), sum(帳['幾', '算']), sum(帳['幾', '出']))
     全算 = bool(帳['全', '算'] or 帳['其餘', '算'])
     有 = not 訂們 or re.search('\\b(?:has|had|have|owns|are|were|packed|filled)\\b', 訂們[0][0], re.I)
+    if 有 and 少 and _又拿來空的(身):
+        if len(帳['幾', '沒']) > 1 or 全算:
+            return None
+        少, 全算 = (0, True)
     if 有 and (到 and (not 份們) or 出 or 帳['全', '出']):
         return None
     if 帳['全', '沒']:

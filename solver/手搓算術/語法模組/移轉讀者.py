@@ -101,6 +101,8 @@ def 讀(句: str) -> list:
         return []
     if any((w.低 in ('spend', 'spends', 'spent') and x.數 and (詞形.幹(y.低) in 字['時間單位']) for w, x, y in zip(們, 們[1:], 們[2:]))):
         return []
+    if any((w.低 in ('made', 'makes', 'make') and x.低 == 'it' for w, x in zip(們, 們[1:]))):
+        return []
     try:
         if (已 := next((w for w in 們 if w.低 == 'already'), None)):
             raise _不懂(已)
@@ -233,6 +235,8 @@ def 拆事(們) -> list:
                 raise _不歸
             if 出 and 出[-1]['被'] and (j == i) and all((w.低 in 字['時間'] + 字['助動'] for w in 們[j + n:])):
                 _看('時候', 們[j + n:])
+                if 動 in 字['放進去'] and 動作類(出[-1]['動'].split()[0]) in ('拿到', '用錢換進來'):
+                    出[-1].update(動=動, 向=向)
                 return _共用尾(出)
             if 事['依'] and (not any((w.數 or _冠(們, k) or w.低 in 字['物代'] for k, w in enumerate(們) if k >= j + n))):
                 raise _不歸
@@ -448,6 +452,8 @@ def 讀介(們, i, 事) -> int:
     段, 低 = (們[i + 1:k], [w.低 for w in 們[i + 1:k]])
     if not 段:
         raise _不懂(' '.join(們[i:]))
+    if 介 == 'before' and len(段) > 1 and (低[-2] in __import__('概念.價錢', fromlist=['x']).字表()['價名']) and __import__('概念.價錢', fromlist=['x']).向(詞形.動詞原形(低[-1]) or 低[-1], True):
+        raise _不懂(' '.join(們[i:k]))
     if 介 == 'to' and len(段) > 1 and 段[0].islower() and (低[0] not in 字['限']) and 詞形.查動詞(低[0]):
         if 事['動'] == 'use' or any((w.數 for w in 段)):
             raise _不懂(' '.join(們[i:k]))

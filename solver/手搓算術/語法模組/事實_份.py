@@ -4,7 +4,8 @@ import re
 from fractions import Fraction as F
 import 事實_容量
 import 螺旋語 as 語
-from 事實種類 import 一種, 分不清, 拿, 登記, 題目沒說
+from 事實種類 import 一種, 分不清, 性質, 拿, 登記, 題目沒說
+from 基本.查 import 字的用處
 from 常識.兩半 import 另一半, 還有別種
 
 def _非(f) -> bool:
@@ -26,11 +27,22 @@ class 份(一種):
     def 補(self, 空, f, 看):
         代, 字 = (空['代號'], 空['原字'].rpartition('@')[0])
         if 代 == f[6]:
+            句 = lambda g: int(g[1][1:].split('.')[0])
+            from 讀者寫行 import 字表
+            if 字.lower() in 字表()['當一個的字']:
+                return ('1', f'{字} 就是一個')
+            if _餘(字) and (not any((g[0] == '份' and g[1] != f[1] and (句(g) <= 句(f)) for g in 看.帳.事實))) and (sum((g[0] not in ('源', '早於', '做') and g[1] != f[1] and (句(g) <= 句(f)) for g in 看.帳.事實)) < 2):
+                return (None, '前面沒說過別的份，不知道是哪些以外的')
+            if 字.split()[-1:] and '沒說幾個' in 字的用處(字.split()[-1]):
+                return None
             return ('其餘', 'The rest：整群扣掉講過的')
         if 代 == f[5]:
             return ('都', 'both：前面講過的那兩種') if 字.lower() == 'both' else ('都不', 'neither：前面講過的那兩種都不是')
         if 代 == f[3] and 字 and (not _餘(字)):
             return None
+        from 讀者寫行 import 字表 as 取分字表
+        if 代 == f[4] and 字.lower() in 取分字表()['同一批的字'] and (上 := next((g for g in reversed([g for g in 看.帳.事實 if g[1] != f[1]]) if g[0] == '份'), None)) and any((格 == '依' for 格, _, _ in 看.文們(上))) and (上[1].split('.')[0] != f[1].split('.')[0]):
+            return (None, f'{字} 是全部，還是 {上[5]} 的那幾個，分不清')
         群 = self.哪一群(f, 看.帳, 看)
         if not 群 and 代 == f[3] and (f[4] in 看.帳.提過) and (not any((看.帳.填.get(o, o) == f[4] for g in 看.帳.事實 if g[1] != f[1] for o in ([x for _, x in _帳格(g)] if g[0] != '率' else [x for x in g[3:] if isinstance(x, str)])))):
             return ('那裡', '還沒說一共幾個，也沒說在哪，記在那裡')
@@ -85,7 +97,12 @@ class 份(一種):
         if 要[0] == '份' and _非(要):
             事們 = _做了沒做的一份(事們, 要, 看)
         份們 = [f for f in 事們 if f[0] == '份']
-        if '剩下' in 看.問法 and (壞 := next((f for f in 份們 if f[5].lower() in 字表()['壞了的'] and (f[3], f[4]) in _帳格(要)), None)):
+        for f in 份們:
+            處 = 看.提過[f[3]].字.lower().split()[-1:] if f[3] in 看.提過 and 看.提過[f[3]].類 != '人' else []
+            if 處 and (上 := next((g for g in 份們 if g[1] != f[1] and g[4] == f[4] and (看.原形(處[0]) in {看.原形(w) for w in str(g[5]).lower().split()})), None)):
+                raise 分不清(f'{f[5]} 說的是 {上[5]} 的那一份裡的，還不會接著分')
+        事們, 走光 = _拿走的就是那一份(事們, 份們, 看)
+        if '剩下' in 看.問法 and (壞 := next((f for f in 份們 if f[5].lower() in 字表()['壞了的'] and f[1] not in 走光 and ((f[3], f[4]) in _帳格(要))), None)):
             raise 分不清(f'{壞[5]} 的還算不算剩下的，沒說')
         群們 = dict.fromkeys(((f[3], f[4]) for f in 份們))
         要 = _換成同一句話(要, 份們, 看)
@@ -93,11 +110,13 @@ class 份(一種):
         份們 = [f for f in 事們 if f[0] == '份']
         群們 = dict.fromkeys(((f[3], f[4]) for f in 份們))
         事們 = [_也是一份(f, 份們, 群們, 看.提過) for f in 事們]
+        事們 = _兩半湊全部(事們, 群們, 要, 看)
         份們 = [f for f in 事們 if f[0] == '份']
         if 要[0] == '量' and 要[3] == '那裡' and (len(群們) == 1) and ((群 := next(iter(群們)))[0] != '那裡') and (要[4] in {_認(f[5], 群[1], 看.提過) for f in 份們 if f[5] not in ('都', '都不')}) and (not any((格 == ('那裡', 要[4]) for f in 事們 for 格 in _帳格(f)))):
             看.記下(群[0], 'how many are there：只講過這一群')
             要 = [*要[:3], 群[0], *要[4:]]
         for 主, 物 in 群們:
+            事們, 份們 = _比出來的也是一份(事們, 份們, 主, 物, 要, 看)
             if (漏 := _只在比較裡(事們, [f for f in 份們 if (f[3], f[4]) == (主, 物)], 物, 看.提過)):
                 raise 分不清(f'{漏} 也是分出來的一種，只說了跟別種差多少，The rest 還不會把它扣掉')
             事們, 要 = _一群([*事們], 要, 看, 主, 物, [f for f in 份們 if (f[3], f[4]) == (主, 物)])
@@ -110,9 +129,43 @@ class 份(一種):
         import 集合讀者
         if 要[0] == '裝載' and 要[4] == f[4] and (f[5].lower() in 集合讀者.字表()['壞了的']) and (f[5].lower() not in 占位讀者._表['佔了']):
             return f'{f[5]} 的那幾個 {看.叫(f[4])} 算不算空的，沒說'
-        if f[5].lower() in 占位讀者._表['空的'] and any((g[0] == '率' and f[4] in g[3:5] for g in 看.帳.事實)) and (not any((o == f[4] for _, o in 看.帳格(要)))):
+        import 事實_率
+        if any((g[1] == f'{f[1]}裡空' for g in 看.出 or ())):
+            return None
+        if (f[5].lower() in 占位讀者._表['空的'] or 看.原形(f[5].lower()) in 事實_率._倒空字()) and any((g[0] == '率' and f[4] in g[3:5] for g in 看.帳.事實)) and (not any((o == f[4] for _, o in 看.帳格(要)))):
             return f'{看.叫(f[4])} 有 {f[6]} 個是 {f[5]} 的，裡面的還不會扣'
         return None
+
+def _兩半湊全部(事們, 群們, 要, 看) -> list:
+    from 集合讀者 import 字表
+    份們 = [f for f in 事們 if f[0] == '份']
+    別 = [f for f in 事們 if f[0] not in ('份', '早於', '做')]
+    if len(群們) != 1 or len(份們) != 1 or _非(份們[0]) or (not 別) or any((f[0] != '量' or f[4] not in 看.提過 for f in 別)):
+        return 事們
+    (主, 物), 份 = (next(iter(群們)), 份們[0])
+    if 物 not in 看.提過 or any((f[4] == 物 for f in 別)) or (not re.fullmatch('\\d+(?:/\\d+)?', str(份[6]))):
+        return 事們
+    對 = [set(x) for x in 字表()['反面'] if _剛好兩種(x[0], 物, 看.提過)]
+    半 = lambda 甲, 乙: {甲, 乙} in 對 or 甲 in 另一半(乙)
+    說法 = lambda o: {*(w for x in 字表()['反面'] for w in (*x, 份[5].lower()) if _單(w) == _單(看.叫(o).lower())), 看.叫(o).lower(), 看.叫(o).lower().removesuffix(' ' + 看.叫(物).lower())}
+    同面 = [f for f in 別 if 份[5].lower() in 說法(f[4])]
+    對面 = 同面 or [f for f in 別 if any((半(份[5].lower(), x) for x in 說法(f[4])))]
+    if len(別) != 1 or len(對面) != 1 or (not str(對面[0][5]).isdigit()) or (not {主, 對面[0][3]} & {'那裡'} and 主 != 對面[0][3]):
+        if 要[0] == '量' and 要[4] == 物 and (len(別) == 1) and (看.提過[別[0][4]].類 == 看.提過[物].類):
+            raise 分不清(題目沒說(f'{看.叫(物)} 一共有幾個，沒說'))
+        return 事們
+    g, 幾 = (對面[0], F(str(份[6])))
+    if 同面 and ('/' not in str(份[6]) or not 幾):
+        return 事們
+    全 = F(g[5]) / 幾 if 同面 else F(g[5]) / (1 - 幾) if 幾 < 1 and '/' in str(份[6]) else F(g[5]) + 幾
+    if 全.denominator != 1:
+        raise 分不清(f'{看.叫(g[4])} 和 {份[5]} 湊不成整數個 {看.叫(物)}')
+    處 = 主 if 主 != '那裡' else g[3]
+    if not 同面:
+        看.記下(處, f'{看.叫(g[4])} 就是不是 {份[5]} 的那些')
+    新 = ['量', f'{g[1]}全', 份[2], 處, 物, str(全)]
+    看.抄來源(g, 新, '持有')
+    return [新, *([*f[:3], 處, *f[4:]] if f is 份 else ['份', g[1], 份[2], 處, 物, next((x for x in sorted(說法(g[4])) if 半(份[5].lower(), x))), g[5]] if f is g else f for f in 事們 if not (同面 and f is g))]
 
 def _做了沒做的一份(事們, 要, 看) -> list:
     from 事實種類 import 性質
@@ -163,7 +216,7 @@ def _原(條: str) -> str:
 
 def _換成同一句話(要, 份們, 看):
     if 要[0] == '做量':
-        if (同 := next((f for f in 份們 if f[3] == 要[3] and _原(f[5]) == _原(要[4].replace('·', ' ')) and (_單(看.叫(f[4]).lower()) == _單(看.叫(要[5]).lower().replace('·', ' ')))), None)):
+        if (同 := next((f for f in 份們 if 要[3] in (f[3], '外') and _原(f[5]) == _原(要[4].replace('·', ' ')) and (_單(看.叫(f[4]).lower()) == _單(看.叫(要[5]).lower().replace('·', ' ')))), None)):
             return ['份', *要[1:3], *同[3:6], 要[6]]
         return 要
     if 要[0] != '份' or any((f[5].lower() == 要[5].lower() for f in 份們)):
@@ -185,6 +238,53 @@ def _也是一份(f, 份們, 群們, 提過):
         return f
     return ['份', *f[1:3], 主, 物, m[1], f[5]]
 
+def _拿走的就是那一份(事們, 份們, 看) -> tuple:
+    from 集合讀者 import 字表
+    填 = {d['代號']: d for d in 語.取欄(看.帳.行們, '填')}
+    空字 = {d['代號']: d['原字'].rpartition('@')[0].lower() for d in 語.取欄(看.帳.行們, '空')}
+    句 = lambda g: int(g[1][1:].split('.')[0])
+    原, 出, 走光 = ({g[1]: g for g in 看.帳.事實}, [], set())
+    for f in 事們:
+        if f[0] == '移轉' and f[1] in 原 and (f[5] in 看.提過):
+            依 = 填.get(str(原[f[1]][6]), {}).get('依據', '').split(' ')
+            for g in 份們:
+                份物 = _認(g[5], g[4], 看.提過) if g[4] in 看.提過 else ''
+                if str(g[6]).isdigit() and (依 == [g[1], '說的那幾個'] and f[5] in (g[4], 份物) or (f[5] == 份物 and f[6] == '全部')):
+                    自己有 = any((h[0] == '量' and (h[3], h[4]) == (f[3], g[4]) for h in 事們))
+                    f = [*f[:3], f[3] if 自己有 or f[3] == '外' else g[3], f[4], 份物, g[6], *f[7:]]
+                    走光.add(g[1])
+                    break
+                字 = 空字.get(str(原[f[1]][5]), '')
+                if g[5].lower() in 字表()['壞了的'] and f[5] == g[4] and (字 in ('them', 'these', 'those')) and (句(f) == 句(g) + 1) and f[6].isdigit() and str(g[6]).isdigit() and (int(f[6]) <= int(g[6])):
+                    f = [*f[:3], f[3] if f[3] == '外' or any((h[0] == '量' and (h[3], h[4]) == (f[3], g[4]) for h in 事們)) else g[3], f[4], 份物, *f[6:]]
+                    走光.add(g[1])
+                    break
+        出.append(f)
+    return (出, 走光)
+
+def _比出來的也是一份(事們, 份們, 主, 物, 要, 看) -> tuple:
+    提過, 我的 = (看.提過, [f for f in 份們 if (f[3], f[4]) == (主, 物)])
+    if 物 not in 提過 or (not any((g[6] == '其餘' for g in 我的)) and 要[0] != '份'):
+        return (事們, 份們)
+    末, 有 = (_單(提過[物].字.lower()).split()[-1], {_認(f[5], 物, 提過) for f in 我的 if f[6] != '其餘'})
+
+    def 哪份(x):
+        前, _, 尾 = 提過[x].字.lower().rpartition(' ')
+        return (前, x if x in 有 else _認(前, 物, 提過)) if 前 and (尾 in ('one', 'ones') or _單(尾) == 末) else ()
+    出 = []
+    for f in 事們:
+        甲乙 = [哪份(x) for x in f[4:6]] if f[0] == '比物' and f[3] in (主, '那裡') and ({*f[4:6]} <= {*提過}) else [()]
+        缺 = [y for y in 甲乙 if y and y[1] not in 有]
+        if all(甲乙) and len(缺) == 1 and (缺[0][0] not in {g[5].lower() for g in 我的}):
+            f = [*f[:3], 主, *(y[1] for y in 甲乙), *f[6:]]
+            新 = ['份', f'{f[1]}.比{len(有)}', 我的[0][2], 主, 物, 缺[0][0], f'k{90 + len(有)}']
+            出.append(新)
+            份們 = [*份們, 新]
+            有.add(缺[0][1])
+        出.append(f)
+    事們 = 出
+    return (事們, 份們)
+
 def _只在比較裡(事們, 份們, 物, 提過) -> str:
     if 物 not in 提過 or not any((g[6] == '其餘' for g in 份們)):
         return ''
@@ -192,7 +292,7 @@ def _只在比較裡(事們, 份們, 物, 提過) -> str:
     for x in (x for f in 事們 if f[0].startswith('比') for x in f[3:] if isinstance(x, str) and x in 提過 and (x != 物)):
         字 = 提過[x].字.lower()
         前, _, 尾 = 字.rpartition(' ')
-        if 前 and _單(尾) in (群.split()[-1], 'one') and (前 not in 講過) or (not 前 and 提過[x].類 == '未定' and (字 not in 講過)):
+        if 前 and _單(尾) in (群.split()[-1], 'one', 'ones') and (前 not in 講過) or (not 前 and 提過[x].類 == '未定' and (字 not in 講過)):
             return 字
     return ''
 
@@ -247,18 +347,23 @@ def _小孩們() -> tuple:
     from 集合讀者 import 字表
     return (*字表()['小孩的字'], 'boy', 'girl', 'baby')
 
-def _反面(找, 條: str, 主: str, 物: str, 提過: dict, 種們: set) -> bool:
+def _反面(找, 條: str, 主: str, 物: str, 提過: dict, 種們=()) -> bool:
     from 集合讀者 import 字表
     對 = [set(x) for x in 字表()['反面'] if _剛好兩種(x[0], 物, 提過)]
-    if 找[0] == '份' and 找[3:5] == [主, 物]:
-        問 = 找[5].lower()
-        return {問, 條} in 對 or (條 in 另一半(問) and (not (還有別種(問) and 種們 - {條})))
+    問 = 找[5].lower() if 找[0] == '份' and 找[3:5] == [主, 物] else ''
     if 找[0] == '量' and 找[3] in (主, '那裡') and (找[4] in 提過):
-        return any((條 in x and _單(next(iter(x - {條}))) == 提過[找[4]].字.lower() for x in 對))
-    return False
+        字 = 提過[找[4]].字.lower()
+        if any((條 in x and _單(next(iter(x - {條}))) == 字 for x in 對)):
+            return True
+        問, _, 末 = 字.rpartition(' ')
+        if 物 not in 提過 or 末 != _單(提過[物].字.lower()):
+            return False
+    if not 問 or ((別 := (set(種們) - {條, 問})) and (還有別種(條) or (條 in 字表()['壞了的'] and 別 & {*字表()['壞了的']}))):
+        return False
+    return {問, 條} in 對 or 問 in 另一半(條)
 
 def _一群(事們, 找, 看, 主, 物, 份):
-    from 描述入口 import 提
+    from 看表 import 提
     from 集合讀者 import 字表
     提過 = 看.提過
     份 = [[*f[:6], f'{f[6]}/1', *f[7:]] if str(f[6]).isdigit() and any((格 == '值' and re.search('%|percent', w) for 格, _, w in 看.文們(f))) else f for f in 份]
@@ -336,7 +441,7 @@ def _一群(事們, 找, 看, 主, 物, 份):
         if any((x in 換 for f in 動份 for _, x in _帳格(f))):
             raise 分不清('兩樣都做的有沒有走，沒說')
     else:
-        if len([f for f in 份 if f not in 餘]) > 1 and (not 餘) and (sum((F(數(f[6])) for f in 份)) > F(V)):
+        if len([f for f in 份 if f not in 餘]) > 1 and (not 餘) and (sum((F(數(f[6])) for f in 份 if not f[6].startswith('k'))) > F(V)):
             raise 分不清('加起來超過全部，有重疊沒說')
         部 = list(dict.fromkeys(號.values()))
         for f in 份:
@@ -358,7 +463,7 @@ def _一群(事們, 找, 看, 主, 物, 份):
         講 = [f[5] for f in 份 if f not in 餘 and (not _非(f))]
         if 餘 and (撞 := next(((a, b) for i, a in enumerate(講) for b in 講[i + 1:] if not _不會重疊(a, b)), None)):
             raise 分不清(f'{撞[0]} 和 {撞[1]} 可能重疊，沒說')
-        if not 餘 and (not 除):
+        if not 餘 and (not 除) and (not any(('就這幾份' in 性質(f) for f in 份))):
             部.append(開(f'{物}·別的', f'other {名}'))
         加('加總', V, ['部', *map(格, 部)])
         換 = {}

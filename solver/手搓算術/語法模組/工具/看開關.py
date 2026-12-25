@@ -7,11 +7,16 @@ if not (根 / '接基本行.py').is_file():
 sys.path[:0] = [str(根)]
 import 接基本行
 
+def 整題開著() -> str:
+    from 概念 import 整題零件
+    開法, 只 = 整題零件.開著的()
+    return '關' if not 開法 else '只記不交' if 開法 != '交' else '開（會交答案）' + ('只開 ' + '、'.join(只) if 只 else '全部')
+
 def 現況() -> dict:
     登 = 接基本行.登記()
     零件 = {n: 接基本行.開(n) for n in 登['部件']}
     附 = {n: 接基本行.開(n) for n in ('提到', '中文') if n in 登}
-    return {'走新入口': {'1': '開'}.get(os.environ.get('走新入口', '1'), '關'), '整題零件': {'交': '開（會交答案）', '': '關', None: '關'}.get(os.environ.get('ZHENGTI_LINGJIAN'), '只記不交'), '零件': 零件, '附': 附, '臨時設的': os.environ.get('吃基本行', '')}
+    return {'走新入口': {'1': '開'}.get(os.environ.get('走新入口', '1'), '關'), '整題零件': 整題開著(), '零件': 零件, '附': 附, '臨時設的': os.environ.get('吃基本行', '')}
 
 def 一行() -> str:
     x = 現況()
@@ -27,6 +32,12 @@ if __name__ == '__main__':
     登 = 接基本行.登記()['部件']
     for n, v in 現況()['零件'].items():
         print('開' if v else '關', n, '｜', 登[n].get('主人', ''), '｜', 登[n].get('會', ''))
+    sys.path.insert(0, str(根 / '工具'))
+    import 誰收
+    if (白 := 誰收.白開(接基本行.登記(), {n for n, v in 現況()['零件'].items() if v})):
+        print(f'—— 開著、可是寫的行沒人收 {len(白)} 支（開了答案不會變；誰收寫在 部件登記.json「收件」，全部看 工具/誰收.py）')
+        for n, 寫 in 白:
+            print('  ', n, '寫', '、'.join(寫))
     import time
     if (欠 := 沒交代(time.strftime('%Y-%m-%d'))):
         print(f'—— 關著、還沒交代或過期的 {len(欠)} 支（考過就一直開、把那格刪掉；不然寫缺什麼、哪天再看，寫法 2026-12-27）')

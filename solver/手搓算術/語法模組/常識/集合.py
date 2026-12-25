@@ -4,6 +4,7 @@ import re
 import sys
 import time
 from fractions import Fraction as F
+from functools import lru_cache
 from pathlib import Path
 這裡 = Path(__file__).resolve().parent
 語法 = 這裡.parent
@@ -196,6 +197,9 @@ def _部分現查(a, b):
         return None
     try:
         r = Q.查('集合部分', Q.鍵(a, b), 算)
+        整名 = r[1].split()[-1].rsplit('.', 2)[0].replace('_', ' ') if r and r[1].startswith('meronym ') else a
+        if 整名 != a and any((往上有(a, x) for x in ('structure', 'building', 'workplace'))):
+            return None
         return tuple(r) if r else None
     except Exception:
         return None
@@ -220,13 +224,195 @@ def _上位類是(a, b):
         ws = a.split()
         if a in 通 or (len(ws) > 1 and ws[-1] in 通) or a in e.get('單字', []):
             return f'{名} 通常'
-        if len(ws) > 1 and ws[0] in e.get('前綴', []):
+        if len(ws) > 1 and ws[0] in e.get('前綴', []) and (ws[-1] not in e.get('前綴不算', [])):
             return f'{名} 前綴 {ws[0]}'
         認 = {正(x) for x in e.get('上位鏈認', [])}
         if any((正(x) in 認 for x, 源 in 上位鏈(a) if 源 != '類別概念')):
             return f'{名} 上位鏈'
         return None
     return None
+
+def 總稱(字詞: str):
+    b = 正(字詞)
+    return next((名 for 名, e in _事實().get('上位類', {}).items() if not 名.startswith('_') and isinstance(e, dict) and (b == 名 or b in {正(x) for x in e.get('同義', [])})), None)
+
+def _直接是(a, x) -> bool:
+    return bool(_上位類是(a, x)) or 往上有(a, x)
+
+def _上位類說(a, 名):
+    e = _事實()['上位類'].get(名) or {}
+    if a in {正(x) for x in e.get('可能', [])} or any((_直接是(a, x) for x in e.get('說不準', []))):
+        return '疑'
+    return '否' if any((_直接是(a, x) for x in e.get('不是', []))) else None
+
+def 大類不同(A, B) -> bool:
+    from 句子成分 import _詞類
+    甲, 乙 = ({x.split('.')[-1] for x in _詞類((正(w).split() or [''])[-1]) if x.split('.')[0] == 'noun'} for w in (A, B))
+    return bool(甲) and bool(乙) and (not 甲 & 乙)
+
+@lru_cache(None)
+def _數得出的意思們(詞: str) -> tuple:
+    from 詞網帳 import wn
+    字, 出 = (詞.strip().lower().replace(' ', '_'), [])
+    if len(字) < 2:
+        return ()
+    成雙 = [s for s in wn.synsets(字 + 's', 'n') if s.name().startswith(字 + 's.')]
+    for s in 成雙 + [s for s in wn.synsets(字, 'n') if s not in 成雙]:
+        上 = {x.name() for p in s.hypernym_paths() for x in p}
+        if s.lexname().split('.')[-1] in ('artifact', 'animal', 'plant', 'food', 'communication', 'person', 'object', 'shape', 'body', 'Tops') and (not s.instance_hypernyms()) and ('substance.n.01' not in 上) and ('group.n.01' not in 上):
+            出.append(s)
+    能吃 = any((s.lexname() == 'noun.food' for s in 出))
+    沒人這樣用 = lambda s: s.lexname() in ('noun.person', 'noun.body') and (not _幾次(s, 字))
+    if 字 in _事實()['上位類'].get('animal', {}).get('通常', []):
+        出.sort(key=lambda s: s.lexname() != 'noun.animal')
+    return tuple(sorted(出, key=lambda s: 2 if s.lexname() == 'noun.communication' else 1 if 能吃 and s.lexname() == 'noun.plant' or 沒人這樣用(s) else 0))
+
+def _幾次(s, 字: str) -> int:
+    return sum((x.count() for x in s.lemmas() if x.name().lower() == 字))
+
+@lru_cache(None)
+def 有人當人用(詞: str) -> bool:
+    字 = 詞.strip().lower().replace(' ', '_')
+    return any((s.lexname() == 'noun.person' and _幾次(s, 字) for s in _數得出的意思們(詞)))
+
+@lru_cache(None)
+def _只會是人(詞: str) -> bool:
+    字 = 詞.strip().lower().replace(' ', '_')
+    們 = [s for s in _數得出的意思們(詞) if _幾次(s, 字)]
+    return bool(們) and all((s.lexname() == 'noun.person' for s in 們))
+
+def _數得出的意思(詞: str):
+    return next(iter(_數得出的意思們(詞)), None)
+
+def _大類們(詞: str, 幾個=None) -> set:
+    大 = lambda s: s.name().split('.')[0] if s.lexname() == 'noun.Tops' else s.lexname().split('.')[-1]
+    return {{'plant': '吃的長的', 'food': '吃的長的'}.get(大(s), 大(s)) for s in _數得出的意思們(詞)[:幾個]}
+
+def 跳了一類(A: str, B: str) -> bool:
+    甲, 乙 = (_數得出的意思(A), _數得出的意思(B))
+    if 甲 is None or 乙 is None or 往上有(A, B):
+        return False
+    if 甲.lexname() == 'noun.food' and 乙.lexname() == 'noun.animal' and any((s.lexname() == 'noun.animal' and _在底下(s, B.lower()) for s in _數得出的意思們(A))):
+        return False
+    return not _大類們(A, 1) & _大類們(B, 1) or (甲.lexname() == 'noun.food' and 乙.lexname() == 'noun.plant')
+
+def _在底下(s, b: str) -> bool:
+    return any((b in (n.lower() for n in x.lemma_names()) for p in s.hypernym_paths() for x in p if x is not s))
+
+@lru_cache(None)
+def 往上有(A: str, B: str) -> bool:
+    s, b = (_數得出的意思(A), B.strip().lower())
+    認 = [b, *(_事實()['上位類'][稱].get('上位鏈認') or [] if (稱 := 總稱(b)) else [])]
+    return s is not None and any((_在底下(s, x.replace(' ', '_')) for x in 認))
+
+def _動植物不同種(A: str, B: str) -> bool:
+    甲, 乙 = (_數得出的意思(A), _數得出的意思(B))
+    return 甲 is not None and 乙 is not None and (甲.lexname() == 乙.lexname() in ('noun.animal', 'noun.plant')) and (not 往上有(A, B)) and (not 往上有(B, A))
+
+@lru_cache(None)
+def _其實是樣子(詞: str) -> bool:
+    from 詞網帳 import wn
+    類 = [s.lexname() for s in wn.synsets(詞.strip().lower(), 'n')[:2]]
+    return 'noun.attribute' in 類 and 類[0] != 'noun.food'
+
+def 一定不是(A, B) -> bool:
+    if not A.isascii():
+        from 基本.中文 import 詞庫
+        return 詞庫.屬於(A, B) == '否'
+    if _其實是樣子(A):
+        return False
+    a, b = (正(A), 正(B))
+    if (稱 := 總稱(b)) and _上位類說(a, 稱) == '否':
+        return True
+    if 稱 and _事實()['上位類'][稱].get('說不準'):
+        return False
+    if any((b in e.get('不是', []) and _直接是(a, 名) for 名, e in _事實().get('上位類', {}).items() if isinstance(e, dict))):
+        return True
+    們, 乙類 = (_數得出的意思們(A), _大類們(B))
+    if len(b.split()) == 1 and 們 and 乙類 and (not _大類們(A, 2) & 乙類) and (not any((_在底下(s, b) for s in 們))) and (屬於(A, B)['值'] != 1):
+        return True
+    if 們 and 乙類 and (not 乙類 & {'person', 'animal'}) and _只會是人(A) and (not any((_在底下(s, b) for s in 們))):
+        return True
+    return 大類不同(a, b) and (not 往上有(a, b)) or (_動植物不同種(A, B) and 屬於(A, B)['值'] != 1)
+
+def _哪類(w):
+    類 = set(圈.類別們(w)) | {(_詞庫().get(w) or {}).get('類')}
+    return 類 if 圈._真的是人(w) else 類 - {'人', '職業'}
+
+@lru_cache(None)
+def _換表():
+    表 = _json('換掉', 這裡 / '換掉東西.json')
+    整 = {正(x): 成 for 成, 串 in 表['整個字'].items() if 成 != '說明' for x in 串.split(',')}
+    前 = [(set(r['前'].split()), set(r.get('後', '').split()), set(r.get('後面這些字', '').split()), r['成'], 態) for 態 in ('換', '兩種都通') for r in 表[態]]
+    return (整, 前)
+_還是它 = ('色', '大小', '長短', '狀況', '新舊', '形', '開關', '生熟', '好壞', '性別', '長幼')
+
+@lru_cache(None)
+def 說樣子(字) -> bool:
+    from 份與整體 import _詞 as 樣表
+    return any((字.lower() in 樣表['互斥組'][g] for g in _還是它)) or 字.lower() in _json('換掉', 這裡 / '換掉東西.json')['樣子']['補'].split()
+
+@lru_cache(None)
+def _詞網合字(w):
+    try:
+        from 詞網帳 import wn
+        義們 = wn.synsets(w.replace(' ', '_'), pos='n')
+    except Exception:
+        return None
+    上 = [{l.lower() for x in 路[:-1] for l in x.lemma_names()} for 義 in 義們 for 路 in 義.hypernym_paths()]
+    鄰 = {x.name() for 義 in wn.synsets(w.split()[-1], pos='n') for x in 義.hypernyms()} & {x.name() for 義 in 義們 for x in 義.hypernyms()}
+    return bool(鄰) or any((w.split()[-1] in x for x in 上)) if 上 else None
+
+@lru_cache(None)
+def 怎麼換(A):
+    ws = 正(A).split()
+    if len(ws) < 2 or 'of' in ws:
+        return None
+    整, 前們 = _換表()
+    尾, 兩 = (ws[-1], ' '.join(ws[-2:]))
+    if 兩 in 整:
+        return dict(態='換', 原=尾, 前=ws[-2], 成=整[兩])
+    合 = _詞網合字(兩)
+    if 合:
+        ws = ws[:-2] + [尾]
+    elif 合 is False and '動物' in _哪類(尾) and (not 說樣子(ws[-2])):
+        return dict(態='換', 原=尾, 前=ws[-2], 成=None)
+    類 = _哪類(尾)
+    中 = [dict(態=態, 原=' '.join(ws[i + 1:]), 前=w, 成=成) for i, w in enumerate(ws[:-1]) for 字, 後, 只, 成, 態 in 前們 if w in 字 and ('什麼都算' in 後 or 後 & 類 or 尾 in 只)]
+    return min(中, key=lambda d: d['態'] != '換', default=None)
+
+def 換掉了嗎(前, 後):
+    from 份與整體 import _詞 as 樣表
+    換 = 怎麼換(f'{前} {後}')
+    return False if not 換 else True if 換['態'] == '換' and 前.lower() not in 樣表['互斥組']['材'] else None
+
+def 去掉真的(名):
+    ws = 名.split()
+    return ' '.join(ws[1:]) if len(ws) > 1 and ws[0] in _json('換掉', 這裡 / '換掉東西.json')['真的'].split() else 名
+
+def 問的是哪些(名, 字們):
+    名 = 正(名)
+    真 = 名.split()[0] in _json('換掉', 這裡 / '換掉東西.json')['真的'].split()
+    換 = {x: 怎麼換(x) for x in 字們}
+    if 真:
+        return ([x for x in 字們 if not 換[x]], [x for x in 字們 if 換[x]], [])
+    換 = {x: r if r and r['前'] not in 名.split() else None for x, r in 換.items()}
+    if all(換.values()):
+        return (list(字們), [], [])
+    return ([x for x in 字們 if not 換[x]], [x for x in 字們 if 換[x] and 換[x]['態'] == '換'], [x for x in 字們 if 換[x] and 換[x]['態'] != '換'])
+
+def _換過的(a, b, 世, 用候選, 問):
+    換 = 怎麼換(a)
+    if not 換 or 換['前'] in b.split():
+        return None
+    依 = f"(換掉 {字(換['前'])} {字(換['原'])})"
+    if 換['成'] and (b == 換['成'] or 屬於(換['成'], b, 世, 用候選, 問)['值'] == 1) or (b != 換['原'] and _詞網合字(a) is not None and 圈._上位(a) and (b in 圈._上位(a))):
+        return _回('答', _句('答', '屬於', 字(a), 字(b), '是', '方式', '類', '依據', 依), 1, '類')
+    if 屬於(換['原'], b, 世, 用候選, 問)['值'] != 1:
+        return None
+    if 換['態'] == '兩種都通':
+        return _回('疑', _句('疑', '屬於', 字(a), 字(b)), None, '未定')
+    return _回('答', _句('答', '屬於', 字(a), 字(b), '否', '依據', 依), 0, None)
 
 def 屬於(A, B, 世=None, 用候選=True, 問=False):
     a, b = (正(A), 正(B))
@@ -248,6 +434,8 @@ def 屬於(A, B, 世=None, 用候選=True, 問=False):
                 return _回('答', _句('答', '屬於', 字(a), 字(b), '是', '方式', r['方式'], '依據', '(題內' + _路字(r['路徑']) + ')'), 1, r['方式'], 路徑=[關.說(t) for t in r['路徑']])
     if a == b:
         return _回('答', _句('答', '屬於', 字(a), 字(b), '是', '方式', '類', '依據', '(同詞)'), 1, '類')
+    if (換 := _換過的(a, b, 世, 用候選, 問)):
+        return 換
     m = re.fullmatch('(.+?) of (.+)', a)
     if m:
         x, y = (m.group(1), m.group(2))
@@ -269,6 +457,12 @@ def 屬於(A, B, 世=None, 用候選=True, 問=False):
     t = _上位類是(a, b)
     if t:
         return _回('答', _句('答', '屬於', 字(a), 字(b), '是', '方式', '類', '依據', f'(上位類 {字(t)})'), 1, '類')
+    if (稱 := 總稱(b)):
+        說 = _上位類說(a, 稱)
+        if 說 == '疑':
+            return _回('疑', _句('疑', '屬於', 字(a), 字(b)), None, '未定')
+        if 說 == '否':
+            return _回('答', _句('答', '屬於', 字(a), 字(b), '否', '依據', f'(上位類 {字(稱)} 不是)'), 0, None)
     for 名, 單們 in 屬性單位.items():
         if a in 單們:
             r = 屬性(b, 名, 用候選=False)
@@ -655,14 +849,14 @@ if __name__ == '__main__':
         print(查(sys.argv[2]))
         sys.exit(0)
     例 = [('屬於', 'white horse', 'horse'), ('屬於', 'horse', 'white horse'), ('屬於', 'box of donuts', 'donut'), ('屬於', 'box of donuts', 'box'), ('屬於', 'spider', 'insect'), ('屬於', 'ladybug', 'insect'), ('屬於', 'chicken', 'animal'), ('屬於', 'wheel', 'bicycle'), ('屬於', 'block', 'town'), ('屬於', 'player', 'team'), ('屬於', 'day', 'week'), ('屬性', 'dog', '腳數'), ('屬性', 'beagle', '腳數'), ('屬性', 'butterfly', '腳數'), ('屬性', 'animal', '腳數'), ('屬性', 'crab', '腳數'), ('屬性', 'bird', '會飛'), ('屬性', 'penguin', '會飛'), ('屬性', 'wheel', '輪數'), ('屬性', 'white horse', 'leg')]
-    for 關, a, b in 例:
-        r = 屬於(a, b) if 關 == '屬於' else 屬性(a, b)
-        print(f"{關}({a}, {b})  →  {r['句']}")
+    for 何, a, b in 例:
+        r = 屬於(a, b) if 何 == '屬於' else 屬性(a, b)
+        print(f"{何}({a}, {b})  →  {r['句']}")
     w = 世界().設('Rex', '腳數', 3).屬於('Rex', 'dog').屬於('Tom', 'team')
     print('世界：Rex 屬於 dog、Rex 3 隻腳、Tom 屬於 team')
-    for 關, a, b in [('屬性', 'Rex', '腳數'), ('屬性', 'dog', '腳數'), ('屬於', 'Rex', 'dog'), ('屬於', 'Rex', 'horse'), ('屬性', 'Tom', '腳數')]:
-        r = 屬於(a, b, w) if 關 == '屬於' else 屬性(a, b, w)
-        print(f"{關}({a}, {b})  →  {r['句']}")
+    for 何, a, b in [('屬性', 'Rex', '腳數'), ('屬性', 'dog', '腳數'), ('屬於', 'Rex', 'dog'), ('屬於', 'Rex', 'horse'), ('屬性', 'Tom', '腳數')]:
+        r = 屬於(a, b, w) if 何 == '屬於' else 屬性(a, b, w)
+        print(f"{何}({a}, {b})  →  {r['句']}")
     print('雙向：', 有('bicycle', 'wheel')['句'], '｜', 有('animal', 'dog')['句'])
     print('題內優先（車拆掉了輪子）：', 屬於('wheel', 'car', 世界().不屬於('wheel', 'car'))['句'], '｜ 常識：', 屬於('wheel', 'car')['句'])
     print('Codex 對照：', 歸類('trombonist', 'band')['句'], '｜', 歸類('trombone', 'band')['句'], '｜', 歸類('trombone', 'storeroom')['句'])

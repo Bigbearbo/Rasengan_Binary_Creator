@@ -10,6 +10,8 @@ def 用處(句, 文, 行們):
     for t in 文:
         字 = t.text.lower()
         種 = '比多少' if 字 in 表()['用處']['比多少'] else '' if 字 == 'the' else next((k for k, 們 in 表()['用處'].items() if k in _寫的 and 字 in 們), '')
+        if 字 == 'other' and t.i and (文[t.i - 1].pos_ == 'NUM' or 文[t.i - 1].text.lower() == 'every'):
+            種 = '' if 文[t.i - 1].text.lower() == 'every' else '又一份'
         if 種 == '比多少':
             種 = _比還是又(文, t)
         elif 字 in ('a', 'an') and 字 in 每的 and t.i and (t.head.pos_ == 'NOUN') and (t.head.dep_ in ('npadvmod', 'pobj', 'dobj')) and (文[t.i - 1].pos_ in ('NOUN', 'NUM', 'SYM')):
@@ -64,3 +66,10 @@ def _比還是又(文, t) -> str:
     if t.text.lower() == 'more' and 有數 and (前.text != '%'):
         return '又一份'
     return '分不出'
+
+def 連接字(句, 文, 行們) -> list:
+    import 詞形
+    if not any(((詞形.幹((w := t.text.lower())) or w) in 表()['講數字本身的字'] for t in 文)):
+        return []
+    有 = {int(d['位']) + k for 種 in ('詞', '字', '動', '代', '數') for d in 語.取欄(行們, 種) if d['位'] != '' for k in range(len(d['原字']))}
+    return [語.行('串', t.text, t.idx, '連接字') for t in 文 if t.idx not in 有 and (t.text.isalpha() or t.text in ('+', '-', '=', '*', '/', '(', ')', ','))]

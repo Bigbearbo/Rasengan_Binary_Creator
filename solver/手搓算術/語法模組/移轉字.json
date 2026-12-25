@@ -38,6 +38,12 @@
   "lend out": "失",
   "loan out": "失",
   "take out": "得",
+  "check out": "得",
+  "steal": "得",
+  "unload": "失",
+  "drain": "失",
+  "evaporate": "失",
+  "leak": "失",
   "save": "得",
   "add": "失",
   "put": "失",
@@ -163,7 +169,15 @@
  "還": [
   "return",
   "give back",
-  "hand back"
+  "hand back",
+  "還",
+  "歸還",
+  "交還",
+  "送還",
+  "還回",
+  "還給",
+  "繳回",
+  "退還"
  ],
  "帶收方": [
   "give",
@@ -209,6 +223,172 @@
   "get off",
   "leave"
  ],
+ "拿出來": [
+  "出",
+  "出來",
+  "out"
+ ],
+ "煮熟種下": [
+  "煮",
+  "烤",
+  "蒸",
+  "煎",
+  "炒",
+  "滷",
+  "熬",
+  "烘",
+  "泡",
+  "種",
+  "種植",
+  "栽",
+  "栽種",
+  "播種",
+  "拼",
+  "釀"
+ ],
+ "走掉": [
+  "轉走",
+  "轉出",
+  "離開",
+  "離去",
+  "下車",
+  "退出",
+  "出去",
+  "下去",
+  "駛離",
+  "離場",
+  "走",
+  "開走",
+  "飛走",
+  "游走",
+  "跑走",
+  "駛出",
+  "出發"
+ ],
+ "往這裡來": [
+  "來",
+  "過來",
+  "下來",
+  "上來",
+  "進來",
+  "回來",
+  "飛來",
+  "游來",
+  "跑來"
+ ],
+ "走來": [
+  "過來",
+  "轉來",
+  "轉進",
+  "轉入",
+  "跑來",
+  "搬來",
+  "來",
+  "來到",
+  "到",
+  "到達",
+  "抵達",
+  "上車",
+  "進",
+  "進來",
+  "進去",
+  "進入",
+  "加入",
+  "上來",
+  "進場",
+  "入場",
+  "駛入",
+  "飛來",
+  "游來",
+  "走進",
+  "回來",
+  "回到"
+ ],
+ "弄走": {
+  "away": [
+   "wash",
+   "blow",
+   "sweep",
+   "chase",
+   "scare",
+   "frighten",
+   "drive",
+   "carry",
+   "haul",
+   "tow",
+   "drag"
+  ],
+  "out": [
+   "carry",
+   "haul",
+   "drag",
+   "chase",
+   "drive"
+  ],
+  "off": [
+   "take",
+   "peel",
+   "blow",
+   "wash",
+   "chase",
+   "scare",
+   "haul",
+   "drive",
+   "carry"
+  ]
+ },
+ "新的才是進來": [
+  "deliver"
+ ],
+ "送進來": {
+  "in": [
+   "ship",
+   "bring",
+   "deliver",
+   "haul",
+   "carry",
+   "truck"
+  ]
+ },
+ "用過還在": {
+  "是一種": [
+   "furniture",
+   "vehicle",
+   "clothing",
+   "tool",
+   "tableware",
+   "cooking utensil"
+  ],
+  "還有": [
+   "lunchbox",
+   "basket",
+   "bucket",
+   "towel",
+   "blanket",
+   "ladder",
+   "book",
+   "scissors",
+   "backpack",
+   "suitcase",
+   "plate",
+   "glass",
+   "mug",
+   "tray",
+   "tent",
+   "toy",
+   "ball",
+   "pillow",
+   "cushion",
+   "umbrella",
+   "brush",
+   "tool",
+   "mat"
+  ],
+  "除了": [
+   "balloon",
+   "napkin"
+  ]
+ },
  "放進去": [
   "add",
   "put",
@@ -218,10 +398,69 @@
  "誰的一整堆": [
   "collection"
  ],
+ "整個是借走": [
+  "check out"
+ ],
  "一定有對方": [
   "borrow",
   "take",
-  "take out"
+  "take out",
+  "check out",
+  "steal"
+ ],
+ "帶走的小字": [
+  "走"
+ ],
+ "自己找到的": [
+  "撿",
+  "拾",
+  "找",
+  "找到"
+ ],
+ "放進去就沒了": {
+  "什麼都是": [
+   "trash",
+   "garbage",
+   "rubbish",
+   "trash can",
+   "garbage can",
+   "dumpster",
+   "recycling bin",
+   "fire",
+   "fireplace",
+   "furnace",
+   "sewer",
+   "drain",
+   "volcano",
+   "donation box",
+   "donation bin",
+   "shredder"
+  ],
+  "錢才是": [
+   "well",
+   "fountain",
+   "vending machine",
+   "slot machine",
+   "parking meter",
+   "meter",
+   "jukebox",
+   "collection plate",
+   "tip jar",
+   "toll box",
+   "river",
+   "lake",
+   "pond",
+   "ocean",
+   "sea"
+  ]
+ },
+ "掉在旁邊": [
+  "floor",
+  "ground",
+  "carpet",
+  "rug",
+  "table",
+  "desk"
  ],
  "來拿的人": [
   "customer",

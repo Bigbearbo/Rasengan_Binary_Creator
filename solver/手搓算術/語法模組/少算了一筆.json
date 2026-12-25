@@ -444,5 +444,31 @@
   "carried",
   "accommodates?",
   "stores?"
+ ],
+ "換錢": [
+  "trade",
+  "trades",
+  "traded",
+  "change",
+  "changes",
+  "changed",
+  "exchange",
+  "exchanges",
+  "exchanged",
+  "swap",
+  "swaps",
+  "swapped",
+  "convert",
+  "converts",
+  "converted",
+  "worth",
+  "equal",
+  "equals",
+  "make",
+  "makes"
+ ],
+ "過去的一段時間": [
+  "(?:last|the previous) (?:week|month|year|weekend|season|night|spring|summer|fall|autumn|winter|monday|tuesday|wednesday|thursday|friday|saturday|sunday)",
+  "yesterday"
  ]
 }

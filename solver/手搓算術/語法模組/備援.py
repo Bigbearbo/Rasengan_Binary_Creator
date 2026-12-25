@@ -7,6 +7,7 @@ import 份與整體
 import 共用線_分份
 import 出口檢查
 import 答案整理
+import 擋下
 import 題文正規
 import 題文正規_擴充
 import 開題守門
@@ -438,7 +439,7 @@ def 分份的題聽分份的(正題: str, r: dict) -> dict:
         return 份
     if 份與整體.同答(r, 份):
         return r
-    return dict(份, 判='拒', 答=None, 類='守門', 因=f"【份與整體】兩種讀法不同：{r.get('答')} 和 {份.get('答') or 份.get('因')}")
+    return 擋下.擋(份, f"【份與整體】兩種讀法不同：{r.get('答')} 和 {份.get('答') or 份.get('因')}", '守門')
 _換題面也沒用的類 = ('規則守門', '關係讀錯')
 _換題面也沒用的因 = ('規則守門', '因果模擬判拒', '工具交的事實互相衝突', '同一句兩條線讀成不同意思', '配法不唯一', '未知量')
 
@@ -453,7 +454,7 @@ def 拒答後換題面重讀(q: str, 讀題) -> dict:
         if r5.get('判') == '答' and str(r5.get('答')) != str(r.get('答')):
             return dict(r5, 來源=f"每份句（放出）＋{r5.get('來源') or ''}", 因=f"（原讀：{r.get('答') or (r.get('因') or '')[:60]}）放進容器＝離開手上｜{r5.get('因') or ''}")
         if r.get('判') == '答' and r5.get('判') != '答' and re.fullmatch('\\d+(?:\\.\\d+)?(?:/\\d+)?', str(r['答'])) and (F(str(r['答'])) > F(出[1].replace(',', ''))):
-            return {'判': '拒', '答': None, '因': f"【規則守門】東西放進容器後剩下的（{r['答']}）比原有的（{出[1]}）多", '表': r.get('表') or '', '類': '規則守門', '來源': r.get('來源')}
+            return 擋下.擋(r, f"【規則守門】東西放進容器後剩下的（{r['答']}）比原有的（{出[1]}）多")
     漏 = bool(re.search('(?m)^名 \\S+ = (?:each|every)\\b', str(r.get('表') or '')))
     if r.get('判') == '答' and (漏 or '= 那裡 ; 位置' in str(r.get('表') or '')):
         q_e, 規份 = 每份句.正規(q)
@@ -461,7 +462,7 @@ def 拒答後換題面重讀(q: str, 讀題) -> dict:
         if r4.get('判') == '答' and str(r4.get('答')) != str(r.get('答')):
             if 漏 or ('= 那裡 ; 位置' not in str(r4.get('表') or '') and 'There are' not in q_e):
                 return dict(r4, 來源=f"每份句（{'＋'.join(規份)}）＋{r4.get('來源') or ''}", 因=f"（原讀丟了主人：{r.get('答')}）｜{r4.get('因') or ''}")
-            return {'判': '拒', '答': None, '因': f"【規則守門】每份句兩種讀法不同（{r.get('答')}／{r4.get('答')}）", '表': r.get('表') or '', '類': '規則守門', '來源': r.get('來源')}
+            return 擋下.擋(r, f"【規則守門】每份句兩種讀法不同（{r.get('答')}／{r4.get('答')}）")
     if r.get('判') == '答' or 換題面也沒用的拒(r) or os.environ.get('指揮前置_拒答回退', '1') == '0':
         return r
     import 句法解壓

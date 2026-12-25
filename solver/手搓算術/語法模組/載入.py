@@ -54,6 +54,15 @@ def 檔(*路徑):
     _記['檔', str(路徑[0])] = (False, '沒拿到，找過 ' + '、'.join(map(str, 路徑)))
     return None
 
+def 本機夾(名: str) -> Path:
+    根 = 模.parents[2] if len(模.parents) > 2 else 模
+    夾 = (根.with_name('Agent共用_本機資料') if 根.name == 'Agent共用' else 模 / '知識庫') / 名
+    try:
+        夾.mkdir(parents=True, exist_ok=True)
+    except OSError as e:
+        說('檔', str(夾), False, f'開不了資料夾：{e}')
+    return 夾
+
 def 情況() -> list:
     return [f'{種} {名}＝{話}' for (種, 名), (_, 話) in _記.items()] + [f'沒載到 {n}（自己載的，沒走 載入.py）' for n in _試過 if n not in sys.modules and ('模組', n) not in _記] + [f'沒載到 檔 {p}（自己開的，沒走 載入.py）' for p in _開過 if re.search('[一-龥]', p) and (not os.path.exists(p))]
 

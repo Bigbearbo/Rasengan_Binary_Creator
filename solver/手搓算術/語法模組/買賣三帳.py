@@ -7,6 +7,9 @@ from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
 from 基本.查 import 動作是
+from 概念 import 字條
+from 看表 import _換, _源們, 指揮帳, 看來源
+from 讀者寫行 import 數們
 我 = '買賣三帳'
 
 class _不行(Exception):
@@ -28,10 +31,10 @@ def _原字(字: str) -> str:
     尾 = 字.lower().split()[-1]
     return 詞形.幹(尾) or 尾
 
-def _做買賣的(入, 行們: list) -> tuple:
-    帳 = 入.指揮帳(行們)
-    看 = 入.看(帳, 入._源們(行們))
-    事 = [入._換(f, 帳.填) for f in 帳.事實]
+def _做買賣的(行們: list) -> tuple:
+    帳 = 指揮帳(行們)
+    看 = 看來源(帳, _源們(行們))
+    事 = [_換(f, 帳.填) for f in 帳.事實]
     是錢 = lambda o: getattr(帳.提過.get(o), '類', '') == '錢'
     搬 = [f for f in 事 if f[0] in ('移轉', '取分')]
     買 = [f for f in 搬 if 看.動詞(f) in 動作是('買') and (not 是錢(f[5]))]
@@ -45,22 +48,21 @@ def _做買賣的(入, 行們: list) -> tuple:
         raise _不行(f'{看.動詞(別)} 的錢算不算在買賣裡，沒說')
     return (誰, 買, [f for f in 搬 if 是錢(f[5]) and f[3] == 誰], 帳, 賣)
 
-def 答(題: str, 描述: list, 問句: str, 果: dict, 用: list):
-    import 描述入口 as 入
+def 答(描述: list, 問句: str, 行們: list, 回條們=()):
     if not (哪本 := _哪本帳(問句)):
         return None
+    夾 = 字條.夾(我, 回條們)
 
     def 問(句):
-        新 = 入.收描述([句], 用, 果['行們'])[len(果['行們']):]
-        r = 入._問(題, 句[:-1] + '?', 句, 果, 新) if 新 else {'判': '拒', '因': '問不出來'}
-        if r['判'] != '答':
-            raise _不行(r['因'])
-        return F(str(r['答']))
+        答, 因 = 夾.問(句, '帶 x 的一句')
+        if 答 is None:
+            raise _不行(因)
+        return F(答)
     try:
-        if (誰的 := _做買賣的(入, 果['行們'])) is None:
+        if (誰的 := _做買賣的(行們)) is None:
             return None
         號, 買, 花, 帳 = 誰的[:4]
-        if (問的數 := [d for d in 入.數們(問句) if d.值 not in (None, 'x')]):
+        if (問的數 := [d for d in 數們(問句) if d.值 not in (None, 'x')]):
             raise _不行(f'問句的 {問的數[0].字} 沒用到')
         賣的 = {f[5] for f in 誰的[4]}
         東西 = 賣的 | {f[5] for f in 買}

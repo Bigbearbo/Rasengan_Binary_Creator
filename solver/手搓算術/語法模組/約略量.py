@@ -2,6 +2,7 @@
 import json
 import re
 from pathlib import Path
+import 擋下
 import 數詞
 _表快: dict = {}
 
@@ -149,7 +150,7 @@ def _答界線(q: str, 解):
         return r
 
     def 拒(因):
-        return dict(r, 判='拒', 答=None, 因=f"題給量不精確（{'、'.join((x['詞'] + ' ' + x['原'] for x in 記))}）：{因}", 類='規則守門', 單位=None, 答顯示=None, 答句=None)
+        return 擋下.擋(r, f"題給量不精確（{'、'.join((x['詞'] + ' ' + x['原'] for x in 記))}）：{因}")
     底 = _數(r.get('答'))
     向們, 嚴 = ([], [])
     for k, x in enumerate(記):
@@ -206,7 +207,7 @@ def 答(q: str, 解) -> dict:
         r['約略答'] = _用到(淨, 記, r['答'], 解)
         import 題文正規
         if r['約略答'] and re.search('(?i)\\b(?:' + '|'.join(_表()['剛好']) + ')\\b', 題文正規.切句(q)[-1]):
-            return dict(r, 判='拒', 答=None, 因=f"【規則守門】題目只說 {記[0]['詞']} {記[0]['數']}，問的是剛好（原答 {r['答']}）", 類='規則守門', 來源='約略量·問剛好', 約略答=False, 答顯示=None, 答句=None)
+            return dict(擋下.擋(r, f"【規則守門】題目只說 {記[0]['詞']} {記[0]['數']}，問的是剛好", 來源='約略量·問剛好'), 約略答=False)
         if r['約略答']:
             for k in ('答顯示', '答句'):
                 if isinstance(r.get(k), str):

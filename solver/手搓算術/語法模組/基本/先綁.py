@@ -119,6 +119,25 @@ def 兩個人(原):
         return ({t.i: (甲.i, 'cc', 'CCONJ', 'CC'), 乙.i: (甲.i, 'conj', 'PROPN', 'NNP')}, {甲.i: ('Kids' if 甲.i == 0 else 'kids', 'PROPN', 'NNP')})
     return None
 
+def 合起來的名詞(原):
+    import 詞形
+    from 詞網帳 import wn
+    for t in 原[1:-1]:
+        前, 後 = (原[t.i - 1], 原[t.i + 1])
+        if t.pos_ == 'VERB' and 前.text.isalpha() and 前.text.islower() and 後.text.islower() and (後.pos_ in ('VERB', 'AUX') or 後.tag_ == 'VBP' or (後.dep_ != 'ROOT' and 詞形.查動詞(後.text) and (not wn.synsets(後.text, 'n')))) and wn.synsets(f'{前.text}_{詞形.幹(t.text) or t.text}', 'n'):
+            多 = (詞形.幹(t.text) or t.text) != t.text
+            return ({前.i: (t.i, 'compound', 'NOUN', 'NN')}, {t.i: ('toys' if 多 else 'toy', 'NOUN', 'NNS' if 多 else 'NN')})
+    return None
+
+def 被當成名詞的動詞(原):
+    import 詞形
+    from 詞網帳 import wn
+    for t in 原[1:]:
+        前 = 原[t.i - 1]
+        if t.pos_ in ('NOUN', 'ADJ', 'PROPN') and t.text.islower() and (前.tag_ == 'NNS' or 前.text == 'more') and (查 := 詞形.查動詞(t.text)) and (查['原形'] == t.text) and (not wn.synsets(t.text, 'n')) and (not wn.synsets(t.text, 'a')) and (過 := 詞形.動詞變化(t.text).get('過')) and (過 != t.text):
+            return ({}, {t.i: (過, 'VERB', 'VBP')})
+    return None
+
 def 除了(原):
     k = next((t.i for t in 原[:-2] if t.text.lower() == 'all' and 原[t.i + 1].text.lower() in ('but', 'except') and (原[t.i + 2].pos_ == 'NUM' or 原[t.i + 2].text == '$')), None)
     return None if k is None else ({j: (j + 1, 'advmod', 'SCONJ', 'WRB') for j in (k, k + 1)}, {})

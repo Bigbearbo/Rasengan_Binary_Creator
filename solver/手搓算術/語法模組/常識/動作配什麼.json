@@ -1,0 +1,75 @@
+{
+ "說明": "一個字有好幾個意思時，旁邊的動作說出它是哪一類（修理計劃 65， 四種線索的「類別」）。讀法：受＝被做的、主＝做的、帶＝拿來做的工具。英文動詞寫原形。懂一個動作就加一個字，不寫哪個名詞。只能從候選裡挑：配到的類別不在候選裡，就當沒看到。中文量詞（輛→車）由 視窗opus10號 加在「量詞」，類別名一樣",
+ "受": {
+  "車": "drive park steer",
+  "食物": "eat cook bake fry grill roast chew",
+  "飲料": "drink sip",
+  "讀物": "read",
+  "穿戴": "wear",
+  "動物": "feed milk hunt",
+  "容器": "fill empty",
+  "植物": "prune",
+  "地方": "mow visit enter",
+  "東西": "swing sharpen",
+  "活動": "play win watch attend host"
+ },
+ "主": {
+  "動物": "eat drink fly sleep swim hop bark lay",
+  "東西": "lift hoist",
+  "容器": "hold contain"
+ },
+ "帶": {
+  "東西": "hit measure draw cut write dig paint sweep"
+ },
+ "載人的": {
+  "車": "carry hold seat transport take"
+ },
+ "裝活的": {
+  "說明": "Each pen holds 5 goats：裝的是活的東西，是地方，不是筆",
+  "地方": "hold house shelter keep"
+ },
+ "不接": {
+  "說明": "這些動作的對象不會是這一類，先劃掉，剩一類就是它（多半來自 視窗Gemini 知識表 03「禁配」，逐條核對過；owe、order、promise 那類沒收）。字典同一個意思的動詞（purchase、buy）不用重寫",
+  "人": "buy sell receive wrap mail repair collect print build fold open sew refund deliver donate recycle borrow",
+  "一群人": "buy receive wrap mail repair fold open deliver sew eat wear",
+  "動物": "repair print read open fold sew build refund",
+  "植物": "repair fold read wear open sew park",
+  "地方": "give receive collect deliver mail lend wrap hand carry wear eat drink borrow",
+  "時間": ""
+ },
+ "不看": {
+  "說明": "這個動作配這個字分不出來：風箏、鳥都會飛",
+  "fly": "kite"
+ },
+ "只有單數": {
+  "說明": "字典裡這個意思只有單數，看到多數就不是它：the van＝先鋒",
+  "van": "一群人"
+ },
+ "單複同形": "fish sheep deer",
+ "也是": {
+  "說明": "字典沒寫、可是平常也當這一類的：picnic 字典只說是放假的一天，題目裡是一場活動（ 派）。match 字典多半數到火柴。字典查得到的（festival）不用寫",
+  "活動": "picnic match"
+ },
+ "人在的地方": {
+  "說明": "at the diner、in the yard：前面是這些字，它就是地方或一場活動，不是人、不是時候、不是單位",
+  "字": "at in inside outside near behind"
+ },
+ "不算兩種": {
+  "說明": "前面是平常的類，後面這些意思跟它是同一件事的兩面，沒有線索也不用問：蘋果和蘋果樹、老虎和很兇的人、市場和市場裡的人、車也是東西",
+  "食物": "植物 東西 人 讀物",
+  "植物": "食物 東西",
+  "動物": "人",
+  "地方": "一群人 東西 家具",
+  "一群人": "地方",
+  "度量": "一群人 地方",
+  "車": "東西 容器",
+  "讀物": "東西",
+  "穿戴": "東西",
+  "家具": "東西 地方",
+  "容器": "東西 地方",
+  "人": "動物 地方",
+  "時間": "",
+  "東西": "地方 穿戴 植物 家具 食物"
+ },
+ "量詞": {}
+}

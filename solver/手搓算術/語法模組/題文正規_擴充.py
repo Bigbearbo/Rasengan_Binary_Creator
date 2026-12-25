@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import 擋下
 import 題文正規
 from 題文正規 import _式, _數式, 切句, 過去式
 _擴充檔 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '英文階梯', '概念表_分', '題文正規_擴充.json')
@@ -546,14 +547,14 @@ def 後置止血守門(q: str, r: dict) -> dict:
     if not isinstance(r, dict) or r.get('判') != '答':
         return r
     if (漲 := 漲跌沒說幾成(q)):
-        return {'判': '拒', '答': None, '因': f'【規則守門】價格有漲跌但沒說幾成（算不定）：{漲[:60]}', '表': r.get('表') or '', '類': '規則守門', '來源': ''}
+        return 擋下.擋(r, f'【規則守門】價格有漲跌但沒說幾成（算不定）：{漲[:60]}', 來源='')
     if '教材=' in str(r.get('表') or ''):
         return r
     表 = 載().get('回退止血守門') or {}
     ql = str(q or '').lower()
     問 = (切句(q) or [''])[-1].lower()
-    if any((w in 問 for w in 表.get('原價問詞') or ())) and any((w in ql for w in 表.get('後價詞') or ())) and ('percent' in ql or '%' in ql) and _正向套算答(q, r.get('答')):
-        return {'判': '拒', '答': None, '因': '【規則守門】反向百分率問原價（未支援反推，不收正向套算）', '表': r.get('表') or '', '類': '規則守門', '來源': ''}
+    if any((w in 問 and (not re.search(f'{re.escape(w)}[^\\d?.]{{0,30}}\\d', 問)) for w in 表.get('原價問詞') or ())) and any((w in ql for w in 表.get('後價詞') or ())) and ('percent' in ql or '%' in ql) and _正向套算答(q, r.get('答')):
+        return 擋下.擋(r, '【規則守門】反向百分率問原價（未支援反推，不收正向套算）', 來源='')
     if re.search('加總', str(r.get('表') or '')) and re.search('率\\(', str(r.get('表') or '')):
         m = re.search('how many ([a-z]+) ([a-z]+)\\b', 問)
         if m:
@@ -564,7 +565,7 @@ def 後置止血守門(q: str, r: dict) -> dict:
                 有率單名 = any((s.startswith('each ') and f' {head}' in s and (f' {mod} {head}' not in s) for s in 各句))
                 有修飾量 = any((re.search(f'\\b\\d+\\s+{re.escape(mod)}\\s+{re.escape(head)}\\b', s) for s in 各句))
                 if 有率單名 and 有修飾量:
-                    return {'判': '拒', '答': None, '因': f'【規則守門】問修飾子集 {mod} {head}，不收含率總數', '表': r.get('表') or '', '類': '規則守門', '來源': ''}
+                    return 擋下.擋(r, f'【規則守門】問修飾子集 {mod} {head}，不收含率總數', 來源='')
     return r
 
 def _正向套算答(q: str, 答) -> bool:

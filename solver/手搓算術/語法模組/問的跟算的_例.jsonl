@@ -279,3 +279,54 @@
 {"類": "樣子疊兩個", "題目": "Ann has 4 large green balls and 6 tiny green balls. How many green balls does Ann have in all?", "標": "10", "答得出": 1}
 {"類": "樣子疊兩個", "題目": "Ben bought 7 new wooden chairs and 2 old wooden chairs. How many wooden chairs did Ben buy?", "標": "9", "答得出": 1}
 {"類": "樣子疊兩個", "題目": "A box has 6 red balls, 4 blue balls, and 5 green balls. How many red and green balls are in the box?", "標": "11", "答得出": 1}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "The price of a hat was 10 dollars in May. It rose by 5 dollars, and in June, it fell by 3 dollars. What was the price in May?", "標": "10", "答得出": 1}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "On Monday the temperature was 3 degrees. On Tuesday it fell 5 degrees. On Wednesday it rose 4 degrees. What was the temperature on Tuesday?", "標": "-2", "答得出": 1}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "On Monday the temperature was 3 degrees. On Tuesday it fell 5 degrees. On Wednesday it rose 4 degrees. What was the temperature on Monday?", "標": "3", "答得出": 1}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "On Monday the temperature was 3 degrees. On Tuesday it rose 5 degrees. On Wednesday it rose 4 degrees. What was the temperature on Tuesday?", "標": "8", "答得出": 1}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "A lamp cost $46 in January. In February, the price increased by $8. In March, it increased by $5. How much did the lamp cost in February?", "標": "54", "答得出": 1}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "A shop sold 20 hats in May. It sold 15 hats in June. What was the total number of hats sold in June?", "標": "15", "答得出": 0}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "The water level was 14 inches in the morning. It dropped 3 inches in the afternoon and rose 2 inches at night. What was the water level in the afternoon?", "標": "11", "答得出": 1}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "The water level was 14 inches in the morning. It dropped 3 inches in the afternoon. What was the drop in the afternoon?", "標": "3", "答得出": 0}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "Rent was $500 in March. In April it went up by $50. In May it went down by $20. What was the rent in April?", "標": "550", "答得出": 1}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "The temperature was 50 degrees at noon. It dropped 12 degrees by midnight. What was the temperature at midnight?", "標": "38", "答得出": 1}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "Tom spent $12 in May and $15 in June. What was the cost in June?", "標": "15", "答得出": 0}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "A puppy weighed 4 pounds in March. It gained 2 pounds in April and 3 pounds in May. How much did the puppy weigh in April?", "標": "6", "答得出": 1}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "A puppy weighed 4 pounds in March. It gained 2 pounds in April and 3 pounds in May. How much did the puppy weigh in May?", "標": "9", "答得出": 1}
+{"類": "那時是多少（視窗opus8號 12-25）", "題目": "The morning temperature was 60 degrees. By afternoon it rose 9 degrees. By evening it fell 14 degrees. What was the afternoon temperature?", "標": "69", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A red bag has 9 marbles and a green bag has 14 marbles. Ann takes 3 marbles from the red bag. How many marbles are in the green bag?", "標": "14", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A small jar has 20 beans and a large jar has 35 beans. 6 beans are taken from the small jar. How many beans are in the large jar?", "標": "35", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A white basket has 8 eggs and a brown basket has 5 eggs. Tom moves 2 eggs from the white basket to a black basket. How many eggs are in the brown basket?", "標": "5", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A red box has 10 pens and a blue box has 15 pens. 4 pens are taken from the blue box. How many pens are in the blue box?", "標": "11", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A red box has 10 pens and a blue box has 15 pens. Tom moves 4 pens from the red box to the blue box. How many pens are in the blue box?", "標": "19", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A blue box has 15 pens. 4 pens are taken from the box. How many pens are in the blue box?", "標": "11", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Pens are 2 dollars each and books are 5 dollars each. Tom grabbed 3 pens. Mia grabbed 4 books. How much did Tom pay?", "標": "6", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Apples cost 1 dollar each and pears cost 2 dollars each. Sue takes home 6 apples, and Bob takes home 7 pears. How much does Bob pay?", "標": "14", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Tom sees 5 pens. Each one costs 3 dollars. How much does Tom spend?", "標": "拒"}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Each toy costs 4 dollars. Tom finds 3 toys. Ann buys 2 toys. How much does Tom spend?", "標": "拒"}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Each toy costs 4 dollars. Tom draws 3 toys. How much does Tom pay?", "標": "拒"}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A burger costs $5 and a drink costs $2. How much do 3 burgers and 3 drinks cost?", "標": "21", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A ride costs $4 and a drink costs $3. How much do 2 rides and 1 drink cost?", "標": "11", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Ann has 60 beads. She puts 8 beads in each of 6 bags. How many beads are left?", "標": "12", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A shop has 100 cups. It packs 12 cups into each of 7 boxes. How many cups are left?", "標": "16", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A pool has 90 gallons. If 30 gallons leaked out, 60 gallons would be left. How many gallons are in the pool now?", "標": "90", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Tom has 12 cards. If he lost 5 cards, he would have 7 left. How many cards does Tom have?", "標": "12", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A pool has 90 gallons. 30 gallons leaked out. How many gallons are in the pool now?", "標": "60", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A shop has 600 eggs. It sells 1/4 of the eggs in the morning and 1/3 of the remaining eggs in the afternoon. How many eggs are left?", "標": "300", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A cake has 24 slices. Tom eats 1/4 of the slices and Ann eats 1/3 of the slices. How many slices are left?", "標": "10"}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Tom has 50 pens. He puts 7 pens in each of 5 boxes. How many pens are left?", "標": "15", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A tank has 80 liters. If 20 liters leaked out, 60 liters would remain. How many liters are in the tank now?", "標": "80", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A sandwich costs $6.25 and a drink costs $2.75. How much do 2 sandwiches and 2 drinks cost?", "標": "18", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "A shop has 720 bags of rice. It sells 1/3 of the bags in the morning and 1/4 of the remaining bags in the afternoon. How many bags are left?", "標": "360", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Pens cost 2 dollars each. Tom received 3 pens. How much did Tom spend?", "標": "拒"}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Muffins are 3 dollars each. Omar grabbed 4 muffins. How much did Omar pay?", "標": "12", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Tom has 20 marbles. Tom drops 8 marbles. Leo picks them up and gives them back to Tom. How many marbles does Tom have now?", "標": "20", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Tom bought 4 apples, 3 bananas, and 2 oranges. How many pieces of fruit did Tom buy?", "標": "9", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Sue bought 5 pens, 2 rulers, and 6 books. How many pens and books did she buy?", "標": "11"}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Amy baked 12 chocolate cookies, 8 vanilla cookies, and 10 lemon cookies. How many chocolate and lemon cookies did she bake?", "標": "22"}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Mia intended to bake 24 muffins, but she baked 6 fewer than planned. How many muffins did she bake?", "標": "18", "答得出": 1}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Mia baked 6 fewer muffins than usual. How many muffins did she bake?", "標": "拒"}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "The price of a phone fell 10% in a month and another 20% in the second month. If the initial price was $1000, calculate the price after the second month.", "標": "720"}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Amy bakes 20 pies. She sells 6 pies. Her brother bakes 9 pies. How many pies are baked in all?", "標": "29"}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "She has 32 beads. She drops 8 beads and then picks them all up. How many beads does she have now?", "標": "32"}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "After showing 2 pictures to her teacher, she drew 3 pictures. How many pictures did she draw?", "標": "3"}
+{"類": "擋錯放出來（視窗opus8號 12-25）", "題目": "Mia has 60 cards. Tom has half as many cards as Mia. Tom buys 10 cards. Tom loses half of his remaining cards. How many cards does Tom have now?", "標": "20"}

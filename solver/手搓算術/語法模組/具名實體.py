@@ -25,3 +25,20 @@ def 拆(名字: str):
 def 心(名字: str) -> str:
     分 = 拆(名字)
     return 分[0] if 分 else (名字 or '').strip().lower().split()[-1]
+_中號 = f"(?:{_號}|[{表['中文代號']}])"
+_中前 = re.compile(f'(?P<號>{_中號}) ?(?P<類>[\\u4e00-\\u9fff]+)')
+_中後 = re.compile(f'(?P<類>[\\u4e00-\\u9fff]+) ?(?P<號>{_中號})')
+
+def 中文號(句: str, i: int, 後面能數=lambda 尾: False) -> str:
+    字 = 句[i:i + 1]
+    if not re.fullmatch(_中號, 字):
+        return ''
+    if 字.isascii():
+        m = re.match('(\\d*) ?(.*)', 句[i + 1:])
+        if re.match('[A-Za-z0-9]', 句[i - 1:i] if i else '') or re.match('[A-Za-z]', 句[i + 1:]) or (m[1] and (not 後面能數(m[2]))):
+            return ''
+    return 字
+
+def 中文拆(詞: str):
+    m = _中前.fullmatch(詞 or '') or _中後.fullmatch(詞 or '')
+    return (m['類'], m['號']) if m else None

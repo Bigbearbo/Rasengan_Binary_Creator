@@ -146,12 +146,260 @@
     "toy",
     "plaything"
    ],
-   "通常": [],
+   "通常": [
+    "ball",
+    "marble",
+    "doll",
+    "block",
+    "teddy bear",
+    "kite",
+    "yo-yo",
+    "puzzle",
+    "action figure",
+    "jump rope",
+    "frisbee"
+   ],
+   "可能": [
+    "car",
+    "truck",
+    "train",
+    "boat",
+    "plane",
+    "airplane",
+    "robot",
+    "bike",
+    "game",
+    "balloon"
+   ],
    "前綴": [
     "toy",
     "stuffed"
    ],
+   "不一定是本尊": [
+    "model",
+    "fake",
+    "plush",
+    "inflatable",
+    "pretend",
+    "origami",
+    "gummy"
+   ],
+   "前綴不算": [
+    "box",
+    "store",
+    "shop",
+    "chest",
+    "room",
+    "bag",
+    "basket",
+    "shelf",
+    "factory",
+    "company",
+    "bin",
+    "drawer",
+    "catalog",
+    "section",
+    "aisle"
+   ],
    "來源": "英文構詞：toy X／stuffed X＝做成 X 樣子的玩具（toy car、toy truck、stuffed animal），中心詞 X 的上位鏈不適用"
+  },
+  "school supply": {
+   "同義": [
+    "school supply",
+    "school supplies",
+    "stationery",
+    "piece of stationery",
+    "stationery item",
+    "writing supply",
+    "office supply"
+   ],
+   "上位鏈認": [],
+   "通常": [
+    "pen",
+    "pencil",
+    "eraser",
+    "ruler",
+    "notebook",
+    "marker",
+    "crayon",
+    "highlighter",
+    "stapler",
+    "glue stick",
+    "folder",
+    "binder",
+    "pencil case",
+    "index card",
+    "envelope",
+    "sharpener",
+    "pencil sharpener",
+    "protractor",
+    "sticky note",
+    "notepad"
+   ],
+   "可能": [
+    "book",
+    "textbook",
+    "backpack",
+    "scissor",
+    "paper",
+    "tape",
+    "bag",
+    "calculator",
+    "card",
+    "sticker",
+    "paint",
+    "brush",
+    "box",
+    "clip",
+    "paper clip",
+    "sheet"
+   ],
+   "不是": [
+    "food",
+    "fruit",
+    "vegetable",
+    "animal",
+    "person",
+    "plant",
+    "flower",
+    "vehicle",
+    "clothing",
+    "furniture",
+    "toy",
+    "baked good"
+   ],
+   "來源": "：文具，問 school supplies／stationery。可能＝有人算有人不算，不答；不是＝這幾類一定不算（視窗opus9號 12-25）"
+  },
+  "dish": {
+   "同義": [
+    "dish",
+    "dishes",
+    "piece of dishware"
+   ],
+   "上位鏈認": [],
+   "通常": [
+    "plate",
+    "bowl",
+    "saucer",
+    "platter"
+   ],
+   "可能": [
+    "cup",
+    "mug",
+    "glass",
+    "fork",
+    "spoon",
+    "knife",
+    "pan",
+    "pot",
+    "teapot",
+    "chopstick"
+   ],
+   "來源": "碗盤：盤子、碗一定算；杯子、餐具有人算有人不算 → 不答（視窗opus9號 12-25）"
+  },
+  "thing": {
+   "同義": [
+    "thing",
+    "things",
+    "item",
+    "items",
+    "object",
+    "objects"
+   ],
+   "上位鏈認": [
+    "artifact",
+    "food",
+    "produce",
+    "plant part",
+    "natural object"
+   ],
+   "通常": [
+    "toy",
+    "book",
+    "card",
+    "sticker",
+    "coin",
+    "letter",
+    "flower"
+   ],
+   "說不準": [
+    "person",
+    "animal"
+   ],
+   "來源": "常識：東西＝做出來的物品和吃的；人和動物算不算東西看題目怎麼想，說不準就不答（終端機 Claude 12-25 06:52 加的，視窗opus9號 把「不是」改成「說不準」；：缺的放到知識，知識懂了就能算）"
+  },
+  "container": {
+   "同義": [
+    "container",
+    "containers"
+   ],
+   "上位鏈認": [],
+   "通常": [
+    "box",
+    "jar",
+    "bag",
+    "basket",
+    "bottle",
+    "crate",
+    "bin",
+    "bucket",
+    "barrel",
+    "can",
+    "carton",
+    "tub"
+   ],
+   "不是": [
+    "vehicle",
+    "furniture",
+    "person",
+    "animal",
+    "food",
+    "clothing"
+   ],
+   "來源": "問 container 說的是裝東西的盒子、罐子；詞網把車也歸在 container 底下（car → wheeled vehicle → container），平常沒有人這樣說（，視窗opus9號）"
+  },
+  "clothing": {
+   "不是": [
+    "tool",
+    "furniture",
+    "food",
+    "animal",
+    "vehicle",
+    "dish",
+    "toy"
+   ],
+   "同義": [
+    "clothing",
+    "clothes",
+    "garment",
+    "piece of clothing",
+    "item of clothing",
+    "article of clothing"
+   ],
+   "上位鏈認": [
+    "garment",
+    "clothing"
+   ],
+   "通常": [
+    "shirt",
+    "skirt",
+    "dress",
+    "coat",
+    "jacket",
+    "sweater",
+    "sock",
+    "pant",
+    "jean",
+    "short",
+    "blouse",
+    "t-shirt",
+    "hat",
+    "cap",
+    "scarf",
+    "glove",
+    "mitten"
+   ],
+   "來源": "clothes 和 clothing 是同一個意思；skirt 以前問 clothes 會說不是（視窗opus9號 12-25）"
   },
   "coin": {
    "同義": [
@@ -305,6 +553,18 @@
    "來源": "讀英文架構線第十二任（思考迴圈九任轉：tiger 在 集合.屬於 疑成人名 Tiger → 上位合計少算，train-1449 讀回 9）：常見動物；只在問 屬於(X, animal) 時才查到"
   },
   "fruit": {
+   "不是": [
+    "vegetable",
+    "flower",
+    "tree",
+    "animal",
+    "vehicle",
+    "tool",
+    "furniture",
+    "clothing",
+    "toy",
+    "dish"
+   ],
    "同義": [
     "fruit",
     "fruits",
@@ -352,6 +612,16 @@
    "來源": "讀英文架構線第十二任（思考迴圈九任轉：上位詞補常見水果）"
   },
   "vehicle": {
+   "不是": [
+    "animal",
+    "tree",
+    "flower",
+    "furniture",
+    "clothing",
+    "tool",
+    "dish",
+    "food"
+   ],
    "同義": [
     "vehicle",
     "vehicles"
@@ -690,6 +960,12 @@
   }
  },
  "屬於": [
+  {
+   "A": "child",
+   "B": "kid",
+   "方式": "類",
+   "來源": "同一個意思（視窗opus9號 12-25）"
+  },
   {
    "A": "block",
    "B": "town",

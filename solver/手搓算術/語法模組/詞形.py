@@ -171,9 +171,9 @@ class 詞形庫:
             return 果(淨, '不變名詞表')
         if 淨 in t['名詞例外']:
             return 果(t['名詞例外'][淨][0], 'WordNet例外')
-        for c in self._名詞候選(淨):
-            if c != 淨 and self._名詞目(c):
-                return 果(c, '規則＋詞目')
+        候 = [c for c in self._名詞候選(淨) if c != 淨 and self._名詞目(c)]
+        if 候:
+            return 果(next((c for c in 候 if not _只是名字(c)), 候[0]) if len(候) > 1 else 候[0], '規則＋詞目')
         if self._名詞目(淨) or self._字典認得(淨):
             return 果(淨, '原詞')
         for 規則 in self.名詞規則:
@@ -349,6 +349,8 @@ class 詞形庫:
             m = W.morphy(淨, 'v')
             if m and (m == 淨 or self._動詞目(m) or any((l.count() for s in W.synsets(m, 'v') for l in s.lemmas() if l.name() == m))):
                 return 果(m, self._形(m, 淨), 'WordNet')
+            if m and m != 淨 and 淨.endswith(('ed', 'ing')) and (not W.morphy(淨, 'n')) and (not W.morphy(淨, 'a')) and (淨 in self.動詞變化(m).values()):
+                return 果(m, self._形(m, 淨), 'WordNet')
         if self._字典認得(淨):
             return None
         if os.environ.get('詞形生字', '1') in _關:
@@ -381,6 +383,11 @@ def 幹(詞: str) -> Optional[str]:
 
 def 同幹(甲: str, 乙: str) -> bool:
     return 幹(甲) is not None and 幹(甲) == 幹(乙)
+
+def _只是名字(詞: str) -> bool:
+    wn = _wn()
+    條 = [n for x in wn.synsets(詞, 'n') for n in x.lemma_names() if n.lower() == 詞] if wn else []
+    return bool(條) and all((n[:1].isupper() for n in 條))
 
 @lru_cache(maxsize=8192)
 def 查動詞(詞: str) -> Optional[dict]:

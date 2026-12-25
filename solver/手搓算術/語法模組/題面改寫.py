@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+import 數詞
 import 題文正規
 import 題文正規_擴充
 
@@ -38,9 +39,7 @@ def 題面正規化(q: str, 事實表改寫: bool=True) -> str:
             q = _骨.生字正規(q)[0]
         except Exception:
             pass
-    _十 = {'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
-    _個 = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9}
-    q = re.sub('(?<![-A-Za-z])(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(one|two|three|four|five|six|seven|eight|nine)\\b(?!-)', lambda m: str(_十[m.group(1).lower()] + _個[m.group(2).lower()]), q, flags=re.I)
+    q = re.sub(f'(?<![-A-Za-z])({數詞.串(數詞.十)})-({數詞.串(數詞.一到(9))})\\b(?!-)', lambda m: str(數詞.十[m.group(1).lower()] + 數詞.個[m.group(2).lower()]), q, flags=re.I)
     import 思考迴圈_題面 as _面
     q = _面.正規(q)
     q = 每句出事實.並列展開(q)

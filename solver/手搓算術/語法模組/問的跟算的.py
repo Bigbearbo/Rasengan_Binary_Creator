@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import functools
+import itertools
 import json
 import re
 from fractions import Fraction as F
@@ -88,19 +89,24 @@ def _是時候(名: str) -> bool:
     return any((h.name() in ('time_period.n.01', 'time_unit.n.01', 'clock_time.n.01', 'beginning.n.02') for s in wn.synsets(名, 'n')[:2] for p in s.hypernym_paths() for h in p))
 
 def _時候們(句: str) -> set:
-    import 描述入口
-    天 = {d for 排 in 描述入口.字表()['先後的日子'] for d in 排}
+    from 讀者寫行 import 字表
+    天 = {d for 排 in 字表()['先後的日子'] for d in 排}
     出 = {frozenset([w]) for w in re.findall('[a-z]+', 句.lower()) if w in 天}
     for m in re.finditer('(?i)\\b(?=(?:in|on|at|during) (?:the |that |his |her )?((?:(?!of\\b|to\\b)[a-z]+ )?(?!of\\b|to\\b|home\\b)[a-z]+)((?: of| to) (?:the |his |her )?[a-z]+| home)?)', 句):
         頭 = m[1].lower().split()
+        if len(頭) == 2 and 頭[-1] in ('and', 'or', 'but') and _是時候(頭[0]):
+            頭 = 頭[:1]
         if 頭[-1] in _字()['路上'] and m[2] or (not 頭[-1].endswith('s') and _是時候(頭[-1])):
             出.add(frozenset(頭) | frozenset((w for w in (m[2] or '').lower().split() if w not in ('of', 'to', 'the', 'his', 'her'))))
     return {x for x in 出 if not any((x < y for y in 出))}
 
+def _問那時是多少(問: str) -> bool:
+    return bool(re.search('(?i)\\bhow (?:much|many [a-z]+) (?:did|does|do) .+ (?:cost|weigh)\\b', 問) or ((m := re.search("(?i)\\bwhat (?:was|is) the ([a-z' ]+?)(?: (?:in|on|at|by|after|before|during) .*)?\\?", 問)) and (not re.search('(?i)\\b(?:total|sum|number|amount|[a-z]+(?:sold|made|ed))\\b', m[1]))))
+
 def _時候不同(身, 問, 表, r) -> str:
-    if re.search(f"(?i)\\b{_或('不只那個時候')}\\b", 問) or not (問時 := _時候們(問)):
+    if r.get('看了時候') or re.search(f"(?i)\\b{_或('不只那個時候')}\\b", 問) or (not (問時 := _時候們(問))):
         return ''
-    import 描述入口
+    import 看表
     截 = re.search('(?m)^問 [^\\n]*@ ?t(\\d+)', 表)
     if 截 and any((int(x) > int(截[1]) for x in re.findall('(?m)^t(\\d+) ', 表))):
         return ''
@@ -110,13 +116,17 @@ def _時候不同(身, 問, 表, r) -> str:
     同 = [i for i, x in enumerate(身) if any((a <= b or b <= a for a in 問時 for b in _時候們(x)))]
     if any((F(n) in _數們(身[i]) for i in 同 for n in re.findall('^\\d+(?:/\\d+)?$', str(r.get('答'))))) or any((re.search(f"(?i)\\b{_或('跟別的比')}\\b", 身[i]) for i in 同)):
         return ''
-    有 = re.search('(?i)\\b(?:have|has|had|there|(?:are|were|is|was) (?:in|on|at))\\b', 問)
+    有 = re.search('(?i)\\b(?:have|has|had|there|(?:are|were|is|was) (?:in|on|at))\\b', 問) or _問那時是多少(問)
+    if 有 and 同:
+        前 = [F(n) for x in 身[:同[-1] + 1] for n in _數們(x)]
+        if 1 < len(前) <= 8 and re.fullmatch('-?\\d+(?:/\\d+)?', str(r.get('答'))) and any((F(str(r['答'])) == sum((k * n for k, n in zip(加減, 前))) for 加減 in itertools.product((1, -1), repeat=len(前)))):
+            return ''
     用 = 連到(表)[0]
     for i, x in enumerate(身):
         if i in 同 or not _數們(x) & 用:
             continue
         時 = _時候們(x)
-        晚 = any((描述入口._比較早(甲, 乙) for a in 問時 for b in 時 for 甲 in a for 乙 in b))
+        晚 = any((看表._比較早(甲, 乙) for a in 問時 for b in 時 for 甲 in a for 乙 in b))
         if not 同 and 時 and (not 有) and (len((全 := [n for y in 身 for n in _數們(y)])) >= 2) and (str(sum(全)) == str(r.get('答'))):
             return f"問的是 {' '.join(sorted(min(問時, key=sorted)))} 的，把別的時候的也加進去"
         if not 有 and (not any((_數們(身[k]) for k in 同))):
@@ -316,6 +326,17 @@ def 裝著的當成沒有(q, 問, 表, r) -> str:
             return f"{處[1]} 裡本來有 {m[1]} 個，卻從 0 開始算（原答 {r.get('答')}）：{問[:80]}"
     return ''
 
+def _都是別的那個(所問: str, 句: str, 身: str) -> bool:
+    修, _, 名 = 所問.lower().rpartition(' ')
+    if not 修 or not re.search(f'(?i)\\b{re.escape(所問)}\\b', 身):
+        return False
+    們 = re.findall(f'\\b(?:the|an?|his|her|their) (?:([a-z]+) )?{re.escape(名)}\\b', 句.lower())
+    return bool(們) and all((x and x != 修 for x in 們))
+
+def _同一處(甲: str, 乙: str) -> bool:
+    甲, 乙 = (甲.lower().split(), 乙.lower().split())
+    return 甲[-1] == 乙[-1] and (len(甲) == 1 or len(乙) == 1 or 甲 == 乙)
+
 def 動到所問卻沒接上(q, 問, 表, r) -> str:
     物 = (_問物(問).split() or [''])[-1].replace('people', 'person')
     剩 = re.search('(?i)\\b(?:left|remain\\w*|still)\\b', 問)
@@ -344,11 +365,13 @@ def 動到所問卻沒接上(q, 問, 表, r) -> str:
             continue
         if re.search('(?i)\\b(?:each|every)\\b', s) and any((n * k in 用 for n in 數 for k in _數們(' '.join(身)) if k > 1)):
             continue
+        if 處 and _都是別的那個(處[1], s, ' '.join(身)):
+            continue
         別處 = re.search('(?i)\\b(?:leaves?|left|off|from|out of|in|at|on) the ((?:[a-z]+ )?[a-z]+)', s)
-        if 處 and 別處 and (別處[1].split()[-1].lower() != 處[1].split()[-1].lower()) and (len(re.findall(f'(?i)\\b{別處[1]}\\b', ' '.join(身))) > 1):
+        if 處 and 別處 and (not _同一處(別處[1], 處[1])) and (len(re.findall(f'(?i)\\b{別處[1]}\\b', ' '.join(身))) > 1):
             continue
         走 = re.search(f"(?i)(?:{_數樣}) (?:[a-z]+ )?{_或('離開')}\\b|\\b{_或('離開的樣子')}\\b", s)
-        在 = 處 and re.search(f'(?i)\\b(?:from|out of|off) (?:the |his |her |their )?(?:[a-z]+ )?{re.escape(處[1].split()[-1])}\\b', s)
+        在 = 處 and (拿 := re.search(f'(?i)\\b(?:from|out of|off) (?:the |his |her |their )?((?:[a-z]+ )?{re.escape(處[1].split()[-1])})\\b', s)) and _同一處(拿[1], 處[1])
         動 = '失' in (每句出事實._句向(s) or '') if 剩 and (not 問人) else False
         if 在 or (走 and (物 == 'person' or 剩) and (not 問人)) or (動 and 處 and (len(re.findall(f'(?i)\\b(?:in|on|at) (?:the|a|an) [a-z]+', ' '.join(身))) == 1)):
             return f"「{s[:60]}」的 {min(數)} 沒有算進去（原答 {r.get('答')}）：{問[:80]}"
@@ -428,9 +451,21 @@ def 剩下的一份拿全部來分(q, 問, 表, r) -> str:
             if not 份 < 1 or not 前 or (not any((n < 1 for n in 前)) and len(前) < 2):
                 continue
             全 = 前[0] if 前[0] >= 1 else max(前)
+            if _是別人的數(身[:i], s, 全):
+                continue
             if 份 * 全 in 用 and 全 - 份 * 全 not in 前 and (not any((份 * 全 == n for x in 身 for n in _數們(x)))) or (re.search(f'(?m)^t\\d+ 比較\\(\\S+, (\\S+), [^,\\n]+, 倍 {份}\\)', 表) and _底是全部(表, 份, 全)):
                 return f"「{m[0]}」拿全部 {全} 來分（原答 {r.get('答')}）：{s[:80]}"
     return ''
+
+def _是別人的數(前面: list, 這句: str, 全) -> bool:
+    import 句子成分
+
+    def 誰(x):
+        m = re.match('(?:(?:Then|Later|Next|Afterwards?|After that|Finally|Now),? )?([A-Z][a-z]+)\\b', x)
+        return m[1] if m and 句子成分.是人名(m[1], x) else None
+    他 = 誰(這句)
+    有名 = [(誰(x), 全 in _數們(x)) for x in 前面]
+    return bool(他) and any((n == 他 for n, _ in 有名)) and any((有 and n and (n != 他) for n, 有 in 有名)) and (not any((有 and n == 他 for n, 有 in 有名)))
 
 def _全部數(表: str) -> set:
     return {F(x) for x in re.findall('(?<![\\w.·@])\\d+(?:/[1-9]\\d*)?(?![\\w./·])', '\n'.join((l for l in 表.splitlines() if re.match('t\\d+ |量 ', l))))}
@@ -536,6 +571,8 @@ def 問句說的數沒用到(q, 問, 表, r) -> str:
     m = re.search('(?i)\\bif ([^,?]+),? how (?:many|much)\\b', (題文正規.切句(q.strip()) or [''])[-1])
     名 = (_問物(問).split() or [''])[-1]
     人 = m and re.search('\\b(?!If\\b)[A-Z][a-z]+\\b', m[1])
+    if re.search('(?i)\\bhow (?:many|much) (?:more|fewer|less)\\b|\\bdifference\\b', 問):
+        return ''
     if not 人 or not re.search(f'\\b(?:does|did|do|will|has|have) {人[0]}\\b', 問) or re.search(f"(?i)\\b{_或('跟別的比')}\\b", m[1]):
         return ''
     說 = _單位的數(m[1], 名) if 名 else set()
@@ -560,7 +597,10 @@ def _沒買卻算花了(身: str, 問: str, r) -> str:
         return ''
     價 = re.search('(?i)\\b(?:each|every|an?|one|the)(?: of (?:them|the [a-z]+)| ([a-z]+(?: [a-z]+)?))? (?:costs?|is|are|was|were|sells? for|priced at)\\s(?:about )?(?:\\$ ?)?\\d|\\b(?:for|at) (?:\\$ ?)?\\d[\\d./]*(?: [a-z]+)? (?:each|apiece)\\b', 身)
     買的上層 = {h for s in wn.synsets('buy', 'v')[:1] for h in s.hypernyms()}
-    for v, n, 物 in re.findall('\\b([a-z]+) (?:at )?(\\d+) ((?:[a-z]+ ){0,2}?[a-z]+)(?= [a-z]+ing\\b| (?:in|on|at|from|of|and|for|with|to)\\b|[.,;!]|$)', 身) if 價 else ():
+    問人 = re.search('\\b(?:does|did|has|have) ([A-Z][a-z]+)\\b', 問)
+    for 誰, v, n, 物 in re.findall('((?:\\b[A-Z][a-z]+ )?)\\b([a-z]+) (?:at |home |back )?(\\d+) ((?:[a-z]+ ){0,2}?[a-z]+)(?= [a-z]+ing\\b| (?:in|on|at|from|of|and|for|with|to)\\b|[.,;!]|$)', 身) if 價 else ():
+        if 問人 and 誰.strip() not in ('', 問人[1], 'He', 'She', 'They', 'It', 'Then'):
+            continue
         原, 名 = (詞形.動詞原形(v), 物.split()[-1])
         if not 原 or (價[1] and _根(價[1].split()[-1].lower()) not in (_根(名.lower()), 'one') and (not _是一種(名, 價[1].split()[-1]))):
             continue

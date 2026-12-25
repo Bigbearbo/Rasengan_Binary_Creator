@@ -51,3 +51,16 @@ def _字頭() -> tuple:
 
 def 相反(長: str, 短: str) -> bool:
     return any((長.lower() == 頭 + 短.lower() for 頭 in _字頭()))
+
+@lru_cache(None)
+def 另一種(字: str, 群: str) -> str:
+    for x in json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['另一種']:
+        if 群 in x['在'] and 字 in (x['甲'], x['乙']):
+            return x['乙'] if 字 == x['甲'] else x['甲']
+    return ''
+
+@lru_cache(None)
+def 是卸下(動: str) -> bool:
+    from 詞網帳 import wn
+    底 = next((動[len(頭):] for 頭 in ('un', 'off') if 動.startswith(頭) and len(動) > len(頭) + 2), '')
+    return bool(底) and any((h.name() in ('fill.v.01', 'put.v.01', 'lade.v.01') for x in wn.synsets(底, 'v')[:2] for p in x.hypernym_paths() for h in p))
