@@ -51,6 +51,7 @@ def _方向(動詞: str):
 
 @登記
 class 率(一種):
+    說每一個 = True
     名, 是事件, 看同問 = ('率', True, True)
 
     def 補(self, 空, f, 看):

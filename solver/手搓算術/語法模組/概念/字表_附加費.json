@@ -1,0 +1,35 @@
+{
+ "說明": "附加費.py 用。名目本身在 名目.json。動作＝付、加這筆錢的動作（include 不在裡面：已經含稅，不能再加）；帳單＝這筆是照整筆帳加的；前面的字＝寫在名目前面、不改變意思的。",
+ "動作": [
+  "be",
+  "leave",
+  "give",
+  "pay",
+  "add",
+  "charge",
+  "cost"
+ ],
+ "帳單": [
+  "bill",
+  "total",
+  "price",
+  "cost",
+  "purchase",
+  "amount",
+  "order",
+  "check"
+ ],
+ "前面的字": [
+  "sales",
+  "dollar",
+  "extra",
+  "additional",
+  "service",
+  "late",
+  "local",
+  "state",
+  "city",
+  "booking",
+  "processing"
+ ]
+}

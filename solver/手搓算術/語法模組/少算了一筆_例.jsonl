@@ -256,3 +256,157 @@
 {"類": "少算·剩", "題目": "Hugo read 40 pages on Monday, 25 pages on Tuesday, and the rest of the 130-page book on Sunday. How many pages did he read on Sunday?", "標": "65", "答得出": 1}
 {"類": "少算·段", "題目": "Ivy bikes 24 miles at 12 mph and then runs 6 miles at 6 mph. How many hours does it take in total?", "標": "3", "答得出": 1}
 {"類": "少算·空", "題目": "A hall has 10 rows of 15 chairs. Two rows are empty. How many chairs are taken?", "標": "120"}
+{"類": "少算·一串每", "題目": "Omar draws 4 pictures per page. Omar fills 3 pages per day. Omar draws 5 days per week. Omar has 6 weeks. How many pictures does Omar draw in all?", "標": "360"}
+{"類": "少算·一串每", "題目": "Lena buys a lamp for 12 dollars and sells it for 20 dollars. She sells 15 lamps. What is the total profit?", "標": "120"}
+{"類": "少算·一串每", "題目": "There are 7 crates with 9 melons. What is the total number of melons in crates?", "標": "63"}
+{"類": "少算·一串每", "題目": "Rita baked 1.5 dozen rolls. How many rolls did Rita bake?", "標": "18"}
+{"類": "少算·一串每", "題目": "Omar draws 4 pictures per page. Omar fills 3 pages. How many pictures does Omar draw in all?", "標": "12", "答得出": 1}
+{"類": "少算·一串每", "題目": "Lena buys a lamp for 12 dollars and sells it for 20 dollars. What is the profit?", "標": "8", "答得出": 1}
+{"類": "少算·一串每", "題目": "There are 7 crates with 9 melons in each crate. How many melons are there in total?", "標": "63", "答得出": 1}
+{"類": "少算·一串每", "題目": "Rita baked 2 dozen rolls. How many dozen rolls did Rita bake?", "標": "2", "答得出": 1}
+{"類": "少算·兩格", "題目": "The wrestler has 80 kg. The wrestler loses 2 kg per month for 5 months. How many kg does the wrestler have?", "標": "70"}
+{"類": "少算·兩格", "題目": "Mona has 8 dollars. Then Mona has 75 cents. How much money does Mona have?", "標": "35/4"}
+{"類": "少算·兩格", "題目": "Hugo has some cents and 9 dollars. How much money does Hugo have?", "標": "拒"}
+{"類": "少算·兩格", "題目": "Lena buys 5 stamps for 300 cents. How much money does each stamp cost?", "標": "3/5"}
+{"類": "少算·兩格", "題目": "Mona has 8 dollars. She finds 3 dollars. How much money does Mona have?", "標": "11", "答得出": 1}
+{"類": "少算·兩格", "題目": "Lena buys 5 stamps for 10 dollars. How much money does each stamp cost?", "標": "2", "答得出": 1}
+{"類": "少算·兩格", "題目": "Hugo has 9 dollars and 4 pens. How much money does Hugo have?", "標": "9", "答得出": 1}
+{"類": "少算·沒多沒少", "題目": "Lily had 30 bowls. She washed 12 bowls. She gave 5 bowls to Max. How many bowls does Lily have now?", "標": "25"}
+{"類": "少算·沒多沒少", "題目": "Omar had 18 shirts. He ironed 6 shirts. He sold them. How many shirts does Omar have now?", "標": "12"}
+{"類": "少算·沒多沒少", "題目": "Omar had 18 shirts. He ironed 6 shirts before selling them. How many shirts does Omar have now?", "標": "12"}
+{"類": "少算·沒多沒少", "題目": "Rita had 40 stones. She painted 9 stones. She gave 4 painted stones to Hugo. How many stones does Rita have now?", "標": "36"}
+{"類": "少算·沒多沒少", "題目": "Lily had 30 bowls. She bought 12 bowls. She gave 5 bowls to Max. How many bowls does Lily have now?", "標": "37", "答得出": 1}
+{"類": "少算·沒多沒少", "題目": "Omar had 18 shirts. He bought 6 more shirts before selling 4 shirts. How many shirts does Omar have now?", "標": "20", "答得出": 1}
+{"類": "少算·沒多沒少", "題目": "Rita had 6 cakes. She baked 9 cakes. She gave 4 cakes to Hugo. How many cakes does Rita have now?", "標": "11", "答得出": 1}
+{"類": "少算·沒忘記", "題目": "Lena has 9 plums. She did not forget to buy 5 plums. How many plums does she have now?", "標": "14"}
+{"類": "少算·沒忘記", "題目": "Hugo has 20 stamps. He did not fail to sell 6 stamps. How many stamps does he have now?", "標": "14"}
+{"類": "少算·沒忘記", "題目": "A florist makes 40 bouquets. Customers did not buy 7 of them before lunch, and 15 bouquets were sold in the evening. How many bouquets remain?", "標": "拒"}
+{"類": "少算·沒忘記", "題目": "Lena has 9 plums. She did not buy 5 plums. How many plums does she have now?", "標": "9", "答得出": 1}
+{"類": "少算·沒忘記", "題目": "Lena has 9 plums. She forgot to buy 5 plums. How many plums does she have now?", "標": "9", "答得出": 1}
+{"類": "少算·沒忘記", "題目": "Lena has 9 plums. She did not forget her hat. She bought 5 plums. How many plums does she have now?", "標": "14", "答得出": 1}
+{"類": "少算·沒說過的", "題目": "There are 12 cars in the lot, which contains only white or black cars. How many white cars are there?", "標": "拒"}
+{"類": "少算·沒說過的", "題目": "A kitchen has 18 plates. How many cracked plates?", "標": "拒"}
+{"類": "少算·沒說過的", "題目": "A pot can hold 20 liters. It is half full of milk. How many liters of juice are in the pot?", "標": "拒"}
+{"類": "少算·沒說過的", "題目": "If Star Bakery has 14 ovens, how many ovens are there in Moon Bakery?", "標": "拒"}
+{"類": "少算·沒說過的", "題目": "There are 12 cars in the lot. 5 of them are white. How many white cars are there?", "標": "5", "答得出": 1}
+{"類": "少算·沒說過的", "題目": "There are 12 white cars in the lot. How many white cars are there?", "標": "12", "答得出": 1}
+{"類": "少算·沒說過的", "題目": "A pot can hold 20 liters. It is half full of milk. How many liters of milk are in the pot?", "標": "10", "答得出": 1}
+{"類": "少算·沒說過的", "題目": "Star Bakery has 14 ovens. Moon Bakery has 3 more ovens than Star Bakery. How many ovens does Moon Bakery have?", "標": "17", "答得出": 1}
+{"類": "少算·有一份沒說", "題目": "Omar has 25 coins. His cousin has more coins than he does. Together, how many coins do they have?", "標": "拒"}
+{"類": "少算·有一份沒說", "題目": "Lily has 15 pears. Lily picked pears and ate 6. How many pears does Lily have now?", "標": "拒"}
+{"類": "少算·有一份沒說", "題目": "Then 5 more books are placed on the shelf. How many books are there in all?", "標": "拒"}
+{"類": "少算·有一份沒說", "題目": "There are 8 streets. Each street will have 7 trees. How many trees are left?", "標": "拒"}
+{"類": "少算·有一份沒說", "題目": "Omar has 25 coins. His cousin has 4 more coins than he does. Together, how many coins do they have?", "標": "54", "答得出": 1}
+{"類": "少算·有一份沒說", "題目": "Lily has 15 pears. Lily picked 3 pears and ate 6. How many pears does Lily have now?", "標": "12", "答得出": 1}
+{"類": "少算·有一份沒說", "題目": "There are 9 books on the shelf. Then 5 more books are placed on the shelf. How many books are there in all?", "標": "14", "答得出": 1}
+{"類": "少算·有一份沒說", "題目": "There are 8 streets. Each street has 7 trees. 6 trees fell. How many trees are left?", "標": "50", "答得出": 1}
+{"類": "少算·公升的蛋", "題目": "Omar has 14 buttons. Omar gives 4 grams of buttons to Lily. How many buttons does Omar have now?", "標": "拒"}
+{"類": "少算·公升的蛋", "題目": "Rita has 20 grapes. Hugo gives 6 ounces of grapes to Rita. How many grapes does Rita have now?", "標": "拒"}
+{"類": "少算·公升的蛋", "題目": "Lena has 30 beans. Lena gives 2 pounds of beans to Max. How many beans does Lena have now?", "標": "拒"}
+{"類": "少算·公升的蛋", "題目": "Omar has 14 buttons. Omar gives 4 buttons to Lily. How many buttons does Omar have now?", "標": "10", "答得出": 1}
+{"類": "少算·公升的蛋", "題目": "Omar has 14 grams of sugar. Omar gives 4 grams of sugar to Lily. How many grams of sugar does Omar have now?", "標": "10", "答得出": 1}
+{"類": "少算·公升的蛋", "題目": "Rita has 20 liters of milk. Rita sells 6 liters of milk. How many liters of milk does Rita have now?", "標": "14", "答得出": 1}
+{"類": "少算·比全部多", "題目": "Lily, Omar and Max collected 60 shells. Omar and Max collected the same number, and Lily collected 20. How many shells did Omar collect?", "標": "20"}
+{"類": "少算·比全部多", "題目": "A bucket holds 12 liters. Rita pours 5 liters into the bucket. How many liters are in the bucket?", "標": "拒"}
+{"類": "少算·比全部多", "題目": "Lily Green read 6 books. Max read twice as many books as Lily. How many books did they read altogether?", "標": "18"}
+{"類": "少算·比全部多", "題目": "Lily and Omar collected 60 shells. Lily collected 20. How many shells did Omar collect?", "標": "40"}
+{"類": "少算·比全部多", "題目": "A bucket has 12 liters of water. Rita pours 5 liters into the bucket. How many liters are in the bucket?", "標": "17", "答得出": 1}
+{"類": "少算·比全部多", "題目": "Lily read 6 books. Max read twice as many books as Lily. How many books did they read altogether?", "標": "18", "答得出": 1}
+{"類": "少算·剩下的那批", "題目": "A shop bought 50 lamps for 4 dollars each. It sold 35 lamps for 8 dollars each and sold the remaining lamps for 6 dollars each. How much profit did the shop make in total?", "標": "170"}
+{"類": "少算·剩下的那批", "題目": "A trader purchases 30 rugs for 7 dollars each. The rest are sold for 9 dollars each. What is the trader's total profit?", "標": "拒"}
+{"類": "少算·剩下的那批", "題目": "A desk costs 150 dollars. Its price rises by 10% and then is reduced by 30% of the delivery fee. What is the final price?", "標": "拒"}
+{"類": "少算·剩下的那批", "題目": "A shop bought 50 lamps for 4 dollars each. It sold all the lamps for 8 dollars each. How much profit did the shop make in total?", "標": "200", "答得出": 1}
+{"類": "少算·剩下的那批", "題目": "A desk costs 150 dollars. Its price rises by 10%. What is the final price?", "標": "165", "答得出": 1}
+{"類": "少算·剩下的那批", "題目": "A desk costs 150 dollars. The delivery fee is 20 dollars. What is the total cost?", "標": "170", "答得出": 1}
+{"類": "少算·不能照算", "題目": "A train car has 60 seats. 45 passengers are on the train. 5 passengers are standing. How many seats are empty?", "標": "20"}
+{"類": "少算·不能照算", "題目": "A 400 mL drink is 25% syrup. 50 mL of water is added. How much water is in it?", "標": "350"}
+{"類": "少算·不能照算", "題目": "Rita jogged for 3 hours and drove 60 km. What was her average speed in km/h?", "標": "拒"}
+{"類": "少算·不能照算", "題目": "Omar ran 20 miles in 3 hours. Give your answer to the nearest tenth. What was his speed?", "標": "67/10"}
+{"類": "少算·不能照算", "題目": "A train car has 60 seats. 45 seats are taken. How many seats are empty?", "標": "15", "答得出": 1}
+{"類": "少算·不能照算", "題目": "Rita jogged 12 km in 3 hours. What was her average speed in km/h?", "標": "4", "答得出": 1}
+{"類": "少算·不能照算", "題目": "Omar ran 24 miles in 3 hours. Give your answer to the nearest tenth. What was his speed?", "標": "8", "答得出": 1}
+{"類": "少算·以前", "題目": "Before Hugo gave 6 cards to Lily, she had 20. How many cards does she have now?", "標": "26"}
+{"類": "少算·以前", "題目": "Lily had 15 muffins. Lily ate 3 muffins. Earlier, Lily had baked 7 muffins. How many muffins does Lily have?", "標": "12"}
+{"類": "少算·以前", "題目": "Before Rita gave 9 stamps to Omar, he had 11 stamps. How many stamps does he have now?", "標": "20"}
+{"類": "少算·以前", "題目": "Lily had 15 muffins. Lily ate 3 muffins. Later, Lily baked 7 muffins. How many muffins does Lily have now?", "標": "19", "答得出": 1}
+{"類": "少算·以前", "題目": "Omar had 11 stamps. Rita gave 9 stamps to Omar. How many stamps does he have now?", "標": "20", "答得出": 1}
+{"類": "少算·沒扣", "題目": "Lily has 50 dollars. She spent 20 dollars on a dress. She bet 10 dollars on a game. How many dollars does Lily have now?", "標": "20"}
+{"類": "少算·沒扣", "題目": "Hugo has 30 dollars. He wagered 8 dollars on a race. How many dollars does Hugo have now?", "標": "22"}
+{"類": "少算·沒扣", "題目": "Rita had 50 plums and 20 figs. Rita sold 6 plums and 2 figs on Monday. She sold twice as many on Tuesday. How many plums does Rita have left?", "標": "32"}
+{"類": "少算·沒扣", "題目": "Hugo has 30 dollars. He spent 8 dollars on a book. How many dollars does Hugo have now?", "標": "22", "答得出": 1}
+{"類": "少算·沒扣", "題目": "Rita had 50 plums. Rita sold 6 plums on Monday. She sold twice as many on Tuesday. How many plums does Rita have left?", "標": "32", "答得出": 1}
+{"類": "少算·被給", "題目": "Lily gets 7 stickers from Max. Omar gives Lily 4 stickers. How many stickers does Lily get?", "標": "11"}
+{"類": "少算·被給", "題目": "Hugo receives 10 cards from Rita. Lena gives 6 cards to Hugo. How many cards does Hugo receive?", "標": "16"}
+{"類": "少算·被給", "題目": "Omar got 8 coins from Lily. Max gave him 5 coins. How many coins did Omar get?", "標": "13"}
+{"類": "少算·被給", "題目": "Lily gets 7 stickers from Max. Omar gives Rita 4 stickers. How many stickers does Lily get?", "標": "7", "答得出": 1}
+{"類": "少算·被給", "題目": "Lily has 7 stickers. Omar gives Lily 4 stickers. How many stickers does Lily have?", "標": "11", "答得出": 1}
+{"類": "少算·被給", "題目": "Lily gets 7 stickers from Max. Omar gives Lily 4 pens. How many stickers does Lily get?", "標": "7", "答得出": 1}
+{"類": "少算·被給", "題目": "Lily gets 7 stickers from Max. Omar gives Lily 4 stickers. How many stickers does Lily get from Max?", "標": "7", "答得出": 1}
+{"類": "少算·不平均", "題目": "Mia shares 24 cookies among 4 friends, but not equally. How many cookies does each friend get?", "標": "拒"}
+{"類": "少算·不平均", "題目": "Tom divided 30 cards unevenly among 5 boys. How many cards did each boy get?", "標": "拒"}
+{"類": "少算·不平均", "題目": "Lena splits 36 beads among 6 girls. She does not split them evenly. How many beads does each girl get?", "標": "拒"}
+{"類": "少算·不平均", "題目": "Hugo gave 20 pens to 4 friends. The friends got different numbers of pens. How many pens did each friend get?", "標": "拒"}
+{"類": "少算·不平均", "題目": "Mia shares 24 cookies equally among 4 friends. How many cookies does each friend get?", "標": "6", "答得出": 1}
+{"類": "少算·不平均", "題目": "Mia shares 24 cookies among 4 friends. How many cookies does each friend get?", "標": "6", "答得出": 1}
+{"類": "少算·不平均", "題目": "Tom divided 30 cards evenly among 5 boys. How many cards did each boy get?", "標": "6", "答得出": 1}
+{"類": "少算·只說一個", "題目": "Tom has 5 boxes. One box has 8 pens. How many pens does Tom have?", "標": "拒"}
+{"類": "少算·只說一個", "題目": "Lena has 6 jars. One jar has 9 buttons. How many buttons does Lena have in all?", "標": "拒"}
+{"類": "少算·只說一個", "題目": "Hugo has 3 shelves. One of his shelves has 12 books. How many books does Hugo have?", "標": "拒"}
+{"類": "少算·只說一個", "題目": "Tom has 5 boxes. Each box has 8 pens. How many pens does Tom have?", "標": "40", "答得出": 1}
+{"類": "少算·只說一個", "題目": "There is one box. It has 8 pens. How many pens are there?", "標": "8"}
+{"類": "少算·只說一個", "題目": "One box holds 8 pens. How many pens do 5 boxes hold?", "標": "40"}
+{"類": "少算·只說一個", "題目": "One jar has 9 buttons. Another jar has 4 buttons. How many buttons are there in all?", "標": "13", "答得出": 1}
+{"類": "少算·變倍", "題目": "Tom has 40 stamps. He uses half of them. Then he doubles the stamps he has left. How many stamps does Tom have now?", "標": "40"}
+{"類": "少算·變倍", "題目": "Mia had 60 beads. She used half of the beads. Then the number of beads she had doubled. How many beads does she have now?", "標": "60"}
+{"類": "少算·變倍", "題目": "Omar had 30 shells. He lost half of them. Then he tripled the shells he had left. How many shells does Omar have now?", "標": "45"}
+{"類": "少算·變倍", "題目": "Lena had 80 coins. She spent half of the coins. Then her coins tripled. How many coins does Lena have now?", "標": "120"}
+{"類": "少算·變倍", "題目": "Tom has 40 stamps. He uses half of them. How many stamps does Tom have now?", "標": "20", "答得出": 1}
+{"類": "少算·變倍", "題目": "Tom has 40 stamps. He uses half of them. Ann doubles her stamps. How many stamps does Tom have now?", "標": "20"}
+{"類": "少算·變倍", "題目": "Tom has 40 stamps. Ann has double the stamps Tom has. How many stamps does Ann have?", "標": "80", "答得出": 1}
+{"類": "少算·變倍", "題目": "Leo has 12 cards. He doubles his cards. How many cards does Leo have now?", "標": "24", "答得出": 1}
+{"類": "少算·做出來的", "題目": "Rita had 10 pictures. She painted 3 pictures. How many pictures does Rita have now?", "標": "13"}
+{"類": "少算·做出來的", "題目": "Omar had 7 poems. He wrote 5 poems. How many poems does Omar have now?", "標": "12"}
+{"類": "少算·做出來的", "題目": "Lena had 4 scarves. She knitted 2 scarves. How many scarves does Lena have now?", "標": "6"}
+{"類": "少算·做出來的", "題目": "Hugo had 9 drawings. He drew 6 drawings. How many drawings does Hugo have now?", "標": "15"}
+{"類": "少算·做出來的", "題目": "Rita had 10 chairs. She painted 3 chairs. How many chairs does Rita have now?", "標": "10", "答得出": 1}
+{"類": "少算·做出來的", "題目": "Rita had 10 eggs. She painted 3 eggs. How many eggs does Rita have now?", "標": "10", "答得出": 1}
+{"類": "少算·做出來的", "題目": "Rita had 10 pictures. She sold 3 pictures. How many pictures does Rita have now?", "標": "7", "答得出": 1}
+{"類": "少算·做出來的", "題目": "Omar had 7 poems. He read 5 poems. How many poems does Omar have now?", "標": "7", "答得出": 1}
+{"類": "少算·以前", "題目": "Before Hugo gave 6 cards to Lily, she had 20 cards. How many cards did she have before?", "標": "20"}
+{"類": "少算·以前", "題目": "Before Rita sold 9 lamps, she had 31 lamps. How many lamps did she have before?", "標": "31"}
+{"類": "少算·以前", "題目": "Before Max gave 5 pens to Omar, Omar had 12 pens. How many pens did Omar have before?", "標": "12"}
+{"類": "少算·以前", "題目": "Hugo gave 6 cards to Lily. Now she has 20 cards. How many cards did she have before?", "標": "14", "答得出": 1}
+{"類": "少算·以前", "題目": "Rita sold 9 lamps. Now she has 31 lamps. How many lamps did she have before?", "標": "40", "答得出": 1}
+{"類": "少算·以前", "題目": "Omar had 12 pens. Max gave 5 pens to Omar. How many pens did Omar have at first?", "標": "12", "答得出": 1}
+{"類": "少算·換地方放", "題目": "Hugo has 30 dollars. He puts 8 dollars on the table. How many dollars does Hugo have now?", "標": "30"}
+{"類": "少算·換地方放", "題目": "Lena has 45 dollars. She places 10 dollars on the desk. How much money does Lena have now?", "標": "45"}
+{"類": "少算·換地方放", "題目": "Omar has 22 dollars. He puts 5 dollars on the shelf. How many dollars does Omar have now?", "標": "22"}
+{"類": "少算·換地方放", "題目": "Hugo has 30 dollars. He spends 8 dollars on a table. How many dollars does Hugo have now?", "標": "22", "答得出": 1}
+{"類": "少算·換地方放", "題目": "Lena has 45 dollars. She gives 10 dollars to Max. How much money does Lena have now?", "標": "35", "答得出": 1}
+{"類": "少算·換地方放", "題目": "Omar has 22 dollars. He loses 5 dollars. How many dollars does Omar have now?", "標": "17", "答得出": 1}
+{"類": "少算·看答案擋", "題目": "A theater has 60 seats. 35 people are in the theater. 5 people are standing. How many seats are empty?", "標": "30"}
+{"類": "少算·看答案擋", "題目": "A bus has 40 seats. 26 people are sitting on the bus. How many seats are empty?", "標": "14", "答得出": 1}
+{"類": "少算·看答案擋", "題目": "A barrel holds 50 gallons. There are 20 gallons in the barrel. Tom pours 10 gallons into the barrel. How many gallons are in the barrel now?", "標": "30", "答得出": 1}
+{"類": "少算·看答案擋", "題目": "A tank can hold 60 liters. It is half full of water. How many liters of water are in the tank?", "標": "30", "答得出": 1}
+{"類": "少算·盒子裡的不是他的", "題目": "A box has 30 plums. Raj eats 8 plums. How many plums does Raj have now?", "標": "拒"}
+{"類": "少算·盒子裡的不是他的", "題目": "A jar has 24 cookies. Lily eats 5 cookies. How many cookies does Lily have now?", "標": "拒"}
+{"類": "少算·盒子裡的不是他的", "題目": "There are 18 muffins in a basket. Omar ate 4 of the muffins. How many muffins does Omar have?", "標": "拒"}
+{"類": "少算·盒子裡的不是他的", "題目": "A bowl holds 40 grapes. Mona eats 12 grapes. How many grapes does she have now?", "標": "拒"}
+{"類": "少算·盒子裡的不是他的", "題目": "Raj has 30 plums. He eats 8 plums. How many plums does Raj have now?", "標": "22", "答得出": 1}
+{"類": "少算·盒子裡的不是他的", "題目": "A box has 30 plums. Raj takes 8 plums from the box. How many plums does Raj have?", "標": "8", "答得出": 1}
+{"類": "少算·盒子裡的不是他的", "題目": "A box has 30 plums. Raj eats 8 plums. How many plums are left in the box?", "標": "22", "答得出": 1}
+{"類": "少算·盒子裡的不是他的", "題目": "Raj has a box of 30 plums. He eats 8 plums. How many plums does Raj have now?", "標": "22", "答得出": 1}
+{"類": "少算·剛好和至少滿和空", "題目": "A tank holds 120 liters. It is at least half full. How many liters are in the tank?", "標": "拒"}
+{"類": "少算·剛好和至少滿和空", "題目": "A tank holds 120 liters. It is more than half full. How many liters are in the tank?", "標": "拒"}
+{"類": "少算·剛好和至少滿和空", "題目": "A barrel can hold 90 gallons of water. It is less than one-third full. How many gallons of water are in the barrel?", "標": "拒"}
+{"類": "少算·剛好和至少滿和空", "題目": "A bus has 40 seats. It is two-thirds empty. How many seats are taken?", "標": "拒"}
+{"類": "少算·剛好和至少滿和空", "題目": "A theater has 80 seats. It is three-fourths empty. How many seats are taken?", "標": "20"}
+{"類": "少算·剛好和至少滿和空", "題目": "A tank holds 120 liters. It is one-third empty. How many liters are in the tank?", "標": "80"}
+{"類": "少算·剛好和至少滿和空", "題目": "A bus has 40 seats. It is one-fourth empty. How many seats are empty?", "標": "10"}
+{"類": "少算·剛好和至少滿和空", "題目": "A tank holds 120 liters. It is half full. How many liters are in the tank?", "標": "60", "答得出": 1}
+{"類": "少算·剛好和至少滿和空", "題目": "A bus has 60 seats. It is two-thirds full. How many seats are taken?", "標": "40"}
+{"類": "少算·剛好和至少滿和空", "題目": "A tank holds 120 liters. It is half empty. How many liters are in the tank?", "標": "60", "答得出": 1}
+{"類": "少算·剛好和至少滿和空", "題目": "A tank holds 120 liters. It is one-fourth full. How many liters are in the tank?", "標": "30", "答得出": 1}
+{"類": "少算·一個比全部多", "題目": "Both Pete and Quinn baked 15 oatmeal and 9 raisin cookies on Friday, and on Saturday Pete baked 18 additional cookies while Quinn baked none. How many cookies did Pete bake altogether?", "標": "42"}
+{"類": "少算·一個比全部多", "題目": "Both Ann and Ben have 10 cards. Ann buys 5 cards. How many cards does Ann have?", "標": "15"}
+{"類": "少算·一個比全部多", "題目": "Ann and Ben both have 10 cards. Ann buys 5 cards. How many cards does Ann have?", "標": "15"}

@@ -48,6 +48,9 @@ def 拆(句: str) -> list:
             價句.append(f"The {底字} {('are' if 錢 else 'have')} {值} each.")
         else:
             價句.append(f"Each {底字} {('costs' if 錢 else 'has')} {值}.")
+        if 底字.lower() in 率讀者._指物:
+            去 = 價句[-1].partition(' ')[2]
+            價句[-1] = 去[0].upper() + 去[1:]
     if 剪 and (動 := next((t.lemma_.lower() for t in 文 if t.pos_ == 'VERB'), '')) and (動 not in 率讀者._狀態動 | 事實_率._買 | 事實_率._賣) and (not 事實_率._方向(動)):
         return [句]
     for a, b in sorted(剪, reverse=True):

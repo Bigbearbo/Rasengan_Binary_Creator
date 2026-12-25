@@ -6,6 +6,7 @@ import 數詞
 import 螺旋語 as 語
 from 基本 import 動作的, 合理, 名詞的, 多義的, 數的, 小字的, 問的, 提到的, 旁邊的
 from 基本.共用 import 表
+from 基本.查 import 字的用處
 _在哪 = {名: getattr(檔, 名) for 檔 in (名詞的, 數的, 動作的, 小字的, 多義的, 問的, 提到的, 旁邊的) for 名 in vars(檔) if 名 in {p['名'] for p in 表()['零件']}}
 
 def 檢查(零件=None) -> list:
@@ -58,7 +59,7 @@ def _換回來(行們: list, 外, 當: dict) -> list:
         if d.get('位') and int(d['位']) in 當:
             字 = 外.原字[int(d['位'])]
             定.add(d['號'])
-            x = 語.行(種, *(d | {'原字': 字, '原形': 詞形.幹(字) or 字} | ({'屬於': ''} if 種 == '詞' else {})).values())
+            x = 語.行(種, *(d | {'原字': 字, '原形': 字 if 當[int(d['位'])] == '人' and 字[0].isupper() else 詞形.幹(字) or 字} | ({'屬於': ''} if 種 == '詞' else {})).values())
         出.append(x)
     return [x for x in 出 if 語.種類(x) != '候' or 語.取欄([x], '候')[0]['號'] not in 定]
 
@@ -66,7 +67,7 @@ def _先整理(句, 當=None) -> tuple:
     import 補省略
     from 基本 import 換寫
     換們, 旁, 到, 塊 = ([], [], 0, [])
-    for 做 in (換寫.夾在中間的合計, 換寫.鈔票, 換寫.用錢付, 換寫.長乘寬, 換寫.比的空格, 換寫.又一半, 換寫.幾倍的數目, 換寫.一半的, 換寫.倍的那個, 換寫.句首的時候, 換寫.大寫的不, 換寫.問幾成, 換寫.最多最少, 換寫.斜線的每, 換寫.沒寫零, 換寫.錢號在後, 換寫.除了的說法, 換寫.跟誰比, 換寫.列在後面, 換寫.幾個裡面幾個, 換寫.省掉的那是, 換寫.每一個的, 換寫.句尾單位, 換寫.旁的話, 換寫.速度縮寫, 換寫.幾點, 換寫.共用的名詞, 換寫.省掉的of, 換寫.省掉的that, 換寫.重說的有):
+    for 做 in (換寫.夾在中間的合計, 換寫.鈔票, 換寫.用錢付, 換寫.長乘寬, 換寫.比的空格, 換寫.又一半, 換寫.幾倍的數目, 換寫.一半的, 換寫.倍的那個, 換寫.句首的時候, 換寫.在旁邊的說法, 換寫.大寫的不, 換寫.問幾成, 換寫.最多最少, 換寫.斜線的每, 換寫.沒寫零, 換寫.錢號在後, 換寫.除了的說法, 換寫.跟誰比, 換寫.列在後面, 換寫.幾個裡面幾個, 換寫.省掉的那是, 換寫.每一個的, 換寫.句尾單位, 換寫.旁的話, 換寫.速度縮寫, 換寫.幾點, 換寫.共用的名詞, 換寫.兩頭共用, 換寫.在用, 換寫.省掉的of, 換寫.省掉的that, 換寫.重說的有):
         換們 += [(a, b, 新, 做) for a, b, 新 in 做(句) if not any((a < y and x < b for x, y, *_ in 換們))]
     原字 = {}
     for 位, 型 in (當 or {}).items():
@@ -85,7 +86,7 @@ def _先整理(句, 當=None) -> tuple:
                 旁 += [(a + m.start(), a + m.end()) for m in re.finditer('\\bthe (?:number|amount) of\\b', 句[a:b])]
             elif not 新 or 句[a:b] == 'that':
                 旁.append((a + (句[a] == ' '), b))
-        elif 做 in (換寫.幾點, 換寫.問幾成, 換寫.又一半):
+        elif 做 in (換寫.幾點, 換寫.問幾成, 換寫.又一半, 換寫.在用):
             原字[a] = 句[a:b]
         到 = b
     塊 = [x for x in [*塊, (句[到:], 到)] if x[0]]
@@ -205,9 +206,35 @@ def _讀一段(句: str, 亂) -> list:
         return 一 + 怪一
     if 怪一 or 怪二:
         return 再試() if 怪一 and 怪二 else 一 + 怪一
-    return 一 + ([語.行('疑', x, '換成普通的字再剖，誰對誰不一樣', '合理') for x in _哪裡不一樣(一, 二)] if 樣子(一) != 樣子(二) else [])
+    if 樣子(一) == 樣子(二):
+        return 一
+    一, 二 = (_補連(一, 二), _補連(二, 一))
+    略 = _沒數的事(一, 二)
+    不同 = _哪裡不一樣(一, 二, 略)
+    return 一 + [語.行('疑', x, '換成普通的字再剖，誰對誰不一樣', '合理') for x in 不同] + [語.行('旁', d['原字'], d['位'], '兩次讀的不同，沒有數') for d in 語.取欄(一, '動') if d['位'] in 略 and 件(一, d) != 件(二, d)]
 
-def _哪裡不一樣(一, 二) -> list:
+def _補連(這, 那) -> list:
+    在 = lambda 行們: {d['號']: d['位'] for d in 語.取欄(行們, '動')}
+    if 在(這) != 在(那) or 語.取欄(這, '連'):
+        return 這
+    return 這 + [x for x in 語_取(那, '連') if all((語.取欄([x], '連')[0][k] in 在(這) for k in ('號', '對誰')))]
+
+def 件(行們, 動) -> set:
+    我 = next((d for d in 語.取欄(行們, '動') if d['位'] == 動['位']), None)
+    在 = {d['號']: d['位'] for 種 in ('詞', '代', '字', '動') for d in 語.取欄(行們, 種)}
+    return {(d['角色'], 在.get(d['誰'], d['誰'])) for d in 語.取欄(行們, '角') if 我 and d['號'] == 我['號']} | {我 and 我['情形']}
+
+def _沒數的事(一, 二) -> set:
+    出 = None
+    for 行們 in (一, 二):
+        有數 = {d['跟'] for d in 語.取欄(行們, '數') if d['原字'].lower() not in ('a', 'an', 'the')}
+        類 = {d['號']: d['類'] for d in 語.取欄(行們, '類')}
+        碰 = {d['號'] for d in 語.取欄(行們, '角') if d['誰'] in 有數} | 有數
+        沒 = {d['位'] for d in 語.取欄(行們, '動') if d['號'] not in 碰 and (類.get(d['號'], '') not in 表()['動到數量的類'] or d['情形'] == '不知道')}
+        出 = 沒 if 出 is None else 出 & 沒
+    return 出
+
+def _哪裡不一樣(一, 二, 略=frozenset()) -> list:
 
     def 在哪(行們):
         return {d['號']: d['位'] for 種 in ('詞', '代', '字', '動') for d in 語.取欄(行們, 種)}
@@ -216,7 +243,11 @@ def _哪裡不一樣(一, 二) -> list:
         位, 出 = (在哪(行們), set())
         那裡有 = {d['號'] for d in 語.取欄(行們, '當') if d['依據'] == '那裡有'}
         for d in 語.取欄(行們, '角'):
+            if 位.get(d['號'], '') in 略 and d['號'].startswith('動'):
+                continue
             色 = '受' if d['角色'] == '量' else d['角色']
+            if d['誰'] in 位 and 色 == '處' and (not d['號'].startswith('動')) and any((x['角色'] == '處' and x['誰'] == d['誰'] and x['號'].startswith('動') for x in 語.取欄(行們, '角'))):
+                continue
             if d['誰'] in 位:
                 出.add((位[d['誰']], 色, 位.get(d['號'], '')))
             elif d['誰'] == '空' and d['號'] not in 那裡有:
@@ -228,8 +259,11 @@ def _哪裡不一樣(一, 二) -> list:
         for d in 語.取欄(行們, '修'):
             出.add((d['位'], '修動作', '') if d['號'].startswith('動') else (位.get(d['號'], ''), '修', d['修']))
         for d in 語.取欄(行們, '動'):
-            出.add((d['位'], '情形', d['情形']))
+            if d['位'] not in 略:
+                出.add((d['位'], '情形', d['情形']))
         for d in 語.取欄(行們, '連'):
+            if d['怎麼連'] == '形容' and 位.get(d['號'], '') in 略:
+                continue
             出 |= {(位.get(d[k], ''), '連', d['怎麼連']) for k in ('號', '對誰')}
         for d in 語.取欄(行們, '當'):
             出.add((位.get(d['號'], ''), '當', 位.get(d['當成'], d['當成'])))
@@ -266,6 +300,8 @@ def _排(x: str, 文):
 def 衝突(行們: list) -> list:
     格 = {}
     for x, d in zip(語_取(行們, '角'), 語.取欄(行們, '角')):
+        if d['角色'] == '量' and {'往前', '往後'} & {*字的用處(d['依據'])}:
+            continue
         格.setdefault((d['號'], d['角色']), {}).setdefault(d['寫的'], []).append((d['誰'], x))
     return [x for 們 in 格.values() if len({frozenset((g for g, _ in v)) for v in 們.values()}) > 1 and len(們) > 1 for v in 們.values() for _, x in v]
 

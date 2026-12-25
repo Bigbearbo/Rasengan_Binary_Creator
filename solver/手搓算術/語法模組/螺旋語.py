@@ -2,14 +2,18 @@
 from __future__ import annotations
 import json
 import re
+import time
 from pathlib import Path
 表檔 = Path(__file__).resolve().parent / '螺旋語版本表.json'
 _快: dict = {}
 
 def 版本表() -> dict:
-    時 = 表檔.stat().st_mtime_ns
-    if _快.get('時') != 時:
-        _快.update(時=時, 表=json.loads(表檔.read_text(encoding='utf-8')))
+    今 = time.monotonic()
+    if 今 >= _快.get('下次看', 0) or _快.get('檔') is not 表檔:
+        時 = 表檔.stat().st_mtime_ns
+        if (_快.get('檔'), _快.get('時')) != (表檔, 時):
+            _快.update(檔=表檔, 時=時, 表=json.loads(表檔.read_text(encoding='utf-8')))
+        _快['下次看'] = 今 + 1
     return _快['表']
 
 def 格式(版: int | None=None) -> dict:
@@ -58,7 +62,8 @@ def 取(行們: list[str], 種: str) -> list[str]:
     return [x[len(頭):] for x in 行們 if x.startswith(頭)]
 
 def 取欄(行們: list[str], 種: str) -> list[dict]:
-    return [拆(x)[1] for x in 行們 if x.startswith(格式()['行頭'][種])]
+    頭 = 格式()['行頭'][種]
+    return [拆(x)[1] for x in 行們 if x.startswith(頭)]
 
 def 拆(x: str) -> tuple[str, dict]:
     f = 格式()

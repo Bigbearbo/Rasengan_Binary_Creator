@@ -28,6 +28,11 @@ def _式們():
     又 = re.compile(f'^{_主}{_副} (?P<得失>[a-z]+(?: (?:up|away|out|off))?) (?P<倍>twice|double|triple|half|(?:\\d+|[a-z]+) times)? ?as (?:many|much)(?: (?P<物>(?:[A-Za-z-]+ )??[A-Za-z]+))? as (?P<誰>{_主詞}) (?:(?:still )?(?:has|had|have) (?:left|remaining)|still (?:has|had|have))(?P<尾>.*?)[.!]?$')
     return (翻, 又)
 
+@lru_cache(maxsize=1)
+def _先翻倍再說():
+    import 概念詞
+    return re.compile(f"(?i)\\bafter {_或((w for w in 概念詞.值表('吸附·倍變', '倍') if w.endswith('ing')))} (?:his|her|its|their|the)\\b")
+
 def 是(句: str) -> bool:
     return any((式.match(句.strip()) for 式 in _式們()))
 
@@ -122,6 +127,8 @@ def 沒進表(題: str, 表: str) -> str:
     import 每句出事實
     import 題文正規
     句們 = 題文正規.切句(照題(題))
+    if (後 := next((x for x in 句們[:-1] if _先翻倍再說().search(x)), None)):
+        return '' if '取分(' in 表 or '變倍' in 表 else 後
     if len(句們) < 2 or not any((是(s) for s in 句們[:-1])):
         return ''
     問 = {每句出事實._幹(w) for w in re.findall('[a-z]+', 句們[-1].lower())}

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import 螺旋語 as 語
+from 基本.並排的 import 一串
 from 基本.共用 import 倍的字, 反的, 是次數, 引比的, 表, 主型, 比的是, 是合計, 是錢, 是剩的, 是動作, 號, 動們, 展, 並列, 實, 是人, 是時間, 是空主, 關係的, 介片
 _情形 = {'做了': '發生', '平常': '發生', '正在': '發生', '沒做': '沒做', '還沒': '還沒', '不知道': '不知道'}
 
@@ -236,7 +237,7 @@ def 是什麼樣(句, 文, 行們):
         樣 = [x for x in 樣 if x not in 比們] if any((x.dep_ == 'acomp' for x in 樣)) else 樣
         if 樣 or _說誰在哪(v):
             出 += [_角(v, '主', x, '主詞', '是什麼樣') for c in _子(v, 'nsubj') if not 關係的(c) for x in 展(c)]
-            出 += [_角(v, '樣', y, '', '是什麼樣') for x in 樣 for y in (展(x) if x.pos_ in ('NOUN', 'PROPN', 'NUM') else [x, *(c for c in x.children if c.dep_ == 'conj')])]
+            出 += [_角(v, '樣', y, '', '是什麼樣') for x in 樣 for y in (展(x) if x.pos_ in ('NOUN', 'PROPN', 'NUM') else 一串(x))]
             出 += [_角(v, '量', 實(k), 號(h), '是什麼樣') for x in 樣 for h in [x, *(c for c in x.children if c.dep_ == 'conj')] for k in h.children if k.dep_ == 'npadvmod' and k.text.lower() != 'each' and (not (h.pos_ in ('NUM', 'SYM') and 是時間(k))) and (not any((c.text.lower() == 'times' for c in k.children)))]
     return 出
 
@@ -403,7 +404,7 @@ def 多少錢(句, 文, 行們):
 def 動作的修飾(句, 文, 行們):
     有 = {d['號'] for d in 語.取欄(行們, '動')}
     出 = [語.行('修', 號(v), t.text.lower(), t.idx, '動作的修飾') for v in 動們(文, 行們) for c in v.children if not _怎麼樣(c) for t in [c, *(k for k in c.children if k.dep_ == 'conj' and k.pos_ == 'ADJ' and (c.dep_ in ('advmod', 'acomp')))] if c.dep_ in ('advmod', 'prt', 'acomp', 'oprd') and t.pos_ in ('ADV', 'ADP', 'ADJ', 'PART') and (v.lemma_ != 'be') and (not 是時間(t)) and (not 是次數(t)) and (t.text.lower() not in ('altogether', 'together', 'total', 'left', *表()['虛字'])) and (號(v) in 有)]
-    出 += [語.行('修', 號(v), c.text.lower(), c.idx, '動作的修飾') for v in 動們(文, 行們) if v.lemma_ == 'be' and 號(v) in 有 for c in v.children if c.dep_ == 'advmod' and c.pos_ == 'ADV' and c.text.lower().endswith('ly') and (c.text.lower() not in 表()['虛字'])]
+    出 += [語.行('修', 號(v), c.text.lower(), c.idx, '動作的修飾') for v in 動們(文, 行們) if v.lemma_ == 'be' and 號(v) in 有 for c in v.children if c.dep_ == 'advmod' and c.pos_ == 'ADV' and (c.text.lower().endswith('ly') or c.text.lower() in ('still', 'already')) and (c.text.lower() not in 表()['虛字'])]
     出 += [語.行('修', 號(v), 'each other', t.idx, '動作的修飾') for t in 文[:-1] if t.text.lower() == 'each' and 文[t.i + 1].text.lower() == 'other' for v in [next((a for a in t.ancestors if a.pos_ in ('VERB', 'AUX') and 號(a) in 有), None)] if v is not None]
     寫了 = {語.取欄([x], '修')[0]['位'] for x in 出} | {d['位'] for d in 語.取欄(行們, '修')}
     for t in 文:
@@ -481,6 +482,27 @@ def _附著(文, 行們, 漏: set) -> list:
 def 幾次(句, 文, 行們):
     return [_角(t.head, '次', t, '', '幾次') for t in 文 if 是次數(t)]
 
+def _默默漏掉(文, 行們) -> list:
+    有字 = {(int(d['位']), int(d['位']) + len(d.get('原字') or d.get('修') or '')) for 種 in ('並列', '用處', '數', '旁', '問', '修', *(('串',) if '串' in 語.格式()['行頭'] else ())) for d in 語.取欄(行們, 種) if d['位'] != ''}
+    依據 = {w for 種 in ('角', '附') for d in 語.取欄(行們, 種) for w in (d.get('依據') or d.get('介') or '').lower().split()} | {d['原字'] for d in 語.取欄(行們, '連')}
+    情形 = {d['號']: d['情形'] for d in 語.取欄(行們, '動')}
+    不帶 = bool(語.取欄(行們, '不帶'))
+
+    def 讀了(t):
+        低 = t.text.lower()
+        if any((a <= t.idx < b for a, b in 有字)) or 低 in 依據:
+            return True
+        if t.dep_ == 'neg' or 低 in ('not', "n't"):
+            return 不帶 or any((情形.get(號(a), '發生') != '發生' for a in (t.head, *t.head.ancestors)))
+        if 低 in ('neither', 'nor', 'or', 'either', 'without') and t.dep_ not in ('nsubj', 'nsubjpass') and any((情形.get(號(a)) == '沒做' for a in (t.head, *t.head.ancestors, *t.children))):
+            return True
+        if any((d['怎麼跟'] == '除了' and 0 < int(d['位']) - t.idx - len(t.text) < 3 for d in 語.取欄(行們, '數'))):
+            return True
+        if 低 in 表()['分先後的小字'] and (t.dep_ in ('mark', 'advmod') and t.pos_ == 'SCONJ' or (t.dep_ == 'prep' and any((c.dep_ in ('pcomp', 'pobj') for c in t.children)))):
+            return any((號(c) in {d['誰'] for d in 語.取欄(行們, '角')} for c in t.children if c.dep_ == 'pobj'))
+        return 低 not in 表()['會翻意思的小字']
+    return [號(t) for t in 文 if t.pos_ not in ('PUNCT', 'SPACE') and (not 讀了(t))]
+
 def 沒讀到(句, 文, 行們):
     有 = {d['誰'] for d in 語.取欄(行們, '角')} | {d[k] for d in 語.取欄(行們, '當') for k in ('號', '當成')}
     做 = {d['號'] for d in 語.取欄(行們, '角')}
@@ -489,6 +511,7 @@ def 沒讀到(句, 文, 行們):
     各 = any((d['依據'].endswith(' each') for d in 語.取欄(行們, '角')))
     數 = [(int(d['位']), int(d['位']) + len(d['原字'])) for d in 語.取欄(行們, '數')]
     出 += [號(t) for t in 文 if (t.pos_ in ('ADJ', 'ADV', 'NUM') or t.text.lower() in ('each', 'apiece')) and t.text.lower() not in 表()['虛字'] and (not (各 and t.text.lower() == 'each')) and (t.idx not in 蓋) and (not any((a <= t.idx < b for a, b in 數))) and (號(t) not in 出)]
+    出 += [x for x in _默默漏掉(文, 行們) if x not in 出]
     用過 = [(int(d['位']), int(d['位']) + len(d['原字'])) for d in 語.取欄(行們, '用處') if d['哪種'] in ('最多', '最少', '大約')]
     出 = [x for x in 出 if not any((號(t) == x and (any((a <= t.idx < b for a, b in 用過)) or (t.text.lower() == 'only' and t.i and (文[t.i - 1].text.lower() == 'not'))) for t in 文))]
     互 = {t.idx for t in 文[1:] if t.text.lower() == 'other' and 文[t.i - 1].text.lower() == 'each'}

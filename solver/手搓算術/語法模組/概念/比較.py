@@ -7,6 +7,7 @@ from collections import namedtuple
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
+from 基本.查 import 字的用處
 from 數詞 import 倍數詞
 我 = '比較'
 比較 = namedtuple('比較', '甲 乙 型 值 物 用 物乙', defaults=(None,))
@@ -40,7 +41,8 @@ class 看得到的:
         for d in 語.取欄(行們, '動'):
             self.動[d['號']] = {'字': d['原字'], '原': d['原形'], '發生': d['情形'], '位': 位(d)}
         for d in 語.取欄(行們, '角'):
-            self.角.append((d['號'], d['角色'], d['誰'], d['依據']))
+            隔 = d['角色'] == '量' and {'往前', '往後'} & {*字的用處(d['依據'])}
+            self.角.append((d['號'], '久' if 隔 else d['角色'], d['誰'], d['依據']))
         for d in 語.取欄(行們, '修'):
             if d['寫的'] != '量詞':
                 self.修.append((d['號'], d['修'], 位(d)))
@@ -60,6 +62,7 @@ class 看得到的:
         self.疑 = [(d['號'], d['為什麼']) for d in 語.取欄(行們, '疑')]
         self.比字 = [self.字[k] for k, v in self.級.items() if v == '比較']
         self.個數 = {x for _, _, x in self.量字}
+        self.有底 = False
         self.指前 = None
         self._補卡()
 
@@ -214,6 +217,16 @@ def _值(d) -> 名:
 def _負(v: 名) -> 名:
     return 名(v[1:] if v.startswith('-') else '-' + v, v.位, v.字)
 
+def _說成數(行, d) -> bool:
+    if '%' in d['字'] or 'percent' in d['字'].lower():
+        return True
+    if '/' not in d['值'] or '.' in d['字'] or (not any((行.級[k] == '比較' and 行.字位[k] == d['位'] + len(d['字']) + 1 for k in 行.字))):
+        return False
+    甲, _, 乙 = d['值'].partition('/')
+    if int(甲) > int(乙) or 行.卡.get(d['掛'], {}).get('型') in ('度量', '容器', '時間', '錢'):
+        raise 缺('多幾分之幾，還是多那麼一點，兩種都說得通')
+    return True
+
 def _只一個數(行, 們) -> dict:
     們 = [d for d in 們 if d['字'].lower() not in ('a', 'an', 'the')]
     if len(們) != 1:
@@ -241,7 +254,7 @@ def _成(行, 甲, 乙, 型, 值, 物, 用):
         return 比較(甲.誰, 乙.誰, 型, 值, 甲.物, 用, 乙.物)
     if 甲.誰 is None or 乙.誰 is None:
         raise 缺('甲或乙是誰，沒寫')
-    if 甲.誰 == 乙.誰 and (not 甲.誰.代):
+    if 甲.誰 == 乙.誰 and (not 甲.誰.代) and (not 行.有底):
         raise 缺(f'兩邊都是 {甲.誰}，分不開')
     return 比較(甲.誰, 乙.誰, 型, 值, 物 or 甲.物 or 乙.物, 甲.屬 or 乙.屬 or 用)
 
@@ -280,12 +293,33 @@ def _分段(行, 動) -> list:
     return 出
 
 def _重說對不對(行, 動, 乙號) -> None:
+    行.有底 = bool(_比的底(行, 動, 乙號))
+
+def _比的底(行, 動, 乙號) -> tuple:
     表 = 字表()
-    乙尾 = 行.卡[乙號]['位'] + len(行.卡[乙號]['字'])
-    原 = 行.動[動]['原']
-    for 號, w in 行.字.items():
-        if 乙尾 < 行.字位[號] <= 乙尾 + 3 and w.lower() in 表['重說'] and (表['重說'][w.lower()] not in ('do', 原)) and (not (表['重說'][w.lower()] in 表['有'] and 原 in 表['有'])):
-            raise 缺(f"前面是 {行.動[動]['字']}，後面是 {w}，比的不是同一件事")
+    乙尾, 原 = (行.卡[乙號]['位'] + len(行.卡[乙號]['字']), 行.動[動]['原'])
+    後 = sorted({(行.字位[k], w.lower()) for k, w in 行.字.items() if 行.字位[k] >= 乙尾} | {(v['位'], v['字'].lower()) for v in 行.動.values() if v['位'] >= 乙尾})
+    if not 後 or 後[0][0] > 乙尾 + 1:
+        return ()
+    (位, 頭), 餘 = (後[0], 後[1:])
+    重 = 表['重說'].get(頭)
+    if 重 in ('do', 原) or (重 in 表['有'] and 原 in 表['有']):
+        return ()
+    別 = next((v['原'] for v in 行.動.values() if v['位'] == 位), None)
+    if 重 is None and 別 in (None, 原, *表['有']):
+        return ()
+    if 原 in (*表['有'], 'be') or 重 not in (None, *表['有']):
+        raise 缺(f"前面是 {行.動[動]['字']}，後面是 {頭}，比的不是同一件事")
+    if 重 is None:
+        if 餘:
+            raise 缺(f'跟 {頭} 的哪一次比，沒讀清楚')
+        return ('那件', 頭, 位, 後)
+    餘字 = [w for _, w in 餘 if w not in ('at', 'the')]
+    if not 餘字 or 餘字 == ['left']:
+        return ('手上', 餘字[0] if 餘字 else 頭, 餘[-1][0] if 餘字 else 位, 後)
+    if len(餘字) == 1 and 餘字[0] in 表['最初']:
+        return ('最初', 餘字[0], 餘[-1][0], 後)
+    raise 缺(f"跟哪時候手上有的比，沒讀清楚：{' '.join((w for _, w in 後))}")
 
 def _一動(行, 動) -> 比較 | None:
     表, 原 = (字表(), 行.動[動]['原'])
@@ -382,7 +416,7 @@ def _一動(行, 動) -> 比較 | None:
                 return None
             d = _只一個數(行, 數們)
             單 = 行.名(d['掛']) if d['掛'] in 行.卡 else None
-            型, 值 = ('多成' if 向 > 0 else '少成', _值(d)) if '%' in d['字'] or 'percent' in d['字'].lower() else ('差', _值(d) if 向 > 0 else _負(_值(d)))
+            型, 值 = ('多成' if 向 > 0 else '少成', _值(d)) if _說成數(行, d) else ('差', _值(d) if 向 > 0 else _負(_值(d)))
         else:
             數們 = [d for d in 行.數 if d['種'] == '倍' and d['掛'] == 受] or [d for d in 行.數 if d['種'] == '倍' or d['種'] == '省略' or (d['掛'] == 受 and '/' in d['值'])]
             if len(數們) > 1:
@@ -491,17 +525,18 @@ def _沒寫跟誰(行, 動, 主們, 受, 樣, 向, 屬, 比字):
         物 = 物 or (行.名(量們[0]) if 量們 else None)
         if 用 != '有' and (not 物):
             return None
-        return 比較(甲, None, '多成' if 向 > 0 else '少成', 值, 物, 用) if '%' in d['字'] or 'percent' in d['字'].lower() else 比較(甲, None, '差', 值 if 向 > 0 else _負(值), 物, 用)
+        return 比較(甲, None, '多成' if 向 > 0 else '少成', 值, 物, 用) if _說成數(行, d) else 比較(甲, None, '差', 值 if 向 > 0 else _負(值), 物, 用)
     return None
 
 def _跑(行們) -> tuple:
     行, 出, 因 = (看得到的(行們), [], [])
     for 動, 值 in 行.動.items():
-        if 值['發生'] != '發生':
+        幾年後 = 值['發生'] == '還沒' and any((行.卡.get(x, {}).get('型') == '時間' for x, _ in 行.角們(動, '久') + [y for y in 行.角們(動, '時') if '往後' in 字的用處(y[1])]))
+        if 值['發生'] != '發生' and (not 幾年後):
             continue
         for 段 in _分段(行, 動) or [行]:
             try:
-                if (x := _一動(段, 動)) and x not in [y for _, y in 出]:
+                if (x := _一動(段, 動)) and (not 幾年後 or x.用 == '年齡') and (x not in [y for _, y in 出]):
                     出.append((動, x))
             except 缺 as e:
                 因.append(str(e))
@@ -575,6 +610,9 @@ def _成行(行, k, 動, x) -> list:
     if (疑 := _疑了(行, x, 動, 格.values())):
         raise 缺(f'看不準：{疑}')
     兩行 = [語.行('比較', *(格.get(z, '') for z in ('甲', '乙')), x.型, *(格.get(z, '') for z in ('值', '差', '物')), x.用 or '', 格.get('物乙', '')), 語.行('比誰', k, 動, *(_哪張卡(行, 格.get(z)) for z in ('甲', '乙', '物', '物乙')), ' '.join((str(格[z].位) for z in ('值', '差') if z in 格)))]
+    乙號 = _哪張卡(行, 格.get('乙'))
+    if 乙號 in 行.卡 and (底 := _比的底(行, 動, 乙號)):
+        兩行.append(語.行('比底', k, 底[0], f'{底[1]}@{底[2]}', ' '.join((f'{w}@{p}' for p, w in 底[3]))))
     if '乙' in 格 or '物乙' in 格:
         return 兩行
     return [*兩行, 語.行('空', 動, '跟誰比', ' '.join((f'{格[z].字}@{格[z].位}' for z in ('值', '差') if z in 格)), 我)]

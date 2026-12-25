@@ -57,6 +57,8 @@ class 取分(一種):
         if 看.問 or f[3] == '外' or f[5] in 有:
             return [f]
         同 = [o for o in 有 if f[5] in 看.提過 and o in 看.提過 and (看.提過[o].類 == 看.提過[f[5]].類 == '錢' or 看.提過[f[5]].字 in (看.提過[o].字.split('·')[0], 看.提過[o].字.partition(' of ')[2]))]
+        if not 同 and any(((f[3], f[5]) in 看.帳格(看.換(g, 看.帳.填)) for g in 看.帳.事實 if g[0] == '量' and 'x' not in g and (看.說的時候(g) == '現在'))):
+            return [f]
         if len(同) != 1:
             raise 分不清(f'表上沒有 {看.叫(f[3])} 的 {看.叫(f[5])}，不知道是哪一份的 {f[6]}')
         return [[*f[:5], 同[0], *f[6:]]]

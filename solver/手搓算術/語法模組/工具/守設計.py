@@ -322,6 +322,9 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
         if f.樹:
             for 行, 在, 名 in 同名的(f):
                 記('同一層兩個同名函式', f, 行, f'{在}.{名}', f'{在} 裡的 {名} 寫了兩次，前面那個不會跑')
+            if 拆名字的檔.search(相) and (not 幹.startswith('試算_')):
+                for 名, 行, 段 in 又做一次文法(f):
+                    記(名, f, 行, 段, 段[:90])
             if 新路.search(相):
                 for 行, 名 in 讀開關(f):
                     if 名 not in 表['開關准用']:
@@ -389,6 +392,25 @@ def 讀開關(f: 檔):
             名 = n.left
         if 名 is not None and (not f.在自測(n.lineno)):
             yield (n.lineno, 名.value if isinstance(名, ast.Constant) else ast.unparse(名))
+拆名字的檔 = re.compile('^(?:概念/|描述入口|接基本行|走新入口|事實_|行成事實|是誰的|同名|補空格|換成問的單位)')
+
+def 又做一次文法(f: 檔):
+    for n in ast.walk(f.樹):
+        行 = getattr(n, 'lineno', 0)
+        if not 行 or f.在自測(行):
+            continue
+        if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Call) and (getattr(n.value.func, 'attr', '') in ('split', 'rsplit')) and (not (n.value.args and isinstance(n.value.args[0], ast.Constant) and (n.value.args[0].value not in (None, ' ')))):
+            if ast.unparse(n.slice) in ('-1', '0', ':-1', '1:'):
+                yield ('名字又拆一次', 行, ast.unparse(n))
+        if isinstance(n, ast.Call):
+            名 = getattr(n.func, 'attr', '') or getattr(n.func, 'id', '')
+            有空格 = any((isinstance(a, ast.BinOp) and any((isinstance(x, ast.Constant) and isinstance(x.value, str) and (x.value[:1] == ' ' or x.value[-1:] == ' ') for x in ast.walk(a))) for a in n.args))
+            if 名 == '詞頭' or (名 in ('endswith', 'startswith') and 有空格):
+                yield ('名字又拆一次', 行, ast.unparse(n))
+            if 名 in ('nlp', '_nlp'):
+                yield ('句子又剖一次', 行, ast.unparse(n))
+        if isinstance(n, ast.Attribute) and n.attr in ('dep_', 'pos_', 'tag_'):
+            yield ('句子又剖一次', 行, ast.unparse(n))
 
 def 同名的(f: 檔):
     for 層 in [f.樹, *(n for n in ast.walk(f.樹) if isinstance(n, ast.ClassDef))]:

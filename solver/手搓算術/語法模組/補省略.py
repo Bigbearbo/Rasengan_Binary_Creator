@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import 數詞
 from functools import lru_cache
 import 詞形
 from 讀者寫行 import 字表
@@ -120,6 +121,9 @@ def _比到人(左: list) -> bool:
     i = max((i for i, w in enumerate(左) if w in ('as', 'than')), default=len(左))
     return i + 1 < len(左) and all((re.match('[A-Z]', w) or w in (',', 'and') for w in 左[i + 1:]))
 
+def _是名詞的位子(字: list, i: int) -> bool:
+    return 字[i + 1:i + 2] == ['of'] or 字[i - 1].lower() in ('a', 'an', 'the') or (i > 1 and _是數(字[i - 1]) and (字[i - 2] == 'of'))
+
 def _切(s: str):
     出, 起, 缺, 比過 = ([], 0, '', False)
     for m in _接.finditer(s):
@@ -131,7 +135,7 @@ def _切(s: str):
         if not 左 or not 右:
             continue
         時長 = _時長(右)
-        左有動 = 缺 == '主動' or any((_動(w) and w not in _介 for w in 左[1:])) or (缺 == '主' and _動(左[0]))
+        左有動 = 缺 == '主動' or any((_動(w) and w not in _介 and (not _是名詞的位子(左, i)) for i, w in enumerate(左[1:], 1))) or (缺 == '主' and _動(左[0]))
         if 缺 == '' and (not (_主長(左) or _數接動(左))):
             continue
         if not 左有動 or (not (比過 and _比開頭.match(s[m.end():])) and re.search('\\b(?:who|which|that|if|when|than|between|both)\\b', ' '.join(左))):
@@ -147,7 +151,7 @@ def _切(s: str):
             新, 比過 = ('主動', True)
         elif _數接動(右) and _是數(左[0]):
             新 = ''
-        elif (動 := _動(右[0])) and len(右) > 1 and (動[1] in ('三', '過', '助', '原')) and (_是數(右[1]) or 右[1] in _限 or (右[1] in _後補 and (not (右[1] in ('in', 'on') and 動[1] == '三'))) or (re.match('[A-Z]', 右[1]) and len(右) > 2 and _是數(右[2]))):
+        elif (動 := _動(右[0])) and len(右) > 1 and (動[1] in ('三', '過', '助', '原')) and (_是數(右[1]) or 右[1] in 數詞.倍數詞 or 右[1] in _限 or (右[1] in _後補 and (not (右[1] in ('in', 'on') and 動[1] == '三'))) or (re.match('[A-Z]', 右[1]) and len(右) > 2 and _是數(右[2]))):
             左動 = next((_動(w) for w in 左[_主長(左) if 缺 == '' else 0:] if _動(w) and w not in _介), None)
             if 缺 == '主動' or (左動 and (左動[1] == 動[1] or 動[1] == '助' or (左動[1] == '助' and (動[1] != '原' or 左動[0] in ('will', 'can', 'did', 'does', 'do'))) or (動[0] in ('put', 'cut', 'let', 'set', 'read', 'hit', 'shut', 'bet', 'spread')) or (動[1] == '原' and 左動[1] == '原'))):
                 新 = '主'

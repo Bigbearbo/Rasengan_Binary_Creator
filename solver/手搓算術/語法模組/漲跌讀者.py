@@ -10,7 +10,7 @@ _停 = '(?!(?:and|or|of|the|a|an|is|was|are|were|for|with|by|in|on|at|than|per|p
 _東 = f'(?:(?P<代>[Ii]t\\b)|(?P<專>{_專})?(?P<物>{_停}(?!it\\b)[a-z][A-Za-z-]*(?: {_停}[a-z][A-Za-z-]*){{0,2}}?))'
 _價 = '(?:price|cost|bill|value)'
 _變名 = '(?:discount|sale|reduction|markdown|increase|decrease|change|price change|price increase|price reduction)s?'
-_率 = '(?:\\d+(?:\\.\\d+)?(?:%| percent)|half)'
+_率 = '(?:\\d+(?:\\.\\d+)?(?:%| percent)|(?:five|ten|fifteen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:-[a-z]+)?) percent|half)'
 _錢 = '(?:\\$ ?[\\d.,]+\\d|\\$\\d|(?:x|[\\d.,]*\\d) (?:dollars?|cents?))'
 _尾 = '(?P<何時>(?: (?:(?:in|during) (?:the |a )?(?:[a-z0-9]+ )?(?:month|week|year|sale)|(?:in|on) [A-Z][a-z]+|last (?:month|week|year)|this (?:month|week|year)))?)'
 

@@ -1,0 +1,54 @@
+{
+ "說明": "買賣三帳.py 用：問句裡哪個字在問哪一本帳。賺＝收－付，賠＝付－收，營收＝只算收的，成本＝只算付的。加一種說法＝加一個字。",
+ "賠": [
+  "lose",
+  "loses",
+  "lost",
+  "loss",
+  "losses"
+ ],
+ "賺": [
+  "profit",
+  "profits"
+ ],
+ "營收": [
+  "revenue",
+  "revenues",
+  "sales",
+  "income",
+  "selling"
+ ],
+ "成本": [
+  "cost",
+  "costs",
+  "expense",
+  "expenses",
+  "expenditure"
+ ],
+ "跟別的混在一起": [
+  "percent",
+  "percentage",
+  "rate",
+  "margin",
+  "average",
+  "each",
+  "per",
+  "if",
+  "more",
+  "less",
+  "than",
+  "before",
+  "after",
+  "tax",
+  "every",
+  "day",
+  "week",
+  "month",
+  "goal",
+  "target",
+  "needed",
+  "need",
+  "not",
+  "without"
+ ]
+}

@@ -35,11 +35,12 @@ def 認別的字(句, 文, 行們):
 
     def 級(t):
         return '比較' if t.tag_ in ('JJR', 'RBR') else '最' if t.tag_ in ('JJS', 'RBS') else ''
+    小 = {*表()['會翻意思的小字'], *表()['分先後的小字'], 'not', "n't"}
     比 = [t.i for t in 文 if t.text.lower() in ('than', 'as')]
 
     def 比的字(t):
         return bool(比) and (t.i in 比 or (t.pos_ == 'AUX' and t.i > 比[0] and (not any((c.dep_ in ('acomp', 'attr', 'dobj') for c in t.children)))) or (t.text.lower() == 'that' and t.tag_ in ('WDT', 'WP')))
-    return [語.行('字', 號(t), 句[t.idx:t.idx + len(t.text)], 原(t), 級(t), t.idx, '認別的字') for t in 文 if 號(t).startswith('字') and (比的字(t) or t.pos_ not in ('PUNCT', 'DET', 'ADP', 'PART', 'CCONJ', 'SPACE', 'AUX', 'SCONJ'))]
+    return [語.行('字', 號(t), 句[t.idx:t.idx + len(t.text)], 原(t), 級(t), t.idx, '認別的字') for t in 文 if 號(t).startswith('字') and (比的字(t) or t.text.lower() in 小 or t.pos_ not in ('PUNCT', 'DET', 'ADP', 'PART', 'CCONJ', 'SPACE', 'AUX', 'SCONJ'))]
 
 def 代名詞(句, 文, 行們):
     return [語.行('代', 號(t), t.text, 表()['代名詞'][t.text.lower()], t.idx, '代名詞') for t in 文 if 號(t).startswith('代')]

@@ -320,9 +320,109 @@
   "borrow",
   "draw"
  ],
+ "收到的": [
+  "get",
+  "gets",
+  "gotten",
+  "got",
+  "receive",
+  "received",
+  "receives"
+ ],
+ "弄一弄": [
+  "wash",
+  "clean",
+  "paint",
+  "polish",
+  "iron",
+  "fold",
+  "count",
+  "label",
+  "dry",
+  "decorate",
+  "sort",
+  "weigh",
+  "measure",
+  "inspect",
+  "check",
+  "repair",
+  "fix",
+  "sharpen",
+  "dust",
+  "wipe",
+  "rinse",
+  "color",
+  "admire",
+  "touch",
+  "examine",
+  "press",
+  "mend",
+  "shine",
+  "scrub",
+  "mark",
+  "tag",
+  "photograph"
+ ],
+ "不平均": [
+  "(?:not|\\w+n't) (?:[a-z]+ ){0,5}(?:equally|evenly|equal|the same (?:number|amount))",
+  "unequally",
+  "unevenly",
+  "different (?:numbers|amounts)"
+ ],
+ "變幾倍": {
+  "doubled": 2,
+  "doubles": 2,
+  "tripled": 3,
+  "triples": 3,
+  "quadrupled": 4,
+  "quadruples": 4
+ },
+ "忘了": [
+  "forget",
+  "fail",
+  "refuse",
+  "neglect",
+  "omit"
+ ],
+ "別的費用": [
+  "shipping",
+  "delivery",
+  "handling",
+  "insurance",
+  "packaging",
+  "tip",
+  "tax",
+  "repair",
+  "installation"
+ ],
  "還的": [
   "return(?:s|ed)?",
   "g[ai]ve(?:s)? back",
   "g[ai]ves? (?:\\d+ [a-z]+ )?back"
+ ],
+ "吃掉": [
+  "eat",
+  "drink",
+  "devour",
+  "gobble",
+  "consume",
+  "finish",
+  "munch",
+  "swallow",
+  "snack"
+ ],
+ "不是剛好": [
+  "at least",
+  "at most",
+  "more than",
+  "less than",
+  "over",
+  "under",
+  "no more than",
+  "no less than",
+  "not quite",
+  "nearly",
+  "almost",
+  "up to"
  ]
 }

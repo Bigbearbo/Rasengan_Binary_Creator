@@ -107,6 +107,7 @@ def 挑一個(讀, 位: int, 候們: list, 原: str) -> tuple:
 def 挑(句: str, 行們: list) -> tuple:
     import 基本
     import 句子成分
+    import 詞形
     from 基本 import 多義的
     詞 = {d['位']: d for d in 語.取欄(行們, '詞')}
     當, 出 = ({}, [])
@@ -120,6 +121,8 @@ def 挑(句: str, 行們: list) -> tuple:
             們 = ['人', '時間']
         elif 們 == ['人'] and 原 in 表()['也能當名字']:
             法 = _讀法(基本.照著讀(句, 當={**當, m.start(): '人'}), m.start(), '人')
+            if 卡['單複'] == '多' and 詞形.幹(m[0].lower()) not in (None, '', m[0].lower()) and (not any((法.合(x) for x in 表()['也能當名字']['東西']))):
+                continue
             if not 法.不通() and (條 := next((x for x in 表()['也能當名字'][原] if 法.合(x)), None)):
                 當[m.start()] = '人'
                 出.append((m.start(), '人', '推的', 條['因'], '人 ' + 原))
@@ -136,6 +139,44 @@ def 挑(句: str, 行們: list) -> tuple:
         if 怎 != '照原來':
             出.append((m.start(), 型 or 原, 怎, 因, ' '.join(們)))
     return (當, 出)
+
+def _可能不是人(字: str) -> bool:
+    import 文法部件 as 部
+    from 基本 import 多義的
+    return 部.主型(字.lower()) not in ('人', '一群人', '不明', '地方', '') or '時間' in 多義的.候選(字) or 字.lower() in ('will', 'may', 'can', 'might')
+
+def 好認的名字(題: str) -> tuple:
+    import 基本
+    import 補空格
+    字們 = {m[0] for m in re.finditer("(?<![\\w'’-])[A-Z][a-z]+(?![\\w-])", 題)}
+    if not (要 := {w for w in 字們 if _可能不是人(w)}):
+        return (題, {})
+    人處, 沒定, 確定 = ({}, {}, {w for w in 要 if w.lower() in ('will', 'may', 'can', 'might')})
+    for 段 in re.finditer('(?:\\b(?:Mr|Mrs|Ms|Dr|St)\\.|\\.(?=\\d)|[^.!?])+[.!?]?', 題):
+        句 = 段[0].strip()
+        起 = 段.start() + 段[0].index(句) if 句 else 0
+        if not (處 := [m for m in re.finditer("(?<![\\w'’-])[A-Z][a-z]+(?![\\w-])", 句) if m[0] in 要]):
+            continue
+        try:
+            行 = 基本.讀(句)
+        except TypeError:
+            return (題, {})
+        型 = {d['位']: d['型別'] for d in 語.取欄(行, '詞')}
+        確定 |= {d['原字'] for d in 語.取欄(行, '詞') if d['號'] in {x['號'] for x in 語.取欄(行, '型') if x['型別'] == '人'}}
+        for m in 處:
+            這 = 型.get(str(m.start()))
+            是時候 = 這 == '時間' or (這 is None and (句[-1:] == '?' or re.search('(?i)\\b(?:in|last|next|by|until|since|during) $', 句[:m.start()])))
+            (人處 if 這 == '人' else {} if 是時候 else 沒定).setdefault(m[0], []).append(起 + m.start())
+    新, 回 = (題, {})
+    for w, 們 in ((w, 們) for w, 們 in 人處.items() if w in 確定):
+        性 = 補空格._性別(w)
+        池 = [n for k in ((性,) if 性 in ('m', 'f') else ('f', 'm')) for n in 表()['好認的名字'][k] if len(n) == len(w) and n not in 題 and (n not in 回)]
+        if not 池:
+            continue
+        for p in 們 + 沒定.get(w, []):
+            新 = 新[:p] + 池[0] + 新[p + len(w):]
+        回[池[0]] = w
+    return (新, 回)
 
 def 讀(句: str) -> list:
     import 基本

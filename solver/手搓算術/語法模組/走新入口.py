@@ -29,7 +29,7 @@ def 選(題: str, 舊: dict) -> dict:
     if 原.get('判') == '答' != 新.get('判') and 舊.get('判') == '答' and 一樣(原['答'], 舊['答']):
         return dict(舊, 判='拒', 答=None, 因=新['因'], 類=新['類'], 來源=新['來源'], 單位=None, 答顯示=None, 答句=None)
     因, 舊源, 問剩 = (str(新.get('因') or ''), str(舊.get('來源')), re.search('(?i)\\b(?:left|remain\\w*)\\b', 題文正規.切句(題)[-1]))
-    if 舊.get('判') == '答' and (舊源.startswith(('每句出事實', '樹讀者', '思考迴圈讀格')) and 是誰的.說不清是誰的(因) and ('那幾個' not in 因) and (not 是誰的.從容器拿的(因)) or (舊源.startswith(('份與整體', '卡:')) and (not 問剩) and 是誰的.題目沒說(因) and ('那幾個' not in 因))):
+    if 舊.get('判') == '答' and (是誰的.他的地方說不清(因) or (舊源.startswith(('每句出事實', '樹讀者', '思考迴圈讀格')) and 是誰的.說不清是誰的(因) and ('那幾個' not in 因) and (not 是誰的.從容器拿的(因))) or (舊源.startswith(('份與整體', '卡:')) and (not 問剩) and 是誰的.題目沒說(因) and ('那幾個' not in 因))):
         return dict(舊, 判='拒', 答=None, 因=新['因'], 類=新['類'], 來源='走新入口', 單位=None, 答顯示=None, 答句=None)
     if 新.get('判') != '答':
         return 寫了沒讀進去.沒懂的那句動到所問(題, dict(舊, 新路={k: 新[k] for k in ('因', '當掉') if 新.get(k)}))

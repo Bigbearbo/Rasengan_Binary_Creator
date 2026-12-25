@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 import 移轉字
 import 詞形
+from 基本 import 查
 from 移轉字 import 動詞表
 from 基本.查 import 用處的字
 from 讀者寫行 import 一句, 名字, 字表
@@ -298,8 +299,13 @@ def 讀後(們, i, 事) -> int:
             事['回'], w.說, i = (True, '動作', i + 1)
         elif w.低 in 字['小詞'] and f"{事['動'].split()[0]} {w.低}" in 動詞表():
             事['動'], w.說, i = (f"{事['動'].split()[0]} {w.低}", '動作', i + 1)
+        elif '值' not in 事 and w.低 == 'all' and (i + 1 < len(們)) and 們[i + 1].數 and re.fullmatch('\\d+', str(們[i + 1].數.值)):
+            事['依'] = (*事['依'], w.數) if w.數 else 事['依']
+            w.說, i = ('哪些', i + 1)
         elif '值' not in 事 and (w.數 and w.低 not in ('another',) or _冠(們, i) or (w.低 == 'the' and i + 1 < len(們) and (們[i + 1].低 == 'rest')) or (w.低 in 字['物代'] and w.低 != 'her' and (i + 1 == len(們) or 們[i + 1].低 in {*字['介詞'], *字['小詞'], *_接}))):
             i = 讀物(們, i, 事)
+        elif '值' not in 事 and _買賣的那一個(們, i, 事):
+            事['值'], 事['物'], 事['份'], i = (w, 們[i + 1:(n := _物尾(們, i + 1))], False, n)
         elif '值' not in 事 and (n := _整堆(們, i)) and (事['向'] == '失') and (事['動'].split()[0] in 字['帶收方']):
             事['值'], 事['物'], 事['份'], i = (w, 們[i + 1:n], False, n)
         elif '值' not in 事 and [x.低 for x in 們[i:i + 3]] == ['a', 'total', 'of'] and (i + 3 < len(們)) and 們[i + 3].數:
@@ -328,6 +334,15 @@ def 讀後(們, i, 事) -> int:
         else:
             raise _不懂(' '.join(們[i:]))
     return i
+
+def _物尾(們, i) -> int:
+    while i < len(們) and re.fullmatch('[a-z][a-z-]*', 們[i]) and (們[i].低 not in {*字['介詞'], *_接, *字['時間']}):
+        i += 1
+    return i
+
+def _買賣的那一個(們, i, 事) -> bool:
+    n = _物尾(們, i + 1)
+    return 們[i].低 == 'the' and (事['動'].split()[0] in 字['花錢買'] or 事['動'].split()[0] in 查.動作是('賣')) and (i + 1 < n) and (not any((w.數 for w in 們))) and ((詞形.幹(們[n - 1].低) or 們[n - 1].低) == 們[n - 1].低) and (們[n - 1].低 not in 查.用處的字('其餘', '又一份'))
 
 def _整堆(們, i):
     k = i + 1

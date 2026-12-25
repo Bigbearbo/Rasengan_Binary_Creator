@@ -98,6 +98,39 @@
    "unripe"
   ]
  ],
+ "組說明": "一個意思好幾個字：甲那排隨便一個和乙那排隨便一個，都是不是這個就是那個。地方有人占著／空著：有人用就不是空的。訂走了不等於裡面有人，只跟還能訂的相反（booked 26 間，問 empty 幾間 → 不知道）。full／empty 說一杯裡面多少時有中間，不放。（視窗opus11號 12-24，修理計劃 07）",
+ "組": [
+  {
+   "名": "占著",
+   "甲": [
+    "occupied",
+    "taken",
+    "filled"
+   ],
+   "乙": [
+    "empty",
+    "unoccupied",
+    "vacant",
+    "free",
+    "available",
+    "untaken",
+    "unfilled"
+   ]
+  },
+  {
+   "名": "訂走",
+   "甲": [
+    "booked",
+    "reserved"
+   ],
+   "乙": [
+    "available",
+    "free",
+    "unbooked",
+    "unreserved"
+   ]
+  }
+ ],
  "否定字頭": [
   "un",
   "in",

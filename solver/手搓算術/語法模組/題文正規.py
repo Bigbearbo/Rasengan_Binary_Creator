@@ -31,10 +31,17 @@ def 去題號(q: str) -> str:
     return q[m.end():]
 _上下午後小寫 = re.compile('\\b[aApP]\\.[mM]\\.\\s+[a-z]')
 
+@functools.lru_cache(maxsize=1)
+def _縮寫樣():
+    return re.compile('\\b(?:' + '|'.join((re.escape(w) for w in 載()['縮寫合併_縮寫'])) + ')\\.\\s')
+
+def _有縮寫(q: str) -> bool:
+    return bool(_縮寫樣().search(q))
+
 def 切句(q, 模式=None, maxsplit=0) -> list:
     if 模式 is None:
         q = str(q or '').strip()
-        if not _上下午後小寫.search(q):
+        if not _上下午後小寫.search(q) and (not _有縮寫(q)):
             return re.split('(?<=[.!?])\\s+', q, maxsplit=maxsplit)
     if 模式 == '句號':
         return _句號切句(q)

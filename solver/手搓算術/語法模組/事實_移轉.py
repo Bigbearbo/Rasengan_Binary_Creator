@@ -40,6 +40,8 @@ class 移轉(一種):
                 if 前 and 前[-1][4] == '外' and _同物(看.帳, f[5], 前[-1][5]) and any((d['代號'] == f[3] and (not d['原字']) for d in 看.空們)):
                     return (None, 'them 是剛掉出去的那幾個，還是手上全部，沒說')
                 return ('全部', '吃了 them：指整批，沒另外說幾個')
+            if 字 == 'the' and 看.動詞(f) in 動作是('買', '賣') and any((格 == '物' and (詞形.幹(w.split()[-1].lower()) or w.split()[-1].lower()) == w.split()[-1].lower() for 格, _, w in 看.文們(f))):
+                return ('1', 'the 就是講過的那一件')
             if 字 in 字表()['指整堆的字']:
                 return ('全部', f'{字} 那一堆，沒說幾個：全部')
             名字 = any((格 == '物' and w.lower() == 字 and w[:1].isupper() for 格, _, w in 看.文們(f)))
@@ -64,7 +66,7 @@ class 移轉(一種):
         自己, 前 = (set(帳.可能是(f[4] if 來空 else f[3])), [g for g in 帳.事實 if g[1] != f[1]])
         if 看.角色(f) in 字表()['還的動作']:
             return list({p: f'{g[1]} 過手的' for g in 前 if g[0] == self.名 and _同物(帳, f[5], g[5]) for 對, q in [(g[4], g[3]) if 來空 else (g[3], g[4])] if set(帳.可能是(q)) & 自己 for p in 帳.可能是(對) if p in 帳.提過}.items())
-        if any((g[0] == '量' and (g[3] in ('外', '那裡') or (來空 and g[3] in 帳.提過 and (帳.提過[g[3]].類 in ('容器', '物品', '地方')))) and _同物(帳, f[5], g[4]) for g in 前)):
+        if any((g[0] == '量' and (帳.填.get(g[3], g[3]) in ('外', '那裡') or (來空 and g[3] in 帳.提過 and (帳.提過[g[3]].類 in ('容器', '物品', '地方')))) and _同物(帳, f[5], g[4]) for g in 前)):
             前 = [g for g in 前 if not 拿(g[0]).是事件]
         有 = {p: f'{g[1]} 有這樣東西' for g in 前 for 主, o in 看.帳格(g) if _同物(帳, f[5], o) or _同物(帳, o, f[5]) or 是誰的.算在裡面(f[5], o, 帳.提過) for p in 帳.可能是(主) if p in 帳.提過}
         if 來空 and 自己 & {*有}:

@@ -20,8 +20,8 @@ def _參(a, 名, 預設=None):
 
 def 讀檔(p):
     out = []
-    if p.lower().endswith(('.jsonl', '.json')):
-        原 = open(p, encoding='utf-8-sig').read()
+    原 = open(p, encoding='utf-8-sig').read()
+    if p.lower().endswith(('.jsonl', '.json')) or re.match('\\s*(?:\\[\\s*)?\\{\\s*\\"', 原):
         try:
             物們 = json.loads(原)
             物們 = 物們 if isinstance(物們, list) else [物們]
@@ -41,7 +41,7 @@ def 讀檔(p):
         if 工具夾 not in sys.path:
             sys.path.insert(0, 工具夾)
         import 題目入口
-        for i, x in enumerate(題目入口.切題(open(p, encoding='utf-8-sig').read()), 1):
+        for i, x in enumerate(題目入口.切題(原), 1):
             out.append({'號': i, '文': x['題'], '標': x['答'], '類': ''})
     return [t for t in out if t['文']]
 
@@ -73,10 +73,8 @@ def _同(a, b):
         return any((_同(a, x) for x in s.split('&')))
     if s == '爭議' or s.startswith('爭議:'):
         return s == '爭議' or any((_同(a, x) for x in s.split(':', 1)[1].split('|')))
-    try:
-        return Fraction(str(a).replace(',', '').replace('$', '')) == Fraction(str(b).replace(',', '').replace('$', ''))
-    except (ValueError, ZeroDivisionError):
-        return str(a).strip().lower() == str(b).strip().lower()
+    from 工具.對答案 import 同
+    return 同(a, b)
 _當掉字 = re.compile('^例外(?![一-鿿])|程式出錯|例外\\s*[：:]?\\s*[A-Za-z_.]*(?:Error|Exception|Interrupt|Iteration|Exit|Expired)\\b')
 
 def 判分(判, 答, 標, *, 答們=None, 收據=None, 比=_同):
@@ -101,7 +99,8 @@ def 判分(判, 答, 標, *, 答們=None, 收據=None, 比=_同):
             return '拒'
         要 = s.split('、')
         return '對' if isinstance(答們, (tuple, list)) and len(答們) == len(要) and all((比(x, y) for x, y in zip(答們, 要))) else '錯'
-    選項 = ['拒' if x.strip() in ('x', 'None') else x.strip() for x in s.split('&') if x.strip()]
+    from 工具.對答案 import 該拒
+    選項 = ['拒' if 該拒(x) else x.strip() for x in s.split('&') if x.strip()]
     if not 有答:
         return '該拒對' if any((x.startswith('拒') for x in 選項)) else '拒'
     if '&' in str(答) and '&' in s:

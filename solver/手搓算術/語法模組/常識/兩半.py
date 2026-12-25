@@ -7,7 +7,8 @@ from pathlib import Path
 def _表() -> dict:
     import 詞形
     出 = {}
-    for a, b in json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['對']:
+    表 = json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))
+    for a, b in [*表['對'], *((x, y) for 組 in 表['組'] for x in 組['甲'] for y in 組['乙'])]:
         for x, y in ((a, b), (b, a)):
             for 形 in {x, 詞形.幹(x) or x}:
                 出.setdefault(形, set()).add(y)
@@ -15,6 +16,22 @@ def _表() -> dict:
 
 def 另一半(字: str) -> frozenset:
     return frozenset(_表().get(字.lower(), ()))
+
+@lru_cache(1)
+def 平常是樣子的字() -> frozenset:
+    占 = {w for 組 in _組們() for w in 組['甲'] + 組['乙']}
+    return frozenset(占 | {w for w, 們 in _表().items() if not any((相反(x, w) for x in 們))})
+
+@lru_cache(1)
+def _組們() -> list:
+    return json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['組']
+
+def 還有別種(字: str) -> bool:
+    return any((字.lower() in 組['甲'] + 組['乙'] for 組 in _組們()))
+
+@lru_cache(1)
+def 占地方的字() -> frozenset:
+    return frozenset((w for 組 in _組們() for w in 組['甲']))
 
 @lru_cache(1)
 def _字頭() -> tuple:

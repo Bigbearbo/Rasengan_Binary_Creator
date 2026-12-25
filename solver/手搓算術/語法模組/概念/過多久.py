@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import re
 import 螺旋語 as 語
 from .一趟 import _不懂, 說何時, 看趟
 from 基本.查 import 字的用處
@@ -13,7 +14,23 @@ def 讀(行們: list) -> list:
             raise _不懂('還有一段時間沒放進去')
     except _不懂 as e:
         return [語.行('不懂', '過多久', str(e), '')]
-    return [語.行('過', *x[:-1]) for x in dict.fromkeys(出)]
+    動們 = {v['號']: v['情形'] for v in 料.動們}
+    同時 = [(d['號'], '同時', '', '', d['對誰'], 動們[d['號']]) for d in 語.取欄(行們, '連') if d['怎麼連'] == '當時' and {d['號'], d['對誰']} <= {*動們}]
+    return [語.行('過', *x) for x in dict.fromkeys([*(x[:-1] for x in 出), *同時, *_哪一點(行們, 料, 動們)])]
+
+def _哪一點(行們, 料, 動們) -> list:
+    出 = []
+    for n in 語.取欄(行們, '數'):
+        卡 = 料.卡.get(n['跟'], {})
+        後 = next((k['原字'] for k in 料.卡.values() if n['位'] and k['位'] and (int(k['位']) == int(n['位']) + len(n['原字']) + 1) and re.fullmatch('(?i)[ap]\\.?m\\.?', k['原字'])), '')
+        鐘 = bool(後) or ':' in n['原字'] or bool(re.fullmatch('(?i)[ap]\\.?m\\.?', 卡.get('原字', '')))
+        for 動 in 動們:
+            們 = [d for d in 料.角.get(動, []) if d['誰'] == n['跟'] and n['跟'] and (d['角色'] in ('時', '處', '久'))]
+            if 鐘 and (d := next((d for d in 們 if d['角色'] == '時'), None)):
+                出.append((動, {'from': '從', 'to': '到', 'until': '到', 'till': '到'}.get(d['依據'].lower(), '在'), n['原字'], 後, '鐘面', 動們[動]))
+            elif not 鐘 and any((d['依據'].lower() == 'in' for d in 們)) and (re.fullmatch('1[5-9]\\d\\d|20\\d\\d', n['值']) if 卡.get('原形') != 'year' else 卡.get('單複') == '單' and re.fullmatch('x|91|1[5-9]\\d\\d|20\\d\\d', n['值'])):
+                出.append((動, '在', n['值'], 'year', '西元', 動們[動]))
+    return 出
 
 def _一件(料, 動) -> list:
     號, 出 = (動['號'], [])
@@ -24,7 +41,7 @@ def _一件(料, 動) -> list:
                 continue
             出.append(_行(料, 動, 向, t, '現在' if '往前' in 字的用處(料.字(x)) else '前一件'))
         elif d['角色'] == '時' and 料.型別(x) == '時間' and _有數(料, x) and (向 := _向(依)):
-            出.append(_行(料, 動, 向, x, '現在' if 動['情形'] == '還沒' else '前一件'))
+            出.append(_行(料, 動, 向, x, '現在' if 動['情形'] == '還沒' or 向 == '往前' else '前一件'))
         elif d['角色'] == '時' and 料.型別(x) == '時間' and _有數(料, x) and ('這段時間' in 依):
             出.append(_行(料, 動, '之內', x, ''))
         elif d['角色'] == '時' and (向 := _向(依)):

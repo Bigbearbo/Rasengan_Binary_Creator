@@ -161,6 +161,8 @@ class 句料(查行):
         片, 走 = 文法部件.自己走(v['原字'], 小, self.類.get(v['號'], ''), self.卡.get(主[0], {}).get('原形', '') if 主 else '')
         if not 走 or len(主) != 1 or 主[0] == '空' or (self.型別(主[0]) in ('時間', '度量', '錢', '地方')) or (not (self._一個人(主[0]) and (v['原形'] == 'get' or v['原形'] in 字['上下車'] or (not self.字(主[0])[:1].isupper())) or any((n['怎麼跟'] in ('幾個', '其中', '省略') for n in self.數.get(主[0], []))))):
             return None
+        if self._只是一個(主[0]) and any((r['角色'] == '時' and r['依據'] == 'at' and self.數.get(r['誰']) for r in self.角.get(v['號'], []))):
+            return None
         if 受 and (走 == '離開' or len(受) > 1 or (self.數.get(受[0]) and (not self._只是一個(受[0]))) or (self.型別(受[0]) not in ('一群人', '地方', '車', '容器', '不明'))):
             return None
         return (' '.join([v['原形'], *片.split(' ')[1:]]), '自己失' if 走 == '離開' else '自己得')

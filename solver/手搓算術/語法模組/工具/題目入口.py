@@ -40,10 +40,8 @@ def 切題(文):
     return 題們
 
 def _同(a, g):
-    try:
-        return Fraction(str(a)) == Fraction(str(g).replace(',', '').replace('$', ''))
-    except Exception:
-        return str(a).strip() == str(g).strip()
+    from 工具.對答案 import 同
+    return 同(a, g)
 
 def _數(v):
     try:

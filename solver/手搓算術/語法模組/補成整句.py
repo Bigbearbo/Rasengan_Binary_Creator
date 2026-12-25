@@ -67,7 +67,12 @@ def _補名詞(s: str) -> list:
         return f"{k[0][:k.end('接') - k.start()]}{k['n2']} {k['物']} "
     新 = re.sub(f'(?<!between )(?<!from )(?<![\\d:/.])(?P<n>{_數}) (?P<物>(?!{_介}|dollars?\\b|percent\\b|more\\b|times\\b|of\\b)[a-z]+(?: (?!{_介}|each\\b|of\\b|and\\b)[a-z]+)?)(?P<接> {_介}[^\\d,.;]*?,? and )(?P<n2>{_數}) (?={_介}(?! \\d))', 換, s)
     return [新]
-_一位 = '(?:[A-Z][a-z]+|(?:[Aa]n?|[Tt]he) [a-z]+)'
+_一位 = '(?:[A-Z][a-z]+|(?:[Aa]n?|[Tt]he|[Mm]y|[Oo]ur|[Hh]is|[Hh]er|[Tt]heir) [a-z]+)'
+
+def _我的(題: str) -> str:
+    if re.search('\\b(?:I|me|mine|we|us|ours)\\b', 題):
+        return 題
+    return re.sub('\\b([Mm]y|[Oo]ur) (?=[a-z]+\\b(?! [A-Z]))(?!own\\b)', lambda m: 'The ' if m[1][0].isupper() else 'the ', 題)
 
 def _兩人各做(s: str) -> list | None:
     m = re.match(f'^(?P<甲>{_一位}) (?P<v>[a-z]+) (?P<量>{_數} (?!more\\b|fewer\\b|less\\b|times\\b)[a-z]+(?: [a-z]+)?) and (?P<乙>{_一位}) (?P<v2>[a-z]+) (?P<量2>{_數} [^,;\\d]+)$', s)
@@ -102,6 +107,7 @@ def 照題(題: str) -> str:
     import 題文正規
     if _停[0]:
         return 題
+    題 = _我的(題)
     出 = []
     for s in 題文正規.切句(題):
         if not s.endswith('.') or not re.search(f'\\d|\\b{_字式}\\b', s, re.I):

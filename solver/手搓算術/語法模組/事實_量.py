@@ -20,6 +20,8 @@ class 量(一種):
             return ('+'.join(sorted(全)), '沒說是誰的，算全部')
         if f[5] == 'x' and 出過 and self._別人自己也有(f, 看, 出過):
             出過 = set()
+        if f[5] == 'x' and 出過 and (not self._自己有(f, 看, set()) & 出過) and (堆 := self._那一堆(f, 看)):
+            return (堆, '拿的人自己沒有，剩的是這一堆')
         候 = [(p, f'{事} 有那樣東西') for p, 事 in 有的人.items() if not 出過 or p in 出過]
         if not 候 and f[5] == 'x':
             近 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if 填.get(o, o) in 看.帳.提過 and 填.get(p, p) in 看.帳.提過 and 看.同類(填.get(f[4], f[4]), [填.get(o, o)])}
@@ -30,6 +32,13 @@ class 量(一種):
         if 看.說的時候(f) != '現在' and f[5] != 'x' and ('那裡' not in 有的人):
             候.append(('那裡', '沒說在哪'))
         return {空['代號']: 候}
+
+    @staticmethod
+    def _那一堆(f, 看) -> str:
+        填, 提過 = (看.帳.填, 看.帳.提過)
+        處們 = {填.get(g[3], g[3]) for g in 看.帳.事實 if g[0] == '量' and g[1] != f[1] and (填.get(g[4], g[4]) == 填.get(f[4], f[4]))}
+        處, = 處們 if len(處們) == 1 else ('',)
+        return 處 if 處 == '那裡' or (處 in 提過 and 提過[處].類 in ('容器', '物品', '地方')) else ''
 
     @staticmethod
     def _加不得(f, 看) -> bool:

@@ -67,6 +67,26 @@ def _是假如(問句: str, 前文: str) -> bool:
     末句 = re.split('(?<=[.!?]) +', 前文.strip())[-1]
     return bool(re.search('(?i)\\b(?:if|had|were)\\b', 問句) or re.match("(?:[A-Z][\\w']*|(?:The|His|Her|Their|A|An) [\\w' ]+?) (?:had|were|was)\\b", 末句))
 
+def _做過的(s: str) -> str:
+    import 字義
+    import 骨架
+    import 詞形
+    s = re.sub(f"(?i),? (?:{'|'.join(字義._詞['到現在為止'])})$", '', s)
+    from 基本.剖 import _做過了, _過去分詞
+    文 = [t for t in 骨架._剖(s + '?')]
+    if not 文 or 文[0].text.lower() != 'how':
+        return s
+    文 = 文[0].doc
+    字 = [t.text for t in 文][:-1]
+    if (m := re.fullmatch('(?i)(how many .+?) (has|have) ((?:the |his |her |their )?[A-Za-z]+(?: and [A-Za-z]+)?) left', s)):
+        return f"{m[1]} {('does' if m[2].lower() == 'has' else 'do')} {m[3]} have left"
+    if (i := _做過了(文, 0)) is None:
+        return s
+    j = next((t.i for t in 文[i + 2:] if t.text[0].islower() and _過去分詞(t.text.lower())), None)
+    if j is None or 字[j - 1].lower() == 'been' or 文[j - 1].pos_ == 'DET':
+        return s
+    return s[:文[i].idx] + 'did' + s[文[i].idx + len(文[i].text):文[j].idx] + (詞形.查動詞(字[j].lower()).get('原形') or 字[j]) + s[文[j].idx + len(字[j]):]
+
 def _換成描述(問句: str, 前文: str) -> str:
     import 問什麼
     if (前 := 前文.strip()) and (新 := 問什麼.照題(f'{前} {問句.strip()}')) != f'{前} {問句.strip()}' and 新.startswith(前):
@@ -210,6 +230,8 @@ def _接(詞們) -> str:
     return ''.join((t.text + t.whitespace_ for t in 詞們)).strip()
 
 def 還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
+    if (m := re.match('(?i)^(how .+?)\\s*\\?\\s*$', 問句.strip())):
+        問句 = _做過的(m[1]) + '?'
     if 省物:
         if (換 := _換成描述(問句, 前文)) is None:
             return None

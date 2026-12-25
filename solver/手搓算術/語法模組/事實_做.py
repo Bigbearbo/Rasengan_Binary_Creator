@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 import importlib.util
 import re
+from fractions import Fraction as F
 import 補空格
 import 螺旋語 as 語
-from 事實種類 import 一種, 拿, 登記
-from 讀者寫行 import 字表
+from 事實種類 import 一種, 分不清, 性質, 拿, 登記
+from 讀者寫行 import 字表, 數們
 
 @登記
 class 做(一種):
@@ -27,8 +28,46 @@ class 做(一種):
         有 = {補空格.動詞原形(x) for x in 概念詞.說法('量·持有動詞')} | {'have'}
         return 填.get(參[2], 參[2]) in 問物 if 參[2] != '無' and 補空格.動詞原形(參[1]) in 有 else None
 
+    @staticmethod
+    def _同一件(f, 要, 看) -> bool:
+        if 要[0] not in ('移轉', '取分') or '沒做的' not in 性質(f):
+            return False
+        人, 我 = (要[3] if 要[3] != '外' else 要[4], 看.換(f[3], 看.帳.填))
+        同人 = 我 == 人 if 我 not in ('無', '沒說') else 要[5] == 看.換(f[5], 看.帳.填)
+        return 同人 and 補空格.動詞原形(f[4].split('·')[0]) == 補空格.動詞原形(看.動詞(要).split('·')[0]) and (f[6] == '無' or 要[4] == '外' or 看.換(f[6], 看.帳.填) == 要[4])
+
+    @staticmethod
+    def _沒做們(看) -> list:
+        return [f for f in 看.帳.事實 if f[0] == '做' and '沒發生' in 性質(f) and (看.角色(f) == '沒做')]
+
+    def 接手(self, 要, 事們, 看):
+        return any((self._同一件(f, 要, 看) for f in self._沒做們(看)))
+
+    def 找(self, 要, 事們, 看):
+        人, 物 = (要[3] if 要[3] != '外' else 要[4], 要[5])
+        件們 = [f for f in self._沒做們(看) if self._同一件(f, 要, 看)]
+        有 = [f for f in 事們 if f[0] == '量' and f[3] in (人, '那裡') and (f[4] == 物) or (f[0] == '移轉' and f[4] == 人 and (f[5] == 物) and (f[3] == '外'))]
+        if len(件們) != 1 or len(有) != 1 or len([f for f in 事們 if f[0] not in ('做', '早於')]) != 1:
+            raise 分不清('沒做的有幾個說了，做了的那些是從哪一堆算，沒說清楚')
+        沒 = next((d.值 for d in 數們(性質(件們[0])['沒做的'].strip('"'))))
+        全 = 有[0][5] if 有[0][0] == '量' else 有[0][6]
+        if not re.fullmatch('\\d+(?:/\\d+)?', str(全)) or not re.fullmatch('\\d+(?:/\\d+)?', str(沒)) or F(str(沒)) > F(str(全)):
+            raise 分不清('沒做的比全部還多，或全部有幾個沒說')
+        return (str(F(str(全)) - F(str(沒))), '')
+
+    def _沒做卻有關(self, f, 要, 看):
+        if 看.角色(f) != '沒做' or self._同一件(f, 要, 看):
+            return None
+        物 = 看.換(f[5], 看.帳.填)
+        問物 = 要[4] if 要[0] == '量' else 要[5] if len(要) > 5 else ''
+        if '沒做的' in 性質(f) and 物 in (問物, '無', '沒說'):
+            return '有幾個沒做說了，其他的做了沒，沒說'
+        return None
+
     def 沒算到(self, f, 要, 看):
         import 文法部件
+        if 看.角色(f) == '沒做':
+            return self._沒做卻有關(f, 要, 看)
         if 要[0] in ('做量', '做率'):
             import 事實_做量
             受 = 看.換(f[5], 看.帳.填) if f[5] != '無' else f[3]

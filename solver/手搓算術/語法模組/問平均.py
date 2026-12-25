@@ -184,6 +184,9 @@ def _有誰(題: _一題) -> tuple:
         單 = 'years' if 種 == '年齡' else _單位(題, 種)
         是 = lambda o: o in 提過 and _單(提過[o].字) == _單(單)
         誰 = 比兩邊(((f, *([f[3]] if f[0] == '量' else f[3:5])) for f in 題.表 if f[0] == '量' and 是(f[4]) or (f[0] in ('比較', '比倍差') and 是(f[5]))))
+        if 種 == '年齡':
+            import 事實_時間點
+            誰 |= {x for f in 題.表 for x in 事實_時間點.說誰幾歲(f)}
         return (誰, (lambda 名: f'{名} is x years old.') if 種 == '年齡' else lambda 名: f'{名} weighs x {單}.')
     if 種:
         raise _不行(f'平均{種}還不會')
@@ -229,10 +232,22 @@ def _用完(問句: str, 均: dict) -> None:
     有 = {w.lower() for v in 均.values() for w in re.findall('[A-Za-z]+', v)} | _不算
     if (剩 := [w for w in re.findall('[A-Za-z]+', 問句) if w.lower() not in 有 and w.lower() not in 數詞.個 and (_單(w) not in {*map(_單, 有)})]):
         raise _不行(f"問句的 {'、'.join(剩)} 沒用到")
+_差 = re.compile('What (?:is|was) the difference (?:between|in) (?:the numbers? of (?P<物>[a-z]+(?: [a-z]+)?) (?P<群>they (?:have|has|had)|(?P<甲>[A-Z][A-Za-z. ]*?) (?P<動>[a-z]+) and the number of (?P=物) (?P<乙>[A-Z][A-Za-z. ]*?) (?P=動))|(?P<屬>their (?P<量>age|height|weight)s?))\\?')
+
+def _問差(問句: str) -> tuple:
+    m = _差.fullmatch(問句)
+    if not m:
+        return ('', [])
+    if m['量']:
+        return (f"What is the average {m['量']} of them?", [])
+    做 = m['群'] if not m['甲'] else 'they ' + {'has': 'have'}.get(m['動'], m['動'])
+    return (f"What is the average number of {m['物']} {做}?", [m['甲'], m['乙']] if m['甲'] else [])
 
 def 答(描述: list, 問句: str, 行們: list, 用: list):
     import 基本
     import 描述入口 as 入
+    差, 點名 = _問差(問句)
+    問句 = 差 or 問句
     if 'average' not in 問句.lower() and 'mean' not in 問句.lower():
         return None
     讀出 = 讀問句(基本.讀(問句))
@@ -242,6 +257,8 @@ def 答(描述: list, 問句: str, 行們: list, 用: list):
     if 語.種類(讀出[0]) == '不懂':
         return 拒(語.拆(讀出[0])[1]['詞'])
     均 = 語.取欄(讀出, '均')[0]
+    if 點名:
+        均['群'], 讀出 = ('、'.join(點名), [語.改(讀出[0], 群='、'.join(點名)), *讀出[1:]])
     try:
         _用完(問句, 均)
         題 = _一題(入, 描述, 行們, 用, 均)
@@ -251,5 +268,10 @@ def 答(描述: list, 問句: str, 行們: list, 用: list):
         值, N = _每段時間(題, 問句) if 每 and '時間' in 文法部件.型別(_單(每)) else _每一件(題) if 每 and '人' not in 文法部件.型別(_單(每)) else _一群(題, 問句)
     except _不行 as e:
         return 拒(str(e))
+    if 差:
+        if N != 2 or len(題.問過) != 2:
+            return 拒('問差多少，可是不是剛好兩個')
+        大, 小 = sorted((v for _, v, _ in 題.問過), reverse=True)
+        return {'判': '答', '答': 大 - 小, '因': '', '選': [語.行('選', '差', f'{大}－{小}', '；'.join((f'{s} → {v}' for s, v, _ in 題.問過)), 我)], '表': '\n'.join((r['表'] for _, _, r in 題.問過)), '問行們': [*讀出, *(x for _, _, r in 題.問過 for x in r['問行們'])]}
     選 = [語.行('選', '平均', f"{(sum((v for _, v, _ in 題.問過)) if len(題.問過) > 1 and 題.問過[0][0].count(' in total') == 0 else 題.問過[-1][1])}÷{N}", '；'.join((f'{s} → {v}' for s, v, _ in 題.問過)), 我)]
     return {'判': '答', '答': 值, '因': '', '選': 選, '表': '\n'.join((r['表'] for _, _, r in 題.問過)), '問行們': [*讀出, *(x for _, _, r in 題.問過 for x in r['問行們'])]}

@@ -443,6 +443,8 @@ class 做量(_做):
                 return (f"{_名(走[0], '時')} / ({倍})", '')
             鐘 = [t for t in 趟們 if t.類 in ('起', '止')]
             if not 中 and [t.類 for t in 鐘] == ['起', '止'] and (種 == '時'):
+                if len({t.主 for t in 鐘} - {'無'}) > 1:
+                    return (None, '出發的和到的不是同一個人')
                 return (f"({_名(鐘[1], '鐘')} - {_名(鐘[0], '鐘')}) / ({倍})", '')
         else:
             中 = [t for t in 趟們 if t.類 in ('走', '做') and t.主 in 人們 and (_同一件 if '花' in 角 or t.花 else _同動作)(t.動, {要[4].lower()})]
@@ -702,6 +704,7 @@ def _接幾隻(事們, 要, 看) -> list:
 
 @登記
 class 做率(_做):
+    說每一個 = True
     分單複 = False
     名, 看同問 = ('做率', True)
 

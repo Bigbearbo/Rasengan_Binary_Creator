@@ -56,7 +56,8 @@ def _整群(料, n) -> dict:
     if any((m is not n and m['值'][:1].isdigit() for m in 料.數.get(n['跟'], []))):
         return n
     位 = int(n['位'] or 0)
-    前面有 = 位 == 0 or any((d['位'] and int(d['位']) + len(d.get('原字') or d['修']) + 1 == 位 for 頭 in ('字', '詞', '動', '代', '數', '修') for d in 料.全部(頭)))
+    沒讀 = {d['號'] for d in 料.全部('沒讀')}
+    前面有 = 位 == 0 or any((d.get('號') not in 沒讀 and d['位'] and (int(d['位']) + len(d.get('原字') or d['修']) + 1 == 位) for 頭 in ('字', '詞', '動', '代', '數', '修') for d in 料.全部(頭)))
     return {**n, '值': '1', '怎麼跟': '其中', '整群': '是' if 前面有 else '不知道'}
 
 def _成分(料, n) -> bool:

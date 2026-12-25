@@ -7,7 +7,7 @@ import 占位讀者
 import 文法部件
 from 讀者寫行 import 一句
 _約 = set('about around approximately roughly nearly almost over under least most some several few many dozen dozens couple pair half quarter third enough or between up'.split())
-_停 = _約 | set('in on at inside under with from for to by and but or while that which who whose each every than as now left remaining altogether total all today still then after before when if so because per worth\nis are was were has have had initially originally first together combined of costing weighing containing during until since more fewer less yesterday tomorrow there only just'.split())
+_停 = _約 | set('in on at inside under with from for to by and but or while that which who whose each every than as now left remaining altogether total all today still then after before when if so because per worth\nis are was were has have had initially originally first together combined of costing weighing containing during until since ago more fewer less yesterday tomorrow there only just'.split())
 _起 = 'at first|originally|initially|to start with|to begin with|at the (?:start|beginning)|in the beginning'
 _今 = 'now|left|remaining|still|in the end|at the end|today|currently'
 _時字 = 'noon|midnight|night|morning|afternoon|evening|end|day|week|month|year|lunch|dinner|breakfast|monday|tuesday|wednesday|thursday|friday|saturday|sunday'
@@ -110,6 +110,8 @@ def _東西們(筆, 起: int, 迄: int) -> list:
             筆.用到('錢', 字[0][0], k.start(1))
             字, j = ([k.span(1)], k.end())
         詞們 = [句[slice(*x)] for x in 字]
+        if 詞們[1:2] == ['of'] and 詞們[0] in ('year', 'years'):
+            raise _不懂(詞們[0])
         if 詞們 and 詞們[0] in ('hundred', 'thousand', 'million', 'billion', 'trillion'):
             raise _不懂(詞們[0])
         for 甲, 乙 in zip(詞們, 詞們[1:]):

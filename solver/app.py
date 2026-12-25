@@ -257,11 +257,17 @@ def _col_ans(d):
     return "拒", None
 
 
+def _may_refuse(gold):
+    """標答寫「不該答」：Answer: refuse、3 & refuse、拒。"""
+    from 工具.對答案 import 該拒
+    return gold is not None and any(該拒(x) for x in str(gold).split("&"))
+
+
 def _verdict(ans, gold):
     if gold is None:
         return "—"
-    if ans is None and "&" in str(gold) and "拒" in gold_split(gold)[0].split("&"):
-        return "✅ 對"
+    if ans is None and _may_refuse(gold):
+        return "✅ 對（refusal expected / 本來就不該答）"
     if ans is None:
         return "—（no answer / 未作答）"
     return "✅ 對" if _same(ans, gold) else f"❌ 錯（gold / 標答 {gold}）"
@@ -288,7 +294,7 @@ def _same(ans, gold):
     12-21：標答帶單位只比數字（單位另欄對，見 驗證.py）。"""
     gold = gold_split(gold)[0]
     if "&" in str(gold):
-        return any(_same(ans, x) for x in str(gold).split("&") if x not in ("拒", "refuse"))
+        return any(_same(ans, x) for x in str(gold).split("&") if not _may_refuse(x))
     s = str(ans)
     cands = {s.split("（")[0].strip(), s.split(" (")[0].strip()}
     m = re.search(r"≈\s*(-?[\d.,]+)", s)
@@ -479,7 +485,7 @@ MAX_FILE_PROBLEMS = 5000  # 12-22 使用者 12:09「本來就只能一次500題�
 
 def _file_judge(d, gold):
     col, ans = _col_ans(d)
-    if col == "拒" and "&" in str(gold) and "拒" in gold_split(gold)[0].split("&"):      # 3&拒：答 3 或拒答都給過
+    if col == "拒" and _may_refuse(gold):      # 3&拒：答 3 或拒答都給過；標答寫 refuse：拒答才對
         return "對", col, ans
     if col != "主":
         return ("通報" if col == "通報" else "拒"), col, ans
@@ -494,15 +500,10 @@ def test_file(f, version=FACT):
     import tempfile
     import 跑檔
     if f is None:
-        return "Upload a .jsonl / .json / .txt file first. / 請先上傳題檔。", None
+        return "Upload a text file first (JSON Lines, JSON, or plain text). / 請先上傳題檔。", None
     path = getattr(f, "name", f)
     try:
-        if str(path).lower().endswith((".json", ".jsonl")):
-            items = 跑檔.讀檔(path)
-        else:
-            # 12-22 使用者 13:55「放檔案測試好像沒有做貼題目那裡的格式處理？同一批題放檔案100拒絕，題目有題號」→ 文字檔跟貼題走同一個 切題
-            items = [{"號": i, "文": x["題"], "標": x["答"], "類": ""}
-                     for i, x in enumerate(ENTRY.切題(open(path, encoding="utf-8-sig").read()), 1)]
+        items = 跑檔.讀檔(str(path))          # 看內容分 JSON Lines／JSON／純文字，不看副檔名；純文字跟貼題走同一個 切題
     except Exception as ex:     # noqa: BLE001
         return f"Could not read the file / 讀不了這個檔：{type(ex).__name__}: {str(ex)[:200]}", None
     if not items:
@@ -625,15 +626,18 @@ with gr.Blocks(title="Speaking Python") as demo:
         _solve_tab(version)
     with gr.Tab("Test a file / 上傳題檔"):
         gr.Markdown(
-            f"Upload a problem file (at most {MAX_FILE_PROBLEMS} problems) to see right / wrong / refused. "
-            "Formats: `.jsonl` / `.json` with a question field (`question`, `problem`, `text`, `題`, or SVAMP `Body`+`Question`) "
-            "and an optional answer field (`answer`, `label`, `gold`, `標答`; GSM8K `#### 42` endings are handled) and optional `type`; "
-            "`.txt` with problems separated by a blank line or `---` and an `Answer: 42` line; a unit may follow the number "
-            "(`Answer: 5 apples`, `Answer: 90 km/h`; two accepted answers: `Answer: 80 & 81 dollars`) — number and unit are graded separately, the answer sentence is not graded.  \n"
-            "答案行可帶單位（數字在前、單位在後、可省）：數字和單位分開對，答句不對。"
-            "上傳題檔（最多 500 題）看對／錯／拒；有分類欄就分類小計；可下載逐題結果。"
-            "")
-        up = gr.File(label="Problem file / 題檔（.jsonl / .json / .txt）", file_types=[".jsonl", ".json", ".txt"])
+            f"Upload a problem file, at most **{MAX_FILE_PROBLEMS}** problems, to see right / wrong / refused. The format is detected from the content, not the file name.\n\n"
+            "| Format | How to write it |\n|---|---|\n"
+            "| Plain text | problems separated by a blank line, `---` or numbers (`1.` `Q1:`); add a line `Answer: 5 apples` under each |\n"
+            "| JSON Lines | one problem per line: `{\"question\": \"…\", \"answer\": \"5 apples\"}` |\n"
+            "| JSON | a list of the same objects |\n\n"
+            "Question field: `question`, `problem`, `text`, `題目` (or SVAMP `Body` + `Question`). Answer field: `answer`, `label`, `gold`, `標答` (optional; GSM8K `#### 42` works). `type` is optional.\n\n"
+            "**Answers**: number first, unit after it (optional). `1/2` = `0.5`, `1 1/2`, `75%` = `0.75`, `$1,200`, `50 m2` = `50 m²` = `50 square meters`. "
+            "Two acceptable answers: `80 & 81`. A question that asks for two numbers: `23, 12` (both needed). A problem that should not be answered: `refuse`. "
+            "Number and unit are graded separately.\n\n"
+            f"**中文**：最多 {MAX_FILE_PROBLEMS} 題，看內容認格式，不看副檔名。純文字：題目用空行、`---` 或題號分開，下面加一行 `Answer: 5 apples`；"
+            "JSON Lines：一行一題；JSON：一整個清單。答案數字在前、單位在後（可省）；哪個都算對寫 `80 & 81`，兩個都要答寫 `23, 12`，不該答的題寫 `refuse`。數字和單位分開對。")
+        up = gr.File(label="Problem file / 題檔（plain text, JSON Lines or JSON / 純文字、JSON Lines、JSON）")      # 不限副檔名：限了有些裝置點不到 .jsonl（使用者 12-25 08:44）
         run_btn = gr.Button("Run file / 跑題檔", variant="primary")
         file_md = gr.Markdown()
         file_out = gr.File(label="Per-problem results / 逐題結果（.jsonl）")

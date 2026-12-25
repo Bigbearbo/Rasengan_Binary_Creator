@@ -7,6 +7,9 @@ import 數詞
 def _或(詞們) -> str:
     return '|'.join((re.escape(w) for w in sorted(詞們, key=len, reverse=True)))
 
+def 在用(句) -> list:
+    return [(m.start(), m.end(), [('occupied', m.start())]) for m in re.finditer('(?<=\\b(?:are|was|not) )in use\\b|(?<=\\b(?:is) )in use\\b|(?<=\\b(?:were) )in use\\b', 句)]
+
 def 最多最少(句) -> list:
     return [(m.start(), m.end(), [('at most' if m[1].lower() == 'maximum' else 'at least', m.start())]) for m in re.finditer('(?i)\\ba (maximum|minimum) of(?= \\d)', 句)]
 
@@ -85,6 +88,9 @@ def 幾倍的數目(句) -> list:
             出.append((m.end('誰'), m.end(), []))
     return 出
 
+def 在旁邊的說法(句) -> list:
+    return [(m.start(), m.end(), [('near', m.start())]) for m in re.finditer('\\b(?:next to|across from|close to)\\b(?= (?:the|a|an|his|her|their|its|my|our|[A-Z])\\b)', 句)]
+
 def 句首的時候(句) -> list:
     import 文法部件
     return [(m.end(), m.end(), [(',', None)]) for m in re.finditer('^(?:Last|Next|This) ([A-Z]?[a-z]+)(?= [A-Z][a-z]+ [a-z])', 句) if 文法部件.主型(m[1].lower()) == '時間']
@@ -152,8 +158,8 @@ def 列在後面(句) -> list:
 
 def 旁的話(句) -> list:
     import 字義
-    話 = _或(字義._詞['旁的話'])
-    return [(m.start(), m.end(), []) for m in re.finditer(f'(?i)^(?:{話}),? (?=\\S)|, (?:{話})(?:,(?= )|(?=[.!?]$))', 句)]
+    話, 到現在 = (_或(字義._詞['旁的話']), _或(字義._詞['到現在為止']))
+    return [(m.start(), m.end(), []) for m in re.finditer(f'(?i)^(?:{話}),? (?=\\S)|, (?:{話})(?:,(?= )|(?=[.!?]$))|^(?:{到現在}),? (?=\\S)|,? (?:{到現在})(?=[.!?]$)', 句)]
 
 @lru_cache(maxsize=1)
 def _縮() -> dict:
@@ -197,6 +203,54 @@ def 共用的名詞(句) -> list:
         for n in re.finditer('\\d[\\d.]*', m['列']):
             迄 = m.start() + n.end()
             出.append((迄, 迄, [(' ' + _縮().get(m['物'], m['物']), None)]))
+    return 出
+_兩頭 = re.compile('\\bfrom (?P<甲>\\$?\\d[\\d.,/]*%?)(?P<甲物> (?!to )[a-z]+(?: (?!to )[a-z]+){0,2})? to (?P<乙>\\$?\\d[\\d.,/]*\\b%?)(?P<乙物>(?: [a-z]+){0,3})')
+
+@lru_cache(None)
+def 會變的(字: str) -> bool:
+    import json
+    from pathlib import Path
+    import 文法部件
+    from 基本.共用 import 表
+    from 基本.查 import 變哪邊
+    原 = 文法部件._原(字)
+    漲跌 = json.loads((Path(__file__).resolve().parents[1] / '漲跌讀者.json').read_text(encoding='utf-8'))
+    return 原 in {*漲跌['漲'], *漲跌['跌'], *表()['會變的動詞']} or (文法部件.動型(原)[0] in ('做', '移動', '看情況') and bool(變哪邊(原)))
+
+def _前面的字(前文: str) -> list:
+    return re.findall('[A-Za-z]+', re.split('[,;.] ', 前文)[-1])
+
+def 說在變(前: list) -> bool:
+    from 基本.共用 import 表
+    import 文法部件
+    i = next((i for i in range(len(前) - 1, 0, -1) if 會變的(前[i])), None)
+    if i is None and 前 and (前[0][:1].islower() is False) and (len(前) > 1) and 會變的(前[0]):
+        i = 0
+    if i is None:
+        return False
+    後 = [w for w in 前[i + 1:] if w.lower() not in ('up', 'down', 'back', 'again') and (not w.endswith('ly'))]
+    助 = [w.lower() for w in 前[max(0, i - 3):i]]
+    return 文法部件._原(前[i]) not in 表()['要有東西才變的動詞'] or bool(後) or any((文法部件._原(w) in ('be', 'get') for w in 助))
+
+def _量的名(字們: str) -> str:
+    import 詞形
+    詞 = 字們.split()
+    for k in (1, 2):
+        if len(詞) >= k and (詞[k - 1] in _單複同形() | {'percent'} or (詞形.幹(詞[k - 1]) or 詞[k - 1]) != 詞[k - 1]):
+            return ' '.join(詞[:k + 2] if 詞[k:k + 1] == ['per'] and len(詞) > k + 1 else 詞[:k])
+    return ''
+
+def 兩頭共用(句) -> list:
+    出 = []
+    for m in _兩頭.finditer(句):
+        前 = _前面的字(句[:m.start()])
+        if not 說在變(前):
+            continue
+        甲物, 乙物 = (_量的名(m['甲物'] or ''), _量的名(m['乙物']))
+        if 乙物 and (not 甲物) and (m['甲'][0] != '$') and (m['甲'][-1] != '%'):
+            出.append((m.end('甲'), m.end('甲'), [(' ' + 乙物, None)]))
+        elif 甲物 and (not 乙物) and (m['乙'][0] != '$') and (m['乙'][-1] != '%'):
+            出.append((m.end('乙'), m.end('乙'), [(' ' + 甲物, None)]))
     return 出
 
 @lru_cache(maxsize=1)

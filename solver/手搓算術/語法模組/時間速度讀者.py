@@ -129,7 +129,7 @@ def _一件(r, 起, 迄, 上主):
     走 = _找動(r.遮, 起, 迄, ['走'])
     if not 走 and (件['距'] or 件['速'] or 件['時']) and (隨 := _隨便動(r, 起, 迄)) and _是走(r.句[slice(*隨[:2])].lower()):
         走 = (*隨[:2], '走')
-    續 = 上動(r) if 頭 and re.match(' ?(?:for |at )?[\\ue001-\\ue005]', 遮) else None
+    續 = 上動(r) if 頭 and re.match(' ?(?:then )?(?:for |at |another )?[\\ue001-\\ue005]', 遮) else None
     if 續:
         接, 走 = ('·接著', 續 if 續[2] == '走' else None)
     if 件['距'] and (not 件['時']) and (not 件['速']) and (not 件['鐘']) and (not 走 or 形狀) or (形狀 and (not (件['速'] or 件['時'] or 件['鐘']))):
@@ -226,7 +226,7 @@ def 上動(r):
     return getattr(r, '動', None)
 
 def _隨便動(r, 起, 迄):
-    m = re.match('(?: ?(?:Then |then )?(?:He|She|It|They|he|she|it|they))? ?(?P<v>[a-z]+)\\b', r.遮[起:迄])
+    m = re.match('(?: ?(?:Then |then )?(?:He|She|It|They|he|she|it|they))? ?(?P<v>(?!then\\b)[a-z]+)\\b', r.遮[起:迄])
     return (起 + m.start('v'), 起 + m.end('v'), '做') if m else None
 
 def _鐘(r, 事, p, 角):

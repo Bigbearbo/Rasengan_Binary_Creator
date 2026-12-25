@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import importlib
+import importlib.util
 import inspect
 import json
 import re
@@ -83,7 +84,16 @@ class 桌:
     def __init__(self, 基本們):
         self.基本 = 基本們
         self.行, self.退的, self.舊接法 = ([], [], [])
+        self.換 = {}
+        self.路 = []
         self.推理, self.推的 = ([], [])
+
+    def 路由(self) -> list:
+        出 = [f'{k}｜交棒｜{誰}｜{因}' for 誰, k, 法, 因 in self.路 if 法 == '交棒']
+        for k, 位, 字, _ in self.每個數():
+            誰們 = list(dict.fromkeys((誰 for 誰, j, r in self.行 if _種(r) not in _不算認領 and _在哪句(j, r) in (0, k) and (_值(next((d['值'] for d in 語.取欄(self.基本[k - 1], '數') if d['位'] == 位))) in _認領的(r)))))
+            出.append(f"{k}｜{字}@{位}｜{(誰們[0] if 誰們 else '沒人')}｜{' '.join(誰們[1:])}")
+        return 出
 
     def 會叫(self) -> dict:
         有們 = [記號們(x) for x in self.基本]
@@ -205,7 +215,40 @@ def 該問(名: str, 有: set) -> bool:
     t = 叫誰().get(名)
     return t is None or t['底'] + sum((t['分'].get(x, 0) for x in 有)) >= t['門']
 
-def _叫(p: dict, 句們, b: 桌, 答覆=()) -> tuple:
+def 哪個字(行: str) -> int | None:
+    m = re.search('\\S@(\\d+)$', 語.拆(行)[1]['原句']) if _種(行) == '不懂' else None
+    return int(m[1]) if m else None
+
+def _讀得懂(p: dict, 記: dict) -> bool:
+    if any((記['誰'] == x['詞'] and 記.get('底是', '') in x['底是'] for x in p.get('整句給我', ()))):
+        return True
+    層 = lambda w: {a: int(b) for a, b in re.findall('(\\w+) v(\\d+)', w)}
+    要, 有, 缺 = (層(記['版']), 層(p.get('讀到', '')), p.get('讀到', '').partition('缺 ')[2].split('、'))
+    return 記['誰'] not in 缺 and all((有.get(k, 0) >= v for k, v in 要.items()))
+
+def _入口():
+    if importlib.util.find_spec('概念.通用詞入口') is None:
+        return None
+    return importlib.import_module('概念.通用詞入口')
+
+def _交棒(名: str, p: dict, b: 桌) -> dict:
+    出 = {}
+    for k, (行們, 記們) in b.換.items():
+        不會 = [x['誰'] for x in 記們 if x.get('部件') != 名 and (not _讀得懂(p, x))]
+        b.路.append((名, k, '交棒' if 不會 else '整句', '、'.join(不會)))
+        if 不會:
+            出[k] = (行們, 記們)
+    return 出
+
+def _組回(名: str, 行們: list, 換: dict, b: 桌) -> list:
+    出, 口 = ([(k, r) for k, r in 行們 if k not in 換], _入口())
+    for k, (_, 記們) in 換.items():
+        if (這句 := [r for j, r in 行們 if j == k]):
+            好, 錯 = 口.組(這句, 記們, b.基本[k - 1])
+            出 += [(k, 語.行('不懂', 名, 錯[0], ''))] if 錯 else [(k, r) for r in 好]
+    return 出
+
+def _叫(p: dict, 句們, b: 桌, 答覆=(), 換=None) -> tuple:
     檔, 名 = p['讀'].split(':')
     模 = importlib.import_module(檔)
     if p['收'] == '前行':
@@ -216,7 +259,7 @@ def _叫(p: dict, 句們, b: 桌, 答覆=()) -> tuple:
     多 = {'前行': [r for _, _, r in b.行]} if '前行' in 參 else {}
     if 答覆:
         多['答覆'] = list(答覆)
-    抄 = [list(x) for x in b.基本]
+    抄 = [list((換 or {}).get(k, (x,))[0]) for k, x in enumerate(b.基本, 1)]
     收行 = 參[0].startswith('行們')
     if p['收'] == '整題':
         return ([(0, r) for r in 讀(抄 if 收行 else list(句們), **多)], not 收行)
@@ -226,9 +269,12 @@ def _叫(p: dict, 句們, b: 桌, 答覆=()) -> tuple:
 
 def _試叫(名: str, 句們, b: 桌, 答覆=()) -> tuple:
     try:
-        return _叫(登記()['部件'][名], 句們, b, 答覆)
+        p = 登記()['部件'][名]
+        換 = _交棒(名, p, b) if b.換 and p['收'] != '前行' else {}
+        行們, 舊 = _叫(p, 句們, b, 答覆, 換)
+        return (_組回(名, [(_在哪句(k, r), r) for k, r in map(lambda x: (x[0], _成行(x[1])), 行們)], 換, b) if 換 else 行們, 舊)
     except Exception as e:
-        return ([(0, 語.行('不懂', 名, *((str(e).replace('｜', ' '), '') if '不懂' in type(e).__name__ else (f'當掉了 {type(e).__name__}', str(e)[:60].replace('｜', ' ')))))], False)
+        return ([(0, 語.行('不懂', 名, *((str(e).replace('｜', ' '), getattr(e, '哪個字', '')) if '不懂' in type(e).__name__ else (f'當掉了 {type(e).__name__}', str(e)[:60].replace('｜', ' ')))))], False)
 
 def _收(b: 桌, 名: str, 行們: list, 放: list, 帳: 行帳) -> None:
     表 = 登記()
@@ -255,6 +301,8 @@ def 傳(句們: list, 順序=None, 基本們=None, 補=None, 用得到=None, 只
     表 = 登記()
     帳 = _現在這題[-1] if _現在這題 else 行帳()
     b = 桌([基本.讀(s) for s in 句們] if 基本們 is None else [list(x) for x in 基本們])
+    if (口 := _入口()):
+        b.換 = {k: 果 for k, x in enumerate(b.基本, 1) if (果 := 口.拆(list(x)))}
     for 輪 in sorted({p['輪'] for p in 表['部件'].values()}):
         們, 收 = ([k for k, p in 表['部件'].items() if p['輪'] == 輪 and (只開 is None or k in 只開)], {})
         for 名 in sorted(們, key=lambda k: 順序.index(k) if 順序 else 0):

@@ -4,7 +4,7 @@ from fractions import Fraction as F
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
-from 基本.查 import 查行
+from 基本.查 import 用處的字, 查行
 from 概念 import 群和份 as 群
 from 概念.群和份 import _說樣子, _不算樣, _什麼人都可能是, _剩, _同源, _同群, _大類, _度量, _整數, _根, _變動, _通稱, _鏈, 不懂, 份表, 看
 
@@ -46,12 +46,25 @@ def _問(料: 看, 行們, 料們) -> str:
     for w in list(字):
         if w not in 全 and w.startswith('un') and (_根(w[2:]) in 全) and (not 否):
             字, 否 = (字 - {w} | {_根(w[2:])}, True)
-    from 常識.兩半 import 另一半
+    from 常識.兩半 import 另一半, 還有別種
     寫法 = {**{_根(v['原字']): v['原字'].lower() for v in 料.動們}, **{_根(d['原字']): d['原字'].lower() for d in 料.全部('字')}}
     for w in list(字):
         if w not in 全 and len((反 := {x for x in 另一半(寫法.get(w, w)) if _根(x) in 全 or x in 全})) == 1 and (not 否):
-            字, 否 = (字 - {w} | {next((x for x in (*反, *map(_根, 反)) if x in 全))}, True)
+            那半 = next((x for x in (*反, *map(_根, 反)) if x in 全))
+            if 還有別種(寫法.get(w, w)) and any((從 == '群1' and 那半 not in 樣 for 從, 樣, _ in 份.values())):
+                raise 不懂('另外還有別種樣子，不是兩半')
+            字, 否 = (字 - {w} | {那半}, True)
     首料 = 料們[int(群['句']) - 1]
+    占們 = [d for d in 語.取欄(行們, '份') if any((還有別種(w) for x in 料們[int(d['句']) - 1].全部('字') for w in [x['原字'].lower()] if _根(w) in d['樣'].split()))]
+    for 份料 in {int(d['句']) - 1: 料們[int(d['句']) - 1] for d in 占們}.values():
+        全名 = lambda 看們, x: (看們.名(x), 看們.卡[x]['原字'].lower(), frozenset(看們.飾(x)), frozenset((n['值'] for n in 看們.數.get(x, []) if n['怎麼跟'] == '編號')))
+        有 = {全名(看們, x) for 看們 in (料, 首料) for x in 看們.卡}
+        處 = {全名(份料, r['誰']) for r in 份料.全部('角') if r['角色'] == '處' and r['誰'] in 份料.卡 and (份料.名(r['誰']) != 群['名'])}
+        時 = {全名(份料, r['誰']) for r in 份料.全部('角') if r['角色'] == '時' and r['誰'] in 份料.卡 and (份料.卡[r['誰']]['原字'].lower() not in 用處的字('現在') | {'today'})}
+        if 處 and 份料 is not 首料 and (not 處 & 有):
+            raise 不懂('占著的是別的地方的')
+        if 時 and (not 時 & 有):
+            raise 不懂('占著是那時候的事，問的不是那時候')
     首號 = next((x for x in 首料.卡 if 首料.名(x) == 群['名'] and any((n['值'] == 群['值'] for n in 首料.數.get(x, [])))), '')
     if any((n['值'] == 群['值'] and n['原字'] != n['值'] and n['原字'][:1].isdigit() for n in 首料.數.get(首號, []))) and h in 料.卡 and (料.名(h) != 群['名']):
         raise 不懂('整群換算過，問的單位不一樣')

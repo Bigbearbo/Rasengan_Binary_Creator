@@ -703,11 +703,21 @@
   "往前": [
    "ago",
    "earlier",
-   "before"
+   "before",
+   "前",
+   "以前",
+   "之前"
   ],
   "往後": [
    "later",
-   "after"
+   "after",
+   "後",
+   "以後",
+   "之後",
+   "過後",
+   "過",
+   "經過",
+   "再過"
   ],
   "這段時間": [
    "during",
@@ -826,6 +836,34 @@
   "additional",
   "extra",
   "further"
+ ],
+ "會翻意思的小字": [
+  "neither",
+  "nor",
+  "or",
+  "either",
+  "except",
+  "unless",
+  "without",
+  "plus",
+  "minus"
+ ],
+ "動到數量的類": [
+  "拿到",
+  "交出去",
+  "用掉",
+  "做出",
+  "用錢換進來",
+  "用錢換出去",
+  "放",
+  "有"
+ ],
+ "分先後的小字": [
+  "before",
+  "after",
+  "until",
+  "unless",
+  "once"
  ],
  "虛字": [
   "very",
@@ -1306,6 +1344,21 @@
   "height",
   "width",
   "score"
+ ],
+ "會變的動詞": [
+  "go",
+  "change",
+  "move",
+  "turn",
+  "shift"
+ ],
+ "要有東西才變的動詞": [
+  "cut",
+  "reduce",
+  "raise",
+  "lower",
+  "discount",
+  "mark"
  ],
  "被要求的動詞": [
   "require",

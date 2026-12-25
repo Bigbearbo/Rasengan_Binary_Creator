@@ -4,6 +4,7 @@ import os
 import re
 import 字義
 import 備援
+import 七格
 import 出口檢查
 import 寫了沒讀進去
 import 分段時薪
@@ -89,7 +90,11 @@ def _解題本(q: str) -> dict:
     return r
 
 def 解一題(q: str) -> dict:
-    return 走新入口.選(q, 走舊路(q))
+    看得動 = 七格.讀得動(q)
+    r = 走新入口.選(q, 走舊路(q))
+    if 看得動 and r.get('判') == '答' and (因 := 七格.沒說過(q)):
+        return dict(r, 判='拒', 答=None, 因=f"【規則守門】七格·{因}（原答 {r.get('答')}）", 類='規則守門', 來源='七格')
+    return r
 
 def 走舊路(q: str) -> dict:
     if (因 := 編號.問幾個對不上(q)):

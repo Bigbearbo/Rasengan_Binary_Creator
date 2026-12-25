@@ -15,7 +15,7 @@ def 是助當名(t) -> bool:
 
 def _剖好(句: str):
     import 骨架
-    from 基本 import 先綁
+    from 基本 import 並排的, 先綁, 樣子的
     原 = 骨架._剖(re.sub('\\bx\\b', '7', 句))
     if (們 := {t.i for t in 原 if 是助當名(t)}):
         替 = {}
@@ -31,7 +31,7 @@ def _剖好(句: str):
     if 罐 is not None and 原[罐].pos_ != 'NOUN':
         新文 = 骨架._剖(''.join(('jar' + t.whitespace_ if t.i == 罐 else t.text_with_ws for t in 原)))
         原 = _抄(原, 新文, list(range(len(原)))) or 原
-    return _兩個受詞(_問句(原) or _其餘(原) or _沒動詞(原) or 原)
+    return 樣子的.改成樣子(並排的.看成一類(_兩個受詞(_問句(原) or _其餘(原) or _沒動詞(原) or 原)))
 _替 = {'人': ['boy', 'teacher', 'farmer'], '動物': ['dog', 'cat', 'horse'], '食物': ['apple', 'egg', 'cookie'], '容器': ['box', 'bag', 'basket'], '東西': ['book', 'toy', 'card'], '讀物': ['book', 'letter', 'card'], '穿戴': ['hat', 'shirt', 'coat'], '車': ['car', 'truck', 'boat'], '植物': ['tree', 'flower', 'plant'], '家具': ['chair', 'table', 'desk'], '一群人': ['team', 'class', 'club']}
 _替不明 = {'不明': ['book', 'toy', 'card']}
 _名 = ['Tom', 'Ann', 'Ben', 'Mia', 'Leo', 'Sue']
@@ -113,6 +113,7 @@ def _兩個受詞(文):
     from 基本.共用 import 是人
     import 句子成分
     import 文法部件
+    from 基本 import 換寫
     from 基本.共用 import 表, 主型, 只是副詞, 是份, 是時間
     from 詞網帳 import wn
     改, 性 = ({}, {})
@@ -244,6 +245,12 @@ def _兩個受詞(文):
             改[t.i] = (物.head.head.i, 'prep')
         if 在 and 是份(物) and ((裡 := next((k for c in 物.children if c.text.lower() == 'of' and c.i < t.i for k in c.children if k.dep_ == 'pobj' and k.pos_ == 'NOUN'), None)) is not None) and (t.i == max((x.i for x in 裡.subtree if x.i < t.i)) + 1):
             改[t.i] = (裡.i, 'prep')
+        if t.dep_ == 'quantmod' and t.text.lower() == 'to' and (物.dep_ in ('pobj', 'nummod')) and ((從 := next((a for a in 物.ancestors if a.dep_ == 'prep'), None)) is not None) and (從.text.lower() == 'from') and (從.i < t.i) and (從.head.pos_ == 'VERB') and (文[t.i - 1].i > 從.i) and 換寫.說在變(換寫._前面的字(文.text[:從.idx])):
+            末, 前頭 = (next((k for k in 從.children if k.dep_ == 'pobj')), 文[t.i - 1])
+            改 |= {前頭.i: (從.i, 'pobj'), t.i: (從.head.i, 'prep'), 末.i: (t.i, 'pobj')}
+            改 |= {k.i: (前頭.i, 'nummod' if k.pos_ == 'NUM' else 'quantmod') for k in 文[從.i + 1:t.i - 1]}
+            改 |= {k.i: (從.head.i, k.dep_) for k in 從.children if k.dep_ == 'npadvmod'}
+            性[t.i] = ('ADP', 'IN')
         if t.dep_ == 'ccomp' and 物.lemma_ == 'be' and any((c.text.lower() == 'it' and c.dep_ == 'nsubj' for c in 物.children)) and any((c.dep_ == 'nsubj' and c.text.lower() in ('who', 'that') for c in t.children)) and ((誰 := next((c for c in 物.children if c.dep_ == 'attr' and c.i < t.i), None)) is not None):
             改[t.i] = (誰.i, 'relcl')
         if t.dep_ == 'prep' and t.text.lower() == 'on' and (t.i > 物.i) and ((花 := next((a for a in t.ancestors if a.lemma_ == 'spend'), None)) is not None) and (花 != 物) and any((a.dep_ == 'pcomp' for a in [物, *物.ancestors] if a.i > 花.i)) and (not any((c.text.lower() == 'on' for c in 花.children))) and any((k.dep_ == 'pobj' and (not 是時間(k)) for k in t.children)):
@@ -371,6 +378,22 @@ def _其餘(原):
     頭, 依, 詞性, 標, 原形 = map(list, zip(*格))
     return Doc(原.vocab, words=[t.text for t in 原], spaces=[bool(t.whitespace_) for t in 原], heads=頭, deps=依, pos=詞性, tags=標, lemmas=原形)
 
+def _過去分詞(字: str) -> bool:
+    import 詞形
+    d = 詞形.查動詞(字)
+    return bool(d) and 字 not in ('left', 'been') and (d.get('原形') != 字 or 字 in ('read', 'put', 'cut', 'hit', 'set', 'let', 'hurt', 'cost')) and (not 字.endswith(('ing', 's')))
+
+def _做過了(原, 起) -> int | None:
+    for i in range(起 + 3, len(原) - 2):
+        if 原[i].text.lower() in ('has', 'have', 'had'):
+            後 = 原[i + 1]
+            if not (後.pos_ in ('PROPN', 'PRON') or 後.text[0].isupper() or 後.text.lower() in ('the', 'his', 'her', 'their', 'my', 'a', 'an')):
+                return None
+            return i if any((_過去分詞(t.text.lower()) and t.text[0].islower() and (t.i > i + 1) for t in 原[i + 2:])) and (not any((t.text.lower() in ('who', 'that', 'which', 'if', 'when', 'after', 'before') for t in 原[i + 1:]))) else None
+        if 原[i].text.lower() in _助:
+            return None
+    return None
+
 def _問句(原):
     import 骨架
     import 詞形
@@ -380,7 +403,15 @@ def _問句(原):
     if 起 is None or 低[-1] != '?':
         return None
     助 = next((i for i in range(起 + 2, len(低)) if 低[i] in _助), None)
-    if 助 is None or 助 > next((i for i in range(起 + 2, len(低)) if 低[i] in ('has', 'have', 'had')), 999):
+    剩 = next((i for i in range(起 + 3, len(低) - 2) if 低[i] in ('has', 'have', 'had')), None)
+    if 剩 is not None and 助 is None and ('left' in 低[剩 + 2:]) and (原[剩 + 1].pos_ in ('PROPN', 'PRON', 'DET')) and (左 := 低.index('left', 剩 + 2)) and all((原[i].pos_ in ('PROPN', 'PRON', 'DET', 'NOUN', 'ADJ', 'CCONJ', 'VERB') for i in range(剩 + 1, 左))) and (低[左 + 1] != 'the'):
+        序 = [*range(0, 起), *range(剩 + 1, 左), 剩, 起 + 1, *range(起 + 2, 剩), *range(左, len(低))]
+        新文 = 骨架._剖(' '.join(('7' if i == 起 + 1 else '.' if i == len(低) - 1 else 字[i] for i in 序)))
+        return _抄(原, 新文, 序, 剩) if len(新文) == len(序) else None
+    做過 = _做過了(原, 起)
+    if 做過 is not None:
+        助 = 做過
+    elif 助 is None or 助 > next((i for i in range(起 + 2, len(低)) if 低[i] in ('has', 'have', 'had')), 999):
         有 = next((i for i in range(起 + 3, len(低) - 1) if 低[i] in ('has', 'have', 'had') and 低[i + 1] == 'left'), None)
         主 = next((i for i in range(起 + 3, 有 or 0) if 原[i].pos_ in ('PROPN', 'PRON') or 低[i] == 'the'), None)
         if 有 is None or 主 is None:
@@ -392,13 +423,16 @@ def _問句(原):
         return None
     for 動 in range(助 + 2, len(低) - 1):
         d = 詞形.查動詞(低[動])
-        if 字[動][0].isupper() or not (d and d.get('原形') == 低[動] or 低[動] in ('have', 'be', 'do', 'get')) or 原[動 - 1].pos_ in _不接動詞 or (低[動 - 1] in ('his', 'her', 'their', 'its', 'the', 'a')):
+        if 做過 is not None and _過去分詞(低[動]) and (not 字[動][0].isupper()) and (原[動 - 1].pos_ != 'DET') and (低[動 - 1] not in ('his', 'her', 'their', 'its', 'the', 'a')):
+            pass
+        elif 做過 is not None or 字[動][0].isupper() or (not (d and d.get('原形') == 低[動] or 低[動] in ('have', 'be', 'do', 'get'))) or (原[動 - 1].pos_ in _不接動詞) or (低[動 - 1] in ('his', 'her', 'their', 'its', 'the', 'a')):
             continue
         後 = 動 + 1
         if 原[後].pos_ == 'PROPN' or 低[後] in ('him', 'her', 'them', 'the', 'his', 'their'):
             while 後 < len(低) - 1 and 原[後].pos_ not in ('ADP', 'ADV', 'SCONJ', 'CCONJ', 'PUNCT') and (低[後] not in _時尾):
                 後 += 1
-        序 = [*range(0, 起), *range(助 + 1, 動), 助, *range(動, 後), 起 + 1, *range(起 + 2, 助), *(i for i in range(後, len(低)) if 低[i] not in ('left', 'altogether', 'together', 'now'))]
+        主尾 = 動 - 1 if 低[動 - 1] == 'been' else 動
+        序 = [*range(0, 起), *range(助 + 1, 主尾), 助, *range(主尾, 動), *range(動, 後), 起 + 1, *range(起 + 2, 助), *(i for i in range(後, len(低)) if 低[i] not in ('left', 'altogether', 'together', 'now'))]
         文 = ' '.join(('7' if i == 起 + 1 else '.' if i == len(低) - 1 else 字[i] for i in 序))
         文 = re.sub("(\\w) ('s|n't)\\b", '\\1\\2', 文)
         新文 = _兩個受詞(骨架._剖(文))

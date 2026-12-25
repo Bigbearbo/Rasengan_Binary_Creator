@@ -129,7 +129,7 @@ def _配(句: str, 物們: list, 文, 筆) -> list | str:
                 return []
             if 句[底.迄:底.迄 + 1] in ("'", '’'):
                 return t.text
-            if 底.頭.lower() in _指物:
+            if 底.頭.lower() in _指物 and (not (字 in 用處的字('每一個') and 句[末:底.迄] == ' one')):
                 return t.text
             if 底.數 is not None and 字 != 'each' or re.match('\\s+(?:ten|\\d+)\\b', 句[末:]):
                 return t.text
@@ -188,7 +188,7 @@ def _配(句: str, 物們: list, 文, 筆) -> list | str:
         空底 = 物(0, 0, '', None, '', False, True)
         if any((d.值 is not None and 底們[-1].迄 <= d.位 < 值起 for d in 筆.數)):
             底 = 空底
-        elif (多 := [x for x in 底們 if x.複 and (not x.人)]):
+        elif (多 := [x for x in 底們 if x.複 and (not x.人 or (x.頭.lower() in _指物 and _錢的(值) and re.fullmatch(_標價, 句[x.迄:值起])))]):
             底 = 多[-1]
         elif re.search('[A-Za-z] and [A-Za-z]', 句[:底們[-1].迄]) and 底們[-1].人:
             return []
@@ -328,7 +328,7 @@ def _讀(句: str, 筆) -> list:
                 前.pop()
             if 前 and re.fullmatch(_標價, 間):
                 if re.search(_一起, 句[前[-2].迄 if 前[1:] else 0:前[-1].起]) and 前[1:] and (not re.match(_只說後面, 間)) and (not any((前[-2] is b for b, _ in 配))):
-                    return [] if re.fullmatch(_合價, 間) else _合起來(句, 物們, 文, x, 筆) or 筆.不懂(句[前[-2].起:x.迄])
+                    return [] if re.fullmatch(_合價, 間) or re.match('The total [a-z]+ of ', 句) else _合起來(句, 物們, 文, x, 筆) or 筆.不懂(句[前[-2].起:x.迄])
                 配.append((前[-1], x))
                 一個.add(x.起)
             elif (緊 := [y for y in 物們 if not _錢的(y) and (not y.人) and (y.數 is None) and (句[_尾(x):y.起] == ' ')]) and re.search('\\b(?:an?|the|one) $', 句[:x.起]):

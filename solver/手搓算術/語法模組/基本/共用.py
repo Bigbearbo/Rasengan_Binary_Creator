@@ -195,6 +195,8 @@ def 是時間(t) -> bool:
 def 是剩的(t) -> bool:
     if t.text.lower() == 'left' and t.dep_ == 'advmod' and (t.head.lemma_ == 'be'):
         return True
+    if t.pos_ == 'VERB' and t.tag_ == 'VBD' and (t.dep_ == 'conj') and (t.head.pos_ in ('VERB', 'AUX')):
+        return False
     if t.text.lower() != 'left' or t.dep_ == 'ROOT' or any((c.dep_ in ('nsubj', 'auxpass', 'dobj') for c in t.children)):
         return False
     return any((a.lemma_ in ('have', 'be', 'get') for a in t.ancestors))
