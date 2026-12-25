@@ -260,10 +260,13 @@ def _一動(句: _句, 號: str) -> list:
         樣 = ' '.join((w for w in 句.修們.get(賣的[0], []) if w not in _空修)) if len(賣的) == 1 else ''
         號們 = ' '.join(賣的 or 代主)
         if 每們:
-            幾 = [n['值'] for n in 句.多少(每們[0]) if re.match('[\\d.]+$', n['值'])]
+            每後 = [min((int(m['位']) for m in 句.數 if int(m['位']) > int(e['位'])), default=-1) for e in 句.每們 if int(e['位']) < 位]
+            幾 = [n['值'] for n in 句.多少(每們[0]) if re.match('[\\d.]+$', n['值']) and (not 每後 or int(n['位']) in 每後)]
             每 = 句.卡[每們[0]]['原形'].lower()
             return (樣, 號們, '' if 每 == 東 else 每, 幾[0] if 幾 else '1')
         下個 = min((int(m['位']) for m in 句.數 if int(m['位']) > 位), default=10 ** 6)
+        if (緊 := [x['值'] for m in 句.每們 if m['跟'] in 賣的 for x in 句.數 if x['跟'] == m['跟'] and re.match('\\d+$', x['值']) and (int(x['位']) == int(m['位']) + len(m['原字']) + 1)]):
+            return (樣, 號們, '', 緊[0])
         各 = 價法 == 'at' or any((w in 表['各自'] for w in 句.修們.get(號, []))) or any((m['跟'] in 賣的 and int(m['位']) < int(句.卡[m['跟']]['位'] or 0) for m in 句.每們)) or any((d['原形'].lower() in 表['各自'] and 位 < int(d['位'] or -1) < 下個 for d in 句.字.values())) or any((位 < int(m['位']) < 下個 and (句.是錢(m['跟']) or m['跟'] in 賣的) for m in 句.每們))
         if 合 and (not 各) and (not (len(賣的) == 1 and any((n['怎麼跟'] == '幾個' and re.match('\\d', n['值']) for n in 句.多少(賣的[0]))))):
             return (樣, 號們, '', '合')
@@ -301,7 +304,11 @@ def _一動(句: _句, 號: str) -> list:
             東, 合 = ('、'.join((句.卡[x]['原形'].lower() for x in 賣的)), 合 and len(賣的) > 1)
         修 = 句.修們.get(號, [])
         哪 = 哪 or ('最早' if {*修} & {*表['最早']} else '現在' if {*修, *時.split()} & {*表['現在']} else '成交' if 動['情形'] == '發生' and (not 打算) and (句.動[號]['原形'] in ('pay',) or 句.是.get(號) in ('拿到', '用錢換進來')) else '')
-        出.append(件(處, ('價', 值, 哪, 時, 東, *每幾個(價法, 處)), {號, *用}))
+        幾個 = 每幾個(價法, 處)
+        if 幾個[3] not in ('1', '合') and (not 每們) and (句.是.get(號) in ('用錢換進來', '用錢換出去')) and any((句.是價(u) for u in 句.卡)) and (not any((w in 表['合起來'] for u in 句.卡 if 句.是價(u) for w in 句.修們.get(u, [])))):
+            出.append(件(處, ('疑', f'{值} 元是一個的價錢，還是一共的，沒說', '待認領金額'), {號, *用}))
+            return
+        出.append(件(處, ('價', 值, 哪, 時, 東, *幾個), {號, *用}))
     for d in 句.角們(號):
         x, 角 = (d['誰'], '量' if d['角色'] == '主' and d['依據'] == 'by' and (d['誰'] in 句.字) else d['角色'])
         if 句.是錢(x):

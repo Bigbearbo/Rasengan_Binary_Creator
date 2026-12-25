@@ -372,6 +372,16 @@
    "會": "for 9 dollars、at $2 each"
   },
   {
+   "名": "變成的",
+   "需要": [
+    "動"
+   ],
+   "寫出": [
+    "角"
+   ],
+   "會": "stood up：以後是 standing；turned off 3 lights：以後是 off"
+  },
+  {
    "名": "動作的修飾",
    "需要": [
     "動"
@@ -501,7 +511,8 @@
   "量": "25 cm long、4 years younger 的 cm、years（同上）",
   "不在": "the pens not in the box、listings outside section B：是不在那裡的那些",
   "除外": "all the boys except Tom：不算 Tom",
-  "次": "做了幾次：rides 3 times"
+  "次": "做了幾次：rides 3 times",
+  "變成": "做了以後是什麼樣子，依據寫是誰變（主、受）：stood up → standing"
  },
  "時刻的字": [
   "o'clock",
@@ -699,6 +710,26 @@
    "remaining",
    "remainder",
    "else"
+  ],
+  "合起來": [
+   "altogether"
+  ],
+  "只有": [
+   "only"
+  ],
+  "鐘面的點": [
+   "點"
+  ],
+  "上午下午": [
+   "上午",
+   "早上",
+   "凌晨",
+   "清晨",
+   "中午",
+   "下午",
+   "傍晚",
+   "晚上",
+   "半夜"
   ],
   "往前": [
    "ago",

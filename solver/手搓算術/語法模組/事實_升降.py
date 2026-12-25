@@ -82,7 +82,42 @@ def _格們(看, 事們=None) -> list:
     return 格們
 
 def _說的是一堆(f, 看) -> bool:
-    return f[0] == '升降' and f[6] == '倍' and (not any((g[0] in ('量值', '尺寸') for g in _都(看))))
+    if f[0] != '升降' or any((g[0] in ('量值', '尺寸') for g in _都(看))):
+        return False
+    if f[6] == '倍' and (f[3] not in 看.提過 or 看.提過[f[3]].類 == '未定' or _就是手上那堆(f, 看)):
+        return True
+    return f[8] != 'x' and (f[6] in ('成', '倍') or (f[6] in ('差', '到', '沒說') and f[7] == _無)) and _是幾個(f[3], 看)
+
+def _就是手上那堆(f, 看) -> bool:
+    import 事實_變倍
+    from 概念 import 升降 as 概
+    return f[4] != _無 or 看.叫(f[3]).lower() in 概.總稱() or any((f[3] in (p, o) or 看.同類(f[3], [o]) for p, o in 事實_變倍.誰有(看, 除=f[1])))
+
+def _扯得上(甲: str, 乙: str, 看) -> bool:
+    if 甲 not in 看.提過 or 乙 not in 看.提過 or 甲 == 乙:
+        return True
+    x, y = (看.提過[甲], 看.提過[乙])
+    活的 = ('人', '組織', '動物')
+    return '未定' in (x.類, y.類) or (x.類 in 活的 and y.類 in 活的) or x.字.lower()[:4] == y.字.lower()[:4] or bool(看.同類(甲, [乙]) or 看.同類(乙, [甲]))
+
+def _是幾個(號: str, 看) -> bool:
+    import 事實_變倍
+    import 詞形
+    from 概念 import 升降 as 概
+    if 號 not in 看.提過:
+        return False
+    字 = 看.叫(號).lower()
+    return 字 in {*概.總稱(), 'number', 'count', 'total', 'amount'} or 詞形.幹(字) in 概.總稱() or any((o == 號 for _, o in 事實_變倍.誰有(看)))
+
+def _裝的(f, 看):
+    import 事實_容量
+    import 事實_變倍
+    import 換成問的單位
+    if f[0] != '升降' or f[6] != '差':
+        return None
+    有 = dict.fromkeys([*事實_變倍.誰有(看, 除=f[1]), *(x for g in _都(看) for x in 事實_容量.當作有(g, 看))])
+    裡 = [(p, o) for p, o in 有 if p == f[3] and ' of ' in 看.叫(o)]
+    return 裡[0] if len(裡) == 1 and 換成問的單位.倍(看.叫(裡[0][1]).split(' of ')[0], 看.叫(f[7])) == 1 else None
 
 def _另一個(甲: str, 乙: str) -> bool:
     import 同名
@@ -280,8 +315,10 @@ class _升降類(一種):
         return []
 
     def 沒算到(self, f, 要, 看):
-        if self.接手(要, [], 看) or _說的是一堆(f, 看):
+        if self.接手(要, [], 看) or _說的是一堆(f, 看) or _裝的(f, 看):
             return None
+        if f[0] == '升降' and f[7] == _無 and (not any((g[0] in ('量值', '尺寸') for g in _都(看)))) and any((_扯得上(f[3], o, 看) for _, o in 看.帳格(要))):
+            return f'{看.叫(f[3])} 變了，前面沒說過它是多少，不知道跟問的有沒有關係'
         g = _格(f, 看)
         量的 = {w for x in (*g.名們, g.單) for w in _詞們(看.叫(x) if x in 看.提過 else x)}
         說得清 = _哪類(g.單) or _單(g.單) == 'degree' or g.誰 != _無 or (g.哪種 == '個數') or g.變
@@ -339,16 +376,37 @@ class _升降類(一種):
 class 量值(_升降類):
     名, 重播欄 = ('量值', ('量', '誰的', '哪種', '單位', '值'))
 
+    def 變成(self, f, 看):
+        if not 看.問 or f[7] != 'x' or 看.叫(f[3]).lower().split()[-1] != 'speed' or any((g[0] in ('量值', '升降') and 'x' not in 攤(g) for g in _都(看))):
+            return super().變成(f, 看)
+        誰們 = {g[3] for g in _都(看) if g[0] in ('做量', '做率', '做流') and 'x' not in 攤(g)}
+        if f[4] == _無 and len(誰們) != 1 or (f[4] != _無 and f[4] not in 誰們):
+            return super().變成(f, 看)
+        g = ['做率', *f[1:3], next(iter(誰們)) if f[4] == _無 else f[4], 'speed', 'speed', 'speed', 'x']
+        看.抄來源(f, g, '走')
+        return [g]
+
 @登記
 class 升降(_升降類):
     名, 是事件, 重播欄 = ('升降', True, ('量', '誰的', '向', '型', '單位', '值'))
 
     def 變成(self, f, 看):
+        import 事實_變倍
+        if not 看.問 and (裡 := _裝的(f, 看)):
+            return [['移轉', *f[1:3], *((裡[0], '外') if f[5] == '降' else ('外', 裡[0])), 裡[1], f[8]]]
         if 看.問 or not _說的是一堆(f, 看):
             return super().變成(f, 看)
-        import 事實_變倍
         有 = [o for _, o in 事實_變倍.誰有(看, 除=f[1])]
         們 = 事實_變倍.誰有(看, 物=f[3] if f[3] in 有 else '', 誰=f[4] if f[4] != _無 else '', 除=f[1])
         if len(們) != 1:
             raise 分不清('變幾倍的是哪一堆，' + ('有好幾堆' if 們 else '前面沒說'))
-        return [['變倍', *f[1:3], *們[0], f[8]]]
+        if not any((g[0] == '量' and 們[0] in 看.帳格(g) for g in _都(看))) and any((g[0] == '移轉' and (g[3], g[5]) == 們[0] for g in _都(看))):
+            raise 分不清('變的是手上有幾個，還是賣掉（給出去）幾個，沒說')
+        if f[6] == '沒說':
+            raise 分不清('只說變多變少，沒說變了多少')
+        if f[6] == '到':
+            raise 分不清('那一堆變到幾個，還不會接')
+        if f[6] == '差':
+            return [['移轉', *f[1:3], *((們[0][0], '外') if f[5] == '降' else ('外', 們[0][0])), 們[0][1], f[8]]]
+        倍 = f[8] if f[6] == '倍' else str(1 + F(f[8]) * (-1 if f[5] == '降' else 1))
+        return [['變倍', *f[1:3], *們[0], 倍]]

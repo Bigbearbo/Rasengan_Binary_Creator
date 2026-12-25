@@ -53,6 +53,8 @@ class 取分(一種):
 
     def 變成(self, f, 看):
         super().變成(f, 看)
+        if not 看.問 and _其餘沒前文(f, 看):
+            raise 分不清('the rest 是哪些以外的，沒說')
         有 = 看.有.get(f[3], ())
         if 看.問 or f[3] == '外' or f[5] in 有:
             return [f]
@@ -91,3 +93,13 @@ def _說them(f, 看) -> bool:
 
 def _底時(t: int, 底: str) -> int:
     return 0 if 底 == '最初' else t - 1 if 底 == '現在' else int(底[1:])
+
+def _其餘沒前文(f, 看) -> bool:
+    from 基本.查 import 用處的字
+    字們 = {格: w.lower() for 格, _, w in 看.文們(f)}
+    if not {*字們.values()} & 用處的字('其餘'):
+        return False
+    沒名字 = 字們.get('物') in 用處的字('其餘')
+    前 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != f[1] and 拿(g[0]).是事件 and (int(g[2][1:]) < int(f[2][1:]))]
+    自己的 = any((g[0] == '量' and (f[3], f[5]) in 看.帳格(看.換(g, 看.帳.填)) for g in 看.帳.事實))
+    return not any((g[0] not in ('移轉', 取分.名) or (f[3], f[5]) in 看.帳格(g) or (not 自己的 and f[5] in (o for _, o in 看.帳格(g))) or (沒名字 and f[3] in (p for p, _ in 看.帳格(g))) for g in 前))

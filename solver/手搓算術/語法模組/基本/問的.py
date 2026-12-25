@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import 螺旋語 as 語
-from 基本.共用 import 號, 實, 是詞, 表
+from 基本.共用 import 問的單位, 號, 實, 是詞, 表
 
 def _主動(t):
     return next((a for a in (t, *t.ancestors) if a.dep_ in ('ROOT', 'advcl', 'relcl', 'ccomp', 'parataxis') or (a.dep_ == 'conj' and a.pos_ in ('VERB', 'AUX'))), None)
@@ -30,7 +30,7 @@ def _算什麼(字們, 名) -> list:
         if (哪 := next((k for k in ('最大', '最小') if t.text.lower() in 貼[k]), '')):
             return [*出, 哪]
     for t in 字們:
-        if t.text.lower() in (*算['最小'], *算['最大']) or (t.tag_ in ('JJS', 'RBS') and (名 is None or t in 近 or t.head == 名 or (t.pos_ == 'ADV'))):
+        if t.text.lower() in (*算['最小'], *算['最大']) or (t.tag_ in ('JJS', 'RBS') and (名 is None or t in 近 or t.head == 名 or (t.pos_ == 'ADV') or (t.head in 名.ancestors and t.head.text.lower() in ('number', 'amount')))):
             if t.i and t.doc[t.i - 1].text.lower() == 'at':
                 continue
             出.append('最小' if t.text.lower() in 算['最小'] else '最大')
@@ -44,12 +44,6 @@ def _每什麼(字們, 行們, 主) -> str:
             if 名 is not None and (是詞(實(名)) or 實(名).pos_ == 'PRON'):
                 return 號(實(名))
     return next((d['誰'] for d in 語.取欄(行們, '角') if d['角色'] == '每' and d['號'] in 主 and (d['誰'] in {號(t) for t in 字們})), '')
-
-def _單位(文) -> str:
-    for t in 文:
-        if t.text.lower() == 'in' and (名 := next((k for k in t.children if k.dep_ == 'pobj' and k.tag_ == 'NNS'), None)) is not None and (號(名).rstrip('0123456789') in ('度量', '時間', '錢')) and (not any((c.dep_ in ('nummod', 'det', 'poss', 'amod') for c in 名.children))):
-            return 號(名)
-    return ''
 
 def _比幾個(q, 字們) -> str:
     後 = next((t for t in 字們 if t.i > q.i and t.i <= q.i + 2 and (t.tag_ in ('JJR', 'RBR'))), None)
@@ -67,7 +61,7 @@ def _比幾個(q, 字們) -> str:
 
 def 問什麼(句, 文, 行們):
     的 = {號(t): t for t in reversed(list(文))}
-    出, 單 = ([], _單位(文))
+    出, 單 = ([], 問的單位(文))
 
     def 寫(什麼, 算們, 回, 每, 原, 位):
         算們 = 算們 or ['']

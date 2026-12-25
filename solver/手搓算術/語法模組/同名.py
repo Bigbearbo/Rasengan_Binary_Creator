@@ -146,7 +146,7 @@ def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, �
             return 果
         if 說的.get('怎') == '新的' and (not 說的['問句']) and (not 通稱) and (not any((歸.get(x.號, {}).get('叫') == '通稱' for x in 全))) and 說的['東西']:
             return ('新', 叫(底, len(全) + 1))
-        if 說的.get('怎') == '另外' and 說的['東西'] and (not 通稱):
+        if 說的.get('怎') == '另外' and 說的['東西'] and (not 通稱) and (not (說的.get('少掉') and any((歸.get(x.號, {}).get('叫') == '通稱' for x in 全)))):
             前 = [x for x in 全 if 歸.get(x.號, {}).get('叫') == '另外']
             if len(全) == 2 and len(前) == 1 and 說的['那個']:
                 return ('同', 前[0])

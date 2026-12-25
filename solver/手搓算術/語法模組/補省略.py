@@ -143,7 +143,7 @@ def _切(s: str):
         新 = None
         if (主長 := _主長(右)) and _比到人(左) and (not any((_是數(w) for w in 右))):
             continue
-        if 主長 and (not (m['接'] == ', ' and _是數(右[0]) and (_動(右[主長])[1] != '助'))):
+        if 主長 and (not (m['接'] == ', ' and _是數(右[0]) and ((_動(右[主長]) or ('', ''))[1] != '助'))):
             新 = ''
         elif 時長 and _主長(右[時長:]):
             新 = ''

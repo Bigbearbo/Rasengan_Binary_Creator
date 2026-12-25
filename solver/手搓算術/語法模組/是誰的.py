@@ -8,22 +8,22 @@ from 讀者寫行 import 字表
 _他的地方說不清 = ('有沒有放進去，沒說', '算不算他有的，沒說', '動的是不是他的，沒說', '，整題都沒說')
 
 def 他的地方說不清(因: str) -> bool:
-    return 因.endswith(_他的地方說不清)
+    return 因.endswith(_他的地方說不清) or 'them 是哪一份，沒說' in 因 or 'the rest 是哪些以外的，沒說' in 因
 
 def 說不清是誰的(因: str) -> bool:
     if 因.startswith('題目說的是') and '，問的是' in 因:
         return True
     if 因.startswith('someone '):
         return False
-    return 因.endswith('沒說') and (少掉的說不清 in 因 or ('拿到的那些' in 因 and '來的' in 因)) or ('是不是那些' in 因 and '裡的，沒說' in 因) or ('那幾個' in 因 and '是誰的，沒說' in 因) or ('是不是本來就有的，沒說' in 因)
+    return 因.endswith('沒說') and (少掉的說不清 in 因 or ('的那些' in 因 and '是不是從' in 因 and ('來的' in 因))) or ('是不是那些' in 因 and '裡的，沒說' in 因) or ('那幾個' in 因 and '是誰的，沒說' in 因) or ('是不是本來就有的，沒說' in 因)
 
 def 從容器拿的(因: str) -> bool:
     from 大類小類 import _是一種
     處 = re.search('是不是(?:從)? ([a-z]+) (?:來的|的)，沒說$', 因)
-    return bool(處) and _是一種(處[1], 'container')
+    return bool(處) and '不小心' not in 因 and _是一種(處[1], 'container')
 
 def 題目沒說(因: str) -> bool:
-    return 說不清是誰的(因) or '算不算進手上有的，沒說' in 因
+    return 說不清是誰的(因) or '算不算進手上有的，沒說' in 因 or (因.startswith('拿走或加進來的') and 因.endswith('沒說是哪一種'))
 
 def 小類(小: str, 大: str) -> bool:
     小, 大 = (小.lower(), 大.lower())
@@ -141,7 +141,7 @@ def _只有一堆(f: list, 表: list, 看, 問的人) -> list:
     from 基本.查 import 動作是
     提過, 動詞 = (看.提過, 看.動詞(f))
     人 = f[4] if f[3] == '外' else f[3]
-    if f[0] != '移轉' or 人 not in 提過 or 提過[人].類 != '人' or (f[5] not in 提過) or (人 in 問的人) or (動詞 in 動作是('買') | 動作是('賣')) or (f[3] == '外' and (not _是拿走(動詞))):
+    if f[0] != '移轉' or 人 not in 提過 or 提過[人].類 != '人' or (f[5] not in 提過) or (人 in 問的人) or (動詞 in 動作是('買') | 動作是('賣')) or (動詞 in 字表()['不小心少掉的動作'] and (not {字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依'} & {'them', 'these', 'those', 'the'})) or (f[3] == '外' and (not _是拿走(動詞))):
         return f
     同 = {x for x in 提過 if x == f[5] or 詞頭(提過[x].字) == 詞頭(提過[f[5]].字)}
     處們 = {g[3] for g in 表 if g[0] == '量' and g[4] in 同}
@@ -151,6 +151,50 @@ def _只有一堆(f: list, 表: list, 看, 問的人) -> list:
     if any((g[0] in ('移轉', '取分') and g[1] != f[1] and (g[5] in 同) and (g[4] in f[3:5]) for g in 表 if len(g) > 5)) or _自己帶的(f, 看) or any(map(_像別家, _別的地方(f, 處, 看))):
         return f
     return [*f[:3], 處, *f[4:]]
+
+def 只是弄一弄(動: str, 受: str) -> bool:
+    from 基本.查 import 動作類
+    from 詞網帳 import wn
+    上 = lambda s: {h.name() for p in s.hypernym_paths() for h in p}
+    類們 = [上(s) for s in wn.synsets(動, 'v')[:2]]
+    if 動作類(動) not in ('做', '放') or any(({'separate.v.02', 'destroy.v.01', 'dissolve.v.02'} & h for h in 類們)) or (not any(({'change.v.01', 'change.v.02', 'touch.v.01', 'cover.v.01'} & h for h in 類們))):
+        return False
+    return not 受 or not any(({'representation.n.02', 'creation.n.02'} & 上(s) for s in wn.synsets(詞頭(受.lower()), 'n')[:1]))
+
+def 講在前面(g: list, f: list, 看) -> bool:
+    句 = lambda x: int(re.match('S(\\d+)', x[1])[1])
+    if 句(g) != 句(f):
+        return 句(g) < 句(f)
+    位 = lambda x: max((p for _, p, _ in 看.文們(x)), default=0)
+    return 位(g) < 位(f)
+
+def 弄的是手上的(f: list, 看) -> bool:
+    if f[0] != '做量' or not 只是弄一弄(看.原形(f[4].split('·')[0]), f[5].replace('·', ' ')):
+        return False
+    import 詞形
+    誰, 值, 物 = (看.換(f[3], 看.帳.填), str(f[6]), 詞頭(f[5].replace('·', ' ').lower()))
+    有 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[0] == '量' and int(g[2][1:]) <= int(f[2][1:])]
+    return any((g[3] == 誰 and g[4] in 看.提過 and (詞頭(看.提過[g[4]].字) in (物, 詞形.幹(物))) and str(g[5]).isdigit() and 值.isdigit() and (int(值) <= int(g[5])) for g in 有))
+_放東西的 = ('容器', '物品', '家具', '地方', '車')
+
+def 換地方(f: list, 看) -> list | None:
+    from 基本.查 import 動作類
+    提過, 誰, 處 = (看.提過, f[3], f[4])
+    if f[0] != '移轉' or 看.問 or 動作類(看.動詞(f)) not in ('放', '移動') or (誰 not in 提過) or (處 not in 提過) or (提過[誰].類 != '人') or (提過[處].類 not in _放東西的):
+        return None
+    問的人 = {看.換(p, 看.帳.填) for g in 看.帳.事實 if {'x', '-x'} & {str(v) for v in g} for p, _ in 看.帳格(g)}
+    if 誰 not in 問的人 or 處 in 問的人:
+        return None
+    自己的 = bool({字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依'} & {'his', 'her', 'their', 'my'})
+    if not 自己的 and 詞頭(提過[處].字) in 機構主人._載()['機構'] and (詞頭(提過[處].字) not in 字表()['家裡的地方']):
+        return _停(f'搬到 {提過[處].字} 的那幾個還是不是 {提過[誰].字} 的，沒說') if 看.動詞(f) == 'move' else None
+    if '剩下' in 看.問法:
+        return None if not 自己的 and 提過[處].類 == '容器' else _停(f'放到 {提過[處].字} 的那幾個算不算剩下的，沒說')
+    return [] if 自己的 or 提過[處].類 != '容器' or {'合計', '擁有'} & {*看.問法} else None
+
+def _停(因: str):
+    from 事實種類 import 分不清
+    raise 分不清(因)
 
 def _家人替他做(f: list, 表: list, 看, 問的人) -> list:
     from 基本.查 import 動作類, 用處的字
@@ -226,6 +270,7 @@ def 他的地方(要: tuple, 表: list, 帳) -> tuple:
 
 def 說不清(問的: tuple, f: list, 事們: list, 看, 有量: set, 動詞: str, 兩頭=False):
     import 描述入口
+    from 基本.查 import 動作類
     (人, 物), 提過 = (問的, 看.提過)
     if 人 in 提過 and 人 not in f[3:5] and (提過[人].類 != '人') and (f[3] == '外' and _在外面(f, 人, 看) or (f[3] in 提過 and f[4] != '外' and 補空格.是地方(詞頭(提過[f[3]].字)) and (詞頭(提過[f[3]].字) != 詞頭(提過[人].字)))):
         return None
@@ -238,8 +283,14 @@ def 說不清(問的: tuple, f: list, 事們: list, 看, 有量: set, 動詞: st
         這, 那 = (詞頭(提過[人].字), 詞頭(提過[f[4]].字))
         if 這 != 那 and (not _是一種(這, 那)):
             return f'搬到 {提過[f[4]].字} 的那些是不是離開 {提過[人].字}，沒說'
+    if 物 in 提過 and f[5] in 提過 and (提過[物].類 == 提過[f[5]].類 == '單位') and (人 in 提過) and (提過[人].類 == '容器') and (人 not in f[3:5]) and (f[4] != '外') and (f[3] in 提過) and (提過[f[3]].類 == '人') and (not any((p == f[3] for p, _ in 有量))):
+        from 換成問的單位 import 倍
+        if 倍(詞頭(提過[物].字), 詞頭(提過[f[5]].字)):
+            return f'{提過[f[3]].字} 動的那些 {提過[f[5]].字} 是從哪裡來的，沒說'
     if 物 not in 提過 or f[5] not in 提過 or 詞頭(提過[物].字) != 詞頭(提過[f[5]].字):
         return None
+    if f[3] == '外' and 人 in 提過 and (f[4] in 提過) and (人 != f[4]) and (not {提過[人].類, 提過[f[4]].類} & {'人', '動物'}) and ((人, f[5]) in 有量) and (提過[f[5]].類 in ('人', '動物') or 動作類(看.動詞(f)) == '移動'):
+        return f'到 {提過[f[4]].字} 的那些 {提過[f[5]].字} 是不是從 {提過[人].字} 來的，沒說'
     if 人 in f[3:5] and _手上的小類(人, f[5], 提過, 有量):
         return f'{提過[f[5]].字} 是哪一種，沒說'
     if 人 in f[3:5] and (人, f[5]) not in 有量 and 小類(提過[物].字, 提過[f[5]].字):
@@ -254,7 +305,7 @@ def 說不清(問的: tuple, f: list, 事們: list, 看, 有量: set, 動詞: st
     if 人 not in f[3:5] and (f[4] == '外' or (f[4] in 提過 and 提過[f[4]].類 not in ('容器', '物品', '地方') and (not 描述入口._有編號(提過[f[4]].字)))) and (人 in 提過) and (提過[人].類 != '人') and ((人, f[5]) in 有量) and (f[3] in 提過) and (提過[f[3]].類 == '人') and ((f[3], f[5]) not in 手上):
         if any((g[0] == '量' and g[2] == f[2] and (g[3] == f[3]) and (g[4] == f[5]) and (看.角色(g) == '剩下') for g in 事們)):
             return f'剩下的 {提過[f[5]].字} 還不會算到 {提過[人].字}'
-        return f'{提過[f[3]].字} {少掉的說不清} {提過[f[5]].字} 是不是 {提過[人].字} 的，沒說'
+        return f"{提過[f[3]].字} {('不小心' if 看.動詞(f) in 字表()['不小心少掉的動作'] else '')}{少掉的說不清} {提過[f[5]].字} 是不是 {提過[人].字} 的，沒說"
     別人有 = [q for q, o in 手上 if o in 提過 and (o == f[5] or 小類(提過[o].字, 提過[f[5]].字))]
     動 = [p for p in f[3:5] if p in 提過]
     自己拿的 = lambda q: (拿 := [g for g in 事們 if g[0] in ('移轉', '取分') and g[4] == q and (g[5] == f[5])]) and all((g[3] == '外' and 看.動詞(g) in 字表()['從地方拿的動作'] for g in 拿)) and ((q, f[5]) not in 有量)

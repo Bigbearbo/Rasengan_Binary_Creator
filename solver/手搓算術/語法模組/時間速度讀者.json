@@ -177,5 +177,17 @@
   "use",
   "average",
   "keep"
+ ],
+ "隔天": [
+  "next day"
+ ],
+ "星期": [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday"
  ]
 }

@@ -17,10 +17,22 @@ def _表() -> dict:
 def 另一半(字: str) -> frozenset:
     return frozenset(_表().get(字.lower(), ()))
 
+def 換得過去(甲: str, 乙: str) -> bool:
+    對們 = json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['換得過去']
+    return 乙.lower() in 另一半(甲) or any(({甲.lower(), 乙.lower()} == {*對} for 對 in 對們))
+
 @lru_cache(1)
 def 平常是樣子的字() -> frozenset:
     占 = {w for 組 in _組們() for w in 組['甲'] + 組['乙']}
     return frozenset(占 | {w for w, 們 in _表().items() if not any((相反(x, w) for x in 們))})
+
+@lru_cache(1)
+def 姿勢() -> frozenset:
+    return frozenset(json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['姿勢'])
+
+@lru_cache(1)
+def 變成() -> dict:
+    return json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['變成']
 
 @lru_cache(1)
 def _組們() -> list:

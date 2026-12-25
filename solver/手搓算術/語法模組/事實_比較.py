@@ -31,6 +31,11 @@ class 比較(一種):
             return (None, f"跟{('哪一次' if 前 else '什麼')}比沒說清楚：{空['原字'].rpartition('@')[0]}")
         return (f[3], f'寫了另一天、沒說跟誰比：跟自己 {前[0][1]} 那次比')
 
+    def 後面才說(self, f, 代, 帳) -> set:
+        if f[5] != 代 or '事' in 性質(f):
+            return set()
+        return {o for 誰 in 帳.可能是(f[4]) for o, _ in 帳.有的(誰, f[1])}
+
     def 變成(self, f, 看):
         super().變成(f, 看)
         動 = 性質(f).get('事')

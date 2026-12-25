@@ -34,6 +34,8 @@ def _跟(文, 起, 迄, 有) -> tuple:
     if 末 < len(文) and 文[末].text.lower() == 'of':
         後 = next((t for t in 文[末 + 1:] if 號(t) in 有 or (t.pos_ == 'PRON' and t.dep_ != 'poss')), None)
         return (號(後), '其中') if 後 is not None else ('', '省略')
+    if (分 := next((t for t in 中 if t.text == '%' and t.dep_ == 'npadvmod' and (t.head.text.lower() == 'off')), None)) is not None:
+        return (號(分), '省略')
     return ('', '省略')
 
 def _字母編號(文, 有) -> list:
@@ -84,6 +86,8 @@ def 認數(句, 文, 行們):
         if n.種類 == '倍數詞' or re.match(' (?:times )?as [a-z]+ as\\b', 句[n.迄:]):
             if (形 := re.match(' (?:times )?as ([a-z]+) as\\b', 句[n.迄:])) and (字 := next((t for t in 文 if t.idx == n.迄 + 形.start(1)), None)) is not None:
                 跟, 怎 = (號(字), '倍')
+        if n.種類 == '倍數詞' and any((t.idx == n.起 and t.pos_ == 'VERB' and (t.dep_ not in ('amod', 'compound')) for t in 文)):
+            continue
         if n.種類 == '倍數詞' and 句[n.起:n.迄].lower() in ('double', 'triple') and ((後 := next((t for t in 文 if t.idx > n.迄), None)) is not None) and (後.pos_ == 'NOUN') and (後.dep_ in ('compound', 'nmod') or 後.head.i > 後.i):
             continue
         if n.種類 == '整數' and n.值 > 1 and (怎 == '幾個') and ((物 := next((t for t in 文 if 號(t) == 跟), None)) is not None) and (物.tag_ == 'NN') and any((c.text.lower() in ('a', 'an') and c.idx < n.起 for c in 物.children)) and any((c.dep_ in ('compound', 'nmod', 'amod') and c.idx > n.起 for c in 物.children)):
@@ -177,7 +181,7 @@ def 問數(句, 文, 行們):
             if 組[0] != 1:
                 出.append(語.行('要', '裝滿幾組' if 滿 else f'x/{組[0]}', 組[0], 字, m.start(), '問數'))
             continue
-        if not 跟 and (自 := next((t for t in 文 if m.start() <= t.idx < m.end() and t.dep_ in ('nsubj', 'nsubjpass', 'dobj') and 號(t).startswith('字')), None)) is not None:
+        if not 跟 and (自 := next((t for t in 文 if m.start() <= t.idx < m.end() and (t.dep_ in ('nsubj', 'nsubjpass', 'dobj', 'attr') or (t.dep_ in ('nummod', 'npadvmod', 'advmod', 'amod') and t.head.tag_ == 'JJR' and (t.text.lower() != 'how'))) and 號(t).startswith('字')), None)) is not None:
             跟 = 號(自)
         if m[0].lower() == 'x' and re.match(_幾倍, 句[m.end():]):
             跟, 怎 = (跟 or next((號(t) for t in 文 if t.idx >= m.end() and 號(t) in 有), ''), '倍')

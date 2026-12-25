@@ -21,8 +21,10 @@ def _算快慢(料) -> bool:
     return any((d['哪種'] == '快' or d['每'] for d in 料.桌.取('趟')))
 
 def _打算(料, 問物) -> bool:
+    import 數詞
     動們 = [v for v in 料.動.values() if v['原形'] not in _登記('只是想的動作')]
-    return bool(動們) and all((v['情形'] == '打算' for v in 動們)) and (len(料.數) == 1) and all((料.動[k]['情形'] == '打算' or v['原形'] in _登記('只是想的動作') for k, v in 料.動.items())) and (not 語.取(料.行, '連'))
+    幾個數 = len(料.數) + sum((v['原形'] in 數詞.倍數詞 for v in 動們))
+    return bool(動們) and all((v['情形'] == '打算' for v in 動們)) and (幾個數 == 1) and all((料.動[k]['情形'] == '打算' or v['原形'] in _登記('只是想的動作') for k, v in 料.動.items())) and (not 語.取(料.行, '連'))
 
 def _時候(料, 問物) -> bool:
     return bool(料.動) and len(料.數) == len(_時間數(料)) == 1 and (not 料.桌.取('進出')) and (not _算快慢(料)) and all((v['情形'] in _算數的 and 料.類.get(k) in ('做', '移動') for k, v in 料.動.items())) and (not any((_同樣(料, r['誰'], 問物) for r in 料.角 if r['角色'] == '受')))

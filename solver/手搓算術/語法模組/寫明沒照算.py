@@ -273,8 +273,90 @@ def 沒發生卻算了(q, 問, 表, r) -> str:
                 return f"「{字} {數}」沒有真的發生，表卻算進去了（原答 {r.get('答')}）：{句.strip()[:60]}"
     return ''
 
-def 新版不會換說法(題: str) -> str:
+def 現在有幾個寫了(q, 問, 表, r) -> str:
+    if (答 := _答數(r)) is None:
+        return ''
+    import 基本
+    import 螺旋語 as 語
+    import 題文正規
+    from 基本.查 import 用處的字
+    if not {*re.findall('[a-z]+', q.lower())} & {*用處的字('現在')}:
+        return ''
+    句們 = 題文正規.切句(q.strip())[:-1]
+    try:
+        行們 = [基本.讀(s) for s in (*句們, 問)]
+    except Exception:
+        return ''
+
+    def 有幾個(行):
+        叫 = {d['號']: d for 種 in ('詞', '代') for d in 語.取欄(行, 種)}
+        字 = {d['號']: d['原字'].lower() for d in 語.取欄(行, '字')}
+        角, 有 = (語.取欄(行, '角'), {d['號'] for d in 語.取欄(行, '類') if d['類'] == '有'})
+        動 = [d for d in 語.取欄(行, '動') if d['號'] in 有 and d['時態'] == '現在' and (d['情形'] == '發生')]
+        if len(動) != 1 or len(語.取欄(行, '動')) != 1:
+            return None
+        取 = lambda 色: [r['誰'] for r in 角 if r['號'] == 動[0]['號'] and r['角色'] == 色]
+        數 = [d for d in 語.取欄(行, '數') if d['跟'] in 取('受') and d['怎麼跟'] == '幾個']
+        if len(數) != 1 or len(取('主')) != 1 or 取('主')[0] not in 叫 or (數[0]['跟'] not in 叫) or any((x['號'] == 數[0]['跟'] and x['角色'] == '內' for x in 角)) or (語.取欄(行, '用處') and any((d['哪種'] in ('比多少', '又一份', '其餘') for d in 語.取欄(行, '用處')))):
+            return None
+        時 = {字.get(x, '') for x in 取('時')} | {m['修'].lower() for m in 語.取欄(行, '修') if m['號'] == 動[0]['號']}
+        return (叫[取('主')[0]]['原字'], 叫[數[0]['跟']].get('原形'), 數[0]['值'], bool(時 & {*用處的字('現在')}))
+    問的 = 有幾個(行們[-1])
+    if not 問的 or 問的[2] != 'x':
+        return ''
+    for k, 行 in enumerate(行們[:-1]):
+        說 = 有幾個(行)
+        if not 說 or not 說[3] or 說[1] != 問的[1] or (說[0] != 問的[0] and 問的[0].lower() not in ('he', 'she', 'they', 'it')):
+            continue
+        後 = [d for x in 行們[k + 1:-1] for d in 語.取欄(x, '動')]
+        又 = any((d['原字'].lower() in ('more', 'another') for x in 行們[k + 1:-1] for d in 語.取欄(x, '字'))) or any((m['修'].lower() in ('more', 'another') for x in 行們[k + 1:-1] for m in 語.取欄(x, '修')))
+        if 後 and (not 又) and all((d['時態'] == '過去' and d['情形'] == '發生' for d in 後)) and str(說[2]).replace('/', '').isdigit() and (F(說[2]) != 答):
+            return f"題目寫了現在有 {說[2]} 個，後面的事都是以前的，不能再加減一次（原答 {r.get('答')}）：{句們[k][:80]}"
+    return ''
+
+def 本來有的沒加(q, 問, 表, r) -> str:
+    if (答 := _答數(r)) is None or 答.denominator != 1 or len((數們 := re.findall('\\d+', q))) != 2 or (str(答) != 數們[-1]):
+        return ''
+    import 事實_做量
+    import 基本
+    import 螺旋語 as 語
+    import 題文正規
+    try:
+        行們 = [基本.讀(s) for s in (*題文正規.切句(q.strip())[:-1], 問)]
+    except Exception:
+        return ''
+    有的, 得的 = ([], [])
+    for k, 行 in enumerate(行們):
+        叫 = {d['號']: d for 種 in ('詞', '代') for d in 語.取欄(行, 種)}
+        類 = {d['號']: d['類'] for d in 語.取欄(行, '類')}
+        動, 角, 數 = (語.取欄(行, '動'), 語.取欄(行, '角'), [d for d in 語.取欄(行, '數') if d['怎麼跟'] == '幾個'])
+        if len(動) != 1 or len(數) != 1 or 動[0]['情形'] != '發生' or (數[0]['跟'] not in 叫):
+            if k == len(行們) - 1 or 語.取欄(行, '數'):
+                return ''
+            continue
+        if any((x['號'] == 數[0]['跟'] and x['角色'] == '內' for x in 角)):
+            return ''
+        主 = [叫[x['誰']]['原字'].lower() for x in 角 if x['角色'] == '主' and x['號'] == 動[0]['號'] and (x['誰'] in 叫)]
+        一筆 = (主[0] if len(主) == 1 else '', 叫[數[0]['跟']].get('原形'), 數[0]['值'])
+        是得 = 類.get(動[0]['號']) == '拿到' or 事實_做量._是得到(動[0]['原形'])
+        if 類.get(動[0]['號']) == '有':
+            有的.append((k, *一筆))
+        elif 是得:
+            得的.append((k, *一筆))
+        else:
+            return ''
+    末 = len(行們) - 1
+    if len(有的) != 2 or len(得的) != 1 or 有的[1][0] != 末 or (有的[1][3] != 'x') or (not 有的[0][0] < 得的[0][0]) or (len({x[2] for x in 有的 + 得的}) != 1):
+        return ''
+    本, 得 = (有的[0], 得的[0])
+    if len({w for w in (本[1], 得[1], 有的[1][1]) if w not in ('he', 'she', 'it', 'they')}) != 1 or not (本[3] + 得[3]).replace('/', '').isdigit():
+        return ''
+    if F(得[3]) == 答 != F(本[3]) and F(本[3]) > 0:
+        return f"本來就有 {本[3]} 個，答案只算了後來的 {得[3]}（原答 {r.get('答')}）：{問[:80]}"
+    return ''
+
+def 新版不會換說法(題: str, 看了哪一刻: bool=False) -> str:
     import 休息日
     import 問到哪一刻
-    return '哪幾天做、問到哪一刻，描述入口還不會看' if 休息日.照題(題)[0] != 題 or 問到哪一刻.照題(題) != 題 else ''
-檢查們 = (寫明的話沒照算, 問一類卻只算一種, 指定一個卻全加, 每一份套到別種, 問兩樣只答一個, 問這種答那種, 沒發生卻算了, 人多卻更久, 單位對不上, 幾分之一當成一個, 翻倍沒進表, 休息日沒扣, 上下移動沒算, 現在剩的掛錯人, 被拿走卻沒少, 來回只算一趟)
+    return '哪幾天做、問到哪一刻，描述入口還不會看' if 休息日.照題(題)[0] != 題 or (not 看了哪一刻 and 問到哪一刻.照題(題) != 題) else ''
+檢查們 = (寫明的話沒照算, 問一類卻只算一種, 指定一個卻全加, 每一份套到別種, 問兩樣只答一個, 問這種答那種, 沒發生卻算了, 人多卻更久, 單位對不上, 幾分之一當成一個, 翻倍沒進表, 休息日沒扣, 上下移動沒算, 現在剩的掛錯人, 被拿走卻沒少, 來回只算一趟, 現在有幾個寫了, 本來有的沒加)

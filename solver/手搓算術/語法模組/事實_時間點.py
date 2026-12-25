@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 from fractions import Fraction as F
-from 事實種類 import 一種, 分不清, 登記
+from 事實種類 import 一種, 分不清, 性質, 登記
 _無 = '無'
 _現在 = 1000
 
@@ -153,9 +153,60 @@ _種們 = tuple(登記的)
 def 說誰幾歲(f) -> list:
     return list(登記的[f[0]].誰們(f[3:])) if f[0] in _種們 else []
 
-def _幾分(值: str, 單: str):
-    值, 午 = (F(值), 單.lower().replace('.', '')[:1])
-    return None if not 0 <= 值 < 13 else (值 % 12 + (12 if 午 == 'p' else 0)) * 60
+def _照寫的(f: list) -> list:
+    return [*f[:7], f[7].strip('"'), *f[8:]] if f[0] == '事刻' else f
+
+def _從零點(f):
+    if f[7] in ('分', '整天的分'):
+        return F(f[6])
+    值, 午 = (F(f[6]), f[7].lower().replace('.', '')[:1])
+    if not 0 <= 值 < 13 or 午 not in ('a', 'p', _無):
+        raise 分不清('幾點，沒說是上午還是下午')
+    return (值 % 12 + (12 if 午 == 'p' else 0)) * 60
+
+def _說了午(f) -> bool:
+    return f[7] not in (_無, '分')
+
+def _幾分鐘(單位: str) -> F:
+    from 事實_做量 import _單位
+    return _單位(單位)[1]
+
+def 寫成幾點(分, 說了午: bool) -> str:
+    from 事實表句型 import 時刻字
+    字 = 時刻字(分)
+    return 字 if 說了午 else 字.split()[0]
+
+def _問幾點(要, 事們, 看) -> tuple:
+    if not getattr(看, '會寫幾點', False):
+        return (None, '問的是幾點，答案還不會寫成鐘面')
+    刻們 = [f for f in _接前一件([f for f in 事們 if f[0] == '事刻']) if f[3] == 要[3]]
+    if len({f[7] == '年' for f in 刻們}) != 1 or 刻們[0][7] == '年':
+        return (None, f'{看.叫(要[3])} 幾點，沒說')
+    同 = [f for f in 刻們 if 看.原形(f[4]) == 看.原形(要[4])] or [f for f in 刻們 if f[5] == 要[5]]
+    另 = [f for f in 刻們 if f[5] != 要[5]]
+    if len(同) > 1 or (not 同 and len(另) != 1):
+        return (None, f'{看.叫(要[3])} 說了好幾個時候')
+    做的 = [f for f in 事們 if f[0] == '做量' and _是時間(f[5])]
+    if 同:
+        知, 式 = (同[0], str(_從零點(同[0])))
+    else:
+        知 = 另[0]
+        if len(做的) != 1 or 做的[0][6] == 'x' or (not _就是這段(做的[0], 知, 要, 看)):
+            return (None, '從頭到尾多久，沒說清楚')
+        久 = f'{做的[0][6]} * {_幾分鐘(做的[0][5])}'
+        式 = f'{_從零點(知)} + {久}' if 要[5] == '止' else f'{_從零點(知)} + 1440 - {久}'
+    看.時點 = _說了午(知)
+    return (式, '')
+
+def _就是這段(做, 知, 要, 看) -> bool:
+    from 時間速度讀者 import _是走
+    走 = any((看.原形(x[4]) in ('leave', 'depart', 'arrive', 'reach', 'land') for x in (知, 要)))
+    if 做[3] in 看.提過 and _是一趟(看.叫(做[3])):
+        return 走
+    if 做[3] != 要[3]:
+        return False
+    動 = 看.原形(做[4])
+    return 動 in ('last', 'be', 'take') or (走 and _是走(做[4])) or any((格 == '依' and 看.原形(字) == 動 and (字 != 知[4]) for 格, _, 字 in 看.文們(知)))
 
 @登記
 class 事刻(一種):
@@ -168,6 +219,7 @@ class 事刻(一種):
         return [] if 參[0] == 代 else None
 
     def 整理(self, 事們, 要, 看):
+        事們, 要 = ([_照寫的(f) for f in 事們], _照寫的(要))
         if 看.__dict__.setdefault('事刻排過', False):
             return (事們, 要)
         看.事刻排過 = True
@@ -187,18 +239,23 @@ class 事刻(一種):
                 出 = [(*刻們, 要[4])]
         新 = []
         for 甲, 乙, 動 in 出:
-            新.append((g := ['做量', f'{甲[1]}久', 甲[2], 甲[3], 動, *_相減(甲, 乙)]))
+            新.append((g := ['做量', f'{甲[1]}久', 甲[2], 甲[3], 動, *_相減(甲, 乙, _隔幾天(甲, 乙))]))
             看.抄來源(甲, g, '持續' if 看.角色(要) == '持續' else '做')
         return ([*事們, *新], 要)
 
     def 找(self, 要, 事們, 看):
-        if 要[6] != 'x' or 要[7] != '年':
-            return (None, '問的是幾點，答案還不會寫成鐘面')
+        if 要[6] != 'x' or 要[7] == '年後':
+            return (None, '問的不是哪一刻')
+        if 要[7] != '年':
+            return _問幾點(要, 事們, 看)
         中 = [f for f in _接前一件([f for f in 事們 if f[0] == '事刻']) if f[3] == 要[3] and f[7] == '年' and (看.原形(f[4]) == 看.原形(要[4]))]
         return (中[0][6], '') if len(中) == 1 else (None, f"{看.叫(要[3])} 哪一年 {要[4]}，{('說了好幾次' if 中 else '沒說')}")
 
     def 換問句(self, 問句):
         import 詞形
+        from 時間速度讀者 import _表
+        if (m := re.fullmatch(f"(?i)(?:(?:at )?what time|when) (?:did|does|do|will) (.+?) ({'|'.join([*_表['開始'], *_表['結束']])})((?: [a-z]+)*)\\?", 問句.strip())):
+            return [f"{m[1][:1].upper()}{m[1][1:]} {詞形.動詞變化(m[2].lower())['過']}{m[3]} at x AM."]
         m = re.fullmatch('(?i)in (?:what|which) year did (.+?) ([a-z]+)\\?', 問句.strip())
         過 = 詞形.動詞變化(m[2]).get('過') if m else None
         return [f'{m[1][:1].upper()}{m[1][1:]} {過} in the year x.'] if 過 else []
@@ -209,6 +266,11 @@ class 事刻(一種):
 def _接前一件(刻們: list) -> list:
     出 = []
     for f in 刻們:
+        if _是時間(f[7]):
+            if not 出 or 出[-1][3] != f[3] or 出[-1][7] == '年' or ('x' in (出[-1][6], f[6])):
+                raise 分不清('過了多久，從哪一件事算起，沒說')
+            幾 = _從零點(出[-1]) + F(f[6]) * _幾分鐘(f[7])
+            f = [*f[:6], str(幾), '分' if 出[-1][7] in (_無, '分') else '整天的分']
         if f[7] == '年後':
             if not 出 or 出[-1][7] != '年' or 'x' in (出[-1][6], f[6]):
                 raise 分不清('幾年後，從哪一件事算起，沒說')
@@ -224,16 +286,31 @@ def _是一趟(字: str) -> bool:
     from 事實_做量 import _是一趟 as 是
     return 是(字)
 
-def _相減(甲, 乙) -> tuple:
+def _隔幾天(甲, 乙):
+    from 時間速度讀者 import _表
+    甲天, 乙天 = ((性質(f).get('哪天') or '').strip('"').lower() for f in (甲, 乙))
+    if not 乙天 or 甲天 == 乙天:
+        return 0 if 乙天 else None
+    if 乙天 in _表['隔天']:
+        return 1
+    if not 甲天 and 乙天 in _表['星期']:
+        return None
+    if {甲天, 乙天} <= {*_表['星期']}:
+        return (_表['星期'].index(乙天) - _表['星期'].index(甲天)) % 7
+    raise 分不清('是不是同一天，看不出來')
+
+def _相減(甲, 乙, 隔天=None) -> tuple:
     if '年' in (甲[7], 乙[7]):
         if 甲[7] != 乙[7]:
             raise 分不清('一頭是哪一年，一頭是幾點')
         差 = F(乙[6]) - F(甲[6])
     else:
-        a, b = (_幾分(甲[6], 甲[7]), _幾分(乙[6], 乙[7]))
-        if a is None or b is None or (甲[7] == _無) != (乙[7] == _無):
+        a, b = (_從零點(甲), _從零點(乙))
+        if _說了午(甲) != _說了午(乙):
             raise 分不清('幾點，沒說是上午還是下午')
-        差 = b - a if 甲[7] == _無 else (b - a) % 1440
+        if 隔天 and (not _說了午(甲)):
+            raise 分不清('隔了天，沒說是上午還是下午')
+        差 = b - a + 1440 * 隔天 if 隔天 is not None else b - a if not _說了午(甲) or 乙[7] == '整天的分' else (b - a) % 1440
     if 差 <= 0:
         raise 分不清('結束比開始早，沒說是上午還是下午')
     return ('years' if 甲[7] == '年' else 'minutes', str(差))

@@ -98,6 +98,16 @@ def 寫成事實(句: str, 行們: list, 進出們=None) -> list:
             筆.用到('動作', int(m['位']), int(m['位']) + len(m['修']))
     return 筆.行們
 
+def 給了誰(行們: list, 號: str) -> str:
+    取 = lambda 種: 語.取欄(行們, 種)
+    原 = next((d['原形'] for d in 取('動') if d['號'] == 號), '')
+    if 原 not in 字['受詞是收的人'] + 字['挑人不是多了人'] or (原 in 字['挑人不是多了人'] and any((d['號'] == 號 and d['修'].lower() == 'up' for d in 取('修')))):
+        return ''
+    們 = [d['誰'] for d in 取('角') if d['號'] == 號 and d['角色'] in ('受', '到') and (d['誰'] != '空')]
+    是 = {(d['號'], d['型別']) for 種 in ('詞', '候') for d in 取(種)}
+    活 = {(x, 型) for x in 們 for 型 in (('人', '動物') if 原 in 字['受詞是收的人'] else ('人',))}
+    return 們[0] if len(們) == 1 and 活 & 是 else ''
+
 class 句料(查行):
 
     def __init__(self, 行們):
@@ -119,7 +129,8 @@ class 句料(查行):
         每 = lambda x: any((n['值'] in ('each', 'every') for n in self.數.get(x, [])))
         起 = next((int(v['位'] or 0) for v in self.動們 if v['號'] == 號))
         每次 = any((每(x) for x in self.誰(號, '處'))) or any((每(x) and self.型別(x) == '時間' and (self.起迄(x)[0] > 起) for x in self.數))
-        return bool(們) or 每次 or any((d['原字'].lower() in 在比 and d['號'] not in 掛了 for d in self.全部('字')))
+        代替 = {int(d['位']) + 7 for d in self.全部('字') if d['原字'].lower() == 'rather'}
+        return bool(們) or 每次 or any((d['原字'].lower() in 在比 and d['號'] not in 掛了 and (int(d['位']) not in 代替) for d in self.全部('字')))
 
     def 搬(self, v):
         號 = v['號']
@@ -265,7 +276,7 @@ def _寫(記, 料, v, 原, 向) -> None:
             raise 不會('who')
     if (自己 := (向 in ('自己失', '自己得'))):
         車 = [x for x in 角['處'] if 料.型別(x) == '車'][:1]
-        角['受'], 主, 到, 從 = (主, [], (角['受'] or 到 or 車)[:1] if 向 == '自己得' else [], 從 or 車 if 向 == '自己失' else [])
+        角['受'], 主, 到, 從 = (主, [], (角['受'] or 到 or 車 or [r['誰'] for r in 料.角.get(號, []) if v['原形'] in 字['到達'] and r['角色'] == '處' and (r['依據'] in ('at', 'in', 'on')) and (料.型別(r['誰']) not in ('', '時間', '數')) and (料.起迄(r['誰'])[0] > int(v['位']))])[:1] if 向 == '自己得' else [], 從 or 車 if 向 == '自己失' else [])
         向 = '失' if 向 == '自己失' else '得' if 到 else '多了'
     elif 原 in 字['上下車'] and 頭是(原, 'get') and (not 角['受']) and 主:
         車 = [x for x in 角['處'] if 料.型別(x) == '車'][:1]
@@ -287,6 +298,10 @@ def _寫(記, 料, v, 原, 向) -> None:
                 if 料.得失(動二) or 料.類.get(連['號']) in ('移動', '不明'):
                     raise 不會(料.字(誰[0]))
                 們 += 誰[:1]
+    if 原 in 字['受詞是收的人'] and (not 到) and [x for x in 角['受'] if 料.是代(x)]:
+        raise 不會(v['原字'])
+    if 給了誰(料.行們, 號):
+        raise 不歸我
     if not 角['受']:
         角['受'] = [n for n in 料.省略的數() if n['位'] and int(n['位']) > int(v['位']) or 被][:1] if len(料.動們) == 1 else []
     if any((n['值'] in ('each', 'every') for x in 料.誰(號, '為') for n in 料.數.get(x, []))):
@@ -312,7 +327,7 @@ def _寫(記, 料, v, 原, 向) -> None:
     if (壞 := next((x for x in 角['處'] if any((n['值'] not in ('1', 'some', 'several') for n in 料.數.get(x, [])))), None)):
         raise 不會(料.字(壞))
     受 = sorted(角['受'], key=lambda x: int(x['位']) if isinstance(x, dict) else 料.起迄(x)[0])
-    if any((m['修'] in ('fewer', 'less') for x in 受 if isinstance(x, str) for m in 料.修.get(x, []))):
+    if any((m['修'] in ('fewer', 'less') for x in 受 if isinstance(x, str) and (not any((n['原字'] == 'x' for n in 料.數.get(x, [])))) for m in 料.修.get(x, []))):
         raise 不歸我
     if any((料.字(x).lower().endswith(('self', 'selves')) or 料.卡.get(x, {}).get('原形') == 'percent' for x in 受 if isinstance(x, str))):
         raise 不歸我
@@ -388,6 +403,11 @@ def _兩頭(向, 對方, 還, 頭, 寫了to, 到們, 主, 到, 從) -> tuple:
 def _多少(料, 物, 自己=False) -> tuple:
     數們 = 料.數.get(物, [])
     整批 = 料.是代(物) or (not 數們 and any((料.是代(x) for x in 料.誰(物, '屬'))))
+    大小 = [d for d in 數們 if _說大小(料, 物, d)]
+    if 大小:
+        數們 = [d for d in 數們 if d not in 大小]
+        if not 數們 and 料.卡.get(物, {}).get('單複') == '單':
+            return ('1', None)
     if len(數們) > 1:
         數們 = [n for n in 數們 if n['值'] not in ('all', 'total')] or 數們
     if not 數們 and (not 整批) and any((料.誰(v['號'], '價') for v in 料.動們 if 物 in 料.誰(v['號'], '受'))):
@@ -403,9 +423,14 @@ def _多少(料, 物, 自己=False) -> tuple:
     if 數們[0]['怎麼跟'] not in 數得出幾個:
         raise 不會(數們[0]['原字'])
     import 文法部件
-    if any((m['位'] and 數們[0]['位'] and (int(數們[0]['位']) < int(m['位']) < 料.起迄(物)[0]) and ('度量' in 文法部件.型別(m['修'])) for m in 料.修.get(物, []))):
+    if not 大小 and any((m['位'] and 數們[0]['位'] and (int(數們[0]['位']) < int(m['位']) < 料.起迄(物)[0]) and ('度量' in 文法部件.型別(m['修'])) for m in 料.修.get(物, []))):
         raise 不會(數們[0]['原字'])
     return _值(數們[0])
+
+def _說大小(料, 物, 數) -> bool:
+    import 文法部件
+    迄 = int(數['位'] or -9) + len(數['原字']) + 1
+    return 數['怎麼跟'] == '修' and any((m['位'] and int(m['位']) == 迄 and ('度量' in 文法部件.型別(m['修'])) and (m['修'].lower() not in ('dollar', 'cent')) for m in 料.修.get(物, [])))
 
 def _值(數) -> tuple:
     if not 數['位']:

@@ -165,6 +165,7 @@ def 跨日時刻(q: str) -> str | None:
     return f'時刻跨日（{隔}）' if 隔 else None
 
 def 容量未知容器(q: str) -> str | None:
+    import 文法部件
     import 數詞
     句們 = [s for s in 題文正規.切句(q) if s.strip()]
     if not 句們 or not 句們[-1].rstrip().endswith('?'):
@@ -175,13 +176,13 @@ def 容量未知容器(q: str) -> str | None:
     X = re.sub('(?:es|s)$', '', mq.group(1).lower())
     已知 = {w.lower() for w in (*數詞.成組詞, *數詞.倍)}
     for i, s in enumerate(句們[:-1]):
-        for m in re.finditer('(?i)\\b\\d+(?:\\.\\d+)?\\s+([a-z]+)\\s+of\\s+(?:the\\s+)?([a-z-]+)(?:\\s+([a-z]+))?\\b', s):
+        for m in re.finditer('(?i)\\b\\d+(?:\\.\\d+)?\\s+(?:[a-z-]+\\s+){0,2}?([a-z]+)\\s+of\\s+(?:the\\s+)?([a-z-]+)(?:\\s+([a-z]+))?\\b', s):
             c = m.group(1).lower()
             ys = [y.lower() for y in (m.group(2), m.group(3)) if y]
             if c in 已知 or c.rstrip('s') in 已知 or (not any((y.startswith(X) and len(y) <= len(X) + 2 for y in ys))):
                 continue
             c0 = re.sub('(?:es|s)$', '', c)
-            if c0 == X:
+            if c0 == X or (not re.match('[\\d.]+\\s+[a-z]+\\s+of\\b', m[0].lower()) and '容器' not in 文法部件.型別(c)):
                 continue
             有率 = any((re.search('(?i)\\b' + re.escape(c0) + '(?:e?s)?\\b', t) and re.search('\\d|\\b(?:a dozen|dozen)\\b', t) for j, t in enumerate(句們[:-1]) if j != i))
             if not 有率:

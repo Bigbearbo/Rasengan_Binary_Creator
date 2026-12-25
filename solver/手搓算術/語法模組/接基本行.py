@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import contextlib
 import functools
 import importlib
 import json
@@ -7,18 +8,32 @@ import os
 import re
 from collections import namedtuple
 from pathlib import Path
+import 詞形
 import 螺旋語 as 語
 from 讀者寫行 import 字表 as _字表
 
 @functools.lru_cache(maxsize=1)
 def 登記() -> dict:
     return json.loads(Path(__file__).with_name('部件登記.json').read_text(encoding='utf-8'))
+_退回 = [False]
+
+@contextlib.contextmanager
+def 只用本來開的():
+    _退回[0] = True
+    try:
+        yield
+    finally:
+        _退回[0] = False
+
+def 新開的() -> list:
+    d = 登記()
+    return [k for k, v in {**d['部件'], '提到': d['提到'], '中文': d['中文']}.items() if 開(k) and (not v['預設'])]
 
 def 開(名: str) -> bool:
     部, 寫 = (登記()['部件'], {x for x in re.split('[,、\\s]+', os.environ.get('吃基本行', '')) if x})
     if (外 := (寫 - {*部, '提到', '中文', '全部', '沒有'})):
         raise ValueError(f"部件登記.json 沒有這個部件：{'、'.join(sorted(外))}")
-    return bool(寫 & {名, '全部'}) if 寫 else (部 | {k: 登記()[k] for k in ('提到', '中文')})[名]['預設']
+    return bool(寫 & {名, '全部'}) if 寫 and (not _退回[0]) else (部 | {k: 登記()[k] for k in ('提到', '中文')})[名]['預設']
 
 @functools.lru_cache(maxsize=1)
 def _有中文讀者() -> bool:
@@ -108,12 +123,13 @@ def 開頭(類: str) -> str:
 
 def 東西們(句: str, 基: list, 名們, 數位: set) -> list:
     import 換成問的單位
+    from 基本 import 查
     字表 = _字表()
     詞 = {d['號']: d for d in 語.取欄(基, '詞')}
     角們, 動 = (語.取欄(基, '角'), {d['號']: d['原形'] for d in 語.取欄(基, '動')})
     有數 = {d['跟'] for d in 語.取欄(基, '數') if d['位'] and int(d['位']) in 數位}
     說一個 = {d['跟'] for d in 語.取欄(基, '數') if d['位'] and 只說一個(d)}
-    裡 = {r['號']: r['誰'] for r in 角們 if r['角色'] == '內' and r['號'] in 詞 and (r['誰'] in 詞)}
+    裡 = {r['號']: r['誰'] for r in 角們 if r['角色'] == '內' and r['號'] in 詞 and (r['誰'] in 詞) and (not (詞[r['號']]['型別'] == '人' and 詞[r['號']]['原字'][:1].isupper()))}
     一群 = {a for a in 裡 if 詞[a]['原形'] in 字表['一群的字']}
     併掉 = {裡[a] for a in 裡 if a not in 一群 and a in 有數 | 說一個 and (裡[a] not in 有數)}
     就是 = _就是誰(角們, 動, 詞)
@@ -127,8 +143,9 @@ def 東西們(句: str, 基: list, 名們, 數位: set) -> list:
     def 修飾(號, 專):
         數起 = max((int(n['位']) for n in 語.取欄(基, '數') if n['跟'] == 號 and n['位'] and (int(n['位']) in 數位) and (n['怎麼跟'] == '幾個') and (int(n['位']) < int(詞[號]['位']))), default=-1)
         字們 = [(int(m['位']), m['修']) for m in 語.取欄(基, '修') if m['號'] == 號 and m['位'] and (int(m['位']) > 數起) and (m['寫的'] != '量詞') and (int(m['位']) < int(詞[號]['位'])) and (int(m['位']) not in 數位 | 詞位)]
-        return [(p, 句[p:p + len(w)] if 專 else w) for p, w in sorted(字們) if w not in 字表['不算名字的形容詞']]
+        return [(p, 句[p:p + len(w)] if 專 else w) for p, w in sorted(字們) if w.lower() not in 不算]
     詞位, 出 = ({int(d['位']) for d in 詞.values() if d['位']}, [])
+    不算 = {*字表['不算名字的形容詞'], 'this', 'that', 'these', 'those'}
     for 號, d in 詞.items():
         if 號 in 一群 | 併掉 or 就是.get(號) == '' or (not d['位']) or (d['原字'].lower() in 字表['不算東西的字']):
             continue
@@ -146,9 +163,11 @@ def 東西們(句: str, 基: list, 名們, 數位: set) -> list:
         if 號 in 裡 and 裡[號] in 併掉:
             內 = 裡[號]
             單 = 換成問的單位.單和質(f"{d['原字']} of x")[0]
-            字 = ' '.join([*(w for _, w in 修), 單 or 頭, 'of', *(w for _, w in 修飾(內, False)), 詞[內]['原形']])
+            裝 = [*(w for _, w in 修飾(內, False)), 詞[內]['原形']]
+            字 = ' '.join([*(w for _, w in 修), 單 or 頭, 'of', *(裝[:-1] if 裝[1:] and 裝[-1] in 查.動作是('付錢') else 裝)])
         if 我 and any((在數裡(我[0], n) for n in 語.取欄(基, '數'))):
-            字 = ' '.join([*我[1].split()[:-1], d['原形']])
+            前 = 我[1].split()[:-1]
+            字 = ' '.join([*前[:-2], 詞形.幹(前[-2]), 'of', d['原形']] if 前[-1:] == ['of'] and len(前) > 1 else [*前, d['原形']])
         人 = 就是.get(號)
         出.append(東西(字, 登記()['型別對大類'][型], min([位, *(p for p, _ in 修)]), d['單複'] == '多', 登記()['代號開頭'].get(型, 型), 詞[人]['原形'] if 人 else '', 我))
     return sorted(出, key=lambda x: x.位)

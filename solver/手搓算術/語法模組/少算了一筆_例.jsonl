@@ -559,6 +559,8 @@
 {"類": "少算·做過的不是手上有的", "題目": "Leo swam 6 miles in May and 9 miles in June. How many miles does Leo have now?", "標": "拒"}
 {"類": "少算·做過的不是手上有的", "題目": "Ben ran 8 miles on Monday and 5 miles on Tuesday. How many miles did Ben run in all?", "標": "13"}
 {"類": "少算·做過的不是手上有的", "題目": "Ben has 8 pens. He buys 5 pens. How many pens does Ben have now?", "標": "13"}
+{"類": "少算·做過的不是手上有的", "題目": "A tree is 120 cm tall. It grows 10 cm every month for 3 months. How tall is the tree now?", "標": "150"}
+{"類": "少算·做過的不是手上有的", "題目": "A plant is 8 cm tall. It grows 3 cm each week for 5 weeks. Then it grows 2 cm more. How tall is it then?", "標": "25"}
 {"類": "少算·六盒其中一盒", "題目": "One of the 6 boxes has 7 books. How many books are there in all?", "標": "拒"}
 {"類": "少算·六盒其中一盒", "題目": "One of the 4 jars contains 9 candies. How many candies are there altogether?", "標": "拒"}
 {"類": "少算·六盒其中一盒", "題目": "One of her 3 bags has 5 apples. How many apples are there in total?", "標": "拒"}
@@ -576,3 +578,23 @@
 {"類": "少算·其餘沒扣比出來的", "題目": "There are 20 marbles. 5 are red. The rest are green. How many green marbles are there?", "標": "15", "答得出": 1}
 {"類": "少算·其餘沒扣比出來的", "題目": "There are 20 marbles. 5 are red and 8 are blue. The rest are green. How many green marbles are there?", "標": "7", "答得出": 1}
 {"類": "少算·給的人本來有幾個", "題目": "Emma has 50 cards. Her brother has 20 cards. She gives 10 cards to him. How many cards do they have together?", "標": "70", "答得出": 1}
+{"類": "少算·只算散的", "題目": "A carton has 8 cups. Lena buys 4 cartons and 3 single cups. How many single cups does Lena buy?", "標": "3", "答得出": 1}
+{"類": "少算·只算散的", "題目": "Tom has 3 boxes. He buys 5 loose pens. How many pens does he buy?", "標": "5", "答得出": 1}
+{"類": "少算·不是剛好", "題目": "Ed can carry up to 9 books. He has 4 books. How many books does he have?", "標": "4", "答得出": 1}
+{"類": "少算·問的時刻", "題目": "Ann had 12 eggs. She used 5 eggs before noon. How many eggs did she have at noon?", "標": "7", "答得出": 1}
+{"類": "少算·問的時刻", "題目": "How many cookies are left if 47 cookies are sold and 18 cookies are given away after a bakery makes 120 cookies in the morning and 85 cookies in the afternoon?", "標": "140", "答得出": 1}
+{"類": "少算·只算散的", "題目": "A carton has 8 cups. Lena buys 4 cartons and 3 single cups. How many cups does Lena buy?", "標": "35"}
+{"類": "少算·不是剛好", "題目": "Rob has at least 9 hats. How many hats does Rob have?", "標": "拒"}
+{"類": "少算·不是剛好", "題目": "One of the 5 jars has 12 beans. How many beans are in the 5 jars?", "標": "拒"}
+{"類": "少算·問的時刻", "題目": "Otto had 25 nails. He used 6 nails before noon and 8 nails after noon. How many nails did he have at noon?", "標": "19"}
+{"類": "少算·站著的也占了位子", "題目": "A bus has 40 seats and 26 are occupied. 5 more people get on the bus and stand. How many seats are empty?", "標": "14", "答得出": 0}
+{"類": "少算·長高少算一段", "題目": "A plant was 16 cm tall. It grew 7 cm in May and 5 cm in June. How tall is the plant now?", "標": "28"}
+{"類": "少算·長高少算一段", "題目": "A tree was 30 feet tall. It grew 4 feet last year and 3 feet this year. How tall is the tree now?", "標": "37"}
+{"類": "少算·長高少算一段", "題目": "A tree is 120 cm tall. It grows 30 cm. How tall is the tree now?", "標": "150", "答得出": 1}
+{"類": "少算·長高少算一段", "題目": "A plant is 8 cm tall. It grows 3 cm each week for 5 weeks. Then it grows 2 cm more. How tall is it then?", "標": "25", "答得出": 1}
+{"類": "少算·站著的也占了位子", "題目": "A bus has 40 seats and 26 are occupied. 5 more passengers board but remain standing. How many seats are empty?", "標": "14", "答得出": 0}
+{"類": "少算·站著的也占了位子", "題目": "A bus has 40 seats and 26 are occupied. 5 more people get on, but they have to stand. How many empty seats are there?", "標": "14", "答得出": 0}
+{"類": "少算·站著的也占了位子", "題目": "A bus has 40 seats and 26 are occupied. 5 more people get on and sit down. How many seats are empty?", "標": "9", "答得出": 1}
+{"類": "少算·站著的也占了位子", "題目": "A bus has 40 seats and 26 are occupied. 5 people stand up and get off the bus. How many seats are empty?", "標": "19", "答得出": 1}
+{"類": "少算·站著的也占了位子", "題目": "A theater has 40 seats. 26 people are seated and 5 people are standing. How many seats are empty?", "標": "14", "答得出": 1}
+{"類": "少算·站著的也占了位子", "題目": "A lemonade stand has 40 cups. It sells 26 cups. How many cups are left?", "標": "14", "答得出": 1}

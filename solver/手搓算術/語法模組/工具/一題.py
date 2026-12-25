@@ -45,19 +45,10 @@ def _載題檔全(p, 題欄=None, 標欄=None, 號欄=None, 組欄=None):
         out.append({'號': str(_取(d, 號欄, ['題號', '號', 'id']) or i), '題': _取(d, 題欄, ['題目', '題', '文', 'q', 'question']), '標': None if 應拒 else str(g), '應拒': 應拒, '組': str(d.get(組欄, '')) if 組欄 else ''})
     return out
 
-def _值(x):
-    return Fraction(str(x).strip().split()[0].replace('$', '').replace(',', '').rstrip('%'))
-
 def _判(r, 題) -> str:
     from 工具.跑檔 import 判分
-
-    def 比(a, b):
-        try:
-            return _值(a) == _值(b)
-        except (ValueError, ZeroDivisionError, IndexError):
-            return str(a).strip() == str(b).strip()
     標 = '拒' if 題.get('應拒') else 題['標']
-    v = 判分(r.get('判'), r.get('答'), 標, 答們=r.get('答們'), 收據=r, 比=比)
+    v = 判分(r.get('判'), r.get('答'), 標, 答們=r.get('答們'), 收據=r)
     return '對' if v == '該拒對' else v
 
 def 因群鍵(因):

@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 from fractions import Fraction as F
+import 事實_容量
 import 螺旋語 as 語
 from 事實種類 import 一種, 分不清, 拿, 登記
 
@@ -29,14 +30,14 @@ class 份(一種):
             return ('都', 'both：前面講過的那兩種') if 字.lower() == 'both' else ('都不', 'neither：前面講過的那兩種都不是')
         if 代 == f[3] and 字 and (not _餘(字)):
             return None
-        群 = self.哪一群(f, 看.帳)
+        群 = self.哪一群(f, 看.帳, 看)
         if not 群 and 代 == f[3] and (f[4] in 看.帳.提過) and (not any((看.帳.填.get(o, o) == f[4] for g in 看.帳.事實 if g[1] != f[1] for o in ([x for _, x in _帳格(g)] if g[0] != '率' else [x for x in g[3:] if isinstance(x, str)])))):
             return ('那裡', '還沒說一共幾個，也沒說在哪，記在那裡')
         if not 群:
             return (None, f"{代} 補不上：{空['原字'] or '沒寫'}（{空['缺']}）")
         return (群[0 if 代 == f[3] else 1], f'{群[2]} 講的那一群')
 
-    def 哪一群(self, f, 帳):
+    def 哪一群(self, f, 帳, 看=None):
         線 = {d['代號']: d['原字'].rpartition('@')[0] for d in 語.取欄(帳.行們, '空')}
         前, 主, 物 = ([], None, f[4])
         for g in 帳.事實:
@@ -45,16 +46,19 @@ class 份(一種):
             前.append(g)
         換 = lambda x: 帳.填.get(x, x)
         量們 = [(換(g[3]), 換(g[4]), g[1]) for g in 前 if g[0] == '量'][::-1]
+        滿 = [(換(p), 換(o), g[1]) for g in 前 for p, o in 事實_容量.當作有(g, 看)] if 看 else []
+        量們 = 量們 or 滿
         得 = [(換(g[4]), 換(g[5]), g[1]) for g in 前 if g[0] == '移轉' and g[3] == '外']
+        得 = 得 or [(換(g[3]), 換(g[5]), g[1]) for g in 前 if g[0] == '移轉' and g[4] == '外']
         量們 = 量們 or (得 if len(得) == 1 else [])
         上 = next((g for g in reversed(前) if g[0] == '份'), None)
         if 物 not in 線:
             同 = [x for x in 量們 if x[1] == 物]
-            if not 同 and 上 and (上群 := self.哪一群(上, 帳)):
+            if not 同 and 上 and (上群 := self.哪一群(上, 帳, 看)):
                 return None
         elif 上 and (_餘(線[物]) or not 線[物]):
             主, 物 = (帳.填.get(上[3], 上[3]), 帳.填.get(上[4], 上[4]))
-            return self.哪一群(上, 帳) or ((主, 物, 上[1]) if 主 in {*帳.提過, '那裡'} and 物 in 帳.提過 else None)
+            return self.哪一群(上, 帳, 看) or ((主, 物, 上[1]) if 主 in {*帳.提過, '那裡'} and 物 in 帳.提過 else None)
         else:
             同 = [x for x in 量們 if x[1] in 帳.提過 and 帳.提過[x[1]].多]
             if _餘(線[物]) and 同:
@@ -71,7 +75,8 @@ class 份(一種):
         return ['x ' + ' '.join((m[1], m[2].replace("n't", ' not'), m[3])) + '.'] if m else []
 
     def 變成(self, f, 看):
-        return [f]
+        import 事實_容量
+        return 事實_容量.佔位的(f, 看)
 
     def 整理(self, 事們, 要, 看):
         from 集合讀者 import 字表
@@ -83,7 +88,7 @@ class 份(一種):
             raise 分不清(f'{壞[5]} 的還算不算剩下的，沒說')
         群們 = dict.fromkeys(((f[3], f[4]) for f in 份們))
         要 = _換成同一句話(要, 份們, 看)
-        事們, 要 = _群在別處(*_買來的那群(事們, 群們, 要), 看.提過)
+        事們, 要 = _群在別處(*_買來的那群(事們, 群們, 要, 看), 看.提過)
         份們 = [f for f in 事們 if f[0] == '份']
         群們 = dict.fromkeys(((f[3], f[4]) for f in 份們))
         事們 = [_也是一份(f, 份們, 群們, 看.提過) for f in 事們]
@@ -101,6 +106,9 @@ class 份(一種):
 
     def 沒算到(self, f, 要, 看):
         import 占位讀者
+        import 集合讀者
+        if 要[0] == '裝載' and 要[4] == f[4] and (f[5].lower() in 集合讀者.字表()['壞了的']) and (f[5].lower() not in 占位讀者._表['佔了']):
+            return f'{f[5]} 的那幾個 {看.叫(f[4])} 算不算空的，沒說'
         if f[5].lower() in 占位讀者._表['空的'] and any((g[0] == '率' and f[4] in g[3:5] for g in 看.帳.事實)) and (not any((o == f[4] for _, o in 看.帳格(要)))):
             return f'{看.叫(f[4])} 有 {f[6]} 個是 {f[5]} 的，裡面的還不會扣'
         return None
@@ -119,10 +127,21 @@ def _做了沒做的一份(事們, 要, 看) -> list:
         return [*事們, [*頭(沒[0]), str(next((d.值 for d in 數們(性質(沒[0])['沒做的'].strip('"'))))), ['性質', '非']]]
     return [[*頭(f), f[6]] if f is 做[0] else f for f in 事們]
 
-def _買來的那群(事們, 群們, 要) -> tuple:
+def _問那次的一份(事們, 群們, 要, 看):
+    if 要[0] != '移轉' or 要[6] != 'x' or 要[5] not in 看.提過:
+        return 要
+    for 主, 物 in 群們:
+        動 = [f for f in 事們 if f[0] not in ('份', '做') and (主, 物) in _帳格(f)]
+        份們 = [f for f in 事們 if f[0] == '份' and f[3:5] == [主, 物] and (物 in 看.提過) and (_認(f[5], 物, 看.提過) == 要[5])]
+        if len(動) == 1 and 動[0][0] == '移轉' and (動[0][3:5] == 要[3:5]) and (要[5] != 物) and (len(份們) == 1) and (看.動詞(動[0]) == 看.動詞(要)):
+            return ['份', *要[1:3], 主, 物, 份們[0][5], 'x']
+    return 要
+
+def _買來的那群(事們, 群們, 要, 看) -> tuple:
+    要 = _問那次的一份(事們, 群們, 要, 看)
     for 格 in 群們 if 要[0] not in ('移轉', '取分') else ():
         動 = [f for f in 事們 if f[0] not in ('份', '做') and 格 in _帳格(f)]
-        if len(動) == 1 and 動[0][0] == '移轉' and (動[0][3] == '外'):
+        if len(動) == 1 and 動[0][0] == '移轉' and (動[0][3] == '外' or (動[0][4] == '外' and 要[0] == '份')):
             事們 = [['量', *f[1:3], *格, f[6]] if f is 動[0] else f for f in 事們]
     return (事們, 要)
 
@@ -240,6 +259,7 @@ def _一群(事們, 找, 看, 主, 物, 份):
     from 描述入口 import 提
     from 集合讀者 import 字表
     提過 = 看.提過
+    份 = [[*f[:6], f'{f[6]}/1', *f[7:]] if str(f[6]).isdigit() and any((格 == '值' and re.search('%|percent', w) for 格, _, w in 看.文們(f))) else f for f in 份]
     名 = 提過[物].字 if 物 in 提過 else 物
     整 = [f for f in 事們 if f[0] == '量' and (f[3], f[4]) == (主, 物)]
     號 = {f[5].lower(): _認(f[5], 物, 提過) for f in 份 if f[5] not in ('都', '都不')}

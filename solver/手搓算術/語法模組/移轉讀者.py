@@ -7,6 +7,7 @@ import 移轉字
 import 詞形
 from 基本 import 查
 from 移轉字 import 動詞表
+from 基本.分筆 import 代替的字
 from 基本.查 import 用處的字
 from 讀者寫行 import 一句, 名字, 字表
 字 = {**移轉字.字, **json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))}
@@ -92,6 +93,10 @@ def 讀(句: str) -> list:
         return []
     if 低 & {'nobody', 'noone', 'neither', 'nothing', 'everyone', 'everybody', 'someone', 'anyone'} or 低 >= {'no', 'one'} or 低 & {'discount', 'discounts'}:
         return []
+    if (換 := 代替的字.search(句)) and 換['物'][0].isalpha():
+        return 筆.不懂('instead')
+    if 們 and 們[0].低 == 'no' and (動[0] > 1):
+        return []
     if any((w.低 in ('a', 'an') and x.低 in 字['時間單位'] for w, x in zip(們, 們[1:]))) or any((w.低 == 'in' and x.數 and (詞形.幹(y.低) in 字['時間單位']) for w, x, y in zip(們, 們[1:], 們[2:]))):
         return []
     if any((w.低 in ('spend', 'spends', 'spent') and x.數 and (詞形.幹(y.低) in 字['時間單位']) for w, x, y in zip(們, 們[1:], 們[2:]))):
@@ -102,6 +107,8 @@ def 讀(句: str) -> list:
         if (沒 := next((w for w, 前 in zip(們, [None, *們]) if w.低 in 字['沒發生'] and (not (w.低 == 'going' and 前 and (前.低 not in 字['被動'])))), None)):
             raise _不歸 if re.search('\\b(?:is|are|was|were) not broken\\b', 句) else _不懂(沒)
         事們 = 拆事(們)
+        if any((詞形.動詞原形(str(w).lower()) in 字['受詞是收的人'] + 字['挑人不是多了人'] for w in 們)) and _給的是人(句):
+            return []
         事們[0]['依'] = (*事們[0]['依'], *沒成)
         for 事 in 事們:
             if not 事['份']:
@@ -120,6 +127,13 @@ def 讀(句: str) -> list:
         return 一句(句, '移轉讀者').不懂(str(e)) if any((d.值 is not None for d in 筆.數)) and (not 有分) else []
     return 筆.行們
 讀.__name__ = '移轉讀者'
+
+def _給的是人(句) -> bool:
+    import 螺旋語 as 語
+    import 接基本行
+    import 移轉部件
+    行 = list(接基本行.基本行(句))
+    return any((移轉部件.給了誰(行, v['號']) for v in 語.取欄(行, '動')))
 
 def 攤平(們) -> tuple:
     if 們 and 們[0].低 == 'together' and (len(們) > 1):
@@ -455,7 +469,7 @@ def 讀介(們, i, 事) -> int:
         raise _不懂(' '.join(們[i:]))
     if 介 == 'with' and 低[0] in 字['人代'] and (事['動'].split()[0] in ('take', 'bring', 'carry')):
         raise _不歸
-    if 介 in ('in', 'into') and (事['動'] in (*字['放進去'], *字['還在不在']) or (介 == 'into' and 事['動'] == 'bring')):
+    if 介 in ('in', 'into') and 低 not in (['total'], ['all']) and (事['動'] in (*字['放進去'], *字['還在不在']) or (介 == 'into' and 事['動'] == 'bring')):
         介 = 'to'
     if 介 in ('to', 'from', 'by') and (not 找動(段, 0)) and (not set(低) & {*字['時間']}) and (低 == ['x'] or not any((w.數 for w in 段))):
         格 = {'to': '收', 'from': '給', 'by': '由'}[介]
@@ -594,7 +608,7 @@ def 寫(筆, 事):
         if 動頭 in 字['拿自己的給']:
             來 = _人(筆, 主)
     elif not 主 and (not 給):
-        來, 去 = ('外', 筆.空('人')) if 動頭 in ('bring', 'plant') else (筆.空('人'), '外')
+        來, 去 = ('外', 筆.空('人')) if 動頭 in ('bring', 'plant') or (事['值'] == 'x' and 動頭 not in 字['花錢買']) else (筆.空('人'), '外')
     else:
         去 = _人(筆, 主) if 主 else '外'
         來 = _人(筆, 給) if 給 else 筆.空('人') if 事.get('回') or 事['動'] in 字['一定有對方'] or (事['動'] in 字['從別人手上'] and (事['被'] or _來拿(主))) or (事['物'] and 事['物'][-1].低 in 字['物代']) or (事.get('那堆的') and (not 事.get('直接'))) else '外'

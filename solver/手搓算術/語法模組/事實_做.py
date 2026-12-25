@@ -23,10 +23,23 @@ class 做(一種):
 
     def 跟這問有關(self, 參, 問物, 填):
         import 概念詞
+        from 移轉部件 import 動詞表
+        原, 物 = (補空格.動詞原形(參[1]), 填.get(參[2], 參[2]))
+        from 概念.升降 import 幾倍
+        if 幾倍(參[1]) or 原 == 'do' or (原 in 動詞表() and 物.startswith('未分類')) or (self.會動到錢(參) and any((o.startswith('錢') for o in 問物))):
+            return True
+        import 是誰的
+        if 問物 and 參[2].startswith('空') and 是誰的.只是弄一弄(原, ''):
+            return False
         if 參[2] == '無' and 補空格.動詞原形(參[1]) in 字表()['只是走動的動作']:
             return False
         有 = {補空格.動詞原形(x) for x in 概念詞.說法('量·持有動詞')} | {'have'}
         return 填.get(參[2], 參[2]) in 問物 if 參[2] != '無' and 補空格.動詞原形(參[1]) in 有 else None
+
+    def 會動到錢(self, 參):
+        from 基本.查 import 動作是
+        from 概念.升降 import 幾倍
+        return 補空格.動詞原形(參[1]) in 動作是('買') | 動作是('付錢') or bool(幾倍(參[1]))
 
     @staticmethod
     def _同一件(f, 要, 看) -> bool:
@@ -40,10 +53,31 @@ class 做(一種):
     def _沒做們(看) -> list:
         return [f for f in 看.帳.事實 if f[0] == '做' and '沒發生' in 性質(f) and (看.角色(f) == '沒做')]
 
+    @staticmethod
+    def _換掉的(要, 看):
+        字們 = {字.lower() for 格, _, 字 in 看.文們(要) if 格 == '依'} & {'more', 'extra', 'additional', 'fewer', 'less'}
+        if 要[0] != '移轉' or 要[6] != 'x' or (not 字們):
+            return None
+        原 = lambda x: 補空格.動詞原形(x.split('·')[0])
+        人 = 要[3] if 要[3] != '外' else 要[4]
+        做了 = [f for f in 看.搬的們() if 人 in f[3:5] and 看.同類(要[5], [f[5]]) and (原(看.動詞(f)) == 原(看.動詞(要)))]
+        換 = [d.值 for f in 看.帳.事實 if f[0] == '做' and '沒發生' in 性質(f) and (看.換(f[3], 看.帳.填) == 人) and (原(f[4]) == 原(看.動詞(要))) and {字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依'} & {'instead', 'rather'} for 格, _, 字 in 看.文們(f) if 格 == '依' for d in 數們(字) if d.值 not in (None, 'x')]
+        少 = bool(字們 & {'fewer', 'less'})
+        if len(做了) != 1 or len(換) != 1 or (not re.fullmatch('\\d+', str(做了[0][6]))):
+            if 少 or 換:
+                raise 分不清('問差幾個，不然會是幾個沒說清楚')
+            return None
+        差 = (F(換[0]) - F(做了[0][6])) * (1 if 少 else -1)
+        if 差 <= 0:
+            raise 分不清('多還是少，跟題目說的反過來')
+        return str(差)
+
     def 接手(self, 要, 事們, 看):
-        return any((self._同一件(f, 要, 看) for f in self._沒做們(看)))
+        return self._換掉的(要, 看) is not None or any((self._同一件(f, 要, 看) for f in self._沒做們(看)))
 
     def 找(self, 要, 事們, 看):
+        if (差 := self._換掉的(要, 看)) is not None:
+            return (差, '')
         人, 物 = (要[3] if 要[3] != '外' else 要[4], 要[5])
         件們 = [f for f in self._沒做們(看) if self._同一件(f, 要, 看)]
         有 = [f for f in 事們 if f[0] == '量' and f[3] in (人, '那裡') and (f[4] == 物) or (f[0] == '移轉' and f[4] == 人 and (f[5] == 物) and (f[3] == '外'))]

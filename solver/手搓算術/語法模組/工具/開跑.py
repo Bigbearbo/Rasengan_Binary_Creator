@@ -52,6 +52,27 @@ def 疊壞了(根=Path('.')) -> list:
                 壞.append(f'{夾}/{x.name} 第 {e.lineno} 行編不過')
                 continue
             壞 += [f'{f.相} 第 {行} 行：{名} 寫了兩次，前面那個不會跑' for 行, 名 in [*((r, n) for r, _, n in 守設計.同名的(f)), *守設計.寫兩次的表(f)] if '守設計放行' not in f.行[行 - 1]]
+    壞 += 三一一編不過([x for 夾 in ('', '概念', '基本', '常識', '工具') for x in sorted((根 / 夾).glob('*.py'))])
+    return 壞
+
+def 三一一編不過(檔們: list) -> list:
+    import io, shutil, subprocess, tokenize
+    if (機 := shutil.which('python3.11')):
+        碼 = "import sys\nfor p in sys.stdin.read().split(chr(10)):\n    try: compile(open(p, encoding='utf-8-sig').read(), p, 'exec')\n    except SyntaxError as e: print(p, '第', e.lineno, '行 3.11 編不過：', e.msg)"
+        return [l for l in subprocess.run([機, '-W', 'ignore', '-X', 'utf8', '-c', 碼], input='\n'.join(map(str, 檔們)), capture_output=True, text=True, encoding='utf-8').stdout.split('\n') if l]
+    壞 = []
+    for p in 檔們 if hasattr(tokenize, 'FSTRING_START') else []:
+        裡 = []
+        try:
+            for t in tokenize.generate_tokens(io.StringIO(p.read_text(encoding='utf-8-sig')).readline):
+                if t.type == tokenize.FSTRING_START:
+                    裡.append(t.string.lstrip('rRfF'))
+                elif t.type == tokenize.FSTRING_END:
+                    裡.pop()
+                elif 裡 and t.type == tokenize.STRING and ('\\' in t.string or (len(裡[-1]) == 1 and t.string.lstrip('rRbBuU')[0] == 裡[-1])):
+                    壞.append(f'{p} 第 {t.start[0]} 行 3.11 編不過：f 字串裡面有反斜線或同一種引號')
+        except (SyntaxError, tokenize.TokenError):
+            pass
     return 壞
 會自己長的 = ('詞類帳.jsonl', '團隊參數.json')
 

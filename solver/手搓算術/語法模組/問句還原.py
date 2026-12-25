@@ -63,9 +63,13 @@ _問頭 = '(?:how|what|calculate|find|determine)\\b'
 _條件頭 = '(?:if|when|while|suppose|supposing|assuming|given|knowing|considering|because|since|once|until|unless|as)\\b'
 _助 = {'do', 'does', 'did', 'will', 'would', 'can', 'could', 'should', 'must', 'is', 'are', 'was', 'were', 'have', 'has', 'had'}
 
+def _早就做了(句: str) -> bool:
+    import 骨架
+    return any((t.dep_ == 'ROOT' and t.tag_ == 'VBN' and any((c.dep_ == 'aux' and c.text.lower() == 'had' for c in t.children)) for t in 骨架._剖(句)))
+
 def _是假如(問句: str, 前文: str) -> bool:
     末句 = re.split('(?<=[.!?]) +', 前文.strip())[-1]
-    return bool(re.search('(?i)\\b(?:if|had|were)\\b', 問句) or re.match("(?:[A-Z][\\w']*|(?:The|His|Her|Their|A|An) [\\w' ]+?) (?:had|were|was)\\b", 末句))
+    return bool(re.search('(?i)\\b(?:if|had|were)\\b', 問句) or (re.match("(?:[A-Z][\\w']*|(?:The|His|Her|Their|A|An) [\\w' ]+?) (?:had|were|was)\\b", 末句) and (not _早就做了(末句))))
 
 def _做過的(s: str) -> str:
     import 字義

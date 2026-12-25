@@ -34,6 +34,18 @@ def 夾在中間的合計(句) -> list:
 def 長乘寬(句) -> list:
     return [(m.start(1), m.end(1), [('by', m.start(1))]) for m in re.finditer('(?<=\\d )([x×])(?= \\d)', 句)]
 
+def 長乘寬的東西(句) -> list:
+    from 單位換算 import _複數
+    from 基本.剖 import 單位縮寫字
+    出 = []
+    if len(re.findall('\\d[- ][a-z]+[- ]by[- ]\\d', 句)) > 1:
+        return []
+    for m in re.finditer('(?<=\\ba )(\\d[\\d.]*)[- ]([a-z]+)[- ]by[- ](\\d[\\d.]*)[- ]\\2 ([a-z]+(?: [a-z]+)?)(?=[.?!]|$)', 句):
+        if 單位縮寫字(m[2]):
+            多 = _複數(m[2])
+            出.append((m.start(), m.end(), [(m[4], m.start(4)), (' that is ', None), (m[1], m.start(1)), (' ', None), (多, m.start(2)), (' by ', None), (m[3], m.start(3)), (' ' + 多, None)]))
+    return 出
+
 def 比的空格(句) -> list:
     return [(m.start(1), m.end(1), []) for m in re.finditer('(?<=\\d)( )(?=: \\d)', 句)] + [(m.start(1), m.end(1), []) for m in re.finditer('(?<=\\d :)( )(?=\\d)', 句)]
 
@@ -95,6 +107,17 @@ def 句首的時候(句) -> list:
     import 文法部件
     return [(m.end(), m.end(), [(',', None)]) for m in re.finditer('^(?:Last|Next|This) ([A-Z]?[a-z]+)(?= [A-Z][a-z]+ [a-z])', 句) if 文法部件.主型(m[1].lower()) == '時間']
 
+def 一開始(句) -> list:
+    return [(m.start(), m.end(), [('Initially' if m[0][0] == 'A' else 'initially', m.start())]) for m in re.finditer('\\b[Aa]t first\\b(?=[,.?!;]|$| than\\b| (?:[A-Z][a-z]+|the|he|she|it|they|there|his|her|its|their|we) [a-z])', 句)]
+
+def 省掉的that_are(句) -> list:
+    import 詞形
+    m = re.match('What (?:is|was) the (?:[a-z]+ )?number of (?:[a-z]+ ){1,2}?([a-z]+(?:ed|en|ld|de|wn|ght))(?= per | each | every |\\?)', 句)
+    return [(m.start(1), m.start(1), [('that are ', None)])] if m and 詞形.查動詞(m[1]) else []
+
+def 打幾折(句) -> list:
+    return [x for m in re.finditer('\\b(?:at|for) (\\d[\\d.]*%) (off)\\b(?! (?:of|the|his|her|its|their|each|every|a|an)\\b)', 句) for x in ((m.start(), m.start(1), [(句[m.start():m.start(1)], m.start()), ('a ', None)]), (m.start(2), m.end(2), [('discount', m.start(2))]))]
+
 def 大寫的不(句) -> list:
     return [(m.start(), m.end(), [('not', m.start())]) for m in re.finditer('\\bNOT\\b', 句)]
 
@@ -138,6 +161,15 @@ def 跟誰比(句) -> list:
 
 def 每一個的(句) -> list:
     return [(m.start(), m.end(), [('Each' if m[0][0].isupper() else 'each', m.start())]) for m in re.finditer('\\b(?:[Ee]very|[Ee]ach) (?:single )?one(?= of (?:the|his|her|their|its|my|these|those)\\b)', 句)]
+
+def 每幾個有幾個(句) -> list:
+    import 數
+    出 = []
+    for m in re.finditer('(?i)\\b(?P<幾>\\d+|[a-z]+) (?:out of|in|of) (?:every|each) (?P<共>\\d+|[a-z]+) (?=[a-z])', 句):
+        甲, 乙 = (數.取值(m['幾']), 數.取值(m['共']))
+        if 甲 and 乙 and (0 < 甲 < 乙):
+            出.append((m.start(), m.end(), [(f'{甲}/{乙} of the ', m.start())]))
+    return 出
 
 def 幾個裡面幾個(句) -> list:
     return [(m.start(1), m.end(1), []) for m in re.finditer('(?<=\\d )(out )(?=of (?:the )?\\d)', 句)]
@@ -189,21 +221,33 @@ def 幾點(句) -> list:
         h, mi = divmod(int(總), 60)
         出.append((m.start(), m.end(), [(f'{h or 12}:{mi:02d}', m.start())]))
     return 出
-_列 = re.compile('\\b(?P<列>\\d[\\d.]*(?:, \\d[\\d.]*)*,? and )(?P<末>\\d[\\d.]*) (?P<物>[a-z]+/[a-z]+|[a-z]+(?: per [a-z]+)?(?: of [a-z]+)?)\\b')
+_列 = re.compile('\\b(?P<列>\\d[\\d.]*(?:, \\d[\\d.]*)*,? and )(?P<末>\\d[\\d.]*) (?P<物>[a-z]+/[a-z]+|[a-z]+(?: per [a-z]+)?(?: of [a-z]+)?)\\b(?P<再> [a-z]+\\b)?')
 
 def 共用的名詞(句) -> list:
     import 詞形
     出 = []
     for m in _列.finditer(句):
-        首 = m['物'].split()[0]
+        首, 物 = (m['物'].split()[0], m['物'])
+        if m['再'] and m['物'] == 首 and _是修飾(首) and _是多數(m['再'].strip()):
+            首, 物 = (m['再'].strip(), m['物'] + m['再'])
         if ',' not in m['列'] and re.search('\\w \\b(?:box|[A-Z][a-z]+) $', 句[:m.start()]):
             continue
         if re.search('(?i)\\b(?:between|from|ages?|grades?|pages?|numbers?|rooms?|chapters?) $', 句[:m.start()]) or ((詞形.幹(首) or 首) == 首 and 首 not in _單複同形() and (m['物'] not in _縮())):
             continue
         for n in re.finditer('\\d[\\d.]*', m['列']):
             迄 = m.start() + n.end()
-            出.append((迄, 迄, [(' ' + _縮().get(m['物'], m['物']), None)]))
+            出.append((迄, 迄, [(' ' + _縮().get(物, 物), None)]))
     return 出
+
+def _是多數(字: str) -> bool:
+    import 詞形
+    return (詞形.幹(字) or 字) != 字
+
+@lru_cache(maxsize=1024)
+def _是修飾(字: str) -> bool:
+    from 詞網帳 import wn
+    from 基本.共用 import 表
+    return not _是多數(字) and 字 not in {w for 們 in 表()['用處'].values() if isinstance(們, list) for w in 們} | {'times', 'percent', 'and', 'or', 'to', 'of'} and any((wn.synsets(字, 類) for 類 in 'nas'))
 _兩頭 = re.compile('\\bfrom (?P<甲>\\$?\\d[\\d.,/]*%?)(?P<甲物> (?!to )[a-z]+(?: (?!to )[a-z]+){0,2})? to (?P<乙>\\$?\\d[\\d.,/]*\\b%?)(?P<乙物>(?: [a-z]+){0,3})')
 
 @lru_cache(None)

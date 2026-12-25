@@ -98,6 +98,37 @@
    "unripe"
   ]
  ],
+ "換得過去說明": "會從這個變成那個的樣子，中間可以還有別的：3 個 clean 變 dirty，clean 就少 3、dirty 多 3。不能拿來推「不是這個就是那個」。顏色不用列，查詞網。（視窗opus7號 12-25，計劃 11）",
+ "換得過去": [
+  [
+   "clean",
+   "dirty"
+  ],
+  [
+   "wet",
+   "dry"
+  ],
+  [
+   "full",
+   "empty"
+  ],
+  [
+   "hot",
+   "cold"
+  ],
+  [
+   "sleeping",
+   "awake"
+  ],
+  [
+   "raw",
+   "cooked"
+  ],
+  [
+   "sharp",
+   "dull"
+  ]
+ ],
  "組說明": "一個意思好幾個字：甲那排隨便一個和乙那排隨便一個，都是不是這個就是那個。地方有人占著／空著：有人用就不是空的。訂走了不等於裡面有人，只跟還能訂的相反（booked 26 間，問 empty 幾間 → 不知道）。full／empty 說一杯裡面多少時有中間，不放。（視窗opus11號 12-24，修理計劃 07）",
  "組": [
   {
@@ -131,6 +162,42 @@
    ]
   }
  ],
+ "姿勢說明": "人和動物現在的姿勢，也是一種樣子。不只兩種（坐、站、躺），不能說不是坐就是站，所以不放在「對」裡（修理計劃 07 第二段， 審過）。",
+ "姿勢": [
+  "sitting",
+  "standing",
+  "lying",
+  "kneeling",
+  "squatting",
+  "seated"
+ ],
+ "變成說明": "做了這件事以後是什麼樣子：stood up → standing、turned off → off。leave 不在這裡：人走了，不是變成別的樣子。懂一個動作就加在這裡，全部零件共用。",
+ "變成": {
+  "stand up": "standing",
+  "sit down": "sitting",
+  "lie down": "lying",
+  "kneel down": "kneeling",
+  "fall asleep": "asleep",
+  "wake up": "awake",
+  "wake": "awake",
+  "turn off": "off",
+  "switch off": "off",
+  "turn on": "on",
+  "switch on": "on",
+  "open": "open",
+  "open up": "open",
+  "close": "closed",
+  "shut": "closed",
+  "lock": "locked",
+  "lock up": "locked",
+  "unlock": "unlocked",
+  "fill up": "full",
+  "empty": "empty",
+  "empty out": "empty",
+  "break": "broken",
+  "light": "lit",
+  "die": "dead"
+ },
  "否定字頭": [
   "un",
   "in",

@@ -13,6 +13,10 @@ def _讀(句: str) -> tuple:
     import 接基本行
     return 接基本行.基本行(句)
 
+def _前後(依據: str) -> bool:
+    from 基本 import 查
+    return bool({'往前', '往後'} & {*查.字的用處(依據)})
+
 def 格們(句: str) -> list:
     行 = _讀(句)
     取 = lambda 種: 語.取欄(行, 種)
@@ -38,7 +42,7 @@ def 格們(句: str) -> list:
         這 = lambda *色: [r['誰'] for r in 角 if r['號'] == v and r['角色'] in 色]
         主 = [x for x in 這('主') if x != h]
         處 = [r['誰'] for r in 角 if r['號'] == h and r['角色'] == '處'] or 這('處') or [x for x in 主 if x in 詞 and 詞[x]['型別'] in ('地方', '容器', '家具')]
-        出.append({'數': n['原字'], '位': int(n['位']), '值': n['值'], '怎麼跟': n['怎麼跟'], '誰': {叫(x) for x in 主 if x in 詞 or x in 代}, '什麼': 詞[h]['原形'].lower() if h in 詞 else '', '型': 詞[h]['型別'] if h in 詞 else '', '樣': {w for w in 修.get(h, [])}, '在哪': {叫(x) for x in 處 if x in 詞 or x in 代}, '何時': {叫(x) for x in 這('時')} - {''}, '受': any((r['誰'] == h and r['號'] == v and (r['角色'] == '受') for r in 角)), '動': 動[v]['原形'].lower() if v else '', '類': 類.get(v, ''), '情形': 動[v]['情形'] if v else '', '靜': 類.get(v, '') in _有的 and v not in 看情況})
+        出.append({'數': n['原字'], '位': int(n['位']), '值': n['值'], '怎麼跟': n['怎麼跟'], '誰': {叫(x) for x in 主 if x in 詞 or x in 代}, '什麼': 詞[h]['原形'].lower() if h in 詞 else '', '型': 詞[h]['型別'] if h in 詞 else '', '樣': {w for w in 修.get(h, [])}, '在哪': {叫(x) for x in 處 if x in 詞 or x in 代}, '何時': {叫(r['誰']) for r in 角 if r['號'] == v and r['角色'] == '時' and (not _前後(r['依據']))} - {''}, '受': any((r['誰'] == h and r['號'] == v and (r['角色'] == '受') for r in 角)), '動': 動[v]['原形'].lower() if v else '', '類': 類.get(v, ''), '情形': 動[v]['情形'] if v else '', '靜': 類.get(v, '') in _有的 and v not in 看情況})
     return 出
 
 def 比何時(甲: set, 乙: set):
@@ -83,6 +87,8 @@ def 比動作(問: dict, 事: dict):
         return None if 問['類'] not in _各做各的 or _也算(問['動'], 事['動']) or _也算(事['動'], 問['動']) else False
     if _對面.get(問['類']) == 事['類'] or (any(({問['類'], 事['類']} <= x for x in _同邊)) and '用錢' not in 問['類']):
         return None
+    if {問['類'], 事['類']} <= {*_各做各的} and _也算(問['動'], 事['動']):
+        return None
     return False
 
 @functools.lru_cache(maxsize=4096)
@@ -114,12 +120,6 @@ def 讀得動(題: str) -> bool:
     except TypeError:
         return False
 
-def _收的人(句: str) -> set:
-    行 = _讀(句)
-    人 = {d['號']: d['原形'].lower() for d in 語.取欄(行, '詞') if d['型別'] in ('人', '一群人')}
-    分 = {d['號'] for d in 語.取欄(行, '動') if d['原形'] == 'share' or _也算('divide', d['原形'])}
-    return {人[r['誰']] for r in 語.取欄(行, '角') if r['誰'] in 人 and (r['角色'] in ('到', '處') or (r['角色'] == '主' and r['號'] in 分))}
-
 def _對面有說(q: dict, 身: list) -> bool:
     if q['類'] not in _對面 or not q['誰']:
         return False
@@ -128,6 +128,14 @@ def _對面有說(q: dict, 身: list) -> bool:
         自己 = [g['誰'] for s in 身 for g in 格們(s) if g['什麼'] == q['什麼'] and g['類'] in _同邊[1]]
         收 |= set().union(*自己) | (q['誰'] if 自己 and any((x.startswith('代詞') for 們 in (*自己, q['誰']) for x in 們)) else set())
     return q['誰'] <= 收
+
+def _收的人(句: str) -> set:
+    行 = _讀(句)
+    人 = {d['號']: d['原形'].lower() for d in 語.取欄(行, '詞') if d['型別'] in ('人', '一群人')}
+    分 = {d['號'] for d in 語.取欄(行, '動') if d['原形'] == 'share' or _也算('divide', d['原形'])}
+    角 = [r for r in 語.取欄(行, '角') if r['誰'] in 人]
+    給 = {人[r['誰']] for r in 角 if r['角色'] in ('到', '處')}
+    return 給 or {人[r['誰']] for r in 角 if r['角色'] == '主' and r['號'] in 分}
 
 def 沒說過(題: str) -> str:
     身, 問 = _切(題)
@@ -160,24 +168,6 @@ def _提過時候(句: str, 何時: set) -> bool:
 
 def _提過動作(身: list, 動: str) -> bool:
     return any((d['原形'].lower() == 動 for s in 身 for d in 語.取欄(_讀(s), '動')))
-
-def 只留(題: str) -> str | None:
-    身, 問 = _切(題)
-    q = _問的(問)
-    if not q or not 身 or (not q['什麼']) or (q['情形'] != '發生') or (len(q['何時']) > 1) or (not q['靜'] and q['類'] not in (*_換手, *_各做各的, *_有的)) or (q['靜'] and (not q['何時'])) or ({r['角色'] for r in 語.取欄(_讀(問), '角')} & _不單純) or any((d['哪種'] in ('比多少', '又一份', '其餘') for d in 語.取欄(_讀(問), '用處'))):
-        return None
-    件 = [_幾件(s, q['什麼']) for s in 身]
-    if None in 件:
-        return None
-    丟 = [k for k, 們 in enumerate(件) if 們 and all((_無關(q, g) for g in 們))]
-    留 = [k for k, 們 in enumerate(件) if 們 and k not in 丟]
-    if any((_無關(q, g) for k in 留 for g in 件[k])):
-        return None
-    if not q['靜'] and sum((g['靜'] for k in 留 for g in 件[k])) > 1:
-        return None
-    if not 丟 or not 留 or any((_牽連(身[k], 身[k + 1:], [身[j] for j in 留]) for k in 丟)):
-        return None
-    return ' '.join([*(s for k, s in enumerate(身) if k not in 丟), 問])
 _不單純 = {'比', '倍', '每', '剩', '內', '帶', '久', '屬'}
 
 def _幾件(句: str, 什麼: str):
@@ -188,21 +178,3 @@ def _幾件(句: str, 什麼: str):
         return [] if all((d['類'] in _有的 for d in 語.取欄(行, '類'))) else None
     好 = len(事) == len(語.取欄(行, '類')) and all((g['受'] and g['怎麼跟'] == '幾個' and (g['情形'] in ('發生', '沒說')) and (g['什麼'] == 什麼) and g['值'][:1].isdigit() for g in 事))
     return 事 if 好 else None
-
-def _無關(q: dict, g: dict) -> bool:
-    if 比何時(q['何時'], g['何時']) is False:
-        return not q['靜'] or _比較晚(g['何時'], q['何時'])
-    if q['靜']:
-        return False
-    return 比動作(q, g) is False or (比動作(q, g) is True and 比誰(q, g) is False)
-
-def _牽連(句: str, 後面: list, 留的: list) -> bool:
-    詞們 = [d for d in 語.取欄(_讀(句), '詞')]
-    人 = {d['原字'] for d in 詞們 if d['型別'] == '人' and d['原字'][:1].isupper()}
-    for s in 留的:
-        行 = _讀(s)
-        if any((r['角色'] in ('比', '倍') for r in 語.取欄(行, '角'))) and 人 & {d['原字'] for d in 語.取欄(行, '詞')}:
-            return True
-        if 人 and s in 後面 and 語.取欄(行, '代'):
-            return True
-    return False

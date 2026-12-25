@@ -7,7 +7,7 @@ import 詞形
 from 讀者寫行 import 字表
 from 基本.查 import 動作是, 動作類, 是現金
 from 事實_取分 import _底時 as 取分底時
-from 事實種類 import 一種, 分不清, 沒做過, 登記
+from 事實種類 import 一種, 分不清, 沒做過, 登記, 是性質
 _買, _賣 = (動作是('買'), 動作是('賣'))
 _付錢 = 動作是('付錢')
 _收錢 = 動作是('收錢')
@@ -101,6 +101,8 @@ class 率(一種):
         import 是誰的
         表 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if not {'x', '-x'} & {str(x) for x in g}]
         表 = [是誰的.從哪拿(g, 表, 看) if g[0] == '移轉' else g for g in 表]
+        if str(總)[:1] not in '0123456789' and any((g[0] == '量' and g[4] == 底 and (str(g[5]) == '1') for g in 表)) and any((x.號 == 底 and x.多 for n, 們 in 看.帳.提到們 if n == int(f[1][1:].split('.')[0]) for x in 們)):
+            raise 分不清(f'前面只說一個 {看.叫(底)}，這裡說好幾個，一共幾個沒說')
         有們 = [g for g in 表 if g[0] in ('量', '移轉') and _數得(名(說(g)[0]), 名(底))]
         if (哪種 := self.說的是哪種(f, 看, {p for g in 有們 for p in g[3:4 if g[0] == '量' else 5]})):
             有們 = [g for g in 有們 if ' of ' not in 名(說(g)[0]) or any((_數得(名(說(g)[0]).split(' of ')[-1], w) for w in 哪種))]
@@ -109,7 +111,7 @@ class 率(一種):
             if 種們 - {名(物)}:
                 raise 分不清(f'{名(底)} 有好幾種，不知道是不是都算')
             有們 = 有們 if 種們 else 正
-        if len(有們) == 1 and str(說(有們[0])[1]) == '1' and (名(說(有們[0])[0]) != 名(底)) and any((格 == '底' and w.lower() != (詞形.幹(w.lower()) or w.lower()) for 格, _, w in 入._文們(看.源們[f[1]]))):
+        if len(有們) == 1 and str(說(有們[0])[1]) == '1' and (名(說(有們[0])[0]) != 名(底) or 看.提過[物].類 != '錢') and any((格 == '底' and w.lower() != (詞形.幹(w.lower()) or w.lower()) for 格, _, w in 入._文們(看.源們[f[1]]))):
             raise 分不清(f'{名(底)} 有好幾個，題目只說了 1 個 {名(說(有們[0])[0])}')
         本, 配對 = ([], False)
         if any((int(d['號']) == _句號(號) and f'{拆價.價}=' in d['補的'] for d in 語.取欄(看.帳.行們, '拆'))):
@@ -128,6 +130,8 @@ class 率(一種):
                 本, 配對 = ([件們[價們.index(號)]], True)
             elif len(件們) > 1 and len(價們) > 1:
                 raise 分不清(f'{名(底)} 說了 {len(件們)} 次、每個多少說了 {len(價們)} 次，配不起來')
+        elif 看.提過[物].類 == '錢' and 看.角色(f) == '每一個' and (len((同句 := [g for g in 表 if g[0] in ('移轉', '取分') and _句號(g[1]) == _句號(號) and (_動(看.源們[g[1]]) in _買 | _賣) and _數得(名(g[5]), 名(底))])) == 1):
+            本 = 同句
         做 = 看.角色(f).split('·')[1:]
         if not 做 and self.是現金的面額(f, 有們, 看):
             做 = ['裝']
@@ -148,7 +152,7 @@ class 率(一種):
             for i, g in enumerate(有們):
                 份 = f"裡{號[1:].replace('.', '0')}0{i}"
                 出.append(['率', f'{號}.{i}' if i else 號, t, 總 if not i else 份, 說(g)[1], 物, 每, 底, g[1]])
-                甲 = [g[0], f'{g[1]}裡{_句號(號)}' + ('' if 號.endswith('.1') else '之' + 號.partition('.')[2]), g[2], *((g[3], 物) if g[0] == '量' else (g[3], g[4], 物)), 出[-1][3]]
+                甲 = [g[0], f'{g[1]}裡{_句號(號)}' + ('' if 號.endswith('.1') else '之' + 號.partition('.')[2]), g[2], *((g[3], 物) if g[0] == '量' else (g[3], g[4], 物)), 出[-1][3], *(x for x in g if 是性質(x) and x[1] in ('每個', '共幾個'))]
                 看.抄來源(g, 甲, _動(看.源們[g[1]]))
                 出.append(甲)
             _記(看)['拆開'].update({底, *(說(g)[0] for g in 有們)})
@@ -329,7 +333,7 @@ class 率(一種):
         def 名(o):
             return 看.提過[o].字.lower() if o in 看.提過 else ''
         if 要[0] == '率':
-            return self.問率(要, 旁, 率們, 名)
+            return self.問率(要, 旁, 率們, 名, 看)
         物 = 要[4] if 要[0] == '量' else 要[5]
         if 物 not in 看.提過:
             return None
@@ -351,7 +355,7 @@ class 率(一種):
         中 = []
         for f in 率們:
             甲, 乙, 裝 = (名(f[5]), 名(物), 名(f[7]).split(' of ')[1:])
-            if not (_同名(甲, 乙) and (' of ' not in 乙 or ' of ' in 甲) or (裝 and 乙 == f'{甲} of {裝[0]}')) or f[7] == 物:
+            if not (_同名(甲, 乙) and (' of ' not in 乙 or ' of ' in 甲) or (裝 and 乙 == f'{甲} of {裝[0]}')) or f[7] == 物 or f[1].endswith('每'):
                 continue
             件 = next((g for g in 事們 if g[1] == f[8]), None)
             if 件 is None or 看.提過[f[7]].類 == _時綱 or (人 not in ('外', '那裡') and 人 not in 件[3:5]) or (要[0] == '移轉' and (件[0] != '移轉' or (件[3] == '外') != (要[3] == '外'))):
@@ -365,15 +369,19 @@ class 率(一種):
             return (None, f'{名(中[0][0][7])} 動過，裡面的要重算')
         return (' + '.join((str(f[3]) for f, _ in 中)), '')
 
-    def 問率(self, 要, 旁, 率們, 名):
+    def 問率(self, 要, 旁, 率們, 名, 看):
         總, 底, 物, 每 = 要[3:7]
-        中 = [f for f in 率們 if _同名(名(f[7]), 名(底)) and f[5] == 物]
+        幾 = next((g[5] for g in 旁 if g[0] == '量' and g[4] == 底), None)
+
+        def 不是同一個(f):
+            論個 = 幾 or (f[1] in 看.源們 and next((w for 格, _, w in 看.文們(f) if 格 == '底'), '').lower() != 名(f[7]) and (not any((x.號 == 底 and x.多 for x in 看.帳.提到們[0][1]))))
+            return 論個 and ' of ' in 名(f[7]) and (' of ' not in 名(底)) and (not _數得(名(f[7]), 名(底)))
+        中 = [f for f in 率們 if _同名(名(f[7]), 名(底)) and f[5] == 物 and (not 不是同一個(f))]
         if not 中:
             return None
         if len(中) != 1:
             return (None, f'{名(底)} 的 {名(物)}：表上有 {len(中)} 個，不知道問哪一個')
         f = 中[0]
-        幾 = next((g[5] for g in 旁 if g[0] == '量' and g[4] == 底), None)
         if 每 == 'x':
             return (f'({f[6]})', '')
         if 幾:

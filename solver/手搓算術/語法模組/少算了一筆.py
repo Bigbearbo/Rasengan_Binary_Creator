@@ -877,6 +877,10 @@ def 說了不平均卻平分(q, 問, 表, r) -> str:
 
 def 只說了其中一個(q, 問, 表, r) -> str:
     身, 答 = (_身(q, 問), _答(r))
+    for s in 身 if 答 is not None and (not re.search('(?i)\\b(?:each|every|same|identical|equal|equally|other|others|another|rest)\\b', ' '.join(身))) else []:
+        幾 = re.search(f'(?i)\\bone of (?:the|his|her|their|its|these|those) ({_數樣}) ([a-z]+) (?:has|have|had|contains?|contained|holds?|held) (?:only )?({_數樣})\\b', s)
+        if 幾 and (問幾 := re.search(f'(?i)\\b(?:all|the|these|those|all the) ({_數樣}) {幾[2]}\\b', 問)) and (_值(問幾[1]) == _值(幾[1])) and (答 in (_值(幾[3]), _值(幾[1]) * _值(幾[3]))):
+            return f'「{幾[0]}」只說了一個，別的有幾個沒說{_原(r)}：{問[:80]}'
     if 答 is None or re.search(f'(?i){_數樣}|\\b(?:each|every|per)\\b', 問) or re.search('(?i)\\b(?:each|every|per|same|all|apiece|identical|equal|equally|other|others|another|rest)\\b', ' '.join(身)):
         return ''
     for i, s in enumerate(身):
@@ -1148,7 +1152,13 @@ def 做過的當成手上有的(q, 問, 表, r) -> str:
     if _答(r) is None or not 頭 or (not re.search('(?i)\\b(?:do|does) [^?]*\\bhave(?: now)?\\s*\\?$', 問)) or re.search('(?i)\\b(?:has|have|had|gets?|got|given|gives?|gave|earn(?:s|ed)?|buys?|bought|collect(?:s|ed)?|left|sav(?:es?|ed))\\b', ' '.join(_身(q, 問))):
         return ''
     from 世界事實 import 量綱
-    if (量綱(頭[0]) or ('',))[0].startswith(('長度', '時間')):
+    from 尺寸相比 import _形
+    if not (量綱(頭[0]) or ('',))[0].startswith(('長度', '時間')):
+        return ''
+    if re.search(f"\\b{頭[0]} (?:{'|'.join(_形)})\\b", (文 := ' '.join(_身(q, 問)))):
+        漏 = [n for n in re.findall(f'(?<![\\w.])(\\d+(?:\\.\\d+)?) {頭[0]}\\b', 文) if not re.search(f'(?<![\\w.]){re.escape(n)}(?![\\w.])', 表)]
+        return f"{'、'.join(漏)} {頭[0]} 沒算進去{_原(r)}：{問[:80]}" if 漏 else ''
+    else:
         return f'{頭[0]} 是做過的，不是手上有的{_原(r)}：{問[:80]}'
     return ''
 
@@ -1161,6 +1171,90 @@ def 其餘沒扣比出來的那群(q, 問, 表, r) -> str:
     數 = sorted((n for s in 身 if s not in 比 for n in _數們(s)))
     if len(數) >= 2 and 答 == 數[-1] - sum(數[:-1]):
         return f'其餘的沒扣掉「{比[0][:50]}」那一份{_原(r)}：{問[:80]}'
+
+def _成數(s: str) -> str:
+    字 = 數詞.整數詞(百=False, 打=False)
+    多字 = '|'.join((w for w in 字 if w != 'one'))
+    return re.sub(f'(?i)\\b(?:{多字})\\b', lambda m: str(字[m[0].lower()]), s)
+
+def 問的那幾個跟前面不一樣多(q, 問, 表, r) -> str:
+    m = re.search('(?i)\\b(?:the|these|those) (\\d+) ([a-z]+s|children|people|men|women)\\b', _成數(問))
+    if not m or re.search('(?i)\\b(?:another|more|new|left|leaves?|leaving|joins?|joined|one of|of (?:the|these|them)|comes?|came|arrives?|arrived|away|lost|loses?|breaks?|broke|broken|dies|died|sold|sells|gone|rest|others?)\\b', q):
+        return ''
+    前 = ' '.join(_身(q, 問))
+    幾們 = re.findall(f'(?i)\\b(\\d+) (?:[a-z]+ )?{re.escape(m[2])}\\b', 前)
+    import 詞形
+    if re.search(f'(?i)(?<!\\beach )(?<!\\bevery )\\b{re.escape(詞形.幹(m[2]))}\\b', 前):
+        return ''
+    if len(幾們) == 1 and 幾們[0] != m[1]:
+        return f"前面說 {幾們[0]} 個 {m[2]}，問的是 {m[1]} 個（原答 {r.get('答')}）：{問[:80]}"
+    import 詞形
+    全 = sum(map(int, 幾們))
+    if len(幾們) == 2 and 幾們.count(m[1]) == 1 and (每 := re.findall(f'(?i)\\b(?:each|every) {re.escape(詞形.幹(m[2].lower()) or m[2])}\\b [a-z]+ (\\d+)\\b', _成數(前))) and (str(r.get('答')) == str(全 * int(每[0]))):
+        return f"問的是那 {m[1]} 個 {m[2]}，{全} 個都算了（原答 {r.get('答')}）：{問[:80]}"
     return ''
-不看表的 = (以前的當成現在, 別的動作也加進去, 兩種單位沒換成一種, 平均和總數弄混, 全部弄光卻還在, 換地方放卻算少了, 差幾個當成另一個, 剩下的那份答成別的, 空的也算進去, 過了一天, 加收的沒算, 一打沒換成十二, 一串每沒有全部乘, 沒忘記就是做了, 問的那種沒說幾個, 有一份多少沒說, 一個比全部多, 剩下的那批算錯, 那幾個不能照算, 給他的也是他得到, 說了不平均卻平分, 只說了其中一個, 變幾倍沒算, 做出來的沒有加, 盒子裡的當成他的, 滿和空沒照說的算, 給的人沒提過, 賺來的當成付出去, 前後答成別的, 沒提過的事以後, 大小拿去除, 姊妹的當成他的, 還能裝的比裝得下的多, 給的人本來有幾個沒說, 做過的當成手上有的, 其餘沒扣比出來的那群)
-檢查們 = 不看表的 + (整包沒換成個數, 每人一份沒乘對, 別人給他的卻沒加, 收的人反而少了, 本來有幾個沒說, 裡面的走了卻沒算, 別處的也加進去, 有一筆沒加減, 第二段路沒算, 同一種單位分成兩格, 沒多沒少卻當成多了, 公升的蛋)
+
+def 兩個每只乘一個(q, 問, 表, r) -> str:
+    if re.search('(?i)\\b(?:each|every|per)\\b', 問) or not re.search('(?i)\\bhow (?:many|much)\\b', 問):
+        return ''
+    import 詞形
+    for 句 in _身(q, 問):
+        m = re.search('(?i)\\b(?:each|every) (?:of (?:the |his |her |their )?)?(?:\\d+ )?([a-z]+)\\b(?: [a-z]+){1,3} \\$?(\\d+)\\b[^,.;]*?\\b(?:to|in|into|for|from|on) (?:each|every) (?:of (?:the |his |her |their )?)?(?:\\d+ )?([a-z]+)', 句)
+        if not m:
+            continue
+        幹 = lambda w: 詞形.幹(w.lower()) or w.lower()
+        幾 = [n for n, w in re.findall('\\b(\\d+) (?:[a-z]+ )?([a-z]+)\\b', _成數(q)) if 幹(w) == 幹(m[1])]
+        if str(r.get('答')) in {str(int(n) * int(m[2])) for n in 幾}:
+            return f"每個 {m[1]}、每個 {m[3]}，只乘了一邊（原答 {r.get('答')}）：{句[:80]}"
+    return ''
+
+def 散的以外還有整盒(q, 問, 表, r) -> str:
+    答, 問物 = (_答(r), re.search('(?i)\\bhow many ([a-z]+(?: [a-z]+)*?) (?:does|do|did|are|is|were|was|has|have|had|can|will)\\b', 問))
+    if 答 is None or not 問物 or re.search(f'(?i)\\b(?:{_散})\\b', 問):
+        return ''
+    import 文法部件
+    文, 名 = (_成數(' '.join(_身(q, 問))), _根(問物[1].split()[-1].lower()))
+    for m in re.finditer(f'(?i)\\b(\\d+) ([a-z]+) and (\\d+) (?:{_散}|more|additional) ([a-z]+)\\b|\\b(\\d+) ([a-z]+)\\. (?:Then|Later),? [a-z]+ [a-z]+ (\\d+) (?:{_散}|more|additional) ([a-z]+)\\b', 文):
+        盒, 散, 物 = (m[2], m[3], m[4]) if m[1] else (m[6], m[7], m[8])
+        if _根(物.lower()) == 名 and _根(盒.lower()) != 名 and (答 == F(散)) and ('容器' in 文法部件.型別(盒.lower()) or re.search(f'(?i)\\b(?:an?|one|each|every|per) {re.escape(_根(盒.lower()))}\\b', 文)):
+            return f'「{m[0]}」只算了散的 {散} 個，{盒} 裡面的沒算{_原(r)}：{問[:80]}'
+    return ''
+_散 = 'single|loose|extra|separate|individual|unpacked'
+
+def 說了不是剛好卻照答(q, 問, 表, r) -> str:
+    答 = _答(r)
+    if 答 is None or re.search('(?i)\\b(?:least|most|minimum|maximum|fewest|possible|could|can|might|may)\\b', 問):
+        return ''
+    for m in re.finditer('(?i)\\b(at least|at most|more than|fewer than|less than|no more than|no fewer than|no less than|up to) (\\d+(?:\\.\\d+)?)(?![\\d.]*%)(?: percent)? ([a-z]+)', _成數(' '.join(_身(q, 問)))):
+        物 = re.search('(?i)\\bhow (?:many|much) ([a-z]+(?: [a-z]+)*?)(?: (?:does|do|did|are|is|were|was|has|have|had|came|come|went)\\b|\\?)', 問)
+        if 答 == F(m[2]) and 物 and (_根(物[1].split()[-1].lower()) == _根(m[3].lower())):
+            return f'「{m[0]}」不是剛好，不知道有幾個{_原(r)}：{問[:80]}'
+    return ''
+
+def 問的時刻在中間(q, 問, 表, r) -> str:
+    if _答(r) is None or not (m := re.search('(?i)\\b(?:have|has|there|left)\\b[^?]*? (?:at|during|in the) (noon|midnight|midday|breakfast|lunch|dinner|recess|school|work|practice|morning|afternoon|evening)\\?', 問)) or re.search(_數樣, 問):
+        return ''
+    文, 時 = (' '.join(_身(q, 問)), m[1])
+    if not re.search(f'(?i)\\b{時}\\b', 文) and 時 not in ('afternoon', 'evening') and (時 != 'morning' or _答(r) not in _數們(_成數(文))):
+        return f'問 {時} 有幾個，題目沒說到 {時}{_原(r)}：{問[:80]}'
+    if re.search(f'(?i)\\bbefore (?:the |his |her |their )?{時}\\b', 文) and re.search(f'(?i)\\bafter (?:the |his |her |their )?{時}\\b', 文):
+        數們, 前們 = ([F(x) for x in re.findall('\\d+', _成數(文))], re.findall(f'(?i)\\b(\\d+)\\b[^.\\d]*? before (?:the |his |her |their )?{時}\\b', _成數(文)))
+        if len(前們) != 1 or _答(r) not in (數們[0] - F(前們[0]), 數們[0] + F(前們[0])):
+            return f'{時} 之前、之後各有一筆，問的是中間那時候{_原(r)}：{問[:80]}'
+    那時 = re.search(f'(?i)\\b(\\d+) [a-z ]+ (?:at|during|in the) {時}\\b', _成數(文))
+    if 那時 and re.search(f'(?i)\\bafter (?:the |his |her |their )?{時}\\b', 文) and (_答(r) != F(那時[1])):
+        return f'「{那時[0]}」，後來的事不算進去{_原(r)}：{問[:80]}'
+    return ''
+
+def 站著的也占了位子(q, 問, 表, r) -> str:
+    身, 答 = (_身(q, 問), _答(r))
+    if 答 is None or not re.search('(?i)\\b(?:empty|free|available|vacant|unoccupied|left|open)\\b', 問) or (not re.search('(?i)\\b(?:seat|chair|bench)', 問)):
+        return ''
+    站 = [s for s in 身 if re.search('(?i)\\b(?:and|to|remain|remained|stay|stayed|are|is|were|was|while|,) (?:stand|stood|standing)\\b(?! up)|\\bstanding\\b(?! up)', s)]
+    數 = sorted((n for s in 身 for n in _數們(s)))
+    for s in 站:
+        if len(數) >= 3 and len((個 := _數們(s))) == 1 and (答 == 數[-1] - sum(數[:-1])):
+            return f'站著的 {min(個)} 個也被算成占了座位{_原(r)}：{s[:60]}'
+    return ''
+不看表的 = (以前的當成現在, 別的動作也加進去, 兩種單位沒換成一種, 平均和總數弄混, 全部弄光卻還在, 換地方放卻算少了, 差幾個當成另一個, 剩下的那份答成別的, 空的也算進去, 過了一天, 加收的沒算, 一打沒換成十二, 一串每沒有全部乘, 沒忘記就是做了, 問的那種沒說幾個, 有一份多少沒說, 一個比全部多, 剩下的那批算錯, 那幾個不能照算, 給他的也是他得到, 說了不平均卻平分, 只說了其中一個, 變幾倍沒算, 做出來的沒有加, 盒子裡的當成他的, 滿和空沒照說的算, 給的人沒提過, 賺來的當成付出去, 前後答成別的, 沒提過的事以後, 大小拿去除, 姊妹的當成他的, 還能裝的比裝得下的多, 給的人本來有幾個沒說, 做過的當成手上有的, 其餘沒扣比出來的那群, 散的以外還有整盒, 說了不是剛好卻照答, 問的時刻在中間, 站著的也占了位子)
+檢查們 = 不看表的 + (兩個每只乘一個, 問的那幾個跟前面不一樣多, 整包沒換成個數, 每人一份沒乘對, 別人給他的卻沒加, 收的人反而少了, 本來有幾個沒說, 裡面的走了卻沒算, 別處的也加進去, 有一筆沒加減, 第二段路沒算, 同一種單位分成兩格, 沒多沒少卻當成多了, 公升的蛋)

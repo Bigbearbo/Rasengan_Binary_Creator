@@ -179,6 +179,8 @@ def 切(句: str) -> list:
         return _原樣(句)
     if 從主 and 從主.lower() not in _代主 and (not _有數詞頭(從主)):
         _補代(主塊, 名從, 從起 + 從.index(從主.split()[0]), _人名們(從), 主連)
+        for 他 in sorted(_人名們(從) - {從主.split()[0]}):
+            _補代(主塊, 他, 從起 + re.search(f'\\b{他}\\b', 從).start(), _人名們(從), 主連)
     elif 主.lower() not in _代主 and 主.lower() != 'there':
         _補代(從塊, 名主, 主位, _人名們(主文), 從連)
     if 從主 and 從主.lower() not in _代主 and (主.lower() not in _代主 | {'there'}):

@@ -31,34 +31,58 @@ def _義(尾: str) -> list:
 def _上位(義們) -> set:
     return {x.name() for s in 義們 for p in s.hypernym_paths() for x in p}
 
+def _代號型(字: str) -> str:
+    m = re.fullmatch('(人物|物品|動物|地點|容器|組織)(?:集合)?[A-Za-z]', 字)
+    return {'人物': '人', '物品': '東西', '動物': '動物', '地點': '地方', '容器': '容器', '組織': '一群人'}[m[1]] if m else ''
+
+def _平常的義(尾: str) -> list:
+    義 = _義(尾)
+    return [x for x in 義 if not x.instance_hypernyms()] or 義
+
+@lru_cache(maxsize=1024)
+def 是身體(字: str) -> bool:
+    return 'body_part.n.01' in _上位(_平常的義(字)[:1])
+
+def _平常是(尾: str) -> str:
+    import 詞形
+    return 字表()['主型補'].get(詞形.幹(尾.lower()) or 尾.lower(), '') if 尾[:1].islower() else ''
+
 @lru_cache(maxsize=4096)
 def 型別(字: str) -> tuple:
     尾 = 字.split()[-1]
+    if (代 := _代號型(尾)):
+        return (代,)
     縮寫 = re.fullmatch('[A-Z]{2,}s', 尾)
     if 尾[:1].isupper() and (not 縮寫):
         import 句子成分
         if 句子成分.是人名(尾):
             return ('人',)
-    義 = [x for x in _義(尾[:-1] if 縮寫 else 尾) if 尾[:1].isupper() and (not 縮寫) or not x.instance_hypernyms()][:2]
+    義 = (_義 if 尾[:1].isupper() and (not 縮寫) else _平常的義)(尾[:-1] if 縮寫 else 尾)[:2]
     上, 首 = (_上位(義), _上位(義[:1]))
     出 = [k for k, v in 字表()['型別'].items() if (首 if k == '人' else 上) & set(v)]
     if 上 & set(字表()['一群']):
         出.append('一群人')
+    if '人' in 出 and (補 := _平常是(尾)) not in ('', '人', '一群人'):
+        出 = [補] + [k for k in 出 if k not in ('人', 補)] if 補 != '不明' else [k for k in 出 if k != '人']
     if len(出) > 1 and '東西' in 出:
         出.remove('東西')
     return tuple(出)
 
 @lru_cache(maxsize=4096)
 def 主型(字: str) -> str:
+    if (代 := _代號型(字.split()[-1])):
+        return 代
     if 字.split()[-1][:1].isupper():
         return '人' if '人' in 型別(字) else '不明'
-    import 詞形
-    if (補 := 字表()['主型補'].get(詞形.幹(字.split()[-1].lower()) or 字.split()[-1].lower())):
+    if (補 := _平常是(字.split()[-1])):
         return 補
     if 型別(字) and '人' not in 型別(字) and (_是人(字) is None):
         return '不明'
     表 = {**字表()['型別'], '一群人': 字表()['一群']}
-    出 = [next((k for k in 字表()['主型先後'] if k in 表 and _上位([x]) & set(表[k])), '不明') for x in _義(字.split()[-1])[:2]] + ['不明', '不明']
+    義 = _平常的義(字.split()[-1])
+    出 = [next((k for k in 字表()['主型先後'] if k in 表 and _上位([x]) & set(表[k])), '不明') for x in 義[:4]] + ['不明', '不明']
+    if 出[:2] == ['不明', '人'] and 出.count('人') < 2 and (義[0].lexname() != 'noun.person'):
+        return '不明'
     return 出[1] if 出[0] == '不明' or (出[0] == '東西' and 出[1] in ('食物', '飲料')) else 出[0]
 
 @lru_cache(maxsize=1)
@@ -286,7 +310,7 @@ def _狀(t, 表) -> tuple:
         前, (前狀, _) = (_原(t.head.text), _狀(t.head, 表))
         轉 = any((c.dep_ == 'conj' and any((g.text.lower() == 'but' for g in t.head.children)) for c in t.head.children))
         if t.dep_ != 'advcl' and 前 in 表['沒做成']:
-            return ('沒做', f'{前} to＝沒做到') if 前狀 == '做了' else ('不知道', f'{前}')
+            return ('沒做', f'{前} to＝沒做到') if 前狀 == '做了' else ('做了', f'沒 {前} to＝做到了') if 前狀 == '沒做' and 前 in ('forget', 'fail', 'miss') else ('不知道', f'{前}')
         if t.dep_ != 'advcl' and 前 in 表['做成了']:
             return (前狀, f'{前} to＝做到了')
         if 前 == 'go':

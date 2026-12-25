@@ -517,6 +517,8 @@ def _沒寫跟誰(行, 動, 主們, 受, 樣, 向, 屬, 比字):
         if len(們) != len(行.數):
             return None
         return 比較(甲, None, '倍', _值(_只一個數(行, 們)) if 們 else _一倍(行), 物, 屬們[0] if 屬們 and (not 物) else 用)
+    if 向 and 用 == '有' and 受 and 行.角們(受, '處'):
+        raise 缺('另外還有這幾個，還是比誰多這幾個，沒說')
     if 向 and 用 in ('有', '年齡', '重'):
         們 = [d for d in 行.數 if d['掛'] in (受, *量們, '') or d['種'] == '省略']
         if len(們) != 1 or len(行.數) != 1 or 們[0]['種'] == '倍':
@@ -559,6 +561,9 @@ def 讀(行們: list) -> list:
     if 因:
         return [語.行('不懂', 我, 因[0], '')]
     行 = 看得到的(行們)
+    件們 = [(動, x) for 動, x in 件們 if not _又多幾個(行, 動, x)]
+    if not 件們:
+        return []
     try:
         回 = [r for k, (動, x) in enumerate(sorted(件們, key=lambda y: 行.動[y[0]]['位']), 1) for r in _成行(行, k, 動, x)]
     except 缺 as e:
@@ -567,6 +572,12 @@ def 讀(行們: list) -> list:
         if (憑 := _憑什麼(行, [x for _, x in 件們], 號, 為)):
             回 += [語.行('清', 號, 為, 我), 語.行('憑', 號, 為, 憑, 我)]
     return 回
+
+def _又多幾個(行, 動, x) -> bool:
+    if x.乙 is not None or x.型 != '差':
+        return False
+    前面 = {d['掛'] for d in 行.數 if d['種'] == '幾個' and d['位'] < getattr(x.值, '位', -1)}
+    return any((行.名(主) == x.甲 and 前面 & {對 for 對, _ in 行.角們(別, '受')} for 別 in 行.動 for 主, _ in 行.角們(別, '主') if 主 in 行.卡))
 
 def _憑什麼(行, 們, 號, 為) -> str:
     if not _說清了(行, 們, 號, 為):
@@ -609,6 +620,9 @@ def _成行(行, k, 動, x) -> list:
     格 = {k: n for k, n in zip(('甲', '乙', '值', '差', '物', '物乙'), (x.甲, x.乙, 值, 差, x.物, x.物乙)) if n is not None}
     if (疑 := _疑了(行, x, 動, 格.values())):
         raise 缺(f'看不準：{疑}')
+    人 = lambda h: 行.卡.get(h, {}).get('型') == '人'
+    if x.用 == '有' and 人(_哪張卡(行, 格.get('乙'))) and any((a == 動 and 角 == '主' and (依 == '前面那個名詞') and (not 人(誰)) for a, 角, 誰, 依 in 行.角)):
+        raise 缺(f"跟 {格['乙']} 比的是前面那個數，還不會接")
     兩行 = [語.行('比較', *(格.get(z, '') for z in ('甲', '乙')), x.型, *(格.get(z, '') for z in ('值', '差', '物')), x.用 or '', 格.get('物乙', '')), 語.行('比誰', k, 動, *(_哪張卡(行, 格.get(z)) for z in ('甲', '乙', '物', '物乙')), ' '.join((str(格[z].位) for z in ('值', '差') if z in 格)))]
     乙號 = _哪張卡(行, 格.get('乙'))
     if 乙號 in 行.卡 and (底 := _比的底(行, 動, 乙號)):

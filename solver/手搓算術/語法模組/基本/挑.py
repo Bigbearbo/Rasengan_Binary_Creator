@@ -5,6 +5,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
+from 基本.共用 import 動的號
 
 @lru_cache(maxsize=1)
 def 表() -> dict:
@@ -55,7 +56,7 @@ class _讀法:
                     return 因
             if 什麼 == '主' and '主只配' in 規 and (做 not in 規['主只配']):
                 return self.型 + '在做事'
-            if 什麼 in ('到', '從') and d['號'].startswith('動') and ('到只配' in 規) and (做 not in 規['到只配']):
+            if 什麼 in ('到', '從') and 動的號(d['號']) and ('到只配' in 規) and (做 not in 規['到只配']):
                 return '給的是' + self.型
         return ''
 

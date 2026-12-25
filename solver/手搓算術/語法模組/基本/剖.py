@@ -12,11 +12,63 @@ def 剖(句: str):
 def 是助當名(t) -> bool:
     文 = t.doc
     return t.tag_ == 'MD' and t.text[0].isupper() and (t.i > 0 and 文[t.i - 1].text not in ('"', '“', ':') or not 文.text.rstrip().endswith('?') or (t.i + 1 < len(文) and 文[t.i + 1].tag_ in ('VBZ', 'VBD')))
+_代號 = re.compile('(人物|物品|動物|地點|容器|組織)(?:集合)?[A-Z]')
+_代替一群 = ['boys', 'girls', 'farmers', 'teachers']
+_代替 = {'人物': ['Tom', 'Ann', 'Ben', 'Leo', 'Sue'], '物品': ['book', 'toy', 'card', 'pen', 'cup'], '動物': ['dog', 'cat', 'horse'], '地點': ['store', 'park', 'school'], '容器': ['box', 'bag', 'basket'], '組織': ['team', 'class', 'group']}
+
+def _是多數(t):
+    前, 後 = ([w.text.lower() for w in t.doc[:t.i]][::-1], t.doc[t.i + 1].text.lower() if t.i + 1 < len(t.doc) else '')
+    是形 = [w.pos_ == 'ADJ' for w in t.doc[:t.i]][::-1]
+    單位後 = 前[:1] == ['of'] and len(前) > 1 and (t.doc[t.i - 2].pos_ == 'NOUN') and (前[1] not in ('number', 'rest', 'total', 'group', 'set', 'kinds', 'types'))
+    if 後 in ('is', 'was', 'has') and 前[:1] != ['many'] or 前[:1] == ['much']:
+        return False
+    if 單位後:
+        return None
+    if 後 in ('have', 'do') and {'does', 'did'} & set(前):
+        return False if 'does' in 前 else None
+    import 詞形
+    if 後.endswith('s') and 後 not in ('does', 'is', 'was', 'has') and 詞形.查動詞(後) and (前[:1] != ['many']) and (詞形.動詞變化(詞形.動詞原形(後)).get('三') == 後):
+        return False
+    if 前[:1] == ['and'] and 後 in ('are', 'were', 'have', 'do', 'each'):
+        return None
+    if 後 in ('are', 'were', 'have', 'do') or (後.isalpha() and 後 not in ('left', 'each', 'more') and 詞形.查動詞(後) and (詞形.動詞原形(後) == 後) and (詞形.動詞變化(後).get('過') != 後) and (not {'does', 'did', 'to', 'will', 'can', 'could', 'would', 'should', 'if', 'let'} & set(前)) and ('and' not in 前[:2])):
+        return True
+    for k, 低 in enumerate(前[:5]):
+        接 = 前[k + 1] if k + 1 < len(前) else ''
+        if 低 in ('a', 'an', 'one', '1', 'each', 'every', 'this', 'that', 'another', 'per', 'first', 'second', 'third', 'last', 'next'):
+            return False
+        if 低 in ('the', 'his', 'her', 'their', 'my', 'its', 'our', "'s"):
+            return True if 接 == 'of' and k + 2 < len(前) and (前[k + 2].isdigit() or (t.doc[t.i - 3 - k].like_num and '/' not in 前[k + 2] and (前[k + 2] not in ('half', 'third', 'fourth', 'quarter', 'fifth'))) or 前[k + 2] in ('all', 'some', 'many', 'most', 'each', 'any', 'none', 'few', 'several', 'both', 'number')) or 接 in ('do', 'are', 'were') else None
+        if 低 in ('more', 'other', 'extra') and 接 in ('1', 'one', 'a', 'an'):
+            return False
+        if 接 == '$' or 低 == '$':
+            continue
+        if 低.replace('.', '').replace(',', '').isdigit() or t.doc[t.i - 1 - k].like_num or 低 in ('many', 'x', 'few', 'several', 'these', 'those', 'some', 'more', 'both', 'all', 'fewer', 'most', 'other', 'of'):
+            return True
+        if not 是形[k]:
+            break
+    return None
+
+def _換代號(原):
+    if not any((_代號.fullmatch(t.text) for t in 原)):
+        return None
+    替, 字 = ({}, [])
+    for t in 原:
+        w = t.text
+        if (m := _代號.fullmatch(w)):
+            多 = _是多數(t) if m[1] == '人物' else _是多數(t) is not False
+            w = 替.setdefault((w, 多) if m[1] == '人物' else w, next((x for x in (_代替一群 if m[1] == '人物' and 多 else _代替[m[1]]) if x not in 替.values() and x not in 原.text), t.text))
+            w += ('es' if w.endswith(('x', 's')) else 's') if m[1] != '人物' and 多 else ''
+        字.append(w + t.whitespace_)
+    新文 = _剖好(''.join(字))
+    return _抄(原, 新文, list(range(len(原)))) if len(新文) == len(原) else None
 
 def _剖好(句: str):
     import 骨架
     from 基本 import 並排的, 先綁, 樣子的
     原 = 骨架._剖(re.sub('\\bx\\b', '7', 句))
+    if (代 := _換代號(原)) is not None:
+        return 代
     if (們 := {t.i for t in 原 if 是助當名(t)}):
         替 = {}
         for i in sorted(們):
@@ -70,15 +122,42 @@ def _句首複數(原) -> bool:
     動 = next((x for x in 原[1:] if x.pos_ in ('VERB', 'AUX')), None)
     return t.text.isalpha() and t.pos_ in ('PROPN', 'NOUN') and (單 != 低) and bool(wn.synsets(單, 'n')) and (低 not in 句子成分._表()[2]) and (動 is not None) and (動.tag_ != 'VBZ') and (動.text.lower() in ('are', 'were', 'had') or 動.text.lower() == 動.lemma_.lower())
 
+def 單位縮寫字(w: str) -> bool:
+    import 尺寸句
+    return w in ('kg', 'g', 'lb', 'oz') or bool(尺寸句._單位(w))
+
 def _換名字(原):
     import 骨架
     import 句子成分
     import 詞形
+    from 常識 import 兩半
     換 = {}
     for t in 原:
         w = t.text
+        if w in ('m', 'cm', 'ft', 'in') and t.i and 原[t.i - 1].text[0].isdigit() and 原[t.i - 1].whitespace_ and (t.i + 1 < len(原)) and (原[t.i + 1].text in ('long', 'wide', 'high', 'tall', 'deep', 'thick')):
+            換[t.i] = 'feet'
+            continue
         if w in ('m', 'g') and t.i and (原[t.i - 1].pos_ == 'NUM') and (t.pos_ != 'NOUN'):
             換[t.i] = 'cm'
+            continue
+        if w.lower() == 'left' and t.i + 1 < len(原) and (原[t.i + 1].text == '-'):
+            換[t.i] = 'right' if w.islower() else 'Right'
+            continue
+        if t.i and 原[t.i - 1].pos_ == 'NUM' and (t.i + 1 < len(原)) and (原[t.i + 1].text == 'left') and (t.pos_ in ('NOUN', 'PROPN')) and (len(w) <= 2) and 單位縮寫字(w):
+            換[t.i] = 'liters'
+            continue
+        是後 = any((k.lemma_ == 'be' for k in 原[max(0, t.i - 3):t.i]))
+        if 是後 and w in 兩半.姿勢() and (w not in ('standing', 'sitting')) and (t.dep_ != 'ROOT') or (是後 and w == 'kneeling'):
+            換[t.i] = 'standing'
+            continue
+        if 是後 and w.startswith('un') and w.endswith('ed') and (t.tag_ != 'VBN') and 詞形.查動詞(w[2:]):
+            換[t.i] = w[2:]
+            continue
+        if w == 'empty' and t.i > 1 and (t.pos_ == 'NOUN') and ('/' in 原[t.i - 1].text or 原[t.i - 2].text == '-'):
+            換[t.i] = 'full'
+            continue
+        if w == 'home' and t.i and (原[t.i - 1].tag_ == 'NNS') and (原[t.i - 1].head.i == t.i) and any((k.pos_ == 'VERB' for k in 原[:t.i])) and any((k.pos_ == 'NUM' for k in 原[:t.i])):
+            換[t.i] = 'there'
             continue
         if w == 'that' and t.i and (t.i + 2 < len(原)) and (原[t.i - 1].tag_ == 'NNS') and (原[t.i + 1].pos_ == 'NOUN') and 詞形.查動詞(原[t.i + 1].text) and (原[t.i + 2].pos_ == 'NUM'):
             換[t.i + 1] = 'hold'
@@ -438,6 +517,10 @@ def _問句(原):
         新文 = _兩個受詞(骨架._剖(文))
         if len(新文) == len(序) and (v := 新文[序.index(動)]).pos_ in ('VERB', 'AUX') and any((c.dep_ == 'nsubj' for c in v.children)):
             return _抄(原, 新文, 序, 動)
+        if len(新文) == len(序) and 助 == 動 - 2 and (低[助] == 'did'):
+            新文 = 骨架._剖(re.sub(f'\\b{re.escape(字[動])}\\b', 'work', 文, count=1))
+            if len(新文) == len(序) and (v := 新文[序.index(動)]).pos_ == 'VERB' and any((c.dep_ == 'nsubj' for c in v.children)):
+                return _抄(原, 新文, 序, 動)
     return None
 
 def _沒動詞(原):

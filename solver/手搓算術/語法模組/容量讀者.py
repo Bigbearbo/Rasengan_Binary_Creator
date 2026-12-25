@@ -4,6 +4,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 import 占位讀者
+import 單位換算
 import 詞形
 from 讀者寫行 import 一句
 _表 = json.loads(Path(__file__).with_name('容量讀者.json').read_text(encoding='utf-8'))
@@ -82,7 +83,7 @@ def _是人(文: str) -> bool:
     文 = 文.strip(' ,')
     return 文.lower() in ('he', 'she', 'they', 'we', 'you') or bool(re.fullmatch('[A-Z][a-z]+', 文))
 _裝成 = re.compile('(?:Then,? |Finally,? |After that,? )?(?P<主>[A-Z][a-z]+|(?:[Tt]he|[Aa]n?) [a-z]+) (?:then |now |later |also )?(?:packs?|packed|puts?|places?|placed|sorts?|sorted|divides?|divided) (?P<物>them|it|all (?:of )?(?:the |his |her |their |its )?(?:remaining )?[a-z]+(?: [a-z]+)?|(?:the|his|her) remaining [a-z]+) (?:up )?(?:into|in) (?P<箱>[a-z]+) (?:of (?P<每>\\d+)|(?:with a capacity of|of up to|that (?:can )?hold) (?P<每二>\\d+)(?: (?P<物二>[a-z]+))? each)\\.?$')
-_量杯 = '(?:liters?|gallons?|milliliters?|mL|L|cups?|quarts?|pints?|ounces?)'
+_量杯 = f"(?:mL|L|{'|'.join(sorted({w for u in 單位換算._表().by_canon.values() if u.dim[:2] in ('容量', '重量') for w in u.english if w.isascii()}, key=len, reverse=True))})"
 _人們 = '(?:people|persons?|passengers?|students?|kids?|children|adults?|guests?|riders?)'
 _器 = '(?:The |An? |Another |A (?:second|third|fourth|fifth) |Each |Every |One |This )(?P<器>[a-z]+(?: (?!(?:can|could|will|now|still|also|only|then)\\b|[a-z]+ly\\b)[a-z]+)?(?: [A-Z])?|[A-Z])|(?P<器二>[A-Z][a-z]+ [A-Z])'
 _裝著 = re.compile(f'(?:{_器}) holds? (?P<數>\\d+(?:\\.\\d+)?) (?P<物>{_量杯}(?: of [a-z]+(?: [a-z]+)?)?|{_人們})\\.?$')

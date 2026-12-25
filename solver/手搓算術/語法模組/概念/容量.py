@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
+import 文法部件
 from 基本.查 import 字的用處, 數是, 查行
 
 @lru_cache(1)
@@ -21,10 +23,10 @@ def _進去(原形: str, 小字: tuple) -> bool:
     return any((p.name() == 'enter.v.01' for x in wn.synsets(原形, 'v')[:3] for q in x.hypernym_paths() for p in q))
 
 def _裝的(料: 查行, 號們: list) -> str:
-    if len(號們) != 1:
+    if len(號們) != 1 or 號們[0] not in 料.卡:
         return ''
     號 = 號們[0]
-    if 料.是人(號) or (料.是代(號) and (not 料.卡[號]['線索'].startswith('東西'))) or 料.型別(號) in ('時間', '動物', '字'):
+    if 料.是人(號) or (料.是代(號) and (not 料.卡[號]['線索'].startswith('東西'))) or 料.型別(號) in ('時間', '動物', '字') or 文法部件.是身體(料.卡[號]['原字'].split()[-1]):
         return ''
     數們 = 料.數.get(號, [])
     if any((n['值'] != '1' for n in 數們)) or 料.卡.get(號, {}).get('單複') == '多':
@@ -33,7 +35,7 @@ def _裝的(料: 查行, 號們: list) -> str:
 
 def _幾個(料: 查行, 頭: str):
     數們 = [n for n in 料.數.get(頭, []) if n['怎麼跟'] == '幾個']
-    if len(數們) != 1 or not (數們[0]['值'] == 'x' or 數們[0]['值'].replace('.', '', 1).isdigit()) or 數是(數們[0], '一個') or (料.型別(頭) in ('時間', '錢')):
+    if len(數們) != 1 or not (數們[0]['值'] == 'x' or re.fullmatch('\\d+(?:[./]\\d+)?', 數們[0]['值'])) or 數是(數們[0], '一個') or (料.型別(頭) in ('時間', '錢')):
         return None
     裡 = 料.誰(頭, '內')
     if 料.型別(頭) == '度量':
@@ -41,7 +43,7 @@ def _幾個(料: 查行, 頭: str):
     return (數們[0], 頭, '')
 
 def _界(料: 查行, 數) -> set:
-    return {d['哪種'] for d in 料.全部('用處') if d['位'] and 0 <= int(數['位']) - int(d['位']) - len(d['原字']) <= 1} - {'又一份', '比多少'}
+    return {d['哪種'] for d in 料.全部('用處') if d['位'] and 0 <= int(數['位']) - int(d['位']) - len(d['原字']) <= 1} - {'又一份', '比多少', '只有', '合起來'}
 
 def _一件(料: 查行, 動: dict) -> list:
     號, 字 = (動['號'], 動['原形'].lower())

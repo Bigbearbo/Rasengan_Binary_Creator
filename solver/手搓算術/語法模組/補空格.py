@@ -5,6 +5,7 @@ import json
 import re
 from functools import lru_cache
 from pathlib import Path
+import 接基本行
 import 螺旋語 as 語
 from 讀者寫行 import 字表
 
@@ -41,6 +42,8 @@ def 分類別(空: dict, 候選: list, 提過: dict) -> list:
     代 = {} if 原 in ('hers', 'theirs') else 字表()['代名詞'].get(原, {})
     類們 = set(語.版本表()['缺'][空['缺']])
     候選 = [(h, 因) for h, 因 in 候選 if 提過[h].類 in (類們 & set(代['類']) if '類' in 代 else 類們) or (空['缺'] == '東西' and (not 原) and 因.endswith('有的') and (空.get('動') not in 配類表()['不對人做']))]
+    天 = {w.lower() for w in 字表()['哪天的字']}
+    候選 = [(h, 因) for h, 因 in 候選 if 提過[h].類 == '人' or 提過[h].字.lower() not in 天]
     if 空['缺'] == '東西' and (not 原) and (len(候選) > 1) and (空.get('動') in ('have', 'own')):
         散 = {_尾字(提過[h].字): 因.split('.')[0] for h, 因 in 候選 if ' of ' not in 提過[h].字}
         候選 = [(h, 因) for h, 因 in 候選 if ' of ' not in 提過[h].字 or 散.get(_尾字(提過[h].字), 因.split('.')[0]) == 因.split('.')[0]]
@@ -117,6 +120,10 @@ def 是人名(字: str) -> bool:
 
 def _性別(字: str):
     from 每句出事實 import _人性別
+    if 接基本行.是中文(字):
+        from 基本.中文 import 詞庫
+        義 = 詞庫._表()[0].get(字, {}).get('義') or ''
+        return next((性 for 性, 們 in 字表()['稱呼性別'].items() if any((字.endswith(x) for x in 們))), None) or (義 and _性別(義.split('.')[0].replace('_', ' '))) or None
     頭, 尾 = (字.lower().split()[0].rstrip('.'), 字.lower().split()[-1])
     稱 = 字表()['稱呼性別']
     return next((性 for 性, 們 in 稱.items() if 頭 in 們 or 尾 in 們), None) or _人性別(字)

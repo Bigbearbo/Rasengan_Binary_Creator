@@ -60,6 +60,8 @@ def _數們(查, 號) -> list:
 
 def _主詞(查, 動號):
     主 = 查.誰(動號, '主')
+    if 主 == ['空'] and len((受 := 查.誰(動號, '受'))) == 1 and _兩頭(查, 動號):
+        主 = 受
     if len(主) != 1 or 主[0] not in 查.卡:
         return None
     主 = 主[0]
@@ -69,6 +71,8 @@ def _主詞(查, 動號):
         return (主, '', '')
     if 查.型別(主) in _不算 or (查.數.get(主) and any((not 查.數是(n, '一個') for n in 查.數[主]))):
         return None
+    if 查.型別(主) == '一群人' and (not _誰的(查, 主)) and (頭 := _兩頭(查, 動號)) and all((查.型別(r['誰']) in ('人', '') or r['誰'].startswith('字') for r in 頭.values())):
+        return (主, '', '個數')
     if _種(查.小寫(主)) not in (None, '高'):
         return None
     if _是價錢(查.小寫(主)) or re.fullmatch(漲跌讀者._價, 查.小寫(主)):
@@ -164,11 +168,23 @@ def _變倍(查, 動, 倍) -> list:
     頭 = _主詞(查, 動['號'])
     return 寫(*頭[1:]) if 頭 and _自己變(查, 量, 頭[2], '') else []
 
+def _兩頭(查, 動號) -> dict:
+    們 = {色: [r for r in 查.角.get(動號, []) if r['角色'] == 色] for 色 in ('從', '到')}
+    return {色: rs[0] for 色, rs in 們.items()} if all((len(rs) == 1 and len(_數們(查, rs[0]['誰'])) == 1 for rs in 們.values())) else {}
+
+def _比兩頭(查, 動) -> str:
+    from fractions import Fraction as F
+    from 基本.換寫 import 會變的
+    if not (頭 := _兩頭(查, 動['號'])) or not 會變的(動['原字']):
+        return ''
+    甲, 乙 = (_數們(查, 頭[色]['誰'])[0]['值'] for 色 in ('從', '到'))
+    return '' if 'x' in (甲, 乙) or 甲 == 乙 else '升' if F(乙) > F(甲) else '降'
+
 def _變(查, 動) -> list:
     if (倍 := _倍(查, 動)):
         return _變倍(查, 動, 倍)
-    向, 頭 = (_方向(查, 動), _主詞(查, 動['號']))
-    if not 向 or not 頭 or 動['情形'] != '發生':
+    向, 頭 = (_方向(查, 動) or _比兩頭(查, 動), _主詞(查, 動['號']))
+    if not 向 or not 頭 or 動['情形'] != '發生' or (動['原形'] == 'add' and 查.是人(頭[0])):
         return []
     量, 的, 哪種 = 頭
     角們 = 查.角.get(動['號'], [])

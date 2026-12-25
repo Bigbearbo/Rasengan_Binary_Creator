@@ -88,6 +88,6 @@ def 看成一類(文):
 def 一串(t) -> list:
     出 = [t]
     for c in t.children:
-        if c.dep_ == 'conj' and c.pos_ == t.pos_:
+        if c.dep_ == 'conj' and (c.pos_ == t.pos_ or all((any((k.dep_ == 'npadvmod' for k in x.children)) for x in (c, t)))):
             出 += 一串(c)
     return 出

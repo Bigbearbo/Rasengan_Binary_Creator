@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 import 數詞
@@ -20,6 +21,9 @@ def 編號(文):
         出[t.i] = f'{頭}{幾[頭]}'
     文.user_data['號'] = 出
     return 文
+
+def 動的號(號: str) -> bool:
+    return bool(re.fullmatch('動\\d+', 號))
 
 def 是動作(t) -> bool:
     return t.pos_ in ('VERB', 'AUX') and t.dep_ not in ('aux', 'auxpass', 'amod', 'compound') and (not 是剩的(t)) and (not 比的是(t)) and (not _重說(t))
@@ -48,6 +52,12 @@ def 是詞(t) -> bool:
         return False
     return t.pos_ in ('NOUN', 'PROPN') and (not (t.dep_ in ('compound', 'nummod') and t.head.pos_ in ('NOUN', 'PROPN'))) and (not 是份(t)) and (not 是合計(t)) and (not 倍的字(t)) or t.text == '$'
 
+def 單位縮寫(t) -> bool:
+    if not t.i or not t.text.isalpha() or len(t.text) > 2 or t.text.islower() or (t.doc[t.i - 1].pos_ != 'NUM'):
+        return False
+    import 尺寸句
+    return bool(尺寸句._單位(t.text))
+
 def 主型(t) -> str:
     import 文法部件
     import 詞義
@@ -55,6 +65,8 @@ def 主型(t) -> str:
         return '錢'
     if 是時間(t):
         return '時間'
+    if 單位縮寫(t):
+        return '度量'
     if t.pos_ == 'PROPN':
         return '人' if '人' in 文法部件.型別(t.text) or (not 文法部件.型別(t.text) and t.tag_ == 'NNP' and (t.ent_type_ in ('PERSON', ''))) else 文法部件.主型(t.text.lower())
     鎖 = 詞義.鎖(t.doc.text, t.idx)
@@ -193,6 +205,8 @@ def 是時間(t) -> bool:
     return t.text.lower() in ('am', 'pm', 'a.m.', 'p.m.') and any((c.pos_ == 'NUM' for c in t.children)) or t.text.lower() in 表()['時間字'] or t.lemma_.lower() in 骨架._時間 or (t.text.lower() in ('noon', 'midnight'))
 
 def 是剩的(t) -> bool:
+    if t.i + 1 < len(t.doc) and t.doc[t.i + 1].text == '-':
+        return False
     if t.text.lower() == 'left' and t.dep_ == 'advmod' and (t.head.lemma_ == 'be'):
         return True
     if t.pos_ == 'VERB' and t.tag_ == 'VBD' and (t.dep_ == 'conj') and (t.head.pos_ in ('VERB', 'AUX')):
@@ -243,3 +257,11 @@ def 介片(動, 介們) -> list:
     if 'off' in 介們:
         出 += [(c, y) for c in 動.doc if c.i and c.text.lower() == 'of' and (動.doc[c.i - 1].text.lower() == 'out') and (next((a for a in c.ancestors if a.pos_ in ('VERB', 'AUX')), None) == 動) for k in c.children if k.dep_ == 'pobj' for y in 展(k)]
     return 出
+
+def 問的單位(文) -> str:
+    if 文[-1].text == '.' and 文[0].tag_ != 'VB':
+        return ''
+    for t in 文:
+        if t.text.lower() == 'in' and (名 := next((k for k in t.children if k.dep_ == 'pobj' and (k.tag_ == 'NNS' or len(k.text) < 3)), None)) is not None and (號(名).rstrip('0123456789') in ('度量', '時間', '錢')) and (not any((c.dep_ in ('nummod', 'det', 'poss', 'amod') for c in 名.children))):
+            return 號(名)
+    return ''

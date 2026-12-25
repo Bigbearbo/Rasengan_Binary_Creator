@@ -148,7 +148,17 @@ def _配(句: str, 物們: list, 文, 筆) -> list | str:
                 return t.text
             頭 = not 數前 or (接動 and bool(數後)) or re.search(', (?:and |but )?$|^$|^(?:on|in|for|during) $', 句[:位], re.I)
             if 頭 and 數後:
-                出 += [(底, x) for x in 數後]
+                import 描述入口 as 入
+                裝 = 底
+                for k, x in enumerate(數後):
+                    接 = 句[_尾(數後[k - 1]):min(x.起, x.數.位)] if k else ''
+                    if k and 接 in (' of ', ' with ', ' containing ', ' holding ') and (not _錢的(x)) and (not _錢的(數後[k - 1])):
+                        if 接 == ' with ' and (not 入._是容器(數後[k - 1].頭)):
+                            return 'with'
+                        裝 = 數後[k - 1]._replace(數=None)
+                    elif k:
+                        裝 = 底
+                    出.append((裝, x))
             elif 數前:
                 if any((u.dep_ in ('nsubj', 'nsubjpass') for u in 文 if _尾(數前[-1]) <= u.idx < 位)):
                     return t.text

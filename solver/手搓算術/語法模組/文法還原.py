@@ -366,7 +366,14 @@ def _做放走(句們: list[str]) -> list | None:
                 動 = _表['放走動'] if 前詞 in ('will', 'would', 'can') else _變(_表['放走動'], '三' if m['v'].endswith('s') else '過')
                 return [(i, [f"{s[:m.start()]}{動} {m['量']}{s[m.end():]}"], '放走')]
     return None
-_大小 = re.compile('\\b(?P<冠>an?|each|every|one) (?P<n>\\d+(?:\\.\\d+)?|[a-z]+)(?P<接>[- ])(?P<單>[A-Za-z]+)(?: (?P<物>[a-z]+)(?P<裝> of [a-z]+(?: [a-z]+)?)?)?(?= (?:costs?|sells? for|sold for|is sold for|(?:is|are|was) priced at)\\b)', re.I)
+_其餘給 = re.compile('^(?P<前>.*\\d.* to [^,]+?,? and )(?:all )?the (?:others|other ones) (?P<後>to .+)$')
+
+def _做其餘(句們: list[str]) -> list | None:
+    for i, s in enumerate(句們[:-1]):
+        if (m := _其餘給.match(s)):
+            return [(i, [f"{m['前']}the rest {m['後']}"], '其餘')]
+    return None
+_大小 = re.compile('\\b(?P<冠>an?|each|every|one) (?P<n>\\d+(?:\\.\\d+)?|[a-z]+)(?P<接>[- ])(?P<單>[A-Za-z]+)(?: (?!of\\b)(?P<物>[a-z]+))?(?P<裝> of [a-z]+(?: [a-z]+)?)?(?= (?:costs?|sells? for|sold for|is (?:on sale|sold|selling) for|(?:is|are|was) priced at)\\b)', re.I)
 _怎麼說 = {'重量': 'weighs {} {}', '長度': 'is {} {} long', '時間': 'lasts {} {}', '曆時間': 'lasts {} {}', '容量': 'holds {} {}'}
 
 def 大小說出來(題: str) -> str:
@@ -386,6 +393,15 @@ def 大小說出來(題: str) -> str:
     for m in reversed(們):
         連 = f"{連[:m.start('接')]}-{全名(m['單'])}{連[m.end('單'):]}"
     m, u, 物 = (們[0], 換成問的單位._單位(們[0]['單']), 們[0]['物'])
+    if len(們) == 1 and (not 物) and m['裝'] and (not u):
+        物, 裡 = (m['單'].lower(), m['裝'][4:].split())
+        if re.search(f"(?i)\\b(?:[\\d./]+|one|an?|per|each|every) (?:{' '.join(裡[:-1] + [''])})?{詞形.幹(裡[-1]) or 裡[-1]}(?:e?s)?\\b[^.?!]*\\?", 題):
+            尾 = re.sub('^( (?:cost|sell))s', '\\1', 題[m.end():])
+            return f"{題[:m.start('冠')]}{m['n']} {' '.join([*裡[:-1], 事實行說話.複(詞形.幹(裡[-1]) or 裡[-1])])}{尾}"
+        如何 = f"has {m['n']} {' '.join([*裡[:-1], 事實行說話.複(詞形.幹(裡[-1]) or 裡[-1])])}"
+        短 = 題[:m.start('n')] + 題[m.start('單'):]
+        頭 = max([0, *(k.end() for k in re.finditer('[.?!] +(?=[A-Z])', 短) if k.end() <= m.start('冠'))])
+        return f"{短[:頭]}Each {物}{m['裝']} {如何}. {短[頭:]}"
     if len(們) > 1 or not 物 or m['單'].lower() in _表['只補連字號']:
         return 連
     單們 = '|'.join({re.escape(w) for w in (m['單'], *(u.english if u else ()))})
@@ -628,7 +644,7 @@ def _做共用尾(句們: list[str]) -> list | None:
             continue
         return [(i, [f"{m['頭']} {m['動']} {x} {m['尾']}{m['時'] or ''}." for x in 樣], '共用尾')]
     return None
-_做們 = (_做共用尾, _做插話, _做黏句, _做已有, _做兩時, _做早上, _做比, _做連字號, _做間接問, _做同做, _做倒裝, _做各有, _做條件, _做帶著, _做整體, _做因為, _做放走, _做其中, _做先後)
+_做們 = (_做共用尾, _做插話, _做黏句, _做已有, _做兩時, _做早上, _做比, _做連字號, _做間接問, _做同做, _做倒裝, _做各有, _做條件, _做帶著, _做整體, _做因為, _做放走, _做其餘, _做其中, _做先後)
 
 def 還原(題: str) -> tuple[str, list[tuple[str, str, str]]]:
     if '\n' in 題.strip() or not re.search('\\d', 題):

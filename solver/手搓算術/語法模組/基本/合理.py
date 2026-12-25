@@ -2,7 +2,7 @@
 import re
 import 螺旋語 as 語
 from 基本 import 換寫
-from 基本.共用 import 叫人算的, 旁有硬幣, 表
+from 基本.共用 import 動的號, 叫人算的, 旁有硬幣, 表
 from 詞網帳 import wn
 _要受 = {'交出去', '拿到', '用掉', '放', '用錢換進來', '用錢換出去'}
 
@@ -65,7 +65,7 @@ def 怪(句, 文, 行們) -> list:
             加('', 'up to：最多這麼多，不一定是')
         if t.i == 0 and t.pos_ == 'PROPN' and (t.dep_ in ('nsubj', 'nsubjpass')) and any((c.dep_ == 'conj' and c.pos_ == 'NOUN' and any((k.dep_ == 'amod' for k in c.children)) for c in t.children)) and wn.synsets(t.text.lower(), 'a'):
             加(文.user_data['號'][t.i], f'{t.text} 不是名字，被當成人')
-        if t.text.lower() == 'quarter' and t.dep_ in ('dobj', 'conj', 'nsubj', 'attr') and t.i and (文[t.i - 1].text.lower() == 'a') and (not any((c.text.lower() in ('of', 'as') for c in t.children))) and (not 旁有硬幣(t)):
+        if t.text.lower() == 'quarter' and t.dep_ in ('dobj', 'conj', 'nsubj', 'attr') and t.i and (not (t.i + 1 < len(文) and 文[t.i + 1].text.lower() in ('full', 'empty'))) and (文[t.i - 1].text.lower() == 'a') and (not any((c.text.lower() in ('of', 'as') for c in t.children))) and (not 旁有硬幣(t)):
             加('', 'a quarter：四分之一還是 25 分錢')
         if t.text.lower() == 'another' and t.dep_ == 'conj':
             加('', 'another 是另一個，沒拆開')
@@ -118,7 +118,7 @@ def 怪(句, 文, 行們) -> list:
                 加(d['號'], '在哪裡，寫的是錢')
             if 色一 == '處' and 型.get(誰) == '度量':
                 加(d['號'], '在哪裡，寫的是度量')
-            if 色一 == '樣' and 誰.startswith('動'):
+            if 色一 == '樣' and 動的號(誰):
                 加(d['號'], '樣子是一個動作')
             if 色一 == '到' and 類.get(d['號']) in ('拿到', '用錢換進來') and (型.get(誰) not in ('人', None, '一群人', '動物', '地方')) and (not any((c == '從' and 型.get(x) == 型.get(誰) and 換寫.會變的(d['原形']) for c, x in 格))):
                 加(d['號'], '拿到，可是到一樣東西')

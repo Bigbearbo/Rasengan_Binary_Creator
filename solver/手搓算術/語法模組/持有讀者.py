@@ -131,6 +131,8 @@ def _主(筆, 起: int, 迄: int):
     m = _主式.match(筆.句[起:迄])
     if not m or (m['專'] and re.fullmatch('The|This|That|These|Those|Each|Every|Both|All|Some|Another', m['專'])):
         raise _不懂(筆.句[起:迄])
+    if re.search('(?i)\\b(?:and|or|but)[, ]*$', 筆.句[起:迄]):
+        raise _不懂(筆.句[起:迄])
     if m['代']:
         return 筆.空(_代[m['代'].lower()], 起 + m.start('代'), m['代'])
     格 = '的' if m['的'] else '專' if m['專'] else '親名' if m['親名'] else '親' if m['親'] else '定'
@@ -157,6 +159,10 @@ def 讀(句: str) -> list:
         return []
     if re.match('(?:After(?! that\\b)|Before|When|While|Once|If|Until|Since)\\b', 句) or (re.search('[a-z,] (?:after|before|when|while|once|if|until|since) (?!that\\b|lunch|dinner|school|breakfast)[a-z]+ [a-z]+', 句, re.I) and (not (re.search('\\bx\\b', 句) and re.search(_變動前(), 句.rstrip(' .'))))):
         return []
+    from 概念 import 行成事實
+    料 = 行成事實._料(句)
+    if (弄 := 行成事實._留著要弄的(料)):
+        return 筆.不懂(料.動[弄[1]]['原字'])
     try:
         們 = _讀(筆, 句, 有, 始)
     except _不懂 as e:

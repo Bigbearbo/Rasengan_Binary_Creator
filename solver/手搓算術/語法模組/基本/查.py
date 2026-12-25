@@ -117,7 +117,7 @@ class 查行:
         self.行們 = 行們
         self._存 = {}
         self.卡 = {d['號']: {**d, '是代': 種 == '代'} for 種 in ('詞', '代', '字') for d in self.全部(種)}
-        self.動們 = sorted(self.全部('動'), key=lambda d: int(d['位']))
+        self.動們 = sorted(self.全部('動'), key=lambda d: int(d['位'] or 10 ** 6))
         self.動的 = {d['號']: d for d in self.動們}
         self.類 = {d['號']: d['類'] for d in self.全部('類')}
         self.據 = {d['號']: d['依據'] for d in self.全部('類')}

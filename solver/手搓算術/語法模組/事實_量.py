@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
+from functools import lru_cache
+import 事實_容量
 from 事實種類 import 一種, 分不清, 拿, 登記
 from 讀者寫行 import 字表
 
@@ -14,7 +16,7 @@ class 量(一種):
         if 空['缺'] != '人' or 空['原字']:
             return None
         填 = 看.帳.填
-        有的人 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if 填.get(o, o) == 填.get(f[4], f[4]) and 填.get(p, p) in 看.帳.提過}
+        有的人 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in [*看.帳格(g), *事實_容量.當作有(g, 看)] if 填.get(o, o) == 填.get(f[4], f[4]) and 填.get(p, p) in 看.帳.提過}
         出過 = self._出過(f, 看) & {*有的人}
         if f[5] == 'x' and 看.說的時候(f) == '現在' and (len((全 := self._自己有(f, 看, 出過))) > 1) and 全 & 出過 and (not self._加不得(f, 看)):
             return ('+'.join(sorted(全)), '沒說是誰的，算全部')
@@ -77,6 +79,12 @@ class 量(一種):
         return [x for x in 候 if x[0] in self._出過(f, 看)] or 候
 
     def 變成(self, f, 看):
+        if not 看.問:
+            if (每 := 一盒一盒說的(f, 看)):
+                return 拿('率').變成(每, 看)
+            from 概念 import 交棒
+            if (開 := 交棒.展開(f, 看)) is not None:
+                return 開
         人們 = f[3].split('+')
         各 = len(人們) > 1 and any((格 == '依' and 字.lower() == 'each' for 格, _, 字 in 看.文們(f)))
         if len(人們) == 1 or (各 and 看.問):
@@ -106,3 +114,36 @@ class 量(一種):
         if 看.角色(要).endswith('變動前') and len((動過 := {g[1] for g in 看.搬的們() if (要[3], 要[4]) in 看.帳格(g)})) > 1:
             return (None, f'動過 {len(動過)} 次，不知道問的是哪一次之前')
         return 看.加起來(self.帳格(要[3:]))
+
+@lru_cache(None)
+def _是盒子(字: str) -> bool:
+    import 文法部件
+    from 詞網帳 import wn
+    類 = 文法部件.型別(字)
+    return '容器' in 類 and '車' not in 類 or (not 類 and any((p.name() == 'container.n.01' for x in wn.synsets(字, 'n')[:5] for h in x.hypernym_paths() for p in h)))
+
+def 一盒一盒說的(f, 看) -> list:
+    箱, 物, 幾 = f[3:6]
+    if 箱 not in 看.提過 or 物 not in 看.提過 or (not re.fullmatch('\\d+', str(幾))) or (看.角色(f) not in ('持有', '也許滿')):
+        return []
+    import 詞形
+    尾 = lambda o: 詞形.幹(看.叫(o).lower().split(' of ')[0].split()[-1]) if o in 看.提過 else ''
+    句號 = int(re.match('S(\\d+)', f[1])[1])
+    這句 = [x for n, 們 in 看.帳.提到們 if n == 句號 for x in 們 if x.號 == 箱]
+    if len(這句) != 1 or 這句[0].多 or 這句[0].位 != len('A ') or (not _是盒子(尾(箱))):
+        return []
+    別句 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[1].split('.')[0] != f[1].split('.')[0] and (not {'x', '-x'} & {str(x) for x in g})]
+    盒們 = [o for g in 別句 if g[0] in ('量', '移轉') for p, o in 看.帳格(g) if 尾(o) == 尾(箱)]
+    if not 盒們 or any((g[0] == '率' and 尾(g[4]) == 尾(箱) for g in 別句)):
+        return []
+    問到 = any(({'x', '-x'} & {str(x) for x in g} and any((尾(看.換(g, 看.帳.填)[k]) == 尾(物) for k in (4, 5) if k < len(g))) for g in 看.帳.事實))
+    別種 = next((o for o in 盒們 if o != 箱), None)
+    動過 = next((g for g in 別句 if any((尾(p) == 尾(箱) and 尾(o) == 尾(物) for p, o in 看.帳格(g)))), None)
+    if 別種 or 動過:
+        if 問到:
+            raise 分不清(f'{看.叫(別種)} 裡面有幾個 {看.叫(物)}，沒說' if 別種 else f'每一個 {看.叫(箱)} 裡面是不是都 {幾} 個，說不準')
+        return []
+    號 = f[1] + '每'
+    出 = ['率', 號, f[2], f"裡{re.sub('[^0-9]', '', f[1])}盒", 箱, 物, 幾]
+    看.抄來源(f, 出, '每一個')
+    return 出

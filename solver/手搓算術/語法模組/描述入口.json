@@ -64,6 +64,7 @@
   "事實_目標",
   "事實_升降",
   "事實_變倍",
+  "事實_變樣",
   "事實_容量",
   "事實_混合",
   "事實_同一",
@@ -188,7 +189,34 @@
   },
   "one": {},
   "everything": {},
-  "nothing": {}
+  "nothing": {},
+  "他": {
+   "類": [
+    "人"
+   ],
+   "性別": "m"
+  },
+  "她": {
+   "類": [
+    "人"
+   ],
+   "性別": "f"
+  },
+  "它": {
+   "類": [
+    "組織",
+    "動物",
+    "物品",
+    "容器",
+    "未定",
+    "單位"
+   ]
+  },
+  "牠": {
+   "類": [
+    "動物"
+   ]
+  }
  },
  "指前面那些": [
   "that",
@@ -288,7 +316,11 @@
   "because"
  ],
  "不算東西的字": [
-  "times"
+  "times",
+  "am",
+  "pm",
+  "a.m.",
+  "p.m."
  ],
  "全部的字": [
   "rest",
@@ -402,7 +434,12 @@
    "son",
    "stepfather",
    "uncle",
-   "waiter"
+   "waiter",
+   "male",
+   "先生",
+   "兒子",
+   "男孩",
+   "男生"
   ],
   "f": [
    "mrs",
@@ -434,7 +471,14 @@
    "stepmother",
    "waitress",
    "wife",
-   "woman"
+   "woman",
+   "female",
+   "小姐",
+   "太太",
+   "女士",
+   "女兒",
+   "女孩",
+   "女生"
   ]
  },
  "一群的字": [
@@ -485,6 +529,7 @@
   "by",
   "with",
   "also",
+  "actually",
   "just",
   "only",
   "then",
@@ -664,6 +709,20 @@
   "lady",
   "person"
  ],
+ "先後的月份": [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december"
+ ],
  "先後的日子": [
   [
    "monday",
@@ -745,6 +804,22 @@
   "summer",
   "autumn",
   "winter"
+ ],
+ "家裡的地方": [
+  "kitchen",
+  "garage",
+  "garden",
+  "hall",
+  "office",
+  "studio",
+  "stable",
+  "greenhouse",
+  "workshop"
+ ],
+ "不小心少掉的動作": [
+  "drop",
+  "lose",
+  "misplace"
  ],
  "東西沒動的動作": [
   "keep",

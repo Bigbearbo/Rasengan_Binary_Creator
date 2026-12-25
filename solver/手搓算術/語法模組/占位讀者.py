@@ -10,7 +10,8 @@ def _或(名):
     return '(?:' + '|'.join(sorted(_表[名], key=len, reverse=True)) + ')'
 _be = '(?:is|are|was|were)'
 _副 = '(?: (?:still|now|already|currently|also|being))?'
-_名 = '[a-z]+(?:-[a-z]+)*(?: [a-z]+){0,2}?'
+_不是名 = '(?!(?:is|are|was|were|not)\\b)'
+_名 = f'{_不是名}[a-z]+(?:-[a-z]+)*(?: {_不是名}[a-z]+){{0,2}}?'
 _處 = '(?: (?:in|on|at|inside) (?:the |a |an |each |this )?(?P<處>[A-Za-z][a-z]*(?: [A-Z])?(?: [a-z]+)?))?'
 _尾 = '(?: (?:now|today|there|right now|in total|altogether|at least|outside|in line))?\\.?$'
 _式 = [('位子', re.compile(f"(?P<數>\\S+)(?P<多> more| other)?(?: of the)? (?P<物>{_名})(?: {_be}{_副}(?P<否> not|n't)?{_副})? (?P<況>{_或('佔了')}|{_或('空的')}){_處}{_尾}")), ('人', re.compile(f"(?P<數>\\S+)(?P<多> more| other)? (?P<物>{_名})(?: {_be})?{_副} (?P<況>{_或('坐著')}|{_或('坐下')}|{_或('起來')}|{_或('沒坐')}|{_或('在等')}){_處}{_尾}")), ('位子', re.compile(f"(?P<數>\\S+)(?P<多> more)? (?P<況>{_或('佔了')}|{_或('空的')}) (?P<物>{_名}) {_be}{_副}{_處}{_尾}")), ('人形', re.compile(f"There {_be}{_副} (?P<數>\\S+)(?P<多> more)? (?P<況>{_或('佔了')}|{_或('空的')}|{_或('坐著')}|{_或('沒坐')}) (?P<物>{_名}){_處}{_尾}")), ('人', re.compile(f"There {_be}{_副} (?P<數>\\S+)(?P<多> more)? (?P<物>{_名}) (?P<況>{_或('坐著')}|{_或('沒坐')}|{_或('在等')}){_處}{_尾}")), ('群', re.compile(f'(?P<數>\\S+) (?P<物>people|passengers|students|kids|children|adults|guests|riders) (?:need|want) (?P<況>a ride|transport|transportation|to (?:cross|travel|go|ride)(?: [a-z]+)*?){_尾}')), ('群', re.compile(f'A (?:group|crowd|class|team) of (?P<數>\\S+) (?P<物>[a-z]+)(?: needs?| wants?| is| are| has| must)? (?P<況>(?:a ride|transport|transportation|to (?:cross|travel|go|ride)|waiting)(?: (?!one\\b)[a-z]+)*?)(?: in (?P<一趟>one) (?:trip|go))?{_尾}'))]

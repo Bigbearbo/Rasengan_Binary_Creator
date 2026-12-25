@@ -2,7 +2,7 @@
 import 數詞
 import 螺旋語 as 語
 from 基本.共用 import 號, 表
-_寫的 = ('每一個', '又一份', '比多少', '全部', '指前面那個')
+_寫的 = ('每一個', '又一份', '比多少', '全部', '其餘', '合起來', '只有', '指前面那個')
 
 def 用處(句, 文, 行們):
     出 = []
@@ -15,6 +15,8 @@ def 用處(句, 文, 行們):
         elif 字 in ('a', 'an') and 字 in 每的 and t.i and (t.head.pos_ == 'NOUN') and (t.head.dep_ in ('npadvmod', 'pobj', 'dobj')) and (文[t.i - 1].pos_ in ('NOUN', 'NUM', 'SYM')):
             種 = '每一個'
         elif 字 == 'that' and t.dep_ != 'det':
+            種 = ''
+        elif 字 in ('each', 'other') and 'each other' in 文[max(t.i - 1, 0):t.i + 2].text.lower():
             種 = ''
         if 種:
             出.append(語.行('用處', 號(t), 種, t.text, t.idx, '用處'))

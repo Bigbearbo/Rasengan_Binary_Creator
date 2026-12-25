@@ -378,6 +378,9 @@ def _進出詞() -> tuple:
                 向.setdefault(v, 格[0])
     return (_或(向), 向, 去, 接)
 
+def 沒有人(字: str) -> bool:
+    return 字.lower() in _單['沒有人']
+
 def 進出方向(片語: str, 誰: str='') -> str:
     return '' if 誰 and 片語 in _變成別的(誰) else _進出詞()[1].get(片語, '')
 

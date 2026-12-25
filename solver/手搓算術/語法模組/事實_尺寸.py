@@ -517,7 +517,7 @@ def _旁邊的事(要, 全, 看):
     自己 = {_頭(看, 號, f) for f in 全 if f[0] in _自己 for 號 in f[3:6] if 號 in 看.提過}
     每個 = any((w.lower() in ('each', 'every', 'one') for _, _, w in 看.文們(要)))
     for f in 全:
-        if f[0] in _自己 or _水(f, 看):
+        if f[0] in _自己 or _水(f, 看) or (f[0] == '移轉' and f[3] == '外' and (str(看.換(f, 看.帳.填)[6]) == '1')):
             continue
         for 號 in (x for x in 攤(f[3:]) if x in 看.提過):
             字 = 看.叫(號)

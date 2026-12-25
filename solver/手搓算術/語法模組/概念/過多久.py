@@ -24,6 +24,13 @@ def _哪一點(行們, 料, 動們) -> list:
         卡 = 料.卡.get(n['跟'], {})
         後 = next((k['原字'] for k in 料.卡.values() if n['位'] and k['位'] and (int(k['位']) == int(n['位']) + len(n['原字']) + 1) and re.fullmatch('(?i)[ap]\\.?m\\.?', k['原字'])), '')
         鐘 = bool(後) or ':' in n['原字'] or bool(re.fullmatch('(?i)[ap]\\.?m\\.?', 卡.get('原字', '')))
+        if n['怎麼跟'] == '第幾' and re.fullmatch('(?:1?\\d|2[0-4]|\\d+/\\d+)', n['值']) and ('鐘面的點' in 字的用處(卡.get('原字', ''))):
+            for 動 in 動們:
+                for d in 料.角.get(動, []):
+                    if d['誰'] == n['跟'] and d['角色'] in ('時', '從', '到'):
+                        午 = next((料.字(x['誰']) for x in 料.角[動] if x['角色'] == d['角色'] and '上午下午' in 字的用處(料.字(x['誰']))), '')
+                        出.append((動, {'從': '從', '到': '到'}.get(d['角色'], '在'), n['值'], 午, '鐘面', 動們[動]))
+            continue
         for 動 in 動們:
             們 = [d for d in 料.角.get(動, []) if d['誰'] == n['跟'] and n['跟'] and (d['角色'] in ('時', '處', '久'))]
             if 鐘 and (d := next((d for d in 們 if d['角色'] == '時'), None)):

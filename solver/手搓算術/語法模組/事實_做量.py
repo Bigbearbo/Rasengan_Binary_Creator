@@ -80,6 +80,11 @@ def _同動作(甲, 乙) -> bool:
     通 = {*_表['同一個動作都算'], *_表['持續'], *_表['開始'], 'distance', 'speed'}
     return not 甲 or not 乙 or bool(甲 & 乙) or (甲 <= 通) or (乙 <= 通)
 
+def _怎麼做都算(w: str) -> bool:
+    from 時間速度讀者 import _表
+    from 詞網帳 import wn
+    return w in _表['同一個動作都算'] or not wn.synsets(w, 'v')
+
 def _同一件(甲, 乙) -> bool:
     import 詞形
     原 = lambda x: {詞形.動詞原形(w) or w for w in x}
@@ -282,6 +287,9 @@ class _做(一種):
         動 = 看.原形(f[4].split('·')[0])
         if f[0] == '做量' and '剩下' not in 看.問法 and (文法部件.動向(動) == '不動') and 文法部件.只是看想(動, f[5].replace('·', ' ')):
             return None
+        import 是誰的
+        if 是誰的.弄的是手上的(f, 看) and 看.原形(str(要[4]).split('·')[0]) != 動:
+            return None
         if 要[0] == '目標' and 動 == 看.原形(str(要[6])):
             return None
         種 = None if f[0] == '做流' else _單位(f[5])[0]
@@ -435,10 +443,10 @@ class 做量(_做):
             中 = [t for t in 趟們 if t.類 == '停' and (t.主 in 人們 or 要[3] == '無')]
         elif 角[0] in ('還差', '離家後'):
             return self._離家(要, 角, 趟們, 倍, 誰)
-        elif 角[0] == '持續':
+        elif 角[0] == '持續' or (角[0] == '做' and 種 == '時' and _是一趟(看.叫(要[3])) and (not any((t.主 in 人們 for t in 趟們)))):
             中 = [t for t in 趟們 if t.類 == '事' and t.主 in 人們]
             if not 中 and 種 == '時' and _是一趟(看.叫(要[3])) and (走 := [t for t in 趟們 if t.類 == '走']) and (len({t.主 for t in 走}) == 1):
-                if len(走) > 1 or any((t.類 == '停' for t in 趟們)):
+                if len(走) > 1 or any((t.類 == '停' or (t is not 走[0] and (t.主 == 走[0].主 or t.主 not in 看.提過) and ('時' in t.量)) for t in 趟們)):
                     return (None, '走了好幾段，或中間停過，不知道這一趟從哪裡算到哪裡')
                 return (f"{_名(走[0], '時')} / ({倍})", '')
             鐘 = [t for t in 趟們 if t.類 in ('起', '止')]
@@ -448,6 +456,12 @@ class 做量(_做):
                 return (f"({_名(鐘[1], '鐘')} - {_名(鐘[0], '鐘')}) / ({倍})", '')
         else:
             中 = [t for t in 趟們 if t.類 in ('走', '做') and t.主 in 人們 and (_同一件 if '花' in 角 or t.花 else _同動作)(t.動, {要[4].lower()})]
+            import 七格
+            原 = lambda 們: {看.原形(w) for w in 們}
+            問動 = 看.原形(要[4])
+            if (正 := [t for t in 中 if 問動 in 原(t.動)]):
+                中 = [t for t in 中 if any((t is x for x in 正)) or not t.動 or t.同長 or any((_怎麼做都算(w) or 七格._也算(問動, w) for w in 原(t.動)))]
+                合 = 合 or (len(中) > 1 and len(正) == len(中) and (種 != '時') and all((種 in t.量 for t in 中)))
             鐘 = [t for t in 趟們 if t.類 in ('起', '止')]
             if not 中 and (not 同問) and (種 == '時') and 要[4].startswith('mov') and ([t.類 for t in 鐘] == ['起', '止']) and all((t.主 in 人們 for t in 鐘)):
                 停 = ''.join((f" - {_名(t, '時')}" for t in 趟們 if t.類 == '停' and t.主 in 人們))

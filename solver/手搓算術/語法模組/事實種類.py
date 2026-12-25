@@ -37,6 +37,7 @@ def 性質(格們) -> dict:
 
 class 一種:
     名, 是事件, 不進帳, 搬東西, 說有多少, 看同問, 整句歸我, 重播欄 = ('', False, False, False, False, False, False, ())
+    可以只算一段 = False
     說每一個 = False
     分單複 = True
 
@@ -64,6 +65,9 @@ class 一種:
     def 補(self, 空, f, 看):
         return None
 
+    def 後面才說(self, f, 代, 帳) -> set:
+        return set()
+
     def 挑(self, 空, f, 候, 看):
         return 候
 
@@ -82,6 +86,9 @@ class 一種:
         return False
 
     def 不受影響(self, 要, 做們):
+        return False
+
+    def 會動到錢(self, 參):
         return False
 
     def 沒算到(self, f, 要, 看):
