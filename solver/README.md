@@ -1,6 +1,6 @@
 # solver/ — Speaking Python solver (English main line + early Chinese reader)
 
-Updated: 2026-12-26 (auto-synced every 12 h by `GitHub同步.py`; first sync 2026-12-14)
+Updated: 2026-12-27 (auto-synced every 12 h by `GitHub同步.py`; first sync 2026-12-14)
 Version: development repo HEAD `566c877807c9edd1bd77e90aef5f21863e0b073a` (also in `FROZEN_COMMIT.txt`).
 Previous snapshot (v1.0, 2026-12-05): tag `archive/solver-v1.0-20261205`.
 
