@@ -147,7 +147,16 @@ def 詞形(原形: str) -> list[str]:
         sys.path.insert(0, str(HERE / '語形'))
     import 還原 as R
     t = R.表()
-    w = 原形
+    if _詞形存.get('表') is not t:
+        _詞形存.clear()
+        _詞形存['表'] = t
+    k = ('詞', 原形)
+    if k not in _詞形存:
+        _詞形存[k] = _算詞形(原形, t, R)
+    return list(_詞形存[k])
+_詞形存: dict = {}
+
+def _算詞形(w: str, t, R) -> list[str]:
     例 = [(a['形'], k) for k, v in t['動詞例外'].items() for a in v if a['原形'] == w]
     雙 = w + w[-1] if re.fullmatch('[^aeiou]*[aeiou][bdgklmnprt]', w) else w
     三 = w[:-1] + 'ies' if re.search('[^aeiou]y$', w) else w + ('es' if re.search('(?:s|sh|ch|x|o)$', w) else 's')

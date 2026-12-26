@@ -22,7 +22,11 @@ SOLVER_BETA_DIR = os.path.join(os.path.dirname(SOLVER_DIR), "solver_beta")
 _鎖 = threading.Lock()
 _載 = None
 _proc = None
+_備 = None          # 暖好的替補：正在用的那支逾時被砍，直接換上它，下一題不用等重新載入（12-26 使用者 14:27「速度變慢」、14:46 看到「逾時 20 秒」）
+_備鎖 = threading.Lock()
 首題秒 = 90
+一題秒 = 45          # 不會的題要算兩遍（HEAD 一遍、掛 Beta 模組一遍），20 秒常常不夠
+暖身題 = "Tom has 12 apples. He gives 5 to Ann. How many apples does Tom have now?"
 
 
 def 底版():
@@ -92,23 +96,82 @@ def _殺子():
 atexit.register(_殺子)
 
 
+def _殺備():
+    global _備
+    with _備鎖:
+        p, _備 = _備, None
+    if p is not None:
+        try:
+            p.kill()
+        except Exception:       # noqa: BLE001
+            pass
+
+
+atexit.register(_殺備)
+
+
+def _備一支():
+    """背景開一支替補，先問它一題暖身。已經有活的就不開。"""
+    global _備
+    with _備鎖:
+        if _備 is not None and _備.poll() is None:
+            return
+        try:
+            p = _備 = _開子()
+        except Exception:       # noqa: BLE001
+            _備 = None
+            return
+
+    def _暖():
+        try:
+            p.stdin.write(json.dumps({"q": 暖身題}, ensure_ascii=False) + "\n")
+            p.stdin.flush()
+            p.答過 = bool(p.stdout.readline())
+        except Exception:       # noqa: BLE001
+            pass
+
+    p.暖緒 = threading.Thread(target=_暖, daemon=True)
+    p.暖緒.start()
+
+
+def _拿備():
+    """回暖好的替補；還在暖就等它（最多 首題秒）；沒有或壞了回 None。"""
+    global _備
+    with _備鎖:
+        p, _備 = _備, None
+    if p is None:
+        return None
+    p.暖緒.join(首題秒)          # 暖身那題的回答要先讀掉，不然下一題會讀到它
+    if p.暖緒.is_alive() or p.poll() is not None or not getattr(p, "答過", False):
+        try:
+            p.kill()
+        except Exception:       # noqa: BLE001
+            pass
+        return None
+    return p
+
+
 def _取子():
     global _proc
     if _proc is not None and _proc.poll() is None:
         return _proc
     _殺子()
+    _proc = _拿備() or _開子()
+    return _proc
+
+
+def _開子():
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
-    _proc = subprocess.Popen(
+    return subprocess.Popen(
         [sys.executable, "-B", "-X", "utf8", os.path.abspath(__file__), "--worker",
          SOLVER_BETA_DIR, BETA_DIR, SOLVER_DIR],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         text=True, encoding="utf-8", errors="replace", bufsize=1, env=env,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
-    return _proc
 
 
-def _試答子程序(q, 秒=20):
+def _試答子程序(q, 秒=一題秒):
     with _鎖:
         try:
             p = _取子()
@@ -132,11 +195,13 @@ def _試答子程序(q, 秒=20):
         t.join(限)
         if t.is_alive():
             _殺子()
-            return {"判": "錯誤", "因": f"Beta 模組出錯（逾時 {限} 秒）"}
+            _備一支()          # 平常已經有一支暖好的；沒有就趁現在開
+            return {"判": "錯誤", "因": f"這題算太久（逾時 {限} 秒），下一題不受影響"}
         if "err" in box or not box.get("line"):
             _殺子()
             return {"判": "錯誤", "因": "Beta 模組出錯（子程序異常結束）"}
         p.答過 = True
+        _備一支()          # 已經有活的就什麼都不做
         try:
             return json.loads(box["line"])
         except Exception as e:      # noqa: BLE001
@@ -144,7 +209,7 @@ def _試答子程序(q, 秒=20):
             return {"判": "錯誤", "因": f"Beta 模組出錯（回傳格式錯 {type(e).__name__}）"}
 
 
-def 試答(q, 秒=20):
+def 試答(q, 秒=一題秒):
     """回 事實表答 同形的 dict，多「Beta」欄（用到哪個 Beta 模組）與「底」欄（HEAD commit 短碼）；出錯回 判=錯誤。"""
     if 底版():
         return _試答子程序(q, 秒=秒)

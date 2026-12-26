@@ -1,0 +1,15 @@
+{"名": "模糊詞", "式": "\\b(?:some|several|few|about|around|approximately|roughly|nearly|almost|unknown|at\\s+least|at\\s+most|more\\s+than|less\\s+than|perimeter)\\b"}
+{"名": "畢氏句1", "式": "(?i)\\bright\\s+triangle\\b[^.?!]*?\\blegs?\\s+(?:of\\s+length\\s+)?(\\d+(?:\\.\\d+)?)\\s*(cm|m|meters?|metres?|ft|feet|inches?|in|km|mm)\\s+and\\s+(\\d+(?:\\.\\d+)?)\\s*(cm|m|meters?|metres?|ft|feet|inches?|in|km|mm)"}
+{"名": "畢氏句2", "式": "(?i)\\bperpendicular\\s+sides\\s+of\\s+a\\s+right\\s+triangle\\b[^.?!]*?(\\d+(?:\\.\\d+)?)\\s*(cm|m|meters?|metres?|ft|feet|inches?|in|km|mm)\\s+and\\s+(\\d+(?:\\.\\d+)?)\\s*(cm|m|meters?|metres?|ft|feet|inches?|in|km|mm)"}
+{"名": "畢氏句3", "式": "(?i)\\bright\\s+triangle\\b[^.?!]*?(?:sides?|legs?)\\s+(?:are|measure|of)\\s+(\\d+(?:\\.\\d+)?)\\s*(cm|m|meters?|metres?|ft|feet|inches?|in|km|mm)\\s+and\\s+(\\d+(?:\\.\\d+)?)\\s*(cm|m|meters?|metres?|ft|feet|inches?|in|km|mm)"}
+{"名": "畢氏問", "式": "(?i)\\bhypotenuse\\b"}
+{"名": "中位句1", "式": "(?i)(?:scored|got|earned|are|weigh|measure|measured)\\s+(\\d+(?:\\.\\d+)?)(?:\\s*(?:kg|g|lb|cm|m|points?|dollars?))?,\\s*(\\d+(?:\\.\\d+)?)(?:\\s*(?:kg|g|lb|cm|m|points?|dollars?))?,?\\s+and\\s+(\\d+(?:\\.\\d+)?)(?:\\s*(?:kg|g|lb|cm|m|points?|dollars?))?"}
+{"名": "中位問", "式": "(?i)\\bmedian\\b"}
+{"名": "極差句1", "式": "(?i)(?:are|weigh|scored|got|measure|measured)\\s+(\\d+(?:\\.\\d+)?)(?:\\s*(?:kg|g|lb|cm|m|points?|dollars?))?,\\s*(\\d+(?:\\.\\d+)?)(?:\\s*(?:kg|g|lb|cm|m|points?|dollars?))?,\\s*(\\d+(?:\\.\\d+)?)(?:\\s*(?:kg|g|lb|cm|m|points?|dollars?))?,?\\s+and\\s+(\\d+(?:\\.\\d+)?)(?:\\s*(?:kg|g|lb|cm|m|points?|dollars?))?"}
+{"名": "極差問", "式": "(?i)(?:\\brange\\b|\\bdifference\\s+between\\s+the\\s+(?:highest|heaviest|largest|greatest|biggest|tallest|oldest|longest|maximum)\\b[^?]*\\band\\s+(?:the\\s+)?(?:lowest|lightest|smallest|least|shortest|youngest|minimum)\\b)"}
+{"名": "體積句1", "式": "(?i)(\\d+(?:\\.\\d+)?)\\s*(cm|m|meters?|metres?|ft|feet|inches?|in)\\s+(?:long|in\\s+length)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*(cm|m|meters?|metres?|ft|feet|inches?|in)\\s+(?:wide|in\\s+width)\\s*,?\\s+and\\s+(\\d+(?:\\.\\d+)?)\\s*(cm|m|meters?|metres?|ft|feet|inches?|in)\\s+(?:high|tall|deep|in\\s+height|in\\s+depth)"}
+{"名": "體積問", "式": "(?i)\\bvolume\\b"}
+{"名": "鋪磚句1", "式": "(?i)(?:measures?|is|a)\\s+(\\d+(?:\\.\\d+)?)\\s*(cm|m|meters?|metres?|ft|feet|inches?|in)\\s+by\\s+(\\d+(?:\\.\\d+)?)\\s*(cm|m|meters?|metres?|ft|feet|inches?|in)"}
+{"名": "鋪磚磚1", "式": "(?i)(?:area\\s+of\\s+(\\d+(?:\\.\\d+)?)\\s*square\\s*(cm|m|meters?|metres?|ft|feet|inches?|in)|tiles?\\s+of\\s+area\\s+(\\d+(?:\\.\\d+)?)\\s*square\\s*(cm|m|meters?|metres?|ft|feet|inches?|in))"}
+{"名": "鋪磚問", "式": "(?i)\\bhow\\s+many\\s+[a-z]+\\b[^?]*\\bcover\\b"}
+{"名": "單位歸一", "表": {"cm": "cm", "m": "m", "meter": "m", "meters": "m", "metre": "m", "metres": "m", "ft": "ft", "feet": "ft", "foot": "ft", "in": "in", "inch": "in", "inches": "in", "km": "km", "mm": "mm"}}

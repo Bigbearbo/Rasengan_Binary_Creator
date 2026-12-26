@@ -79421,3 +79421,4 @@
 {"函": "詞性補判._動多", "參": ["saving"], "值": false, "時": "12-26 07:46"}
 {"函": "詞性補判._形多", "參": ["concentrate"], "值": false, "時": "12-26 07:46"}
 {"函": "句子成分._詞類表", "參": ["pane"], "值": ["noun.artifact"], "時": "12-26 07:47"}
+{"函": "句子成分._詞類表", "參": ["mouse"], "值": ["noun.animal", "noun.artifact", "noun.person", "noun.state", "verb.contact", "verb.motion"], "時": "12-26 12:16"}
