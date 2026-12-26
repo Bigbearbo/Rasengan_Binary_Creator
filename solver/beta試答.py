@@ -26,7 +26,10 @@ _備 = None          # 暖好的替補：正在用的那支逾時被砍，直接
 _備鎖 = threading.Lock()
 首題秒 = 90
 一題秒 = 45          # 不會的題要算兩遍（HEAD 一遍、掛 Beta 模組一遍），20 秒常常不夠
-暖身題 = "Tom has 12 apples. He gives 5 to Ann. How many apples does Tom have now?"
+# 三題各叫醒一段：平常的、要靠舊路和樹讀者的（第一次另開一支程式要等十幾秒）、最後答不出來的
+暖身題們 = ("Tom has 12 apples. He gives 5 to Ann. How many apples does Tom have now?",
+         "A tricycle has 3 wheels. There are 7 tricycles in a park and 5 bicycles with 2 wheels. How many wheels are there in total?",
+         "A zeb of 9 glorps daxes 4 of them. How many wugs fep?")
 
 
 def 底版():
@@ -124,9 +127,10 @@ def _備一支():
 
     def _暖():
         try:
-            p.stdin.write(json.dumps({"q": 暖身題}, ensure_ascii=False) + "\n")
-            p.stdin.flush()
-            p.答過 = bool(p.stdout.readline())
+            for q in 暖身題們:
+                p.stdin.write(json.dumps({"q": q}, ensure_ascii=False) + "\n")
+                p.stdin.flush()
+                p.答過 = bool(p.stdout.readline())
         except Exception:       # noqa: BLE001
             pass
 
@@ -297,7 +301,9 @@ def _worker_main(beta_solver_root, beta_dir, solver_dir):
             "因": str(r.get("因") or ""),
             "表": str(r.get("表")) if r.get("表") is not None else None,
             "來源": str(r.get("來源") or ""),
-            **{k: r[k] for k in ("單位", "答顯示", "答句", "答句自檢") if k in r},
+            # 態、缺什麼、卡在哪、逐句拒因：少了這幾格，Beta 分不出「拒答」和「不會」，還會把舊版的理由當成現在的（使用者 12-26 07:05、07:35；15:21 GPT 分析）
+            **{k: r[k] for k in ("單位", "答顯示", "答句", "答句自檢", "態", "缺什麼", "卡在哪", "逐句拒因", "答者") if k in r},
+            **({"新路": {"因": str(r["新路"].get("因") or "")}} if r.get("新路") else {}),
             "Beta": 用,
             "底": head_short,
         }
