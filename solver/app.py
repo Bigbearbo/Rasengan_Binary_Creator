@@ -599,11 +599,13 @@ def test_file(f, version=FACT):
                      "gold_unit": gold_split(t["標"])[1] if t["標"] is not None else None})
     # 12-23：結果檔和摘要都寫清楚是哪一版程式（使用者 02:45 拿舊版結果當新版看）
     commit = _which_commit(version)
+    prints = _which_rules(version)      # 12-27 使用者 05:03：版本號換了、解題程式沒換，看不出來
     for r in rows:
         r["commit"] = commit
+        r["solver_rules"], r["wording_tables"] = prints
     names = {"對": "right / 對", "錯": "wrong / 錯", "拒": "refused / 拒", "通報": "notice column only / 只在通報欄",
              "答": "answered, no gold / 有答無標答", "例外": "engine exception / 例外"}
-    md = (f"English / 英文 · {version} · code / 程式版本 `{commit}`\n\n**{len(items)} problems / 題** — " + " · ".join(f"{names[k]}: **{count[k]}**" for k in names if count[k]) + note)
+    md = (f"English / 英文 · {version} · code / 程式版本 `{commit}` · rules / 解題規則 `{prints[0]}` · wordings / 說法表 `{prints[1]}`\n\n**{len(items)} problems / 題** — " + " · ".join(f"{names[k]}: **{count[k]}**" for k in names if count[k]) + note)
     if any(r["kind"] for r in rows):
         md += "\n\n" + "  \n".join(_score_line([r["kind"] for r in rows]))
     if len(by_type) > 1:
@@ -627,6 +629,33 @@ def _which_commit(version):
         return open(os.path.join(os.path.dirname(os.path.abspath(__file__)), sub, "FROZEN_COMMIT.txt"), encoding="utf-8").read().strip()[:9]
     except OSError:
         return "?"
+
+
+_RULES = {}
+
+
+def _which_rules(version):
+    """（解題規則指紋, 說法表指紋）：內容沒變，指紋就不變。版本號會因為只加題目檔而換，要看程式有沒有真的更新就看這兩個。"""
+    import hashlib
+    sub = "solver_beta" if "Beta" in str(version) else "solver"
+    if sub not in _RULES:
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), sub)
+        code, words = [], []
+        for d, ds, fs in os.walk(root):
+            ds[:] = [x for x in ds if x not in ("__pycache__", "分層", "nltk_data")]
+            for f in fs:
+                if f.endswith(".py"):
+                    code.append(os.path.join(d, f))
+                elif f.endswith(".json") and f != "UPDATED.json" or "概念表_分" in d and f.endswith(".jsonl") and "帳" not in f:
+                    words.append(os.path.join(d, f))
+        def mark(files):
+            h = hashlib.sha256()
+            for x in sorted(files):
+                h.update(os.path.relpath(x, root).replace(os.sep, "/").encode("utf-8"))
+                h.update(open(x, "rb").read().replace(b"\r\n", b"\n"))
+            return h.hexdigest()[:8] if files else "?"
+        _RULES[sub] = (mark(code), mark(words))
+    return _RULES[sub]
 
 
 def _solve_tab(version):
@@ -663,8 +692,8 @@ def _version_line():
     try:
         import json
         v = json.load(open(os.path.join(here, "solver", "UPDATED.json"), encoding="utf-8"))
-        return (f"🕒 **更新：{v.get('time', '?')}**（Updated）｜正式 `{v.get('commit', '?')}`"
-                + (f"｜Beta `{v['beta_commit']}`" if v.get("beta_commit") else ""))
+        return (f"🕒 **更新：{v.get('time', '?')}**（Updated）｜正式 `{v.get('commit', '?')}`（規則 `{_which_rules('')[0]}`）"
+                + (f"｜Beta `{v['beta_commit']}`（規則 `{_which_rules('Beta')[0]}`）" if v.get("beta_commit") else ""))
     except Exception:       # noqa: BLE001
         pass
     try:
