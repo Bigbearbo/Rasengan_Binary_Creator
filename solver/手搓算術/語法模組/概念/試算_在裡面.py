@@ -35,6 +35,8 @@ def _問(盤, s) -> int:
         raise 不懂('問的不是有幾個')
     m, 號 = (問號[0], 動[0]['號'])
     問們 = next((們 for d in 語.取欄(s.行們, '並列') if m in (們 := d['號們'].split('、'))), [m])
+    if s.修(m) & {'other'}:
+        raise 不懂('另外的有幾個，沒說')
     if s.修(m) & 在裡面.字表['比多少'] or s.料.句裡有('比多少') or 語.取(s.行們, '要') or any((n['原字'][:1].isdigit() for k, 們 in s.數.items() for n in 們 if k not in s.誰(號, '主', '處'))):
         raise 不懂('問的不是有幾個')
     if 語.取欄(s.行們, '沒讀') or any((d['情形'] == '沒做' for d in 語.取欄(s.行們, '動'))) or {a['角色'] for a in s.角 if a['號'] == 號 and (not (a['角色'] == '時' and s.字.get(a['誰']) in 在裡面.字表['現在']))} - {'主', '受', '處', '剩', '共'}:

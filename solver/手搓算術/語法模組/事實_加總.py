@@ -6,10 +6,10 @@ class 加總(一種):
     名, 說有多少 = ('加總', True)
 
     def 帳格(self, 參):
-        return [tuple(x.split('@')[0].split('.', 1)) for x in 參[1][1:]]
+        return [tuple(x.split('@')[0].split('.', 1)) for x in 參[1][1:] if '.' in x]
 
     def 定時刻(self, 參, t):
-        return [參[0], ['部', *(f'{p}.{o}@t{t}' for p, o in 參[1][1:])], *參[2:]]
+        return [參[0], ['部', *(x if isinstance(x, str) else f'{x[0]}.{x[1]}@t{t}' for x in 參[1][1:])], *參[2:]]
 
     def 旁邊的人(self, 參, 代):
         return next(([] if 代 == p else [p] for p, o in self.帳格(參) if 代 in (p, o)), None)

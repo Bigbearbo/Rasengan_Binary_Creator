@@ -307,7 +307,10 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
             x, 在 = 找方言(方, None, n.func.id, len(n.args))
             if x or 在:
                 記('方言還沒換', f, n.lineno, ast.unparse(n), ast.unparse(n))
-        if 是讀:
+        if f.樹 and 列小字的檔.search(相) and (not 幹.startswith('測試_')):
+            for 行, 用處, 們 in 自己列小字(f, 母):
+                記('零件自己列小字', f, 行, f"{用處}:{' '.join(們)}", f"{'、'.join(們)}（{用處}）")
+        if 是讀 or (f.樹 and 相.startswith('概念/') and (not 幹.startswith('測試_'))):
             if 類 is None:
                 try:
                     類 = 查類別(母)
@@ -323,6 +326,7 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
                     if len(ws) >= 3:
                         for w in ws:
                             記('列名單', f, 行, f'{k}:{w}', w)
+        if 是讀:
             for 行, s in f.字串們():
                 if s.count('(?P<') >= 3:
                     記('整句樣板', f, 行, s, s[:90])
@@ -391,6 +395,22 @@ def 行頭表(根: Path) -> tuple:
     d = json.loads(p.read_text(encoding='utf-8'), object_pairs_hook=收)
     f = d['格式'][str(d['現行格式'])]
     return ({k: f['欄'].get(k) for k in f['行頭']}, 重)
+列小字的檔 = re.compile('^(?:概念/|事實_|移轉部件\\.py$|文法部件\\.py$|看表\\.py$|讀者寫行\\.py$)')
+
+def 自己列小字(f: 檔, 母: Path):
+    檔們2 = [p for p in (母 / '基本' / '登記.json', Path(__file__).resolve().parents[1] / '基本' / '登記.json') if p.exists()]
+    if not 檔們2:
+        print('（基本/登記.json 找不到，「零件自己列小字」這條沒查）')
+        return
+    表 = json.loads(檔們2[0].read_text(encoding='utf-8'))['用處']
+    用處 = {k: set(v) for k, v in 表.items() if isinstance(v, list) and len(v) > 1}
+    for n in ast.walk(f.樹):
+        if isinstance(n, (ast.Tuple, ast.Set, ast.List)) and len(n.elts) > 1 and all((isinstance(e, ast.Constant) and isinstance(e.value, str) for e in n.elts)) and (not f.在自測(n.lineno)):
+            字 = {e.value.lower() for e in n.elts}
+            名 = max(用處, key=lambda k: len(用處[k] & 字))
+            同 = sorted(用處[名] & 字)
+            if len(同) > 1 and len(同) * 2 >= len(字):
+                yield (n.lineno, 名, 同)
 
 def 比英文字(f: 檔):
     for n in ast.walk(f.樹):

@@ -105,10 +105,10 @@ class 記:
 
     def _一句(self, 料: 查行, k: int):
         self.只是想 = set()
-        幾成們 = [n for n in 料.全部('數') if '/' in n['值'] or n['怎麼跟'] == '幾成']
+        幾成們 = [n for n in 料.全部('數') if n['乘'] and n['怎麼跟'] != '倍' or '/' in n['值']]
         取得了 = len(幾成們) == 1 and 幾成們[0]['怎麼跟'] == '其中' and (len(料.動們) == 1) and (幾成們[0]['跟'] in 料.誰(料.動們[0]['號'], '受')) and (料.類.get(料.動們[0]['號']) in ('移動', '放', '拿到', '交出去', '用掉', '用錢換出去'))
         是樣的 = {h for v in 料.動們 if 料.類.get(v['號']) == '是' and {r['角色'] for r in 料.角.get(v['號'], [])} == {'主', '樣'} for h in 料.誰(v['號'], '主')}
-        說幾成 = bool(幾成們) and all((n['怎麼跟'] == '其中' and '/' in n['值'] and (n['跟'] in 是樣的) for n in 幾成們))
+        說幾成 = bool(幾成們) and all((n['怎麼跟'] == '其中' and n['乘'] and (n['跟'] in 是樣的) for n in 幾成們))
         if 幾成們 and (not 取得了) and (not 說幾成) or any((n['怎麼跟'] in ('倍', '除了') for n in 料.全部('數'))):
             raise 不懂('有幾分之幾、幾倍或除了，不是這裡的事')
         每 = self.每們[k] = [d for d in self.每們[k] if not (d['怎麼'] == '沒說' and (not d['值']) and self._先放著(k, d)) and (not (d['怎麼'] == '分成' and any((n['值'] == '1' for n in 料.數.get(d['底號'].split('@')[0], [])))))]
@@ -328,11 +328,11 @@ class 記:
             return self._擺(料, k, 受們 if 那裡有 else 主們, self._一個(料, k, 處[0]) if len(處) == 1 else None if not 處 else self._不只(處))
         if 類 == '有':
             return self._有(料, k, a, 主們, 受們)
-        if len(受們) == 1 and (份 := next((n for n in 料.數.get(受們[0], []) if '/' in n['值'] and n['怎麼跟'] == '其中'), None)):
+        if len(受們) == 1 and (份 := next((n for n in 料.數.get(受們[0], []) if n['乘'] and n['怎麼跟'] == '其中'), None)):
             return self._取幾成(料, k, v, 類, 主們, 受們[0], 份)
         if (k, a) in self.接著放了:
             return None
-        if (筆 := [d for d in self.進出[k] if d['動號'] == a and d['值'].isdigit()]):
+        if (筆 := [d for d in self.進出[k] if d['動號'] == a and d['值'].isdigit() and (not (v['原形'] in 字表()['還的動作'] and d['來'] == d['去'] == '沒寫'))]):
             if (去 := self._買了就放(料, k, a, 類, 主們, 受們)):
                 筆 = [{**d, '去': 去} for d in 筆]
             裡 = [h for h in self._事發地(料, k, a, 類) if h in 料.卡]
@@ -392,7 +392,7 @@ class 記:
             raise 不懂(f"前面已經拿走幾分之幾，{份['原字']} 是原來的還是剩下的，沒說")
         self.取過.append(堆)
         有 = self._合(堆)
-        n = self.表.數(self.表.取(self.表.新(堆[0].型, 有, [], f'句{k}', 原), Fraction(份['值']))) if 有 is not None else None
+        n = self.表.數(self.表.取(self.表.新(堆[0].型, 有, [], f'句{k}', 原), 語.幾倍(份))) if 有 is not None else None
         if n is None or Fraction(n).denominator != 1:
             raise 不懂(f"{原} 的 {份['原字']} 不是整數，或原來有幾個沒說")
         for h in 主們 + 從:
@@ -612,6 +612,8 @@ class 記:
         self.搬的卡[k, 物] = 新
         if 來 is not None and 來.型 == '人' and (去 is not None) and (去.型 != '人') and (not (類 == '用掉' and 去.主 is not 來)):
             來.不好說 = True
+        if 來 is not None and 來.型 != '人' and (去 is not None) and (去.型 == '人') and (去 in self.外面(來)):
+            去.不好說 = True
         if 來 is None and d['去'] != '外' and (not (d['來'] == '沒寫' and 類 == '拿到' and 有的 and all((c.在 is None for c in 有的)) and ((集合表.運算詞(動) or {}).get('運算') == '搬走'))):
             return
         候 = [c for c in 有的 if 來 is None or (c.在 is 來 if 類 == '放' and 來.型 == '人' else 來 in self.外面(c))]
@@ -699,6 +701,8 @@ class 記:
                 self.用了.add((k, n['位']))
             原, 樣 = (self.本.原名(料, 物), self.本.樣子(料, 物))
             self.搬過 |= {(k, 物), (k, 底)}
+            if any((物 in 料.誰(v['號'], '受') and 有一群._是要(義) for v in 料.動們 for 義 in [next((x['依據'].split()[-1] for x in 料.全部('類') if x['號'] == v['號'] and x['依據']), '')])):
+                continue
             前 = [c for c in self.本.卡們 if not c.走了 and ((像 := self.本.算(c, 原, 樣)) or (像 is None and c.型 == 料.型別(物))) and (not (c.搬的 and c.句 == k))]
             if 均分:
                 幾, _ = self.本.幾個(料, 物)
@@ -965,11 +969,11 @@ class 記:
             群.也是, 群.原 = (群.也是 | {群.原}, self.本.原名(料, 物1))
             self.本.說到[k, h] = self.本.說到[k, 物1] = [群]
             return None
-        物, 其 = (料.誰(a, '樣'), [n for n in 料.數.get(h, []) if n['怎麼跟'] in ('其中', '省略') and (n['值'].isdigit() or '/' in n['值'])])
+        物, 其 = (料.誰(a, '樣'), [n for n in 料.數.get(h, []) if n['怎麼跟'] in ('其中', '省略') and (n['值'].isdigit() or n['乘'])])
         if len(物) == 1 and 物[0] in 料.卡 and (not 物[0].startswith('字')) and (len(其) == 1) and (料.卡[物[0]]['單複'] == '多') and (not 說樣子(料.字(物[0]))):
             self.用了.add((k, 其[0]['位']))
             群 = self._哪一堆(料, k, h)
-            self._分一種(料, k, 群, 物[0], self._佔幾個(料, 群, h, 其[0]['值']))
+            self._分一種(料, k, 群, 物[0], self._佔幾個(料, 群, h, 其[0]))
             self.本.說到[k, h] = [群]
             return None
         if len(樣們) != 1 or not 說樣子(樣們[0]):
@@ -995,10 +999,10 @@ class 記:
                 raise 不懂('說的是哪一些，看不出來')
             們[0].樣 = frozenset({樣})
             return None
-        if len(數行) != 1 or not (數行[0]['值'].isdigit() or '/' in 數行[0]['值']):
+        if len(數行) != 1 or not (數行[0]['值'].isdigit() or 數行[0]['乘']):
             raise 不懂('幾個是那個樣子，沒讀到')
         群 = self._哪一堆(料, k, h)
-        n = self._佔幾個(料, 群, h, 數行[0]['值'])
+        n = self._佔幾個(料, 群, h, 數行[0])
         if any((c is 群 or 新 is 群 for c, _, 新 in self.分過種)):
             raise 不懂(f'{群.原} 已經照種類分過了，{樣} 的是哪一種，沒說')
         if any((c is 群 and (not _不同時(前樣, 樣)) for c, 前樣, _ in self.分過)):
@@ -1021,12 +1025,13 @@ class 記:
         self.用了.add((k, 數行[0]['位']))
         return None
 
-    def _佔幾個(self, 料, 群, h, 值: str) -> int:
-        if 值.isdigit():
+    def _佔幾個(self, 料, 群, h, 數行: dict) -> int:
+        值 = 數行['值']
+        if not 數行['乘'] and 值.isdigit():
             return int(值)
         餘 = h in 料.卡 and (料.卡[h].get('原形', '').lower() in _剩 or {m['修'].lower() for m in 料.修.get(h, [])} & _剩)
         全 = None if 群.數 is None else 群.數 if 餘 else 群.數 + sum((新.數 or 0 for c, _, 新 in self.分過 + self.分過種 if c is 群))
-        n = None if 全 is None else 全 * Fraction(值)
+        n = None if 全 is None else 全 * 語.幾倍(數行)
         if n is None or n != int(n):
             raise 不懂(f'{群.原} 的 {值} 不是整數，或原來有幾個沒說')
         return int(n)

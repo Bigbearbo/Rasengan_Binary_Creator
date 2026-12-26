@@ -48,7 +48,16 @@ def 寫全(文: str) -> str:
     文 = re.sub(f'(?<![\\d./])(\\d+(?:\\.\\d+)?) ([A-Za-z]+)(?= (?!{_不是東西})([a-z]+))', 連, 文)
     文 = re.sub('(\\d[ -]?)(mL|ml|L|kg|g|mg|cm|mm|km|m|oz|lb|lbs)\\b(?!\\.\\d)', 全, 文)
     文 = re.sub('\\b((?:\\d[\\d.,/]*|[Hh]ow many) ([a-z]+) of) the ([a-z]+)\\b(?! (?:in|on|from|that)\\b)', lambda m: f'{m[1]} {m[3]}' if 單和質(f'{m[2]} of {m[3]}')[1] else m[0], 文)
+    文 = re.sub('(?i); (how)(?= (?:many|much|long|far|old)\\b[^.;?]*\\?)', '. How', 文)
     return 併兩段(re.sub('(?i)(\\b(?:how many|per|a|an|each|every|one|of|in|more|fewer|less) )(ml|kg|mg|cm|mm|km|oz|lbs|lb)\\b', 全, 文))
+
+def 一元換分(題: str) -> str:
+    import 題文正規
+    元 = '(?i)\\b(?:a|an|one|1)[ -]dollar(?: bill| coin)?\\b'
+    問 = 題文正規.切句(題)[-1].lower()
+    if not re.search('(?i)\\b\\d+ cents?\\b', 題) or '$' in 題 or 'dollar' in 問 or re.search(f'{元},? (?:and )?\\d+ cents?\\b', 題) or re.search('(?i)\\bdollars?\\b', re.sub(元, '', 題)):
+        return 題
+    return re.sub(元, f"{倍('dollar', 'cent')} cents", 題)
 
 def 併兩段(文: str) -> str:
     if not 單位換算._複合.search(文):
@@ -107,13 +116,41 @@ def 說的就是那些(事們, 提過, 帳格) -> dict:
     數過 = {o for f in 事們 if f[0] != '取分' and re.fullmatch('[\\d./]+|x', str(f[-1] if not isinstance(f[-1], list) else f[-2])) for _, o in 帳格(f)} | {f[3] for f in 事們 if f[0].startswith('做')}
     return {h: next(iter(量過[x.字.lower()])) for h, x in 提過.items() if len(量過.get(x.字.lower(), ())) == 1 and h not in 數過}
 
+def _問那種東西(事們, 物們, 要, 提過) -> dict:
+    有 = {h for f in 事們 for h in 物們(f)}
+    們 = {(h, w) for w in 物們(要) - 有 for h in 有 if 單和質(提過[h].字)[1] == 提過[w].字.lower()}
+    if len(們) != 1 or any((f[0].startswith('做') for f in 事們)):
+        return {}
+    (這, 問), = 們
+    return {h: 問 for h in 有 if h == 這 or 單和質(提過[h].字) == (單和質(提過[這].字)[0], '')}
+
+def 整批的價(行們, 事們, 提過, 源們, 那些, 哪一句) -> list:
+    from 基本.查 import 用處的字
+    換 = {}
+    for f in 事們:
+        if f[0] != '率' or f[4] not in 那些 or 提過.get(f[5]) is None or (提過[f[5]].類 != '錢') or (f[1] not in 源們) or (源們[f[1]][4] != '每一個'):
+            continue
+        底 = 提過[f[4]].字.lower()
+        if not re.search(f"(?i)\\b(?:{'|'.join(map(re.escape, 用處的字('指前面那個')))}) {re.escape(底)}\\b", 哪一句(f)):
+            raise 分不清(f'{底} 的價錢是一{單和質(提過[那些[f[4]]].字)[0]}的還是全部的，沒說')
+        換[f'(率 {f[1]} '], 換[f'(源 {f[1]} '] = ('率', '源')
+
+    def 改(x):
+        種 = next((v for k, v in 換.items() if x.startswith(k)), '')
+        if 種 == '率':
+            格 = x[1:-1].split(' ')
+            return '(' + ' '.join([*格[:3], 格[6], *格[4:6], 格[3], *格[7:]]) + ')'
+        return x.replace(' 每一個 ', ' 合起來 ', 1).replace('(文 每@', '(文 總@') if 種 else x
+    return [改(x) for x in 行們]
+
 def 照問的(事們, 要, 提過) -> list:
 
     def 物們(f):
         return {h for x in map(str, 攤(f[3:])) for h in [x.split('@')[0].split('.')[-1]] if h in 提過}
     問 = next((h for h in 物們(要) if 單和質(提過[h].字)[0]), None)
     if not 問:
-        return 事們
+        問 = _問那種東西(事們, 物們, 要, 提過)
+        return [[問.get(x, x) if isinstance(x, str) else x for x in f] for f in 事們] if 問 else 事們
     問單, 問質 = 單和質(提過[問].字)
     同類 = {h: (n, 質) for h in {h for f in 事們 if not 拿(f[0]).不進帳 for h in 物們(f)} - {問} for 單, 質 in [單和質(提過[h].字)] if 單 and (n := 倍(單, 問單))}
     幾種 = len({問質, *(質 for _, 質 in 同類.values())} - {''})
@@ -130,6 +167,9 @@ def 照問的(事們, 要, 提過) -> list:
         中 = 物們(f) & {*同}
         if not 中 or 拿(f[0]).不進帳:
             出.append(f)
+            continue
+        if f[0] == '取分' and 中 == {f[5]}:
+            出.append([*f[:5], 問, *f[6:]])
             continue
         物, 數 = _物數.get(f[0], (None, None))
         try:

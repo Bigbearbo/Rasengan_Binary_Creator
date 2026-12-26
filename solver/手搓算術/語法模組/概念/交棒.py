@@ -152,6 +152,77 @@ def 共(幾) -> str:
 def _源(號, 誰, 角色, 文, 每字=(), 幾=None) -> str:
     們 = [*文, *([('依', *map(str, 每字))] if 每字 else []), *([('條', 幾['原字'], 幾['位'])] if 幾 else [])]
     return f'(源 {號} {誰} 本句 {角色} _ ' + ' '.join((f'(文 {格}@{p} "{w}")' for 格, w, p in 們)) + ')'
+_問幾樣多少錢 = re.compile('(?i)^how much (?P<助>do|does|did|will|would) (?P<誰>[a-z ,]+?) cost(?P<尾> [a-z ]+)?\\?$|^what (?:is|was) (?:the|their) (?:total|combined) (?:cost|price)(?: of (?P<誰二>[a-z ,]+?))?\\?$')
+
+def 那幾樣(問句: str, 前句們: list) -> str:
+    import 接基本行
+    from 讀者寫行 import 字表
+    if not (m := _問幾樣多少錢.match(問句.strip())):
+        return 問句
+    們 = []
+    for 句 in 前句們:
+        行 = 接基本行.基本行(句)
+        詞, 角們 = ({d['號']: d for d in 語.取欄(行, '詞')}, 語.取欄(行, '角'))
+        for 動 in 語.取欄(行, '動'):
+            主 = [詞.get(r['誰']) for r in 角們 if r['號'] == 動['號'] and r['角色'] == '主']
+            錢 = [r for r in 角們 if r['號'] == 動['號'] and r['角色'] in ('受', '量') and (詞.get(r['誰'], {}).get('型別') == '錢')]
+            跟誰比 = any((r['號'] == 動['號'] and r['角色'] == '比' for r in 角們))
+            if 動['原形'] != 'cost' or 動['情形'] != '發生' or len(主) != 1 or (not 主[0]) or (主[0]['單複'] != '單') or (len(錢) != 1 and (not 跟誰比)) or any((n['跟'] == 主[0]['號'] and n['值'] != '1' for n in 語.取欄(行, '數'))):
+                return 問句
+            們.append(' '.join([*(d['修'] for d in 語.取欄(行, '修') if d['號'] == 主[0]['號'] and d['修'].lower() not in 查.用處的字('指前面那個') | 查.用處的字('一個')), 主[0]['原字']]))
+    if len(們) < 2 or len({*們}) != len(們):
+        return 問句
+    指 = 查.用處的字('指前面那個') | 查.用處的字('一個')
+    誰 = [w for w in re.findall('[a-z]+', (m['誰'] or m['誰二'] or '').lower()) if w not in 指 | {'and'}]
+    幾 = {'both': 2, **__import__('數詞').個}
+    泛稱 = {'they', *字表()['泛稱的東西']}
+    全部 = not 誰 or (len(誰) <= 2 and 誰[-1] in {*泛稱, 'both'} and (len(誰) == 1 and 誰[0] not in 幾 or 幾.get(誰[0]) == len(們)))
+    說到 = 們 if 全部 else [x for x in 們 if {*x.lower().split()} <= {*誰}]
+    if len(說到) < 2 or (not 全部 and sorted(' '.join(說到).lower().split()) != sorted(誰)):
+        return 問句
+    串 = [('an ' if x[0].lower() in 'aeiou' else 'a ') + x for x in 說到]
+    return f"How much do {', '.join(串[:-1])} and {串[-1]} cost in all?"
+
+def 那幾次(問句: str, 前句們: list) -> str:
+    import 接基本行
+    from 讀者寫行 import 字表
+    from .比較 import 哪一次
+    問 = 接基本行.基本行(問句)
+    詞們, 動們 = ({d['號']: d for d in 語.取欄(問, '詞')}, {d['號']: d for d in 語.取欄(問, '動')})
+    指 = [(n, 詞們[n['跟']], r) for n in 語.取欄(問, '數') if n['值'] in ('both', *map(str, range(2, 13))) and n['怎麼跟'] == '幾個' and (詞們.get(n['跟'], {}).get('型別') == '時間') for r in 語.取欄(問, '角') if r['誰'] == n['跟'] and r['角色'] in ('時', '久') and (r['號'] in 動們) and r['依據']]
+    if len(指) != 1:
+        return 問句
+    數, 時, 角 = 指[0]
+    起, 迄 = (問句.lower().rfind(f" {角['依據']} ", 0, int(數['位'])), int(時['位']) + len(時['原字']))
+    中, 尾 = (問句[起 + len(角['依據']) + 2:int(數['位'])].strip().lower(), 問句[迄:].strip(' ?'))
+    合 = {d['原字'] for d in 語.取欄(問, '用處') if d['哪種'] == '合起來'}
+    if 起 < 0 or 中 not in ({''} if 數['值'] == 'both' else 查.用處的字('指前面那個') | {'all ' + w for w in 查.用處的字('指前面那個')}) or (尾 and 尾 not in 合):
+        return 問句
+    單, 動 = (時['原形'].lower(), 動們[角['號']]['原形'])
+    那種 = {'day': {w for 們 in 字表()['先後的日子'] if {'monday', 'today'} & {*們} for w in 們}, 'month': {*字表()['先後的月份']}}.get(單)
+    次們: dict = {}
+    for 句 in 前句們:
+        行 = 接基本行.基本行(句)
+        詞, 事們 = ({d['號']: d for d in 語.取欄(行, '詞')}, [d['號'] for d in 語.取欄(行, '動') if d['原形'] == 動])
+        if 事們 and any((d['哪種'] == '每一個' for d in 語.取欄(行, '用處'))):
+            return 問句
+        角們, 修們 = (語.取欄(行, '角'), 語.取欄(行, '修'))
+        for 事 in 事們:
+            主 = next((詞[r['誰']]['原字'] if r['誰'] in 詞 else '' for r in 角們 if r['號'] == 事 and r['角色'] == '主'), '')
+            們 = [詞[r['誰']] for r in 角們 if r['號'] == 事 and r['角色'] == '時' and (r['誰'] in 詞)]
+            名們 = [w['原字'].lower() if 那種 else ' '.join([*(m['修'].lower() for m in 修們 if m['號'] == w['號']), w['原字'].lower()]) for w in 們]
+            if len(名們) != 1 or (名們[0] not in 那種 if 那種 else 們[0]['原形'].lower() != 單 or not 哪一次(名們[0])):
+                return 問句
+            次們.setdefault(主, []).append(名們[0])
+    if '' in 次們 and len(次們) > 1:
+        代的 = 次們.pop('')
+        if len(次們) > 1:
+            return 問句
+        next(iter(次們.values())).extend(代的)
+    幾 = 2 if 數['值'] == 'both' else int(數['值'])
+    if not 次們 or any((len(x) != 幾 or len({*x}) != 幾 for x in 次們.values())):
+        return 問句
+    return f'{問句[:起]} in all?'
 
 def 那幾個(問句: str, 前句們: list) -> str:
     from 事實種類 import 分不清
@@ -174,6 +245,13 @@ def 那幾個(問句: str, 前句們: list) -> str:
         幾, 全是一個個 = ('2' if n['值'] == 'both' else n['值'], 一個個 > 1 and all((v == '1' for v in 說過)))
         if 全是一個個 and str(一個個) != 幾:
             raise 分不清(f"前面講過 {一個個} 個 {原形}，問的是 {n['原字']} 個")
+        if not 說過 and (not 一個個) and (詞們[n['跟']]['型別'] in ('人', '一群人')):
+            import 問句換說法
+            from 讀者寫行 import 字表
+            名 = 問句換說法._人們(前句們)
+            全是一個個 = str(len(名)) == 幾 and all((x[:1].isupper() for x in 名))
+            if 全是一個個 and (not 接基本行.是中文(問句)) and (not any((原形 in 們 for 們 in 字表()['稱呼性別'].values()))):
+                return 問句[:指們[n['跟']]] + 字表()['那一群人的代名詞'][0] + 問句[int(詞們[n['跟']]['位']) + len(詞們[n['跟']]['原字']):]
         if 說過 == [幾] or 全是一個個:
             指 = 指們[n['跟']]
             return 問句[:指] + ('' if 接基本行.是中文(問句) else 'the ') + 問句[int(詞們[n['跟']]['位']):]

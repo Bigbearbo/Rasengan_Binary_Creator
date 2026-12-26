@@ -94,6 +94,8 @@ def 看一段(行們) -> 段:
     當時 = {h for d in 語.取欄(行們, '連') if d['怎麼連'] in ('當時', '早於', '晚於') for h in (d['號'], d['對誰']) if h in 動 and h not in 有主 and (not 做的(h) & 有數)}
     動 -= 當時 if 動 - 當時 else set()
     類 = {c['類'] for c in 分.get('類', [])}
+    引出 = {c['號'] for c in 分.get('類', []) if c['類'] == '有' and c['號'] in 動 - 有主 and any((r['誰'] in 做的(c['號']) and r['號'] in 動 and (r['號'] != c['號']) for r in 主))}
+    動 -= 引出
 
     def 誰的(號: str) -> str:
         return next((誰的(r['誰']) for r in 角 if r['號'] == 號 and r['角色'] == '屬' and (r['誰'] in 詞) and (詞[r['誰']].get('型別', '人') not in ('地方', '容器', '家具', '車'))), 號)

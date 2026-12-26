@@ -123,6 +123,8 @@ def 答(題: str) -> tuple:
         return (None, '中間還有一個問句', [])
     if any((d['位'] == '' for 行 in 基本們 for d in 語.取欄(行, '動'))):
         return (None, '有省略的動作', [])
+    if any((d['算什麼'] == '占多少' for d in 語.取欄(基本們[-1], '問'))):
+        return (None, '問的是占多少，不是幾個', [])
     基本們 = [_樣寫成修(x) for x in 基本們]
     桌 = 傳行.傳(句們[:-1], 基本們=基本們[:-1])
     try:

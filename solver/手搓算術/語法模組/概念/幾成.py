@@ -39,7 +39,7 @@ def 讀全(行們們: list) -> list:
             if n.get('整群') == '不知道':
                 出.append(語.行('不懂', '幾成', f"{n['原字']} 前面有個字沒讀到", f'第{i}句'))
                 continue
-            if n.get('整群') or ((re.fullmatch('\\d+/\\d+', n['值']) or (n['值'].isdigit() and ('%' in n['原字'] or 'percent' in n['原字']))) and (n['怎麼跟'] in ('其中', '省略', '幾成', '除了') or _半群(料, n) or _成分(料, n))):
+            if n.get('整群') or ((n['乘'] or re.fullmatch('\\d+/\\d+', n['值'])) and (n['怎麼跟'] in ('其中', '省略', '幾成', '除了') or _半群(料, n) or _成分(料, n))):
                 r = _一個(料, n, i)
                 種, 格 = 語.拆(r) if r else ('', {})
                 if n['怎麼跟'] == '省略' and 種 == '成' and (格['怎麼'] == '佔') and (not 格['誰的']) and 同句:
@@ -110,7 +110,7 @@ def _一個(料, n, i):
     角 = 料.全部('角')
     動位 = {v['號']: int(v['位']) for v in 料.動們}
     情形 = {v['號']: v['情形'] for v in 料.動們}
-    值 = str(1 - F(n['值'])) if n['怎麼跟'] == '除了' else n['值']
+    值 = str(1 - 語.幾倍(n)) if n['怎麼跟'] == '除了' else n['值'].removesuffix('*')
     if 'quarter' in n['原字'].lower() and any((n['原字'] in d['為什麼'] for d in 料.全部('疑'))):
         return 語.行('不懂', '幾成', f"{n['原字']} 是四分之一還是硬幣，不知道", f'第{i}句')
     頭 = {跟} | {h for h, d in 料.卡.items() if n['位'] and d.get('位') and (int(n['位']) <= int(d['位']) < int(n['位']) + len(n['原字']))}
@@ -133,7 +133,7 @@ def _一個(料, n, i):
         return None
 
     def 行(誰, 樣, 怎麼):
-        return 語.行('成', 值, 誰, 樣, 怎麼, 動 or '', 位)
+        return 語.行('成', f'{值}*', 誰, 樣, 怎麼, 動 or '', 位)
     if 滿:
         return 行(號們(主), '', '滿' if 字(滿[0]) == 'full' else '空')
     if 字(跟) == 'capacity':
@@ -171,7 +171,7 @@ def _一個(料, n, i):
     走了 = 這時 != '能' and 料.類.get(動) in ('移動', *_減) and (色 == '主') and {m['修'].lower() for m in 料.修.get(動, [])} & {'away', 'out', 'off'}
     走了 = 走了 or (這時 != '能' and 色 == '主' and (not 被動) and (not 其他('受')) and (料.類.get(動) in ('移動', '做')) and _拿走(料, 動))
     換地方 = 料.類.get(動) in ('放', '拿到') and (其他('從') or (料.類[動] == '放' and (其他('到') or any((d['號'] == 動 and d['角色'] == '處' and (d['依據'] == '語序') for d in 角)))))
-    if ((料.類.get(動) in ('移動', *_減) or 換地方 or _拿走(料, 動)) and 色 == '受' or 走了) and (not 其他('為')):
+    if ((料.類.get(動) in ('移動', *_減) or 換地方 or _拿走(料, 動) or (料.類.get(動) == '拿到' and '其餘' in 字的用處(字(跟)))) and 色 == '受' or 走了) and (not 其他('為')):
         return 行(號們(誰), '', '拿走')
     if 色 == '樣' and 誰:
         return 行(號們(誰), 號們(主), '佔')

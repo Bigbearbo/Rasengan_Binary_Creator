@@ -41,6 +41,8 @@ def 答(題: str, 回條們=()) -> tuple:
         d = {**d, **新}
         行們 = [語.改(x, **新) if 語.種類(x) == '比' else x for x in 行們]
     料 = _料(d)
+    if d['樣'] == '混':
+        return _混好了(句們, 底, k比, 料, 行們)
     料['群'] = _哪一群(底[k比])
     if [x['型別'] for x in 語.取欄(底[k比], '詞') if 比例.名(x, 底[k比]) in 料['種']] == ['人'] * len(料['種']):
         料['型'] = {'人'}
@@ -62,6 +64,8 @@ def 答(題: str, 回條們=()) -> tuple:
             用句.append(k)
         elif k > k比:
             break
+    if not 定 and d['樣'] == '東西':
+        return _混好了(句們, 底, k比, 料, 行們)
     if not 定:
         return (None, '只說了幾比幾，沒說有幾個', 行們)
     份 = {_一份(x, 料) for x in 定}
@@ -87,6 +91,49 @@ def 答(題: str, 回條們=()) -> tuple:
     if len(果) != 1:
         return (None, '換算好了，後面那幾句還沒人會' if not 果 else '兩條路算得不一樣', 行們)
     return (str(果.pop()), '', 行們)
+
+def _混好了(句們, 底, k比, 料, 行們) -> tuple:
+    if 料['樣'] == '東西':
+        詞們 = {x['號']: x for x in 語.取欄(底[k比], '詞')}
+        處 = [詞們[a['誰']] for a in 語.取欄(底[k比], '角') if a['角色'] == '處' and a['誰'] in 詞們]
+        料['物'] = 比例.名(處[0], 底[k比]) if len(處) == 1 and 處[0]['型別'] not in ('一群人', '人', '時間', '容器', '地方') else ''
+    if len(句們) > 3 or any((_還說了別的(y) for y in 底)):
+        return (None, '混好以後還說了別的事，還不會', 行們)
+    說 = [(k, n, x) for k, y in enumerate(底) if k != k比 for n, x in _多少(y, 料)]
+    知 = [t for t in 說 if t[1]['值'] != 'x']
+    求 = [t for t in 說 if t[1]['值'] == 'x']
+    if len(知) != 1 or len(求) != 1 or 求[0][0] != len(底) - 1:
+        return (None, '說了哪一種有多少、問的是哪一種，沒讀到', 行們)
+    (k, n, (單, 哪)), (_, _, (問單, 問哪)) = (知[0], 求[0])
+    if 哪 is None or 問哪 is None:
+        return (None, '說的不是混的那幾種', 行們)
+    if 單 and (not 問單) and any((x['原形'].lower() == 單 and x['型別'] == '容器' for x in 語.取欄(底[k], '詞'))):
+        return (None, f'一個 {單} 裝多少，沒說', 行們)
+    if 問單 and 問單 != 單:
+        return (None, f"說的是 {單 or '個'}，問的是 {問單}，還不會換", 行們)
+    份 = [*料['比'], sum(料['比'])]
+    得 = F(n['值']) / 份[哪] * 份[問哪]
+    if not 單 and (not 問單) and (得.denominator != 1):
+        return (None, '算出來不是整數個', 行們)
+    行們.append(語.行('比', '；'.join(料['種']), ' '.join(map(str, 料['比'])), '混', n['值'], 料['物'], n['值'], f"{n['位']}@{k + 1}"))
+    for i, y in enumerate(底):
+        行們 += [r for z in 語.取欄(y, '疑') for r in 清憑(y, z, '算比例')]
+    return (str(得), '', 行們)
+
+def _還說了別的(行們) -> bool:
+    return bool(語.取欄(行們, '沒讀')) or any((d['原形'] not in (*_字表['混'], *_字表['問的混'], *_有, 'do', 'want', 'must', 'should') or d['情形'] in ('沒做', '不能') for d in 語.取欄(行們, '動'))) or any((d['原字'].lower() in _字表['問別的'] for d in 語.取欄(行們, '字'))) or any((d['修'].lower() in _字表['問別的'] for d in 語.取欄(行們, '修'))) or any((d['角色'] in ('比', '每', '剩', '時') for d in 語.取欄(行們, '角')))
+
+def _多少(行們, 料) -> list:
+    詞們 = {x['號']: x for x in 語.取欄(行們, '詞')}
+    出 = []
+    for n in 語.取欄(行們, '數'):
+        if n['原字'].lower() in 數詞.冠 or n['跟'] not in 詞們:
+            continue
+        內 = [a['誰'] for a in 語.取欄(行們, '角') if a['號'] == n['跟'] and a['角色'] == '內' and (a['誰'] in 詞們)]
+        名 = 比例.名(詞們[內[0] if 內 else n['跟']], 行們)
+        哪 = 料['種'].index(名) if 名 in 料['種'] else len(料['種']) if 料['物'] and 名.lower() in (料['物'], 料['物'].split()[-1]) or (料['樣'] == '混' and 名 in _字表['混的通稱']) or (料['樣'] == '東西' and _全名(詞們[內[0] if 內 else n['跟']], 行們, 料)) else None
+        出.append((n, (詞們[n['跟']]['原形'].lower() if 內 else '', 哪)) if n['值'] == 'x' or (re.fullmatch('\\d+(?:/\\d+)?', n['值']) and n['怎麼跟'] == '幾個') else (n, ('', None)))
+    return 出
 
 def _哪一群(行們) -> str:
     詞們 = {x['號']: x for x in 語.取欄(行們, '詞')}

@@ -3,7 +3,7 @@ import re
 from fractions import Fraction as F
 import 事實_比較
 import 螺旋語 as 語
-from 事實種類 import 一種, 分不清, 拿, 登記
+from 事實種類 import 一種, 分不清, 拿, 登記, 題目沒說
 from 基本.查 import 字的用處
 from 讀者寫行 import 字表
 
@@ -89,9 +89,15 @@ class 取分(一種):
         if 看.問 or 誰 == '外' or f[5] in 有:
             return [f]
         同 = [o for o in 有 if f[5] in 看.提過 and o in 看.提過 and (看.提過[o].類 == 看.提過[f[5]].類 == '錢' or 看.提過[f[5]].字 in (看.提過[o].字.split('·')[0], 看.提過[o].字.partition(' of ')[2]))]
+        if not 同 and len(有) == 1 and (f[5] in 看.提過) and (看.提過[f[5]].字.lower() in 字表()['泛稱的量']):
+            同 = [*有]
         if not 同 and any(((誰, f[5]) in 看.帳格(看.換(g, 看.帳.填)) for g in 看.帳.事實 if g[0] == '量' and 'x' not in g and (看.說的時候(g) == '現在'))):
             return [f]
+        if not 同 and len(有) == 1 and (f[4] == '外') and (f[5] in 看.提過) and (看.提過[f[5]].字.lower() in {*__import__('概念.比例', fromlist=['字']).字['一份']} - {'amount', 'part'}):
+            同 = [*有]
         if len(同) != 1:
+            if f[6] != '1' and any((格 == '底' and 字.lower() == 'them' for 格, _, 字 in 看.文們(f))) and any((g[0] == '移轉' and g[4] == '外' and (g[3] not in (f[3], '外', '那裡')) and (g[5] == f[5]) and (int(g[2][1:]) < int(f[2][1:])) for g in [看.換(x, 看.帳.填) for x in 看.帳.事實])):
+                raise 分不清(題目沒說(f'{f[6]} 是原來那些的，還是剩下的，沒說'))
             raise 分不清(f'表上沒有 {看.叫(誰)} 的 {看.叫(f[5])}，不知道是哪一份的 {f[6]}')
         import 事實_移轉
         要 = 事實_移轉._問的(看)

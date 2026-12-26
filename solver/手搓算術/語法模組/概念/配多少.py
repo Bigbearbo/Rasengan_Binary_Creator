@@ -10,8 +10,13 @@ def _要(原形: str) -> bool:
     from .每一個裡面 import _要 as 要
     return 要(原形)
 
-def _多少(查, 號) -> str:
-    if 號 not in 查.卡 or 查.型別(號) in ('錢', '人', '一群人') or 查.是代(號):
+@lru_cache(None)
+def 是交換(原形: str) -> bool:
+    from 詞網帳 import wn
+    return bool({s.name() for s in wn.synsets(原形, 'v')[:4]} & {'trade.v.04', 'exchange.v.01', 'exchange.v.04'})
+
+def _多少(查, 號, 人=False) -> str:
+    if 號 not in 查.卡 or 查.型別(號) in ('錢',) + (() if 人 else ('人', '一群人')) or 查.是代(號):
         return ''
     們 = [d for d in 查.數.get(號, []) if d['怎麼跟'] in ('幾個', '修') and d['位'] != '']
     if (修 := [d for d in 們 if d['怎麼跟'] == '修']):
@@ -37,7 +42,11 @@ def _為了做(查, 後) -> bool:
 def _兩邊(查, 動) -> tuple:
     號, 類 = (動['號'], 查.類.get(動['號'], ''))
     受, 主 = (查.誰(號, '受'), [x for x in 查.誰(號, '主') if x != '空'])
+    if 是交換(動['原形'].lower()) and 查.誰(號, '為'):
+        return (動, 受, 查.誰(號, '為'), 主)
     if 類 == '用掉' or _要(動['原形'].lower()):
+        if (人們 := _給幾個人(查, 動, 主)):
+            return (動, 受, 人們, [])
         後 = [w for w in 查.動們 if int(w['位'] or 0) > int(動['位']) and any((r['角色'] == '主' and (r['寫的'] == '借主語' or (w['情形'] == '不知道' and [r['誰']] == 受)) for r in 查.角.get(w['號'], [])))]
         後 = 後 if 後 and _為了做(查, 後[0]) else []
         while len(後) > 1 and 後[0]['原形'].lower() in _做完() and (not 查.誰(後[0]['號'], '受')):
@@ -45,7 +54,7 @@ def _兩邊(查, 動) -> tuple:
         if 後:
             給 = 查.誰(號, '到')
             return (後[0], 受, 查.誰(後[0]['號'], '受'), 給 or 主)
-        if len(主) == 1 and _要(動['原形'].lower()) and (查.型別(主[0]) not in ('人', '一群人')) and any((數是(d, '每一個') for d in 查.數.get(主[0], []))):
+        if len(主) == 1 and (類 == '用掉' or _要(動['原形'].lower())) and (查.型別(主[0]) not in ('人', '一群人', *(('動物',) if 類 == '用掉' else ()))) and any((數是(d, '每一個') for d in 查.數.get(主[0], []))):
             return (動, 受, 主, [])
         return (動, 受, 查.誰(號, '為') or [x for x in 查.誰(號, '每')], 主)
     if 類 in ('做出', '移動'):
@@ -59,15 +68,41 @@ def _兩邊(查, 動) -> tuple:
         return (動, 久, 受, 主)
     return (動, [], [], [])
 
+@lru_cache(None)
+def _吃的(原形: str) -> bool:
+    from 詞網帳 import wn
+    return any((h.name() in ('food.n.01', 'food.n.02', 'helping.n.01') for s in wn.synsets(原形, 'n')[:3] for 路 in s.hypernym_paths() for h in 路))
+
+def _是料(查, 號) -> bool:
+    return 查.型別(號) in ('食物', '度量') or (查.型別(號) != '' and _吃的(查.卡[號]['原形'])) or any((x in 查.卡 and _吃的(查.卡[x]['原形']) for x in 查.誰(號, '內')))
+
+def _給幾個人(查, 動, 主) -> list:
+    if len(主) > 1 or (主 and (查.是代(主[0]) or 查.型別(主[0]) in ('人', '一群人'))):
+        return []
+    邊 = [r['誰'] for r in 查.角.get(主[0], []) if r['角色'] == '到' and r['依據'] == 'for'] if 主 else 查.誰(動['號'], '到') + 查.誰(動['號'], '為')
+    別的 = [w for w in 查.動們 if w['號'] != 動['號']]
+    if not 邊 and len(別的) == 1 and (主 and 主[0] in 查.誰(別的[0]['號'], '主') or (not 主 and any((r['寫的'] == '借主語' for r in 查.角.get(別的[0]['號'], []) if r['角色'] == '主')))):
+        邊 = 查.誰(別的[0]['號'], '受')
+    裝 = not 主 and len(邊) == 1 and 別的 and (查.型別(邊[0]) == '容器') and 查.誰(動['號'], '受') and (查.型別(查.誰(動['號'], '受')[0]) == '度量')
+    料們 = [x for x in 查.誰(動['號'], '受') if x in 查.卡]
+    return 邊 if 裝 and _多少(查, 邊[0]) or (料們 and all((_是料(查, x) for x in 料們)) and (len(邊) == 1) and (查.型別(邊[0]) in ('人', '一群人') or (主 and 查.卡[邊[0]].get('單複') == '多' and _吃的(查.卡[邊[0]]['原形']))) and _多少(查, 邊[0], 人=True)) else []
+
 def 讀(行們: list) -> list:
     查 = 查行(行們)
     for 動 in 查.動們:
         if 動['情形'] not in _算數的 or not 動['位']:
             continue
         做, 用的, 做的, 主 = _兩邊(查, 動)
-        if len(用的) != 1 or len(做的) != 1 or 用的 == 做的 or (做['情形'] not in _算數的):
+        if not 用的 or (len(用的) > 1 and 查.型別(做的[0] if 做的 else '') not in ('人', '一群人')) or len(做的) != 1 or (用的 == 做的) or (做['情形'] not in _算數的):
             continue
-        用幾, 做幾 = (_多少(查, 用的[0]), _多少(查, 做的[0]))
+        做幾 = _多少(查, 做的[0], 人=not 主)
+        if len(用的) > 1 and 做幾 not in ('', 'x') and all((_多少(查, x) not in ('', 'x') for x in 用的)) and (not [d for d in 查.全部('數') if d['位'] != '' and d['跟'] not in (*用的, 做的[0]) and (not 數是(d, '一個'))]):
+            return [語.行('配', '', 做['號'], x, _多少(查, x), 做的[0], 做幾) for x in 用的]
+        if len(用的) > 1:
+            continue
+        用幾 = _多少(查, 用的[0])
+        if 查.類.get(做['號']) == '做出' and 用幾 not in ('', 'x') and (做的[0] in 查.誰(用的[0], '每') or (用的[0] in 查.誰(動['號'], '帶') and any((r['角色'] == '每' and r['誰'] not in 查.卡 or (r['角色'] == '每' and r['誰'].startswith('字')) for r in 查.角.get(動['號'], []))))):
+            return [語.行('配', 主[0] if len(主) == 1 else '', 做['號'], 用的[0], 用幾, 做的[0], '1')] if not 查.全部('沒讀') and len(主) < 2 else []
         if not 用幾 or not 做幾 or 用幾 == 做幾 == 'x' or (查.型別(做的[0]) == '時間'):
             continue
         數的 = [d for d in 查.全部('數') if d['位'] != '' and d['跟'] not in (用的[0], 做的[0]) and (not 數是(d, '一個'))]

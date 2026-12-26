@@ -263,6 +263,10 @@ def _前面的地方(本, 現):
     for g in [g for g in 前 if g.每 is not None and g.號.startswith(('容器', '東西', '食物', '家具')) and _含(表['每份才做的'], d.類) and 後]:
         _角(本, d, '每', g, '語序', '每一份')
         前.remove(g)
+    if any((g.每 is None and g.號.startswith(('人', '代')) for g in 前)):
+        for g in [g for g in 前 if g.每 is not None and g.數 is None and (g.方位 is None) and (not g.號.startswith(('人', '動物', '一群人', '時間', '錢'))) and (not (g.號.startswith('代') and (g.量 is None or _含(表['數人的量詞'], g.量.字))))]:
+            _角(本, d, '每', g, '語序', '每一份')
+            前.remove(g)
     for g in [g for g in 前 if g.每 is not None and g.數 is not None and (g.頭 is g.量) and ('受' in d.有)]:
         _角(本, d, '每', g, '語序', '每一份')
         前.remove(g)
@@ -294,7 +298,7 @@ def _接著被做(本, g, 句) -> bool:
 def _東西放前面(本, 現):
     d, 前, 後 = (現.d, 現.前, 現.後)
     分的 = any((x['號'] == d.號 and x['寫的'] == '變成幾份' for x in 語.取欄(本.行, '角'))) or (d.塊 is not None and _含(表['平分'], d.塊.字))
-    if '主' not in d.有 and '受' not in d.有 and (not getattr(d, '被', False)) and (d.形容 is None) and 前 and (not 後 or ((d.類 == '交出去' or (d.類 == '用錢換出去' and _含(表['介詞']['給'], d.塊.字[-1]))) and all((g.號.startswith(('人', '代', '一群人')) and g.數 is None for g in 後)) and (_省了(前[-1]) or not 前[-1].號.startswith('代') or (d.塊 is not None and 前[-1].數 is not None and (not _含(表['數人或一群的量詞'], 前[-1].頭.字 if 前[-1].頭 is not None else ''))))) or (d.類 == '放' and len(後) == 1 and (後[0].數 is None) and _進去(本, d) and 後[0].號.startswith(('容器', '家具', '地方', '車', '穿戴')))) and (_是被做的(d, 前[-1]) or (分的 and (前[-1].號.startswith(('東西', '食物', '飲料', '讀物', '穿戴', '植物', '錢')) or 前[-1].頭 is 前[-1].量))):
+    if '主' not in d.有 and '受' not in d.有 and (not getattr(d, '被', False)) and (d.形容 is None) and 前 and (not 後 or ((d.類 == '交出去' or (d.類 == '用錢換出去' and _含(表['介詞']['給'], d.塊.字[-1]))) and all((g.號.startswith(('人', '代', '一群人')) and g.數 is None for g in 後)) and (_省了(前[-1]) or not 前[-1].號.startswith('代') or (d.塊 is not None and 前[-1].數 is not None and (not _含(表['數人或一群的量詞'], 前[-1].頭.字 if 前[-1].頭 is not None else ''))))) or (d.類 == '放' and len(後) == 1 and (後[0].數 is None) and _進去(本, d) and 後[0].號.startswith(('容器', '家具', '地方', '車', '穿戴')))) and (_是被做的(d, 前[-1]) or (分的 and (前[-1].號.startswith(('東西', '食物', '飲料', '讀物', '穿戴', '植物', '錢', '家具', '容器')) or 前[-1].頭 is 前[-1].量))):
         for g in _並排的(本, 前):
             _角(本, d, '受', g)
             前.remove(g)
@@ -379,10 +383,12 @@ def _前面剩下的(本, 現):
 
 def _給誰從誰(本, 現):
     d, 後 = (現.d, 現.後)
-    if d.類 in ('交出去', '用錢換出去') and '到' not in d.有 and ((人 := next((g for g in 後 if g.號.startswith(('人', '代', '一群人')) and (g.數 is None or (g.號.startswith('人') and (_每份(g) or (d.塊 is not None and d.塊.字[-1] in 表['介詞']['給'].split() and (len(d.塊.字) > 1))))) and (g.方位 is None)), None)) is not None) and (d.類 == '交出去' or len(後) > 1 or '受' in d.有 or (d.塊 is not None and len(d.塊.字) > 1 and _含(表['介詞']['給'], d.塊.字[-1]))):
+    if d.類 in ('交出去', '用錢換出去') and '到' not in d.有 and ((人 := next((g for g in 後 if g.號.startswith(('人', '代', '一群人')) and (g.數 is None or (g.號.startswith('人') and (_每份(g) or (d.塊 is not None and d.塊.字[-1] in 表['介詞']['給'].split())))) and (g.方位 is None)), None)) is not None) and (d.類 == '交出去' or len(後) > 1 or '受' in d.有 or (d.塊 is not None and len(d.塊.字) > 1 and _含(表['介詞']['給'], d.塊.字[-1]))):
         收 = [人]
         while (i := (後.index(收[-1]) + 1)) < len(後) and 後[i].號.startswith(('人', '代')) and 並著(本, 後[i]):
             收.append(後[i])
+        if 人.數 is not None and (not _每份(人)) and (d.塊 is not None) and (len(d.塊.字) == 1) and any((g.數 is not None and g is not 人 and (not _每份(g)) for g in 後)) and (not any((t.是('每', '各') for t in 本.塊))):
+            本.寫('疑', d.號, '是一共這麼多，還是每個人這麼多', '主動被動')
         for g in 收 if _每份(收[-1]) else [人]:
             if g is not 人:
                 本.用(本.看(g.左 - 1))

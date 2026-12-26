@@ -5,6 +5,10 @@
  ],
  "說明": "移轉字.py 用的字：做完一件事，東西從誰手上到誰手上。移轉讀者（舊）、移轉部件（吃基本行）共用一份，不要各抄。得失方向先讀 英文階梯/概念表_分/移轉_得失.jsonl，這裡只放那份沒有的。",
  "看介詞": {
+  "rent": {
+   "from": "得",
+   "to": "失"
+  },
   "take": {
    "from": "得",
    "to": "失"
@@ -30,6 +34,10 @@
   }
  },
  "加動詞": {
+  "rent out": "失",
+  "draw": "得",
+  "cultivate": "得",
+  "restock": "得",
   "get on": "得",
   "board": "得",
   "get off": "失",
@@ -48,7 +56,8 @@
   "add": "失",
   "put": "失",
   "pour": "失",
-  "place": "失"
+  "place": "失",
+  "put back": "失"
  },
  "花錢買": [
   "buy",
@@ -170,6 +179,7 @@
   "return",
   "give back",
   "hand back",
+  "put back",
   "還",
   "歸還",
   "交還",
@@ -339,6 +349,33 @@
  },
  "新的才是進來": [
   "deliver"
+ ],
+ "拿原來的去做": [
+  "carve",
+  "engrave",
+  "cook"
+ ],
+ "走去": [
+  "go",
+  "walk",
+  "run",
+  "move",
+  "head",
+  "return"
+ ],
+ "一筆": [
+  "bonus",
+  "tip",
+  "refund",
+  "allowance",
+  "gift",
+  "reward",
+  "delivery",
+  "shipment",
+  "donation",
+  "return",
+  "order",
+  "paycheck"
  ],
  "送進來": {
   "in": [

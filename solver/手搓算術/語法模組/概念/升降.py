@@ -60,8 +60,11 @@ def _方向(查, 動) -> str:
     return _往哪(動['原形'], 小[0] if len(小) == 1 else '') or _中文往哪().get(動['原字'], '')
 
 def _誰的(查, 量):
-    們 = list(dict.fromkeys((r['誰'] for r in 查.角.get(量, []) if r['角色'] in ('屬', '內', '處'))))
+    們 = list(dict.fromkeys((r['誰'] for r in 查.角.get(量, []) if r['角色'] in ('屬', '內', '處') and (not (r['角色'] == '內' and _說了幾個(查, r['誰']))))))
     return 們[0] if len(們) == 1 else None if 們 else ''
+
+def _說了幾個(查, 號) -> bool:
+    return any((n['值'][:1].isdigit() and (not 查.數是(n, '一個')) for n in 查.數.get(號, [])))
 
 def _個數(查, 號) -> bool:
     return any((n['值'] == 'number' for n in 查.數.get(號, [])))
@@ -100,7 +103,8 @@ def _主詞(查, 動號):
 
 def _獨立的(查, 主, 的) -> bool:
     字 = 查.小寫(主)
-    return 的 == '' and 查.卡[主].get('單複') == '單' and any((d['號'] == 主 and d['怎麼'] == '前面的' for d in 查.全部('提到'))) and (not 查.修.get(主)) and bool(_是價錢(字) or re.fullmatch(漲跌讀者._價, 字) or _種(字) not in (None, '高') or 查.量什麼(查.卡[主]['原形']) or _是數量(查.卡[主]['原形']))
+    說多少 = any((_說了幾個(查, x) for x in 查.誰(主, '內')))
+    return 的 == '' and 查.卡[主].get('單複') == '單' and (說多少 or any((d['號'] == 主 and d['怎麼'] == '前面的' for d in 查.全部('提到')))) and all((早晚(m['修']) for m in 查.修.get(主, []))) and bool(_是價錢(字) or re.fullmatch(漲跌讀者._價, 字) or _種(字) not in (None, '高') or 查.量什麼(查.卡[主]['原形']) or _是數量(查.卡[主]['原形']))
 
 def _何時(查, 動號, 量) -> str:
     們 = [早晚(m['修']) for m in 查.修.get(量, []) if 早晚(m['修'])]
@@ -125,6 +129,8 @@ def _自己變(查, 量, 哪種, 單) -> bool:
     if 哪種 == '個數' or (not 查.是代(量) and _是數量(查.卡[量].get('原形') or '') and (查.型別(量) not in ('人', '動物', '車', '植物', '東西', '容器'))):
         return True
     類 = 查.量什麼(查.卡[單]['原形']) if 單 else ''
+    if not 查.是代(量) and 查.型別(量) == '東西' and ('measure' in (查.卡[量].get('屬於') or '').split()) and _獨立的(查, 量, 哪種):
+        return True
     if 查.是代(量):
         return 查.字(量).lower() == 'it' or 類 in _自己變的
     return 類 in _自己變的
@@ -230,6 +236,16 @@ def _兩頭(查, 動號) -> dict:
     們 = {色: [r for r in 查.角.get(動號, []) if r['角色'] == 色] for 色 in ('從', '到')}
     return {色: rs[0] for 色, rs in 們.items()} if all((len(rs) == 1 and len(_數們(查, rs[0]['誰'])) == 1 for rs in 們.values())) else {}
 
+def 各自的時候(查, 動號) -> dict:
+    頭 = _兩頭(查, 動號)
+    時們 = [r['誰'] for r in 查.角.get(動號, []) if r['角色'] == '時' and r['誰'] in 查.卡 and (查.型別(r['誰']) == '時間') and (not 查.數.get(r['誰']))]
+    if not 頭 or len(時們) != 2:
+        return {}
+    數位 = {r['誰']: int(_數們(查, r['誰'])[0]['位']) for r in 頭.values()}
+    前, 後 = sorted(數位, key=數位.get)
+    甲, 乙 = sorted(時們, key=lambda x: int(查.位(x)))
+    return {前: 甲, 後: 乙} if 數位[前] < int(查.位(甲)) < 數位[後] < int(查.位(乙)) else {}
+
 def _比兩頭(查, 動) -> str:
     from fractions import Fraction as F
     from 基本.換寫 import 會變的
@@ -244,13 +260,13 @@ def _變(查, 動) -> list:
     if (倍 := _倍(查, 動)):
         return _變倍(查, 動, 倍)
     向, 頭 = (_方向(查, 動) or _比兩頭(查, 動), _主詞(查, 動['號']))
-    if not 向 or not 頭 or 動['情形'] not in ('發生', '沒說') or (動['原形'] == 'add' and 查.是人(頭[0])):
+    if not 向 or not 頭 or 動['情形'] not in ('發生', '沒說') or (動['原形'] == 'add' and (查.是人(頭[0]) or (查.型別(頭[0]) == '地方' and (not any((查.型別(x) == '度量' for x in 查.誰(動['號'], '受'))))))):
         return []
     量, 的, 哪種 = 頭
     角們 = 查.角.get(動['號'], [])
     if any((r['角色'] in ('每', '比', '倍') for r in 角們)) or any((查.誰(r['誰'], '每') for r in 角們 if r['誰'] in 查.卡)):
         return []
-    時, 出 = (_何時(查, 動['號'], 量), [])
+    時, 出, 各時 = (_何時(查, 動['號'], 量), [], 各自的時候(查, 動['號']))
     for r in 角們:
         if r['誰'] == 量:
             continue
@@ -262,12 +278,23 @@ def _變(查, 動) -> list:
         成 = 查.字(r['誰']) in ('%', 'percent') or (單 == '' and '/' in n['值'])
         if 單 is None or (成 and 型 != '差') or (not _自己變(查, 量, 哪種, 單)) or (查.是人(量) and 查.量什麼(查.卡[單]['原形'] if 單 else '') == '長度' and (動['原形'] not in ('grow', 'shrink')) and (not 說自己(動['原字']))):
             return []
-        出.append(語.行('升降', 量, 的, 哪種, 向, '成' if 成 else 型, n['值'], '' if 成 else 單, 時, 動['號'], n['位'], '升降'))
+        出.append(語.行('升降', 量, 的, 哪種, 向, '成' if 成 else 型, n['值'], '' if 成 else 單, 各時.get(r['誰'], 時), 動['號'], n['位'], '升降'))
     if not 出 and (半 := [n for n in 查.全部('數') if '/' in n['值'] and n['怎麼跟'] == '省略']) and (len(半) == 1) and (len(查.動們) == 1):
         出 = [語.行('升降', 量, 的, 哪種, 向, '成', 半[0]['值'], '', 時, 動['號'], 半[0]['位'], '升降')]
     if not 出 and (not any((r['角色'] == '受' for r in 角們))) and (not 查.是代(量)) and _自己變(查, 量, 哪種, '') and (not any((n['值'][:1].isdigit() for n in 查.全部('數')))):
         出 = [語.行('升降', 量, 的, 哪種, 向, '沒說', '', '', 時, 動['號'], 動['位'], '升降')]
     return 出
+
+def _連本來(查, 出) -> list:
+    return [*_本來多少(查, 出), *出]
+
+def _本來多少(查, 出) -> list:
+    d = 語.拆(出[0])[1] if 出 else {}
+    內 = [x for x in 查.誰(d.get('量', ''), '內') if x in 查.卡]
+    們 = _數們(查, 內[0]) if len(內) == 1 else []
+    if len(們) != 1 or 查.型別(內[0]) in ('錢', '時間') or (not _是數量(查.卡[d['量']].get('原形') or '')) or any((not 查.數是(n, '一個') for n in 查.數.get(d['量'], []))) or (not 們[0]['值'][:1].isdigit()):
+        return []
+    return [語.行('量值', d['量'], d['誰的'], d['哪種'], 們[0]['值'], 內[0], '起初', d['動'], 們[0]['位'], '升降')]
 
 def _是(查, 動) -> list:
     頭 = _主詞(查, 動['號'])
@@ -291,7 +318,7 @@ def _是(查, 動) -> list:
             return []
     elif 哪種 != '個數' and (not _獨立的(查, 量, 的)) and (查.型別(量) in ('人', '動物', '車', '植物', '東西', '容器') or not _是數量(查.卡[量].get('原形') or '')):
         return []
-    時 = _何時(查, 動['號'], 量) or ('過去' if 動['時態'] == '過去' else '現在' if any(('現在' in 字的用處(w) for w in 查.有字)) else '')
+    時 = _何時(查, 動['號'], 量) or '起初' * (動['時態'] == '更早') or ('過去' if 動['時態'] == '過去' else '現在' if any(('現在' in 字的用處(w) for w in 查.有字)) else '')
     if 變成:
         return [語.行('升降', 量, 的, 哪種, '變', '到', 們[0]['值'], 單, _何時(查, 動['號'], 量), 動['號'], 們[0]['位'], '升降')]
     return [語.行('量值', 量, 的, 哪種, 們[0]['值'], 單, 時, 動['號'], 們[0]['位'], '升降')]
@@ -306,8 +333,32 @@ def _有(查, 動) -> list:
         return []
     if 查.型別(量) in ('人', '動物', '車', '植物', '東西', '容器', '食物'):
         return []
-    時 = _何時(查, 動['號'], 量) or ('過去' if 動['時態'] == '過去' else '現在')
-    return [語.行('量值', 量, 主[0], '', 們[0]['值'], 內[0], '過去' if 時.startswith('字') else 時, 動['號'], 們[0]['位'], '升降')]
+    時 = _何時(查, 動['號'], 量) or '起初' * (動['時態'] == '更早') or ('過去' if 動['時態'] == '過去' else '現在')
+    return [語.行('量值', 量, 主[0], '', 們[0]['值'], '' if 內[0].startswith('字') else 內[0], '過去' if 時.startswith('字') else 時, 動['號'], 們[0]['位'], '升降')]
+
+def _一個一個(查, 動) -> list:
+    主, 受, 類 = (查.誰(動['號'], '主'), 查.誰(動['號'], '受'), 查.類.get(動['號']))
+    if 動['情形'] != '發生' or len(主) != 1:
+        return []
+    if 類 == '是' and 動['原形'] == 'be':
+        量, 們 = (主[0], 查.誰(動['號'], '樣'))
+    elif 類 in ('有', '拿到') and len(受) == 1:
+        量, 們 = (受[0], [x for d in 查.全部('並列') for x in d['號們'].split('、')])
+    else:
+        return []
+    if len(們) < 2 or 量 not in 查.卡 or 查.卡[量].get('單複') != '多' or (查.型別(量) in (*_不算, '度量', '人', '動物', '東西', '容器', '食物')) or (not _是數量(查.卡[量].get('原形') or '')):
+        return []
+    字位 = {d['號']: d['位'] for d in 查.全部('字')}
+    數們 = [next((n for n in 查.全部('數') if n['跟'] == x and x in 查.卡 or n['位'] == 字位.get(x, '無')), None) for x in 們]
+    if any((n is None or not n['值'][:1].isdigit() for n in 數們)):
+        return []
+    度 = lambda x: x in 查.卡 and (not x.startswith('字'))
+    單們 = {_單位(查, x) if 度(x) else '' for x in 們}
+    單位名 = {查.卡[u]['原形'] if u else '' for u in 單們 if u is not None}
+    if None in 單們 or len(單位名) != 1:
+        return []
+    的 = _誰的(查, 量) if 類 == '是' else 主[0] if 查.是人(主[0]) or 查.是代(主[0]) else ''
+    return [] if 的 is None else [語.行('量值', 量, 的, '各個', n['值'], x if 度(x) else '', '', 動['號'], n['位'], '升降') for x, n in zip(們, 數們)]
 
 def _多大(行們, 查) -> list:
     from 概念 import 大小
@@ -338,7 +389,7 @@ def 讀(行們: list) -> list:
     查 = 料(行們)
     if any((d['原字'].isascii() for d in 查.全部('問'))):
         return []
-    出 = [x for v in 查.動們 for x in _變(查, v) or _是(查, v) or _有(查, v)]
+    出 = [x for v in 查.動們 for x in _連本來(查, _變(查, v)) or _是(查, v) or _有(查, v) or _一個一個(查, v)]
     有 = {語.拆(x)[1]['數位'] for x in 出}
     出 += [x for x in 接和剪.讀(查) if 語.拆(x)[1]['數位'] not in 有]
     有 = {語.拆(x)[1]['數位'] for x in 出}

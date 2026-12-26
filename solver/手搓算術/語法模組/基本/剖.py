@@ -83,14 +83,16 @@ def _剖好(句: str):
     if 罐 is not None and 原[罐].pos_ != 'NOUN':
         新文 = 骨架._剖(''.join(('jar' + t.whitespace_ if t.i == 罐 else t.text_with_ws for t in 原)))
         原 = _抄(原, 新文, list(range(len(原)))) or 原
-    return 樣子的.改成樣子(並排的.看成一類(_兩個受詞(_問句(原) or _其餘(原) or _沒動詞(原) or 原)))
+    return 樣子的.改成樣子(並排的.看成一類(_兩個受詞(_問句(原) or _其餘(原) or _剩下要做(原) or _沒動詞(原) or 原)))
 _替 = {'人': ['boy', 'teacher', 'farmer'], '動物': ['dog', 'cat', 'horse'], '食物': ['apple', 'egg', 'cookie'], '容器': ['box', 'bag', 'basket'], '東西': ['book', 'toy', 'card'], '讀物': ['book', 'letter', 'card'], '穿戴': ['hat', 'shirt', 'coat'], '車': ['car', 'truck', 'boat'], '植物': ['tree', 'flower', 'plant'], '家具': ['chair', 'table', 'desk'], '一群人': ['team', 'class', 'club']}
 _替不明 = {'不明': ['book', 'toy', 'card']}
 _名 = ['Tom', 'Ann', 'Ben', 'Mia', 'Leo', 'Sue']
 
 def 換字剖(句: str, 文, 連不明=False):
+    import 文法部件
     import 骨架
     from 基本.共用 import 編號, 是詞
+    from 基本.查 import 字的用處
     號 = 文.user_data['號']
     用, 字 = ({}, [])
     替 = _替 | (_替不明 if 連不明 else {})
@@ -100,6 +102,8 @@ def 換字剖(句: str, 文, 連不明=False):
             w = '7'
         elif 是詞(t) and t.pos_ == 'PROPN' and (類 == '人') and t.text.isalpha() and (t.i == 0 or 文[t.i - 1].pos_ != 'PROPN') and (t.i + 1 == len(文) or 文[t.i + 1].pos_ != 'PROPN'):
             w = 用.setdefault(t.text, next((n for n in _名 if n not in 用.values() and n not in 句), t.text))
+        elif t.pos_ == 'NOUN' and t.tag_ == 'NNS' and ('街上量路的' in 字的用處(t.lemma_)) and (t.head.pos_ == 'VERB') and 文法部件.走動(文法部件._原(t.head.text)):
+            w = 'miles'
         elif 是詞(t) and t.pos_ == 'NOUN' and (類 in 替) and t.text.isalpha() and t.text.islower():
             新 = 用.setdefault(t.lemma_, next((n for n in 替[類] if n not in 用.values() and n not in 句.lower()), t.lemma_))
             w = t.text if 新 == t.lemma_ else 新 + ('es' if 新.endswith('x') or 新 == 'class' else 's') if t.tag_ == 'NNS' else 新
@@ -248,6 +252,8 @@ def _兩個受詞(文):
             改[t.i], 改[物.i] = ((動.i, 'dobj'), (動.i, 'dative'))
             if (友 := next((c for c in 動.children if c.dep_ == 'dobj' and c.i + 1 == 物.i and (c.pos_ == 'NOUN') and 是人(c)), None)) is not None:
                 改[友.i], 改[物.i] = ((動.i, 'dative'), (友.i, 'appos'))
+        if t.pos_ == 'NOUN' and t.dep_ == 'ccomp' and (物.pos_ == 'VERB') and (物.i + 1 < t.i) and ((收 := next((c for c in t.children if c.dep_ == 'nsubj' and any((n.dep_ == 'nummod' and n.i == c.i + 1 for n in t.children))), None)) is not None) and (收.left_edge.i == 物.i + 1) and 是人(收):
+            改[t.i], 改[收.i] = ((物.i, 'dobj'), (物.i, 'dative'))
         if t.pos_ == 'NOUN' and t.dep_ == 'appos' and _有幾個(t) and _有幾個(物) and (not 是人(物)) and 文[物.i:t.i].text.count(',') and any((c.dep_ == 'conj' for c in [*t.children, *物.children, *(動.children if 動.pos_ == 'VERB' else [])])):
             改[t.i] = (物.i, 'conj')
         if t.pos_ == 'NOUN' and t.i > 5 and (文[t.i - 1].pos_ == 'NUM') and (後 is not None) and (後.text.lower() in ('that', 'which')) and (文[t.i - 2].text.lower() in ('and', ',')) and ((且 := (t.i - 2 - (文[t.i - 2].text == 'and' and 文[t.i - 3].text == ','))) > 3) and (文[且 - 1].pos_ == 'ADJ') and (文[且 - 2].lemma_ == 'be') and (文[且 - 3].text.lower() == 後.text.lower()) and ((前 := 文[且 - 4]).pos_ == 'NOUN') and _有幾個(前):
@@ -261,6 +267,14 @@ def _兩個受詞(文):
             性[後.i] = ('NOUN', 'NN')
         if t.text.lower().replace('.', '') in ('am', 'pm') and t.i and ((幾 := 文[t.i - 1]).pos_ == 'NUM') and (幾.dep_ == 'pobj') and (幾.head.pos_ == 'ADP'):
             改[t.i], 改[幾.i], 性[t.i] = ((幾.head.i, 'pobj'), (t.i, 'nummod'), ('NOUN', 'NN'))
+        if t.dep_ == 'conj' and t.pos_ == 'NOUN' and (物.pos_ == 'VERB') and (後 is not None) and (後.text == 'at') and (文[t.i - 1].text == 'and') and t.text.endswith('s') and (t.i + 2 < len(文)) and (':' in 文[t.i + 2].text or (t.i + 3 < len(文) and 文[t.i + 3].text.lower().replace('.', '') in ('am', 'pm'))):
+            性[t.i] = ('VERB', 'VBZ')
+            改.update({k.i: (t.i, 'npadvmod') for k in 文[t.i + 1:] if k.dep_ == 'npadvmod' and k.head == 物})
+        if t.dep_ == 'ccomp' and t.pos_ == 'VERB' and (物.dep_ == 'ROOT') and (物.pos_ == 'VERB') and (t.i < 物.i) and (文[物.i - 1].text == ',') and any((c.dep_ == 'nsubj' for c in t.children)) and (not any((c.dep_ in ('nsubj', 'nsubjpass', 'expl') for c in 物.children))) and any((c.dep_ == 'conj' and c.pos_ == 'VERB' for c in 物.children)):
+            改[t.i], 改[物.i] = ((t.i, 'ROOT'), (t.i, 'conj'))
+            改.update({c.i: (t.i, 'conj') for c in 物.children if c.dep_ == 'conj' and c.pos_ == 'VERB'})
+        if t.dep_ in ('ROOT', 'npadvmod') and t.pos_ == 'NOUN' and (t.i > 3) and (t.lemma_ == 'day') and (文[t.i - 2].text.lower() == 'the') and (文[t.i - 3].text.lower().replace('.', '') in ('am', 'pm')) and ((於 := next((x for x in (文[t.i - 3].head, 文[t.i - 4].head) if x.pos_ == 'ADP'), None)) is not None) and ((動 := 於.head).dep_ in ('ROOT', 'conj', 'xcomp', 'ccomp')):
+            改[t.i] = (動.i, 'npadvmod')
         if t.text.lower() in ('more', 'fewer') and t.dep_ == 'advmod' and (物.dep_ == 'amod') and (物.i == t.i + 1) and 說樣子(物.text) and t.i and (文[t.i - 1].pos_ == 'NUM') and (物.head.i > 物.i):
             改[t.i] = (物.head.i, 'amod')
         if t.text.lower() == 'including' and 後 is not None and (物.pos_ != 'NOUN') and any((_有幾個(k) for k in 文[t.i + 1:t.i + 5] if k.pos_ == 'NOUN')) and (len((群們 := [k for k in 文[:t.i] if k.tag_ == 'NNS' and _有幾個(k) and (主型(k) not in ('時間', '度量', '錢'))])) == 1) and ((含 := next((k for k in 文[t.i + 1:t.i + 5] if k.pos_ == 'NOUN' and _有幾個(k)))) is not None):
@@ -322,6 +336,8 @@ def _兩個受詞(文):
             改[t.i], 改[形.i] = ((形.i, 'npadvmod'), (物.i, 'acomp'))
         if t.pos_ == 'NUM' and t.dep_ == 'dobj' and (文[t.i + 1:t.i + 3].text.lower() == 'times as') and (t.i + 3 < len(文)) and (文[t.i + 3].dep_ == 'advmod') and (文[t.i + 3].head == 物):
             改[t.i] = (t.i + 3, 'npadvmod')
+        if t.pos_ == 'NUM' and t.dep_ == 'dobj' and (t.i + 2 < len(文)) and (文[t.i + 1].text.lower() in ('more', 'fewer')) and (文[t.i + 2].dep_ == 'npadvmod') and (文[t.i + 2].head == 物) and (文[t.i + 1].head == 文[t.i + 2]):
+            改[t.i], 改[t.i + 2] = ((t.i + 2, 'nummod'), (物.i, 'dobj'))
         if t.dep_ == 'pobj' and 物.dep_ == 'prt' and (t.i > 物.i) and any((c.dep_ == 'nummod' for c in t.children)) and (not any((c.dep_ == 'dobj' for c in 物.head.children))):
             改[t.i] = (物.head.i, 'dobj')
         if t.text.lower() in ('most', 'least') and t.i and (文[t.i - 1].text.lower() == 'at') and (t.i + 1 < len(文)) and (文[t.i + 1].pos_ == 'NUM') and (物 == 文[t.i + 1]):
@@ -561,6 +577,14 @@ def _其餘(原):
     格 = [(t.head.i, t.dep_, t.pos_, t.tag_, t.lemma_) for t in 甲[:前長]] + [(根甲, 'punct' if 原[i].is_punct else 'cc', 原[i].pos_, 原[i].tag_, 原[i].lemma_) for i in range(前長, k + 1)] + [(根甲 if t.i == 根乙 else t.head.i + k + 1, 'conj' if t.i == 根乙 else t.dep_, t.pos_, t.tag_, t.lemma_) for t in 乙]
     頭, 依, 詞性, 標, 原形 = map(list, zip(*格))
     return Doc(原.vocab, words=[t.text for t in 原], spaces=[bool(t.whitespace_) for t in 原], heads=頭, deps=依, pos=詞性, tags=標, lemmas=原形)
+
+def _剩下要做(原):
+    import 詞形
+    k = next((t.i for t in 原[2:-1] if 原[t.i - 1].text.lower() == 'to' and 原[t.i - 2].text.lower() == 'left' and 原[t.i + 1].is_punct), None)
+    if k is None or 原[k].pos_ == 'VERB' or (詞形.查動詞(原[k].text) or {}).get('原形') != 原[k].text:
+        return None
+    新文 = _剖好(''.join(('read' + t.whitespace_ if t.i == k else t.text_with_ws for t in 原)))
+    return _抄(原, 新文, list(range(len(原)))) if len(新文) == len(原) and 新文[k].pos_ == 'VERB' else None
 
 def _過去分詞(字: str) -> bool:
     import 詞形

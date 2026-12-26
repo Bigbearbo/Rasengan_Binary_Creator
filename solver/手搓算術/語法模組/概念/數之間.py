@@ -188,7 +188,9 @@ class _讀:
             return '組.一'
         if (極 := self.公()):
             return 極
-        if t.原 in _數名:
+        if t.原 in _字['原來的'] and self.是(*_數名, k=1):
+            self.i += 1
+        if t.原 in (*_數名, *_字['原來的']):
             self.i += 1
             return '那數'
         if t.原 in _哪個 or (t.值 is not None and t.值 == 1 and (self.是(*_數名, k=1) or (self.是('of', k=1) and self.是('the', k=2) and self.是(*_數名, k=3)))):
@@ -197,9 +199,12 @@ class _讀:
             if 哪 == '一' and self.可吃('of'):
                 self.吃('the')
             self.可吃(*_數名)
-            if self.是('of') and self.是('the', k=1):
-                self.i += 1
-                self.一組() or self.不會('the larger of 後面')
+            if self.可吃('of'):
+                有 = self.可吃(*_字['這些'])
+                if not self.一組():
+                    while self.可吃(*_字['數的樣子']):
+                        pass
+                    self.可吃(*_數名) or (有 and self.片[self.i - 1].字 == 'them') or self.不會('the larger of 後面')
             return f'組.{哪}'
         if t.字 in ('it', 'that'):
             self.i += 1
@@ -300,7 +305,7 @@ class _讀:
             原 = self.i
             self.可吃('and')
             self.可吃('then')
-            if self.看() is not None and self.看().原 in _做 and (self.看().種 == '動' or self.看().原 in ('double', 'triple')):
+            if self.看() is not None and self.看().原 in _做 and (self.看().種 == '動' or self.看().原 in ('double', 'triple') or self.是('by', k=1)):
                 a = self.做的(a)
             else:
                 self.i = 原
@@ -415,6 +420,12 @@ class _讀:
 
     def 問(self):
         self.i += 1
+        if self.片[0].字 == 'what' and self.是(*_數名) and self.是('do', 'did', k=1) and self.是(*_字['人'], k=2) and self.是(*_字['一開始'], k=3):
+            self.i += 4
+            for 字 in ('with', 'of', 'at', 'first', 'in', 'mind'):
+                self.可吃(字)
+            self.出.append(語.行('求式', '那數', *self.用數()))
+            return
         if self.片[0].字 == 'what':
             self.吃('be', 'equal')
         a = self.和()

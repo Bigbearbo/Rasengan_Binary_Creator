@@ -51,6 +51,7 @@ def 讀(行們) -> list:
             return _照比(行們, 詞們)
         if 每:
             return _每幾個(行們, 詞們, 每)
+        return _幾份幾份(行們, 詞們)
     except _不懂 as e:
         return [語.行('不懂', 我, str(e), '')]
     return []
@@ -99,6 +100,8 @@ def _照比(行們, 詞們) -> list:
     of = [d for d in of if d['誰'] not in [n['跟'] for n in 外]]
     他們 = any((d['線索'] == '多' and any((a['誰'] == d['號'] and (a['號'] == 比號 or a['角色'] == '主') for a in 角)) for d in 語.取欄(行們, '代') if not 共 or int(d['位']) < int(詞們[比號]['位'] or 0)))
     領 = [d for d in 動 if d['原形'] in 字['問的有'] and any((a['號'] == d['號'] and a['角色'] == '受' and (a['誰'] in 詞們) and (詞們[a['誰']]['原形'] in 字['一份']) for a in 角))]
+    if any((d['原形'] in 字['混'] for d in 動)) and (not of):
+        return _混(行們, 詞們, 比, 比數, 他數, 動) + 清
     if any((d['原形'] not in (*_有, *_分) and d not in 領 for d in 動)):
         raise _不懂('照比例做了什麼，讀不懂')
     if len(of) == 1 and 詞們[of[0]['誰']]['單複'] == '多':
@@ -146,6 +149,40 @@ def _照比(行們, 詞們) -> list:
     if not 種:
         raise _不懂('比的是哪幾種，沒讀到')
     return _寫(種, 比, '東西', 比數, 總, 名(詞們[總['跟']], 行們) if 總 else '') + 清
+
+def _混(行們, 詞們, 比, 比數, 他數, 動) -> list:
+    料們 = [n['跟'] for n in 比數 if n['怎麼跟'] == '比' and n['跟'] in 詞們]
+    if 他數 or len(料們) != len(比) or any((d['原形'] not in (*字['混'], 'be') for d in 動)):
+        raise _不懂('照比例混了什麼，讀不懂')
+    做 = {d['號'] for d in 動 if d['原形'] != 'mix'}
+    成 = {a['誰'] for a in 語.取欄(行們, '角') if a['角色'] == '受' and a['號'] in 做 and (a['誰'] in 詞們)} - {*料們}
+    if len(成) > 1:
+        raise _不懂('混成什麼，讀不懂')
+    return _寫([名(詞們[h], 行們) for h in 料們], 比, '混', 比數, None, 名(詞們[成.pop()], 行們).lower() if 成 else '')
+
+def _幾份幾份(行們, 詞們) -> list:
+    角 = 語.取欄(行們, '角')
+    們, 份字 = ([], {*字['一份一份']})
+    for n in 語.取欄(行們, '數'):
+        if n['跟'] not in 詞們 or n['怎麼跟'] != '幾個' or n['原字'].lower() in 數詞.冠:
+            continue
+        d = 詞們[n['跟']]
+        內 = [詞們[a['誰']] for a in 角 if a['號'] == d['號'] and a['角色'] == '內' and (a['誰'] in 詞們)]
+        if d['原形'].lower() in 份字 and len(內) == 1:
+            們.append((n, 名(內[0], 行們)))
+        elif (m := 名(d, 行們).split())[0] in 份字 and len(m) > 1:
+            們.append((n, ' '.join(m[1:])))
+        else:
+            return []
+    動 = 語.取欄(行們, '動')
+    if len(們) < 2 or not all((n['值'].isdigit() for n, _ in 們)) or any((d['原形'] not in (*字['混'], *_有) for d in 動)):
+        return []
+    料名 = {m for _, m in 們}
+    成 = {名(詞們[a['誰']], 行們) for a in 角 if a['誰'] in 詞們 and (a['角色'] == '受' and any((d['號'] == a['號'] and d['原形'] in 字['混'] and (d['原形'] != 'mix') for d in 動)) or (a['角色'] == '主' and 詞們[a['誰']]['型別'] != '人'))}
+    成 = {x for x in 成 if x not in 料名 and x.split()[0] not in 份字}
+    if len(成) > 1:
+        raise _不懂('混成什麼，讀不懂')
+    return _寫([m for _, m in 們], [n['值'] for n, _ in 們], '混', [n for n, _ in 們], None, 成.pop() if 成 else '') + [r for d in 語.取欄(行們, '疑') for r in 清憑(行們, d, 我)]
 
 def _每幾個(行們, 詞們, 每) -> list:
     數 = [n for n in 語.取欄(行們, '數') if n['值'].isdigit() and n['跟'] in 詞們 and (n['原字'].lower() not in 數詞.冠)]

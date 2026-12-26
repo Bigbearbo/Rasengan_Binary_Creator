@@ -301,7 +301,7 @@ def _一動(句: _句, 號: str) -> list:
             出.append(件(處, ('沒用', f'{值} 元沒有配到東西，是人手上的錢，歸移轉') if 手上 else ('疑', f'{值} 元是哪樣東西的，沒讀到', '待認領金額'), {號, *用}))
             return
         nonlocal 東, 合
-        今 = 原形 == 'be' and len(代主) == 1 and bool({*句.修們.get(號, []), *時.split()} & {*表['現在']})
+        今 = 原形 == 'be' and len(代主) == 1 and (動['時態'] == '更早' or bool({*句.修們.get(號, []), *時.split()} & {*表['現在']}))
         if not 賣的 and 是類 and 賣法 and (not (代主 and (各自 or 今))) and (not any((句.是價(u) for u in 用))):
             出.append(件(處, ('疑', f'{值} 元說的是什麼，沒寫', '待認領金額'), {號, *用}))
             return
@@ -315,7 +315,7 @@ def _一動(句: _句, 號: str) -> list:
             賣的[:] = [x for x in 全 if 前 < int(句.卡[x]['位']) < 處] or 全
             東, 合 = ('、'.join((句.卡[x]['原形'].lower() for x in 賣的)), 合 and len(賣的) > 1)
         修 = 句.修們.get(號, [])
-        哪 = 哪 or ('最早' if {*修} & {*表['最早']} else '現在' if {*修, *時.split()} & {*表['現在']} else '成交' if 動['情形'] == '發生' and (not 打算) and (句.動[號]['原形'] in ('pay',) or 句.是.get(號) in ('拿到', '用錢換進來')) else '')
+        哪 = 哪 or ('最早' if {*修} & {*表['最早']} or (動['時態'] == '更早' and 原形 in ('be', 'cost')) else '現在' if {*修, *時.split()} & {*表['現在']} else '成交' if 動['情形'] == '發生' and (not 打算) and (句.動[號]['原形'] in ('pay',) or 句.是.get(號) in ('拿到', '用錢換進來')) else '')
         幾個 = 每幾個(價法, 處)
         if 幾個[3] not in ('1', '合') and (not 每們) and (句.是.get(號) in ('用錢換進來', '用錢換出去')) and any((句.是價(u) for u in 句.卡)) and (not any((w in 表['合起來'] for u in 句.卡 if 句.是價(u) for w in 句.修們.get(u, [])))):
             出.append(件(處, ('疑', f'{值} 元是一個的價錢，還是一共的，沒說', '待認領金額'), {號, *用}))
@@ -502,7 +502,7 @@ def _全部(行們: list) -> tuple:
     出 = [x if x.行[0] != '變價' or 句.說的是錢() else 件(x.位, ('沒用', f'{x.行[2]} 看不出說的是錢'), x.用) for x in 出]
     出 = [件(x.位, ('疑', f'{界[x.位 % 1000]}：不是剛好這麼多', '不是剛好'), x.用) if x.行[0] in ('價', '變價') and x.位 % 1000 in 界 else x for x in 出]
     for n in 句.數:
-        if (_幾成(n) or '$' in n['原字'] or 句.是錢(n['跟'])) and '一個' not in 字的用處(n['原字']) and (int(n['位']) not in 用過):
+        if (_幾成(n) or '$' in n['原字'] or 句.是錢(n['跟'])) and '一個' not in 字的用處(n['原字']) and (int(n['位']) not in 用過) and (not (n['怎麼跟'] == '倍' and (not 句.說的是錢()))):
             身上 = any((d['角色'] == '帶' and (句.是.get(d['號']) in ('移動', '交出去', '用掉', '用錢換出去') or (句.卡.get(d['號'], {}).get('型別') == '地方' and '移動' in 句.是.values())) for d in 句.角 if d['誰'] == n['跟']))
             自己的 = _幾成(n) and n['怎麼跟'] == '其中' and 句.是錢(n['跟']) and any((d['號'] == n['跟'] and d['角色'] == '屬' for d in 句.角))
             出.append(件(int(n['位']), ('沒用', f"{n['原字']} 是手上的錢的幾分之幾，歸幾成") if 自己的 else ('沒用', f"{n['值']} 元是人手上的錢，歸移轉") if 身上 else ('疑', f"{n['原字']} 沒讀到是什麼", '分不清' if _幾成(n) else '待認領金額'), {n['跟']}))

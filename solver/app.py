@@ -25,11 +25,11 @@ It does use one small neural network, the spaCy model `en_core_web_sm`, as a **d
 (splitting sentences, part of speech, dependencies); every lookup is logged, to be slowly absorbed into its own dictionary.
 It reads an English math word problem sentence by sentence, writes each sentence into a ledger, computes the answer,
 and tells you what it read. When it cannot read a sentence, information is missing, or a check disagrees,
-it **refuses** — refusal is the default, not a crash.
+it says so: **"cannot do it yet"** when it is our gap, **"refused"** only when the problem itself leaves something out.
 
 **中文**：**Python 規則程式**，解題邏輯和規則全部是程式、不呼叫大型語言模型；唯一用到的小型神經網路是 spaCy 小模型 `en_core_web_sm`，
 只當**字典／句法查詢**（拆句、詞性、依存關係），每次查詢都記下來，打算慢慢吸收成自己的字典。一句一句讀英文應用題、記進帳本、算答案，
-再說出每句讀成什麼；讀不懂或缺資訊就**拒答**（拒答是預設行為），並指出卡在哪一句。
+再說出每句讀成什麼；讀不懂就說**不會**，指出卡在哪一句；題目缺條件才說**拒答**，指出缺什麼。
 
 📘 **訂正說明 / How to teach it (corrections)**：[CORRECTIONS.md](https://huggingface.co/spaces/Bigbearbo/speaking-python/blob/main/CORRECTIONS.md)
 （線上版支援暫時訂正：在題目下加一行 `訂正: leased = occupied`，只在這次有效，不會變成規則；要變成規則請用本機版 /
@@ -196,9 +196,9 @@ def _solve_steps(text, version=FACT):
                 after += f"（{str(d1['refusal'])[:160]}）"
             corrs.append((i, before, x.get("學") or [], after))
         col, ans = _col_ans(d)
-        verdict = _verdict(ans, gold)
-        results.append((col, ans, gold, verdict))
         raw = d.get("raw") or {}
+        verdict = _verdict(ans, gold, _state(raw))
+        results.append((col, ans, gold, verdict, _state(raw)))
         why = "" if ans is not None and col == "主" else str(d.get("refusal") or raw.get("拒因") or "")[:400].replace("|", "/")
         bnote = ""
         if before is not None:
@@ -206,29 +206,29 @@ def _solve_steps(text, version=FACT):
         # #450（使用者 12-10「改成表格切橫線就行，直線會讓文字站起來」）：不用直欄表格；一題一塊、欄位一行一個上下排、塊間橫線
         display, sentence = _answer_text(d) if col == "主" else (ans if ans is not None else "—", "")
         fields = [f"**Problem {i} / 第 {i} 題** · {label}",
-                  f"Answer / 答案: **{display}**{bnote}",
+                  f"Answer / 答案: **{display}**{bnote}" if ans is not None or not _state(raw) else f"**{_why(raw, why)[0]}**{bnote}",
                   f"Column / 欄: {col}"]
         if sentence:
             fields.insert(2, sentence)
         if gold is not None:
             fields += [f"Gold / 標答: {gold}", f"Result / 對錯: {verdict}"]
         if why:
-            白 = _逐句拒因(raw)
-            fields += ["Not understood / 看不懂:"] + 白 if 白 else [f"Refusal / 拒因: {why}"]
+            白 = [_why(raw, why)[1]] if _state(raw) else _逐句拒因(raw)
+            fields += (["What is missing / 缺什麼:" if _state(raw) == "拒答" else "Stuck at / 卡在哪:"] if _state(raw) else ["Not understood / 看不懂:"]) + 白 if 白 else [f"Refusal / 拒因: {why}"]
         fields.append(f"Problem / 題目: {it['題'][:120]}{'…' if len(it['題']) > 120 else ''}")
         blk = "  \n".join(fields)
         rows.append(blk)
         for k in range(6):
             boxes[k].append(f"── Problem {i} / 第 {i} 題 ──\n{r[k + 1]}")
     n = len(items)
-    main = sum(1 for c, a, g, v in results if c == "主")
-    note = sum(1 for c, a, g, v in results if c == "通報")
+    main = sum(1 for c, a, g, v, *_ in results if c == "主")
+    note = sum(1 for c, a, g, v, *_ in results if c == "通報")
     ref = n - main - note
-    right = sum(1 for c, a, g, v in results if c == "主" and v.startswith("✅"))
-    wrong = sum(1 for c, a, g, v in results if c == "主" and v.startswith("❌"))
-    nright = sum(1 for c, a, g, v in results if c == "通報" and v.startswith("✅"))
-    nwrong = sum(1 for c, a, g, v in results if c == "通報" and v.startswith("❌"))
-    graded = sum(1 for c, a, g, v in results if g is not None)
+    right = sum(1 for c, a, g, v, *_ in results if c == "主" and v.startswith("✅"))
+    wrong = sum(1 for c, a, g, v, *_ in results if c == "主" and v.startswith("❌"))
+    nright = sum(1 for c, a, g, v, *_ in results if c == "通報" and v.startswith("✅"))
+    nwrong = sum(1 for c, a, g, v, *_ in results if c == "通報" and v.startswith("❌"))
+    graded = sum(1 for c, a, g, v, *_ in results if g is not None)
     summ = (f"**Summary / 總結**: total / 總 {n}; answered / 答 {main + note}, refused / 拒 {ref}. "
             f"Main column / 主答欄: {main} answered, {right} right, {wrong} wrong"
             f"{'' if graded else ' (no gold given / 沒給答案)'}; "
@@ -239,13 +239,13 @@ def _solve_steps(text, version=FACT):
     if corr_md:
         corr_md = "\n\n" + corr_md
     if n == 1:
-        detail = _逐句拒因(raw) if why else []
+        detail = _逐句拒因(raw) if why and not _state(raw) else []
         head = r[0] + ("\n\n" + "  \n".join(["**Not understood / 看不懂**"] + detail) if detail else "") + f"\n\nVersion / 版本 · {label}" + (f"\n\nGold / 標答: {gold} → {verdict}" if gold is not None else "") + corr_md + "\n\n" + summ
         yield (head,) + tuple(r[1:])
         return
     # 12-21 使用者 08:40「跑完題目，原本的跑題條那裡輸出整體成績，這樣我就不用往下拉」（規格：發布\Space頁面規格.md）
     if graded:
-        總, 細 = _score_line([_kind(a, g) for c, a, g, v in results])
+        總, 細 = _score_line([_kind(a, g, 態) for c, a, g, v, 態 in results])
         top = f"### ✅ Done / 跑完：{總}（total / 共 {n}）\n\n{細}"
     else:
         top = f"### ✅ Done / 跑完：answered / 答 **{main + note}** · refused / 拒 **{ref}**（total / 共 {n}；no gold / 沒給答案）"
@@ -271,15 +271,35 @@ def _may_refuse(gold):
 
 
 _KINDS = {"答對": "answered right / 答對", "該拒而拒": "rightly refused / 該拒絕而拒絕", "答錯": "answered wrong / 答錯",
-          "該拒卻答": "should have refused / 該拒絕卻答了", "不會": "could not answer / 不會答"}
+          "該拒卻答": "should have refused / 該拒絕卻答了", "誤拒": "blamed the problem, but it has an answer / 有答案卻說題目沒說清楚",
+          "不會": "could not answer / 不會答", "該拒說不會": "should be refused, but only said it cannot / 該拒絕，我們只說不會"}
+_BLAME = "🚫 Refused: the problem does not say / 拒答：題目沒說清楚"
+_CANNOT = "🤷 Cannot do it yet / 不會"
 
 
-def _kind(ans, gold):
-    """一題算哪一種（貼題和上傳檔案共用）。對＝答對＋該拒而拒；錯＝答錯＋該拒卻答；拒＝不會（使用者 12-26 06:46「把題目該拒絕的寫拒絕算對，輸出成績時再細分」）。"""
+def _state(raw):
+    """拒答＝讀懂了，是題目沒說；不會＝我們讀不懂或還沒學（使用者 12-26 07:05「拒答改成，拒答和不會，這樣就清楚了」）。舊的程式版本沒有這一格 → 空的。"""
+    態 = (raw or {}).get("態")
+    return 態 if 態 in ("拒答", "不會") else ""
+
+
+def _why(raw, refusal):
+    """→ (標題, 一句原因)。拒答講題目缺什麼，不會講卡在哪。"""
+    raw, 態 = raw or {}, _state(raw)
+    if not 態:
+        return "Refused / 拒答", str(refusal or "")
+    return (_BLAME, raw.get("缺什麼") or str(refusal or "")) if 態 == "拒答" else (_CANNOT, raw.get("卡在哪") or str(refusal or ""))
+
+
+def _kind(ans, gold, state=""):
+    """一題算哪一種（貼題和上傳檔案共用）。對＝答對＋該拒而拒；錯＝答錯＋該拒卻答＋誤拒；其他＝不會（使用者 12-26 06:46「把題目該拒絕的寫拒絕算對，輸出成績時再細分」、07:05 拒答和不會分開）。
+    該拒的題只說「不會」不算對：那是看不懂，不是看出題目缺什麼。state 空的＝舊程式沒分，照以前算。"""
     if gold is None:
         return None
     if ans is None:
-        return "該拒而拒" if _may_refuse(gold) else "不會"
+        if _may_refuse(gold):
+            return "該拒說不會" if state == "不會" else "該拒而拒"
+        return "誤拒" if state == "拒答" else "不會"
     if _same(ans, gold):
         return "答對"
     return "該拒卻答" if all(_may_refuse(x) for x in str(gold).split("&")) else "答錯"
@@ -288,13 +308,18 @@ def _kind(ans, gold):
 def _score_line(kinds):
     """成績一行：先總數，再細分。"""
     n = {k: sum(1 for x in kinds if x == k) for k in _KINDS}
-    return (f"right / 對 **{n['答對'] + n['該拒而拒']}** · wrong / 錯 **{n['答錯'] + n['該拒卻答']}** · could not answer / 不會 **{n['不會']}**",
-            " · ".join(f"{_KINDS[k]} {v}" for k, v in n.items()))
+    return (f"right / 對 **{n['答對'] + n['該拒而拒']}** · wrong / 錯 **{n['答錯'] + n['該拒卻答'] + n['誤拒']}** · could not answer / 不會 **{n['不會'] + n['該拒說不會']}**",
+            " · ".join(f"{_KINDS[k]} {v}" for k, v in n.items() if v or k not in ("誤拒", "該拒說不會")))
 
 
-def _verdict(ans, gold):
+def _verdict(ans, gold, state=""):
     if gold is None:
         return "—"
+    kind = _kind(ans, gold, state)
+    if kind == "該拒說不會":
+        return "🤷 不會（the problem lacks information; we only said we cannot / 題目缺條件，我們只說不會，不算對）"
+    if kind == "誤拒":
+        return f"❌ 錯（we blamed the problem; gold / 我們說題目沒說清楚，標答 {gold}）"
     if ans is None and _may_refuse(gold):
         return "✅ 對（refusal expected / 本來就不該答）"
     if ans is None:
@@ -454,7 +479,8 @@ def _render(d):
     elif d["answered"]:
         head = f"### Answer / 答案: **{display}**\n\nRoute / 走的路: `{d['route']}` · {d['seconds']} s"
     else:
-        head = "### Refused / 拒答\n\n" + ("" if _逐句拒因(d.get("raw")) else f"Reason / 原因: {d['refusal']}\n\n") + f"{d['seconds']} s"
+        題頭, 因 = _why(d.get("raw"), d["refusal"])
+        head = f"### {題頭}\n\n" + (f"{因}\n\n" if _state(d.get("raw")) else "" if _逐句拒因(d.get("raw")) else f"Reason / 原因: {因}\n\n") + f"{d['seconds']} s"
     if sentence:
         head += "\n\n" + sentence
     extra = d["extra"] or "—"
@@ -514,8 +540,8 @@ MAX_FILE_PROBLEMS = 5000  # 12-22 使用者 12:09「本來就只能一次500題�
 
 def _file_judge(d, gold):
     col, ans = _col_ans(d)
-    if col == "拒" and _may_refuse(gold):      # 3&拒：答 3 或拒答都給過；標答寫 refuse：拒答才對
-        return "對", col, ans
+    if col == "拒" and gold is not None:      # 3&拒：答 3 或拒答都給過；標答寫 refuse：拒答才對，只說不會不算（使用者 12-26 07:05）
+        return {"該拒而拒": "對", "誤拒": "錯"}.get(_kind(ans, gold, _state(d.get("raw"))), "拒"), col, ans
     if col != "主":
         return ("通報" if col == "通報" else "拒"), col, ans
     if gold is None:
@@ -556,7 +582,7 @@ def test_file(f, version=FACT):
             if d.get("raw", {}).get("判") == "錯誤":
                 raise RuntimeError(d["refusal"])
             v, col, ans = _file_judge(d, t["標"])
-            kind = _kind(ans, t["標"]) if col != "通報" else None
+            kind = _kind(ans, t["標"], _state(d.get("raw"))) if col != "通報" else None
         except Exception as ex:     # noqa: BLE001
             v, col, ans, kind = "例外", "例外", f"{type(ex).__name__}", None
         count[v] += 1
@@ -566,7 +592,7 @@ def test_file(f, version=FACT):
         rows.append({"version": "中文版" if _is_zh(text) else version, "id": t["號"], "verdict": v, "kind": kind, "column": col, "answer": None if ans is None else str(ans),
                      "gold": t["標"], "type": t.get("類") or "", "problem": text,
                      # 12-22 使用者 12:09「跑慢的再覆驗就行」：帶拒因，回歸端才分得出「逾時」和「真的拒答」
-                     "refusal": str(d.get("refusal") or "")[:200] if v == "拒" and isinstance(d, dict) else "",
+                     "refusal": str(_why(d.get("raw"), d.get("refusal"))[1])[:200] if ans is None and isinstance(d, dict) else "", "state": _state(d.get("raw")) if isinstance(d, dict) else "",
                      # 12-21 使用者 21:18「對數字和對單位分開對，回答句不用對」：帶單位給驗證.py 對單位
                      "unit": ((d.get("raw") or {}).get("單位") if col == "主" else None) if isinstance(d, dict) else None,
                      "display": ((d.get("raw") or {}).get("答顯示") if col == "主" else None) if isinstance(d, dict) else None,

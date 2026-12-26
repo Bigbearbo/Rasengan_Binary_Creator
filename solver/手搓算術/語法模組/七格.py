@@ -137,10 +137,21 @@ def _收的人(句: str) -> set:
     給 = {人[r['誰']] for r in 角 if r['角色'] in ('到', '處')}
     return 給 or {人[r['誰']] for r in 角 if r['角色'] == '主' and r['號'] in 分}
 
+def _走那段路(q: dict, 身: list) -> bool:
+    import 描述搬到前面
+    import 文法部件
+    from 概念 import 相距
+    if not q['動'] or not 文法部件.走動(文法部件._原(q['動'])) or (not any((描述搬到前面.住多遠(s) or 相距.讀(_讀(s)) for s in 身))):
+        return False
+    有的人 = {d['原形'].lower() for s in 身 for d in 語.取欄(_讀(s), '詞') if d['型別'] == '人' and d['原字'][:1].isupper()}
+    return not 有的人 or bool(q['誰'] & 有的人) or any((x.startswith('代詞') for x in q['誰']))
+
 def 沒說過(題: str) -> str:
     身, 問 = _切(題)
     q = _問的(問)
     if not q or not q['什麼'] or 語.取欄(_讀(問), '連'):
+        return ''
+    if _走那段路(q, 身):
         return ''
     全 = [g for s in 身 for g in 格們(s)]
     事們 = [g for g in 全 if g['什麼'] == q['什麼']]

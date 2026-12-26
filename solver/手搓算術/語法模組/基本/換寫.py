@@ -164,7 +164,16 @@ def 兩色各是一種(句) -> list:
     if not _有比.search(句):
         return []
     from 詞網帳 import wn
-    return [(m.end(1), m.end(1), [(' ' + m[3], None)]) for m in re.finditer('\\b([a-z]+) (?:and|to) ([a-z]+) ([a-z]+)\\b(?= (?:is|are|in|was|were)\\b)', 句) if _是多數(m[3]) and (not _是多數(m[1])) and (not _是多數(m[2])) and wn.synsets(m[1], 'a') and wn.synsets(m[2], 'a')]
+    return [(m.end(1), m.end(1), [(' ' + m[3], None)]) for m in re.finditer('\\b([a-z]+) (?:and|to) ([a-z]+) ([a-z]+)\\b(?= (?:is|are|in|was|were)\\b)', 句) if (_是多數(m[3]) or (re.match(' in (?:the|a) ratio\\b', 句[m.end():]) and wn.synsets(m[3], 'n'))) and (not _是多數(m[1])) and (not _是多數(m[2])) and wn.synsets(m[1], 'a') and wn.synsets(m[2], 'a')]
+
+def 幾份的什麼(句) -> list:
+    們 = [*re.finditer(f'(?i)\\b(?:\\d+|{_或(數詞.整數詞())}) parts?(?= (?!of\\b)[a-z]+)', 句)]
+    全 = re.findall('(?i)\\bparts?\\b', 句)
+    return [(m.end(), m.end(), [(' of', None)]) for m in 們] if len(們) > 1 and len(全) == len(們) else []
+
+def 比的第二種(句) -> list:
+    from 詞網帳 import wn
+    return [(m.start(1), m.start(1), [('the ', None)]) for m in re.finditer('\\bratio of (?:the )?[a-z]+(?: [a-z]+)? to ([a-z]+)(?= (?:in|for|on)\\b)', 句) if not _是多數(m[1]) and wn.synsets(m[1], 'n') and wn.synsets(m[1], 'v')]
 
 def 打幾折(句) -> list:
     return [x for m in re.finditer('\\b(?:at|for) (\\d[\\d.]*%) (off)\\b(?! (?:of|the|his|her|its|their|each|every|a|an)\\b)', 句) for x in ((m.start(), m.start(1), [(句[m.start():m.start(1)], m.start()), ('a ', None)]), (m.start(2), m.end(2), [('discount', m.start(2))]))]
@@ -174,6 +183,11 @@ def 大寫的不(句) -> list:
 
 def 沒寫零(句) -> list:
     return [(m.end() - 1, m.end() - 1, [('0', None)]) for m in re.finditer('(?<![\\d.])\\.(?=\\d)', 句) for m in [re.compile('\\.').match(句, m.start())]]
+
+def 走去哪裡每天(句) -> list:
+    from 基本.查 import 字式
+    m = re.search(f"(?<= )each(?= {字式('一段時間', '一天裡的時段')}\\s*[.?]?$)", 句)
+    return [(m.start(), m.end(), [('every', m.start())])] if m and re.search('\\bto (?:the |his |her |their )?[a-z]+ $', 句[:m.start()]) else []
 
 def 句尾單位(句) -> list:
     m = re.search('(?<=\\d )[A-Za-z]{1,3}(?=\\.$)|(?<=[a-z] )[A-Z](?=\\.$)', 句)
@@ -270,6 +284,9 @@ def 上午下午(句) -> list:
 
 def 裝滿時(句) -> list:
     return [y for m in re.finditer('\\b(holds?|contains?)(?= \\S+ [a-z]+)[^.,;]*?((?:,? when| if) (?:it is |they are )?(?:completely )?full)(?=[.,])', 句) for y in ((m.start(1), m.end(1), [('can ', None), (re.sub('s$', '', m[1]), m.start(1))]), (m.start(2), m.end(2), []))]
+
+def 燒完了(句) -> list:
+    return [(m.start(), m.end(), [('went', m.start())]) for m in re.finditer('(?<=[a-z] )(?<!\\bwere )(?<!\\bwas )(?<!\\bare )(?<!\\bis )(?<!\\bhas )(?<!\\bhave )(?<!\\bhad )(?:burned|burnt)(?= out(?: |[.,!]))', 句)]
 
 def 還在(句) -> list:
     出 = []

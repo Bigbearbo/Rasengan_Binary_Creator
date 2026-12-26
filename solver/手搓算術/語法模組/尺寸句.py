@@ -25,6 +25,8 @@ def _單位(w, 冪字=''):
         return None if 冪字 else ('liter', F(100), 圖形._長度mm('cm')[1], 3)
     if w in ('milliliter', 'milliliters', 'millilitres', 'ml', 'mL'):
         return None if 冪字 else ('milliliter', F(10), 圖形._長度mm('cm')[1], 3)
+    if w in ('unit', 'units'):
+        return ('unit', F(1), '沒說單位', {'square': 2, 'cubic': 3}.get(冪字, 1))
     if not w or (w in ('in', 'square', 'cubic', 'm') and w != 'm') or (not (x := 圖形._長度mm(w))):
         return None
     return (圖形._單位(w).canon, F(x[0]), x[1], {'square': 2, 'cubic': 3}.get(冪字, 1))
@@ -42,6 +44,7 @@ def _切(s):
     s = re.sub('\\b(Mrs?|Ms|Dr)\\.', '\\1', s)
     s = re.sub("\\b[A-Z][a-z]+'s (?=[a-z])", lambda m: 'the ' if m.start() else 'A ', s)
     s = re.sub(f'(?i)\\b(?:sheet|piece|slab|strip|block|tray|pan) of ([a-z]+)\\b', '\\1', s)
+    s = re.sub('(?i)\\b(an?|the|his|her|this) ([a-z]+(?: [a-z]+)?) (?:that is |which is )?(?:shaped like an?|in the shape of an?) (rectangle|square|circle|triangle)\\b', lambda m: f"{m[1]} { {'rectangle': 'rectangular', 'circle': 'circular', 'triangle': 'triangular'}.get(m[3].lower(), m[3])} {m[2]}", s)
     for w in _詞['東西的量']:
         s = re.sub(f'(?i)\\b{w}\\b', w.split()[-1], s)
     s = re.sub('(?i)\\b(one|two|three|four|five|seven|nine)-(half|halves|thirds?|fourths?|fifths?|sixths?|eighths?|tenths?|quarters?)\\b', '\\1 \\2', s)
@@ -216,8 +219,8 @@ class _句:
         while self.字(q):
             w = self.字(q)
             次 = self.字(q + 1)
-            if w == 'rectangular' and 次 and re.fullmatch('[a-z]{3,}', 次) and (次 not in _詞['黏字']['通']) and (次 not in _詞['體類別']) and (not _是名(次)) and (次 not in _詞['略形容']) and (次 not in _詞['形容']):
-                形 = '長方'
+            if w in ('rectangular', 'triangular') and 次 and re.fullmatch('[a-z]{3,}', 次) and (次 not in _詞['黏字']['通']) and (次 not in _詞['體類別']) and (not _是名(次)) and (次 not in _詞['略形容']) and (次 not in _詞['形容']):
+                形 = _詞['形容'][w]
                 q += 1 + bool(re.fullmatch('[a-z]{3,}', self.字(q + 2) or '') and self.字(q + 2) not in _詞['黏字']['通'] and (not self.是(q + 2, *_詞['量'], *_be, 'into', 'that', 'which', 'covers')))
                 break
             if w in _詞['形容'] and 次 and (_是名(次) or 次 in _詞['略形容'] or 次 in _詞['形容']):
@@ -233,7 +236,7 @@ class _句:
             break
         w = self.字(q)
         名 = w and self.名(w)
-        if not 名 and w and (形 == '長方' or len(前性) == 2) and re.fullmatch('[a-z]{3,}', w) and (w not in _詞['黏字']['通']) and (w not in _詞['體類別']):
+        if not 名 and w and (形 in ('長方', '三角') or len(前性) == 2) and re.fullmatch('[a-z]{3,}', w) and (w not in _詞['黏字']['通']) and (w not in _詞['體類別']):
             名 = _單數(w)
         if not 名 or (冠 is None and w == 名):
             return

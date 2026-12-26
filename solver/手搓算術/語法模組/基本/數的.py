@@ -69,12 +69,26 @@ def _成比(句, 文, 有) -> tuple:
         return ([], [])
     return ([語.行('數', v, v, 位, 號(t), '比', '認數') for (v, 位), t in zip(值, 們)], [比.span()])
 
-def _兩種一起數(文, 跟: str) -> str:
+def _幾種一起數(文, 跟: str) -> list:
+    種 = lambda t: t.tag_ == 'NNS' and 主型(t) not in ('錢', '時間', '度量')
     物 = next((t for t in 文 if 號(t) == 跟), None)
-    if 物 is None or 物.tag_ != 'NNS' or 物.i + 2 >= len(文) or (文[物.i + 1].text.lower() != 'and') or (主型(物) in ('錢', '時間', '度量')):
-        return ''
-    另 = 文[物.i + 2]
-    return 號(另) if 另.tag_ == 'NNS' and 另.dep_ == 'conj' and (另.head == 物) and 是詞(另) and (主型(另) not in ('錢', '時間', '度量')) else ''
+    if 物 is None or not 種(物):
+        return []
+    們, i = ([], 物.i + 1)
+    while i + 1 < len(文):
+        逗, 和 = (文[i].text == ',', False)
+        if 逗 and 物.dep_ == 'conj':
+            return []
+        i += 逗
+        if 文[i].text.lower() == 'and':
+            和, i = (True, i + 1)
+        if not (逗 or 和) or i >= len(文) or (not 種(文[i])) or (not 是詞(文[i])) or (文[i].dep_ != 'conj') or (文[i].head not in (物, *們)):
+            return []
+        們.append(文[i])
+        if 和:
+            return [號(t) for t in 們]
+        i += 1
+    return []
 
 def 認數(句, 文, 行們):
     import 數
@@ -155,8 +169,8 @@ def 認數(句, 文, 行們):
         負 = re.search('(?:^|[\\s(])(?:[-−]\\$?|\\$[-−])$', 句[:n.起]) is not None and 句[n.起] in '$0123456789'
         if 負 and (not 跟) and ((後 := next((t for t in 文 if t.idx == n.迄 + 1), None)) is not None) and (號(後) in 有):
             跟, 怎 = (號(後), '幾個')
-        if n.種類 == '整數' and n.值 > 1 and (怎 == '幾個') and (另 := _兩種一起數(文, 跟)):
-            出 += [語.行('數', n.值, 句[n.起:n.迄], n.起, h, '合起來', '認數') for h in (跟, 另)]
+        if n.種類 == '整數' and n.值 > 1 and (怎 == '幾個') and (另 := _幾種一起數(文, 跟)):
+            出 += [語.行('數', n.值, 句[n.起:n.迄], n.起, h, '合起來', '認數') for h in (跟, *另)]
             continue
         出.append(語.行('數', -n.值 if 負 else n.值, 句[n.起:n.迄], n.起, 跟, 怎, '認數'))
     出 += [語.行('數', 數詞.次數詞[t.text.lower()], t.text, t.idx, 號(t), '次數', '認數') for t in 文 if t.text.lower() in 數詞.次數詞 and 是次數(t) and (not any((a <= t.idx < b for a, b in 蓋)))]
@@ -184,6 +198,12 @@ def 認數(句, 文, 行們):
         if (t.text.lower() in 表()['沒說死的數'] or (t.text.lower() in ('number', 'amount', 'total') and 是份(t))) and (not any((a <= t.idx < b for a, b in 蓋))) and (t.dep_ in ('det', 'amod', 'predet') or any((c.text.lower() == 'of' for c in t.children))):
             出.append(語.行('數', t.text.lower(), t.text, t.idx, *_跟(文, t.idx, t.idx + len(t.text), 有), '認數'))
     return 出 + _字母編號(文, 有)
+
+def 加乘號(行們: list) -> list:
+
+    def 要乘(d):
+        return re.fullmatch('-?\\d[\\d./]*', d['值']) and (d['怎麼跟'] in ('倍', '幾成') or (d['怎麼跟'] in ('其中', '省略', '除了') and ('/' in d['值'] or re.search('%|percent|％|百分之|成$', d['原字']))))
+    return [語.改(x, 乘='*') if 語.種類(x) == '數' and 要乘(語.拆(x)[1]) else x for x in 行們]
 
 def _在哪句(t, 物):
     外 = {物, *(a for a in 物.ancestors if a.pos_ in ('NOUN', 'NUM', 'PROPN') and a.i < 物.i)}

@@ -56,7 +56,7 @@ def 起始沒提到補零再算(q, 簿):
     問帳 = str(簿.問 or '').split('@')[0]
     起帳 = {f[5]: f'{f[3]}.{f[4]}' for f in 簿.事實 if f[0] == '量' and len(f) > 5 and isinstance(f[5], str)}
     問帳們 = {問帳}
-    if re.fullmatch('\\d[\\d./]* - \\([^()\\s]+@t\\d+\\)|\\([^()\\s]+@t\\d+\\)(?: \\+ \\([^()\\s]+@t\\d+\\))+', (簿問 := str(簿.問 or ''))):
+    if re.fullmatch('(?:\\d[\\d./]*|\\([\\d./*+ ]+\\)) - \\([^()\\s]+@t\\d+\\)|\\([^()\\s]+@t\\d+\\)(?: \\+ \\([^()\\s]+@t\\d+\\))+', (簿問 := str(簿.問 or ''))):
         問帳們 |= set(re.findall('\\(([^()\\s]+)@t\\d+\\)', 簿問))
     問帳們 |= {f'{f[3]}.{f[5]}' for f in 簿.事實 if f[0] == '移轉' and (str(f[6]) == 問帳 or re.fullmatch(f'\\({re.escape(str(f[6]))}\\) / \\d+', 問帳)) and (f[3] != '外')}
     for f in 簿.事實:
@@ -87,13 +87,14 @@ def 起始沒提到補零再算(q, 簿):
         人 = 起帳.get(n, '').split('.')[0]
         名 = 人名.get(人)
         句 = [原第幾句(int(m[1])) for f in 簿.事實 if f[0] == '移轉' and 人 in (f[3], f[4]) and (m := re.match('S(\\d+)\\.', str(f[1])))]
-        return bool(名 and 句 and any((re.search(f'\\b{re.escape(str(名))}\\b', s) and re.search('\\d', s) and (not _只說裝得下(s, 問還能)) for s in 文們[:min(句)])))
+        只說要的 = {原第幾句(k) for k in getattr(簿, '只說要的', ())}
+        return bool(名 and 句 and any((re.search(f'\\b{re.escape(str(名))}\\b', s) and re.search('\\d', s) and (not _只說裝得下(s, 問還能)) for i, s in enumerate(文們[:min(句)]) if i not in 只說要的)))
 
     def 暗示有(n):
         人 = 起帳.get(n, '').split('.')[0]
         句 = [原第幾句(int(m[1])) for f in 簿.事實 if f[0] == '移轉' and 人 == f[4] and (m := re.match('S(\\d+)\\.', str(f[1])))]
         頭 = re.match('\\D*(?:\\d[\\d,./]*\\W+\\w+)?', 文們[min(句)])[0] if 句 and min(句) < len(文們) else ''
-        return bool(re.search('\\b(?:more|another|already|additional|extra)\\b', 頭, re.I))
+        return bool(re.search('\\b(?:more|(?<!\\bin )(?<!\\binto )(?<!\\bon )(?<!\\bonto )another|already|additional|extra)\\b', 頭, re.I))
     候 = [n for n in 候 if not 先提過(n) and (not 暗示有(n))]
     if not 候:
         return None

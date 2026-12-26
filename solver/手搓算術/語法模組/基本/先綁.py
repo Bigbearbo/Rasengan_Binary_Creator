@@ -138,6 +138,14 @@ def 被當成名詞的動詞(原):
             return ({}, {t.i: (過, 'VERB', 'VBP')})
     return None
 
+def 漲跌的動詞(原):
+    import 詞形
+    from 概念.升降 import _往哪
+    for t in 原[1:-2]:
+        if t.tag_ in ('NNS', 'NN') and t.text.islower() and t.text.endswith('s') and (原[t.i + 1].text == 'by') and (原[t.i + 2].pos_ == 'NUM' or 原[t.i + 2].text == '$') and (原[t.i - 1].pos_ in ('NOUN', 'NUM')) and (not any((x.pos_ in ('VERB', 'AUX') and x.tag_ not in ('VBN', 'VBG') for x in 原[:t.i]))) and (查 := 詞形.查動詞(t.text)) and _往哪(查['原形'], '') and (過 := 詞形.動詞變化(查['原形']).get('過')):
+            return ({}, {t.i: (過, 'VERB', 'VBZ')})
+    return None
+
 def 除了(原):
     k = next((t.i for t in 原[:-2] if t.text.lower() == 'all' and 原[t.i + 1].text.lower() in ('but', 'except') and (原[t.i + 2].pos_ == 'NUM' or 原[t.i + 2].text == '$')), None)
     return None if k is None else ({j: (j + 1, 'advmod', 'SCONJ', 'WRB') for j in (k, k + 1)}, {})

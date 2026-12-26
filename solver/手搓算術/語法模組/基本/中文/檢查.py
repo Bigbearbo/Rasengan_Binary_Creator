@@ -43,7 +43,11 @@ def 合理(本):
     for 號, 格, 因 in 動作該有誰.比(本.行, {d.號 for d in 本.動 if getattr(d, '自己變', False) or (d.塊 is not None and _含(表['自己會發生的'] + ' ' + 表['漲跌']['字'], d.塊.字))}):
         if 格 == '受' and '少了' in 因 and (not any((d.號 == 號 and d.類 == '拿到' for d in 本.動))) and any((x['號'] == 號 and x['寫的'] == '修飾' and (x['修'][:-1] in 表['一樣'].split()) for x in 語.取欄(本.行, '修'))):
             continue
+        if 格 == '受' and '少了' in 因 and any((d.號 == 號 and d.塊 is not None and (d.塊.字[-1] in 表['介詞']['給'].split()) for d in 本.動)) and any((g.數 is not None and any((x['號'] == 號 and x['角色'] == '到' and (x['誰'] == g.號) for x in 角)) for g in 本.組)):
+            continue
         if 格 in ('從', '到') and any((d.號 == 號 and d.塊 is not None and _含(表['漲跌']['字'], d.塊.字) for d in 本.動)):
+            continue
+        if 格 == '主' and any((d.號 == 號 and d.塊 is not None and (_含(表['需要多少'], d.塊.字) or d.塊.字 == '用') for d in 本.動)) and ('用掉' not in 因 or any((g.每 is not None and any((x['號'] == 號 and x['角色'] == '主' and (x['誰'] == g.號) for x in 角)) for g in 本.組))):
             continue
         if 格 == '主' and '讀物' in 因 and any((d.號 == 號 and d.塊 is not None and _含(表['讀物也會說'], d.塊.字) for d in 本.動)):
             continue
@@ -188,7 +192,7 @@ def _前半不認得(字) -> bool:
 def 沒見過的詞(本):
     for g in 本.組:
         for t, 號 in ((g.頭, g.號), (g.裝, getattr(g, '裡', ''))):
-            if t is not None and 號 and t.是('名') and (not t.是('量詞', '代號', '說的是多長')) and (not isinstance(t, 斷.量詞作保的)) and (not 詞庫.查(t.字)['型別']) and (not (詞庫.查(t.字)['從'] == '不是東西' and g.數 is None and (g.量 is None))):
+            if t is not None and 號 and t.是('名') and (not t.是('量詞', '代號', '說的是多長')) and (not isinstance(t, 斷.量詞作保的)) and (not 詞庫.查(t.字)['型別']) and (not (詞庫.查(t.字)['從'] == '不是東西' and (g.數 is None and g.量 is None or (g.量 is not None and _含(表['數活動的量詞'], g.量.字))))):
                 本.寫('疑', 號, '詞庫沒有這個詞', '沒見過的詞')
             elif t is not None and 號 and t.是('名') and (not t.是('量詞', '代號', '人名')) and (not isinstance(t, 斷.連名)) and _前半不認得(t.字):
                 本.寫('疑', 號, '名字的前半不認得，可能黏在一起了', '沒見過的詞')

@@ -25,6 +25,60 @@
   "welcome",
   "recruit"
  ],
+ "還沒加": [
+  "before",
+  "excluding",
+  "not including",
+  "without",
+  "plus",
+  "prior to"
+ ],
+ "含在裡面": [
+  "includes",
+  "including",
+  "included"
+ ],
+ "多少錢的動": [
+  "is",
+  "was",
+  "costs",
+  "cost",
+  "comes to",
+  "came to",
+  "totals",
+  "totaled",
+  "are",
+  "were"
+ ],
+ "加了以後": [
+  "with",
+  "including",
+  "after"
+ ],
+ "最後要付": [
+  "amount",
+  "bill",
+  "cost",
+  "price",
+  "payment",
+  "sum",
+  "charge"
+ ],
+ "最後的": [
+  "final",
+  "total",
+  "overall",
+  "full",
+  "whole"
+ ],
+ "要付的": [
+  "payable",
+  "due",
+  "to pay",
+  "to be paid",
+  "owed",
+  "paid"
+ ],
  "後來": [
   "afterward",
   "afterwards",

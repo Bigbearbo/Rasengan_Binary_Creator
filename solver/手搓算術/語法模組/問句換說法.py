@@ -29,6 +29,16 @@ def _剩(句, _):
     if (m := re.fullmatch(f'({_主}) (has|have|had) ({_物}) remaining(.*)\\.', 句)):
         yield (f'{m[1]} {m[2]} {m[3]} left{m[4]}.', 'remaining＝剩下')
 
+def _沒走的(句, 描述們):
+    m = re.fullmatch(f"({_物}) (?:stayed|(?:are|were) still (?:there|here|on|lit|burning|glowing))(?: ((?:in|on|at) [a-z' ]+))?\\.", 句)
+    if not m or any((re.search('\\b(?:stay(?:s|ed)?|lit|burning)\\b', s) for s in 描述們)):
+        return
+    from 概念 import 行成事實
+    尾 = lambda x: 詞形.幹(x.split()[-1].lower()) or x.split()[-1].lower()
+    少的 = [f.split('"') for s in 描述們 for f in 行成事實.讀(re.sub('\\bof the \\d+ ', 'of the ', s)) if re.match('\\((?:移轉|取分) \\S+ \\S+ (?:\\S+|\\"[^\\"]*\\") 外 ', f)]
+    if any((尾(w) == 尾(m[1]) for x in 少的 for w in x[1::2] if w)):
+        yield (f"There are {m[1]} left{(' ' + m[2] if m[2] else '')}.", '沒走的＝剩下的')
+
 def _裡面(句, _):
     if (m := re.fullmatch(f'(?:There (?:is|are|was|were) )?({_物})(?: (?:is|are|was|were))? (?:in|inside) ((?:the|his|her|their) [a-z]+ (?:in|on|under|by) the [a-z]+)( now)?\\.', 句)):
         yield (f"{m[2][0].upper() + m[2][1:]} has {m[1]}{m[3] or ''}.", '在它裡面＝它有')
@@ -43,7 +53,8 @@ def _差多少錢(句, 描述們):
 
 def _要做(句, 描述們):
     if (m := re.fullmatch(f"({_主}) (?:needs? to|has to|have to|must|should|can|could|is able to|are able to|wants? to|plans? to) ([a-z]+) ({_物}|x)(| for [a-z' ]+| to [A-Z][a-z]+)\\.", 句)):
-        做過 = any((w != m[2] and 詞形.動詞原形(w) == m[2] for s in 描述們 for w in re.findall('[a-z]+', s)))
+        能 = bool(re.search(' (?:can|could|is able to|are able to) ', 句[:m.start(2)]))
+        做過 = any((w[1] != m[2] and 詞形.動詞原形(w[1]) == m[2] and (not (能 and (not w[2]))) for s in 描述們 for w in re.finditer('([a-z]+)( (?:\\d|an? |x ))?', s)))
         if not 做過 and ' to ' not in m[3] + m[4].removeprefix(' to ') and (not re.search(_不能拿掉, m[3] + m[4])) and (not re.fullmatch('hold|fit|carry|seat|contain|store|be|have', m[2])) and (詞形.動詞原形(m[2]) == m[2]):
             yield (f'{m[1]} {_三單(m[1], m[2])} {m[3]}{m[4]}.', f'問的是要 {m[2]} 多少')
 
@@ -75,6 +86,19 @@ def _大家(句, 描述們):
         if _人們(描述們, ('人', '一群人')) == {m[1], m[2]}:
             yield (f'They {m[3]} {m[4]} in total.', '題目剛好講了這兩個人')
 
+def _省掉的東西(句, 描述們):
+    if not (m := re.fullmatch(f'({_主}) ([a-z]+) x\\.', 句)):
+        return
+    import 接基本行
+    種 = set()
+    for s in 描述們:
+        行 = 接基本行.基本行(s)
+        動 = {d['號'] for d in 語.取欄(行, '動') if d['原形'] == 詞形.動詞原形(m[2])}
+        受 = {d['誰'] for d in 語.取欄(行, '角') if d['號'] in 動 and d['角色'] == '受'}
+        種 |= {d['原字'].lower() for d in 語.取欄(行, '詞') if d['號'] in 受 and d['單複'] == '多'}
+    if len(種) == 1:
+        yield (f'{m[1]} {m[2]} x {種.pop()}.', f'題目裡 {m[2]} 的只有這一種東西')
+
 def _同義(句, 描述們):
     if re.search('\\bin all\\.$', 句):
         yield (re.sub('\\bin all\\.$', 'in total.', 句), 'in all＝in total')
@@ -105,7 +129,7 @@ def 換們(句: str, 描述們=()) -> list:
     待 = [(句, '')]
     while 待:
         這, 因 = 待.pop(0)
-        for 換 in (_同義, _大家, _到最後, _剩, _裡面, _達標, _差多少錢, _要做):
+        for 換 in (_同義, _省掉的東西, _大家, _到最後, _剩, _沒走的, _裡面, _達標, _差多少錢, _要做):
             for 新, 為 in 換(這, 描述們):
                 if 新 not in 見:
                     見.add(新)

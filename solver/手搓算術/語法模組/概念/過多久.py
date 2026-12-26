@@ -55,7 +55,7 @@ def _一件(料, 動) -> list:
             出 += [_行(料, 動, 向, r['誰'], x) for r in 料.角[號] if r['角色'] == '量' and r['依據'] == d['依據'] and (料.型別(r['誰']) == '時間')]
         elif d['角色'] == '久' and 說何時(料, 動, d):
             出.append(_行(料, 動, '往後', x, '現在'))
-    if 出 and any((d['角色'] == '時' and 料.型別(d['誰']) == '時間' and _有數(料, d['誰']) and (d['誰'] not in {r[-1] for r in 出}) for d in 料.角[號])):
+    if 出 and any((d['角色'] == '時' and 料.型別(d['誰']) == '時間' and _有數(料, d['誰']) and (d['誰'] not in {r[-1] for r in 出}) and (not re.fullmatch('(?i)[ap]\\.?m\\.?', 料.字(d['誰']))) for d in 料.角[號])):
         raise _不懂('還有一段時間沒放進去')
     if any((r[1] != '之內' and 料.型別(x) == '時間' and (x != r[-1]) for r in 出 for x in 料.誰(號, '每'))):
         raise _不懂('每次都這樣')

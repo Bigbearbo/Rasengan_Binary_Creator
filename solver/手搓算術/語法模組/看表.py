@@ -87,10 +87,24 @@ def _大類(字: str, 原: str, 主位: bool, 專名: bool) -> str:
     import 骨架
     if 字.split()[-1] in 補空格.配類表()['字補']:
         return '物品'
+    import 文法部件
+    if not 專名 and (補 := 文法部件._平常是(字.split()[-1])) not in ('', '不明', '一群人'):
+        import 接基本行
+        return 接基本行.登記()['型別對大類'][補]
     類 = 骨架.名類源(原 if 專名 else 字, '主' if 主位 else '受')[0]
     if 類 == '物品' and _是容器(字.split()[-1]):
         return '容器'
-    return {'受體': '未定' if 專名 else '物品', '主體': '未定'}.get(類, 類)
+    類 = {'受體': '未定' if 專名 else '物品', '主體': '未定'}.get(類, 類)
+    if 類 == '未定' and (not 專名):
+        if 字.split()[-1] in _親友() or 文法部件.型別(字.split()[-1])[:1] == ('人',):
+            return '人'
+    return 類
+
+@lru_cache(1)
+def _親友() -> frozenset:
+    import json
+    from pathlib import Path
+    return frozenset(json.loads((Path(__file__).resolve().parent / '文法還原.json').read_text(encoding='utf-8'))['親友'])
 
 def _是容器(字: str) -> bool:
     from 詞網帳 import wn
@@ -103,13 +117,19 @@ def _挑哪一段(字: str) -> bool:
     from 詞網帳 import wn
     return 字 == 'this' or '接著那段' in 字的用處(字) or any((t.name() == 'ordinal.a.02' for x in wn.synsets(字, 'a') for t in x.similar_tos()))
 
+@lru_cache(None)
+def _是一場(字: str) -> bool:
+    from 詞網帳 import wn
+    往上 = [{h.name() for p in s.hypernym_paths() for h in p} for s in wn.synsets(字, 'n')[:6]]
+    return bool(往上) and ('event.n.01' in 往上[0] or any((x & {'contest.n.01', 'game.n.01', 'part.n.09'} for x in 往上)))
+
 def _日字(x) -> set:
     字 = x.字.lower().split()
     if x.類 == '人':
         return set()
     if (日 := ({*字} & {*字表()['哪天的字']})):
         return 日
-    if x.類 == '時間' and (not x.多) and (len(字) == 2) and _挑哪一段(字[0]):
+    if not x.多 and len(字) == 2 and _挑哪一段(字[0]) and (x.類 == '時間' or (x.類 == '物品' and _是一場(字[1]))):
         return {x.字.lower()}
     return set()
 
@@ -145,7 +165,7 @@ class 看來源:
 
         def 起(g):
             return min((p for 格, p, _ in self.文們(g) if 格 == '值'), default=0)
-        起們 = sorted({起(g) for g in (*self.帳.事實, f) if g[1].startswith(f'S{n}.') and g[1] in self.源們 and 拿(g[0]).是事件})
+        起們 = sorted({起(g) for g in (*self.帳.事實, f) if g[1].startswith(f'S{n}.') and g[1] in self.源們 and (拿(g[0]).是事件 or g[0] == f[0] == '做量')})
         我, 出 = (起(f), set())
         東西們 = next((們 for k, 們 in self.帳.提到們 if k == n), ())
         日位 = sorted((x.位 for x in 東西們 if _日字(x)))

@@ -14,14 +14,10 @@ class 不只一個(ValueError):
     pass
 
 def 取全(行們, 種) -> list:
-    格式 = 語.格式()
-    欄們, 出 = (格式['欄'][種], [])
-    for x in 語.取(行們, 種):
-        格 = x.split(格式['分隔'], len(欄們) - 1)
-        if len(格) < len(欄們):
-            raise 缺欄(f"「{種}」這一行要有 {'、'.join(欄們)}，只有 {len(格)} 格：{x}")
-        出.append(dict(zip(欄們, 格)))
-    return 出
+    try:
+        return 語.取欄(行們, 種)
+    except ValueError as e:
+        raise 缺欄(f"「{種}」這一行要有 {'、'.join(語.格式()['欄'][種])}：{e}") from None
 
 @lru_cache(1)
 def _用處表() -> dict:

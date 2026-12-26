@@ -18,11 +18,17 @@ def _問(s, 行們, 們) -> str:
     種 = [d['名'] for d in 語.取欄(行們, '種')]
     部們 = {d['部'] for d in 語.取欄(行們, '帶')} | {d['部'] for d in 語.取欄(行們, '共')} - {'個'}
     要 = [w for w in s.詞們 if w.號 in s.問]
+    要 = [next((x for x in s.詞們 if w.號 in s.誰(x.號, '屬') and any((k.split('_')[-1] == x.名 for k in 種))), w) for w in 要]
     if (各 := _問好幾種(s, 要, 種)):
         return ('求' if s.有字 & 帶.用處的字('合起來', '全部') else '各求', '個', ' '.join(各)) if any((d['部'] != '個' for d in 語.取欄(行們, '共'))) else ('不懂', '每個帶幾', '沒有說一共帶幾', '')
     if len(要) != 1 or s.有字 & {'more', 'fewer', 'less', 'than', 'left', 'remain'} or any((w.幾 is not None for w in s.詞們)):
         raise 帶.不懂('不是問有幾個')
     w = 要[0]
+    if any((v['情形'] == '沒做' for v in s.動們)):
+        不是 = [k for k in 種 for x in s.詞們 if x is not w and k.split('_')[-1] == x.名 and (set(k.split('_')[:-1]) <= x.修)]
+        if len(set(不是)) != 1 or not any((d['部'] != '個' for d in 語.取欄(行們, '共'))):
+            raise 帶.不懂('問不是哪一種，沒讀懂')
+        return ('求', '個', ' '.join((k for k in 種 if k not in 不是)))
     if len((同 := [k for k in 種 if k.split('_')[-1] in w.修])) == 1:
         return ('求', '個', 同[0]) if any((d['部'] != '個' for d in 語.取欄(行們, '共'))) else ('不懂', '每個帶幾', '沒有說一共帶幾', '')
     中 = [k for k in 種 if k.split('_')[-1] == w.名]

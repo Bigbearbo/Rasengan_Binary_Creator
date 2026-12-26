@@ -80,7 +80,7 @@ def _冠(們, i) -> bool:
     return 們[i].低 in ('a', 'an', 'another') and i + 1 < len(們) and (not 們[i + 1].數) and bool(re.match('[a-z]', 們[i + 1])) and (們[i + 1].低 not in 字['墊'])
 
 def 讀(句: str) -> list:
-    if re.search('^(?:Then )?(?:An? |Another )?(?:x|\\d+(?:\\.\\d+)?) (?:(?:mL|L|milliliters?|liters?|gallons?|ounces?)(?: of (?:[a-z]+ )*?[a-z]+| portion)?|(?:cups?|quarts?) of [a-z]+) (?:is|are|was|were) (?:then )?(?:added|poured|removed|drained|taken)\\b|^x (?:[a-z]+ )*must be (?:added|removed)\\b|\\b(?:seat|chair|desk|table|bench|spot|space|room)(?:e?s)? (?:is|are|was|were) being used\\b', 句):
+    if re.search('^(?:Then )?(?:An? |Another )?(?:x|\\d+(?:\\.\\d+)?) (?:(?:mL|L|milliliters?|liters?|gallons?|ounces?)(?: of (?:[a-z]+ )*?[a-z]+| portion)?|(?:cups?|quarts?) of [a-z]+) (?:is|are|was|were) (?:then )?(?:added|poured|removed|drained|taken)\\b|^x (?:[a-z]+ )*(?:must|should) be (?:added|removed)\\b|\\b(?:seat|chair|desk|table|bench|spot|space|room)(?:e?s)? (?:is|are|was|were) being used\\b', 句):
         return []
     筆 = 一句(句, '移轉讀者')
     全 = 切詞(筆)

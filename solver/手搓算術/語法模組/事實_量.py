@@ -2,7 +2,7 @@
 import re
 from functools import lru_cache
 import 事實_容量
-from 事實種類 import 一種, 分不清, 平分剩的, 拿, 登記
+from 事實種類 import 一種, 分不清, 平分剩的, 拿, 登記, 題目沒說, 性質
 from 讀者寫行 import 字表
 
 @登記
@@ -24,6 +24,8 @@ class 量(一種):
         if 看.角色(f) == '定價':
             return ('那裡', '說的是定價')
         有的人 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in [*看.帳格(g), *事實_容量.當作有(g, 看)] if 填.get(o, o) == 填.get(f[4], f[4]) and 填.get(p, p) in 看.帳.提過}
+        if f[5] == 'x' and len((一起 := [p for p in self._出過(f, 看) if '+' in p])) == 1:
+            return (一起[0], '他們一起拿出去的，剩的是他們一共')
         出過 = self._出過(f, 看) & {*有的人}
         if f[5] == 'x' and 看.說的時候(f) == '現在' and (len((全 := self._自己有(f, 看, 出過))) > 1) and 全 & 出過 and (not self._加不得(f, 看)):
             return ('+'.join(sorted(全)), '沒說是誰的，算全部')
@@ -34,6 +36,7 @@ class 量(一種):
         候 = [(p, f'{事} 有那樣東西') for p, 事 in 有的人.items() if not 出過 or p in 出過]
         if not 候 and f[5] == 'x':
             近 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if 填.get(o, o) in 看.帳.提過 and 填.get(p, p) in 看.帳.提過 and 看.同類(填.get(f[4], f[4]), [填.get(o, o)])}
+            近 = 近 or {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if 填.get(o, o) in 看.帳.提過 and 填.get(p, p) in 看.帳.提過 and (f[4] in 看.帳.提過) and (看.叫(f[4]).lower() in 看.叫(填.get(o, o)).lower().partition(' of ')[::2])}
             if len(近) == 1:
                 return (next(iter(近)), f'{next(iter(近.values()))} 只有這裡有那種東西')
         if not 候:
@@ -74,11 +77,13 @@ class 量(一種):
     @staticmethod
     def _出過(f, 看) -> set:
         填 = 看.帳.填
-        return {填.get(p, p) for g in 看.帳.事實 for p, o in 拿(g[0]).少掉(g[3:]) if 填.get(o, o) == 填.get(f[4], f[4])}
+        return {x for g in 看.帳.事實 for p, o in 拿(g[0]).少掉(g[3:]) if 填.get(o, o) == 填.get(f[4], f[4]) for x in 看.帳.可能是(p)}
 
     def 挑(self, 空, f, 候, 看):
         if 空['缺'] == '東西' and f[3] == 空['代號'] and (f[4] in 看.帳.提過):
             候 = [x for x in 候 if x[0] != f[4] and (not (' of ' in 看.叫(f[4]) and 看.叫(f[4]).lower().endswith(' ' + 看.叫(x[0]).lower())))] or 候
+        if 空['缺'] == '人' and f[5] == 'x' and (空['原字'].split('@')[0].lower() == 'they') and (len((一起 := [p for p in self._出過(f, 看) if '+' in p])) == 1):
+            return [(一起[0], '一起拿出去的那幾個')]
         if 空['缺'] != '人' or not {*re.findall('[a-z]+', 看.句.lower())} & {*字表()['問法的字']['剩下']}:
             return 候
         if f[5] == 'x' and (not 空['原字']) and self._別人自己也有(f, 看, self._出過(f, 看)):
@@ -97,6 +102,10 @@ class 量(一種):
         if not 看.問 and 看.角色(f) == '留著' and ((後 := 給完的時候(f, 看)) != f[2]):
             return [[*f[:2], 後, *f[3:]]]
         if not 看.問:
+            if (那天 := 哪天的(f, 看)):
+                出 = [*f[:4], 另記(f[4], 看, 那天), *f[5:]]
+                看.抄來源(f, 出, 看.角色(f))
+                return [出]
             if 散的(f, 看):
                 出 = [*f[:4], 另記(f[4], 看, '散'), *f[5:]]
                 看.抄來源(f, 出, 看.角色(f))
@@ -138,7 +147,27 @@ class 量(一種):
     def 找(self, 要, 事們, 看):
         if 看.角色(要).endswith('變動前') and len((動過 := {g[1] for g in 看.搬的們() if (要[3], 要[4]) in 看.帳格(g)})) > 1:
             return (None, f'動過 {len(動過)} 次，不知道問的是哪一次之前')
+        if (天們 := 各天各有(要[3], 要[4], 看)):
+            問天 = 看.哪天(要)
+            中 = [d for d in 天們 if 問天 and 問天 <= {*d.split('、')}]
+            if not 問天 and '合計' in 看.問法 and (看.提過[要[4]].類 == '人'):
+                中 = 天們
+            elif len(中) != 1:
+                return (None, 題目沒說(f'{看.叫(要[3])} 有 {看.叫(要[4])} 說了 {len(天們)} 天，不知道問的是哪一天'))
+            return 看.加起來([(要[3], 另記(要[4], 看, d)) for d in 中])
         return 看.加起來(self.帳格(要[3:]))
+
+def 各天各有(人, 物, 看) -> list:
+    if 物 not in 看.帳.提過:
+        return []
+    表 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if not {'x', '-x'} & {str(x) for x in g}]
+    天們 = ['、'.join(sorted(看.哪天(g))) for g in 表 if g[0] == '量' and (人, 物) in 看.帳格(g)] + [性質(g)['哪天'].strip('"').lower() for g in 表 if g[0] == '比較' and g[3] == 人 and (g[5] == 物) and 性質(g).get('哪天')]
+    if len({*天們}) < 2 or len({*天們}) != len(天們) or '' in 天們 or any((拿(g[0]).是事件 and (人, 物) in 看.帳格(g) for g in 表)):
+        return []
+    return 天們
+
+def 哪天的(f, 看) -> str:
+    return '、'.join(sorted(看.哪天(f))) if f[0] == '量' and len(f) == 6 and 各天各有(f[3], f[4], 看) else ''
 
 def 其餘以外的(f: list, 看):
     import 是誰的
@@ -168,7 +197,7 @@ def 給完的時候(f: list, 看) -> str:
     return 後
 
 def 另記(物, 看, 註: str) -> str:
-    號, 們 = (f'{物}{註}', 看.帳.提過)
+    號, 們 = (f'{物}{註}'.replace(' ', ''), 看.帳.提過)
     們.setdefault(號, 們[物]._replace(號=號, 字=f'{註} {們[物].字}'))
     return 號
 

@@ -226,6 +226,10 @@ def _上位類是(a, b):
             return f'{名} 通常'
         if len(ws) > 1 and ws[0] in e.get('前綴', []) and (ws[-1] not in e.get('前綴不算', [])):
             return f'{名} 前綴 {ws[0]}'
+        if a in {正(x) for x in (*e.get('可能', []), *e.get('不是', []))}:
+            return None
+        if e.get('平常型') and __import__('文法部件')._平常是(ws[-1]) in e['平常型']:
+            return f'{名} 平常型'
         認 = {正(x) for x in e.get('上位鏈認', [])}
         if any((正(x) in 認 for x, 源 in 上位鏈(a) if 源 != '類別概念')):
             return f'{名} 上位鏈'
@@ -243,7 +247,26 @@ def _上位類說(a, 名):
     e = _事實()['上位類'].get(名) or {}
     if a in {正(x) for x in e.get('可能', [])} or any((_直接是(a, x) for x in e.get('說不準', []))):
         return '疑'
-    return '否' if any((_直接是(a, x) for x in e.get('不是', []))) else None
+    return '否' if any((a == 正(x) or _直接是(a, x) for x in e.get('不是', []))) else None
+
+def 並列(甲: str, 乙: str) -> bool:
+    return any(({正(甲), 正(乙)} <= {正(x) for x in e.get('並列', [])} for e in _事實()['上位類'].values() if isinstance(e, dict)))
+
+def 總稱怎麼說(小: str, 大: str):
+    稱 = 總稱(大)
+    if not 稱:
+        return None
+    a = 正(小)
+    return True if a == 稱 or _上位類是(a, 稱) else {'疑': '疑', '否': False}.get(_上位類說(a, 稱))
+
+@lru_cache(None)
+def 是另一塊(a: str, b: str) -> bool:
+    for e in _事實().get('分割', {}).values():
+        先 = isinstance(e, dict) and e.get('兩塊都像時算')
+        對面 = {正(x) for 塊 in e['塊們'] if 先 in 塊 for x in 塊 if x != 先} if 先 else ()
+        if 先 and b != 先 and 圈.是子集(a, 先) and any((b == y or 圈.是子集(b, y) for y in 對面)):
+            return True
+    return False
 
 def 大類不同(A, B) -> bool:
     from 句子成分 import _詞類
@@ -483,6 +506,8 @@ def 屬於(A, B, 世=None, 用候選=True, 問=False):
         if 認得(a):
             return _回('答', _句('答', '屬於', 字(a), 字(b), '否', '依據', f"(角色 {字(b)} 限 {字(可 or '?')})"), 0, None)
         return _回('缺', _句('缺', '屬於', 字(a), 字(b)), None, '未定')
+    if 是另一塊(a, b):
+        return _回('答', _句('答', '屬於', 字(a), 字(b), '否', '依據', '(分割 另一塊)'), 0, None)
     why = 圈.是子集(a, b)
     if why and str(why).startswith('類別＝') and (b not in _粗類根):
         why = None

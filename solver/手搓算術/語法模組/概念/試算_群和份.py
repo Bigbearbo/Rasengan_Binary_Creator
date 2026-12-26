@@ -4,6 +4,7 @@ from fractions import Fraction as F
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
+from 基本.共用 import 表 as 登記表
 from 基本.查 import 用處的字, 查行
 from 概念 import 群和份 as 群, 英文補格, 集合
 from 概念.群和份 import _說樣子, _不算樣, _什麼人都可能是, _剩, _同源, _同群, _大類, _度量, _整數, _根, _變動, _通稱, _鏈, 不懂, 份表, 看
@@ -39,6 +40,18 @@ def _平分幾種(料們, 行們, 份號, 樣, 要) -> int:
             return len(們)
     return 0
 
+def 還要做(料: 看, h) -> bool:
+    有 = [v['號'] for v in 料.動們 if v['原形'] in ('have', 'need')]
+    return any((_根(m['修']) == 'still' for a in 有 for m in 料.修.get(a, []))) and any((v['號'] not in 有 and h in 料.誰(v['號'], '受') and set(料.誰(v['號'], '主')) & {x for a in 有 for x in 料.誰(a, '主')} for v in 料.動們))
+
+def _另外的(字: set, 行們, 份) -> tuple:
+    頂 = sorted((g for g, (母, _, _) in 份.items() if 母 == '群1'))
+    if not 頂 or any((份[g][2] in ('其餘', '空') for g in 頂)) or (not 群.不重疊(行們)):
+        raise 不懂('另外的是哪幾個，看不出來')
+    if (限 := (字 & set().union(*(份[g][1] for g in 頂)) - set.intersection(*(份[g][1] for g in 頂)))):
+        raise 不懂(f"另外的裡面，只問 {'、'.join(sorted(限))} 的")
+    return ('問', ' '.join(頂), '都不是') if len(頂) > 1 else ('問', 頂[0], '不是')
+
 def _問(料: 看, 行們, 料們) -> str:
     群, 份 = (語.取欄(行們, '整')[0], 份表(行們))
     if not 群['值']:
@@ -57,6 +70,9 @@ def _問(料: 看, 行們, 料們) -> str:
         字, 否 = (字 | x, 否 or y)
         後 |= x if y else set()
     原 = {_根(d['原字']) for d in 料.全部('字')}
+    沒做的 = 'left' in 原 and any((料2.類.get(v['號']) == '做' and v['情形'] == '發生' and any((料2.是人(x) or 料2.是代(x) for x in 料2.誰(v['號'], '主'))) and (v['原形'] not in 登記表()['喜歡的動作']) for d in 語.取欄(行們, '份') for 料2 in [料們[int(d['句']) - 1]] for v in 料2.動們))
+    if 還要做(料, h):
+        否 = True
     if (時 := [料.字(r['誰']) for r in 料.全部('角', 角色='時') if r['依據'] in ('after', 'before', 'until') and 料.誰(r['號'], '剩')]):
         raise 不懂(f'問的是 {時[0]} 那個時候的')
     if 料.有字 & {'more', 'fewer', 'less', 'than'} or 料.比多少():
@@ -141,6 +157,10 @@ def _問(料: 看, 行們, 料們) -> str:
             if len(別種) == 1 and len(份的[別種[0]]) == 1:
                 return ('問', 份的[別種[0]][0], '不是')
             raise 不懂(f"{群['值']} 是 {'、'.join(種們)} 一起的，{問種[0]} 有幾個沒說")
+    if not 要 and 沒做的 and (len(份) == 1) and (not 否) and (not 字 - _剩 - {'left'} - {群['名']}):
+        return ('問', next(iter(份)), '不是')
+    if h in 料.卡 and any((m['修'].lower() == 'other' for m in 料.修.get(h, []))):
+        return _另外的(字 - {'other'}, 行們, 份)
     if not 要:
         原飾 = set().union(*(首料.飾(x) for x in 首料.卡 if 首料.名(x) == 群['名']))
         if h in 料.卡 and 料.飾(h) - 原飾:
@@ -270,7 +290,11 @@ def _可能同時(份們: list, 底: list) -> bool:
     return any((not (是的[i] and 是的[j]) and (not 樣[i] & 樣[j] - 動) and (not 群._不能同時(樣[i] - 樣[j], 樣[j] - 樣[i])) for i in range(len(樣)) for j in range(i)))
 
 def 切好(題: str) -> list:
+    import 接基本行
     import 題文正規
+    if 接基本行.中文題(題):
+        from .試算_連乘 import 切成
+        return 切成(題)[0]
     句 = [x.strip() for x in 題文正規.切句(__import__('re').sub('\\b(Mr|Mrs|Ms|Dr)\\. ', '\\1 ', 題))]
     return 句 if 句 and 句[-1].endswith('?') and (sum((x.endswith('?') for x in 句)) == 1) else []
 
@@ -279,7 +303,9 @@ def 答(題: str) -> tuple:
     if not 句:
         return (None, '不是剛好一個問句在最後', [])
     import 基本
-    底 = [群.兩種算一群(英文補格.就是那幾個(list(基本.讀(x)))) for x in 句]
+    import 接基本行
+    from .試算_連乘 import 切成
+    底 = 切成(題)[1] if 接基本行.中文題(題) else [群.兩種算一群(英文補格.就是那幾個(list(基本.讀(x)))) for x in 句]
     行們 = 群.讀全(底[:-1])
     if not 行們:
         return (None, '不歸它', 行們)
@@ -288,8 +314,8 @@ def 答(題: str) -> tuple:
     原行 = 行們
     if not 語.取欄(行們, '整')[0]['值']:
         份們 = 語.取欄(行們, '份')
-        對 = [(a, b) for a in 份們 for b in 份們 if '/' in a['值'] and b['值'].isdigit() and (a['樣'] == b['樣']) and (a['從'] == b['從'] == '群1')]
-        if len(對) == 1 and (全 := (F(對[0][1]['值']) / F(對[0][0]['值']))).denominator == 1:
+        對 = [(a, b) for a in 份們 for b in 份們 if a['乘'] and (not b['乘']) and b['值'].isdigit() and (a['樣'] == b['樣']) and (a['從'] == b['從'] == '群1')]
+        if len(對) == 1 and (全 := (F(對[0][1]['值']) / 語.幾倍(對[0][0]))).denominator == 1:
             整 = 語.取欄(行們, '整')[0]
             行們 = [語.行('整', '群1', 整['名'], 全, 整['句'])] + [x for x in 行們[1:] if 語.取欄([x], '份') and 語.取欄([x], '份')[0]['號'] != 對[0][1]['號']]
     問的 = 問(底[-1], 行們, 底[:-1])

@@ -20,6 +20,8 @@ def 讀(行們) -> list:
     try:
         if set(原) & set(_問):
             return _讀問(片, 字, 原)
+        if (占 := _占幾成(行們)):
+            return 占
         抽了 = set(原) & {*_抽, *_落, *_擲, *字表['轉']}
         if 抽了 and ({*字表['隨便']} & set(字) or {*字表['骰子']} & set(原)):
             _全讀懂(行們)
@@ -47,6 +49,24 @@ def _全讀懂(行們) -> None:
     if any((d['情形'] not in ('發生', '沒說') for d in 語.取欄(行們, '動'))) or [d for d in 語.取欄(行們, '沒讀') if 字.get(d['號']) not in (*字表['隨便'], *字表['一次'], *字表['面'])]:
         raise _不懂('抽的那句有字沒讀懂，或是沒有抽')
 
+def _占幾成(行們) -> list:
+    問 = [d for d in 語.取欄(行們, '數') if d['值'] == 'x' and d['怎麼跟'] == '其中']
+    詞們 = {d['號']: d for d in 語.取欄(行們, '詞')}
+    if len(問) != 1 or 詞們.get(問[0]['跟'], {}).get('原形') not in 字表['結果']:
+        return []
+    樣號 = [a['誰'] for a in 語.取欄(行們, '角') if a['角色'] == '樣']
+    字 = {d['號']: d['原字'].lower() for d in 語.取欄(行們, '字')}
+    否 = any((d['情形'] in ('沒做', '不能') for d in 語.取欄(行們, '動')))
+    if len(樣號) != 1:
+        raise _不懂('要抽中哪一種，讀不懂')
+    if 樣號[0] in 詞們:
+        物 = 詞們[樣號[0]]['原形']
+        樣 = [d['修'].lower() for d in 語.取欄(行們, '修') if d['號'] == 樣號[0]] or [物]
+    else:
+        物, 樣 = ('', [字.get(樣號[0], '')])
+    成 = '%' if any((d['原字'].lower().startswith(('what percent', 'what percentage')) for d in 語.取欄(行們, '數'))) else ''
+    return [語.行('求機率', '不是' if 否 else '是', ' '.join(樣), 物, 成, '', '')]
+
 def _讀問(片, 字, 原) -> list:
     if any((p.值 == 'x' and p.字 != 'what' for p in 片)):
         raise _不懂('問的不是機率是多少')
@@ -59,13 +79,14 @@ def _讀問(片, 字, 原) -> list:
     for i, p in enumerate(餘):
         if p.字 == 'as' and [q.字 for q in 餘[i + 1:]] in (['a', 'percent'], ['a', 'percentage'], ['a', 'fraction'], ['percent']):
             成 = '' if 餘[-1].字 == 'fraction' else '%'
-            餘 = 餘[:i]
+            餘 = 餘[:i - 1] if i and 餘[i - 1].字 in 字表['寫成'] else 餘[:i]
             break
     字們 = [p.字 for p in 餘]
     while 字們[-2:] == ['at', 'random'] or 字們[-1:] == ['randomly'] or 字們[-1:] == ['random']:
         餘 = 餘[:-2] if 字們[-2:] == ['at', 'random'] else 餘[:-1]
         字們 = [p.字 for p in 餘]
-    否 = [p for p in 餘 if p.字 in ('not', "n't")]
+    否 = [p for p in 餘 if p.字 in ('not', "n't", 'non')]
+    餘 = [p for p in 餘 if p.字 != '-']
     if len(否) > 1:
         raise _不懂('說了兩次不是')
     餘 = [p for p in 餘 if p not in 否]

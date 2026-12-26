@@ -95,6 +95,8 @@ class 看趟(查行):
         if self.是代(主[0]) and self.卡[主[0]]['線索'].startswith('東西'):
             花 = [w['號'] for w in self.動們 if 主[0] in self.誰(w['號'], '主') and any((self.型別(x) == '時間' for x in self.誰(w['號'], '受') + self.誰(w['號'], '久')))]
             後 = [w['號'] for w in self.動們 if 花 and w['號'] not in 花 and (主[0] not in self.誰(w['號'], '主'))]
+            if 花 and (not 後) and (next((w['原形'] for w in self.動們 if w['號'] == 花[0])).lower() != 'take') and (載 := [x for x in self.誰(花[0], '受') if self.是人(x)]) and all((self.數.get(x) for x in 載)):
+                return 主[0]
             if 花 and (後 or any((self.是人(x) for x in self.誰(花[0], '受') + self.誰(花[0], '到')))):
                 人 = [x for x in self.誰(花[0], '受') + self.誰(花[0], '到') + (self.誰(後[0], '主') if 後 else []) if self.是人(x)]
                 return 人[0] if 人 else '空'

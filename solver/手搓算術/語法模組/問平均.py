@@ -250,6 +250,36 @@ def _說了合計(題: _一題):
         return None
     return (F(str(合[5])), F(str(幾[5])))
 
+def _說了每一個(題: _一題):
+    均, 提過, 平 = (題.均, 題.帳.提過, set(字表()['平均']))
+    問的 = [w for w in 均['物'].lower().split() if w not in 平]
+    表 = [(f, 提過[f[3]].字, 提過[f[4]].字 if f[4] in 提過 else '', f[6], f[7]) for f in 題.表 if f[0] == '量值' and f[5] == '各個']
+    if not 表 and 問的:
+        做 = [f for f in 題.表 if f[0] == '做量' and f[3] in 提過 and (題.看.原形(f[4]) == _單(問的[-1]))]
+        個數 = [f for f in 做 if sum((g[5] == f[5] for g in 做)) == 1 and str(f[6]) == str(len(做) - 1)]
+        表 = [(f, 問的[-1], 提過[f[3]].字, f[5], f[6]) for f in 做 if f not in 個數]
+        表 = 表 if len(表) > 1 and len(做) == len(題.表) else []
+    if not 表:
+        return None
+    點名 = [x for x in 表 if x[2] and x[2] in 均['群'].split('、')]
+    全是 = len(表) == len(題.表) or 表[0][0][0] == '做量'
+    表 = 點名 or 表 if 全是 else []
+    if not 表 or len({x[1:4] for x in 表}) != 1:
+        raise _不行('一個一個說的以外還有別的事，算不算在平均裡看不出來')
+    _, 名, 誰, _, _ = 表[0]
+    代 = {'his', 'her', 'their', 'its', 'he', 'she', 'they', 'them', 'these', 'those', 'the'}
+    說過 = {_單(w) for w in 名.lower().split()} | {_單(w) for s in (誰, *題.描述) for w in re.findall('[A-Za-z]+', s)}
+    別的 = [w for k in ('每', '群', '誰') for w in re.findall('[a-z]+', 均[k].lower()) if w not in 代 and _單(w) not in 說過]
+    if 問的 and _單(問的[-1]) != _單(名.partition(' of ')[0].split()[-1]) or 別的 or any((_單(w) not in 說過 for w in 問的)):
+        raise _不行(f"問的 {' '.join([*問的, *別的])} 是不是前面說的那幾個，看不出來")
+    if 均['動'] and 題.看.原形(均['動']) not in ('have', 'get', 'find'):
+        raise _不行(f"問的是 {均['動']}，前面說的不是這件事")
+    if 均['幾個'] and int(均['幾個']) != len(表):
+        raise _不行(f"問的是 {均['幾個']} 個，題目講了 {len(表)} 個")
+    if not all((re.fullmatch('-?\\d+(?:\\.\\d+)?(?:/\\d+)?', str(x[4])) for x in 表)):
+        raise _不行('有一個沒說是多少')
+    return (sum((F(str(x[4])) for x in 表)), F(len(表)))
+
 def _用完(問句: str, 均: dict) -> None:
     import 數詞
     有 = {w.lower() for v in 均.values() for w in re.findall('[A-Za-z]+', v)} | _不算
@@ -285,8 +315,8 @@ def 答(描述: list, 問句: str, 行們: list, 回條們=()):
         _用完(問句, 均)
         題 = _一題(描述, 行們, 均, 回條們)
         題.現在 = bool(re.search('(?i)\\bnow\\b', 問句))
-        if (合 := _說了合計(題)):
-            return {'判': '答', '答': 合[0] / 合[1], '因': '', '選': [語.行('選', '平均', f'{合[0]}÷{合[1]}', '題目說了合起來多少、有幾個', 我)], '表': '', '問行們': 讀出}
+        if (合 := (_說了合計(題) or _說了每一個(題))):
+            return {'判': '答', '答': 合[0] / 合[1], '因': '', '選': [語.行('選', '平均', f'{合[0]}÷{合[1]}', '題目說了合起來多少、有幾個，或一個一個都說了', 我)], '表': '', '問行們': 讀出}
         每 = 均['每']
         import 文法部件
         值, N = _每段時間(題, 問句) if 每 and '時間' in 文法部件.型別(_單(每)) else _每一件(題) if 每 and '人' not in 文法部件.型別(_單(每)) else _一群(題, 問句)

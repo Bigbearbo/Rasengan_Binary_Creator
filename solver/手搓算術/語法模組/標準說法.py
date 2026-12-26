@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import json
+from fractions import Fraction
 import re
 from pathlib import Path
 import 螺旋語 as 語
@@ -37,7 +38,7 @@ def _換一句(句: str, 問: str, 題: str=''):
         題m = r['題式'].search(題) if r['題式'] else None
         if r['題式'] and (not 題m):
             continue
-        if not _代名是主詞(句):
+        if not r.get('不看是誰') and (not _代名是主詞(句)):
             continue
         另 = _另一人(題, m.groups()) if '{另人}' in r['換'] else None
         if '{另人}' in r['換'] and (not 另):
@@ -47,10 +48,14 @@ def _換一句(句: str, 問: str, 題: str=''):
         def 填(x):
             種, 號 = (x[1], x[2])
             字 = 另 if 號 == '另人' else m[int(號)] if 號.isdigit() else 題m[號]
+            if 種 == '主':
+                return {'his': 'he', 'her': 'she'}[字.lower()]
+            if 種 == '分':
+                return str(Fraction(字.rstrip('%')) / (100 if 字.endswith('%') else 1))
             if 種 == '複':
                 return {'foot': 'feet', 'inch': 'inches'}.get(字, 字 if 字.endswith('s') else 字 + 's')
             return 詞形.幹(字) or 字 if 種 == '單' else _三單(字) if 種 == '三單' else 字[:1].upper() + 字[1:] if 種 == '大' else 字
-        新 = re.sub('\\{(單|三單|複|大)?(\\d|[^\\d{}]+)\\}', 填, r['換'])
+        新 = re.sub('\\{(單|三單|複|大|分|主)?(\\d|[^\\d{}]+)\\}', 填, r['換'])
         if r.get('中'):
             新 = 句[:m.start()] + (新[:1].upper() + 新[1:] if m[0][:1].isupper() else 新) + 句[m.end():]
             if r['式'].search(新):

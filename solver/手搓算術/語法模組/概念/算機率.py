@@ -13,8 +13,11 @@ def 答(題: str, 回條們=()) -> tuple:
     import 題文正規
     題 = re.sub(f'\\b(?:If|When|Suppose) ([^.?]+?), (what is the (?:{_機率字})\\b)', lambda m: m[1][0].upper() + m[1][1:] + '. ' + m[2][0].upper() + m[2][1:], 題)
     句們 = [x.strip() for x in 題文正規.切句(題) if x.strip()]
-    if not 句們 or not re.search(f'\\b(?:{_機率字})\\b', 句們[-1], re.I):
+    if not 句們 or not re.search(f"\\b(?:{_機率字}|{'|'.join(抽中.字表['結果'])})s?\\b", 句們[-1], re.I):
         return (None, '不歸它', [])
+    if any((re.search('\\b(?:more|less|not(?: all)? equally|unequally) likely\\b', x) for x in 句們[:-1])):
+        from 事實種類 import 題目沒說
+        return (None, 題目沒說('不是每個一樣容易抽到，各有多容易沒說'), [])
     底 = [基本.讀(x) for x in 句們]
     全 = [抽中.讀(x) for x in 底]
     行們 = [語.改(x, 位=' '.join((f'{w}@{k}' for w in 語.拆(x)[1]['位'].split()))) if '位' in 語.拆(x)[1] else x for k, y in enumerate(全, 1) for x in y]
@@ -56,6 +59,16 @@ def 答(題: str, 回條們=()) -> tuple:
             行們.append(語.行('中', 中, 總, 名, ' '.join((d['值'] for d in 數們)), ' '.join((f"{d['位']}@{k}" for d in 數們))))
     行們 += [r for y in 底[:-1] for d in 語.取欄(y, '疑') for r in 清憑(y, d, '算機率')]
     return (_寫(中, 總, 求), '', 行們)
+_樣樣容易 = [(re.compile('(?i),? with (?:each|every|all)(?: [a-z]+){0,3} (?:being )?equally likely(?: to be [a-z]+)?(?=\\.$)'), ''), (re.compile('^(?:Each|Every|Any) ([a-z]+) is equally likely to be ([a-z]+)\\.$'), 'One \\1 is \\2 at random.'), (re.compile('\\bequally likely (?=[a-z]+s\\b)'), 'equal ')]
+
+def 一樣容易(題: str) -> str:
+    if 'equally likely' not in 題 or not re.search(f'\\b(?:{_機率字})\\b', 題, re.I):
+        return 題
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    for 式, 換 in _樣樣容易:
+        句們 = [x if x.endswith('?') else 式.sub(換, x) for x in 句們]
+    return ' '.join(句們)
 
 def _合(k: int, 樣: str) -> bool:
     return k % 2 == (樣 == '奇') if 樣 in ('偶', '奇') else k > F(樣[1:]) if 樣[0] == '>' else k < F(樣[1:]) if 樣[0] == '<' else k == F(樣[1:])

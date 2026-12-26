@@ -436,6 +436,12 @@ def _主詞(主: str, h: str, 題: str):
         return (len(名們) if 人 else None, '名')
     return None
 
+def _問人有幾個(問: str) -> bool:
+    from 句子成分 import 是人名
+    from 大類小類 import _是一種
+    m = re.search('\\b(?:do|does|did) (?:(the|his|her) )?([A-Za-z]+) (?:now |still )?have\\b', 問)
+    return bool(m) and (_是一種(詞形.幹(m[2].lower()), 'person') if m[1] else m[2].lower() in ('he', 'she', 'they', 'i', 'we', 'you') or 是人名(m[2], 問))
+
 def 誰進出(句: str, 問: str, 題: str):
     q = _問在場.search(問)
     if not q:
@@ -475,7 +481,7 @@ def 誰進出(句: str, 問: str, 題: str):
         from 句子成分 import 是人名
         from 大類小類 import _是一種
         return (向[動], None) if 原 in _單['開車走']['字'] and 是人名(m['主'], 題) and _是一種(詞形.幹(q['h'].lower()), 'vehicle') else None
-    if 動 in _變成別的(q['h']) or 早 or 帶人 or (原 in _單['死了']['字'] and (not re.search('(?i)\\b(?:left|remain\\w*|stay\\w*)\\b', 問))):
+    if 動 in _變成別的(q['h']) or 早 or 帶人 or (原 in _單['死了']['字'] and (not re.search('(?i)\\b(?:left|remain\\w*|stay\\w*)\\b', 問)) and (not _問人有幾個(問))):
         return (向[動], None)
     if 幾[1] == '數' and 後 not in _單['跟他們一起']:
         return None

@@ -65,6 +65,8 @@ def _比還是又(文, t) -> str:
         return '比多少'
     if t.text.lower() == 'more' and 有數 and (前.text != '%'):
         return '又一份'
+    if t.text.lower() == 'fewer' and 有數:
+        return '比多少'
     return '分不出'
 
 def 連接字(句, 文, 行們) -> list:

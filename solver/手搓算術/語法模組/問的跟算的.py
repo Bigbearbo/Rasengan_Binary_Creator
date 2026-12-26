@@ -7,6 +7,7 @@ import re
 from fractions import Fraction as F
 from pathlib import Path
 import 題文正規
+from 事實_做量 import _是一趟
 
 @functools.lru_cache(None)
 def _字() -> dict:
@@ -166,7 +167,7 @@ def _誰不同(身, 問, 表, r) -> str:
     if m and (not any((_同種(w, m[1]) or _同種(m[1], w) for s in 身 for w in re.findall('[a-z]+', s.lower())))):
         for s in 身:
             x = re.match('(?i)^(?:an?|the|each|every|one|1) ([a-z]+) ([a-z]+)\\b.*\\d', s)
-            if x and _根(x[2]) == _根(m[2]) and (_根(x[1]) != _根(m[1])):
+            if x and _根(x[2]) == _根(m[2]) and (_根(x[1]) != _根(m[1])) and (not (re.search(f'(?i)\\b{re.escape(x[2])} off\\b', s) and _是一趟(m[1]))):
                 return f'題目說的是 {x[1]}，沒說 {m[1]}'
     return ''
 
@@ -251,6 +252,9 @@ def 問一部分卻答整群(q, 問, 表, r) -> str:
     多 = [w.lower() for w in re.findall('[A-Za-z-]+', 問) if w.islower() and 根(w) not in 整字 and (w not in 份與整體._詞['名停']) and (w not in _字()['問句的虛字']) and (not (動 and w == 動[1]))] + ([尾[1]] if 尾 else [])
     多 = [w for w in 多 if not _同種(物[-1], w) and (not _同種(w, 物[-1]))]
     if 多 and re.search(f'(?i)\\b{re.escape(多[0])}\\b', 份[0]) and _數們(份[0]) & {F(答)}:
+        return ''
+    問的 = re.findall('[\\w·]+(?=@)', next((l for l in reversed(表.splitlines()) if l.startswith('問 ')), ''))
+    if 問的 and all(('·' in x for x in 問的)):
         return ''
     if 多 and (連到(表)[1] or not re.search('(?m)^t[1-9]', 表)):
         return f'問的是「{多[0]}」的，答的是全部，「{份[0][:50]}」沒用到（原答 {答}）：{問[:80]}'

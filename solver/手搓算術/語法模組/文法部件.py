@@ -96,6 +96,7 @@ def _主線的動向() -> dict:
                 continue
             if (細 := str(d.get('細類'))) == '消耗' or 細.startswith('移轉·'):
                 出.setdefault(str(d.get('詞')), '不動' if 細 in ('消耗', '移轉·不動', '移轉·不動帳') else 細[-1] if 細[-1] in '得失' else '看情況')
+    出.update(dict.fromkeys(_拿原來的(), '不動'))
     return 出
 
 def 只是看想(原形: str, 物: str='') -> bool:
@@ -135,9 +136,16 @@ def 動向(原形: str) -> str:
     return '不動' if max(計, key=計.get) in 不動的 and 2 * sum((計.get(k, 0) for k in 會動的)) < sum(計.values()) else ''
 _得的, _失的 = (('拿到', '做出', '用錢換進來'), ('交出去', '用掉', '用錢換出去'))
 
+@lru_cache(1)
+def _拿原來的() -> frozenset:
+    from 移轉字 import 字
+    return frozenset(字['拿原來的去做']) - {'cook'}
+
 @lru_cache(maxsize=4096)
 def 動型(原: str, 有收的人: bool=False, 小詞: tuple=()) -> tuple:
     類, 依 = _詞網動型(原, 有收的人)
+    if 原 in _拿原來的():
+        return ('做', f'{依}；拿原來那些去做，不是又多了（移轉字.json「拿原來的去做」）')
     片 = next((f'{原} {x}' for x in 小詞 if f'{原} {x}' in _主線的動向()), 原)
     向 = _主線的動向().get(片)
     if 向 == '看情況':

@@ -28,6 +28,7 @@
  },
  "幾之": {
   "sum": "加",
+  "total": "加",
   "difference": "差",
   "product": "乘",
   "quotient": "除",
@@ -122,6 +123,31 @@
   "low",
   "small",
   "smallest"
+ ],
+ "原來的": [
+  "original",
+  "starting",
+  "unknown",
+  "secret",
+  "mystery"
+ ],
+ "一開始": [
+  "start",
+  "begin",
+  "think",
+  "choose",
+  "pick",
+  "have"
+ ],
+ "這些": [
+  "these",
+  "those",
+  "the",
+  "them",
+  "my",
+  "your",
+  "his",
+  "her"
  ],
  "公": [
   "common"

@@ -290,12 +290,13 @@ def _狀態的時候(描述: list, 料, 表上: list) -> dict:
 def _有的動作() -> frozenset:
     return frozenset(('have', 'be', 'own', 'hold', 'contain'))
 
-def 排時候(描述: list, 料, 表上: list, 問一開始=True) -> tuple:
+def 排時候(描述: list, 料, 表上: list, 問一開始=True, 搬來: int=0) -> tuple:
     import 接基本行
     from 事實種類 import 拿
     from 看表 import _比較早
     from 讀者寫行 import 字表
     幾 = lambda f: int(f[2][1:])
+    幾句 = lambda f: int(f[1][1:].split('.')[0].split('裡')[0])
     from 基本.查 import 字的用處
     價們 = [r for r in 表上 if r[0] == '率']
 
@@ -303,13 +304,13 @@ def 排時候(描述: list, 料, 表上: list, 問一開始=True) -> tuple:
         格 = {*料.帳格(g)}
         return 格 | {(p, r[5]) for r in 價們 if r[1].split('.')[0] == g[1].split('.')[0] for p, o in 格 if o == r[4]}
     明說, 更早, 放上 = ({}, {}, set())
-    態, 又, 現有 = ({}, set(), set())
+    態, 又, 現有, 過有 = ({}, set(), set(), set())
     標們 = _狀態的時候(描述, 料, 表上)
     狀 = [f for f in 表上 if 拿(f[0]).說有多少 and (not 拿(f[0]).是事件) and (標們.get(f[1], ('',))[0] == '往後' or 料.說的時候(f) == '現在')]
     事 = [g for g in 表上 if 拿(g[0]).發生(g[3:]) and 幾(g) > 0]
     if not 事:
         return ({}, '')
-    for 句 in 描述:
+    for 第幾, 句 in enumerate(描述):
         行 = 接基本行.基本行(句)
         日子 = {d['號'] for d in 語.取欄(行, '詞') if d['型別'] == '時間'}
         從前 = {d['號'] for d in 語.取欄(行, '詞') if d['型別'] == '時間' and '往前' in 字的用處(d['原形'])}
@@ -322,9 +323,11 @@ def 排時候(描述: list, 料, 表上: list, 問一開始=True) -> tuple:
                 放上.add(d['原形'])
             態.setdefault(d['原形'], set()).add('過去' if d['號'] in 先做 else '' if 中 else d['時態'])
             明說.setdefault(d['原形'], []).append(d['號'] in 先做 or any((r['號'] == d['號'] and r['角色'] == '時' and (r['誰'] in 日子) for r in 語.取欄(行, '角'))) or any((m['號'] == d['號'] and '往前' in 字的用處(m['修']) for m in 語.取欄(行, '修'))))
-            更早.setdefault(d['原形'], []).append(d['時態'] == '更早' and (not any((r['號'] == d['號'] and r['角色'] == '時' and (r['依據'] == 'by') for r in 語.取欄(行, '角')))) or any((m['號'] == d['號'] and '往前' in 字的用處(m['修']) for m in 語.取欄(行, '修'))))
+            更早.setdefault(d['原形'], []).append(d['時態'] == '更早' and 第幾 < len(描述) - 搬來 and (not any((r['號'] == d['號'] and r['角色'] == '時' and (r['依據'] == 'by') for r in 語.取欄(行, '角')))) or any((m['號'] == d['號'] and '往前' in 字的用處(m['修']) for m in 語.取欄(行, '修'))))
             if (d['號'] in 類有 or d['原形'] in _有的動作()) and (中 or d['時態'] == '現在'):
                 現有 |= {x['值'] for x in 語.取欄(行, '數')}
+            if d['號'] in 類有 and (not 中) and (d['時態'] == '過去') and (not any((r['號'] == d['號'] and r['角色'] in ('時', '剩') for r in 語.取欄(行, '角')))):
+                過有 |= {(描述.index(句), x['值']) for x in 語.取欄(行, '數')}
             又 |= {d['原形']} if d['號'] not in 先做 and (d['情形'] == '又' or any((x['原字'].lower() in ('more', 'another') for x in 語.取欄(行, '字')))) else set()
     天, 寫 = (字表()['哪天的字'], _寫了什麼時候(描述))
 
@@ -347,6 +350,10 @@ def 排時候(描述: list, 料, 表上: list, 問一開始=True) -> tuple:
         if len({g[1].split('.')[0] for g in 先}) > 1:
             return ({}, '前面做了好幾件，說的是哪一件以前，看不出來')
         if 先:
+            出[f[1]] = min(map(幾, 先)) - 1
+    for f in (f for f in 表上 if f[1] not in 標們 and f[1] not in 出 and 拿(f[0]).說有多少 and (not 拿(f[0]).是事件) and (料.說的時候(f) == '') and any(((幾句(f), str(x)) in 過有 for x in f[3:]))):
+        先 = [g for g in 事 if 幾(g) <= 幾(f) and 幾句(g) < 幾句(f) and 動到(g) & {*料.帳格(f)}]
+        if 先 and all((態.get(動名(g)) == {'現在'} for g in 先)):
             出[f[1]] = min(map(幾, 先)) - 1
     for f in (f for f in 狀 if 標們.get(f[1]) != ('往前', 那件)):
         物 = {o for p, o in 料.帳格(f) if p in 料.提過 and 料.提過[p].類 != '人'}
@@ -513,6 +520,9 @@ def 沒說過的時候(問句: str, 描述: list) -> str:
     問的 = {d['跟'] for d in 語.取欄(行, '數') if d['值'] == 'x'}
     角 = 語.取欄(行, '角')
     if len(動) != 1 or not 問的 or (not any((r['角色'] == '受' and r['誰'] in 問的 for r in 角))) or (類.get(動[0]['號']) not in ('有', '是')) or 語.取欄(行, '連'):
+        return ''
+    from 概念 import 交棒
+    if 交棒.那幾次(問句, 描述) != 問句:
         return ''
     詞, 天 = ({d['號']: d for d in 語.取欄(行, '詞')}, {*字表()['哪天的字']})
     前文 = {w for 句 in 描述 for d in 語.取欄(接基本行.基本行(句), '詞') + 語.取欄(接基本行.基本行(句), '字') + 語.取欄(接基本行.基本行(句), '修') for w in (d.get('原形', '').lower(), d.get('原字', '').lower(), d.get('修', '').lower()) if w}

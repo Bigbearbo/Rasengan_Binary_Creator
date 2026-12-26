@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
-from 事實種類 import 一種, 性質, 拿, 登記
-from 事實_比較 import 算
+from 事實種類 import 一種, 分不清, 拿, 性質, 登記
+from 事實_比較 import _那次, 化, 算
 
 @登記
 class 比物(一種):
@@ -29,6 +29,17 @@ class 比物(一種):
     def 旁邊的人(self, 參, 代):
         return None if 代 not in 參 else [] if 代 == 參[0] else [參[0]]
 
+    def 變成(self, f, 看):
+        super().變成(f, 看)
+        動 = 性質(f).get('事')
+        if not 動 or 看.問:
+            return [f]
+        主, 甲, 乙, 型, 值 = f[3:8]
+        g = _那次(主, 乙, 動, 看)
+        新 = ['移轉', *f[1:3], *g[3:5], 甲, ['算', 化(型, 值)[0], 看.那筆的數(g), 化(型, 值)[1]]]
+        看.抄來源(f, 新, 看.角色(g))
+        return [新]
+
     def 可寫(self, 文們):
         return {'多成', '少成', *(['1'] if any((格 == '值' and re.match('(?i)as ', 字) for 格, _, 字 in 文們)) else ())}
 
@@ -37,7 +48,6 @@ class 比物(一種):
         if 型 not in ('差', '倍') or 值 not in ('x', '-x'):
             return super().找(要, 事們, 看)
         if (動 := 性質(要).get('事')):
-            from 事實_比較 import _那次
             a, b = (看.那筆的數(_那次(主, x, 動, 看)) for x in (甲, 乙))
             return (f'{a} / {b}' if 型 == '倍' else f'{a} - {b}' if 值 == 'x' else f'{b} - {a}', '')
         格甲, 格乙 = (看.格們(主, 甲), 看.格們(主, 乙))

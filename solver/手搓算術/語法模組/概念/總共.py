@@ -61,7 +61,7 @@ def 讀全(行們們: list) -> list:
     for k, 料 in enumerate(文.料, 1):
         if 'only' in 料.有字 and any((v['情形'] == '沒做' for v in 料.動們)):
             raise 不懂('not only 是有做還是沒做，看不出')
-        if 料.全部('角', 角色='比') or 料.全部('角', 角色='倍') or any(('/' in n['值'] for n in 料.全部('數'))):
+        if 料.全部('角', 角色='比') or 料.全部('角', 角色='倍') or any((n['乘'] or '/' in n['值'] for n in 料.全部('數'))):
             raise 不懂(f'有比較、幾倍或幾分之幾，要先算出來')
         if (沒數 := [h for h, d in 料.卡.items() if not 料.是代(h) and (not any((n['值'].isdigit() for n in 料.數.get(h, [])))) and (d['原字'].lower() in _其餘 or (d.get('單複') == '多' and any((m['修'].lower() in _其餘 for m in 料.修.get(h, [])))))]):
             raise 不懂(f"{料.卡[沒數[0]]['原字']} 有幾個要先算出來")

@@ -337,7 +337,7 @@ def 讀全(行們們: list) -> list:
                 continue
             if _是時間(底句, 底) or (_是次(底句, 底) and 物 in 有底) or (物.startswith('錢') and (not (底.startswith('人') and s.料.類.get(動) in ('拿到', '交出去')))) or s.名(物)[:1].isdigit():
                 continue
-            if '/' in 值 and any((n['怎麼跟'] == '其中' and '/' in n['值'] for n in s.料.數.get(物, []))):
+            if '/' in 值 and any((n['怎麼跟'] == '其中' and n['乘'] for n in s.料.數.get(物, []))):
                 continue
             掉 = [d['誰'] for d in s.角 if 動 and d['號'] == 動 and (d['誰'] in s.每) and (d['誰'] != 物) and (not any((b == d['誰'] and (w == 物 or w not in s.詞) or w == d['誰'] for _, b, w, _, _ in 配們)))]
             if 掉:

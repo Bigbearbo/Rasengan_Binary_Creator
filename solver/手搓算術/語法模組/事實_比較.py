@@ -2,7 +2,7 @@
 import re
 from fractions import Fraction as F
 from 基本.查 import 動作類
-from 事實種類 import 一種, 分不清, 性質, 沒做過, 登記
+from 事實種類 import 一種, 分不清, 性質, 沒做過, 登記, 題目沒說
 
 @登記
 class 比較(一種):
@@ -23,7 +23,13 @@ class 比較(一種):
 
     def 補(self, 空, f, 看):
         動 = 性質(f).get('事')
-        if not 動 or 空['缺'] != '人' or 空['代號'] != f[4] or (f[3] == f[4]) or (not re.search('(?i)day|week|month|year|morning|afternoon|evening|night', 空['原字'])):
+        if not 動 and (not 看.問) and (空['缺'] == '人') and (not 空['原字']) and (空['代號'] == f[4]) and (f[3] in 看.帳.提過) and (看.帳.提過[f[3]].類 != '人'):
+            有 = {p for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != f[1] for p, o in 看.帳格(g) if o == f[5] and p not in ('外', f[3])}
+            if len(有) == 1:
+                return (*有, '前面只有這裡說過有幾個')
+            if len(有) > 1 or not any((g[0] == '量' for g in 看.帳.事實 if g[1] != f[1])):
+                return (None, 題目沒說('跟哪裡比'))
+        if not 動 or 空['缺'] != '人' or 空['代號'] != f[4] or (f[3] == f[4]) or (not _說是哪天(空['原字'].rpartition('@')[0])):
             return None
         帳 = 看.帳
         f = 看.換(f, 帳.填)
@@ -47,6 +53,8 @@ class 比較(一種):
             出 = ['量', *f[1:3], 甲, 物, 從數算(底數, 型, 值)]
             看.抄來源(f, 出, '持有')
             return [出]
+        if 性質(f).get('哪天') and (not 看.問):
+            return [self._那天有(f, 看)]
         if not 動 or 看.問:
             return [f]
         型, 值 = 化(型, 值)
@@ -79,8 +87,28 @@ class 比較(一種):
         看.抄來源(f, 新, 看.原形(動))
         return 新
 
+    def _那天有(self, f, 看) -> list:
+        from 事實_量 import 另記
+        甲, _, 物, 型, 值 = f[3:8]
+        日 = _哪天(f, 看)
+        中 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '量' and g[1] != f[1] and (str(g[5]) != 'x') and ((甲, 物) in 看.帳格(g)) and (日 in 看.哪天(g) if 日 else int(g[2][1:]) <= int(f[2][1:]))]
+        if len(中) != 1 or not re.fullmatch('\\d+', str(中[0][5])):
+            raise 分不清(f"{看.叫(甲)} 別天有幾個 {看.叫(物)}，{('說了好幾天' if len(中) > 1 else '沒說')}，不知道跟哪一天比")
+        出 = ['量', *f[1:3], 甲, 另記(物, 看, 性質(f)['哪天'].strip('"').lower()), 從數算(str(中[0][5]), 型, 值)]
+        看.抄來源(f, 出, '持有')
+        return 出
+
     def 找(self, 要, 事們, 看):
         甲, 乙, 物, 型, 值 = 要[3:8]
+        if (這天 := 性質(要).get('哪天')):
+            from 事實_量 import 另記, 各天各有
+            天們 = 各天各有(甲, 物, 看)
+            天 = _哪天(要, 看) or (next((d for d in 天們 if d != 這天.strip('"').lower()), '') if len(天們) == 2 else '')
+            兩格 = [next((d for d in 天們 if w in d.split('、')), '') if w else '' for w in (這天.strip('"').lower(), 天)]
+            if '' in 兩格:
+                raise 分不清(f'{看.叫(甲)} 那兩天各有幾個 {看.叫(物)}，沒說清楚')
+            a, b = (看.加起來([(甲, 另記(物, 看, d))])[0] for d in 兩格)
+            return (f'({a}) / ({b})' if 型 == '倍' else f'({a}) - ({b})' if 值 == 'x' else f'({b}) - ({a})', '')
         if 型 not in ('差', '倍') or 值 not in ('x', '-x'):
             return super().找(要, 事們, 看)
         if (動 := 性質(要).get('事')):
@@ -130,6 +158,7 @@ def 從數算(底數: str, 型: str, 值: str) -> str:
 def 算(簿, 型, 底, 值, 物, t) -> str:
     型, 值 = 化(型, 值)
     名 = 簿.未知('份')
+    底 = 算(簿, *底[1:], 物, t) if isinstance(底, list) else 底
     簿.寫('比較', None, t, 名, 簿.值(底), 物, 型, 簿.值(值))
     return 名
 
@@ -148,10 +177,16 @@ def _後面那次(人, 物, 動, 看, 過):
 def 一樣(簿, 甲, 乙) -> None:
     簿.寫('比較', None, 0, 甲, 乙, '公尺', '差', F(0))
 
+def _說是哪天(字: str) -> bool:
+    from 讀者寫行 import 字表
+    from 概念.比較 import 哪一次
+    return bool({*字表()['哪天的字']} & {*字.lower().split()}) or 哪一次(字) or re.search('(?i)day|week|month|year|morning|afternoon|evening|night', 字) is not None
+
 def _哪天(f, 看):
     from 讀者寫行 import 字表
+    from 概念.比較 import 哪一次
     日們 = {*字表()['哪天的字']}
-    return next((字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依' and 字.lower() in 日們), '')
+    return next((字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依' and (字.lower() in 日們 or 哪一次(字))), '')
 
 def _那次(人, 物, 動, 看, 日=''):
     中 = [g for g in 看.搬的們() if 人 in g[3:5] and 看.同類(物, [g[5]]) and (看.動詞(g) == 看.原形(動))]

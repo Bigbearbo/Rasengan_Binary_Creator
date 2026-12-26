@@ -2,8 +2,9 @@
 from __future__ import annotations
 import re
 from fractions import Fraction as F
+import 事實種類
 import 螺旋語 as 語
-from 事實種類 import 一種, 分不清, 性質, 攤, 登記
+from 事實種類 import 一種, 分不清, 性質, 拿, 攤, 登記
 _無 = '無'
 
 def _先後(f):
@@ -14,7 +15,7 @@ def _都(看):
 
 def _單(字: str) -> str:
     from 尺寸句 import _單數
-    return '' if 字 == _無 else _單數(字.lower().replace('·多', '').replace('_', ' '))
+    return '' if 字 == _無 else 'dollar' if 字 == '$' else _單數(字.lower().replace('·多', '').replace('_', ' '))
 
 def _哪類(單位: str) -> str:
     from 單位換算 import 數後單位
@@ -88,6 +89,8 @@ class _格:
         return {self.量, self.誰} - {_無}
 
 def _是格(f, 看) -> bool:
+    if f[0] == '量值' and f[5] == '各個':
+        return False
     return f[0] in ('量值', '升降', '尺寸') or (f[0] == '量' and (not 性質(f)) and (_哪類(看.叫(f[4])) == '重量') and (' of ' not in 看.叫(f[4])))
 
 def _剪接(f, 看):
@@ -197,6 +200,8 @@ def _併叫法(問, 問名: str, 格們: list, 看) -> list:
     for g in 格們:
         if g.量 in 短們 or g.量 == 長:
             g.量 = 問.量
+        if g.誰 in 短們 or g.誰 == 長:
+            g.誰 = 問.量
     return 格們
 
 def _同一個(問, 格們, 看) -> list:
@@ -290,6 +295,9 @@ class _串:
             raise 分不清('什麼時候變的，沒說清楚')
         if '從' in 有:
             self._填(len(self.值) - 1, F(有['從'].值))
+            if '到' in 有 and 有['到'].時 != 有['從'].時:
+                self.時[-1] |= {有['從'].時} if 有['從'].時.startswith('時:') else set()
+                時 = 有['到'].時
         主 = 有.get('差') or 有.get('成') or 有.get('倍') or 有.get('到') or 有.get('沒說')
         if 主 is None:
             raise 分不清('只說從多少變起')
@@ -347,7 +355,7 @@ class _升降類(一種):
     整句歸我 = True
 
     def 可寫(self, 文們):
-        return {_無, '升', '降', '變', '差', '成', '倍', '到', '從', '沒說', '自己', '個數', '長', '寬', '高', '重', '邊'}
+        return {_無, '升', '降', '變', '差', '成', '倍', '到', '從', '沒說', '自己', '個數', '各個', '長', '寬', '高', '重', '邊'}
 
     def 旁邊的人(self, 參, 代):
         return [p for p in 參[:2] if p not in (代, _無)] if 代 in 參 else None
@@ -387,9 +395,20 @@ class _升降類(一種):
             return _格(問, 看)
         if 問[0] != '量':
             return None
+        if ' of ' in 看.叫(問[4]) and any((f[0] == '升降' or _剪接(f, 看) for f in 看.事們)):
+            單, _, 物 = 看.叫(問[4]).lower().partition(' of ')
+            們 = [g for g in _都(看) if g[0] == '尺寸' and _正名(g[5]) == _正名(單) != '' and (_單(看.叫(g[3]).split(' of ')[-1]) == _單(物))]
+            if len({g[3] for g in 們}) == 1 and '剩下' in 看.問法:
+                q = _格(們[0], 看)
+                q.f, q.值, q.時 = (問, 'x', '現在')
+                return q
         if _是格(問, 看):
             return _格(問, 看) if any((f[0] in ('量值', '升降') for f in 看.事們)) else None
         for g in _格們(看, 看.事們):
+            if g.變 and g.量 == 問[3] and (g.單 != _無) and (_單(g.單) == _單(看.叫(問[4]))):
+                q = _格(['升降', *問[1:3], g.量, g.f[4], '變', '到', g.f[7], 'x'], 看)
+                q.f, q.變, q.時 = (問, False, '現在' if 問[2] == '現在' else '起初' if 問[2] == '起初' else '')
+                return q
             if g.f[0] == '量值' and (g.哪種 == '個數' and g.量 == 問[4] or (g.誰 == 問[3] and g.單 != _無 and (_單(g.單) == _單(看.叫(問[4]))))):
                 q = _格(g.f, 看)
                 q.f, q.值, q.時 = (問, 'x', '現在' if 問[2] == '現在' else '起初' if 問[2] == '起初' else '')
@@ -411,10 +430,14 @@ class _升降類(一種):
         if (m := re.fullmatch(f'(?i:how much) (does|did) {量} weigh( now| at first)?', 句)):
             們 = [u for u in self.單位們 if _哪類(u) == '重量']
             return [f"{m[2][0].upper()}{m[2][1:]} {問句還原._形(m[1], 'weigh')} x {們[0]}s{m[3] or ''}."] if len(們) == 1 else []
+        if (m := re.fullmatch("(?i:what) (is|was) (his|her|its|[A-Z][a-z]+'s|(?:the|his|her) [a-z]+'s) (?:(new|final|current|original|initial) )?weight( now| at first| in [A-Z][a-z]+)?(?: in [a-z]+)?", 句)) and len((們 := [u for u in self.單位們 if _哪類(u) == '重量'])) == 1:
+            誰 = {'his': 'He', 'her': 'She', 'its': 'It'}.get(m[2], m[2].removesuffix("'s"))
+            尾 = m[4] or {'original': ' at first', 'initial': ' at first', None: ''}.get(m[3], ' now')
+            return [f"{誰[0].upper()}{誰[1:]} {('weighs' if m[1] == 'is' else 'weighed')} x {們[0]}s{尾}."]
         if (m := re.fullmatch("(?i:what) (is|was) (?i:the) weight of ((?:the |his |her )?[A-Za-z][a-z' ]*?)( now| at first| (?:in|on|at) [A-Za-z]+)?", 句)) and len((們 := [u for u in self.單位們 if _哪類(u) == '重量'])) == 1:
             return [f"{m[2][0].upper()}{m[2][1:]} {('weighs' if m[1] == 'is' else 'weighed')} x {們[0]}s{m[3] or ''}."]
-        if (m := re.fullmatch(f'(?i:what) (is|was) {量} (now|at first|after (?:that|this|(?:those|these) [a-z ]+)|at the end|in the end|then|at [a-z]+|in the [a-z]+|(?:in|on) [A-Z][a-z]+)', 句)):
-            尾 = ' at the end' if m[3].split()[0] == 'after' or m[3] == 'then' else ' ' + m[3]
+        if (m := re.fullmatch(f'(?i:what) (is|was) {量} (now|at first|(?:before|after) the [a-z]+|after (?:that|this|(?:those|these) [a-z ]+)|at the end|in the end|then|at [a-z]+|in the [a-z]+|(?:in|on) [A-Z][a-z]+)', 句)):
+            尾 = ' at first' if m[3].startswith('before') else ' at the end' if m[3].split()[0] == 'after' or m[3] == 'then' else ' ' + m[3]
             return [f'{m[2][0].upper()}{m[2][1:]} {m[1]} x{尾}.']
         return []
 
@@ -427,14 +450,21 @@ class _升降類(一種):
     def 沒算到(self, f, 要, 看):
         if self.接手(要, [], 看) or _說的是一堆(f, 看) or _裝的(f, 看):
             return None
+        import 事實_變價
+        if f[0] == '升降' and 事實_變價.算得進(f, 看) and 拿('變價').接手(要, [], 看):
+            return None
         if f[0] == '升降' and f[7] == _無 and (not any((g[0] in ('量值', '尺寸') for g in _都(看)))) and any((_扯得上(f[3], o, 看) for _, o in 看.帳格(要))):
             return f'{看.叫(f[3])} 變了，前面沒說過它是多少，不知道跟問的有沒有關係'
         if f[0] == '量值' and any((_另外寫的(x, f, 看) for x in 看.帳.事實)) and (not any((x[0] == '升降' and 看.換(x, 看.帳.填)[3] == 看.換(f, 看.帳.填)[3] for x in 看.帳.事實))):
             return None
+        if f[0] == '量值' and f[5] == '各個':
+            return f"{(看.叫(f[3]) if f[3] in 看.提過 else '一個一個')} 說了好幾個，這樣問還不會算"
         g = _格(f, 看)
         量的 = {w for x in (*g.名們, g.單) for w in _詞們(看.叫(x) if x in 看.提過 else x)}
         說得清 = _哪類(g.單) or _單(g.單) == 'degree' or g.誰 != _無 or (g.哪種 == '個數') or g.變
         if 說得清 and (not 量的 & {*_詞們(_原問句(看))}) and (not g.名們 & {*攤(要[3:])}) and (not any((_是那種(x, y, 看) for x in g.名們 for y in 攤(要[3:])))):
+            return None
+        if 要[0] == '目標' and f[1] in [g[1] for g in 事實種類.拿('目標')._那段路(要[4], 要[6], 看)]:
             return None
         return '一個量變了多少讀懂了，這樣問還不會算'
 
@@ -443,7 +473,12 @@ class _升降類(一種):
             raise 分不清('好幾條一共多長，裡面有一條變過，還不會算')
         q = self._問它(要, 看) or _格(要, 看)
         q.單 = _無 if q.單 == 'x' else q.單
-        格們 = _同一個(q, _格們(看, 事們), 看)
+        格們 = _格們(看, 事們)
+        if 要[0] == '量' and q.量 == 要[3]:
+            for g in 格們:
+                if g.量 == 要[4] and g.變:
+                    g.量, g.誰, g.單 = (q.量, q.誰, q.單 if g.型 in ('差', '到', '從') else g.單)
+        格們 = _同一個(q, 格們, 看)
         單位 = {_單(g.單) for g in 格們} - {''}
         for f in 事們:
             if not _是格(f, 看) and (not _剪接(f, 看)) and (f[0] != '做') and (not any((_另外寫的(f, x, 看) for x in 看.帳.事實))) and (q.名們 & {*攤(f[3:])} or 單位 & {_單(看.叫(x) if x in 看.提過 else str(x)) for x in 攤(f[3:])}):
@@ -470,6 +505,10 @@ class _升降類(一種):
         末 = len(串.值) - 1
         from 基本.查 import 用處的字
         說 = lambda 處: any((w in 原句 for w in 用處的字(處) if not w.isascii()))
+        if not q.時 and len((提 := {t for 時 in 串.時 for t in 時 if re.search(f'\\b{re.escape(t[2:])}\\b', 原句.lower())})) == 1:
+            q.時 = 提.pop()
+        if len(串.步) > 1 and (m := re.search('(?i)\\b(?:before|after) the ([a-z]+)\\b', 原句)) and (not m[1].endswith('s')):
+            raise 分不清('變了好幾次，問的是哪一次的前後，沒說')
         if q.時.startswith('時:'):
             們 = [i for i, 時 in enumerate(串.時) if q.時 in 時]
             if len(們) != 1:
@@ -513,7 +552,7 @@ class 升降(_升降類):
         return None if f[6] == '差' and self._那一堆少了(f, 看) else super().沒算到(f, 要, 看)
 
     def _那一堆少了(self, f, 看):
-        主們 = {g[3] for g in _都(看) if g[0] == '量' and g[4] == f[3]}
+        主們 = {g[3] for g in _都(看) if g[0] == '量' and g[4] == f[3] and ('x' not in g)}
         if f[6] != '差' or not 主們 or ' of ' not in 看.叫(f[3]):
             return []
         if len(主們) > 1:

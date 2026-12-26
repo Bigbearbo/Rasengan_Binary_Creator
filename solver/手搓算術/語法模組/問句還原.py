@@ -112,6 +112,12 @@ def _換成描述(問句: str, 前文: str) -> str:
     import 拔問
     if re.search('(?i)\\bwould\\b', s) and _是假如(問句, 前文):
         return None
+    if (m := re.fullmatch('(?i:how many times) (?:(?:as|more) (?P<原>[a-z]+)|(?P<更>[a-z]+er)) (?P<是>is|are|was|were) (?P<甲>.+?) (?:as|than) (?P<乙>.+)', s)):
+        from 概念.比較 import 原級, 字表
+        if (樣 := (m['原'] or 原級(m['更']))) in {**字表()['屬性多'], **字表()['屬性少']}:
+            return f"{m['甲'][0].upper()}{m['甲'][1:]} {m['是']} {占} times as {樣} as {m['乙']}{尾巴}."
+    if (m := re.fullmatch('(?i:how much) more (?P<原>expensive|costly) (?P<是>is|are|was|were) (?P<甲>.+?) than (?P<乙>.+)', s)):
+        return f"{m['甲'][0].upper()}{m['甲'][1:]} {m['是']} {占} dollars more {m['原']} than {m['乙']}{尾巴}."
     if 拔問.是問(s):
         句 = 拔問.放x(s + '?')
         return re.sub('\\bx\\b', 占, 句[0][:-1], count=1) + 尾巴 + '.' if len(句) == 1 else ''
@@ -148,11 +154,15 @@ def _換成描述(問句: str, 前文: str) -> str:
     if (有 := next((t for t in 文[助.i + 1:動.i] if t.text.lower() == 'have' and t.i < 動.i), None)):
         if 動.text.lower() in ('left', 'remaining', 'remain'):
             主 = next((c for c in 動.children if c.dep_ in ('nsubj', 'nsubjpass') and 助.i < c.i < 有.i), None)
+            if 主 is None and 有.i == 助.i + 2 and 文[助.i + 1].text[0].isupper():
+                主 = 文[助.i + 1]
             if 主 is None or min((t.i for t in 主.subtree)) != 助.i + 1:
                 return ''
             眾 = 主.tag_ in ('NNS', 'NNPS') or 主.text.lower() in ('they', 'we', 'i', 'you') or any((c.dep_ == 'conj' for c in 主.children))
             return _有剩(文, 助, 主, 有, 眾, 字, 單, 前文) + 尾巴 + '.'
     主 = next((c for c in 動.children if c.dep_ in ('nsubj', 'nsubjpass') and c.i > 助.i), None)
+    if 主 is None and 動.i == 助.i + 2 and 文[助.i + 1].text[0].isupper():
+        主 = 文[助.i + 1]
     if 主 is None or 動.i == 助.i or (動.tag_ == 'VBG' and 助.text.lower() not in _表()['be']) or (動.i < 主.i) or (主.text.lower() == 'there') or (動.pos_ not in ('VERB', 'AUX')):
         return ''
     物 = _接(文[2:助.i])
@@ -259,6 +269,7 @@ def 還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     return 出 if 出 is not None or not 省物 else _問的就是做事的(問句)
 
 def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
+    問句 = re.sub('^What (does|do|did|will) (.+? cost\\b)', 'How much \\1 \\2', 問句.strip())
     if (m := re.match('(?i)^(how .+?)\\s*\\?\\s*$', 問句.strip())):
         問句 = _做過的(m[1]) + '?'
     if 省物:

@@ -65,6 +65,7 @@ def 取欄(行們: list[str], 種: str) -> list[dict]:
     頭 = 格式()['行頭'][種]
     return [拆(x)[1] for x in 行們 if x.startswith(頭)]
 _拆過 = {}
+帶乘號的 = {'數', '成', '份'}
 
 def 拆(x: str) -> tuple[str, dict]:
     f = 格式()
@@ -78,6 +79,11 @@ def 拆(x: str) -> tuple[str, dict]:
     if 欄 is None:
         raise ValueError(f'這種行沒有登記欄位：{x[:40]}')
     值 = x[len(f['行頭'][種]):].split(f['分隔'])
+    if 種 in 帶乘號的 and len(值) == len(欄):
+        i = 欄.index('值')
+        欄, 值 = ([*欄, '乘'], [*值, '*' if 值[i].endswith('*') else ''])
+        if 種 == '成' or '/' in 值[i] or ('怎麼跟' in 欄 and 值[欄.index('怎麼跟')] == '倍'):
+            值[i] = 值[i].removesuffix('*')
     if len(值) != len(欄):
         raise ValueError(f'{種} 要 {len(欄)} 欄，這行有 {len(值)} 欄：{x[:80]}')
     if len(_拆過) > 20000:
@@ -85,6 +91,10 @@ def 拆(x: str) -> tuple[str, dict]:
         _拆過['格'] = f
     _拆過[x,] = (種, dict(zip(欄, 值)))
     return (種, dict(zip(欄, 值)))
+
+def 幾倍(d: dict):
+    from fractions import Fraction
+    return Fraction(d['值'].removesuffix('*'))
 
 def 改(x: str, **新) -> str:
     種, d = 拆(x)
@@ -97,6 +107,9 @@ def 行(種: str, *值) -> str:
     欄 = f['欄'].get(種)
     if 欄 is None:
         return f['行頭'][種] + ' '.join(map(str, 值))
+    if 種 in 帶乘號的 and len(值) == len(欄) + 1:
+        i = 欄.index('值')
+        值 = [f"{str(v).removesuffix('*')}{值[-1]}" if k == i else v for k, v in enumerate(值[:-1])]
     if len(值) != len(欄):
         raise ValueError(f"{種} 要 {len(欄)} 欄：{'、'.join(欄)}")
     淨 = [str(v).replace(f['分隔'], '／').replace('\n', ' ') for v in 值]

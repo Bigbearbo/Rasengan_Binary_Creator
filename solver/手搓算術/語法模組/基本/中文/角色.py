@@ -359,27 +359,37 @@ def 一樣多(本):
 def 每份一樣多(本):
     for t in 本.塊:
         多 = 本.看(t.k + 1)
-        if not t.是('一樣') or t.k in 本.用過 or 多 is None or (not 多.是('多少')) or (本.小句(多.k) != 本.小句(t.k)):
+        if not t.是('一樣') or t.k in 本.用過:
             continue
-        後 = 本.看(t.k + 2)
+        光 = 多 is None or 本.小句(多.k) != 本.小句(t.k)
+        if not 光 and (not 多.是('多少')):
+            continue
+        都 = 本.看(t.k - 1) if t.k and 本.看(t.k - 1).字 == '都' and (本.小句(t.k - 1) == 本.小句(t.k)) else None
+        頭 = t.k - (都 is not None)
+        後 = None if 光 else 本.看(t.k + 2)
+        多 = None if 光 else 多
         前 = [g for g in 本.組 if g.號 and 本.小句(g.起) == 本.小句(t.k) and (g.迄 < t.k)]
         每 = next((g for g in 前 if g.每 is not None and g.數 is None), None)
         if 每 is None or (後 is not None and 本.小句(後.k) == 本.小句(t.k) and (not 後.是('語助'))):
             continue
-        d = next((x for x in 本.動 if x.塊 is not None and 本.小句(x.塊.k) == 本.小句(t.k) and (x.塊.k < t.k) and all((y.是('方向', '做完') for y in 本.塊[x.塊.k + 1:t.k]))), None)
+        d = next((x for x in 本.動 if x.塊 is not None and 本.小句(x.塊.k) == 本.小句(t.k) and (x.塊.k < 頭) and all((y.是('方向', '做完', '的') for y in 本.塊[x.塊.k + 1:頭]))), None)
+        if d is not None and 光:
+            continue
         if d is not None:
             本.寫('修', d.號, t.字 + 多.字, t.位, '修飾')
-            本.用(t, 多)
+            本.用(t, 多, 都, *(y for y in 本.塊[d.塊.k + 1:頭] if y.是('的')))
             continue
-        if 前[-1].迄 != t.k - 1:
+        if 前[-1].迄 != 頭 - 1 or (光 and (not (前[-1].頭 is not None and _含(表['自己就是有多少'], 前[-1].頭.字)))):
             continue
         d = 動作(None, t.位, '是', 本.新號('動'))
         d.k, d.量組, d.講完, d.整句 = (t.k - 0.5, 前[-1], True, True)
         本.寫('動', d.號, '', '', '發生', '沒說', t.位, '每份一樣多')
         _角(本, d, '主', 前[-1], '語序', '每份一樣多')
         本.寫('角', d.號, '樣', f'字{t.k + 1}', t.字, '每份一樣多')
-        本.寫('修', d.號, 多.字, 多.位, '修飾')
+        if 多 is not None:
+            本.寫('修', d.號, 多.字, 多.位, '修飾')
         本.用(t, 多)
+        本.用(都)
         本.動.append(d)
 
 def 很怎麼樣(本):
@@ -536,10 +546,15 @@ def 變成幾份(本):
                 d.類, d.變成, g.附, g.掛, 源.被變成 = ('用掉', (t, g), True, True, not _含(表['自己會發生的'], d.塊.字))
             本.用(t)
     for d in 本.動:
-        if d.塊 is not None and '處' not in d.有 and _含(表['變成幾份'], d.塊.字):
+        if d.塊 is not None and '處' not in d.有 and _含(表['變成幾份'] + ' ' + 表['每幾個放一份'], d.塊.字):
             前 = next((x for x in 本.組 if x.迄 == d.塊.k - 1 and x.號), None)
             後 = next((x for x in 本.組 if x.起 == d.塊.k + 1 and x.號), None)
-            if 前 is not None and 後 is not None and (前.數 is not None) and (前.介 is None) and (前.方位 is None) and 前.號.startswith(('東西', '食物', '飲料', '讀物', '穿戴', '植物', '代')) and (not (前.量 is not None and 量種(前.量.字) == '裝')) and (後.數 is not None) and (後.頭 is 後.量) and (量種(後.量.字) == '裝') and (後.裝 is None):
+            if d.情 == '能' and 後 is not None and (後.數 is not None) and 後.數.是('問') and (後.頭 is 後.量) and (量種(後.量.字) in ('裝', '數東西')) and (前 is None or 前.號.startswith('人')):
+                _角(本, d, '處', 後, '語序', '變成幾份')
+                continue
+            if not _含(表['變成幾份'], d.塊.字) and (not (前 is not None and 前.每 is not None and (前.數 is not None) and (後 is not None) and (後.數 is not None) and (中文數.值(後.數.字) == '1'))):
+                continue
+            if 前 is not None and 後 is not None and (前.數 is not None) and (前.介 is None) and (前.方位 is None) and 前.號.startswith(('東西', '食物', '飲料', '讀物', '穿戴', '植物', '代')) and (not (前.量 is not None and 量種(前.量.字) == '裝')) and (後.數 is not None) and (後.頭 is 後.量) and (量種(後.量.字) == '裝' or (前.每 is not None and 量種(後.量.字) in ('數東西', ''))) and (後.裝 is None):
                 _角(本, d, '處', 後, '語序', '變成幾份')
 
 def 變成的東西(本):

@@ -73,10 +73,18 @@ class 找錢(一種):
             現 = [str(g[5]) for g in 事們 if g[0] == '量' and g[3] == 要[3] and (g[4] == 要[4]) and _是數(g[5])]
             if len(現) == 1:
                 付 = 現
+        if 要[6] == 'x' and (not 付) and (給 := self._交給店(要, 事們, 看)):
+            付, 事們 = ([給[6]], [g for g in 事們 if g is not 給])
         if 要[6] != 'x' or len(付) != 1:
             return (None, f"{看.叫(要[3])} 付出去多少，{('說了好幾次' if 付 else '沒說')}")
         花, 因 = self._花(要[3], 要[4], 要, 事們, 看)
         return (f'{付[0]} - ({花})', '') if 花 else (None, 因)
+
+    @staticmethod
+    def _交給店(要, 事們, 看):
+        from 大類小類 import _是一種
+        們 = [g for g in 事們 if g[0] == '移轉' and g[3] == 要[3] and (g[5] == 要[4]) and _是數(g[6]) and (g[4] in 看.提過) and _是一種(看.叫(g[4]).lower().split()[-1], 'mercantile establishment')]
+        return 們[0] if len(們) == 1 else None
 
     def 沒算到(self, f, 要, 看):
         if 要[0] == '移轉' and 要[4] == '外' and (看.動詞(要) in ('pay', '付')) and _是數(f[6]) and (not _是數(f[5])) and (看.帳.填.get(f[3], f[3]) == 要[3]):

@@ -322,6 +322,14 @@
     "letter",
     "flower"
    ],
+   "平常型": [
+    "東西",
+    "食物",
+    "飲料",
+    "讀物",
+    "容器",
+    "穿戴"
+   ],
    "說不準": [
     "person",
     "animal"
@@ -533,6 +541,7 @@
     "penguin",
     "dolphin",
     "whale",
+    "shrimp",
     "shark",
     "seal",
     "otter",
@@ -551,6 +560,756 @@
     "flamingo"
    ],
    "來源": "讀英文架構線第十二任（思考迴圈九任轉：tiger 在 集合.屬於 疑成人名 Tiger → 上位合計少算，train-1449 讀回 9）：常見動物；只在問 屬於(X, animal) 時才查到"
+  },
+  "dessert": {
+   "同義": [
+    "dessert",
+    "desserts"
+   ],
+   "上位鏈認": [
+    "dessert"
+   ],
+   "通常": [
+    "cookie",
+    "cake",
+    "pie",
+    "brownie",
+    "cupcake",
+    "pudding",
+    "ice cream",
+    "donut",
+    "doughnut",
+    "tart",
+    "muffin",
+    "sundae",
+    "cheesecake",
+    "macaron",
+    "eclair"
+   ],
+   "並列": [
+    "cookie",
+    "brownie",
+    "cake",
+    "cupcake",
+    "pie",
+    "pudding",
+    "ice cream",
+    "donut",
+    "doughnut",
+    "tart",
+    "muffin",
+    "biscuit",
+    "pastry"
+   ],
+   "可能": [
+    "candy",
+    "lollipop",
+    "fruit",
+    "apple",
+    "strawberry",
+    "yogurt",
+    "popsicle",
+    "waffle",
+    "pancake"
+   ],
+   "不是": [
+    "vegetable",
+    "meat",
+    "animal",
+    "person",
+    "vehicle",
+    "clothing",
+    "furniture",
+    "tool",
+    "toy",
+    "dish"
+   ],
+   "來源": "常識：飯後甜點。水果有人算有人不算 → 不答（使用者主頻道的視窗Claude 12-26 04:24 盤點提的， 接，視窗opus9號）"
+  },
+  "snack": {
+   "同義": [
+    "snack",
+    "snacks",
+    "piece of snack"
+   ],
+   "上位鏈認": [
+    "snack food"
+   ],
+   "通常": [
+    "chip",
+    "cracker",
+    "cookie",
+    "pretzel",
+    "popcorn",
+    "granola bar",
+    "candy",
+    "candy bar",
+    "chocolate bar",
+    "peanut",
+    "nut",
+    "trail mix",
+    "fruit snack"
+   ],
+   "可能": [
+    "fruit",
+    "apple",
+    "banana",
+    "orange",
+    "grape",
+    "raisin",
+    "carrot",
+    "yogurt",
+    "cheese stick",
+    "muffin",
+    "donut",
+    "cupcake",
+    "brownie",
+    "cake",
+    "pie",
+    "sandwich",
+    "ice cream",
+    "popsicle"
+   ],
+   "不是": [
+    "animal",
+    "person",
+    "vehicle",
+    "clothing",
+    "furniture",
+    "tool",
+    "toy",
+    "dish",
+    "drink"
+   ],
+   "來源": "常識：零食；蘋果、三明治有人算有人不算 → 不答（同上）"
+  },
+  "candy": {
+   "同義": [
+    "candy",
+    "candies",
+    "piece of candy",
+    "sweet",
+    "sweets"
+   ],
+   "上位鏈認": [
+    "candy",
+    "confectionery"
+   ],
+   "通常": [
+    "mint",
+    "lollipop",
+    "gumdrop",
+    "jelly bean",
+    "caramel",
+    "gummy bear",
+    "gummy worm",
+    "candy cane",
+    "chocolate",
+    "chocolate bar",
+    "candy bar",
+    "taffy",
+    "licorice",
+    "toffee",
+    "jawbreaker"
+   ],
+   "可能": [
+    "cookie",
+    "cake",
+    "marshmallow",
+    "gum",
+    "brownie"
+   ],
+   "來源": "常識：糖果；mint 詞網先說是薄荷草（同上）"
+  },
+  "drink": {
+   "同義": [
+    "drink",
+    "drinks",
+    "beverage",
+    "beverages"
+   ],
+   "上位鏈認": [
+    "beverage"
+   ],
+   "通常": [
+    "juice",
+    "water",
+    "milk",
+    "soda",
+    "tea",
+    "coffee",
+    "lemonade",
+    "smoothie",
+    "milkshake",
+    "cola",
+    "hot chocolate",
+    "iced tea",
+    "juice box",
+    "water bottle"
+   ],
+   "可能": [
+    "soup",
+    "broth"
+   ],
+   "來源": "常識：喝的；water 詞網先說是化合物（同上）"
+  },
+  "utensil": {
+   "同義": [
+    "utensil",
+    "utensils",
+    "eating utensil",
+    "kitchen utensil",
+    "cooking utensil"
+   ],
+   "上位鏈認": [],
+   "通常": [
+    "fork",
+    "spoon",
+    "knife",
+    "spatula",
+    "ladle",
+    "whisk",
+    "chopstick",
+    "spork",
+    "teaspoon",
+    "tablespoon"
+   ],
+   "可能": [
+    "pan",
+    "pot",
+    "bowl",
+    "plate",
+    "cup",
+    "mug"
+   ],
+   "不是": [
+    "food",
+    "animal",
+    "person",
+    "vehicle",
+    "clothing",
+    "furniture",
+    "toy",
+    "napkin"
+   ],
+   "來源": "常識：拿來吃、拿來煮的小工具；盤子、鍋子有人算有人不算 → 不答（同上）"
+  },
+  "silverware": {
+   "同義": [
+    "silverware",
+    "cutlery",
+    "flatware",
+    "piece of silverware",
+    "piece of cutlery",
+    "piece of flatware"
+   ],
+   "上位鏈認": [],
+   "通常": [
+    "fork",
+    "spoon",
+    "knife",
+    "teaspoon",
+    "tablespoon",
+    "butter knife"
+   ],
+   "可能": [
+    "chopstick",
+    "ladle",
+    "spatula"
+   ],
+   "不是": [
+    "plate",
+    "bowl",
+    "cup",
+    "glass",
+    "mug",
+    "food",
+    "animal",
+    "person",
+    "vehicle",
+    "clothing",
+    "furniture",
+    "toy",
+    "napkin"
+   ],
+   "來源": "常識：刀叉湯匙（同上）"
+  },
+  "kitchenware": {
+   "同義": [
+    "kitchenware",
+    "piece of kitchenware",
+    "cookware",
+    "piece of cookware"
+   ],
+   "上位鏈認": [
+    "cooking utensil"
+   ],
+   "通常": [
+    "pot",
+    "pan",
+    "skillet",
+    "saucepan",
+    "wok"
+   ],
+   "可能": [
+    "plate",
+    "bowl",
+    "cup",
+    "mug",
+    "fork",
+    "spoon",
+    "knife",
+    "spatula",
+    "ladle",
+    "whisk"
+   ],
+   "不是": [
+    "food",
+    "animal",
+    "person",
+    "vehicle",
+    "clothing",
+    "furniture",
+    "toy"
+   ],
+   "來源": "常識：煮東西的鍋具（同上）"
+  },
+  "jewelry": {
+   "同義": [
+    "jewelry",
+    "jewellery",
+    "piece of jewelry",
+    "piece of jewellery"
+   ],
+   "上位鏈認": [
+    "jewelry"
+   ],
+   "通常": [
+    "ring",
+    "necklace",
+    "bracelet",
+    "earring",
+    "brooch",
+    "pendant",
+    "anklet"
+   ],
+   "可能": [
+    "watch",
+    "bead",
+    "crown",
+    "tiara",
+    "pin"
+   ],
+   "來源": "常識：首飾；ring 詞網先說是聲音（同上）"
+  },
+  "accessory": {
+   "同義": [
+    "accessory",
+    "accessories",
+    "fashion accessory"
+   ],
+   "上位鏈認": [],
+   "通常": [
+    "hat",
+    "cap",
+    "scarf",
+    "glove",
+    "mitten",
+    "belt",
+    "tie",
+    "necktie",
+    "bow tie",
+    "sunglass",
+    "purse",
+    "handbag",
+    "necklace",
+    "bracelet",
+    "earring",
+    "ring",
+    "watch",
+    "headband",
+    "hair clip"
+   ],
+   "可能": [
+    "shoe",
+    "boot",
+    "sock",
+    "bag",
+    "backpack",
+    "wallet",
+    "umbrella"
+   ],
+   "不是": [
+    "shirt",
+    "pant",
+    "dress",
+    "skirt",
+    "coat",
+    "jacket",
+    "jean",
+    "sweater",
+    "food",
+    "animal",
+    "person",
+    "vehicle",
+    "furniture",
+    "tool"
+   ],
+   "來源": "常識：配件；鞋子、包包有人算有人不算 → 不答（同上）"
+  },
+  "electronic device": {
+   "同義": [
+    "electronic device",
+    "electronic devices",
+    "electronic",
+    "electronics",
+    "device",
+    "devices",
+    "gadget",
+    "gadgets"
+   ],
+   "上位鏈認": [
+    "electronic device",
+    "electronic equipment"
+   ],
+   "通常": [
+    "phone",
+    "cell phone",
+    "smartphone",
+    "laptop",
+    "tablet",
+    "computer",
+    "television",
+    "tv",
+    "camera",
+    "radio",
+    "printer",
+    "monitor",
+    "game console",
+    "headphone",
+    "speaker"
+   ],
+   "可能": [
+    "calculator",
+    "watch",
+    "clock",
+    "charger",
+    "cable",
+    "lamp",
+    "battery"
+   ],
+   "不是": [
+    "food",
+    "animal",
+    "person",
+    "clothing",
+    "furniture",
+    "book",
+    "dish"
+   ],
+   "來源": "常識：電器用品（同上）"
+  },
+  "sports equipment": {
+   "同義": [
+    "sports equipment",
+    "sport equipment",
+    "sporting equipment",
+    "piece of sports equipment",
+    "piece of sport equipment",
+    "piece of equipment",
+    "sporting good"
+   ],
+   "上位鏈認": [
+    "sports equipment"
+   ],
+   "通常": [
+    "ball",
+    "basketball",
+    "football",
+    "baseball",
+    "bat",
+    "racket",
+    "glove",
+    "helmet",
+    "net",
+    "puck",
+    "hockey stick",
+    "golf club",
+    "tennis ball",
+    "soccer ball",
+    "volleyball"
+   ],
+   "可能": [
+    "shoe",
+    "cone",
+    "jump rope",
+    "whistle",
+    "jersey",
+    "mat"
+   ],
+   "不是": [
+    "food",
+    "person",
+    "vehicle",
+    "furniture",
+    "book",
+    "dish"
+   ],
+   "來源": "常識：運動用具；bat 詞網先說是蝙蝠（同上）"
+  },
+  "art supply": {
+   "同義": [
+    "art supply",
+    "art supplies",
+    "craft supply",
+    "craft supplies",
+    "drawing supply"
+   ],
+   "上位鏈認": [],
+   "通常": [
+    "crayon",
+    "marker",
+    "paintbrush",
+    "paint",
+    "brush",
+    "colored pencil",
+    "canvas",
+    "easel",
+    "sketchbook",
+    "watercolor",
+    "glitter",
+    "glue stick"
+   ],
+   "可能": [
+    "pencil",
+    "pen",
+    "paper",
+    "scissor",
+    "glue",
+    "sticker",
+    "ribbon",
+    "eraser",
+    "bead"
+   ],
+   "不是": [
+    "food",
+    "animal",
+    "person",
+    "vehicle",
+    "clothing",
+    "furniture",
+    "dish"
+   ],
+   "來源": "常識：畫畫做勞作用的（同上）"
+  },
+  "reading material": {
+   "同義": [
+    "reading material",
+    "reading materials",
+    "piece of reading material",
+    "publication",
+    "publications"
+   ],
+   "上位鏈認": [
+    "publication"
+   ],
+   "通常": [
+    "book",
+    "magazine",
+    "newspaper",
+    "comic",
+    "comic book",
+    "novel",
+    "journal"
+   ],
+   "可能": [
+    "letter",
+    "map",
+    "poster",
+    "pamphlet"
+   ],
+   "不是": [
+    "food",
+    "animal",
+    "person",
+    "vehicle",
+    "clothing",
+    "furniture",
+    "tool",
+    "toy",
+    "dish"
+   ],
+   "來源": "常識：拿來讀的（同上）"
+  },
+  "book": {
+   "同義": [
+    "book",
+    "books"
+   ],
+   "上位鏈認": [
+    "book"
+   ],
+   "通常": [
+    "novel",
+    "comic",
+    "comic book",
+    "textbook",
+    "dictionary",
+    "cookbook",
+    "storybook",
+    "picture book",
+    "biography",
+    "encyclopedia",
+    "atlas",
+    "paperback",
+    "hardcover"
+   ],
+   "可能": [
+    "notebook",
+    "magazine",
+    "sketchbook",
+    "diary",
+    "journal",
+    "coloring book"
+   ],
+   "不是": [
+    "newspaper",
+    "checkbook"
+   ],
+   "來源": "常識：書；雜誌、筆記本有人算有人不算 → 不答（同上）"
+  },
+  "seafood": {
+   "同義": [
+    "seafood",
+    "piece of seafood"
+   ],
+   "上位鏈認": [
+    "seafood",
+    "shellfish"
+   ],
+   "通常": [
+    "shrimp",
+    "crab",
+    "lobster",
+    "fish",
+    "clam",
+    "oyster",
+    "squid",
+    "scallop",
+    "mussel",
+    "prawn",
+    "salmon",
+    "tuna"
+   ],
+   "不是": [
+    "fruit",
+    "vegetable",
+    "person",
+    "vehicle",
+    "clothing",
+    "furniture",
+    "tool",
+    "toy"
+   ],
+   "來源": "常識：海鮮；crab 詞網先說是動物（同上）"
+  },
+  "pastry": {
+   "同義": [
+    "pastry",
+    "pastries"
+   ],
+   "上位鏈認": [
+    "pastry"
+   ],
+   "通常": [
+    "croissant",
+    "danish",
+    "donut",
+    "doughnut",
+    "tart",
+    "eclair",
+    "turnover",
+    "scone",
+    "strudel",
+    "cinnamon roll"
+   ],
+   "可能": [
+    "muffin",
+    "cupcake",
+    "cookie",
+    "pie",
+    "cake",
+    "bagel",
+    "brownie",
+    "biscuit"
+   ],
+   "不是": [
+    "fruit",
+    "vegetable",
+    "meat",
+    "animal",
+    "person",
+    "vehicle",
+    "clothing",
+    "furniture",
+    "tool",
+    "toy",
+    "dish"
+   ],
+   "來源": "常識：酥皮點心；杯子蛋糕、餅乾有人算有人不算 → 不答（同上）"
+  },
+  "farm animal": {
+   "同義": [
+    "farm animal",
+    "farm animals",
+    "barnyard animal"
+   ],
+   "上位鏈認": [],
+   "通常": [
+    "cow",
+    "pig",
+    "sheep",
+    "goat",
+    "horse",
+    "chicken",
+    "hen",
+    "rooster",
+    "duck",
+    "goose",
+    "turkey",
+    "donkey",
+    "bull",
+    "lamb",
+    "calf",
+    "chick",
+    "piglet"
+   ],
+   "可能": [
+    "dog",
+    "cat",
+    "rabbit",
+    "llama",
+    "alpaca",
+    "fish",
+    "bird"
+   ],
+   "不是": [
+    "lion",
+    "tiger",
+    "elephant",
+    "bear",
+    "wolf",
+    "zebra",
+    "giraffe",
+    "monkey",
+    "shark",
+    "whale",
+    "person",
+    "plant",
+    "vehicle",
+    "furniture"
+   ],
+   "來源": "常識：農場動物；貓狗有人算有人不算 → 不答（同上）"
   },
   "fruit": {
    "不是": [
@@ -942,6 +1701,7 @@
   },
   "成幼": {
    "母": "person",
+   "兩塊都像時算": "child",
    "塊們": [
     [
      "adult",

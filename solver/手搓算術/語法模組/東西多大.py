@@ -6,7 +6,7 @@ import 尺寸句 as 法
 import 文法部件
 from 讀者寫行 import 一句, 字表
 _單字 = '(?:(?:square|sq\\.?|cubic|cu\\.?)[ -])?[A-Za-z]+'
-_是 = '(?:each (?:is|are|measures?|measured)|(?:is|are|measures?) each|is|are|was|were|will be|measures?|measured|has dimensions of|have dimensions of|has sides of|has edges of|has|had|has an area of|has an area equal to)'
+_是 = '(?:each (?:is|are|measures?|measured)|(?:is|are|measures?) each|is|are|was|were|will be|measures?|measured|has (?:(?:internal|inside|inner|interior) )?dimensions of|have dimensions of|has sides of|has edges of|has|had|has an area of|has an area equal to)'
 _冠 = '(?:an?|the|his|her|their|its|my|our|one|this|that|each|every)'
 _名字 = "(?:[A-Z][a-z]+ [A-Z](?![A-Za-z])|[A-Za-z][A-Za-z'’-]*)(?: (?:of )?[a-z][a-z'’-]*){0,3}?"
 _地方 = "(?: out back| in (?:(?:Mrs?|Ms|Dr)\\.? )?[A-Z][a-z]+'s [a-z]+| (?:in|on|at|near|behind|in front of|outside|next to) (?:the|his|her|their|its|my|a|an|that same|this)(?: [a-z']+){1,2}?(?: of (?:his|her|the|their) [a-z]+)?)?"
@@ -131,7 +131,7 @@ def _屬性多少(句, 尾):
         return []
     筆, g, h = (一句(句, '幾何量'), '主' if m['主'] else '主2', '屬' if m['屬'] else '屬2')
     每 = tuple((d for d in 筆.數 if d.值 is None and d.字.lower() in ('each', 'every')))
-    數 = [d for d in 筆.數 if d not in 每]
+    數 = [d for d in 筆.數 if d not in 每 and (not (m['冠'] and d.位 == m.start('冠') and (d.字.lower() == 'one')))]
     if len(數) != 1 or 數[0].位 != m.start('數') or 數[0].值 is None or (m['冠'] is None and m['主'] and (not m['主'][0].isupper())) or (not _名字行(m[g], m['屬'] and (not m['冠']))):
         return []
     if m['屬'] == 'side' and (not {w.lower() for w in m[g].split()} & {*法._圖形名, *法._詞['形容'], 'rectangle'} - {'rectangular', 'rectangle'}):
@@ -142,6 +142,10 @@ def _屬性多少(句, 尾):
     單 = 量[0] if 量 else None
     筆.寫('尺寸', 筆.名(*m.span(g)), 法._詞['屬'][m[h]], 單.字.replace(' ', '_') if 單 else '沒寫', 數[0], 角色='尺寸', 依=(*((單,) if 單 else ()), *每))
     筆.用到組(m, 0, {h: '哪種', '是': '動', '合': '合計'})
+    if (m['冠'] or '').strip().lower() == 'one':
+        筆.用到('隨便一個', m.start('冠'), m.start('冠') + 3)
+    if m[g].lower().startswith('other '):
+        筆.用到('另外那一個', m.start(g), m.start(g) + 5)
     return 筆.行們
 
 def 交代(筆, 說):
@@ -188,7 +192,9 @@ def _佔或裝滿(句, 尾):
 
 def _名字行(主, 專名=False):
     詞 = 主.split(' ')
-    虛 = {*字表()['不能當作看過就好的字'], *字表()['虛字'], *字表()['代名詞'], *字表()['名字裡不能丟的字'], 'now', 'today', 'area', 'perimeter', 'volume', 'length', 'width', 'height', 'side', 'sides', 'base', 'radius', 'scale', 'map', 'water', 'out', 'back'} - {'of', 'a', 'an', 'the', 'one', 'old', 'heavy'}
+    虛 = {*字表()['不能當作看過就好的字'], *字表()['虛字'], *字表()['代名詞'], *字表()['名字裡不能丟的字'], 'now', 'today', 'area', 'perimeter', 'volume', 'length', 'width', 'height', 'side', 'sides', 'base', 'radius', 'diagonal', 'hypotenuse', 'scale', 'map', 'water', 'out', 'back'} - {'of', 'a', 'an', 'the', 'one', 'old', 'heavy'}
+    if 詞[0].lower() == 'other' and len(詞) > 1:
+        詞 = 詞[1:]
     return not any((w.lower() in 虛 for w in 詞)) and 詞[-1] != 'of'
 
 def 讀(句: str) -> list[str]:

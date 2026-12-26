@@ -494,7 +494,7 @@ def 別處的也加進去(q, 問, 表, r) -> str:
         頭 = _問頭(問)
         if 頭 and (_同種(m[1], 頭[-1]) or (頭[-1] == 'dollar' and m[1] in ('money', 'cash', 'dollars'))) and (not re.search('(?i)\\b(?:total|altogether|in all)\\b', 文)):
             return f'「{m[0]}」有多少沒說{_原(r)}：{問[:80]}'
-    if not 處 or 處[1].split()[-1].lower() in _字()['時候']:
+    if not 處 or 處[1].split()[-1].lower() in _字()['時候'] or re.search('(?i)\\bhow (?:many|much) (?:times )?(?:more|fewer|less)\\b', 問):
         return ''
     用 = 連到(表)[0]
     數 = re.findall(f'\\$? ?({_數樣})(?: [a-z]+){{0,2}} (?:in|on) (?:his|her|the|their) ((?:[a-z]+ )?(?!and\\b|or\\b)[a-z]+)', 文)
@@ -712,6 +712,25 @@ def 沒忘記就是做了(q, 問, 表, r) -> str:
             return f'「{m[0]}」，剩的不會比 {m[2]} 多{_原(r)}：{問[:80]}'
     return ''
 
+def _幾種合起來(q, 問, 答) -> list:
+    import 基本
+    import 螺旋語 as 語
+    import 題文正規
+    取 = lambda 行, 種: 語.取欄(行, 種)
+    *前們, 問行 = [list(基本.讀(x)) for x in 題文正規.切句(q)] or [[]]
+    問詞 = {d['號']: d['原形'] for d in 取(問行, '詞')}
+    問的 = {問詞.get(d['什麼'], '') for d in 取(問行, '問')}
+    for i, 行 in enumerate(前們):
+        詞 = {d['號']: d['原形'] for d in 取(行, '詞')}
+        合 = [n for n in 取(行, '數') if n['怎麼跟'] == '合起來' and str(答) == n['值']]
+        名 = [詞.get(n['跟'], '') for n in 合]
+        if len({n['位'] for n in 合}) != 1 or len(問的 & {*名}) != 1 or len({*名} & {*問詞.values()}) > 1:
+            continue
+        別句 = [(d['怎麼跟'], {x['號']: x['原形'] for x in 取(y, '詞')}.get(d['跟'], '')) for j, y in enumerate(前們) for d in 取(y, '數') if j != i and d['值'] not in ('1', 'each', 'every')]
+        if not 別句:
+            return 名
+    return []
+
 def 問的那種沒說幾個(q, 問, 表, r) -> str:
     答, 頭 = (_答(r), _問頭(問))
     if 答 is None or not 頭:
@@ -724,6 +743,8 @@ def 問的那種沒說幾個(q, 問, 表, r) -> str:
     文 = ' '.join(_身(q, 問)).lower()
     if not 文:
         return ''
+    if ' and ' in 文 and (幾種 := _幾種合起來(q, 問, 答)):
+        return f"{'、'.join(幾種)} 合起來 {答}，各有幾個題目沒說{_原(r)}：{問[-80:]}"
     有 = {_根(w) for w in re.findall('[a-z]+', 文)}
     if len(頭) == 2 and _根(頭[1]) not in 有:
         裝 = [w for w in re.findall('\\b(?:full|liters?|gallons?|cups?|ml|milliliters?|ounces?|pounds?|kilograms?|grams?|pints?|quarts?|tons?|bottles?|glass(?:es)?) of ([a-z]+(?: [a-z]+)?)', 文)]
@@ -1334,6 +1355,15 @@ def 後來變的沒算進去(q, 問, 表, r) -> str:
         if F(值[1] if 值 else 末[-1]) != _答(r):
             return ''
     except (ValueError, ZeroDivisionError):
+        return ''
+    if re.search('\\(價 \\S+ \\S+ \\S+ -?x \\(性質[^()]*何時 ', 表):
+        return ''
+    if re.search(f'\\(價 \\S+ \\S+ \\S+ {re.escape(str(_答(r)))} \\(性質 那時 現', 表):
+        return ''
+    變們, 乘 = (re.findall('(?m)^\\(變價 \\S+ \\S+ \\S+ (\\S+) ([^ )]+)', 表), F(1))
+    for 型, 幾 in 變們:
+        乘 = 乘 * (1 + F(幾) if 型 == '多成' else 1 - F(幾)) if 型 in ('多成', '少成') and re.fullmatch('\\d+(?:/\\d+)?', 幾) else F(0)
+    if len(變們) > 1 and 乘 == 1:
         return ''
     if '\n(變價 ' in 表 and (not re.search('(?i)\\b(?:original|originally|before|initial|initially|old|first)\\b', 問)):
         return f'題目說後來漲跌了，答的還是原來那個數{_原(r)}：{問[:80]}'

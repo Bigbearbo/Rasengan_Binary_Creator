@@ -17,11 +17,19 @@ def _幹(w):
 def _是一種(小: str, 大: str) -> bool:
     global _補表
     import 世界事實
+    from 常識 import 集合
+    if 集合.並列(小, 大):
+        return False
+    if (說 := 集合.總稱怎麼說(小, 大)) is not None:
+        return 說 is True and _幹(小) != _幹(大)
     if _補表 is None:
         _補表 = json.loads((Path(__file__).parent / '英文階梯' / '概念表_分' / '大類小類.json').read_text(encoding='utf-8'))['是一種']
     for x in _補表.get(_幹(大), ()):
         if _幹(小) == _幹(x.lstrip('*')) or (x[0] == '*' and _是一種(小, x[1:])):
             return True
+    from 常識 import 集合
+    if 集合.是另一塊(_幹(小), _幹(大)):
+        return False
     try:
         return _幹(小) != _幹(大) and bool(世界事實._上位含(_幹(小), _幹(大)))
     except Exception:

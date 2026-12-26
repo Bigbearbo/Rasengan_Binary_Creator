@@ -30,6 +30,11 @@
   "pause",
   "wait"
  ],
+ "出發的說法": [
+  "take off",
+  "set off",
+  "set out"
+ ],
  "開始": [
   "leave",
   "depart",
@@ -191,7 +196,8 @@
   "keep"
  ],
  "隔天": [
-  "next day"
+  "next day",
+  "following day"
  ],
  "星期": [
   "monday",

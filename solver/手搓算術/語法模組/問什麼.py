@@ -81,6 +81,8 @@ def 照題(題):
     if not 誰 or len(時) > 1 or len(種) > 1 or (合 and '起初' in 時) or (合 != (誰 == 'their' or ' and ' in 誰)):
         return 題
     if 頭 in _表['錢帳']:
+        if 頭 == 'amount' and _數的物(身):
+            return 題
         if 誰 == 'the' or 種 or _用過(身)['錢'] != {'dollar'} or re.search(_帳戶, 身):
             return 題
         物 = 'How much money'

@@ -9,7 +9,7 @@ def _做了幾個(行, 要合: bool, 有的=False) -> set:
     類 = {d['號']: d['類'] for d in 語.取欄(行, '類')}
     數 = {d['跟']: d['值'] for d in 語.取欄(行, '數')}
     角 = 語.取欄(行, '角')
-    return {(d['原形'], 數[r['誰']]) for d in 語.取欄(行, '動') if (類.get(d['號']) in ('有', '是')) == 有的 for r in 角 if r['號'] == d['號'] and r['角色'] not in ('主', '時', '處', '共') and (r['誰'] in 數) and (not 要合 or any((x['號'] == d['號'] and x['角色'] == '共' for x in 角)))}
+    return {(d['原形'], 數[r['誰']]) for d in 語.取欄(行, '動') if (類.get(d['號']) in ('有', '是')) == 有的 for r in 角 if r['號'] == d['號'] and r['角色'] not in ('主', '時', '處', '共', '價') and (r['誰'] in 數) and (not 要合 or any((x['號'] == d['號'] and x['角色'] == '共' for x in 角)))}
 
 def 哪一句又說(底: list) -> int:
     for k, 行 in enumerate(底):

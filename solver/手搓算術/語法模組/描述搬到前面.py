@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 import re
+from 基本.查 import 用處的字
 import 單位換算
+from 基本.共用 import 表 as 登記表
 from 基本.查 import 字式, 字的用處
 from 讀者寫行 import 字表
 _問頭 = '(?:how|what|when|who|which|at what|after how|in how|for how|calculate|find|determine)'
@@ -21,6 +23,9 @@ def _句(s):
 
 def _有數(s):
     return bool(re.search(_數, s, re.I))
+
+def _一個都沒(s):
+    return bool(re.search("(?i)\\b(?:not|never)\\b.* any\\b|n't\\b.* any\\b", s))
 
 def _名詞帶描述(問):
     出 = []
@@ -99,6 +104,8 @@ def _主到哪(問, 起, 迄):
 
 def _切成(問):
     m = re.match(f'^How many (?P<塊>(?P<寸>\\d[\\d.]*[ -]{_長}(?: by \\d[\\d.]*[ -]{_長})*) (?P<物>[a-z]+)) can (?:be cut|(?:he|she|they|you|we|[A-Z][a-z]+) cut) (?:from|out of) (?P<源>it|the [a-z]+)(?P<尾> without (?:any )?(?:waste|overlap))?$', 問, re.I)
+    if (k := re.match('^What is the (?:(?P<合>[a-z]+) )?(?P<哪種>volume|area|surface area) of (?P<幾>\\d+|two|three|four|five|six|seven|eight|nine|ten|twelve) (?:such |of these |of the )?(?P<物>[a-z]+s)(?P<尾> in [a-z ]+)?$', 問)) and (not k['合'] or k['合'] in 用處的字('全部')):
+        return [([f"There are {k['幾']} {k['物']}."], f"What is the total {k['哪種']} of the {k['物']}{k['尾'] or ''}")]
     return [([f"{_句(m['源'])} is cut into {m['塊']}{m['尾'] or ''}."], f"How many {m['物']} are there")] if m else []
 
 def _提過人或東西(身們) -> bool:
@@ -134,12 +141,12 @@ def _名字放前面(述, 問, 身們=()):
 def 拆問(問: str, 身們=(), 全搬=False):
     問 = re.sub('[?.!\\s]+$', '', 問.strip())
     出, 見 = ([([], 問)], set())
-    if not _有數(問):
+    if not (_有數(問) or (全搬 and _一個都沒(問))):
         return 出
     待 = [([], 問)]
     while 待:
         前, 問 = 待.pop(0)
-        新們 = [([_句(述) + '.'], 餘) for 述, 餘 in (_名字放前面(a, b, 身們) for a, b in _子句(問) if _有數(a) and (全搬 or (not _說過(a, 身們) and (not _換了一天(a, 身們)))))] + _名詞帶描述(問) + _切成(問)
+        新們 = [([_句(述) + '.'], 餘) for 述, 餘 in (_名字放前面(a, b, 身們) for a, b in _子句(問) if (_有數(a) or (全搬 and _一個都沒(a))) and (全搬 or (not _說過(a, 身們) and (not _換了一天(a, 身們)))))] + _名詞帶描述(問) + _切成(問)
         for 述們, 餘 in 新們:
             if (鍵 := (*述們, *前, 餘)) not in 見 and len(見) < 12:
                 見.add(鍵)
@@ -191,6 +198,19 @@ def 分開(題, 全搬=False):
     return (句們[:-1], 用 + 述們, _順一順(_句(問) + '?'))
 _時候 = '(?i)\\b(?:all|total|addition|fact|\\d{4}|morning|afternoon|evening|night|noon|today|day|week|month|year|hour|minute|second|time|beginning|start|end|season|summer|winter|spring|fall|january|february|march|april|may|june|july|august|september|october|november|december|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|each|every|first|last|next|order|average|general)s?\\b'
 
+def 從那天起(題: str) -> str:
+    import 數詞
+
+    def 換(m):
+        k = int(re.match('\\d+', m[1])[0]) if m[1][0].isdigit() else 數詞.第幾.get(m[1].lower(), 0)
+        尾 = {1: 'st', 2: 'nd', 3: 'rd'}.get(k - 1, 'th')
+        return f'After the {k - 1}{尾} {m[2]}, ' if 1 < k < 12 else m[0]
+    return re.sub('\\b(?:From the (\\d+(?:st|nd|rd|th)|[a-z]+) ([a-z]+) on(?:ward|wards)?|Starting (?:on|from|with) the (\\d+(?:st|nd|rd|th)|[a-z]+) ([a-z]+)), ', lambda m: 換([m[0], m[1] or m[3], m[2] or m[4]]), 題)
+
+def 如果那半句(問: str) -> list:
+    m = re.fullmatch('If (.+?), ((?:after |in )?how .+\\?)', 問)
+    return [f'{x[0].upper()}{x[1:]}{點}' for x, 點 in ((m[1], '.'), (m[2], ''))] if m else [問]
+
 def 快慢放後面(句: str) -> list:
     m = re.fullmatch(f"At (?P<快>(?:an? |the )?(?:(?:constant |steady )?(?:speed|rate|pace) of )?\\d[\\d.,]* ?(?:mph|kph|[a-z]+(?:/| (?:{字式('每一個', '一個')}) )[a-z]+)), (?P<身>[^,]+?)[.]", 句)
     return [(f"{m['身'][0].upper()}{m['身'][1:]} at {m['快']}.", [])] if m and (not re.search('\\b(?:if|when|while|than)\\b', m['身'])) else []
@@ -214,6 +234,42 @@ def 快慢說成走(句: str) -> list:
     if not m or re.search(_水流的, 句):
         return []
     return [(f"{_句(m['誰'])} travels at {m['快']}.", [])]
+
+def 休息說成停(句: str) -> list:
+    from 事實_做量 import _是一趟
+    from 概念.一趟 import _是停
+    停 = '(?:[a-z]+ )?(?:STOP)'.replace('STOP', '|'.join(sorted({w for w in re.findall('[a-z]+', 句) if _是停(w, 'n') or _是停(w, 'v')})) or '(?!)')
+    久 = 'an? (?P<數>\\d+|half|one|two|three)[ -](?P<單>hour|minute)s? ' + 停 + '|an? ' + 停 + ' (?:for|of|lasting) (?P<數二>\\d+|an|one|two|three) (?P<單二>hour|minute)s?'
+    if (m := re.fullmatch(f'(?i:an?|the) (?P<誰>[a-z]+) (?P<趟>[a-z]+) from (?P<起>\\d\\S*(?: ?[AaPp]\\.?[Mm]\\.?)?) to (?P<止>\\d\\S*(?: ?[AaPp]\\.?[Mm]\\.?)?) (?:includes|included) an? (?P<數>\\d+)[ -](?P<單>hour|minute) {停}\\.', 句)) and _是一趟(m['趟']):
+        return [(f"The {m['誰']} leaves at {m['起']} and arrives at {m['止']}.", []), (f"The {m['誰']} stops for {m['數']} {m['單']}{('' if m['數'] == '1' else 's')}.", [])]
+    if (m := re.search(f'\\b(?P<動>makes|made|takes|took) an? {停} (?:that|which) (?:lasts|lasted|takes|took) (?P<數>\\d+) (?P<單>hour|minute)(?P<複>s?)', 句)):
+        return [(f"{句[:m.start()]}{('stops' if m['動'].endswith('s') else 'stopped')} for {m['數']} {m['單']}{m['複']}{句[m.end():]}", [])]
+    m = re.match(f"^(?P<前>(?P<誰>[A-Z][a-z]+|{字式('做事的代名詞')}|(?i:the|{字式('一個')}) [a-z]+)(?: [^,]*? from \\d[^,]*? to \\d[^, ]*(?: [ap]\\.?m\\.?)?(?:,? (?:and|but) (?:takes|took|has|had)|,? (?:with|including))| (?:takes|took|has|had))) (?:{久})(?P<尾>(?: for lunch| at noon)?)\\.$", 句)
+    if not m or m['數'] == 'half':
+        return []
+    數, 單 = (m['數'] or m['數二'], m['單'] or m['單二'])
+    數 = '1' if 數 in ('one', 'an') else 數
+    停句 = f"{_句(m['誰'])} rests for {數} {單}{('' if 數 == '1' else 's')}."
+    頭 = re.sub(',? (?:(?:and|but) (?:takes|took|has|had)|with|including)$', '', m['前'])
+    return [(f'{頭}.', []), (停句, [])] if ' from ' in m['前'] else [(停句, [])]
+
+def 兩段時間(句: str) -> list:
+    鐘 = '\\d{1,2}(?::\\d\\d)?(?: ?[ap]\\.?m\\.?)?'
+    段 = f'from {鐘} (?:to|until|till) {鐘}'
+    m = re.match(f'^(?P<前>[^,\\d]+?) (?P<甲>{段}),? and (?:then )?(?:again )?(?P<乙>{段})(?: again)?\\.?$', 句)
+    return [(f"{m['前']} {m['甲'].rstrip('.')}.", []), (f"{m['前']} {m['乙'].rstrip('.')}.", [])] if m else []
+
+def 住多遠(句: str) -> list:
+    import 文法部件
+    m = re.match(f"^(?P<誰>[A-Z][a-z]+|{字式('做事的代名詞')}|(?i:the|{字式('一個')}) [a-z]+) live[sd]? (?P<多>\\d[\\d./]*|[a-z]+) (?P<單>[a-z]+)(?: away)? from (?:(?:the|his|her|their|an?) )?(?P<地>[a-z]+(?: [a-z]+)?)\\.$", 句)
+    if not m:
+        return []
+    單 = 單位換算.單位(m['單'])
+    if not (單 and 單.dim.startswith('長度') or '街上量路的' in 字的用處(m['單'].removesuffix('s'))) or ({'人', '一群人', '動物'} & {*文法部件.型別(m['地'].split()[-1])} and m['地'] != 'school'):
+        return []
+    的 = 登記表()['他的'].get(m['誰'].lower())
+    家 = f'{的} house' if 的 else f"{(m['誰'][0].lower() + m['誰'][1:] if ' ' in m['誰'] else m['誰'])}'s house"
+    return [(f"The {m['地']} is {m['多']} {m['單']} from {家}.", [])]
 
 def 來回各寫(句: str) -> list:
     每 = f"{字式('每一個')} {字式('一段時間', '一天裡的時段')}"

@@ -347,6 +347,37 @@
    "答": [
     "a+b"
    ]
+  },
+  {
+   "名": "少幾個當成有幾個",
+   "定律": "read 5 fewer pages on Tuesday 是比前面那次少 5，不是讀了 5 頁",
+   "例外": "has 3 fewer、Now … 3 fewer 是手上少了 3，照扣是對的，不查",
+   "題": "(?i)\\b(?P<a>\\d+) (?:[a-z]+ )?(?:fewer|less)\\b(?![^.?!]*\\bthan\\b)",
+   "題無": "(?i)\\b(?:now|has|have|had)\\b[^.?!]*\\b(?:fewer|less)\\b",
+   "表": "(?:移轉|量)\\([^()]*, <<a>>\\)|(?m:^量 合\\d+ = <<a>>$)",
+   "表無": "差 -<<a>>\\b"
+  },
+  {
+   "名": "少幾個直接交出去",
+   "定律": "read 5 fewer pages on Tuesday 是比前面那次少 5，不是讀了 5 頁",
+   "例外": "無",
+   "題": "(?i)\\b(?P<a>\\d+) (?:[a-z]+ )?(?:fewer|less)\\b(?![^.?!]*\\bthan\\b)",
+   "題無": "(?i)\\b(?:now|has|have|had)\\b[^.?!]*\\b(?:fewer|less)\\b",
+   "表無": "比較\\(",
+   "答": [
+    "a"
+   ]
+  },
+  {
+   "名": "給了以後才說原來有幾個",
+   "定律": "gave 4 books to Ned. Ned had 6 books：6 是給之前還是之後沒說，不能直接當成現在有 6（）",
+   "例外": "had 6 left、Then、After 說的是後來",
+   "問": "(?i)\\bdoes (?P<b>[A-Z][a-z]+) have now\\?$",
+   "題": "\\bgave\\b[^.]*\\bto <<b>>\\. <<b>> had (?P<a>\\d+) [a-z ]+\\.$",
+   "題無": "(?i)\\b(?:left|then|after|later|now)\\b",
+   "答": [
+    "a"
+   ]
   }
  ]
 }

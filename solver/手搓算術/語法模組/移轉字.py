@@ -18,6 +18,8 @@ def 動詞表() -> dict:
                 出[f'{x} {尾}'.strip()] = (原, 向)
     for l in _得失.read_text(encoding='utf-8').splitlines():
         d = json.loads(l) if l.strip() else {}
+        if d.get('詞') in 字['拿原來的去做'] and d['詞'] != 'cook':
+            continue
         if d.get('細類') in ('移轉·得', '移轉·失') and re.fullmatch('[a-z]+(?: [a-z]+)*', d.get('詞') or ''):
             加(d['詞'], d['細類'][-1])
     for w, 向 in 字['加動詞'].items():

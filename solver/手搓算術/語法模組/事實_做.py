@@ -19,7 +19,7 @@ class 做(一種):
         return 候[0] if len(候) == 1 else {空['代號']: 候} if 候 else ('沒說', '前面沒有合的')
 
     def 變成(self, f, 看):
-        return []
+        return [f] if 看.問 and 'x' in str(性質(f).get('沒做的', '')) else []
 
     def 跟這問有關(self, 參, 問物, 填):
         import 概念詞

@@ -400,6 +400,33 @@ def 放在那裡的(本):
             if all((x.類 == '有' for x in 上)):
                 d.寫類 = '是'
 
+def 停在那裡的(本):
+    for d in 本.動:
+        if d.塊 is None or d.形容 is None or d.類 != '放' or (not _含(表['在那裡的樣子'], d.塊.字)):
+            continue
+        for x in 語.取欄(本.行, '角'):
+            g = next((g for g in 本.組 if g.號 == x['誰']), None)
+            if x['號'] == d.號 and x['角色'] == '主' and (g is not None) and (g.方位 is not None):
+                本.行[本.行.index(語.行('角', *x.values()))] = 語.行('角', *{**x, '依據': '在那裡', '寫的': '那裡有'}.values())
+                d.寫類 = '是'
+
+def 來加入(本):
+    for d in 本.動:
+        if d.塊 is None or d.塊.字 != '加入' or d.形容 is not None:
+            continue
+        前 = next((x for x in 本.動 if x is not d and x.塊 is not None and (x.k < d.k) and (x.類 == '移動') and (本.小句(x.塊.k) == 本.小句(d.塊.k))), None)
+        受 = [x for x in 語.取欄(本.行, '角') if x['號'] == d.號 and x['角色'] == '受']
+        if 前 is None or len(受) != 1 or (not 受[0]['誰'].startswith(('代', '一群人'))) or any((g.號 == 受[0]['誰'] and (g.量 is not None or g.數 is not None) for g in 本.組)):
+            continue
+        d.寫類 = '做'
+        d.說來做什麼 = True
+        for x in 語.取欄(本.行, '角'):
+            if x['號'] == d.號 and x['角色'] == '處':
+                本.行.remove(語.行('角', *x.values()))
+        for x in 語.取欄(本.行, '動'):
+            if x['號'] == d.號:
+                本.行[本.行.index(語.行('動', *x.values()))] = 語.行('動', *{**x, '情形': '不知道'}.values())
+
 def 剪下來拿著(本):
     for d in 本.動:
         if d.塊 is None or d.形容 is not None or (not _含(表['做出來還是弄掉'], d.塊.字)):
@@ -412,7 +439,7 @@ def 剪下來拿著(本):
 def 動作歸類(本):
     for d in 本.動:
         if d.塊 is not None:
-            其他 = _類們(d.塊.字)[1:]
+            其他 = _類們(d.塊.字)[1:] if not getattr(d, '說來做什麼', False) else []
             for x in 其他:
                 本.寫('疑', d.號, f'也可能是 {x}', '動作歸類')
         本.寫('類', d.號, getattr(d, '寫類', d.類), '對照表' if d.塊 is not None else '省動詞', '動作歸類')

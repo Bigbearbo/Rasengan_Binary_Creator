@@ -8,6 +8,7 @@ import 尺寸相比
 import 東西多大
 import 占位讀者
 import 切成幾份
+import 形狀的邊
 from 基本 import 查
 from 讀者寫行 import 一句
 _性 = {'長', '寬', '高', '邊', '其他邊', '最後一邊', '每一邊', '周長', '面積', '底面積', '表面積', '體積', '水深', '水量', '半徑', '直徑', '底', '圖長', '實長', '剩面積', '稜和', '空', '底周', '用量'}
@@ -222,10 +223,13 @@ def _交代(筆):
     for m in re.finditer("[A-Za-z]+(?:[-'][A-Za-z]+)*", 筆.句):
         if m.start() not in 格 | 數位:
             筆.用到('尺寸的說法', *m.span())
+    for d in 筆.數:
+        if d.字 == 'one' and d.位 not in 格 and 筆.句[:d.位].endswith(' of '):
+            筆.用到('隨便一個', d.位, d.位 + 3)
     return 筆.行們
 
 def _通用(句) -> list:
-    if (行們 := (尺寸相比.讀(句) or 東西多大.讀(句))):
+    if (行們 := (形狀的邊.讀(句) or 尺寸相比.讀(句) or 東西多大.讀(句))):
         return 行們
     for m in re.finditer(',? (?:and|while|but) (?=(?:the|its|it) )', 句):
         if (甲 := (尺寸相比.讀(句[:m.start()]) or 東西多大.讀(句[:m.start()]))) and (乙 := (尺寸相比.讀((後 := (句[m.end()].upper() + 句[m.end() + 1:]))) or 東西多大.讀(後))):
@@ -240,13 +244,19 @@ def _通用(句) -> list:
 
 def 剩下的說法(句: str) -> str:
     剩, *別 = 法._詞['剩']
-    剩字 = '|'.join([*別, *查.用處的字('其餘')])
+    剩字 = '|'.join([*別, *(w for w in 查.用處的字('其餘') if not w.startswith('other'))])
     句 = re.sub(f'(?i)\\b(area|volume) of the (?:{剩字}) of (the [a-z]+)', f'\\1 of \\2 {剩}', 句)
     句 = re.sub(f'(?i)\\b(area|volume) of the (?:{剩字}) ([a-z]+)', f'\\1 of the \\2 {剩}', 句)
     句 = re.sub(f'(?i)\\bthe (?:{剩字}) (area|volume) of (the [a-z]+)', f'the \\1 of \\2 {剩}', 句)
+    if (m := re.fullmatch('(?i)(?:how long is|what is(?: the length of)?) (?:the|its) diagonal(?: of (?P<誰>(?:the|this) [a-z ]+?))?(?P<尾> in [a-z]+)?\\s*\\?', 句.strip())):
+        return f"What is the length of {('the diagonal of ' + m['誰'] if m['誰'] else 'its diagonal')}{m['尾'] or ''}?"
+    if (m := re.fullmatch(f'(?i)what (?:area of|is the area of) (the [a-z ]+?)(?: (?:that|which) is| is)? not covered(?P<誰> by [a-z ]+?)?\\s*\\?', 句.strip())):
+        return f"How much of {m[1]} is not covered{m['誰'] or ''}?"
     return re.sub(f'(?i)\\b(area|volume) of (the [a-z]+) (?:that|which) (?:is )?(?:{剩}|{剩字})(?= in\\b| is\\b|\\s*[.?]|$)', f'\\1 of \\2 {剩}', 句)
 
 def 讀(句: str) -> list[str]:
+    if (兩 := 形狀的邊.說兩邊(句)):
+        return 兩
     if (m := re.fullmatch('It is cut into (x) ([a-z]+)\\.', 句)):
         筆 = 一句(句, '幾何量')
         筆.寫('尺寸', 筆.名(*m.span(2)), '個數', '沒寫', next((d for d in 筆.數 if d.字 == 'x')), 角色='切小塊')

@@ -79,5 +79,16 @@
   "full",
   "complete",
   "total"
+ ],
+ "每個都的動作": [
+  "be",
+  "get",
+  "receive",
+  "have",
+  "give",
+  "take",
+  "add",
+  "charge",
+  "offer"
  ]
 }

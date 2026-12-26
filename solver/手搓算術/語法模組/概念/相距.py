@@ -29,6 +29,9 @@ def _兩頭(查, 動, 度):
             return (到[0], '空')
         return (從[0], 到[0]) if len(從) == len(到) == 1 and (not 間) else None
     從, 到 = (查.誰(動, '從'), 查.誰(動, '到'))
+    if not 從 and any((r['誰'] == 度 and r['角色'] == '量' and (r['依據'] == 'from') for r in 查.角.get(動, []))):
+        從 = [r['誰'] for r in 查.角.get(動, []) if r['角色'] == '處' and r['依據'] == 'from']
+        return (主, 從[0]) if len(從) == 1 and 主 in 查.卡 else None
     if 度 in 查.誰(動, '樣') and (從 or 到) and (len(從) < 2) and (len(到) < 2) and (主 in 查.卡):
         if 查.是代(主):
             return (從[0], 到[0]) if 從 and 到 else (到[0], '空') if 到 and 查.字(主).lower() == 'it' else None
@@ -44,7 +47,8 @@ def 讀(行們: list) -> list:
     查, 出 = (料(行們), [])
     if any((r['角色'] in ('比', '倍', '或') for r in 查.全部('角'))):
         return []
-    量們 = _量們(查)
+    from 基本.查 import 字的用處
+    量們 = _量們(查) + [(n, n['跟'], 1) for n in 查.全部('數') if n['跟'] in 查.卡 and n['怎麼跟'] == '幾個' and ('街上量路的' in 字的用處(查.卡[n['跟']].get('原形', '')))]
     for n, 度, 冪 in 量們:
         if sum((x[1] == 度 for x in 量們)) > 1:
             continue

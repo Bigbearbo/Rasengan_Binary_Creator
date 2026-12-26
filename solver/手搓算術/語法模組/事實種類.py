@@ -110,6 +110,10 @@ def 是性質(x) -> bool:
 def 性質(格們) -> dict:
     return {x[1]: x[2].strip('"') if len(x) > 2 else '' for x in 格們 if 是性質(x)}
 
+def 動手的(f, 看) -> str:
+    誰 = 性質(f).get('動手', '')
+    return 看.帳.填.get(誰, 誰) if 誰.startswith('空') or 誰 in 看.提過 else next((h for h, x in 看.提過.items() if 誰 and x.字 == 誰), '')
+
 class 一種:
     跟著時間變 = False
     名, 是事件, 不進帳, 搬東西, 說有多少, 看同問, 整句歸我, 重播欄 = ('', False, False, False, False, False, False, ())

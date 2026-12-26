@@ -3,8 +3,9 @@ from __future__ import annotations
 import importlib
 import 數詞
 import 螺旋語 as 語
+from 事實種類 import 題目沒說
 from . import 字條
-們 = {'群和份': '概念.試算_群和份', '每個帶幾': '概念.試算_每個帶幾', '份裡每個': '概念.試算_份裡每個', '連乘': '概念.試算_連乘', '夠幾份': '概念.試算_夠幾份', '集合帳': '概念.試算_集合帳', '數和代數': '概念.數和代數', '高低': '概念.算高低', '機率': '概念.算機率', '比例': '概念.算比例', '在裡面': '概念.試算_在裡面', '每第幾個': '概念.每第幾個'}
+們 = {'群和份': '概念.試算_群和份', '每個帶幾': '概念.試算_每個帶幾', '份裡每個': '概念.試算_份裡每個', '連乘': '概念.試算_連乘', '夠幾份': '概念.試算_夠幾份', '其餘': '概念.試算_其餘', '一份幾個': '概念.試算_一份幾個', '缺哪次': '概念.試算_缺哪次', '集合帳': '概念.試算_集合帳', '數和代數': '概念.數和代數', '高低': '概念.算高低', '機率': '概念.算機率', '比例': '概念.算比例', '在裡面': '概念.試算_在裡面', '每第幾個': '概念.每第幾個', '一起再來': '概念.一起再來'}
 會寫字條 = {'機率', '比例'}
 沒人答 = lambda 條, 表: (None, '沒有總指揮可以問')
 
@@ -49,7 +50,7 @@ def 沒去處(底: list, 名: str, 行們: list) -> str:
     if (漏 := b.漏的數()):
         return f'第 {漏[0][0]} 句的 {漏[0][1]} 沒有去處'
     用到 = lambda 數行: {str(v) for r in 行們 if 數行 or 語.拆(r)[0] != '數' for 欄, v in 語.拆(r)[1].items() if 欄 not in ('句', '號', '數位')}
-    if (沒用 := [d['原字'] for d in 語.取欄(底[-1], '數') if d['怎麼跟'] in ('幾個', '其中') and d['值'][:1].isdigit() and (d['值'] not in 用到(d['怎麼跟'] == '幾個')) and (d['原字'].lower() not in 數詞.冠)]):
+    if (沒用 := [d['原字'] for d in 語.取欄(底[-1], '數') if d['怎麼跟'] in ('幾個', '其中') and d['值'][:1].isdigit() and (d['值'] not in 用到(d['怎麼跟'] == '幾個')) and (not _剛好那幾個(底, 行們, d)) and (d['原字'].lower() not in 數詞.冠)]):
         return f'問句的 {沒用[0]} 沒有去處'
     號 = lambda 行: {d['原字'] for d in 語.取欄(行, '數') if d['怎麼跟'] == '編號'}
     if (別號 := (號(底[-1]) - set().union(*map(號, 底[:-1])))):
@@ -62,6 +63,11 @@ def 沒去處(底: list, 名: str, 行們: list) -> str:
     import 總數又說一次
     if (k := 總數又說一次.哪一句又說(底[:-1])):
         return f'第 {k} 句說的是前面合起來的，不是又一次'
+    from 讀者寫行 import 字表
+    for k, 行 in enumerate(底[:-1], 1):
+        代們 = {int(d['位']) + len(d['原字']) + 1 for d in 語.取欄(行, '代') if any((r['角色'] == '屬' and r['誰'] == d['號'] for r in 語.取欄(行, '角')))}
+        if (自 := next((d['原字'] for d in 語.取欄(行, '字') if d['原字'].lower() in 字表()['強調是他自己的字'] and int(d['位']) in 代們), '')):
+            return f'第 {k} 句的 {自} 說是他自己的，沒讀到'
     for k, 行 in enumerate(底[:-1], 1):
         字們 = {d['號']: d for 種 in ('詞', '字', '代') for d in 語.取欄(行, 種)}
         if (沒扣 := [字們[x]['原字'] for d in 語.取欄(行, '角') if d['角色'] == '除外' and (x := d['誰']) in 字們 and (not any((位 == f"{字們[y['誰']]['位']}@{k}" for y in 語.取欄(行, '角') if y['角色'] == '除外' and y['號'] == d['號'] and (y['誰'] in 字們) for 位 in 扣)))]):
@@ -83,10 +89,24 @@ def 沒去處(底: list, 名: str, 行們: list) -> str:
                 return f"第 {k} 句的 {d['號']} 有疑：{d['為什麼']}"
     return ''
 
+def _各樣分開(題: str) -> str:
+    import 分開說
+    import 題文正規
+    if not 分開說.有各(題):
+        return 題
+    return ' '.join((' '.join((str(段) for 段, _ in 分開說.各樣(x))) or x for x in 題文正規.切句(題)))
+
+def _剛好那幾個(底: list, 行們: list, d: dict) -> bool:
+    名 = next((x['原形'] for x in 語.取欄(底[-1], '詞') if x['號'] == d['跟']), '')
+    return bool(名) and d['值'] == str(sum((c['原名'] == 名 and c['幾個'] == '1' for c in 語.取欄(行們, '類別卡'))))
+
 def 答(題: str, 只=None, 誰來答=None) -> dict:
     出, 因們, 各行, 底 = ({}, [], {}, None)
+    沒說們 = []
     if 只 and (錯名 := [x for x in 只 if x not in 們]):
         raise KeyError(f"整題零件沒有這幾支：{'、'.join(錯名)}")
+    import 描述搬到前面
+    題 = 描述搬到前面.從那天起(_各樣分開(題))
     for 名, 檔 in 們.items():
         if 只 and 名 not in 只:
             continue
@@ -96,6 +116,7 @@ def 答(題: str, 只=None, 誰來答=None) -> dict:
         except Exception as e:
             v, 因, 行們 = (None, f'當掉了 {type(e).__name__}', [])
         各行[名] = 行們
+        沒說們 += [因] if v is None and isinstance(因, 題目沒說) else []
         if v is not None:
             底 = 底 or _底(題)
             if (沒 := 沒去處(底, 名, 行們)):
@@ -106,4 +127,5 @@ def 答(題: str, 只=None, 誰來答=None) -> dict:
             出[名] = v
     if len(set(出.values())) == 1:
         return {'答': next(iter(出.values())), '誰': list(出), '因': '', '行們': [x for 名 in 出 for x in 各行[名] if 語.拆(x)[0] not in ('不懂', '空')]}
-    return {'答': None, '誰': list(出), '因': '兩支答得不一樣' if 出 else '；'.join(因們) or '都說不歸它', '行們': [x for 們行 in 各行.values() for x in 們行]}
+    沒說 = '' if 出 else next((str(x) for x in 沒說們), '')
+    return {**({'題目沒說': 沒說} if 沒說 else {}), '答': None, '誰': list(出), '因': '兩支答得不一樣' if 出 else '；'.join(因們) or '都說不歸它', '行們': [x for 們行 in 各行.values() for x in 們行]}

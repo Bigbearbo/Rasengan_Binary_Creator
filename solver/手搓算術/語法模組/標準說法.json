@@ -509,6 +509,68 @@
    "換": "of the rest"
   },
   {
+   "狀態": "說法=幾倍大",
+   "例": "His sister is half his age → half as old as he is",
+   "中": true,
+   "不看是誰": true,
+   "式": "\\b(is|was) (half|twice|(?:\\w+) times) (his|her) age\\b",
+   "換": "{1} {2} as old as {主3} {1}"
+  },
+  {
+   "狀態": "說法=一半給出去",
+   "例": "He gave half away → gave half of them away",
+   "中": true,
+   "不看是誰": true,
+   "式": "\\b(gave|gives|threw|throws) (half|a third|one third|a quarter|\\d+%) away\\b",
+   "換": "{1} {2} of them away"
+  },
+  {
+   "狀態": "說法=除了幾成",
+   "例": "sells all of his cards except 20% → all but 20% of his cards",
+   "中": true,
+   "不看是誰": true,
+   "式": "\\ball of (his|her|the|their) ([a-z]+) (?:except|but|except for) (half|a third|a quarter|\\d+%|\\d+)(?= ?[.,])",
+   "換": "all but {3} of {1} {2}"
+  },
+  {
+   "狀態": "說法=問有幾個",
+   "例": "What is the number of apples? → How many apples are there?",
+   "式": "^What (is|was) the (?:total )?number of ([a-z]+)\\?$",
+   "換": "How many {2} are there?"
+  },
+  {
+   "狀態": "說法=放走",
+   "例": "let 75% of them go → released 75% of them",
+   "中": true,
+   "不看是誰": true,
+   "式": "\\blets? ((?:\\d+%?|half|a third|a quarter|[a-z]+) of (?:them|the [a-z]+)|\\d+(?: [a-z]+)?) go\\b",
+   "換": "released {1}"
+  },
+  {
+   "狀態": "說法=幾分之幾倍",
+   "例": "Leo packed 75% as many pencils as Mia → 3/4 times as many",
+   "中": true,
+   "不看是誰": true,
+   "式": "\\b(\\d+(?:\\.\\d+)?%|\\d+/\\d+) as (many|much)\\b",
+   "換": "{分1} times as {2}"
+  },
+  {
+   "狀態": "說法=剩下的",
+   "例": "half of what he has left、one-third of what he now has（那時候手上的，跟 the rest 一樣；what he had on Monday 說的是別的時候，不換）",
+   "中": true,
+   "不看是誰": true,
+   "式": "\\bof what (?!they|we)(?:he|she|it|[A-Z][a-z]+) (?:(?:now|still|then) (?:has|had|have)(?: left| remaining)?|(?:has|had|have) (?:left|remaining))\\b(?! (?:on [A-Z]|at |before|in |yesterday))",
+   "換": "of the rest"
+  },
+  {
+   "狀態": "說法=手上的",
+   "例": "He gives half of what he has to Ben（前面沒拿走過，不能說 the rest）",
+   "中": true,
+   "不看是誰": true,
+   "式": "\\bof what (?!they|we)(?:he|she|it|[A-Z][a-z]+) (?:has|have)\\b(?= to |[.,])",
+   "換": "of them"
+  },
+  {
    "狀態": "說法=身上長滿",
    "例": "Each of her arms is covered with 20 spots, and …",
    "中": true,
@@ -1005,6 +1067,38 @@
    "換": "How long does it last?"
   },
   {
+   "狀態": "說法=幾倍遠沒說比誰",
+   "例": "Jim walked 3 miles. Kim walked twice as far.",
+   "式": "^([A-Z][a-z]+) (?!is\\b|was\\b)([a-z]+) (twice|half|(?:\\d+|three|four|five) times) as (far|long)\\.$",
+   "換": "{1} {2} {3} as {4} as {另人}."
+  },
+  {
+   "狀態": "說法=多走幾哩沒說比誰",
+   "例": "Jim walked 3 miles. Kim walked 2 miles farther.",
+   "式": "^([A-Z][a-z]+) (?!is\\b|was\\b)([a-z]+) (\\d+) (miles|kilometers|meters|feet|yards|inches|centimeters|blocks|minutes|hours) (?:farther|further)\\.$",
+   "換": "{1} {2} {3} more {4} than {另人}."
+  },
+  {
+   "狀態": "說法=多走幾哩",
+   "例": "Kim walked 2 miles farther than Jim.",
+   "式": "^([A-Z][a-z]+) (?!is\\b|was\\b)([a-z]+) (\\d+) (miles|kilometers|meters|feet|yards|inches|centimeters|blocks|minutes|hours) (?:farther|further) than ([A-Z][a-z]+)\\.$",
+   "換": "{1} {2} {3} more {4} than {5}."
+  },
+  {
+   "狀態": "說法=問遠多少沒說比誰",
+   "例": "Jim walked 3 miles. Kim walked 5 miles. How much farther did Kim walk?",
+   "式": "^How much (?:farther|further) (did|does) ([A-Z][a-z]+) (?!live\\b)([a-z]+)\\?$",
+   "題式": "^(?!.*\\bper\\b)[\\s\\S]*?\\d (?P<位>miles|kilometers|meters|feet|yards|inches|centimeters|blocks|minutes|hours)\\b",
+   "換": "How many more {位} {1} {2} {3} than {另人}?"
+  },
+  {
+   "狀態": "說法=問遠多少",
+   "例": "How much farther did Kim walk than Jim?",
+   "式": "^How much (?:farther|further) (did|does) ([A-Z][a-z]+) (?!live\\b)([a-z]+) than ([A-Z][a-z]+)(?: did| does)?\\?$",
+   "題式": "^(?!.*\\bper\\b)[\\s\\S]*?\\d (?P<位>miles|kilometers|meters|feet|yards|inches|centimeters|blocks|minutes|hours)\\b",
+   "換": "How many more {位} {1} {2} {3} than {4}?"
+  },
+  {
    "狀態": "說法=多幾單位沒說比誰",
    "例": "How many miles farther did Tamika drive?",
    "式": "^How many (?:more )?([a-z]+)(?: farther| further)? (did|does) ([A-Z][a-z]+) (?!(?:need|want|require|lack)\\b)([a-z]+)\\?$",
@@ -1052,6 +1146,67 @@
    "式": "^((?:An?|The) rectangular [a-z]+) measures (\\S*\\d(?: [a-z]+)?) by (\\S*\\d [a-z]+)\\.$",
    "題式": "\\bof its area\\b",
    "換": "{1} is {2} long and {3} wide."
+  },
+  {
+   "狀態": "說法=坐得下幾個",
+   "例": "Each table will hold 3 guests.",
+   "中": true,
+   "式": "\\b([Ee]ach [a-z]+) will (hold|seat|fit|carry) (?=\\d)",
+   "換": "{1} can {2} "
+  },
+  {
+   "狀態": "說法=一個都沒有",
+   "例": "Tom has 5 marbles. Ben has none.",
+   "中": true,
+   "式": "\\b(has|have|had) none\\.$",
+   "換": "{1} 0."
+  },
+  {
+   "狀態": "說法=存了多少",
+   "例": "Tom has $6.50 saved.",
+   "中": true,
+   "式": "\\b(has|have|had) (\\$ ?\\d[\\d.,]*|\\d[\\d.,]* (?:dollars?|cents?)) saved(?: up)?\\.$",
+   "換": "{1} {2}."
+  },
+  {
+   "狀態": "說法=一個和另一個",
+   "例": "One ribbon is 12 meters long. The other ribbon is 7 meters long.",
+   "式": "^The other ([a-z]+) (is|was|has|had|weighs|weighed|holds|costs) (.*\\d.*)$",
+   "題式": "\\b[Oo]ne [a-z]+ (?:is|was|has|had|weighs|weighed|holds|costs) ",
+   "換": "Another {1} {2} {3}"
+  },
+  {
+   "狀態": "說法=連同",
+   "例": "Tom has 5 red marbles along with 7 blue marbles.",
+   "中": true,
+   "式": "(\\d+ (?:[a-z]+ ){0,2})([a-z]+),? (?:along with|together with|as well as) (?=\\d+ (?:[a-z]+ ){0,2}\\2\\b)",
+   "換": "{1}{2} and "
+  },
+  {
+   "狀態": "說法=連同",
+   "例": "Tom has 5 pens along with 7 books.",
+   "式": "^([A-Z][a-z]+|He|She|They) (has|have|had) (\\d+ (?:[a-z]+ ){1,3}?)(?:along with|together with|as well as) (\\d+ (?:[a-z]+ ){0,2}(?!(?:friends?|people|persons?|children|kids|classmates|students|brothers?|sisters?|cousins?|teammates|others?|guests?|members?)\\b)[a-z]+)\\.$",
+   "換": "{1} {2} {3}and {4}."
+  },
+  {
+   "狀態": "說法=誰的幾倍",
+   "例": "Tom has twice Mia's books.",
+   "式": "^([A-Z][a-z]+|He|She) (has|had) (twice|(?:two|three|four|five|six|seven|eight|nine|ten|\\d+) times) ([A-Z][a-z]+)'s ([a-z]+s)\\.$",
+   "換": "{1} {2} {3} as many {5} as {4}."
+  },
+  {
+   "狀態": "說法=算在裡面的那個人",
+   "例": "There are 6 people at the party, including Tina.",
+   "式": "^([^,]*\\b\\d+ [^,.]*), including (?:[A-Z][a-z]+|(?:those|the ones)(?: that| which)? (?:he|she|they) [a-z]+)\\.$",
+   "問不含": "(?i)\\b(?:other|others|besides|else|without|excluding|except|apart|not)\\b",
+   "換": "{1}."
+  },
+  {
+   "狀態": "說法=要去坐車的人",
+   "例": "There are 67 children going to a museum. Each bus can carry 20 children.",
+   "式": "^((?:There (?:are|were)|[A-Z][a-z]+ (?:has|had)|(?:An?|The) [a-z]+ (?:has|had)) \\d+ [a-z]+) (?:going|coming|traveling|who are going|who are coming|who need|who want) [^,.\\d]+\\.$",
+   "題式": "\\b[Ee]ach [a-z]+ (?:(?:can|will|could) )?(?:carry|carries|hold|holds|seat|seats|fit|fits|take|takes) \\d",
+   "換": "{1}."
   }
  ]
 }

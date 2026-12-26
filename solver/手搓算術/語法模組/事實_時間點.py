@@ -215,7 +215,8 @@ def _問幾點(要, 事們, 看) -> tuple:
 
 def _一段接一段(做的, 知, 要, 看) -> bool:
     角 = [看.角色(f).split('·')[0] for f in 做的]
-    走 = [_就是這段(f, 知, 要, 看) for f, r in zip(做的, 角) if r != '停']
+    走 = [_就是這段(f, 知, 要, 看) or (k > 0 and 看.原形(f[4]) == 'continue') for k, (f, r) in enumerate(zip(做的, 角)) if r != '停']
+    角 = ['走' if k and 看.原形(f[4]) == 'continue' else r for k, (f, r) in enumerate(zip(做的, 角))]
     return all((f[3] == 要[3] for f in 做的)) and {*角} <= {'走', '停'} and (角[0] == 角[-1] == '走') and all(走)
 
 def _就是這段(做, 知, 要, 看) -> bool:
@@ -262,7 +263,15 @@ class 事刻(一種):
         新 = []
         from 概念.一趟 import _是停
         for 甲, 乙, 動 in 出:
-            新.append((g := ['做量', f'{甲[1]}久', 甲[2], 甲[3], 動, *_相減(甲, 乙, _隔幾天(甲, 乙))]))
+            單, 久 = _相減(甲, 乙, _隔幾天(甲, 乙))
+            停們 = [f for f in 做時 if f[3] == 甲[3] and 看.角色(f).split('·')[0] == '停' and ('接著' not in 看.角色(f).split('·')) and ('x' not in f)] if 單 == 'minutes' and (not _是停(看.原形(動), 'v')) else []
+            if 停們:
+                全 = F(久)
+                久 = str(全 - sum((F(str(f[6])) * _幾分鐘(f[5]) for f in 停們)))
+                if F(久) <= 0:
+                    raise 分不清('停的比從頭到尾還久')
+                看.各份 = [*getattr(看, '各份', []), str(全 / 60), str(全), 久]
+            新.append((g := ['做量', f'{甲[1]}久', 甲[2], 甲[3], 動, 單, 久]))
             看.抄來源(甲, g, '持續' if 看.角色(要) == '持續' else '停' if _是停(看.原形(動), 'v') else '做')
         return ([*事們, *新], 要)
 
@@ -316,6 +325,9 @@ def _隔幾天(甲, 乙):
         return 0 if 乙天 else None
     if 乙天 in _表['隔天']:
         return 1
+    import 數詞
+    if (m := re.fullmatch('(\\S+) days? later', 乙天)) and (幾 := (int(m[1]) if m[1].isdigit() else 數詞.個.get(m[1]))):
+        return 幾
     if not 甲天 and 乙天 in _表['星期']:
         return None
     if {甲天, 乙天} <= {*_表['星期']}:
@@ -334,6 +346,8 @@ def _相減(甲, 乙, 隔天=None) -> tuple:
         if 隔天 and (not _說了午(甲)):
             raise 分不清('隔了天，沒說是上午還是下午')
         差 = b - a + 1440 * 隔天 if 隔天 is not None else b - a if not _說了午(甲) or 乙[7] == '整天的分' else (b - a) % 1440
+        if 差 < 0 and (not 隔天) and (not _說了午(甲)) and ('整天的分' not in (甲[7], 乙[7])) and (差 + 720 <= 480):
+            差 += 720
     if 差 <= 0:
         raise 分不清('結束比開始早，沒說是上午還是下午')
     return ('years' if 甲[7] == '年' else 'minutes', str(差))

@@ -63,7 +63,7 @@ def 基本行(句: str) -> tuple:
 
 def 挑成(句: str, 位: int, 字: str) -> str:
     from 基本 import 多義的
-    if not re.search('[A-Za-z]', 字) or '時間' not in 多義的.候選(字):
+    if not re.search('[A-Za-z]', 字) or ('時間' not in (們 := 多義的.候選(字)) and (not {'人', '地方'} <= {*們})):
         return ''
     return next((d['型別'] for d in 語.取欄(基本行(句), '詞') if d['位'] == str(位)), '')
 
@@ -147,6 +147,8 @@ def _照逗號切(句: str, 記) -> list:
         if 乙 < len(段們) - 1:
             短 = re.sub('(?<=.)(?:之後|以後|後)$', '', 段)
             if 短 != 段 and _只說到了哪裡(短 + '。'):
+                return None
+            if 甲 == 乙 and _只說到了哪裡(段 + '。') and ({d['原形'] for d in 語.取欄(基本行(段 + '。'), '動')} <= {'到', '來到', '到達', '抵達'}):
                 return None
             段 = 短
         新 = copy.deepcopy(試)
@@ -238,7 +240,7 @@ def 東西們(句: str, 基: list, 名們, 數位: set) -> list:
         字們 = [(int(m['位']), m['修']) for m in 語.取欄(基, '修') if m['號'] == 號 and m['位'] and (int(m['位']) > 數起) and (m['寫的'] != '量詞') and (int(m['位']) < int(詞[號]['位'])) and (int(m['位']) not in 數位 | 詞位)]
         if 是中文(句):
             字們 = [(p, w) for p, w in 字們 if not any((p < int(d['位']) < int(詞[號]['位']) for d in 語.取欄(基, '動') if d['位']))]
-        return [(p, 句[p:p + len(w)] if 專 else w) for p, w in sorted(字們) if w.lower() not in 不算]
+        return [(p, 句[p:p + len(w)] if 專 else w) for p, w in sorted(字們) if w.lower() not in 不算 or (w.lower() == 'this' and 詞[號]['型別'] == '時間')]
     詞位, 出 = ({int(d['位']) for d in 詞.values() if d['位']}, [])
     不算 = {*字表['不算名字的形容詞'], 'this', 'that', 'these', 'those'}
     併掉 = 併掉 | {m['號'] for m in 語.取欄(基, '修') if m['修'] == '同前面的人'}

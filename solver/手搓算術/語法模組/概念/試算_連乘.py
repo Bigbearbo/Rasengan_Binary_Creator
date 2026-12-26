@@ -131,6 +131,8 @@ class _題:
             if 幾 == 1 and (名 == 一個的 or (一個的 in ('it', 'he') and 名 == 頭.主 and (not any((q.物 == 名 for q in [*self.量們, *self.率們]))))):
                 continue
             if 時 and 名 == 時[0]:
+                if (只 := [r for r in self.率們 if r.物 == 名 and any((_是時間(n) for n, _ in r.每)) and (時[1] > r.值)]):
+                    raise 不乘(f'一{只[0].每[0][0]}只做 {只[0].值} {名}，{時[1]} {名}裡做了幾{名}，沒說')
                 值, 時 = (值 * 時[1] / 幾, None)
                 continue
             有 = self.幾個(名, 頭)
@@ -154,9 +156,22 @@ def _是做工(原) -> bool:
     from 詞網帳 import wn
     return any((p.name() == 'work.v.02' for x in wn.synsets(原, 'v')[:3] for q in x.hypernym_paths() for p in q))
 
+def _要的(料, 動) -> bool:
+    from .有一群 import _是要
+    return any((_是要(d['依據'].split()[-1]) for d in 料.全部('類') if d['號'] == 動 and d['依據']))
+
+def _還差(t, 問料, 物, 值):
+    if not any((x['算什麼'] == '還要多少' for x in 問料.全部('問'))):
+        return 值
+    有 = [q for q in t.量們 if q.物 == 物 and q.行 not in t.用]
+    人名 = {x['原字'].lower() for 料 in t.料 for h, x in 料.卡.items() if _是名字(h, x)}
+    if len(有) > 1 or (有 and (not set(有[0].樣.split()) <= 人名)):
+        raise 不乘(f'手上有幾個 {物}，沒說清楚')
+    return max(值 - t.記(有[0]).值, F(0)) if 有 else 值
+
 def _問(料) -> tuple:
     問們 = 料.全部('問')
-    if len(問們) != 1 or 問們[0]['算什麼'] not in ('幾個', '總共') or 問們[0]['回什麼'] != '數':
+    if len(問們) != 1 or not (問們[0]['算什麼'] in ('幾個', '總共') or (問們[0]['算什麼'] == '還要多少' and any((_要的(料, v['號']) for v in 料.動們)))) or 問們[0]['回什麼'] != '數':
         raise 不乘('問的不是一共幾個')
     號 = 問們[0]['什麼']
     if any((n['值'] == 'x' and n['跟'] == 號 and ('dozen' in n['原字'].lower()) for n in 料.全部('數'))):
@@ -164,7 +179,7 @@ def _問(料) -> tuple:
     動們 = [v for v in 料.動們]
     if 號 not in 料.卡 or len(動們) != 1 or 動們[0]['情形'] not in _真的:
         raise 不乘('問句看不懂')
-    if (多 := [m['修'] for m in 料.全部('修') if m['修'].lower() not in ('total', 'altogether')]):
+    if (多 := [m['修'] for m in 料.全部('修') if m['修'].lower() not in ('total', 'altogether') and (not (m['修'].lower() == 'more' and _要的(料, 動們[0]['號'])))]):
         raise 不乘(f'問句還說了 {多[0]}')
     動, 時, 另 = (動們[0], None, [])
     if 料.型別(號) == '錢' and (not 料.卡[號]['原字'].isascii()):
@@ -226,6 +241,12 @@ def 答(題: str) -> tuple:
         t = _題(底[:-1], b.行)
         t.量們 += [數(n, v, '', f'問句 {n}', 樣) for n, v, 樣 in 另]
         值, 頭 = t.算(物, 時, 一個的)
+        if 頭.行.startswith('每份'):
+            號, _, 句號 = 語.取欄([頭.行], '每份')[0]['物號'].partition('@')
+            要用 = any((_要的(t.料[int(句號) - 1], d['號']) for d in t.料[int(句號) - 1].全部('角') if d['誰'] == 號 and d['角色'] == '受'))
+            if 要用 and 類 == '有' and (not _要的(問料, 問料.動們[0]['號'])):
+                raise 不乘(f'說的是要用幾個 {物}，問的是有幾個')
+        值 = _還差(t, 問料, 物, 值)
         做過 = {r.動 for r in t.率們 if r.行 in t.用}
         if 動 not in (頭.動, 'be', 'have', 'do') and (not 類 or 類 != 頭.類) and (not (頭.動 in ('', 'be', 'have', 'hold', 'contain') and 動 in 做過)):
             raise 不乘(f'說的是 {頭.動}，問的是 {動}')

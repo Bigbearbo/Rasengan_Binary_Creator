@@ -119,7 +119,7 @@ def _照歸屬(說: dict, 群: list, 歸: dict, 底: str) -> tuple | None:
 
 def _不只一個(基, 位: int, 字: str) -> bool:
     號 = {d['號'] for d in 語.取欄(list(基), '詞') if d['位'] and 位 <= int(d['位']) < 位 + len(字) + 1}
-    return any((d['跟'] in 號 and d['怎麼跟'] == '幾個' and re.fullmatch('\\d+', d['值']) and (int(d['值']) > 1) for d in 語.取欄(list(基), '數')))
+    return any((d['跟'] in 號 and d['怎麼跟'] == '幾個' and (re.fullmatch('\\d+', d['值']) and int(d['值']) > 1 or '/' in d['值']) for d in 語.取欄(list(基), '數')))
 
 def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, 表上有的, 基=(), 通稱=False, 抄的=False) -> tuple | None:
     if 類 in _不分 or 字[:1].isupper():
@@ -167,6 +167,8 @@ def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, �
         幾 = [str(n.值) for n in 數.吃數(' '.join(前字))]
         return ('群', [x.號 for x in 群]) if 是主 and len(群) > 1 and (not 幾 or 幾[-1] == str(len(群))) else None
     if (序 := next((第幾[w] for w in 說 if w in 第幾), 0)):
+        if all((x.字.lower().startswith(tuple((f'{w} ' for w in 第幾))) for x in 群)):
+            return ('新', 叫(底, 序))
         return ('同', 群[序 - 1]) if 序 <= len(群) else ('新', 叫(底, 序)) if 序 == len(群) + 1 else ('不清', f'第 {序} 個 {底} 前面沒說過')
     if 'another' in 說 or (說 & 查.用處的字('其餘') and len(群) == 1) or (說 & 查.用處的字('一個') and 是主):
         return ('新', 叫(底, len(群) + 1))

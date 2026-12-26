@@ -115,6 +115,7 @@
   "basin"
  ],
  "面": [
+  "page",
   "garden",
   "floor",
   "wall",
@@ -173,6 +174,13 @@
   "lawn"
  ],
  "塊": [
+  "photo",
+  "photograph",
+  "deck",
+  "porch",
+  "stain",
+  "shelf",
+  "tent",
   "path",
   "pond",
   "patch",
@@ -1018,6 +1026,14 @@
   "wooden",
   "paper",
   "new"
+ ],
+ "叫什麼都行": [
+  "container",
+  "figure",
+  "shape",
+  "object",
+  "item",
+  "solid"
  ],
  "尖的圓的": [
   "pyramid",

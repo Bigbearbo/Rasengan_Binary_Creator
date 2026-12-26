@@ -917,6 +917,20 @@
   "街上量路的": [
    "block"
   ],
+  "東南西北": [
+   "north",
+   "south",
+   "east",
+   "west",
+   "northeast",
+   "northwest",
+   "southeast",
+   "southwest",
+   "northward",
+   "southward",
+   "eastward",
+   "westward"
+  ],
   "一段時間": [
    "second",
    "minute",
@@ -957,6 +971,12 @@
   "還沒做的": [
    "remain",
    "need"
+  ],
+  "就是在場那一群": [
+   "group",
+   "crowd",
+   "line",
+   "queue"
   ],
   "抽走": [
    "remove",
@@ -1413,6 +1433,12 @@
   "floor plan",
   "scale drawing"
  ],
+ "他的": {
+  "he": "his",
+  "she": "her",
+  "they": "their",
+  "it": "its"
+ },
  "鈔票的面額": [
   "1",
   "2",
@@ -1676,6 +1702,11 @@
    "先後": 9,
    "名": "被當成名詞的動詞",
    "會": "15 new dogs arrive：arrive 只能是動詞"
+  },
+  {
+   "先後": 9.5,
+   "名": "漲跌的動詞",
+   "會": "Its price increases by 25% and then decreases by 20%：increases 是動詞"
   },
   {
    "先後": 10,

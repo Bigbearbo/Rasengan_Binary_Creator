@@ -84,7 +84,9 @@ def 怪(句, 文, 行們) -> list:
     for d in 動:
         格 = 角.get(d['號'], [])
         色 = {c for c, _ in 格}
-        if d['原形'] == 'get' and ('到' in 色 and '受' not in 色 or any((x['號'] == d['號'] for x in 語.取欄(行們, '修')))):
+        if d['原形'] == 'take' and '受' not in 色 and any((x['號'] == d['號'] and x['修'].lower() == 'off' for x in 語.取欄(行們, '修'))):
+            pass
+        elif d['原形'] == 'get' and ('到' in 色 and '受' not in 色 or any((x['號'] == d['號'] for x in 語.取欄(行們, '修')))):
             pass
         elif 類.get(d['號']) in _要受 and d['號'] not in 自己會 and (d['情形'] not in ('不知道', '打算', '能', '必須', '不能')) and ('受' not in 色) and (not 色 & {'比', '價', '量', '帶'}):
             加(d['號'], f"{類[d['號']]}，可是沒有東西")
@@ -138,7 +140,7 @@ def 怪(句, 文, 行們) -> list:
     for d in 語.取欄(行們, '數'):
         if not d['跟']:
             加('', f"{d['原字']} 沒有跟到東西")
-        elif d['怎麼跟'] in ('幾個', '倍') and any((x['號'] == d['跟'] and x['型別'] == '人' and x['原字'][:1].isupper() for x in 語.取欄(行們, '詞'))):
+        elif (d['怎麼跟'] == '幾個' or (d['怎麼跟'] == '倍' and (not any((r['角色'] == '比' and r['誰'] == d['跟'] for r in 語.取欄(行們, '角')))))) and any((x['號'] == d['跟'] and x['型別'] == '人' and x['原字'][:1].isupper() for x in 語.取欄(行們, '詞'))):
             加(d['跟'], '名字前面有數')
     for d in 語.取欄(行們, '修'):
         if d['修'].endswith('s') and d['修'][:-1] in ('week', 'day', 'hour', 'month', 'year', 'minute'):

@@ -272,8 +272,31 @@ def _同人那麼多(句, 前, 題):
     頭 = [f"{源['誰']} {源['v']} {源['n']} {源['x']} to {源['a']}."] if 留 else []
     return ([*頭, f"{源['誰']} {源['v']} {值} {後['y'] or 源['x']} to {後['b']}."], {'字': 'that many', '義': '同一個人再給一次', '倍': 倍, '值': 值})
 
+def _自己那麼多(句, 前):
+    from 補空格 import _性別
+    m = re.search(f"\\b(?P<倍>half|twice|double|triple|(?:{_數詞}) times|\\d+ times) (?:of )?(?:{_或('那麼多')}|as (?:many|much))(?: (?:of )?(?P<物>[a-z]+s))?(?= (?:on|in|during|at|the next|the following|yesterday|today|last|this)\\b)", 句)
+    if not m:
+        return None
+    頭 = []
+    if (分 := re.match('^(?P<源>.+?),? (?:and|but)(?: then)? $', 句[:m.start()])):
+        頭, 源, 我 = ([分['源'] + '.'], 分['源'] + '.', None)
+    else:
+        源, 我 = (前[-1] if 前 else '', 主動賓(句))
+        if not 我:
+            return None
+    k, 物 = (源 and 主動賓(源), re.findall(f'(?<![\\w.$/])({_數}) ([a-z]+s)\\b', 源))
+    if not k or len(物) != 1 or (m['物'] and m['物'] != 物[0][1]):
+        return None
+    if 我 and (not (我[1] == k[1] and (我[0] == k[0] or (我[0].lower() in _代 and _性別(k[0]) in ({'he': 'm', 'she': 'f'}.get(我[0].lower()), None))))):
+        return None
+    倍 = {'double': 'twice', 'triple': 'three times'}.get(m['倍'], m['倍'])
+    後 = f'{倍} as many {物[0][1]}{句[m.end():]}'
+    return ([*頭, f'{k[0]} {k[1]} {後}' if 頭 else 句[:m.start()] + 後], {'字': 'that many', '義': '倍', '甲': k[0], '乙': k[0], '倍': 倍})
+
 def _那麼多(句, 前, 題):
-    m = re.search(f"\\b(half|twice|double|triple|{_數詞} times|\\d+ times|\\d+/\\d+)(?: of)? {_或('那麼多')}(?: ([a-z]+s))?", 句)
+    m = re.search(f"\\b(half|twice|double|triple|{_數詞} times|\\d+ times|\\d+/\\d+)(?: of)? {_或('那麼多')}(?: (?:of )?([a-z]+s))?", 句)
+    if (自己 := _自己那麼多(句, 前)):
+        return 自己
     if not m:
         return None
     分 = re.match(f'^(.+?),? (?:and|while|but|whereas) (?={_名} [a-z])', 句[:m.start()])
@@ -285,7 +308,7 @@ def _那麼多(句, 前, 題):
     k, 我 = (源 and 主動賓(re.sub('^[A-Z][^,\\d]*, ', '', 源)), 主動賓(句))
     if not k or not 我 or _數物(句[:m.start()]) or (我[0].lower() in _代) or (k[0].lower() in _代) or (not re.match(_名 + '$', 我[0])) or (我[0] == k[0]) or (not re.match(_名 + '$', k[0])):
         return None
-    物 = _數物(源)
+    物 = _數物(源) or re.findall(f'(?<![\\w.$/])({_數}) ([a-z]+s)\\b', 源)
     if len(物) != 1 or (m[2] and m[2] != 物[0][1]):
         return None
     倍 = {'double': 'twice', 'triple': 'three times'}.get(m[1], m[1])
@@ -338,7 +361,42 @@ def _錢剩多少(句, 前, 題):
     if len(人) != 1 or re.search('\\b(?:his|her|their) (?:mother|father|mom|dad|sister|brother|friend|aunt|uncle)\\b', 題):
         return None
     return ([f'How much money does {人.pop()} have left?'], {'字': 'remains', '義': '那個人剩的'})
-讀法們 = [_同人那麼多, _整體裡, _指前面, _那個, _先後, _每對, _各照順序, _也一樣, _那麼多, _後來, _動詞就是, _多遠, _錢剩多少]
+_元 = '(?:\\$\\d[\\d,]*(?:\\.\\d+)?|\\d[\\d,]*(?:\\.\\d+)? (?:dollars?|cents))'
+
+def _附加名(題: str) -> str:
+    from 概念.附加費 import 名目們
+    return f"(?:[a-z]+ )?(?:{'|'.join(sorted(map(re.escape, 名目們()), key=len, reverse=True))})"
+
+def _還沒加的(句, 前, 題):
+    import 題文正規
+    名, 多少 = (_附加名(題), f'(?P<多>{_元}|\\d+(?:\\.\\d+)?(?:%| percent))')
+    字 = _或('還沒加')
+    價 = f'[^,.?$]*?{_元}'
+    m = re.match(f'^(?P<主>{價}),? {字} (?:an? |the ){多少} (?P<名>{名})\\.$', 句) or re.match(f"^{字.replace('(?:', '(?i:', 1)} (?:an? |the ){多少} (?P<名>{名}), (?P<主>{價})\\.$", 句) or re.match(f'^(?P<主前>[^,.?$]+?) adds (?:an? |the ){多少} (?P<名>{名}) to (?:an?|the) (?P<帳>bill|total|order) of (?P<元>{_元})\\.$', 句)
+    if m and m.groupdict().get('主') and (not re.search(f" {_或('多少錢的動')} (?:\\$|\\d)", m['主']) or re.match(f"^{_或('每')}\\b", m['主'], re.I)):
+        return None
+    if m:
+        d = m.groupdict()
+        return ([d['主'] if d.get('主') else f"The {d['帳']} is {d['元']}", f"The {d['名']} is {d['多']}"], {'字': 'before', '義': f"還沒加 {d['名']}"})
+    if (m := re.match(f"^(?P<主>{價}),? (?:and )?{_或('含在裡面')} (?:an? |the ){多少} (?P<名>{名})\\.$", 句)) and _問最後付多少(題文正規.切句(題)[-1], 題):
+        return ([m['主']], {'字': 'including', '義': f"{m['名']} 已經在裡面，問的是一共付多少"})
+    m = re.match(f'^(?P<主>{價}) {字} (?:the )?(?P<名>{名})\\.$', 句)
+    if m and re.search(f"\\b{re.escape(m['名'].split()[-1])}\\b[^.?]*\\d|\\d[^.?]*\\b{re.escape(m['名'].split()[-1])}\\b", 題.replace(句, '')):
+        return ([m['主']], {'字': 'before', '義': f"{m['名']} 另外說了"})
+    return None
+
+def _問最後付多少(句: str, 題: str) -> str:
+    末, 付, 物 = (_或('最後的'), _或('要付的'), _或('最後要付'))
+    if re.match(f'^(?:What|How much) (?:is|was|will be) the (?:{末} )?(?:{物} {付}|amount)\\?$', 句) or re.match('^How much (?:must|should|will) be paid(?: in total| in all| altogether)?\\?$|^How much (?:do|must|should|will) you pay(?: in total| in all| altogether)?\\?$', 句):
+        return 'How much is paid in total?'
+    return 'What is the total cost?' if re.match(f"^How much (?:does|did|will) [^?]+? cost(?: in total)?,? {_或('加了以後')} (?:the )?{_附加名(題)}\\?$", 句) else ''
+
+def _最後要付(句, 前, 題):
+    if not 句.endswith('?') or not any((re.search(f'\\b{_附加名(題)}\\b', s) and re.search('\\d', s) for s in 前)):
+        return None
+    新 = _問最後付多少(句, 題)
+    return ([新], {'字': 'payable', '義': '加了以後一共付多少'}) if 新 and 新 != 句 else None
+讀法們 = [_同人那麼多, _整體裡, _指前面, _那個, _先後, _每對, _各照順序, _也一樣, _那麼多, _後來, _動詞就是, _多遠, _錢剩多少, _還沒加的, _最後要付]
 
 def _句(s):
     s = s.strip().rstrip(',')

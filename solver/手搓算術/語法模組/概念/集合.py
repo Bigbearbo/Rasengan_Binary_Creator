@@ -19,7 +19,7 @@ class 建:
         for d in 我.份.values():
             if d['值'] != '其餘':
                 母 = 我.放(d['從'])
-                我.點[d['號']] = 我.表.取(母, F(d['值']) if '/' in d['值'] else int(d['值']), f"第{d['句']}句", d['樣']) if d['值'] != '空' else 我.空的(母, d)
+                我.點[d['號']] = 我.表.取(母, 語.幾倍(d) if d['乘'] else int(d['值']), f"第{d['句']}句", d['樣']) if d['值'] != '空' else 我.空的(母, d)
         for d in 都是:
             甲, 乙 = (我.放(x) for x in d['從'].split())
             我.表.交(甲, 乙, f"第{d['句']}句", d['樣'], int(d['值']) if d['值'].isdigit() else None)

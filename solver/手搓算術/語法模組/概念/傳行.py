@@ -142,7 +142,8 @@ class 桌:
         出 = []
         for k, 行們 in enumerate(self.基本, 1):
             名 = {d['號']: {d['原形'], d['原字'], f"{d['號']}@{k}"} for d in 語.取欄(行們, '詞')}
-            數們 = [d for d in 語.取欄(行們, '數') if d['值'][:1].isdigit() and d['怎麼跟'] != '編號' and (d['原字'].lower() not in 數詞.冠)]
+            有一天 = {r['誰'] for r in 語.取欄(行們, '角') if r['角色'] == '時' and (not r['依據'])} & {d['號'] for d in 語.取欄(行們, '詞') if d['型別'] == '時間' and d['單複'] == '單'}
+            數們 = [d for d in 語.取欄(行們, '數') if d['值'][:1].isdigit() and d['怎麼跟'] != '編號' and (not (d['值'] == '1' and d['跟'] in 有一天 and (d['位'] == '0'))) and (d['原字'].lower() not in 數詞.冠)]
             幾次 = Counter((_值(d['值']) for d in 數們))
             for d in 數們:
                 v = _值(d['值'])

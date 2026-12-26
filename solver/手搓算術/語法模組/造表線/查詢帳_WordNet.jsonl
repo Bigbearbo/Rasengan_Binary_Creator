@@ -79317,3 +79317,107 @@
 {"函": "動向字典.查", "參": ["registration"], "值": [null, "這個字主要是名詞（egg、box），不當動詞判"], "時": "12-26 05:11"}
 {"函": "英文讀解._morphy或原", "參": ["booted", "n"], "值": "booted", "時": "12-26 05:12"}
 {"函": "英文讀解._morphy或原", "參": ["cowboy", "v"], "值": "cowboy", "時": "12-26 05:12"}
+{"函": "句子成分._詞類表", "參": ["teacher"], "值": ["noun.cognition", "noun.person"], "時": "12-26 06:12"}
+{"函": "句子成分._詞類表", "參": ["library"], "值": ["noun.artifact", "noun.group"], "時": "12-26 06:12"}
+{"函": "句子成分._詞類表", "參": ["store"], "值": ["noun.artifact", "noun.possession", "verb.possession"], "時": "12-26 06:12"}
+{"函": "句子成分._詞類表", "參": ["classroom"], "值": ["noun.artifact"], "時": "12-26 06:12"}
+{"函": "句子成分._詞類表", "參": ["club"], "值": ["noun.artifact", "noun.group", "verb.contact", "verb.social"], "時": "12-26 06:12"}
+{"函": "句子成分._詞類表", "參": ["factory"], "值": ["noun.artifact"], "時": "12-26 06:12"}
+{"函": "句子成分._詞類表", "參": ["theater"], "值": ["noun.artifact", "noun.communication", "noun.location"], "時": "12-26 06:13"}
+{"函": "句子成分._詞類表", "參": ["bookstore"], "值": ["noun.artifact"], "時": "12-26 06:13"}
+{"函": "句子成分._詞類表", "參": ["leaf"], "值": ["noun.artifact", "noun.communication", "noun.plant", "verb.body", "verb.motion", "verb.perception"], "時": "12-26 06:13"}
+{"函": "句子成分._詞類表", "參": ["leg"], "值": ["noun.act", "noun.artifact", "noun.body", "noun.food", "noun.shape"], "時": "12-26 06:14"}
+{"函": "句子成分._詞類表", "參": ["hall"], "值": ["noun.artifact", "noun.person"], "時": "12-26 06:15"}
+{"函": "句子成分._詞類表", "參": ["gym"], "值": ["noun.artifact"], "時": "12-26 06:15"}
+{"函": "句子成分._詞類表", "參": ["cup"], "值": ["noun.artifact", "noun.food", "noun.plant", "noun.quantity", "noun.shape", "verb.body", "verb.change"], "時": "12-26 06:15"}
+{"函": "句子成分._詞類表", "參": ["lab"], "值": ["noun.artifact"], "時": "12-26 06:15"}
+{"函": "句子成分._詞類表", "參": ["sensor"], "值": ["noun.artifact"], "時": "12-26 06:15"}
+{"函": "句子成分._詞類表", "參": ["boat"], "值": ["noun.artifact", "verb.motion"], "時": "12-26 06:15"}
+{"函": "句子成分._詞類表", "參": ["shop"], "值": ["noun.act", "noun.artifact", "verb.communication", "verb.possession", "verb.social"], "時": "12-26 06:15"}
+{"函": "句子成分._詞類表", "參": ["japan"], "值": ["noun.artifact", "noun.location", "verb.creation"], "時": "12-26 06:15"}
+{"函": "句子成分._詞類表", "參": ["bakery"], "值": ["noun.artifact"], "時": "12-26 06:16"}
+{"函": "句子成分._詞類表", "參": ["liter"], "值": ["noun.quantity"], "時": "12-26 06:17"}
+{"函": "句子成分._詞類表", "參": ["milliliter"], "值": ["noun.quantity"], "時": "12-26 06:17"}
+{"函": "句子成分._詞類表", "參": ["cafe"], "值": ["noun.artifact"], "時": "12-26 06:19"}
+{"函": "句子成分._詞類表", "參": ["room"], "值": ["noun.artifact", "noun.group", "noun.quantity", "noun.state", "verb.stative"], "時": "12-26 06:21"}
+{"函": "句子成分._詞類表", "參": ["earring"], "值": ["noun.artifact"], "時": "12-26 06:21"}
+{"函": "句子成分._詞類表", "參": ["street"], "值": ["noun.artifact", "noun.group", "noun.state"], "時": "12-26 06:21"}
+{"函": "句子成分._詞類表", "參": ["clinic"], "值": ["noun.artifact", "noun.communication", "noun.group"], "時": "12-26 06:22"}
+{"函": "句子成分._詞類表", "參": ["museum"], "值": ["noun.artifact"], "時": "12-26 06:24"}
+{"函": "句子成分._詞類表", "參": ["rack"], "值": ["noun.act", "noun.artifact", "noun.event", "noun.food", "verb.body", "verb.contact", "verb.creation", "verb.emotion", "verb.motion", "verb.possession", "verb.social"], "時": "12-26 06:24"}
+{"函": "句子成分._詞類表", "參": ["mom"], "值": ["noun.person"], "時": "12-26 06:24"}
+{"函": "句子成分._詞類表", "參": ["4"], "值": ["adj.all", "noun.quantity"], "時": "12-26 06:25"}
+{"函": "句子成分._詞類表", "參": ["coin"], "值": ["noun.possession", "verb.creation"], "時": "12-26 06:26"}
+{"函": "句子成分._詞類表", "參": ["decrease"], "值": ["noun.act", "noun.attribute", "noun.event", "noun.process", "verb.change"], "時": "12-26 06:30"}
+{"函": "句子成分._詞類表", "參": ["increase"], "值": ["noun.act", "noun.attribute", "noun.event", "noun.process", "noun.quantity", "verb.change"], "時": "12-26 06:30"}
+{"函": "句子成分._詞類表", "參": ["lower"], "值": ["adj.all", "noun.artifact", "verb.body", "verb.change", "verb.contact", "verb.motion"], "時": "12-26 06:30"}
+{"函": "句子成分._詞類表", "參": ["lowers"], "值": ["noun.artifact", "verb.body", "verb.change", "verb.contact", "verb.motion"], "時": "12-26 06:30"}
+{"函": "句子成分._詞類表", "參": ["yard"], "值": ["noun.artifact", "noun.location", "noun.quantity"], "時": "12-26 06:30"}
+{"函": "句子成分._詞類表", "參": ["arm"], "值": ["noun.artifact", "noun.body", "noun.group", "verb.competition", "verb.possession"], "時": "12-26 06:30"}
+{"函": "句子成分._詞類表", "參": ["zoo"], "值": ["noun.artifact"], "時": "12-26 06:31"}
+{"函": "句子成分._詞類表", "參": ["crew"], "值": ["noun.group", "verb.competition"], "時": "12-26 06:33"}
+{"函": "句子成分._詞類表", "參": ["fifth"], "值": ["adj.all", "noun.communication", "noun.quantity", "noun.relation"], "時": "12-26 06:33"}
+{"函": "句子成分._詞類表", "參": ["midnight"], "值": ["noun.time"], "時": "12-26 06:34"}
+{"函": "句子成分._詞類表", "參": ["album"], "值": ["noun.artifact", "noun.communication"], "時": "12-26 06:35"}
+{"函": "句子成分._詞類表", "參": ["withdraw"], "值": ["verb.change", "verb.communication", "verb.contact", "verb.emotion", "verb.motion", "verb.possession", "verb.social"], "時": "12-26 06:36"}
+{"函": "句子成分._詞類表", "參": ["withdraws"], "值": ["verb.change", "verb.communication", "verb.contact", "verb.emotion", "verb.motion", "verb.possession", "verb.social"], "時": "12-26 06:36"}
+{"函": "句子成分._詞類表", "參": ["deposit"], "值": ["noun.act", "noun.artifact", "noun.communication", "noun.object", "noun.phenomenon", "noun.possession", "noun.process", "verb.contact", "verb.possession"], "時": "12-26 06:36"}
+{"函": "句子成分._詞類表", "參": ["station"], "值": ["noun.artifact", "noun.attribute", "noun.location", "noun.state", "verb.competition"], "時": "12-26 06:43"}
+{"函": "句子成分._詞類表", "參": ["vehicle"], "值": ["noun.artifact", "noun.communication", "noun.object", "noun.substance"], "時": "12-26 06:44"}
+{"函": "句子成分._詞類表", "參": ["blicket"], "值": [], "時": "12-26 06:45"}
+{"函": "句子成分._詞類表", "參": ["bench"], "值": ["noun.artifact", "noun.group", "noun.object", "verb.perception", "verb.social"], "時": "12-26 06:45"}
+{"函": "句子成分._詞類表", "參": ["couple"], "值": ["noun.group", "noun.object", "noun.quantity", "verb.contact", "verb.social"], "時": "12-26 06:45"}
+{"函": "句子成分._詞類表", "參": ["one"], "值": ["adj.all", "noun.cognition", "noun.quantity"], "時": "12-26 06:46"}
+{"函": "句子成分._詞類表", "參": ["horse"], "值": ["noun.animal", "noun.artifact", "noun.group", "verb.consumption"], "時": "12-26 06:46"}
+{"函": "句子成分._詞類表", "參": ["stadium"], "值": ["noun.artifact"], "時": "12-26 06:47"}
+{"函": "句子成分._詞類表", "參": ["meeting"], "值": ["noun.act", "noun.event", "noun.group", "noun.location", "verb.competition", "verb.consumption", "verb.contact", "verb.motion", "verb.perception", "verb.social", "verb.stative"], "時": "12-26 06:47"}
+{"函": "句子成分._詞類表", "參": ["nurse"], "值": ["noun.person", "verb.body", "verb.consumption", "verb.emotion", "verb.social"], "時": "12-26 06:49"}
+{"函": "句子成分._詞類表", "參": ["indoor"], "值": ["adj.all"], "時": "12-26 06:50"}
+{"函": "句子成分._詞類表", "參": ["pallet"], "值": ["noun.artifact", "noun.attribute"], "時": "12-26 06:51"}
+{"函": "句子成分._詞類表", "參": ["lap"], "值": ["noun.act", "noun.artifact", "noun.body", "noun.state", "verb.change", "verb.consumption", "verb.contact", "verb.perception", "verb.stative"], "時": "12-26 06:54"}
+{"函": "句子成分._詞類表", "參": ["her"], "值": [], "時": "12-26 06:55"}
+{"函": "句子成分._詞類表", "參": ["decreases"], "值": ["noun.act", "noun.attribute", "noun.event", "noun.process", "verb.change"], "時": "12-26 06:55"}
+{"函": "句子成分._詞類表", "參": ["seller"], "值": ["noun.person"], "時": "12-26 06:58"}
+{"函": "句子成分._詞類表", "參": ["woman"], "值": ["noun.group", "noun.person"], "時": "12-26 06:59"}
+{"函": "句子成分._詞類表", "參": ["office"], "值": ["noun.act", "noun.artifact", "noun.group", "noun.state"], "時": "12-26 06:59"}
+{"函": "句子成分._詞類表", "參": ["competition"], "值": ["noun.act", "noun.event", "noun.person", "noun.relation"], "時": "12-26 06:59"}
+{"函": "句子成分._詞類表", "參": ["treehouse"], "值": [], "時": "12-26 07:03"}
+{"函": "句子成分._詞類表", "參": ["plank"], "值": ["noun.communication", "noun.substance", "verb.consumption", "verb.contact"], "時": "12-26 07:03"}
+{"函": "句子成分._詞類表", "參": ["warden"], "值": ["noun.person"], "時": "12-26 07:09"}
+{"函": "句子成分._詞類表", "參": ["citation"], "值": ["noun.animal", "noun.communication"], "時": "12-26 07:09"}
+{"函": "句子成分._詞類表", "參": ["quiche"], "值": ["noun.communication", "noun.food", "noun.person"], "時": "12-26 07:10"}
+{"函": "句子成分._詞類表", "參": ["assembly"], "值": ["noun.act", "noun.artifact", "noun.group"], "時": "12-26 07:15"}
+{"函": "句子成分._詞類表", "參": ["gymnasium"], "值": ["noun.artifact", "noun.group"], "時": "12-26 07:15"}
+{"函": "句子成分._詞類表", "參": ["chart"], "值": ["noun.artifact", "noun.communication", "verb.cognition", "verb.creation"], "時": "12-26 07:18"}
+{"函": "句子成分._詞類表", "參": ["lobby"], "值": ["noun.artifact", "noun.group", "verb.social"], "時": "12-26 07:18"}
+{"函": "句子成分._詞類表", "參": ["parcel"], "值": ["noun.act", "noun.artifact", "noun.group", "noun.location", "verb.contact", "verb.social"], "時": "12-26 07:18"}
+{"函": "句子成分._詞類表", "參": ["minute"], "值": ["adj.all", "noun.attribute", "noun.communication", "noun.quantity", "noun.time"], "時": "12-26 07:21"}
+{"函": "句子成分._詞類表", "參": ["photo"], "值": ["noun.artifact"], "時": "12-26 07:22"}
+{"函": "句子成分._詞類表", "參": ["folder"], "值": ["noun.artifact", "noun.communication"], "時": "12-26 07:22"}
+{"函": "句子成分._詞類表", "參": ["vaccine"], "值": ["noun.artifact"], "時": "12-26 07:22"}
+{"函": "句子成分._詞類表", "參": ["item"], "值": ["adv.all", "noun.artifact", "noun.cognition", "noun.communication", "noun.relation"], "時": "12-26 07:24"}
+{"函": "句子成分._詞類表", "參": ["goose"], "值": ["noun.animal", "noun.food", "noun.person", "verb.contact"], "時": "12-26 07:24"}
+{"函": "句子成分._詞類表", "參": ["carp"], "值": ["noun.animal", "noun.food", "verb.communication"], "時": "12-26 07:24"}
+{"函": "句子成分._詞類表", "參": ["hotel"], "值": ["noun.artifact"], "時": "12-26 07:26"}
+{"函": "句子成分._詞類表", "參": ["coach"], "值": ["noun.artifact", "noun.person", "verb.communication", "verb.motion"], "時": "12-26 07:26"}
+{"函": "句子成分._詞類表", "參": ["depot"], "值": ["noun.artifact"], "時": "12-26 07:26"}
+{"函": "句子成分._詞類表", "參": ["o'clock"], "值": ["adv.all"], "時": "12-26 07:27"}
+{"函": "句子成分._詞類表", "參": ["handful"], "值": ["noun.quantity"], "時": "12-26 07:28"}
+{"函": "句子成分._詞類表", "參": ["mitten"], "值": ["noun.artifact"], "時": "12-26 07:29"}
+{"函": "句子成分._詞類表", "參": ["reduced"], "值": ["adj.all", "verb.body", "verb.change", "verb.contact", "verb.emotion", "verb.possession", "verb.social"], "時": "12-26 07:32"}
+{"函": "句子成分._詞類表", "參": ["city"], "值": ["noun.group", "noun.location"], "時": "12-26 07:35"}
+{"函": "句子成分._詞類表", "參": ["a."], "值": [], "時": "12-26 07:37"}
+{"函": "句子成分._詞類表", "參": ["cinema"], "值": ["noun.artifact", "noun.communication"], "時": "12-26 07:37"}
+{"函": "句子成分._詞類表", "參": ["slot"], "值": ["noun.artifact", "noun.communication", "noun.object", "noun.state", "noun.time", "verb.cognition"], "時": "12-26 07:37"}
+{"函": "句子成分._詞類表", "參": ["level"], "值": ["adj.all", "noun.artifact", "noun.attribute", "noun.cognition", "noun.state", "verb.change", "verb.communication", "verb.competition", "verb.contact", "verb.creation"], "時": "12-26 07:37"}
+{"函": "句子成分._詞類表", "參": ["town"], "值": ["noun.group", "noun.location", "noun.person"], "時": "12-26 07:38"}
+{"函": "句子成分._詞類表", "參": ["dollar"], "值": ["noun.communication", "noun.possession", "noun.quantity"], "時": "12-26 07:38"}
+{"函": "句子成分._詞類表", "參": ["toolbox"], "值": ["noun.artifact"], "時": "12-26 07:39"}
+{"函": "句子成分._詞類表", "參": ["nail"], "值": ["noun.artifact", "noun.body", "noun.quantity", "verb.competition", "verb.contact", "verb.possession", "verb.social"], "時": "12-26 07:39"}
+{"函": "句子成分._詞類表", "參": ["stick"], "值": ["noun.act", "noun.artifact", "noun.body", "noun.food", "noun.plant", "verb.cognition", "verb.communication", "verb.contact", "verb.creation", "verb.motion", "verb.stative"], "時": "12-26 07:40"}
+{"函": "句子成分._詞類表", "參": ["discounted"], "值": ["verb.communication", "verb.possession"], "時": "12-26 07:43"}
+{"函": "英文讀解._morphy或原", "參": ["876", "v"], "值": "876", "時": "12-26 07:46"}
+{"函": "英文讀解._morphy或原", "參": ["876", "n"], "值": "876", "時": "12-26 07:46"}
+{"函": "詞性補判._動多", "參": ["saving"], "值": false, "時": "12-26 07:46"}
+{"函": "詞性補判._形多", "參": ["concentrate"], "值": false, "時": "12-26 07:46"}
+{"函": "句子成分._詞類表", "參": ["pane"], "值": ["noun.artifact"], "時": "12-26 07:47"}

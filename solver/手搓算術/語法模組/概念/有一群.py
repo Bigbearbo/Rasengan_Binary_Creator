@@ -90,7 +90,8 @@ def 一句(料: 查行, k: int) -> list:
         錢 = 料.型別(h) == '錢' and n['怎麼跟'] == '幾個' and any((h in 料.誰(a, '受') and 料.類.get(a) != '是' and any((料.是人(x) or 料.是代(x) or 料.型別(x) in ('一群人', '組織', '店') for x in 料.誰(a, '主'))) for a in 形))
         if 錢:
             單位 = 料.卡[h]['原形'].lower()
-        if not n['值'].isdigit() or 數是(n, '一個') or n['怎麼跟'] not in ('幾個', '省略', '其中') or (料.型別(h) in _不是東西 and (not 錢)):
+        半 = n['怎麼跟'] == '幾個' and '/' in n['值'] and (單位 or (料.型別(h) == '容器' and 料.誰(h, '內')))
+        if not (n['值'].isdigit() or 半) or 數是(n, '一個') or n['怎麼跟'] not in ('幾個', '省略', '其中') or (料.型別(h) in _不是東西 and (not 錢)):
             continue
         if not 單位 and 是單位的數(料, h, n['值']):
             continue

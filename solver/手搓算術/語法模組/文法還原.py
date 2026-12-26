@@ -644,7 +644,32 @@ def _做共用尾(句們: list[str]) -> list | None:
             continue
         return [(i, [f"{m['頭']} {m['動']} {x} {m['尾']}{m['時'] or ''}." for x in 樣], '共用尾')]
     return None
-_做們 = (_做共用尾, _做插話, _做黏句, _做已有, _做兩時, _做早上, _做比, _做連字號, _做間接問, _做同做, _做倒裝, _做各有, _做條件, _做帶著, _做整體, _做因為, _做放走, _做其餘, _做其中, _做先後)
+_兩場 = re.compile('\\b(in|on|during) the ([a-z]+) ([a-z]+) than \\1 the ([a-z]+)([.?])$')
+
+def _做省名(句們: list[str]) -> list | None:
+    from 看表 import _挑哪一段
+    for i, s in enumerate(句們):
+        if (m := _兩場.search(s)) and _挑哪一段(m[2]) and _挑哪一段(m[4]):
+            return [(i, [f'{s[:m.end(4)]} {m[3]}{m[5]}'], '省名')]
+    return None
+_倍形 = (re.compile('^(How many times) more ([a-z]+) (is|are|was|were) (.+?) than (.+)\\?$'), re.compile('\\b(is|are|was|were) (\\d+ times|twice|three times|four times|five times) more ([a-z]+) than\\b'))
+
+def _做倍形(句們: list[str]) -> list | None:
+    for i, s in enumerate(句們):
+        新 = _倍形[1].sub('\\1 \\2 as \\3 as', _倍形[0].sub('\\1 as \\2 \\3 \\4 as \\5?', s))
+        if 新 != s:
+            return [(i, [新], '倍形')]
+    return None
+
+def _做午前後(句們: list[str]) -> list | None:
+    全 = ' '.join(句們)
+    前, 後 = (re.compile('\\b([Bb])efore (?:lunch|noon)\\b'), re.compile('\\b([Aa])fter (?:lunch|noon)\\b'))
+    if not 前.search(全) or not 後.search(全) or re.search('(?i)\\b(?:morning|afternoon|evening|night|breakfast|dinner|supper)\\b', 全):
+        return None
+    大 = lambda m, 小: 'In the ' + 小 if m[1].isupper() else 'in the ' + 小
+    出 = [(i, [後.sub(lambda m: 大(m, 'afternoon'), 前.sub(lambda m: 大(m, 'morning'), s))], '午前後') for i, s in enumerate(句們) if 前.search(s) or 後.search(s)]
+    return 出
+_做們 = (_做省名, _做倍形, _做午前後, _做共用尾, _做插話, _做黏句, _做已有, _做兩時, _做早上, _做比, _做連字號, _做間接問, _做同做, _做倒裝, _做各有, _做條件, _做帶著, _做整體, _做因為, _做放走, _做其餘, _做其中, _做先後)
 
 def 還原(題: str) -> tuple[str, list[tuple[str, str, str]]]:
     if '\n' in 題.strip() or not re.search('\\d', 題):

@@ -78,6 +78,8 @@ class _題:
                 raise _不行('給完小費又買東西，小費照哪幾樣算，沒說')
             return (self.問(f'{self.名(人)} pays x dollars.'), True)
         價們 = [f for f in self.事 if f[0] == '率' and self.是錢(f[5])] + [f for f in self.事 if f[0] in ('價', '變價', '價比', '總價')]
+        if any((f[0] == '變價' for f in 價們)) and all((f[0] in ('率', '變價') for f in 價們)) and (len((物們 := {f[4] if f[0] == '率' else f[3] for f in 價們})) == 1) and ((物 := next(iter(物們))) in self.提過) and (not self.提過[物].多) and (max((_句號(f) for f in 價們)) <= min((_句號(f) for f in self.附))):
+            return (self.問(f'{self.名(物)} costs x dollars now.'), False)
         if len(價們) != 1 or 價們[0][0] != '率' or (not re.fullmatch('\\d+(?:\\.\\d+)?', str(價們[0][6]))) or self.提過[價們[0][4]].多:
             raise _不行('買了什麼、付了多少，沒說')
         import 接基本行

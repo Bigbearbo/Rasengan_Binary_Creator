@@ -55,7 +55,11 @@ def _物們(句: str, 筆) -> tuple:
         while a > 0 and 文[a - 1].pos_ in ('NOUN', 'PROPN', 'ADJ') and (文[a - 1].idx not in 數們) and (文[a - 1].text.lower() not in _記) and (文[a - 1].text not in '$,') and (t.pos_ != 'PRON'):
             a -= 1
         b, 頭 = (t.i, t)
-        if b + 2 < len(文) and 文[b + 1].text == 'of' and (文[b + 2].pos_ in ('NOUN', 'ADJ', 'PROPN') or (文[b + 2].tag_ == 'VBG' and b + 3 < len(文) and (文[b + 3].pos_ == 'NOUN'))) and (文[b + 2].idx not in 數們):
+        鋪材 = b + 4 < len(文) and 文[b + 1].text == 'of' and (文[b + 2].tag_ == 'VBG') and (文[b + 3].text.lower() in 用處的字('值多少') | _裝動) and (文[b + 4].text == '$' or 文[b + 4].idx in 數們)
+        if 鋪材:
+            b += 2
+            用過 |= {t.i, b}
+        elif b + 2 < len(文) and 文[b + 1].text == 'of' and (文[b + 2].pos_ in ('NOUN', 'ADJ', 'PROPN') or (文[b + 2].tag_ == 'VBG' and b + 3 < len(文) and (文[b + 3].pos_ == 'NOUN'))) and (文[b + 2].idx not in 數們):
             c = b + 2
             while c + 1 < len(文) and (文[c].pos_ in ('ADJ', 'NOUN') or 文[c].tag_ == 'VBG') and (文[c + 1].pos_ == 'NOUN') and (文[c + 1].idx not in 數們) and (文[c + 1].text.lower() not in _裝動):
                 c += 1

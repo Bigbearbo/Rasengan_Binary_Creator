@@ -1,0 +1,102 @@
+{
+ "說明": "形狀的邊.py 用的字（視窗opus4號 12-26）。加一種說法＝加一個字。哪一邊：這個字說的是形狀的哪一部分；兩個＝一個形狀有兩條，先講的記甲、後講的記乙。",
+ "形狀": {
+  "直角三角": [
+   "right triangle",
+   "right-angled triangle",
+   "right-angle triangle"
+  ],
+  "梯形": [
+   "trapezoid",
+   "trapezium"
+  ],
+  "平行四邊形": [
+   "parallelogram"
+  ],
+  "菱形": [
+   "rhombus",
+   "kite"
+  ]
+ },
+ "哪一邊": {
+  "股": [
+   "leg"
+  ],
+  "斜邊": [
+   "hypotenuse"
+  ],
+  "底": [
+   "base"
+  ],
+  "高": [
+   "height",
+   "altitude"
+  ],
+  "對角": [
+   "diagonal"
+  ],
+  "面積": [
+   "area"
+  ],
+  "周長": [
+   "perimeter"
+  ]
+ },
+ "兩個": {
+  "股": [
+   "股甲",
+   "股乙"
+  ],
+  "對角": [
+   "對角甲",
+   "對角乙"
+  ]
+ },
+ "梯形的底": [
+  "上底",
+  "下底"
+ ],
+ "不用說形狀": [
+  "股",
+  "斜邊",
+  "對角"
+ ],
+ "另一個": [
+  "other",
+  "second"
+ ],
+ "看過": [
+  "a",
+  "an",
+  "the",
+  "of",
+  "has",
+  "have",
+  "had",
+  "is",
+  "are",
+  "was",
+  "were",
+  "with",
+  "and",
+  "two",
+  "both",
+  "one",
+  "its",
+  "it",
+  "other",
+  "second",
+  "first",
+  "length",
+  "lengths",
+  "long",
+  "measure",
+  "measures",
+  "measuring",
+  "that",
+  "whose",
+  "which",
+  "respectively",
+  "parallel"
+ ]
+}

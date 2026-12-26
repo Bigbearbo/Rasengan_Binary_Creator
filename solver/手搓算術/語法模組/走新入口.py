@@ -32,6 +32,10 @@ def 選(題: str, 舊: dict) -> dict:
         新 = 約略量.答(題, 新路)
     except Exception as e:
         新 = {'判': '拒', '答': None, '因': f'新路當掉：{type(e).__name__} {e}', '類': '當掉', '來源': '描述入口', '表': '', '當掉': traceback.format_exc(limit=-3)}
+    r = _選(題, 舊, 新)
+    return dict(r, 沒說=新['沒說']) if r.get('判') != '答' and 新.get('沒說') else r
+
+def _選(題: str, 舊: dict, 新: dict) -> dict:
     原 = 新
     新 = 寫了沒讀進去.交卷前(數量正規.正規(題)[0], 新, 新路=True)
     if 原.get('判') == '答' != 新.get('判') and 舊.get('判') == '答' and 一樣(原['答'], 舊['答']):
@@ -45,9 +49,15 @@ def 選(題: str, 舊: dict) -> dict:
         return 擋下.擋(舊, 新['因'], '分不清', '走新入口')
     if 新.get('判') != '答' and 舊.get('判') == '答' and any((一樣(x, 舊['答']) for x in 新.get('少算') or ())):
         return 擋下.擋(舊, f"只算到其中一份（原答 {舊['答']}）：{因}", '漏讀', '走新入口')
+    if 舊.get('判') == '答' and '說的是' in 因 and ('，前面沒講過）' in 因):
+        return 擋下.擋(舊, 新['因'], '關係讀錯', '走新入口')
     if 舊.get('判') == '答' and '還沒有寫法：只圍一部分' in 因:
         return 擋下.擋(舊, 新['因'], '漏讀', '走新入口')
     if 新.get('判') != '答':
+        if 新.get('閒話') and 舊.get('判') != '答' and (舊.get('算出') is None):
+            閒 = 寫了沒讀進去.沒懂的那句動到所問(題, 寫了沒讀進去.交卷前(數量正規.正規(題)[0], 新['閒話'], 新路=True))
+            if 閒.get('判') == '答':
+                return 閒
         退 = 寫了沒讀進去.沒懂的那句動到所問(題, dict(舊, 新路={k: 新[k] for k in ('因', '當掉') if 新.get(k)}))
         return 請舊件(題, 退) if 退.get('判') == '答' and (not _舊路裡) and 舊件.開著() else 退
     if 新.get('換簡單') and (舊.get('判') == '答' and (not 一樣(新['答'], 舊['答'])) or (舊.get('判') != '答' and 舊.get('算出') is not None and 一樣(新['答'], 舊['算出']))):
@@ -117,7 +127,8 @@ def 新路(題: str) -> dict:
     行們 = [*r['行們'], *r['問行們']]
     if r['判'] != '答' or 語.取欄(行們, '不懂'):
         沒懂 = 語.取欄(行們, '不懂')
-        return {'判': '拒', '答': None, '因': r['因'] or f"有句子沒讀懂：{str(沒懂[0].get('原句') or 沒懂[0])[:120]}", '類': '漏讀', '來源': '描述入口', '表': '', '當掉': r.get('出錯'), '說了算': 說了算(r), '少算': set() if r.get('出錯') else r.get('少算') or set()}
+        閒話 = {'判': '答', '答': str(r['答']), '因': '', '類': '答', '來源': '描述入口', '表': '\n'.join([*行們, str(r['表'])]), '少算': r.get('少算') or set()} if r['判'] == '答' and _開場的閒話(行們) else None
+        return {'閒話': 閒話, '判': '拒', '答': None, '因': r['因'] or f"有句子沒讀懂：{str(沒懂[0].get('原句') or 沒懂[0])[:120]}", '類': '漏讀', '來源': '描述入口', '表': '', '當掉': r.get('出錯'), '說了算': 說了算(r), '沒說': 題目沒說(r), '少算': set() if r.get('出錯') else r.get('少算') or set()}
     果 = {'判': '答', '答': str(r['答']), '因': '', '類': '答', '來源': '描述入口', '表': '\n'.join([*行們, str(r['表'])]), '少算': r.get('少算') or set()}
     if r.get('換簡單'):
         果['換簡單'] = r['換簡單']
@@ -125,6 +136,12 @@ def 新路(題: str) -> dict:
         果.update(看了時候=r['看了時候'], 不看時候=r['不看時候'], 補了0=any((d['代號'].endswith('@t0') for d in 語.取欄(r['選'], '填'))))
     果['答者'] = 答案整理.哪條路答的(果)
     return 答題顯示.加顯示(題, 果)
+
+def _開場的閒話(行們: list) -> bool:
+    import 描述入口
+    import 螺旋語 as 語
+    有數 = next((i for i, x in enumerate(行們) if x.startswith('(') and (not x.startswith(('(源', '(做 ')))), -1)
+    return all((語.種類(x) != '不懂' or (i < 有數 and 語.拆(x)[1]['詞'] == 描述入口.無關) for i, x in enumerate(行們)))
 
 def _換簡單(題: str, r: dict) -> str:
     import 描述入口
@@ -138,6 +155,10 @@ def _換簡單(題: str, r: dict) -> str:
 
 def 說了算(r: dict) -> str:
     return '' if r.get('出錯') else r.get('說了算') or ''
+
+def 題目沒說(r: dict) -> str:
+    因 = str(r.get('說了算') or '')
+    return '' if r.get('出錯') or 因 == '兩邊答得不一樣' else str(r.get('因') or 因) if r.get('題目沒說') else 因
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     幾 = int(sys.argv[1]) if len(sys.argv) > 1 else 20

@@ -21,6 +21,66 @@
   "bench",
   "bed"
  ],
+ "空出位子": [
+  "leave",
+  "vacate"
+ ],
+ "占上位子": [
+  "occupy",
+  "take",
+  "fill"
+ ],
+ "進去": [
+  "go into",
+  "go in",
+  "go to",
+  "get on",
+  "get in",
+  "get into",
+  "get to",
+  "arrive at",
+  "arrive in",
+  "walk into",
+  "come into",
+  "climb into",
+  "enter",
+  "board",
+  "put … in",
+  "put … into",
+  "place … in"
+ ],
+ "出來": [
+  "come out of",
+  "come out",
+  "get off",
+  "get out of",
+  "get out",
+  "leave",
+  "walk out of",
+  "walk out",
+  "climb out",
+  "go out of",
+  "exit",
+  "take … out of",
+  "take … out",
+  "pull … out of",
+  "pull … out"
+ ],
+ "睡了": [
+  "go to sleep",
+  "go to bed",
+  "fall asleep"
+ ],
+ "醒了": [
+  "wake up",
+  "get up"
+ ],
+ "開門": [
+  "open"
+ ],
+ "關門": [
+  "close"
+ ],
  "佔了": [
   "occupied",
   "taken",
