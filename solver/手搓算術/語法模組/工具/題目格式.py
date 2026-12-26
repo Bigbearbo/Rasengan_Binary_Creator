@@ -58,6 +58,8 @@ def 整理(文):
         s = _粗體.sub('', s).strip()
         m = _答案行.match(s)
         if m:
+            if len(出) >= 2 and 出[-1] == '' and (not 出[-2].startswith(('答案: ', '---'))) and (not 是註解(出[-2])):
+                出.pop()
             出.append('答案: ' + m.group(1).strip().strip('*').strip())
             分()
             continue

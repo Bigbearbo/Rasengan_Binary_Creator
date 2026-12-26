@@ -142,8 +142,14 @@ def solve(text, version=FACT):
 
 
 def _逐句拒因(raw):
-    """哪一句看不懂、沒懂的地方（指揮前置 的 逐句拒因；12-22 使用者「直接說哪句，哪裡沒懂就行了」）。沒有 → []。"""
-    return [str(s).replace("|", "/").replace("$", "＄") for s in (raw or {}).get("逐句拒因") or []]
+    """哪一句看不懂、沒懂的地方（指揮前置 的 逐句拒因；12-22 使用者「直接說哪句，哪裡沒懂就行了」）。沒有 → []。
+    新版卡在哪排前面、標「新：」；凍結的舊版說的標「舊：」（使用者 12-26 07:35「舊版說的話標一下"舊："這樣就知道了」）。"""
+    raw = raw or {}
+    乾 = lambda s: str(s).replace("|", "/").replace("$", "＄")
+    新 = (raw.get("新路") or {}).get("因")
+    if not 新 and raw.get("來源") in ("描述入口", "走新入口"):
+        return [乾(s) for s in raw.get("逐句拒因") or []]
+    return ([f"新：{乾(新)}"] if 新 else []) + [f"舊：{乾(s)}" for s in raw.get("逐句拒因") or []]
 
 
 def _solve_steps(text, version=FACT):
@@ -528,8 +534,10 @@ def test_file(f, version=FACT):
     try:
         items = 跑檔.讀檔(str(path))          # 看內容分 JSON Lines／JSON／純文字，不看副檔名；純文字跟貼題走同一個 切題
     except Exception as ex:     # noqa: BLE001
+        print(f"[上傳檔讀不了] {os.path.splitext(str(path))[1]} {os.path.getsize(path)} bytes {type(ex).__name__}", flush=True)          # 只記副檔名、大小、錯誤名，不記內容：12-26 使用者說什麼檔都不吃，線上沒有半點紀錄可查
         return f"Could not read the file / 讀不了這個檔：{type(ex).__name__}: {str(ex)[:200]}", None
     if not items:
+        print(f"[上傳檔沒讀到題目] {os.path.splitext(str(path))[1]} {os.path.getsize(path)} bytes", flush=True)
         return "No problems found (need a question / 題 field, or blank-line / --- separated text). / 沒讀到題目。", None
     note = ""
     if len(items) > MAX_FILE_PROBLEMS:
@@ -656,14 +664,17 @@ with gr.Blocks(title="Speaking Python") as demo:
             "| Format | How to write it |\n|---|---|\n"
             "| Plain text | problems separated by a blank line, `---` or numbers (`1.` `Q1:`); add a line `Answer: 5 apples` under each |\n"
             "| JSON Lines | one problem per line: `{\"question\": \"…\", \"answer\": \"5 apples\"}` |\n"
-            "| JSON | a list of the same objects |\n\n"
+            "| JSON | a list of the same objects |\n"
+            "| CSV, TSV | first row = field names, e.g. `question,answer` |\n"
+            "| Word (.docx), Markdown | same as plain text. No PDF or Excel. On a phone, rename `.jsonl` to `.txt` if you cannot pick it |\n\n"
             "Question field: `question`, `problem`, `text`, `題目` (or SVAMP `Body` + `Question`). Answer field: `answer`, `label`, `gold`, `標答` (optional; GSM8K `#### 42` works). `type` is optional.\n\n"
             "**Answers**: number first, unit after it (optional). `1/2` = `0.5`, `1 1/2`, `75%` = `0.75`, `$1,200`, `50 m2` = `50 m²` = `50 square meters`. "
             "Two acceptable answers: `80 & 81`. A question that asks for two numbers: `23, 12` (both needed). A problem that should not be answered: `refuse`. "
             "Number and unit are graded separately.\n\n"
             f"**中文**：最多 {MAX_FILE_PROBLEMS} 題，看內容認格式，不看副檔名。純文字：題目用空行、`---` 或題號分開，下面加一行 `Answer: 5 apples`；"
             "JSON Lines：一行一題；JSON：一整個清單。答案數字在前、單位在後（可省）；哪個都算對寫 `80 & 81`，兩個都要答寫 `23, 12`，不該答的題寫 `refuse`。數字和單位分開對。")
-        up = gr.File(label="Problem file / 題檔（plain text, JSON Lines or JSON / 純文字、JSON Lines、JSON）")      # 不限副檔名：限了有些裝置點不到 .jsonl（使用者 12-25 08:44）
+        up = gr.File(label="Problem file / 題檔（.txt .md .csv .docx .json .jsonl；手機選不到 .jsonl 就改名成 .txt）",
+                     file_types=[".txt", ".md", ".csv", ".tsv", ".docx", ".json", ".jsonl"])      # 一定要寫 file_types：不寫的話 gradio 5.9.1 給瀏覽器 accept="file/*"，手機每個檔都選不到（使用者 12-26 07:34、07:40；12-25 08:44 拿掉就壞了）
         run_btn = gr.Button("Run file / 跑題檔", variant="primary")
         file_md = gr.Markdown()
         file_out = gr.File(label="Per-problem results / 逐題結果（.jsonl）")

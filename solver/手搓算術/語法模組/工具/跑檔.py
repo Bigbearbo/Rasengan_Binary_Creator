@@ -14,25 +14,80 @@ MOD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 題欄 = ('題', '題目', 'question', 'problem', 'text', 'Problem', 'Question', '文', '題文')
 答欄 = ('標答', 'answer', 'label', 'gold', '期望', 'Answer', '標')
 類欄 = ('類', '說法類型', 'type', 'category', 'Type')
+題欄別名 = ('question_text', 'problem_text', 'word_problem', 'prompt', 'input', '應用題')
+答欄別名 = ('expected_answer', 'correct_answer', 'final_answer', 'ground_truth', 'expected', 'target', 'output', '答案', '正解')
+
+def _平(k):
+    return re.sub('[\\s_\\-]+', '', str(k)).lower()
+
+def _取(d, 欄, 別名=()):
+    有 = next((d[k] for k in 欄 if d.get(k) not in (None, '')), None)
+    if 有 is None:
+        平 = {_平(k): v for k, v in d.items() if v not in (None, '')}
+        有 = next((平[_平(k)] for k in (*欄, *別名) if _平(k) in 平), None)
+    return 有
+
+def 開檔(p):
+    b = open(p, 'rb').read()
+    if b[:4] == b'PK\x03\x04':
+        import html
+        import zipfile
+        with zipfile.ZipFile(p) as z:
+            if 'word/document.xml' not in z.namelist():
+                raise ValueError('Excel or zip: please save it as .csv, .txt or .jsonl / 這是 Excel 或壓縮檔，請另存成 csv、txt 或 jsonl')
+            x = z.read('word/document.xml').decode('utf-8')
+        return '\n'.join((html.unescape(''.join(('\n' if t.startswith('<w:br') else re.sub('<[^>]+>', '', t) for t in re.findall('<w:t(?:\\s[^>]*)?>[^<]*</w:t>|<w:br[^>]*>', 段)))) for 段 in re.split('</w:p>', x)))
+    if b[:5] == b'%PDF-':
+        raise ValueError('PDF: please copy the text into a .txt file / 這是 PDF，請把文字貼到 txt 再傳')
+    if b[:2] in (b'\xff\xfe', b'\xfe\xff'):
+        return b.decode('utf-16')
+    for 碼 in ('utf-8-sig', 'cp950', 'gb18030'):
+        try:
+            文 = b.decode(碼)
+        except UnicodeDecodeError:
+            continue
+        if '\x00' not in 文:
+            return 文
+    return b.decode('utf-16-le' if b[1:2] == b'\x00' else 'utf-16-be')
+
+def _表格(原):
+    import csv
+    import io
+    首 = 原.lstrip().split('\n', 1)[0]
+    for 隔 in ('\t', ',', ';'):
+        欄 = [_平(x) for x in next(csv.reader([首], delimiter=隔), [])]
+        if len(欄) > 1 and any((_平(k) in 欄 for k in (*題欄, *題欄別名))):
+            return [{k: v for k, v in 列.items() if k} for 列 in csv.DictReader(io.StringIO(原.lstrip()), delimiter=隔)]
+    return []
+
+def _題們(物):
+    if isinstance(物, dict) and _取(物, 題欄, 題欄別名) is None and ('Body' not in 物):
+        單 = [v for v in 物.values() if isinstance(v, list) and v]
+        物 = max(單, key=len) if 單 else 物
+    return 物 if isinstance(物, list) else [物]
 
 def _參(a, 名, 預設=None):
     return a[a.index(名) + 1] if 名 in a and a.index(名) + 1 < len(a) else 預設
 
 def 讀檔(p):
     out = []
-    原 = open(p, encoding='utf-8-sig').read()
-    if p.lower().endswith(('.jsonl', '.json')) or re.match('\\s*(?:\\[\\s*)?\\{\\s*\\"', 原):
+    原 = 開檔(p).replace('\r\n', '\n')
+    if re.match('\\s*```', 原):
+        原 = '\n'.join((l for l in 原.split('\n') if not l.strip().startswith('```')))
+    表 = [] if re.match('\\s*[\\[{]', 原) else _表格(原)
+    if 表 or p.lower().endswith(('.jsonl', '.json')) or re.match('\\s*(?:\\[\\s*)?\\{\\s*\\"', 原):
         try:
-            物們 = json.loads(原)
-            物們 = 物們 if isinstance(物們, list) else [物們]
+            物們 = 表 or _題們(json.loads(原))
         except ValueError:
             物們 = [json.loads(l) for l in 原.splitlines() if l.strip()]
         for i, d in enumerate(物們, 1):
+            if not isinstance(d, dict):
+                d = {'題': str(d)}
             if 'Body' in d and 'Question' in d:
                 文 = f"{d['Body']} {d['Question']}"
             else:
-                文 = next((d[k] for k in 題欄 if d.get(k)), None)
-            答 = next((d[k] for k in 答欄 if d.get(k) not in (None, '')), None)
+                文 = _取(d, 題欄, 題欄別名)
+            答 = _取(d, 答欄, 答欄別名)
             if isinstance(答, str) and '####' in 答:
                 答 = 答.split('####')[-1].strip()
             out.append({'號': d.get('題號') or d.get('id') or d.get('ID') or d.get('k') or i, '文': 文, '標': 答, '類': next((d[k] for k in 類欄 if d.get(k)), ''), '應拒': bool(d.get('應拒'))})
