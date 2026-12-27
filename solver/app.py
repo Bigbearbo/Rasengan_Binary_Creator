@@ -650,7 +650,7 @@ def _which_rules(version):
                     words.append(os.path.join(d, f))
         def mark(files):
             h = hashlib.sha256()
-            for x in sorted(files):
+            for x in sorted(files, key=lambda x: os.path.relpath(x, root).replace(os.sep, "/")):          # 視窗用 \、雲端用 /，照系統的路徑排，兩邊順序不同、指紋就不同（12-27：同一包 a7c85a53 對 fdd7dca5）
                 h.update(os.path.relpath(x, root).replace(os.sep, "/").encode("utf-8"))
                 h.update(open(x, "rb").read().replace(b"\r\n", b"\n"))
             return h.hexdigest()[:8] if files else "?"
