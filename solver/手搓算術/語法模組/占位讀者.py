@@ -23,7 +23,7 @@ _名 = f'{_不是名}[a-z]+(?:-[a-z]+)*(?: {_不是名}[a-z]+){{0,2}}?'
 _處 = f"(?: (?:in|on|at|inside) (?:the |a |an |each |this )?(?P<處>(?!{字式('全部', '合起來')}\\b)[A-Za-z][a-z]*(?: [A-Z])?(?: [a-z]+)?))?"
 _尾 = '(?: for the [a-z]+(?: (?!to\\b|of\\b)[a-z]+)?)?(?: (?:now|today|tonight|there|right now|in total|altogether|at least|outside|in line))?\\.?$'
 _式 = [('位子', re.compile(f"(?P<數>\\S+)(?P<多> more| other)?(?: of the)? (?P<物>{_名})(?: {_be}{_副}(?P<否> not|n't)?{_副})? (?P<況>{_或('佔了')}|{_或('空的')}){_處}{_尾}")), ('人', re.compile(f"(?P<數>\\S+)(?P<多> more| other)? (?P<物>{_名})(?: {_be})?{_副} (?P<況>{_或('坐著')}|{_或('坐下')}|{_或('起來')}|{_或('沒坐')}|{_或('在等')}){_處}{_尾}")), ('位子', re.compile(f"(?P<數>\\S+)(?P<多> more)? (?P<況>{_或('佔了')}|{_或('空的')}) (?P<物>{_名}) {_be}{_副}{_處}{_尾}")), ('人形', re.compile(f"There {_be}{_副} (?P<數>\\S+)(?P<多> more)? (?P<況>{_或('佔了')}|{_或('空的')}|{_或('坐著')}|{_或('沒坐')}) (?P<物>{_名}){_處}{_尾}")), ('人', re.compile(f"There {_be}{_副} (?P<數>\\S+)(?P<多> more)? (?P<物>{_名}) (?P<況>{_或('坐著')}|{_或('沒坐')}|{_或('在等')}){_處}{_尾}")), ('群', re.compile(f'(?P<數>\\S+) (?P<物>people|passengers|students|kids|children|adults|guests|riders) (?:need|want) (?P<況>a ride|transport|transportation|to (?:cross|travel|go|ride)(?: [a-z]+)*?){_尾}')), ('群', re.compile(f'A (?:group|crowd|class|team) of (?P<數>\\S+) (?P<物>[a-z]+)(?: needs?| wants?| is| are| has| must)? (?P<況>(?:a ride|transport|transportation|to (?:cross|travel|go|ride)|waiting)(?: (?!one\\b)[a-z]+)*?)(?: in (?P<一趟>one) (?:trip|go))?{_尾}'))]
-_要用 = re.compile(f'(?P<數>\\S+)(?P<多> more)? (?P<物>{_名}) (?:{_be}|will be) (?:needed|required|necessary)(?: at least)?(?: (?:to|for) (?:(?!all\\b|every|them\\b)[a-z]+ )?(?:(?P<全>all|everyone|everybody|them all|them|it all|the rest)(?: (?:of )?(?:the )?)?)?(?:(?P<二數>\\d+) )?(?P<二物>[a-z]+(?: of [a-z]+)?)?)?\\.?$')
+_要用 = re.compile(f"(?P<數>\\S+)(?P<多> more)? (?P<物>{_名}) (?:{_be}|will be) (?:needed|required|necessary)(?: at least| {字式('合起來')}(?=\\.?$))?(?: (?:to|for) (?:(?!all\\b|every|them\\b)[a-z]+ )?(?:(?P<全>all|everyone|everybody|them all|them|it all|the rest)(?: (?:of )?(?:the )?)?)?(?:(?P<二數>\\d+) )?(?P<二物>[a-z]+(?: of [a-z]+)?)?)?\\.?$")
 _料 = '[a-z]+(?: [a-z]+)?'
 _為 = '(?: (?:to|for) (?:[a-z]+ )?(?:all|everyone|everybody|them all|them|it all|the rest)(?: (?:of )?(?:(?:the|her|his|their) )?)?(?:(?P<二數>\\d+) )?(?P<二物>[a-z]+)?)?'
 _主 = '(?:[A-Z][a-z]+|(?:[Tt]he|[Aa]) [a-z]+)'
@@ -51,6 +51,7 @@ def _交代(筆, m, 移: int) -> list:
     筆.用到('什麼情形', 移 + 到, 移 + m.end())
     筆.用到('時候', 0, 移)
     return 筆.行們
+交代 = _交代
 
 def _原(w: str) -> str:
     w = w.lower().split()[-1]

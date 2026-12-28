@@ -273,6 +273,8 @@ def 讀懂的算式(題: str, 新答) -> tuple:
     名們, 原 = (list(dict.fromkeys((m[0] for m in _代數.finditer(代題)))), [int(m[1]) for m in _數.finditer(題)])
     if 代題 == 題 or len(名們) != len(原) or (not 2 <= len(原) <= 5) or (max(原) < 2):
         return (None, {})
+    if '沒讀懂' in str(新答(題).get('因')):
+        return (None, {})
     for 大 in sorted(set(原), reverse=True):
         值 = _一組(名們, 原, 大)
         with 跟著算(值, _放替身(代題, 值, 0)) as 跟:

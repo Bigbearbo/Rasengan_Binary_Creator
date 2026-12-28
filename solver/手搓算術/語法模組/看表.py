@@ -37,6 +37,14 @@ def _源們(行們) -> dict:
 def _文們(源: list) -> list:
     return [(x[1].split('@')[0], int(x[1].split('@')[1]), x[2].strip('"')) for x in 源[5:] if x[0] == '文']
 
+def 字們(行們, f: list) -> list:
+    return _文們(_源們(行們)[f[1]])
+
+def 說的物(行們, 種) -> set:
+    源 = _源們(行們)
+    動 = lambda f: 詞形.動詞原形((f[4] if f[0] == '做' else 源[f[1]][4].split('·')[0]).lower()) or f[4]
+    return {(位, 動(f)) for f in 事實們(行們) if f[0] in 種 for 格, 位, _ in _文們(源[f[1]]) if 格 == '物'}
+
 def _換(x, 表: dict):
     return [_換(y, 表) for y in x] if isinstance(x, list) else re.sub('空\\d+', lambda m: 表.get(m[0], m[0]), str(x))
 

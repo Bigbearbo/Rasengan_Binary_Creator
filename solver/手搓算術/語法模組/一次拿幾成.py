@@ -315,6 +315,7 @@ def 從剩下的再分(題: str) -> bool:
     return any((re.match(' of (?:the |his |her |their )?[a-z]+(?: that| which)? (?:(?:are|is|were|was) )?(?:left|remaining|still left)\\b(?! (?:side|hand))', 題[m.end():]) for m in _成.finditer(題)))
 
 def _同一件說兩次(身: list) -> bool:
+    import 事實_取分
     帶數 = [x for x in 身 if re.search('\\d', x)]
     if len(帶數) != 2 or not (m := re.search(f'\\b(?P<動>[a-z]+) (?:{_成.pattern}) of\\b', 帶數[0])):
         return False
@@ -322,7 +323,7 @@ def _同一件說兩次(身: list) -> bool:
     if (他那份 := re.match("(?:His|Her|Their|[A-Z][a-z]+'s) (?P<份>[a-z]+) (?:is|was) ", 帶數[1])) and 他那份['份'] in __import__('概念.比例', fromlist=['字']).字['一份']:
         return not _成.search(帶數[1])
     後 = re.search('\\b(?P<動>[a-z]+) \\$?\\d+(?:\\.\\d+)?(?! more\\b| another\\b)\\b(?![/%.\\d])', 帶數[1])
-    return bool(後) and (not _成.search(帶數[1])) and (原(後['動']) == 原(m['動'])) and (原(m['動']) not in ('be', 'have')) and (not re.search('(?i)\\b(?:then|more|another|later|again)\\b', 帶數[1]))
+    return bool(後) and (not _成.search(帶數[1])) and (原(後['動']) == 原(m['動'])) and (原(m['動']) not in ('be', 'have')) and (not 事實_取分.寫明另一次(*帶數))
 
 def 先換(題: str, 問一題) -> str:
     import 題文正規

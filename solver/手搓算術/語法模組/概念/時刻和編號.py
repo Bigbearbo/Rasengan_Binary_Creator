@@ -73,6 +73,9 @@ def 整點(題: str) -> str:
     數 = lambda w: int(w) if w.isdigit() else 字.get(w.lower())
     return re.sub("(?<!\\band )(?<!\\bto )(?<!\\bor )\\b([A-Za-z]+|\\d{1,2}) o['’]clock\\b", lambda m: f'{h}:00' if (h := 數(m[1])) and 1 <= h <= 12 else m[0], 題)
 
+def 只用幾號(文: str) -> bool:
+    return bool(re.search('(?i)\\b(?:are|were) numbered\\b', 文) and re.search('(?i)\\b(?:only|just) (?:the )?(?:even|odd|alternate|multiples?|every)\\b|\\b(?:even|odd|alternate|every (?:other|second|third)|consecutive even|consecutive odd)[- ]number(?:s|ed)?\\b|\\bskip|\\bmultiples? of\\b|\\bnumbers? (?:\\d+ )?(?:is|are|was|were|has|have) (?!from\\b)', 文))
+
 def _編號先理順(句: str) -> list:
     if not re.search('(?i)\\b(?:are|were) numbered\\b|\\bhave numbers from\\b', 句):
         return [句]
@@ -89,7 +92,10 @@ def _說成有(新: str, 前面: list) -> str:
     同批 = lambda 這, 那: not 這 or not 那 or 這 == 那
     處 = m[3].split()[-1] if m and m[3] else ''
     說過 = set()
+    誰的 = lambda 文: (a[1].lower() if (a := re.search(f'(?i)\\b(his|her|their) (?:[a-z]+ )?{處}\\b', 文)) else '') if 處 else ''
     for x in 前面 if m else ():
+        if (甲 := 誰的(新)) and (乙 := 誰的(x)) and (甲 != 乙):
+            continue
         行 = _底(x)
         詞 = {w['號']: w for w in 語.取欄(行, '詞')}
         for d in 語.取欄(行, '數'):
@@ -109,9 +115,13 @@ def 照題(題: str) -> str:
         return 題
     *身, 問 = 題文正規.切句(題)
     出 = []
+    挑號 = 只用幾號(' '.join(身))
     for i, x in enumerate(身):
         片 = _編號先理順(x)
         新 = 幾號到幾號(片[-1])
+        if 新 and re.search('\\b(?:are|were) numbered\\b', 片[-1]) and (挑號 or not re.search('\\d(?: (?:in|on) (?:the|his|her|their) [a-z]+)?\\.$', 片[-1])):
+            出.append(x)
+            continue
         出 += [y for y in (*片[:-1], _說成有(新, 身[:i])) if y] if 新 else [] if _只說照順序(x) else [x]
     return ' '.join([*出, 問])
 

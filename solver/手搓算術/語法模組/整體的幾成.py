@@ -243,12 +243,17 @@ def _問的是一共(身: list, 問: str) -> str:
     return 問
 
 def _各說各的(題: str) -> bool:
+    import 事實_取分
     import 題文正規
     import 句子成分
     帶數 = [x for x in 題文正規.切句(_寫成數字(題))[:-1] if re.search('\\d', x)]
+    if len(帶數) == 1 and len([*_成.finditer(帶數[0])]) == 1 and re.search(' of (?:his|her|its|their) ', 帶數[0]) and 事實_取分.寫明另一次(帶數[0], 帶數[0]):
+        return True
     if len(帶數) != 2 or sum((bool(_成.search(x)) for x in 帶數)) != 1:
         return False
     成, 個 = sorted(帶數, key=lambda x: not _成.search(x))
+    if re.search(' of (?:his|her|its|their) ', 成) and 事實_取分.寫明另一次(*帶數):
+        return True
     人 = lambda x: {w for w in re.findall('\\b[A-Z][a-z]+\\b', x) if 句子成分.是人名(w, 題)}
     return bool(re.search(' of (?:his|her) ', 成) and 人(成) and 人(個) and (not 人(成) & 人(個))) and (not re.search('\\b(?:from|to|gave|gives) (?:him|her|[A-Z])', 個))
 

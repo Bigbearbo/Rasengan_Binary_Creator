@@ -492,7 +492,7 @@ def 問一份卻答全部(q, 問, 表, r) -> str:
     文 = ' '.join(題文正規.切句(q.strip())[:-1])
     數 = {int(n) for x in 題文正規.切句(q.strip())[:-1] for n in _句數(x) if float(n).is_integer()}
     物, 裝 = (re.escape(m[1]), re.escape(m[2]))
-    for 份 in re.finditer(f'(?i)\\b(\\d+) (?:[a-z]+ )?{物} (?:in|on|per|for) (?:each|every)(?: of the)? {裝}\\b|\\b{裝}(?:e?s)? (?:with|(?:has|have|holds?|contains?)) (\\d+) (?:[a-z]+ )?{物} each\\b|\\b(?:each|every) {裝} (?:has|holds|contains) (\\d+) (?:[a-z]+ )?{物}\\b', 文):
+    for 份 in re.finditer(f'(?i)\\b(\\d+) (?:[a-z]+ )?{物} (?:in|on|per|for) (?:each|every)(?: of the)? {裝}\\b|\\b{裝}(?:e?s)? (?:with|(?:has|have|holds?|contains?)) (\\d+) (?:[a-z]+ )?{物} each\\b|\\b(?:each|every) (?:{裝}|of (?:the )?\\d+ (?:[a-z]+ )?{裝}(?:e?s)) (?:has|holds|contains) (\\d+) (?:[a-z]+ )?{物}\\b', 文):
         n = int(份[1] or 份[2] or 份[3])
         if str(r.get('答')) != str(n) and str(r.get('答')) in {str(n * k) for k in 數 if k > 1}:
             return f"問的是一個 {m[2]}，答的是全部（原答 {r.get('答')}）：{問[:60]}"

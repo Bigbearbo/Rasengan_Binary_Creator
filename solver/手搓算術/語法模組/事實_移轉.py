@@ -765,3 +765,20 @@ class 移轉(一種):
         值 = 事實_比較.算(簿, *值[1:], 物, t) if isinstance(值, list) else 簿.值(值)
         簿.記數(號, 值)
         簿.寫(self.名, 號, t, 來, 去, 物, 值)
+
+def 問發了幾個(問: list, 表: list, 看) -> tuple:
+    from 基本.查 import 動作類
+    帳, 源們 = (看.帳, 看.源們)
+    角色 = 看.角色(問).split('·') if 問[1] in 源們 else ['']
+    if 問[0] == '裝載' and 角色 == ['要用']:
+        物 = 問[4]
+    elif 問[0] == '移轉' and 問[4] == '外' and (動作類(看.動詞(問)) == '交出去') and (not any((格 in ('來', '主') for 格, _, _ in 看.文們(問)))):
+        物 = 問[5]
+    else:
+        return (問, 表)
+    給 = [f for f in 表 if 物 in f[3:] and (not (問[0] == '移轉' and f[0] == '量'))]
+    到 = {f[4] for f in 給}
+    if len(到) != 1 or not all((f[0] == '移轉' and 帳.填.get(f[3], f[3]) == '外' and (any((isinstance(x, list) and x[1] == '每個' for x in f)) or (f[4] in 帳.提過 and 帳.提過[f[4]].多)) for f in 給)):
+        return (問, 表)
+    源們[問[1]] = [*源們[問[1]][:3], *源們[給[0][1]][3:5], *(x for x in 源們[問[1]][5:] if isinstance(x, list) and x[:1] == ['文'] and (x[1].split('@')[0] in ('物', '值')))]
+    return (['移轉', *問[1:3], '外', *到, 物, 'x'], [f for f in 表 if f in 給 or 物 not in f[3:]])

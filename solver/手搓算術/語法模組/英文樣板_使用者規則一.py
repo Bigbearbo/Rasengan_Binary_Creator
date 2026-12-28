@@ -177,11 +177,132 @@ def 花錢平均(q):
     return None
 _完蛋 = '(?:falls?|fell|drops?|dropped) (?:on|to|onto) the (?:ground|floor)|gets? torn|got torn|is torn|was torn|spills?(?: out)?|spilled(?: out)?|spilt|breaks|broke|cracks|cracked|gets? (?:broken|cracked)|got (?:broken|cracked)|leaks|leaked|is lost|was lost|gets? lost|got lost|goes bad|went bad|goes missing|went missing|is ruined|was ruined|rots?|rotted|spoils?|spoiled'
 _丟光 = '(?:is lost|was lost|gets? lost|got lost|goes missing|went missing|(?:falls?|fell) (?:in|into) the (?:river|lake|sea|ocean))'
+
+def 完蛋均分(q):
+    p = _拆(q)
+    if not p or len(p[0]) < 3:
+        return None
+    句, 問 = p
+    m0 = re.fullmatch(f'({_名}) (?:has|had|bought|buys|got|gets) {_N} (?:([a-z]+) of )?([a-z][a-z \\-]*?)\\.', 句[0])
+    if not m0:
+        return None
+    S, 總, U, X = (m0.group(1), _值(m0.group(2)), m0.group(3), m0.group(4))
+    指 = f'(?:them|it|the {re.escape(X)}|the {re.escape(U or X)})'
+    m1 = re.fullmatch(f'(?:{_代}|{re.escape(S)}) (?:then )?(?:(?:divides|divided|splits|split) {指} (equally |evenly )?into {_N} ([a-z]+)( equally| evenly)?|(?:puts|put|packs|packed) {指} (equally |evenly )into {_N} ([a-z]+)|(?:puts|put|packs|packed) {指} into {_N} ([a-z]+) (equally|evenly))\\.', 句[1])
+    if not m1:
+        return None
+    K = _值(m1.group(2) or m1.group(6) or m1.group(8))
+    C = m1.group(3) or m1.group(7) or m1.group(9)
+    if not K:
+        return None
+    每 = 總 / K
+    步 = [f"短句：有({S}, {X}, {_數字(總)} {U or ''})".replace(' )', ')'), f'短句：均分 → {_數字(K)} 個 {C}；每個 {C}＝{_數字(總)}÷{_數字(K)}＝{_數字(每) or 每}']
+    損 = Fraction(0)
+    Cx = f'{re.escape(C)}|{re.escape(_單(C))}'
+    物x = f'(?:the {re.escape(X)}|the {re.escape(U or X)}(?: of {re.escape(X)})?|its contents|the contents|what was inside|it)'
+    for s in 句[2:]:
+        s = re.sub('^(?:Then|After that|Later|Unfortunately|But),? ', '', s)
+        m = re.fullmatch(f'(?:One|1) of the (?:{Cx}) (?:{_完蛋}) and {_分RX} of {物x}(?: in it| inside)? (?:{_完蛋})\\.', s, re.I) or re.fullmatch(f'{_分RX} of {物x} in (?:one|1) of the (?:{Cx}) (?:{_完蛋})\\.', s, re.I)
+        if m:
+            f = _分(m.group(1))
+            if f is None or f > 1:
+                return None
+            損 += 每 * f
+            步.append(f'短句：完蛋(1 個 {C} 的 {m.group(1)}) → 損失＝{_數字(每) or 每}×{f}＝{_數字(每 * f) or 每 * f}')
+            continue
+        m = re.fullmatch(f'(?:(One|1)|(\\d+)) of the (?:{Cx}) (?:{_丟光})\\.', s, re.I)
+        if m:
+            n = 1 if m.group(1) else int(m.group(2))
+            損 += 每 * n
+            步.append(f'短句：完蛋({n} 個 {C} 整個不見) → 損失＝{_數字(每 * n) or 每 * n}')
+            continue
+        return None
+    if 損 == 0:
+        return None
+    名詞 = f'(?:{re.escape(U)} of {re.escape(X)}|{re.escape(U)}|{re.escape(X)})' if U else f'(?:{re.escape(X)})'
+    mq = re.fullmatch(f'how (?:many|much) {名詞} (?:remain|remains|are left|is left|are remaining|is remaining|does (?:{_代}|{re.escape(S)}) have (?:left|now)|are still good|is still good)(?: in (?:the|all the|all) (?:{Cx}))?(?: in all| in total| now)?\\?', 問, re.I)
+    if not mq and _四開():
+        if re.fullmatch(f'how (?:many|much) {名詞} (?:fell(?: to the (?:ground|floor))?|spilled|spilt|(?:was|were|got) (?:lost|wasted|spilled)|did (?:{_代}|{re.escape(S)}) lose)\\?', 問, re.I):
+            return _ok(損, 步 + [f'所求：完蛋掉的＝{_數字(損) or 損}']) if (損 * 100).denominator == 1 else None
+        if re.fullmatch(f'how (?:many|much) {名詞} (?:are|were|was|is|did (?:{_代}|{re.escape(S)}) put) in each (?:{Cx})(?: at first)?\\?', 問, re.I):
+            return _ok(每, 步 + [f'所求：每個 {C}＝{_數字(每) or 每}']) if (每 * 100).denominator == 1 else None
+    if not mq:
+        return None
+    v = 總 - 損
+    if v < 0:
+        return None
+    return _ok(v, 步 + [f'所求：剩＝{_數字(總)}−{_數字(損) or 損}'])
 _做 = '(?:does|did|do|completes|completed|performs|performed)'
 
 def _A31():
     import 英文樣板_A1三十一 as A31
     return A31
+
+def 活動累加(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    帳 = {}
+    步, 關, 原名 = ([], [], {})
+    for s in 句:
+        s0 = re.sub(f'^{_天},? ', '', s, flags=re.I)
+        m = re.fullmatch(f'({_名}) {_做} (.+)\\.', s0)
+        if not m:
+            return None
+        S, 體 = (m.group(1), m.group(2))
+        if re.search('\\b(?:times as many|as many|more|fewer|less|than|twice|half as)\\b', 體):
+            if not re.fullmatch(f'(?:\\d+(?:\\.\\d+)? times|twice|half) as many ([a-z][a-z \\-]*?) as ({_名})(?: did| does)?|\\d+ (?:more|fewer|less) ([a-z][a-z \\-]*?) than ({_名})(?: did| does)?', 體):
+                return None
+            關.append(s0)
+            continue
+        塊 = re.split(',? and |, ', 體)
+        活 = None
+        for i, b in enumerate(塊):
+            mb = re.fullmatch(f'{_N}(?: ([a-z][a-z \\-]*?))?(?: ({_天}))?', b)
+            if not mb or (mb.group(3) is None and len(塊) > 1):
+                return None
+            a = mb.group(2)
+            if i == 0:
+                if not a:
+                    return None
+                活 = a
+            elif a and (not _同(a, 活)):
+                return None
+            n = _值(mb.group(1))
+            鍵 = (S, _物鍵(活))
+            帳[鍵] = 帳.get(鍵, 0) + n
+            原名[鍵[1]] = 活
+            步.append(f"短句：do({S}, {活}) 次數 {_數字(n)} 時間 {mb.group(3) or '—'}")
+    if not 帳:
+        return None
+    for (S, 活), v in 帳.items():
+        步.append(f'短句：{S} 的 {活} 跨天累加＝{_數字(v)}')
+    mq = re.fullmatch(f'how many ([a-z][a-z \\-]*?) (?:did|does|do|will) ({_名}) (?:do|complete|perform)(?: in total| altogether| in all)?(?: (?:over|during|in|for) (?:the|these|those|all) (?:\\d+ )?(?:days|week|four days))?\\?', 問, re.I)
+    if not mq:
+        return None
+    問活 = _物鍵(mq.group(1))
+    if not any((a == 問活 for _, a in 帳)):
+        return None
+    問人 = mq.group(2)
+    if not 關:
+        v = 帳.get((問人, 問活))
+        if v is None:
+            return None
+        return _ok(v, 步 + [f'所求：{問人} 的 {問活}＝{_數字(v)}'])
+    if any((a != 問活 for _, a in 帳)):
+        return None
+    名 = 原名[問活].replace('-', '')
+    改 = [f'{S} does {_數字(v)} {名}.' for (S, 活), v in 帳.items()]
+    關 = [re.sub(f'^({_名}) {_做} ', '\\1 does ', x).replace(原名[問活], 名) for x in 關]
+    文 = ' '.join(改 + 關 + [f'How many {名} did {問人} do?'])
+    try:
+        r = _A31().關係量(文)
+    except Exception:
+        r = None
+    if not r or r.get('status') != 'ok':
+        return None
+    return _ok(r['value'], 步 + [f'改寫交 A1三十一.關係量：{文}'] + [x for x in r.get('過程', []) if not x.startswith('答：')])
 _造 = '(?:makes|made|bakes|baked|builds|built|creates|created|knits|knitted|sews|sewed|crafts|crafted)'
 
 def _物鍵(x):
@@ -201,6 +322,69 @@ def _屬於(物, 類):
     except Exception:
         return False
     return bool(r) and r.get('種') == '答' and (r.get('值') == 1)
+
+def 製造用量(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    數們, 率們, 步 = ({}, {}, [])
+    人 = None
+    for s in 句:
+        s0 = re.sub(f'^(?:Then|After that|Later|Also),? |^{_天},? ', '', s, flags=re.I)
+        m = re.fullmatch(f'({_名}|She|He|They) (?:also )?{_造} (.+)\\.', s0)
+        if m:
+            if m.group(1) not in ('She', 'He', 'They'):
+                if 人 and m.group(1) != 人:
+                    return None
+                人 = m.group(1)
+            前 = None
+            for b in re.split(',? and |, ', m.group(2)):
+                mb = re.fullmatch(f'{_N}(?: ([a-z][a-z \\-]*?))?(?: {_天})?', b)
+                if not mb:
+                    return None
+                物 = mb.group(2) or 前
+                if not 物:
+                    return None
+                前 = 物
+                k = _物鍵(物)
+                數們[k] = 數們.get(k, 0) + _值(mb.group(1))
+                步.append(f'短句：make({人 or m.group(1)}, {k}) 數 {mb.group(1)}')
+            continue
+        m = re.fullmatch(f'{_N} ([a-z][a-z \\-]*?) (?:are|is) (?:needed|required|used) to make (?:one|a|an|each|1) ([a-z][a-z \\-]*?)\\.', s0, re.I) or re.fullmatch(f'It takes {_N} ([a-z][a-z \\-]*?) to make (?:one|a|an|each|1) ([a-z][a-z \\-]*?)\\.', s0)
+        if m:
+            料, 成 = (_物鍵(m.group(2)), _物鍵(m.group(3)))
+            if 成 in 率們:
+                return None
+            率們[成] = (料, _值(m.group(1)))
+            步.append(f'短句：每件用量({成}) ＝ {m.group(1)} {料}')
+            continue
+        m = re.fullmatch(f'(?:One|A|An|Each) ([a-z][a-z \\-]*?) (?:needs|requires|uses|takes) {_N} ([a-z][a-z \\-]*?)\\.', s0)
+        if m:
+            成, 料 = (_物鍵(m.group(1)), _物鍵(m.group(3)))
+            if 成 in 率們:
+                return None
+            率們[成] = (料, _值(m.group(2)))
+            步.append(f'短句：每件用量({成}) ＝ {m.group(2)} {料}')
+            continue
+        return None
+    if not 數們 or not 率們:
+        return None
+    mq = re.fullmatch(f'how many ([a-z][a-z \\-]*?) (?:does|did|will|do) (?:{_名}|she|he|they) (?:use|need|have to use)(?: in total| altogether| in all)? to make (?:all (?:of )?)?(them|these|those|everything|(?:(?:her|his|their|the|these|those|all) )?[a-z][a-z \\-]*?)(?: in total| altogether| in all)?\\?', 問, re.I) or (re.fullmatch(f'how many ([a-z][a-z \\-]*?) (?:does|did|will|do) (?:{_名}|she|he|they) (?:use|need) (?:for|on) ((?:(?:her|his|their|the|these|those|all) )?[a-z][a-z \\-]*?)(?: in total| altogether| in all)?\\?', 問, re.I) if _四開() else None)
+    if not mq:
+        return None
+    問料 = _物鍵(mq.group(1))
+    類 = mq.group(2) if mq.group(2).lower() in ('them', 'these', 'those', 'everything') else re.sub('^(?:her|his|their|the|these|those|all) ', '', mq.group(2))
+    涵 = [k for k in 數們 if _屬於(k, 類)]
+    if not 涵:
+        return None
+    tot = Fraction(0)
+    for k in 涵:
+        if k not in 率們 or 率們[k][0] != 問料:
+            return None
+        tot += 數們[k] * 率們[k][1]
+        步.append(f'短句：{k} 屬於 {類}：{_數字(數們[k])}×{_數字(率們[k][1])}')
+    return _ok(tot, 步 + [f'所求：Σ 成品數×每件用量（{類}）＝{_數字(tot)}'])
 _長單位 = {'foot': ('foot', 1), 'feet': ('foot', 1), 'inch': ('foot', Fraction(1, 12)), 'inches': ('foot', Fraction(1, 12)), 'meter': ('m', 1), 'meters': ('m', 1), 'centimeter': ('m', Fraction(1, 100)), 'centimeters': ('m', Fraction(1, 100)), 'cm': ('m', Fraction(1, 100))}
 _長RX = '(?:feet|foot|inches|inch|meters?|centimeters?|cm)'
 _小數詞 = {w: i + 1 for i, w in enumerate('one two three four five six seven eight nine ten eleven twelve'.split())}
@@ -214,9 +398,159 @@ def _高正(s):
         v = Fraction(m.group(1)) + Fraction(m.group(2)) / 12
         return f'{_數字(v) or m.group(0)} feet'
     return re.sub('\\b(\\d+(?:\\.\\d+)?) (?:feet|foot),? (?:and )?(\\d+(?:\\.\\d+)?) (?:inches|inch)\\b', 併, s)
+
+def 高度鏈(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    問 = _高正(問)
+    mq = re.fullmatch(f"(?:If (.+?), )?(?:[Hh]ow tall is ({_名})|[Ww]hat is ({_名})'s height)(?:,? in ({_長RX}))?\\?", 問)
+    if not mq:
+        return None
+    條, 問人, 問單 = (mq.group(1), mq.group(2) or mq.group(3), mq.group(4))
+    原 = [_高正(s) for s in 句] + ([_高正(條) + '.'] if 條 else [])
+    改, 前人, 步 = ([], None, [])
+    單系 = set()
+    for s in 原:
+        if not re.search('\\d', s):
+            if re.search('\\b(?:than|as)\\b', s):
+                return None
+            m = re.match(f'({_名}) is\\b', s)
+            if m:
+                前人 = m.group(1)
+            continue
+        s = re.sub('^(?:He|She) is\\b', lambda m: f'{前人} is' if 前人 else m.group(0), s)
+        if s.startswith(('He ', 'She ')):
+            return None
+        段 = re.split(', who is ', s.rstrip('.'))
+        m0 = re.match(f'({_名}) is ', 段[0])
+        if not m0:
+            return None
+        主 = m0.group(1)
+        for i, x in enumerate(段):
+            if i > 0:
+                mp = re.search(f'than ({_名})$', 段[i - 1])
+                if not mp:
+                    return None
+                x = f'{mp.group(1)} is {x}'
+            mx = re.fullmatch(f'({_名}) is (\\d+(?:\\.\\d+)?) ({_長RX}) (taller|shorter) than ({_名})', x) or re.fullmatch(f'({_名}) is (\\d+(?:\\.\\d+)?) ({_長RX}) tall', x)
+            if not mx:
+                return None
+            單系.add(_長單位[mx.group(3)][0])
+            改.append(x + '.')
+        前人 = 主
+    if len(單系) != 1 or not 改:
+        return None
+    系 = 單系.pop()
+    if 問單 and _長單位[問單][0] != 系:
+        return None
+    基 = 'foot' if 系 == 'foot' else 'm'
+    if 問單:
+        基 = 問單
+
+    def 換(m):
+        v = Fraction(m.group(1)) * _長單位[m.group(2)][1] / _長單位[基][1]
+        t = _數字(v)
+        if t is None:
+            raise ValueError
+        return f"{t} {('feet' if 基 in ('foot', 'feet') else 'inches' if 基.startswith('inch') else 基)}"
+    try:
+        改 = [re.sub(f'(\\d+(?:\\.\\d+)?) ({_長RX})\\b', 換, x) for x in 改]
+    except ValueError:
+        return None
+    文 = ' '.join(改 + [f'How tall is {問人}?'])
+    步.append(f"短句：比較鏈拆開＋高度換成 {基}：{' '.join(改)}")
+    try:
+        r = _A31().關係量(文)
+    except Exception:
+        r = None
+    if not r or r.get('status') != 'ok':
+        return None
+    return _ok(r['value'], 步 + [f'改寫交 A1三十一.關係量：{文}'] + [x for x in r.get('過程', []) if not x.startswith('答：')])
 _放 = '(?:puts|put|deposits|deposited|places|placed|invests|invested|pours|poured)'
 _取 = '(?:takes|took|withdraws|withdrew|removes|removed)'
 _冠 = '(?:a|an|the|his|her|their|its|one)'
+
+def 放入帳(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    帳, 步 = ({}, [])
+    目 = None
+    期數 = 1
+    好們 = []
+    for s in 句:
+        s0 = re.sub('^(?:The next year|The following year|In the second year|After that|Then|Later|A year later|After a year),? ', '', s)
+        m = re.fullmatch(f'(?:{_名}|He|She|They|(?:[Tt]he|A|An) [a-z]+(?: [a-z]+)?) (?:then |also )?{_放} (?:another |an additional )?(?:\\$(\\d[\\d,]*(?:\\.\\d+)?)|(\\d[\\d,]*(?:\\.\\d+)?) ([a-z]+(?: of [a-z]+)?))(?: more)? (?:in|into|inside) {_冠} ([a-z]+(?: [a-z]+)?)(?: for (?:(\\d+) years?|a year|one year))?\\.', s0)
+        if m:
+            t = m.group(4).lower()
+            if t.endswith(' account') or t in ('account', 'bank', 'savings', 'savings account'):
+                t = 'account'
+            if 目 and t != 目 and (not t in ('it',)):
+                return None
+            目 = t
+            if m.group(5) and int(m.group(5)) > 1:
+                期數 = int(m.group(5))
+            v = _值(m.group(1) or m.group(2))
+            帳[t] = 帳.get(t, 0) + v
+            步.append(f'短句：放入({t}, {_數字(v)}) → {t}＝{_數字(帳[t]) or 帳[t]}')
+            continue
+        m = re.fullmatch(f'(?:It|[Tt]he (?:remaining\\s|rest of the\\s)?(?:money|account|savings(?: account)?|investment|balance)|[Tt]he remaining) (?:then |also )?(?:earns|earned|gains|gained|makes|made) (\\d+(?:\\.\\d+)?)% (?:in )?interest(?: (?:per year|a year|annually|that year|in the first year|for the year|this year|the first year))?\\.', s0)
+        if m:
+            if not 目 or 期數 != 1:
+                return None
+            p_ = Fraction(m.group(1)) / 100
+            好 = 帳[目] * p_
+            帳[目] += 好
+            好們.append(好)
+            步.append(f'短句：定期好處({目}, {m.group(1)}%) → 好處＝{_數字(帳[目] - 好) or 帳[目] - 好}×{m.group(1)}%＝{_數字(好) or 好}；{目}＝{_數字(帳[目]) or 帳[目]}')
+            continue
+        m = re.fullmatch(f'(?:{_名}|He|She|They) (?:then )?(?:{_取} out|withdraws|withdrew) (?:(half|a third|a quarter|\\d+(?:\\.\\d+)?%|\\d+/\\d+) (?:of )?(?:the money|it|the balance|the savings|his money|her money)|\\$(\\d[\\d,]*(?:\\.\\d+)?))(?: (?:from|of) (?:the|his|her|their) [a-z]+(?: account)?)?(?: to [a-z][A-Za-z ,\\-]*)?\\.', s0)
+        if m:
+            if not 目:
+                return None
+            if m.group(1):
+                f = _分(m.group(1))
+                if f is None or f > 1:
+                    return None
+                帳[目] = 帳[目] * (1 - f)
+                步.append(f'短句：取出({目}, {m.group(1)}) → {目}×(1−{f})＝{_數字(帳[目]) or 帳[目]}')
+            else:
+                帳[目] -= _值(m.group(2))
+                步.append(f'短句：取出({目}, {m.group(2)}) → {目}＝{_數字(帳[目]) or 帳[目]}')
+            continue
+        m = re.fullmatch(f'(?:The|A|An) ([a-z]+) (?:has|had|contains|contained|holds|held) {_N} ([a-z]+(?: of [a-z]+)?)\\.', s0) or re.fullmatch(f'There (?:is|are|was|were) {_N} ([a-z]+(?: of [a-z]+)?) in the ([a-z]+)\\.', s0)
+        if m:
+            if s0.startswith('There'):
+                t, v = (m.group(3).lower(), _值(m.group(1)))
+            else:
+                t, v = (m.group(1).lower(), _值(m.group(2)))
+            if 目 and t != 目:
+                return None
+            目 = t
+            帳[t] = 帳.get(t, 0) + v
+            步.append(f'短句：起點 {t}＝{_數字(v)}')
+            continue
+        return None
+    if not 目 or not any((x.startswith('短句：放入') for x in 步)):
+        return None
+    mq = re.fullmatch(f'How much (?:money )?(?:is|was|will be|will there be) (?:now |there )?in (?:the|his|her|their) ([a-z]+(?: [a-z]+)?)(?: now| at the end| in the end)?\\?', 問) or re.fullmatch(f'How much (?:money )?(?:is|was) (?:now )?(?:left )?in (?:the|his|her|their) ([a-z]+(?: [a-z]+)?) now\\?', 問) or re.fullmatch(f'How much (?:money )?(?:does|did|will) (?:{_名}|he|she|they) have (?:left )?in (?:the|his|her|their) ([a-z]+(?: [a-z]+)?)(?: now)?\\?', 問) or re.fullmatch(f'How many [a-z]+(?: of [a-z]+)? are (?:now |there )?in the ([a-z]+)(?: now)?\\?', 問)
+    if not mq:
+        if _四開() and 好們 and re.fullmatch(f'How much (?:money in )?interest (?:does|did|will|would) (?:{_名}|he|she|they|it|the [a-z ]+) (?:earn|get|receive|make)(?: in total| altogether| in all)?\\?|How much interest (?:is|was) earned\\?', 問):
+            v = sum(好們)
+            return _ok(v, 步 + [f'所求：利息＝Σ 每期好處＝{_數字(v) or v}']) if (v * 100).denominator == 1 else None
+        return None
+    t = re.sub(' (?:now|left)$', '', mq.group(1).lower())
+    if t.endswith(' account') or t in ('account', 'bank', 'savings', 'savings account'):
+        t = 'account'
+    if t != 目:
+        return None
+    v = 帳[目]
+    if v < 0:
+        return None
+    return _ok(v, 步 + [f'所求：{目} 現在＝{_數字(v) or v}'])
 _倍快 = {}
 
 def _倍表():
@@ -244,6 +578,46 @@ def 倍數詞(w):
 _用掉 = '(?:uses|used|eats|ate|gives|gave|sells|sold|loses|lost|donates|donated|spends|spent|throws away|threw away|breaks|broke|drinks|drank)'
 _得到 = '(?:buys|bought|gets|got|finds|found|receives|received|picks|picked|collects|collected)'
 _剩餘 = "(?:what is left|what was left|what remains|what remained|what is remaining|what's left|the rest|the remainder|the remaining)"
+
+def 剩餘分給(q):
+    p = _拆(q)
+    if not p or len(p[0]) < 2:
+        return None
+    句, 問 = p
+    m0 = re.fullmatch(f'({_名}) (?:buys|bought|has|had|gets|got|picks|picked|collects|collected|bakes|baked|makes|made|receives|received) (?:an? (?:box|bag|pack|packet|carton|jar|crate|basket|case|bundle) of )?{_N} ([a-z][a-z \\-]*?)\\.', 句[0])
+    if not m0:
+        return None
+    S, 帳, X = (m0.group(1), _值(m0.group(2)), m0.group(3))
+    步 = [f'短句：有({S}, {X}, {_數字(帳)})']
+    有剩餘 = False
+    for s in 句[1:]:
+        for c in re.split(',? and then |, then |,? and (?=(?:he|she|they|then) )', re.sub('^(?:Then|After that|Later),? ', '', s.rstrip('.'))):
+            mc = re.fullmatch(f'(?:(?:{_代}|{re.escape(S)}) )?(?:then )?(?:({_用掉})|({_得到}))(?: another)? (.+?)(?: (?:to|with|for) (?:an? |the |his |her |their )?[A-Za-z][a-z \\-]*)?', c)
+            if not mc:
+                return None
+            受 = mc.group(3)
+            mf = re.fullmatch(f'{_分RX} of {_剩餘}(?: {re.escape(X)}| of them| ones)?', 受)
+            if mf and mc.group(1):
+                f = _分(mf.group(1))
+                if f is None or f > 1:
+                    return None
+                v = 帳 * f
+                步.append(f'短句：{mc.group(1)}({mf.group(1)} of 剩餘) → 剩餘＝當下 {_數字(帳) or 帳}；−{_數字(v) or v}')
+                帳 -= v
+                有剩餘 = True
+                continue
+            mn = re.fullmatch(f'{_N}(?: more)?(?: of them| of the {re.escape(X)}| {re.escape(X)}| {re.escape(_單(X))})?', 受)
+            if not mn:
+                return None
+            v = _值(mn.group(1))
+            帳 = 帳 - v if mc.group(1) else 帳 + v
+            步.append(f'短句：{mc.group(1) or mc.group(2)}({_數字(v)}) → {_數字(帳) or 帳}')
+    if not 有剩餘 or 帳 < 0:
+        return None
+    mq = re.fullmatch(f'How many(?: {re.escape(X)}| {re.escape(_單(X))})? (?:does|did|will) (?:{_代}|{re.escape(S)}) have (?:left|now|remaining)\\?', 問) or re.fullmatch(f'How many(?: {re.escape(X)})? (?:are|were) (?:left|remaining)\\?', 問)
+    if not mq or 帳.denominator != 1:
+        return None
+    return _ok(帳, 步 + [f'所求：剩＝{_數字(帳)}'])
 _付 = '(?:gave|gives|paid|pays|handed|hands|used|uses)'
 
 def _付額(s):
@@ -313,6 +687,68 @@ def _件價問(句, 問):
         return _ok(對[0][1], 步 + [f'所求：{對[0][0]} 那一項小計＝{_數字(對[0][1]) or 對[0][1]}'])
     return None
 _收 = '(?:collects|collected|picks|picked|gathers|gathered|catches|caught|has|had|buys|bought|grows|grew|finds|found|gets|got)'
+
+def 百分比其餘(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    總, 類, 其餘, 步 = (Fraction(0), {}, None, [])
+    人 = None
+    for s in 句:
+        if '%' in s or re.match('(?:The rest|The remaining|The others|All the others)\\b', s):
+            for c in re.split(',? and |, ', re.sub('^(?:[Oo]f (?:these|them|those|the [a-z ]+),? )', '', s.rstrip('.'))):
+                m = re.fullmatch('(\\d+(?:\\.\\d+)?)% (?:of (?:them|these|those|the [a-z ]+) )?(?:are|were|is|was) ([A-Za-z][a-z\\-]*)(?: ones)?', c)
+                if m:
+                    k = m.group(2).lower()
+                    if k in 類:
+                        return None
+                    類[k] = Fraction(m.group(1)) / 100
+                    continue
+                m = re.fullmatch('(?:[Tt]he rest|[Tt]he remaining(?: ones| [a-z]+)?|[Tt]he others|[Aa]ll the others)(?: of (?:them|these))? (?:are|were) ([A-Za-z][a-z\\-]*)', c)
+                if m and 其餘 is None:
+                    其餘 = m.group(1).lower()
+                    continue
+                return None
+            continue
+        if not re.search('\\d', s):
+            if 總 or re.search('\\b(?:than|times|each|per|every)\\b', s):
+                return None
+            continue
+        m = re.fullmatch(f'(?:{_天},? )?({_名}|{_代}) (?:also )?{_收} (.+)\\.', s)
+        if not m:
+            return None
+        if m.group(1) not in ('He', 'She', 'They'):
+            if 人 and 人 != m.group(1):
+                return None
+            人 = m.group(1)
+        for b in re.split(',? and |, ', m.group(2)):
+            mb = re.fullmatch(f'{_N}(?: [a-z][a-z \\-]*?)?(?: {_天})?', b)
+            if not mb:
+                return None
+            總 += _值(mb.group(1))
+            步.append(f'短句：收集 {mb.group(1)}')
+    if not 總 or not 類 or sum(類.values()) > 1:
+        return None
+    步.append(f'短句：總＝{_數字(總)}；' + '、'.join((f'{k} {_數字(v * 100)}%' for k, v in 類.items())) + (f'；其餘＝{其餘}' if 其餘 else ''))
+    mq = re.fullmatch(f'How many ([a-z][a-z \\-]*?) (?:does|did|do|will) (?:{_名}|{_代}|he|she|they) (?:collect|pick|gather|catch|have|buy|grow|find|get)(?: in total| in all)?\\?', 問, re.I) or (re.fullmatch('How many ([a-z][a-z\\-]*) (?:are|were) there\\?', 問) if _四開() else None) or re.fullmatch('How many (?:of (?:them|these|the [a-z ]+) |[a-z ]+ )?(?:are|were) ([a-z][a-z\\-]*)\\?', 問, re.I)
+    if not mq:
+        return None
+    詞 = mq.group(1).lower().split()
+    if _四開() and (not (其餘 and 其餘 in 詞)) and (not [k for k in 類 if k in 詞]) and re.search('\\b(?:in total|in all|altogether)\\?$', 問):
+        return _ok(總, 步 + [f'所求：總＝{_數字(總)}']) if 總.denominator == 1 else None
+    if 其餘 and 其餘 in 詞:
+        v = 總 * (1 - sum(類.values()))
+        步.append(f'所求：{其餘}＝總×(1−{_數字(sum(類.values()) * 100)}%)')
+    else:
+        中 = [k for k in 類 if k in 詞]
+        if len(中) != 1:
+            return None
+        v = 總 * 類[中[0]]
+        步.append(f'所求：{中[0]}＝總×{_數字(類[中[0]] * 100)}%')
+    if v.denominator != 1:
+        return None
+    return _ok(v, 步)
 _時首 = '^(?:(?:In |During |By )?[Tt]he (?:first|second|third|fourth|fifth|sixth|next|following|last|final) (?:year|month|week|day)|In year \\d+|On day \\d+|Then|After that|Later|Next|Afterward|Afterwards),? '
 _完蛋動 = '(?:broke|breaks|destroyed|destroys|ruined|ruins|damaged|damages|knocked over|knocks over|smashed|smashes|cracked|cracks)'
 
@@ -542,8 +978,124 @@ _數詞 = '(\\d+(?:\\.\\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|el
 def _數詞值(s):
     s = s.lower()
     return Fraction(1) if s in ('a', 'an') else Fraction(_小數詞[s]) if s in _小數詞 else _值(s)
+
+def 每期時間(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    帳, 單, 動, 步 = ({}, None, None, [])
+    for s in 句:
+        m = re.fullmatch(f'({_名}) ([a-z]+ed|ran|swam|rode|read|spent|did|slept|drove) (?:for )?{_N} ([a-z]+)(?: of [a-z]+)? (.+)\\.', s)
+        if not m:
+            return None
+        S, v, n, u, 尾 = (m.group(1), m.group(2), _值(m.group(3)), m.group(4), m.group(5))
+        if 動 and 動 != v:
+            return None
+        動 = v
+        if 單 and _單(單) != _單(u):
+            return None
+        單 = u
+        mt = re.fullmatch(f'(?:every day|each day|a day|per day|daily) for {_數詞} (days?|weeks?|fortnights?|months?)', 尾)
+        if mt:
+            d = 換算(_數詞值(mt.group(1)), mt.group(2), 'day') if _單(mt.group(2)) != 'month' else None
+            if d is None:
+                return None
+            步.append(f'短句：{S} 每天 {_數字(n)} {u}，{mt.group(1)} {mt.group(2)}＝{_數字(d)} 天（時間單位詞）')
+        else:
+            mt = re.fullmatch(f'(?:on|for|in) each of (?:the )?{_數詞}(?: (?:different|separate))? ([a-z]+)', 尾)
+            if not mt:
+                return None
+            d = _數詞值(mt.group(1))
+            步.append(f'短句：{S} on each of {mt.group(1)} {mt.group(2)} → 對每個 ×{_數字(d)}')
+        帳[S] = 帳.get(S, 0) + n * d
+    mq = re.fullmatch(f'How many ([a-z]+) did ({_名}(?:,? and {_名})?|they) ([a-z]+)(?: in total| altogether| combined| in all)?\\?', 問)
+    if not mq or _單(mq.group(1)) != _單(單):
+        return None
+    人們 = list(帳) if mq.group(2) == 'they' else re.split(',? and ', mq.group(2))
+    if any((x not in 帳 for x in 人們)) or (mq.group(2) == 'they' and len(帳) < 2):
+        return None
+    v = sum((帳[x] for x in 人們))
+    return _ok(v, 步 + [f"所求：{'＋'.join(人們)}＝{_數字(v)}"])
 _期 = '(day|week|month|year|hour|minute|night|session|game|round)'
+
+def 逐期倍增(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    v1 = k = d = 期 = 單 = None
+    步 = []
+    for s in 句:
+        m = re.fullmatch(f'(?:One ({_期[1:-1]})|On the first ({_期[1:-1]})|On ({_期[1:-1]}) 1|The first ({_期[1:-1]})),? (?:{_名}|{_代}) [a-z]+(?: on| for)? (?:a |an )?{_N} ([a-z]+)(?: [a-z]+)?\\.', s)
+        if m and v1 is None:
+            期 = next((x for x in m.groups()[:4] if x))
+            v1, 單 = (_值(m.group(5)), m.group(6))
+            步.append(f'短句：第 1 {期}＝{_數字(v1)} {單}')
+            continue
+        m = re.fullmatch(f'(?:Every|Each) (?:subsequent|following) {_期},? (?:{_名}|{_代}) ([a-z]+) the (?:distance|amount|number(?: of [a-z]+)?|time|length|total)(?: (?:she|he|they) [a-z]+)?(?: (?:on )?the (?:previous|prior) {_期}| the {_期} before)?\\.', s)
+        if m and 期 and (m.group(1) == 期):
+            k = 倍數詞(m.group(2))
+            if not k:
+                return None
+            步.append(f'短句：之後每{期}（every subsequent）重複：×{_數字(k)}')
+            continue
+        m = re.fullmatch(f'(?:Every|Each) (?:subsequent|following) {_期},? (?:{_名}|{_代}) [a-z]+ {_N} (?:more )?([a-z]+ )?(?:more )?than (?:(?:she|he|they) did )?(?:on )?the (?:previous|prior) {_期}\\.', s)
+        if m and 期 and (m.group(1) == 期):
+            d = _值(m.group(2))
+            步.append(f'短句：之後每{期}重複：＋{_數字(d)}')
+            continue
+        if not re.search('\\d', s) and v1 is None:
+            continue
+        return None
+    if v1 is None or (k is None) == (d is None):
+        return None
+    mq = re.fullmatch(f'On what {_期} (?:does|will|did) (?:{_名}|{_代}) (?:first )?[a-z]+ (more than|at least) {_N} times (?:further|farther|as far|as much|as many|more|longer|the distance)(?: than (?:(?:she|he|they) did )?(?:on )?the first {_期}| (?:she|he|they) did on the first {_期})?\\?', 問)
+    if mq:
+        if mq.group(1) != 期 or (mq.group(5) and mq.group(5) != 期):
+            return None
+        門, 嚴 = (_值(mq.group(3)) * v1, mq.group(2) == 'more than')
+    else:
+        mq = re.fullmatch(f'On what {_期} (?:does|will|did) (?:{_名}|{_代}) (?:first )?[a-z]+ (more than|at least) {_N} ([a-z]+)\\?', 問)
+        if not mq or mq.group(1) != 期 or _單(mq.group(4)) != _單(單):
+            return None
+        門, 嚴 = (_值(mq.group(3)), mq.group(2) == 'more than')
+    v = v1
+    for n in range(1, 10001):
+        if v > 門 if 嚴 else v >= 門:
+            步.append(f"短句：逐{期}模擬：第 {n} {期}＝{_數字(v) or v}，第一次{('超過' if 嚴 else '達到')} {_數字(門) or 門}")
+            return _ok(n, 步 + [f'所求：第 {n} {期}'])
+        v = v * k if k is not None else v + d
+        if k is not None and k <= 1 or (d is not None and d <= 0):
+            return None
+    return None
 _超過 = '(?:that|which) exceeds? |(?:that|which) (?:is|are) (?:over|above|more than) |in excess of |beyond the first |after the first |over (?:the first )?|above '
+
+def 超過折扣(q):
+    p = _拆(q)
+    if not p or len(p[0]) != 2:
+        return None
+    句, 問 = p
+    m0 = re.fullmatch(f'(?:An?|The|Each|One) ([a-z][a-z \\-]*?) (?:costs|cost|is priced at|sells for) {_錢}(?: each| apiece)?\\.', 句[0]) or re.fullmatch(f'([A-Z]?[a-z][a-z \\-]*?) cost {_錢} each\\.', 句[0])
+    if not m0:
+        return None
+    X, 價 = (m0.group(1).lower(), _值(m0.group(2)))
+    m1 = re.fullmatch(f'({_名}) (?:bought|buys|purchased|purchases|ordered) {_N} ([a-z][a-z \\-]*?) and (?:received|got|gets|receives|was given) an? (\\d+(?:\\.\\d+)?)% discount (?:for|on) (?:every|each) ([a-z][a-z \\-]*?)(?: (?:bought|purchased|ordered))? (?:{_超過}){_N}\\.', 句[1])
+    if not m1 or _頭(m1.group(3)) != _頭(X) or _頭(m1.group(5)) != _頭(X):
+        return None
+    S, n, d, 門 = (m1.group(1), _值(m1.group(2)), Fraction(m1.group(4)) / 100, _值(m1.group(6)))
+    if not 0 < d < 1:
+        return None
+    原件, 折件 = (min(n, 門), max(n - 門, 0))
+    v = 原件 * 價 + 折件 * 價 * (1 - d)
+    步 = [f'短句：單價({X})＝{_數字(價)}', f'短句：買 {_數字(n)}；超過 {_數字(門)} 的部分（417）打 {m1.group(4)}% 折', f'短句：前 {_數字(原件)} 件原價 {_數字(原件 * 價)}；超過的 {_數字(折件)} 件 ×{_數字(價)}×{_數字(1 - d)}＝{_數字(折件 * 價 * (1 - d)) or 折件 * 價 * (1 - d)}']
+    mq = re.fullmatch(f'How much (?:money )?did (?:{_代}|{re.escape(S)}) (?:pay|spend)(?: for (?:the|all the|his|her) [a-z ]+)?(?: in all| in total| altogether)?\\?', 問)
+    if not mq:
+        if _四開() and 折件 > 0 and re.fullmatch(f'How much (?:money )?did (?:{_代}|{re.escape(S)}) save(?: with the discount| in total)?\\?', 問):
+            s = 折件 * 價 * d
+            return _ok(s, 步 + [f'所求：省下＝{_數字(折件)}×{_數字(價)}×{m1.group(4)}%＝{_數字(s) or s}'])
+        return None
+    return _ok(v, 步 + [f'所求：付＝{_數字(v) or v}'])
 _金X = '(?:\\$ ?(?:\\d[\\d,]*(?:\\.\\d+)?|\\.\\d+)|\\d[\\d,]*(?:\\.\\d+)? (?:dollars?|cents?|bucks))'
 _主 = f'(?:{_名}|[Hh]e|[Ss]he|[Tt]hey)'
 _代詞 = {'he', 'she', 'they', 'him', 'her', 'them', 'his', 'their'}
@@ -1058,11 +1610,351 @@ def 交易帳(q):
             return None
         return 回(收, f'所求：收入＝{_數字(收)}')
     return None
+
+def 店賣(q):
+    q = _正二(q)
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    條, 問 = _問前(問)
+    句 = list(句) + ([條 + '.'] if 條 else [])
+    價, 數, 步 = ({}, {}, [])
+    總 = 部 = 部場 = 收 = None
+    調 = {}
+    for s in 句:
+        s0 = re.sub('\\$(\\d[\\d,]*(?:\\.\\d+)?) dollars\\b', '$\\1', s.rstrip('.'))
+        s0 = re.sub('^(?:If )?During (?:the )?[A-Za-z ]+? games?,? (?=they )', '', s0)
+        s0 = re.sub('^If ', '', s0)
+        m = re.fullmatch(f'(?:The|A) [A-Za-z\\- ]*?(?:[Ss]hop|[Ss]tore|[Ss]tand|[Bb]ooth) (?:makes|made|earns|earned) {_錢} off each ([a-z][a-z\\-]*)(?: sold)?(?: and {_錢} off each ([a-z][a-z\\-]*))?', s0)
+        if m:
+            價[_單(m.group(2))] = _值(m.group(1))
+            if m.group(4):
+                價[_單(m.group(4))] = _值(m.group(3))
+            步.append(f'短句：每件賺 {價}')
+            continue
+        m = re.fullmatch(f'(?:The|A) [A-Za-z\\- ]*?(?:[Ss]hop|[Ss]tore|[Ss]tand|[Bb]ooth) sells each ([a-z][a-z\\-]*) for {_錢}', s0)
+        if m:
+            價[_單(m.group(1))] = _值(m.group(2))
+            步.append(f'短句：每件售價 {m.group(1)}＝{m.group(2)}')
+            continue
+        m = re.fullmatch(f'they (?:offered a discount of {_錢} per ([a-z][a-z\\-]*)|increased the prices? by {_錢} per ([a-z][a-z\\-]*)) and sold {_N} ([a-z][a-z\\-]*)', s0)
+        if m:
+            if m.group(1):
+                調[_單(m.group(2))] = -_值(m.group(1))
+            else:
+                調[_單(m.group(4))] = _值(m.group(3))
+            k = _單(m.group(6))
+            數[k] = _值(m.group(5))
+            步.append(f'短句：每件調價 {調}；賣 {m.group(5)} {k}')
+            continue
+        m = re.fullmatch(f'they sold a total of {_N} ([a-z][a-z\\-]*)', s0)
+        if m:
+            總 = (_單(m.group(2)), _值(m.group(1)))
+            步.append(f'短句：兩場共賣 {m.group(1)}')
+            continue
+        m = re.fullmatch(f'they sold {_N} ([a-z][a-z\\-]*) during the ([A-Za-z]+) game', s0)
+        if m:
+            部, 部場 = ((_單(m.group(2)), _值(m.group(1))), m.group(3).lower())
+            步.append(f'短句：{m.group(3)} 場賣 {m.group(1)}')
+            continue
+        m = re.fullmatch(f'they sold {_N} ([a-z][a-z\\-]*)(?: and {_N} ([a-z][a-z\\-]*))?', s0)
+        if m:
+            數[_單(m.group(2))] = _值(m.group(1))
+            if m.group(4):
+                數[_單(m.group(4))] = _值(m.group(3))
+            步.append(f'短句：賣 {數}')
+            continue
+        m = re.fullmatch(f'they made {_錢} (?:by|from) selling ([a-z][a-z\\-]*)', s0)
+        if m:
+            收 = (_單(m.group(2)), _值(m.group(1)))
+            步.append(f'短句：賣 {m.group(2)} 共賺 {m.group(1)}')
+            continue
+        _除錯('店賣', s0)
+        return None
+    if not 價:
+        return None
+    m = re.fullmatch('How much money did they make (?:from|by) selling (?:the )?([a-z][a-z\\-]*)(?: during the ([a-z]+) game)?\\?', 問, re.I)
+    if m:
+        k = _單(m.group(1))
+        if k not in 價:
+            return None
+        單價 = 價[k] + 調.get(k, 0)
+        if m.group(2):
+            if not 部 or 部[0] != k or 部場 != m.group(2).lower():
+                return None
+            n = 部[1]
+        elif k in 數:
+            n = 數[k]
+        elif 總 and 總[0] == k:
+            n = 總[1]
+        else:
+            return None
+        return _ok(n * 單價, 步 + [f'所求：{_數字(n)}×每件 {_數字(單價)}'])
+    m = re.fullmatch('How many ([a-z][a-z\\-]*) did they sell(?: during the ([a-z]+) game)?\\?', 問, re.I)
+    if m:
+        k = _單(m.group(1))
+        if m.group(2) and 總 and 部 and (總[0] == k == 部[0]) and (部場 != m.group(2).lower()):
+            return _ok(總[1] - 部[1], 步 + ['所求：總−另一場'])
+        if not m.group(2) and 收 and (收[0] == k) and (k in 價):
+            v = 收[1] / 價[k]
+            return _ok(v, 步 + [f'所求：賺 {_數字(收[1])}÷每件 {_數字(價[k])}']) if v.denominator == 1 else None
+        return None
+    m = re.fullmatch('How much more does an? ([a-z][a-z\\-]*) cost than an? ([a-z][a-z\\-]*)\\?', 問, re.I)
+    if m:
+        a, b = (_單(m.group(1)), _單(m.group(2)))
+        if a in 價 and b in 價 and (價[a] >= 價[b]):
+            return _ok(價[a] - 價[b], 步 + [f'所求：每件差 {_數字(價[a])}−{_數字(價[b])}'])
+    return None
+
+def 容量分數(q):
+    q = _正二(q)
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    m = re.fullmatch('If (.+?), ((?:calculate|find|determine|how|what)\\b.+\\?)', 問, re.I)
+    if m:
+        句 = list(句) + [m.group(1) + '.']
+        問 = m.group(2)
+    容 = cap = 單 = None
+    次們, 步 = ([], [])
+    for s in 句:
+        s0 = s.rstrip('.')
+        m = re.fullmatch('(?:An?|The) ([a-z][a-z \\-]*?) (?:has a (?:maximum )?capacity of|can (?:hold|carry|seat|fit)(?: up to)?) (\\d[\\d,]*(?:\\.\\d+)?) ([a-z]+)', s0) or re.fullmatch('(?:An?|The) ([a-z][a-z \\-]*?) needs (\\d[\\d,]*(?:\\.\\d+)?) ([a-z]+)(?: of [a-z]+)? to be full', s0)
+        if m:
+            if 容:
+                return None
+            容, cap, 單 = (m.group(1), _值(m.group(2)), m.group(3))
+            步.append(f'短句：容量({容})＝{m.group(2)} {單}')
+            continue
+        if 容:
+            s1 = re.sub('^(?:it|the [a-z ]+?) (?=[a-z]+ )', '', s0, flags=re.I)
+            for c in re.split(',? and (?=(?:\\d+/\\d+|\\d+(?:\\.\\d+)?%|half|a third|a quarter|two thirds|three quarters|all) of its)', s1):
+                mc = re.fullmatch(f'(?:[a-z]+ )?{_分數RX} of its (?:full )?capacity(?: (?:on|during|in|for) (?:its|the) [a-z \\-]*?(?:trip|journey|run|ride|day|time|flight|voyage)[A-Za-z \\-]*)?', c.strip())
+                if not mc:
+                    _除錯('容量分數', c)
+                    return None
+                f = _分數詞(mc.group(1))
+                if f is None or f > 1:
+                    return None
+                次們.append(f)
+                步.append(f'短句：{mc.group(1)} of its capacity＝{f}×{_數字(cap)}＝{_數字(f * cap) or f * cap}')
+            continue
+        return None
+    if len(次們) < 2:
+        return None
+    mq = re.fullmatch(f'(?:[Cc]alculate|[Ff]ind|[Dd]etermine|[Ww]hat is|[Hh]ow many) (?:the )?(?:total )?(?:number of )?(?:{re.escape(單)}|{re.escape(_單(單))})(?: did)? (?:the |it |this )?(?:{re.escape(容)} )?(?:carried|carry|held|hold|transported|transport) (?:on|in|during) (?:the|its|all|both)(?: \\d+| two| three| both)? (?:trips|journeys|runs|rides|days|times|flights)(?: in total| altogether)?\\?', 問)
+    if not mq:
+        return None
+    v = sum(次們) * cap
+    if v.denominator != 1:
+        return None
+    return _ok(v, 步 + [f'所求：Σ F×容量＝{_數字(v)}'])
 _序數 = '(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last)'
+
+def 分段計價(q):
+    q = _正二(q)
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    段們, 步, 人 = ([], [], _人())
+    for s in 句:
+        s0 = s.rstrip('.')
+        m = re.fullmatch(f'(?:For |On |During )?[Tt]he ((?:first|next|last|following) (\\d+) (?:days|nights)|({_序數}(?:(?:,? and |, ){_序數})+) (?:days|nights)|{_序數} (?:day|night)),? ({_主}) (?:stays?|stayed|sleeps?|slept|rents?|rented|lives?|lived) (?:in|at) (?:an? |the |his |her )?([a-z][a-z \\-]*?)(?:,? (.*))?', s0)
+        if not m:
+            if re.search('\\d|\\$', s0):
+                _除錯('分段計價', s0)
+                return None
+            continue
+        if not 人.綁(m.group(4)):
+            return None
+        天 = _值(m.group(2)) if m.group(2) else len(re.findall(_序數, m.group(3))) if m.group(3) else 1
+        尾 = m.group(6) or ''
+        ms = re.search('shares? (?:the )?(?:expenses|costs?|bill|rent|price) with (\\d+) (?:of (?:his|her|their) )?(?:friends|brothers|sisters|cousins|people|others|roommates)', 尾)
+        mp = re.search(f'(?:is|are|was|were|gets?|got) charged {_錢}( total)? (?:per|a|each) (?:night|day)|(?:pays?|paid|costs?) {_錢}( total)? (?:per|a|each) (?:night|day)', 尾)
+        if not mp:
+            return None
+        價 = _值(mp.group(1) or mp.group(3))
+        if not ms and re.search('\\b(?:shares?|split|splits|together with|with (?:his|her) friends)\\b', 尾):
+            return None
+        分 = int(ms.group(1)) + 1 if ms else 1
+        if ms and (not re.search('\\bthey\\b', 尾[ms.end():])):
+            return None
+        段們.append((天, 價, 分, m.group(5)))
+        步.append(f'短句：{_數字(天)} 天 在 {m.group(5)}，每晚 {_數字(價)}' + (f'（整組，{分} 人分攤）' if 分 > 1 else ''))
+    if not 段們:
+        return None
+    m = re.fullmatch(f'How much (?:money )?did ({_主}) (?:spend|pay)(?: on (?:lodging|accommodation|accommodations|rent|housing|the trip))?(?: in total| in all| altogether)?\\?', 問)
+    if m:
+        if not 人.綁(m.group(1)):
+            return None
+        v = sum((天 * 價 / 分 for 天, 價, 分, _ in 段們))
+        return _ok(v, 步 + ['所求：本人＝Σ 天數×每晚（分攤段÷人數）'])
+    m = re.fullmatch(f'How much (?:money )?did (?:they|({_名}) and (?:his|her) friends) (?:spend|pay) (?:in total |altogether )?(?:on|for) the ([a-z][a-z \\-]*?)(?: in total| altogether)?\\?', 問)
+    if m:
+        段 = [x for x in 段們 if _頭(x[3]) == _頭(m.group(2)) and x[2] > 1]
+        if len(段) != 1:
+            return None
+        天, 價, 分, _ = 段[0]
+        return _ok(天 * 價, 步 + [f'所求：整組總額＝{_數字(天)}×{_數字(價)}（問總額，不除人數）'])
+    return None
 _動名 = {'selling': 'sold', 'giving': 'gave', 'eating': 'ate', 'losing': 'lost', 'spending': 'spent', 'buying': 'bought', 'using': 'used', 'sending': 'sent', 'donating': 'donated', 'finding': 'found', 'getting': 'got', 'receiving': 'received', 'picking': 'picked', 'drinking': 'drank', 'breaking': 'broke', 'deleting': 'deleted', 'throwing': 'threw', 'removing': 'removed', 'trading': 'traded', 'collecting': 'collected', 'catching': 'caught', 'winning': 'won'}
 _失詞 = '(?:sold|sells|gave away|gives away|gave|gives|ate|eats|lost|loses|spent|spends|used|uses|sent away|sent|sends|donated|donates|drank|drinks|broke|breaks|threw away|throws away|threw|let go|lets go|released|releases|mailed|gave out|deleted|deletes|removed|removes)'
 _得詞 = '(?:bought|buys|found|finds|got|gets|received|receives|picked|picks|collected|collects|caught|catches|made|makes|baked|bakes|won|wins|earned|earns|was given|is given|added|adds)'
 _起詞 = '(?:had|has|have|had caught|had collected|had made|had bought|bought|got|caught|grew|made|collected|picked|baked|received|started with|starts with)'
+
+def 反推帳(q):
+    q = _正二(q)
+    q = re.sub('(\\d[\\d,]* |[Hh]ow many |\\bsome )([A-Z][a-z]+)\\b', lambda m: m.group(1) + m.group(2).lower(), q)
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    條, 問 = _問前(問)
+    句 = list(句) + ([條 + '.'] if 條 else [])
+    句 = [re.sub('^If ', '', s) for s in 句]
+    人, 物 = (_人(), None)
+    後態 = set()
+    起動 = 事動 = None
+    c, k, 終 = (Fraction(0), Fraction(0), None)
+    未知 = None
+    步 = []
+    有起 = False
+
+    def 綁物(x):
+        nonlocal 物
+        if not x or re.fullmatch('(?:them|it|of them|ones?|more|of the [a-z ]+|the [a-z ]+)', x):
+            return True if 物 or not x or x in ('them', 'it', 'of them', 'ones', 'one', 'more') else 物 is not None
+        h = _頭(_物名(x))
+        if 物 is None:
+            物 = h
+            return True
+        return h == 物
+    for s in 句:
+        s = s.rstrip('.')
+        m = re.match(f'After ([a-z]+ing) (.+?),? ({_主}|there) (.+)$', s)
+        if m and m.group(1) in _動名:
+            主 = m.group(3) if m.group(3) != 'there' else 人.S if 人.S and re.fullmatch(_名, 人.S) and (人.S.split()[0] not in ('A', 'The')) else 'They'
+            子們 = [f'{主} {_動名[m.group(1)]} {m.group(2)}', f'{m.group(3)} {m.group(4)}']
+            後態.add(子們[1])
+        else:
+            m = re.match(f'After (some|\\d[\\d,]*) (left|died|were eaten|were sold|flew away|ran away)\\b,? ({_主}|there) (.+)$', s)
+            if m:
+                子們 = [f'{m.group(1)} {m.group(2)}', f'{m.group(3)} {m.group(4)}']
+                後態.add(子們[1])
+            else:
+                子們 = _子句(s)
+        for x in 子們:
+            後 = x in 後態
+            x = re.sub('^(?:now|then|still|also|later|during the party|so) ', '', x, flags=re.I)
+            x = re.sub('\\b(?:now|still|then|also) ', '', x)
+            m = re.fullmatch(f'({_主}) (?:has|had|have|was left with|is left with|ended up with|ends up with) ({_量X}) ?([a-z][a-z \\-]*?)? (?:left|remaining|left over)(?: [a-z ]*)?', x) or re.fullmatch(f'({_主}) (?:was left with|is left with|ended up with|ends up with) ({_量X}) ?([a-z][a-z \\-]*?)?(?: [a-z ]*)?', x) or (re.fullmatch(f'({_主}) (?:has|had|have) ({_量X}) ?([a-z][a-z \\-]*?)?', x) if 後 else None)
+            if m:
+                if not 人.綁(m.group(1)) or not 綁物(m.group(3)) or 終 is not None:
+                    return None
+                終 = _值(m.group(2))
+                步.append(f'短句：終態 剩 {m.group(2)}')
+                continue
+            m = re.fullmatch(f'(?:there (?:were|are|was) )?({_量X}) ?([a-z][a-z \\-]*?)? (?:were|are|was|is) (?:left|remaining|left over)(?: [a-z ]*)?|there (?:were|are) ({_量X}) ?([a-z][a-z \\-]*?)? left(?: [a-z ]*)?', x, re.I)
+            if m:
+                if not 綁物(m.group(2) or m.group(4)) or 終 is not None:
+                    return None
+                終 = _值(m.group(1) or m.group(3))
+                步.append(f'短句：終態 剩 {終}')
+                continue
+            m = re.fullmatch(f'({_主}|(?:A|The) [a-z]+(?: [a-z]+){{0,2}}) {_起詞} (some|{_量X}) ([a-z][a-z \\-]*?)(?: (?:in|on|at|for|from|to|of) [^\\d]*)?', x)
+            mt = re.fullmatch(f'There (?:were|are|was|is) (some|{_量X}) ([a-z][a-z \\-]*?)(?: (?:in|on|at) [^\\d]*)?', x)
+            if mt and (not 有起):
+                if not 綁物(mt.group(2)):
+                    return None
+                有起 = True
+                if mt.group(1) == 'some':
+                    未知, k = ('起', k + 1)
+                else:
+                    c += _值(mt.group(1))
+                步.append(f'短句：起點（場景）{mt.group(1)}')
+                continue
+            if m and (not 有起):
+                if m.group(1).split()[0] not in ('A', 'The') and (not 人.綁(m.group(1))):
+                    return None
+                if m.group(1).split()[0] in ('A', 'The'):
+                    人.S = 人.S or m.group(1)
+                if not 綁物(m.group(3)):
+                    return None
+                有起 = True
+                if m.group(2) == 'some':
+                    if 未知:
+                        return None
+                    未知 = '起'
+                    k += 1
+                    起動 = re.search(f'\\b({_起詞}) some\\b', x).group(1).split()[-1]
+                    步.append('短句：起點 some（未知 u）')
+                else:
+                    c += _值(m.group(2))
+                    步.append(f'短句：起點 {m.group(2)}')
+                continue
+            m = re.fullmatch(f'({_主}) ({_失詞}|{_得詞}) (some|{_量X})(?: more)?(?: (?:of (?:them|the [a-z ]+|(?:his|her|their) [a-z ]+)|(?!(?:in|on|at|for|from|to|of|away|during|while|go)\\b)([a-z][a-z \\-]*?)))?(?: (?:go|away))?(?: (?:in|on|at|for|from|to|of|during|while|with|before|after) [^\\d]*)?', x) or re.fullmatch(f'(some|{_量X})(?: of them| ([a-z][a-z \\-]*?))? (left|died|quit|melted|broke|flew away|ran away|escaped|were (?:eaten|sold|lost|stolen|broken|given away)|disappeared)(?: [^\\d]*)?', x)
+            if m:
+                if m.re.pattern.startswith('(some'):
+                    數, 名, 得 = (m.group(1), m.group(2), False)
+                    動 = m.group(3)
+                else:
+                    if not 人.綁(m.group(1)):
+                        return None
+                    數, 名 = (m.group(3), m.group(4))
+                    得 = bool(re.fullmatch(_得詞, m.group(2)))
+                    動 = m.group(2)
+                if 數 == 'some':
+                    事動 = 動
+                if not 有起 or not 綁物(名) or 終 is not None:
+                    return None
+                if not 得 and os.environ.get('逐份受領舊帳守門', '1') != '0':
+                    from 英文讀解 import 逐份受領尾
+                    if 逐份受領尾(x):
+                        return None
+                sg = 1 if 得 else -1
+                if 數 == 'some':
+                    if 未知:
+                        return None
+                    未知 = '事'
+                    k += sg
+                    步.append(f"短句：{('得到' if 得 else '失去')} some（未知 u）")
+                else:
+                    c += sg * _值(數)
+                    步.append(f"短句：{('得到' if 得 else '失去')} {數}")
+                continue
+            if _背景(x, '\\bsome\\b'):
+                步.append(f'短句：背景：{x}')
+                continue
+            _除錯('反推帳', x)
+            return None
+    if 終 is None or not 有起 or 物 is None or re.search('\\b(?:more|fewer|less|than|each|times)\\b', 問):
+        return None
+    名X = '(?: ([a-z][a-z \\-]*?))?'
+    if 未知 == '起':
+        mq = re.fullmatch(f'How many{名X} (?:did|does) ({_主}) (?:originally |initially )?(have|get|grow|buy|catch|make|collect|pick|bake|start with|receive)(?: (?:at the start|at first|initially|originally|in the beginning|to begin with|before|for the party|for his birthday|for her birthday))?\\?', 問) or re.fullmatch(f'How many{名X} (?:were|was) there (?:at first|initially|originally|in the beginning|to begin with)\\?', 問)
+        if mq and mq.re.groups >= 3 and (mq.group(3) not in ('have', 'start with')) and (not any((x.startswith('短句：起點') for x in 步))):
+            return None
+        if mq and mq.re.groups >= 3 and (mq.group(3) not in ('have', 'start with')) and 起動 and (起動[:3] != mq.group(3)[:3]) and (not (起動, mq.group(3)) in (('bought', 'buy'), ('caught', 'catch'), ('grew', 'grow'), ('made', 'make'), ('got', 'get'))):
+            return None
+    elif 未知 == '事':
+        mq = re.fullmatch(f'How many{名X} (?:did|does) ({_主}|they|the [a-z]+) (sell|give away|give|eat|lose|spend|use|send away|send|donate|drink|break|throw away|let go|delete|remove|release)(?: (?:in|at|during|on|to) the [a-z ]+)?\\?', 問)
+        if mq and 事動 and (事動[:3] != mq.group(3)[:3]) and ((事動, mq.group(3)) not in (('sold', 'sell'), ('gave', 'give'), ('ate', 'eat'), ('lost', 'lose'), ('spent', 'spend'), ('sent', 'send'), ('broke', 'break'), ('threw', 'throw away'), ('drank', 'drink'), ('gave away', 'give away'))):
+            return None
+    else:
+        return None
+    if not mq or not 綁物(mq.group(1)):
+        return None
+    if mq.re.groups >= 2 and mq.group(2) and (mq.group(2).split()[0] not in ('the', 'they')) and (not 人.綁(mq.group(2))):
+        return None
+    if k == 0:
+        return None
+    u = (終 - c) / k
+    if u < 0 or u.denominator != 1:
+        return None
+    return _ok(u, 步 + [f'所求：常數 {_數字(c)}＋係 {_數字(k)}×u＝終 {_數字(終)} → u＝{_數字(u)}'])
 _失動 = 'ate|eats|eat|eaten|lost|loses|lose|broke|breaks|break|spilled|spills|spilt|dropped|drops|threw away|throws away|threw out|throws out|gave away|gives away|gave out|gives out|handed out|hands out|gave|gives|sold|sells|used|uses|use|donated|donates|drank|drinks|burned|burnt|burns|popped|pops|ruined|ruins|destroyed|destroys|wasted|wastes|sent|sends|mailed|mails|returned|returns|lent|lends|cracked|cracks|smashed|smashes|crushed|crushes|tore|tears|ripped|rips|killed|kills|removed|removes|took out|takes out|took away|takes away|gave back|gives back|fed|feeds|delivered|delivers|spent|spends|cut down|cuts down|picked off|pulled out|pulls out|consumed|consumes'
 _得動 = 'has|had|have|bought|buys|buy|brought|brings|started with|starts with|had won|has won|had collected|has collected|picked up|picks up|picked|picks|collected|collects|baked|bakes|made|makes|caught|catches|grew|grows|got|gets|received|receives|found|finds|harvested|harvests|owns|owned|gathered|gathers|won|wins|saved|saves|cooked|cooks|knitted|knits|painted|paints|wrote|writes|bakes|baked|earned|earns|added|adds|borrowed|borrows|ordered|orders'
 _被失 = '(?:were|was|got|are|is|have been|had been|has been|get) (?:broken|stolen|eaten|lost|spoiled|ruined|destroyed|damaged|sold|used|used up|given away|thrown away|thrown out|popped|crushed|burned|burnt|cracked|rotten|spilled|wasted|taken|returned|donated|killed|removed|knocked over|blown away|eaten up)|broke|died|melted|evaporated|rotted|spoiled|popped|burst|wilted|leaked|fell off|fell out|fell down|flew away|ran away|escaped|went bad|went missing|disappeared|got lost|got broken|dried up|fell'
@@ -1083,6 +1975,255 @@ def _物名(x):
     x = re.sub('^(?:the|her|his|their|its|new|more|other|extra|of) ', '', x.strip().lower())
     x = re.sub('^(?:new|more|extra) ', '', x)
     return _物鍵(x) if x else ''
+
+def 物品帳(q):
+    q = _正二(q)
+    q = re.sub('(\\d[\\d,]* |[Hh]ow many |[Hh]ow much )([A-Z][a-z]+)\\b', lambda m: m.group(1) + m.group(2).lower(), q)
+    if os.environ.get('使用者規則十四') != '0' and re.search('\\b(?:half|third|quarter|fourth|\\d+%|\\d+/\\d+|all) of (?:the|his|her|their) [a-z]+s and (?:the |his |her |their )?[a-z]+s\\b(?! [a-z]+ \\d)', q):
+        return None
+    if os.environ.get('物品帳比較讓位', '1') != '0' and re.search('(?i)\\b\\d+(?:\\.\\d+)? (?:[a-z]+ ){0,3}?(?:more|fewer|less)\\b[^.?]*\\bthan\\b|\\b(?:twice|half|three times|double) as (?:many|much)\\b', q):
+        return None
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    條, 問 = _問前(問)
+    句 = list(句) + ([條 + '.'] if 條 else [])
+    句 = [re.sub('^If ', '', s) for s in 句]
+    人 = _人()
+    帳 = {}
+    容器 = None
+    前物 = None
+    步 = []
+    有失 = False
+
+    def 找物(x):
+        if not x or re.fullmatch('(?:them|it|those|these|the rest|the remaining ones|the others|of them)', x.strip()):
+            return 前物
+        k = _物名(x)
+        for kk in 帳:
+            if kk == k or (_頭(kk) == _頭(k) and (len(kk.split()) == 1 or len(k.split()) == 1 or kk.split()[-3:] == k.split()[-3:])):
+                return kk
+        return None
+    用量 = {}
+    來訪 = set()
+    for s in 句:
+        每天 = bool(re.match('(?:Every|Each) day, ', s))
+        s = re.sub('^(?:Every|Each) day, ', '', s)
+        子們 = [y for x in _子句(s) for y in _展列(x)]
+        多列 = len(子們) > len(_子句(s))
+        for c in 子們:
+            if 多列 and re.search('\\b(?:of them|them|it)\\b', c):
+                return None
+            c = re.sub('^(?:then|also|only|still) ', '', c)
+            c = re.sub('\\b(?:accidentally|immediately|quickly|later|then|also|unfortunately|finally|eventually) ', '', c)
+            m = re.fullmatch(f'It takes ({_量X}) ([a-z][a-z \\-]*?) to (cover|make|fill|feed|bake|decorate|frost|top|build) (?:1|one|a|an|each) ([a-z][a-z \\-]*?)', c) or re.fullmatch(f'(?:One|A|An|Each) ([a-z][a-z \\-]*?) (?:needs|requires|uses|takes) ({_量X}) ([a-z][a-z \\-]*?)', c)
+            if m:
+                if c.startswith('It'):
+                    用量[_頭(m.group(4))] = (_物名(m.group(2)), _值(m.group(1)), m.group(3))
+                else:
+                    用量[_頭(m.group(1))] = (_物名(m.group(3)), _值(m.group(2)), None)
+                步.append(f'短句：用量 {c}')
+                continue
+            if 每天 and re.search('\\d', c):
+                c2 = re.sub(f' for ({_量X}) days$', ' daily for \\1 days', c)
+                if c2 == c:
+                    return None
+                c = c2
+            m = re.fullmatch(f'There (?:are|were|is|was) ({_量X}) ([a-z][a-z \\-]*?)(?: [a-z]+ing(?: [a-z]+)?)?(?: (?:in|on|at|near) (?:the|a|an|his|her|their) ([a-z][a-z \\-]*?))?(?: initially| at first| originally)?', c) or re.fullmatch(f'(?:The|A|An|His|Her|Their)(?: new)? ([a-z][a-z \\-]*?)(?: of [a-z]+)? (?:has|had|contains|contained|holds|held|is filled with|was filled with) ({_量X}) ([a-z][a-z \\-]*?)(?: in it| inside)?', c)
+            if m:
+                if c.startswith('There'):
+                    n, x, C = (m.group(1), m.group(2), m.group(3))
+                else:
+                    C, n, x = (m.group(1), m.group(2), m.group(3))
+                k = _物名(x)
+                if k in 帳 or (容器 and C and (_頭(C) != _頭(容器))):
+                    return None
+                容器 = C or 容器
+                帳[k] = _值(n)
+                前物 = k
+                步.append(f'短句：起點 {k}＝{n}' + (f'（在 {C}）' if C else ''))
+                continue
+            m = re.fullmatch(f'({_量X}) ([a-z][a-z \\-]*?) (?:were|was|are|had been|have been) (?:served|baked|made|bought|delivered|brought|prepared|cooked|ordered|picked|planted|placed|put|packed|donated|collected|set out|laid out)( [^\\d]*)?', c)
+            if m and (not re.search('\\b(?:each|per|every)\\b', m.group(3) or '')):
+                k = _物名(m.group(2))
+                if k in 帳:
+                    return None
+                帳[k] = _值(m.group(1))
+                前物 = k
+                步.append(f'短句：起點（被動）{k}＝{m.group(1)}')
+                continue
+            m = re.fullmatch(f'(?:[Ee]ach of (?:the |her |his |their )?({_量X}) ([a-z][a-z \\-]*?)|({_量X}) ([a-z][a-z \\-]*?) each) ({_失動}|took|takes|got|gets|received|receives) ({_量X})(?: ([a-z][a-z \\-]*?))?(?: each)?', c)
+            if m:
+                N = _值(m.group(1) or m.group(3))
+                k = 找物(m.group(7))
+                if k is None or (m.group(7) and _頭(_物名(m.group(7))) != _頭(k)):
+                    return None
+                v = N * _值(m.group(6))
+                帳[k] -= v
+                有失 = True
+                前物 = k
+                步.append(f'短句：each 倒裝：{_數字(N)} 個 {m.group(2) or m.group(4)} 每個 {m.group(5)} {m.group(6)} → −{_數字(v)}')
+                continue
+            m = re.fullmatch(f"({_名}) (?:took|takes|stole|steals|borrowed|borrows|ate|eats|grabbed|grabs|removed|removes) (?:another )?({_量X})(?: more)?(?: of (them|(?:his|her|their|{_名}'s) [a-z][a-z \\-]*?)| (?!from )([a-z][a-z \\-]*?))?(?: from (him|her|them|{_名}))?", c)
+            if m and 人.S and (m.group(1) != 人.S) and (m.group(5) or m.group(3)):
+                if m.group(5) and (not 人.綁(m.group(5))):
+                    return None
+                k = 找物(m.group(3) if m.group(3) and m.group(3) != 'them' else m.group(4))
+                if k is None or (m.group(4) and _頭(_物名(m.group(4))) != _頭(k)):
+                    return None
+                帳[k] -= _值(m.group(2))
+                有失 = True
+                前物 = k
+                步.append(f'短句：{m.group(1)} 從主角拿走 {k} −{m.group(2)}')
+                continue
+            if _四開():
+                mp = re.search(f'\\b({_量X}) ({_容}) of ({_量X}) ([a-z][a-z \\-]*?)(?=$| (?:from|at|in|on|for|to|into|with)\\b)', c)
+                if mp:
+                    步.append(f'短句：{mp.group(1)} {mp.group(2)}×每個 {mp.group(3)}＝{_數字(_值(mp.group(1)) * _值(mp.group(3)))} {mp.group(4)}（包數、每包件數分開）')
+                    c = c[:mp.start()] + _數字(_值(mp.group(1)) * _值(mp.group(3))) + ' ' + mp.group(4) + c[mp.end():]
+                else:
+                    mp = re.search(f'\\b({_量X}) ({_容}) of ([a-z][a-z \\-]*?) with ({_量X}) [a-z][a-z \\-]*? in each [a-z]+$', c)
+                    if mp:
+                        步.append(f'短句：{mp.group(1)} {mp.group(2)}×每個 {mp.group(4)}（包數、每包件數分開）')
+                        c = c[:mp.start()] + _數字(_值(mp.group(1)) * _值(mp.group(4))) + ' ' + mp.group(3)
+                    else:
+                        mp = re.search(f'\\b{_量X} {_容} of ([a-z][a-z\\-]*)', c)
+                        if mp and re.fullmatch(f'({_主}) (?:{_得動}) .*', c) and (any((_頭(k) == _頭(mp.group(1)) and ' of ' not in k for k in 帳)) or re.search(f'\\bHow many {mp.group(1)}\\b', 問)):
+                            return None
+            m = re.fullmatch(f"({_主}) (?:{_得動}) (?:a total of |another |an additional |an? (?:box|bag|pack|jar|carton|basket|bucket|crate|bunch|bottle|can|packet|set) of )?({_量X})(?: more)? ((?:{_容} of )?[a-z][a-z \\-]*?)(?: (daily|every day|each day|a day|per day) for (?:the (?:next )?(?:whole |entire )?)?(?:(\\d+) days|month of [A-Z][a-z]+, which has (\\d+) days))?(?: (?:from|at|in|on|for|to|into|with|{(_地介 if _七開() else 'at')}) [^\\d]*)?", c)
+            if m:
+                if not 人.綁(m.group(1)):
+                    return None
+                if re.search('\\b(?:half|thirds?|quarters?|fourths?|fifths?|rest|remaining)\\b|\\b(?:after|before|while|when) [a-z]+ing\\b', m.group(3)):
+                    return None
+                v = _值(m.group(2))
+                if m.group(4):
+                    v *= _值(m.group(5) or m.group(6))
+                elif re.search('\\b(?:each|every|per|a day|a week|daily|weekly)\\b', c):
+                    return None
+                x = re.sub('(?: the (?:next|following|same|previous) [a-z]+| (?:today|yesterday|tomorrow|later|again))$', '', ' ' + m.group(3)).strip()
+                x = re.sub(f"^(?:at|from|in|on|for|to|into|with|during|while|{(_地介 if _七開() else 'at')})\\b.*", '', x)
+                if re.fullmatch('(?:the (?:next|following|same|previous) [a-z]+|(?:new |more )?ones?|more|)', x):
+                    if 前物 is None:
+                        return None
+                    k = 前物
+                else:
+                    k = 找物(x) or _物名(x)
+                帳[k] = 帳.get(k, 0) + v
+                前物 = k
+                步.append(f'短句：得到 {k} +{_數字(v)}' + (f'（每天 {m.group(2)}×{m.group(5) or m.group(6)} 天）' if m.group(4) else ''))
+                continue
+            m = re.fullmatch(f"(?:({_名})'s |(?:[Hh]is|[Hh]er|[Tt]heir) )?(?:{_親}|({_名})) (?:also )?(?:gave|gives|sent|sends|handed|hands) (him|her|them|{_名}) (?:another |an additional )?({_量X})(?: more)? ([a-z][a-z \\-]*?)(?: [^\\d]*)?", c)
+            if m:
+                if m.group(1) and (not 人.綁(m.group(1))) or not 人.綁(m.group(3)) or (m.group(2) and m.group(2) == 人.S):
+                    return None
+                k = 找物(m.group(5)) or _物名(m.group(5))
+                帳[k] = 帳.get(k, 0) + _值(m.group(4))
+                前物 = k
+                步.append(f'短句：別人給 {k} +{m.group(4)}')
+                continue
+            m = re.fullmatch(f'({_主}) (?:{_失動}) (?:(?:{_名}|him|her|them) )?(?:another |an additional )?({_量X})(?: more)?(?: of (them|it|the [a-z][a-z \\-]*?|(?:his|her|their) [a-z][a-z \\-]*?)| (?!(?:to|from|with|for|on|in|into|at|away|during|while|because|after|before) )((?:{_容} of )?[a-z][a-z \\-]*?))?(?: (?P<尾>(?:to|with|for|on|in|into|at|from|away|during|while|because|after|before) [^\\d,]*))?', c)
+            if m:
+                if os.environ.get('逐份受領舊帳守門', '1') != '0' and (m.group('尾') or '').startswith('to '):
+                    from 英文讀解 import 逐份受領尾
+                    if 逐份受領尾(m.group('尾')):
+                        return None
+                if not 人.綁(m.group(1)) and (not (m.group(3) or m.group(1) in 來訪)):
+                    return None
+                k = 找物(m.group(3) or m.group(4))
+                if k is None:
+                    _除錯('物品帳 失物', c)
+                    return None
+                帳[k] -= _值(m.group(2))
+                有失 = True
+                前物 = k
+                步.append(f'短句：完蛋／消耗 {k} −{m.group(2)}')
+                continue
+            m = re.fullmatch(f'({_主}) (?:{_失動}) (?:another )?{_分RX} of (them|it|the [a-z][a-z \\-]*?|(?:his|her|their) [a-z][a-z \\-]*?|what (?:is|was) left|the rest|the remaining(?: [a-z]+)?)(?: (?P<尾>(?:to|with|for|on|in|into|at|from|away|during|while|because|after|before) [^\\d,]*))?', c)
+            if m:
+                if os.environ.get('逐份受領舊帳守門', '1') != '0' and (m.group('尾') or '').startswith('to '):
+                    from 英文讀解 import 逐份受領尾
+                    if 逐份受領尾(m.group('尾')):
+                        return None
+                if not 人.綁(m.group(1)):
+                    return None
+                ref = m.group(3)
+                k = 前物 if re.match('what|the rest|the remaining', ref) else 找物(ref)
+                f = _分(m.group(2))
+                if k is None or f is None or f > 1:
+                    return None
+                v = 帳[k] * f
+                帳[k] -= v
+                有失 = True
+                前物 = k
+                步.append(f'短句：完蛋／消耗 {m.group(2)} of 當下 {k} → −{_數字(v) or v}')
+                continue
+            m = re.fullmatch(f'(?:([Aa]nother )?({_量X})|(?i:{_分RX})|([Aa]ll)) (?:of(them|the [a-z][a-z \\-]*?|(?:his|her|their) [a-z][a-z \\-]*?)|([a-z][a-z \\-]*?))? (?:{_被失})(?: [^\\d]*)?', c)
+            if m:
+                k = 找物(m.group(5) or m.group(6))
+                if k is None:
+                    _除錯('物品帳 被動', c)
+                    return None
+                if m.group(2):
+                    v = _值(m.group(2))
+                else:
+                    f = Fraction(1) if m.group(4) else _分(m.group(3))
+                    if f is None or f > 1:
+                        return None
+                    v = 帳[k] * f
+                帳[k] -= v
+                有失 = True
+                前物 = k
+                步.append(f'短句：完蛋（被動）{k} −{_數字(v) or v}')
+                continue
+            if not re.search('\\d|\\b(?:half|third|quarter|fourth|fifth|all|rest|remaining|twice|double|triple)\\b', c, re.I):
+                if re.search('\\b(?:some|several|a few|many|more)\\b', c, re.I):
+                    return None
+                mv = re.fullmatch(f'({_名}) (?:comes|came) over|({_名}) (?:visits|visited|stops by|stopped by)(?: [a-z ]+)?', c)
+                if mv:
+                    來訪.add(mv.group(1) or mv.group(2))
+                步.append(f'短句：背景（沒有量）：{c}')
+                continue
+            _除錯('物品帳', c)
+            return None
+    if not 帳 or not 有失:
+        return None
+    mq = re.fullmatch(f'How many ([a-z][a-z \\-]*?) (?:does|did|will|would|do) (?:{_主}) (?:need|have to buy|need to buy|have to use|use|need to use)(?: to buy)? to (cover|make|fill|feed|bake|decorate|frost|top|build) (?:the remaining|the rest of the|the|all the|all|these|those|all of the|her|his|their) ([a-z][a-z \\-]*?)\\?', 問)
+    if mq:
+        if not 人.綁(re.search(f'(?:does|did|will|would|do) ({_主}) ', 問).group(1)):
+            return None
+        k = 找物(mq.group(3))
+        u = 用量.get(_頭(mq.group(3)))
+        if k is None or not u or _頭(u[0]) != _頭(_物名(mq.group(1))) or (u[2] and u[2] != mq.group(2)) or (帳[k] < 0):
+            return None
+        v = 帳[k] * u[1]
+        return _ok(v, 步 + [f'所求：剩 {k} {_數字(帳[k])}×每個 {_數字(u[1])} {u[0]}＝{_數字(v) or v}'])
+    mq = re.fullmatch(f'How many ([a-z][a-z \\-]*?) (?:are|were|is|was|will be|would be) (?:left|remaining|still there|there now|still left|left over|there)(?: (?:in|on) (?:the|his|her|their) ([a-z][a-z \\-]*?))?(?: now| in the end| at the end| in all)?\\?', 問) or re.fullmatch(f'How many ([a-z][a-z \\-]*?) (?:remain|remained|are still in|still remain)(?: (?:in|on) (?:the|his|her|their) ([a-z][a-z \\-]*?))?(?: now)?\\?', 問) or re.fullmatch(f'How many ([a-z][a-z \\-]*?) (?:does|did|will|would|do) (?:{_主}) (?:have|still have|have left|now have)(?: left| now| remaining| in all| in total| altogether| then)?(?: (?:in|on) (?:the|his|her|their) ([a-z][a-z \\-]*?))?(?: (?:by|at) the end of [a-z \\-A-Z]+| now| after [^?\\d]*)?\\?', 問)
+    if not mq:
+        mq2 = re.fullmatch(f'How many (?:are|were) (?:left|remaining)\\?|How many (?:does|did) (?:{_主}) have (?:left|now)\\?', 問)
+        if not mq2 or len(帳) != 1:
+            return None
+        k = next(iter(帳))
+    else:
+        m主 = re.search(f'(?:does|did|will|would|do) ({_主}) ', 問)
+        if m主 and m主.group(1).lower() not in _代詞 and (人.S is None):
+            return None
+        if m主 and (not 人.綁(m主.group(1))):
+            return None
+        k = 找物(mq.group(1))
+        if k is None or _頭(_物名(mq.group(1))) != _頭(k):
+            return None
+        if sum((1 for kk in 帳 if _頭(kk) == _頭(k))) > 1 and _物名(mq.group(1)) not in 帳:
+            return None
+        if mq.group(2) and (not 容器 or _頭(mq.group(2)) != _頭(容器)):
+            return None
+    v = 帳[k]
+    if v < 0:
+        return None
+    if len(帳) == 1:
+        __import__('事實旁路').吐表(q, '使用者規則一:物品族', lambda: _物品帳鏈表(步, k, v))
+    return _ok(v, 步 + [f'所求：剩 {k}＝{_數字(v) or v}'])
 
 def _物品帳鏈表(步, k, v):
     import 事實旁路 as 旁
@@ -1124,7 +2265,274 @@ def _分數詞(s):
         return Fraction(1, 序[m.group(1)])
     return _分(s)
 _分數RX = '(\\d+/\\d+(?:rds?|ths?|nds?|sts?)?|\\d+(?:\\.\\d+)?%|an? (?:half|third|fourth|quarter|fifth|sixth|seventh|eighth|ninth|tenth)|one (?:half|third|fourth|quarter|fifth|sixth|seventh|eighth|ninth|tenth)|half|two thirds|three quarters)'
+
+def 各取合計(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    群, 單, 物, 步 = ([], None, None, [])
+    群名 = []
+    動詞 = '(?:get|gets|eat|eats|need|needs|receive|receives|drink|drinks|take|takes|require|requires|use|uses|weigh|weighs|cost|costs|have|has|hold|holds|carry|carries|make|makes|earn|earns|read|reads|lay|lays)'
+    for s in 句:
+        s0 = re.sub('^(?:[A-Z][a-z]+|She|He|They) (?:has|have|had|owns|keeps|feeds|bought|buys) ', '', s.rstrip('.'))
+        s0 = re.sub('^(?:Her|His|Their|The) ', '', s0)
+        m = re.fullmatch(f'({_量X}|one|two|three|four|five|six|seven|eight|nine|ten|an?) ([A-Za-z][a-z \\-]*?)(?:,)? (?:which |who |that )?each {動詞} ({_量X}|one|an?|half an?|half) ([a-z]+)(?: of ([a-z][a-z \\-]*?))?', s0) or re.fullmatch(f'({_量X}|one|two|three|four|five|six|seven|eight|nine|ten|an?) ([A-Za-z][a-z \\-]*?) {動詞} ({_量X}|one|an?|half an?|half) ([a-z]+)(?: of ([a-z][a-z \\-]*?))? each', s0)
+        if m:
+            n = _數詞值(m.group(1)) if not re.fullmatch(_量X, m.group(1)) else _值(m.group(1))
+            mv = m.group(3)
+            v = Fraction(1, 2) if mv.startswith('half') else Fraction(1) if mv in ('one', 'a', 'an') else _值(mv)
+            u = _單(m.group(4))
+            if 單 and u != 單:
+                return None
+            單 = u
+            if m.group(5):
+                x = _頭(m.group(5))
+                if 物 and x != 物:
+                    return None
+                物 = x
+            群.append((n, v))
+            群名.append(m.group(2))
+            步.append(f'短句：each 倒裝：{_數字(n)} 個 {m.group(2)} 每個 {_數字(v) or v} {u} → {_數字(n * v) or n * v}')
+            continue
+        if _背景(s, '\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|each)\\b'):
+            步.append(f'短句：背景：{s}')
+            continue
+        _除錯('各取合計', s)
+        return None
+    if len(群) < 2:
+        return None
+    mq = re.fullmatch(f'How (?:much|many) ([a-z][a-z \\-]*?) (?:does|do|did|will|would) (?:[A-Z][a-z]+|she|he|they) (?:have to |need to )?(?:give|feed|use|need|buy|serve|provide)(?: to)?(?: (?:her|his|their|the|all) [a-z][a-z \\-]*?)?(?: in total| altogether| in all| total| each day| every day| a day| per day)?\\?', 問) or re.fullmatch(f'How (?:much|many) ([a-z][a-z \\-]*?) (?:do|does|did|will) (?:they|the [a-z]+|all the [a-z]+) (?:get|eat|need|receive|drink|use)(?: in total| altogether| in all)?\\?', 問)
+    if not mq:
+        return None
+    w = _頭(mq.group(1))
+    if w != 單 and w != 物:
+        return None
+    if _四開():
+        mg = re.search('\\b(?:to|for) (?:her|his|their|the|all the) ([a-z][a-z \\-]*?)(?: in total| altogether| in all| total| each day| every day| a day| per day)?\\?$', 問) or re.search('\\b(?:do|does|did|will) (?:the|all the) ([a-z][a-z \\-]*?) (?:get|eat|need|receive|drink|use)\\b', 問)
+        if mg:
+            中 = [i for i, g in enumerate(群名) if _頭(g) == _頭(mg.group(1))]
+            if len(中) == 1:
+                n, x = 群[中[0]]
+                return _ok(n * x, 步 + [f'所求：問句點名 {群名[中[0]]} 那一群＝{_數字(n)}×{_數字(x) or x}＝{_數字(n * x) or n * x} {單}'])
+            if len(中) > 1:
+                return None
+    v = sum((n * x for n, x in 群))
+    return _ok(v, 步 + [f'所求：Σ 群數×每個＝{_數字(v) or v} {單}'])
 _序 = {'first': 1, 'second': 2, 'third': 3, 'fourth': 4, 'fifth': 5, 'sixth': 6, 'last': 99}
+
+def 距離段(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    段 = {}
+    K, 單, 步 = (None, None, [])
+    點 = '(?:the )?(?:(first|second|third|fourth|fifth|sixth|last) (?:[a-z]+ )?(?:store|stop|station|house|shop|town|city|point|checkpoint|tree|gas station|place)?|his house|her house|their house|home|work|school|the office|([a-z]+) (?:store|stop|station))'
+
+    def 點鍵(x):
+        x = x.strip().lower()
+        x = re.sub('^the ', '', x)
+        m = re.match('(first|second|third|fourth|fifth|sixth|last)\\b', x)
+        if m:
+            return _序[m.group(1)]
+        if re.match('(?:his|her|their) house|home', x):
+            return 0
+        if re.match('work|school|the office|office', x):
+            return 100
+        return None
+
+    def 正段(a, b):
+        A, B = (點鍵(a), 點鍵(b))
+        if A is None or B is None or A == B:
+            return None
+        if K:
+            A = K if A == 99 else A
+            B = K if B == 99 else B
+        return (min(A, B), max(A, B))
+    for s in 句:
+        s0 = s.rstrip('.')
+        m = re.fullmatch(f'({_名}) (?:drives|drove|walks|walked|rides|rode|passes|passed|goes|went|runs|ran) (?:past|by) ({_量X}) ([a-z][a-z \\-]*?) on (?:his|her|their) way (?:to|from) (?:work|school|the office)', s0)
+        if m:
+            K = int(_值(m.group(2)))
+            步.append(f'短句：路過 {K} 個 {m.group(3)} → 段數＝{K + 1}')
+            continue
+        m = re.fullmatch(f'The distance (?:between|from) (.+?) (?:and|to) (.+?) is ({_量X}) (miles|kilometers|km|meters|feet|blocks)', s0)
+        if m:
+            k = 正段(m.group(1), m.group(2))
+            if not k or k in 段 or (單 and 單 != m.group(4)):
+                return None
+            單 = m.group(4)
+            段[k] = _值(m.group(3))
+            步.append(f'短句：距離({k[0]}→{k[1]})＝{m.group(3)}')
+            continue
+        m = re.fullmatch(f'The distance (?:between|from) (.+?) (?:and|to) (.+?) is {_分數RX} (longer|shorter|more|less|farther|further) than (?:the distance (?:between|from) )?(.+)', s0)
+        if m:
+            k = 正段(m.group(1), m.group(2))
+            f = _分數詞(m.group(3))
+            ref = m.group(5)
+            mr = re.fullmatch('(?:the )?first (?:two|2) [a-z]+', ref)
+            if mr:
+                rk = (1, 2)
+            else:
+                mr = re.fullmatch('(.+?) (?:and|to) (.+)', ref)
+                rk = 正段(mr.group(1), mr.group(2)) if mr else None
+            if not k or k in 段 or f is None or (rk not in 段):
+                return None
+            v = 段[rk] * (1 + f) if m.group(4) in ('longer', 'more', 'farther', 'further') else 段[rk] * (1 - f)
+            段[k] = v
+            步.append(f"短句：距離({k[0]}→{k[1]})＝{_數字(段[rk])}×(1{('＋' if v > 段[rk] else '−')}{f})＝{_數字(v) or v}（分數倍的多出）")
+            continue
+        m = re.fullmatch(f'The distance (?:between|from) (.+?) (?:and|to) (.+?) and (?:the distance (?:between|from) )?(?:the )?(.+?) (?:and|to) (.+?) (?:is|are) the same, ({_量X}) (miles|kilometers|km|meters|feet|blocks)', s0)
+        if m:
+            k1, k2 = (正段(m.group(1), m.group(2)), 正段(m.group(3), m.group(4)))
+            if not k1 or not k2 or k1 in 段 or (k2 in 段) or (單 and 單 != m.group(6)):
+                return None
+            單 = m.group(6)
+            段[k1] = 段[k2] = _值(m.group(5))
+            步.append(f'短句：兩段共用同一個值：({k1[0]}→{k1[1]})＝({k2[0]}→{k2[1]})＝{m.group(5)}')
+            continue
+        _除錯('距離段', s0)
+        return None
+    if not 段 or not 單:
+        return None
+    mq = re.fullmatch(f"How (?:long|far)(?: in {單})? is ({_名})'s (?:commute|trip|drive|walk|ride)(?: to (?:work|school))?(?:,? in {單})?\\?", 問) or re.fullmatch(f'How (?:many {單}|far) (?:does|did) ({_名}|he|she) (?:drive|travel|walk|ride|commute)(?: to (?:work|school))?(?: in total| altogether)?\\?', 問)
+    if not mq:
+        return None
+    if K is not None:
+        需 = {(0, 1)} | {(i, i + 1) for i in range(1, K)} | {(K, 100)}
+        if set(段) != 需:
+            return None
+    v = sum(段.values())
+    return _ok(v, 步 + [f'所求：各段相加＝{_數字(v) or v} {單}'])
+
+def 頻率覆蓋(q):
+    p = _拆(q)
+    if not p or len(p[0]) != 1:
+        return None
+    句, 問 = p
+    s = 句[0].rstrip('.')
+    m = re.fullmatch(f'(.*?)\\b(?:spends?|spent|uses?|used) ({_量X}) (minutes|hours) (?:each|every|a|per) day ([a-z]+ing)(?: (?:on |the )?([a-z][a-z \\-]*))?', s)
+    if not m:
+        return None
+    前 = re.sub('\\b(?:1[89]|20)\\d\\d\\b', '', m.group(1))
+    前 = re.sub('\\b\\d+\\s*[–\\-]\\s*\\d+ years? old\\b', '', 前)
+    if re.search('\\d', 前):
+        return None
+    n, u, 動, 物 = (_值(m.group(2)), m.group(3), m.group(4), m.group(5) or '')
+    mq = re.fullmatch(f'How many (minutes|hours) (?:do|does|did|will|would) (?:these |the |those )?[a-z][a-z \\-]*? ([a-z]+) ([a-z][a-z \\-]*?) in ({_量X}) weeks? if (?:they|he|she) (?:are|is) (?:only )?(?:allowed|able|permitted) to ([a-z]+) ([a-z][a-z \\-]*?) ({_量X}) days (?:a|per|each) week\\?', 問)
+    if not mq:
+        return None
+    if not 動.startswith(mq.group(2)[:4]) or not 動.startswith(mq.group(5)[:4]) or (物 and (mq.group(3) != 物 or mq.group(6) != 物)):
+        return None
+    W, K = (_值(mq.group(4)), _值(mq.group(7)))
+    if K > 7:
+        return None
+    tot = n * K * W
+    v = 換算(tot, u, mq.group(1))
+    if v is None:
+        return None
+    return _ok(v, [f'短句：每天 {_數字(n)} {u} {動} {物}', f'短句：頻率假設 {_數字(K)} days a week 蓋掉 each day；{_數字(W)} 週', f'所求：{_數字(n)}×{_數字(K)}×{_數字(W)}＝{_數字(tot)} {u} → {_數字(v) or v} {mq.group(1)}'])
+
+def 持續事件(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    總, 單, 率, 步 = (None, None, None, [])
+    for s in 句:
+        s0 = re.sub('^(?:During|In|At|On) [^,]+, ', '', s.rstrip('.'))
+        m = re.fullmatch(f'({_量X}) ([a-z][a-z \\-]*?) (?:were|was|are) (?:shown|played|aired|broadcast|held|given|performed|run|presented|screened)(?: [a-z ]+?)?,? (?:each )?lasting ({_量X}) (seconds|minutes|hours|days)(?: each)?', s0)
+        if m:
+            if 總 is not None:
+                return None
+            n, d = (_值(m.group(1)), _值(m.group(3)))
+            總, 單 = (n * d, m.group(4))
+            步.append(f'短句：{m.group(1)} 個連續事件（{m.group(2)}），每個持續 {m.group(3)} {單} → 總時長 {_數字(總)} {單}')
+            continue
+        m1 = re.fullmatch(f'(?:One|1|A|Each) (second|minute|hour|day) of ([a-z][a-z \\-]*?) costs? ({_金X})', s0)
+        m2 = re.fullmatch(f'(?:[A-Z]?[a-z][a-z \\-]*?) costs? ({_金X}) (?:per|a|an|each) (second|minute|hour|day)', s0)
+        if m1 or m2:
+            u, pr = (m1.group(1), _金值(m1.group(3))) if m1 else (m2.group(2), _金值(m2.group(1)))
+            率 = (u, pr)
+            步.append(f'短句：每 {u} 成本 {_數字(pr)}')
+            continue
+        _除錯('持續事件', s0)
+        return None
+    if 總 is None:
+        return None
+    if re.fullmatch('(?:What (?:was|is|will be) the (?:total )?cost of [a-z][a-z \\-]*|How much (?:did|does|will) (?:it|they|the [a-z ]+) cost(?: [a-z ]+)?)\\?', 問):
+        if not 率:
+            return None
+        t = 換算(總, 單, 率[0])
+        if t is None:
+            return None
+        v = t * 率[1]
+        return _ok(v, 步 + [f'所求：成本＝{_數字(t)} {率[0]}×{_數字(率[1])}＝{_數字(v) or v}'])
+    m = re.fullmatch('How (?:long|many (seconds|minutes|hours))(?: in total| altogether)? (?:were|was|did) [a-z][a-z \\-]*?(?: (?:shown|played|last))?(?: in total| altogether| for)?\\?', 問)
+    if m:
+        v = 換算(總, 單, m.group(1)) if m.group(1) else 總
+        return _ok(v, 步 + [f'所求：總時長＝{_數字(v) or v}']) if v is not None else None
+    return None
+
+def 定比減重(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    起 = 帳 = None
+    步, 人 = ([], _人())
+    for s in 句:
+        子們 = [s.rstrip('.')] if re.match('Over the (?:next|following) ', s) else _子句(s)
+        for c in 子們:
+            c = re.sub('^(?:then|also) ', '', c)
+            c = re.sub('\\b(?:then|also) ', '', c)
+            m = re.fullmatch(f'({_主}) (?:started|starts|began|begins)(?: out)?(?: the year| the month)? (?:weighing|at) ({_量X}) (pounds|kilograms|kg|lbs)', c) or re.fullmatch(f'({_主}) (?:weighs|weighed|weighted) ({_量X}) (pounds|kilograms|kg|lbs)(?: at the (?:start|beginning) of the year)?', c)
+            if m:
+                if not 人.綁(m.group(1)) or 起 is not None:
+                    return None
+                起 = 帳 = _值(m.group(2))
+                步.append(f'短句：起點體重＝{m.group(2)}')
+                continue
+            m = re.fullmatch(f'({_主}) (gained|gains|put on|lost|loses) ({_量X}) (pounds|kilograms|kg|lbs)', c)
+            if m:
+                if not 人.綁(m.group(1)) or 帳 is None:
+                    return None
+                v = _值(m.group(3))
+                帳 += v if m.group(2) in ('gained', 'gains', 'put on') else -v
+                步.append(f'短句：{m.group(2)} {m.group(3)} → {_數字(帳)}')
+                continue
+            m = re.fullmatch(f'({_主}) (?:grew|grows) ({_量X}) (?:inches|inch|feet|centimeters|cm)', c)
+            if m:
+                步.append('短句：長高（身高，不進體重帳）')
+                continue
+            m = re.fullmatch(f'Over the (?:next|following) ({_量X}) (months|weeks|years),? ({_主}) (?:lost|loses) {_分數RX} of (?:his|her|their) (?:body )?weight (?:every|each) (month|week|year)', c)
+            if m:
+                if not 人.綁(m.group(3)) or 帳 is None or _單(m.group(2)) != m.group(5):
+                    return None
+                K, f = (_值(m.group(1)), _分數詞(m.group(4)))
+                if f is None or not 0 < f < 1:
+                    return None
+                基 = 帳
+                另 = 基 * (1 - f) ** int(K)
+                帳 = 基 - 基 * f * K
+                步.append(f'短句：每{m.group(5)}失去 {m.group(4)}（讀法①以開始減的那一刻 {_數字(基)} 為基準）：{_數字(基)}−{_數字(K)}×{_數字(基 * f) or 基 * f}＝{_數字(帳) or 帳}')
+                步.append(f'【通報：爭議題另一讀法② 每期以當時體重為基準：{_數字(基)}×(1−{f})^{_數字(K)}＝{_數字(另) or float(另)}】')
+                continue
+            if _背景(c):
+                步.append(f'短句：背景：{c}')
+                continue
+            _除錯('定比減重', c)
+            return None
+    if 起 is None or not any(('讀法①' in x for x in 步)):
+        return None
+    m = re.fullmatch(f'How much less does ({_主}) weigh now than (?:at the (?:beginning|start) of the year|(?:he|she) did at the (?:beginning|start)(?: of the year)?)\\?', 問)
+    if m and 人.綁(m.group(1)):
+        return _ok(起 - 帳, 步 + [f'所求：起點−現在＝{_數字(起)}−{_數字(帳)}'])
+    m = re.fullmatch(f'How much does ({_主}) weigh now\\?', 問)
+    if m and 人.綁(m.group(1)):
+        return _ok(帳, 步 + [f'所求：現在＝{_數字(帳)}'])
+    return None
 _數名RX = '(\\$ ?\\d[\\d,]*(?:\\.\\d+)?|\\$ ?\\.\\d+|\\d[\\d,]*(?:\\.\\d+)?)(?: ([a-z]+(?: of [a-z]+)?))?'
 _計數名 = '(?:tests?|quizzes|quiz|exams?|days?|weeks?|months?|years?|games?|matches|rounds?|students?|people|persons|friends|children|kids|players|members|subjects|classes|trips|hours|nights|times|books|stores|bags|boxes|baskets|teams|groups|rows|shelves|weekends?)'
 
@@ -1188,6 +2596,63 @@ def 碼平均(q):
         return None
     v = sum((x[0] for x in 量)) / len(量)
     return _ok(v, 步 + [f"短句：值們＝{'、'.join((_數字(x[0]) or str(x[0]) for x in 量))}" + (f'；計數詞 {計[0][1]} 只當個數' if 計 else ''), f'所求：平均＝Σ÷{len(量)}＝{_數字(v) or v}'])
+
+def 碼上限(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    碼 = _碼序(' '.join(句) + ' ' + 問)
+    if 409 not in 碼 and 407 not in 碼 and (not re.search('\\b(?:the most|maximum number|greatest number|largest number)\\b', 問)):
+        return None
+    步 = [f'碼序列：{碼}']
+    cap = 容 = 物 = 總 = B = pr = None
+    for s in 句:
+        s0 = s.rstrip('.')
+        m = re.fullmatch(f'(?:Each|Every|One|A|An|The) ([a-z][a-z \\-]*?) (?:can|could|will) (?:only )?(?:hold|carry|fit|seat|take|store|contain|accommodate)(?: (?:at most|no more than|a maximum of|up to|only))? ({_量X}) ([a-z][a-z \\-]*?)(?: (?:at a time|at once|each))?', s0) or re.fullmatch(f'(?:Each|Every|One|A|An|The) ([a-z][a-z \\-]*?) (?:holds|carries|fits|seats|has room for) (?:(?:at most|no more than|a maximum of|up to) )?({_量X}) ([a-z][a-z \\-]*?)', s0)
+        if m:
+            if cap is not None:
+                return None
+            容, cap, 物 = (m.group(1), _值(m.group(2)), m.group(3))
+            步.append(f'短句：容量({容})＝{m.group(2)} {物}（碼 {_碼序(s0)}）')
+            continue
+        m = re.fullmatch(f'(?:There (?:are|were) ({_量X}) ([a-z][a-z \\-]*?)(?: [a-z ]+)?|(?:{_主}) (?:has|had|have|needs to (?:pack|move|carry|ship|transport|store|seat)|wants to (?:pack|move|carry|ship|transport|store|seat)|must (?:pack|move|carry|ship|transport)) ({_量X}) ([a-z][a-z \\-]*?)(?: [a-z ]+)?)', s0)
+        if m and (not re.search('\\$', s0)):
+            if 總 is not None:
+                return None
+            總 = _值(m.group(1) or m.group(3))
+            物2 = m.group(2) or m.group(4)
+            步.append(f'短句：總量＝{_數字(總)} {物2}')
+            if 物 and _頭(物2) != _頭(物):
+                return None
+            物 = 物 or 物2
+            continue
+        m = re.fullmatch(f'(?:{_主}) (?:has|had|have|can spend|has saved|saved)(?: (?:at most|no more than|up to|a maximum of|only))? ({_金X})(?: to spend)?(?: [a-z ]+)?', s0)
+        if m:
+            B = _金值(m.group(1))
+            步.append(f'短句：預算＝{_數字(B)}')
+            continue
+        m = re.fullmatch(f'(?:Each|One|A|An|The) ([a-z][a-z \\-]*?) costs? ({_金X})', s0)
+        if m:
+            物, pr = (m.group(1), _金值(m.group(2)))
+            步.append(f'短句：單價({物})＝{_數字(pr)}')
+            continue
+        return None
+    mq = re.fullmatch(f'How many ([a-z][a-z \\-]*?) (?:are|will be|would be|is) (?:needed|required)(?: [a-z ]+)?\\?|How many ([a-z][a-z \\-]*?) (?:does|do|will|would|must|should) (?:{_主}|they|the [a-z]+) (?:need|have to use|have to rent|need to rent|need to buy|have to buy|use)(?: at least)?(?: [a-z ]+)?\\?|What is the (?:least|minimum|smallest) number of ([a-z][a-z \\-]*?) (?:needed|required)(?: [a-z ]+)?\\?', 問)
+    if mq and cap and (總 is not None):
+        c = mq.group(1) or mq.group(2) or mq.group(3)
+        if _頭(c) != _頭(容):
+            return None
+        v = -(-總 // cap)
+        return _ok(v, 步 + [f'所求：⌈{_數字(總)}÷{_數字(cap)}⌉＝{_數字(v)}【進位】'])
+    mq = re.fullmatch(f'(?:What is the (?:most|maximum|greatest|largest) number of ([a-z][a-z \\-]*?) (?:{_主}|they) can (?:buy|afford|purchase)|How many ([a-z][a-z \\-]*?) can (?:{_主}|they) (?:buy|afford|purchase)(?: at most| with (?:his|her|their|the) money)?|At most,? how many ([a-z][a-z \\-]*?) can (?:{_主}|they) (?:buy|afford|purchase))\\?', 問)
+    if mq and B is not None and pr and (not cap):
+        x = mq.group(1) or mq.group(2) or mq.group(3)
+        if _頭(x) != _頭(物):
+            return None
+        v = Fraction(B // pr)
+        return _ok(v, 步 + [f'所求：⌊{_數字(B)}÷{_數字(pr)}⌋＝{_數字(v)}【捨去餘數】'])
+    return None
 _小數RX = '(?:\\d[\\d,]*(?:\\.\\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|an?)'
 _詞非and = "(?!and\\b)[a-z']+"
 _倍RX = '(twice|double|half|three times|four times|five times|\\d+(?:\\.\\d+)? times)'
@@ -1221,6 +2686,155 @@ def _問拆(問):
 _次詞 = '(?:each|every|per|a) (practice|session|day|morning|evening|night|lesson|class|workout|game|shift|time)|(daily)'
 _次詞六 = '(?:each|every|per|a) (?:(?!and\\b|of\\b)[a-z]+ )?(practice|session|day|morning|evening|night|lesson|class|workout|game|shift|time|ride|run|trip|visit|walk|swim|hike|round|match)|(daily)'
 _次詞六times = ('ride', 'run', 'trip', 'visit', 'walk', 'swim', 'hike', 'round', 'match')
+
+def 週頻帳(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    W = None
+    m = re.match(f'(?:After|In|Over) ({_量X}) weeks?, (.+)', 問)
+    if m:
+        W, 問 = (_值(m.group(1)), m.group(2)[0].upper() + m.group(2)[1:])
+    條, Q = _問拆(問)
+    全 = list(句) + ([條] if 條 else [])
+    量 = 單 = 次 = None
+    頻 = None
+    群 = Fraction(1)
+    年週 = None
+    人 = _人()
+    用 = 0
+    步 = []
+    for s in 全:
+        s = s.rstrip('.')
+        mt = re.search(f',? ({_量X}) (days|times) (?:a|per|each) week$', s)
+        if mt and 量 is None and (not re.match('(?:If )?(?:[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey) (?:is|are) closed', s)):
+            if 頻 is not None:
+                return None
+            頻 = (_值(mt.group(1)), mt.group(2))
+            用 += 1
+            s = s[:mt.start()]
+            步.append(f'短句：頻率 {mt.group(1)} {mt.group(2)} a week')
+        m = re.fullmatch(f'(?:If )?({_主}) (?:(?!closed\\b|off\\b|not\\b)[a-z]+ ){{0,3}}?({_量X}) (days|times) (?:a|per|each) week', s)
+        if m and 量 is not None:
+            if not 人.綁(m.group(1)) or 頻 is not None:
+                return None
+            頻 = (_值(m.group(2)), m.group(3))
+            用 += 1
+            步.append(f'短句：頻率假設 {m.group(2)} {m.group(3)} a week（蓋掉 daily／each）')
+            continue
+        m = re.fullmatch(f'(?:If )?({_主}|(?:the|his|her|their) [a-z]+) (?:is|are) closed ({_量X}) days (?:a|per|each) week', s)
+        if m:
+            if 頻 is not None:
+                return None
+            頻 = (7 - _值(m.group(2)), 'days')
+            用 += 1
+            步.append(f'短句：每週休 {m.group(2)} 天 → 開 {_數字(頻[0])} 天（週＝7 天）')
+            continue
+        m = re.fullmatch(f'The (?:school )?(?:year|season|term|semester) is ({_量X}) weeks long', s)
+        if m:
+            年週 = _值(m.group(1))
+            用 += 1
+            步.append(f'短句：一期＝{m.group(1)} 週')
+            continue
+        m = re.fullmatch(f'({_主}) has ({_量X}) ([a-z]+) and they each (?:get|gets|eat|drink|need|use|take|have) ({_小數RX}) ([a-z][a-z \\-]*?)(?: (?:in|for|with|at) (?:their|the) [a-z ]+)?', s)
+        if m and 量 is None:
+            if not 人.綁(m.group(1)):
+                return None
+            群 = _值(m.group(2))
+            量, 單, 次 = (_數詞值(m.group(4)) if not re.fullmatch(_量X, m.group(4)) else _值(m.group(4)), _頭(m.group(5)), None)
+            用 += 1 + bool(re.fullmatch(_量X, m.group(4)))
+            步.append(f'短句：{m.group(2)} {m.group(3)} 各 {m.group(4)} {m.group(5)}（each 倒裝）')
+            continue
+        m = re.fullmatch(f'({_主}) (?:buys|gets|pays for|orders) (?:an?|one) ([a-z][a-z \\-]*?),? (?:for|at) ({_金X})(?:,? [a-z][a-z ,]*)?', s)
+        if m and 量 is None:
+            if not 人.綁(m.group(1)):
+                return None
+            量, 單, 次 = (_金值(m.group(3)), '$', None)
+            用 += 1
+            步.append(f'短句：每次買 {m.group(2)} {m.group(3)}')
+            continue
+        m = re.fullmatch(f'(?:It|Each (?:one|[a-z]+)) (?:uses|takes|needs|requires) ({_量X}) ([a-z]+)(?: of [a-z][a-z \\-]*)?', s)
+        if m and 量 is not None and (單 != '$'):
+            量, 單 = (量 * _值(m.group(1)), _單(m.group(2)))
+            用 += 1
+            步.append(f'短句：每個用 {m.group(1)} {m.group(2)} → 每次 {_數字(量) or 量} {單}')
+            continue
+        m = re.fullmatch(f'(?:[A-Z][a-z]+ )?(?:[a-z]+ )?(?:sells? for|costs?|is|are) ({_金X}) (?:per|a|an|each) ([a-z]+)', s)
+        if m and 量 is not None and (單 == _單(m.group(2))):
+            量, 單 = (量 * _金值(m.group(1)), '$')
+            用 += 1
+            步.append(f'短句：每 {m.group(2)} {m.group(1)} → 每次 ${_數字(量) or 量}')
+            continue
+        m = re.fullmatch(f"({_主}) ([a-z]+)(?: {_詞非and})*? (?:for )?({_量X}) ([a-z]+)(?: {_詞非and})*? (?:{(_次詞六 if _六開() else _次詞)})((?: {_詞非and})*?)(?:,? and (?:[a-z' ]+? )?(?:for )?{_倍RX} (?:that amount of time|that amount|as long|as much|that long|that|as many [a-z]+)(?: [a-z' ]+)?)?", s)
+        if m and 量 is None:
+            if not 人.綁(m.group(1)):
+                return None
+            量, 單, 次 = (_值(m.group(3)), _單(m.group(4)), m.group(5) or m.group(6))
+            用 += 1
+            步.append(f'短句：每{次} {m.group(2)} {m.group(3)} {m.group(4)}')
+            if m.group(8):
+                k = _倍值(m.group(8))
+                if k is None:
+                    return None
+                if re.search('\\d', m.group(8)):
+                    用 += 1
+                步.append(f'短句：第二個活動＝{m.group(8)}×{_數字(量)} → 每{次} 共 {_數字(量 * (1 + k)) or 量 * (1 + k)} {單}')
+                量 = 量 * (1 + k)
+            continue
+        if _背景(s):
+            步.append(f'短句：背景：{s}')
+            continue
+        _除錯('週頻帳', s)
+        return None
+    if 量 is None or 頻 is None:
+        return None
+    K, 類 = 頻
+    if 類 == 'times' and 次 not in ('practice', 'session', 'lesson', 'class', 'workout', 'game', 'shift', 'time') + (_次詞六times if _六開() else ()):
+        return None
+    if 類 == 'days' and 次 not in (None, 'day', 'morning', 'evening', 'night', 'daily'):
+        return None
+    if K <= 0 or (K > 7 and 類 == 'days'):
+        return None
+    if W is None:
+        mw = re.search(f'\\b(?:in|over|for) ({_量X}) weeks\\b', Q)
+        if mw:
+            W = _值(mw.group(1))
+            用 += 1
+        elif re.search('\\b(?:in (?:a|one|1) week|weekly|per week|each week|every week|a week)\\b', Q):
+            W = Fraction(1)
+            用 += bool(re.search('\\b1 week\\b', Q))
+        elif 年週 is not None and re.search('\\b(?:entire|whole|the) (?:school )?(?:year|season|term|semester)\\b', Q):
+            W = 年週
+    else:
+        用 += 1
+    if W is None or (年週 is not None and W != 年週):
+        return None
+    if 用 != len(_數們(_正(q))):
+        return None
+    tot = 量 * K * W * 群
+    if 單 == '$':
+        if not re.search('\\bhow much\\b(?: money)?.*\\b(?:spend|spent|pay|paid|cost)\\b|\\bhow (?:much|many dollars)\\b', Q, re.I):
+            return None
+        v = tot
+        單問 = '$'
+    else:
+        mq = re.search('\\b(?:how many|total number of|how much) ([a-z]+(?: [a-z]+)?) ', Q, re.I)
+        if not mq:
+            return None
+        w = mq.group(1).split()
+        單問 = _單(w[-1]) if len(w) == 2 and _單(w[-1]) == 單 else _單(w[0])
+        if 單問 == 單:
+            v = tot
+        else:
+            v = 換算(tot, 單, 單問)
+            if v is None:
+                return None
+    m主 = re.search(f'\\b(?:does|do|did|will|would|has|have) ({_主})\\b', Q)
+    if m主 and (not 人.綁(m主.group(1))):
+        return None
+    算 = f'{_數字(量) or 量}×{_數字(K)}×{_數字(W)}' + (f'×{_數字(群)}' if 群 != 1 else '')
+    return _ok(v, 步 + [f'短句：期數 {_數字(W)} 週', f"所求：每次×每週次數×週數{('×群數' if 群 != 1 else '')}＝{算}＝{_數字(tot) or tot} {單}" + (f' → {_數字(v) or v} {單問}' if v != tot else '')])
 _時單 = '(seconds?|minutes?|hours?|days?)'
 
 def _時率單(w):
@@ -1234,6 +2848,111 @@ def _時率單(w):
         return (_值(m.group(1)) if m.group(1) else Fraction(1), m.group(2))
     return None
 
+def 持續列(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    條, Q = _問拆(問)
+    全 = list(句) + ([條] if 條 else [])
+    群RX = f'({_量X}) ([a-z][a-z \\-]*?),? (?:each lasting|lasting|that each last|which each last|each of which lasts?|that lasts?|which lasts?) ({_量X}) {_時單}( each| apiece)?'
+    總, 單, 用, 步 = (Fraction(0), None, 0, [])
+    率 = 長 = 次 = 週 = None
+    人 = _人()
+    群詞 = []
+    for s in 全:
+        s = s.rstrip('.')
+        群們 = list(re.finditer(群RX, s))
+        if 群們:
+            餘 = re.sub(群RX, ' ', s)
+            if re.search('\\d', 餘):
+                return None
+            for g in 群們:
+                if 'each' not in g.group(0) and 'apiece' not in g.group(0):
+                    return None
+                u = _單(g.group(4))
+                n, d = (_值(g.group(1)), _值(g.group(3)))
+                if 單 and u != 單:
+                    d = 換算(d, u, 單)
+                    if d is None:
+                        return None
+                else:
+                    單 = u
+                總 += n * d
+                群詞.append((g.group(2), n * d))
+                用 += 2
+                步.append(f'短句：{g.group(1)} 個 {g.group(2)}，每個持續 {g.group(3)} {g.group(4)} → {_數字(n * d) or n * d} {單}')
+            continue
+        for c in [x.strip() for x in re.split(',? and (?=the [a-z]+ lasts?\\b)|, and |,? and (?=(?:he|she|they|[A-Z][a-z]+) )', s) if x.strip()]:
+            m = re.fullmatch(f"(?:(?:[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey|(?:[A-Z][a-z]+'s |[Hh]is |[Hh]er |[Tt]heir )?{_親}) )?(?:pays?|paid|charges?|charged|earns?|earned|makes?|made|gets?|got)(?: (?:the|her|his|their) [a-z]+)? ({_金X}) (?:for every|for each|for an?|per|every|an?) ((?:{_量X} )?(?:half[ \\-]hour|half an hour|quarter[ \\-]hour|seconds?|minutes?|hours?))(?: of [a-z][a-z ]*)?", c)
+            if m:
+                if 率:
+                    return None
+                r = _時率單(m.group(2))
+                if r is None:
+                    return None
+                率 = (_金值(m.group(1)), r)
+                用 += 1 + bool(re.match('\\d', m.group(2)))
+                步.append(f'短句：時間率 {m.group(1)} 每 {m.group(2)}')
+                continue
+            m = re.fullmatch(f'(?:the|each|every) ([a-z]+) (?:lasts|lasted|takes|took) ({_量X}) {_時單}', c, re.I)
+            if m:
+                if 長:
+                    return None
+                長 = (_值(m.group(2)), _單(m.group(3)), _單(m.group(1)))
+                用 += 1
+                步.append(f'短句：每次 {m.group(1)} 持續 {m.group(2)} {m.group(3)}')
+                continue
+            m = re.fullmatch(f'({_主}) (?:is |are )?(?:taking|takes|take|has|have|attends?|attending|goes to|going to) ({_小數RX}) ([a-z]+) (?:per|a|each|every) week', c)
+            if m:
+                if not 人.綁(m.group(1)) or 次:
+                    return None
+                次 = (_數詞值(m.group(2)) if not re.fullmatch(_量X, m.group(2)) else _值(m.group(2)), _單(m.group(3)))
+                用 += bool(re.fullmatch(_量X, m.group(2)))
+                步.append(f'短句：每週 {m.group(2)} {m.group(3)}')
+                continue
+            if _背景(c):
+                步.append(f'短句：背景：{c}')
+                continue
+            _除錯('持續列', c)
+            return None
+    mw = re.search(f'\\b(?:in|over|for|after) ({_量X}) weeks\\b', Q)
+    if mw:
+        週 = _值(mw.group(1))
+        用 += 1
+    if 用 != len(_數們(_正(q))):
+        return None
+    if 單 and (not 率) and (not 長):
+        if not 總:
+            return None
+        mg = re.search('\\b(?:on|watching|playing|attending|for|listening to) (?:the |his |her |their |all the )?([a-z]+)\\?$', Q) if _四開() and len(群詞) > 1 else None
+        if mg:
+            中 = [x for x in 群詞 if _頭(x[0]) == _頭(mg.group(1))]
+            if len(中) != 1:
+                return None
+            總 = 中[0][1]
+            步.append(f'短句：問句點名 {中[0][0]} → 只算那一群 {_數字(總) or 總} {單}')
+        mq = re.search('\\b(?:How many|total number of|How much) (seconds|minutes|hours|days)\\b', Q, re.I)
+        if mq:
+            v = 換算(總, 單, mq.group(1))
+        elif re.match('How long\\b', Q):
+            v = 總
+        else:
+            return None
+        if v is None:
+            return None
+        return _ok(v, 步 + [f'所求：總時長 Σ 個數×每個＝{_數字(總) or 總} {單}' + (f' → {_數字(v) or v} {mq.group(1)}' if mq and v != 總 else '')])
+    if 率 and 長 and 次 and 週 and (not 單):
+        if 次[1] != 長[2] or not re.search('\\bhow much\\b|\\bhow many dollars\\b', Q, re.I) or (not re.search('\\b(?:earn|make|pay|cost|spend|get)\\b', Q)):
+            return None
+        pr, (k, ru) = 率
+        段 = 換算(長[0], 長[1], ru)
+        if 段 is None:
+            return None
+        v = 段 / k * pr * 次[0] * 週
+        return _ok(v, 步 + [f'短句：每次 {_數字(長[0])} {長[1]}＝{_數字(段 / k) or 段 / k} 個計費單位', f'所求：{_數字(段 / k) or 段 / k}×{_數字(pr)}×每週 {_數字(次[0])} 次×{_數字(週)} 週＝{_數字(v) or v}'])
+    return None
+
 def _件項(b):
     b = b.strip()
     m = re.fullmatch(f'({_量X}) (?:\\"([A-Za-z][\\w ]*?),?\\" )?([a-z][a-z \\-]*?)(?:,? (?:that|which) each costs? ({_金X})| (?:that|which) costs? ({_金X}) each| at ({_金X})(?: each| apiece| a piece)?| for ({_金X}) (?:each|apiece|a piece))?', b)
@@ -1241,40 +2960,6 @@ def _件項(b):
         return None
     pr = next((_金值(x) for x in m.group(4, 5, 6, 7) if x), None)
     return (_值(m.group(1)), m.group(3), pr, (m.group(2) or '').lower() or None)
-_人類 = {'people', 'person', 'student', 'adult', 'child', 'kid', 'teacher', 'parent', 'guest', 'player', 'passenger', 'visitor', 'rider', 'worker'}
-
-def _同類(a, b):
-    a, b = (_頭(a), _頭(b))
-    return a == b or (a in _人類 and b in _人類 and bool({'people', 'person'} & {a, b}))
-
-def _百合(s):
-    return re.sub('\\b([1-9])00 ([1-9]\\d?)\\b', lambda m: str(int(m.group(1)) * 100 + int(m.group(2))), s)
-
-def 問單容器(X, Q):
-    if os.environ.get('每個之中單容器', '1') == '0':
-        return False
-    頭 = _頭(X)
-    if 頭 and os.environ.get('單容器部分詞', '1') != '0':
-        部分詞 = re.compile('\\b(?:in|on|from|at|inside) (?:(?:just|any|only|exactly) )?one of (?:the|these|those|her|his|their) ((?:[a-z-]+ ){0,3}[a-z-]+)(?=[?.,!]|$)', re.I)
-        m = 部分詞.search(Q)
-        if m and _頭(m.group(1).lower()) == 頭:
-            return True
-        if os.environ.get('單容器部分詞後綴', '1') != '0' and (not re.search('\\b(?:and|plus|combined|together)\\b', Q, re.I)):
-            詞幹 = re.sub('\\s+(?:(?:right |immediately |just )?(?:before|after|when|once)\\s+.+|at (?:that time|first|the (?:start|end))|now|then|initially|originally|in total)[?.,!]*$', '', Q.strip(), flags=re.I)
-            m = 部分詞.search(詞幹)
-            if m and _頭(m.group(1).lower()) == 頭:
-                return True
-    return bool(頭 and re.search(f'\\b(?:in|on|from|at) (?:the|a|an|one|each|every|that) (?:[a-z-]+ ){{0,3}}{re.escape(頭)}\\b', Q, re.I))
-_起RX = '(?:starts?|started|begins?|began)(?: the (?:week|day|month|semester|year|season))? with (?:an? (?:pack|box|crate|bag|jar|stack|batch|bundle|basket) of )?|(?:stocked|stocks|had|has|have|picked|bought|buys|got|received|baked|made|collected)(?: an? (?:pack|box|crate|bag|jar|stack|batch|bundle|basket) of)? |keeps an? [a-z]+ (?:holding|with|of) '
-_出動 = '(?:sold|sells|gave away|gives away|ate|eats|used|uses|snacked on|snacks on|lost|loses|donated|donates|threw away|throws away|gave out|hands out|handed out)'
-_各取動 = '(?:purchased|bought|took|borrowed|received|got|grabbed|picked up|checked out|ate)'
-_比詞 = {'taller': 1, 'higher': 1, 'longer': 1, 'heavier': 1, 'older': 1, 'faster': 1, 'bigger': 1, 'larger': 1, 'shorter': -1, 'lower': -1, 'lighter': -1, 'younger': -1, 'slower': -1, 'smaller': -1}
-_多名 = '(?:[A-Z][a-z]+(?: [A-Z][a-z]+){0,2})'
-_期首 = '^(?:(?:In|During|By|For) )?(?:[Tt]he )?(?:first|second|third|fourth|fifth|next|following|final|last) (?:year|month|week|day),? |^(?:[Tt]he )?(?:year|month|week) after that,? |^To begin,? |^In year \\d+,? |^(?:Then|Next|After that|Later),? '
-_放動 = '(?:bought|buys|set out|sets out|placed|places|hung|hangs|hanging|added|adds|purchased|purchases|put|puts|built|builds|made|makes|created|creates|planted|plants)'
-_毀動 = '(?:smashed|knocked|knocked down|knocked over|broke|destroyed|ruined|cracked|blew away|blew down|ate)'
-_行動 = '(?:rowed|rows|walked|walks|ran|runs|drove|drives|biked|bikes|cycled|cycles|swam|swims|hiked|hikes|traveled|travels|travelled|sailed|sails|covered|covers|went|goes|jogged|jogs|paddled|paddles)'
-_疊動 = '(?:stack|store|put|pack|place|arrange|stock|fit|shelve)'
 
 def 件價合計(q):
     q = _正二(q)
@@ -1470,7 +3155,687 @@ def 件價合計(q):
         if re.fullmatch('How much (?:do|did|would) (?:the|all the) (?:items|things|purchases) cost before the discount\\?|What (?:is|was) the total (?:cost|price) before the discount\\?', Q):
             return _ok(合, 步 + [f'所求：打折前＝Σ 件數×單價＝{_數字(合) or 合}'])
     return None
-族們 = (('交易帳', 交易帳), ('碼平均', 碼平均), ('件價合計', 件價合計))
+
+def 工時反推(q):
+    q = _正二(q)
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    條, Q = _問拆(問)
+    全 = list(句) + ([條] if 條 else [])
+    w = None
+    每件 = {}
+    數 = {}
+    用, 步 = (0, [])
+    人 = _人()
+    for s in 全:
+        for c in [x.strip() for x in re.split(',? and (?=(?:he|she|they|the|a|an) )', s.rstrip('.')) if x.strip()]:
+            m = re.fullmatch(f'({_主}) (?:makes|earns|gets paid|is paid|charges|made|earned) ({_金X}) (?:an|per|every|each|a) hour(?: [a-z]+ing(?: [a-z ]+)?)?', c)
+            if m:
+                if not 人.綁(m.group(1)) or w is not None:
+                    return None
+                w = _金值(m.group(2))
+                用 += 1
+                步.append(f'短句：時薪 {m.group(2)}')
+                continue
+            m = re.fullmatch(f'There (?:is|was) an? ({_金X}) ([a-z][a-z \\-]*?) fee for (?:each|every) ([a-z][a-z \\-]*?)(?: (?:that |which )?(?:he|she|they) [a-z]+)?', c) or re.fullmatch(f'(?:Each|Every) ([a-z][a-z \\-]*?) (?:costs|has a fee of|has an? [a-z]+ fee of) ({_金X})', c)
+            if m:
+                if m.re.pattern.startswith('There'):
+                    pr, y = (_金值(m.group(1)), m.group(3))
+                else:
+                    pr, y = (_金值(m.group(2)), m.group(1))
+                每件[_物鍵(y)] = pr
+                用 += 1
+                步.append(f'短句：每件 {y} 費用 {_數字(pr)}')
+                continue
+            m = re.fullmatch(f'(?:If )?({_主}) (?:is applying to|applies to|is going to apply to|wants to apply to|plans to apply to|will apply to|is applying for|wants to buy|needs to buy|plans to buy) ({_量X}) ([a-z][a-z \\-]*)', c)
+            if m:
+                if not 人.綁(m.group(1)):
+                    return None
+                數[_頭(m.group(3))] = _值(m.group(2))
+                用 += 1
+                步.append(f'短句：件數 {m.group(2)} {m.group(3)}')
+                continue
+            if _背景(c):
+                步.append(f'短句：背景：{c}')
+                continue
+            _除錯('工時反推', c)
+            return None
+    if w is None or not 每件 or 用 != len(_數們(' '.join(全))) or re.search('\\d', Q):
+        return None
+    要 = Fraction(0)
+    for y, n in 數.items():
+        候 = [k for k in 每件 if _頭(k) == y or y in k.split()]
+        if len(候) != 1:
+            return None
+        要 += n * 每件[候[0]]
+    if len(數) != len(每件):
+        return None
+    m = re.fullmatch(f"How many hours (?:will|does|do|would|must|should) ({_主}) (?:need to|have to) [a-z]+(?: [a-z]+)? (?:to (?:cover|pay for|pay|afford|earn))(?: [a-z' ]+)?\\?", Q)
+    if not m or not 人.綁(m.group(1)):
+        return None
+    v = 要 / w
+    if v.denominator != 1:
+        return None
+    return _ok(v, 步 + [f'短句：要付＝Σ 件數×每件＝{_數字(要)}', f'所求：要付÷時薪＝{_數字(要)}÷{_數字(w)}＝{_數字(v)} 小時'])
+
+def 容量需求(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    容 = 需 = None
+    用, 步 = (0, [])
+    for s in 句:
+        s = s.rstrip('.')
+        m = re.fullmatch(f'(?:A|An|Each|One|The) ([a-z][a-z \\-]*?) (?:needs|takes|requires) ({_量X}) ([a-z]+)(?: of [a-z]+)? to be (?:full|filled(?: up)?)', s) or re.fullmatch(f'(?:A|An|Each|One|The) ([a-z][a-z \\-]*?) (?:holds|can hold|contains|has a capacity of) ({_量X}) ([a-z]+)(?: of [a-z]+)?', s)
+        if m:
+            if 容:
+                return None
+            容 = (m.group(1), _值(m.group(2)), _單(m.group(3)))
+            用 += 1
+            步.append(f'短句：每個 {m.group(1)} 容量 {m.group(2)} {m.group(3)}')
+            continue
+        m = re.search(f'\\bfor ({_量X}) ([a-z]+),? (?:who|that|which) (?:each )?(?:drink|drinks|need|needs|use|uses|eat|eats) ({_量X}) ([a-z]+)(?: of [a-z]+)?(?: (?:in a|in one|per|a|each|every) day| daily| each)?$', s)
+        if m and (not re.search('\\d', s[:m.start()])):
+            if 需:
+                return None
+            需 = (_值(m.group(1)) * _值(m.group(3)), _單(m.group(4)))
+            用 += 2
+            步.append(f'短句：{m.group(1)} {m.group(2)} 各 {m.group(3)} {m.group(4)} → 需求 {_數字(需[0])} {需[1]}')
+            continue
+        if _背景(s):
+            步.append(f'短句：背景：{s}')
+            continue
+        _除錯('容量需求', s)
+        return None
+    if not 容 or not 需 or 容[2] != 需[1] or (用 != len(_數們(' '.join(句)))) or re.search('\\d', 問):
+        return None
+    if _四開():
+        mt = re.fullmatch('How many ([a-z]+)(?: of [a-z]+)? (?:do|does|will|would) (?:the|all the|these|all) ([a-z]+) (?:drink|need|use|eat)(?: in total| altogether| in all)?(?: (?:in a|in one|per|a|each|every) day| daily)?\\?', 問)
+        if mt and _單(mt.group(1)) == 需[1]:
+            return _ok(需[0], 步 + [f'所求：總需求＝{_數字(需[0])} {需[1]}（不除容量）'])
+    m = re.match('How many ([a-z][a-z \\-]*?) (?:will|does|do|would|must|should|are|is) ', 問)
+    if not m or _頭(m.group(1)) != _頭(容[0]) or (not re.search('\\b(?:fill|filled|need|needed|use|used)\\b', 問)):
+        return None
+    if re.search('\\b(?:week|weeks|month|months|year|years)\\b', 問):
+        return None
+    if 需[0] % 容[1] and (not re.search('\\bneed(?:ed)?\\b', 問)):
+        return None
+    v = -(-需[0] // 容[1])
+    return _ok(Fraction(v), 步 + [f'所求：⌈需求 {_數字(需[0])}÷容量 {_數字(容[1])}⌉＝{v}' + ('【不整除取上整】' if 需[0] % 容[1] else '')])
+_人類 = {'people', 'person', 'student', 'adult', 'child', 'kid', 'teacher', 'parent', 'guest', 'player', 'passenger', 'visitor', 'rider', 'worker'}
+
+def _同類(a, b):
+    a, b = (_頭(a), _頭(b))
+    return a == b or (a in _人類 and b in _人類 and bool({'people', 'person'} & {a, b}))
+
+def _百合(s):
+    return re.sub('\\b([1-9])00 ([1-9]\\d?)\\b', lambda m: str(int(m.group(1)) * 100 + int(m.group(2))), s)
+
+def 容量分裝(q):
+    t = _百合(_正(q))
+    p = _拆(t) or (([], t) if t.endswith('?') and t.count('?') == 1 and (not re.search('[.!]\\s', t)) and t.startswith('If ') else None)
+    if not p:
+        return None
+    句, 問 = p
+    條, Q = _問拆(問)
+    全 = list(句) + ([條] if 條 else [])
+    容 = None
+    總 = None
+    器數 = None
+    已 = None
+    同時 = None
+    用, 步 = (0, [])
+    for s in 全:
+        s = re.sub("^(?:At|In|On) (?:the |a )?[a-z' ]+?, ", '', s.rstrip('.'))
+        s = re.sub("^([A-Z][a-z]+), [A-Z][a-z]+'s [a-z]+, ", '\\1 ', s)
+        for c in [x.strip() for x in re.split(',? and (?=(?:there|each|every|a|an|the) )', s) if x.strip()]:
+            c = re.sub('^If ', '', c)
+            m = re.fullmatch(f'({_量X}) ([a-z]+) can (?:ride|sit (?:in|on)|fit (?:in|on)|be seated (?:in|on)) (?:the|a) [A-Za-z][A-Za-z ]*? at (?:the same time|a time|once)', c)
+            if m and 同時 is None:
+                同時 = (_值(m.group(1)), m.group(2))
+                用 += 1
+                步.append(f'短句：同時能坐 {m.group(1)} {m.group(2)}（總容量）')
+                continue
+            m = re.fullmatch(f'(?:[Tt]here (?:are|is) )?({_量X}) ([a-z]+) (?:on|in) the [A-Za-z ]+? right now', c)
+            if m and 已 is None:
+                已 = (_值(m.group(1)), m.group(2))
+                用 += 1
+                步.append(f'短句：已經在上面 {m.group(1)} {m.group(2)}')
+                continue
+            m = re.fullmatch(f"(?:[Aa]n?|[Ee]ach|[Ee]very|[Oo]ne|[Tt]he)(?: full)? ([A-Za-z][A-Za-z' \\-]*?)(?: (?:in|on|at) (?:the|his|her|their|a) [A-Za-z ]+)? (?:can hold|holds|can seat|seats|can fit|can carry)(?: a maximum of| up to| at most)? ({_量X}) ([A-Za-z][a-z \\-]*?)(?: (?:per|in each|for each) ([a-z]+))?", c)
+            if m:
+                if 容:
+                    return None
+                器 = m.group(4) or m.group(1)
+                if m.group(4) and (not re.search('\\b(?:ride|wheel)\\b', m.group(1))):
+                    return None
+                容 = (_頭(器), _值(m.group(2)), m.group(3))
+                用 += 1
+                步.append(f'短句：每個 {器} 裝 {m.group(2)} {m.group(3)}')
+                continue
+            m = re.fullmatch(f'[Tt]here (?:are|were|is) ({_量X}) ([a-z][a-z \\-]*?) and ({_量X}) ([a-z][a-z \\-]*?) (?:going|attending|waiting|coming)(?: [a-z ]+)?', c) or re.fullmatch(f'there (?:are|were) ({_量X}) ([a-z]+) and ({_量X}) ([a-z]+) going', c)
+            if m and 總 is None:
+                if not (_頭(m.group(2)) in _人類 and _頭(m.group(4)) in _人類):
+                    return None
+                總 = (_值(m.group(1)) + _值(m.group(3)), 'people')
+                用 += 2
+                步.append(f'短句：總共 {m.group(1)}＋{m.group(3)} 人')
+                continue
+            m = re.fullmatch(f"[Tt]here (?:are|were|is) ({_量X}) ([A-Za-z][a-z \\-]*?)(?: (?:going|attending|waiting|coming|at|in|on)(?: [a-z' ]+)?)?", c) or re.fullmatch(f'(?:(?!The\\b|An?\\b|Its?\\b|Each\\b|Every\\b)[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey|[Yy]ou|[Aa] company|[Tt]he company)(?: [a-z]+){{0,3}}? (?:has|had|have|buys|bought|needed to move|need to move|needs to move|collected all|collected|has to move|had to move|wants to display|has to pack) ({_量X}) ([a-z][a-z \\-]*?)(?: (?:to put (?:away|into [a-z]+)|scattered [a-z ]+|across town|he wants to display|in [a-z ]+|and (?:placed|put|packed) them (?:in|into) [a-z]+))?', c)
+            if m and 總 is None:
+                總 = (_值(m.group(1)), m.group(2))
+                用 += 1
+                步.append(f'短句：總量 {m.group(1)} {m.group(2)}')
+                continue
+            m = re.fullmatch(f"(?:[Tt]he|[Ii]ts?) ([A-Za-z][A-Za-z' \\-]*?)(?: in [A-Za-z ]+)? (?:has|have) ({_量X}) ([a-z][a-z \\-]*?)", c) or re.fullmatch(f'({_名}|[Hh]e|[Ss]he|[Tt]hey) (?:has|have|had|bought|buys) ({_量X}) ([a-z]+) of [a-z]+', c)
+            if m and 器數 is None:
+                器數 = (_值(m.group(2)), _頭(m.group(3)))
+                用 += 1
+                步.append(f'短句：有 {m.group(2)} 個 {m.group(3)}')
+                continue
+            m = re.fullmatch(f'[Tt]here (?:are|is) ({_量X}) ([A-Za-z]+) already in the ([a-z]+)', c)
+            if m and 已 is None:
+                已 = (_值(m.group(1)), m.group(2))
+                用 += 1
+                步.append(f'短句：已經有 {m.group(1)} {m.group(2)}')
+                continue
+            if _背景(c):
+                步.append(f'短句：背景：{c}')
+                continue
+            _除錯('容量分裝', c)
+            return None
+    if 容 is None or 用 != len(_數們(' '.join(全))) or re.search('\\d', Q):
+        return None
+    器, N, 物 = 容
+    if 總:
+        if not _同類(總[1], 物):
+            return None
+        M = 總[0]
+        m = re.fullmatch('How many ([a-z][a-z \\-]*?) (?:will|would|does|do|did|should|must) (?:he|she|they|you|we|[A-Z][a-z]+|the [a-z]+) (?:need|need to (?:make|use|buy|order|rent))(?: [a-z ]+)?\\?', Q) or re.fullmatch('How many ([a-z][a-z \\-]*?) (?:are|is) (?:needed|required)(?: [a-z ]+)?\\?', Q) or re.fullmatch('How many ([a-z][a-z \\-]*?) are full to hold all the [a-z ]+\\?', Q)
+        if m and (_頭(m.group(1)) == 器 or (_頭(m.group(1)) == 'trip' and re.search('\\b(?:move|carry|bring|take)\\b', ' '.join(全)))):
+            v = -(-M // N)
+            return _ok(Fraction(v), 步 + [f'所求：⌈{_數字(M)}÷{_數字(N)}⌉＝{v}' + ('【不整除取上整：多出來的也要一個】' if M % N else '')])
+        m = re.fullmatch('How many ([a-z][a-z \\-]*?) (?:were|are|will be|would be) (?:fully filled|full|filled(?: up)?|completely filled)\\?', Q)
+        if m and _頭(m.group(1)) == 器:
+            v = M // N
+            return _ok(Fraction(v), 步 + [f'所求：裝滿的＝⌊{_數字(M)}÷{_數字(N)}⌋＝{v}'])
+        m = re.fullmatch('How many ([a-z][a-z \\-]*?) (?:are|is|will be) (?:there )?in the (?:([a-z][a-z \\-]*?) that (?:is|was) not full|unfilled ([a-z][a-z \\-]*?))\\?', Q) or (re.fullmatch('How many ([a-z][a-z \\-]*?) (?:are|is|will be|will sit) (?:there )?(?:at|on|in) the (?:([a-z][a-z \\-]*?) that (?:is|was) not full|([a-z][a-z \\-]*?) that is not full)\\?', Q) if _四開() else None)
+        if not m and _四開() and (總[1] == 'people'):
+            mt = re.fullmatch('How many (?:people|persons) (?:are|were|will be) (?:going|attending|coming|waiting)(?: in total| altogether| in all)?\\?', Q)
+            if mt:
+                return _ok(M, 步 + [f'所求：總人數＝{_數字(M)}'])
+        if m and _同類(m.group(1), 物) and (_頭(m.group(2) or m.group(3)) == 器):
+            r = M % N
+            return _ok(Fraction(r), 步 + [f'所求：沒滿的那個＝{_數字(M)} mod {_數字(N)}＝{_數字(r)}']) if r else None
+        m = re.fullmatch('How many more ([a-z][a-z \\-]*?) (?:would|will|do|does) (?:they|he|she|you|we|[A-Z][a-z]+) need to fill(?: up)? the last ([a-z][a-z \\-]*?)\\?', Q)
+        if m and _同類(m.group(1), 物) and (_頭(m.group(2)) == 器):
+            r = M % N
+            return _ok(Fraction(N - r), 步 + [f'所求：最後一個還差＝{_數字(N)}−({_數字(M)} mod {_數字(N)})＝{_數字(N - r)}']) if r else None
+        m = re.fullmatch("How many ([a-z][a-z \\-]*?) (?:won't|will not|can't|cannot|will not be able to) (?:get on|ride|fit|get in)(?: [a-z ]+)?\\?", Q)
+        if m and _同類(m.group(1), 物) and (器數 is None):
+            return _ok(M - N, 步 + [f'所求：上不去＝{_數字(M)}−{_數字(N)}']) if M > N else None
+        return None
+    if 器數 and 器數[1] == 器:
+        m = re.fullmatch('How many (?:total )?([a-z][a-z \\-]*?) can (?:ride|sit|fit|be seated|go|get on)(?: [A-Za-z ]+)?\\?', Q)
+        if m and _同類(m.group(1), 物) and (not 已):
+            v = N * 器數[0]
+            return _ok(v, 步 + [f'所求：{_數字(器數[0])} 個×每個 {_數字(N)}＝{_數字(v)}'])
+        m = re.fullmatch(f'How many ([a-z][a-z \\-]*?) (?:does|do|did) ({_名}|he|she|they) have(?: in total| in all| altogether)?\\?', Q)
+        if m and _同類(m.group(1), 物) and (not 已) and re.search(f'^{re.escape(m.group(2))}\\b|\\b(?:he|she|they)\\b', ' '.join(全), re.I):
+            v = N * 器數[0]
+            return _ok(v, 步 + [f'所求：{_數字(器數[0])} 個×每個 {_數字(N)}＝{_數字(v)}'])
+        m = re.fullmatch('How many more ([a-z][a-z \\-]*?) can (?:join|ride|get on|fit|sit)(?: [A-Za-z ]+)?\\?', Q)
+        if m and 已 and _同類(m.group(1), 物) and _同類(已[1], 物):
+            v = N * 器數[0] - 已[0]
+            return _ok(v, 步 + [f'所求：還能上＝{_數字(器數[0])}×{_數字(N)}−{_數字(已[0])}＝{_數字(v)}']) if v > 0 else None
+        return None
+    if 同時 and _同類(同時[1], 物) and (not 器數) and (not 總) and (not 已):
+        m = re.fullmatch('How many ([a-z][a-z \\-]*?) does the [A-Za-z ]+? have\\?', Q)
+        if m and _頭(m.group(1)) == 器:
+            v = 同時[0] / N
+            return _ok(v, 步 + [f'所求：總容量 {_數字(同時[0])}÷每個 {_數字(N)}＝{_數字(v)}']) if v.denominator == 1 else None
+    if 已 and _同類(已[1], 物):
+        m = re.fullmatch('How many more ([A-Za-z][a-z \\-]*?) can be (?:put|placed|added|stored)(?: in(?:to)? the [a-z]+)?\\?', Q)
+        if m and _同類(m.group(1), 物):
+            return _ok(N - 已[0], 步 + [f'所求：還能放＝{_數字(N)}−{_數字(已[0])}']) if N > 已[0] else None
+    return None
+
+def 問單容器(X, Q):
+    if os.environ.get('每個之中單容器', '1') == '0':
+        return False
+    頭 = _頭(X)
+    if 頭 and os.environ.get('單容器部分詞', '1') != '0':
+        部分詞 = re.compile('\\b(?:in|on|from|at|inside) (?:(?:just|any|only|exactly) )?one of (?:the|these|those|her|his|their) ((?:[a-z-]+ ){0,3}[a-z-]+)(?=[?.,!]|$)', re.I)
+        m = 部分詞.search(Q)
+        if m and _頭(m.group(1).lower()) == 頭:
+            return True
+        if os.environ.get('單容器部分詞後綴', '1') != '0' and (not re.search('\\b(?:and|plus|combined|together)\\b', Q, re.I)):
+            詞幹 = re.sub('\\s+(?:(?:right |immediately |just )?(?:before|after|when|once)\\s+.+|at (?:that time|first|the (?:start|end))|now|then|initially|originally|in total)[?.,!]*$', '', Q.strip(), flags=re.I)
+            m = 部分詞.search(詞幹)
+            if m and _頭(m.group(1).lower()) == 頭:
+                return True
+    return bool(頭 and re.search(f'\\b(?:in|on|from|at) (?:the|a|an|one|each|every|that) (?:[a-z-]+ ){{0,3}}{re.escape(頭)}\\b', Q, re.I))
+
+def 每個之中(q):
+    p = _拆(_百合(_正(q)))
+    if not p:
+        return None
+    句, 問 = p
+    條, Q = _問拆(問)
+    全 = list(句) + ([條] if 條 else [])
+    量 = 單 = None
+    器 = {}
+    剩 = None
+    段 = []
+    用, 步 = (0, [])
+    人 = _人()
+    for s in 全:
+        s = s.rstrip('.')
+        m = re.fullmatch(f'({_名}|[Hh]e|[Ss]he|[Tt]hey) (?:has|have|had|owns) ({_量X}) ([a-z][a-z \\-]*)', s)
+        if m and 量 is None:
+            if not 人.綁(m.group(1)):
+                return None
+            器[_頭(m.group(3))] = _值(m.group(2))
+            用 += 1
+            步.append(f'短句：有 {m.group(2)} {m.group(3)}')
+            continue
+        m = re.search(f"\\b({_量X}) ([a-z][a-z \\-]*?) (?:from|on|in|at) each of (?:the |her |his |their )?(?:({_量X}) )?([a-z][a-z' \\-]*?)(?: (?:of|in) the [a-z ]+)?(?: daily| every day| each day)?$", s) or re.search(f'\\beach of the ({_量X}) ([a-z][a-z \\-]*?) (?:contained|contains|had|has|held|holds) ({_量X}) ([a-z][a-z \\-]*)$', s)
+        if m and 量 is None:
+            前 = s[:m.start()]
+            if re.search('\\d', 前) or re.search('\\bfor\\b', 前[-6:]):
+                return None
+            if m.re.pattern.startswith('\\beach'):
+                K, X, N, Y = (_值(m.group(1)), m.group(2), _值(m.group(3)), m.group(4))
+                用 += 2
+            else:
+                N, Y, X = (_值(m.group(1)), m.group(2), m.group(4))
+                if m.group(3):
+                    K = _值(m.group(3))
+                    用 += 2
+                else:
+                    K = 器.get(_頭(X))
+                    if K is None:
+                        return None
+                    用 += 1
+            if K > 1 and 問單容器(X, Q):
+                return None
+            量, 單 = (N * K, _頭(Y.split(' of ')[0]) if ' of ' in Y and _頭(Y.split(' of ')[0]) in ('sack', 'box', 'bag', 'basket', 'crate') else _頭(Y))
+            步.append(f'短句：{_數字(K)} 個 {X} 每個 {_數字(N)} {Y} → {_數字(量)} {單}')
+            continue
+        m = re.fullmatch(f'(?:[Ee]ach|[Ee]very) ([a-z]+) (?:has|contains|holds|had) ({_量X}) ([a-z][a-z \\-]*?)(?: in it| inside)?', s)
+        if m and 量 is not None and (_頭(m.group(1)) == 單):
+            段.append((量, 單))
+            量, 單 = (量 * _值(m.group(2)), _頭(m.group(3)))
+            用 += 1
+            步.append(f'短句：每個 {m.group(1)} {m.group(2)} {m.group(3)} → {_數字(量)} {單}')
+            continue
+        m = re.fullmatch(f'Now the [a-z]+ have a total(?: of)? ({_量X}) ([a-z]+) still on them', s)
+        if m and 量 is not None and (_頭(m.group(2)) == 單):
+            剩 = _值(m.group(1))
+            用 += 1
+            步.append(f'短句：還在上面 {m.group(1)} {m.group(2)}')
+            continue
+        if _背景(s):
+            步.append(f'短句：背景：{s}')
+            continue
+        _除錯('每個之中', s)
+        return None
+    if 量 is None or 用 != len(_數們(' '.join(全))) or re.search('\\d', Q):
+        return None
+    m = re.match('How many ([a-z][a-z \\-]*?) (?:are|were|is|will|would|did|does|do|should|can)\\b', Q)
+    if m and _四開() and (剩 is None) and (_頭(m.group(1)) != 單) and (not re.search('\\b(?:each|per|left|more|less|fewer|remain|remaining|initially|at first)\\b', Q)):
+        中 = [x for x in 段 if x[1] == _頭(m.group(1))]
+        if len(中) == 1 and re.fullmatch('How many [a-z][a-z \\-]*? (?:are there|were there)(?: in all| in total| altogether)?\\?', Q):
+            return _ok(中[0][0], 步 + [f'所求：鏈的前段 {_數字(中[0][0])} {中[0][1]}'])
+    if not m or _頭(m.group(1)) != 單 or re.search('\\b(?:each|per|left|more|less|fewer|remain|remaining)\\b', Q):
+        return None
+    if re.search('\\b(?:initially|at first|in the beginning|originally|at the start)\\b', Q):
+        if 剩 is None:
+            return None
+        return _ok(量 + 剩, 步 + [f'所求：起初＝摘的 {_數字(量)}＋還在上面 {_數字(剩)}'])
+    return _ok(量, 步 + [f'所求：{_數字(量)} {單}'])
+_起RX = '(?:starts?|started|begins?|began)(?: the (?:week|day|month|semester|year|season))? with (?:an? (?:pack|box|crate|bag|jar|stack|batch|bundle|basket) of )?|(?:stocked|stocks|had|has|have|picked|bought|buys|got|received|baked|made|collected)(?: an? (?:pack|box|crate|bag|jar|stack|batch|bundle|basket) of)? |keeps an? [a-z]+ (?:holding|with|of) '
+_出動 = '(?:sold|sells|gave away|gives away|ate|eats|used|uses|snacked on|snacks on|lost|loses|donated|donates|threw away|throws away|gave out|hands out|handed out)'
+_各取動 = '(?:purchased|bought|took|borrowed|received|got|grabbed|picked up|checked out|ate)'
+
+def 庫存帳(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    帳 = 物 = 主 = None
+    給 = None
+    群 = []
+    四 = _四開()
+    用, 步 = (0, [])
+    for s in 句:
+        s = s.rstrip('.')
+        for c in [x.strip() for x in re.split(',? and then |, then |,? and later |,? and (?=(?:he|she|they) )|, (?=handing )', s) if x.strip()]:
+            c = re.sub('^(?:[Tt]hen|[Ll]ater),? ' if 四 else '^(?:then|later) ', '', c)
+            m = re.fullmatch(f"(?:(?:{_名}|Mr [A-Z][a-z]+|Mrs [A-Z][a-z]+|Ms [A-Z][a-z]+)|(?:An?|The) [a-z][a-z ]*?) (?:{_起RX}{('|collects |gathers ' if 四 else '')})({_量X}) ([a-z][a-z \\-]*?)(?: (?:for|on|from|at|in) [a-z][a-z ]*)?", c)
+            if m and 帳 is None:
+                帳, 物 = (_值(m.group(1)), m.group(2))
+                主 = c.split()[0] if re.match(_名, c) else None
+                用 += 1
+                步.append(f'短句：起點 {m.group(1)} {物}')
+                continue
+            if 帳 is None:
+                return None
+            m = re.fullmatch(f'(?:{_主}|Mr [A-Z][a-z]+) (?:then |later )?{_出動} ({_量X})(?: of them| ([a-z][a-z \\-]*?))?(?: (?:at|as|during|for|to|on|in) [a-z][a-z ]*)?', c)
+            if m and (not m.group(2) or _頭(m.group(2)) == _頭(物)):
+                if _四七開() and 主 and (c.split()[0] != 主) and (c.split()[0].lower() not in _代詞) and (c.split()[0] != 'Mr'):
+                    _除錯('庫存帳 流出主詞≠帳主', c)
+                    return None
+                帳 -= _值(m.group(1))
+                用 += 1
+                步.append(f'短句：流出 {m.group(1)} → {_數字(帳)}')
+                continue
+            m = re.fullmatch(f'({_量X}) ([a-z]+) each {_各取動} ({_量X}) ([a-z][a-z \\-]*?)(?: (?:for|from|at|on|in|during) [A-Za-z][A-Za-z ]*)?', c)
+            if m and _頭(m.group(4)) in (_頭(物), _頭(物.split(' of ')[0])):
+                v = _值(m.group(1)) * _值(m.group(3))
+                帳 -= v
+                用 += 2
+                群.append((m.group(2), v))
+                步.append(f'短句：each 倒裝 {m.group(1)} {m.group(2)}×{m.group(3)}＝{_數字(v)} 流出 → {_數字(帳)}')
+                continue
+            m = re.fullmatch(f'(?:(?:{_主}|Mr [A-Z][a-z]+) )?(?:then )?(?:handed|hands|gave|gives|passed|passes|handing) half of (?:the remaining(?: [a-z]+)?|what (?:is|was) left|what remains|what remained|the [a-z]+ (?:he|she|they) still (?:has|had)|the rest) to (?:her|his|their|a|the) ([a-z][a-z ]*)', c) if 四 else re.fullmatch(f'(?:{_主}|Mr [A-Z][a-z]+ )?(?:then )?(?:handed|hands|gave|gives|passed|passes|handing) half of (?:the remaining(?: [a-z]+)?|what (?:is|was) left|the [a-z]+ (?:he|she|they) still (?:has|had)|the rest) to (?:her|his|their|a|the) ([a-z][a-z ]*)', c)
+            m = m or re.fullmatch(f'(?:{_主} )?(?:then )?splits what (?:is|was) left evenly', c) or re.fullmatch(f'handing one half to (?:her|his|their) ([a-z][a-z ]*)', c)
+            if m:
+                if 'splits' in c:
+                    步.append('短句：剩下的平分兩半')
+                    continue
+                if 給 is not None:
+                    return None
+                給 = (帳 / 2, m.group(1))
+                帳 -= 給[0]
+                步.append(f'短句：剩下的一半給 {m.group(1)} → {_數字(給[0]) or 給[0]}')
+                continue
+            if _背景(c):
+                步.append(f'短句：背景：{c}')
+                continue
+            _除錯('庫存帳', c)
+            return None
+    if 帳 is None or 用 != len(_數們(' '.join(句))) or re.search('\\d', 問):
+        return None
+    m = re.fullmatch('How many ([a-z][a-z \\-]*?) did (?:the |her |his |their )?([a-z][a-z ]*?) (?:get|receive)\\?', 問) or re.fullmatch('How many did (?:the |her |his |their )?([a-z][a-z ]*?) (?:get|receive)\\?', 問)
+    if m:
+        誰 = m.group(m.lastindex)
+        if 給 is None or _頭(誰) != _頭(給[1]) or (m.lastindex == 2 and _頭(m.group(1)) != _頭(物)):
+            return None
+        return _ok(給[0], 步 + [f'所求：{給[1]} 收到＝{_數字(給[0]) or 給[0]}']) if 給[0].denominator == 1 else None
+    m = re.fullmatch('How many ([a-z][a-z \\-]*?) (?:are|is|were) (?:left|remaining|still there)(?: (?:at|in) the [a-z ]+)?\\?', 問) or re.fullmatch('How many ([a-z][a-z \\-]*?) (?:remain|are left)(?: (?:at|in) the [a-z ]+)?\\?', 問) or re.fullmatch('How many ([a-z][a-z \\-]*?) does the [a-z ]+ still have\\?', 問)
+    if m and 給 is None and (_頭(m.group(1)) in (_頭(物), _頭(物.split(' of ')[0]))):
+        return _ok(帳, 步 + [f'所求：剩＝{_數字(帳)}']) if 帳 >= 0 else None
+    if not 四 or any((x.startswith('短句：背景：') for x in 步)):
+        return None
+    m = re.fullmatch(f'How many ([a-z][a-z \\-]*?) (?:does|did) ({_名}|he|she|they) (?:have|still have) (?:left|now|remaining)\\?', 問)
+    if m and _頭(m.group(1)) in (_頭(物), _頭(物.split(' of ')[0])) and (m.group(2).lower() in _代詞 or m.group(2) == 主):
+        return _ok(帳, 步 + [f'所求：帳主還剩＝{_數字(帳) or 帳}']) if 帳 >= 0 and 帳.denominator == 1 else None
+    m = re.fullmatch('How many ([a-z][a-z \\-]*?) did (?:the|all the|these|those|all) ([a-z]+) (?:buy|purchase|take|borrow|receive|get|grab|pick up|check out|eat)(?: in total| altogether| in all)?\\?', 問)
+    if m and len(群) == 1 and (_頭(m.group(2)) == _頭(群[0][0])) and (_頭(m.group(1)) in (_頭(物), _頭(物.split(' of ')[0]))):
+        return _ok(群[0][1], 步 + [f'所求：{群[0][0]} 共拿走＝{_數字(群[0][1])}'])
+    return None
+_比詞 = {'taller': 1, 'higher': 1, 'longer': 1, 'heavier': 1, 'older': 1, 'faster': 1, 'bigger': 1, 'larger': 1, 'shorter': -1, 'lower': -1, 'lighter': -1, 'younger': -1, 'slower': -1, 'smaller': -1}
+_多名 = '(?:[A-Z][a-z]+(?: [A-Z][a-z]+){0,2})'
+
+def 比較鏈(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    條, Q = _問拆(問)
+    邊 = []
+    單 = None
+    已知 = None
+    前 = None
+    用, 步 = (0, [])
+    for s in list(句) + ([條] if 條 else []):
+        s = s.rstrip('.')
+        段們 = re.split(', who ', s)
+        m0 = re.fullmatch(f"({_多名}|It|He|She) (?:is|are) ({_量X}) ([a-z ]+?) ({'|'.join(_比詞)}) than ({_多名})", 段們[0])
+        if m0:
+            a = 前 if m0.group(1) in ('It', 'He', 'She') else m0.group(1)
+            if a is None:
+                return None
+            鏈 = [(a, m0)]
+            for t in 段們[1:]:
+                mt = re.fullmatch(f"(?:is|are) ({_量X}) ([a-z ]+?) ({'|'.join(_比詞)}) than ({_多名})", t)
+                if not mt:
+                    return None
+                鏈.append((鏈[-1][1].group(鏈[-1][1].lastindex), mt))
+            for a, mm in 鏈:
+                g = mm.groups()
+                n, u, w, b = (g[1], g[2], g[3], g[4]) if len(g) == 5 else g
+                if 單 and u != 單:
+                    return None
+                單 = u
+                邊.append((a, b, _值(n) * _比詞[w]))
+                用 += 1
+                步.append(f"短句：{a}＝{b}{('＋' if _比詞[w] > 0 else '−')}{n} {u}")
+            continue
+        m = re.fullmatch(f'({_多名}) is the [a-z]+ [a-z ]+', s)
+        if m and (not re.search('\\d', s)):
+            前 = m.group(1)
+            步.append(f'短句：背景：{s}')
+            continue
+        m = re.fullmatch(f'({_多名}) (?:is|travels at|moves at|runs at|goes) ({_量X}) ([a-z ]+?)(?: tall| high| long| old| heavy)?', s)
+        if m and 已知 is None:
+            已知 = (m.group(1), _值(m.group(2)), m.group(3))
+            用 += 1
+            步.append(f'短句：{m.group(1)}＝{m.group(2)} {m.group(3)}')
+            continue
+        _除錯('比較鏈', s)
+        return None
+    if not 邊 or not 已知 or 已知[2] != 單 or (用 != len(_數們(' '.join(list(句) + ([條] if 條 else []))))):
+        return None
+    值 = {已知[0]: 已知[1]}
+    for _ in range(len(邊) + 1):
+        for a, b, d in 邊:
+            if b in 值 and a not in 值:
+                值[a] = 值[b] + d
+            elif a in 值 and b not in 值:
+                值[b] = 值[a] - d
+    m = re.fullmatch(f'How (?:tall|high|fast|long|old|heavy) is ({_多名})(?:, in [a-z ]+)?\\?', Q)
+    if not m or m.group(1) not in 值:
+        return None
+    mu = re.search(', in ([a-z ]+)\\?$', Q)
+    if mu and mu.group(1) != 單:
+        return None
+    return _ok(值[m.group(1)], 步 + [f'所求：{m.group(1)}＝{_數字(值[m.group(1)]) or float(值[m.group(1)])} {單}'])
+_期首 = '^(?:(?:In|During|By|For) )?(?:[Tt]he )?(?:first|second|third|fourth|fifth|next|following|final|last) (?:year|month|week|day),? |^(?:[Tt]he )?(?:year|month|week) after that,? |^To begin,? |^In year \\d+,? |^(?:Then|Next|After that|Later),? '
+_放動 = '(?:bought|buys|set out|sets out|placed|places|hung|hangs|hanging|added|adds|purchased|purchases|put|puts|built|builds|made|makes|created|creates|planted|plants)'
+_毀動 = '(?:smashed|knocked|knocked down|knocked over|broke|destroyed|ruined|cracked|blew away|blew down|ate)'
+
+def 期帳(q):
+    p = _拆(q)
+    if not p or len(p[0]) < 3:
+        return None
+    句, 問 = p
+    帳 = 物 = None
+    損 = None
+    用, 步 = (0, [])
+    for s in 句:
+        s = re.sub(_期首, '', s.rstrip('.'))
+        s = re.sub('^(?:(?:In|During) (?:the )?(?:first|second|third|fourth|fifth|final|last|next) (?:year|month|week)|To begin),? ', '', s)
+        for c in [x.strip() for x in re.split(',? though |,? but |, which |, and (?=they )|,? and (?=(?:set|put|placed|hung) them )', s) if x.strip()]:
+            c = re.sub(' (?:during|in) the (?:first|second|third|fourth|final|last|next) (?:year|month|week)$', '', c)
+            m = re.fullmatch(f'(?:{_主}|Mr [A-Z][a-z]+|Mrs [A-Z][a-z]+) (?:then |also )?(?:started by |began by )?{_放動} ({_量X}) (?:(more|additional|new|extra) )?([a-z][a-z \\-]*?)(?: (?:there|on [a-z ]+|in [a-z ]+|to [a-z ]+|outside))?', c)
+            if m and ' as many ' not in c:
+                if 帳 is None:
+                    if m.group(2):
+                        return None
+                    帳, 物 = (_值(m.group(1)), m.group(3))
+                elif _頭(m.group(3)) != _頭(物):
+                    return None
+                else:
+                    帳 += _值(m.group(1))
+                用 += 1
+                損 = None
+                步.append(f'短句：放 {m.group(1)} {m.group(3)} → {_數字(帳)}')
+                continue
+            if 帳 is None:
+                if _背景(c):
+                    步.append(f'短句：背景：{c}')
+                    continue
+                return None
+            m = re.fullmatch(f'(?:{_主}|Mr [A-Z][a-z]+) (?:then )?([a-z]+) the (?:number|amount) of ([a-z][a-z \\-]*?)(?: [a-z ]+)?', c)
+            if m and 倍數詞(m.group(1)) and (_頭(m.group(2)) == _頭(物)):
+                帳 *= 倍數詞(m.group(1))
+                步.append(f'短句：{m.group(1)} → {_數字(帳)}')
+                continue
+            m = re.fullmatch(f'(?:[A-Za-z]+ )?(?:[a-z]+ ){{0,4}}?{_毀動}(?: down| over| off)? ({_量X}) of them(?: off| down| over)?', c)
+            if m:
+                v = _值(m.group(1))
+                帳 -= v
+                損 = v
+                用 += 1
+                步.append(f'短句：完蛋 {m.group(1)} → {_數字(帳)}')
+                continue
+            m = re.fullmatch(f'(?:{_主}|Mr [A-Z][a-z]+) (?:then )?{_放動} (twice|thrice|half|\\d+ times) as many (?:new |replacement |more )?([a-z][a-z \\-]*?) as (?:had|were|was)(?: been)? (?:smashed|shattered|broken|destroyed|lost|knocked [a-z]+|damaged|cracked|ruined|eaten|blown away)(?: (?:the (?:previous|prior) (?:year|month|week)|the (?:year|month|week) before|before))?(?: [a-z ]+)?', c)
+            if m:
+                if 損 is None or _頭(m.group(2)) != _頭(物):
+                    return None
+                k = {'twice': 2, 'thrice': 3, 'half': Fraction(1, 2)}.get(m.group(1)) or _值(m.group(1).split()[0])
+                帳 += k * 損
+                用 += bool(re.match('\\d', m.group(1)))
+                步.append(f'短句：補 {m.group(1)}×上一筆完蛋 {_數字(損)} → {_數字(帳)}')
+                損 = None
+                continue
+            if _背景(c):
+                步.append(f'短句：背景：{c}')
+                continue
+            _除錯('期帳', c)
+            return None
+    if 帳 is None or 用 != len(_數們(' '.join(句))):
+        return None
+    Q = re.sub('^(?:After (?:these|the) \\d+ (?:years|months|weeks),? |When the \\d+ (?:years|months|weeks) were over,? )', '', 問)
+    Q = re.sub(' at the end of the \\d+ (?:years|months|weeks)\\?$', '?', Q)
+    if re.search('\\d', Q):
+        return None
+    m = re.fullmatch('[Hh]ow many ([a-z][a-z \\-]*?) (?:were|are|was) (?:there )?(?:in|on|hanging on|at) (?:his|her|their|the) [a-z ]+\\?', Q)
+    if not m or _頭(m.group(1)) != _頭(物) or 帳 < 0:
+        return None
+    return _ok(帳, 步 + [f'所求：期末 {物}＝{_數字(帳)}'])
+_行動 = '(?:rowed|rows|walked|walks|ran|runs|drove|drives|biked|bikes|cycled|cycles|swam|swims|hiked|hikes|traveled|travels|travelled|sailed|sails|covered|covers|went|goes|jogged|jogs|paddled|paddles)'
+
+def 段程累加(q):
+    p = _拆(q)
+    if not p:
+        return None
+    句, 問 = p
+    段, 全程, 單, 用, 步 = ([], None, None, 0, [])
+    人 = _人()
+    for s in 句:
+        s = re.sub('^(?:Starting in the morning|In the morning|First|Then|After that|Later),? ', '', s.rstrip('.'))
+        for c in [x.strip() for x in re.split(',? and (?=(?:was|is|then|he|she|they) )|, only (?:stopping|resting|pausing)[a-z ]*? before |,? before |, then ', s) if x.strip()]:
+            c = re.sub(' (?:on|during) (?:a|the)(?: [a-z]+){1,3}$', '', re.sub('^(?:then|and then|also) ', '', c))
+            m = re.fullmatch(f'(?:({_主}) )?(?:{_行動} and )?(?:was|is) ({_量X}) (miles|kilometers|km|meters|feet|yards) (?:away )?from (?:his|her|their|the) (?:starting point|start|house|home|camp)', c)
+            if m:
+                if m.group(1) and (not 人.綁(m.group(1))):
+                    return None
+                段.append(_值(m.group(2)))
+                單 = 單 or m.group(3)
+                用 += 1
+                步.append(f'短句：已走 {m.group(2)} {m.group(3)}（離起點）')
+                continue
+            m = re.fullmatch(f'(?:({_主}) )?(?:continued|went on|kept going|{_行動})(?: for)? (?:another|an additional|a further) ({_量X}) (miles|kilometers|km|meters|feet|yards)(?: [a-z ]+)?', c)
+            if m:
+                if m.group(1) and (not 人.綁(m.group(1))):
+                    return None
+                if 單 and m.group(3) != 單:
+                    return None
+                段.append(_值(m.group(2)))
+                單 = 單 or m.group(3)
+                用 += 1
+                步.append(f'短句：再加 {m.group(2)} {m.group(3)}')
+                continue
+            m = re.fullmatch(f'(?:({_主}) )?(?:covering|covered|traveling|travelling|traveled|walking|walked|rowing|rowed|running|ran|driving|drove|finishing|finished|completing|completed|{_行動}) the (?:remaining|last|final) ({_量X}) (miles|kilometers|km|meters|feet|yards)(?: [a-z ]+)?', c)
+            if m:
+                if 單 and m.group(3) != 單:
+                    return None
+                段.append(_值(m.group(2)))
+                單 = 單 or m.group(3)
+                用 += 1
+                步.append(f'短句：最後一段（the remaining＝行程剩下的那段，動詞是走完它 → 加）{m.group(2)} {m.group(3)}')
+                continue
+            m = re.fullmatch(f'(?:The|His|Her|Their) (?:trip|journey|route|race|course|hike|ride) is ({_量X}) (miles|kilometers|km|meters|feet|yards)(?: long)?', c)
+            if m and 全程 is None:
+                全程 = _值(m.group(1))
+                單 = 單 or m.group(2)
+                用 += 1
+                步.append(f'短句：全程 {m.group(1)} {m.group(2)}')
+                continue
+            m = re.fullmatch(f'({_主}) (?:then )?{_行動}(?: for)? ({_量X}) (miles|kilometers|km|meters|feet|yards)(?: [a-z ]+)?', c)
+            if m:
+                if not 人.綁(m.group(1)) or (單 and m.group(3) != 單):
+                    return None
+                段.append(_值(m.group(2)))
+                單 = 單 or m.group(3)
+                用 += 1
+                步.append(f'短句：走 {m.group(2)} {m.group(3)}')
+                continue
+            if _背景(c):
+                步.append(f'短句：背景：{c}')
+                continue
+            _除錯('段程累加', c)
+            return None
+    if len(段) < 2 or 用 != len(_數們(' '.join(句))) or re.search('\\d', 問):
+        return None
+    Σ = sum(段)
+    if re.fullmatch("What(?:'s| is| was) the total distance (?:covered|traveled|travelled|rowed|walked|run|driven)(?: by [A-Za-z ]+)?(?: on (?:his|her|their|the) [a-z]+)?\\?", 問) or re.fullmatch(f'How (?:far|many (?:miles|kilometers|meters|feet|yards)) did ({_主}) (?:{_行動}|travel|go|cover)(?: in total| altogether| in all)?(?: [a-z ]+)?\\?', 問):
+        if 全程 is not None:
+            return None
+        return _ok(Σ, 步 + [f"所求：全部段相加＝{'＋'.join((_數字(x) for x in 段))}＝{_數字(Σ)} {單}"])
+    if 全程 is not None and re.fullmatch('How (?:many (?:miles|kilometers|meters|feet|yards)|far) (?:are|is|does (?:he|she|they) (?:still )?have)(?: still)? (?:left|remaining)(?: to [a-z]+)?\\?', 問):
+        v = 全程 - Σ
+        return _ok(v, 步 + [f'所求：剩下＝全程 {_數字(全程)}−已走 {_數字(Σ)}＝{_數字(v)}（問 remaining／left＝減）']) if v >= 0 else None
+    return None
+_疊動 = '(?:stack|store|put|pack|place|arrange|stock|fit|shelve)'
+
+def 層疊容量(q):
+    t = _正(q)
+    p = _拆(t)
+    if not p:
+        return None
+    句, 問 = p
+    人 = _人()
+    總 = 容 = None
+    步, 用 = ([], 0)
+    for s in 句:
+        s = s.rstrip('.')
+        m = re.fullmatch(f'({_主}) (?:needs|has|wants|needed|had) to {_疊動} ({_量X}) ([a-z]+)', s)
+        if m and 總 is None:
+            if not 人.綁(m.group(1)):
+                return None
+            總 = (_值(m.group(2)), m.group(3))
+            用 += 1
+            步.append(f'短句：總量 {m.group(2)} {m.group(3)}')
+            continue
+        m = re.fullmatch(f'(?:On|In) each ([a-z]+), ({_主}) can {_疊動} ({_量X}) ([a-z]+)(?: [a-z\\-]+)? and ({_量X}) (?:sets|rows|stacks|columns|piles|layers) of (?:[a-z\\-]+ )*?([a-z]+)(?: (?:side by side|side-by-side|next to each other|in a row|across|vertically|horizontally))?', s)
+        if m and 容 is None:
+            if not 人.綁(m.group(2)) or _頭(m.group(4)) != _頭(m.group(6)):
+                return None
+            容 = (m.group(1), _值(m.group(3)) * _值(m.group(5)), m.group(4))
+            用 += 2
+            步.append(f'短句：每個 {m.group(1)} 容量＝{m.group(3)}×{m.group(5)}＝{_數字(容[1])} {m.group(4)}（一疊 A 個 × 並排 B 疊）')
+            continue
+        _除錯('層疊容量', s)
+        return None
+    if not 總 or not 容 or 用 != len(_數們(' '.join(句))) or re.search('\\d', 問) or (_頭(總[1]) != _頭(容[2])):
+        return None
+    m = re.fullmatch('How many ([a-z]+) (?:does|will|would|do) ([A-Za-z]+) need(?: [a-z ]+)?\\?', 問)
+    if not m and _四開():
+        mt = re.fullmatch(f'How many ([a-z]+) (?:can|could|does|will) ({_主}) {_疊動} (?:on|in) each ([a-z]+)\\?', 問)
+        if mt and _頭(mt.group(1)) == _頭(容[2]) and (_頭(mt.group(3)) == _頭(容[0])) and 人.綁(mt.group(2)):
+            return _ok(容[1], 步 + [f'所求：每個 {容[0]} 裝＝{_數字(容[1])} {容[2]}'])
+    if not m or _頭(m.group(1)) != _頭(容[0]) or (not 人.綁(m.group(2))) or (容[1] <= 0):
+        return None
+    v = -(-總[0] // 容[1])
+    return _ok(v, 步 + [f'所求：要幾個 {容[0]}＝⌈{_數字(總[0])}÷{_數字(容[1])}⌉＝{_數字(v)}（要裝得下全部 → 進位）'])
+族們 = (('花錢平均', 花錢平均), ('完蛋均分', 完蛋均分), ('活動累加', 活動累加), ('製造用量', 製造用量), ('高度鏈', 高度鏈), ('放入帳', 放入帳), ('剩餘分給', 剩餘分給), ('百分比其餘', 百分比其餘), ('新舊交易', 新舊交易), ('每期時間', 每期時間), ('逐期倍增', 逐期倍增), ('超過折扣', 超過折扣), ('交易帳', 交易帳), ('物品帳', 物品帳), ('各取合計', 各取合計), ('距離段', 距離段), ('頻率覆蓋', 頻率覆蓋), ('持續事件', 持續事件), ('定比減重', 定比減重), ('碼平均', 碼平均), ('碼上限', 碼上限), ('反推帳', 反推帳), ('店賣', 店賣), ('容量分數', 容量分數), ('分段計價', 分段計價), ('週頻帳', 週頻帳), ('持續列', 持續列), ('件價合計', 件價合計), ('工時反推', 工時反推), ('容量需求', 容量需求), ('容量分裝', 容量分裝), ('每個之中', 每個之中), ('庫存帳', 庫存帳), ('比較鏈', 比較鏈), ('期帳', 期帳), ('段程累加', 段程累加), ('層疊容量', 層疊容量))
 第二任族 = {'交易帳', '物品帳', '各取合計', '距離段', '頻率覆蓋', '持續事件', '定比減重', '碼平均', '碼上限', '反推帳', '店賣', '容量分數', '分段計價'}
 第三任族 = {'週頻帳', '持續列', '件價合計', '工時反推', '容量需求', '容量分裝', '每個之中', '庫存帳', '比較鏈', '期帳', '段程累加', '層疊容量'}
 觸發詞 = {'花錢平均': {'to spend on'}, '完蛋均分': {430}, '活動累加': {440}, '製造用量': {441}, '高度鏈': {442}, '放入帳': {443}, '剩餘分給': {412}, '找零': {422}, '百分比其餘': {'%'}, '目標帳': {430, 411, 446}, '店帳': {447}, '新舊交易': {423}, '每期時間': {416, 'every day for', 'a day for', 'each day for'}, '逐期倍增': {415}, '超過折扣': {417}, '交易帳': {420, 421, 422, 423, '$', 'dollars', 'cents', 'dollar'}, '物品帳': {430, 450, 412, 451, 'left', 'remain', 'remains', 'remaining', 'have'}, '各取合計': {451, 'each'}, '距離段': {452, 453, 454}, '頻率覆蓋': {455}, '持續事件': {456}, '定比減重': {'weight every', 'weight each'}, '碼平均': {410}, '碼上限': {409, 407, 'the most', 'maximum number'}, '反推帳': {'some'}, '店賣': {447, 'off each', 'sells each'}, '容量分數': {'capacity', 'to be full'}, '分段計價': {'per night', 'per day'}, '週頻帳': {455, 'a week', 'per week', 'weekly', 'week'}, '持續列': {456, 'lasting', 'last', 'lasts'}, '件價合計': {451, 'each', '$', 'dollars', 'cents', 'at'}, '工時反推': {'an hour', 'per hour', 'a hour'}, '容量需求': {'to be full', 'to be filled'}, '容量分裝': {'can hold', 'holds', 'can seat', 'can fit', 'can carry', 'can ride'}, '每個之中': {'each of'}, '庫存帳': {'each', 'half of', 'what is left', 'what was left', 'left', 'remain', 'still have'}, '比較鏈': {'taller than', 'higher than', 'faster than', 'older than', 'heavier than', 'longer than', 'shorter than', 'slower than', 'younger than'}, '期帳': {430, 450, 'as many', 'smashed', 'knocked', 'cracked'}, '段程累加': {'another', 'remaining', 'starting point'}, '層疊容量': {'on each', 'in each'}}
@@ -1878,7 +4243,7 @@ _新子 = {'兩方案比價': 兩方案比價, '容量用量': 容量用量, '�
 _新子觸發 = {'兩方案比價': {'/hour', 'per hour', 'an hour'}, '容量用量': {'per load', 'per trip', 'a day'}, '每第N個': {'every second', 'every other', 'every third', 'every fourth', 'every fifth', 'every tenth'}, '容量剩餘': {'can hold', 'maximum'}, '硬幣找零': {'quarter', 'dime', 'nickel', 'penn'}, '每隔期': {'every'}, '首期不同': {'first year', 'first month', 'first week'}, '倍後日產': {'times as many', 'a day'}, '價表賣': {'charges', 'charged', 'sold'}}
 合族 = {'平均族': ('花錢平均', '碼平均'), '比較族': ('高度鏈', '比較鏈'), '庫存族': ('剩餘分給', '店帳', '庫存帳'), '件價族': ('找零', '件價合計', '硬幣找零', '價表賣', '兩方案比價'), '期帳族': ('目標帳', '期帳'), '交易族': ('新舊交易', '交易帳'), '週期族': ('每期時間', '頻率覆蓋', '週頻帳', '每隔期', '首期不同', '倍後日產'), '物品族': ('物品帳', '反推帳'), '路程族': ('距離段', '段程累加'), '持續族': ('持續事件', '持續列'), '容量族': ('碼上限', '容量分數', '容量需求', '容量分裝', '層疊容量', '容量用量', '每第N個', '容量剩餘')}
 合族說法 = {'平均族': {'average', 'mean', 'on average'}, '比較族': {'taller', 'shorter', 'higher', 'longer', 'older', 'younger', 'heavier', 'faster', 'slower'}, '庫存族': {'what is left', 'what was left', 'the rest', 'what remains', 'customers', 'each bought', 'each borrowed'}, '件價族': {'each', '$', 'change', 'bill'}, '期帳族': {'year', 'doubled', 'tripled', 'quadrupled', 'the number of'}, '交易族': {'$', 'dollars', 'cents', 'owes', 'paid'}, '週期族': {'a week', 'a day', 'every day', 'each day', 'daily', 'weekly', 'times a', 'on each of'}, '物品族': {'left', 'remain', 'some', 'at first', 'initially'}, '路程族': {'miles', 'kilometers', 'distance', 'another', 'remaining'}, '持續族': {'lasting', 'last', 'lasts', 'each lasting'}, '容量族': {'capacity', 'hold', 'holds', 'seat', 'fit', 'at most', 'no more than', 'maximum', 'to be full', 'on each', 'in each'}}
-_子族 = dict(族們 + (('花錢平均', 花錢平均), ('新舊交易', 新舊交易)))
+_子族 = dict(族們)
 _子族.update(_新子)
 _屬 = {子: 合 for 合, 子們 in 合族.items() for 子 in 子們}
 停用族 = {'找零'}
@@ -1919,7 +4284,7 @@ def _排四():
             見.add(合)
             out.append((合, _合族解(合), 合))
     return out
-族們四 = [('平均族', _合族解('平均族'), '平均族'), ('交易族', _合族解('交易族'), '交易族'), ('件價族', _合族解('件價族'), '件價族')]
+族們四 = _排四()
 
 def _五開():
     return os.environ.get('使用者規則五') != '0'
@@ -2264,6 +4629,7 @@ _五觸發 = {'容器進出': {'takes out', 'took out', 'take out', 'into the', 
 _子族.update(_五子)
 _新子觸發.update(_五觸發)
 合族['容器族'] = tuple(_五子)
+族們四 = 族們四 + [('容器族', _合族解('容器族'), '容器族')]
 _名們RX = f'((?:{_名}, )*{_名},? and {_名})'
 
 def _拆五(q):
@@ -2610,6 +4976,7 @@ _五公觸發 = {'比例分': {'ratio'}, '新勝率': {'win percentage', 'winnin
 _子族.update(_五公)
 _新子觸發.update(_五公觸發)
 合族['公開五族'] = tuple(_五公)
+族們四 = 族們四 + [('公開五族', _合族解('公開五族'), '公開五族')]
 _項RX = f'({_量X}) (more )?([a-z][a-z\\-]*?)( (?:of|on|in|at|from|for|during) [A-Za-z][A-Za-z ]*?)?'
 
 def _詞根(w):
@@ -5699,6 +8066,7 @@ _八陳 = {'錢帳': 錢帳, '序部分': 序部分, '分組帳': 分組帳, '�
 _子族.update(_八陳)
 _新子觸發.update({'錢帳': {'$', 'dollar', 'dollars', 'tickets'}, '序部分': {'first', 'second', 'third', 'last'}, '分組帳': {' while ', 'the other', 'others', 'the rest'}, '需求帳': {'require', 'requires', 'required', 'need', 'needs'}, '兩類差': {'the rest'}})
 合族['陳述八族'] = tuple(_八陳)
+族們四 = 族們四 + [('陳述八族', _合族解('陳述八族'), '陳述八族')]
 _九禁 = re.compile('\\b(?:each|every|per|times|twice|double|triple|half|than|fewer|less|ratio|same|some|percent|rest|remaining|remainder|all but|total|totally|altogether|dollars?|cents?|price|cost|costs|pay|paid|money|earn|sell|sold|equally|evenly|share|split|groups?|tables|minutes?|hours?|days?|weeks?|years?)\\b|\\$|%|\\d\\.\\d|/')
 _九負 = re.compile("\\b(?:not|didn't|weren't|wasn't|don't|doesn't|aren't|isn't|wilted|rotten|broken|broke|spoiled|bad|unripe)\\b|n't\\b")
 _九正 = re.compile('\\b(?:worked|work|working|good|got called back|were called back|ripe|fresh)\\b')
@@ -6070,6 +8438,7 @@ _九陳 = {'部分扣除': 部分扣除, '純合計': 純合計, '補整除': �
 _子族.update(_九陳)
 _新子觸發.update({'部分扣除': {' of the ', ' of them', ' of those', ' of these', ' of her ', ' of his ', ' of their '}, '純合計': {'total', 'in all', 'altogether', 'combined'}, '補整除': {'how many more'}})
 合族['陳述九族'] = tuple(_九陳)
+族們四 = 族們四 + [('陳述九族', _合族解('陳述九族'), '陳述九族')]
 _十禁 = re.compile('\\b(?:each|every|per|times|twice|double|triple|half|than|fewer|less|ratio|same (?:number|amount)|equally|evenly|share|split|percent|average|rest|remaining|remainder|wants?|wanted|plans?|planned|needs?|needed|would like|hopes?|if he had|if she had|cost|costs|price|instead|either|or|doubled|tripled|quadrupled|quintupled|halved|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?|fraction)\\b|\\b[a-z]+-(?:third|quarter|fourth|fifth|sixth|eighth|tenth)s?\\b|%|\\d\\.\\d|/')
 _十加動 = '(?:gets?|got|getting|finds?|found|receives?|received|buys?|bought|picks?|picked|collects?|collected|adds?|added|earns?|earned|wins?|won|makes?|made|bakes?|baked|catches?|caught|learns?|learned|loads?|loaded|puts?|put|places?|placed|stacks?|stacked|brings?|brought|takes?|took|saves?|saved|grows?|grew|plants?|planted|draws?|drew|cuts?|cut|is given|was given|were given|joins?|joined|came|comes|arrived?|arrives|went down|go down|signed up|scored|counted|ordered|prepared|sent|read|wrote|gives?|gave|hands?|handed)'
 _十減動 = '(?:sold|sells?|lost|loses?|ate|eats?|gave away|gives away|used|uses?|traded in|trades in|broke|breaks|threw away|throws away|spent|spends|donated|donates?|removed?|removes|took away|takes away|ate up|popped|pops?|dropped|drops?)'
@@ -6320,6 +8689,7 @@ _十陳 = {'單帳增減': 單帳增減}
 _子族.update(_十陳)
 _新子觸發.update({'單帳增減': {' more', 'another ', ' extra', 'end with', 'were sold', 'were eaten', 'are eaten'}})
 合族['陳述十族'] = tuple(_十陳)
+族們四 = 族們四 + [('陳述十族', _合族解('陳述十族'), '陳述十族')]
 
 def _十一開():
     return _十開() and os.environ.get('使用者規則十一') != '0'

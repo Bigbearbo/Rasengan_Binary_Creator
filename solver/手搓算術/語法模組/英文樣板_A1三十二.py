@@ -258,8 +258,197 @@ def _段鍵(片):
         return 片.strip()
     w = 片.split()[0] if 片 else ''
     return _原形(w) if w else None
+
+def 段加總(q):
+    if not _開('段加總'):
+        return None
+    if not re.search('(?i)\\bhow long\\b|\\bhow many (?:hours|minutes|days)\\b|\\bhow much (?:total )?time\\b|\\bwhat (?:is|was) the total\\b', q):
+        return None
+    s = _句們(q)
+    if len(s) < 2 or not s[-1].endswith('?'):
+        return None
+    問 = s[-1]
+    寬 = '--不要A1四十三段加總寬' not in sys.argv and __import__('os').environ.get('A1四十三') != '0'
+    問段 = None
+    if _數們(問):
+        return None
+    if not re.search(_問總程, 問, flags=re.I):
+        if not 寬:
+            return None
+        if re.search('(?i)^(?:what (?:is|was) the total (?:time|duration|length of time)|how much total time|how long (?:in total|altogether))\\b', 問):
+            pass
+        else:
+            mq = re.fullmatch('(?i)how long was (?:he|she|they|[A-Z][a-z]+) ((?:stuck in traffic|waiting in line|stuck|waiting|[a-z]+ing)(?: [a-z]+)?)\\?', 問)
+            if not mq:
+                return None
+            問段 = mq.group(1)
+    段 = {}
+    單位 = set()
+    用數 = 0
+    主們 = set()
+    for st in s[:-1]:
+        st = st.strip().rstrip('.')
+        if 寬:
+            st = re.sub('(?i)^then,? ', '', st)
+            mn = re.match("^([A-Z][a-z]+)(?:'s [a-z]+)? ", st)
+            if mn and mn.group(1) not in ('He', 'She', 'They', 'The', 'A', 'An', 'It', 'Then'):
+                主們.add(mn.group(1))
+            st = re.sub('^((?:[A-Z][a-z]+|He|She|They) )then ', '\\1', st)
+            mk = re.match(f'(?i)^(?:[A-Z][a-z]+|he|she|they) (?:spent|spends) (?P<k>{_K}) as (?:many {_時長}|long) (?P<a>[a-z]+(?: [a-z]+){{0,2}}?) as (?:he|she|they) did (?P<r>[a-z]+)(?: [a-z]+){{0,2}}$', st)
+            if mk:
+                k = _k(mk.group('k'))
+                a, r = (_段鍵(mk.group('a')), _段鍵(mk.group('r')))
+                if k is None or not a or (not r) or (a == r) or (a in 段):
+                    return None
+                段[a] = ('倍', k, r)
+                用數 += 1 if re.match('\\d|(?:two|three|four|five|six|seven|eight|nine|ten) times', mk.group('k')) else 0
+                continue
+        st = re.sub('^(?:[A-Z][a-z]+|He|She|They) ', '', st)
+        m = re.match(f'(?i)^(?P<a>.+?) for (?P<k>{_K}) as long as (?:he|she|they|it|[A-Z][a-z]+)(?: (?:was|were|is|did|does|spent))? (?P<r>[a-z]+)$', st) or (寬 and re.match(f'(?i)^(?P<a>.+?) for (?P<k>{_K}) as long as (?P<r>[a-z]+ing)$', st))
+        if m:
+            k = _k(m.group('k'))
+            a, r = (_段鍵(m.group('a')), _段鍵(m.group('r')))
+            if k is None or not a or (not r) or (a == r) or (a in 段):
+                return None
+            段[a] = ('倍', k, r)
+            用數 += 1 if re.match('\\d|(?:two|three|four|five|six|seven|eight|nine|ten) times', m.group('k')) else 0
+            continue
+        m = re.match(f'(?i)^(?:spent|spends|spend) (?P<n>{_數字}) (?P<u>{_時長}) (?P<a>[a-z]+(?: [a-z]+)?)$', st) or re.match(f'(?i)^(?P<a>[a-z]+(?: [a-z]+){{0,2}}?) (?:for )?(?P<n>{_數字}) (?P<u>{_時長})(?: [a-z]+){{0,3}}$', st)
+        if m and len(_數們(st)) == 1:
+            a = _段鍵(m.group('a'))
+            if not a or a in 段:
+                return None
+            段[a] = _值(m.group('n'))
+            單位.add(_單數(m.group('u')))
+            用數 += 1
+            continue
+        return None
+    if len(段) < 2 or len(單位) != 1 or 用數 != len(_數們(q)):
+        return None
+    值 = {}
+    for _ in range(len(段)):
+        for a, v in 段.items():
+            if isinstance(v, Fraction):
+                值[a] = v
+            elif v[2] in 值:
+                值[a] = v[1] * 值[v[2]]
+    if len(值) != len(段):
+        return None
+    u = next(iter(單位))
+    if 寬:
+        問名 = {n for n in re.findall('\\b[A-Z][a-z]+\\b', 問[3:]) if n not in ('He', 'She', 'They')}
+        if len(主們 | 問名) > 1:
+            return None
+    if 問段 is not None:
+        鍵 = _段鍵(問段)
+        if 鍵 not in 值:
+            return None
+        return _ok(值[鍵], '短句：各活動段＝具名變數（：塞車和開車是分開的兩段）', *[f'{a}＝{值[a]} {u}' for a in 段], f'所求：{鍵}＝{值[鍵]} {u}')
+    總 = sum(值.values())
+    return _ok(總, '短句：總行程＝各活動段相加（：塞車和開車是分開的兩段）', *[f'{a}＝{值[a]} {u}' + (f'（＝{段[a][1]}×{段[a][2]}；省略單位＝時長，沿用 {段[a][2]}）' if not isinstance(段[a], Fraction) else '') for a in 段], f"所求解析：trip＝{'＋'.join(段)}＝{總} {u}")
+
+def 每份(q):
+    if not _開('每份'):
+        return None
+    s = _句們(q)
+    if len(s) < 2 or not s[-1].endswith('?'):
+        return None
+    問 = s[-1]
+    m = re.match(f'(?i)^how many (?P<n>{_NUM})[- ]?(?P<u>[a-z]+) (?P<x>[a-z]+)\\b[^?]*\\?$', 問)
+    if not m or len(_數們(問)) != 1:
+        return None
+    u = _單數(m.group('u'))
+    份 = _值(m.group('n'))
+    總 = Fraction(0)
+    項 = []
+    用數 = 0
+    for st in s[:-1]:
+        for mm in re.finditer(f'(?i)(?:(?P<c>{_NUM}|an?) )?(?P<k>{_NUM})[- ]?(?P<u>[a-z]+)\\b', st):
+            if _單數(mm.group('u')) != u:
+                continue
+            c = mm.group('c')
+            cv = Fraction(1) if c is None or c.lower() in ('a', 'an') else _值(c)
+            v = cv * _值(mm.group('k'))
+            總 += v
+            項.append(f"{('' if c is None or c.lower() in ('a', 'an') else c + '×')}{mm.group('k')}")
+            用數 += (0 if c is None or c.lower() in ('a', 'an') else 1) + 1
+    if not 項 or 用數 != len(_全數(q)) - 1:
+        return None
+    v = 總 / 份
+    步 = [f"短句：總量＝{'＋'.join(項)}＝{總} {u}；一份＝{份} {u}", f'所求解析：每份 → 份數＝總量÷一份＝{總}÷{份}']
+    if v.denominator != 1:
+        return None
+    return _ok(v, *步, f'＝{v}')
 _屬詞 = '(?:share|age|money|weight|savings|salary|portion|part|amount|allowance|earnings|height|score)'
 _合句 = f'^(?P<a>[A-Z][a-z]+) and (?P<b>[A-Z][a-z]+) (?:(?:have|has|had) a (?:combined|total) (?:age|total|weight|amount|sum)(?: of [a-z ]+)? of|(?:together|combined) (?:own|owns|have|has|had|earn|earned|weigh|weighed|are)|(?:have|had|own|earned|weigh) a total of|shared|share|split) (?P<d>\\$)?(?P<n>{_NUM})(?: [a-z]+){{0,3}}?$'
+
+def 和約束(q):
+    if not _開('和約束'):
+        return None
+    if not re.search('(?i)\\b(?:combined|total|together|shared|share|split|sum)\\b', q):
+        return None
+    try:
+        B = _A31._帳()
+    except Exception:
+        return None
+    sp = B.sp
+    q2 = re.sub(f"\\b([A-Z][a-z]+)['’]s {_屬詞}\\b", '\\1', q)
+    q2 = re.sub("\\b([A-Z][a-z]+)['’]s(?=[.?,]|\\s*$)", '\\1', q2)
+    s = _句們(q2)
+    if len(s) < 2:
+        return None
+    問 = s[-1]
+    mi = re.match('(?i)^(?:if|given that) (?:you know that )?(?P<c>[^,]+), (?:then )?(?P<q>.*)$', 問)
+    陳述 = s[:-1] + ([mi.group('c')] if mi else [])
+    if mi:
+        問 = mi.group('q')
+    if not re.match('(?i)(?:how|what|calculate|find)\\b', 問):
+        return None
+    合 = 0
+    for st in 陳述:
+        st = re.sub('(?i)^(?:if )?(?:you know that |we know that )', '', st.strip().rstrip('.'))
+        m = re.match(_合句, st)
+        if m and len(_數們(st)) == 1:
+            a, b = (m.group('a'), m.group('b'))
+            B.eqs.append(sp.Eq(B.變(a) + B.變(b), _值(m.group('n'))))
+            合 += 1
+            continue
+        m = re.match(f"(?i)^the (?:sum|total) of (?:the ages of )?(?P<L>[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+)(?:['’]s?)?(?: ages?)? (?:is|was|are) (?P<n>{_NUM})(?: years(?: old)?)?$", st)
+        if m and len(_數們(st)) == 1:
+            名 = re.findall('[A-Z][a-z]+', m.group('L'))
+            B.eqs.append(sp.Eq(sum((B.變(x) for x in 名)), _值(m.group('n'))))
+            合 += 1
+            continue
+        st = re.sub(f'(?i)\\b({_K}) as old as\\b', '\\1 as many as', st)
+        for 子 in _A31._子句們(st):
+            ms = re.match('^(?P<s>[A-Z][a-z]+)\\b(?P<rest>.*)$', 子.strip())
+            if not ms or ms.group('s') not in B.名:
+                return None
+            鍵 = ms.group('s')
+            if 鍵 in B.有值:
+                return None
+            if not _A31._讀關係(B, 鍵, ms.group('rest').strip()):
+                return None
+            B.有值.add(鍵)
+            B.前 = 鍵
+    if 合 != 1 or not 2 <= len(B.名) <= 4 or len(B.eqs) != len(B.名):
+        return None
+    if B.用數 + 合 != len(_數們(q2)) - len(_數們(問)) or _數們(問):
+        return None
+    名們 = [k for k in B.序 if re.search(f'\\b{k}\\b', 問)]
+    if len(名們) != 1:
+        return None
+    sol = sp.solve(B.eqs, list(B.名.values()), dict=True)
+    if len(sol) != 1:
+        return None
+    v = sp.nsimplify(B.名[名們[0]].subs(sol[0]))
+    if v.free_symbols:
+        return None
+    v = Fraction(str(v))
+    if v <= 0 or (v.denominator != 1 and '$' not in q):
+        return None
+    式 = '；'.join((f'{k}＝{sp.nsimplify(B.名[k].subs(sol[0]))}' for k in B.序))
+    return _ok(v, f"短句：具名變數 {'、'.join(B.序)}；合計等式＋關係等式 {len(B.eqs)} 條", f'解：{式}', f'所求解析：具名量 {名們[0]}＝{v}')
 _量單 = '(?:minutes?|hours?|seconds?|days?|ounces?|oz|quarts?|gallons?|liters?|litres?|cups?|pints?|pounds?|grams?|kilograms?|kg|inch(?:es)?|feet|foot|yards?|meters?|miles?|pages?|calories?)'
 _單正 = {'oz': 'ounce', 'feet': 'foot', 'inches': 'inch', 'kg': 'kilogram', 'litre': 'liter'}
 
@@ -278,7 +467,72 @@ def _換(u, 目):
     import 常識工具
     r = 常識工具.查(u, 目)
     return Fraction(r[0]) if r else None
-族們 = (('時序帳', 時序帳),)
+
+def 件量和(q):
+    if not _開('件量和'):
+        return None
+    s = _句們(q)
+    if len(s) < 2 or not s[-1].endswith('?'):
+        return None
+    問 = s[-1]
+    if _全數(問):
+        return None
+    m = re.match(f'(?i)^how (?:many (?P<u>{_量單})|long|much time)\\b(?:(?! each| per| left| more| less| remain).)*\\?$', 問)
+    if not m:
+        return None
+    項 = []
+    用 = 0
+    for st in s[:-1]:
+        for mm in re.finditer(f'(?i)\\b(?P<c>{_NUM}|an?|one|two|three|four|five|six|seven|eight|nine|ten)[ ,]+(?P<k>{_NUM})[- ](?P<u>{_量單})\\b(?P<x> [a-z]+)?', st):
+            c = mm.group('c').lower()
+            cv = Fraction(1) if c in ('a', 'an') else _值(c)
+            項.append((cv, _值(mm.group('k')), _單(mm.group('u'))))
+            用 += (0 if c in ('a', 'an') else 1) + 1
+    if len(項) < 2 or 用 != len(_全數(q)):
+        return None
+    if m.group('u'):
+        目 = _單(m.group('u'))
+    else:
+        目 = 項[0][2]
+        if 目 not in ('minute', 'hour', 'second', 'day'):
+            return None
+    總 = Fraction(0)
+    步 = []
+    for c, k, u in 項:
+        f = _換(u, 目)
+        if f is None:
+            return None
+        總 += c * k * f
+        步.append(f'{c}×{k} {u}' + (f'（×{f} → {目}）' if f != 1 else ''))
+    return _ok(總, f"短句：{'；'.join(步)}", f'所求解析：總量＝Σ 件數×每件量＝{總} {目}')
+
+def 百分比佔比(q):
+    if not _開('百分比佔比'):
+        return None
+    s = _句們(q)
+    if len(s) < 2 or not s[-1].endswith('?'):
+        return None
+    問 = s[-1]
+    m = re.match('(?i)^what (?:percent|percentage) of (?:the |all (?:the )?)?(?P<w>[a-z ]+?) (?:are|were|is|was|do|did|does|prefer|prefers|like|likes|chose|have|has)(?P<not> not)? (?P<x>[a-z ]+)\\?$', 問)
+    if not m or _全數(問):
+        return None
+    if re.search('(?i)\\b(?:total|in all|altogether|each|per|more|less|than|percent|%)\\b', ' '.join(s[:-1])):
+        return None
+    項 = []
+    for st in s[:-1]:
+        for mm in re.finditer(f'(?i)\\b(?P<n>{_NUM})(?P<t>(?: [a-z]+)+)', st):
+            項.append((_值(mm.group('n')), mm.group('t').strip().lower()))
+    if len(項) < 2 or len(項) != len(_全數(q)):
+        return None
+    x = _單數(m.group('x').split()[-1])
+    中 = [(n, t) for n, t in 項 if x in {_單數(w) for w in t.split()}]
+    if len(中) != 1:
+        return None
+    總 = sum((n for n, _ in 項))
+    部 = 中[0][0] if not m.group('not') else 總 - 中[0][0]
+    v = 部 * 100 / 總
+    return _ok(v, f"短句：{'；'.join((f'{t}＝{n}' for n, t in 項))}；全部＝各類相加＝{總}", f"所求解析：{('not ' if m.group('not') else '')}{x} 的佔比＝100×{部}÷{總}" + (f'（補集＝全部−{x}）' if m.group('not') else ''), f'＝{v}%')
+族們 = (('時序帳', 時序帳), ('段加總', 段加總), ('每份', 每份), ('和約束', 和約束), ('件量和', 件量和), ('百分比佔比', 百分比佔比))
 觸發詞 = {'百分比佔比': {'what percent'}, '和約束': {'combined', 'share', 'shared', 'split', 'sum', 'together', 'total'}, '段加總': {' the total', 'days', 'hours', 'how long', 'minutes', 'time'}}
 
 def 試(q):

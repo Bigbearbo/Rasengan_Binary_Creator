@@ -1113,6 +1113,102 @@ def _額(t, 帳, 上額, 價, 錢, 物, x):
             return (tot, len(items), 0)
     return None
 _人詞 = '(?:people|persons?|friends?|kids?|children|students?|daughters?|sons?|nephews?|nieces?|guests?|members?|brothers?|sisters?|cousins?|players?|workers?)'
+
+def 總量分配(q):
+    p = _拆題(q)
+    if not p:
+        return None
+    陳, 問 = p
+    文 = 正(' '.join(陳))
+    問 = 正(問)
+    文 = re.sub('(?i)\\b(\\d+) dozen\\b', lambda m: str(int(m.group(1)) * 12), 文)
+    用 = 0
+    容 = None
+    已 = set()
+    m = re.search('(?i)\\b(?:a|one|each|the) ([a-z]+(?: of [a-z]+| [a-z]+)?) (?:can )?(?:fit|fits|hold|holds|cover|covers|contain|contains|carry|carries) (\\d+(?:\\.\\d+)?) ([a-z]+(?: [a-z]+)?)(?: for (?:one|each|a) [a-z]+(?: of [a-z]+)?)?', 文)
+    if m:
+        容 = (_F(m.group(2)), _頭(m.group(3)), '容器', _頭(m.group(1).split(' of ')[0]) or m.group(1).split(' of ')[0].lower())
+        已.add(m.start(2))
+    m2 = re.search('(?i)\\bcan make (?:a|one) ([a-z]+) (?:from|with|using) (\\d+(?:\\.\\d+)?) ([a-z]+(?: of [a-z]+)?)', 文)
+    if m2:
+        容 = (_F(m2.group(2)), _頭(m2.group(3).split(' of ')[-1]), '原料', _頭(m2.group(1)))
+        已.add(m2.start(2))
+    m3 = re.search('(?i)\\bcan [a-z]+ (\\d+) ([a-z]+) (?:using|with|from) (?:one|a|each) ([a-z]+)', 文)
+    if m3:
+        容 = (_F(m3.group(1)), _頭(m3.group(3)), '產出', _頭(m3.group(2)))
+        已.add(m3.start(1))
+    人 = None
+    mp = re.search(f'(?i)\\b(?:to|among|between) (?:her|his|their|the) (\\d+) ([a-z]+) and (\\d+) ([a-z]+)\\b', 文)
+    if mp and re.fullmatch(_人詞, mp.group(2)) and re.fullmatch(_人詞, mp.group(4)):
+        人 = int(mp.group(1)) + int(mp.group(3))
+        用 += 2
+        已 |= {mp.start(1), mp.start(3)}
+    mp = re.search(f'(?-i:[A-Z][a-z]+) (?:with|and) (?:his|her) (\\d+) {_人詞}\\b', 文)
+    if mp:
+        人 = int(mp.group(1)) + 1
+        用 += 1
+        已.add(mp.start(1))
+    if 容 is None and 人 is None:
+        return _拒('沒有容量或人數')
+    if 人 is None:
+        for mh in re.finditer(f'(?i)\\b(?:her|his|their) (\\d+) {_人詞} (?:use|uses|used|have|has|eat|eats)\\b', 文):
+            用 += 1
+            已.add(mh.start(1))
+    U = 容[1] if 容 else None
+    if U is None:
+        mq = re.search('(?i)how many ([a-z]+(?: [a-z]+)?) (?:did|does|do|will|would|can|should)\\b', 問)
+        U = _頭(mq.group(1)) if mq else None
+    T = Fraction(0)
+    步 = []
+    組 = {}
+    for mg in re.finditer('(?i)\\b(?:has|have|had|ordered|bought|are|were|with) (\\d+) ([a-z]+?)s?\\b(?=[.,]| and)', 文):
+        組[_單(mg.group(2))] = int(mg.group(1))
+    for me in re.finditer('(?i)\\b(?:each|every|per) ([a-z]+) (?:had|has|have|takes? up|holds?|contains?|is|weighs?|of [a-z ]+ takes? up) (\\d+(?:\\.\\d+)?) ([a-z]+(?: [a-z]+)?)', 文):
+        g = _單(me.group(1))
+        if g in 組 and 組[g]:
+            T += 組[g] * _F(me.group(2))
+            用 += 2
+            步.append(f'{組[g]} {g} × {me.group(2)} {me.group(3)}')
+            U = U or _頭(me.group(3))
+            mg2 = re.search(f'(?i)\\b(\\d+) {re.escape(g)}', 文)
+            已 |= {me.start(2)} | ({mg2.start(1)} if mg2 else set())
+            組[g] = None
+    for mi in re.finditer('(?<![\\w./])(\\d+(?:\\.\\d+)?) ((?:spools? of |pounds? of |cups? of |bags? of |bottles? of )?[a-z]+(?: (?!(?:in|on|at|for|to|of|and|from|with|by|per|each)\\b)[a-z]+)?)', 文):
+        if mi.start() in 已:
+            continue
+        u = _頭(re.sub('(?i)^(?:spools?|pounds?|cups?|bags?|bottles?) of ', '', mi.group(2)))
+        if U and u and (u == U or u.split()[-1] == U.split()[-1] or U.split()[-1] in u.split()):
+            T += _F(mi.group(1))
+            用 += 1
+            步.append(f'{mi.group(1)} {u}')
+    if 人 is None and 容:
+        mi2 = None
+    數 = len(_數們(文))
+    if 容:
+        用 += 1 if 容[2] != '產出' else 1
+    if 用 != 數 or _數們(問):
+        return _拒(f'數字沒吃完 {用}≠{數}')
+    if T <= 0:
+        return _拒('沒有總量')
+    ql = 問.lower()
+    if 人 and re.search('\\beach (?:person|one|of them|[a-z]+ or [a-z]+|nephew|niece|friend|kid|child|student)\\b', ql):
+        v = T / 人
+        if v.denominator != 1:
+            return _拒('每人不整除')
+        return _ok(v, [f"短句：總量＝{'＋'.join(步)}＝{T}", f'人數＝{人}', f'所求：每人＝{T}÷{人}＝{v}'])
+    if 容 and 人 is None:
+        C, U, 種, 件 = 容
+        if 種 == '容器' and re.search(f'\\bhow many {re.escape(件.split()[-1])}s?\\b.*\\bneed', ql) or (種 == '容器' and re.search('\\bhow many (?:loads|gallons|boxes|trips|bags|crates|cans|bottles|shelves)\\b.*\\bneed', ql)):
+            import math
+            v = Fraction(math.ceil(T / C))
+            return _ok(v, [f"短句：總量＝{'＋'.join(步)}＝{T} {U}", f'每{件}裝 {C}', f'所求：⌈{T}÷{C}⌉＝{v}'])
+        if 種 == '原料' and re.search(f'\\bhow many {re.escape(件)}s?\\b.*\\b(?:make|knit|bake|build)\\b', ql):
+            v = Fraction(int(T // C))
+            return _ok(v, [f"短句：原料＝{'＋'.join(步)}＝{T} {U}", f'每個{件}要 {C}', f'所求：⌊{T}÷{C}⌋＝{v}'])
+        if 種 == '產出' and re.search(f'\\bhow many {re.escape(件)}s?\\b.*\\b(?:make|knit|bake|build)\\b', ql):
+            v = T * C
+            return _ok(v, [f"短句：原料＝{'＋'.join(步)}＝{T} {U}", f'每 1 {U} 做 {C} 個{件}', f'所求：{T}×{C}＝{v}'])
+    return _拒('問句不合')
 _我48 = 'A1線第四十八任'
 
 def 全關48():
@@ -1338,6 +1434,471 @@ def 比例分配(q):
     else:
         return _拒('問句不是較大／較小')
     return _ok(v, [f'短句：{N} 分成 {a}:{b}', f'每份＝{每}', f'所求＝{v}'])
+
+def 缺項補足(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    if not re.match('(?i)how many\\b', 問) or not re.search('(?i)\\b(?:need|needs|must|should|still|reach|complete|meet|goal|to have|to add)\\b', 問):
+        return None
+    首 = 陳[0]
+    if not re.search('(?i)\\b(?:needs?|wants?|plans?|preparing|aims?|hopes?|goal|target)\\b', 首):
+        return _拒('首句不是目標')
+    nf = _數48(首)
+    if len(nf) != 1:
+        return _拒('目標句數字不是一個')
+    N = nf[0]
+    全 = ' '.join(陳)
+    if re.search('(?i)\\b(?:each|per|every|times|twice|gave|give|gives|ate|eat|sold|sell|used|lost|broke|spent|took|left|remain\\w*)\\b|%|\\d/\\d', 全 + ' ' + 問):
+        return _拒('有乘除或減少')
+    項 = []
+    for s in 陳[1:]:
+        for m in re.finditer('(?<![\\w./])(\\d+(?:\\.\\d+)?) ([a-z][a-z\\-]*(?: (?!and\\b|to\\b|for\\b|in\\b|on\\b|at\\b|so\\b|with\\b|from\\b)[a-z][a-z\\-]*)?)', s):
+            項.append((_F(m.group(1)), m.group(2)))
+        if not re.search('(?i)\\b(?:has|have|had|already|also|put|picked|gathered|selected|hung|placed|baked|collected|bought|made|added|got|so far|found|packed)\\b', s):
+            return _拒('已有句動詞不明')
+    if len(項) < 2 or len(項) != len(_數48(全)) - 1:
+        return _拒('已有項數字不合')
+    for x in _數48(問):
+        if x != N:
+            return _拒('問句多了數字')
+    mq = re.match('(?i)how many ([a-z][a-z\\-]*(?: [a-z][a-z\\-]*)?) (?:does|do|did|must|should|will|is|are|can)\\b', 問)
+    if not mq:
+        return _拒('問句讀不出物')
+    C = mq.group(1).lower()
+    if any((C == x[1].lower() for x in 項)):
+        return _拒('問的是已有項')
+    if any((_幹(x[1].split()[0]) in _單位 or x[1].split()[0].lower() in ('minutes', 'hours', 'days', 'dollars', 'cents', 'weeks') for x in 項)):
+        return _拒('已有項是單位（時間／錢）')
+    mN = re.search('(?<![\\w./])\\d+(?:\\.\\d+)? (?:pieces of |kinds of |types of )?([a-z]+)', 首)
+    if mN:
+        try:
+            import 常識.集合 as _集
+        except Exception:
+            _集 = None
+        if _集 is not None:
+            目 = _幹(mN.group(1))
+            if _集.屬於(_幹(C.split()[-1]), 目).get('值') == 1 and any((_集.屬於(_幹(x[1].split()[-1]), 目).get('值') == 0 for x in 項)):
+                return _拒('已有項不屬於目標類（常識）')
+    v = N - sum((x[0] for x in 項))
+    if v <= 0:
+        return _拒('不缺')
+    return _ok(v, [f'短句：目標＝{N}', '已有：' + '＋'.join((f'{x[0]} {x[1]}' for x in 項)), f'所求：{C}＝{N}−{sum((x[0] for x in 項))}＝{v}'])
+
+def 分數加入(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    mf = re.search('(?i)\\b(\\d+/\\d+) of (?:the |her |his |their |those |these )?(?:[a-z]+ )?(?:are|is|were|have|has|carry|carries|contain) ([a-z\\- ]+)', 全)
+    mk = re.search('(?i)\\b(\\d+) (?:more|extra|additional) ([a-z\\-]+)', 全)
+    if not mf or not mk:
+        return None
+    數 = _數們(全)
+    if len(數) != 3 or _數們(問):
+        return _拒('數字不是三個')
+    f, k = (_F(mf.group(1)), _F(mk.group(1)))
+    其 = [x for x in 數 if x not in (mf.group(1), mk.group(1))]
+    if len(其) != 1 or 全.find(其[0]) > mf.start():
+        return _拒('總數位置不合')
+    N = _F(其[0])
+    屬 = [w for w in _詞們(mf.group(2)) if w not in _停48 and w not in ('them', 'it', 'one', 'on')]
+    if not 屬:
+        return None
+
+    def 同根(w):
+        return any((w[:5] == x[:5] and len(w) >= 3 for x in 屬))
+    mq = re.match('(?i)how many ([a-z\\-]+)\\b', 問)
+    if not 同根(_幹(mk.group(2))) or not mq or (not 同根(_幹(mq.group(1)))):
+        return _拒('屬性對不上')
+    mn = re.match(' ([a-z]+)\\b', 全[mk.end():])
+    物們 = {_幹(w) for w in re.findall('(?<![\\w./])\\d+ ((?:[a-z]+ )?[a-z]+)', 全[:mf.start()])[0].split()} if re.findall('(?<![\\w./])\\d+ ((?:[a-z]+ )?[a-z]+)', 全[:mf.start()]) else set()
+    物們 |= {_幹(w) for w in mf.group(0).split()[2:4]}
+    if mn and mn.group(1).lower() not in _停48 and (mn.group(1).lower() not in ('on', 'for', 'from', 'at')) and (_幹(mn.group(1)) not in 物們):
+        return _拒('加入的物對不上')
+    if re.search('(?i)\\b(?:gave|ate|sold|lost|used|broke|took|removed|spent|left|remain)\\b', 全 + ' ' + 問):
+        return _拒('有減少')
+    v = f * N + k
+    if not _整(v):
+        return _拒('不整')
+    return _ok(v, [f'短句：總數＝{N}；{f} 是 {mf.group(2).strip()} → {f * N}', f'又加 {k}', f'所求：{f * N}＋{k}＝{v}'])
+
+def 百分比補集(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    數 = _數們(全)
+    mp = re.search('(?<![\\w.])(\\d+(?:\\.\\d+)?)%', 全)
+    if not mp or len(數) != 2 or _數們(問) or (not re.match('(?i)how many\\b', 問)):
+        return None
+    pct = _F(mp.group(1)) / 100
+    if not 0 < pct < 1:
+        return None
+    k = _F([x for x in 數 if x != mp.group(1)][0]) if len(set(數)) == 2 else None
+    if k is None:
+        return None
+    qs = 問.lower()
+    mt = re.search('(?i)\\b(?:earned|scored|got|achieved|received) (?:a )?\\d+(?:\\.\\d+)?% (?:on|in) (?:a|an|the|his|her) ([a-z ]+?)\\.? (?:He|She|They) (?:had|got|answered|missed) (\\d+) ([a-z]+ )?(?:incorrect|wrong|incorrectly)\\b', 全)
+    if mt:
+        mq = re.search('(?i)\\bhow many ([a-z]+) (?:were|are|was) (?:on|in) the\\b', 問)
+        if not mq:
+            return _拒('考試問句不合')
+        if mt.group(3) and _幹(mt.group(3).strip()) != _幹(mq.group(1)):
+            return _拒('錯的東西對不上')
+        v = k / (1 - pct)
+        return _ok(v, [f'短句：對 {pct * 100}%、錯 {k}', f'所求：總＝{k}÷{1 - pct}＝{v}']) if _整(v) else _拒('不整')
+    mb = re.search('(?i)\\b\\d+(?:\\.\\d+)?% of the ([a-z]+) (?:are|were|is) ([a-z]+) and there (?:are|were) (\\d+) ([a-z]+)(?: [a-z]+)?\\b', 全)
+    _人們 = {'adult', 'man', 'men', 'woman', 'women', 'boy', 'girl', 'male', 'female', 'child', 'children', 'kid', 'teenager', 'senior', 'student', 'member', 'teacher', 'volunteer', 'parent', 'player', 'worker', 'employee', 'guest', 'freshman', 'sophomore', 'junior'}
+    if mb and mb.group(2).lower() != mb.group(4).lower():
+        甲, 乙 = (mb.group(2).lower(), mb.group(4).lower())
+        if _幹(乙) not in _人們 or _幹(甲) not in _人們:
+            return _拒('補集兩類不是人')
+        全數 = k / (1 - pct)
+        if re.search(f'\\b{甲}\\b', qs) and (not re.search(f'\\b{乙}\\b', qs)):
+            v = 全數 * pct
+        elif re.search(f'\\bhow many {mb.group(1).lower()}\\b', qs) or re.search('\\b(?:in total|total|altogether)\\b', qs):
+            v = 全數
+        else:
+            return _拒('問句不合')
+        return _ok(v, [f'短句：{甲} {pct * 100}%、{乙}＝{k}', f'全＝{k}÷{1 - pct}＝{全數}', f'所求＝{v}']) if _整(v) else _拒('不整')
+    mN = re.search('(?i)\\b(?:asked|polled|surveyed|mailed [a-z ]+ to|sent [a-z ]+ to|interviewed) (\\d+) ([a-z]+(?: [a-z]+)?)', 全)
+    ma = re.search('(?i)\\b\\d+(?:\\.\\d+)?% of (?:the )?([a-z]+)(?: who [a-z]+)? (?:were|are|reported|said|preferred|chose|answered|have|had|owned) ([a-z\\- ]+)', 全)
+    if mN and ma and (_F(mN.group(1)) == k):
+        甲詞 = set(_詞們(ma.group(2))) - _停48 - {'they', 'having', 'a', 'that', 'preferred', 'said', 'reported', 'prefer', 'chose', 'choose', 'answered', 'answer', 'owned', 'own', 'say', 'report', 'like', 'liked'}
+        問詞 = set(_詞們(問))
+        if 甲詞 & 問詞:
+            return _拒('問的是甲本身（不收）')
+        if not re.search('(?i)\\b(?:were|are|reported|said|preferred|prefer|prefers|chose|choose|like|likes|had|have|did)\\b', 問):
+            return _拒('問句不合')
+        v = k * (1 - pct)
+        return _ok(v, [f'短句：全＝{k}；{pct * 100}% 是 {ma.group(2).strip()}', f'所求：其餘＝{k}×{1 - pct}＝{v}']) if _整(v) else _拒('不整')
+    return _拒('百分比補集句型不合')
+
+def 留下平分(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    m = re.search('(?i)\\b(\\d+) ([a-z][a-z ]*?)\\b[^.]*\\. [^.]*?\\b(?:set aside|gave|reserved|kept|saved|took out|put aside|ate|used) (\\d+)\\b[^.]*?\\b(?:divided|split|distributed|shared|divides|splits|distributes|shares|sorted) the (?:remaining|rest|leftover|remainder)(?: [a-z]+)?(?: ones)? (?:equally|evenly) (?:among|between|into) (?:his |her |their |the )?(\\d+) ([a-z ]+?)$', 全.rstrip('.'))
+    if not m:
+        return None
+    if len(_數們(全)) != 3 or _數們(問) or (not re.search('(?i)\\beach\\b', 問)):
+        return _拒('數字或問句不合')
+    N, k, n = (_F(m.group(1)), _F(m.group(3)), _F(m.group(4)))
+    v = (N - k) / n
+    if not _整(v):
+        return _拒('不整除')
+    return _ok(v, [f'短句：{N}−{k}＝{N - k}', f'平分給 {n}', f'所求：{N - k}÷{n}＝{v}'])
+
+def 每期日量(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    率s = re.findall('(?i)\\b(\\d+(?:\\.\\d+)?) ([a-z]+(?: of [a-z]+)?(?: [a-z]+)?) (?:every day|each day|daily|a day|per day|each evening|every evening|each morning|every morning|each night|every night)\\b', 全)
+    if len(率s) != 1 or len(_數們(全)) != 1:
+        return None
+    r = _F(率s[0][0])
+    mq0 = re.match('(?i)how many ([a-z]+)\\b', 問)
+    if not mq0:
+        return None
+    if _幹(mq0.group(1)) not in set(_詞們(率s[0][1])):
+        return _拒('問的物和率的物對不上')
+    mm = re.search('(?i)\\b(?:in|during|for) (?:the month of )?(' + '|'.join(_月48) + ')\\b(?:,? assuming (\\d+) days)?', 問)
+    if mm and len(re.findall('(?i)\\b(?:' + '|'.join(_月48) + ')\\b', 問)) == 1:
+        d = _F(mm.group(2)) if mm.group(2) else _F(_月48[mm.group(1).lower()])
+        if _數們(問) and (not mm.group(2)):
+            return _拒('問句多數字')
+        if mm.group(1).lower() == 'february' and (not mm.group(2)) and re.search('(?i)\\bleap\\b', t):
+            return _拒('閏年')
+        v = r * d
+        return _ok(v, [f'短句：每天 {r}', f'{mm.group(1)} {d} 天', f'所求：{r}×{d}＝{v}'])
+    mw = re.search('(?i)\\bin (\\d+) weeks?\\b', 問)
+    天 = re.findall(f'\\b{_週48}\\b', 全)
+    if mw and len(_數們(問)) == 1 and 天 and re.search(f'(?i)\\bevery {_週48}(?:,? (?:and )?{_週48})*\\b', 全):
+        n = len(set((x.rstrip('s') for x in 天)))
+        w = _F(mw.group(1))
+        v = r * n * w
+        return _ok(v, [f'短句：每天 {r}', f'每週 {n} 天', f'所求：{r}×{n}×{w}＝{v}'])
+    return _拒('每期日量 問句不合')
+
+def 時數單價(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    if not re.search('(?i)\\b(?:total|pay|pays|spend|spends|earn|earnings|make|receive|cost|altogether|in all)\\b', 問) or _數們(問):
+        return None
+    mr = list(re.finditer('(?i)\\b(\\d+(?:\\.\\d+)?) (?:per hour|an hour|a hour|every hour|each hour|for each hour|for every hour)\\b|\\b(?:each|every) hour(?: of [a-z ]+?)? costs (\\d+(?:\\.\\d+)?)\\b|\\b(\\d+(?:\\.\\d+)?) for (?:each|every) hour\\b|\\bmakes (\\d+(?:\\.\\d+)?) every hour\\b', 全))
+    if len(mr) != 1:
+        return None
+    r = _F(next((g for g in mr[0].groups() if g)))
+    數 = _數48(全)
+    if re.search(f'\\b{_週48}\\b', 問):
+        return _拒('問句限定了某幾天')
+    名們 = {w for w in re.findall('\\b[A-Z][a-z]+\\b', 全) if not re.fullmatch(_週48, w) and w not in ('He', 'She', 'They', 'Last', 'Each', 'Every', 'The', 'Her', 'His', 'On', 'In', 'It')}
+    if len({w.replace("'s", '') for w in 名們}) > 1:
+        return _拒('不只一個人')
+    mh = re.search('(?i)\\b(\\d+(?:\\.\\d+)?) hours? (?:each day|a day|daily|per day|every day) (?:for|over) (\\d+) days\\b', 全)
+    if mh and len(數) == 3:
+        h, d = (_F(mh.group(1)), _F(mh.group(2)))
+        v = h * d * r
+        return _ok(v, [f'短句：{h} 小時/天 × {d} 天＝{h * d} 小時', f'每小時 {r}', f'所求：{h * d}×{r}＝{v}'])
+    段 = re.findall(f'(?i)\\b(\\d+(?:\\.\\d+)?)(?: hours?)?(?: [a-z]+ing(?: [a-z]+)?)? on ({_週48})\\b', 全)
+    if len(段) >= 2 and len(數) == len(段) + 1 and (len({x[1] for x in 段}) == len(段)):
+        s = sum((_F(x[0]) for x in 段))
+        v = r * s
+        return _ok(v, [f'短句：每小時 {r}', '時數：' + '＋'.join((x[0] for x in 段)) + f'＝{s}', f'所求：{r}×{s}＝{v}'])
+    return _拒('時數單價 句型不合')
+
+def 工時件數(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    md = re.search('(?i)\\b(\\d+)-hour shifts?\\b|\\b(\\d+(?:\\.\\d+)?) hours (?:at [a-z ]+? )?(?:each day|a day|daily|per day|every day)\\b', 全)
+    mt = re.search('(?i)\\b(?:needs|takes|requires|need|take)(?: him| her| them)? (\\d+(?:\\.\\d+)?) hours? to [a-z]+ (\\d+|a|an|one) ([a-z\\- ]+?)\\.?$|\\bIt takes (?:him|her|them) (\\d+(?:\\.\\d+)?) hours? to [a-z]+ (\\d+|a|an|one) ([a-z\\- ]+?)\\.?$', 全)
+    if not md or not mt:
+        mt = None
+        for s in 陳:
+            mt = re.search('(?i)\\b(?:needs|takes|requires)(?: him| her| them)? (\\d+(?:\\.\\d+)?) hours? to [a-z]+ (\\d+|a|an|one) ([a-z\\- ]+?)\\.?$|\\bIt takes (?:him|her|them) (\\d+(?:\\.\\d+)?) hours? to [a-z]+ (\\d+|a|an|one) ([a-z\\- ]+?)\\.?$', s)
+            if mt:
+                break
+        if not md or not mt:
+            return None
+    h = _F(md.group(1) or md.group(2))
+    g = mt.groups()
+    tt = _F(g[0] or g[3])
+    kk = g[1] or g[4]
+    k = _F(1) if kk.lower() in ('a', 'an', 'one') else _F(kk)
+    物 = (g[2] or g[5]).strip()
+    mq = re.search('(?i)\\bhow many ([a-z\\- ]+?) (?:can|could|will|would|does|do|did)\\b.*\\bin (\\d+) days\\b', 問)
+    if not mq:
+        return _拒('問句不合')
+    if _幹(mq.group(1).split()[-1]) not in (_幹(物.split()[-1]), _幹(物.split()[0])):
+        return _拒('問的物對不上')
+    if len(_數們(全)) != (3 if kk.lower() not in ('a', 'an', 'one') else 2):
+        return _拒('數字不合')
+    d = _F(mq.group(2))
+    v = h / tt * k * d
+    if not _整(v):
+        return _拒('不整')
+    return _ok(v, [f'短句：每天 {h} 小時', f'{tt} 小時做 {k} 個 → 每天 {h / tt * k}', f'所求：×{d} 天＝{v}'])
+
+def 包內分數(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    m = re.search('(?i)\\b(\\d+) ([a-z]+) of ([a-z]+)\\.? (?:Each|every) ([a-z]+) (?:contains|holds|has|have) (\\d+) ([a-z]+), and (\\d+/\\d+) of (?:them|those [a-z]+|the [a-z]+) (?:are|is) ([a-z\\-]+)\\b', 全)
+    if not m or len(_數們(全)) != 3 or _數們(問):
+        return None
+    if _幹(m.group(2)) != _幹(m.group(4)):
+        return _拒('包名對不上')
+    n, k, f = (_F(m.group(1)), _F(m.group(5)), _F(m.group(7)))
+    甲 = m.group(8).lower()
+    qs = 問.lower()
+    mq = re.match('how many ((?:non-)?[a-z\\-]+)(?: ([a-z]+))?\\b', qs)
+    if not mq:
+        return None
+    if re.search(f'\\b(?:non-{甲}|not {甲})\\b', qs):
+        補 = True
+    elif re.search(f'\\b{甲}\\b', qs):
+        補 = False
+    elif mq.group(2) and _幹(mq.group(2)) == _幹(m.group(6)) and (mq.group(1) not in ('more', 'of', 'total')):
+        補 = True
+    else:
+        return _拒('問句不合')
+    全數 = n * k
+    v = 全數 * (1 - f) if 補 else 全數 * f
+    if not _整(v):
+        return _拒('不整')
+    return _ok(v, [f'短句：{n}×{k}＝{全數}', f'{f} 是 {甲}', f"所求：{('非' if 補 else '')}{甲}＝{v}"])
+
+def 部分免費(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    m = re.search('(?i)\\b(\\d+) ([a-z]+(?: [a-z]+)?) (?:costing|at|for|priced at) (\\d+(?:\\.\\d+)?) (?:apiece|each|per [a-z]+|a [a-z]+|an [a-z]+)\\b,? (?:but|with|and) (\\d+) (of them |of those |[a-z]+ )?(?:are |is |were )?(?:included at no cost|free|provided free of charge|free of charge|at no charge|complimentary|offered free)\\b', 全)
+    if not m or len(_數們(全)) != 3 or _數們(問):
+        return None
+    if m.group(5) and (not m.group(5).startswith('of ')) and (_幹(m.group(5).strip()) != _幹(m.group(2).split()[-1])):
+        return _拒('免費的東西對不上')
+    if not re.search('(?i)\\b(?:total|pay|pays|cost|spend|owe)\\b', 問):
+        return _拒('問句不合')
+    n, pr, k = (_F(m.group(1)), _F(m.group(3)), _F(m.group(4)))
+    if k >= n:
+        return None
+    v = (n - k) * pr
+    return _ok(v, [f'短句：{n} 次，其中 {k} 次免費 → 付 {n - k} 次', f'單價 {pr}', f'所求：{n - k}×{pr}＝{v}'])
+
+def 同率比例(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    if '$' not in q or len(_數們(全)) != 2 or len(_數們(問)) != 1:
+        return None
+    mh = re.search('(?i)\\b(\\d+(?:\\.\\d+)?) hours\\b', 全)
+    if not mh:
+        return None
+    a = [x for x in _數們(全) if x != mh.group(1)]
+    if len(a) != 1:
+        return None
+    a = _F(a[0])
+    mq = re.search('(?i)\\bhow many hours\\b.*\\b(?:earn|make|collect|reach|get)\\b(?: [a-z]+)*? (\\d+(?:\\.\\d+)?)\\b', 問)
+    if not mq or not re.search('(?i)\\b(?:same rate|that rate|that same rate|at the same|same pay)\\b', t):
+        return _拒('問句或同率不合')
+    b = _F(mq.group(1))
+    h = _F(mh.group(1))
+    v = b * h / a
+    return _ok(v, [f'短句：{h} 小時賺 {a} → 每小時 {a / h}', f'所求：{b}÷{a / h}＝{v}'])
+
+def 注到分數(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    mc = re.search('(?i)\\b(?:hold|holds|stores|store|can hold|capacity of|total volume of|volume of|has room for) (\\d+(?:\\.\\d+)?) (liters|gallons)\\b', 全)
+    mr = re.search('(?i)\\b(\\d+(?:\\.\\d+)?) (liters|gallons) (?:every|per|each|a|an) (minute|hour)\\b', 全)
+    if not mc or not mr or len(_數們(全)) != 2 or (mc.group(2) != mr.group(2)):
+        return None
+    mf = re.search('(?i)\\b(\\d+/\\d+) (?:full|of (?:its|the) (?:capacity|maximum|max)|of capacity)\\b', 問)
+    if not mf or len(_數們(問)) != 1:
+        return _拒('問句不合')
+    if re.search('(?i)\\bhours?\\b', 問) and mr.group(3).lower() == 'minute' or (re.search('(?i)\\bminutes?\\b', 問) and mr.group(3).lower() == 'hour'):
+        return _拒('單位要換')
+    C, r, f = (_F(mc.group(1)), _F(mr.group(1)), _F(mf.group(1)))
+    v = C * f / r
+    return _ok(v, [f'短句：容量 {C}、每{mr.group(3)} {r}', f'目標 {f} → {C * f}', f'所求：{C * f}÷{r}＝{v}'])
+
+def 分鐘換小時(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    if len(_數們(全)) != 2 or _數們(問):
+        return None
+    ms = re.search('(?i)\\b(\\d+(?:\\.\\d+)?) ([a-z]+(?: [a-z]+)?) in (\\d+) minutes\\b', 全)
+    mq = re.search('(?i)\\b(?:speed|velocity|pace|rate)\\b.*\\bin ([a-z]+(?: [a-z]+)?) per hour\\b', 問)
+    if ms and mq:
+        if _幹(ms.group(2).split()[-1]) != _幹(mq.group(1).split()[-1]):
+            return _拒('單位對不上')
+        D, T = (_F(ms.group(1)), _F(ms.group(3)))
+        v = D * 60 / T
+        return _ok(v, [f'短句：{D} {ms.group(2)} 用 {T} 分', f'所求：{D}÷({T}/60)＝{v}'])
+    mn = re.search('(?i)\\b(\\d+) ([a-z]+(?: [a-z]+)?)\\b(.*?)\\b(\\d+) minutes(?: long)?\\b', 全)
+    if mn and re.search('(?i)\\bhow many hours\\b', 問) and re.search('(?i)\\b(?:each|every)\\b', mn.group(3)) and (not re.search('(?i)\\b(?:break|pause|intermission|rest)s?\\b(?! )', 全 + 問.replace('without pausing', '').replace('no intermissions', '').replace('without stopping', ''))):
+        n, m = (_F(mn.group(1)), _F(mn.group(4)))
+        中 = mn.group(3)
+        物 = _幹(mn.group(2).split()[-1])
+        me = re.search('(?i)\\b(?:each|every) ([a-z]+)\\b', 中)
+        if me and me.group(1).lower() not in ('lasting', 'running', 'is', 'runs', 'lasts') and (_幹(me.group(1)) != 物):
+            return _拒('每件的物對不上')
+        v = n * m / 60
+        return _ok(v, [f'短句：{n} 個 × {m} 分＝{n * m} 分', f'所求：÷60＝{v} 小時'])
+    return _拒('分鐘換小時 句型不合')
+
+def 分數預算(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    if not re.search('(?i)\\b(?:income|earns|earnings|stipend|allowance|salary|paycheck)\\b', 全):
+        return None
+    項 = re.findall('(?i)\\b(\\d+/\\d+) (?:of [^,.]*? )?(?:for|on|to|toward|towards|into) ((?:his |her |their |the )?[a-z]+(?: [a-z]+)?)(?=,|\\.| and\\b|$)', 全)
+    if len(項) < 2:
+        return None
+    錢 = [x for x in _數們(全) if '/' not in x]
+    if len(錢) != 1 or len(_數們(全)) != len(項) + 1 or _數們(問):
+        return _拒('數字不合')
+    M = _F(錢[0])
+    qw = set(_詞們(問))
+    中 = [(f, x) for f, x in 項 if set(_詞們(x)) - _停48 & qw]
+    if len(中) != 1:
+        return _拒('問句點名不是恰一項')
+    f, x = 中[0]
+    if sum((_F(a) for a, _ in 項)) >= 1:
+        return _拒('分數超過 1')
+    v = _F(f) * M
+    return _ok(v, [f'短句：收入 {M}', f'{x}＝{f}', f'所求：{f}×{M}＝{v}'])
+
+def 每日倍增(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    ma = re.search('(?i)\\b(?:on (?:the )?first day|on day one|on day 1)\\b,? [^.]*?\\b(\\d+) ([a-z]+)', 全)
+    mk = re.search('(?i)\\beach day,? [^.]*?\\b(\\d+) times as many(?: [a-z]+)? as [^.]*\\bthe day before\\b', 全)
+    mn = re.search('(?i)\\bfor (\\d+) days\\b', 全 + ' ' + 問)
+    if not ma or not mk or (not mn) or (len(_數們(全 + ' ' + 問)) != 3):
+        return None
+    if not re.search('(?i)\\b(?:in total|total|altogether|in all)\\b', 問):
+        return _拒('問句不合')
+    a, k, n = (_F(ma.group(1)), _F(mk.group(1)), int(mn.group(1)))
+    if n > 30:
+        return None
+    項 = [a * k ** i for i in range(n)]
+    v = sum(項)
+    return _ok(v, [f'短句：第 1 天 {a}，每天 ×{k}', '＋'.join((str(x) for x in 項)), f'所求＝{v}'])
+
+def 兩事件差(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    m = re.search('(?i)\\b(?:He|She|They) ([a-z]+)(?: away| out)? (\\d+)(?: [a-z]+)?(?: of them)?\\b[^.]*? and ([a-z]+)(?: away| out)? (\\d+)\\b', 全)
+    if not m:
+        return None
+    mq = re.match('(?i)how many more(?: [a-z]+)? did (?:he|she|they) ([a-z]+)\\b(.*)\\bthan\\b(.*)$', 問)
+    if not mq:
+        return None
+    v1, a, v2, b = (_動幹(m.group(1)), _F(m.group(2)), _動幹(m.group(3)), _F(m.group(4)))
+    前 = _動幹(mq.group(1))
+    後們 = {_動幹(w) for w in re.findall('[a-z]+', mq.group(3).lower())}
+    if len(_數們(全)) != 3 or _數們(問) or (not re.match('(?i)[A-Z][a-z]+ (?:had|has|kept|owned|bought) \\d+', 全)):
+        return _拒('數字不合')
+    if 前 == v2 and v1 in 後們:
+        v = b - a
+    elif 前 == v1 and v2 in 後們:
+        v = a - b
+    else:
+        return _拒('動作對不上')
+    if v <= 0:
+        return _拒('差非正')
+    return _ok(v, [f'短句：{m.group(1)} {a}、{m.group(3)} {b}', f'所求：差＝{v}'])
 _減48 = 'gave|give|gives|donated|donates|handed|hands|paid|pays|spent|spends|sold|sells|lost|loses|drops|dropped|misplaced|ate|eats|took|takes|grabbed|grabs|picked up|picks up|removed|removes|peeled off|melted|cleared|drank|drinks|threw|used|uses|bought|buys|claimed|claims|withdrew|gave away'
 _加48 = 'added|adding|adds|received|receives|found|finds|earned|earns|got|gets|fell'
 _分母49 = {'halves': 2, 'thirds': 3, 'quarters': 4, 'fourths': 4, 'fifths': 5, 'sixths': 6, 'sevenths': 7, 'eighths': 8, 'ninths': 9, 'tenths': 10}
@@ -1517,6 +2078,84 @@ def 反推起點(q):
     if v <= 0 or (v.denominator != 1 and '$' not in q):
         return _拒('解不合理')
     return _ok(v, ['短句：起點＝x'] + 步 + [f'所求：x＝{v}'])
+
+def 前推剩餘(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    問 = re.sub('(?i)^(?:after|by|at) [^,\\d]+, ', '', 問)
+    if not re.search('(?i)\\b(?:left|remain|remains|remained|remaining|now|still|in the end|at the end)\\b', 問) or _數們(問):
+        return None
+    if not re.match('(?i)how (?:many|much)\\b', 問) or re.search('(?i)\\b(?:more|than|total|altogether|in all|each)\\b', 問):
+        return None
+    if not 全關49():
+        陳 = _起點前置49(陳)
+    while 陳 and (not _數們(陳[0])):
+        陳 = 陳[1:]
+    if not 陳:
+        return None
+    m = re.match('(?i)^(.*?)\\b(?:has|had|have|owns|owned|starts? with|started with|began with|keeps|holds|contains|had a bouquet of|has a bouquet of)\\b (?:a bouquet of |a collection of |a total of |a box of |a bag of |only )?(\\d+(?:\\.\\d+)?) ([a-z]+(?: [a-z]+)?)(.*)$', 陳[0])
+    if not m or len(_數們(陳[0][:m.start(2)])) or re.search('(?i)\\band\\b', m.group(1)):
+        return None
+    if len(re.findall('\\b[A-Z][a-z]+\\b', m.group(1))) > 1:
+        return _拒('起點主詞不只一個名字')
+    起 = _F(m.group(2))
+    物 = _幹(m.group(3).split()[-1] if m.group(3).split()[-1] not in _停48 else m.group(3).split()[0])
+    mq = re.match('(?i)how many ([a-z]+)\\b', 問)
+    if mq and _幹(mq.group(1)) not in (物, _幹(m.group(3).split()[0])) and (mq.group(1).lower() not in ('are', 'were', 'is', 'does', 'do', 'did', 'of')):
+        try:
+            import 常識.集合 as _集
+            上位 = _集.屬於(物, _幹(mq.group(1))).get('值') == 1
+        except Exception:
+            上位 = False
+        if not 上位:
+            return _拒('問的物對不上')
+    餘 = m.group(4).strip(' .,')
+    陳2 = ([餘] if 餘 else []) + 陳[1:]
+    if not 陳2:
+        return None
+    if not 全關49():
+        陳2 = _帳主視角49(陳2, m.group(1))
+        if 陳2 is None:
+            return _拒('帳主視角：改寫失敗')
+    文2 = ' '.join(陳2)
+    if re.search('(?i)\\b(?:interest|per year|each year|every year|a year|per month|each month|every month|per week|each week|every week|per day|a day|each day|every day|daily|weekly|monthly|picked up|picks up|took out|takes out|looked|counted|put them back|putting them back|will|would|plans? to|wants? to|whereas|while|each|per)\\b', 文2):
+        return _拒('前推：週期率／取出放回／未來／對比句')
+    主名 = set(re.findall('\\b[A-Z][a-z]+\\b', m.group(1)))
+    for s in re.split('(?<=[.,;])\\s+|\\band then\\b|\\bthen\\b', 文2):
+        s = re.sub('(?i)^(?:and |then |later,? |after that,? |afterward,? |the next day,? |next,? |so |but )+', '', s.strip())
+        mw = re.match('([A-Z][a-z]+)\\b', s)
+        if mw and mw.group(1) not in ('He', 'She', 'They', 'It', 'After', 'Then', 'Of', 'On', 'In', 'Later', 'Next', 'The', 'This', 'That', 'When', 'As', 'By') and (mw.group(1) not in 主名):
+            return _拒('別人當主詞（他的帳）')
+        if re.match('(?i)(?:her|his|their|its|a|an|the|some) [a-z]+ (?:[a-z]+ )?(?:gave|gives|sold|sells|took|takes|bought|buys|ate|eats|handed|hands)\\b|(?i:customers|people|someone|everyone|friends)\\b', s):
+            return _拒('別人當主詞（他的帳）')
+    for mn in re.finditer('(?<![\\w./])\\d+(?:\\.\\d+)? (?:(?:more|extra|additional) (?=[a-z]+))?([a-z]+)' if 殘句量詞('twice') else '(?<![\\w./])\\d+(?:\\.\\d+)? ([a-z]+)', 文2):
+        w = mn.group(1).lower()
+        if w in _停48 or w in ('of', 'more', 'extra', 'additional', 'besides', 'back', 'away', 'ones', 'from', 'then', 'percent', 'plus', 'minus', 'times'):
+            continue
+        if _幹(w) != 物:
+            try:
+                import 常識.集合 as _集
+                同類 = _集.屬於(_幹(w), 物).get('值') == 1
+            except Exception:
+                同類 = False
+            if not 同類:
+                return _拒(f'步驟的物對不上：{w}')
+    r = _帳鏈48(陳2, 起)
+    if isinstance(r, str):
+        return _拒(r)
+    x, cur, 終, 步, 吃, 數總 = r
+    if 終 is not None or 吃 != 數總 or (not 步):
+        return _拒(f'前推：有終態或數字沒吃完 {吃}≠{數總}')
+    try:
+        v = Fraction(str(cur))
+    except Exception:
+        return _拒('不是數')
+    if v < 0 or v.denominator != 1:
+        return _拒('剩下不合理')
+    return _ok(v, [f'短句：起點＝{起} {物}'] + 步 + [f'所求：剩＝{v}'])
 _序號48 = {'first': 1, 'second': 2, 'third': 3, 'fourth': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'final': None, 'last': None, 'next': '+1'}
 _週序48 = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 _泛詞48 = {'she', 'he', 'they', 'it', 'did', 'does', 'do', 'done', 'time', 'number', 'amount', 'many', 'much', 'as', 'the', 'a', 'an', 'of', 'that', 'this', 'than', 'his', 'her', 'their', 'its', 'was', 'were', 'is', 'are', 'had', 'has', 'have', 'been', 'be', 'in', 'on', 'at', 'for', 'with', 'to', 'by', 'from', 'and', 'also', 'only', 'could', 'can', 'would', 'will', 'long', 'far', 'more', 'less', 'fewer', 'time', 'times', 'alone', 'spent', 'spend', 'spends', 'got', 'get', 'made', 'make', 'all', 'total', 'what', 'how', 'farther', 'further', 'higher', 'longer', 'as', 'same', 'there', 'then', 'when', 'while', 'it', 'them', 'him', 'doe', 'wa'}
@@ -1770,11 +2409,281 @@ def 序列鏈(q):
     v = 候[0]['值']
     return _ok(v, ['短句：' + '；'.join((f"{x['週'] or x['序'] or ''} {x['值']}" for x in 項)), f'所求＝{v}'])
 
+def 分數套分數(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    數 = _數們(全)
+    if len(數) != 3 or _數們(問) or (not re.match('(?i)how many\\b', 問)):
+        return None
+    mN = re.search('(?i)\\b(\\d+) ([a-z]+)\\b', 全)
+    if not mN or mN.group(1) != 數[0] or '/' in 數[0] or ('%' in 全[mN.end():mN.end() + 1]):
+        return None
+    m1 = re.search('(?i)\\b(?:(\\d+/\\d+)|(\\d+(?:\\.\\d+)?)%) (?:of (?:the |them|those )?(?:[a-z]+ )?)?(?:are|were|is|was|went|go|have|had) ([a-z\\- ]+?)(?:,|\\.| and\\b| but\\b|$)', 全)
+    if not m1:
+        return None
+    m2 = re.search('(?i)\\b(?:(\\d+/\\d+)|(\\d+(?:\\.\\d+)?)%) of (?:the |those |these )?([a-z\\- ]+?) (?:are|were|is|was|went|go|have|had|joined) ([a-z\\- ]+?)(?:,|\\.|$)', 全[m1.end() - 1:])
+    if not m2:
+        return None
+    a1 = set(_詞們(m1.group(3))) - _停48
+    ref = set(_詞們(m2.group(3))) - _停48
+    if not any((r[:3] == a[:3] for r in ref for a in a1 if len(r) >= 4 and len(a) >= 4)):
+        return _拒('第二層不是指前一層')
+    總物 = _幹(mN.group(2))
+    if 總物 in ref or re.search('(?i)\\b(?:rest|remaining|remainder|other)\\b', 全):
+        return _拒('第二層指的是總體（並列分類），不是子集')
+    問名 = set(re.findall('\\b[A-Z][a-z]+\\b', 問)) - {'How', 'What', 'If'}
+    if 問名 - set(re.findall('\\b[A-Z][a-z]+\\b', 全)):
+        return _拒('問句的人前文沒出現')
+    a2 = [w for w in _詞們(m2.group(4)) if w not in _停48]
+    qw = _詞們(問)
+    if not a2 or not any((w[:4] == x[:4] if len(w) >= 4 else w == x for w in a2 for x in qw)):
+        return _拒('問句沒點名最後一層')
+    if re.search('(?i)\\b(?:not|rest|remaining|other|neither|left)\\b', 問):
+        return _拒('問補集（不收）')
+    f1 = _F(m1.group(1)) if m1.group(1) else _F(m1.group(2)) / 100
+    f2 = _F(m2.group(1)) if m2.group(1) else _F(m2.group(2)) / 100
+    N = _F(數[0])
+    v = N * f1 * f2
+    if not _整(v):
+        return _拒('不整')
+    return _ok(v, [f'短句：總 {N}', f'{f1} 是 {m1.group(3).strip()} → {N * f1}', f'其中 {f2} 是 {m2.group(4).strip()} → {v}', f'所求＝{v}'])
+
+def 逐一發放(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    if not re.search('(?i)\\bleft(?: over)?\\b|\\bremain', 問) or _數們(問):
+        return None
+    m0 = re.match('(?i)^[A-Z][a-z]+ (?:brought|had|has|baked|made|bought) (\\d+) ([a-z]+)\\b', 陳[0])
+    if not m0 or len(_數們(陳[0])) != 1:
+        return None
+    物 = m0.group(2).lower().rstrip('s')
+    剩 = _F(m0.group(1))
+    步 = [f'起 {剩} {物}']
+    for s in 陳[1:]:
+        me = re.search(f'(?i)\\bgave (?:a|one) ([a-z]+) to each of the (\\d+) ([a-z]+)\\b', s)
+        ml = re.search(f'(?i)\\bgave (?:a|one) ([a-z]+) to (.+?)\\.?$', s)
+        if me and len(_數們(s)) == 1 and (me.group(1).lower().rstrip('s') == 物):
+            剩 -= _F(me.group(2))
+            步.append(f'每人 1 × {me.group(2)} → {剩}')
+        elif ml and (not _數們(s)) and (ml.group(1).lower().rstrip('s') == 物) and (not re.search('(?i)\\beach\\b', ml.group(2))):
+            項 = [x for x in re.split(',\\s*(?:and\\s+)?|\\s+and\\s+', ml.group(2)) if x.strip()]
+            if not 2 <= len(項) <= 8 or any((re.search('(?i)\\b(?:class|family|students|team|all|everyone)\\b', x) for x in 項)):
+                return _拒('列名不清')
+            剩 -= len(項)
+            步.append(f'列名 {len(項)} 人各 1 → {剩}')
+        else:
+            return _拒(f'讀不懂：{s}')
+    if 剩 < 0 or len(步) < 2:
+        return _拒('不合理')
+    return _ok(剩, ['短句：' + '；'.join(步), f'所求：剩＝{剩}'])
+
+def 增幅反推(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    m = re.search('(?i)\\b(\\d+) (?:new |more |extra )?([a-z]+)\\b[^.]*\\.\\s*This (?:increased|raised|grew) (?:the |her |his |their )?[a-z ]*?\\bby (\\d+(?:\\.\\d+)?)%', 全)
+    if not m or len(_數們(全)) != 2 or any((x != m.group(1) for x in _數們(問))):
+        return None
+    k, pct = (_F(m.group(1)), _F(m.group(3)) / 100)
+    原 = k / pct
+    if re.search('(?i)\\b(?:after|now|in total|altogether)\\b', 問) and re.search('(?i)\\bhow many\\b', 問):
+        v = 原 + k
+    elif re.search('(?i)\\b(?:before|originally|at first|initially)\\b', 問):
+        v = 原
+    else:
+        return _拒('問句不合')
+    if not _整(v):
+        return _拒('不整')
+    return _ok(v, [f'短句：加 {k} ＝ 原量的 {pct * 100}% → 原＝{原}', f'所求＝{v}'])
+
+def 加權平均(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    ms = re.findall('(?i)\\b(\\d+) ([a-z]+)(?: [a-z]+){0,4}? (?:with|who have|having) an average (?:[a-z]+ )?of (\\d+(?:\\.\\d+)?)', 全)
+    if len(ms) != 2 or len(_數們(全)) != 4 or (not re.search('(?i)\\baverage\\b', 問)):
+        return None
+    if len(_數們(問)) > 1 or (_數們(問) and _F(_數們(問)[0]) != _F(ms[0][0]) + _F(ms[1][0])):
+        return _拒('問句人數不合')
+    n1, a1, n2, a2 = (_F(ms[0][0]), _F(ms[0][2]), _F(ms[1][0]), _F(ms[1][2]))
+    v = (n1 * a1 + n2 * a2) / (n1 + n2)
+    return _ok(v, [f'短句：{n1}×{a1}＋{n2}×{a2}＝{n1 * a1 + n2 * a2}', f'所求：÷{n1 + n2}＝{v}'])
+
+def 每對比例反推(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    m = re.search('(?i)\\bfor every ([a-z]+(?: [a-z]+)?),? there (?:are|is) (\\d+) ([a-z]+(?: [a-z]+)?), and (\\d+/\\d+|\\d+(?:\\.\\d+)?%) of the ([a-z]+(?: [a-z]+)?) (?:are|is) ([a-z]+)\\b', 全)
+    mn = re.search('(?i)\\bthere (?:are|is) (\\d+) ([a-z]+) ([a-z]+(?: [a-z]+)?)\\b', 全[m.end():] if m else '')
+    if not m or not mn or len(_數們(全)) != 3 or _數們(問):
+        return None
+    甲, K, 乙, f, 乙2, 丙 = (m.group(1), _F(m.group(2)), m.group(3), m.group(4), m.group(5), m.group(6))
+    if _幹(乙.split()[-1]) != _幹(乙2.split()[-1]) or _幹(mn.group(2)) != _幹(丙) or _幹(mn.group(3).split()[0]) != _幹(乙.split()[0]):
+        return _拒('對不上')
+    mq = re.match('(?i)how many ([a-z]+(?: [a-z]+)?) ', 問)
+    if not mq or _幹(mq.group(1).split()[-1]) != _幹(甲.split()[-1]) or set(_詞們(mq.group(1))) != set(_詞們(甲)):
+        return _拒('問句不是問甲')
+    fr = _F(f.rstrip('%')) / 100 if f.endswith('%') else _F(f)
+    N = _F(mn.group(1))
+    v = N / fr / K
+    if not _整(v):
+        return _拒('不整')
+    return _ok(v, [f'短句：{丙} {乙}＝{N} → {乙}＝{N}÷{fr}＝{N / fr}', f'每 1 {甲} 對 {K} {乙} → {甲}＝{v}', f'所求＝{v}'])
+
+def 總減其餘(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p or len(p[0]) != 2:
+        return None
+    陳, 問 = p
+    m1 = re.match('(?i)^(\\d+) (?:[a-z]+ ){0,3}?([a-z]+) (?:have|has|had|hold|holds|contain|contains) (?:a total of )?(\\d+) ([a-z]+)\\.?$', 陳[0])
+    m2 = re.match('(?i)^The first (\\d+) (?:[a-z]+ )?(?:have|has|had|hold|contain) (\\d+)( [a-z]+)?,? and (\\d+)( [a-z]+)?\\.?$', 陳[1])
+    if not m1 or not m2 or _數們(re.sub('(?i)\\b(?:third|last|other|remaining)\\b', '', 問)):
+        return None
+    if any((g and _幹(g.strip()) != _幹(m1.group(4)) for g in (m2.group(3), m2.group(5)))):
+        return _拒('部分的物對不上')
+    m2 = re.match('(?i)^The first (\\d+) (?:[a-z]+ )?(?:have|has|had|hold|contain) (\\d+)(?: [a-z]+)?,? and (\\d+)(?: [a-z]+)?\\.?$', 陳[1])
+    G, T, K = (int(m1.group(1)), _F(m1.group(3)), int(m2.group(1)))
+    if K != G - 1 or K != 2:
+        return _拒('段數不合')
+    單 = _幹(m1.group(2))
+    mq = re.search('(?i)\\bthe (third|last|other|remaining) ([a-z]+)\\b', 問)
+    if not mq or _幹(mq.group(2)) != 單 or (mq.group(1).lower() == 'third' and G != 3):
+        return _拒('問句不合')
+    物q = re.match('(?i)how many ([a-z]+)', 問)
+    if not 物q or _幹(物q.group(1)) != _幹(m1.group(4)):
+        return _拒('物對不上')
+    v = T - _F(m2.group(2)) - _F(m2.group(3))
+    if v <= 0:
+        return _拒('不合理')
+    return _ok(v, [f'短句：{G} 個 {單} 共 {T}', f'前 {K} 個：{m2.group(2)}＋{m2.group(3)}', f'所求：{T}−{_F(m2.group(2)) + _F(m2.group(3))}＝{v}'])
+
+def 和的倍數(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳) + ' ' + 問
+    mk = re.search("(?i)\\b(twice|(\\d+(?:\\.\\d+)?) times|half)(?: as [a-z]+ as)? the (?:sum|total) of (?:her|his|their|the) (?:(\\d+) )?([a-z]+)(?:'s?|s')? ?([a-z]+)?", 全)
+    if not mk:
+        return None
+    K = {'twice': 2, 'half': Fraction(1, 2)}.get(mk.group(1).lower()) or _F(mk.group(2))
+    成 = _幹(mk.group(4))
+    值們 = None
+    用 = 1 if mk.group(2) else 0
+    ma = re.search('(?i)\\b(?:(\\d+) )?' + re.escape(mk.group(4).rstrip('s')) + "s?'?s?(?: [a-z]+)? (?:are|were|weigh) (\\d+(?:\\.\\d+)?) and (\\d+(?:\\.\\d+)?)\\b", 全)
+    mb = re.search('(?i)\\b' + re.escape(mk.group(4).rstrip('s')) + 's? (?:are|were) all (\\d+(?:\\.\\d+)?)\\b', 全)
+    mn = re.search('(?i)\\bhas (\\d+) ' + re.escape(mk.group(4).rstrip('s')) + 's\\b', 全)
+    if ma and (not ma.group(1) or ma.group(1) == '2'):
+        值們 = [_F(ma.group(2)), _F(ma.group(3))]
+        用 += 2 + (1 if ma.group(1) else 0)
+    elif mb and mn:
+        值們 = [_F(mb.group(1))] * int(mn.group(1))
+        用 += 2
+    else:
+        return _拒('成員值讀不出')
+    if mk.group(3):
+        if int(mk.group(3)) != len(值們):
+            return _拒('成員數不合')
+        用 += 1 if not (ma and ma.group(1) and (ma.start(1) == mk.start(3))) else 0
+    if 用 != len(_數們(全)):
+        return _拒(f'數字沒吃完 {用}≠{len(_數們(全))}')
+    s = sum(值們)
+    v = K * s
+    return _ok(v, [f"短句：{成} 的值 {'＋'.join((str(x) for x in 值們))}＝{s}", f'所求：{K}×{s}＝{v}'])
+
+def 淨利反推(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    mp = re.search('(?i)\\b(?:net|netted)\\b[^.]*?\\b(\\d+(?:\\.\\d+)?)\\b[^.]*\\bprofit\\b|\\bnet (?:profit|income) (?:of|was|is) (\\d+(?:\\.\\d+)?)\\b|\\bmade a (?:net )?profit of (\\d+(?:\\.\\d+)?)\\b', 全)
+    if not mp or not re.search('(?i)\\b(?:spend|spent|cost|costs|expenses?)\\b', 問) or _數們(問):
+        return None
+    if re.search('(?i)\\bprofit (?:from|of) (?:her|his|the) [a-z ]+? (?:only|alone)\\b|\\bonly (?:from|on) (?:her|his|the)\\b', 全):
+        return _拒('淨利只算某一項（不准加其他收入）')
+    P = _F(next((g for g in mp.groups() if g)))
+    收 = []
+    for m in re.finditer('(?i)\\b(?:gross revenue|revenue|made|earned|earns|makes|brought in|took in)\\b(?: of| was| is)?(?: a gross revenue of)? (\\d+(?:\\.\\d+)?)\\b', 全):
+        if mp.start() <= m.start() < mp.end():
+            continue
+        收.append(_F(m.group(1)))
+    if not 收 or len(收) + 1 != len(_數們(全)):
+        return _拒('收入數字沒吃完')
+    v = sum(收) - P
+    if v <= 0:
+        return _拒('支出不合理')
+    return _ok(v, [f'短句：淨利＝收入合計−支出', f"收入＝{'＋'.join((str(x) for x in 收))}＝{sum(收)}；淨利＝{P}", f'所求：支出＝{sum(收)}−{P}＝{v}'])
+
 def _日數48(片):
     import 英文樣板_使用者規則一 as U
     return U.星期天數(片)
-族們48 = (('比例分配', 比例分配), ('反推起點', 反推起點), ('序列鏈', 序列鏈))
-族們 = (('關係網通用', 關係網通用),)
+
+def 週排程產量(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    mr = re.search('(?i)\\b(\\d+(?:\\.\\d+)?) ([a-z]+)(?: of [a-z]+)? (?:an|per|each|every) hour(?: (?:in|on|with) (?:one|1|a|each) ([a-z]+))?', 全)
+    mw = re.search('(?i)\\bin (\\d+) weeks?\\b', 問)
+    if not mr or not mw:
+        return None
+    r = _F(mr.group(1))
+    機 = 1
+    用 = 1
+    if mr.group(3):
+        mk = re.search(f"(?i)\\bhas (\\d+) {re.escape(mr.group(3).rstrip('s'))}s?\\b", 全)
+        if not mk:
+            return _拒('機台數讀不出')
+        機 = _F(mk.group(1))
+        用 += 1
+    段們 = re.split('(?i),? but |; |\\. ', 全[mr.end():])
+    天 = 0
+    時 = Fraction(0)
+    步 = []
+    for s in 段們:
+        mh = re.search('(?i)\\b(?:for|bakes|works|runs|operates)(?: for)?(?: only)? (\\d+(?:\\.\\d+)?) hours?\\b', s)
+        d = _日數48(s)
+        if mh and d:
+            天 += d
+            時 += d * _F(mh.group(1))
+            用 += 1
+            步.append(f'{d} 天×{mh.group(1)} 小時')
+        elif mh or d:
+            return _拒(f'排程段讀不懂：{s}')
+    if 天 != 7:
+        return _拒(f'一週天數不是 7（{天}）')
+    if 用 != len(_數們(全)) or len(_數們(問)) != 1:
+        return _拒('數字沒吃完')
+    物q = re.match('(?i)how many ([a-z]+)', 問)
+    if not 物q or _幹(物q.group(1)) != _幹(mr.group(2)):
+        return _拒('問的物對不上')
+    W = _F(mw.group(1))
+    v = r * 機 * 時 * W
+    return _ok(v, [f'短句：每小時 {r}×{機}＝{r * 機}', '一週：' + '＋'.join(步) + f'＝{時} 小時', f'所求：{r * 機}×{時}×{W}＝{v}'])
+族們48 = (('比例分配', 比例分配), ('缺項補足', 缺項補足), ('分數加入', 分數加入), ('百分比補集', 百分比補集), ('留下平分', 留下平分), ('每期日量', 每期日量), ('時數單價', 時數單價), ('工時件數', 工時件數), ('包內分數', 包內分數), ('部分免費', 部分免費), ('同率比例', 同率比例), ('注到分數', 注到分數), ('分鐘換小時', 分鐘換小時), ('分數預算', 分數預算), ('每日倍增', 每日倍增), ('兩事件差', 兩事件差), ('反推起點', 反推起點), ('前推剩餘', 前推剩餘), ('序列鏈', 序列鏈), ('分數套分數', 分數套分數), ('逐一發放', 逐一發放), ('增幅反推', 增幅反推), ('加權平均', 加權平均), ('每對比例反推', 每對比例反推), ('總減其餘', 總減其餘), ('和的倍數', 和的倍數), ('淨利反推', 淨利反推), ('週排程產量', 週排程產量))
+族們 = (('關係網通用', 關係網通用), ('單帳流水', 單帳流水), ('總量分配', 總量分配))
 觸發詞 = {'關係網通用': {'times', 'twice', 'thrice', 'half', 'than', 'older', 'younger', 'taller', 'shorter', 'heavier', 'longer', 'double', 'same', 'triple', 'quadruple', 'as many', 'as much', '%'}, '單帳流水': {'left', 'remain', 'remaining', 'now', 'still', 'at first', 'initially', 'originally', 'had been', 'altogether', 'in all'}, '總量分配': {'each', 'equally', 'need', 'make', 'fit', 'hold', 'holds', 'cover', 'using'}, '比例分配': {'ratio'}, '缺項補足': {'need', 'needs', 'want', 'wants', 'plan', 'plans', 'preparing', 'goal', 'aims', 'hopes'}, '分數加入': {'more', 'extra', 'additional'}, '百分比補集': {'%', 'percent'}, '留下平分': {'remaining', 'rest', 'leftover', 'remainder'}, '每期日量': {'every day', 'each day', 'daily', 'a day', 'per day', 'each evening', 'every evening', 'each morning', 'every morning', 'each night', 'every night'}, '時數單價': {'hour'}, '工時件數': {'hours', 'hour'}, '包內分數': {'each'}, '部分免費': {'free', 'no cost', 'no charge', 'complimentary'}, '同率比例': {'rate'}, '注到分數': {'full', 'capacity', 'maximum'}, '分鐘換小時': {'minutes'}, '分數預算': {'income', 'earns', 'earnings', 'stipend', 'allowance', 'salary', 'paycheck'}, '每日倍增': {'day before'}, '兩事件差': {'than'}, '反推起點': {'originally', 'at first', 'initially', 'begin', 'start', 'receive', 'win', 'collect', 'bring'}, '前推剩餘': {'left', 'remain', 'remains', 'remained', 'remaining', 'now', 'still'}, '序列鏈': {'times', 'twice', 'double', 'doubled', 'doubles', 'triple', 'tripled', 'quadruple', 'half', 'than'}, '分數套分數': {'of the', 'of those', 'of these'}, '逐一發放': {'each of the'}, '增幅反推': {'increased', 'raised', 'grew'}, '加權平均': {'average'}, '每對比例反推': {'for every'}, '總減其餘': {'the first'}, '和的倍數': {'sum of', 'total of'}, '淨利反推': {'profit', 'net'}, '週排程產量': {'weeks', 'week'}}
 _源 = {'誰': _我, '時間': '12-04 05:xx', '實作': _我}
 族來源 = {'關係網通用': dict(_源, 依據='#381 繼承缺口：舊卡族 正版卡所求／have、方程反推、問句合計、家族合計、R8K、正版卡所求／total（舊卡 have(A, mul(K, have(B)))／equation(add(...), N)）'), '總量分配': dict(_源, 依據='#381 繼承缺口：舊卡族 容器取整、問句每份（舊卡 have(全部, U, add(…)) → ceil(div(…, 容量))／div(…, 人數)）'), '單帳流水': dict(_源, 依據='#381 繼承缺口：舊卡族 守恆帳本、正版卡所求／have（舊卡 have(S, 物, N, start)＋change(S, 物, ±N)＋give(A, S, 物, N) → ask(have(S, 物, ?, now))）')}
@@ -2602,7 +3511,121 @@ def _子解50(q2):
 
 def _名們50(s):
     return [m.group(0) for m in re.finditer('\\b[A-Z][a-z]+\\b', s) if not _句成.不是人名(m.group(0).lower(), _停名, s, m.start()) and (not re.fullmatch(_期, m.group(0).lower()))]
+
+def 帳外句濾除(q):
+    if _深50.get() or os.environ.get('A1五十帳外句') == '0':
+        return None
+    s = _句們50(q)
+    if len(s) < 3 or '?' not in s[-1]:
+        return None
+    問 = s[-1]
+    A42 = _A46()._A42()
+    X = A42.問物(問)
+    if not X or X == '$':
+        return None
+    if re.search('\\$|\\bdollars?\\b|\\bcents?\\b|\\bmoney\\b', q):
+        return None
+    全 = ' '.join(s)
+    計 = {}
+    for w in re.findall('[A-Za-z]+', 全):
+        if len(w) > 2:
+            計[A42._單(w)] = 計.get(A42._單(w), 0) + 1
+    問名 = set(_名們50(re.sub('^\\W*[A-Za-z]+', '', 問)))
+    帳主名 = 問名 | set(_名們50(s[0])[:1])
+    拿 = []
+    for i, st in enumerate(s[:-1]):
+        if i == 0:
+            continue
+        if re.search('(?i)%|\\bpercent\\b|\\beach\\b|\\bper\\b|\\bevery\\b|\\btimes\\b|\\bthan\\b|\\bas many\\b|\\bof (?:them|it|those|these|the)\\b|\\bhalf\\b|\\d/\\d|\\bif\\b|\\bremaining\\b|\\bleft\\b|\\brest\\b', st):
+            continue
+        ns = re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', st)
+        if not ns:
+            continue
+        m = re.match('^(?:(?:His|Her|Their|The) [a-z]+(?: [A-Z][a-z]+)?|[A-Z][a-z]+) (?:gave|handed|passed|sent|lent|mailed|tossed|threw) ([A-Z][a-z]+) (?:another |an extra |extra |more )?\\d+(?: (?:extra|more))? [a-z]+(?: [a-z]+)?\\.?$', st)
+        if m and os.environ.get('讀英文十五代名給者', '1') != '0' and re.match('(?:He|She|They|I|We|It)\\b', st):
+            m = None
+        if m and 帳主名 and 問名:
+            給者名 = set(_名們50(st.split(' ')[0] + ' ' + st.split(' ')[1])) - {m.group(1)}
+            收 = m.group(1)
+            if 收 not in 帳主名 and 計.get(A42._單(收), 0) == 1 and (not 給者名 & 帳主名):
+                拿.append(st)
+                continue
+        if re.search('(?i)\\b(?:has|have|had|owns|own|owned|keeps|kept|holds|is|are|was|were|contains)\\b (?:only |about |exactly )?\\d', st):
+            continue
+        物s = []
+        for mm in re.finditer('(?<![\\w./])(\\d+(?:\\.\\d+)?)(?![\\w/]) ([a-z]+)', st):
+            前 = st[:mm.start()].rstrip().split(' ')[-1].lower() if st[:mm.start()].strip() else ''
+            詞 = mm.group(2).lower()
+            if 前 not in ('dropped', 'lost', 'misplaced', 'spilled', 'broke', 'drank', 'ate', 'burned', 'tore', 'cracked', 'smashed') or 詞 in ('more', 'extra', 'other', 'of', 'are', 'were', 'is', 'was', 'times', 'each', 'them', 'it') or re.search('(?:ed|ing|ly)$', 詞) or (os.environ.get('A1五十九') != '0' and 詞 in ('in', 'on', 'at', 'into', 'onto', 'from', 'to', 'by', 'along', 'near', 'under', 'over', 'behind', 'inside', 'outside', 'while', 'and', 'as', 'during', 'down', 'off', 'out', 'of')):
+                物s = []
+                break
+            物s.append(frozenset({A42._單(詞)}))
+        if len(物s) != len(ns):
+            continue
+        名詞 = {x for j, t in enumerate(s) if j != i for a in A42.物們(t, 含境=True) for x in a}
+        名詞 |= {A42._單(w) for j, t in enumerate(s) if j != i for w in re.findall('(?i)\\b(?:the|his|her|their|a|an|of|some|all|other) ([a-z]{3,})', t)}
+        孤 = True
+        for a in 物s:
+            if '$' in a or any((A42._同快查(x, X) or A42._同快查(X, x) for x in a)) or any((計.get(x, 0) >= 2 for x in a)) or any((A42._量綱.get(x) for x in a)) or any((_同物(x, X) for x in a)):
+                孤 = False
+                break
+            if any((A42._同快查(x, w) or A42._同快查(w, x) for x in a for w in 名詞 if w not in a)):
+                孤 = False
+                break
+        if 孤:
+            拿.append(st)
+    if not 拿:
+        return None
+    q2 = ' '.join((x for x in s if x not in 拿))
+    r = _子解50(q2)
+    if r is None or Fraction(r['value']) <= 0:
+        return _拒('帳外句：拿掉後重讀仍拒（或答非正）')
+    o = _ok(r['value'], [f'帳外句（跟所問的帳無關，拿掉）：{x}' for x in 拿] + ['改寫後重讀：' + q2] + [str(x) for x in r.get('過程', [])][-6:])
+    o['通報'] = [*(r.get('通報') or ())] + [f'【未用：干擾】數字 {n}（帳外句：{x}）' for x in 拿 for n in re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', x)]
+    return o
 _出動50 = 'handed|gave|sold|lent|passed|mailed|sent|donated|loaned|shipped'
+
+def 關係流出(q):
+    s = _句們50(正(q))
+    if len(s) < 3:
+        return None
+    問 = s[-1]
+    陳 = s[:-1]
+    mq = re.match('(?i)^if (.+?), (how many .+)$', 問)
+    if mq:
+        陳 = 陳 + [mq.group(1)]
+        問 = mq.group(2)
+    if not re.search('(?i)\\b(?:left|remain\\w*|still)\\b', 問) or len(陳) != 3:
+        return None
+    m0 = re.fullmatch('(?i)(?:.+?) (?:packed|filled|arranged|stocked|loaded|stacked|put|placed|lined|set out|prepared) (\\d+) ([a-z]+)(?: of [a-z]+(?: [a-z]+)?)? (?:with|holding|containing) (\\d+) ([a-z]+(?: [a-z]+)?) (?:in|on|inside|per) (?:each|every) ([a-z]+)\\.?', 陳[0])
+    if not m0 or (_頭(m0.group(2)) != _頭(m0.group(5)) and _頭(m0.group(2))[:4] != _頭(m0.group(5))[:4]):
+        return _拒('關係流出：起點不是 N 容器×每個 M')
+    物 = m0.group(4)
+    起 = int(m0.group(1)) * int(m0.group(3))
+    m1 = re.fullmatch(f'(?i)(?:she|he|they|it|the [a-z]+|[A-Z][a-z]+) ({_出動50}) ([A-Z][a-z]+) (\\d+) (more|fewer) ([a-z]+(?: [a-z]+)?) than (?:she|he|they|it) (?:did|{_出動50})(?: to)? ([A-Z][a-z]+)\\.?', 陳[1])
+    if not m1:
+        return _拒('關係流出：關係句不合')
+    A, D, 向, 物1, B = (m1.group(2), int(m1.group(3)), m1.group(4).lower(), m1.group(5), m1.group(6))
+    m2 = re.fullmatch('(?i)([A-Z][a-z]+) (?:received|got|bought|borrowed|took|collected|was given|was handed|was sold|was lent) (\\d+) ([a-z]+(?: [a-z]+)?)\\.?', 陳[2])
+    if not m2 or A == B:
+        return _拒('關係流出：錨點句不合')
+    for w in (物1, m2.group(3)):
+        if not (_同物(w, 物) or _頭(w).split()[-1] in _頭(物) or _頭(物).split()[-1].endswith(_頭(w).split()[-1])):
+            return _拒('關係流出：物對不上')
+    mq2 = re.match('(?i)how many ([a-z]+(?: [a-z]+)?) ', 問)
+    if not mq2 or not (_同物(mq2.group(1), 物) or _頭(mq2.group(1)).split()[-1] == _頭(物).split()[-1]):
+        return _拒('關係流出：問的物不對')
+    N = int(m2.group(2))
+    if m2.group(1) == B:
+        b, a = (N, N + D if 向 == 'more' else N - D)
+    elif m2.group(1) == A:
+        a, b = (N, N - D if 向 == 'more' else N + D)
+    else:
+        return _拒('關係流出：錨點的人不在關係裡')
+    v = 起 - a - b
+    if a < 0 or b < 0 or v < 0:
+        return _拒('關係流出：負')
+    return _ok(v, [f'短句：起點＝{m0.group(1)}×{m0.group(3)}＝{起}', f"流出：{B}＝{b}；{A}＝{B}{('＋' if 向 == 'more' else '−')}{D}＝{a}", f'所求：剩＝{起}−{a}−{b}＝{v}'])
 
 def _去所有格50(t):
     t = t.strip()
@@ -2612,6 +3635,96 @@ def _去所有格50(t):
 
 def _同位50(t):
     return re.sub('\\b(?:[Hh]is|[Hh]er|[Tt]heir) (?:sister|brother|cousin|friend|assistant|neighbor|mother|father|mom|dad|son|daughter|uncle|aunt|classmate|teammate|coworker|colleague|roommate|partner|wife|husband|grandmother|grandfather|grandma|grandpa) ([A-Z][a-z]+)\\b', '\\1', t)
+
+def 問差說法(q):
+    s = _句們50(q)
+    if len(s) < 2:
+        return None
+    問 = s[-1]
+    m = re.fullmatch('(?i)by how (?:many|much)(?: ([a-z]+(?: [a-z]+)?))? (?:does|did|do|will) (.+?) (?:surpass|exceed|outnumber|outweigh|go beyond|top)(?: that of)? (.+?)\\?', 問) or re.fullmatch('(?i)(?:by how (?:many|much)(?: ([a-z]+(?: [a-z]+)?))?|how (?:many|much)(?: ([a-z]+(?: [a-z]+)?))?) (?:is|was|are|were) (.+?) (?:larger|bigger|greater|more|longer|taller|heavier) than (.+?)\\?', 問) or re.fullmatch('(?i)how (?:much|many)(?: ([a-z]+(?: [a-z]+)?))? (?:larger|bigger|greater|longer|taller|heavier) (?:is|was|are|were) (.+?) than (.+?)\\?', 問)
+    if not m:
+        return None
+    g = [x for x in m.groups()]
+    X, A, B = (g[0] or (g[1] if len(g) == 4 else None), g[-2], g[-1])
+    a, b = (_去所有格50(A), _去所有格50(B))
+    if not a or not b or a == b:
+        return _拒('問差說法：比較的不是兩個人')
+    if X and X.lower() in ('more', 'larger', 'bigger'):
+        X = None
+    q2 = _同位50(' '.join(s[:-1])) + f" How many more {(X + ' ' if X else '')}does {a} have than {b}?"
+    r = 關係網通用(q2)
+    if r is None:
+        return None
+    return dict(r, 過程=[f'問句改寫：{問} → How many more … does {a} have than {b}?'] + list(r['過程']))
+
+def 指回代換(q):
+    s = _句們50(q)
+    if len(s) < 2:
+        return None
+    陳, 問 = ([_同位50(x) for x in s[:-1]], s[-1])
+    改 = [] if 陳 == s[:-1] else ['同位語（His sister Priya＝Priya）']
+    新 = []
+    for i, st in enumerate(陳):
+        t = st
+        m = re.fullmatch('(?:This means |That means |So )?there (?:are|were|is) (.+? as many) ([a-z]+) (?:on|in|at) ((?:[A-Z][a-z]+ )*[A-Z][a-z]+) as (?:on|in|at) ((?:[A-Z][a-z]+ )*[A-Z][a-z]+)\\.?', t)
+        if m:
+            t = f'{m.group(3)} has {m.group(1)} {m.group(2)} as {m.group(4)}.'
+            改.append('場所當主：' + t)
+        m = re.search("(?i)\\bthan (?:(she|he) (?:did|does|has|had|do|was|is)|(him|her))\\b(?! [a-z]+'s)(?=[ .,]|$)", t)
+        if m:
+            主 = (_名們50(t) or [None])[0]
+            候 = []
+            for p in 陳[:i]:
+                for n in _名們50(p):
+                    if n != 主 and n not in 候:
+                        候.append(n)
+            if len(候) != 1 or not 主:
+                return _拒('指回代換：候選不只一個')
+            t = t[:m.start()] + 'than ' + 候[0] + t[m.end():]
+            改.append(f'{m.group(0)} → than {候[0]}')
+        m = re.match('(?i)^the ([a-z]+) ([a-z]+) (?:is|was|measures|has) .*\\bthan the ([a-z]+) one\\b', t)
+        if m:
+            t = re.sub(f'(?i)\\bthe {m.group(3)} one\\b', f'the {m.group(3)} {m.group(2)}', t)
+            改.append(f'the {m.group(3)} one → the {m.group(3)} {m.group(2)}')
+        新.append(t)
+    全 = ' '.join(新) + ' ' + 問
+    for m in set(re.findall('(?i)\\b(?:his|her|their) (brother|sister|cousin|friend|mother|father|dad|mom|uncle|aunt|neighbor|son|daughter|teacher|coach)\\b(?! [A-Z])', 全)):
+        if len(re.findall(f'(?i)\\b(?:his|her|their) {m}\\b(?! [A-Z])', 全)) >= 2:
+            新 = [re.sub(f'(?i)\\b(?:his|her|their) {m}\\b(?! [A-Z])', m.capitalize(), t) for t in 新]
+            問 = re.sub(f'(?i)\\b(?:his|her|their) {m}\\b(?! [A-Z])', m.capitalize(), 問)
+            改.append(f'his/her {m} → {m.capitalize()}')
+    時 = re.findall('(?i)\\b(?:tonight|today|this morning|this afternoon|this evening|yesterday|last night)\\b', ' '.join(新) + ' ' + 問)
+    if len(時) == 1:
+        新 = [re.sub('(?i),? \\b(?:tonight|today|this morning|this afternoon|this evening|yesterday|last night)\\b', '', t) for t in 新]
+        改.append(f'時間詞 {時[0]} 只出現一次 → 拿掉')
+    新 = [re.sub('(?i) (?:of|from) (?:his|her|their) [a-z]+(?= ?\\.$|$)', '', t) for t in 新]
+    if not 改:
+        return None
+    q2 = ' '.join(新) + ' ' + 問
+    if q2 == q:
+        return None
+    r = 關係網通用(q2)
+    if r is None:
+        return _拒('指回代換：改寫後關係網仍拒：' + q2)
+    return dict(r, 過程=['指回：' + '；'.join(改)] + list(r['過程']))
+
+def 共同時段(q):
+    if not re.search('(?i)\\b(?:same|that) (?:period|timeframe|time frame|time|span|\\d+ [a-z]+)\\b', q):
+        return None
+    段 = '(?:over|in|during|within|across|throughout) (?:the |those |that |a )?(?:same )?(?:(\\d+) )?(?:years?|months?|weeks?|days?|hours?|period|timeframe|time frame|span)\\b'
+    數 = {m.group(1) for m in re.finditer('(?i)' + 段, q) if m.group(1)}
+    if len(數) != 1:
+        return _拒('共同時段：時段數字不唯一')
+    q2 = re.sub('(?i),? ' + 段, '', q)
+    if _數們(q2) == _數們(q):
+        return None
+    mq = re.search('(?i)\\bhow many ([a-z]+)', _句們50(q)[-1]) or re.search('(?i)\\btotal number of ([a-z]+)', _句們50(q)[-1])
+    if mq and (not re.search(f'(?i)\\b{re.escape(_單(mq.group(1))[:5])}', ' '.join(_句們50(q)[:-1]))):
+        return _拒('共同時段：問的物陳述裡沒有（換物反例）')
+    r = 關係網通用(q2)
+    if r is None:
+        return _拒('共同時段：改寫後關係網仍拒：' + q2)
+    return dict(r, 過程=[f'共同時段（{數.pop()} …）是背景 → 拿掉'] + list(r['過程']))
 _時50 = {'second': Fraction(1, 3600), 'minute': Fraction(1, 60), 'hour': Fraction(1), 'day': Fraction(24)}
 
 def _時單50(w):
@@ -2626,7 +3739,298 @@ def _帳句正50(st):
     t = re.sub('(?i)(\\d+(?: [a-z]+){0,2}?(?: more)?) (?:as|at|for|during|from|in) (?:a |an |the |his |her |their )?[a-z]+(?: [a-z]+){0,2}(?=,|\\.|$)', '\\1', t)
     t = re.sub('(?i)^(?:During|At|On|For) [a-z ]+, ([a-z])', lambda m: m.group(1).upper(), t)
     return t
-_說法們50 = ()
+
+def 帳後每件(q):
+    s = _句們50(q)
+    if len(s) < 3:
+        return None
+    問 = s[-1]
+    mq = re.match('(?i)how (?:many|much) (seconds|minutes|hours|days|weeks|time)\\b', 問)
+    if not mq or not re.search('(?i)\\b(?:whole|entire|every|all|complete)\\b', 問):
+        return None
+    率 = None
+    for i, st in enumerate(s[:-1]):
+        t = 正(st)
+        m = re.search('(?i)\\b(?:takes?|needs?|spends?|requires?)(?: (?:her|him|them))? (\\d+(?:\\.\\d+)?) (seconds?|minutes?|hours?|days?)\\b.*\\b(?:1|a single|one|each|every|per|a) ([a-z]+(?: [a-z]+)?)\\.?$', t) or re.search('(?i)^(?:[a-z]+ing )?(?:1|a single|one|each) ([a-z]+(?: [a-z]+)?) takes (?:her|him|them) (\\d+(?:\\.\\d+)?) (seconds?|minutes?|hours?|days?)\\.?$', t)
+        if m:
+            if 率 is not None:
+                return _拒('帳後每件：率句不只一句')
+            if m.re.pattern.startswith('(?i)^'):
+                物, n, u = (m.group(1), m.group(2), m.group(3))
+            else:
+                n, u, 物 = (m.group(1), m.group(2), m.group(3))
+            率 = (i, Fraction(n), _時單50(u), _頭(物))
+    if 率 is None:
+        return None
+    i, n, u, 物 = 率
+    qu = _時單50(mq.group(1)) if mq.group(1).lower() != 'time' else u
+    if not u or not qu:
+        return _拒('帳後每件：時間單位讀不出')
+    帳句 = [_帳句正50(st) for j, st in enumerate(s[:-1]) if j != i]
+    主 = (_名們50(s[0]) or [None])[0]
+    if not 主:
+        return _拒('帳後每件：沒有帳主')
+    物複 = 物 + ('s' if not 物.endswith('s') else '')
+    r = _子解50(' '.join(帳句) + f' How many {物複} does {主} have now?')
+    if r is None:
+        return _拒('帳後每件：件數讀不出')
+    件 = Fraction(r['value'])
+    v = 件 * n * _時50[u] / _時50[qu]
+    if 件 <= 0 or 件.denominator != 1:
+        return _拒('帳後每件：件數不是正整數')
+    return _ok(v, [f'短句：件數（收藏帳）＝{件}', f'每件 {n} {u}', f'所求：{件}×{n}' + ('' if u == qu else f' 換成 {qu}') + f'＝{v}'])
+
+def 率日時數(q):
+    t = 正(q)
+    s = _句們50(t)
+    if len(s) < 2:
+        return None
+    問 = s[-1]
+    mr = re.search('(?i)(\\d+(?:\\.\\d+)?)(?: ([a-z]+(?: [a-z]+){0,3}?))? (?:per|every|each|an|a) (second|minute|hour)\\b', t)
+    if not mr:
+        return None
+    R, 物, ru = (Fraction(mr.group(1)), (mr.group(2) or '').lower(), mr.group(3).lower())
+    物詞 = {_單(w) for w in 物.split()}
+    if len(set(_名們50(' '.join(s)))) > 1:
+        return _拒('率日時數：人不只一個（換人反例：Carl 的速率、Dana 的時數）')
+    數 = _數們(t)
+    md = re.search('(?i)\\bfor (\\d+(?:\\.\\d+)?) (seconds?|minutes?|hours?) (?:daily|a day|each day|every day|per day)\\b', t)
+    mp = re.search('(?i)\\b(?:over|in|for|throughout|during)(?: the next)? (\\d+|a|one) (days?|weeks?)\\b', 問)
+    if md and mp:
+        if len(數) != 3 - (0 if mp.group(1).isdigit() else 1):
+            return _拒('率日時數：數字沒吃完')
+        天 = (int(mp.group(1)) if mp.group(1).isdigit() else 1) * (7 if mp.group(2).lower().startswith('week') else 1)
+        每天 = Fraction(md.group(1)) * _時50[_時單50(md.group(2))] / _時50[ru]
+        mq = re.search('(?i)\\bhow many ([a-z]+)|\\bwhat (?:amount|volume|quantity) of ([a-z]+)', 問)
+        if not mq or not 物詞:
+            return _拒('率日時數：問句不是件數')
+        qw = _單(mq.group(1) or mq.group(2))
+        if qw not in 物詞:
+            return _拒('率日時數：問的物不是率的物')
+        v = R * 每天 * 天
+        return _ok(v, [f'短句：率＝{R} {物}／{ru}', f'每天 {md.group(1)} {md.group(2)}＝{每天} {ru}', f'天數＝{天}', f'所求＝{R}×{每天}×{天}＝{v}'])
+    if ru == 'hour' and re.search('(?i)\\b(?:paid|earns?|makes?|charges?|gets?)\\b', t) and re.search('(?i)\\b(?:earnings|earn|earned|make|made|paid|money)\\b', 問):
+        段 = re.findall('(?i)\\b(?:on|for) [A-Za-z]+,? (?:he |she |they )?(?:worked |works )?(\\d+(?:\\.\\d+)?) hours?\\b', t)
+        if len(段) >= 2 and len(數) == len(段) + 1:
+            v = R * sum((Fraction(x) for x in 段))
+            return _ok(v, [f'短句：時薪 {R}', '工時：' + '＋'.join(段) + f'＝{sum((Fraction(x) for x in 段))}', f'所求＝{v}'])
+    return None
+
+def 百分比分割差(q):
+    t = q.replace('’', "'")
+    s = _句們50(t)
+    問 = s[-1]
+    分 = {}
+    for m in re.finditer('(?i)(\\d+(?:\\.\\d+)?)% (?:of (?:the |all )?[a-z]+ )?(?:are|were|is|was) (?:a |an )?([a-z]+)', t):
+        分[_頭(m.group(2))] = Fraction(m.group(1))
+    mr = re.search('(?i)\\b(?:the (?:remainder|rest|others)|everyone (?:left over|else)|the remaining [a-z]+) (?:are|were|is|was) (?:a |an )?([a-z]+)', t)
+    if len(分) < 2 or not mr:
+        return None
+    其 = _頭(mr.group(1))
+    if 其 in 分 or sum(分.values()) >= 100:
+        return _拒('百分比分割差：其餘不合')
+    分[其] = 100 - sum(分.values())
+    mN = re.search('(?i)\\bif (\\d+) [a-z]+ (?:came|attended|showed up|took part|participated|were sold|joined|went|visited|were there|signed up)', 問) or re.search('(?i)\\b(?:there (?:are|were)|a total of|total of) (\\d+)\\b', t)
+    數 = _數們(t)
+    if not mN or len(數) != len(分):
+        return _拒('百分比分割差：總數讀不出或數字沒吃完')
+    N = Fraction(mN.group(1))
+    m = re.search('(?i)how many more ([a-z]+) than ([a-z]+)', 問)
+    if m:
+        a, b = (_頭(m.group(1)), _頭(m.group(2)))
+        if a not in 分 or b not in 分:
+            return _拒('百分比分割差：問的類不在')
+        v = N * (分[a] - 分[b]) / 100
+        if v <= 0 or v.denominator != 1:
+            return _拒('百分比分割差：非正整數')
+        return _ok(v, [f'短句：{a} {分[a]}%、{b} {分[b]}%（其餘＝100−其他）', f'總數 {N}', f'所求：{N}×({分[a]}−{分[b]})%＝{v}'])
+    return None
+
+def 百分比問部分(q):
+    t = 正(q.replace('’', "'"))
+    s = _句們50(t)
+    問 = s[-1]
+    m3 = re.search('(?i)\\bwhat (?:percentage|percent) of (?:the |all |his |her |their )?([a-z]+(?: [a-z]+)?) (?:are|is|were|was) ([a-z]+)\\?', 問)
+    if m3:
+        乙 = m3.group(2).lower()
+        mc = re.search(f'(?i)\\b([a-z]+) and {乙}\\b|\\b{乙} and ([a-z]+)\\b', ' '.join(s[:-1]))
+        甲 = (mc.group(1) or mc.group(2)).lower() if mc else None
+        mm = re.search(f'(?i)\\b(\\d+) of (?:them|the [a-z]+) (?:are|is|were|was) {甲}\\b', t) if 甲 else None
+        數3 = _數們(t)
+        if not mm or len(數3) != 2:
+            return _拒('百分比問部分：兩類讀不出')
+        N, M = (Fraction(數3[0]), Fraction(mm.group(1)))
+        if M >= N or 數3[1] != mm.group(1):
+            return _拒('百分比問部分：部分不小於總數')
+        v = (N - M) * 100 / N
+        return _ok(v, [f'短句：總數 {N}，{甲} {M}，其餘是 {乙}＝{N - M}', f'所求：{N - M}÷{N}×100＝{v}'])
+    mq = re.search('(?i)\\bwhat (?:percentage|percent) of (?:the |all )?([a-z]+)(?: [a-z]+)? (?:did|does|has|have|belongs to|belong to|were|was|are|is) ([A-Z][a-z]+)\\b', 問)
+    if not mq:
+        return None
+    X, 物 = (mq.group(2), _頭(mq.group(1)))
+    陳 = ' '.join(s[:-1])
+    數 = _數們(陳)
+    if _數們(問):
+        return None
+    if re.search('(?i)\\b(?:remaining|rest|leftover|left over|remainder)\\b', 陳) and re.search(f'\\b{X}\\b.*\\b(?:remaining|rest|leftover|left over|remainder)\\b|\\b(?:remaining|rest|leftover|left over|remainder)\\b.*\\b{X}\\b', 陳):
+        mN = re.search(f'(?i)\\b(?:printed|created|prepared|made|had|has|bought|ordered|baked|wrote|collected) (\\d+) ([a-z]+)', 陳)
+        if not mN or not (_頭(mN.group(2)) == 物 or _同物(mN.group(2), 物)):
+            return _拒('百分比問部分：總數讀不出')
+        N = Fraction(mN.group(1))
+        別 = [Fraction(x) for x in 數[1:]]
+        人 = [n for n in _名們50(陳) if n != X]
+        if len(別) < 1 or len(set(人)) != len(別):
+            return _拒('百分比問部分：各人數量對不上')
+        v = (N - sum(別)) * 100 / N
+        if v <= 0:
+            return _拒('百分比問部分：其餘非正')
+        return _ok(v, [f'短句：總數 {N}；其他人 ' + '＋'.join(map(str, 別)) + f'＝{sum(別)}', f'{X}＝其餘＝{N - sum(別)}', f'所求：{N - sum(別)}÷{N}×100＝{v}'])
+    if len(數) == 2 and re.search(f'\\b{X}\\b (?:has |have |had )?(?:[a-z]+ ){{0,4}}?(?:in )?{數[0]}\\b', 陳) and (not re.search('(?i)\\b(?:total|of them|played|in all)\\b', 陳)):
+        a, b = (Fraction(數[0]), Fraction(數[1]))
+        if 物 not in ('game', 'match', 'round') and (not re.search(f'\\b{數[0]} {mq.group(1)[:-1]}', 陳)):
+            return _拒('百分比問部分：物不對')
+        v = a * 100 / (a + b)
+        return _ok(v, [f'短句：{X}＝{a}、另一方＝{b}', f'所求：{a}÷({a}＋{b})×100＝{v}'])
+    return None
+
+def 總額反推單價(q):
+    t = q.replace('’', "'")
+    t = re.sub('\\$\\s?(\\d)', '\\1', t)
+    s = _句們50(t)
+    if len(s) < 2:
+        return None
+    問 = s[-1]
+    mq = re.search('(?i)\\b(?:each|one|a single|per) ([a-z]+)\\b|\\bprice of (?:each|one|a) ([a-z]+)|\\bcost of (?:each|one|a) ([a-z]+)', 問)
+    if not mq:
+        return None
+    Y = _頭(mq.group(1) or mq.group(2) or mq.group(3))
+    陳 = ' '.join(s[:-1])
+    已 = [Fraction(m.group(2)) for m in re.finditer('(?i)\\b(?:a|an|one) ([a-z]+(?: [a-z]+)?) (?:for|that cost|costing|priced at|at) (\\d+(?:\\.\\d+)?)\\b', 陳)]
+    mu = re.search('(?i)\\b(\\d+) (?:identical |matching |equally priced |same-priced )?([a-z]+(?: [a-z]+)?)(?: (?:that|which) each (?:had|has|cost|costs) the same price| priced equally| of the same price| at the same price| each at the same price)?\\b', 陳)
+    if not mu or not 已:
+        return None
+    件們 = [m for m in re.finditer('(?i)\\b(\\d+) (?:identical |matching |equally priced |same-priced )?([a-z]+)\\b', 陳) if _頭(m.group(2)) == Y or _同物(m.group(2), Y) or (len(Y) >= 4 and _頭(m.group(2))[:len(Y) - 1] == Y[:-1] and (len(_頭(m.group(2))) <= len(Y) + 2))]
+    if len(件們) != 1:
+        return _拒('總額反推單價：同價組不是恰一組')
+    件 = 件們[0]
+    if not re.search('(?i)\\b(?:identical|matching|same price|priced equally|equally priced|same-priced)\\b', 陳):
+        return _拒('總額反推單價：沒說同價')
+    mT = re.search('(?i)\\b(?:total(?: spending| bill| cost)? (?:was|is|came to)|paid|spent|came to|bill (?:was|came to)|in total,? (?:she|he|they) paid)(?: a total of)? (\\d+(?:\\.\\d+)?)\\b', 陳)
+    if not mT:
+        return _拒('總額反推單價：總額讀不出')
+    T = Fraction(mT.group(1))
+    N = Fraction(件.group(1))
+    if len(_數們(陳)) != len(已) + 2:
+        return _拒('總額反推單價：數字沒吃完')
+    v = (T - sum(已)) / N
+    if v <= 0:
+        return _拒('總額反推單價：非正')
+    return _ok(v, [f'短句：已知價 ' + '＋'.join(map(str, 已)) + f'＝{sum(已)}', f'{N} 件 {Y} 同價 p；總額 {T}', f'所求：p＝({T}−{sum(已)})÷{N}＝{v}'])
+
+def 未做補集(q):
+    t = 正(q)
+    s = _句們50(t)
+    if len(s) != 2 or not re.search("(?i)\\b(?:did not|didn't|do not|don't|were not|weren't|have not|haven't|not)\\b", s[-1]):
+        return None
+    m = re.fullmatch('(?i)(\\d+/\\d+|\\d+(?:\\.\\d+)?%) (?:times )?(?:of )?(?:a|the) (?:(?:class|group|team|crowd|set|total) of )?(\\d+) ([a-z]+) (.+?)\\.', s[0])
+    if not m or re.search('\\d', m.group(4)):
+        return None
+    f = Fraction(m.group(1)[:-1]) / 100 if m.group(1).endswith('%') else Fraction(m.group(1))
+    N = int(m.group(2))
+    mq = re.search('(?i)\\bhow many ([a-z]+)', s[-1])
+    if not mq or not (_同物(mq.group(1), m.group(3).split()[-1]) or _頭(mq.group(1)) == _頭(m.group(3).split()[-1])):
+        return _拒('未做補集：問的物不是那一群')
+    v = N * (1 - f)
+    if v.denominator != 1 or v <= 0:
+        return _拒('未做補集：非正整數')
+    return _ok(v, [f'短句：全體 {N}，做了的＝{m.group(1)}×{N}＝{N * f}', f'所求：沒做的＝{N}−{N * f}＝{v}'])
+
+def 對戰合計(q):
+    if re.search('(?i)\\b(?:tie|ties|tied|draw|draws|drew)\\b', q):
+        return _拒('對戰合計：有平手')
+    m = re.search('\\b([A-Z][a-z]+) and ([A-Z][a-z]+) played (\\d+) (games|matches|rounds)(?: of [a-z ]+?)?(?: against each other| together)?(?=[.,])', q)
+    if not m or not re.search('(?i)\\b(?:won|win|wins)\\b', q):
+        return None
+    q2 = q[:m.start()] + f'Together {m.group(1)} and {m.group(2)} won {m.group(3)} {m.group(4)}' + q[m.end():]
+    r = 關係網通用(q2)
+    if r is None:
+        return _拒('對戰合計：改寫後關係網仍拒：' + q2)
+    return dict(r, 過程=[f'對戰合計：{m.group(0)}＝兩人勝場合計 {m.group(3)}'] + list(r['過程']))
+
+def 包內件數(q):
+    s = _句們50(q)
+    if len(s) < 3:
+        return None
+    改 = []
+    for i in range(1, len(s) - 1):
+        m = re.fullmatch('(?i)there (?:were|are|was|is) (\\d+) ([a-z]+) in each ([a-z]+)\\.?', s[i])
+        if not m:
+            continue
+        容 = _頭(m.group(3))
+        包RX = f'(?i)\\b(\\d+) {re.escape(m.group(3))}s? of ((?:[a-z]+ )?){re.escape(m.group(2))}\\b|\\b(\\d+) (?:{re.escape(容)}s|{re.escape(容)}es|{re.escape(容)}) of ((?:[a-z]+ )?){re.escape(m.group(2))}\\b'
+        mps = list(re.finditer(包RX, s[i - 1]))
+        if not mps:
+            return _拒('包內件數：前一句沒有 N 包 of 同物')
+        全換 = os.environ.get('包內全換', '1') not in ('0', 'false', 'False')
+        段改 = []
+        for mp in reversed(mps if 全換 else mps[:1]):
+            n = int(mp.group(1) or mp.group(3))
+            形 = (mp.group(2) if mp.group(1) else mp.group(4)) or ''
+            s[i - 1] = s[i - 1][:mp.start()] + f'{n * int(m.group(1))} {形}{m.group(2)}' + s[i - 1][mp.end():]
+            段改.insert(0, f'{n} 包×每包 {m.group(1)}＝{n * int(m.group(1))}')
+        if 全換 and re.search(f'(?i)\\b\\d+ (?:{re.escape(容)}s|{re.escape(容)}es|{re.escape(容)})\\b', s[i - 1]):
+            return _拒('包內件數：前一句還有沒換成件數的 N 包：' + s[i - 1])
+        s[i] = ''
+        改.extend(段改)
+    if re.search('(?i)\\b(?:altogether|in total|in all|total)\\b', s[-1]):
+        for i in range(len(s) - 1):
+            m = re.search('(?i)\\b(\\d+) ([a-z]+) (?:have|has|had|own|owns|brought|bring) (\\d+) ([a-z]+) each\\b', s[i])
+            if m and re.search(f'(?i)\\bhow many {re.escape(m.group(4))}\\b', s[-1]):
+                s[i] = s[i][:m.start()] + f'there are {int(m.group(1)) * int(m.group(3))} {m.group(4)}' + s[i][m.end():]
+                s[i] = re.sub('^(?:In|At|On) ([a-z ]+), there', lambda mm: f'There', s[i]) if s[i].startswith(('In ', 'At ', 'On ')) else s[i][0].upper() + s[i][1:]
+                改.append(f'{m.group(1)} {m.group(2)}×各 {m.group(3)}＝{int(m.group(1)) * int(m.group(3))}')
+    if not 改:
+        return None
+    s = [re.sub('(?i)\\b(she|he|they) (?:created|made|put together|assembled) a gift of (.+?) and gave it to (?:a|her|his|their) [a-z]+\\b', '\\1 gave away \\2', x) for x in s if x]
+    q2 = ' '.join(s)
+    r = _子解50(q2)
+    if r is None or Fraction(r['value']) < 0:
+        return _拒('包內件數：改寫後重讀仍拒：' + q2)
+    return _ok(r['value'], ['包內件數：' + '；'.join(改), '改寫後重讀：' + q2] + [str(x) for x in r.get('過程', [])][-6:])
+
+def 價表換單位(q):
+    t = 正(q)
+    mc = re.search('(?i)\\bthere (?:are|is) (\\d+(?:\\.\\d+)?) ([a-z]+) (?:to|in|per) (?:a|an|one|each|1) ([a-z]+)\\b', t) or re.search('(?i)\\b(?:a|an|one|1|each) ([a-z]+) (?:is|equals|is worth|=) (\\d+(?:\\.\\d+)?) ([a-z]+)\\b', t)
+    if not mc:
+        return None
+    if mc.re.pattern.startswith('(?i)\\bthere'):
+        K, 小, 大 = (Fraction(mc.group(1)), _單(mc.group(2)), _單(mc.group(3)))
+    else:
+        大, K, 小 = (_單(mc.group(1)), Fraction(mc.group(2)), _單(mc.group(3)))
+    s = _句們50(t)
+    問 = s[-1]
+    mu = re.search('(?i)\\bin ([a-z]+)\\??$', 問.strip()) or re.search('(?i)\\bhow many ([a-z]+)\\b', 問)
+    if not mu or not re.search('(?i)\\b(?:total|pay|cost|spend|altogether|in all)\\b', 問):
+        return None
+    目 = _單(mu.group(1))
+    if 目 not in (小, 大):
+        return _拒('價表換單位：問的單位不在換算裡')
+    項 = []
+    for m in re.finditer('(?i)\\b(\\d+|a|an|one) ([a-z]+(?: [a-z]+)?) (?:that |which )?(?:each )?(?:costs?|is|are|for|at|priced at) (\\d+(?:\\.\\d+)?) ([a-z]+)(?: each)?\\b', t):
+        u = _單(m.group(4))
+        if u not in (小, 大):
+            return _拒('價表換單位：單價單位不明：' + m.group(0))
+        n = Fraction(1) if m.group(1).lower() in ('a', 'an', 'one') else Fraction(m.group(1))
+        項.append((n, Fraction(m.group(3)), u, m.group(2)))
+    if len(項) < 2 or len({u for *_, u, _ in 項}) < 2:
+        return None
+    用 = sum((1 if 項i[0] == 1 and (not re.search(f'\\b1 {re.escape(項i[3])}', t)) else 2 for 項i in 項)) + 1
+    if 用 != len(_數們(t)):
+        return _拒(f'價表換單位：數字沒吃完 {用}≠{len(_數們(t))}')
+    小計 = sum((n * p * (K if u == 大 else 1) for n, p, u, _ in 項))
+    v = 小計 if 目 == 小 else 小計 / K
+    return _ok(v, ['短句：' + '＋'.join((f'{n}×{p} {u}' for n, p, u, _ in 項)), f'換算：1 {大}＝{K} {小}', f'所求：合計＝{v} {目}'])
+_說法們50 = (('帳外句濾除', 帳外句濾除), ('對戰合計', 對戰合計), ('未做補集', 未做補集), ('包內件數', 包內件數), ('價表換單位', 價表換單位), ('關係流出', 關係流出), ('問差說法', 問差說法), ('指回代換', 指回代換), ('共同時段', 共同時段), ('帳後每件', 帳後每件), ('率日時數', 率日時數), ('百分比分割差', 百分比分割差), ('百分比問部分', 百分比問部分), ('總額反推單價', 總額反推單價))
 for _名, _族 in (('帳外句濾除', '單帳鏈'), ('對戰合計', '合計句'), ('未做補集', '部分比例'), ('包內件數', '單帳鏈'), ('價表換單位', '合計句'), ('關係流出', '單帳鏈'), ('問差說法', '關係網通用'), ('指回代換', '關係網通用'), ('共同時段', '關係網通用'), ('帳後每件', '率乘量'), ('率日時數', '率乘量'), ('百分比分割差', '部分比例'), ('百分比問部分', '部分比例'), ('總額反推單價', '合計句')):
     _說法族49[_名] = _族
     族來源.setdefault(_族, {}).setdefault('說法', []).append(_名)
@@ -2722,12 +4126,196 @@ def _子解51(q2):
             return None
     return r
 _時詞51 = '\\b(?:tonight|today|yesterday|this morning|this afternoon|this evening|last night|this week|last week)\\b'
+
+def 修飾改寫(q):
+    s = _句們50(q)
+    if len(s) < 2 or _深50.get():
+        return None
+    if not re.search('(?i)\\b(?:more|fewer|less|longer|shorter|older|younger|taller)\\b[^.?]*\\bthan\\b', ' '.join(s[:-1])):
+        return None
+    新 = []
+    前名 = None
+    規 = set()
+    時們 = re.findall(_時詞51, q, flags=re.I)
+    for st in s:
+        t = st
+        for 名規, a, b in (('情境', '^(?:At|In|During|Over|On|While|After) [^,\\d]{3,40}, (?=[A-Z])', ''), ('同位語', '\\b(?:[Hh]er|[Hh]is|[Tt]heir) (?:friend|brother|sister|cousin|classmate|neighbor|mother|father|mom|dad|son|daughter|uncle|aunt|teammate) ([A-Z][a-z]+)\\b', '\\1'), ('of其', '\\b(\\d+ [a-z]+) of (?:her|his|their) [a-z]+\\b', '\\1')):
+            t2 = re.sub(a, b, t)
+            if t2 != t:
+                規.add(名規)
+                t = t2
+        if len(時們) == 1:
+            t2 = re.sub(',? ?' + _時詞51, '', t, flags=re.I)
+            if t2 != t:
+                規.add('時間')
+                t = t2
+        if 前名:
+            t2 = re.sub('\\bthan (?:she|he) did\\b', f'than {前名} did', t)
+            if t2 != t:
+                規.add('指回')
+                t = t2
+        名 = [w for w in re.findall('\\b[A-Z][a-z]+\\b', t) if w not in ('How', 'What', 'If', 'The', 'A', 'An', 'Her', 'His', 'Their', 'She', 'He', 'They')]
+        if 名:
+            前名 = 名[-1] if len(set(名)) == 1 else 前名
+        新.append(t[:1].upper() + t[1:])
+    q2 = ' '.join(新)
+    if q2 == ' '.join(s):
+        return None
+    r = _子解51(q2)
+    if r is None or Fraction(r['value']) <= 0:
+        return _拒('修飾改寫：改寫後重讀仍拒')
+    if any(('序列鏈' in str(x) for x in r.get('過程', []))):
+        return _拒('修飾改寫：改寫後落到序列鏈，不採用')
+    if Fraction(r['value']).denominator != 1 and re.search('(?i)\\bhow many\\b', s[-1]) and (not re.search('(?i)\\bhow many (?:dollars|cents|hours|minutes|seconds|days|weeks|months|years|miles|meters|feet|inches|pounds|ounces|grams|kilograms|liters|gallons|cups)\\b', s[-1])):
+        return _拒('修飾改寫：可數物解出非整數（題目自相矛盾，）')
+    return _ok(r['value'], [f"說法改寫〔修飾〕〔規則：{'、'.join(sorted(規))}〕：句首情境／her friend X＝X／N X of her Y＝N X／單一時間詞／than she did＝than 前一人", '改寫後重讀：' + q2] + [str(x) for x in r.get('過程', [])][-6:])
+
+def 式差問(q):
+    s = _句們50(q)
+    if len(s) < 3:
+        return None
+    問 = s[-1]
+    全 = ' '.join(s[:-1])
+    _分51 = '(half|a third|a quarter|one third|one half|twice|double|\\d+ times|three times|two times)'
+    mr = re.search(f"\\b(\\d+|{'|'.join(_個)}) (?:[a-z]+ ){{0,2}}more (?:[a-z]+ )?than {_分51} (?:of )?(?:the )?([A-Za-z]+(?:'s)?)", 全)
+    if not mr:
+        return None
+    主 = re.sub("'s$", '', mr.group(3))
+    mq = re.search(f'(?i)\\b(?:how much (?:larger|bigger|more|greater)|how many more|by (?:what amount|how much|how many [a-z]+))\\b.*\\b(?:than|compared to|beyond|surpass|exceed)\\b.*\\b{re.escape(mr.group(2))} (?:of )?(?:the )?{re.escape(主)}\\b', 問)
+    if not mq:
+        return None
+    if len(re.findall('\\d', 問)):
+        return None
+    ns = re.findall('(?<![\\w./])\\d+(?![\\w/])', 全)
+    if len(ns) != (2 if mr.group(1)[0].isdigit() else 1):
+        return None
+    D = _值51(mr.group(1))
+    if D is None or D <= 0:
+        return None
+    錨 = [x for x in ns if Fraction(x) != D] if os.environ.get('A1六十三') != '0' else []
+    return _ok(D, ([f"【未用：干擾】{'、'.join(錨)}（{主} 的量只定兩邊大小；問 A 比 {mr.group(2)} 多多少，代任何值都一樣）"] if 錨 else []) + [f'短句：A＝{主} 的 {mr.group(2)}＋{D}', f'所求：A−（{主} 的 {mr.group(2)}）＝{D}（錨點數只決定兩邊大小，不影響差）'])
+
+def 百分比剩餘鏈(q):
+    s = _句們50(q)
+    if len(s) < 2:
+        return None
+    問 = s[-1]
+    全 = ' '.join(s[:-1])
+    比例 = []
+    for m in re.finditer(f'\\b(?:uses?|used|loses?|lost|misplaced|gave away|gives away|sold|sells|ate|eats|spent|spends|donated|broke)\\s+(\\d+(?:\\.\\d+)?%|half|a third|one third|a quarter|one quarter|a fourth|one fourth|a fifth|one fifth|two thirds|\\d+/\\d+)(?: of)?\\b', 全, flags=re.I):
+        w = m.group(1).lower()
+        f = Fraction(w[:-1]) / 100 if w.endswith('%') else Fraction(w) if '/' in w else {'half': Fraction(1, 2), 'a third': Fraction(1, 3), 'one third': Fraction(1, 3), 'a quarter': Fraction(1, 4), 'one quarter': Fraction(1, 4), 'a fourth': Fraction(1, 4), 'one fourth': Fraction(1, 4), 'a fifth': Fraction(1, 5), 'one fifth': Fraction(1, 5), 'two thirds': Fraction(2, 3)}[w]
+        if not 0 < f < 1:
+            return None
+        比例.append(f)
+    if len(比例) < 2 or re.search('(?i)\\b(?:twice|double|tripled?|times|more|bought|buys|found|finds|received|receives|got|gets|added|adds|collected|won|earned)\\b', 全):
+        return None
+    if not re.search('(?i)\\bof (?:what (?:is|was) left|the rest|the remaining|those left)\\b|\\bof the [a-z]+ (?:he|she|they) still had\\b|\\bremaining\\b|\\bwhat remained\\b', 全):
+        return None
+    ns = re.findall('(?<![\\w./%])\\d+(?:\\.\\d+)?(?![\\w/%])', 全 + ' ' + 問)
+    留 = Fraction(1)
+    for f in 比例:
+        留 *= 1 - f
+    mq_left = re.match('(?i)how many [a-z ]*?(?:does|did|do) (?:she|he|they|[A-Z][a-z]+) have (?:left|now|remaining)\\??$|how many [a-z ]*?(?:are|were) left\\??$', 問)
+    mq_start = re.search('(?i)\\b(?:at first|at the start|to begin with|in the beginning|originally|initially)\\b', 問)
+    if mq_left and len(ns) == 1:
+        起 = Fraction(ns[0])
+        v = 起 * 留
+        if v.denominator != 1:
+            return _拒('百分比剩餘鏈：非整數')
+        return _ok(v, [f'短句：起點 {起}；依序留下 ' + '×'.join((str(1 - f) for f in 比例)), f'所求：{起}×{留}＝{v}'])
+    me = re.search('(?i)\\b(?:ended up with|was left with|is left with|had|has) (\\d+)(?: [a-z]+)?(?: left)?\\b', 全 + ' ' + 問)
+    if mq_start and me and (len(ns) == 1):
+        末 = Fraction(me.group(1))
+        v = 末 / 留
+        if v.denominator != 1:
+            return _拒('百分比剩餘鏈：反推非整數')
+        return _ok(v, [f'短句：剩 {末}＝起點×' + '×'.join((str(1 - f) for f in 比例)), f'所求：起點＝{末}÷{留}＝{v}'])
+    return None
 _十51 = {'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
 
 def _數字化51(t):
     t = re.sub('(?i)\\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(one|two|three|four|five|six|seven|eight|nine))?\\b', lambda m: str(_十51[m.group(1).lower()] + (_個[m.group(2).lower()] if m.group(2) else 0)), t)
     t = re.sub('(?i)\\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen)\\b(?=\\s+(?:pieces|pounds|bags|boxes|dollars|[a-z]+s)\\b)', lambda m: str(_個[m.group(1).lower()]), t)
     return re.sub('(?<=\\d),(?=\\d{3}\\b)', '', t)
+
+def 其餘帳(q):
+    t = _數字化51(q)
+    s = _句們50(t)
+    if len(s) < 2 or '?' not in s[-1]:
+        return None
+    問 = s[-1]
+    陳 = s[:-1]
+    mi = re.match('(?i)^if (.+?), ((?:how|what).+)$', 問)
+    if mi:
+        首 = next((x for x in 陳 if re.search('\\d', x)), '')
+        陳 = [mi.group(1)] + 陳 if re.search('%|\\bpercent\\b', 首) else 陳 + [mi.group(1)]
+        問 = mi.group(2)
+    if re.search('(?i)\\b(?:more|increase|increased|raise|bonus|commission|interest|earns?|times|twice|double|each day|per day|every|average)\\b', ' '.join(陳)):
+        return None
+    子們 = [c.strip() for st in 陳 for c in re.split('(?i),? and (?=the rest|\\d|another|gives|pays|spends)|; |, (?=and the rest|the rest|while)', st) if c.strip()]
+    起 = None
+    帳 = None
+    步 = []
+    尾動 = None
+    用 = 0
+    for c in 子們:
+        有數 = re.search('\\d', c)
+        if re.search('(?i)\\bthe rest\\b|\\bthe remainder\\b|\\bwhatever is left\\b', c):
+            if 有數 or 尾動:
+                return None
+            mv = re.search('(?i)\\b(?:the rest|the remainder)(?: of [a-z ]+?)? (?:is|are|was|were|will be|goes|go) ([a-z]+)', c)
+            尾動 = mv.group(1).lower() if mv else 'rest'
+            continue
+        if not 有數:
+            continue
+        if 起 is None:
+            mp = re.search('(\\d+) [a-z]+ (?:with|of|holding|containing) (\\d+) [a-z]+(?: each)?\\b', c)
+            if mp:
+                起 = Fraction(mp.group(1)) * Fraction(mp.group(2))
+                用 += 2
+            else:
+                ns = re.findall('(?<![\\w./%])\\$?(\\d+(?:\\.\\d+)?)(?![\\w/%])', c)
+                if len(ns) != 1 or re.search('%|\\bpercent\\b', c):
+                    return None
+                起 = Fraction(ns[0])
+                用 += 1
+            帳 = 起
+            步.append(f'起點 {起}')
+            continue
+        mp = re.search('(\\d+(?:\\.\\d+)?)(?:%| percent)', c)
+        if mp:
+            p = Fraction(mp.group(1)) / 100
+            當 = re.search("(?i)\\bof (?:what's left|what is left|what was left|the remaining|the rest|that|those|these)\\b", c)
+            減 = p * (帳 if 當 else 起)
+            步.append(f"−{p}×{('當下' if 當 else '總量')}＝{減}")
+            帳 -= 減
+            用 += 1
+            if len(re.findall('\\d+(?:\\.\\d+)?', c)) != 1:
+                return None
+            continue
+        ns = re.findall('(?<![\\w./%])\\$?(\\d+(?:\\.\\d+)?)(?![\\w/%])', c)
+        if len(ns) != 1 or not re.search('(?i)\\b(?:rotten|kept|keep|keeps|bill|pays?|paid|spends?|spent|lost|broken|used|uses|eaten|ate|gives?|gave|donated|sold|is|are|were|will be)\\b', c):
+            return None
+        帳 -= Fraction(ns[0])
+        用 += 1
+        步.append(f'−{ns[0]}')
+    if 起 is None or len(步) < 3 or (not any(('×' in x for x in 步))):
+        return None
+    人 = {w for w in re.findall('\\b[A-Z][a-z]+\\b', ' '.join(陳)) if w not in ('If', 'The', 'A', 'An', 'He', 'She', 'They', 'It', 'Her', 'His', 'Their', 'Then', 'Of', 'There', 'Mr', 'Mrs', 'Ms', 'Dr', 'Tax')}
+    if len(人) > 1:
+        return None
+    全數 = re.findall('(?<![\\w./])\\$?(\\d+(?:\\.\\d+)?)(?![\\w/])', ' '.join(陳) + ' ' + 問)
+    if 用 != len(全數):
+        return None
+    if 尾動:
+        if 尾動 != 'rest' and (not re.search(f'(?i)\\b{re.escape(尾動[:4])}', 問)):
+            return None
+    elif not re.search('(?i)\\b(?:left|remain|remaining|still have)\\b', 問):
+        return None
+    if 帳 <= 0:
+        return _拒('其餘帳：剩下非正')
+    return _ok(帳, ['短句：' + '；'.join(步), f'所求：剩下（the rest）＝{帳}'])
 _整單字73 = '(?:purchases?|orders?|total|bill|everything|items?|things?|it|them|that|this|entire|whole|price|cost|sale|goods|merchandise|shopping|groceries|stuff|products?|subtotal|meal|food)'
 
 def _折對象73(後文):
@@ -2741,6 +4329,101 @@ def _含稅73(t, m):
     前 = t[max(0, m.start() - 50):m.start()]
     錢 = '(?:\\$\\d[\\d,.]*|\\b\\d[\\d,.]* dollars?\\b)'
     return bool(re.search('(?i)' + 錢 + '[^.?!$]{0,30}?\\b(?:including|inclusive of)\\s+(?:an?\\s+|the\\s+)?$', 前) or (re.match('(?i)\\s*(?:sales )?(?:tax|tip|gratuity)?\\s*(?:included|inclusive)\\b', t[m.end():]) and re.search('(?i)' + 錢 + '[^.?!$]{0,40}$', 前)))
+
+def 價表折稅(q):
+    t = _數字化51(q)
+    t = re.sub('(?i)\\b(a|an|one)\\b(?= (?:pair|set|box|bag|dress|shirt|coat|pound|loaf|carton))', '1', t)
+    t = re.sub('\\b(Mr|Mrs|Ms|Dr)\\. ', '\\1 ', t)
+    s = _句們50(t)
+    if len(s) < 2 or '?' not in s[-1]:
+        return None
+    問 = s[-1]
+    全 = ' '.join(s)
+    if re.search('(?i)\\b(?:before|without|original|regular|undiscounted|saved?|savings?|discount amount|how much (?:of a )?discount|tax amount|how much tax)\\b', 問):
+        return None
+    if re.search('(?i)\\b(?:profit|sells?|sold|earns?|per hour|an hour|per day|each day|every|week|month|split|share|half|times|coupon|budget|left over|apples? (?:which|that))\\b', 全):
+        return None
+    項 = []
+    項名 = []
+    用 = 0
+    for m in re.finditer('(?i)\\b(\\d+) ([a-z]+(?: [a-z]+){0,3}?) (?:at|for) \\$(\\d+(?:\\.\\d+)?)(?: each| apiece| per [a-z]+)?\\b', t):
+        項.append((Fraction(m.group(1)), Fraction(m.group(3))))
+        用 += 2
+        項名.append(m.group(2).lower())
+    for m in re.finditer('(?i)\\b(?:a|an|1) \\$(\\d+(?:\\.\\d+)?) (?:pair of )?[a-z]+', t):
+        項.append((Fraction(1), Fraction(m.group(1))))
+        用 += 1
+        項名.append(m.group(0).lower())
+    for m in re.finditer('(?i)\\b(?:the|a|an|1) ([a-z]+(?: [a-z]+){0,2}) (?:costs?|was|is|are|were|priced at|sells for)(?: only)? \\$(\\d+(?:\\.\\d+)?)(?! each| apiece)\\b', t):
+        項.append((Fraction(1), Fraction(m.group(2))))
+        用 += 1
+        項名.append(m.group(1).lower())
+    for m in re.finditer('(?i)\\b(?:original price|regular price|price) (?:is|was|of) \\$(\\d+(?:\\.\\d+)?)\\b', t):
+        項.append((Fraction(1), Fraction(m.group(1))))
+        用 += 1
+    m = re.search('(?i)\\beverything else has a combined cost of \\$(\\d+(?:\\.\\d+)?)', t)
+    if m:
+        項.append((Fraction(1), Fraction(m.group(1))))
+        用 += 1
+    if not 項:
+        return None
+    合 = sum((n * p for n, p in 項))
+    倍 = Fraction(1)
+    步 = []
+    import os as _os
+    _序 = _os.environ.get('英文讀解_六六', '1') != '0' and _os.environ.get('英文讀解_六六_折稅', '1') != '0'
+    _加底 = None
+    for m in re.finditer('(\\d+(?:\\.\\d+)?)%( (?:off|discount|tip|service charge|tax|sales tax))?', t):
+        p = Fraction(m.group(1)) / 100
+        前後 = t[max(0, m.start() - 60):m.end() + 60].lower()
+        句 = next((x for x in s if m.group(0) in x), '')
+        if re.search('\\b(?:discount|off|reduced|sale|cheaper)\\b', 句, re.I):
+            號 = -1
+        elif re.search('\\b(?:tax|service charge|tip|gratuity|fee)\\b', 句, re.I):
+            號 = 1
+        else:
+            return None
+        if len(項) > 1 and (not re.search('\\b(?:everything|all|the bill|bill includes|the store|in all|whole|entire|total|tax is|sales tax)\\b', 句, re.I)):
+            return _拒('價表折稅：百分比沒說是整單')
+        if _os.environ.get('英文讀解_七三折扣對象', '1') != '0':
+            w73 = _折對象73(t[m.end():])
+            if len(項) > 1 and w73 not in (None, '整'):
+                幹 = re.sub('(?:es|s)$', '', w73)
+                if len(項名) != len(項) or not all((re.search(f'\\b{re.escape(幹)}', n) for n in 項名)):
+                    return _拒('價表折稅：折扣／稅只套一項')
+            if 號 > 0 and _含稅73(t, m):
+                return _拒('價表折稅：金額已含稅／小費')
+        if _序 and 號 < 0:
+            倍 *= 1 - p
+            _加底 = None
+        elif _序:
+            if _加底 is None:
+                _加底 = 倍
+            倍 += _加底 * p
+        else:
+            倍 += 號 * p
+        用 += 1
+        步.append(f"{('−' if 號 < 0 else '＋')}{m.group(1)}%")
+    if not 步:
+        return None
+    總 = 合 * 倍
+    mc = re.search('(?i)\\bchange\\b.*\\bfrom (?:his|her|their|the) \\$(\\d+(?:\\.\\d+)?)', 問) or (re.search('(?i)\\bchange\\b', 問) and re.search('(?i)\\bgave [a-z ]*?\\$(\\d+(?:\\.\\d+)?)', 全))
+    if mc:
+        B = Fraction(mc.group(1))
+        用 += 1
+        v = B - 總
+        所 = f'找零＝{B}−{總}'
+    elif re.search('(?i)\\b(?:pay|paid|spend|spent|final cost|total cost|cost of|bring|how much (?:will|does|did|do) [a-z ]+ cost)\\b', 問):
+        v = 總
+        所 = f'付＝{總}'
+    else:
+        return None
+    全數 = re.findall('(?<![\\w./])(\\d+(?:\\.\\d+)?)(?![\\w/])', _數字化51(q))
+    if 用 != len(全數):
+        return _拒(f'價表折稅：數字沒吃完 {用}≠{len(全數)}')
+    if v <= 0:
+        return None
+    return _ok(v, ['短句：' + '＋'.join((f'{n}×{p}' for n, p in 項)) + f'＝{合}', '整單：' + ''.join(步) + f' → ×{倍}＝{總}', f'所求：{所}'])
 _容器51 = '(?:packs?|packets?|bags?|boxes|box|sheets?|cartons?|cases?|crates?|jars?|bundles?|rolls?|sets?|bottles?|cans?|bunches|bunch|baskets?|trays?|buckets?)'
 缺量標記 = '【缺量：每包幾個】'
 
@@ -2768,6 +4451,24 @@ def 包數缺量(q):
                 if _幹((mm.group(1) or mm.group(2)).lower()) == x:
                     return None
     return (f'缺量·包數缺量', {'status': 'refuse', '路由': '英文讀解', 'value': None, '推測': False, '拒因': f"{缺量標記}題目用「{包們[0].group(0)}」進出 {X.group(1)}，沒給每{包們[0].group(2).rstrip('s')}幾個（缺資訊，不交後備路）", '過程': [f"{缺量標記}{包們[0].group(0)}：每{包們[0].group(2).rstrip('s')}幾個沒給 → 缺資訊，拒答（不猜、不交後備路）"]})
+
+def 速度面積改寫(q):
+    t = q
+    for a, b in (('(?i)\\blengthwise\\b', 'across its length'), ('(?i)\\bwidthwise\\b', 'across its width'), ('(?i)\\bhalf an hour\\b', '30 minutes'), ('(?i)\\ban hour and a half\\b', '90 minutes'), ('(?i)\\bthree quarters of an hour\\b', '45 minutes'), ('(?i)\\ba quarter of an hour\\b', '15 minutes'), ('(?i)\\bfrom one end of the ([a-z]+) to the other\\b', 'across the length of the \\1'), ('(?i)\\bfrom one side (?:of the [a-z]+ )?to the other\\b', 'across its width')):
+        t = re.sub(a, b, t)
+    t = re.sub('(?i)(?:^|(?<=[.!?] ))(?:Compute|Find|Calculate|Determine) (the [^.?]*?\\barea\\b[^.?]*)\\.\\s*$', lambda m: 'What is ' + m.group(1) + '?', t)
+    旁 = []
+    if os.environ.get('A1五十三') != '0':
+        t, 旁 = _速度旁觀53(t)
+    if t == q or _深50.get():
+        return None
+    r = _子解51(t)
+    if r is None or Fraction(r['value']) <= 0:
+        return _拒('速度面積改寫：改寫後重讀仍拒')
+    o = _ok(r['value'], ['說法改寫〔速度面積〕：lengthwise＝across its length／half an hour＝30 minutes／Compute … area.＝What is … area?', '改寫後重讀：' + t] + [f'旁觀句（不是走邊的人，略過）：{x}' for x in 旁] + [str(x) for x in r.get('過程', [])][-6:])
+    if 旁:
+        o['通報'] = [f'【未用：干擾】數字 {n}（旁觀句：{x}）' for x in 旁 for n in re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', x)]
+    return o
 _長寬53 = '(?i)\\b(?:length|width|lengthwise|widthwise|long way|short way|side to side|end to end)\\b'
 
 def _速度旁觀53(t):
@@ -2813,7 +4514,34 @@ def _速度旁觀53(t):
                 return (t, [])
     留 = [st for i, st in enumerate(s) if i not in 拿]
     return (' '.join(留), [s[i] for i in 拿])
-_說法們51 = ()
+
+def 面積塗層(q):
+    t = _數字化51(q)
+    s = _句們50(t)
+    if len(s) < 2:
+        return None
+    問 = s[-1]
+    if not re.search('(?i)\\bhow many (?:gallons|cans|liters|quarts)\\b', 問):
+        return None
+    全 = ' '.join(s)
+    mA = re.search('(?i)(\\d+(?:\\.\\d+)?) square (feet|foot|meters|metres|yards)\\b', 全)
+    mC = re.search('(?i)\\b(?:gallon|can|liter|quart)s?\\b[^.]*?\\b(?:covers?|treats?|can cover|paints?)\\b[^.]*?(\\d+(?:\\.\\d+)?) square (feet|foot|meters|metres|yards)\\b', 全)
+    if not mA or not mC:
+        return None
+    if mA.start() == mC.start(1):
+        return None
+    if mA.group(2)[:4] != mC.group(2)[:4]:
+        return _拒('面積塗層：單位不同')
+    mK = re.search('(?i)\\b(\\d+) coats?\\b', 全)
+    K = Fraction(mK.group(1)) if mK else Fraction(1)
+    全數 = re.findall('(?<![\\w./])(\\d+(?:\\.\\d+)?)(?![\\w/])', 全)
+    if len(全數) != 2 + (1 if mK else 0):
+        return _拒('面積塗層：數字沒吃完')
+    A, C = (Fraction(mA.group(1)), Fraction(mC.group(1)))
+    import math
+    v = Fraction(math.ceil(A * K / C))
+    return _ok(v, [f'短句：面積 {A}×{K} 層＝{A * K}；每加侖 {C}', f'所求：⌈{A * K}÷{C}⌉＝{v}'])
+_說法們51 = (('和差', 和差), ('修飾改寫', 修飾改寫), ('式差問', 式差問), ('百分比剩餘鏈', 百分比剩餘鏈), ('其餘帳', 其餘帳), ('價表折稅', 價表折稅), ('速度面積改寫', 速度面積改寫), ('面積塗層', 面積塗層))
 觸發詞['速度面積改寫'] = {'lengthwise', 'widthwise', 'half an hour', 'an hour and a half', 'quarter of an hour', 'quarters of an hour', 'from one end', 'from one side', 'compute', 'find', 'calculate', 'determine', 'waves', 'nods', 'smiles', 'signals', 'shouts', 'winks', 'glances', 'points', 'mph'}
 _說法族49['速度面積改寫'] = '率乘量'
 觸發詞['面積塗層'] = {'square'}
@@ -2831,6 +4559,70 @@ for _名, _族 in (('和差', '合計句'), ('修飾改寫', '關係網通用'),
 
 def 全關52():
     return os.environ.get('A1五十二') == '0'
+
+def 分裝箱寬(q):
+    t = _數字化51(q)
+    t = re.sub('(?i)\\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\b(?= [a-z]+ of )', lambda m: str(_個[m.group(1).lower()]), t)
+    s = _句們50(t)
+    if len(s) < 4 or '?' not in s[-1]:
+        return None
+    問 = s[-1]
+    單 = _A46()._A42()._單
+    每, 到, 拿, 分, 外 = (None, None, [], None, [])
+    for st in s[:-1]:
+        m = re.search('(?i)\\b(\\d+) ([a-z]+) in each ([a-z]+)\\b', st) or None
+        m2 = re.match('(?i)^each ([a-z]+) (?:holds|contains|has|can hold|fits) (\\d+) ([a-z]+)\\.?$', st)
+        if m and 每 is None and (not re.search('(?i)\\b(?:arrived|delivered|brought|shipped|sent)\\b', st)):
+            每 = (Fraction(m.group(1)), 單(m.group(2)), 單(m.group(3)))
+            continue
+        if m2 and 每 is None:
+            每 = (Fraction(m2.group(2)), 單(m2.group(3)), 單(m2.group(1)))
+            continue
+        m = re.search('(?i)\\b(\\d+) ([a-z]+) of ([a-z]+) (?:arrived|were delivered|were brought|were shipped|were sent|came|were taken)\\b', st)
+        if m and 到 is None:
+            到 = (Fraction(m.group(1)), 單(m.group(2)), 單(m.group(3)))
+            continue
+        m = re.search('(?i)\\bthe (?:remaining|leftover) ([a-z]+) (?:are|were) (?:packed|placed|put|divided|sorted|grouped|split|repacked|bundled) into (?:smaller |bigger |larger )?([a-z]+) of (\\d+)(?: each)?\\.?$', st)
+        if m and 分 is None:
+            分 = (單(m.group(1)), 單(m.group(2)), Fraction(m.group(3)))
+            continue
+        m = re.match('(?i)^(?:the [a-z]+(?: [a-z]+)?|[A-Z][a-z]+|(?:she|he|they)) (?:have |has |had )?(?:ate|eaten|sold|removed|took|taken|dropped|lost|broke|broken|spilled|drank|used) (\\d+) ([a-z]+)(?: of [a-z]+)?\\.?$', st)
+        if m:
+            拿.append((Fraction(m.group(1)), 單(m.group(2)), st))
+            continue
+        return None
+    if not (每 and 到 and 分):
+        return None
+    N, X, Y = 每
+    K, Y2, X2 = 到
+    if Y2 != Y or X2 != X or 分[0] != X:
+        return None
+    mq = re.match('(?i)^how many ([a-z]+)(?: of ([a-z]+))? (?:are|were) (?:there|made|filled|needed)\\?$', 問)
+    if not mq or 單(mq.group(1)) != 分[1] or (mq.group(2) and 單(mq.group(2)) != X):
+        return None
+    扣 = Fraction(0)
+    for m_, 物, st in 拿:
+        if 物 == X:
+            扣 += m_
+        elif 物 in (Y, 分[1]):
+            return None
+        else:
+            if os.environ.get('A1五十帳外句') == '0':
+                return None
+            外.append(st)
+    全數 = re.findall('(?<![\\w./])(\\d+(?:\\.\\d+)?)(?![\\w/])', ' '.join(s[:-1]))
+    if len(全數) != 3 + len(拿):
+        return None
+    總 = N * K - 扣
+    if 總 <= 0:
+        return None
+    v = 總 / 分[2]
+    if v.denominator != 1:
+        return _拒('分裝箱寬：分不完（不整除）')
+    o = _ok(v, [f'短句：每 {Y} {N} 個 {X}；{K} 個 {Y} 到貨 → {X}＝{N}×{K}＝{N * K}'] + ([f'短句：拿掉 {扣} 個 {X} → {總}'] if 扣 else []) + [f'帳外句（跟 {X} 的帳無關，略過）：{x}' for x in 外] + [f'所求：{總}÷{分[2]}＝{v} 個 {分[1]}'])
+    if 外:
+        o['通報'] = [f'【未用：干擾】數字 {n}（帳外句：{x}）' for x in 外 for n in re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', x)]
+    return o
 _倍詞52 = {'twice': 2, 'double': 2, 'triple': 3, 'thrice': 3}
 
 def _幹52(w):
@@ -2839,6 +4631,78 @@ def _幹52(w):
         if w.endswith(suf) and len(w) - len(suf) >= 3:
             return w[:-len(suf)]
     return w
+
+def 兩段工時倍(q):
+    t = _數字化51(q)
+    s = _句們50(t)
+    if len(s) < 2 or '?' not in s[-1]:
+        return None
+    問 = s[-1]
+    陳 = ' '.join(s[:-1])
+    U = '(minutes?|hours?|seconds?|days?)'
+    m1 = re.search(f'(?i)\\b(?:needs|takes|spends|requires) (\\d+(?:\\.\\d+)?) {U} to ([a-z]+)\\b', 陳) or re.search(f'(?i)\\bit takes (?:[A-Z][a-z]+|him|her|them) (\\d+(?:\\.\\d+)?) {U} to ([a-z]+)\\b', 陳)
+    if m1:
+        N, 單位, V1 = (Fraction(m1.group(1)), m1.group(2), m1.group(3))
+    else:
+        m1 = re.search(f'(?i)\\bcan ([a-z]+) [a-z ]*?\\bin (\\d+(?:\\.\\d+)?) {U}\\b', 陳)
+        if not m1:
+            return None
+        V1, N, 單位 = (m1.group(1), Fraction(m1.group(2)), m1.group(3))
+    K詞 = '(twice|double|triple|thrice|\\d+ times|(?:two|three|four|five) times)'
+    m2 = re.search(f'(?i)\\b([a-z]+ing)\\b[^.?,]*?\\btakes? (?:him |her |them )?(?:about |exactly )?{K詞} (?:as much time as ([a-z]+ing)\\b|as long as ([a-z]+ing)\\b|the ([a-z]+ing) time\\b|that long\\b|that time\\b|that\\b)', 陳)
+    if not m2:
+        return None
+    V2 = m2.group(1)
+    指 = m2.group(3) or m2.group(4) or m2.group(5)
+    if 指 and _幹52(指) != _幹52(V1):
+        return None
+    if _幹52(V2) == _幹52(V1):
+        return None
+    k詞 = m2.group(2).lower()
+    if k詞 in _倍詞52:
+        K = Fraction(_倍詞52[k詞])
+    else:
+        n0 = k詞.split()[0]
+        K = Fraction(n0) if n0.isdigit() else Fraction(_個.get(n0, 0))
+    if K <= 0:
+        return None
+    全數 = re.findall('(?<![\\w./])(\\d+(?:\\.\\d+)?)(?![\\w/])', 陳)
+    if len(全數) != 1 + (1 if re.match('\\d', k詞) else 0):
+        return None
+    if not re.search("(?i)^(?:how many|how long|what is the total|what's the total|in total|altogether)", 問) and (not re.search('(?i)\\b(?:total|altogether|combined|complete|in all)\\b', 問)):
+        return None
+    問詞 = {_幹52(w) for w in re.findall('[A-Za-z]+', 問)}
+    if not (_幹52(V1) in 問詞 and _幹52(V2) in 問詞):
+        return None
+    if re.search(f'(?i)\\bhow many (?!{單位[:4]})[a-z]+\\b', 問):
+        return None
+    v = N + K * N
+    return _ok(v, [f'短句：{V1}＝{N} {單位}', f'短句：{V2}＝{K}×{V1}＝{K * N} {單位}', f'所求：兩段合計＝{v} {單位}'])
+
+def 取走說法(q):
+    s = _句們50(q)
+    if len(s) < 3 or _深50.get():
+        return None
+    問 = s[-1]
+    if not re.search('(?i)\\b(?:at first|originally|at the start|at the beginning|in the beginning|to begin with|initially)\\b', 問):
+        return None
+    新 = []
+    for st in s[:-1]:
+        t = st
+        t = re.sub('(?i)\\bfound the last (\\d+) ([a-z]+) and took them (?:away|out)\\b', 'took the last \\1 \\2', t)
+        t = re.sub('(?i)\\b(?:claimed|occupied|took|grabbed|collected) the (\\d+) ([a-z]+) that (?:remained|were left)\\b', 'took the remaining \\1 \\2', t)
+        t = re.sub('(?i)\\b(?:grabbed|snatched|scooped up|scooped|peeled off|picked up|removed)\\b', 'took', t)
+        t = re.sub('(?i)\\b(\\d+) more besides\\b', '\\1 more', t)
+        新.append(t)
+    if 新 == s[:-1] and os.environ.get('取走說法要取走', '1') != '0':
+        return None
+    q2 = ' '.join(新 + [re.sub('(?i)\\b(?:at the start|at the beginning|in the beginning|to begin with)\\b', 'at first', 問)])
+    if q2 == ' '.join(s):
+        return None
+    r = _子解51(q2)
+    if r is None or Fraction(r['value']) <= 0:
+        return _拒('取走說法：改寫後重讀仍拒')
+    return _ok(r['value'], ['說法改寫〔取走〕：grabbed／peeled off＝took、the N X that remained＝the remaining N X', '改寫後重讀：' + q2] + [str(x) for x in r.get('過程', [])][-6:])
 _親52 = '(?:brother|sister|cousin|friend|neighbor|classmate|teammate|roommate)'
 
 def 無名親屬(q):
@@ -2860,7 +4724,117 @@ def 無名親屬(q):
     if r is None or Fraction(r['value']) <= 0:
         return _拒('無名親屬：改寫後重讀仍拒')
     return _ok(r['value'], [f'說法改寫〔無名親屬〕：his {ms[0].group(1)}＝同一個人 {代}', '改寫後重讀：' + q2] + [str(x) for x in r.get('過程', [])][-6:])
+
+def 那量倍(q):
+    if _深50.get():
+        return None
+    s = _句們50(q)
+    if len(s) < 3:
+        return None
+    for i in range(1, len(s) - 1):
+        m = re.search('(?i)\\b(received|got|bought|ordered|added|collected|made|sold|baked) (?:a (?:shipment|delivery|batch|order|load) of |an (?:order|amount) of )?(\\d+|twice|two|three|four|five|six|seven|eight|nine|ten) times? that (?:amount|number|many|quantity)\\b', s[i])
+        if not m:
+            continue
+        mp = list(re.finditer('(?<![\\w./])\\d+(?:\\.\\d+)? ((?:[a-z]+ ){0,2}?[a-z]+?s)\\b(?= in stock| on | in |\\.|,| at | for )', s[i - 1]))
+        if len(mp) != 1:
+            return None
+        X = mp[0].group(1)
+        k = m.group(2).lower()
+        k = '2' if k == 'twice' else k
+        新 = s[i][:m.start()] + f'{m.group(1)} {k} times as many {X}' + s[i][m.end():]
+        q2 = ' '.join(s[:i] + [新] + s[i + 1:])
+        r = _子解51(q2)
+        if r is None or Fraction(r['value']) <= 0:
+            return _拒('那量倍：改寫後重讀仍拒')
+        return _ok(r['value'], [f'說法改寫〔那量倍〕：{m.group(0)}＝{m.group(1)} {k} times as many {X}', '改寫後重讀：' + q2] + [str(x) for x in r.get('過程', [])][-6:])
+    return None
+
+def 問句情態(q):
+    if _深50.get():
+        return None
+    s = _句們50(q)
+    if len(s) < 2:
+        return None
+    問 = s[-1]
+    m = re.match('(?i)^how many (additional|extra|more) ([a-z]+(?: [a-z]+)?) must ([A-Z][a-z]+|he|she|they|we|you) ([a-z]+)\\b(.*)\\?$', 問)
+    if not m:
+        return None
+    主 = m.group(3)
+    助 = 'do' if 主.lower() in ('they', 'we', 'you') else 'does'
+    問2 = f'How many extra {m.group(2)} {助} {主} have to {m.group(4)}{m.group(5)}?'
+    q2 = ' '.join(s[:-1] + [問2])
+    r = _子解51(q2)
+    if r is None or Fraction(r['value']) <= 0:
+        return _拒('問句情態：改寫後重讀仍拒')
+    return _ok(r['value'], ['說法改寫〔問句情態〕：must P V＝does P have to V；additional＝extra', '改寫後重讀：' + q2] + [str(x) for x in r.get('過程', [])][-6:])
 _K詞52 = {'twice': '2', 'double': '2', 'half': '1/2', 'one-half': '1/2', 'a third': '1/3', 'one-third': '1/3', 'one third': '1/3', 'a quarter': '1/4', 'one-quarter': '1/4', 'one-fourth': '1/4', 'three times': '3', 'four times': '4', 'five times': '5'}
+
+def 省略比較(q):
+    if _深50.get():
+        return None
+    s = _句們50(_數字化51(q))
+    if len(s) < 3:
+        return None
+    U = '(hours|minutes|days|weeks)'
+    m0 = re.match(f'^([A-Z][a-z]+) ([a-z]+ed|ran|swam|read|slept|spent|drove|rode) (?:for )?(\\d+(?:\\.\\d+)?) {U}(?: (?:last weekend|last week|yesterday|today|this week|on [A-Z][a-z]+))?\\.$', s[0])
+    if not m0:
+        return None
+    P1, 單位 = (m0.group(1), m0.group(4))
+    K式 = '|'.join(sorted((re.escape(k) for k in _K詞52), key=len, reverse=True)) + '|\\d+ times'
+    新 = [f'{P1} {m0.group(2)} {m0.group(3)} {單位}.']
+    改 = 0
+    for st in s[1:-1]:
+        子們 = re.split(',? and (?=[A-Z][a-z]+ )', st.rstrip('.'))
+        出 = []
+        for 子 in 子們:
+            m = re.fullmatch(f'([A-Z][a-z]+) ([a-z]+ed|ran|swam|read|slept|spent|drove|rode) ({K式}) as long', 子.strip())
+            if m:
+                if m.group(1) == P1:
+                    return None
+                k = _K詞52.get(m.group(3).lower(), m.group(3).split()[0])
+                出.append(f'{m.group(1)} {m.group(2)} {k} times as many {單位} as {P1}.' if '/' not in k else f'{m.group(1)} {m.group(2)} {k} as many {單位} as {P1}.')
+                改 += 1
+            elif re.search('\\bas long\\b', 子):
+                return None
+            else:
+                出.append(子.strip() + '.')
+        新 += 出
+    if not 改:
+        return None
+    q2 = ' '.join(新 + [s[-1]])
+    q2 = re.sub('\\b1/2 as many\\b', 'half as many', q2)
+    q2 = re.sub('\\b1/3 as many\\b', 'one-third as many', q2)
+    q2 = re.sub('\\b1/4 as many\\b', 'a quarter as many', q2)
+    r = _子解51(q2)
+    if r is None or Fraction(r['value']) <= 0:
+        return _拒('省略比較：改寫後重讀仍拒')
+    return _ok(r['value'], ['說法改寫〔省略比較〕：K as long＝K 倍前面那個人的時數', '改寫後重讀：' + q2] + [str(x) for x in r.get('過程', [])][-6:])
+
+def 百分比其餘反推(q):
+    s = _句們50(q)
+    if len(s) < 3:
+        return None
+    m0 = re.search('(?i)\\b(?:has|have|had|contains|holds) (?:a number of|some|many|several|a certain number of) ([a-z]+)\\b', s[0]) or re.search('(?i)^there (?:are|were) (?:a number of|some|many|several) ([a-z]+)\\b', s[0])
+    if not m0 or re.search('\\d', s[0]):
+        return None
+    X = m0.group(1).lower()
+    單 = _A46()._A42()._單
+    m = re.fullmatch('(?i)(\\d+(?:\\.\\d+)?)% of (?:them|the ' + X + ') (?:are|were) ([a-z ]+?),? and (\\d+)(?: of them)? (?:are|were) ([a-z ]+?)\\.', s[1]) or re.fullmatch('(?i)(\\d+)(?: of them| of the ' + X + ')? (?:are|were) ([a-z ]+?),? and (?:the other )?(\\d+(?:\\.\\d+)?)% (?:of them )?(?:are|were) ([a-z ]+?)\\.', s[1])
+    if not m or len(s) != 3:
+        return None
+    if '%' in s[1][:s[1].index(' ')]:
+        P, N = (Fraction(m.group(1)), Fraction(m.group(3)))
+    else:
+        N, P = (Fraction(m.group(1)), Fraction(m.group(3)))
+    if re.search('(?i)\\b(?:rest|remaining|other|others|left)\\b', s[1]) or not 0 < P < 100:
+        return None
+    mq = re.match('(?i)^how many ([a-z]+) (?:are|were) (?:there )?(?:in|at|on) (?:the|this|that) [a-z]+\\?$|^how many ([a-z]+) (?:are|were) there(?: in total| altogether)?\\?$', s[2])
+    if not mq or 單((mq.group(1) or mq.group(2)).lower()) != 單(X):
+        return None
+    v = N / (1 - P / 100)
+    if v.denominator != 1:
+        return _拒('百分比其餘反推：總數不是整數')
+    return _ok(v, [f"短句：{X} 只分兩類：{P}% 是 {(m.group(2) if '%' in s[1][:s[1].index(' ')] else m.group(4))}，另一類 {N}", f'短句：{N} 佔 {100 - P}%', f'所求：總數＝{N}÷{(100 - P) / 100}＝{v}'])
 _時換52 = {('hour', 'minute'): 60, ('minute', 'second'): 60, ('day', 'hour'): 24, ('week', 'day'): 7}
 
 def _換52(a, b):
@@ -2872,12 +4846,243 @@ def _換52(a, b):
     if (b, a) in _時換52:
         return Fraction(1, _時換52[b, a])
     return None
+
+def 線性增長(q):
+    t = _數字化51(q)
+    s = _句們50(t)
+    if len(s) < 3:
+        return None
+    單 = _A46()._A42()._單
+    全 = ' '.join(s)
+    mr = re.search('(?i)\\b(?:an additional|another|additional|more)? ?(\\d+) ([a-z]+) (?:every|each) (\\d+)? ?(minutes?|hours?|seconds?|days?|weeks?)\\b', 全)
+    if not mr or not re.search('(?i)\\b(?:snowed|fell|grew|added|arrived|joined|came|were added|are added|appeared|bloomed|hatched)\\b', s[1] if len(s) > 1 else ''):
+        return None
+    a, X, t0, 時 = (Fraction(mr.group(1)), 單(mr.group(2)), Fraction(mr.group(3) or 1), mr.group(4))
+    ms = re.match('(?i)^there (?:were|was) (\\d+|some) ([a-z]+) at first\\.$', s[0])
+    if not ms or 單(ms.group(2)) != X:
+        return None
+    數 = re.findall('(?<![\\w./])(\\d+(?:\\.\\d+)?)(?![\\w/])', 全)
+    問 = s[-1]
+    if ms.group(1) != 'some':
+        S = Fraction(ms.group(1))
+        mq = re.match('(?i)^how many (minutes|hours|seconds|days|weeks) (?:passed|will pass|did it take|will it take) (?:before|until) there (?:were|are|will be) (\\d+) ([a-z]+)\\?$', 問)
+        if not mq or 單(mq.group(3)) != X or len(數) != 3 + (1 if mr.group(3) else 0) or (len(s) != 3):
+            return None
+        T = Fraction(mq.group(2))
+        k = _換52(時, mq.group(1))
+        if k is None or T <= S:
+            return None
+        n = (T - S) / a
+        if n.denominator != 1:
+            return _拒('線性增長：加不到剛好')
+        v = n * t0 * k
+        return _ok(v, [f'短句：起點 {S}；每 {t0} {時} 多 {a}', f'短句：要多 {T - S}＝{n} 次', f'所求：{n}×{t0} {時}＝{v} {mq.group(1)}'])
+    mq = re.match('(?i)^if there (?:were|are) (\\d+) ([a-z]+) after (\\d+|an?|one) (minutes?|hours?|days?|weeks?), how many ([a-z]+) were there at first\\?$', 問)
+    if not mq or 單(mq.group(2)) != X or 單(mq.group(5)) != X or (len(s) != 3):
+        return None
+    D = Fraction(1) if not mq.group(3)[0].isdigit() else Fraction(mq.group(3))
+    if len(數) != 2 + (1 if mr.group(3) else 0) + (1 if mq.group(3)[0].isdigit() else 0):
+        return None
+    k = _換52(mq.group(4), 時)
+    if k is None:
+        return None
+    n = D * k / t0
+    if n.denominator != 1:
+        return None
+    v = Fraction(mq.group(1)) - a * n
+    if v < 0:
+        return None
+    return _ok(v, [f'短句：每 {t0} {時} 多 {a}；{D} {mq.group(4)}＝{n} 次', f'所求：起點＝{mq.group(1)}−{a}×{n}＝{v}'])
+
+def 分項時數合計(q):
+    s = _句們50(_數字化51(q))
+    if len(s) != 2:
+        return None
+    m = re.match('^([A-Z][a-z]+) spends (\\d+(?:\\.\\d+)?) (minutes|hours|seconds) (.+)\\.$', s[0])
+    if not m:
+        return None
+    U = m.group(3)
+    項 = re.split(',? and |, ', f'{m.group(2)} {U} {m.group(4)}')
+    值 = []
+    for x in 項:
+        mm = re.fullmatch(f'(\\d+(?:\\.\\d+)?) {U} (?:[a-z]+ing |in |on )?(?:the )?[A-Za-z]+(?: [a-z]+)?', x.strip())
+        if not mm:
+            return None
+        值.append(Fraction(mm.group(1)))
+    mq = re.fullmatch(f'(?i)how many (hours|minutes|seconds) does ({m.group(1)}|he|she) spend [a-z]+(?: on)? (?:the|those|these|all) (?:(\\d+) )?[a-z]+(?: in total| altogether)?\\?', s[1])
+    if not mq or len(值) < 2:
+        return None
+    if mq.group(3) and int(mq.group(3)) != len(值):
+        return None
+    if len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', ' '.join(s))) != len(值) + (1 if mq.group(3) else 0):
+        return None
+    k = _換52(mq.group(1), U)
+    if k is None:
+        return None
+    v = sum(值) / k
+    return _ok(v, [f"短句：Σ＝{'＋'.join((str(x) for x in 值))}＝{sum(值)} {U}", f'所求：換成 {mq.group(1)}＝{v}'])
 _週52 = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+
+def 週日均高(q):
+    s = _句們50(q)
+    全 = ' '.join(s)
+    ma = re.search('(?i)\\b(?:averages|sells an average of|serves an average of|watches an average of|makes an average of|an average of) (\\d+(?:\\.\\d+)?) ([a-z]+) (?:per day|a day|every day|each day)\\b', 全)
+    md = re.search('(?i)\\b(?:on|every) (monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\\b[^.]*?\\babout (\\d+(?:\\.\\d+)?)% (?:more|higher)\\b[^.]*?\\b(?:daily )?average\\b', 全)
+    mr = re.search('(?i)\\b(?:from )?(monday|tuesday|wednesday|thursday|friday|saturday|sunday) (?:through|to|until|thru) (monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b', s[-1])
+    if not (ma and md and mr) or not re.match('(?i)^how many\\b', s[-1]):
+        return None
+    if len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', 全)) != 2:
+        return None
+    單 = _A46()._A42()._單
+    X = 單(ma.group(2).lower())
+    mqx = re.match('(?i)^how many ([a-z]+)\\b', s[-1])
+    if not mqx or 單(mqx.group(1).lower()) != X:
+        return None
+    if any((單(w.lower()) not in (X,) for w in re.findall('(?i)\\b(?:sold|more|of) ([a-z]+s)\\b', md.group(0)) if 單(w.lower()) not in ('day', 'average'))):
+        return None
+    i, j = (_週52.index(mr.group(1).lower()), _週52.index(mr.group(2).lower()))
+    if j < i:
+        return None
+    天 = _週52[i:j + 1]
+    if md.group(1).lower() not in 天:
+        return None
+    A, P = (Fraction(ma.group(1)), Fraction(md.group(2)))
+    v = (len(天) - 1) * A + A * (1 + P / 100)
+    if v.denominator != 1:
+        return None
+    return _ok(v, [f'短句：平均每天 {A}；{md.group(1)} 多 {P}%＝{A * (1 + P / 100)}', f'短句：{mr.group(1)}～{mr.group(2)} 共 {len(天)} 天', f'所求：{v}'])
+
+def 長度比較(q):
+    s = _句們50(q)
+    if len(s) != 3:
+        return None
+    m1 = re.match('(?i)^(?:a|the) ([a-z]+) ([a-z]+) (?:measures|is) (\\d+(?:\\.\\d+)?) (centimeters|meters|inches|feet|yards|millimeters)(?: in length| long)\\.$', s[0])
+    m2 = re.match('(?i)^(?:a|the) ([a-z]+) ([a-z]+) is (\\d+(?:\\.\\d+)?) (centimeters|meters|inches|feet|yards|millimeters) (longer|shorter) than the ([a-z]+)(?: one| ([a-z]+))\\.$', s[1])
+    if not (m1 and m2) or m1.group(4) != m2.group(4) or m2.group(2) != m1.group(2) or (m2.group(6) != m1.group(1)) or (m2.group(7) and m2.group(7) != m1.group(2)):
+        return None
+    mq = re.match(f'(?i)^(?:what is the length of the {m2.group(1)} {m2.group(2)}(?: in {m1.group(4)})?|how long is the {m2.group(1)} {m2.group(2)}(?: in {m1.group(4)})?)\\?$', s[2])
+    if not mq:
+        return None
+    N, D = (Fraction(m1.group(3)), Fraction(m2.group(3)))
+    v = N + D if m2.group(5).lower() == 'longer' else N - D
+    if v <= 0:
+        return None
+    return _ok(v, [f'短句：{m1.group(1)} {m1.group(2)}＝{N}', f"短句：{m2.group(1)}＝{N}{('＋' if v > N else '−')}{D}", f'所求：{v} {m1.group(4)}'])
+
+def 價格子句(q):
+    if _深50.get():
+        return None
+    t = re.sub('(?i)\\b(\\d+(?:\\.\\d+)?) ([a-z]+) of ([a-z]+), which (?:are|is|cost|costs|sell for|sells for) (\\$\\d+(?:\\.\\d+)?) (per|a|each) ([a-z]+)(?: at [^.,?]+)?(?=[.,])', lambda m: f'{m.group(1)} {m.group(2)} of {m.group(3)} at {m.group(4)} {m.group(5)} {m.group(6)}', q)
+    if t == q:
+        return None
+    r = _子解51(t)
+    if r is None or Fraction(r['value']) <= 0:
+        return _拒('價格子句：改寫後重讀仍拒')
+    return _ok(r['value'], ['說法改寫〔價格子句〕：N U of X, which are $P per U＝N U of X at $P per U', '改寫後重讀：' + t] + [str(x) for x in r.get('過程', [])][-6:])
+
+def 那倍合計(q):
+    s = _句們50(_數字化51(q))
+    全 = ' '.join(s[:-1])
+    m = re.search('(?i)\\b(\\d+(?:\\.\\d+)?) ([a-z]+) (?:every|each|in the|on) [a-z]+\\b[^.]*?\\band (twice|three times|four times|five times|\\d+ times|double) that\\b', 全)
+    if not m:
+        return None
+    if len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', ' '.join(s))) != 1 + (1 if m.group(3)[0].isdigit() else 0):
+        return None
+    單 = _A46()._A42()._單
+    mq = re.match('(?i)^how many ([a-z]+) (?:does|do|did|will) (?:he|she|they|it|[A-Z][a-z]+) [a-z]+ (?:per day|a day|each day|every day|in total|altogether|in all)\\?$', s[-1])
+    if not mq or 單(mq.group(1)) != 單(m.group(2)):
+        return None
+    k詞 = m.group(3).lower()
+    K = Fraction(_倍詞52[k詞]) if k詞 in _倍詞52 else Fraction(k詞.split()[0]) if k詞[0].isdigit() else Fraction(_個[k詞.split()[0]])
+    N = Fraction(m.group(1))
+    v = N + K * N
+    return _ok(v, [f'短句：第一段 {N} {m.group(2)}；第二段＝{K}×{N}＝{K * N}', f'所求：{v}'])
+
+def 等分取部分(q):
+    t = _數字化51(q)
+    m1 = re.search('(?i)\\b(?:an? |the )?(\\d+(?:\\.\\d+)?)[- ](meters?|feet|foot|inches|yards?|centimeters?|pounds?|kilograms?|liters?|cups?) (?:long )?([a-z]+)? ?(?:was|is|were) (?:cut|divided|split) into (\\d+) equal (?:parts|pieces|portions|sections)\\b', t)
+    m2 = re.search('(?i)\\b(\\d+) (?:parts|pieces|portions|sections) (?:were|are|was) (?:used|taken|eaten|given away|sold)\\b', t)
+    if not (m1 and m2):
+        return None
+    if len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', t)) != 3:
+        return None
+    if not re.search('(?i)\\bhow (?:long|much|many [a-z]+) (?:was|were|is|are|of)\\b[^?]*\\b(?:used|taken|eaten|given away|sold)\\b[^?]*\\?$', t):
+        return None
+    N, K, M = (Fraction(m1.group(1)), Fraction(m1.group(4)), Fraction(m2.group(1)))
+    if M > K or K == 0:
+        return None
+    v = N / K * M
+    return _ok(v, [f'短句：每份＝{N}÷{K}＝{N / K} {m1.group(2)}', f'所求：{M} 份＝{v}'])
+
+def 其餘未知(q):
+    s = _句們50(_數字化51(q))
+    if len(s) != 3:
+        return None
+    m0 = re.search('(?i)\\b(\\d+)(?: of (?:her|his|their|the))? ([a-z]+)\\b', s[0])
+    m = re.search('(?i)\\b(?:\\w+s) some of them ((?:in |on )?[a-z]+), (half|a third|a quarter|one-third|one-quarter|\\d+/\\d+) of them ((?:in |on )?[a-z]+),? (?:and |then )?(?:\\w+s )?the remaining (\\d+)(?: [a-z]+)? ([a-z]+)', s[1])
+    if not (m0 and m):
+        return None
+    if len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', ' '.join(s))) != 2 + (1 if '/' in m.group(2) else 0):
+        return None
+    mq = re.match(f'(?i)^how many ([a-z]+) did (?:she|he|they|[A-Z][a-z]+) [a-z]+ {m.group(1)}\\?$', s[2])
+    單 = _A46()._A42()._單
+    if not mq or 單(mq.group(1)) != 單(m0.group(2)):
+        return None
+    f詞 = m.group(2).lower()
+    f = Fraction(f詞) if '/' in f詞 else Fraction(_分[f詞]) if f詞 in _分 else None
+    if f is None:
+        return None
+    N, R = (Fraction(m0.group(1)), Fraction(m.group(4)))
+    v = N - f * N - R
+    if v <= 0 or v.denominator != 1:
+        return None
+    return _ok(v, [f'短句：總 {N}；{m.group(3)}＝{f}×{N}＝{f * N}；剩 {R} 個 {m.group(5)}', f'所求：{m.group(1)}＝{N}−{f * N}−{R}＝{v}'])
+
+def 升到目標(q):
+    t = _數字化51(q)
+    mT = re.search('(?i)\\bneeds? to (?:be|reach|get to) (?:at )?(\\d+(?:\\.\\d+)?) (degrees)\\b', t)
+    mS = re.search('(?i)\\b(?:it|the [a-z]+) (?:is|was|starts at) (\\d+(?:\\.\\d+)?) (degrees)\\b', t)
+    mr = re.search('(?i)\\b(?:heats up|warms up|rises|goes up|increases|gets hotter) (?:by )?(\\d+(?:\\.\\d+)?) (degrees) (?:every|each|per|a) (minute|hour|second)\\b', t)
+    mq = re.search('(?i)\\bhow many (minutes|hours|seconds) will it take\\b', t)
+    if not (mT and mS and mr and mq) or len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', t)) != 3:
+        return None
+    k = _換52(mr.group(3), mq.group(1))
+    T, S, r = (Fraction(mT.group(1)), Fraction(mS.group(1)), Fraction(mr.group(1)))
+    if k is None or T <= S:
+        return None
+    v = (T - S) / r * k
+    return _ok(v, [f'短句：要 {T}、現在 {S}、每 {mr.group(3)} +{r}', f'所求：({T}−{S})÷{r}＝{v} {mq.group(1)}'])
 _K詞改52 = {'double': 'twice', 'twice': 'twice', 'three times': 'three times', 'four times': 'four times', 'five times': 'five times'}
+
+def 多人比較說法(q):
+    if _深50.get():
+        return None
+    t = q
+    t = re.sub('(?:^|(?<=\\. ))(?:[A-Z][a-z]+ [a-z]+, )?([A-Z][a-z]+) and ([A-Z][a-z]+),? each ([a-z]+) (\\d+) ([^.]+)\\.', '\\1 \\3 \\4 \\5. \\2 \\3 \\4 \\5.', t)
+    t = re.sub('(?:^|(?<=\\. ))(?:(?:During|At|On|In) [^,]{3,30}, )?([A-Z][a-z]+) ([a-z]+) (\\d+) ([a-z ]+?),? and (?:(?:his|her|their) (?:friend|brother|sister|cousin|classmate|neighbor) )?([A-Z][a-z]+) ([a-z]+) (\\d+) ([a-z ]+?) (?:too|as well)\\.', '\\1 \\2 \\3 \\4. \\5 \\6 \\7 \\8.', t)
+    t = re.sub('(?i)\\b(?:the two friends|the two of them|both of them)\\b', 'they', t)
+    t = re.sub('\\b([A-Z][a-z]+) ([a-z]+) (\\d+) ([a-z ]+?) and ([A-Z][a-z]+) [a-z]+ (double|twice|three times|four times) the amount (?:that )?\\1 \\2\\.', lambda m: f'{m.group(1)} {m.group(2)} {m.group(3)} {m.group(4)}. {m.group(5)} {m.group(2)} {_K詞改52[m.group(6)]} as many {m.group(4)} as {m.group(1)}.', t)
+    t = re.sub('\\b([A-Z][a-z]+) ([a-z]+) (\\d+) ([a-z]+)((?: at the [a-z]+)?\\.) ([A-Z][a-z]+) [a-z]+ (?:a [a-z]+ with )?(double|twice|three times|four times) the (?:number|amount) of \\4 that \\1 \\2\\.', lambda m: f'{m.group(1)} {m.group(2)} {m.group(3)} {m.group(4)}{m.group(5)} {m.group(6)} {m.group(2)} {_K詞改52[m.group(7)]} as many {m.group(4)} as {m.group(1)}.', t)
+    t = re.sub('\\b(\\w+) more than (\\w+) times the number of ([a-z ]+?) in ((?:[A-Z][a-z]+ )?[A-Z][a-z]+)\\.', '\\1 more than \\2 times as many \\3 as \\4.', t)
+    t = re.sub(',? and the remaining ([a-z]+) are divided equally among', ', and divides the rest equally among', t)
+    t = re.sub('\\band plus\\b', 'and', t)
+    問 = _句們50(t)[-1] if _句們50(t) else ''
+
+    def _去尾(m):
+        if re.search('(?i)\\bat that time\\b|\\bthen\\b', 問) or not all((re.search(f'\\b{n}\\b', 問) for n in re.findall('\\d+', m.group(0)))):
+            return m.group(0)
+        return ''
+    t = re.sub(',? and (?:then )?(?:in \\d+ years )?asks for [^.?]*(?=\\.)|,? and they are both \\d+ years older in the future(?=\\.)|,? and their combined age in \\d+ years is asked(?=\\.)', _去尾, t)
+    if t == q:
+        return None
+    r = _子解51(t)
+    if r is None or Fraction(r['value']) <= 0:
+        return _拒('多人比較說法：改寫後重讀仍拒')
+    return _ok(r['value'], ['說法改寫〔多人比較〕：each／too／as well 拆句、K the amount A V-ed＝K as many X as A、重述問句尾巴拿掉', '改寫後重讀：' + t] + [str(x) for x in r.get('過程', [])][-6:])
 觸發詞['多人比較說法'] = {'each', 'too', 'as well', 'the amount', 'the number of', 'the remaining', 'and plus', 'asks for', 'years older in the future', 'is asked'}
 _說法族49['多人比較說法'] = '關係網通用'
 族來源.setdefault('關係網通用', {}).setdefault('說法', []).append('多人比較說法')
-_說法們52 = (('無名親屬', 無名親屬),)
+_說法們52 = (('分裝箱寬', 分裝箱寬), ('兩段工時倍', 兩段工時倍), ('取走說法', 取走說法), ('無名親屬', 無名親屬), ('那量倍', 那量倍), ('問句情態', 問句情態), ('多人比較說法', 多人比較說法), ('省略比較', 省略比較), ('百分比其餘反推', 百分比其餘反推), ('線性增長', 線性增長), ('分項時數合計', 分項時數合計), ('週日均高', 週日均高), ('長度比較', 長度比較), ('價格子句', 價格子句), ('那倍合計', 那倍合計), ('等分取部分', 等分取部分), ('其餘未知', 其餘未知), ('升到目標', 升到目標))
 觸發詞['那倍合計'] = {'times that', 'twice that', 'double that'}
 觸發詞['等分取部分'] = {'equal parts', 'equal pieces', 'equal portions', 'equal sections'}
 觸發詞['其餘未知'] = {'the remaining'}
@@ -3006,7 +5211,199 @@ def _子解53(q2):
 def _同51(a, b):
     a, b = (a.lower().rstrip('s'), b.lower().rstrip('s'))
     return a == b or a.endswith(' ' + b) or b.endswith(' ' + a)
+
+def 日率日數(q):
+    s = _句們50(q)
+    if len(s) < 3 or '?' not in s[-1]:
+        return None
+    問 = s[-1]
+    文 = ' '.join(s[:-1])
+    mc = re.match('(?i)(If [^,]+), (how many .*)$', 問)
+    if mc:
+        文, 問 = (文 + ' ' + mc.group(1) + '.', mc.group(2))
+    mq = re.match('(?i)how many (hours|minutes) (?:does|did|will) (?:he|she|they|[A-Z][a-z]+) [a-z]+ (?:[a-z]+ ){0,3}?(?:in total|in all|altogether|total)\\b', 問)
+    if not mq:
+        return None
+    mr = list(re.finditer('\\bfor (\\d+(?:\\.\\d+)?) (minutes|hours) (?:each|every|a|per) day\\b', 文))
+    if len(mr) != 1:
+        return None
+    天 = re.findall('\\b(\\d+) days\\b', 文)
+    全 = re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', 文)
+    if not 天 or len(全) != 1 + len(天):
+        return None
+    import 英文樣板_A1四十 as A40
+    k = A40._比值(mr[0].group(2), mq.group(1))
+    if k is None:
+        return None
+    v = Fraction(mr[0].group(1)) * sum((Fraction(x) for x in 天)) * k
+    return _ok(v, [f"短句：每天 {mr[0].group(1)} {mr[0].group(2)}；天數 {'＋'.join(天)}", f'所求：{mr[0].group(1)}×{sum((int(x) for x in 天))}×{k}＝{v} {mq.group(1)}'])
+
+def 共耗天數(q):
+    s = _句們50(q)
+    if len(s) < 2:
+        return None
+    t = ' '.join(s)
+    if not re.search('(?i)how many days (?:will|would|can|does) [a-z ]+ last\\?$', t):
+        return None
+    m = re.search('\\bthe ([a-z]+) (?:consumes|eats|uses|needs) (\\d+(?:\\.\\d+)?) ([a-z]+)(?: of ([a-z]+))?,? and the ([a-z]+) (?:consumes|eats|uses|needs) (\\d+(?:\\.\\d+)?) ([a-z]+)(?: of ([a-z]+))? (?:per|a|each|every) day\\b', t)
+    if not m or m.group(3) != m.group(7) or m.group(1) == m.group(5):
+        return None
+    mh = re.search(f'\\b(?:they|we) have (\\d+(?:\\.\\d+)?) {m.group(3)}\\b', t)
+    if not mh or len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', t)) != 3:
+        return None
+    總 = Fraction(m.group(2)) + Fraction(m.group(6))
+    v = Fraction(mh.group(1)) / 總
+    if v.denominator != 1:
+        return _拒('共耗天數：不整除')
+    return _ok(v, [f'短句：每天共耗 {m.group(2)}＋{m.group(6)}＝{總} {m.group(3)}；有 {mh.group(1)}', f'所求：{mh.group(1)}÷{總}＝{v} 天'])
+
+def 頻率倍(q):
+    s = _句們50(q)
+    t = ' '.join(s)
+    m = re.search('\\b([A-Z][a-z]+) ([a-z]+) (?:to the [a-z]+ )?(\\d+|twice|three) times (?:more often|as often) (?:than|as) ([A-Z][a-z]+)(?: does| goes| did)?\\b', t)
+    if not m:
+        return None
+    J, W = (m.group(1), m.group(4))
+    n = {'twice': 2, 'three': 3}.get(m.group(3)) or int(m.group(3))
+    mw = re.search(f'\\b{W} [a-z]+ (\\d+) times (?:per|a|each|every) (week|day|month)\\b', t)
+    mq = re.search(f"(?i)how many times (?:does|did|will) {J} [a-z]+ [^?]*?\\bin (\\d+) ({(mw.group(2) if mw else 'x')})s\\?$", t) if mw else None
+    if not mq or len(re.findall('(?<![\\w./])\\d+(?![\\w/])', t)) != (3 if m.group(3).isdigit() else 2):
+        return None
+    v = Fraction(n) * int(mw.group(1)) * int(mq.group(1))
+    return _ok(v, [f'短句：{W} 每{mw.group(2)} {mw.group(1)} 次；{J}＝{n} 倍（N times more＝N 倍，）', f'所求：{n}×{mw.group(1)}×{mq.group(1)}＝{v}'])
+
+def 合力率(q):
+    t = _數字化51(q)
+    s = _句們50(t)
+    if len(s) < 2:
+        return None
+    問 = s[-1]
+    文 = ' '.join(s)
+    全 = re.findall('(?<![\\w./$])\\d+(?:\\.\\d+)?(?![\\w/])', 文)
+    if len(全) != 3:
+        return None
+    單 = _A46()._A42()._單
+    率 = list(re.finditer('\\b(\\d+(?:\\.\\d+)?) ([a-z]+) (?:each|per|a|every) (round|trip|minute|hour|day|week)\\b', 文))
+    if len(率) != 2 or 單(率[0].group(2)) != 單(率[1].group(2)) or 率[0].group(3) != 率[1].group(3):
+        return None
+    X, P = (單(率[0].group(2)), 率[0].group(3))
+    主們 = []
+    for m in 率:
+        前 = 文[:m.start()]
+        句首 = max(前.rfind('. '), 前.rfind(', and '), 前.rfind(' and '), 前.rfind(', '))
+        n = re.findall('\\b(?:[A-Z][a-z]+|the [a-z]+|an? [a-z]+|her [a-z]+ son|her son|his [a-z]+|her [a-z]+|[a-z]+ (?:who|that))\\b', 文[max(句首, 0):m.start()])
+        if not n:
+            return None
+        主們.append(n[0].lower())
+    if 主們[0] == 主們[1]:
+        return None
+    其 = [x for x in re.finditer('(?<![\\w./$])(\\d+(?:\\.\\d+)?) ([a-z]+)\\b', 文) if x.start() not in (率[0].start(), 率[1].start())]
+    if len(其) != 1 or 單(其[0].group(2)) != X:
+        return None
+    if not re.search(f'(?i)\\bhow (?:many {P}s|long)\\b', 問) or re.search('(?i)\\bmore\\b', 問):
+        return None
+    if not re.search('(?i)\\b(?:fill|last|free|complete|finish|it take|will it|to do)\\b', 問):
+        return None
+    總 = Fraction(率[0].group(1)) + Fraction(率[1].group(1))
+    v = Fraction(其[0].group(1)) / 總
+    if v.denominator != 1:
+        return _拒('合力率：不整除')
+    return _ok(v, [f'短句：每 {P} 合計 {率[0].group(1)}＋{率[1].group(1)}＝{總} {X}；總量 {其[0].group(1)} {X}', f'所求：{其[0].group(1)}÷{總}＝{v} {P}'])
+
+def 目標差額(q):
+    s = _句們50(_數字化51(q))
+    if len(s) < 3:
+        return None
+    問 = s[-1]
+    mq = re.match('(?i)how many more ([a-z]+(?: of [a-z ]+?)?) (?:does|do|will) [A-Za-z]+ (?:need|have) to ([a-z]+)\\b', 問)
+    if not mq:
+        return None
+    單 = _A46()._A42()._單
+    X = 單(mq.group(1).split()[0])
+    目 = re.search(f'\\b(?:needs|wants|has) to {mq.group(2)} (\\d+) ([a-z]+)\\b', s[0] + ' ' + (s[1] if len(s) > 2 else ''))
+    if not 目 or 單(目.group(2)) != X:
+        return None
+    做 = ' '.join((x for x in s[:-1] if re.search('(?i)\\b(?:so far|already)\\b', x)))
+    if not 做:
+        return None
+    已 = re.findall('(?<![\\w./$])(\\d+) ([a-z]+)\\b', 做)
+    全 = re.findall('(?<![\\w./$])\\d+(?![\\w/])', ' '.join(s[:-1]))
+    if not 已 or len(全) != 1 + len(已) or any((單(w) != X for n, w in 已)):
+        return None
+    v = Fraction(目.group(1)) - sum((Fraction(n) for n, w in 已))
+    if v < 0:
+        return None
+    return _ok(v, [f"短句：目標 {目.group(1)} {X}；已做 {'＋'.join((n for n, w in 已))}", f'所求：{目.group(1)}−{sum((int(n) for n, w in 已))}＝{v}'])
 _全數53 = lambda t: re.findall('(?<![\\w./$])\\d+(?:\\.\\d+)?(?![\\w/])', t)
+
+def 包裝件數(q):
+    s = _句們50(_數字化51(q))
+    if len(s) < 3:
+        return None
+    問 = s[-1]
+    文 = ' '.join(s[:-1])
+    容 = '(packs?|box(?:es)?|bags?|cases?|cartons?|packages?|crates?)'
+    包 = re.findall(f'\\b(\\d+) {容} of ([a-z]+) ([A-Za-z-]+)\\b', 文)
+    每 = re.findall(f'\\b[Tt]he ([a-z]+) ([A-Za-z-]+) (?:come|comes|are sold|are packed) in {容} of (\\d+)\\b', 文)
+    if len(包) < 2 or len(每) != len(包):
+        return None
+    單 = _A46()._A42()._單
+    X = {單(x.lower()) for _, _, _, x in 包} | {單(x.lower()) for _, x, _, _ in 每}
+    if len(X) != 1:
+        return None
+    X = X.pop()
+    k = {m: Fraction(n) for m, _, _, n in 每}
+    if len(k) != len(每) or any((m not in k for _, _, m, _ in 包)) or len({m for _, _, m, _ in 包}) != len(包):
+        return None
+    if len(_全數53(文)) != 2 * len(包) or _全數53(問):
+        return None
+    mq = re.match('(?i)how many ([A-Za-z-]+)', 問)
+    if not mq or 單(mq.group(1).lower()) != X or (not re.search('(?i)\\b(?:in all|in total|altogether|total)\\b', 問)):
+        return None
+    v = sum((Fraction(n) * k[m] for n, _, m, _ in 包))
+    return _ok(v, ['短句：' + '；'.join((f'{m} {n} 包×{k[m]}' for n, _, m, _ in 包)), f'所求：{v} {X}'])
+
+def 量和除率(q):
+    s = _句們50(q)
+    t = ' '.join(s)
+    if not s or '?' not in s[-1]:
+        return None
+    U = '((?:square |cubic )?[a-z]+)'
+    mr = list(re.finditer(f'\\b(\\d+(?:\\.\\d+)?) {U} (?:per|a|an|each) (minute|hour|day)\\b', t))
+    if len(mr) != 1:
+        return None
+    u, T = (mr[0].group(2), mr[0].group(3))
+    if re.fullmatch('dollars?|cents?|euros?|pounds?', u) or re.search('(?i)\\b(?:plus|charges?|fee|paid|pays|cost)\\b', t):
+        return None
+    if re.search(f'(?i)\\b(?:{_時RX53}|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b', t):
+        return None
+    if not re.search(f'(?i)\\bhow many {T}s\\b', s[-1]):
+        return None
+    其 = [m for m in re.finditer(f'\\b(\\d+(?:\\.\\d+)?) {re.escape(u)}\\b', t) if m.start() != mr[0].start()]
+    if len(其) < 2 or len(_全數53(t)) != len(其) + 1:
+        return None
+    if any((re.match(f'(?: of [a-z]+)? (?:per|a|an|each|every) {T}\\b', t[m.end():]) for m in 其)):
+        return None
+    if re.search('(?i)\\b(?:can hold|capacity|holds up to|leaks?|removes|drains?|flows? out)\\b', t):
+        return None
+    總 = sum((Fraction(m.group(1)) for m in 其))
+    v = 總 / Fraction(mr[0].group(1))
+    return _ok(v, [f"短句：{'＋'.join((m.group(1) for m in 其))}＝{總} {u}；每 {T} {mr[0].group(1)} {u}", f'所求：{總}÷{mr[0].group(1)}＝{v} {T}s'])
+
+def 產率天數(q):
+    t = ' '.join(_句們50(_數字化51(q)))
+    mr = re.search('\\b(?:produces|makes|bakes|builds|prints|packs) (\\d+(?:\\.\\d+)?) ([a-z]+) (?:per|an|each|every) hour\\b', t)
+    if not mr:
+        return None
+    單 = _A46()._A42()._單
+    mt = re.search(f'\\b(?:produce|make|bake|build|print|pack) (\\d+) {mr.group(2)}\\b', t)
+    mh = re.search('\\bworks? (?:for )?(\\d+(?:\\.\\d+)?) hours (?:every|each|a|per) day\\b', t)
+    if not mt or not mh or (not re.search('(?i)\\bhow many days\\b', t)) or (len(_全數53(t)) != 3):
+        return None
+    v = Fraction(mt.group(1)) / Fraction(mr.group(1)) / Fraction(mh.group(1))
+    if v.denominator != 1:
+        return _拒('產率天數：不整除')
+    return _ok(v, [f'短句：每時 {mr.group(1)} {單(mr.group(2))}；每天 {mh.group(1)} 時 → 每天 {Fraction(mr.group(1)) * Fraction(mh.group(1))}', f'所求：{mt.group(1)}÷{Fraction(mr.group(1)) * Fraction(mh.group(1))}＝{v} 天'])
 _實53 = '((?:[Bb]ucket|[Bb]ox|[Bb]asket|[Bb]ag|[Jj]ar|[Tt]eam|[Cc]lass|[Gg]roup|[Ss]helf|[Tt]ank) [A-Z]\\b|[A-Z][a-z]+)'
 
 def 鏈式多少合計(q):
@@ -3049,7 +5446,7 @@ def 鏈式多少合計(q):
         return None
     v = sum(值.values())
     return _ok(v, ['短句：' + '；'.join((f'{k}＝{x}' for k, x in 值.items())), f'所求：合計＝{v}'])
-_說法們53 = (('句型改寫53', 句型改寫53), ('鏈式多少合計', 鏈式多少合計))
+_說法們53 = (('句型改寫53', 句型改寫53), ('日率日數', 日率日數), ('共耗天數', 共耗天數), ('頻率倍', 頻率倍), ('合力率', 合力率), ('目標差額', 目標差額), ('包裝件數', 包裝件數), ('量和除率', 量和除率), ('產率天數', 產率天數), ('鏈式多少合計', 鏈式多少合計))
 觸發詞['鏈式多少合計'] = {'more', 'fewer'}
 _說法族49['鏈式多少合計'] = '關係網通用'
 族來源.setdefault('關係網通用', {}).setdefault('說法', []).append('鏈式多少合計')
@@ -3095,9 +5492,145 @@ def _子解54(q2):
     if not r or r.get('status') != 'ok' or r.get('value') is None or r.get('推測'):
         return None
     return r
+
+def 名詞化問句(q):
+    if _深54.get():
+        return None
+    s = _句們50(q)
+    if len(s) < 2:
+        return None
+    問 = s[-1]
+    m = re.search('(?i)\\b(total number of|how many) ([a-z]+?)ings? (?:(did|do|does|have|has|had) )?(they|he|she|[A-Z][a-z]+) (?:make|made|do|did|create|created|produce|produced|complete|completed|finish|finished)\\b', 問)
+    if not m:
+        return None
+    幹 = m.group(2).lower()
+    陳 = ' '.join(s[:-1])
+    動 = list(re.finditer(f'(?i)\\b({幹}e?d)\\b (?:(?:\\w+ )?times as many|twice as many|\\d+ (?:more|fewer)|(?:\\d+|a|an|one)(?! times\\b)) ([a-z]+)\\b', 陳))
+    if not 動:
+        return None
+    物們 = {_單(x.group(2)) for x in 動}
+    if len(物們) != 1 or re.search(f'(?i)\\b{幹}ings?\\b', 陳):
+        return None
+    X = next(iter(物們))
+    Xs = next((x.group(2) for x in 動 if _單(x.group(2)) != x.group(2).lower()), X + 's')
+    過去 = 動[0].group(1).lower()
+    動詞 = 幹 if m.group(3) else 過去
+    新問 = 問[:m.start(2)] + f'{Xs} ' + 問[m.start(3) if m.group(3) else m.start(4):m.start(4)] + m.group(4) + f' {動詞}' + 問[m.end():]
+    t = ' '.join(s[:-1] + [新問])
+    r = _子解54(t)
+    if r is None or Fraction(r['value']) <= 0:
+        return None
+    return _ok(r['value'], [f'說法改寫〔名詞化問句〕：{幹}ings＝{過去} 的 {Xs}', '改寫後重讀：' + t] + [str(x) for x in r.get('過程', [])][-6:])
 _量詞54 = {'twice': 2, 'double': 2, 'triple': 3, 'thrice': 3}
 _長單54 = 'meters?|metres?|feet|foot|inches|inch|centimeters?|cm|yards?'
+
+def 屬性倍加(q):
+    s = _句們50(q)
+    t = ' '.join(s)
+    m1 = re.search("\\b([A-Z][a-z]+)'s height is ([a-z]+|\\d+(?:\\.\\d+)?) times ([A-Z][a-z]+)'s height\\b", t) or re.search('\\b([A-Z][a-z]+) is ([a-z]+|\\d+(?:\\.\\d+)?) times as tall as ([A-Z][a-z]+)\\b', t) or re.search('\\b([A-Z][a-z]+) is (twice|thrice) as tall as ([A-Z][a-z]+)\\b', t)
+    if not m1 or m1.group(1) == m1.group(3):
+        return None
+    k = _量詞54.get(m1.group(2).lower()) or _值51(m1.group(2))
+    if not k or k <= 0:
+        return None
+    A, B = (m1.group(1), m1.group(3))
+    m2 = re.search(f'\\b(?:If )?{B} is (\\d+(?:\\.\\d+)?) ({_長單54}) tall\\b', t)
+    mq = re.search(f'(?i)\\bhow tall will {A} be (?:after|once|when) (?:(?:he|she) )?(?:grows?|growing|has grown) (?:by )?(?:another )?(\\d+(?:\\.\\d+)?) (?:more )?({_長單54})(?: more)?\\?$', t)
+    if not (m2 and mq):
+        return None
+    if _A46()._A42()._單(m2.group(2)) != _A46()._A42()._單(mq.group(2)):
+        return None
+    if len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', t)) != 2 + (1 if re.fullmatch('\\d+(?:\\.\\d+)?', m1.group(2)) else 0):
+        return None
+    v = k * Fraction(m2.group(1)) + Fraction(mq.group(1))
+    return _ok(v, [f'短句：{B}＝{m2.group(1)} {m2.group(2)}；{A}＝{k}×{B}＝{k * Fraction(m2.group(1))}', f'短句：{A} 再長 {mq.group(1)} {mq.group(2)}', f'所求：{k * Fraction(m2.group(1))}＋{mq.group(1)}＝{v}'])
 _序54 = {'first': 1, 'one': 1, 'second': 2, 'another': 2, 'third': 3, 'fourth': 4, 'fifth': 5}
+
+def 序數容器(q):
+    s = _句們50(q)
+    if len(s) < 2 or '?' not in s[-1]:
+        return None
+    陳 = ' '.join(s[:-1])
+    陳 = re.sub(',? and (?=(?:a|an|the) (?:second|third|fourth|fifth)\\b)', '. ', 陳)
+    錨 = re.findall('\\b(\\d+) ([a-z]+) in (?:one|the first|a) ([a-z]+)\\b', 陳)
+    if len(錨) != 1:
+        return None
+    n0, X, C = 錨[0]
+    X1, C1 = (_單(X), _單(C))
+    值 = {1: Fraction(n0)}
+    關 = re.findall('(?i)\\b(?:a|an|the) (second|third|fourth|fifth|another) ([a-z]+) (?:held|holds|had|has|contained|contains|was holding) (\\d+) (more|fewer|less) ([a-z]+) than the (first|second|third|fourth) ([a-z]+)\\b', 陳)
+    if not 關 or any((_單(c) != C1 or _單(c2) != C1 or _單(x) != X1 for _, c, _, _, x, _, c2 in 關)):
+        return None
+    if len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', 陳)) != 1 + len(關):
+        return None
+    for _ in range(len(關) + 1):
+        for a, _c, k, d, _x, b, _c2 in 關:
+            ia, ib = (_序54[a.lower()], _序54[b.lower()])
+            if ib in 值 and ia not in 值:
+                值[ia] = 值[ib] + (Fraction(k) if d.lower() == 'more' else -Fraction(k))
+    if len(值) != 1 + len(關) or any((v < 0 for v in 值.values())):
+        return None
+    問 = s[-1]
+    mq = re.search(f'(?i)\\bhow many {X}s? (?:were|are|was|is) (?:there )?in the (first|second|third|fourth) (?:{C1}s? )?and (?:the )?(first|second|third|fourth) {C1}s?(?: together| combined| in total| altogether)?\\?$', 問)
+    mq1 = re.search(f'(?i)\\bhow many {X}s? (?:were|are|was|is) (?:there )?in the (first|second|third|fourth) {C1}\\?$', 問)
+    mqa = re.search(f'(?i)\\bhow many {X}s? (?:were|are) (?:there )?in (?:all (?:three|four|the) {C1}s|the {C1}s)(?: together| combined| in total| altogether)?\\?$', 問)
+    if mq:
+        要 = [_序54[mq.group(1).lower()], _序54[mq.group(2).lower()]]
+    elif mq1:
+        要 = [_序54[mq1.group(1).lower()]]
+    elif mqa:
+        要 = sorted(值)
+    else:
+        return None
+    if any((i not in 值 for i in 要)) or len(set(要)) != len(要):
+        return None
+    v = sum((值[i] for i in 要))
+    return _ok(v, ['短句：' + '；'.join((f'第{i}個 {C1}＝{值[i]}' for i in sorted(值))), f"所求：{'＋'.join((str(值[i]) for i in 要))}＝{v}"])
+
+def 問句改寫54(q):
+    if _深54.get():
+        return None
+    s = _句們50(q)
+    if len(s) < 2:
+        return None
+    問 = s[-1]
+    m = re.fullmatch("(?i)(?:calculate|find|determine|compute|what is|what's) (?:the )?(?:current |present )?age of ([A-Z][a-z]+)(?: (?:currently|now|today|at present|right now))?[.?]", 問) or re.fullmatch("(?i)(?:calculate|find|determine|compute|what is|what's) ([A-Z][a-z]+)'s (?:current |present )?age(?: (?:currently|now|today|at present|right now))?[.?]", 問)
+    if not m:
+        return None
+    新問 = f'How old is {m.group(1)} now?'
+    t = ' '.join(s[:-1] + [新問])
+    r = _子解54(t)
+    if r is None or Fraction(r['value']) <= 0:
+        return None
+    return _ok(r['value'], ['說法改寫〔問句改寫54〕：' + 問 + ' → ' + 新問, '改寫後重讀：' + t] + [str(x) for x in r.get('過程', [])][-6:])
+
+def 硬幣差額(q):
+    s = _句們50(q)
+    if len(s) < 3:
+        return None
+    陳 = ' '.join(s[:-1])
+    帳 = re.findall('\\b([A-Z][a-z]+) has (\\d+) (pennies|penny|nickels?|dimes?|quarters?)\\b', 陳)
+    if len(帳) != 2 or 帳[0][0] == 帳[1][0] or _幹(帳[0][2]) != _幹(帳[1][2]):
+        return None
+    if len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', ' '.join(s))) != 2:
+        return None
+    mq = re.fullmatch('(?i)how much more money does ([A-Z][a-z]+) have(?: than ([A-Z][a-z]+))?\\?', s[-1])
+    if not mq:
+        return None
+    人 = {a: Fraction(n) for a, n, _ in 帳}
+    B = mq.group(1)
+    if B not in 人 or (mq.group(2) and mq.group(2) not in 人):
+        return None
+    A = mq.group(2) or next((a for a in 人 if a != B))
+    幣 = 'penny' if 帳[0][2].lower().startswith('penn') else _幹(帳[0][2])
+    值 = _幣值49().get(幣)
+    if not 值:
+        return None
+    差 = 人[B] - 人[A]
+    if 差 <= 0:
+        return None
+    v = 差 * 值 / 100
+    return _ok(v, [f'短句：{A}＝{人[A]} {幣}；{B}＝{人[B]} {幣}；1 {幣}＝{值} 分（知識庫 換算）', f'所求：({人[B]}−{人[A]})×{值}÷100＝{v} 元'])
 _綱54 = {'second': ('時', Fraction(1, 60)), 'minute': ('時', Fraction(1)), 'hour': ('時', Fraction(60)), 'day': ('時', Fraction(1440)), 'week': ('時', Fraction(10080)), 'year': ('時', Fraction(10080 * 52)), 'inch': ('長', Fraction(1)), 'foot': ('長', Fraction(12)), 'yard': ('長', Fraction(36)), 'mile': ('長', Fraction(63360)), 'cup': ('容', Fraction(1)), 'pint': ('容', Fraction(2)), 'quart': ('容', Fraction(4)), 'gallon': ('容', Fraction(16)), 'gram': ('重', Fraction(1)), 'kilogram': ('重', Fraction(1000)), '$': ('錢', Fraction(1)), 'dollar': ('錢', Fraction(1)), 'cent': ('錢', Fraction(1, 100))}
 _數54 = '(\\$?(?:\\d+/\\d+|\\d+(?:\\.\\d+)?|\\.\\d+))'
 _助54 = {'do', 'does', 'did', 'are', 'is', 'were', 'was', 'will', 'would', 'can', 'could', 'has', 'have', 'had', 'should', 'must', 'of', 'in', 'to', 'per', 'a', 'an', 'each', 'for', 'on', 'at', 'from', 'every', 'and', 'with', 'by', 'there', 'he', 'she', 'they', 'it', 'we', 'you'}
@@ -3395,6 +5928,82 @@ def 複合名詞簡稱(q):
         return None
     return _ok(r['value'], [f"說法改寫〔複合名詞簡稱〕：{'、'.join(改)}", '改寫後重讀：' + t] + [str(x) for x in r.get('過程', [])][-6:])
 
+def 硬幣合計(q):
+    s = _句們50(q)
+    t = ' '.join(s)
+    項 = re.findall('\\b(\\d+) (pennies|penny|nickels?|dimes?|quarters?)\\b', t)
+    全 = re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', t)
+    if len(項) < 2 or len(全) != len(項):
+        return None
+    mq = re.search('(?i)\\bhow much money (?:did|do|does|will) (?:the (\\w+) [a-z]+|they|[A-Z][a-z]+ and [A-Z][a-z]+) (?:save|have|has|collect|collected|saved)(?: [a-z]+)? (?:altogether|in total|combined|in all)\\?$', t)
+    if not mq:
+        return None
+    if mq.group(1) and _值51(mq.group(1)) != len(項):
+        return None
+    值表 = _幣值49()
+    合 = Fraction(0)
+    for n, c in 項:
+        幣 = 'penny' if c.lower().startswith('penn') else _幹(c)
+        if 幣 not in 值表:
+            return None
+        合 += Fraction(n) * 值表[幣]
+    v = 合 / 100
+    return _ok(v, ['短句：' + '；'.join((f'{n} {c}' for n, c in 項)) + '（面值：知識庫 換算）', f'所求：合計 {合} 分＝{v} 元'])
+
+def 時長剩餘(q):
+    s = _句們50(q)
+    t = ' '.join(s)
+    全 = re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', t)
+    if len(全) != 2:
+        return None
+    m1 = re.search('\\b(?:recommended|required|needed|total|full|planned) (?:time|duration|cooking time|baking time) (?:was|is) (\\d+(?:\\.\\d+)?) (seconds?|minutes?|hours?)\\b', t)
+    m2 = re.search('\\b(?:put|left|kept|cooked|baked|ran|had) (?:them|it) (?:in )?for (\\d+(?:\\.\\d+)?) (seconds?|minutes?|hours?)\\b', t)
+    mq = re.search('(?i)\\bhow many (seconds|minutes|hours) (?:remained|remain|were left|are left|are remaining|were remaining)\\?$', t)
+    if not (m1 and m2 and mq):
+        return None
+    import 英文樣板_A1四十 as A40
+    k1, k2 = (A40._比值(m1.group(2), mq.group(1)), A40._比值(m2.group(2), mq.group(1)))
+    if k1 is None or k2 is None:
+        return None
+    總, 過 = (Fraction(m1.group(1)) * k1, Fraction(m2.group(1)) * k2)
+    v = 總 - 過
+    if v <= 0:
+        return None
+    return _ok(v, [f'短句：總時長 {m1.group(1)} {m1.group(2)}＝{總} {mq.group(1)}；已過 {過} {mq.group(1)}（知識庫 換算）', f'所求：{總}−{過}＝{v}'])
+
+def 定速變化到時點(q):
+    s = _句們50(q)
+    t = ' '.join(s)
+    if len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', t)) != 3:
+        return None
+    m1 = re.search('\\bweighs (\\d+(?:\\.\\d+)?) ([a-z]+) (?:at|with) (\\d+) (weeks?|months?|days?) (?:from|before|away from|until) (?:the |a |an |his |her )?([a-z]+)\\b', t)
+    m2 = re.search('\\b(lose|gain|lost|gained|losing|gaining) (\\d+(?:\\.\\d+)?) ([a-z]+) (?:per|a|each|every) (week|month|day) until (?:the day of )?(?:the |his |her )?([a-z]+)\\b', t)
+    mq = re.search('(?i)\\bhow much will (?:he|she|it|[A-Z][a-z]+|the [a-z]+) weigh (?:on|at|by) (?:the day of )?(?:the |his |her )?([a-z]+)\\?$', t)
+    if not (m1 and m2 and mq):
+        return None
+    if _單(m1.group(2)) != _單(m2.group(3)) or _單(m1.group(4)) != _單(m2.group(4)) or (not m1.group(5) == m2.group(5) == mq.group(1)):
+        return None
+    sg = -1 if m2.group(1).startswith('los') or m2.group(1) == 'lose' else 1
+    v = Fraction(m1.group(1)) + sg * Fraction(m2.group(2)) * Fraction(m1.group(3))
+    if v <= 0:
+        return None
+    return _ok(v, [f'短句：起點 {m1.group(1)} {m1.group(2)}，離 {m1.group(5)} 還有 {m1.group(3)} {m1.group(4)}', f'短句：每 {m2.group(4)} {m2.group(1)} {m2.group(2)}', f"所求：{m1.group(1)}{('−' if sg < 0 else '＋')}{m2.group(2)}×{m1.group(3)}＝{v}"])
+
+def 分數容量箱數(q):
+    s = _句們50(q)
+    t = ' '.join(s)
+    m = re.search('\\b[Ee]ach ([a-z]+) can (?:only )?(?:contain|hold|fit|carry) (one-[a-z]+|one [a-z]+|a [a-z]+|half|\\d+/\\d+) of the ([a-z]+)\\b', t)
+    mq = re.search('(?i)\\bhow many ([a-z]+) (?:are|will be|would be) needed\\b[^?]*\\?$', t)
+    if not (m and mq) or _單(mq.group(1)) != _單(m.group(1)):
+        return None
+    k = _K詞54(m.group(2))
+    if k is None or not 0 < k < 1 or (1 / k).denominator != 1:
+        return None
+    if not re.search(f'\\b\\d+ {m.group(3)}\\b', t) or len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', t)) != 1:
+        return None
+    v = 1 / k
+    return _ok(v, [f'短句：每個 {m.group(1)} 裝 {m.group(2)}＝{k} 的 {m.group(3)}', f'所求：1÷{k}＝{v} 個 {m.group(1)}'])
+
 def _K詞54(w):
     w = w.lower().replace('-', ' ')
     表 = {'one half': Fraction(1, 2), 'a half': Fraction(1, 2), 'half': Fraction(1, 2), 'one third': Fraction(1, 3), 'a third': Fraction(1, 3), 'one fourth': Fraction(1, 4), 'a fourth': Fraction(1, 4), 'one quarter': Fraction(1, 4), 'a quarter': Fraction(1, 4), 'one fifth': Fraction(1, 5), 'a fifth': Fraction(1, 5), 'one sixth': Fraction(1, 6), 'a sixth': Fraction(1, 6), 'one eighth': Fraction(1, 8), 'an eighth': Fraction(1, 8), 'one tenth': Fraction(1, 10), 'a tenth': Fraction(1, 10)}
@@ -3427,7 +6036,30 @@ def 產能缺口(q):
     if v <= 0:
         return None
     return _ok(v, [f'短句：每 {m1.group(4)} 做得出 {m1.group(2)} {X1}；要 {m2.group(1)} {X2}', f'所求：沒做到＝{m2.group(1)}−{m1.group(2)}＝{v}'])
-_說法們54 = (('量綱鏈54', 量綱鏈54), ('複合名詞簡稱', 複合名詞簡稱))
+
+def 時限剩餘(q):
+    s = _句們50(q)
+    t = ' '.join(s)
+    m1 = re.search('\\bEvery ([a-z]+), (?:[A-Z][a-z]+|he|she|they) ([a-z]+?)(?:e?s) (\\d+(?:\\.\\d+)?) ([a-z]+)\\.', t)
+    m2 = re.search('\\bThere are (\\d+(?:\\.\\d+)?) ([a-z]+)(?: ([a-z]+))?\\b', t)
+    m3 = re.search('\\bin (?:exactly |just )?(\\d+(?:\\.\\d+)?) ([a-z]+)\\b', t)
+    mq = re.search('(?i)\\bhow many ([a-z]+) will (?:still )?be un([a-z]+?)(?:e?d) when\\b[^?]*\\?$', t)
+    if not (m1 and m2 and m3 and mq):
+        return None
+    if _單(mq.group(1)) not in (_單(m2.group(2)), _單(m2.group(3) or '')) or not mq.group(2).lower().startswith(m1.group(2).lower()[:4]):
+        return None
+    if len(re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', t)) != 3:
+        return None
+    import 英文樣板_A1四十 as A40
+    k = A40._比值(m3.group(2), m1.group(1))
+    if k is None:
+        return None
+    做 = Fraction(m1.group(3)) * Fraction(m3.group(1)) * k
+    v = Fraction(m2.group(1)) - 做
+    if v < 0:
+        return None
+    return _ok(v, [f'短句：每 {m1.group(1)} {m1.group(3)}；時限 {m3.group(1)} {m3.group(2)}＝{Fraction(m3.group(1)) * k} {m1.group(1)}（知識庫 換算）', f'短句：做完 {做}', f'所求：{m2.group(1)}−{做}＝{v}'])
+_說法們54 = (('名詞化問句', 名詞化問句), ('屬性倍加', 屬性倍加), ('序數容器', 序數容器), ('問句改寫54', 問句改寫54), ('硬幣差額', 硬幣差額), ('量綱鏈54', 量綱鏈54), ('時限剩餘', 時限剩餘), ('複合名詞簡稱', 複合名詞簡稱), ('硬幣合計', 硬幣合計), ('時長剩餘', 時長剩餘), ('定速變化到時點', 定速變化到時點), ('分數容量箱數', 分數容量箱數))
 觸發詞['硬幣合計'] = {'penny', 'pennies', 'nickel', 'nickels', 'dime', 'dimes', 'quarter', 'quarters'}
 觸發詞['時長剩餘'] = {'remained', 'left', 'remaining', 'remain'}
 觸發詞['定速變化到時點'] = {'weigh', 'weighs'}
@@ -3466,6 +6098,52 @@ _倍擋55 = '(?i)\\b(?:more|fewer|less|times|twice|half|double|triple|thrice)\\b
 
 def _數位55(s):
     return [m for m in re.finditer(f'(?<![\\w./]){_N55}(?![\\w/])', s)]
+
+def 每件多類合計(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    if re.search(_交易擋55, 全 + ' ' + 問) or re.search(_倍擋55, 全 + ' ' + 問):
+        return _拒('每件多類：有交易／倍數詞')
+    m = re.search('(?i)\\beach ([a-z]+) (?:has|have|had|contains|contained|holds|held|includes|included) (.+?)(?=[.;?]|$)', 全)
+    if not m:
+        return None
+    X = _幹(m.group(1))
+    項們 = [x.strip() for x in re.split(',? and |, ', m.group(2)) if x.strip()]
+    if len(項們) < 2:
+        return _拒('每件多類：不到兩項')
+    值們, 修們, 心們 = ([], set(), set())
+    for x in 項們:
+        mm = re.fullmatch(f'({_N55}) ([a-z]+) ([a-z]+)', x)
+        if not mm:
+            return _拒('每件多類：項不是 N 修飾 中心詞')
+        值們.append(_F(mm.group(1)))
+        修們.add(mm.group(2).lower())
+        心們.add(_幹(mm.group(3)))
+    if len(心們) != 1 or len(修們) != len(項們):
+        return _拒('每件多類：中心詞不一或修飾重複')
+    Y = next(iter(心們))
+    剩 = 全[:m.start()] + 全[m.end():]
+    件 = [k for k in re.finditer(f'(?i)\\b(?:into )?({_N55}) ([a-z]+)\\b', 剩) if _幹(k.group(2)) == X]
+    if len(件) != 1 or len(_數位55(剩)) != 1 or _數位55(問):
+        return _拒('每件多類：件數不是恰一個')
+    問詞 = set(_詞們(問))
+    if Y not in 問詞 or 問詞 & 修們 or (not re.search('(?i)\\b(?:how many|total number of|number of)\\b', 問)):
+        return _拒('每件多類：問句不是問中心詞總數')
+    if re.search('(?i)\\b(?:each|per|every|one|single)\\b', 問):
+        return _拒('每件多類：問句問的是每一件')
+    陳詞 = set(_詞們(全)) | {'how', 'many', 'what', 'is', 'are', 'the', 'total', 'number', 'of', 'in', 'on', 'there', 'a', 'an', 'all', 'altogether', 'does', 'do', 'did', 'have', 'ha', 'had', 'they', 'he', 'she', 'it', 'were', 'was', 'whole', 'entire', 'together'}
+    if 問詞 - 陳詞:
+        return _拒('每件多類：問句有陳述沒出現的詞')
+    K = _F(件[0].group(1))
+    import 事實表句型 as 句
+    v = 句.模擬值(句.組成合計表('A1四十七 每件多類合計', [X], [x.split(' ', 1)[1] for x in 項們], [(K, 0)], 已知=[(0, j, a) for j, a in enumerate(值們)]))
+    if v is None:
+        return _拒('每件多類：模擬沒答')
+    return _ok(v, [f'短句：每個 {X}：' + '＋'.join((f'{a} {b}' for a, b in zip(值們, 項們))) + f'＝{sum(值們)} {Y}', f'短句：{X} {K} 個', f'所求：{Y}＝{K}×{sum(值們)}＝{v}'])
 _價項RX55 = ((f'(?i)\\b({_N55}) ((?:[a-z]+ ){{0,3}}?[a-z]+) (?:that|which) costs? ({_N55}) each\\b', 1, 3), (f'(?i)\\b({_N55}) ((?:[a-z]+ ){{0,3}}?[a-z]+) (?:for|at) ({_N55}) each\\b', 1, 3), (f'(?i)\\bpays? ({_N55}) for each of (?:his|her|their|the|its) ({_N55}) ([a-z]+)\\b', 2, 1), (f'(?i)\\b(?:a|an|one) ({_N55}) (?:[a-z]+ )?fee\\b', None, 1), (f'(?i)\\b(?:a|an|one) (?:[a-z]+ )?fee of ({_N55})\\b', None, 1), (f'(?i)\\b(?:a|an|one) ((?:[a-z]+ ){{0,2}}[a-z]+) for ({_N55})\\b(?! each)', None, 2))
 
 def _價項們55(s):
@@ -3478,13 +6156,335 @@ def _價項們55(s):
             out.append((量, _F(m.group(價位)), m.start(), m.end()))
     return out
 
+def 價項合計(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    if not re.search('(?i)\\bhow much\\b.*\\b(?:spend|spent|pay|paid|cost)\\b.*\\b(?:in total|altogether|in all)\\b|\\btotal cost\\b', 問) or re.search('(?i)\\bmore\\b|\\beach\\b|\\bper\\b', 問):
+        return None
+    全 = ' '.join(陳)
+    if re.search(_交易擋55, 全) or re.search(_倍擋55, 全) or _數位55(問):
+        return _拒('價項合計：有擋詞')
+    項 = _價項們55(全)
+    數 = _數位55(全)
+    if len(項) < 2 or any((not any((a[2] <= m.start() < a[3] for a in 項)) for m in 數)):
+        return _拒('價項合計：有數字沒落在價項')
+    if sum((1 for a in 項 for m in 數 if a[2] <= m.start() < a[3])) != len(數):
+        return _拒('價項合計：價項數字對不上')
+    物詞 = set()
+    for a in 項:
+        物詞 |= set(_詞們(全[a[2]:a[3]])) - {'for', 'at', 'each', 'that', 'which', 'cost', 'pay', 'a', 'an', 'one', 'of', 'his', 'her', 'their', 'the', 'its', 'fee'}
+    if set(_詞們(問)) & 物詞:
+        return _拒('價項合計：問句只點了某一項')
+    v = sum((a[0] * a[1] for a in 項))
+    return _ok(v, [f'短句：價項 {a[0]}×{a[1]}' for a in 項] + [f'所求：合計＝{v}'])
+
 def _方名55(s):
     s = re.sub('(?i)^(?:the|a|an)\\s+', '', s.strip())
     return s.lower()
+
+def 兩方帳差(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    m = re.search('(?i)\\bhow much more (?:money )?(?:\\(in [a-z]+\\) )?(?:did|does|will|would) (.+?) (?:spend|earn|pay|make|get|have to pay)\\b(?: [a-z ]+?)? than (.+?)[?.]?$', 問)
+    if not m:
+        return None
+    A, B = (_方名55(m.group(1)), _方名55(m.group(2)))
+    if A == B or not A or (not B):
+        return None
+    全 = ' '.join(陳)
+    if re.search(_交易擋55, 全) or re.search(_倍擋55, 全):
+        return _拒('兩方帳差：有擋詞')
+    子句們 = [x.strip() for x in re.split('(?i)[.;]\\s+|,?\\s+while\\s+|,?\\s+whereas\\s+|,\\s+(?:and\\s+)?|\\s+and\\s+(?=(?:the\\s+)?[A-Z]|coach\\b)', 全) if x.strip()]
+    帳 = {A: [], B: []}
+    單價 = {A: [], B: []}
+    單量 = {A: [], B: []}
+    現 = None
+    for c in 子句們:
+        cl = c.lower()
+        有A = re.search(f'\\b{re.escape(A)}\\b', cl) is not None
+        有B = re.search(f'\\b{re.escape(B)}\\b', cl) is not None
+        數 = _數位55(c)
+        if 有A and 有B:
+            if 數:
+                return _拒('兩方帳差：一子句點名兩方又有數')
+            continue
+        if 有A:
+            現 = A
+        elif 有B:
+            現 = B
+        if not 數:
+            continue
+        if 現 is None:
+            return _拒('兩方帳差：數字前沒有點名')
+        項 = _價項們55(c)
+        用 = 0
+        for a in 項:
+            帳[現].append((a[0], a[1]))
+            用 += sum((1 for x in 數 if a[2] <= x.start() < a[3]))
+        剩數 = [x for x in 數 if not any((a[2] <= x.start() < a[3] for a in 項))]
+        for x in 剩數:
+            前 = c[:x.start()].lower()
+            後 = c[x.end():].lower()
+            if re.search('\\b(?:at|for|costs?|charges?)\\s*$', 前) and re.match('\\s*(?:cents?|dollars?)?\\s*(?:a|per|each|$|[,.])', 後 + ' '):
+                單價[現].append(_F(x.group(0)))
+            elif re.search('\\b(?:sold|sells|sell|bought|buys|buy|made|makes)\\s*$', 前):
+                單量[現].append(_F(x.group(0)))
+            else:
+                return _拒('兩方帳差：有數讀不出是價還是量')
+    值 = {}
+    for k in (A, B):
+        if len(單價[k]) > 1 or len(單量[k]) > 1 or len(單價[k]) != len(單量[k]):
+            return _拒('兩方帳差：單價／量配不起來')
+        v = sum((a * b for a, b in 帳[k])) + (單價[k][0] * 單量[k][0] if 單價[k] else 0)
+        if not 帳[k] and (not 單價[k]):
+            return _拒('兩方帳差：某方沒帳')
+        值[k] = v
+    if re.search('(?i)\\bcents?\\b', t) and re.search('\\$|\\bdollars?\\b', q):
+        return _拒('兩方帳差：cents 和 dollars 混用')
+    d = 值[A] - 值[B]
+    if d <= 0:
+        return _拒('兩方帳差：差為負')
+    return _ok(d, [f'短句：{A} 帳＝{值[A]}', f'短句：{B} 帳＝{值[B]}', f'所求：{值[A]}−{值[B]}＝{d}'])
 _時段55 = {'day': 'day', 'days': 'day', 'hour': 'hour', 'hours': 'hour', 'week': 'week', 'weeks': 'week', 'minute': 'minute', 'minutes': 'minute'}
+
+def 多組率乘時(q):
+    t = 正48(q)
+    t = re.sub('(?i)\\b(?:one|a|an) (?=(?:[a-z]+ )?[a-z]+ (?:has|have|is|are|was|were) )', '1 ', t)
+    p = _問48(t)
+    if not p:
+        m0 = re.fullmatch('(?i)if (.+?), ((?:how|what)\\b.+)', t.strip())
+        p = ([m0.group(1)], m0.group(2)) if m0 else None
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    if re.search(_交易擋55, 全 + ' ' + 問) or re.search(_倍擋55, 全 + ' ' + 問) or _數位55(問):
+        return _拒('多組率：有擋詞')
+    組RX = f'(?i)\\b({_N55}) ((?:[a-z]+ )?[a-z]+) (?:(?:have|has) been |(?:is|are|was|were) )?([a-z]+ing|[a-z]+s|[a-z]+ed) ({_N55}) ([a-z]+)(?:/| per | a | an | each )(day|hour|week|minute)\\b'
+    組 = list(re.finditer(組RX, 全))
+    if len(組) < 2:
+        return None
+    物 = {_幹(g.group(5)) for g in 組}
+    段 = {g.group(6).lower() for g in 組}
+    if len(物) != 1 or len(段) != 1:
+        return _拒('多組率：物或時間單位不一')
+    X, U = (next(iter(物)), next(iter(段)))
+    mD = list(re.finditer(f'(?i)\\b(?:all |both )?for ({_N55}) ([a-z]+)\\b', 全))
+    if len(mD) != 1 or _時段55.get(mD[0].group(2).lower()) != U:
+        return _拒('多組率：共用時長不是恰一個或單位不同')
+    用 = {g.start(1) for g in 組} | {g.start(4) for g in 組} | {mD[0].start(1)}
+    if {m.start() for m in _數位55(全)} != 用:
+        return _拒('多組率：有數沒用到')
+    if X not in set(_詞們(問)) or not re.search('(?i)\\bhow many\\b', 問):
+        return _拒('多組率：問句不是問 X')
+    D = _F(mD[0].group(1))
+    率 = sum((_F(g.group(1)) * _F(g.group(4)) for g in 組))
+    v = 率 * D
+    return _ok(v, [f'短句：{g.group(1)} {g.group(2)} 各 {g.group(4)} {X}/{U}' for g in 組] + [f'每{U}合計＝{率}', f'所求：{率}×{D}＝{v}'])
+
+def 目標剩餘(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    if not re.search('(?i)\\bhow many ([a-z]+)\\b.*\\b(?:remaining|left|remain|still need|still have to)\\b', 問) or _數位55(問):
+        return None
+    if re.search(_倍擋55, 全) or re.search('(?i)\\b(?:gave|give|lost|ate|sold|broke|bought|more|fewer|less|each|per|every)\\b|%', 全):
+        return _拒('目標剩餘：有擋詞')
+    mt = re.search(f'(?i)\\b(?:required|requires|require|needs?|needed|has to|had to|have to|wants? to|wanted to|plans? to|planned to|aims? to|goal (?:is|was) to)\\b(?: (?:him|her|them|us|me))?(?: to)? ([a-z]+) ({_N55}) ([a-z]+)\\b', 全)
+    if not mt:
+        return _拒('目標剩餘：讀不出目標句')
+    X = _幹(mt.group(3))
+    數 = _數位55(全)
+    if not 數 or 數[0].start() != mt.start(2):
+        return _拒('目標剩餘：目標不是第一個數')
+    完 = []
+    for m in 數[1:]:
+        後 = re.match('\\s+([a-z]+)', 全[m.end():])
+        if not 後 or _幹(後.group(1)) != X:
+            return _拒('目標剩餘：完成量後面不是同一物')
+        完.append(_F(m.group(0)))
+    if not 完:
+        return _拒('目標剩餘：沒有完成量')
+    qX = re.search('(?i)\\bhow many ([a-z]+)\\b', 問).group(1)
+    if _幹(qX) != X:
+        return _拒('目標剩餘：問的物不同')
+    if re.search('(?i)\\b(?:resumed|continued|then|later|afterwards?)\\b', 全[數[-1].end():]) and (not re.search('(?i)\\b(?:when|before)\\b', 問)):
+        return _拒('目標剩餘：之後還有沒給量的活動')
+    T = _F(mt.group(2))
+    v = T - sum(完)
+    if v < 0:
+        return _拒('目標剩餘：剩為負')
+    return _ok(v, [f'短句：目標 {T} {X}', '完成：' + '＋'.join(map(str, 完)), f'所求：剩＝{T}−{sum(完)}＝{v}'])
 _週日55 = '(?:Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|January|February|March|April|May|June|July|August|September|October|November|December)'
+
+def 清單百分比補集(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    列 = list(re.finditer(f'\\b({_N55}) (?:[a-z]+ )?on {_週日55}\\b', 全))
+    mp = re.search(f'(?i)\\b({_N55})% of (?:the |his |her |their |all )?([a-z]+) (?:are|were|is) ([a-z\\-]+)\\b(?:,? and the rest (?:are|were) (?:not|([a-z\\-]+)))?', 全)
+    if len(列) < 2 or not mp:
+        return None
+    if re.search(_倍擋55, 全 + ' ' + 問) or re.search('(?i)\\b(?:gave|give|lost|ate|sold|broke|threw|left)\\b', 全):
+        return _拒('清單百分比：有擋詞')
+    用 = {m.start(1) for m in 列} | {mp.start(1)}
+    if {m.start() for m in _數位55(全)} != 用 or _數位55(問):
+        return _拒('清單百分比：有數沒用到')
+    X, A, B = (_幹(mp.group(2)), mp.group(3).lower(), (mp.group(4) or '').lower())
+    ql = 問.lower()
+    if X not in set(_詞們(問)):
+        return _拒('清單百分比：問的物不同')
+    總 = sum((_F(m.group(1)) for m in 列))
+    P = _F(mp.group(1)) / 100
+    if re.search(f'\\bnon-?{re.escape(A)}\\b|\\bnot {re.escape(A)}\\b' + (f'|\\b{re.escape(B)}\\b' if B else ''), ql):
+        v = 總 * (1 - P)
+    elif re.search(f'\\b{re.escape(A)}\\b', ql) and (not re.search('\\bnot\\b|\\bnon', ql)):
+        v = 總 * P
+    else:
+        return _拒('清單百分比：問句不是問 A／非 A')
+    if v.denominator != 1:
+        return _拒('清單百分比：答非整數')
+    return _ok(v, [f"短句：清單合計＝{'＋'.join((m.group(1) for m in 列))}＝{總}", f'短句：{mp.group(1)}% {X} 是 {A}', f'所求＝{v}'])
+
+def 倍量價合計(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    m1 = re.search(f'(?i)\\b({_N55}) ([a-z]+) and ({_N55}|twice|three) times (?:more|as many) ([a-z]+)\\b', 全)
+    if not m1:
+        return None
+    if not re.search('(?i)\\bhow much (?:money )?\\b.*\\b(?:earn|make|get|receive)\\b.*\\ball\\b', 問) or _數位55(問):
+        return _拒('倍量價：問句不是賣全部的錢')
+    if re.search('(?i)\\b(?:gave|give|lost|ate|broke|died|left|remain\\w*|discount|tax|fewer|less|half)\\b|%', 全):
+        return _拒('倍量價：有擋詞')
+    A, B = (_幹(m1.group(2)), _幹(m1.group(4)))
+    價 = {}
+    for m in re.finditer(f'(?i)\\b({_N55}) (?:for|per) (?:each|every|a|an|one) ([a-z]+)\\b', 全):
+        價[_幹(m.group(2))] = (_F(m.group(1)), m.start(1))
+    if set(價) != {A, B}:
+        return _拒('倍量價：價對不上兩物')
+    用 = {m1.start(1), m1.start(3), 價[A][1], 價[B][1]}
+    if {m.start() for m in _數位55(全)} != 用:
+        return _拒('倍量價：有數沒用到')
+    N = _F(m1.group(1))
+    K = {'twice': Fraction(2), 'three': Fraction(3)}.get(m1.group(3).lower()) or _F(m1.group(3))
+    v = N * 價[A][0] + K * N * 價[B][0]
+    return _ok(v, [f'短句：{A} {N}；{B}＝{K}×{N}＝{K * N}', f'價：{A} {價[A][0]}、{B} {價[B][0]}', f'所求＝{v}'])
 _序55 = {'first': 1, 'second': 2, 'third': 3, 'fourth': 4, 'fifth': 5}
 _倍字55 = {'twice': Fraction(2), 'half': Fraction(1, 2), 'thrice': Fraction(3), 'double': Fraction(2), 'triple': Fraction(3)}
+
+def 序數鏈合計(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    if not re.search('(?i)\\bthe first ([a-z]+)\\b', 全):
+        return None
+    子 = [x.strip() for x in re.split('(?i)[.;]\\s+|,?\\s+while\\s+|,?\\s+whereas\\s+|,\\s+and\\s+|,\\s+', 全) if x.strip()]
+    值, 用, X, U = ({}, set(), None, None)
+    for c in 子:
+        m = re.match('(?i)(?:and )?the (first|second|third|fourth|fifth) ([a-z]+)\\b(.*)$', c)
+        if not m:
+            continue
+        k = _序55[m.group(1).lower()]
+        if X is None:
+            X = _幹(m.group(2))
+        elif _幹(m.group(2)) not in (X, 'one'):
+            return _拒('序數鏈：主詞不一')
+        尾 = m.group(3)
+        off = 全.find(c) + m.start(3)
+        if k == 1:
+            mm = re.search(f'\\b({_N55}) ([a-z]+)\\b', 尾)
+            if not mm or re.search(_倍擋55, 尾):
+                return _拒('序數鏈：第一個不是直接量')
+            值[1] = _F(mm.group(1))
+            U = _幹(mm.group(2))
+            用.add(off + mm.start(1))
+            continue
+        ref = re.search('(?i)\\bthe (first|second|third|fourth) (?:[a-z]+|one)\\b', 尾)
+        j = _序55[ref.group(1).lower()] if ref else k - 1
+        if j not in 值:
+            return _拒('序數鏈：參照的還沒算')
+        mk = re.search(f'(?i)\\b(twice|half|thrice|({_N55}) times) as (?:much|many)\\b', 尾)
+        md = re.search(f'(?i)\\b({_N55}) ([a-z]+ )?(more|less|fewer)\\b', 尾)
+        if mk and (not md):
+            K = _倍字55.get(mk.group(1).lower()) or _F(mk.group(2))
+            if mk.group(2):
+                用.add(off + mk.start(2))
+            值[k] = K * 值[j]
+        elif md and (not mk):
+            if md.group(2) and _幹(md.group(2).strip()) != U:
+                return _拒('序數鏈：差的單位不同')
+            d = _F(md.group(1))
+            用.add(off + md.start(1))
+            值[k] = 值[j] + d if md.group(3).lower() == 'more' else 值[j] - d
+        else:
+            return _拒('序數鏈：關係讀不出')
+    n = len(值)
+    if n < 2 or sorted(值) != list(range(1, n + 1)):
+        return _拒('序數鏈：序數不連續')
+    其他 = [m for m in _數位55(全) if m.start() not in 用]
+    宣 = re.search(f'(?i)\\b(?:has|have|owns?) ({_N55}) ([a-z]+)\\b', 全)
+    if 宣 and _幹(宣.group(2)) == X and (_F(宣.group(1)) == n):
+        其他 = [m for m in 其他 if m.start() != 宣.start(1)]
+    if 其他:
+        return _拒('序數鏈：有數沒用到')
+    ql = 問.lower()
+    qn = [_F(x.group(0)) for x in _數位55(問)]
+    if not (re.search('\\b(?:in total|altogether|combined|in all|all|together|for (?:her|his|their|the|all) )', ql) and U and (U in set(_詞們(問)))):
+        return _拒('序數鏈：問句不是合計同單位')
+    if qn and qn != [n]:
+        return _拒('序數鏈：問句個數不符')
+    if re.search('\\b(?:first|second|third|fourth|fifth)\\b', ql):
+        return _拒('序數鏈：問句點了某一個')
+    v = sum(值.values())
+    return _ok(v, [f'短句：第{k}個 {X}＝{值[k]} {U}' for k in sorted(值)] + [f'所求：合計＝{v}'])
+
+def 起價加里程(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    mf = re.search(f'(?i)\\b(?:fee|fare|charge) of ({_N55})\\b|\\b({_N55}) (?:[a-z]+ )?(?:fee|fare)\\b', 全)
+    單 = '(miles?|kilometers?|km|blocks?)'
+    mr = re.search(f'(?i)\\b(?:charge|cost|rate|price|fare) per (mile|kilometer|km|block) is ({_N55})\\b|\\b({_N55}) (?:per|a|for each|every) (mile|kilometer|km|block)\\b', 全)
+    if not mf or not mr:
+        return None
+    if not re.search('(?i)\\bhow much\\b.*\\b(?:pay|paid|cost|charged?)\\b', 問) or _數位55(問):
+        return _拒('起價里程：問句不是付多少')
+    if re.search(_倍擋55, 全) or re.search('(?i)\\b(?:discount|tip|tax|change|round trip|back|each way|both ways|return)\\b|%', 全 + ' ' + 問):
+        return _拒('起價里程：有擋詞')
+    rU = _幹(mr.group(1) or mr.group(4))
+    mN = [m for m in re.finditer(f'(?i)\\b({_N55}) {單}\\b', 全) if _幹(m.group(2)) == rU and (not mr.start() <= m.start() < mr.end())]
+    if len(mN) != 1:
+        return _拒('起價里程：里程不是恰一個')
+    F = _F(mf.group(1) or mf.group(2))
+    R = _F(mr.group(2) or mr.group(3))
+    N = _F(mN[0].group(1))
+    用 = {mf.start(1) if mf.group(1) else mf.start(2), mr.start(2) if mr.group(2) else mr.start(3), mN[0].start(1)}
+    if {m.start() for m in _數位55(全)} != 用:
+        return _拒('起價里程：有數沒用到')
+    v = F + N * R
+    return _ok(v, [f'短句：起價 {F}', f'短句：{N} {rU}，每 {rU} {R}', f'所求：{F}＋{N}×{R}＝{v}'])
 
 def _倍量55(s):
     m = re.search(f'(?i)\\b({_N55}(?:/\\d+)?|twice|half|thrice) (?:times )?(?:as many|the number of|as much)\\b', s)
@@ -3492,7 +6492,145 @@ def _倍量55(s):
         return None
     w = m.group(1).lower()
     return _倍字55.get(w) or Fraction(w)
-_說法們55 = ()
+
+def 分類倍量合計(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    if len(陳) != 2 or not re.search('(?i)\\b(?:in total|altogether|in all|combined)\\b', 問):
+        return None
+    ma = re.search(f'(?i)^(.+?) (bought|has|had|owns|collected|picked|read|made|sold) ({_N55}) ([a-z\\-]+) ([a-z]+) and ({_N55}) ([a-z\\-]+) ([a-z]+)\\.?$', 陳[0].strip())
+    if not ma or _幹(ma.group(5)) != _幹(ma.group(8)) or ma.group(4).lower() == ma.group(7).lower():
+        return None
+    H = _幹(ma.group(5))
+    m1, m2 = (ma.group(4).lower(), ma.group(7).lower())
+    b = 陳[1]
+    if re.search('(?i)\\b(?:more|fewer|less|gave|lost|sold|ate)\\b|%', b + ' ' + 問):
+        return _拒('分類倍量：有擋詞')
+    部 = re.split('(?i),? and (?=(?:\\d|twice|half|thrice)[^,]*?(?:as many|the number of))', b)
+    if len(部) != 2:
+        return _拒('分類倍量：B 句分不成兩類')
+    K = {}
+    for 段 in 部:
+        k = _倍量55(段)
+        詞 = set((w.lower() for w in re.findall('[a-zA-Z\\-]+', 段)))
+        類 = [m for m in (m1, m2) if m in 詞]
+        if k is None or len(類) != 1:
+            return _拒('分類倍量：某類倍數讀不出')
+        K[類[0]] = k
+    if set(K) != {m1, m2}:
+        return _拒('分類倍量：兩類沒都給倍數')
+    if len(_數位55(b)) + len(re.findall('\\d+/\\d+', b)) + len(re.findall('(?i)\\b(?:twice|half|thrice)\\b', b)) != 2 or _數位55(問):
+        return _拒('分類倍量：B 句數字不合')
+    if H not in set(_詞們(問)):
+        return _拒('分類倍量：問的物不同')
+    v1, v2 = (K[m1] * _F(ma.group(3)), K[m2] * _F(ma.group(6)))
+    if v1.denominator != 1 or v2.denominator != 1:
+        return _拒('分類倍量：類量非整數')
+    v = v1 + v2
+    return _ok(v, [f'短句：{m1} {H}＝{K[m1]}×{ma.group(3)}＝{v1}', f'短句：{m2} {H}＝{K[m2]}×{ma.group(6)}＝{v2}', f'所求：{v}'])
+
+def 目標平均(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    if re.search('(?i)\\b(?:gave|lost|bought|sold|times|twice|half)\\b|%|\\d/\\d', 全 + ' ' + 問) or _數位55(問):
+        return _拒('目標平均：有擋詞')
+    全2 = re.sub(f'(?i)\\b(?:graded |scored )?out of ({_N55})\\b', '', 全)
+    mN = re.search(f'(?i)\\b({_N55}) (tests|exams|quizzes|games|rounds|assignments)\\b', 全2)
+    mg = re.search(f'(?i)\\b(?:got|scored|earned|received|had) ((?:an? )?{_N55}(?:,? (?:and )?(?:an? )?{_N55})+) (?:on|in) (?:his|her|their|the) first ({_N55}) ([a-z]+)\\b', 全2)
+    mG = re.search(f'(?i)\\b(?:wants?|needs?|hopes?|wishes|would like) (?:to (?:have|get|end with|average) )?(?:an? )?({_N55}) average\\b', 全2)
+    if mN and mg and mG and re.search('(?i)\\b(?:last|final|remaining|fourth|fifth|next)\\b', 問):
+        分 = [_F(x) for x in re.findall(_N55, mg.group(1))]
+        N, k = (_F(mN.group(1)), _F(mg.group(2)))
+        if len(分) != k or k != N - 1 or _幹(mg.group(3)) != _幹(mN.group(2)):
+            return _拒('目標平均：次數對不上')
+        用 = {mN.start(1), mG.start(1), mg.start(2)} | {mg.start(1) + x.start() for x in re.finditer(_N55, mg.group(1))}
+        if {m.start() for m in _數位55(全2)} != 用:
+            return _拒('目標平均：有數沒用到')
+        G = _F(mG.group(1))
+        v = G * N - sum(分)
+        if v < 0:
+            return _拒('目標平均：答為負')
+        return _ok(v, [f'短句：目標平均 {G}×{N}＝{G * N}', f"已得：{'＋'.join(map(str, 分))}＝{sum(分)}", f'所求：{G * N}−{sum(分)}＝{v}'])
+    ma = re.search(f'(?i)\\b(?:currently |now )?averag(?:ing|es) ({_N55}) ([a-z]+) (?:per|a|each) ([a-z]+)\\b', 全2)
+    mn = re.search(f'(?i)\\b(?:played|completed|finished|had) ({_N55}) ([a-z]+)\\b', 全2)
+    mg2 = re.search(f'(?i)\\bgoal of averaging ({_N55}) ([a-z]+) (?:per|a|each) ([a-z]+) for the (?:entire |whole |full )?({_N55})[- ]([a-z]+) ([a-z]+)\\b', 全2)
+    if ma and mn and mg2 and re.search('(?i)\\baverage\\b', 問) and re.search('(?i)\\b(?:per|a|each)\\b', 問):
+        X = _幹(ma.group(3))
+        if not (_幹(mn.group(2)) == X == _幹(mg2.group(3)) == _幹(mg2.group(5)) and _幹(ma.group(2)) == _幹(mg2.group(2))):
+            return _拒('目標平均：單位對不上')
+        if {m.start() for m in _數位55(全2)} != {ma.start(1), mn.start(1), mg2.start(1), mg2.start(4)}:
+            return _拒('目標平均：有數沒用到')
+        a, n, g, T = (_F(ma.group(1)), _F(mn.group(1)), _F(mg2.group(1)), _F(mg2.group(4)))
+        if T <= n:
+            return _拒('目標平均：剩場次 ≤0')
+        v = (g * T - a * n) / (T - n)
+        return _ok(v, [f'短句：已 {n} {X}×{a}＝{a * n}', f'目標 {T} {X}×{g}＝{g * T}', f'所求：({g * T}−{a * n})÷{T - n}＝{v}'])
+    return None
+
+def 序數平均(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    if not re.search('(?i)\\baverage\\b', 問) or _數位55(問):
+        return None
+    全 = ' '.join(陳)
+    mN = re.search(f'(?i)\\b(?:has|have|had|owns?) ({_N55}) (?:of them|[a-z]+)\\b', 全)
+    m1 = re.search(f'(?i)\\bthe first ({_N55}) (?:[a-z]+ )?(?:weighs?|measures?|costs?|is|are|scored?) ({_N55}) ([a-z]+) each\\b', 全)
+    if not mN or not m1:
+        return None
+    if re.search(_倍擋55, 全) or re.search('(?i)\\b(?:gave|lost|ate|sold|more|less)\\b|%', 全):
+        return _拒('序數平均：有擋詞')
+    N, K, w, U = (_F(mN.group(1)), _F(m1.group(1)), _F(m1.group(2)), _幹(m1.group(3)))
+    值 = [w] * int(K)
+    用 = {mN.start(1), m1.start(1), m1.start(2)}
+    下 = int(K) + 1
+    for m in re.finditer(f'(?i)\\bthe (first|second|third|fourth|fifth|sixth) (?:[a-z]+ )?(?:weighs|measures|costs|is|scored|scores) ({_N55}) ([a-z]+)\\b', 全):
+        k = _序55.get(m.group(1).lower(), {'sixth': 6}.get(m.group(1).lower()))
+        if k != 下 or _幹(m.group(3)) != U:
+            return _拒('序數平均：序數不接續或單位不同')
+        值.append(_F(m.group(2)))
+        用.add(m.start(2))
+        下 += 1
+    if len(值) != N or {m.start() for m in _數位55(全)} != 用:
+        return _拒('序數平均：個數或數字對不上')
+    v = sum(值) / N
+    return _ok(v, [f"短句：{'、'.join(map(str, 值))} {U}", f'所求：{sum(值)}÷{N}＝{v}'])
+
+def 單價加運費每件(q):
+    t = 正48(q)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    mp = re.search(f'(?i)\\beach ([a-z]+) costs? ({_N55})\\b', 全)
+    mn = re.search(f'(?i)\\b(?:buy|buys|bought|order|ordered|orders) ({_N55})\\b(?: ([a-z]+))?', 全)
+    ms = re.search(f'(?i)\\b(?:it )?(?:will |would )?costs? ({_N55}) to (?:ship|deliver|mail|send) (?:all of them|them all|all|them)\\b|\\b(?:shipping|delivery) (?:costs?|is|was) ({_N55})\\b', 全)
+    if not (mp and mn and ms):
+        return None
+    X = _幹(mp.group(1))
+    if not re.search(f'(?i)\\beach {re.escape(mp.group(1))}\\b.*\\b(?:end up costing|cost in total|really cost|cost in all)\\b', 問) or _數位55(問):
+        return _拒('運費攤：問句不是每件總成本')
+    if mn.group(2) and _幹(mn.group(2)) not in (X, 'more'):
+        return _拒('運費攤：買的物不同')
+    if re.search(_倍擋55, 全) or re.search('(?i)\\b(?:discount|tax|tip|gave|lost|sold|broke)\\b|%', 全):
+        return _拒('運費攤：有擋詞')
+    用 = {mp.start(2), mn.start(1), ms.start(1) if ms.group(1) else ms.start(2)}
+    if {m.start() for m in _數位55(全)} != 用:
+        return _拒('運費攤：有數沒用到')
+    P, N, S = (_F(mp.group(2)), _F(mn.group(1)), _F(ms.group(1) or ms.group(2)))
+    v = (N * P + S) / N
+    return _ok(v, [f'短句：{N} {X}×{P}＝{N * P}', f'運費 {S}', f'所求：({N * P}＋{S})÷{N}＝{v}'])
+_說法們55 = (('每件多類合計', 每件多類合計), ('價項合計', 價項合計), ('兩方帳差', 兩方帳差), ('多組率乘時', 多組率乘時), ('目標剩餘', 目標剩餘), ('清單百分比補集', 清單百分比補集), ('倍量價合計', 倍量價合計), ('序數鏈合計', 序數鏈合計), ('起價加里程', 起價加里程), ('分類倍量合計', 分類倍量合計), ('目標平均', 目標平均), ('序數平均', 序數平均), ('單價加運費每件', 單價加運費每件))
 觸發詞['每件多類合計'] = {'each'}
 觸發詞['價項合計'] = {'total', 'altogether', 'in all'}
 觸發詞['兩方帳差'] = {'how much more'}
@@ -3561,6 +6699,292 @@ def _配56(鍵, 表):
     if len(候) == 1:
         return 候[0]
     return None
+
+def 價量帳(q):
+    t = _正56(q)
+    p = _問48(t)
+    if not p:
+        s = _句們50(t)
+        m0 = re.fullmatch('(?i)if (.+?), ((?:calculate|find|determine|compute|what|how)\\b.+)', s[-1]) if len(s) >= 2 else None
+        p = (s[:-1] + [m0.group(1)], m0.group(2)) if m0 else None
+    if not p:
+        return None
+    陳, 問 = p
+    mif = re.fullmatch('(?i)(how many .+?) if (.+?)[?.]?', 問)
+    if mif:
+        陳, 問 = (陳 + [mif.group(2)], mif.group(1) + '?')
+    if not re.search('\\bdollars?\\b', ' '.join(陳) + ' ' + 問) or re.search('(?i)\\bcents?\\b|\\bbills?\\b|\\btip\\b|\\bper (?:hour|day|week|month|pound|ounce|kilogram|kg)\\b|\\ban hour\\b|/', t):
+        return None
+    if re.search('(?i)\\b(?:times|twice|half|double|triple|more than|less than|fewer|instead|every \\d|each of (?:them|the)|per person|a month|a week|a day|as many|as much)\\b|\\d/\\d', t):
+        return _拒('價量帳：有倍數／比較／頻率詞')
+    S = ' | '.join(陳) + ' || ' + 問
+    分界 = S.index(' || ')
+    用 = set()
+    價 = {}
+    量 = {}
+    線 = []
+    單名 = {}
+    冠量 = set()
+
+    def 收(m, *gs):
+        for g in gs:
+            用.add(m.start(g))
+    for m in re.finditer(f'(?i)\\b(\\d+(?:\\.\\d+)?) ({_詞56}(?: {_詞56}){{0,3}}?),? (?:(?:at|for)|(?:which|that) (?:are|were|cost|costs|is)) {_元56} (?:each|apiece|a piece)\\b', S):
+        k = _名鍵56(m.group(2), 後=True)
+        if not k or k in 價:
+            return _拒('價量帳：價項名詞讀不出或重複')
+        價[k], 量[k] = (_F(m.group(3)), _F(m.group(1)))
+        單名[k] = m.group(2)
+        收(m, 1, 3)
+    for m in re.finditer(f'(?i){_元56} on (?:a |an |the |some )?((?:{_詞56}[ -]?){{1,3}}?)(?=[,.|]| and\\b| but\\b)', S):
+        if m.start(1) in 用:
+            continue
+        k = _名鍵56(m.group(2), 後=True)
+        if not k:
+            return _拒('價量帳：spent on 名詞讀不出')
+        線.append((k, _F(m.group(1))))
+        收(m, 1)
+    for rx, 名位, 價位 in ((f'(?i)\\bthe price of (?:a |an |one |the |each )?({_詞56}(?: {_詞56}){{0,2}}?)(?: in the [a-z]+)? (?:is|was|are|were) {_元56}', 1, 2), (f'(?i)\\bthat of (?:a |an |the |each )?({_詞56}(?: {_詞56}){{0,2}}) (?:is|was) {_元56}', 1, 2), (f'(?i)\\b(?:sells?|sold) (?:the |her |his |their )?({_詞56}(?: {_詞56}){{0,2}}) (?:for|at) {_元56}(?: each| apiece| a piece)?\\b', 1, 2), (f'(?i)((?:{_詞56} ){{0,4}}{_詞56}) (?:costs?|are|is|were|was|are priced at|is priced at|were priced at|sell for|sells for|go for|goes for)(?: only)? {_元56}(?: each| apiece| a piece)?\\b', 1, 2), (f'(?i)((?:{_詞56} ){{0,4}}{_詞56}),? (?:which|that) (?:are|were|cost|costs|is) {_元56} (?:each|apiece|a piece)\\b', 1, 2), (f'(?i)((?:{_詞56} ){{0,4}}{_詞56}) at {_元56}(?: each| apiece| a piece)?\\b', 1, 2), (f'(?i)((?:{_詞56} ){{0,4}}{_詞56}),? (?:costing|priced at) {_元56}(?: each| apiece| a piece)?\\b', 1, 2)):
+        for m in re.finditer(rx, S):
+            if m.start(價位) in 用:
+                continue
+            k = _名鍵56(m.group(名位))
+            if not k:
+                continue
+            前 = S[:m.start(名位) + _鍵起56(m.group(名位), k)].rstrip()
+            if re.search("\\d+(?:\\.\\d+)?(?: (?!dollars?\\b|and\\b|each\\b|apiece\\b)[a-z'\\-]+){0,2}$", 前, re.I):
+                continue
+            if k in 價 and 價[k] != _F(m.group(價位)):
+                return _拒('價量帳：同物兩個單價')
+            價[k] = _F(m.group(價位))
+            單名.setdefault(k, m.group(名位))
+            收(m, 價位)
+            冠 = m.group(名位).lower().split()
+            句首 = max(S.rfind('|', 0, m.start()), 0)
+            if len(冠) > len(k.split()) and 冠[-len(k.split()) - 1] in ('a', 'an', 'one') and (k not in 量) and re.search('(?i)\\b(?:buys?|bought|buying|purchases?|purchased|orders?|ordered|gets|got)\\b', S[句首:m.start(名位) + _鍵起56(m.group(名位), k)]):
+                量[k] = Fraction(1)
+                冠量.add(k)
+    for m in re.finditer(f'(?i)((?:{_詞56} ){{0,3}}{_詞56}) for {_元56}\\b(?! each| apiece| a piece| per)', S):
+        if m.start(2) in 用:
+            continue
+        k = _名鍵56(m.group(1))
+        if not k:
+            return _拒('價量帳：X for P 名詞讀不出')
+        前文 = S[:m.start(1) + _鍵起56(m.group(1), k)].rstrip()
+        if re.search("\\d+(?:\\.\\d+)?(?: (?!dollars?\\b|and\\b|each\\b|apiece\\b)[a-z'\\-]+){0,2}$", 前文, re.I):
+            return _拒('價量帳：N X for P 沒有 each（總額／單價兩讀）')
+        線.append((k, _F(m.group(2))))
+        收(m, 2)
+    預 = 剩 = 成本 = 總付 = 折 = 稅 = None
+    物折 = {}
+    for m in re.finditer(f'(?i)((?:{_詞56} ){{0,3}}{_詞56}) (?:is|are|was|were) (?:on sale (?:with|for|at) an? (\\d+(?:\\.\\d+)?)% (?:discount|off)|(\\d+(?:\\.\\d+)?)% off)\\b', S):
+        g = 2 if m.group(2) else 3
+        k = _配56(_名鍵56(m.group(1)), 價)
+        if k is None or k in 物折:
+            return _拒('價量帳：單品折扣的物讀不出')
+        物折[k] = _F(m.group(g)) / 100
+        收(m, g)
+    for m in re.finditer(f'(?i)\\bbudget of {_元56}|\\b(?:has|had|have|with|pays with|paid with|pay with) (?:a total of |only |exactly |a )?{_元56}(?: bill)?(?: to spend| in (?:her|his|their) [a-z]+)?(?! left| remaining| (?:to|for) buy)', S):
+        g = 1 if m.group(1) else 2
+        if m.start(g) in 用:
+            continue
+        if 預 is not None:
+            return _拒('價量帳：預算兩個')
+        預 = _F(m.group(g))
+        收(m, g)
+    for m in re.finditer(f'(?i)\\b(?:has|had|have|is left with|was left with|left with) {_元56} (?:left|remaining)\\b|\\bleft with {_元56}', S):
+        g = 1 if m.group(1) else 2
+        剩 = _F(m.group(g))
+        收(m, g)
+    for m in re.finditer(f'(?i)\\bspent {_元56} (?:to buy|on buying|for) (?:everything|all of (?:it|them)|all (?:the|her|his|its) [a-z]+|the [a-z]+)\\b', S):
+        if m.start(1) in 用:
+            continue
+        成本 = _F(m.group(1))
+        收(m, 1)
+    for m in re.finditer(f'(?i)\\bpaid (?:a total of )?{_元56}(?: in total)?', S):
+        if m.start(1) in 用:
+            continue
+        總付 = _F(m.group(1))
+        收(m, 1)
+    for m in re.finditer('(?i)\\b(?:by|offering|offers|gives|give|with) (?:an? )?(\\d+(?:\\.\\d+)?)%(?: off| discount)?|\\b(\\d+(?:\\.\\d+)?)% (?:off|discount)\\b', S):
+        g = 1 if m.group(1) else 2
+        if m.start(g) in 用:
+            continue
+        if not re.search('(?i)\\b(?:off|discount|reduced|reduce|cut|lowered|sale)\\b', S[max(0, m.start() - 80):m.end() + 20]):
+            return _拒('價量帳：% 讀不出是折扣')
+        if re.search('(?i)\\btax\\b', S[max(0, m.start() - 20):m.end() + 10]):
+            continue
+        w = _折對象73(S[m.end():])
+        if w not in (None, '整') and os.environ.get('英文讀解_七三折扣對象', '1') != '0':
+            幹 = re.sub('(?:es|s)$', '', w)
+            鍵們 = list(價) + [a for a, _ in 線]
+            符 = [k for k in 鍵們 if re.search(f'\\b{re.escape(幹)}', str(k))]
+            if not 符 and _配56(_名鍵56(w), 價) is None:
+                return _拒('價量帳：折扣對象題中沒買')
+            if len(鍵們) > 1 and len(符) < len(鍵們):
+                return _拒('價量帳：折扣只套一項（交別族）')
+        if 折 is not None:
+            return _拒('價量帳：兩個折扣')
+        折 = _F(m.group(g)) / 100
+        收(m, g)
+    for m in re.finditer('(?i)\\b(?:sales )?tax (?:is|of|was) (\\d+(?:\\.\\d+)?)%|\\b(\\d+(?:\\.\\d+)?)% (?:sales )?tax\\b', S):
+        g = 1 if m.group(1) else 2
+        if os.environ.get('英文讀解_七三折扣對象', '1') != '0' and _含稅73(S, m):
+            return _拒('價量帳：金額已含稅')
+        稅 = _F(m.group(g)) / 100
+        收(m, g)
+    干 = []
+    for m in re.finditer(f'(?i)\\b(\\d+(?:\\.\\d+)?|one) ({_詞56}(?: {_詞56}){{0,3}})', S):
+        if m.start(1) in 用:
+            continue
+        if m.group(1).lower() == 'one':
+            後文 = S[m.start(2) + len(m.group(2).split(' ')[0]):]
+            if re.match('(?i)\\s+(?:costs?|is|was|are|were|sells|goes|at|for)\\b', 後文):
+                continue
+        k = _名鍵56(m.group(2), 後=True)
+        kk = _配56(k, 價)
+        if kk is not None:
+            if kk in 冠量:
+                冠量.discard(kk)
+                量.pop(kk)
+            if kk in 量:
+                if m.group(1).lower() == 'one':
+                    continue
+                if m.start() > 分界:
+                    return _拒('價量帳：問句又給一次數量')
+                return _拒('價量帳：同物兩個數量')
+            量[kk] = Fraction(1) if m.group(1).lower() == 'one' else _F(m.group(1))
+            收(m, 1)
+        elif m.group(1).lower() != 'one':
+            干.append(m)
+    句界 = [0] + [x.end() for x in re.finditer(' \\| | \\|\\| ', S)] + [len(S)]
+    未用 = []
+    for m in 干:
+        a = max((b for b in 句界 if b <= m.start()))
+        b = min((b for b in 句界 if b > m.start()))
+        句 = S[a:b]
+        if m.start() > 分界 or re.search('\\bdollars?\\b|%', 句) or any((re.search(f'\\b{re.escape(單名[k].split()[-1])}', 句, re.I) for k in 價 if k in 單名)):
+            return _拒(f'價量帳：有數讀不出（{m.group(0)}）')
+        未用.append(m.group(0))
+        用.add(m.start(1))
+    if {x.start() for x in _數位55(S)} - 用:
+        return _拒('價量帳：有數沒用到 ' + '、'.join((x.group(0) for x in _數位55(S) if x.start() not in 用)))
+    ql = 問.lower()
+    if not re.search('\\bhow much (?:money )?did .+? (?:pay|spend) (?:for|on)\\b', ql):
+        for m in re.finditer(f'(?i)\\b(?:buys?|bought|buying|purchases?|purchased|purchasing|gets|got|orders?|ordered)\\b[^|.]*?\\b(?:a|an|one) ({_詞56}(?: {_詞56}){{0,2}})', S):
+            for mm in re.finditer(f'(?i)\\b(?:a|an|one) ({_詞56}(?: {_詞56}){{0,2}})', S[m.start():S.find('|', m.start()) if '|' in S[m.start():] else len(S)]):
+                k = _名鍵56(mm.group(1), 後=True)
+                if k and _配56(k, 價) is None and (not any((k == a for a, _ in 線))) and (k not in ('total', 'lot', 'bit', 'few', 'couple', 'pair')):
+                    return _拒(f'價量帳：買了沒價的 {k}')
+    過 = [f'短句：{k} 單價 {價[k]}' + (f'×{量[k]}' if k in 量 else '') for k in 價] + [f'短句：{k} 總額 {v}' for k, v in 線]
+    if 未用:
+        過.append('【未用：干擾】' + '、'.join(未用))
+
+    def 和(除=None):
+        s = Fraction(0)
+        for k in 價:
+            if k == 除:
+                continue
+            if k not in 量:
+                return None
+            s += 價[k] * 量[k] * (1 - 物折.get(k, 0))
+        return s + sum((v for _, v in 線))
+
+    def 吐56(頭, 外=(), 除=None):
+        if not 合計句吐表開():
+            return
+        try:
+            import 事實旁路 as FB
+            行 = ['# 來源：A1四十七 合計句·價量帳（價項×數量配對＋預算／剩／成本／總付／折扣稅；求解前吐表，計算交因果模擬）']
+            項, 除名 = ([], None)
+            for i, k in enumerate(價, 1):
+                行.append(f'量 p{i} = {FB.字(價[k])} ; {k} 單價')
+                if k == 除:
+                    除名 = f'p{i}'
+                    continue
+                行.append(f'量 n{i} = {FB.字(量[k])} ; {k} 數量')
+                if k in 物折:
+                    行.append(f'量 d{i} = {FB.字(物折[k])} ; {k} 單品折扣')
+                項.append(f'p{i} * n{i}' + (f' * (1 - d{i})' if k in 物折 else ''))
+            for j, (k, v) in enumerate(線, 1):
+                行.append(f'量 l{j} = {FB.字(v)} ; {k} 整筆')
+                項.append(f'l{j}')
+            行 += [f'量 {名} = {FB.字(v)} ; {標}' for 名, v, 標 in 外]
+            行.append('問 ' + 頭.format(Σ='(' + ' + '.join(項) + ')' if 項 else '0', 除=除名))
+            FB.吐(q, 'A1四十七:價量帳', '\n'.join(行) + '\n')
+        except Exception:
+            pass
+    if re.search("\\bhow much (?:money )?(?:will|does|did|would|should|could|can) .+? (?:have|be) left(?: over)?\\b|\\bhow much (?:money )?(?:is|was|will be) left\\b|\\bhow much money (?:will|does|did) .+? have remaining\\b|^(?:what is|what's|how much is|how much) (?:[a-z]+'s |her |his |their |the )?change\\b|\\bhow much change (?:will|does|did|should|would) .+? (?:get|receive)\\b", ql):
+        if 預 is None or 剩 is not None or 成本 is not None or (總付 is not None) or (稅 is not None):
+            return _拒('價量帳：問剩但帳不齊')
+        s = 和()
+        if s is None or (not 價 and len(線) < 2):
+            return _拒('價量帳：有價沒量')
+        s = s * (1 - (折 or 0))
+        v = 預 - s
+        if v < 0:
+            return _拒('價量帳：剩為負')
+        吐56('m1 - {Σ}' + (' * (1 - z1)' if 折 else ''), [('m1', 預, '預算')] + ([('z1', 折, '全單折扣')] if 折 else []))
+        return _ok(v, 過 + [f'預算 {預}', f'所求：{預}−{s}＝{v}'])
+    m = re.search("\\bhow many ([a-z][a-z' \\-]*?) (?:can|could|will|would|does|did) .+? (?:buy|purchase|get|afford|order)\\b", ql)
+    if m:
+        k = _配56(_名鍵56(m.group(1), 後=True), 價)
+        if k is None or k in 量:
+            return _拒('價量帳：問的物沒有單價或已有數量')
+        if 總付 is not None and 預 is None and (剩 is None) and (折 is None) and (稅 is None):
+            s = 和(除=k)
+            if s is None:
+                return _拒('價量帳：有價沒量')
+            v = (總付 - s) / 價[k]
+            if v <= 0 or v.denominator != 1:
+                return _拒('價量帳：反推數量不是正整數')
+            吐56('(m3 - {Σ}) / {除}', [('m3', 總付, '總付')], 除=k)
+            return _ok(v, 過 + [f'總付 {總付}', f'所求：({總付}−{s})÷{價[k]}＝{v}'])
+        if 預 is None or 剩 is not None or 成本 is not None or (總付 is not None) or (折 is not None) or (稅 is not None):
+            return _拒('價量帳：問可買幾個但帳不齊')
+        s = 和(除=k)
+        if s is None:
+            return _拒('價量帳：有價沒量')
+        if 預 - s < 0:
+            return _拒('價量帳：剩為負')
+        v = Fraction((預 - s) // 價[k])
+        return _ok(v, 過 + [f'預算 {預}', f'所求：⌊({預}−{s})÷{價[k]}⌋＝{v}'])
+    m = re.search("\\bhow much (?:money )?did .+? (?:pay|spend) (?:for|on) (?:the |her |his |a |an )?([a-z][a-z' \\-]*?)$", ql.rstrip('?. '))
+    if m:
+        k = _名鍵56(m.group(1), 後=True)
+        if 預 is None or 剩 is None or 折 is not None or (稅 is not None) or (成本 is not None) or (k is None) or (_配56(k, 價) is not None) or any((k == a for a, _ in 線)):
+            return _拒('價量帳：問未知價但帳不齊')
+        if not re.search(f'(?i)\\b{re.escape(k.split()[-1])}', S[:分界]):
+            return _拒('價量帳：問的物陳述沒出現')
+        s = 和()
+        if s is None:
+            return _拒('價量帳：有價沒量')
+        v = 預 - 剩 - s
+        if v <= 0:
+            return _拒('價量帳：未知價不為正')
+        吐56('m1 - m2 - {Σ}', [('m1', 預, '預算'), ('m2', 剩, '剩')])
+        return _ok(v, 過 + [f'預算 {預}、剩 {剩}', f'所求：{預}−{剩}−{s}＝{v}'])
+    if re.search('\\bprofit\\b', ql):
+        if 成本 is None or 預 is not None or 剩 is not None or (總付 is not None) or (折 is not None) or (稅 is not None) or 線:
+            return _拒('價量帳：問利潤但帳不齊')
+        if not re.search('(?i)\\bsells? (?:all|everything)\\b', S):
+            return _拒('價量帳：沒說全部賣出')
+        s = 和()
+        if s is None:
+            return _拒('價量帳：有價沒量')
+        v = s - 成本
+        吐56('{Σ} - c1', [('c1', 成本, '成本')])
+        return _ok(v, 過 + [f'成本 {成本}', f'所求：{s}−{成本}＝{v}'])
+    if re.search('\\bhow much (?:money )?(?:will|does|did|would|should|do|has) .+? (?:pay|spend|have to pay|need to pay)\\b|\\b(?:amount of money|total cost|total amount) .+? (?:pay|spend)\\b|\\bhow much will .+? cost\\b', ql):
+        if 預 is not None or 剩 is not None or 成本 is not None or (總付 is not None) or (折 is None and 稅 is None and (not 物折)):
+            return _拒('價量帳：問付多少但帳不齊（沒折扣／稅交別族）')
+        s = 和()
+        if s is None:
+            return _拒('價量帳：有價沒量')
+        v = s * (1 - (折 or 0)) * (1 + (稅 or 0))
+        吐56('{Σ}' + (' * (1 - z1)' if 折 else '') + (' * (1 + x1)' if 稅 else ''), ([('z1', 折, '全單折扣')] if 折 else []) + ([('x1', 稅, '稅率')] if 稅 else []))
+        return _ok(v, 過 + [f'折扣 {折 or 0}、稅 {稅 or 0}', f'所求：{s}×(1−{折 or 0})×(1＋{稅 or 0})＝{v}'])
+    return _拒('價量帳：問句型不收')
 _深56 = ContextVar('_深56', default=False)
 
 def _子解56(q2):
@@ -3672,8 +7096,270 @@ def 句型改寫56(q):
         return _拒('句型改寫56：改寫後重讀仍拒')
     return _ok(r['value'], ['說法改寫〔句型改寫56〕：' + '、'.join(dict.fromkeys(改)), '改寫後重讀：' + t2] + [str(x) for x in r.get('過程', [])][-6:])
 _週頻56 = (('\\btwice (?:a|per|each|every) week\\b', 2), ('\\bonce (?:a|per|each|every) week\\b', 1), ('\\bthrice (?:a|per|each|every) week\\b', 3), ('\\b(\\d+) times (?:a|per|each|every) week\\b', None), ('\\b(?:on (?:the )?weekdays|every weekday|each weekday|on weekdays|every school day|each school day)\\b', 5), ('\\b(?:on (?:the )?weekends|every weekend day)\\b', 2))
+
+def 週頻年量(q):
+    t = 正48(q.replace('’', "'"))
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    if len(陳) != 1:
+        return None
+    if not re.search('(?i)\\bhow many ([a-z]+)\\b.*\\b(?:(?:a|per|in a|each|every|in one|throughout an? (?:entire|whole)|in an? (?:entire|whole)|over a|over an entire) year)\\b', 問) or _數位55(問):
+        return None
+    全 = 陳[0]
+    頻們 = []
+    for rx, k in _週頻56:
+        for m in re.finditer('(?i)' + rx, 全):
+            頻們.append((m, _F(m.group(1)) if k is None else Fraction(k)))
+    if len(頻們) != 1:
+        return _拒('週頻年量：每週頻率不是恰一個')
+    頻m, 頻 = 頻們[0]
+    去頻 = 全[:頻m.start()] + 全[頻m.end():]
+    if re.search(_交易擋55, 去頻) or re.search(_倍擋55, 去頻 + ' ' + 問) or re.search('(?i)\\$|\\bdollars?\\b|\\bcents?\\b|\\beach other\\b|\\bevery (?:\\d+|other)\\b|\\bdays?\\b|\\bmonths?\\b|\\bhours?\\b|\\bminutes?\\b|\\btimes\\b', 去頻):
+        return _拒('週頻年量：有擋詞')
+    數 = [m for m in _數位55(全) if not 頻m.start() <= m.start() < 頻m.end()]
+    if not 數:
+        return _拒('週頻年量：沒有每次的量')
+    Y = _幹(re.search('(?i)\\bhow many ([a-z]+)', 問).group(1))
+    Y = {'sides': 'side'}.get(Y, Y)
+    看 = []
+    for m in 數:
+        後 = re.match('(?:-| )([a-z]+)(?: ([a-z]+))?(?: ([a-z]+))?', 全[m.end():].lower())
+        if not 後:
+            return _拒('週頻年量：數字後面沒有名詞')
+        看.append({_幹(w) for w in 後.groups() if w})
+    if not any((Y in w for w in 看)):
+        return _拒('週頻年量：問的物不在任何數字後面')
+    v = Fraction(1)
+    for m in 數:
+        v *= _F(m.group(0))
+    v = v * 頻 * 52
+    return _ok(v, ['每次：' + '×'.join((m.group(0) for m in 數)), f'每週 {頻} 次（{頻m.group(0)}）', f"所求：{'×'.join((m.group(0) for m in 數))}×{頻}×52 週＝{v}"])
 _加班閾56 = '(?:over|more than|above|beyond|after|in excess of) (\\d+(?:\\.\\d+)?)(?: hours?)?(?: (?:in a|a|per|each) (week|shift|day))?'
-_說法們56 = (('句型改寫56', 句型改寫56),)
+
+def 加班分段(q):
+    t = 正48(q.replace('’', "'"))
+    t = re.sub('(\\d+(?:\\.\\d+)?)\\s*(?:dollars? )?(?:an|per|a|/) ?hour\\b', '\\1 per hour', t)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    mif = re.fullmatch('(?i)(how .+?) if (.+?)[?.]?', 問)
+    if mif:
+        陳, 問 = (陳 + [mif.group(2)], mif.group(1) + '?')
+    全 = ' '.join(陳)
+    if not re.search('(?i)\\bovertime\\b', 全):
+        return None
+    全 = re.sub('\\s*\\((?:before|after) (?:taxes|tax) (?:are|is) (?:taken out|deducted|removed)\\)', '', 全)
+    反 = re.search('(?i)\\bhow many hours did .+? work\\b', 問) is not None
+    if not 反 and (not re.search('(?i)\\bhow much (?:money )?(?:does|did|will|would|do) .+? (?:make|earn|get paid|receive|be paid)\\b', 問)) or _數位55(問):
+        return _拒('加班分段：問句不是問賺多少')
+    if re.search('(?i)\\b(?:tax|taxes|bonus|commission|tip|tips|deduct\\w*|docked|spend|spent|save|saved)\\b|%', 全):
+        return _拒('加班分段：有擋詞')
+    用 = set()
+    if 反:
+        mp = list(re.finditer('(?i)\\b(?:paycheck|pay|earnings|wages|salary)\\b[^.]*? (?:came out to|came to|was|totaled|totals|amounted to) (\\d+(?:\\.\\d+)?)', 全))
+        if len(mp) != 1:
+            return _拒('加班分段：反推讀不出總薪')
+        P = _F(mp[0].group(1))
+        用.add(mp[0].start(1))
+    率們 = list(re.finditer('(\\d+(?:\\.\\d+)?) per hour', 全))
+    if not 率們:
+        return _拒('加班分段：沒有時薪')
+    R = _F(率們[0].group(1))
+    用.add(率們[0].start(1))
+    閾們 = list(re.finditer('(?i)' + _加班閾56, 全))
+    if len(閾們) != 1:
+        return _拒('加班分段：門檻不是恰一個')
+    T = _F(閾們[0].group(1))
+    用.add(閾們[0].start(1))
+    R2 = None
+    if len(率們) == 2 and re.search('(?i)\\bovertime\\b', 全[率們[1].end():率們[1].end() + 40]):
+        R2 = _F(率們[1].group(1))
+        用.add(率們[1].start(1))
+    elif len(率們) == 1:
+        mm = re.search('(?i)\\b(\\d+(?:\\.\\d+)?) times (?:the |his |her |their |your )?(?:normal |regular |hourly |base )?(?:wage|rate|pay)\\b|\\btime and a half\\b|(?:your|his|her|their|the) hourly (?:wage|rate) \\+ (1/2|\\d+/\\d+) (?:of )?(?:your|his|her|their|the) hourly (?:wage|rate)', 全)
+        if not mm:
+            return _拒('加班分段：讀不出加班時薪')
+        if mm.group(1):
+            R2 = R * _F(mm.group(1))
+            用.add(mm.start(1))
+        elif mm.group(2):
+            R2 = R * (1 + _F(mm.group(2)))
+            用.add(mm.start(2))
+        else:
+            R2 = R * Fraction(3, 2)
+    else:
+        return _拒('加班分段：時薪太多')
+    if 反:
+        if {x.start() for x in _數位55(全)} - 用:
+            return _拒('加班分段：有數沒用到')
+        v = P / R if P <= T * R else T + (P - T * R) / R2
+        if v <= 0 or (v.denominator != 1 and v * 2 % 1 != 0):
+            return _拒('加班分段：反推工時不整')
+        return _ok(v, [f'短句：時薪 {R}、門檻 {T}、加班時薪 {R2}、總薪 {P}', f'所求：{T}＋({P}−{T}×{R})÷{R2}＝{v}' if P > T * R else f'所求：{P}÷{R}＝{v}'])
+    段們 = []
+    m = re.search('(?i)\\bworks? (\\d+(?:\\.\\d+)?) hours? (?:every|each|a|per) (?:day|shift) for (\\d+) (?:days|shifts)\\b', 全)
+    if m:
+        段們 = [_F(m.group(1))] * int(m.group(2))
+        用 |= {m.start(1), m.start(2)}
+    else:
+        for m in re.finditer('(?i)\\b(\\d+(?:\\.\\d+)?) hours? (?:in|during|on) the (?:first|second|third|fourth|fifth|next|last) (?:week|day|shift)\\b', 全):
+            段們.append(_F(m.group(1)))
+            用.add(m.start(1))
+        if not 段們:
+            ms = list(re.finditer('(?i)\\bwork(?:s|ed)? (\\d+(?:\\.\\d+)?) hours\\b', 全))
+            if len(ms) != 1:
+                return _拒('加班分段：讀不出工時')
+            段們 = [_F(ms[0].group(1))]
+            用.add(ms[0].start(1))
+    if {x.start() for x in _數位55(全)} - 用:
+        return _拒('加班分段：有數沒用到')
+    v = sum((min(h, T) * R + max(h - T, 0) * R2 for h in 段們))
+    return _ok(v, [f'短句：時薪 {R}、門檻 {T}、加班時薪 {R2}', '工時：' + '、'.join(map(str, 段們)), '所求：' + '＋'.join((f'({min(h, T)}×{R}＋{max(h - T, 0)}×{R2})' for h in 段們)) + f'＝{v}'])
+
+def 每件屬性合計(q):
+    t = 正48(q.replace('’', "'"))
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    mq = re.search('(?i)\\bhow many ([a-z]+)\\b', 問)
+    if not mq or _數位55(問):
+        return None
+    Y = _幹(mq.group(1))
+    if re.search(_交易擋55, 全 + ' ' + 問) or re.search(_倍擋55, 全 + ' ' + 問) or re.search('(?i)\\$|\\bdollars?\\b', 全):
+        return _拒('每件屬性：有擋詞')
+    用 = set()
+    組 = []
+    件RX = f'{_N55} [a-z]+(?: [a-z]+)?'
+    for m in re.finditer(f'(?i)\\b((?:{件RX}, )*{件RX},? and {件RX}|{件RX}) (?:that|which) (?:have|has|had) ({_N55}) ([a-z]+) each\\b', 全):
+        if _幹(m.group(3)) != Y:
+            return _拒('每件屬性：屬性名詞不是所問')
+        件 = [x for x in _數位55(m.group(1))]
+        組.append((sum((_F(x.group(0)) for x in 件)), _F(m.group(2)), re.sub(f'{_N55} ', '', m.group(1))))
+        用 |= {m.start(1) + x.start() for x in 件} | {m.start(2)}
+    for m in re.finditer(f'(?i)\\b({_N55}) ((?:[a-z]+ )?[a-z]+) with ({_N55}) ([a-z]+)(?: each)?\\b', 全):
+        if m.start(1) in 用:
+            continue
+        if _幹(m.group(4)) != Y:
+            return _拒('每件屬性：屬性名詞不是所問')
+        組.append((_F(m.group(1)), _F(m.group(3)), m.group(2)))
+        用 |= {m.start(1), m.start(3)}
+    if os.environ.get('列每件', '1') not in ('0', 'false', 'False'):
+        for m in re.finditer(f'(?i)\\b({_N55}) ([a-z]+) of ({_N55}) ((?:[a-z]+ )?)([a-z]+) each\\b', 全):
+            if m.start(1) in 用 or m.start(3) in 用:
+                continue
+            if _幹(m.group(5)) != Y:
+                return _拒('每件屬性：屬性名詞不是所問')
+            組.append((_F(m.group(1)), _F(m.group(3)), f'{m.group(2)} of {m.group(4)}{m.group(5)}'))
+            用 |= {m.start(1), m.start(3)}
+    if len(組) < 2:
+        return _拒('每件屬性：不到兩組')
+    if {x.start() for x in _數位55(全)} - 用:
+        return _拒('每件屬性：有數沒用到')
+    import 事實表句型 as 句
+    v = 句.模擬值(句.組成合計表('A1四十七 每件屬性合計', [n for *_, n in 組], [Y], [(a, i) for i, (a, *_) in enumerate(組)], 已知=[(i, 0, b) for i, (_, b, _) in enumerate(組)]))
+    if v is None:
+        return _拒('每件屬性：模擬沒答')
+    return _ok(v, [f'短句：{a} 件×每件 {b} {Y}' for a, b, _ in 組] + [f'所求：{v}'])
+
+def 兩組平均乘數(q):
+    t = 正48(q.replace('’', "'"))
+    t = re.sub('\\b(Mr|Mrs|Ms|Dr)\\.? ', '\\1 ', t)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    組RX = "((?:Mr |Mrs |Ms |Dr )?[A-Z][a-z]+(?:'s|')?(?: [a-z]+)?)"
+    均 = list(re.finditer(f'\\b[Tt]he ([a-z]+) in {組RX} have an average of ({_N55}) ([a-z]+)(?: each)?\\b', 全))
+    if len(均) != 2:
+        return None
+    成員 = {_幹(m.group(1)) for m in 均}
+    X = {_幹(m.group(4)) for m in 均}
+    if len(成員) != 1 or len(X) != 1:
+        return _拒('兩組平均：成員或物不一')
+    成, X = (next(iter(成員)), next(iter(X)))
+    名 = [re.sub("'s?$|'$", '', m.group(2).split(' ')[0] if not m.group(2).startswith(('Mr ', 'Mrs ', 'Ms ', 'Dr ')) else ' '.join(m.group(2).split(' ')[:2])) for m in 均]
+    名 = [re.sub("'s?$|'$", '', n) for n in 名]
+    人 = {}
+    for m in re.finditer(f'({_N55}) (?:{re.escape(成)}s? |{re.escape(成)}ren )?in {組RX}', 全):
+        n = m.group(2)
+        n = ' '.join(n.split(' ')[:2]) if n.startswith(('Mr ', 'Mrs ', 'Ms ', 'Dr ')) else n.split(' ')[0]
+        n = re.sub("'s?$|'$", '', n)
+        if n in 名 and n not in 人:
+            人[n] = _F(m.group(1))
+    if len(人) != 2 or len(_數位55(全)) != 4 or _數位55(問):
+        return _拒('兩組平均：人數讀不出或有多餘數字')
+    值 = {名[i]: _F(均[i].group(3)) * 人[名[i]] for i in range(2)}
+    md = re.search(f'(?i)\\bhow many more {X}s? .*?\\bin {組RX} .*?\\bthan (?:in )?{組RX}', 問)
+    if md:
+        a = re.sub("'s?$|'$", '', ' '.join(md.group(1).split(' ')[:2]) if md.group(1).startswith(('Mr ', 'Mrs ', 'Ms ', 'Dr ')) else md.group(1).split(' ')[0])
+        b = re.sub("'s?$|'$", '', ' '.join(md.group(2).split(' ')[:2]) if md.group(2).startswith(('Mr ', 'Mrs ', 'Ms ', 'Dr ')) else md.group(2).split(' ')[0])
+        if a not in 值 or b not in 值 or a == b:
+            return _拒('兩組平均：問句組名對不上')
+        v = 值[a] - 值[b]
+        if v <= 0:
+            return _拒('兩組平均：差為負')
+        return _ok(v, [f'短句：{k} {X}＝{值[k]}' for k in 值] + [f'所求：{值[a]}−{值[b]}＝{v}'])
+    if re.search(f'(?i)\\bhow many {X}s?\\b.*\\b(?:in total|altogether|in all|total|both)\\b', 問):
+        v = sum(值.values())
+        return _ok(v, [f'短句：{k} {X}＝{值[k]}' for k in 值] + [f'所求：合計＝{v}'])
+    return _拒('兩組平均：問句型不收')
+
+def 追趕天數(q):
+    t = 正48(q.replace('’', "'"))
+    s = _句們50(t)
+    if len(s) < 2:
+        return None
+    全 = ' '.join(s[:-1])
+    問 = s[-1]
+    m = re.fullmatch('(?i)in how many (?:more )?days will ([A-Z][a-z]+) have the same (?:number|amount) of ([a-z]+) as ([A-Z][a-z]+) (?:does|has|have) now if (?:he|she|they|\\1) (?:buys|gets|adds|collects|receives|buy|get|add)(?: [a-z]+)*? (?:at )?(?:the )?(?:same )?(?:rate of )?(\\d+(?:\\.\\d+)?) (?:new )?([a-z]+) (?:per|a|each) day\\?', 問)
+    if not m:
+        return None
+    B, X, A = (m.group(1), _幹(m.group(2)), m.group(3))
+    if _幹(m.group(5)) != X:
+        return _拒('追趕天數：每天增加的物不同')
+    帳 = {k: _F(n) for k, n, x in re.findall('\\b([A-Z][a-z]+) has (\\d+(?:\\.\\d+)?) ([a-z]+)\\b', 全) if _幹(x) == X}
+    if set(帳) != {A, B} or len(_數位55(全)) != 2:
+        return _拒('追趕天數：兩人的量讀不出')
+    if re.search(_交易擋55, 全) or re.search(_倍擋55, 全):
+        return _拒('追趕天數：有擋詞')
+    R = _F(m.group(4))
+    v = (帳[A] - 帳[B]) / R
+    if v <= 0 or v.denominator != 1:
+        return _拒('追趕天數：天數不是正整數')
+    return _ok(v, [f'短句：{A} {帳[A]}、{B} {帳[B]}', f'每天 +{R}', f'所求：({帳[A]}−{帳[B]})÷{R}＝{v}'])
+
+def 扣薪(q):
+    t = 正48(q.replace('’', "'"))
+    t = re.sub('(\\d+(?:\\.\\d+)?)\\s*(?:dollars? )?(?:an|per|a|/) ?hour\\b', '\\1 per hour', t)
+    p = _問48(t)
+    if not p:
+        return None
+    陳, 問 = p
+    全 = ' '.join(陳)
+    md = re.search('(?i)\\b(?:docked|fined|deducted|penalized|charged) (\\d+(?:\\.\\d+)?) (?:each|every|per) time\\b', 全)
+    if not md:
+        return None
+    if not re.search('(?i)\\bhow much (?:money )?(?:does|did|will|would) .+? (?:get paid|earn|make|be paid|receive)\\b', 問) or _數位55(問):
+        return _拒('扣薪：問句型不收')
+    mr = list(re.finditer('(\\d+(?:\\.\\d+)?) per hour', 全))
+    mh = list(re.finditer('(?i)\\bworks? (\\d+(?:\\.\\d+)?) hours (?:per|a|each|every) week\\b', 全))
+    mk = list(re.finditer('(?i)\\b(?:was|is|were|came in|arrived) late (\\d+) times\\b', 全))
+    if len(mr) != 1 or len(mh) != 1 or len(mk) != 1 or (len(_數位55(全)) != 4):
+        return _拒('扣薪：時薪／工時／次數不是各恰一個')
+    if re.search('(?i)\\b(?:overtime|tax|bonus|tip|commission)\\b|%', 全):
+        return _拒('扣薪：有擋詞')
+    R, H, D, K = (_F(mr[0].group(1)), _F(mh[0].group(1)), _F(md.group(1)), _F(mk[0].group(1)))
+    v = R * H - D * K
+    if v < 0:
+        return _拒('扣薪：結果為負')
+    return _ok(v, [f'短句：{R}×{H}＝{R * H}', f'扣 {D}×{K}＝{D * K}', f'所求：{R * H}−{D * K}＝{v}'])
+_說法們56 = (('價量帳', 價量帳), ('句型改寫56', 句型改寫56), ('週頻年量', 週頻年量), ('加班分段', 加班分段), ('每件屬性合計', 每件屬性合計), ('兩組平均乘數', 兩組平均乘數), ('追趕天數', 追趕天數), ('扣薪', 扣薪))
 觸發詞['兩組平均乘數'] = {'average of'}
 觸發詞['追趕天數'] = {'same number', 'same amount'}
 觸發詞['扣薪'] = {'docked', 'fined', 'deducted', 'penalized'}

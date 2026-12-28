@@ -756,12 +756,30 @@ def 拆(句: str) -> list:
     return 出
 _那麼多 = re.compile('\\b(?:(?P<倍>[Tt]wice|[Hh]alf|(?P<幾>\\d+|[a-z]+) times) that (?:many|much|number|amount)|(?P<同>the same (?:number|amount) of(?= [a-z]+\\.$)))\\b')
 
+def _兩個每各一句(句: str, m) -> str:
+    import 螺旋語 as 語
+    from 基本 import 讀
+    if not re.search('\\band $', 句[:m.start()]):
+        return ''
+    行們 = 讀(句)
+    每們, 時們, 動們 = ([int(d['位']) for d in 語.取欄(行們, '用處') if d['哪種'] == '每一個'], [int(d['位']) for d in 語.取欄(行們, '詞') if d['型別'] == '時間'], 語.取欄(行們, '動'))
+    if len(每們) != 2 or len(時們) != 2 or (not 每們[0] < 時們[0] < m.start() < 每們[1] < 時們[1]) or (not 動們) or 句.rstrip('.')[時們[1]:].count(' ') or (每們[0] < int(動們[0]['位'])):
+        return ''
+    return 句[:int(動們[0]['位']) + len(動們[0]['原字'])]
+
+def _換成那麼多(句: str) -> str:
+    import 數詞
+    from 基本.查 import 字式
+    m = re.search(f"\\b(?P<前>\\d+ [a-z]+ .*\\band )(?P<倍>{'|'.join(數詞.倍數詞)}|[a-z]+ times|\\d+ times) as (?P<多>many|much)(?=\\.$| (?:{字式('每一個')}|on|in|at|during) )", 句)
+    return f"{句[:m.end('倍')]} that {句[m.start('多'):]}" if m and (not re.search('\\bas\\b', 句[m.end():])) else 句
+
 def 那麼多(句: str, 帳) -> list:
     import 數詞
     from fractions import Fraction
     from 基本.查 import 用處的字
     from 看表 import _帳格
     from 讀者寫行 import 數們
+    句 = _換成那麼多(句)
     m = _那麼多.search(句)
     if not m or (m['幾'] and (not m['幾'].isdigit()) and (m['幾'] not in 數詞.個)) or 句.rstrip().endswith('?') or _那麼多.search(句[m.end():]) or {*句[:m.start()].split()[-1:], *句[m.end():].split()[:1]} & {*用處的字('比多少'), 'plus', 'minus', 'as'} or re.match(' and \\d', 句[m.end():]):
         return []
@@ -789,6 +807,8 @@ def 那麼多(句: str, 帳) -> list:
         return []
     if re.match(' [a-z]*(?<!to)(?<!on)(?<!in)(?<!at)s\\b(?! )?', 句[m.end():]) and (not re.match(' (?:this|towards)\\b', 句[m.end():])):
         物 = ''
+    if (頭 := _兩個每各一句(句, m)):
+        return [(段([(句[:m.start()].rstrip()[:-3].rstrip(' ,'), 0), ('.', None)]), []), (段([(頭, 0), (' ', None), (f'{int(積)}', m.start()), (物, None), (句[m.end():], m.end())]), [('值', f'{int(積)}＝{值}×{倍}', m.start())])]
     新 = 段([(句[:m.start()], 0), (f'{int(積)}', m.start()), (物, None), (句[m.end():], m.end())])
     return [(新, [('值', f'{int(積)}＝{值}×{倍}', m.start())])]
 
@@ -955,8 +975,45 @@ def 做完還有(句: str) -> list:
     誰 = m['主'].lower() if m['主'].lower() in 字表()['代名詞'] else m['主']
     return [(段([(m['主'], 0), (' ', None), (切先後._過去(原), m.start('動')), (' ', None), (m['後'], m.start('後')), ('.', None)]), []), (段([('Now ', None), (誰, None), (' has ', None), (m['剩'], m.start('剩')), ('.', None)]), [('主', m['主'], 0)])]
 _每人, _每天 = (' each', ' every day')
+_數字 = f"(?:\\d[\\d.,]*|(?:{'|'.join(sorted(__import__('數詞').個, key=len, reverse=True))})(?![a-z]))"
+_連同 = re.compile(f'(?P<甲>\\b{_數字} (?:[a-z]+ ){{0,2}}[a-z]+)(?P<接>,? (?:' + '|'.join(__import__('載入').表('標準說法.json')['連同的字']) + f')) (?P<乙>{_數字} (?:[a-z]+ ){{0,2}}[a-z]+)\\b')
+_又一堆 = re.compile(f'^(?P<頭>There (?:are|were|is|was)) (?P<甲>{_數字}) (?P<物>(?:[a-z]+ )?[a-z]+) (?P<處>[a-z]+(?: (?:the|a|an) [a-z]+)?),? (?:and|with) (?:another )?(?P<乙>{_數字})(?: more)? (?P<處二>[a-z]+(?: (?:the|a|an) [a-z]+)?)\\.$')
+
+def _合成一句(句: str) -> list:
+    import 文法部件
+    m = _連同.search(句)
+    人 = lambda w: bool({'人', '一群人'} & {*文法部件.型別(w)})
+    if not m or (人(m['乙'].split()[-1]) != 人(m['甲'].split()[-1]) and m['乙'].split()[-1] != 'ones'):
+        return []
+    return [(段([(句[:m.start('接')], 0), (' and ', None), (句[m.start('乙'):], m.start('乙'))]), [])]
+_連著幾段 = re.compile(f'(?P<前>.*\\b[a-z]+ )(?P<幾>{_數字}) (?P<樣>(?:[a-z]+ )?)(?P<名>[a-z]+s) of (?P<列>\\d[\\d.]*(?: [a-z]+)?(?:, \\d[\\d.]*(?: [a-z]+)?)*,? and \\d[\\d.]* [a-z]+)(?P<後>.*)$')
+
+def _列出來的(句: str) -> list:
+    from 詞網帳 import wn
+    from 讀者寫行 import 數們
+    m = _連著幾段.match(句)
+    列 = re.findall('\\d[\\d.]*', m['列']) if m else []
+    if len({w for w in re.findall('\\d ([a-z]+)', m['列'])} if m else ()) != 1:
+        return []
+    義 = wn.synsets(詞形.幹(m['名']) or m['名'], 'n')[:1] if m else []
+    if not m or str(len(列)) != next((str(d.值) for d in 數們(m['幾'] + ' parts.')), '') or (not 義) or any((p.name() == 'physical_entity.n.01' for x in 義 for q in x.hypernym_paths() for p in q)):
+        return []
+    return [(段([(m['前'], 0), (m['列'], m.start('列')), (m['後'], m.start('後'))]), [('列出來的', f"{m['幾']} {m['樣']}{m['名']}", m.start('幾'))])]
+
+def 又一堆(句: str) -> list:
+    from 詞網帳 import wn
+    m = _又一堆.match(句)
+    if not m or m['處'] == m['處二'] or any((' ' not in m[k] and (not wn.synsets(m[k], 'r')) for k in ('處', '處二'))):
+        return []
+    return [(段([(m['頭'], 0), (' ', None), (m['甲'], m.start('甲')), (' ', None), (m['物'], m.start('物')), (' ', None), (m['處'], m.start('處')), ('.', None)]), []), (段([(m['頭'], 0), (' ', None), (m['乙'], m.start('乙')), (' ', None), (m['物'], None), (' ', None), (m['處二'], m.start('處二')), ('.', None)]), [('物', m['物'], m.start('物'))])]
+_每一個one = re.compile('(?i)\\beach(?P<一> one)(?=[.,]| of (?:them|the|those|these|his|her|their)\\b| (?P<後>[a-z]+)\\b(?!-))')
+_可以的 = ('can', 'could', 'will', 'must')
 
 def 換普通說法(句: str) -> list:
+    if (m := _每一個one.search(句)) and (not m['後'] or m['後'] in _可以的 or ((動 := __import__('詞形').查動詞(m['後'])) and 動['形'] in ('三', '過'))):
+        return [(段([(句[:m.start('一')], 0), (句[m.end('一'):], m.end('一'))]), [])]
+    if (合 := (_合成一句(句) or _列出來的(句))):
+        return 合
     for 式, 換 in (('(?<=[a-z]) apiece(?=\\.$)', _每人), ('(?<=[a-z\\d]) daily(?=\\.$| and [a-z]+ \\d|, | but [a-z]+ \\d)', _每天), ('^All of (?:them|the [a-z]+) (?P<是>were|are) (?P<動>[a-z]+) except (?P<剩>\\d+)(?: of them| [a-z]+)?\\.$', None)):
         if (m := re.search(式, 句)):
             if 換 is None:
@@ -968,6 +1025,73 @@ def 換普通說法(句: str) -> list:
             return [(段([*塊, (句[上:], 上)]), [])]
     return []
 _幾個什麼樣的 = re.compile('^(?P<前>.*\\b\\d+ (?P<樣>[a-z]+)) ones(?P<後>[^\\d]*)\\.$')
+_在每個 = re.compile('^(?P<前>.*\\b(?:in|into|inside|on|onto) (?P<每>each))(?: of them)?(?P<後>\\.|, .*\\.)$')
+
+def 在每個裡面(句: str, 帳) -> list:
+    m = _在每個.match(句)
+    候 = {f[4] for f in 帳.事實 if f[0] == '量' and f[4] in 帳.提過 and str(f[5]).isdigit() and (int(f[5]) > 1)} if m else set()
+    候 = {h for h in 候 if 帳.提過[h].類 in ('容器', '地方', '地點') or (帳.提過[h].類 == '物品' and __import__('概念.每一個裡面', fromlist=['_能裝'])._能裝(帳.提過[h].字.split()[-1]))}
+    候 = 候 or {f[4] for f in 帳.事實 if m and f[0] == '量' and (f[4] in 帳.提過) and str(f[5]).isdigit() and (int(f[5]) > 1) and (帳.提過[f[4]].類 not in ('人', '一群人', '動物', '時間', '錢'))}
+    if len(候) != 1:
+        return []
+    名 = 帳.提過[候.pop()].字
+    return [(段([(m['前'], 0), (' ' + 名, None), (m['後'], m.start('後'))]), [])]
+_另一段 = re.compile('^(?P<主動>.*?\\b[a-z]+) (?P<甲>\\d+) (?P<物>[a-z][a-z ]*?) (?P<每>(?:in|on|during) (?:each|every one) of (?:the |his |her |their )?\\d+ [a-z]+),? (?:and|but only|but) (?P<乙>\\d+)(?: (?!in |on |during )(?P<物二>[a-z][a-z ]*?))? (?P<處>(?:in|on|during) the (?:next|last|final|following|other|remaining|first)(?: one| [a-z]+)?)\\.$')
+
+def 每段後面另一段(句: str) -> list:
+    m = _另一段.match(句)
+    if not m:
+        return []
+    起 = m.start
+    return [(段([(m['主動'], 0), (' ', None), (m['甲'], 起('甲')), (' ', None), (m['物'], 起('物')), (' ', None), (m['每'], 起('每')), ('.', None)]), []), (段([(m['主動'], None), (' ', None), (m['乙'], 起('乙')), (' ', None), (m['物二'] or m['物'], 起('物二') if m['物二'] else None), (' ', None), (m['處'], 起('處')), ('.', None)]), [('主', m['主動'], 0)])]
+_只有兩種 = re.compile('^(?P<前>(?P<幾>[A-Z][a-z]+|\\d+) (?P<甲>[a-z]+) .+? of (?:the|a|an) [a-z]+)(?: that (?:is|was))?,? (?:consisting|made up|composed|consists)(?: only| entirely| just)? of(?: only| just)? (?P<乙>[a-z]+) and (?P<丙>[a-z]+)\\.$')
+_占一群 = re.compile('^(?P<前>(?:The )?(?:[A-Z][a-z]+|\\d+) [a-z]+ (?:are|were|is|was|makes?(?: up)?|made(?: up)?|represents?|represented|accounts? for|accounted for|forms?|formed) [^,.]+? of) (?P<冠>an?) (?P<群>[a-z]+(?: [a-z]+)?)\\.$')
+
+def 占一群的幾成(句: str) -> list:
+    from 讀者寫行 import 數們
+    m = _占一群.match(句)
+    if not m or not any(('/' in str(d.值) or '%' in 句 or 'percent' in 句 for d in 數們(m['前'])[1:])):
+        return []
+    return [(段([(m['前'], 0), (' the ', None), (m['群'], m.start('群')), ('.', None)]), [])]
+
+def 只有這兩種(句: str) -> list:
+    from 常識.兩半 import 另一種
+    import 詞形
+    m = _只有兩種.match(句)
+    另 = {'乙': '丙', '丙': '乙'}.get(next((k for k in ('乙', '丙') if m and m[k] == m['甲']), ''))
+    if 另 and (詞形.幹(m[另]) or m[另]) not in {另一種(詞形.幹(m['甲']) or m['甲'], 群) for 群 in ('student', 'person')}:
+        return []
+    return [(段([(m['前'], 0), ('.', None)]), []), (段([('The rest are ', None), (m[另], m.start(另)), ('.', None)]), [])] if 另 else []
+_後面接每 = re.compile('^(?P<前>[^,]*), (?:and )?(?P<每>each)(?: one| of them)?(?P<空> )(?P<動>[a-z]+)(?P<後> [^,]*\\d[^,]*\\.)$')
+
+def 逗號後面每個(句: str) -> list:
+    import 接基本行
+    import 螺旋語 as 語
+    m = _後面接每.match(句)
+    if not m or not any((d['怎麼跟'] == '幾個' and d['值'].isdigit() and (int(d['值']) > 1) for d in 語.取欄(接基本行.基本行(m['前'] + '.'), '數'))):
+        return []
+    原 = 詞形.動詞原形(m['動'])
+    變 = 詞形.動詞變化(原) or {} if 原 else {}
+    動 = 變.get('三') if m['動'] in (變.get('進'), 變.get('三')) else m['動'] if m['動'] == 變.get('過') else ''
+    if not 動:
+        return []
+    return [(段([(m['前'], 0), ('.', None)]), []), (段([('Each', m.start('每')), (' ', None), (動, m.start('動')), (m['後'], m.start('後'))]), [])]
+_每個省了 = re.compile('^(?P<每>Each)(?: one)?(?: of them)?(?P<後> (?P<動>[a-z]+) .*\\d.*\\.)$')
+
+def 每個省了誰(句: str, 帳) -> list:
+    import 接基本行
+    import 螺旋語 as 語
+    m = _每個省了.match(句)
+    if not m or not any((int(d['位']) == m.start('動') for d in 語.取欄(接基本行.基本行(句), '動'))):
+        return []
+    幾個的 = [(int(f[1][1:].split('.')[0]), f[i]) for f in 帳.事實 for i in ((4,) if f[0] == '量' else (5,) if f[0] == '移轉' else ()) if f[i] in 帳.提過 and str(f[i + 1]).isdigit() and (int(f[i + 1]) > 0)]
+    末 = max((n for n, _ in 幾個的), default=None)
+    候 = {h for n, h in 幾個的 if n == 末}
+    幾 = [int(f[i + 1]) for f in 帳.事實 for i in ((4,) if f[0] == '量' else (5,) if f[0] == '移轉' else ()) if f[i] in 候 and int(f[1][1:].split('.')[0]) == 末 and str(f[i + 1]).isdigit()]
+    if len(候) != 1 or max(幾) < 2:
+        return []
+    名 = 帳.提過[候.pop()].字.split()[-1]
+    return [(段([(m['每'], 0), (' ' + (詞形.幹(名) or 名), None), (m['後'], m.start('後'))]), [])]
 
 def 幾個什麼樣的(句: str, 帳) -> list:
     m = _幾個什麼樣的.match(句)

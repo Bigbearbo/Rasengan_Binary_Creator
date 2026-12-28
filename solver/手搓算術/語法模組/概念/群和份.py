@@ -593,6 +593,11 @@ def _整群(料們, 有, 份原) -> dict:
     if 首 == 1:
         起 = min((x[0] for 料, x in 份原 if 料.k == 1))
         候 = [d for d in 候 if d['句'] == '1' and int(d['數位'].split('@')[0]) < 起] or 候
+        做的 = lambda 料, h: {_根(v['原形']) for v in 料.動們 if v['號'] in 料.事們(h) and 料.類.get(v['號']) not in ('是', '有')}
+        別的 = {(x[2], 動) for 料, x in 份原 if 料.k == 1 and '/' in x[1] and (x[2] in 料.卡) and (not 料.是代(x[2])) for 動 in 做的(料, x[2])}
+        又做 = [d for d in 候 if d['句'] == '1' and d['號@'] not in {h for h, _ in 別的} and any((h != d['號@'] and 動 in 做的(料們[0], d['號@']) for h, 動 in 別的))]
+        if 又做:
+            raise 不懂(f"{又做[0]['值']} {又做[0]['名']} 是同一個動作做的另一批，不是整群")
     if not 候:
         頭 = next(((料, x[2]) for 料, x in 份原 if x[1] not in ('其餘', '空') and x[2] in 料.卡 and (not 料.是代(x[2])) and (not x[2].startswith('字'))), None)
         if not 頭 or any((_同群(頭[0].名(頭[1]), d['名']) for d in 有 if d['名'])) or any(('修' == n['怎麼跟'] and _整數(n['值']) for 料 in 料們 for n in 料.全部('數'))):

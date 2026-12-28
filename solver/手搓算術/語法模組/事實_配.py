@@ -142,6 +142,9 @@ class 配(一種):
         if 看.角色(f).endswith('·記了') or f[1] in _算過(看) or f[1] in getattr(看, '率記', {}).get('分掉的做', ()) or ((中 := _問做幾個(要, 看)) and 中[0][1] == f[1]) or _剩的零頭(要, 看):
             return None
         問 = [看.叫(x) if x in 看.提過 else x for x in 要[3:] if isinstance(x, str)]
+        有 = lambda 物: [g for g in 看.帳.事實 if g is not f and g[0] != '配' and ('x' not in map(str, g)) and any((x in 看.提過 and _差幾倍(看.叫(x), 物) for x in g[3:] if isinstance(x, str)))]
+        if 要[0] == '量' and any((_差幾倍(str(x), f[5]) for x in 問 if re.search('[a-z]', str(x)))) and 有(f[5]) and (not 有(f[7])):
+            return None
         return '說的是用多少做多少，這樣問還不會算' if 要[0] != '配' and any((re.search('[a-z]', str(x)) and _差幾倍(str(x), y) for x in 問 for y in (f[5], f[7]))) else None
 
     @staticmethod

@@ -166,8 +166,12 @@ def _說的是一份(m) -> bool:
     動 = m['動'].split()[-1].lower()
     return (m['又'] or '').lower() in ('', m['物'].split()[-1].lower()) and (_裝得下(m['份']) or _複數(_原形(m['份'])) in m['處'].split()) and (動 not in 字表()['只是有'] or m['每'].split()[0] == 'to' or re.match(_每, m['每'].strip()))
 _一群裡每個 = re.compile(f'(?P<每>(?i:{_每})) (?P<人>[a-z]+) (?P<在>in|on) (?P<群>(?:an?|the|his|her|their) [a-z]+) of (?P<幾>{_數}) (?P<做>[a-z][^.]*)\\.')
+_給一群裡每個 = re.compile(f'(?P<做>[A-Z][^.]*? to (?i:{_每}) (?P<人>[a-z]+)) (?P<在>in|on) (?P<群>(?:an?|the|his|her|their) [a-z]+) of (?P<幾>{_數})\\.')
 
 def _一群每個拆開(句: str) -> list:
+    if (m := _給一群裡每個.fullmatch(句)) and re.search(f'(?i)\\b{_數}\\b', m['做']) and (not _多數(m['人'])):
+        from 語形 import 構詞
+        return [(段([('There are ', None), _抄(m, '幾'), (' ', None), (構詞.複數(m['人']), m.start('人')), (' ', None), _抄(m, '在'), (' ', None), _抄(m, '群'), ('.', None)]), []), (段([_抄(m, '做'), ('.', None)]), [])]
     m = _一群裡每個.fullmatch(句)
     if not m or not re.search(f'\\b{_數}\\b', m['做']) or _多數(m['人']):
         return []
@@ -242,6 +246,9 @@ def _裝滿的就是有(題: str) -> str:
         return 題
     m = 們[0]
     if not re.search(f"(?i)\\b(?:{_每}) {_樣}{re.escape(_原形(_末(m['份'])))}\\b", 文) or not re.search(f"(?i)\\b(?:{_每}) {_樣}{re.escape(_原形(_末(m['份'])))} (?:has|holds?|contains?|can hold) {_數}\\b|\\b{_數} {_樣}[a-z]+ (?:in|on|{_寫率}) (?:{_每}) ", 文):
+        return 題
+    裝的 = re.search(f'(?i)\\b(?:{_每}) {_樣}[a-z]+ (?:has|holds?|contains?|can hold) {_數} (?P<物>{_樣}[a-z]+)', 文)
+    if 裝的 and re.search(f"{_數} {_樣}{re.escape(_末(裝的['物']))}\\b", 文[:裝的.start()] + 文[裝的.end():m.start()]):
         return 題
     有 = {'fill': 'have', 'fills': 'has', 'filled': 'had'}[m['動']]
     return 題.replace(文, 文[:m.start('動')] + 有 + 文[m.end('動'):], 1)

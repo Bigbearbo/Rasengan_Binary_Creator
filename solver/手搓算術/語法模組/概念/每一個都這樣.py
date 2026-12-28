@@ -69,3 +69,31 @@ def 照題(題: str) -> str:
             s = 新[i]
             新[i] = s[:起] + 主 + s[迄:動起] + 動 + s[動迄:]
     return ' '.join(新) if 新 != 句們 else 題
+
+def 問其中一個(題: str) -> str:
+    import 接基本行
+    import 題文正規
+    if 接基本行.中文題(題):
+        return 題
+    *前們, 問 = 題文正規.切句(題)
+    問行 = list(接基本行.基本行(問))
+    一們 = [n for n in 語.取欄(問行, '數') if n['值'] == '1' and n['原字'].lower() in ('one', '1') and (n['怎麼跟'] == '幾個')]
+    詞 = {d['號']: d for d in 語.取欄(問行, '詞')}
+    if len(一們) != 1 or 一們[0]['跟'] not in 詞 or 詞[一們[0]['跟']]['單複'] != '單':
+        return 題
+    if 問[int(一們[0]['位']) + len(一們[0]['原字']):int(詞[一們[0]['跟']]['位'])].strip():
+        return 題
+    名, 有每 = (_單(詞[一們[0]['跟']]['原形']), False)
+    for 句 in 前們:
+        行 = list(接基本行.基本行(句))
+        詞們 = 語.取欄(行, '詞')
+        每們 = [int(u['位']) for u in 語.取欄(行, '用處') if u['哪種'] == '每一個']
+        for d in 詞們:
+            if _單(d['原形']) != 名:
+                continue
+            if any((p < int(d['位']) and (not any((p < int(x['位']) < int(d['位']) for x in 詞們))) for p in 每們)):
+                有每 = True
+            elif not any((n['跟'] == d['號'] and n['值'].isdigit() and (int(n['值']) > 1) for n in 語.取欄(行, '數'))):
+                return 題
+    位 = int(一們[0]['位'])
+    return ' '.join([*前們, 問[:位] + 'each' + 問[位 + len(一們[0]['原字']):]]) if 有每 else 題

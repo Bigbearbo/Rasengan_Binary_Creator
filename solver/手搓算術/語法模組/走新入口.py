@@ -265,7 +265,8 @@ def _有數沒用到(題: str, r: dict) -> tuple:
     import 子句分開
     if _讀者自己算完的(r):
         return ()
-    換 = 認角色.問成問句(換成問的單位.換成一種(換成問的單位.寫全(一進一出.還在同一間(幾個配幾個.只分那筆(子句分開.沒送到(題))))))
+    from 概念 import 每一個都這樣
+    換 = 認角色.問成問句(每一個都這樣.問其中一個(換成問的單位.換成一種(換成問的單位.寫全(一進一出.還沒到手就少的(一進一出.還在同一間(幾個配幾個.只分那筆(子句分開.沒送到(題))))))))
     角, 怎麼認 = _問完再挑(換, _逐句讀, r)
     return () if 角 is None or _同數(角, r['答']) else (角, 怎麼認)
 
@@ -280,9 +281,10 @@ def _問完再挑(題: str, 解, 逐句: dict | None=None) -> tuple:
     def 問(名):
         支 = importlib.import_module('概念.' + 名)
         return lambda q: 支.答(q)
+    import 一題內記住
 
     def 逐句答(q):
-        x = 解(q)
+        x = 一題內記住.取('逐句答', (getattr(解, '__module__', ''), getattr(解, '__qualname__', ''), q), lambda: 解(q))
         return (str(x['答']), str(x.get('表') or '')) if x['判'] == '答' else (None, '')
     選手 = {名: 問(名) for 名 in 字表()['看角色的' if 逐句 is None else '每個數都交代的']}
     if 逐句 is None:

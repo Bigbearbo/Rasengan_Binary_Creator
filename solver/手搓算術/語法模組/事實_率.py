@@ -216,6 +216,16 @@ def _照說過的那一份(f, 看) -> list:
         _記(看)['開'].add(f[1])
     return 出
 
+def _只說一樣多(f, 看) -> bool:
+    return not _說了多少(f[6]) and any((格 == '依' and 'same' in w for 格, _, w in __import__('看表')._文們(看.源們[f[1]])))
+
+def _說了多少(值) -> bool:
+    try:
+        F(str(值))
+        return True
+    except ValueError:
+        return False
+
 @登記
 class 率(一種):
     說每一個 = True
@@ -783,7 +793,9 @@ class 率(一種):
         return bool(要) and 要[0] == '量' and any((o == f[5] for _, o in 看.帳格(要))) and (f[4] in 看.提過) and 是現金(詞形.幹(看.提過[f[4]].字.lower().split()[-1]) or 看.提過[f[4]].字.lower().split()[-1]) and (not any((g[0] == '移轉' and _動(看.源們[g[1]]) in _買 | _賣 for g in 有們)))
 
     def 這一次的(self, f, 有們, 表, 名, 看) -> list:
-        同 = [g for g in 表 if g[0] == '率' and _同名(名(g[4]), 名(f[4])) and (g[5] == f[5]) and (['性質', '上限'] not in g) and (看.源們[g[1]][4] == 看.角色(f))]
+        if _只說一樣多(f, 看):
+            return []
+        同 = [g for g in 表 if g[0] == '率' and _同名(名(g[4]), 名(f[4])) and (g[5] == f[5]) and (['性質', '上限'] not in g) and (not _只說一樣多(g, 看)) and (看.源們[g[1]][4] == 看.角色(f))]
         if len({('' if re.fullmatch('空\\d+|k\\d+', str(g[3])) else g[3], str(g[6])) for g in 同}) <= 1:
             return 有們 if not 同 or 同[0][1] == f[1] else []
         i = next((k for k, g in enumerate(同) if g[1] == f[1]))
@@ -993,6 +1005,20 @@ class 率(一種):
         幾 = [g[6] for g in 全 if g[0] == '移轉' and g[3] == '外' and (g[4] == 付[0][3]) and (g[5] == 要[4]) and re.fullmatch('\\d+', str(g[6]))]
         return (f'({付[0][6]} / {幾[0]})', '') if len(幾) == 1 else (None, 題目沒說(f'{看.叫(要[4])} 有幾個，沒說'))
 
+    @staticmethod
+    def _第幾份(人: str, 物: str, 率們: list, 看):
+        字們 = 看.提過[人].字.lower().split() if 人 in 看.提過 else []
+        if len(字們) < 2 or 字們[0] not in {*__import__('載入').表('概念/平均帳.json')['第幾'], 'last'}:
+            return None
+        盒 = lambda f: f[7] if len(f) > 7 and f[7] in 看.提過 else f[4]
+        中 = [f for f in 率們 if f[5] == 物 and 盒(f) in 看.提過 and _同名(看.提過[盒(f)].字.lower(), ' '.join(字們[1:]))]
+        動 = [g for g in 看.帳.事實 if 'x' not in map(str, g) and (人 in map(str, g[3:6]) or (g[0] in ('移轉', '取分') and 物 in map(str, g[3:6])))]
+        一樣 = [f for f in 中 if _只說一樣多(f, 看)]
+        if 一樣 and len(中) == len(一樣) + 1 and (not 動):
+            中 = [f for f in 中 if f not in 一樣]
+            return (f'({中[0][6]})', '')
+        return (f'({中[0][6]})', '') if len(中) == 1 and (not 動) and _說了多少(中[0][6]) else None
+
     def 代答(self, 要, 旁, 問提到, 事們, 看):
         if (本 := self._賣的本錢(要, 看)) is not None:
             return 本
@@ -1026,6 +1052,8 @@ class 率(一種):
         if (因 := self.只有那幾個裝(物, 率們, 看)):
             return (None, 因)
         人 = 要[3] if 要[0] == '量' else 要[4] if 要[3] == '外' else 要[3]
+        if 要[0] == '量' and (那份 := self._第幾份(人, 物, 率們, 看)):
+            return 那份
         if (盒裡 := 名(物).split(' of '))[1:] and (not any((o == 物 for f in 事們 for p, o in 看.帳格(f)))):
             原 = {g[1]: 看.換(g, 看.帳.填) for g in 看.帳.事實}
             件們 = [f for f in 率們 if _同名(名(f[7]), 盒裡[0]) and _同名(名(f[5]), 盒裡[1]) and (g := 原.get(f[8])) and (g[0] == 要[0]) and (人 in g[3:5]) and str(f[4]).isdigit()]
@@ -1047,7 +1075,7 @@ class 率(一種):
             中 = [f for f in 率們 if (f[7], f[5]) == 進]
             if len({f[1].endswith('每') for f in 中}) == 2:
                 return self.每一個都動過(要, 進, 中, 看)
-            別的 = [g for g in 看.帳.事實 if 中 and g[1] not in (中[0][1], 中[0][8]) and {*map(str, g[3:6])} & {*進} and ('x' not in map(str, g)) and (not (g[0] == '量' and 進[0] not in g[3:5])) and (not (g[0] == '率' and g[4] == 進[0] and (g[5] != 進[1])))]
+            別的 = [g for g in 看.帳.事實 if 中 and g[1] not in (中[0][1], 中[0][8]) and {*map(str, g[3:6])} & {*進} and ('x' not in map(str, g)) and (not (g[0] == '量' and 進[0] not in g[3:5])) and (not (g[0] == '率' and (g[4] == 進[0] and g[5] != 進[1] or _只說一樣多(g, 看))))]
             if len(中) == 1 and 中[0][8] and (not 別的) and (not self.是他放的(要, 中[0][1], 看)):
                 return (None, '問的人跟放的人對不上')
             一個 = [x for x in 看.帳.提到們[0][1] if x.號 == 進[0] and (not x.多) and (not (not x.字.isascii() and '合計' in 看.問法))]
@@ -1056,7 +1084,8 @@ class 率(一種):
                 from 基本 import 查
                 問 = next((q['原問句'] for q in 語.取欄(看.帳.行們, '問法')), '').lower().split()
                 前 = {甲 for 甲, 乙 in zip(問, 問[1:]) if 乙.strip('?.,') == 名(進[0]).split()[-1]}
-                return (f'({中[0][6]})', '') if 前 and 前 <= {*查.用處的字('每一個', '一個'), 'a', 'an'} and (not 別的) else (None, f'{名(進[0])} 有好幾個，問的是哪一個沒說')
+                第幾 = {*__import__('載入').表('概念/平均帳.json')['第幾'], 'last'}
+                return (f'({中[0][6]})', '') if 前 and 前 <= {*查.用處的字('每一個', '一個'), 'a', 'an', *(第幾 if _說了多少(中[0][6]) or any((g[0] == '率' and g[5] == 中[0][5] and _只說一樣多(g, 看) for g in 看.帳.事實)) else ())} and (not 別的) else (None, f'{名(進[0])} 有好幾個，問的是哪一個沒說')
             if len(中) == 1 and 中[0][8] and (not 別的):
                 return (f'({中[0][3]})', '')
         if 看.提過[物].類 in _裡面 and ' of ' not in 名(物):

@@ -85,6 +85,13 @@ def _用了幾排(箱, 看):
     排們 = [f for f in 們 if f[0] == '移轉' and f[5] == 箱 and str(f[6]).isdigit()]
     if len(排們) != 1 or not any((f[0] == '率' and f[4] == 箱 and (哪句(f) == 哪句(排們[0])) for f in 們)):
         return None
+    from 基本.查 import 動作類
+    來, 去, 物 = (*排們[0][3:5], next((f[5] for f in 們 if f[0] == '率' and f[4] == 箱)))
+    誰 = 來 if 去 == '外' else 去
+    if (誰, 物) not in {格 for f in 們 if f[0] == '量' and 'x' not in map(str, f) for 格 in 看.帳格(f)}:
+        return ('0', int(排們[0][2][1:]) - 1)
+    if 來 == '外' and 動作類(看.動詞(排們[0])) != '做出':
+        raise 分不清('買來、拿到的那幾盒算不算剩下的，沒說')
     return (str(排們[0][6]), int(排們[0][2][1:]) - 1)
 
 class _容量:

@@ -93,6 +93,46 @@ def _解線性(L, R):
     except Exception:
         return None
 
+def 代數(q):
+    if not _開('代數'):
+        return None
+    t = q.strip()
+    if not re.search('(?i)\\bnumbers?\\b', t):
+        return None
+    句們 = [x.strip() for x in 題文正規.切句(t, '舊') if x.strip()]
+    if len(句們) == 2 and re.fullmatch('(?i)(?:find|what is|what was|calculate) (?:the )?(?:number|unknown number)(?: in my mind)?\\s*[.?]|(?i:what number do you think .*)|(?i:find the (?:unknown )?number in my mind\\.)', 句們[1]) or (len(句們) == 2 and re.fullmatch('(?i)(?:find|what is) the (?:unknown |mystery |certain )?number\\s*[.?]', 句們[1])):
+        答 = _代數句(句們[0])
+        if 答 is not None:
+            return 答
+    m = re.fullmatch('(?s)(.*?)[.,]\\s*(?:find|what is) the (?:unknown )?number\\.?\\??', t, re.I)
+    if m:
+        答 = _代數句(m.group(1))
+        if 答 is not None:
+            return 答
+    m = re.fullmatch(f'(?i)The (sum|difference) of two numbers is ({_NUM})\\. (?:One of the numbers is|The (smaller|larger) number is) ({_NUM})\\. What is the (other|larger|smaller) number\\?', t)
+    if m:
+        st, S, 給, K, 問 = (m.group(1).lower(), _F(m.group(2)), (m.group(3) or '').lower(), _F(m.group(4)), m.group(5).lower())
+        if st == 'sum' and 給 == '':
+            return _ok(S - K, f'兩數和 {S}，一個是 {K} → 另一個 {S}−{K}', f'答：{S - K}')
+        if st == 'difference' and 給 in ('smaller', 'larger'):
+            if 給 == 'smaller' and 問 in ('larger', 'other'):
+                return _ok(K + S, f'差 {S}，小的 {K} → 大的 {K}+{S}', f'答：{K + S}')
+            if 給 == 'larger' and 問 in ('smaller', 'other'):
+                return _ok(K - S, f'差 {S}，大的 {K} → 小的 {K}−{S}', f'答：{K - S}')
+    m = re.fullmatch(f'(?i)The sum of three consecutive (even |odd )?numbers is ({_NUM}|[a-z\\- ]+)\\. What is the (smallest|largest) of the three numbers ?\\?', t)
+    if m:
+        s = m.group(2)
+        S = _F(s) if re.fullmatch(_NUM, s) else _英數(s)
+        if S is not None:
+            步 = 2 if m.group(1) else 1
+            n = (S - 3 * 步) / 3
+            if n.denominator == 1:
+                n0 = n
+                if m.group(3).lower() == 'largest':
+                    n0 = n + 2 * 步
+                return _ok(n0, f"三個連續{('偶／奇' if 步 == 2 else '')}數 n, n+{步}, n+{2 * 步}：和 {S} → n = {n}", f'答：{n0}')
+    return None
+
 def _英數(s):
     s = s.strip().lower()
     表 = {'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
@@ -129,6 +169,75 @@ def _代數句(s):
     if d != 1:
         return None
     return _ok(x, f'短句：{s.strip()}', f'式：{L} = {R}（x＝這個數）', f'答：{x}')
+
+def 比例(q):
+    if not _開('比例'):
+        return None
+    if not re.search('(?i)\\bratio\\b', q):
+        return None
+    t = q.strip()
+    m = re.fullmatch(f'(?is)Two numbers are in the ratio (\\d+):(\\d+)\\. (?:Their sum is|The difference between the numbers is) ({_NUM})\\. What is the (larger number|difference between the two numbers)\\?', t)
+    if m:
+        p, qq, V = (int(m.group(1)), int(m.group(2)), _F(m.group(3)))
+        if 'sum' in t.split('.')[1].lower():
+            u = V / (p + qq)
+        else:
+            u = V / abs(qq - p)
+        if m.group(4) == 'larger number':
+            return _ok(u * max(p, qq), f'比 {p}:{qq}，一份 {u}', f'答：{u * max(p, qq)}')
+        if 'sum' in t.split('.')[1].lower():
+            return _ok(u * abs(qq - p), f'比 {p}:{qq}，一份 {u}', f'答：{u * abs(qq - p)}')
+    m = re.search('(?i)\\bratio of (?:the )?(?:number of )?([a-z ]+?) to (?:the )?(?:number of )?([a-z ]+?) (?:in [a-z ]+ )?(?:is|are) (\\d+):(\\d+)', t)
+    if m:
+        X, Y, p, qq = (m.group(1).strip().lower(), m.group(2).strip().lower(), int(m.group(3)), int(m.group(4)))
+        問 = re.search('(?i)find (?:the )?(?:number of )?([a-z ]+?)\\s*[.?]\\s*$', t)
+        if not 問:
+            return None
+        目 = 問.group(1).strip().lower()
+        數們 = re.findall(_NUM, re.sub('\\d+:\\d+', '', t))
+        if len(數們) != 1:
+            return None
+        N = _F(數們[0])
+        if 目 == Y or 目 + 's' == Y or 目 == Y + 's':
+            return _ok(N * qq / p, f'比 {X}:{Y} = {p}:{qq}，{X} 是 {N} → {Y} = {N}×{qq}÷{p}', f'答：{N * qq / p}')
+        if 目 == X or 目 + 's' == X or 目 == X + 's':
+            return _ok(N * p / qq, f'比 {X}:{Y} = {p}:{qq}，{Y} 是 {N} → {X} = {N}×{p}÷{qq}', f'答：{N * p / qq}')
+    return None
+
+def 最大公因數(q):
+    if not _開('最大公因數'):
+        return None
+    t = q.strip()
+    低 = t.lower()
+    if not re.search('\\b(greatest|maximum|largest) (?:number of|square tile|tile)', 低) and (not re.search('what is the largest tile', 低)):
+        return None
+    if not re.search('\\b(same|identical|equal|each)\\b', 低):
+        return None
+    if not re.search('left over|leftover|no [a-z ]*left|same (?:number|combination)|identical|each (?:row|box|basket|bouquet|kit|table|set|platter|backpack|office)|per row|in each', 低):
+        return None
+    if re.search('\\b(least|smallest|minimum|fewest)\\b', 低):
+        return None
+    if re.search('\\d(?:st|nd|rd|th)\\b', 低):
+        t = re.sub('\\d+(?:st|nd|rd|th)\\b', '', t)
+    數們 = re.findall('(?<![\\d.,])\\d[\\d,]*(?:\\.\\d+)?(?![\\d.])(?!\\w)', t)
+    if len(數們) < 2 or any(('.' in x for x in 數們)):
+        return None
+    ns = [int(x.replace(',', '')) for x in 數們]
+    if any((n < 2 for n in ns)):
+        return None
+    g = 0
+    for n in ns:
+        g = math.gcd(g, n)
+    mq = re.search('(?i)how many ([a-z]+) (?:will|would|are|can|does|do)?\\s*(?:be )?(?:in|on) each\\b', t)
+    if mq:
+        x = mq.group(1).lower().rstrip('s')
+        命 = [int(n.replace(',', '')) for n, nn in re.findall(f'(\\d[\\d,]*) ([a-z]+)', t) if nn.lower().rstrip('s') == x]
+        if len(命) != 1:
+            return None
+        return _ok(Fraction(命[0], g), f"短句：最多份數＝gcd({', '.join(map(str, ns))}) = {g}", f'式：{x} 共 {命[0]} ÷ {g} 份', f'答：{Fraction(命[0], g)}')
+    if re.search('(?i)\\bhow many\\b', t) and (not re.search('(?i)greatest number of', t)):
+        return None
+    return _ok(g, f"短句：把 {'、'.join(map(str, ns))} 平均分給最多的份數／每份最多的量 → 公因數最大者", f"式：gcd({', '.join(map(str, ns))}) = {g}", f'答：{g}')
 _PI = Fraction(314, 100)
 _邊數 = {'triangle': 3, 'square': 4, 'pentagon': 5, 'hexagon': 6, 'hexagonal': 6, 'octagon': 8, 'octagonal': 8, 'decagon': 10}
 _U = '(?:\\s*(?:inches|inch|feet|foot|feets|ft|meters|meter|m|yards|yard|yd|centimeters|centimeter|cm|miles|mile|mi))'
@@ -305,13 +414,127 @@ def _開方(a):
     if rn * rn == n and rd * rd == d:
         return Fraction(rn, rd)
     return None
+
+def 成堆列量(q):
+    if not _開('成堆列量'):
+        return None
+    t = q.strip()
+    m = re.search(f'(?i)\\b(?:had|has|have|made|put|bought) (\\d+) (piles?|stacks?|rows?|groups?) of [a-z]+(?: and (\\d+) \\2 of [a-z]+)+', t)
+    if not m:
+        return None
+    總堆 = sum((int(x) for x in re.findall('(\\d+) (?:piles?|stacks?|rows?|groups?) of', t)))
+    mm = re.search(f'(?i)\\bif each (?:pile|stack|row|group) (?:had|has|have|contains?|contained) ({_NUM}) [a-z]+(?: [a-z]+)? in (?:it|them)?, how many [a-z ]+ (?:did|does|do) (?:he|she|they|[A-Z][a-z]+) (?:have )?(?:in )?(?:total|altogether)\\?|\\bif each (?:pile|stack|row|group) (?:had|has|have|contains?|contained) ({_NUM}) [a-z]+ in it, how many [a-z]+ did (?:he|she|they|[A-Z][a-z]+) have total\\?', t)
+    if not mm:
+        return None
+    K = _F(mm.group(1) or mm.group(2))
+    if len(re.findall(_NUM, t)) != len(re.findall('(\\d+) (?:piles?|stacks?|rows?|groups?) of', t)) + 1:
+        return None
+    return _ok(總堆 * K, f'短句：共 {總堆} 堆，每堆 {K}', f'式：{總堆}×{K}', f'答：{總堆 * K}')
 _幾N = '(\\d[\\d,]*(?:\\.\\d+)?)'
 _幾U = '(inches|inch|feet|foot|meters|meter|cm|centimeters|yards|miles|m|ft)'
 _幾句RX = [('長', f'^the length of an? rectangular ([a-z]+) is {_幾N} {_幾U}$'), ('寬', f'^(?:its|the) width is {_幾N} {_幾U}$'), ('圈', f'^[a-z]+ (?:ran|walked|jogged|biked|rode|skated) around the [a-z]+ {_幾N} times$'), ('正周', f'^the perimeter of an? (hexagonal|octagonal|pentagonal) [a-z ]+? is {_幾N} {_幾U}$'), ('長寬多', f"^[a-z]+'s rooms are {_幾N} {_幾U} long and {_幾N} \\2 wide$"), ('長寬', f"^[a-z]+'s room is {_幾N} {_幾U} long and {_幾N} \\2 wide$"), ('間數', f'^if (?:she|he|they) (?:has|have) {_幾N} rooms(?: in all)?$'), ('磚面', f'^if each tile is of size {_幾N} square {_幾U}$'), ('by同', f"^[a-z' .]+ measures {_幾N} {_幾U} by {_幾N} \\2$"), ('磚邊', f'^the sides of the tiles are {_幾N} (inches|feet)$'), ('方周', f'^an? (?:square ([a-z]+)|piece of square paper) has a perimeter of {_幾N} {_幾U}$'), ('池', f'^an? [a-z]+ inside the [a-z]+ has an area of {_幾N} square {_幾U}$'), ('留邊', f'^a carpet placed on the floor leaves a border {_幾N} {_幾U} wide all around it$'), ('撕', "^[a-z' ,]+ tore off (\\d+)/(\\d+) of the paper$"), ('方面', f'^the area of (?:a )?square [a-z]+ is {_幾N} square {_幾U}$'), ('兩邊', f'^an? [a-z ]+? measures {_幾N} {_幾U} on one side and {_幾N} \\2 on another side$')]
 _幾無數RX = ['\\b(?:has to be|is to be|will be) bordered\\b', '\\bwants? to cover the floor with square tiles\\b', '\\bby doubling the sides\\b']
 _幾問RX = [('走', '^how far did (?:she|he|they) (?:run|walk|jog|bike|ride|skate)\\?$'), ('每邊', '^find the length of [a-z ]*?(?:each|one) side\\.?$'), ('全毯', '^how much carpet does (?:she|he|they) need to cover the floors of all (?:the )?rooms\\?$'), ('磚數', "^how many tiles (?:does|will|do) [a-z' .]+ need(?: to cover the whole floor)?\\?$"), ('剩面', '^what is the area of the [a-z]+ that is not taken up by the [a-z]+\\?$'), ('剩紙', '^what is the area of the remaining paper\\?$'), ('邊框', '^what is the area of the border\\?$'), ('新面', '^what will the new area be\\?$'), ('塊數', '^if the [a-z]+ is cut into square pieces 1 (?:inch|foot|cm|meter|centimeter) on each side, how many pieces of [a-z]+ does the [a-z]+ hold\\?$')]
 _英寸 = {'inches': Fraction(1, 12), 'inch': Fraction(1, 12), 'feet': Fraction(1), 'foot': Fraction(1)}
-族們 = (('面積周長', 面積周長),)
+
+def 幾何兩步(q):
+    import os
+    if not _開('幾何兩步') or os.environ.get('A1六十二') == '0':
+        return None
+    t = re.sub('\\s+', ' ', q.strip())
+    t = re.sub('\\b(Mrs|Mr|Ms|Dr)\\. ', '\\1 ', t)
+    句們 = [s.strip() for s in 題文正規.切句(t, '舊') if s.strip()]
+    if len(句們) < 2 or (not 句們[-1].endswith('?') and (not re.match('(?i)find\\b', 句們[-1]))):
+        return None
+    問句 = 句們[-1]
+    問 = None
+    for 名, rx in _幾問RX:
+        if re.match(rx, 問句, re.I):
+            問 = 名
+            break
+    if 問 is None:
+        return None
+    事 = {}
+    for s in 句們[:-1]:
+        s0 = s.rstrip('.')
+        讀到 = False
+        for 名, rx in _幾句RX:
+            m = re.match(rx, s0, re.I)
+            if m:
+                if 名 in 事:
+                    return None
+                事[名] = m
+                讀到 = True
+                break
+        if 讀到:
+            continue
+        if re.search('\\d', s0):
+            return None
+        if any((re.search(rx, s0, re.I) for rx in _幾無數RX)):
+            事.setdefault('無數', []).append(s0)
+            continue
+        if re.search('(?i)\\b(?:times|twice|half|more|less|than|each|per|every|cost|\\$|percent|left|cut|tore|tile|border|carpet)\\b', s0):
+            return None
+    F = lambda m, i: _F(m.group(i))
+    v = None
+    步 = []
+    if 問 == '走' and set(事) == {'長', '寬', '圈'}:
+        L, W, n = (F(事['長'], 2), F(事['寬'], 1), F(事['圈'], 1))
+        if 事['長'].group(3).lower() != 事['寬'].group(2).lower():
+            return None
+        v = 2 * (L + W) * n
+        步 = [f'短句：長方形 長 {L} 寬 {W} → 周長 {2 * (L + W)}', f'短句：繞 {n} 圈']
+    elif 問 == '每邊' and set(事) - {'無數'} == {'正周'}:
+        n = {'hexagonal': 6, 'octagonal': 8, 'pentagonal': 5}[事['正周'].group(1).lower()]
+        P = F(事['正周'], 2)
+        v = P / n
+        步 = [f'短句：正 {n} 邊形 周長 {P}']
+    elif 問 == '全毯' and set(事) == {'長寬多', '間數'}:
+        L, W, n = (F(事['長寬多'], 1), F(事['長寬多'], 3), F(事['間數'], 1))
+        v = L * W * n
+        步 = [f'短句：每間 {L}×{W}＝{L * W}', f'短句：{n} 間']
+    elif 問 == '磚數' and set(事) == {'長寬', '磚面'}:
+        if 事['長寬'].group(2).lower() != 事['磚面'].group(2).lower():
+            return None
+        L, W, S = (F(事['長寬'], 1), F(事['長寬'], 3), F(事['磚面'], 1))
+        v = L * W / S
+        步 = [f'短句：地板 {L}×{W}＝{L * W}', f'短句：每塊 {S}']
+    elif 問 == '磚數' and set(事) - {'無數'} == {'by同', '磚邊'} and (事['by同'].group(2).lower() in ('feet', 'foot')):
+        A, B = (F(事['by同'], 1), F(事['by同'], 3))
+        s = F(事['磚邊'], 1) * _英寸[事['磚邊'].group(2).lower()]
+        v = A * B / (s * s)
+        步 = [f'短句：地板 {A}×{B}＝{A * B} 平方英尺', f'短句：每塊 {s}×{s} 平方英尺']
+    elif 問 == '剩面' and set(事) == {'方周', '池'}:
+        if (事['方周'].group(3) or '').lower() != 事['池'].group(2).lower():
+            return None
+        s = F(事['方周'], 2) / 4
+        v = s * s - F(事['池'], 1)
+        步 = [f'短句：正方形 邊 {s}、面積 {s * s}', f"短句：扣 {F(事['池'], 1)}"]
+    elif 問 == '剩紙' and set(事) == {'方周', '撕'}:
+        s = F(事['方周'], 2) / 4
+        f = Fraction(int(事['撕'].group(1)), int(事['撕'].group(2)))
+        v = s * s * (1 - f)
+        步 = [f'短句：正方形 面積 {s * s}', f'短句：剩 1−{f}']
+    elif 問 == '邊框' and set(事) == {'by同', '留邊'}:
+        if 事['by同'].group(2).lower() != 事['留邊'].group(2).lower():
+            return None
+        A, B, w = (F(事['by同'], 1), F(事['by同'], 3), F(事['留邊'], 1))
+        if A <= 2 * w or B <= 2 * w:
+            return None
+        v = A * B - (A - 2 * w) * (B - 2 * w)
+        步 = [f'短句：房間 {A}×{B}', f'短句：地毯 {A - 2 * w}×{B - 2 * w}']
+    elif 問 == '新面' and set(事) - {'無數'} == {'方面'} and any(('doubling' in x for x in 事.get('無數', []))):
+        A = F(事['方面'], 1)
+        v = 4 * A
+        步 = [f'短句：正方形 面積 {A}', '短句：邊長 ×2 → 面積 ×4']
+    elif 問 == '塊數' and set(事) == {'兩邊'}:
+        A, B = (F(事['兩邊'], 1), F(事['兩邊'], 3))
+        v = A * B
+        步 = [f'短句：{A}×{B}，每塊 1×1']
+    if v is None or v <= 0 or (v.denominator != 1 and 問 in ('磚數', '塊數')):
+        return None
+    return _ok(v, *步, f'答：{v}')
+族們 = (('代數', 代數), ('比例', 比例), ('最大公因數', 最大公因數), ('面積周長', 面積周長), ('成堆列量', 成堆列量), ('幾何兩步', 幾何兩步))
 觸發詞 = {'面積周長': {'area', 'circle', 'circumference', 'distance around', 'hexagon', 'octagon', 'parallelogram', 'pentagon', 'perimeter', 'rectangle', 'rectangular', 'square', 'triangle'}, '最大公因數': {'greatest', 'largest', 'maximum', 'what is the largest tile'}, '代數': {'number', 'numbers'}, '比例': {'ratio'}, '成堆列量': {' in it, how many ', 'group', 'pile', 'row', 'stack'}}
 
 def 試(q, 族們=族們):

@@ -2,7 +2,7 @@
 from __future__ import annotations
 import re
 import 螺旋語 as 語
-from 基本.查 import 字的用處, 查行, 看不懂
+from 基本.查 import 字的用處, 查行, 用處的字, 看不懂
 _不全 = {'not', 'almost', 'nearly', 'hardly', 'practically'}
 
 def _是每(字: str) -> bool:
@@ -126,11 +126,18 @@ def 換句(句: str, 記: dict) -> str:
         尾 = 句[迄:]
     else:
         幾 = min([p for p in 記['吃'] if p < 名起], default=名起)
-        修 = [int(m['位']) for m in 語.取欄(原, '修') if m['號'] == 記['底']]
+        多說 = 用處的字('又一份') | 用處的字('其餘') if 幾 < 名起 else set()
+        修們 = [m for m in 語.取欄(原, '修') if m['號'] == 記['底'] and m['修'].lower() not in 多說]
+        修 = [int(m['位']) for m in 修們]
+        另們 = [int(m['位']) for m in 語.取欄(原, '修') if m['號'] == 記['底'] and m['修'].lower() in 多說 and (int(m['位']) < 幾)]
         定 = next((int(m['位']) for m in 語.取欄(原, '提到') if m['號'] == 記['底'] and m['怎麼'] == '前面的' and m['位'].isdigit() and (int(m['位']) < 幾)), 幾)
+        if 另們 and min(另們) < 定:
+            定 = min(另們)
+            定 = 定 - 4 if 句[:定].lower().endswith('the ') else 定
         前文 = 句[:定]
-        if 修:
+        if 修 and (min(修) < 幾 or 幾 == 名起 or {m['修'] for m in 修們} & (用處的字('又一份') | 用處的字('其餘'))):
             return ''
+        詞 = {**詞, '原形': 句[min(修):名起] + 詞['原形']} if 修 else 詞
         誰的 = [r['依據'] for r in 語.取欄(原, '角') if r['號'] == 記['底'] and r['角色'] == '屬']
         if 誰的 and (not (len(誰的) == 1 and 幾 < 名起 and (前文.strip() == 誰的[0]))):
             return ''

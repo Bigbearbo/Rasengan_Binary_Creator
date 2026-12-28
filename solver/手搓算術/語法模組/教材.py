@@ -66,24 +66,13 @@ def _上線表() -> dict:
         except (OSError, ValueError):
             _快['上線'] = {}
     return _快['上線']
-退回檔 = 夾 / '退回中.json'
-
-def 退回表() -> dict:
-    if '退回' not in _快:
-        try:
-            _快['退回'] = json.loads(退回檔.read_text(encoding='utf-8'))
-        except (OSError, ValueError):
-            _快['退回'] = {}
-    return _快['退回']
 
 def 上線(名: str) -> bool:
     強 = os.environ.get('教材_驗', '')
     if 強 and (強 == '*' or 名 in 強.split(',')):
         return True
-    if 名 in 退回表():
-        return False
     e, d = (找(名), _上線表().get(名) or {})
-    return bool(e and (not e['缺檔']) and (d.get('過') or d.get('冒煙')) and (d.get('雜湊') == 一題內記住.取('教材雜湊', 名, lambda: 雜湊(e))))
+    return bool(e and (not e['缺檔']) and d.get('過') and (d.get('雜湊') == 一題內記住.取('教材雜湊', 名, lambda: 雜湊(e))))
 
 def 冒煙(名們, 印=print) -> dict:
     表 = {}
@@ -249,9 +238,6 @@ def 驗(名們=None, 寫=True, 印=print) -> dict:
     表, 新 = (dict(_上線表()), {})
     for e in 掃():
         if 名們 and e['名'] not in 名們:
-            continue
-        if e['名'] in 退回表():
-            印(f"{e['種']}／{e['名']}：退回中，略過（{退回表()[e['名']]}）")
             continue
         結 = 驗一(e, 印)
         新[e['名']] = {'種': e['種'], '過': 結['過'], '對': 結['對'], '題數': 結['題數'], '雜湊': 雜湊(e), '時': time.strftime('%m-%d %H:%M')}

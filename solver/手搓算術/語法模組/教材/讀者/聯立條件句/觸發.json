@@ -12,9 +12,7 @@
  "題文": [
   "(?i)\\b(?:sum of (?:two|2|three|3) numbers|(?:two|2) numbers (?:add up|have a difference|have a sum|equal|sum to))\\b",
   "(?i)\\b(?:tickets|passes|vouchers)\\s+(?:in total\\s+)?(?:totaling|for)\\b",
-  "(?i)\\bbuying\\s+\\d+(?:\\.\\d+)?\\s+[a-zA-Z]+\\s+and\\s+\\d+(?:\\.\\d+)?\\s+[a-zA-Z]+\\s+costs\\b",
-  "(?i)\\b(?:two|three|four|five|six|seven|eight|nine|ten|\\d+)\\s+[a-z]+(?:\\s+[a-z]+)?\\s+and\\s+(?:two|three|four|five|six|seven|eight|nine|ten|\\d+)\\s+[a-z]+(?:\\s+[a-z]+)?\\s+(?:costs?|totals?)\\s+\\$?\\d+",
-  "(?i)\\bthe\\s+sum\\s+of\\s+(?:three|four|five|\\d+)\\s+consecutive\\s+integers\\s+is\\s+-?\\d+"
+  "(?i)\\bbuying\\s+\\d+(?:\\.\\d+)?\\s+[a-zA-Z]+\\s+and\\s+\\d+(?:\\.\\d+)?\\s+[a-zA-Z]+\\s+costs\\b"
  ],
  "句型": [
   {
@@ -79,15 +77,7 @@
   },
   {
    "型": "linear_2x2_eq",
-   "regex": "(?i)^(?:(?:together|altogether|in\\s+total),?\\s+)?(?:(?:and\\s+)?buying\\s+)?(?P<a1>\\d+(?:\\.\\d+)?)\\s+(?P<n1>[a-zA-Z]+(?:\\s+[a-zA-Z]+)?)\\s+and\\s+(?P<b1>\\d+(?:\\.\\d+)?)\\s+(?P<n2>[a-zA-Z]+(?:\\s+[a-zA-Z]+)?)\\s+(?:costs?|totals?)(?:\\s+a\\s+total\\s+of)?\\s+(?:(?P<sym>\\$)(?P<c1s>\\d+(?:\\.\\d+)?)|(?P<c1>\\d+(?:\\.\\d+)?)(?:\\s+(?P<curr>dollars?|cents?|euros?|pounds?))?)(?:\\s+(?:in\\s+total|altogether|together))?\\.?$"
-  },
-  {
-   "型": "linear_unit_price",
-   "regex": "(?i)^(?:(?:each|one|1|a|an)\\s+(?P<n1>[a-zA-Z]+(?:\\s+[a-zA-Z]+)?)\\s+costs?|the\\s+(?:cost|price)\\s+of\\s+(?:each|one|1|a|an)\\s+(?P<n1b>[a-zA-Z]+(?:\\s+[a-zA-Z]+)?)\\s+is)\\s+(?:(?P<sym>\\$)(?P<vs>\\d+(?:\\.\\d+)?)|(?P<v>\\d+(?:\\.\\d+)?)(?:\\s+(?P<curr>dollars?|cents?|euros?|pounds?))?)\\.?$"
-  },
-  {
-   "型": "consecutive_sum",
-   "regex": "(?i)^the\\s+sum\\s+of\\s+(?P<cnt>3|4|5|three|four|five)\\s+consecutive\\s+integers\\s+is\\s+(?P<total>-?\\d+)\\.?$"
+   "regex": "(?i)^(?:and\\s+)?buying (?P<a1>\\d+(?:\\.\\d+)?) (?P<n1>[a-zA-Z]+) and (?P<b1>\\d+(?:\\.\\d+)?) (?P<n2>[a-zA-Z]+) costs \\$?(?P<c1>\\d+(?:\\.\\d+)?)\\.?$"
   }
  ],
  "問型_大數": [

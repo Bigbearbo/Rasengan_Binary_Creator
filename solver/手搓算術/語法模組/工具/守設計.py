@@ -111,8 +111,8 @@ def 讀者名(根: Path) -> tuple:
     if not p.exists():
         return (set(), set())
     d = json.loads(p.read_text(encoding='utf-8'))
-    讀 = {x.split(':')[0] for x in d['讀者們'] + d['拆句們'] + d.get('看表拆句們', []) + [d['沒人認才叫']]}
-    return (讀, set(d['事實種類們']))
+    讀 = {x.split(':')[0].split('.')[-1] for x in d['讀者們'] + d['拆句們'] + d.get('看表拆句們', []) + [d['沒人認才叫']]}
+    return (讀, {x.split('.')[-1] for x in d['事實種類們']})
 
 def 方言們(根: Path) -> dict:
     return {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in sorted((根 / '工具' / '方言表').glob('*.json'))}
@@ -871,6 +871,11 @@ def 主(a: list) -> int:
     報 = 查(根)
     if '--比' not in a:
         報 = [x for x in 報 if x['規則'] != '一種行兩個意思' or x['鍵'].startswith('重:')]
-    return 印(新多的(報, 查(Path(取('--比')))) if '--比' in a else 報)
+    果 = 印(新多的(報, 查(Path(取('--比')))) if '--比' in a else 報)
+    if '--比' in a:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import 誰自己認
+        誰自己認.印提醒(誰自己認.比夾(根, Path(取('--比')).resolve()))
+    return 果
 if __name__ == '__main__':
     raise SystemExit(主(sys.argv[1:]))

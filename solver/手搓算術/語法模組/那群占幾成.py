@@ -15,7 +15,7 @@ _幾個 = [re.compile(x) for x in (f'^(?P<處>{_群}) (?:has|had|have) (?P<數>{
 _占 = re.compile(f'^(?:They|These|Those|This|That|It|(?:(?:The|These|Those) )?(?P<指>[A-Za-z]+)) (?:{_是占}) (?P<成>{_成}) of {_全}\\.$')
 _先說成 = re.compile(f'^(?:In (?P<處二>{_群}), )?(?P<成>{_成}) of (?:all )?the (?P<全>[a-z]+){_在群} {_做}\\.$')
 _那是 = re.compile(f'^(?:That|This|It) (?:is|are|was|equals) (?P<數>{_數}) (?P<物>[a-z]+)\\.$')
-_做了幾個 = re.compile(f'^(?P<誰>[A-Z][a-z]+|(?:The|His|Her) [a-z]+) (?P<動>(?:(?:has|have|had) )?[a-z]+(?: away| out)?) {_數} (?P<物>[a-z]+)(?P<尾>, which (?:is|was) .+)?\\.$')
+_做了幾個 = re.compile(f'^(?P<誰>[A-Z][a-z]+|(?:The|His|Her) [a-z]+) (?P<動>(?:(?:has|have|had) )?[a-z]+(?: away| out)?) {_數} (?P<物>[a-z]+)(?: (?:on|in|at|last|this) [^,.]+| yesterday| today)?(?P<尾>, which (?:is|was) .+)?\\.$')
 _那是幾成 = re.compile(f'^(?:This|That|, which) (?:is|was) (?P<成>{_成}|an? (?:third|quarter|fourth|fifth|sixth|eighth|tenth)) of (?:all )?(?P<全>(?:his|her|their|its) [a-z]+)\\.$')
 _一句說完 = [(re.compile(x), 換) for x, 換 in ((f'^([^,]*\\d[^,]*), which (?:{_是占}) ({_成} of [^,]+)\\.$', '\\1. This is \\2.'), (f'^({_數} [a-z]+), or ({_成} of [^,]+), ([a-z][^,]*)\\.$', '\\1 \\3. This is \\2.'), (f'^(?:The )?({_數} [a-z]+) (?:who|that) ([a-z][^,]*?) (?:{_是占}) ({_成} of [^,]+)\\.$', '\\1 \\2. This is \\3.'))]
 
@@ -62,15 +62,18 @@ def 做的是幾成(題: str) -> str:
     做成 = [_做的是幾成(甲, 乙) for 甲, 乙 in zip(句們, 句們[1:])]
     return ' '.join([句們[0], *(新 or 舊 for 新, 舊 in zip(做成, 句們[1:]))]) if any(做成) else 題
 
-def _另一半的問句(前句, 物, 全, 問):
+def _另一半的問句(前句, 物, 全, 問, 處=''):
     if not 物 or not 全:
         return 問
-    m = re.fullmatch('(?i)(?:a|an|the) ([a-z]+) (?:has|holds|contains) ([a-z]+) and ([a-z]+)\\.', 前句)
+    m = re.fullmatch('(?i)(?:a|an|the) ([a-z]+) (?:has|holds|contains) (?:only )?([a-z]+) and ([a-z]+)\\.', 前句)
     q = re.fullmatch('(?i)How many ([a-z]+) (?:are there|are in (?:the|this) ([a-z]+)|does the ([a-z]+) (?:hold|have now))\\?', 問)
     if not m or not q or (q[2] or q[3] or m[1]).lower() != m[1].lower():
         return 問
     if {物, q[1]} != {m[2], m[3]} or 物 == q[1] or (not all((_是那一類(x, 全) for x in (物, q[1])))):
         return 問
+    if 處 and 處.lower().split(' ', 1)[-1] != m[1].lower():
+        from 事實種類 import 分不清
+        raise 分不清(f'{物} 說的是 {處} 的，問的是 {m[1]} 的，是不是同一群沒說')
     return f'How many {全} are not {物}?'
 
 def 照題(題: str) -> str:
@@ -90,7 +93,7 @@ def 照題(題: str) -> str:
                 新 = _說好({'數': 甲['數'], '物': 乙['全'], '做': 乙['做'], '處': 乙['處'] or 乙['處二'] or 甲.get('處')}, 乙['成'], 乙['全'], '', 問)
         if 新:
             if i == 1 and len(句們) == 4 and 甲 and (not 甲.get('做')) and ('全' in 乙.re.groupindex):
-                問 = _另一半的問句(句們[0], 甲['物'], 乙['全'], 問)
+                問 = _另一半的問句(句們[0], 甲['物'], 乙['全'], 問, 甲.get('處') or '')
                 if 問 != 句們[-1]:
                     return ' '.join([新, 問])
             return ' '.join([*句們[:i], 新, *句們[i + 2:]])

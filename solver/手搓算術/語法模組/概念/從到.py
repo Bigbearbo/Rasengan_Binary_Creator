@@ -12,6 +12,8 @@ def _有(文: str, 們) -> bool:
     return any((re.search(f'(?i)(?<![\\w-]){re.escape(w)}(?![\\w-])', 文) for w in 們))
 
 def 照題(題: str) -> str:
+    if __import__('概念.時刻和編號', fromlist=['只用幾號']).只用幾號(題):
+        return 題
     return _認(題)[0] or 題
 
 def 缺什麼(題: str) -> str:

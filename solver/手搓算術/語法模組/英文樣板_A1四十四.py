@@ -178,6 +178,131 @@ def _人類(w):
         return A42._同快查(A42._單(w.lower()), 'person')
     except Exception:
         return False
+
+def 百分比補集寬(q):
+    p = A42.拆(q)
+    if not p:
+        return None
+    陳, 問 = p
+    文 = ' '.join(陳)
+    if len(A42._數們(文 + ' ' + 問)) != 2:
+        return None
+    m = re.search(f'(?i)\\b{_N}% of the ([a-z]+) (?:are|were) ([a-z]+)\\b', 文)
+    if not m:
+        return None
+    P, G, A = (Fraction(m.group(1)) / 100, m.group(2), m.group(3))
+    後 = 文[m.end():]
+    mb = re.search(f'(?i)^,? and (?:there (?:are|were) )?{_N} (?:([a-z]+) (?:are|were) )?([a-z]+)\\.?\\s*$', 後) or re.search(f'(?i)^\\.\\s*(?:If )?there (?:are|were) {_N} ()([a-z]+)\\b[^.]*\\.?,?\\s*$', 後) or re.search(f'(?i)^\\.\\s*If {_N} ([a-z]+) (?:are|were) ([a-z]+),?\\s*$', 後)
+    if not mb or not 0 < P < 1:
+        return None
+    N, G2, B = (Fraction(mb.group(1)), mb.group(2), mb.group(3))
+    if G2 and (not _同詞(G2, G)):
+        return None
+    if _同詞(A, B) or _同詞(B, G):
+        return None
+    if not G2:
+        a, b, g = (A42._單(w.lower()) for w in (A, B, G))
+        if not (_人類(a) and _人類(b) or (A42._同快查(a, g) and A42._同快查(b, g))):
+            return None
+    T = N / (1 - P)
+    問 = 問.strip()
+    mq = re.fullmatch('(?i)how many ([a-z]+) (?:are|were) (?:there|(?:in|on|at) the [a-z ]+)\\?', 問)
+    if mq and _同詞(mq.group(1), A):
+        v, 求 = (T * P, A)
+    else:
+        mq = re.fullmatch('(?i)how many ([a-z]+) (?:does|do|did) the [a-z ]+ have(?: in total| altogether| in all)?\\?', 問) or re.fullmatch('(?i)how many ([a-z]+) (?:are|were) (?:there )?(?:in|on|at) the [a-z ]+ (?:in total|altogether|in all)\\?', 問) or re.fullmatch('(?i)what is the total number of ([a-z]+)(?: (?:at|in|on) the [a-z ]+)?\\?', 問)
+        if not mq or not _同詞(mq.group(1), G):
+            return None
+        v, 求 = (T, G)
+    if T.denominator != 1 or v.denominator != 1:
+        return None
+    return _ok(v, [f'短句：{G} 只分 {A}／{B} 兩類（補集）；{A}＝{P}×T；{B}＝{N}', f'等式：(1−{P})×T＝{N} → T＝{T}', f'所求：{求}＝{v}'])
+
+def 正確率反推(q):
+    p = A42.拆(q)
+    if not p:
+        return None
+    陳, 問 = p
+    文 = ' '.join(陳)
+    if len(A42._數們(文 + ' ' + 問)) != 2:
+        return None
+    m = re.search(f'(?i)\\b(?:answered|got|solved) {_N} ([a-z]+) (?:correctly|right|correct)\\b', 文)
+    mp = re.search(f'(?i)\\b(?:got|scored|earned) (?:a )?{_N}%|\\bscore was {_N}%', 文)
+    if not (m and mp):
+        return None
+    N, X = (Fraction(m.group(1)), m.group(2))
+    P = Fraction(mp.group(1) or mp.group(2)) / 100
+    mq = re.fullmatch('(?i)what (?:was|is) the total number of ([a-z]+)(?: on the [a-z]+)?\\?', 問.strip()) or re.fullmatch('(?i)how many ([a-z]+)(?: in total| total)? (?:were|are) (?:there )?on the [a-z]+(?: in total)?\\?', 問.strip())
+    if not mq or not _同詞(mq.group(1), X) or (not 0 < P <= 1):
+        return None
+    v = N / P
+    if v.denominator != 1:
+        return None
+    return _ok(v, [f'短句：答對 {X}＝{N}；答對率＝{P}', f'等式：{P}×T＝{N} → T＝{v}'])
+
+def 百分比分割差寬(q):
+    p = A42.拆(q)
+    if not p:
+        return None
+    陳, 問 = p
+    文 = ' '.join(陳)
+    if len(A42._數們(文 + ' ' + 問)) != 3:
+        return None
+    m = re.search(f'(?i)\\b{_N}% of the ([a-z]+) are ([a-z]+), {_N}% are ([a-z]+),? and the (?:rest|remainder|remaining(?: [a-z]+)?) (?:are|were) ([a-z]+)\\b', 文)
+    if not m:
+        return None
+    G = m.group(2)
+    mw = re.match(f'(?i)with {_N} ([a-z]+) in total, ', 問.strip())
+    if mw:
+        文, 問 = (文 + ' ' + mw.group(0).rstrip(', ') + '.', 問.strip()[mw.end():])
+    mt = re.search(f'(?i)\\bthere (?:are|were) {_N} ([a-z]+)\\b', 文) or re.search(f'(?i)\\bwith {_N} ([a-z]+) in total\\b', 文) or re.search(f'(?i)\\bif {_N} ([a-z]+) (?:attended|came|showed up|visited|went)\\b', 文)
+    if not mt:
+        return None
+    G2 = mt.group(2)
+    if not (_同詞(G2, G) or (G2.lower() == 'people' and _人類(G))):
+        return None
+    T = Fraction(mt.group(1))
+    組 = {m.group(3).lower(): Fraction(m.group(1)) / 100, m.group(5).lower(): Fraction(m.group(4)) / 100}
+    組[m.group(6).lower()] = 1 - sum(組.values())
+    if 組[m.group(6).lower()] < 0:
+        return None
+    mq = re.fullmatch('(?i)how many (more|fewer) ([a-z]+) are there than ([a-z]+)\\?', 問.strip())
+    if not mq:
+        return None
+    a = next((k for k in 組 if _同詞(k, mq.group(2))), None)
+    b = next((k for k in 組 if _同詞(k, mq.group(3))), None)
+    if not a or not b or a == b:
+        return None
+    v = (組[a] - 組[b]) * T * (1 if mq.group(1).lower() == 'more' else -1)
+    if v <= 0 or v.denominator != 1:
+        return None
+    return _ok(v, [f'短句：{k}＝{p}×{T}＝{p * T}' for k, p in 組.items()] + [f'所求：{a}−{b}＝{v}'])
+
+def 部分補集寬(q):
+    p = A42.拆(q)
+    if not p:
+        return None
+    陳, 問 = p
+    文 = ' '.join(陳)
+    if len(A42._數們(文 + ' ' + 問)) != 2:
+        return None
+    m = re.search('(?i)\\bout of the (\\d+) ([a-z]+) (?:who|that) (showed up|attended|came|arrived)\\b[^,.]*, (\\d+/\\d+|\\d+(?:\\.\\d+)?%) (?:of them )?(?:were|are) ([a-z]+(?: [a-z]+)?)\\.', 文)
+    if not m:
+        return None
+    N, X = (Fraction(m.group(1)), m.group(2))
+    k = m.group(4)
+    K = Fraction(k[:-1]) / 100 if k.endswith('%') else Fraction(k)
+    A = m.group(5).lower()
+    mq = re.fullmatch('(?i)how many ([a-z]+) (?:were|are) not ([a-z]+(?: [a-z]+)?)\\?', 問.strip())
+    if not mq or mq.group(2).lower() != A or (not 0 < K < 1):
+        return None
+    Y = mq.group(1)
+    if not (_同詞(Y, X) or (_人類(X) and Y.lower() in ('attendees', 'attendee', 'guests', 'people') and m.group(3))):
+        return None
+    v = N * (1 - K)
+    if v.denominator != 1:
+        return None
+    return _ok(v, [f'短句：{X}（{m.group(3)}）＝{N}；{A}＝{K}×{N}', f'所求：不是 {A}＝{N}×(1−{K})＝{v}（{Y}＝{m.group(3)} 的人）'])
 _每件價 = 'at \\$\\d+(?:\\.\\d+)? each'
 _序改 = (('時序帳', '^([A-Z][a-z]+) (?:received|started with|starts with|began with|was given|owns|carries|holds|keeps|collected|gathered) (\\$\\d+(?:\\.\\d+)?|\\d+ [a-z]+(?: [a-z]+)?)(?: (?:in (?:his|her|their)|at the|on (?:his|her|the)|over the) [a-z]+)?\\.', '\\1 has \\2.', '起點說法（received／started with／owns／carries／collected…）→ has', None), ('時序帳', '\\bspent (\\d+/\\d+) of (?:the money|her money|his money|it) on ([a-z ]+?) and (?:then )?(?:paid|spent) (\\$\\d+(?:\\.\\d+)?) (?:for|on) ', 'spent \\1 of it on \\2 and another \\3 on ', 'spent K of the money on A and then paid $N for B → spent K of it on A and another $N on B', None), ('時序帳', 'How much money is left\\?$', 'How much money does {S} have left?', 'How much money is left? → How much money does S have left?', None), ('時序帳', '\\bdoes ([A-Z][a-z]+|he|she|they) (?:still own|have now)\\?$', 'does \\1 have?', 'still own／have now → have', None), ('時序帳', "How many ([a-z]+(?: [a-z]+)?) are in ([A-Z][a-z]+)['’]s [a-z]+\\?$", 'How many \\1 does \\2 have?', "are in S's pocket → does S have", None), ('錢買', '\\b(?:purchases|buys|orders) (\\d+ [a-z ]+?) (?:priced at|costing) \\$(\\d+(?:\\.\\d+)?) (?:apiece|each)\\b', 'buys \\1 that cost $\\2 each', 'purchases N X priced at $C apiece／costing $C each → buys N X that cost $C each', None), ('錢買', '\\b(He|She) also (?:adds|buys|gets|grabs) an? \\$(\\d+(?:\\.\\d+)?) ([a-z]+(?: [a-z]+)?)(?: to (?:his|her) cart)?\\.', '\\1 also buys $\\2 in \\3s.', 'He also adds a $C X (to his cart) → He also buys $C in Xs', None), ('錢買', 'What is the total (?:amount (?:he|she) spends|amount spent)\\?$', 'How much does {S} spend?', 'What is the total amount he spends／spent → How much does S spend?', '\\$\\d'), ('百分比餘集', '^(?:A|The) ([a-z]+) (?:owns|has|holds|contains) (\\d+) ([a-z]+)\\.', 'There are \\2 \\3 in the \\1.', 'A library owns N books → There are N books in the library', '(?i)\\b(?:the rest|all the remaining|the remaining) '), ('百分比餘集', '\\bAll the remaining ([a-z]+) are ', 'The rest of the \\1 are ', 'All the remaining X are → The rest of the X are', None), ('少比', '\\b([A-Z][a-z]+) (?:keeps|owns|holds) (twice|half|three times|four times|five times) the number of ([a-z]+) that ([A-Z][a-z]+) does\\b', '\\1 has \\2 as many \\3 as \\4', 'S keeps K the number of X that T does → S has K as many X as T', None), ('少比', '\\b([A-Z][a-z]+) counted (\\d+) ([a-z]+) in (?:his|her|their) [a-z]+, and ([A-Z][a-z]+) counted ((?:twice|\\w+ times) as many \\3) in (?:his|hers|theirs)\\.', '\\1 has \\2 \\3, and \\4 has \\5.', 'S counted N X in his P, and T counted K as many X in hers → has', None), ('少比', 'How many fewer ([a-z]+) did ([A-Z][a-z]+) count than ([A-Z][a-z]+)\\?$', 'How many fewer \\1 does \\2 have than \\3?', 'did S count → does S have', None), ('屬性個數', '(?:What is the total number of (?:animal )?legs(?: they have)?\\?|Count all the animal legs\\.|Find the total number of legs\\.)$', 'How many legs do they have?', 'total number of legs／Count all the legs → How many legs do they have?', None), ('清單單價合計', '\\b(She|He|They) (?:purchases|gets|picks up|grabs)\\b', '\\1 buys', 'purchases／gets／picks up … at $N each → buys', _每件價), ('清單單價合計', '(?:What is (?:her|his|their) total cost|How much money does (?:he|she) need altogether|What is the total amount (?:she|he) pays)\\?$', 'How much does {S} spend in all?', 'total cost／need altogether／total amount she pays → How much does S spend in all?', _每件價), ('式差問', "\\b([A-Z][a-z]+) (?:owns|holds|gathered|collected) (\\w+) more ([a-z]+) than half (?:the number of \\3 ([A-Z][a-z]+) (?:has|owns|holds|collected|gathered)|of ([A-Z][a-z]+)['’]s \\3)\\.", lambda m: f'{m.group(1)} has {m.group(2)} more {m.group(3)} than half the number of {m.group(3)} {m.group(4) or m.group(5)} has.', "S owns／holds K more X than half of T's X → S has K more X than half the number of X T has", None), ('式差問', "How many more ([a-z]+) does ([A-Z][a-z]+) have (?:than|compared to) half of ([A-Z][a-z]+)['’]s \\1\\?$", 'How many more \\1 does \\2 have than half the number of \\1 \\3 has?', "compared to half of T's X → than half the number of X T has", None), ('式差問', "By how many ([a-z]+) does ([A-Z][a-z]+)['’]s total exceed half of ([A-Z][a-z]+)['’]s total\\?$", 'How many more \\1 does \\2 have than half the number of \\1 \\3 has?', "By how many X does S's total exceed half of T's total → 式差問", None), ('式差問', 'What is the difference between the number of ([a-z]+) ([A-Z][a-z]+) (?:holds|has|owns) and half the number of \\1 ([A-Z][a-z]+) (?:owns|has|holds)\\?$', 'How many more \\1 does \\2 have than half the number of \\1 \\3 has?', "difference between S's X and half of T's X → 式差問", None))
 _重入 = [0]
@@ -259,7 +384,7 @@ def 說法重讀(q):
         except Exception:
             pass
     return dict(r, 過程=改 + [f'改寫後：{t}'] + list(r.get('過程', [])))
-族們 = (('說法重讀', 說法重讀),)
+族們 = (('百分比補集寬', 百分比補集寬), ('正確率反推', 正確率反推), ('百分比分割差寬', 百分比分割差寬), ('部分補集寬', 部分補集寬), ('說法重讀', 說法重讀))
 
 def 試(q):
     if '--不要A1四十四樣板' in sys.argv or 全關():

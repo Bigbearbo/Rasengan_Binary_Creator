@@ -76,6 +76,9 @@ def 照題(題: str) -> str:
     import 做和休息
     import 長方水箱
     import 題文正規
+    from 讀者寫行 import 數們
+    if any(('/' in str(d.值) for x in 題文正規.切句(題) for d in 數們(x))):
+        return 題
     文 = 長方水箱.寫成數(re.sub('\\$(\\d[\\d,.]*\\d|\\d)', '\\1 dollars', re.sub('\\s+', ' ', 題.strip())))
     *句, 問 = 題文正規.切句(文)
     if (m := re.match('(?s)(?:(?:If|When|Since|Because) )?(?P<件>[^?]*\\d[^?]*), (?P<問>(?:by )?how (?:many|much|far|high) [^,?]*\\?)$', 問)):

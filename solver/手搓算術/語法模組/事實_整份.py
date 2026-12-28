@@ -41,7 +41,8 @@ def _做的那些推回去(物, 看):
     頭 = lambda 字: 看.原形(str(字).strip('"').split()[0].lower())
     做們 = [g for g in 們 if g[0] == '做量' and g[3] == 份們[0][3] and str(g[6]).isdigit() and (頭(g[4]) == 頭(份們[0][5]))]
     import 事實_份
-    單 = 事實_份.做的東西(做們[0], 看.提過) if len(做們) == 1 else ''
+    import 事實_取分
+    單 = 事實_份.做的東西(做們[0], 看.提過) if len(做們) == 1 and 事實_取分.同一次(做們[0], 份們[0], 看) else ''
     全 = int(做們[0][6]) / F(份們[0][6]) if 單 else F(1, 2)
     return (單, int(全), int(做們[0][6])) if 全.denominator == 1 else None
 

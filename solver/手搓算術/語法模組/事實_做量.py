@@ -330,7 +330,11 @@ def 配趟(事們, 角色) -> list:
         def 不能乘(t):
             時 = 新.get('時') if '時' in 新 else t.量.get('時')
             return isinstance(時, F) and 時 < _一天() and ((每時 or t.每時) == _一天()) or _在上班(速 or t.速, t.動, {動.lower()})
-        缺 = [t for t in 同人 if not 不能乘(t) and (_同一件 if 花 or t.花 else _同動作)(t.動, {動.lower()}) and (not (短 and '工時' in {(t.速 or [0])[0], (速 or [0])[0]})) and (not (地 and t.地 and (地 != t.地))) and (not set(新) & set(t.量)) and (not (速 and t.速)) and (not (回程 or 接著)) and (速 or t.速 or t.量)]
+
+        def 做完了(t):
+            時 = t.量.get('時')
+            return bool(t.速 and isinstance(t.速[1], F) and isinstance(時, F) and (not t.週幾) and (not 速) and isinstance(新.get(t.速[0]), F) and (新[t.速[0]] != t.速[1] * 時))
+        缺 = [t for t in 同人 if not 做完了(t) and (not 不能乘(t)) and (_同一件 if 花 or t.花 else _同動作)(t.動, {動.lower()}) and (not (短 and '工時' in {(t.速 or [0])[0], (速 or [0])[0]})) and (not (地 and t.地 and (地 != t.地))) and (not set(新) & set(t.量)) and (not (速 and t.速)) and (not (回程 or 接著)) and (速 or t.速 or t.量)]
         if 缺 and len(新) + bool(速) == 1 and (not 流 or (速 and all((not t.流 and (not t.速) and (set(t.量) == {'時'}) for t in 缺)))):
             中 = [next((t for t in reversed(缺) if t.主 == p), None) or 開(p, '走' if 類 == '走' else '做') for p in 人們]
         else:
@@ -746,6 +750,19 @@ class 做量(_做):
     def 變成(self, f, 看):
         if not 看.問 and '+' in str(看.換(f, 看.帳.填)[3]) and (對 := 合起來和比(f, 看)) and 各寫一筆(對[1], 看):
             return []
+        if '每個' in 性質(f):
+            幾 = next((d.值 for d in __import__('讀者寫行').數們(性質(f).get('共幾個', ''))), None)
+            import 螺旋語 as 語
+            from 基本.查 import 字的用處
+            問句 = next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), '')
+            問每個 = any(('每一個' in 字的用處(w) for w in re.findall('[a-z]+', 問句.lower())))
+            if 幾 is None:
+                raise 分不清(f"每一個 {性質(f)['每個']} 都做，有幾個沒說")
+            if 問每個:
+                率 = ['做率', *f[1:6], 性質(f)['每個'], f[6]]
+                看.抄來源(f, 率, '做')
+                return [率]
+            return super().變成([*f[:6], str(F(f[6]) * F(幾))], 看)
         return (None if 看.問 else 做幾分之幾(f, 看)) or super().變成(f, 看)
 
     def 整理(self, 事們, 要, 看):

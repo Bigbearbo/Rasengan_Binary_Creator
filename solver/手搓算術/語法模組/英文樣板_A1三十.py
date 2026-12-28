@@ -149,7 +149,70 @@ def _頻率期間表(期片, P, K, 週單位, c, v):
     表 = '\n'.join(['# 來源：A1三十:頻率期間（樣板旁路）', '名 人1 = 做的人 ; 人', 旁.名行('物1', 單, '可分'), 旁.名行('物2', '件', '可數 不可分'), f't0 量(人1, 物1, {式})', f't0 比較(人1.物2@t0, 人1.物1@t0, 量, 倍 {旁.字(c)})', '問 人1.物2@t0'])
     r = CS.模擬(表)[0]
     return 表 if r.get('判') == '答' and Fraction(r['值']) == Fraction(v) else None
-族們 = (('正比二量', 正比二量), ('頻率期間', 頻率期間))
+
+def 單量增減2(q):
+    if not _開('單量增減'):
+        return None
+    s = _句們(q)
+    if len(s) == 3 and s[2].endswith('?'):
+        基, 變, 問 = s
+    elif len(s) == 2 and s[1].endswith('?'):
+        基, 問 = s
+        變 = None
+    else:
+        return None
+    nb = re.findall(_NUMW, 基)
+    if len(nb) != 1 and 變 is not None:
+        return None
+    if 變 is not None:
+        N = _F(re.findall(_NUMW, 基)[0])
+        mv = re.fullmatch(f'(?:He|She|They|It) (?:spends|spent|gives|gave|eats|ate|uses|used|loses|lost|sells|sold|donates|donated) (?P<f>[a-z\\-]+|{_NUMW}%|{_NUMW}/{_NUMW}) of (?:that|it|them|his money|her money)\\.?', 變)
+        if not mv or not re.search('(?i)\\b(?:left|remain|remaining)\\b', 問) or re.search(_NUMW, 問):
+            return None
+        f = mv.group('f')
+        if f.lower() in _分數詞:
+            fr = _分數詞[f.lower()]
+        elif f.endswith('%'):
+            fr = _F(f[:-1]) / 100
+        elif '/' in f:
+            a, b = f.split('/')
+            fr = Fraction(int(a), int(b))
+        else:
+            return None
+        if not 0 < fr < 1:
+            return None
+        v = N * (1 - fr)
+        return _ok(v, f'短句：基準 {N}；花掉／用掉 {fr}', f'式：{N}*(1-{fr})', f'答：{v}')
+    m = re.search(f'(?i)\\b(?:was|were|is|are)\\s+(?:increased|raised|decreased|reduced|lowered)\\s+by\\s+(?P<p>{_NUMW})%', 基)
+    if not m or not re.search('(?i)\\bnew\\b', 問) or len(re.findall(_NUMW, 基)) != 2 or re.search(_NUMW, 問):
+        return None
+    N = None
+    for x in re.findall(f'\\$({_NUMW})', 基):
+        N = _F(x)
+    if N is None:
+        return None
+    P = _F(m.group('p')) / 100
+    sign = 1 if re.search('(?i)increased|raised', m.group(0)) else -1
+    v = N * (1 + sign * P)
+    return _ok(v, f"短句：基準 {N}；{('增' if sign > 0 else '減')} {P}", f"式：{N}*(1{('+' if sign > 0 else '-')}{P})", f'答：{v}')
+
+def 列平均(q):
+    if not _開('列平均'):
+        return None
+    s = _句們(q)
+    if len(s) != 2 or not re.fullmatch('(?i)what is (?:his|her|their|the) (?:average|mean)(?: [a-z]+)?\\?', s[1]):
+        return None
+    m = re.search(f'\\b((?:{_NUMW}(?:, and |, | and ))+{_NUMW})\\b', s[0])
+    if not m:
+        return None
+    xs = [_F(x) for x in re.findall(_NUMW, m.group(1))]
+    if len(re.findall(_NUMW, s[0])) != len(xs) or len(xs) < 3:
+        return None
+    v = sum(xs) / len(xs)
+    if (v * 10).denominator != 1:
+        return None
+    return _ok(v, f"短句：列出 {len(xs)} 個數 {'、'.join((str(x) for x in xs))}", f'式：總和 {sum(xs)} ÷ {len(xs)}', f'答：{v}')
+族們 = (('正比二量', 正比二量), ('頻率期間', 頻率期間), ('單量增減', 單量增減2), ('列平均', 列平均))
 觸發詞 = {'列平均': {'average', 'mean'}, '正比二量': {'for', 'in', 'into', 'over', 'within'}}
 
 def 試(q):

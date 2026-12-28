@@ -502,7 +502,7 @@ def _跟店買(f: list, 表: list, 看, 問的人) -> list:
     if f[0] != '移轉' or f[3] != '外' or 看.動詞(f) not in 動作是('買') or (f[4] not in 提過) or (提過[f[4]].類 != '人') or (提過[f[4]].字 in 機構主人._載()['機構']) or 是店(f[4]):
         return f
     有的 = {g[3] for g in 表 if g[0] == '量' and g[4] == f[5] and (g[3] in 提過)}
-    店們 = {p for p in 有的 if 是店(p)} or {p for p in 有的 if len(有的) == 1 and (p in 問的人 or (問的人 and (not {*問的人} & {*提過}) and 提過[p].字[:1].islower())) and (p != f[4]) and ('剩下' in 看.問法)}
+    店們 = {p for p in 有的 if 是店(p)} or {p for p in 有的 if len(有的) == 1 and (p in 問的人 or (問的人 and (not {*問的人} & {*提過}) and 提過[p].字[:1].islower())) and (p != f[4]) and ('剩下' in 看.問法) and ('裡' not in f[1])}
     return [*f[:3], *店們, *f[4:]] if len(店們) == 1 else f
 
 def 另外拿過(人: str, 表: list, 除了: str, 物: str) -> bool:
@@ -516,7 +516,7 @@ def 先有才吃(主: str, f: list, 表: list) -> bool:
 
 def _吃別人那堆(f: list, 表: list, 看, 問的人) -> str:
     import 文法部件
-    if f[0] != '移轉' or f[4] != '外' or '剩下' not in 看.問法 or (not 文法部件.弄掉東西(看.動詞(f))) or _自己帶的(f, 看):
+    if f[0] != '移轉' or f[4] != '外' or '剩下' not in 看.問法 or (not 文法部件.弄掉東西(看.動詞(f))) or _自己帶的(f, 看) or ('裡' in f[1]):
         return ''
     有 = {g[3] for g in 表 if g[0] == '量' and g[4] == f[5]} | {g[4] for g in 表 if g[0] == '移轉' and g[5] == f[5] and (g[1] != f[1])} - {'外'}
     處 = 有.pop() if len(有) == 1 else ''

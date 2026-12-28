@@ -143,7 +143,8 @@ def 答(題: str) -> tuple:
         from .群和份 import _什麼人都可能是
         if 上[2] in {*_什麼人都可能是(), 'animal', '動物', '人', 'people', 'person'} and any((id(n) not in 用 and 料們[k].型別(n['跟']) == 料們[上[0]].型別(上[1]['跟']) for k, n, _, _ in 光)):
             raise 不乘('還有別的數也是同一群')
-        值 = F(int(上[1]['值']) * int(下[1]['值'])) if 乘 else F(int(上[1]['值']), int(下[1]['值']) or 1)
+        只問一份 = 乘 and any((_名(問料, x) == 每名 and 問料.詞[x]['單複'] == '單' for x in 問料.詞))
+        值 = F(int(下[1]['值'])) if 只問一份 else F(int(上[1]['值']) * int(下[1]['值'])) if 乘 else F(int(上[1]['值']), int(下[1]['值']) or 1)
         if 值.denominator != 1 or 下[1]['值'] == '0':
             raise 不乘('除不盡，最後那一份怎麼算沒說')
         行們 = [r for _, _, r in 傳行.傳(句, 基本們=底).行 if 語.種類(r) in ('有', '每份')]

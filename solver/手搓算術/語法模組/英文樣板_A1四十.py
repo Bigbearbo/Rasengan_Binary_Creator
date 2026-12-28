@@ -166,6 +166,69 @@ def 量綱鏈(q):
     if v <= 0:
         return None
     return _ok(v, ['短句：' + '；'.join((f"{t}（{'·'.join((f'{k}^{e}' for k, e in d.items()))}）" for _, d, t in 因)), '等式：全部相乘；時間單位查 知識庫 換算 換成 second 消去', f'所求：{v} {剩}'], '【量綱鏈】')
+
+def 率差(q):
+    if not 開('率差'):
+        return None
+    s = 正規(q)
+    句 = _句(s)
+    問 = 句[-1]
+    率們 = list(re.finditer(f"\\b([A-Z][a-z]+)(?:'s [a-z]+)? (?:can |could )?([a-z]+) (?:at )?{N} ([a-z]+)(?:/| per | a | an | each )([a-z]+)\\b", s))
+    if len(率們) != 2:
+        return None
+    (A, vA, a, UA, TA), (B, vB, b, UB, TB) = (m.groups() for m in 率們)
+    if A == B or _u(UA) != _u(UB) or _u(TA) != _u(TB) or (not _是時(TA)):
+        return None
+    m = re.fullmatch(f'(?i)how many more ([a-z]+) (?:can|could|will|does|do) ([A-Z][a-z]+) [a-z]+ than ([A-Z][a-z]+)(?: does| can)? in (an|a|one|{N[1:-1]}) ([a-z]+)\\?', 問)
+    mh = re.fullmatch(f'After {N} ([a-z]+), how much (higher|farther|further) will ([A-Z][a-z]+) be than ([A-Z][a-z]+)\\?', 問)
+    if m:
+        U, P, Q, n, T = m.groups()
+        if _u(U) != _u(UA):
+            return None
+        n = Fraction(1) if n.lower() in ('an', 'a', 'one') else _F(n)
+    elif mh:
+        n, T, _, P, Q = mh.groups()
+        n = _F(n)
+        if _比值(UA, 'inch') is None and _比值(UA, 'meter') is None and (_u(UA) not in ('meter', 'kilometer', 'mile', 'foot')):
+            return None
+    else:
+        return None
+    if {P, Q} != {A, B}:
+        return None
+    if len(_數(s)) != 2 + len(_數(問)):
+        return None
+    k = _比值(T, TA)
+    if k is None:
+        return None
+    r = {A: _F(a), B: _F(b)}
+    v = (r[P] - r[Q]) * n * k
+    if v <= 0:
+        return None
+    return _ok(v, [f'短句：{A} 每 {TA} {a} {UA}；{B} 每 {TA} {b} {UB}', f'短句：時長＝{n} {T}＝{n * k} {TA}（知識庫 換算）', f'所求：({r[P]}−{r[Q]})×{n * k}＝{v}'])
+
+def 單率多段(q):
+    if not 開('單率多段'):
+        return None
+    s = 正規(q)
+    if len(_人名(s)) > 1:
+        return None
+    問 = _句(s)[-1]
+    mr = list(re.finditer(f'(?i)\\b(?:earns|makes|is paid|gets paid|gets|charges|earned|made) \\${N} (?:per|an|a) ([a-z]+)\\b', s))
+    if len(mr) != 1:
+        return None
+    R, T = (_F(mr[0].group(1)), mr[0].group(2))
+    段 = list(re.finditer(f'\\b{N} ({T}s?) on ([A-Z][a-z]+)\\b', s))
+    if len(段) < 2 or len(_數(s)) != 1 + len(段):
+        return None
+    if not re.search('(?i)\\bhow much (?:money )?(?:did|does|will|has) (?:she|he|[A-Z][a-z]+) (?:earn|make|made|earned)\\b', 問):
+        return None
+    日 = [m.group(3) for m in 段]
+    問日 = re.findall('\\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\\b', 問)
+    if 問日 and set(問日) != set(日):
+        return None
+    Σ = sum((_F(m.group(1)) for m in 段))
+    v = R * Σ
+    return _ok(v, [f'短句：每 {T} ${R}', '短句：' + '＋'.join((f'{m.group(1)}({m.group(3)})' for m in 段)) + f'＝{Σ} {T}', f'所求：{R}×{Σ}＝{v}'])
 _拿 = '(?:gave|gives|give|ate|eats|eat|used|uses|use|sold|sells|sell|lost|loses|lose|took|takes|take|removed|removes|scare|scares|scared|spent|spends|unloaded|ordered|walk out|walked out|quit|quits|catches|caught|eaten|given away|gives away|gave away|tore off|tears off|tore|broke|breaks)'
 _剩詞 = "(?:the remaining(?: (?!to\\b|for\\b|from\\b|in\\b|on\\b|at\\b|by\\b|with\\b|were\\b|are\\b|is\\b|was\\b)[a-z]+)?|the remainder|the rest|what's left|what is left|what remains|what remained|the [a-z]+ left)"
 
@@ -424,6 +487,35 @@ def 剩餘鏈(q):
         return None
     __import__('事實旁路').吐帳鏈(q, 'A1四十:剩餘鏈', 步, 主=主人, 原題=q, 起拆=起拆)
     return _ok(cur, ['短句：' + '；'.join(步), f'所求：帳尾＝{cur}'])
+
+def 利潤反推(q):
+    if not 開('利潤反推'):
+        return None
+    s = 正規(q)
+    m = re.search(f'(?i)\\b(?:sell|sells|sold) {N} ([a-z]+) (?:at|for) \\${N} (?:per|each|a|an) ([a-z]+) to (?:make|earn|get) \\${N} (?:in |of )?profit\\b', s)
+    mq = re.search('(?i)\\bhow much did (?:she|he|they|[A-Z][a-z]+) (?:buy|pay for|purchase) each ([a-z]+)(?: for)?\\?$', s)
+    if not m or not mq or (not (_同(m.group(2), m.group(4)) and _同(m.group(2), mq.group(1)))):
+        return None
+    if len(_數(s)) != 3:
+        return None
+    try:
+        import os
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '常識')
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        import 常識預設 as CD
+        式 = (CD.關係('利潤') or {}).get('式', {}).get('利潤')
+    except Exception:
+        式 = None
+    if 式 != '收入-成本':
+        return None
+    n, P, R = (_F(m.group(1)), _F(m.group(3)), _F(m.group(5)))
+    收 = n * P
+    本 = 收 - R
+    v = 本 / n
+    if v <= 0:
+        return None
+    return _ok(v, [f'短句：收入＝{n}×{P}＝{收}', f'常識：利潤＝收入−成本（常識預設.json 利潤）→ 成本＝{收}−{R}＝{本}', f'所求：每 {m.group(2)} 成本＝{本}÷{n}＝{v}'])
 _倍1 = f'(?i)\\b(?:the )?([a-z]+) are ({_KX2}) as many as (?:the )?([a-z]+)\\b'
 _倍2 = f'(?i)\\b({_KX2}) as many (?:([a-z]+) [a-z]+|([a-z]+)) (?:as|than) (?:there are )?(?:the )?([a-z]+)\\b'
 
@@ -481,7 +573,51 @@ def _總和倍數表(W, A, B, T, K, 其他, 問B):
         部.append(f'c{i}')
     行 += [f"t0 加總(T1, {', '.join(部)})", f't0 比較(a1, b1, 數量, 倍 {旁.字(K)})', f"問 {('b1' if 問B else 'a1')}"]
     return '\n'.join(行) + '\n'
-族們 = (('量綱鏈', 量綱鏈), ('剩餘鏈', 剩餘鏈), ('總和倍數', 總和倍數))
+
+def 兩期倍量(q):
+    if not 開('兩期倍量'):
+        return None
+    if not re.search('(?i)\\b(?:total|combined|altogether|together|in all|in (?:the )?(?:2|two|both) [a-z]+)\\b', q):
+        return None
+    s = 正規(q)
+    句 = _句(s)
+    if len(句) != 3:
+        return None
+    一, 二, 問 = 句
+    同期 = re.search('(?i)\\bin the same (?:period|time|time period)\\b', 二)
+    一淨 = re.sub('(?i)\\b(?:in|over) \\d+ (?:years?|months?|weeks?|days?)\\b', '', 一) if 同期 else 一
+    m1 = list(re.finditer(f'(?i)\\b{N} ([a-z]+(?: [a-z]+){{0,2}})\\b', 一淨))
+    if len(m1) != 1 or len(_數(一淨)) != 1:
+        return None
+    n = _F(m1[0].group(1))
+    mo = re.match('([a-z]+) of ([a-z]+)', m1[0].group(2))
+    物詞 = {_u(mo.group(1)), _u(mo.group(2))} if mo else _物詞(m1[0].group(2))[1]
+    物 = m1[0].group(2)
+    頭物 = 物詞 if 物詞 and (not any((_是時(w) for w in 物詞))) else None
+    m2 = re.search(f'(?i)\\b({_KX2}) (?:as many|as much)(?: ([a-z]+(?: [a-z]+)*?))?(?: as [A-Z][a-z]+| as (?:he|she|they) did)?(?: (?:the following|the next|this|in the same|that|a) [a-z]+)?\\.?$', 二) or re.search(f'(?i)\\b({_KX2}) (?:as high|as far|as long)\\.?$', 二) or re.search(f'(?i)\\b({_KX2}) more(?: ([a-z]+(?: [a-z]+)*?))?(?: (?:the following|the next|this|that|a) [a-z]+)?\\.?$', 二)
+    if not m2:
+        return None
+    K = _K2(m2.group(1))
+    if K is None or K <= 0 or K == 1:
+        return None
+    if len(_數(二)) != len(_數(m2.group(1))):
+        return None
+    if m2.lastindex and m2.lastindex >= 2 and m2.group(2):
+        二物 = m2.group(2).split()[0]
+        if 二物.lower() not in ('the', 'in', 'a', 'this', 'that') and 頭物 and (_u(二物) not in 頭物):
+            return None
+    合 = re.search('(?i)\\b(?:total|combined|altogether|together|in (?:the )?(?:2|both) [a-z]+|in all)\\b', 問)
+    if not 合 or re.search('(?i)\\bhow many more\\b|\\bthan\\b|\\bper\\b|\\beach\\b', 問):
+        return None
+    import 英文樣板_A1四十五 as A45
+    mqx, _排, _ = A45.所求單位(問, 後='', 錨=True)
+    if mqx and 頭物 and (_u(mqx) not in 頭物):
+        return None
+    if len(_數(s)) != len(_數(一)) + len(_數(m2.group(1))) + len(re.findall('(?i)\\b(?:in )?the 2 [a-z]+|\\bin 2 [a-z]+', 問)):
+        return None
+    v = n + K * n
+    return _ok(v, [f'短句：第一份＝{n} {物}', f'短句：第二份＝{K}×{n}＝{K * n}（省略的量＝第一句的量）', f'所求：合計＝{v}'])
+族們 = (('量綱鏈', 量綱鏈), ('率差', 率差), ('單率多段', 單率多段), ('剩餘鏈', 剩餘鏈), ('利潤反推', 利潤反推), ('總和倍數', 總和倍數), ('兩期倍量', 兩期倍量))
 觸發詞 = {'兩期倍量': {'altogether', 'combined', 'in ', 'in all', 'together', 'total'}}
 
 def 試(q):

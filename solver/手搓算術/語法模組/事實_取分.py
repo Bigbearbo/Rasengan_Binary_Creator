@@ -9,6 +9,23 @@ from 基本.查 import 字的用處
 from 常識.兩半 import 另一半
 from 讀者寫行 import 字表
 
+def 寫明另一次(句先: str, 句後: str) -> bool:
+    隔 = {*字表()['隔開先後的字'], *字表()['又一次的字']}
+    if 句先 == 句後 and any((w.lower() in 隔 and re.search('\\d', 句先[:p]) and re.search('\\d', 句先[p:]) for p, w in ((m.start(), m[0]) for m in re.finditer('[A-Za-z]+', 句先)))):
+        return True
+    字先, 字後 = ({w.lower() for w in re.findall('[A-Za-z]+', x)} for x in (句先, 句後))
+    if 句先 != 句後 and 字後 & 隔:
+        return True
+    是時候 = lambda w: w in 字表()['哪天的字'] or {'一天裡的時段', '以前的日子', '今天'} & {*字的用處(w)}
+    return any((是時候(w) for w in 字後 - 字先))
+
+def 同一次(甲, 乙, 看) -> bool:
+    哪一句 = getattr(看.帳, '哪一句', None)
+    if 哪一句 is None:
+        return False
+    先, 後 = sorted((甲, 乙), key=lambda g: [int(x) for x in re.findall('\\d+', g[1])])
+    return not 寫明另一次(哪一句(先), 哪一句(後))
+
 def 說了兩次(看) -> tuple:
     們 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
     幾成 = [g for g in 們 if g[0] == '取分' and g[7:8] == ['現在'] and (g[3] != '外') and re.fullmatch('\\d+/\\d+', str(g[6])) and (g[1] in 看.源們)]
@@ -20,12 +37,11 @@ def 說了兩次(看) -> tuple:
         return ()
     句 = {d['號']: d['原句'] for d in 語.取欄(看.帳.行們, '拆')}
     原句 = [句.get(g[1][1:].split('.')[0]) for g in (f, 幾個[0])]
-    if 原句[0] and 原句[0] == 原句[1] and any(((f[3], f[5]) in 看.帳格(g) for g in 們 if g[0] == '量' and 'x' not in map(str, g))):
+    if 原句[0] and 原句[0] == 原句[1] and (not 寫明另一次(*原句)) and any(((f[3], f[5]) in 看.帳格(g) for g in 們 if g[0] == '量' and 'x' not in map(str, g))):
         return (f, 幾個[0], '')
     if any(((f[3], f[5]) in 看.帳格(g) for g in 們 if g[0] not in ('份', '做', '早於') and g is not f and (g is not 幾個[0]) and ('x' not in map(str, g)))):
         return ()
-    又 = {*字表()['又一次的字']}
-    if any((字.lower() in 又 for g in (f, 幾個[0]) for 格, _, 字 in 看.文們(g))) or f[1].split('.')[0] == 幾個[0][1].split('.')[0]:
+    if not 同一次(f, 幾個[0], 看):
         return ()
     全 = int(幾個[0][6]) / F(f[6])
     return (f, 幾個[0], str(全)) if 全.denominator == 1 else ()

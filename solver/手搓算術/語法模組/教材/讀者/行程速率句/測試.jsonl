@@ -1,8 +1,0 @@
-{"型": "正例", "題": "A car drives 120 km at 60 km/h and then 180 km at 90 km/h. What is the average speed for the entire trip?", "標": 75}
-{"型": "正例", "題": "A bus departs at 22:30 and arrives at 02:15 the next day, traveling at 60 km/h. How far does it travel?", "標": 225}
-{"型": "正例", "題": "Two cyclists ride toward each other at 18 km/h and 22 km/h and meet after 3 hours. How far apart were they initially?", "標": 120}
-{"型": "換說法", "題": "A patrol moving at 85 km/h pursues a van moving at 60 km/h with a 75 km gap. After how many hours does the patrol overtake the van?", "標": 3}
-{"型": "換數字", "題": "A train departs at 21:00 and arrives at 03:00 the next day, covering 480 km. What is its average speed?", "標": 80}
-{"型": "缺欄必拒", "題": "A car travels at 65 km/h. How far does it travel?", "標": "拒"}
-{"型": "缺欄必拒", "題": "A patrol moving at 50 km/h pursues a van moving at 60 km/h with a 40 km gap. After how many hours does the patrol overtake the van?", "標": "拒"}
-{"型": "不觸發", "題": "Mia buys 5 pencils for $2 each. How much does she pay?", "標": 10}

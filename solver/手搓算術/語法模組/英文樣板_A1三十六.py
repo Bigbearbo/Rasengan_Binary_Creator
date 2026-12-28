@@ -450,6 +450,67 @@ def 時間軸量(q):
     return _ok(v, [頭, f'等式：{式}', f'所求：{目}'])
 _月 = '(?:January|February|March|April|May|June|July|August|September|October|November|December)'
 _點 = f'(?:(?:mid|early|late)-{_月}|the (?:beginning|middle|end) of {_月}|{_月})'
+
+def 時點屬性(q):
+    if not _開('時點屬性'):
+        return None
+    s = 正規(q)
+    if len(re.findall(_點, s)) < 3:
+        return None
+    sp = _sp()
+    句 = _句(s)
+    問 = 句[-1]
+    事 = 句[:-1]
+    mc = re.fullmatch('(?i)if (.+?), (how .+)', 問)
+    if mc:
+        事 = 事 + [mc.group(1)]
+        問 = mc.group(2)
+    var, eqs, 用 = ({}, [], 0)
+    主 = [None]
+
+    def v(t):
+        t = t.lower()
+        if t not in var:
+            var[t] = sp.Symbol('x' + str(len(var)))
+        return var[t]
+    for st in 事:
+        st = st.rstrip('.')
+        m = re.fullmatch(f'(?i:in|by|at) ({_點}), the ([a-z]+(?: of a [a-z]+)?)(?: in [A-Z][a-z]+)? is measured', st)
+        if m:
+            v(m.group(1))
+            主[0] = m.group(2).split()[-1]
+            continue
+        m = re.fullmatch(f'(?i:in|by|at) ({_點}), the ([a-z]+) is (?:{N} ([a-z]+) ([a-z]+er)|({_KX}) ([a-z]+er)) than (?:in |at |it was in )?({_點})', st)
+        if m and 主[0] and (m.group(2) == 主[0]):
+            if m.group(3) and m.group(4) == 'times':
+                k = _F(m.group(3))
+                eqs.append(sp.Eq(v(m.group(1)), _R(k) * v(m.group(8))))
+                用 += 1
+            elif m.group(3):
+                eqs.append(sp.Eq(v(m.group(1)), v(m.group(8)) + _R(_F(m.group(3)))))
+                用 += 1
+            else:
+                k = _K(m.group(6))
+                if k is None:
+                    return None
+                eqs.append(sp.Eq(v(m.group(1)), _R(k) * v(m.group(8))))
+                用 += _K數(m.group(6))
+            continue
+        m = re.fullmatch(f'the ([a-z]+) is {N} ([a-z]+) ([a-z]+) (?:in|by|at) ({_點})', st)
+        if m and m.group(1) == 主[0]:
+            eqs.append(sp.Eq(v(m.group(5)), _R(_F(m.group(2)))))
+            用 += 1
+            continue
+        return None
+    m = re.fullmatch(f'(?i:how many) ([a-z]+) ([a-z]+) (?:was|is|will be) the ([a-z]+) (?:in|by|at) ({_點})\\?', 問)
+    if not m or m.group(3) != 主[0] or m.group(4).lower() not in var:
+        return None
+    if 用 != len(_數(s)):
+        return None
+    r = _解一(eqs, var[m.group(4).lower()], list(var.values()))
+    if r is None or r <= 0:
+        return None
+    return _ok(r, [f'短句：{主[0]} 在各時點的量 x(時點)', '等式：' + '；'.join((str(e) for e in eqs)), f'所求：x({m.group(4)})'])
 _加 = '(?:joined|arrived|came|purchased|bought|received|found|got|added|picked|baked|made)'
 _減 = '(?:ate|gave|sold|lost|used|donated|dropped|took|gave away|threw away|broke)'
 
@@ -765,6 +826,164 @@ def _期間問補38(問, var):
 
 def _單數(w):
     return A35._單數(w)
+
+def 剩餘鏈分項(q):
+    if not _開('剩餘鏈分項'):
+        return None
+    剩餘鏈分項.拒因 = ''
+    s = 正規(q)
+    mh = re.search('(?i)\\bhaving (\\d+) employees\\b|\\bhas (\\d+) employees\\b', s)
+    mr = re.search(f'(?i)\\bmakes a revenue of \\${N} a (month|year|week)\\b, (?:paying|spending) (.+?)\\.', s)
+    if not mh or not mr:
+        return None
+    項 = re.split(', and |, ', mr.group(3))
+    R = _F(mr.group(1))
+    鏈 = []
+    for i, x in enumerate(項):
+        m = re.fullmatch(f'{N}% (?:(of the remaining(?: amount)?) )?(?:in|on) ([a-z ]+)', x.strip())
+        if not m or (i > 0) != bool(m.group(2)):
+            return _剩餘鏈補38(s, mh, mr)
+        鏈.append((_F(m.group(1)) / 100, m.group(3)))
+    if len(鏈) < 2 or not re.search('wages?$', 鏈[-1][1]):
+        return _剩餘鏈補38(s, mh, mr)
+    if not re.search('(?i)\\beach employee receives the same wage\\b.*\\bamount of money each employee is paid\\b', s):
+        return _剩餘鏈補38(s, mh, mr)
+    if len(_數(s)) != 2 + len(鏈):
+        return None
+    人 = _F(mh.group(1) or mh.group(2))
+    if 人 == 0:
+        剩餘鏈分項.拒因 = '人數為 0，不能平分'
+        return None
+    rem = R
+    for p, _ in 鏈[:-1]:
+        rem = rem * (1 - p)
+    v = rem * 鏈[-1][0] / 人
+    if (v * 100).denominator != 1:
+        return None
+    return _ok(v, [f'短句：收入 R＝{R}', '短句：依序扣 ' + '、'.join((f'{p}×剩下（{a}）' for p, a in 鏈)), f'所求：wages＝{鏈[-1][0]}×剩下 ÷ 人數 {mh.group(1) or mh.group(2)}'])
+
+def 子集生產(q):
+    if not _開('子集生產'):
+        return None
+    s = 正規(q)
+    m = re.search(f'(?i)\\bhad {N} ([a-z]+)\\b.*?\\b({_KX}) of them are ([a-z]+), and ({_KX}) of the \\4s? (?:gives?|gave) birth to {N} ([a-z]+) each\\b', s)
+    if not m:
+        return None
+    k1, k2 = (_K(m.group(3)), _K(m.group(5)))
+    if k1 is None or k2 is None or k1 >= 1 or (k2 >= 1):
+        return None
+    v = _F(m.group(1)) * k1 * k2 * _F(m.group(6))
+    用 = 2 + _K數(m.group(3)) + _K數(m.group(5))
+    Y = m.group(7)
+    md = re.search(f'(?i)\\b(?:remains with|is left with|has left) after (?:donating|giving away|selling) {N} {Y} ', s + ' ')
+    mq = re.search(f'(?i)\\b(?:total number of|how many) {Y}\\b', s)
+    if not mq:
+        return None
+    if md:
+        v -= _F(md.group(1))
+        用 += 1
+    if 用 != len(_數(s)) or v < 0 or v.denominator != 1:
+        return None
+    return _ok(v, [f'短句：{m.group(2)}＝{m.group(1)}', f'短句：{m.group(4)}＝{k1}×{m.group(2)}', f'短句：生 {Y} 的＝{k2}×{m.group(4)}，每隻 {m.group(6)}'] + ([f'短句：送出 {md.group(1)}'] if md else []))
+
+def 失敗其餘賣(q):
+    if not _開('失敗其餘賣'):
+        return None
+    s = 正規(q)
+    m = re.search(f'(?i)\\bhas {N} ([a-z]+) of {N} ([a-z]+) each\\. {N}% of them fail to become ([a-z]+), but the rest (?:become|do)(?: [a-z]+)?\\. (?:He|She|They) sells? the \\6 for \\${N} each\\. How much money does (?:he|she|they) make\\?$', s)
+    if not m:
+        return None
+    if len(_數(s)) != 4:
+        return None
+    n = _F(m.group(1)) * _F(m.group(3))
+    v = n * (1 - _F(m.group(5)) / 100) * _F(m.group(7))
+    return _ok(v, [f'短句：{m.group(4)}＝{m.group(1)}×{m.group(3)}＝{n}', f'短句：成 {m.group(6)}＝其餘＝(1−{m.group(5)}%)×{n}', f'所求：錢＝成數×{m.group(7)}'])
+
+def 關係平均(q):
+    if not _開('關係平均'):
+        return None
+    s = 正規(q)
+    sp = _sp()
+    句 = _句(s)
+    問 = 句[-1]
+    mq = re.fullmatch("(?i)if ([A-Z][a-z]+) (bought|has|had|collected|caught|picked|made) (\\d+) ([a-z]+), (?:what's|what is) the average number of \\4 the (2|3|4) \\2\\?", 問)
+    if not mq:
+        return None
+    V, X = (mq.group(2), mq.group(4))
+    var = {}
+
+    def v(n):
+        if n not in var:
+            var[n] = sp.Symbol('n_' + n)
+        return var[n]
+    eqs = [sp.Eq(v(mq.group(1)), _R(_F(mq.group(3))))]
+    用 = 1
+    for st in 句[1:-1]:
+        for 子 in re.split(', while |, and ', st.rstrip('.')):
+            m = re.fullmatch(f'([A-Z][a-z]+) {V} ({_KX}) the number of {X} that ([A-Z][a-z]+) {V}', 子)
+            if m and _K(m.group(2)) is not None:
+                eqs.append(sp.Eq(v(m.group(1)), _R(_K(m.group(2))) * v(m.group(3))))
+                用 += _K數(m.group(2))
+                continue
+            m = re.fullmatch(f'([A-Z][a-z]+) {V} {N} (fewer|more|less) {X} than ([A-Z][a-z]+)', 子)
+            if m:
+                sg = 1 if m.group(3) == 'more' else -1
+                eqs.append(sp.Eq(v(m.group(1)), v(m.group(4)) + sg * _R(_F(m.group(2)))))
+                用 += 1
+                continue
+            return None
+    k = int(mq.group(5))
+    if len(var) != k or 用 + 1 != len(_數(s)):
+        return None
+    名們 = re.findall('\\b[A-Z][a-z]+\\b', 句[0])
+    if not set(var) <= set(名們):
+        return None
+    r = _解一(eqs, sum(var.values()) / k, list(var.values()))
+    if r is None or r <= 0:
+        return None
+    return _ok(r, ['等式：' + '；'.join((str(e) for e in eqs)), f'所求：平均＝Σ÷{k}'])
+
+def 關係鏈問一(q):
+    if not _開('關係鏈問一'):
+        return None
+    s = 正規(q)
+    sp = _sp()
+    句 = _句(s)
+    mq = re.fullmatch('(?i)if ([A-Z][a-z]+) ([a-z]+) (\\d+) ([a-z]+), how many \\4 did ([A-Z][a-z]+) ([a-z]+)\\?', 句[-1])
+    if not mq:
+        return None
+    V, X = (mq.group(2), mq.group(4))
+    var = {}
+
+    def v(n):
+        if n not in var:
+            var[n] = sp.Symbol('n_' + n)
+        return var[n]
+    eqs = [sp.Eq(v(mq.group(1)), _R(_F(mq.group(3))))]
+    用 = 1
+    for st in 句[:-1]:
+        for 子 in re.split(', and |, while |, ', st.rstrip('.')):
+            子 = re.sub(" in (?:their|the|his|her) [A-Za-z' ]+$", '', 子)
+            m = re.fullmatch(f'([A-Z][a-z]+) {V} ({_KX}) as many {X} as ([A-Z][a-z]+)', 子) or re.fullmatch(f'([A-Z][a-z]+) {V} ({_KX}) the number of {X} that ([A-Z][a-z]+) {V}', 子)
+            if m and _K(m.group(2)) is not None:
+                eqs.append(sp.Eq(v(m.group(1)), _R(_K(m.group(2))) * v(m.group(3))))
+                用 += _K數(m.group(2))
+                continue
+            m = re.fullmatch(f'([A-Z][a-z]+) {V} {N} (more|fewer) {X} than ([A-Z][a-z]+)(?: did)?', 子)
+            if m:
+                sg = 1 if m.group(3) == 'more' else -1
+                eqs.append(sp.Eq(v(m.group(1)), v(m.group(4)) + sg * _R(_F(m.group(2)))))
+                用 += 1
+                continue
+            return None
+    if mq.group(6) not in (V, {'read': 'read'}.get(V)) and (not (V.endswith('ed') and mq.group(6) == V[:-2])):
+        return None
+    if mq.group(5) not in var or 用 != len(_數(s)) or len(eqs) < 3:
+        return None
+    r = _解一(eqs, var[mq.group(5)], list(var.values()))
+    if r is None or r <= 0 or r.denominator != 1:
+        return None
+    return _ok(r, ['等式：' + '；'.join((str(e) for e in eqs)), f'所求：{mq.group(5)}'])
 _月名 = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 _期 = '(?:yesterday|today|tomorrow|in the (?:morning|afternoon|evening)|(?:in |on )?(?:' + '|'.join(_月名) + '))'
 
@@ -838,6 +1057,103 @@ def 期間鏈合計(q):
     if r is None or r <= 0:
         return None
     return _ok(r, [f'短句：每個期間一個變數 {list(var)}', '等式：' + '；'.join((str(e) for e in eqs)), '所求：Σ 各期'])
+
+def 留下平分(q):
+    if not _開('留下平分'):
+        return None
+    s = 正規(q)
+    m = re.fullmatch(f"([A-Z][a-z]+) (?:had|has) {N} ([a-z]+)\\. (?:He|She) kept {N} \\3 and (?:shared|divided|split) the rest (?:evenly |equally )?(?:among|between) (?:his|her) {N} ([a-z]+)\\. How many \\3 did each (?:{_單數('x')}|[a-z]+) get\\?", s)
+    if not m or not _同(m.group(6), re.search('each ([a-z]+) get\\?$', s).group(1)):
+        return None
+    v = (_F(m.group(2)) - _F(m.group(4))) / _F(m.group(5))
+    if v <= 0 or v.denominator != 1:
+        return None
+    return _ok(v, [f'短句：其餘＝{m.group(2)}−{m.group(4)}', f'所求：每人＝其餘÷{m.group(5)}'])
+
+def 部分免費(q):
+    if not _開('部分免費'):
+        return None
+    s = 正規(q)
+    m = re.fullmatch(f'([A-Z][a-z]+) (?:decides to take|takes|buys|decides to buy) {N} ([a-z ]+?) that cost \\${N} each, but (?:he|she) gets {N} of them for free\\. How much does (?:he|she) pay\\?', s)
+    if not m or _F(m.group(5)) > _F(m.group(2)):
+        return None
+    v = (_F(m.group(2)) - _F(m.group(5))) * _F(m.group(4))
+    return _ok(v, [f'短句：付費的＝{m.group(2)}−{m.group(5)}', f'所求：付費的×{m.group(4)}'])
+
+def 單重合計(q):
+    if not _開('單重合計'):
+        return None
+    s = 正規(q)
+    m = re.search(f'(?<![\\w.])(?:One|1) ([a-z]+)(?: of [a-z]+)? weighs {N} ([a-z]+) and (?:one|1) ([a-z]+) {N} \\3\\. How much will a load of {N} \\1s,? and {N} \\4s(?: of [a-z]+)? weigh\\?$', s)
+    if not m or len(_數(s)) != 6:
+        return None
+    v = _F(m.group(6)) * _F(m.group(2)) + _F(m.group(7)) * _F(m.group(5))
+    return _ok(v, [f'短句：{m.group(1)}＝{m.group(2)} {m.group(3)}；{m.group(4)}＝{m.group(5)}', f'所求：{m.group(6)}×{m.group(2)}＋{m.group(7)}×{m.group(5)}'])
+
+def 週次時長合計(q):
+    if not _開('週次時長合計'):
+        return None
+    s = 正規(q)
+    if not re.search('(?i)\\bhow many hours a week does (?:she|he|[A-Z][a-z]+) (?:train|practice|work|exercise|spend)\\b[^?]*\\?$', s):
+        return None
+    項 = []
+    for m in re.finditer(f'(?i)\\b{N} hours? [^.]*?\\b{N} times a week\\b', s):
+        項.append((_F(m.group(1)), _F(m.group(2))))
+    for m in re.finditer(f'(?i)\\b{N} times a week for {N} hours?\\b', s):
+        項.append((_F(m.group(2)), _F(m.group(1))))
+    if len(項) < 2 or 2 * len(項) != len(_數(s)):
+        return None
+    v = sum((h * k for h, k in 項))
+    return _ok(v, [f'短句：每週 {k} 次 × {h} 小時' for h, k in 項] + ['所求：Σ'])
+
+def 每種多N(q):
+    if not _開('每種多N'):
+        return None
+    s = 正規(q)
+    m = re.fullmatch(f'([A-Z][a-z]+) has {N} (more|fewer) of each ([a-z]+) than ([A-Z][a-z]+)\\. If \\5 has (.+?), how many \\4s does \\1 have\\?', s)
+    if not m:
+        return None
+    項 = re.split(',? and |, ', m.group(6))
+    值 = []
+    for x in 項:
+        mm = re.fullmatch(f"(\\d+|{'|'.join(A35._個)}) [a-z]+", x.strip())
+        if not mm:
+            return None
+        值.append(_F(A35._個.get(mm.group(1), mm.group(1))))
+    if len(值) < 2 or len(_數(s)) != 1 + sum((1 for x in 項 if re.match('\\s*\\d', x))):
+        return None
+    sg = 1 if m.group(3) == 'more' else -1
+    v = sum(值) + sg * _F(m.group(2)) * len(值)
+    if v <= 0:
+        return None
+    return _ok(v, [f'短句：{m.group(6)} 共 {sum(值)}（{len(值)} 種）', f"短句：每種 {('+' if sg > 0 else '−')}{m.group(2)}", '所求：Σ'])
+
+def 除一例外(q):
+    if not _開('除一例外'):
+        return None
+    s = 正規(q)
+    m = re.search(f'(?i)\\b(?:containing|contains|has|have|with) {N} ([a-z]+), except for (?:1|one) ([a-z]+) that (?:has|contains) {N} \\2\\b', s)
+    if not m:
+        return None
+    mk = re.search(f'(?i)\\bthere are {N} {m.group(3)}s\\b', s)
+    mq = re.search(f'(?i)\\bhow many {m.group(2)} are there\\?$', s)
+    if not mk or not mq:
+        return None
+    if len(_數(s)) != 4:
+        return None
+    k = _F(mk.group(1))
+    v = (k - 1) * _F(m.group(1)) + _F(m.group(4))
+    return _ok(v, [f'短句：{k} 個 {m.group(3)}，每個 {m.group(1)} {m.group(2)}，例外 1 個 {m.group(4)}', '所求：(K−1)×N＋M'])
+
+def 租時日價(q):
+    if not _開('租時日價'):
+        return None
+    s = 正規(q)
+    m = re.fullmatch(f'([A-Z][a-z]+) rents an? ([a-z]+) for {N} hours? a day for {N} days\\. It costs? \\${N} an hour to rent\\. How much did (?:he|she) pay\\?', s)
+    if not m:
+        return None
+    v = _F(m.group(3)) * _F(m.group(4)) * _F(m.group(5))
+    return _ok(v, [f'短句：時數＝{m.group(3)}×{m.group(4)}', f'所求：時數×{m.group(5)}'])
 _週 = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 
 def 週日均高(q):
@@ -865,7 +1181,86 @@ def 週日均高(q):
     if v.denominator != 1:
         return None
     return _ok(v, [f'短句：{mq.group(1)}～{mq.group(2)} 共 {d2 - d1 + 1} 天，平常每天 {n}', f"短句：{m.group(3)}＝{n}×(1{('+' if sg > 0 else '−')}{p})", '所求：Σ'])
-族們 = (('容量進位', 容量進位),)
+
+def 關係總和反推(q):
+    if not _開('關係總和反推'):
+        return None
+    if not re.search('(?i)\\b(?:combined|total)\\b', q):
+        return None
+    s = 正規(q)
+    sp = _sp()
+    var, eqs, 用 = ({}, [], 0)
+
+    def v(n):
+        n = _單數(n.strip())
+        if n not in var:
+            var[n] = sp.Symbol('v_' + re.sub('\\W', '_', n))
+        return var[n]
+    句 = _句(s)
+    問 = 句[-1]
+    mi = re.fullmatch('(?i)if (.+?), (how .+)', 問)
+    事 = 句[:-1] + ([mi.group(1)] if mi else [])
+    問 = mi.group(2) if mi else 問
+    總 = None
+    for i, st in enumerate(事):
+        st = st.rstrip('.')
+        if i == 0 and len(事) > 2 and (not re.search(f'\\d|{_KX}|\\bas many\\b', st)):
+            continue
+        m = re.fullmatch(f'(?i)an? ([a-z ]+?), ([a-z ]+?),? and ([a-z ]+?) weigh a combined weight of {N} pounds', st)
+        if m:
+            總 = (_F(m.group(4)), [m.group(1), m.group(2), m.group(3)])
+            用 += 1
+            continue
+        m = re.fullmatch(f'the ([a-z ]+?) has {N} ([a-z]+) total', st) or re.fullmatch(f'the ([a-z ]+?) has {N} ([a-z]+) in total', st)
+        if m:
+            總 = (_F(m.group(2)), None)
+            用 += 1
+            continue
+        m = re.fullmatch(f'The ([a-z ]+?) weighs ({_KX}) as much as the ([a-z ]+)', st)
+        if m and _K(m.group(2)) is not None:
+            eqs.append(sp.Eq(v(m.group(1)), _R(_K(m.group(2))) * v(m.group(3))))
+            用 += _K數(m.group(2))
+            continue
+        m = re.fullmatch(f'The ([a-z ]+?) weighs {N} (more|less|fewer) pounds than ({_KX}) the ([a-z ]+)', st)
+        if m and _K(m.group(4)) is not None:
+            sg = 1 if m.group(3) == 'more' else -1
+            eqs.append(sp.Eq(v(m.group(1)), _R(_K(m.group(4))) * v(m.group(5)) + sg * _R(_F(m.group(2)))))
+            用 += 1 + _K數(m.group(4))
+            continue
+        m = re.fullmatch(f'(?:He|She|They) ([a-z-]+) some ([a-z]+) and ({_KX}) as many ([a-z]+)', st)
+        if m and _K(m.group(3)) is not None:
+            eqs.append(sp.Eq(v(m.group(4)), _R(_K(m.group(3))) * v(m.group(2))))
+            用 += _K數(m.group(3))
+            continue
+        m = re.fullmatch(f'(?:he|she|they) [a-z-]+ {N} ([a-z]+) (?:in )?total', st)
+        if m:
+            總 = (_F(m.group(1)), None)
+            用 += 1
+            continue
+        m = re.fullmatch(f'An? ([a-z]+) has ({_KX}) as many ([a-z]+) as ([a-z]+), and {N} (more|fewer) ([a-z]+) than ([a-z]+)', st)
+        if m and _K(m.group(2)) is not None and _同(m.group(4), m.group(7)):
+            eqs.append(sp.Eq(v(m.group(3)), _R(_K(m.group(2))) * v(m.group(4))))
+            sg = 1 if m.group(6) == 'more' else -1
+            eqs.append(sp.Eq(v(m.group(7)), v(m.group(8)) + sg * _R(_F(m.group(5)))))
+            用 += 1 + _K數(m.group(2))
+            continue
+        return None
+    if not 總 or not eqs:
+        return None
+    if 總[1]:
+        if {_單數(x.strip()) for x in 總[1]} != set(var):
+            return None
+    eqs.append(sp.Eq(sum(var.values()), _R(總[0])))
+    mq = re.fullmatch('(?i)how much does the ([a-z ]+?) weigh\\?', 問) or re.fullmatch('(?i)how many ([a-z]+) does (?:he|she|it|they) have\\?', 問) or re.fullmatch('(?i)how many ([a-z]+) (?:does|did) (?:he|she|they) [a-z-]+\\?', 問)
+    if not mq or _單數(mq.group(1)) not in var:
+        return None
+    if 用 != len(_數(s)):
+        return None
+    r = _解一(eqs, var[_單數(mq.group(1))], list(var.values()))
+    if r is None or r <= 0 or r.denominator != 1:
+        return None
+    return _ok(r, ['等式：' + '；'.join((str(e) for e in eqs)), f'所求：{mq.group(1)}'])
+族們 = (('容量進位', 容量進位), ('時間軸量', 時間軸量), ('時點屬性', 時點屬性), ('時序帳', 時序帳), ('剩餘鏈分項', 剩餘鏈分項), ('子集生產', 子集生產), ('失敗其餘賣', 失敗其餘賣), ('關係平均', 關係平均), ('期間鏈合計', 期間鏈合計), ('週次時長合計', 週次時長合計), ('每種多N', 每種多N), ('除一例外', 除一例外), ('租時日價', 租時日價), ('週日均高', 週日均高), ('關係總和反推', 關係總和反推), ('留下平分', 留下平分), ('部分免費', 部分免費), ('單重合計', 單重合計), ('關係鏈問一', 關係鏈問一))
 觸發詞 = {'容量進位': {'contain', 'contains', 'hold', 'holds', 'the capacity of '}, '除一例外': {', except for '}, '每種多N': {' of each '}, '時間軸量': {'age', 'had', 'has', 'old', 'owns'}, '關係總和反推': {'combined', 'total'}}
 
 def 試(q):

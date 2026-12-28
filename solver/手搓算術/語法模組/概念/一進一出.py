@@ -398,6 +398,21 @@ def _壞了還在(題: str) -> str:
     留 = [身[0], *(x for x in 身[1:] if not 壞的(x) or not re.match(f'(?i)(?:but |however, )?\\d+ (?:of (?:them|the [a-z]+) |[a-z]+ ){{0,2}}(?:are|is) {壞}\\.$', x))]
     return ' '.join([*留, 問]) if len(留) < len(身) else 題
 
+def 還沒到手就少的(題: str) -> str:
+    import 文法部件
+    import 題文正規
+    from 讀者寫行 import 字表
+    句們 = 題文正規.切句(題)
+    if len(句們) < 3 or not (m := re.fullmatch('\\d+ (?P<物>[a-z]+) (?:were |are |was )?(?P<動>[a-z]+)\\.', 句們[0])) or (not (後 := re.match('(?P<序>[A-Z][a-z]+),? (?:[a-z]+ )*?(?P<誰>[A-Z][a-z]+) (?P<動>[a-z]+) ', 句們[1]))):
+        return 題
+    import 詞形
+    得 = 文法部件.動向(詞形.動詞原形(後['動']) or 後['動']) == '得'
+    return ' '.join(句們[1:]) if 得 and 後['序'].lower() in 字表()['隔開先後的字'] and re.search(f"\\b{m['物']}\\b.*\\b{後['誰']}\\b", 句們[-1]) and (m['動'] not in 句們[-1]) else 題
+
+def _那時候還沒有(題: str, 句: str) -> str:
+    return '破掉的是買來以前的，不是他的' if 句 not in 還沒到手就少的(題) else ''
+還沒到手就少的.說得出 = _那時候還沒有
+
 def 還在同一間(題: str) -> str:
     import 題文正規
     首, *身, 問 = 題文正規.切句(題) if len(題文正規.切句(題)) > 3 else ('', '')

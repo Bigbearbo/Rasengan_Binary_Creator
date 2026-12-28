@@ -292,6 +292,7 @@ def _一段(段: str, 成們: list, 找) -> tuple:
             怎 = '後' if 有變 and m.start() < 有變.start() and _有('包在裡面', 段[m.end():有變.start()]) else 怎
             怎 = '後' if 有變 and 有變.start() < m.start() and (re.search('(?i)\\bto ?$', 前) or _有('已經含在', 前, '\\b', '(?: (?:the|an?|its|his|her))?(?: [a-z]+)? ?$')) else 怎
             怎 = '後' if re.search('(?i)\\bnow (?:charges?|costs?|pays?|sells? for|is|is priced at|is worth) ?$', 前) and (not 有變) else 怎
+            怎 = '後' if 有變 and 有變.start() < m.start() and re.search('(?i)\\b(?:leaves?|left|leaving|results? in|brings?|brought|makes?|made|gives?|yields?)\\b[^,;]*$', 前[有變.start():]) else 怎
             怎 = '後' if not 有變 and _有('都變完', 前) else 怎
             怎 = '後' if _有('變完的價', 前, '\\b', '(?: of (?:the|an?) [a-z ]+)? (?:is|was|to|comes to|came to) ?$') else 怎
             怎 = '同段' if 怎 in ('', '標') and 有變 and (有變.start() < m.start()) else 怎
@@ -409,6 +410,8 @@ def _問的是全部(佔: dict, 求: dict) -> bool:
     幹 = lambda s: {x for w in re.findall('[a-z]+', s.lower()) if w not in 字表()['不比的字'][3:-1].split('|') for x in (詞形.幹(w) or w, 詞形.動詞原形(w) or w)}
     全, 問 = (幹(佔['全']), 幹(求['問什麼']))
     if (數 := re.match('(?i)how many (?:[a-z]+ )??([a-z]+)\\b(?= (?:is|are|was|were|does|do|did|can|in|there|total))', 求['問什麼'])):
+        if (組成 := re.search(' (?:consisting|made up|composed|full|made) (?:only |entirely |just )?of (.+)$', 佔['全'])) and 幹(數[1]) & 幹(組成[1]) and (not 幹(數[1]) & 幹(佔['全'][:組成.start()])):
+            return False
         if 幹(數[1]) & 全:
             return True
     if 佔['單'] and (not 幹(佔['單']) & 問):
