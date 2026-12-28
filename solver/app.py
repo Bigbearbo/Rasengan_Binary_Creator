@@ -14,7 +14,7 @@ import run as SOLVER  # noqa: E402
 import 題目入口 as ENTRY  # noqa: E402  (same splitter / answer check as the local batch entry)
 
 MAX_CHARS = 2000         # 單題上限
-MAX_PROBLEMS = 100       # 12-21 使用者 03:11「space改成一次最多100題，上傳改500題」；12-15 使用者 02:00「space幫我改成可以放多一點題目，30題好了」（原 10）；總字數上限跟著變 60000
+MAX_PROBLEMS = 300       # 12-28 使用者 06:50「space的貼上版幫我改成最大300題」；12-21 使用者 03:11「space改成一次最多100題，上傳改500題」；12-15 使用者 02:00「space幫我改成可以放多一點題目，30題好了」（原 10）；總字數上限跟著變 60000
 # 30 題一次跑完約數十秒～幾分鐘：解題按鈕改逐題串流（solve_ui_stream），每解完一題就更新畫面，不會等到最後才一次出來
 
 INTRO = """
@@ -659,7 +659,7 @@ def _which_rules(version):
 
 
 def _solve_tab(version):
-    inp = gr.Textbox(label="Problem(s) / 題目（English；多題用空行、--- 或題號（1. ／(1)／Q1:／第1題）分隔，題號會自動拿掉，最多 100 題；每題可加一行「Answer: 21」或帶單位「Answer: 5 apples」「Answer: 90 km/h」（數字在前、單位在後、可省；數字和單位分開對，答句不對）讓程式對答案；可加「訂正: X = Y」暫時教它（只在這次有效）；# 開頭是註解）", lines=6, placeholder=EXAMPLES[0])
+    inp = gr.Textbox(label="Problem(s) / 題目（English；多題用空行、--- 或題號（1. ／(1)／Q1:／第1題）分隔，題號會自動拿掉，最多 300 題；每題可加一行「Answer: 21」或帶單位「Answer: 5 apples」「Answer: 90 km/h」（數字在前、單位在後、可省；數字和單位分開對，答句不對）讓程式對答案；可加「訂正: X = Y」暫時教它（只在這次有效）；# 開頭是註解）", lines=6, placeholder=EXAMPLES[0])
     with gr.Row():
         btn = gr.Button("Solve / 解題", variant="primary")
         copy_btn = gr.Button("Copy result / 複製結果", elem_id="copy_result_btn")
