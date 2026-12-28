@@ -6,9 +6,7 @@ _色 = ('red', 'blue', 'green', 'yellow', 'white', 'black', 'purple', 'orange')
 _沒說幾個 = re.compile('\\b(?:some|several|few|many|more|fewer|less|than|each|every|twice|half|times|no|not|none|equal(?:ly)?|same|if|or|replaced|replacement|second|another|both|random(?:ly)?|blind(?:ly|fold(?:ed)?)?|looking)\\b', re.I)
 _什麼都是 = {'prize', 'item', 'object', 'thing', 'piece'}
 _容器 = '(?:[A-Za-z]+ )*?'
-
-def _單(w: str) -> str:
-    return 詞形.幹(w.lower()) or w.lower()
+from 詞形 import 單 as _單
 
 def _切段(句: str) -> list:
     句 = 句.rstrip('.')

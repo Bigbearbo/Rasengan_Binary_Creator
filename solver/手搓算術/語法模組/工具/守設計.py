@@ -280,6 +280,7 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
     類 = None
     頭們, 重 = 行頭表(母)
     動作字 = 共用動作字(母)
+    共用件 = {名: 共 for 共, d in json.loads(Path(__file__).with_name('共用零件.json').read_text(encoding='utf-8'))['零件'].items() for 名 in d['別名']}
 
     def 記(名, f, 行, 鍵, 話):
         if 名 not in 表['例外'].get(Path(f.相).name, []) and '守設計放行' not in (f.行[行 - 1] if isinstance(行, int) and 0 < 行 <= len(f.行) else ''):
@@ -301,6 +302,9 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
         if f.樹:
             for 行, 模, 名 in 叫沒有.查(根 / 相):
                 記('叫了沒有的函式', f, 行, f'{模}.{名}', f'{模} 裡沒有 {名}')
+            for x in ast.walk(f.樹):
+                if isinstance(x, ast.FunctionDef) and x.name in 共用件:
+                    記('共用的又寫一份', f, x.lineno, x.name, f'{x.name}：用 {共用件[x.name]}')
         是讀, 是家 = (幹 in 讀 or 幹 in 事, 家.search(相))
         if f.樹 and (相.startswith('概念/') or (幹.endswith('部件') and 幹 != '文法部件')):
             for 行, 式 in 比英文字(f):
@@ -843,6 +847,11 @@ def 沒讀的(出夾: Path, 根: Path):
         if not 果['讀了'] and 果['根'] == str(根):
             print(f"！有一份換檔報告你還沒按「知道了」：{p}（{len(果['換了'])} 處，給 {果['給']}）")
 
+def _改過的(根: Path, 舊根: Path) -> set:
+    名們 = {p.relative_to(r).as_posix() for r in (根, 舊根) for 樣 in ('*.py', '*.json', '*/*.py') for p in r.glob(樣) if '__pycache__' not in p.parts}
+    讀 = lambda p: p.read_bytes().replace(b'\r\n', b'\n') if p.exists() else None
+    return {n for n in 名們 if 讀(根 / n) != 讀(舊根 / n)}
+
 def 主(a: list) -> int:
 
     def 取(名, 預=None):
@@ -868,14 +877,18 @@ def 主(a: list) -> int:
             print('換 要給 --比 <改之前的語法模組> 和 --誰 <你的編號>')
             return 2
         return 換(根, Path(取('--比')).resolve(), 取('--誰'), 出夾)
-    報 = 查(根)
+    舊根 = Path(取('--比')).resolve() if '--比' in a else None
+    改的 = _改過的(根, 舊根) if 舊根 else None
+    報 = 查(根, 改的)
     if '--比' not in a:
         報 = [x for x in 報 if x['規則'] != '一種行兩個意思' or x['鍵'].startswith('重:')]
-    果 = 印(新多的(報, 查(Path(取('--比')))) if '--比' in a else 報)
+    果 = 印(新多的(報, 查(舊根, 改的)) if 舊根 else 報)
     if '--比' in a:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import 誰自己認
         誰自己認.印提醒(誰自己認.比夾(根, Path(取('--比')).resolve()))
+        import 有沒有現成
+        有沒有現成.印(有沒有現成.比(根, Path(取('--比')).resolve()))
     return 果
 if __name__ == '__main__':
     raise SystemExit(主(sys.argv[1:]))

@@ -59,10 +59,14 @@ def _哪種(句: _句, k: int) -> tuple:
         if 類 not in ('長度', '時間'):
             return ('', '', '')
         接著 = 片[k + 2].原 if k + 2 < len(片) else ''
+        if 前 == 'each' and 接著 in 表['數後面說多長']:
+            return ('', '', '')
         if 前 in 表['每一'] or (len(片) > 1 and 片[0].原 in (*表['每一'], 'one', 'all', 'the') and (片[1].原 in 表['段'])):
             return ('距', '', 單)
         if 句.頭尾() or 接著 in 表['數後面說多長'] | 表['一長條']:
             return ('全', '', 單)
+        if 接著 in 表['每一'] and (not 句.有('隔著') - {'consecutive', 'next'}):
+            return ('', '', '')
         近 = 句.附近(k)
         return ('距' if 近 & 表['隔著'] or (句.中間 and (not 近 & 表['一長條'])) else '全' if 近 & 表['一長條'] else '', '', 單)
     if 句.有('切') and (後.原 in 表['切出來的'] or (後.原 in 表['一樣大'] and k + 2 < len(片) and (片[k + 2].原 in 表['切出來的']))):

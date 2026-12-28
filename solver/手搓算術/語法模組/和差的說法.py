@@ -35,9 +35,7 @@ def _式們() -> list:
     比 = '|'.join(sorted(_向(), key=len, reverse=True))
     單 = '(?: (?P<單>[a-z]+))?'
     return [re.compile(f'(?P<甲>.*?)(?<![\\w.$])(?P<差>{_n}){單} (?P<比>{比})(?: expensive)?(?: (?P<甲二>(?:[a-z]+ )*?[a-z]+))?? than (?P<乙>.+)$', re.I), re.compile(f'(?P<甲>.*?)\\b(?P<動>out[a-z]+) (?P<乙>.+?) by (?P<差>{_n}){單}$', re.I), re.compile(f'(?P<甲>.*?)\\bdiffer(?:s|ing)?(?: in [a-z]+)? by (?P<差>{_n}){單}$', re.I)]
-
-def _單(w: str) -> str:
-    return 詞形.幹(w.lower()) or w.lower()
+from 詞形 import 單 as _單
 
 def _字(s: str) -> set:
     return {_單(w) for w in re.findall('[A-Za-z]+|\\d+', s)} - _不算名

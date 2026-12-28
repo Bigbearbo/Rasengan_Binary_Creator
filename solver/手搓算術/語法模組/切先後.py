@@ -125,6 +125,8 @@ def _補物(少: _塊們, 多文: str, 多位: int, 連: list) -> None:
         if not 有 and (not re.match(' of\\b', 文[迄:])):
             if (m := re.match(' more\\b', 文[迄:])):
                 迄 += m.end()
+                if re.match(f' {re.escape(物)}\\b', 文[迄:]):
+                    continue
             少.換(迄, 迄, [(' ', None), (物, 多位 + 起)])
             連.append(('物', 物, 多位 + 起))
 

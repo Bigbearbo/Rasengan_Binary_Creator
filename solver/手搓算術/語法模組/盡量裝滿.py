@@ -12,10 +12,7 @@ _問件 = re.compile('^How many (?P<物>[a-z]+(?: (?!are\\b|is\\b|do|does\\b|did
 _問錢 = re.compile('^How (?:much money|much|many dollars)\\b.*')
 _問長 = re.compile('^How (?:much (?P<物>[a-z]+)|many (?P<單>[a-z]+) of (?P<物2>[a-z]+)) ')
 _深 = [0]
-
-def _單(w: str) -> str:
-    import 詞形
-    return 詞形.幹(w.lower()) or w.lower()
+from 詞形 import 單 as _單
 
 @lru_cache(maxsize=1)
 def _裝動() -> frozenset:

@@ -162,7 +162,8 @@ def _多邊(句2):
     w = 指(名們[0], set(字們[:字們.index(next((x for x in 字們 if 圖._單數(x) == 名們[0])))])) if 名們 else 交.缺('有邊的圖形', 'It' if 集 & {'it', 'its'} else '沒寫')
     if 集 & {'base', 'height'}:
         return None
-    每 = 集 & {'equilateral', 'regular'} or (集 & {'each', 'all', 'every'} and len(量們) == 1 and (not 幾)) or (len(量們) == 1 and 'sides' in 集 and (not 幾) and (not 集 & {'other', 'remaining'}))
+    每邊 = any((a in {'each', 'all', 'every'} and b in {'side', 'sides'} for a, b in zip(字們, 字們[1:])))
+    每 = 集 & {'equilateral', 'regular'} or (每邊 and len(量們) == 1 and (not 幾)) or (len(量們) == 1 and 'sides' in 集 and (not 幾) and (not 集 & {'other', 'remaining'}))
     if 每:
         if len(量們) != 1 or 集 & {'other', 'remaining'}:
             raise 說不通('每一邊')

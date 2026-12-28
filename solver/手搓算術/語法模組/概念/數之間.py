@@ -61,7 +61,7 @@ def 片們(行們) -> list:
             出[位] = 片(字, 字, 'x', 位, '數')
             continue
         try:
-            值 = F(d['值'])
+            值 = F(d['值'].removesuffix('*') if d.get('乘') == '*' else d['值'])
         except ValueError:
             continue
         for k in [k for k in 出 if 位 < k < 位 + len(字)]:

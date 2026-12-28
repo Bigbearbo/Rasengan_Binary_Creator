@@ -1,10 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 import 螺旋語 as 語
-
-def _單(字: str) -> str:
-    import 詞形
-    return 詞形.幹(字.lower()) or 字.lower()
+from 詞形 import 單 as _單
 
 def _叫(行們, 號) -> tuple:
     詞 = next((d for d in 語.取欄(行們, '詞') if d['號'] == 號), None)

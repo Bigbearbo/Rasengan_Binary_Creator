@@ -34,9 +34,34 @@ def 是(句: str, 底: list) -> bool:
     if {詞形.幹(w) for w in 字 | 詞根 if len(w) >= 4} & 幹:
         return False
     return True
+因沒再變 = '說的是沒有再做別的，帳不變'
+_有例外 = frozenset('but except besides until unless only than'.split())
 
-def 記一筆(句: str) -> str:
-    return 語.行('丟', 句, _因, 名)
+def 沒再變(句: str, 底: list) -> bool:
+    from 基本.查 import 字的用處
+    from 數詞 import 倍數詞, 分母字, 冠
+    動們, 字 = (語.取欄(底, '動'), re.findall('[a-z]+', 句.lower()))
+    用 = {k for w in 字 for k in 字的用處(w)}
+    if 句.endswith('?') or len(動們) != 1 or any((n['原字'].lower() not in {*冠, 'no', 'any'} for n in 語.取欄(底, '數'))) or {*字} & (_有例外 | {*倍數詞} | {*分母字}) or 用 & {'一半', '每一個'} or ('比多少' in 用 and '又一份' not in 用) or (字 and 字[0] in ('if', 'when')):
+        return False
+    動 = 動們[0]
+    if 動['原形'] in ('have', 'be', 'remain', 'leave', 'need'):
+        return False
+    if '其餘' in 用 and 'still' in 字 and ('全部' not in 用):
+        return not 有動作的(動['原形']) and 動['情形'] == '發生'
+    return (沒人做(句) or 動['情形'] == '沒做') and '全部' not in 用
+
+def 沒人做(句: str) -> bool:
+    from 基本.查 import 字的用處
+    字 = re.findall('[a-z]+', 句.lower())
+    return 字[:1] in (['nobody'], ['nothing']) or 字[:2] == ['no', 'one'] or (字[:1] == ['no'] and any(('其餘' in 字的用處(w) for w in 字)))
+
+def 有動作的(原: str) -> bool:
+    from 基本.查 import 動作類
+    return 動作類(原) in ('拿到', '交出去', '用掉', '移動')
+
+def 記一筆(句: str, 因: str=_因) -> str:
+    return 語.行('丟', 句, 因, 名)
 
 def _先說有哪幾種(句: str, 描述: list) -> bool:
     import 接基本行
@@ -79,9 +104,12 @@ def _後面講過它(行們: list, 問底: list) -> bool:
 
 def 回來沒算到(行們: list, 問底: list, 描述: list) -> str:
     from 基本.查 import 動作類, 字的用處
+    import 移轉字
     from .來回 import 是長度
     詞 = {d['號']: d for d in 語.取欄(問底, '詞')}
     量 = {字的用處(詞[n['跟']]['原形']) & {'一段時間'} and '時' or ('長' if 是長度(詞[n['跟']]['原形']) else '') for n in 語.取欄(問底, '數') if n['值'] == 'x' and n['跟'] in 詞}
+    if any((r['角色'] == '量' and r['依據'] == 'how' for r in 語.取欄(問底, '角'))) and any((d['原形'] == 'far' for d in 語.取欄(問底, '字'))):
+        量.add('長')
     走 = any((動作類(d['原形']) == '移動' for d in 語.取欄(問底, '動')))
     if not ('長' in 量 or ('時' in 量 and 走)) or any((isinstance(x, str) and (x.startswith('(去回') or (x.startswith('(源') and '來回_' in x)) for x in 行們)):
         return ''
@@ -91,8 +119,9 @@ def 回來沒算到(行們: list, 問底: list, 描述: list) -> str:
         動們 = 語.取欄(底, '動')
         回 = [d for d in 語.取欄(底, '修') if d['位'] and {'回來', '回家'} & 字的用處(d['修']) and any((d['號'] == v['號'] and 動作類(v['原形']) in ('移動', '拿到') for v in 動們))]
         回 += [d for d in 語.取欄(底, '詞') if d['位'] and '回家' in 字的用處(d['原形']) and any((v['位'] and 動作類(v['原形']) == '移動' and (int(v['位']) + len(v['原字']) + 1 == int(d['位'])) for v in 動們))]
+        回 += [v for v in 動們 if v['位'] and v['原形'] in 移轉字.字['還'] and (not any((r['號'] == v['號'] and r['角色'] == '受' for r in 語.取欄(底, '角'))))]
         有數 = {n['跟'] for n in 語.取欄(底, '數') if n['原字'].lower() not in ('a', 'an', 'one')}
-        回的 = [v['號'] for v in 動們 if v['位'] and int(v['位']) < int(回[0]['位'])][-1:] if 回 else []
+        回的 = [v['號'] for v in 動們 if v['位'] and int(v['位']) <= int(回[0]['位'])][-1:] if 回 else []
         if 回 and (not any((r['號'] in 回的 and r['誰'] in 有數 for r in 語.取欄(底, '角')))):
             return 句
         if 回 and (not 語.取欄(底, '不懂')) and any((isinstance(x, str) and x.startswith('(尺寸') for x in 行們)):
@@ -166,10 +195,18 @@ def 可能動到(行們: list, 問底: list, 描述: list=()) -> str:
     if (壞 := _動到大小(行們, {詞形.幹(d['原形']) for d in 詞.values() if d['型別'] != '人'}, 描述)):
         return 壞
     import 接基本行
-    from . import 能丟嗎
+    from . import 多少沒說, 能丟嗎
     問錢 = any((d['型別'] == '錢' for d in 詞.values()))
+    問動 = {v['原形'] for v in 語.取欄(問底, '動')}
+    for d in 語.取欄(行們, '丟'):
+        if d['誰'] == 名 and d['為什麼'] == 因沒再變 and 問動 & {v['原形'] for v in 語.取欄(接基本行.基本行(d['丟的']), '動')}:
+            return d['丟的']
     for d in 語.取欄(行們, '丟'):
         if d['誰'] == 名 and any((類 == '倍數' or (類 in ('還回去', '一筆錢或一批東西') and 問錢) for _, 類 in 能丟嗎.哪幾個(d['丟的'], 接基本行.基本行(d['丟的'])))):
             return d['丟的']
     沒做 = lambda 句: bool((動 := 語.取欄(接基本行.基本行(句), '動'))) and all((v['情形'] in ('沒做', '還沒') for v in 動))
-    return next((d['丟的'] for d in 語.取欄(行們, '丟') if d['誰'] == 名 and (not 沒做(d['丟的'])) and (not _先說有哪幾種(d['丟的'], [*描述])) and 問的 & {詞形.幹(w) for w in re.findall('[a-z]+', d['丟的'].lower())}), '')
+    _只是說道 = lambda 句: 能丟嗎.說道的(句) and (not 能丟嗎.哪幾個(句, 接基本行.基本行(句)))
+    from 基本.查 import 動作類
+    問類 = {動作類(v) for v in 問動}
+    別件 = lambda 句: 問類 <= {'交出去', '用掉', '放'} and bool(問類) and ({動作類(v['原形']) for v in 語.取欄(接基本行.基本行(句), '動')} == {'拿到'})
+    return next((d['丟的'] for d in 語.取欄(行們, '丟') if d['誰'] == 名 and d['為什麼'] != 因沒再變 and (not 沒做(d['丟的'])) and (not 別件(d['丟的'])) and (not 多少沒說.別人的事(d['丟的'], 問底, 描述)) and (not _只是說道(d['丟的'])) and (not _先說有哪幾種(d['丟的'], [*描述])) and (問的 & {詞形.幹(w) for w in re.findall('[a-z]+', d['丟的'].lower())})), '')

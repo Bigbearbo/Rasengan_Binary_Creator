@@ -3,7 +3,8 @@
  "單利": [
   "simple",
   "of (?:the|its|his|her) (?:original|initial|starting)",
-  "not compounded"
+  "not compounded",
+  "without compounding"
  ],
  "複利": [
   "compound(?:ed|s|ing)?",
@@ -25,7 +26,10 @@
   "starts? with",
   "started with",
   "account (?:has|had|holds|held)",
-  "savings"
+  "savings",
+  "borrower",
+  "account",
+  "initial balance"
  ],
  "又動了": [
   "withdr[ae]ws?",
@@ -50,7 +54,13 @@
   "worth",
   "total amount(?! of interest)",
   "final amount",
-  "have"
+  "have",
+  "available at the end",
+  "at the end",
+  "repaid",
+  "repayment",
+  "final value",
+  "its value"
  ],
  "連本帶利": [
   "(?:with|including|plus|and) (?:the |all )?interest"

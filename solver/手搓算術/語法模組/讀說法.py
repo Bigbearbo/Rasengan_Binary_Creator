@@ -24,10 +24,7 @@ _沒做 = re.compile('\\b(?:needs?|needed|must|should|has to|have to|had to|want
 def _原形(w):
     import 詞形
     return _助.get(w) or 詞形.動詞原形(w)
-
-def _單(w):
-    import 詞形
-    return 詞形.幹(w) or w
+from 詞形 import 單 as _單
 
 def _冠單(w):
     return ('an ' if w[0] in 'aeiou' else 'a ') + w

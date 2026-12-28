@@ -67,10 +67,7 @@ def _幾倍(字: str) -> F:
     import 數詞
     頭 = 字.lower().split()[0]
     return F(3, 2) if 頭 == 'time' else F(頭) if 頭[0].isdigit() else F(數詞.倍數詞[頭])
-
-def _單(w: str) -> str:
-    import 詞形
-    return 詞形.幹(w.lower()) or w.lower() if w else ''
+from 詞形 import 單 as _單
 
 def 讀(句: str, 底=None) -> list:
     import 螺旋語 as 語

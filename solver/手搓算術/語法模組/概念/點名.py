@@ -21,11 +21,12 @@ def 沒接上(行們: list, 問行們: list, 表: str='') -> str:
     用 = 連到(表)[0] if 補 and 表 else set()
     問那裡 = any(('那裡' in x for x in 問行們 if isinstance(x, str) and x.startswith('('))) or any((d.get('填了') == '那裡' for d in 語.取欄([x for x in 問行們 if isinstance(x, str)], '填')))
     別筆 = lambda v, 這: any((isinstance(y, str) and y != 這 and re.match('\\((?!源)\\S+ S', y) and (v in y.rstrip(')').split()[3:]) for y in 行們))
+    乘過 = lambda 句, v: any((d['原句'] == 句 and f'＝{v}×' in str(d['補的']) for d in 語.取欄([x for x in 行們 if isinstance(x, str)], '拆')))
     if 補 and (not 問那裡):
         原 = _句們(行們)
         for x in 行們:
             m = isinstance(x, str) and re.match('\\(量 S(\\d+)\\.\\S+ t\\d+ (\\S+) (\\S+) (\\d[\\d./]*)', x)
-            if m and m[2] in 補 and (句 := 原.get(m[1], '')) and (Fraction(m[4]) not in 用 or 別筆(m[4], x)) and (not _說那裡(句)):
+            if m and m[2] in 補 and (句 := 原.get(m[1], '')) and (Fraction(m[4]) not in 用 or 別筆(m[4], x)) and (not _說那裡(句)) and (not 乘過(句, m[4])):
                 return f'這句的 {m[4]} 沒讀到是誰的，也沒算進去：{句[:90]}'
     return ''
 

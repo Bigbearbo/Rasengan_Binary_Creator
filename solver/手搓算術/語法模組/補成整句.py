@@ -16,12 +16,7 @@ def _幾(w):
 
 def _數們(s):
     return re.findall(_數, re.sub('(?<=\\d), ', ' ', s))
-
-def _單(w):
-    import 詞形
-    if w in ('people', 'children', 'men', 'women'):
-        return {'people': 'person', 'children': 'child', 'men': 'man', 'women': 'woman'}[w]
-    return 詞形.幹(w) or w
+from 詞形 import 單 as _單
 
 def _第三(v):
     import 詞形

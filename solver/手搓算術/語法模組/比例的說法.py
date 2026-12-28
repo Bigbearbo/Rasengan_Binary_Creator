@@ -19,9 +19,7 @@ _停字 = {'the', 'a', 'an', 'section', 'part', 'group', 'seating', 'seat', 'she
 
 def _大(s: str) -> str:
     return s[:1].upper() + s[1:]
-
-def _單(w: str) -> str:
-    return 詞形.幹(w.lower()) or w.lower()
+from 詞形 import 單 as _單
 
 def _複(w: str) -> str:
     import 詞形通用

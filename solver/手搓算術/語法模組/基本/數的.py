@@ -110,6 +110,8 @@ def 認數(句, 文, 行們):
         迄 = n.迄 + (len(句[n.迄:]) - len(句[n.迄:].lstrip()) and 0)
         蓋.append((n.起, n.迄))
         跟, 怎 = _跟(文, n.起, 迄, 有)
+        if not 跟 and n.種類 == '分數詞' and ((單 := next((t for t in 文 if t.idx == n.迄 + 1), None)) is not None) and (號(單) in 有) and (主型(單) in ('時間', '度量')):
+            跟, 怎 = (號(單), '幾個')
         後 = next((t for t in 文 if t.idx >= n.迄), None)
         if 後 is not None and 後.text.lower() in 又的字() and (後.i + 1 < len(文)) and 成組物(文[後.i + 1]):
             後 = 文[後.i + 1]

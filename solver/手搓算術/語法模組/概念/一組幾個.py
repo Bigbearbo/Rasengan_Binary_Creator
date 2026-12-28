@@ -106,6 +106,8 @@ def _認(題: str) -> tuple:
     另 = [n for n in 數 if not m.start() <= n.start() < m.end()]
     if 格.get('組數', 1) != 1 and m['組'] == 組:
         return 沒有
+    if 格.get('組數', 1) != 1 and re.search(f'(?i)\\bin (?:only |just )?(?:one|a single)(?: of the)? {re.escape(組)}', 文):
+        return 沒有
     if len(另) > 1 or (組 in 字()['不是一組'] and m[0][:2] != 'in') or 組 in 字()['說多大的']:
         return 沒有
     if 另 and '組數' not in 格 and any((_單數(w) == 組 for w in re.findall('[a-z]+', 文[另[0].end():])[:2])):

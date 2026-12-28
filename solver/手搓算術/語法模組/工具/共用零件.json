@@ -1,0 +1,28 @@
+{
+ "說明": "大家都在用的小事，一件只准有一支。守設計 擋新寫的同名函式；有沒有現成.py 拿例子跑，名字不同也抓得到。要加一件：寫共用的那支、別名、至少 8 個例子。",
+ "零件": {
+  "詞形.單": {
+   "做什麼": "變回單數，一定回一個字：pens→pen、red pens→red pen、water→water",
+   "別名": [
+    "_單",
+    "_單數",
+    "_單個",
+    "_變單"
+   ],
+   "例": {
+    "pens": "pen",
+    "boxes": "box",
+    "cookies": "cookie",
+    "children": "child",
+    "feet": "foot",
+    "buses": "bus",
+    "class": "class",
+    "classes": "class",
+    "loaves": "loaf",
+    "water": "water",
+    "pen": "pen",
+    "this": "this"
+   }
+  }
+ }
+}

@@ -28,10 +28,7 @@ def _值(s: str) -> F:
         return F(s)
     詞 = s.split()
     return F(1, 2) if 詞 == ['half'] else _英數[詞[0]] * _英分[re.sub('s$', '', 詞[1])]
-
-def _單(w: str) -> str:
-    import 詞形
-    return 詞形.幹(w.lower()) or w.lower()
+from 詞形 import 單 as _單
 
 @lru_cache(maxsize=None)
 def _動(*名) -> str:

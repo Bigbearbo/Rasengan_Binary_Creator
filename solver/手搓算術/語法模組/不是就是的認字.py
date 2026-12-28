@@ -5,9 +5,7 @@ from 事實種類 import 分不清, 題目沒說
 from 分著給的說法 import _數字
 _兩種 = re.compile('(?:\\b(?:is|are|was|were)(?: all)?(?: either)?|\\beither) (?:an? )?(?P<甲>[a-z]+(?:-[a-z]+)?) or (?:an? )?(?P<乙>[a-z]+(?:-[a-z]+)?)(?=[.,?]| and\\b|$)')
 _都是 = re.compile('\\b(?:each|every|everyone|all|either)\\b', re.I)
-
-def _單(w: str) -> str:
-    return 詞形.幹(w.lower()) or w.lower()
+from 詞形 import 單 as _單
 
 def _有(段: str, 種: str) -> bool:
     return any((_單(w) == _單(種) for w in re.findall('[a-z]+(?:-[a-z]+)?', 段.lower())))

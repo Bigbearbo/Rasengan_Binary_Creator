@@ -7,9 +7,7 @@ _有的 = {'have', 'own', 'possess', 'hold'}
 
 def _原(w: str) -> str:
     return 詞形.動詞原形(w.lower()) or w.lower()
-
-def _單(w: str) -> str:
-    return 詞形.幹(w.lower()) or w.lower()
+from 詞形 import 單 as _單
 
 def _切(句: str) -> list:
     句 = 句.rstrip('.')

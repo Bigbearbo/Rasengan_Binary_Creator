@@ -75,6 +75,9 @@ def 補(題: str, 果: dict, 查, 還缺: list | None=None, 小問=False) -> dic
     成, 填 = ({}, {d['空'] if '空' in d else next(iter(d.values())): list(d.values())[1] for d in 語.取欄([*行們, *問行們], '填')})
     for i, 筆 in enumerate(有數的):
         後面的 = 行們[行們.index(筆) + 1:]
+        刻 = lambda x: int(_格(x)[2][1:]) if re.fullmatch('t\\d+', _格(x)[2]) else -1
+        if 拿(_格(筆)[0]).說有多少 and any((_是事實(x) and 拿(_格(x)[0]).搬東西 and (刻(x) > 刻(筆) >= 0) for x in 行們[:行們.index(筆)])):
+            continue
         if 拿(_格(筆)[0]).說有多少 and any((_是事實(x) and (拿(_格(x)[0]).搬東西 or (拿(_格(x)[0]).說有多少 and _格(x)[4] == _格(筆)[4])) for x in 後面的)):
             continue
         if _講到誰(筆, 填) - {o for x in [*行們, *問行們] if _是事實(x) and x != 筆 for o in _講到誰(x, 填)}:

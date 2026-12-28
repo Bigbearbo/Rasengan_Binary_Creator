@@ -55,6 +55,9 @@ def _並列物(文):
         return None
     return ' and '.join(出) if len(出) == 2 else ', '.join(出[:-1]) + ', and ' + 出[-1]
 
+def 單的(w):
+    return _單(w)
+
 def _單(w):
     try:
         import 英文讀解_問句單位 as Q

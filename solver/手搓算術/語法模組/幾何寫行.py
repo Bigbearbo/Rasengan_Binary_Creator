@@ -119,6 +119,14 @@ class _寫手:
         elif 種 == '量':
             主, 性, 值, *尾 = 格
             性 = 性.split('·')[0]
+            if 性 in {'邊', '每一邊'}:
+                邊詞 = list(re.finditer('(?i)\\bsides?\\b', self.筆.句))
+                if len(邊詞) == 1:
+                    邊 = 邊詞[0]
+                    每詞 = tuple((x for x in self.筆.數 if x.字.lower() in {'all', *查.用處的字('每一個')}))
+                    指定 = tuple((x for x in self.筆.數 if f'共{x.值}' in 尾 and x.位 < 邊.start() and (not self.筆.句[x.位 + len(x.字):邊.start()].strip())))
+                    if 每詞 or 指定:
+                        self.依 = (self.筆.名(*邊.span()), *指定, *每詞)
             扣 = next((x[2:-1] for x in 尾 if x.startswith('扣')), None)
             if 性 not in _性 or '每邊一樣' in 尾:
                 raise _放不下(' '.join([性, *尾]))

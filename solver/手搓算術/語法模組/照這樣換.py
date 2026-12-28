@@ -13,10 +13,7 @@ _照樣 = re.compile('\\b(?:exchanged?|trade[sd]?|swap(?:s|ped)?) (?:(?:for )?(?
 _買賣 = re.compile('\\b(?:free|coupons?|refund\\w*|returns?|returned|includ\\w+|broken|cancell?ed|charges?|fees?|speed|starts?|every (?:day|week|month|year))\\b', re.I)
 _剩 = re.compile('\\b(?:left|remains?|remaining)\\b', re.I)
 _泛問 = re.compile('\\b(?:lengths?|long|distances?|far|amounts?|weights?|mass|much|cost|price)\\b', re.I)
-
-def _單(w: str) -> str:
-    from 比例的說法 import _單 as 單
-    return 單(w)
+from 詞形 import 單 as _單
 
 def _數(x) -> str:
     x = F(x)

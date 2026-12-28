@@ -95,7 +95,10 @@ def _靠牆(述: str, 問: str) -> str:
     return f"The rectangle has a perimeter of {一圈} {甲[0][1]}. The {('width' if _問哪格(問, 'rectangle') == '長' else 'length')} is {乙[0][0]} {乙[0][1]}. "
 
 def 照題(句們: list) -> list:
+    from 概念 import 好幾個一樣的
     文 = ' '.join(句們).replace('’', "'")
+    if 好幾個一樣的.管得到(文):
+        return 句們
     if not re.search('(?i)\\b(?:rectang|square|triang|trapez)', 文) or not re.search(f'\\d (?:square )?{_長度}|times|twice', 文):
         return 句們
     式, 表 = _換數()

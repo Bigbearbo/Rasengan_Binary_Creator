@@ -516,8 +516,52 @@ def 幾點(句) -> list:
         出.append((m.start(), m.end(), [(f'{h or 12}:{mi:02d}', m.start())]))
     return 出
 
+@lru_cache(maxsize=1)
+def _零度式():
+    字 = _或(數詞.整數詞())
+    數形 = f'(?:\\d[\\d.]*|(?:{字})(?:-(?:{字}))?)'
+    度 = '(degrees?(?: celsius| fahrenheit)?)'
+    return (re.compile(f'(?i)(?<![-\\d.])\\b({數形}) {度} (below|above) (?:zero|0)\\b(?! degrees)'), re.compile(f'(?i)(?<![-\\d.])\\bminus ({數形}) {度}\\b'), re.compile(f'(?i)\\b(a|an|one|{數形}) (decades?|centur(?:y|ies))\\b'))
+
 def 零度以下(句) -> list:
-    return [(m.start(), m.end(), [('-' + m[1] + ' ', m.start(1)), (m[2], m.start(2))]) for m in re.finditer('(?i)(?<![-\\d.])\\b(\\d[\\d.]*) (degrees?(?: celsius| fahrenheit)?) below (?:zero|0)\\b(?! degrees)', 句)]
+    低 = 句.lower()
+    if 'zero' not in 低 and '0' not in 低 and ('minus' not in 低):
+        return []
+    import 數
+    式1, 式2, _ = _零度式()
+    出 = []
+    if 'below' in 低 or 'above' in 低:
+        for m in 式1.finditer(句):
+            值 = m[1] if m[1][0].isdigit() else str(數.取值(m[1])) if 數.取值(m[1]) is not None else ''
+            if 值:
+                符 = '-' if m[3].lower() == 'below' else ''
+                出.append((m.start(), m.end(), [(符 + 值 + ' ', m.start(1)), (m[2], m.start(2))]))
+    if 'minus' in 低:
+        for m in 式2.finditer(句):
+            if any((m.start() < b and a < m.end() for a, b, _ in 出)):
+                continue
+            值 = m[1] if m[1][0].isdigit() else str(數.取值(m[1])) if 數.取值(m[1]) is not None else ''
+            if 值:
+                出.append((m.start(), m.end(), [('-', None), (值, m.start(1)), (' ', None), (m[2], m.start(2))]))
+    return 出
+
+def 幾十年(句) -> list:
+    低 = 句.lower()
+    if 'decade' not in 低 and 'centur' not in 低:
+        return []
+    import 數
+    _, _, 式3 = _零度式()
+    出 = []
+    for m in 式3.finditer(句):
+        w = m[1].lower()
+        v = Fraction(1) if w in ('a', 'an', 'one') else Fraction(w) if w[0].isdigit() else 數.取值(w)
+        if v is None:
+            continue
+        乘 = 10 if m[2].lower().startswith('decade') else 100
+        年 = v * 乘
+        年字 = str(int(年)) if 年.denominator == 1 else str(float(年))
+        出.append((m.start(), m.end(), [(年字, m.start(1)), (' ', None), ('years', m.start(2))]))
+    return 出
 _列 = re.compile('\\b(?P<列>\\d[\\d.]*(?:, \\d[\\d.]*)*,? and )(?P<末>\\d[\\d.]*) (?P<物>[a-z]+/[a-z]+|[a-z]+(?: per [a-z]+)?(?: of [a-z]+)?)\\b(?P<再> [a-z]+\\b)?')
 
 @lru_cache(maxsize=1)

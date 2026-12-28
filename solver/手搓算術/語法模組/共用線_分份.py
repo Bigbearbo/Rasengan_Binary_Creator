@@ -21,10 +21,7 @@ _剩 = '(?:(?P<剩>' + _表['剩詞'] + ")(?: of (?P<基剩>[a-z0-9' ]+?))?|(?P<
 _主動 = '^' + _序 + '(?P<主>' + _人 + ') (?:(?P<動>[a-z]+(?: [a-z]+){0,4}?) )?'
 _份式 = [('分', re.compile(_主動 + '(?P<f>' + _分 + ") of (?P<基>[a-z0-9' ]+?)" + _尾)), ('剩', re.compile(_主動 + _剩 + _尾)), ('數', re.compile(_主動 + "(?P<n>\\d+(?:\\.\\d+)?) (?:of (?P<基>[a-z' ]+?)|(?P<物>(?:[a-z]+ )?[a-z]+))" + _尾)), ('分', re.compile('^' + _序 + '(?P<f>' + _分 + ")(?: of (?P<基>[a-z0-9' ]+?))? (?P<被>go(?:es)?|went|belongs?|(?:is|are|was|were) [a-z]+) (?:to|by) (?P<收>" + _人 + ')$')), ('剩', re.compile('^' + _序 + _剩 + ' (?P<被>go(?:es)?|went|belongs?|(?:is|are|was|were) [a-z]+) (?:to|by) (?P<收>' + _人 + ')$')), ('分', re.compile('^(?P<f>' + _分 + ")(?: of (?P<基>[a-z0-9' ]+?))? (?P<給>to) (?P<收>" + _人 + ')$')), ('剩', re.compile('^' + _剩 + ' (?P<給>to) (?P<收>' + _人 + ')$'))]
 _代名 = {'he', 'she', 'they', 'it', 'we', 'i', 'you', 'there', 'then'}
-
-def _單數(w: str) -> str:
-    import 詞形
-    return 詞形.幹(w) or w
+from 詞形 import 單 as _單數
 
 def _原(w: str) -> str:
     import 詞形

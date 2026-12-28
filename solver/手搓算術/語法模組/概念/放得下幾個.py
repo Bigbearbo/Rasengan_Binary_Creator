@@ -24,7 +24,8 @@ class _句:
         界 = {d['哪種'] for d in 語.取欄(底, '用處')}
         self.能, self.必, self.最多, self.最少 = ('能' in 樣, '必須' in 樣, '最多' in 界, '最少' in 界)
         self.角 = [d['依據'] for d in 語.取欄(底, '角')]
-        self.數 = [k for k, p in enumerate(self.片) if p.種 == '數' and p.值 not in ('x', 0) and (p.字 not in ('what', 'how many', 'how much'))]
+        self.占比位 = {int(d['位']) for d in 語.取欄(底, '數') if d['位'] and d.get('乘') == '*'}
+        self.數 = [k for k, p in enumerate(self.片) if p.種 == '數' and p.值 != 'x' and (p.值 != 0 or p.位 in self.占比位) and (p.字 not in ('what', 'how many', 'how much'))]
 
 @lru_cache(1)
 def 每字() -> frozenset:
@@ -136,6 +137,10 @@ def 讀(句: str, 底: list) -> list:
             得 = (上[0], *_量(片, k)[:2], *上[3:])
         if 得 is None:
             return [語.行('放量', '不明', 片[k].字, '', '', '', '', '')]
+        if 片[k].位 in 這.占比位:
+            if 得[0] != '占' or 得[4]:
+                return [語.行('放量', '不明', 片[k].字, '', '', '', '', '')]
+            得 = (*得[:4], '占比')
         上 = 得
         行們.append(語.行('放量', *得, 片[k].值, 片[k].位))
     if not 行們 or (旁 and (not any((語.拆(x)[1]['幾'] == '花' or 語.拆(x)[1]['幾'].isdigit() for x in 行們)))):
@@ -253,7 +258,17 @@ def _算(求: dict, 們: list) -> tuple:
     if len(限) != 1 or len(留) > 1:
         raise ValueError('最多多少，沒說或說了好幾次')
     單, 扣 = (限[0]['單'], [*占, *留])
-    座 = 單 in 表['位子'] or 求['何'] == '空的' or 單 == 何
+    if 求['何'] == '空的' and 單 not in 表['位子']:
+        raise ValueError('上限不是位子')
+    if 個 and 值(個[0]) <= 0:
+        raise ValueError('每份要大於零')
+    if any((d['幾'] == '占比' for d in 扣)):
+        if len(扣) != 1 or 扣[0]['單'] not in ('', 單) or (not 0 <= 值(扣[0]) <= 1):
+            raise ValueError('占比超界或有其他扣量，無法確定基數')
+        扣 = [{**扣[0], '單': 單, '值': str(值(限[0]) * 值(扣[0]))}]
+        if 值(扣[0]).denominator != 1 and (not 單位是(單)[0]):
+            raise ValueError('一個一個數的東西，算出來不是整數')
+    座 = 單 in 表['位子'] or 單 == 何
     for d in [*扣, *個]:
         if d['單'] != 單 and (not (座 and (d['單'] in 表['位子'] or not d['單'] or (單 in 表['位子'] and d['單'] in 表['人'])))) and (not {單, d['單']} <= 表['人']):
             raise ValueError(f"{d['單']} 和 {單} 不是同一種單位")

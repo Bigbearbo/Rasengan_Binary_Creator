@@ -53,6 +53,7 @@ def 怎麼變(列: list):
     return None
 
 def _一步(段: str):
+    import 文法部件
     from .一列數的動作 import _共用
     低 = 段.lower().strip(' .')
     字們 = _字們(低)
@@ -62,6 +63,13 @@ def _一步(段: str):
         return None
     if not 每 or (not 跟前 and (not re.search(f'\\bby \\$?{_數}|\\b(?:doubl|tripl|halv)(?:es?|ed)\\b', 低))):
         return None
+    if not re.search('\\b(?:than|as|by)\\b', 低) and '人' in 文法部件.型別(每[1]):
+        return None
+    if 每[0].startswith('the ') and (not re.search('\\b(?:than|as|by)\\b', 低)):
+        import 接基本行
+        import 螺旋語 as 語
+        if {d['原形'] for d in 語.取欄(接基本行.基本行(段), '動')} - {'have', 'be', 'contain', 'hold'}:
+            return None
     if (m := re.search('\\bthan\\b(.*)|\\bas (?:many|much|long|far|tall|high)\\b(?: [a-z]+)*? as\\b(.*)', 低)):
         比 = {*_字們(m[1] or m[2] or '')}
         if not 比 & (_表()['跟前一個比'] | {'one'}) or 比 & {'first', 'same'} | 比 & {x.lower() for x in 日 + 月}:

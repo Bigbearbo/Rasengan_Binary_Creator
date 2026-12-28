@@ -16,9 +16,7 @@ def _數(句: str) -> str:
     表 = {w: n for n, w in enumerate(數詞.一到(20), 1) if n > 1} | {k: v for k, v in 數詞.十.items()}
     句 = re.sub(f"\\b({'|'.join(數詞.十)})-({'|'.join((k for k, v in 數詞.個.items() if 0 < v < 10))})\\b", lambda m: str(數詞.十[m[1]] + 數詞.個[m[2]]), 句)
     return re.sub(f"\\b({'|'.join(sorted(表, key=len, reverse=True))})\\b(?!-)", lambda m: str(表[m[1]]), 句)
-
-def _單(w: str) -> str:
-    return 詞形.幹(w) or w
+from 詞形 import 單 as _單
 
 class _不歸我(Exception):
     pass

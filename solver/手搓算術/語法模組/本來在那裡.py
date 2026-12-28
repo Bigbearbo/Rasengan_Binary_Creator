@@ -8,6 +8,7 @@ import 載入
 import 詞形
 import 螺旋語 as 語
 import 題文正規
+from 基本 import 查
 from 常識 import un
 _數 = '(?<![\\w.$])(?P<{}>\\d+(?:\\.\\d+)?)(?![\\w:%]|\\.\\d|-[a-z])'
 _出字 = {'off', 'out', 'away', 'down'}
@@ -102,7 +103,7 @@ def _換(題: str) -> str:
         return 題
     if (m := re.match('After (?P<事>[^,?]*\\d[^?]*?), (?P<問>how (?:many|much) .+\\?)$', 問)):
         身, 問 = ([*身, m['事'][:1].upper() + m['事'][1:] + '.'], m['問'][:1].upper() + m['問'][1:])
-    if not 1 <= len(身) <= 4 or re.search('\\d', 問) or (not re.match('How many\\b', 問)) or re.search('(?i)\\b(?:each|every|per|more than|fewer than|less than|as many|times|twice|half|dollars?)\\b|[%$/]', 題):
+    if not 1 <= len(身) <= 4 or re.search('\\d', 問) or (not re.match('How many\\b', 問)) or re.search(f"(?i)\\b{查.字式('每一個')}\\b", 題) or re.search('(?i)\\b(?:more than|fewer than|less than|as many|times|twice|half|dollars?)\\b|[%$/]', 題):
         return 題
     件們 = _拆(身)
     if len(件們) < 2:
@@ -157,6 +158,8 @@ def _換(題: str) -> str:
             return 題
         字們 = f"{k['物']} {k['事']}".split()
         起 = next((i for i in range(1, min(4, len(字們))) if _幹(字們[i - 1]) == 物), None) or next((i for i, w in enumerate(字們) if w in ('are', 'were', 'was', 'is', 'had', 'have', 'has') or (i and 詞形.查動詞(w))), 0)
+        if 起 == 0 and _幹(字們[0]) != 物 and (字們[0] not in ('are', 'were', 'was', 'is', 'had', 'have', 'has')) and (not 詞形.查動詞(字們[0])):
+            return 題
         名, 事 = (字們[:起], 字們[起:])
         if 起 == 0 and _幹(字們[0]) == 物:
             名, 事 = (字們[:1], 字們[1:])

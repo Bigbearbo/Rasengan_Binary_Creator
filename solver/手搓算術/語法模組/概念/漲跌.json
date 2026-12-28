@@ -32,7 +32,8 @@
   "surcharge",
   "service charge",
   "service fee",
-  "(?:[a-z]+ )?fee"
+  "(?:[a-z]+ )?fee",
+  "bonus"
  ],
  "降在前": [
   "los(?:t|es|ing)",
@@ -41,7 +42,11 @@
   "reduction",
   "markdown",
   "coupon",
-  "rebate"
+  "rebate",
+  "removes?",
+  "removed",
+  "deducts?",
+  "deducted"
  ],
  "升在前": [
   "profit",
@@ -50,7 +55,11 @@
   "gain(?:s|ed|ing)?",
   "tax",
   "tip",
-  "surcharge"
+  "surcharge",
+  "bonus",
+  "supplement(?:s|ed|ing)?(?: by)?",
+  "earns?",
+  "earned"
  ],
  "稅的字": [
   "(?:sales |state |city )?tax(?:es)?"
@@ -130,7 +139,8 @@
   "tip",
   "more",
   "less",
-  "fee"
+  "fee",
+  "service fee"
  ],
  "買進": [
   "buys?",
@@ -222,7 +232,10 @@
   "its value",
   "price",
   "amount",
-  "value"
+  "value",
+  "fee",
+  "charge",
+  "balance"
  ],
  "一部分是": [
   "is",
@@ -238,7 +251,8 @@
   "accounts? for",
   "amounts? to",
   "is equal to",
-  "or"
+  "or",
+  "representing"
  ],
  "變完以後": [
   "after",
@@ -279,7 +293,9 @@
   "undiscounted",
   "before (?:the |any |this )?(?:discount|sale|reduction|markdown|increase|tax|price cut)",
   "at first",
-  "what were (?:those|the|his|her|their) savings"
+  "what were (?:those|the|his|her|their) savings",
+  "previously",
+  "prior to (?:the |any |this )?(?:discount|sale|reduction|markdown|increase|tax|price cut)"
  ],
  "問找": [
   "change"
@@ -287,7 +303,7 @@
  "問後": [
   "spends?",
   "spent",
-  "(?:final|new|(?:re)?sale|selling|resulting|current|discounted|reduced|full|total) (?:price|value|cost|amount|bill)",
+  "(?:final|new|updated|(?:re)?sale|selling|resulting|current|discounted|reduced|full|total) (?:price|value|cost|amount|bill|fee|charge|balance|payment|repayment)",
   "what is the total\\b(?! (?:discount|savings?|reduction))",
   "price after",
   "price (?:now|in the end|at the end)",
@@ -302,7 +318,14 @@
   "costs?(?: now)?",
   "worth now",
   "including tax",
-  "total bill"
+  "total bill",
+  "payment",
+  "remains? payable",
+  "owed?",
+  "received",
+  "repaid",
+  "repayment",
+  "find (?:the |its )?(?:total|value|amount|balance)"
  ],
  "不碰": [
   "each",
@@ -378,7 +401,7 @@
  ],
  "會員": [
   "(?<!non-)members?(?! card)",
-  "membership"
+  "membership(?! fee)"
  ],
  "問別種": [
   "each",
@@ -395,7 +418,8 @@
   "included"
  ],
  "已經含在": [
-  "(?:is|are|was|were) (?:already )?included in"
+  "(?:is|are|was|were) (?:already )?included in",
+  "leaves? (?:the |an? |its )?[a-z ]+?(?:priced |costing |valued )?at"
  ],
  "都變完": [
   "after (?:both|all|the|these|those)(?: [a-z]+)? (?:discounts?|reductions?|markdowns?|increases?|changes?|coupons?)"

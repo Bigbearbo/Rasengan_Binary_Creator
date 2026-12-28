@@ -37,6 +37,12 @@ def _源們(行們) -> dict:
 def _文們(源: list) -> list:
     return [(x[1].split('@')[0], int(x[1].split('@')[1]), x[2].strip('"')) for x in 源[5:] if x[0] == '文']
 
+def 源們(行們) -> dict:
+    return _源們(行們)
+
+def 原字們(源: list) -> list:
+    return _文們(源)
+
 def 字們(行們, f: list) -> list:
     return _文們(_源們(行們)[f[1]])
 
@@ -53,6 +59,9 @@ def _有編號(字: str) -> bool:
 
 def _帳格(f: list) -> list:
     return 拿(f[0]).帳格(f[3:])
+
+def 動到的格(f: list) -> list:
+    return _帳格(f)
 
 class 指揮帳:
 
@@ -175,7 +184,7 @@ def _挑哪一段(字: str) -> bool:
 def _是一場(字: str) -> bool:
     from 詞網帳 import wn
     往上 = [{h.name() for p in s.hypernym_paths() for h in p} for s in wn.synsets(字, 'n')[:6]]
-    return bool(往上) and ('event.n.01' in 往上[0] or any((x & {'contest.n.01', 'game.n.01', 'part.n.09'} for x in 往上)))
+    return bool(往上) and ('event.n.01' in 往上[0] or any((x & {'contest.n.01', 'game.n.01', 'part.n.09', 'locomotion.n.02'} for x in 往上)))
 
 def _日字(x) -> set:
     字 = x.字.lower().split()

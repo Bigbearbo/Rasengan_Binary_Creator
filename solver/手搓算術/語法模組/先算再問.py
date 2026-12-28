@@ -321,12 +321,27 @@ def _準備(題: str) -> tuple:
         問 = f'What is {m[1]}?'
     return (句們[:-1], 問)
 
+def _問一個人(前們: list, 問: str) -> bool:
+    import 螺旋語 as 語
+    from 接基本行 import 基本行
+    行 = list(基本行(問))
+    人 = {d['號']: d['原形'] for d in 語.取欄(行, '詞') if d['型別'] == '人' and d['單複'] == '單'}
+    問的 = {人[r['誰']] for r in 語.取欄(行, '角') if r['角色'] == '主' and r['誰'] in 人}
+    數們 = 語.取欄(行, '數')
+    if any((n['跟'] == d['號'] and n['值'].isdigit() and (int(n['值']) > 1) and (d['型別'] not in ('人', '時間', '錢', '度量')) for d in 語.取欄(行, '詞') for n in 數們)) and any((r['角色'] == '主' and any((n['跟'] == r['誰'] for n in 數們)) for r in 語.取欄(行, '角'))):
+        return True
+    if not 問的 or not (any((d['哪種'] == '每一個' for d in 語.取欄(行, '用處'))) or any((n['值'] == '1' and any((d['號'] == n['跟'] and d['型別'] == '人' for d in 語.取欄(行, '詞'))) for n in 數們))):
+        return False
+    return any((d['原形'] in 問的 and any((n['跟'] == d['號'] and n['值'] not in ('1', '') for n in 語.取欄(前行, '數'))) for 前行 in (list(基本行(s)) for s in 前們) for d in 語.取欄(前行, '詞')))
+
 def 先算(題: str, 問一題) -> str:
     if re.search('\\bat \\d', 題) and (換 := _圖上開多久(題, 問一題)):
         return 換
     if not (備 := _準備(題)):
         return ''
     前們, 問 = 備
+    if _問一個人(前們, 問):
+        return ''
     for 做 in (_省的反推, _論單位賣, _一步的, _各一樣, _賣了, _幾種東西, _兩種人, _變了再問, _批賺, _賺, _折完再買, _幾個原價, _買幾個, _要幾輛):
         if (換 := 做(前們, 問, 問一題)) and isinstance(換, str):
             return 換

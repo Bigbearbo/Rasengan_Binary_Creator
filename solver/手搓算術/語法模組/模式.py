@@ -7,6 +7,9 @@ import 載入
 表們 = ('常識/打怪.json',)
 _開的: ContextVar[frozenset] = ContextVar('開的模式', default=frozenset())
 
+def 開了哪些() -> frozenset:
+    return _開的.get()
+
 def 開著(名: str) -> bool:
     return 名 in _開的.get()
 

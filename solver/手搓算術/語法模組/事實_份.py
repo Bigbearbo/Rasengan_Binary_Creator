@@ -125,6 +125,9 @@ class 份(一種):
         誰 = 帳.填.get(f[3], f[3])
         if 誰 in 帳.提過:
             同 = [x for x in 同 if x[0] == 誰]
+        if not 同 and 物 in {*線, *(g[5] for g in 前 if g[0] == '率')}:
+            底們 = {換(g[4]): (換(g[3]), g[1]) for g in 前 if g[0] == '量'}
+            同 = [(底們[換(g[4])][0], 換(g[5]), g[1]) for g in 前 if g[0] == '率' and 換(g[4]) in 底們 and (換(g[5]) in 帳.提過) and (換(g[5]) == 物 or (物 in 線 and ' ' not in 帳.提過[換(g[5])].字))][-1:]
         if not 同 and (小 := 幾種合起來([g for g in 前 if g[0] == '量'], 物, 帳, 看)):
             return (小[0], 物, 小[2])
         return 同[0] if len({x[:2] for x in 同}) == 1 else None
@@ -147,6 +150,7 @@ class 份(一種):
             return (事們, 要)
         import 事實_目標
         import 幾種加起來
+        事們, 要 = 幾種加起來.每份裡的一種(事們, 要, 看)
         事們, 要 = 幾種加起來.樣子就是那種(事們, 要, 看)
         事們 = _待著就在那裡(事們, 要, 看)
         import 事實_結果

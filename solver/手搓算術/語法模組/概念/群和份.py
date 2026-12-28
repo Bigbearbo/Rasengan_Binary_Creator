@@ -147,6 +147,7 @@ class 看(查行):
                 場 |= self.意(r['誰'])
             else:
                 字 |= self.意(r['誰'])
+        字 |= self.給誰用(動, h)
         字 |= {_樣根(m['修']) for m in self.修.get(動, [])} - _剩 - _不算樣 - {''}
         位 = int(v['位'] or 0)
         下 = min([int(x['位']) for x in self.動們 if int(x['位'] or 0) > 位], default=10 ** 6)
@@ -158,6 +159,11 @@ class 看(查行):
         elif 場:
             self.場[h] = self.場.get(h, set()) | 場 - _不算樣 - _剩
         return (字 - _不算樣, 否)
+
+    def 給誰用(self, 動, h) -> set:
+        if self.類.get(動) == '做':
+            return set()
+        return set().union(*(self.意(r['誰']) for r in self.角.get(h, []) if h in self.誰(動, '受') and self.誰(動, '主') and (self.誰(動, '主') != ['空']) and (r['角色'] == '到') and (r['依據'] == 'for') and (r['誰'] in self.卡) and (self.型別(r['誰']) not in _度量)))
 
     def 全字(self) -> set:
         return set().union(*(self.意(x) for x in self.卡 if self.卡[x].get('級') not in ('問', '的', '量詞')), {_根(v['原形']) for v in self.動們})
@@ -244,6 +250,7 @@ def _份們(料: 看) -> list:
         形 = [a for a in 事 if (a, h) in 料.形容]
         用 = 形 if 也整 and 形 or len(形) == len(事) else [a for a in 事 if a not in 形]
         從誰, 從字 = 料.從(n)
+        從字 = 從字 - set().union(*(料.給誰用(a, h) for a in 事))
         標 = ''
         if 從誰 in 料.剩們 or any((_根(w['原形']) in _剩 and 從誰 in 料.誰(w['號'], '主') for w in 料.動們)):
             標, 從字 = ('從剩', 從字 - _剩)
@@ -480,6 +487,7 @@ def _讀(料們: list) -> list:
             if (並 := next((d['修'] for d in 料.全部('修') if int(d['位']) + len(d['修']) + len(' and ') == 位), '')):
                 raise 不懂(f"{並} 和 {料.卡[x['號']]['原字']} 是兩種還是同一種，沒讀好")
     份原 = [(料, (*x[:4], x[4] - x[3], *x[5:]) if x[4] - x[3] else x) for 料, x in 份原]
+    說過 = []
     for 料, (位, *_x) in [(料, x) for 料, x in 份原 if 料 is not 群料]:
         for x in 料.全部('沒讀'):
             if 料.型別(x['號']) in ('一群人', '地方') and 料.卡[x['號']]['原字'][:1].isupper() and (int(料.卡[x['號']]['位']) < 位) and (生 := (料.意(x['號']) - 群字 - _通稱)):

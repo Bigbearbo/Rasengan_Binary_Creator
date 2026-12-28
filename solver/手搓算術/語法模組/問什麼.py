@@ -6,6 +6,7 @@ import 單位換算
 import 答案單位
 import 詞形
 import 題文正規
+from 拔問 import 命令式
 _表 = json.loads(pathlib.Path(__file__).with_name('問什麼.json').read_text(encoding='utf-8'))
 _令 = re.compile("(?i)^(?:please )?(?:find|calculate|determine|compute|give|what(?:'s| is| are| was| were| will be)) ")
 _維 = {'長度': '長', '容量': '容', '重量': '重量', '時間': '時間', '貨幣': '錢'}
@@ -54,13 +55,50 @@ def _時候尾(問):
     return (re.sub("(?i)^how much (is|are|was|were) (?=(?:her|his|their|[A-Z][a-z]+'s) )", 'What \\1 ', 問), '')
 _有幾個那句 = '(?i)\\b(?:has|have|had|holds?|held|contain(?:s|ed)?|carr(?:y|ies|ied)|count(?:s|ed)|(?:start|began|begin|open)[a-z]*(?: [a-z]+){0,4} with|(?:is|are|was|were)) (?:about |only )?'
 
+def _去掉容器(身, 名):
+    import 接基本行
+    import 螺旋語 as 語
+    import 題文正規
+    種 = '重量' if 名 in _表['量']['重量'] else '容'
+    器 = {d['原形'] for 句 in 題文正規.切句(身.strip(' ,.') + '.') for d in 語.取欄(list(接基本行.基本行(句)), '詞') if d['型別'] == '容器'}
+    return _一(_用過(身)[種] - 器)
+
+def _量的名字問的(題, 身, 問):
+    if (件 := re.match('(?i)(if [^?]+?, )((?:what|find) .+)$', 問.strip())):
+        換 = _量的名字問的(題, f'{身} {件[1]}', 件[2])
+        return 件[1] + 換[0].lower() + 換[1:] if 換 else ''
+    q = 問.strip().rstrip('?. ')
+    頭 = '|'.join((k for 種 in ('體積', '重量') for k in _表['量'][種]))
+    m = re.fullmatch(f'(?i)(?:{命令式()}|what (?:is|was|will be)) the (?P<形>[a-z]+) (?P<名>{頭}|amount|sum)(?: of (?:the )?(?P<物>[a-z]+))?(?P<做> [a-z]+ed)?(?: in (?P<單>[a-z]+))?', q)
+    if not m or (m['物'] and (答案單位.單的(m['物']) in _數的物(身) or (m['物'] in _表['錢帳'] and m['名'] != 'amount'))):
+        return ''
+    形 = m['形'].lower()
+    尾 = 'left' if 形 in _表['剩下'] else 'at first' if 形 in _表['起初'] else 'in all' if 形 in _表['合起來'] else 'now' if 形 in _表['現在'] else ''
+    if not 尾 or (尾 == 'in all' and (not m['物'])):
+        return ''
+    單 = m['單'] or (單位(f"{身} What is the {m['名']}?") or _去掉容器(身, m['名'].lower()) if m['名'].lower() not in ('amount', 'sum') else None)
+    u = 單 and 單位換算.單位(單 if ' ' not in 單 else '')
+    if not u and (not (單 and 單.lower() in ('dollars', 'cents'))):
+        return ''
+    if u and m['名'].lower() not in ('amount', 'sum'):
+        維 = next((v for k, v in _維.items() if k in u.dim), None)
+        if 維 != '重量' if m['名'].lower() in _表['量']['重量'] else 維 not in ('容', '體積', '長'):
+            return ''
+    物 = f" of {m['物']}" if m['物'] and m['物'] not in _表['錢帳'] else ''
+    if (做 := (m['做'] or '').strip()):
+        return f"How many {單}{物} are {做}{(' in all' if 尾 == 'in all' else '')}?" if 尾 == 'in all' else ''
+    return f"How many {單}{物} are {('there ' if 尾 != 'left' else '')}{尾}?"
+
 def _領得完(身) -> bool:
     們 = [float(x.replace(',', '')) for x in re.findall('\\d[\\d,]*(?:\\.\\d+)?', 身)]
     return len(們) > 1 and 們[0] >= sum(們[1:])
 
 def _名字問的(身, 問):
     q = 問.strip().rstrip('?.').strip()
-    if len(re.findall(f'{_有幾個那句}(?:{_數字式()})\\b', 身.replace('$', ''))) != 1:
+    if (尾 := re.search(' in ([a-z]+)$', q)) and (__import__('詞形').幹(尾[1]) or 尾[1]) in _數的物(身):
+        q = f'{q[:尾.start()]} of {尾[1]}'
+    有幾次 = sum((len(re.findall(f'{式}(?:{_數字式()})\\b', 身.replace('$', ''))) for 式 in (_有幾個那句, '(?i)\\b(?:his|her|its|their|my) original ')))
+    if 有幾次 != 1:
         return ''
     if (m := re.fullmatch(f"(?i)(how many [a-z]+(?: [a-z]+)?) (?:are|remain) (?:(?:still|left|now|there) )*(?:{'|'.join(_表['在那裡的話'])})(?: now)?", q)):
         return f'{m[1]} are there now?'
@@ -103,7 +141,16 @@ def 入會的人(題):
         return 題
     return re.sub(f'(?i)\\b({_數字式()}(?: new| more)*) (?:people|persons|person|students|swimmers|adults|kids|children)(?= (?:then |later |also )*(?:joined|left|quit|signed up|resigned)(?! (?:him|her|them|it|for)\\b))', '\\1 members', 題)
 
+def _這些以後(問):
+    if re.search('(?i)\\b(?:did|will|was|were)\\b', 問) or not re.search('(?i)\\b(?:are|is|have|has|own|owns|remain|remains)\\b', 問):
+        return 問
+    新 = re.sub('(?i),? after (?:all )?(?:of )?(?:these|those|this|that)(?: (?:changes?|events?|purchases?|payments?|trades?|time|day|sales?|moves?))?\\?$', ' now?', 問.strip())
+    return re.sub('(?i)\\bnow (.*)now\\?$', 'now \\1?', 新).replace(' ?', '?') if 新 != 問.strip() else 問
+
 def 照題(題):
+    身0, 問0 = _拆(題)
+    if 身0 and (新問 := _這些以後(問0)) != 問0:
+        題 = f'{身0} {新問}'
     if re.search('(?i)\\bthe (?:[a-z]{3,}er|[a-z]{3,}est|middle) (?:number|integer)\\s*[?.]\\s*$', 題):
         return 題
     身, 問 = _拆(題)
@@ -113,7 +160,7 @@ def 照題(題):
     if 新 != 題 and re.search('(?i)\\bnew\\b', 問) and (not re.search(f'{_有幾個那句}(?:{_數字式()})\\b', 身.replace('$', ''))):
         return 題
     if 新 == 題:
-        if 身 and '?' not in 身 and (換 := _名字問的(身, 問)):
+        if 身 and '?' not in 身 and (換 := (_量的名字問的(題, 身, 問) or _名字問的(身, 問))):
             return f'{身} {換}'
     return 新
 

@@ -18,9 +18,7 @@ def _是混(w: str) -> bool:
 
 def 是混好的(字: str, 文: str) -> bool:
     return _單(字) in _字表['混好的'] and any((_是混(w) for w in re.findall('[a-z]+', 文)))
-
-def _單(w: str) -> str:
-    return 詞形.幹(w.lower()) or w.lower()
+from 詞形 import 單 as _單
 
 def _份們(句: str) -> tuple:
     中 = []

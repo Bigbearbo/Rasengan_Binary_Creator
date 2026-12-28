@@ -156,6 +156,9 @@ def 照題(題: str) -> str:
     寫的 = [d for k in 前句 for d in 句們[k].數 if d['值'].isdigit() and d['原字'].lower() not in 數詞.冠 and ('第' not in d['怎麼跟'])]
     if any((d not in (*用到, 總數, *號數) for d in 寫的)) or any((k not in 前句 for k in range(j, max(前句)))):
         return 題
+    from . import 好幾個一樣的
+    if 好幾個一樣的.管得到(題):
+        return 題
     if 用到 and (not 看號) and 總 % 一輪:
         raise 分不清(題目沒說(f'{總} 個分成 {一輪} 個一組分不完，多的那幾個是什麼樣'))
     for x in {x[1] for x in (*輪, *餘)}:

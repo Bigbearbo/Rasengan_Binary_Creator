@@ -38,6 +38,9 @@ def _主詞長(詞們: list) -> int:
 def _動(w: str) -> bool:
     return w.lower() in 主線._方向()
 
+def 動詞形(助: str, 動: str) -> str:
+    return _形(助, 動)
+
 def _形(助: str, 動: str) -> str:
     d = _表()
     if 助 == 'did':

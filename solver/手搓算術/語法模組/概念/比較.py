@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
 import 詞形
-from 基本.查 import 字的用處
+from 基本.查 import 字的用處, 用處的字
 from 數詞 import 倍數詞, 單位的字
 我 = '比較'
 比較 = namedtuple('比較', '甲 乙 型 值 物 用 物乙', defaults=(None,))
@@ -417,6 +417,11 @@ def _一動(行, 動) -> 比較 | None:
         比字 += 漏
     if 比們 and (not _向(行, 比字)[0]) and (len(行.比字) == 1) and any((線 == 'than' for _, 線 in 比們)):
         比字 += 行.比字
+    if 受 is None and 比們 and any((線.lower() == 'as' for _, 線 in 比們)) and {'many', 'much'} & 行.段字(動):
+        乙位們 = [行.卡[x]['位'] for x, 線 in 比們 if 線.lower() == 'as' and x in 行.卡]
+        as位 = sorted((行.字位[k] for k, w in 行.字.items() if w.lower() == 'as' and 行.動[動]['位'] < 行.字位[k] < (乙位們[0] if 乙位們 else -1)))
+        if len(as位) >= 2 and len((夾 := [h for h in 行.漏 if h in 行.卡 and as位[0] < 行.卡[h]['位'] < as位[-1]])) == 1:
+            受 = 夾[0]
     if len(比們) == 1 and 比們[0][0] in 行.卡 and (not _向(行, 比字)[0]):
         中 = [w for k, w in 行.字.items() if 行.動[動]['位'] < 行.字位[k] < 行.卡[比們[0][0]]['位'] and 行.級[k] == '比較']
         比字 += 中 if len(中) == 1 else []
@@ -468,9 +473,10 @@ def _一動(行, 動) -> 比較 | None:
         if as_ and 向 and any((d['種'] == '倍' for d in 行.數)):
             if len(as_) != 1:
                 raise 缺('疊兩層的比較沒看懂')
-            倍們 = [d for d in 行.數 if d['種'] == '倍']
-            差們 = [d for d in 行.數 if d['種'] != '倍' and (d['種'] == '省略' or d['掛'] in (受, *[x for x, _ in 行.角們(動, '量')]))]
-            if len(倍們) != 1 or len(差們) != 1 or len(行.數) != 2 or (差們[0]['位'] > 倍們[0]['位'] and (not 行.中文)):
+            實數 = [d for d in 行.數 if d['字'].lower() not in 用處的字('一個')]
+            倍們 = [d for d in 實數 if d['種'] == '倍']
+            差們 = [d for d in 實數 if d['種'] != '倍' and (d['種'] == '省略' or d['掛'] in (受, *[x for x, _ in 行.角們(動, '量')]) or 行.卡.get(d['掛'], {}).get('型') in ('時間', '度量', '錢'))]
+            if len(倍們) != 1 or len(差們) != 1 or len(實數) != 2 or (差們[0]['位'] > 倍們[0]['位'] and (not 行.中文)):
                 raise 缺('疊兩層，倍和差的數沒對上')
             值 = (_值(倍們[0]), _值(差們[0]) if 向 > 0 else _負(_值(差們[0])))
             if 行.中文 and 主 and 行.端(主).物 and 行.端(主).誰 and (受 in 行.卡) and (行.卡[受]['型'] == '代'):
@@ -478,7 +484,7 @@ def _一動(行, 動) -> 比較 | None:
             if _兩樣(行, 動, 主, 受, as_[0]):
                 人 = 行.端(主, True).誰 if 主 else None
                 return 比較(人, 人, '倍差', 值, 行.名(受), _用(行, 動, 屬), 行.名(as_[0]))
-            return _成(行, 行.端(主, 受 is not None), 行.端(as_[0], 受 is not None), '倍差', 值, 行.名(受) if 受 else None, _用(行, 動, 屬))
+            return _成(行, 行.端(主, 受 is not None), 行.端(as_[0], 受 is not None), '倍差', 值, 行.名(受) if 受 else 行.名(差們[0]['掛']) if 差們[0]['掛'] in 行.卡 and 行.卡[差們[0]['掛']]['型'] in ('時間', '度量', '錢') else None, _用(行, 動, 屬))
         if len(than) + len(as_) != 1:
             raise 缺('跟誰比有好幾個')
         乙號 = (than or as_)[0]
@@ -487,10 +493,11 @@ def _一動(行, 動) -> 比較 | None:
             差們 = [d for d in 行.數 if d not in 倍 and d['掛'] in (受, *[x for x, _ in 行.角們(動, '量')])]
             別種 = 受 in 行.卡 and 行.卡[乙號]['型'] != '代' and (not 行.卡[乙號]['字'][:1].isupper()) and 行.卡[乙號]['多'] and (行.卡[乙號]['原'] != 行.卡[受]['原'] or (' ' in 行.名(乙號) and 行.名(乙號).lower() != 行.名(受).lower())) and (行.卡[乙號]['型'] not in ('人', '一群人'))
             別人 = [x for x, _ in 行.角們(乙號, '屬') if x in 行.卡 and 行.卡[x]['型'] != '代' and (主 is None or 行.卡[x]['原'] != 行.卡.get(主, {}).get('原'))]
-            if 別種 and (not 別人) and 向 and (len(行.數) == 2) and (len(差們) == 1) and (差們[0]['位'] < 倍[0]['位']) and ('/' not in 差們[0]['值']):
+            實數 = [d for d in 行.數 if d['字'].lower() not in 用處的字('一個')]
+            if 別種 and (not 別人) and 向 and (len(實數) == 2) and (len(差們) == 1) and (差們[0]['位'] < 倍[0]['位']) and ('/' not in 差們[0]['值']):
                 人 = 行.端(主, True).誰 if 主 else None
                 return 比較(人, 人, '倍差', (_值(倍[0]), _值(差們[0]) if 向 > 0 else _負(_值(差們[0]))), 行.名(受), _用(行, 動, 屬), 行.名(乙號))
-            if not 向 or 主 is None or len(行.數) != 2 or (len(差們) != 1) or (差們[0]['位'] > 倍[0]['位']) or ('/' in 差們[0]['值']):
+            if not 向 or 主 is None or len(實數) != 2 or (len(差們) != 1) or (差們[0]['位'] > 倍[0]['位']) or ('/' in 差們[0]['值']):
                 raise 缺('than 後面又有一個數，疊兩層沒接好')
             乙 = 行.端(乙號, 受 is not None or 屬 is not None)
             return _成(行, 行.端(主, True), 乙, '倍差', (_值(倍[0]), _值(差們[0]) if 向 > 0 else _負(_值(差們[0]))), 行.名(受) if 受 else None, _用(行, 動, 屬))
@@ -505,6 +512,10 @@ def _一動(行, 動) -> 比較 | None:
             數們 = [d for d in 行.數 if d['掛'] in (受, *量們)] or [d for d in 行.數 if 動位 < d['位'] < 乙位 and (d['種'] == '省略' or d['掛'] not in 行.卡 or 行.卡[d['掛']]['型'] in ('錢', '度量', '時間'))]
             if not 數們 and len(行.數) == 1 and (行.數[0]['種'] == '省略'):
                 數們 = 行.數
+            主比 = False
+            if not 數們 and 主 is not None and 行.卡[主]['多'] and 行.卡[乙號]['多'] and (not 行.角們(主, '屬') + 行.角們(乙號, '屬')) and (受 is None or not any((d['掛'] == 受 for d in 行.數))):
+                數們 = [d for d in 行.數 if d['掛'] == 主 and d['位'] < 乙位]
+                主比 = bool(數們)
             if any((d not in 數們 and 動位 < d['位'] < 乙位 and (d['字'].lower() not in ('a', 'an')) for d in 行.數)):
                 raise 缺('than 後面又有一個數，疊兩層沒接好')
             倍多 = any((d['種'] == '倍' or (d['值'] == 'x' and any((w.lower() == 'times' and 行.字位[k] == d['位'] + len(d['字']) + 1 for k, w in 行.字.items()))) for d in 數們))
@@ -530,6 +541,8 @@ def _一動(行, 動) -> 比較 | None:
             if 主 is None or 屬 is not None:
                 raise 缺('跟寫出來的數比，還只會比有幾個、做了幾個')
             return 比較(行.端(主, True).誰, 行.名(乙號), 型, 值, 物 or 單, _用(行, 動, 屬))
+        if than and 主比:
+            return 比較(None, None, 型, 值, 行.名(主), _用(行, 動, 屬), 行.名(乙號))
         if _兩樣(行, 動, 主, 受, 乙號):
             人 = 行.端(主, True).誰 if 主 else None
             return 比較(人, 人, 型, 值, 物, _用(行, 動, 屬), 行.名(乙號) if 行.卡[乙號]['原'] != 'ones' else 名(' '.join([*行.修們(乙號), 行.卡[受]['字']]), 行.名(乙號).位, str(行.名(乙號))))
@@ -642,7 +655,7 @@ def _沒寫跟誰(行, 動, 主們, 受, 樣, 向, 屬, 比字):
         return 比較(甲, None, '倍', _值(_只一個數(行, 們)) if 們 else _一倍(行), 物, 屬們[0] if 屬們 and (not 物) else 用)
     if 向 and 用 == '有' and 受 and 行.角們(受, '處'):
         raise 缺('另外還有這幾個，還是比誰多這幾個，沒說')
-    換時候 = 向 < 0 and 用 not in ('有', '年齡', '重') and bool([x for x, _ in 行.角們(動, '到') if x in 行.卡]) or (向 < 0 and 用 not in ('有', '年齡', '重') and any((對 in 行.卡 and ({*行.名(對).lower().split()} & {*_哪天的字()} or 哪一次(行.名(對))) for 對, _ in 行.角們(動, '時'))))
+    換時候 = 向 < 0 and 用 not in ('有', '年齡', '重') and bool([x for x, _ in 行.角們(動, '到') if x in 行.卡]) or (向 < 0 and 用 not in ('有', '年齡', '重') and any((對 in 行.卡 and ({*行.名(對).lower().split()} & {*_哪天的字()} or 哪一次(行.名(對))) for 對, _ in 行.角們(動, '時')))) or bool(向 and 屬 in 表['一趟的屬性'] and 量們 and (not 受))
     if 向 and 用 in ('有', '年齡', '重') or 換時候:
         數們 = [d for d in 行.數 if not 換時候 or '一個' not in 字的用處(d['字'].lower()) or d['掛'] in (受, *量們)]
         們 = [d for d in 數們 if d['掛'] in (受, *量們, '') or d['種'] == '省略']
@@ -709,8 +722,11 @@ def _又多幾個(行, 動, x) -> bool:
 def _憑什麼(行, 們, 號, 為) -> str:
     if not _說清了(行, 們, 號, 為):
         return ''
-    if '沒讀到' in 為 or ('有數，可是沒進' in 為 and 號 in 行.字):
-        return 行.字[號]
+    if '沒讀到' in 為 or '有數，可是沒進' in 為:
+        if 號 in 行.字:
+            return 行.字[號]
+        if 號 in 行.卡:
+            return 行.卡[號]['字']
     if '樣子是一個動作' in 為:
         return ' '.join([*(d['字'] for d in 行.數 if d['種'] == '倍'), *(x.物乙 for x in 們 if x.物乙)])
     return ''
@@ -719,6 +735,11 @@ def _說清了(行, 們, 號, 為) -> bool:
     字, 屬多 = (行.字.get(號, '').lower(), 字表()['屬性多'])
     if '沒讀到' in 為 and 字:
         return any((x.型 == '倍差' for x in 們)) and _向(行, [字])[0] != 0 or (字 in 屬多 and any((x.用 == 屬多[字] for x in 們)))
+    if '沒讀到' in 為 and 號 in 行.卡:
+        if any((x.物 and _哪張卡(行, x.物) == 號 for x in 們)):
+            return True
+        if any((x.型 == '倍差' and x.值[1].位 in {n['位'] for n in 行.數 if n['掛'] == 號} for x in 們)):
+            return True
     if '東西有它自己' in 為:
         return sum((a == 號 and 線.startswith('前面那個') for a, _, _, 線 in 行.角)) == 1
     if '跟兩個人比' in 為 and 號 in 行.動:
@@ -729,7 +750,7 @@ def _說清了(行, 們, 號, 為) -> bool:
             return False
     if '樣子是一個動作' in 為:
         return any((x.物乙 for x in 們))
-    if '有數，可是沒進任何一件事' in 為 and any((x.甲 is None and x.乙 is None and x.物 for x in 們)):
+    if '有數，可是沒進任何一件事' in 為 and any((x.型 == '倍差' or (x.甲 is None and x.乙 is None and x.物) for x in 們)):
         位們 = {v.位 for x in 們 for v in (x.值 if x.型 == '倍差' else (x.值,))}
         return any((n['掛'] == 號 and n['位'] in 位們 for n in 行.數))
     if (m := re.match('(\\S+) 沒有跟到東西', 為)):

@@ -90,6 +90,8 @@ def _讀每幾個人(句: str, 行們: list, 每: dict, 夾) -> list | None:
     動們 = 語.取欄(行們, '動')
     if not 幾 or len(一) != 1 or 一[0]['值'] != '1' or (一[0]['跟'] not in 詞們) or (len(動們) != 1) or (詞們[一[0]['跟']]['型別'] in ('時間', '錢', '單位')):
         return None
+    if 動們[0]['情形'] in ('沒做', '不能'):
+        return None
     if 動們[0]['原形'] not in 字表()['一個管幾個的動作'] and (not (動們[0]['原形'] == 'be' and 動們[0]['情形'] in ('必須', '不知道'))):
         return None
     管, 人 = (詞們[一[0]['跟']], 詞們[幾['跟']])
@@ -108,7 +110,7 @@ def _讀依每(句: str, 行們: list, 每: dict, 夾, 介: str='for') -> list |
     import 接基本行
     import 看表
     每位, 每末 = (int(每['位']), int(每['位']) + len(每['原字']))
-    數們 = [d for d in 語.取欄(行們, '數') if d['位'].isdigit() and int(d['位']) != 每位 and (d['原字'].lower() not in ('a', 'an'))]
+    數們 = [d for d in 語.取欄(行們, '數') if d['位'].isdigit() and int(d['位']) != 每位 and (d['原字'].lower() not in 查.用處的字('一個'))]
     詞們 = {d['號']: d for d in 語.取欄(行們, '詞')}
     底 = min((d for d in 詞們.values() if int(d['位']) > 每位), key=lambda d: int(d['位']), default=None)
     前 = re.search(f'(?:^| )(?:(?:{介}) )?$', 句[:每位], re.I)
@@ -142,7 +144,7 @@ def _讀依每(句: str, 行們: list, 每: dict, 夾, 介: str='for') -> list |
     值, 物 = (None, None)
     for 們 in 夾.怎麼讀(新句) or ():
         for f in 看表.事實們(們):
-            文 = 看表._文們(看表._源們(們)[f[1]])
+            文 = 看表.原字們(看表.源們(們)[f[1]])
             if not 值 and (對 := next((x[1:] for x in 文 if x[0] in ('值', '每') and 位(x[1]) == int(數['位'])), None)):
                 值, 物 = (對, next((x[1:] for x in 文 if x[0] == '物'), None))
     if not (值 and 物):
@@ -190,7 +192,7 @@ def _讀時段(句: str, 行們: list, 每: dict, 夾) -> list | None:
         段們.append(長.span())
     if 中['幾'] and (not 幾):
         return None
-    if re.search('\\d', 句[段們[0][1]:段們[1][0] if len(段們) > 1 and 段們[1][0] > 段們[0][1] else None][:len(句)]) and 頭 and (not len(段們) > 1):
+    if any((d['原字'][:1].isdigit() and 段們[0][1] <= int(k) < (段們[1][0] if len(段們) > 1 and 段們[1][0] > 段們[0][1] else len(句)) for k, d in 數.items() if k.isdigit())) and 頭 and (not len(段們) > 1):
         return None
     留 = [i for i in range(len(句)) if not any((a <= i < b for a, b in 段們))]
     新句 = ''.join((句[i] for i in 留))
@@ -295,10 +297,10 @@ def _組回(句: str, 記: dict, 交們: list, 位, 原字: str) -> list | None:
         return None
     改掉的空, 記過幾個, 群名 = (set(), False, 原字)
     for n, 們 in enumerate(交們, 1):
-        源們 = 看表._源們(們)
+        源們 = 看表.源們(們)
         滿的 = {(f[4], str(f[5])) for f in 看表.事實們(們) if f[0] == '裝載'}
         for f in 看表.事實們(們):
-            文 = [x for x in 看表._文們(源們[f[1]]) if x[0] != '依' or 位(x[1]) is not None]
+            文 = [x for x in 看表.原字們(源們[f[1]]) if x[0] != '依' or 位(x[1]) is not None]
             底的字 = {(p, w) for _, p, w in 文 if w.split()[-1] == 記['名'].split()[-1] and 位(p) is not None and (位(p) + len(w) - len(記['名']) == 底位)}
             全字 = lambda w: w[:-len(記['名'])] + 原字
             if f[0] == '率' and (f[5], str(f[6])) in 滿的 and any((isinstance(x, list) and x[1] == '上限' for x in f)):
@@ -321,7 +323,7 @@ def _組回(句: str, 記: dict, 交們: list, 位, 原字: str) -> list | None:
             if f[0] == '移轉' and any((x[0] == '物' and x[1:] in 底的字 for x in 文)):
                 if any((isinstance(x, list) for x in f)):
                     return None
-                if not 幾 and any((g[0] == '率' and any((x[0] == '底' and x[1:] in 底的字 for x in 看表._文們(源們[g[1]]))) for g in 看表.事實們(們))):
+                if not 幾 and any((g[0] == '率' and any((x[0] == '底' and x[1:] in 底的字 for x in 看表.原字們(源們[g[1]]))) for g in 看表.事實們(們))):
                     改掉的空 |= {x for x in f if re.fullmatch('空\\d+', str(x))}
                     continue
                 if not 幾:
@@ -335,6 +337,13 @@ def _組回(句: str, 記: dict, 交們: list, 位, 原字: str) -> list | None:
                 出.append(f'''(移轉 {號} {f[2]} {引(f[3])} {引(f[4])} "{全字(物)}" {幾['值']})''')
                 出.append(_源(號, 源們[f[1]][2], 源們[f[1]][4], [*((格, 全字(w), str(位(p))) if 格 == '物' else (格, *搬(f'{w}@{p}').rpartition('@')[::2]) for 格, p, w in 文 if 格 != '值'), ('值', 幾['原字'], 幾['位'])]))
                 記過幾個 = True
+                continue
+            if f[0] == '比較' and (not 有生命) and (not 幾) and (not [x for x in f if isinstance(x, list)]) and all((位(p) is not None for _, p, _ in 文)) and any((格 == '甲' and 位(p) <= 底位 < 位(p) + len(w) for 格, p, w in 文)):
+                號 = f'{n}{f[1]}'
+                新文 = [(格, *搬(f'{w}@{p}').rpartition('@')[::2]) for 格, p, w in 文]
+                引 = lambda x: f'"{x}"' if not re.fullmatch('-?[\\d./]+|外|全部|x|空\\d+|倍|差', str(x)) else str(x)
+                出.append(f"({' '.join([f[0], 號, f[2], *(引(x) for x in f[3:])])})")
+                出.append(_源(號, 源們[f[1]][2], 源們[f[1]][4], 新文, (每字, 每位)))
                 continue
             if f[0] not in _會組 or [x for x in f if isinstance(x, list) and x[1] not in ('每個', '共幾個', '動手')] or any((位(p) is None for _, p, _ in 文)):
                 return None

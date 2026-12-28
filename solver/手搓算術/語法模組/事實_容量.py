@@ -732,7 +732,7 @@ class 裝載(一種):
                 return 出
             if any((g[0] == '量' and g[3] == f[3] and ('x' not in 攤(g)) or (g[0] == '移轉' and g[4] == f[3] and ('x' not in 攤(g)) and (not self._本來就有(g, 看) or self._會滿出來(f, 看, 事實))) or (g[0] == '裝載' and ('x' in 攤(g) or (g[3] == f[3] and g[1] != f[1] and (not (看.角色(g) == '也許滿' and g[4] != f[4]))))) or (g[0] == '混' and 看.源們[g[1]][4].startswith('加')) for g in 事實)):
                 return []
-            出 = [['量', f'{f[1]}滿', f[2], *f[3:6]], *(self._喝這裡的(f, 看, 事實, _單位(看, f), {f[4]}) if '剩下' in 看.問法 else [])]
+            出 = [['量', f'{f[1]}滿', f[2], *f[3:6]]]
             for g in 出:
                 看.抄來源(f, g, '當作滿的')
             return 出
@@ -771,7 +771,6 @@ class 裝載(一種):
                 if _單位(看, g) == 單 and (not 料 or 尾 in ('', 料)):
                     物們.add(g[4])
             出 += [['量', f'{f[1]}有{i}', f[2], f[3], o, k] for i, o in enumerate(sorted(物們))]
-            出 += self._喝這裡的(f, 看, 事實, 單, 物們)
         for g in 出:
             看.抄來源(f, g, ('空的' if 空 else '佔了') if g[0] == '裝載' else '幾成滿的')
         return 出
@@ -830,18 +829,6 @@ class 裝載(一種):
             elif g[0] == '移轉' or g[5] == '降':
                 少 += F(數)
         return 進 > 少 > 0
-
-    @staticmethod
-    def _喝這裡的(f, 看, 事實, 單, 物們) -> list:
-        質 = lambda o: 看.叫(o).lower().partition(' of ')[2]
-        名 = lambda o: 詞形.幹(看.叫(o).lower()) or 看.叫(o).lower()
-
-        def 同一種(o):
-            return any((質(o) == 質(x) or not 質(o) if 質(x) else 名(o) == 名(x) for x in 物們))
-        喝 = [g for g in 事實 if g[0] == '移轉' and g[4] == '外' and ('x' not in 攤(g)) and 同一種(g[5]) and (g[3] in 看.提過) and (看.提過[g[3]].類 == '人') and (_單位(看, g) == 單 or _換算(單, _單位(看, g))) and (not any((h[0] in ('量', '移轉') and g[3] in (h[3], h[4]) and (h[1] != g[1]) for h in 事實)))]
-        if len([g for g in 事實 if g[0] == '率' and ['性質', '上限'] in g]) != 1:
-            return []
-        return [['移轉', f'{f[1]}喝{i}{j}', g[2], f[3], '外', o, g[6] if _單位(看, g) == 單 else str(F(g[6]) * F(_換算(單, _單位(看, g))))] for j, g in enumerate(喝) for i, o in enumerate(sorted(物們))]
 
     @staticmethod
     def _本來就有(g, 看) -> bool:

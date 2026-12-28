@@ -386,7 +386,10 @@ def _讀(句: str, 筆) -> list:
             做 = '' if _錢的(x) and (not _裝著(句, 底, x)) else '裝' if _錢的(x) else _在做什麼(文, 筆)
             if 做 and 底.頭 and _是人(底.頭):
                 return []
-            筆.寫('率', 筆.空('數'), 底名, 物名, x.數, 角色='每一個' + (f'·{做}' if 做 else ''), 依=tuple((筆.名(y.起, y.迄) for y in 誰)) + ((筆.名(動.idx, 動.idx + len(動.text)),) if 動 is not None else ()) + tuple((d for d in 筆.數 if d.值 is None and d.字.lower() in _記 and (d.位 not in 件))) + ((底.數,) if 單一 else ()))
+            記號 = tuple((d for d in 筆.數 if d.值 is None and d.字.lower() in _記 and (d.位 not in 件)))
+            if 底.迄 and (標 := re.search('(?i)\\bper\\s+$', 句[:底.起])):
+                記號 = (筆.名(標.start(), 標.start() + 3),)
+            筆.寫('率', 筆.空('數'), 底名, 物名, x.數, 角色='每一個' + (f'·{做}' if 做 else ''), 依=tuple((筆.名(y.起, y.迄) for y in 誰)) + ((筆.名(動.idx, 動.idx + len(動.text)),) if 動 is not None else ()) + 記號 + ((底.數,) if 單一 else ()))
             件.update({d.位: 1 for d in 筆.數 if d.值 is None and d.字.lower() in _記})
         if 底.數 is not None and (not 單一) and (底.起 not in 件) and (底 is 物們[0]):
             件[底.起] = 1

@@ -50,9 +50,11 @@ class _歲數類(一種):
         return isinstance(self, 歲數) and 要[0] in _種們
 
     def 補(self, 空, f, 看):
-        if 空['缺'] != '人' or 空['原字'].split('@')[0].lower() not in ('they', 'their') or (not 看.角色(f).endswith('合計')):
+        if 空['缺'] != '人' or 空['原字'].split('@')[0].lower() not in {'their', *__import__('基本.查', fromlist=['用處的字']).用處的字('做事的代名詞')} - {'it'}:
             return None
         們 = list(dict.fromkeys((q for g in 看.帳.事實 if g[0] in _種們 and g[1] != f[1] for p in 登記的[g[0]].誰們(g[3:]) for q in [看.帳.填.get(p, p)])))
+        if not 看.角色(f).endswith('合計'):
+            return (們[0], '前面說過幾歲的只有這一個') if len(們) == 1 and 們[0] in 看.帳.提過 else None
         return ('+'.join(sorted(們)), '前面說過幾歲的那幾個') if len(們) > 2 and all((p in 看.帳.提過 for p in 們)) else None
 
     def 旁邊的人(self, 參, 代):
@@ -65,6 +67,12 @@ class _歲數類(一種):
         if (缺 := next((p for p in 種.誰們(要[3:]) if p not in 說過), None)):
             return (None, f'表上沒有 {看.叫(缺)} 的歲數')
         向, 幾 = 種.點(要[3:])
+        if 向 == '現在' and re.search('(?i)\\bthen\\b', next((d['原問句'] for d in __import__('螺旋語').取欄(看.帳.行們, '問法')), '')):
+            移 = [f for f in 事們 if f[0] == '週年' and f[4] == '再過' and (f[3] in 種.誰們(要[3:]))]
+            if len(移) == 1:
+                向, 幾 = (移[0][7], 移[0][8])
+            else:
+                return (None, '過了幾年沒說')
         今 = _今([*事們, 要])
         刻 = _刻(要[1], 向, 幾, 今)
         if 幾 == 'x':
@@ -77,12 +85,29 @@ class _歲數類(一種):
         大 = lambda w: w[:1].upper() + w[1:]
         問 = re.sub('(?i)\\bby the time\\b', 'when', 問)
         小 = lambda w: re.sub('^(?:When|In|After|By|\\w+ years|\\d+)\\b', lambda m: m[0].lower(), w)
+        問 = re.sub('(?i)\\bhow old in years\\b', 'How old', 問)
+        問 = re.sub('(?i)\\bage in years\\b', 'age', 問)
+        問 = re.sub('(?i)\\bat (?:its|his|her|their) (?:anniversary|birthday) (\\w+(?:[- ]\\w+)? years) later\\b', 'in \\1', 問)
+        問 = re.sub('(?i)\\b(?!many\\b)((?:a|an|one|\\d+|\\w+(?:-\\w+)?) (?:years?|decades?|centur(?:y|ies))) from now\\b', 'in \\1', 問)
+        import 數詞 as _數詞
+
+        def _展十年(m):
+            w = m[1].lower()
+            v = 1 if w in {'one', *__import__('基本.查', fromlist=['用處的字']).用處的字('一個')} else int(w) if w.isdigit() else _數詞.整數詞().get(w)
+            return f"{v * (10 if m[2].lower().startswith('decade') else 100)} years" if v else m[0]
+        問 = re.sub('(?i)\\b(a|an|one|\\d+|[a-z]+(?:-[a-z]+)?) (decades?|centur(?:y|ies))\\b', _展十年, 問)
         if (m := re.fullmatch('(?i)(.+?), how old (will|was|is) (.+?)(?: be)?\\?', 問)):
             return [f"{大(m[3])} {('will be' if m[2].lower() == 'will' else m[2].lower())} x years old {小(m[1])}."]
         if (m := re.fullmatch('(?i)how old (was|is) ((?:(?:the|his|her|my) )?[a-z]+) (when .+?)\\?', 問)):
             return [f'{大(m[2])} {m[1].lower()} x years old {m[3]}.']
-        if (m := (re.fullmatch("(?i)what (is|was|will be) (?:(.+?)'s|(his|her)) (?:current |present )?age( .+?)?\\?", 問) or re.fullmatch("(?i)what (will) (?:(.+?)'s|(his|her)) age be( .+?)?\\?", 問))):
-            誰 = m[2] or {'his': 'he', 'her': 'she'}[m[3].lower()]
+        if (m := re.fullmatch('(?i)how old will (.+?) be (then|in .+?|.+(?:from now|later))\\?', 問)):
+            if m[2].lower() == 'then':
+                return [f'{大(m[1])} is x years old.']
+            return [f'{大(m[1])} will be x years old {m[2]}.']
+        if (m := (re.fullmatch("(?i)what (is|was|will be) (?:(.+?)'s|(his|her|its|their)) (?:current |present )?age( .+?)?\\?", 問) or re.fullmatch("(?i)what (will) (?:(.+?)'s|(his|her|its|their)) age be( .+?)?\\?", 問))):
+            誰 = m[2] or {'his': 'he', 'her': 'she', 'its': 'it', 'their': 'he'}[m[3].lower()]
+            if (m[4] or '').strip().lower() == 'then':
+                return [f'{大(誰)} is x years old.']
             return [f"{大(誰)} {('will be' if m[1].lower().startswith('will') else m[1].lower())} x years old{m[4] or ''}."]
         if (m := re.fullmatch('(?i)what (is|was|will be|will) (?:the (?:sum|total) of their ages|their (?:combined|total) ages?)(?: be)?( .+?)?\\?', 問)):
             return [f"They {('will be' if m[1].lower().startswith('will') else 'were' if m[1].lower() == 'was' else 'are')} x years old in total{m[2] or ''}."]
@@ -190,7 +215,7 @@ class 週年(_歲數類):
     名 = '週年'
 
     def 可寫(self, 文們):
-        return super().可寫(文們) | {'前', '後'}
+        return super().可寫(文們) | {'前', '後', '再過'}
 
     def 誰們(self, 參):
         return [參[0]]
@@ -202,6 +227,8 @@ class 週年(_歲數類):
         return (None, '問的不是還要幾年')
 
     def 入簿(self, 號, t, 參, 簿):
+        if 參[1] == '再過':
+            return
         滿 = F(參[1]) + (0 if 參[2] == _無 else F(參[3]) * (-1 if 參[2] == '前' else 1))
         簿.寫('比較', None, 0, _點名(簿, 號, *self.點(參)), 簿.值(_生(參[0])), '公尺', '差', 滿)
 登記的 = {'歲數': 歲數(), '歲數比': 歲數比(), '出生': 出生(), '週年': 週年()}
@@ -552,6 +579,8 @@ class 刻差(一種):
 
     def 找(self, 要, 事們, 看):
         刻們 = _接前一件([_照寫的(f) for f in 事們 if f[0] == '事刻' and 'x' not in f])
+        if not 刻們 and (連 := _連續段經過(要, 事們, 看)) is not None:
+            return 連
         兩頭 = []
         做 = {看.原形(字) for 格, _, 字 in 看.文們(要) if 格 == '依'} if 看.角色(要) == '多久以前' else set()
         for 端, 誰 in (要[3:5], 要[5:7]):
@@ -623,3 +652,41 @@ def _相減(甲, 乙, 隔天=None) -> tuple:
     if 差 <= 0:
         raise 分不清('結束比開始早，沒說是上午還是下午')
     return ('years' if 甲[7] == '年' else 'minutes', str(差))
+
+def _對上段(字: str, t, 事們, 看) -> bool:
+    import 詞形
+    if _是一趟(字):
+        return True
+    根們 = {字, 詞形.動詞原形(字) or 字, 詞形.幹(字) or 字}
+    動原 = {看.原形(w) for w in t.動}
+    if 根們 & 動原:
+        return True
+    return any((字 in str(f[5]).lower().split('·') or any((g in 看.原形(w) for _, _, w in 看.文們(f) for g in 根們)) for f in 事們 if f[1] in t.哪幾筆))
+
+def _連續段經過(要, 事們, 看):
+    if 看.角色(要) != '隔多久' or 看.同問 or '外' in (要[4], 要[6]):
+        return None
+    if not any((f[0] in ('做量', '做率') for f in 事們)):
+        return None
+    import 詞形
+    from 事實_做量 import 配趟, 段名 as _名
+    from 時間速度讀者 import 端 as 哪端
+    趟們 = 配趟(事們, 看.角色)
+    if not 趟們 or any((t.類 not in ('走', '做', '停') or t.加 or t.比 or t.差 or t.一起做 or t.合組 for t in 趟們)):
+        return None
+    主們 = {t.主 for t in 趟們 if t.主 and t.主 != _無}
+    if len(主們) != 1:
+        return (None, '不同主體的段落不能合算經過時間')
+    甲端, 甲, 乙端, 乙 = (要[3], 要[4], 要[5], 要[6])
+    甲字, 乙字 = (看.叫(甲).lower().strip('"'), 看.叫(乙).lower().strip('"'))
+    甲是起 = 甲端 == '起' or (甲端 == _無 and 哪端(詞形.動詞原形(甲字) or 甲字) == '起')
+    乙是止 = 乙端 == '止' or (乙端 == _無 and 哪端(詞形.動詞原形(乙字) or 乙字) == '止')
+    if not (甲是起 and 乙是止):
+        return None
+    if 甲端 == '起' and 哪端(詞形.動詞原形(甲字) or 甲字) != '起' and (not _對上段(甲字, 趟們[0], 事們, 看)):
+        return (None, 題目沒說(f'{看.叫(甲)} 多久沒說'))
+    if 乙端 == '止' and 哪端(詞形.動詞原形(乙字) or 乙字) != '止' and (not _對上段(乙字, 趟們[-1], 事們, 看)):
+        return (None, 題目沒說(f'{看.叫(乙)} 多久沒說'))
+    if any((not ('時' in t.量 and (not isinstance(t.量['時'], str)) or (t.類 in ('走', '做') and t.速 is not None and (t.速[0] in t.量) and (not isinstance(t.量[t.速[0]], str)))) for t in 趟們)):
+        return (None, 題目沒說('有一段多久沒說'))
+    return ('(' + ' + '.join((_名(t, '時') for t in 趟們)) + f') / ({_幾分鐘(要[7])})', '')

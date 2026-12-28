@@ -44,8 +44,10 @@ def _名(段: str) -> frozenset:
 @lru_cache(None)
 def _倍式() -> str:
     字 = '|'.join(數詞.倍數詞)
+    分 = '|'.join((w for w in 數詞.分母值 if w not in 數詞.倍數詞))
+    個 = '|'.join(數詞.個)
     的數 = 'the (?:number|amount|price|cost|weight|height|length|size)(?: of)?'
-    return f'(?:(?P<多少>{_n})(?: (?P<差單>(?!more|fewer|less)[a-z]+))? (?P<向>more|fewer|less)(?: (?P<差物>(?!than)[a-z]+))? than |(?P<加>{_n}) plus )?(?P<倍>{字}|{_n} times) (?:as {_量詞}|(?P<那麼>that (?:many|much|long|far|number|amount))|(?P<的數>{的數}))\\b'
+    return f'(?:(?P<多少>{_n})(?: (?P<差單>(?!more|fewer|less)[a-z]+))? (?P<向>more|fewer|less)(?: (?P<差物>(?!than)[a-z]+))? than |(?P<加>{_n}) plus )?(?P<倍>{字}|(?:an?|one) (?:{分})|(?:{_n}|{個}) times) (?:as {_量詞}|(?P<那麼>(?:that|this) (?:many|much|long|far|number|amount)(?: of [a-z]+)?)|(?P<的數>{的數}))\\b'
 
 class _格:
     份, 誰的 = (1, '')
@@ -89,6 +91,8 @@ def _說數(句: str, k: int) -> list:
     行 = 基本.讀(句)
     詞們, 動們 = ({d['號']: d for d in 語.取欄(行, '詞')}, [d['原形'] for d in 語.取欄(行, '動')])
     數們 = sorted((d for d in 語.取欄(行, '數') if d['怎麼跟'] in ('幾個', '省略') and d['原字'].lower() not in 數詞.冠 and d['位'] and d['值'][:1].isdigit()), key=lambda d: int(d['位']))
+    if any((d['原字'][:1].isdigit() for d in 數們)):
+        數們 = [d for d in 數們 if not (d['原字'].lower() == 'one' and (句[:int(d['位'])].rstrip().lower().split() or [''])[-1] in ('on', 'in', 'at', 'for', 'during'))]
     if len(數們) != sum((c.isdigit() and (i == 0 or 句[i - 1] not in '0123456789.,/') for i, c in enumerate(句))):
         raise 不乘('有數不是說幾個')
     if len(數們) == 2 and 句.rstrip(' .').endswith(' each'):
@@ -126,7 +130,7 @@ def _拆倍(句: str) -> tuple:
     elif (m := re.search('(?:^| )as (?P<比>.+)$', 末)):
         比, 末 = (m['比'], re.sub('(?:^| )as .+$', '', 末))
     for i, m in enumerate(們):
-        段 = 句[m.end():們[i + 1].start()] if i + 1 < len(們) else 末
+        段 = re.sub('(?i)^ ?again\\b', '', 句[m.end():們[i + 1].start()] if i + 1 < len(們) else 末)
         段們.append((m, re.sub('(?:,? and|,)\\s*$', '', 段).strip()))
     if any((re.search(f'(?<![\\w.]){_n}', x) for x in (前, 比 or '', *(d for _, d in 段們)))):
         raise 不乘('幾倍的句子還有別的數')
@@ -136,7 +140,10 @@ def _拆倍(句: str) -> tuple:
 
 def _倍差(m) -> tuple:
     w = m['倍'].lower()
-    倍 = F(數詞.倍數詞[w]) if w in 數詞.倍數詞 else F(w.split()[0].replace(',', ''))
+    詞 = w.split()
+    倍 = F(數詞.倍數詞[w]) if w in 數詞.倍數詞 else F(數詞.個.get(詞[0], 1), 數詞.分母值[詞[1]]) if len(詞) == 2 and 詞[1] in 數詞.分母值 else F(數詞.個[詞[0]]) if len(詞) == 2 and 詞[0] in 數詞.個 else F(詞[0].replace(',', ''))
+    if re.match('(?i) again\\b', m.string[m.end():]):
+        倍 += 1
     if m['加']:
         return (倍, F(m['加'].replace(',', '')))
     return (倍, F(m['多少'].replace(',', '')) * (1 if m['向'].lower() == 'more' else -1) if m['多少'] else F(0))
@@ -255,7 +262,7 @@ def _有幾個(前們: list, 格們: list) -> None:
             g.誰的, g.份 = (h.物, int(h.值) if len(對) == 1 and (not 再說) and (h.值.denominator == 1) else 0)
 
 def _問(問: str, 格們: list, 買: list, 身: list=()):
-    字們 = {_根(w) for w in re.findall('[a-z]+', 問.lower())}
+    字們 = {x for w in re.findall('[a-z]+', 問.lower()) for x in (w, _根(w))}
     if not re.match('(?i)(?:how|what)\\b', 問):
         raise 不乘('不是問多少')
     if re.match('(?i)how many (?:times|more|fewer)\\b|how much (?:more|less)\\b', 問):
@@ -332,6 +339,14 @@ def _拆半句(句: str) -> list:
     主, 中 = (m['主'], m['中'])
     if not 中.strip():
         中 = 主
+    elif _像動作(中.strip().split()[0].lower()) and 主.strip():
+        主詞 = []
+        for w in 主.strip().split():
+            if 主詞 and _像動作(w.lower()):
+                break
+            主詞.append(w)
+        if 主詞 and (not _像動作(主詞[0].lower())):
+            中 = f"{' '.join(主詞)} {中.strip()} "
     elif len(中.split()) <= 3 and re.match('(?:an?|the|[A-Z][a-z]+)\\b', 中) and (_根(主.split()[-1]) not in {_根(w) for w in 中.split()}) and (not _像動作(中.split()[-1])):
         中 = f'{中.strip()} {主.split()[-1]} ' if 主.split() else 中
     頭 = m['頭'].strip(' ,')

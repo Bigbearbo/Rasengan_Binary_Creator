@@ -8,10 +8,7 @@ from pathlib import Path
 _表 = json.loads((Path(__file__).resolve().parent / '加入哪裡.json').read_text(encoding='utf-8'))
 _成 = '(?:\\d+(?:\\.\\d+)?(?: ?%| percent)|\\d+/\\d+|(?:a|an|one|two|three|\\d)[ -](?:half|third|quarter|fourth|fifth|sixth|eighth|tenth)s?|half|\\d+)'
 _冠 = {'the', 'a', 'an', 'their', 'his', 'her', 'its', 'school', "school's"}
-
-def _單(w: str) -> str:
-    import 詞形
-    return 詞形.幹(w.lower()) or w.lower()
+from 詞形 import 單 as _單
 
 @lru_cache(maxsize=1)
 def _動() -> str:

@@ -38,10 +38,7 @@ def _字們(料) -> list:
         if d['怎麼跟'] == '第幾' and d['值'].isdigit() and (int(d['值']) < len(數詞.第幾字)):
             位[int(d['位'] or -1)] = 數詞.第幾字[int(d['值'])]
     return [w for _, 們 in sorted(位.items()) for w in 們.split()]
-
-def _單數(字: str) -> str:
-    import 詞形
-    return 詞形.幹(字.lower()) or 字.lower()
+from 詞形 import 單 as _單數
 
 def _第幾(字們: list):
     們 = {_第號[w] for w in 字們 if w in _第號}

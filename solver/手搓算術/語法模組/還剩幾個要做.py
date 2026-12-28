@@ -29,10 +29,7 @@ def _書自己一句(身: list, i: int, m) -> list:
         return 身
     後 = 身[i][m.end():] if m.groupdict().get('帶') else 身[i][m.end('書'):]
     return [*身[:i], f"The {m['書']} has {m['數']} pages.", 身[i][:m.start()] + ('The ' if m.start() == 0 else 'the ') + m['書'] + 後, *身[i + 1:]]
-
-def _單數(字: str) -> str:
-    import 詞形
-    return 詞形.幹(字.lower()) or 字.lower()
+from 詞形 import 單 as _單數
 
 def _是錢(字: str) -> bool:
     import 文法部件

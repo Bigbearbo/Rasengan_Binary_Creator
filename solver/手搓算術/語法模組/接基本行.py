@@ -17,6 +17,9 @@ def 登記() -> dict:
     return json.loads(Path(__file__).with_name('部件登記.json').read_text(encoding='utf-8'))
 _退回 = [False]
 
+def 退回了() -> bool:
+    return _退回[0]
+
 @contextlib.contextmanager
 def 只用本來開的():
     _退回[0] = True

@@ -80,6 +80,8 @@ class _格:
             self.量, self.誰, self.單, self.值 = (f[3], f[4], *(f[7:9] if self.變 else f[6:8]))
             self.單 = 看.叫(self.單) if self.單 in 看.提過 else self.單
             self.向, self.型 = f[5:7] if self.變 else ('', '')
+            if not self.變 and self.哪種 == '欠' and str(self.值)[:1].isdigit():
+                self.值 = '-' + str(self.值)
         elif 名 == '尺寸':
             self.量, self.誰, self.哪種, self.單, self.值 = (f[3], _無, f[4], f[5], f[6])
         else:
@@ -92,7 +94,7 @@ class _格:
                 self.誰 = next((h for h, x in 看.提過.items() if x.字.lower() == 主.lower()), _無)
             名 = 前 if self.誰 in 看.提過 and 主.lower() == 看.叫(self.誰).lower() else 名
             self.量 = next((h for h, x in 看.提過.items() if _拆時候(x.字)[1].lower() == 名.lower()), self.量)
-            self.時 = self.時 if self.時.startswith('時:') or not 頭 else '時:' + 頭
+            self.時 = self.時 if self.變 or self.時.startswith('時:') or (not 頭) else '時:' + 頭
         if self.誰 != _無 and self.量 in 看.提過:
             import 同名
             底 = 同名.底名(看.叫(self.量))
@@ -106,6 +108,16 @@ def _是格(f, 看) -> bool:
     if f[0] == '量值' and f[5] == '各個':
         return False
     return f[0] in ('量值', '升降', '尺寸') or (f[0] == '量' and (not 性質(f)) and (_哪類(看.叫(f[4])) == '重量') and (' of ' not in 看.叫(f[4])))
+
+def _債帳進帳(f, 看):
+    if f[0] != '移轉' or f[3] != '外' or f[4] == '外' or ('x' in map(str, f)):
+        return None
+    if _單(看.叫(f[5]) if f[5] in 看.提過 else str(f[5])) != 'dollar':
+        return None
+    債主 = {g[3] for g in _都(看) if g[0] == '量值' and g[5] in ('欠', '餘額')}
+    if f[4] not in 債主:
+        return None
+    return ['升降', f[1], f[2], f[4], _無, '升', '差', f[5], f[6]]
 
 def _剪接(f, 看):
     if f[0] != '移轉' or (f[3] == '外') == (f[4] == '外') or _哪類(看.叫(f[5])) != '長度' or (' of ' in 看.叫(f[5])):
@@ -143,7 +155,7 @@ def _一直長過(f, 看) -> bool:
 def 換變多少(問句: str, 單位: str='') -> list:
     import 詞形
     import 問句還原
-    句, 量 = (問句.strip().rstrip('?').strip(), "((?:the |a |an |his |her |its |their |[A-Z][a-z]+'s )?[A-Za-z][a-z' ]*?)")
+    句, 量 = (問句.strip().rstrip('?.').strip(), "((?:the |a |an |his |her |its |their |[A-Z][a-z]+'s )?[A-Za-z][a-z' ]*?)")
     大 = lambda s: s[0].upper() + s[1:]
     幾成 = '(?:what|how many|how much|which) (?:percent|percentage|per cent)'
     if (m := re.fullmatch(f'(?i:(?:by )?{幾成}) (did|do|does) {量} ([a-z]+)(?: (up|down))?(?: by)?', 句)) and 詞形.動詞原形(m[3]) == m[3]:
@@ -155,11 +167,14 @@ def 換變多少(問句: str, 單位: str='') -> list:
     if (m := re.fullmatch('(?i:what (?:is|was)) the (?:percent|percentage) (?:of )?(increase|decrease|rise|drop|fall)', 句)):
         return [f'It {問句還原.過去(m[1])} by x percent.']
     if (m := re.fullmatch(f'(?i:by )?(?i:how) (?:much|many ([a-z]+)) did {量} ([a-z]+)(?: (up|down))?( by)?', 句)) and 詞形.動詞原形(m[3]) == m[3]:
-        動, 量, 位 = (問句還原._形('did', m[3]) + (' ' + m[4] if m[4] else ''), m[2], m[1])
+        動, 量, 位 = (問句還原.動詞形('did', m[3]) + (' ' + m[4] if m[4] else ''), m[2], m[1])
     elif (m := re.fullmatch(f'(?i:by how) (?:much|many ([a-z]+)) (was|were) {量} ([a-z]+)', 句)) and 詞形.動詞原形(m[4]) != m[4]:
         動, 量, 位 = (f'{m[2]} {m[4]}', m[3], m[1])
-    elif (m := re.fullmatch(f'(?i:what (?:is|was)) the (?:net |overall |total )?(increase|decrease|rise|drop|fall|change) in {量}', 句)):
-        動, 量, 位 = (問句還原._形('did', m[1]), m[2] if re.match("(?i)(?:the|his|her|its|their|[A-Z][a-z]+'s) ", m[2]) else 'the ' + m[2], None)
+    elif (m := re.fullmatch('(?i:(?:find|what (?:is|was))) the (?:net |overall |total )?(increase|decrease|rise|drop|fall|change|difference) in (degrees?(?: celsius| fahrenheit)?)', 句)):
+        動 = 問句還原.動詞形('did', 'change' if m[1].lower() == 'difference' else m[1].lower())
+        動, 量, 位 = (動, 'it', m[2].split()[0].lower())
+    elif (m := re.fullmatch(f'(?i:(?:find|what (?:is|was))) the (?:net |overall |total )?(increase|decrease|rise|drop|fall|change) in {量}', 句)):
+        動, 量, 位 = (問句還原.動詞形('did', m[1]), m[2] if re.match("(?i)(?:the|his|her|its|their|[A-Z][a-z]+'s) ", m[2]) else 'the ' + m[2], None)
     else:
         return []
     return [f"{大(量)} {動} by x{(' ' + (位 or 單位) if 位 or 單位 else '')}."]
@@ -178,7 +193,7 @@ def 說出方向(句們: list, 事們) -> list:
 
 def _格們(看, 事們=None) -> list:
     長們 = {g[1]: g for f in _都(看) if (g := _一直長(f, 看))}
-    格們 = sorted((_格(g, 看) for f in [*(_都(看) if 事們 is None else 事們), *長們.values()] if f in 長們.values() or not _一直長過(f, 看) for g in [_剪接(f, 看) or f] if _是格(g, 看)), key=lambda g: _句裡先後(g.f))
+    格們 = sorted((_格(g, 看) for f in [*(_都(看) if 事們 is None else 事們), *長們.values()] if f in 長們.values() or not _一直長過(f, 看) for g in [_剪接(f, 看) or _債帳進帳(f, 看) or f] if _是格(g, 看)), key=lambda g: _句裡先後(g.f))
     if (沒主的 := [g for g in 格們 if g.變 and g.量 in 看.提過 and (看.提過[g.量].類 == '單位')]) and len((量過 := ({g.量 for g in 格們 if not g.量.startswith('空')} - {g.量 for g in 沒主的}))) == 1:
         for g in 沒主的:
             g.量 = min(量過)
@@ -428,7 +443,7 @@ class _升降類(一種):
     整句歸我 = True
 
     def 可寫(self, 文們):
-        return {_無, '升', '降', '變', '差', '成', '倍', '到', '從', '沒說', '自己', '個數', '各個', '長', '寬', '高', '重', '邊'}
+        return {_無, '升', '降', '變', '差', '成', '倍', '到', '從', '沒說', '自己', '個數', '各個', '長', '寬', '高', '重', '邊', '欠', '餘額'}
 
     def 旁邊的人(self, 參, 代):
         return [p for p in 參[:2] if p not in (代, _無)] if 代 in 參 else None
@@ -506,7 +521,7 @@ class _升降類(一種):
         import 問句還原
         if (們 := 說出方向(換變多少(問句), self.說過的)):
             return [re.sub('^(?:They|The number) (?=[a-z]+ (?:up |down )?by x percent\\.$)', 'It ', x) if not self.兩筆 else re.sub('^It (?=[a-z]+ (?:up |down )?by x percent\\.$)', 'The number ', x) for x in 們]
-        句, 量 = (問句.strip().rstrip('?').strip(), "((?:the |a |an |his |her |its |their |[A-Z][a-z]+'s )?[A-Za-z][a-z' ]*?)")
+        句, 量 = (問句.strip().rstrip('?.').strip(), "((?:the |a |an |his |her |its |their |[A-Z][a-z]+'s )?[A-Za-z][a-z' ]*?)")
         if (m := re.fullmatch(f'(?i:how much) (does|did) {量} weigh( now| at first)?', 句)):
             們 = [u for u in self.單位們 if _哪類(u) == '重量']
             return [f"{m[2][0].upper()}{m[2][1:]} {問句還原._形(m[1], 'weigh')} x {們[0]}s{m[3] or ''}."] if len(們) == 1 else []
@@ -518,6 +533,9 @@ class _升降類(一種):
             return 們
         if (m := re.fullmatch("(?i:what) (is|was) (?i:the) weight of ((?:the |his |her )?[A-Za-z][a-z' ]*?)( now| at first| (?:in|on|at) [A-Za-z]+)?", 句)) and len((們 := [u for u in self.單位們 if _哪類(u) == '重量'])) == 1:
             return [f"{m[2][0].upper()}{m[2][1:]} {('weighs' if m[1] == 'is' else 'weighed')} x {們[0]}s{m[3] or ''}."]
+        if any((f[0] == '量值' and f[5] in ('欠', '餘額') for f in self.說過的)):
+            if re.fullmatch('(?i:what) (?:is|was) (?:the|its|his|her|their) (?:net|resulting|final|new|current) balance(?: in dollars)?', 句) or re.fullmatch('(?i:after (?:paying|settling) the debt,? )?how many dollars (?:remain|are left)', 句):
+                return ['The balance is x now.']
         if (m := re.fullmatch(f'(?i:what) (is|was) {量} (now|at first|(?:before|after) the [a-z]+|after (?:that|this|(?:those|these) [a-z ]+)|at the end|in the end|then|at [a-z]+|in the [a-z]+|(?:in|on) [A-Z][a-z]+)', 句)):
             尾 = ' at first' if m[3].startswith('before') else ' at the end' if m[3].split()[0] == 'after' or m[3] == 'then' else ' ' + m[3]
             return [f'{m[2][0].upper()}{m[2][1:]} {m[1]} x{尾}.']
@@ -545,7 +563,7 @@ class _升降類(一種):
         from 基本.查 import 用處的字
         號 = 帳.填.get(f[3], f[3])
         字 = 帳.提過[號].字 if 號 in 帳.提過 else str(號)
-        return f[0] == '量值' and bool({*字.lower().split()} & 用處的字('會有零下的'))
+        return f[0] == '量值' and (f[5] in ('欠', '餘額') or any((g[0] == '量值' and g[5] in ('欠', '餘額') and (g[3] == f[3] or (號 in 帳.提過 and 帳.提過[號].類 == '錢')) for g in 帳.事實)) or bool({*字.lower().split()} & 用處的字('會有零下的')))
 
     def 沒算到(self, f, 要, 看):
         if self.接手(要, [], 看) or _說的是一堆(f, 看) or _裝的(f, 看):
@@ -584,10 +602,19 @@ class _升降類(一種):
             for g in 格們:
                 if g.量 == 要[4] and g.變:
                     g.量, g.誰, g.單 = (q.量, q.誰, q.單 if g.型 in ('差', '到', '從') else g.單)
+        if not q.變 and q.單 == _無 and (len((債主 := list(dict.fromkeys((g.量 for g in 格們 if g.f[0] == '量值' and g.哪種 in ('欠', '餘額')))))) == 1) and (q.量 not in 債主) and (not any((p in 看.提過 and p not in 債主 and (看.提過[p].類 == '人') for p in (q.量, q.誰)))):
+            q.量, q.誰 = (債主[0], _無)
+        if (q.變 and q.向 == '變' and (_單(q.單) == 'degree') or (not q.變 and re.search('(?i)\\bdifference in degrees\\b', _原問句(看)))) and len((高低 := [g for g in 格們 if not g.變 and _單(g.單) == 'degree' and (g.值 not in ('x', _無))])) == 2:
+            名們 = [(看.叫(g.量).lower(), g) for g in 高低]
+            低 = [g for s, g in 名們 if 'low' in s.split()]
+            高 = [g for s, g in 名們 if 'high' in s.split()]
+            if len(低) == 1 and len(高) == 1 and (低[0].誰 == 高[0].誰 or _無 in (低[0].誰, 高[0].誰) or '空' in 低[0].誰 or ('空' in 高[0].誰)):
+                return (str(abs(F(str(高[0].值)) - F(str(低[0].值)))), '')
         格們 = _同一個(q, 格們, 看)
         單位 = {_單(g.單) for g in 格們} - {''}
+        _同句歷時 = lambda f: f[0] == '做量' and f[5] in __import__('基本.查', fromlist=['用處的字']).用處的字('一段時間') and any((g[0] == '升降' and g[1].split('.')[0] == f[1].split('.')[0] and (g[3] == f[3]) and (g[6] in ('從', '到')) for g in 事們))
         for f in 事們:
-            if not _是格(f, 看) and (not _剪接(f, 看)) and (not _一直長過(f, 看)) and (f[0] != '做') and (not any((_另外寫的(f, x, 看) for x in 看.帳.事實))) and (q.名們 & {*攤(f[3:])} or 單位 & {_單(看.叫(x) if x in 看.提過 else str(x)) for x in 攤(f[3:])}):
+            if not _是格(f, 看) and (not _剪接(f, 看)) and (not _債帳進帳(f, 看)) and (not _一直長過(f, 看)) and (not _同句歷時(f)) and (f[0] != '做') and (not any((_另外寫的(f, x, 看) for x in 看.帳.事實))) and (q.名們 & {*攤(f[3:])} or 單位 & {_單(看.叫(x) if x in 看.提過 else str(x)) for x in 攤(f[3:])}):
                 raise 分不清('這個量還有別的事，先後或加減還不會算')
         import 字義
         import 問什麼
@@ -596,11 +623,13 @@ class _升降類(一種):
         if not _早晚都對(格們, 看):
             raise 分不清('這個量的先後寫在別句，還不會排')
         串 = _串(格們)
+        if not q.變 and re.search('(?i)\\b(?:after (?:paying|settling) the debt|(?:net|resulting|final) balance)\\b', _原問句(看)) and (not 串.步):
+            raise 分不清('沒有收支變動，算不出結果餘額')
         return self._問差(q, 串) if q.變 else self._問值(q, 串, _原問句(看))
 
     @staticmethod
     def _問差(q, 串):
-        if q.型 not in ('差', '成') or q.時 not in ('',):
+        if q.型 not in ('差', '成') or q.時 not in ('', '過去', '現在'):
             raise 分不清('這樣問變了多少還不會')
         if q.型 == '成':
             if len(串.步) != 1 or 串.步[0][0] not in ('', q.向):

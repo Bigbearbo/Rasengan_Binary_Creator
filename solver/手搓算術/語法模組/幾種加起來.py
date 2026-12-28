@@ -27,6 +27,31 @@ def 整理(事們: list, 要: list, 看) -> tuple:
     看.記下('、'.join((看.叫(x) for x in 種)), f'一共 {全[5]} 個 {看.叫(全[4])} 就是這幾種加起來')
     return ([新 if f is 全 else f for f in 事們], 要)
 
+def 每份裡的一種(事們: list, 要: list, 看) -> tuple:
+    率們 = [f for f in 事們 if f[0] == '率' and len(f) > 7 and (f[5] in 看.提過) and str(f[4]).isdigit() and str(f[6]).isdigit()]
+    有 = {**{f[6]: f for f in 事們 if f[0] == '移轉' and f[3] == '外'}, **{f[5]: f for f in 事們 if f[0] == '量'}}
+    格 = lambda f: (f[4], f[5]) if f[0] == '移轉' else (f[3], f[4])
+    for 全 in 率們:
+        物, 字, 總 = (全[5], 看.提過[全[5]].字.lower(), 有.get(全[3]))
+        種 = [f for f in 率們 if f[7] == 全[7] and f[4] == 全[4] and (f[1].split('.')[0] != 全[1].split('.')[0]) and (f[3] in 有) and _同一個(看.提過[f[5]].字.lower(), 字)]
+        份的 = any((f[0] == '份' and f[4] == 物 for f in (*事們, 要)))
+        if 總 is None or 格(總)[1] != 物 or (not (種 or 份的)) or (sum((f[0] == '率' and f[5] == 物 for f in 事們)) != 1):
+            continue
+        樣 = {f[5]: 看.提過[f[5]].字.lower().rsplit(' ', 1)[0] for f in 種}
+        主, 時 = (格(總)[0], min((f[2] for f in 事們), key=lambda t: int(t[1:])))
+        換成 = {id(總): ['量', 總[1], 時, 主, 物, str(int(全[4]) * int(全[6]))], **{id(有[f[3]]): ['份', f[1], 時, 主, 物, 樣[f[5]], str(int(f[4]) * int(f[6]))] for f in 種}}
+        if 要[0] == '量' and 要[4] in 樣:
+            return (事們, 要)
+        if not any((f[0] == '移轉' and f is not 總 and (格(f)[1] == 物) for f in 事們)):
+            換成 = {**{id(f): [*f[:2], 時, *f[3:]] for f in 事們 if f[0] == '份' and f[3:5] == [主, 物]}, **換成}
+        return ([換成.get(id(f), f) for f in 事們 if f is not 全 and (not any((f is g for g in 種)))], 要)
+    return (事們, 要)
+
+def _同一個(種: str, 全: str) -> bool:
+    import 詞形
+    *前, 尾 = 種.split()
+    return bool(前) and 詞形.單(尾) == 詞形.單(全)
+
 def 樣子就是那種(事們: list, 要: list, 看) -> tuple:
     份們 = [f for f in (*事們, 要) if f[0] == '份']
     種 = {看.提過[o].字.lower(): (p, o) for f in 事們 if f[0] == '加總' for p, o in 看.帳格(f) if o in 看.提過}

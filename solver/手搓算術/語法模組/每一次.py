@@ -130,6 +130,9 @@ def _換(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
     if any((re.search('(?i)\\b(?:some|several|a few|many) (?:[a-z]+ )?[a-z]+s\\b', s) for s in 身)):
         return 題
+    import 分開說
+    if any((分開說.每管好幾樣(s) for s in 身)):
+        return 題
     問數 = ''
     if (m := (re.match('(?i)(?:after|by the end of|in|during|over|within|at the end of) (?P<段>(?:those |these |the )?\\d+ [A-Za-z]+(?: [^,\\d]*)?), (?P<問>how .+\\?)$', 問) or re.match('(?P<問>How .+?) (?:after|by the end of|in|during|over|for|at the end of) (?P<段>\\d+ [A-Za-z]+(?: [^,\\d?]*)?)\\?$', 問))):
         問數, 問 = (m['段'], m['問'][:1].upper() + m['問'][1:].rstrip('?') + '?')

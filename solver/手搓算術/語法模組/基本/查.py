@@ -43,6 +43,7 @@ def 變哪邊(動詞: str) -> str:
     中 = [k for k, v in 往.items() if v & 上]
     return 中[0] if len(中) == 1 and 'calculate.v.01' not in 上 else ''
 
+@lru_cache(None)
 def 用處的字(*用們: str) -> frozenset:
     if (錯 := (set(用們) - _用處名())):
         raise ValueError(f"沒有「{'、'.join(錯)}」這種用處")

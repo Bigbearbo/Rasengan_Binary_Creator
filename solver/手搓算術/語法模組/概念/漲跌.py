@@ -32,7 +32,7 @@ def _段們(文: str) -> list:
     文 = re.sub('(?i)(^|(?<=[.] ))before ([a-z]+ing [^,]+), ([^.]+)\\.', lambda m: f'{m[3][:1].upper()}{m[3][1:]}, then {m[2]}.', 文)
     文 = re.sub('(?i)(^|(?<=[.] ))after ([a-z]+ing [^,]+), ', '\\2, then ', 文)
     出 = []
-    for 塊 in re.split('(?i)(?<=[a-z%\\d⟩])\\. |, then |,? followed by |,? (?:and|but)(?: then| later)? |,? before (?=an? (?:\\$ ?\\d+ |⟨\\d+⟩ )[a-z ]*(?:is|are) )|,? before (?=an? ⟨\\d+⟩ )|, (?!including\\b|which includes?\\b)| before (?=[a-z]+ing\\b)|(?<!pays)(?<!paid)(?<!pay)(?<!it) (?=(?:with|using|less|minus|plus) (?:an? )?(?:⟨|\\$ ?\\d|\\d[\\d.]*[- ]dollar))', 文.rstrip('. ')):
+    for 塊 in re.split('(?i)(?<=[a-z%\\d⟩])\\. |, then |,? followed by |,? (?:and|but)(?: then| later| subsequently)? |,? before (?=an? (?:\\$ ?\\d+ |⟨\\d+⟩ )[a-z ]*(?:is|are) )|,? before (?=an? ⟨\\d+⟩ )|, (?!including\\b|which includes?\\b)| before (?=[a-z]+ing\\b)|(?<!pays)(?<!paid)(?<!pay)(?<!it) (?=(?:with|using|less|minus|plus) (?:an? )?(?:⟨|\\$ ?\\d|\\d[\\d.]*[- ]dollar))', 文.rstrip('. ')):
         if 出 and (not _數.search(出[-1])) and (not _有('翻倍', 出[-1])):
             出[-1] = f'{出[-1]} ; {塊}'
         else:
@@ -49,7 +49,7 @@ def _往(段: str, 位: int, 尾: int) -> str:
         if _有(格, 後, '^[ -]'):
             return 往
     for 格, 往 in (('降在前', '降'), ('升在前', '升')):
-        if _有(格, 前, '\\b', '(?: of| is| at)? ?$'):
+        if _有(格, 前, '\\b', '(?: of| is| at| equal to)? ?$'):
             return 往
     if (m := re.search('(?i)\\b(?:marks?|marked|marking)\\b(?! price)(?: (?:it|them|the [a-z ]+?|a))?(?: (?P<下>down))?', 前)):
         return '降' if m['下'] or re.search('(?i)\\bdown\\b', 段) else '升'
@@ -219,7 +219,7 @@ def _主詞(底) -> str:
     for d in 語.取欄(底 or [], '詞'):
         if 是賣家(d['原字']) and d['位'].isdigit() and (號 := next((x['原字'] for x in 語.取欄(底, '字') if x['位'] == str(int(d['位']) + len(d['原字']) + 1) and re.fullmatch('[A-Z\\d]', x['原字'])), '')):
             return f"{d['原字'].lower()} {號.lower()}"
-    主 = next((d['誰'] for d in 語.取欄(底 or [], '角') if d['角色'] == '主'), '')
+    主 = next((d['誰'] for d in 語.取欄(底 or [], '角') if d['角色'] == '主' and d['誰'] != '空'), '') or next((d['誰'] for d in 語.取欄(底 or [], '角') if d['角色'] == '受' and d['誰'] != '空'), '')
     叫 = 價錢是誰的.叫什麼(底 or [], 主)
     return '' if _有('整筆', 叫) or _有('只加在上面', 叫) or _有('降在後', 叫) or _有('升在後', 叫) or _有('賣家', 叫) else 叫
 
@@ -278,13 +278,23 @@ def _一段(段: str, 成們: list, 找) -> tuple:
     價們 = [m for m in 們 if m['元'] or m['元二']]
     for m in 們:
         前, 後, 元 = (段[:m.start()], 段[m.end():], m['元'] or m['元二'])
-        if m['數']:
+        開頭價 = bool(元 and (re.match('(?i)^(?:an?|the) (?:[a-z-]+ )?(?:fee|charge|bill|price|cost|loan|balance|investment|deposit) of ?$', 前) and any((x['成'] for x in 們)) or (re.match('(?i)^(?:an?|the) ?$', 前) and re.match('(?i)^ (?:fee|charge|bill|price|cost|loan|balance|investment|deposit)\\b', 後))))
+        if m['數'] and (re.search('(?i)(?:\\bmultiplied by|\\bby a factor of) ?$', 前) or (re.match('(?i)^(?:then |subsequently )?by ?$', 前.strip()) and '.' in m['數'])):
+            倍 = F(m['數'])
+            if 倍 <= 0 or 倍 == 1:
+                return ([], '倍數不合理')
+            次 = 2 if re.match('(?i)^ twice\\b', 後) else 1
+            for _ in range(次):
+                出.append(語.行('漲跌', '升' if 倍 > 1 else '降', '成', str(abs(倍 - 1)), '現', '', '', '', *找(m['數'])))
+            變數 += 1
+        elif m['數']:
             出.append(語.行('別的數', m['數'], *找(m['數'])))
         elif 元 and _有('運費', 段) and (not _有('包在裡面', 段)) and (not re.search('(?i)\\b(?:each|per|every (?!order))\\b', 段)) and (len(們) == 1):
             出.append(語.行('漲跌', '升', '元', 元, '現', '運費', '', '', *找(元)))
             變數 += 1
-        elif 元 and (not (_有('變這麼多', 前, '\\b', ' ?$') or _有('變這麼多在後', 後, '^ '))):
+        elif 元 and (開頭價 or not (_有('變這麼多', 前, '\\b', ' ?$') or _有('變這麼多在後', 後, '^ '))):
             有變 = next((x for x in 們 if x['成']), None)
+            前已變 = any((語.種類(x) == '漲跌' for x in 出))
             之後 = _有('變完以後', 段) if 有變 else None
             怎 = '付' if _有('付', 前, '\\b', ' ?$') else '標' if _有('標價', 前) else '買' if _有('買進', 前) else ''
             if 之後 and m.end() <= 之後.start() < 有變.start() or (之後 and 之後.end() <= 有變.start() < m.start() and (';' not in 段)):
@@ -295,7 +305,7 @@ def _一段(段: str, 成們: list, 找) -> tuple:
             怎 = '後' if 有變 and 有變.start() < m.start() and re.search('(?i)\\b(?:leaves?|left|leaving|results? in|brings?|brought|makes?|made|gives?|yields?)\\b[^,;]*$', 前[有變.start():]) else 怎
             怎 = '後' if not 有變 and _有('都變完', 前) else 怎
             怎 = '後' if _有('變完的價', 前, '\\b', '(?: of (?:the|an?) [a-z ]+)? (?:is|was|to|comes to|came to) ?$') else 怎
-            怎 = '同段' if 怎 in ('', '標') and 有變 and (有變.start() < m.start()) else 怎
+            怎 = '同段' if 怎 in ('', '標') and (有變 and 有變.start() < m.start() or 前已變) or (怎 == '買' and 有變 and (有變.start() < m.start()) and re.search('(?i)⟨\\d+⟩ of (?:an? |the )?$', 前)) else 怎
             出.append(語.行('說價', 元, 怎, '', *找(元)))
         else:
             行, 錯 = _一次(段, m, 成們, 找)
@@ -325,22 +335,22 @@ def _一次(段: str, m, 成們: list, 找) -> tuple:
         return ('', '說了包在裡面，不是另外加')
     if m['成'] and re.match('(?i) (?:of an? )?dollars?\\b', 後):
         return ('', '幾分之幾元，這裡還不會')
-    留 = lambda s: re.sub('\\$ ?\\d+(?:\\.\\d+)?', '', s)
+    留 = lambda s: re.sub('(?:\\b[Mm]arked (?:(?:at|for|as) )?)?\\$ ?\\d+(?:\\.\\d+)?', '', s)
     元 = m['元'] or m['元二']
     值, 位們 = (F(元), 找(元)) if 元 else (成們[int(m['成'])][0], (成們[int(m['成'])][1].replace(' ', ''), str(成們[int(m['成'])][2])))
-    的 = re.match("(?i) of (?P<什麼>(?:(?:the|its|that|this|his|her|their|an?) )?(?:\\$|[a-z][a-z' -]*?(?=$|[^a-z' -]| (?:is|are|was|were|comes?|came|gets?|got)\\b)))", 後) if not 元 else None
+    的 = re.match("(?i) of (?P<什麼>(?:(?:the|its|that|this|his|her|their|an?) )?(?:\\$|\\d+(?:\\.\\d+)?[- ]dollars?|[a-z][a-z' -]*?(?=$|[^a-z' -]| (?:is|are|was|were|comes?|came|gets?|got)\\b)))", 後) if not 元 else None
     什麼 = 的['什麼'] if 的 else ''
     照 = '現' if 什麼 and _有('現在的', 什麼.split(' of ')[0]) and (not _有('起點的', 什麼)) else '原' if 什麼 and _有('起點的', 什麼) else '現'
     if 的 and _有('運費', 什麼):
         return ('', f'幾成說的是 {什麼}')
-    到 = bool(m['成'] and re.search('(?i)\\b(?:to|at)(?: only| just)? ?$', 前) and _往(前, len(前), len(前)))
+    到 = bool(m['成'] and re.search('(?i)(?<!equal )\\b(?:to|at)(?: only| just)? ?$', 前) and _往(前, len(前), len(前)))
     定 = bool(m['成'] and 的 and _有('定成', 前, '\\b', '(?: only| just)? ?$') and (not _有('降在前', 前[-20:])) and (not _有('升在前', 前[-20:])))
     if 到 or 定:
         差 = 值 - 1
         return (語.行('漲跌', '升' if 差 > 0 else '降', '成', str(abs(差)), 照, '', '', '', *位們), '') if 差 else ('', '變成百分之百，等於沒變')
-    if m['成'] and 的 and ('$' not in 什麼) and (_有('運費', 什麼) or (not _有('起點的', 什麼) and (not _有('現在的', 什麼)))):
+    if m['成'] and 的 and ('$' not in 什麼) and (not re.search('(?i)\\d[- ]dollar', 什麼)) and (_有('運費', 什麼) or (not _有('起點的', 什麼) and (not _有('現在的', 什麼)))):
         return ('', f'幾成說的是 {什麼}')
-    前二, 後二 = (留(前), 留(後[的.end():] if 的 else 後))
+    前二, 後二 = (re.sub('(?i)\\b(?:the|its|this|that) (?:reduced|discounted|increased|new|higher|lower|marked-up|marked-down|sale|resulting) (?:price|cost|value|bill|amount)\\b', 'the price', 留(前)), 留(後[的.end():] if 的 else 後))
     後二 = re.sub('(?i) (?:from|on) the [a-z-]+ (?:price|cost|value|bill|amount)\\b', '', 後二)
     if _有('比的是別樣', 後, '^[^;]*?') or (元 and _有('比的是別樣', 前)):
         return ('', '比的是另一樣東西的價錢')
@@ -423,7 +433,7 @@ def _每步(起: F, 變們: list) -> list:
     for d in 變們:
         現 = 值們[-1]
         稅前 = None if d['哪樣'] not in 加上去的 else 現 if 稅前 is None else 稅前
-        幅 = F(d['幾']) if d['種'] == '元' else F(d['幾']) * (起 if d['照'] == '原' else 稅前 if d['照'] == '稅前' else 現)
+        幅 = F(d['幾']) if d['種'] == '元' else F(d['幾']) * (起 if d['照'] == '原' else 稅前 if d['照'] == '稅前' and 稅前 is not None else 現)
         值們.append(現 + 幅 if d['往'] == '升' else 現 - 幅)
     return 值們
 

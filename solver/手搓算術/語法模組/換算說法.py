@@ -93,6 +93,15 @@ def _比例尺(題: str) -> str:
     問 = 句們[-1]
     if m and m.re in _倒尺句:
         m = {'甲': m['甲'] if _量.fullmatch(m['甲'].replace('-', ' ')) else f"1 {m['甲']}", '乙': m['乙']}
+    if m and len(句們) in (2, 3) and (單問 := re.fullmatch(f'(?i)How many ({_U}) does (?:one|1) ({_U}) represent\\?', 問)):
+        左, 右 = (_量.fullmatch(m[k].replace('-', ' ')) for k in ('甲', '乙'))
+        if 左 and 右 and (not 左['單二']) and (not 右['單二']) and all((_種(w) == '長' for w in (左['單'], 右['單'], *單問.groups()))):
+
+            def 名稱(w):
+                return 單位換算.單位(w.lower()).english[1]
+            if 名稱(左['單']) == 名稱(單問[2]) and 名稱(右['單']) == 名稱(單問[1]):
+                問 = f'How many {單問[1]} long is the real road?'
+                句們 = [句們[0], f'A road is 1 {單問[2]} long on the map.', 問]
     if m and (幾 := _問幾格.match(問)):
         句們, 問 = ([句們[0], f"A road is {幾['量']} long.", f"How many {幾['單']} long is the road on the map?"], f"How many {幾['單']} long is the road on the map?")
     if not m or not (q := _問多遠.match(問)):

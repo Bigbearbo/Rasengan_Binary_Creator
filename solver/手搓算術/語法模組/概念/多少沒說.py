@@ -1,0 +1,132 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import re
+import 螺旋語 as 語
+
+def _讀(句: str) -> dict:
+    from 接基本行 import 基本行
+    底 = list(基本行(句))
+    return {k: 語.取欄(底, k) for k in ('詞', '動', '角', '數', '修', '提到', '用處', '字')}
+
+def _問的(問: dict, 問句: str) -> tuple:
+    from 基本.查 import 用處的字
+    詞 = {d['號']: d for d in 問['詞']}
+    物 = next((詞[n['跟']] for n in 問['數'] if n['值'] == 'x' and n['跟'] in 詞), None)
+    字們 = {*re.findall('[a-z]+', 問句.lower())}
+    全 = bool(字們 & {*用處的字('合起來'), *用處的字('收場時還在的'), 'now', 'all', 'total', 'altogether', 'left'}) or (bool(問['動']) and all((d['原形'] in ('have', 'be', 'do', 'remain', 'hold', 'contain') for d in 問['動'])))
+    錢 = 'how much' in 問句.lower() and (物 is None or 物['型別'] in ('錢', '不明')) or (物 is not None and 物['型別'] == '錢')
+    return (物['原形'] if 物 is not None else '', 錢, 全)
+
+def _沒寫數的那群(料: dict, 物: str) -> dict:
+    from 基本.查 import 用處的字
+    不清 = {*用處的字('沒說幾個'), *用處的字('又一份'), 'more'}
+    有數 = {n['跟'] for n in 料['數'] if n['原字'].lower() not in 不清}
+    又來的 = {r['號'] for r in 料['修'] if r['修'].lower() in {*用處的字('又一份'), 'more'}}
+    說過 = {r['號'] for r in 料['提到'] if r['怎麼'] not in ('新的', '沒說', '另外')} - 又來的
+    比 = {r['號'] for r in 料['角'] if r['角色'] == '比'} | {r['誰'] for r in 料['角'] if r['角色'] == '比'}
+    比的動 = {r['號'] for r in 料['角'] if r['角色'] == '比'}
+    比 |= {r['誰'] for r in 料['角'] if r['角色'] == '受' and r['號'] in 比的動}
+    return next((d for d in 料['詞'] if d['原形'] == 物 and d['單複'] == '多' and (d['號'] not in 有數 | 說過 | 比)), {})
+
+def _又來的(料: dict, 那群: dict) -> bool:
+    from 基本.查 import 用處的字
+    return any((r['號'] == 那群['號'] and r['修'].lower() in {*用處的字('又一份'), 'more'} for r in 料['修']))
+
+def _動到(料: dict, 那群: dict) -> bool:
+    import 移轉字
+    from 基本.查 import 動作類
+    動 = {d['號']: d for d in 料['動'] if d['情形'] == '發生'}
+    for d in 動.values():
+        在場 = [r for r in 料['角'] if r['號'] == d['號'] and r['誰'] == 那群['號'] and (r['角色'] in ('主', '受', '處'))]
+        if 在場 and all((r['角色'] == '處' and (not _又來的(料, 那群)) for r in 在場)):
+            continue
+        if 在場 and (移轉字.得失(d['原形']) or 動作類(d['原形']) in ('拿到', '交出去', '用掉', '做出來') or (在場[0]['角色'] == '主' and 動作類(d['原形']) == '移動')):
+            return True
+    return False
+
+def 別人的事(句: str, 問句的底: list, 描述: list=()) -> bool:
+    問 = {k: 語.取欄(問句的底, k) for k in ('詞', '角')}
+    料 = _讀(句)
+    if not _別人的事(料, 問):
+        return False
+    人 = lambda 份: {d['原字'] for d in 份['詞'] if d['型別'] == '人' and d['原字'][:1].isupper()}
+    前 = [*描述][:[*描述].index(句)] if 句 in 描述 else [*描述]
+    return not any((人(x) & 人(料) and 人(x) & 人(問) for x in map(_讀, 前)))
+
+def _別人的事(料: dict, 問: dict) -> bool:
+    名 = lambda 份: {d['號']: d['原字'] for d in 份['詞'] if d['型別'] == '人' and d['原字'][:1].isupper()}
+    問誰, 這裡 = ({*名(問).values()}, 名(料))
+    主 = {這裡[r['誰']] for r in 料['角'] if r['角色'] == '主' and r['誰'] in 這裡}
+    碰到 = any((r['角色'] in ('從', '到', '為', '受') and (r['誰'].startswith('代') or 這裡.get(r['誰']) in 問誰) for r in 料['角']))
+    return bool(問誰 and 主) and (not 主 & 問誰) and (not 碰到)
+
+def _費用(描述們: list, 料們: list) -> tuple:
+    是費 = lambda d: d['型別'] in ('不明', '東西', '錢') and d['單複'] != '多' and {'charge', 'levy', 'fixed_charge'} & {*d['屬於'].split()} and (d['原形'] not in ('charge', 'price', 'cost'))
+    費 = {}
+    for 句, 料 in zip(描述們, 料們):
+        for d in 料['詞']:
+            if 是費(d):
+                費.setdefault(d['原形'], []).append((句, d))
+    for 名, 們 in 費.items():
+        寫了 = False
+        for 句, d in 們:
+            起, 迄 = (int(d['位']), int(d['位']) + len(d['原字']))
+            前, 後 = (re.split('[,;]|\\b(?:and|plus|but)\\b', 句[:起])[-1], re.split('[,;]|\\band\\b', 句[迄:])[0])
+            寫了 |= bool(re.search('\\d|\\bno\\b|\\bfree\\b|\\binclud|\\bwithout\\b', 前 + ' ' + 後))
+        if not 寫了:
+            return (們[0][0], f'{名} 多少，題目沒說')
+    return ('', '')
+
+def _其餘幾個(描述們: list, 料們: list) -> tuple:
+    from 基本.查 import 用處的字
+    for 句, 料 in zip(描述們, 料們):
+        群 = {d['原形'] for u in 料['用處'] if u['哪種'] == '其餘' for d in 料['詞'] if int(d['位']) == int(u['位']) + len(u['原字']) + 1 and d['單複'] == '多'}
+        if 群 and any((u['哪種'] == '每一個' for u in 料['用處'])) and (not any((n['值'].isdigit() and n['跟'] == d['號'] and (d['單複'] == '多') for x in 料們 for d in x['詞'] if d['原形'] in 群 for n in x['數']))):
+            return (句, '其餘的有幾個，題目沒說')
+    些 = None
+    for 句, 料 in zip(描述們, 料們):
+        其餘 = [n for n in 料['用處'] if n['哪種'] == '其餘']
+        if 些 and 其餘:
+            有數 = [n for n in 料['數'] if n['值'].isdigit() and abs(int(n['位']) - int(其餘[0]['位'])) < 12]
+            if not 有數:
+                return (些, '是這樣的有幾個，題目沒說，其餘的也就不知道幾個')
+        if any((n['原字'].lower() in 用處的字('沒說幾個') for n in 料['數'])) and any((r['角色'] == '樣' for r in 料['角'])):
+            些 = 句
+    return ('', '')
+
+def _各不一樣(描述們: list, 料們: list, 物: str) -> tuple:
+    for 句, 料 in zip(描述們, 料們):
+        不同 = [int(d['位']) for d in 料['字'] if d['原形'] == 'different']
+        if not any((n['原字'].lower() in ('number', 'amount') and int(n['位']) - 10 == 位 for n in 料['數'] for 位 in 不同)) or not any((u['哪種'] == '每一個' for u in 料['用處'])):
+            continue
+        群 = {d['原形'] for d in 料['詞'] if d['原形'] != 物}
+        幾個 = [int(n['值']) for x in 料們 for n in x['數'] if n['值'].isdigit() for d in x['詞'] if d['號'] == n['跟'] and d['原形'] in 群]
+        說了 = sum((1 for x in 料們 for n in x['數'] if n['值'][:1].isdigit() for d in x['詞'] if d['號'] == n['跟'] and d['原形'] == 物))
+        if 說了 < max(幾個, default=說了 + 1):
+            return (句, '每一個都不一樣多，沒有全部說')
+    return ('', '')
+
+def 哪一句(描述們: list, 問句: str) -> tuple:
+    import 接基本行
+    if 接基本行.中文題(問句) or not 描述們:
+        return ('', '')
+    問 = _讀(問句)
+    物, 錢, 全 = _問的(問, 問句)
+    if not 全 and (not 錢):
+        return ('', '')
+    料們 = [_讀(s) for s in 描述們]
+    if 錢 and (not re.search('(?i)\\b(?:before|without|excluding|not including)\\b', 問句)):
+        if (出 := _費用(描述們, 料們))[0]:
+            return 出
+    if 全 and 物 and ((出 := _其餘幾個(描述們, 料們))[0] or (出 := _各不一樣(描述們, 料們, 物))[0]):
+        return 出
+    有數 = [any((n['值'][:1].isdigit() and n['跟'] == d['號'] for d in x['詞'] if d['原形'] == 物 for n in x['數'])) for x in 料們]
+    for k, (句, 料) in enumerate(zip(描述們, 料們)):
+        說過幾個 = any(有數[:k]) and (not any(有數[k + 1:])) or (有數[k] and any((_又來的(料, d) for d in 料['詞'] if d['原形'] == 物)))
+        if 錢:
+            不知 = {r['修'] for r in 料['修']} & {'unknown', 'unspecified', 'undisclosed'}
+            if 不知 and any((d['情形'] == '發生' for d in 料['動'])):
+                return (句, '多少，題目明說不知道')
+        elif 物 and 全 and 說過幾個 and (那 := _沒寫數的那群(料, 物)) and _動到(料, 那) and (not _別人的事(料, 問)):
+            return (句, f"{那['原字']} 動了幾個，題目沒說")
+    return ('', '')

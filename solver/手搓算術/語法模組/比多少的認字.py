@@ -32,9 +32,7 @@ def _讀(段: str, 向: dict):
         單 = next((_單(w) for w in 字們[:4] if w not in 向 and w not in _虛 and (_單(w) != w)), '')
     其他 = [w for w in _幹(f"{前} {' '.join((w for w in 字們 if w not in 向))}") if w != 單]
     return (m[0].lstrip('$'), 單, 向[比[0]] if 比 else '', _幹(比誰), 其他, _幹(前))
-
-def _單(w: str) -> str:
-    return 詞形.幹(w.lower()) or w.lower()
+from 詞形 import 單 as _單
 
 def _問同一種(問: str, 單: str) -> bool:
     m = re.search('\\bhow many (.*?)(?:\\b(?:of|do|does|did|is|are|was|were|has|have|had|can|in|on|at)\\b|$)', 問, re.I)

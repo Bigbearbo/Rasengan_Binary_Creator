@@ -32,9 +32,7 @@ def _小(s: str) -> str:
 
 def _值(字: str) -> int:
     return int(字) if 字.isdigit() else int(數詞.整數詞()[字.lower()])
-
-def _單(字: str) -> str:
-    return 詞形.幹(字.lower()) or 字.lower()
+from 詞形 import 單 as _單
 
 def _複(字: str) -> str:
     import 詞形通用

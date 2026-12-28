@@ -30,6 +30,11 @@ def _有數(s):
 def _一個都沒(s):
     return bool(re.search("(?i)\\b(?:not|never)\\b.* any\\b|n't\\b.* any\\b", s))
 
+def _沒別的事(述):
+    import 接基本行
+    from 概念 import 閒話
+    return 閒話.沒再變(_句(述) + '.', 接基本行.基本行(_句(述) + '.'))
+
 def _名詞帶描述(問):
     出 = []
     for m in re.finditer('\\b(?P<冠>an?) (?P<名>(?:[a-z][a-z-]* ){0,3}?(?P<頭>[a-z][a-z-]*)),? (?P<接>that|which|who|with|' + '|'.join((k for k in _分 if k.endswith('ing'))) + ') (?P<述>.+)$', 問):
@@ -155,12 +160,12 @@ def _名字放前面(述, 問, 身們=()):
 def 拆問(問: str, 身們=(), 全搬=False):
     問 = re.sub('[?.!\\s]+$', '', 問.strip())
     出, 見 = ([([], 問)], set())
-    if not (_有數(問) or (全搬 and _一個都沒(問))):
+    if not (_有數(問) or (全搬 and (_一個都沒(問) or 問.startswith('If ')))):
         return 出
     待 = [([], 問)]
     while 待:
         前, 問 = 待.pop(0)
-        新們 = [([_句(述) + '.'], 餘) for 述, 餘 in (_名字放前面(a, b, 身們) for a, b in _子句(問) if (_有數(a) or (全搬 and _一個都沒(a)) or __import__('兩個在動').拆(_句(a) + '.')) and (全搬 or (not _說過(a, 身們) and (not _換了一天(a, 身們)))))] + _名詞帶描述(問) + _切成(問)
+        新們 = [([_句(述) + '.'], 餘) for 述, 餘 in (_名字放前面(a, b, 身們) for a, b in _子句(問) if (_有數(a) or (全搬 and (_一個都沒(a) or _沒別的事(a))) or __import__('兩個在動').拆(_句(a) + '.')) and (全搬 or (not _說過(a, 身們) and (not _換了一天(a, 身們)))))] + _名詞帶描述(問) + _切成(問)
         for 述們, 餘 in 新們:
             if (鍵 := (*述們, *前, 餘)) not in 見 and len(見) < 12:
                 見.add(鍵)
@@ -190,17 +195,23 @@ def _問號結尾(句們: list) -> list:
 def 照題(題):
     身們, 述們, 問 = 分開(題)
     return ' '.join([*身們, *述們, 問]) if 問 else 題
-_逗號接問 = re.compile('^(?P<說>[A-Z][^,?]*\\d[^,?]*), (?P<問>how (?:many|much)\\b[^,?]*\\?)$')
+_逗號接問 = re.compile('^(?P<說>[A-Z][^?]*?)[,;] (?:so |and |then )?(?P<問>(?:after [^,?]+, )?how (?:many|much)\\b[^?]*\\?)$')
 
 def _逗號問(問: str) -> list:
-    if not (m := _逗號接問.match(問)):
+    if not (m := _逗號接問.match(問)) or not _有數(m['說']) or re.match('(?i)(?:if|when|after|once|suppose|assuming|given)\\b', m['說']):
         return [問]
     import 基本
     import 螺旋語 as 語
     行們 = 基本.讀(m['說'] + '.')
+    動們, 詞位 = (語.取欄(行們, '動'), {d['號']: int(d['位']) for k in ('詞', '代') for d in 語.取欄(行們, k) if d['位']})
     主們 = [d for d in 語.取欄(行們, '角') if d['角色'] == '主']
-    頭 = min((int(d['位']) for d in 語.取欄(行們, '詞') if d['號'] in {x['誰'] for x in 主們}), default=99)
-    return [m['說'] + '.', _句(m['問'][:-1]) + '?'] if 主們 and re.fullmatch('(?:(?:The|An?|His|Her|Their|My|Our|\\d+) )?(?:[a-z]+ ){0,2}', m['說'][:頭]) else [問]
+    if not 動們:
+        return [問]
+    頭 = min((詞位[d['誰']] for d in 主們 if d['誰'] in 詞位), default=99)
+    那裡有 = [d for d in 語.取欄(行們, '角') if '那裡有' in (d['依據'], d['寫的'])]
+    開頭 = m['說'][:頭] if not 那裡有 else ''
+    好 = 那裡有 or re.fullmatch(f"(?:(?:The|An?|His|Her|Their|My|Our|{字式('每一個')}|\\d+) )?(?:[a-z]+ ){{0,2}}", 開頭, re.I)
+    return [m['說'] + '.', _句(m['問'][:-1]) + '?'] if 好 else [問]
 
 def 分開(題, 全搬=False):
     import 題文正規

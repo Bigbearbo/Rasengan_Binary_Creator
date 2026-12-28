@@ -116,6 +116,9 @@ def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> li
             continue
         if any((not re.fullmatch('\\d+(?:/\\d+)?', str(g[6])) for g in (f, *同))):
             return 事們
+        有半 = lambda g: any(('half' in str(w).lower().split() for _, _, w in 看.文們(g)))
+        if len(同) == 1 and (not 沒讀) and (F(str(同[0][6])) < F(str(f[6]))) and 有半(同[0]) and 有半(要) and (not 有半(f)):
+            return 事們
         if sum((F(str(g[6])) for g in 同)) + sum(沒讀) != F(str(f[6])):
             raise 分不清(題目沒說(f'說一共 {f[6]}，跟前面說過的對不上'))
         if 要[0] == f[0] and 人(要) == 人(f) and (做(要) == 做(f)) and (not 看.哪天(要)) and (not 看.在哪(要)):

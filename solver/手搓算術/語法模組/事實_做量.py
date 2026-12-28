@@ -294,7 +294,7 @@ def 配趟(事們, 角色) -> list:
             else:
                 流 = f
         人們 = 主.split('+')
-        接著, 回程 = (any(('接著' in r for _, r in 組)), any(('回程' in r for _, r in 組)))
+        接著, 回程, 再來 = (any(('接著' in r for _, r in 組)), any(('回程' in r for _, r in 組)), any(('再來' in r for _, r in 組)))
         同人 = [t for t in 趟們 if t.主 in 人們 and t.類 in ('走', '做')]
         if 類.startswith('連停') or any((r[0] == '連停' for _, r in 組)):
             全, 走 = (開(主, '事'), 開(主, '走'))
@@ -321,7 +321,10 @@ def 配趟(事們, 角色) -> list:
             t.地 = {x for _, r in 組 for x in r if x[:1] in ('地', '事')}
             continue
         if 類 in ('停', '持續') and (not 速):
-            開(主, '停' if 類 == '停' else '事').量.update(新)
+            t = 開(主, '停' if 類 == '停' else '事')
+            t.量.update(新)
+            t.哪幾筆 |= {f[1] for f, _ in 組}
+            t.動.add(動.lower())
             continue
         地 = {x for _, r in 組 for x in r if x[:1] in ('地', '事')}
         短 = any((isinstance(v, F) and v < _一天() for v in [新.get('時'), *(t.量.get('時') for t in 同人 if t.速 is None)]))
@@ -334,7 +337,7 @@ def 配趟(事們, 角色) -> list:
         def 做完了(t):
             時 = t.量.get('時')
             return bool(t.速 and isinstance(t.速[1], F) and isinstance(時, F) and (not t.週幾) and (not 速) and isinstance(新.get(t.速[0]), F) and (新[t.速[0]] != t.速[1] * 時))
-        缺 = [t for t in 同人 if not 做完了(t) and (not 不能乘(t)) and (_同一件 if 花 or t.花 else _同動作)(t.動, {動.lower()}) and (not (短 and '工時' in {(t.速 or [0])[0], (速 or [0])[0]})) and (not (地 and t.地 and (地 != t.地))) and (not set(新) & set(t.量)) and (not (速 and t.速)) and (not (回程 or 接著)) and (速 or t.速 or t.量)]
+        缺 = [t for t in 同人 if not 做完了(t) and (not 不能乘(t)) and (_同一件 if 花 or t.花 else _同動作)(t.動, {動.lower()}) and (not (短 and '工時' in {(t.速 or [0])[0], (速 or [0])[0]})) and (not (地 and t.地 and (地 != t.地))) and (not set(新) & set(t.量)) and (not (速 and t.速)) and (not (回程 or 接著 or (再來 and 動.lower() not in t.動))) and (速 or t.速 or t.量)]
         if 缺 and len(新) + bool(速) == 1 and (not 流 or (速 and all((not t.流 and (not t.速) and (set(t.量) == {'時'}) for t in 缺)))):
             中 = [next((t for t in reversed(缺) if t.主 == p), None) or 開(p, '走' if 類 == '走' else '做') for p in 人們]
         else:
@@ -409,6 +412,9 @@ def _速倍(單位):
     if w in ('mph', 'kph'):
         return _單位('mile' if w == 'mph' else 'km')[1] / _單位('hour')[1]
     return _單位(re.split('·per|/', w)[0])[1] / _單位('hour')[1]
+
+def 段名(t, 種):
+    return _名(t, 種)
 
 def _名(t, 種):
     return f'段{t.號}{種}'
@@ -1073,7 +1079,8 @@ class 比做量(_做):
             return [['做量', 號, t, 主, 動, 單位, 從數算(底數, 型, 值)]] if not {'x', '-x'} & {str(值)} else [f]
         if not 看.問 and (兩筆 := 各寫一筆(f, 看)):
             return 兩筆
-        if not 看.角色(f).startswith('做'):
+        是比 = not 看.角色(f).startswith('做')
+        if 是比 and 主 != 乙:
             return [f]
         if str(值).lstrip('-') == 'x':
             return [f]
@@ -1116,6 +1123,8 @@ class 比做量(_做):
                 (型, 值), 有 = (化(型, 值), F(自己[0][6]))
                 return [['做量', 號, t, 乙, 動, 自己[0][5] if 底物 == 單位 else 底物, str(有 - F(值) if 型 == '差' else 有 / F(值))]]
         if len(中) != 1 or not re.fullmatch('[\\d./]+', str(中[0][1])) or (not re.fullmatch('-?[\\d./]+', 值)):
+            if 是比:
+                return [f]
             raise 分不清(f"{看.叫(乙)} {動} 了多少{('有好幾筆' if len(中) > 1 else '沒說清楚')}，算不出 {看.叫(主)} 的")
         (型, 值), 底 = (化(型, 值), F(中[0][1]))
         return [['做量', 號, t, 主, 動, 中[0][0] if 單位 == '同' or ('·' in 中[0][0] and '·' not in 單位 and ('·of·' not in 中[0][0])) else 單位, str(底 + F(值) if 型 == '差' else 底 * F(值))]]

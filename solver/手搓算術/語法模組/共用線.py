@@ -24,10 +24,7 @@ def _分(式名: str, i=None):
 
 def _去分(問: str) -> str:
     return _分('部分問').sub(lambda m: m[0][len(m['q']) + 4:], 問)
-
-def _單數(w: str) -> str:
-    import 詞形
-    return 詞形.幹(w) or w
+from 詞形 import 單 as _單數
 
 def _同(a: str, b: str) -> bool:
     return [_單數(x) for x in a.split()] == [_單數(x) for x in b.split()]

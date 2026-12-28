@@ -250,6 +250,14 @@ def 寫成數字(題: str) -> str:
     們 = {w: v for w, v in 數詞.整數詞().items() if 1 < v < 100}
     return re.sub(f'(?i)(?<![\\w-])(?:{數詞.串(們)})(?![\\w-])', lambda m: str(們[m[0].lower()]), 題)
 
+def _這樣的沒讀(題: str, 同, 算) -> list:
+    出 = []
+    for m in re.finditer('\\b(two|three|four|five|six|seven|eight|nine|ten) such\\b', 題):
+        別 = 'seven' if m[1] != 'seven' else 'three'
+        if 同(算(f'{題[:m.start(1)]}{別}{題[m.end(1):]}')):
+            出.append(m[1])
+    return 出
+
 def 漏了(題: str, 答: str, 算, 表: str='') -> list:
     import 答案整理
     import 題文正規
@@ -270,6 +278,8 @@ def 漏了(題: str, 答: str, 算, 表: str='') -> list:
             沒動 += [m] if 有答 else []
     if 數們 and (not 動了) and (not 沒動):
         return ['湊巧']
+    if (這樣的 := _這樣的沒讀(寫, 同, 算)):
+        return 這樣的
     句們, 事們 = (題文正規.切句(寫), _事們(表))
     第幾 = lambda m: next((i for i in range(len(句們)) if m.start() < len(' '.join(句們[:i + 1]))), len(句們) - 1)
     用過的 = {w.lower() for 源 in re.findall('(?m)^\\s*\\(源 .*', 表) if any((re.search(f'"{m[0]}"\\)', 源) for m in 動了)) for w in re.findall('"([A-Za-z ]+)"', 源)}
@@ -300,6 +310,12 @@ def _對得起來(字們: list) -> bool:
 
 def 誰讀得多(題: str, 甲: dict, 乙: dict, 甲算, 乙算, 倒也算: bool=True) -> str:
     import 題文正規
+    甲沒, 乙沒 = (_這樣的沒讀(題, lambda x, 我=我: x is not None and str(x) == str(我['答']), 算) for 我, 算 in ((甲, 甲算), (乙, 乙算)))
+    if bool(甲沒) != bool(乙沒):
+        return '乙' if 甲沒 else '甲'
+    甲沒, 乙沒 = (分數沒用到(題, str(我['答']), 算) for 我, 算 in ((甲, 甲算), (乙, 乙算)))
+    if bool(甲沒) != bool(乙沒):
+        return '乙' if 甲沒 else '甲'
     句們 = 題文正規.切句(題)
     描述, 問句 = (' '.join(句們[:-1]), 句們[-1])
     用甲, 用乙, 位, 倒 = (set(), set(), {}, {'甲': False, '乙': False})

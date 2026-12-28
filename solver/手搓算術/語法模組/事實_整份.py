@@ -92,6 +92,8 @@ def _份們(物: str, 看, 要) -> list:
             continue
         elif g[0] == '量' and (g[3] in 看.提過 and _叫(g[3], 看) == 物 or ((有 := 裡面有(物, 看, _讀成整份(看))) and g[4] == 有[0])):
             continue
+        elif g[0] == '量' and g[4] in 看.提過 and (看.提過[g[4]].類 == '人'):
+            continue
         else:
             raise 分不清('除了這幾份，還說了別的事')
     if not 出:

@@ -455,7 +455,7 @@ def 每包幾個都沒用到(q, 問, 表, r) -> str:
     if not 物 or not (上 := _表上的數(表)):
         return ''
     根 = re.escape(re.sub('(?:ies|es|s)$', '', 物[1].lower()) or 物[1].lower())
-    每 = {int(m[1] or m[2]) for m in re.finditer(f'(?i)\\b(\\d+) {根}\\w* (?:in|per|inside|on) (?:each|every)\\b|\\b(?:each|every) [a-z]+ (?:has|had|holds?|held|contains?|contained) (\\d+) {根}', q[:len(q) - len(問)])}
+    每 = {int(m[1] or m[2]) for m in re.finditer(f'(?i)(?<![\\d.,])(\\d+) {根}\\w* (?:in|per|inside|on) (?:each|every)\\b|\\b(?:each|every) [a-z]+ (?:has|had|holds?|held|contains?|contained) (\\d+) {根}', q[:len(q) - len(問)])}
     題數 = {int(x) for x in re.findall('(?<![\\d.])\\d+(?![\\d.])', q)}
     if {a * b for a in 每 for b in 題數} - 題數 & {int(x) for x in 上 if x == int(x)}:
         return ''

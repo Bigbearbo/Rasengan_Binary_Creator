@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 from functools import lru_cache
+import 文法部件
 import 螺旋語 as 語
 from 基本.查 import 數是, 查行
 _算數的 = ('發生', '沒說', '能', '必須', '還沒', '打算', '不知道')
@@ -51,6 +52,11 @@ def _賺多久(查, 動) -> list:
     久 = [r['誰'] for r in 查.角.get(動['號'], []) if r['角色'] == '久' and r['依據'] in ('in', 'for')]
     return 久 if len(久) == 1 else []
 
+def _每幾個(查, 號) -> bool:
+    幾 = [int(d['位']) for d in 查.全部('數') if d['跟'] == 號 and str(d['位']).isdigit() and d['值'].isdigit() and (int(d['值']) > 1)]
+    每 = [int(d['位']) + len(d['原字']) + 1 for d in 查.全部('用處') if d['哪種'] == '每一個' and str(d['位']).isdigit()]
+    return len(幾) == 1 and 幾[0] in 每
+
 def _兩邊(查, 動) -> tuple:
     號, 類 = (動['號'], 查.類.get(動['號'], ''))
     受, 主 = (查.誰(號, '受'), [x for x in 查.誰(號, '主') if x != '空'])
@@ -75,6 +81,9 @@ def _兩邊(查, 動) -> tuple:
             return (動, 料們, 受, 主)
         if 類 == '做出' and 動['情形'] != '必須' and (len(主) == 1) and (not 查.是代(主[0])) and _多少(查, 主[0]) and (查.型別(主[0]) != '地方') and (not 查.誰(號, '每')):
             return (動, 主, 受, [])
+    為們 = 查.誰(號, '為')
+    if len(受) == len(為們) == 1 and 文法部件.動向(動['原形']) == '得' and _每幾個(查, 為們[0]):
+        return (動, 為們, 受, 主)
     久 = [r['誰'] for r in 查.角.get(號, []) if r['角色'] == '久' and r['依據'] == 'in']
     if _賺多久(查, 動):
         return (動, _賺多久(查, 動), 受, 主)

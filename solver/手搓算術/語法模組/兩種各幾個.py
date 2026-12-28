@@ -6,10 +6,7 @@ import 數詞
 _n = '\\d+(?:\\.\\d+)?'
 _錢 = f'\\$({_n})'
 _不碰 = re.compile('\\b(?:more|fewer|less|than|twice|double|triple|times|discount|off|average|percent|ratio|extra|another|already|before|free|refund\\w*|change|buys? back)\\b|%', re.I)
-
-def _單(w: str) -> str:
-    from 比例的說法 import _單 as 單
-    return 單(w)
+from 詞形 import 單 as _單
 
 def _數(x) -> str:
     x = F(x)

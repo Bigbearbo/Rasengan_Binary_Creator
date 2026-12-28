@@ -10,6 +10,9 @@ def _沒關係(段, 動的) -> bool:
     字們 = {w for k in _會改意思 for w in 表()['用處'][k]} | {'half', 'both', 'than', 'except', 'without', 'if', 'unless', 'instead', 'until', 'same', 'amount', 'number', *數詞.倍數詞, 'times'}
     return not any((t.like_num or t.pos_ in ('NUM', 'SYM') or t.dep_ == 'neg' or (t.text in '$%') or (t.text.lower() in 字們) or 反的(t) for t in 段)) and (not any((文法部件.動型(文法部件._原(t.text))[0] in 動的 for t in 段 if t.pos_ == 'VERB')))
 
+def 沒關係(段) -> bool:
+    return _沒關係(段, _換手)
+
 def _一段(頭) -> list:
     段 = sorted(頭.subtree, key=lambda t: t.i)
     while 段 and 段[-1].is_punct:

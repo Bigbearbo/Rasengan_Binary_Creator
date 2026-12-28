@@ -258,11 +258,30 @@ def _沒看那句(題: str, 角) -> str:
                 return 句
     return ''
 
+def _前一句就說了(題: str, 答) -> bool:
+    import 接基本行
+    import 螺旋語 as 語
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    if len(句們) < 2 or 接基本行.中文題(題):
+        return False
+    前, 問 = (list(接基本行.基本行(s)) for s in 句們[-2:])
+    字 = lambda 行: {(d.get('原形') or d['原字']).lower() for 種 in ('詞', '動', '字', '代') for d in 語.取欄(行, 種)} | {d['修'].lower() for d in 語.取欄(行, '修')}
+    說的 = [d['值'] for d in 語.取欄(前, '數')]
+    if 語.取欄(前, '動') and any((d['情形'] == '發生' for d in 語.取欄(前, '動'))) and ('left' not in 字(問)):
+        return False
+    return 說的 == [str(答)] and any((d['值'] == 'x' for d in 語.取欄(問, '數'))) and (字(問) - {'many', 'much', 'how', 'there'} <= 字(前))
+
 def _有數沒用到(題: str, r: dict) -> tuple:
     import 換成問的單位
     import 幾個配幾個
     from 概念 import 一進一出, 認角色
     import 子句分開
+    import 分開說
+    if 分開說.做了的那幾個(題) != 題:
+        return ()
+    if _前一句就說了(題, r['答']):
+        return ()
     if _讀者自己算完的(r):
         return ()
     from 概念 import 每一個都這樣

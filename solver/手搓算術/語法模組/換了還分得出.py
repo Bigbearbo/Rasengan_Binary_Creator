@@ -250,6 +250,52 @@ def 漏了英文數字(題: str, 新: str) -> str:
             return m[0]
     return ''
 
+def 漏了每一個(題: str, 新: str) -> str:
+    import 分開說
+    import 接基本行
+    import 螺旋語 as 語
+    import 題文正規
+    from 基本.查 import 用處的字
+    if 接基本行.中文題(題) or {*re.findall('[a-z]+', 新.lower())} & {*用處的字('每一個')}:
+        return ''
+    新數 = {*re.findall('\\d+(?:\\.\\d+)?', 新)}
+    for 句 in 題文正規.切句(題)[:-1]:
+        if len((兩句 := 分開說.每個都是(句))) == 2 and {d['值'] for d in 語.取欄(list(接基本行.基本行(兩句[1][0])), '數') if d['值'][:1].isdigit()} & 新數:
+            return 句
+    return ''
+
+def 漏了哪一種(換, 題: str, 新: str) -> str:
+    import 接基本行
+    import 螺旋語 as 語
+    import 題文正規
+    *前, 問 = 題文正規.切句(題) or ['']
+    if len(前) < 2 or 接基本行.中文題(題):
+        return ''
+
+    def 說哪種(句: str) -> tuple:
+        行 = list(接基本行.基本行(句))
+        名 = {d['號']: d['原形'] for d in 語.取欄(行, '詞')}
+        角 = 語.取欄(行, '角')
+        樣 = {r['誰'] for r in 角 if r['角色'] == '主' and r['誰'] in 名 and any((k['號'] == r['號'] and k['角色'] == '樣' for k in 角))}
+        動 = {d['號']: d['原形'] for d in 語.取欄(行, '動')}
+        弄 = {(名[r['誰']], 動.get(r['號'])) for r in 角 if r['誰'] in 名 and r['依據'] == '被動的主詞' and (not any((k['號'] == r['號'] and k['角色'] == '由' for k in 角)))}
+        return (行, 名, {名[x] for x in 樣}, 弄)
+    行, 名, 樣, 弄 = 說哪種(問)
+    問的 = {名[d['跟']] for d in 語.取欄(行, '數') if d['值'] == 'x' and d['跟'] in 名}
+    修了 = {名[d['號']] for d in 語.取欄(行, '修') if d['號'] in 名}
+    弄 = {x for x in 弄 if x[0] in 問的}
+    if not 問的 & (修了 | 樣) and (not 弄):
+        return ''
+    for i, 句 in enumerate(前):
+        _, _, 這樣, 這弄 = 說哪種(句)
+        if 問的 & (修了 | 樣) and (這樣 | {x[0] for x in 這弄}) & 問的 or 弄 & 這弄:
+            try:
+                if 換(' '.join([*前[:i], *前[i + 1:], 問])) == 新:
+                    return 句
+            except Exception:
+                continue
+    return ''
+
 def 丟了(換, 題: str, 新: str, 看地方: bool=True) -> str:
     if 新 == 題:
         return ''
@@ -259,6 +305,10 @@ def 丟了(換, 題: str, 新: str, 看地方: bool=True) -> str:
         return f'{漏} 換完不見了'
     if 看地方 and (漏 := 漏了數(換, 題, 新)):
         return f'{漏} 沒看就換了'
+    if (漏 := 漏了每一個(題, 新)):
+        return f'沒看每一個：{漏}'
+    if (漏 := 漏了哪一種(換, 題, 新)):
+        return f'沒看哪一種：{漏}'
     if (漏句 := _漏了無數動帳句(換, 題, 新)):
         return f'略掉會動帳的句子：{漏句}'
     import 放在別處

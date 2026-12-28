@@ -57,11 +57,21 @@ def _同(甲: 東西, 乙: 東西) -> bool:
 def _說了幾個(底: 東西, 們: list, 這個, 問句: str) -> bool:
     return any((y is not 這個 and y.名 and _同(東西(_末(y.名), frozenset()), 底._replace(樣=frozenset())) for y in 們)) or bool(re.search(f'(?i)\\b(?:how many|number of) (?:[a-z-]+ ){{0,3}}?{re.escape(底.名)}', 問句))
 
+def _每(文: str) -> bool:
+    from 基本.查 import 用處的字
+    return any((w in 用處的字('每一個') for w in 文.split()))
+
 def _讀(題: str):
     from .認角色 import 讀數
     句們, 們, 問 = 讀數(題.replace('—', ', '))
     份們, 個們 = ([], [])
     說剩 = bool(_有('說剩的', ' '.join(句們)))
+    for i, 句 in enumerate(句們):
+        if (m := re.search('\\b(?:in|on) (?:only |just )?(?:one|a single)(?: of the)? ([a-z]+)\\b', 句)) and any((x.句 == i and x.起 < m.start() and (_原形(_末(x.名)) == _原形(m[1])) for x in 們 if x.名)):
+            raise _認不出('one')
+        甲乙 = [x for x in 們 if x.句 == i]
+        if len(甲乙) == 2 and 句.startswith('There ') and _每(句[甲乙[1].迄:]) and re.fullmatch(' (?:[a-z-]+ ){1,3}and ', 句[甲乙[0].迄:甲乙[1].起]) and (not any((_原形(w) in {_原形(v) for v in 句[甲乙[1].迄:].rstrip('.').split()[-1:]} for w in 句[甲乙[0].迄:甲乙[1].起].split()))):
+            raise _認不出(甲乙[0].值)
     for i, x in enumerate(們):
         句 = 句們[x.句]
         詞們, 前, 後 = (_詞們(句), 句[:x.起], 句[x.迄:])
@@ -489,6 +499,8 @@ def _算(題: str) -> tuple:
             問的 = {_原形(w) for w in re.findall('[a-z]+', re.split('(?i)\\bhow many ', 句們[-1])[-1].lower())}
             return (str(得), f'{其他[0].值} ÷ {總份} × {只幾}') if 得.denominator == 1 and 其他[0].物.名 in 問的 and _有('一樣大', 題) else (None, '')
         個們 = [幾個盒[0]._replace(值=只幾)]
+    if any((len({b.名 for b in r.每 if _是人(b.名)}) > 1 for r in 份們)):
+        return (None, '')
     if 共 < 2 or _兩個人(題) or (not _說得準(句們, 份們, 個們)):
         return (None, '')
     問的, 每 = _問的(句們, 問, 份們, 個們)

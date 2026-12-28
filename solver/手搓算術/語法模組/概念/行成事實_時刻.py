@@ -13,13 +13,31 @@ def _哪件(料, 號) -> tuple:
         return (端, 內[0])
     return ('無', 號) if not 內 else None
 
+def _主是時間(料, 號, 單) -> bool:
+    return (料.誰(號, '主') == [單] or (not 料.誰(號, '主') and 料.誰(號, '久') == [單])) and (not 料.誰(號, '受'))
+
 def 問隔多久(寫) -> bool:
     料 = 寫.料
     問 = [n for n in 料.數 if n['值'] == 'x']
-    if len(問) != 1 or len(料.動) != 1 or 料.詞.get(問[0]['跟'], {}).get('型別') != '時間' or any((n['值'] not in ('x', '1') for n in 料.數)):
+    if len(問) != 1 or 料.詞.get(問[0]['跟'], {}).get('型別') != '時間' or any((n['值'] not in ('x', '1') for n in 料.數)):
         return False
-    (號, 動), 單 = (next(iter(料.動.items())), 問[0]['跟'])
-    if 料.誰(號, '主') == [單] and (not 料.誰(號, '受')):
+    單 = 問[0]['跟']
+    if len(料.動) == 2:
+        雙 = list(料.動.items())
+        甲動 = next(((h, d) for h, d in 雙 if 哪端(d['原形']) == '起' and len(料.誰(h, '到')) == 1 and (not 料.誰(h, '受'))), None)
+        if not 甲動:
+            return False
+        主號 = next((h for h, _ in 雙 if h != 甲動[0]))
+        if not _主是時間(料, 主號, 單) or not (乙件 := _哪件(料, 料.誰(甲動[0], '到')[0])):
+            return False
+        甲位 = int(甲動[1]['位'])
+        寫.筆.寫('刻差', '起', 寫.筆.名(甲位, 甲位 + len(甲動[1]['原字'])), 乙件[0], 寫.物(乙件[1]), 寫.筆.名(*料.起迄(單)), 寫.數(問[0]), 角色='隔多久')
+        寫.筆.用到('隔多久', 0, len(料.句))
+        return True
+    if len(料.動) != 1:
+        return False
+    號, 動 = next(iter(料.動.items()))
+    if _主是時間(料, 號, 單):
         兩頭 = [*料.誰(號, '從'), *料.誰(號, '到')] if len(料.誰(號, '從')) == len(料.誰(號, '到')) == 1 else []
         件們 = [_哪件(料, x) for x in 兩頭]
     elif 料.誰(號, '受') == [單] and len((主 := 料.誰(號, '主'))) == 1 and (哪端(動['原形']) != '無') and (len((時 := [r for r in 料.角 if r['號'] == 號 and r['角色'] == '時'])) == 1) and (時[0]['誰'] in 料.詞) and (料.詞[時[0]['誰']]['型別'] != '時間'):
@@ -97,6 +115,15 @@ def 第幾週年(寫, 誰或什麼) -> bool:
     年們 = [n for n in 料.數 if n['跟'] in 料.詞 and 料.詞[n['跟']]['原形'] == 'year']
     那時 = [n for n in 年們 if any((r['誰'] == n['跟'] and (r['角色'] == '時' and r['依據'] in ('after', 'in')) for r in 料.角))]
     差們 = [n for n in 年們 if n not in 那時 and any((r['誰'] == n['跟'] and r['角色'] == '量' and (r['依據'] in ('before', 'after')) for r in 料.角))]
+    非冠 = [n for n in 料.數 if n['原字'].lower() not in ('a', 'an')]
+    if len(第) == 1 and (not 年們) and (len(非冠) == 1) and (料.動[號]['原形'] in ('celebrate', 'mark')):
+        主們 = 料.誰(號, '主')
+        if len(主們) == 1:
+            寫.筆.寫('歲數', 誰或什麼(寫, 主們[0]), 寫.數(第[0]), '現在', '無', 角色='歲數')
+            寫.筆.用到('第幾週年', 0, len(料.句))
+            寫.用字(('its', 'his', 'her', 'their'), '哪一刻')
+            寫.說過的動.add(號)
+            return True
     if len(第) != 1 or len(誰的) != 1 or len(那時) != 1 or (len(那時) + len(差們) != len(年們)) or (len(差們) > 1) or (len(年們) + 1 != len(料.數)):
         return False
     前後 = '無' if not 差們 else '前' if any((r['誰'] == 差們[0]['跟'] and r['依據'] == 'before' for r in 料.角)) else '後'
@@ -106,4 +133,48 @@ def 第幾週年(寫, 誰或什麼) -> bool:
     寫.筆.用到('第幾週年', 0, len(料.句))
     寫.用字(('after', 'before', 'it', 'its', 'his', 'her', 'their'), '哪一刻')
     寫.說過的動.add(號)
+    return True
+
+def 活了幾年(寫, 誰或什麼) -> bool:
+    料 = 寫.料
+    活們 = [d for d in 料.動.values() if d['原形'] in ('exist', 'live')]
+    慶們 = [d for d in 料.動.values() if d['原形'] in ('celebrate', 'mark')]
+    if not 活們 and (not 慶們):
+        return False
+    if len(活們) > 1 or len(慶們) > 1 or len(活們) + len(慶們) != len(料.動):
+        return False
+    用數 = set()
+    主 = None
+    寫過 = False
+    if 活們:
+        動 = 活們[0]
+        主們 = 料.誰(動['號'], '主')
+        年 = [n for n in 料.數 if n['跟'] in 料.詞 and 料.詞[n['跟']]['原形'] == 'year' and any((r['號'] == 動['號'] and r['誰'] == n['跟'] and (r['依據'] == 'for') for r in 料.角))]
+        if len(主們) != 1 or len(年) != 1:
+            return False
+        主 = 誰或什麼(寫, 主們[0])
+        寫.筆.寫('歲數', 主, 寫.數(年[0]), '現在', '無', 角色='歲數')
+        寫.說過的動.add(動['號'])
+        用數.add(年[0]['位'])
+        寫過 = True
+    if 慶們:
+        動 = 慶們[0]
+        主們 = 料.誰(動['號'], '主')
+        受們 = [x for x in 料.誰(動['號'], '受') if x in 料.詞 and 料.詞[x]['原形'] in ('anniversary', 'birthday')]
+        數們 = [n for n in 料.數 if n['跟'] in 受們 and n['怎麼跟'] != '第幾']
+        有more = any((m['對誰'] in 受們 and m['修'].lower() == 'more' for m in 料.桌.取('修'))) or ' more ' in 料.句.lower()
+        if len(受們) != 1 or len(數們) != 1 or (not 有more):
+            return False
+        慶主 = 主 if 主 is not None else 誰或什麼(寫, 主們[0]) if len(主們) == 1 else None
+        if 慶主 is None:
+            return False
+        寫.筆.寫('週年', 慶主, '再過', '無', '無', '往後', 寫.數(數們[0]), 角色='歲數')
+        寫.說過的動.add(動['號'])
+        用數.add(數們[0]['位'])
+        寫過 = True
+    非冠 = [n for n in 料.數 if n['原字'].lower() not in ('a', 'an')]
+    if not 寫過 or len(用數) != len(非冠):
+        return False
+    寫.筆.用到('活了幾年', 0, len(料.句))
+    寫.用字(('for', 'more', 'and'), '歲數')
     return True

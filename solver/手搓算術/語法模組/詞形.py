@@ -381,6 +381,10 @@ def _取預設庫() -> 詞形庫:
 def 幹(詞: str) -> Optional[str]:
     return _取預設庫().幹(詞)
 
+def 單(字: str) -> str:
+    *前, 頭 = (字 or '').strip().lower().split() or ['']
+    return ' '.join([*前, 頭 and (幹(頭) or 頭)])
+
 def 同幹(甲: str, 乙: str) -> bool:
     return 幹(甲) is not None and 幹(甲) == 幹(乙)
 

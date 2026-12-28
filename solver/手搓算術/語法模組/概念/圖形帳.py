@@ -811,6 +811,9 @@ def 答(題: str) -> tuple:
     import 題文正規
     if not re.search(f'(?i)\\d[ -]?(?:square )?{_單}\\b|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|teen|ty) {_單}\\b', 題):
         return (None, '沒有長度', [])
+    from . import 好幾個一樣的
+    if 好幾個一樣的.管得到(題):
+        return (None, '好幾塊一樣的，先算一塊再乘', [])
     try:
         from 看前文補問句 import _圓周率放前面
         題, 折, 扣 = _多少錢(題)

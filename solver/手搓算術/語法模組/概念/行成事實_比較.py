@@ -283,6 +283,8 @@ def _寫比較(寫, 行, 動, x, 界, 底=None) -> int:
     趟 = _比一趟(行, 動, x) if 那天 is None and (天 is None or x.乙 is not None) else None
     if 趟:
         x = x._replace(物=趟, 用=動卡['原'])
+    elif 天 is not None and x.乙 is None and (x.用 in 表['一趟的屬性']) and (物趟 := _比一趟(行, 動, x)):
+        x = x._replace(物=物趟, 用=動卡['原'])
     elif (法 := _比屬性(寫, 行, 動, x, 天)) is not None:
         法(甲, 字, 人, 數, 時)
         return _比的交代(行, 筆, 動, 用們, 位們, 界)

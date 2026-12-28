@@ -28,10 +28,7 @@ def _動詞() -> dict:
                 出[f'{w} {尾}'.strip()] = 類
     出.update({'has': '有', 'had': '有', 'having': '有', 'gave': '給', 'given': '給', 'paid': '給', 'sent': '給', 'lent': '給', 'sold': '給', 'took': '失', 'taken': '失', 'left': None, 'held': '有', 'kept': '有', 'leaves': None, 'leave': None})
     return {k: v for k, v in 出.items() if v}
-
-def _單(w: str) -> str:
-    import 詞形
-    return 詞形.幹(w) or w
+from 詞形 import 單 as _單
 
 class _事:
 

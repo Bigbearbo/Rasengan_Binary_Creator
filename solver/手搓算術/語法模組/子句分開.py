@@ -632,12 +632,30 @@ def _問那裡幾個(題: str) -> str:
     問 = q[1][0].lower() + q[1][1:] if 頭 else q[1]
     return ' '.join([*前, f'{頭}{問} does {_那個人(m[1])} have now?'])
 
+def _收到自己那裡(動: str, 尾: str, 題: str) -> bool:
+    import 文法部件
+    import 詞形
+    from 概念 import 動作
+    m = re.fullmatch('(?:to|in|into|inside|on|onto) (?:his|her|their) (?:own )?(?P<處>[a-z]+(?: [a-z]+)?)', 尾)
+    原 = (詞形.查動詞(動) or {}).get('原形', '')
+    if not m or not 原 or (動作.看(原).哪種 not in ('放', '有') and (not re.match('into\\b', 尾))) or (動作.看(原).哪種 == '交出去') or ('人' in 文法部件.型別(m['處'].split()[-1])):
+        return False
+    問 = {詞形.動詞原形(w) or 詞形.單(w) for w in re.findall('[a-z]+', 題.rstrip().rsplit('. ', 1)[-1].lower())}
+    return not {原, 詞形.單(m['處'].split()[-1])} & 問 and (not re.search(f"\\b(?:from|out of|off|in) (?:his|her|their|the) (?:[a-z]+ )?{m['處'].split()[-1]}\\b", 題.replace(尾, '', 1)))
+
+def _只是收好(句: str, 題: str) -> bool:
+    m = re.fullmatch('(?:Then |Later,? )?(?:[Hh]e|[Ss]he|[Tt]hey|[A-Z][a-z]+) (?:then |later )?(?P<動>[a-z]+) (?:them|these|those)(?: all)? (?P<尾>[a-z ]+)\\.', 句)
+    return bool(m) and _收到自己那裡(m['動'], m['尾'], 題)
+
 def 再把它們(句: str, 題: str='') -> list:
     import 移轉字
     import 詞形
     字, 位 = _切字(句)
     數位 = [i for i, w in enumerate(字) if _是幾個(w)]
     它 = next((i for i, w in enumerate(字) if w == 'them'), 0)
+    if (收 := re.fullmatch(f"(?P<先>.*\\d.*?),? and (?:then )?(?:(?:{字式('做事的代名詞')}) )?(?P<動>[a-z]+) (?:them|these|those)(?: all)? (?P<尾>[a-z ]+)\\.", 句.strip())):
+        if len(數位) == 1 and _收到自己那裡(收['動'], 收['尾'], 題):
+            return [(段([(收['先'], 0), ('.', None)]), [])]
     if 句.rstrip().endswith('?') or len(數位) != 1 or (not 數位[0] + 3 < 它) or (它 < 4) or any((w.endswith(',') for w in 字)):
         return []
     數, 接 = (數位[0], 字[它 - 2])
@@ -786,6 +804,8 @@ def 先分好(題: str) -> str:
     題 = _身上的錢(題)
     題 = _問那裡幾個(題)
     for 句 in 題文正規.切句(題):
+        if 出 and _只是收好(句, 題):
+            continue
         for 式 in (本來就在, 再把它們, 然後帶回, 做完還剩, 留下幾個, 找回的錢, 從頭剪掉, 帶著幾個, 還在那裡, 裝了幾個, 沒學過的動詞, 兩種各寫):
             if (們 := [str(x) for x, *_ in (式(句, 題) if 式 in (帶著幾個, 還在那裡, 本來就在, 再把它們, 兩種各寫) else 式(句))]):
                 換過 = 換過 or 式 is 做完還剩

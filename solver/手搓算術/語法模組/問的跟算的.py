@@ -186,6 +186,14 @@ def _誰不同(身, 問, 表, r) -> str:
                 return f'題目說的是 {x[1]}，沒說 {m[1]}'
     return ''
 
+def _全部減那一半(身, 答) -> bool:
+    from fractions import Fraction
+    數 = lambda 要: [Fraction(w) for s in 身 if ('half' in s.lower().split(' ') or 'half' in re.findall('[a-z]+', s.lower())) == 要 for w in re.findall('(?<![\\d.,])\\d+(?:\\.\\d+)?(?![\\d,])', s)]
+    try:
+        return any((全 - 半 == Fraction(str(答)) for 全 in 數(False) for 半 in 數(True)))
+    except ValueError:
+        return False
+
 def _哪種不同(身, 問, 表, r) -> str:
     import 份與整體
     from 大類小類 import _是一種
@@ -204,6 +212,8 @@ def _哪種不同(身, 問, 表, r) -> str:
             if _空加裡面(r, 修, a):
                 continue
             if (a, n) == ('third', 'side') and {'triangle', 'perimeter'} <= 有:
+                continue
+            if n == 'half' and _全部減那一半(身, r.get('答')):
                 continue
             if 序列 and any(({a, p} <= set(g) for p in 修 for g in 份與整體._詞['互斥_點名'].values())):
                 continue

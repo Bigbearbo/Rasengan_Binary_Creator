@@ -129,6 +129,9 @@ def _吃數(s: str) -> list[數]:
             收(m.start(), m.end(), 子 / T['分母'][m.group(2).lower()], '分數詞')
     for m in re.finditer('\\bhalf\\b', s, re.I):
         收(m.start(), m.end(), F(1, 2), '分數詞')
+    for m in re.finditer('(?<=\\banother )(' + 分母們 + ')\\b', s, re.I):
+        if not m.group(1).lower().endswith('s') and (re.match(' of\\b', s[m.end():]) or ((單 := _單(s, m.end())) and __import__('文法部件').主型(單) in ('時間', '度量', '容器'))):
+            收(m.start(), m.end(), F(1, T['分母'][m.group(1).lower()]), '分數詞')
     for m in re.finditer('(?<![\\w.])(\\d+)(?:st|nd|rd|th)\\b', s):
         收(m.start(), m.end(), int(m.group(1)), '序數', _單(s, m.end()), '名字')
     for m in re.finditer('(?<![\\w.])(\\d[\\d,]*(?:\\.\\d+)?)(?!\\d|(?:st|nd|rd|th)\\b)', s):

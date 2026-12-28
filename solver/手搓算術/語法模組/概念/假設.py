@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 import 螺旋語 as 語
+from 概念 import 閒話
 _有 = ('有',)
 換了 = '問的是換成另一種做法，這件不算'
 
@@ -41,6 +42,8 @@ def 換掉那件(描述: list, 搬來: int) -> dict:
     for i in range(len(描述) - 搬來, len(描述)):
         料 = _料(描述[i])
         if (沒 := ([v['原形'] for v in 料.動.values() if v['情形'] == '沒做'] if 一個都沒(料) else [])):
+            if all((v['時態'] != '更早' for v in 料.動.values())) and 閒話.沒人做(描述[i]):
+                continue
             中 = [k for k, s in enumerate(描述[:len(描述) - 搬來]) if any((_同一種(a, 沒[0]) for a, _, _ in _那筆(_料(s))))]
             if len(沒) != 1 or not 中 or any((len(_那筆(_料(描述[k]))) != 1 for k in 中)):
                 raise 換不了('說一個都沒做的是哪一件，前面沒說')

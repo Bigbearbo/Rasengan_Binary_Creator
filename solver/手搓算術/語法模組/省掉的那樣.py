@@ -193,6 +193,10 @@ def 多長多重(題: str) -> str:
     from 基本.查 import 查行
     import 單位換算
     文 = ' '.join(身)
+    if m['多'] == 'long' and re.search('(?i)\\bmap\\b', 文):
+        from 換算說法 import 比例尺
+        if 比例尺(題) != 題:
+            return 題
     樣 = '\\d ([a-z]+) long\\b' if m['多'] == 'long' else '\\bweigh(?:s|ed)? \\d[\\d.,]* ([a-z]+)\\b'
     們 = {w for w in re.findall(樣, 文) if 查行.量什麼(單位換算.數後單位(w) or '') == ('長度' if m['多'] == 'long' else '重量')}
     if len(們) != 1:

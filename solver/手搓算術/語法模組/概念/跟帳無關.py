@@ -117,6 +117,55 @@ def 拿掉尾巴(題: str) -> tuple:
         出.append(短 or 句)
         掉 += [句[len(短) - 1:].strip(' .')] if 短 else []
     return (' '.join([*出, 問]), 掉) if 掉 else (題, [])
+_旁枝的角 = ('advmod', 'prep', 'relcl', 'acl', 'advcl', 'amod', 'appos', 'npadvmod')
+
+def _旁枝們(句: str, 別處: str) -> list:
+    import 詞形
+    from 基本 import 旁邊的
+    from 文法部件 import 剖, 型別
+    幹 = lambda w: 詞形.動詞原形(w.lower()) or 詞形.單(w)
+    別 = {幹(w) for w in re.findall('[A-Za-z]+', 別處)}
+    地方介 = {'in', 'on', 'at', 'inside'}
+    出 = []
+    for t in 剖(句):
+        段 = sorted(t.subtree, key=lambda x: x.i) if t.dep_ in _旁枝的角 else []
+        段 = [x for x in 段 if not x.is_punct or 段[0].i < x.i < 段[-1].i]
+        if not 段 or 段[-1].i - 段[0].i != len(段) - 1 or len(段) > 8 or (not 旁邊的.沒關係(段)) or any(({'時間', '錢', '度量'} & {*型別(x.text.lower())} for x in 段 if x.pos_ in ('NOUN', 'PROPN'))):
+            continue
+        if t.dep_ == 'advmod' and (t.head.pos_ in ('NUM', 'ADV', 'ADJ') and t.text.lower() != 'exactly' or not t.text.lower().endswith('ly') or 查.字的用處(t.text.lower())):
+            continue
+        if t.dep_ == 'prep' and 段[-1].pos_ in ('NOUN', 'PROPN') and (t.text.lower() in 地方介) and any((w in 地方介 for w in re.findall('[a-z]+', 別處.lower()))):
+            continue
+        頭 = t.head
+        if 頭.pos_ == 'NOUN' and ({'時間', '錢', '度量'} & {*型別(頭.text.lower())} or (t.dep_ != 'appos' and any((c.dep_ == 'det' and c.text.lower() in ('the', 'these', 'those') for c in 頭.children)))):
+            continue
+        又提 = any((幹(x.text) in 別 for x in 段 if len(x.text) > 3 and x.pos_ in ('NOUN', 'PROPN', 'VERB', 'ADJ')))
+        if 又提 != (t.dep_ == 'acl' and t.tag_ == 'VBN' and (len(段) == 1)):
+            continue
+        出.append((段[0].idx, 段[-1].idx + len(段[-1].text)))
+    return sorted(dict.fromkeys(出), key=lambda x: x[1] - x[0])[:8]
+
+def _剪(句: str, 段們) -> str:
+    for 起, 迄 in sorted(段們, reverse=True):
+        句 = 句[:起].rstrip(' ,') + (' ' if 起 else '') + 句[迄:].lstrip(' ,')
+    句 = 句.replace(' ,', ',').replace(' .', '.').strip()
+    return 句[:1].upper() + 句[1:]
+
+def 拿掉旁枝(題: str, 懂) -> tuple:
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    出, 掉 = ([], [])
+    for i, 句 in enumerate(身):
+        新 = 句
+        if not 懂(句):
+            枝 = _旁枝們(句, ' '.join(身[:i] + 身[i + 1:] + [問]))
+            for 組 in [*((x,) for x in 枝), *((a, b) for k, a in enumerate(枝) for b in 枝[k + 1:] if a[1] <= b[0] or b[1] <= a[0])][:14]:
+                if 懂((短 := _剪(句, 組))):
+                    新 = 短
+                    掉 += [句[a:b] for a, b in 組]
+                    break
+        出.append(新)
+    return (' '.join([*出, 問]), 掉) if 掉 else (題, [])
 
 @lru_cache(None)
 def _早晚字() -> tuple:
