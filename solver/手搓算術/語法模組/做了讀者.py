@@ -2,6 +2,7 @@
 import re
 import 補空格
 import 骨架
+from 基本.剖 import 剖
 from 讀者寫行 import 一句, 字表
 _助 = {'did', 'does', 'do', 'can', 'could', 'will', 'would', 'is', 'are', 'was', 'were', 'has', 'have', 'had'}
 _不實 = {'not', "n't", 'never', 'will', 'would', 'might', 'may', 'could', 'can', 'must', 'should'}
@@ -69,6 +70,8 @@ def 讀(句: str) -> list:
             筆.寫('做', '無', 筆.名(*m.span(1)), '無', '無', 角色='做了')
             return 筆.行們
     主們, 文 = ({}, 骨架._剖(句))
+    if not any((t.pos_ in ('VERB', 'AUX') for t in 文)):
+        文 = 剖(句)
     for 動 in 文:
         if 動.dep_ == 'poss' and 動.text.lower() in 字表()['代名詞'] and (動.head.i > 動.i):
             筆.寫('做', _格(筆, 動, True), '的', 筆.名(*_塊(動.head)), '無', 角色='誰的')

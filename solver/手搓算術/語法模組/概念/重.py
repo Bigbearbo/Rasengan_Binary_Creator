@@ -16,6 +16,12 @@ def _是重量(查, 度) -> bool:
     u = 圖形._單位(查.小寫(度).rstrip('.'))
     return u.dim.startswith('重量') if u else any((x.endswith(('mass_unit', 'weight_unit')) for x in 查.卡[度].get('屬於', '').split()))
 
+def _逗號each(查, 重) -> str:
+    前 = [d for d in 查.全部('字') if d['原形'] == 'each' and 0 < 查.位(重) - int(d['位']) <= len('each with a total ')]
+    們 = [k for k in 查.卡 if 前 and 查.位(k) < int(前[0]['位'])]
+    近 = max(們, key=查.位, default='')
+    return 近 if 近 and '多' in 查.卡[近].get('單複', '') and (int(前[0]['位']) - 查.位(近) - len(查.字(近)) <= 2) else ''
+
 def _誰(查, 度):
     件 = [r for r in 查.全部('角') if r['誰'] == 度 and r['號'] in 查.卡]
     if len(件) != 1:
@@ -24,6 +30,8 @@ def _誰(查, 度):
     if 件[0]['角色'] == '內' and 查.小寫(動) in _表()['名']:
         重 = 動
         件 = [r for r in 查.全部('角') if r['誰'] == 重 and 查.是動(r['號'])]
+        if not 件 and (誰 := _逗號each(查, 重)):
+            return (誰, 重, None, next((d['號'] for d in 查.動們), ''))
         if len(件) != 1:
             return None
         動 = 件[0]['號']
@@ -83,9 +91,9 @@ def 讀(行們: list) -> list:
         if not (得 := _誰(查, 度)):
             continue
         誰, 字, 合, 動 = 得
-        if 誰 in 查.疑 or _是(('字', '動', '度量', '錢', '時間'), 誰) or (not (種 := _一個還是一起(查, 誰, 合, 動))):
+        if 誰 in 查.疑 or _是(('字', '動', '度量', '錢', '時間'), 誰) or (not (種 := ('重' if 合 is None else _一個還是一起(查, 誰, 合, 動)))):
             continue
         if any((r['誰'] == 度 and r['角色'] == '樣' for r in 查.角.get(動, []))) and 查.型別(誰) == '容器' and (種 == '重') and (圖形._單位(查.小寫(度).rstrip('.')).canon == '盎司') and (字 == 動):
             種 = '沒說'
-        出.append(語.行('大小', 誰, 名稱(查, 誰), 種, n['值'], 單位, 1, 動, 何時(查, 動), f"{查.字(誰)}@{查.位(誰)}、{n['原字']}@{n['位']}", '重'))
+        出.append(語.行('大小', 誰, 名稱(查, 誰), 種, n['值'], 單位, 1, 動, 何時(查, 動), ('each weight、' if 合 is None else '') + f"{查.字(誰)}@{查.位(誰)}、{n['原字']}@{n['位']}", '重'))
     return 出

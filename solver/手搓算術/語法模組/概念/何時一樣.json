@@ -1,0 +1,159 @@
+{
+ "說明": "何時一樣.py 用的字（視窗opus2號 2026-12-28）。每一格是幾種說法；要多認一種就加一個。",
+ "一樣": [
+  "catch(?:es)? up (?:with|to)",
+  "(?:the )?same",
+  "equal(?:s)?",
+  "as much as",
+  "as many(?: [a-z]+)? as",
+  "as much [a-z]+ as",
+  "match(?:es)?",
+  "break-even point"
+ ],
+ "回本": [
+  "pays? back",
+  "(?:earnings|income|sales|money) (?:to )?(?:equal|match|cover)s?",
+  "match (?:the|its|his|her|their) [a-z ]*(?:cost|price|rent)",
+  "break(?:s|ing)? even",
+  "cover(?:s)?(?: all)? (?:the|its|his|her|their|this|that)(?: [a-z]+)? (?:costs?|expenses?|fee|rent|investment|price|spending)",
+  "pays? for (?:itself|themselves)",
+  "(?:earn|make|get|win)s? back",
+  "recover(?:s)?",
+  "recoup(?:s)?",
+  "worth (?:its|the|their|his|her) (?:price|cost|money)"
+ ],
+ "接上句": [
+  "He",
+  "She",
+  "It",
+  "They"
+ ],
+ "問別的": [
+  "now",
+  "today",
+  "originally",
+  "at first",
+  "twice",
+  "half",
+  "times",
+  "more than",
+  "less than",
+  "fewer than",
+  "start",
+  "beginning",
+  "profit",
+  "cheaper",
+  "each(?! time)",
+  "apart",
+  "meet"
+ ],
+ "不碰": [
+  "cents?",
+  "includes?",
+  "first (?:\\d|hour|day|week|month|mile|minute|page|text|class|cop|ride)[a-z]*",
+  "after",
+  "if",
+  "may",
+  "might",
+  "(?:\\d+|first|one) (?:[a-z]+ )?free",
+  "free [a-z]+ (?:after|for|when)",
+  "discount",
+  "off",
+  "at least",
+  "at most",
+  "up to",
+  "over",
+  "minimum",
+  "maximum",
+  "total(?:s|ing)?",
+  "less",
+  "(?<!any )more(?! (?:[a-z]+ )?(?:every|each|per|an?)\\b)",
+  "fewer",
+  "twice",
+  "half",
+  "until",
+  "ago",
+  "years? old",
+  "miles? per hour",
+  "mph"
+ ],
+ "收錢": [
+  "charges?",
+  "costs?",
+  "pays?",
+  "asks?",
+  "bills?",
+  "fees?",
+  "rent(?:s|al)?",
+  "plan"
+ ],
+ "往下": [
+  "down",
+  "melts?",
+  "drains?",
+  "leaks?",
+  "shrinks?",
+  "drops?",
+  "falls?",
+  "burns?"
+ ],
+ "有": [
+  "has",
+  "have",
+  "holds?",
+  "contains?",
+  "starts?"
+ ],
+ "賣": [
+  "sells?",
+  "sold",
+  "selling",
+  "sale",
+  "resells?"
+ ],
+ "收": [
+  "charges?",
+  "charged",
+  "sells?",
+  "sold",
+  "earns?",
+  "gets?",
+  "makes?"
+ ],
+ "賣了": [
+  "sold",
+  "has already sold",
+  "have already sold"
+ ],
+ "門票": [
+  "tickets?",
+  "admission"
+ ],
+ "做": [
+  "to (?:pack|ship|wrap|make|produce|print|bake|build|sew|buy|manufacture)",
+  "makes?",
+  "produces?",
+  "materials?",
+  "ingredients"
+ ],
+ "本錢": [
+  "spends?",
+  "spent",
+  "pays?",
+  "paid",
+  "invests?",
+  "invested",
+  "fixed costs? (?:of|is|are)",
+  "costs? (?:him|her|them|it)",
+  "rents? [a-z ]+ for",
+  "rented [a-z ]+ for",
+  "buys? [a-z ]+ for",
+  "bought [a-z ]+ for",
+  "borrows?",
+  "costs?"
+ ],
+ "本錢在後": [
+  "to (?:rent|set up|start|open|enter|join|buy)",
+  "(?:in|of) (?:fixed|start-?up|set-?up) (?:costs?|expenses?)"
+ ]
+}

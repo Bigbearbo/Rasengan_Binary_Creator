@@ -8,7 +8,7 @@ from pathlib import Path
 import 螺旋語 as 語
 from 基本 import 查
 from 概念 import 字條
-from 事實種類 import 拿
+from 事實種類 import 拿, 題目沒說
 from 看表 import _帳格, _換, _源們, 事實們, 指揮帳, 看來源
 我 = '問平均'
 _不算 = {'what', 'is', 'was', 'were', 'are', 'the', 'average', 'mean', 'number', 'amount', 'of', 'on', 'how', 'many', 'much', 'did', 'do', 'does', 'per', 'each', 'every', 'a', 'an', 'in', 'across', 'by', 'for', 'all', 'that', 'their', 'his', 'her', 'its', 'to', 'at', 'from', 'and', 'money', 's', 'have', 'has', 'had', 'now'}
@@ -131,6 +131,8 @@ def _多少天(題: _一題, 問句: str) -> int:
     件們 = 題.做的()
     from 事實_比較 import _哪天 as 跟哪天比
     天們 = [題.看.哪天(f) & set(那種) - ({跟哪天比(f, 題.看)} if f[0] == '比較' else set()) for _, f in 件們]
+    if len({p for p, _ in 件們}) == 1 and len(件們) > 1 and (len(提到) == 1) and (len({f[1].split('.')[0] for _, f in 件們}) == 1):
+        raise _不行(題目沒說('只說了同一天的幾筆，還有哪幾天沒說'))
     if len({p for p, _ in 件們}) != 1 or any((len(d) != 1 for d in 天們)) or len({*map(tuple, 天們)}) != len(天們):
         raise _不行('每一天各做了多少，沒說清楚')
     天 = {next(iter(d)) for d in 天們}
@@ -298,6 +300,8 @@ def _問差(問句: str) -> tuple:
 
 def 答(描述: list, 問句: str, 行們: list, 回條們=()):
     import 基本
+    if __import__('問整趟多快').問的(問句):
+        return None
     差, 點名 = _問差(問句)
     問句 = 差 or 問句
     if 'average' not in 問句.lower() and 'mean' not in 問句.lower():
@@ -321,7 +325,7 @@ def 答(描述: list, 問句: str, 行們: list, 回條們=()):
         import 文法部件
         值, N = _每段時間(題, 問句) if 每 and '時間' in 文法部件.型別(_單(每)) else _每一件(題) if 每 and '人' not in 文法部件.型別(_單(每)) else _一群(題, 問句)
     except _不行 as e:
-        return 拒(str(e))
+        return {**拒(str(e)), **({'說了算': str(e), '題目沒說': True} if e.args and isinstance(e.args[0], 題目沒說) else {})}
     if 差:
         if N != 2 or len(題.問過) != 2:
             return 拒('問差多少，可是不是剛好兩個')

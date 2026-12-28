@@ -124,10 +124,11 @@ def _各有價錢(段) -> list:
     return 出
 
 def _然後(段) -> list:
+    import 數
     import 骨架
     s = str(段)
-    m = re.search('(?P<接>,? and |, )(?P<然>then )(?P<後>(?:for )?\\$?\\d[^,;]*)\\.$', s)
-    if m is None or '?' in s:
+    m = re.search('(?P<接>,? and |, )(?P<然>then )(?P<後>(?:for )?[^,;]*)\\.$', s)
+    if m is None or '?' in s or (not re.match('\\$?\\d', (尾 := re.sub('^for ', '', m['後']))) and (not any((n.起 == 0 and str(n) != 'x' for n in 數.吃數(尾))))):
         return []
     文 = 骨架._剖(s[:m.start()] + '.')
     動們 = [t for t in 文 if t.pos_ in ('VERB', 'AUX') and t.dep_ not in ('aux', 'auxpass')]

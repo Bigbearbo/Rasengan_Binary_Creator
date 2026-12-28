@@ -35,6 +35,18 @@ def _起步價(句: str) -> list:
         return [句]
     底 = re.sub('[^\\d.]', '', m['甲'] or m['乙'])
     return [f"{m['頭']} {m['每']} per {m['單']}.", f'There is a fee of {底} dollars.' if '$' not in m[0] else f'There is a fee of ${底}.']
+_沒說幾個 = '(?:(?!\\b(?:two|three|four|five|six|seven|eight|nine|ten|twelve)\\b)[^?\\d])'
+_問折扣 = re.compile(f'(?i)\\b(?:how much|what) (?:is|was) the (?:amount of the )?discount(?: in dollars)?\\?$|\\bhow much cheaper (?:is|was|does|did) {_沒說幾個}+\\?$|\\bhow much (?:money )?(?:is|was) (?:saved|taken off){_沒說幾個}*\\?$')
+
+def _折扣多少(題: str) -> str:
+    if re.search('(?i)\\bdiscount\\b', 題) and (not re.search('(?i)\\bdiscount (?:card|store|coupon)', 題)):
+        題 = re.sub('(?i)(?<=\\. )the discount (?:is|was) (\\d+(?:\\.\\d+)?)(?:%| percent)(?=\\.)', 'There is a \\1% discount', 題)
+        題 = re.sub('(?i)(?<=\\. )the discount (?:is|was) (\\$\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?)(?=\\.)', 'The price drops by \\1', 題)
+    *前們, 問 = 題文正規.切句(題)
+    前 = ' '.join(前們)
+    if not _問折扣.search(問) or not 前 or re.search('(?i)\\b(?:buys?|bought|purchase[sd]?|orders?|ordered|saves?|saved|than)\\b', 前) or (len(re.findall('(?i)\\bdiscount\\b|\\boff\\b|\\b(?:drops?|dropped|falls?|fell|reduced|decrease[sd]?|lowered)\\b', 前)) != 1):
+        return 題
+    return f'{前} How much does the buyer save?'
 
 def _省多少(題: str) -> str:
     if not re.search('(?i)\\bhow much (?:money )?(?:do|would|will|can) you save\\b|\\bhow much\\b[^?]*\\bsaves?\\b', 題):
@@ -46,7 +58,7 @@ def _省多少(題: str) -> str:
     return 題
 
 def 照題(題: str) -> str:
-    題 = _省多少(_併鈔票(題))
+    題 = _省多少(_折扣多少(_併鈔票(題)))
     句們 = 題文正規.切句(題)
     新 = [y for x in 句們 for y in _起步價(x)]
     return ' '.join(新) if 新 != 句們 else 題

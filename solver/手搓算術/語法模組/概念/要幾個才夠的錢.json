@@ -1,0 +1,71 @@
+{
+ "說明": "要幾個才夠的錢.py 用的字（視窗opus2號 2026-12-28；從 裝了算錢.json 搬來）。每一格是幾種說法，要多認一種就加一個。",
+ "租": [
+  "costs?",
+  "rents?",
+  "rented",
+  "renting",
+  "hires?",
+  "hired",
+  "hiring",
+  "charges?",
+  "booking",
+  "reserving",
+  "at"
+ ],
+ "賣": [
+  "sells?",
+  "sold",
+  "selling"
+ ],
+ "問錢": [
+  "how much",
+  "how many dollars",
+  "what (?:is|was|will be) the (?:[a-z]+ )*(?:cost|bill|price|revenue|amount|total|income|earnings)",
+  "what (?:is|was) the (?:least|smallest|lowest|minimum)",
+  "what does it cost",
+  "total sales",
+  "find the (?:[a-z]+ )*(?:cost|revenue|bill|total)"
+ ],
+ "問別的": [
+  "each",
+  "per",
+  "one",
+  "shares?",
+  "split",
+  "profit",
+  "change",
+  "left"
+ ],
+ "不碰": [
+  "percent",
+  "half",
+  "twice",
+  "third",
+  "quarter",
+  "each way",
+  "per (?:hour|day|person|mile)",
+  "some",
+  "several",
+  "already",
+  "profit",
+  "discount",
+  "change",
+  "trips",
+  "hours?",
+  "days?",
+  "tax",
+  "coupon"
+ ],
+ "裝": [
+  "seats?",
+  "holds?",
+  "fits?",
+  "carr(?:y|ies)",
+  "takes?",
+  "transports?",
+  "accommodates?",
+  "is for",
+  "has room for"
+ ]
+}

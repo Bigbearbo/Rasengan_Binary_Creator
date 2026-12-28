@@ -288,122 +288,12 @@ def _ok(v, 過程):
 def _開(名):
     return '--不要A1四十二樣板' not in sys.argv and f'--不要A1四十二{名}' not in sys.argv
 _月 = 'January|February|March|April|May|June|July|August|September|October|November|December'
-
-def 月份日量(q):
-    s = [x for x in 題文正規.切句(q.strip(), '舊') if x]
-    if len(s) < 2 or '?' not in s[-1]:
-        return None
-    ml = re.findall(f'\\b(?:{_月})\\b', ' '.join(s[:-1]))
-    if len(ml) < 2 or len(set(ml)) != len(ml):
-        return None
-    問 = s[-1]
-    問k = None
-    mq = re.match('(?i)^how many (?P<U>[a-z]+)(?: of [a-z]+)? (?:will|does|did|do|would) (?:he|she|they|[A-Z][a-z]+) (?:need|use|feed|eat|give|drink)\\b.*\\bfor (?:all (?:the )?)?(?P<k>[a-z]+|\\d+) months\\?$', 問)
-    if not mq and __import__('os').environ.get('A1五十四') != '0':
-        mq = re.match('(?i)^how many (?P<U>[a-z]+)(?: of [a-z]+)? (?:will|does|did|do|would) (?:he|she|they|[A-Z][a-z]+) (?:need|use|feed|eat|give|drink)\\b.*\\bfor (?:(?P<b>both) months|(?:those|these|the) (?P<k>[a-z]+|\\d+) months|the (?:entire |whole )?(?P<k2>[a-z]+|\\d+)-month period)\\?$', 問)
-        if mq:
-            k = '2' if mq.group('b') else mq.group('k') or mq.group('k2')
-            mq = re.match('(?i)^how many (?P<U>[a-z]+)', 問)
-            問k = k
-    if not mq:
-        return None
-    k = 問k or mq.group('k')
-    k = k.lower()
-    if k == 'both' and __import__('os').environ.get('A1五十四') != '0':
-        k = '2'
-    k = _詞數.get(k, int(k) if k.isdigit() else None)
-    if k != len(ml):
-        return None
-    U = _單(mq.group('U'))
-    量句 = [x for x in s[:-1] if _數們(x)]
-    if len(量句) != 1:
-        return None
-    段們 = re.findall(f'(?i)\\b({_數RX}) ([a-z]+) (?:of [a-z]+ )?(?:in the (morning|afternoon|evening)|at (night|noon|lunch|dinner))', 量句[0])
-    if len(段們) < 2 and __import__('os').environ.get('A1五十四') != '0':
-        段們 = [(n, u, f'{a} {b}', '') for n, u, a, b in re.findall(f'(?i)\\b({_數RX}) ([a-z]+) (?:of [a-z]+ )?(before|after) (school|work|breakfast|lunch|dinner)\\b', 量句[0])]
-    if len(段們) < 2 or len(_數們(量句[0])) != len(段們) or len({x[2] or x[3] for x in 段們}) != len(段們):
-        return None
-    if any((_單(u) != U for _, u, _, _ in 段們)):
-        return None
-    if re.search('(?i)\\b(?:every|each|per|a) (?:other|week|month|weekend)\\b|\\btimes\\b', 量句[0]):
-        return None
-    日 = sum((_F(n) for n, _, _, _ in 段們))
-    try:
-        import 英文樣板_A1三十一 as A31
-        天們 = [A31.查天數(m) for m in ml]
-    except Exception:
-        return None
-    if any((t is None for t in 天們)):
-        return None
-    總天 = sum((t[0] for t in 天們))
-    return _ok(日 * 總天, [f"短句：每天＝{'＋'.join((f'{n} {u}（{a or b}）' for n, u, a, b in 段們))}＝{日} {U}（現在式習慣句＝每天一次）", f"短句：月份 {'、'.join(ml)} 天數 {'＋'.join((str(t[0]) for t in 天們))}＝{總天}（{(t[1] if (t := 天們[0]) else '')} 等；2 月預設 28）", f'所求：{日}×{總天}'])
 _單位別 = {'km': 'kilometer', 'kms': 'kilometer', 'hr': 'hour', 'hrs': 'hour', 'min': 'minute', 'mins': 'minute', 'mi': 'mile'}
 
 def _正單(w):
     w = w.lower()
     return _單(_單位別.get(w, w))
-
-def 求速率換單位(q):
-    s = [x for x in 題文正規.切句(q.strip(), '舊') if x]
-    if len(s) != 2:
-        return None
-    m = re.match(f'(?i)^(?:A|An|The) [a-z]+ (?:runs|ran|walks|walked|swims|swam|drives|drove|rides|rode|cycles|cycled|travels|traveled|travelled|covers|covered) (?P<d>{_數RX}) (?P<U1>[a-z]+) in (?P<t>{_數RX}) (?P<U2>[a-z]+)\\.$', s[0]) or re.match(f'^(?:[A-Z][a-z]+) (?:runs|ran|walks|walked|swims|swam|drives|drove|rides|rode|cycles|cycled|travels|traveled|travelled|covers|covered) (?P<d>{_數RX}) (?P<U1>[a-z]+) in (?P<t>{_數RX}) (?P<U2>[a-z]+)\\.$', s[0])
-    mq = re.match('(?i)^what (?:is|was) (?:his|her|its|their|the) (?:average )?speed in (?P<U3>[a-z]+) (?:per|an|a) (?P<U4>[a-z]+)\\?$', s[1])
-    if not m or not mq:
-        return None
-    import 英文樣板_A1四十 as A40
-    U1, U2, U3, U4 = (_正單(m.group('U1')), _正單(m.group('U2')), _正單(mq.group('U3')), _正單(mq.group('U4')))
-    if not (A40._是時(U2) and A40._是時(U4)) or A40._是時(U1) or A40._是時(U3):
-        return None
-    距比 = A40._比值(U1, U3)
-    時比 = A40._比值(U2, U4)
-    if 距比 is None or 時比 is None:
-        return None
-    d, t = (_F(m.group('d')) * 距比, _F(m.group('t')) * 時比)
-    if t == 0:
-        return None
-    return _ok(d / t, [f"短句：距離＝{m.group('d')} {U1}＝{d} {U3}；時間＝{m.group('t')} {U2}＝{t} {U4}（換算.json）", f'所求：速率＝距離÷時間＝{d}÷{t}（{U3} per {U4}）'])
-
-def 買齊差額(q):
-    s = [x for x in 題文正規.切句(q.strip(), '舊') if x]
-    if len(s) != 3:
-        return None
-    m1 = re.match(f'^([A-Z][a-z]+) wants to (?:earn enough money to |save (?:up )?(?:enough )?(?:money )?to )?buy ({_數RX}) (?:new )?([a-z]+)\\.$', s[0])
-    m2 = re.match(f'(?i)^Each ([a-z]+) costs \\$({_數RX})\\.$', s[1])
-    m3 = re.match(f'^If (?P<a>[A-Z][a-z]+|he|she) already has \\$(?P<h>{_數RX}), how much (?:more )?(?:money )?(?:does|will) (?P<b>[A-Z][a-z]+|he|she) need(?: to save(?: up)?)?\\?$', s[2])
-    if not (m1 and m2 and m3):
-        return None
-    人 = m1.group(1)
-    if any((x not in (人, 'he', 'she') for x in (m3.group('a'), m3.group('b')))):
-        return None
-    if _單(m1.group(3)) != _單(m2.group(1)):
-        return None
-    n, p, h = (_F(m1.group(2)), _F(m2.group(2)), _F(m3.group('h')))
-    v = n * p - h
-    if v <= 0:
-        return None
-    return _ok(v, [f'短句：要買 {n} {m1.group(3)}，每個 ${p} → 總價＝{n * p}', f'短句：已有 ${h}', f'所求：還要存＝{n * p}−{h}'])
-
-def 件數乘長換單位(q):
-    s = [x for x in 題文正規.切句(q.strip(), '舊') if x]
-    ms = [re.search(f'\\bThere are ({_數RX}) ([a-z]+) that are each ({_數RX}) ([a-z]+) long\\.$', x) for x in s[:-1]]
-    ms = [m for m in ms if m]
-    mq = re.search('(?i)\\bhow many ([a-z]+) will (?:he|she|they|[A-Z][a-z]+) spend (?:watching|reading|listening to|playing) (?:the|all|them|it)\\b[^?]*\\?$', s[-1])
-    if len(ms) != 1 or not mq or len([x for x in _數們(q) if x.lower() != 'one']) != 2:
-        return None
-    if re.search('(?i)\\b(?:break|pause|minutes? between|twice|again|skip)', s[-1]) and (not re.search('(?i)\\bno breaks\\b', s[-1])):
-        return None
-    m = ms[0]
-    import 英文樣板_A1四十 as A40
-    U1, U2 = (_單(m.group(4)), _單(mq.group(1)))
-    if not (A40._是時(U1) and A40._是時(U2)):
-        return None
-    k = A40._比值(U1, U2)
-    if k is None:
-        return None
-    v = _F(m.group(1)) * _F(m.group(3)) * k
-    return _ok(v, [f'短句：{m.group(1)} {m.group(2)} × 每個 {m.group(3)} {U1}＝{_F(m.group(1)) * _F(m.group(3))} {U1}', f'短句：1 {U1}＝{k} {U2}（換算.json）', f'所求：{v} {U2}'])
-族們 = (('月份日量', 月份日量), ('求速率換單位', 求速率換單位), ('買齊差額', 買齊差額), ('件數乘長換單位', 件數乘長換單位))
+族們 = ()
 
 def 試(q):
     if '--不要A1四十二樣板' in sys.argv:

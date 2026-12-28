@@ -1,0 +1,127 @@
+{
+ "說明": "概念「排第幾」的字（視窗opus12號 12-26）。一對字分兩邊：前面、後面。",
+ "前面": [
+  "ahead of",
+  "in front of",
+  "before",
+  "to the left of",
+  "to his left",
+  "to her left",
+  "on his left",
+  "on her left",
+  "above",
+  "ahead"
+ ],
+ "後面": [
+  "behind",
+  "after",
+  "to the right of",
+  "to his right",
+  "to her right",
+  "on his right",
+  "on her right",
+  "below"
+ ],
+ "從前面": [
+  "from the front",
+  "from the left",
+  "from the top",
+  "from the start",
+  "from the beginning"
+ ],
+ "從後面": [
+  "from the back",
+  "from the end",
+  "from the right",
+  "from the bottom",
+  "from last"
+ ],
+ "排著": [
+  "in line",
+  "in the line",
+  "a line of",
+  "line of",
+  "in a row",
+  "in the row",
+  "queue",
+  "in a line",
+  "from the front",
+  "from the back",
+  "from the left",
+  "from the right",
+  "from the top",
+  "from the bottom",
+  "race",
+  "waiting in"
+ ],
+ "中文": {
+  "前面": [
+   "前面",
+   "前方",
+   "左邊",
+   "左手邊",
+   "上面"
+  ],
+  "後面": [
+   "後面",
+   "後方",
+   "右邊",
+   "右手邊",
+   "下面"
+  ],
+  "從前面": [
+   "從前面",
+   "從左邊",
+   "從左",
+   "從前",
+   "由前",
+   "由左",
+   "從上"
+  ],
+  "從後面": [
+   "從後面",
+   "從右邊",
+   "從右",
+   "從後",
+   "由後",
+   "由右",
+   "從下"
+  ],
+  "排著": [
+   "排隊",
+   "隊伍",
+   "一排",
+   "這排",
+   "這一排",
+   "這隊",
+   "這一隊",
+   "排在",
+   "排成",
+   "站成",
+   "坐成",
+   "站在",
+   "坐在",
+   "排第"
+  ],
+  "他": [
+   "他",
+   "她",
+   "牠"
+  ],
+  "問全部": [
+   "一共",
+   "總共",
+   "全部",
+   "共有",
+   "這排",
+   "這一排",
+   "這隊",
+   "這一隊",
+   "隊伍"
+  ],
+  "先有": "教室裡有 {} 個人。",
+  "進來": "又進來了 {} 個人。",
+  "出去": "走了 {} 個人。",
+  "問": "教室裡現在有幾個人？"
+ }
+}

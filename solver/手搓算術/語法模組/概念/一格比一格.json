@@ -1,0 +1,122 @@
+{
+ "說明": "一格比一格.py 用（視窗opus4號 12-27）：一句話說一個量，量叫什麼就是那句裡的字。這裡放的字不拿來認是哪一個量。",
+ "只說是量": [
+  "cost",
+  "price",
+  "weigh",
+  "weight",
+  "number",
+  "amount",
+  "total",
+  "can",
+  "could",
+  "will",
+  "would",
+  "need",
+  "have",
+  "be",
+  "do",
+  "there",
+  "what",
+  "how",
+  "many",
+  "much",
+  "same",
+  "it",
+  "that",
+  "this one",
+  "as",
+  "than",
+  "if",
+  "each",
+  "every",
+  "together",
+  "altogether",
+  "combined",
+  "all",
+  "both",
+  "sum",
+  "one",
+  "single",
+  "require",
+  "about",
+  "own",
+  "so",
+  "now that"
+ ],
+ "合起來": [
+  "altogether",
+  "total",
+  "combined",
+  "together",
+  "all",
+  "both",
+  "sum"
+ ],
+ "買": [
+  "buy",
+  "purchase",
+  "order"
+ ],
+ "付": [
+  "pay",
+  "spend",
+  "cost",
+  "owe"
+ ],
+ "量錢": [
+  "cost",
+  "sell",
+  "price"
+ ],
+ "量重": [
+  "weigh"
+ ],
+ "量裝多少": [
+  "hold",
+  "contain",
+  "store",
+  "fit"
+ ],
+ "量多久": [
+  "last",
+  "take"
+ ],
+ "量多長": [
+  "measure",
+  "stretch"
+ ],
+ "會打斷": [
+  "each",
+  "every",
+  "per",
+  "average",
+  "percent",
+  "remaining",
+  "left",
+  "remain",
+  "rest",
+  "discount",
+  "tax",
+  "tip",
+  "not",
+  "never",
+  "except",
+  "unless",
+  "until",
+  "instead",
+  "ratio",
+  "probability",
+  "difference",
+  "more",
+  "fewer",
+  "less",
+  "ago",
+  "older",
+  "younger",
+  "originally",
+  "before",
+  "change",
+  "respectively"
+ ]
+}

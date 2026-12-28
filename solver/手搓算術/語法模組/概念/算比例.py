@@ -5,6 +5,7 @@ import re
 from fractions import Fraction as F
 import 數詞
 import 螺旋語 as 語
+import 詞形通用
 from . import 字條, 比例
 from .傳行 import 清憑
 _字表 = 比例.字
@@ -65,6 +66,14 @@ def 答(題: str, 回條們=()) -> tuple:
         elif k > k比:
             break
     if not 定 and d['樣'] == '東西':
+        from 比例的說法 import 不是合起來的
+        for k, y in enumerate(底[:-1]):
+            詞們 = {x['號']: x for x in 語.取欄(y, '詞')}
+            們 = [詞們[n['跟']]['原形'].lower() for n in 語.取欄(y, '數') if n['跟'] in 詞們 and n['原字'].lower() not in 數詞.冠 and (n['怎麼跟'] == '幾個')]
+            if k != k比 and len(們) == 1 and (len(句們) == 3) and (料['樣'] == '東西') and 不是合起來的([' '.join([*x.split()[:-1], 詞形通用.生(x.split()[-1], 'n', '複')]) for x in 料['種']], 們[0]):
+                from 事實種類 import 題目沒說
+                return (None, 題目沒說(f"{們[0]} 不是 {'、'.join(料['種'])} 合起來的，一共幾個沒說"), 行們)
+    if not 定 and d['樣'] == '東西':
         return _混好了(句們, 底, k比, 料, 行們)
     if not 定:
         return (None, '只說了幾比幾，沒說有幾個', 行們)
@@ -82,6 +91,9 @@ def 答(題: str, 回條們=()) -> tuple:
         if 數們:
             行們.append(語.行('比', d['種們'], d['比'], d['樣'], '', '', ' '.join((n['值'] for n in 數們)), ' '.join((f"{n['位']}@{k + 1}" for n in 數們))))
         行們 += [r for z in 語.取欄(底[k], '疑') for r in 清憑(底[k], z, '算比例')]
+    if 料['單位'] and (別單 := _問別種單位(底[-1], 料)):
+        from 事實種類 import 題目沒說
+        return (None, 題目沒說(f"說的是幾 {料['單位']}，問的是幾 {別單}，怎麼換沒說"), 行們)
     try:
         直 = None if 餘 else _直接(底[-1], 料, 幾)
         轉 = _交出去([x for k, x in 餘 if k < k比], [x for k, x in 餘 if k > k比], 句們[-1], 料, 幾, 字條.夾('比例', 回條們))
@@ -200,6 +212,11 @@ def _總數裡還有別的(底, 料) -> str:
             if n['原字'].lower() not in 數詞.冠 and n['跟'] in 詞們 and (n['怎麼跟'] == '幾個') and ((名 := 比例.名(詞們[n['跟']], y)) not in (*料['種'], 料['總名'])) and _是(名, 料['總名']):
                 return 名
     return ''
+
+def _問別種單位(行們, 料) -> str:
+    詞們 = {x['號']: x for x in 語.取欄(行們, '詞')}
+    單們 = [詞們[a['號']] for a in 語.取欄(行們, '角') if a['角色'] == '內' and a['號'] in 詞們 and (a['誰'] in 詞們) and (比例.名(詞們[a['誰']], 行們) in 料['種'])]
+    return next((x['原形'].lower() for x in 單們 if x['型別'] in ('容器', '度量', '單位') and x['原形'].lower() != 料['單位']), '')
 
 def _是什麼(行們, 號, 料, 單獨=False):
     詞們 = {x['號']: x for x in 語.取欄(行們, '詞')}

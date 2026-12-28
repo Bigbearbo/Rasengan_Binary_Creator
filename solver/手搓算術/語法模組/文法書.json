@@ -1,0 +1,2330 @@
+{
+ "說明": "同一個概念的各種說法，寫成文法書的樣子：名詞A＋語法＋名詞B（、23:48「自己整理收集同概念的不同說法」；視窗opus12號 12-27 寫）。{A} {B}＝人，{X}＝東西，{組}＝盒子袋子，其他大寫字母＝數。題架：{句} 放敘述、{問} 放問句。考敘述時問句用「平常問」，考問句時敘述用「平常句」，數字和答案不變，一次只換一句。像但不是：[句型, 答案怎麼算]，長得像、意思不一樣。章： 貼的 24 章目錄，空的就是還沒寫。加一種說法就加一行，不能用：換成這句就少了一個數，該拒答。倒推：三個數知道兩個，反過來問第三個，整題寫。跑 工具/文法書.py 就知道會不會。",
+ "人": [
+  [
+   "Tom",
+   "Mia"
+  ],
+  [
+   "Ann",
+   "Ben"
+  ],
+  [
+   "Ben",
+   "Ann"
+  ]
+ ],
+ "東西": [
+  "pens",
+  "stickers",
+  "books"
+ ],
+ "組": [
+  "box",
+  "bag",
+  "basket"
+ ],
+ "章": {
+  "每份數量": [
+   "每組幾個"
+  ],
+  "總量與部分": [
+   "合起來",
+   "其餘是哪種"
+  ],
+  "增加與減少": [
+   "拿走剩幾個",
+   "得到變幾個",
+   "一開始有幾個",
+   "少了幾個",
+   "下車剩幾人"
+  ],
+  "數量差": [
+   "比多少・多",
+   "差幾個",
+   "還差幾個",
+   "年齡"
+  ],
+  "倍數": [
+   "幾倍",
+   "兩倍"
+  ],
+  "比例": [
+   "比例分配"
+  ],
+  "分數": [
+   "幾分之幾"
+  ],
+  "百分比": [
+   "占百分之幾"
+  ],
+  "分組與餘數": [
+   "平分",
+   "裝幾盒",
+   "剩幾個裝不滿"
+  ],
+  "容量與最少份數": [
+   "至少幾個才夠"
+  ],
+  "集合合併": [
+   "大類合起來"
+  ],
+  "集合重疊": [
+   "兩種都有"
+  ],
+  "連續編號": [
+   "連續編號"
+  ],
+  "物件與間隔": [
+   "種樹",
+   "頭到尾多遠",
+   "響幾下",
+   "切幾刀"
+  ],
+  "平均值": [
+   "平均"
+  ],
+  "速率與累積量": [
+   "每天幾個",
+   "幾天做完"
+  ],
+  "時間起訖": [
+   "從幾點到幾點"
+  ],
+  "相對速率": [
+   "面對面走"
+  ],
+  "單位換算": [
+   "大換小"
+  ],
+  "單價與總價": [
+   "幾個多少錢"
+  ],
+  "成本售價損益": [
+   "賺多少"
+  ],
+  "百分比增減": [
+   "打折後",
+   "漲多少後"
+  ],
+  "長度周長面積": [
+   "長方形"
+  ],
+  "體積容量": [
+   "箱子"
+  ]
+ },
+ "概念": [
+  {
+   "概念": "比多少・多",
+   "關係": "兩數比較",
+   "題架": "{B} has {M} {X}. {句} {問}",
+   "答": "M+N",
+   "填": [
+    {
+     "M": 12,
+     "N": 5,
+     "T": 17
+    },
+    {
+     "M": 23,
+     "N": 8,
+     "T": 31
+    },
+    {
+     "M": 40,
+     "N": 15,
+     "T": 55
+    }
+   ],
+   "平常句": "{A} has {N} more {X} than {B}.",
+   "平常問": "How many {X} does {A} have?",
+   "敘述": [
+    "{A} has {N} more {X} than {B}.",
+    "{A} has {N} more {X} than {B} has.",
+    "{A} has {N} more {X} than {B} does.",
+    "{A} has {N} more than {B}.",
+    "{B} has {N} fewer {X} than {A}.",
+    "{N} more {X} than {B} has, {A} has.",
+    "{A} has as many {X} as {B} plus {N} more.",
+    "{A} has the same number of {X} as {B} and {N} more.",
+    "Compared with {B}, {A} has {N} more {X}.",
+    "The number of {X} {A} has is {N} more than the number {B} has.",
+    "If {A} gave away {N} {X}, {A} would have as many as {B}.",
+    "{B} needs {N} more {X} to have as many as {A}."
+   ],
+   "問句": [
+    "How many {X} does {A} have?",
+    "What is the number of {X} {A} has?",
+    "How many {X} belong to {A}?",
+    "Find the number of {X} that {A} has.",
+    "{A} has how many {X}?",
+    "How many {X} are in {A}'s collection?"
+   ],
+   "像但不是": [
+    [
+     "{A} has {N} fewer {X} than {B}.",
+     "M-N"
+    ],
+    [
+     "{B} has {N} more {X} than {A}.",
+     "M-N"
+    ],
+    [
+     "{A} has {N} {X}.",
+     "N"
+    ],
+    [
+     "{A} has at least {N} more {X} than {B}.",
+     "at least M+N"
+    ]
+   ],
+   "不能用": [
+    "{A} has more {X} than {B}."
+   ],
+   "倒推": [
+    [
+     "{A} has {T} {X}. {A} has {N} more {X} than {B}. How many {X} does {B} have?",
+     "T-N"
+    ]
+   ]
+  },
+  {
+   "概念": "差幾個",
+   "關係": "兩數比較求差值",
+   "題架": "{A} has {M} {X}. {B} has {N} {X}. {問}",
+   "答": "M-N",
+   "填": [
+    {
+     "M": 12,
+     "N": 5
+    },
+    {
+     "M": 23,
+     "N": 8
+    },
+    {
+     "M": 40,
+     "N": 15
+    }
+   ],
+   "平常句": "",
+   "平常問": "How many more {X} does {A} have than {B}?",
+   "敘述": [],
+   "問句": [
+    "How many more {X} does {A} have than {B}?",
+    "How many fewer {X} does {B} have than {A}?",
+    "What is the difference between the number of {X} {A} has and the number {B} has?",
+    "How many more {X} does {B} need to have as many as {A}?",
+    "{A} has how many more {X} than {B}?",
+    "By how many {X} is {A} ahead of {B}?",
+    "How many {X} would {A} have to give away to have as many as {B}?",
+    "How many extra {X} does {A} have compared with {B}?"
+   ],
+   "像但不是": [
+    [
+     "How many {X} do {A} and {B} have together?",
+     "M+N"
+    ]
+   ],
+   "不能用": [],
+   "倒推": []
+  },
+  {
+   "概念": "幾倍",
+   "關係": "倍數關係乘法",
+   "題架": "{B} has {M} {X}. {句} {問}",
+   "答": "M*K",
+   "填": [
+    {
+     "M": 12,
+     "K": 3,
+     "T": 36
+    },
+    {
+     "M": 20,
+     "K": 4,
+     "T": 80
+    },
+    {
+     "M": 30,
+     "K": 5,
+     "T": 150
+    }
+   ],
+   "平常句": "{A} has {K} times as many {X} as {B}.",
+   "平常問": "How many {X} does {A} have?",
+   "敘述": [
+    "{A} has {K} times as many {X} as {B}.",
+    "{A} has {K} times as many {X} as {B} has.",
+    "{A} has {K} times as many as {B}.",
+    "{A} has {K} times the number of {X} that {B} has.",
+    "The number of {X} {A} has is {K} times the number {B} has.",
+    "For every one {B} has, {A} has {K} {X}.",
+    "{A}'s collection is {K} times as large as {B}'s.",
+    "{B} has 1/{K} as many {X} as {A}.",
+    "{K} times as many {X} as {B} has are owned by {A}."
+   ],
+   "問句": [
+    "How many {X} does {A} have?",
+    "What is the number of {X} {A} has?",
+    "How many {X} belong to {A}?",
+    "Find the number of {X} that {A} has.",
+    "{A} has how many {X}?",
+    "How many {X} are in {A}'s collection?"
+   ],
+   "像但不是": [
+    [
+     "{A} has {K} more {X} than {B}.",
+     "M+K"
+    ],
+    [
+     "{B} has {K} times as many {X} as {A}.",
+     "M/K"
+    ],
+    [
+     "{A} has at least {K} times as many {X} as {B}.",
+     "at least M*K"
+    ]
+   ],
+   "不能用": [
+    "{A} has many times as many {X} as {B}."
+   ],
+   "倒推": [
+    [
+     "{A} has {T} {X}. {A} has {K} times as many {X} as {B}. How many {X} does {B} have?",
+     "T/K"
+    ],
+    [
+     "{A} has {T} {X}. {B} has {M} {X}. How many times as many {X} does {A} have as {B}?",
+     "T/M"
+    ]
+   ]
+  },
+  {
+   "概念": "兩倍",
+   "關係": "倍數關係乘法",
+   "題架": "{B} has {M} {X}. {句} {問}",
+   "答": "M*2",
+   "填": [
+    {
+     "M": 12
+    },
+    {
+     "M": 24
+    },
+    {
+     "M": 30
+    }
+   ],
+   "平常句": "{A} has twice as many {X} as {B}.",
+   "平常問": "How many {X} does {A} have?",
+   "敘述": [
+    "{A} has twice as many {X} as {B}.",
+    "{A} has two times as many {X} as {B}.",
+    "{A} has double the number of {X} that {B} has.",
+    "{B} has half as many {X} as {A}.",
+    "{A} has twice the number of {X} {B} has.",
+    "{B} has only half the number of {X} {A} has.",
+    "{A} has twice as many."
+   ],
+   "問句": [
+    "How many {X} does {A} have?"
+   ],
+   "像但不是": [
+    [
+     "{A} has half as many {X} as {B}.",
+     "M/2"
+    ]
+   ],
+   "不能用": [],
+   "倒推": []
+  },
+  {
+   "概念": "每組幾個",
+   "關係": "等組數乘法",
+   "題架": "{句} {問}",
+   "答": "G*E",
+   "填": [
+    {
+     "G": 4,
+     "E": 6,
+     "T": 24
+    },
+    {
+     "G": 7,
+     "E": 8,
+     "T": 56
+    },
+    {
+     "G": 5,
+     "E": 12,
+     "T": 60
+    }
+   ],
+   "平常句": "There are {G} {組}s. Each {組} has {E} {X}.",
+   "平常問": "How many {X} are there in all?",
+   "敘述": [
+    "There are {G} {組}s. Each {組} has {E} {X}.",
+    "There are {G} {組}s with {E} {X} in each {組}.",
+    "Each of the {G} {組}s holds {E} {X}.",
+    "{G} {組}s hold {E} {X} each.",
+    "{A} fills {G} {組}s with {E} {X} each.",
+    "{A} puts {E} {X} in each of {G} {組}s.",
+    "{A} packs {E} {X} per {組} and fills {G} {組}s.",
+    "There are {E} {X} in every {組}, and there are {G} {組}s.",
+    "{A} has {G} {組}s of {E} {X}.",
+    "There are {G} {組}s, each with {E} {X}.",
+    "There are {G} {組}s, each of which has {E} {X}.",
+    "{A} buys {G} {組}s of {X}. Each {組} contains {E}.",
+    "The {X} come {E} to a {組}. {A} buys {G} {組}s.",
+    "{A} has {G} {組}s, and every one of them has {E} {X} in it."
+   ],
+   "問句": [
+    "How many {X} are there in all?",
+    "How many {X} are there altogether?",
+    "What is the total number of {X}?",
+    "How many {X} is that?",
+    "Find the total number of {X}.",
+    "How many {X} are in the {組}s?"
+   ],
+   "像但不是": [
+    [
+     "There are {G} {組}s. There are {E} {X} in all the {組}s together.",
+     "E"
+    ],
+    [
+     "There are {G} {組}s. Each {組} has at least {E} {X}.",
+     "at least G*E"
+    ]
+   ],
+   "不能用": [
+    "There are {G} {組}s. Some of the {組}s have {E} {X}."
+   ],
+   "倒推": [
+    [
+     "{A} puts {T} {X} equally into {G} {組}s. How many {X} are in each {組}?",
+     "T/G"
+    ],
+    [
+     "There are {T} {X}. Each {組} holds {E} {X}. How many {組}s are there?",
+     "T/E"
+    ]
+   ]
+  },
+  {
+   "概念": "合起來",
+   "關係": "合併部分求總數",
+   "題架": "{句} {問}",
+   "答": "M+N",
+   "填": [
+    {
+     "M": 12,
+     "N": 5,
+     "T": 17
+    },
+    {
+     "M": 23,
+     "N": 8,
+     "T": 31
+    },
+    {
+     "M": 40,
+     "N": 15,
+     "T": 55
+    }
+   ],
+   "平常句": "{A} has {M} {X}. {B} has {N} {X}.",
+   "平常問": "How many {X} do {A} and {B} have in all?",
+   "敘述": [
+    "{A} has {M} {X}. {B} has {N} {X}.",
+    "{A} has {M} {X} and {B} has {N} {X}.",
+    "{A} has {M} {X}, and {B} has {N}.",
+    "{A} and {B} have {M} and {N} {X}, respectively.",
+    "{A} owns {M} {X}, while {B} owns {N}.",
+    "{M} {X} belong to {A}, and {N} belong to {B}.",
+    "{A} brought {M} {X}, and {B} brought {N}.",
+    "There are {M} {X} in {A}'s bag and {N} {X} in {B}'s bag.",
+    "{A} has {M} {X}. {B} also has some {X}. {B} has {N}."
+   ],
+   "問句": [
+    "How many {X} do {A} and {B} have in all?",
+    "How many {X} do {A} and {B} have together?",
+    "How many {X} do they have altogether?",
+    "How many {X} do they have in total?",
+    "What is the total number of {X} {A} and {B} have?",
+    "If they put their {X} together, how many {X} will they have?",
+    "How many {X} do the two of them have combined?",
+    "Together, how many {X} do {A} and {B} have?"
+   ],
+   "像但不是": [
+    [
+     "{A} and {B} have {M} {X} together. {B} has {N} {X}.",
+     "M"
+    ]
+   ],
+   "不能用": [
+    "{A} has {M} {X}. {B} has some {X}."
+   ],
+   "倒推": [
+    [
+     "{A} and {B} have {T} {X} in all. {A} has {M} {X}. How many {X} does {B} have?",
+     "T-M"
+    ]
+   ]
+  },
+  {
+   "概念": "拿走剩幾個",
+   "關係": "從原量減去移除量",
+   "題架": "{A} has {M} {X}. {句} {問}",
+   "答": "M-N",
+   "填": [
+    {
+     "M": 12,
+     "N": 5,
+     "D": 7
+    },
+    {
+     "M": 23,
+     "N": 8,
+     "D": 15
+    },
+    {
+     "M": 40,
+     "N": 15,
+     "D": 25
+    }
+   ],
+   "平常句": "{A} gives {N} {X} to {B}.",
+   "平常問": "How many {X} does {A} have left?",
+   "敘述": [
+    "{A} gives {N} {X} to {B}.",
+    "{A} gives {B} {N} {X}.",
+    "{A} gives away {N} {X}.",
+    "{A} gives {N} of them to {B}.",
+    "{A} loses {N} {X}.",
+    "{N} of the {X} are lost.",
+    "{B} takes {N} of {A}'s {X}.",
+    "{A} sells {N} of them.",
+    "{N} {X} are sold.",
+    "{A} hands {N} {X} over to {B}.",
+    "{A} throws {N} {X} away.",
+    "{A} gets rid of {N} of the {X}.",
+    "{A} lets {B} keep {N} of the {X}.",
+    "{B} borrows {N} {X} from {A}.",
+    "{A} parts with {N} {X}."
+   ],
+   "問句": [
+    "How many {X} does {A} have left?",
+    "How many {X} does {A} still have?",
+    "How many {X} does {A} have now?",
+    "How many {X} are left?",
+    "What is the number of {X} {A} has left?",
+    "How many {X} remain?"
+   ],
+   "像但不是": [
+    [
+     "{B} gives {N} {X} to {A}.",
+     "M+N"
+    ],
+    [
+     "{A} gives at least {N} {X} to {B}.",
+     "at most M-N"
+    ],
+    [
+     "{A} gives away all but {N} {X}.",
+     "N"
+    ],
+    [
+     "{A} looks at {N} of the {X}.",
+     "M"
+    ]
+   ],
+   "不能用": [
+    "{A} gives some {X} to {B}.",
+    "{A} wants to give {N} {X} to {B}."
+   ],
+   "倒推": [
+    [
+     "{A} gives {N} {X} to {B}. Now {A} has {D} {X}. How many {X} did {A} have at first?",
+     "D+N"
+    ],
+    [
+     "{A} had {M} {X}. {A} gave some {X} to {B}. Now {A} has {D} {X}. How many {X} did {A} give to {B}?",
+     "M-D"
+    ]
+   ]
+  },
+  {
+   "概念": "得到變幾個",
+   "關係": "前後狀態",
+   "題架": "{A} has {M} {X}. {句} {問}",
+   "答": "M+N",
+   "填": [
+    {
+     "M": 12,
+     "N": 5,
+     "T": 17
+    },
+    {
+     "M": 23,
+     "N": 8,
+     "T": 31
+    },
+    {
+     "M": 40,
+     "N": 15,
+     "T": 55
+    }
+   ],
+   "平常句": "{A} gets {N} more {X}.",
+   "平常問": "How many {X} does {A} have now?",
+   "敘述": [
+    "{A} gets {N} more {X}.",
+    "{B} gives {A} {N} {X}.",
+    "{B} gives {N} {X} to {A}.",
+    "{A} buys {N} more {X}.",
+    "{A} finds {N} more.",
+    "{A} receives {N} {X} from {B}.",
+    "{A} is given {N} more {X}.",
+    "{N} more {X} are given to {A}.",
+    "{A} adds {N} {X} to the collection.",
+    "{A} picks up another {N} {X}.",
+    "{A} wins {N} {X}.",
+    "{A} takes {N} {X} from {B}.",
+    "{A} gets {N} extra {X}."
+   ],
+   "問句": [
+    "How many {X} does {A} have now?",
+    "How many {X} does {A} have in all?",
+    "How many {X} does {A} have altogether?",
+    "How many {X} will {A} have?",
+    "What is the total number of {X} {A} has now?"
+   ],
+   "像但不是": [
+    [
+     "{A} gives {B} {N} {X}.",
+     "M-N"
+    ],
+    [
+     "{A} wants {N} more {X}.",
+     "M"
+    ]
+   ],
+   "不能用": [],
+   "倒推": [
+    [
+     "{A} had some {X}. {B} gave {A} {N} more {X}. Now {A} has {T} {X}. How many {X} did {A} have at first?",
+     "T-N"
+    ]
+   ]
+  },
+  {
+   "概念": "其餘是哪種",
+   "關係": "總數減已知部分",
+   "題架": "There are {M} {X}. {句} {問}",
+   "答": "M-N",
+   "填": [
+    {
+     "M": 12,
+     "N": 5
+    },
+    {
+     "M": 23,
+     "N": 8
+    },
+    {
+     "M": 40,
+     "N": 15
+    }
+   ],
+   "平常句": "{N} of them are red. The rest are blue.",
+   "平常問": "How many {X} are blue?",
+   "敘述": [
+    "{N} of them are red. The rest are blue.",
+    "{N} of the {X} are red, and the rest are blue.",
+    "{N} are red and the others are blue.",
+    "{N} {X} are red. The remaining {X} are blue.",
+    "All of them are blue except for {N} red ones.",
+    "Each one is either red or blue, and {N} are red.",
+    "{N} of them are red, while the other {X} are blue.",
+    "{N} of them are red. All the other {X} are blue.",
+    "Of these, {N} are red and the rest are blue."
+   ],
+   "問句": [
+    "How many {X} are blue?",
+    "How many blue {X} are there?",
+    "What is the number of blue {X}?",
+    "How many of the {X} are blue?",
+    "How many are blue?",
+    "How many {X} are not red?"
+   ],
+   "像但不是": [
+    [
+     "{N} of them are blue. The rest are red.",
+     "N"
+    ]
+   ],
+   "不能用": [
+    "Some of them are red. The rest are blue."
+   ],
+   "倒推": []
+  },
+  {
+   "概念": "幾分之幾",
+   "關係": "求整體的分數部分",
+   "題架": "There are {T} {X}. {句} {問}",
+   "答": "T/4",
+   "填": [
+    {
+     "T": 20,
+     "D": 5
+    },
+    {
+     "T": 48,
+     "D": 12
+    },
+    {
+     "T": 80,
+     "D": 20
+    }
+   ],
+   "平常句": "1/4 of the {X} are red.",
+   "平常問": "How many {X} are red?",
+   "敘述": [
+    "1/4 of the {X} are red.",
+    "One fourth of the {X} are red.",
+    "A quarter of the {X} are red.",
+    "25% of the {X} are red.",
+    "25 percent of the {X} are red.",
+    "Of the {X}, 1/4 are red.",
+    "One out of every 4 {X} is red.",
+    "One in four {X} is red.",
+    "The red {X} make up 1/4 of all the {X}.",
+    "1/4 of them are red.",
+    "Red {X} make up 25% of the {X}."
+   ],
+   "問句": [
+    "How many {X} are red?",
+    "How many red {X} are there?",
+    "How many of the {X} are red?",
+    "What is the number of red {X}?"
+   ],
+   "像但不是": [
+    [
+     "All but 1/4 of the {X} are red.",
+     "T*3/4"
+    ],
+    [
+     "1/4 of the {X} are not red.",
+     "T*3/4"
+    ]
+   ],
+   "不能用": [],
+   "倒推": [
+    [
+     "1/4 of the {X} are red. There are {D} red {X}. How many {X} are there in all?",
+     "D*4"
+    ],
+    [
+     "There are {T} {X}. {D} of them are red. What fraction of the {X} are red?",
+     "D/T"
+    ]
+   ]
+  },
+  {
+   "概念": "平分",
+   "關係": "等分除法求每份量",
+   "題架": "{A} has {T} {X}. {句} {問}",
+   "答": "T/G",
+   "填": [
+    {
+     "T": 24,
+     "G": 4,
+     "D": 6
+    },
+    {
+     "T": 42,
+     "G": 6,
+     "D": 7
+    },
+    {
+     "T": 60,
+     "G": 5,
+     "D": 12
+    }
+   ],
+   "平常句": "{A} shares them equally among {G} friends.",
+   "平常問": "How many {X} does each friend get?",
+   "敘述": [
+    "{A} shares them equally among {G} friends.",
+    "{A} divides the {X} equally among {G} friends.",
+    "{A} gives the same number of {X} to each of {G} friends.",
+    "{G} friends share the {X} equally.",
+    "The {X} are split evenly among {G} friends.",
+    "{A} splits them evenly between {G} friends.",
+    "{A} hands out all the {X} evenly to {G} friends.",
+    "{G} friends each get the same number of {X}, and none are left.",
+    "{A} gives all the {X} to {G} friends, and each friend gets the same number."
+   ],
+   "問句": [
+    "How many {X} does each friend get?",
+    "How many {X} will each friend get?",
+    "How many {X} are there for each friend?",
+    "What is each friend's share?",
+    "How many {X} does one friend get?",
+    "How many {X} go to each friend?"
+   ],
+   "像但不是": [
+    [
+     "{A} gives {G} {X} to each friend, and there are 2 friends.",
+     "G"
+    ]
+   ],
+   "不能用": [
+    "{A} shares them among {G} friends, but not equally."
+   ],
+   "倒推": [
+    [
+     "{A} gives each of {G} friends {D} {X}. No {X} are left. How many {X} did {A} have at first?",
+     "D*G"
+    ]
+   ]
+  },
+  {
+   "概念": "裝幾盒",
+   "關係": "包含除法求組數",
+   "題架": "{A} has {T} {X}. {句} {問}",
+   "答": "T/E",
+   "填": [
+    {
+     "T": 24,
+     "E": 6
+    },
+    {
+     "T": 56,
+     "E": 8
+    },
+    {
+     "T": 60,
+     "E": 12
+    }
+   ],
+   "平常句": "Each {組} holds {E} {X}.",
+   "平常問": "How many {組}s does {A} need?",
+   "敘述": [
+    "Each {組} holds {E} {X}.",
+    "{A} puts {E} {X} in each {組}.",
+    "A {組} can hold {E} {X}.",
+    "{E} {X} fit in one {組}.",
+    "{A} packs them in {組}s of {E}.",
+    "{A} puts them into {組}s with {E} in each.",
+    "Every {組} has room for {E} {X}.",
+    "The {X} are packed {E} to a {組}.",
+    "{A} divides them into {組}s of {E} {X} each."
+   ],
+   "問句": [
+    "How many {組}s does {A} need?",
+    "How many {組}s are needed?",
+    [
+     "How many {組}s can {A} fill?",
+     "T//E"
+    ],
+    "How many {組}s will there be?",
+    "How many {組}s does {A} use?",
+    "How many {組}s will {A} need to hold all the {X}?"
+   ],
+   "像但不是": [
+    [
+     "{A} has {E} {組}s.",
+     "E"
+    ]
+   ],
+   "不能用": [
+    "Each {組} holds a different number of {X}."
+   ],
+   "倒推": []
+  },
+  {
+   "概念": "剩幾個裝不滿",
+   "關係": "分組求餘數",
+   "題架": "{A} has {T} {X}. {句} {問}",
+   "答": "T%E",
+   "填": [
+    {
+     "T": 26,
+     "E": 6
+    },
+    {
+     "T": 59,
+     "E": 8
+    },
+    {
+     "T": 65,
+     "E": 12
+    }
+   ],
+   "平常句": "{A} puts {E} {X} in each {組} and fills as many {組}s as possible.",
+   "平常問": "How many {X} are left over?",
+   "敘述": [
+    "{A} puts {E} {X} in each {組} and fills as many {組}s as possible.",
+    "{A} packs them in full {組}s of {E}.",
+    "{A} fills {組}s with {E} {X} each until there are not enough for another {組}.",
+    "Each {組} must have exactly {E} {X}."
+   ],
+   "問句": [
+    "How many {X} are left over?",
+    "How many {X} are left?",
+    "How many {X} will not be in a {組}?",
+    "How many {X} are leftover?",
+    "How many extra {X} are there?",
+    "How many {X} do not fit into a full {組}?"
+   ],
+   "像但不是": [],
+   "不能用": [
+    "{A} puts at least {E} {X} in each {組}."
+   ],
+   "倒推": []
+  },
+  {
+   "概念": "還差幾個",
+   "關係": "需求減現有求差額",
+   "題架": "{句} {問}",
+   "答": "M-N",
+   "填": [
+    {
+     "M": 12,
+     "N": 5,
+     "D": 7
+    },
+    {
+     "M": 23,
+     "N": 8,
+     "D": 15
+    },
+    {
+     "M": 40,
+     "N": 15,
+     "D": 25
+    }
+   ],
+   "平常句": "{A} needs {M} {X}. {A} has {N} {X}.",
+   "平常問": "How many more {X} does {A} need?",
+   "敘述": [
+    "{A} needs {M} {X}. {A} has {N} {X}.",
+    "{A} needs {M} {X} and has {N}.",
+    "{A} wants {M} {X} but has only {N}.",
+    "{A}'s goal is {M} {X}. So far, {A} has {N}.",
+    "{A} is trying to collect {M} {X}. {A} already has {N}.",
+    "{M} {X} are needed. There are {N} {X} now.",
+    "{A} has {N} of the {M} {X} that are needed.",
+    "{A} must have {M} {X}. Right now {A} has {N}.",
+    "It takes {M} {X} to finish. {A} has {N} {X}."
+   ],
+   "問句": [
+    "How many more {X} does {A} need?",
+    "How many more {X} are needed?",
+    "How many {X} does {A} still need?",
+    "How many {X} is {A} missing?",
+    "How many {X} short is {A}?",
+    "How many more {X} must {A} get?"
+   ],
+   "像但不是": [],
+   "不能用": [
+    "{A} needs more {X}. {A} has {N} {X}."
+   ],
+   "倒推": [
+    [
+     "{A} needs {M} {X}. {A} still needs {D} more {X}. How many {X} does {A} have?",
+     "M-D"
+    ]
+   ]
+  },
+  {
+   "概念": "幾個多少錢",
+   "關係": "單位率與正比換算",
+   "題架": "{句} {問}",
+   "答": "P/N*K",
+   "填": [
+    {
+     "N": 3,
+     "P": 12,
+     "K": 5,
+     "T": 24
+    },
+    {
+     "N": 4,
+     "P": 20,
+     "K": 6,
+     "T": 40
+    },
+    {
+     "N": 5,
+     "P": 35,
+     "K": 2,
+     "T": 70
+    }
+   ],
+   "平常句": "{N} {X} cost ${P}.",
+   "平常問": "How much do {K} {X} cost?",
+   "敘述": [
+    "{N} {X} cost ${P}.",
+    "{N} {X} are sold for ${P}.",
+    "A store sells {N} {X} for ${P}.",
+    "The price of {N} {X} is ${P}.",
+    "${P} buys {N} {X}.",
+    "You can buy {N} {X} for ${P}.",
+    "{A} pays ${P} for {N} {X}.",
+    "It costs ${P} to buy {N} {X}.",
+    "{X大} are {N} for ${P}."
+   ],
+   "問句": [
+    "How much do {K} {X} cost?",
+    "What is the cost of {K} {X}?",
+    "How much would {K} {X} cost?",
+    "How much money is needed to buy {K} {X}?",
+    "How much will {A} pay for {K} {X}?",
+    "At that price, how much do {K} {X} cost?"
+   ],
+   "像但不是": [
+    [
+     "Each of the {N} {X} costs ${P}.",
+     "P*K"
+    ]
+   ],
+   "不能用": [],
+   "倒推": [
+    [
+     "{N} {X} cost ${P}. How many {X} can {A} buy with ${T}?",
+     "T*N/P"
+    ],
+    [
+     "{N} {X} cost ${P}. How much does each one cost?",
+     "P/N"
+    ]
+   ]
+  },
+  {
+   "概念": "打折後",
+   "關係": "依比例減少",
+   "題架": "A coat costs ${P}. {句} {問}",
+   "答": "P*3/4",
+   "填": [
+    {
+     "P": 80,
+     "D": 60
+    },
+    {
+     "P": 40,
+     "D": 30
+    },
+    {
+     "P": 120,
+     "D": 90
+    }
+   ],
+   "平常句": "It is 25% off.",
+   "平常問": "How much does the coat cost now?",
+   "敘述": [
+    "It is 25% off.",
+    "The price is cut by 25%.",
+    "There is a 25% discount.",
+    "The store takes 25% off the price.",
+    "The price drops by 25 percent.",
+    "It is on sale for 25% less.",
+    "The price goes down 25%.",
+    "It is sold at a 25% discount.",
+    "{A} has a coupon for 25% off.",
+    "The price is reduced by one fourth."
+   ],
+   "問句": [
+    "How much does the coat cost now?",
+    "What is the sale price?",
+    "How much does {A} pay for the coat?",
+    "What is the new price of the coat?",
+    "How much is the coat after the discount?"
+   ],
+   "像但不是": [
+    [
+     "The price is reduced to 25% of the original price.",
+     "P/4"
+    ],
+    [
+     "The price goes up 25%.",
+     "P*5/4"
+    ]
+   ],
+   "不能用": [
+    "There is a big discount."
+   ],
+   "倒推": [
+    [
+     "A coat is 25% off. The sale price is ${D}. What was the original price?",
+     "D*4/3"
+    ]
+   ]
+  },
+  {
+   "概念": "漲多少後",
+   "關係": "依比例增加",
+   "題架": "A coat costs ${P}. {句} {問}",
+   "答": "P*5/4",
+   "填": [
+    {
+     "P": 80
+    },
+    {
+     "P": 40
+    },
+    {
+     "P": 120
+    }
+   ],
+   "平常句": "The price goes up by 25%.",
+   "平常問": "How much does the coat cost now?",
+   "敘述": [
+    "The price goes up by 25%.",
+    "The price rises 25 percent.",
+    "The price is raised by 25%.",
+    "The price increases by one fourth.",
+    "The store adds 25% to the price.",
+    "It now costs 25% more.",
+    "There is a 25% increase in the price."
+   ],
+   "問句": [
+    "How much does the coat cost now?",
+    "What is the new price?",
+    "How much is the coat after the increase?"
+   ],
+   "像但不是": [
+    [
+     "The price is 25% higher than last year.",
+     "P"
+    ]
+   ],
+   "不能用": [],
+   "倒推": []
+  },
+  {
+   "概念": "一開始有幾個",
+   "關係": "已知倍數／部分反推",
+   "題架": "{句} Now {A} has {N} {X}. {問}",
+   "答": "M+N",
+   "填": [
+    {
+     "M": 5,
+     "N": 12
+    },
+    {
+     "M": 8,
+     "N": 23
+    },
+    {
+     "M": 15,
+     "N": 40
+    }
+   ],
+   "平常句": "{A} gave away {M} {X}.",
+   "平常問": "How many {X} did {A} have at first?",
+   "敘述": [
+    "{A} gave away {M} {X}.",
+    "{A} had some {X}. {A} gave {M} of them to {B}.",
+    "{A} lost {M} {X}.",
+    "{A} sold {M} of the {X}.",
+    "{B} took {M} of {A}'s {X}.",
+    "After giving {M} {X} to {B}, {A} stopped.",
+    "{M} of {A}'s {X} were given away."
+   ],
+   "問句": [
+    "How many {X} did {A} have at first?",
+    "How many {X} did {A} have in the beginning?",
+    "How many {X} did {A} have before?",
+    "How many {X} did {A} start with?",
+    "How many {X} did {A} have originally?",
+    "What was the number of {X} {A} had at the start?"
+   ],
+   "像但不是": [
+    [
+     "{A} got {M} more {X}.",
+     "N-M"
+    ]
+   ],
+   "不能用": [],
+   "倒推": []
+  },
+  {
+   "概念": "少了幾個",
+   "關係": "前後狀態求變化量",
+   "題架": "{A} had {M} {X}. {句} {問}",
+   "答": "M-N",
+   "填": [
+    {
+     "M": 12,
+     "N": 5
+    },
+    {
+     "M": 23,
+     "N": 8
+    },
+    {
+     "M": 40,
+     "N": 15
+    }
+   ],
+   "平常句": "{A} gave some to {B}. Now {A} has {N} {X}.",
+   "平常問": "How many {X} did {A} give away?",
+   "敘述": [
+    "{A} gave some to {B}. Now {A} has {N} {X}.",
+    "{A} gave away some {X} and has {N} left.",
+    "{A} gave some of them away. {N} {X} are left.",
+    "After giving some to {B}, {A} has {N} {X}.",
+    "{A} gave away some {X}, which left {A} with {N}.",
+    "{A} gave away all but {N} of them.",
+    "Some of them were given away, and {N} remain.",
+    "{A} kept {N} and gave away the rest."
+   ],
+   "問句": [
+    "How many {X} did {A} give away?",
+    "How many {X} are gone?",
+    "How many fewer {X} does {A} have now?",
+    "How many {X} did {A} give to {B}?"
+   ],
+   "像但不是": [],
+   "不能用": [],
+   "倒推": []
+  },
+  {
+   "概念": "年齡",
+   "關係": "差額比較",
+   "題架": "{A} is {M} years old. {句} {問}",
+   "答": "M+N",
+   "填": [
+    {
+     "M": 12,
+     "N": 5,
+     "T": 17
+    },
+    {
+     "M": 23,
+     "N": 8,
+     "T": 31
+    },
+    {
+     "M": 40,
+     "N": 15,
+     "T": 55
+    }
+   ],
+   "平常句": "{B} is {N} years older than {A}.",
+   "平常問": "How old is {B}?",
+   "敘述": [
+    "{B} is {N} years older than {A}.",
+    "{B} is {N} years older.",
+    "{A} is {N} years younger than {B}.",
+    "{B} is older than {A} by {N} years.",
+    "{B} was born {N} years before {A}.",
+    "In {N} years, {A} will be as old as {B} is now.",
+    "{N} years ago, {B} was as old as {A} is now."
+   ],
+   "問句": [
+    "How old is {B}?",
+    "What is {B}'s age?",
+    "How many years old is {B}?",
+    "What age is {B}?"
+   ],
+   "像但不是": [
+    [
+     "{B} is {N} years younger than {A}.",
+     "M-N"
+    ]
+   ],
+   "不能用": [
+    "{B} is older than {A}."
+   ],
+   "倒推": [
+    [
+     "{B} is {T} years old. {B} is {N} years older than {A}. How old is {A}?",
+     "T-N"
+    ]
+   ]
+  },
+  {
+   "概念": "每天幾個",
+   "關係": "等組數乘法・率",
+   "題架": "{句} {問}",
+   "答": "N*K",
+   "填": [
+    {
+     "N": 12,
+     "K": 4,
+     "T": 48
+    },
+    {
+     "N": 15,
+     "K": 6,
+     "T": 90
+    },
+    {
+     "N": 30,
+     "K": 8,
+     "T": 240
+    }
+   ],
+   "平常句": "{A} reads {N} pages each day.",
+   "平常問": "How many pages does {A} read in {K} days?",
+   "敘述": [
+    "{A} reads {N} pages each day.",
+    "{A} reads {N} pages a day.",
+    "{A} reads {N} pages every day.",
+    "{A} reads {N} pages per day.",
+    "Every day, {A} reads {N} pages.",
+    "{A} reads at a rate of {N} pages per day.",
+    "It takes {A} one day to read {N} pages.",
+    "{A} finishes {N} pages in a day."
+   ],
+   "問句": [
+    "How many pages does {A} read in {K} days?",
+    "How many pages will {A} read in {K} days?",
+    "In {K} days, how many pages does {A} read?",
+    "After {K} days, how many pages has {A} read?",
+    "How many pages does {A} read over {K} days?",
+    "How many pages can {A} read in {K} days?"
+   ],
+   "像但不是": [
+    [
+     "{A} reads {N} pages every 2 days.",
+     "N*K/2"
+    ]
+   ],
+   "不能用": [
+    "{A} reads a different number of pages each day."
+   ],
+   "倒推": [
+    [
+     "{A} reads {T} pages in {K} days. {A} reads the same number of pages each day. How many pages does {A} read each day?",
+     "T/K"
+    ]
+   ]
+  },
+  {
+   "概念": "幾天做完",
+   "關係": "率反推",
+   "題架": "{A} has {T} pages to read. {句} {問}",
+   "答": "T/N",
+   "填": [
+    {
+     "T": 48,
+     "N": 12
+    },
+    {
+     "T": 90,
+     "N": 15
+    },
+    {
+     "T": 240,
+     "N": 30
+    }
+   ],
+   "平常句": "{A} reads {N} pages each day.",
+   "平常問": "How many days will it take?",
+   "敘述": [
+    "{A} reads {N} pages each day.",
+    "{A} can read {N} pages a day.",
+    "{A} reads {N} of them every day.",
+    "If {A} reads {N} pages per day, {A} will finish.",
+    "{A} plans to read {N} pages a day."
+   ],
+   "問句": [
+    "How many days will it take?",
+    "How many days does {A} need?",
+    "In how many days will {A} finish?",
+    "How long will it take {A} to read all the pages?",
+    "After how many days will {A} be done?",
+    "How many days will the reading last?"
+   ],
+   "像但不是": [],
+   "不能用": [],
+   "倒推": []
+  },
+  {
+   "概念": "下車剩幾人",
+   "關係": "從原量減去移除量",
+   "題架": "There are {M} people on a bus. {句} {問}",
+   "答": "M-N",
+   "填": [
+    {
+     "M": 12,
+     "N": 5
+    },
+    {
+     "M": 23,
+     "N": 8
+    },
+    {
+     "M": 40,
+     "N": 15
+    }
+   ],
+   "平常句": "{N} people get off.",
+   "平常問": "How many people are on the bus now?",
+   "敘述": [
+    "{N} people get off.",
+    "{N} of them get off.",
+    "{N} people leave the bus.",
+    "{N} people step off the bus.",
+    "The bus drops off {N} people.",
+    "At the first stop, {N} people get off.",
+    "{N} people get off at the next stop.",
+    "{N} passengers exit the bus.",
+    "The driver lets {N} people off."
+   ],
+   "問句": [
+    "How many people are on the bus now?",
+    "How many people are left on the bus?",
+    "How many people are still on the bus?",
+    "How many people stay on the bus?",
+    "How many people remain?"
+   ],
+   "像但不是": [
+    [
+     "{N} people get on.",
+     "M+N"
+    ]
+   ],
+   "不能用": [
+    "Some people get off."
+   ],
+   "倒推": []
+  },
+  {
+   "概念": "平均",
+   "關係": "平均",
+   "題架": "{A} scored {M}, {N} and {K} points in 3 games. {問}",
+   "答": "(M+N+K)/3",
+   "填": [
+    {
+     "M": 12,
+     "N": 5,
+     "K": 7,
+     "D": 8
+    },
+    {
+     "M": 23,
+     "N": 8,
+     "K": 5,
+     "D": 12
+    },
+    {
+     "M": 40,
+     "N": 15,
+     "K": 20,
+     "D": 25
+    }
+   ],
+   "平常句": "",
+   "平常問": "What is {A}'s average score?",
+   "敘述": [],
+   "問句": [
+    "What is {A}'s average score?",
+    "What was {A}'s average score per game?",
+    "How many points did {A} score per game on average?",
+    "On average, how many points did {A} score in each game?",
+    "What is the mean of the scores?",
+    "Find the average number of points."
+   ],
+   "像但不是": [
+    [
+     "What was {A}'s total score?",
+     "M+N+K"
+    ]
+   ],
+   "不能用": [],
+   "倒推": [
+    [
+     "{A} played 3 games. {A}'s average score was {D} points. How many points did {A} score in all?",
+     "D*3"
+    ]
+   ]
+  },
+  {
+   "概念": "比例分配",
+   "關係": "比例分配",
+   "題架": "{句} There are {T} {X} in all. {問}",
+   "答": "T*3/5",
+   "填": [
+    {
+     "T": 20
+    },
+    {
+     "T": 45
+    },
+    {
+     "T": 60
+    }
+   ],
+   "平常句": "The ratio of red {X} to blue {X} is 3 to 2.",
+   "平常問": "How many red {X} are there?",
+   "敘述": [
+    "The ratio of red {X} to blue {X} is 3 to 2.",
+    "The ratio of red {X} to blue {X} is 3:2.",
+    "Red {X} and blue {X} are in the ratio 3 to 2.",
+    "For every 3 red {X}, there are 2 blue {X}.",
+    "There are 3 red {X} for every 2 blue {X}.",
+    "The red and blue {X} are in a 3 to 2 ratio.",
+    "The ratio of blue {X} to red {X} is 2 to 3."
+   ],
+   "問句": [
+    "How many red {X} are there?",
+    "How many {X} are red?",
+    "What is the number of red {X}?"
+   ],
+   "像但不是": [
+    [
+     "The ratio of red {X} to blue {X} is 2 to 3.",
+     "T*2/5"
+    ],
+    [
+     "The ratio of red {X} to all the {X} is 2 to 5.",
+     "T*2/5"
+    ]
+   ],
+   "不能用": [
+    "There are more red {X} than blue {X}. The rest are blue."
+   ],
+   "倒推": [
+    [
+     "The ratio of red {X} to blue {X} is 3 to 1. There are {T} blue {X}. How many red {X} are there?",
+     "T*3"
+    ]
+   ]
+  },
+  {
+   "概念": "占百分之幾",
+   "關係": "占百分之幾",
+   "題架": "{句} {問}",
+   "答": "D*100/T",
+   "填": [
+    {
+     "T": 20,
+     "D": 5
+    },
+    {
+     "T": 80,
+     "D": 20
+    },
+    {
+     "T": 60,
+     "D": 15
+    }
+   ],
+   "平常句": "There are {T} {X}. {D} of them are red.",
+   "平常問": "What percent of the {X} are red?",
+   "敘述": [
+    "There are {T} {X}. {D} of them are red.",
+    "{D} of the {T} {X} are red.",
+    "{D} out of {T} {X} are red.",
+    "Of the {T} {X}, {D} are red.",
+    "{A} has {T} {X}, and {D} of them are red.",
+    "There are {T} {X}, including {D} red ones."
+   ],
+   "問句": [
+    "What percent of the {X} are red?",
+    "What percentage of the {X} are red?",
+    "What is the percentage of red {X}?",
+    "What percent of the {X} is red?",
+    "Red {X} are what percent of all the {X}?"
+   ],
+   "像但不是": [
+    [
+     "There are {T} {X}. {D} of them are not red.",
+     "100-D*100/T"
+    ]
+   ],
+   "不能用": [
+    "There are {T} {X}. Some of them are red."
+   ],
+   "倒推": []
+  },
+  {
+   "概念": "至少幾個才夠",
+   "關係": "至少幾個才夠",
+   "題架": "There are {T} people. {句} {問}",
+   "答": "(T+E-1)//E",
+   "填": [
+    {
+     "T": 26,
+     "E": 6
+    },
+    {
+     "T": 59,
+     "E": 8
+    },
+    {
+     "T": 65,
+     "E": 12
+    }
+   ],
+   "平常句": "Each van holds {E} people.",
+   "平常問": "How many vans are needed?",
+   "敘述": [
+    "Each van holds {E} people.",
+    "A van can hold {E} people.",
+    "Each van can carry {E} people.",
+    "At most {E} people can ride in a van.",
+    "A van has {E} seats.",
+    "No more than {E} people fit in one van.",
+    "Each van seats {E}.",
+    "Each van has room for up to {E} people."
+   ],
+   "問句": [
+    "How many vans are needed?",
+    "What is the least number of vans needed?",
+    "At least how many vans are needed to carry everyone?",
+    "How many vans do they need to take everyone?",
+    "What is the smallest number of vans that can carry all of them?",
+    "How many vans must they rent?"
+   ],
+   "像但不是": [
+    [
+     "How many vans will be full?",
+     "T//E"
+    ]
+   ],
+   "不能用": [
+    "Each van holds some of the people."
+   ],
+   "倒推": []
+  },
+  {
+   "概念": "大類合起來",
+   "關係": "大類合起來",
+   "題架": "{句} {問}",
+   "答": "M+N",
+   "填": [
+    {
+     "M": 12,
+     "N": 5,
+     "T": 17
+    },
+    {
+     "M": 23,
+     "N": 8,
+     "T": 31
+    },
+    {
+     "M": 40,
+     "N": 15,
+     "T": 55
+    }
+   ],
+   "平常句": "{A} has {M} roses and {N} daisies.",
+   "平常問": "How many flowers are there in all?",
+   "敘述": [
+    "{A} has {M} roses and {N} daisies.",
+    "{A} has {M} roses. {A} also has {N} daisies.",
+    "There are {M} roses and {N} daisies in a garden.",
+    "{A} picked {M} roses and {N} daisies.",
+    "{A} bought {M} roses. Then {A} bought {N} daisies.",
+    "In a vase, there are {M} roses, and there are {N} daisies."
+   ],
+   "問句": [
+    "How many flowers are there in all?",
+    "How many flowers are there?",
+    "What is the total number of flowers?",
+    "How many flowers are there altogether?"
+   ],
+   "像但不是": [
+    [
+     "{A} has {M} roses and {N} pencils.",
+     "M"
+    ]
+   ],
+   "不能用": [
+    "{A} has {M} roses and some daisies."
+   ],
+   "倒推": [
+    [
+     "There are {T} flowers. {M} of them are roses, and the rest are daisies. How many daisies are there?",
+     "T-M"
+    ]
+   ]
+  },
+  {
+   "概念": "兩種都有",
+   "關係": "兩種都有",
+   "題架": "There are {T} students. {句} {問}",
+   "答": "A1+B1-C",
+   "填": [
+    {
+     "T": 30,
+     "A1": 18,
+     "B1": 12,
+     "C": 5
+    },
+    {
+     "T": 50,
+     "A1": 25,
+     "B1": 20,
+     "C": 8
+    },
+    {
+     "T": 40,
+     "A1": 22,
+     "B1": 15,
+     "C": 6
+    }
+   ],
+   "平常句": "{A1} like math, {B1} like art, and {C} like both.",
+   "平常問": "How many students like math or art?",
+   "敘述": [
+    "{A1} like math, {B1} like art, and {C} like both.",
+    "{A1} students like math. {B1} students like art. {C} students like both.",
+    "{A1} students like math and {B1} like art. {C} of them like both math and art.",
+    "{A1} like math, {B1} like art, and {C} like both subjects."
+   ],
+   "問句": [
+    "How many students like math or art?",
+    "How many students like at least one of the two subjects?",
+    "How many like math or art or both?"
+   ],
+   "像但不是": [
+    [
+     "How many students like only math?",
+     "A1-C"
+    ],
+    [
+     "How many students like neither math nor art?",
+     "T-A1-B1+C"
+    ],
+    [
+     "How many students like exactly one of the two?",
+     "A1+B1-2*C"
+    ]
+   ],
+   "不能用": [
+    "{A1} students like math, {B1} students like art, and some like both."
+   ],
+   "倒推": []
+  },
+  {
+   "概念": "連續編號",
+   "關係": "連續編號",
+   "題架": "{句} {問}",
+   "答": "N-M+1",
+   "填": [
+    {
+     "M": 12,
+     "N": 20,
+     "K": 5
+    },
+    {
+     "M": 35,
+     "N": 60,
+     "K": 10
+    },
+    {
+     "M": 81,
+     "N": 120,
+     "K": 30
+    }
+   ],
+   "平常句": "{A} reads pages {M} to {N} of a book.",
+   "平常問": "How many pages does {A} read?",
+   "敘述": [
+    "{A} reads pages {M} to {N} of a book.",
+    "{A} reads from page {M} to page {N}.",
+    "{A} starts at page {M} and stops at the end of page {N}.",
+    "{A} reads pages {M} through {N}.",
+    "{A} reads every page from {M} to {N}, including both.",
+    "{A} begins on page {M} and finishes page {N}."
+   ],
+   "問句": [
+    "How many pages does {A} read?",
+    "How many pages is that?",
+    "What is the number of pages {A} reads?",
+    "How many pages did {A} read in all?"
+   ],
+   "像但不是": [
+    [
+     "{A} has finished page {M} and reads up to page {N}.",
+     "N-M"
+    ]
+   ],
+   "不能用": [
+    "{A} reads from page {M} to the end of the book."
+   ],
+   "倒推": [
+    [
+     "{A} starts at page {M} and reads {K} pages. What is the last page {A} reads?",
+     "M+K-1"
+    ]
+   ]
+  },
+  {
+   "概念": "種樹",
+   "關係": "種樹",
+   "題架": "{句} {問}",
+   "答": "L/G+1",
+   "填": [
+    {
+     "L": 20,
+     "G": 5,
+     "N": 5
+    },
+    {
+     "L": 60,
+     "G": 10,
+     "N": 7
+    },
+    {
+     "L": 96,
+     "G": 8,
+     "N": 13
+    }
+   ],
+   "平常句": "Trees are planted along a {L}-meter road, {G} meters apart, with a tree at each end.",
+   "平常問": "How many trees are there?",
+   "敘述": [
+    "Trees are planted along a {L}-meter road, {G} meters apart, with a tree at each end.",
+    "A road is {L} meters long. Trees are planted every {G} meters, including at both ends.",
+    "A road is {L} meters long. There is a tree every {G} meters from one end to the other, and there is a tree at both ends.",
+    "A {L}-meter road has a tree at each end and a tree every {G} meters in between.",
+    "A {L}-meter fence has a tree every {G} meters, including both ends.",
+    "Trees are planted every {G} meters along a {L}-meter road, with a tree at each end.",
+    "Along a {L}-meter road, there is a tree every {G} meters, starting at one end and finishing at the other."
+   ],
+   "問句": [
+    "How many trees are there?",
+    "How many trees are planted?",
+    "What is the number of trees along the road?",
+    "How many trees are needed?"
+   ],
+   "像但不是": [
+    [
+     "A road is {L} meters long. Trees are planted every {G} meters, but not at either end.",
+     "L/G-1"
+    ],
+    [
+     "Trees are planted around a circular track that is {L} meters long, one every {G} meters.",
+     "L/G"
+    ],
+    [
+     "A {L}-meter fence is made of sections that are {G} meters long. How many sections are there?",
+     "L/G"
+    ]
+   ],
+   "不能用": [
+    "A road is {L} meters long. Trees are planted along it, with a tree at each end."
+   ],
+   "倒推": [
+    [
+     "{N} posts stand in a row, {G} meters apart. How far is it from the first post to the last post in meters?",
+     "(N-1)*G"
+    ]
+   ]
+  },
+  {
+   "概念": "頭到尾多遠",
+   "關係": "種樹",
+   "題架": "{句} {問}",
+   "答": "(N-1)*G",
+   "填": [
+    {
+     "N": 8,
+     "G": 3,
+     "T": 21
+    },
+    {
+     "N": 22,
+     "G": 5,
+     "T": 105
+    },
+    {
+     "N": 10,
+     "G": 4,
+     "T": 36
+    }
+   ],
+   "平常句": "There are {N} posts in a straight row. They are {G} meters apart.",
+   "平常問": "How far is it from the first post to the last post in meters?",
+   "敘述": [
+    "There are {N} posts in a straight row. They are {G} meters apart.",
+    "{N} posts stand in a row with {G} meters between each pair of posts.",
+    "A straight row has {N} posts. Neighboring posts are {G} meters apart.",
+    "There are {N} posts in a row, spaced {G} meters apart.",
+    "A worker puts {N} posts in a line. There are {G} meters between neighboring posts."
+   ],
+   "問句": [
+    "How far is it from the first post to the last post in meters?",
+    "What is the distance from the first post to the last post?",
+    "How far apart are the first and last posts?",
+    "How many meters is it from the first post to the last post?",
+    "What is the distance between the first post and the last post?"
+   ],
+   "像但不是": [
+    [
+     "There are {N} posts in a circle. The posts are {G} meters apart. What is the distance around the circle?",
+     "N*G"
+    ],
+    [
+     "A row has {N} chairs. Each chair is {G} feet wide. How long is the row?",
+     "N*G"
+    ]
+   ],
+   "不能用": [
+    "There are {N} posts in a straight row."
+   ],
+   "倒推": [
+    [
+     "There are {N} posts in a row. The distance from the first post to the last post is {T} meters. The posts are evenly spaced. How far apart are the posts?",
+     "T/(N-1)"
+    ]
+   ]
+  },
+  {
+   "概念": "響幾下",
+   "關係": "種樹",
+   "題架": "{句} {問}",
+   "答": "(N-1)*G",
+   "填": [
+    {
+     "N": 6,
+     "G": 2
+    },
+    {
+     "N": 8,
+     "G": 3
+    },
+    {
+     "N": 12,
+     "G": 5
+    }
+   ],
+   "平常句": "A bell rings {N} times. The rings are {G} seconds apart.",
+   "平常問": "How many seconds pass from the first ring to the last ring?",
+   "敘述": [
+    "A bell rings {N} times. The rings are {G} seconds apart.",
+    "A bell rings {N} times with {G} seconds between rings.",
+    "A bell rings {N} times. There are {G} seconds between one ring and the next."
+   ],
+   "問句": [
+    "How many seconds pass from the first ring to the last ring?",
+    "How long is it from the first ring to the last ring?"
+   ],
+   "像但不是": [
+    [
+     "A bell rings {N} times. Each ring lasts {G} seconds. How many seconds does it ring in all?",
+     "N*G"
+    ]
+   ],
+   "不能用": [
+    "A bell rings {N} times."
+   ],
+   "倒推": []
+  },
+  {
+   "概念": "切幾刀",
+   "關係": "種樹",
+   "題架": "{句} {問}",
+   "答": "N-1",
+   "填": [
+    {
+     "N": 6
+    },
+    {
+     "N": 8
+    },
+    {
+     "N": 15
+    }
+   ],
+   "平常句": "A log is cut into {N} pieces.",
+   "平常問": "How many cuts are needed?",
+   "敘述": [
+    "A log is cut into {N} pieces.",
+    "A man saws a log into {N} pieces.",
+    "A worker cuts a pipe into {N} pieces."
+   ],
+   "問句": [
+    "How many cuts are needed?",
+    "How many cuts were made?",
+    "How many times was it cut?"
+   ],
+   "像但不是": [
+    [
+     "A log is cut {N} times. How many pieces are there?",
+     "N+1"
+    ]
+   ],
+   "不能用": [],
+   "倒推": []
+  },
+  {
+   "概念": "從幾點到幾點",
+   "關係": "從幾點到幾點",
+   "題架": "{句} {問}",
+   "答": "(N-M)*60",
+   "填": [
+    {
+     "M": 1,
+     "N": 3
+    },
+    {
+     "M": 2,
+     "N": 5
+    },
+    {
+     "M": 7,
+     "N": 9
+    }
+   ],
+   "平常句": "A movie starts at {M}:00 and ends at {N}:00.",
+   "平常問": "How many minutes long is the movie?",
+   "敘述": [
+    "A movie starts at {M}:00 and ends at {N}:00.",
+    "A movie begins at {M} o'clock and ends at {N} o'clock.",
+    "A movie runs from {M}:00 to {N}:00.",
+    "A movie is shown from {M} p.m. to {N} p.m.",
+    "A movie starts at {M} p.m. and is over at {N} p.m.",
+    "A movie lasts from {M}:00 until {N}:00."
+   ],
+   "問句": [
+    "How many minutes long is the movie?",
+    "How many minutes does the movie last?",
+    "How long is the movie in minutes?",
+    "For how many minutes does the movie run?"
+   ],
+   "像但不是": [
+    [
+     "How many hours does the movie last?",
+     "N-M"
+    ]
+   ],
+   "不能用": [
+    "A movie starts at {M}:00."
+   ],
+   "倒推": [
+    [
+     "A movie starts at {M}:00 and lasts 2 hours. At what hour does it end?",
+     "M+2"
+    ],
+    [
+     "A movie ends at {N}:00. It is 2 hours long. At what hour did it start?",
+     "N-2"
+    ]
+   ]
+  },
+  {
+   "概念": "面對面走",
+   "關係": "面對面走",
+   "題架": "Two towns are {D} miles apart. {句} {問}",
+   "答": "D/(U+V)",
+   "填": [
+    {
+     "D": 200,
+     "U": 60,
+     "V": 40
+    },
+    {
+     "D": 330,
+     "U": 50,
+     "V": 60
+    },
+    {
+     "D": 180,
+     "U": 25,
+     "V": 20
+    }
+   ],
+   "平常句": "{A} and {B} start from the two towns at the same time and drive toward each other. {A} drives {U} miles per hour, and {B} drives {V} miles per hour.",
+   "平常問": "In how many hours will they meet?",
+   "敘述": [
+    "{A} and {B} start from the two towns at the same time and drive toward each other. {A} drives {U} miles per hour, and {B} drives {V} miles per hour.",
+    "At the same time, {A} leaves one town at {U} miles per hour and {B} leaves the other at {V} miles per hour, heading toward each other.",
+    "{A} and {B} leave the two towns at the same time and travel toward each other at {U} miles per hour and {V} miles per hour."
+   ],
+   "問句": [
+    "In how many hours will they meet?",
+    "After how many hours will they meet?",
+    "How many hours will it take them to meet?",
+    "How long will it take until they meet, in hours?"
+   ],
+   "像但不是": [
+    [
+     "How many miles closer do they get each hour?",
+     "U+V"
+    ]
+   ],
+   "不能用": [
+    "{A} and {B} drive toward each other. {A} drives {U} miles per hour."
+   ],
+   "倒推": [
+    [
+     "{A} is {U} miles behind {B}. {A} drives 20 miles per hour faster than {B}. How many hours will it take {A} to catch {B}?",
+     "U/20"
+    ]
+   ]
+  },
+  {
+   "概念": "大換小",
+   "關係": "大換小",
+   "題架": "{句} {問}",
+   "答": "M*12",
+   "填": [
+    {
+     "M": 3,
+     "T": 36
+    },
+    {
+     "M": 5,
+     "T": 60
+    },
+    {
+     "M": 8,
+     "T": 96
+    }
+   ],
+   "平常句": "A rope is {M} feet long.",
+   "平常問": "How many inches long is the rope?",
+   "敘述": [
+    "A rope is {M} feet long.",
+    "{A} has {M} feet of rope.",
+    "The length of a rope is {M} feet.",
+    "A rope measures {M} feet.",
+    "{A} buys a {M}-foot rope."
+   ],
+   "問句": [
+    "How many inches long is the rope?",
+    "What is the length of the rope in inches?",
+    "How long is the rope in inches?",
+    "How many inches is that?"
+   ],
+   "像但不是": [
+    [
+     "How many inches is half of the rope?",
+     "M*6"
+    ]
+   ],
+   "不能用": [],
+   "倒推": [
+    [
+     "A rope is {T} inches long. How many feet long is the rope?",
+     "T/12"
+    ],
+    [
+     "{A} runs {M} kilometers. How many meters does {A} run?",
+     "M*1000"
+    ],
+    [
+     "{A} works for {M} hours. How many minutes does {A} work?",
+     "M*60"
+    ],
+    [
+     "{A} has {M} dozen eggs. How many eggs does {A} have?",
+     "M*12"
+    ],
+    [
+     "A bag weighs {M} kilograms. How many grams does it weigh?",
+     "M*1000"
+    ]
+   ]
+  },
+  {
+   "概念": "賺多少",
+   "關係": "賺多少",
+   "題架": "{句} {問}",
+   "答": "S-C",
+   "填": [
+    {
+     "C": 40,
+     "S": 50,
+     "D": 10
+    },
+    {
+     "C": 80,
+     "S": 100,
+     "D": 20
+    },
+    {
+     "C": 120,
+     "S": 150,
+     "D": 30
+    }
+   ],
+   "平常句": "{A} buys a bike for ${C} and sells it for ${S}.",
+   "平常問": "How much is the profit?",
+   "敘述": [
+    "{A} buys a bike for ${C} and sells it for ${S}.",
+    "{A} bought a bike for ${C}. {A} sold it for ${S}.",
+    "A bike cost {A} ${C}. {A} sold it for ${S}.",
+    "{A} pays ${C} for a bike and later sells it for ${S}.",
+    "A store buys a bike for ${C} and sells it for ${S}.",
+    "The cost of a bike is ${C}, and its selling price is ${S}."
+   ],
+   "問句": [
+    "How much is the profit?",
+    "What is the profit?",
+    "How much profit is made?",
+    "How much money is made on the bike?",
+    "How many dollars of profit is that?"
+   ],
+   "像但不是": [
+    [
+     "{A} buys a bike for ${C} and sells it for ${S} more than that.",
+     "S"
+    ]
+   ],
+   "不能用": [
+    "{A} buys a bike and sells it for ${S}."
+   ],
+   "倒推": [
+    [
+     "{A} buys a bike for ${C} and makes a profit of ${D}. For how much does {A} sell the bike?",
+     "C+D"
+    ],
+    [
+     "{A} sells a bike for ${S} and makes a profit of ${D}. How much did {A} pay for the bike?",
+     "S-D"
+    ],
+    [
+     "{A} buys a bike for ${C} and sells it for ${S}. What percent profit does {A} make?",
+     "(S-C)*100/C"
+    ],
+    [
+     "{A} buys a bike for ${S} and sells it for ${C}. How much money does {A} lose?",
+     "S-C"
+    ]
+   ]
+  },
+  {
+   "概念": "長方形",
+   "關係": "長方形",
+   "題架": "{句} {問}",
+   "答": "L*W",
+   "填": [
+    {
+     "L": 8,
+     "W": 5,
+     "T": 40,
+     "S": 32
+    },
+    {
+     "L": 12,
+     "W": 7,
+     "T": 84,
+     "S": 48
+    },
+    {
+     "L": 20,
+     "W": 15,
+     "T": 300,
+     "S": 80
+    }
+   ],
+   "平常句": "A rectangle is {L} feet long and {W} feet wide.",
+   "平常問": "What is the area in square feet?",
+   "敘述": [
+    "A rectangle is {L} feet long and {W} feet wide.",
+    "A rectangle has a length of {L} feet and a width of {W} feet.",
+    "The length of a rectangle is {L} feet, and its width is {W} feet.",
+    "A rectangular garden is {L} feet by {W} feet.",
+    "A garden is a rectangle with sides of {L} feet and {W} feet.",
+    "A {L}-foot by {W}-foot rectangle is drawn."
+   ],
+   "問句": [
+    "What is the area in square feet?",
+    "How many square feet is the area?",
+    "What is its area?",
+    "Find the area in square feet.",
+    "How many square feet does it cover?"
+   ],
+   "像但不是": [
+    [
+     "What is the perimeter in feet?",
+     "2*(L+W)"
+    ],
+    [
+     "How far is it all the way around, in feet?",
+     "2*(L+W)"
+    ],
+    [
+     "How many feet of fence are needed to go around it?",
+     "2*(L+W)"
+    ]
+   ],
+   "不能用": [
+    "A rectangle is {L} feet long."
+   ],
+   "倒推": [
+    [
+     "The area of a rectangle is {T} square feet. It is {L} feet long. How many feet wide is it?",
+     "T/L"
+    ],
+    [
+     "The perimeter of a square is {S} feet. How long is each side in feet?",
+     "S/4"
+    ]
+   ]
+  },
+  {
+   "概念": "箱子",
+   "關係": "箱子",
+   "題架": "{句} {問}",
+   "答": "L*W*H",
+   "填": [
+    {
+     "L": 8,
+     "W": 5,
+     "H": 4,
+     "T": 160
+    },
+    {
+     "L": 12,
+     "W": 7,
+     "H": 5,
+     "T": 420
+    },
+    {
+     "L": 20,
+     "W": 15,
+     "H": 10,
+     "T": 3000
+    }
+   ],
+   "平常句": "A box is {L} inches long, {W} inches wide, and {H} inches high.",
+   "平常問": "What is the volume of the box in cubic inches?",
+   "敘述": [
+    "A box is {L} inches long, {W} inches wide, and {H} inches high.",
+    "A box has a length of {L} inches, a width of {W} inches, and a height of {H} inches.",
+    "A box measures {L} inches by {W} inches by {H} inches.",
+    "The length, width, and height of a box are {L} inches, {W} inches, and {H} inches.",
+    "A {L}-inch by {W}-inch by {H}-inch box is on the table."
+   ],
+   "問句": [
+    "What is the volume of the box in cubic inches?",
+    "How many cubic inches is the volume of the box?",
+    "What is its volume?",
+    "Find the volume of the box in cubic inches."
+   ],
+   "像但不是": [
+    [
+     "What is the area of the bottom of the box in square inches?",
+     "L*W"
+    ]
+   ],
+   "不能用": [
+    "A box is {L} inches long and {W} inches wide."
+   ],
+   "倒推": [
+    [
+     "A box has a volume of {T} cubic inches. It is {L} inches long and {W} inches wide. How many inches high is it?",
+     "T/(L*W)"
+    ],
+    [
+     "Each side of a cube is {H} inches long. What is the volume of the cube in cubic inches?",
+     "H*H*H"
+    ]
+   ]
+  }
+ ]
+}

@@ -19,6 +19,12 @@ class 條件不夠(Exception):
     pass
 
 @lru_cache(None)
+def 是缺口(字: str) -> bool:
+    return 字 in _詞['缺口']
+
+def 圍名禁詞() -> tuple[str, ...]:
+    return tuple(_詞.get('圍名禁', ()))
+
 def _單位(w, 冪字=''):
     import 圖形
     if w in ('liter', 'liters', 'litre', 'litres', 'l', 'L'):
@@ -153,7 +159,10 @@ def _單數(w):
     return w[:-1] if w.endswith('s') and (not w.endswith(('ss', 'grass'))) else w
 
 def _是名(w):
-    return next((x for x in (w, _單數(w)) if x in _體面 or x in _詞['塊'] or x in _圖形名 or (x in _詞['線'])), None)
+    return w and next((x for x in (w, _單數(w)) if x in _體面 or x in _詞['塊'] or x in _圖形名 or (x in _詞['線'])), None)
+
+def 單位單數(w):
+    return _單數(w)
 
 def v0(量們):
     return 1 <= len(量們) <= 2 and all((x[1][1] is not None and x[1][2] and (x[1][2][3] == 1) for x in 量們)) and (len({(x[1][1], x[1][2]) for x in 量們}) == 1)
@@ -477,6 +486,11 @@ class _句:
             if not 量們 or (空 and (空[2] is None or 空[2][3] == 1)):
                 if 不滿 or 認得('圍', [*圍, self.圍對]):
                     yield ('圍', 圍[0], 不滿, 空, self.圍對)
+            elif len(量們) == 1:
+                k, v = 量們[0]
+                長句 = self.是(k + 1, 'long') or (self.是(k + 1, 'in') and self.字(k + 2) in _詞.get('圍量長', ())) or self.字(k - 1) in _詞.get('圍量長', ()) or (self.是(k + 1, 'of') and self.字(k + 2) in 圍)
+                if v[1] is not None and v[2] and (v[2][3] == 1) and 集 & {'around', 'surrounds', 'surrounded', 'enclose', 'encloses'} and (not 集 & set(_詞.get('圍禁', ()))) and 長句 and (不滿 or 認得('圍', [*圍, self.圍對, *_詞.get('圍量長', ())])):
+                    yield ('圍', 圍[0], 不滿, v, self.圍對)
 
     def 圍哪裡(self, 字們):
         if not set(字們) & {'around', 'along', 'surrounds', 'enclose', 'encloses'}:
@@ -484,7 +498,10 @@ class _句:
         k = max((i for i, w in enumerate(字們) if w in ('around', 'along', 'surrounds', 'enclose', 'encloses')))
         if 字們[k] == 'along' or set(字們[max(0, k - 4):k]) & {'nearly', 'almost', 'partly', 'halfway', 'most', 'part', 'half'}:
             return True
-        後 = [w for w in 字們[k + 1:] if w not in ('the', 'a', 'an', 'entire', 'whole', 'outside', 'edge', 'edges', 'of', 'perimeter', 'border', 'all', 'his', 'her', 'their', 'its', ',', 'rectangular', 'square', 'completely')]
+        斷 = set(_詞.get('圍斷', ()))
+        尾 = 字們[k + 1:]
+        止 = next((i for i, w in enumerate(尾) if w in 斷), len(尾))
+        後 = [w for w in 尾[:止] if w not in ('the', 'a', 'an', 'entire', 'whole', 'outside', 'edge', 'edges', 'of', 'perimeter', 'border', 'all', 'his', 'her', 'their', 'its', ',', 'rectangular', 'square', 'completely')]
         if not 後 or (後[0] == 'it' and len(後) == 1):
             return False
         if 後[0] == 'rest' and len(後) == 2:
@@ -566,10 +583,11 @@ class _句:
             if self.是(t, 'is') and self.類(t + 1) == '量':
                 u = self.圖上(t + 2)
                 yield (u if u is not None else t + 2, ('線', 誰, '圖長' if q > p or u is not None else x, self.記[t + 1]))
-        if self.是(p, 'use', 'using', 'take', 'let') and self.是(p + 1, 'pi') and self.是(p + 2, '=', 'as', 'equal') and (self.類(p + 3) == '數'):
-            yield (p + 4, ('π', self.記[p + 3][1]))
-        if self.是(p, 'use') and self.類(p + 1) == '數' and self.是(p + 2, 'for', 'as') and self.是(p + 3, 'pi'):
-            yield (p + 4, ('π', self.記[p + 1][1]))
+        是數 = lambda k: self.類(k) in ('數', '分')
+        if (z := self.串(p, _詞['圓周率前'])) and 是數(z[0]):
+            yield (z[0] + 1, ('π', self.記[z[0]][1]))
+        if self.是(p, 'use', 'using', 'take') and 是數(p + 1) and (z := self.串(p + 2, _詞['圓周率後'])):
+            yield (z[0], ('π', self.記[p + 1][1]))
         q = p + self.是(p, 'use')
         if self.類(q) == '量' and self.是(q + 1, 'equals', 'equal', '=', 'is') and (self.類(q + 2) == '量'):
             yield (q + 3, ('換算', self.記[q], self.記[q + 2]))
@@ -633,6 +651,10 @@ class _句:
                     yield (r, ('述', 誰, (('屬', '水量', self.記[p]),)))
             if self.是(q, *_be) and self.記[p][2] and (self.記[p][2][3] == 3) and self.是(q + 1, 'filled', 'full', 'empty'):
                 yield (q + 2, ('述', None, (('屬', '空' if self.是(q + 1, 'empty') else '水量', self.記[p]),)))
+        if self.是(p, 'the') and (z := self.串(p + 1, _詞['繞一圈多長'])):
+            for r, 誰 in self.物(z[0]):
+                if self.是(r, *_be) and self.類(r + 1) == '量':
+                    yield (r + 2, ('述', 誰, (('屬', '周長', self.記[r + 1]),)))
         if self.是(p, 'it') and self.是(p + 1, 'is') and (self.類(p + 2) == '量') and self.是(p + 3, 'around'):
             for r, 誰 in self.物(p + 4):
                 yield (r, ('述', 誰, (('屬', '周長', self.記[p + 2]),)))

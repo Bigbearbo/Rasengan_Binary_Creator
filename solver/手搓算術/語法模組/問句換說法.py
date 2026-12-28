@@ -100,12 +100,14 @@ def _省掉的東西(句, 描述們):
         yield (f'{m[1]} {m[2]} x {種.pop()}.', f'題目裡 {m[2]} 的只有這一種東西')
 
 def _同義(句, 描述們):
+    if (m := re.fullmatch('The (?:total )?number of ([a-z]+(?: [a-z]+)?) (?:that are |which are |who are )?still ((?:in|on|at) (?:the|his|her|their) [a-z]+(?: [a-z]+)?) is x\\.', 句)):
+        yield (f'There are x {m[1]} left {m[2]}.', '還在那裡的＝剩下的')
     if re.search('\\bin all\\.$', 句):
         yield (re.sub('\\bin all\\.$', 'in total.', 句), 'in all＝in total')
     if (m := re.fullmatch('(.+ had x .+?) originally\\.', 句)):
         yield (f'{m[1]} at first.', 'originally＝at first')
-    if (m := re.fullmatch(f'({_物}) belong(?:s|ed)? to ([A-Z][a-z]+|him|her|them)\\.', 句)):
-        yield (f"{ {'him': 'He', 'her': 'She', 'them': 'They'}.get(m[2], m[2])} {('own' if m[2] == 'them' else 'owns')} {m[1]}.".strip(), 'belong to＝own：借出去的還是他的')
+    if (m := re.fullmatch(f'({_物}|x) belong(?:s|ed)? to ([A-Z][a-z]+|him|her|them)\\.', 句)):
+        yield (f"{ {'him': 'He', 'her': 'She', 'them': 'They'}.get(m[2], m[2])} {('own' if m[2] == 'them' else 'owns')} {m[1].replace('x of the ', 'x ')}.".strip(), 'belong to＝own：借出去的還是他的')
     if (m := re.fullmatch(f'({_主}|A [a-z]+ [a-z ]+?) (?:takes|took) x (hours|minutes|seconds|days) to ([a-z]+) (\\d[\\d./]* [a-z]+)( .+)?\\.', 句)) and {*re.findall('[a-z]+', m[5] or '')} <= {w for s in 描述們 for w in re.findall('[a-z]+', s)}:
         yield (f"{m[1]} {_三單(m[1], m[3])} {m[4]}{m[5] or ''} in x {m[2]}.", 'takes … to …＝花這麼久')
     if (m := re.fullmatch('It (?:takes|took) (him|her|them|[A-Z][a-z]+) x (hours|minutes|seconds|days|weeks) to ([a-z]+) (\\d[\\d./]*(?: [a-z]+){1,3}|(?:the|all|his|her)(?: [a-z]+){1,4})\\.', 句)):
@@ -124,12 +126,67 @@ def _同義(句, 描述們):
         if 誰:
             yield (f"{誰} {('get' if 誰 == 'They' else 'gets')} x {m[2]} in change.", '拿回來的＝找的錢')
 
+def _點名的幾個人(句, 描述們) -> list:
+    人 = '[A-Z][a-z]+'
+    if re.match(f'{人}(?:, {人})*,? and {人} (?!each\\b|both\\b)[a-z]+ (?:[a-z]+ )?x [a-z]+', 句) and (not re.search('\\b(?:each|both|every|per|more|fewer|less|than|times|altogether|total|all|together|combined|respectively)\\b', 句)):
+        return [(re.sub('\\s*\\.$', '', 句) + ' altogether.', '點名的這幾個合起來')]
+    return []
+_出來的字 = '(?:falls?|fell|comes?|came|drips?|dripped|leaks?|leaked|flows?|flowed|pours?|poured|runs?|ran|escapes?|escaped|goes|go|spills?|spilled)'
+
+def _還是他的(句, _):
+    主 = {'him': 'He', 'her': 'She', 'them': 'They', 'it': 'It'}
+    if (m := re.fullmatch(f'({_物}) (?:stays?|stayed|remains?|remained|(?:is|are|was|were) still) with (him|her|them|it|[A-Z][a-z]+|the [a-z]+)\\.', 句)):
+        誰 = 主.get(m[2], m[2][0].upper() + m[2][1:])
+        yield (f'{誰} {_有(誰)} {m[1]} left.', '還跟著他的＝剩下的')
+    if (m := re.fullmatch(f'({_主}) (?:holds?|held|hangs?|hung) on ?to ({_物})\\.', 句)):
+        yield (f'{m[1]} {_有(m[1])} {m[2]} left.', '留在手上的＝剩下的')
+
+def _裝不進去的(句, 描述們):
+    if (m := re.fullmatch(f'({_物}) (is|are|was|were) (?:left over|left|remaining) (?:once|when|after) (?:all )?the ([a-z]+s) (?:is|are|was|were|have been) (?:all )?(?:full|filled|packed|made|complete|completed|formed)\\.', 句)):
+        物, 器 = (m[1], m[3])
+    elif (m := re.fullmatch(f'({_物}) (?:(?:is|are|was|were|will be|(?:is|are|was|were) left) without|have no|had no|(?:do|did|will) not (?:fit|go|belong|get put|get|have)(?: (?:in|into|on|onto|inside|to))?|(?:cannot|can not) (?:fit|go|be put|be placed)(?: (?:in|into|on|onto))?|(?:is|are|was|were) not (?:in|on|part of)) (?:an? |any |any full |a full )?(?:(?:full|complete) )?([a-z]+)\\.', 句)):
+        物, 器 = (m[1], m[2])
+    else:
+        return
+    from 概念 import 行成事實
+    幹 = lambda w: 詞形.幹(w.split()[-1].lower()) or w.split()[-1].lower()
+    份 = [f.split('"')[1::2] for s in 描述們 for f in 行成事實.讀(s) if f.startswith('(率 ')]
+    if any((len(名) == 2 and 幹(名[0]) == 幹(器) and (幹(名[1]) == 幹(物)) for 名 in 份)):
+        yield (f'{物} are left over.', '沒裝進去的＝裝完剩下的')
+
+def _照那個快慢(句, 描述們):
+    if not (m := re.fullmatch(f'x (?P<單>[a-z]+)(?: of [a-z]+)? (?P<動>[a-z]+)(?: out| down| away| off)?(?P<後> (?:in|after|during|every|each) [^.]+)\\.', 句)):
+        return
+    from 概念 import 行成事實
+    率 = [(f.split('"')[1], f.split('"')[2].split()) for s in 描述們 for f in 行成事實.讀(s) if re.match('\\(做率 \\S+ \\S+ "', f)]
+    們 = [(誰, 格) for 誰, 格 in 率 if len(格) > 1 and 格[1] == m['單']]
+    if len(們) == 1 and (詞形.動詞原形(們[0][1][0]) == 詞形.動詞原形(m['動']) or (re.fullmatch(_出來的字, m['動']) and re.fullmatch(_出來的字, 們[0][1][0]))):
+        誰 = 們[0][0]
+        yield (f"{('' if 誰[0].isupper() else 'The ')}{誰} {們[0][1][0]} x {m['單']}{m['後']}.", '出來的就是它流掉的')
+
+def _比另一個(句, 描述們):
+    if not (m := re.fullmatch('(?P<誰>(?:(?:The|His|Her) )?[A-Za-z]+(?: [a-z]+)?) (?P<述>(?:[a-z]+ x more [a-z]+(?: [a-z]+)?)|(?:is|was) x [a-z]+ [a-z]+er)\\.', 句)):
+        return
+    from 概念 import 行成事實
+    名們 = {}
+    for s in 描述們:
+        for f in 行成事實.讀(s):
+            if f.startswith('空'):
+                return
+            if (種 := re.match('\\((做量|歲數|歲數比|量|量值|尺寸|比較) ', f)):
+                for 名 in re.findall('"([^"]+)"', f)[:2 if 種[1] == '歲數比' else 1]:
+                    名們.setdefault(名.lower(), 名)
+    自 = re.sub('^(?:The|His|Her) ', '', m['誰']).lower()
+    別 = [v for k, v in 名們.items() if k != 自]
+    if 自 in 名們 and len(別) == 1:
+        yield (f"{m['誰']} {m['述']} than {('' if 別[0][0].isupper() else 'the ')}{別[0]}.", f'前面只有兩個，跟 {別[0]} 比')
+
 def 換們(句: str, 描述們=()) -> list:
     出, 見 = ([], {句})
     待 = [(句, '')]
     while 待:
         這, 因 = 待.pop(0)
-        for 換 in (_同義, _省掉的東西, _大家, _到最後, _剩, _沒走的, _裡面, _達標, _差多少錢, _要做):
+        for 換 in (_同義, _省掉的東西, _大家, _點名的幾個人, _到最後, _剩, _還是他的, _裝不進去的, _照那個快慢, _比另一個, _沒走的, _裡面, _達標, _差多少錢, _要做):
             for 新, 為 in 換(這, 描述們):
                 if 新 not in 見:
                     見.add(新)

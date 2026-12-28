@@ -1,0 +1,13 @@
+{"題": "David has 96 cards. He gives three-eighths of his cards to Helen. How many cards does Helen receive?", "標": "36", "型": "正例"}
+{"題": "David has 96 cards. He gives three-eighths of his cards to Helen. How many cards does David have left?", "標": "60", "型": "正例"}
+{"題": "Tom has 120 apples. He sells 30 apples. He gives one-third of the remaining apples to Mary. How many apples does Mary receive?", "標": "30", "型": "正例"}
+{"題": "Tom has 120 apples. He sells 30 apples. He gives one-third of the remaining apples to Mary. How many apples does Tom have left?", "標": "60", "型": "正例"}
+{"題": "Alice has 80 stickers. Bob has 20 stickers. Alice gives 25 percent of her stickers to Bob. How many stickers does Bob have now?", "標": "40", "型": "正例"}
+{"題": "Emma has 60 marbles. She hands 2/5 of them to Lucas. How many marbles does Lucas receive?", "標": "24", "型": "換說法"}
+{"題": "Liam has 48 coins. He sends half of his coins to Noah. How many coins does Liam have left?", "標": "24", "型": "換說法"}
+{"題": "Chloe has 100 books. She donates 40% of her books to Grace. How many books does Grace receive?", "標": "40", "型": "換數字"}
+{"題": "Ben has 75 stamps. He transfers three-fifths of them to Clara. How many stamps does Ben have left?", "標": "30", "型": "換數字"}
+{"題": "Emma has 60 marbles. She hands 2/5 of them to Lucas. How many marbles does Lucas have now?", "標": "拒", "型": "缺欄必拒"}
+{"題": "David has 96 cards. He gives 5/4 of his cards to Helen. How many cards does Helen receive?", "標": "拒", "型": "缺欄必拒"}
+{"題": "David has 96 cards. He gives three-eighths of his cards to David. How many cards does David have?", "標": "拒", "型": "缺欄必拒"}
+{"題": "David has 96 cards. He gives some of his cards to Helen. How many cards does Helen receive?", "標": "拒", "型": "缺欄必拒"}

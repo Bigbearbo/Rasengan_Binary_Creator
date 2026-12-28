@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
 _不算認領 = ('疑', '不懂', '空', '沒用', '沒乘', '清', '憑', '疑種', '比誰')
-一題最多, 留最後 = (200, 10)
+一題最多, 留最後 = (400, 10)
 
 class 超時(Exception):
     pass
@@ -117,7 +117,7 @@ class 桌:
 
     def _不必跟(self, k: int, 疑: dict) -> bool:
         數 = 疑['為什麼'].split()[0]
-        值們 = [n['值'] for n in 語.取欄(self.基本[k - 1], '數') if n['原字'].lower() not in ('a', 'an') and n['值'] not in ('every', 'each', 'total') and (n['跟'] == 疑['號'] if '有數' in 疑['為什麼'] else 數 in (n['原字'], n['值']))]
+        值們 = [n['值'] for n in 語.取欄(self.基本[k - 1], '數') if n['原字'].lower() not in ('a', 'an') and n['值'] not in ('every', 'each', 'total', 'all') and (n['跟'] == 疑['號'] if '有數' in 疑['為什麼'] else 數 in (n['原字'], n['值']))]
         寫了 = {x for _, j, r in self.行 if j in (0, k) and _種(r) in 登記()['數不必跟東西'] for x in _認領的(r)}
         return {_值(x) for x in 值們} <= 寫了 and (bool(值們) or ('有數' in 疑['為什麼'] and bool(寫了)))
 
@@ -242,6 +242,7 @@ def _讀得懂(p: dict, 記: dict) -> bool:
     要, 有, 缺 = (層(記['版']), 層(p.get('讀到', '')), p.get('讀到', '').partition('缺 ')[2].split('、'))
     return 記['誰'] not in 缺 and all((有.get(k, 0) >= v for k, v in 要.items()))
 
+@lru_cache(1)
 def _入口():
     if importlib.util.find_spec('概念.通用詞入口') is None:
         return None

@@ -1,0 +1,14 @@
+{
+ "說明": "概念/合起來算.py 用（視窗opus1號 2026-12-27）。每一項是一個意思的各種說法，加說法就加在這裡。",
+ "合起來": "\\b(?:combined|together|in total|altogether|total rate|as a (?:team|group|crew)|both of them|side by side|team up)\\b",
+ "一個一個": "\\b(?:apiece|(?:each|every)(?! (?:second|minute|hour|day|week|month|year)\\b))\\b",
+ "平均": "\\b(?:average|mean)\\b",
+ "給了平均": "\\b(?:average|averaged|averages|averaging|mean)\\b[^.?]*\\d",
+ "問每": "\\b(?:per|for each|for every|each|every) (?P<每>[a-z]+)\\b",
+ "平均速度": "\\baverage (?:speed|rate|pace)\\b",
+ "問多久": "\\bhow (?:long|much time|many (?P<時>seconds?|minutes?|hours?|days?|weeks?))\\b",
+ "不碰": "\\b(?:half|twice|double|triple|times|percent|more|fewer|less|than|faster|slower|breaks?|broke\\w*|stops?|stopped|rests?|then|alone|instead|except|not|no|never|only|joins?|joined|leaves?|left|leak\\w*|already|lost|loses|difference)\\b|%|n't\\b",
+ "每段時間": "\\b(?:per|a|an|each|every|in (?:a|an|one|1|a single)) (?P<時>second|minute|hour|day|week|month|year)\\b",
+ "不碰快": "\\b(?:another|first|after that|later)\\b|\\$",
+ "單價": "^(?: (?!and\\b)[a-z]+){0,2} (?:per|each|apiece)\\b|^ (?:a|an) [a-z]+\\b"
+}

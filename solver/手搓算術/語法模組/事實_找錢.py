@@ -75,6 +75,8 @@ class 找錢(一種):
                 付 = 現
         if 要[6] == 'x' and (not 付) and (給 := self._交給店(要, 事們, 看)):
             付, 事們 = ([給[6]], [g for g in 事們 if g is not 給])
+        if 要[6] == 'x' and (not 付) and (len((拿出 := [g for g in 事們 if g[0] == '移轉' and g[3] == 要[3] and (g[4] == '外') and (g[5] == 要[4]) and _是數(g[6]) and (看.動詞(g) in ('pay', '付'))])) == 1):
+            付, 事們 = ([拿出[0][6]], [g for g in 事們 if g is not 拿出[0]])
         if 要[6] != 'x' or len(付) != 1:
             return (None, f"{看.叫(要[3])} 付出去多少，{('說了好幾次' if 付 else '沒說')}")
         花, 因 = self._花(要[3], 要[4], 要, 事們, 看)

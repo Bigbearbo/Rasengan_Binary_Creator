@@ -80,6 +80,8 @@ class _題:
         價們 = [f for f in self.事 if f[0] == '率' and self.是錢(f[5])] + [f for f in self.事 if f[0] in ('價', '變價', '價比', '總價')]
         if any((f[0] == '變價' for f in 價們)) and all((f[0] in ('率', '變價') for f in 價們)) and (len((物們 := {f[4] if f[0] == '率' else f[3] for f in 價們})) == 1) and ((物 := next(iter(物們))) in self.提過) and (not self.提過[物].多) and (max((_句號(f) for f in 價們)) <= min((_句號(f) for f in self.附))):
             return (self.問(f'{self.名(物)} costs x dollars now.'), False)
+        if len(價們) == 1 and 價們[0][0] == '率' and re.fullmatch('\\d+(?:\\.\\d+)?', str(價們[0][6])) and (幾 := self._幾個(價們[0][4])):
+            return (F(價們[0][6]) * 幾, False)
         if len(價們) != 1 or 價們[0][0] != '率' or (not re.fullmatch('\\d+(?:\\.\\d+)?', str(價們[0][6]))) or self.提過[價們[0][4]].多:
             raise _不行('買了什麼、付了多少，沒說')
         import 接基本行
@@ -87,6 +89,15 @@ class _題:
         if any(('每一個' in 字的用處(w) for w in re.findall('[a-z]+', ' '.join(self.描述).lower()))):
             raise _不行('買幾個沒說')
         return (F(價們[0][6]), False)
+
+    def _幾個(self, 物):
+        import 詞形
+        價句 = {_句號(f) for f in self.事 if f[0] == '率' and f[4] == 物}
+        表上 = [F(f[5]) for f in self.事 if f[0] == '量' and f[4] == 物 and (_句號(f) in 價句) and re.fullmatch('\\d+', str(f[5]))]
+        名 = self.提過[物].字.lower().split()[-1] if 物 in self.提過 else ''
+        問的 = [F(n) for n, w in re.findall('\\b(\\d+) (?:[a-z]+ )?([a-z]+)\\b', self.問句) if 名 and (詞形.幹(w) or w) == (詞形.幹(名) or 名)]
+        全 = 表上 + 問的
+        return 全[0] if len(全) == 1 and len(re.findall('\\d+', self.問句)) == len(問的) else 0
 
     def _附字(self) -> list:
         return [[*f[:4], (self.提過[f[4]].字 if f[4] in self.提過 else str(f[4])).lower().split()[-1], *f[5:]] for f in self.附]
@@ -105,6 +116,10 @@ def _問什麼(題: _題) -> str:
     原 = {詞形.動詞原形(w) or w for w in 字們} | {*字們}
     if {*字們} & {'before', 'without', 'excluding', 'each', 'per', 'average', 'percent', 'percentage', 'more', 'less', 'change', 'back'}:
         raise _不行('問的不是整筆帳')
+    from 概念 import 漲跌
+    哪 = 漲跌.問哪次(題.問句)
+    if 哪 and 哪[1] in ('降', '升') and (not {*字們} & 名目們()):
+        raise _不行('問的是其中一次以後的價錢，不是整筆帳')
     if {*字們} & 名目們():
         return '付' if {*字們} & {'including', 'with', 'after', 'plus'} else '附'
     if {*字們} & {'left', 'remaining'} or ({'have'} <= 原 and 'to' not in 字們):
@@ -121,6 +136,11 @@ def 答(描述: list, 問句: str, 行們: list, 回條們=()):
     try:
         t = _題(描述, 問句, 行們, 回條們)
         要 = _問什麼(t)
+        from 概念 import 漲跌
+        if '加' in 漲跌.沒說幾(' '.join(描述)) and len(t.附) < 2 and any((f[4] in _稅() for f in t._附字())):
+            raise _不行('還有一筆小費，沒說多少')
+        if any((['性質', '含'] == x[:2] for f in t.附 for x in f if isinstance(x, list))):
+            raise _不行('先收的那筆含前幾個，用了幾個沒說')
         成們 = [f for f in t.附 if f[5] == '多成']
         if len(成們) > 1:
             raise _不行('好幾個百分比，照加之前還是加之後的算，沒說')

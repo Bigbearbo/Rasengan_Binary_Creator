@@ -632,81 +632,6 @@ def _兩量(陳, 數們):
     if re.fullmatch("(?i) [a-z' -]{0,45}? and (?:[a-z]+ ){0,1}", 中) and (not re.search('(?i)\\b(?:but|left|needed|each|every|per|cost|costs)\\b', 中)) and (not any((w in _減 for w in re.findall('[a-z]+', 中.lower())))):
         return (a + b, f'{a}＋{b}')
     return None
-
-def 合量帳(q):
-    if 全關60():
-        return None
-    t = _正(q)
-    m = re.search('(?i)(?:^|(?<=[.?!] )|, )((?:how|what)\\b[^.?!]*\\?)\\s*$', t)
-    if not m:
-        return None
-    問 = m.group(1)
-    陳 = t[:m.start(1)]
-    m2 = re.match('(?i)(how\\b.+?),? if (.+?)\\?$', 問)
-    if m2:
-        陳 = 陳 + ' ' + m2.group(2) + '.'
-        問 = m2.group(1) + '?'
-    if re.search(f'(?<![\\w/]){_N}(?![\\w/])', 問) or re.search('(?i)\\b(?:about|approximately|more than|less than|difference|left|extra|each of|still have|still has|now have|now has)\\b', 問):
-        return None
-    數們 = [(Fraction(x.group(0)), x.span()) for x in re.finditer(f'(?<![\\w/]){_N}(?![\\w/])', 陳)]
-    if len(數們) != 3:
-        return None
-    乘 = _乘率(陳)
-    除 = [r for r in _每份(陳) if r[0] > 0]
-    ql = 問.lower()
-    if os.environ.get('新錯研究_相對率') != '0' and re.search(f'(?i)\\b(?:costs?|cost|is|are|was|were|sells? for|charges?)\\s+(?:half|twice|thrice|\\d+ times|(?:one|two|three|four|five|six|seven|eight|nine|ten) times)\\s+(?:as much|more|the price)\\b', 陳):
-        return None
-    if len(乘) == 1 and all((r[3] == 乘[0][2] for r in 除)) and (not re.match('(?i)how many (?!points|songs|minutes|hours|cups|ounces|pounds|tickets|dollars|cents)[a-z]+ (?:could|can)\\b|how many (?:could|can)\\b', 問)):
-        K, u, sp = 乘[0]
-        兩 = [(v, s) for v, s in 數們 if s != sp]
-        if len(兩) != 2:
-            return None
-        r = _兩量(陳, 兩)
-        if not r or r[0] <= 0:
-            return None
-        C, 說 = r
-        名們 = [_頭(陳[s[1]:]) for _, s in 兩]
-        if any((n and (_同(n, u) or n in ('points', 'dollars', 'cents', 'tickets', 'bucks', 'minutes', 'hours')) for n in 名們)):
-            return None
-        率物 = re.search('(?i)\\b(?:each|every|one|the|a) ([a-z]+) (?:costs?|was|is|were|are|gives|earned|earns)\\b[^.]*?' + re.escape(str(K).split('/')[0]), 陳)
-        if 率物 and len({n for n in 名們 if n}) == 2 and (sum((1 for n in 名們 if n and _同(n, 率物.group(1)))) == 1):
-            return None
-        要 = {'dollars': 'how much(?: money)?\\b|\\bcost\\b|\\bspend\\b|\\bspent\\b|\\bbill\\b|\\bearn\\b|\\bpay\\b', 'cents': 'how much(?: money)?\\b|\\bcost\\b', 'bucks': 'how much(?: money)?\\b', 'points': '\\bpoints?\\b|\\bscore\\b', 'tickets': '\\btickets?\\b', 'minutes': '\\bminutes?\\b|how long', 'hours': '\\bhours?\\b|how long', 'cups': '\\bcups?\\b', 'ounces': '\\bounces?\\b', 'pounds': '\\bpounds?\\b'}.get(u, f"\\b{u}\\b|\\b{u.rstrip('s')}\\b")
-        if not re.search(要, ql) or re.search('\\bhow many (?!points|songs|minutes|hours|cups|ounces|pounds|tickets|dollars|cents|books|biscuits|seeds|stickers|marbles|pieces|slices|items|cookies|apples)[a-z]+', ql):
-            return None
-        if re.search('\\b(?:kids|children) eat free\\b|\\bfree\\b', 陳.lower()) and (not re.search('\\bwere kids\\b|\\bwere children\\b', 陳.lower())):
-            return None
-        v = C * K
-        return _ok(v, [f'合量帳：件數 {說}＝{C}', f'×{K} {u} ＝ {v}']) if v > 0 else None
-    if len(乘) <= 1 and (len({r[3] for r in 除}) == 1 or (len(乘) == 1 and (not 除))):
-        if 除:
-            K, X, Y, sp, 名 = 除[0]
-        else:
-            K, u, sp = 乘[0]
-            Y = None
-        兩 = [(v, s) for v, s in 數們 if s != sp]
-        if len(兩) != 2:
-            return None
-        r = _兩量(陳, 兩)
-        if not r or r[0] <= 0:
-            return None
-        C, 說 = r
-        名們 = [_頭(陳[s[1]:]) for _, s in 兩]
-        if 除 and X and any((n and (not _同(n, X)) for n in 名們)):
-            return None
-        if not 除 and len({n for n in 名們 if n}) > 1:
-            return None
-        mq = re.match('how many(?: (?:of the |more )?([a-z]+))? (?:could|can|would)\\b.*\\b(?:buy|make|get|fill|have|purchase|afford|do)\\b|how many(?: ([a-z]+))? (?:could|can) (?:they|he|she|you|we) make\\b', ql)
-        if not mq:
-            return None
-        頭 = _包(_頭(re.sub('^how many (?:of the )?', '', ql)))
-        if Y and 頭 and (not _同(頭, Y)) and (not _包(頭) == Y):
-            return None
-        if K <= 0 or C.denominator != 1 or K.denominator != 1:
-            return None
-        v = C // K
-        return _ok(Fraction(v), [f'合量帳：件數 {說}＝{C}', f'÷{K} 捨去 ＝ {v}']) if v > 0 else None
-    return None
 _總標 = 'a total of|total of|in total|in all|altogether|all together|combined|together'
 
 def 部分和帳(q):
@@ -781,8 +706,8 @@ def 部分和帳(q):
     if v <= 0:
         return None
     return _ok(v, ['部分和帳：問沒給數的那一份', f'{總[0]}−(' + '＋'.join((str(p[0]) for p in 部)) + f')＝{v}'])
-說法們 = (('量帳', 量帳), ('分裝帳', 分裝帳), ('合量帳', 合量帳), ('部分和帳', 部分和帳))
-族 = {'量帳': '單帳鏈', '分裝帳': '總量分配', '合量帳': '率乘量', '部分和帳': '部分比例'}
+說法們 = (('量帳', 量帳), ('分裝帳', 分裝帳), ('部分和帳', 部分和帳))
+族 = {'量帳': '單帳鏈', '分裝帳': '總量分配', '部分和帳': '部分比例'}
 觸發 = {'量帳': {'some', 'at first', 'begin', 'start', 'initially', 'originally', 'now', 'left', 'after', 'earlier', 'a lot of', 'allowance', 'more', 'kept'}, '分裝帳': {'each', 'every', 'per', 'of ', 'takes', 'hold', 'carry', 'transport', 'equal', 'split', 'divide', 'share', 'a day', 'at a time', 'cost'}, '合量帳': {'each', 'cost', 'costs', 'a piece', 'apiece', 'per'}, '部分和帳': {'total', 'in all', 'altogether', 'together', 'the rest', 'remaining', 'combined'}}
 try:
     import 英文樣板_A1五十二 as _F61

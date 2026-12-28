@@ -1,0 +1,16 @@
+{
+ "說明": "概念/人日帳.py 用（視窗opus1號 2026-12-27）。每一項是一個意思的各種說法，加說法就加在這裡。",
+ "問多久": "\\bhow (?:long|much time|many (?P<時>seconds?|minutes?|hours?|days?|weeks?|months?))\\b",
+ "問幾個人": "\\bhow many (?P<誰>[a-z]+(?: [a-z]+)?)\\b",
+ "做事": "\\b(?:build|builds|built|paint|paints|painted|finish\\w*|complet\\w+|dig|digs|dug|clean\\w*|plant\\w*|harvest\\w*|pick|picks|picked|pack|packs|packed|make|makes|made|do|does|did|empty|empties|emptied|fill|fills|filled|drain\\w*|print\\w*|repair\\w*|fix\\w*|assembl\\w+|pave[sd]?|mow|mows|mowed|load|loads|loaded|unload\\w*|sew|sews|produce[sd]?|install\\w*|sort|sorts|sorted|weed|weeds|bake|bakes|baked|wrap\\w*|stack\\w*|shovel\\w*|knit|knits|lay|lays|laid|job|work|task|project|done|decorat\\w+|deliver\\w*|set up|prepare[sd]?|move|moves|moved|type|types|typed|cut|cuts|manufacture[sd]?|stuff\\w*|fold|folds|folded|last|lasts|feed|feeds|enough)\\b|\\b(?:same|that|this|identical) (?:rate|pace|speed)\\b",
+ "不碰": "\\b(?:each|every|apiece|per|more|fewer|less|than|joins?|joined|leaves?|left|quits?|twice|half|double|triple|times|percent|faster|slower|rests?|breaks?|after|already|first|alone|by (?:him|her|it)self|costs?|paid|pays?|earn\\w*|average|remaining|then|until|either|walk\\w*|driv\\w+|travel\\w*|fly|flies|boil\\w*|dry|dries|watch\\w*|songs?|sings?|eat|eats|sleep\\w*|ages?|old)\\b|\\$|%|n't\\b",
+ "要幾個": "\\b(?:need(?:ed)?|required?|must|should|would it take|will it take|does it take)\\b",
+ "齒輪": "\\bgears?\\b[^?]*\\b(?:teeth|tooth|toothed)\\b|\\b(?:teeth|tooth|toothed)\\b[^?]*\\bgears?\\b",
+ "幾齒": "^\\S+(?: and \\S+)?[ -](?:teeth|tooth|toothed)\\b",
+ "轉幾圈": "\\b(?:turns?|rotations?|revolutions?|times|spins?|full turns)\\b",
+ "齒輪不碰": "\\b(?:third gear|per|each second|every|minutes?|seconds|hours?|direction|same (?:shaft|axle)|not|broken|worn)\\b",
+ "小的": "\\b(?:small(?:er|est)?|little)\\b",
+ "大的": "\\b(?:larger?|largest|bigg?(?:er|est)?)\\b",
+ "第一個": "\\bfirst\\b",
+ "第二個": "\\bsecond\\b"
+}

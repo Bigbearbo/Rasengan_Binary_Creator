@@ -1,0 +1,85 @@
+{
+ "說明": "長方形的水箱多大、裡面的水多深用的字（視窗opus8號 12-26）。每個字只寫它是什麼意思；多一種說法＝在這裡加一個，讀法不用改。算在 事實_尺寸。",
+ "底說明": "後面兩個長度是底面的長和寬",
+ "底": [
+  "base",
+  "bottom",
+  "floor",
+  "footprint"
+ ],
+ "水多深說明": "這個長度說的是水，不是箱子",
+ "水多深": [
+  "water .*(?:height|depth|deep|level)",
+  "reaches",
+  "is filled to",
+  "filled with water to",
+  "up to a (?:height|depth)",
+  "depth of the water"
+ ],
+ "箱子多高": [
+  "tall",
+  "high",
+  "height",
+  "deep",
+  "depth"
+ ],
+ "問多深": [
+  "how deep",
+  "depth",
+  "how high is the water",
+  "height of the water",
+  "water level",
+  "how high does the water"
+ ],
+ "問裝得下": [
+  "hold",
+  "capacity",
+  "when full",
+  "fit",
+  "fill it",
+  "fill the"
+ ],
+ "問水量": [
+  "liters?",
+  "volume of (?:the )?water",
+  "water volume",
+  "amount of water",
+  "contain"
+ ],
+ "看不懂": [
+  "not",
+  "than",
+  "each",
+  "every",
+  "other",
+  "another tank",
+  "cube",
+  "cubes",
+  "stone",
+  "rock",
+  "rise",
+  "rises",
+  "rose",
+  "circular",
+  "round",
+  "radius",
+  "diameter",
+  "cylind[a-z]+",
+  "triang[a-z]+",
+  "thick",
+  "thickness",
+  "outside",
+  "outer",
+  "per",
+  "if",
+  "half",
+  "twice",
+  "two",
+  "both",
+  "empty",
+  "leaks?",
+  "cost",
+  "costs",
+  "square"
+ ]
+}

@@ -7,6 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
 from 基本.查 import 字的用處, 查行, 變哪邊
+from 移轉字 import 字 as 移轉字
 _還沒 = ('沒做', '不知道', '打算', '不能', '必須', '能')
 _減 = ('交出去', '用掉', '用錢換出去')
 認領 = [('成', '值')]
@@ -170,8 +171,9 @@ def _一個(料, n, i):
     誰 = [跟] if n['怎麼跟'] != '省略' else [d['誰'] for d in 角 if d['號'] == 跟 and d['角色'] == '內' and (d['誰'] in 料.卡)]
     走了 = 這時 != '能' and 料.類.get(動) in ('移動', *_減) and (色 == '主') and {m['修'].lower() for m in 料.修.get(動, [])} & {'away', 'out', 'off'}
     走了 = 走了 or (這時 != '能' and 色 == '主' and (not 被動) and (not 其他('受')) and (料.類.get(動) in ('移動', '做')) and _拿走(料, 動))
-    換地方 = 料.類.get(動) in ('放', '拿到') and (其他('從') or (料.類[動] == '放' and (其他('到') or any((d['號'] == 動 and d['角色'] == '處' and (d['依據'] == '語序') for d in 角)))))
-    if ((料.類.get(動) in ('移動', *_減) or 換地方 or _拿走(料, 動) or (料.類.get(動) == '拿到' and '其餘' in 字的用處(字(跟)))) and 色 == '受' or 走了) and (not 其他('為')):
+    換地方 = 料.類.get(動) in ('放', '拿到') and (其他('從') or (料.類[動] == '放' and (其他('到') or any((d['號'] == 動 and d['角色'] == '處' and (d['依據'] == '語序' or (not d['誰'].startswith(('時間', '人')) and d['依據'] in 移轉字['放進去的依據'])) for d in 角)))))
+    對錯 = 色 == '受' and [w for m in 料.修.get(動, []) if (w := _哪一邊(m['修'].lower()))][:1]
+    if ((料.類.get(動) in ('移動', *_減) or 換地方 or _拿走(料, 動) or (料.類.get(動) == '拿到' and '其餘' in 字的用處(字(跟)))) and 色 == '受' or 走了) and (not 其他('為')) and (not 對錯):
         return 行(號們(誰), '', '拿走')
     if 色 == '樣' and 誰:
         return 行(號們(誰), 號們(主), '佔')
@@ -180,7 +182,7 @@ def _一個(料, n, i):
     份 = 其他('樣', '帶', '為') or ([] if 被動 or 色 == '主' else 做的) or (其他('受') if 色 == '主' else [])
     份 = [x for x in 份 if 字(x)[:1].isalpha()]
     if not 份 and 色 == '受':
-        份 = [w for m in 料.修.get(動, []) if (w := _哪一邊(m['修'].lower()))][:1]
+        份 = 對錯
         if 份:
             return 行(號們(誰), 份[0], '佔')
     if 色 == '到' and 誰 and (n['怎麼跟'] == '其中'):

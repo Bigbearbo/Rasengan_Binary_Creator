@@ -1,0 +1,97 @@
+{
+ "說明": "掛在名詞後面的「每個多少」拆成自己一句：bags holding 2 kg each、cartons, each holding six cups、boxes that weigh 35 kg each、2-kg bags → … bags. Each bag holds 2 kg.。懂一個字就加在那一格（視窗opus5號 2026-12-28；使用者兩批 300 題第二批）。只差一點意思就變、不能換的：together／in all weighing 35 kg（合起來的）、about、at least（不是剛好）",
+ "動": {
+  "holds": [
+   "holding",
+   "containing",
+   "carrying",
+   "hold",
+   "holds",
+   "contain",
+   "contains",
+   "can hold",
+   "can carry",
+   "can contain",
+   "could hold",
+   "will hold",
+   "with"
+  ],
+  "weighs": [
+   "weighing",
+   "weigh",
+   "weighs"
+  ],
+  "costs": [
+   "costing",
+   "cost",
+   "costs"
+  ]
+ },
+ "幾分之一": {
+  "half a": "half a",
+  "a half": "half a",
+  "one half": "half a",
+  "one-half": "half a",
+  "a quarter of a": "1/4",
+  "one quarter of a": "1/4",
+  "one-quarter": "1/4",
+  "a third of a": "1/3",
+  "one third of a": "1/3",
+  "three quarters of a": "3/4",
+  "three-quarters of a": "3/4"
+ },
+ "打開": [
+  "unpacks",
+  "unpacked",
+  "opens",
+  "opened",
+  "empties",
+  "emptied",
+  "receives",
+  "received",
+  "gets",
+  "got"
+ ],
+ "被裝": [
+  "divided",
+  "packed",
+  "split",
+  "put",
+  "poured",
+  "separated",
+  "placed",
+  "sorted",
+  "portioned",
+  "measured"
+ ],
+ "裝進去": [
+  "into",
+  "in"
+ ],
+ "大小字": {
+  "half": "half a",
+  "quarter": "1/4"
+ },
+ "大小後面的東西": [
+  "bags",
+  "boxes",
+  "bowls",
+  "bottles",
+  "jars",
+  "cups",
+  "cans",
+  "containers",
+  "packets",
+  "packages",
+  "packs",
+  "sacks",
+  "buckets",
+  "jugs",
+  "glasses",
+  "cartons",
+  "tins",
+  "tubs",
+  "servings",
+  "portions"
+ ]
+}

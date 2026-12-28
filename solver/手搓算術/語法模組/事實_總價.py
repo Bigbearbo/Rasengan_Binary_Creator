@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import re
 from 事實種類 import 一種, 登記
 
 @登記
@@ -46,7 +47,7 @@ def _記(看) -> set:
     return 看.總價記
 
 def _單價們(事們, 物, 錢) -> list:
-    return [g for g in 事們 if g[0] == '率' and g[4] == 物 and (g[5] == 錢) and str(g[6]).replace('.', '').isdigit()]
+    return [g for g in 事們 if g[0] == '率' and g[4] == 物 and (g[5] == 錢) and re.fullmatch('\\d+(?:[./]\\d+)?', str(g[6]))]
 
 def _價(物: str) -> str:
     return f'價{物}'

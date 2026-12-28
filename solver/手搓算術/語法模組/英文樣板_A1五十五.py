@@ -39,89 +39,6 @@ def _週數(t):
                 if g in m.re.groupindex and m.group(g):
                     out[m.start(g)] = Fraction(m.group(g))
     return out
-
-def 公倍公因(q):
-    if 全關64():
-        return None
-    t = E._正(q)
-    句 = _句們(t)
-    if len(句) < 2:
-        return None
-    問 = 句[-1]
-    if not 問.rstrip().endswith('?') and (not re.match('(?i)(?:what|how|find)\\b', 問)):
-        return None
-    if re.search('(?i)\\b(?:percent|ratio|fraction|half|twice|\\d+ times|times (?:as|more|less)|average|left over|remainder of|less than \\d|more than \\d|dozen)\\b|%', t):
-        return None
-    數 = [(m.start(1), m.end(1), Fraction(m.group(1))) for m in re.finditer('(?<![\\w.])(\\d+(?:\\.\\d+)?)(?:st|nd|rd|th)?(?![\\w])', t)]
-    方 = set()
-    for m in re.finditer(_方數RX, t):
-        方.add(m.start('n'))
-    週 = _週數(t)
-    週值 = []
-    總 = None
-    容 = {m.group(1).lower()[:4] for m in re.finditer('(?i)\\b(packages?|packs?|box(?:es)?|bags?|cases?|cartons?|containers?|bundles?|loads?) of \\d+', t)} | {m.group(1).lower()[:4] for m in re.finditer('(?i)\\b\\d+ to a (package|pack|box|bag)\\b', t)}
-    mq = re.search('(?i)\\b(?:number of|how many) (packages?|packs?|box(?:es)?|bags?|cases?|cartons?|containers?|bundles?|loads?)\\b', 問)
-    if mq and (mq.group(1).lower()[:4] in 容 or not 容):
-        return None
-    for s, e, v in 數:
-        if s in 方:
-            continue
-        elif s in 週:
-            週值.append((s, v))
-        elif 總 is None and re.match('(?i) (?:customers|people|callers|visitors|guests) (?:came|called|visited|attended)\\b', t[e:e + 30]):
-            總 = (s, v)
-        else:
-            return None
-    if len(週值) not in (2, 3) or any((v <= 1 or v.denominator != 1 for _, v in 週值)):
-        return None
-    if len({v for _, v in 週值}) < 2:
-        return None
-    vs = [int(v) for _, v in 週值]
-    同 = re.search(_同詞, t)
-    小 = re.search(_小問, 問)
-    大 = re.search(_大問, 問)
-    if not 大 and re.match('(?i)how (?:wide|long|large|big)\\b', 問):
-        大 = re.search('(?i)\\bas (?:wide|long|large|big) as possible\\b', t)
-    if 小 and 大:
-        return None
-    if 總 is not None:
-        if len(vs) != 2 or not re.search('(?i)\\bhow many (?:people|customers|callers|visitors|guests)\\b[^?]*\\bboth\\b', 問) or len(re.findall('(?i)\\bevery \\d+(?:st|nd|rd|th)\\b', t)) != 2:
-            return None
-        mb = re.search('(?i)\\bboth (?:free |of the )?([a-z]+)', 問)
-        if not mb or not (mb.group(1).lower() in ('items', 'things', 'prizes') or re.search(f'(?i)\\b{mb.group(1)[:-1]}', t[:t.rfind(問)])):
-            return None
-        L = reduce(lambda a, b: a * b // math.gcd(a, b), vs)
-        v = 總[1] // L
-        return _ok(Fraction(v), [f'公倍公因（{_我}）：every {vs[0]}th、every {vs[1]}th → 兩樣都拿到＝每 lcm＝{L} 人一次', f'總人數 {總[1]}：⌊{總[1]}÷{L}⌋＝{v}'])
-    if 小 or re.search('(?i)\\bafter how many (?:seconds|minutes|hours|days)\\b[^?]*\\b(?:again|side by side|meet)\\b|\\bwhat number caller\\b|\\bhow many callers must call before\\b[^?]*\\bboth\\b', 問):
-        if not 同 and (not re.search('(?i)\\bevery \\d+(?:st|nd|rd|th)\\b[^.]*\\bevery \\d+(?:st|nd|rd|th)\\b|\\bboth\\b', t)):
-            return None
-        if len(vs) != 2 and (not re.search('(?i)\\b(?:counted|at a time)\\b', t)):
-            return None
-        L = reduce(lambda a, b: a * b // math.gcd(a, b), vs)
-        mo = re.search('(?i)\\bnumber of (games|times|rounds|visits|trips) (?:that )?([A-Z][a-z]+)?', 問)
-        if mo:
-            誰 = mo.group(2)
-            if not 誰:
-                return None
-            mine = [v for s, v in 週值 if re.search(f'\\b{誰}\\b[^.?!]*$', t[:s]) and (not re.search('(?i)\\b(?:and|while)\\b(?:(?!\\b' + 誰 + '\\b).)*$', t[t[:s].rfind(誰):s]))]
-            if len(mine) != 1:
-                return None
-            v = Fraction(L) / mine[0]
-            return _ok(v, [f"公倍公因（{_我}）：週期 {'、'.join(map(str, vs))}（{(同.group(0) if 同 else 'both')}）→ 最小公倍 {L}", f'問 {誰} 的{mo.group(1)}：{L}÷{mine[0]}＝{_式(v)}'])
-        if re.search('(?i)\\bhow many (?:packages|packs|boxes|bags)\\b', 問):
-            return None
-        return _ok(Fraction(L), [f"公倍公因（{_我}）：週期／組大小 {'、'.join(map(str, vs))}（{(同.group(0) if 同 else 'both')}；問 {(小.group(0) if 小 else '再相遇')}）", f"所求：最小公倍數 lcm({', '.join(map(str, vs))})＝{L}"])
-    if 大:
-        if not (同 or re.search('(?i)\\b(?:using all|use all|without wasting|no [a-z]+ left|none left|only [a-z]+ or [a-z]+)\\b', t)):
-            return None
-        if re.search('(?i)\\bhow many (?:packages|packs|boxes)\\b', 問):
-            return None
-        G = reduce(math.gcd, vs)
-        if G <= 1:
-            return None
-        return _ok(Fraction(G), [f"公倍公因（{_我}）：量 {'、'.join(map(str, vs))} 要分成相同大小（{(同.group(0) if 同 else '用完')}；問 {大.group(0)}）", f"所求：最大公因數 gcd({', '.join(map(str, vs))})＝{G}"])
-    return None
 _量詞 = {'pieces', 'piece', 'portions', 'portion', 'glasses', 'glass', 'cups', 'cup', 'plates', 'plate', 'packs', 'pack', 'packets', 'bags', 'boxes', 'species', 'kinds', 'types', 'bottles', 'cans', 'sacks', 'pairs', 'slices', 'servings', 'bowls', 'jars', 'cartons', 'baskets', 'trays', 'sets'}
 _禁數句 = "(?i)\\b(?:each|per|every|times|twice|double|triple|thrice|half|quarter|than|percent|remain\\w*|rest|except|instead|average|fewer|less|didn't|did not|not|n't|ratio|equal(?:ly)?|split|divided?|some|several|a few|\\d+ more|more than|now|altogether|in all|already|still|o'clock|lost|gave|sold|ate|spent|used|broke|threw|missed|minus|away|off)\\b|%|\\d+/\\d+|\\d+\\.\\d+|(?<!and )(?<!then )\\banother\\b|(?<!a )\\btotal\\b(?! of \\d)|(?<!the )\\bleft\\b(?! side)"
 _禁背景 = '(?i)\\b(?:half|twice|double|triple|thrice|times|each|every|per|remainder|than|percent|fraction|dozen|gave|lost|sold|ate|spent|broke|threw|fewer|more)\\b|%'
@@ -318,96 +235,6 @@ def _單(w):
     if w == 'inches':
         return 'inch'
     return w[:-1] if w.endswith('s') and w[:-1] in _基 else w
-
-def 單量換單位(q):
-    if 全關64():
-        return None
-    t = E._正(q)
-    句 = _句們(t)
-    if len(句) < 2:
-        return None
-    問 = 句[-1]
-    if re.search('(?i)\\b(?:each|per|every|times|twice|half|rate|speed|average|more|less|than|left|total|altogether|in all|dollars?|cents?)\\b|\\$|%', t):
-        return None
-    if os.environ.get('讀英文十三期率', '1') != '0' and (re.search('(?i)\\b\\d+(?:\\.\\d+)? [a-z]+(?: [a-z]+){0,3} (?:a|an) (?:second|minute|hour|day|week|month|year)\\b', t) or re.search('(?i)\\b(?:a|an|one) (?:second|minute|hour|day|week|month|year)\\b|\\b(?:daily|weekly|monthly|yearly)\\b', 問)):
-        return None
-    mq = re.search('(?i)\\bhow many (seconds|minutes|hours|days|weeks|inches|feet|yards|ounces|pounds)\\b', 問)
-    if not mq:
-        return None
-    U2 = _單(mq.group(1))
-    數 = list(re.finditer(f'(?<![\\w/:.])({_N}) ([a-z]+)', t))
-    if len(re.findall(_數RX, t)) != len(數):
-        return None
-    率 = None
-    量 = []
-    for m in 數:
-        u = _單(m.group(2))
-        if u not in _基:
-            return None
-        前 = t[max(0, m.start() - 60):m.start()]
-        if re.search('(?i)\\b(?:an?|one|1) (?:hour|minute|day|week|foot|yard|pound) (?:is composed of|is made up of|has|is equal to|equals|=|is)\\s*$', 前):
-            率 = (m, u)
-            continue
-        量.append((m, u))
-    if len(量) != 1:
-        return None
-    m, U1 = 量[0]
-    if U1 == U2 or _基[U1][0] != _基[U2][0]:
-        return None
-    k = Fraction(_基[U1][1], _基[U2][1])
-    過 = []
-    if 率 is not None:
-        rm, ru = 率
-        if ru != U2:
-            return None
-        單位前 = re.search('(?i)\\b(hour|minute|day|week|foot|yard|pound)\\b[^.]*$', t[:rm.start()])
-        if not 單位前 or _單(單位前.group(1)) != U1 or Fraction(rm.group(1)) != k:
-            return None
-        過.append(f'【換算率】{rm.group(0)}（題中寫明，與常識 1 {U1}＝{_式(k)} {U2} 一致）')
-    N = Fraction(m.group(1))
-    v = N * k
-    if v.denominator != 1 and k.denominator != 1:
-        return None
-    return _ok(v, [f'單量換單位（{_我}）：唯一的量 {m.group(0)}；問 {mq.group(1)}', f'1 {U1}＝{_式(k)} {U2}'] + 過 + [f'所求：{_式(N)}×{_式(k)}＝{_式(v)}'])
-
-def 數謎差和(q):
-    if 全關64():
-        return None
-    t = E._正(q)
-    句 = _句們(t)
-    if len(句) < 1:
-        return None
-    數 = re.findall(_數RX, t)
-    問 = 句[-1]
-    m = re.search(f'(?i)\\bis the difference between ({_N}) and ({_N})\\b', t)
-    if m and len(數) == 2 and re.match('(?i)how many|what is|find', 問):
-        a, b = (Fraction(m.group(1)), Fraction(m.group(2)))
-        v = abs(a - b)
-        return _ok(v, [f'數謎差和（{_我}）：{m.group(0)} → |{_式(a)}−{_式(b)}|＝{_式(v)}'])
-    md = re.search(f'(?i)\\bthe difference (?:between|of) (?:the )?(two|2) numbers is ({_N})\\b', t)
-    if md and len(數) == 2 + (md.group(1) == '2'):
-        md = re.search(f'(?i)\\bthe difference (?:between|of) (?:the )?(?:two|2) numbers is ({_N})\\b', t)
-        D = Fraction(md.group(1))
-        ms = re.search(f'(?i)\\bthe smaller (?:number|one) is ({_N})\\b', t)
-        ml = re.search(f'(?i)\\bthe (?:larger|bigger|greater) (?:number|one) is ({_N})\\b', t)
-        mo = re.search(f'(?i)\\bone of the numbers is ({_N})\\b', t)
-        if ms and re.search('(?i)\\b(?:larger|bigger|greater|other)\\b', 問):
-            S = Fraction(ms.group(1))
-            return _ok(S + D, [f'數謎差和（{_我}）：差 {_式(D)}、小數 {_式(S)} → 大數＝{_式(S)}＋{_式(D)}＝{_式(S + D)}'])
-        if ml and re.search('(?i)\\b(?:smaller|other)\\b', 問) and (Fraction(ml.group(1)) > D):
-            L = Fraction(ml.group(1))
-            return _ok(L - D, [f'數謎差和（{_我}）：差 {_式(D)}、大數 {_式(L)} → 小數＝{_式(L - D)}'])
-        if mo and re.search('(?i)\\bother number\\b', 問) and (Fraction(mo.group(1)) <= D):
-            N = Fraction(mo.group(1))
-            return _ok(N + D, [f'數謎差和（{_我}）：差 {_式(D)}、一數 {_式(N)}（≤ 差，另一數不能是 {_式(N)}−{_式(D)}）→ {_式(N + D)}'])
-        return None
-    ma = re.search(f'(?i)\\bif you add ({_N}) to (?:a|the) (?:mystery|secret|unknown) number,? you (?:will )?get ({_N})\\b', t)
-    if ma and len(數) == 2 and re.search('(?i)\\b(?:mystery|secret|unknown) number\\b', 問):
-        A, B = (Fraction(ma.group(1)), Fraction(ma.group(2)))
-        if B <= A:
-            return None
-        return _ok(B - A, [f'數謎差和（{_我}）：x＋{_式(A)}＝{_式(B)} → x＝{_式(B - A)}'])
-    return None
 
 def 所有權守門(q):
     if 全關64():
@@ -636,8 +463,8 @@ def 人屬性網(q):
     if v <= 0:
         return None
     return _ok(v, [f'人屬性倍率網（{_我}）：變數＝(人, 屬性)'] + 過 + [f'所求：{目名}＝{_式(v)}'] + 未用)
-說法們 = (('公倍公因', 公倍公因), ('背景列舉合計', 背景列舉合計), ('單量換單位', 單量換單位), ('數謎差和', 數謎差和))
-族 = {'公倍公因': '週期', '背景列舉合計': '部分和帳', '單量換單位': '單位換算', '數謎差和': '數謎'}
+說法們 = (('背景列舉合計', 背景列舉合計),)
+族 = {'背景列舉合計': '部分和帳'}
 觸發 = {'公倍公因': {'same', 'equal', 'both', 'again', 'side by side', 'smallest', 'least', 'greatest', 'widest', 'possible', 'minimum'}, '背景列舉合計': {'how many'}, '數謎差和': {'difference', 'mystery', 'secret', 'unknown number'}, '單量換單位': {'seconds', 'minutes', 'hours', 'days', 'weeks', 'inches', 'feet', 'yards', 'ounces', 'pounds'}}
 if not any((n == 說法們[0][0] for n, _ in E.說法們)):
     E.說法們 = E.說法們 + 說法們

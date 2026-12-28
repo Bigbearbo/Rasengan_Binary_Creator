@@ -6,7 +6,7 @@ from functools import reduce
 from math import gcd, lcm
 import re
 import 螺旋語 as 語
-from . import 數之間 as 間
+from . import 哪位, 數之間 as 間
 _算 = {'加': '+', '減': '-', '乘': '*', '除': '/'}
 _名位 = {'1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '一': 0, '另': 1}
 
@@ -21,10 +21,14 @@ def 答(題: str) -> tuple:
     import 基本
     全 = []
     for x in _句們(題):
-        y = 間.讀(基本.讀(x))
+        y = 間.讀(基本.讀(x), '結果' if any((d['算'] == '到此' for z in 全 for d in 語.取欄(z, '式'))) else '')
         if not y and any((語.取(z, '幾個數') for z in 全)) and ((換 := re.sub('\\bof them\\b', 'of the numbers', x)) != x):
             y = 間.讀(基本.讀(換))
+        if (not y or 語.取(y, '不懂')) and (z := 哪位.讀(基本.讀(x))):
+            y = z
         全.append(y)
+    if 全 and any((d['數'] == '那數' for d in 語.取欄(全[-1], '哪位'))):
+        全 = [哪位.說的數(基本.讀(x)) or y if not y or 語.取(y, '不懂') else y for x, y in zip(_句們(題), 全)]
     行們 = [語.改(x, 位=' '.join((f'{w}@{k}' for w in 語.拆(x)[1]['位'].split()))) if '位' in 語.拆(x)[1] else x for k, y in enumerate(全, 1) for x in y]
     if not 語.取(行們, '求式'):
         return (None, '不歸它', [])
@@ -41,6 +45,14 @@ def _解(全: list) -> F:
     求 = [(k, d['代號']) for k, y in enumerate(全) for d in 語.取欄(y, '求式')]
     if len(求) != 1 or 求[0][0] != len(全) - 1:
         raise _不行('不是剛好一問、放在最後')
+    if (位 := 語.取欄(全[-1], '哪位')):
+        知 = [d['右'] for y in 全[:-1] for d in 語.取欄(y, '等') if d['左'] == '那數']
+        數 = 位[0]['數'] if 位[0]['數'] != '那數' else 知[0] if len(知) == 1 else ''
+        if not re.fullmatch('\\d+(?:/\\d+)?', 數) or (位[0]['數'] != '那數' and len(全) > 1):
+            raise _不行('問哪個數的那一位，沒說清楚')
+        if (v := 哪位.算(F(數), 位[0]['哪一位'], 位[0]['數字'], 求[0][1])) is None:
+            raise _不行('那個數裡找不到剛好一個這樣的數字')
+        return v
     組們 = [d for y in 全 for d in 語.取欄(y, '幾個數')]
     if len({(d['幾個'], d['哪種'], d['隔']) for d in 組們}) > 1:
         raise _不行('講了兩組數，還不會')
@@ -51,12 +63,20 @@ def _解(全: list) -> F:
             raise _不行('結果是哪一步的，分不出')
         果 = 前[-1]
         等 = [(k, a, b) if a != '結果' else (k, 果, b) for k, a, b in 等]
-    式 = {k: d for k, d in 式.items() if d['算'] != '到此'}
+    到 = [(k, d['左']) for (k, _), d in 式.items() if d['算'] == '到此']
+    if 求[0][1] == '結果':
+        接上 = {k for (k, _), d in 式.items() if '結果' in (d['左'], d['右'])}
+        if not 到 or 等 or any((k not in 接上 for k, _ in 到[1:])):
+            raise _不行('結果是哪一步的，分不出')
+        求 = [到[-1]]
+    前到 = lambda k, x: next((y for y in 到[::-1] if y[0] < k), x) if x == '結果' else x
+    到 = [(k, 前到(k, x)) for k, x in 到]
+    式 = {(k, 名): {**d, '左': 前到(k, d['左']), '右': 前到(k, d['右'])} for (k, 名), d in 式.items() if d['算'] != '到此'}
     用到 = {x for d in 式.values() for x in (d['左'], d['右'])} | {x for _, a, b in 等 for x in (a, b) if isinstance(x, str)} | {求[0][1]}
-    哪 = {x[2:] for x in 用到 if x.startswith('組.')}
+    哪 = {x[2:] for x in 用到 if isinstance(x, str) and x.startswith('組.')}
     if '那數' in 用到 and (哪 or 組們):
         raise _不行('那個數和那幾個數混著講，還不會')
-    n = int(組們[0]['幾個']) if 組們 else 2 if 哪 and 哪 <= {'一', '另', '大', '小'} else 0
+    n = int(組們[0]['幾個']) if 組們 else 2 if 哪 and 哪 <= {'一', '另', '大', '小'} else len(哪) if 哪 == {str(j + 1) for j in range(len(哪))} else 0
     if 哪 and (not n) or n > 9:
         raise _不行('沒說一共幾個數')
     隔 = F(組們[0]['隔']) if 組們 and 組們[0]['隔'] else None
@@ -106,6 +126,9 @@ def _一種(n, 排, 隔, 組, 式, 等, 求, 哪):
                 a, b = (樹(k, y) for y in (d['左'], d['右']))
                 return ('數', F((gcd if d['算'] == '公因' else lcm)(int(a[1]), int(b[1]))))
             if d['算'] == '差':
+                a, b = (樹(k, y) for y in (d['左'], d['右']))
+                if a[0] == b[0] == '數':
+                    return ('數', abs(a[1] - b[1]))
                 raise _不行('差是誰減誰沒說')
             return (_算[d['算']], 樹(k, d['左']), 樹(k, d['右']))
         if x.startswith('組.'):

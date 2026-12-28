@@ -1,0 +1,131 @@
+{
+ "說明": "概念/塗方塊.py 看的字（視窗opus4號 2026-12-27）。字的原形，一類一行；要加新字加在這裡。",
+ "立體": [
+  "cube",
+  "block",
+  "prism",
+  "cuboid",
+  "box",
+  "brick"
+ ],
+ "正方體": [
+  "cube"
+ ],
+ "平面": [
+  "grid",
+  "array",
+  "checkerboard",
+  "chessboard",
+  "board"
+ ],
+ "格子": [
+  "square",
+  "tile",
+  "cell",
+  "box"
+ ],
+ "塗": [
+  "paint",
+  "painted",
+  "dip",
+  "color",
+  "colored",
+  "coat",
+  "coated",
+  "spray"
+ ],
+ "切": [
+  "cut",
+  "saw",
+  "slice",
+  "divide",
+  "split",
+  "separate",
+  "chop",
+  "make",
+  "build",
+  "form",
+  "assemble",
+  "break",
+  "construct"
+ ],
+ "面": [
+  "face",
+  "side"
+ ],
+ "邊長": [
+  "side",
+  "edge",
+  "length",
+  "long",
+  "measure"
+ ],
+ "全部": [
+  "all",
+  "every",
+  "each",
+  "entire",
+  "whole",
+  "outside",
+  "surface",
+  "completely",
+  "exterior",
+  "outer"
+ ],
+ "沒有": [
+  "no",
+  "not",
+  "none",
+  "unpainted",
+  "without",
+  "zero",
+  "never",
+  "0",
+  "uncolored"
+ ],
+ "外圈": [
+  "border",
+  "outer",
+  "outside",
+  "edge",
+  "perimeter",
+  "boundary",
+  "outermost",
+  "exterior"
+ ],
+ "裡面": [
+  "inside",
+  "inner",
+  "interior"
+ ],
+ "看不懂": [
+  "except",
+  "but",
+  "only",
+  "top",
+  "bottom",
+  "front",
+  "back",
+  "opposite",
+  "adjacent",
+  "corner",
+  "center",
+  "middle",
+  "remove",
+  "hollow",
+  "other",
+  "half",
+  "glue",
+  "stack",
+  "layer",
+  "row",
+  "column",
+  "diagonal",
+  "touch",
+  "remain",
+  "left",
+  "area",
+  "volume",
+  "average"
+ ]
+}

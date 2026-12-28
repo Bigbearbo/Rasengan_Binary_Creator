@@ -69,7 +69,7 @@ class _讀:
         if not self.g.get('差'):
             return '0'
         d = self.數('差')
-        if d.值 == 'x':
+        if d.值 == 'x' and (not (self.類 == '屬' and (not any((self.g.get(k) for k in ('倍', '倍字', '分')))) and (self.g.get('向') == 'more'))):
             raise _不是
         return 少(d) if self.g.get('向') in _少 else d
 

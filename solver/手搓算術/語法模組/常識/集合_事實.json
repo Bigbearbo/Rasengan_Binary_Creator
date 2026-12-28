@@ -626,6 +626,51 @@
    ],
    "來源": "常識：飯後甜點。水果有人算有人不算 → 不答（使用者主頻道的視窗Claude 12-26 04:24 盤點提的， 接，視窗opus9號）"
   },
+  "treat": {
+   "同義": [
+    "treat",
+    "treats"
+   ],
+   "通常": [
+    "cookie",
+    "candy",
+    "cupcake",
+    "brownie",
+    "lollipop",
+    "cake",
+    "chocolate",
+    "donut",
+    "candy bar",
+    "chocolate bar",
+    "ice cream",
+    "biscuit"
+   ],
+   "可能": [
+    "fruit",
+    "apple",
+    "strawberry",
+    "muffin",
+    "chip",
+    "cracker",
+    "pretzel",
+    "popcorn",
+    "nut",
+    "yogurt",
+    "pie",
+    "carrot",
+    "bone"
+   ],
+   "不是": [
+    "vehicle",
+    "clothing",
+    "furniture",
+    "tool",
+    "toy",
+    "dish",
+    "person"
+   ],
+   "來源": "常識：好吃的小點心；水果、鹹的有人算有人不算 → 不答（跟 dessert、snack 同一種寫法，視窗opus8號 12-27）"
+  },
   "snack": {
    "同義": [
     "snack",

@@ -1,0 +1,17 @@
+{
+ "說明": "最少幾份.py 用（視窗opus5號 2026-12-27）。每一項是一個意思的各種說法，加說法就加在這裡。",
+ "越少越好": "\\bas few ([a-z]+) as possible\\b(?=.*\\bhow many (?:\\1 )?(?:are|is|will|would|do|does|must|should)\\b)",
+ "問要幾份": "\\b(?:minimum|fewest|smallest|least|needs?|needed|required?|requires?)\\b",
+ "問另外要": "\\b(?:extra|additional|more|new|other)\\b",
+ "已經有": "\\b(?:already|on hand|has|have|owns?)\\b",
+ "再來的": "\\b(?:extra|additional|new|more|other)\\b",
+ "裝得下": "\\b(?:carry|carries|hold|holds|seats?|fits?|takes?|accommodates?|transports?|contains?|has|have|with|store|stores)\\b",
+ "開車的": "\\b(?:drivers?|pilots?|captains?|operators?)\\b",
+ "位子": "^(?:seat|space|spot|place|slot|room)$",
+ "不算的": [
+  "(?:,? ?(?:not including|excluding|besides|not counting|in addition to|other than|plus|apart from)) (?:its|the|a|their) (?:driver|pilot|captain|operator)s?,?",
+  ",? (?:with )?(?:one|1) (?:is )?(?:driver )?(?:needed |required )?(?:per|for each|for every) [a-z]+",
+  "\\b(?:at most|up to|at the most|a maximum of|no more than|a total of)\\b "
+ ],
+ "不碰": "\\b(?:twice|half|double|triple|times|percent|average|trips|full|empty|left|leaves?|leave|left over|cost|costs|dollars?|rent|hours?|minutes?|days?|weeks?|if|instead|another|some|several|both|except|less|fewer|gives?|gave|sells?|sold|broken|breaks?|broke|cannot|can't|not|half-full|at least|about|almost|nearly)\\b|[%$/]"
+}

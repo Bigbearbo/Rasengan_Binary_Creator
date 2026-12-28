@@ -216,13 +216,15 @@ def 是人(t) -> bool:
 
 def 是時間(t) -> bool:
     import 骨架
-    if t.lemma_.lower() in ('game', 'round', 'session', 'trip', 'lap') and (t.dep_ in ('dobj', 'nsubj', 'nsubjpass', 'attr', 'conj', 'compound') or (t.dep_ == 'pobj' and (t.head.text.lower() in ('from', 'to') or (t.head.text.lower() == 'for' and (not any((c.dep_ == 'nummod' for c in t.children))))))):
+    if t.lemma_.lower() in ('game', 'round', 'session', 'trip', 'lap') and (t.dep_ in ('dobj', 'nsubj', 'nsubjpass', 'attr', 'conj', 'compound') or (t.dep_ == 'pobj' and (t.head.text.lower() in ('from', 'to', 'than') or (t.head.text.lower() == 'for' and (not any((c.dep_ == 'nummod' for c in t.children))))))):
         return False
     import re
     if re.fullmatch('\\d{1,2}:\\d\\d', t.text) and 'ratio' not in t.doc.text.lower():
         return True
-    if re.fullmatch('1[5-9]\\d\\d|20\\d\\d', t.text) and t.dep_ == 'pobj' and (t.head.text.lower() in ('in', 'since', 'until')):
-        return True
+    if re.fullmatch('1[5-9]\\d\\d|20\\d\\d', t.text):
+        頭 = next((a for a in t.ancestors if a.dep_ != 'conj'), t) if t.dep_ == 'conj' else t
+        if 頭.dep_ == 'pobj' and 頭.head.text.lower() in ('in', 'since', 'until') and (not any((c.pos_ == 'NOUN' for c in 頭.children))):
+            return True
     if t.lemma_.lower() == 'game' and t.dep_ == 'pobj' and (t.head.text.lower() in ('on', 'for', 'of', 'with')):
         return False
     if t.text.lower().removesuffix('s') in 表()['時間字'] and t.text[0].isupper():
@@ -292,3 +294,8 @@ def 問的單位(文) -> str:
         if t.text.lower() == 'in' and (名 := next((k for k in t.children if k.dep_ == 'pobj' and (k.tag_ == 'NNS' or len(k.text) < 3)), None)) is not None and (號(名).rstrip('0123456789') in ('度量', '時間', '錢')) and (not any((c.dep_ in ('nummod', 'det', 'poss', 'amod') for c in 名.children))):
             return 號(名)
     return ''
+
+def 鋪在哪(介) -> bool:
+    動 = 介.head
+    後 = [c for c in 介.children if c.dep_ == 'pobj' and c.pos_ == 'NOUN']
+    return 介.dep_ == 'prep' and 動.pos_ == 'VERB' and any((c.dep_ in ('dobj', 'nsubjpass') for c in 動.children)) and bool(後) and all((主型(x) not in ('時間', '度量', '錢') for x in 後))

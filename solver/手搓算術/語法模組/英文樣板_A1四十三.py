@@ -76,47 +76,6 @@ def _值(x):
 
 def _ok(v, 過程):
     return {'status': 'ok', '路由': '英文讀解', 'value': Fraction(v), '推測': False, '拒因': '', '過程': list(過程) + [f'答：{v}']}
-
-def 部分免費寬(q):
-    p = A42.拆(q)
-    if not p:
-        return None
-    陳, 問 = p
-    mq = re.fullmatch('(?i)how much(?: money)? (?:does|did|will|do) ([A-Z][a-z]+|he|she|they) (?:have to |need to )?(?:pay|spend)(?: in total| altogether| for (?:them|it|the [a-z]+))?\\?', 問.strip())
-    if not mq:
-        return None
-    文 = ' '.join(陳)
-    寬59 = os.environ.get('A1五十九') != '0'
-    if (len(A42._數們(文)) < 3 if 寬59 else len(A42._數們(文)) != 3) or A42._數們(問):
-        return None
-    m量 = re.search(f'(?i)\\b{_N} ((?:[a-z]+ )?)([a-z]+?)(?:s)? (?:at|for|that cost|which cost|costing) \\$(\\d+(?:\\.\\d+)?) (?:per|each|a|an|for each) ?([a-z]+)?', 文)
-    if not m量:
-        return None
-    N, X, C, X2 = (_值(m量.group(1)), A42._單(m量.group(3) + 's'), Fraction(m量.group(4)), m量.group(5))
-    if X2 and X2.lower() not in ('each',) and (A42._單(X2) != X) and (not re.fullmatch('(?i)each', X2 or '')):
-        return None
-    _of = '(?:of (?:them|those|these|the)(?: (?!(?:are|were|is|was|will|for|free)\\b)([a-z]+))? )?'
-    m免 = re.search(f'(?i)\\b{_N} {_of}(?:(?:are|were|is|was|will be|are being) (?:given |offered |provided )?{_免}|(?:for free|free of charge))', 文) or re.search(f'(?i)\\bgets? {_N} {_of}{_免}', 文)
-    if not m免:
-        return None
-    K, X3 = (_值(m免.group(1)), m免.group(2))
-    if X3 and A42._單(X3) != X:
-        return None
-    if K > N:
-        return None
-    名 = A42.人名們(文) | A42.人名們(re.sub('^\\W*[A-Za-z]+', '', 問))
-    if len(名) > 1:
-        return None
-    v = (N - K) * C
-    步 = [f'短句：{X} 共 {N}；免費 {K}；單價 ${C}', f'等式：付費數＝{N}−{K}＝{N - K}；花費＝{N - K}×{C}']
-    if 寬59 and len(A42._數們(文)) > 3:
-        用 = {m量.span(1), m量.span(4), m免.span(1)}
-        未 = [x for x in re.finditer('(?<![\\w.])\\d+(?:\\.\\d+)?(?![\\w.])', 文) if not any((a <= x.start() < b for a, b in 用))]
-        for x in 未:
-            if os.environ.get('A1六十') != '0' and (not _干擾句60(文, x, X)):
-                return None
-        步.append('【未用：干擾】' + '、'.join((x.group(0) for x in 未)) + '（句級證明無關：年齡句／無錢無物句；A1六十）')
-    return _ok(v, 步)
 _錢增減60 = '\\$|dollars?|cents?|bucks?|pay|pays|paid|paying|fee|fees|delivery|shipping|postage|handling|discount|off|coupon|tax|taxes|tip|tips|charge[sd]?|cost|costs|price|prices|save[sd]?|extra|plus|surcharge|refund|rebate|deposit|total|spend|spent|bill'
 
 def _干擾句60(文, x, X):
@@ -133,39 +92,9 @@ def _干擾句60(文, x, X):
 _長單 = '(?:inch(?:es)?|feet|foot|yards?|miles?|meters?|metres?|centimeters?|centimetres?|millimeters?|kilometers?|cm|mm|m|km|ft|in)'
 _縮詞 = '(?:shorter|reduced|decreased|shortened|smaller|less)'
 
-def 縮短百分比(q):
-    t = re.sub('\\s+', ' ', q.strip())
-    if re.search('(?i)\\b(?:before (?:that|this|then)|longer|increased|grew|extended|stretched by)\\b', t):
-        return None
-    數 = re.findall('\\d+(?:\\.\\d+)?', t)
-    if len(數) != 2:
-        return None
-    m起 = re.search(f'(?i)\\b(?:a|an|the) (?:piece of |length of )?((?:[a-z]+ ){{0,2}}?)([a-z]+) (?:is|was|measures|measured|measuring|that (?:originally )?(?:stretched to|measured)|had an? (?:initial |original )?length of|has a length of|with a length of)( an? (?:initial |original )?length of)? (\\d+(?:\\.\\d+)?) ({_長單})\\b(?: long| in length)?', t)
-    if not m起:
-        return None
-    X, L, U = (m起.group(2).lower(), Fraction(m起.group(4)), m起.group(5).lower())
-    mp = re.search(f'(?i)(?:{_縮詞} by (\\d+(?:\\.\\d+)?) ?(?:%|percent)|(\\d+(?:\\.\\d+)?) ?(?:%|percent) (?:shorter|smaller|less long))', t)
-    if not mp:
-        return None
-    p = Fraction(mp.group(1) or mp.group(2))
-    if not 0 < p < 100:
-        return None
-    問 = re.split('(?<=[.!?,])\\s+(?=[A-Za-z])', t)[-1]
-    if not problem_問長(問):
-        return None
-    物問 = re.findall("(?i)\\b(?:the|its|it's) ([a-z]+)(?:'s)?\\b", 問)
-    物問 = [A42._單(w) for w in 物問 if w.lower() not in ('length', 'new', 'current', 'final', 'original', 'remaining', 'size')]
-    if 物問 and any((w != A42._單(X) for w in 物問)):
-        return None
-    u問 = re.findall(f'(?i)\\b{_長單}\\b', 問)
-    if any((A42._單(u.lower()) != A42._單(U) for u in u問)):
-        return None
-    v = L * (1 - p / 100)
-    return _ok(v, [f'短句：{X} 長 {L} {U}｜cut({X}, {p}%)', f'等式：len({X})＝{L}×(1−{p}/100)＝{v} {U}'])
-
 def problem_問長(問):
     return re.search("(?i)^(?:how long is (?:the|its|it)\\b|what (?:is|was) (?:the|its|it'?s) (?:[a-z]+'s )?(?:new |current |final |remaining )?length\\b|what (?:is|was) the (?:[a-z]+ )?[a-z]+'s (?:new |current |final )?length\\b|what (?:is|was) the (?:new |current |final )length of\\b)", 問) is not None
-族們 = (('部分免費寬', 部分免費寬), ('縮短百分比', 縮短百分比))
+族們 = ()
 
 def 試(q):
     if '--不要A1四十三樣板' in sys.argv or 全關():

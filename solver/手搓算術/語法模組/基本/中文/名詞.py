@@ -403,6 +403,8 @@ def 認詞(本):
         elif t is g.量 and t.字 in 表['量詞自己就是東西'] and (g.數 is not None or g.每 is not None):
             原 = 表['量詞自己就是東西'][t.字]
             g.號 = _寫詞(本, t, '時間' if g.每 is not None and g.數 is None and (原 != 'point') else '東西', 原=原)
+        elif t is g.量 and _含(表['一排也是一樣東西'], t.字) and (g.裝 is not None or (g.每 is not None and g.數 is None) or (g.起 and 本.看(g.起 - 1).字 == 表['成'])):
+            g.號 = _寫詞(本, t, '東西', 原=t.字)
         elif t is g.量 and _量種(t.字) in ('數東西', '組'):
             continue
         elif t is g.量 and _是次(t):
@@ -412,7 +414,7 @@ def 認詞(本):
                 continue
             if g.數 is None or g.每 is not None or (下 is not None and 下.是('動')):
                 continue
-            g.號, g.次 = (_寫詞(本, t, '不明'), True)
+            g.號, g.次 = (_寫詞(本, t, '不明'), not any((x.k < g.起 and x.是('相差') and (本.小句(x.k) == 本.小句(g.起)) or (x.k < g.起 and x.是('多少') and any((y.k < x.k and _含(表['介詞']['比'], y.字) and (本.小句(y.k) == 本.小句(x.k)) for y in 本.塊)) and (本.小句(x.k) == 本.小句(g.起))) for x in 本.塊)))
         elif t is g.量 and _量種(t.字) == '裝' and (g.裝 is None) and (g.數 is not None) and ((群 := _話題(本, g)) is not None):
             if 群.頭 is 群.量:
                 g.群, g.號 = (群, 群.號)
@@ -482,6 +484,8 @@ def _話題(本, g):
         return None
     if 頭.號.startswith('人'):
         行 = 頭.數 is not None and 自己動 and _含(表['只數人的量詞'], g.量.字) and (not 中間)
+    elif 頭.號.startswith('一群人'):
+        行 = 自己動 and _含(表['數人的量詞'], g.量.字) and (not 中間)
     elif 頭.號.startswith(('動物', '車')):
         行 = (同量 or 詞庫.數得了(g.量.字, 頭.頭.字) == '是') and (自己動 or 類 in ('用錢換出去', '用錢換進來', '交出去', '放', 規['做出來的']) or (頭.號.startswith('車') and _含(表['動作']['移動'], 主動.字) and (not _含(表['搬得動東西的'], 主動.字))))
     else:

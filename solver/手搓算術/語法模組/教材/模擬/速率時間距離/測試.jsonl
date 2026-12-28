@@ -1,0 +1,14 @@
+{"型": "正例", "題": "A car drives 120 km at 60 km/h and then 180 km at 90 km/h. What is the average speed for the entire trip?", "標": 75}
+{"型": "正例", "題": "A cyclist rides 30 km in 2 hours and then 45 km in 3 hours. What is the average speed for the whole journey?", "標": 15}
+{"型": "正例", "題": "Two cyclists ride toward each other at 18 km/h and 22 km/h and meet after 3 hours. How far apart were they initially?", "標": 120}
+{"型": "正例", "題": "A patrol moving at 85 km/h pursues a van moving at 60 km/h with a 75 km gap. After how many hours does the patrol overtake the van?", "標": 3}
+{"型": "正例", "題": "A bus departs at 22:30 and arrives at 02:15 the next day, traveling at 60 km/h. How far does it travel?", "標": 225}
+{"型": "正例", "題": "A train departs at 21:00 and arrives at 03:00 the next day, covering 480 km. What is its average speed?", "標": 80}
+{"型": "正例", "題": "A ferry departs at 23:15 and arrives at 02:45 the next day. How many hours is the trip?", "標": "7/2"}
+{"型": "換說法", "題": "A slower truck leaves 2 hours ahead at 50 km/h, and a faster car pursues at 75 km/h. After how many hours does the faster car overtake the truck?", "標": 4}
+{"型": "換說法", "題": "A boat travels 90 km at 30 km/h and then 150 km at 50 km/h. What is the average speed for the trip?", "標": 40}
+{"型": "換數字", "題": "A patrol moving at 90 km/h pursues a van moving at 65 km/h with a 100 km gap. After how many hours does the patrol overtake the van?", "標": 4}
+{"型": "換數字", "題": "A coach departs at 20:30 and arrives at 01:30 the next day, traveling at 72 km/h. How far does it travel?", "標": 360}
+{"型": "缺欄必拒", "題": "A car travels at 65 km/h. How far does it travel?", "標": "拒"}
+{"型": "缺欄必拒", "題": "A patrol moving at 50 km/h pursues a van moving at 60 km/h with a 40 km gap. After how many hours does the patrol overtake the van?", "標": "拒"}
+{"型": "不觸發", "題": "A box holds 12 apples. How many apples are in 4 boxes?", "標": 48}

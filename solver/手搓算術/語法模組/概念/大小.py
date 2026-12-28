@@ -234,6 +234,11 @@ def _貼著的(行們: list) -> list:
         出.append(語.行('大小', 誰, 名稱(查, 誰), 種, n['值'], 查.正名(單位), 冪, 動, 何時(查, 動), f"{查.字(誰)}@{查.位(誰)}、{n['原字']}@{n['位']}", '貼著'))
     return 出
 
+@lru_cache(None)
+def 說的是多長(原形: str) -> bool:
+    from 詞網帳 import wn
+    return any((原形 in wn.synset(x).lemma_names() for x in ('measure.v.03', 'stretch.v.01')))
+
 def _光說長(行們: list) -> list:
     查 = 料(行們)
     量們 = _量們(查)

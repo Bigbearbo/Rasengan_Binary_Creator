@@ -26,6 +26,8 @@ _O = '|'.join(sorted((w for w in _個 if w != 'one'), key=len, reverse=True))
 _O19 = '|'.join(sorted((w for w in _個 if 1 <= _個[w] <= 9), key=len, reverse=True))
 _M = '|'.join(_倍)
 _RE數 = re.compile('(?<![\\w-])(?:(?P<half>half an?)\\s+(?P<hd>dozen)|(?P<art>an?)\\s+(?P<am>hundred|thousand|dozen)|(?:(?P<t>' + _T + ')(?:[- ](?P<o1>' + _O19 + '))?|(?P<o>' + _O + '|one(?=\\s+(?:' + _M + ')\\b)))(?:\\s+(?P<m>' + _M + ')\\b)?)(?![\\w])', re.I)
+_一段數 = '(?:(?:' + _T + ')(?:[- ](?:' + _O19 + '|one)\\b)?|(?:one|' + _O + '))'
+_RE大 = re.compile('(?<![\\w-])(?:an?\\s+(?=hundred|thousand)|' + _一段數 + '\\s+(?=hundred|thousand))?(?:(?:hundred|thousand)(?:\\s+(?:and\\s+)?(?:' + _一段數 + ')(?:\\s+hundred(?:\\s+(?:and\\s+)?' + _一段數 + ')?)?)?|' + _一段數 + ')(?!\\w)(?!\\s+(?:' + _分母[3:-1] + ')\\b)', re.I)
 _分母值 = dict(_數詞表.分母值)
 _RE連分 = re.compile('(?<![\\w-])(' + '|'.join(sorted((w for w in _個 if 2 <= _個[w] <= 9), key=len, reverse=True)) + ')-(' + _分母 + ')(?![\\w-])', re.I)
 _RE空分 = re.compile('(?<![\\w-])(' + '|'.join(sorted((w for w in _個 if 2 <= _個[w] <= 9), key=len, reverse=True)) + ') (halves|thirds|quarters|fourths|fifths|sixths|sevenths|eighths|ninths|tenths)(?= of\\b)', re.I)
@@ -39,6 +41,28 @@ def _數值(m):
     if m.group('m'):
         v *= _倍[m.group('m').lower()]
     return v
+_RE第幾尾 = re.compile('-(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\\b', re.I)
+_小 = '(?:an?|' + '|'.join((w for w in _個 if 1 <= _個[w] <= 19)) + '|\\d+)'
+_合成 = [(re.compile(式, re.I), 算) for 式, 算 in (('\\ba couple (?:of )?dozen\\b', lambda m: '24'), (f'\\b(?P<n>{_小}) dozen and (?:a|one) half\\b', lambda m: str(_幾(m['n']) * 12 + 6)), (f'(?<!the )(?<!first )(?<!last )\\b(?P<n>two|three|four|five|six|seven|eight|nine) score(?: and (?P<又>{_小}))?(?= [a-z]+)(?! (?:points?|goals?|runs?|an?|the|more|less|fewer|as)\\b)', lambda m: str(_幾(m['n']) * 20 + (_幾(m['又']) if m['又'] else 0))), (f'\\b(?P<n>{_小}) and (?:a|one) half(?= [a-z]+s\\b)', lambda m: f"{_幾(m['n'])}.5"), ('(?<=[a-z], )(?P<n>one|two|three|four|five|six|seven|eight|nine)-(?P<d>half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?)(?![\\w-])', lambda m: f"{_幾(m['n'])}/{_數詞表.分母字[m['d'].lower()]}"))]
+
+def _幾(w: str) -> int:
+    return int(w) if w.isdigit() else 1 if w.lower() in ('a', 'an') else _個[w.lower()]
+
+def 合成一個數(q: str) -> str:
+    for 式, 算 in _合成:
+        q = 式.sub(算, q)
+    return q
+
+def 大數字(q, 起=10):
+    出, i = ([], 0)
+    for m in _RE大.finditer(q):
+        新 = 數字詞(m[0])
+        頭 = not q[:m.start()].strip() or q[:m.start()].rstrip()[-1] in '.?!:;"“'
+        if not 新.isdigit() or int(新) < 起 or 'dozen' in m[0].lower() or _RE第幾尾.match(q, m.end()) or (m[0][0].isupper() and (not 頭)):
+            continue
+        出.append(q[i:m.start()] + 新)
+        i = m.end()
+    return ''.join(出) + q[i:]
 
 def 數字詞(s):
     分 = lambda m: f"{_個[m.group(1).lower()]}/{_分母值[m.group(2).lower().rstrip('s') if m.group(2).lower() not in ('halves',) else 'half']}"

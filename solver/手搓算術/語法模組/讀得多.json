@@ -1,0 +1,4 @@
+{
+ "說明": "讀得多 用的字（視窗opus1號 2026-12-27）。每一個：拿掉這幾個字答案不動，就是沒讀到每個都有。Each tile measures 50 cm 句首的不算：拿掉 Each 意思沒變。",
+ "每一個": "(?i) (?:to|in|at|for|on|from|out of|of) (?:each|every)\\b(?: (?!of\\b)[a-z]+(?= *[.,?]))?"
+}

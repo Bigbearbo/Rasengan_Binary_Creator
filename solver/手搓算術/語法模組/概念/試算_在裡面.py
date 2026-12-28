@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
+import re
 from math import prod
 import 螺旋語 as 語
+from 基本.查 import 字式
 from . import 在裡面, 放在一起, 有一群, 每一個裡面, 總共
 
 def 答(題: str) -> tuple:
@@ -10,6 +12,8 @@ def 答(題: str) -> tuple:
     if len(句) < 2 or not 句[-1].endswith('?') or sum((x.endswith('?') for x in 句)) != 1:
         return (None, '不歸它', [])
     底 = [基本.讀(x) for x in 句]
+    if (旁 := 說的是旁邊(句)):
+        return (None, 旁, [])
     原 = 放在一起.讀全(底[:-1]) + 每一個裡面.讀全(底[:-1])
     if not any((語.種類(x) in ('集', '每份') for x in 原)):
         return (None, '不歸它', [])
@@ -17,10 +21,21 @@ def 答(題: str) -> tuple:
     try:
         盤 = 在裡面.讀全(底[:-1])
         盤.問到, 盤.第幾句 = ([], len(底))
+        盤.動過 = any((d['類'] not in ('是', '有') for x in 底[:-1] for d in 語.取欄(x, '類')))
         值 = _問(盤, 在裡面._句(底[-1], 盤))
     except 在裡面.不懂 as e:
         return (None, str(e), 行們)
     return (str(值), '', 行們 + 盤.說() + 盤.問到)
+
+def 說的是旁邊(句: list) -> str:
+    from 基本.共用 import 表
+    旁 = {*表()['在的介詞']} - {*表()['裝得下的介詞']}
+
+    def 哪些(x):
+        字 = re.findall('[a-z]+', x.lower())
+        return {(w, 字[i + 2]) for i, w in enumerate(字[:-2]) if w in 旁 | {*表()['裝得下的介詞']} and 字[i + 1] in ('the', 'a', 'an', 'his', 'her', 'their', 'its')}
+    問 = 哪些(句[-1])
+    return next((f'{w} the {物} 不是 {q} the {物}' for x in 句[:-1] for w, 物 in 哪些(x) for q, 地 in 問 if 物 == 地 and w != q and {w, q} & 旁), '')
 
 def _還在(y) -> bool:
     return not any((z == 在裡面.外 or z.怎麼走 in ('拿走', '沒了') for z in y.往外()))
@@ -41,6 +56,8 @@ def _問(盤, s) -> int:
         raise 不懂('問的不是有幾個')
     if 語.取欄(s.行們, '沒讀') or any((d['情形'] == '沒做' for d in 語.取欄(s.行們, '動'))) or {a['角色'] for a in s.角 if a['號'] == 號 and (not (a['角色'] == '時' and s.字.get(a['誰']) in 在裡面.字表['現在']))} - {'主', '受', '處', '剩', '共'}:
         raise 不懂('問句有話沒看懂')
+    if any((re.fullmatch(字式('一開始'), d['原字'] if '原字' in d else d['修'], re.I) for d in 語.取欄(s.行們, '修') if d['號'] == 號)) and 盤.動過:
+        raise 不懂('問的是一開始，這裡只知道後來有幾個')
     剩, 共 = (bool(s.誰(號, '剩')), bool(s.誰(號, '共')))
     if 剩 and (not any((x.怎麼走 for x in 盤.堆們))):
         raise 不懂('問剩幾個，可是沒有東西拿走')

@@ -1,0 +1,87 @@
+{
+ "說明": "分段價.py 用的字（視窗opus2號 2026-12-27）。每一格是幾種說法；括號裡的是要拿的數。要多認一種說法就加一個。",
+ "前幾個": [
+  "first (\\d+) (?!of\\b)([a-z]+)",
+  "first (?!\\d|come|time|day of|place|one of)([a-z]+)\\b"
+ ],
+ "再多的": [
+  "(?:each|every|per|an?|any|all) (?:additional|extra|further|other|more) [a-z]+",
+  "additional [a-z]+",
+  "(?:each|every|all)(?: [a-z]+){0,2} (?:after|beyond|over|past|above) (?:that|the first|those)",
+  "(?:after|beyond|over|past|above) (?:that|the first(?: \\d+)?|those)\\b",
+  "the rest\\b",
+  "there ?after\\b",
+  "from then on\\b",
+  "overtime\\b",
+  "any (?:hours?|time) (?:over|beyond|past)",
+  "later (?:hours?|days?|[a-z]+s)\\b",
+  "overtime hours?\\b",
+  "(?:copies|hours|miles|minutes|days|units|items) (?:after|over|beyond) (?:that|\\d+)"
+ ],
+ "不到": [
+  "(?:fewer|less) than (\\d+)",
+  "under (\\d+)",
+  "below (\\d+)"
+ ],
+ "至多": [
+  "(?:at most|up to|no more than) (\\d+)",
+  "(\\d+) [a-z ]*?or (?:fewer|less)\\b"
+ ],
+ "至少": [
+  "(?:at least|no fewer than|no less than) (\\d+)",
+  "(\\d+) (?:[a-z]+ )?or more\\b"
+ ],
+ "超過": [
+  "(?:more than|over|above) (\\d+)"
+ ],
+ "送": [
+  "(?:buy|buys) (\\d+)(?: [a-z]+)?,? (?:and |you |then )*gets? (\\d+)(?: extra| more| additional)?(?: [a-z]+)? (?:for )?free\\b",
+  "for every (\\d+) [a-z]+ (?:you|he|she|they|a customer|customers) (?:buy|buys|purchase),? (?:you|he|she|they|a customer|customers) (?:get|gets|receive|receives) (\\d+)(?: [a-z]+)? (?:for )?free\\b"
+ ],
+ "送反": [
+  "(\\d+) free [a-z]+ (?:for|with) every (\\d+) [a-z]+(?: (?:bought|purchased|you buy|sold))?\\b"
+ ],
+ "問共": [
+  "what is the total\\b",
+  "how (?:much|many (?:dollars|cents))\\b",
+  "what (?:is|was|will be|would be) the (?:total |final |whole |energy |weekly |monthly )?(?:bill|cost|price|charge|fee|fare|amount|pay|wages?|earnings|payment)",
+  "what (?:does|do|did|will|would|is|are) .+ (?:pay|cost|earn|paid|charged)\\b",
+  "^(?:[a-z]+ ){1,2}(?:the|his|her|their|its) (?:[a-z]+ ){0,2}(?:bill|cost|price|charge|fee|fare|amount|pay|wages?|earnings|payment)\\b"
+ ],
+ "不問": [
+  "how much (?:more|less|cheaper)\\b",
+  "save[sd]?\\b",
+  "change\\b",
+  "left\\b",
+  "difference\\b",
+  "each\\b",
+  "per\\b",
+  "average\\b"
+ ],
+ "包含": [
+  "(?:includes?|covers?|gives?|comes? with|contains?|offers?) (?:up to )?(\\d+) ([a-z]+)"
+ ],
+ "接著幾個": [
+  "next (\\d+) ([a-z]+)"
+ ],
+ "幾倍價": [
+  "(time and a half|double time|triple time|(?:double|triple|twice|half|\\d+(?:\\.\\d+)? times) (?:that|the|his|her|their|this|its)(?: [a-z]+)? (?:rate|pay|wages?|amount|price|fee|charge))"
+ ],
+ "不滿一個也算": [
+  "or (?:any )?(?:part|fraction) (?:of (?:one|1|it|an? [a-z]+|that)|thereof)",
+  "or portion (?:of (?:one|1)|thereof)"
+ ],
+ "看整筆": [
+  "orders?\\b",
+  "groups?\\b",
+  "when (?:you|he|she|they|a customer|customers) (?:buy|buys|order|orders)",
+  "if (?:you|he|she|they|a customer|customers) (?:buy|buys|order|orders)",
+  "purchases? of"
+ ],
+ "問能拿幾個": [
+  "how many (?!dollars|cents)[a-z]+ can [^?]*(?:get|buy|obtain|receive|take home)[^?]* (?:for|with|by paying for)"
+ ],
+ "免費幾個": [
+  "(?:exactly |only )?(\\d+)(?: of (?:the|them|those)| (?:item|one|unit|piece)s?)?(?: [a-z]+)? (?:is|are) free\\b"
+ ]
+}

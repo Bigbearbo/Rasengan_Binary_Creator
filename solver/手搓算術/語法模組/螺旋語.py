@@ -6,6 +6,8 @@ import time
 from pathlib import Path
 表檔 = Path(__file__).resolve().parent / '螺旋語版本表.json'
 _快: dict = {}
+if getattr(re, '_MAXCACHE', 0) and re._MAXCACHE < 6000:
+    re._MAXCACHE = 6000
 
 def 版本表() -> dict:
     今 = time.monotonic()
@@ -17,8 +19,11 @@ def 版本表() -> dict:
     return _快['表']
 
 def 格式(版: int | None=None) -> dict:
+    if 版 is None and _快.get('現') and (time.monotonic() < _快['下次看']) and (_快['檔'] is 表檔):
+        return _快['現']
     表 = 版本表()
-    return 表['格式'][str(版 or 表['現行格式'])]
+    _快['現'] = 表['格式'][str(表['現行格式'])]
+    return 表['格式'][str(版)] if 版 else _快['現']
 
 def 詞版(詞: str):
     d = 版本表()['詞'].get(詞)
@@ -53,17 +58,34 @@ def _換格式(x: str, 從: int, 到: int) -> str:
         return 新['行頭'][種] + 身
     值 = dict(zip(舊['欄'][種], 身.split(舊['分隔'], len(舊['欄'][種]) - 1)))
     return 新['行頭'][種] + 新['分隔'].join((值.get(k, '') for k in 新['欄'][種]))
+_種過: dict = {}
 
 def 種類(x: str, 格: int | None=None) -> str:
-    return next((k for k, 頭 in 格式(格)['行頭'].items() if x.startswith(頭)), '事實')
+    if 格 is not None:
+        return next((k for k, 頭 in 格式(格)['行頭'].items() if x.startswith(頭)), '事實')
+    頭們 = 格式()['行頭']
+    if _種過.get('頭們') is not 頭們 or len(_種過) > 20000:
+        _種過.clear()
+        _種過['頭們'] = 頭們
+    if (有 := _種過.get((x,))) is None:
+        有 = _種過[x,] = next((k for k, 頭 in 頭們.items() if x.startswith(頭)), '事實')
+    return 有
 
 def 取(行們: list[str], 種: str) -> list[str]:
     頭 = 格式()['行頭'][種]
     return [x[len(頭):] for x in 行們 if x.startswith(頭)]
+_取過: dict = {}
 
 def 取欄(行們: list[str], 種: str) -> list[dict]:
-    頭 = 格式()['行頭'][種]
-    return [拆(x)[1] for x in 行們 if x.startswith(頭)]
+    f = 格式()
+    if _取過.get('格') is not f or len(_取過) > 4000:
+        _取過.clear()
+        _取過['格'] = f
+    鍵 = (種, tuple(行們))
+    if (有 := _取過.get(鍵)) is None:
+        頭 = f['行頭'][種]
+        有 = _取過[鍵] = [拆(x)[1] for x in 鍵[1] if x.startswith(頭)]
+    return [dict(d) for d in 有]
 _拆過 = {}
 帶乘號的 = {'數', '成', '份'}
 

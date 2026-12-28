@@ -85,10 +85,10 @@ def _問(料: 看, 行們, 料們) -> str:
     for w in list(字):
         if w not in 全 and w.startswith('un') and (_根(w[2:]) in 全) and (not 否):
             字, 否 = (字 - {w} | {_根(w[2:])}, True)
-    from 常識.兩半 import 另一半, 還有別種
+    from 常識.兩半 import 另一半, 成敗的另一個, 還有別種
     寫法 = {**{_根(v['原字']): v['原字'].lower() for v in 料.動們}, **{_根(d['原字']): d['原字'].lower() for d in 料.全部('字')}}
     for w in list(字):
-        if w not in 全 and len((反 := {x for x in 另一半(寫法.get(w, w)) if _根(x) in 全 or x in 全})) == 1 and (not 否):
+        if w not in 全 and len((反 := {x for x in {*另一半(寫法.get(w, w)), *成敗的另一個(w)} if _根(x) in 全 or x in 全})) == 1 and (not 否):
             那半 = next((x for x in (*反, *map(_根, 反)) if x in 全))
             if 還有別種(寫法.get(w, w)) and any((從 == '群1' and 那半 not in 樣 for 從, 樣, _ in 份.values())):
                 raise 不懂('另外還有別種樣子，不是兩半')
@@ -129,6 +129,9 @@ def _問(料: 看, 行們, 料們) -> str:
         raise 不懂(f"問句有沒見過的字：{'、'.join(sorted(生))}")
     全樣 = {w for _, 樣, _ in 份.values() for w in 樣} - {'不'}
     要 = 字 & 全樣
+    首地 = {首料.名(x) for x in 首料.卡 if x != 首號} - {''}
+    if 要 and 要 <= 首地 and (not 否) and all((int(d['句']) != int(群['句']) for d in 語.取欄(行們, '份') if 要 & {*d['樣'].split()})) and all((樣 - 要 - {'不'} for _, 樣, _ in 份.values() if 要 & 樣)):
+        要 = set()
     別 = {料2.名(x) for 料2 in 料們 for x in 料2.卡 if 料2.名(x) not in 首料.飾(首號) and (not _同群(群['名'], 料2.名(x))) and any((_整數(n['值']) and n['怎麼跟'] == '幾個' for n in 料2.數.get(x, []))) and (料2.型別(x) not in _度量)} - 全樣 - {群['名'], ''}
     if h in 料.卡 and 料.名(h) in 別:
         raise 不懂(f'問的是另一群：{料.名(h)}')
@@ -165,9 +168,12 @@ def _問(料: 看, 行們, 料們) -> str:
         原飾 = set().union(*(首料.飾(x) for x in 首料.卡 if 首料.名(x) == 群['名']))
         if h in 料.卡 and 料.飾(h) - 原飾:
             raise 不懂(f"{'、'.join(sorted(料.飾(h) - 原飾))} 的沒說")
-        if (外 := {w for w in 料.全字() - {'be', 'have', 'do'} - _通稱 - _不算樣 - 用處的字('合起來') - 用處的字('全部') if w not in set().union(*(x.全字() for x in 料們[:int(群['句'])])) and (not _大類(w, 群['名'])) and (w not in 同問)}):
+        if (說的樣 := ({_根(料.卡[x]['原字']) for a in 料.類 if 料.類[a] == '是' for x in 料.誰(a, '樣') if x in 料.卡 and x.startswith('字')} - 原飾 - {'many', 'much', 'how', 'there'} - _通稱 - _不算樣 - _剩)):
+            raise 不懂(f"{'、'.join(sorted(說的樣))} 的沒說")
+        推的 = not any((n['值'] == 群['值'] for 料2 in 料們 for n in 料2.全部('數')))
+        if (外 := {w for w in 料.全字() - {'be', 'have', 'do', *(('there',) if 推的 else ())} - _通稱 - _不算樣 - 用處的字('合起來') - 用處的字('全部') if w not in set().union(*(x.全字() for x in 料們[:int(群['句'])])) and (not _大類(w, 群['名'])) and (w not in 同問)}):
             raise 不懂(f"問句的 {'、'.join(sorted(外))} 沒說過")
-        if not 否 and (not 字 & _剩) and (not 原 & {'neither', 'now', 'left', 'still'}) and all((料2.類[a] not in _變動 | {'放'} or 料2.動的.get(a, {}).get('情形') in ('能', '不能') for 料2 in 料們[1:] for a in 料2.類)):
+        if not 否 and (not 字 & _剩) and (not 原 & {'neither', 'now', 'left', 'still'}) and all((推的 and 料2.類[a] == '移動' or 料2.類[a] not in _變動 | {'放'} or 料2.動的.get(a, {}).get('情形') in ('能', '不能') for 料2 in 料們[1:] for a in 料2.類)):
             if 全樣 & {'on', 'off'}:
                 raise 不懂('問全部還是開著的，看不出來')
             return ('問', '群1', '是')
@@ -356,6 +362,7 @@ def 答(題: str) -> tuple:
         if len(們) != 1 or 料.修.get(們[0]) or 料.卡[們[0]].get('原形') != 語.取欄(行們, '整')[0]['名'] or (d['號'] in 份 and 份[d['號']][0] != '群1'):
             return (None, '占的是哪一群的幾成，看不出', 行們)
         v = v / 總 * 100
+        return (str(v), '｜'.join(問的), 原行) if 0 <= v <= 100 else (None, f'占超過全部：{v}', 行們)
     elif 要:
         return (None, f'問的不是幾個：{要[0]}', 行們)
     elif any((n['值'] == 'x' and 'fraction' in n['原字'].lower() for n in 語.取欄(底[-1], '數'))):

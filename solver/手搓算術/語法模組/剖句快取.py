@@ -7,8 +7,10 @@ import sqlite3
 import threading
 from collections import OrderedDict
 import 引擎請求開關 as _請求
+import 載入
 上限 = int(os.environ.get('剖句快取筆', '4000') or 4000)
 預設檔 = '__internal__/剖句.sqlite'
+磁碟上限 = 3 * 10 ** 9
 _快: 'OrderedDict[tuple, object]' = OrderedDict()
 _身分: dict = {}
 _統 = {'中': 0, '磁中': 0, '未中': 0, '略過': 0, '寫': 0}
@@ -43,7 +45,7 @@ def _連():
     if '連' in _庫 or _庫.get('壞'):
         return _庫.get('連')
     try:
-        p = os.environ.get('剖句快取檔') or 預設檔
+        p = os.environ.get('剖句快取檔') or 載入.參數('剖句快取檔', 預設檔)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         c = sqlite3.connect(p, timeout=10, check_same_thread=False, isolation_level=None)
         c.execute('PRAGMA journal_mode=WAL')
@@ -77,7 +79,7 @@ def 存():
     if not _待寫:
         return
     c = _連()
-    if c is None:
+    if c is None or c.execute('PRAGMA page_count').fetchone()[0] * c.execute('PRAGMA page_size').fetchone()[0] > 磁碟上限:
         _待寫.clear()
         return
     try:

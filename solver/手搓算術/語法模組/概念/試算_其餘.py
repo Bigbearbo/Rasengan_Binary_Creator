@@ -45,6 +45,8 @@ def 答(題: str) -> tuple:
         if 全['怎麼跟'] != '幾個' or any((k == k0 and n['怎麼跟'] == '幾個' for k, _, n in 份)) or any((n['怎麼跟'] == '幾個' and 種(k, n) != 種(k0, 全) for k, _, n in 份)):
             raise 不乘('後面那幾個是不是裡面的，看不出來')
         料, h = (料們[-1], 問[0][2]['跟'])
+        if any((d['級'] == '比較' for d in 料.全部('字'))):
+            raise 不乘('問的不是其餘那一種')
         if not ({料.字(h).lower(), 料.卡.get(h, {}).get('原形', '').lower()} | {m['修'].lower() for m in 料.修.get(h, [])}) & 是什麼 - {''}:
             raise 不乘('問的不是其餘那一種')
         剩 = int(全['值']) - sum((int(n['值']) for _, _, n in 份))

@@ -219,7 +219,7 @@ def 文法部件_原形(w: str) -> str:
     return (詞形.查動詞(w) or {}).get('原形') or w
 
 def _幾成(d) -> bool:
-    return '/' in d['值'] and '$' not in d['原字'] or '%' in d['原字']
+    return '/' in d['值'] and '$' not in d['原字'] or '%' in d['原字'] or (d['值'] == 'x' and 'percent' in d['原字'])
 
 def _一動(句: _句, 號: str) -> list:
     動, 表, 出 = (句.動[號], 字表(), [])
@@ -297,7 +297,7 @@ def _一動(句: _句, 號: str) -> list:
 
     def 價(值, 哪, 處, 用, 價法=''):
         if not 配 and (not any((句.是價(u) for u in 用))) and (not any((d['角色'] == '價' for d in 句.角們(號) if d['誰'] in 用))):
-            手上 = 句.是.get(號) in ('有', '拿到', '交出去', '用掉', '給') and 價法 != 'for' or 原形 in ('spend', 'pay')
+            手上 = 句.是.get(號) in ('有', '拿到', '交出去', '用掉', '給') and 價法 != 'for' or 原形 in ('spend', 'pay') or '大家分' in 字的用處(原形)
             出.append(件(處, ('沒用', f'{值} 元沒有配到東西，是人手上的錢，歸移轉') if 手上 else ('疑', f'{值} 元是哪樣東西的，沒讀到', '待認領金額'), {號, *用}))
             return
         nonlocal 東, 合
@@ -502,7 +502,7 @@ def _全部(行們: list) -> tuple:
     出 = [x if x.行[0] != '變價' or 句.說的是錢() else 件(x.位, ('沒用', f'{x.行[2]} 看不出說的是錢'), x.用) for x in 出]
     出 = [件(x.位, ('疑', f'{界[x.位 % 1000]}：不是剛好這麼多', '不是剛好'), x.用) if x.行[0] in ('價', '變價') and x.位 % 1000 in 界 else x for x in 出]
     for n in 句.數:
-        if (_幾成(n) or '$' in n['原字'] or 句.是錢(n['跟'])) and '一個' not in 字的用處(n['原字']) and (int(n['位']) not in 用過) and (not (n['怎麼跟'] == '倍' and (not 句.說的是錢()))):
+        if (_幾成(n) or '$' in n['原字'] or 句.是錢(n['跟'])) and '一個' not in 字的用處(n['原字']) and (int(n['位']) not in 用過) and (not (n['怎麼跟'] == '倍' and (not 句.說的是錢()))) and (not ('$' not in n['原字'] and n['怎麼跟'] == '幾個' and (句.卡.get(n['跟'], {}).get('型別') == '度量') and (not any((句.是錢(x) or 句.是價(x) for x in 句.卡))))):
             身上 = any((d['角色'] == '帶' and (句.是.get(d['號']) in ('移動', '交出去', '用掉', '用錢換出去') or (句.卡.get(d['號'], {}).get('型別') == '地方' and '移動' in 句.是.values())) for d in 句.角 if d['誰'] == n['跟']))
             自己的 = _幾成(n) and n['怎麼跟'] == '其中' and 句.是錢(n['跟']) and any((d['號'] == n['跟'] and d['角色'] == '屬' for d in 句.角))
             出.append(件(int(n['位']), ('沒用', f"{n['原字']} 是手上的錢的幾分之幾，歸幾成") if 自己的 else ('沒用', f"{n['值']} 元是人手上的錢，歸移轉") if 身上 else ('疑', f"{n['原字']} 沒讀到是什麼", '分不清' if _幾成(n) else '待認領金額'), {n['跟']}))

@@ -42,6 +42,58 @@ def _讀不在(句: str, 問: str):
     if not m or (m['處'] and (not re.search(f"\\b{m['處']}\\b", 問, re.I))):
         return None
     return f"{_值(m['n'])} {m['of'] or 'of them'} were taken away."
+
+def 來了幾個(題: str) -> str:
+    import 題文正規
+    格, 句們 = (_詞['不在'], 題文正規.切句(題))
+    *身, 問 = 句們 or ['']
+    m = re.fullmatch(f"(?i)how many (?P<x>{_名}) (?:{_be} {_或(格['問來了幾個'])}|came to (?:class|school|work))(?P<時> {_時})?\\?", 問.strip())
+    沒來 = re.compile(f"(?i)^(?P<頭>(?P<n>{_數})(?: {_名}| of (?:them|the {_名}))?) (?:{_be} )?{_或(格['沒來上課'])}$")
+    中 = [(i, k) for i, x in enumerate(身) if (k := 沒來.match(_去時間(x)))]
+    if not m or len(中) != 1 or re.search(格['以前'], 身[中[0][0]], re.I) or (問.lower().split()[-1].startswith('there') and (not m['時'])):
+        return 題
+    i, k = 中[0]
+    return ' '.join([*身[:i], f"{k['頭']} are absent.", *身[i + 1:], f"How many {m['x']} are present?"])
+
+def 沒來的不用算(題: str) -> str:
+    import 接基本行
+    import 螺旋語 as 語
+    import 題文正規
+    格 = _詞['不在']
+    句們 = []
+    for x in 題文正規.切句(題):
+        m = re.fullmatch(f'(.*\\d.*?),? (?:but|and) ((?:\\d+|{_或(_整)}) .+)', x)
+        句們 += [f'{m[1]}.', m[2]] if m else [x]
+    if len(句們) < 3 or not 句們[-1].endswith('?'):
+        return 題
+    沒來 = re.compile(f"(?i)^(?P<n>{_數})(?: (?P<x>{_名})| of (?:them|the (?P<y>{_名})))? (?:{_be} (?:(?:sick|ill|injured|hurt|tired|busy) and )?)?{_或([*格['沒來上課'], *格['沒去'], *格['樣子'], *格['動作']])}$")
+    也許 = re.compile(f"(?i)^(?P<n>{_數})(?: (?P<x>{_名})| of (?:them|the (?P<y>{_名})))? (?:{_be} )?(?:{'|'.join(格['也許沒去'])})$")
+    中 = [(i, m) for i, x in enumerate(句們[:-1]) if (m := (沒來.match(_去時間(x)) or (re.match('The (?:rest|others)\\b', 句們[i + 1]) and 也許.match(_去時間(x)))))]
+    if len(中) != 1 or 中[0][0] == 0:
+        return 題
+    i, m = 中[0]
+    if i == len(句們) - 2:
+        return ' '.join([*句們[:i], f"{m['n']} {誰} are absent.", f'How many {誰} are present?']) if (誰 := (m['x'] or m['y'])) and re.fullmatch(格['問來了'], 句們[-1]) and (句們[-1].split()[2] == 誰) and (not re.search('(?i)\\b(?:absent|go|went|come)\\b', ' '.join(句們[:i]))) else 題
+    前, 誰 = (接基本行.基本行(句們[i - 1]), m['x'] or m['y'])
+    詞 = {d['號']: d for d in 語.取欄(前, '詞')}
+    數 = [d for d in 語.取欄(前, '數') if d['值'].isdigit() and d['位'] and (d['原字'].lower() not in ('a', 'an'))]
+    if len(數) != 1 or 數[0]['跟'] not in 詞 or 詞[數[0]['跟']]['型別'] not in ('人', '一群人', '動物') or (_值(m['n']) >= int(數[0]['值'])):
+        return 題
+    群 = 詞[數[0]['跟']]['原字']
+    if 誰 and 誰.lower() != 群.lower() or (re.match(f'(?i)how many (?:[a-z]+ )?{群}\\b', 句們[-1]) and (not re.search('\\b(?:each|every|per)\\b', 句們[-1]))):
+        return 題
+    起 = int(數[0]['位'])
+    新 = 句們[i - 1][:起] + str(int(數[0]['值']) - _值(m['n'])) + 句們[i - 1][起 + len(數[0]['原字']):]
+    後 = [re.sub(格['後面說的是來的'], '', re.sub('^' + 格['來的那些'], f'The {群}', x)) for x in 句們[i + 1:]]
+    return ' '.join([*句們[:i - 1], 新, *後])
+
+def 本來有一些(題: str) -> str:
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    m = re.match(f'(?i)how many (?P<x>{_名}) were (?:there )?(?P<哪>(?:in|on|at) the [a-z]+) (?:at first|to start with|in the beginning|originally)\\?$', 問)
+    if not m or not 身 or (not re.match(f"(?i){_數}(?: (?:more|new|other|of the))* {m['x']} ", 身[0])) or any((re.search(f'(?i)\\bthere {_be}\\b', x) and (not re.search('(?i)\\bnow\\b', x)) for x in 身)):
+        return 題
+    return ' '.join([f"There were some {m['x']} {m['哪']}.", *身, 問])
 _中 = _詞['其中']
 _修 = '[a-z][a-z-]*(?: [a-z][a-z-]*)?'
 _整體 = re.compile(f'^(?P<前>(?:.*? )??)(?P<n>{_數}) (?P<修>(?:[a-z-]+ )??)(?P<x>{_名})(?P<後>(?: (?!and\\b|or\\b)[a-z]+)*)$', re.I)
@@ -376,6 +428,11 @@ def _進出詞() -> tuple:
         for w in 表.get(格) or []:
             for v in 每句出事實._片語變化(w) if 格.endswith('原形') else (w,):
                 向.setdefault(v, 格[0])
+    import 移轉字
+    來們, 走們 = (移轉字.地方字('自己來'), 移轉字.地方字('自己走'))
+    for w in sorted(來們 ^ 走們):
+        for v in 每句出事實._片語變化(w):
+            向.setdefault(v, '得' if w in 來們 else '失')
     return (_或(向), 向, 去, 接)
 
 def 沒有人(字: str) -> bool:

@@ -116,7 +116,11 @@ def 拆界線(q: str) -> tuple[list, list[dict]]:
             if any((re.fullmatch('\\s+(?:[a-z]+\\s+)?', s[k + len(x['原字']):起]) for k, x in 數們.items() if k < 起)):
                 return (片, [])
             n = 數們[n起]
+            if 詞 == 'at least' and n['值'] == '1' and (any((u['哪種'] in ('每一個', '全部') for u in 語.取欄(行, '用處'))) or {d['原形'].lower() for d in 語.取欄(行, '字')} & __import__('概念.群和份', fromlist=['_代全'])._代全):
+                continue
             if 詞 in ('over', 'under', 'above', 'below') and n['跟'].rstrip('0123456789') in ('植物', '地方', '家具', '容器') and ([x['原形'] for x in 動] == ['be']) and (not s.lower().startswith('there')):
+                continue
+            if 詞 == 'over' and len(數們) > 1 and __import__('概念.試算_缺哪次', fromlist=['_是次'])._是次(next((x['原字'] for x in 語.取欄(行, '詞') if x['號'] == n['跟']), '')):
                 continue
             出.append({'片': i, '刪': (起, n起), '起': n起, '迄': n起 + len(n['原字']), '種': d['哪種'], '詞': 詞, '值': n['值'], '原': n['原字']})
         for m in re.finditer('(?i)\\s+(' + '|'.join(map(re.escape, 後說)) + ')\\b(?=\\s*(?:[.,!]|[a-z]))', s):
@@ -194,6 +198,16 @@ def _數(x):
         return None
 
 def 答(q: str, 解) -> dict:
+    r = _照約略答(q, 解)
+    if not isinstance(r, dict) or r.get('判') == '答' or (not (拆(q)[1] or 拆界線(q)[1])):
+        return r
+    原 = 解(q)
+    return 原 if isinstance(原, dict) and 原.get('判') == '答' and ('求符合｜' in str(原.get('表'))) else r
+
+def _照約略答(q: str, 解) -> dict:
+    import 分段價
+    if 分段價.看幾個定價(q):
+        return 解(q)
     if (界 := _答界線(q, 解)):
         return 界
     淨, 記 = 拆(q)

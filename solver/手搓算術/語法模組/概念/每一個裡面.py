@@ -35,11 +35,11 @@ def _要(原形) -> bool:
 class _句:
 
     def __init__(self, 行, i):
-        self.料, self.i = (查行(行), i)
+        self.行, self.料, self.i = (行, 查行(行), i)
         self.詞 = {d['號']: d for d in self.料.全部('詞')}
         self.每 = {n['跟'] for n in self.料.全部('數') if 數是(n, '每一個') and n['跟']}
         self.角 = self.料.全部('角')
-        self.動位 = {v['號']: int(v['位']) for v in self.料.動們}
+        self.動位 = {v['號']: int(v['位'] or 0) for v in self.料.動們}
         self.動原 = {v['號']: v['原形'] for v in self.料.動們}
         self.不帶 = {(d['號'], d['誰'], d['數的位']) for d in self.料.全部('不帶')}
 
@@ -68,7 +68,7 @@ class _句:
         return {m['修'].lower() for m in self.料.修.get(號, [])}
 
 def _是時間(s, 號) -> bool:
-    return s.料.是一段(號) and any((d['誰'] == 號 and d['角色'] == '每' for d in s.角))
+    return s.料.是一段(號) and any((d['誰'] == 號 and (d['角色'] == '每' or (d['角色'] == '久' and 號 in s.每)) for d in s.角))
 
 def _是次(s, 號) -> bool:
     return s.料.型別(號) == '時間' and any((d['誰'] == 號 and d['角色'] == '每' for d in s.角))
@@ -93,6 +93,10 @@ def _那個(前們, 不是):
 
 def 是一份的那格(料: 查行, 角: dict) -> bool:
     return (角['角色'], 角['寫的']) == ('處', '變成幾份') or ((角['角色'], 角['寫的']) == ('主', '省動詞') and any((n['怎麼跟'] == '一份' and n['值'] == '1' for n in 料.數.get(角['誰'], []))))
+
+def _中文說一般的(s, 動, 底) -> bool:
+    數們 = s.料.數.get(底, [])
+    return not s.動原.get(動, '').isascii() and ([(n['怎麼跟'], n['值']) for n in 數們] == [('一份', '1')] or (not 數們 and s.詞[底]['型別'] == '動物'))
 
 def _配(s: _句, 前們, 別們=()) -> list:
     出, 用 = ([], set())
@@ -159,6 +163,8 @@ def _配(s: _句, 前們, 別們=()) -> list:
             for 物 in 有數:
                 for x in 底們:
                     收(s, x, 物, 動, 並=底們)
+        elif _句尾每(s, 動) and any((s.位(x) > max(map(s.位, 有數), default=0) and s.幾(x) for x in s.角色(動, '價'))):
+            pass
         elif _句尾每(s, 動):
             if len(們['受']) == len(們['帶']) == 1 and s.幾(們['帶'][0]):
                 收(s, 們['受'][0], 們['帶'][0], 動)
@@ -173,11 +179,11 @@ def _配(s: _句, 前們, 別們=()) -> list:
                 else:
                     for 底 in 別 or 主:
                         收(s, 底, 物, 動, 並=別 or 主)
-        if s.料.類[動] == '有' and len(們['主']) == 1 and (們['主'][0] in s.詞) and s.單(們['主'][0]) and (們['受'] == 有數) and (len({s.名(x) for x in 有數}) == len(有數)):
+        if s.料.類[動] == '有' and len(們['主']) == 1 and (們['主'][0] in s.詞) and (s.單(們['主'][0]) or _中文說一般的(s, 動, 們['主'][0])) and (們['受'] == 有數) and (len({s.名(x) for x in 有數}) == len(有數)):
             底 = 們['主'][0]
             形容 = any((d['號'] == 動 and d['角色'] == '主' and (d['依據'] == '前面那個名詞') for d in s.角))
-            現在 = any((v['號'] == 動 and v['時態'] == '現在' for v in s.料.動們))
-            if s.詞[底]['型別'] not in ('人', '一群人', '地方', '時間', '錢', '度量') and (形容 and _能裝(s.名(底)) or (現在 and (not 形容) and any((p.名(x) == s.名(底) and (p.詞[x]['單複'] == '多' or x in p.每) for p in 別們 for x in p.詞)))) and (not any((d['號'] == 底 for d in s.料.全部('團體')))):
+            現在 = any((v['號'] == 動 and (v['時態'] == '現在' or not v['原字'].isascii()) for v in s.料.動們))
+            if s.詞[底]['型別'] not in ('人', '一群人', '地方', '時間', '錢', '度量') and (形容 and _能裝(s.名(底)) or (現在 and (not 形容) and any((p.名(x) == s.名(底) and (p.詞[x]['單複'] == '多' or x in p.每 or p.幾(x) not in (None, '1')) for p in 別們 for x in p.詞)))) and (not any((d['號'] == 底 for d in s.料.全部('團體')))):
                 for 物 in 有數:
                     收(s, 底, 物, 動)
         for 底 in 們['受']:
@@ -261,6 +267,10 @@ def _均分(s: _句, 前們):
         受 = s.角色(動, '受')
         if not (s.修(動) & 字表['均分'] or any((s.修(x) & 字表['均分'] for x in 受))) or not 受:
             continue
+        if s.料.類[動] == '做出' and s.幾(受[0]) and (s.詞.get(受[0], {}).get('單複') == '多') and s.修(受[0]) & 字表['一樣的']:
+            continue
+        if s.料.類[動] not in ('有', '是', '放', '移動') and s.幾(受[0]) and (s.詞.get(受[0], {}).get('型別') == '容器') and (s.詞[受[0]]['單複'] == '多') and (s.動原[動] not in 分的動詞()) and (not s.角色(動, '處', '到', '間', '分', '帶')):
+            continue
         物 = (s, 受[0])
         if not s.幾(受[0]) and (前 := _那個([*前們, s], {s.名(x) for c in ('處', '到', '間', '分') for x in s.角色(動, c)})):
             物 = 前 if s.料.是代(受[0]) or not any((p.名(x) == s.名(受[0]) for p in 前們 for x in p.詞)) else (s, 受[0])
@@ -271,6 +281,8 @@ def _均分(s: _句, 前們):
             return (s, [*主們, *同伴], *物)
         if len(主們) > 1 and (not 收) and (not any((s.角色(動, c) for c in ('處', '到', '間', '分')))):
             return (s, 主們, *物)
+        if not 收 and any((x in s.詞 and s.詞[x]['單複'] == '多' and (not s.幾(x)) and (not x.startswith(_像人)) for x in s.角色(動, '到', '處'))):
+            continue
         底 = list(dict.fromkeys(收)) if len(set(收)) > 1 else [x for c in ('處', '到', '間', '內', '分') for x in s.角色(動, c) if x in s.詞 and s.幾(x) and (x != 受[0])] or [x for x in s.角色(動, '主') if x.startswith(_像人)]
         if 底:
             return (s, 底[:1] if s.幾(底[0]) and len(底) == 1 or not all((x.startswith(_像人) for x in 底)) else 底, *物)
@@ -282,12 +294,55 @@ def _均分(s: _句, 前們):
                 return (s, 主[:1], *物)
     return None
 
-def _分成(s: _句):
+def 一樣多說在(行: list) -> list:
+    s = _句(行, 1)
+    裝的多大 = {d['誰'] for d in s.角 if d['角色'] == '內' and s.詞.get(d['號'], {}).get('型別') == '容器'}
+    是 = [x for x in s.詞 if s.修(x) & 字表['一樣的'] and (not s.幾(x)) and (x not in 裝的多大) and (s.名(x) in 字表['一樣的是'] or any((n['值'] in 字表['一樣的是'] for n in s.料.數.get(x, []))))]
+    return [(x, next((v for v, 類 in s.料.類.items() if 類 in ('有', '拿到') and x in s.角色(v, '受')), '')) for x in 是]
+
+@lru_cache(None)
+def 分的動詞() -> frozenset:
+    from 詞網帳 import wn
+    return frozenset((x for 義 in ('divide.v.01', 'share.v.01', 'share.v.02', 'distribute.v.01') for x in wn.synset(義).lemma_names()))
+
+@lru_cache(None)
+def 是一堆(原形) -> bool:
+    from 詞網帳 import wn
+    return _能裝(原形) or any((p.name() == 'group.n.01' for x in wn.synsets(原形, 'n') for q in x.hypernym_paths() for p in q))
+
+def _說一樣多(s, 動, 底) -> bool:
+    return bool(s.修(動) & 字表['均分'] or s.修(底) & (字表['均分'] | 字表['一樣的']) or (一樣多說在(s.行) and (not any((d['角色'] == '比' for d in s.角)))))
+
+def _分成(s: _句, 前們=()):
     for 動 in s.料.類:
+        受 = s.角色(動, '受')
         進 = [d['誰'] for d in s.角 if d['號'] == 動 and (d['角色'] == '到' and d['依據'] == 'into' or (d['角色'] == '處' and d['依據'] == 'in' and (s.料.類[動] == '放')))]
-        物 = [x for x in s.角色(動, '受') if x in s.詞 and s.幾(x) or s.料.是代(x)]
+        物 = [x for x in 受 if x in s.詞 and s.幾(x) or s.料.是代(x)]
         if len(進) == len(物) == 1 and 進[0] in s.詞 and s.幾(進[0]) and (not s.單(進[0])) and (進[0] not in s.每) and (not s.角色(進[0], '內', '帶')) and (s.詞[進[0]]['型別'] not in ('時間', '度量', '錢', '人')):
-            return (進[0], 物[0])
+            return (進[0], s, 物[0])
+        堆 = [d['誰'] for d in s.角 if d['號'] == 動 and d['角色'] == '到' and (d['依據'] == 'into') and (d['誰'] in s.詞) and (s.詞[d['誰']]['單複'] == '多') and (s.詞[d['誰']]['型別'] != '容器') and 是一堆(s.名(d['誰']))]
+        if len(堆) == len(物) == 1 and 物[0] in s.詞 and (s.料.類[動] not in ('放', '移動')) and (not s.料.數.get(堆[0])) and (not s.角色(堆[0], '內', '帶')):
+            return (堆[0], s, 物[0])
+        那裡 = [d['誰'] for d in s.角 if d['號'] == 動 and d['角色'] == '主' and (d['寫的'] == '那裡有') and (d['誰'] in s.詞)]
+        if len(那裡) == len(物) == len(受) == 1 and 物[0] in s.詞 and s.幾(那裡[0]) and (s.詞[那裡[0]]['單複'] == s.詞[物[0]]['單複'] == '多') and (s.詞[那裡[0]]['型別'] not in ('時間', '度量', '錢', '人')) and (not s.角色(那裡[0], '內', '帶')):
+            return (那裡[0], s, 物[0])
+        if not 受 and len((坐 := s.角色(動, '主'))) == 1 and (s.料.卡.get(坐[0], {}).get('線索', s.詞.get(坐[0], {}).get('單複')) == '多'):
+            受 = 坐
+        份們 = [x for x in dict.fromkeys(s.角色(動, '到', '處', '間', '分')) if x in s.詞 and s.幾(x)]
+        份們 = 份們 or [d['誰'] for d in s.角 if len(受) == 1 and d['號'] == 受[0] and (d['角色'] == '帶') and (d['依據'] == 'into') and (d['誰'] in s.詞) and s.幾(d['誰'])]
+        自己 = [] if 份們 else [x for x in 受 if x in s.詞 and s.幾(x)]
+        份 = 份們 or 自己
+        if len(份) != 1 or s.單(份[0]) or 份[0] in s.每 or (s.詞[份[0]]['單複'] != '多') or (s.詞[份[0]]['型別'] in ('時間', '度量', '錢')) or (not _說一樣多(s, 動, 份[0])):
+            continue
+        if 份們:
+            if len(受) == 1 and 受[0] != 份[0]:
+                return (份[0], s, 受[0])
+            continue
+        主 = s.角色(動, '主')
+        if s.料.類[動] not in ('有', '是') and len(主) == 1 and (主[0] in s.料.卡) and (not 主[0].startswith(_像人) and (not s.料.是代(主[0])) or (s.詞[份[0]]['型別'] == '一群人' and s.料.卡[主[0]].get('線索', s.詞.get(主[0], {}).get('單複')) == '多')):
+            return (份[0], s, 主[0])
+        if s.詞[份[0]]['型別'] == '容器' and s.修(動) & 字表['均分'] or (s.料.類[動] == '做出' and (s.詞[份[0]]['型別'] in ('一群人', '容器') or 是一堆(s.名(份[0])))):
+            return (份[0], *(_那個([*前們, s], {s.名(份[0])}) or (s, '')))
     return None
 
 def _做成(s, 動) -> list:
@@ -325,8 +380,9 @@ def 讀全(行們們: list) -> list:
         if 均:
             底句, 底, 物句, 物 = 均
             出.append(語.行('每份', ' '.join(map(底句.名, 底)), 1, 物句.名(物), '', '均分', '', ' '.join((f'{x}@{底句.i}' for x in 底)), f'{物}@{物句.i}', ''))
-        elif not 配們 and (分 := _分成(s)):
-            出.append(語.行('每份', s.名(分[0]), 1, s.名(分[1]) if 分[1] in s.詞 else s.料.字(分[1]), '', '分成', '', f'{分[0]}@{s.i}', f'{分[1]}@{s.i}', _底樣(s, 分[0])))
+        elif not 配們 and (分 := _分成(s, 前)):
+            底, 物句, 物 = 分
+            出.append(語.行('每份', s.名(底), 1, 物句.名(物) if 物 in 物句.詞 else 物 and 物句.料.字(物), '', '分成', '', f'{底}@{s.i}', 物 and f'{物}@{物句.i}', _底樣(s, 底)))
         for 底, 物們 in _各份(s):
             出.append(語.行('每份', s.名(底), 1, s.名(物們[0]), ' '.join((s.幾(x) for x in 物們)), '各份', '', f'{底}@{s.i}', ' '.join((f'{x}@{s.i}' for x in 物們)), _底樣(s, 底)))
         有底 = {物 for 底句, 底, 物, _, _ in 配們 if not _是次(底句, 底)}

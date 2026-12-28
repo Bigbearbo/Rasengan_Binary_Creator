@@ -1,0 +1,156 @@
+{
+ "說明": "做一次只有幾種結果的事：打一場不是贏、輸就是平手，答一題不是對就是錯，投一球不是進就是沒進。全部＝每一種結果加起來。懂一種新的事就加一組，懂一個字就加在那一格；事實_結果 用。拿原形比（視窗opus5號 12-27）。",
+ "事": {
+  "比賽": {
+   "東西": [
+    "game",
+    "match",
+    "race",
+    "round",
+    "bout",
+    "contest",
+    "competition"
+   ],
+   "全部": [
+    "play",
+    "enter"
+   ],
+   "結果": {
+    "贏": [
+     "win"
+    ],
+    "輸": [
+     "lose"
+    ],
+    "平手": [
+     "tie",
+     "draw"
+    ]
+   },
+   "名詞": {
+    "贏": [
+     "win",
+     "victory"
+    ],
+    "輸": [
+     "loss",
+     "defeat"
+    ],
+    "平手": [
+     "tie",
+     "draw"
+    ]
+   },
+   "一定有": [
+    "贏",
+    "輸"
+   ]
+  },
+  "考試": {
+   "東西": [
+    "test",
+    "exam",
+    "quiz",
+    "course"
+   ],
+   "全部": [
+    "take",
+    "sit"
+   ],
+   "結果": {
+    "過": [
+     "pass"
+    ],
+    "沒過": [
+     "fail",
+     "flunk"
+    ]
+   },
+   "一定有": [
+    "過",
+    "沒過"
+   ]
+  },
+  "考題": {
+   "東西": [
+    "question",
+    "problem",
+    "word",
+    "item",
+    "sum",
+    "exercise",
+    "puzzle",
+    "riddle"
+   ],
+   "全部": [
+    "answer",
+    "do",
+    "solve",
+    "try",
+    "attempt",
+    "have",
+    "get"
+   ],
+   "結果": {
+    "對": [
+     "right",
+     "correct"
+    ],
+    "錯": [
+     "wrong",
+     "incorrect",
+     "miss"
+    ],
+    "空白": [
+     "blank",
+     "skip"
+    ]
+   },
+   "一定有": [
+    "對",
+    "錯"
+   ]
+  },
+  "投球": {
+   "東西": [
+    "shot",
+    "throw",
+    "penalty",
+    "kick",
+    "serve"
+   ],
+   "全部": [
+    "take",
+    "attempt",
+    "try",
+    "shoot",
+    "throw",
+    "have"
+   ],
+   "結果": {
+    "進": [
+     "make",
+     "score",
+     "sink"
+    ],
+    "沒進": [
+     "miss"
+    ]
+   },
+   "一定有": [
+    "進",
+    "沒進"
+   ]
+  }
+ },
+ "對錯動說明": "got 16 right、answered 16 correctly：這幾個動作後面接對錯的字，說的是做對（做錯）幾題。turned right 不是。",
+ "對錯動": [
+  "get",
+  "have",
+  "answer",
+  "do",
+  "solve",
+  "spell",
+  "guess"
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "說明": "概念/行成事實_幾種.py 的字表：問的是「有幾種搭法、挑法、排法」。懂一個詞就加一個字。視窗opus3號 12-27",
+ "法": [
+  "way",
+  "combination",
+  "arrangement",
+  "possibility",
+  "choice",
+  "option",
+  "selection",
+  "pairing",
+  "order",
+  "ordering",
+  "lineup"
+ ],
+ "搭成的": [
+  "outfit",
+  "combination",
+  "pairing",
+  "combo"
+ ],
+ "一群": [
+  "committee",
+  "pair",
+  "team",
+  "group",
+  "subset",
+  "duo",
+  "trio"
+ ],
+ "挑": [
+  "choose",
+  "select",
+  "pick",
+  "form"
+ ],
+ "排": [
+  "arrange",
+  "order",
+  "seat",
+  "sit",
+  "stand",
+  "line",
+  "rank",
+  "place"
+ ],
+ "排法": [
+  "arrangement",
+  "order",
+  "ordering",
+  "lineup"
+ ],
+ "不一樣": [
+  "different",
+  "distinct",
+  "possible",
+  "unique",
+  "valid",
+  "available"
+ ],
+ "指定": [
+  "particular",
+  "specific",
+  "specified",
+  "certain",
+  "given"
+ ],
+ "黏": [
+  "together",
+  "adjacent",
+  "next"
+ ],
+ "兩端": [
+  "end"
+ ],
+ "發生": [
+  "occur",
+  "happen",
+  "exchange",
+  "make"
+ ],
+ "沒有": [
+  "unavailable"
+ ],
+ "提供": [
+  "offer",
+  "serve",
+  "feature",
+  "list"
+ ],
+ "搭起來": [
+  "form",
+  "wear",
+  "choose",
+  "order"
+ ],
+ "繞一圈": [
+  "round",
+  "circle",
+  "circular",
+  "ring"
+ ],
+ "分不出": [
+  "identical",
+  "alike"
+ ]
+}

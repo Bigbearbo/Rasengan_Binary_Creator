@@ -1,0 +1,269 @@
+{
+ "說明": "子句分開.py 用的字。別處也用得到的（代名詞、在比、一段時間）在 基本/登記.json 的「用處」，不寫在這裡",
+ "接一整件事": [
+  "when",
+  "while",
+  "as",
+  "because",
+  "since",
+  "although",
+  "though",
+  "until",
+  "whereas"
+ ],
+ "比較晚發生": [
+  "until",
+  "till"
+ ],
+ "說原因": [
+  "because",
+  "since",
+  "as",
+  "although",
+  "though",
+  "so",
+  "that",
+  "whereas"
+ ],
+ "說的是後來": [
+  "afterwards",
+  "afterward",
+  "still",
+  "then"
+ ],
+ "說它自己的": [
+  "be",
+  "measure",
+  "weigh"
+ ],
+ "本來就有的": [
+  "have",
+  "hold",
+  "contain",
+  "own"
+ ],
+ "騎著走的": [
+  "ride",
+  "drive",
+  "pedal",
+  "row",
+  "sail",
+  "paddle",
+  "push",
+  "pull"
+ ],
+ "一段路": [
+  "blocks",
+  "laps"
+ ],
+ "收尾": [
+  "closes",
+  "closed",
+  "ends",
+  "ended",
+  "finishes",
+  "finished"
+ ],
+ "快慢": [
+  "pace",
+  "rate",
+  "speed",
+  "rates",
+  "speeds"
+ ],
+ "做完一共": [
+  "made",
+  "makes",
+  "brought"
+ ],
+ "不說是誰": [
+  "someone",
+  "somebody"
+ ],
+ "往上加": [
+  "on",
+  "in"
+ ],
+ "往下拿": [
+  "off",
+  "out",
+  "away"
+ ],
+ "到那裡": [
+  "into",
+  "onto"
+ ],
+ "最普通的": {
+  "來": "came",
+  "去": "went",
+  "放": "put",
+  "拿": "took",
+  "被放": "put",
+  "被拿": "carried",
+  "路過": "walked",
+  "用": "use",
+  "剪": "cut"
+ },
+ "拿錢給": [
+  "gave",
+  "handed",
+  "gives",
+  "hands"
+ ],
+ "還零錢": [
+  "returned",
+  "returns",
+  "brought"
+ ],
+ "哪一頭": [
+  "end",
+  "top",
+  "bottom",
+  "side",
+  "edge",
+  "front",
+  "tip"
+ ],
+ "當錢用的": [
+  "tickets",
+  "coins",
+  "tokens",
+  "points"
+ ],
+ "他的是": {
+  "his": "he",
+  "her": "she"
+ },
+ "逛和玩": [
+  "visit",
+  "shop",
+  "go",
+  "play",
+  "ride",
+  "see",
+  "watch"
+ ],
+ "沒教過的來源": [
+  "生字構詞",
+  "WordNet",
+  "WordNet例外"
+ ],
+ "留下幾個": [
+  "leave"
+ ],
+ "留下幾個的字": [
+  "leaving"
+ ],
+ "回到家": [
+  "home",
+  "back"
+ ],
+ "回來的": [
+  "return",
+  "arrive"
+ ],
+ "不是帶著": [
+  "spare"
+ ],
+ "帶在身上": [
+  "carry",
+  "keep",
+  "hold",
+  "have"
+ ],
+ "裝滿": [
+  "filled",
+  "fills",
+  "stocked",
+  "stocks",
+  "loaded",
+  "loads"
+ ],
+ "說的是結果": [
+  "leaving"
+ ],
+ "加到多少": [
+  "bringing",
+  "making",
+  "raising",
+  "giving"
+ ],
+ "用那些": [
+  "using"
+ ],
+ "放在那裡": [
+  "kept",
+  "keeps",
+  "stored",
+  "stores",
+  "held",
+  "holds",
+  "had",
+  "has"
+ ],
+ "加入離開": [
+  "join",
+  "leave"
+ ],
+ "剪短": [
+  "cut",
+  "cuts",
+  "trimmed",
+  "trims",
+  "snipped",
+  "snips",
+  "sawed",
+  "saws",
+  "chopped",
+  "chops",
+  "sliced",
+  "clipped",
+  "removed"
+ ],
+ "接長": [
+  "sewed",
+  "sews",
+  "tied",
+  "ties",
+  "added",
+  "adds",
+  "glued",
+  "glues",
+  "taped",
+  "attached",
+  "attaches",
+  "stitched"
+ ],
+ "一星期": [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday"
+ ],
+ "沒送到": [
+  "never arrived",
+  "never came",
+  "never got delivered",
+  "never got there",
+  "never showed up",
+  "did not arrive",
+  "did not come",
+  "didn't arrive",
+  "didn't come",
+  "(?:was|were) never (?:delivered|shipped|sent)",
+  "(?:was|were) not (?:delivered|shipped|sent)",
+  "(?:was|were|got) (?:cancelled|canceled)",
+  "got lost(?: in the mail)?",
+  "(?:was|were) lost(?: in the mail)?"
+ ],
+ "訂的東西": [
+  "order",
+  "shipment",
+  "delivery",
+  "package",
+  "truck"
+ ]
+}

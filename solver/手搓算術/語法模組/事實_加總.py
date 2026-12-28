@@ -15,14 +15,36 @@ class 加總(一種):
         return next(([] if 代 == p else [p] for p, o in self.帳格(參) if 代 in (p, o)), None)
 
     def 補(self, 空, f, 看):
+        if 空['缺'] == '人' and 空['原字'].split('@')[0].lower() == 'they' and (len((他們 := ({p for p, _ in self.帳格(f[3:])} - {空['代號']}))) == 1):
+            from 事實種類 import 題目沒說
+            另 = [h for h, x in 看.帳.提過.items() if x.類 == '人' and h not in 他們 and (h != 空['代號'])]
+            return (另[0], '前面只說過這個人') if len(另) == 1 else (None, 題目沒說('they 是哪幾個人，沒說')) if 另 else None
+        if 空['缺'] == '東西' and (not 空['原字']):
+            人們 = {看.帳.填.get(p, p) for p, _ in self.帳格(f[3:])}
+            樣 = {看.帳.填.get(o, o): 1 for g in 看.帳.事實 if g[1] != f[1] and g[0] == '量' for p, o in 看.帳格(g) if 看.帳.填.get(p, p) in 人們}
+            return ('+'.join(樣), '沒說是哪一樣，前面說的幾樣都算') if len(樣) > 1 else None
         if 空['缺'] != '人' or 空['原字']:
             return None
         填 = 看.帳.填
         物們 = {填.get(o, o) for _, o in self.帳格(f[3:])}
-        有主 = any((填.get(o, o) in 物們 and 填.get(p, p) not in ('外', '那裡', 空['代號']) for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g)))
-        return None if 有主 else ('那裡', '沒說在哪，記在那裡')
+        主們 = {(填.get(p, p), g[0]) for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if 填.get(o, o) in 物們 and 填.get(p, p) not in ('外', '那裡', 空['代號'])}
+        if len(主們) == 1 and [*主們][0][1] == '比物':
+            return ([*主們][0][0], '只說過這一處的這幾樣是幾比幾')
+        return None if 主們 else ('那裡', '沒說在哪，記在那裡')
+
+    def _拆成小樣(self, f, 看):
+        格 = self.帳格(f[3:])
+        人們, 物們 = ({p for p, _ in 格}, {o for _, o in 格})
+        if len(人們) < 2 or len(物們) != 1 or '+' in (物 := [*物們][0]):
+            return f
+        有 = {看.帳.填.get(o, o): 1 for g in 看.帳.事實 if g[0] == '量' and 'x' not in g for p, o in 看.帳格(g) if 看.帳.填.get(p, p) in 人們}
+        小 = [o for o in 有 if o != 物 and o in 看.提過 and 看.算是(物, o)]
+        return f if 物 in 有 or len(小) < 2 else [*f[:4], ['部', *(x.replace(f'.{物}@', f".{'+'.join(小)}@") for x in f[4][1:])], *f[5:]]
 
     def 變成(self, f, 看):
+        f = self._拆成小樣(f, 看)
+        if any(('+' in o for _, o in self.帳格(f[3:]))):
+            f = [*f[:4], ['部', *(f"{x.partition('.')[0]}.{o}@{x.partition('@')[2]}" if '.' in x else x for x in f[4][1:] for o in x.partition('.')[2].partition('@')[0].split('+'))], *f[5:]]
         if not 看.同一種([o for _, o in self.帳格(f[3:])]):
             raise 分不清('單位不同，不能直接加：' + '、'.join(dict.fromkeys((看.叫(o) for _, o in self.帳格(f[3:])))))
         return super().變成(f, 看)

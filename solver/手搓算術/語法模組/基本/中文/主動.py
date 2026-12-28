@@ -131,6 +131,8 @@ def _在那裡有(本, 現):
         _角(本, d, '主', None)
         return
     裡 = next((g for g in reversed(前) if g.方位 is not None or g.號.startswith(('地方', '容器', '家具')) or (g.量 is not None and g.頭 is g.量 and _含(表['量詞也是地方'], g.量.字) and (g.第 is not None or g.每 is not None)) or (g.號.startswith('車') and d.情 == '能')), None)
+    if 裡 is not None and 裡.方位 is None and (d.塊 is not None) and (d.類 == '做出') and any((_含(表['又做一次'], x.字) for x in 本.塊[裡.迄 + 1:d.塊.k])):
+        裡 = None
     if 裡 is not None and 裡 is 前[-1] and (d.塊 is not None) and (not getattr(d, '被', False)) and _含(表['在那裡的樣子'], d.塊.字) and 後 and (not any((g.號.startswith(('人', '代')) and g.方位 is None and (g is not 裡) for g in 前))) and (本.看(d.塊.k + 1).是('做完') or (後[0].數 is not None and 後[0].左 == d.塊.k + 1 and (not _含(表['動作']['做出'], d.塊.字) or _含(表['地方也能有的做出'], d.塊.字)) and (d.情 in ('沒說', '發生', ''))) or ((_每份(裡) or d.情 == '能') and _含(表['裝得下的動作'], d.塊.字))):
         _那裡有(本, d)
         本.用(裡.方位)
@@ -164,7 +166,7 @@ def _往哪邊(d, 本, 接地方=False) -> str:
 
 def _地方在動(本, 現):
     d, 前, 後 = (現.d, 現.前, 現.後)
-    if d.塊 is not None and (not 前) and 後 and (後[0].數 is not None) and (d.形容 is None) and ('主' not in d.有) and (現.句 not in 現.前主) and (d.類 == '移動') and (not _含(表['要人搬的'], d.塊.字)) and (後[0].號.startswith(('人', '動物', '車')) or (後[0].頭 is 後[0].量 is not None and (_含(表['數人或一群的量詞'] + ' ' + 表['數動物的量詞'], 後[0].量.字) or any((x.塊 is not None and x.k > 後[0].迄 and (本.小句(x.塊.k) == 現.句) for x in 本.動)) or (any((g.迄 < d.塊.k and g.量 is not None and (g.量.字 == 後[0].量.字) and g.號.startswith(('人', '動物', '車')) for g in 本.組)) and (not any((g.迄 < d.塊.k and g.量 is not None and (g.量.字 == 後[0].量.字) and (not g.號.startswith(('人', '動物', '車', '代'))) for g in 本.組))))))):
+    if d.塊 is not None and (not 前) and 後 and (後[0].數 is not None) and (not 後[0].號.startswith(('時間', '度量', '錢'))) and (d.形容 is None) and ('主' not in d.有) and (現.句 not in 現.前主) and (d.類 == '移動') and (not _含(表['要人搬的'], d.塊.字)) and (後[0].號.startswith(('人', '動物', '車')) or (後[0].頭 is 後[0].量 is not None and (_含(表['動作']['移動'], d.塊.字) and (not _含(表['坐什麼去'], d.塊.字)) or _含(表['數人或一群的量詞'] + ' ' + 表['數動物的量詞'], 後[0].量.字) or any((x.塊 is not None and x.k > 後[0].迄 and (本.小句(x.塊.k) == 現.句) for x in 本.動)) or (any((g.迄 < d.塊.k and g.量 is not None and (g.量.字 == 後[0].量.字) and g.號.startswith(('人', '動物', '車')) for g in 本.組)) and (not any((g.迄 < d.塊.k and g.量 is not None and (g.量.字 == 後[0].量.字) and (not g.號.startswith(('人', '動物', '車', '代'))) for g in 本.組))))))):
         _角(本, d, '主', 後.pop(0), '有誰做', '地方在動')
         return
     if d.塊 is None or d.形容 is not None or '主' in d.有 or getattr(d, '被', False) or (not 前) or (not 後):

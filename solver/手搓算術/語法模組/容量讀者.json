@@ -1,5 +1,5 @@
 {
- "說明": "容量讀者.py 用的字（視窗opus1號 12-23）。會一種新說法就加字，不加句型。動詞寫原形。",
+ "說明": "容量讀者.py 用的字（視窗opus1號 12-23；視窗neon3號 12-27 換說法泛化補強）。會一種新說法就加字，不加句型。動詞寫原形。",
  "裝": [
   "hold",
   "fit",
@@ -13,7 +13,11 @@
   "sleep",
   "haul",
   "house",
-  "handle"
+  "handle",
+  "pack",
+  "load",
+  "support",
+  "sustain"
  ],
  "本來就是裝得下": [
   "seat",
@@ -22,7 +26,13 @@
   "sleep"
  ],
  "裝著": [
-  "hold"
+  "hold",
+  "carry",
+  "store",
+  "pack",
+  "load",
+  "transport",
+  "contain"
  ],
  "擺": [
   "fit",
@@ -43,45 +53,101 @@
   "parked",
   "carried",
   "kept",
-  "held"
+  "held",
+  "stowed",
+  "stacked",
+  "arranged",
+  "fitted",
+  "squeezed",
+  "tucked"
+ ],
+ "上限詞": [
+  "up to a maximum of",
+  "at a maximum of",
+  "a maximum of",
+  "no greater than",
+  "not more than",
+  "not exceeding",
+  "no more than",
+  "at the most",
+  "at maximum",
+  "maximum of",
+  "as many as",
+  "as much as",
+  "a max of",
+  "at most",
+  "up to"
  ],
  "最多": [
-  "up to",
-  "at most",
+  "up to a maximum of",
+  "at a maximum of",
   "a maximum of",
-  "no more than",
+  "no greater than",
   "not more than",
+  "not exceeding",
+  "no more than",
+  "at the most",
+  "at maximum",
+  "maximum of",
   "as many as",
-  "exactly",
-  "only",
-  "just",
+  "as much as",
   "a total of",
-  "at maximum"
+  "a max of",
+  "exactly",
+  "at most",
+  "up to",
+  "only",
+  "just"
  ],
  "空間": [
   "room",
   "space",
-  "capacity"
+  "capacity",
+  "seating",
+  "slots",
+  "spots"
  ],
  "一次": [
-  "at a time",
-  "at once",
-  "at one time",
+  "at maximum capacity",
   "at the same time",
-  "in total",
-  "in all",
-  "when full",
+  "at full capacity",
+  "at max capacity",
   "when it is full",
-  "altogether",
+  "on each journey",
+  "in each batch",
+  "on each trip",
+  "in each load",
+  "at one time",
+  "on each run",
+  "per crossing",
+  "per journey",
   "comfortably",
-  "safely",
+  "altogether",
+  "at a time",
+  "per batch",
+  "when full",
   "per load",
   "per trip",
   "per ride",
-  "on each trip",
-  "in each load"
+  "in total",
+  "per run",
+  "at once",
+  "in all",
+  "safely"
+ ],
+ "另外的人": [
+  "besides",
+  "not counting",
+  "not including",
+  "excluding",
+  "in addition to",
+  "plus"
  ],
  "不接": [
+  "besides",
+  "excluding",
+  "not",
+  "plus",
   "about",
   "around",
   "approximately",
@@ -120,5 +186,37 @@
   "fan",
   "rider",
   "customer"
+ ],
+ "分裝": [
+  "pack",
+  "put",
+  "place",
+  "sort",
+  "divide",
+  "bundle",
+  "group",
+  "arrange",
+  "load",
+  "box",
+  "bag"
+ ],
+ "趟詞": [
+  "trip",
+  "load",
+  "ride",
+  "time",
+  "run",
+  "batch",
+  "journey",
+  "crossing"
+ ],
+ "現有副詞": [
+  "initially",
+  "originally",
+  "currently",
+  "presently",
+  "already",
+  "now",
+  "still"
  ]
 }

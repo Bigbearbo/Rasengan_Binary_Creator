@@ -1,0 +1,20 @@
+{
+ "名": "集合排容",
+ "種": "模擬",
+ "序": 42,
+ "說明": "二集合排容原理（聯集／皆無／僅甲／僅乙）、單子集補集、多子集百分比餘類與階層分數子集之零算術事實表建模",
+ "模擬函式": "規則:建立排容集合",
+ "依賴": [
+  "排容集合句"
+ ],
+ "題文": [
+  "\\b(?:both\\s+\\w+|at\\s+least\\s+one\\s+of|neither\\s+\\w+)\\b",
+  "\\bhow\\s+many\\s+[a-z]+\\s+are\\s+not\\s+[A-Za-z]+\\s+[a-z]+\\b",
+  "\\b(?:percent|%)\\s+of\\s+them\\s+are\\s+[A-Za-z]+\\s+[a-z]+.*?\\b(?:remaining|rest)\\b",
+  "\\b(?:half|third|fourth|quarter|fifth|sixth|eighth|tenth|thirds|fourths|quarters|fifths|sixths|eighths|tenths)\\s+of\\s+the\\s+[a-z]+\\s+(?:are|wear|like|play|have)\\b",
+  "(?i)\\bof\\s+\\d+\\s+[a-z]+,\\s*\\d+\\s+[a-z]+\\s+[a-z]+",
+  "(?i)\\b(?:percent|%)\\s+are\\s+(?:occupied\\s+by\\s+)?[a-z]+.*?\\bremaining\\b"
+ ],
+ "事實格式": "加總(兩項和, [甲, 乙])＋加總(兩項和, [聯集, 交])＋加總(總數, [聯集, 皆無])｜比較(子集, 總數, 物, 倍 f)＋加總(總數, [子集們, 餘類])",
+ "收尾函式": "規則:收尾檢查"
+}

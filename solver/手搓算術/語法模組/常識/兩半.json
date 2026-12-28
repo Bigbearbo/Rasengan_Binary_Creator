@@ -2,6 +2,22 @@
  "說明": "只有兩種可能、不是這個就是那個的說法（ 派：asleep／awake、on／off 是同一群的兩半）。有中間的不放：tall／short、full／empty、hot／cold，不高不等於矮。懂一對就加在這裡，全部零件共用。",
  "對": [
   [
+   "correctly",
+   "incorrectly"
+  ],
+  [
+   "correctly",
+   "wrongly"
+  ],
+  [
+   "correct",
+   "incorrectly"
+  ],
+  [
+   "correctly",
+   "incorrect"
+  ],
+  [
    "asleep",
    "awake"
   ],
@@ -98,6 +114,162 @@
    "unripe"
   ]
  ],
+ "動作說明": "做一次只有兩種結果的事：射箭不是中就是沒中、題目不是對就是錯、考試不是及格就是不及格。只限＝全部的那個東西要是這幾種才算（makes 5 cakes 不是投進）；要說＝題目要先說沒有第三種（比賽可能平手）。給 兩半的動作.py 用（視窗opus5號 12-27）。",
+ "動作": [
+  {
+   "名": "中不中",
+   "甲": [
+    "hit",
+    "hits"
+   ],
+   "乙": [
+    "miss",
+    "misses",
+    "missed"
+   ]
+  },
+  {
+   "名": "進不進",
+   "甲": [
+    "make",
+    "makes",
+    "made"
+   ],
+   "乙": [
+    "miss",
+    "misses",
+    "missed"
+   ],
+   "只限": [
+    "shot",
+    "throw",
+    "basket",
+    "attempt",
+    "kick",
+    "putt",
+    "serve"
+   ]
+  },
+  {
+   "名": "對錯",
+   "甲": [
+    "right",
+    "correct",
+    "correctly"
+   ],
+   "乙": [
+    "wrong",
+    "incorrect",
+    "incorrectly"
+   ],
+   "只限": [
+    "question",
+    "problem",
+    "answer",
+    "word"
+   ]
+  },
+  {
+   "名": "及格",
+   "甲": [
+    "pass",
+    "passes",
+    "passed"
+   ],
+   "乙": [
+    "fail",
+    "fails",
+    "failed"
+   ]
+  },
+  {
+   "名": "正反面",
+   "甲": [
+    "heads"
+   ],
+   "乙": [
+    "tails"
+   ],
+   "只限": [
+    "coin",
+    "time",
+    "flip",
+    "toss"
+   ]
+  },
+  {
+   "名": "醒著",
+   "甲": [
+    "asleep"
+   ],
+   "乙": [
+    "awake"
+   ]
+  },
+  {
+   "名": "輸贏",
+   "甲": [
+    "win",
+    "wins",
+    "won"
+   ],
+   "乙": [
+    "lose",
+    "loses",
+    "lost",
+    "losses"
+   ],
+   "要說": [
+    "the rest",
+    "no ties",
+    "no draws",
+    "never tied"
+   ]
+  }
+ ],
+ "成敗說明": "做一次只有兩種結果的動作：射箭不是中就是沒中、考試不是及格就是不及格。乙就是「沒有做到甲」。拿原形比。給 行成事實（7 arrows hit the target 是其中 7 枝）和 事實_份（問 missed ＝ 問沒 hit 的）用。win／lose 不放：可能平手（視窗opus5號 12-27）。",
+ "好壞": [
+  [
+   "good",
+   "working",
+   "usable",
+   "unbroken",
+   "intact",
+   "functional",
+   "undamaged"
+  ],
+  [
+   "broken",
+   "damaged",
+   "rotten",
+   "defective",
+   "faulty",
+   "cracked",
+   "spoiled",
+   "bruised",
+   "burnt",
+   "burned",
+   "bad"
+  ]
+ ],
+ "成敗": [
+  [
+   "hit",
+   "miss"
+  ],
+  [
+   "pass",
+   "fail"
+  ],
+  [
+   "succeed",
+   "fail"
+  ],
+  [
+   "catch",
+   "miss"
+  ]
+ ],
  "換得過去說明": "會從這個變成那個的樣子，中間可以還有別的：3 個 clean 變 dirty，clean 就少 3、dirty 多 3。不能拿來推「不是這個就是那個」。顏色不用列，查詞網。（視窗opus7號 12-25，計劃 11）",
  "換得過去": [
   [
@@ -159,6 +331,21 @@
     "free",
     "unbooked",
     "unreserved"
+   ]
+  },
+  {
+   "名": "沒來",
+   "甲": [
+    "缺席",
+    "請假",
+    "沒來"
+   ],
+   "乙": [
+    "出席",
+    "來",
+    "到",
+    "上課",
+    "上學"
    ]
   }
  ],
@@ -237,6 +424,41 @@
    "乙": "woman",
    "在": [
     "adult"
+   ]
+  },
+  {
+   "甲": "男生",
+   "乙": "女生",
+   "在": [
+    "學生",
+    "同學",
+    "小朋友",
+    "孩子",
+    "小孩",
+    "小學生",
+    "隊員",
+    "班"
+   ]
+  },
+  {
+   "甲": "男孩",
+   "乙": "女孩",
+   "在": [
+    "學生",
+    "同學",
+    "小朋友",
+    "孩子",
+    "小孩",
+    "小學生",
+    "隊員",
+    "班"
+   ]
+  },
+  {
+   "甲": "大人",
+   "乙": "小孩",
+   "在": [
+    "人"
    ]
   }
  ]

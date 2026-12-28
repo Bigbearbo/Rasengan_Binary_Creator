@@ -399,6 +399,35 @@ def 放在那裡的(本):
             上 = [x for x in 本.動 if x.塊 is not None and x.k < d.k and (本.小句(x.塊.k) == 本.小句(d.塊.k)) and (not any((t.是('連詞') for t in 本.塊[x.塊.k:d.塊.k])))]
             if all((x.類 == '有' for x in 上)):
                 d.寫類 = '是'
+                if not 上:
+                    本.行 = [r for r in 本.行 if r not in [語.行('角', *x.values()) for x in 有['主']]]
+                    for x in 有['受']:
+                        本.行[本.行.index(語.行('角', *x.values()))] = 語.行('角', *{**x, '角色': '主'}.values())
+
+def 有幾個壞掉(本):
+    角 = 語.取欄(本.行, '角')
+    for 有, d in zip(本.動, 本.動[1:]):
+        if 有.塊 is None or d.塊 is None or 有.塊.字 not in 表['就是有'].split() or (getattr(d, '寫類', d.類) != '用掉') or (有.形容 is not None) or (d.形容 is not None) or (本.小句(有.塊.k) != 本.小句(d.塊.k)) or _含(表['要有人做的用掉'], d.塊.字) or (d.情 in ('沒做', '不能')):
+            continue
+        前, 後 = ([x for x in 角 if x['號'] == y.號] for y in (有, d))
+        物 = [x['誰'] for x in 前 if x['角色'] == '受']
+        if len(物) != 1 or 物[0].startswith(('人', '一群人')) or [(x['角色'], x['誰']) for x in 後] != [('主', 物[0])] or (not any((n['跟'] == 物[0] for n in 語.取欄(本.行, '數')))):
+            continue
+        掉 = {語.行('角', *x.values()) for x in [*前, *後]} | {r for r in 本.行 if r.startswith((f'動｜{有.號}｜', f'類｜{有.號}｜'))}
+        本.行 = [r for r in 本.行 if r not in 掉]
+        本.寫('角', d.號, '主', next((x['誰'] for x in 前 if x['角色'] == '主'), '空'), '語序', '有幾個壞掉')
+        本.寫('角', d.號, '受', 物[0], '語序', '有幾個壞掉')
+        本.動.remove(有)
+        本.用(有.塊)
+
+def 該付多少(本):
+    問錢 = {n['跟'] for n in 語.取欄(本.行, '數') if n['值'] == 'x' and n['跟'].startswith('錢')}
+    for d in 本.動:
+        if d.塊 is None or d.形容 is not None or d.情 != '不知道' or (getattr(d, '寫類', d.類) not in ('交出去', '用掉')) or (not any((t.是('情形') and _含(表['問錢就是該付的'], t.字) for t in 本.塊[:d.塊.k]))):
+            continue
+        if any((x['號'] == d.號 and x['角色'] == '受' and (x['誰'] in 問錢) for x in 語.取欄(本.行, '角'))):
+            舊 = next((x for x in 語.取欄(本.行, '動') if x['號'] == d.號))
+            本.行[本.行.index(語.行('動', *舊.values()))] = 語.行('動', *{**舊, '情形': '沒說'}.values())
 
 def 停在那裡的(本):
     for d in 本.動:

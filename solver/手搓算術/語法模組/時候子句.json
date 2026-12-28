@@ -1,0 +1,162 @@
+{
+ "說明": "時候子句.py 用的字表：只放時間子句（什麼時候＋一件事）的連接字與不拆護欄字；每一個用字從 基本.查.用處的字('每一個') 拿，時間名詞問 單位換算 與 詞網帳。",
+ "快篩": [
+  "when",
+  "while",
+  "after",
+  "before",
+  "once",
+  "whenever",
+  "anytime",
+  "as soon as",
+  "by the time",
+  "the moment",
+  "the instant",
+  "during",
+  "upon",
+  "following",
+  "prior to",
+  "the end of",
+  "the close of",
+  "the start of",
+  "the beginning of",
+  "as"
+ ],
+ "句頭時字": [
+  "when",
+  "while",
+  "after",
+  "before",
+  "once",
+  "whenever",
+  "anytime"
+ ],
+ "純片頭時字": [
+  "during",
+  "upon",
+  "following"
+ ],
+ "可接片語時字": [
+  "when",
+  "while",
+  "after",
+  "before",
+  "during",
+  "upon",
+  "following"
+ ],
+ "句尾時字": [
+  "when",
+  "while",
+  "after",
+  "before",
+  "once",
+  "whenever",
+  "anytime"
+ ],
+ "嚴謹時字": [
+  "as"
+ ],
+ "嚴謹前擋": [
+  "same",
+  "such",
+  "well",
+  "half"
+ ],
+ "嚴謹左擋": [
+  "same"
+ ],
+ "多字時詞": [
+  [
+   "as",
+   "soon",
+   "as"
+  ],
+  [
+   "by",
+   "the",
+   "time"
+  ],
+  [
+   "the",
+   "moment"
+  ],
+  [
+   "the",
+   "instant"
+  ]
+ ],
+ "多字片頭": [
+  [
+   "prior",
+   "to"
+  ]
+ ],
+ "時界介詞": [
+  "by",
+  "at"
+ ],
+ "時界定冠": [
+  "the"
+ ],
+ "時界名詞": [
+  "end",
+  "close",
+  "start",
+  "beginning"
+ ],
+ "時界屬格": [
+  "of"
+ ],
+ "每時介詞": [
+  "during",
+  "over",
+  "in",
+  "for"
+ ],
+ "次字": [
+  "time"
+ ],
+ "次修字": [
+  "single"
+ ],
+ "不切標記": [
+  "if",
+  "unless",
+  "as long as",
+  "as many as",
+  "as much as",
+  "as far as",
+  "as often as"
+ ],
+ "算式動詞": [
+  "add",
+  "subtract",
+  "multiply",
+  "divide",
+  "increase",
+  "decrease"
+ ],
+ "算式結果": [
+  "result",
+  "sum",
+  "difference",
+  "product",
+  "quotient",
+  "certain",
+  "number"
+ ],
+ "是字": [
+  "be"
+ ],
+ "不定詞": [
+  "some",
+  "several",
+  "many",
+  "few"
+ ],
+ "時名後字": [
+  "when",
+  "before"
+ ]
+}

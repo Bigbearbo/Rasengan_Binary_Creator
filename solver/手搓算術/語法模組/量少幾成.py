@@ -17,6 +17,9 @@ _尾 = '(?: (?:on|in|at|after|during|over|for|to|overnight|today|yesterday|this|
 _頭 = '^(?:(?:Then|Later|Next|Afterwards?|After that|First|Overnight|The next day|During the [a-z]+|In the [a-z]+|On [A-Z][a-z]+|(?:That|This) [a-z]+|By [a-z]+),? )?(?:then )?'
 _虛 = set('the its his her their this that then later next after during overnight over from into with and but has have had been was were are now also suddenly slowly quickly soon today once when'.split())
 
+def 幾成的值(s: str) -> F:
+    return _值(s)
+
 def _值(s: str) -> F:
     s = s.lower().replace('-', ' ').strip()
     if (m := re.match('(\\d+(?:\\.\\d+)?)(?: ?%| percent)', s)):
@@ -218,6 +221,17 @@ def 查(題: str, r: dict, 解) -> str | None:
     return f'【出口】變的是別的東西，不能算到問的量上：{句}'
 _長重 = {'meter', 'centimeter', 'millimeter', 'kilometer', 'inch', 'foot', 'feet', 'yard', 'mile', 'liter', 'milliliter', 'gallon', 'gram', 'kilogram', 'pound', 'ounce', 'cup', 'quart', 'ton'}
 
+def 到幾成(題: str) -> str:
+
+    def 換(m):
+        成 = _值(m['q'])
+        降 = re.fullmatch(_動('降', '使降'), m['動'], re.I)
+        if not 成 or 成 == 1 or (成 < 1) != bool(降):
+            return m[0]
+        差 = abs(1 - 成)
+        return f"{m['動']}{m['中']} by {(f'{float(差 * 100):g}%' if re.search('%|percent', m['q']) else 差)}"
+    return re.sub(f"(?i)\\b(?P<動>{_動('降', '升', '使降', '使升')})(?P<中>(?: (?:his|her|the|its|their) [a-z ]+?)?) to (?:only |just )?(?P<q>{_成})(?: of (?:that|it|what (?:it|they) (?:was|were)|(?:(?:its|their|the|that) )(?:(?:original|initial|former|previous|starting|old|full) )?(?:amount|number|price|value|size|length|weight|level|cost|total|volume|height)))?(?=[.,])", 換, 題)
+
 def _認字(題: str):
     字 = _表['認字']
     題 = re.sub('(?<=\\d),(?=\\d{3}\\b)', '', re.sub('\\s+', ' ', 題.strip()))
@@ -255,6 +269,8 @@ def _認字(題: str):
         if not re.search('\\d', k[0]):
             左 += k.end()
     段 = 低[左:右]
+    if re.search('\\bto (?:only |just )?$', 低[左:成.start()]):
+        return None
     if re.search('\\b(?:will|shall)\\b', 段) and re.search('\\bnow\\b|\\bcurrently\\b', 問):
         return None
     少 = re.search(f"\\b{_動('降', '使降', '自己跑掉', '拿走')}\\b", 段) or any((re.search(f'\\b{re.escape(w)}\\b', 段) for w in 字['少']))

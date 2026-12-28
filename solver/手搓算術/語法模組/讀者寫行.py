@@ -37,6 +37,8 @@ def 數們(句: str) -> list:
     for m in re.finditer('\\bx\\b|(?i:\\b(?:' + '|'.join(字表()['不定數']) + ')\\b)', 句):
         if re.fullmatch('(?i:in all)[ ?.,!]*', 句[max(0, m.start() - 3):]):
             continue
+        if re.match('(?i)each other\\b', 句[m.start():]):
+            continue
         if not any((a <= m.start() < b for a, b in 蓋)):
             出.append(數字(m.start(), 組們[m.start()]['原字'] if m.start() in 組們 else m[0], 'x' if m[0] == 'x' else None))
     出 += [數字(m.start(), m[0], '0') for m in re.finditer('\\b[Nn]o(?= (?!more\\b|longer\\b)[a-z]+s\\b)', 句)]
@@ -84,7 +86,7 @@ class 一句:
                 文.append(f'(文 {標}@{原.位} "{原.字}")')
             return f'"{x.字}"' if isinstance(x, 名字) else str(x.值) if isinstance(x, 數字) else str(x)
         寫 = [一格(標, x) for 標, x in zip(參, 格們, strict=True)]
-        文 += [f'(文 依@{x.位} "{x.字}")' for x in 依]
+        文 += [f'(文 依@{原.位} "{原.字}")' for x in 依 if (原 := (self._空們.get(x) if isinstance(x, str) else x))]
         尾 = [f'(性質 {性質})'] if isinstance(性質, str) and 性質 else [f'(性質 {k} {一格(k, v)})' for k, v in dict(性質 or {}).items()]
         文 = list(dict.fromkeys(文))
         位 = next((i for i, x in enumerate(self.行們) if 語.種類(x) in ('空', '用')), len(self.行們))

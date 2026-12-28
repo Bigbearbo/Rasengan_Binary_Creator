@@ -6,6 +6,16 @@ from pathlib import Path
 import 詞形
 from 讀者寫行 import 一句
 _表 = json.loads(Path(__file__).with_name('時間速度讀者.json').read_text(encoding='utf-8'))
+
+def 端(原形: str, 小字們=(), 有到=False) -> str:
+    if any((f'{原形} {x}' in _表['出發的說法'] for x in 小字們)):
+        return '起'
+    if 有到 and 原形 in _表['到了才是結束']:
+        return '止'
+    return '起' if 原形 in _表['開始'] else '止' if 原形 in _表['結束'] else '無'
+
+def 說多久(原形: str) -> bool:
+    return 原形 in {'be', *_表['持續']}
 _N = '(?:\\d[\\d,]*(?:\\.\\d+)?(?:/\\d+)?|x|half an?|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[a-z]+teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:-[a-z]+)?)'
 _L = '(?:kilomet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?|km|cm|m|miles?|yards?|feet|foot|ft)'
 _T = '(?:seconds?|minutes?|mins?|hours?|hrs?|h|days?|nights?|weeks?)'
@@ -278,6 +288,8 @@ _做幾個 = re.compile(f'(?P<s>(?:(?:The|the|A|An|a|an) )?(?P<h>[A-Za-z]+(?: (?
 
 def _只說做了幾個(r):
     m = _做幾個.match(r.句)
+    if m and m['h'].lower() in ('this', 'that'):
+        return []
     if not m or (' ' in m['h'] and (not _只是名詞(m['h'].split()[1]))) or (not _找動(r.句, *m.span('v'), ['做'])) or re.fullmatch(_T + '|' + _L, m['u'], re.I):
         return []
     位, 代 = (m.span('h'), m['h'].lower())
@@ -397,6 +409,9 @@ def _有進出(句) -> list:
         return []
     名 = lambda m, k: 筆.名(*m.span(k))
     動詞 = 筆.名(*動.span())
+    from 每句出事實 import _材料耗用
+    if 主 is 去 and _材料耗用(動詞.字, 詞形.幹(物.字.split()[-1].lower()) or 物.字.lower()):
+        來, 去 = (去, 來)
     if 每:
         幾 = next((d for d in 筆.數 if 每.re is _每多久 and 每['m'] and (d.位 == 每.start('m'))), None)
         全, 時 = (tuple((d for d in 筆.數 if d.位 == 每.start('e'))), 名(每, 't'))

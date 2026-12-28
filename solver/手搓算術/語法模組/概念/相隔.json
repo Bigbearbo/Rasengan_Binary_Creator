@@ -1,0 +1,143 @@
+{
+ "說明": "兩個都在動的時候用的字（視窗opus8號 12-26）。每個字、每一串只寫它是什麼意思；多一種說法＝在這裡加一個，讀法不用改。",
+ "方向說明": "往哪走：靠近＝往對方，離開＝往反方向，同向＝往同一邊",
+ "方向": {
+  "靠近": [
+   "towards? each other",
+   "toward one another",
+   "approach(?:es|ing)? each other",
+   "(?:from|at) (?:the )?opposite ends",
+   "to meet each other",
+   "head(?:s|ing)? for each other"
+  ],
+  "離開": [
+   "opposite (?:directions?|ways?)",
+   "away from each other"
+  ],
+  "同向": [
+   "same (?:direction|way)",
+   "rac(?:e|es|ing)"
+  ]
+ },
+ "對面說明": "一個往這邊、一個往那邊就是反方向；north 和 east 不在這裡，不會算",
+ "對面": {
+  "north": "south",
+  "south": "north",
+  "east": "west",
+  "west": "east",
+  "left": "right",
+  "right": "left"
+ },
+ "同處說明": "一開始在同一個地方",
+ "同處": [
+  "together",
+  "side by side",
+  "next to each other",
+  "at the same (?:place|spot|point)"
+ ],
+ "不是地方": [
+  "time",
+  "direction",
+  "way",
+  "speed",
+  "rate",
+  "pace",
+  "moment"
+ ],
+ "隔著": [
+  "apart",
+  "from each other"
+ ],
+ "在前面": [
+  "ahead",
+  "in front"
+ ],
+ "在後面": [
+  "behind"
+ ],
+ "先走": [
+  "head start",
+  "earlier",
+  "lead"
+ ],
+ "追": [
+  "chase",
+  "follow",
+  "pursue"
+ ],
+ "出發": [
+  "start",
+  "begin",
+  "depart",
+  "set"
+ ],
+ "沒走": [
+  "be",
+  "have",
+  "get",
+  "receive",
+  "live",
+  "stand",
+  "take"
+ ],
+ "碰面": [
+  "meet"
+ ],
+ "追上": [
+  "catch",
+  "overtake"
+ ],
+ "問碰面": [
+  "meet",
+  "meets",
+  "pass each other",
+  "cross paths",
+  "catch",
+  "catches",
+  "overtake",
+  "overtakes",
+  "reach",
+  "reaches"
+ ],
+ "問中間": [
+  "apart",
+  "between",
+  "separate",
+  "separates",
+  "gap",
+  "from each other",
+  "ahead",
+  "separated",
+  "behind",
+  "farther",
+  "further"
+ ],
+ "看不懂": [
+  "not",
+  "never",
+  "until",
+  "unless",
+  "later",
+  "return",
+  "returns",
+  "back",
+  "except",
+  "who",
+  "whose",
+  "twice",
+  "half"
+ ],
+ "走得比較遠": [
+  "farther",
+  "further"
+ ],
+ "也是走": [
+  "sail",
+  "row",
+  "skate",
+  "pedal",
+  "jog",
+  "paddle",
+  "fly"
+ ]
+}

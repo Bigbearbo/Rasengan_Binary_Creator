@@ -1,0 +1,224 @@
+{
+ "說明": "說得繞的.py 用（視窗opus7號 12-26）：真題裡繞著說的，換成平常說的；數字、誰、進還是出、問哪一個都不能變。加說法＝在「換」加一條。{代}＝he、she…、{和}＝altogether、all…、{又}＝extra、more…，字從 基本.查 的「用處」拿。哪句：前＝只換說的、問＝只換問的、首＝只換第一句、都＝都換。沒有：問句有這種字就不換。要有：問句要有這種字才換。",
+ "給人看": [
+  "show",
+  "describe",
+  "display",
+  "explain",
+  "mention",
+  "introduce",
+  "read"
+ ],
+ "誰都算": [
+  "passengers",
+  "people",
+  "persons",
+  "riders"
+ ],
+ "換": [
+  {
+   "哪句": "問",
+   "式": "^After how many (?P<時>[a-z]+) (?:is|will|does|do) (?P<誰>(?:the |his |her )?[a-z]+) (?:be |become |get )?(?P<樣>empty|full|gone|used up)\\?$",
+   "成": "How many {時} until {誰} is {樣}?",
+   "例": "After how many days is it empty? → How many days until it is empty?"
+  },
+  {
+   "哪句": "前",
+   "式": "(?<=[a-z]) (?:come|climb|go) aboard(?= ?(?:\\.|,|and\\b|at\\b|after\\b|then\\b|$))",
+   "成": " get on",
+   "例": "Six people come aboard. → Six people get on."
+  },
+  {
+   "哪句": "前",
+   "式": "(?<=[a-z]) (?:comes|climbs|goes) aboard(?= ?(?:\\.|,|and\\b|at\\b|after\\b|then\\b|$))",
+   "成": " gets on",
+   "例": "Six people comes aboard. → Six people gets on."
+  },
+  {
+   "哪句": "前",
+   "式": "(?<=[a-z]) (?:came|climbed|went) aboard(?= ?(?:\\.|,|and\\b|at\\b|after\\b|then\\b|$))",
+   "成": " got on",
+   "例": "Six people came aboard. → Six people got on."
+  },
+  {
+   "哪句": "前",
+   "式": "^If (?P<a>[A-Za-z])(?P<b>[^,?]+\\.)$",
+   "成": "{a大}{b}",
+   "例": "If there are a total of 6 birds on the fence now. → There are …"
+  },
+  {
+   "哪句": "前",
+   "式": "^(?P<a>[A-Z][a-z]+), [a-z]+ed (?:to|with|by) [^,\\d]+, (?=(?:was|were) able to |[a-z]+ed )",
+   "成": "{a} ",
+   "例": "Chris, tasked to lead the collection, was able to get → Chris was able to get"
+  },
+  {
+   "哪句": "問",
+   "式": "\\b(?P<a>[Hh]ow (?:many|much) [^,.?]*?)(?:was|were) (?P<b>[A-Za-z]+) able to (?=[a-z])",
+   "成": "{a}did {b} ",
+   "例": "How many were they able to get → How many did they get"
+  },
+  {
+   "哪句": "都",
+   "式": "(?<=[a-z])(?P<a> )(?:was|were) (?:only )?able to (?P<動>[a-z]+)(?= (?:\\d|[a-z]+ ))",
+   "成": "{a}{動過}",
+   "動型": [
+    "拿到",
+    "做出",
+    "用掉",
+    "交出去",
+    "用錢換進來",
+    "用錢換出去"
+   ],
+   "例": "Kim was able to get 23 books → Kim got 23 books"
+  },
+  {
+   "哪句": "前",
+   "式": "^Including [A-Z][a-z]+, (?P<a>[a-z\\d])",
+   "成": "{a大}",
+   "沒有": "另外的",
+   "例": "Including Buddy, there were 39 students → There were 39 students"
+  },
+  {
+   "哪句": "前",
+   "式": "^There were (?P<a>\\d+ [a-z]+) (?:that|who) (?P<動>[a-z]+)\\b",
+   "成": "{a} {動}",
+   "動要變過": true,
+   "例": "There were 39 students that got on the bus → 39 students got on the bus"
+  },
+  {
+   "哪句": "都",
+   "式": "(?<=[a-z] )(?P<數>\\d+|[a-z]+) extra(?=[.,]| and )",
+   "成": "{數} more",
+   "例": "made nine extra. → made nine more."
+  },
+  {
+   "哪句": "都",
+   "式": "\\b(?P<a>[A-Z][a-z]+) helped (?:him|her|them|out) and (?P<b>[a-z]+ \\d+) more ",
+   "成": "{a} {b} ",
+   "例": "Lily helped him and got 23 more books → Lily got 23 books"
+  },
+  {
+   "哪句": "首",
+   "式": "\\balready (?=had )",
+   "成": "",
+   "例": "A baker already had 78 cakes → had 78 cakes"
+  },
+  {
+   "哪句": "前",
+   "式": "(?<=, who )already (?=had )",
+   "成": "",
+   "例": "gave 2 to Ella, who already had 9 → who had 9"
+  },
+  {
+   "哪句": "都",
+   "式": "\\$(?P<a>\\d[\\d,.]*) (?=(?:less|more) than [a-z\\d]+ times as much)",
+   "成": "{a} dollars ",
+   "例": "$40 less than five times as much → 40 dollars less than …"
+  },
+  {
+   "哪句": "都",
+   "式": "\\bpieces of (?=\\$\\d+ bills?\\b)",
+   "成": "",
+   "例": "8 pieces of $100 bills → 8 $100 bills"
+  },
+  {
+   "哪句": "都",
+   "式": "(?<=\\bgot (?:on|in|up))(?P<a>(?: the [a-z]+)?) (?:at|during|on) the (?:[a-z]+ )?stop(?=[,.])",
+   "成": "{a}",
+   "問沒有": "stop",
+   "例": "got on the bus at the first stop → got on the bus"
+  },
+  {
+   "哪句": "問",
+   "式": "\\bare (?:riding|sitting) (?=(?:on|in) the [a-z]+(?: now)?\\?$)",
+   "成": "are ",
+   "例": "How many birds are sitting on the fence? → are on the fence"
+  },
+  {
+   "哪句": "問",
+   "式": "\\bare riding (?=the [a-z]+(?: now)?\\?$)",
+   "成": "are on ",
+   "例": "How many students are riding the bus? → are on the bus"
+  },
+  {
+   "哪句": "問",
+   "式": "^If (?:we|you) add(?: up)? all the (?P<物>[a-z]+) (?:that )?(?P<誰>[A-Za-z]+) (?P<動>[a-z]+), how many (?P=物) would that be\\?$",
+   "成": "How many {物} did {誰} {動原} in all?",
+   "例": "If we add all the eggs that they got, how many eggs would that be? → How many eggs did they get in all?"
+  },
+  {
+   "哪句": "都",
+   "式": "\\b(?P<a>[Ee]ach [a-z]+) needs an? (?=[a-z]+[.,])",
+   "成": "{a} needs 1 ",
+   "例": "Each singer needs a robe. → needs 1 robe"
+  },
+  {
+   "哪句": "前",
+   "式": "^Each of the (?P<a>\\d+) (?P<b>[a-z]+)s needs an? (?=[a-z]+\\.)",
+   "成": "There are {a} {b}s. Each {b} needs 1 ",
+   "例": "Each of the 30 singers needs a robe. → There are 30 singers. Each singer needs 1 robe."
+  },
+  {
+   "哪句": "問",
+   "式": "^How much (?:is|was|are|were) (?:the )?(?:total )?(?:amount of )?(?P<a>[A-Z][a-z]+)'s (?:total )?savings\\?$",
+   "成": "How much money does {a} have?",
+   "例": "How much is the total amount of Ann's savings? → How much money does Ann have?"
+  },
+  {
+   "哪句": "問",
+   "式": "^How much (?:is|was) total amount of (?P<a>[A-Z][a-z]+)'s savings\\?$",
+   "成": "How much money does {a} have?",
+   "例": "同上，少了 the"
+  },
+  {
+   "哪句": "前",
+   "式": "^After the exchange, (?P<a>[a-z])",
+   "成": "{a大}",
+   "例": "After the exchange, she has 8 $100 bills. → She has …"
+  },
+  {
+   "哪句": "前",
+   "式": "(?<=\\d )(?P<a>[a-z]+(?: [a-z]+)?) in the [a-z]+ and [a-z]+ (?:weeks|days|months|years)(?: in all| in total)?\\.$",
+   "成": "{a}.",
+   "問沒有": "week",
+   "例": "gets 80 photos in the third and fourth weeks in all. → gets 80 photos."
+  },
+  {
+   "哪句": "前",
+   "式": "^(?!.*\\b(?:[Ee]ach|[Ee]very)\\b)(?P<a>[A-Z][^,]*? \\d+ (?:more )?[a-z]+(?: [a-z]+)? (?:to|into|in|from|out of|on|onto|off)) an? (?P<b>(?:[a-z]+ )?[a-z]+) (?:containing|holding|with|(?:that|which) (?:contains?|contained|has|had|holds|held)) (?P<c>\\d+ [a-z]+(?: [a-z]+)?)\\.$",
+   "成": "The {b} had {c}. {a} the {b}.",
+   "例": "Tom adds 7 fish to a tank containing 19 fish. → The tank had 19 fish. Tom adds 7 fish to the tank."
+  },
+  {
+   "哪句": "前",
+   "式": "^(?P<a>[A-Z][a-z]+) (?P<b>[a-z]+) (?P<c>\\d+) (?P<d>[a-z]+) (?P<e>(?:to|from) [a-z ]+) twice\\.$",
+   "成": "{a} {b} {c} {d} {e}. Then {a} {b} {c} more {d} {e}.",
+   "例": "gives 6 roses to a friend twice → 給了 6，又給 6"
+  },
+  {
+   "哪句": "都",
+   "式": "(?<![\\d.])(?P<a>\\d+/\\d+|0?\\.\\d+) of an? (?P<b>cup|gallon|liter|pound|mile|hour|teaspoon|tablespoon|ounce|meter|kilometer|yard|quart|pint|inch|foot|kilogram|gram)\\b(?! (?:long|wide|tall|deep|high|thick))",
+   "成": "{a} {b}",
+   "例": "1/4 of a cup of oil → 1/4 cup of oil"
+  },
+  {
+   "哪句": "首",
+   "式": "^The rest of the (?P<a>[a-z]+) (?:(?:around|in) town )?(?=[a-z]+ \\d)",
+   "成": "The {a} ",
+   "例": "The rest of the kids around town got 13 eggs → The kids got 13 eggs（第一句就說 the rest，前面沒有別的）"
+  },
+  {
+   "哪句": "前",
+   "式": "\\b(?:start|begin)(?:s|ed)? (?:out|off) with (?=[a-z\\d-]+ )",
+   "成": "had ",
+   "例": "She started out with seven toys → She had seven toys"
+  },
+  {
+   "哪句": "前",
+   "式": "(?<= )(?P<a>spen[dt]s?) (?P<b>\\$\\d+(?:\\.\\d+)?) (?:buying|on buying) [^,.\\d]+(?=\\.$)",
+   "成": "{a} {b}",
+   "例": "He spent $45 buying new mower blades. → He spent $45."
+  }
+ ]
+}

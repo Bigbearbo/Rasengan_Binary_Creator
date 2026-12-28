@@ -15,8 +15,13 @@ def 是交換(原形: str) -> bool:
     from 詞網帳 import wn
     return bool({s.name() for s in wn.synsets(原形, 'v')[:4]} & {'trade.v.04', 'exchange.v.01', 'exchange.v.04'})
 
-def _多少(查, 號, 人=False) -> str:
-    if 號 not in 查.卡 or 查.型別(號) in ('錢',) + (() if 人 else ('人', '一群人')) or 查.是代(號):
+@lru_cache(None)
+def _是賺(原形: str) -> bool:
+    from 詞網帳 import wn
+    return any((s.name() in ('gain.v.08', 'earn.v.02') for s in wn.synsets(原形, 'v')[:1]))
+
+def _多少(查, 號, 人=False, 錢=False) -> str:
+    if 號 not in 查.卡 or 查.型別(號) in (() if 錢 else ('錢',)) + (() if 人 else ('人', '一群人')) or 查.是代(號):
         return ''
     們 = [d for d in 查.數.get(號, []) if d['怎麼跟'] in ('幾個', '修') and d['位'] != '']
     if (修 := [d for d in 們 if d['怎麼跟'] == '修']):
@@ -38,6 +43,13 @@ def _做完() -> frozenset:
 def _為了做(查, 後) -> bool:
     前 = [int(c['位']) + len(c['原字']) for c in 查.卡.values() if c['位'] and int(c['位']) < int(後['位'])]
     return bool(前) and int(後['位']) == max(前) + len(' to ')
+
+def _賺多久(查, 動) -> list:
+    受 = 查.誰(動['號'], '受')
+    if not _是賺(動['原形'].lower()) or len(受) != 1 or 查.型別(受[0]) != '錢' or 查.誰(動['號'], '每') or any((數是(d, '每一個') for d in 查.全部('數'))):
+        return []
+    久 = [r['誰'] for r in 查.角.get(動['號'], []) if r['角色'] == '久' and r['依據'] in ('in', 'for')]
+    return 久 if len(久) == 1 else []
 
 def _兩邊(查, 動) -> tuple:
     號, 類 = (動['號'], 查.類.get(動['號'], ''))
@@ -64,6 +76,8 @@ def _兩邊(查, 動) -> tuple:
         if 類 == '做出' and 動['情形'] != '必須' and (len(主) == 1) and (not 查.是代(主[0])) and _多少(查, 主[0]) and (查.型別(主[0]) != '地方') and (not 查.誰(號, '每')):
             return (動, 主, 受, [])
     久 = [r['誰'] for r in 查.角.get(號, []) if r['角色'] == '久' and r['依據'] == 'in']
+    if _賺多久(查, 動):
+        return (動, _賺多久(查, 動), 受, 主)
     if 久 and 類 in ('做', '做出') and (not 查.誰(號, '時')):
         return (動, 久, 受, 主)
     return (動, [], [], [])
@@ -95,7 +109,7 @@ def 讀(行們: list) -> list:
         做, 用的, 做的, 主 = _兩邊(查, 動)
         if not 用的 or (len(用的) > 1 and 查.型別(做的[0] if 做的 else '') not in ('人', '一群人')) or len(做的) != 1 or (用的 == 做的) or (做['情形'] not in _算數的):
             continue
-        做幾 = _多少(查, 做的[0], 人=not 主)
+        做幾 = _多少(查, 做的[0], 人=not 主, 錢=用的 == _賺多久(查, 動))
         if len(用的) > 1 and 做幾 not in ('', 'x') and all((_多少(查, x) not in ('', 'x') for x in 用的)) and (not [d for d in 查.全部('數') if d['位'] != '' and d['跟'] not in (*用的, 做的[0]) and (not 數是(d, '一個'))]):
             return [語.行('配', '', 做['號'], x, _多少(查, x), 做的[0], 做幾) for x in 用的]
         if len(用的) > 1:

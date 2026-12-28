@@ -23,7 +23,9 @@ def _主詞長(詞們: list) -> int:
     if 詞們[0].lower() in d['代名主詞']:
         return 1
     if 詞們[0].lower() in d['限定詞']:
-        return 3 if len(詞們) > 3 and (not _動(詞們[2])) and _動(詞們[3]) else 2
+        import 文法部件
+        走 = lambda w: 文法部件.走動(w.lower())
+        return 3 if len(詞們) > 3 and (not _動(詞們[2])) and (_動(詞們[3]) or (走(詞們[3]) and (not 走(詞們[2])))) else 2
     n = 0
     while n < len(詞們) and 詞們[n][:1].isupper():
         n += 1
@@ -44,6 +46,9 @@ def _形(助: str, 動: str) -> str:
         return d['現在例外'].get(動) or next((w for w in __import__('概念詞').詞形(動)[1:] if w.endswith('s')), 動 + 's')
     return 動 if 助 in d['不留的助動詞'] else f'{助} {動}'
 
+def 過去(動: str) -> str:
+    return _形('did', 動)
+
 def _單位(字: str, 物: str, 前文: str) -> str:
     d = _表()
     訊 = d['單位資訊'][字]
@@ -55,7 +60,7 @@ def _單位(字: str, 物: str, 前文: str) -> str:
 
 def _寫過的單位(樣: str, 前文: str) -> str:
     有 = {w.lower() for w in re.findall('(?i)' + 樣.format('[a-z]+'), 前文)}
-    return 有.pop() if len(有) == 1 else ''
+    return max(有, key=len) if len({w.removesuffix('s') for w in 有}) == 1 else ''
 
 def 後半(尾: str) -> str:
     詞們 = 尾.split()
@@ -67,6 +72,15 @@ _助 = {'do', 'does', 'did', 'will', 'would', 'can', 'could', 'should', 'must', 
 
 def _多高() -> list:
     return ['long', *(k for k, v in _表()['單位資訊'].items() if v.get('留字') and v['量'] == '長度')]
+
+def 問得到(問: str, 單位: str) -> bool:
+    import 單位換算
+    字們 = 問.lower().rstrip('?').split()
+    if 'cost' in 字們 or 'costs' in 字們 or 單位 not in _表()['單位資訊'].get(字們[1] if len(字們) > 1 and 字們[0] == 'how' else '', {}).get('單位', ()):
+        return False
+    表上 = 單位換算.單位(單位)
+    量 = 表上.dim[:2] if 表上 else ''
+    return 量 == '時間' if {'take', 'last', 'takes', 'lasts'} & {*字們} else 量 == '重量' if {'weigh', 'weighs'} & {*字們} else True
 
 def _早就做了(句: str) -> bool:
     import 骨架
@@ -95,6 +109,22 @@ def _做過的(s: str) -> str:
     if j is None or 字[j - 1].lower() == 'been' or 文[j - 1].pos_ == 'DET':
         return s
     return s[:文[i].idx] + 'did' + s[文[i].idx + len(文[i].text):文[j].idx] + (詞形.查動詞(字[j].lower()).get('原形') or 字[j]) + s[文[j].idx + len(字[j]):]
+
+def _自己有幾個(原: str, 前文: str) -> bool:
+    import 文法部件
+    import 詞形
+    return 原 != 'have' and 原 not in 文法部件.字表()['不定詞動詞'] and any((詞形.動詞原形(m[1].lower()) == 原 for m in re.finditer('\\b([A-Za-z]+) \\d+ (?=[a-z])', 前文)))
+
+def 只有一種為了(題: str) -> str:
+    if not (m := re.search('(?P<前>[Hh]ow many [^.?!]+? (?:did|do|does) [^.?!]*?\\b(?P<做>[a-z]+))(?P<為> to [a-z]+\\b[^,.?\\d]*)\\?\\s*$', 題)) or not _自己有幾個(m['做'], 題[:m.start()]) or re.search('\\bto (?:the|his|her|their|an?) [a-z]+', 題[:m.start()]):
+        return 題
+    import 基本
+    import 螺旋語 as 語
+    問 = 題[m.start():].strip()
+    if not any((d['位'] == str(m.start('為') - m.start() + 4) for d in 語.取欄(基本.讀(問), '動'))):
+        return 題
+    為們 = {x.rstrip(' ') for x in re.findall('\\bto (?!the\\b|his\\b|her\\b|their\\b|a\\b|an\\b|[A-Z])([a-z]+[^,.;?]*)', 題[:m.start()])}
+    return 題.replace(m['為'], '') if 為們 == {m['為'].strip()[3:]} else 題
 
 def _換成描述(問句: str, 前文: str) -> str:
     import 問什麼
@@ -125,15 +155,31 @@ def _換成描述(問句: str, 前文: str) -> str:
     if (m := re.search('(?i),? \\(?in ([a-z]+)\\)?(?:, | (?=(?:do|does|did|will|would|is|are|was|were)\\b)|$)', s)) and re.match('(?i)how (?!many\\b)', s) and (m[1].lower() in _單位們()):
         單, s = (m[1].lower(), (s[:m.start()] + ' ' + s[m.end():]).strip())
     s = re.sub('(?i)\\b(?:will|would) (.{1,40}?) be able to ', 'can \\1 ', s)
+    if (m := re.fullmatch('(?i)how much (?:more )?time (?:is|was) (?:there )?(?P<剩>left|remaining)(?P<後>(?: (?:in|on|of|for|until|before) .+)?)', s)):
+        們 = {x.lower().rstrip('s') + 's' for x in re.findall('(?i)(?:\\d|\\b[a-z]+)[ -](seconds?|minutes?|hours?|days?|weeks?)\\b', 前文)}
+        單 = 單 or (們.pop() if len(們) == 1 else '')
+        return f"{占} {單} are left{m['後']}{尾巴}." if 單 else ''
     if (m := re.fullmatch('(?i)how (?:much|many ([a-z]+)) ([a-z]+er) (is|are|was|were) (.+?)(?: than ([^,]+))?', s)):
         from 概念 import 比較
         原, 反 = (比較.原級(m[2].lower()), {'short': '(?:tall|long)', 'narrow': 'wide', 'shallow': 'deep'})
         單 = m[1] or ('years' if 原 in ('old', 'young') else _寫過的單位(f'\\d ({{}}) (?:{反.get(原, 原)}|{反.get(原, 原)}er|{原}er|{原[:-1]}er)\\b' if 原 not in ('heavy', 'light') else 'weigh(?:s|ed)? [\\d.,]+ ({})\\b', 前文))
         return f"{m[4][0].upper() + m[4][1:]} {m[3].lower()} {占} {單} {m[2].lower()}{(f' than {m[5]}' if m[5] else '')}{尾巴}." if 單 else ''
-    if (m := re.fullmatch(f"(?i)how (?:many (?P<單>[a-z]+) )?(?P<多>{'|'.join(_多高())}) (?P<是>is|are|was|were) (?P<誰>(?:the|his|her|its|their|this|that) (?:(?!now)[a-z]+ ){{0,2}}(?!now)[a-z]+|[A-Z][a-z]+|it|he|she)(?P<今> now)?", s)):
+    if (m := re.fullmatch(f"(?i)how (?:many (?P<單>[a-z]+) )?(?P<多>{'|'.join(_多高())}) (?P<是>is|are|was|were) (?P<誰>(?:the|his|her|its|their|this|that) (?:(?!now|at first)[a-z]+ ){{0,2}}(?!now|first|before|originally|initially)[a-z]+|[A-Z][a-z]+|it|he|she)(?P<今> now)?(?P<那時> then| at first| originally| initially| before)?", s)):
+        明 = 單 in ('seconds', 'minutes', 'hours', 'days', 'weeks')
         單 = 單 or (m['單'] or _寫過的單位(f"\\d ({{}}) {m['多']}\\b", 前文)).lower()
-        if 單 in _單位們() and (m['單'] or m['多'].lower() != 'long') and (m['單'] or m['今'] or ' ' in m['誰'].partition(' ')[2]):
-            return f"{m['誰'][0].upper() + m['誰'][1:]} {m['是'].lower()} {占} {單} {m['多'].lower()}{尾巴}."
+        if 單 in _單位們() and (明 or m['單'] or m['多'].lower() != 'long') and (明 or m['單'] or m['今'] or m['那時'] or (' ' in m['誰'].partition(' ')[2])):
+            return f"{m['誰'][0].upper() + m['誰'][1:]} {m['是'].lower()} {占} {單} {m['多'].lower()}{(m['那時'] or '').replace('originally', 'at first').replace('initially', 'at first').replace('before', 'at first')}{尾巴}."
+    if (m := re.fullmatch('(?i)how many ([a-z]+) (?:(?:is|are|was|were) (?:it|there)|pass|passed|elapse|elapsed|go by|went by) (?:from (.+?) (?:to|until|till) (.+)|between (.+) and (.+))', s)) and m[1].lower() in _單位們():
+        return f'{占} {m[1]} pass from {m[2] or m[4]} to {m[3] or m[5]}.'
+    if (m := re.fullmatch('(?i)how many ([a-z]+) (after|before) ((?:the |(?-i:[A-Z]))[a-z]+(?: [a-z]+)?) [a-z]+ (?:did|does|will) ((?:the |(?-i:[A-Z]))[a-z]+(?: [a-z]+)?) [a-z]+', s)) and m[1].lower() in _單位們():
+        甲, 乙 = (m[3], m[4]) if m[2].lower() == 'after' else (m[4], m[3])
+        return f'{占} {m[1]} pass from {甲} to {乙}.'
+    if (m := re.fullmatch('(?i)how many ([a-z]+) (is|are|was|were) (?:it|this|these|those)', s)):
+        return f'{占} {m[1]} {m[2].lower()} that{尾巴}.'
+    if (m := re.fullmatch('(?i)how much longer (does|did|do|will) (.+?) (take|last)(?: than (.+))?', s)) and (單 := (單 or _寫過的單位(f'\\b{m[3]}(?:s|ed)? (?:about )?[\\d.,]+ ({{}})\\b' if m[3] == 'last' else '\\b(?:takes?|took) [\\d.,]+ ({})\\b', 前文))):
+        return f"{m[2][0].upper() + m[2][1:]} {_形(m[1].lower(), m[3].lower())} {占} {單} longer{(f' than {m[4]}' if m[4] else '')}{尾巴}."
+    if (m := re.fullmatch("(?i:how much) (?:money )?(is|was) ((?:[A-Z][a-z]+'s|his|her|their|the) (?:[a-z]+ )?([a-z]+))", s)) and '錢' in __import__('文法部件').型別(m[3]) and (單 := (單 or _單位('much', '', 前文))):
+        return f'{m[2][0].upper()}{m[2][1:]} {m[1].lower()} {占} {單}{尾巴}.'
     import 骨架
     m = re.match('(?i)^how (\\w+)\\b', s)
     字 = m[1].lower() if m else ''
@@ -151,6 +197,8 @@ def _換成描述(問句: str, 前文: str) -> str:
     if 助 is None:
         return ''
     動 = 助 if 助.dep_ in ('ROOT', 'ccomp') and 助.pos_ in ('AUX', 'VERB') else 助.head
+    if 動 is 助 and 助.text.lower() in ('do', 'does', 'did') and (len((後 := [t for t in 助.children if t.dep_ == 'ccomp' and t.i > 助.i and any((c.dep_ == 'nsubj' and c.i > 助.i for c in t.children))])) == 1):
+        動 = 後[0]
     if (有 := next((t for t in 文[助.i + 1:動.i] if t.text.lower() == 'have' and t.i < 動.i), None)):
         if 動.text.lower() in ('left', 'remaining', 'remain'):
             主 = next((c for c in 動.children if c.dep_ in ('nsubj', 'nsubjpass') and 助.i < c.i < 有.i), None)
@@ -169,7 +217,7 @@ def _換成描述(問句: str, 前文: str) -> str:
     if (m := re.search('(?i) (?:in total|in all|altogether)$', 物)):
         物, 尾巴 = (物[:m.start()], m[0] + 尾巴)
     if 字 != 'many':
-        單 = 單 or (_寫過的單位('weigh(?:s|ed)? [\\d.,]+ ({})\\b', 前文) if not 物 and 骨架._原形(動) == 'weigh' else '') or _單位(字, 物.lower(), 前文)
+        單 = 單 or (_寫過的單位('weigh(?:s|ed)? [\\d.,]+ ({})\\b', 前文) or _寫過的單位('\\b[\\d.]+-({})\\b', 前文) if not 物 and 骨架._原形(動) == 'weigh' else '') or _單位(字, 物.lower(), 前文)
         if not 單 and (not 物):
             return ''
         物 = 單 if 物.lower() in ('', 'money') else f'{單} of {物}' if 單 and ' ' not in 物 else 物
@@ -198,7 +246,9 @@ def _換成描述(問句: str, 前文: str) -> str:
         if 文[動.i + 2].text.lower() == 'spend' and 動.i + 3 == len(文):
             return ''
         動 = 文[動.i + 2]
-        原, 助字 = (骨架._原形(動), 'does' if 助字 in ('will', 'would') and (not 眾) else 'do' if 助字 in ('will', 'would') else 助字)
+        if 物.split()[-1:] and 物.split()[-1].lower() in _表()['趟的字']:
+            助字 = 'must'
+        原, 助字 = (骨架._原形(動), 助字 if 助字 == 'must' else 'does' if 助字 in ('will', 'would') and (not 眾) else 'do' if 助字 in ('will', 'would') else 助字)
     if 助字 in ('do', 'does', 'did'):
         述 = 'cost' if (助字, 原) == ('did', 'cost') else _形(助字, 原)
     elif 助字 in ('will', 'would') and any((t.text.lower() == 'have' for t in 文[助.i:動.i])):
@@ -217,7 +267,7 @@ def _換成描述(問句: str, 前文: str) -> str:
     else:
         述 = f'{助字} {原}'
     k = 動.i + 1
-    if k + 1 < len(文) and 文[k].text.lower() == 'to' and (文[k + 1].pos_ == 'VERB') and (原 not in ('get', 'take', 'cost')) and (k + 2 == len(文) or 文[k + 2].pos_ in ('ADP', 'ADV', 'PART', 'SCONJ', 'CCONJ', 'PUNCT') or 文[k + 2].dep_ in ('prt', 'advmod', 'npadvmod', 'mark')):
+    if k + 1 < len(文) and 文[k].text.lower() == 'to' and (文[k + 1].pos_ == 'VERB') and (原 not in ('get', 'take', 'cost')) and (not _自己有幾個(原, 前文)) and (k + 2 == len(文) or 文[k + 2].pos_ in ('ADP', 'ADV', 'PART', 'SCONJ', 'CCONJ', 'PUNCT') or 文[k + 2].dep_ in ('prt', 'advmod', 'npadvmod', 'mark')):
         述, k = (f'{述} to {文[k + 1].text}', k + 2)
     if k < len(文) and (文[k].dep_ == 'prt' and 文[k].text.lower() not in ('in', 'on', 'at') or 文[k].text.lower() == 'home' or (文[k].text.lower() in _表()['附在動詞後'] and (not (k + 1 < len(文) and 文[k + 1].dep_ in ('det', 'poss'))))):
         述, k = (f'{述} {文[k].text}', k + 1)
@@ -231,6 +281,9 @@ def _換成描述(問句: str, 前文: str) -> str:
     if 原 not in ('spend', 'take') and any((t.dep_ == 'dobj' and t.head.i == 動.i for t in 餘)) and re.match('(?:more )?(?:second|minute|hour|day|week|month|year)s?$', 物):
         餘述 = _接(餘)
         return ' '.join((x for x in (主字[:1].upper() + 主字[1:], _接(中), 述, 餘述, 'for', 占, 物) if x)) + 尾巴 + '.'
+    if 物.lower() == 'times' and (受 := [t for t in 餘 if t.dep_ == 'dobj' and t.head.i == 動.i]):
+        迄 = max((t.i for t in 受[-1].subtree if t.i <= 受[-1].i or not any((a.dep_ == 'prep' and a.i > 受[-1].i for a in (t, *t.ancestors))))) + 1
+        述, 餘 = (f'{述} {_接(文[k:迄])}', 文[迄:])
     if 助字 not in ('do', 'does', 'did', 'will', 'would', 'have', 'has', 'had'):
         述, 中 = (' '.join((x for x in (述.split()[0], _接(中), *述.split()[1:]) if x)), [])
     句 = ' '.join((x for x in (主字[:1].upper() + 主字[1:], _接(中), 述, 占, 物, _接(餘)) if x))
@@ -264,11 +317,25 @@ def _問的就是做事的(問句: str) -> tuple | None:
         return None
     return (f'{占} {_接(文[2:])}.', None, 動.text.lower(), _接(文[動.i + 1:]))
 
+def _整個的幾成(問句: str) -> str:
+    import 詞形
+    m = re.match('(?i)^what (?:fraction|percent|percentage|part|portion) of ((?:the|his|her|its|their|my) (?:whole |entire |total )?(?:(?!remaining|other|rest|same|original)[a-z]+ (?!is\\b|are\\b|was\\b|were\\b|did\\b|does\\b|do\\b|has\\b|have\\b))?([a-z]+)) (.+)\\?$', 問句.strip())
+    if not m or (詞形.幹(m[2]) or m[2]) != m[2] or m[2] in ('mixture', 'solution', 'people', 'children'):
+        return ''
+    if (k := re.match('(?:is|was) (left|remaining|unused|[a-z]+)\\b(.*)$', m[3])):
+        原 = 詞形.動詞原形(k[1])
+        if k[1] in ('left', 'remaining') or (原 and 原 != k[1]):
+            return f"How many parts of {m[1]} are {('left' if k[1] == 'remaining' else k[1])}{k[2]}?"
+        return ''
+    return f'How many parts of {m[1]} {m[3]}?' if re.match('(?:does|did|do|has|have|remains?)\\b', m[3]) else ''
+
 def 還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     出 = _還原(問句, 前文, 省物)
     return 出 if 出 is not None or not 省物 else _問的就是做事的(問句)
 
 def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
+    if (整 := _整個的幾成(問句)):
+        問句 = 整
     問句 = re.sub('^What (does|do|did|will) (.+? cost\\b)', 'How much \\1 \\2', 問句.strip())
     if (m := re.match('(?i)^(how .+?)\\s*\\?\\s*$', 問句.strip())):
         問句 = _做過的(m[1]) + '?'
@@ -283,10 +350,14 @@ def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     s = re.sub('(?i),? assuming [^,]+$', '', s)
     if (m := re.match('(?i)^what (?:percent|percentage) (.*?)(?:is|are) ((?!there\\b).+)$', s)):
         return (f'{占} percent {m[1]}is {m[2]}.', None, 'is', '')
+    if (m := re.match('(?i)^what fraction of the mixture is ([a-z]+)$', s)):
+        return (f'{占} of the mixture is {m[1]}.', None, 'is', '')
     if (m := re.match('(?i)^how much (?!money\\b)([a-z ]+?) (remains?|is left)\\b(.*)$', s)):
         return (f'{占} {m[1]} {m[2]}{m[3]}.', None, m[2].split()[0].lower(), m[3].strip())
     s = re.sub('(?i)^at least (?=how many )', '', s)
     m = re.match('(?i)^(?:what (?:is|was|are|were)|find) (the .+)$', s)
+    if m and re.match('(?i)the (?:percent|percentage) (?:of )?(?:increase|decrease|rise|drop|fall|growth)\\b', m[1]):
+        return None
     if m:
         return (f'{m[1][0].upper()}{m[1][1:]} is {占}.', None, 'is', '')
     m = re.match('(?i)^how (\\w+) (.+)$', s)
@@ -318,11 +389,20 @@ def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     if 後[0].lower() == 'there':
         return (f"There {助} {占} {物}{''.join((' ' + w for w in 後[1:]))}.", None, 助, ' '.join(後[1:]))
     n = _主詞長(後)
+    if n and 後[0].lower() in d['限定詞'] and (n + 1 < len(後)) and __import__('常識.集合', fromlist=['說樣子']).說樣子(後[n - 1]):
+        n += 1
+    數詞 = __import__('數詞')
+    if n == 2 and 後[0].lower() in d['限定詞'] and (len(後) > 3) and (後[1].lower() in {*數詞.個, *數詞.第幾, *__import__('基本.查', fromlist=['用處的字']).用處的字('其餘')} | ({後[1]} if 後[1].isdigit() else set())):
+        n = 3
+    if 字 == 'much' and 助 in d['be'] and (len(後) <= 4) and (後[0].lower() in d['限定詞']) and (後[-1].lower() in __import__('概念.價錢', fromlist=['字表']).字表()['價名']):
+        n = len(後)
     if 留字 and 助 in d['be'] and n:
         m = re.fullmatch('(.+?)(?: (?:now|then|at first|at the end|in the end|in (?:the year )?\\d{4}|\\d+ .+ ago|after .+|before .+))?', ' '.join(後))
         n = max(len(m[1].split()), n)
         if 字 == 'long' and 後[n:] == ['now']:
             return (f"{' '.join(後[:n])[:1].upper()}{' '.join(後[:n])[1:]} {助} now {占} {物}.", ' '.join(後[:n]), 助, 'now')
+    if not n and 後[0].lower() in ('each', 'every') and (len(後) > 2):
+        n = 3 if len(後) > 3 and __import__('常識.集合', fromlist=['說樣子']).說樣子(後[1]) else 2
     if not n:
         if 助 in d['不留的助動詞']:
             return None

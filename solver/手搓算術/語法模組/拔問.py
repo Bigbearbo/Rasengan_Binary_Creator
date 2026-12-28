@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import functools, json, os, re
+誰的 = {'his': 'he', 'her': 'she', 'their': 'they'}
 _夾 = os.path.dirname(os.path.abspath(__file__))
 
 @functools.lru_cache(None)
@@ -16,12 +17,15 @@ def _或(*名) -> str:
 def _問頭() -> str:
     return f"(?:{_或('客氣話')} )*(?:{_或('命令')}|{_或('問是什麼')})"
 
+def 命令詞() -> list:
+    return list(_字()['命令'])
+
 def 是問(句: str) -> bool:
     return bool(re.match(f'(?i){_問頭()} ', 句.strip()))
 
 def _是吩咐(句: str) -> bool:
     import 文法部件
-    根 = next((t for t in 文法部件._剖(句 + '.') if t.dep_ == 'ROOT'), None)
+    根 = next((t for t in 文法部件.剖(句 + '.') if t.dep_ == 'ROOT'), None)
     return 根 is not None and (根.i == 0 or 根.tag_ == 'VB') and (not any((c.dep_ in ('nsubj', 'nsubjpass', 'expl') for c in 根.children)))
 
 def 拿掉吩咐(題: str) -> tuple:
@@ -55,6 +59,107 @@ def 找問(題: str) -> str:
         句[-1] = 尾[:-1] + '?'
     return ' '.join(句)
 
+def _數的物(身: str, 人=False) -> list:
+    from 基本 import 讀
+    import 螺旋語 as 語
+    import 題文正規
+    出 = []
+    for 句 in 題文正規.切句(身):
+        行 = 讀(句)
+        數的 = {d['跟'] for d in 語.取欄(行, '數') if re.fullmatch('\\d+', d['值']) and d['原字'].lower() not in ('a', 'an')}
+        出 += [d['原字'].lower() for d in 語.取欄(行, '詞') if d['號'] in 數的 and (d['型別'] == '人') == 人 and (d['型別'] not in ('時間', '錢'))]
+    return list(dict.fromkeys(出))
+
+def _問名詞(身文: str, 問: str) -> str:
+    式 = f"^What (?:is|was|will be) (?:(?P<誰>its|his|her|their|the|the [a-z]+'s|[A-Z][a-z]+'s) )?(?P<總>(?:total|combined|full|entire|overall) )?(?P<名>{'|'.join((w for 們 in _字()['名詞'].values() for w in 們))})(?P<尾>(?: (?:in|for|on|now|after|over|per) ?[^?]*)?)\\?$"
+    if not (m := re.match(式, 問)):
+        return ''
+    種 = next((k for k, 們 in _字()['名詞'].items() if m['名'] in 們))
+    if 種 == '幾個人':
+        們 = _數的物(身文, 人=True)
+        if m['尾'].strip() not in ('', 'now'):
+            return ''
+        return f"How many {(們[0] if len(們) == 1 else 'people')} are there {('now' if m['尾'] else 'in total')}?" if 們 else ''
+    物們, 誰 = (_數的物(身文), (m['誰'] or '').strip())
+    主 = {'its': 'it', 'his': 'he', 'her': 'she', 'their': 'they'}.get(誰, 誰.removesuffix("'s"))
+    if len(物們) != 1 or 主 in ('', 'the'):
+        return ''
+    助 = 'do' if 主 == 'they' else 'does'
+    return f"How many {物們[0]} {助} {主} {('make' if 種 == '做出幾個' else 'have')}{(' altogether' if m['總'] and 種 == '手上幾個' else '')}{m['尾']}?"
+
+def _問錢名詞(身文: str, 問: str) -> str:
+    表 = _字()['錢的名詞']
+    m = re.fullmatch(f"What (?:is|was|will be) (?P<誰>his|her|their|[A-Z][a-z]+'s) (?P<修>(?:total|full|final|overall|remaining|new|current|entire) )?(?P<名>{'|'.join((w for 們 in 表.values() for w in 們))})(?P<尾> now| in total)?(?:,? in dollars)?\\?", 問)
+    if not m or not re.search('(?i)\\$|\\bdollars?\\b', 身文):
+        return ''
+    主 = {'his': 'he', 'her': 'she', 'their': 'they'}.get(m['誰'], m['誰'].removesuffix("'s"))
+    助 = 'do' if 主 == 'they' else 'does'
+    if m['名'] in 表['剩多少']:
+        return f"How much money {助} {主} have {('left' if m['修'] and m['修'].strip() in ('remaining', 'final') else 'now')}?"
+    return f"How much {助} {主} spend{(' in total' if m['修'] else '')}?"
+
+def 平常問(題: str) -> str:
+    import 題文正規
+    if re.search('[\\u4e00-\\u9fff]', 題):
+        return 題
+    *身, 問 = 題文正規.切句(題) or ['']
+    *身, 問 = 題文正規.切句(找問(' '.join([*身, (換過 := re.sub(_字()['也是問'], 'Find ', 問))]))) or ['']
+    問 = re.sub('\\ba single (?=[a-z]+)', 'one ', re.sub(f"(?i){_字()['幾個的說法']}", 'number of ', 問))
+    問 = re.sub(' ?, ?at the same (?:rate|price) ?, ?', ' ', 問)
+    問 = re.sub(f"(?i){_字()['裝完以後']}", '', ' '.join(re.sub(f"(?i){_字()['照舊的話']}", ' ', 問).split()).replace(' ?', '?'))
+    問 = re.sub('^((?:What|How much) (?:is|was) [^?]*?\\b(?:price|allowance|cost|total)\\b[^?]*?),? in dollars\\?$', '\\1?', 問[:1].upper() + 問[1:])
+    問 = re.sub("^(How much (?:is|was) [^?]*?'s) (?:full|whole|entire|total) ", '\\1 ', 問)
+    身文 = ' '.join(身)
+    原問 = 題文正規.切句(題)[-1:]
+    if (換問 := _問錢名詞(身文, 問)):
+        return f'{身文} {換問}'
+    if (換問 := _問名詞(身文, 問)):
+        return f'{身文} {換問}'
+    for 式, 樣 in _字()['平常問']:
+        if not (m := re.match(式, 問)):
+            continue
+        格 = {k: v or '' for k, v in m.groupdict().items()}
+        if 格.get('動式'):
+            import 詞形
+            原 = 詞形.動詞原形(格['動式'])
+            if not 原 or (格['動式'] in ('is', 'was', 'are', 'were', 'can', 'will', 'would', 'has', 'have', 'had') and 格['動式'] not in ('has', 'have', 'had')):
+                return 題
+            眾 = 格['誰'].lower() == 'they' or (格['誰'].split()[0] in ('both', 'their') and 格['誰'].endswith('s'))
+            格['原動'], 格['助式'] = (原, 'do' if 格['動式'] == 原 and 眾 else 'did' if 格['動式'] not in (原, 原 + 's', 原 + 'es', 'has', 原[:-1] + 'ies') else 'does')
+            格['小誰'] = 格['誰'] if 格['誰'].split()[0] not in ('Each', 'Every', 'The', 'His', 'Her', 'He', 'She', 'They') else 格['誰'][:1].lower() + 格['誰'][1:]
+        格['空物'] = f" {格['物']}" if 格.get('物') else ''
+        格['錢物'] = 格['空物'] or (' money' if re.search('(?i)\\$|\\b(?:dollars?|cents?)\\b', 身文) else '')
+        if 格.get('物單'):
+            import 詞形通用
+            格['多物'] = 詞形通用.生(格['物單'], 'n', '複')
+            if not re.search(f"\\b{格['多物']}\\b", 身文):
+                return 題
+        格['主'] = {'its': 'it', 'his': 'he', 'her': 'she'}.get(格.get('主的', ''), 格.get('主的', '').removesuffix("'s"))
+        格['形'] = _字()['屬性'].get(格.get('屬性', ''), '')
+        格['總尾'] = ' in total' if 格.get('總') else ''
+        格['助誰'] = {'his': 'does he', 'her': 'does she', 'their': 'do they'}.get(格.get('誰的', ''), '')
+        格['去誰'] = 格['助誰'].replace('does', 'did').replace('do ', 'did ')
+        格['助動'] = 'do' if 格.get('誰') == 'they' else 'does'
+        格['助有'] = 'did' if 格.get('有') == 'had' else 'do' if 格.get('誰') == 'they' else 'does'
+        if '{物}' in 樣 and '物' not in 格:
+            物們 = _數的物(身文)
+            if len(物們) != 1 or re.search('(?i)[$¢]|\\b(?:dollars?|cents?|costs?|price[sd]?|pays?|paid)\\b', 身文):
+                return 題
+            格['物'] = 物們[0]
+        if '{大}' in 樣:
+            if 格.get('樣'):
+                格['樣動'] = {'weight': 'weigh'}.get(格['樣'], 'cost')
+                頭 = {k: 格[k].split()[-1] for k in ('甲', '乙')}
+                數 = [re.findall(f"(?i)\\b{頭[k]} {格['樣動']}(?:s|ed)? \\$?(\\d+)\\b", 身文) for k in ('甲', '乙')]
+            else:
+                數 = [re.findall(f'(?i)\\b(\\d+) (?:[a-z]+ )?{格[k]}\\b', 身文) for k in ('甲', '乙')]
+            if any((len(x) != 1 for x in 數)):
+                return 題
+            格['大'], 格['小'] = (格['甲'], 格['乙']) if int(數[0][0]) >= int(數[1][0]) else (格['乙'], 格['甲'])
+        換好 = 樣.format(**格)
+        return f'{身文} {換好[:1].upper()}{換好[1:]}'.strip()
+    return f'{身文} {問}'.strip() if 原問 and (換過 != 原問[0] or (問 != 題文正規.切句(找問(原問[0]))[-1] and re.search(f"(?i){_字()['照舊的話']}|{_字()['裝完以後']}", 原問[0])) or ('number of' in 問 and 'number of' not in 原問[0])) else 題
+
 def _大(s: str) -> str:
     s = ' '.join(s.split()).strip(' ,')
     return (s if s.startswith('x ') else s[:1].upper() + s[1:]) + '.'
@@ -68,11 +173,13 @@ def 放x(問句: str) -> list:
         量 = 尾
     else:
         return []
+    if (m := re.fullmatch('(?i)how many ((?:[a-z-]+ ){0,2}[a-z]+s) (is|are|was|were) ((?:still )?(?:in|on|at|inside|beside|under|near|behind)\\b.*)', 量)):
+        return [_大(f'x {m[1]} {m[2]} {m[3]}')]
     if (m := re.fullmatch("(?i)(?:(.+?)(?:'s|(?<=s)')|(his|her|their)) (?:current |present )?age( .+)?", 量)):
-        主 = m[1] or {'his': 'he', 'her': 'she', 'their': 'they'}[m[2].lower()]
+        主 = m[1] or 誰的[m[2].lower()]
         return [_大(f"{主} {('are' if 主 == 'they' else 'is')} x years old{m[3] or ''}")]
     if (m := re.fullmatch(f"(?i)the (?:{_或('加起來')} )?(?:cost|price) of (.+)", 量)):
-        塊 = next(文法部件._剖(m[1]).noun_chunks, None)
+        塊 = next(文法部件.剖(m[1]).noun_chunks, None)
         多 = bool(re.search('(?i)\\band\\b', m[1])) or (塊 is not None and 塊.root.tag_ in ('NNS', 'NNPS'))
         if 多 and (not re.match(f"(?i)the {_或('加起來')} ", 量)):
             return []
@@ -97,7 +204,7 @@ def 放x(問句: str) -> list:
     體 = re.sub(f"(?i)^{_或('錢')}\\b", 'dollars', 體)
     if re.match(f"(?i)(?:the )?(?:{_或('加起來', '可以不管')} )*amount of (?!money|dollars|cash)", 量):
         return []
-    文 = 文法部件._剖('the ' + 體)
+    文 = 文法部件.剖('the ' + 體)
     頭 = next((t for t in 文 if t.dep_ == 'ROOT'), None)
     if 頭 is None:
         return []
@@ -122,7 +229,7 @@ def 放x(問句: str) -> list:
         pass
     elif (m := re.match('(?i)(?:that|who|which) (?=(?:\\w+ly )?(?:is|are|was|were|has|have|had|will|can|could|would|remain|\\w+ed\\b|\\w+s?\\b))', 尾巴)):
         餘 = 尾巴[m.end():]
-        子文 = 文法部件._剖(餘)
+        子文 = 文法部件.剖(餘)
         if len(子文) and 子文[0].pos_ in ('VERB', 'AUX', 'ADV'):
             return [_大(f'x {物} {餘}{共}')]
         尾巴 = 餘
@@ -136,7 +243,7 @@ def 放x(問句: str) -> list:
         if any((t.pos_ in ('VERB', 'AUX') for t in 後)):
             return []
         return [_大(f'there are x {物} {尾巴}{共}')]
-    子文 = 文法部件._剖(尾巴)
+    子文 = 文法部件.剖(尾巴)
     動 = next((t for t in 子文 if t.dep_ == 'ROOT'), None)
     if 動 is None or 動.pos_ not in ('VERB', 'AUX') or (not any((c.dep_ in ('nsubj',) for c in 動.children))):
         return []

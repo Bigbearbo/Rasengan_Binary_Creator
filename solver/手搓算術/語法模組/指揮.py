@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import os
+import copy
 import re
 import 字義
 import 備援
@@ -10,7 +11,16 @@ import 寫了沒讀進去
 import 分段時薪
 import 分裝比例
 import 原來在前
+import 放在別處
+import 平均說法
+import 戶頭說法
+import 找錢說法
+import 換算說法
+import 年齡的說法
+import 量的說法
 import 錢的說法
+import 英文拆接
+import 價錢說法
 import 吸附_發生
 import 句法解壓
 import 開題守門
@@ -70,6 +80,8 @@ import 時刻起訖
 import 編號
 import 約略量
 import 走新入口
+import 每個數都用到
+import 換了還分得出
 from 概念 import 相距 as 概念_相距
 import 題文正規
 from 交模擬算 import 算一張表, 起始沒提到補零再算, 轉成分數, 逐組試算候選配法
@@ -82,8 +94,9 @@ def 拒答(因, 類, 來源, 表='') -> dict:
     return {'判': '拒', '答': None, '因': 因, '表': 表, '類': 類, '來源': 來源}
 
 def 解題(q: str) -> dict:
-    with 一題內記住.開一題():
-        return _解題本(q)
+    import 模式
+    with 一題內記住.開一題(), 模式.開(q) as q:
+        return _解題本(英文拆接.大數字(q))
 
 def _解題本(q: str) -> dict:
     q = 題文正規.去題號(q)
@@ -96,12 +109,41 @@ def _解題本(q: str) -> dict:
     r['答型'] = 教材.函式(選擇題, '答型函式')(q, r)
     return r
 
+def _她不是收的人(q: str) -> bool:
+    import 句子成分
+    人 = {w for w in re.findall('\\b[A-Z][a-z]+\\b', q) if 句子成分.是人名(w)}
+    收 = [re.search('\\bto ([A-Z][a-z]+)\\b', 句) for 句 in re.findall('\\b(?:She|He) [^.?]*[.?]', q)]
+    return len(人) == 2 and bool(收) and all(收) and (len({m[1] for m in 收}) == 1) and (收[0][1] in 人)
+
 def 解一題(q: str) -> dict:
-    r = _解一題(q)
+    平常 = 文法還原.分詞問(文法還原.直接問(q))
+    import 描述入口
+    牌 = 描述入口._先不換.set(frozenset(描述入口.字表()['後備的說法']))
+    try:
+        r = _解一題(q)
+        倍漏 = 每個數都用到.幾倍沒用到(q, r, _解一題) if r.get('判') == '答' and re.search('(?i)\\bas many\\b', q) else ''
+    finally:
+        描述入口._先不換.reset(牌)
+    if 倍漏 and 每個數都用到.幾倍沒用到(q, (後 := _解一題(q)), _解一題) == '' and (後.get('判') == '答'):
+        r, 倍漏 = (後, '')
+    if 倍漏:
+        r = 擋下.擋(r, 倍漏, '規則守門', '每個數都用到')
+    if r.get('判') != '答' and ('代名詞指誰不明' in str(r) and _她不是收的人(q) or (not _擋下的(r) and 擋下.標態(dict(r), 平常).get('態') != '拒答')):
+        r = _解一題(q)
     if r.get('判') != '答' and (not _擋下的(r)) and ((拆 := 文法還原.大小都說出來(q)) != q) and ((新 := _解一題(拆)).get('判') == '答'):
         r = dict(新, 拆大小=拆)
+    if r.get('判') != '答' and (not _擋下的(r)) and ((短 := 文法還原.平常話(q)) != q) and (not 換了還分得出.丟了(文法還原.平常話, q, 短)) and (擋下.標態(dict(r), 平常).get('態') != '拒答') and ((新 := _解一題(短)).get('判') == '答') and (not 新.get('會擋')):
+        r = dict(新, 平常話=短)
+    if r.get('判') != '答' and (not _擋下的(r)) and ((短 := 量的說法.長句(q)) != q) and (not 換了還分得出.丟了(量的說法.長句, q, 短)) and (not 換了還分得出.掉了字(q, 短)) and (擋下.標態(dict(r), 平常).get('態') != '拒答') and ((新 := _解一題(短)).get('判') == '答'):
+        r = 答題顯示.加顯示(q, {k: v for k, v in 新.items() if k not in ('單位', '答顯示', '答句', '單位來源', '答句自檢')})
+    if r.get('判') == '答' and (怪 := 擋下.概念說怪(平常)):
+        r = 擋下.擋(r, 怪, '題目怪', '概念自己說', '真正的')
+    if r.get('判') == '答' and re.search('(?i)\\b(?:at (?:least|most)|more [a-z]+ [a-z]+ than|some|several|a few|wants?|wanted|wish\\w*|hop(?:es|ed))\\b', q) and (怪 := 每個數都用到.拿範圍去算(q, r, _解一題)):
+        r = 擋下.擋(r, 怪, '題目怪', '每個數都用到', '真正的')
+    if r.get('判') == '答' and (因 := 每個數都用到.沒用到(q, r, _解一題, 描述入口.解)):
+        r = 擋下.擋(r, 因, '規則守門', '每個數都用到')
     取 = 答案規格.照題目取(q, r)
-    return 擋下.標態(r if 取 is r else 答題顯示.加顯示(q, 取))
+    return 擋下.標態(r if 取 is r else 答題顯示.加顯示(q, 取), 平常)
 
 def _擋下的(r: dict) -> bool:
     因 = f"{r.get('因') or ''}{(r.get('新路') or {}).get('因') or ''}"
@@ -110,9 +152,7 @@ def _擋下的(r: dict) -> bool:
 def _解一題(q: str) -> dict:
     q = 文法還原.大小說出來(q)
     看得動 = 七格.讀得動(q)
-    with 走新入口.舊路裡():
-        舊 = _舊答(q)
-    r = 走新入口.選(q, 舊)
+    r = 走新入口.選(q, lambda: _舊答(q))
     if 看得動 and r.get('判') == '答' and (因 := 七格.沒說過(q)):
         return 擋下.擋(r, f'【規則守門】七格·{因}', 來源='七格')
     if r.get('判') == '答' and (因 := 出口檢查.花了錢卻沒人買(q)):
@@ -120,9 +160,14 @@ def _解一題(q: str) -> dict:
     return r
 
 def _舊答(q: str) -> dict:
+    return copy.deepcopy(一題內記住.取('舊答', q, lambda: _舊答一次(q)))
+
+def _舊答一次(q: str) -> dict:
     舊 = 走舊路(q)
     if 舊.get('判') == '答' and (因 := 概念_相距.不能直接加(q, 舊.get('答'))):
         return 拒答(因, '規則守門', '概念·相距')
+    if 舊.get('判') == '答' and (因 := 放在別處.舊路分不出(q)):
+        return 拒答(因, '規則守門', '放在別處')
     return 拒答(因, '規則守門', '出口檢查·只圍幾邊') if 舊.get('判') == '答' and (因 := 出口檢查.只圍幾邊(q)) else 舊
 
 def 走舊路(q: str) -> dict:
@@ -190,7 +235,16 @@ def 把題說完整(q: str, 給新版=False) -> tuple:
         return (正題, 數量來源, 拒因, 步驟)
     正題 = 記('沒有名字', 沒有名字.照題(正題))
     正題 = 記('成組和期間', 成組期間.正規(正題)[0])
+    正題 = 記('收的幾個人', 文法還原.收的幾個人(正題))
+    正題 = 記('分詞問', 文法還原.分詞問(正題))
     正題 = 記('錢的說法', 錢的說法.照題(正題))
+    正題 = 記('價錢說法', 價錢說法.照題(正題))
+    正題 = 記('平均說法', 平均說法.照題(正題))
+    正題 = 記('戶頭說法', 戶頭說法.照題(正題))
+    正題 = 記('找錢說法', 找錢說法.照題(正題))
+    正題 = 記('換算說法', 換算說法.照題(正題))
+    正題 = 記('年齡的說法', 年齡的說法.照題(正題))
+    正題 = 記('量的說法', 量的說法.照題(正題))
     正題 = 記('原來在前', 原來在前.排回(正題))
     正題 = 記('補成整句', 補成整句.照題(正題))
     正題 = 記('還回去', 還回去.照題(正題))

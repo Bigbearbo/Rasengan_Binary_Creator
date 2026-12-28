@@ -1,0 +1,506 @@
+{
+ "說明": "漲跌.py 用的字（視窗opus2號 2026-12-28）。每一格是幾種說法，要多認一種就加一個。說往上往下的字不在這裡，問 價錢說法.往（字表和詞網）。",
+ "降在後": [
+  "gift certificate",
+  "off",
+  "less",
+  "lower",
+  "below",
+  "cheaper",
+  "loss",
+  "discount",
+  "reduction",
+  "markdown",
+  "coupon",
+  "rebate",
+  "voucher",
+  "price cut"
+ ],
+ "升在後": [
+  "more",
+  "higher",
+  "above",
+  "over",
+  "profit",
+  "markup",
+  "mark-up",
+  "increase",
+  "gain",
+  "(?:(?!the |and |an? |no )[a-z]+ )?tax",
+  "tip",
+  "gratuity",
+  "surcharge",
+  "service charge",
+  "service fee",
+  "(?:[a-z]+ )?fee"
+ ],
+ "降在前": [
+  "los(?:t|es|ing)",
+  "loss",
+  "discount",
+  "reduction",
+  "markdown",
+  "coupon",
+  "rebate"
+ ],
+ "升在前": [
+  "profit",
+  "markup",
+  "increase",
+  "gain(?:s|ed|ing)?",
+  "tax",
+  "tip",
+  "surcharge"
+ ],
+ "稅的字": [
+  "(?:sales |state |city )?tax(?:es)?"
+ ],
+ "小費的字": [
+  "tip",
+  "gratuity"
+ ],
+ "降的名字": [
+  "gift certificate",
+  "(?:promo )?code",
+  "(?:price )?(?:discount|markdown|reduction|decrease|drop|cut|fall)",
+  "coupon",
+  "rebate",
+  "voucher",
+  "sale"
+ ],
+ "升的名字": [
+  "(?:price )?(?:markup|mark-up|increase|raise|rise|hike)"
+ ],
+ "變的名字": [
+  "(?:price )?change"
+ ],
+ "第幾次": [
+  "first",
+  "second",
+  "third",
+  "last",
+  "final"
+ ],
+ "問佔原來幾成": [
+  "(?:amount|price|cost|total)(?: [a-z]+)? (?:is|was) what percent(?:age)? of (?:the |its )?(?:original|regular|usual|list|starting|initial)",
+  "what percent(?:age)? of (?:the |its |his |her )?(?:original|regular|usual|list|starting|initial|first) (?:price|cost|value|bill|amount) (?:is|was|does|did|will|do) [^?]*(?:final|new|sale|last|end|resulting|current|pays?|paid|cost)",
+  "(?:final|new|sale|resulting|current) (?:price|cost|value) (?:is|was) what percent(?:age)? of (?:the |its )?(?:original|regular|usual|list|starting|initial)"
+ ],
+ "問變了幾成": [
+  "(?:single|equivalent) (?:percent(?:age)? )?(?:discount|markdown|reduction|decrease|increase|change|drop)",
+  "(?:overall|total|combined|net) percent(?:age)? (?:discount|markdown|reduction|decrease|increase|change|drop)",
+  "(?:overall|total|combined|net) (?:discount|markdown|reduction|decrease|increase|change|drop) percent(?:age)?",
+  "(?:what|how many) percent(?:age)? (?:discount|decrease|increase|change|drop|reduction|off)[^?]* (?:overall|in all|altogether|in total|(?:original|regular|starting|list) (?:price|value|cost))",
+  "by what percent(?:age)? (?:did|does|has|is|was)[^?]* (?:overall|in all|altogether|in total|from (?:the |its )?(?:original|start))"
+ ],
+ "只加在上面": [
+  "(?:(?!the |and |an? |no )[a-z]+ )?tax",
+  "tip",
+  "gratuity",
+  "surcharge",
+  "service charge",
+  "service fee"
+ ],
+ "變這麼多": [
+  "by(?: an?| another| a further| a flat)?",
+  "(?:coupon|discount|rebate|markdown|reduction|markup|increase|surcharge|tip|fee|charge) (?:of|for|worth)",
+  "(?:takes?|taking|took|cuts?|knocks?|knocked) off(?: an?| another| a further)?",
+  "takes?",
+  "taking",
+  "took",
+  "adds?",
+  "adding",
+  "added"
+ ],
+ "變這麼多在後": [
+  "(?:[a-z-]+ )?(?:service charge|surcharge|discount|coupon|rebate|voucher|markdown|certificate)",
+  "(?:is|are|was|were) (?:taken|knocked) off",
+  "comes? off",
+  "off",
+  "discount",
+  "coupon",
+  "rebate",
+  "voucher",
+  "markdown",
+  "reduction",
+  "price cut",
+  "increase",
+  "markup",
+  "surcharge",
+  "tip",
+  "more",
+  "less",
+  "fee"
+ ],
+ "買進": [
+  "buys?",
+  "bought",
+  "buying",
+  "purchase[sd]?",
+  "purchasing",
+  "acquire[sd]?",
+  "costs? (?:the |a )?(?:shop|store|merchant|retailer|shopkeeper|dealer|seller)",
+  "pays?",
+  "paid"
+ ],
+ "賣家": [
+  "shop",
+  "store",
+  "merchant",
+  "retailer",
+  "shopkeeper",
+  "dealer",
+  "seller",
+  "vendor",
+  "trader",
+  "boutique",
+  "grocer",
+  "wholesaler"
+ ],
+ "標價": [
+  "marks?",
+  "marked",
+  "tags?",
+  "tagged",
+  "lists?",
+  "listed",
+  "prices?",
+  "priced"
+ ],
+ "付": [
+  "pays?(?: the [a-z]+)?(?: with)?(?: an?)?",
+  "paid(?: the [a-z]+)?(?: with)?(?: an?)?",
+  "hands? (?:over|the [a-z]+)(?: an?)?",
+  "gives? the [a-z]+(?: an?)?"
+ ],
+ "定成": [
+  "is",
+  "are",
+  "was",
+  "were",
+  "at",
+  "for",
+  "pays?",
+  "paid",
+  "equals?",
+  "costs?"
+ ],
+ "起點的": [
+  "original",
+  "initial",
+  "starting",
+  "purchase price",
+  "acquisition",
+  "production cost",
+  "wholesale",
+  "cost price",
+  "store's cost",
+  "cost",
+  "usual",
+  "regular",
+  "list price"
+ ],
+ "現在的": [
+  "rest",
+  "remainder",
+  "remaining",
+  "what is left",
+  "increased",
+  "reduced",
+  "new",
+  "resulting",
+  "current",
+  "marked",
+  "marked-up",
+  "discounted",
+  "raised",
+  "sale",
+  "higher",
+  "lower",
+  "that",
+  "it",
+  "its value",
+  "price",
+  "amount",
+  "value"
+ ],
+ "一部分是": [
+  "is",
+  "are",
+  "was",
+  "were",
+  "represents?",
+  "represented",
+  "equals?",
+  "equaled",
+  "makes? up",
+  "made up",
+  "accounts? for",
+  "amounts? to",
+  "is equal to",
+  "or"
+ ],
+ "變完以後": [
+  "after",
+  "following"
+ ],
+ "問賺": [
+  "profit",
+  "earn(?:ed|s)?",
+  "gain(?:ed)?",
+  "make",
+  "made"
+ ],
+ "問賠": [
+  "loss",
+  "loses?",
+  "lost"
+ ],
+ "翻倍": [
+  "doubles?",
+  "doubled",
+  "triples?",
+  "tripled",
+  "halves",
+  "halved"
+ ],
+ "問原": [
+  "original(?:ly)?",
+  "initial(?:ly)?",
+  "regular price",
+  "usual price",
+  "list price",
+  "normal price",
+  "pre-discount",
+  "pre-sale",
+  "undiscounted",
+  "before (?:the |any |this )?(?:discount|sale|reduction|markdown|increase|tax|price cut)",
+  "at first",
+  "what were (?:those|the|his|her|their) savings"
+ ],
+ "問找": [
+  "change"
+ ],
+ "問後": [
+  "spends?",
+  "spent",
+  "(?:final|new|(?:re)?sale|selling|resulting|current|discounted|reduced|full|total) (?:price|value|cost|amount|bill)",
+  "what is the total\\b(?! (?:discount|savings?|reduction))",
+  "price after",
+  "price (?:now|in the end|at the end)",
+  "pays?",
+  "paid",
+  "charged?",
+  "amount paid",
+  "amount due",
+  "sold for",
+  "sells? for",
+  "sell",
+  "costs?(?: now)?",
+  "worth now",
+  "including tax",
+  "total bill"
+ ],
+ "不碰": [
+  "each",
+  "every",
+  "if",
+  "might",
+  "may",
+  "not",
+  "never",
+  "twice",
+  "times",
+  "average",
+  "interest",
+  "both(?! (?:discounts|reductions|markdowns|increases|changes|coupons|calculated|based|added|applied|figured|charged|on))",
+  "ratio",
+  "probability",
+  "another (?!\\d|⟨)",
+  "other",
+  "per",
+  "apiece",
+  "seniors?",
+  "orders? (?:over|above|under|below|of|that|totaling)",
+  "purchases? (?:over|above|under|below|of|that)",
+  "at least",
+  "or more",
+  "(?!\\A)first(?! ?(?:$|[,.]|and\\b))",
+  "second",
+  "(?<!⟩ of the )(?:remainder|rest|remaining)",
+  "splits?",
+  "shares?"
+ ],
+ "整筆": [
+  "total",
+  "bill",
+  "(?:marked |original |sale |regular |new |final |list |current )?price",
+  "purchase",
+  "order",
+  "cost",
+  "amount",
+  "whole",
+  "entire",
+  "everything",
+  "sum",
+  "check",
+  "subtotal",
+  "result(?:ing)?",
+  "meal",
+  "all"
+ ],
+ "變完的價": [
+  "total (?:paid|price|cost|bill)",
+  "(?:net|final) (?:cost|price|total|bill)",
+  "(?:sale|discounted|reduced|new|final|current|resulting) (?:price|cost|value)"
+ ],
+ "整張單子": [
+  "total",
+  "bill",
+  "purchase",
+  "order",
+  "everything",
+  "subtotal",
+  "sum",
+  "entire",
+  "whole",
+  "check",
+  "meal"
+ ],
+ "跟原價比": [
+  "which (?:is|was) ⟨\\d+⟩ (?:less|lower|cheaper|below|more|higher|above) (?:than )?(?:the |its |his |her )?(?:original|regular|usual|list|normal|initial|old)"
+ ],
+ "比的是別樣": [
+  "than (?!before\\b|(?:the |its |his |her )?(?:original|regular|usual|list|marked|normal|initial|old|purchase|cost price)\\b|(?:he|she|they|it) (?:paid|cost)|cost\\b|the (?:price|cost)\\b(?! of))[a-z]+"
+ ],
+ "會員": [
+  "(?<!non-)members?(?! card)",
+  "membership"
+ ],
+ "問別種": [
+  "each",
+  "per",
+  "apiece",
+  "(?:over|for|in|during) (?:the |an? )?(?:entire |whole |next |following |full |coming )*(?:year|month|week)",
+  "a (?:year|month|week)",
+  "yearly",
+  "annually"
+ ],
+ "包在裡面": [
+  "including",
+  "includes?",
+  "included"
+ ],
+ "已經含在": [
+  "(?:is|are|was|were) (?:already )?included in"
+ ],
+ "都變完": [
+  "after (?:both|all|the|these|those)(?: [a-z]+)? (?:discounts?|reductions?|markdowns?|increases?|changes?|coupons?)"
+ ],
+ "打折沒說幾": [
+  "on (?:sale|clearance)(?! for\\b)",
+  "(?:gets?|has|have|got) an? (?:[a-z]+ )?discount"
+ ],
+ "加錢沒說幾": [
+  "(?:adds?|leaves?|left|added|gives?|gave) an? (?:[a-z]+ )?tip"
+ ],
+ "平分": [
+  "(?:splits?|shares?|shared|divides?|divided)\\b[^.]*\\b(?:equally|evenly)",
+  "(?:equally|evenly) (?:splits?|shares?|shared|divides?|divided)"
+ ],
+ "扣掉": [
+  "(?:is|are|was|were) (?:deducted|withheld|subtracted|taken off|taken out)",
+  "deducts?",
+  "withholds?"
+ ],
+ "賺工錢": [
+  "earns?",
+  "earned",
+  "works?",
+  "worked",
+  "wages?",
+  "salary",
+  "tutors?",
+  "babysits?"
+ ],
+ "後來才變": [
+  "later the",
+  "tomorrow",
+  "next (?:week|month|year|day)",
+  "last (?:week|month|year)",
+  "yesterday"
+ ],
+ "整筆才有的": [
+  "coupon",
+  "voucher",
+  "gift card",
+  "rebate",
+  "tip",
+  "fee",
+  "surcharge",
+  "tax",
+  "shipping",
+  "delivery"
+ ],
+ "變之前的": [
+  "original (?:\\$ ?\\d+(?:\\.\\d+)? )?(?:[a-z]+ )?(?:price|bill|cost|amount)"
+ ],
+ "加稅以前": [
+  "pre-tax",
+  "before[- ]tax",
+  "before the tax",
+  "before tax"
+ ],
+ "打完折的": [
+  "(?:discounted|reduced|sale|marked-down|lowered)"
+ ],
+ "運費": [
+  "shipping",
+  "delivery",
+  "postage",
+  "handling"
+ ],
+ "不比的字": [
+  "the",
+  "a",
+  "an",
+  "of",
+  "his",
+  "her",
+  "its",
+  "their",
+  "in",
+  "is",
+  "are",
+  "was",
+  "were",
+  "what",
+  "how",
+  "many",
+  "much",
+  "do",
+  "does",
+  "did",
+  "be",
+  "all",
+  "there",
+  "those",
+  "that",
+  "total",
+  "original",
+  "he",
+  "she",
+  "they",
+  "it",
+  "with",
+  "who",
+  "has",
+  "have",
+  "had",
+  "left"
+ ],
+ "問總價": [
+  "What is the total cost?",
+  "How much money is spent in total?"
+ ]
+}

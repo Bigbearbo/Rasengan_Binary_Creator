@@ -52,7 +52,7 @@ class _表:
     def 新(self, 誰):
         名, 形 = (誰['名'], 誰['形'])
         類 = _圖形名.get(名) or 形 or ('線' if 名 in _詞['線'] and 名 not in _體面 or 名 == '點' else '長方' if 名 in _體面 else '塊')
-        if 名 in _詞['體'] and 類 in ('圓', '三角'):
+        if 名 in _詞['體'] and (類 == '三角' or (類 == '圓' and 名 not in _詞['平的體'])):
             raise 不懂('圓柱這種不會')
         self.件.append({'名': 名, '類': 類, '體': 名 in _詞['體'], '平': 名 in _詞['平的體']})
         return len(self.件) - 1
@@ -335,7 +335,7 @@ class _表:
                 if 'π' in 式:
                     if self.π is None:
                         continue
-                    式 = 式.replace('π', str(self.π) if self.π.denominator == 1 else f'({self.π.numerator}/{self.π.denominator})')
+                    式 = 式.replace('π', str(self.π)) if self.π.denominator == 1 else f"{式.replace('π', str(self.π.numerator))}/{self.π.denominator}"
                 出.append(('式', i, 式))
             if d['類'] == '線' and self.比例:
                 出.append(('倍', (i, '實長'), (i, '圖長'), self.比例))

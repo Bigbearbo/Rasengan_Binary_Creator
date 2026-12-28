@@ -1,0 +1,25 @@
+{
+ "說明": "概念/兩兩一次.py 的字表：這種事是兩個人一起算一次（握手），還是一個人給一個人算一次（送禮物）。懂一個詞就加一個字。視窗opus9號 12-27",
+ "兩人一次": [
+  "handshake",
+  "game",
+  "match",
+  "hug",
+  "handclasp",
+  "duel",
+  "bout",
+  "conversation",
+  "race"
+ ],
+ "一人一次": [
+  "gift",
+  "present",
+  "card",
+  "letter",
+  "note",
+  "message",
+  "email",
+  "valentine",
+  "postcard"
+ ]
+}

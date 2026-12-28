@@ -59,10 +59,10 @@ def 問一塊(問句: str) -> tuple:
         return 'each ' + ('piece' if w in ('half', 'halve') else w)
     問 = re.sub(f'(?i)\\b(?:one of the|one|each|every) (?:equal |smaller |identical )?({_塊})\\b', 一塊, 問句)
     多 = []
-    if (m := re.fullmatch('(?i)how long is (each [a-z]+)(?: in ([a-z]+))?\\s*\\?', 問.strip())):
+    if (m := re.fullmatch('(?i)how long (?:is|was) (each [a-z]+)(?: in ([a-z]+))?\\s*\\?', 問.strip())):
         多.append(f"the length of {m[1].lower()} is ¿{(' ' + m[2] if m[2] else '')}")
-    if (m := re.fullmatch('(?i)how many ([a-z]+) long is (each [a-z]+)\\s*\\?', 問.strip())):
+    if (m := re.fullmatch('(?i)how many ([a-z]+) long (?:is|was) (each [a-z]+)\\s*\\?', 問.strip())):
         多.append(f'the length of {m[2].lower()} is ¿ {m[1].lower()}')
-    if (m := re.fullmatch('(?i)how many (square [a-z]+) (?:is|are in|are there in) (each [a-z]+)\\s*\\?', 問.strip())):
+    if (m := re.fullmatch('(?i)how many (square [a-z]+) (?:is|was|are in|were in|are there in|were there in) (each [a-z]+)\\s*\\?', 問.strip())):
         多.append(f'the area of {m[2].lower()} is ¿ {m[1].lower()}')
     return (問, 多)

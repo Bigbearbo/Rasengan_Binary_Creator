@@ -743,6 +743,1283 @@
    "break"
   ]
  },
+ "提供_後面不是東西": [
+  "indoors",
+  "outdoors",
+  "upstairs",
+  "downstairs",
+  "total",
+  "overnight",
+  "inside",
+  "outside",
+  "back",
+  "entering",
+  "leaving",
+  "online",
+  "altogether"
+ ],
+ "提供什麼": {
+  "說明": "、20:11「題目沒寫的加入常識，例如餐廳是賣吃的，餐點」。200 種地方視窗Gemini 12-26 列。名字裡就寫了的（candy store、pet shop）不用列，機構主人.提供什麼 照規則；空的＝賣太多種，不猜。每列：東西…、上:上一層、怎:賣/借/教/看/住/修",
+  "restaurant, diner, eatery": [
+   "meal",
+   "drink",
+   "dish",
+   "上:food",
+   "怎:賣"
+  ],
+  "cafe, coffeehouse, bistro": [
+   "drink",
+   "pastry",
+   "snack",
+   "上:food",
+   "怎:賣"
+  ],
+  "bakery, patisserie, bakeshop": [
+   "bread",
+   "cake",
+   "pastry",
+   "上:food",
+   "怎:賣"
+  ],
+  "cafeteria, canteen, mess hall": [
+   "meal",
+   "lunch",
+   "tray",
+   "上:food",
+   "怎:賣"
+  ],
+  "deli, delicatessen": [
+   "sandwich",
+   "meat",
+   "cheese",
+   "上:food",
+   "怎:賣"
+  ],
+  "butcher, butchery": [
+   "meat",
+   "sausage",
+   "steak",
+   "上:food",
+   "怎:賣"
+  ],
+  "florist": [
+   "flower",
+   "bouquet",
+   "plant",
+   "上:plant",
+   "怎:賣"
+  ],
+  "pharmacy, drugstore, apothecary": [
+   "medicine",
+   "pill",
+   "ointment",
+   "上:medicine",
+   "怎:賣"
+  ],
+  "dairy, creamery": [
+   "milk",
+   "cheese",
+   "butter",
+   "上:food",
+   "怎:賣"
+  ],
+  "orchard": [
+   "fruit",
+   "apple",
+   "peach",
+   "上:food",
+   "怎:賣"
+  ],
+  "vineyard": [
+   "grape",
+   "wine",
+   "上:food",
+   "怎:賣"
+  ],
+  "winery": [
+   "wine",
+   "bottle",
+   "上:drink",
+   "怎:賣"
+  ],
+  "brewery": [
+   "beer",
+   "ale",
+   "上:drink",
+   "怎:賣"
+  ],
+  "tavern, pub, inn bar": [
+   "drink",
+   "ale",
+   "meal",
+   "上:drink",
+   "怎:賣"
+  ],
+  "trattoria, osteria": [
+   "pasta",
+   "meal",
+   "dish",
+   "上:food",
+   "怎:賣"
+  ],
+  "brasserie": [
+   "meal",
+   "drink",
+   "bread",
+   "上:food",
+   "怎:賣"
+  ],
+  "roastery": [
+   "coffee",
+   "bean",
+   "上:food",
+   "怎:賣"
+  ],
+  "confectionery, confectioner": [
+   "candy",
+   "sweet",
+   "chocolate",
+   "上:food",
+   "怎:賣"
+  ],
+  "greengrocer": [
+   "vegetable",
+   "fruit",
+   "produce",
+   "上:food",
+   "怎:賣"
+  ],
+  "fishmonger": [
+   "fish",
+   "seafood",
+   "shrimp",
+   "上:food",
+   "怎:賣"
+  ],
+  "grocer, grocery": [
+   "food",
+   "grocery",
+   "produce",
+   "上:food",
+   "怎:賣"
+  ],
+  "stationer": [
+   "paper",
+   "pen",
+   "notebook",
+   "上:stationery",
+   "怎:賣"
+  ],
+  "jeweler": [
+   "ring",
+   "necklace",
+   "watch",
+   "上:jewelry",
+   "怎:賣"
+  ],
+  "optician": [
+   "glasses",
+   "lens",
+   "frame",
+   "上:eyewear",
+   "怎:賣"
+  ],
+  "nursery, greenhouse": [
+   "plant",
+   "seedling",
+   "flower",
+   "上:plant",
+   "怎:賣"
+  ],
+  "apiary": [
+   "honey",
+   "wax",
+   "上:food",
+   "怎:賣"
+  ],
+  "mill, gristmill": [
+   "flour",
+   "grain",
+   "meal",
+   "上:food",
+   "怎:賣"
+  ],
+  "sawmill, lumberyard": [
+   "wood",
+   "plank",
+   "timber",
+   "上:material",
+   "怎:賣"
+  ],
+  "quarry": [
+   "stone",
+   "rock",
+   "gravel",
+   "上:material",
+   "怎:賣"
+  ],
+  "mine, colliery": [
+   "coal",
+   "ore",
+   "mineral",
+   "上:material",
+   "怎:賣"
+  ],
+  "mint": [
+   "coin",
+   "currency",
+   "上:money",
+   "怎:賣"
+  ],
+  "press, printworks": [
+   "book",
+   "poster",
+   "leaflet",
+   "上:print",
+   "怎:賣"
+  ],
+  "bindery": [
+   "book",
+   "notebook",
+   "album",
+   "上:print",
+   "怎:賣"
+  ],
+  "pottery, kiln": [
+   "pot",
+   "vase",
+   "bowl",
+   "上:craft",
+   "怎:賣"
+  ],
+  "tannery": [
+   "leather",
+   "hide",
+   "上:material",
+   "怎:賣"
+  ],
+  "haberdashery": [
+   "button",
+   "ribbon",
+   "hat",
+   "上:clothing",
+   "怎:賣"
+  ],
+  "millinery": [
+   "hat",
+   "cap",
+   "bonnet",
+   "上:clothing",
+   "怎:賣"
+  ],
+  "chandlery, chandler": [
+   "candle",
+   "wax",
+   "soap",
+   "上:supply",
+   "怎:賣"
+  ],
+  "dispensary": [
+   "medicine",
+   "herb",
+   "remedy",
+   "上:medicine",
+   "怎:賣"
+  ],
+  "smokehouse": [
+   "meat",
+   "ham",
+   "bacon",
+   "上:food",
+   "怎:賣"
+  ],
+  "cannery": [
+   "can",
+   "food",
+   "上:food",
+   "怎:賣"
+  ],
+  "distillery": [
+   "spirit",
+   "bottle",
+   "上:drink",
+   "怎:賣"
+  ],
+  "kiosk, newsstand": [
+   "newspaper",
+   "magazine",
+   "snack",
+   "上:print",
+   "怎:賣"
+  ],
+  "box office, ticket booth": [
+   "ticket",
+   "pass",
+   "上:ticket",
+   "怎:賣"
+  ],
+  "post office": [
+   "stamp",
+   "parcel",
+   "letter",
+   "上:mail",
+   "怎:賣"
+  ],
+  "filling station, gas station, petrol station": [
+   "fuel",
+   "gas",
+   "oil",
+   "上:fuel",
+   "怎:賣"
+  ],
+  "refinery": [
+   "fuel",
+   "oil",
+   "sugar",
+   "上:material",
+   "怎:賣"
+  ],
+  "brickyard, brickworks": [
+   "brick",
+   "tile",
+   "上:material",
+   "怎:賣"
+  ],
+  "glassworks": [
+   "glass",
+   "bottle",
+   "jar",
+   "上:craft",
+   "怎:賣"
+  ],
+  "textile mill, weaving mill": [
+   "cloth",
+   "fabric",
+   "yarn",
+   "上:material",
+   "怎:賣"
+  ],
+  "roaster": [
+   "coffee",
+   "nut",
+   "上:food",
+   "怎:賣"
+  ],
+  "rotisserie": [
+   "chicken",
+   "roast",
+   "meal",
+   "上:food",
+   "怎:賣"
+  ],
+  "taqueria": [
+   "taco",
+   "meal",
+   "burrito",
+   "上:food",
+   "怎:賣"
+  ],
+  "izakaya": [
+   "skewer",
+   "drink",
+   "dish",
+   "上:food",
+   "怎:賣"
+  ],
+  "library, public library": [
+   "book",
+   "magazine",
+   "dvd",
+   "上:media",
+   "怎:借"
+  ],
+  "archive, archives": [
+   "document",
+   "record",
+   "manuscript",
+   "上:media",
+   "怎:借"
+  ],
+  "reading room": [
+   "book",
+   "newspaper",
+   "journal",
+   "上:media",
+   "怎:借"
+  ],
+  "media center": [
+   "book",
+   "tablet",
+   "dvd",
+   "上:media",
+   "怎:借"
+  ],
+  "lending desk, circulation desk": [
+   "book",
+   "pass",
+   "media",
+   "上:media",
+   "怎:借"
+  ],
+  "rental agency, rental counter": [
+   "car",
+   "vehicle",
+   "van",
+   "上:vehicle",
+   "怎:借"
+  ],
+  "boathouse": [
+   "boat",
+   "kayak",
+   "canoe",
+   "上:vehicle",
+   "怎:借"
+  ],
+  "marina": [
+   "boat",
+   "yacht",
+   "berth",
+   "上:vehicle",
+   "怎:借"
+  ],
+  "equipment room, gear shed": [
+   "ball",
+   "bat",
+   "helmet",
+   "上:equipment",
+   "怎:借"
+  ],
+  "tool shed, tool crib": [
+   "tool",
+   "hammer",
+   "drill",
+   "上:equipment",
+   "怎:借"
+  ],
+  "prop room": [
+   "prop",
+   "mask",
+   "lantern",
+   "上:equipment",
+   "怎:借"
+  ],
+  "costume room, wardrobe": [
+   "costume",
+   "robe",
+   "hat",
+   "上:clothing",
+   "怎:借"
+  ],
+  "armory": [
+   "shield",
+   "helmet",
+   "sword",
+   "上:equipment",
+   "怎:借"
+  ],
+  "coatroom, checkroom, cloakroom": [
+   "coat",
+   "bag",
+   "umbrella",
+   "上:clothing",
+   "怎:借"
+  ],
+  "locker room": [
+   "locker",
+   "towel",
+   "key",
+   "上:facility",
+   "怎:借"
+  ],
+  "bank, credit union": [
+   "loan",
+   "money",
+   "cash",
+   "上:money",
+   "怎:借"
+  ],
+  "pawnshop": [
+   "loan",
+   "cash",
+   "上:money",
+   "怎:借"
+  ],
+  "docking station": [
+   "bicycle",
+   "scooter",
+   "上:vehicle",
+   "怎:借"
+  ],
+  "tack room": [
+   "saddle",
+   "bridle",
+   "rein",
+   "上:equipment",
+   "怎:借"
+  ],
+  "caddy shack": [
+   "club",
+   "bag",
+   "cart",
+   "上:equipment",
+   "怎:借"
+  ],
+  "school, elementary school, primary school": [
+   "lesson",
+   "class",
+   "education",
+   "上:education",
+   "怎:教"
+  ],
+  "classroom, homeroom": [
+   "lesson",
+   "class",
+   "quiz",
+   "上:education",
+   "怎:教"
+  ],
+  "academy": [
+   "course",
+   "lesson",
+   "training",
+   "上:education",
+   "怎:教"
+  ],
+  "university, college, campus": [
+   "course",
+   "lecture",
+   "degree",
+   "上:education",
+   "怎:教"
+  ],
+  "kindergarten, preschool": [
+   "lesson",
+   "activity",
+   "game",
+   "上:education",
+   "怎:教"
+  ],
+  "conservatory": [
+   "lesson",
+   "music",
+   "recital",
+   "上:education",
+   "怎:教"
+  ],
+  "dojo": [
+   "class",
+   "lesson",
+   "training",
+   "上:education",
+   "怎:教"
+  ],
+  "studio, atelier": [
+   "class",
+   "workshop",
+   "lesson",
+   "上:education",
+   "怎:教"
+  ],
+  "laboratory, lab": [
+   "experiment",
+   "test",
+   "lesson",
+   "上:education",
+   "怎:教"
+  ],
+  "lecture hall, seminar room": [
+   "lecture",
+   "talk",
+   "seminar",
+   "上:education",
+   "怎:教"
+  ],
+  "tutoring center, cram school": [
+   "lesson",
+   "session",
+   "class",
+   "上:education",
+   "怎:教"
+  ],
+  "gymnasium, gym": [
+   "class",
+   "workout",
+   "training",
+   "上:education",
+   "怎:教"
+  ],
+  "bootcamp, training camp": [
+   "drill",
+   "session",
+   "class",
+   "上:education",
+   "怎:教"
+  ],
+  "institute, polytechnic": [
+   "course",
+   "seminar",
+   "workshop",
+   "上:education",
+   "怎:教"
+  ],
+  "seminary": [
+   "lecture",
+   "class",
+   "study",
+   "上:education",
+   "怎:教"
+  ],
+  "lyceum": [
+   "lecture",
+   "debate",
+   "talk",
+   "上:education",
+   "怎:教"
+  ],
+  "daycare, creche": [
+   "activity",
+   "lesson",
+   "care",
+   "上:education",
+   "怎:教"
+  ],
+  "summer camp, camp": [
+   "activity",
+   "lesson",
+   "craft",
+   "上:education",
+   "怎:教"
+  ],
+  "observatory classroom, field station": [
+   "lesson",
+   "study",
+   "tour",
+   "上:education",
+   "怎:教"
+  ],
+  "culinary institute": [
+   "class",
+   "lesson",
+   "workshop",
+   "上:education",
+   "怎:教"
+  ],
+  "vocational center": [
+   "course",
+   "workshop",
+   "training",
+   "上:education",
+   "怎:教"
+  ],
+  "auditorium classroom, study hall": [
+   "session",
+   "quiz",
+   "class",
+   "上:education",
+   "怎:教"
+  ],
+  "cinema, movie theater, multiplex": [
+   "movie",
+   "film",
+   "screening",
+   "上:entertainment",
+   "怎:看"
+  ],
+  "theater, theatre, playhouse": [
+   "play",
+   "show",
+   "performance",
+   "上:entertainment",
+   "怎:看"
+  ],
+  "museum": [
+   "exhibit",
+   "artifact",
+   "display",
+   "上:culture",
+   "怎:看"
+  ],
+  "gallery, art gallery": [
+   "painting",
+   "sculpture",
+   "exhibit",
+   "上:culture",
+   "怎:看"
+  ],
+  "zoo, zoological park": [
+   "animal",
+   "exhibit",
+   "show",
+   "上:animal",
+   "怎:看"
+  ],
+  "aquarium": [
+   "fish",
+   "sea creature",
+   "tank",
+   "上:animal",
+   "怎:看"
+  ],
+  "planetarium": [
+   "star",
+   "show",
+   "projection",
+   "上:science",
+   "怎:看"
+  ],
+  "observatory": [
+   "star",
+   "planet",
+   "telescope view",
+   "上:science",
+   "怎:看"
+  ],
+  "stadium, ballpark": [
+   "game",
+   "match",
+   "event",
+   "上:sport",
+   "怎:看"
+  ],
+  "arena, coliseum": [
+   "match",
+   "concert",
+   "show",
+   "上:entertainment",
+   "怎:看"
+  ],
+  "amphitheater": [
+   "concert",
+   "play",
+   "show",
+   "上:entertainment",
+   "怎:看"
+  ],
+  "circus, big top": [
+   "act",
+   "show",
+   "performance",
+   "上:entertainment",
+   "怎:看"
+  ],
+  "opera house": [
+   "opera",
+   "performance",
+   "concert",
+   "上:entertainment",
+   "怎:看"
+  ],
+  "concert hall, symphony hall": [
+   "concert",
+   "recital",
+   "performance",
+   "上:entertainment",
+   "怎:看"
+  ],
+  "auditorium": [
+   "show",
+   "assembly",
+   "performance",
+   "上:entertainment",
+   "怎:看"
+  ],
+  "pavilion, exhibition hall": [
+   "exhibit",
+   "display",
+   "booth",
+   "上:culture",
+   "怎:看"
+  ],
+  "botanical garden, arboretum": [
+   "plant",
+   "tree",
+   "flower",
+   "上:plant",
+   "怎:看"
+  ],
+  "aviary": [
+   "bird",
+   "parrot",
+   "owl",
+   "上:animal",
+   "怎:看"
+  ],
+  "terrarium, vivarium": [
+   "reptile",
+   "frog",
+   "lizard",
+   "上:animal",
+   "怎:看"
+  ],
+  "safari park, wildlife reserve": [
+   "animal",
+   "lion",
+   "giraffe",
+   "上:animal",
+   "怎:看"
+  ],
+  "sanctuary, nature reserve": [
+   "bird",
+   "animal",
+   "wildlife",
+   "上:animal",
+   "怎:看"
+  ],
+  "drive-in": [
+   "movie",
+   "film",
+   "screening",
+   "上:entertainment",
+   "怎:看"
+  ],
+  "cabaret, music hall": [
+   "show",
+   "performance",
+   "act",
+   "上:entertainment",
+   "怎:看"
+  ],
+  "racetrack, speedway": [
+   "race",
+   "lap",
+   "match",
+   "上:sport",
+   "怎:看"
+  ],
+  "velodrome": [
+   "race",
+   "heat",
+   "event",
+   "上:sport",
+   "怎:看"
+  ],
+  "monument, memorial": [
+   "statue",
+   "plaque",
+   "landmark",
+   "上:culture",
+   "怎:看"
+  ],
+  "lighthouse": [
+   "view",
+   "beam",
+   "exhibit",
+   "上:culture",
+   "怎:看"
+  ],
+  "scenic overlook, observation deck": [
+   "view",
+   "landmark",
+   "上:culture",
+   "怎:看"
+  ],
+  "hotel": [
+   "room",
+   "suite",
+   "bed",
+   "上:lodging",
+   "怎:住"
+  ],
+  "motel": [
+   "room",
+   "bed",
+   "上:lodging",
+   "怎:住"
+  ],
+  "hostel": [
+   "bed",
+   "bunk",
+   "dorm",
+   "上:lodging",
+   "怎:住"
+  ],
+  "inn, guesthouse": [
+   "room",
+   "bed",
+   "stay",
+   "上:lodging",
+   "怎:住"
+  ],
+  "lodge, chalet": [
+   "cabin",
+   "room",
+   "bed",
+   "上:lodging",
+   "怎:住"
+  ],
+  "resort": [
+   "suite",
+   "villa",
+   "room",
+   "上:lodging",
+   "怎:住"
+  ],
+  "cabin, cottage, bungalow": [
+   "bed",
+   "room",
+   "stay",
+   "上:lodging",
+   "怎:住"
+  ],
+  "dormitory, dorm": [
+   "room",
+   "bed",
+   "student",
+   "上:lodging",
+   "怎:住"
+  ],
+  "barracks": [
+   "bunk",
+   "bed",
+   "soldier",
+   "上:lodging",
+   "怎:住"
+  ],
+  "shelter": [
+   "bed",
+   "cot",
+   "room",
+   "上:lodging",
+   "怎:住"
+  ],
+  "campground, campsite": [
+   "tent",
+   "pitch",
+   "spot",
+   "上:lodging",
+   "怎:住"
+  ],
+  "orphanage": [
+   "bed",
+   "room",
+   "child",
+   "上:lodging",
+   "怎:住"
+  ],
+  "nursing home, retirement home": [
+   "room",
+   "bed",
+   "resident",
+   "上:lodging",
+   "怎:住"
+  ],
+  "monastery, abbey": [
+   "cell",
+   "room",
+   "monk",
+   "上:lodging",
+   "怎:住"
+  ],
+  "convent": [
+   "room",
+   "bed",
+   "nun",
+   "上:lodging",
+   "怎:住"
+  ],
+  "boarding house": [
+   "room",
+   "bed",
+   "boarder",
+   "上:lodging",
+   "怎:住"
+  ],
+  "bed and breakfast, b&b": [
+   "room",
+   "stay",
+   "breakfast",
+   "上:lodging",
+   "怎:住"
+  ],
+  "apartment, condo, flat": [
+   "room",
+   "unit",
+   "tenant",
+   "上:housing",
+   "怎:住"
+  ],
+  "mansion, manor, villa": [
+   "room",
+   "bedroom",
+   "suite",
+   "上:housing",
+   "怎:住"
+  ],
+  "castle, palace, fortress": [
+   "chamber",
+   "room",
+   "hall",
+   "上:housing",
+   "怎:住"
+  ],
+  "kennel": [
+   "dog",
+   "puppy",
+   "cage",
+   "上:animal",
+   "怎:住"
+  ],
+  "cattery": [
+   "cat",
+   "kitten",
+   "上:animal",
+   "怎:住"
+  ],
+  "stable": [
+   "horse",
+   "pony",
+   "stall",
+   "上:animal",
+   "怎:住"
+  ],
+  "coop, henhouse": [
+   "chicken",
+   "hen",
+   "egg",
+   "上:animal",
+   "怎:住"
+  ],
+  "hutch": [
+   "rabbit",
+   "bunny",
+   "上:animal",
+   "怎:住"
+  ],
+  "hive, beehive": [
+   "bee",
+   "honey",
+   "上:animal",
+   "怎:住"
+  ],
+  "sty, pigsty, pigpen": [
+   "pig",
+   "piglet",
+   "上:animal",
+   "怎:住"
+  ],
+  "sheepfold, fold": [
+   "sheep",
+   "lamb",
+   "上:animal",
+   "怎:住"
+  ],
+  "garage, auto shop, mechanic": [
+   "car",
+   "engine",
+   "tire",
+   "上:repair",
+   "怎:修"
+  ],
+  "body shop": [
+   "car",
+   "bumper",
+   "dent",
+   "上:repair",
+   "怎:修"
+  ],
+  "service station": [
+   "car",
+   "tire",
+   "battery",
+   "上:repair",
+   "怎:修"
+  ],
+  "cobbler": [
+   "shoe",
+   "boot",
+   "heel",
+   "上:repair",
+   "怎:修"
+  ],
+  "tailor, seamstress": [
+   "suit",
+   "dress",
+   "coat",
+   "上:repair",
+   "怎:修"
+  ],
+  "laundry, laundromat": [
+   "cloth",
+   "shirt",
+   "load",
+   "上:service",
+   "怎:修"
+  ],
+  "dry cleaner, cleaner": [
+   "suit",
+   "coat",
+   "dress",
+   "上:service",
+   "怎:修"
+  ],
+  "barbershop, barber": [
+   "haircut",
+   "shave",
+   "trim",
+   "上:service",
+   "怎:修"
+  ],
+  "salon, beauty parlor": [
+   "haircut",
+   "style",
+   "manicure",
+   "上:service",
+   "怎:修"
+  ],
+  "spa, bathhouse": [
+   "massage",
+   "treatment",
+   "facial",
+   "上:service",
+   "怎:修"
+  ],
+  "clinic, health center": [
+   "patient",
+   "checkup",
+   "treatment",
+   "上:medical",
+   "怎:修"
+  ],
+  "hospital, medical center": [
+   "patient",
+   "surgery",
+   "treatment",
+   "上:medical",
+   "怎:修"
+  ],
+  "infirmary, sickbay": [
+   "patient",
+   "student",
+   "bandage",
+   "上:medical",
+   "怎:修"
+  ],
+  "urgent care, emergency room": [
+   "patient",
+   "injury",
+   "treatment",
+   "上:medical",
+   "怎:修"
+  ],
+  "vet, veterinary clinic, animal hospital": [
+   "pet",
+   "dog",
+   "cat",
+   "上:medical",
+   "怎:修"
+  ],
+  "dentist, dental office": [
+   "tooth",
+   "patient",
+   "checkup",
+   "上:medical",
+   "怎:修"
+  ],
+  "optometrist": [
+   "eye",
+   "patient",
+   "exam",
+   "上:medical",
+   "怎:修"
+  ],
+  "orthodontist": [
+   "brace",
+   "patient",
+   "tooth",
+   "上:medical",
+   "怎:修"
+  ],
+  "rehab center, physical therapy": [
+   "patient",
+   "session",
+   "therapy",
+   "上:medical",
+   "怎:修"
+  ],
+  "smithy, blacksmith, forge": [
+   "horseshoe",
+   "tool",
+   "blade",
+   "上:repair",
+   "怎:修"
+  ],
+  "shipyard, drydock": [
+   "ship",
+   "boat",
+   "hull",
+   "上:repair",
+   "怎:修"
+  ],
+  "hangar": [
+   "airplane",
+   "jet",
+   "wing",
+   "上:repair",
+   "怎:修"
+  ],
+  "roundhouse, rail yard": [
+   "train",
+   "locomotive",
+   "car",
+   "上:repair",
+   "怎:修"
+  ],
+  "workshop, repair bay": [
+   "machine",
+   "tool",
+   "device",
+   "上:repair",
+   "怎:修"
+  ],
+  "foundry": [
+   "part",
+   "casting",
+   "metal",
+   "上:repair",
+   "怎:修"
+  ],
+  "locksmith": [
+   "lock",
+   "key",
+   "latch",
+   "上:repair",
+   "怎:修"
+  ],
+  "upholsterer": [
+   "chair",
+   "sofa",
+   "cushion",
+   "上:repair",
+   "怎:修"
+  ],
+  "luthier": [
+   "violin",
+   "guitar",
+   "cello",
+   "上:repair",
+   "怎:修"
+  ],
+  "farm, homestead": [],
+  "mall, shopping mall, shopping center": [],
+  "market, marketplace": [],
+  "supermarket, hypermarket": [],
+  "department store": [],
+  "warehouse, depot": [],
+  "bazaar, souk": [],
+  "flea market, swap meet": [],
+  "general store, corner store": [],
+  "convenience store, mini-mart": [],
+  "factory, plant": [],
+  "emporium, arcade": [],
+  "outlet, discount store": [],
+  "trading post": [],
+  "fairground, county fair": [],
+  "plaza, town square": [],
+  "harbor, port, dock": [],
+  "ranch": [],
+  "estate, plantation": [],
+  "auction house": []
+ },
  "那裡的人": {
   "說明": "視窗opus7號 12-24：只給 是誰的.py 用，單數。員工＝那裡的東西歸他經手（連同上面「只在這裡算自己人」）；客人＝來拿或來給的。只當提示：還要那種東西只有那裡有、題目沒寫別的來源，才算",
   "員工": {
@@ -760,6 +2037,10 @@
     "restaurant",
     "kitchen",
     "diner"
+   ],
+   "breeder": [
+    "kennel",
+    "farm"
    ],
    "keeper": [
     "zoo",
@@ -998,6 +2279,7 @@
     "restaurant"
    ],
    "visitor": [
+    "kennel",
     "shelter"
    ],
    "family": [
@@ -1045,6 +2327,32 @@
     "cafe",
     "restaurant"
    ],
+   "bride": [
+    "store",
+    "shop",
+    "market",
+    "supermarket",
+    "bakery",
+    "bookstore",
+    "grocery",
+    "florist",
+    "deli",
+    "cafe",
+    "restaurant"
+   ],
+   "groom": [
+    "store",
+    "shop",
+    "market",
+    "supermarket",
+    "bakery",
+    "bookstore",
+    "grocery",
+    "florist",
+    "deli",
+    "cafe",
+    "restaurant"
+   ],
    "buyer": [
     "store",
     "shop",
@@ -1069,6 +2377,8 @@
    "shop"
   ],
   "員工也得": [
+   "breed",
+   "raise",
    "make",
    "plant",
    "buy",

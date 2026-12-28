@@ -93,7 +93,7 @@ def 怪(句, 文, 行們) -> list:
         比的 = any((r['角色'] == '比' and r['誰'] == d['號'] for r in 語.取欄(行們, '角')))
         if '主' not in 色 and (not 比的) and (d['情形'] not in ('不知道', '打算', '能', '必須', '不能')) and (not (len(動) == 1 and 文[0].tag_ == 'VB')) and (not 叫人算的(next((t for t in 文 if 文.user_data['號'][t.i] == d['號']), None))):
             加(d['號'], '沒有誰做的')
-        if d['原形'] != 'be' and (not wn.synsets(d['原形'], 'v')):
+        if d['原形'] != 'be' and (not wn.synsets(d['原形'], 'v')) and (not (d['原形'].startswith('out') and wn.synsets(d['原形'][3:], 'v') and ('受' in 色))):
             加(d['號'], f"{d['原字']} 不是動詞")
         幾 = {c: len({誰 for x, 誰 in 格 if x == c}) for c in ('受', '每', '久', '價')}
         幾['每'] -= any((c == '每' and 誰 in 各字 for c, 誰 in 格)) and 幾['每'] > 1
@@ -105,7 +105,7 @@ def 怪(句, 文, 行們) -> list:
             幾['每'] = 幾['久'] = 1
         if 幾['每'] > 1 or 幾['價'] > 1 or (幾['久'] > 1 and 幾['受'] > 1):
             加(d['號'], '好幾組，分不出哪個跟哪個')
-        if d['原形'] == 'be' and d['號'] not in 當 and (not 色 & {'樣', '處', '量'}) and (not ('主' in 色 and 色 & {'時', '久'})):
+        if d['原形'] == 'be' and d['號'] not in 當 and (not 色 & {'樣', '處', '量', '為'}) and (not ('主' in 色 and 色 & {'時', '久'})):
             加(d['號'], '是什麼，沒寫')
         變的 = next((x for 色二 in ('受', '主') for c, x in 格 if c == 色二), '')
         一個東西 = any((w['號'] == 變的 and w['單複'] == '單' and (w['型別'] in ('東西', '人', '動物', '食物', '容器', '車')) and (not 換寫._是屬性(w['原形'])) for w in 語.取欄(行們, '詞')))
@@ -124,7 +124,7 @@ def 怪(句, 文, 行們) -> list:
                 加(d['號'], '在哪裡，寫的是度量')
             if 色一 == '樣' and 動的號(誰):
                 加(d['號'], '樣子是一個動作')
-            if 色一 == '到' and 類.get(d['號']) in ('拿到', '用錢換進來') and (型.get(誰) not in ('人', None, '一群人', '動物', '地方')) and (not any((c == '從' and 型.get(x) == 型.get(誰) and 換寫.會變的(d['原形']) for c, x in 格))):
+            if 色一 == '到' and 類.get(d['號']) in ('拿到', '用錢換進來') and (型.get(誰) not in ('人', None, '一群人', '動物', '地方')) and (not (d['原形'] in ('bring', 'take', 'carry') and 型.get(誰) in ('家具', '容器', '車'))) and (not any((c == '從' and 型.get(x) == 型.get(誰) and 換寫.會變的(d['原形']) for c, x in 格))):
                 加(d['號'], '拿到，可是到一樣東西')
         樣們 = {誰 for c, 誰 in 格 if c == '樣'}
         if len(樣們) > 1 and 0 < len(樣們 & 有數) < len(樣們):

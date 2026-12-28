@@ -1,0 +1,94 @@
+{
+ "說明": "整件＝裡面的＋外皮：連瓶子一起重、空瓶子多重、裡面的多重；帳單含小費、價錢含稅。{容}＝jar，{裡}＝honey，{皮}＝packaging、tip，{量}＝500 grams、$24。一種說法一行，懂一個字就加在那一格（視窗opus5號 2026-12-28；：同一個意思的說法先列齊再一起做）。只差一點意思就變的：not including、excluding、plus（外加的，不在裡面）；a jar of jam 是另一罐，不是空罐",
+ "裝著": [
+  "of",
+  "with",
+  "full of",
+  "filled with",
+  "containing",
+  "loaded with",
+  "holding",
+  "packed with",
+  "carrying"
+ ],
+ "皮的字": [
+  "packaging",
+  "packing",
+  "wrapping",
+  "wrapper",
+  "container",
+  "carton",
+  "shell",
+  "peel",
+  "lid",
+  "case"
+ ],
+ "裡面的字": [
+  "contents",
+  "content",
+  "goods inside",
+  "items inside"
+ ],
+ "加的錢": [
+  "tip",
+  "tax",
+  "sales tax",
+  "fee",
+  "shipping",
+  "delivery",
+  "postage",
+  "service charge",
+  "booking fee",
+  "delivery fee",
+  "service fee",
+  "handling",
+  "gift wrapping",
+  "deposit"
+ ],
+ "整": [
+  "(?:An?|The|His|Her) {容} {裝著} (?:the |some )?{裡} weigh(?:s|ed) {量}",
+  "(?:An?|The) full {容} weigh(?:s|ed) {量}",
+  "(?:An?|The|His|Her) {容} (?:and|with|together with) (?:its|the|all its) (?:contents|{皮}) weigh(?:s|ed)? {量}(?: together| in all| in total)?",
+  "The (?:total |combined |full |gross )?weight of (?:an?|the) {容}(?: (?:and|with) its (?:contents|{皮}))? (?:is|was) {量}",
+  "(?:An?|The) {容} weigh(?:s|ed) {量}(?: with (?:its|the) (?:contents|{皮}))?"
+ ],
+ "皮": [
+  "(?:The|Its) {皮}(?: alone| itself)? weigh(?:s|ed) {量}",
+  "(?:An?|The) empty {容} weigh(?:s|ed) {量}",
+  "The {容} (?:alone|itself|by itself|on its own) weigh(?:s|ed) {量}",
+  "When (?:it is |it's )?empty, (?:the|an?) {容} weigh(?:s|ed) {量}",
+  "(?:The|An?) {容} weigh(?:s|ed) {量} (?:when (?:it is |it's )?)?empty"
+ ],
+ "裡": [
+  "The (?:{裡面的}|{裡})(?: alone| inside(?: it)?| in (?:it|the {容二}|an? {容二}))? weigh(?:s|ed)? {量}",
+  "It is (?:then )?filled with {量} of {裡}"
+ ],
+ "一句兩個": [
+  "(?:An?|The|His|Her) {整名} (?:weighs|weighed|costs|cost|is|was|came to|comes to) {量},? (?:including|which includes|that includes|which included|including the) (?:the |its |an? )?(?:{皮} (?:weighing|of|costing) {量二}|{量二} (?:of|for|in) (?:the )?{皮}|{量二} {皮})",
+  "(?:An?|The|His|Her) {整名} of {量} (?:includes|included) (?:an? |the )?(?:{皮} of {量二}|{量二} (?:of|for|in) (?:the )?{皮}|{量二} {皮})"
+ ],
+ "一句外加": [
+  "(?:An?|The|His|Her) {整名} (?:weighs|weighed|costs|cost|is|was) {量},? (?:not including|excluding|not counting|plus) (?:the |its |an? )?(?:{皮} (?:weighing|of|costing) {量二}|{量二} (?:of|for|in) (?:the )?{皮}|{量二} {皮})"
+ ],
+ "問裡": [
+  "How (?:much|heavy|many (?P<單>[a-z]+)) (?:do|does|did|is|are|was|were) (?:the|all the) (?:{裡面的}|{裡})(?: alone| itself| inside| in the {容二})?(?: weigh)?",
+  "What (?:is|was) the (?:net )?weight of the (?:{裡面的}|{裡})(?: alone)?(?:,? in (?P<單二>[a-z]+))?",
+  "What (?:is|was) the (?:contents'|contents’) weight(?:,? in (?P<單三>[a-z]+))?",
+  "(?:{命}) the (?:contents'|contents’) weight(?:,? in (?P<單四>[a-z]+))?",
+  "How (?:much|many (?P<單五>[a-z]+) of) {裡} (?:is|are|was|were) (?:there )?in(?:side)? the {容二}",
+  "What (?:is|was) (?:its|the) net weight"
+ ],
+ "問裡的錢": [
+  "How much (?:is|was|does|did) (?:the|his|her) {裡}(?: cost| come to)?(?: (?:without|before|excluding|not counting) (?:the )?{皮三})?",
+  "What (?:is|was) the (?:price|cost|bill|amount)(?: of the {裡})? (?:without|before|excluding) (?:the )?{皮三}"
+ ],
+ "問整": [
+  "How (?:much|heavy|many (?P<單>[a-z]+)) (?:does|did|is|was) the (?:full {容二}|{容二} {裝著} {裡}|{容二} and its contents|whole {容二})(?: weigh)?",
+  "What (?:is|was) the (?:total|combined|gross) (?:weight|cost|price)(?: of the {容二}(?: {裝著} {裡}| and its contents)?)?",
+  "How much (?:is|was) the total (?:cost|price|weight)"
+ ],
+ "問皮": [
+  "How (?:much|heavy|many (?P<單>[a-z]+)) (?:does|did|is|was) (?:the|an) (?:empty {容二}|{容二} (?:itself|alone)|{皮三})(?: weigh)?",
+  "What (?:is|was) the weight of the (?:empty {容二}|{容二} (?:itself|alone)|{皮三})"
+ ]
+}

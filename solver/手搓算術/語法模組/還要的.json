@@ -1,0 +1,31 @@
+{
+ "說明": "要的還得先算（一百公里八公升、三百公里要幾公升），手上有一些，問還要幾個：拆成「一共要幾個」和「有幾個」兩個小問，相減（視窗opus5號 2026-12-28）。{幾}＝還要幾個公升，{目}＝300 kilometers、10 people、5 cakes。懂一個字就加在那一格",
+ "還要": [
+  "more",
+  "additional",
+  "extra",
+  "further",
+  "other"
+ ],
+ "要": [
+  "needed",
+  "required",
+  "necessary"
+ ],
+ "問": [
+  "How many (?:{還要}) {幾} (?:are|is|will be|were) (?:still )?(?:{要})(?P<後> .+)?",
+  "How many (?:{還要}) {幾} (?:does|do|will|would|must|should|did) {誰} (?:still )?(?:need|require|have to (?:buy|get)|buy|get)(?P<後> .+)?"
+ ],
+ "問的目": [
+  "(?: to (?:travel|drive|go|cover|make|bake|build|serve|feed|sew|paint|fill))? (?:for )?(?:an? )?{目}(?: trip| journey| drive)?",
+  " for {目}"
+ ],
+ "有": [
+  "{誰大} (?:already |only |now |currently )?(?:has|have|had)(?: only| just| already)? (?P<量>{數}) (?P<單>{單名})(?: of [a-z]+)?(?: (?:left|on hand|already|so far|in stock|in (?:the|its|his|her) [a-z]+))*(?P<尾>(?:,? (?:and|but) .+| for {目}))?",
+  "{誰大} (?P<尾先>.+?),? (?:but|and) (?:already |only )?(?:has|have|had)(?: only| just| already)? (?P<量>{數}) (?P<單>{單名})(?: of [a-z]+)?"
+ ],
+ "目標": [
+  "(?:,? (?:and|but) )?(?:{誰大} )?(?:is |are )?(?:must|has to|have to|needs to|need to|wants to|want to|plans to|plan to|will|would like to|going to)? ?(?:travel|travels|drive|drives|driving|go|cover|serve|serves|serving|feed|feeds|cooking for|cook for|cooks for|make|makes|making|bake|baking|bakes|build|building|builds|sew|sewing|paint|painting) {目}",
+  " for {目}"
+ ]
+}

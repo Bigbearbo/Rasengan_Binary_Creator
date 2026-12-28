@@ -83,20 +83,36 @@ def _不會是它做的(段: str, 誰: str) -> bool:
     類 = lambda 句: [d['類'] for d in 語.取欄(基本行(句), '類')]
     if '拿到' in 類(段) and 類(段) != 類(誰 + 段):
         return True
-    return '被' in 段 or any(('不會是' in d['為什麼'] for d in 語.取欄(基本行(誰 + 段), '疑')))
+    疑 = lambda 句: {d['為什麼'] for d in 語.取欄(基本行(句), '疑')}
+    return '被' in 段 or bool(疑(誰 + 段) - 疑(段))
 
 def _寫出主角(段: str, 記) -> tuple:
     from 概念 import 說到誰
     if (餘 := 說到誰.說其餘(基本行(段))):
         段 = 段[:餘[0]] + '把其餘的' + 段[餘[1]:]
+    if (片 := 說到誰.切成幾片(基本行(段), 段)):
+        記.換掉.append((段, 片))
+        段 = 片
     這 = 說到誰.看一段(基本行(段))
     for 看 in 記.放回們(段[-1] == '？'):
         上, 原段, 次 = ((), (段, 這), 0)
         while (換 := 看(這)) and 換 != 上:
+            if 換[:2] == (0, 0) and 換[2] and any((d['原字'] == 換[2] for d in 語.取欄(基本行(段), '詞'))):
+                break
+            if 換[:2] == (0, 0) and (not 記.在說人) and any((d['型別'] == '地方' and d['原字'] == 換[2] for d in 語.取欄(基本行(換[2] + 段), '詞'))) and _不會是它做的(段, 換[2]) and (not _不會是它做的(段, 換[2] + 說到誰.那裡面())):
+                換 = (0, 0, 換[2] + 說到誰.那裡面())
+            if 換[:2] == (0, 0) and 換[2] == 記.現在 and 記.那裡 and (not 這.只說有) and (換[2] != 記.那群):
+                動類 = lambda 句: [d['類'] for d in 語.取欄(基本行(句), '類')]
+                if 動類(段) not in (['移動'], ['拿到'], ['放']) or _不會是它做的(段, 記.那裡) or (not any((r['角色'] in ('從', '到', '處') for r in 語.取欄(基本行(記.那裡 + 段), '角')))):
+                    break
+                換 = (0, 0, 記.那裡)
             if 換[:2] == (0, 0) and (not 記.在說人) and (換[2] != 記.那群) and _不會是它做的(段, 換[2]):
                 break
             if 這.代 and 換[1] > 換[0] == 這.代[1]:
                 記.代指[這.代[0]] = 換[2]
+            if 換[:2] in (這.幾人[:2], 這.幾天[:2], 這.說一般的[:2]):
+                尾 = 段[換[1]:換[1] + 1] if 換[:2] == 這.說一般的[:2] else ''
+                記.換掉.append((段[換[0]:換[1]] + 尾, 換[2] + 尾))
             段, 上 = (段[:換[0]] + 換[2] + 段[換[1]:], 換)
             這, 次 = (說到誰.看一段(基本行(段)), 次 + 1)
             if 次 > 3:
@@ -109,10 +125,13 @@ def _寫出主角(段: str, 記) -> tuple:
     return (段, 這)
 
 def _接回放進(段們: list) -> list:
+    from 概念 import 說到誰
     出 = []
     for 段 in 段們:
         if 出 and (行 := 基本行(段 + '。')) and any((d['類'] == '放' for d in 語.取欄(行, '類'))) and (len(語.取欄(行, '動')) == 1) and (not any((r['角色'] == '受' or (r['角色'] == '主' and r['誰'] != '空') for r in 語.取欄(行, '角')))) and (not 語.取欄(行, '數')) and ({d['類'] for d in 語.取欄(基本行(出[-1] + '。'), '類')} & {'用錢換進來', '做出', '拿到'}):
             出[-1] += 段
+        elif 出 and (人份 := 說到誰.每人幾個(基本行(段 + '。'), 段)) and 說到誰.給幾個人(基本行(出[-1] + '。')):
+            出[-1] += 人份
         else:
             出.append(段)
     return 出
@@ -136,11 +155,37 @@ def _先後切(段: str) -> list:
             return [段[:起].strip(), *_先後切(段[起 + len(d['原字']):].strip())]
     return [段]
 
+def _各有價錢(段: str, 行們) -> list:
+    動, 角 = (語.取欄(行們, '動'), 語.取欄(行們, '角'))
+    受 = [r['誰'] for r in 角 if r['角色'] == '受']
+    價 = {r['號'] for r in 角 if r['角色'] == '價'}
+    詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
+    if len(動) != 1 or len(受) < 2 or {*受} != 價 or any((語.種類(x) in ('疑', '沒讀') for x in 行們)):
+        return []
+    格 = []
+    for h in 受:
+        數 = [int(n['位']) for n in 語.取欄(行們, '數') if n['跟'] == h]
+        if not 數 or h not in 詞:
+            return []
+        裡 = [詞[r['誰']] for r in 角 if r['號'] == h and r['角色'] == '內' and (r['誰'] in 詞)]
+        格.append((min(數), max((int(d['位']) + len(d['原字']) for d in [詞[h], *裡]))))
+    格.sort()
+    return [段[:格[0][0]] + 段[甲:乙] + 段[格[-1][1]:] for 甲, 乙 in 格]
+
+def _一個對一個(段: str) -> list:
+    行們 = 基本行(段 + '。')
+    if (買們 := _各有價錢(段, 行們)):
+        return 買們
+    if not 語.取欄(行們, '並列'):
+        return [段]
+    from 概念 import 照順序配
+    return 照順序配.配中文(段, 行們) or [段]
+
 def _照逗號切(句: str, 記) -> list:
     import copy
     from 概念 import 說到誰
     句 = _如果是真的(句)
-    段們, 出, 試 = ([y for x in _接回放進(句[:-1].split('，')) for y in _先後切(x)], [], copy.deepcopy(記))
+    段們, 出, 試 = ([z for x in _接回放進(句[:-1].split('，')) for y in _先後切(x) for z in _一個對一個(y)], [], copy.deepcopy(記))
 
     def 看(甲, 乙):
         段 = '，'.join(段們[甲:乙 + 1])
@@ -160,7 +205,7 @@ def _照逗號切(句: str, 記) -> list:
             if (果 := 看(i, j)) is None:
                 break
             段, 這, 新 = 果
-            if len(段們) == 1 or 這.完整 or (not 新.有人 and (這.缺 and 這.只說有 or 說到誰.說分法(基本行(段)))):
+            if len(段們) == 1 or 這.完整 or (not 新.有人 and (這.缺 and 這.只說有 or 說到誰.說分法(基本行(段)))) or 這.只缺主 or (這.裡面的 and 這.裡面的[1] and i):
                 新.說(這)
                 試 = 新
                 出.append(段)
@@ -174,15 +219,93 @@ def _照逗號切(句: str, 記) -> list:
     return 出
 
 def 中文切題(題: str) -> tuple:
+    return _中文切題(題)[:3]
+
+def 問句換掉的(題: str) -> list:
+    return _中文切題(題)[3]
+
+@functools.lru_cache(maxsize=1)
+def _一個的寫法():
+    from 基本.中文.斷 import 表
+    量們 = {w for 類 in ('裝', '組', '數東西') for w in 表['量詞'][類].split()}
+    return re.compile(f" ?(?<![\\d.,/])1 ?(?={'|'.join(sorted(量們, key=len, reverse=True))})")
+
+def 一個寫成中文(題: str) -> str:
+    return _一個的寫法().sub('一', 題) if 是中文(題) else 題
+
+def 先放一邊(題: str) -> str:
+    from 基本.中文 import 斷, 詞庫
+    表 = 斷.表['先放一邊']
+    塊 = re.findall('[^，。！？?!]+[，。！？?!]*', 題.strip())
+    有事 = {w for k in 表['有事的類'] for w in 斷.表['動作'][k].split()}
+
+    def 可以丟(i: int, x: str) -> bool:
+        字 = x.strip('，。！？?! ')
+        if i == len(塊) - 1 or not 字 or re.search('\\d', 字) or any((w in 字 for w in 表['不能丟的字'])):
+            return False
+        們 = 斷.切(字)
+        if any((t.是('數', '問', '第幾') or t.字 in 有事 for t in 們)):
+            return False
+        別的 = ''.join((y for j, y in enumerate(塊) if j != i))
+        if any((w[-1] in 字 for w in re.findall('(?:\\d+|幾) ?[^\\d\\s，。]([^，。！？\\d]{1,5})', 別的))):
+            return False
+        if any((t.是('名') and (not t.是('人名')) and (t.字[-1:] in 別的) and (詞庫.查(t.字)['型別'][:1] != ['人']) for t in 們)):
+            return False
+        return not any((t.是('人名') and t.字 not in 別的 for t in 們)) or not any((w in 別的 for w in 表['代']))
+    留 = [x for i, x in enumerate(塊) if not 可以丟(i, x)]
+    return ''.join(留) if len(留) >= 2 else 題
+
+def 做的事只拿來比(題: str) -> str:
+    from 基本.中文 import 斷
+    段 = re.findall('[^，。！？]+[，。！？]*', 題.strip())
+    if not 3 <= len(段) <= 5 or not re.search('(?:是|比)', ''.join(段[1:-1])) or '又' in 題:
+        return 題
+    做 = f"(?:{'|'.join(斷.表['做來比的動作'].split())})"
+    有數 = [x for x in 段 if re.search(f'{做}(?:進)?了 ?(?:\\d|幾|多少)', x)]
+    動 = {m for x in 段 for m in re.findall(f'({做})(?:進)?(?:了|的(?=[^，。]{{0,6}}(?:是|比)))', x)} | {m for x in 段 for m in re.findall(f'[多少]({做})進?(?= ?\\d)', x)}
+    比段 = [x for x in 段[1:-1] if re.search('(?:是.*倍|比.*[多少貴高大] ?\\D{0,2}? ?\\d)', x)]
+    if len(動) != 1 or 段[-1] not in 有數 or len(比段) != 1 or (len(有數) + len(比段) != sum((bool(re.search('\\d|幾|多少', x)) for x in 段))):
+        return 題
+    做, = 動
+    from 基本.中文 import 詞庫
+    if any((t.是('名') and 詞庫.查(t.字)['型別'][:1] == ['動物'] for t in 斷.切(段[0].split(做)[0]))):
+        return 題
+    換 = lambda x: re.sub(f'([多少]){做}進?(?= ?\\d)|{做}(?:到)?[^，。是比\\d]{{0,3}}(?=的 ?\\d+ ?倍)', '\\1', re.sub(f'{做}的(?=(?:數量|張數|個數|顆數|隻數|本數)?[是比])', '', re.sub(f'{做}的(?=[^，。是比]{{1,6}}[是比])', '的', x)))
+    return ''.join((換(x) if x in 比段 else re.sub(f'{做}進?了 ?(?=\\d|幾|多少)', '有 ', x) for x in 段))
+
+def 只說場面(題: str) -> str:
+    from 基本.中文 import 斷
+    表 = 斷.表['先放一邊']
+    塊 = re.findall('[^，。！？?!]+[，。！？?!]*', 題.strip())
+    開 = re.compile(f"[^，。]{{0,3}}?(?:{'|'.join(表['場面開頭'])})")
+    if len(塊) > 2 and re.match('[他她牠]', 塊[1]) and (not re.search('\\d', 塊[0])) and any((w in 塊[0] for w in 表['場面裡'])) and (len((人 := [t.字 for t in 斷.切(塊[0]) if t.是('人名')])) == 1):
+        塊 = [人[0] + 塊[1][1:], *塊[2:]]
+    while len(塊) > 2 and (not re.search('\\d', 塊[0])) and (not any((w in 塊[0] for w in 表['不能丟的字']))) and (塊[0].strip('，。 ').endswith(tuple(表['場面結尾'])) or 開.match(塊[0])) and (not re.match('[他她牠它]', 塊[1])):
+        塊 = 塊[1:]
+    return ''.join(塊)
+
+def 換成平常的說法(題: str) -> str:
+    for 找, 換, *還要 in _字表()['中文平常的說法'][1:]:
+        if not 還要[0] or re.search(還要[0], 題):
+            題 = re.sub(找, 換, 題)
+    return 題
+
+def _中文切題(題: str) -> tuple:
     句們 = [s.strip() for s in re.findall('[^。！？!?\\n]+[。！？!?]?', re.sub('(?<!\\d),|,(?!\\d{3}(?!\\d))', '，', 題).replace('?', '？')) if s.strip()]
     from 概念 import 說到誰
     記 = 說到誰.說到誰()
+    記.問的東西 = {}
+    for 量, 名 in 說到誰.看一段(基本行(re.split('[，。]', 句們[-1])[-1])).數的 if 句們 else ():
+        記.問的東西.setdefault(量, set()).add(名)
     全 = [y for s in 句們 for y in (_照逗號切(s, 記) if s[-1] in '。？' else [s])]
     出, 地方們 = ([], [])
     for s in 全[:-1]:
+        s = 說到誰.平均分(s, 基本行(s), 基本行(全[-1]))
         出 += 說到誰.接著放(s, 基本行(s), 地方們, 全[-1])
         地方們 += 說到誰.有東西的地方(基本行(s))
-    return (出, 全[-1], 0)
+    from 概念 import 非
+    出, 問, 換 = 非.照中文(*非.做完幾天(出, 說到誰.相差多少(出, 全[-1])))
+    return (出, 問, 0, 記.換掉 + 換)
 
 def 中文部件們() -> list:
     檔, 名 = 登記()['中文']['讀'].split(':')

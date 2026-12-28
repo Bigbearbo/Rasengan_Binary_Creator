@@ -35,6 +35,37 @@
   "part",
   "parts"
  ],
+ "混在一起": [
+  "mix",
+  "blend",
+  "combine",
+  "add",
+  "pour",
+  "stir",
+  "dilute",
+  "melt",
+  "merge",
+  "join"
+ ],
+ "混好的": [
+  "mixture",
+  "blend",
+  "solution",
+  "mix",
+  "drink",
+  "alloy",
+  "punch",
+  "liquid",
+  "batch",
+  "combination",
+  "product"
+ ],
+ "同一種東西": {
+  "saline": "salt",
+  "salty": "salt",
+  "sugary": "sugar",
+  "alcoholic": "alcohol"
+ },
  "混的通稱": [
   "mixture",
   "blend",

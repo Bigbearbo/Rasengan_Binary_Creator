@@ -7,7 +7,7 @@ from pathlib import Path
 @functools.lru_cache(1)
 def _說法() -> dict:
     表 = json.loads(Path(__file__).with_name('沒答的說法.json').read_text(encoding='utf-8'))
-    return {'不算': re.compile('|'.join(表['不算'])), **{路: [(re.compile(式, re.S), 說) for 式, 說 in 表[路]] for 路 in ('新', '舊')}}
+    return {'概念自己說': 表['概念自己說'], '不算': re.compile('|'.join(表['不算'])), **{路: [(re.compile(式, re.S), 說) for 式, 說 in 表[路]] for 路 in ('新', '舊')}}
 
 def 擋(r: dict, 因: str, 類: str='規則守門', 來源=None, 種: str='') -> dict:
     有 = r.get('答') is not None
@@ -48,8 +48,8 @@ def 卡在哪(r: dict) -> str:
     if (r.get('新路') or {}).get('當掉') or r.get('類') == '當掉' or '程式出錯' in 因:
         return '程式出錯了'
     if (m := re.match('(?:描述沒讀懂|問的那句沒讀懂|有句子沒讀懂|描述有一句沒讀懂[^：]*)(?:（(?P<字>.*?)）)?：(?P<句>.+)', 因, re.S)):
-        字 = [x for x in (m['字'] or '').split('、') if x and re.search(f'(?<!\\w){re.escape(x)}(?!\\w)', m['句'])]
-        return ('問句' if 因.startswith('問的那句') else f"「{m['句'].strip()}」") + '還讀不懂' + (f"，卡在 {'、'.join(字)}" if 字 else '')
+        字 = [x for x in (m['字'] or '').split('、') if x and x != 'x' and re.search(f'(?<!\\w){re.escape(x)}(?!\\w)', m['句'])]
+        return ('問句' if 因.startswith('問的那句') else f"「{m['句'].strip()}」") + '還沒讀完整' + (f"，沒接上的字：{'、'.join(字)}" if 字 else '')
     if 因.startswith(('問句換不成描述', '問句讀不出')):
         return '這種問法還不會'
     if r.get('算出') is not None:
@@ -59,9 +59,18 @@ def 卡在哪(r: dict) -> str:
         return f'每一句都讀懂了，卡在：{話}'
     return '每一句都讀懂了，可是還不會算' if 話 else '還不會'
 
-def 標態(r: dict) -> dict:
+def 概念說怪(題: str) -> str:
+    import importlib
+    for 名 in _說法()['概念自己說'] if 題 else ():
+        檔, _, 支 = 名.partition(':')
+        if (話 := getattr(importlib.import_module(檔), 支)(題)):
+            return 話
+    return ''
+
+def 標態(r: dict, 題: str='') -> dict:
     態 = 狀態(r)
-    缺 = 缺什麼(r) if 態 == '拒答' else ''
+    缺 = 缺什麼(r) if 態 == '拒答' else '' if 態 == '回答' else 概念說怪(題)
+    態 = '拒答' if 缺 else 態
     return dict(r, 態='不會' if 態 == '被擋' else 態, 缺什麼=缺, 卡在哪='' if r.get('判') == '答' or 缺 else 卡在哪(r))
 
 def 顯示(r: dict, 模式: str='交卷') -> dict:
@@ -78,11 +87,15 @@ def _自測() -> None:
     沒算 = {'判': '拒', '答': None, '因': '讀不懂'}
     assert 顯示(沒算, '算出') is 沒算 and 狀態(沒算) == '不會' and (狀態({'判': '答', '答': '8'}) == '回答')
     某 = lambda 因, **加: {'判': '拒', '答': None, '因': '【漏讀】舊路的話', '新路': {'因': 因}, **加}
-    題 = ((某('動了 some，幾個沒說', 沒說='動了 some，幾個沒說'), '拒答', '動了 some，幾個沒說'), (dict(某('描述沒讀懂（all）：They share all the pens.'), 因='【規則守門】「the boy」可能是 Tom、Ben，指誰不明'), '拒答', '舊：「the boy」可能是 Tom、Ben，題目沒說是誰'), (某('box of glove 裡有幾個沒說'), '拒答', '題目沒說 box of glove 裡有幾個'), (擋({'判': '答', '答': '9'}, '【規則守門】問 blue car，題目說的是 red 的', 種='真正的'), '拒答', '問 blue car，題目說的是 red 的'), (擋({'判': '答', '答': '9'}, '幾倍沒進表', 種='臨時'), '不會', '算出來了，可是檢查沒過，先不答'), (某('描述沒讀懂（swapped）：Nora swapped 2 pens for 5 stickers.'), '不會', '「Nora swapped 2 pens for 5 stickers.」還讀不懂，卡在 swapped'), (某('描述沒讀懂（空2 補不上：沒寫（人））：The rest is painted blue.'), '不會', '「The rest is painted blue.」還讀不懂'), (某('表上沒有 shelf 的 book'), '不會', '每一句都讀懂了，卡在：表上沒有 shelf 的 book'), (某('表對上了但算不出：未定：還缺 k2'), '不會', '每一句都讀懂了，可是還不會算'), (某('', 新路={'因': '新路當掉：KeyError', '當掉': 'Traceback'}), '不會', '程式出錯了'))
+    題 = ((某('動了 some，幾個沒說', 沒說='動了 some，幾個沒說'), '拒答', '動了 some，幾個沒說'), (dict(某('描述沒讀懂（all）：They share all the pens.'), 因='【規則守門】「the boy」可能是 Tom、Ben，指誰不明'), '拒答', '舊：「the boy」可能是 Tom、Ben，題目沒說是誰'), (某('box of glove 裡有幾個沒說'), '拒答', '題目沒說 box of glove 裡有幾個'), (擋({'判': '答', '答': '9'}, '【規則守門】問 blue car，題目說的是 red 的', 種='真正的'), '拒答', '問 blue car，題目說的是 red 的'), (擋({'判': '答', '答': '9'}, '幾倍沒進表', 種='臨時'), '不會', '算出來了，可是檢查沒過，先不答'), (某('描述沒讀懂（swapped）：Nora swapped 2 pens for 5 stickers.'), '不會', '「Nora swapped 2 pens for 5 stickers.」還沒讀完整，沒接上的字：swapped'), (某('描述沒讀懂（空2 補不上：沒寫（人））：The rest is painted blue.'), '不會', '「The rest is painted blue.」還沒讀完整'), (某('表上沒有 shelf 的 book'), '不會', '每一句都讀懂了，卡在：表上沒有 shelf 的 book'), (某('表對上了但算不出：未定：還缺 k2'), '不會', '每一句都讀懂了，可是還不會算'), (某('', 新路={'因': '新路當掉：KeyError', '當掉': 'Traceback'}), '不會', '程式出錯了'))
     for 果, 態, 話 in 題:
         出 = 標態(果)
         assert (出['態'], 出['缺什麼'] or 出['卡在哪']) == (態, 話), (出['態'], 出['缺什麼'], 出['卡在哪'], 話)
         assert {k: v for k, v in 出.items() if k not in ('態', '缺什麼', '卡在哪')} == 果
-    print(f'擋下 自測：過 {6 + len(題)}／敗 0')
+    不懂 = {'判': '拒', '答': None, '因': '新路：描述沒讀懂：x'}
+    for 問, 缺 in (('Elena has read 45 pages of a book so far. How many pages has she not read yet?', '題目沒說一共有幾個 pages'), ('A tailor has 70 shirts to iron. How many shirts remain untouched?', '題目沒說 shirts 做好了幾個'), ('There are 25 chairs in a room. None of the chairs are broken. How many unbroken chairs are there?', '')):
+        assert (標態(不懂, 問)['態'], 標態(不懂, 問)['缺什麼']) == ('拒答' if 缺 else '不會', 缺), (問, 標態(不懂, 問))
+    assert 標態({'判': '答', '答': '8'}, 'A tailor has 70 shirts to iron. How many shirts remain untouched?')['態'] == '回答'
+    print(f'擋下 自測：過 {10 + len(題)}／敗 0')
 if __name__ == '__main__':
     _自測()

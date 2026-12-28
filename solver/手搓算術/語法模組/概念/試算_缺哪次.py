@@ -10,9 +10,10 @@ from 基本.查 import 數是, 查行
 from .有一群 import 不剛好
 from .試算_連乘 import 不乘, 切成
 我 = '缺哪次'
+_第號 = {w: i for i, w in enumerate(數詞.第幾字) if w}
 _幾次的角 = {'處', '時', '久'}
 _差的那次 = {'last', 'other', 'remaining', 'final', 'missing'}
-_一定能問 = {'score', 'number', 'average', 'mean', 'total', 'sum', 'get', 'be', 'need', 'have', 'find', 'do', 'average·be', 'calculate', 'value'}
+_一定能問 = {'score', 'number', 'average', 'mean', 'total', 'sum', 'get', 'be', 'need', 'have', 'find', 'do', 'average·be', 'calculate', 'value', 'weigh', 'weight', 'add', 'up'}
 
 @lru_cache(1)
 def _平均字() -> frozenset:
@@ -33,6 +34,9 @@ def _字們(料) -> list:
             位.setdefault(int(d['位'] or -1), d['原字'].lower())
     for d in 料.全部('修'):
         位.setdefault(int(d['位'] or -1), d['修'].lower())
+    for d in 料.全部('數'):
+        if d['怎麼跟'] == '第幾' and d['值'].isdigit() and (int(d['值']) < len(數詞.第幾字)):
+            位[int(d['位'] or -1)] = 數詞.第幾字[int(d['值'])]
     return [w for _, 們 in sorted(位.items()) for w in 們.split()]
 
 def _單數(字: str) -> str:
@@ -40,7 +44,7 @@ def _單數(字: str) -> str:
     return 詞形.幹(字.lower()) or 字.lower()
 
 def _第幾(字們: list):
-    們 = {數詞.第幾[w] for w in 字們 if w in 數詞.第幾}
+    們 = {_第號[w] for w in 字們 if w in _第號}
     return 們.pop() if len(們) == 1 else None
 _一串 = re.compile('\\$?\\d+(?:\\.\\d+)?(?: [a-z]+)?(?:(?:,? and |, )\\$?\\d+(?:\\.\\d+)?(?: [a-z]+)?)*(?:,? and|,)(?: \\$)?')
 
@@ -52,6 +56,8 @@ def _一句(料, 句: str) -> dict:
     for n in sorted(料.全部('數'), key=lambda d: int(d['位'] or -1)):
         if n['值'] == 'x' or n['原字'].lower() in 數詞.冠 or n['值'] in ('total', 'all', 'amount', 'number') or (n['怎麼跟'] == '第幾') or 數是(n, '每一個') or (n['原字'].lower() == 'one' and any((m['修'].lower() in _差的那次 for m in 料.全部('修', 號=n['跟'])))):
             continue
+        if '/' in n['值'] and n['怎麼跟'] != '其中' and (n['原字'].lower().split()[-1] in 數詞.第幾):
+            continue
         if not n['值'].replace('.', '', 1).isdigit():
             raise 不乘(f"{n['原字']} 不是剛好幾次、剛好多少")
         卡 = 料.卡.get(n['跟'], {})
@@ -60,7 +66,7 @@ def _一句(料, 句: str) -> dict:
         那群的 = any((料.卡.get(h, {}).get('型別') in ('一群人', '組織') and (not _平均字() & {m['修'].lower() for m in 料.全部('修', 號=h)}) for h in 裝它的))
         主詞的 = 那群的 or any((r['角色'] == '主' for r in 角們)) or (均 and 是 and any((r['角色'] == '內' for r in 角們)))
         借來 = bool(卡) and int(卡['位'] or -1) < int(n['位'] or -1)
-        是次 = not 借來 and _是次(卡.get('原字', '')) or any((m['修'].lower() in 數詞.第幾 for m in 料.全部('修', 號=n['跟'])))
+        是次 = not 借來 and _是次(卡.get('原字', '')) or any((m['修'].lower() in _第號 for m in 料.全部('修', 號=n['跟'])))
         約 = 不剛好(料, n).lower()
         if 約 and 約 != 'over':
             raise 不乘(f'{約}：說的不是剛好多少')
@@ -75,13 +81,16 @@ def _一句(料, 句: str) -> dict:
             單.add(卡.get('原形', '') if 卡.get('型別') and (not 借來) else '')
     if len(次) > 1 or 0 in 次:
         raise 不乘('幾次說了兩個')
-    各次 = [數詞.第幾[w] for w in 字們 if w in 數詞.第幾]
+    各次 = [_第號[w] for w in 字們 if w in _第號]
     各次 = 各次 if len(各次) == len(值) > 1 and (not 次) and (not 均) else []
     if len(值) > 1 and (not 各次) and (not _一串.fullmatch(句[位們[0]:位們[-1]].strip())):
         raise 不乘('幾個數不是並列的一串')
     合 = {*字們} & _合計字() and (not 均)
     群 = {d['原形'] for d in 料.全部('詞')} if 均 and (not 次) else set()
     return {'群': 群, '說時間': any((料.卡.get(n['跟'], {}).get('型別') == '時間' and int(n['位'] or -1) in 位們 for n in 料.全部('數'))), '合': bool(合), '另': bool(均 and 次 and ('another' in 字們 or any((n['怎麼跟'] == '第幾' for n in 料.全部('數'))))), '次': 次[0] if 次 else None, '值': 值, '均': 均, '第': _第幾(字們), '名': {*名} - {''}, '單': 單, '字': 字們, '末': 'last' in 字們, '各次': 各次}
+
+def _到第幾次(句: dict, 段: list):
+    return 句['第'] if 段 and 段[-1]['位'] == '全' and (句['第'] == 段[-1]['次'] + 1) else None
 
 def _段們(句們: list) -> tuple:
     段, 前幾, 後幾, 光次, 光均 = ([], [], [], None, None)
@@ -96,8 +105,10 @@ def _段們(句們: list) -> tuple:
                 raise 不乘(f'第 {i} 句是幾次的平均，看不出來')
             else:
                 光均 = 值[0]
-        elif 句['合'] and 次 and (len(值) == 1):
-            段.append(段表._段(次, 值[0], '全'))
+        elif 句['合'] and (共 := (次 or _到第幾次(句, 段))) and (len(值) == 1):
+            段.append(段表._段(共, 值[0], '全'))
+        elif 句['合'] and (not 次) and 句['第'] and (len(值) == 1):
+            raise 不乘(f'第 {i} 句是一共，還是只有那一次，看不出來')
         elif 次 and (not 值) and (光次 is None) and (not 句['均']):
             光次 = 次
         elif len(值) > 1 and (not 句['各次']) and (not 句['均']) and (次 in (None, len(值))) and (句['第'] in (None, 1)):
@@ -121,7 +132,7 @@ def _不是換手(料們: list, 句們: list) -> None:
     均動 = {d['原形'] for 料, 句 in zip(料們, 句們) if 句['均'] for d in 料.全部('動')}
     for 料, 句 in zip(料們[:-1], 句們):
         單 = 句['單'] - {''}
-        行 = {'score', 'weigh', 'cost', 'measure'} | 均動 | ({'get'} if 單 <= {'point', 'mark'} else set()) | ({'take'} if 句['說時間'] else set())
+        行 = {'score', 'weigh', 'cost', 'measure'} | 均動 | ({'get'} if 單 <= {'point', 'mark'} else set()) | ({'take'} if 句['說時間'] else set()) | ({'add'} if (句['第'] or 0) > 1 else set())
         if 句['值'] and (not 句['均']) and (別 := [d['原形'] for d in 料.全部('動') if 料.類.get(d['號']) not in ('是', '有') and d['原形'] not in 行]):
             raise 不乘(f'{別[0]} 說的是有進有出，不是那一次是多少')
 
@@ -129,11 +140,14 @@ def _問(問料, 問: dict) -> str:
     問們, 字們 = (問料.全部('問'), {*問['字']})
     if len(問們) > 1 or (not 問們 and 'what' not in 字們) or any((r['角色'] in ('比', '倍', '除外', '剩') for r in 問料.全部('角'))):
         raise 不乘('問的不是哪一次多少')
+    if 問['第'] and (not 問['次']) and 問['合'] and (not 問['值']):
+        問['次'] = 問['第']
+        return '合計'
     if (問['第'] and (not 問['次']) or _差的那次 & 字們) and bool(問['值']) == 問['均']:
         return '缺'
     if not 問['值'] and 問['均']:
         return '平均'
-    if not 問['值'] and (_合計字() & 字們 or (問們 and 問們[0]['算什麼'] == '總共')):
+    if not 問['值'] and (_合計字() & 字們 or {'add', 'up'} <= 字們 or (問們 and 問們[0]['算什麼'] == '總共')):
         return '合計'
     raise 不乘('問的不是哪一次多少')
 
@@ -149,9 +163,9 @@ def _同一回事(料們: list, 句們: list, 問句: str) -> None:
     說過 = {d['原形'] for 料 in 料們[:-1] for 種 in ('詞', '動') for d in 料.全部(種)} | {d['原字'].lower() for 料 in 料們[:-1] for d in 料.全部('字')} | _一定能問
     from 問平均 import _不算
     from 讀者寫行 import 字表
-    懂 = (說過 | {w for x in 句們[:-1] for w in x['字']} | _不算 | _差的那次 | {*數詞.個} | {*數詞.第幾} | _平均字() | {*字表()['虛字']} | {d['原字'].lower() for d in 料們[-1].全部('代')} | _合計字() | {'must', 'should', 'will', 'would', 'long', 'old', 'new', 'overall', 'altogether'}) - {'above', 'below', 'under', 'than', 'more', 'less', 'fewer'}
+    懂 = (說過 | {w for x in 句們[:-1] for w in x['字']} | _不算 | _差的那次 | {*數詞.個} | {*_第號} | _平均字() | {*字表()['虛字']} | {d['原字'].lower() for d in 料們[-1].全部('代')} | _合計字() | {'must', 'should', 'will', 'would', 'long', 'old', 'new', 'overall', 'altogether'}) - {'above', 'below', 'under', 'than', 'more', 'less', 'fewer'}
     原形 = {d['原字'].lower(): d['原形'] for 種 in ('詞', '動') for d in 料們[-1].全部(種)}
-    if (沒 := [w for w in re.findall('[a-z]+', 問句.lower()) if w not in 懂 and 原形.get(w) not in 懂 and (not w.replace('.', '', 1).isdigit())]):
+    if (沒 := [w for w in re.findall('\\b[a-z]+', 問句.lower()) if w not in 懂 and 原形.get(w) not in 懂 and (not w.replace('.', '', 1).isdigit())]):
         raise 不乘(f'問句的 {沒[0]} 沒讀到')
     if any((d['情形'] not in ('發生', '必須', '不知道') for 料 in 料們 for d in 料.全部('動'))):
         raise 不乘('有還沒做、或沒做的')
@@ -185,6 +199,10 @@ def _算(段: list, 前幾: list, 後幾: list, 要: str, 問: dict) -> F:
         if 第 and 第 != 全['次'] and (not (第 < 全['次'] and len(說過) == 全['次'] - 1)) or (後幾 and (not 第)):
             raise 不乘('沒說的是第幾次，看不出來')
     elif 問['次'] and 問['次'] != (總 := (全['次'] if 全 else sum((x['次'] for x in 部)))):
+        if 全 and {'other', 'remaining', 'rest'} & {*問['字']}:
+            if 總 - sum((x['次'] for x in 部)) != 問['次']:
+                raise 不乘(f"另外還有 {總 - sum((x['次'] for x in 部))} 次，問的是 {問['次']} 次")
+            部 = [段表._段(問['次'], 全['合'] - sum((x['合'] for x in 部)), '全')]
         中 = [x for x in 部 if x['次'] == 問['次']]
         if len(中) != 1:
             raise 不乘(f"問的是 {問['次']} 次，說的是 {總} 次")

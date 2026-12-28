@@ -548,13 +548,22 @@ def 變成幾份(本):
     for d in 本.動:
         if d.塊 is not None and '處' not in d.有 and _含(表['變成幾份'] + ' ' + 表['每幾個放一份'], d.塊.字):
             前 = next((x for x in 本.組 if x.迄 == d.塊.k - 1 and x.號), None)
-            後 = next((x for x in 本.組 if x.起 == d.塊.k + 1 and x.號), None)
+            滿 = 本.看(d.塊.k + 1)
+            滿 = 滿 if 滿 is not None and _含(表['裝滿幾份的滿'], 滿.字) else None
+            後 = next((x for x in 本.組 if x.起 == d.塊.k + (2 if 滿 else 1) and x.號), None)
+            if 滿 and (not (d.情 == '能' and 後 is not None and (後.數 is not None) and 後.數.是('問'))):
+                continue
+            if 滿:
+                本.用(滿)
+                if 後.頭 is 後.量:
+                    _角(本, d, '處', 後, '語序', '變成幾份')
+                continue
             if d.情 == '能' and 後 is not None and (後.數 is not None) and 後.數.是('問') and (後.頭 is 後.量) and (量種(後.量.字) in ('裝', '數東西')) and (前 is None or 前.號.startswith('人')):
                 _角(本, d, '處', 後, '語序', '變成幾份')
                 continue
             if not _含(表['變成幾份'], d.塊.字) and (not (前 is not None and 前.每 is not None and (前.數 is not None) and (後 is not None) and (後.數 is not None) and (中文數.值(後.數.字) == '1'))):
                 continue
-            if 前 is not None and 後 is not None and (前.數 is not None) and (前.介 is None) and (前.方位 is None) and 前.號.startswith(('東西', '食物', '飲料', '讀物', '穿戴', '植物', '代')) and (not (前.量 is not None and 量種(前.量.字) == '裝')) and (後.數 is not None) and (後.頭 is 後.量) and (量種(後.量.字) == '裝' or (前.每 is not None and 量種(後.量.字) in ('數東西', ''))) and (後.裝 is None):
+            if 前 is not None and 後 is not None and (前.數 is not None) and (前.介 is None) and (前.方位 is None) and (前.號.startswith(('東西', '食物', '飲料', '讀物', '穿戴', '植物', '代')) or (前.每 is not None and 前.號.startswith('人') and 後.號.startswith(('車', '容器', '家具')))) and (not (前.量 is not None and 量種(前.量.字) == '裝')) and (後.數 is not None) and (後.頭 is 後.量 and (量種(後.量.字) == '裝' or (前.每 is not None and 量種(後.量.字) in ('數東西', ''))) or (前.每 is not None and 後.號.startswith(('車', '容器')))) and (後.裝 is None):
                 _角(本, d, '處', 後, '語序', '變成幾份')
 
 def 變成的東西(本):
@@ -688,7 +697,34 @@ def 幾倍(本):
             前 = [那些]
             本.寫('角', d.號, '主', 那些.號, '上一句數的', '幾倍')
             d.有.add('主')
+        if not 前 and len(後) == 1 and (後[0].數 is None) and (d is not None) and (d.類 == '是') and _含(表['動作']['是'], d.塊.字):
+            _角(本, d, '主', None)
+            _角(本, d, '比', 後[0], '倍', '跟誰比')
+            本.寫('疑', d.號, '幾倍說的是哪一樣，沒寫', '幾倍')
+            本.用(t, g.量, g.數, *[x for x in 本.塊[後[0].迄 + 1:g.起] if x.是('的')])
+            continue
         if not (前 and 後 and (d.類 in ('是', '有'))):
+            continue
+        尾 = 本.看(g.迄 + 1)
+        if len(前) == len(後) == 1 and 尾 is not None and 尾.是('性質') and (本.小句(尾.k) == 本.小句(g.起)):
+            本.寫('數', f'{值}*', t.字, t.位, f'字{尾.k + 1}', '倍', '幾倍')
+            _角(本, d, '主', 前[0], '語序', '是什麼樣')
+            本.寫('角', d.號, '樣', f'字{尾.k + 1}', 尾.字, '是什麼樣')
+            d.有.add('樣')
+            _角(本, d, '比', 後[0], '倍', '跟誰比')
+            本.用(t, g.量, 尾, *[x for x in 本.塊[後[0].迄 + 1:g.起] if x.是('的')])
+            continue
+        做 = next((x for x in 本.動 if x.形容 is 前[-1]), None) if len(前) == 2 and len(後) == 1 and (前[-1].數 is None) and (後[0].頭 is not None) else None
+        if 做 is not None and d.類 == '是' and (前[0].迄 < 做.k < 前[-1].起):
+            本.寫('數', f'{值}*', t.字, t.位, 前[-1].號, '倍', '幾倍')
+            for 角, g的 in (('主', 前[0]), ('受', 前[-1])):
+                if 角 not in 做.有:
+                    _角(本, 做, 角, g的, '語序', '幾倍')
+            _角(本, 做, '比', 後[0], '倍', '跟誰比')
+            本.用(t, g.量, d.塊, *[x for x in (*本.塊[int(做.k) + 1:前[-1].起], *本.塊[後[0].迄 + 1:g.起]) if x.是('的')])
+            本.行 = [r for r in 本.行 if not r.startswith((f'動｜{d.號}｜', f'類｜{d.號}｜', f'連｜{做.號}｜形容｜'))]
+            本.動.remove(d)
+            做.形容 = None
             continue
         本.寫('數', 值, t.字, t.位, 前[-1].號, '倍', '幾倍')
         比的 = next((x for x in 後[1:] if x.頭 is not None and _含(表['一樣東西的量'], x.頭.字)), 後[0])

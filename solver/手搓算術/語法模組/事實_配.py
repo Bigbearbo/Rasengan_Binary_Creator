@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
+from fractions import Fraction as F
+import 螺旋語 as 語
 from 事實種類 import 一種, 分不清, 登記, 題目沒說
 
 def _拆(名: str) -> tuple:
@@ -22,18 +24,23 @@ def _做出來(g, 看) -> bool:
     from 基本.查 import 動作類
     return 動作類(看.動詞(g)) == '做出'
 
-def _一個用幾個(做的, 人, 看):
+def _買得到(g, 看) -> bool:
+    from 基本.查 import 動作類
+    from 事實_升降 import _原問句
+    return 動作類(看.動詞(g)) == '用錢換進來' and re.search('(?i)\\b(?:can|could|enough)\\b', _原問句(看)) is not None
+
+def _一個用幾個(做的, 人, 看, 錢=False):
     們 = []
     for f in 看.帳.事實:
         f = 看.換(f, 看.帳.填)
-        if f[0] == '配' and str(f[8]) == '1' and str(f[6]).isdigit() and (_差幾倍(f[7], 看.叫(做的)) == 1) and (f[3] in ('無', 人) or (f[3] in 看.提過 and 看.提過[f[3]].類 not in ('人', '動物'))):
+        if f[0] == '配' and str(f[8]) == '1' and re.fullmatch('\\d+(?:/\\d+)?', str(f[6])) and (_差幾倍(f[7], 看.叫(做的)) == 1) and (f[3] in ('無', 人) or (f[3] in 看.提過 and 看.提過[f[3]].類 not in ('人', '動物'))):
             同 = [o for o in 看.提過 if _差幾倍(看.叫(o), f[5]) == 1]
             帳上 = {o for g in 看.帳.事實 for _, o in 看.帳格(看.換(g, 看.帳.填))}
             有數 = {g[4] for g in 看.帳.事實 if g[0] == '量' and 'x' not in g}
-            們.append((f, max(同, key=lambda o: (o in 有數, o in 帳上, _拆(看.叫(o)) == _拆(f[5])), default=''), int(f[6])))
+            們.append((f, max(同, key=lambda o: (o in 有數, o in 帳上, _拆(看.叫(o)) == _拆(f[5])), default=''), F(f[6])))
         elif f[0] == '目標' and f[3] == 做的 and str(f[5]).isdigit() and (f[4] in 看.提過):
             們.append((f, f[4], int(f[5])))
-        elif f[0] == '率' and f[4] == 做的 and str(f[6]).isdigit() and (f[5] in 看.提過) and (看.提過[f[5]].類 not in ('錢', '時間', '人')):
+        elif f[0] == '率' and f[4] == 做的 and str(f[6]).isdigit() and (f[5] in 看.提過) and (看.提過[f[5]].類 == '錢' if 錢 else 看.提過[f[5]].類 not in ('錢', '時間', '人')):
             們.append((f, f[5], int(f[6])))
     return 們[0] if len(們) == 1 else None
 
@@ -46,10 +53,21 @@ def _做了用幾個(要, 事們, 看) -> str:
     做 = [(g, 一個) for g in map(lambda g: 看.換(g, 看.帳.填), 看.帳.事實) if g[0] == '移轉' and g[3:5] == ['外', 要[3]] and re.fullmatch('\\d+', str(g[6])) and _做出來(g, 看) and (一個 := _一個用幾個(g[5], 要[3], 看)) and (一個[1] == 要[5])]
     return f'({做[0][0][6]}) * ({做[0][1][2]})' if len(做) == 1 else ''
 
-def _問做幾個(要, 看):
-    if 要[0] != '移轉' or 要[3] != '外' or 要[6] != 'x' or (要[5] not in 看.提過) or (not _做出來(要, 看)):
+def _照走的路(要, 看):
+    if 要[0] != '移轉' or 要[4] != '外' or 要[6] != 'x' or (要[5] not in 看.提過) or ('剩下' in 看.問法):
         return None
-    一個 = _一個用幾個(要[5], 要[4], 看)
+    import 單位換算
+    表 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if 'x' not in g]
+    長 = lambda w: (u := 單位換算.單位(str(w).split('·')[0])) and u.dim.startswith('長度')
+    配們 = [f for f in 表 if f[0] == '配' and _差幾倍(f[5], 看.叫(要[5])) and 長(f[7])]
+    if len(配們) != 1 or (配們[0][3] in 看.提過 and 配們[0][3] != 要[3]) or any((g[0] == '移轉' and g[3] == 要[3] and (g[5] in 看.提過) and _差幾倍(配們[0][5], 看.叫(g[5])) for g in 表)):
+        return None
+    return (配們[0], [g for g in 表 if g[0] == '做量' and g[3] == 要[3] and 長(g[5]) and re.fullmatch('\\d+(?:\\.\\d+)?(?:/\\d+)?', str(g[6]))])
+
+def _問做幾個(要, 看):
+    if 要[0] != '移轉' or 要[3] != '外' or 要[6] != 'x' or (要[5] not in 看.提過) or (not ((買 := _買得到(要, 看)) or _做出來(要, 看))):
+        return None
+    一個 = _一個用幾個(要[5], 要[4], 看, 錢=買)
     if 一個 and any((g[0] == '裝載' and 看.換(g[4], 看.帳.填) == 一個[1] and (g[1].split('.')[0] == 一個[0][1].split('.')[0]) for g in 看.帳.事實)):
         return None
     return 一個 if 一個 and 一個[1] in 看.提過 else None
@@ -58,12 +76,18 @@ def _平常這樣做(f, 看) -> bool:
     用 = next((源[4] for 源 in (看.源們[g[1]] for g in 看.帳.事實 if g[0] == '移轉' and g[1].split('.')[0] == f[1].split('.')[0] and (g[4] == '外') and (g[1] in 看.源們))), '')
     return 用.lower() in ((原 := 看.原形(用)), f'{原}s', f'{原}es')
 
+def _盡量做(看) -> bool:
+    return any((g[0] == '裝載' and 看.角色(g) == '盡量裝' for g in 看.帳.事實))
+
 def _剩的零頭(要, 看):
     from 事實_升降 import _原問句
-    if 要[0] != '量' or 要[5] != 'x' or 要[4] not in 看.提過 or (not re.search('(?i)\\bleft ?over\\b', _原問句(看))):
+    if 要[0] != '量' or 要[5] != 'x' or 要[4] not in 看.提過 or (not (_盡量做(看) and '剩下' in 看.問法 or re.search('(?i)\\bleft ?over\\b', _原問句(看)))):
         return None
     們 = [f for f in 看.帳.事實 if f[0] == '配']
-    做過 = any((g[0] in ('移轉', '裝載', '做量') for g in 看.帳.事實))
+    價 = [f for f in map(lambda f: 看.換(f, 看.帳.填), 看.帳.事實) if f[0] == '率' and 看.提過.get(f[5]) and (看.提過[f[5]].類 == '錢') and (f[4] in 看.提過) and (看.提過[f[4]].類 not in ('時間', '人'))]
+    做過 = any((g[0] in ('移轉', '裝載', '做量') for g in 看.帳.事實 if 看.角色(g) != '盡量裝'))
+    if not 們 and len(價) == 1 and (not 做過) and (價[0][5] == 要[4]) and str(價[0][6]).isdigit():
+        return int(價[0][6])
     if len(們) != 1 or 做過 or 看.換(們[0], 看.帳.填)[8] != '1' or (not str(們[0][6]).isdigit()) or (_差幾倍(們[0][5], 看.叫(要[4])) != 1):
         return None
     return int(們[0][6])
@@ -111,12 +135,29 @@ class 配(一種):
         return (接(事們) if 新 else 事們, 要)
 
     def 沒算到(self, f, 要, 看):
-        if 看.角色(f).endswith('·記了') or f[1] in _算過(看) or ((中 := _問做幾個(要, 看)) and 中[0][1] == f[1]) or _剩的零頭(要, 看):
+        if '剩下' in 看.問法 and (因 := self._做之前還是之後(f, 看)):
+            return 因
+        if (走 := _照走的路(要, 看)) and 走[0][1] == f[1]:
+            return None if 走[1] else 題目沒說('每走多遠用多少說了，這一次走多遠沒說')
+        if 看.角色(f).endswith('·記了') or f[1] in _算過(看) or f[1] in getattr(看, '率記', {}).get('分掉的做', ()) or ((中 := _問做幾個(要, 看)) and 中[0][1] == f[1]) or _剩的零頭(要, 看):
             return None
         問 = [看.叫(x) if x in 看.提過 else x for x in 要[3:] if isinstance(x, str)]
         return '說的是用多少做多少，這樣問還不會算' if 要[0] != '配' and any((re.search('[a-z]', str(x)) and _差幾倍(str(x), y) for x in 問 for y in (f[5], f[7]))) else None
 
+    @staticmethod
+    def _做之前還是之後(f, 看) -> str:
+        原 = {d['號']: d['原句'] for d in 語.取欄(看.帳.行們, '拆')}
+        句 = lambda g: 原.get(g[1][1:].split('.')[0], g[1])
+        換 = lambda x: 看.叫(看.換(x, 看.帳.填)) if 看.換(x, 看.帳.填) in 看.提過 else str(x)
+        做 = [g for g in 看.帳.事實 if g[0] == '移轉' and _差幾倍(str(f[7]), 換(g[5])) == 1]
+        料 = [g for g in 看.帳.事實 if g[0] == '量' and str(g[5]).isdigit() and (_差幾倍(str(f[5]), 換(g[4])) == 1)]
+        撞 = next((h for g in 做 for h in 料 if 句(g) == 句(h) and int(g[1][1:].split('.')[0]) < int(h[1][1:].split('.')[0])), None)
+        return f'{撞[5]} 個 {換(撞[4])} 是做之前有的，還是做完剩的，沒說' if 撞 else ''
+
     def 接手(self, 要, 事們, 看):
+        if (走 := _照走的路(要, 看)) and 走[1]:
+            _算過(看).add(走[0][1])
+            return True
         if self._這次用了幾個(要, 看) is not None or _剩的零頭(要, 看) or self.要用的(要, 事們) or _做了用幾個(要, 事們, 看):
             return True
         return _問做幾個(要, 看) is not None and (not any((g[0] == '移轉' and g[5] == 要[5] and ('x' not in map(str, g)) for g in 事們)))
@@ -148,6 +189,10 @@ class 配(一種):
                 return (None, f'{看.叫(要[4])} 有幾個，沒說')
             看.事們.append(['整除', f'{要[1]}整', f't{看.現}', 格[0], str(幾), 'k9801', 'k9802', 'k9803', None])
             return (f'{格[0]} - {幾} * k9801', '')
+        if (走 := _照走的路(要, 看)) and 走[1]:
+            f, 路們 = 走
+            路 = ' + '.join((f'({g[6]}) * ({_差幾倍(g[5], f[7])})' for g in 路們))
+            return (f'({f[6]}) * ({_差幾倍(f[5], 看.叫(要[5]))}) * ({路}) / ({f[8]})', '')
         要 = self._這次用了幾個(要, 看) or 要
         if 要[0] == '移轉':
             return self.做得出幾個(要, 事們, 看)
@@ -190,7 +235,7 @@ class 配(一種):
         格 = 看.格們(人, 料物)
         if len(格) != 1:
             return (None, f'{看.叫(料物)} 有幾個，沒說')
-        if not re.search('(?i)\\b(?:can|could|will|enough)\\b', _原問句(看)):
+        if not _盡量做(看) and (not re.search('(?i)\\b(?:can|could|will|enough)\\b', _原問句(看))):
             數們 = [g for g in 事們 if (人, 料物) in 看.帳格(g)]
             if len(數們) != 1 or 數們[0][0] != '量' or (not str(數們[0][5]).isdigit()) or int(數們[0][5]) % 幾:
                 return (None, 題目沒說(f'{看.叫(料物)} 有沒有用完，沒說'))

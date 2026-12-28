@@ -159,7 +159,7 @@ class _簿:
             分 = self.可分(單)
             名行.append(f'''(名 {號} "{單.replace('/', ' per ')}" (起始0{(' 可分' if 分 else '')}))''')
             起0 = '' if 號 in self.無起始0 else ' 起始0'
-            表名.append(f"名 {號} = {單.replace('/', ' per ')} ; {('可分' if 分 else '可數 不可分')}{起0}")
+            表名.append(f"名 {號} = {單.replace('/', ' per ')} ; {('可分' if 分 else '可數 不可分')}{起0}{(' 可負' if 號 in getattr(self, '可負物', ()) else '')}")
         行們, 表行 = (list(名行), list(表名))
         for 名, v in self.量名.items():
             行們.append(f"(名 {名} 量 ({('?' if v is None else _數(v))}))")

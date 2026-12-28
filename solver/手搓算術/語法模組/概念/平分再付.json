@@ -1,0 +1,60 @@
+{
+ "說明": "平分再付.py 用的字（視窗opus2號 2026-12-28）。每一格是幾種說法；要多認一種就加一個。",
+ "平分": [
+  "splits?",
+  "shares?",
+  "shared",
+  "divides?",
+  "divided"
+ ],
+ "一樣多": [
+  "equally",
+  "evenly"
+ ],
+ "再付": [
+  "pays?",
+  "paid",
+  "leaves?",
+  "left",
+  "adds?",
+  "added",
+  "gives?",
+  "gave",
+  "covers?",
+  "covered"
+ ],
+ "多付的": [
+  "tip",
+  "gratuity",
+  "fee",
+  "charge",
+  "service charge",
+  "tax",
+  "parking",
+  "drink",
+  "dessert"
+ ],
+ "照全部": [
+  "(?:whole|entire|full|total)(?: [a-z]+)? bill",
+  "whole amount",
+  "(?:the )?bill"
+ ],
+ "問那人": [
+  "pay(?: in all| in total| altogether)?",
+  "spend(?: in all| in total| altogether)?",
+  "owe"
+ ],
+ "不碰": [
+  "off",
+  "coupon",
+  "discount",
+  "half",
+  "twice",
+  "more than",
+  "less",
+  "except",
+  "not",
+  "each of",
+  "per"
+ ]
+}

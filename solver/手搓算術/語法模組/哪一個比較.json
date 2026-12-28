@@ -1,0 +1,103 @@
+{
+ "說明": "哪一個比較.py 用（視窗opus5號 2026-12-27）。每一種量：說數字的動詞或後面的字、比較大的叫什麼、比較小的叫什麼。加說法就加在這裡。",
+ "量": {
+  "錢": {
+   "問": "\\b(?:how much (?:is|was|are)|costs?|price|pays?|spends?|dollars?|cents?)\\b",
+   "大": [
+    "more expensive",
+    "most expensive",
+    "higher-priced",
+    "pricier",
+    "costlier",
+    "dearer"
+   ],
+   "小": [
+    "cheaper",
+    "cheapest",
+    "less expensive",
+    "least expensive",
+    "lower-priced"
+   ]
+  },
+  "重量": {
+   "問": "\\b(?:weighs?|weight|heavy|heavier|lighter)\\b",
+   "大": [
+    "heavier",
+    "heaviest"
+   ],
+   "小": [
+    "lighter",
+    "lightest"
+   ]
+  },
+  "長度": {
+   "問": "\\b(?:long|longer|tall|taller|high|higher|deep|deeper|wide|wider|shorter|length|height|width|depth)\\b",
+   "大": [
+    "longer",
+    "longest",
+    "taller",
+    "tallest",
+    "higher",
+    "highest",
+    "deeper",
+    "deepest",
+    "wider",
+    "widest"
+   ],
+   "小": [
+    "shorter",
+    "shortest",
+    "lower",
+    "lowest",
+    "shallower",
+    "shallowest",
+    "narrower",
+    "narrowest"
+   ]
+  },
+  "年紀": {
+   "問": "\\b(?:old|older|younger|age)\\b",
+   "大": [
+    "older",
+    "oldest",
+    "elder",
+    "eldest"
+   ],
+   "小": [
+    "younger",
+    "youngest"
+   ]
+  },
+  "裝": {
+   "問": "\\b(?:holds?|contains?|capacity|fits?)\\b",
+   "大": [
+    "larger",
+    "largest",
+    "bigger",
+    "biggest"
+   ],
+   "小": [
+    "smaller",
+    "smallest"
+   ]
+  }
+ },
+ "說它多少": "(?:costs?|cost|is priced at|sells for|is sold for|is|was|are|weighs?|weighed|measures?|holds?|can hold|has a price of)",
+ "通稱": [
+  "item",
+  "thing",
+  "product",
+  "one",
+  "object",
+  "gift",
+  "child",
+  "person",
+  "kid",
+  "sibling",
+  "student",
+  "friend"
+ ],
+ "問它自己": "\\b(?:how (?:much|many|long|tall|old|heavy|deep|wide|high)|what (?:is|was|are))\\b",
+ "差多少": "\\bhow (?:much|many)(?: [a-z]+)? (?:more|longer|taller|older|heavier|larger|greater|less|shorter|younger|lighter|cheaper)\\b",
+ "都要": "\\b(?:both|the two|the 2|all (?:three|3|of the))\\b"
+}

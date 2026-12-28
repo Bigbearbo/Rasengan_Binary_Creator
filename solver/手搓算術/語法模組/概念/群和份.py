@@ -37,6 +37,13 @@ def _根(字: str) -> str:
     return (詞形.動詞原形(w) if w.endswith(('ed', 'ing')) else None) or 詞形.幹(w) or w
 
 @lru_cache(None)
+def _樣根(字: str) -> str:
+    import 詞形
+    w = 字.lower()
+    查 = 詞形.查動詞(w) or {}
+    return 查['原形'] if 查.get('形') in ('分', '過') and (not 查.get('多義')) and (查['原形'] != w) and (w not in _剩) else _根(字)
+
+@lru_cache(None)
 def _同源(a: str, b: str) -> bool:
     from 常識.兩半 import 相反
     短, 長 = sorted((a, b), key=len)
@@ -91,7 +98,7 @@ class 看(查行):
         return '' if self.是代(h) or h not in self.卡 or h.startswith('字') else _根(self.卡[h]['原形'])
 
     def 飾(self, h) -> set:
-        return {_根(m['修']) for m in self.修.get(h, [])} - _剩 - _不算樣 - {''}
+        return {_樣根(m['修']) for m in self.修.get(h, [])} - _剩 - _不算樣 - {''}
 
     def 沒有(self, h) -> bool:
         return any((數是(n, '沒有') for n in self.數.get(h, [])))
@@ -127,7 +134,7 @@ class 看(查行):
 
     def 說(self, 動, h) -> tuple:
         v = next((x for x in self.動們 if x['號'] == 動))
-        字 = set() if self.類[動] in ('是', '有') and _根(v['原形']) in ('be', 'have') else {_根(v['原形'])}
+        字 = set() if self.類[動] in ('是', '有') and (_根(v['原形']) in ('be', 'have') or not v['原形'].isascii()) else {_根(v['原形'])}
         否, 場 = (v['情形'] in ('沒做', '不能'), set())
         for r in self.角.get(動, []):
             if r['誰'] == h or r['誰'] not in self.卡 or r['角色'] in ('每', '共', '剩') or (r['角色'] == '比' and r['依據'] != 'like'):
@@ -135,11 +142,12 @@ class 看(查行):
             if r['角色'] == '主' and self.是代(r['誰']):
                 continue
             否 |= self.沒有(r['誰'])
+            否 ^= r['角色'] == '不在'
             if self.是場(r, h):
                 場 |= self.意(r['誰'])
             else:
                 字 |= self.意(r['誰'])
-        字 |= {_根(m['修']) for m in self.修.get(動, [])} - _剩 - _不算樣 - {''}
+        字 |= {_樣根(m['修']) for m in self.修.get(動, [])} - _剩 - _不算樣 - {''}
         位 = int(v['位'] or 0)
         下 = min([int(x['位']) for x in self.動們 if int(x['位'] or 0) > 位], default=10 ** 6)
         for x in self.全部('沒讀'):
@@ -152,7 +160,7 @@ class 看(查行):
         return (字 - _不算樣, 否)
 
     def 全字(self) -> set:
-        return set().union(*(self.意(x) for x in self.卡), {_根(v['原形']) for v in self.動們})
+        return set().union(*(self.意(x) for x in self.卡 if self.卡[x].get('級') not in ('問', '的', '量詞')), {_根(v['原形']) for v in self.動們})
 
     def 從(self, n) -> tuple:
         for g in self.全部('群'):
@@ -165,12 +173,30 @@ class 看(查行):
                 return (r['誰'], self.意(r['誰']))
         return ('', set())
 
+def _同一件事各有幾個(料: 看, n) -> bool:
+    受 = {r['誰']: r['號'] for r in 料.全部('角', 角色='受')}
+    位 = {v['號']: v['位'] for v in 料.全部('動')}
+    何 = lambda 動: {(r['角色'], r['誰']) for r in 料.全部('角') if r['號'] == 動 and r['角色'] in ('時', '處', '到')}
+    我 = 受.get(n['跟'])
+    return 我 is not None and any((h != n['跟'] and 動 != 我 and (位.get(動) == 位.get(我)) and 何(動) and 何(我) and (何(動) != 何(我)) for h, 動 in 受.items()))
+
+def _哪一邊(料: 看, h) -> tuple:
+    from 基本.共用 import 表 as 登記表
+    動們 = {r['號'] for r in 料.全部('角', 誰=h, 寫的='那裡有') if r['角色'] == '受'}
+    for r in 料.全部('角', 寫的='那裡有'):
+        if r['號'] in 動們 and r['誰'] in 料.卡 and (r['角色'] == '處' or (r['角色'] == '主' and r['依據'] == '在那裡')):
+            介 = r['依據'].lower()
+            return ('裡' if r['角色'] == '主' or 介 in 登記表()['裝得下的介詞'] else 介, 料.名(r['誰']))
+    return ()
+
 def _份們(料: 看) -> list:
     出, 做過 = ([], set())
     包 = {v['號'] for v in 料.動們 if _根(v['原形']) == 'include'}
     for n in 料.全部('數'):
         h, v = (n['跟'], n['值'].removesuffix('*') + n['乘'])
-        if v in _沒說幾個 and n['怎麼跟'] == '其中' and 料.事們(h):
+        if v in _沒說幾個 and any((h in 料.誰(a, '受') for a in 包)):
+            v = '空'
+        elif v in _沒說幾個 and n['怎麼跟'] == '其中' and 料.事們(h):
             v = '空'
         elif not (_整數(v) or ((n['乘'] or '/' in v) and 0 < 語.幾倍(n) <= 1)) or 料.型別(h) in _度量:
             continue
@@ -199,6 +225,8 @@ def _份們(料: 看) -> list:
             continue
         if n['怎麼跟'] == '省略' and any((r['角色'] in ('處', '時') for r in 料.全部('角', 誰=h))):
             continue
+        if n['怎麼跟'] == '省略' and _同一件事各有幾個(料, n):
+            raise 不歸我(f"{n['原字']} 是另外的")
         if not 事 and n['怎麼跟'] == '省略' and any((r['角色'] == '內' and 料.型別(r['號']) == '一群人' for r in 料.全部('角', 誰=h))):
             continue
         if not 事:
@@ -357,17 +385,30 @@ def _讀(料們: list) -> list:
         raise 不懂('有還沒發生、不知道有沒有發生的')
     if any((_根(v['原形']) == 'include' and v['情形'] == '沒做' for 料 in 料們 for v in 料.動們)):
         raise 不懂('not including：不在那一群裡面')
-    if any((料.比多少() or 料.全部('角', 角色='倍') for 料 in 料們)):
+    if any((料.比多少() or 料.全部('角', 角色='倍') or 料.全部('數', 怎麼跟='倍') for 料 in 料們)):
         raise 不歸我('有比較或幾倍，歸比較')
     if (壞 := [d for d in 有 if d['情形'] in ('又', '比', '每', '約', '均', '要') and d['值'] != '1']):
         raise 不懂(f"{壞[0]['值']} {壞[0]['名']} 不是單純有幾個")
     群 = _整群(料們, 有, 份原)
     gk = int(群['句'])
     群料 = 料們[gk - 1]
+    if any((int(d['位']) + len(d['原字']) + 1 == int(群['數位'].split('@')[0]) for d in 群料.全部('用處', 哪種='其餘') if d['位'])):
+        raise 不懂(f"{群['值']} 是剩下的那些，一共幾個要倒推")
+    from 常識 import 結果
+    if any((結果.原字(d['原字']) in 結果.對錯字() and int(d['位']) > int(群['數位'].split('@')[0]) for d in [*群料.全部('字'), *[{'原字': m['修'], '位': m['位'] or 0} for m in 群料.全部('修')]])):
+        raise 不歸我(f"{群['值']} {群['名']} 是做對（做錯）的那些，不是全部")
     群意 = 群料.飾(群['號@']).union(*(群料.說(a, 群['號@'])[0] for a in 群料.事們(群['號@'])))
-    那次 = lambda 料, h: {(_根(v['原形']), frozenset((料.字(r['誰']).lower() for r in 料.角.get(v['號'], []) if r['角色'] == '時'))) for v in 料.動們 if v['號'] in 料.事們(h) and 料.類.get(v['號']) != '有' and (v['原形'] != 'be')}
+    做什麼 = lambda 料, v: _根(v['原形']) if v['原形'] != 'be' else ' '.join(sorted((料.字(r['誰']).lower() for r in 料.角.get(v['號'], []) if r['角色'] == '樣')))
+    那次 = lambda 料, h: {(做什麼(料, v), frozenset((' '.join([*sorted(料.飾(r['誰'])), 料.字(r['誰']).lower()]) for r in 料.角.get(v['號'], []) if r['角色'] == '時'))) for v in 料.動們 if v['號'] in 料.事們(h) and 料.類.get(v['號']) != '有' and 做什麼(料, v)}
+    群邊 = _哪一邊(群料, 群['號@'])
+    if 群邊 and any(((邊 := _哪一邊(料, h)) and 邊[1] == 群邊[1] and (邊[0] != 群邊[0]) for 料, h in [*((料, x[2]) for 料, x in 份原), *((料們[int(d['句']) - 1], d['號@']) for d in 有)])):
+        raise 不歸我('旁邊和裡面是兩個地方，歸持有')
+    from . import 一進一出
+    姿 = lambda 料, h: {v['原字'].lower() for v in 料.動們 if v['號'] in 料.事們(h) and 一進一出.待著的樣子(v['原字'])}
+    if (群姿 := 姿(群料, 群['號@'])) and any(((別姿 := 姿(料們[int(d['句']) - 1], d['號@'])) and (not 別姿 & 群姿) for d in 有 if d['句'] != 群['句'] and d['怎麼跟'] != '其中')):
+        raise 不歸我('各待各的，不是一群裡的一份，歸份')
     這次 = 那次(群料, 群['號@'])
-    if any((甲 == 乙 and 時甲 and 時乙 and (not 時甲 & 時乙) for 料, x in 份原 if 料 is not 群料 and _整數(x[1]) for 乙, 時乙 in 那次(料, x[2]) for 甲, 時甲 in 這次)):
+    if any((甲 == 乙 and 時甲 and 時乙 and (not 時甲 & 時乙) for 料, h in [*((料, x[2]) for 料, x in 份原 if _整數(x[1])), *((料們[int(d['句']) - 1], d['號@']) for d in 有 if d['名'] == 群['名'])] if 料 is not 群料 or h != 群['號@'] for 乙, 時乙 in 那次(料, h) for 甲, 時甲 in 這次)):
         raise 不歸我('同一件事，兩個時候各有幾個，不是一群裡的一份')
     補說 = [v['號'] for v in 群料.動們 if 群料.類.get(v['號']) == '是' and 群['號@'] in 群料.誰(v['號'], '樣') and any((r['依據'] == '前面那個名詞' for r in 群料.角.get(v['號'], []) if r['角色'] == '主'))]
     if 補說 and (同句 := [x for 料, x in 份原 if 料 is 群料 and x[1].endswith('*')]):
@@ -421,6 +462,9 @@ def _讀(料們: list) -> list:
             raise 不懂(f"{d['值']} {d['名']} 跟 {群['值']} {群['名']} 是不是同一群，沒說")
         if 份原 and any((r['角色'] == '變成' and r['依據'] == '主' for a in 主事 for r in 料.角.get(a, []))):
             raise 不懂(f"{d['值']} 個 {d['名']} 後來變了樣子，本來是哪一份沒說")
+        投 = lambda 哪, h: {(動2, 哪.名(o)) for v in 哪.動們 if v['號'] in 哪.事們(h) and h in 哪.誰(v['號'], '主') and (哪.類.get(v['號']) not in ('是', '有')) and (動2 := _根(v['原形'])) for 角 in ('受', '為') for o in 哪.誰(v['號'], 角)}
+        if 料 is not 群料 and any((甲 == 乙 and x != y and x and y for 甲, x in 投(料, d['號@']) for 乙, y in 投(群料, 群['號@']))):
+            raise 不歸我(f"{群['值']} {群['名']} 和 {d['值']} {d['名']} 各選各的，是並排的兩群")
         字, 否 = (set(), False)
         for a in 主事:
             x, y = 料.說(a, d['號@'])
@@ -429,6 +473,12 @@ def _讀(料們: list) -> list:
     for 料 in 料們:
         if (漏 := _漏數(料)):
             raise 不懂(f'有數沒交代：{漏}')
+        if len([d for d in 料.全部('角') if d['角色'] == '樣']) > 1 and any((料.卡.get(x['號'], {}).get('原形') == 'or' for x in 料.全部('沒讀'))):
+            raise 不懂('分成哪兩種，沒讀好')
+        for x in 料.全部('沒讀'):
+            位 = int(料.卡.get(x['號'], {}).get('位') or 0)
+            if (並 := next((d['修'] for d in 料.全部('修') if int(d['位']) + len(d['修']) + len(' and ') == 位), '')):
+                raise 不懂(f"{並} 和 {料.卡[x['號']]['原字']} 是兩種還是同一種，沒讀好")
     份原 = [(料, (*x[:4], x[4] - x[3], *x[5:]) if x[4] - x[3] else x) for 料, x in 份原]
     for 料, (位, *_x) in [(料, x) for 料, x in 份原 if 料 is not 群料]:
         for x in 料.全部('沒讀'):

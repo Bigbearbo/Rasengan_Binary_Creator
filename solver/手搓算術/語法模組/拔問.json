@@ -1,5 +1,302 @@
 {
  "說明": "拔問.py 用的字。命令詞（calculate、find…）不寫在這裡，叫 英文階梯/概念表_分/問句殼.jsonl 的那一份。加一種問法＝加一個字。",
+ "平常問說明": "What does he pay?＝How much does he pay?、By how much …＝How much more …：問的是同一件事，換成讀者讀得懂的那種問法。左邊是問句的樣子，右邊是換成的；＜誰＞＜物＞從原句抄，不加東西、不丟東西（now、in total、each 都留著）。視窗opus5號 12-27",
+ "錢的名詞說明": "her total cost、Nora's bill＝她花多少；Eli's remaining balance＝他剩多少錢。懂一個名詞就加在那一種裡，不寫句型。視窗opus5號 12-27",
+ "錢的名詞": {
+  "花多少": [
+   "cost",
+   "bill",
+   "expense",
+   "expenses",
+   "spending",
+   "expenditure",
+   "tab"
+  ],
+  "剩多少": [
+   "balance",
+   "funds"
+  ]
+ },
+ "照舊的話說明": "at the same unit price、working at the same steady pace：說的是跟前面一樣快、一樣貴，本來就這樣算，拿掉不影響",
+ "照舊的話": ",? ?\\b(?:(?:working|moving|driving|walking|going|continuing) )?at (?:the|this|that) same (?:[a-z]+ ){0,2}(?:rate|pace|price|speed|cost)\\b,?",
+ "裝完以後": "(?<=left over) (?:after|once) (?:[a-z]+ing|(?:all )?the [a-z]+ (?:are|were) [a-z]+)\\b[^?\\d]*(?=\\?)",
+ "屬性": {
+  "length": "long",
+  "height": "tall",
+  "width": "wide",
+  "depth": "deep"
+ },
+ "幾個的說法": "\\b(?:count|quantity|tally) of (?=[a-z]+s\\b)",
+ "名詞說明": "問的是一個名詞，名詞本身就說了要數什麼：attendance＝來了幾個人、output＝做出幾個。懂一個字就加在那一種裡，不用寫句型。視窗opus5號 12-27",
+ "名詞": {
+  "幾個人": [
+   "attendance",
+   "membership",
+   "enrollment",
+   "headcount",
+   "population",
+   "turnout"
+  ],
+  "做出幾個": [
+   "output",
+   "production",
+   "yield"
+  ],
+  "手上幾個": [
+   "collection",
+   "stockpile",
+   "stash",
+   "hoard"
+  ]
+ },
+ "也是問說明": "Name the total number of seats.＝Find …：吩咐人說出來，跟 Find 同一個意思",
+ "也是問": "^(?:Name|Report|Identify|Give me|Write down|Say|Provide) (?=the |how )",
+ "平常問": [
+  [
+   "^What (?:is|was) the (?:fewest|least|smallest|lowest|minimum)(?: possible)? number of (?P<物>[a-z]+)(?: that)? (?P<誰>(?:the |a |his |her )?[A-Za-z]+) (?:must|should|has to|needs to|need to|can|will have to|would have to) [a-z]+\\?$",
+   "How many {物} does {誰} need?"
+  ],
+  [
+   "^How much (?P<比>[a-z]+er) (?P<助>is|was) (?P<甲>the [a-z ]+?) than (?P<乙>the [a-z ]+?),? in (?P<物>[a-z]+)\\?$",
+   "How many {物} {比} {助} {甲} than {乙}?"
+  ],
+  [
+   "^What (?:is|was) the (?P<誰>[a-z]+(?: [a-z]+)?)'s (?:original )?price before the (?:markdown|discount|sale|reduction|price cut|price drop)\\?$",
+   "What was the original price of the {誰}?"
+  ],
+  [
+   "^(?P<頭>How many more [a-z ]+? than [a-z ]+?) (?:remained|remain|stayed|were left|are left)\\?$",
+   "{頭} are left?"
+  ],
+  [
+   "^What (?:is|was|were|are) (?P<誰的>his|her|their) average daily (?:earnings|income|pay)(?: (?:over|for|across|during) [^?]*)?\\?$",
+   "How many dollars did {去誰} earn per day on average?"
+  ],
+  [
+   "^What (?:is|was|were|are) (?P<誰的>his|her|their) average daily (?:spending|expenses|expense|cost)(?: (?:over|for|across|during) [^?]*)?\\?$",
+   "How many dollars did {去誰} spend per day on average?"
+  ],
+  [
+   "^(?P<頭>What (?:was|were|is|are) [^?]*?\\baverage\\b[^?]*?) (?:over|for|across|during) (?:the|those|these|all) (?:two|three|four|five|six|seven|\\d+) (?:days|weeks|months|hours)\\?$",
+   "{頭}?"
+  ],
+  [
+   "^By the end of (?P<時>(?:\\d+|[a-z]+) [a-z]+), how (?P<後>(?:much|many) [^?]+)\\?$",
+   "How {後} after {時}?"
+  ],
+  [
+   "^What (?:is|was) the (?:price|cost|total cost) of (?P<後>(?:\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) [a-z]+(?: [a-z]+)?)\\?$",
+   "How much do {後} cost?"
+  ],
+  [
+   "^What (?:is|was) the (?:total|combined) (?:duration|time)(?: of (?:both|(?:both|the two|all the|the) [a-z]+))?,? in (?P<物>[a-z]+)\\?$",
+   "How many {物} do they take in total?"
+  ],
+  [
+   "^What (?:is|was) the difference in (?P<樣>cost|price|weight)(?: in [a-z]+)? between (?P<甲>the [a-z ]+?) and (?P<乙>the [a-z ]+?)(?: in [a-z]+)?\\?$",
+   "How much more does {大} {樣動} than {小}?"
+  ],
+  [
+   "^(?:What number of|How many) (?P<物>[a-z]+) will not (?P<後>(?:fit|go|be) [^?]+)\\?$",
+   "How many {物} do not {後}?"
+  ],
+  [
+   "^(?:What number of|How many) (?P<物>[a-z]+s) does not (?P<後>[^?]+)\\?$",
+   "How many {物} do not {後}?"
+  ],
+  [
+   "^For how many (?P<物>[a-z]+) (?P<助>does|do|did|will|would|has|have|is|was) (?P<後>[^?]+)\\?$",
+   "How many {物} {助} {後}?"
+  ],
+  [
+   "^(?P<前>How (?!old)[^?]+?) (?P<幾>(?:\\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (?:second|minute|hour|day|week|month|year)s?) (?:later|from now)\\?$",
+   "{前} after {幾}?"
+  ],
+  [
+   "^How much (?:is|was) (?:a|an|one|each|every)(?: single)? (?P<品>(?!half|third|quarter|fourth|fifth|sixth|tenth|share)[a-z]+(?: (?!of)[a-z]+)?)\\?$",
+   "How much does one {品} cost?"
+  ],
+  [
+   "^What (?P<助>does|do|did) (?P<誰>[^?]+?) (?:sell|go|retail) for(?P<尾>(?: originally| before| at first| now)?(?: if [^?]+)?)\\?$",
+   "How much {助} {誰} cost{尾}?"
+  ],
+  [
+   "^(?P<頭>(?:If [^?]+, )?)[Hh]ow much (?:money )?(?:buys|gets you|pays for|(?:will|would|can) (?:buy|get you|pay for|cover)) (?P<後>\\d+ [^?]+|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) [^?]+)\\?$",
+   "{頭}how much do {後} cost?"
+  ],
+  [
+   "^What (?:is|was) (?P<主的>its|his|her|the [a-z]+'s|[A-Z][a-z]+'s) weight in (?P<物>[a-z]+)\\?$",
+   "How many {物} does {主} weigh?"
+  ],
+  [
+   "^What (?:is|was) the weight of (?P<誰>the [a-z]+(?: [a-z]+)?) in (?P<物>[a-z]+)\\?$",
+   "How many {物} does {誰} weigh?"
+  ],
+  [
+   "^What (?P<是>is|was) (?P<主的>its|his|her|the [a-z]+'s|[A-Z][a-z]+'s) (?P<屬性>length|height|width|depth) in (?P<物>[a-z]+)\\?$",
+   "How many {物} {形} {是} {主}?"
+  ],
+  [
+   "^What (?P<是>is|was) the (?P<屬性>length|height|width|depth) of (?P<誰>the [a-z]+(?: [a-z]+)?) in (?P<物>[a-z]+)\\?$",
+   "How many {物} {形} {是} {誰}?"
+  ],
+  [
+   "^With (?:the|his|her|their|this|that) (?:rest of (?:the|his|her|their) |leftover |remaining )?(?:money|cash|change)(?: (?:left|remaining|that is left|that was left|left over|(?:he|she|they) (?:has|have|had) left))?, how many (?P<後>[^?]+ can [^?]+)\\?$",
+   "How many {後}?"
+  ],
+  [
+   "^How many (?P<後>[^?]+ can [^?]+ (?:buy|get|afford|purchase)) with (?:(?:the|his|her|their) (?:rest of (?:the|his|her|their) |leftover |remaining )?(?:money|cash|change)(?: (?:left|remaining|that is left|that was left|left over|(?:he|she|they) (?:has|have|had) left))?|the rest|what (?:is|was) left)\\?$",
+   "How many {後}?"
+  ],
+  [
+   "^By how (?:many|much) (?:percent|percentage)(?P<尾> [^?]+)\\?$",
+   "By what percent{尾}?"
+  ],
+  [
+   "^What (?:is|was|will be|would be) the (?:total )?amount of (?P<物>[a-z]+) (?:that is |that was )?(?:left(?: over)?|remaining)(?P<尾>[^?]*)\\?$",
+   "How much {物} is left{尾}?"
+  ],
+  [
+   "^What (?:is|was|will be|would be) the (?:total )?amount of (?P<物>[a-z]+) (?:that )?(?P<誰>he|she|it|they|[A-Z][a-z]+|(?:the|a|an|each|every|his|her|their|both) [a-z]+) (?P<動式>[a-z]+)(?P<尾>[^?]*)\\?$",
+   "How much {物} {助式} {誰} {原動}{尾}?"
+  ],
+  [
+   "^What (?:is|was|are|were|will be|would be) the total (?P<物>[a-z]+s) (?:that )?(?P<誰>he|she|it|they|[A-Z][a-z]+|(?:the|a|an|each|every|his|her|their|both) [a-z]+) (?P<動式>[a-z]+)(?P<尾>[^?]*)\\?$",
+   "How many {物} {助式} {誰} {原動}{尾} in total?"
+  ],
+  [
+   "^(?P<誰>(?:Each|Every|The|His|Her) [a-z]+|He|She|They|[A-Z][a-z]+) (?P<動式>[a-z]+) (?:what number of|how many) (?P<物>[a-z]+)(?P<尾>[^?]*)\\?$",
+   "How many {物} {助式} {小誰} {原動}{尾}?"
+  ],
+  [
+   "^What does (?P<人>each|every) (?P<誰>[a-z]+) (?:get|receive|have)\\?$",
+   "How many {物} does each {誰} get?"
+  ],
+  [
+   "^What price (?:does|do|did|would|will|must|should) [^?]+? pay for (?P<後>[^?]+)\\?$",
+   "How much does it cost to buy {後}?"
+  ],
+  [
+   "^By how (?P<幾>many (?P<單>[a-z]+)|much) (?P<助>is|are|was|were) (?P<甲>(?:(?!than)[^?])+?) (?P<比>[a-z]+er|more [a-z]+|less [a-z]+) than (?P<乙>[^?]+)\\?$",
+   "How {幾} {比} {助} {甲} than {乙}?"
+  ],
+  [
+   "^By how many (?P<助>does|do|did|will|would) (?P<誰>(?:(?!than|more|fewer|less)[^?])+?) (?P<動>[a-z]+) (?P<比>more|fewer|less) (?P<物>[a-z]+(?: [a-z]+)?) than (?P<乙>[^?]+)\\?$",
+   "How many {比} {物} {助} {誰} {動} than {乙}?"
+  ],
+  [
+   "^By how much (?P<助>does|do|did|will|would) (?P<誰>(?:(?!than|more|fewer|less)[^?])+?) (?P<動>[a-z]+) (?P<比>more|less) than (?P<乙>[^?]+)\\?$",
+   "How much {比} {助} {誰} {動} than {乙}?"
+  ],
+  [
+   "^What (?:additional|extra|further) (?:amount(?: of (?P<物>[a-z]+))?) (?P<助>does|do|did|will|would|can|could|should|is|are|was|were) (?P<後>[^?]+)\\?$",
+   "How much more{錢物} {助} {後}?"
+  ],
+  [
+   "^What (?:additional|extra|further) (?:number|quantity) of (?P<物>[a-z]+) (?P<助>does|do|did|will|would|can|could|should|is|are|was|were) (?P<後>[^?]+)\\?$",
+   "How many more {物} {助} {後}?"
+  ],
+  [
+   "^What (?:amount|volume)(?: of (?P<物>[a-z]+))? (?P<助>does|do|did|will|would|can|could|should|is|are|was|were) (?P<後>[^?]+)\\?$",
+   "How much{空物} {助} {後}?"
+  ],
+  [
+   "^What (?:amount|volume) of (?P<物>[a-z]+) (?P<後>(?!does|do|did|will|would|can|could|should|is|are|was|were)[a-z]+ [^?]+)\\?$",
+   "How much {物} {後}?"
+  ],
+  [
+   "^What distance (?P<助>does|do|did|will|would|can|could) (?P<誰>[^?]+?) (?:cover|travel|go|drive|run|walk|ride|swim|fly)(?P<尾>(?: [^?]*)?)\\?$",
+   "How far {助} {誰} go{尾}?"
+  ],
+  [
+   "^What change (?P<助>does|do|did|will|should) (?P<後>[^?]+)\\?$",
+   "How much change {助} {後}?"
+  ],
+  [
+   "^What must (?P<誰>[^?]+?) (?P<動>pay|spend|owe)(?P<尾>[^?]*)\\?$",
+   "How much {助動} {誰} {動}{尾}?"
+  ],
+  [
+   "^What (?P<助>does|do|did|will|would|can|could|should) (?P<誰>[^?]+?) (?P<動>(?:pay|spend|earn|owe|make|cost|charge|save|collect|receive|weigh|have left|have to pay|need to pay))(?P<尾>(?: [^?]*)?)\\?$",
+   "How much {助} {誰} {動}{尾}?"
+  ],
+  [
+   "^What (?:is|was) the (?P<物單>[a-z]+) (?:count|total|tally)\\?$",
+   "How many {多物} are there?"
+  ],
+  [
+   "^What (?:is|was) (?P<誰的>his|her|their) (?:total |combined |overall )distance(?P<尾>[^?]*)\\?$",
+   "How far {去誰} go{尾} in total?"
+  ],
+  [
+   "^How (?:large|big|small|great) (?:a|an) (?:number|amount) of (?P<後>[a-z]+ [^?]+)\\?$",
+   "How many {後}?"
+  ],
+  [
+   "^What (?:is|was) the number of (?P<物>[a-z]+) (?:per|in each|in every|in one|on each) (?P<器>[a-z]+)\\?$",
+   "How many {物} are in each {器}?"
+  ],
+  [
+   "^What (?:is|was) the (?:grand )?total(?: (?:for|of|over) (?:both|the two|all) [a-z]+)?\\?$",
+   "How many {物} are there in total?"
+  ],
+  [
+   "^(?:Which|What) number (?:tells|shows|gives|says) (?:us )?how many (?P<物>[a-z]+) (?P<誰>[A-Z][a-z]+|he|she|they|the [a-z]+) (?P<有>has|have|had)(?P<尾>[^?]*)\\?$",
+   "How many {物} {助有} {誰} have{尾}?"
+  ],
+  [
+   "^How (?:big|large) (?:is|was) (?P<誰的>his|her|their) (?:collection|stack|pile|supply|stock)(?P<尾> now)?\\?$",
+   "How many {物} {助誰} have{尾}?"
+  ],
+  [
+   "^What (?:is|was) the size of their (?:combined|total|joint) (?:collection|supply|stock)\\?$",
+   "How many {物} do they have altogether?"
+  ],
+  [
+   "^What (?:is|was) the (?:total )?(?:seating )capacity\\?$",
+   "How many seats are there?"
+  ],
+  [
+   "^What (?:are|is|were|was) (?P<誰的>his|her|their) (?P<總>total )?(?:earnings|pay|wages?)(?P<尾>(?: (?:for|per|each|in) [^?]+)?)\\?$",
+   "How much {助誰} earn{尾}{總尾}?"
+  ],
+  [
+   "^What (?:is|was) (?P<每>each|every) (?P<人>[a-z]+)'s share\\?$",
+   "How many {物} does each {人} get?"
+  ],
+  [
+   "^What amount(?: of money)? (?:remains|is left(?: over)?|is remaining)\\?$",
+   "How much is left?"
+  ],
+  [
+   "^How much remains\\?$",
+   "How much is left?"
+  ],
+  [
+   "^What is the distance (?:that )?(?P<誰>he|she|it|they|the [a-z]+|[A-Z][a-z]+) (?P<動>covers?|travels?|goes|go|drives?|runs?|walks?|rides?)(?P<尾>[^?]*)\\?$",
+   "How far {助動} {誰} go{尾}?"
+  ],
+  [
+   "^What (?P<是>is|was|will be) the length of (?P<物>the [a-z ]+?) (?P<尾>now|afterwards?|after that)\\?$",
+   "How long is {物} {尾}?"
+  ],
+  [
+   "^What (?P<是>is|was|will be) the number of (?P<物>[a-z]+) (?P<誰>each [a-z]+) (?:gets?|receives?|has|will get|will receive)\\?$",
+   "How many {物} does {誰} get?"
+  ],
+  [
+   "^What (?P<是>is|was|will be) the (?:total )?number of (?P<物>[a-z]+) (?P<誰>he|she|they|[A-Z][a-z]+) (?P<有>has|have|had)(?P<尾> in all| in total| altogether)\\?$",
+   "How many {物} {助有} {誰} have{尾}?"
+  ],
+  [
+   "^How much greater (?:is|was) the number of (?P<甲>[a-z]+) than the number of (?P<乙>[a-z]+)\\?$",
+   "How many more {甲} than {乙} are there?"
+  ],
+  [
+   "^What (?:is|was) the difference between the number of (?P<甲>[a-z]+) and (?:the )?(?:number of )?(?P<乙>[a-z]+)\\?$",
+   "How many more {大} than {小} are there?"
+  ]
+ ],
  "問是什麼": [
   "what is",
   "what's",

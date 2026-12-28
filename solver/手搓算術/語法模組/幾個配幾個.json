@@ -1,0 +1,72 @@
+{
+ "說明": "幾個配幾個.py 用（視窗opus1號 2026-12-27，A）。決定意思的是兩個數中間的小字和單位，不是動詞；這裡只放「只是說有幾個」的和存錢的片語。時間、每一個、代名詞用共用的。",
+ "只是有": [
+  "has",
+  "have",
+  "had",
+  "are",
+  "were",
+  "is",
+  "was",
+  "owns",
+  "own",
+  "keeps",
+  "kept"
+ ],
+ "只說是另外的": [
+  "extra",
+  "spare",
+  "loose",
+  "single",
+  "more",
+  "other",
+  "additional",
+  "separate",
+  "unstacked",
+  "unpacked"
+ ],
+ "裝進去": [
+  "pack"
+ ],
+ "裝滿用掉": [
+  "fill",
+  "use",
+  "need"
+ ],
+ "存起來": {
+  "put aside": "saved",
+  "puts aside": "saves",
+  "put away": "saved",
+  "puts away": "saves",
+  "set aside": "saved",
+  "sets aside": "saves"
+ },
+ "分帳": {
+  "說明": "一起分一筆（兩筆）帳的說法。分、每、全部、價名、付出去的動詞都問共用的，這裡只放句子的樣子（視窗opus1號 12-28）",
+  "也是付": [
+   "owe",
+   "chip in",
+   "put in"
+  ],
+  "那幾筆": [
+   "amount",
+   "bill",
+   "bills",
+   "expense",
+   "expenses",
+   "both",
+   "them",
+   "everything"
+  ],
+  "問": "(?:How (?:much(?: money)?|many <元>) (?:does|did|will|must|should) <每>(?: one| [a-z]+)? (?:have to )?(?P<付>[a-z]+(?: in)?)(?: for (?:it|them|the [a-z]+))?|What (?:does|did|will|must|should) <每>(?: one| [a-z]+)? (?P<付二>[a-z]+)|(?:What|How much) (?:is|was) <每> (?:one|[a-z]+)'s share(?: of the (?:[a-z]+ )?[a-z]+)?)\\?",
+  "句": [
+   "<誰> <分> <費用>?<兩筆>,? <副>",
+   "<誰> <副> <分> <費用>?<兩筆>",
+   "<費用>?<兩筆> (?:is|are|was|were) <分> <副> (?:among|between|by) (?:the )?<誰>",
+   "<費用>?<兩筆> (?:is|are|was|were) <副> <分> (?:among|between|by) (?:the )?<誰>",
+   "<誰> (?!an? |the |their |its )[a-z]+ <一筆>(?: together)?,? and (?:<分> (?:the )?(?P<什麼>[a-z]+(?: [a-z]+)?) <副>|<副> <分> (?:the )?(?P<什麼二>[a-z]+(?: [a-z]+)?))",
+   "<誰> (?:chip|chips|chipped) in <副> (?:for|to [a-z]+) <一筆>",
+   "(?:The|A|An|Their|Its) (?:[a-z]+ )?(?P<物甲>[a-z]+) <是> <錢甲>(?:,? and (?:the |a |an |their )?(?:[a-z]+ )?(?P<物乙>[a-z]+) <是二> <錢乙>)?. <誰> <分> (?:the )?(?P<什麼>[a-z]+(?: [a-z]+)?) <副>"
+  ]
+ }
+}

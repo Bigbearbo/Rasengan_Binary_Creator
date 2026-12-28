@@ -684,9 +684,96 @@
   "group_action",
   "travel"
  ],
+ "陣列": {
+  "說明": "陣列的設定，大家讀同一份（、20:37、20:40； 派）。最多幾種＝有名字的（人、東西、日子）；最多幾個數＝一串數字；超過就老實說超過。名字重複＝通報，寫第幾個跟第幾個；數字一樣不算重複。重複的模式＝先留位子，還沒做：加起來、後面蓋前面、分成兩筆",
+  "最多幾種": 10,
+  "最多幾個數": 20,
+  "名字重複": "通報",
+  "重複的模式": ""
+ },
+ "可能指前面的字": [
+  "more",
+  "fewer",
+  "less",
+  "than",
+  "as",
+  "twice",
+  "half",
+  "double",
+  "triple",
+  "times",
+  "time",
+  "other",
+  "others",
+  "another",
+  "same",
+  "both",
+  "rest",
+  "remaining",
+  "ratio",
+  "equal",
+  "together",
+  "that",
+  "this",
+  "these",
+  "those",
+  "such",
+  "so",
+  "another"
+ ],
+ "純算式的字": [
+  "what",
+  "when",
+  "if",
+  "many",
+  "go",
+  "into",
+  "be",
+  "do",
+  "you",
+  "i",
+  "get",
+  "the",
+  "a",
+  "and",
+  "then",
+  "of",
+  "by",
+  "to",
+  "from",
+  "than",
+  "plus",
+  "minus",
+  "time",
+  "times",
+  "divide",
+  "multiply",
+  "add",
+  "added",
+  "subtract",
+  "take",
+  "increase",
+  "decrease",
+  "less",
+  "more",
+  "equal",
+  "result",
+  "answer",
+  "?",
+  ".",
+  ",",
+  "+",
+  "-",
+  "=",
+  "*",
+  "/",
+  "×",
+  "÷"
+ ],
  "講數字本身的字": [
   "number",
   "integer",
+  "digit",
   "sum",
   "difference",
   "product",
@@ -736,6 +823,10 @@
    "whole",
    "total",
    "entire"
+  ],
+  "那個數": [
+   "that",
+   "this"
   ],
   "指前面那個": [
    "the",
@@ -809,6 +900,13 @@
    "其餘",
    "剩下"
   ],
+  "圓周率": [
+   "pi",
+   "π"
+  ],
+  "剩下的錢": [
+   "balance"
+  ],
   "留著": [
    "keep",
    "留",
@@ -841,6 +939,11 @@
   "一起做": [
    "together"
   ],
+  "大家分": [
+   "share",
+   "split",
+   "divide"
+  ],
   "只有": [
    "only"
   ],
@@ -857,6 +960,10 @@
    "傍晚",
    "晚上",
    "半夜"
+  ],
+  "以前的日子": [
+   "yesterday",
+   "last"
   ],
   "往前": [
    "ago",
@@ -893,6 +1000,50 @@
   "再過": [
    "in"
   ],
+  "跟著流": [
+   "with",
+   "along"
+  ],
+  "對著流": [
+   "against",
+   "into"
+  ],
+  "會流的東西": [
+   "current",
+   "stream",
+   "river",
+   "tide",
+   "wind",
+   "breeze",
+   "tailwind",
+   "headwind",
+   "walkway",
+   "escalator",
+   "conveyor"
+  ],
+  "順著流": [
+   "downstream",
+   "downriver",
+   "downwind",
+   "tailwind"
+  ],
+  "逆著流": [
+   "upstream",
+   "upriver",
+   "upwind",
+   "headwind"
+  ],
+  "沒在流": [
+   "still",
+   "calm"
+  ],
+  "最後那幾段": [
+   "last",
+   "past",
+   "previous",
+   "preceding",
+   "final"
+  ],
   "接著那段": [
    "next",
    "last",
@@ -901,6 +1052,160 @@
    "previous",
    "first",
    "final"
+  ],
+  "是裡面的": [
+   "其中"
+  ],
+  "一個對一個": [
+   "分別",
+   "依序",
+   "依次"
+  ],
+  "一趟": [
+   "time",
+   "trip",
+   "once"
+  ],
+  "變了多少": [
+   "change"
+  ],
+  "人在那裡沒動": [
+   "be",
+   "sit",
+   "stand",
+   "sleep",
+   "read",
+   "talk",
+   "wait",
+   "eat",
+   "watch",
+   "listen",
+   "cheer",
+   "clap",
+   "laugh"
+  ],
+  "每一件都算": [
+   "everything",
+   "all"
+  ],
+  "花掉時間的動作": [
+   "spend",
+   "need"
+  ],
+  "花時間的動作": [
+   "take",
+   "last",
+   "require"
+  ],
+  "快慢的名字": [
+   "speed",
+   "pace",
+   "rate"
+  ],
+  "照舊的動作": [
+   "keep",
+   "maintain",
+   "hold"
+  ],
+  "跟前面一樣快": [
+   "same",
+   "average",
+   "that",
+   "this"
+  ],
+  "新來的": [
+   "new",
+   "more",
+   "extra",
+   "additional",
+   "fresh"
+  ],
+  "生出來": [
+   "bear"
+  ],
+  "存起來": [
+   "save"
+  ],
+  "接兩件事": [
+   "and",
+   "but",
+   "while"
+  ],
+  "會漏的洞": [
+   "hole",
+   "crack",
+   "leak",
+   "puncture"
+  ],
+  "流動": [
+   "flow",
+   "flows",
+   "flowed",
+   "pours",
+   "poured",
+   "runs",
+   "enters"
+  ],
+  "通過": [
+   "cross",
+   "pass",
+   "clear"
+  ],
+  "沒有長度": [
+   "pole",
+   "post",
+   "lamppost",
+   "signal",
+   "sign",
+   "tree",
+   "man",
+   "woman",
+   "person",
+   "observer"
+  ],
+  "買得到": [
+   "afford",
+   "order",
+   "purchase"
+  ],
+  "最大的數": [
+   "greatest",
+   "largest",
+   "maximum",
+   "longest",
+   "highest",
+   "biggest",
+   "most"
+  ],
+  "最小的數": [
+   "minimum",
+   "fewest",
+   "least",
+   "smallest",
+   "lowest"
+  ],
+  "夠": [
+   "enough",
+   "sufficient"
+  ],
+  "有空間": [
+   "room",
+   "space"
+  ],
+  "要用上幾個": [
+   "用",
+   "派",
+   "take"
+  ],
+  "東西裝進去": [
+   "裝"
+  ],
+  "需要幾個才夠": [
+   "需要",
+   "要"
+  ],
+  "把多的錢還回去": [
+   "找"
   ],
   "找回的錢": [
    "change"
@@ -913,6 +1218,19 @@
   ],
   "自己就是回來": [
    "return"
+  ],
+  "走的路": [
+   "way",
+   "route",
+   "road",
+   "path",
+   "trail",
+   "street",
+   "highway"
+  ],
+  "一模一樣": [
+   "same",
+   "identical"
   ],
   "街上量路的": [
    "block"
@@ -997,6 +1315,10 @@
   "流出來": [
    "out"
   ],
+  "上班的一段": [
+   "shift",
+   "workday"
+  ],
   "來回": [
    "round",
    "round-trip"
@@ -1011,6 +1333,15 @@
    "whole",
    "entire",
    "full"
+  ],
+  "經過": [
+   "past",
+   "by",
+   "across",
+   "around",
+   "over",
+   "along",
+   "above"
   ],
   "旁邊": [
    "beside",
@@ -1048,6 +1379,50 @@
    "about",
    "toward",
    "towards"
+  ],
+  "錢的單位": [
+   "dollars",
+   "dollar",
+   "cents",
+   "cent"
+  ],
+  "還留在那裡": [
+   "remain",
+   "stay"
+  ],
+  "說形狀": [
+   "square",
+   "round",
+   "circular",
+   "rectangular",
+   "triangular",
+   "cubic",
+   "cylindrical",
+   "spherical",
+   "oval",
+   "open",
+   "closed",
+   "lidless",
+   "topless"
+  ],
+  "一大類的": [
+   "fruit",
+   "vegetable",
+   "flower",
+   "tree",
+   "bird",
+   "child",
+   "animal",
+   "vehicle",
+   "toy",
+   "person"
+  ],
+  "收場時還在的": [
+   "unsold",
+   "left",
+   "remaining",
+   "unused",
+   "uneaten"
   ],
   "又做一次": [
    "again",
@@ -1228,6 +1603,8 @@
   "along",
   "across",
   "above",
+  "beneath",
+  "underneath",
   "below",
   "around",
   "among"
@@ -1709,6 +2086,11 @@
    "會": "Its price increases by 25% and then decreases by 20%：increases 是動詞"
   },
   {
+   "先後": 9.6,
+   "名": "被當成動詞的名詞",
+   "會": "One token is picked：token 是東西"
+  },
+  {
    "先後": 10,
    "名": "數字和單位",
    "會": "a four-pound bag：four-pound 整個在說 bag"
@@ -1748,6 +2130,46 @@
   "as",
   "because",
   "since"
+ ],
+ "放滿的動作": [
+  "fill",
+  "load",
+  "pack",
+  "plant",
+  "stock",
+  "set",
+  "stuff",
+  "decorate",
+  "top",
+  "equip",
+  "furnish",
+  "cover",
+  "supply"
+ ],
+ "切成的動作": [
+  "cut",
+  "slice"
+ ],
+ "with是對象的動作": [
+  "share",
+  "split",
+  "divide",
+  "mix",
+  "replace",
+  "compare",
+  "trade",
+  "exchange",
+  "swap",
+  "help",
+  "play",
+  "start",
+  "begin",
+  "end",
+  "finish",
+  "measure",
+  "move",
+  "clean",
+  "empty"
  ],
  "說要多少的動詞": [
   "take",

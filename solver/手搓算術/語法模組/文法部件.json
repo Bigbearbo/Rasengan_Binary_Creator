@@ -245,6 +245,7 @@
   ],
   "時間": [
    "time_period.n.01",
+   "hour.n.02",
    "time_unit.n.01"
   ],
   "錢": [
@@ -264,6 +265,10 @@
   ]
  },
  "動作型別": {
+  "做": [
+   "injure.v.01",
+   "hurt.v.05"
+  ],
   "有": [
    "have.v.01",
    "have.v.02",
@@ -321,6 +326,7 @@
   ],
   "移動": [
    "travel.v.01",
+   "ride.v.02",
    "move.v.02",
    "leave.v.01",
    "arrive.v.01",
@@ -357,16 +363,32 @@
   "repair": "做",
   "heat": "做",
   "water": "做",
-  "jog": "移動"
+  "jog": "移動",
+  "tuck": "放",
+  "squeeze": "放",
+  "stick": "放",
+  "slip": "放",
+  "slide": "放",
+  "shove": "放",
+  "stash": "放",
+  "jam": "放",
+  "hang": "放"
  },
  "主型補": {
   "triplet": "人",
+  "mage": "人",
+  "elf": "人",
+  "orc": "人",
+  "goblin": "人",
+  "troll": "人",
   "stage": "地方",
   "coin": "東西",
   "stamp": "東西",
   "class": "一群人",
   "group": "一群人",
   "head": "不明",
+  "appointment": "不明",
+  "turtle": "動物",
   "fry": "食物",
   "brownie": "食物",
   "mug": "容器",
@@ -377,6 +399,7 @@
   "hog": "動物",
   "cub": "動物",
   "smoothie": "食物",
+  "comic": "讀物",
   "quiche": "食物",
   "taco": "食物",
   "hotdog": "食物",

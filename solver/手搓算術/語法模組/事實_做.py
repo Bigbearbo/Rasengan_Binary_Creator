@@ -72,10 +72,24 @@ class 做(一種):
             raise 分不清('多還是少，跟題目說的反過來')
         return str(差)
 
+    @staticmethod
+    def _問沒做的(要, 事們, 看):
+        if 要[0] != '做' or 'x' not in str(性質(要).get('沒做的', '')):
+            return None
+        事們 = [f for f in 事們 if f[0] not in ('做', '早於', '去回')]
+        原 = lambda x: 補空格.動詞原形(x.split('·')[0])
+        做了 = [f for f in 事們 if f[0] == '移轉' and f[4] == ('外' if 要[3] == '無' else 要[3]) and (f[5] == 要[5]) and (原(看.動詞(f)) == 原(要[4]))]
+        全 = [f for f in 事們 if f[0] == '量' and f[4] == 要[5]]
+        if len(做了) != 1 or len(全) != 1 or len(事們) != 2 or (not all((re.fullmatch('\\d+', str(n)) for n in (做了[0][6], 全[0][5])))) or (int(做了[0][6]) > int(全[0][5])):
+            return None
+        return str(int(全[0][5]) - int(做了[0][6]))
+
     def 接手(self, 要, 事們, 看):
-        return self._換掉的(要, 看) is not None or any((self._同一件(f, 要, 看) for f in self._沒做們(看)))
+        return self._問沒做的(要, 事們, 看) is not None or self._換掉的(要, 看) is not None or any((self._同一件(f, 要, 看) for f in self._沒做們(看)))
 
     def 找(self, 要, 事們, 看):
+        if (沒做 := self._問沒做的(要, 事們, 看)) is not None:
+            return (沒做, '')
         if (差 := self._換掉的(要, 看)) is not None:
             return (差, '')
         人, 物 = (要[3] if 要[3] != '外' else 要[4], 要[5])
@@ -112,6 +126,14 @@ class 做(一種):
             return (題目沒說 if 事實_做量.變快慢(看.原形(f[4])) and (not 後來) else str)(f'{看.叫(f[3])} {f[4]}，之後多快沒說')
         問的 = 看.換(要[4], 看.帳.填) if 要[0] == '量' else ''
         if f[5] == '無' and getattr(看.提過.get(問的), '類', '') == '人' and 文法部件.走動(看.原形(f[4])):
+            誰, 句 = (看.換(f[3], 看.帳.填), f[1].split('.')[0])
+            裝著 = any((g[0] == '率' and 看.換(g[4], 看.帳.填) == 誰 and (看.換(g[5], 看.帳.填) == 問的) for g in 看.帳.事實))
+            if 裝著 and any((g[0] == '移轉' and g[1].split('.')[0] == 句 and (看.換(g[5], 看.帳.填) == 誰) for g in 看.帳.事實)):
+                return None
+            if any((g[0] == '份' and g[1].split('.')[0] == 句 and (看.原形(str(g[5]).split()[0]) == 看.原形(f[4])) for g in 看.帳.事實)):
+                return None
+            if any((g[0] in ('取分', '移轉') and g[4] == '外' and (g[1].split('.')[0] == 句) and (看.換(g[5], 看.帳.填) == 誰) and (getattr(看.提過.get(看.換(g[3], 看.帳.填)), '類', '') != '人') for g in 看.帳.事實)):
+                return None
             return f'有人 {f[4]}，問的又是幾個人，算不算沒說'
         return None
 
@@ -124,7 +146,7 @@ class 做(一種):
         return 參[0] == '無'
 
 def _補(看) -> dict:
-    句, 帳, 前文 = (看.句, 看.帳, 看.前文)
+    句, 帳 = (看.句, 看.帳)
     空們 = {d['代號']: d for d in 看.空們}
     件們 = [f for f in 帳.事實 if f[0] == '做' and f[1].startswith(f'S{帳.句號}.')]
     候們 = {}
@@ -140,7 +162,7 @@ def _補(看) -> dict:
                     旁 = {候們[x][0][0] if x in 候們 and len(候們[x]) == 1 else x for x in f[3:] if x != 代 and isinstance(x, str)} if f[4] not in ('的',) else set()
                     候們[代] = [c for c in 候們[代] if c[0] not in 旁] or 候們[代]
                 continue
-            if (問 := _問文法(空, p, 句, 前文, 帳)):
+            if (問 := _問文法(空, p, 句, 帳.句號, 帳)):
                 候們[代] = 問
                 continue
             if 空['缺'] == '做的事':
@@ -209,24 +231,15 @@ def _哪個動作(句: str, 位, 缺: str) -> dict:
     主 = 字.dep_ == 'nsubj' if 字 is not None else 缺 == '人'
     return {'動': 補空格.動詞原形(動.text), '角': '主' if 主 else '旁' if 字 is not None and 字.dep_ == 'pobj' and any((c.dep_ == 'dobj' for c in 動.children)) else '受', '收': 字 is not None and 字.dep_ == 'dative', '有受': any((c.dep_ in ('dobj', 'dative') for c in 動.children)), '形': next((c.text.lower() for c in 動.children if c.dep_ == 'acomp'), '')}
 
-def _問文法(空: dict, p: int, 句: str, 前文, 帳):
+def _問文法(空: dict, p: int, 句: str, 到: int, 帳):
     字 = 空['原字'].rpartition('@')[0].lower()
     if not 字表().get('問文法') or not importlib.util.find_spec('文法部件') or (not re.search(' of (?:them|the)\\b|^the (?:others?|rest|former|latter)$', 字)):
         return None
     import 文法部件
-    r = 文法部件.指哪幾個(list(前文), 句, p)
+    r = 文法部件.指哪幾個(帳.提過的群(到), 句, p)
     if r['怎麼算'] is None:
         return None
     出 = {}
     for 群 in [r['集合']] if r['集合'] else r['候選']:
-        號們 = [_找編號(x['名'], 帳) for x in 群.get('成員') or [群]]
-        if None not in 號們:
-            出.setdefault('+'.join(sorted(號們)), f"文法：{r['怎麼算']}、{r['依據']}")
+        出.setdefault('+'.join(sorted(群['號'].split('+'))), f"文法：{r['怎麼算']}、{r['依據']}")
     return list(出.items())
-
-def _找編號(名: str, 帳):
-    import 詞形
-
-    def 根(x):
-        return [詞形.幹(w) or w for w in x.lower().split()]
-    return next((x.號 for x in reversed(list(帳.提過.values())) if 根(x.字) == 根(名)), None) or next((x.號 for x in reversed(list(帳.提過.values())) if 根(x.字)[-1:] == 根(名)[-1:]), None)

@@ -19,6 +19,10 @@ def _對位(新句: str, 句: str, 底位: int, 原字: str, 名: str) -> dict:
             表[p - len(名) + len(名.split()[-1])] = 底位
             break
     return 表
+_其餘 = '說的是其餘的，不是每一個'
+
+def 說的是其餘(行們) -> bool:
+    return any((d['詞'].endswith(_其餘) for d in 語.取欄(行們, '不懂')))
 
 def 讀(句: str, 回條們=()) -> list | None:
     return _讀(句, 字條.夾('交棒', 回條們))
@@ -37,8 +41,8 @@ def _讀(句: str, 夾) -> list | None:
     try:
         if (隔 := 每第幾個.找(行們)):
             return [語.行('不懂', '交棒', f'{隔[0][2]} 是隔幾個才一個，不是每一個', 句)]
-        if (餘 := [d['原字'] for d in 語.取欄(行們, '數') if d['位'] in {u['位'] for u in 每們} and any((m['號'] == d['跟'] and m['修'] == 'other' for m in 語.取欄(行們, '修')))]):
-            return [語.行('不懂', '交棒', f'{餘[0]} of the other 說的是其餘的，不是每一個', 句)]
+        if (餘 := [d['原字'] for d in 語.取欄(行們, '數') if d['位'] in {u['位'] for u in 每們} and (any((m['號'] == d['跟'] and m['修'] == 'other' for m in 語.取欄(行們, '修'))) or (d['怎麼跟'] == '其中' and any((u['哪種'] == '其餘' and u['號'] == d['跟'] for u in 語.取欄(行們, '用處')))))]):
+            return [語.行('不懂', '交棒', f'{餘[0]} of the other {_其餘}', 句)]
         if (吃了 := 每.吃(行們)) is None:
             return None
         記 = 吃了[1]
@@ -86,7 +90,7 @@ def _組回(句: str, 記: dict, 交們: list, 位, 原字: str) -> list | None:
     if not 句.startswith(每字, 每位):
         每字 = 句[每位:句.index(' ', 每位)]
     底位 = int(底詞['位'])
-    幾 = next((d for d in 語.取欄(記['原'], '數') if int(d['位']) in 記['吃'] and d['值'] == 記['幾個']), None) if 記['幾個'] else None
+    幾 = next((d for d in 語.取欄(記['原'], '數') if d['位'] and int(d['位']) in 記['吃'] and (d['值'] == 記['幾個'])), None) if 記['幾個'] else None
 
     def 搬(字位: str):
         字, _, p = 字位.rpartition('@')
@@ -176,12 +180,26 @@ def 那幾樣(問句: str, 前句們: list) -> str:
     誰 = [w for w in re.findall('[a-z]+', (m['誰'] or m['誰二'] or '').lower()) if w not in 指 | {'and'}]
     幾 = {'both': 2, **__import__('數詞').個}
     泛稱 = {'they', *字表()['泛稱的東西']}
-    全部 = not 誰 or (len(誰) <= 2 and 誰[-1] in {*泛稱, 'both'} and (len(誰) == 1 and 誰[0] not in 幾 or 幾.get(誰[0]) == len(們)))
+    全部 = not {*誰} - {*幾, *泛稱, 'all', 'of', 'them', *(x + 's' for x in {們[0].split()[-1]} if all((y.split()[-1] == x for y in 們)))} and all((幾[w] == len(們) for w in 誰 if w in 幾))
     說到 = 們 if 全部 else [x for x in 們 if {*x.lower().split()} <= {*誰}]
     if len(說到) < 2 or (not 全部 and sorted(' '.join(說到).lower().split()) != sorted(誰)):
         return 問句
     串 = [('an ' if x[0].lower() in 'aeiou' else 'a ') + x for x in 說到]
     return f"How much do {', '.join(串[:-1])} and {串[-1]} cost in all?"
+
+def 那裡就是(問句: str, 前句們: list) -> str:
+    import 補省略
+    字 = 補省略._詞(問句.rstrip(' ?'))
+    位 = next((i for i, w in enumerate(字) if i and w == 'there' and (字[i - 1] in ('are', 'were', 'is', 'was'))), 0)
+    if not 位 or not 補省略._說哪一次(字[位 + 1:]):
+        return 問句
+    處們 = set()
+    for 句 in 前句們:
+        詞 = 補省略._詞(句.rstrip('.'))
+        if 詞[0] != 'There' or not (處 := 補省略._那裡(詞)) or 處[0] == 處[1]:
+            return 問句
+        處們.add(' '.join(詞[處[0]:處[1]]))
+    return ' '.join([*字[:位], 處們.pop(), *字[位 + 1:]]) + '?' if len(處們) == 1 else 問句
 
 def 那幾次(問句: str, 前句們: list) -> str:
     import 接基本行
@@ -228,7 +246,7 @@ def 那幾個(問句: str, 前句們: list) -> str:
     from 事實種類 import 分不清
     import 接基本行
     行們 = 接基本行.基本行(問句)
-    詞們 = {d['號']: d for d in 語.取欄(行們, '詞') if d['型別'] in ('人', '一群人', '動物', '容器')}
+    詞們 = {d['號']: d for d in 語.取欄(行們, '詞') if d['型別'] in ('人', '一群人', '動物', '容器', '地方', '車')}
     指們 = {d['號']: int(d['位']) for 種, 格, 說 in (('提到', '怎麼', ('前面的',)), ('修', '修', ('these', 'those', '這', '那'))) for d in 語.取欄(行們, 種) if d[格] in 說 and d['位'].isdigit()}
     for n in 語.取欄(行們, '數'):
         if n['值'] == 'x' or n['怎麼跟'] != '幾個' or n['跟'] not in 詞們 or (指們.get(n['跟'], 9999) >= int(n['位'])):

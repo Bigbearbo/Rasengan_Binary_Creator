@@ -1,5 +1,12 @@
 {
  "說明": "每一個裡面.py 用的修飾字，都是原形。加說法＝加一個字；數字、單位、東西不放這裡。",
+ "同一種": [
+  "such",
+  "similar",
+  "equal-sized",
+  "same-sized",
+  "sized"
+ ],
  "均分": [
   "equally",
   "evenly",
@@ -8,6 +15,19 @@
   "identical",
   "平",
   "平均"
+ ],
+ "一樣的": [
+  "same",
+  "equal",
+  "identical"
+ ],
+ "一樣的是": [
+  "number",
+  "amount",
+  "size",
+  "quantity",
+  "count",
+  "share"
  ],
  "人排成的": [
   "line",

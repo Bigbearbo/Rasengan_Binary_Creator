@@ -21,6 +21,7 @@ _帶邊 = re.compile(f'(?<![\\w-]){_冠}{_名},? (?:with|(?:which|that) has) (?P
 _前掛 = re.compile(f'(?<![\\w-]){_冠}(?:(?P<形>small|large|square|rectangular|big) )?(?P<多>{_幾乘}|{_數}[ -]square[ -][a-z]+) {_名}(?= (?:for|on|in|with|made|to|of his|of her|and)\\b|[,.]|$)')
 _後掛 = re.compile(f'(?<![\\w-])(?P<冠>(?i:an?|the)) {_名},? (?P<多>{_數}[ -]{_長} (?:long|wide|tall|high|deep)(?:(?:, and|,| and) {_數}[ -]{_長} (?:long|wide|tall|high|deep))+)$')
 _不拆 = re.compile("(?i)\\b(?:not|never|no|if|unless|without|instead|or|than|cuts?|cutting|removes?d?|digs?|dug|tears?|carves?d?|except|worth|increases?d?|reduces?d?)\\b|n't\\b")
+_剪掉一段 = re.compile(f'(?:[A-Z][a-z]+|[A-Z][a-z]* [a-z]+) cuts? {_數} {_長} (?:off|from) $')
 
 def _原樣(句):
     return [(段([(句, 0)]), [])]
@@ -45,7 +46,7 @@ def _一條多長(句: str, 尾: int) -> list:
     單 = m['單'] if m['單'].endswith('s') or m['單'] == 'feet' else {'foot': 'feet', 'inch': 'inches'}.get(m['單'], m['單'] + 's')
     一 = 段([('The ', None), (m['主'], m.start('主')), (' is ', None), (m['數'], m.start('數')), (' ', None), (單, m.start('單') if 單 == m['單'] else None), (' long.', None)])
     冠 = [(句[m.start('冠'):m.end('冠')] + ' ', m.start('冠'))]
-    if m['冠'].lower() in ('a', 'an') and re.search(f"\\b(?:{'|'.join(sorted(法._詞['分開']))})", 句[:尾]):
+    if m['冠'].lower() in ('a', 'an') and re.search(f"\\b(?:into\\b|{'|'.join(sorted(法._詞['分開']))})", 句[:尾]):
         冠 = [('The ' if m.start('冠') == 0 else 'the ', None)]
     餘 = 段([(句[:m.start('冠')], 0), *冠, (句[m.start('主'):m.end('主')], m.start('主')), (句[m.end():尾], m.end()), ('.', None)])
     後 = _每段多長((文 := str(餘)), len(文) - 1)
@@ -141,7 +142,7 @@ def 切(句: str) -> list:
     if (m := _帶句.search(句[:尾])):
         複 = m['主'].endswith('s') and (not m['主'].endswith('ss'))
         切開 = re.fullmatch('(?i).*\\bcuts? ', 句[:m.start()]) and re.search(' into .*\\b(?:squares?|pieces|cubes?)$', 句[:尾])
-        if (切開 or not _不拆.search(句[:m.start()])) and m.start() > 0 and (複 == (m['是'].strip() in ('are', 'were', 'each', 'measure') or (m['是'].strip() in ('measured', 'will be') and 複))):
+        if (切開 or _剪掉一段.match(句[:m.start()]) or (not _不拆.search(句[:m.start()]))) and m.start() > 0 and (複 == (m['是'].strip() in ('are', 'were', 'each', 'measure') or (m['是'].strip() in ('measured', 'will be') and 複))):
             是 = {"'s": 'is'}.get(m['是'].strip(), m['是'].strip()) + (m['又'] or '')
             是 = 'each measure' if 是 == 'each measure' else 是
             for 迄 in [尾, *sorted((k.start() for k in re.finditer('(?:,? and |, | for | to | in | on | at | into )', 句[:尾]) if k.start() > m.start('多')), reverse=True)]:
@@ -152,7 +153,8 @@ def 切(句: str) -> list:
                         continue
                     if re.match(f',? and (?:\\d|{_數}\\b)| at (?:one|its|the)\\b', 後):
                         return _原樣(句)
-                    return [(一, []), *_再切(段([(句[:m.end('地')], 0), (後, 迄), ('.', None)]))]
+                    那 = [(句[:m.start('冠')], 0), ('the ', None), (句[m.start('主'):m.end('地')], m.start('主'))] if re.search(' (?:off|from)(?: of)? $', 句[:m.start('冠')]) and m['冠'].lower() in ('a', 'an') else [(句[:m.end('地')], 0)]
+                    return [(一, []), *_再切(段([*那, (後, 迄), ('.', None)]))]
     if (m := _後掛.search(句[:尾])) and m.start('冠') > 0 and (not _不拆.search(句[:尾])):
         一 = _多大句(句, m, m.end('多'))
         if _讀得懂(str(一)):

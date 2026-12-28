@@ -5,15 +5,16 @@ import 數詞
 from functools import lru_cache
 import 詞形
 from 基本.查 import 字式, 字的用處
+from 基本.共用 import 表 as 在的字
 from 讀者寫行 import 字表
 _數 = '\\$?\\d+(?:,\\d{3})*(?:\\.\\d+)?'
 _字塊 = '(?:\\d{1,3}(?:,\\d{3})+|[^\\s,;])+|[,;]'
 _字 = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|x'
-_介 = {'on', 'in', 'at', 'during', 'by', 'after', 'before', 'to', 'from', 'for', 'with', 'into', 'onto', 'under', 'inside', 'yesterday', 'today', 'tonight', 'last', 'this', 'next', 'every', 'each', 'per'}
+_介 = {'on', 'in', 'at', 'during', 'by', 'after', 'before', 'to', 'from', 'for', 'with', 'into', 'onto', 'under', 'inside', 'yesterday', 'today', 'tonight', 'last', 'this', 'next', 'every', 'each', 'per'} | frozenset(在的字()['在的介詞']) - {'past', 'through', 'across'}
 _時地 = {'on', 'in', 'at', 'during', 'yesterday', 'today', 'last', 'after', 'before', 'to', 'from'}
 _限 = {'the', 'a', 'an', 'his', 'her', 'their', 'its', 'my', 'our', 'another'}
 _代 = {'he', 'she', 'they', 'it', 'we', 'i'}
-_助 = {'is', 'are', 'was', 'were', 'has', 'have', 'had', 'will', 'can', 'does', 'did', 'do'}
+_助 = {'is', 'are', 'was', 'were', 'has', 'have', 'had', 'will', 'can', 'does', 'did', 'do', 'must', 'should'}
 _後補 = {'away', 'back', 'home', 'off', 'out', 'up', 'on', 'in', 'down', 'all', 'some', 'half', 'it', 'them', 'more', 'one-half', 'part'}
 _不是物 = {'more', 'fewer', 'less', 'times', 'percent', 'of', 'and', 'or', 'but', 'than', 'as', 'years', 'year', "o'clock", 'am', 'pm'}
 _非主 = {'whenever', 'wherever', 'as', 'after', 'before', 'if', 'when', 'while', 'because', 'since', 'until', 'although', 'though', 'once', 'for', 'in', 'on', 'at', 'from', 'over', 'of', 'during', 'by', 'with', 'find', 'how', 'what', 'each', 'every', 'then', 'later', 'next', 'to', 'as', 'both', 'all', 'some'}
@@ -30,6 +31,9 @@ def _動(w: str):
     r = 詞形.查動詞(w) if re.fullmatch('[a-z]+', w) else None
     return (r['原形'], r['形']) if r else None
 
+def 動詞形(w: str):
+    return _動(w)
+
 def _是數(w):
     return bool(re.fullmatch(_數 + f'|(?i:{_字})', w))
 
@@ -37,6 +41,20 @@ def _幾分之幾(字: list) -> bool:
     from 讀者寫行 import 數們
     們 = 數們(' '.join(字))
     return len(們) == 1 and 們[0].字 == ' '.join(字) and ('/' in str(們[0].值) or '%' in 們[0].字)
+
+def _一份到哪(字: list, i: int) -> int:
+    if 'of' not in 字[i + 1:i + 3]:
+        return 0
+    的 = 字.index('of', i + 1)
+    if not _幾分之幾(字[i:的]) or 的 + 1 >= len(字):
+        return 0
+    尾 = 的 + 1
+    while 尾 < len(字) and 字[尾] not in _介:
+        尾 += 1
+    return 尾 if 尾 - 的 <= 5 else 0
+
+def _量到哪(字: list, i: int) -> int:
+    return _一份到哪(字, i) or (_數後(字, i)[1] if _是數(字[i]) else 0)
 
 def _主長(字: list) -> int:
     if not 字:
@@ -56,6 +74,8 @@ def _主長(字: list) -> int:
             return next((k for k in (n + 1, n + 2) if 動在(k)), 0)
         if n + 1 < len(字) and 字[n] == 'and' and re.match('[A-Z]', 字[n + 1]):
             n += 2
+        if n + 1 < len(字) and 字[n + 1] in ('is', 'are', 'was', 'were') and ((_動(字[n]) or ('', ''))[1] == '原'):
+            n += 1
         return n if 動在(n) else 0
     if 'of' in 字[1:3] and (份 := _幾分之幾(字[:字.index('of')])) and (len(字) > 字.index('of') + 1) and (字[字.index('of') + 1].lower() in _限):
         頭 = 字.index('of') + 2
@@ -65,14 +85,17 @@ def _主長(字: list) -> int:
         if len(字) > 2 and _是數(字[0]) and (單 := 單位換算.單位(字[1])) and 單.dim.startswith('長度') and (字[2] in ('back', 'home')):
             return 0
         for k in range(2, 5):
-            if k <= len(字) and any((w in _介 or w in ('and', 'of') for w in 字[1:k])):
+            if k <= len(字) and any((w in _介 or w in ('and', 'of', 'that', 'which', 'who') for w in 字[1:k])):
                 return 0
             動 = _動(字[k]) if k < len(字) else None
             單數 = 字[0].lower() in ('a', 'an', 'another', '1', 'one')
-            if 動 and (單數 and 動[1] == '原' or (_是數(字[0]) and (not 單數) and (動[1] == '三')) or _是數(字[k - 1]) or (動[1] == '三' and k + 1 == len(字))):
+            過了 = 動 and 動[1] == '原' and (詞形.動詞變化(動[0]).get('過') == 字[k]) and (k + 1 < len(字)) and (_是數(字[k + 1]) or 字[k + 1] in _限 or 字[k + 1] in ('out', 'up', 'down', 'aside', 'away'))
+            if 動 and (單數 and 動[1] == '原' and (not 過了) or (_是數(字[0]) and (not 單數) and (動[1] == '三')) or _是數(字[k - 1]) or (動[1] == '三' and k + 1 == len(字) and (not 單數))):
                 continue
             if 動在(k) and (not _是數(字[0]) or 字[k - 1].endswith('s') or 詞形.幹(字[k - 1]) != 字[k - 1] or (字[0] in ('1', 'one', 'One'))):
                 return k
+    if len(字) > 2 and 字[1] in ('have', 'are', 'were') and re.fullmatch('[a-z]+s|people|children|men|women', 字[0]) and (字[0] not in _非主 | _介):
+        return 1
     return 0
 
 def _句頭(s: str):
@@ -92,6 +115,13 @@ def _比的一件(左: list, 右: str):
     if re.search('\\b(?:as|than)\\b', 這件):
         return True
     return ' as ' in m[0] and sum((_是數(w) for w in 左)) == 1 and (not {',', 'and', 'couple', 'some', 'few', 'several'} & {*左}) and (re.fullmatch('[a-z]+(?:[ -][a-z]+){0,2}(?: (?:in|on|at) (?:the|his|her|its|their|a) [a-z]+)?', 這件) is not None)
+
+def _比那個數(右: str) -> bool:
+    from 概念.比較 import 字表 as 比的字
+    倍 = '|'.join([*數詞.倍數詞, f'(?:{_字}|\\d+) times'])
+    差 = '|'.join([*比的字()['多'], *比的字()['少']])
+    那 = '|'.join(('in', 'on', 'at', 'to', 'for', 'from', 'into', 'onto', 'by', 'near'))
+    return bool(re.match(f"(?:{_數} (?:{差}) (?:{'|'.join(比的字()['標準'])})|{倍}) (?:that|this)(?: many| much)? (?:{那}) ", 右)) and (not re.match(f'(?:{倍}) (?:that|this)(?: many| much)? to ', 右))
 
 def _比另一次(右: str) -> tuple:
     from 概念.比較 import 字表 as 比的字
@@ -141,6 +171,10 @@ def _數後(字, i):
             break
         物.append(字[j])
         j += 1
+    if 物 and 字[j:j + 1] == ['of'] and (j + 1 < len(字)) and (字[j + 1] not in _限 | _介 | _不是物) and re.fullmatch('[a-z]+(?:-[a-z]+)*', 字[j + 1]):
+        裡, k = _數後(字, j)
+        if 裡:
+            return ([*物, 'of', *裡], k)
     return (物, j)
 
 def _數接動(字) -> bool:
@@ -183,13 +217,35 @@ def _其餘長(右: list) -> int:
 def _同去處(甲: str, 乙: str) -> bool:
     return 甲 == 乙 or {甲, 乙} <= {'in', 'into', 'on', 'onto', 'inside'}
 
+def _做過(右: list) -> bool:
+    數 = lambda i: i < len(右) and (_是數(右[i]) or _幾分之幾(右[i:i + 1]) or right_half(右[i:i + 2]))
+    right_half = lambda 兩: len(兩) == 2 and _幾分之幾(兩)
+    做 = 右[1:] if 右[0] in ('has', 'have', 'had') else 右
+    if 做 and 做[0] in ('already', 'just', 'only'):
+        做 = 做[1:]
+    動 = _動(做[0]) if 做 else None
+    if not 動 or 動[1] not in ('過', '過分', '分', '三'):
+        return False
+    i = len(右) - len(做) + 1
+    if 右[0] in ('has', 'have', 'had'):
+        return 數(i) or (i < len(右) and 右[i] in ('away', 'back', 'out', 'up', 'off') and 數(i + 1))
+    return i < len(右) and 右[i] == 'by' and 數(i + 1)
+
+def _各對幾題(字: list, 開頭=False) -> bool:
+    from 常識 import 結果
+    return any((_是數(w) and len(字) > i + 2 and (結果.原字(字[i + 2]) in 結果.對錯字()) for i, w in enumerate(字[:1] if 開頭 else 字)))
+
+def _東西多少錢(右: list) -> bool:
+    i = 右.index('for') if 'for' in 右[2:6] else 0
+    return bool(i) and all((w.isalpha() and w.islower() for w in 右[1:i])) and (len(右) > i + 1) and _是數(右[i + 1]) and (右[i + 1].startswith('$') and len(右) == i + 2 or (len(右) == i + 3 and _是錢(右[i + 2])))
+
 def _切(s: str):
     出, 起, 缺, 比過 = ([], 0, '', False)
     for m in _接.finditer(s):
         if m.start() < 起:
             continue
         左, 右 = (_詞(s[起:m.start()]), _詞(s[m.end():]))
-        while 右 and 右[0] in ('then', 'later', 'also', 'now'):
+        while 右 and 右[0] in ('then', 'later', 'also', 'now', 'only', 'just') and (右[0] not in ('only', 'just') or (len(右) > 1 and _是數(右[1]))):
             右 = 右[1:]
         if not 左 or not 右:
             continue
@@ -208,11 +264,15 @@ def _切(s: str):
             continue
         if 餘 and (號 := [i for i, w in enumerate(左) if _是數(w)]) and (左[0] != 'There') and (右[餘] in _介) and ((k := _數後(左, 號[0])[1]) < len(左)) and (左[k] in _介) and _同去處(左[k], 右[餘]):
             新 = '主動'
+        elif _各對幾題(左) and _各對幾題(右, True):
+            新 = '主動'
         elif 主長 and (not (m['接'] == ', ' and _是數(右[0]) and ((_動(右[主長]) or ('', ''))[1] != '助'))):
             新 = ''
         elif 時長 and (_主長(右[時長:]) or (_數接動(右[時長:]) and _是數(左[0]))):
             新 = ''
         elif m['接'] in (', and ', ' and ', ', ') and _比另一次(s[m.end():]) and any((_是數(w) or w in 數詞.倍數詞 for w in 左)) and any((_說哪一次(左[i:]) for i in range(1, len(左)) if 左[i] in _介)):
+            新 = '主動'
+        elif m['接'].strip(' ,') == 'and' and _比那個數(s[m.end():]) and any((_是數(w) and _數後(左, i)[1] < len(左) and (左[_數後(左, i)[1]] in _介) for i, w in enumerate(左))):
             新 = '主動'
         elif m['接'] in (', and ', ' and ', ', ') and (_比的一件(左, s[m.end():]) or (比過 and m['接'] != ', ' and _是數(右[0]) and (_數後(右, 0)[1] == len(右)))):
             新, 比過 = ('主動', True)
@@ -220,18 +280,22 @@ def _切(s: str):
             新 = ''
         elif len(右) == 1 and (動 := _動(右[0])) and (動[1] in ('三', '過')) and ('自己就是回來' in 字的用處(動[0])):
             新 = '主'
-        elif (動 := _動(右[0])) and len(右) > 1 and (動[1] in ('三', '過', '助', '原')) and (_是數(右[1]) or 右[1] in 數詞.倍數詞 or 右[1] in _限 or (右[1] in _後補 and (not (右[1] in ('in', 'on') and 動[1] == '三'))) or (re.match('[A-Z]', 右[1]) and len(右) > 2 and _是數(右[2]))):
+        elif 左有動 and _做過(右) and (not (右[0] not in ('has', 'have', 'had') and re.search('\\b(?:is|are|was|were) (?:first )?[a-z]+(?:ed|wn|en) by\\b', ' '.join(左)))):
+            新 = '主'
+        elif (動 := _動(右[0])) and len(右) > 1 and (動[1] in ('三', '過', '助', '原')) and (_是數(右[1]) or 右[1] in 數詞.倍數詞 or 右[1] in _限 or (右[1] in _後補 and (not (右[1] in ('in', 'on') and 動[1] == '三'))) or _東西多少錢(右) or (re.match('[A-Z]', 右[1]) and len(右) > 2 and _是數(右[2]))):
             左動 = next((_動(w) for w in 左[_主長(左) if 缺 == '' else 0:] if _動(w) and w not in _介), None)
             if 缺 == '主動' or (左動 and (左動[1] == 動[1] or 動[1] == '助' or (左動[1] == '助' and (動[1] != '原' or 左動[0] in ('will', 'can', 'did', 'does', 'do'))) or (動[0] in ('put', 'cut', 'let', 'set', 'read', 'hit', 'shut', 'bet', 'spread')) or (動[1] == '原' and 左動[1] == '原'))):
                 新 = '主'
         elif 左[0] == 'There' and _是數(右[0]) and (m['接'].strip(' ,') == 'and') and _說哪一次(右[_數後(右, 0)[1]:]) and _那裡(左):
+            新 = '主動'
+        elif m['接'].strip(' ,') in ('and', 'then', 'and then', '') and (右尾 := _量到哪(右, 0)) and _時長(右[右尾:]) and any(((左尾 := _量到哪(左, i)) and _時長(左[左尾:]) == len(左) - 左尾 and (_一份到哪(左, i) or _一份到哪(右, 0)) for i in range(0 if 缺 == '主動' else 1, len(左)))):
             新 = '主動'
         elif _是數(右[0]) and m['接'].strip(' ,') in ('and', 'but', '', 'then', 'and then', 'and later'):
             _, j = _數後(右, 0)
             號 = [i for i, w in enumerate(左) if _是數(w) and (not (w.lower() == 'one' and i and (左[i - 1] in _介)))]
             if len(號) >= 1 and j < len(右) and (右[j] in _介) and (左[0] != 'There'):
                 _, k = _數後(左, 號[-1])
-                if k < len(左) and 左[k] in _介 and (左[k] == 右[j] or {左[k], 右[j]} <= {'on', 'in', 'at', 'yesterday', 'today', 'last', 'after', 'before'}):
+                if k < len(左) and 左[k] in _介 and (左[k] == 右[j] or {左[k], 右[j]} <= {'yesterday', 'today', 'last', 'after', 'before', *在的字()['在的介詞']} or (_說哪一次(左[k:]) and _說哪一次(右[j:]))):
                     新 = '主動'
         if 新 is not None:
             出.append((起, m.start(), 缺))
@@ -250,15 +314,22 @@ def _每天也是(出: list) -> list:
         改.append((段([*x.塊[:-1], (末[0][:-1], 末[1]), (每[0], None), ('.', None)]), 連))
     return [*改, 出[-1]]
 _編號名 = re.compile('\\b([A-Z][a-z]+) (\\d+)(?= [a-z])')
+_第幾號 = re.compile('(?<=\\b(?:in|on|at) )([a-z]+) (\\d+)(?=[.,]?$)')
+
+def _是編號(字: str) -> bool:
+    import 編號
+    return 字.lower() in {*編號._詞['東西'], *編號._詞['有次序']}
 
 def 補(句: str) -> list:
     們 = list(_編號名.finditer(句))
     if len(們) < 2 or len({m[1] for m in 們}) != 1:
-        return _補好(句)
+        們 = [m for m in _第幾號.finditer(句) if _是編號(m[1])]
+        if not 們:
+            return _補好(句)
     代 = {m[0]: m[1] + 'abcdefghij'[i] * (len(m[0]) - len(m[1])) for i, m in enumerate(們[:10])}
     換 = lambda t, 表: functools.reduce(lambda x, k: x.replace(k, 表[k]), 表, t)
     回 = {v: k for k, v in 代.items()}
-    return [(段([(換(t, 回), p) for t, p in x.塊]) if hasattr(x, '塊') else 換(x, 回), [(甲, 換(乙, 回), 位) for 甲, 乙, 位 in 連]) for x, 連 in _補好(_編號名.sub(lambda m: 代.get(m[0], m[0]), 句))]
+    return [(段([(換(t, 回), p) for t, p in x.塊]) if hasattr(x, '塊') else 換(x, 回), [(甲, 換(乙, 回), 位) for 甲, 乙, 位 in 連]) for x, 連 in _補好(re.sub('\\b[A-Za-z]+ \\d+\\b', lambda m: 代.get(m[0], m[0]), 句))]
 
 def _補好(句: str) -> list:
     出 = []
@@ -278,6 +349,38 @@ def _補好(句: str) -> list:
         出.append((x, 連))
     return 出
 
+def _拿錢換(動: str) -> bool:
+    import 文法部件
+    return bool(_動(動)) and 文法部件.動型(_動(動)[0])[0] in ('用錢換進來', '用錢換出去')
+
+def 第幾個什麼(這: str, 前) -> tuple:
+    if not 前 or not re.fullmatch('(?i)(?:the )?(?:second|third|fourth|last|next|other)', 這) or (not (m := re.fullmatch('(?i)(?:the first|one)(?: [a-z]+)*? ([a-z]+)', 前[0]))):
+        return ()
+    return (m[1], 前[1] + m.start(1))
+
+def _兩個動詞同一批(前: str, 後: str, 缺: str) -> tuple:
+    import 文法部件
+    甲, 字 = (_詞(前), [(m[0], m.start(), m.end()) for m in re.finditer(_字塊, 後)])
+    乙 = [w for w, _, _ in 字]
+    首 = next((i for i, w in enumerate(乙) if _是數(w)), 0)
+    if 缺 != '主' or not 首 or any(map(_是數, 甲)) or (_主長(甲) != len(甲) - 1) or (not _動(甲[-1])) or (not _動(乙[0])) or re.search(f"\\b{字式('全部', '合起來')}\\b", 後):
+        return ()
+    名, 到 = _數後(乙, 首 + (乙[首 + 1:首 + 2] == ['more']))
+    if not 名 or not 文法部件.做同一批(_動(甲[-1])[0], _動(乙[0])[0]):
+        return ()
+    if 乙[到:到 + 1] == ['of']:
+        if len(乙) < 到 + 2 or 乙[到 + 1] in _限 | {'them', 'it', 'these', 'those'}:
+            return ()
+        到 += 2
+    尾, 時 = (乙[到:], lambda w: '時間' in 文法部件.型別(w))
+    if any(map(時, 尾)):
+        if all((時(w) or _是數(w) or w in _介 or (w in _限) or (w in ('this', 'last')) or re.fullmatch(字式('每一個'), w) for w in 尾)):
+            到 = len(乙)
+        elif any((_是數(w) or re.fullmatch(字式('每一個'), w) for w in 尾)):
+            return ()
+    起 = 字[首 - (乙[首 - 1] == 'another')][1]
+    return (後[起:字[到 - 1][2]], 起)
+
 def _補(句: str) -> list:
     from 常識.集合 import 說樣子
     s = 句.rstrip()
@@ -289,15 +392,17 @@ def _補(句: str) -> list:
     件 = [(a + 頭, b + 頭, 缺) for a, b, 缺 in _切(s[頭:])]
     if re.search('\\?$|\\"', s) or (len(件) == 1 and re.match('(?:After|Before|When|While|If|Once|Until|Since)\\b', s)):
         return [(段([(句, 0)]), [])]
-    出, 主, 動片, 物 = ([], None, None, None)
+    出, 主, 頭主, 動片, 物 = ([], None, None, None, None)
     動們, 頭字 = ([], s[:頭])
     for a, b, 缺 in 件:
         片, 連 = (s[a:b], [])
-        塊 = [(片, a)]
+        塊, 第幾 = ([(片, a)], [])
         if 缺:
             if not 主 or (缺 == '主動' and (not 動片)):
                 return [(段([(句, 0)]), [])]
             前 = [(主[0], 主[1]), (' ', None)]
+            if (冠 := re.match('An? ', 主[0])) and re.search(字表()['後半同一個主角'], 片):
+                前 = [('The ', None), (主[0][冠.end():], 主[1] + 冠.end()), (' ', None)]
             連.append(('主', 主[0], 主[1]))
             if 缺 == '主動':
                 前 += [(動片[0], 動片[1]), (' ', None)]
@@ -308,6 +413,8 @@ def _補(句: str) -> list:
             if n:
                 k = [m.end() for m in re.finditer(_字塊, 片)][n - 1]
                 主 = (片[:k].strip(), a)
+                第幾 = [(k, 同)] if (同 := 第幾個什麼(主[0], 頭主)) else []
+                頭主 = 主 if not 第幾 else 頭主
         if 缺 == '主動' and 主[0] == 'There' and (處 := _那裡(_詞(s[主[1]:件[0][1]]))) and (處[0] < 處[1]):
             比, 這 = (_比另一次(片), _那裡(_詞(片)))
             if (幾字 := (sum(比) if 比 and 比[1] else 這[0] if 這 and 這[0] == 這[1] else 0)):
@@ -341,14 +448,21 @@ def _補(句: str) -> list:
         字 = [(m[0], m.start()) for m in re.finditer(_字塊, 片)]
         詞 = [w for w, _ in 字]
         號 = [i for i, w in enumerate(詞) if _是數(w) and (not (w.lower() == 'one' and i and (詞[i - 1] in _介)))]
-        if 缺 != '主動' and 號 and 主:
+        首 = min([*號[:1], *[i for i in range(len(詞)) if _一份到哪(詞, i)][:1]], default=None)
+        if 缺 != '主動' and 首 is not None and 主:
             起字 = _主長(詞) if 缺 == '' else 0
-            if 起字 < 號[0]:
-                動片 = (片[字[起字][1]:字[號[0]][1]].strip(), a + 字[起字][1])
-        插, 換們 = ([], [])
+            if 起字 < 首:
+                動片 = (片[字[起字][1]:字[首][1]].strip(), a + 字[起字][1])
+        for m in re.finditer('\\b(in|at|on|during) (the (?:second|third|last|next|other))$', 片):
+            if (前次 := re.search(f'\\b{m[1]} (the first [a-z]+)\\b', s[:a])):
+                第幾.append((m.end(), 第幾個什麼(m[2], (前次[1], 前次.start(1)))))
+        插, 換們 = (第幾, [])
+        連 += [('物', *同) for _, 同 in 第幾]
         for i in 號:
             名, j = _數後(詞, i)
             if 詞[i].startswith('$') or (i and 詞[i - 1] in ('at', 'for') and 名 and _是錢(名[-1])):
+                continue
+            if i == 0 and 缺 == '' and (詞[0].lower() == 'one') and any(((_動(w) or ('', ''))[1] in ('三', '過') or ((_動(w) or ('', ''))[1] == '助' and _是數(次)) for w, 次 in zip(詞[2:j + 1], [*詞[3:], '']))):
                 continue
             if 名 and 名[-1] == 'ones' and 物:
                 k = i + len(名)
@@ -400,6 +514,8 @@ def _補(句: str) -> list:
                 continue
             if not 更 and i + 1 < len(詞) and (詞[i + 1] in _不是物) or (i and 詞[i - 1] in _介 | {'of', 'is', 'are', 'was', 'were', 'be', 'than', 'and', 'or', 'by'}):
                 continue
+            if 物 and _是錢(物[0].split()[-1]) and _拿錢換(前字):
+                continue
             if not 物:
                 動們.append((len(出), i))
                 continue
@@ -428,6 +544,10 @@ def _補(句: str) -> list:
             if m and len(甲) == 3 and (len(乙) > 3) and (甲[1] == 乙[1]) and (甲[1] not in ('is', 'was')):
                 塊 += [(' ', None), 物]
                 連.append(('物', *物))
+    for k in range(len(件) - 1 if len(件) == len(出) else 0):
+        if (拿 := _兩個動詞同一批(s[件[k][0]:件[k][1]], s[件[k + 1][0]:件[k + 1][1]], 件[k + 1][2])):
+            出[k][0].extend([(' ', None), (拿[0], 件[k + 1][0] + 拿[1])])
+            出[k][1].append(('物', 拿[0], 件[k + 1][0] + 拿[1]))
     if len(出) == 1 and (not 出[0][1]):
         return [(段([(句, 0)]), [])]
     結 = []
@@ -437,7 +557,7 @@ def _補(句: str) -> list:
         塊[0] = (t[0].upper() + t[1:], p)
         結.append((段(塊 + [(尾, len(s))]), 連))
     return 結
-自測例 = [('Ann has 6 green caps, 4 blue and 9 red.', ['Ann has 6 green caps, 4 blue caps and 9 red caps.']), ('Ann has 6 green apples and 9 oranges.', ['Ann has 6 green apples and 9 oranges.']), ('In March, 12 hens were sold, and in April, 7 hens were bought.', ['In March, 12 hens were sold.', 'In April, 7 hens were bought.']), ('In March, Tom sold 12 hens, and in April, he sold 7 hens and Ann sold 3 hens.', ['In March, Tom sold 12 hens.', 'In April, he sold 7 hens.', 'In April, Ann sold 3 hens.']), ('On Monday, Tom sold 12 hens in the morning, and in the afternoon he sold 7 hens.', ['On Monday, Tom sold 12 hens in the morning.', 'On Monday, in the afternoon he sold 7 hens.']), ('Fred has 38 red marbles, half as many green ones, and 5 blue marbles.', ['Fred has 38 red marbles.', 'Fred has half as many green marbles as red marbles.', 'Fred has 5 blue marbles.']), ('Randy has 200 chickens, twice as many ducks as chickens, and three times as many turkeys as ducks.', ['Randy has 200 chickens.', 'Randy has twice as many ducks as chickens.', 'Randy has three times as many turkeys as ducks.']), ('There are 21 penguins and twice as many polar bears.', ['There are 21 penguins.', 'There are twice as many polar bears as penguins.']), ('Ann has 14 red crayons and 5 more blue crayons than red crayons.', ['Ann has 14 red crayons.', 'Ann has 5 more blue crayons than red crayons.']), ('Beth loses 5 red, twice as many blue, and three times as many yellow ones than red ones.', ['Beth loses 5 red, twice as many blue, and three times as many yellow ones than red ones.']), ('There are 6 tables, and each table uses 8 roses, twice as many orchids as roses.', ['There are 6 tables, and each table uses 8 roses, twice as many orchids as roses.']), ('He saw 12 trucks, a couple of buses, and twice as many taxis.', ['He saw 12 trucks, a couple of buses, and twice as many taxis.']), ('Sam has 8 cats and 3 fish and half as many dogs.', ['Sam has 8 cats and 3 fish and half as many dogs.']), ('Ann loses 8 shells in the morning and 2 in the afternoon.', ['Ann loses 8 shells in the morning.', 'Ann loses 2 shells in the afternoon.']), ('At the next stop 5 passengers get on and 3 get off.', ['At the next stop, 5 passengers get on.', 'At the next stop, 3 passengers get off.']), ('A student reads 14 pages on Monday and 26 on Tuesday.', ['A student reads 14 pages on Monday.', 'A student reads 26 pages on Tuesday.']), ('Tom had 40 cards and gave 7 to Ann.', ['Tom had 40 cards.', 'Tom gave 7 cards to Ann.']), ('She started with 91 postcards, mailed 38 of them, and later bought 22 more.', ['She started with 91 postcards.', 'She mailed 38 of them.', 'She bought 22 more postcards.']), ('Tom has 14 and Ann has 26 books.', ['Tom has 14 books.', 'Ann has 26 books.']), ('Mia gives Ann 3 pens on Monday and 4 on Friday.', ['Mia gives Ann 3 pens on Monday.', 'Mia gives Ann 4 pens on Friday.']), ('Tom has 3 red and 5 blue pens.', ['Tom has 3 red pens and 5 blue pens.']), ('Tom has 3 fish and 5 red apples.', None), ('Cara has 6 old stamps and 2 new ones.', ['Cara has 6 old stamps and 2 new stamps.']), ('Cara has 2 new ones.', None), ('Tom has 3 pens, 4 books and 5 cups.', None), ('Tom and Ann have 12 cards.', None), ('There are 12 red cups and 5 blue cups on the table.', None), ('After Mia gave 6 candies to Leo, Leo has 15 candies.', None), ('If Tom gives 6 candies to Jack, they will have the same number.', None), ('A trail is 2 kilometers and 350 meters long.', None), ('There are 61 occupied spaces and 9 cars waiting outside.', None), ('For a costume swap, Hester brings 15 hats and Nabil brings 8.', ['For a costume swap, Hester brings 15 hats.', 'For a costume swap, Nabil brings 8 hats.']), ('Tom won 9 tickets, gave away 7, and gave away another 5.', ['Tom won 9 tickets.', 'Tom gave away 7 tickets.', 'Tom gave away another 5 tickets.']), ('A teacher has 64 stickers and puts 7 stickers in each envelope.', ['A teacher has 64 stickers.', 'A teacher puts 7 stickers in each envelope.']), ('A tank has a base area of 800 square centimeters and water 10 cm deep.', None), ('Three jars contain 1,200, 15 and 31 beads.', None), ('A school buys 25 notebooks and pens in total.', None), ('Tom is 14 and Ann is 26 years old.', ['Tom is 14.', 'Ann is 26 years old.']), ('A 10 cm by 10 cm square is cut out.', None), ('A library lends 18 books to one class and 24 to another class.', ['A library lends 18 books to one class.', 'A library lends 24 books to another class.']), ('The shop is open from 9 to 5 on Monday.', None), ('The number is between 14 and 26 on Tuesday.', None), ('Tom buys pens and books for 5 dollars.', None), ('Tom picks 5 apples, eats 2, and sells the rest.', ['Tom picks 5 apples.', 'Tom eats 2 apples.', 'Tom sells the rest.']), ('6 blue cars arrive and 2 leave.', ['6 blue cars arrive.', '2 blue cars leave.']), ('She lost two fifths of the shells, but she found 8 more.', ['She lost two fifths of the shells.', 'She found 8 more shells.']), ('She lost two fifths of them, but she found 8 more.', ['She lost two fifths of them.', 'She found 8 more.']), ('She bought 2 dozen eggs and found 5 more.', ['She bought 2 dozen eggs.', 'She found 5 more eggs.']), ('She drank 2 cups of juice and bought 3 more.', ['She drank 2 cups of juice.', 'She bought 3 more cups of juice.']), ('Pete baked 9 cookies on Friday, and on Saturday Pete baked 18 cookies.', ['Pete baked 9 cookies on Friday.', 'On Saturday, Pete baked 18 cookies.']), ('On Saturday Pete baked 18 cookies.', ['On Saturday, Pete baked 18 cookies.']), ('On Saturday morning she baked 18 cookies.', None), ('Tom runs on Monday and Friday.', None), ('Sam read 20 pages on Monday and 5 fewer pages on Tuesday.', ['Sam read 20 pages on Monday.', 'Sam read 5 fewer pages on Tuesday.']), ('The store sold 34 toys on Saturday and 18 fewer on Sunday.', ['The store sold 34 toys on Saturday.', 'The store sold 18 fewer toys on Sunday.']), ('Lily picked 12 apples in the morning and twice as many in the afternoon.', ['Lily picked 12 apples in the morning.', 'Lily picked twice as many apples in the afternoon.']), ('Tom gave Ann 5 stamps but kept 9.', ['Tom gave Ann 5 stamps.', 'Tom kept 9 stamps.'])]
+自測例 = [('Ann has 6 green caps, 4 blue and 9 red.', ['Ann has 6 green caps, 4 blue caps and 9 red caps.']), ('Ann has 6 green apples and 9 oranges.', ['Ann has 6 green apples and 9 oranges.']), ('In March, 12 hens were sold, and in April, 7 hens were bought.', ['In March, 12 hens were sold.', 'In April, 7 hens were bought.']), ('In March, Tom sold 12 hens, and in April, he sold 7 hens and Ann sold 3 hens.', ['In March, Tom sold 12 hens.', 'In April, he sold 7 hens.', 'In April, Ann sold 3 hens.']), ('On Monday, Tom sold 12 hens in the morning, and in the afternoon he sold 7 hens.', ['On Monday, Tom sold 12 hens in the morning.', 'On Monday, in the afternoon he sold 7 hens.']), ('Fred has 38 red marbles, half as many green ones, and 5 blue marbles.', ['Fred has 38 red marbles.', 'Fred has half as many green marbles as red marbles.', 'Fred has 5 blue marbles.']), ('Randy has 200 chickens, twice as many ducks as chickens, and three times as many turkeys as ducks.', ['Randy has 200 chickens.', 'Randy has twice as many ducks as chickens.', 'Randy has three times as many turkeys as ducks.']), ('There are 21 penguins and twice as many polar bears.', ['There are 21 penguins.', 'There are twice as many polar bears as penguins.']), ('Ann has 14 red crayons and 5 more blue crayons than red crayons.', ['Ann has 14 red crayons.', 'Ann has 5 more blue crayons than red crayons.']), ('Beth loses 5 red, twice as many blue, and three times as many yellow ones than red ones.', ['Beth loses 5 red, twice as many blue, and three times as many yellow ones than red ones.']), ('There are 6 tables, and each table uses 8 roses, twice as many orchids as roses.', ['There are 6 tables, and each table uses 8 roses, twice as many orchids as roses.']), ('He saw 12 trucks, a couple of buses, and twice as many taxis.', ['He saw 12 trucks, a couple of buses, and twice as many taxis.']), ('Sam has 8 cats and 3 fish and half as many dogs.', ['Sam has 8 cats and 3 fish and half as many dogs.']), ('Ann loses 8 shells in the morning and 2 in the afternoon.', ['Ann loses 8 shells in the morning.', 'Ann loses 2 shells in the afternoon.']), ('At the next stop 5 passengers get on and 3 get off.', ['At the next stop, 5 passengers get on.', 'At the next stop, 3 passengers get off.']), ('A student reads 14 pages on Monday and 26 on Tuesday.', ['A student reads 14 pages on Monday.', 'A student reads 26 pages on Tuesday.']), ('Tom had 40 cards and gave 7 to Ann.', ['Tom had 40 cards.', 'Tom gave 7 cards to Ann.']), ('She started with 91 postcards, mailed 38 of them, and later bought 22 more.', ['She started with 91 postcards.', 'She mailed 38 of them.', 'She bought 22 more postcards.']), ('Tom has 14 and Ann has 26 books.', ['Tom has 14 books.', 'Ann has 26 books.']), ('Mia gives Ann 3 pens on Monday and 4 on Friday.', ['Mia gives Ann 3 pens on Monday.', 'Mia gives Ann 4 pens on Friday.']), ('Tom has 3 red and 5 blue pens.', ['Tom has 3 red pens and 5 blue pens.']), ('Tom has 3 fish and 5 red apples.', None), ('Cara has 6 old stamps and 2 new ones.', ['Cara has 6 old stamps and 2 new stamps.']), ('Cara has 2 new ones.', None), ('Tom has 3 pens, 4 books and 5 cups.', None), ('Tom and Ann have 12 cards.', None), ('There are 12 red cups and 5 blue cups on the table.', None), ('After Mia gave 6 candies to Leo, Leo has 15 candies.', None), ('If Tom gives 6 candies to Jack, they will have the same number.', None), ('A trail is 2 kilometers and 350 meters long.', None), ('There are 61 occupied spaces and 9 cars waiting outside.', None), ('For a costume swap, Hester brings 15 hats and Nabil brings 8.', ['For a costume swap, Hester brings 15 hats.', 'For a costume swap, Nabil brings 8 hats.']), ('Tom won 9 tickets, gave away 7, and gave away another 5.', ['Tom won 9 tickets.', 'Tom gave away 7 tickets.', 'Tom gave away another 5 tickets.']), ('A teacher has 64 stickers and puts 7 stickers in each envelope.', ['A teacher has 64 stickers.', 'A teacher puts 7 stickers in each envelope.']), ('A tank has a base area of 800 square centimeters and water 10 cm deep.', None), ('Three jars contain 1,200, 15 and 31 beads.', None), ('A school buys 25 notebooks and pens in total.', None), ('Tom is 14 and Ann is 26 years old.', ['Tom is 14.', 'Ann is 26 years old.']), ('A 10 cm by 10 cm square is cut out.', None), ('A library lends 18 books to one class and 24 to another class.', ['A library lends 18 books to one class.', 'A library lends 24 books to another class.']), ('The shop is open from 9 to 5 on Monday.', None), ('The number is between 14 and 26 on Tuesday.', None), ('Tom buys pens and books for 5 dollars.', None), ('Tom picks 5 apples, eats 2, and sells the rest.', ['Tom picks 5 apples.', 'Tom eats 2 apples.', 'Tom sells the rest.']), ('6 blue cars arrive and 2 leave.', ['6 blue cars arrive.', '2 blue cars leave.']), ('She lost two fifths of the shells, but she found 8 more.', ['She lost two fifths of the shells.', 'She found 8 more shells.']), ('She lost two fifths of them, but she found 8 more.', ['She lost two fifths of them.', 'She found 8 more.']), ('She bought 2 dozen eggs and found 5 more.', ['She bought 2 dozen eggs.', 'She found 5 more eggs.']), ('She drank 2 cups of juice and bought 3 more.', ['She drank 2 cups of juice.', 'She bought 3 more cups of juice.']), ('Pete baked 9 cookies on Friday, and on Saturday Pete baked 18 cookies.', ['Pete baked 9 cookies on Friday.', 'On Saturday, Pete baked 18 cookies.']), ('On Saturday Pete baked 18 cookies.', ['On Saturday, Pete baked 18 cookies.']), ('On Saturday morning she baked 18 cookies.', None), ('Tom runs on Monday and Friday.', None), ('Sam read 20 pages on Monday and 5 fewer pages on Tuesday.', ['Sam read 20 pages on Monday.', 'Sam read 5 fewer pages on Tuesday.']), ('The store sold 34 toys on Saturday and 18 fewer on Sunday.', ['The store sold 34 toys on Saturday.', 'The store sold 18 fewer toys on Sunday.']), ('Lily picked 12 apples in the morning and twice as many in the afternoon.', ['Lily picked 12 apples in the morning.', 'Lily picked twice as many apples in the afternoon.']), ('Tom baked and sold 3 cakes.', ['Tom baked 3 cakes.', 'Tom sold 3 cakes.']), ('Mia wrote and mailed 3 letters each day for 4 days.', ['Mia wrote 3 letters each day for 4 days.', 'Mia mailed 3 letters each day for 4 days.']), ('Then he baked and boxed 4 more cakes.', ['Then, he baked 4 more cakes.', 'He boxed 4 more cakes.']), ('Tom baked and sold 3 cakes for 5 dollars each.', ['Tom baked 3 cakes.', 'Tom sold 3 cakes for 5 dollars each.']), ('Tom ran and ate 3 cakes.', ['Tom ran.', 'Tom ate 3 cakes.']), ('Tom broke and threw away 3 cups.', ['Tom broke.', 'Tom threw away 3 cups.']), ('Tom washed and ate 3 of them.', ['Tom washed.', 'Tom ate 3 of them.']), ('Tom gave Ann 5 stamps but kept 9.', ['Tom gave Ann 5 stamps.', 'Tom kept 9 stamps.'])]
 if __name__ == '__main__':
     壞 = [(q, [str(x) for x, _ in 補(q)]) for q, 期 in 自測例 if [str(x) for x, _ in 補(q)] != (期 or [q])]
     壞 += [(q, str(x), i) for q, _ in 自測例 for x, _ in 補(q) for i, c in enumerate(str(x)) if (p := x.原位(i)) is not None and q[p:p + 1].lower() != c.lower() and (p < len(q)) and (c not in ', ')]

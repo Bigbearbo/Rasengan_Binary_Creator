@@ -146,7 +146,7 @@ def 合理(本):
         if d.塊 is None and any((x['號'] == d.號 and x['角色'] == '處' and any((g.號 == x['誰'] and g.號.startswith('容器') and (g.方位 is None) and (g.介 is None) for g in 本.組)) for x in 角)) or (d.塊 is not None and d.類 == '有' and any((x['號'] == d.號 and x['角色'] == '處' and (x['寫的'] != '變成幾份') and any((g.號 == x['誰'] and g.號.startswith('容器') and (g.方位 is None) and (g.介 is None) for g in 本.組)) for x in 角))):
             本.寫('疑', d.號, '是在那裡面，還是那樣東西的', '合理')
     for t in 本.塊:
-        if _含(表['分別'], t.字) and sum((g.數 is not None and g.起 > t.k and (本.小句(g.起) == 本.小句(t.k)) for g in 本.組)) > 1:
+        if _含(表['分別'], t.字) and (not any((all((any((n['跟'] == h for n in 語.取欄(本.行, '數'))) for h in x['號們'].split('、'))) for x in 語.取欄(本.行, '並列')))) and (sum((g.數 is not None and g.起 > t.k and (本.小句(g.起) == 本.小句(t.k)) for g in 本.組)) > 1):
             本.寫('疑', f'字{t.k + 1}', '一個對一個，還不會', '合理')
     if 本.動 and all((d.形容 is not None for d in 本.動)) and (not any((t.是('問') for t in 本.塊))):
         本.寫('疑', 本.動[0].號, '整句只在說是哪一樣，沒說發生什麼', '合理')

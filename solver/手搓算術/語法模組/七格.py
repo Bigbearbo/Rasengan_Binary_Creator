@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import functools
+import re
+import 文法還原
 import 螺旋語 as 語
 _有的 = ('有', '是')
 _對面 = {'交出去': '拿到', '拿到': '交出去', '用錢換出去': '用錢換進來', '用錢換進來': '用錢換出去'}
@@ -146,28 +148,119 @@ def _走那段路(q: dict, 身: list) -> bool:
     有的人 = {d['原形'].lower() for s in 身 for d in 語.取欄(_讀(s), '詞') if d['型別'] == '人' and d['原字'][:1].isupper()}
     return not 有的人 or bool(q['誰'] & 有的人) or any((x.startswith('代詞') for x in q['誰']))
 
+@functools.lru_cache(maxsize=1)
+def 要的字() -> frozenset:
+    import 共用線_還差
+    return frozenset(共用線_還差._表['要'])
+
 def 沒說過(題: str) -> str:
-    身, 問 = _切(題)
+    身, 問 = _切(文法還原.前一天是星期幾(題))
+    if (換 := (_裝的不一樣(身, 問) or _給的沒提過(身, 問) or _人數對不上(身, 問) or _昨天沒說(身, 問) or _代名詞對不上(身, 問) or _跟誰比沒說(身, 問) or _合起來的不知道一個人(身, 問))):
+        return 換
     q = _問的(問)
     if not q or not q['什麼'] or 語.取欄(_讀(問), '連'):
         return ''
-    if _走那段路(q, 身):
+    import 兩半的動作
+    if _走那段路(q, 身) or 兩半的動作.認得(題):
         return ''
     全 = [g for s in 身 for g in 格們(s)]
     事們 = [g for g in 全 if g['什麼'] == q['什麼']]
     時 = [None if q['靜'] and _還在(g['何時'], q['何時']) else 比何時(q['何時'], g['何時']) for g in 事們]
     if 時 and all((x is False for x in 時)) and (not any((_提過時候(s, q['何時']) for s in 身))):
+        from 概念 import 一列數第幾個
+        if 一列數第幾個.說得出那格(題):
+            return ''
         return f"何時：問的是 {'、'.join(sorted(q['何時']))}，題目說的都是別的時候"
-    if q['情形'] == '發生' and q['受'] and (q['類'] in (*_換手, *_各做各的)) and (not {r['角色'] for r in 語.取欄(_讀(問), '角')} & {'剩', '帶'}) and all((_幾件(s, q['什麼']) for s in 身)) and 事們 and all((g['類'] in (*_換手, *_各做各的) and g['動'] and g['受'] and (比動作(q, g) is not True) for g in 事們)) and any((比動作(q, g) is False for g in 事們)) and (not _對面有說(q, 身)) and (not _提過動作(身, q['動'])):
+    from 常識 import 結果
+    if q['情形'] == '發生' and q['受'] and (not (not q['誰'] and q['動'] in 要的字())) and (q['類'] in (*_換手, *_各做各的)) and (not {r['角色'] for r in 語.取欄(_讀(問), '角')} & {'剩', '帶'}) and all((_幾件(s, q['什麼']) for s in 身)) and 事們 and all((g['類'] in (*_換手, *_各做各的) and g['動'] and g['受'] and (比動作(q, g) is not True) for g in 事們)) and any((比動作(q, g) is False for g in 事們)) and (not _對面有說(q, 身)) and (not _提過動作(身, q['動'])) and (not 結果.在說(題)):
         return f"動作：問的是 {q['動']}，題目沒有人做這件事"
     同 = [g for g in 全 if g['受'] and 比動作(q, g) is True]
-    if 同 and 事們 and all((g['靜'] for g in 事們)) and all((g['什麼'] != q['什麼'] and g['型'] in _活的 and (g['型'] != q['型']) for g in 同)):
+    if 同 and 事們 and all((g['靜'] for g in 事們)) and all((g['什麼'] != q['什麼'] and g['型'] in _活的 and (g['型'] != q['型']) and (not (g['型'] == '一群人' and q['類'] in _換手)) for g in 同)):
         return f"什麼：問 {q['動']} 幾個 {q['什麼']}，題目 {q['動']} 的是 {同[0]['什麼']}"
     專 = {d['原形'].lower() for d in 語.取欄(_讀(問), '詞') if d['型別'] == '人' and d['原字'][:1].isupper()}
     有的字 = {d['原形'].lower() for s in 身 for 種 in ('詞', '字') for d in 語.取欄(_讀(s), 種)}
     只有他 = any((語.取欄(_讀(x), '代') for x in 身)) and (not any((d['型別'] == '人' and d['原字'][:1].isupper() for x in 身 for d in 語.取欄(_讀(x), '詞'))))
     if 事們 and (not 只有他) and (沒 := next((x for x in sorted((q['誰'] | _收的人(問)) & 專) if not any((w.startswith(x) or x.startswith(w) for w in 有的字 if w))), '')):
         return f'誰：問的是 {沒}，題目沒提過'
+    return ''
+
+def _給誰(句: str) -> list:
+    詞 = {d['號']: d for d in 語.取欄(_讀(句), '詞')}
+    return [詞[d['誰']] for d in 語.取欄(_讀(句), '角') if d['角色'] in ('到', '為') and d['依據'].lower() in ('for', 'to') and (d['誰'] in 詞) and (詞[d['誰']]['型別'] not in ('時間', '錢', '度量'))]
+
+def _給的沒提過(身: list, 問: str) -> str:
+    說的 = [x for s in 身 for x in _給誰(s)]
+    有 = {d['原形'].lower() for s in 身 for 種 in ('詞', '字') for d in 語.取欄(_讀(s), 種)}
+    for x in _給誰(問):
+        if len(說的) > 1 and x['原形'].lower() not in 有 and (x['單複'] == '單') and (not (x['型別'] == '人' and any((y['型別'] == '人' for y in 說的)))):
+            return f"給誰：問的是 {x['原字']}，題目說的是 {'、'.join(dict.fromkeys((y['原字'] for y in 說的)))}"
+    return ''
+
+def _人數對不上(身: list, 問: str) -> str:
+    詞 = {d['號']: d for d in 語.取欄(_讀(問), '詞')}
+    名 = {d['原形'] for s in 身 for d in 語.取欄(_讀(s), '詞') if d['型別'] == '人' and d['原字'][:1].isupper()}
+    有 = {(d.get('原形') or d['原字']).lower() for s in 身 for 種 in ('詞', '代') for d in 語.取欄(_讀(s), 種)}
+    for d in 語.取欄(_讀(問), '數'):
+        x = 詞.get(d['跟'])
+        if x and x['型別'] == '人' and (d['怎麼跟'] == '幾個') and d['值'].isdigit() and (int(d['值']) > len(名) > 1) and re.search(f"\\bthe {re.escape(d['原字'])} {re.escape(x['原字'])}\\b", 問) and (not 有 & {x['原形'].lower(), 'they', 'i', 'we', 'you', 'my'}):
+            return f"誰：問的是 {d['原字']} 個 {x['原字']}，題目只說了 {'、'.join(sorted(名))}"
+    return ''
+
+def _昨天沒說(身: list, 問: str) -> str:
+    字 = lambda s: {w.lower() for w in re.findall('[A-Za-z]+', s)}
+    if 'yesterday' not in 字(問) or not any(('now' in 字(s) for s in 身)):
+        return ''
+    from 讀者寫行 import 字表
+    return '' if any((字(s) & {*map(str.lower, 字表()['哪天的字']), 'ago', 'morning', 'afternoon', 'evening', 'night'} - {'now'} for s in 身)) else '何時：問的是 yesterday，題目沒說哪一件是哪天做的'
+
+def _跟誰比沒說(身: list, 問: str) -> str:
+    for i, s in enumerate(身):
+        後 = re.fullmatch('([A-Z][a-z]+) ([a-z]+) (?:(?:\\d+|\\w+ times|half|twice) (?:more|fewer|less|as many|that many|as much)(?: [a-z]+)?)\\.', s.strip())
+        前 = [re.fullmatch('([A-Z][a-z]+) ([a-z]+) (?:\\$?(\\d+)(?: [a-z ]+)?|(?:\\d+|\\w+ times|half|twice) (?:more|fewer|less|as many|as much)(?: [a-z]+)? (?:than|as) [A-Z][a-z]+)\\.', x.strip()) for x in 身[:i]]
+        if not 後 or len(前) < 2 or (not all((m and m[2] == 後[2] for m in 前))):
+            continue
+        if len({m[1] for m in 前} | {後[1]}) == len(前) + 1 and len({m[3] or m[0] for m in 前}) > 1 and re.search(f'\\b(?:{後[1]}|they|in all|altogether|total)\\b', 問):
+            return f"誰：{s.strip()} 沒說跟 {'還是 '.join((m[1] + ' ' for m in 前)).strip()} 比"
+    return ''
+
+def _合起來的不知道一個人(身: list, 問: str) -> str:
+    if not (m := re.search('\\bhow many ([a-z]+) (?:did|does) ([A-Z][a-z]+) ([a-z]+)(?: (?:at first|now))?\\?$', 問, re.I)):
+        return ''
+    群 = [k for s in 身 if (k := re.fullmatch(f'(?P<誰>(?:[A-Z][a-z]+, )*[A-Z][a-z]+,? and [A-Z][a-z]+) (?P<做>[a-z]+) \\d+ {m[1]}\\.', s.strip()))]
+    if len(群) != 1 or m[2] not in 群[0]['誰'] or 文法還原._原(群[0]['做']) != m[3] or re.search('\\b(?:equal\\w*|evenly|split|shared?|same)\\b', ' '.join(身)):
+        return ''
+    別 = [s for s in 身 if s.strip() != 群[0][0] and re.search(f"\\b(?:{'|'.join(re.findall('[A-Z][a-z]+', 群[0]['誰']))})\\b", s) or (re.search(f"\\b{群[0]['做']}\\b", s) and s.strip() != 群[0][0])]
+    return '' if 別 else f"誰：{群[0]['誰']} 合起來{群[0][0][群[0].end('誰'):]} 沒說 {m[2]} 一個人幾個"
+
+def _代名詞對不上(身: list, 問: str) -> str:
+    import 補空格
+    做 = [re.fullmatch('([A-Z][a-z]+) [a-z]+ (?:\\d+) [a-z ]+\\.', s.strip()) for s in 身]
+    if 做 and all(做) and (len({m[1] for m in 做}) > 2) and re.search('\\bdid both(?: of them)? [a-z]+(?: together| in all| altogether)?\\?$', 問):
+        return '誰：問的是 both，題目說了三個人以上，不知道是哪兩個'
+    件 = [re.fullmatch('([A-Z][a-z]+) (?:has|had) (\\d+) ([a-z ]+)\\.', s.strip()) for s in 身]
+    if not 件 or not all(件):
+        return ''
+    名 = list(dict.fromkeys((m[1] for m in 件)))
+    if len(名) == 1 and (m := re.search('\\bdo (they|both)(?: of them)? have(?: (?:in all|altogether|in total|together))?\\?$', 問)) and (m[1] == 'both' or not 問.endswith('they have?')):
+        return f'誰：問的是 {m[1]}，題目只說了 {名[0]}'
+    m = re.search('\\bdoes (he|she) have(?: in all| now)?\\?$', 問)
+    同 = [n for n in 名 if m and 補空格._性別(n) == {'he': 'm', 'she': 'f'}[m[1]]]
+    return f"誰：{m[1]} 是 {'還是 '.join(同)}，分不出來" if len(同) > 1 else ''
+
+def _裝的(句: str) -> list:
+    名 = {d['號']: d['原形'].lower() for d in 語.取欄(_讀(句), '詞')}
+    器 = {d['號'] for d in 語.取欄(_讀(句), '詞') if d['型別'] == '容器'}
+    return [(名[d['號']], 名[d['誰']]) for d in 語.取欄(_讀(句), '角') if d['角色'] == '內' and d['號'] in 器 and (d['誰'] in 名)]
+
+def _裝的不一樣(身: list, 問: str) -> str:
+    import 大類小類
+    import 補空格
+    說的 = [x for s in 身 for x in _裝的(s)]
+    有 = {d['原形'].lower() for s in 身 for d in 語.取欄(_讀(s), '詞')}
+    for 器, 物 in _裝的(問):
+        別 = [z for c, z in 說的 if c == 器]
+        if 別 and 物 not in 有 and (not 補空格.剛說的那幾樣(問, 物)) and (not any((大類小類._是一種(z, 物) or 大類小類._是一種(物, z) for z in 有))):
+            return f'什麼：問的是裝 {物} 的 {器}，題目說的是裝 {別[0]} 的'
     return ''
 
 def _提過時候(句: str, 何時: set) -> bool:

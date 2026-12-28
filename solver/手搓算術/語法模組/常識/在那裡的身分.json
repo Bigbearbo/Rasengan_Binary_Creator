@@ -1,0 +1,80 @@
+{
+ "說明": "待在那個地方就是的身分：走進茶館的遊客就是 patron，上車的學生就是 passenger（視窗opus6號 12-28）。在那裡做事的不算；貓狗不是人，本來就不算；看不出來的（樂手）說不知道。男孩、學生這種平常人在 描述入口.json「泛稱的人」",
+ "身分": [
+  "patron",
+  "customer",
+  "visitor",
+  "guest",
+  "passenger",
+  "rider",
+  "shopper",
+  "diner",
+  "attendee",
+  "spectator",
+  "viewer",
+  "client",
+  "swimmer",
+  "skater"
+ ],
+ "也是平常人": [
+  "tourist",
+  "traveler",
+  "adult",
+  "teenager",
+  "friend",
+  "neighbor",
+  "parent",
+  "family",
+  "teacher",
+  "pupil",
+  "tenant",
+  "hiker",
+  "fan",
+  "people",
+  "commuter",
+  "senior"
+ ],
+ "加入才是": {
+  "member": [
+   "join",
+   "enroll",
+   "sign",
+   "register",
+   "quit",
+   "leave",
+   "drop",
+   "resign"
+  ]
+ },
+ "沒說男女大小": [
+  "player",
+  "member",
+  "student",
+  "pupil",
+  "person",
+  "people",
+  "kid",
+  "child",
+  "camper",
+  "participant",
+  "classmate",
+  "scout",
+  "newcomer"
+ ],
+ "在那裡做事": [
+  "guard",
+  "cashier",
+  "manager",
+  "conductor",
+  "staff",
+  "cleaner",
+  "driver",
+  "owner",
+  "host"
+ ],
+ "在那裡做事的類": [
+  "employee.n.01",
+  "official.n.01",
+  "worker.n.01"
+ ]
+}

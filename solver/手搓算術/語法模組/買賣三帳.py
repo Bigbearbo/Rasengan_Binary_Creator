@@ -9,6 +9,7 @@ import 螺旋語 as 語
 from 基本.查 import 動作是
 from 概念 import 字條
 from 看表 import _換, _源們, 指揮帳, 看來源
+from 詞形通用 import 生
 from 讀者寫行 import 數們
 我 = '買賣三帳'
 
@@ -31,6 +32,10 @@ def _原字(字: str) -> str:
     尾 = 字.lower().split()[-1]
     return 詞形.幹(尾) or 尾
 
+def _賣來的(f, 看) -> bool:
+    import 詞形
+    return any((格 == '依' and (詞形.動詞原形(w.lower()) or w.lower()) in 動作是('賣') for 格, _, w in 看.文們(f)))
+
 def _做買賣的(行們: list) -> tuple:
     帳 = 指揮帳(行們)
     看 = 看來源(帳, _源們(行們))
@@ -39,12 +44,13 @@ def _做買賣的(行們: list) -> tuple:
     搬 = [f for f in 事 if f[0] in ('移轉', '取分')]
     買 = [f for f in 搬 if 看.動詞(f) in 動作是('買') and (not 是錢(f[5]))]
     賣 = [f for f in 搬 if 看.動詞(f) in 動作是('賣') and (not 是錢(f[5]))]
+    賣 += [f for f in 搬 if 是錢(f[5]) and f[3] == '外' and _賣來的(f, 看)]
     if not 賣:
         return None
-    人 = {f[4] for f in 買} | {f[3] for f in 賣}
+    人 = {f[4] for f in 買} | {f[4] if 是錢(f[5]) else f[3] for f in 賣}
     if len(人) != 1 or (誰 := next(iter(人))) not in 帳.提過:
         raise _不行('做買賣的不只一個人，問的是誰的帳，沒說清楚')
-    if (別 := next((f for f in 搬 if 是錢(f[5]) and f[4] == 誰), None)):
+    if (別 := next((f for f in 搬 if 是錢(f[5]) and f[4] == 誰 and (f not in 賣)), None)):
         raise _不行(f'{看.動詞(別)} 的錢算不算在買賣裡，沒說')
     return (誰, 買, [f for f in 搬 if 是錢(f[5]) and f[3] == 誰], 帳, 賣)
 
@@ -72,14 +78,15 @@ def 答(描述: list, 問句: str, 行們: list, 回條們=()):
                 return None
             raise _不行('只問其中一樣的帳，還不會')
         字 = 帳.提過[號].字
-        名 = 字 if 字[:1].isupper() else f'The {字}'
+        多 = 帳.提過[號].多 and (not 字[:1].isupper())
+        名 = 字[:1].upper() + 字[1:] if 字[:1].isupper() or 字.lower() in ('someone', 'somebody') else f"The {(生(字, 'n', '複') if 多 else 字)}"
         for w in re.findall('(?<!^)\\b(?!(?:Mr|Mrs|Ms|Dr)\\b)[A-Z][a-z]+', 問句):
             if w not in 字.split():
                 raise _不行(f'{w} 的帳沒說')
         if 哪本 in ('賠', '賺', '成本') and (not 買) and (not 花):
             raise _不行('成本多少，沒說')
-        收 = 問(f'{名} receives x dollars in total.') if 哪本 != '成本' else F(0)
-        付 = 問(f'{名} spends x dollars in total.') if 哪本 != '營收' else F(0)
+        收 = 問(f"{名} {('receive' if 多 else 'receives')} x dollars in total.") if 哪本 != '成本' else F(0)
+        付 = 問(f"{名} {('spend' if 多 else 'spends')} x dollars in total.") if 哪本 != '營收' else F(0)
         if 哪本 == '賺' and 收 < 付:
             raise _不行(f'收 {收}、付 {付}，是賠不是賺')
         if 哪本 == '賠' and 付 < 收:

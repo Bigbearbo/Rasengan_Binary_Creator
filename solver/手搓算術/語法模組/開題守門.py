@@ -211,6 +211,9 @@ def 是容量(s: str) -> bool:
 
 def 界線有用處(w: str, s: str, 起: int, 迄: int, q: str) -> bool:
     import 問句讀法
+    from 概念 import 免運
+    if 免運.說門檻(s):
+        return True
     d = 問句讀法.載().get('模糊量詞') or {}
     前文, 比較詞 = (s[:起], set(d.get('比較詞') or []))
     合計前 = '|'.join(map(re.escape, d.get('合計前動') or []))
@@ -229,6 +232,8 @@ def 界線有用處(w: str, s: str, 起: int, 迄: int, q: str) -> bool:
     if w == 'at most' and re.search('(?i)\\b(?:each|every) [a-z]+ (?:has|have|had|gets?|takes?) $', 前文) and re.search('(?i)\\b(?:least|fewest|minimum|smallest) (?:number|amount)\\b|\\bat least how many\\b', (題文正規.切句(q) or [''])[-1]):
         return True
     if w == 'at least' and re.search('(?i)\\b(?:' + _式d('門檻條件前') + ')\\b', 前文) and re.search('(?i)\\b(?:' + _式d('門檻優惠詞') + ')\\b', s):
+        return True
+    if w == 'up to' and re.search('(?i)\\b(?:room|space|seats) for $', 前文):
         return True
     if w == 'up to' and re.search('(?i)\\b(?:an?|per)\\s+(?:' + _式d('分界率單位') + ')\\b', 前文) and re.search('(?i)\\b(?:' + _式d('分界超出詞') + ')\\b', s[迄:]):
         return True

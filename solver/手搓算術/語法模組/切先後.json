@@ -1,11 +1,15 @@
 {
- "說明": "切先後.py 用的字（視窗opus1號 12-23）。動詞寫原形，詞形自動展開；會一種新說法就加字。",
+ "說明": "切先後.py 用的字（視窗opus1號 12-23；視窗neon3號 12-27 換說法泛化補強，底 4dc6febdd）。動詞寫原形，詞形自動展開；會一種新說法就加字。",
  "之後": [
   "after",
-  "once"
+  "once",
+  "upon",
+  "as soon as",
+  "by the time"
  ],
  "之前": [
-  "before"
+  "before",
+  "prior to"
  ],
  "加強": [
   "right",
@@ -13,7 +17,8 @@
   "immediately",
   "shortly",
   "soon",
-  "even"
+  "even",
+  "directly"
  ],
  "進去": [
   "add",
@@ -60,6 +65,7 @@
   "needs"
  ],
  "留著": [
-  "keep"
+  "keep",
+  "retain"
  ]
 }

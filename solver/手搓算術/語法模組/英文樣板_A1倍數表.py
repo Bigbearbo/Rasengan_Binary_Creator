@@ -591,19 +591,6 @@ def 倍數改寫(q):
     if re.search('(?i)\\bas (?:many|much)\\b|\\btimes\\b|\\btwice\\b|\\bthrice\\b|\\bhalf\\b|\\bdouble|\\btriple', t):
         return None
     return (t, 過)
-
-def 倍數接比率(q):
-    x = 倍數改寫(q)
-    if not x:
-        return None
-    t, 過 = x
-    import 英文讀解_比率表 as B
-    r = B.試(t)
-    if not r:
-        return None
-    r = dict(r)
-    r['過程'] = [f'A1倍數表 改寫後交比率表：{t}'] + 過 + list(r.get('過程') or [])
-    return r
 _讀中 = []
 _送出動 = 'gives?|gave|given|giving|sends?|sent|lends?|lent|loses?|lost|spends?|spent|sells?|sold|eats?|ate|eaten|donates?|donated|hands?|handed|pass(?:es)?|passed|throws?|threw|thrown|drops?|dropped|uses?|used|parts? with|parted with|gives? away|gave away|takes? away|took away|shares?|shared|trades?|traded|returns?|returned|pays?|paid|breaks?|broke|broken'
 
@@ -1195,7 +1182,7 @@ def _同物(np):
     except Exception:
         return False
 _帳同 = [None]
-族們 = (('倍數表', 倍數表), ('倍數接比率', 倍數接比率), ('倍數組合', 倍數組合), ('倍數接讀解', 倍數接讀解), ('倍數接帳本', 倍數接帳本))
+族們 = (('倍數表', 倍數表), ('倍數組合', 倍數組合), ('倍數接讀解', 倍數接讀解), ('倍數接帳本', 倍數接帳本))
 觸發詞 = {'倍數表': {'double', 'fourth', 'fourths', 'half', 'quadruple', 'quarter', 'quarters', 'third', 'thirds', 'thrice', 'times', 'triple', 'twice'}}
 
 def 試(q):

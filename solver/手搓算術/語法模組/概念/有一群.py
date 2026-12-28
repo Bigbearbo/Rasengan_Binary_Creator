@@ -28,7 +28,7 @@ def _能裝(原形: str) -> bool:
 def 只有一箱(料: 查行, h: str) -> bool:
     裝 = [r['號'] for r in 料.全部('角', 誰=h) if r['角色'] == '內' and r['號'] in 料.卡]
     return len(裝) == 1 and 料.卡[裝[0]].get('單複') == '單' and (not any((數是(m, '每一個') for m in 料.數.get(裝[0], []))))
-_剛好 = {'exactly', 'only', 'just', 'whom', 'which'} | 用處的字('全部', '指前面那個', '每一個', '又一份')
+_剛好 = {'exactly', 'only', 'just', 'whom', 'which'} | 用處的字('全部', '指前面那個', '每一個', '又一份', '是裡面的')
 
 def _中間(料: 查行, a: int, b: int) -> bool:
     return any((d['位'] and a < int(d['位']) < b for 種 in ('詞', '代', '動', '數') for d in 料.全部(種)))

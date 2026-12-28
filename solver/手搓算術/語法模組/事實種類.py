@@ -4,6 +4,12 @@ import importlib
 import re
 _種 = {}
 
+class 兩種都通(Exception):
+
+    def __init__(self, 們: list):
+        self.們 = 們
+        super().__init__('兩種都說得通：' + '；'.join((f'{讀}，答 {答}' for 讀, 答 in 們)))
+
 class 分不清(Exception):
     pass
 
@@ -16,6 +22,20 @@ class 只算到一份(str):
         自己 = super().__new__(cls, 因)
         自己.各份 = [*各份]
         return 自己
+
+class 缺一格(str):
+
+    def __new__(cls, 因: str, 問: str, 說: str, 說完: int=0, 已知: str=''):
+        自己 = super().__new__(cls, 因)
+        自己.問, 自己.說, 自己.說完, 自己.已知 = (問, 說, 說完, 已知)
+        return 自己
+
+    def __getnewargs__(self):
+        return (str(self), self.問, self.說, self.說完, self.已知)
+
+    @classmethod
+    def 價錢(cls, 因: str, 物: str, 單: str='dollar'):
+        return cls(因, f'How much does one {物} cost?', f'One {物} costs {{}} {單}s.') if 物.isascii() else 因
 
 class 沒做過(str):
     pass
@@ -110,6 +130,10 @@ def 是性質(x) -> bool:
 def 性質(格們) -> dict:
     return {x[1]: x[2].strip('"') if len(x) > 2 else '' for x in 格們 if 是性質(x)}
 
+def 分著有(看, 動: str, 物: str, *人們) -> bool:
+    from 基本.查 import 動作是
+    return 動 in 動作是('收到', 還有=('get',)) and any((f[0] == '加總' and all((any((p == 人 and 看.同類(物, [o]) for p, o in 看.帳格(f))) for 人 in 人們)) for f in (看.換(g, 看.帳.填) for g in 看.帳.事實)))
+
 def 動手的(f, 看) -> str:
     誰 = 性質(f).get('動手', '')
     return 看.帳.填.get(誰, 誰) if 誰.startswith('空') or 誰 in 看.提過 else next((h for h, x in 看.提過.items() if 誰 and x.字 == 誰), '')
@@ -119,7 +143,13 @@ class 一種:
     名, 是事件, 不進帳, 搬東西, 說有多少, 看同問, 整句歸我, 重播欄 = ('', False, False, False, False, False, False, ())
     可以只算一段 = False
     說每一個 = False
+    從誰到誰 = False
+    倒著補 = True
+    一個配幾個 = False
+    兩邊比 = False
+    切開 = False
     有人在做 = False
+    退回不能少 = False
     分單複 = True
 
     def 說多久(self, f) -> bool:
@@ -143,6 +173,12 @@ class 一種:
     def 可寫(self, 文們):
         return set()
 
+    @staticmethod
+    def 比寫的(文們) -> set:
+        from fractions import Fraction as F
+        們 = [字.replace(' to ', ':').split(':') for 格, _, 字 in 文們 if 格 == '值']
+        return {str(F(甲) / F(乙)) for x in 們 if all((y.isdigit() and int(y) for y in x)) for 甲, 乙 in zip(x, x[1:])}
+
     def 定時刻(self, 參, t):
         return 參
 
@@ -160,6 +196,9 @@ class 一種:
 
     def 挑(self, 空, f, 候, 看):
         return 候
+
+    def 比兩樣東西(self, f, 甲, 乙) -> bool:
+        return False
 
     def 整理(self, 事們, 要, 看):
         return (事們, 要)
@@ -182,6 +221,9 @@ class 一種:
         return False
 
     def 前後都說了(self, 要, 帳) -> bool:
+        return False
+
+    def 交代了(self, f, 做們) -> bool:
         return False
 
     def 不受影響(self, 要, 做們):

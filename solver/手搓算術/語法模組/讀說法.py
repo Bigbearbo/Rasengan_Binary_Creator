@@ -373,6 +373,8 @@ def _還沒加的(句, 前, 題):
     字 = _或('還沒加')
     價 = f'[^,.?$]*?{_元}'
     m = re.match(f'^(?P<主>{價}),? {字} (?:an? |the ){多少} (?P<名>{名})\\.$', 句) or re.match(f"^{字.replace('(?:', '(?i:', 1)} (?:an? |the ){多少} (?P<名>{名}), (?P<主>{價})\\.$", 句) or re.match(f'^(?P<主前>[^,.?$]+?) adds (?:an? |the ){多少} (?P<名>{名}) to (?:an?|the) (?P<帳>bill|total|order) of (?P<元>{_元})\\.$', 句)
+    if m and (有 := re.match(f'^(?P<人>[A-Z][a-z]+|The [a-z]+) (?:has|had) {_元}$', m.groupdict().get('主') or '')) and re.search(f"(?i)\\b(?:now|{_或('剩')[3:-1]}|left|remaining)\\b", 題文正規.切句(題)[-1]):
+        return ([m['主'], f"{有['人']} spends {m['多']} of the money" if m['多'][-1] in '%t' and 'dollar' not in m['多'] and ('cent' != m['多'][-4:]) else f"{有['人']} pays {m['多']}"], {'字': 'before', '義': f"後來付了 {m['名']}"})
     if m and m.groupdict().get('主') and (not re.search(f" {_或('多少錢的動')} (?:\\$|\\d)", m['主']) or re.match(f"^{_或('每')}\\b", m['主'], re.I)):
         return None
     if m:
@@ -394,6 +396,8 @@ def _問最後付多少(句: str, 題: str) -> str:
 def _最後要付(句, 前, 題):
     if not 句.endswith('?') or not any((re.search(f'\\b{_附加名(題)}\\b', s) and re.search('\\d', s) for s in 前)):
         return None
+    if (m := re.match(f'^How much more (?:do|does|did|must|will) [^?]+? pay because of (?:the |this |that )?(?P<名>{_附加名(題)})\\?$', 句)):
+        return ([f"How much is the {m['名']}?"], {'字': 'because of', '義': f"多付的就是 {m['名']}"})
     新 = _問最後付多少(句, 題)
     return ([新], {'字': 'payable', '義': '加了以後一共付多少'}) if 新 and 新 != 句 else None
 讀法們 = [_同人那麼多, _整體裡, _指前面, _那個, _先後, _每對, _各照順序, _也一樣, _那麼多, _後來, _動詞就是, _多遠, _錢剩多少, _還沒加的, _最後要付]

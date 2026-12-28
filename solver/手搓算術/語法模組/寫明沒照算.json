@@ -378,6 +378,63 @@
    "答": [
     "a"
    ]
+  },
+  {
+   "名": "只問一天卻加上別天",
+   "定律": "問這週、星期六幾個，別的時候不算",
+   "例外": "問一共、問差多少不查",
+   "問": "(?i)^(?!.*\\b(?:total|altogether|all|combined|and|more|fewer|than)\\b).*\\b(?:(?:last|this) (?:week|month|year)|on [a-z]+day)\\?$",
+   "題": "(?i)^[^\\d]*(?P<a>\\d+)\\b[^\\d]*\\b(?:(?:last|this) (?:week|month|year)|on [a-z]+day)\\b[^\\d]*(?P<b>\\d+)\\b[^\\d]*$",
+   "答": [
+    "a+b"
+   ]
+  },
+  {
+   "名": "問這週卻答上週",
+   "定律": "14 是上週的，問的是這週",
+   "例外": "無",
+   "問": "(?i)^(?!.*\\b(?:more|fewer|than)\\b).*\\b(?P<t>this|last) (?P<u>week|month|year)\\?$",
+   "題": "(?i)^[^\\d]*(?P<a>\\d+) [^\\d.]*\\b(?!<<t>>)(?:last|this) <<u>>\\b[^\\d]*<<t>> <<u>>\\b[^\\d]*\\d+\\b[^\\d]*$",
+   "答": [
+    "a"
+   ]
+  },
+  {
+   "名": "問哪天多幾個卻加起來",
+   "定律": "How many more … on Friday 問的是兩天差多少",
+   "例外": "無",
+   "問": "(?i)^How many (?:more|fewer) [a-z ]+ (?:was|were|is|are|did|does|do|has|have)\\b.*\\b(?:[a-z]+day|week|month|year|morning|afternoon|evening|night)\\?$",
+   "題": "(?i)^[^\\d]*(?P<a>\\d+)\\b[^\\d]*(?P<b>\\d+)\\b[^\\d]*$",
+   "答": [
+    "a+b"
+   ]
+  },
+  {
+   "名": "假如的當成真的",
+   "定律": "If he had …, he would have 27：27 是假如才有的，問的是現在",
+   "例外": "無",
+   "問": "(?i)^How (?:many|much) [a-z ]*?\\b(?:do|does|are|is) (?!.*\\b(?:would|will|if|need)\\b)",
+   "題": "(?i)\\bif\\b[^.]*\\b(?:would|will) (?:have|be) (?:only |a total of )?(?P<a>\\d+)\\b",
+   "答": [
+    "a"
+   ]
+  },
+  {
+   "名": "問本來卻答現在",
+   "定律": "7 birds flew away. Now there are 12：12 是現在，問的是本來",
+   "例外": "動了兩次以上的不查",
+   "問": "(?i)\\b(?:at first|to start with|in the beginning|originally)\\?$",
+   "題": "^(?=.*\\b[Nn]ow\\b)(?:[^\\d]*\\d+)?[^\\d]*?\\b(?:[Nn]ow\\b[^\\d]*|(?:has|have|are) )(?P<a>\\d+)[^\\d]*$",
+   "答": [
+    "a"
+   ]
+  },
+  {
+   "名": "種下去的還算在手上",
+   "定律": "had 64 seedlings, planted 18, still have：種下去就不在手上了",
+   "例外": "新版會（概念/一進一出.自己的），這條只管舊路",
+   "問": "(?i)\\b(?:still have|have left|has left|still has|are left)\\b",
+   "題": "(?i)\\bha[ds] \\d+ [a-z]+[^.]*\\..*\\b(?:he|she|they) planted \\d+\\b"
   }
  ]
 }

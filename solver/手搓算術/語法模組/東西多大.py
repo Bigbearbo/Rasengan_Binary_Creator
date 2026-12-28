@@ -122,7 +122,7 @@ def _是實物(字):
     if 法._單數(字.lower()) in {*法._圖形名, 'rectangle'}:
         return True
     型 = set(文法部件.型別(字))
-    return bool(型) and (not 型 <= {'時間', '讀物', '度量', '錢', '單位'})
+    return bool(型) and (not 型 <= {'時間', '度量', '錢', '單位'})
 _屬 = re.compile(f"^(?:The (?:(?P<合>total|combined) )?(?P<屬>area|perimeter|boundary|side|shorter side|longer side|volume|length|width|height) of (?P<冠>(?i:{_冠}) )?(?P<主>{_名字})|(?:The |His |Her |Their )?(?P<主2>[A-Za-z][A-Za-z'’ -]*?['’]s? [a-z ]+?|[a-z ]+?)['’]s (?P<屬2>area|perimeter|volume|length|width|height)) (?P<是>is|was|equals|measures) (?P<數>\\S+)(?P<餘> .+)?$")
 
 def _屬性多少(句, 尾):
@@ -192,7 +192,7 @@ def _佔或裝滿(句, 尾):
 
 def _名字行(主, 專名=False):
     詞 = 主.split(' ')
-    虛 = {*字表()['不能當作看過就好的字'], *字表()['虛字'], *字表()['代名詞'], *字表()['名字裡不能丟的字'], 'now', 'today', 'area', 'perimeter', 'volume', 'length', 'width', 'height', 'side', 'sides', 'base', 'radius', 'diagonal', 'hypotenuse', 'scale', 'map', 'water', 'out', 'back'} - {'of', 'a', 'an', 'the', 'one', 'old', 'heavy'}
+    虛 = {*字表()['不能當作看過就好的字'], *字表()['虛字'], *字表()['代名詞'], *字表()['名字裡不能丟的字'], *法.圍名禁詞(), 'now', 'today', 'area', 'perimeter', 'volume', 'length', 'width', 'height', 'side', 'sides', 'base', 'radius', 'diagonal', 'hypotenuse', 'scale', 'map', 'water', 'out', 'back'} - {'of', 'a', 'an', 'the', 'one', 'old', 'heavy'}
     if 詞[0].lower() == 'other' and len(詞) > 1:
         詞 = 詞[1:]
     return not any((w.lower() in 虛 for w in 詞)) and 詞[-1] != 'of'

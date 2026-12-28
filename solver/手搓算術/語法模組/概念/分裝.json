@@ -1,0 +1,116 @@
+{
+ "說明": "概念/分裝.py 用的字（視窗opus10號 2026-12-28）。每一項是一個意思，多一種說法＝加一個字，程式不用改。單位、複數、動詞怎麼變問 單位換算、詞形，不寫在這裡。",
+ "進去": [
+  "into",
+  "in",
+  "to"
+ ],
+ "差不多的說明": "只說每一份差不多、一樣大，不影響一份多重",
+ "差不多的": [
+  "small",
+  "smaller",
+  "equal",
+  "identical",
+  "separate",
+  "individual",
+  "equal-sized",
+  "little",
+  "sealed",
+  "plastic",
+  "paper"
+ ],
+ "裝著說明": "後面那個量是一份裝多少",
+ "裝著": [
+  "holding",
+  "containing",
+  "weighing",
+  "that hold",
+  "that contain",
+  "that weigh",
+  "which hold",
+  "which contain",
+  "that each hold",
+  "that each contain",
+  "that each weigh",
+  "each holding",
+  "each containing",
+  "each weighing",
+  "of"
+ ],
+ "拿出來說明": "How many bags can be filled with 48 pounds of nuts?：後面說的是拿什麼裝",
+ "拿出來": [
+  "with",
+  "from",
+  "using",
+  "out of"
+ ],
+ "留起來說明": "這幾個動作後面跟著 aside，就是留起來，還是他的",
+ "留起來": [
+  "set",
+  "put",
+  "lay"
+ ],
+ "留給說明": "後面寫了留給誰（saves 8 for her family）才是留起來；沒寫的 saves 8 可能是存起來越來越多",
+ "留給": [
+  "save",
+  "reserve"
+ ],
+ "問剩說明": "問句問還剩幾個：留起來的那些不算在剩下的裡面",
+ "問剩": [
+  "left",
+  "remain",
+  "remains",
+  "remaining"
+ ],
+ "分出幾份說明": "How many packages result?：問的是分出來有幾份",
+ "分出幾份": [
+  "result",
+  "will result",
+  "are the result"
+ ],
+ "可以賣說明": "留起來以後，剩下可以賣的",
+ "可以賣": [
+  "are available for sale",
+  "are available to sell",
+  "are for sale",
+  "are up for sale",
+  "will be for sale",
+  "are available"
+ ],
+ "兩種一樣多說明": "說了兩種袋子一樣多、最少最多，就算得出來",
+ "兩種一樣多": [
+  "same number",
+  "equal numbers?",
+  "as many",
+  "an equal",
+  "fewest",
+  "least",
+  "most",
+  "only"
+ ],
+ "還沒做說明": "這些字後面接原形",
+ "還沒做": [
+  "did",
+  "does",
+  "do",
+  "will",
+  "can",
+  "could",
+  "would",
+  "should",
+  "must",
+  "to"
+ ],
+ "每多久說明": "sets aside 5 each week：是存起來越來越多，不是留下 5 個",
+ "每多久": [
+  "each",
+  "every",
+  "per",
+  "daily",
+  "weekly",
+  "monthly",
+  "a day",
+  "a week",
+  "a month"
+ ]
+}

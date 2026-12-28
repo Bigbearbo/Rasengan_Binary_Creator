@@ -1,0 +1,95 @@
+# -*- coding: utf-8 -*-
+from fractions import Fraction
+import 螺旋語 as 語
+from 事實種類 import 一種, 分不清, 性質, 登記, 題目沒說
+
+def _一項(f, 看):
+    from 常識 import 結果
+    換 = lambda x: 看.換(x, 看.帳.填)
+    if f[0] == '移轉':
+        誰 = 換(f[4]) if 換(f[4]) in 看.提過 else 換(f[3])
+        動, 物 = (看.原形(看.動詞(f).split('·')[0]), 看.叫(換(f[5])).split(' of ')[0] if 換(f[5]) in 看.提過 else '')
+    elif f[0] == '份' and (not 性質(f)):
+        誰, 動, 物 = (換(f[3]), 看.原形(str(f[5]).split()[0]), 看.叫(換(f[4])) if 換(f[4]) in 看.提過 else '')
+    elif f[0] == '做量':
+        誰, 動, 物 = (換(f[3]), 看.原形(f[4].split('·')[0]), str(換(f[5])).split('·of·')[0])
+    elif f[0] == '量' and 換(f[4]) in 看.提過 and (們 := 結果.哪一種名詞(看.叫(換(f[4])))):
+        return (換(f[3]), 們, str(f[5]))
+    else:
+        return None
+    們 = 結果.哪一種(動, 物)
+    return (誰, 們, str(換(f[6]))) if 們 else None
+
+def 項們(要, 看):
+    from 常識 import 結果
+    問 = _一項(要, 看)
+    if 問 is None and 要[0] == '量' and (str(要[5]) == 'x') and (看.換(要[4], 看.帳.填) in 看.提過) and (('考題', '全部') in 結果.哪一種('answer', 看.叫(看.換(要[4], 看.帳.填)))):
+        人們 = {項[0] for f in 看.帳.事實 if f[1] != 要[1] and (項 := _一項(f, 看))}
+        問 = (人們.pop(), [('考題', '全部')], 'x') if len(人們) == 1 else None
+    if 問 and 問[0] in ('那裡', '外') and (len((人們 := {項[0] for f in 看.帳.事實 if f[1] != 要[1] and (項 := _一項(f, 看)) and (項[0] not in ('那裡', '外'))})) == 1):
+        問 = (人們.pop(), *問[1:])
+    if 問 is None or 問[2] != 'x':
+        return None
+    知 = [(f, 項) for f in 看.帳.事實 if f[1] != 要[1] and (項 := _一項(f, 看)) and (項[0] == 問[0]) and (項[2] != '其餘')]
+    for 事, 樣 in 問[1]:
+        卡, 有 = (結果.表()['事'][事], {})
+        同 = [(f, 樣2, 項[2]) for f, 項 in 知 for 事2, 樣2 in 項[1] if 事2 == 事]
+        原同 = [*同]
+        for f, 樣2, 數 in 同:
+            有[樣2] = (數, f[1])
+        手上 = [f for f in 看.帳.事實 if f[0] == '量' and str(f[5]) != 'x' and (('全部',) == tuple((x for _, x in 結果.哪一種(卡['全部'][0], 看.叫(看.換(f[4], 看.帳.填)) if 看.換(f[4], 看.帳.填) in 看.提過 else '無') if _ == 事)))]
+        if 手上 and 事 == '考題' and (len(手上) == 1) and ('全部' not in 有) and (看.換(手上[0][3], 看.帳.填) != 問[0]):
+            有['全部'], 手上 = ((str(手上[0][5]), 手上[0][1]), [])
+            同.append(手上)
+        if len(有) != len(同) and (們 := [(f, 數) for f, 樣2, 數 in 同 if 樣2 == '全部']) and (len(同) - len(們) == len(有) - 1) and _不同天([f for f, _ in 們], 看) and all((數.isdigit() for _, 數 in 們)):
+            有['全部'] = (str(sum((int(數) for _, 數 in 們))), '+'.join((f[1] for f, _ in 們)))
+            同 = [*有]
+        if 樣 != '全部' and 樣 in 有 and ('全部' in 有) and (not 手上) and (len(有) == len(同)) and all((數.isdigit() and int(數) <= int(有['全部'][0]) for 數, _ in 有.values())):
+            return (事, 樣, 有)
+        全天 = {d for f, 樣2, _ in 原同 if 樣2 == '全部' for d in 看.哪天(f)}
+        if any((樣2 != '全部' and (d := {*看.哪天(f)}) and (d != 全天) for f, 樣2, _ in 原同)) and 全天 and (樣 not in 有):
+            return (事, '天對不上', 有)
+        if 手上 or len(有) != len(同) or 樣 in 有 or any((not 數.isdigit() for 數, _ in 有.values())):
+            continue
+        if '全部' in 有 and len(有) > 1 or (樣 == '全部' and {*卡['一定有']} <= {*有}):
+            return (事, 樣, 有)
+    return None
+
+def _不同天(們: list, 看) -> bool:
+    天們 = [frozenset(看.哪天(f)) for f in 們]
+    return all(天們) and len({*天們}) == len(天們)
+
+def _說了沒別的(看) -> bool:
+    字們 = {w.lower() for f in 看.帳.事實 for _, _, 字 in 看.文們(f) for w in 字.split()} | {w.lower().strip('.,') for d in 語.取欄(看.帳.行們, '拆') for w in d['原句'].split()}
+    return bool(字們 & {'rest', 'remaining', 'others', 'ties', 'draws', 'tied', 'tie'})
+
+def 算進去了(f, 要, 看) -> bool:
+    return bool((好 := 項們(要, 看)) and f[1] in {x for _, 號 in 好[2].values() for x in 號.split('+')})
+
+@登記
+class 結果(一種):
+    名 = '結果'
+
+    def 接手(self, 要, 事們, 看):
+        return 項們(要, 看) is not None
+
+    def 找(self, 要, 事們, 看):
+        from 常識 import 結果 as 果
+        事, 問, 有 = 項們(要, 看)
+        if 問 == '天對不上':
+            raise 分不清(題目沒說('說的不是同一天，那天一共幾次沒說'))
+        數 = {k: Fraction(v) for k, (v, _) in 有.items()}
+        if 問 == '全部':
+            return (str(sum(數.values())), '')
+        if 問 in 有:
+            return (str(數[問]), '')
+        卡 = 果.表()['事'][事]
+        if (三 := 卡.get('要說')) and 三 not in 有 and (問 in 卡['一定有']) and (not _說了沒別的(看)):
+            raise 分不清(題目沒說(f'有沒有{三}，沒說'))
+        if (剩 := (數['全部'] - sum((v for k, v in 數.items() if k != '全部')))) < 0:
+            raise 分不清(題目沒說('每一種加起來比全部還多，題目的數兜不攏'))
+        if (缺 := [k for k in 果.表()['事'][事]['一定有'] if k not in 有 and k != 問]):
+            raise 分不清(題目沒說(f"{'、'.join(缺)}的有幾個，沒說"))
+        for 沒 in [k for k in 果.表()['事'][事]['結果'] if k not in 有 and k != 問]:
+            看.記下(f'沒有{沒}的', '題目沒提到')
+        return (str(剩), '')

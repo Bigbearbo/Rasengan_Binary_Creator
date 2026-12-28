@@ -141,12 +141,22 @@ def _回來(料, 動) -> str:
                 return 號
     return ''
 
+def 同一條路(料, 號) -> bool:
+    return '走的路' in 字的用處(料.原形(號)) and any(('一模一樣' in 字的用處(m['修']) for m in 料.修.get(號, [])))
+
 def _走回去(料, 動) -> str:
-    if '移動' not in str(料.類.get(動['號'])) or 料.誰(動['號'], '受') or any((d['角色'] != '主' and 料.數.get(d['誰']) for d in 料.角.get(動['號'], []))):
+    if '移動' not in str(料.類.get(動['號'])) or [x for x in 料.誰(動['號'], '受') if not 同一條路(料, x)] or any((d['角色'] != '主' and 料.數.get(d['誰']) for d in 料.角.get(動['號'], []))):
         return ''
     if '自己就是回來' in 字的用處(動['原形']):
         return 動['號']
-    return next((號 for 號, c in 料.卡.items() for d in 料.全部('修') if d['號'] == 動['號'] and {'回來', '回家'} & 字的用處(d['修']) and (c.get('位') == d['位'])), '')
+    if (有 := next((號 for 號, c in 料.卡.items() for d in 料.全部('修') if d['號'] == 動['號'] and {'回來', '回家'} & 字的用處(d['修']) and (c.get('位') == d['位'])), '')):
+        return 有
+    if any((料.數.get(x) and (not all((數是(n, '一個') for n in 料.數[x]))) for x in 料.誰(動['號'], '主'))):
+        return ''
+    尾 = int(動['位'] or 0) + len(動['原字']) + 1
+    說 = [d for d in 料.全部('修') if d['號'] == 動['號'] and {'回來', '回家'} & 字的用處(d['修'])]
+    家 = [號 for 號, c in 料.卡.items() if c.get('位') == str(尾) and '回家' in 字的用處(c['原字']) and (not any((d['誰'] == 號 for 們 in 料.角.values() for d in 們)))]
+    return 動['號'] if 說 or 家 else ''
 
 def _走去(料, 動) -> str:
     到 = 料.誰(動['號'], '到')
@@ -192,6 +202,8 @@ def _一件(料, 動) -> list:
     久們 = 料.誰(號, '久')
     假每 = {d['誰'] for d in 料.角.get(號, []) if d['角色'] == '每' and '一個' in 字的用處(d['依據']) and 料.修.get(d['誰'])}
     每 = [x for x in 料.誰(號, '每') if x not in 假每 and 料.是一段(x) and (not (x in 久們 and any(('/' in n['值'] for n in 料.數.get(x, [])))))]
+    每一天 = [x for x in 久們 if x not in 每 and 料.是一段(x) and any((數是(n, '每一個') for n in 料.數.get(x, []))) and any((_是數(n['值']) for n in 料.數[x]))]
+    每 += 每一天
     物們 = [(d, 料.拆開(d, 每)) for d in 角]
     物們 = [(d, x) for d, x in 物們 if 料.數.get(x)]
     次們 = 料.誰(號, '次')
@@ -213,7 +225,7 @@ def _一件(料, 動) -> list:
     歸別人 = {x for _, x in 物們 if x not in 掛 and 料.誰(x, '每')}
     if 每 and (not 掛):
         候 = [x for d, x in 物們 if d['角色'] != '處' or x != d['誰']]
-        候 = [x for x in 候 if any((_是數(n['值']) for n in 料.數[x]))]
+        候 = [x for x in 候 if x not in 每一天 and any((_是數(n['值']) for n in 料.數[x]))]
         速裡 = [x for d, x in 物們 if x in 候 and x != d['誰']]
         候 = 速裡 if len(速裡) == 1 == len(set(每)) else 候
         for t in dict.fromkeys(每):
@@ -258,7 +270,7 @@ def _一件(料, 動) -> list:
             raise _不懂(f'{料.字(x)} 是單趟，還是來回一共')
         方向 = 種 in ('遠', '久') and (not 每次) and 單趟(料)
         種 = '快' if 方向 else 種
-        每幾, 每什麼 = (料.值(掛[x], True), 料.原形(掛[x])) if x in 掛 else ('1', 'time') if 每次 else ('1', 'way') if 方向 else ('', '')
+        每幾, 每什麼 = ('1' if 掛[x] in 每一天 else 料.值(掛[x], True), 料.原形(掛[x])) if x in 掛 else ('1', 'time') if 每次 else ('1', 'way') if 方向 else ('', '')
         情形 = '停著' if 種 == '久' and 動['情形'] in ('發生', '沒說') and 停著(料, 動) else 動['情形']
         件.append((位(料, x), 主, 號, 種, 料.值(x), 'time' if x in 次們 else 料.原形(x), 每幾, 每什麼, 情形))
     if 件 and any((not _是數(n['值']) for x in 料.誰(號, '為') for n in 料.數.get(x, []))):
@@ -318,6 +330,8 @@ def _疑(料, 出) -> None:
     用到 = {y for x in 出 for y in x[1:3]} | {號 for 號 in 料.數 if any((料.數[號][0]['位'] and 位(料, 號) == x[0] for x in 出))}
     for d in 料.全部('疑') if 出 else []:
         if d['為什麼'] == _分好了 and all((x[3] != '快' or x[7] for x in 出 if x[2] == d['號'])):
+            continue
+        if d['為什麼'].endswith('可是沒有東西') and 料.類.get(d['號']) == '放' and any((x[2] == d['號'] and x[3] == '久' for x in 出)):
             continue
         if d['為什麼'] == _做了多久 and any((x[2] == d['號'] and (x[5] == 'time' or 料.量什麼(x[5]) == '時間') for x in 出)):
             continue

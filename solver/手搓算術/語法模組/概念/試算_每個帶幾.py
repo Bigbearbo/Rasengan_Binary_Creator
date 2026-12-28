@@ -18,9 +18,16 @@ def _問(s, 行們, 們) -> str:
     種 = [d['名'] for d in 語.取欄(行們, '種')]
     部們 = {d['部'] for d in 語.取欄(行們, '帶')} | {d['部'] for d in 語.取欄(行們, '共')} - {'個'}
     要 = [w for w in s.詞們 if w.號 in s.問]
-    要 = [next((x for x in s.詞們 if w.號 in s.誰(x.號, '屬') and any((k.split('_')[-1] == x.名 for k in 種))), w) for w in 要]
+    是零件 = lambda w: w.名 in 部們 or any((帶._每件(k.split('_')[-1], w.名) for k in 種))
+    要 = [w if 是零件(w) else next((x for x in s.詞們 if w.號 in s.誰(x.號, '屬') and any((k.split('_')[-1] == x.名 for k in 種))), w) for w in 要]
     if (各 := _問好幾種(s, 要, 種)):
         return ('求' if s.有字 & 帶.用處的字('合起來', '全部') else '各求', '個', ' '.join(各)) if any((d['部'] != '個' for d in 語.取欄(行們, '共'))) else ('不懂', '每個帶幾', '沒有說一共帶幾', '')
+    if {'more', 'than'} <= s.有字 and any((d['部'] != '個' for d in 語.取欄(行們, '共'))) and (not any((w.幾 is not None for w in s.詞們))):
+        兩 = [k for w in sorted(s.詞們, key=lambda w: w.位) for k in 種 if k.split('_')[-1] == w.名 and set(k.split('_')[:-1]) <= w.修]
+        if len(兩) == len(s.詞們) == 2 and 兩[0] != 兩[1]:
+            return ('差', '個', *兩)
+    if (比 := _多幾元(s, 要, 種, 部們, {d['誰們']: d['值'] for d in 語.取欄(行們, '共') if d['部'] == '個'})):
+        return 比
     if len(要) != 1 or s.有字 & {'more', 'fewer', 'less', 'than', 'left', 'remain'} or any((w.幾 is not None for w in s.詞們)):
         raise 帶.不懂('不是問有幾個')
     w = 要[0]
@@ -29,6 +36,9 @@ def _問(s, 行們, 們) -> str:
         if len(set(不是)) != 1 or not any((d['部'] != '個' for d in 語.取欄(行們, '共'))):
             raise 帶.不懂('問不是哪一種，沒讀懂')
         return ('求', '個', ' '.join((k for k in 種 if k not in 不是)))
+    同修 = {帶._根(m) for x in s.詞們 if x.名 == w.名 for m in x.修}
+    if 是零件(w) and len((同 := [k for k in 種 if k.split('_')[-1] in 同修])) == 1:
+        return ('求', w.名, 同[0])
     if len((同 := [k for k in 種 if k.split('_')[-1] in w.修])) == 1:
         return ('求', '個', 同[0]) if any((d['部'] != '個' for d in 語.取欄(行們, '共'))) else ('不懂', '每個帶幾', '沒有說一共帶幾', '')
     中 = [k for k in 種 if k.split('_')[-1] == w.名]
@@ -49,6 +59,12 @@ def _問(s, 行們, 們) -> str:
     if len(中) == len(種) and (not w.修) or (not 中 and 帶._總稱(w.名, tuple((k.split('_')[-1] for k in 種)))):
         return ('求', '個', ' '.join(種))
     raise 帶.不懂(f'問的 {w.名} 沒說過，或分不出是哪一種')
+
+def _多幾元(s, 要: list, 種: list, 部們: set, 有幾: dict):
+    if not {'more', 'than'} <= s.有字 or len(要) != 1 or 要[0].名 not in 部們 or s.有字 & 帶.用處的字('每一個'):
+        return None
+    中 = [(k, w.幾) for w in sorted(s.詞們, key=lambda w: w.位) if w is not 要[0] for k in 種 if k.split('_')[-1] == w.名 and set(k.split('_')[:-1]) <= w.修]
+    return ('差', 要[0].名, 中[0][0], 中[1][0]) if len(中) == 2 and 中[0][0] != 中[1][0] and all((n is not None and str(n) == 有幾.get(k) for k, n in 中)) else None
 
 def _後來進出(底: list) -> str:
     有過 = set()
@@ -90,6 +106,7 @@ def 答(題: str) -> tuple:
     from .行成事實 import _時候的話
     if (起 := next((話 for 話, 時 in _時候的話.items() if 時 == '起初' and 話 in 句[-1].lower()), '')):
         return (None, f'問的是 {起}，要往回算', 行們)
+    行們 += [語.行('空', d['原字'], '數', '題目說不知道', '每個帶幾') for 行 in 底[:-1] for d in 語.取欄(行, '字') if d['原字'] == 'unknown']
     問的 = 問(底[-1], 行們, 底[:-1])
     if 問的[0] == '不懂':
         return (None, '｜'.join(問的), 行們)
@@ -106,7 +123,7 @@ def 答(題: str) -> tuple:
         return 列
     try:
         式 = [係(d['部'], d['誰們'].split()) + [F(d['值'])] for d in 語.取欄(行們, '共')]
-        標們 = [係(問的[1], [k]) for k in 問的[2].split()] if 問的[0] == '各求' else [係(問的[1], 問的[2].split())]
+        標們 = [[a - b for a, b in zip(係(問的[1], [問的[2]]), 係(問的[1], [問的[3]]))]] if 問的[0] == '差' else [係(問的[1], [k]) for k in 問的[2].split()] if 問的[0] == '各求' else [係(問的[1], 問的[2].split())]
     except ValueError as e:
         return (None, str(e), 行們)
     列們, 主 = ([r[:] for r in 式], [])

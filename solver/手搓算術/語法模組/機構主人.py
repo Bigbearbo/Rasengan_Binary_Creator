@@ -10,6 +10,9 @@ def _載():
         _表 = json.loads((Path(__file__).parent / '英文階梯' / '概念表_分' / '機構主人.json').read_text(encoding='utf-8'))
     return _表
 
+def 是店(名: str) -> bool:
+    return (名.lower().split() or [''])[-1] in _載()['機構']
+
 def _式(L):
     return '(?:' + '|'.join(sorted(map(re.escape, L), key=len, reverse=True)) + ')'
 _介 = 'in|out|over|away|home|behind|off|up|back|down'
@@ -251,6 +254,117 @@ def 照題(題: str):
         有事 = 有事 or not 本人
         新.append(f"The {種} {('got' if 向 == '得' else 'lost')} {g['n']} {物}.")
     return (' '.join(新 + [f'How many {物} does the {種} have now?']), 種) if 有事 else (題, None)
+_店 = '(?:store|shop|stand|stall|market|booth|kiosk|cart|truck|bar|factory|farm|plant|school|class|center|studio|salon|parlor|house|company|rental|dealership|dealer|seller|vendor|maker|club|show|park|museum)'
+
+def _列們() -> dict:
+    表 = _載()
+    if '提供_開' not in 表:
+        表['提供_開'] = {x.strip().lower(): v for k, v in 表['提供什麼'].items() if k != '說明' for x in k.split(',')}
+    return 表['提供_開']
+
+def 提供什麼(名: str):
+    import 詞形
+    低 = re.sub('^(?:the|an?|his|her|their|its|our|local|this|that) ', '', 名.lower()).strip()
+    表 = _列們()
+    字 = 低.split()
+    for k in range(len(字)):
+        if (v := 表.get(' '.join(字[k:]))) is not None or (v := 表.get(' '.join([*字[k:-1], 詞形.幹(字[-1]) or 字[-1]]))) is not None:
+            return [x.removeprefix('上:') for x in v if not x.startswith('怎:')] + (['person'] if {'怎:看', '怎:住', '怎:教', '怎:修'} & {*v} else []) + (['ticket'] if '怎:看' in v else [])
+    m = re.fullmatch(f'(?:.* )?([a-z]+) {_店}s?', 低) or re.fullmatch('(?:.* )?([a-z]+?)(?:store|shop)s?', 低)
+    if not m:
+        return None
+    if m[1].endswith('ing') and re.search('(?:school|class|studio|center|club)s?$', 低):
+        return ['lesson', 'class', 'student']
+    if m[1] in ('department', 'general', 'convenience', 'corner', 'local', 'big', 'small', 'new', 'old', 'gift', 'thrift', 'discount', 'online', 'grocery', 'variety'):
+        return []
+    return [詞形.幹(m[1]) or m[1]]
+
+def _是它提供的(物: str, 提: list) -> bool:
+    import 大類小類
+    import 詞形
+    詞 = [詞形.幹(w) or w for w in re.findall('[a-z]+', 物.lower())]
+    頭們 = {詞[-1], *([詞[詞.index('of') - 1]] if 'of' in 詞[1:] else [])}
+    return any((h in _載()['泛指詞']['字'] or h == p.split()[-1] or 大類小類._是一種(h, p.split()[-1]) or 大類小類._是一種(p.split()[-1], h) for h in 頭們 for p in 提))
+
+def 補東西(題: str) -> str:
+    import 分開說
+    import 基本
+    import 螺旋語 as 語
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    問錢 = re.match('(?i)how (?:much|many dollars)\\b.*\\b(?:pay|pays|spend|spends|spent|cost|earn|make|collect)\\b', 問)
+    if not 身 or not 題.isascii() or (not 問錢 and (not (m := re.match('(?i)how many (?:more |fewer )?((?:[a-z-]+ ){0,3}?[a-z-]+)(?= (?:do|does|did|are|were|is|was|will|can|could|have|has|had|remain\\w*|left)\\b)', 問)))):
+        return 題
+    物 = '' if 問錢 else m[1] if re.search('[A-Z]{2}', m[1]) else m[1].lower()
+    文 = ' '.join(身)
+    提們 = []
+    for d in re.finditer("\\b(?:[Aa]n?|[Tt]he|[Hh]is|[Hh]er|[Tt]heir|[Ii]ts) (?=((?:[A-Za-z'-]+ ?){1,5}))", 文):
+        後 = d[1].split()
+        提們 += [p for k in range(len(後), 0, -1) if (p := 提供什麼(' '.join(後[:k]))) is not None][:1]
+    if 問錢:
+        if len(提們) != 1 or not 提們[0] or re.search('(?i)\\bcharges?\\b', 文):
+            return 題
+        物 = 提們[0][0] + ('' if 提們[0][0].endswith('s') else 's')
+    if not any((p and _是它提供的(物, p) for p in 提們)):
+        return 題
+    if ' ' in 物 and re.search(f'\\b\\d+ (?:[a-z-]+ )?{re.escape(物.split()[-1])}\\b', 文) and (not re.search(f'\\b{re.escape(物)}\\b', 文)):
+        return 題
+    if re.search(f'(?i)\\b(?:in|into) {re.escape(物.split()[-1])} of \\d', 文):
+        return 題
+    表 = _載()
+    新 = []
+    for s in 身:
+        位 = sorted((int(d['位']) + len(d['原字']) for d in 語.取欄(基本.讀(s), '數') if d['位'] and ':' not in d['原字'] and (d['怎麼跟'] == '省略' or (d['怎麼跟'] == '幾個' and s[int(d['位']) + len(d['原字']):].split()[:1] and (s[int(d['位']) + len(d['原字']):].split()[0].strip('.,') in 表['提供_後面不是東西']))) and (not re.search('[$#]\\s*$', s[:int(d['位'])]))), reverse=True)
+        for p in 位:
+            if re.search(f"(?i)\\b(?:{'|'.join(分開說._裡面的是())})\\b[^,.]*\\b(?:is|was|of) \\d+$", s[:p]):
+                continue
+            if re.match(',? (?:or (?:more|fewer|less)|and (?:over|under)|that|who|which)\\b', s[p:]) or re.search('(?i)\\b(?:groups?|part(?:y|ies)|famil(?:y|ies)|teams?) of \\d+$', s[:p]):
+                continue
+            if (m := re.match(' (?:more|extra|new|additional)\\b', s[p:])):
+                p += m.end()
+            s = f'{s[:p]} {物}{s[p:]}'
+        s = re.sub('(?<=[a-z] )(\\d+) of them(?=[.,]| (?:in|on|at|to|by|before|after)\\b)', f'\\1 {物}', s)
+        新.append(s)
+    return ' '.join([*新, 問]) if 新 != 身 else 題
+_收 = re.compile("^(?P<處>(?:An?|The) [A-Za-z' ]+?) charges? (?P<錢>\\$\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?)(?: (?:for|per) (?:(?:an?|each|one) )?(?P<物>[a-z]+(?: [a-z]+)?))?\\.$")
+_去 = re.compile('^(?P<誰>[A-Z][a-z]+) (?:goes|went|comes|came|visits?|visited|stops by)(?: (?:there|to it|it|to the [a-z ]+?|the [a-z ]+?))? (?P<幾>\\d+ times|twice|once)\\.$')
+_堂 = re.compile('^(?P<誰>[A-Z][a-z]+) (?:pays? for|paid for|takes?|took|buys?|bought|has|had) (?P<幾>\\d+) (?P<物>[a-z]+)\\.$')
+_各 = re.compile('^(?P<誰>[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+) each (?:gets?|got|has|had|takes?|took|buys?|bought) (?:an?|one) (?P<物>[a-z]+(?: [a-z]+)?)(?: (?:at|from|in) the [a-z ]+)?\\.$')
+
+def 補收費(題: str) -> str:
+    import 數詞
+    import 詞形
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    if len(身) != 2 or not re.match('(?i)how (?:much|many dollars)\\b.*\\b(?:pay|pays|paid|spend|spends|spent|cost)\\b', 問):
+        return 題
+    if not (甲 := _收.match(身[0])):
+        身.reverse()
+        甲 = _收.match(身[0])
+    if not 甲 or 甲['物'] in ('hour', 'day', 'week', 'month', 'person', 'mile', 'minute'):
+        return 題
+    去們 = [_去.match(x.strip(' ,.') + '.') for x in re.split(',? and (?=[A-Z])', 身[1])]
+    if all(去們):
+        物, 帳 = ('visit', [(m['誰'], 數詞.次數詞.get(m['幾']) or int(m['幾'].split()[0])) for m in 去們])
+    elif (乙 := _各.match(身[1])) and (not 甲['物'] or 乙['物'].split()[-1] == 甲['物'].split()[-1]):
+        物, 帳 = (乙['物'], [(n, 1) for n in re.findall('[A-Z][a-z]+', 乙['誰'])])
+    elif (乙 := _堂.match(身[1])) and (not 甲['物']) and ((物 := (詞形.幹(乙['物']) or 乙['物'])) in (提供什麼(re.sub('^(?:An?|The) ', '', 甲['處'])) or [])):
+        帳 = [(乙['誰'], int(乙['幾']))]
+    else:
+        return 題
+    問誰 = [n for n, _ in 帳 if re.search(f'\\b{n}\\b', 問)]
+    if len(問誰) == 1:
+        帳 = [x for x in 帳 if x[0] == 問誰[0]]
+    elif 問誰 and len(問誰) != len(帳) or (not 問誰 and (not (re.search('(?i)\\bthey\\b', 問) or (len(帳) == 1 and re.search('(?i)\\b(?:he|she|it)\\b', 問))))):
+        return 題
+    if len(帳) > 1:
+        誰 = 帳[0][0]
+        問 = re.sub(f"(?i)\\b(?:do|did) (?:they|{'(?:,? and |, )'.join(問誰) or 'they'})\\b", f'does {誰}', 問)
+        if f'does {誰}' not in 問:
+            return 題
+        帳 = [(誰, sum((k for _, k in 帳)))]
+    誰, 幾 = 帳[0]
+    return f"Each {物} costs {甲['錢']}. {誰} buys {幾} {物}{('' if 幾 == 1 else 's')}. {問}"
 自測例 = [('Sunny Paws Shelter has 19 puppies. The staff rescues 7 puppies. How many puppies does Sunny Paws Shelter have now?', 'The shelter had 19 puppies. The shelter got 7 puppies. How many puppies does the shelter have now?'), ('A bakery had 40 muffins. Customers bought 12 muffins. The baker baked 20 muffins. How many muffins are at the bakery now?', 'The bakery had 40 muffins. The bakery lost 12 muffins. The bakery got 20 muffins. How many muffins does the bakery have now?'), ('A flower shop has 40 roses. Workers add 18 roses. Staff send 6 roses away. A donor brings 5 roses to the flower shop. How many roses does the flower shop have now?', 'The shop had 40 roses. The shop got 18 roses. The shop lost 6 roses. The shop got 5 roses. How many roses does the shop have now?'), ('The local print shop had 55 calendars. Clients picked up 38 calendars. A vendor shipped in 9 calendars. Movers carried out 5 calendars. How many calendars does the local print shop have now?', 'The shop had 55 calendars. The shop lost 38 calendars. The shop got 9 calendars. The shop lost 5 calendars. How many calendars does the shop have now?'), ('There are 72 roses at the town flower shop. A florist sells 29 roses in the afternoon, and a bride picks up 15 roses before closing. How many roses are left at the town flower shop now?', 'The shop had 72 roses. The shop lost 29 roses. The shop lost 15 roses. How many roses does the shop have now?'), ('The zoo had 30 birds. Keepers moved 8 birds to another cage in the zoo. How many birds does the zoo have now?', 'The zoo had 30 birds. How many birds does the zoo have now?'), ('A warehouse has 50 boxes. A truck delivers 20 boxes to a store. How many boxes does the warehouse have now?', None), ('The boathouse had 42 wooden oars on the rack before a supplier delivered 16 more, then visitors took 19 of them, and the caretaker hung up 7 spare ones, so how many wooden oars does the boathouse have now?', 'The boathouse had 42 wooden oars. The boathouse got 16 wooden oars. The boathouse lost 19 wooden oars. The boathouse got 7 wooden oars. How many wooden oars does the boathouse have now?'), ('The bike shop had 41 mountain bikes. The mechanic hung 7 of them on the wall while a clerk printed 28 paper maps. How many mountain bikes does the bike shop have now?', 'The shop had 41 mountain bikes. How many mountain bikes does the shop have now?'), ('A bakery had 40 muffins. Its baker turned out 20 fresh ones. How many muffins does the bakery have now?', 'The bakery had 40 muffins. The bakery got 20 muffins. How many muffins does the bakery have now?'), ('A flower shop had 72 roses. 15 roses were collected by a bride. A guest left with 5 of them. How many roses does the flower shop have now?', 'The shop had 72 roses. The shop lost 15 roses. The shop lost 5 roses. How many roses does the shop have now?'), ('A bakery had 40 muffins. The staff rolled out 20 fresh ones. How many muffins does the bakery have now?', None), ('The flower shop had 30 red roses. A farmer delivered 12 white roses. How many red roses does the flower shop have now?', None), ('A farm has 30 chickens and goats. Together they have 80 legs. Later the farmer sells 4 chickens. How many chickens does the farm have now?', None), ('The shop had 12 cards. The crew purchased 3 cards. How many cards does the shop have now?', None), ('Tom had 5 apples. The baker gave him 3 apples. How many apples does Tom have now?', None), ('A bakery had 40 muffins. The baker had 5 muffins. How many muffins does the bakery have now?', None), ('A farm had 40 hens. A shop had 5 hens. The farm sold 3 hens. How many hens does the farm have now?', None)]
 if __name__ == '__main__':
     壞 = [(q, 照題(q)[0]) for q, 期 in 自測例 if 照題(q)[0] != (期 or q)]

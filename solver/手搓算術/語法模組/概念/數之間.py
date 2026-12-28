@@ -6,10 +6,12 @@ import 拔問
 import 數詞
 import 載入
 import 螺旋語 as 語
+from 基本 import 共用
 from 常識 import 問值
 from .傳行 import 清憑
 我 = '數之間'
 _字 = json.loads(載入.檔('概念/字表_數之間.json').read_text(encoding='utf-8'))
+算的動作 = frozenset((k for k in _字['做'] if k not in ('take', 'increase', 'decrease')))
 _數名, _是, _做, _幾之, _哪個, _接著算, _過去 = (_字[k] for k in ('數的名字', '是', '做', '幾之', '哪個', '接著算', '過去'))
 _哪個 = {**_哪個, **{問值.第幾的字(k): str(k) for k in range(1, 6)}}
 
@@ -70,8 +72,9 @@ def 片們(行們) -> list:
 
 class _讀:
 
-    def __init__(self, 片們: list):
+    def __init__(self, 片們: list, 前: str=''):
         self.片, self.i, self.出, self.幾, self.報 = (片們, 0, [], 0, 0)
+        self.前 = 前
 
     def 看(self, k=0):
         return self.片[self.i + k] if self.i + k < len(self.片) else None
@@ -132,6 +135,9 @@ class _讀:
                 self.i += 2
             if self.可吃('plus', '+'):
                 a = self.式('加', a, self.積(停))
+            elif self.是('added') and self.是('to', k=1):
+                self.i += 2
+                a = self.式('加', self.積(停), a)
             elif self.可吃('minus', '-'):
                 a = self.式('減', a, self.積(停))
             elif self.看() is not None and self.看().字 in _過去 and self.是('by', k=1) and (頓 or self.i > 原 or self.看().字 in ('increased', 'decreased')):
@@ -208,7 +214,10 @@ class _讀:
             return f'組.{哪}'
         if t.字 in ('it', 'that'):
             self.i += 1
-            return '那數'
+            return self.前 or '那數'
+        if self.前 and (n := self.前果()):
+            self.i += n
+            return self.前
         raise 不懂(f'{t.字} 不知道是什麼')
 
     def 不會(self, 說):
@@ -262,6 +271,7 @@ class _讀:
         return a
 
     def 做的(self, 底=None) -> tuple:
+        底 = 底 or self.前 or None
         t = self.看()
         算 = _做.get(t.原) if t is not None else None
         if not 算:
@@ -293,6 +303,8 @@ class _讀:
         if 底 is not None and (self.是('by') or (n and (self.看(n) is None or self.看(n).字 == 'by' or self.看(n).種 == '數'))):
             a = 底
             self.i += n
+        elif 底 is not None and self.看() is not None and (self.看().種 == '數') and (self.i + 1 == len(self.片)):
+            return self.式(算, 底, self.積())
         else:
             a = self.和(('by', 'and'))
         if not self.可吃('by') and (not (self.看() is not None and self.看().種 == '數')):
@@ -355,12 +367,24 @@ class _讀:
         self.等(a, self.和())
 
     def 句(self):
+        if self.片[0].字 == 'how many' and self.是('time', 'times', k=2):
+            self.i = 3
+            self.可吃('do', 'does')
+            a = self.積()
+            self.吃('go')
+            self.可吃('into')
+            return self.出.append(語.行('求式', self.式('除', self.積(), a), *self.用數()))
         if self.是('what') or 拔問.是問(self.看().字 + ' it.'):
             return self.問()
         if len(self.片) == 3 and self.是('i', 'you', 'we') and self.是('get', k=1):
             self.i += 2
             return self.等('結果', self.和())
+        if self.是('start', 'begin') and self.片[-1].種 == '數' and (len(self.片) == 2 + self.是('with', k=1)):
+            self.i = len(self.片)
+            return self.式('到此', str(self.片[-1].值))
         self.可吃('if', 'when', 'then')
+        if self.前 and self.是(*_字['人']) and self.是(*_做, k=1):
+            self.i += 1
         if self.可吃(*_字['人']) and (not self.是(*_做)):
             self.吃(*_字['想到'])
             self.可吃('of')
@@ -426,10 +450,32 @@ class _讀:
                 self.可吃(字)
             self.出.append(語.行('求式', '那數', *self.用數()))
             return
-        if self.片[0].字 == 'what':
+        if self.片[0].字 == 'what' and self.是(*_數名) and self.是('do', 'did', *_字['人'], k=1):
+            self.i += 1
+        if self.片[0].字 == 'what' and (not self.是('do', 'did', *_字['人'])):
+            self.可吃(*_數名)
             self.吃('be', 'equal')
-        a = self.和()
+        if self.可吃('do', 'did') or self.是(*_字['人']):
+            self.吃(*_字['人'])
+            self.吃('get', 'have')
+            a = '結果' if self.完() else self.做什麼得()
+        elif self.是(*_字['結果'], k=int(self.是('the'))) and (n := (1 + self.是('the'))) and (self.i + n == len(self.片) or self.看(n).字 in ('when', 'if') or (self.看(n + 1) is not None and self.看(n + 1).原 in _做)):
+            self.i += n
+            a = '結果' if self.完() else self.做什麼得()
+        else:
+            a = self.和()
         self.出.append(語.行('求式', a, *self.用數()))
+
+    def 做什麼得(self) -> str:
+        self.可吃('when', 'if', 'of')
+        if self.是(*_字['人']) and self.是(*_做, k=1):
+            self.i += 1
+        if self.看() is not None and self.看().原 in _做 and (self.看().種 != '數'):
+            return self.一串()
+        a = self.積(('and',))
+        if (b := self.被步(a)) == a:
+            raise 不懂('做了什麼，沒讀到')
+        return b
 
     def 整句(self):
         self.句()
@@ -440,19 +486,26 @@ class _讀:
             self.可吃('then')
             self.句()
 
-def 歸我(行們) -> bool:
+def 歸我(行們, 前: str='') -> bool:
     片 = 片們(行們)
     for a, b, c in zip(片, 片[1:], 片[2:] + [None]):
         if a.原 == 'number' and b.字 == 'of' and (not (c is not None and c.原 in _數名)):
             return False
     if len(片) == 3 and 片[0].字 in ('i', 'you', 'we') and (片[1].原 == 'get') and (片[2].種 == '數'):
         return True
+    小 = set(共用.表()['純算式的字'])
+    if len(片) in (2, 3) and 片[0].原 in ('start', 'begin') and (片[-1].種 == '數') and (片[-1].值 != 'x') and all((p.字 == 'with' for p in 片[1:-1])):
+        return True
+    if 前 and any((p.原 in _做 for p in 片)) and all((p.種 == '數' and p.值 != 'x' or {p.字, p.原} & {*小, *_字['人'], *_做, 'it'} for p in 片)):
+        return True
+    if 片 and all((p.種 == '數' or {p.字, p.原} & 小 for p in 片)) and (sum((p.種 == '數' and p.值 != 'x' for p in 片)) > 1 or (片[0].字 == 'what' and 片[-1].原 in ('result', 'answer', 'get'))):
+        return True
     return bool(語.取(行們, '串')) or any((p.原 in (*_數名, *_幾之) for p in 片)) or (len(片) in (3, 4) and 片[-3].原 in ('result', 'answer') and (片[-2].原 in ('be', 'equal')) and (片[-1].種 == '數')) or (len(片) > 2 and (片[0].原 in _做 or (片[0].原 == 'then' and 片[1].原 in _做)) and any((p.字 == 'it' for p in 片)))
 
-def 讀(行們) -> list:
-    if not 歸我(行們):
+def 讀(行們, 前: str='') -> list:
+    if not 歸我(行們, 前):
         return []
-    r = _讀(片們(行們))
+    r = _讀(片們(行們), 前)
     try:
         r.整句()
     except (不懂, IndexError) as e:

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
@@ -40,6 +41,21 @@ def _少付(行們: list, 詞, 代, 字, 號, 做) -> list:
     看過 = {f'{w}@{p}' for _, w, p in 別的} | {f"{做['原字']}@{做['位']}"} | {f"{d['原字']}@{d['位']}" for k, d in {**詞, **代}.items() if k == 誰 or k in 代}
     return [語.行('附加', 名目[0][0].lower() if 名目 else 'off', '少付', 數們[0]['值'], 誰, 號, 數們[0]['位'], ' '.join(sorted(看過)))]
 
+def _含前幾個(行們: list, 詞, 字, 號, 做) -> list:
+    import 數詞
+    取 = lambda 種: 語.取欄(行們, 種)
+    頭們 = [m for m in 取('修') if 數詞.第幾.get(m['修'].lower()) == 1 and m['號'] in 詞 and m['位']]
+    數們 = [d for d in 取('數') if d['位'] and d['原字'].lower() not in ('a', 'an', 'the', 'one')]
+    名 = [h for h, d in 詞.items() if d['原形'].lower() in 名目們()]
+    if len(頭們) != 1 or len(數們) != 2 or len(名) != 1 or (做['原形'] != 'be') or (做['情形'] != '發生') or (len(詞) != 3):
+        return []
+    幾 = [d for d in 數們 if d['跟'] == 頭們[0]['號']]
+    錢 = [d for d in 數們 if 詞.get(d['跟'], {}).get('型別') == '錢' or '$' in d['原字']]
+    if len(幾) != 1 or len(錢) != 1 or 幾[0] is 錢[0] or (not 幾[0]['值'].isdigit()) or (幾[0]['值'] == '0'):
+        return []
+    看過 = {f"{d['原字']}@{d['位']}" for d in 詞.values()} | {f"{頭們[0]['修']}@{頭們[0]['位']}", f"{幾[0]['原字']}@{幾[0]['位']}", f"{做['原字']}@{做['位']}"} | {f"{d['原字']}@{d['位']}" for d in 字.values() if d['原字'].lower() == 'there'}
+    return [語.行('附加', 詞[名[0]]['原形'].lower(), '先收', 錢[0]['值'], '', 號, 錢[0]['位'], ' '.join(sorted(看過, key=lambda x: int(x.rpartition('@')[2]))))]
+
 def _每個都(行們: list, 詞, 代, 字, 號, 做) -> list:
     表, 角, 數全, 修們 = (字表(), 語.取欄(行們, '角'), 語.取欄(行們, '數'), 語.取欄(行們, '修'))
     物們 = {r['誰'] for r in 角 if r['號'] == 號 and r['角色'] == '每' and (r['誰'] in 詞)} | {d['跟'] for d in 數全 if d['值'] in ('each', 'every') and d['跟'] in 詞}
@@ -78,6 +94,8 @@ def 讀(行們: list) -> list:
         return 少
     頭 = {h for h, d in 詞.items() if d['原形'].lower() in 名目們() or (d['原形'].lower() == 'rate' and any((m['號'] == h and m['修'].lower() in 名目們() for m in 取('修'))))}
     自己是 = 做['原形'].lower() in 名目們()
+    if (先 := _含前幾個(行們, 詞, 字, 號, 做)):
+        return 先
     if (每 := _每個都(行們, 詞, 代, 字, 號, 做)):
         return 每
     if any((色 == '每' and (w not in 詞 or 詞[w]['原形'].lower() not in 表['帳單']) for _, 色, w, _ in 角)):
@@ -100,6 +118,8 @@ def 讀(行們: list) -> list:
 
     def 掛在(跟) -> bool:
         return 跟 == 名 or (跟 in 成字 | {h for h, d in 詞.items() if d['型別'] == '錢'} and any((w == 跟 and (a == 號 and (色 == '受' and (自己是 or 做['原形'] == 'cost') or (色 == '樣' and 名 in 主)) or (a == 名 and 色 == '內')) for a, 色, w, _ in 角)))
+    if not 數['跟'] and any((d['號'] == 名 and d['修'].lower() in ('dollar', 'cent') and (int(d['位'] or 0) == int(數['位']) + len(數['原字']) + 1) for d in 取('修'))):
+        數 = {**數, '跟': 名}
     if not 掛在(數['跟']):
         return []
     用 |= {數['跟'], *誰, *店}
@@ -128,10 +148,53 @@ def _加上():
     錢 = '(?:\\$ ?[\\d.]+|[\\d.]+[- ](?:dollars?|cents?)|[\\d.]+ ?(?:%|percent))'
     頭 = ',?(?: and)? (?:plus|with)(?: also)? '
     return (re.compile(f'{頭}(?P<整>(?:an? )(?:{錢} )?(?:[a-z]+ )?(?:{名})(?: [a-z]+)?(?: (?:of|for) {錢})?(?: (?:per|(?:on|for) each) [a-z]+)?)(?P<尾>\\.)$'), re.compile(f'{頭}(?P<錢>{錢}) (?:for|in) (?P<名>{名})(?P<尾>\\.)$'), re.compile(錢), re.compile('(?P<買>^Buy (?:1|one)(?: [a-z]+)?|.*?),? (?:(?:and )?(?:get|with) )(?P<二>the second (?P<樣>[a-z]+)) (?:(?:for|at) )?(?P<少>half off|\\d+% off|half price)\\.$'))
+_幾折 = '\\d+(?:\\.\\d+)?(?:%| percent)'
+_每件折 = re.compile(f'^(?:Each|Every|All(?: of)?(?: the)?|The) (?P<物>(?!of\\b|price|cost)[a-z]+(?: (?!price|cost)[a-z]+)?) (?:is|are|was|were) (?:now )?(?:(?:discounted|marked down) by (?P<幾>{_幾折})|(?P<幾二>{_幾折}) off)\\.$')
+_折每件 = re.compile(f'^(?:(?:There is )?[Aa] (?P<幾>{_幾折}) discount (?:applies to|is applied to|is given on|on)|The (?:store|shop) (?:takes|gives|offers) (?:a )?(?P<幾二>{_幾折}) (?:off|discount on)) (?:each|every) (?P<物>[a-z]+(?: [a-z]+)?)\\.$')
+_一筆錢 = '(?:\\$ ?\\d[\\d.]*|\\d[\\d.]*[- ](?:dollars?|cents?))'
+_固定加每次 = re.compile(f'^(?P<頭>[^,$\\d]+? (?:charges?|charged|costs?|is|was)) (?:(?:an? )(?P<名>(?:[a-z-]+ ){{0,2}}?(?P<尾>fee|fare|charge|cost)) of (?P<錢>{_一筆錢})|(?:an? )?(?P<錢二>{_一筆錢})(?: (?P<名二>(?:[a-z-]+ ){{0,2}}?(?P<尾二>fee|fare|charge)))?(?: to (?!make|produce)[a-z]+)?)(?:,? plus|,? and|,? with)(?: an (?:additional|extra))? (?P<價>{_一筆錢}(?: (?:per|an?|for (?:each|every)|each|every) | ?/ ?)(?!additional|extra|other)[a-z]+)(?: to (?:rent|hire|use) (?:an? |the )?[a-z]+(?: [a-z]+)?)?\\.$')
+_頭幾 = 'the first (?:(?P<幾>\\d+) )?(?P<單>[A-Za-z]+?)s?'
+_另外每 = '(?:for (?:each|every)|per|each|every|an?) (?:additional|extra|subsequent|further|other|more|following) (?P<單二>[A-Za-z]+?)s?'
+_先收再加 = [re.compile(f'^(?P<錢>{_一筆錢}) (?:is|are|was|were) charged for {_頭幾},? (?:and|plus|then|and then) (?P<錢二>{_一筆錢}) (?:(?:is|are|was|were) charged )?{_另外每}\\.$'), re.compile(f'^(?P<頭>[^,$\\d]+? (?:charges?|charged|costs?|is|was)) (?P<錢>{_一筆錢}) for {_頭幾}(?:,? (?:and|plus|then|and then)|,) (?P<錢二>{_一筆錢}) {_另外每}(?: after that)?\\.$'), re.compile(f'^For {_頭幾}, (?P<頭>(?:an? |the )[^,$\\d]+? (?:charges?|charged|costs?)) (?P<錢>{_一筆錢}),? and,? {_另外每},? (?:(?:it|they) (?:charges?|costs?) )?(?P<錢二>{_一筆錢})\\.$'), re.compile(f'^T{_頭幾[1:]}(?: of (?P<物>[a-z]+(?: [a-z]+)?))? (?:costs?|is|are) (?P<錢>{_一筆錢}),? and {_另外每}(?: of [a-z]+)? (?:costs?|is) (?P<錢二>{_一筆錢})\\.$')]
+_接著 = ',? (?:and then|and|then|but)(?: then)? (?:(?:it |they )?(?:then )?(?:charges?|charged|costs?) )?'
+_頭免 = [re.compile(f'^(?P<頭>(?:The|An?) [^,$\\d]*?) [a-z]+ {_頭幾} (?:for )?free(?: of charge)?{_接著}(?P<錢二>{_一筆錢}) {_另外每}\\.$'), re.compile(f'^(?P<頭>[^,$\\d]+?) (?:charges?|charged) (?:nothing|no money|no fee) for {_頭幾}{_接著}(?P<錢二>{_一筆錢}) {_另外每}\\.$'), re.compile(f'^(?P<頭>(?:The|An?) [^,$\\d]*?|[A-Z][a-z]+ing) (?:is|lets|allows|offers|gives) [^,$\\d]*?\\bfree(?: [a-z]+)? for {_頭幾}{_接著}(?P<錢二>{_一筆錢}) {_另外每}\\.$'), re.compile(f"^T{_頭幾[1:]} (?:is|are) free,? (?:and|but|then) {_另外每.replace('(?:for (?:each|every)|per|each|every|an?)', '(?:each|every|any)')} (?:costs?|is) (?P<錢二>{_一筆錢})\\.$")]
+
+def 先收(句: str) -> list:
+    from 補省略 import 段
+    免 = next((m for 式 in _頭免 if (m := 式.match(句))), None)
+    m = 免 or next((m for 式 in _先收再加 if (m := 式.match(句))), None)
+    import 單位換算
+    if not m or m['單'].lower() != m['單二'].lower() or (not 免 and (not m['幾']) and (not 單位換算.單位(m['單'].lower()))):
+        return []
+    成 = lambda 格: (re.sub('[- ](dollar|cent)$', ' \\1s', m[格]), m.start(格))
+    頭 = [(m['頭'], m.start('頭')), (' charges', None)] if 免 and '頭' in m.groupdict() else [(m['頭'][:1].upper() + m['頭'][1:], m.start('頭'))] if '頭' in m.groupdict() else [('The price is', None)]
+    return [(段([*頭, (' ', None), 成('錢二'), (' per ', None), (m['單二'], m.start('單二')), ('.', None)]), []), (段([('There is a fee of ', None), ('0 dollars', None) if 免 else 成('錢'), (' for the first ', None), (m['幾'], m.start('幾')) if m['幾'] else ('1', None), (' ', None), (m['單'], m.start('單')), ('s.' if (m['幾'] or '1') != '1' else '.', None)]), [])]
+_租用 = re.compile('^(?:Renting|Hiring|Using) (?:an? |the )(?P<物>[a-z]+(?: [a-z]+)?) (?:costs?|is) ')
+_運費 = re.compile(f'^[^,$\\d]+? (?:charges?|charged) (?P<錢>{_一筆錢}) for (?P<名>[a-z]+)(?:,? (?:regardless of|no matter) [^$\\d]+| (?:per|for each|for every) order)?\\.$')
+
+def _固定(句: str) -> list:
+    from 補省略 import 段
+    if not (m := _固定加每次.match(句)):
+        return []
+    租 = _租用.match(句)
+    頭 = [('The ', None), (m['頭'][租.start('物'):], 租.start('物'))] if 租 else [(m['頭'], 0)]
+    格, 錢 = ('名', '錢') if m['錢'] else ('名二', '錢二')
+    名 = [(m[格][:-4] + 'fee', m.start(格))] if m[格] and m[格].endswith('fare') else [(m[格], m.start(格))] if m[格] else [('fee', None)]
+    名 = [(字.replace('sign-up', 'signup').replace('set-up', 'setup').replace('call-out', 'callout'), 位) for 字, 位 in 名]
+    return [(段([*頭, (' ', None), (m['價'], m.start('價')), ('.', None)]), []), (段([('There is a ', None), *名, (' of ', None), (re.sub('[- ](dollar|cent)$', ' \\1s', m[錢]), m.start(錢)), ('.', None)]), [])]
 
 def 切(句: str) -> list:
     from 補省略 import 段
+    if (出 := _固定(句)):
+        return 出
+    if (m := _運費.match(句)) and m['名'] in 字表()['要加fee']:
+        return [(段([('There is a ', None), (m['名'], m.start('名')), (' fee of ', None), (re.sub('[- ](dollar|cent)$', ' \\1s', m['錢']), m.start('錢')), ('.', None)]), [])]
+    if (m := _租用.match(句)):
+        return [(段([('The ', None), (句[m.start('物'):], m.start('物'))]), [])]
     整, 短, 錢, 第二件 = _加上()
+    if (m := _每件折.match(句)) or (m := _折每件.match(句)):
+        格 = '幾' if m['幾'] else '幾二'
+        return [(段([('There is a ', None), (m[格], m.start(格)), (' discount on the ', None), (m['物'], m.start('物')), ('.', None)]), [])]
     if (m := 第二件.match(句)):
         後 = 段([('T' + m['二'][1:], m.start('二')), (' is ', None), ('half off' if m['少'] == 'half price' else m['少'], m.start('少')), ('.', None)])
         return [(後, [('先買', '1', len('Buy '))])] if m['買'].startswith('Buy ') else [(段([(m['買'], 0), ('.', None)]), []), (後, [])]

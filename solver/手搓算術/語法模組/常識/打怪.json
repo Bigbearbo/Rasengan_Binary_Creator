@@ -1,0 +1,55 @@
+{
+ "_說明": "RPG 知識。標籤是 rpg 的題才用（、08:28「平常不啟用，判斷題目是rpg就啟用，判斷先用最簡單的題目直接告知」）。加說法＝加一個字。",
+ "標籤": [
+  "rpg"
+ ],
+ "縮寫": {
+  "HP": "health points",
+  "hp": "health points",
+  "hit points": "health points",
+  "MP": "mana points",
+  "mana": "mana points",
+  "XP": "experience points",
+  "EXP": "experience points"
+ },
+ "傷害": [
+  "damage"
+ ],
+ "傷害算在": "health points",
+ "打到人": [
+  "hit",
+  "bite",
+  "attack",
+  "strike",
+  "slash",
+  "stab",
+  "shoot",
+  "punch",
+  "kick",
+  "claw",
+  "burn",
+  "scratch",
+  "zap",
+  "smash",
+  "slam",
+  "whack"
+ ],
+ "打出": [
+  "deal",
+  "do",
+  "inflict",
+  "cause"
+ ],
+ "挨": [
+  "take",
+  "suffer",
+  "receive"
+ ],
+ "補": [
+  "restore",
+  "heal",
+  "recover",
+  "regain",
+  "regenerate"
+ ]
+}

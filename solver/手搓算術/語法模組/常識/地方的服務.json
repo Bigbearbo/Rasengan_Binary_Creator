@@ -1,0 +1,175 @@
+{
+ "說明": "幫人保管東西的地方：一列一種地方（ 派工單「保管」第 4 條；：銀行提供服務，可以存特定類型物品，擁有權不變，可以要求提出來，小額信用錢可以負一點）。要加一種地方只加一列，不改程式。",
+ "欄位": {
+  "叫": "英文怎麼說，單數",
+  "收": "收哪種東西（文法部件.型別 那幾類；東西＝什麼都收）",
+  "也收": "型別表裡查不到、可是收的字",
+  "不是": "長得像、不是這種地方的",
+  "可以負": "領超過存的，帳上能不能變負的；只有寫 true 的才算得出負數",
+  "在身上": "true＝就在他身上（口袋、皮夾），不是寄放",
+  "限領": "一次最多領多少；空＝沒說。長尾，先留位置（：不要以為錢是你的就一定領的出來）"
+ },
+ "地方": {
+  "銀行戶頭": {
+   "叫": [
+    "bank",
+    "bank account",
+    "account",
+    "savings account",
+    "checking account",
+    "credit union"
+   ],
+   "收": [
+    "錢"
+   ],
+   "也收": [
+    "coin",
+    "cash",
+    "bill",
+    "check"
+   ],
+   "不是": [
+    "river bank",
+    "snow bank",
+    "west bank"
+   ],
+   "可以負": true,
+   "在身上": false,
+   "限領": null
+  },
+  "存錢筒": {
+   "叫": [
+    "piggy bank",
+    "money box",
+    "cash box"
+   ],
+   "收": [
+    "錢"
+   ],
+   "也收": [
+    "coin",
+    "cash",
+    "bill"
+   ],
+   "可以負": false,
+   "在身上": false,
+   "限領": null
+  },
+  "口袋皮夾": {
+   "叫": [
+    "wallet",
+    "purse",
+    "pocket",
+    "billfold"
+   ],
+   "收": [
+    "錢",
+    "東西"
+   ],
+   "可以負": false,
+   "在身上": true,
+   "限領": null
+  },
+  "保險箱": {
+   "叫": [
+    "safe",
+    "vault",
+    "safe deposit box",
+    "deposit box"
+   ],
+   "收": [
+    "東西"
+   ],
+   "可以負": false,
+   "在身上": false,
+   "限領": null
+  },
+  "寄物櫃": {
+   "叫": [
+    "locker",
+    "cubby",
+    "luggage room",
+    "left luggage",
+    "front desk"
+   ],
+   "收": [
+    "東西"
+   ],
+   "可以負": false,
+   "在身上": false,
+   "限領": null
+  },
+  "衣帽間": {
+   "叫": [
+    "coat check",
+    "cloakroom",
+    "coat room",
+    "checkroom"
+   ],
+   "收": [
+    "穿戴"
+   ],
+   "可以負": false,
+   "在身上": false,
+   "限領": null
+  },
+  "倉庫": {
+   "叫": [
+    "storage room",
+    "storage unit",
+    "storage",
+    "warehouse",
+    "storeroom",
+    "depot"
+   ],
+   "收": [
+    "東西"
+   ],
+   "可以負": false,
+   "在身上": false,
+   "限領": null
+  },
+  "停車的地方": {
+   "叫": [
+    "garage",
+    "parking lot",
+    "parking garage",
+    "valet"
+   ],
+   "收": [
+    "車"
+   ],
+   "可以負": false,
+   "在身上": false,
+   "限領": null
+  },
+  "寄養的地方": {
+   "叫": [
+    "kennel",
+    "stable",
+    "pet hotel",
+    "pet sitter"
+   ],
+   "收": [
+    "動物"
+   ],
+   "可以負": false,
+   "在身上": false,
+   "限領": null
+  },
+  "冰箱": {
+   "叫": [
+    "fridge",
+    "refrigerator",
+    "freezer",
+    "pantry"
+   ],
+   "收": [
+    "食物"
+   ],
+   "可以負": false,
+   "在身上": false,
+   "限領": null
+  }
+ }
+}

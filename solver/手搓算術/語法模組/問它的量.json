@@ -1,0 +1,353 @@
+{
+ "說明": "問它的量.py 用（視窗opus5號 2026-12-27）。量：叫＝那個量的名詞；多＝How ___ 的字；平／單＝平常的問法，單＝指定單位；前面說＝Convert this to hours 沒說是哪個量時，前面那句的動作是這些就是它。加一個名詞加在「叫」。",
+ "現在的": [
+  "new",
+  "final",
+  "current",
+  "resulting",
+  "remaining",
+  "present",
+  "updated",
+  "ending"
+ ],
+ "換單位的動作": [
+  "convert",
+  "change",
+  "report",
+  "write"
+ ],
+ "多久的動作": [
+  "last",
+  "take",
+  "run",
+  "continue"
+ ],
+ "量": {
+  "長": {
+   "說成": "is {量} long",
+   "叫": [
+    "length"
+   ],
+   "多": [
+    "long"
+   ],
+   "平": "How long is {它}{今}?",
+   "單": "How many {單} long is {它}{今}?",
+   "前面說": [
+    "measure"
+   ]
+  },
+  "高": {
+   "說成": "is {量} tall",
+   "叫": [
+    "height"
+   ],
+   "多": [
+    "tall",
+    "high"
+   ],
+   "平": "How tall is {它}{今}?",
+   "單": "How many {單} tall is {它}{今}?",
+   "前面說": []
+  },
+  "寬": {
+   "說成": "is {量} wide",
+   "叫": [
+    "width"
+   ],
+   "多": [
+    "wide"
+   ],
+   "平": "How wide is {它}{今}?",
+   "單": "How many {單} wide is {它}{今}?",
+   "前面說": []
+  },
+  "深": {
+   "說成": "is {量} deep",
+   "叫": [
+    "depth"
+   ],
+   "多": [
+    "deep"
+   ],
+   "平": "How deep is {它}{今}?",
+   "單": "How many {單} deep is {它}{今}?",
+   "前面說": []
+  },
+  "重": {
+   "說成": "weighs {量}",
+   "叫": [
+    "weight",
+    "mass"
+   ],
+   "多": [
+    "heavy"
+   ],
+   "平": "How much does {它} weigh{今}?",
+   "單": "How many {單} does {它} weigh{今}?",
+   "前面說": [
+    "weigh"
+   ]
+  },
+  "久": {
+   "說成": "",
+   "叫": [
+    "duration",
+    "time",
+    "running time"
+   ],
+   "多": [],
+   "平": "How long does {它} {動}?",
+   "單": "How many {單} does {它} {動}?",
+   "前面說": [
+    "last",
+    "take",
+    "run",
+    "continue"
+   ]
+  },
+  "價": {
+   "說成": "",
+   "叫": [
+    "price",
+    "cost"
+   ],
+   "多": [],
+   "平": "How much does {它} cost{今}?",
+   "單": "How many {單} does {它} cost{今}?",
+   "前面說": [
+    "cost"
+   ]
+  },
+  "分": {
+   "說成": "",
+   "叫": [
+    "score"
+   ],
+   "多": [],
+   "平": "How many points does {它} have{今}?",
+   "單": "How many {單} does {它} have{今}?",
+   "前面說": [
+    "score"
+   ]
+  }
+ },
+ "字": {
+  "時": [
+   "days",
+   "weeks",
+   "months",
+   "hours",
+   "minutes",
+   "years"
+  ],
+  "少": [
+   "fewest",
+   "smallest",
+   "least",
+   "minimum",
+   "lowest"
+  ],
+  "多": [
+   "largest",
+   "greatest",
+   "maximum",
+   "highest",
+   "most",
+   "biggest",
+   "longest"
+  ],
+  "再": [
+   "additional",
+   "further",
+   "extra",
+   "more",
+   "other"
+  ],
+  "要": [
+   "needed",
+   "required",
+   "necessary"
+  ],
+  "載": [
+   "carry",
+   "hold",
+   "fit",
+   "transport",
+   "seat",
+   "move",
+   "take",
+   "pack",
+   "store",
+   "ship",
+   "serve"
+  ],
+  "滿": [
+   "full",
+   "complete",
+   "whole",
+   "filled",
+   "completely full"
+  ],
+  "做成": [
+   "made",
+   "filled",
+   "packed",
+   "formed",
+   "completed",
+   "prepared",
+   "assembled"
+  ]
+ },
+ "在裡面": [
+  "inside",
+  "in",
+  "on",
+  "aboard",
+  "on board",
+  "seated",
+  "parked there",
+  "there"
+ ],
+ "就是買": [
+  "order",
+  "purchase",
+  "afford",
+  "get"
+ ],
+ "最少最多": [
+  {
+   "意思": "剩幾個，東西省了",
+   "換成": "How many are left?",
+   "說法": [
+    "How many (?:are|remain) (?:still |now |currently )?(?:available|for sale|in stock|on sale)(?: for sale| to (?:sell|rent|borrow|buy|book))?(?: now| today| at the moment)?\\?"
+   ]
+  },
+  {
+   "意思": "分出來有幾個",
+   "換成": "How many {物} are there?",
+   "說法": [
+    "How many (?P<物>[a-z]+) (?:result|will result|does this make|does that make|will there be|come out)\\?"
+   ]
+  },
+  {
+   "意思": "剩幾個",
+   "換成": "How many {物} are left{後}?",
+   "說法": [
+    "How many (?P<物>[a-z]+) (?:remain|are remaining|will remain|are there still)(?P<後>| (?:after|in|on) [^?]+)\\?",
+    "How many (?P<物>[a-z]+) (?:are|remain) (?:still |now |currently )?(?:available|for sale|in stock|on sale)(?: for sale| to (?:sell|rent|borrow|buy|book))?(?: now| today| at the moment)?(?P<後>)\\?"
+   ]
+  },
+  {
+   "意思": "現在有多少錢",
+   "換成": "How much money does {人} have now?",
+   "說法": [
+    "How much (?:money |cash )?(?:is|remains) (?:still |now )?available(?: now| to spend)?\\?",
+    "What (?:is|was) (?:the|his|her|their) (?:final|new|current|ending|closing|remaining) (?:balance|total|amount of money)\\?"
+   ]
+  },
+  {
+   "意思": "最多能花多少",
+   "換成": "How much money can {誰} spend?",
+   "說法": [
+    "How much more (?:can|could) (?P<誰>(?:the|a|an|his|her) [a-z]+|he|she|they|[A-Z][a-z]+) (?:still )?spend\\?",
+    "What (?:is|was) the <多>(?: money| amount(?: of money)?)? (?:that )?(?P<誰>(?:the|a|an|his|her) [a-z]+|he|she|they|[A-Z][a-z]+) (?:can|could) spend\\?"
+   ]
+  },
+  {
+   "意思": "這些東西一共",
+   "換成": "How many {物} are used in all?",
+   "說法": [
+    "How many (?P<物>[a-z]+) of (?:these|those|the) (?:ingredients|items|things|materials|supplies) (?:are|were|is) used(?: altogether| in all| in total)?\\?"
+   ]
+  },
+  {
+   "意思": "幾個一樣的合起來",
+   "換成": "How much do {多少} {器} hold?",
+   "說法": [
+    "What (?:is|was) the (?:combined|total|overall) (?:volume|capacity) of (?P<多少>\\d+) (?:identical |such |of these |equal )?(?P<器>[a-z]+)\\?"
+   ]
+  },
+  {
+   "意思": "幾個一樣的合起來",
+   "換成": "How much do {多少} {器} weigh?",
+   "說法": [
+    "What (?:is|was) the (?:combined|total|overall) (?:weight|mass) of (?P<多少>\\d+) (?:identical |such |of these |equal )?(?P<器>[a-z]+)\\?"
+   ]
+  },
+  {
+   "意思": "還要幾天",
+   "先存了": true,
+   "換成": "How many {物} will it take?",
+   "說法": [
+    "What (?:is|was) the <少> (?:possible )?(?:whole )?(?:number|amount) of (?:<再> )?(?P<物><時>) (?:that (?:are|is) )?<要>\\?",
+    "How many <再> (?P<物><時>) (?:are|will be) <要>\\?",
+    "How many <再> (?P<物><時>) (?:does|will|must) (?:he|she|they|it|[A-Z][a-z]+) (?:still )?(?:need|have)(?: to [a-z]+)?\\?"
+   ]
+  },
+  {
+   "意思": "還要幾個",
+   "換成": "How many more {物} are needed{後}?",
+   "說法": [
+    "What (?:is|was) the <少> (?:possible )?(?:whole )?(?:number|amount) of <再> (?P<物>[a-z]+) (?:that (?:are|is) )?<要>(?P<後>)\\?",
+    "How many (?:additional|further|extra|other) (?P<物>[a-z]+) (?:are|will be|is) <要>(?P<後>[^?]*)\\?",
+    "How many (?:additional|further|extra|more) (?P<物>[a-z]+) must (?:he|she|they|it|[A-Z][a-z]+) (?:still )?(?:have|get)(?P<後>)\\?"
+   ]
+  },
+  {
+   "意思": "還裝得下幾個",
+   "裡面已經有": true,
+   "換成": "How many more {物} can {它} hold?",
+   "說法": [
+    "How many <再> (?P<物>[a-z]+) (?:will|can|could|would|may) (?:still |yet )?(?:fit|be added|be stored|be placed|go|be put)(?: (?:in|on|into|onto|inside) (?:it|the [a-z]+))?(?: at most)?\\?",
+    "How many <再> (?P<物>[a-z]+) (?:is|does) (?:there|it) (?:still )?(?:have )?room for(?: (?:in|on) (?:it|the [a-z]+))?\\?",
+    "For how many <再> (?P<物>[a-z]+) (?:is there|does it have) (?:still )?room(?: (?:in|on) (?:it|the [a-z]+))?\\?",
+    "What (?:is|was) the <多> (?:number|amount) of (?:<再> )?(?P<物>[a-z]+) (?:that )?(?:can|could|may) (?:still )?be added\\?",
+    "How many <再> (?P<物>[a-z]+) (?:can|could) it (?:still )?hold\\?"
+   ]
+  },
+  {
+   "意思": "最少要幾個",
+   "換成": "How many {物} are needed{後}?",
+   "說法": [
+    "What (?:is|was) the <少> (?:possible )?(?:whole )?(?:number|amount) of (?P<物>[a-z]+(?: [a-z]+)?) <要>(?P<後>| for [^?]+)\\?",
+    "What (?:is|was) the <少> (?:possible )?(?:(?:number|amount) of )?(?P<物>[a-z]+) (?:that )?(?:the [a-z]+|it|he|she|they|[A-Z][a-z]+) (?:can|could|must) make(?P<後>)\\?",
+    "At (?:least|minimum),? how many (?P<物>[a-z]+(?: [a-z]+)?) (?:are|will be) <要>(?P<後>| for [^?]+)\\?",
+    "How many (?P<物>[a-z]+(?: [a-z]+)?) (?:are|will be) <要> (?:at (?:a )?(?:minimum|least)|at the very least)(?P<後>| for [^?]+)\\?"
+   ]
+  },
+  {
+   "意思": "最少要幾個才載得完",
+   "換成": "How many {物} are needed for {多少}?",
+   "說法": [
+    "What (?:is|was) the <少> (?:possible )?(?:whole )?(?:number|amount) of (?P<物>[a-z]+(?: [a-z]+)?) (?:<要> )?to <載> (?:all )?(?P<多少>\\d+ [a-z]+)\\?",
+    "(?:At least )?[Hh]ow many (?P<物>[a-z]+(?: [a-z]+)?) (?:are|will be) <要> to <載> (?:all )?(?P<多少>\\d+ [a-z]+)\\?",
+    "How many (?P<物>[a-z]+(?: [a-z]+)?) must be (?:used|ordered|booked|hired|sent) to <載> (?:all )?(?P<多少>\\d+ [a-z]+)\\?"
+   ]
+  },
+  {
+   "意思": "最多能幾個",
+   "不是": "時",
+   "換成": "How many {物} can {誰} {做}?",
+   "說法": [
+    "What (?:is|was) the <多> (?:possible )?(?:whole )?(?:number|amount) of (?P<物>[a-z]+(?: [a-z]+)?) (?:that )?(?P<誰>(?:the|a|an|his|her) [a-z]+|it|he|she|they|[A-Z][a-z]+) (?:can|could) (?P<做>[^?]+?)\\?",
+    "What (?:is|was) the <多> (?P<物>[a-z]+) (?:that )?(?P<誰>(?:the|a|an|his|her) [a-z]+|it|he|she|they|[A-Z][a-z]+) (?:can|could) (?P<做>[^?]+?)\\?",
+    "At (?:most|maximum),? how many (?P<物>[a-z]+(?: [a-z]+)?) (?:can|could) (?P<誰>(?:the|a|an|his|her) [a-z]+|it|he|she|they|[A-Z][a-z]+) (?P<做>[^?]+?)\\?"
+   ]
+  },
+  {
+   "意思": "一份幾個、總共幾個寫在問句裡，裝滿幾份",
+   "換成": "There are {總} {物}. Each {份單} holds {每} {物}. How many {份} can be filled?",
+   "說法": [
+    "How many (?:<滿> )?(?P<份>(?P<份單>[a-z]+?)(?:es(?<=[sx]es)|s)) of (?P<每>\\d+) (?P<物>[a-z]+) (?:can|could|will) be <做成> (?:from|with|out of|using) (?:the |these |those )?(?P<總>\\d+) (?P=物)\\?"
+   ]
+  },
+  {
+   "意思": "一份幾個、總共幾個寫在問句裡，要幾份",
+   "換成": "There are {總} {物}. Each {份單} holds {每} {物}. How many {份} are needed?",
+   "說法": [
+    "How many (?P<份>(?P<份單>[a-z]+?)(?:es(?<=[sx]es)|s)) of (?P<每>\\d+) (?P<物>[a-z]+) (?:are|will be) <要> (?:for|to <載>) (?:the |these |those |all )?(?P<總>\\d+) (?P=物)\\?"
+   ]
+  }
+ ]
+}

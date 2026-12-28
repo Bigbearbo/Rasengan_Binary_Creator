@@ -73,6 +73,38 @@ class 指揮帳:
         群 = {x.號 for _, 們 in self.提到們 for x in 們 if x.多}
         return {h: x._replace(多=x.多 or h in 群) for h, x in self.提過.items()}
 
+    def 提過的群(self, 到: int) -> list:
+        出, 後來 = ([], set())
+        for n, 們 in self.提到們:
+            if n >= 到:
+                continue
+            這句 = [f for f in self.事實 if f[1].split('.')[0] == f'S{n}']
+            說過, 用過 = ({x.號: x for x in 們}, set())
+
+            def 幾(號, 這句=這句):
+                寫了 = [f[5] for f in 這句 if f[0] == '量' and f[4] == 號] + [f[6] for f in 這句 if f[0] == '移轉' and f[5] == 號]
+                return 寫了[0] if len(寫了) == 1 and str(寫了[0]).isdigit() else ''
+            項 = lambda x: {'號': x.號, '名': x.字, '幾個': '好幾個' if x.多 else '一個', '幾': 幾(x.號) if x.多 else '1', '成員': [], '句': n}
+            for x in 們:
+                if x.號 in 用過:
+                    continue
+                排 = [y for y in 們 if y.號 == x.號 or self._並排說(這句, x.號, y.號)]
+                用過 |= {y.號 for y in 排}
+                if len(排) > 1:
+                    出.append({'號': '+'.join((y.號 for y in 排)), '名': ' and '.join((y.字 for y in 排)), '幾個': '好幾個', '幾': '', '成員': [項(y) for y in 排], '句': n, '後來': 後來 | set()})
+                elif x.多 or 幾(x.號) not in ('', '0', '1'):
+                    出.append({**項(x), '幾個': '好幾個', '幾': 幾(x.號), '後來': 後來 | set()})
+            人們 = [x for x in 說過.values() if x.類 == '人' and x.字[:1].isupper()]
+            if len(人們) == 2 and (not any((g['句'] == n and g['成員'] and (人們[0].號 in g['號'].split('+')) for g in 出))):
+                出.append({'號': '+'.join((x.號 for x in 人們)), '名': ' and '.join((x.字 for x in 人們)), '幾個': '好幾個', '幾': '2', '成員': [項(x) for x in 人們], '句': n, '後來': 後來 | set()})
+            後來 |= {x.字.lower() for x in 們} | {str(f[5]).strip('"').lower() for f in 這句 if f[0] == '份'}
+        return 出
+
+    @staticmethod
+    def _並排說(這句: list, 甲: str, 乙: str) -> bool:
+        有 = [f for f in 這句 if 甲 in f[3:]]
+        return any((g[0] == f[0] and len(g) == len(f) and (乙 in g[3:]) and ([y for y in f[3:] if y != 甲][:1] == [y for y in g[3:] if y != 乙][:1]) and (f.index(甲) == g.index(乙)) for f in 有 for g in 這句 if g is not f)) or any((f[0] == '加總' and {甲, 乙} <= {o.split('@')[0].split('.')[-1] for o in f[4][1:] if isinstance(o, str)} for f in 這句 if len(f) > 4 and isinstance(f[4], list)))
+
     def 可能是(self, 格: str) -> list:
         return [self.填[格]] if 格 in self.填 else self.未定.get(格, [格])
 
@@ -80,7 +112,21 @@ class 指揮帳:
         人們 = set(self.可能是(人))
         return [(o, f[1]) for f in self.事實 if f[1] != 除了 for 主, 物 in _帳格(f) if 人們 & set(self.可能是(主)) for o in self.可能是(物) if o in self.提過]
 
+class 鐘點(str):
+
+    def __new__(cls, 字: str):
+        m = re.fullmatch("(\\d{1,2})(?::(\\d\\d))?(?: ?([ap])\\.?m\\.?)?(?: o'clock)?", 字.strip().lower())
+        if not m or (not m[2] and (not m[3]) and ("o'clock" not in 字.lower())):
+            return None
+        我 = super().__new__(cls, f"{int(m[1])}:{m[2] or '00'}{(' ' + m[3] + 'm' if m[3] else '')}")
+        我.分 = (int(m[1]) % 12 + (12 if m[3] == 'p' else 0)) * 60 + int(m[2] or 0) if m[3] else None
+        return 我
+
 def _比較早(甲: str, 乙: str) -> bool:
+    if isinstance(甲, 鐘點) != isinstance(乙, 鐘點):
+        甲, 乙 = (鐘點('12:00 p.m.') if x == 'noon' else x for x in (甲, 乙))
+    if isinstance(甲, 鐘點) and isinstance(乙, 鐘點):
+        return 甲.分 is not None and 乙.分 is not None and (甲.分 < 乙.分)
     return any((甲 in 排 and 乙 in 排 and (排.index(甲) < 排.index(乙)) for 排 in (*字表()['先後的日子'], 字表()['先後的月份'])))
 
 def _大類(字: str, 原: str, 主位: bool, 專名: bool) -> str:
@@ -151,7 +197,7 @@ class 看來源:
         return 詞形.動詞原形(字.lower()) or 字.lower()
 
     def 沒說多少的動作(self) -> set:
-        return {self.原形(f[3 + 欄.index('動作')]) for f in self.帳.事實 if 拿(f[0]).不進帳 and '動作' in (欄 := 拿(f[0]).重播欄)}
+        return {self.原形(f[3 + 欄.index('動作')]) for f in self.帳.事實 if 拿(f[0]).不進帳 and '動作' in (欄 := 拿(f[0]).重播欄) and ('沒發生' not in str(f))}
 
     def 動詞(self, f) -> str:
         return self.原形(self.角色(f).split('·')[0])
@@ -180,4 +226,5 @@ class 看來源:
                     continue
                 在 = [p for p in 起們 if p <= x.位]
                 出 |= 日 if not 在 or 在[-1] == 我 else set()
-        return 出
+        return 出 | {鐘 for 格, _, 字 in self.文們(f) if 格 == '依' and (鐘 := 鐘點(字))}
+換 = _換

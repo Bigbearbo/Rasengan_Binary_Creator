@@ -95,6 +95,19 @@
   "wagon",
   "rack"
  ],
+ "場次": [
+  "round",
+  "game",
+  "match",
+  "inning",
+  "lap",
+  "phase",
+  "period",
+  "session",
+  "trial",
+  "quarter",
+  "set"
+ ],
  "有次序": [
   "page",
   "chapter",

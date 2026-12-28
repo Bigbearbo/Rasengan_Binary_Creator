@@ -153,6 +153,9 @@ def _多邊(句2):
         return None
     if not 量們 or len(名們) > 1 or (not 集 & {'side', 'sides'}) or (not all((w in 圖._詞['邊的字'] or 圖._單數(w) in 名們 for w in 字們))):
         return None
+    if not 名們 and 集 & {'each', 'every'} and ('side' in 集) and (len(量們) == 1) and (not any((x[0] == '數' for x in 記))) and (集 <= {'each', 'every', 'side', 'is', 'measures', 'long', 'has', 'a', 'length', 'of'}):
+        交.加('量', 指('side', set()), '長', _數(量們[0]))
+        return 交.全()
     if not 名們 and 'square' in 集 or (not 名們 and (not 集 & {'other', 'remaining', 'third', 'last', 'another'})):
         return None
     幾 = [int(x[1]) for x in 記 if x[0] == '數']

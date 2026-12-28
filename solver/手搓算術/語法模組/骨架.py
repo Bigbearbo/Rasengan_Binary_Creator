@@ -41,11 +41,13 @@ def _原形(tok) -> str:
         l = tok.lemma_.lower()
         if w.endswith('ies') and l == w[:-3] + 'y' and _已知(w[:-1]):
             return w[:-1]
-        if tok.pos_ == 'NOUN' and (l == w or w.endswith('s')) and (w != 'people'):
+        if (tok.pos_ == 'NOUN' or (tok.pos_ == 'PROPN' and tok.text.islower())) and (l == w or w.endswith('s')) and (w != 'people'):
             return 詞形.幹(w) or w
         return l
     if tok.pos_ == 'VERB' and (v := 詞形.動詞原形(w)):
         return v
+    if tok.pos_ == 'NOUN' and w.endswith('s') and (幹 := 詞形.幹(w)) and (幹 != w):
+        return 幹
     for 尾, 換 in (('ies', 'y'), ('es', ''), ('s', ''), ('ed', ''), ('ing', '')):
         if w.endswith(尾) and len(w) - len(尾) >= 3:
             return w[:-len(尾)] + 換

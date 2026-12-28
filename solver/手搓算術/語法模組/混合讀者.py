@@ -28,6 +28,7 @@ _後到 = '(?: (?:' + '|'.join((re.sub('\\?P<到(.)>', f'?P<到\\g<1>{i}>', x) f
 _加 = [_編(f"(?:(?P<量>{_數}) (?:(?P<單>{_單}) of )?)?{_形}(?P<料>{_料}) {_助} {_或(_表['加'])}(?: (?:to|into) (?:it|the [a-z]+))?{_後到}"), _編(f'(?:Add|Pour in|Mix in|Stir in) (?P<量>{_數}) (?P<單>{_單}) of {_形}(?P<料>{_料}){_後到}')]
 _去 = [_編(f"(?:(?P<量>{_數}) (?:(?P<單>{_單}) of )?){_形}(?P<料>{_料}) (?:{_助} {_或(_表['倒'])}|{_或(_表['蒸'])})(?: without removing (?:any )?[a-z]+)?{_後到}")]
 _倒 = [_編(f"{_冠}(?P<量>{_數}) (?P<單>{_單})(?: (?:portion|of (?:it|the {_混})))? {_助} {_或(_表['倒'])}"), _編(f"(?P<成>{_成})(?: of (?:it|the {_混}))? {_助} {_或(_表['倒'])}"), _編(f'(?:Remove|Pour out|Drain|Take out) (?P<成>{_成})(?: of (?:it|the {_混}))?'), _編(f'(?:Remove|Pour out|Drain|Take out) (?P<量>{_數}) (?P<單>{_單})(?: of (?:it|the {_混}))?')]
+_問份 = _編(f'(?P<x>x) of the mixture is (?P<料>{_料})')
 _問成 = [_編(f'The (?:new |resulting |final |total )?(?P<料>[a-z]+) percentage (?:now )?is (?P<x>x)'), _編(f'(?P<x>x) percent(?: of (?:the )?(?:(?:new|resulting|final) )?(?:{_混}|it))? is (?P<料>{_料})')]
 _問量 = _編(f'(?P<x>x) (?:{_單} of )?{_形}(?P<料>{_料}) (?:is|remains?|is left)(?: left)?(?: in (?:the |that )?(?P<處>it|[a-z]+))?')
 
@@ -96,6 +97,9 @@ def 讀(句: str) -> list:
             if m.groupdict().get('成二'):
                 件.append((名(m, '杯'), 名(m, '料二'), 取(m, '成二'), '成'))
             return 完(m)
+    if (m := _問份.match(文)):
+        件.append(('外', 名(m, '料'), 取(m, 'x'), '問份'))
+        return 完(m)
     for 式 in _問成:
         if (m := 式.match(文)):
             件.append(('外', 名(m, '料'), 取(m, 'x'), '問成'))

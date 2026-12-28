@@ -107,6 +107,16 @@ def 挑一個(讀, 位: int, 候們: list, 原: str) -> tuple:
         return (剩[0], '推的', 刪)
     return (None, '沒定', 刪 or '、'.join(剩) + '都讀得通')
 
+def _一串日子(句: str) -> set:
+    from 基本.共用 import 表 as 共用表
+    日 = {w for w in 共用表()['時間字']}
+    出 = set()
+    for m in re.finditer('\\b(?:[Ii]n|[Oo]n|[Dd]uring) ([A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+)\\b', 句):
+        們 = [*re.finditer('[A-Z][a-z]+', m[1])]
+        if all((k[0].lower() in 日 for k in 們)):
+            出 |= {m.start(1) + k.start() for k in 們}
+    return 出
+
 def 挑(句: str, 行們: list) -> tuple:
     import 基本
     import 句子成分
@@ -114,10 +124,16 @@ def 挑(句: str, 行們: list) -> tuple:
     from 基本 import 多義的
     詞 = {d['位']: d for d in 語.取欄(行們, '詞')}
     當, 出 = ({}, [])
+    日們 = _一串日子(句)
     for m in re.finditer("(?<![\\w'’-])[A-Z][a-z]+(?![\\w-])", 句):
         們 = [k for k in 多義的.候選(m[0]) if k in 表()['先管']]
         卡 = 詞.get(str(m.start()), {})
         原 = 卡.get('型別', '')
+        if m.start() in 日們:
+            if 原 != '時間':
+                當[m.start()] = '時間'
+                出.append((m.start(), '時間', '推的', '排在一起的都是日子', '人 時間'))
+            continue
         if 卡 and 卡['原字'] != m[0] or _連著的名字(句, m.start()):
             continue
         if 們 == ['人'] and 原 == '時間' and 句子成分.是人名(m[0]):

@@ -1,0 +1,30 @@
+{
+ "說明": "剪成段.py 看的字（視窗opus4號 2026-12-28）。段＝切出來的東西叫什麼；要加新字加在這裡。",
+ "段": [
+  "piece",
+  "strip",
+  "length",
+  "section",
+  "segment",
+  "part"
+ ],
+ "整": [
+  "full",
+  "whole",
+  "complete",
+  "entire",
+  "equal"
+ ],
+ "切": [
+  "cut",
+  "cuts",
+  "sells",
+  "sell",
+  "divides",
+  "divide",
+  "snips",
+  "saws",
+  "chops",
+  "splits"
+ ]
+}

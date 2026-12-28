@@ -1,0 +1,92 @@
+{
+ "說明": "水表、電表、里程表只會往上走：前一次的數、後一次的數、中間用了多少，知道兩個問第三個。懂一個字就加在那一格（視窗opus5號 2026-12-28；：同一個意思的說法先列齊再一起做）。溫度計、油量表、體重計會上會下，不在這裡",
+ "表": [
+  "meter",
+  "odometer",
+  "pedometer",
+  "counter",
+  "clicker",
+  "tachometer",
+  "turnstile"
+ ],
+ "讀": [
+  "reads",
+  "read",
+  "shows",
+  "showed",
+  "displays",
+  "displayed",
+  "registers",
+  "registered",
+  "records",
+  "recorded",
+  "indicates",
+  "indicated",
+  "says",
+  "said",
+  "is at",
+  "was at",
+  "stands at",
+  "stood at"
+ ],
+ "沒寫單位": {
+  "odometer": "miles",
+  "pedometer": "steps",
+  "counter": "people",
+  "clicker": "people",
+  "turnstile": "people",
+  "meter": "units"
+ },
+ "用掉": [
+  "used",
+  "consumed",
+  "driven",
+  "traveled",
+  "travelled",
+  "covered",
+  "taken",
+  "walked",
+  "counted",
+  "added",
+  "recorded",
+  "burned",
+  "generated",
+  "produced"
+ ],
+ "走": [
+  "travel",
+  "drive",
+  "go",
+  "cover",
+  "walk",
+  "take",
+  "use",
+  "consume",
+  "enter",
+  "pass",
+  "generate"
+ ],
+ "進來的": [
+  "entered",
+  "passed",
+  "came in",
+  "went in",
+  "came through",
+  "walked in"
+ ],
+ "問中間": [
+  "How (?:many (?P<單>{單})|much(?: [a-z]+)?) (?:was|were|are|is|has been|have been) (?:{用掉})(?P<何時>{時})?",
+  "How (?:many (?P<單>{單})|much [a-z]+|far) (?:did|does) (?:{誰}) (?:{走})(?P<何時>{時})?",
+  "How many (?P<單>{單}) (?:{進來的})(?P<何時>{時})?",
+  "How (?:long|far) (?:was|is) (?:the|this|that|his|her|their) (?:trip|drive|journey|ride|walk)(?:,? in (?P<單>{單}))?",
+  "(?:What (?:is|was)|{命}) the (?:amount|distance|length|quantity)(?: of [a-z]+)? (?:used|consumed|traveled|driven|of the trip)(?:,? in (?P<單>{單}))?"
+ ],
+ "問後面": [
+  "What (?:does|did|will|should) (?:the|his|her|its) (?:[a-z]+ )?(?:{表}) (?:read|show|display|say)(?: now| next| then| {時尾})?",
+  "What (?:is|was|will be) the (?:new|final|next|ending) (?:meter |odometer )?reading"
+ ],
+ "中間": [
+  "(?:{誰大}) (?:then )?(?:travels|traveled|drives|drove|walks|walked|goes|went|uses|used|consumes|consumed|covers|covered) (?P<量>{數}) (?P<單>{單})(?P<何時>{時})?",
+  "(?P<量>{數}) (?:more )?(?P<單>{單}) (?:are|were) (?:then )?(?:{用掉})(?P<何時>{時})?"
+ ]
+}

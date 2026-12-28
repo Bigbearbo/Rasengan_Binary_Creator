@@ -1,0 +1,145 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import re
+from fractions import Fraction as F
+from functools import lru_cache
+我 = '固定加每次'
+_錢 = re.compile('(?<![\\w.])(?:\\$ ?(?P<甲>\\d+(?:\\.\\d+)?)|(?P<乙>\\d+(?:\\.\\d+)?)[- ]dollars?\\b)', re.I)
+
+@lru_cache(None)
+def 字表() -> dict:
+    import 載入
+    return {k: re.compile('(?i)\\b(?:' + '|'.join(v) + ')\\b') for k, v in 載入.表('概念/固定加每次.json').items() if k != '說明'}
+
+def _單(w: str) -> str:
+    import 詞形
+    w = {'hr': 'hour', 'hrs': 'hour'}.get(w.lower(), w.lower())
+    return 詞形.幹(w) or w
+
+def _段們(文: str) -> list:
+    出, 起 = ([], 0)
+    for m in re.finditer('(?i),? (?:plus|and|but|while|for which|that|which|where) |, |; ', 文):
+        if _錢.search(文, 起, m.start()) and _錢.search(文, m.end()):
+            出.append((起, 文[起:m.start()]))
+            起 = m.end()
+    return [*出, (起, 文[起:])]
+
+def _每什麼(段: str, m) -> str:
+    from 基本.查 import 字式
+    後 = re.match(f"(?i)(?: ?/ ?|[- ](?:[a-z]+ ){{0,3}}(?:per|for each|for every) |[- ](?:[a-z]+ )?(?:{字式('每一個')}|for (?:each|every)|an?) )([a-z]+)\\b", 段[m.end():])
+    if 後:
+        return _單(後[1])
+    頭 = re.match(f"(?i)(?:{字式('每一個')}) ([a-z]+)\\b", 段.strip())
+    return _單(頭[1]) if 頭 else ''
+
+def _誰(句: str, 底, 問: bool) -> str:
+    import 句子成分
+    import 螺旋語 as 語
+    人們 = [d for d in 語.取欄(底 or [], '詞') if d['型別'] == '人']
+    屬 = {d['號'] for d in 語.取欄(底 or [], '角') if d['角色'] == '屬'}
+    的 = [d['原形'].lower() for d in 人們 if d['號'] in 屬]
+    名 = [d['原字'] for d in 人們 if 句子成分.是人名(d['原字'])]
+    if 問:
+        return 的[0] if 的 else 名[0] if len(set(名)) == 1 else ''
+    頭 = min(人們, key=lambda d: int(d['位']), default=None)
+    return '' if not 頭 or len(句[:int(頭['位'])].split()) > 1 else 頭['原形'].lower() if 頭['原形'].lower() in 的 else 頭['原字'] if 頭['原字'] in 名 else ''
+
+def 讀(句: str, 底=None) -> list:
+    import 拔問
+    import 先算再問
+    import 螺旋語 as 語
+    from . import 塗掉幾成
+    表, 出 = (字表(), [])
+    文 = ' '.join(先算再問.句們(句))
+    if 塗掉幾成.塗(句, 底)[1] and (not 句.rstrip().endswith('?')):
+        return [語.行('不懂', 我, '還有幾成的折扣或稅', '')]
+    問 = 句.rstrip().endswith('?') or 拔問.是問(句)
+    誰 = _誰(句, 底, 問)
+    if 問:
+        次的 = re.search('(?i)\\b(?:how many|number of) (?!dollars?\\b)(?:more )?([a-z]+)', 文)
+        if 表['問別的'].search(文) or not (次的 or 表['問全'].search(文) or 表['問次'].search(文)):
+            return []
+        出.append(語.行('求固每', '次' if 次的 or 表['問次'].search(文) else '全', _單(次的[1]) if 次的 else '', '整' if 表['整數'].search(文) else '', '', ''))
+    段們, 錢位 = (_段們(文), [])
+    每們 = {每 for _, 段 in 段們 for m in _錢.finditer(段) if (每 := _每什麼(段, m))}
+    一個的 = (頭 := re.match('(?i)(?:an?|one|the) ([a-z]+) (?:costs?|sells for|is)\\b', 文)) and _單(頭[1]) in 每們
+    有每 = any((_每什麼(段, m) for _, 段 in 段們 for m in _錢.finditer(段)))
+    for 起, 段 in 段們:
+        們 = list(_錢.finditer(段))
+        if not 們:
+            continue
+        m = 們[0]
+        寫 = m['甲'] or m['乙']
+        錢位.append((起 + m.start(), 起 + m.end()))
+        數位 = (寫, str(起 + m.start('甲' if m['甲'] else '乙')))
+        每 = _每什麼(段, m) or (_單(頭[1]) if 一個的 and 起 == 0 else '')
+        if not 每 and re.match('(?i) (?:each|apiece)\\b', 段[m.end():]):
+            return [語.行('不懂', 我, '一個多少元，是買東西', '')]
+        if len(們) > 1 or (not 問 and 表['少掉'].search(段) and (not 表['至多'].search(段))):
+            return [語.行('不懂', 我, '一段裡兩筆錢，或是會少掉的', '')]
+        if 每 and (not 問):
+            出.append(語.行('每次', 寫, 每, 誰, *數位))
+            出 += [語.行('存進來', 寫, '', '')] if 表['存進來'].search(段) else []
+        elif 問 or (表['共到'].search(段) and (not 有每)) or 表['至多'].search(段) or (表['一共'].search(段) and (not 表['固定'].search(段))):
+            出.append(語.行('共到', 寫, '至多' if 表['至多'].search(段) else '剛好', 誰, *數位))
+        elif not 問 and re.search('(?i)\\bafter (?:\\d+|[a-z]+) [a-z]+,? $', 文[:起]) or re.match('(?i)\\W*after \\d+ [a-z]+ ', 段):
+            return [語.行('不懂', 我, f'{m[0]} 是過了那麼久以後的', '')]
+        elif 有每 or 表['固定'].search(段) or 表['手上'].search(段):
+            出.append(語.行('固定', 寫, 誰, *數位))
+            出 += [語.行('手上有', 寫, '', '')] if 表['手上'].search(段) and (not 表['固定'].search(段)) else []
+        else:
+            return [語.行('不懂', 我, f'{m[0]} 是哪一筆，看不出來', '')]
+    for m in re.finditer('(?<![\\w.$/])(\\d+(?:\\.\\d+)?)(?:[- ]([a-z]+)\\b|(?=[.?,]))', 文):
+        if any((a <= m.start() < b for a, b in 錢位)) or (re.match('\\d{4}$', m[1]) and re.search('(?i)\\b(?:since|in) $', 文[:m.start()])) or (not m[2]) or re.search('(?i)\\byears? old\\b', 文[m.start():]):
+            continue
+        什麼 = _單(m[2])
+        if 什麼 == 'time':
+            前字 = re.search('([a-z]+) $', 文[:m.start()], re.I)
+            if 文[m.end(1)] == '-' or not 前字:
+                continue
+            什麼 = _單(前字[1])
+        出.append(語.行('來幾次', m[1], 什麼, 誰, m[1], str(m.start(1))))
+    return 出
+
+class _不會(ValueError):
+    pass
+
+def 補(行們: list, 回條們=()) -> list:
+    import 螺旋語 as 語
+    try:
+        值, 怎 = _算(*(語.取欄(行們, k) for k in ('每次', '固定', '共到', '來幾次')), 語.取欄(行們, '求固每')[0], bool(語.取(行們, '手上有')), bool(語.取(行們, '存進來')))
+    except _不會 as e:
+        return [語.行('不懂', 我, str(e), '')]
+    return [語.行('補好', '求固每', str(值), 怎, 我)]
+
+def _算(每們, 固們, 到們, 次們, 求, 手上=False, 存=False) -> tuple:
+    if 手上 and (not 存):
+        raise _不會('手上有的錢，每次是多還是少，看不出來')
+    if len(每們) > 1 and len({d['每'] for d in 每們}) == 1 and (not 固們):
+        每們 = [{**每們[0], '多少': str(sum((F(d['多少']) for d in 每們)))}]
+        固們 = [{'多少': '0', '誰': ''}]
+    if len(每們) != 1 or len(固們) != 1:
+        raise _不會('不是固定一筆加上每次一樣多')
+    if len({d['誰'] for d in (*每們, *固們, *到們, *次們) if d['誰']}) > 1:
+        raise _不會('說的不是同一個人')
+    每, 固, 什麼 = (F(每們[0]['多少']), F(固們[0]['多少']), 每們[0]['每'])
+    if 求['問'] == '全':
+        if len(次們) != 1 or 到們 or 次們[0]['什麼'] != 什麼:
+            raise _不會(f'有幾個 {什麼}，說得不清楚')
+        n = F(次們[0]['幾'])
+        return (固 + 每 * n, f'{固}＋{n}×{每}')
+    if len(到們) != 1 or 次們 or 求['什麼'] not in ('', 什麼):
+        raise _不會('一共到多少，說得不清楚')
+    餘 = F(到們[0]['多少']) - 固
+    if 餘 <= 0 or 每 <= 0:
+        raise _不會('固定的比一共的還多')
+    n = 餘 / 每
+    if n.denominator != 1 and 到們[0]['怎樣'] == '至多':
+        n = F(n.numerator // n.denominator)
+    elif n.denominator != 1 and (求['整'] or 手上):
+        n = F(-(-n.numerator // n.denominator))
+    return (n, f"({到們[0]['多少']} − {固}) ÷ {每}")
+
+def 自己交代完(行們: list) -> bool:
+    import 螺旋語 as 語
+    return bool(語.取欄(行們, '補好'))

@@ -1,0 +1,36 @@
+# -*- coding: utf-8 -*-
+import inspect
+import os
+import subprocess
+import sys
+from pathlib import Path
+根 = Path(__file__).resolve().parent.parent
+os.chdir(根)
+sys.path.insert(0, str(根))
+os.environ.setdefault('詞類帳寫', '0')
+import 描述入口
+import 接基本行
+import 螺旋語 as 語
+from 概念 import 算機率
+函式 = [('行', '語.行("數", "3", "3", "10", "東西1", "幾個", "認數")', '組一行；格數不對就報錯'), ('取欄', '語.取欄(行們, "數")', '拿某一種行，變成 [{欄: 值}]。最常用'), ('拆', '語.拆(一行)', '一行 → (種, {欄: 值})'), ('改', '語.改(一行, 值="5")', '只改幾格，其他照舊'), ('取', '語.取(行們, "文")', '拿某一種行的內容，不分欄'), ('幾倍', '語.幾倍(d)', '20% 那種帶乘號的數，要乘多少')]
+基本用 = ['詞', '數', '動', '角', '旁', '用處', '修', '代']
+例句 = [('Tom has 5 pens.', 'How many pens does Tom have?'), ('Tom gives 3 pens to Ann.', 'How many pens does Ann have?'), ('Each box holds 6 cups. There are 4 boxes.', 'How many cups are there?'), ('Tom has 3 more pens than Ann. Ann has 4 pens.', 'How many pens does Tom have?'), ('Tom reads 30 pages.', 'How many pages does Tom read?'), ('5 boys and 4 girls played chess.', 'How many children played chess?'), ('A coat costs 120 dollars. It is on sale for 25% off.', 'How much does a customer pay?'), ('Tom has 20 dishes to wash. He washes 8 dishes.', 'How many dishes does he have left to wash?')]
+
+def 頁() -> str:
+    版 = subprocess.run(['git', 'log', '-1', '--format=%h %ad', '--date=format:%m-%d %H:%M'], capture_output=True, text=True, encoding='utf-8').stdout.strip()
+    欄 = 語.格式()['欄']
+    出 = [f'# 零件協議一頁（底 {版}，程式自動產生，別手改）', '', '先看這頁就能動手。看不夠再去 `白板/派工單/` 翻細的。', '', '## 1. 先問自己：要不要寫零件', '- 只是一種**說法**沒讀懂 → 不寫零件，教讀者（`概念/行成事實.py`、換說法表）。大多數是這種', '- 真的多一種**算法**（機率、排法）→ 才寫零件，照第 2 節', '- 不收：讀整題的、看別句決定要不要讀的、換了題目自己算完的', '', '## 2. 零件只有兩個函式', '| 函式 | 收什麼 | 交什麼 |', '|---|---|---|', '| `讀(句, 底)` | 一句，和這句的基本行 | 這句說的事，寫成行；不歸它就交 `[]`；看不準交 `不懂` |', '| `補(行們, 回條們=())` | 指揮給的那幾種行 | `補好` 一行、還缺什麼的 `字條`、或 `不懂` |', '', '拿不到整題，也拿不到解題器。範本是真的在跑的 `概念/算機率.py`：', '```python', *inspect.getsource(算機率.讀).rstrip().split('\n'), '```', '登記在 `概念/部件登記.json`，照「機率」那一筆抄。', '', '## 3. 能用的函式（`import 螺旋語 as 語`），只有這些', '| 寫法 | 做什麼 |', '|---|---|', *(f'| `{例}` | {說} |' for 名, 例, 說 in 函式 if hasattr(語, 名)), '', '**沒有** `語.造行`、`語.拆行`、`語.是哪種`。欄名也要照下面的表，寫錯不會有人提醒你。', '', '## 4. 你會收到的基本行（真的讀者讀的）', f'`Tom gives 3 red pens to Ann.` 讀成：', '```', *(x for x in 接基本行.基本行('Tom gives 3 red pens to Ann.') if 語.拆(x)[0] in 基本用), '```', '| 行 | 欄（照順序） |', '|---|---|', *(f"| `{k}` | {'、'.join(欄[k])} |" for k in 基本用 if k in 欄), '', '## 5. 寫進事實表的樣子（真的讀者讀的）', '先找有沒有現成的可以用，不要自己發明新的行。`x`＝問的那個數，`空1`＝這句沒寫、等指揮補，`外`＝題目沒說的別人。每一行另外要附一行 `源`（從哪句哪個字讀來的），用 `概念/行成事實.py` 的 `寫.筆.寫(…)` 會自動附', '| 句子 | 事實 | 答 |', '|---|---|---|']
+    for 身, 問 in 例句:
+        r = 描述入口.讀者自己(f'{身} {問}')
+        出.append(f"| {身} **{問}** | {'<br>'.join(('`' + x + '`' for x in [*r['行們'], *r['問行們']] if x.startswith('(') and (not x.startswith('(源'))))} | {(r['答'] if r['判'] == '答' else '不會：' + str(r['因'])[:40])} |")
+    事 = [(k, d) for k, d in 語.版本表()['詞'].items() if d.get('參')]
+    出 += ['', f'全部 {len(事)} 種事實和它的格子：' + '；'.join((f"`{k}`（{'、'.join(d['參'])}）" for k, d in 事)), '', '## 6. 交件前跑這三個，少一個就不算交件', '| 指令（在 語法模組 資料夾） | 要看到 |', '|---|---|', '| `python 工具/叫了沒有的.py 你改的檔…` | `叫了沒有的 0 處` |', '| `python 工具/讀者跑檔.py 你的題.txt`（一行一題：`答案\\|題目`） | 真的讀者幾題對。**自己捏行來測的不算** |', '| `python 工具/守設計.py 看 <你的語法模組> --比 <底的語法模組>` | 沒有新的「擋」 |', '', '題目要換 5 個沒見過的動詞、加 3 句長得像但意思不同的。報告第一行寫：`讀者跑公開 200 句 幾→幾`。', '', '## 7. 找東西', '- 有沒有人寫過：`python 工具/查模組.py "drove out"`', '- 現在的底、誰在做什麼：`白板/現在狀態.md`', '- 分工：`白板/派工單/真題只差一句_分工_1227.md`', '- 還是找不到就在群組 @終端機 Claude 問，別猜']
+    return '\n'.join(出) + '\n'
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    文 = 頁()
+    if len(sys.argv) > 1:
+        Path(sys.argv[1]).write_text(文, encoding='utf-8', newline='\n')
+        print(f'寫好 {sys.argv[1]}，{len(文)} 字')
+    else:
+        print(文)

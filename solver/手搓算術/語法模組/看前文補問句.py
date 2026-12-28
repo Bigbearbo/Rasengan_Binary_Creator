@@ -1,9 +1,20 @@
 # -*- coding: utf-8 -*-
+import json
 import re
+from functools import lru_cache
+from pathlib import Path
+import 一塊地的兩格
+import 一塊地的幾格
+import 一樣的幾塊
+import 改過的地
+import 一塊裡的一塊
+import 拔問
+import 數詞
 import 詞形
 from 基本.查 import 用處的字
 _冠 = "(?:[Tt]he|[Aa]n?|[Hh]is|[Hh]er|[A-Z][a-z]+'s)"
 _多大 = re.compile(f'^(?P<名>{_冠} [a-z]+(?: [a-z]+)?) (?:is|was) \\d[\\d.]*[- ][a-z]+ (?P<形>long|wide|tall|high|deep)\\b')
+_多久 = re.compile(f'^(?P<名>{_冠} [a-z]+(?: [a-z]+)?) (?:takes?|took|lasts?|lasted|(?:is|was)(?=.* long\\b)) \\d[\\d.]*[- ](?:second|minute|hour|day|week)s?(?: long)?\\.$')
 _比 = {'longer': {'long'}, 'wider': {'wide'}, 'taller': {'tall', 'high'}, 'higher': {'tall', 'high'}, 'deeper': {'deep'}, 'shorter': {'long', 'tall', 'high'}, 'narrower': {'wide'}}
 _鋪的 = '(?:carpet|carpeting|flooring|tile|grass|sod|turf|fabric|cloth|wallpaper|paper)'
 
@@ -11,11 +22,16 @@ def _the(名: str) -> str:
     return re.sub('^(?:[Aa]n?|[Tt]he) ', 'the ', 名)
 
 def _跟誰比(問, 身們):
-    m = re.fullmatch(f"How (?:much|many [a-z]+) (?P<比>{'|'.join(_比)}) is (?P<甲>(?:the|his|her|[A-Z][a-z]+'s) [a-z]+(?: [a-z]+)?)\\?", 問)
+    m = re.fullmatch(f"How (?:much|many [a-z]+) (?P<比>{'|'.join(_比)}) (?:is|was|(?P<做>does|did)) (?P<甲>(?:the|his|her|[A-Z][a-z]+'s) [a-z]+(?: [a-z]+)??)(?(做) (?:take|last))\\?", 問)
     if not m:
         return 問
-    們 = list(dict.fromkeys((_the(k['名']) for s in 身們 if (k := _多大.match(s)) and k['形'] in _比[m['比']])))
+    們 = list(dict.fromkeys((_the(k['名']) for s in 身們 if m['做'] is None and (k := _多大.match(s)) and (k['形'] in _比[m['比']]) or ((k := _多久.match(s)) and 'long' in _比[m['比']]))))
     return f"{問[:-1]} than {next((x for x in 們 if x != m['甲']))}?" if len(們) == 2 and m['甲'] in 們 else 問
+
+def _跟另一塊比(問, 身們):
+    m = re.fullmatch('(?:How much|By how much) (?P<比>greater|larger|smaller|less|more|bigger) is the (?P<哪種>area|perimeter|volume) of the (?P<樣>[a-z]+) (?P<名>[a-z]+)\\?', 問)
+    們 = {k['樣'] for s in 身們 if m and (k := re.match(f"^(?:An?|The) (?P<樣>[a-z]+) {m['名']} (?:is|has|measures)\\b", s))}
+    return f"{問[:-1]} than the {m['哪種']} of the {({*們} - {m['樣']}).pop()} {m['名']}?" if m and len(們) == 2 and (m['樣'] in 們) else 問
 
 def _誰合起來(問, 身們):
     m = re.fullmatch('What is the (?P<合>[a-z]+) (?P<哪種>volume|surface area|area)(?P<尾> in [a-z ]+)?\\?', 問)
@@ -27,6 +43,9 @@ def _誰合起來(問, 身們):
     return f"What is the {m['合']} {m['哪種']} of the {們.pop()}{m['尾'] or ''}?" if len(們) == 1 else 問
 
 def _沒蓋到(問, 身們):
+    if (m := re.fullmatch('What is the area of the (?P<整>path|ring|walkway|border|frame|track)(?: alone| itself| only)?\\?', 問)):
+        們 = {k['小'] for s in 身們 if (k := re.match(f"^A circular (?P<小>[a-z]+) in the {m['整']} has a radius\\b", s))}
+        return f"How much of the {m['整']} is not covered by the {們.pop()}?" if len(們) == 1 else 問
     m = re.fullmatch('How much (?:of the )?(?P<整>wall|floor|garden|yard|lawn|field|room|page) is (?:left to (?:paint|cover|tile|carpet|mow)|not covered|uncovered)\\?', 問)
     if not m:
         return 問
@@ -41,12 +60,14 @@ def _換說法(問, 身們):
     if (m := re.fullmatch('How (?:much water|many cubic [a-z]+(?: of [a-z]+)?) (?:does|can|will) (?P<誰>it|the [a-z]+) hold\\?', 問)) and len([s for s in 身們 if re.search('\\d [a-z]+ (?:long|wide|deep|high|tall)\\b.*\\d [a-z]+ (?:long|wide|deep|high|tall)\\b.*\\d [a-z]+ (?:long|wide|deep|high|tall)\\b', s)]) == 1 and (not re.search('(?i)\\b(?:liters?|gallons?|milliliters?|full|filled)\\b', ' '.join(身們))):
         單 = re.search('cubic [a-z]+', 問)
         return f"What is its volume{(' in ' + 單[0] if 單 else '')}?" if m['誰'] == 'it' else f"What is the volume of {m['誰']}{(' in ' + 單[0] if 單 else '')}?"
+    if (m := re.fullmatch('How many (?P<甲>(?P<名>[a-z]+?)s?(?P<又> of [a-z]+)?) (?:are|will be) needed\\?', 問)) and any((re.match(f"^Each {m['名']}{m['又'] or ''} covers \\d", s) for s in 身們)):
+        return f"How many {m['甲']} are needed to cover it?"
     if re.fullmatch('How long are they (?:end to end|together|altogether|in all|in total)\\?', 問) and (k := [w[1] for s in 身們 for w in re.findall('^(?:The )?([A-Za-z]+|\\d+) ([a-z]+s) are each ', s)]) and (len(k) == 1):
         return f'How long are the {k[0]} in total?'
     return 問
 
 def 補(問: str, 身們: list) -> str:
-    for 換 in (_誰合起來, _跟誰比, _沒蓋到, _換說法):
+    for 換 in (_誰合起來, _跟誰比, _跟另一塊比, _沒蓋到, _換說法):
         if (新 := 換(問, 身們)) != 問:
             return 新
     return 問
@@ -59,12 +80,21 @@ def 分隊(句: str) -> str:
     return f"There are {m['誰']}." if m else 句
 _幾個一樣 = re.compile('(?:There are|(?:[A-Z][a-z]+|He|She|They) (?:has|have|had)) (?P<幾>\\d+) (?P<樣>identical|equal|equal-sized|same-sized|congruent) (?P<誰>[a-z]+)\\.')
 _合起來 = re.compile('(?:Their|The) (?P<合>total|combined) (?P<哪種>area|volume|length) is (?P<多>\\d[\\d.]*(?: [a-z ]+)?)\\.')
+_沒蓋子 = re.compile('(?P<誰>It|(?:The|An?) (?:[a-z]+ )?[a-z]+) (?:has no (?:lid|top|cover)\\.|(?:without a|with no) (?:lid|top|cover) (?P<又>(?:is|has|measures) .+))')
 _一條 = re.compile('(?:An?|The) (?:piece of )?(?P<誰>wire|string|rope|ribbon|cord|fence|chain) (?:is|has a length of|that is) (?P<多>\\d[\\d.]* [a-z]+)(?: long)?\\.')
 _折成 = re.compile('(?P<誰>It|The [a-z]+) is (?:bent|shaped|folded|formed|made) into an? (?P<形>(?:equilateral )?(?:square|rectangle|triangle))(?: (?:that|which) (?P<又>(?:is|has) .+))?\\.')
 _繞 = re.compile('(?P<誰走>(?:[A-Z][a-z]+|He|She) (?:walks|walked|runs|ran|jogs|jogged|bikes|biked|rides|rode)) (?P<幾次>once|twice|\\d+ times) around an? square (?P<地>[a-z]+)\\.')
 _每邊 = re.compile('Each side(?: of the [a-z]+)? is (?P<多>\\d[\\d.]* [a-z]+)(?: long)?\\.')
 
 def _合成一句(句們: list) -> list:
+    for i in range(len(句們)):
+        if (m := _沒蓋子.fullmatch(句們[i])):
+            if m['又']:
+                return [*句們[:i], f"An open {m['誰'].split(' ', 1)[1]} {m['又']}", *句們[i + 1:]]
+            if not i and len(句們) > 1 and re.match(f"^(?:It|The {m['誰'].split()[-1]}) (?:is|has|measures) ", 句們[1]):
+                return [f"An open {m['誰'].split(' ', 1)[-1]} {(句們[1].split(' ', 1)[1] if 句們[1].startswith('It ') else 句們[1].split(' ', 2)[2])}", *句們[2:]]
+            if i and re.match(f"^An? (?:[a-z]+ )*{m['誰'].split()[-1]} (?:is|has|measures)\\b", 句們[0]) or (i and m['誰'] == 'It'):
+                return [re.sub('^An? ', 'An open ', 句們[0]), *句們[1:i], *句們[i + 1:]]
     for i in range(len(句們) - 1):
         if (甲 := _幾個一樣.fullmatch(句們[i])) and (乙 := _合起來.fullmatch(句們[i + 1])):
             return [*句們[:i], f"{甲['幾']} {甲['樣']} {甲['誰']} have a {乙['合']} {乙['哪種']} of {乙['多']}.", *句們[i + 2:]]
@@ -74,10 +104,73 @@ def _合成一句(句們: list) -> list:
         if (甲 := _繞.fullmatch(句們[i])) and (乙 := _每邊.fullmatch(句們[i + 1])):
             return [*句們[:i], f"A square {甲['地']} has sides of {乙['多']}.", f"{甲['誰走']} around the {甲['地']} {甲['幾次']}.", *句們[i + 2:]]
     return 句們
+_派 = re.compile('(?i)\\(?\\b(?:us(?:e|ing)|tak(?:e|ing)|let(?:ting)?|assum(?:e|ing)|with) (?:(?:the )?(?:value )?(?P<一>\\d+/\\d+|\\d+\\.\\d+|\\d+) (?:for|as) (?:pi|π)|(?:the value of )?(?:pi|π) (?:=|≈|as|to be|be|equal to|is) (?P<二>\\d+/\\d+|\\d+\\.\\d+|\\d+))(?P<尾>\\.?\\)|\\.(?!\\d)|,| to (?=[a-z]))? ?')
+
+def _圓周率放前面(題: str) -> str:
+    們 = list(_派.finditer(題))
+    if len(們) != 1:
+        return 題
+    m, 值 = (們[0], 們[0]['一'] or 們[0]['二'])
+    餘 = (題[:m.start()] + 題[m.end():]).strip()
+    餘 = 餘[:m.start()] + 餘[m.start():m.start() + 1].upper() + 餘[m.start() + 1:] if m['尾'] in (',', ' to ') else 餘
+    import 題文正規
+    句們 = 題文正規.切句(餘)
+    if not 句們 or re.search('(?i)\\bpi\\b|π', 餘):
+        return 題
+    return ' '.join([*句們[:-1], f'Use pi = {值}.', 句們[-1]])
+
+@lru_cache(None)
+def _說法() -> dict:
+    巨 = {'＜名＞': '[a-z]+(?: [a-z]+){0,2}', '＜量＞': '\\d[\\d.]*(?:/\\d+)? (?:square |cubic )?[a-z]+', '＜數＞': '\\d[\\d.]*(?:/\\d+)?'}
+
+    def 展(式):
+        for k, v in 巨.items():
+            式 = 式.replace(k, v)
+        return re.compile(式)
+    表 = json.loads(Path(__file__).with_name('幾何換說法.json').read_text(encoding='utf-8'))
+    return {k: [(展(式), 成) for 式, 成, _ in 表[k]] for k in ('說', '問')}
+
+def 換說法(句: str, 哪: str) -> str:
+    for 式, 成 in _說法()[哪]:
+        if (m := 式.fullmatch(句)):
+            乙 = (m.groupdict().get('乙') or '').strip().removeprefix('of ')
+            for 記, 字 in (('＜代或乙＞', m.groupdict().get('代') or 乙), ('＜它或乙＞', 乙 or 'it'), ('＜乙名＞', 乙.removeprefix('the ')), ('＜乙首＞', 乙)):
+                成 = 成.replace(記, 字)
+            新 = m.expand(成)
+            新 = re.sub('(?:^|(?<=\\. ))[a-z]', lambda x: x[0].upper(), 新)
+            新 = re.sub('(?<=[a-z] )(?:A|The|An)(?= )', lambda x: x[0].lower(), 新).replace('twice times', '2 times').replace(' a area ', ' an area ')
+            if 哪 == '說':
+                return 新
+            句 = 新
+    return 句
+_夾重 = re.compile('(?P<前>.*\\b(?P<幾>\\d+|[a-z]+) (?P<誰>[a-z]+s)),? (?:weighing|that weigh|each weighing|that each weigh) (?P<多>\\d[\\d.]*(?:/\\d+)? [a-z]+)(?: each| apiece)?(?P<末>[?.])')
+
+def _夾的多重(問: str) -> list:
+    m = _夾重.fullmatch(問)
+    if not m or not (m['幾'].isdigit() or 數詞.一到(20).get(m['幾'])) or (' each' not in 問 and ' apiece' not in 問):
+        return [問]
+    return [f"Each {詞形.幹(m['誰'])} weighs {m['多']}.", m['前'] + m['末']]
 
 def 照題(題: str) -> str:
     import 題文正規
+    題 = re.sub('(?i)\\bhalf[- ]circles?\\b', 'semicircle', _圓周率放前面(題))
     句們 = 題文正規.切句(題)
+    if (令 := re.match(f"{拔問._或('命令')} (?=the [a-z])", 句們[-1], re.I)):
+        句們[-1] = 'Find ' + 句們[-1][令.end():]
+    if (如 := re.fullmatch('If (the .+?), (by how (?:many|much) .+)', 句們[-1])):
+        句們[-1:] = [如[1][0].upper() + 如[1][1:] + '.', 如[2][0].upper() + 如[2][1:]]
+    句們[-1:] = _夾的多重(句們[-1])
+    句們 = 一樣的幾塊.照題(一塊地的兩格.照題(一塊地的幾格.照題(改過的地.照題(一塊裡的一塊.照題(句們)))))
+    if (換 := [*(換說法(s, '說') for s in 句們[:-1]), 換說法(句們[-1], '問')]) != 句們:
+        句們 = 題文正規.切句(' '.join(換))
+    if 句們[-1].endswith(' of the other?') and (m := re.search('\\bof the ([a-z]+) than ', 句們[-1])):
+        形們 = {*re.findall('\\b(square|rectangle|triangle|circle)\\b(?! (?:meters?|feet|foot|inch|inches|yards?|centimeters?|miles?|kilometers?)\\b)', ' '.join(句們[:-1]).lower())} - {m[1]}
+        句們[-1] = 句們[-1].replace('the other?', f'the {形們.pop()}?') if len(形們) == 1 else 句們[-1]
+    if (m := re.fullmatch('Which (?:one |shape |figure )?has (?:the|a) (?:larger|greater|bigger|smaller) (area|perimeter),? and by how (?:much|many .+)\\?', 句們[-1])):
+        形們 = list(dict.fromkeys(re.findall('\\b[Aa] (square|rectangle|triangle|circle) (?:has|is)\\b', ' '.join(句們[:-1]))))
+        句們[-1] = f'What is the difference in {m[1]} between the {形們[0]} and the {形們[1]}?' if len(形們) == 2 else 句們[-1]
+    if ' '.join(句們) != ' '.join(題.split()):
+        題 = ' '.join(句們)
     if len(句們) < 2 or not 句們[-1].endswith('?'):
         return 題
     新 = [*map(分隊, _合成一句(句們[:-1])), 補(句們[-1], 句們[:-1])]

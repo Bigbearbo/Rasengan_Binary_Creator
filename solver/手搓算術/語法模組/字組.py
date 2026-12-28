@@ -2,16 +2,20 @@
 import json
 import os
 import re
+import time
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _快 = {}
 
 def 表():
+    if _快 and time.monotonic() < _快['下次看']:
+        return _快['表']
     p = os.path.join(_HERE, '介面', '組塊表.json')
     k = os.path.getmtime(p)
     if _快.get('k') != k:
         _快.clear()
         _快['表'] = json.load(open(p, encoding='utf-8')).get('字組', {})
         _快['k'] = k
+    _快['下次看'] = time.monotonic() + 1
     return _快['表']
 
 def 字(組, *, 表快照=None):

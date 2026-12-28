@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import 螺旋語 as 語
 import json
 import re
 from pathlib import Path
@@ -7,10 +8,12 @@ import 移轉字
 import 詞形
 from 基本 import 查
 from 移轉字 import 動詞表
+from 基本.共用 import 表 as 在的字
 from 基本.分筆 import 代替的字
 from 基本.查 import 動作類, 用處的字
 from 讀者寫行 import 一句, 名字, 字表
 字 = {**移轉字.字, **json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))}
+字['介詞'] = [*dict.fromkeys([*字['介詞'], *(w for w in 在的字()['在的介詞'] if w not in ('past', 'across'))])]
 _詞式 = re.compile("(?:Mrs?|Ms|Dr)\\.|[A-Za-z]+(?=n't\\b)|n't\\b|[A-Za-z]+(?:-[A-Za-z]+)*(?:'s\\b)?|[^\\sA-Za-z]")
 
 class _不懂(Exception):
@@ -93,6 +96,9 @@ def 讀(句: str) -> list:
         return []
     if 低 & {'nobody', 'noone', 'neither', 'nothing', 'everyone', 'everybody', 'someone', 'anyone'} or 低 >= {'no', 'one'} or 低 & {'discount', 'discounts'}:
         return []
+    from 常識 import 結果
+    if any((w.低 in 結果.對錯字() and (後 is None or 後 == ',' or 後.低 in ('and', 'but', 'out', 'on', 'in')) and any((x.數 for x in 們[max(0, i - 2):i])) for i, (w, 後) in enumerate(zip(們, [*們[1:], None])))):
+        return []
     if (換 := 代替的字.search(句)) and 換['物'][0].isalpha():
         return 筆.不懂('instead')
     if 們 and 們[0].低 == 'no' and (動[0] > 1):
@@ -107,6 +113,8 @@ def 讀(句: str) -> list:
         if (已 := next((w for w in 們 if w.低 == 'already'), None)):
             raise _不懂(已)
         if (沒 := next((w for w, 前 in zip(們, [None, *們]) if w.低 in 字['沒發生'] and (not (w.低 == 'going' and 前 and (前.低 not in 字['被動'])))), None)):
+            if (位 := __import__('占位讀者').讀(句)) and (not any((x.startswith('不懂') for x in 位))):
+                return []
             raise _不歸 if re.search('\\b(?:is|are|was|were) not broken\\b', 句) else _不懂(沒)
         事們 = 拆事(們)
         if any((詞形.動詞原形(str(w).lower()) in 字['受詞是收的人'] + 字['挑人不是多了人'] for w in 們)) and _給的是人(句):
@@ -338,6 +346,8 @@ def 讀後(們, i, 事) -> int:
             if w.數:
                 事['依'] = (*事['依'], w.數)
             w.說, i = ('哪些', i + 1)
+        elif w.低 == 'up' and '值' not in 事 and (i + 1 < len(們)) and 們[i + 1].數 and i and (not 動詞表().get(f'{們[i - 1].低} up')):
+            raise _不歸
         elif w.低 in 字['介詞']:
             i = 讀介(們, i, 事)
         elif '值' not in 事 and '物主' not in 事 and re.fullmatch("[A-Z][a-z]+'s", w) and (i + 1 < len(們)) and 們[i + 1].數:
@@ -374,7 +384,15 @@ def _像人(段) -> bool:
         return False
     return 段[0][0].isupper() or 低 in (['him'], ['her'], ['them'], ['x']) or (低[0] in 字['限'] and len(段) > 1)
 
+def _進了哪裡(句: str) -> tuple:
+    import 接基本行
+    行 = 接基本行.基本行(句)
+    詞 = {d['號']: d for d in 語.取欄(行, '詞')}
+    到 = [詞[r['誰']] for r in 語.取欄(行, '角') if r['角色'] == '到' and r['依據'] in ('into', 'onto') and (r['誰'] in 詞)]
+    return (int(到[0]['位']), int(到[0]['位']) + len(到[0]['原字'])) if len(到) == 1 else ()
+
 def 讀物(們, i, 事) -> int:
+    from 大類小類 import 是一種
     量 = 們[i]
     事['值'], 事['物'], 事['份'], n = (量, [], False, len(們))
     i += 1
@@ -416,7 +434,7 @@ def 讀物(們, i, 事) -> int:
 
     def 時尾(i):
         return i + 1 < n and 們[i].低 in ('last', 'this', 'next') and (們[i + 1].低 in 字['時間'])
-    while not (名 and 名[0].低 in 字['物代']) and i < n and (not 時尾(i)) and re.fullmatch('[A-Za-z][A-Za-z-]*', 們[i]) and (not 們[i].數) and (們[i].低 not in {*字['介詞'], *_接, *字['時間'], *字['小詞'], *字['助動'], *字['人代']}):
+    while not (名 and 名[0].低 in 字['物代']) and i < n and (not 時尾(i)) and (not (們[i].低 == 'down' and i + 1 < n and (們[i + 1].低 in ('a', 'an', 'the')))) and re.fullmatch('[A-Za-z][A-Za-z-]*', 們[i]) and (not 們[i].數) and (們[i].低 not in {*字['介詞'], *_接, *字['時間'], *字['小詞'], *字['助動'], *字['人代']}):
         名.append(們[i])
         i += 1
     if len(名) > 1 and 名[-1].低 == 'more':
@@ -434,6 +452,8 @@ def 讀物(們, i, 事) -> int:
             名.append(們[i])
             i += 1
     elif i + 1 < n and 們[i].低 == 'of' and 名:
+        if 們[i + 1].低 in 字['物代'] and 是一種(詞形.幹(名[-1].低) or 名[-1].低, 'representation'):
+            raise _不歸
         名 = [*名, *們[i:i + 3]]
         i += 3
     if 量.startswith('$') and [w.低 for w in 名[:2]] == ['worth', 'of'] and (事['動'].split()[0] in 字['花錢買']):
@@ -444,6 +464,10 @@ def 讀物(們, i, 事) -> int:
     事['物'] = 名
     return i
 
+def _要做的(們, i) -> bool:
+    from 基本.剖 import 剖
+    return any((t.text == 'to' and t.pos_ == 'PART' and (後.text == 們[i + 1]) and (後.pos_ == 'VERB') for 文 in [剖(' '.join(們))] for t, 後 in zip(文, 文[1:])))
+
 def 讀介(們, i, 事) -> int:
     介, k = (們[i].低, i + 1)
     事['介'] = 事.get('介') or 介 not in ('to', 'from', 'by')
@@ -452,9 +476,11 @@ def 讀介(們, i, 事) -> int:
     段, 低 = (們[i + 1:k], [w.低 for w in 們[i + 1:k]])
     if not 段:
         raise _不懂(' '.join(們[i:]))
+    if 介 in ('out', 'up') and 段[0].數 and i and 詞形.動詞原形(們[i - 1].低):
+        raise _不歸
     if 介 == 'before' and len(段) > 1 and (低[-2] in __import__('概念.價錢', fromlist=['x']).字表()['價名']) and __import__('概念.價錢', fromlist=['x']).向(詞形.動詞原形(低[-1]) or 低[-1], True):
         raise _不懂(' '.join(們[i:k]))
-    if 介 == 'to' and len(段) > 1 and 段[0].islower() and (低[0] not in 字['限']) and 詞形.查動詞(低[0]):
+    if 介 == 'to' and 段[0].islower() and (低[0] not in 字['限']) and 詞形.查動詞(低[0]) and (len(段) > 1 or _要做的(們, i)):
         if 事['動'] == 'use' or any((w.數 for w in 段)):
             raise _不懂(' '.join(們[i:k]))
         _看('為了什麼', 們[i:k])
@@ -616,7 +642,8 @@ def 寫(筆, 事):
     elif not 主 and (not 給):
         if 事['被'] and 動頭 not in ('bring', 'plant') and (事['值'] != 'x') and (動作類(動頭) in ('拿到', '用錢換進來')) and 事['物'] and ({*用處的字('又一份')} & {*筆.句[事['值'].起:事['物'][-1].止].lower().split()}):
             raise _不懂(事['動'])
-        來, 去 = ('外', 筆.空('人')) if 動頭 in ('bring', 'plant') or 動作類(動頭) == '做出' or (事['值'] == 'x' and 動頭 not in 字['花錢買']) else (筆.空('人'), '外')
+        進 = _進了哪裡(筆.句) if 事['被'] else ()
+        來, 去 = ('外', 筆.名(*進)) if 進 else ('外', 筆.空('人')) if 動頭 in ('bring', 'plant') or 動作類(動頭) == '做出' or (事['值'] == 'x' and 動頭 not in 字['花錢買']) else (筆.空('人'), '外')
     else:
         去 = _人(筆, 主) if 主 else '外'
         來 = _人(筆, 給) if 給 else 筆.空('人') if 事.get('回') or 事['動'] in 字['一定有對方'] or (事['動'] in 字['從別人手上'] and (事['被'] or _來拿(主))) or (事['物'] and 事['物'][-1].低 in 字['物代']) or (事.get('那堆的') and (not 事.get('直接'))) else '外'
@@ -626,7 +653,10 @@ def 寫(筆, 事):
     物 = 物段[0].數 if 物段 and 物段[0] == 'x' else 筆.空('東西', 物段[-1].起, 物段[-1]) if 物段 and 物段[-1].低 in 字['物代'] else 筆.名(事['值'].起, 事['值'].起 + 1) if not 物段 and 事['值'].startswith('$') else 筆.名(物段[0].起, 物段[-1].止) if 物段 else 筆.空('東西')
     量 = 事['值']
     值 = 筆.空('數') if 事.get('整批') else 量.數 if 量.數 and 量.數.值 is not None and ('留' not in 事) else 筆.空('數', 量.起, 'all but' if '留' in 事 and 筆.句.startswith('all but', 量.起) else 量)
-    依 = (*事['依'], *(筆.名(m.start(), m.end()) for m in re.finditer('\\b(?:altogether|in total|in all|(?<=\\s)(?:' + '|'.join(字表()['指前面那裡的字']) + '))\\b', 筆.句)))
+    依 = (*事['依'], *(筆.名(m.start(), m.end()) for m in re.finditer('\\b(?:altogether|in total|in all|a total of|(?<=\\s)(?:' + '|'.join(字表()['指前面那裡的字']) + '))\\b', 筆.句)))
+    import 文法部件
+    if 事['物'] and 文法部件.只是煮熟(動頭, 詞形.幹(事['物'][-1].低) or 事['物'][-1].低):
+        raise _不歸
     if 其中幾個(事) and 動作類(動頭) == '做出':
         raise _不懂(事['動'])
     if 事['動'] == 'find' and 其中幾個(事):

@@ -1,0 +1,80 @@
+{
+ "說明": "算利息.py 用的字（視窗opus2號 2026-12-28）。每一格是幾種說法；要多認一種就加一個。",
+ "單利": [
+  "simple",
+  "of (?:the|its|his|her) (?:original|initial|starting)",
+  "not compounded"
+ ],
+ "複利": [
+  "compound(?:ed|s|ing)?",
+  "interest on (?:the )?interest"
+ ],
+ "本金": [
+  "loans?",
+  "borrow(?:s|ed)?",
+  "lends?",
+  "lent",
+  "invest(?:s|ed|ment)?",
+  "deposit(?:s|ed)?",
+  "principal",
+  "puts?",
+  "placed?",
+  "places",
+  "opens?",
+  "opened",
+  "starts? with",
+  "started with",
+  "account (?:has|had|holds|held)",
+  "savings"
+ ],
+ "又動了": [
+  "withdr[ae]ws?",
+  "adds?",
+  "added",
+  "repays?",
+  "repaid",
+  "another",
+  "more",
+  "later"
+ ],
+ "問息": [
+  "interest"
+ ],
+ "問全": [
+  "balance",
+  "in (?:the|his|her|their|that) (?:account|bank)",
+  "pay back",
+  "repay",
+  "owe",
+  "in (?:the )?bank",
+  "worth",
+  "total amount(?! of interest)",
+  "final amount",
+  "have"
+ ],
+ "連本帶利": [
+  "(?:with|including|plus|and) (?:the |all )?interest"
+ ],
+ "問別的": [
+  "rate",
+  "percent(?:age)?",
+  "principal",
+  "how long",
+  "how many years",
+  "originally",
+  "at first",
+  "each",
+  "per (?:year|month)",
+  "every"
+ ],
+ "每期": {
+  "yr": "year",
+  "annually": "year",
+  "annual": "year",
+  "yearly": "year",
+  "monthly": "month",
+  "weekly": "week",
+  "daily": "day",
+  "quarterly": "quarter"
+ }
+}

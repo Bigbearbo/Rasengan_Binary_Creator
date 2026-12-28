@@ -279,6 +279,7 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
     全, (讀, 事), 方 = (檔們(根, 限), 讀者名(Path(名單) if 名單 else 母), 方言們(母))
     類 = None
     頭們, 重 = 行頭表(母)
+    動作字 = 共用動作字(母)
 
     def 記(名, f, 行, 鍵, 話):
         if 名 not in 表['例外'].get(Path(f.相).name, []) and '守設計放行' not in (f.行[行 - 1] if isinstance(行, int) and 0 < 行 <= len(f.行) else ''):
@@ -287,10 +288,21 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
         頭, 重 = 行頭表(根)
         出 += [{'規則': '一種行兩個意思', '檔': '螺旋語版本表.json', '行': k, '鍵': f"{k}:{'、'.join(v or [])}", '話': f"{k}：{'、'.join(v or ['沒寫欄'])}", '文': k} for k, v in 頭.items()]
         出 += [{'規則': '一種行兩個意思', '檔': '螺旋語版本表.json', '行': k, '鍵': '重:' + k, '話': f'{k} 在表裡寫了兩次，後面的把前面的蓋掉', '文': '重:' + k} for k in 重]
+    if (限 is None or '描述入口.json' in 限) and (根 / '描述入口.json').exists():
+        for 名 in json.loads((根 / '描述入口.json').read_text(encoding='utf-8')).get('先問一題', []):
+            出.append({'規則': '零件拿著解題器', '檔': '描述入口.json', '行': 名, '鍵': 名, '話': f'{名} 收整題＋解題器', '文': 名})
+    import importlib.util
+    叫檔 = importlib.util.spec_from_file_location('叫了沒有的', Path(__file__).with_name('叫了沒有的.py'))
+    叫沒有 = importlib.util.module_from_spec(叫檔)
+    叫檔.loader.exec_module(叫沒有)
+    叫沒有.換根(母)
     for 相, f in 全.items():
         幹 = Path(相).stem
+        if f.樹:
+            for 行, 模, 名 in 叫沒有.查(根 / 相):
+                記('叫了沒有的函式', f, 行, f'{模}.{名}', f'{模} 裡沒有 {名}')
         是讀, 是家 = (幹 in 讀 or 幹 in 事, 家.search(相))
-        if f.樹 and (相.startswith('概念/') or (幹.endswith('部件') and 幹 != '文法部件')) and (not 幹.startswith('試算_')):
+        if f.樹 and (相.startswith('概念/') or (幹.endswith('部件') and 幹 != '文法部件')):
             for 行, 式 in 比英文字(f):
                 記('部件自己比英文字', f, 行, 式, 式[:90])
             for 名, 行, 段 in 不走協議(f):
@@ -310,6 +322,11 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
         if f.樹 and 列小字的檔.search(相) and (not 幹.startswith('測試_')):
             for 行, 用處, 們 in 自己列小字(f, 母):
                 記('零件自己列小字', f, 行, f"{用處}:{' '.join(們)}", f"{'、'.join(們)}（{用處}）")
+        if not 幹.startswith('測試_'):
+            for 行, 話 in 伸手拿的(f, 母) if f.樹 else ():
+                記('伸手拿別人的內部', f, 行, 話, 話)
+            for 行, 們 in 又開動詞表(f, 動作字):
+                記('又開一張動詞表', f, 行, ' '.join(們), f"{'、'.join(們[:8])}{('…' if len(們) > 8 else '')}（{len(們)} 個字共用表都有）")
         if 是讀 or (f.樹 and 相.startswith('概念/') and (not 幹.startswith('測試_'))):
             if 類 is None:
                 try:
@@ -354,12 +371,12 @@ def 查(根: Path, 限=None, 母: Path=None, 名單: Path=None) -> list:
         if f.樹:
             for 行, 名 in 寫兩次的表(f):
                 記('同一張表寫兩次', f, 行, 名, f'{名} 整張設了兩次，前面那張不算數')
-            if 零件的檔.search(相) and (not 幹.startswith('試算_')):
+            if 零件的檔.search(相):
                 for 行, 段 in 看全表(f):
                     記('零件看全表', f, 行, 段, 段[:90])
             for 行, 在, 名 in 同名的(f):
                 記('同一層兩個同名函式', f, 行, f'{在}.{名}', f'{在} 裡的 {名} 寫了兩次，前面那個不會跑')
-            if 拆名字的檔.search(相) and (not 幹.startswith('試算_')):
+            if 拆名字的檔.search(相):
                 for 名, 行, 段 in 又做一次文法(f):
                     記(名, f, 行, 段, 段[:90])
             for 行, s in f.字串們():
@@ -411,6 +428,40 @@ def 自己列小字(f: 檔, 母: Path):
             同 = sorted(用處[名] & 字)
             if len(同) > 1 and len(同) * 2 >= len(字):
                 yield (n.lineno, 名, 同)
+
+def 共用動作字(母: Path) -> set:
+    出 = set()
+    for 名 in ('移轉_得失.jsonl', '移轉_不動帳.jsonl', '移轉_動詞列.jsonl'):
+        for 根 in (母, Path(__file__).resolve().parents[1]):
+            if (p := (根 / '英文階梯' / '概念表_分' / 名)).exists():
+                出 |= {d['詞'].lower() for d in (json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.startswith('{')) if str(d.get('細類')).startswith('移轉·') and str(d.get('詞', '')).isascii()}
+                break
+    return 出
+
+def 又開動詞表(f: 檔, 共用: set):
+    for 行, s in f.字串們():
+        字 = {w.strip().lower() for w in (s.split(' | ') if ' | ' in s else s.split() if re.fullmatch('[a-z]+(?: [a-z]+){3,}', s) else [])} - {''}
+        同 = sorted(字 & 共用)
+        if len(同) >= 4 and len(同) * 2 > len(字):
+            yield (行, 同)
+
+def 伸手拿的(f: 檔, 母: Path):
+    我 = f.相.rsplit('/', 1)[-1][:-3].removeprefix('試算_')
+    名 = {}
+
+    def 是別支(模: str) -> bool:
+        return 模.split('.')[-1].removeprefix('試算_') != 我 and (母 / (模.replace('.', '/') + '.py')).exists()
+    for n in ast.walk(f.樹):
+        if isinstance(n, ast.Import):
+            名.update({a.asname or a.name.split('.')[0]: a.name for a in n.names})
+        elif isinstance(n, ast.ImportFrom) and n.module and (not n.level):
+            for a in n.names:
+                名[a.asname or a.name] = f'{n.module}.{a.name}'
+                if a.name.startswith('_') and 是別支(n.module):
+                    yield (n.lineno, f"{n.module.split('.')[-1]}.{a.name}")
+    for n in ast.walk(f.樹):
+        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and (n.value.id in 名) and n.attr.startswith('_') and (not n.attr.startswith('__')) and 是別支(名[n.value.id]):
+            yield (n.lineno, f"{名[n.value.id].split('.')[-1]}.{n.attr}")
 
 def 比英文字(f: 檔):
     for n in ast.walk(f.樹):

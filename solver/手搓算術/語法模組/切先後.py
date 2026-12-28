@@ -17,6 +17,7 @@ _時單 = '(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)'
 _代主 = {'he', 'she', 'it', 'they'}
 _所有 = {'his': 'he', 'her': 'she', 'its': 'it', 'their': 'they'}
 _受 = {'him': 'he', 'her': 'she'}
+_不當人名 = {'The', 'A', 'An', 'He', 'She', 'It', 'They'} | {w.split()[0].capitalize() for w in _表['之後'] + _表['之前'] + _表['加強']}
 件 = namedtuple('件', '段 連 從句')
 
 @lru_cache(maxsize=4096)
@@ -33,7 +34,7 @@ def _主(文: str) -> str:
     return ' '.join(字[:n]) if n else ''
 
 def _被動(字: list) -> int:
-    return next((i + 1 for i in range(1, len(字) - 1) if 字[i] in ('was', 'were', 'is', 'are') and (v := _動(字[i + 1])) and (v[1] in ('過', '分'))), 0)
+    return next((i + 1 for i in range(1, len(字) - 1) if 字[i] in ('was', 'were', 'is', 'are', 'being') and (v := _動(字[i + 1])) and (v[1] in ('過', '分'))), 0)
 
 def _有數量(文: str) -> bool:
     文 = re.sub(f'\\b{_數} {_時單}\\b|\\bin half\\b|\\b(?:one|half) (?:day|time)\\b', ' ', 文)
@@ -81,7 +82,7 @@ def _對得上(代: str, 名: str) -> bool:
     return 每句出事實._人性別(名.split()[0]) in ('f' if 代 == 'she' else 'm', None)
 
 def _人名們(文: str) -> set:
-    return {m[0] for m in re.finditer('(?<![.!?] )(?<!^)\\b[A-Z][a-z]+\\b|^[A-Z][a-z]+\\b', 文)} - {'The', 'A', 'An', 'He', 'She', 'It', 'They', 'After', 'Before', 'Once'}
+    return {m[0] for m in re.finditer('(?<![.!?] )(?<!^)\\b[A-Z][a-z]+\\b|^[A-Z][a-z]+\\b', 文)} - _不當人名
 
 def _補代(塊: _塊們, 名: str, 位: int, 他們: set, 連: list) -> None:
     文 = str(塊)
@@ -97,16 +98,16 @@ def _補代(塊: _塊們, 名: str, 位: int, 他們: set, 連: list) -> None:
 def _數後的物(文: str):
     出 = []
     for m in re.finditer(f'(?<![\\w.$]){_數}(?!\\w)', 文):
-        if m[0].startswith('$') or '/' in m[0] or re.match(f' (?:{_時單}|times|as)\\b|%', 文[m.end():]):
+        if m[0].startswith('$') or '/' in m[0] or re.match(f' (?:{_時單}|times|as|percent)\\b|%', 文[m.end():]):
             continue
         字 = [m[0], *補省略._詞(文[m.end():])]
         物, _ = 補省略._數後(字, 0)
         物 = 物 if 物 and (not (len(物) == 1 and 物[0] in ('left', 'remaining', 'now', 'still', 'away', 'was', 'were'))) else []
         for i, w in enumerate(物):
-            if i and (w in ('was', 'were', 'is', 'are', 'had', 'has') or ((v := _動(w)) and v[1] in ('過', '分') and (not 物[i + 1:]))):
+            if i and (w in ('was', 'were', 'is', 'are', 'had', 'has', 'being') or ((v := _動(w)) and v[1] in ('過', '分') and (not 物[i + 1:]))):
                 物 = 物[:i]
                 break
-        if 物 and 物[0] in ('was', 'were', 'is', 'are', 'had', 'has'):
+        if 物 and 物[0] in ('was', 'were', 'is', 'are', 'had', 'has', 'being'):
             物 = []
         物 = [w for i, w in enumerate(物) if not (i == len(物) - 1 and w in ('left', 'now', 'remaining', 'still'))]
         if re.match(' (?:more|other)\\b', 文[m.end():]):
@@ -136,8 +137,8 @@ def 切(句: str) -> list:
     s = s.rstrip('.!')
     if s.endswith('?') or '"' in s or re.search(f"(?i)\\b(?:{'|'.join(_表['還沒發生'])})\\b|n't\\b|\\bnot\\b", s):
         return _原樣(句)
-    接 = '|'.join(_表['之後'] + _表['之前'])
-    強 = '|'.join(_表['加強'])
+    接 = '|'.join((re.escape(w) for w in sorted(_表['之後'] + _表['之前'], key=len, reverse=True)))
+    強 = '|'.join((re.escape(w) for w in sorted(_表['加強'], key=len, reverse=True)))
     們 = list(re.finditer(f'(?i)\\b(?:(?:{強}) )?({接})\\b', s))
     if len(們) != 1:
         return _原樣(句)
@@ -162,13 +163,22 @@ def 切(句: str) -> list:
     從主 = _主(從)
     名主, 名從 = (re.sub('^(?:A|An|a|an) ', 'the ', 主), re.sub('^(?:A|An|a|an) ', 'the ', 從主))
     if (v := _動(字[0])) and v[1] == '進' and (not 從主):
-        if v[0] in ('be', 'have') or (主.lower() in ('there', 'it') and v[0] != 'receive'):
-            return _原樣(句)
-        從塊.換(0, len(字[0]), [(名主 if 主.lower() not in _代主 else 主, 主位), (' ', None), (_過去(v[0]), 從起)])
-        for k in reversed(list(re.finditer('\\b(?:and|then) ([a-z]+ing)\\b', str(從塊)))):
-            if (w := _動(k[1])) and w[1] == '進':
-                從塊.換(k.start(1), k.end(1), [(_過去(w[0]), None)])
-        從連.append(('主', 主, 主位))
+        if v[0] == 'have' and len(字) >= 2 and (v2 := _動(字[1])) and (v2[1] in ('分', '過')) and (v2[0] not in ('be', 'have')):
+            if 主.lower() in ('there', 'it') and v2[0] != 'receive':
+                return _原樣(句)
+            k2 = re.match(f'{re.escape(字[0])}\\s+{re.escape(字[1])}\\b', 從)
+            if not k2:
+                return _原樣(句)
+            從塊.換(0, k2.end(), [(名主 if 主.lower() not in _代主 else 主, 主位), (' ', None), (_過去(v2[0]), 從起 + k2.end() - len(字[1]))])
+            從連.append(('主', 主, 主位))
+        else:
+            if v[0] in ('be', 'have') or (主.lower() in ('there', 'it') and v[0] != 'receive'):
+                return _原樣(句)
+            從塊.換(0, len(字[0]), [(名主 if 主.lower() not in _代主 else 主, 主位), (' ', None), (_過去(v[0]), 從起)])
+            for k in reversed(list(re.finditer('\\b(?:and|then) ([a-z]+ing)\\b', str(從塊)))):
+                if (w := _動(k[1])) and w[1] == '進':
+                    從塊.換(k.start(1), k.end(1), [(_過去(w[0]), None)])
+            從連.append(('主', 主, 主位))
     elif 從主 or re.match(f'{_數}|{_份}', 從):
         動們 = [w for w in 字[1:] if (v := _動(w)) and v[1] in ('過', '分', '三', '助', '原')]
         if not 動們 or (not _被動(字) and (not 從主 or re.match('(?i)(?:the|a|an|any|another) \\d+%', 從))):
@@ -176,6 +186,10 @@ def 切(句: str) -> list:
         if (k := re.search('\\b(?:had|has|have) ([a-z]+)\\b', 從)):
             if (v := _動(k[1])) and v[1] in ('分', '過') and (v[0] != 'have'):
                 從塊.換(k.start(), k.end(), [(_過去(v[0]), 從起 + k.start(1))])
+        elif (k := re.search('\\bbeing ([a-z]+)\\b', 從)):
+            if (v := _動(k[1])) and v[1] in ('分', '過'):
+                系 = 'was' if re.match('(?i)(?:1|a|an|one)\\b', 從) else 'were'
+                從塊.換(k.start(), k.end(), [(f'{系} {k[1]}', 從起 + k.start(1))])
     else:
         return _原樣(句)
     if 從主 and 從主.lower() not in _代主 and (not _有數詞頭(從主)):
@@ -253,6 +267,8 @@ def 組後(段文: str, 新: list, 句前: list, 行們: list, 前句們: list, 
 
 def 排得進(段文: str, 前句們: list) -> bool:
     if not any(((v := _動(w)) and v[1] in ('過', '分') for w in 補省略._詞(段文))):
+        return True
+    if re.search('(?i)\\b(?:is|are) ', 段文):
         return True
     return not any((re.search('\\b(?:has|have|is|are|now|contains?|holds?|owns?)\\b', x) for x in 前句們))
 

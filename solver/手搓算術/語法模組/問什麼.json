@@ -9,7 +9,8 @@
  "錢帳": [
   "balance",
   "money",
-  "amount"
+  "amount",
+  "savings"
  ],
  "現在": [
   "final",
@@ -19,7 +20,54 @@
   "now",
   "ending",
   "closing",
-  "latest"
+  "latest",
+  "new",
+  "updated",
+  "resulting",
+  "overall",
+  "total"
+ ],
+ "就是幾個": {
+  "說明": "這個字問的是哪種東西的個數；空的＝題身數的那一種（視窗opus11號 12-26； 派「問句的名字」）",
+  "score": "points",
+  "point total": "points",
+  "points total": "points",
+  "membership": "members",
+  "member count": "members",
+  "headcount": "",
+  "head count": "",
+  "count": "",
+  "tally": "",
+  "total": "",
+  "number": "",
+  "inventory": "",
+  "stock": "",
+  "supply": "",
+  "output": "",
+  "production": "",
+  "collection": "",
+  "population": "",
+  "attendance": "",
+  "turnout": "",
+  "roster": "",
+  "enrollment": "",
+  "staff size": ""
+ },
+ "在那裡的話": [
+  "in stock",
+  "on board",
+  "on hand",
+  "on staff",
+  "in inventory",
+  "in its inventory",
+  "in the inventory",
+  "in its stock",
+  "parked there",
+  "parked inside",
+  "aboard",
+  "on the roster",
+  "in the collection",
+  "in storage"
  ],
  "起初": [
   "original",
@@ -27,6 +75,17 @@
   "initial",
   "beginning",
   "opening"
+ ],
+ "起初的話": [
+  "at first",
+  "originally",
+  "initially",
+  "in the beginning",
+  "at the beginning",
+  "at the start",
+  "to start with",
+  "to begin with",
+  "before"
  ],
  "合起來": [
   "combined",

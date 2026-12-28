@@ -5,6 +5,8 @@ import 概念詞
 import 詞形
 import 占位讀者
 import 文法部件
+from 基本 import 換寫, 查
+from 基本.共用 import 表
 from 常識.兩半 import 另一半
 from 讀者寫行 import 一句
 _約 = set('about around approximately roughly nearly almost over under least most some several few many dozen dozens couple pair half quarter third enough or between up'.split())
@@ -14,7 +16,8 @@ _今 = 'now|left|remaining|still|in the end|at the end|today|currently'
 _時字 = 'noon|midnight|night|morning|afternoon|evening|end|day|week|month|year|lunch|dinner|breakfast|monday|tuesday|wednesday|thursday|friday|saturday|sunday'
 _不改 = 'in total|in all|altogether|together(?! with)|total|only|just|also|too|as well|so far|so far today|already|available|saved up|in it|with (?:him|her|them)|that day|right now|in attendance|in savings|in cash|in coins'
 _曆 = '(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|January|February|March|April|May|June|July|August|September|October|November|December|Christmas|Halloween|Easter'
-_處詞 = 'in|on|at|inside|under'
+_旁詞 = '|'.join(sorted({*表()['在的介詞']} - {*表()['裝得下的介詞'], 'between', 'through', 'past', 'across', 'among'}, key=lambda w: (-len(w), w)))
+_處詞 = f'in|on|at|inside|{_旁詞}'
 _地名 = f'(?:{_處詞}) (?:the |her |his |their )?(?:(?!(?:{_曆})s?\\b)[A-Z][a-z]+ )*(?!(?:{_曆})s?\\b)[A-Z][a-z]+'
 _用途 = " (?:to (?!the\\b|his\\b|her\\b|their\\b|a\\b|an\\b)[a-z]+|for (?!(?:the|a|an) (?:day|week|month|year)\\b)(?:sale|the|a|an|his|her|their|its|my|our|[a-z]+s?\\b))(?: [A-Za-z'’]+)*$"
 _合計 = re.compile('(?i)\\b(?:altogether|together|in total|in all|combined|a total of|between them)\\b')
@@ -120,7 +123,7 @@ def _東西們(筆, 起: int, 迄: int) -> list:
                 raise _不懂(乙)
         if len(字) > 5 or (len(字) == 1 and _是樣子(句[slice(*字[0])])):
             raise _不懂(句[slice(*字[-1])])
-        if len(字) > 1 and 詞們[-2] != 'of' and 另一半(詞們[-1]):
+        if len(字) > 1 and 詞們[-2] != 'of' and 另一半(詞們[-1]) and (not (詞們[-1] == 'right' and 句[字[-1][1]:].startswith(' now'))):
             筆.樣子[d.位] = 筆.名(*字.pop())
         出.append((d, 筆.名(字[0][0], 字[-1][1]) if 字 else None))
         i = j
@@ -180,6 +183,7 @@ def 讀(句: str) -> list:
         return 一句(句, '持有讀者').不懂(str(e)) if any((d.值 not in (None, 'x') or d.字 == 'x' for d in 筆.數)) else []
     if not 們:
         return []
+    自留 = 句.rstrip().endswith('.') and any((v['原形'].lower() in 查.用處的字('留著') and v['情形'] in ('發生', '沒說') and (not 料.誰(v['號'], '處')) for v in 料.動.values()))
     依 = tuple((d for d in 筆.數 if d.字 == 'each'))
     for 主, 時, 數, 物 in 們:
         if 物 and 物.字.split()[-1] == 'ones':
@@ -187,29 +191,41 @@ def 讀(句: str) -> list:
         if 數.位 in 筆.樣子:
             筆.寫('份', 主, 物, 筆.樣子[數.位], 數 if 數.值 is not None else 筆.空('數', 數.位, 數.字), 角色='佔一份')
             continue
-        筆.寫('量', 主, 物 or 筆.空('東西'), 數 if 數.值 is not None else 筆.空('數', 數.位, 數.字), 角色='持有·變動前' if getattr(筆, '變動前', False) else '持有', 時=時, 依=依)
+        筆.寫('量', 主, 物 or 筆.空('東西'), 數 if 數.值 is not None else 筆.空('數', 數.位, 數.字), 角色='持有·變動前' if getattr(筆, '變動前', False) else '留著' if 自留 and 時 == '沒說' and 物 else '持有', 時=時, 依=依)
     return 筆.行們
 讀.__name__ = '持有讀者'
+
+def 旁邊的(名: str) -> str:
+    m = re.match(f'(?i:({_旁詞})) (?={_限} )', 名)
+    return m[1].lower() if m else ''
+
+def _名起(句: str, 介: int, 名: int) -> int:
+    return 介 if re.match(f'(?i:{_旁詞})\\b', 句[介:]) else 名
 
 def _讀(筆, 句: str, 有: str, 始: str) -> list:
     if (處們 := _各處(句)):
         出 = []
         for a, b in 處們:
             m = re.search(f' (?:{_處詞}) {_限} ((?:[a-z-]+ ){{0,2}}[a-z]+)$', 句[:b])
-            筆.用到('地方', m.start(), m.start(1))
-            出 += [(筆.名(*m.span(1)), '沒說', d, 物) for d, 物 in _東西們(筆, a, m.start())]
+            名起 = _名起(句, m.start() + 1, m.start(1))
+            筆.用到('地方', m.start(), 名起)
+            出 += [(筆.名(名起, m.end(1)), '沒說', d, 物) for d, 物 in _東西們(筆, a, m.start())]
         return 出
+    if (哪 := 換寫.旁邊在前(句)):
+        動起, 動迄 = 哪
+        筆.用到('動', 動起, 動迄)
+        return [(筆.名(0, 動起 - 1), '沒說', d, 物) for d, 物 in _東西們(筆, 動迄 + 1, len(句.rstrip(' .')))]
     前 = re.match(f'(?:(?P<起>{_起})|(?P<今>{_今}|after that|later)|then|also),? ', 句, re.I)
     起 = 前.end() if 前 else 0
     時 = None if not 前 else '起初' if 前['起'] else '現在' if 前['今'] else None
     先處 = None
     if not 前 and (m := re.match(f"(?i:{_處詞}) {_限} (?P<名>(?:[a-z'’-]+ ){{0,3}}?[a-z]+),? (?=there (?:is|are|was|were)\\b)", 句)) and (not re.search(f'(?:^| )(?:{_時字}|summer|winter|spring|fall|past|last|next)\\b', m['名'])):
-        先處, 起 = (m.span('名'), m.end())
+        先處, 起 = ((_名起(句, 0, m.start('名')), m.end('名')), m.end())
         筆.用到('地方', 0, 先處[0])
     文, 主段, 尾 = (句[起:], None, len(句.rstrip(' .')))
     if not 先處:
         筆.用到('時候', 0, 起)
-    if (m := re.match('(?:(?i:there) (?:is|are|was|were) )?(?P<們>\\S+(?: [a-z-]+){0,4}?) (?:(?:is|are|was|were) )?(?:left|remaining|remain(?:s|ed)?)(?: now| in the end| in total| altogether)?(?: (?P<介>in|on|at|with|inside|after|for) (?P<處>(?:(?:the|a|an|his|her|their) )?[A-Za-z]+(?: [a-z]+)?))?\\.?$', 文)):
+    if (m := re.match('(?:(?i:there) (?:is|are|was|were) )?(?P<們>\\S+(?: [a-z-]+){0,4}?) (?:(?:is|are|was|were) )?(?:left|remaining|remain(?:s|ed)?)(?: now| in the end| in total| altogether| inside| behind(?= *\\.?$)| there)?(?: (?P<介>in|on|at|with|inside|after|for) (?P<處>(?:(?:the|a|an|his|her|their) )?[A-Za-z]+(?: [a-z]+)?))?\\.?$', 文)):
         們段 = (起 + m.start('們'), 起 + m.end('們'))
         if any((d.位 == 們段[0] for d in 筆.數)) and (not re.search(' of (?:the|his|her|their|its|them|these|those)\\b|\\S+ of$', m['們'])) and (' are ' in m[0] or ' is ' in m[0] or ' w' in m[0] or ('remain' in m[0])):
             處 = m['處'] and (not re.search(f' after |(?i:\\b(?:{_時字})$)', 文[m.end('們'):].rstrip('.')))
@@ -235,8 +251,9 @@ def _讀(筆, 句: str, 有: str, 始: str) -> list:
         if not any((d.位 == 起 for d in 筆.數)) or re.match('\\S+ of\\b', 文):
             return []
         k = re.search(f'{_限} (.+)$', m['處'])
-        在哪 = 筆.名(起 + m.start('處') + k.start(1), 起 + m.end('處'))
-        筆.用到('地方', 起 + m.start('處'), 起 + m.start('處') + k.start(1))
+        名起 = _名起(句, 起 + m.start('處'), 起 + m.start('處') + k.start(1))
+        在哪 = 筆.名(名起, 起 + m.end('處'))
+        筆.用到('地方', 起 + m.start('處'), 名起)
         筆.用到組(m, 起, {'今': '時候', '起': '時候'})
         時 = 時 or ('現在' if m['今'] else '起初' if m['起'] else None)
         return [(在哪, 時 or '沒說', d, 物) for d, 物 in _東西們(筆, 起, 起 + m.end('們'))]
@@ -274,7 +291,7 @@ def _讀(筆, 句: str, 有: str, 始: str) -> list:
     if not 主段:
         if 處:
             k = re.search(f'^(?:{_處詞}) (?:{_限} )?(.+)$', 餘[slice(*處)])
-            return [(筆.名(餘起 + 處[0] + k.start(1), 餘起 + 處[1]), 時, d, 物) for d, 物 in 們]
+            return [(筆.名(_名起(句, 餘起 + 處[0], 餘起 + 處[0] + k.start(1)), 餘起 + 處[1]), 時, d, 物) for d, 物 in 們]
         在 = 筆.空('人')
         return [(在, 時, d, 物) for d, 物 in 們]
     if re.match('h[oe]ld', m['動']) and any((物 and _裝量.match(物.字.split(' of ')[0]) for _, 物 in 們)) and (not re.match('[HS]h?e\\b', 句[主段[0]:])):

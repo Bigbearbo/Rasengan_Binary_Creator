@@ -71,6 +71,10 @@ def _可接(前: str, 後: str) -> bool:
     return 前 in ('hundred', 'thousand') and 後 in T['個十']
 
 def 吃數(s: str) -> list[數]:
+    return list(_吃數(str(s)))
+
+@lru_cache(20000)
+def _吃數(s: str) -> list[數]:
     T = _表()
     佔: list[tuple[int, int]] = []
     out: list[數] = []

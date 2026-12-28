@@ -46,7 +46,23 @@ def 寫(句們):
         m首 = re.match('^(' + _數 + ') [a-z]+(?: [a-z]+)? (?:have|has|had|hold|holds|contain|contains|weigh|weighs|are|were)\\b', 餘身, re.I)
         if m首 and float(m首.group(1)) == int(float(m首.group(1))):
             K, K位 = (int(float(m首.group(1))), m首.span(1))
-    值 = re.findall(_數, 餘身 if K位 is None else 餘身[:K位[0]] + ' ' + 餘身[K位[1]:])
+    if re.search('\\b(?:negative|minus)\\b', 全, re.I):
+        return None
+    if re.search('[-−–—]\\s*\\.?\\d', 全):
+        if not 問平均 or re.search('[-−–—]\\s*\\.?\\d', 問):
+            return None
+        if re.search('[-−–—]\\s*(?:[a-z]+|\\.)\\b', ' '.join(句們[:-1]), re.I):
+            return None
+        if K位 is not None and re.search('[-−–—]\\s*$', 餘身[:K位[0]]):
+            return None
+        token = '[-−]?' + _數
+        串 = re.search('(?<![\\w.+−–—-])' + token + '(?:(?:\\s*,\\s*(?:and\\s+)?|\\s+and\\s+)' + token + ')+\\s*\\.?\\s*$', 餘身, re.I)
+        if not 串 or re.search('[-−–—]|\\d', 餘身[:串.start()] if K位 is None else 餘身[:K位[0]] + 餘身[K位[1]:串.start()]):
+            return None
+        if K位 is not None and K位[1] > 串.start():
+            return None
+        餘身 = 餘身.replace('−', '-')
+    值 = re.findall('-?' + _數, 餘身 if K位 is None else 餘身[:K位[0]] + ' ' + 餘身[K位[1]:])
     問數 = [x for x in re.findall(_數, 問)]
     if any((float(x) != (K if K is not None else len(值)) for x in 問數)):
         return None

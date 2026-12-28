@@ -58,10 +58,10 @@ def _一組說了幾個(行: list, 倍: dict, 個: str):
     有 = {x[1] for x in 行 if x[0] == '類' and x[2] in ('有', '是')}
     主 = [x[3] for x in 行 if x[0] == '角' and x[2] == '主' and (x[1] in 有)]
     受 = [x[3] for x in 行 if x[0] == '角' and x[2] == '受' and (x[1] in 有)]
-    if len(數) != 2 or len(主) != 1 or len(受) != 1 or (代.get(主[0]) not in 倍) or (代.get(受[0]) != 個):
+    if len(數) != 2 or len(主) != 1 or len(受) != 1 or (代.get(主[0]) not in 倍) or (代.get(受[0]) != 個 and (not any((x[0] == '修' and x[1] == 受[0] and (x[2] == 個) and (x[-1] == '量詞') for x in 行)))):
         return None
     一, 幾 = (next((x[1] for x in 數 if x[4] == 號), '') for 號 in (主[0], 受[0]))
-    return (代[主[0]], int(幾)) if 一 == '1' and 幾.isdigit() else None
+    return (代[主[0]], int(幾)) if 一 in ('1', 'each') and 幾.isdigit() else None
 
 def 一個一個數(題: str) -> str:
     if not any((w in 題 for w in _表['一組幾個'])):

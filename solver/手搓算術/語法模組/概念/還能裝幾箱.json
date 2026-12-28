@@ -1,0 +1,101 @@
+{
+ "說明": "概念/還能裝幾箱.py 的字（視窗opus6號 2026-12-27）",
+ "也算箱子": [
+  "bundle",
+  "pack",
+  "case",
+  "tray",
+  "sleeve",
+  "group",
+  "set",
+  "row",
+  "batch",
+  "dozen",
+  "stack",
+  "carton",
+  "crate",
+  "cup",
+  "bunch",
+  "roll",
+  "page"
+ ],
+ "問滿": [
+  "full",
+  "completely",
+  "complete",
+  "fill",
+  "filled",
+  "whole"
+ ],
+ "問剩": [
+  "left over",
+  "leftover",
+  "left",
+  "remain",
+  "remains",
+  "remaining",
+  "unpacked",
+  "outside",
+  "extra",
+  "not packed",
+  "do not fit",
+  "don't fit",
+  "loose",
+  "unsold after"
+ ],
+ "問要幾箱": [
+  "smallest number",
+  "fewest",
+  "least number",
+  "minimum number",
+  "need",
+  "needs",
+  "needed",
+  "at least how many",
+  "lowest number",
+  "required"
+ ],
+ "問別的": [
+  "how many more",
+  "last",
+  "each",
+  "total",
+  "altogether",
+  "in all",
+  "empty",
+  "cost",
+  "money",
+  "per"
+ ],
+ "不滿的不算": [
+  "(?:an?|any|the) (?:partly|partially|incomplete|half)[a-z -]*(?:filled |full )?[a-z]+ (?:does|do|is|are|cannot|can) not (?:count|be counted|be sold|used)"
+ ],
+ "不碰": [
+  "half",
+  "third",
+  "quarter",
+  "percent",
+  "twice",
+  "times as many",
+  "every",
+  "equally",
+  "if",
+  "apiece",
+  "pairs?",
+  "dozens?"
+ ],
+ "裝的動作": [
+  "pack",
+  "put",
+  "place",
+  "store",
+  "sort",
+  "tie",
+  "load",
+  "divide",
+  "arrange",
+  "box",
+  "bag",
+  "bundle"
+ ]
+}

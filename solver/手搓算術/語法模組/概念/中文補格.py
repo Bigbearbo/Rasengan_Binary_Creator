@@ -65,6 +65,23 @@ def _一句(行們: list, 說過: set) -> list:
     說過 |= {短名(d['原形']) for d in 取('詞')}
     return 出 + 提
 
+def _那裡有(行們: list) -> list:
+    動, 角 = (語.取欄(行們, '動'), 語.取欄(行們, '角'))
+    if len(動) != 1 or [c['類'] for c in 語.取欄(行們, '類')] != ['有'] or [(r['角色'], r['誰'] == '空') for r in 角 if r['角色'] not in ('內', '剩')] not in ([('主', True), ('受', False)], [('受', False), ('主', True)]):
+        return 行們
+    出 = []
+    for x in 行們:
+        種, d = (語.種類(x), 語.拆(x)[1])
+        if 種 == '角' and d['角色'] in ('主', '受'):
+            x = 語.改(x, 依據='沒寫在哪' if d['角色'] == '主' else '那裡有', 寫的='那裡有')
+        elif 種 == '類':
+            x = 語.改(x, 類='是')
+        出.append(x)
+    return [*出, 語.行('當', 動[0]['號'], 'have', '那裡有', '那裡有')]
+
 def 補(基本們: list) -> list:
     說過: set = set()
+    頭 = _那裡有(list(基本們[0])) if 基本們 else []
+    沒主人 = any((r['依據'] == '沒寫在哪' for r in 語.取欄(頭, '角')))
+    基本們 = [頭 if i == 0 else _那裡有(list(x)) if 沒主人 and i == len(基本們) - 1 and any((r['角色'] == '剩' for r in 語.取欄(x, '角'))) else x for i, x in enumerate(基本們)]
     return [_一句(list(x), 說過) for x in _放回東西(基本們)]

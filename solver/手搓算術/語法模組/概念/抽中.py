@@ -15,6 +15,10 @@ class _不懂(Exception):
 
 def 讀(行們) -> list:
     片 = 片們(行們)
+    有 = {p.位 for p in 片}
+    片 = sorted([*片, *(type(片[0])(d['修'].lower(), d['修'].lower(), None, int(d['位']), '字') for d in 語.取欄(行們, '修') if 片 and d['位'] not in ('', None) and (int(d['位']) not in 有) and d['修'].isalpha())], key=lambda p: p.位)
+    有 = {p.位 for p in 片}
+    片 = sorted([*片, *(type(片[0])(d['原字'].lower(), d['原字'].lower(), None, int(d['位']), '幾個都要') for d in 語.取欄(行們, '數') if 片 and d['位'] != '' and (int(d['位']) not in 有))], key=lambda p: p.位)
     字 = [p.字 for p in 片]
     原 = [p.原 for p in 片]
     try:
@@ -28,6 +32,8 @@ def 讀(行們) -> list:
         if {*字表['隨便']} & set(字):
             數 = [p for p in 片 if p.種 == '數' and p.值 != 'x' and (p.字 not in 字表['一次'])]
             容器 = {int(d['位']) for d in 語.取欄(行們, '詞') if d['型別'] == '容器'}
+            被抽 = {a['誰'] for a in 語.取欄(行們, '角') if a['角色'] == '受'}
+            容器 -= {int(d['位']) for d in 語.取欄(行們, '詞') if d['號'] in 被抽}
             名 = [p for p in 片 if p.種 == '詞' and p.位 not in 容器]
             if not set(原) & {*_抽, *_落, *字表['轉']} or len(名) != 1 or any((p.值 != 1 for p in 數)) or (名[0].字 != 名[0].原 and (not 數)):
                 raise _不懂('隨機抽了什麼、抽幾個，沒讀到')
@@ -75,6 +81,8 @@ def _讀問(片, 字, 原) -> list:
     if [w for w in 前 if w not in ('what', 'is', 'the') and (not 拔問.是問(w + ' it.'))]:
         raise _不懂('機率前面還說了別的')
     餘 = 片[k:]
+    if (都 := [p.字 for p in 餘 if p.種 == '幾個都要']):
+        raise _不懂(f'說的是 {都[0]}，不只抽一個')
     成 = ''
     for i, p in enumerate(餘):
         if p.字 == 'as' and [q.字 for q in 餘[i + 1:]] in (['a', 'percent'], ['a', 'percentage'], ['a', 'fraction'], ['percent']):

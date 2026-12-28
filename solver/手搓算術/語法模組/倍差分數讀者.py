@@ -87,7 +87,7 @@ class _筆:
 
     def 交(self, 頭, *格, 角色, 性質='', 依=()):
         self.筆.寫(頭, *格, 角色=角色, 時=self.時, 性質=性質, 依=依)
-_底 = f"(?:(?P<代>them|it|these|those)(?! [a-z]+s\\b)|what (?P<誰0>he|she|they|it|[A-Z][a-z]+) (?P<那動0>(?!has|have|had)[a-z]+)|what (?:is|was) (?P<剩0>left|remaining)|what (?P<剩9>remains|remained)|(?P<冠>the|his|her|their|its|[A-Z][a-z]+'s) (?P<剩1>rest|remainder)(?: of (?:the|his|her|their|its) (?P<剩物>[a-z]+(?: [a-z]+)?))?|(?P<冠2>the|these|those|his|her|their|its|[A-Z][a-z]+'s) (?:(?P<修>remaining|leftover|original|initial|starting) |total )?(?P<底物>(?!rest\\b|remainder\\b)[a-z]+(?: (?!(?:to|for|on|in|at|and|he|she|they|that|which|is|are|was|were|has|have|away|over|back|out|off|yesterday|today|left|still|from|by|[a-z]+ing)\\b)[a-z]+)?)(?P<有剩> (?:that )?(?:he|she|they|it|[A-Z][a-z]+) (?:has|have|had) (?:left|remaining)(?! (?:on|in|at|by|under|behind)\\b))?(?:(?: that| which)? (?P<誰1>he|she|they|it|[A-Z][a-z]+) (?P<那動1>(?!has|have|had)[a-z]+))?)"
+_底 = f"(?:(?P<代>them|it|these|those)(?! [a-z]+s\\b| left\\b| remaining\\b)|what (?P<誰0>he|she|they|it|[A-Z][a-z]+) (?P<那動0>(?!has|have|had)[a-z]+)|what (?:is|was) (?P<剩0>left|remaining)|what (?P<剩9>remains|remained)|what (?P<剩8>(?:he|she|they|it|[A-Z][a-z]+) (?:still |now )?(?:has|have|had)(?: left| now| remaining)?)(?! to\\b(?! [A-Z]))|(?:those|the ones) (?P<剩7>left|remaining)|(?P<冠>the|his|her|their|its|[A-Z][a-z]+'s) (?P<剩1>rest|remainder)(?: of (?:the|his|her|their|its) (?P<剩物>[a-z]+(?: [a-z]+)?))?|(?P<冠2>the|these|those|his|her|their|its|[A-Z][a-z]+'s) (?:(?P<修>remaining|leftover|original|initial|starting) |total )?(?P<底物>(?!rest\\b|remainder\\b)[a-z]+(?: (?!(?:to|for|on|in|at|and|he|she|they|that|which|is|are|was|were|has|have|away|over|back|out|off|yesterday|today|left|still|from|by|[a-z]+ing)\\b)[a-z]+)?)(?P<有剩> (?:that )?(?:he|she|they|it|[A-Z][a-z]+) (?:(?:still|now) (?:has|have|had)|(?:has|have|had) (?:left|remaining))(?! (?:on|in|at|by|under|behind)\\b))?(?:(?: that| which)? (?P<誰1>he|she|they|it|[A-Z][a-z]+) (?P<那動1>(?!has|have|had)[a-z]+))?)"
 _片 = f'(?P<f>{_分}|x%?) of {_底}'
 _去 = f"(?: (?P<附1>away|out|up|back|over))?(?: to (?P<收>{_者}|[a-z]+(?: [a-z]+)?s))?(?: (?P<時>{_時}))?(?: (?P<用處>(?:for|on|at|in|into|during|as|from) (?:(?!and\\b|but\\b|then\\b)[A-Za-z0-9'$]+ ?)+))?(?: (?P<做著>[a-z]+ing (?:(?!and\\b|but\\b|then\\b)[a-z0-9'$]+ ?)*))?(?: to (?P<目的>[a-z]+)(?P<目的後> [^,]+)?)?"
 _主式 = re.compile(f'^(?:(?P<前時>{_時}),? )?(?P<主>{_者}) (?:also |then |first )?(?P<動>[a-z]+)(?: (?P<附0>away|out|up|back|over))? (?:(?P<收0>[A-Z][a-z]+|him|her) )?{_片}{_去}$')
@@ -134,7 +134,7 @@ def _讀一片(m, 筆, 起, 主格, 分次):
         raise _缺寫法(f'還沒有寫法：底是那一份 {那}')
     if g.get('修') in ('original', 'initial', 'starting'):
         底 = '最初'
-    elif g.get('修') or g.get('有剩') or g.get('剩0') or g.get('剩9') or g.get('剩1'):
+    elif g.get('修') or g.get('有剩') or g.get('剩0') or g.get('剩9') or g.get('剩8') or g.get('剩7') or g.get('剩1'):
         底 = '現在'
     elif (線 := (g.get('代') or (冠 if 冠.lower() in ('his', 'her', 'their', 'its') else ''))):
         底 = 筆.空('底', 線, 位=起 + m.start('代' if g.get('代') else '冠2' if g.get('冠2') else '冠'))

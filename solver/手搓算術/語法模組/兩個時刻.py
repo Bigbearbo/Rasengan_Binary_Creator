@@ -84,6 +84,24 @@ def _補單位(身: list, 問: str) -> str:
             return f"How many {單(m)} does the {m['誰']} last?"
     return ''
 
+def 照中文(題: str) -> str:
+    表 = json.loads((Path(__file__).resolve().parent / '基本' / '中文' / '對照表.json').read_text(encoding='utf-8'))['兩個時刻']
+    段, 看 = ('|'.join([*表['上午'], *表['下午']]), re.sub('|'.join(表['做完了']), '', 題))
+    刻 = list(re.finditer(f'(?:({段}) ?)?(\\d{{1,2}}) ?[時點](?!間|鐘頭)(?: ?(\\d{{1,2}}) ?分(?!鐘)|(半)|整)?', 題))
+    問 = re.search('(?:幾|多少) ?個?(分鐘|小時)[^，。]*？$', 題.strip())
+    if len(刻) != 2 or not 問 or len(re.findall('\\d+', 題)) != sum((1 + bool(m[3]) for m in 刻)) or any((w in (題.replace('每天', '') if re.search('[一每]天', 題[題.rfind('，'):]) else 看) for w in 表['不算'])):
+        return 題
+    出, 前段 = ([], '')
+    for m in 刻:
+        時, 分, 前段 = (int(m[2]), 30 if m[4] else int(m[3] or 0), m[1] or 前段)
+        if 時 > 23 or 分 > 59 or (not 前段 and 時 < 13):
+            return 題
+        出.append((時 + 12 if 時 < 12 and 前段 in 表['下午'] else 時) * 60 + 分)
+    if 出[0] >= 出[1]:
+        return 題
+    起, 止 = (f"{(t // 60 - 1) % 12 + 1}:{t % 60:02d} {('a' if t < 720 else 'p')}.m." for t in 出)
+    return f"The event starts at {起} and ends at {止}. How many {('minutes' if 問[1] == '分鐘' else 'hours')} does the event last?"
+
 def _差幾分(鐘: str, 久: str, 後: bool) -> str:
     久 = re.sub('^(?:an?|one) ', '1 ', re.sub('^half an hour$', '30 minutes', 久))
     return f'The event starts at {鐘} and lasts {久}. What time does the event end?' if 後 else f'The event lasts {久} and ends at {鐘}. What time does the event start?'
@@ -133,6 +151,7 @@ def _多久到幾點(身: list, 問: str) -> str:
 
 def 照題(題: str) -> str:
     import 題文正規
+    題 = re.sub(f'^At ({_鐘}),? ([a-z][^,.]*?),? and at ({_鐘}),? ([a-z][^,.]*?)(?=\\. [A-Z])', lambda m: f"{m[2][0].upper()}{m[2][1:]} at {m[1]} and {re.sub('^(?:it|he|she) ', '', m[4])} at {m[3]}", 題)
     *身, 問 = 題文正規.切句(題) or ['']
     if 問.startswith(('What time ', 'When ')) and (新 := (_早晚幾分(身, 問) or _多久到幾點(身, 問))):
         return 新
@@ -147,3 +166,27 @@ def 照題(題: str) -> str:
     if not _同(誰, 誰二) or not _同(哪, 哪二) or (not _同(手, 手二)) or ((單 := _問的是在裡面(問, 誰, 哪, 頭)) is None):
         return 題
     return f"The event starts at {起} and ends at {止}. How many {(單 + 's' if 單 else _幾分(起, 止))} does the event last?"
+
+def 提早結束(題: str, 問一題) -> str:
+    if not (兩 := re.fullmatch('(.+[.]) ((?:How|What|When) [^?]*\\?)', re.sub('\\s+', ' ', 題.strip()))):
+        return ''
+    身, 問 = (兩[1], 兩[2])
+    _鐘 = '(?:\\d{1,2}(?::\\d\\d(?: ?[ap]\\.?m\\.?)?| ?[ap]\\.?m\\.?)|noon|midnight)'
+    起 = re.findall(f'(?i)\\b(?:starts?|started|begins?|began) at ({_鐘})', 身)
+    排 = re.findall('(?i)\\b(?:scheduled|planned|supposed|set|expected) (?:for|to last|to take|to run) (?:for )?(\\d+) (minute|hour)s?\\b', 身)
+    差 = re.findall('(?i)\\b(?:ends?|ended|finish(?:es|ed)?) (\\d+) minutes (early|late)\\b|\\b(?:ends?|ended|finish(?:es|ed)?) (?:early|late) by (\\d+) minutes', 身)
+    if len(起) != 1 or len(排) != 1 or len(差) != 1 or (not 差[0][0]) or (len(re.findall('(?<![\\w.:])\\d+', re.sub(_鐘, '', 身))) != 2):
+        return ''
+    久 = int(排[0][0]) * (60 if 排[0][1] == 'hour' else 1) + (-1 if 差[0][1].lower() == 'early' else 1) * int(差[0][0])
+    if 久 <= 0:
+        return ''
+    if re.match('(?i)how (?:long|many minutes) (?:does|did|is|was) (?:the [a-z]+|it)(?: actually)? (?:last|run|take)\\?$', 問):
+        果 = 問一題(f'The event starts at {起[0]} and lasts {久} minutes. What time does the event end?')
+        return f"The event starts at {起[0]} and ends at {果['答']}. How many minutes does the event last?" if 果['判'] == '答' else ''
+    到 = f'The event starts at {起[0]} and lasts {久} minutes. What time does the event end?'
+    if re.match('(?i)(?:what time|when) (?:does|did) (?:the [a-z]+|it)(?: actually)? (?:end|finish)\\?$', 問):
+        return 到
+    if not (m := re.match(f'(?i)how (?:long|many minutes) before ({_鐘}) (?:does|did) (?:the [a-z]+|it)(?: actually)? (?:end|finish)\\?$', 問)):
+        return ''
+    果 = 問一題(到)
+    return f"The event starts at {果['答']} and ends at {m[1]}. How many minutes does the event last?" if 果['判'] == '答' else ''

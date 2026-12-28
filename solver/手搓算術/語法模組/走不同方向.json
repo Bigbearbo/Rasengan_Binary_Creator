@@ -1,0 +1,125 @@
+{
+ "說明": "往哪邊走用的字（視窗opus8號 12-26）。同一條線上的兩邊，一邊寫正、一邊寫負；多一種說法＝在這裡加一個。",
+ "線": {
+  "南北": {
+   "north": 1,
+   "northward": 1,
+   "uptown": 1,
+   "south": -1,
+   "southward": -1,
+   "downtown": -1
+  },
+  "東西": {
+   "east": 1,
+   "eastward": 1,
+   "west": -1,
+   "westward": -1
+  },
+  "左右": {
+   "right": 1,
+   "left": -1
+  },
+  "前後": {
+   "forward": 1,
+   "forwards": 1,
+   "ahead": 1,
+   "backward": -1,
+   "backwards": -1,
+   "back": -1
+  }
+ },
+ "另一邊說明": "沒講哪一邊，只講跟前一個相反、一樣",
+ "相反": [
+  "opposite direction",
+  "other direction",
+  "opposite way",
+  "other way",
+  "opposite directions"
+ ],
+ "相同": [
+  "same direction",
+  "same way"
+ ],
+ "問離起點": [
+  "start",
+  "started",
+  "starting point",
+  "starting place",
+  "home",
+  "began",
+  "beginning",
+  "where"
+ ],
+ "看不懂": [
+  "not",
+  "never",
+  "than",
+  "twice",
+  "half",
+  "double",
+  "times",
+  "each",
+  "every",
+  "per",
+  "hour",
+  "hours",
+  "minute",
+  "minutes",
+  "if",
+  "toward each other",
+  "towards each other",
+  "round trip",
+  "circle"
+ ],
+ "中文": {
+  "方向": {
+   "東": "east",
+   "西": "west",
+   "南": "south",
+   "北": "north",
+   "前": "forward",
+   "後": "backward",
+   "左": "left",
+   "右": "right"
+  },
+  "單位": {
+   "公里": "kilometers",
+   "公尺": "meters",
+   "公分": "centimeters",
+   "步": "steps"
+  },
+  "另一個": [
+   "另一",
+   "另外一",
+   "兩人",
+   "兩個人",
+   "兩輛",
+   "兩隻",
+   "兩艘"
+  ],
+  "同一個地方": [
+   "同一個地方",
+   "同一個地點",
+   "同一地點",
+   "同一點",
+   "同一個車站",
+   "同一個路口",
+   "同時從"
+  ],
+  "問離起點": [
+   "出發",
+   "起點",
+   "原點",
+   "原來的地方",
+   "原來的位置",
+   "原地"
+  ],
+  "問兩個離多遠": [
+   "相距",
+   "距離",
+   "相隔",
+   "離多遠",
+   "相差"
+  ]
+ }
+}

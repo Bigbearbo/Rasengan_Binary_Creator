@@ -122,4 +122,10 @@ def 改成樣子(文):
                 頭[c.i] = v.i if c.dep_ == 'advmod' and c.i == v.i - 1 and c.text.lower().endswith('ly') else 是.i
                 依[c.i] = 'nsubj' if c.dep_ == 'nsubjpass' else c.dep_
         頭[v.i], 依[v.i], 性[v.i], 標[v.i], 原[v.i] = (是.i, 'acomp', 'ADJ', 'JJ', v.text.lower())
+    from 基本.剖 import _繞圈
+    if any((_繞圈(頭, i) for i in range(len(頭)))):
+        if (主 := next((i for i in range(len(頭)) if 文[i].dep_ == 'dep' and _繞圈(頭, i)), None)) is not None:
+            頭[主], 依[主] = (主, 'ROOT')
+        if any((_繞圈(頭, i) for i in range(len(頭)))):
+            return 文
     return Doc(文.vocab, words=[t.text for t in 文], spaces=[bool(t.whitespace_) for t in 文], heads=頭, deps=依, pos=性, tags=標, lemmas=原)

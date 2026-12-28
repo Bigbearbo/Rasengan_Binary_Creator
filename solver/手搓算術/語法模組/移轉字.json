@@ -34,6 +34,8 @@
   }
  },
  "加動詞": {
+  "draw out": "失",
+  "pour out": "失",
   "rent out": "失",
   "draw": "得",
   "cultivate": "得",
@@ -57,12 +59,32 @@
   "put": "失",
   "pour": "失",
   "place": "失",
-  "put back": "失"
+  "put back": "失",
+  "stack": "失",
+  "glue": "失",
+  "tape": "失",
+  "pin": "失",
+  "stick": "失",
+  "hang": "失",
+  "toss": "失",
+  "set": "失",
+  "slide": "失",
+  "tuck": "失",
+  "slip": "失",
+  "paste": "失",
+  "attach": "失",
+  "squeeze": "失"
  },
  "花錢買": [
   "buy",
   "purchase",
   "order"
+ ],
+ "切出來的": [
+  "slice",
+  "piece",
+  "portion",
+  "serving"
  ],
  "從別人手上": [
   "buy",
@@ -175,8 +197,36 @@
   "dream",
   "pretend"
  ],
+ "找到": [
+  "find",
+  "recover",
+  "locate",
+  "retrieve"
+ ],
+ "借": [
+  "borrow",
+  "lend",
+  "loan",
+  "check out"
+ ],
+ "弄丟": [
+  "lose",
+  "misplace",
+  "drop"
+ ],
+ "退錢": [
+  "refund",
+  "refunded",
+  "refunds"
+ ],
+ "買": [
+  "buy",
+  "purchase",
+  "order"
+ ],
  "還": [
   "return",
+  "repay",
   "give back",
   "hand back",
   "put back",
@@ -193,6 +243,7 @@
   "give",
   "send",
   "lend",
+  "loan",
   "hand",
   "pass",
   "mail",
@@ -226,6 +277,113 @@
   "tear",
   "crush",
   "smash"
+ ],
+ "成對": [
+  [
+   [
+    "borrow"
+   ],
+   [
+    "return",
+    "give back",
+    "repay",
+    "pay back"
+   ]
+  ],
+  [
+   [
+    "lend",
+    "loan"
+   ],
+   [
+    "get back",
+    "take back"
+   ]
+  ],
+  [
+   [
+    "lose",
+    "misplace"
+   ],
+   [
+    "find",
+    "recover"
+   ]
+  ],
+  [
+   [
+    "buy",
+    "purchase"
+   ],
+   [
+    "return",
+    "sell"
+   ]
+  ],
+  [
+   [
+    "give",
+    "hand",
+    "pass"
+   ],
+   [
+    "get back",
+    "take back",
+    "return"
+   ]
+  ],
+  [
+   [
+    "get on",
+    "board",
+    "climb on",
+    "climb aboard",
+    "step aboard",
+    "hop on"
+   ],
+   [
+    "get off",
+    "step off",
+    "hop off",
+    "climb off"
+   ]
+  ],
+  [
+   [
+    "arrive",
+    "come",
+    "enter",
+    "come in"
+   ],
+   [
+    "leave",
+    "go",
+    "exit",
+    "go away"
+   ]
+  ],
+  [
+   [
+    "put",
+    "place",
+    "tuck"
+   ],
+   [
+    "take out",
+    "remove"
+   ]
+  ],
+  [
+   [
+    "fill",
+    "pour in"
+   ],
+   [
+    "empty",
+    "drain",
+    "pour out"
+   ]
+  ]
  ],
  "上下車": [
   "get on",
@@ -333,9 +491,14 @@
    "haul",
    "drag",
    "chase",
-   "drive"
+   "drive",
+   "ship",
+   "send",
+   "mail"
   ],
   "off": [
+   "ship",
+   "send",
    "take",
    "peel",
    "blow",
@@ -426,11 +589,43 @@
    "napkin"
   ]
  },
+ "off不是離開": [
+  "go",
+  "doze",
+  "nod",
+  "drift",
+  "show",
+  "take",
+  "start",
+  "pay",
+  "cool",
+  "finish",
+  "work",
+  "turn",
+  "switch",
+  "shut",
+  "sound",
+  "live"
+ ],
  "放進去": [
   "add",
   "put",
   "pour",
-  "place"
+  "place",
+  "stack",
+  "glue",
+  "tape",
+  "pin",
+  "stick",
+  "hang",
+  "toss",
+  "set",
+  "slide",
+  "tuck",
+  "slip",
+  "paste",
+  "attach",
+  "squeeze"
  ],
  "誰的一整堆": [
   "collection"
@@ -501,6 +696,8 @@
  ],
  "來拿的人": [
   "customer",
+  "bride",
+  "groom",
   "shopper",
   "visitor",
   "guest",

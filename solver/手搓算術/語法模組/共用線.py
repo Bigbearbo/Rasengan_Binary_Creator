@@ -165,9 +165,15 @@ def _單價(句們, i, m):
         return None
     return _成(r, F(str(r['答'])) / int(m['數']), '單價', f"{子問} → {r['答']}，÷ {m['數']}")
 
+def _有了又少(s: str) -> tuple:
+    x = re.match('^([A-Z][a-z]+|(?:The|A|An) [a-z]+) ((?:has|had) \\d+ [a-z ]+?),? and (?:then )?((?!has |had )[a-z]+ (?:away )?\\d+[^.]*)\\.?$', s)
+    物 = f' {x[2].split()[-1]}' if x and x[3][-1].isdigit() else ''
+    return (f'{x[1]} {x[2]}.', f'{x[1]} {x[3]}{物}.') if x else (s,)
+
 def _占比(句們: list[str], m) -> dict | None:
     import 指揮前置
     身, 物, 後 = (句們[:-1], re.sub('^(?:original|initial|starting) ', '', m['物']), m['後'])
+    身 = [y for s in 身 for y in _有了又少(s)]
     文 = ' '.join(身)
 
     def 問(句們_, 子):
@@ -232,6 +238,19 @@ def _變化率(句們: list[str], m) -> dict | None:
     if len(們) != 1 or len(數) != 2:
         return None
     前, 後 = (F(們[0]['前']), F(們[0]['後']))
+
+    def _段單位(起: int, 迄: int) -> str:
+        if 起 > 0 and '$' in 文[max(0, 起 - 2):起]:
+            return 'dollar'
+        if (u := re.match('\\s+([a-z]+)\\b', 文[迄:].lower())):
+            return u[1]
+        return ''
+    u前, u後 = (_段單位(*們[0].span('前')), _段單位(*們[0].span('後')))
+    if u前 and u後 and (u前 != u後):
+        import 換成問的單位
+        倍 = 換成問的單位.倍(u前, u後)
+        if 倍 is not None:
+            前 = 前 * 倍
     升 = (m['向甲'] or m['向乙']).startswith(('inc', 'gr', 'ri'))
     if 前 <= 0 or 前 == 後 or (後 > 前) != 升:
         return None

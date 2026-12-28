@@ -1,0 +1,342 @@
+{
+ "說明": "幾段路.py 用的字：每個字只寫它是什麼意思；多一種說法＝在這裡加一個（視窗opus8號 2026-12-27）。多快、多久、多遠是單位換算認的，不在這裡。",
+ "一樣快": [
+  "(?:at |the )*(?:the |this |that )?same (?:constant |steady |average )?(?:speed|pace|rate)"
+ ],
+ "一樣遠": [
+  "(?:the )?same (?:distance|route|road|path|way|trip)",
+  "back the same way",
+  "return trip",
+  "back home",
+  "(?:home|back)(?= at \\d)",
+  "way back",
+  "same \\d+(?:\\.\\d+)? [a-z]+ back"
+ ],
+ "全程的一半": [
+  "(?:the )?(?:first|second|other|last|1) half(?: of (?:the|his|her|its|their) (?:trip|journey|drive|ride|way|route|distance|time|race|hike|flight))?",
+  "half (?:of )?(?:the|his|her|its) (?:trip|journey|drive|ride|way|route|distance|time|race|hike|flight)"
+ ],
+ "剩下的路": [
+  "(?:the )?(?:rest|remainder) of (?:the|his|her|its|their) (?:trip|journey|drive|ride|way|route|distance|time|race|hike|flight)",
+  "the (?:remaining|rest of the) (?:time|distance|part)"
+ ],
+ "一趟": [
+  "trip",
+  "journey",
+  "drive",
+  "route",
+  "ride",
+  "flight",
+  "hike",
+  "commute",
+  "race",
+  "tour",
+  "trail",
+  "path",
+  "course"
+ ],
+ "要走的全程": [
+  "must",
+  "needs? to",
+  "has to",
+  "have to",
+  "plans? to",
+  "planned to",
+  "wants? to",
+  "supposed to",
+  "(?:distance|road|way) (?:to|from|between) [a-zA-Z ]+? is",
+  "trip is"
+ ],
+ "沒在走": [
+  "rests?",
+  "rested",
+  "resting",
+  "stops?",
+  "stopped",
+  "breaks?",
+  "pauses?",
+  "paused",
+  "sits? down",
+  "waits?",
+  "waited",
+  "naps?",
+  "layover",
+  "delay"
+ ],
+ "算在裡面": [
+  "including",
+  "includes",
+  "counting"
+ ],
+ "算進去": [
+  "included",
+  "go by",
+  "in all, rest",
+  "including",
+  "include",
+  "counting",
+  "whole trip",
+  "entire trip",
+  "overall",
+  "from start to finish",
+  "from start",
+  "pass",
+  "total trip"
+ ],
+ "不算進去": [
+  "while moving",
+  "excluding",
+  "not counting",
+  "actually",
+  "actually (?:driving|walking|riding|moving)",
+  "did (?:it|he|she) (?:drive|walk|ride|travel)"
+ ],
+ "水和風": [
+  "currents?",
+  "winds?",
+  "headwinds?",
+  "tailwinds?",
+  "stream flows?"
+ ],
+ "順著": [
+  "downstream",
+  "tailwind",
+  "with the (?:wind|current)"
+ ],
+ "逆著": [
+  "upstream",
+  "headwind",
+  "against the (?:wind|current)",
+  "against"
+ ],
+ "問平均": [
+  "overall speed",
+  "average speed",
+  "average rate"
+ ],
+ "平均": [
+  "average"
+ ],
+ "問剩的": [
+  "more [a-z]+ (?:must|should|does|do)",
+  "(?:farther|further) (?:must|does|do|should)",
+  "left",
+  "remaining",
+  "remains?",
+  "rest of",
+  "still (?:need|have)"
+ ],
+ "他們": [
+  "they",
+  "both",
+  "(?-i:[A-Z][a-z]+ and [A-Z][a-z]+)"
+ ],
+ "同一個地方": [
+  "same (?:place|point|spot|station|town|house|city|location)",
+  "start(?:s|ed)? together",
+  "(?:beside|next to|alongside|with) (?:her|him|it|them)",
+  "leaves? together"
+ ],
+ "反方向": [
+  "opposite directions?"
+ ],
+ "同方向": [
+  "same direction"
+ ],
+ "省下": [
+  "save[sd]?"
+ ],
+ "花時間": [
+  "takes?",
+  "took",
+  "lasts?",
+  "trip",
+  "journey",
+  "speed",
+  "pace",
+  "rate",
+  "after",
+  "later"
+ ],
+ "怎麼去": [
+  "walk",
+  "run",
+  "jog",
+  "ride",
+  "bike",
+  "cycle",
+  "drive",
+  "swim",
+  "skate",
+  "hike",
+  "fly",
+  "row",
+  "sail",
+  "crawl"
+ ],
+ "換成": [
+  "instead"
+ ],
+ "另外一天": [
+  "(?:the )?(?:next|following) day",
+  "yesterday",
+  "tomorrow"
+ ],
+ "一共": [
+  "in all",
+  "in total",
+  "altogether",
+  "total",
+  "both",
+  "combined",
+  "all"
+ ],
+ "追": [
+  "catch(?:es)?(?: up)?",
+  "caught",
+  "overtakes?",
+  "meet",
+  "pass(?:es)?",
+  "reach(?:es)?"
+ ],
+ "然後": [
+  "then",
+  "next",
+  "after that",
+  "later",
+  "finally"
+ ],
+ "這樣快": [
+  "(?:this|that|the same) (?:speed|pace|rate)"
+ ],
+ "星期": [
+  "(?:mon|tues|wednes|thurs|fri|satur|sun)days?"
+ ],
+ "不是名字": [
+  "He",
+  "She",
+  "It",
+  "They",
+  "The",
+  "A",
+  "An",
+  "Then",
+  "At",
+  "On",
+  "In",
+  "For",
+  "During",
+  "After",
+  "If",
+  "How",
+  "What",
+  "His",
+  "Her",
+  "Their",
+  "When",
+  "While",
+  "This",
+  "That",
+  "Next",
+  "Later",
+  "By"
+ ],
+ "路上的話": [
+  "overall",
+  "runner",
+  "part",
+  "leg",
+  "duration",
+  "separation",
+  "travel",
+  "faster",
+  "walker",
+  "ride",
+  "walk",
+  "difference",
+  "trips?",
+  "journeys?",
+  "drives?",
+  "routes?",
+  "rides?",
+  "flights?",
+  "hikes?",
+  "races?",
+  "distance",
+  "average",
+  "speed",
+  "pace",
+  "rate",
+  "total",
+  "whole",
+  "entire",
+  "round",
+  "destination",
+  "rest",
+  "remaining",
+  "same",
+  "first",
+  "second",
+  "next",
+  "last",
+  "other",
+  "time",
+  "way",
+  "hours?",
+  "minutes?",
+  "seconds?",
+  "miles?",
+  "kilometers?",
+  "constant",
+  "steady",
+  "new",
+  "return",
+  "end",
+  "store",
+  "town",
+  "city"
+ ],
+ "看不懂": [
+  "speed (?:over|for|on|during|in) the (?:first|second|third|last|final) (?:[a-z]+ )?(?:legs?|stages?|parts?|sections?|segments?|trips?)",
+  "below",
+  "above",
+  "surface",
+  "sea level",
+  "rises?",
+  "rose",
+  "climbs?",
+  "to reach \\d+",
+  "not",
+  "nearest",
+  "rounded",
+  "never",
+  "percent",
+  "each other",
+  "toward",
+  "towards",
+  "dollars?",
+  "cents?",
+  "gallons?",
+  "increases?",
+  "increased",
+  "faster",
+  "slower",
+  "accelerates?",
+  "head start",
+  "catch",
+  "catches",
+  "overtakes?",
+  "every (?:day|week|month)",
+  "each (?:day|week|month)",
+  "per (?:day|week|month)",
+  "a (?:day|week|month)",
+  "days",
+  "weeks",
+  "laps?",
+  "times(?! (?:as|the|that|his|her|its)\\b)",
+  "around",
+  "tall",
+  "deep",
+  "average of"
+ ]
+}

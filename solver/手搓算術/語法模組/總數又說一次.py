@@ -42,12 +42,62 @@ def _有的又說(合的: set, 事們: list, 要: list, 看) -> list:
             return 搬([g for g in 事們 if g is not f])
     return 事們
 
+def _只差那一天(f, 事們: list, 要: list, 看, 做, 人) -> list:
+    句 = lambda g: g[1].split('.')[0]
+    幾 = [int(g[6]) for g in 事們 if g is not f and g[0] == '做量' and (句(g) == 句(f)) and (g[5].lower().rstrip('s') == 'day') and str(g[6]).isdigit()]
+    同 = [g for g in 事們 if g is not f and g[0] == '做量' and (句(g) != 句(f)) and (做(g) == 做(f)) and (人(g) == 人(f) == 人(要)) and (g[5] == f[5])]
+    天 = [看.哪天(g) for g in 同]
+    if len(幾) != 1 or len(同) != 幾[0] - 1 or any((len(x) != 1 for x in (*天, 看.哪天(要)))) or (len(set().union(*天, 看.哪天(要))) != 幾[0]) or (not all((str(g[6]).isdigit() for g in (f, *同)))):
+        return []
+    剩 = int(f[6]) - sum((int(g[6]) for g in 同))
+    if 剩 < 0:
+        return []
+    新 = [*要[:1], 要[1] + '剩', *要[2:6], str(剩), *要[7:]]
+    看.抄來源(要, 新, 看.角色(要))
+    return 新
+
+def _不在那群(g, 幾: int, 看) -> bool:
+    import 數詞
+    from 基本 import 查
+    字們 = {w for 格, _, 字 in 看.文們(g) if 格 in ('依', '主', '來') for w in str(字).lower().split()}
+    return bool(字們 & 查.用處的字('又一份')) or any((數詞.第幾.get(w, 0) > 幾 for w in 字們))
+
+def _只差問的那個(f, 事們: list, 要: list, 看, 做, 人) -> list:
+    import 同名
+    import 數詞
+    if 要[0] != f[0] or 做(要) != 做(f) or (要[-1 if f[0] == '移轉' else 6] != 'x' and 要[6] != 'x') or (f[0] == '移轉' and 要[5] != f[5]):
+        return []
+    誰 = lambda g: next((x for x in 人(g) if x in 看.提過), '')
+    底 = lambda x: 同名.底名(看.叫(x))
+    群, 問 = (誰(f), 誰(要))
+    if f[0] == '做量' and 看.哪天(要):
+        return _只差那一天(f, 事們, 要, 看, 做, 人)
+    if not 群 or not 問:
+        return []
+    同 = [g for g in 事們 if g is not f and g[0] == f[0] and (做(g) == 做(f)) and (g[5] == f[5]) and 誰(g) and (底(誰(g)) == 底(群))]
+    們 = {誰(g) for g in 同}
+    幾 = [int(w) if w.isdigit() else 數詞.個[w.lower()] for 格, _, w in 看.文們(f) if 格 == '依' and (w.isdigit() or w.lower() in 數詞.個)]
+    if len(幾) != 1 or 幾[0] < 2 or 問 in 們 or (len(們) != len(同)) or (len(們) != 幾[0] - 1) or (底(問) != 底(群)) or (not all((re.fullmatch('\\d+(?:/\\d+)?', str(g[6])) for g in (f, *同)))):
+        return []
+    if any((_不在那群(g, 幾[0], 看) for g in 同)):
+        return []
+    剩 = F(str(f[6])) - sum((F(str(g[6])) for g in 同))
+    if 剩 < 0:
+        return []
+    新 = [*要[:1], f[1], f[2], *要[3:6], str(剩), *f[7:]]
+    return 新
+
+def _問另外那個(要, 看) -> bool:
+    from 基本 import 查
+    return any((格 in ('主', '來') and str(字).lower().split()[:1] and (str(字).lower().split()[0] in 查.用處的字('其餘')) and (not str(字).lower().endswith('s')) for 格, _, 字 in 看.文們(要)))
+
 def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> list:
     幾個 = lambda 句, 要合: _做了幾個(接基本行.基本行(句), 要合)
     if 接基本行.部件們() and (有合 := {x for 句 in 描述 for x in _做了幾個(接基本行.基本行(句), True, True)}):
         事們 = _有的又說(有合, 事們, 要, 看)
     if not 接基本行.部件們() or not (合的 := {x for 句 in 描述 for x in 幾個(句, True)}):
         return 事們
+    import 事實_做量
     做 = lambda f: 看.原形(看.動詞(f)) if f[0] == '移轉' else 看.原形(f[4])
     人 = lambda f: f[3:5] if f[0] == '移轉' else f[3:4]
     算進去 = lambda g, f: all(({*str(x).split('+')} <= {*str(y).split('+')} for x, y in zip(人(g), 人(f))))
@@ -56,7 +106,13 @@ def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> li
             continue
         同 = [g for g in 事們 if g is not f and g[0] == f[0] and 算進去(g, f) and (做(g) == 做(f)) and (g[5] == f[5] or (f[0] == '移轉' and 看.同類(f[5], [g[5]])))]
         沒讀 = [F(n) for 句 in 丟了 for 動, n in 幾個(句, False) if 動 == 做(f) and n != 'x']
+        if not 沒讀 and (剩 := _只差問的那個(f, 事們, 要, 看, 做, 人)):
+            return [剩 if g is f else g for g in 事們 if not (剩[1].endswith('剩') and g is not f and (g[1].split('.')[0] == f[1].split('.')[0]))]
         if not 同 and (not 沒讀):
+            if 要[0] == f[0] and 人(要) == 人(f) and (做(要) == 做(f)) and _問另外那個(要, 看):
+                raise 分不清(題目沒說('另外那一個有幾個'))
+            continue
+        if f[0] == '做量' and 事實_做量.合起來和比(f, 看):
             continue
         if any((not re.fullmatch('\\d+(?:/\\d+)?', str(g[6])) for g in (f, *同))):
             return 事們

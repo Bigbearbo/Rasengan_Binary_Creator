@@ -1,0 +1,167 @@
+{
+ "說明": "概念/排著.py 用（視窗opus5號 2026-12-27；從 排一排.json 搬來，改成一個字一個字，照基本行的原形比，不看排法）。懂一個字就加在那一格。",
+ "隔著": [
+  "apart",
+  "gap",
+  "interval",
+  "space",
+  "neighbor",
+  "neighboring",
+  "neighbour",
+  "neighbouring",
+  "adjacent",
+  "consecutive",
+  "next",
+  "pair"
+ ],
+ "段": [
+  "gap",
+  "interval",
+  "space"
+ ],
+ "排著": [
+  "row",
+  "line",
+  "along",
+  "side",
+  "ladder",
+  "ring",
+  "strike",
+  "chime",
+  "flash",
+  "fence",
+  "road",
+  "street",
+  "path",
+  "around",
+  "circle",
+  "circular",
+  "trail",
+  "track",
+  "wall",
+  "rope",
+  "wire",
+  "bridge",
+  "hall",
+  "hallway",
+  "driveway",
+  "sidewalk",
+  "lane",
+  "avenue"
+ ],
+ "一長條": [
+  "road",
+  "street",
+  "path",
+  "fence",
+  "driveway",
+  "sidewalk",
+  "hall",
+  "hallway",
+  "bridge",
+  "rope",
+  "wire",
+  "wall",
+  "trail",
+  "track",
+  "avenue",
+  "lane"
+ ],
+ "數後面說多長": [
+  "long",
+  "around"
+ ],
+ "圍一圈": [
+  "circle",
+  "circular",
+  "around"
+ ],
+ "圍著的東西": [
+  "lake",
+  "pond",
+  "pool",
+  "track",
+  "park",
+  "field",
+  "garden",
+  "yard",
+  "table"
+ ],
+ "切": [
+  "cut",
+  "saw",
+  "chop",
+  "slice",
+  "break",
+  "divide"
+ ],
+ "一樣大": [
+  "equal",
+  "even",
+  "identical"
+ ],
+ "切出來的": [
+  "piece",
+  "part",
+  "section",
+  "length",
+  "log",
+  "slice",
+  "segment"
+ ],
+ "頭尾": [
+  "end",
+  "ends",
+  "beginning",
+  "start"
+ ],
+ "沒有": [
+  "no",
+  "none",
+  "neither",
+  "not",
+  "nothing",
+  "without",
+  "except",
+  "exclude"
+ ],
+ "每一": [
+  "every",
+  "each"
+ ],
+ "看不懂": [
+  "random",
+  "randomly",
+  "about",
+  "almost",
+  "nearly",
+  "least",
+  "most",
+  "more",
+  "less",
+  "twice",
+  "half",
+  "double",
+  "some",
+  "another",
+  "also",
+  "rows",
+  "columns",
+  "per",
+  "percent",
+  "speed",
+  "walk",
+  "walked",
+  "run",
+  "ran",
+  "if",
+  "unevenly"
+ ],
+ "問多長": [
+  "distance",
+  "length",
+  "far",
+  "long",
+  "time"
+ ]
+}

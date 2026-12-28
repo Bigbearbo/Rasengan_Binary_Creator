@@ -13,6 +13,9 @@ def _剖(句: str):
     import 骨架
     return 骨架._剖(句)
 
+def 剖(句: str):
+    return _剖(句)
+
 def _形(w: str) -> set:
     from 動形 import 動形
     return 動形(w.lower())
@@ -64,6 +67,10 @@ def 型別(字: str) -> tuple:
         出.append('一群人')
     if '人' in 出 and (補 := _平常是(尾)) not in ('', '人', '一群人'):
         出 = [補] + [k for k in 出 if k not in ('人', 補)] if 補 != '不明' else [k for k in 出 if k != '人']
+    if '一群人' in 出 and _平常是(尾) == '不明':
+        出.remove('一群人')
+    if not 義 and (補 := _平常是(尾)) not in ('', '不明'):
+        出 = [補]
     if len(出) > 1 and '東西' in 出:
         出.remove('東西')
     return tuple(出)
@@ -83,6 +90,8 @@ def 主型(字: str) -> str:
     出 = [next((k for k in 字表()['主型先後'] if k in 表 and _上位([x]) & set(表[k])), '不明') for x in 義[:4]] + ['不明', '不明']
     if 出[:2] == ['不明', '人'] and 出.count('人') < 2 and (義[0].lexname() != 'noun.person'):
         return '不明'
+    if (出[1] if 出[0] == '不明' else 出[0]) == '植物' and any((x.name() in ('edible_fruit.n.01', 'vegetable.n.01', 'edible_nut.n.01') for s in 義[:4] for p in s.hypernym_paths() for x in p)):
+        return '食物'
     return 出[1] if 出[0] == '不明' or (出[0] == '東西' and 出[1] in ('食物', '飲料')) else 出[0]
 
 @lru_cache(maxsize=1)
@@ -98,6 +107,11 @@ def _主線的動向() -> dict:
                 出.setdefault(str(d.get('詞')), '不動' if 細 in ('消耗', '移轉·不動', '移轉·不動帳') else 細[-1] if 細[-1] in '得失' else '看情況')
     出.update(dict.fromkeys(_拿原來的(), '不動'))
     return 出
+
+@lru_cache(maxsize=None)
+def 細類的字(細類: str) -> frozenset:
+    表 = Path(__file__).resolve().parent / '英文階梯' / '概念表_分' / '移轉_得失.jsonl'
+    return frozenset((d['詞'] for l in 表.read_text(encoding='utf-8').splitlines() if 細類 in l and (d := json.loads(l)).get('細類') == 細類))
 
 def 只是看想(原形: str, 物: str='') -> bool:
     計 = _各類次數(原形)
@@ -124,6 +138,11 @@ def 走動(原形: str) -> bool:
     return 原形 in ('join', 'enter') or (any(計.values()) and max(計, key=計.get) == 'verb.motion')
 
 @lru_cache(maxsize=4096)
+@lru_cache(maxsize=1024)
+def 動的老大(原形: str, 前幾: int=4) -> frozenset:
+    from 詞網帳 import wn
+    return frozenset(_上位(wn.synsets(原形, 'v')[:前幾]))
+
 def 動向(原形: str) -> str:
     if 原形 in _主線的動向():
         return _主線的動向()[原形]
@@ -136,6 +155,29 @@ def 動向(原形: str) -> str:
     return '不動' if max(計, key=計.get) in 不動的 and 2 * sum((計.get(k, 0) for k in 會動的)) < sum(計.values()) else ''
 _得的, _失的 = (('拿到', '做出', '用錢換進來'), ('交出去', '用掉', '用錢換出去'))
 
+def 是送出去(原: str) -> bool:
+    return 動型(原)[0] in _失的
+
+def 接東西(原: str) -> bool:
+    import 動形
+    from 詞網帳 import wn
+    義 = wn.synsets(原, 'v')[:1]
+    return bool(義) and 原 not in 動形.表()['不及物動詞'] and (動型(原)[0] in _得的 + _失的 or 義[0].lexname().split('.')[1] in ('contact', 'change', 'creation', 'consumption', 'possession', 'cognition'))
+
+def 弄掉東西(動: str) -> bool:
+    from 讀者寫行 import 字表 as 共用
+    return 動 in 共用()['從地方拿的動作'] or 動型(動)[0] == '用掉'
+
+def 是煮(動: str) -> bool:
+    return 'cook.v.03' in 動的老大(動)
+
+def 只是煮熟(動: str, 物: str) -> bool:
+    return 是煮(動) and 動型(動)[0] == '做出' and bool(物) and (bool({'植物', '動物'} & {*型別(物)}) or 屬於(物)[:1] in (['foodstuff'], ['meat']))
+
+def 做同一批(甲: str, 乙: str) -> bool:
+    類 = [動型(x)[0] for x in (甲, 乙)]
+    return 接東西(甲) and (not any(({*類} <= {*x} for x in (_得的, _失的))))
+
 @lru_cache(1)
 def _拿原來的() -> frozenset:
     from 移轉字 import 字
@@ -145,7 +187,7 @@ def _拿原來的() -> frozenset:
 def 動型(原: str, 有收的人: bool=False, 小詞: tuple=()) -> tuple:
     類, 依 = _詞網動型(原, 有收的人)
     if 原 in _拿原來的():
-        return ('做', f'{依}；拿原來那些去做，不是又多了（移轉字.json「拿原來的去做」）')
+        return ('做', f'拿原來那些去做，不是又多了（移轉字.json「拿原來的去做」）；{依}')
     片 = next((f'{原} {x}' for x in 小詞 if f'{原} {x}' in _主線的動向()), 原)
     向 = _主線的動向().get(片)
     if 向 == '看情況':
@@ -177,7 +219,7 @@ def _詞網動型(原: str, 有收的人: bool=False) -> tuple:
 
 def _動類(義, 表: dict):
     鏈 = [x.name() for x in 義.hypernym_paths()[0]][::-1]
-    return next((k for i, 名 in enumerate(鏈[:4]) for k, v in 表.items() if 名 in v and i <= {'移動': 2, '用掉': 1}.get(k, 3)), None)
+    return next((k for i, 名 in enumerate(鏈[:4]) for k, v in 表.items() if 名 in v and i <= {'移動': 2, '用掉': 1, '有': 2}.get(k, 3)), None)
 
 def 屬於(字: str) -> list:
     from 常識 import 集合
@@ -348,12 +390,21 @@ def 自己走(原字: str, 小詞=(), 動型: str='', 誰: str='') -> tuple:
             return (片.lower(), {'失': '離開', '得': '進來'}[向])
     return (f'{原字} away'.lower(), '離開') if 動型 == '移動' and 'away' in 小詞 else ('', '')
 
-def 剩下的(群: dict, 後來: list) -> dict | None:
+def 剩下的(群: dict, 後來) -> dict | None:
+    import 詞形
     成 = 群.get('成員') or []
     共 = set.intersection(*(set(x['名'].lower().split()) for x in 成)) if 成 else set()
-    文 = set(re.findall('[a-z]+', ' '.join(後來).lower()))
-    剩 = [x for x in 成 if not set(x['名'].lower().split()) - 共 & 文]
-    return {'名': ' and '.join((x['名'] for x in 剩)), '型別': 剩[0]['型別'], '幾個': '好幾個' if len(剩) > 1 else 剩[0]['幾個'], '成員': 剩} if 剩 and len(剩) < len(成) else None
+    單 = lambda w: 詞形.幹(w) or w
+
+    def 點到(x) -> bool:
+        自 = {*x['名'].lower().split()}
+        for 說 in 後來:
+            字 = 說.split()
+            if {單(w) for w in 字} == {單(w) for w in 自} or (字 and 自 - 共 and {*字} & 自 - 共 and (字[-1] in ('one', 'ones') or 單(字[-1]) in {單(w) for w in 共} or {*字} <= 自 - 共)):
+                return True
+        return False
+    剩 = [x for x in 成 if not 點到(x)]
+    return {'號': '+'.join((x['號'] for x in 剩)), '名': ' and '.join((x['名'] for x in 剩)), '型別': 剩[0].get('型別', []), '幾個': '好幾個' if len(剩) > 1 else 剩[0]['幾個'], '幾': 剩[0].get('幾', '') if len(剩) == 1 else '', '成員': 剩} if 剩 and len(剩) < len(成) else None
 
 def 集合指(句: str, 前們: list) -> list:
     出, 低 = ([], 句.lower())
@@ -373,58 +424,49 @@ def 集合指(句: str, 前們: list) -> list:
         出.append({'詞': m[0], '位': m.start(), '集合': 群, '怎麼算': '扣掉講過的', '依據': '前面那一群' if 群 else '前面沒有一群'})
     return 出
 
-def 群們(前句們: list) -> list:
-    出 = []
-    for n in range(len(前句們) - 1, -1, -1):
-        文, 見 = (_剖(前句們[n]), set())
-        for t in 文:
-            if t.pos_ not in ('NOUN', 'PROPN') or t.i in 見 or t.dep_ in ('conj', 'compound') or (t.lemma_.lower() in ('one', 'other', 'former', 'latter', 'both')):
-                continue
-            們 = _並(t)
-            見 |= {x.i for x in 們}
-            項 = [_項(x) for x in 們]
-            if len(項) > 1:
-                出.append({'名': ' and '.join((x['名'] for x in 項)), '型別': 項[0]['型別'], '幾個': '好幾個', '成員': 項, '句': n})
-            elif 項[0]['幾個'] == '好幾個':
-                二 = any((c.text.lower() == 'two' for c in t.children))
-                出.append({**項[0], '成員': [], '句': n, '兩個': 二})
-        單人 = [t for t in 文 if t.text[:1].isupper() and 型別(t.text) == ('人',) and (t.pos_ in ('PROPN', 'NOUN'))]
-        if len(單人) == 2 and (not any((x['句'] == n and x['成員'] and (單人[0].text in x['名']) for x in 出))):
-            項 = [_項(x) for x in 單人]
-            出.append({'名': ' and '.join((x['名'] for x in 項)), '型別': ('人',), '幾個': '好幾個', '成員': 項, '句': n})
-    return 出
-
-def 指哪幾個(前句們: list, 句: str, 位: int) -> dict:
+def 指哪幾個(前們: list, 句: str, 位: int) -> dict:
     x = next((x for x in 集合指(句, []) if x['位'] == 位), None)
     if x is None:
         return {'集合': None, '候選': [], '怎麼算': None, '依據': '不是集合的說法'}
-    群, 因, 低 = (群們(前句們), [], x['詞'].lower())
+    認 = lambda g: {**g, '型別': 型別(g['名'].split(' and ')[0].split()[-1])}
+    群, 因, 低 = ([{**認(g), '成員': [認(y) for y in g.get('成員') or []]} for g in 前們], [], x['詞'].lower())
     if x['怎麼算'] in ('第一個', '最後一個'):
         群 = [g for g in 群 if len(g['成員']) == 2]
         項 = [g['成員'][0 if x['怎麼算'] == '第一個' else 1] for g in 群]
         return {'集合': 項[0] if len(項) == 1 else None, '候選': 項, '怎麼算': x['怎麼算'], '依據': '前面剛好兩個' if len(項) == 1 else '前面不是剛好一對'}
-    if re.match('both|neither|either', 低):
-        群 = [g for g in 群 if len(g['成員']) == 2 or g.get('兩個') or (not g['成員'])]
-        群 = [g for g in 群 if g['成員'] or g.get('兩個')] or 群
+    說過, 兩 = (群, bool(re.match('both|neither|either', 低)))
+    if 兩:
+        群 = [g for g in 群 if _兩個(g) is not False]
+        群 = [g for g in 群 if _兩個(g)] or 群
     if (指名 := re.search(' of the ([a-z]+)$', 低)):
         import 詞形
         幹 = lambda w: 詞形.幹(w.split()[-1].lower()) or w.split()[-1].lower()
-        同 = [y for g in 群們(前句們) for y in [g, *g['成員']] if y['幾個'] == '好幾個' and all((幹(z['名']) == 幹(指名[1]) for z in y.get('成員') or [y]))]
+        叫這個 = [y for g in 說過 for y in [g, *g['成員']] if y['幾個'] == '好幾個' and all((幹(z['名']) == 幹(指名[1]) for z in y.get('成員') or [y]))]
+        同 = [y for y in 叫這個 if not 兩 or _兩個(y) is not False]
+        if 叫這個 and (not 同):
+            return {'集合': None, '候選': [], '怎麼算': '全部', '依據': f'{指名[1]} 不是兩個'}
         if 同:
-            群 = [{'成員': [], '句': 0, **y} for y in 同]
+            群 = [{'句': 0, **y} for y in 同]
             因.append(f'寫了是 {指名[1]}')
     合 = 群 if 指名 and 同 else [g for g in 群 if _角合(句, x, g) is not False]
     if len(合) < len(群):
         因.append('看動作要哪一種')
     群 = 合
     if x['怎麼算'] == '扣掉講過的':
-        剩 = [剩下的(g, 前句們[g['句'] + 1:]) if g['成員'] else g for g in 群]
+        剩 = [剩下的(g, g.get('後來') or ()) if g['成員'] else g for g in 群 if g['成員'] or g.get('後來') or len(群) == 1]
         群 = [g for g in 剩 if g]
         因.append('扣掉講過的')
     if (包 := next((g for g in 群 if g['成員'] and all((h is g or h['名'] in {m['名'] for m in g['成員']} for h in 群))), None)):
         群 = [包]
-    名們 = {g['名'] for g in 群}
+    名們 = {(g['號'], g['句'] if g.get('幾') and len({h.get('幾') for h in 群 if h['號'] == g['號']}) > 1 else 0) for g in 群}
     return {'集合': 群[0] if len(名們) == 1 else None, '候選': 群, '怎麼算': x['怎麼算'], '依據': '、'.join(因 + ['只有這一群' if len(名們) == 1 else '合的不只一群' if 群 else '前面沒有一群'])}
+
+def _兩個(g: dict):
+    if len(g.get('成員') or []) == 2 and all((y['幾個'] == '一個' for y in g['成員'])):
+        return True
+    if g.get('成員'):
+        return len(g['成員']) == 2
+    return int(g['幾']) == 2 if str(g.get('幾', '')).isdigit() else None
 
 def _角合(句: str, x: dict, 群: dict):
     文 = _剖(句)

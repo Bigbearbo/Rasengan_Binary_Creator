@@ -5,11 +5,19 @@ from functools import lru_cache
 import 數詞
 import 螺旋語 as 語
 import 集合表
-from 基本.查 import 用處的字, 數是, 查行
+from 基本.查 import 字的用處, 用處的字, 數是, 查行
 from 概念 import 有一群
 
 class 不懂(Exception):
     pass
+
+def 照中文(題: str) -> str:
+    import re
+    物們 = ('枝 {} 元的筆', '本 {} 元的簿子', '個 {} 元的杯子', '頂 {} 元的帽子')
+    幣 = re.findall('(\\d+) ?[個枚張] ?(\\d+) ?元(?:的)?(?:硬幣|銅板|紙鈔|鈔票)', 題)
+    if not 1 <= len(幣) <= len(物們) or len(re.findall('\\d+', 題)) != 2 * len(幣) or len({b for _, b in 幣}) != len(幣) or (not re.search('(?:一共|總共|共|合起來|^小?[^，。桌]{1,3}有|，[^，。]{1,3}有)[^，。]{0,3}(?:幾|多少)(?:塊錢|元|錢)[^，。]*？$', 題.strip())) or re.search('花|用|給|買|換|拿|丟|掉|放|存了|剩|還|又|再', 題):
+        return 題
+    return f"小明買 {'和 '.join((f'{n} ' + 物.format(b) for (n, b), 物 in zip(幣, 物們)))}，一共要付幾元？"
 
 def _欄(行們, 種):
     return 語.取欄(行們, 種)
@@ -91,7 +99,8 @@ class 句(查行):
 
     def 並(self, w) -> list:
         角 = {(r['號'], r['角色']) for r in self.全部('角', 誰=w.號)}
-        return [x for x in self.詞們 if x.位 > w.位 and x.幾 is None and 角 & {(r['號'], r['角色']) for r in self.全部('角', 誰=x.號)}]
+        沒說幾個 = lambda x: any(('沒說幾個' in 字的用處(n['原字'].lower()) or n['值'] == 'number' for n in self.數.get(x.號, [])))
+        return [x for x in self.詞們 if x.位 > w.位 and x.幾 is None and (not 沒說幾個(x)) and 角 & {(r['號'], r['角色']) for r in self.全部('角', 誰=x.號)}]
 
 def _是數(v) -> bool:
     return v.replace('.', '', 1).isdigit()
@@ -119,6 +128,15 @@ def _標的價(s, w):
     錢們 = [s.有[h] for a, 類 in s.類.items() for 物角, 錢角 in ([('受', '價')] if 類 in ('用錢換出去', '用錢換進來') else [('主', '受'), ('主', '樣')] if 類 == '是' else []) if w.號 in s.誰(a, 物角) for h in s.誰(a, 錢角) if h in s.有 and h.startswith('錢') and (s.有[h].幾 is not None)]
     return 錢們[0] if len(錢們) == 1 else None
 
+def _算在價裡(w, 們) -> bool:
+    return any((x.名 in ('price', 'cost', 'total', 'bill') and s.k > 0 and (not x.多) for s in 們 for x in s.詞們 if any((x.號 in s.誰(a, '主') for a, 類 in s.類.items() if 類 != '是'))))
+
+def _後面說的是他(們, s, w) -> bool:
+    for t in 們[s.k:]:
+        if any((d['原字'].lower() in ('he', 'she') for d in t.全部('代'))):
+            return all((d['號'] == w.號 and x.k == s.k for x in 們[:t.k] for d in x.全部('詞') if d['型別'] == '人'))
+    return False
+
 def _冠當每(們):
     中 = []
     for s in 們:
@@ -126,6 +144,10 @@ def _冠當每(們):
             if w.幾 is not None or w.每:
                 continue
             帶 = [s.有[h] for h in s.誰(w.號, '帶') if h in s.有 and s.有[h].幾 is not None]
+            if any((w.號 in s.誰(a, '主') for a, 類 in s.類.items() if 類 != '是' and any((h.startswith('錢') for 色 in ('受', '價') for h in s.誰(a, 色))))):
+                continue
+            if w.冠 and (not w.多) and (s.型別(w.號) == '人') and _後面說的是他(們, s, w):
+                continue
             if w.冠 and (not w.多):
                 中 += [(w, x, '冠') for 色, x in s.同事(w) if x.幾 is not None and 色 in ('受', '樣', '量', '價') and (x.名 != w.名) and (x.位 > w.位) and (not x.號.startswith('度量') or (色 == '受' and 有一群._能裝(w.名)))]
             elif w.多 and 帶:
@@ -260,7 +282,7 @@ def _讀(們) -> list:
         raise 不懂(f'{另.幾} {另.名} 是另外的')
     for s in 們:
         for w in s.詞們:
-            if 表.找(w) and any((n['怎麼跟'] == '其中' and n['值'] not in ('0', 'no', 'none') for n in s.數.get(w.號, []))) and any((x.名 in 部們 or x.名 in 錢們 or _身上的(x.名) for _, x in s.同事(w))):
+            if 表.找(w) and any((n['怎麼跟'] == '其中' and n['值'] not in ('0', 'no', 'none', 'number') for n in s.數.get(w.號, []))) and any((x.名 in 部們 or x.名 in 錢們 or _身上的(x.名) for _, x in s.同事(w))):
                 raise 不懂(f'有幾個 {w.名} 帶的跟別的不一樣')
     說過幾個, 說過 = (0, False)
     if (單 := next((w for s in 們 for d in s.全部('並列') if (同 := [s.有[h] for h in d['號們'].split('、') if h in s.有]) and any((表.找(x) for x in 同)) for w in 同 if w.冠 and (not w.多) and (w.幾 is None) and (not 表.找(w)) and (not s.誰(w.號, '內'))), None)):
@@ -301,7 +323,7 @@ def _讀(們) -> list:
                 出.append(語.行('共', '個', w.幾, ' '.join(map(表.字, 誰))))
             elif w.名 in 部們 | 錢們:
                 事 = [r for r in s.全部('角', 誰=w.號) if r['號'] in s.類]
-                if w.名 in 錢們 and 有價 and any((r['角色'] == '受' for r in 事)) and (not any((s.誰(r['號'], 色) for r in 事 for 色 in ('為', '處')))):
+                if w.名 in 錢們 and 有價 and any((r['角色'] == '受' for r in 事)) and (not any((h in s.有 and (not _算在價裡(s.有[h], 們)) for r in 事 for 色 in ('為', '處') for h in s.誰(r['號'], 色)))):
                     出.append(語.行('共', w.名, w.幾, ' '.join(名們)))
                     continue
                 if any((r['角色'] == '主' and s.誰(r['號'], '樣') for r in 事)) or any((r['角色'] == '受' and s.類[r['號']] not in ('有', '是') and (not any((h in s.有 and 表.找(s.有[h]) for h in s.誰(r['號'], '主')))) for r in 事)):

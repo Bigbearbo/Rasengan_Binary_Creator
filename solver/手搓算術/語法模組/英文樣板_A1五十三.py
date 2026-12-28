@@ -86,108 +86,11 @@ def _改寫(q):
             t2 = t2[:m.start()] + f'for each {單}' + t2[m.end():]
     return t2
 
-def 省略補述(q):
-    if 全關62():
-        return None
-    t2 = _改寫(q)
-    if t2 == E._正(q):
-        return None
-    for s in 題文正規.切句(t2, '舊'):
-        mk = re.search('\\b([A-Z][a-z]+) and (?:his|her|their) (?:brother|sister|friend|mother|father|mom|dad|cousin|son|daughter|wife|husband|family|parents|friends)\\b', s)
-        if mk and (not re.search('\\d', s)):
-            數名 = {w for x in 題文正規.切句(t2, '舊') if re.search('\\d', x) for w in re.findall('\\b[A-Z][a-z]+\\b', x)} - E._非名60
-            if 數名 - {mk.group(1)}:
-                return None
-    for 名, f in F.說法們:
-        try:
-            r = f(t2)
-        except Exception:
-            r = None
-        if r is not None and r.get('status') == 'ok':
-            r = dict(r)
-            r['過程'] = [f'省略補述（{_我}）：補完整句子 → {t2}', f'交 {名} 重讀'] + list(r.get('過程', []))
-            return r
-    return None
-
 def m2_句含(s, n):
     return re.search('(?<![\\d.])' + re.escape(n) + '(?![\\d])', s) is not None
 _拿 = '(?:gave(?: away)?|gives(?: away)?|donated|sold|used(?: up)?|ate|lost|threw(?: away)?|spent|got rid of|washed|climbed|completed|finished|read|went|left|broke|removed|deleted|gave out|handed out|took|drank|popped|cut)'
 _剩問 = "\\b(?:left|remain(?:s|ed|ing)?|still|didn't|did not|don't|do not|doesn't|went away|go away|gone|forget|forgot|unchecked|unsold|unused|uneaten|empty)\\b"
 _禁 = '(?i)\\b(?:each|per|every|times|twice|double|triple|thrice|half|halves|quarter|percent|average|ratio|more|less|fewer|than|another|additional|extra|again|bought|buys|got|gets|found|finds|received|receives|won|earned|collected|picked|added|adds|made|baked|plus|minus|twice|both|together|altogether|in all|total|first|second|third|last|rest)\\b|%|\\d+/\\d+'
-
-def 兩數剩差(q):
-    if 全關62():
-        return None
-    r = F._拆問(q)
-    if not r:
-        return None
-    陳們, 問 = r
-    陳文 = ' '.join(陳們)
-    全 = 陳文 + ' ' + 問
-    if len(_數們(全)) != 2 or _數們(問):
-        return None
-    if not re.search(_剩問, 問, re.I) or re.search('(?i)\\b(?:at first|originally|initially|in all|altogether|total|start|begin|before|each|per|more|than)\\b', 問):
-        return None
-    陳查 = re.sub('(?i)\\bgot rid of\\b', 'removed', 陳文)
-    陳查 = re.sub(f'(?i)\\bbought\\b(?P<x>[a-z ]{{0,40}}?) for (?P<n>{_N}) dollars\\b', 'spent \\g<n> dollars on\\g<x>', 陳查)
-    if re.search(_禁, 陳查):
-        return None
-    陳文 = 陳查
-    ms = list(re.finditer(_數RX, 陳文))
-    a, b = (Fraction(ms[0].group(0)), Fraction(ms[1].group(0)))
-    整 = 部 = None
-    m = re.search(f'(?i)(?P<n>{_N}) (?:(?P<x>[a-z]+(?: [a-z]+)?) )?out of (?:the |all |her |his |their )?(?P<m>{_N})\\b', 陳文)
-    if m:
-        部, 整 = (Fraction(m.group('n')), Fraction(m.group('m')))
-    if 整 is None:
-        m = re.search(f'(?i)\\b{_拿} (?P<n>{_N}) [a-z ]{{0,30}}?\\bfrom (?:her|his|their|the|its|our|my) (?:entire |whole )?(?:collection|stock|supply|original|batch|pile|set|box|bag) of (?P<m>{_N})\\b', 陳文)
-        if m:
-            部, 整 = (Fraction(m.group('n')), Fraction(m.group('m')))
-    if 整 is None:
-        m = re.search(f'(?i)(?P<n>{_N}) [a-z ]{{0,30}}?\\b(?:were|was|are|is) left from (?:the|their|its|her|his) original (?P<m>{_N})\\b', 陳文)
-        if m:
-            if not re.search('(?i)\\b(?:went away|left|gone|moved away|flew away|ran away|go away)\\b', 問) or re.search('(?i)\\b(?:are|were|is|was) left\\b', 問):
-                return None
-            部, 整 = (Fraction(m.group('n')), Fraction(m.group('m')))
-            v = 整 - 部
-            return _ok(v, [f'兩數剩差：原有 {整}，留下 {部}，問走掉的 → {整}−{部}＝{v}']) if v > 0 else None
-    if 整 is None:
-        if len(陳們) < 1:
-            return None
-        s0 = None
-        for i, s in enumerate(陳們):
-            if re.search(_數RX, s):
-                s0 = i
-                break
-        m1 = re.search(f'(?i)\\b(?:had|has|have|having|there (?:are|were|is|was)|needed to [a-z]+|needs to [a-z]+|is|was|memorized|sent out|ordered|wrote|has saved|had saved)\\b(?: [a-z]+){{0,2}}? (?P<m>{_N})\\b', 陳文)
-        m2 = re.search(f'(?i)\\b(?:already |only )?{_拿}\\b(?: away| out| off| up)?(?: [a-z]+){{0,2}}? (?P<n>{_N})\\b', 陳文)
-        if not m1 or not m2 or m1.start() >= m2.start():
-            return None
-        整, 部 = (Fraction(m1.group('m')), Fraction(m2.group('n')))
-    if 整 is None or 部 is None or {整, 部} != {a, b} or (整 <= 部):
-        return None
-    名0 = set(re.findall('\\b[A-Z][a-z]+\\b', 陳文[:ms[0].start()])) - E._非名60
-    名1 = set(re.findall('\\b[A-Z][a-z]+\\b', 陳文[ms[0].end():ms[1].start()])) - E._非名60
-    if 名1 - 名0:
-        return None
-    if '--不要讀解_六二旁人拿' not in sys.argv and os.environ.get('英文讀解_六二旁人拿', '1') != '0':
-        句2 = next((s for s in 陳們 if m2_句含(s, ms[1].group(0))), '') if 整 is not None else ''
-        if re.search('(?i)(?:^|[.,;]\\s*|\\band\\s+)(?:his|her|their|my|our|your|a|an|the|one of (?:his|her|their)) (?:[a-z]+ )?(?:brother|sister|friend|mother|father|mom|dad|mum|son|daughter|cousin|aunt|uncle|neighbou?r|wife|husband|grandma|grandpa|grandmother|grandfather|teacher|classmate|roommate|partner|boss|coworker|parents?|kids?|children|child|dog|cat|baby)s?\\b', 句2) and (not re.search("(?i)\\bof (?:his|her|their|its) \\w+|\\bfrom (?:him|her|them)\\b|\\b[A-Z][a-z]+'s\\b", 句2)):
-            return None
-    頭a = E._頭(陳文[ms[0].end():])
-    頭b = E._頭(陳文[ms[1].end():])
-    if 頭a and 頭b and (not E._同(頭a, 頭b)):
-        if not (頭a in ('of',) or 頭b in ('of',)):
-            return None
-    物 = 頭a or 頭b
-    問物 = E._頭(re.sub('(?i)^how (?:many|much) ', '', 問))
-    if 物 and 問物 and (not E._同(物, 問物)) and (問物 not in ('money',)):
-        if not (問物 in ('sets',) and 物 in ('sets',)):
-            return None
-    if re.match('(?i)how much money\\b', 問) and (not re.search('(?i)\\bdollars?\\b|\\bcents?\\b', 陳文)):
-        return None
-    v = 整 - 部
-    return _ok(v, [f'兩數剩差：整體 {整}，拿走／用掉 {部}，問剩下 → {整}−{部}＝{v}'])
 _比詞 = {'more': 1, 'longer': 1, 'taller': 1, 'higher': 1, 'heavier': 1, 'farther': 1, 'further': 1, 'older': 1, 'bigger': 1, 'deeper': 1, 'wider': 1, 'larger': 1, 'greater': 1, 'fewer': -1, 'less': -1, 'shorter': -1, 'lower': -1, 'lighter': -1, 'younger': -1, 'smaller': -1, 'cheaper': -1, 'behind': 0}
 _陳禁 = '(?i)\\b(?:more|less|fewer|than|longer|shorter|taller|higher|lower|older|younger|heavier|lighter|farther|bigger|smaller|cheaper|wider|deeper|larger|greater|times|twice|double|triple|half|each|per|every|percent|average|another|additional|extra|left|remain\\w*|rest|total|altogether|together|in all|gave|lost|sold|ate|spent|bought|got|found|received|added|used|cut|took|both|all)\\b|%|\\d+/\\d+'
 
@@ -629,8 +532,8 @@ def 兩數比較句(q):
     if v <= 0:
         return None
     return _ok(v, [f'兩數比較句：已知 {M}（{M邊}），比較句 {N} {c} than {對方.strip()} → 問另一邊 ＝ {v}'])
-說法們 = (('省略補述', 省略補述), ('兩數剩差', 兩數剩差), ('兩數比差', 兩數比差), ('兩數乘除', 兩數乘除), ('兩數比較句', 兩數比較句))
-族 = {'省略補述': '部分比例', '兩數剩差': '單帳鏈', '兩數比差': '差比較', '兩數乘除': '率乘量', '兩數比較句': '差比較'}
+說法們 = (('兩數比差', 兩數比差), ('兩數比較句', 兩數比較句))
+族 = {'兩數比差': '差比較', '兩數比較句': '差比較'}
 觸發 = {'省略補述': {'and', 'while', 'would', 'each'}, '兩數剩差': {'left', 'remain', 'still', "n't", 'not', 'away', 'forget', 'unchecked', 'empty'}, '兩數比差': {'more', 'fewer', 'less', 'er ', 'behind'}, '兩數乘除': {'each', 'every', 'per', 'one', ' a ', ' an ', 'equal', 'same', 'divid', 'split', 'share'}, '兩數比較句': {'than'}}
 if not any((n == '省略補述' for n, _ in E.說法們)):
     E.說法們 = E.說法們 + 說法們

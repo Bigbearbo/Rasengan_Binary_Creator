@@ -64,7 +64,10 @@ def 讀(句: str) -> list[str]:
             p += 1
             continue
         w = m[0].lower()
-        if (邊 := _是邊(w)):
+        邊 = _是邊(w)
+        if 形 and 形[1] == '等腰三角' and (邊 == '股' or w in ('side', 'sides')):
+            邊 = '腰'
+        if 邊:
             看過.append(('哪一邊', p, p + len(w)))
             if 先 is not None:
                 寫.append((邊, 另, *先))

@@ -1,0 +1,163 @@
+{
+ "說明": "概念/放得下幾個.py 看的字（視窗opus4號 2026-12-28），一類一行，都是原形；要加新字加在這裡。at most、up to、at least、can、must 不在這裡，看基本行。",
+ "上限的名字": [
+  "limit",
+  "budget",
+  "capacity",
+  "room",
+  "space",
+  "maximum"
+ ],
+ "最大的": [
+  "large",
+  "great",
+  "maximum",
+  "high",
+  "long",
+  "most",
+  "big",
+  "largest",
+  "greatest",
+  "longest",
+  "highest"
+ ],
+ "最小的": [
+  "few",
+  "fewest",
+  "least",
+  "minimum",
+  "small",
+  "smallest"
+ ],
+ "留著": [
+  "keep",
+  "minimum",
+  "stay"
+ ],
+ "裝得下": [
+  "carry",
+  "hold",
+  "fit",
+  "lift",
+  "support",
+  "store",
+  "seat",
+  "bear"
+ ],
+ "占著": [
+  "reserve",
+  "reserved",
+  "occupy",
+  "occupied",
+  "taken",
+  "broken",
+  "break",
+  "used",
+  "use",
+  "filled",
+  "full",
+  "seated",
+  "booked",
+  "blocked",
+  "sit",
+  "repair",
+  "repaired",
+  "closed",
+  "sold",
+  "sell",
+  "damaged",
+  "damage",
+  "parked"
+ ],
+ "裡面有": [
+  "contain",
+  "already"
+ ],
+ "固定的錢": [
+  "fee",
+  "shipping",
+  "delivery",
+  "deposit",
+  "admission",
+  "entrance",
+  "tip"
+ ],
+ "一個多少": [
+  "weigh",
+  "cost",
+  "take",
+  "use",
+  "need",
+  "sell",
+  "require"
+ ],
+ "用": [
+  "use",
+  "need"
+ ],
+ "位子": [
+  "seat",
+  "space",
+  "place",
+  "spot",
+  "slot",
+  "room",
+  "chair",
+  "desk"
+ ],
+ "坐位子的": [
+  "car",
+  "vehicle",
+  "bike",
+  "bicycle",
+  "truck"
+ ],
+ "人": [
+  "people",
+  "person",
+  "pupil",
+  "student",
+  "child",
+  "teacher",
+  "passenger",
+  "guest",
+  "adult",
+  "kid",
+  "worker",
+  "member",
+  "driver"
+ ],
+ "空的": [
+  "vacant",
+  "empty",
+  "available",
+  "free",
+  "open",
+  "unoccupied",
+  "leave",
+  "left"
+ ],
+ "看不懂": [
+  "not",
+  "never",
+  "except",
+  "without",
+  "half",
+  "twice",
+  "other",
+  "another",
+  "if",
+  "difference",
+  "average",
+  "percent",
+  "%",
+  "first",
+  "then",
+  "before",
+  "after",
+  "together",
+  "instead",
+  "discount",
+  "free"
+ ]
+}

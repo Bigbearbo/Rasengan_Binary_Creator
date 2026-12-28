@@ -136,6 +136,12 @@ def _每(問):
     return None
 
 def 問句單位(題):
+    出 = _問句單位(題)
+    if str(出.get('單位') or '').startswith('dollars') and re.search('(?i)\\bcents?\\b', 題) and (not re.search('(?i)\\$|\\bdollars?\\b|\\bbucks?\\b|percent', 題)):
+        return {**出, '單位': 出['單位'].replace('dollars', 'cents', 1)}
+    return 出
+
+def _問句單位(題):
     問 = _問句(題)
     q = 問.lower()
     if _純數.search(q):

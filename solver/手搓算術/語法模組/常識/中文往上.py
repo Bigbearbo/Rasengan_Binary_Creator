@@ -53,7 +53,8 @@ def 屬於(詞: str, 類: str, 型別=(), 類的型別=()) -> str:
     if list(型別) == [類]:
         return '是'
     if 型別 and 類的型別 and (not set(型別) & set(類的型別)):
-        return '否'
+        from 基本.中文 import 詞庫
+        return '否' if 上 or 詞庫.查(詞)['從'] == '整詞' else '不知道'
     if len(類) > 1 and 詞.endswith(類) and 型別 and set(型別) & set(類的型別):
         return '是'
     for 組 in d['不會同時是']:

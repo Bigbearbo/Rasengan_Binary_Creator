@@ -16,6 +16,9 @@
   "菱形": [
    "rhombus",
    "kite"
+  ],
+  "等腰三角": [
+   "isosceles triangle"
   ]
  },
  "哪一邊": {
@@ -97,6 +100,8 @@
   "whose",
   "which",
   "respectively",
-  "parallel"
+  "parallel",
+  "equal",
+  "each"
  ]
 }

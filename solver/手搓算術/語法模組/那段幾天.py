@@ -80,3 +80,41 @@ if __name__ == '__main__':
     壞 = [(q, 照題(q)) for q, 要 in 自測例 if 照題(q) != (要 or q)]
     print(f'那段幾天 {len(自測例) - len(壞)}/{len(自測例)}', *壞, sep='\n')
     raise SystemExit(1 if 壞 else 0)
+
+def 前幾天(題: str) -> str:
+    import 題文正規
+    *身, 問 = 題文正規.切句(題)
+    段 = re.compile(',? (?:in|over|during|for) the first (\\d+ (?:day|week|month|year|hour)s)\\b')
+    甲 = [m[1] for s in 身 for m in 段.finditer(s)]
+    if len(甲) != 1 or [m[1] for m in 段.finditer(問)] != 甲 or (not _每.search(問)) or re.search('(?i)\\b(?:next|last|other|remaining|rest|then|after)\\b', 題):
+        return 題
+    身, 問 = ([段.sub(' in \\1', s) for s in 身], 段.sub('', 問))
+    誰 = re.search(f" (?:does|did|do) (the [a-z ]+) [a-z]+ (?:{字式('每一個')} )", 問)
+    if len(身) == 1 and 誰 and 身[0].lower().startswith(誰[1] + ' '):
+        身, 問 = (['Tom' + 身[0][len(誰[1]):]], 問.replace(誰[1], 'Tom'))
+    return ' '.join([*身, 問])
+
+def _前面說得出(題: str, 句: str) -> str:
+    return '只問前面那一段，整趟多久用不到' if re.search('\\bin the first \\d|\\bin the first (?:hour|minute|day|week)|\\b(?:during|over|for) the first\\b', 題) else ''
+
+def 只問前面(題: str) -> str:
+    import 數詞
+    import 長方水箱
+    import 題文正規
+    *身, 問 = 題文正規.切句(題)
+    if len(身) != 1 or not (q := re.search(' (?:in|during|over|for) the first (?:(\\d+|[a-z]+) )?(hour|minute|day|week)s?\\?$', 問)):
+        return 題
+    文 = 長方水箱.寫成數(re.sub('(?i)\\bfor an hour\\b', 'for 1 hour', 身[0]))
+    久 = re.findall('\\bfor (\\d+(?:\\.\\d+)?) (hour|minute|day|week)s?\\b', 文)
+    幾 = 1 if not q[1] else int(q[1]) if q[1].isdigit() else 數詞.一到(20).get(q[1].lower()) if isinstance(數詞.一到(20), dict) else None
+    if 幾 is None or len(久) != 1 or 久[0][1] != q[2] or (not 幾 <= float(久[0][0])) or (not re.search('\\b(?:per|an?|each|every) [a-z]+\\b|\\bmph\\b|km/h', 文)) or re.search('(?i)\\b(?:then|but|rests?|stops?|first|next)\\b', 文):
+        return 題
+    return re.sub('\\bfor \\d+(?:\\.\\d+)? (hour|minute|day|week)s?\\b', f"for {幾} {q[2]}{('' if 幾 == 1 else 's')}", 文) + ' ' + 問[:q.start()] + '?'
+
+def 早晚各一次(題: str) -> str:
+    段 = '(morning|afternoon|evening|night)'
+    return re.sub(f'\\b(\\d+ [a-z]+(?: of [a-z]+)?) {_每式()} {段},? and (\\d+ [a-z]+(?: of [a-z]+)?) {_每式()} {段}\\b', lambda m: f"{m[1]} {('at night' if m[2] == 'night' else 'in the ' + m[2])} and {m[3]} {('at night' if m[4] == 'night' else 'in the ' + m[4])} every day", 題) if re.search('(?i)evening|night|afternoon', 題) else 題
+
+def _每式() -> str:
+    return 字式('每一個')
+只問前面.說得出 = _前面說得出

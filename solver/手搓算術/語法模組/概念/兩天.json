@@ -1,0 +1,74 @@
+{
+ "說明": "概念/兩天.py 的字（視窗opus6號 2026-12-26）。加一種「哪一次」（第一局、第二趟）只要在 算一次的 加一個字。",
+ "算一次的": [
+  "day",
+  "week",
+  "weekend",
+  "month",
+  "year",
+  "season",
+  "semester",
+  "quarter",
+  "hour",
+  "game",
+  "round",
+  "match",
+  "lap",
+  "trip",
+  "shift",
+  "session",
+  "half",
+  "show",
+  "inning",
+  "run",
+  "dive",
+  "visit",
+  "stop",
+  "try",
+  "set"
+ ],
+ "單複同形": [
+  "fish",
+  "sheep",
+  "deer",
+  "money"
+ ],
+ "連著兩件事": [
+  "and",
+  "but",
+  "while",
+  "whereas"
+ ],
+ "方向": [
+  "out",
+  "away",
+  "back",
+  "off",
+  "up",
+  "down"
+ ],
+ "代名詞": [
+  "he",
+  "she",
+  "they",
+  "it",
+  "we",
+  "i",
+  "you",
+  "there",
+  "which",
+  "that",
+  "this"
+ ],
+ "冠詞": [
+  "the",
+  "a",
+  "an",
+  "his",
+  "her",
+  "their",
+  "its",
+  "my",
+  "our"
+ ]
+}

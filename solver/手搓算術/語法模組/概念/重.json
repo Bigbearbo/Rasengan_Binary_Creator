@@ -1,10 +1,11 @@
 {
- "說明": "說多重的字（視窗opus4號 12-24； 派：weighs 125 g、體重也算大小）。動＝誰 weighs 多少；名＝誰的 weight；樣＝中文「箱子重 20 公斤」的「重」（視窗opus10號 12-25）；合＝好幾個加起來的 weight。加字＝加在這裡。",
+ "說明": "說多重的字（視窗opus4號 12-24； 派：weighs 125 g、體重也算大小）。動＝誰 weighs 多少；名＝誰的 weight；樣＝中文「箱子重 20 公斤」的「重」（視窗opus10號 12-25）；合＝好幾個加起來的 weight。裝滿的、空的＝試算_多重 用：裝滿的箱子要連裡面一起算。不改多重＝lifts 7 sacks at once 的 once；載的＝問 total load 就是問一共多重；扛＝問他扛幾磅，就是扛的那些一共多重。加字＝加在這裡。",
  "動": [
   "weigh"
  ],
  "名": [
   "weight",
+  "mass",
   "體重",
   "重量"
  ],
@@ -15,5 +16,32 @@
  "合": [
   "combined",
   "total"
+ ],
+ "裝滿的": [
+  "filled",
+  "full",
+  "packed",
+  "loaded"
+ ],
+ "空的": [
+  "empty"
+ ],
+ "載的": [
+  "load"
+ ],
+ "不改多重": [
+  "once"
+ ],
+ "扛": [
+  "carry",
+  "lift",
+  "load",
+  "haul",
+  "transport",
+  "move",
+  "hold",
+  "pull",
+  "push",
+  "bear"
  ]
 }

@@ -4,6 +4,7 @@ import pathlib
 import re
 import 單位換算
 import 答案單位
+import 詞形
 import 題文正規
 _表 = json.loads(pathlib.Path(__file__).with_name('問什麼.json').read_text(encoding='utf-8'))
 _令 = re.compile("(?i)^(?:please )?(?:find|calculate|determine|compute|give|what(?:'s| is| are| was| were| will be)) ")
@@ -43,8 +44,85 @@ def _數的物(身):
                 break
     return 出
 
-def 照題(題):
+def _說成多少(問):
+    問 = re.sub("(?i)^what (?:was|is) the ((?:[a-z]+ )?)amount of (her|his|their|[A-Z][a-z]+'s) (savings|money)\\b", lambda m: f"What were {m[2]} {m[1].lower().replace('total ', '')}{m[3]}", 問.strip())
+    return re.sub('^(?:What amount(?: of money)?|What sum(?: of money)?) (?=(?:did|does|do) )', 'How much money ', 問)
+
+def _時候尾(問):
+    if (m := re.fullmatch(f"(?i)(?:what|how much) (?:was|were) (.+?) ((?:{'|'.join(_表['起初的話'])})(?: [a-z' ]+)?)\\s*\\?", 問.strip())):
+        return (f'Find {m[1]}.', ' ' + m[2])
+    return (re.sub("(?i)^how much (is|are|was|were) (?=(?:her|his|their|[A-Z][a-z]+'s) )", 'What \\1 ', 問), '')
+_有幾個那句 = '(?i)\\b(?:has|have|had|holds?|held|contain(?:s|ed)?|carr(?:y|ies|ied)|count(?:s|ed)|(?:start|began|begin|open)[a-z]*(?: [a-z]+){0,4} with|(?:is|are|was|were)) (?:about |only )?'
+
+def _領得完(身) -> bool:
+    們 = [float(x.replace(',', '')) for x in re.findall('\\d[\\d,]*(?:\\.\\d+)?', 身)]
+    return len(們) > 1 and 們[0] >= sum(們[1:])
+
+def _名字問的(身, 問):
+    q = 問.strip().rstrip('?.').strip()
+    if len(re.findall(f'{_有幾個那句}(?:{_數字式()})\\b', 身.replace('$', ''))) != 1:
+        return ''
+    if (m := re.fullmatch(f"(?i)(how many [a-z]+(?: [a-z]+)?) (?:are|remain) (?:(?:still|left|now|there) )*(?:{'|'.join(_表['在那裡的話'])})(?: now)?", q)):
+        return f'{m[1]} are there now?'
+    if (m := re.fullmatch('(?i)how much (?:of the )?([a-z]+) (?:is|are) (?:still )?(?:left|remaining)|how much ([a-z]+) remains?', q)) and _表['就是幾個'].get((m[1] or m[2]).lower()) == '' and (len((物們 := _數的物(身))) == 1):
+        return f'How many {答案單位._複(next(iter(物們)))} are there now?'
+    現, 名 = ('|'.join(_表['現在']), '|'.join(sorted((k for k in _表['就是幾個'] if k != '說明'), key=len, reverse=True)))
+    錢 = '|'.join(_表['錢帳'])
+    m = re.fullmatch(f"(?P<誰>the|his|her|its|their|(?:the [a-z]+|[A-Z][a-z]+)'s)(?P<時>(?: (?:{現}))*) (?:(?P<主>[a-z]+) )??(?P<名>{名}|{錢})(?: of (?:the )?(?P<物>[a-z]+(?: [a-z]+)?))?(?P<處> (?:in|on|at) (?:the|his|her|its|their) [a-z ]+?)?(?P<今> now| in the end| at the end)?", _令.sub('', q).strip()) if _令.match(q) else None
+    if not m or not (m['時'] or m['今'] or m['主'] or (m['名'] == 'total') or (m['誰'] != 'the')):
+        return ''
+    if re.search(f"(?i)\\b{m['名']}\\b[^.?!]* (?:was|is) \\$?[\\d,]+(?: [a-z]+)?[.!]", 身) or (m['名'] == 'balance' and re.search('(?i)\\b(?:accounts?|bank)\\b', 身) and (not _領得完(身))):
+        return ''
+    誰, 主 = (m['誰'], m['主'])
+    if 誰 == 'the' and (主 or m['物']) and re.search(f"(?i)\\b(?:an?|the) (?:[a-z]+ )?{主 or m['物']} {_有幾個那句[4:]}", 身):
+        誰 = f"the {主 or m['物']}"
+        主 = 物 = None
+    elif 主:
+        return ''
+    else:
+        物 = m['物']
+    物們 = _數的物(身)
+    if m['名'].lower() in _表['錢帳'] or (not 物們 and (not 物) and (_用過(身)['錢'] == {'dollar'})):
+        if 物 or _用過(身)['錢'] != {'dollar'} or (m['名'] == 'amount' and 物們) or re.search('(?i)\\bbalance\\b', 身):
+            return ''
+        什麼 = 'How much money'
+    else:
+        定 = _表['就是幾個'].get(m['名'].lower(), '')
+        物 = 物 or 定 or (答案單位._複(next(iter(物們))) if len(物們) == 1 else '')
+        if not 物 or 答案單位._單(物.split()[-1]) not in 物們:
+            return ''
+        什麼 = f'How many {物}'
+    if 誰 == 'the':
+        return f"{什麼} are there{m['處'] or ''} now?" if 什麼 != 'How much money' else ''
+    主 = {'her': 'she', 'his': 'he', 'its': 'it', 'their': 'they'}.get(誰, re.sub("'s$", '', 誰))
+    return f"{什麼} {('do' if 主 == 'they' else 'does')} {主} have now?"
+
+def 入會的人(題):
     身, 問 = _拆(題)
+    if not re.search('(?i)\\bmember(?:s|ship)?\\b', 問) or not re.search('(?i)\\bmember(?:s|ship)?\\b', 身):
+        return 題
+    return re.sub(f'(?i)\\b({_數字式()}(?: new| more)*) (?:people|persons|person|students|swimmers|adults|kids|children)(?= (?:then |later |also )*(?:joined|left|quit|signed up|resigned)(?! (?:him|her|them|it|for)\\b))', '\\1 members', 題)
+
+def 照題(題):
+    if re.search('(?i)\\bthe (?:[a-z]{3,}er|[a-z]{3,}est|middle) (?:number|integer)\\s*[?.]\\s*$', 題):
+        return 題
+    身, 問 = _拆(題)
+    if (m := re.fullmatch('(?i)what (?:is|was|will be) (his|her|their) total( bill)?\\?', 問.strip())) and re.search('\\$|\\bdollars?\\b', 身) and re.search('(?i)(?:\\$ ?[\\d.]+|[\\d.]+ dollars?) (?:each|apiece|per)\\b', 身) and (not any((__import__('基本.查', fromlist=['動作類']).動作類(詞形.動詞原形(w) or w) == '用錢換出去' for w in re.findall('[a-z]+', 身)))):
+        return f"{身} How much {('do they' if m[1].lower() == 'their' else 'does he' if m[1].lower() == 'his' else 'does she')} pay in total?"
+    新 = _照題(題)
+    if 新 != 題 and re.search('(?i)\\bnew\\b', 問) and (not re.search(f'{_有幾個那句}(?:{_數字式()})\\b', 身.replace('$', ''))):
+        return 題
+    if 新 == 題:
+        if 身 and '?' not in 身 and (換 := _名字問的(身, 問)):
+            return f'{身} {換}'
+    return 新
+
+def _照題(題):
+    身, 問 = _拆(題)
+    if (新問 := _說成多少(問)) != 問.strip():
+        換過 = 照題(f'{身} {新問}')
+        return 換過 if '$' in 身 or 'dollar' in 身 else 題
+    問, 起初尾 = _時候尾(問)
     if not 問 or '?' in 身 or (not _令.match(問)):
         return 題
     字 = re.findall("[A-Za-z][A-Za-z'-]*|\\S", _令.sub('', 問).rstrip(' ?.'))
@@ -55,8 +133,10 @@ def 照題(題):
         時.add('現在')
         字 = 字[:-1]
     頭 = 字[-1].lower() if 字 else ''
-    if 頭 not in _表['個數'] and 頭 not in _表['錢帳']:
+    if 頭 not in _表['個數'] and 頭 not in _表['錢帳'] or (起初尾 and 時):
         return 題
+    if 起初尾:
+        時.add('起初')
     誰, 種, 合 = (None, [], False)
     if len(字) > 3 and 字[1] == 'and' and re.fullmatch('[A-Z][a-z]+', 字[0]) and re.fullmatch("[A-Z][a-z]+'s", 字[2]):
         字 = [f'{字[0]} and {字[2]}'] + 字[3:]
@@ -83,7 +163,7 @@ def 照題(題):
     if 頭 in _表['錢帳']:
         if 頭 == 'amount' and _數的物(身):
             return 題
-        if 誰 == 'the' or 種 or _用過(身)['錢'] != {'dollar'} or re.search(_帳戶, 身):
+        if 誰 == 'the' or 種 or _用過(身)['錢'] != {'dollar'} or re.search(_帳戶, re.sub('(?i)\\bof the balance\\b', '', 身)):
             return 題
         物 = 'How much money'
     else:
@@ -98,7 +178,7 @@ def 照題(題):
     else:
         主 = {'her': 'she', 'his': 'he', 'its': 'it', 'their': 'they'}.get(誰, 誰)
         助 = 'did' if '起初' in 時 else 'do' if 主 == 'they' or ' and ' in 主 else 'does'
-        新 = f"{物} {助} {主} have{(' at first' if '起初' in 時 else '')}{(' in total now' if 合 and '現在' in 時 else ' altogether' if 合 else ' now' if '現在' in 時 else '')}?"
+        新 = f"{物} {助} {主} have{(起初尾 or ' at first' if '起初' in 時 else '')}{(' in total now' if 合 and '現在' in 時 else ' altogether' if 合 else ' now' if '現在' in 時 else '')}?"
     return f'{身} {新}'
 
 def _用過(文):

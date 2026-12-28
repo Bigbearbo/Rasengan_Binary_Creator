@@ -506,8 +506,9 @@ def _問動詞(問: str, 身: str) -> str:
 def _問的不是做的那樣東西(q, 問, 表, r) -> str:
     import 每句出事實
     import 世界事實
+    import 單位換算
     import 詞形
-    身 = q[:len(q) - len(問)]
+    身 = 單位換算.速率全名(q[:len(q) - len(問)])
     物 = re.search('(?i)\\bhow many (?:[a-z]+ )?([a-z]+) (?:does|did|do)\\b', 問)
     v = 物 and _問動詞(問, 身)
     if not v:
@@ -842,7 +843,7 @@ def _論雙又論隻(各行: list, 問行: list, 組: set) -> str:
     for 行 in [*各行, 問行]:
         名, 代 = ({x[1]: x[4] for x in 行 if x[0] == '詞'}, {x[1]: x[2] for x in 行 if x[0] == '代' and x[-1] == '認量詞'})
         內 = {x[1]: 名.get(x[3], '') for x in 行 if x[0] == '角' and x[2] == '內'}
-        if any((x[0] == '角' and x[2] == '主' and (代.get(x[3]) in 組) for x in 行)):
+        if any((x[0] == '角' and x[2] == '主' and (代.get(x[3]) in 組 or (名.get(x[3]) in 組 and any((y[0] == '數' and y[4] == x[3] and (y[1] == 'each') for y in 行)))) for x in 行)):
             return ''
         for n in (x for x in 行 if x[0] == '數'):
             量 = 代.get(n[4]) or next((x[2] for x in 行 if x[0] == '修' and x[1] == n[4] and (x[-1] == '量詞')), '')
@@ -860,6 +861,19 @@ def _論雙又論隻(各行: list, 問行: list, 組: set) -> str:
         量們 = 量們 | {w for w in 沒寫的 if w not in 寫過}
         if 量們 & 組 and len({w if w in 組 else '' for w in 量們}) > 1:
             return '／'.join(sorted(量們))
+    return ''
+
+def _其餘也算(描述們: list, 問行: list) -> str:
+    import 接基本行
+    from 常識 import 中文往上
+    問的 = {x[4] for x in 問行 if x[0] == '詞' and x[1] in {y[4] for y in 問行 if y[0] == '數' and y[1] == 'x'}}
+    for s in 描述們:
+        行 = [x.split('｜') for x in 接基本行.基本行(s)]
+        餘 = {x[1]: x[2] for x in 行 if x[0] == '代' and x[3] == '其餘'}
+        是們 = {x[1]: x[3] for x in 行 if x[0] == '角' and x[2] == '主' and (x[3] in 餘)}
+        名 = {x[1]: x[4] for x in 行 if x[0] == '詞'}
+        if (有 := next((餘[是們[x[1]]] for x in 行 if x[0] == '角' and x[2] == '受' and (x[1] in 是們) and (x[3] in 名) and 問的 & {*中文往上.往上(名[x[3]])}), '')):
+            return 有
     return ''
 
 def 問句沒用到_照基本行(描述們: list, 問句: str) -> str:
@@ -882,6 +896,11 @@ def 問句沒用到_照基本行(描述們: list, 問句: str) -> str:
         return 離
     if (漏了 := next((名[x[1]] for x in 問行 if x[0] == '沒讀' and x[1] in 名), '')):
         return 漏了
+    樣 = {x[1]: x[2] for x in 問行 if x[0] == '字' and x[4] in ('不懂', '顏色樣子')}
+    if (漏了 := next((樣[x[1]] for x in 問行 if x[0] == '沒讀' and x[1] in 樣), '')):
+        return 漏了
+    if (剩的 := _其餘也算(描述們, 問行)):
+        return 剩的
     if (換 := _論雙又論隻([[x.split('｜') for x in 接基本行.基本行(s)] for s in 描述們], 問行, 組)):
         return 換
     from 概念 import 說到誰
@@ -905,11 +924,14 @@ def 問句沒用到_照基本行(描述們: list, 問句: str) -> str:
     if 付 and (not any((x[0] == '類' and x[2] in ('用錢換進來', '用掉', '交出去') for s in 描述們 for x in (y.split('｜') for y in 接基本行.基本行(s))))):
         return 付
     問的 = {x[4] for x in 問行 if x[0] == '數' and x[1] == 'x'}
-    說過 = {x[4] for s in 描述們 for x in (y.split('｜') for y in 接基本行.基本行(s)) if x[0] == '詞'}
+    同 = 接基本行._字表()['一樣的字']
+    說過 = {同.get(x[4], x[4]) for s in 描述們 for x in (y.split('｜') for y in 接基本行.基本行(s)) if x[0] == '詞'}
     不擋 = any((x[0] == '角' and x[2] == '剩' for x in 問行)) or any((x[0] == '數' and x[1] != 'x' for x in 問行))
-    if not 不擋 and (沒說 := next((x[4] for x in 問行 if x[0] == '詞' and x[2] in ('地方', '容器', '家具') and (x[1] not in 問的) and (x[4] not in 說過)), '')):
+    if not 不擋 and (沒說 := next((x[4] for x in 問行 if x[0] == '詞' and x[2] in ('地方', '容器', '家具') and (x[1] not in 問的) and (同.get(x[4], x[4]) not in 說過)), '')):
         return 沒說
     不管 = 用處的字('現在', '一開始') | (用處的字('今天') if not 時們 else set())
+    if any((x[0] == '詞' and x[1] in 問的 and (x[5] == 'year') for x in 問行)):
+        不管 |= {x[4] for x in 問行 if x[0] == '詞' and x[5] == 'year'}
     return next(iter(sorted(問時 - 時們 - 不管) + sorted(問組 - 組們)), '')
 
 def _別處的算不算在裡面(句們) -> str:
@@ -946,6 +968,10 @@ def _別處的算不算在裡面(句們) -> str:
 
 def _寫了多少(段: str) -> bool:
     import 數
+    import 數詞
+    頭 = 段.split()[0].lower()
+    if (頭.isdigit() or 頭 in 數詞.整數詞()) and (not re.search('(?i)\\b(?:tomorrow|next [a-z]+|later)\\b', 段)):
+        return True
     from 基本.查 import 用處的字
     return 段.split()[0].lower() in 用處的字('全部', '每一個') or any((n.值 is not None and '/' in str(n.值) for n in 數.吃數(段)))
 

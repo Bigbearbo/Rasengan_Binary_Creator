@@ -1,0 +1,79 @@
+{
+ "說明": "概念/認角色.py 用（視窗opus1號 2026-12-26）。每一項是一個概念的各種說法，加說法就加在這裡。",
+ "最多": "\\b(?:no more than|not more than|up to|at most|a maximum of|at maximum|at least|only|exactly|just)\\b ?",
+ "不碰": "\\b(?:about|around|almost|nearly|roughly|approximately|another|others?|except|instead|twice|half|double|triple|some|several|both|or|less|fewer|more|than|already|discount|percent|average|again|also|left early|breaks?|broken|loses?|lost|eats?|ate|eaten|sold|sells?|gave|gives? away|spends?|spent|uses? up|empty|remaining|rest)\\b|%",
+ "可以有": "\\b(?:no more (?:full |complete )?[a-z]+|until no more|cannot make another|another (?:full|complete)|(?:no longer has|does not have|doesn't have|cannot|can not|can't) (?:enough )?(?:to )?(?:fill|make|pack|complete|finish) (?:another|any more|more)|no other|gives? each|giving each|one after another|(?:is|are) (?:only )?sold (?:only )?in|the other side|to sell|sells? (?:[a-z]+ ){1,3}in (?:[a-z]+ )?[a-z]+s of|(?:keeps?|kept|saves?|puts?|takes?|sets? aside|gives?) (?:away )?(?:the|any) (?:remaining|rest|leftover|extra))\\b",
+ "一份": "each|every|per|one|a|an|any|no",
+ "裝": "hold|holds|holding|held|seat|seats|seating|sleep|sleeps|carry|carries|carrying|fit|fits|fitting|take|takes|contain|contains|containing|handle|allow|allows|store|stores|space for|room for|accommodate|accommodates|seats for|chairs for|spaces for|spots for|places for|enough room for|enough space for",
+ "分": "among|between|across|to|for",
+ "一樣多": "equally|evenly|fairly|equal|equal(?:-sized)?|same|identical|as many (?:[a-z]+ ){0,3}as",
+ "要幾份": "\\b(?:need|needs|needed|require|requires|required|must|should|have to|has to|minimum|fewest|least|smallest|it take|necessary)\\b",
+ "不是要幾份": "\\b(?:full|complete|completely|left|leftover|remain|remains|still|extra|over)\\b",
+ "為了都有": "\\b(?:so|so that|if|in order|because) (?:that )?(?:no|none|every|everyone|everybody|each|all|nobody|not|she|he|they)\\b",
+ "剩": "\\b(?:left|leftover|remain|remains|remaining|extra|spare|loose|stay|stays|unshared|unpacked|unused|undistributed|unassigned|unboxed|unbagged|unplaced|unplanted|still (?:have|has|in|on)|not fit|not in (?:a|any)|without an?|set aside)\\b",
+ "剩下去哪": "(?:\\b(?:left ?over|leftovers?|remaining|extra|spare)\\b[^.?]*\\b(?:go|goes|put|kept|given|returned|stay)\\b|\\b(?:keeps?|kept|saves?|puts?|takes?|sets? aside|gives?) (?:away )?(?:the|any) (?:remaining|rest|leftover|extra)\\b)",
+ "裝到不能再裝": "\\b(?:full|complete|completely|possible|as many (?:[a-z]+ ){0,3}as|no more|equally|evenly|fairly|equal|same|another|leftover|left over|loose|spare|extra|without an?|every possible|un[a-z]+ed|bunches of|groups of|teams of|rows of|piles of|stacks of|bundles of|bouquets of|sets of|bracelets of)\\b",
+ "照一樣": "(?:\\b(?:same|identical|equal|equally|matching|alike|steady|constant|even speed|uniform|flat|at (?:this|that) (?:rate|speed|pace|price)|such|of (?:those|these)|without changing|hourly)\\b|\\b(?:uses?|used|needs?|takes?|took|requires?) \\d[^.?]* to (?:make|bake|cook|fill|build|paint|knit|sew|prepare|brew)\\b)",
+ "照一樣不碰": "\\b(?:another|others?|except|instead|twice|half|double|triple|some|several|less|fewer|more|than|discount|percent|average|left|remaining|rest|first|second|last|plus|(?:service|flat|fixed|booking|delivery|shipping|entry|sign-?up) fee|additional|extra|before|already|each other|different|together with|returns?|returned|refund|in the end)\\b|%",
+ "多少錢": "\\b(?:cost|costs|price|pay|pays|paid|earn|earns|earned|money|charge|charges|receive|receives)\\b",
+ "先換": [
+  [
+   "(?i)(?<=\\d)-square-(?=[a-z])",
+   "-"
+  ],
+  [
+   "(?i)\\b(no|zero) ([a-z]+(?: [a-z]+)?) (can|could|may|will) ([a-z]+) more than (?=\\d)",
+   "each \\2 \\3 \\4 up to "
+  ],
+  [
+   "(?i)\\b(?:cannot|can't|can not|could not|couldn't|does not|doesn't|do not|don't|will not|won't) ([a-z]+) more than (?=\\d)",
+   "can \\1 up to "
+  ],
+  [
+   "(?i)\\b(?:no|not) more than (?=\\d)",
+   "up to "
+  ],
+  [
+   "(?i),? (?:and|so|then) (?=(?:at least |at minimum,? )?(?:how many|how much|what)\\b)",
+   ". "
+  ],
+  [
+   "(?i), (?=(?:at least |at minimum,? )?(?:how many|how much|what (?:is|are|was|would))\\b)",
+   ". "
+  ],
+  [
+   "(?i),? without (?:leaving|having) any [a-z]*(?: [a-z-]+)?(?=[.,?])",
+   ""
+  ]
+ ],
+ "一趟": "\\b(?:trips?|rides?|crossings?|loads?|walks?|runs?|journeys?|rounds?)\\b",
+ "一次": "\\b(?:at a time|at once|per|each|a single|one|every) ?\\b",
+ "不是種類的字": [
+  "such",
+  "of",
+  "those",
+  "these",
+  "the",
+  "single",
+  "whole",
+  "individual"
+ ],
+ "固定費": "\\b(?:flat|fixed|one-time|set) (?:[a-z-]+ )?(?:fee|charge)\\b",
+ "那幾個": "\\b(?:of (?:those|these)|such)\\b",
+ "一起做": "\\b(?:together|at the same time|at once|side by side|in the same (?:pot|pan|oven|dryer|washer|freezer))\\b",
+ "後面那段": "\\b(?:in|during|over) the (?:next|following|last|second)\\b",
+ "前面那段": "\\b(?:in|during|over) the first\\b",
+ "每個要用": "requires?|needs?|uses?|takes?",
+ "裝的原形": "hold|seat|sleep|carry|fit|take|contain|store|handle|allow|accommodate",
+ "問每一個": "\\b(?:each|every|apiece)\\b",
+ "被做好的": "^(?: [a-z-]+){1,3} (?:is|are|was|were|has|have|cost|costs|weigh|weighs|fit|fits)\\b",
+ "一隊人": "^(?:an?|the) (?:crew|team|group) of $",
+ "會做事的": "\\b(?:pipes?|pumps?|taps?|faucets?|hoses?|machines?|printers?|robots?|tractors?|mowers?|copiers?|excavators?|cranes?|horses?|elves|crews?)\\b",
+ "人多也不會快": "\\b(?:sings?|plays?|performs?|watch(?:es)?|listens?|walks?|rides?|drives?|travels?|fl(?:y|ies)|reach(?:es)?|arrives?|sleeps?|swims?|hikes?|runs? (?:a|the) (?:race|lap)|get to)\\b",
+ "問多久": "\\bhow (?:long|many (?:seconds|minutes|hours|days|weeks|months))\\b",
+ "叫你算": "(?P<前>^|[.!?,] )(?:[Cc]alculate|[Ff]ind|[Dd]etermine|[Cc]ompute) (?P<問>(?:the (?:[a-z]+ )?(?:number|amount|weight|length|cost) of|how) [^.?]*)[.?]$",
+ "從這從那": "\\bfrom one (?:[a-z]+ )?and (?P<那>[\\w-]+ [a-z]+) from (?:another|the other)(?: [a-z]+)?\\b",
+ "裡面有一份": "(?:\\bincluding \\d+ (?P<樣甲>[a-z]+)|\\b\\d+ of (?:them|these|those|the [a-z]+) (?:are|were) (?P<樣乙>[a-z]+))\\b",
+ "剩下那份": "\\bthe (?:other|others|remaining|rest|good)\\b",
+ "只分一部分": "\\b(?P<份>half|most|some|part|many|several|a few|(?:one|two|three|four|a|an) (?:third|quarter|fourth|fifth|sixth|eighth|tenth)s?|\\d+/\\d+|\\d+(?:\\.\\d+)?(?:%| percent)|\\d+) of (?P<誰>the|his|her|their|its|these|those|them)\\b(?: (?P<物>[a-z]+))?(?:(?! and | but | so | then |\\brest\\b|\\bremaining\\b|\\bothers\\b)[^.?,;])*?\\b(?:equally|evenly)\\b"
+}

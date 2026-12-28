@@ -1,5 +1,5 @@
 {
- "說明": "漲跌讀者的字（視窗opus2號 2026-12-23）。漲、跌＝動詞原形；打折＝說的是便宜了幾成。",
+ "說明": "漲跌讀者的字（視窗opus2號 2026-12-23；視窗neon3號 2026-12-27 換說法泛化補強，底 4dc6febdd）。漲、跌＝動詞原形；打折＝說的是便宜了幾成。",
  "漲": [
   "rise",
   "increase",
@@ -8,7 +8,17 @@
   "jump",
   "grow",
   "go up",
-  "mark up"
+  "mark up",
+  "hike",
+  "boost",
+  "surge",
+  "soar",
+  "bump",
+  "bump up",
+  "push up",
+  "shoot up",
+  "jack up",
+  "step up"
  ],
  "跌": [
   "fall",
@@ -20,7 +30,36 @@
   "discount",
   "go down",
   "mark down",
-  "cut"
+  "cut",
+  "slash",
+  "trim",
+  "dip",
+  "slip",
+  "plunge",
+  "tumble",
+  "knock down",
+  "bring down",
+  "come down",
+  "shave"
+ ],
+ "漲名": [
+  "price increase",
+  "price hike",
+  "markup",
+  "surcharge",
+  "increase",
+  "hike"
+ ],
+ "跌名": [
+  "price reduction",
+  "price cut",
+  "price drop",
+  "discount",
+  "markdown",
+  "reduction",
+  "off",
+  "cut",
+  "drop"
  ],
  "原來": [
   "original",
@@ -30,7 +69,16 @@
   "starting",
   "old",
   "usual",
-  "full"
+  "full",
+  "standard",
+  "list",
+  "base",
+  "retail",
+  "sticker",
+  "previous",
+  "prior",
+  "former",
+  "earlier"
  ],
  "現在": [
   "new",
@@ -39,7 +87,14 @@
   "current",
   "sale",
   "discounted",
-  "reduced"
+  "reduced",
+  "selling",
+  "updated",
+  "revised",
+  "adjusted",
+  "clearance",
+  "promotional",
+  "marked-down"
  ],
  "原來時": [
   "originally",
@@ -47,11 +102,20 @@
   "normally",
   "at first",
   "before",
-  "before that"
+  "before that",
+  "previously",
+  "formerly",
+  "earlier",
+  "beforehand",
+  "prior to that"
  ],
  "現在時": [
   "now",
   "after that",
-  "today"
+  "today",
+  "currently",
+  "presently",
+  "afterward",
+  "afterwards"
  ]
 }

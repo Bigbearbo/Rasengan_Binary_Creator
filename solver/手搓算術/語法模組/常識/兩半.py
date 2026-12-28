@@ -14,12 +14,21 @@ def _表() -> dict:
                 出.setdefault(形, set()).add(y)
     return 出
 
+@lru_cache(1)
+def _好壞() -> dict:
+    甲, 乙 = json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['好壞']
+    return {**{w: frozenset(乙) for w in 甲}, **{w: frozenset(甲) for w in 乙}}
+
 def 另一半(字: str) -> frozenset:
-    return frozenset(_表().get(字.lower(), ()))
+    from . import 結果
+    return frozenset(_表().get(字.lower(), ())) | 結果.對錯的另一邊(字) | _好壞().get(字.lower(), frozenset())
+
+@lru_cache(1)
+def 換得過去的對() -> tuple:
+    return tuple(map(tuple, json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['換得過去']))
 
 def 換得過去(甲: str, 乙: str) -> bool:
-    對們 = json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['換得過去']
-    return 乙.lower() in 另一半(甲) or any(({甲.lower(), 乙.lower()} == {*對} for 對 in 對們))
+    return 乙.lower() in 另一半(甲) or any(({甲.lower(), 乙.lower()} == {*對} for 對 in 換得過去的對()))
 
 @lru_cache(1)
 def 平常是樣子的字() -> frozenset:
@@ -33,6 +42,22 @@ def 姿勢() -> frozenset:
 @lru_cache(1)
 def 變成() -> dict:
     return json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['變成']
+
+@lru_cache(1)
+def _成敗() -> list:
+    return json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['成敗']
+
+def 是成敗(動: str) -> bool:
+    return any((動 in 對 for 對 in _成敗()))
+
+def 成敗的另一個(動: str) -> set:
+    return {x for 對 in _成敗() if 動 in 對 for x in 對 if x != 動}
+
+def 成敗相反(甲: str, 乙: str) -> bool:
+    import 詞形
+    (a, *甲物), (b, *乙物) = (甲.lower().split() or [''], 乙.lower().split() or [''])
+    物 = [{w for w in x if w not in ('the', 'a', 'an', 'it', 'their', 'his', 'her')} for x in (甲物, 乙物)]
+    return any(({詞形.動詞原形(a) or a, 詞形.動詞原形(b) or b} == {*對} for 對 in _成敗())) and (物[0] == 物[1] or not 物[0] or (not 物[1]))
 
 @lru_cache(1)
 def _組們() -> list:

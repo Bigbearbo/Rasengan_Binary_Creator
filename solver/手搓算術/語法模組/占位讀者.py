@@ -4,29 +4,36 @@ import re
 from pathlib import Path
 import 數詞
 import 詞形
+from 基本.查 import 字式
 from 讀者寫行 import 一句, 數字
 _表 = json.loads(Path(__file__).with_name('占位讀者.json').read_text(encoding='utf-8'))
+
+def 佔空的字(名: str) -> frozenset:
+    return frozenset(_表[名])
+
+def 是位子的字() -> frozenset:
+    return frozenset(_表['位子'])
 
 def _或(名):
     return '(?:' + '|'.join(sorted(_表[名], key=len, reverse=True)) + ')'
 _be = '(?:is|are|was|were)'
-_副 = '(?: (?:still|now|already|currently|also|being))?'
-_不是名 = '(?!(?:is|are|was|were|not)\\b)'
+_副 = '(?: (?:still|now|already|currently|also|being|only|just))?'
+_不是名 = '(?!(?:is|are|was|were|not|get|gets|got)\\b)'
 _名 = f'{_不是名}[a-z]+(?:-[a-z]+)*(?: {_不是名}[a-z]+){{0,2}}?'
-_處 = '(?: (?:in|on|at|inside) (?:the |a |an |each |this )?(?P<處>[A-Za-z][a-z]*(?: [A-Z])?(?: [a-z]+)?))?'
-_尾 = '(?: (?:now|today|there|right now|in total|altogether|at least|outside|in line))?\\.?$'
+_處 = f"(?: (?:in|on|at|inside) (?:the |a |an |each |this )?(?P<處>(?!{字式('全部', '合起來')}\\b)[A-Za-z][a-z]*(?: [A-Z])?(?: [a-z]+)?))?"
+_尾 = '(?: for the [a-z]+(?: (?!to\\b|of\\b)[a-z]+)?)?(?: (?:now|today|tonight|there|right now|in total|altogether|at least|outside|in line))?\\.?$'
 _式 = [('位子', re.compile(f"(?P<數>\\S+)(?P<多> more| other)?(?: of the)? (?P<物>{_名})(?: {_be}{_副}(?P<否> not|n't)?{_副})? (?P<況>{_或('佔了')}|{_或('空的')}){_處}{_尾}")), ('人', re.compile(f"(?P<數>\\S+)(?P<多> more| other)? (?P<物>{_名})(?: {_be})?{_副} (?P<況>{_或('坐著')}|{_或('坐下')}|{_或('起來')}|{_或('沒坐')}|{_或('在等')}){_處}{_尾}")), ('位子', re.compile(f"(?P<數>\\S+)(?P<多> more)? (?P<況>{_或('佔了')}|{_或('空的')}) (?P<物>{_名}) {_be}{_副}{_處}{_尾}")), ('人形', re.compile(f"There {_be}{_副} (?P<數>\\S+)(?P<多> more)? (?P<況>{_或('佔了')}|{_或('空的')}|{_或('坐著')}|{_或('沒坐')}) (?P<物>{_名}){_處}{_尾}")), ('人', re.compile(f"There {_be}{_副} (?P<數>\\S+)(?P<多> more)? (?P<物>{_名}) (?P<況>{_或('坐著')}|{_或('沒坐')}|{_或('在等')}){_處}{_尾}")), ('群', re.compile(f'(?P<數>\\S+) (?P<物>people|passengers|students|kids|children|adults|guests|riders) (?:need|want) (?P<況>a ride|transport|transportation|to (?:cross|travel|go|ride)(?: [a-z]+)*?){_尾}')), ('群', re.compile(f'A (?:group|crowd|class|team) of (?P<數>\\S+) (?P<物>[a-z]+)(?: needs?| wants?| is| are| has| must)? (?P<況>(?:a ride|transport|transportation|to (?:cross|travel|go|ride)|waiting)(?: (?!one\\b)[a-z]+)*?)(?: in (?P<一趟>one) (?:trip|go))?{_尾}'))]
 _要用 = re.compile(f'(?P<數>\\S+)(?P<多> more)? (?P<物>{_名}) (?:{_be}|will be) (?:needed|required|necessary)(?: at least)?(?: (?:to|for) (?:(?!all\\b|every|them\\b)[a-z]+ )?(?:(?P<全>all|everyone|everybody|them all|them|it all|the rest)(?: (?:of )?(?:the )?)?)?(?:(?P<二數>\\d+) )?(?P<二物>[a-z]+(?: of [a-z]+)?)?)?\\.?$')
 _料 = '[a-z]+(?: [a-z]+)?'
 _為 = '(?: (?:to|for) (?:[a-z]+ )?(?:all|everyone|everybody|them all|them|it all|the rest)(?: (?:of )?(?:(?:the|her|his|their) )?)?(?:(?P<二數>\\d+) )?(?P<二物>[a-z]+)?)?'
 _主 = '(?:[A-Z][a-z]+|(?:[Tt]he|[Aa]) [a-z]+)'
 _裝 = [('要用', re.compile(f'The (?:minimum|fewest|least|smallest|lowest)(?: number of)? (?P<物>[a-z]+?)(?: (?:that (?:is|are) )?(?:needed|required|necessary)| (?:that )?(?:{_主}|[Hh]e|[Ss]he|[Tt]hey) (?:needs?|will need|(?:can|must|should|has to|have to) use))?{_為} is (?P<數>x)\\.?$')), ('裝滿', re.compile(f'The (?:maximum|greatest|largest|most)(?: number of)? (?:full )?(?P<物>[a-z]+?) (?:that )?(?:{_主}|[Hh]e|[Ss]he|[Tt]hey) (?:can|could|will) (?:completely )?(?:make|fill|prepare|pack) is (?P<數>x)\\.?$')), ('要用', re.compile(f'(?:At least )?(?P<主>{_主}) (?:needs?|uses?|must (?:use|buy)) (?P<數>x) (?P<物>[a-z]+){_為}(?: at least)?\\.?$')), ('裝滿', re.compile(f'(?P<主>{_主}) (?:can |will |could )?(?:make|makes|fill|fills|prepare|prepares|pack|packs|complete) (?P<數>x) (?:(?:full|complete) (?P<物>[a-z]+)|(?P<物二>[a-z]+)(?: completely| up)?)\\.?$')), ('裝滿', re.compile('(?P<數>x) (?:full |complete )?(?P<物>[a-z]+) (?:(?:can|will|could) be|are|were) (?:completely )?(?:filled|made|packed)(?: completely| up)?\\.?$')), ('裝剩', re.compile(f'(?P<數>x) (?P<物>{_料}) (?:are|is|were|will be) left(?: over| unpacked)?(?: after (?:filling|packing|making) as many .+)?\\.?$'))]
-_盡量 = re.compile(f'{_主} (?:fills|packs|makes|filled|packed|made) as many (?:full )?(?P<物>[a-z]+) as (?:possible|(?:s?he|they|it) can)\\.?$')
+_盡量 = re.compile(f'{_主} (?P<做>[a-z]+) as many (?:full )?(?P<物>[a-z]+(?: [a-z]+)?) as (?:possible|(?:s?he|they|it) can)\\.?$')
 _裝進 = re.compile(f'(?:{_主} (?:packs?|packed|puts?|places?) (?P<數>\\d+) (?P<物>{_料}?)|(?P<數二>\\d+) (?P<物二>{_料}?) (?:must|need to|have to|are to) be (?:packed|put|placed)) (?:into|in) [a-z]+s\\.?$')
 _整 = 數詞.串(數詞.整數詞(百=False, 打=False))
 _成 = f'(?:\\d+(?:\\.\\d+)?%|(?:\\d+|{_整}(?:-{_整})?) percent|\\d+/\\d+|half|(?:a|one|two|three|four|five|six|seven)[ -](?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?))'
-_幾成滿 = f'is(?: now| still| currently| initially| already| only)? (?P<成>{_成}) full(?: of (?P<料>[a-z]+(?: [a-z]+)?))?\\.?$'
-_器 = '(?:The |An? |Each |Another |This |His |Her |Their )?(?P<處>[A-Za-z][a-z]*(?: [A-Z]\\b)?(?: [a-z]+)?)'
+_幾成滿 = f'(?:is|was)(?: now| still| currently| initially| already| only)? (?P<成>{_成}) full(?: of (?P<料>[a-z]+(?: [a-z]+)?))?\\.?$'
+_器 = '(?:The |the |An? |Each |Another |This |His |Her |Their )?(?P<處>[A-Za-z][a-z]*(?: [A-Z]\\b)?(?: [a-z]+)?)'
 _滿 = [re.compile(f'{_器} (?:holds?|can hold|has a capacity of)(?: up to)? (?P<限>\\d+(?:\\.\\d+)?) (?P<單>[a-z]+)(?: of [a-z]+)?,? and {_幾成滿}'), re.compile(f'(?:The |An? |This )?(?P<限>\\d+(?:\\.\\d+)?)[ -](?P<單>[a-z]+) (?P<處>[a-z]+(?: [a-z]+)?) {_幾成滿}'), re.compile(f'{_器} (?:of|with a capacity of) (?P<限>\\d+(?:\\.\\d+)?) (?P<單>[a-z]+) {_幾成滿}'), re.compile(f'{_器} (?:initially |already |now )?(?:is filled with|contains|holds|has) (?:water|sand|soil|juice|milk|oil) (?:up |equal )?to (?P<成>{_成}) (?:of )?(?:its |the )?(?:full )?capacity\\.?$'), re.compile(f'{_器} (?:is|was)(?: now| still| currently| initially| already| only)? (?:filled to|full to|at|filled to only) (?P<成>{_成}) (?:of )?(?:its |the )?(?:total |full |maximum )?capacity\\.?$'), re.compile(f'{_器} {_幾成滿}')]
 _空的 = [re.compile(f'{_器} (?:holds?|can hold|has a capacity of)(?: up to)? (?P<限>\\d+(?:\\.\\d+)?) (?P<單>[a-z]+)(?: of [a-z]+)?,? and (?:is|was)(?: now| still| currently| initially| completely)? (?P<空>empty)(?: at first| at the start| now| to begin with| initially)?\\.?$'), re.compile(f'{_器} (?:is|was)(?: now| still| currently| initially| completely)? (?P<空>empty)(?: at first| at the start| now| to begin with| initially)?\\.?$')]
 _載著 = re.compile('(?:The |An? )(?P<處>[a-z]+(?: [a-z]+)?)(?: has (?P<座>\\d+) (?P<位>[a-z]+) and)? (?:carries|is carrying) (?P<數>\\d+) (?P<物>people|passengers|students|kids|children|adults|guests|riders|tourists)\\.?$')
@@ -86,12 +93,20 @@ def 幾成位子(文: str):
 def 幾成滿句(文: str) -> bool:
     return bool(_滿[-1].match(文))
 
+def _動原(字: str) -> str:
+    import 詞形
+    return 詞形.動詞原形(字) or 字
+
+def _是做出來(字: str) -> bool:
+    from 基本.查 import 動作類
+    return 動作類(_動原(字)) == '做出'
+
 def 讀(句: str) -> list:
     筆 = 一句(句, '占位讀者')
     數 = {d.位: d for d in 筆.數}
     if re.search('\\$|\\b(?:dollars?|cents?|money)\\b', 句):
         return []
-    if (m := _盡量.match(句)):
+    if (m := _盡量.match(句)) and (_動原(m['做']) in ('fill', 'pack') or _是做出來(m['做'])):
         筆.寫('裝載', '外', 筆.名(*m.span('物')), 筆.空('數'), 角色='盡量裝')
         return _交代(筆, m, 0)
     if (m := 問總容(句)):
@@ -117,9 +132,9 @@ def 讀(句: str) -> list:
             筆.寫('量', 筆.名(*m.span('處')), 筆.名(*m.span('位')), 數[m.start('座')], 角色='持有')
         筆.寫('裝載', 筆.名(*m.span('處')), 筆.名(*m.span('物')), 數[m.start('數')], 角色='載著', 依=tuple((x for x in 筆.數 if x.值 is None)))
         return _交代(筆, m, 0)
-    if not 數 or {w.lower() for w in re.findall('[A-Za-z]+', 句)} & set(_表['別的時候']) - ({'will', *(['should'] if _補滿.match(句) else [])} if any((d.值 == 'x' for d in 筆.數)) else set()):
+    if not 數 or {w.lower() for w in re.findall('[A-Za-z]+', 句)} & set(_表['別的時候']) - ({'will', 'tonight', *(['should'] if _補滿.match(句) else [])} if any((d.值 == 'x' for d in 筆.數)) else set()):
         return []
-    起初 = re.match('(?:At first|Originally|Initially|At the start|As of noon|Now|Right now|Then), ', 句)
+    起初 = re.match('(?:At first|Originally|Initially|At the start|As of noon|Right now), |(?:Now|Then),? |(?:Only|Just|Exactly) (?=\\S+ (?:of the )?[a-z])', 句)
     移 = 起初.end() if 起初 else 0
     文 = 句[移:]
     時 = '起初' if 起初 and 起初[0].startswith(('At first', 'Orig', 'Init', 'At the')) else '沒說'
@@ -212,6 +227,8 @@ def 讀(句: str) -> list:
         是位 = _原(m['物']) in _表['位子']
         if 況 in ('佔了', '空的') and (not 是位) or (況 not in ('佔了', '空的') and 是位):
             return []
+        if 況 == '在等' and m['況'] == 'lined up' and (not {*__import__('文法部件').型別(m['物'])} & {'人', '一群人', '動物', '車'}):
+            return []
         if m.groupdict().get('否'):
             if 類 != '位子':
                 return []
@@ -220,6 +237,10 @@ def 讀(句: str) -> list:
         return _交代(筆, m, 移)
     return []
 讀.__name__ = '占位讀者'
+_一位一個 = re.compile(f",? (?:with )?(?:only )?(?:one|1)(?: [a-z]+)?(?: (?:in|on|at|to))? (?:{字式('每一個')}|a) ([a-z]+)(?=[.?!])")
+
+def 一位一個(題: str) -> str:
+    return _一位一個.sub(lambda m: '' if _原(m[1]) in _表['坐一個的'] else m[0], 題)
 
 def _在哪(筆, m, 移):
     if m.groupdict().get('況') in _表['沒坐'] and (處 := (m.groupdict().get('處') or '')) and (_原(處) in ('stop', 'station')) and (len(處.split()) > 1) and (處.split()[0] not in ('first', 'second', 'third', 'next', 'last')):

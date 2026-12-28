@@ -1,0 +1,67 @@
+{
+ "說明": "預算、撥給、留給、可以花的＝手上能花幾元。{主}＝誰，{錢}＝幾元，{給}＝for chairs（可省）。一種說法一行，懂一個字就加在那一格（視窗opus5號 2026-12-28；：同一個意思的說法先列齊再一起做）。只差一個字意思就變、不能加進來的：spends 300 on chairs（已經花掉）、needs 300（還沒有）、at most 300（上限）、300 a week（每週一次）、over budget by 300（多花的）",
+ "預算的字": [
+  "budget",
+  "spending limit",
+  "allotment"
+ ],
+ "修飾": [
+  "total",
+  "fixed",
+  "small",
+  "whole",
+  "spending",
+  "overall"
+ ],
+ "有這些錢": [
+  "(?P<誰>(?:An?|The|His|Her|My) (?:[a-z]+ )?[a-z]+|[A-Z][a-z]+)'s {修}{字}{給二} (?:is|was) {錢}(?: in total)?",
+  "{主} (?:has|had|have|gets|got|is given|was given|has been given|were given|have been given|received|receives) (?:an?|its|his|her|their) {修}{字} of {錢}(?: to spend)?{給}",
+  "{主} (?:has|had|have|gets|got|is given|was given|has been given|received|receives) (?:an?) {錢} {修}{字}{給}",
+  "{主} (?:is|was|are|were)(?: working)? (?:on|with|within) an? {修}{字} of {錢}{給}",
+  "{主} (?:is|was|are|were)(?: working)? (?:on|with|within) an? {錢} {修}{字}{給}",
+  "{主} works (?:on|with|within) an? {修}{字} of {錢}{給}",
+  "{主} (?:has set|set|sets|had set|have set|puts|put|has put|had put) aside {錢}{給}",
+  "{主} (?:set|sets|has set) an? {修}{字} of {錢}{給}",
+  "{主} (?:has|had|have) {錢} (?:available|set aside|budgeted){給}",
+  "{主} (?:is given|was given|has been given|were given|have been given) {錢}(?: to spend)?{給}",
+  "{主} (?:can|could|may) spend {錢}{給}",
+  "{主} (?:budgets|budgeted|has budgeted|had budgeted|allocated|allocates|has allocated) {錢}{給}"
+ ],
+ "沒說是誰的": [
+  "The {修}{字}{給二} (?:is|was) {錢}(?: in total)?",
+  "{錢} (?:is|was|has been|had been) (?:available|set aside|budgeted|allocated|approved){給}",
+  "There (?:is|was) an? {修}{字} of {錢}{給}",
+  "There (?:is|was) an? {錢} {修}{字}{給}",
+  "There (?:is|was) {錢} (?:available |set aside |to spend )?{給三}"
+ ],
+ "先付掉的": [
+  "(?P<誰>.+?) (?:must|has to|had to|needs to|will|have to|should) (?:also |first )?(?:pay|spend) {錢} (?:for|on) (?P<物>[a-z][a-z ]*)",
+  "There (?:is|was|will be) (?:also )?an? {錢} (?P<物>[a-z][a-z ]*?) (?:fee|charge|cost)",
+  "The (?P<物>[a-z]+) (?:fee|charge) (?:is|was) {錢}",
+  "The (?P<物>delivery|shipping|installation|setup|parking) cost (?:is|was) {錢}",
+  "(?P<物>Delivery|Shipping|Installation|Setup|Parking) (?:costs?|is) {錢}(?: in total| for the whole order)?"
+ ],
+ "問買得起幾個": "\\b(?:can|could)\\b.*\\b(?:buy|order|purchase|afford|get)\\b|\\bif (?:it|he|she|they) buys? as many\\b",
+ "問剩多少錢": "\\bhow (?:much|many dollars)\\b.*\\b(?:left|remain|remains|remaining)\\b",
+ "付了一筆什麼": [
+  "(?P<誰>.+?) (?:pays|paid|pay|must pay|has to pay|had to pay|is charged|was charged|is fined|was fined) an? {錢} (?P<物>(?:[a-z]+ )?(?:fine|fee|bill|toll|fare|tip|deposit|charge|penalty|tax))"
+ ],
+ "還差多少才夠": "\\bhow (?:much|many) more\\b.*\\bneeds?\\b|\\b(?:short|still need)\\b",
+ "要付的": [
+  "(?P<誰>.+?) (?:must|has to|had to|needs to|have to|wants to) (?:pay|spend) {錢}(?: (?:for|on) (?P<物>[a-z][a-z ]*))?"
+ ],
+ "花了": [
+  "(?P<誰>.+?) (?:spent|spends|has spent|have spent|had spent|ended up spending|actually spent) {錢}(?: (?:for|on) (?P<物>[a-z][a-z ]*))?",
+  "(?P<誰>His|Her|Its|Their|The) (?:total |actual |final )?(?:spending|bill|purchases|expenses) (?:is|was|were|came to|comes to|cost|totaled) {錢}"
+ ],
+ "還有別的限制": "\\b(?:at least|at most|no more than|no less than|must|has to|have to|keep|keeps|needs?|goal|limit)\\b",
+ "還能花多少": "How (?:much|many)(?: more)?(?: money| dollars)? (?:can|could) (?P<誰>he|she|it|they|[A-Z][a-z]+|the [a-z]+) (?:still )?spend(?: now)?",
+ "要買幾個": "\\b(?:orders?|buys?|needs?|wants?|requires?|purchases?|plans?)\\b(?: to)?(?: buy| order| purchase| get)? (?:exactly |a total of )?\\d+ [a-z]+",
+ "超過預算": [
+  "(?:How much|How many dollars) (?P<向>more|less) than (?:the |her |his |its |their )?budget (?:did|does|do) (?P<誰>he|she|it|they|[A-Z][a-z]+|the [a-z]+) spend",
+  "(?:By how much|By how many dollars|How much|How many dollars) (?:did|does|do) (?P<誰>he|she|it|they|[A-Z][a-z]+|the [a-z]+) (?:(?P<向>exceed|miss) (?:the |her |his |its |their )?budget(?: by)?|(?P<向二>overspend|underspend)(?: by)?)",
+  "(?:By how much|How much|How many dollars) (?:is|was|are|were) (?P<誰>he|she|it|they|[A-Z][a-z]+|the [a-z]+) (?P<向>over|under|above|below) (?:the |her |his |its |their )?budget",
+  "How (?:much|many dollars) (?P<向>over|under|above|below) (?:the |her |his |its |their )?budget (?:is|was|are|were) (?P<誰>he|she|it|they|[A-Z][a-z]+|the [a-z]+)",
+  "(?:By how much|How much|How many dollars) (?:did|does|do) (?P<誰>he|she|it|they|[A-Z][a-z]+|the [a-z]+) (?:go|spend) (?P<向>over|under) (?:the |her |his |its |their )?budget"
+ ]
+}

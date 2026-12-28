@@ -8,10 +8,12 @@ from fractions import Fraction as F
 分母值 = {'half': 2, 'third': 3, 'quarter': 4, 'fourth': 4, 'fifth': 5, 'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10}
 倍數詞 = {'twice': 2, 'double': 2, 'thrice': 3, 'triple': 3, 'quadruple': 4, 'half': F(1, 2)}
 次數詞 = {'once': 1, 'twice': 2, 'thrice': 3}
+位名 = {'ones': 0, 'units': 0, 'unit': 0, 'one': 0, 'tens': 1, 'ten': 1, 'hundreds': 2, 'hundred': 2, 'thousands': 3, 'thousand': 3}
 單位型 = {'dozen': 12, 'pair': 2, 'couple': 2, 'score': 20}
 一組當一件 = ('pair',)
 成組詞 = {'pair': 2, 'pairs': 2, 'couple': 2, 'score': 20}
 第幾 = {'first': 1, 'second': 2, **{w: v for w, v in 分母值.items() if w not in ('half', 'quarter')}}
+第幾字 = ('', *第幾, 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth')
 分數值 = {w: F(1, v) for w, v in 分母值.items()}
 分母字 = {x: v for w, v in 分母值.items() for x in (w, 'halves' if w == 'half' else w + 's')}
 
@@ -25,6 +27,10 @@ def 單位的字(字, 表=單位型):
 
 def 一到(n=12, 含零=False):
     return {w: v for w, v in 個.items() if (0 if 含零 else 1) <= v <= n}
+
+def 位詞(小數=False) -> dict:
+    整 = {w: v for w, v in 整數詞(千=True, 打=False).items() if set(str(v)) <= {'1', '0'} and str(v).count('1') == 1}
+    return 整 | {'unit': 1} | ({w + 'th': F(1, v) for w, v in 整.items() if v > 1} if 小數 else {})
 
 def 整數詞(百=True, 千=False, 打=True):
     d = {**一到(19), **十}

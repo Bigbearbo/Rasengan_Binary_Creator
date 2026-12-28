@@ -15,6 +15,16 @@
   "locker",
   "slot"
  ],
+ "坐一個的": [
+  "seat",
+  "spot",
+  "space",
+  "chair",
+  "place",
+  "stall",
+  "slot",
+  "locker"
+ ],
  "人坐的": [
   "seat",
   "chair",
@@ -80,6 +90,10 @@
  ],
  "關門": [
   "close"
+ ],
+ "訂了又退": [
+  "canceled",
+  "cancelled"
  ],
  "佔了": [
   "occupied",

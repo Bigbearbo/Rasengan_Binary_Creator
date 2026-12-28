@@ -304,3 +304,28 @@ def 答(題: str) -> tuple:
     if 值 is None:
         return (None, '模擬答不出來', [])
     return (str(值), '', [s.說(原字 if s is 特句 else '一共' if s.第幾句 != 問.第幾句 else '問', k if s is 特句 else 1, 名) for s in 句們 if s is 特句 or s.用的])
+
+def 照題(題: str) -> str:
+    if 'very ' not in 題:
+        return 題
+    import 基本
+    import 題文正規
+    from 詞形通用 import 生
+    原句 = [x.strip() for x in 題文正規.切句(題) if x.strip()]
+    if len(原句) < 3:
+        return 題
+    句們 = [_句(基本.讀(x), k) for k, x in enumerate(原句, 1)]
+    中 = [(i, *x) for i, s in enumerate(句們[:-1]) for x in 找(s.行們)]
+    if len(中) != 1 or 中[0][0] > 1:
+        return 題
+    i, 號 = 中[0][:2]
+    特, 後 = (句們[i], 句們[i + 1:])
+    字 = {d['號']: d['原字'].lower() for d in 語.取欄(特.行們, '字')}
+    樣們 = [字[d['誰']] for d in 語.取欄(特.行們, '角') if d['角色'] == '樣' and d['誰'] in 字 and (號 in 特.誰(d['號'], '主'))]
+    樣們 = 樣們 or [w for v in 特.動 if 號 in 特.誰(v, '主', '受') for w in 特.變成(v)]
+    名 = 特.詞[號]['原形']
+    說的 = [(s, h) for s in 後 for h, d in s.詞.items() if d['原形'] == 名]
+    if len(樣們) != 1 or not 後[:-1] or (not 說的) or any((樣們[0] not in s.樣(h) for s, h in 說的)) or any((d['哪種'] == '其餘' for s in 後 for d in 語.取欄(s.行們, '用處'))):
+        return 題
+    幾, *_ = 答(' '.join([*原句[:i + 1], f"How many {生(名, 'n', '複')} are {樣們[0]}?"]))
+    return ' '.join([f"There are {幾} {樣們[0]} {生(名, 'n', '複')}.", *原句[i + 1:]]) if 幾 else 題

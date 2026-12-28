@@ -12,6 +12,9 @@ def _今(事們) -> str:
     return '⟨現在⟩' if any((f[0] in _種們 and '年份' in f for f in 事們)) else str(_現在)
 
 def _刻(號, 向, 幾, 今) -> str:
+    if 向 == '同時' and 幾 not in (_無, 'x'):
+        import 詞形
+        return f'⟨{詞形.動詞原形(str(幾).strip(chr(34))) or 幾}那一刻⟩'
     if 向 == '同時' or 幾 == 'x':
         return f"⟨{號.split('.')[0]}那一刻⟩"
     return str(幾) if 向 == '年份' else 今 if 向 == '現在' else f"({今} {('-' if 向 == '往前' else '+')} ({幾}))"
@@ -46,6 +49,12 @@ class _歲數類(一種):
     def 接手(self, 要, 事們, 看):
         return isinstance(self, 歲數) and 要[0] in _種們
 
+    def 補(self, 空, f, 看):
+        if 空['缺'] != '人' or 空['原字'].split('@')[0].lower() not in ('they', 'their') or (not 看.角色(f).endswith('合計')):
+            return None
+        們 = list(dict.fromkeys((q for g in 看.帳.事實 if g[0] in _種們 and g[1] != f[1] for p in 登記的[g[0]].誰們(g[3:]) for q in [看.帳.填.get(p, p)])))
+        return ('+'.join(sorted(們)), '前面說過幾歲的那幾個') if len(們) > 2 and all((p in 看.帳.提過 for p in 們)) else None
+
     def 旁邊的人(self, 參, 代):
         return [p for p in self.誰們(參) if p != 代][::-1] if 代 in 參 else None
 
@@ -70,11 +79,21 @@ class _歲數類(一種):
         小 = lambda w: re.sub('^(?:When|In|After|By|\\w+ years|\\d+)\\b', lambda m: m[0].lower(), w)
         if (m := re.fullmatch('(?i)(.+?), how old (will|was|is) (.+?)(?: be)?\\?', 問)):
             return [f"{大(m[3])} {('will be' if m[2].lower() == 'will' else m[2].lower())} x years old {小(m[1])}."]
+        if (m := re.fullmatch('(?i)how old (was|is) ((?:(?:the|his|her|my) )?[a-z]+) (when .+?)\\?', 問)):
+            return [f'{大(m[2])} {m[1].lower()} x years old {m[3]}.']
         if (m := (re.fullmatch("(?i)what (is|was|will be) (?:(.+?)'s|(his|her)) (?:current |present )?age( .+?)?\\?", 問) or re.fullmatch("(?i)what (will) (?:(.+?)'s|(his|her)) age be( .+?)?\\?", 問))):
             誰 = m[2] or {'his': 'he', 'her': 'she'}[m[3].lower()]
             return [f"{大(誰)} {('will be' if m[1].lower().startswith('will') else m[1].lower())} x years old{m[4] or ''}."]
         if (m := re.fullmatch('(?i)what (is|was|will be|will) (?:the (?:sum|total) of their ages|their (?:combined|total) ages?)(?: be)?( .+?)?\\?', 問)):
             return [f"They {('will be' if m[1].lower().startswith('will') else 'were' if m[1].lower() == 'was' else 'are')} x years old in total{m[2] or ''}."]
+        問 = re.sub('(?i)(?<=anniversary) of (?:its |being )[a-z]+(?=\\?)', '', 問)
+        問 = re.sub('(?i)^how many years has (.+?) been (?:open|around|there|in business)\\?$', 'How old is \\1?', 問)
+        if (m := (re.fullmatch('(?i)how old is (.+?)\\?', 問) if 問 != 問句.strip() else None)):
+            return [f'{大(m[1])} is x years old.']
+        if (m := re.fullmatch('(?i)(?:(?:in|after) )?how many (?:more )?years(?: (?:from now|from today|in the future|into the future|later))? will (?P<誰>.+?) (?P<動>be|turn|reach|celebrate|mark|have) (?P<餘>.+?)\\?', 問)) or (m := re.fullmatch('(?i)how many (?:more )?years(?: (?:are there|is it|will it be|are left|remain))? (?:until|till|before) (?:(?P<誰>.+?) (?P<動>is|turns|reaches|celebrates|marks) )?(?P<餘>.+?)\\?', 問)):
+            滿 = re.search('\\d(?:st|nd|rd|th) (?:anniversary|birthday)$', m['餘'])
+            if 滿 or (m['誰'] and re.match('\\d', m['餘'])):
+                return [f"After x years it will be {m['餘']}." if 滿 else f"After x years {m['誰']} will be {m['餘']}."]
         if (m := re.fullmatch('(?i)(?:in|after) how many years will (.+?) be (.+?)\\?', 問)):
             return [f'After x years {m[1]} will be {m[2]}.']
         if (m := re.fullmatch('(?i)in (?:what|which) year (was|will) (.+?)(?: be)? (\\d.*?|(?:\\w+ times|twice|half) as old as .+?)\\?', 問)):
@@ -129,6 +148,12 @@ class 出生(_歲數類):
     def 問(self, 要, 刻, 今):
         return (None, '問的不是幾歲')
 
+    def 找(self, 要, 事們, 看):
+        做 = lambda f: {看.原形(字) for 格, _, 字 in 看.文們(f) if 格 == '依'}
+        if 做(要) and (not any((f[0] == '出生' and f[3] == 要[3] and 做(f) & 做(要) for f in 事們))):
+            return (None, 題目沒說('那件事是幾年前做的，沒說'))
+        return super().找(要, 事們, 看)
+
     def 入簿(self, 號, t, 參, 簿):
         簿.寫('比較', None, 0, _點名(簿, 號, *self.點(參)), 簿.值(_生(參[0])), '公尺', '差', F(0))
 
@@ -159,7 +184,27 @@ class 歲數比(_歲數類):
             底 = 名
         if 差 != _無:
             簿.寫('比較', None, 0, 甲名, 底, '公尺', '差', 簿.值(差))
-登記的 = {'歲數': 歲數(), '歲數比': 歲數比(), '出生': 出生()}
+
+@登記
+class 週年(_歲數類):
+    名 = '週年'
+
+    def 可寫(self, 文們):
+        return super().可寫(文們) | {'前', '後'}
+
+    def 誰們(self, 參):
+        return [參[0]]
+
+    def 點(self, 參):
+        return (參[4], 參[5])
+
+    def 問(self, 要, 刻, 今):
+        return (None, '問的不是還要幾年')
+
+    def 入簿(self, 號, t, 參, 簿):
+        滿 = F(參[1]) + (0 if 參[2] == _無 else F(參[3]) * (-1 if 參[2] == '前' else 1))
+        簿.寫('比較', None, 0, _點名(簿, 號, *self.點(參)), 簿.值(_生(參[0])), '公尺', '差', 滿)
+登記的 = {'歲數': 歲數(), '歲數比': 歲數比(), '出生': 出生(), '週年': 週年()}
 _種們 = tuple(登記的)
 
 def 說誰幾歲(f) -> list:
@@ -167,6 +212,13 @@ def 說誰幾歲(f) -> list:
 
 def _照寫的(f: list) -> list:
     return [*f[:7], f[7].strip('"'), *f[8:]] if f[0] == '事刻' else f
+
+def _整天的鐘(事們: list) -> list:
+    刻們 = [f for f in 事們 if f[0] == '事刻' and 'x' not in f]
+    數們 = [F(f[6]) for f in 刻們 if f[7] == _無]
+    if not 數們 or max(數們) < 13 or max(數們) >= 24 or (len(數們) != len([f for f in 刻們 if f[7] != '年'])) or (數們 != sorted(數們)):
+        return 事們
+    return [[*f[:6], str(F(f[6]) * 60), '整天的分', *f[8:]] if f in 刻們 and f[7] == _無 else f for f in 事們]
 
 def _從零點(f):
     if f[7] in ('分', '整天的分'):
@@ -200,7 +252,7 @@ def _問幾點(要, 事們, 看) -> tuple:
         return (None, f'{看.叫(要[3])} 說了好幾個時候')
     做的 = [f for f in 事們 if f[0] == '做量' and _是時間(f[5])]
     if 同:
-        知, 式 = (同[0], str(_從零點(同[0])))
+        知, 式, 分 = (同[0], str(_從零點(同[0])), _從零點(同[0]))
     else:
         知 = 另[0]
         if not 做的 or any((f[6] == 'x' for f in 做的)) or (not (len(做的) == 1 and _就是這段(做的[0], 知, 要, 看) or _一段接一段(做的, 知, 要, 看))):
@@ -210,8 +262,9 @@ def _問幾點(要, 事們, 看) -> tuple:
         久 = ' + '.join((f'{f[6]} * {_幾分鐘(f[5])}' for f in 做的))
         久 = f'({久})' if len(做的) > 1 else 久
         式 = f'{_從零點(知)} + {久}' if 要[5] == '止' else f'{_從零點(知)} + 1440 - {久}'
-    看.時點 = _說了午(知)
-    return (式, '')
+        一共 = sum((F(str(f[6])) * _幾分鐘(f[5]) for f in 做的))
+        分 = _從零點(知) + 一共 if 要[5] == '止' else _從零點(知) + 1440 - 一共
+    return _照鐘面答(式, 分, _說了午(知), 看)
 
 def _一段接一段(做的, 知, 要, 看) -> bool:
     角 = [看.角色(f).split('·')[0] for f in 做的]
@@ -227,23 +280,36 @@ def _就是這段(做, 知, 要, 看) -> bool:
     if 做[3] != 要[3]:
         return False
     動 = 看.原形(做[4])
-    return 動 in ('last', 'be', 'take') or (走 and _是走(做[4])) or any((格 == '依' and 看.原形(字) == 動 and (字 != 知[4]) for 格, _, 字 in 看.文們(知)))
+    from 時間速度讀者 import 說多久
+    return 說多久(動) or (動 == 'run' and 做[3] in 看.提過 and (看.提過[做[3]].類 not in ('人', '動物', '組織'))) or (走 and _是走(做[4])) or any((格 == '依' and 看.原形(字) == 動 and (字 != 知[4]) for 格, _, 字 in 看.文們(知)))
 
 @登記
 class 事刻(一種):
-    名, 分單複 = ('事刻', False)
+    倒著補 = False
+    名, 分單複, 也問 = ('事刻', False, ('做量',))
+
+    def 算用到(self, 字, 問句, 要):
+        return _說怎麼寫(字, 問句)
 
     def 可寫(self, 文們):
-        return {_無, '起', '止', '年', '年後', *(字 for 格, _, 字 in 文們 if 格 == '依')}
+        return {_無, '起', '止', '刻', '現', '鐘', '年', '年後', *(字 for 格, _, 字 in 文們 if 格 == '依')}
 
     def 旁邊的人(self, 參, 代):
         return [] if 參[0] == 代 else None
 
+    def 用得到同問(self, 要, 同問, 看):
+        return 要[0] == '事刻' and all((f[0] == '鐘差' for f in 同問))
+
     def 整理(self, 事們, 要, 看):
-        事們, 要 = ([_照寫的(f) for f in 事們], _照寫的(要))
+        事們, 要 = (_整天的鐘([_照寫的(f) for f in 事們]), _照寫的(要))
         if 看.__dict__.setdefault('事刻排過', False):
             return (事們, 要)
         看.事刻排過 = True
+        現們, 事們 = ([f for f in 事們 if f[0] == '事刻' and f[5] == '現'], [f for f in 事們 if f[0] != '事刻' or f[5] not in ('現', '鐘') or 要[0] == '刻差' or (f[5] == '現' and 要[0] == '鐘差')])
+        if 現們:
+            if (離 := _離現在多久(現們, 事們, 要, 看)):
+                return ([*事們, 離], 要)
+        事們 = _頭尾(事們, 要, 看)
         刻們 = _接前一件([f for f in 事們 if f[0] == '事刻'])
         做時 = [f for f in 事們 if f[0] == '做量' and _是時間(f[5])]
         對 = {}
@@ -264,13 +330,19 @@ class 事刻(一種):
         from 概念.一趟 import _是停
         for 甲, 乙, 動 in 出:
             單, 久 = _相減(甲, 乙, _隔幾天(甲, 乙))
-            停們 = [f for f in 做時 if f[3] == 甲[3] and 看.角色(f).split('·')[0] == '停' and ('接著' not in 看.角色(f).split('·')) and ('x' not in f)] if 單 == 'minutes' and (not _是停(看.原形(動), 'v')) else []
+            停們 = [f for f in 做時 if f[3] == 甲[3] and 看.角色(f).split('·')[0] == '停' and ('接著' not in 看.角色(f).split('·')) and ('x' not in f)] if 單 == 'minutes' and (not _是停(看.原形(動), 'v')) and (看.原形(str(要[4])) != 'be') else []
+            if 問時 and 要[3] == 甲[3] and (not 停們) and any((f[0] == '做' and 看.帳.填.get(f[3], f[3]) == 甲[3] and _是停(看.原形(str(f[4])), 'v') and any((格 == '誰' and 位 == 0 for 格, 位, _ in 看.文們(f))) for f in 看.帳.事實)):
+                raise 分不清(題目沒說('休息了多久，沒說'))
             if 停們:
                 全 = F(久)
                 久 = str(全 - sum((F(str(f[6])) * _幾分鐘(f[5]) for f in 停們)))
                 if F(久) <= 0:
                     raise 分不清('停的比從頭到尾還久')
                 看.各份 = [*getattr(看, '各份', []), str(全 / 60), str(全), 久]
+            天 = [f for f in 做時 if f[1].split('.')[0] == 甲[1].split('.')[0] and f[3:5] == 甲[3:5] and (str(f[5]).removesuffix('s') == 'day')]
+            if 單 == 'minutes' and len(天) == 1 and (not 停們) and str(天[0][6]).isdigit():
+                看.各份 = [*getattr(看, '各份', []), str(F(久) / 60 + int(天[0][6]) * 24), str(F(久) / 60), 久]
+                久, 事們 = (str(F(久) * int(天[0][6])), [f for f in 事們 if f is not 天[0]])
             新.append((g := ['做量', f'{甲[1]}久', 甲[2], 甲[3], 動, 單, 久]))
             看.抄來源(甲, g, '持續' if 看.角色(要) == '持續' else '停' if _是停(看.原形(動), 'v') else '做')
         return ([*事們, *新], 要)
@@ -278,12 +350,23 @@ class 事刻(一種):
     def 找(self, 要, 事們, 看):
         if 要[6] != 'x' or 要[7] == '年後':
             return (None, '問的不是哪一刻')
+        if _是時間(要[7]) and any((f[0] == '事刻' for f in 事們)):
+            刻們 = _接前一件([f for f in 事們 if f[0] == '事刻'])
+            這 = [f for f in 刻們 if f[3] == 要[3] and f[5] == 要[5]]
+            前 = [f for f in 刻們 if f not in 這]
+            if len(刻們) != 2 or len(這) != 1 or 刻們[1] != 這[0]:
+                return (None, '比哪一件晚，沒說清楚')
+            單, 久 = _相減(前[0], 這[0], _隔幾天(前[0], 這[0]))
+            return (f'({久}) / ({_幾分鐘(要[7])})', '') if 單 == 'minutes' else (None, '問的是隔幾年')
         if 要[7] != '年':
             return _問幾點(要, 事們, 看)
         中 = [f for f in _接前一件([f for f in 事們 if f[0] == '事刻']) if f[3] == 要[3] and f[7] == '年' and (看.原形(f[4]) == 看.原形(要[4]))]
         return (中[0][6], '') if len(中) == 1 else (None, f"{看.叫(要[3])} 哪一年 {要[4]}，{('說了好幾次' if 中 else '沒說')}")
 
     def 換問句(self, 問句):
+        from 概念 import 時刻和編號
+        if (換 := 時刻和編號.問多久(問句)):
+            return 換
         import 詞形
         from 時間速度讀者 import _表
         if (m := re.fullmatch(f"(?i)(?:(?:at )?what time|when) (?:did|does|do|will) (.+?) ({'|'.join([*_表['開始'], *_表['結束']])})((?: [a-z]+)*)\\?", 問句.strip())):
@@ -294,6 +377,195 @@ class 事刻(一種):
 
     def 入簿(self, 號, t, 參, 簿):
         pass
+
+def _離現在多久(現們, 事們, 要, 看):
+    那 = [f for f in 事們 if f[0] == '事刻' and f[3] == 要[3] and (f[5] in ('刻', '起', '止')) and (看.原形(f[4]) == 看.原形(str(要[4])))] if 要[0] == '做量' and 要[6] == 'x' and _是時間(要[5]) else []
+    if len(現們) != 1 or len(那) != 1:
+        return None
+    單, 久 = _相減([*現們[0][:5], '起', *現們[0][6:]], [*那[0][:5], '止', *那[0][6:]])
+    新 = ['做量', f'{那[0][1]}離', 那[0][2], 那[0][3], 要[4], 單, 久]
+    看.抄來源(那[0], 新, 看.角色(要) if 看.角色(要) in ('持續', '過了') else '做')
+    return 新
+
+def _頭尾(事們, 要, 看) -> list:
+    刻們 = [f for f in 事們 if f[0] == '事刻']
+    問多久 = 要[0] == '做量' and 要[6] == 'x' and _是時間(要[5])
+    他的 = [f for f in 刻們 if f[3] == 要[3]]
+    if 問多久 and len(他的) == 2 and (看.角色(要) != '持續') and (看.原形(str(要[4])) == 'be'):
+        from 概念.時刻和編號 import 字們
+        問的 = {字 for 格, _, 字 in 看.文們(要) if 格 == '依' and 字 not in (要[4], 要[5])}
+        走了 = 看.原形(str(他的[0][4])) in 字們('離開的動作') and (not 問的 & 字們('不在的樣子'))
+        if 問的 and 走了 or (他的[0][5] == '刻' and (not 問的 & {字 for 格, _, 字 in 看.文們(他的[0]) if 格 == '依'})):
+            raise 分不清('什麼時候變成那個樣子，沒說')
+    if not any((f[5] == '刻' for f in 刻們)):
+        return 事們
+    if not 問多久 or len(他的) != 2 or 看.原形(str(要[4])) not in ('be', 'last', 'take', 'stay') or (他的[0][5] == '止') or (他的[1][5] == '起'):
+        if 問多久 and len(他的) > 1:
+            raise 分不清('從哪一刻到哪一刻算在做這件事，沒說')
+        return 事們
+    換 = {id(他的[0]): '起', id(他的[1]): '止'}
+    return [[*f[:5], 換[id(f)], *f[6:]] if id(f) in 換 else f for f in 事們]
+
+def _照鐘面答(式: str, 分, 說午: bool, 看) -> tuple:
+    問 = set(看.問法)
+    if '只要幾分' in 問:
+        return (f'({式}) - {int(分) // 60 * 60}', '')
+    if '只要幾點' in 問 or '二十四小時' in 問:
+        if '二十四小時' in 問 and (not 說午):
+            return (None, 題目沒說('上午還是下午，沒說'))
+        時 = int(分) // 60 % 24
+        return (str(時 if '二十四小時' in 問 else 時 % 12 or 12), '') if '只要幾點' in 問 else (None, '24 小時的寫法還不會')
+    看.時點 = 說午
+    return (式, '')
+
+def _那幾次(件: str, 修: list, 全: list, 看) -> list:
+    import 詞形
+    同 = lambda 甲, 乙: 看.原形(甲) == 看.原形(乙) or 詞形.同幹(甲, 乙)
+
+    def 對(f):
+        誰 = 看.叫(f[3]).lower().split()
+        事 = [w.lower() for 格, _, w in 看.文們(f) if 格 == '依']
+        return any((同(件, w) for w in (f[4].lower(), *誰, *事))) and all((any((同(m, w) for w in (*誰, *事))) for m in 修))
+    return [f for f in map(_照寫的, 全) if f[0] == '事刻' and 'x' not in f and (f[5] in ('起', '止', '刻')) and 對(f)]
+
+def _第幾次(字: list, 全: list, 看) -> list:
+    import 數詞
+    if len(字) < 2 or 字[0] not in 數詞.第幾:
+        return []
+    們 = _那幾次(字[-1], 字[1:-1], 全, 看)
+    return 們[數詞.第幾[字[0]] - 1:][:1] if [_從零點(f) for f in 們] == sorted({_從零點(f) for f in 們}) else []
+
+def _兩次隔多久(名: list, 全: list, 要, 看):
+    件, *修 = 名
+    們 = _那幾次(件, 修, 全, 看)
+    if len(們) != 2:
+        return (None, 題目沒說(f'{件} 不是剛好說了兩個時候'))
+    單, 久 = _相減(*們, _隔幾天(*們))
+    return (f'({久}) / ({_幾分鐘(要[6].strip(chr(34)))})', '') if 單 == 'minutes' else (None, '一頭是哪一年，問的是幾分鐘')
+
+def _說怎麼寫(字, 問句) -> bool:
+    return 字 in ('24', '12') and bool(re.search(f'(?i)\\b{字}[- ]hour (?:clock|format|time)', 問句))
+
+@登記
+class 鐘差(一種):
+    名, 看同問, 也問 = ('鐘差', True, ('事刻',))
+    倒著補 = False
+
+    def 可寫(self, 文們):
+        return {_無, '外', '起', '止', '-x'}
+
+    def 接手(self, 要, 事們, 看):
+        全 = [f for f in 看.帳.事實 if f[1] != 要[1]]
+        if 要[0] == self.名:
+            return True
+        return 要[0] == '事刻' and 要[6] == 'x' and (要[5] in ('現', '鐘') or any((f[0] == self.名 and f[3] == 要[3] and (f[4] != _無) for f in 全)))
+
+    def 算用到(self, 字, 問句, 要):
+        return _說怎麼寫(字, 問句) or (字.lower() in ('two', '2') and 要[0] == self.名 and (要[3] == 要[5] == _無))
+
+    def 用得到同問(self, 要, 同問, 看):
+        return 要[0] == '事刻' and all((f[0] == self.名 for f in 同問))
+
+    def 找(self, 要, 事們, 看):
+        全 = [看.換(f, 看.帳.填) for f in 看.帳.事實 if f[1] != 要[1] and f not in 看.同問]
+        if 要[0] == self.名 and 看.角色(要).endswith('兩個') and (not any((f[0] == self.名 or (f[0] == '事刻' and f[5] == '鐘') for f in 全))):
+            return _兩次隔多久([w.lower() for 格, _, w in 看.文們(要) if 格 == '依' and (not re.fullmatch('(?i)two|2', w))], 全, 要, 看)
+        知, 邊 = ({}, [])
+        件們 = {f[3] for f in 全 if f[0] in ('事刻', self.名) and '起' in (f[5] if f[0] == '事刻' else f[4]) and (f[3] != _無)}
+        過了 = [f for f in 全 if f[0] == self.名 and (f[3], f[4], f[5]) == (_無, '起', '外')]
+        if len(過了) > 1 or (過了 and len(件們) > 1):
+            return (None, 題目沒說('從什麼時候過了這麼久，沒說清楚'))
+        if 過了 and 件們:
+            全 = [f if f not in 過了 else [*f[:3], *件們, *f[4:]] for f in 全]
+        elif 過了 and (要[0] != '事刻' or 要[5] not in ('現', '鐘')):
+            return (None, 題目沒說('從什麼時候過了這麼久，沒說清楚'))
+        else:
+            全 = [f for f in 全 if f not in 過了]
+        點 = lambda 誰, 端: (誰, 端 if 端 in ('起', '止') else _無)
+        for f in map(_照寫的, 全):
+            if f[0] == '事刻' and 'x' not in f and (f[5] in ('現', '鐘', '起', '止', '刻')):
+                知.setdefault(點(f[3], f[5]), []).append(f)
+            elif f[0] == self.名 and 'x' not in str(f[7]):
+                邊.append((點(f[3], f[4]), 點(f[5], _無), F(str(f[7])) * _幾分鐘(f[6].strip('"'))))
+        說午 = {_說了午(f) for 們 in 知.values() for f in 們}
+        if len(說午) != 1:
+            return (None, '幾點，沒說' if not 說午 else '有的說了上午下午，有的沒說')
+        if any((len({_從零點(f) for f in 們}) > 1 for 們 in 知.values())):
+            return (None, '同一個鐘說了兩個時候')
+        多 = sum((F(str(f[7])) * _幾分鐘(f[6].strip('"')) for f in 看.同問 if f[0] == self.名), F(0))
+        多 -= sum((F(str(f[7])) * _幾分鐘(f[6].strip('"')) for f in 過了 if not 件們), F(0))
+
+        def 走到(從):
+            到, 等 = ({從: F(0)}, [從])
+            while 等:
+                這 = 等.pop()
+                for 甲, 乙, 差 in 邊:
+                    for x, y, d in ((甲, 乙, 差), (乙, 甲, -差)):
+                        if y == 這 and x not in 到:
+                            到[x] = 到[這] + d
+                            等.append(x)
+            return 到
+
+        def 幾分(這):
+            出 = {(_從零點(們[0]) + 走到(k)[這]) % (1440 if True in 說午 else 720) for k, 們 in 知.items() if 這 in 走到(k)}
+            return 出.pop() if len(出) == 1 else None
+        if 要[0] == self.名 and 要[3] == 要[5] == _無:
+            兩 = {k for k in [*知, *(x for a, b, _ in 邊 for x in (a, b))] if k[0] != '外'}
+            if len(兩) != 2 or 看.同問 or any((幾分(k) is None for k in 兩)):
+                return (None, 題目沒說('是哪兩個的時候，沒說清楚'))
+            a, b = sorted((幾分(k) for k in 兩))
+            return (f'({b - a}) / ({_幾分鐘(要[6].strip(chr(34)))})', '')
+        if 要[0] == self.名:
+            甲, 乙 = (點(要[3], 要[4]), 點(要[5], _無))
+            if 看.同問 or None in ((a := 幾分(甲)), (b := 幾分(乙))):
+                return (None, 題目沒說(f'{看.叫(要[3])} 幾點，或跟誰比，沒說'))
+            差 = a - b if str(要[7]) == 'x' else b - a
+            if 差 <= 0:
+                return (None, '問的跟說的方向相反，或跨過半夜，看不出來')
+            return (f'({差}) / ({_幾分鐘(要[6].strip(chr(34)))})', '')
+        這 = 點(要[3], 要[5])
+        值 = 幾分(這)
+        if 值 is None:
+            return (None, 題目沒說(f'{看.叫(要[3])} 幾點，沒說'))
+        return _照鐘面答(f'{值} + 1440 + ({多})', 值 + 1440 + 多, True in 說午, 看)
+
+    def 有得問(self, 行們):
+        import 看表
+        return any((f[0] in (self.名, '事刻') for f in 看表.事實們(行們)))
+
+    def 換問句(self, 問句):
+        from 概念 import 時刻和編號
+        return 時刻和編號.問鐘面(問句)
+
+    def 入簿(self, 號, t, 參, 簿):
+        pass
+
+@登記
+class 刻差(一種):
+    名 = '刻差'
+
+    def 可寫(self, 文們):
+        return {'起', '止', '現', '外', _無}
+
+    def 接手(self, 要, 事們, 看):
+        return 要[0] == self.名
+
+    def 找(self, 要, 事們, 看):
+        刻們 = _接前一件([_照寫的(f) for f in 事們 if f[0] == '事刻' and 'x' not in f])
+        兩頭 = []
+        做 = {看.原形(字) for 格, _, 字 in 看.文們(要) if 格 == '依'} if 看.角色(要) == '多久以前' else set()
+        for 端, 誰 in (要[3:5], 要[5:7]):
+            字 = {*看.叫(誰).lower().split()}
+            中 = [f for f in 刻們 if (f[3] == 誰 or 字 <= {*看.叫(f[3]).lower().split()}) and (端 == _無 or f[5] == 端)]
+            中 = [f for f in 中 if 誰 == '外' or not 做 or 看.原形(f[4]) in 做]
+            if 端 == _無 and len(中) > 1:
+                中 = [f for f in 中 if f[5] == ('止' if not 兩頭 else '起')]
+            中 = 中 or _第幾次(看.叫(誰).lower().split(), 事們, 看)
+            if len(中) != 1:
+                return (None, 題目沒說(f"{看.叫(誰).replace('外', '現在')} 是幾點，沒說") if not 中 else f'{看.叫(誰)} 說了好幾個時候')
+            兩頭.append(中[0])
+        單, 久 = _相減(*兩頭, _隔幾天(*兩頭))
+        return (f'({久}) / ({_幾分鐘(要[7])})', '') if 單 == 'minutes' else (None, '一頭是哪一年，問的是幾分鐘')
 
 def _接前一件(刻們: list) -> list:
     出 = []

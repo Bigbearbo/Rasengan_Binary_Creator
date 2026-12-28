@@ -6,7 +6,9 @@ import json
 import re
 from fractions import Fraction as F
 from pathlib import Path
+import 數詞
 import 題文正規
+from 基本 import 查
 from 事實_做量 import _是一趟
 
 @functools.lru_cache(None)
@@ -42,7 +44,11 @@ def _數們(s: str) -> set:
 
 def _問物(問: str) -> str:
     m = re.search('(?i)\\bhow (?:many|much) (?:(?:more|fewer|less|other|total) )?(?:of (?:the |his |her |their )?)?((?:[a-z-]+ ){0,3}?[a-z-]+)(?= (?:are|is|was|were|do|does|did|has|have|had|will|would|can|could|should|in|on|at|remain|remained|left|get|got|stay|still)\\b|\\?)', 問)
-    return m[1].lower() if m else ''
+    import 詞形
+    字 = m[1].lower().split() if m else []
+    if len(字) > 1 and 詞形.查動詞(字[-1]) and (詞形.幹(字[-1]) in (字[-1], None)) and (詞形.幹(字[-2]) not in (字[-2], None)):
+        字 = 字[:-1]
+    return ' '.join(字)
 
 def 連到(表: str) -> tuple:
     行們 = [l.split('#')[0].strip() for l in 表.splitlines()]
@@ -108,6 +114,8 @@ def _時候不同(身, 問, 表, r) -> str:
     if r.get('看了時候') or re.search(f"(?i)\\b{_或('不只那個時候')}\\b", 問) or (not (問時 := _時候們(問))):
         return ''
     import 看表
+    if re.search('(?i)\\b(?:this|today)\\b', 問) and __import__('描述入口').問現在(問, re.findall('(?i)\\b(?:this [a-z]+|today)\\b', 問)):
+        return ''
     截 = re.search('(?m)^問 [^\\n]*@ ?t(\\d+)', 表)
     if 截 and any((int(x) > int(截[1]) for x in re.findall('(?m)^t(\\d+) ', 表))):
         return ''
@@ -116,6 +124,9 @@ def _時候不同(身, 問, 表, r) -> str:
         return ''
     同 = [i for i, x in enumerate(身) if any((a <= b or b <= a for a in 問時 for b in _時候們(x)))]
     if any((F(n) in _數們(身[i]) for i in 同 for n in re.findall('^\\d+(?:/\\d+)?$', str(r.get('答'))))) or any((re.search(f"(?i)\\b{_或('跟別的比')}\\b", 身[i]) for i in 同)):
+        return ''
+    from 概念 import 兩天
+    if any((len(兩天._日子們(身[i])) == 2 and len((共 := _數們(身[i]))) == 1 and (str(r.get('答')) == str(next(iter(共)) - n)) for i in 同 for k, y in enumerate(身) if k not in 同 for n in _數們(y))):
         return ''
     有 = re.search('(?i)\\b(?:have|has|had|there|(?:are|were|is|was) (?:in|on|at))\\b', 問) or _問那時是多少(問)
     if 有 and 同:
@@ -141,16 +152,20 @@ def _地方不同(身, 問, 表, r) -> str:
         return ''
     帳 = re.search('(?m)^問 ([^.\\s@]+)\\.', 表)
     外面 = re.search('(?i)\\b(?:out of|outside(?: of)?|not in|not on) (?:the|his|her|their|its) (?:[a-z]+ )?([a-z]+)\\?$', 問)
-    if 帳 and 外面 and (裡 := re.search(f'(?m)^t0 量\\({re.escape(帳[1])}, [^,]+, ([^,)\\s]+)\\)', 表)):
+    if 帳 and 外面 and (not re.search('(?m)^問 \\S*·(?:非|別的)@', 表)) and (裡 := re.search(f'(?m)^t0 量\\({re.escape(帳[1])}, [^,]+, ([^,)\\s]+)\\)', 表)):
         量 = re.search(f'(?m)^量 {re.escape(裡[1])} = (\\d+)', 表)
         數 = 量[1] if 量 else 裡[1]
-        if any((re.search(f'(?i)\\b{外面[1]}\\b', s) and re.search(f'(?<!\\d){數}(?!\\d)', s) for s in 身)):
+        if any((re.search(f'(?i)\\b{外面[1]}\\b', s) and (not re.search(f'(?i)\\boutside (?:of )?(?:[a-z]+ ){{0,2}}{外面[1]}\\b', s)) and re.search(f'(?<!\\d){數}(?!\\d)', s) for s in 身)):
             return f"問的是 {外面[0].rstrip('?')}，算的是裡面的"
     if (m := re.search('(?i)\\b(?:in|inside|on|at) the other ([a-z]+)\\b', 問)):
         另 = [s for s in 身 if re.search(f'(?i)\\b(?:another|other|second) {m[1]}\\b', s)]
         if 另 and (not any((re.search('\\d', s) for s in 另))):
             return f'另一個 {m[1]} 有多少，題目沒說'
     return ''
+
+def _空加裡面(r, 說的, 問的) -> bool:
+    from 概念.重 import _表
+    return '說的是空的時候多重' in str(r.get('表')) and 問的.lower() in _表()['裝滿的'] and ({w.lower() for w in 說的} <= {*_表()['空的']})
 
 def _誰不同(身, 問, 表, r) -> str:
     m = re.match('(?i)^how many ([a-z-]+) ([a-z]+) (?:does|do|did) ([A-Z][a-z]+) (?:have|has|own)\\b', 問)
@@ -164,10 +179,10 @@ def _誰不同(身, 問, 表, r) -> str:
         if not (re.search('(?i)\\bget\\?$', 問) and any((re.search(f'\\b{問人[1]}\\b', s) and re.search(f"(?<![\\d.]){re.escape(str(r.get('答')))}(?![\\d.])", s) for s in 身))):
             return f'問的是 {問人[1]}，算的是 {名[1].strip()} 的'
     m = re.search('(?i)\\b(?:does|did|can|will|would) (?:an?|the|each|every|one|1) ([a-z]+) ([a-z]+)\\b', 問)
-    if m and (not any((_同種(w, m[1]) or _同種(m[1], w) for s in 身 for w in re.findall('[a-z]+', s.lower())))):
+    if m and m[1].lower() not in {**數詞.第幾, **數詞.個} and ('其餘' not in 查.字的用處(m[1])) and (not any((_同種(w, m[1]) or _同種(m[1], w) for s in 身 for w in re.findall('[a-z]+', s.lower())))):
         for s in 身:
             x = re.match('(?i)^(?:an?|the|each|every|one|1) ([a-z]+) ([a-z]+)\\b.*\\d', s)
-            if x and _根(x[2]) == _根(m[2]) and (_根(x[1]) != _根(m[1])) and (not (re.search(f'(?i)\\b{re.escape(x[2])} off\\b', s) and _是一趟(m[1]))):
+            if x and _根(x[2]) == _根(m[2]) and (_根(x[1]) != _根(m[1])) and (not (re.search(f'(?i)\\b{re.escape(x[2])} off\\b', s) and _是一趟(m[1]))) and (not _空加裡面(r, [x[1]], m[1])):
                 return f'題目說的是 {x[1]}，沒說 {m[1]}'
     return ''
 
@@ -186,11 +201,22 @@ def _哪種不同(身, 問, 表, r) -> str:
         前 = [字[i - 1] if i else '' for i, w in enumerate(字) if 根(w) == 根(n)]
         修 = [p for p in 前 if p.isalpha() and p not in ('the', 'this', 'that')]
         if 修 and len([p for p in 前 if p in ('the', 'this', 'that')]) + len(修) == len(前) and all((份與整體.互斥(a, p) for p in 修)):
+            if _空加裡面(r, 修, a):
+                continue
+            if (a, n) == ('third', 'side') and {'triangle', 'perimeter'} <= 有:
+                continue
             if 序列 and any(({a, p} <= set(g) for p in 修 for g in 份與整體._詞['互斥_點名'].values())):
+                continue
+            from 概念 import 一列數第幾個
+            if 一列數第幾個.說得出那格(' '.join([*身, 問])) == str(r.get('答')):
                 continue
             return f'問 {a} {n}，題目說的是 {修[0]} 的'
         if 前 and (not 修) and any((a in 份與整體._詞['互斥組'][g] for g in ('色', '大小'))) and (n not in 份與整體._詞['名停']) and (not any((份與整體.互斥(a, w) for w in 有))):
             return f'{a} {n} 題目沒說過'
+    for 名, 號 in re.findall('\\b([A-Z][a-z]+) ([A-Z]|\\d+)\\b', 問):
+        別個 = {*re.findall(f'\\b{名} ([A-Z]|\\d+)\\b', ' '.join(身))}
+        if 別個 and 號 not in 別個 and (not re.search(f'\\b{名}s\\b', ' '.join(身))):
+            return f'問的是 {名} {號}，題目說的是 {名} {min(別個)}'
     m = re.search('(?i)\\b(?:area|volume|perimeter|circumference) of (?:the|a|an) (?:[a-z]+ )?([a-z]+)\\?$', 問)
     主 = [x[1].lower() for s in 身 if (x := re.match('(?:A|An|The) (?:[a-z]+ )*?([a-z]+) (?:is|has|measures|was)\\b[^.]*\\d', s))]
     import 尺寸句
@@ -233,6 +259,10 @@ def 問的跟算的不是同一個(q, 問, 表, r) -> str:
 
 def 問一部分卻答整群(q, 問, 表, r) -> str:
     import 份與整體
+    import 時態
+    import 題文正規
+    if (新 := 時態.到時候(q)) != q:
+        q, 問 = (新, 題文正規.切句(新)[-1])
     if re.search(f"(?i)\\b{_或('問整群')}\\b", 問) or not re.fullmatch('\\d+(?:/\\d+)?', (答 := str(r.get('答')))):
         return ''
     身, 物 = (_身(q, 問), _問物(問).split())
@@ -253,7 +283,10 @@ def 問一部分卻答整群(q, 問, 表, r) -> str:
     多 = [w for w in 多 if not _同種(物[-1], w) and (not _同種(w, 物[-1]))]
     if 多 and re.search(f'(?i)\\b{re.escape(多[0])}\\b', 份[0]) and _數們(份[0]) & {F(答)}:
         return ''
-    問的 = re.findall('[\\w·]+(?=@)', next((l for l in reversed(表.splitlines()) if l.startswith('問 ')), ''))
+    問行 = next((l for l in reversed(表.splitlines()) if l.startswith('問 ')), '')
+    問的 = re.findall('[\\w·]+(?=@)', 問行)
+    if ' + ' in 問行:
+        return ''
     if 問的 and all(('·' in x for x in 問的)):
         return ''
     if 多 and (連到(表)[1] or not re.search('(?m)^t[1-9]', 表)):

@@ -6,6 +6,7 @@ from math import prod
 from pathlib import Path
 import 數詞
 import 螺旋語 as 語
+from 基本.共用 import 表 as 登記表
 from 基本.查 import 查行, 用處的字
 from . import 放在一起, 每一個裡面
 我 = '在裡面'
@@ -361,12 +362,16 @@ def _每一個(盤, s, 底號, 物號, n) -> None:
     for x in 們:
         盤.新(物, s.修(物號), n, x)
 
+def _在旁邊(s, m) -> set:
+    return {s.根(d['誰']) for d in s.角 if d['號'] == m and d['誰'] in s.詞 and (d['角色'] == '不在' or (d['角色'] == '處' and d['依據'] in 登記表()['在的介詞'] and (d['依據'] not in 登記表()['裝得下的介詞'])))}
+
 def _說在哪(盤, s, 動們, 一句, 裝) -> None:
     放們 = 語.取欄(放在一起.讀全([一句]), '集')
     處 = {d['代號']: d['在哪'].split('@')[0] for d in 放們}
     配 = [(處[d['代號']], 處.get(m, m.split('@')[0])) for d in 放們 for m in d['成員'].split()]
     配 += [(x, m) for d in 語.取欄(一句, '當') if d['號'] in 動們 and d['依據'] == '那裡有' for x in s.誰(d['號'], '主') if x in s.詞 for m in s.誰(d['號'], '受') if m in s.詞]
     配 += [(x, m) for 動 in 動們 if s.誰(動, '處') and (not s.誰(動, '受', '樣')) for x in s.誰(動, '處') if x in s.詞 for m in s.誰(動, '主') if m in s.詞 and (not s.是人(m))]
+    配 = [(c, m) for c, m in 配 if c not in s.詞 or s.根(c) not in _在旁邊(s, m)]
     配 += 裝 + [(x, m) for 動 in 動們 for x in s.誰(動, '主') if s.是人(x) for m in s.誰(動, '受') if m in s.詞]
     for x in {x for 動 in 動們 if not s.誰(動, '處', '樣') for x in s.誰(動, '主') if x in s.詞 and s.詞[x]['型別'] == '地方' and ('那裡有' not in [d['依據'] for d in 語.取欄(一句, '當') if d['號'] == 動])}:
         店 = s.地方(x)

@@ -1,0 +1,89 @@
+{
+ "說明": "車上的說法.py 用的字（視窗opus7號 12-27）。會一種新說法就加字，不用動程式。",
+ "也是車": [
+  "van",
+  "elevator",
+  "subway",
+  "lift"
+ ],
+ "載著": [
+  "carrying",
+  "holding",
+  "with",
+  "that is carrying",
+  "that was carrying",
+  "that carries",
+  "that carried",
+  "that has",
+  "that had",
+  "which had",
+  "containing"
+ ],
+ "停下來": [
+  "stops",
+  "stopped",
+  "makes a stop",
+  "made a stop",
+  "arrives",
+  "arrived",
+  "pulls up",
+  "pulled up",
+  "pulls in",
+  "pulled in",
+  "sets off",
+  "set off",
+  "leaves",
+  "left",
+  "departs",
+  "departed",
+  "comes",
+  "came"
+ ],
+ "在車上": [
+  "on board",
+  "onboard",
+  "aboard",
+  "on",
+  "riding",
+  "traveling",
+  "travelling"
+ ],
+ "還留著": [
+  "stay",
+  "stayed",
+  "remain",
+  "remained",
+  "continue",
+  "continued",
+  "keep",
+  "ride"
+ ],
+ "沒有人": [
+  "nobody",
+  "no one",
+  "no-one",
+  "none",
+  "no passengers",
+  "no new passengers",
+  "no other passengers",
+  "no one else",
+  "nobody else",
+  "no people",
+  "no new people"
+ ],
+ "那時候": [
+  "before",
+  "first",
+  "originally",
+  "initially",
+  "beginning",
+  "start",
+  "begin",
+  "began",
+  "started",
+  "each",
+  "every",
+  "per",
+  "trips"
+ ]
+}

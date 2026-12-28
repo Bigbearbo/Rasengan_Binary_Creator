@@ -381,6 +381,8 @@ def _讀(句: str, 筆) -> list:
         else:
             誰 = _誰的(句, 物們, 底, x)
             動 = next((t for t in 文 if t.pos_ == 'VERB' and 誰 and (t.idx >= 誰[0].迄)), None) if _是時間(底.頭) else None
+            if _錢的(x) and 動 is None and 文[-1].is_punct and (len(文) > 3) and (文[-3].text == 'to') and (文[-2].pos_ == 'VERB'):
+                動 = 文[-2]
             做 = '' if _錢的(x) and (not _裝著(句, 底, x)) else '裝' if _錢的(x) else _在做什麼(文, 筆)
             if 做 and 底.頭 and _是人(底.頭):
                 return []

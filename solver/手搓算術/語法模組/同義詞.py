@@ -6,7 +6,7 @@ from pathlib import Path
 _檔 = json.loads((Path(__file__).resolve().parent / '同義詞.json').read_text(encoding='utf-8'))
 _數 = '(?:\\d[\\d,]*(?:\\.\\d+)?(?:/\\d+)?)'
 _形 = f"(?:[Ss]olid )?(?:(?:{_檔['形容']}) (?![a-z]+(?:s|ed)\\b|is\\b|has\\b)[a-z]+|(?:{_檔['圖形']}|{_檔['圖形'].title()})(?: [A-Z])?)\\b"
-_名列 = '[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+'
+_名列 = '(?!(?:Together|Altogether|Combined|Currently|Today|Now|Overall|Initially|Originally|Meanwhile|First|Next|Then|Finally|Here|There), )[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+'
 _編 = lambda s: re.compile(s.replace('{名列}', _名列).replace('{數}', _數).replace('{量}', _數 + ' [a-z]+').replace('{形}', _形))
 _表 = [(_編(x['式']), x['換'], re.compile(x['題要'], re.I | re.S) if x.get('題要') else None, re.compile(x['題不要'], re.I) if x.get('題不要') else None, x.get('代名對')) for x in _檔['表']]
 

@@ -1,0 +1,54 @@
+{
+ "說明": "概念/每多少路.py 用的字（視窗opus10號 2026-12-28）。每一項是一個意思，加說法就加在這裡。單位是不是長度、容量問 單位換算；動作是不是用掉、走路問 文法部件。",
+ "走了這麼多說明": "後面接一段路，說的是走這段路用掉多少",
+ "走了這麼多": [
+  "over",
+  "in",
+  "during",
+  "on",
+  "across",
+  "throughout",
+  "for",
+  "every",
+  "along"
+ ],
+ "一趟": [
+  "trip",
+  "journey",
+  "drive",
+  "ride",
+  "route",
+  "flight",
+  "voyage",
+  "tour",
+  "hike",
+  "walk",
+  "run",
+  "road trip",
+  "commute"
+ ],
+ "用量說明": "fuel consumption is 6 liters per 100 km：說的就是用掉多少",
+ "用量": [
+  "fuel consumption",
+  "gas consumption",
+  "consumption",
+  "fuel use",
+  "gas use",
+  "fuel usage",
+  "gas usage"
+ ],
+ "用量動詞": "uses",
+ "每": [
+  "every",
+  "each",
+  "for every",
+  "for each",
+  "per"
+ ],
+ "電說明": "單位表沒有的能量單位",
+ "電": [
+  "kilowatt-hours?",
+  "kwh",
+  "watt-hours?"
+ ]
+}

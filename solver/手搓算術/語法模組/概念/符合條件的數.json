@@ -1,0 +1,661 @@
+{
+ "說明": "概念/符合條件的數.py 的說法表（視窗opus4號 2026-12-28）。句子先照基本行把數換成 #，再拿這裡的說法一段一段配；[項, 說法]，# 照出現的順序就是 甲、乙，@ 是哪一位。「誰」是後面的條件在說誰（和、積、大的那個）。加說法＝加一行。配完剩下的字只能是「可有可無」，不然整句不讀。",
+ "就是它": [
+  "(?:the |that |this |his |her |their |my |its |your )?(?:[a-z]+'s )?(?:mr\\.? |mrs\\.? |ms\\.? )?(?:[a-z]+'s )?(?:house|page|room|locker|jersey|bus|ticket|apartment|door|seat|player|key|route|bus route|quiz|test) (?:number|score)",
+  "(?:the|that|this|his|her|my|your) (?!(?:[a-z]+(?:er|est)|least|most|first|last|middle|second|prime|even|odd|whole|square|total|same|two|three)\\b)[a-z]+ number(?! of)",
+  "(?:his|her|its|my|your|[a-z]+'s) (?:age|number|count|total|score)",
+  "(?:the |his |her |their )[a-z]+ count"
+ ],
+ "群": [
+  [
+   "連續",
+   "# (?:facing|consecutive) pages(?: with consecutive (even |odd )?page numbers)?"
+  ],
+  [
+   "連續",
+   "# [a-z]+ (?:hold|have|contain|carry|got|scored|weigh) consecutive (even |odd )?(?:whole )?numbers of [a-z]+"
+  ],
+  [
+   "幾個",
+   "# [a-z]+ (?:hold|have|contain|carry|got|scored) (prime |even |odd )numbers of [a-z]+"
+  ],
+  [
+   "連續",
+   "(?:the )?ages of (?:the )?# [a-z]+ are consecutive (even |odd )?(?:whole )?(?:numbers|integers)"
+  ],
+  [
+   "其中",
+   "(?:exactly )?one of (?:them|(?:the |these |their )?(?:# |two )?(?:[a-z]+ )?(?:numbers|integers|ages))"
+  ],
+  [
+   "其中",
+   "one (?:[a-z]+ )?(?:number|integer|age)(?= is (?!#|twice|double|triple|half))"
+  ],
+  [
+   "另外",
+   "the other(?: one)?(?: (?:[a-z]+ )?(?:number|integer|age))?(?= is (?!#|twice|double|triple|half))"
+  ],
+  [
+   "連續",
+   "# (?:whole |positive |natural )*consecutive (?:whole |positive |natural |counting )*(even |odd )?(?:whole |positive |counting )*(?:numbers|integers)"
+  ],
+  [
+   "連續",
+   "consecutive (?:whole |positive |natural )*(even |odd )?(?:whole |positive )*(?:numbers|integers)"
+  ],
+  [
+   "幾個",
+   "(?:the |these |those )?# (?:(?:different|whole|positive|natural|house|page|jersey|locker|room|ticket|secret|mystery|key) )*(prime |even |odd )?(?:(?:whole|positive) )*(?:numbers|integers|primes)"
+  ]
+ ],
+ "誰": [
+  [
+   "",
+   ""
+  ],
+  [
+   "",
+   ""
+  ],
+  [
+   "",
+   ""
+  ],
+  [
+   "",
+   ""
+  ],
+  [
+   "",
+   ""
+  ],
+  [
+   "",
+   ""
+  ],
+  [
+   "",
+   ""
+  ],
+  [
+   "",
+   ""
+  ]
+ ],
+ "範圍": [
+  [
+   "介",
+   "(?:somewhere |falls |lies )?(?:in )?between # and #"
+  ],
+  [
+   "到",
+   "from # (?:to|through) #"
+  ],
+  [
+   "大於",
+   "(?:more|greater|larger|bigger|higher) than #"
+  ],
+  [
+   "大於",
+   "(?:over|above|exceeds) #"
+  ],
+  [
+   "至少",
+   "(?:at least|no less than|no fewer than|not less than) #"
+  ],
+  [
+   "至少",
+   "# or (?:more|greater|higher)"
+  ],
+  [
+   "至多",
+   "(?:at most|no more than|not more than|no greater than) #"
+  ],
+  [
+   "至多",
+   "# or (?:less|fewer|lower)"
+  ],
+  [
+   "小於",
+   "(?:less|fewer|smaller|lower) than #"
+  ],
+  [
+   "小於",
+   "(?:under|below) #"
+  ]
+ ],
+ "整除": [
+  [
+   "倍數",
+   "(?:evenly |exactly )?divisible (?:evenly |exactly )?by (?:both )?#(?:(?:, #)*,? and (?:by )?#)?"
+  ],
+  [
+   "倍數",
+   "(?:a |common )*multiples? of (?:both )?#(?:(?:, #)*,? and (?:of )?#)?"
+  ],
+  [
+   "因數",
+   "(?:the number )?# (?:can be (?:evenly |exactly )?divided (?:evenly |exactly )?by|is (?:evenly )?divisible by|is a multiple of) (?:it|this number|the number)(?: (?:evenly|exactly|with no remainder|without a remainder|with nothing left over))?"
+  ],
+  [
+   "倍數",
+   "can be (?:evenly |exactly )?divided (?:evenly |exactly )?by (?:both )?#(?:(?:, #)*,? and (?:by )?#)?(?: (?:evenly|exactly|with no remainder|without a remainder|with nothing left over))?"
+  ],
+  [
+   "倍數",
+   "in the # times table"
+  ],
+  [
+   "因數",
+   "(?:a )?(?:factors?|divisors?) of #"
+  ],
+  [
+   "因數",
+   "divides (?:evenly )?(?:into )?#(?: (?:evenly|exactly|with no remainder|without a remainder|with nothing left over))?"
+  ],
+  [
+   "因數",
+   "goes (?:evenly )?into # evenly"
+  ]
+ ],
+ "餘": [
+  [
+   "餘",
+   "(?:leaves|leave|has|have|gives|give|with|having|leaving) (?:a )?remainder (?:of )?# (?:when|if|after|on) (?:it is |it's |being )?(?:divided|division) by #"
+  ],
+  [
+   "餘",
+   "(?:a )?remainder of # (?:when|if|after) (?:it is |it's |being )?divided by #"
+  ],
+  [
+   "除餘",
+   "(?:when|if) (?:it is )?divided by #,? the remainder is #"
+  ],
+  [
+   "除餘",
+   "(?:when|if) (?:a number|the number|it|this number|that number) is divided by #,? (?:the remainder is|it leaves a remainder of|there is a remainder of|the result has a remainder of|it has a remainder of|you get a remainder of|leaves a remainder of) #"
+  ],
+  [
+   "除餘",
+   "(?:when|if) (?:you|i|we|someone) divides? (?:a number|the number|it|this number|that number) by #,? (?:the remainder is|it leaves a remainder of|there is a remainder of|you get a remainder of|you have a remainder of|the remainder will be) #"
+  ],
+  [
+   "除餘",
+   "(?:dividing (?:it|the number|this number) by|(?:is )?divided by) #,? (?:it leaves|leaves|leaving|gives|giving|with|and leaves|and has|and gives) (?:a )?remainder (?:of )?#"
+  ],
+  [
+   "多幾",
+   "# more than a multiple of #"
+  ]
+ ],
+ "樣": [
+  [
+   "偶數",
+   "(?:an )?even(?= |$|,)"
+  ],
+  [
+   "奇數",
+   "(?:an )?odd(?= |$|,)"
+  ],
+  [
+   "質數",
+   "(?:a )?prime"
+  ],
+  [
+   "平方數",
+   "(?:a )?(?:perfect square|square number)"
+  ],
+  [
+   "立方數",
+   "(?:a )?(?:perfect cube|cube number)"
+  ]
+ ],
+ "位": [
+  [
+   "位和",
+   "(?:all |both )?(?:#|two|three)? ?(?:of )?(?:the |its |my )?digits (?:of (?:a|the) #-digit number |of it )?(?:that |which )?(?:add up to|add to|sum to|summing to|adding up to|total|totaling|totalling|have a sum of|has a sum of|with a sum of) #"
+  ],
+  [
+   "位和",
+   "(?:the )?sum of (?:all )?(?:its|the)?(?: ?(?:#|two|three))? ?digits(?: of (?:a|the) #-digit number)? (?:is|equals) #"
+  ],
+  [
+   "位積",
+   "(?:the )?product of (?:its|the)(?: (?:#|two|three))? digits(?: of (?:a|the) #-digit number)? (?:is|equals) #"
+  ],
+  [
+   "位減",
+   "(?:when you |if you )?subtract(?:ing)? (?:the |its )?(@) digit from (?:the |its )?(@) digit,? (?:you get|gives|leaves|gives you|the result is|the answer is|results in|is) #"
+  ],
+  [
+   "位減反",
+   "(?:the |its )?(@) digit minus (?:the |its )?(@) digit (?:is|equals|gives) #"
+  ],
+  [
+   "位差",
+   "(?:the |its |a )?(@) digit (?:is |that is )?# (more|greater|larger|less|smaller|fewer) than (?:the |its )?(@)(?: digit)?"
+  ],
+  [
+   "位倍",
+   "(?:the |its |a |an )?(@) digit (?:that is |which is )?equal to (twice|double|triple|half|# times) (?:the |its )?(@)(?: digit)?"
+  ],
+  [
+   "位倍",
+   "(?:the |its |a )?(@) digit (?:is |that is )?(twice|double|triple|half|# times)(?: as (?:big|large|great) as)? (?:the |its )?(@)(?: digit)?"
+  ],
+  [
+   "位同",
+   "(?:the |its |a )?(@) digit (?:is |that is )?(?:equal to|the same as|matches|equals) (?:the |its )?(@)(?: digit)?"
+  ],
+  [
+   "位和",
+   "adding (?:up )?(?:its|the)(?: (?:#|two|three))? digits(?: of (?:it|[a-z]+ [a-z]+))?(?: together)? (?:gives|makes|equals|you get|is) #"
+  ],
+  [
+   "位和",
+   "(?:its |a |the )?digit sum (?:is|of|equals) #"
+  ],
+  [
+   "位和單",
+   "digits (?:that |which )?(?:have|has|having|with) (?:an )?(even|odd) sum"
+  ],
+  [
+   "位都距",
+   "(?:the )?difference between (?:its|the) (?:(?:#|two) )?digits is #"
+  ],
+  [
+   "位都距",
+   "(?:its|the) (?:#|two) digits differ by #"
+  ],
+  [
+   "位和單",
+   "(?:the )?sum of (?:its|the)(?: (?:#|two|three))? digits is (?:an )?(even|odd)"
+  ],
+  [
+   "位距",
+   "(?:its |the )?(@) and (@) digits differ by #"
+  ],
+  [
+   "位距",
+   "(?:its |the )?(@) digit and (?:its |the )?(@) digit differ by #"
+  ],
+  [
+   "位單",
+   "(?:an )?(even|odd) (@) digit"
+  ],
+  [
+   "位距",
+   "(?:the )?difference between (?:its |the )?(@) (?:digit )?and (?:its |the )?(@) digits? is #"
+  ],
+  [
+   "位比",
+   "(?:the |its |a )?(@) digit (?:is |that is )?(more|greater|larger|bigger|less|smaller) than (?:the |its )?(@)(?: digit)?"
+  ],
+  [
+   "位是",
+   "(?:the )?(@) digit of (?:a|the) #-digit number (?:is|equals) #"
+  ],
+  [
+   "位是",
+   "(?:the |its |a |with )*(@) digit(?: is| of| equals)? #"
+  ],
+  [
+   "位是",
+   "(?:the )?digit in (?:the )?(@) place is #"
+  ],
+  [
+   "位是",
+   "(?:a )?# in (?:the )?(@) place"
+  ],
+  [
+   "位末",
+   "(?:ends? (?:in|with)|ending (?:in|with)) (?:an? )?#(?: in (?:the )?(?:ones|units) place)?"
+  ],
+  [
+   "幾位",
+   "#-digit"
+  ]
+ ],
+ "兩數": [
+  [
+   "差是",
+   "(?:one|one number|one of them|the (?:larger|bigger|greater|smaller|first)(?: number| integer| one)?) is # (?:more|greater|larger|less|smaller) than (?:another|the (?:other|smaller|larger|bigger|second))(?: number| integer| one)?"
+  ],
+  [
+   "差是",
+   "the (?:larger|bigger|greater)(?: number| integer| one)? minus the (?:smaller|lesser|other)(?: number| integer| one)? (?:is|equals|gives) #"
+  ],
+  [
+   "差是",
+   "subtract(?:ing)? the (?:smaller|lesser)(?: number| integer| one)? from the (?:larger|bigger|greater)(?: number| integer| one)?,? (?:you get|gives|leaves|gives you|is) #"
+  ],
+  [
+   "倍是",
+   "(?:one|one number|one of them|the (?:larger|bigger|greater|first)(?: number| integer| one)?) is (twice|double|triple|# times)(?: as (?:big|large|great) as)? (?:another|the (?:other|smaller|second))(?: number| integer| one)?"
+  ]
+ ],
+ "分組": [
+  [
+   "組缺",
+   "#(?: (?!more|less|fewer|of|and|or|is|are)[a-z]+)? (?:to|in|per|on|at) (?:a|an|each|every) [a-z]+,? the last [a-z]+ (?:needs|is missing|is short|lacks|would need) (#|one)(?: more)?(?: [a-z]+)?(?: to be (?:full|complete|filled))?"
+  ],
+  [
+   "組缺",
+   "(?:in|into|of|by)?(?: ?equal)? ?(?!(?:multiples?|factors?|divisors?|sum|total|product|remainder|digits?|maximum|minimum) )[a-z]+ of #,? (?:(?:and |you |they |she |he |it |will |would |still |just |only )*)needs? (#|one) more(?: [a-z]+)? to (?:fill|complete|finish|make)(?: (?:the|another|a|an|one))?(?: (?:last|full|complete|whole|next))? [a-z]+"
+  ],
+  [
+   "組缺",
+   "(?:[a-z]+ of|by|into) #(?: (?!above|under|below|over|between|than|or|and|to|that|whose|has|is|less|more|greater|there|with|she|he|they|every|each|all|leaves|and)[a-z]+)?,? (?:(?:and |you |they |she |he |it |come up |comes up |are |is |leaves? |leaving |them |her |him |would be |be |just |only |falls? )*)(#|one)(?: [a-z]+)? short(?: of (?:a|an|another|the last) (?:(?:full|complete|whole) )?[a-z]+)?"
+  ],
+  [
+   "組餘",
+   "(?:by|into) #,? (?:leaves?|leaving|there (?:is|are)|with)(?: (?:them|her|him|you|exactly|just|only))? (#|one|none|no)(?: (?!left|out|over|extra|remaining|leftover|are|is|will)[a-z]+)? (?:left over|left out|left|over|extra|leftover|remaining)"
+  ],
+  [
+   "組餘",
+   "#(?: (?!more|less|fewer|of|and|or|is|are)[a-z]+)? (?:to|in|per|on|at) (?:a|an|each|every) [a-z]+,? (?:(?:there (?:is|are|will be) |she has |he has |they have |leaves? |leaving |with |and |you have )*)(#|one|none|no)(?: (?!left|out|over|extra|remaining|leftover|are|is)[a-z]+)?(?: (?:left over|left out|left|out|over|extra|leftover|remaining|is left over|are left over))?(?: [a-z]+)?(?= |$|,)"
+  ],
+  [
+   "組餘",
+   "(?:in|into) (?:equal )?(?!(?:multiples?|factors?|divisors?|sum|total|product|remainder|digits?|maximum|minimum) )[a-z]+ of #(?: (?!above|under|below|over|between|than|or|and|to|that|whose|has|is|less|more|greater|there|with|she|he|they|every|each|all)[a-z]+)?,? (#|one) [a-z]+ (?:do not have|does not have|don't have|has no|have no|is without|are without|cannot join|can't join)(?: (?:a|an|any))? [a-z]+"
+  ],
+  [
+   "組整",
+   "(?:divide|split|be divided|be split|be put|go|fit|group|be grouped) (?:evenly|exactly|perfectly|equally) (?:in|into) (?:[a-z]+ of )#"
+  ],
+  [
+   "組整",
+   "(?:in|into|of|by)?(?: ?equal)? ?(?!(?:multiples?|factors?|divisors?|sum|total|product|remainder|digits?|maximum|minimum) )[a-z]+ of #(?: (?!above|under|below|over|between|than|or|and|to|that|whose|has|is|less|more|greater|there|with|she|he|they|every|each|all)[a-z]+)?,? (?:every|each|all) (?:the |of the )?[a-z]+ (?:is|are) (?:completely |exactly |totally )?(?:full|filled)"
+  ],
+  [
+   "組餘",
+   "(?:in|into|of|by)?(?: ?equal)? ?(?!(?:multiples?|factors?|divisors?|sum|total|product|remainder|digits?|maximum|minimum) )[a-z]+ of #(?: (?!above|under|below|over|between|than|or|and|to|that|whose|has|is|less|more|greater|there|with|she|he|they|every|each|all)[a-z]+)?,? (?:(?:there (?:is|are|will be) |she has |he has |they have |you have |leaves? |leaving |with |and )*)(#|one|none|no)(?: (?!left|out|over|extra|remaining|leftover|are|is|will)[a-z]+)?(?: (?:is|are|will be))?(?: (?:left over|left out|left|out|over|extra|leftover|remaining|without a (?:group|team|partner)))?(?= |$|,)"
+  ],
+  [
+   "組餘",
+   "(?:among|between|with|to) # [a-z]+,? (?:(?:there (?:is|are|will be) |she has |he has |they have |leaving |with |and )*)(#|one|none|no)(?: (?!left|out|over|extra|remaining|leftover|are|is|will)[a-z]+)?(?: (?:is|are|will be))? (?:left over|left out|left|over|extra|leftover|remaining)"
+  ],
+  [
+   "組整",
+   "(?:equally|evenly) (?:into|among|between|with) # [a-z]+ with (?:none|nothing|no one|nobody|no [a-z]+) (?:left over|left out|left|remaining|extra)"
+  ],
+  [
+   "組整",
+   "(?:in|into)?(?: ?equal)? ?(?!(?:multiples?|factors?|divisors?|sum|total|product|remainder|digits?|maximum|minimum) )[a-z]+ of #(?: (?:exactly|evenly|perfectly|with (?:none|nothing|no one|nobody|no [a-z]+) (?:left over|left out|left|remaining|extra)|without any (?:left over|left|leftover|extra)[a-z ]*))"
+  ]
+ ],
+ "可有可無": [
+  "a",
+  "an",
+  "the",
+  "number",
+  "numbers",
+  "it",
+  "is",
+  "am",
+  "i",
+  "you",
+  "and",
+  "also",
+  "that",
+  "which",
+  "this",
+  "whole",
+  "positive",
+  "natural",
+  "integer",
+  "integers",
+  "exactly",
+  "but",
+  "yet",
+  "has",
+  "have",
+  "having",
+  "with",
+  "both",
+  "are",
+  "be",
+  "two",
+  "its",
+  "than",
+  "certain",
+  "secret",
+  "mystery",
+  "called",
+  "their",
+  "they",
+  "of",
+  "to",
+  "by",
+  "up",
+  "there",
+  "them",
+  "these",
+  "he",
+  "she",
+  "my",
+  "his",
+  "her",
+  "however",
+  "while",
+  "so",
+  "can",
+  "when",
+  "if",
+  "in",
+  "into",
+  "or",
+  "whose",
+  "one",
+  "every",
+  "for",
+  "lies",
+  "falls",
+  "equals",
+  "equal",
+  "consider",
+  "look",
+  "imagine",
+  "same",
+  "different",
+  "using",
+  "all"
+ ],
+ "危險": [
+  "not",
+  "perimeter",
+  "area",
+  "volume",
+  "length",
+  "width",
+  "height",
+  "side",
+  "sides",
+  "radius",
+  "diameter",
+  "angle",
+  "cost",
+  "price",
+  "speed",
+  "average",
+  "mean",
+  "probability",
+  "no",
+  "never",
+  "except",
+  "without",
+  "neither",
+  "nor",
+  "twice",
+  "double",
+  "triple",
+  "half",
+  "times",
+  "more",
+  "less",
+  "fewer",
+  "greater",
+  "larger",
+  "bigger",
+  "smaller",
+  "lower",
+  "higher",
+  "than",
+  "over",
+  "under",
+  "above",
+  "below",
+  "product",
+  "difference",
+  "digit",
+  "digits",
+  "remainder",
+  "divided",
+  "divisible",
+  "multiple",
+  "factor",
+  "left",
+  "extra",
+  "leftover",
+  "added",
+  "adding",
+  "add",
+  "minus",
+  "plus",
+  "subtract",
+  "subtracting",
+  "increased",
+  "decreased",
+  "doubled",
+  "percent",
+  "square",
+  "prime",
+  "odd",
+  "even",
+  "consecutive",
+  "between",
+  "reversed",
+  "reverse",
+  "swapped",
+  "gave",
+  "gives",
+  "gave away",
+  "ate",
+  "lost",
+  "sold",
+  "spent",
+  "used",
+  "cost",
+  "costs",
+  "average",
+  "ratio",
+  "older",
+  "younger",
+  "ago",
+  "later",
+  "multiply",
+  "multiplied",
+  "differ",
+  "%"
+ ],
+ "想著": [
+  "think",
+  "thinks",
+  "thinking",
+  "thought",
+  "pick",
+  "picks",
+  "picked",
+  "choose",
+  "chooses",
+  "chose",
+  "write",
+  "writes",
+  "wrote"
+ ],
+ "分的動作": [
+  "form",
+  "fill",
+  "put",
+  "stand",
+  "pack",
+  "arrange",
+  "make",
+  "sort",
+  "divide",
+  "split",
+  "line",
+  "place",
+  "group",
+  "seat",
+  "sit",
+  "share",
+  "give",
+  "leave",
+  "remain",
+  "organize",
+  "bundle",
+  "plant",
+  "walk",
+  "march"
+ ],
+ "問最大": [
+  "largest",
+  "greatest",
+  "biggest",
+  "highest",
+  "larger",
+  "greater",
+  "bigger",
+  "maximum",
+  "last",
+  "oldest",
+  "right",
+  "higher"
+ ],
+ "問最小": [
+  "smallest",
+  "least",
+  "lowest",
+  "smaller",
+  "lesser",
+  "minimum",
+  "first",
+  "youngest",
+  "fewest",
+  "left",
+  "lower"
+ ],
+ "問中間": [
+  "middle"
+ ],
+ "用號碼叫的": [
+  "number",
+  "numbers",
+  "integer",
+  "integers",
+  "it",
+  "one",
+  "prime",
+  "page",
+  "score",
+  "date",
+  "seat",
+  "room",
+  "locker",
+  "house",
+  "bus",
+  "route",
+  "ticket",
+  "day",
+  "age",
+  "key",
+  "jersey",
+  "apartment"
+ ],
+ "問合起來": {
+  "sum": "和",
+  "product": "積",
+  "difference": "差"
+ }
+}

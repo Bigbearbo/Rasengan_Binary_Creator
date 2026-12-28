@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from fractions import Fraction as F
 import 螺旋語 as 語
-from 基本.查 import 查行
+from 基本.查 import 字的用處, 查行
 from .試算_連乘 import _真的, 不乘, 切成
 _每 = {'each', 'every'}
 _需要 = {'需要', '用', 'need', 'use', 'take', 'require'}
@@ -50,6 +50,8 @@ def 答(題: str) -> tuple:
         for i, 料 in enumerate(料們, 1):
             if 料.全部('沒讀') or 料.全部('疑') or 料.全部('不懂'):
                 raise 不乘(f'第 {i} 句有字沒讀到')
+            if any(('其餘' in 字的用處(m['修']) for m in 料.全部('修'))):
+                raise 不乘('分的是剩下的，前面走掉幾個還沒算')
             if any((r['角色'] in ('比', '倍', '除外', '剩') for r in 料.全部('角'))) or 料.全部('代', 線索='其餘'):
                 raise 不乘('在比多少')
         問名 = _名(問料, 問們[0]['什麼'])
@@ -71,6 +73,11 @@ def 答(題: str) -> tuple:
                 raise 不乘('還要再分一次')
             if len(問每) != 1 or 份名 == 問名 or 率 or (len(份) != 1) or (len(總) != 1):
                 raise 不乘('一共幾個、分成幾份，不是剛好各說一次')
+            if any((r['誰'] == 份[0][1]['跟'] and r['依據'].lower() == 'with' and (料們[份[0][0]].型別(r['誰']) == '人') for r in 料們[份[0][0]].全部('角'))):
+                raise 不乘('分的人自己也算一份，歸 平分')
+            包們 = {r['號'] for r in 料們[總[0][0]].全部('角', 誰=總[0][1]['跟'], 角色='內')}
+            if any((n['跟'] in 包們 and k == 總[0][0] and (n['值'] != '1') for k, n, _, _ in 光)):
+                raise 不乘('那個數是一包幾個，還有好幾包')
             證 = any((_一樣(料, 份名) for 料 in 料們)) or any((_平均(料們[x[0]], x[3]) for x in (*份, *總))) or (any((料們[份[0][0]].類[v] == '做出' for v in 份[0][3])) and all((料們[總[0][0]].類[v] == '有' for v in 總[0][3])) and any((v['原形'] in _需要 for v in 問料.動們)))
             if any((料們[總[0][0]].類[v] in ('用掉', '交出去', '用錢換出去', '移動') and (not _平均(料們[總[0][0]], [v])) for v in 總[0][3])):
                 raise 不乘('那幾個是走掉的，不是全部')
@@ -129,6 +136,8 @@ def 答(題: str) -> tuple:
                 if 碰 & 名們 and (v['情形'] not in _真的 or (料.類.get(v['號']) in _動到 and (not any((id(n) in 用 and n['跟'] in {r['誰'] for r in 料.角.get(v['號'], [])} for n in 料.全部('數')))))) and (not any((n['值'] in _每 and n['跟'] in {r['誰'] for r in 料.角.get(v['號'], [])} for n in 料.全部('數')))):
                     raise 不乘('又有進出，或還沒做的')
         for k, n, 名, 事 in 光:
+            if 問每 and id(n) not in 用 and (k == 下[0]) and 事 & 下[3] and (料們[k].型別(n['跟']) not in ('時間', '錢')):
+                raise 不乘(f"還分給了 {n['原字']} {名}")
             if id(n) not in 用 and (名 in 名們 or 料們[k].型別(n['跟']) == 料們[上[0]].型別(上[1]['跟']) == '錢'):
                 raise 不乘(f"還有一個 {n['原字']}")
         from .群和份 import _什麼人都可能是

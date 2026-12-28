@@ -28,6 +28,15 @@ def 動詞表() -> dict:
         加(w, '看介詞', True)
     return 出
 
+def 得失(詞: str) -> str:
+    原, 向 = 動詞表().get(詞.lower(), ('', ''))
+    return 字['看介詞'].get(原, {}).get('', '') if 向 == '看介詞' else 向
+
+@lru_cache(None)
+def 地方字(類: str) -> frozenset:
+    行 = (json.loads(l) for l in _得失.read_text(encoding='utf-8').splitlines() if l.strip())
+    return frozenset((d['詞'] for d in 行 if d.get('細類') == f'地方·{類}'))
+
 def 用過還在(名: str, 別的=()) -> bool:
     from 大類小類 import _是一種
     if ' of ' in (名 := 名.lower()) or not 名:

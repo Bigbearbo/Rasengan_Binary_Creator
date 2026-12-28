@@ -82,6 +82,8 @@ def _幾種一起數(文, 跟: str) -> list:
         i += 逗
         if 文[i].text.lower() == 'and':
             和, i = (True, i + 1)
+        if 和 and i + 1 < len(文) and (文[i].tag_ in ('JJ', 'NN')) and (文[i].head == 文[i + 1]) and (文[i + 1].lemma_ == 物.lemma_) and 物.i and (文[物.i - 1].head == 物) and (文[物.i - 1].tag_ in ('JJ', 'NN')):
+            i += 1
         if not (逗 or 和) or i >= len(文) or (not 種(文[i])) or (not 是詞(文[i])) or (文[i].dep_ != 'conj') or (文[i].head not in (物, *們)):
             return []
         們.append(文[i])
@@ -131,6 +133,8 @@ def 認數(句, 文, 行們):
         if re.match(_幾倍, 句[n.迄:]) and (not any((是次數(t) and t.idx >= n.迄 and (not 句[n.迄:t.idx].strip()) for t in 文))):
             跟, 怎 = (跟 or next((號(t) for t in 文 if t.idx >= n.迄 and 號(t) in 有), ''), '倍')
         if (後面 := re.match('(?i) (?:times )?as (many|much)(?= (?:on|in|at|during|from|to)\\b| ?[.,])', 句[n.迄:])) and (字 := next((t for t in 文 if t.idx == n.迄 + 後面.start(1)), None)) is not None:
+            跟, 怎 = (號(字), '倍')
+        if (那 := re.match('(?i) (?:times )?(that|this)(?= (?:on|in|at|to)\\b| ?[.,])', 句[n.迄:])) and (n.種類 == '倍數詞' or ' times ' in 那[0]) and ((字 := next((t for t in 文 if t.idx == n.迄 + 那.start(1)), None)) is not None):
             跟, 怎 = (號(字), '倍')
         if n.種類 == '倍數詞' and 跟 and re.match(' the [a-z]+ of\\b', 句[n.迄:]) and (句[n.起:n.迄].lower() != 'half'):
             怎 = '倍'
@@ -252,7 +256,12 @@ def 問數(句, 文, 行們):
             continue
         if not 跟 and (自 := next((t for t in 文 if m.start() <= t.idx < m.end() and (t.dep_ in ('nsubj', 'nsubjpass', 'dobj', 'attr') or (t.dep_ == 'pobj' and t.head.text.lower() == 'by') or (t.dep_ in ('nummod', 'npadvmod', 'advmod', 'amod') and t.head.tag_ == 'JJR' and (t.text.lower() != 'how'))) and 號(t).startswith('字')), None)) is not None:
             跟 = 號(自)
-        if m[0].lower() == 'x' and re.match(_幾倍, 句[m.end():]):
+        if (成 := re.match(' ?(?:percent\\b|%)', 句[m.end():])) and 後 is not None and (後.idx < m.end() + 成.end()) and (not re.match(' of\\b', 句[m.end() + 成.end():])):
+            出.append(語.行('數', 'x', 句[m.start():m.end() + 成.end()], m.start(), 號(後), '幾成', '問數'))
+            continue
+        if (次 := next((t for t in 文 if 是次數(t) and t.idx >= m.end() and (not 句[m.end():t.idx].strip())), None)) is not None:
+            跟, 怎 = (號(次), '次數')
+        elif m[0].lower() == 'x' and re.match(_幾倍, 句[m.end():]):
             跟, 怎 = (跟 or next((號(t) for t in 文 if t.idx >= m.end() and 號(t) in 有), ''), '倍')
         出.append(語.行('數', 'x', m[0], m.start(), 跟, 怎, '問數'))
         名 = next((t for t in 文 if 跟 and 號(t) == 跟), None)

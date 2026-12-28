@@ -1,0 +1,71 @@
+# -*- coding: utf-8 -*-
+import re
+import 螺旋語 as 語
+
+def _單(字: str) -> str:
+    import 詞形
+    return 詞形.幹(字.lower()) or 字.lower()
+
+def _叫(行們, 號) -> tuple:
+    詞 = next((d for d in 語.取欄(行們, '詞') if d['號'] == 號), None)
+    return (*sorted((m['修'].lower() for m in 語.取欄(行們, '修') if m['號'] == 號 and m['位'])), _單(詞['原形'])) if 詞 else ()
+
+def _講每個(句: str, 行們) -> list:
+    import 接基本行
+    import 詞形
+    from . import 每個帶幾
+    出 = []
+    詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
+    角, 數, 提 = (語.取欄(行們, '角'), 語.取欄(行們, '數'), {d['號']: d['怎麼'] for d in 語.取欄(行們, '提到')})
+    for v in 語.取欄(行們, '動'):
+        主, 受 = ([r['誰'] for r in 角 if r['號'] == v['號'] and r['角色'] == 色] for 色 in ('主', '受'))
+        if v['原形'] not in ('have', 'hold', 'contain') or v['情形'] != '發生' or len(主) != 1 or (len(受) != 1) or (主[0] not in 詞) or (受[0] not in 詞):
+            continue
+        d, 物 = (詞[主[0]], 詞[受[0]])
+        幾 = [n for n in 數 if n['跟'] == 受[0]]
+        一 = [n for n in 數 if n['跟'] == 主[0]]
+        位們 = [int(d['位']), *(int(m['位']) for m in 語.取欄(行們, '修') if m['號'] == 主[0] and m['位'])]
+        起, 迄 = (min(位們), int(d['位']) + len(d['原字']))
+        前 = 句[:起].rstrip()
+        if len(幾) != 1 or not 幾[0]['值'].isdigit() or d['型別'] in ('人', '一群人') or (提.get(主[0]) == '前面的'):
+            continue
+        if 一:
+            if d['單複'] != '單' or len(一) != 1 or 一[0]['原字'].lower() not in ('a', 'an'):
+                continue
+            起 = int(一[0]['位'])
+            前 = 句[:起].rstrip()
+        elif d['單複'] != '多':
+            continue
+        if 前 and (not re.search('(?:\\b(?:and|while|but)|[,;])$', 前)):
+            continue
+        if d['型別'] != '容器' and 每個帶幾._每件(_單(d['原形']), _單(物['原形'])) != int(幾[0]['值']) and (not 每個帶幾._身上的(_單(物['原形']))):
+            continue
+        名 = 句[起:迄] if not 一 else 句[起:迄].split(' ', 1)[1]
+        單名 = ' '.join([*名.split()[:-1], d['原形'].lower()]).lower()
+        三 = (詞形.動詞變化(v['原形']) or {}).get('三') or v['原字']
+        出.append((起, 迄, ('Each ' if not 前 else 'each ') + 單名, int(v['位']), int(v['位']) + len(v['原字']), v['原字'] if v['時態'] == '過去' else 三, _叫(行們, 主[0]), _單(物['原形'])))
+    return 出
+
+def 照題(題: str) -> str:
+    import 接基本行
+    import 題文正規
+    if 接基本行.中文題(題) or not re.search('\\b(?:have|has|had|holds?|held|contains?|contained)\\b', 題):
+        return 題
+    句們 = 題文正規.切句(題)
+    if len(句們) < 3:
+        return 題
+    行 = [list(接基本行.基本行(s)) for s in 句們]
+    換們 = {i: x for i, s in enumerate(句們[:-1]) if (x := _講每個(s, 行[i]))}
+    if not 換們:
+        return 題
+    新 = list(句們)
+    for i, 們 in 換們.items():
+        for 起, 迄, 主, 動起, 動迄, 動, 叫, 部 in reversed(們):
+            別 = [行[k] for k in range(len(句們) - 1) if k != i]
+            有幾 = [n['值'] for r in 別 for n in 語.取欄(r, '數') if n['怎麼跟'] == '幾個' and _叫(r, n['跟']) == 叫]
+            又動 = 新[i][起:起 + 2].lower() == 'a ' and any((_單(d['原形']) == 部 for r in 別 for d in 語.取欄(r, '詞')))
+            if len(有幾) != 1 or not 有幾[0].isdigit() or int(有幾[0]) < 2 or (又動 and 部 not in {x[7] for k, xs in 換們.items() if k != i for x in xs}):
+                continue
+            s = 新[i]
+            新[i] = s[:起] + 主 + s[迄:動起] + 動 + s[動迄:]
+    return ' '.join(新) if 新 != 句們 else 題

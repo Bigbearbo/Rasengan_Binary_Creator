@@ -1,0 +1,281 @@
+# -*- coding: utf-8 -*-
+import re
+_地 = '\\b(?:in|into|on|onto|to) the (?!(?:one|two|three|four|five|both|other)\\b)([a-z]+)\\b(?! \\d)'
+
+def _別的(題: str, 問: str, 看地方: bool=True) -> list:
+    import 句子成分
+    身 = 題[:len(題) - len(問)]
+    出 = []
+    for 詞, 號 in set(re.findall('\\b([A-Z]?[a-z]+) ([A-Z]|\\d)\\b(?! [a-z]+s\\b)', 問)):
+        出 += [(f'{詞} {號}', f'{詞} {別}') for 別 in sorted(set(re.findall(f'(?i:\\b{詞}) ([A-Z]|\\d)\\b', 身)) - {號})]
+    人 = lambda s: {w for w in re.findall('\\b[A-Z][a-z]+\\b(?! [A-Z][a-z])', s) if 句子成分.是人名(w) and (not w.endswith('ing')) and (not re.search(f'\\b(?:are|were) {w}\\b(?! and [A-Z])', s))}
+    import 文法部件
+    import 詞形
+    東西 = {w for w, 後 in re.findall('(?:^|[.?!] )([A-Z][a-z]+) ([a-z]+)\\b', 身) if {*文法部件.型別(w.lower())} - {'人'} and 後 not in ('has', 'is', 'was', 'had') and {*文法部件.型別(詞形.幹(後) or 後)} & {'東西', '食物', '家具', '穿戴', '容器', '讀物'}}
+    出 += [(a, b) for a in 人(問) for b in sorted(人(身) - {a} - 東西)] if len(人(問)) == 1 else []
+    裝的 = set(re.findall('\\d+(?:\\.\\d+)? [a-z]+ of ([a-z]+)', 身))
+    出 += [(a, b) for a in re.findall('(?i)\\bhow (?:much|many [a-z]+ of) ([a-z]+)\\b', 問) if a not in ('money', 'time', 'of', 'more', 'less', 'longer', 'the') for b in sorted(裝的 - {a}) if not re.search(f'\\b{b} {a}\\b', 身)]
+    誰的 = {甲 or 乙 for 甲, 乙 in re.findall("(?i)\\b(?:the|an?) ([a-z]+)'s\\b|\\b(?:price|value|cost|weight) of (?:the|an?) ([a-z]+)", 身)}
+    出 += [(a, b) for a in sorted(誰的) if re.search(f'\\b{a}\\b', 問) for b in sorted(誰的 - {a})]
+    地 = set(re.findall(_地, 身))
+    出 += [(a, b) for a in sorted(set(re.findall(_地, 問)) if 看地方 else ()) for b in sorted(地 - {a})]
+    return 出
+
+def 問的沒提過(題: str) -> bool:
+    import 題文正規
+    import 詞形
+    import 文法部件
+    from 大類小類 import _是一種
+    *身, 問 = 題文正規.切句(題)
+    if (m := re.search('(?i)^(how (?:many|much) .+?),? (if .+)\\?$', 問)):
+        身, 問 = ([*身, m[2]], m[1] + '?')
+    問 = re.sub('(?i),? (?:in all|in total|altogether)\\b', '', 問)
+    幹 = lambda w: 詞形.幹(w) or w
+    import 單位換算
+    身 = [單位換算.速率全名(x) for x in 身]
+    有 = {幹(w) for w in re.findall('[a-z]+', ' '.join(身).lower())} | {幹(w) for w in re.findall('[a-z]+', (re.search('(?i)^(?:if|when) .*?, (?=how|what)', 問) or [''])[0].lower())}
+    m = re.search('(?i)\\bhow many ((?:[a-z]+ )*?)([a-z]+) (?:is|are|was|were|do|does|did|will|can|could|has|have|had|would|should|must|remain|wear|play|like|get|go|come)\\b(?P<後>[^?]*)\\?', 問)
+    if not m:
+        return False
+    物們 = [m[2].lower()]
+    if (x := re.search('(?i)\\b(?:wear|wears|play|plays|like|likes|drink|drinks) ([a-z]+)\\?$', m[0])):
+        物們.append(x[1].lower())
+    放過 = {'more', 'piece', 'item', 'thing', 'people', 'person', 'time', 'dollar', 'cent', 'whole', 'full', 'other', 'total', 'way', 'apart', 'one', 'group', 'part', 'unit', 'object', 'kid', 'child', 'student', 'member'}
+    for w in 物們:
+        k = 幹(w)
+        全文 = ' '.join(身).lower()
+        處 = [m_ for m_ in re.finditer('[a-z]+', 全文) if 幹(m_[0]) == k]
+        if 處 and (not any((len(x) > 2 and x != k and _是一種(x, k) for x in 有))) and all((re.search('\\b(?:in|into|on|onto|at|from|inside) (?:a|an|the|his|her|their) (?:[a-z]+ )?$', 全文[:m_.start()]) for m_ in 處)):
+            return True
+        if k in 有 or re.search(f'(?i)\\b\\d+ {w}\\b', 問) or k in 放過 or ('時間' in 文法部件.型別(w)) or any((len(x) > 2 and _是一種(x, k) for x in 有)):
+            continue
+        import 換成問的單位
+        if any((換成問的單位.倍(x, w) is not None for x in 有)):
+            continue
+        return True
+    return False
+_寬高 = {'wide': 'wide|width|across', 'tall': 'tall|high|height|long|deep|feet|foot|grows?|grew', 'heavy': 'heavy|weigh[a-z]*|weight|pounds?|kilograms?|kg|grams?|ounces?|tons?'}
+
+def 問別的東西(題: str) -> str:
+    import 數詞
+    import 題文正規
+    import 詞形
+    import 文法部件
+    from 大類小類 import _是一種
+    *身, 問 = 題文正規.切句(題) or ['']
+    if not 身 or not 問.isascii():
+        return ''
+    文 = ' '.join(身).lower()
+    if (m := re.match('(?i)how (wide|tall|heavy) (?:is|was|will|are) (?:the|it|her|his)\\b', 問)):
+        return '' if re.search(f'\\b(?:{_寬高[m[1].lower()]})\\b', 文) or not re.search('\\b(?:tall|high|wide|weighs?|heavy)\\b', 文) else m[1]
+    if (m := re.search('\\bfor all (\\d+) ([a-z]+)\\?$', 問)) and (x := re.search(f'\\b(?:has|have|had) (\\d+) {m[2]}\\b', 文)) and (x[1] != m[1]) and (not re.search(f'\\b{m[1]} (?:[a-z]+ )?{m[2]}\\b', 文)):
+        return f'{m[1]} {m[2]}'
+    幹 = lambda w: 詞形.幹(w) or w
+    有 = {幹(w) for w in re.findall('[a-z]+', 文)}
+    中 = [m[1] for m in (re.search('(?i)\\bhow many [a-z ]+? (?:does|do|will|did|are|is) [a-z ]+? (?:need|needed|use|used|buy) for (?:all )?(?:of )?(?:the|his|her|their) ([a-z]+)\\?$', 問), re.search('(?i)\\bhow many [a-z]+ (?:do|does|did) the ([a-z]+) have(?: in all| altogether| in total)?\\?$', 問), re.search('(?i)^how many ([a-z]+) (?:(?:are|were) (?:left|remaining)|remain|(?:does|do|did) [a-z]+ (?:still )?have (?:left|remaining|now))(?: over)?\\?$', 問)) if m]
+    if (m := re.search('(?i)\\bhow many ([a-z]+) ([a-z]+s) are (?:there|in|on)\\b', 問)) and re.search(f'\\b(?:rest|others|remaining(?: [a-z]+)?|remainder) (?:are|is) (?:all )?{m[1].lower()}\\b', 文):
+        if (k := 幹(m[2].lower())) not in 有 and m[2].lower() not in ('ones', 'things', 'items', 'pieces', 'objects') and (not any((len(x) > 2 and (_是一種(x, k) or _是一種(k, x)) for x in 有))):
+            return f'{m[1]} {m[2]}'
+    for w in 中:
+        k = 幹(w.lower())
+        型 = set(文法部件.型別(k))
+        if k in 數詞.一到(20):
+            continue
+        if k not in 有 and 型 & {'東西', '食物', '家具', '動物', '穿戴', '車', '容器', '讀物'} and (not any((len(x) > 2 and (_是一種(x, k) or _是一種(k, x)) for x in 有))):
+            return w
+    return ''
+_不能掉 = ("\\bnot\\b(?! (?:counting|including) (?:right now|now|today|the (?:start|first)))|n't\\b|\\bneither\\b", '\\b(?:initially|originally|at first|to begin with|at the (?:start|beginning))\\b')
+
+def 問沒做的(問: str) -> bool:
+    return bool(re.search(_不能掉[0], 問.lower()))
+
+def 變成真的(題: str, 新: str) -> bool:
+    題 = re.sub('(?i)\\bno [a-z]+ may (?=[a-z]+ more than\\b)', '', 題)
+    return bool(re.search((字 := '\\b(?:might|may|perhaps|possibly)\\b'), 題)) and (not re.search(字, 新))
+_量名 = ('area', 'perimeter', 'side length', 'sides')
+
+def 掉了字(題: str, 新: str, 換=None) -> bool:
+    import 題文正規
+    問, 新問 = ((題文正規.切句(題) or [''])[-1].lower(), (題文正規.切句(新) or [''])[-1].lower())
+    import 放在別處
+    if 變成真的(題, 新) or (換 and 放在別處.換丟了(題, 新)):
+        return True
+    基 = '\\bof (?:the|this|that) (?:reduced|discounted|new|increased|sale|marked-down|lower|higher) price\\b'
+    if re.search(基, 題) and (not re.search(基, 新)) and (not (換 and 換(re.sub(基, 'of the original price', 題)) != 新)):
+        return True
+    if 換 and len((有 := [x for x in _量名 if re.search(f'(?i)\\b{x}\\b', 題)])) > 1 and (換(re.sub(f"(?i)\\b(?:{'|'.join(有)})\\b", lambda m: 有[(有.index(m[0].lower()) + 1) % len(有)], 題)) == 新):
+        return True
+    其餘 = re.search('\\bThe rest are ([a-z]+)\\.', 新)
+    都不 = re.search('\\bneither ([a-z]+) nor ([a-z]+)\\b', 問)
+    還在 = bool(其餘 and 都不 and (其餘[1] not in 都不.groups()) and re.search(f'\\b{其餘[1]}\\b', 新問) and all((re.search(f'\\b{w}\\b', 新) for w in 都不.groups())))
+    if re.search(_不能掉[0], 問) and (not re.search(_不能掉[0], 新問)) and (not 還在):
+        return True
+    return bool(re.search(_不能掉[1], 問)) and (not re.search('\\bthan\\b', 問)) and (not re.search(_不能掉[1] + '|\\b(?:start|started|begin|began|before|original|first|there)\\b', 新問))
+
+def 只說有(句: str) -> bool:
+    import 基本
+    import 文法部件
+    import 螺旋語 as 語
+    行們 = 基本.讀(句)
+    動們 = 語.取欄(行們, '動')
+    return bool(動們) and 文法部件.動型(動們[0]['原形'])[0] in ('有', '是') and all((re.fullmatch('\\d+|[a-z]+', d['值']) for d in 語.取欄(行們, '數')))
+
+def 要緊的動作(句: str) -> bool:
+    import 接基本行
+    from 概念 import 能丟嗎
+    return not 句.endswith('?') and any((類 in ('還回去', '倍數') for _, 類 in 能丟嗎.哪幾個(句, 接基本行.基本行(句))))
+_數字 = re.compile('(?<![\\w.,/])\\d+(?:,\\d{3})*(?:\\.\\d+)?(?![\\w/]|[.,]\\d)')
+
+def 漏了數(換, 題: str, 新: str) -> str:
+    import 題文正規
+    說得出 = getattr(換, '說得出', None)
+    for m in _數字.finditer(題):
+        if 說得出 and (在 := next((x for x in 題文正規.切句(題) if m[0] in x and 題.find(x) <= m.start() < 題.find(x) + len(x)), '')) and 說得出(題, 在):
+            continue
+        if len(re.findall(f'(?<![\\w.]){re.escape(m[0])}(?![\\w]|\\.\\d)', 新)) >= len(re.findall(f'(?<![\\w.]){re.escape(m[0])}(?![\\w]|\\.\\d)', 題)):
+            continue
+        值 = m[0].replace(',', '')
+        另 = str(int(值) * 2 if '.' not in 值 and int(值) else float(值) * 2 or 3)
+        try:
+            if 換(re.sub(f'(?<![\\w.,/]){re.escape(m[0])}(?![\\w/]|[.,]\\d)', 另, 題)) == 新:
+                return m[0]
+        except Exception:
+            continue
+    return ''
+
+def 漏了動作(換, 題: str, 新: str) -> str:
+    import 題文正規
+    *前, 問 = 題文正規.切句(題) or ['']
+    for i, 句 in enumerate(前):
+        if 新.count(句) >= 題.count(句) or not 要緊的動作(句):
+            continue
+        try:
+            if 換(' '.join([*前[:i], *前[i + 1:], 問])) == 新:
+                return 句
+        except Exception:
+            continue
+    return ''
+
+def _無數但動帳(句: str, 其餘文: str) -> bool:
+    import 接基本行
+    import 詞形
+    import 螺旋語 as 語
+    from 基本.查 import 動作類
+    from 概念 import 能丟嗎
+    底 = 接基本行.基本行(句)
+    詞表 = {d['號']: d for d in 語.取欄(底, '詞')}
+    幹 = lambda w: 詞形.幹(w) or w
+    他詞 = {幹(w) for w in re.findall('[a-z]+', 其餘文.lower())}
+    非人 = {幹(d['原形'].lower()) for d in 詞表.values() if d.get('型別') != '人' and d.get('原形')}
+    if not 非人 & 他詞:
+        return False
+    from 概念 import 動作
+    動們 = [d['原形'] for d in 語.取欄(底, '動')]
+    if 動們 and all((動作.看(w).哪種 == '放' for w in 動們)) and any((d['哪種'] == '全部' for d in 語.取欄(底, '用處'))):
+        return False
+    if any((類 in ('變多變少', '進出', '變大變小', '倍數', '還回去') for _, 類 in 能丟嗎.哪幾個(句, 底))):
+        return True
+    動表 = {d['號']: d['原形'] for d in 語.取欄(底, '動')}
+    角 = 語.取欄(底, '角')
+    for 號, 原 in 動表.items():
+        if 動作類(原) == '移動':
+            同動 = [r for r in 角 if r.get('號') == 號]
+            有非人主 = any((r.get('角色') == '主' and r.get('誰') in 詞表 and (詞表[r['誰']].get('型別') != '人') and (幹(詞表[r['誰']]['原形'].lower()) in 他詞) for r in 同動))
+            有去來 = any((r.get('角色') in ('到', '從') for r in 同動))
+            if 有非人主 and 有去來:
+                return True
+    return False
+
+def _漏了無數動帳句(換, 題: str, 新: str) -> str:
+    import 讀者寫行
+    import 題文正規
+    *前, 問 = 題文正規.切句(題) or ['']
+    if len(前) < 2:
+        return ''
+    import 抽的說法
+    for i, 句 in enumerate(前):
+        if re.search('(?i)\\bat random\\b', 句) and 抽的說法.問機會(問):
+            continue
+        if 只說有(句) or any((d.值 for d in 讀者寫行.數們(句))):
+            continue
+        其餘 = ' '.join([*前[:i], *前[i + 1:], 問])
+        if (說得出 := getattr(換, '說得出', None)) and 說得出(題, 句) or not _無數但動帳(句, 其餘):
+            continue
+        try:
+            if 換(其餘) == 新:
+                return 句
+        except Exception:
+            continue
+    return ''
+
+def 漏了句(換, 題: str, 新: str) -> str:
+    import 讀者寫行
+    import 題文正規
+    *前, 問 = 題文正規.切句(題) or ['']
+    if len(前) < 2:
+        return ''
+    for i, 句 in enumerate(前):
+        if not 要緊的動作(句) and (只說有(句) or not any((d.值 for d in 讀者寫行.數們(句)))):
+            continue
+        try:
+            if 換(' '.join([*前[:i], *前[i + 1:], 問])) == 新:
+                return 句
+        except Exception:
+            continue
+    return ''
+_小數 = re.compile('(?i)(?<![\\w-])(two|three|four|five|six|seven|eight|nine)(?= (?!of\\b|or\\b|to\\b|times\\b|dozen\\b|hundred\\b|thousand\\b|and a\\b|halves\\b|thirds?\\b|quarters?\\b|fourths?\\b|fifths?\\b|sixths?\\b|eighths?\\b|tenths?\\b)|[.,])')
+
+def 做了幾個的數(題: str) -> list:
+    import 省掉的那樣
+    import 詞形
+    前 = lambda m: (re.findall('[A-Za-z]+|[.,;]', 題[:m.start()]) or ['.'])[-1].lower()
+    場們 = 省掉的那樣.第幾場們(題)
+    return [m for m in _小數.finditer(題) if m.start() not in 場們 and ((w := 前(m)) in ('and', 'another', 'then', '.', ',') or (w not in ('week', 'day', 'month', 'year', 'hour') and 詞形.動詞原形(w)))]
+
+def 換成數字(題: str) -> str:
+    import 英文拆接
+    for m in reversed(做了幾個的數(題)):
+        題 = 題[:m.start()] + 英文拆接.數字詞(m[0]) + 題[m.end():]
+    return 題
+
+def 漏了英文數字(題: str, 新: str) -> str:
+    import 英文拆接
+    for m in 做了幾個的數(題):
+        if not re.match(' (?:on|in|at|before|after|during|yesterday|today|later|more|and)\\b|[.,]', 題[m.end():]):
+            continue
+        if re.search('(?i)\\b(?:in|at|on|after|before|during|by|from|to) [a-z]+ $', 題[:m.start()]):
+            continue
+        幾次 = lambda 文: len(re.findall(f'(?i)(?<![\\w.-])(?:{m[0]}|{英文拆接.數字詞(m[0])})(?![\\w-]|\\.\\d)', 文))
+        if 幾次(新) < 幾次(題):
+            return m[0]
+    return ''
+
+def 丟了(換, 題: str, 新: str, 看地方: bool=True) -> str:
+    if 新 == 題:
+        return ''
+    if (漏 := 漏了英文數字(題, 新)):
+        return f'{漏} 換完不見了'
+    if (漏 := 漏了動作(換, 題, 新)):
+        return f'{漏} 換完不見了'
+    if 看地方 and (漏 := 漏了數(換, 題, 新)):
+        return f'{漏} 沒看就換了'
+    if (漏句 := _漏了無數動帳句(換, 題, 新)):
+        return f'略掉會動帳的句子：{漏句}'
+    import 放在別處
+    if 放在別處.換丟了(題, 新):
+        return '放在哪裡換完不見了'
+    import 題文正規
+    問 = (題文正規.切句(題) or [''])[-1]
+    if not 問 or not 題.endswith(問):
+        return ''
+    新問 = (題文正規.切句(新) or [''])[-1]
+    for 甲, 乙 in _別的(題, 問, 看地方):
+        if re.search(f'\\b{re.escape(甲)}\\b', 新問):
+            continue
+        另 = 題[:len(題) - len(問)] + re.sub(f'\\b{re.escape(甲)}\\b', 乙, 問)
+        try:
+            if 換(另) == 新:
+                return f'{甲} 和 {乙} 換完就分不出來'
+        except Exception:
+            continue
+    return ''

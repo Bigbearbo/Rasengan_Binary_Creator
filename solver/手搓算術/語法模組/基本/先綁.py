@@ -146,6 +146,15 @@ def 漲跌的動詞(原):
             return ({}, {t.i: (過, 'VERB', 'VBZ')})
     return None
 
+def 被當成動詞的名詞(原):
+    import 詞形
+    for t in 原[1:-1]:
+        每 = 原[t.i - 1].text.lower() in ('each', 'every')
+        if t.pos_ == 'VERB' and t.text.islower() and (每 or 原[t.i - 1].pos_ in ('NUM', 'DET')) and (原[t.i + 1].text.lower() in ('is', 'are', 'was', 'were', 'has', 'have', 'had') or (每 and 原[t.i + 1].tag_ == 'VBZ')) and (t.i == 1 or 原[t.i - 2].text in (',', 'and')):
+            多 = 原[t.i + 1].text.lower() in ('are', 'were', 'have') or (詞形.幹(t.text) or t.text) != t.text
+            return ({}, {t.i: ('toys' if 多 else 'toy', 'NOUN', 'NNS' if 多 else 'NN')})
+    return None
+
 def 除了(原):
     k = next((t.i for t in 原[:-2] if t.text.lower() == 'all' and 原[t.i + 1].text.lower() in ('but', 'except') and (原[t.i + 2].pos_ == 'NUM' or 原[t.i + 2].text == '$')), None)
     return None if k is None else ({j: (j + 1, 'advmod', 'SCONJ', 'WRB') for j in (k, k + 1)}, {})

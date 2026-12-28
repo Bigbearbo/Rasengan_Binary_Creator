@@ -46,6 +46,7 @@ def _方向() -> dict:
             out.setdefault(w, '得')
         _方向快 = out
     return _方向快
+方向 = _方向
 _泛收快 = None
 
 def _泛收動詞() -> set:
@@ -2499,6 +2500,8 @@ def _敘(讀: _讀者, 句: int, s: str) -> str | None:
                 return 因
         if 主 is None:
             return '【漏讀】代名詞沒有指向'
+        if re.search('(?i)\\bof (?:them|those|these)\\b', s) and any((x == 物 and p and (p != 主) for p, x in 讀.見)):
+            讀.子集帳 = getattr(讀, '子集帳', set()) | {(主, 物)}
         if (re.search('\\balready\\s+had\\b', s) or re.search('^(?:Before\\s+(?:that|this|then)|Previously|Earlier),?\\s+', s, re.I) or re.search('\\b' + _句尾起 + '\\s*[.!?]?$', s, re.I) or (re.search('\\b' + _起詞, s, re.I) and (not re.search('\\b' + _末詞 + '\\b', s, re.I)))) and 讀.t > 0 and (not any((f[0] == '量' and f[2] == 0 and (f[3] == 讀.簿.人號(主)) and (f[4] == 讀.簿.物號(物)) and (not (isinstance(f[5], str) and (讀.簿.量角色.get(f[5], {}).get('預設候選') or (讀.簿.量角色.get(f[5], {}).get('角色') == '起始' and 讀.簿.量名.get(f[5]) is None)))) for f in 讀.簿.事實))):
             讀.量(句, 數[0], 主, 物, '持有', t=0)
             return None
@@ -3821,7 +3824,8 @@ def _讀問(讀者, 問句):
         return None
     if not 因:
         return None
-    for 名, f in _問讀者們():
+    import 教材
+    for 名, f in _問讀者們() + 教材.問讀者們():
         _簿還原(讀者, 快)
         try:
             r = f(讀者, 問句)

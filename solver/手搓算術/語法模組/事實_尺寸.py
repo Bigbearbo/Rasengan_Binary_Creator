@@ -2,6 +2,7 @@
 from __future__ import annotations
 import math
 import re
+import sys
 from fractions import Fraction as F
 import 因果模擬
 import 尺寸句 as 法
@@ -13,9 +14,12 @@ import 螺旋語 as 語
 import 圍一圈問
 import 比多大問
 import 切成幾份
+import 一塊地的兩格
 import 形狀的邊
+import 拼形狀
+import 每塊加起來
 from 事實種類 import 一種, 攤, 登記, 題目沒說
-_哪種 = {'長', '寬', '高', '邊', '其他邊', '最後一邊', '每一邊', '周長', '面積', '剩面積', '底面積', '表面積', '體積', '水深', '水量', '半徑', '直徑', '底', '圖長', '實長', '稜和', '環寬', '幾分滿', '圍長', '缺口', '值', '空', '個數', '底周', '用量', '股甲', '股乙', '斜邊', '上底', '下底', '對角甲', '對角乙', '大小'}
+_哪種 = {'長', '寬', '高', '邊', '其他邊', '最後一邊', '每一邊', '周長', '面積', '剩面積', '底面積', '表面積', '體積', '水深', '水量', '半徑', '直徑', '底', '圖長', '實長', '稜和', '環寬', '幾分滿', '圍長', '缺口', '值', '空', '個數', '底周', '用量', '幾面', '塗面積', '股甲', '股乙', '斜邊', '上底', '下底', '腰', '對角甲', '對角乙', '大小'}
 _份 = {'全部的', '剩下的'}
 _裝 = {'水深', '水量', '體積', '幾分滿', '空'}
 _線 = {'圖長', '實長'}
@@ -58,6 +62,19 @@ def _問多久(要) -> bool:
 
 def _問錢(要, 看) -> bool:
     return any((x in 看.提過 and 看.提過[x].類 == '錢' for x in 攤(要[3:])))
+
+def _切的錢(要, 全, 看):
+    切 = [f for f in 全 if f[0] == '切']
+    價 = [f for f in 全 if f[0] == '率' and _問錢(f, 看) and (f[1].split('.')[0] != 要[1].split('.')[0])]
+    底 = lambda f: f[7] if len(f) > 7 else f[4]
+    if len(切) != 1 or len(價) != 1 or 要[0] != '率' or (not _問錢(要, 看)) or (切[0][4] not in 看.提過) or (底(價[0]) not in 看.提過) or (_頭(看, 底(價[0])) != _頭(看, 切[0][4])) or (要[4] != 底(價[0])) or (not re.fullmatch('\\d+(?:/\\d+)?', str(價[0][6]))):
+        return None
+    if any((f[0] not in ('尺寸', '切') and f is not 價[0] for f in 全)):
+        return None
+    幾塊 = F(str(_算(['尺寸', *要[1:3], 切[0][4], '個數', '沒寫', 'x'], [f for f in 全 if f is not 價[0]], 看)))
+    if 幾塊.denominator != 1:
+        raise 不接('用量：不是整數塊')
+    return 幾塊 * F(str(價[0][6]))
 
 def _率們(全, 看) -> list:
     import 圖量對接 as 接
@@ -104,7 +121,8 @@ def _用量(要, 全, 看):
     if (缺 := [w for w in 字們 if w not in 略 and (法._單數(w) not in 法._詞['泛稱'] or 法._單數(w) == 'wall') and (法._單數(w)[:max(4, len(w) - 3)] not in 題)]):
         raise 不接(f"用量：問的「{'、'.join(缺)}」題目沒講過")
     繞 = set(re.findall('[a-z]+', 題 + ' ' + 問.lower())) & {*法._詞['圍物'], 'fence', 'fencing', 'lap', 'around'} or any((g[0] == '圍' for g in 全))
-    塊們 = list(dict.fromkeys((g[3] for g in 全 if g[0] in ('尺寸', '尺寸比') and g[3] in 看.提過)))
+    缺 = [g for g in 全 if g[0] == '尺寸' and (g[4] == '缺口' or (g[4] in ('寬', '長') and g[3] in 看.提過 and 法.是缺口(_頭(看, g[3], g))))]
+    塊們 = list(dict.fromkeys((g[3] for g in 全 if g[0] in ('尺寸', '尺寸比') and g[3] in 看.提過 and (g not in 缺))))
     指到 = [x for x in 塊們 if _頭(看, x) in {法._單數(w) for w in 字們}] or 塊們
     if len(指到) != 1 or (_問多久(要) and _頭(看, 指到[0]) not in {法._單數(w) for w in 字們}):
         raise 不接('用量：是哪一塊')
@@ -117,8 +135,22 @@ def _用量(要, 全, 看):
         if not _是大小(單):
             raise 不接('用量：接不到大小')
         維 = 3 if 單[0] == '容' else 單[2]
-        if 維 == 2 and ({'長', '寬', '高'} <= 格 or _頭(看, 指到[0]) in 法._詞['體']):
-            raise 不接('用量：是立體的，不知道貼哪幾面')
+        面 = [str(g[6]) for g in 餘 if g[0] == '尺寸' and g[4] == '幾面'] or (['6'] if re.search('(?i)\\b(?:all|six|6|entire|whole) (?:[a-z]+ )*(?:faces|surfaces?|outside|cube)\\b', 問) else [])
+        正 = _頭(看, 指到[0]) == 'cube'
+        if 維 == 2 and (正 or {'長', '寬', '高'} <= 格 or _頭(看, 指到[0]) in 法._詞['體']):
+            不塗 = {w.lower() for g in 餘 if g[4] == '幾面' for 格, _, w in 看.文們(g) if 格 == '依'}
+            if len(面) == 1 and 不塗 & {'top', 'bottom', 'base', 'lid'} and (not 正):
+                return 拼形狀.幾面多大(指到[0], 單[1], 餘, 看, sys.modules[__name__], int(面[0]), 不塗)
+            if len(面) > 1 or (not 面 and (not 正)) or (面 and 面 != ['6'] and (not 正)):
+                raise 不接('用量：是立體的，不知道貼哪幾面')
+            餘面 = [g for g in 餘 if g[4] != '幾面']
+            return F(_算(_當作問(指到[0], '表面積', 'square_' + 單[1], 餘面, 看), 餘面, 看, True)) * int((面 or ['6'])[0]) / 6
+        if 面:
+            raise 不接('用量：說了貼幾面，這塊沒有好幾面')
+        if 缺 and (維 != 1 or not 繞):
+            raise 不接('用量：說了門多寬，問的不是圍一圈')
+        if 缺:
+            return F(_算(_當作問(指到[0], '圍長', 單[1], 餘, 看), 餘, 看, True))
         if 維 == 1 and (not 繞) and (not 格 <= {'長', '實長'}):
             raise 不接('用量：按長度算，不知道是一邊還是一圈')
         性 = {1: '周長' if 繞 else '長', 2: '面積', 3: '體積'}[維]
@@ -188,10 +220,10 @@ def _候選(種, 事們, 看):
     return 們
 _變大小 = {'change.v.01', 'change.v.02', 'separate.v.01', 'separate.v.02', 'cut.v.01', 'remove.v.01', 'destroy.v.01', 'add.v.01'}
 
-def _會改大小(動) -> bool:
+def 會改大小(動) -> bool:
     from 詞網帳 import wn
     import 補空格
-    義 = wn.synsets(補空格.動詞原形(動.lower()), 'v')[:2]
+    義 = [s for 字 in dict.fromkeys((補空格.動詞原形(動.lower()), 動.lower())) for s in wn.synsets(字, 'v')[:2]]
     return not 義 or any((s.lexname() in ('verb.change', 'verb.weather') or _變大小 & {x.name() for p in s.hypernym_paths() for x in p} for s in 義))
 
 class _有尺寸(一種):
@@ -208,7 +240,7 @@ class _有尺寸(一種):
 
     def 不受影響(self, 要, 做們):
         格 = 要[4] if 要[0] == '尺寸' else 要[5] if 要[0] in ('尺寸合', '尺寸差') else ''
-        return 格 in _哪種 - {'剩面積', '水深', '水量', '幾分滿', '圍長', '個數', '空', '值', '環寬', '缺口'} and all((f[0] == '做' and (f[4] in ('is', 'are', 'was', 'were', 'has', 'have', 'had', '的') or not _會改大小(f[4])) for f in 做們))
+        return 格 in _哪種 - {'剩面積', '水深', '水量', '幾分滿', '圍長', '個數', '空', '值', '環寬', '缺口'} and all((f[0] == '做' and (f[4] in ('is', 'are', 'was', 'were', 'has', 'have', 'had', '的') or not 會改大小(f[4])) for f in 做們))
 
     def 哪一類(self, 空, f):
         return '地'
@@ -248,6 +280,8 @@ class _有尺寸(一種):
     def 找(self, 要, 事們, 看):
         if (變 := next((f for f in 事們 if f[0] == '做率' and (f[3] == 要[3] or str(f[3]).startswith('不明')) and (f[5].rstrip('s') == str(要[5]).rstrip('s'))), None)):
             return (None, f'尺寸：一直在變（{變[4]}），還不會算')
+        if (比例 := {f[4]: f for f in 事們 if f[0] == '尺寸' and f[3] == '地圖'}):
+            要, *事們 = (_圖上或實地(f, 比例) for f in [要, *事們])
         事們 = [['尺寸', *f[1:3], f[4], '面積', *f[5:]] if f[0] == '佔' and f[3] == '外' else f for f in 事們]
         量過 = {f[3] for f in 事們 if f[0] == '尺寸'} | {f[i] for f in 事們 if f[0] == '尺寸比' for i in (3, 5)}
         事們 = [f for f in 事們 if not (f[0] == '佔' and f[5] == '整塊' and (f[3] not in 量過) and (f[3] in 看.提過) and (f[4] == 要[3]))]
@@ -256,9 +290,17 @@ class _有尺寸(一種):
         if 要[0] == '尺寸' and any((格 == '主' and w.lower().startswith('other ') and (not 形狀的邊._是邊(w.split()[-1].lower())) and (w.split()[-1].lower() != 'side') for 格, _, w in 看.文們(要))) and (not any((f[0] == '尺寸比' or (f[0] == '份' and 'same' in str(f[5])) or (f[0] == '尺寸' and 'x' not in f and (f[3] == 要[3]) and {'second', 'other', 'another'} & {*看.叫(f[3]).lower().split()}) for f in [*事們, *看.帳.事實]))):
             return (None, 題目沒說('尺寸：另外那一個多大，沒說'))
         try:
+            事們 = 每塊加起來.正方形的邊(事們, 看)
+            if 要[0] == '尺寸' and 要[4] == '長' and (要[3] in 看.提過) and (看.叫(要[3]).lower().split()[-1] == 'side') and (not any((f[0] == '尺寸' and f[3] == 要[3] for f in 事們))) and (len((形 := {f[3] for f in 事們 if f[0] == '尺寸' and f[3] in 看.提過})) == 1):
+                要 = _當作問(*形, '邊', 要[5], 事們, 看)
+            原來, (要, 事們) = (事們, 每塊加起來.寫成整塊(要, 事們, 看))
+            if 事們 is not 原來 and len(事們) == 1 and (事們[0][3:5] == 要[3:5]):
+                return (str(_直接(事們, 要, 要[4], 看)), '')
             if (們 := _好幾條(要, 事們, 看)) is not None:
                 return 們
-            return (str(_算(要, 事們, 看)), '')
+            得 = _算(要, 事們, 看)
+            _舊路會看錯的(要, 事們, 看, 得)
+            return (str(得), '')
         except (不接, 排表.接不上, 法.不懂, 法.條件不夠) as e:
             return (None, 題目沒說(f'尺寸：{e}') if e.args and isinstance(e.args[0], 題目沒說) else f'尺寸：{e}')
 
@@ -275,6 +317,8 @@ class _有尺寸(一種):
             import 數詞
             return 數詞.一到(12).get(字.lower()) == len(要[3].split('+'))
         if 字.lower() == 'one' and 要[4] in ('面積', '體積', '周長', '表面積', '長') and re.search('(?i)\\bof one [a-z]+(?: is\\b| in\\b|\\s*[?.])', 問句):
+            return True
+        if 要[4] == '表面積' and 字.lower() in ('six', '6') and re.search('(?i)\\b(?:six|6) (?:outer |outside )?(?:faces|surfaces)\\b', 問句):
             return True
         if 切成幾份.說一塊(字, 問句):
             return True
@@ -294,6 +338,8 @@ class 尺寸(_有尺寸):
         if _問多久(要) and _有大小率(事們, 看):
             return True
         if 要[0] in ('率', '移轉') and _問錢(要, 看) and any((f[0] == '率' and _問錢(f, 看) for f in 事們)) and _有大小率(事們, 看):
+            return True
+        if 要[0] == '率' and any((f[0] == '切' for f in 事們)) and _問錢(要, 看) and any((f[0] == '率' and _問錢(f, 看) and (要[4] in f[4:]) for f in 事們)):
             return True
         if _還空著(要, 事們, 看):
             return not any((f[0] not in _自己 and (not _水(f, 看)) for f in 事們 if f[1] != 要[1]))
@@ -362,12 +408,16 @@ class 扣(_有尺寸):
 @登記
 class 切(_有尺寸):
     名 = '切'
+    切開 = True
 
     def 可寫(self, 文們):
         return super().可寫(文們) | {'等分', '2'}
 
+    def 接手(self, 要, 事們, 看):
+        return _問一段(要, 事們, 看) is not None and any((f[0] == '尺寸' and f[4] == '長' for f in 事們)) or super().接手(要, 事們, 看)
+
     def 沒算到(self, f, 要, 看):
-        return '切成幾份，問的不是多大，還不會記帳' if f[5] == '等分' and 要[0] not in _自己 else None
+        return '切成幾份，問的不是多大，還不會記帳' if f[5] == '等分' and 要[0] not in _自己 and (not _問一段(要, [f], 看)) else None
 
     def 哪一類(self, 空, f):
         return '都行'
@@ -387,6 +437,7 @@ class _換寫:
 
     def __init__(self, 看):
         self.看, self.見, self.單們, self.比單, self.有格 = (看, set(), [], {}, {})
+        self.圓的 = {看.換(f, 看.帳.填)[3] for f in 看.帳.事實 if f[0] == '尺寸' and f[4] in ('半徑', '直徑')}
         for f in 看.帳.事實:
             if 'x' in f:
                 continue
@@ -410,6 +461,8 @@ class _換寫:
             形 = 法._圖形名.get(首) or ('長方' if 首 in 法._體面 and 首 not in 法._詞['體'] else None)
         if 形 in (None, '長方') and 頭 not in 法._體面 and (頭 not in 法._圖形名) and (len(格 & {'長', '寬', '高'}) > 1):
             形 = '箱' if {'長', '寬', '高'} <= 格 else '長方'
+        if 頭 not in 法._圖形名 and 形 is None and (號 in self.圓的):
+            形 = '圓'
         if 頭 not in 法._圖形名 and 形 in (None, '長方'):
             if '周長' in 格 and '高' not in 格 and 格 & {'長', '寬'}:
                 形 = '片'
@@ -510,6 +563,14 @@ class _換寫:
         else:
             加('量', w, 性, 量)
 
+def _圖上或實地(f, 比例: dict):
+    if f[0] != '尺寸' or f[3] == '地圖' or f[4] not in ('長', *_線) or ('沒寫' in (f[5], *(g[5] for g in 比例.values()))):
+        return f
+    u, 圖, 實 = (_單位(x) for x in (f[5], *(比例[k][5] if k in 比例 else '' for k in ('圖長', '實長'))))
+    if not all((u, 圖, 實)) or 圖[1] == 實[1] or u[1] not in (圖[1], 實[1]):
+        return f
+    return [*f[:4], '圖長' if u[1] == 圖[1] else '實長', *f[5:]]
+
 def _有公式(f, 看):
     if f[0] != '尺寸' or f[4] not in ('長', '寬', '高') or f[3] not in 看.提過:
         return True
@@ -550,12 +611,17 @@ def _只留問的(要, 事, 看):
                 raise 不接(f'好幾個 {頭} 分不清')
             事 = [f for f in 事 if not (f[3] in 看.提過 and _頭(看, f[3], f) == 頭)]
             continue
+        字 = lambda x: set((x or '').split())
+        if 我 and 我 not in 們 and (len((近 := [x for x in 們 if x and (字(我) <= 字(x) or 字(x) <= 字(我))])) == 1):
+            我 = 近[0]
         if 我 not in 們:
             同號 = {_修飾(看, f[3], f) for f in 事 if f[0] == '尺寸' and f[3] in 問}
             我 = 同號.pop() if 我 and len(同號) == 1 else None
         if 我 not in 們:
             raise 不接(f'好幾個 {頭}，不知道問哪一個')
         事 = [f for f in 事 if not any((號 in 看.提過 and _頭(看, 號, f) == 頭 and (_修飾(看, 號, f) != 我) for 號 in f[3:5]))]
+    if 要[0] == '尺寸' and 要[4] in ('周長', '面積', '體積', '表面積') and ({f[0] for f in 事} == {'尺寸'}) and any((f[3] == 要[3] for f in 事)):
+        事 = [f for f in 事 if f[3] == 要[3] or f[4] == '值']
     return 事
 
 def _同一件(我, 他, 事, 頭, 看) -> bool:
@@ -607,6 +673,8 @@ def _有幾塊(要, 全, 看):
     頭 = _頭(看, 要[3], 要)
     中 = [f for f in 全 if f[0] not in _自己 and (not _水(f, 看)) and any((x in 看.提過 and _頭(看, x) == 頭 for x in 攤(f[3:])))]
     if not 中:
+        if len((剪 := [f for f in 全 if f[0] == '佔' and f[5] == '整塊' and (f[4] in 看.提過) and (_頭(看, f[4]) == 頭) and re.fullmatch('\\d+', str(f[6])) and (int(f[6]) > 1)])) == 1:
+            return (int(剪[0][6]), 剪[0])
         字 = _全名(看, 要[3], 要).split()[-1]
         if 字 != 法._單數(字):
             raise 不接(f'{字} 有幾塊沒說')
@@ -619,6 +687,8 @@ def _旁邊的事(要, 全, 看):
     自己 = {_頭(看, 號, f) for f in 全 if f[0] in _自己 for 號 in f[3:6] if 號 in 看.提過}
     每個 = any((w.lower() in ('each', 'every', 'one') for _, _, w in 看.文們(要)))
     for f in 全:
+        if f[0] == '移轉' and f[5] in 看.提過 and 法.是缺口(_頭(看, f[5])):
+            continue
         if f[0] in _自己 or _水(f, 看) or (f[0] == '移轉' and f[3] == '外' and (str(看.換(f, 看.帳.填)[6]) == '1')):
             continue
         if f[0] == '量' and f[4] in 看.提過 and re.fullmatch('\\d+', str(f[5])) and (int(f[5]) > 1) and (len({g[3] for g in 全 if g[0] in ('尺寸', '尺寸比') and g[3] in 看.提過 and (_頭(看, g[3], g) == _頭(看, f[4]))}) == int(f[5])):
@@ -635,9 +705,15 @@ def _旁邊的事(要, 全, 看):
 
 def _兩塊(要, 全, 看) -> tuple:
     if 要[4] != '兩個':
-        if 要[3] == 要[4]:
+        們 = {號: _頭(看, 號, f) for f in 全 if f[0] == '尺寸' for 號 in (f[3],) if 號 in 看.提過}
+
+        def 哪塊(號):
+            同 = [h for h, 頭 in 們.items() if 頭 == _頭(看, 號, 要)]
+            return 同[0] if 號 in 看.提過 and 看.提過[號].類 == '單位' and (len(同) == 1) else 號
+        甲, 乙 = (哪塊(要[3]), 哪塊(要[4]))
+        if 甲 == 乙:
             raise 不接('兩個是同一個')
-        return (要[3], 要[4])
+        return (甲, 乙)
     們 = list(dict.fromkeys((號 for f in 全 if f[0] in ('尺寸', '尺寸比') for 號 in ((f[3], f[5]) if f[0] == '尺寸比' else (f[3],)) if 號 in 看.提過)))
     if len(們) != 2 or any((f[0] in ('佔', '切', '圍') for f in 全)):
         raise 不接('兩個是哪兩個')
@@ -653,7 +729,7 @@ def _合或差(要, 全, 看, 有號=False):
     甲, 乙 = _兩塊(要, 全, 看)
     單 = 要[6]
     if 單 == '沒寫':
-        單們 = {re.sub('^(?:square|cubic)_', '', f[5]) for f in 全 if f[0] == '尺寸'}
+        單們 = {re.sub('^(?:square|cubic)_', '', f[5]) for f in 全 if f[0] == '尺寸' and f[3] != '圓周率'}
         原 = {str(_單位(x)[1][:3]) for x in 單們}
         if len(原) != 1:
             raise 不接('答案用哪個單位沒說')
@@ -666,10 +742,39 @@ def _合或差(要, 全, 看, 有號=False):
         問 = _當作問(號, 要[5], 單, 餘, 看)
         return F(_直接(說的, 問, 要[5], 看) if len(說的) == 1 and 單 != '沒寫' else _算(問, 餘, 看, True))
     a, b = (多大(甲), 多大(乙))
+    if a != b:
+        看.各份 = [*getattr(看, '各份', []), str(a), str(b)]
     向 = 比多大問.方向(next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), '')) if 要[0] == '尺寸差' and 要[4] != '兩個' else 0
     if 向 * (a - b) < 0:
         raise 不接('問的方向跟大小相反')
     return a + b if 要[0] == '尺寸合' else a - b if 有號 else abs(a - b)
+
+def _算得出(號, 全, 看) -> bool:
+    格 = {f[4] for f in 全 if f[0] == '尺寸' and f[3] == 號}
+    return len(格) >= 2 or (bool(格) and ('square' in _全名(看, 號).split() or bool(格 & {'邊', '每一邊', '半徑', '直徑'})))
+
+def _舊路會看錯的(要, 全, 看, 得) -> None:
+    if 要[0] != '尺寸':
+        return
+    出 = [str(F(str(得)) / 3)] if 要[3] in 看.提過 and _頭(看, 要[3], 要) == 'yard' else []
+    if 要[4] in ('邊', '每一邊') and 'square' in _全名(看, 要[3], 要) + ' ' + ' '.join((_全名(看, f[3], f) for f in 全 if f[0] == '尺寸' and f[3] in 看.提過)):
+        出.append(str(F(str(得)) * 4))
+    if 要[4] == '面積' and len((圈 := [f for f in 全 if f[0] == '尺寸'])) == 1 and (圈[0][4] == '周長'):
+        出.append(str(F(str(圈[0][-1])) ** 2))
+    if 要[4] == '面積' and [f[4] for f in 全 if f[0] == '尺寸' and f[4] == '周長'] and (len((邊 := [f for f in 全 if f[0] == '尺寸' and f[4] in ('長', '寬')])) == 1):
+        出.append(str(F(str(next((f[-1] for f in 全 if f[0] == '尺寸' and f[4] == '周長')))) / 2 * F(str(邊[0][-1]))))
+    for f in [f for f in 全 if f[0] == '尺寸比' and f[3] == f[5] and (str(f[8]) not in ('0', ''))]:
+        餘 = [g for g in 全 if g is not f]
+        for 格 in (f[4], f[6]):
+            if 格 == 要[4]:
+                出.append(str(abs(F(str(f[8])))))
+                continue
+            try:
+                出.append(str(_算(要, [*餘, ['尺寸', *f[1:4], 格, f[9], str(abs(F(str(f[8]))))]], 看)))
+            except Exception:
+                pass
+    if (出 := [x for x in 出 if x != str(得)]):
+        看.各份 = [*getattr(看, '各份', []), *出]
 
 def _跟別塊比(要, 全, 看):
     中 = [f for f in 全 if f[0] == '尺寸比' and f[3] != f[5] and (要[3:5] == f[3:5] or 要[3:5] == f[5:7])]
@@ -761,6 +866,12 @@ def _單字名(看, g, 要) -> bool:
 def _問的原句(看) -> str:
     return next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), '')
 
+def _問一段(要, 事們, 看):
+    單 = 看.提過.get(要[5]) if 要[0] == '率' and str(要[6]) == 'x' else None
+    if 單 is None or 單.類 != '單位' or len([f for f in 事們 if f[0] == '切' and f[5] == '等分' and (f[4] == 要[4])]) != 1:
+        return None
+    return ['尺寸', *要[1:3], 要[4], '長', 單.字, 'x']
+
 def _切成幾份(要, 全, 看):
     中 = [f for f in 全 if f[0] == '切' and f[5] == '等分']
     if not 中:
@@ -770,6 +881,7 @@ def _切成幾份(要, 全, 看):
         raise 不接('切了不只一次')
     if 要[0] == '尺寸合' and 要[4] == '兩個' and (f[6] == '2') and (要[5] in ('面積', '體積')):
         return F(_算(_當作問(f[3], *要[5:7], 餘, 看), 餘, 看))
+    要 = _問一段(要, 中, 看) or 要
     if 要[0] != '尺寸':
         raise 不接('切開以後問的不是一塊多大')
     if f[3] == f[4]:
@@ -806,30 +918,74 @@ def _好幾條(要, 事們, 看):
     if 要[4] not in ('長', '高', '寬'):
         return None
     們 = 要[3].split('+') if '+' in 要[3] else [h for h, x in 看.提過.items() if 同名.底名(x.字) == 底]
+    if 們 == [要[3]]:
+        說過 = list(dict.fromkeys((h for f in 事們 if f[0] in ('尺寸', '尺寸比') for h in ((f[3], f[5]) if f[0] == '尺寸比' else (f[3],)) if h in 看.提過)))
+        們 = 說過 if all((同名.底名(看.叫(h)).split()[-1] == 底 for h in 說過)) else 們
     長們 = {f[3]: f for f in 事們 if f[0] == '尺寸' and f[4] == 要[4] and (f[3] in 們)}
     if len(們) < 2:
         return None
     if '合計' not in 看.帳.問法 or 要[4] != '長':
         return (None, 題目沒說('尺寸：有好幾個，問的是哪一個沒說'))
+    if any((f[0] == '尺寸比' for f in 事們)) and all((f[0] in ('尺寸', '尺寸比', '做') and (f[0] == '做' or f[4] == '長') for f in 事們)) and (要[5] != '沒寫'):
+        return (str(sum((F(_算(_當作問(h, '長', 要[5], 事們, 看), 事們, 看)) for h in 們))), '')
     if len(長們) != len(們) or len([f for f in 事們 if f[0] == '尺寸' and f[3] in 們]) != len(們) or any((f[0] not in ('尺寸', '做') for f in 事們)) or (len({法._單數(str(f[5]).lower()) for f in [*長們.values(), 要]} - {'沒寫'}) != 1):
         return (None, '尺寸：不是每一條都說了多長，或單位不一樣，合起來多長還不會算')
     return (str(sum((F(str(f[6])) for f in 長們.values()))), '')
 
 def _算(要, 全, 看, 一塊=False):
+    if (拼 := 拼形狀.算(要, 全, 看, sys.modules[__name__])) is not None:
+        return 拼
+    if 要[0] == '尺寸' and 要[4] not in ('用量', '塗面積', '個數'):
+        全 = [f for f in 全 if not (f[0] == '尺寸' and f[4] == '幾面')]
     if 要[0] == '尺寸' and 要[4] in ('體積', '表面積', '稜和') and (要[3] in 看.提過) and (_頭(看, 要[3], 要) in 法._詞['尖的圓的']):
         raise 不接(f'{看.叫(要[3])} 的{要[4]}還不會算')
     if 要[0] == '尺寸' and 要[4] == '體積' and any((f[0] == '尺寸' and f[4] in ('高', '體積') for f in 全)) and any((_水(f, 看) or (f[0] == '尺寸' and f[4] in ('水深', '水量', '幾分滿')) for f in 全)) and re.search('(?i)\\bdo(?:es)? .+ hold\\b', next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), '')):
         raise 不接('現在裝了多少說了，hold 問的是現在有多少，還是最多裝多少，分不清')
+    原問 = ' '.join((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')))
+    if (得 := _切的錢(要, 全, 看)) is not None:
+        return 得
+    塊們 = [f for f in 全 if f[0] == '佔' and f[5] == '整塊' and str(f[6]).isdigit() and (int(f[6]) > 1)]
+    if 要[0] == '尺寸' and 要[4] == '剩面積' and (len(塊們) == 1) and (塊們[0][3] == 要[3] or not any((f[0] == '尺寸' and f[3] == 要[3] for f in 全))) and (not any((f[0] == '佔' and f is not 塊們[0] for f in 全))):
+        小塊 = [f for f in 全 if f[0] == '尺寸' and f[3] == 塊們[0][4]]
+        餘 = [f for f in 全 if f is not 塊們[0] and f not in 小塊]
+        單 = 要[5] if 要[5] != '沒寫' else next(('square_' + re.sub('^square_', '', f[5]) for f in 餘 if f[0] == '尺寸' and f[3] == 塊們[0][3] and (f[5] != '沒寫')), '沒寫')
+        剩 = F(str(_算(_當作問(塊們[0][3], '面積', 單, 餘, 看), 餘, 看))) - int(塊們[0][6]) * F(str(_算(_當作問(塊們[0][4], '面積', 單, 小塊, 看), 小塊, 看)))
+        if 剩 <= 0:
+            raise 不接('扣掉的比整塊還大')
+        return 剩
+    if 塊們 and (not (要[3] in 看.提過 and '合計' in 看.帳.問法 and (_頭(看, 要[3], 要) == _頭(看, 塊們[0][4])))):
+        raise 不接('扣掉好幾塊一樣的，這種問法還不會算')
+    if 要[4:5] == ['六面']:
+        要, 幾面 = ([*要[:4], '表面積', *要[5:]], [])
+    else:
+        幾面 = [f[-1] for f in 看.帳.事實 if f[0] == '量' and str(看.叫(f[-2])).lower().split()[-1:] in (['face'], ['faces'], ['surface'], ['surfaces'])]
+    if 要[0] == '尺寸' and 要[4] == '表面積' and 幾面 and ({*map(str, 幾面)} != {'6'}):
+        if len(幾面) == 1 and str(幾面[0]).isdigit() and (1 <= int(幾面[0]) < 6) and (要[3] in 看.提過) and (_頭(看, 要[3], 要) == 'cube'):
+            return F(str(_算([*要[:4], '六面', *要[5:]], 全, 看))) * int(幾面[0]) / 6
+        raise 不接(題目沒說(f'尺寸：盒子有六面，問的 {幾面[0]} 面是哪幾面沒說'))
+    if 要[0] == '尺寸' and 要[4] == '體積' and any((f[0] == '尺寸' and f[4] in ('水深', '水量', '幾分滿') for f in 全)) and re.search('(?i)\\b(?:needed|need|take|takes|required|add|added)\\b.* to (?:completely )?fill\\b', 原問):
+        要 = [*要[:4], '空', *要[5:]]
     if 要[0] == '尺寸' and 要[4] == '剩面積' and (要[3] in 看.提過) and (_頭(看, 要[3], 要) == 'floor') and (not any((f[0] == '尺寸' and f[3] == 要[3] for f in 全))):
         房 = {f[3] for f in 全 if f[0] == '尺寸' and f[3] in 看.提過 and (_頭(看, f[3], f) in 法._詞['有地板'])}
         要 = [*要[:3], *房, *要[4:]] if len(房) == 1 else 要
     if 要[0] == '尺寸' and 要[4] == '圍長':
-        全 = [[*f[:4], '缺口', *f[5:]] if f[0] == '尺寸' and f[4] == '寬' and (f[3] in 看.提過) and (_頭(看, f[3], f) in 法._詞['缺口']) and (f[3] not in {g[4] for g in 全 if g[0] == '圍'}) else f for f in 全]
+        全 = [[*f[:4], '缺口', *f[5:]] if f[0] == '尺寸' and f[4] in ('寬', '長') and (f[3] in 看.提過) and 法.是缺口(_頭(看, f[3], f)) and (f[3] not in {g[4] for g in 全 if g[0] == '圍'}) else f for f in 全]
     全 = _放在上面的(要, _兩個一樣(要, 全, 看), 看)
     if (空 := (_還空著(要, 全, 看) or _倒進的(要, 全, 看))):
         要, 全 = (空, [f for f in 全 if f[1] != 要[1]])
     if (v := _剪成幾段(要, 全, 看)) is not None or (v := _切成幾份(要, 全, 看)) is not None:
         return v
+    if 要[0] == '尺寸比' and 要[3] == 要[5] and ('x' in (str(要[7]), str(要[8]))):
+        單 = 要[9] if 要[9] != '沒寫' else next((re.sub('^(?:square|cubic)_', '', f[5]) for f in 全 if f[0] == '尺寸' and f[5] != '沒寫'), '沒寫')
+        別的 = [f for f in 全 if f is not 要 and f[1] != 要[1]]
+        甲, 乙 = (F(f[-1]) if len((說的 := [f for f in 別的 if f[0] == '尺寸' and f[3:5] == [要[3], 格] and (f[5] == 單)])) == 1 and (f := 說的[0]) else F(_算(['尺寸', *要[1:3], 要[3], 格, 單, 'x'], 別的, 看)) for 格 in (要[4], 要[6]))
+        if str(要[7]) == 'x':
+            if str(要[8]) != '0' or not 乙:
+                raise 不接('幾倍再多多少，還不會')
+            return 甲 / 乙
+        if 甲 < 乙 and ' differ?' not in _問的原句(看):
+            raise 不接('問的方向跟大小相反')
+        return abs(甲 - 乙)
     if 要[0] == '尺寸比' and 要[3] != 要[5] and (str(要[7]) == 'x') and (str(要[8]) == '0'):
         單 = next((f[5] for f in 全 if f[0] == '尺寸' and f[3:5] == 要[3:5]), None)
         if 單 is None:
@@ -852,6 +1008,11 @@ def _算(要, 全, 看, 一塊=False):
             if 剩 <= 0:
                 raise 不接('扣掉的比整塊還大')
             return 剩
+    if 要[0] == '尺寸' and 要[3] in 看.提過 and any((f[0] == '尺寸比' for f in 全)) and (not any((要[3] in f[3:6] for f in 全))):
+        同 = {f[3] for f in 全 if f[0] in ('尺寸', '尺寸比') and f[3] in 看.提過 and (_頭(看, f[3], f) == _頭(看, 要[3], 要))}
+        要 = [*要[:3], *同, *要[4:]] if len(同) == 1 else 要
+    if 要[0] == '尺寸' and len((比 := [f for f in 全 if f[0] == '尺寸比' and f[3] != f[5]])) == 1 and (比[0][5] in 看.提過) and (要[3] in (比[0][3], 比[0][5])) and ({f[0] for f in 全} == {'尺寸', '尺寸比'}) and all((f[3] == 比[0][3] for f in 全)) and (not any((f[0] == '尺寸' and (f[3:5] == 要[3:5] or f[4] == 比[0][4]) for f in 全))) and (not _算得出(比[0][3], 全, 看)):
+        raise 不接(題目沒說('拿來比的那一塊多大，沒說'))
     if 要[0] == '尺寸' and (v := _跟別塊比(要, 全, 看)) is not None:
         return v
     if 要[0] == '尺寸' and 要[4] in ('對角甲', '對角乙') and (not any((f[4] in ('對角甲', '對角乙', '面積') for f in 全 if f[0] == '尺寸'))):
@@ -864,13 +1025,16 @@ def _算(要, 全, 看, 一塊=False):
             if 上 * 上 != 方.numerator or 下 * 下 != 方.denominator:
                 raise 不接(題目沒說('對角線開不盡，不是整數也不是分數'))
             return F(上, 下)
-    if 要[0] == '尺寸' and (比們 := [f for f in 全 if f[0] == '尺寸比' and f[3] != f[5] and (f[3] == 要[3])]):
+    if 要[0] == '尺寸' and (not any((f[0] == '尺寸' and f[3:5] == 要[3:5] for f in 全))) and (比們 := [f for f in 全 if f[0] == '尺寸比' and f[3] != f[5] and (f[3] == 要[3] or (f[5] == 要[3] and (not _算得出(要[3], 全, 看))))]):
         自己的 = [f for f in 全 if f[0] == '尺寸' and f[3] == 要[3]]
         for f in 比們:
-            那塊 = [g for g in 全 if g[0] == '尺寸' and g[3] == f[5]]
+            我, 他 = (3, 5) if f[3] == 要[3] else (5, 3)
+            那塊 = [g for g in 全 if g[0] == '尺寸' and g[3] == f[他]]
             單 = next((re.sub('^(?:square|cubic)_', '', g[5]) for g in 那塊 if g[5] != '沒寫'), '沒寫')
             單 = f[9] if F(f[8]) else 單 if 單 == '沒寫' else {'面積': 'square_', '體積': 'cubic_'}.get(f[6], '') + 單
-            自己的.append(['尺寸', *f[1:5], 單, str(_跟別塊比(['尺寸', *f[1:5], 單, 'x'], [f, *那塊], 看))])
+            if 我 == 5 and any((g[4] == f[6] for g in 自己的)):
+                continue
+            自己的.append(['尺寸', *f[1:3], *f[我:我 + 2], 單, str(_跟別塊比(['尺寸', *f[1:3], *f[我:我 + 2], 單, 'x'], [f, *那塊], 看))])
         全 = [*自己的, *(f for f in 全 if f[0] not in ('尺寸', '尺寸比'))]
     全 = [f for f in 全 if f[0] != '尺寸比' or f[3] == f[5]]
     if not 一塊 and (幾 := _有幾塊(要, 全, 看)):
@@ -907,7 +1071,10 @@ def _算(要, 全, 看, 一塊=False):
         前 += 排表.排(換.句([f for f in 事 if f[1].split('.')[0] == 句]), 前)[0]
     單們 = list(換.單們)
     同句 = [看.換(f, 看.帳.填) for f in 看.帳.事實 if f[1].split('.')[0] == 要[1].split('.')[0] and f[1] != 要[1]]
-    新 = 排表.排(換.句([要, *(f for f in 同句 if f[0] == '圍' and 要[0] == '尺寸' and (要[4] == '圍長'))]), 前)[0]
+    圍們 = [f for f in 同句 if f[0] == '圍'] if 要[0] == '尺寸' and 要[4] == '圍長' else []
+    if 要[0] == '尺寸' and 要[4] == '圍長' and (not 圍們) and 圍一圈問.換(_問的原句(看)) and (len((塊們 := {f[3] for f in 事 if f[0] == '尺寸' and f[3] in 看.提過})) == 1):
+        圍們 = [['圍', *要[1:4], *塊們]]
+    新 = 排表.排(換.句([*圍們, 要]), 前)[0]
     if (扣們 := [f for f in 同句 if f[0] == '扣']):
         佔們 = {_頭(看, f[4], f) for f in 事 if f[0] == '佔'}
         if 佔們 != {_頭(看, f[4], f) for f in 扣們}:
@@ -938,13 +1105,21 @@ def _不寫幾個(誰: str) -> str:
     import 數詞
     return ' '.join((w for w in 誰.split() if w.lower() not in 數詞.一到(12)))
 
+def _走那段路(問句: str) -> bool:
+    from 基本.查 import 動作類, 字的用處
+    m = re.search('(?i)\\btake to ([a-z]+) (\\d)?', 問句)
+    return bool(m) and ('通過' in 字的用處(m[1].lower()) or (bool(m[2]) and 動作類(m[1].lower()) == '移動'))
+
 def 換問句(問句: str) -> list:
     import 幾何寫行
     問句 = 幾何寫行.剩下的說法(問句)
     問句 = re.sub('(?i)\\btheir total (area|perimeter|volume)', 'their combined \\1', 問句)
+    問句 = re.sub('(?i)^(how many [a-z]+ of [a-z]+) (?:will|does|would|did) it take(?=\\s*\\?)', '\\1 are needed', 問句.strip())
     多 = [f'{m[2]} is ¿ {m[1]}'] if (m := re.fullmatch('(?i)how (tall|long|high|wide) is ((?:the |his |her )?[a-z]+)\\s*\\?', 問句.strip())) else []
     if (m := re.match('(?i)how many (?:(?:small|such|square|equal|identical) )?([a-z]+)(?: of [a-z]+)? (?:are|can|will|does|did|do)\\b(?!.*\\b(?:in all|in total|altogether|together|left|now|before|already|have)\\b)', 問句.strip())) and (法._單數(m[1].lower()) in _小塊() or re.search('(?i)\\bcan be (?:made|cut)\\b', 問句)):
         多.append(f'it is cut into ¿ {m[1]}')
+    if (兩格 := 一塊地的兩格.換成描述(問句)):
+        多.append(兩格)
     if (m := re.fullmatch('(?i)what is the length of (?:one|a|each) (?:side|edge)( of [a-z ]+?)?( in [a-z]+)?\\s*\\?', 問句.strip())):
         多.append(f"the side{m[1]} is ¿{(m[2] or '')[3:]}" if m[1] else f"its side is ¿{(m[2] or '')[3:]}")
     if (m := re.fullmatch('(?i)what is (?:the (?:sum|total) of their|their (?:combined|total)) (area|perimeter|volume)s?( in [a-z ]+)?\\s*\\?', 問句.strip())):
@@ -960,7 +1135,7 @@ def 換問句(問句: str) -> list:
         多.append(f"the difference in area between {m[2]} and {m[3]} is ¿{(' ' + 單 if 單 else '')}")
     if re.search('(?i)\\bhow much\\b.*\\b(?:costs?|pays?|paid|spends?|spent|charged?)\\b|\\bwhat (?:is|was|will be) the (?:[a-z]+ )*costs?\\b|\\bhow (?:much|many) (?:money|dollars)\\b', 問句) and (not re.search('(?i)\\b(?:each|per|more|less|left|change)\\b', 問句)):
         多.append('the amount for the whole thing is ¿ dollars')
-    elif (m := re.match('(?i)how (?:many ([a-z]+)|(long)) (?:does|will|did|would) (?:it take\\b|(?:one|a) lap\\b.*\\btake\\b)', 問句)) and (m[2] or '時間' in 文法部件.型別(法._單數(m[1].lower()))):
+    elif (m := re.match('(?i)how (?:many ([a-z]+)|(long)) (?:does|will|did|would) (?:it take\\b|(?:one|a) lap\\b.*\\btake\\b)', 問句)) and (m[2] or '時間' in 文法部件.型別(法._單數(m[1].lower()))) and (not _走那段路(問句)):
         多.append('the amount for the whole thing is ¿' + (f' {m[1].lower()}' if m[1] else ''))
     elif (m := re.fullmatch('(?i)how many ([a-z]+)(?: of [a-z]+)? (?:(?:are|is|will be) needed to|(?:does|do|will|would) .+ need(?: to)?)\\b.*\\?', 問句.strip())) and m[1].lower() not in 法._詞['小塊']:
         多.append(f'the amount for the whole thing is ¿ {m[1].lower()}')
@@ -983,4 +1158,8 @@ def 換問句(問句: str) -> list:
         if re.fullmatch('x (?:is|are|remains?)(?: left| remaining| left over| available| uncovered| not covered)?(?: for [a-z ]+)?\\.', s) and re.search('(?i)\\b(?:area|space|land)\\b', 問句):
             s = 'The remaining area is x.'
         出.append(s if s.startswith('x ') else s[0].upper() + s[1:])
+    if (m := re.fullmatch('(?i)what is the (volume|area) in (cubic|square) ([a-z]+)\\s*\\?', 問句.strip())):
+        出.append(f'Its {m[1].lower()} is x {m[2].lower()} {m[3].lower()}.')
+    if (m := re.match('(?i)how many (cubic|square) ([a-z]+)\\b(?!.*\\b(?:left|remain\\w*|more|fewer|less|not|uncovered|each|every|per|empty|one)\\b)(?!.*\\b(?:is|are|was)\\b)', 問句.strip())) and (not 多):
+        出.append(f"Its {('volume' if m[1].lower() == 'cubic' else 'area')} is x {m[1].lower()} {m[2].lower()}.")
     return 出

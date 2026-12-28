@@ -46,6 +46,9 @@ def _問多大(問: str) -> bool:
     return bool({*_說['問多大']} & {g['原形'] for g in [*東西, *分.get('字', [])]})
 
 def 拆問(描述們: list, 問句: str):
+    from 圍鋪的說法 import 裡面一圈, 門算在一圈裡
+    if (換 := (門算在一圈裡(描述們, 問句) or 裡面一圈(描述們, 問句, 不清))):
+        return 換
     靠 = {i: x for i, s in enumerate(描述們) if (x := 靠著的(s))}
     圍 = 圍的問句(問句)
     要 = 要哪幾條(問句) if 圍 else None

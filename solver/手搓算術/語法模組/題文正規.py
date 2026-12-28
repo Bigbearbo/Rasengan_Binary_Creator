@@ -24,9 +24,19 @@ _編 = {k: re.compile(v) for k, v in 切句模式.items()}
 句號可換 = frozenset(('舊', '舊單空白', '舊前瞻大寫', '舊前瞻大寫數', '舊前瞻大寫零九', '舊前瞻錢數', '舊前瞻錢數引號', '舊稱謂', '舊稱謂前瞻錢數', '舊稱謂前瞻錢數括號', '舊稱謂St前瞻錢數引號'))
 _題號 = re.compile('^\\s*(?:(?:Q|Question|Problem|Exercise|No\\.|#)\\s*)?(?:\\(\\d{1,4}\\)|\\d{1,4}\\s*[.):、])\\s+(?=[\\"“\'‘]?[A-Z$])')
 
+def 去重音(題: str) -> str:
+    import unicodedata
+    if 題.isascii() or re.search('[一-鿿]', 題):
+        return 題
+    return ''.join((拆[0] if len((拆 := unicodedata.normalize('NFD', c))) == 2 and 拆[0].isascii() and 拆[0].isalpha() and unicodedata.combining(拆[1]) else c for c in 題))
+
 def 去條列(q: str) -> str:
     們 = list(re.finditer('(?:^|(?<=[.!?] ))(\\d{1,2})\\. (?=[A-Z])', q))
     return re.sub('(?:^|(?<=[.!?] ))\\d{1,2}\\. (?=[A-Z])', '', q) if len(們) > 1 and [int(m[1]) for m in 們] == list(range(1, len(們) + 1)) else q
+
+def 去幾元(q: str) -> str:
+    q = re.sub('\\bHow many dollars (do|does|did) ([^?.]+?) cost\\?(?=\\s*$)', 'How much \\1 \\2 cost?', q)
+    return re.sub(', in dollars(?=\\?\\s*$)', '', q) if re.search('\\$|\\bdollars?\\b', q[:q.rfind(',')]) and 'cent' not in q else q
 
 def 去題號(q: str) -> str:
     m = _題號.match(q)

@@ -66,4 +66,8 @@ def 加顯示(題, 原):
     for k in ('答句', '答句自檢', '答句自檢說明'):
         if k in 句:
             r[k] = 句[k]
+    if r.get('餘'):
+        r['額外'] = f"餘 {r['餘']}" + (f' {u}' if u else '')
+        if r.get('答句'):
+            r['答句'] = r['答句'].rstrip('.') + f", with {r['餘']} left over."
     return r

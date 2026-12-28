@@ -249,6 +249,9 @@ def _上位類說(a, 名):
         return '疑'
     return '否' if any((a == 正(x) or _直接是(a, x) for x in e.get('不是', []))) else None
 
+def 同一刀(甲: str, 乙: str) -> bool:
+    return any((正(甲) in 塊 and 正(乙) in 塊 and (正(甲) != 正(乙)) for e in _事實().get('分割', {}).values() if isinstance(e, dict) for 塊 in e.get('塊們', ())))
+
 def 並列(甲: str, 乙: str) -> bool:
     return any(({正(甲), 正(乙)} <= {正(x) for x in e.get('並列', [])} for e in _事實()['上位類'].values() if isinstance(e, dict)))
 
@@ -258,6 +261,16 @@ def 總稱怎麼說(小: str, 大: str):
         return None
     a = 正(小)
     return True if a == 稱 or _上位類是(a, 稱) else {'疑': '疑', '否': False}.get(_上位類說(a, 稱))
+
+def 一起叫什麼(甲: str, 乙: str) -> str:
+    from 基本 import 查
+    from 大類小類 import 是一種
+    算 = lambda 小, 大: (說 := 總稱怎麼說(小, 大)) is True or (說 is None and 是一種(小, 大))
+    們 = [大 for 大 in 查.用處的字('一大類的') if 算(甲, 大) and 算(乙, 大)]
+    if 'fruit' in 們 and 'tree' in 們:
+        們.remove('tree')
+    小的 = [x for x in 們 if not any((y != x and 是一種(y, x) for y in 們))]
+    return 小的[0] if len(小的) == 1 else ''
 
 @lru_cache(None)
 def 是另一塊(a: str, b: str) -> bool:

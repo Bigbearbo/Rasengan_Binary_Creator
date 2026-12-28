@@ -182,7 +182,7 @@ def _攤開(看, f, 抄=True):
             底.append((['混', g[1], g[2], g[3], g[4], g[5]], ['有']))
     if len(帳.單們) > 1:
         raise 分不清('單位不一樣，還不會換')
-    if any((g[0] == '量' and 看.叫(g[4]).lower() in _表['單位'] for g in 看.帳.事實 if 'x' not in 攤(g))) and any((r[0] in ('成', '到成', '問成') for _, r in 述 + 問)):
+    if any((g[0] == '量' and 看.叫(g[4]).lower() in _表['單位'] for g in 看.帳.事實 if 'x' not in 攤(g))) and any((r[0] in ('成', '到成', '問成', '問份') for _, r in 述 + 問)):
         raise 分不清('只說幾公升、沒說裝什麼，算不出幾成')
     帳.字 = lambda f: 看.叫(f[4]) if f[1] in 量號 else _混帳.字(帳, f)
     量號 = {g[1] for g in 看.帳.事實 if g[0] in ('量', '裝載')}
@@ -240,13 +240,13 @@ class 混(一種):
         f = 述[0][0] if 述 else 要
         帳, 杯, 問, 處們 = _攤開(看, f)
         同 = [x for x in 問 if x[0][1] != 要[1]]
-        if 種 == '問成':
+        if 種 in ('問成', '問份'):
             名 = _料名(帳.字(要))
             if 名 not in 帳.杯們[杯] or 名 in getattr(帳, '補過', ()):
                 return (None, f'這一杯沒說有多少 {名}')
             if not 述:
                 事們 += 帳.行
-            return (f"100 * {帳.格(杯, 名)} / ({' + '.join((帳.格(杯, n) for n in 帳.杯們[杯]))})", '')
+            return (f"{('100 * ' if 種 == '問成' else '')}{帳.格(杯, 名)} / ({' + '.join((帳.格(杯, n) for n in 帳.杯們[杯]))})", '')
         if 種 == '問量':
             if _料名(帳.字(要)) not in 帳.杯們[杯] or _料名(帳.字(要)) in getattr(帳, '補過', ()):
                 return (None, '這一杯沒說有這種東西')

@@ -150,7 +150,7 @@ def 比的to(句) -> list:
     return 出
 
 def 每幾個配幾個(句) -> list:
-    if (m := re.match(f'(?P<頭>[Ff]or every )(?P<a>\\d+) (?P<甲>{_一種}?)(?: in [a-z ]+?)?,? there (?:are|is) (?P<b>\\d+) (?P<乙>{_一種})(?P<尾>[.!])$', 句)):
+    if (m := re.match(f'(?P<頭>[Ff]or every )(?P<a>\\d+) (?P<甲>{_一種}?)(?: in [a-z ]+?)?,? there (?:are|is) (?P<b>\\d+) (?P<乙>{_一種}?)(?P<尾>(?: (?:at|in|on) the [a-z]+)?[.!])$', 句)):
         甲, 乙, 起, 前 = ('甲', '乙', 0, [('There are ', None)])
     elif (m := re.match(f'(?P<前>.*?\\b(?:[Tt]here are|has|have|had) )(?P<a>\\d+) (?P<甲>{_一種}) for every (?P<b>\\d+) (?P<乙>{_一種})(?P<尾>[.!]| in )', 句)):
         甲, 乙, 起, 前 = ('甲', '乙', m.end('前'), [])
@@ -277,10 +277,63 @@ def 除外說法一致(題: str) -> str:
     return 題
 
 def 如果問(題: str) -> str:
-    return re.sub('\\bIf ([^.?]+?), (how [^.?]+\\?)$', lambda m: f'{m[1][0].upper()}{m[1][1:]}. {m[2][0].upper()}{m[2][1:]}', 題)
+    m = re.search('\\bIf (?![^.?]* (?:had|were|would|instead)\\b)([^.?]+?), (how [^.?]+\\?)$', 題)
+    if not m:
+        return 題
+    說過 = f' {m[1]}. '.lower() in f' {題[:m.start()]} '.lower()
+    return f"{題[:m.start()]}{('' if 說過 else m[1][0].upper() + m[1][1:] + '. ')}{m[2][0].upper()}{m[2][1:]}"
 
 def 上午下午(句) -> list:
     return [(m.start(1), m.end(1), [(m[1].upper(), m.start(1))]) for m in re.finditer('(?<=\\d )(am|pm)\\b', 句)]
+_放滿 = re.compile('(?i)\\b(?P<是>was|were|is|are) (?:[a-z]+ly )?(?P<動>[a-z]+) (?P<介>with|into) (?=(?P<數>\\d[\\d,]*|x|[a-z]+(?:-[a-z]+)?) (?!more\\b|other\\b|additional\\b)[a-z]+)')
+
+def _是過去分詞(字: str) -> bool:
+    import 詞形
+    原 = 詞形.動詞原形(字.lower())
+    return bool(原) and 原 != 字.lower() and (not 字.lower().endswith(('ing', 's')))
+
+def _不是人(字: str) -> bool:
+    import 詞形
+    from 基本 import 多義的
+    return 字.islower() and 字 not in ('he', 'she', 'they', 'we', 'you', 'who', 'everyone', 'each') and ('人' not in 多義的.候選(詞形.幹(字) or 字))
+
+def 被放滿(句) -> list:
+    import 詞形
+    from 基本 import 多義的
+    from 基本.共用 import 表
+    出 = []
+    for m in _放滿.finditer(句):
+        原 = 詞形.動詞原形(m['動'].lower())
+        前 = re.findall('[A-Za-z]+', 句[:m.start()])
+        if not _是數(m['數']) and m['數'] != 'x' or (原 not in 表()['放滿的動作' if m['介'] == 'with' else '切成的動作'] and (not (m['介'] == 'with' and _是過去分詞(m['動']) and 前 and _不是人(前[-1]) and (原 not in 表()['with是對象的動作'])))):
+            continue
+        if m['介'] == 'into' and (m['是'].lower() in ('is', 'are') or re.search('\\d', 句[:m.start()]) or (not 前) or ('食物' not in 多義的.候選(詞形.幹(前[-1].lower()) or 前[-1].lower()))):
+            continue
+        有 = {'was': 'had', 'were': 'had', 'is': 'has', 'are': 'have'}[m['是'].lower()]
+        出.append((m.start(), m.end() - 1, [(有, m.start('是'))]))
+    return 出
+_地方在前 = re.compile('^[A-Z][a-z]+ (?i:the|a|an|his|her|their|its|my|our|this|that|each) (?P<處>(?:[a-z]+ )?(?!was\\b|were\\b)[a-z]+) (?P<動>(?:(?:was|were) )?(?P<末>[a-z]+)) (?=(?P<數>\\d[\\d,]*|[a-z]+(?:-[a-z]+)?) (?!more\\b|other\\b|additional\\b|of\\b)[a-z]+)')
+
+def _地方動詞(句, 介們):
+    import 詞形, 移轉字
+    from 基本 import 多義的
+    from 基本.共用 import 表
+    m = _地方在前.match(句)
+    if not m or 句.split()[0].lower() not in 介們 or (not _是數(m['數'])) or (not _是過去分詞(m['末'])) or (移轉字.動詞表().get((原 := 詞形.動詞原形(m['末']))) and 原 not in 移轉字.字['放進去']):
+        return None
+    if m['處'].split()[-1] in 表()['代名詞'] or {'時間', '活動'} & {t for w in m['處'].split() for t in 多義的.候選(詞形.幹(w) or w)}:
+        return None
+    return m
+
+def 地方在前(句) -> list:
+    from 基本.共用 import 表
+    m = _地方動詞(句, 表()['裝得下的介詞'])
+    return [(m.start('動'), m.end('動'), [('were', m.start('動'))])] if m else []
+
+def 旁邊在前(句) -> tuple:
+    from 基本.共用 import 表
+    m = _地方動詞(句, {*表()['在的介詞']} - {*表()['裝得下的介詞'], 'between', 'through', 'past', 'among', 'across'})
+    return m.span('動') if m else ()
 
 def 裝滿時(句) -> list:
     return [y for m in re.finditer('\\b(holds?|contains?)(?= \\S+ [a-z]+)[^.,;]*?((?:,? when| if) (?:it is |they are )?(?:completely )?full)(?=[.,])', 句) for y in ((m.start(1), m.end(1), [('can ', None), (re.sub('s$', '', m[1]), m.start(1))]), (m.start(2), m.end(2), []))]
@@ -332,6 +385,23 @@ def 第幾和第幾(句) -> list:
             出.append((m.start('名'), m.end('名'), [(單, m.start('名'))]))
     return 出
 
+def 句尾的編號(句) -> list:
+    return [(m.start(), m.start(), [(' ', None)]) for m in re.finditer('(?<=[a-z] [A-Z])\\.$', 句) if re.search('\\b([A-Z][a-z]+) [A-Z](?:,| and)', 句)]
+
+def 一個樣子一份(句) -> list:
+    from 份與整體 import _詞 as 樣表
+    from 基本.共用 import 表
+    出 = []
+    for m in re.finditer('\\b(?P<列>[A-Za-z]+(?:, [A-Za-z]+)*,? and [A-Za-z]+) (?P<名>[a-z]+)\\b', 句):
+        字們 = [k for k in re.finditer('[A-Za-z]+', m['列']) if k[0] != 'and']
+        樣 = [k[0].lower() for k in 字們]
+        if len({*樣}) != len(樣) or not (any(({*樣} <= {*組} for 組 in 樣表['互斥組'].values())) or all((k[0][0].isupper() and k[0].lower() in 表()['時間字'] for k in 字們))) or (not _是多數(m['名'])) or re.search('(?i)(?:\\d|\\b(?:a|an|' + _或(數詞.整數詞()) + ')) $', 句[:m.start()]):
+            continue
+        if len(樣) == 2 and (not re.search('\\d[\\d.,]*\\d? and \\$?\\d[\\d.]*(?: [a-z]+)*(?=[.,?])', 句)):
+            continue
+        出 += [(迄, 迄, [(' ', None), (m['名'], m.start('名'))]) for k in 字們[:-1] for 迄 in [m.start('列') + k.end()]]
+    return 出
+
 def 還有多久(句) -> list:
     return [(m.end(1), m.end(1), [(' are there', None)]) for m in re.finditer('\\b([Hh]ow many [a-z]+)(?= (?:until|till|before) (?:the|his|her|their|my|our|[A-Z])[^,]*\\?$)', 句)]
 
@@ -340,6 +410,27 @@ def 另外多付(句) -> list:
 
 def 用錢付(句) -> list:
     return [(m.start(1), m.end(1), [('with', m.start(1))]) for m in re.finditer('\\b(?:pays?|paid|paying) (using)(?= )', 句)]
+
+def 比完又說一次(句) -> list:
+    誰 = '(?:[A-Z][a-z]+(?: and [A-Z][a-z]+)?|he|she|they|it|(?:the|his|her|their) [a-z]+(?: [a-z]+)?)'
+    if (m := (re.search(f'\\b(?P<前>[a-z]+) \\$?\\d[^,;]* than (?:{誰}|an? [a-z]+(?: [a-z]+)?|[A-Z][a-z]+ [A-Z])(?P<掉> (?P=前))(?=[.?!]?$)', 句) or re.search(f'\\b(?:has|have|had)\\b[^,;]* than {誰}(?P<掉> (?:has|have|had))(?=[.?!]?$)', 句))):
+        return [(m.start('掉'), m.end('掉'), [])]
+    if (m := re.search('^(?:[^,;]*, )?(?P<誰>[A-Z][a-z]+|He|She|They)\\b[^,;]*? (?P<動>[a-z]+) [^,;]* than (?P<掉>(?P<又>he|she|they|[A-Z][a-z]+) (?P=動) )(?=(?:on|in|at|last|yesterday|the day)\\b)', 句)):
+        if m['又'][0].islower() or m['又'] == m['誰']:
+            return [(m.start('掉'), m.end('掉'), [])]
+    return []
+
+def 存的錢(句) -> list:
+    if len(re.findall('\\d[\\d,.]*', 句)) != 1:
+        return []
+    錢 = '(?:\\$ ?\\d[\\d,]*(?:\\.\\d+)?|\\d[\\d,]*(?:\\.\\d+)? dollars)'
+    if (m := (re.search(f'(?<=\\b(?:has|had) )(?P<一>{錢})(?P<尾> (?:in|of) (?:(?:his|her|their) )?savings)(?=[.?!]?$)', 句) or re.search(f'(?<=\\bhave )(?P<一>{錢})(?P<尾> (?:in|of) (?:their )?savings)(?=[.?!]?$)', 句))):
+        return [(m.start('尾'), m.end('尾'), [])]
+    if (m := re.search(f'\\b(?:has|had|have) (?P<掉>(?:an? (?:total )?balance|savings|a savings) of )(?={錢}[.?!]?$)', 句)):
+        return [(m.start('掉'), m.end('掉'), [])]
+    if (m := re.match(f"(?P<誰>[A-Z][a-z]+)(?P<掉>'s (?:total )?savings (?P<是>are|were|is|was|total|totaled)) (?={錢}[.?!]?$)", 句)):
+        return [(m.start('掉'), m.end('掉'), [(' ', None), ('had' if m['是'] in ('were', 'was', 'totaled') else 'has', m.start('是'))])]
+    return []
 
 def 鈔票(句) -> list:
     import 問句讀法
@@ -429,10 +520,17 @@ def 零度以下(句) -> list:
     return [(m.start(), m.end(), [('-' + m[1] + ' ', m.start(1)), (m[2], m.start(2))]) for m in re.finditer('(?i)(?<![-\\d.])\\b(\\d[\\d.]*) (degrees?(?: celsius| fahrenheit)?) below (?:zero|0)\\b(?! degrees)', 句)]
 _列 = re.compile('\\b(?P<列>\\d[\\d.]*(?:, \\d[\\d.]*)*,? and )(?P<末>\\d[\\d.]*) (?P<物>[a-z]+/[a-z]+|[a-z]+(?: per [a-z]+)?(?: of [a-z]+)?)\\b(?P<再> [a-z]+\\b)?')
 
+@lru_cache(maxsize=1)
+def _字列():
+    字 = _或(數詞.整數詞())
+    字 = f'(?:{字})(?:-(?:{字}))?'
+    return re.compile(f'\\b(?P<列>{字}(?:, {字})+,? and )(?P<末>{字}) (?P<物>[a-z]+/[a-z]+|[a-z]+(?: per [a-z]+)?(?: of [a-z]+)?)\\b(?P<再> [a-z]+\\b)?')
+
 def 共用的名詞(句) -> list:
     import 詞形
+    from 補省略 import _量形 as 量形
     出 = []
-    for m in _列.finditer(句):
+    for m in [*_列.finditer(句), *_字列().finditer(句)]:
         首, 物 = (m['物'].split()[0], m['物'])
         if m['再'] and m['物'] == 首 and _是修飾(首) and _是多數(m['再'].strip()):
             首, 物 = (m['再'].strip(), m['物'] + m['再'])
@@ -440,11 +538,12 @@ def 共用的名詞(句) -> list:
             continue
         if re.search('(?i)\\b(?:between|from|ages?|grades?|pages?|numbers?|rooms?|chapters?) $', 句[:m.start()]) or ((詞形.幹(首) or 首) == 首 and 首 not in _單複同形() and (m['物'] not in _縮())):
             continue
-        for n in re.finditer('\\d[\\d.]*', m['列']):
+        多高 = m['再'] if m['再'] and m['再'].strip() in 量形 else ''
+        for n in re.finditer('\\d[\\d.]*' if m['列'][0].isdigit() else '\\b(?!and\\b)[a-z]+(?:-[a-z]+)?', m['列']):
             迄 = m.start() + n.end()
             if 句[m.start() + n.start() - 1:m.start() + n.start()] == '$':
                 continue
-            出.append((迄, 迄, [(' ' + _縮().get(物, 物), None)]))
+            出.append((迄, 迄, [(' ' + _縮().get(物, 物) + 多高, None)]))
     return 出
 
 def _是多數(字: str) -> bool:

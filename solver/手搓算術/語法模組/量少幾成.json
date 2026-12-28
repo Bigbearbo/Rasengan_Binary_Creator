@@ -1,6 +1,9 @@
 {
  "說明": "量少幾成.py 用（視窗Claude 12-23）。加動詞、加量名加一個字就好，不用改程式；動詞寫原形，詞形自動展開。",
  "降": [
+  "slip",
+  "slide",
+  "tumble",
   "decrease",
   "drop",
   "fall",
@@ -12,6 +15,7 @@
   "sink"
  ],
  "升": [
+  "rebound",
   "increase",
   "rise",
   "grow",

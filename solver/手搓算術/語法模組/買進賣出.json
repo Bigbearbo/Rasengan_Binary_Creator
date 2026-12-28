@@ -1,0 +1,138 @@
+{
+ "說明": "買進賣出.py 用的字（視窗opus2號 2026-12-27）。每一格是幾種說法，前後自動加字界；要多認一種說法就加一個。問的那幾格照順序比，先中先算。",
+ "進": [
+  "costs?",
+  "costing",
+  "cost price",
+  "purchase (?:cost|price)",
+  "spen(?:t|ds?)",
+  "acquisition cost",
+  "bu(?:y|ys|ying)",
+  "bought",
+  "purchas(?:e|es|ed|ing)",
+  "pa(?:y|ys|id|ying)"
+ ],
+ "賣": [
+  "(?:re-?)?sells?",
+  "(?:re-?)?selling",
+  "(?:re-?)?sold",
+  "sale (?:price|proceeds)",
+  "br(?:ings?|ought) in",
+  "receive[sd]?",
+  "charge[sd]?",
+  "takes? in"
+ ],
+ "差": [
+  "loss",
+  "profit",
+  "gain",
+  "more than (?:it|its|the) cost",
+  "less than (?:it|its|the)? ?cost",
+  "lower",
+  "higher",
+  "short"
+ ],
+ "其餘": [
+  "rest",
+  "remaining",
+  "remainder",
+  "others",
+  "leftovers?",
+  "what (?:is|was) left",
+  "un[a-z]+ed",
+  "unbroken"
+ ],
+ "壞了": [
+  "breaks?",
+  "broken?",
+  "dies?",
+  "died",
+  "spoil(?:s|ed|t)?",
+  "damaged",
+  "stolen",
+  "rot(?:s|ted|ten)?",
+  "melt(?:s|ed)?",
+  "wilt(?:s|ed)?",
+  "crack(?:s|ed)?",
+  "ruined",
+  "burn(?:s|ed|t)?",
+  "go(?:es)? bad",
+  "went bad"
+ ],
+ "留著": [
+  "keeps?",
+  "kept",
+  "sets? aside",
+  "saves?",
+  "saved",
+  "reserves?",
+  "reserved"
+ ],
+ "問賺本幾成": [
+  "percent(?:age)? of (?:the |his |her |its )?(?:costs?|cost price|purchase price) (?:does|did) (?:he|she|it|they|the [a-z]+|[A-Z][a-z]+) (?:lose|make|gain|earn)",
+  "(?:profit|gain|loss)(?: (?:is|was))?(?: as)? (?:what |a )?percent(?:age)? of (?:the |his |her |its |their )?(?:costs?|cost price|purchase price|buying price|original price|purchase cost|amount paid)",
+  "(?:what )?percent(?:age)? of (?:the |his |her |its |their )?(?:costs?|cost price|purchase price|buying price) (?:is|was) (?:the |his |her |its |their |this )?(?:profit|gain|loss)",
+  "percent(?:age)? (?:profit|gain|loss)\\b",
+  "(?:profit|gain|loss) percent(?:age)?\\b"
+ ],
+ "問賺賣幾成": [
+  "(?:profit|gain|loss)(?: (?:is|was))?(?: as)? (?:what |a )?percent(?:age)? of (?:the |his |her |its |their )?(?:selling price|sale price|sales?|revenue|price it (?:is |was )?sold for)",
+  "(?:what )?percent(?:age)? of (?:the |his |her |its |their )?(?:selling price|sale price|sales?|revenue) (?:is|was) (?:the |his |her |its |their |this )?(?:profit|gain|loss)"
+ ],
+ "問一個賺": [
+  "profit (?:on|for|from) (?:each|every|one)",
+  "profit per",
+  "(?:make|earn|gain)s? (?:on|per|from) (?:each|every|one)"
+ ],
+ "問利": [
+  "profit",
+  "gain(?:s|ed)?",
+  "earnings after",
+  "after (?:subtracting|paying|deducting|covering|taking out) (?:the |all |its )?(?:costs?|expenses)",
+  "(?:revenue|sales|income) exceeds? (?:the )?(?:total )?costs?",
+  "how much (?:money )?(?:does|did|do|will) [a-z ]+? (?:make|earn)(?! from sell)\\b",
+  "more (?:money )?(?:does|did|do) [a-z ]+? (?:take in|bring in|collect|receive|earn) than"
+ ],
+ "問虧": [
+  "lose",
+  "loss",
+  "lost"
+ ],
+ "問總收": [
+  "revenue",
+  "total sales",
+  "sales total",
+  "take in",
+  "collect(?:ed)?",
+  "proceeds",
+  "income",
+  "(?:does|did|do|will) [a-z ]+? (?:receive|get)(?! for\\b| from\\b)",
+  "comes? (?:in )?from the sales?",
+  "(?:receives?|gets?|got|makes?|earns?) from (?:the |its |these |those )?(?:sales?|selling)"
+ ],
+ "問總花": [
+  "total cost",
+  "pay for all",
+  "spend",
+  "spent",
+  "cost of all"
+ ],
+ "問賣價": [
+  "(?:should|must|does|did|will|would|can) (?:he|she|it|they|[A-Z][a-z]+|the [a-z]+) sell",
+  "selling price (?:gives?|makes?|will|would|earns?)",
+  "sell(?:ing)? (?:price|for)",
+  "sold(?: for)?",
+  "sale price",
+  "(?:buyer|customer) pays?",
+  "(?:received?|get|gets|got) (?:from|for)\\b.*",
+  "does it sell"
+ ],
+ "問進價": [
+  "cost price",
+  "purchase price",
+  "pa(?:y|id)(?: for)?",
+  "cost (?:the|him|her)",
+  "original cost",
+  "buy it for"
+ ]
+}

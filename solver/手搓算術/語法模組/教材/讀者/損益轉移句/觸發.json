@@ -1,0 +1,90 @@
+{
+ "名": "損益轉移句",
+ "種": "讀者",
+ "序": 18,
+ "先於敘": true,
+ "說明": "逐句辨識原子商業損益、溶液稀釋、百後加減與兩人移轉平衡事實，交模擬教材 損益轉移 無題型分支增量展開",
+ "讀句函式": "規則:讀",
+ "依賴": [
+  "損益轉移"
+ ],
+ "題文": [
+  "(?i)\\b(?:buys?|bought|purchased?|pays?|paid|sells?|sold|profit|discount|solution|pure\\s+water|original\\s+number|give|hand|transfer)\\b"
+ ],
+ "事實格式": "逐句輸出原子事實（進貨／售出／剩餘件／箱裝／單件成本／原售價／折扣／批折總收／溶液／濃度／加純水／百後加減／兩人持有）交 損益轉移 展開",
+ "詞表": {
+  "買入動詞": [
+   "buys",
+   "buy",
+   "bought",
+   "purchases",
+   "purchase",
+   "purchased",
+   "pays",
+   "pay",
+   "paid"
+  ],
+  "賣出動詞": [
+   "sells",
+   "sell",
+   "sold"
+  ],
+  "單價詞": [
+   "each",
+   "apiece",
+   "per"
+  ],
+  "給出動詞": [
+   "give",
+   "hand",
+   "transfer",
+   "pass",
+   "send"
+  ],
+  "剩餘詞": [
+   "remaining",
+   "rest",
+   "other",
+   "leftover"
+  ]
+ },
+ "倍詞表": {
+  "twice": 2,
+  "double": 2,
+  "two times": 2,
+  "three times": 3,
+  "triple": 3,
+  "four times": 4,
+  "five times": 5
+ },
+ "百分詞表": {
+  "five": 5,
+  "ten": 10,
+  "fifteen": 15,
+  "twenty": 20,
+  "twenty-five": 25,
+  "thirty": 30,
+  "forty": 40,
+  "fifty": 50
+ },
+ "問型": {
+  "問移轉": [
+   "(?i)^how\\s+many\\s+[a-z]+\\s+(?:must|should|does\\s+[A-Z][a-z]+\\s+need\\s+to)\\b"
+  ],
+  "問利潤": [
+   "(?i)\\bprofit\\b"
+  ],
+  "問原單價": [
+   "(?i)\\boriginal\\s+(?:selling\\s+)?price\\b"
+  ],
+  "問新濃度": [
+   "(?i)\\bpercent(?:age)?\\b"
+  ],
+  "問原數": [
+   "(?i)\\boriginal\\s+number\\b"
+  ],
+  "問加水": [
+   "(?i)\\bhow\\s+many\\s+(?:liters?|ml|gallons?)\\s+of\\s+(?:pure\\s+)?water\\b"
+  ]
+ }
+}

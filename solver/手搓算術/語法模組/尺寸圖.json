@@ -117,6 +117,7 @@
  "面": [
   "page",
   "garden",
+  "bed",
   "floor",
   "wall",
   "field",
@@ -301,7 +302,8 @@
  "圓": [
   "circle",
   "disk",
-  "disc"
+  "disc",
+  "semicircle"
  ],
  "三角": [
   "triangle"
@@ -531,6 +533,40 @@
   "paint",
   "gravel",
   "concrete"
+ ],
+ "圓周率前": [
+  "use pi =",
+  "use pi as",
+  "use pi equal",
+  "using pi =",
+  "using pi as",
+  "take pi =",
+  "take pi as",
+  "take pi to be",
+  "let pi =",
+  "let pi equal",
+  "let pi be",
+  "take the value of pi as",
+  "take the value of pi to be",
+  "pi =",
+  "pi is"
+ ],
+ "圓周率後": [
+  "for pi",
+  "as pi",
+  "for the value of pi",
+  "as the value of pi",
+  "as the value for pi",
+  "as an approximation of pi",
+  "as an approximation for pi"
+ ],
+ "繞一圈多長": [
+  "distance around",
+  "length around",
+  "distance all the way around",
+  "distance around the outside of",
+  "distance around the edge of",
+  "length of the boundary of"
  ],
  "一圈": [
   "one lap around it is",
@@ -1035,6 +1071,33 @@
   "item",
   "solid"
  ],
+ "拼出來的": {
+  "_說明": "拼形狀.py 用（視窗opus4號 12-26）：圓柱＝底的圓×高；圓錐＝圓柱÷3；半圓＝圓÷2；沒蓋子的＝六面少一面",
+  "圓柱": [
+   "cylinder",
+   "cylindrical",
+   "can",
+   "pipe",
+   "drum",
+   "silo"
+  ],
+  "圓錐": [
+   "cone",
+   "conical",
+   "cone-shaped"
+  ],
+  "半圓": [
+   "semicircle",
+   "semicircular",
+   "half-circle"
+  ],
+  "沒蓋子的": [
+   "open",
+   "open-top",
+   "lidless",
+   "topless"
+  ]
+ },
  "尖的圓的": [
   "pyramid",
   "cone",
@@ -1070,5 +1133,53 @@
   "large",
   "larger",
   "big"
+ ],
+ "圍名禁": [
+  "around",
+  "along",
+  "surrounding",
+  "surrounds",
+  "enclosing",
+  "encloses"
+ ],
+ "圍斷": [
+  "is",
+  "was",
+  "are",
+  "were",
+  "measures",
+  "measured",
+  "has",
+  "had",
+  "takes",
+  "took",
+  "needs",
+  "needed",
+  "uses",
+  "used",
+  "totals",
+  "total"
+ ],
+ "圍禁": [
+  "wide",
+  "width",
+  "high",
+  "height",
+  "tall",
+  "deep",
+  "depth",
+  "thick",
+  "thickness",
+  "each",
+  "every",
+  "per"
+ ],
+ "圍量長": [
+  "measures",
+  "measured",
+  "length",
+  "totals",
+  "total",
+  "were"
  ]
 }

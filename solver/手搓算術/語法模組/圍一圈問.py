@@ -4,6 +4,9 @@ import 尺寸句 as 法
 
 def 換(問句: str) -> list:
     問 = re.sub('\\s+', ' ', 問句.strip().rstrip('?').strip())
+    問 = re.sub('(?i) (?:exactly |just )?once(?= around\\b)|(?<=\\bgo) (?:exactly|completely|entirely)(?= around\\b)', '', 問)
+    if (m := re.fullmatch('(?i)how many ([a-z]+) is it (?:all the way )?around ((?:the|his|her|this) [a-z ]+)', 問)):
+        return [f'it is ¿ {m[1]} around {m[2]}']
     字們 = re.findall('[a-z]+', 問.lower())
     物 = next((w for w in 字們 if w in 法._詞['圍物']), None)
     單 = re.match('(?i)how many ([a-z]+) of ', 問) or re.search('(?i) in ([a-z]+)$', 問)

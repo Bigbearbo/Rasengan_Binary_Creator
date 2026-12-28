@@ -1,0 +1,88 @@
+{
+ "說明": "免運.py 用的字（視窗opus2號 2026-12-28；從 滿多少才免運.py 搬來，那支是視窗opus5號寫的）。每一格是幾種說法，要多認一種就加一個。",
+ "運": [
+  "shipping",
+  "delivery",
+  "ships?",
+  "postage",
+  "handling"
+ ],
+ "接著說的": [
+  "otherwise",
+  "smaller",
+  "other",
+  "all other"
+ ],
+ "訂單": [
+  "orders?",
+  "purchases?"
+ ],
+ "是": [
+  "is",
+  "are",
+  "totals?",
+  "costs?",
+  "of",
+  "worth",
+  "that (?:is|are|cost)"
+ ],
+ "比它少": [
+  "below",
+  "under",
+  "less than",
+  "smaller than"
+ ],
+ "超過": [
+  "over",
+  "above",
+  "more than"
+ ],
+ "滿": [
+  "at least"
+ ],
+ "以上": [
+  "or (?:more|over|above)",
+  "and (?:up|over|above)"
+ ],
+ "免": [
+  "free",
+  "unless",
+  "no (?:shipping|delivery)",
+  "waived"
+ ],
+ "不碰": [
+  "discount",
+  "coupon",
+  "tax",
+  "percent",
+  "members?",
+  "express",
+  "overnight",
+  "returns?"
+ ],
+ "問付": [
+  "pays?",
+  "paid",
+  "charged?",
+  "total",
+  "in all",
+  "altogether",
+  "cost",
+  "spends?",
+  "owes?"
+ ],
+ "問別的": [
+  "each",
+  "per",
+  "save",
+  "left",
+  "change",
+  "tip"
+ ],
+ "問東西": [
+  "(?:before|without|not including|excluding) (?:the |any )?(?:[a-z]+ )?(?:shipping|delivery|fee)"
+ ],
+ "問還差": [
+  "how much more"
+ ]
+}

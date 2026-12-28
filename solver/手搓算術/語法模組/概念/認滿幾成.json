@@ -1,0 +1,18 @@
+{
+ "說明": "概念/認滿幾成.py 用（視窗opus1號 2026-12-26）。一項是一個角色的各種說法，加說法就加字。",
+ "桶": "tank|barrel|container|pool|bucket|jug|bottle|cistern|reservoir|tub|vat|pot|drum|cooler|pitcher|vase|jar|aquarium|bathtub|cylinder|thermos|pond|can|kettle|mug|bowl|canteen|carafe|vat|dispenser|flask|keg|trough|sink|cup|glass|hot tub",
+ "量": "liters?|litres?|gallons?|milliliters?|quarts?|pints?|cups?|ounces?|cubic (?:meters?|feet)|L|mL",
+ "幾成是滿的": "\\b(?:full|fills?|filled|occup(?:y|ies|ied)|takes? up|contains?|holds?)\\b",
+ "幾成是空的": "\\b(?:empty|unfilled)\\b",
+ "裝滿是多少": "\\b(?:capacity|when (?:it is )?(?:completely )?(?:full|filled)|can hold|holds up to|has room for|at most|holds?)\\b",
+ "加": "\\b(?:add(?:ed|s|ing)?|pour(?:s|ed|ing)? (?:in|into)|(?:flow|run|pump|pip|stream|gush)(?:s|es|ed|ing)? (?:in|into)|(?:flows?|runs?|pumped|piped|pours?) (?:[a-z ]+ )?into (?:it|the)|enter(?:s|ed)?|put(?:s|ting)? in(?:to)?|water is (?:added|pumped in|poured in)|(?:hose|tap|faucet) (?:that is )?running|fills? it at|rain(?:fall)? adds)\\b",
+ "減": "\\b(?:remov(?:ed|es?|ing)|(?<!the )drain(?:s|ed|ing)?|leak(?:s|ed|ing)?|(?:flow|run|pump|pip|pour)(?:s|es|ed|ing)? out|drawn?|draws? out|drawn out|tak(?:es|en|ing) out|(?:uses?|used|using)(?! an? )|drinks?|drank|empties|evaporat(?:es|ed)|ladles?|scoops?|spills?|pours? [^.]*(?:into (?:cups|glasses|mugs|bowls)|onto)|bottled|poured [a-z]+ at a rate|empties the|siphons?|sells?|burns?)\\b",
+ "全滿": "\\b(?:(?:it|the [a-z ]+|this [a-z]+|which) (?:is|becomes|became|was) (?:now )?(?:then )?(?:completely |totally |exactly )?full|(?:fills?|filled|to fill) (?:it|the [a-z ]+) (?:up )?(?:completely|all the way|to the (?:top|brim)))\\b",
+ "問裝滿": "\\b(?:capacity|(?:can|does|will|could) [a-z' ]*?holds?)\\b",
+ "問多久": "\\b(?:how long|how many (?:seconds|minutes|hours)|time (?:required|needed|it takes))\\b",
+ "問還要多少": "\\b(?:more|needed|needs?|until (?:it|the [a-z]+) is full|to (?:completely )?fill|to top|refill|to the (?:brim|top))\\b",
+ "不碰": "\\b(?:dimensions?|cm|centimeters?|\\d [a-z]+ long|wide|deep|depth|height|base|twice|each|another|the other|second|two tanks|cost|costs)\\b|\\$",
+ "問有多少": "\\b(?:how (?:many|much)|volume|amount|what quantity)\\b",
+ "時間單位": "second|minute|hour",
+ "界": "[,;] (?:and |but |then |while |so )*|\\s(?:and|but|while|before|after|then|when) (?=(?:then |also )?(?:it|is|the|he|she|they|her|his|an?|uses?|adds?|water|there|[A-Z]|\\d))"
+}

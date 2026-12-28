@@ -47,6 +47,9 @@ for _g, _ws in _詞['互斥組'].items():
 _集 = {k: {根(w) for w in _詞[k]} for k in ('不可數', '錢', '通稱', '真類', '人稱', '部件', '單個部件', '持', '養', '留', '活動', '取用', '失補', '得補', '收到', '賺付', '單選動', '染', '離開', '看到', '處理', '吃喝', '向誰拿', '被動不明', '平均詞', '成人', '靜動', '小孩')}
 _近 = [{根(w) for w in g} for g in _詞['互斥同邊']]
 
+def 哪幾種分法(字: str) -> set:
+    return {*_組.get(根(字), ())}
+
 def 互斥(甲: str, 乙: str) -> bool:
     a, b = (根(甲), 根(乙))
     return a != b and (bool(_組.get(a, set()) & _組.get(b, set())) or any(({a, b} <= set(g) for g in _詞['互斥_點名'].values()))) and (not any(({a, b} <= g for g in _近)))
@@ -1352,7 +1355,8 @@ def 表文(z, v) -> tuple:
     格 = lambda x: 物[z.名[x][1]]
     點 = lambda x: f'{x}.{格(x)}'
     出 = [f"名 {k} = {字.replace(' ', '_')} ; 量" for k, (字, _) in z.名.items()]
-    出 += [f'名 {k} = {o} ;' + (' 物' if o in _集['不可數'] else ' 可數 不可分') for o, k in 物.items()]
+    有小數 = {z.名[r[1]][1] for r in z.行 if r[0] == '量' and getattr(r[2], 'denominator', 1) != 1}
+    出 += [f'名 {k} = {o} ;' + (' 物' if o in _集['不可數'] or o in 有小數 else ' 可數 不可分') for o, k in 物.items()]
     for r in z.行:
         出.append({'量': lambda: f't0 量({r[1]}, {格(r[1])}, {r[2]})', '和': lambda: f"t0 加總({', '.join((點(x) for x in [r[1], *r[2]]))})", '倍': lambda: f't0 率({點(r[1])}, {點(r[2])}, {格(r[1])}, {r[3]})' if 格(r[1]) != 格(r[2]) else f't0 比較({r[1]}, {r[2]}, {格(r[1])}, 倍 {r[3]})', '差': lambda: f't0 比較({r[1]}, {r[2]}, {格(r[1])}, 差 {r[3]})', '率': lambda: f't0 率({點(r[1])}, {點(r[2])}, {格(r[1])}, {r[3]})'}[r[0]]())
     return ('\n'.join(出 + [f'問 {點(v)}']), {k: 點(k) for k in z.名})

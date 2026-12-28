@@ -21,6 +21,11 @@ def 名(詞, 行們) -> str:
     修 = [d['修'].lower() for d in sorted(語.取欄(行們, '修'), key=lambda d: int(d['位'] or 0)) if d['號'] == 詞['號'] and d['修'].lower() not in 字['不算名字的形容']]
     return ' '.join([*修, 詞['原字'] if 詞['型別'] == '人' and 詞['原字'][:1].isupper() and 詞['原形'][:1].isupper() else _單(詞)])
 
+def _名帶前字(詞, 行們) -> str:
+    沒讀 = {d['號'] for d in 語.取欄(行們, '沒讀')}
+    前 = [d['原字'].lower() for d in 語.取欄(行們, '字') if d['號'] in 沒讀 and d['位'] and (int(d['位']) + len(d['原字']) + 1 == int(詞['位']))]
+    return ' '.join([*前, 名(詞, 行們)])
+
 def _比值(行們, 詞們) -> tuple:
     if len((比的 := [n for n in 語.取欄(行們, '數') if n['怎麼跟'] == '比' and n['跟'] in 詞們])) > 1:
         return ([n['值'] for n in 比的], 比的)
@@ -104,6 +109,8 @@ def _照比(行們, 詞們) -> list:
         return _混(行們, 詞們, 比, 比數, 他數, 動) + 清
     if any((d['原形'] not in (*_有, *_分) and d not in 領 for d in 動)):
         raise _不懂('照比例做了什麼，讀不懂')
+    if len(of) == 1 and (not 他數) and (not 共) and (len((配們 := [n['跟'] for n in 比數 if n['怎麼跟'] == '比' and n['跟'] in 詞們])) == len(比) == len({*配們}) > 1) and (of[0]['誰'] in 配們):
+        return _寫([_名帶前字(詞們[h], 行們) for h in 配們], 比, '東西', 比數) + 清
     if len(of) == 1 and 詞們[of[0]['誰']]['單複'] == '多':
         if 他數 and 他數 != 幾個:
             raise _不懂('比的那句還說了別的數')

@@ -1,0 +1,67 @@
+{
+ "說明": "一句話裡疊了好幾層（1 more than 7 times the number of bats he has），誰先算的參考值：數字大的先算。使用者 2026-12-26 19:41：「應該是有固定的套路，找出來寫好順序，有錯再改，可以寫個優先序參考數值，再沒寫誰先時用參考值」。題目自己寫了先後（then、after that、the result）就聽題目的，不查這裡。錯了改這張表，不改程式。兩個一樣大＝兩種都說得通，兩個答案不一樣就不答。（視窗opus3號）",
+ "參考值": {
+  "補充": 90,
+  "一堆": 80,
+  "幾倍": 70,
+  "多少": 50,
+  "並列": 30,
+  "合計": 10
+ },
+ "例": {
+  "補充": "the number of bats he has：he has 是在說哪些 bats",
+  "一堆": "Ann and Ben together、the sum of a number and 2、half of the rest",
+  "幾倍": "7 times、twice、half、one-third、20% of",
+  "多少": "1 more than、4 fewer than、plus 3",
+  "並列": "and、逗號",
+  "合計": "問句的 in total"
+ },
+ "一堆的字": [
+  "together",
+  "combined",
+  "altogether"
+ ],
+ "接著做的字": [
+  "then",
+  "next",
+  "after that",
+  "finally",
+  "now"
+ ],
+ "動作": {
+  "double": [
+   "倍",
+   2
+  ],
+  "triple": [
+   "倍",
+   3
+  ],
+  "quadruple": [
+   "倍",
+   4
+  ],
+  "halve": [
+   "倍",
+   "1/2"
+  ],
+  "add": [
+   "多"
+  ],
+  "subtract": [
+   "少"
+  ],
+  "take away": [
+   "少"
+  ],
+  "remove": [
+   "少"
+  ],
+  "multiply": [
+   "倍"
+  ],
+  "divide": [
+   "分"
+  ]
+ }
+}

@@ -101,6 +101,13 @@ def 數是(d: dict, 用: str) -> bool:
         return 用 == '一個' and d.get('怎麼跟') == '一份'
     return _是(d['原字'], 用) or _是(d['值'], 用)
 
+def 是一個字(字: str) -> bool:
+    return 字 == '一' or _是(字.lower(), '一個')
+
+def 主人是一個(料, 號) -> list:
+    數們 = [n for n in 料.數 if n['跟'] == 號]
+    return 數們 if len(數們) == 1 and (數是(數們[0], '一個') or 數們[0]['原字'] == '一') else []
+
 @lru_cache(None)
 def _動的上層(動: str, 幾個: int) -> tuple:
     from 詞網帳 import wn
@@ -135,6 +142,8 @@ class 查行:
     def 全部(self, 種, **條件) -> list:
         if 種 not in self._存:
             self._存[種] = 取全(self.行們, 種)
+        if not 條件:
+            return list(self._存[種])
         if (沒有 := [k for k in 條件 if k not in 語.格式()['欄'][種]]):
             raise 缺欄(f"「{種}」沒有「{'、'.join(沒有)}」這一欄，有的是 {'、'.join(語.格式()['欄'][種])}")
         return [d for d in self._存[種] if all((d[k] == v for k, v in 條件.items()))]
@@ -175,7 +184,8 @@ class 查行:
     @staticmethod
     def 正名(單位: str) -> str:
         import 單位換算
-        return 單位換算.單位(單位.lower()).english[0]
+        u = 單位換算.單位(單位.lower())
+        return u.english[0] if u else 單位.lower()
 
     def 裝著(self, 號, 單位: str) -> bool:
         return self.型別(號) == '容器' or self.量什麼(單位) == '容量'

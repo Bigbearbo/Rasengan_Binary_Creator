@@ -22,3 +22,11 @@ for q, a in 題:
     if k == '錯' or '看' in sys.argv:
         print(k, v, '標', a, '|', q[:120])
 print(c)
+import 平均幹
+import re
+for 串, 期望 in [('-5, -2, -2 and 1', ['-5', '-2', '-2', '1']), ('59.5, -1.5 and 2', ['59.5', '-1.5', '2']), ('−2, 2 and 8', ['-2', '2', '8'])]:
+    表, _ = 平均幹.寫(['The numbers are ' + 串 + '.', 'What is the mean?'])
+    assert re.findall('量 q\\d+ = (\\S+)', 表) == 期望, 表
+for 串 in ('1-5', '1–5', '5 - 2', 'minus 2', '- 3', '--2', 'A-5', 'negative two'):
+    assert 平均幹.寫(['The numbers are ' + 串 + ', 2 and 8.', 'What is the mean?']) is None, 串
+print('平均幹帶號數列 3、讓位 8 通過')

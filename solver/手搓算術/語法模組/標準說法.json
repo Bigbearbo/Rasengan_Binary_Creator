@@ -533,6 +533,89 @@
    "換": "all but {3} of {1} {2}"
   },
   {
+   "狀態": "說法=最少要幾個",
+   "例": "What is the minimum number of buses needed to transport 278 students?／Find the smallest whole number of buses that can carry them all. → How many buses are needed to …",
+   "式": "^(?:What (?:is|was|would be)|[A-Z][a-z]+(?: out)?) the (?:minimum|smallest|least|fewest|lowest)(?: possible)?(?: whole)? number of ([a-z]+(?: (?!needed|required|necessary|that|to)[a-z]+)?)(?: that (?:is|are))?(?: (?:needed|required|necessary))?(?: (?:to|that (?:can|could|will)) ([a-z]+ (?:(?! so )[^?.])+))?(?: so [^?.]+)?[.?]$",
+   "換": "How many {1} are needed{要2}?"
+  },
+  {
+   "狀態": "說法=要幾趟",
+   "例": "How many trips will the elevator have to make? → How many trips are needed?",
+   "題式": "\\b(?:at a time|(?:per|each|every) trip|(?:hold|carr|seat)[a-z]* (?:up to |at most )?\\d)",
+   "問不含": "\\b(?:day|week|hour|month)s?\\b",
+   "式": "^How many (trips|rides) (?:must|should|will|would|does|do|did) .+? (?:(?:have|need) to )?(?:make|take)\\?$",
+   "換": "How many {1} are needed?"
+  },
+  {
+   "狀態": "說法=剩下沒裝",
+   "例": "How many cookies will be left unpacked?／are not packed? → are left over",
+   "式": "^How many ([a-z]+(?: [a-z]+)?) (?:are|were|will be|would be|remain|will remain) (?:left )?(?:unpacked|unboxed|unbagged|not packed|not (?:in|put into) (?:a|any) [a-z]+)\\?$",
+   "題式": "\\b(?:[Pp]ack|[Pp]ut|[Pp]lac|[Dd]ivid|[Ss]ort|[Hh]old|[Bb]ag|[Bb]ox)",
+   "換": "How many {1} are left over?"
+  },
+  {
+   "狀態": "說法=裝滿幾個",
+   "例": "How many full bags does he have? → can he fill",
+   "式": "^How many (?:full|complete) ([a-z]+) (?:does|did|will) ([A-Za-z]+(?: [a-z]+)?) have\\?$",
+   "題式": "\\b(?:into|in) (?:[a-z]+ )?(?:bags|boxes|packs|crates|cartons|baskets|trays|bundles|groups) of \\d",
+   "換": "How many full {1} can {2} make?"
+  },
+  {
+   "狀態": "說法=每次",
+   "例": "How many mornings are needed to collect 1728 eggs at this rate? → How many mornings does it take to …",
+   "式": "^How many (seconds|minutes|hours|days|mornings|afternoons|evenings|nights|weeks|months|years) (?:are|were|will be) (?:needed|required|necessary) to ([^?]+?)(?: at (?:this|that|the same) (?:rate|speed|pace))?\\?$",
+   "換": "How many {1} does it take to {2}?"
+  },
+  {
+   "狀態": "說法=全部幾個一起",
+   "例": "All 133 children must travel at the same time. → There are 133 children.",
+   "式": "^All (\\d+) ([a-z]+) (?:must|have to|need to|want to|should|will) [a-z ]+ (?:at the same time|at once|together|in one trip)\\.$",
+   "換": "There are {1} {2}."
+  },
+  {
+   "狀態": "說法=坐得下",
+   "例": "A van has room for 16 children. → holds 16 children",
+   "中": true,
+   "不看是誰": true,
+   "式": "\\bhas (?:room|space|seats) for (\\d+)\\b",
+   "換": "holds {1}"
+  },
+  {
+   "狀態": "說法=讀書",
+   "例": "reads 20% of the book → reads 1/5 of the book",
+   "中": true,
+   "不看是誰": true,
+   "式": "\\b(reads?) (\\d+(?:\\.\\d+)?%) of\\b",
+   "換": "{1} {分2} of"
+  },
+  {
+   "狀態": "說法=讀書",
+   "例": "finishes 1/4 of a book → reads 1/4 of the book",
+   "中": true,
+   "不看是誰": true,
+   "題式": "\\b(?:book|novel|story|magazine|pages)\\b",
+   "式": "\\b(?:finishes|finished|completes|completed) (\\d+/\\d+|\\d+%|half|(?:a|one) (?:quarter|third|half)) of (the|his|her|it|a|an)\\b",
+   "換": "reads {1} of {2}"
+  },
+  {
+   "狀態": "說法=還沒讀的",
+   "例": "How many unread pages are there?",
+   "式": "^How many unread pages are (?:there|left)(?: (?:in|of) (?:the|his|her) (?:book|novel))?\\?$",
+   "換": "How many pages are unread?"
+  },
+  {
+   "狀態": "說法=幾個的幾分之幾",
+   "例": "A gardener has planted 7/12 of 288 bulbs. → There are 288 bulbs. A gardener has planted 7/12 of the bulbs.",
+   "式": "^([A-Z][A-Za-z ]*?[a-z]) (\\d+/\\d+|\\d+%|half|(?:a|one|two|three) (?:quarters?|thirds?|fifths?|halves)) of (\\d+) ([a-z]+(?: [a-z]+)?)\\.$",
+   "換": "There are {3} {4}. {1} {2} of the {4}."
+  },
+  {
+   "狀態": "說法=問有幾個",
+   "例": "Find the number of bulbs already planted. → How many bulbs are planted?",
+   "式": "^(?:What (?:is|was)|[A-Z][a-z]+(?: out)?) the number of ([a-z]+)(?: (?:that (?:are|were)|already))+ ([a-z]+(?:ed|en|ld|ught|wn))[.?]$",
+   "換": "How many {1} are {2}?"
+  },
+  {
    "狀態": "說法=問有幾個",
    "例": "What is the number of apples? → How many apples are there?",
    "式": "^What (is|was) the (?:total )?number of ([a-z]+)\\?$",
@@ -1207,6 +1290,313 @@
    "式": "^((?:There (?:are|were)|[A-Z][a-z]+ (?:has|had)|(?:An?|The) [a-z]+ (?:has|had)) \\d+ [a-z]+) (?:going|coming|traveling|who are going|who are coming|who need|who want) [^,.\\d]+\\.$",
    "題式": "\\b[Ee]ach [a-z]+ (?:(?:can|will|could) )?(?:carry|carries|hold|holds|seat|seats|fit|fits|take|takes) \\d",
    "換": "{1}."
+  },
+  {
+   "狀態": "說法=裝得下就是裡面有",
+   "例": "How many folders fit on 9 identical shelves?",
+   "式": "^How many ([a-z]+(?: [a-z]+)?) (?:can |will |would )?fit (in|on|into|inside) (\\d+ [^,?]+)\\?$",
+   "不看是誰": true,
+   "換": "How many {1} are in {3}?"
+  },
+  {
+   "狀態": "說法=幾個要多少錢",
+   "例": "What is the cost of 11 notebooks?",
+   "式": "^What (?:is|was|would be|will be) the (?:total )?(?:cost|price) of (\\d+ (?:[a-z]+ ){0,2}[a-z]+s)\\?$",
+   "換": "How much do {1} cost?"
+  },
+  {
+   "狀態": "說法=做幾小時賺多少",
+   "例": "Mia earns $48 for 4 hours of tutoring.",
+   "中": true,
+   "式": "\\b(earns?|earned|makes?|made|gets? paid|got paid) (\\$ ?\\d[\\d.,]*|\\d[\\d.,]* dollars?) for (\\d[\\d.]* (?:hours?|days?|weeks?))(?: of [a-z]+)?(?=[.,])",
+   "換": "{1} {2} in {3}"
+  },
+  {
+   "狀態": "說法=照一樣的快慢",
+   "例": "A factory produces 105 toys in 5 days at a steady daily pace.",
+   "中": true,
+   "式": " at an? (?:steady|constant|uniform|even) (?:hourly|daily|weekly) (?:pace|rate|speed)(?=[.,?])",
+   "換": ""
+  },
+  {
+   "狀態": "說法=分完剩下",
+   "例": "How many loose beads are left?",
+   "式": "^How many (?:spare|loose|extra|odd|single) ([a-z]+) (?:are left(?: over)?|will be left(?: over)?|are there|remain|will remain)\\?$",
+   "題式": "(?i)\\b(?:of \\d+|equally|evenly|\\d+ [a-z]+ each)\\b",
+   "換": "How many {1} are left over?"
+  },
+  {
+   "狀態": "說法=分完剩下",
+   "例": "How many bricks remain unlaid?",
+   "式": "^How many ([a-z]+(?: [a-z]+)?) (?:are left|will be left|were left|remain|will remain|are|will be) un(?:packed|boxed|bagged|bundled|assigned|distributed|laid|grouped|placed|shelved|shared|stacked|mounted|packaged|paired|seated|sorted|arranged|divided)\\?$",
+   "題式": "(?i)\\b(?:of \\d+|equally|evenly|\\d+ [a-z]+ each)\\b",
+   "換": "How many {1} are left over?"
+  },
+  {
+   "狀態": "說法=分完剩下",
+   "例": "How many students are left without a team?",
+   "式": "^How many ([a-z]+(?: [a-z]+)?) (?:are|were|will be) (?:left )?(?:without an? [a-z]+|(?:left )?out(?: of the (?:full |complete )?[a-z]+)?|left over for the [a-z]+)\\?$",
+   "題式": "(?i)\\b(?:of \\d+|equally|evenly|\\d+ [a-z]+ each)\\b",
+   "換": "How many {1} are left over?"
+  },
+  {
+   "狀態": "說法=分完剩下",
+   "例": "How many eggs remain outside the full cartons?",
+   "式": "^How many ([a-z]+(?: [a-z]+)?) (?:remain|are|are left|will be|will remain) outside (?:of )?(?:the |any )?(?:full|complete|completed|filled|whole) [a-z]+\\?$",
+   "題式": "(?i)\\b(?:of \\d+|equally|evenly|\\d+ [a-z]+ each)\\b",
+   "換": "How many {1} are left over?"
+  },
+  {
+   "狀態": "說法=分完剩下",
+   "例": "How many shells do not make a full jar?",
+   "式": "^How many ([a-z]+(?: [a-z]+)?) (?:do|did|will|can|could) ?not (?:fit (?:in|into|on|onto)|make|fill|form|go (?:in|into|on|onto)) (?:the |a |any )?(?:full|complete|completed|filled|whole) [a-z]+\\?$",
+   "題式": "(?i)\\b(?:of \\d+|equally|evenly|\\d+ [a-z]+ each)\\b",
+   "換": "How many {1} are left over?"
+  },
+  {
+   "狀態": "說法=分完剩下",
+   "例": "How many cards sit in the partially filled sleeve?",
+   "式": "^How many ([a-z]+(?: [a-z]+)?) (?:sit|go|are|are put|are placed|will be|will go|end up) (?:in|on|into|onto) the (?:last )?(?:(?:partially|partly) (?:filled|full)|partial|incomplete) [a-z]+\\?$",
+   "題式": "(?i)\\b(?:of \\d+|equally|evenly|\\d+ [a-z]+ each)\\b",
+   "換": "How many {1} are left over?"
+  },
+  {
+   "狀態": "說法=分完剩下",
+   "例": "After filling as many complete cartons as possible, how many cupcakes are left?",
+   "式": "^After (?:filling|making|packing|forming) as many (?:full|complete|completed|filled|whole) [a-z]+ as possible, how many ([a-z]+) (?:are left(?: over)?|remain|will be left(?: over)?)\\?$",
+   "題式": "(?i)\\b(?:of \\d+|equally|evenly|\\d+ [a-z]+ each)\\b",
+   "換": "How many {1} are left over?"
+  },
+  {
+   "狀態": "說法=分完剩下",
+   "例": "How many roses remain after filling as many full vases as possible?",
+   "式": "^How many ([a-z]+) (?:are left(?: over)?|remain|will be left(?: over)?) after (?:filling|making|packing|forming) as many (?:full|complete|completed|filled|whole) [a-z]+ as possible\\?$",
+   "題式": "(?i)\\b(?:of \\d+|equally|evenly|\\d+ [a-z]+ each)\\b",
+   "換": "How many {1} are left over?"
+  },
+  {
+   "狀態": "說法=餘數就是剩下",
+   "例": "What is the remainder when 83 pencils are divided equally among 12 boxes?",
+   "式": "^What is the remainder when (\\d+) ([a-z]+s) are (?:divided|shared|split) (?:equally |evenly )?(among|between|into) (\\d+ [a-z]+)\\?$",
+   "換": "{1} {2} are divided equally {3} {4}. How many {2} are left over?"
+  },
+  {
+   "狀態": "說法=排成一組一組",
+   "例": "Thirty-nine students form teams of 5 players each.",
+   "式": "^((?:[A-Z][a-z]+(?:-[a-z]+)?(?: hundred(?: [a-z-]+)?)?|\\d+) [a-z]+) form ((?:full |complete |equal )?[a-z]+s) of (\\d+)(?: [a-z]+)?(?: each)?\\.$",
+   "換": "{1} are put into {2} of {3}."
+  },
+  {
+   "狀態": "說法=排成一組一組",
+   "例": "Sixty-seven chairs are lined up in full rows of 9 chairs.",
+   "中": true,
+   "式": "\\b(are|were) (?:lined up|set up|arranged) in (?=(?:full |complete |equal )?[a-z]+s of \\d)",
+   "換": "{1} put into "
+  },
+  {
+   "狀態": "說法=平均發出去",
+   "例": "Sixty-four tickets are handed out equally to 7 volunteers as whole numbers.",
+   "中": true,
+   "式": "\\b(are|were) (?:handed out|given out|passed out|given) (equally|evenly) to (\\d+ [a-z]+)(?: as whole numbers)?(?=[.,])",
+   "換": "{1} shared {2} among {3}"
+  },
+  {
+   "狀態": "說法=排成一組一組",
+   "例": "Forty-seven books are placed equally onto shelves holding 6 books each.",
+   "中": true,
+   "式": " (?:equally|evenly) (into|onto|in|on) ([a-z]+s) holding (\\d+ [a-z]+) each",
+   "換": " {1} {2} of {3} each"
+  },
+  {
+   "狀態": "說法=最少要幾個",
+   "例": "What is the minimum number of racks needed for 77 bicycles?",
+   "式": "^(?:What (?:is|was|would be)|[A-Z][a-z]+(?: out)?) the (?:minimum|smallest|least|fewest|lowest)(?: possible)?(?: number of)? ([a-z]+(?: (?!needed|required|necessary)[a-z]+)?) (?:needed|required|necessary)(?: (?:for|to (?:hold|seat|carry|fit)) (\\d+ [a-z]+))\\s*[?.]$",
+   "換": "How many {1} are needed for {2}?"
+  },
+  {
+   "狀態": "說法=最少要幾個",
+   "例": "Find the fewest jars needed.",
+   "式": "^(?:What (?:is|are)|[A-Z][a-z]+(?: out)?) the (?:fewest|smallest number of|least number of) ([a-z]+(?: (?!needed|required|necessary)[a-z]+)?) (?:needed|required|necessary)\\s*[?.]$",
+   "換": "How many {1} are needed?"
+  },
+  {
+   "狀態": "說法=最少要幾個",
+   "例": "At least how many vans are required?",
+   "式": "^At (?:least|minimum),? how many ([a-z]+(?: [a-z]+)?) (?:are|will be) (?:needed|required|necessary)( [^?]+)?\\?$",
+   "換": "How many {1} are needed{2}?"
+  },
+  {
+   "狀態": "說法=最少要幾個",
+   "例": "How many trips at minimum are needed for 44 people?",
+   "中": true,
+   "式": "(?<=How many )([a-z]+(?: [a-z]+)?) at (?:minimum|least|a minimum) (?=are (?:needed|required))",
+   "換": "{1} "
+  },
+  {
+   "狀態": "說法=最少要幾個",
+   "例": "How many cartons are required so no jar is left out?",
+   "式": "^How many ([a-z]+(?: [a-z]+)?) (?:are|will be) (?:needed|required|necessary) so [^?]+\\?$",
+   "換": "How many {1} are needed?"
+  },
+  {
+   "狀態": "說法=最少要幾個",
+   "例": "How many pizzas must be ordered at minimum?",
+   "式": "^How many ([a-z]+(?: [a-z]+)?) must (?:be (?:ordered|bought|purchased|used|rented|reserved)|(?:he|she|they|(?:the|a|an) [a-z]+) (?:order|buy|purchase|use|rent|reserve))(?: at (?:minimum|least|a minimum))?\\?$",
+   "題式": "\\b(?:[Ee]ach|[Ee]very|[Ii]n [a-z]+s of|holds?|that hold)\\b",
+   "換": "How many {1} are needed?"
+  },
+  {
+   "狀態": "說法=最少要幾個",
+   "例": "Markers are sold in packs of 6. How many packs must a teacher buy to have at least 35 markers?",
+   "式": "^How many ([a-z]+) must (?:he|she|they|[A-Z][a-z]+|(?:the|a|an) [a-z]+) buy to (?:have|get) (?:at least )?(\\d+ [a-z]+)\\?$",
+   "換": "How many {1} are needed to hold {2}?"
+  },
+  {
+   "狀態": "說法=一包一包賣",
+   "例": "Markers are sold in packs of 6.",
+   "式": "^([A-Z][a-z]+s) (?:are sold|come|are packed|are only sold) in ([a-z]+s) of (\\d+)\\.$",
+   "問含": "(?i)\\b(?:needed|required|necessary|need|needs|must|minimum|fewest|least|smallest)\\b",
+   "換": "Each {單2} holds {3} {小1}."
+  },
+  {
+   "狀態": "說法=最多裝幾個",
+   "例": "No crate can hold more than 7 melons.",
+   "式": "^No (?:single )?([a-z]+) (?:can |may |will )?(?:hold|holds|seat|seats|sleep|sleeps|carry|carries|fit|fits|take|takes) more than (\\d+ [a-z]+)\\.$",
+   "換": "Each {1} can hold at most {2}."
+  },
+  {
+   "狀態": "說法=最多裝幾個",
+   "例": "Ninety-two chairs must be arranged in rows of at most 14 chairs.",
+   "式": "^((?:\\d+|[A-Z][a-z]+(?:-[a-z]+)?(?: hundred(?: [a-z]+(?:-[a-z]+)?)?)?) [a-z]+) (?:must be|are|need to be|will be) (?:arranged|placed|put|packed|set|sorted) (in|into) ([a-z]+s) (?:of|holding|that hold) (?:at most|up to|no more than) (\\d+) ([a-z]+)(?: each)?\\.$",
+   "問含": "(?i)\\b(?:needed|required|necessary|need|needs|must|minimum|fewest|least|smallest)\\b",
+   "換": "There are {1}. Each {單3} holds {4} {5}."
+  },
+  {
+   "狀態": "說法=最多裝幾個",
+   "例": "A gardener picked 52 peaches and puts at most 7 peaches in a basket.",
+   "式": "^([A-Z][a-z' ]* \\d+ (?:[a-z]+ )?[a-z]+) and (?:puts?|packs?|places?|fits?) (?:at most|up to|no more than) (\\d+ [a-z]+) (?:in|into|on) (?:a|each|every) ([a-z]+)\\.$",
+   "問含": "(?i)\\b(?:needed|required|necessary|need|needs|must|minimum|fewest|least|smallest)\\b",
+   "換": "{1}. Each {3} holds {2}."
+  },
+  {
+   "狀態": "說法=幾個人要坐幾輛",
+   "例": "Sixty-five tourists are crossing a lake, and each boat holds up to 9 people.",
+   "式": "^((?:\\d+|[A-Z][a-z]+(?:-[a-z]+)?(?: hundred(?: [a-z]+(?:-[a-z]+)?)?)?) (?:people|students|children|kids|campers|hikers|tourists|fans|guests|passengers|visitors|adults|teachers|boys|girls|scouts|players|travelers|workers|employees|friends|members)(?: and (?:\\d+|[A-Z][a-z]+(?:-[a-z]+)?(?: hundred(?: [a-z]+(?:-[a-z]+)?)?)?) (?:people|students|children|kids|campers|hikers|tourists|fans|guests|passengers|visitors|adults|teachers|boys|girls|scouts|players|travelers|workers|employees|friends|members))?) (?:are|were) (?:crossing|traveling|travelling|staying|riding|going|coming|waiting|taking|visiting|attending|camping|sleeping|eating|sitting) [^,.\\d]+, and each ([a-z]+) (?:can )?(?:hold|holds|seat|seats|sleep|sleeps|carry|carries|fit|fits|take|takes) (?:up to |at most )?(\\d+ [a-z]+)\\.$",
+   "問含": "(?i)\\b(?:needed|required|necessary|need|needs|must|minimum|fewest|least|smallest)\\b",
+   "換": "There are {1}. Each {2} holds {3}."
+  },
+  {
+   "狀態": "說法=幾個人要坐幾輛",
+   "例": "Fifty-eight campers are staying in cabins that sleep 9 people each.",
+   "式": "^((?:\\d+|[A-Z][a-z]+(?:-[a-z]+)?(?: hundred(?: [a-z]+(?:-[a-z]+)?)?)?)) ((?:people|students|children|kids|campers|hikers|tourists|fans|guests|passengers|visitors|adults|teachers|boys|girls|scouts|players|travelers|workers|employees|friends|members)) (?:(?:are|were) (?:crossing|traveling|travelling|staying|riding|going|coming|waiting|taking|visiting|attending|camping|sleeping|eating|sitting)(?: in| on| by)?|need rides in|need) ([a-z]+s) that (?:each )?(?:can )?(?:hold|holds|seat|seats|sleep|sleeps|carry|carries|fit|fits|take|takes) (?:up to |at most )?(\\d+) (?:people|passengers|persons|[a-z]+)(?: each)?\\.$",
+   "問含": "(?i)\\b(?:needed|required|necessary|need|needs|must|minimum|fewest|least|smallest)\\b",
+   "換": "There are {1} {2}. Each {單3} holds {4} {2}."
+  },
+  {
+   "狀態": "說法=幾個人要坐幾輛",
+   "例": "Sixty-two students and 11 teachers are traveling by minibus.",
+   "式": "^((?:\\d+|[A-Z][a-z]+(?:-[a-z]+)?(?: hundred(?: [a-z]+(?:-[a-z]+)?)?)?) (?:people|students|children|kids|campers|hikers|tourists|fans|guests|passengers|visitors|adults|teachers|boys|girls|scouts|players|travelers|workers|employees|friends|members)(?: and (?:\\d+|[A-Z][a-z]+(?:-[a-z]+)?(?: hundred(?: [a-z]+(?:-[a-z]+)?)?)?) (?:people|students|children|kids|campers|hikers|tourists|fans|guests|passengers|visitors|adults|teachers|boys|girls|scouts|players|travelers|workers|employees|friends|members))?) (?:are|were) (?:crossing|traveling|travelling|staying|riding|going|coming|waiting|taking|visiting|attending|camping|sleeping|eating|sitting) [^,.\\d]+\\.$",
+   "題式": "\\b[Ee]ach [a-z]+ (?:can )?(?:hold|holds|seat|seats|sleep|sleeps|carry|carries|fit|fits|take|takes) (?:up to |at most )?\\d",
+   "問含": "(?i)\\b(?:needed|required|necessary|need|needs|must|minimum|fewest|least|smallest)\\b",
+   "換": "There are {1}."
+  },
+  {
+   "狀態": "說法=幾個人要坐幾輛",
+   "例": "A banquet has 74 guests, and each table seats up to 10 guests.",
+   "式": "^([^,]*\\d+ (?:[a-z]+ )?[a-z]+),? and each ([a-z]+) (?:can )?(?:hold|holds|seat|seats|sleep|sleeps|carry|carries|fit|fits|take|takes) (?:up to |at most )(\\d+ [a-z]+)\\.$",
+   "問含": "(?i)\\b(?:needed|required|necessary|need|needs|must|minimum|fewest|least|smallest)\\b",
+   "換": "{1}. Each {2} holds {3}."
+  },
+  {
+   "狀態": "說法=一個裝得下幾個",
+   "例": "A warehouse has 95 glass jars to ship, with 12 jars fitting in one carton.",
+   "式": "^([^,]*\\d+ (?:[a-z]+ )?[a-z]+)(?: to (?:ship|pack|send|store|move))?, with (\\d+ [a-z]+) (?:fitting|going|packed) (?:in|into|on|onto) (?:one|each|a|every) ([a-z]+)\\.$",
+   "問含": "(?i)\\b(?:needed|required|necessary|need|needs|must|minimum|fewest|least|smallest)\\b",
+   "換": "{1}. Each {3} holds {2}."
+  },
+  {
+   "狀態": "說法=一個裝得下幾個",
+   "例": "A farmer has 38 kilograms of potatoes and bags that hold 5 kilograms each.",
+   "式": "^([^,]*\\d+ (?:[a-z]+ ){1,3}[a-z]+) and ([a-z]+s) that (?:each )?(?:can )?hold (?:up to )?(\\d+ [a-z]+)(?: each)?\\.$",
+   "問含": "(?i)\\b(?:needed|required|necessary|need|needs|must|minimum|fewest|least|smallest)\\b",
+   "換": "{1}. Each {單2} holds {3}."
+  },
+  {
+   "狀態": "說法=最少要幾個",
+   "例": "How many platters are needed at minimum?",
+   "式": "^How many ([a-z]+(?: [a-z]+)?) (?:are|will be) (?:needed|required|necessary) at (?:minimum|least|a minimum)\\?$",
+   "換": "How many {1} are needed?"
+  },
+  {
+   "狀態": "說法=最少要幾個",
+   "例": "How many trays are needed to bake all of them?",
+   "式": "^How many ([a-z]+(?: [a-z]+)?) (?:are|will be) (?:needed|required|necessary) to [a-z]+ (?:all of them|them all|all of it|everything|everyone)\\?$",
+   "換": "How many {1} are needed?"
+  },
+  {
+   "狀態": "說法=最少要幾個",
+   "例": "How many rolls are needed to get 47 meters of ribbon?",
+   "式": "^How many ([a-z]+) (?:are|will be) (?:needed|required|necessary) to (?:get|have|pour|measure) (?:at least )?(\\d+ [a-z]+)(?: of [a-z]+)?\\?$",
+   "題式": "\\b(?:[Ee]ach|One|A)\\b[^.]*\\d",
+   "換": "How many {1} are needed to hold {2}?"
+  },
+  {
+   "狀態": "說法=要裝的有幾個",
+   "例": "A bakery must pack 53 muffins into boxes that hold 8 muffins each.",
+   "式": "^(?:An?|The) [a-z]+ (?:must|needs to|has to|wants to|will) (?:pack|put|place|store) (\\d+ [a-z]+) (?:into|in|on|onto) ([a-z]+s) (?:that (?:can )?hold|holding|of) (?:up to |at most )?(\\d+ [a-z]+)(?: each)?\\.$",
+   "問含": "(?i)\\b(?:needed|required|necessary|need|needs|must|minimum|fewest|least|smallest)\\b",
+   "換": "There are {1}. Each {單2} holds {3}."
+  },
+  {
+   "狀態": "說法=要裝的有幾個",
+   "例": "Seventy-three cupcakes are served on platters that hold 11 cupcakes each.",
+   "式": "^((?:\\d+|[A-Z][a-z]+(?:-[a-z]+)?(?: hundred(?: [a-z]+(?:-[a-z]+)?)?)?) [a-z]+(?: of [a-z]+)?) (?:must be|are|need to be|will be) (?:served|placed|put|packed|stored|set|loaded) (?:into|in|on|onto) ([a-z]+s) (?:that (?:can )?hold|holding) (?:up to |at most )?(\\d+ [a-z]+)(?: each)?\\.$",
+   "問含": "(?i)\\b(?:needed|required|necessary|need|needs|must|minimum|fewest|least|smallest)\\b",
+   "換": "There are {1}. Each {單2} holds {3}."
+  },
+  {
+   "狀態": "說法=要裝的有幾個",
+   "例": "At a camp with 41 children, each tent can hold at most 5 children.",
+   "式": "^(?:At|In|On) an? [a-z]+ (?:with|of) (\\d+ [a-z]+), (each .*\\d.*)\\.$",
+   "問含": "(?i)\\b(?:needed|required|necessary|need|needs|must|minimum|fewest|least|smallest)\\b",
+   "換": "There are {1}. {大2}."
+  },
+  {
+   "狀態": "說法=一趟載幾個",
+   "例": "An elevator carries at most 6 people per trip.",
+   "式": "^(?:An?|The) [a-z]+ (?:can )?(?:carry|carries|hold|holds|take|takes) (?:at most |up to |only )?(\\d+ [a-z]+) (?:per|each|every|in one|on each) (trip|ride|load)\\.$",
+   "問含": "\\b(?:trips|rides|loads)\\b[^?]*\\bneeded\\b|\\bneeded\\b[^?]*\\b(?:trips|rides|loads)\\b|\\b(?:trips|rides|loads) (?:at|must|are)\\b",
+   "換": "Each {2} can hold at most {1}."
+  },
+  {
+   "狀態": "說法=一份有多少",
+   "例": "Each roll of ribbon is 8 meters long.",
+   "式": "^(?:Each|One|A) ([a-z]+) of [a-z]+ (?:is|measures|pours|fills) (\\d+ [a-z]+)(?: long)?\\.$",
+   "問含": "\\b(?:needed|required|necessary)\\b[^?]*\\b(?:get|have|pour|measure|hold)\\b",
+   "換": "Each {1} holds {2}."
+  },
+  {
+   "狀態": "說法=照一樣的快慢",
+   "例": "At this rate, how many books fit on 5 shelves?",
+   "式": "^At (?:this|that|the same) rate, how (many|much) ([^?]+)\\?$",
+   "不看是誰": true,
+   "換": "How {1} {2}?"
+  },
+  {
+   "狀態": "說法=一次值幾分",
+   "例": "Tom made 5 shots worth 2 points each. How many points did he score?",
+   "式": "^How many points (?:did|does|will|has|have) .{1,30}? (?:score|scored|earn|earned|get|make|made)(?: in total| altogether| in all)?\\?$",
+   "題式": "\\bworth \\d+ points\\b",
+   "不看是誰": true,
+   "換": "How many points are there in total?"
+  },
+  {
+   "狀態": "說法=身上的東西是每個都有",
+   "例": "There are 6 wagons and 3 bicycles with 2 wheels.",
+   "中": true,
+   "不看是誰": true,
+   "式": "\\b(\\d+ (?:[a-z]+ )?[a-z]+s|[a-z]+ [a-z]+s) with (\\d+|two|three|four|six|eight) (wheels|legs|eyes|ears|wings|arms|paws|feet|tires|doors|strings|corners|petals)\\b(?! (?:each|on each|apiece|in all|in total|altogether))",
+   "換": "{1} with {2} {3} each"
   }
  ]
 }

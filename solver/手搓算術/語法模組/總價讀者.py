@@ -4,10 +4,11 @@ from 讀者寫行 import 一句
 _停 = '(?!(?:and|or|of|the|a|an|cost|costs|each|every|per|more|less|than|for|with|in|on)\\b)'
 _物 = f'{_停}[a-z]+(?:-[a-z]+)*(?: (?:of )?{_停}[a-z]+(?:-[a-z]+)*){{0,2}}'
 _尾 = '(?: (?:altogether|in total|in all|together|combined))?'
+_買 = '(?:Buying|Purchasing|Ordering|Getting|Paying for)'
 
 def 讀(句: str) -> list:
     筆 = 一句(句, '總價讀者')
-    m = re.match(f'(?:The total (?:cost|price) of (?P<列一>.+?) (?:is|was)|(?P<列二>.+?){_尾} (?:cost|costs)) (?:a total of )?(?P<錢>\\$ ?\\S+|\\S+ (?P<單>dollars?|cents?)){_尾}\\.?$', 句)
+    m = re.match(f'(?:The total (?:cost|price) of (?P<列一>.+?) (?:is|was)|(?:{_買} )?(?P<列二>.+?){_尾} (?:costs?|totals?|comes? to)) (?:a total of )?(?P<錢>\\$ ?\\S+|\\S+ (?P<單>dollars?|cents?)){_尾}\\.?$', 句)
     if not m:
         return []
     格 = '列一' if m['列一'] else '列二'

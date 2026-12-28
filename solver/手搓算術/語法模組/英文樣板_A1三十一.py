@@ -164,63 +164,6 @@ def 屬性個數(q):
         總 += n * r[0]
         過程.append(f'{x}：{n} 個 × {名} {r[0]}（{r[1]}）')
     return _ok(總, f"短句：{'；'.join((f'{x}={n}' for n, x in 項))}；問 {名} 總和", *過程, f'式：Σ 個數×{名}＝{總}', 推測=any(('【推測' in p for p in 過程)))
-
-def 百分比補集(q):
-    if not _開('百分比補集'):
-        return None
-    s = _句們(q)
-    if len(s) != 3 or not s[2].endswith('?'):
-        return None
-    a, b, 問 = s
-    if _數們(問) or not re.match('(?i)how many\\b', 問):
-        return None
-    mp = re.search(f'(?i)(?P<p>{_NUM})(?:%| percent)', a)
-    if not mp or len(_數們(a)) != 1 or len(_數們(b)) != 1:
-        return None
-    P = _值(mp.group('p')) / 100
-    if not 0 < P < 1:
-        return None
-    nb = _值(_數們(b)[0])
-    考 = _預設().關係('考試') or {}
-    _分 = '(?:' + '|'.join(考.get('考試詞', ['$^'])) + ')'
-    得 = '(?:' + '|'.join(考.get('得分動詞', ['$^'])) + ')'
-    成員 = '(?:' + '|'.join((w + 's?' for w in 考.get('成員詞', ['$^']))) + ')'
-    if re.search(f'(?i)\\b{得}\\b.*{re.escape(mp.group(0))}.*\\b(?:on|in|of)\\b.*\\b{_分}\\b', a) or re.search(f'(?i){re.escape(mp.group(0))}\\s*(?:correct|right)?\\s*(?:on|in) (?:a|an|the|his|her|their) (?:[a-z]+ )?{_分}\\b', a):
-        甲 = '對（' + 考.get('百分比預設指', '') + '）'
-        詞們 = {_單數(w) for w in re.findall('[a-z]+', b.lower())} | set(re.findall('[a-z]+', b.lower()))
-        錯, 對 = (set(考.get('錯詞', [])), set(考.get('對詞', [])))
-        if not re.search(f'(?i)\\b{成員}\\b', 問) or not re.search(f'(?i)\\b(?:{_分}|there|total|in all)\\b', 問):
-            return None
-        mb = re.search(f'(?i)\\b{_數字} ([a-z]+)', b)
-        if mb and __import__('os').environ.get('A1四十三') != '0' and (not re.fullmatch(f'(?i){成員}', mb.group(1))) and (_單數(mb.group(1).lower()) not in 錯 | 對) and (mb.group(1).lower() not in 錯 | 對 | {'of', 'out', 'on', 'in'}):
-            return None
-        if 詞們 & 錯 and (not 詞們 & 對):
-            v = nb / (1 - P)
-            how = f"【常識預設：每題同分】乙＝錯（{'、'.join(sorted(詞們 & 錯))}）＝對的補集；錯的比例＝1−對的比例＝1−{P}"
-        elif 詞們 & 對 and (not 詞們 & 錯):
-            v = nb / P
-            how = '【常識預設：每題同分】乙＝答對；對的比例＝對題數/總題數'
-        else:
-            return None
-    else:
-        m2 = re.search(f'(?i){re.escape(mp.group(0))} of (?:the |his |her |their )?(?P<X>[a-z]+) (?:are|were|is|was) (?P<Y>[a-z]+)', a)
-        m3 = re.search(f'(?i)(?:there (?:are|were) |(?:he|she|they|it) (?:has|have|had) )?(?P<n>{_數字}) (?P<Z>[a-z]+)\\b', b)
-        if not m2 or not m3:
-            return None
-        X, Y, Z = (_單數(m2.group('X')), _單數(m2.group('Y')), _單數(m3.group('Z')))
-        mq = re.match('(?i)how many (?P<Q>[a-z]+)', 問)
-        if not mq or _單數(mq.group('Q')) != X or Z == X:
-            return None
-        甲 = Y
-        if Z == Y:
-            v = nb / P
-            how = f'乙＝{Z}＝甲本身'
-        else:
-            v = nb / (1 - P)
-            how = f'乙＝{Z}≠甲（{Y}）→ 優先猜補集（），占 1−{P}【推測：補集】'
-    if v.denominator != 1 or v <= 0:
-        return None
-    return _ok(v, f'短句：甲（{甲}）＝{P}×全部；乙＝{nb}', how, f"式：全部＝{nb}÷{('(1−' + str(P) + ')' if '補' in how else P)}＝{v}", 推測='推測' in how)
 _期詞 = '(?:day|week)'
 _月 = '(?:January|February|March|April|May|June|July|August|September|October|November|December)'
 
@@ -238,59 +181,6 @@ def _期間天數(p):
     if d is None:
         return None
     return (n * d[0], f'{n} {u}＝{n}×{d[0]} 天（{d[1]}）')
-
-def 每期模擬(q):
-    if not _開('每期模擬'):
-        return None
-    s = _句們(q)
-    if not 2 <= len(s) <= 3 or not s[-1].endswith('?'):
-        return None
-    率句, 問 = (s[0], s[-1])
-    價句 = s[1] if len(s) == 3 else None
-    mr = re.search(f'(?i)^(?:[A-Z][a-z]+|He|She|They) (?P<v>[a-z]+) (?P<n>{_數字}) (?P<x>[a-z]+(?: of [a-z]+)?)(?: [a-z ]+?)? (?:a|per|each|every) (?P<u>{_期詞})\\b(?P<tail>.*)$', 率句)
-    if not mr or len(_數們(率句)) != 1:
-        return None
-    c = _值(mr.group('n'))
-    x = mr.group('x')
-    單價 = None
-    m價 = re.search(f'(?i)\\bfor \\$(?P<p>{_NUM}) each\\b', 率句) or re.search(f'(?i)\\bat \\$(?P<p>{_NUM}) each\\b', 率句)
-    if m價:
-        return None
-    if 價句 is not None:
-        mp = re.fullmatch(f'(?i)(?:they|each(?: one| [a-z]+)?|it|the [a-z]+) (?:cost|costs|is|are) \\$(?P<p>{_NUM})(?: each| apiece| per [a-z]+)?\\.', 價句)
-        if not mp or len(_數們(價句)) != 1:
-            return None
-        單價 = _值(mp.group('p'))
-    mq = re.match(f'(?i)how (?P<k>much|many)\\b(?P<mid>[^?]*?)\\b(?:in|during|for|over) (?P<p>(?:the month of )?{_月}|(?:a|an|one|the|{_數字}) (?:days?|weeks?|years?|months?|fortnights?)|{_月})\\s*\\?$', 問)
-    if not mq:
-        return None
-    if re.search('(?i)\\b(?:left|remain|more|less|save|saves|earn|earns|profit)\\b', 問):
-        return None
-    p = _期間天數(mq.group('p'))
-    if p is None:
-        return None
-    天, 期說 = p
-    期長 = Fraction(1) if mr.group('u').lower() == 'day' else 查天數('week')[0]
-    if (天 / 期長).denominator != 1:
-        return None
-    期數 = int(天 / 期長)
-    要錢 = mq.group('k').lower() == 'much'
-    if 要錢 and 單價 is None:
-        return None
-    if not 要錢 and __import__('os').environ.get('A1四十三') != '0':
-        import 英文樣板_A1四十五 as A45
-        mY, _排, _ = A45.所求單位(問, 後='', 錨=True)
-        if not mY or _單數(mY.lower()) != _單數(x.split()[0].lower()):
-            return None
-    if not 要錢 and 單價 is not None:
-        return None
-    if 要錢 and (not re.search('(?i)\\b(?:spend|spends|spent|pay|pays|cost|costs|money)\\b', 問)):
-        return None
-    帳 = Fraction(0)
-    for _ in range(期數):
-        帳 += c * 單價 if 要錢 else c
-    事 = f"每{('天' if 期長 == 1 else '週')}一次事件：{mr.group('v')} {c} {x}" + (f'，付 {c}×${單價}' if 要錢 else '')
-    return _ok(帳, f'短句：速率＝事件 {事}；期間 {期說}', f'模擬：{期數} 期，每期帳 +{(c * 單價 if 要錢 else c)}', f'答：期末帳＝{帳}')
 _代 = {'he', 'she', 'his', 'her', 'him', 'they', 'herself', 'himself'}
 _非名 = {'When', 'In', 'How', 'What', 'The', 'If', 'His', 'Her', 'He', 'She', 'Their', 'They', 'Now', 'After', 'Before', 'Ago', 'Years', 'Next', 'Last', 'This', 'Today', 'And', 'But', 'So', 'Then', 'Mr', 'Mrs', 'Ms'}
 
@@ -399,74 +289,6 @@ def _時移(片):
         n = _值(m.group('n2'))
         return (-n if m.group('d').lower() == 'ago' else n, 片[:m.start()])
     return (Fraction(0), 片)
-
-def 年齡差(q):
-    if not _開('年齡差'):
-        return None
-    if not re.search('(?i)\\b(?:old|age|older|younger)\\b', q):
-        return None
-    try:
-        A = _齡()
-    except Exception:
-        return None
-    sp = A.sp
-    s = _句們(q)
-    if len(s) < 2 or not s[-1].endswith('?'):
-        return None
-    for st in s[:-1]:
-        st = st.rstrip('.')
-        t, 本 = _時移(st)
-        if t is None:
-            return None
-        子們 = re.split(',? and (?=(?:[A-Z][a-z]+|he|she|his|her) )|, (?=(?:[A-Z][a-z]+|he|she) (?:is|was|will))', 本)
-        for 子 in 子們:
-            if not _讀齡子句(A, 子, sp.Integer(0) + sp.Rational(t.numerator, t.denominator)):
-                return None
-    問 = s[-1]
-    t問 = sp.Integer(0)
-    m = re.match(f'(?i)^when (?P<a>[A-Z][a-z]+|he|she) (?:is|will be|turns|becomes) (?P<n>{_數字})(?: years?(?: old)?)?(?: (?:herself|himself))?,\\s*(?P<r>.*)$', 問)
-    if m:
-        a = A.指(m.group('a'))
-        if not a or a not in A.人:
-            return None
-        τ = sp.Symbol('tau')
-        A.eqs.append(sp.Eq(A.變(a) + τ, _值(m.group('n'))))
-        A.用數 += 1
-        t問 = τ
-        問 = m.group('r')
-    else:
-        t0, 問2 = _時移(問.rstrip('?').strip())
-        if t0 is None:
-            return None
-        if t0 != 0:
-            A.用數 += 1
-        t問 = sp.Rational(t0.numerator, t0.denominator)
-        問 = 問2.strip() + '?'
-    mq = re.fullmatch('(?i)how old (?:is|was|will) (?P<b>(?:(?:his|her) [a-z]+ )?[A-Z][a-z]+|he|she)(?: be)?(?: now| then)?\\s*\\?', 問.strip()) or re.fullmatch('(?i)how old (?:is|was|will) (?P<b>[a-z]+)(?: be)?(?: now| then)?\\s*\\?', 問.strip())
-    if not mq:
-        return None
-    b = A.指(mq.group('b')) if mq.group('b')[0].isupper() or mq.group('b').lower() in _代 else mq.group('b').capitalize() if mq.group('b').capitalize() in A.人 else None
-    if not b or b not in A.人:
-        return None
-    全數 = len(_數們(q))
-    時數 = sum((1 for st in s[:-1] if _時移(st.rstrip('.'))[0] != 0))
-    if A.用數 + 時數 != 全數:
-        return None
-    syms = list(A.人.values()) + ([t問] if isinstance(t問, sp.Symbol) else [])
-    try:
-        sol = sp.solve(A.eqs, syms, dict=True)
-    except Exception:
-        return None
-    if len(sol) != 1:
-        return None
-    v = (A.變(b) + t問).subs(sol[0])
-    if not v.is_number or v.free_symbols:
-        return None
-    v = Fraction(str(sp.nsimplify(v)))
-    if v <= 0 or v.denominator != 1:
-        return None
-    式 = '；'.join((str(e).replace('Eq(', '').replace(')', '').replace(', ', ' = ') for e in A.eqs))
-    return _ok(v, f'短句：時間點 1 各人 age_人；時間點 now+t：每人 age_人+t；等式 {式}', f'解：{ {str(k): str(x) for k, x in sol[0].items()}}', f'答：問的時間點 age({b})＝{v}')
 _K = '(?:half|twice|double|triple|thrice|a third|one[- ]third|a quarter|one[- ]quarter|one[- ]fourth|\\d+/\\d+|(?:two|three|four|five|six|seven|eight|nine|ten|\\d+) times)'
 _時段 = '(?:On|on) (?P<slot>Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)|(?P<slot2>Yesterday|Today|Tomorrow)|In the (?P<slot3>morning|afternoon|evening)'
 _K值 = {'half': Fraction(1, 2), 'twice': Fraction(2), 'double': Fraction(2), 'triple': Fraction(3), 'thrice': Fraction(3), 'a third': Fraction(1, 3), 'one third': Fraction(1, 3), 'one-third': Fraction(1, 3), 'a quarter': Fraction(1, 4), 'one quarter': Fraction(1, 4), 'one-quarter': Fraction(1, 4), 'one fourth': Fraction(1, 4), 'one-fourth': Fraction(1, 4)}
@@ -893,7 +715,7 @@ def 所求物行(陳述, 問):
     except Exception:
         return []
     return [f"所求物：{('dollar' if 中[0] == '$' else 中[0])}（陳述的物，綁問句 {X}）"] if len(中) == 1 else []
-族們 = (('屬性個數', 屬性個數), ('百分比補集', 百分比補集), ('每期模擬', 每期模擬), ('年齡差', 年齡差), ('關係量', 關係量))
+族們 = (('屬性個數', 屬性個數), ('關係量', 關係量))
 觸發詞 = {'屬性個數': {'arms', 'faces', 'legs', 'sides', 'tires', 'tyres', 'wheels'}, '年齡差': {'age', 'old', 'older', 'younger'}}
 
 def 試(q):

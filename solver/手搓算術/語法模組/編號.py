@@ -5,6 +5,9 @@ import re
 from pathlib import Path
 import 數詞
 _詞 = json.loads((Path(__file__).resolve().parent / '編號.json').read_text(encoding='utf-8'))
+
+def 場次() -> tuple:
+    return tuple(_詞['場次'])
 _或 = lambda 詞們: '(?:' + '|'.join(sorted(map(re.escape, dict.fromkeys(詞們)), key=len, reverse=True)) + ')'
 _後面是名 = "(?=\\s*(?:[.,;?!]|$|'s\\b)|\\s+(?:has|have|had|holds?|held|contains?|contained|carries|carried|is|are|was|were|can|could|will|did|does|do|leaves|left|leaves|arrives|arrived|departs|needs|needed|sells|sold|gets|got|receives|received|made|makes|starts|started|began|begins|scored|scores|collected|collects|won|lost|and|or|but|to|at|in|on|from|for|with|there|now|than|after|before|also|only|then|when|if|while)\\b)"
 _式 = re.compile(f"(?<![\\w-])(?P<冠>(?:the|a|an) )?(?P<物>{_或(_詞['東西'] + _詞['有次序'])}) ?(?:number |no\\. ?|# ?)?(?P<n>\\d{{1,5}}){_後面是名}", re.I)

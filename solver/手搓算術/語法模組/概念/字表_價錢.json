@@ -104,7 +104,9 @@
   "remaining",
   "advertised",
   "listed",
-  "asking"
+  "asking",
+  "sale",
+  "resulting"
  ],
  "條件": [
   "only",

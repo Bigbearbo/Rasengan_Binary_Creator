@@ -48,14 +48,16 @@ def _換一句(句: str, 問: str, 題: str=''):
         def 填(x):
             種, 號 = (x[1], x[2])
             字 = 另 if 號 == '另人' else m[int(號)] if 號.isdigit() else 題m[號]
+            if 種 == '要':
+                return f' to {字}' if 字 else ''
             if 種 == '主':
                 return {'his': 'he', 'her': 'she'}[字.lower()]
             if 種 == '分':
                 return str(Fraction(字.rstrip('%')) / (100 if 字.endswith('%') else 1))
             if 種 == '複':
                 return {'foot': 'feet', 'inch': 'inches'}.get(字, 字 if 字.endswith('s') else 字 + 's')
-            return 詞形.幹(字) or 字 if 種 == '單' else _三單(字) if 種 == '三單' else 字[:1].upper() + 字[1:] if 種 == '大' else 字
-        新 = re.sub('\\{(單|三單|複|大|分|主)?(\\d|[^\\d{}]+)\\}', 填, r['換'])
+            return 詞形.幹(字) or 字 if 種 == '單' else _三單(字) if 種 == '三單' else 字[:1].upper() + 字[1:] if 種 == '大' else 字[:1].lower() + 字[1:] if 種 == '小' else 字
+        新 = re.sub('\\{(單|三單|複|大|小|分|主|要)?(\\d|[^\\d{}]+)\\}', 填, r['換'])
         if r.get('中'):
             新 = 句[:m.start()] + (新[:1].upper() + 新[1:] if m[0][:1].isupper() else 新) + 句[m.end():]
             if r['式'].search(新):
@@ -460,13 +462,39 @@ def _每人一份(s: str, 問剩: bool, 全題: str='') -> str:
         s = f"The {m['眾']} {m['動']}{m['給'] or ''} {(n * int(m['數']) if m['數'].isdigit() else 0)} {m['尾']}." if m['數'].isdigit() else s
     return s
 
-def 各自(題: str) -> str:
-    import 詞形
+def 跟著做(題: str) -> str:
     片 = re.split('(?<=[.!?])(\\s+)', 題.strip())
-    問剩 = bool(re.search('\\b(?:left|remain(?:s|ing)?)\\b[^.?]*\\?$', 題.strip()))
-    for i in range(2, len(片) - 1, 2):
+    換了 = False
+    for i in range(2, len(片), 2):
         if (m := re.match(f'(?:And )?({_一位}) (?:did|does) (?:too|as well|the same|likewise|the same thing)\\.$|(?:And )?[Ss]o (?:did|does) ({_一位})\\.$', 片[i])) and (前 := re.fullmatch(f'(?:.*, )?{_一位} ([a-z]+ [^.,]*?\\d[^.,]*)\\.', 片[i - 2])):
             片[i] = f'{m[1] or m[2]} {前[1]}.'
+            換了 = True
+    return ''.join(片) if 換了 else 題
+
+def 剩的放後面(題: str) -> str:
+    題 = re.sub('(?i)\\bhow many left-?over ([a-z]+(?: [a-z]+)?) (?:are|were|will|would|do|does|did)\\b(?: (?:there|be|it|he|she|they|[A-Z][a-z]+|the [a-z]+))*(?: be| have| get)?( in (?:all|total))?\\?$', 'How many \\1 are left over?', 題)
+    if re.search('(?i)\\b(?:in|into|on|to) (?:each|every one) of (?:the |his |her |their )?(?:\\d+|two|three|four|five|six|seven|eight|nine|ten|twelve) ', 題):
+        題 = re.sub('(?i) left over\\?$', ' left?', 題)
+    return 題
+
+def 每人拿到(題: str) -> str:
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    if not re.search('\\b(?:left|remain(?:s|ing)?)\\b[^?]*\\?$', 問) or len(身) > 4:
+        return 題
+    中 = [i for i, s in enumerate(身) if re.match('(?:Each|Every) [a-z]+ (?:gets|receives|is given|got|received|was given) \\d+ [a-z ]+\\.$', s)]
+    if len(中) != 1:
+        return 題
+    m = re.match('(Each|Every) ([a-z]+) (gets|receives|is given|got|received|was given) (\\d+) ([a-z ]+)\\.$', 身[中[0]])
+    if re.search(f'\\b{m[2]}\\b', 問) or sum((bool(re.search(f'\\b\\d+ (?:[a-z]+ )?{re.escape(m[5].split()[-1])}\\b', s)) for s in 身)) != 2 or re.search('(?i)\\b(?:buys?|bought|gives?|gave|adds?|added|more|another|also|then)\\b', ' '.join(身)):
+        return 題
+    身[中[0]] = f"{m[1]} {m[2]} {('took' if m[3] in ('got', 'received', 'was given') else 'takes')} {m[4]} {m[5]}."
+    return ' '.join([*身, 問])
+
+def 各自(題: str) -> str:
+    import 詞形
+    片 = re.split('(?<=[.!?])(\\s+)', 跟著做(題.strip()))
+    問剩 = bool(re.search('\\b(?:left|remain(?:s|ing)?)\\b[^.?]*\\?$', 題.strip()))
     for i in range(0, len(片) - 1, 2):
         原, 片[i] = (片[i], _每人一份(片[i], 問剩, 題))
         if not (m := _各頭.match(片[i])):
@@ -495,11 +523,18 @@ def 各自(題: str) -> str:
         前 = re.sub(', (?:and|but|while) $', '. ', m['前'] or '')
         片[i] = 前 + ' '.join((f"{x[0].upper() + x[1:]} {動}{m['給'] or ''} {m['數']} {尾}." for x in 位們))
     return ''.join(片)
+_限制 = re.compile(',? if (?:no|each|every) (?P<裝>[a-z]+) (?:can )?[a-z]+ (?:no more than|more than|at most|up to|only) (?P<數>\\d+)(?: [a-z]+)?(?=\\?)')
+
+def 重說的限制(題: str) -> str:
+    if not (m := _限制.search(題)) or not re.search(f"\\b{m['裝']}\\b[^.?]*\\b{m['數']}\\b", 題[:題.rfind('. ', 0, m.start()) + 1]):
+        return 題
+    return 題[:m.start()] + 題[m.end():]
 
 def 照題(題: str) -> str:
     if '\n' in 題.strip():
         return 題
     import 描述展開
+    題 = 重說的限制(題)
     題 = 描述展開.補部位數(描述展開.照題(題))
     import 同義詞
     題 = 同義詞.換(題)

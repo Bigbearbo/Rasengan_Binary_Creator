@@ -3,10 +3,27 @@ from __future__ import annotations
 import re
 from fractions import Fraction as F
 _教 = ('聯立條件句', '二元一次聯立')
+_貨幣詞對照 = {'dollars': ['dollar', 'dollars'], 'cents': ['cent', 'cents'], 'euros': ['euro', 'euros'], 'pounds': ['pound', 'pounds']}
 
 def _項正則(問型: dict, 詞: str) -> list[str]:
     樣板 = 問型.get('問型_項樣板') or '(?i)\\b{詞}s?\\b'
     return [樣板.replace('{詞}', re.escape(詞))]
+
+def _檢問句異幣(讀者, 單位: str) -> str | None:
+    異詞 = [w for k, ws in _貨幣詞對照.items() if k != 單位 for w in ws]
+    if not 異詞:
+        return None
+    異正 = re.compile('(?i)\\b(?:in|how\\s+many)\\s+(?:' + '|'.join((re.escape(w) for w in 異詞)) + ')\\b')
+    for 句 in getattr(讀者, '句們', None) or []:
+        if 句.strip().endswith('?') and 異正.search(句):
+            return f'【規則守門】問句要求其他貨幣單位，與題幹單位（{單位}）不一致'
+    return None
+
+def _更新線性品項問標(讀者, 表, 問型: dict):
+    標們 = [項 for 項 in getattr(讀者, '教材問標', None) or [] if 項.get('源') != '二元一次聯立_品項']
+    for r in 表.查('二元聯立', None, '品項單價'):
+        標們.append({'源': '二元一次聯立_品項', '問型': _項正則(問型, r['實體鍵'][1]), '量': r['量號']})
+    讀者.教材問標 = 標們
 
 def 建立聯立(讀者, 句號: int, 句: str, 結構: dict):
     import 教材
@@ -14,7 +31,7 @@ def 建立聯立(讀者, 句號: int, 句: str, 結構: dict):
     型 = 結構['型']
     gd = 結構['gd']
     問型 = 結構['問型']
-    for k in ('k', 'n', 'tot', 'c1', 'c2', 'a1', 'b1', 'a2', 'b2'):
+    for k in ('k', 'n', 'tot', 'c1', 'c2', 'a1', 'b1', 'a2', 'b2', 'v'):
         if gd.get(k) is not None and gd[k] <= 0:
             return '【規則守門】聯立題的倍率、數量與單價皆須大於 0'
     簿 = 讀者.簿
@@ -221,6 +238,8 @@ def 建立聯立(讀者, 句號: int, 句: str, 結構: dict):
     elif 型 == 'linear_2x2_single':
         幣 = 簿.物號('dollar')
         n1, n2 = (gd['n1'], gd['n2'])
+        if n1 == n2:
+            return f'【規則守門】線性組合句內兩品項相同（{n1}），無法組成二元聯立'
         if {n1, n2} != {gd['n1b'], gd['n2b']}:
             return '【規則守門】兩組購買組合的品項不一致，無法組成二元聯立'
         x名, y名 = (簿.新量名(n1.replace(' ', '_')), 簿.新量名(n2.replace(' ', '_')))
@@ -268,27 +287,54 @@ def 建立聯立(讀者, 句號: int, 句: str, 結構: dict):
         if cnt % 2 == 1:
             問標.append({'問型': ['(?i)\\bmiddle\\b'], '量': 項們[cnt // 2]})
     elif 型 == 'linear_unit_price':
-        品表 = {r['實體鍵'][1]: r['量號'] for r in 表.查('二元聯立', None, '品項單價')}
+        品錄 = 表.查('二元聯立', None, '品項單價')
+        品表 = {r['實體鍵'][1]: r['量號'] for r in 品錄}
         if not 品表:
             return '不歸'
         n1 = gd['n1']
         if n1 not in 品表:
             return '【規則守門】單價品項與合計句品項不符'
+        單位 = gd.get('curr') or 'dollars'
+        既單位 = next((r['註'] for r in 品錄 if r.get('註')), None)
+        if 既單位 is not None and 既單位 != 單位:
+            return f'【規則守門】貨幣單位不一致（{既單位} vs {單位}）'
+        異問拒 = _檢問句異幣(讀者, 既單位 or 單位)
+        if 異問拒:
+            return 異問拒
         x名 = 品表[n1]
+        舊值 = 簿.量名.get(x名)
+        if 舊值 is not None and 舊值 != gd['v']:
+            return f"【規則守門】品項 {n1} 單價前後矛盾（{舊值} vs {gd['v']}）"
         簿.量名[x名] = gd['v']
+        表.記('二元聯立', ('品項', n1), '已知單價', x名, 句號, 註=單位)
         登量們.append(x名)
+        _更新線性品項問標(讀者, 表, 問型)
     elif 型 == 'linear_2x2_eq':
-        幣 = 簿.物號('dollar')
         n1, n2 = (gd['n1'], gd['n2'])
-        品表 = {r['實體鍵'][1]: r['量號'] for r in 表.查('二元聯立', None, '品項單價')}
+        if n1 == n2:
+            return f'【規則守門】線性組合句內兩品項相同（{n1}），無法組成二元聯立'
+        單位 = gd.get('curr') or 'dollars'
+        品錄 = 表.查('二元聯立', None, '品項單價')
+        品表 = {r['實體鍵'][1]: r['量號'] for r in 品錄}
+        既單位 = next((r['註'] for r in 品錄 if r.get('註')), None)
+        if 既單位 is not None and 既單位 != 單位:
+            return f'【規則守門】貨幣單位不一致（{既單位} vs {單位}）'
+        異問拒 = _檢問句異幣(讀者, 既單位 or 單位)
+        if 異問拒:
+            return 異問拒
+        if not 品表:
+            句們 = getattr(讀者, '句們', None) or []
+            他敘句 = [j for j in 句們 if j.strip() != 句.strip() and (not j.strip().endswith('?')) and re.search('\\d', j)]
+            if not 他敘句:
+                return '【規則守門】僅給單一線性組合方程式、缺少第二條件或已知單價，無法唯一決定各品項單價'
+        幣 = 簿.物號(單位[:-1] if 單位.endswith('s') else 單位)
         if not 品表:
             x名, y名 = (簿.新量名(n1.replace(' ', '_')), 簿.新量名(n2.replace(' ', '_')))
             簿.量名[x名] = None
             簿.量名[y名] = None
-            表.記('二元聯立', ('品項', n1), '品項單價', x名, 句號)
-            表.記('二元聯立', ('品項', n2), '品項單價', y名, 句號)
+            表.記('二元聯立', ('品項', n1), '品項單價', x名, 句號, 物號=幣, 註=單位)
+            表.記('二元聯立', ('品項', n2), '品項單價', y名, 句號, 物號=幣, 註=單位)
             登量們.extend([x名, y名])
-            問標.extend([{'問型': _項正則(問型, n1), '量': x名}, {'問型': _項正則(問型, n2), '量': y名}])
         else:
             if n1 not in 品表 or n2 not in 品表:
                 return '【規則守門】第二組購買組合的品項與第一組不一致'
@@ -301,8 +347,10 @@ def 建立聯立(讀者, 句號: int, 句: str, 結構: dict):
         簿.事實.append(('比較', ids[0], t, p, x名, 幣, '倍', gd['a1']))
         簿.事實.append(('比較', ids[1], t, q, y名, 幣, '倍', gd['b1']))
         簿.事實.append(('加總', ids[2], t, c名, [p, q]))
+        表.記('二元聯立', ('品項組', 'main'), '方程', c名, 句號, 物號=幣, 註=單位)
         新增ID.extend(ids)
         登量們.extend([p, q, c名])
+        _更新線性品項問標(讀者, 表, 問型)
     else:
         return '不歸'
     if 登量們:

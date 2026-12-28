@@ -82,7 +82,7 @@ def _寫(筆, 型, m, 句, 文, 迄) -> bool:
     if 型 == '光幾個' and re.match('(?:in|on|at|under|inside|from) ', 句[樣[1]:]):
         return False
     非, 起, 終, 都 = 樣
-    餘的數 = 都 and [d for d in 別數 if d.字.lower() in ('both', 'neither')] or []
+    餘的數 = 都 and [d for d in 別數 if 起 <= d.位 < 終] or []
     if len(別數) != len(餘的數):
         return False
     的 = 群.get('誰的')
@@ -116,9 +116,9 @@ def _寫(筆, 型, m, 句, 文, 迄) -> bool:
         筆.用到('動作', m.end(), 起)
     if 群.get('光物') == 'ones' or 群.get('物') == 'ones':
         筆.用到('那幾個', m.start('光物' if 群.get('光物') else '物'), m.end('光物' if 群.get('光物') else '物'))
-    for k in re.finditer("\\b(?:do|not|only|except|today|currently|still|already|these|those)\\b|n't\\b", 句[:迄]):
+    for k in re.finditer("\\b(?:do|not|neither|only|except|today|currently|still|already|these|those)\\b|n't\\b", 句[:迄]):
         if k.start() >= m.start():
-            筆.用到({'not': '不是', "n't": '不是', 'except': '除了', 'only': '只有'}.get(k[0], '虛'), *k.span())
+            筆.用到({'not': '不是', 'neither': '不是', "n't": '不是', 'except': '除了', 'only': '只有'}.get(k[0], '虛'), *k.span())
     return True
 
 def _複數名(文, 位, 字) -> bool:
@@ -137,6 +137,8 @@ def _樣子(文, 起, 止):
     迄 = 詞[-1].idx + len(詞[-1].text)
     if 詞[0].text.lower() in ('are', 'is', 'were', 'was'):
         餘 = 詞[1:]
+        if [t.text.lower() for t in 餘 if t.text.lower() in ('neither', 'nor', 'not', 'or')] in (['neither', 'nor'], ['not', 'or']) and len(餘) == 4 and (餘[0].text.lower() in ('neither', 'not')) and (餘[2].text.lower() in ('nor', 'or')):
+            return (True, 餘[1].idx, 迄, False)
         非 = bool(餘) and 餘[0].text.lower() == 'not'
         餘 = 餘[1:] if 非 else 餘
         while 餘 and 餘[0].text.lower() in ('still', 'already'):
@@ -150,6 +152,8 @@ def _樣子(文, 起, 止):
             return (非, 頭.idx, 迄, False)
         if 頭.tag_ in ('VBN', 'VBD') and 頭.text.lower() not in 表['狀態分詞']:
             return None
+        if 頭.pos_ == 'ADJ' and len(餘) > 1 and __import__('補省略')._說哪一次([t.text if t.pos_ == 'PROPN' else t.text.lower() for t in 餘[1:]]):
+            return (非, 頭.idx, 迄, False)
         if all((t.pos_ in ('ADJ', 'ADV', 'NOUN', 'PROPN') or t.text == '-' or t.text.lower() in 表['狀態分詞'] for t in 餘)) and (not any((t.tag_ == 'VBG' for t in 餘))) and (餘[-1].pos_ != 'ADV'):
             return (非, 頭.idx, 迄, False)
         return None
@@ -161,11 +165,12 @@ def _樣子(文, 起, 止):
     if 首.text.lower() == 'only' and len(餘) > 1:
         餘 = 餘[1:]
     動 = 餘[0]
-    if 動.lemma_ == 'do' and len(餘) == 2 and (餘[1].text.lower() in ('both', 'neither')):
+    兩樣 = len(餘) > 1 and ' '.join((t.text.lower() for t in 餘[1:])) in 表['兩樣裡的哪些']
+    if 動.lemma_ == 'do' and 兩樣:
         return (非, 餘[1].idx, 迄, True)
-    if not (動.pos_ == 'VERB' and 動.tag_ in ('VBP', 'VB') or (動.text == 'like' and 動.i == 詞[0].i)) or not (_平常做的(動) or (動.lemma_ in 表['通勤的動作'] and 詞[-2].text == 'to' and (詞[-1].text.lower() in ('school', 'work')))):
+    if not (動.pos_ == 'VERB' and 動.tag_ in ('VBP', 'VB') or (動.text == 'like' and 動.i == 詞[0].i)) or not (_平常做的(動) or (動.lemma_ in 表['通勤的動作'] and len(詞) > 1 and (詞[-2].text == 'to') and (詞[-1].text.lower() in ('school', 'work')))):
         return None
-    if len(餘) == 2 and 餘[1].text.lower() in ('both', 'neither'):
+    if 兩樣:
         return (非, 餘[1].idx, 迄, True)
     去 = len(餘) >= 3 and 餘[-2].text == 'to' and (餘[-1].text.lower() in ('school', 'work')) and (動.lemma_ in 表['通勤的動作'])
     if 去 and all((t.pos_ in ('NOUN', 'DET', 'ADP') for t in 餘[1:])):

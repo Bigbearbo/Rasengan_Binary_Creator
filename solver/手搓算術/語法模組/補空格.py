@@ -66,6 +66,8 @@ def 分類別(空: dict, 候選: list, 提過: dict, 已知: dict={}) -> list:
         if 空['缺'] == '東西' or (空.get('角') in ('受', '旁') and 群):
             return 群
         各 = [h for h, _ in 候選 if not 提過[h].多 and 提過[h].類 in 語.版本表()['缺']['人']]
+        if not 群 and len(各) == 1 and re.fullmatch('[A-Z][a-z]+s', 提過[各[0]].字) and (not 是人名(提過[各[0]].字)):
+            return [(各[0], dict(候選)[各[0]] + '、名字就是好幾個')]
         return 群 + ([('+'.join(sorted(各)), '前面提過的這幾個人')] if len(各) > 1 else [])
     if 原 in ('it', 'its') and (單 := [(h, 因) for h, 因 in 候選 if not 提過[h].多]):
         候選 = 單
@@ -100,6 +102,13 @@ def _配動作(動, 候選: list, 提過: dict, 有字: bool=True) -> list:
     配 = {h: _屬於(提過[h].字, 要) for h, _ in 候選}
     return [(h, 因 + f'、{動} 配得上') for h, 因 in 候選 if 配[h]] or [(h, 因) for h, 因 in 候選 if 配[h] is None] or ([(h, 因) for h, 因 in 候選 if 提過[h].類 != '時間'] if 有字 else [])
 
+def 裝在裡面的(動, 候選: list, 帳) -> list:
+    要 = 配類表()['受'].get(動)
+    if not 要 or not 候選 or any((_屬於(帳.提過[h].字, 要) is not False for h, _ in 候選)):
+        return []
+    底 = {h for h, _ in 候選}
+    return list(dict.fromkeys(((o, f'{f[1]} 裝在裡面的') for f in 帳.事實 if f[0] == '率' and 底 & {*帳.可能是(f[4])} for o in 帳.可能是(f[5]) if o in 帳.提過 and _屬於(帳.提過[o].字, 要))))
+
 def _屬於(字: str, 要: list):
     from 詞網帳 import wn
     頭 = 字.lower().split(' of ')[-1].split()[-1]
@@ -124,6 +133,9 @@ def 是人名(字: str) -> bool:
     from 每句出事實 import _人性別
     return _人性別(字) is not None
 
+def 性別(字: str):
+    return _性別(字)
+
 def _性別(字: str):
     from 每句出事實 import _人性別
     if 接基本行.是中文(字):
@@ -133,6 +145,7 @@ def _性別(字: str):
     頭, 尾 = (字.lower().split()[0].rstrip('.'), 字.lower().split()[-1])
     稱 = 字表()['稱呼性別']
     return next((性 for 性, 們 in 稱.items() if 頭 in 們 or 尾 in 們), None) or _人性別(字)
+性別 = _性別
 
 def 看問句(候選們: dict, 試) -> list:
     出 = []
@@ -149,6 +162,21 @@ def 有這樣東西的(f, 帳) -> list:
         return o in f[3:] or (f[0] == '做量' and 詞形.幹(str(f[5]).split('·')[-1].lower()) == 帳.提過[o].字.lower().split()[-1])
     們 = list(dict.fromkeys((帳.填.get(g[3], g[3]) for g in 帳.事實 if g[0] in ('量', '裝載') and g[4] in 帳.提過 and 同(g[4]) and (g[3] in 帳.提過) and ('x' not in g))))
     return [('+'.join(們), '有這樣東西的那幾個')] if len(們) > 1 else []
+
+def 都做過的(f, 選的: str, 行們: list, 前行們: list, 句: str, 帳) -> list:
+    import 接基本行
+    import 螺旋語 as 語
+    import 詞形
+    from 看表 import _源們
+    if f[0] not in ('量', '移轉') or not any((d['角色'] == '共' for d in 語.取欄(接基本行.基本行(句), '角'))):
+        return []
+    源們 = _源們([*前行們, *行們])
+    做 = lambda g: 詞形.動詞原形((w := 源們[g[1]][4].split('·')[0]).lower()) or w.lower() if g[0] == '移轉' else ''
+    空位 = next((i for i, x in enumerate(f) if str(x).startswith('空')))
+    人 = 語.版本表()['缺']['人']
+    們 = {帳.填.get(g[空位], g[空位]) for g in 帳.事實 if g[0] == f[0] and g[1] != f[1] and (len(g) >= len(f)) and all((x == y or str(y).startswith('空') for i, (x, y) in enumerate(zip(g[3:len(f) - 1], f[3:-1]), 3) if i != 空位)) and (做(g) == 做(f))}
+    們 = sorted((x for x in 們 if x in 帳.提過 and (帳.提過[x].類 in 人 or (f[0] == '移轉' and 帳.提過[x].類 not in ('時間', '度量', '錢')))))
+    return [('+'.join(們), '做過這件事的那幾個')] if len(們) > 1 and 選的 in 們 else []
 
 def 載著的地方(行們, 帳, 物) -> set:
     from 看表 import _源們, 事實們
@@ -175,13 +203,32 @@ def 他還是前一句的他(成: list, 行們: list, 帳) -> list:
         return 成
     空們 = [(d['代號'], d['原字'].split('@')[0].lower()) for d in 語.取欄(行們, '空') if d['缺'] == '人' and d['原字']]
     字 = dict(空們)
+    性 = lambda w: 字表()['代名詞'].get(w, {}).get('性別')
     for 代 in 帳.未定:
         if 代 not in 字:
             return 成
-        前 = [帳.填[號] for 號, w in 空們[:[號 for 號, _ in 空們].index(代)] if w == 字[代] and 號 in 帳.填]
+        前 = [帳.填[號] for 號, w in 空們[:[號 for 號, _ in 空們].index(代)] if (w == 字[代] or (性(w) and 性(w) == 性(字[代]))) and 號 in 帳.填]
         if not 前 or any((x[0].get(代) != 前[-1] for x in 好)):
             return 成
     return 好
+
+def 剛說的那幾樣(問: str, 物: str) -> bool:
+    return bool(re.search(f'(?i)\\bof (?:these|those) (?:[a-z]+ )?{re.escape(物)}(?:e?s)?\\b', 問))
+
+def 前面的他是(行們: list, 帳) -> dict:
+    import 螺旋語 as 語
+    性 = lambda w: 字表()['代名詞'].get(w, {}).get('性別')
+    本來有 = {帳.填.get(g[3], g[3]) for g in 帳.事實 if g[0] == '量' and 'x' not in g}
+    出, 上 = ({}, {})
+    for d in 語.取欄(行們, '空'):
+        if d['缺'] != '人' or not (哪種 := 性(d['原字'].split('@')[0].lower())):
+            continue
+        代, 們 = (d['代號'], {*帳.未定.get(d['代號'], ())})
+        if 代 in 帳.填:
+            上[哪種] = 帳.填[代]
+        elif 上.get(哪種) in 們 and 們 & 本來有 == {上[哪種]}:
+            出[代] = 上[哪種]
+    return 出
 
 def 本人是(行們: list, 帳) -> dict:
     import 螺旋語 as 語
@@ -197,7 +244,7 @@ def 本人是(行們: list, 帳) -> dict:
     return 出
 
 def 說的是本人(成: list, 行們: list, 帳) -> list:
-    for 代, 他 in 本人是(行們, 帳).items():
+    for 代, 他 in {**前面的他是(行們, 帳), **本人是(行們, 帳)}.items():
         留 = [x for x in 成 if x[0].get(代) == 他]
         成 = 留 if any((r[0] is not None for _, r in 留)) else 成
     return 成

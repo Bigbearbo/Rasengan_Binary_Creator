@@ -96,7 +96,7 @@ def 走近了(描述: list, 問句: str):
     import re
     from fractions import Fraction as F
     import 基本
-    近 = json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))['走近']
+    近 = __import__('載入').表('概念/相距.json')['走近']
     哪裡 = lambda s, 介: (m := re.search(f"(?i)\\b(?:{介})\\s+(?:the |a |an |his |her |their )?([\\w' ]+?)\\s*[.?!]*$", re.sub('(?i) now\\b', '', s.strip()))) and m[1].lower()
     if len(描述) != 2 or not re.match('(?i)how (?:far|many \\w+) is (?:he|she|it|[A-Z]\\w+)(?: now)? from ', 問句.strip()):
         return None

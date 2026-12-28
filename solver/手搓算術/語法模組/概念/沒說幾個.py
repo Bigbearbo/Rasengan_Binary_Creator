@@ -1,0 +1,234 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import json
+import re
+from types import SimpleNamespace
+from functools import lru_cache
+from pathlib import Path
+
+@lru_cache(1)
+def 字() -> dict:
+    return json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))
+
+def _有(項: str, 文: str):
+    return re.search(f'(?i){字()[項]}', 文)
+
+def _名(串: str) -> str:
+    from .每份連著乘 import _原形
+    for w in 串.split():
+        if w.endswith('s') and (not w.endswith('ss')) and (_原形(w) != w) or w in 字()['複數不加s']:
+            return _原形(w)
+    return ''
+
+def _讀(題: str):
+    from .認角色 import 讀數
+    from .平均帳 import _挖空
+    題 = 題.replace('—', ', ')
+    if not 題.isascii() or not re.search('\\?\\s*$', 題):
+        return None
+    句們, 們, _ = 讀數(題)
+    們 = sorted(們, key=lambda x: (x.句, x.起))
+    if len(句們) < 2 or not 們:
+        return None
+    return (句們, 們, _挖空(句們, 們))
+
+def _問物(問: str) -> tuple:
+    from .每份連著乘 import _原形
+    m = re.search("(?i)\\bhow many ((?:(?!did\\b|do\\b|does\\b|will\\b|are\\b|were\\b|is\\b|was\\b|can\\b|has\\b|have\\b|had\\b|in\\b|on\\b|would\\b)[a-z'-]+ ?){1,5})", 問)
+    字們 = m[1].lower().split() if m else []
+    物 = next((_原形(w) for w in reversed(字們) if _原形(w) != w or w in 字()['複數不加s']), '')
+    return (物, {w for w in 字們 if _原形(w) != 物 and w not in ('more', 'total', 'of', 'the')})
+
+def _那幾批(句們: list, 們: list, 空: list) -> list:
+    出 = []
+    for i, 句 in enumerate(空[:-1]):
+        for 種 in ('一些', '一樣多'):
+            for m in re.finditer(f'(?i){字()[種]}', 句):
+                名 = _名(m['中'])
+                出.append((i, 種, 名, m.start(), m.end(), m))
+    return sorted(出, key=lambda x: (x[0], x[3]))
+
+def _一樣多說了(句們: list, 空: list, 批) -> bool:
+    i, _, _, 起, 迄, _ = 批
+    if (m := _有('跟誰一樣', 空[i][迄:])):
+        誰 = set(re.findall('[a-z]{3,}|[A-Z][a-z]+', m['誰'])) - {*字()['小字']}
+        return bool(誰) and any(('<' in 段 and any((re.search(f'\\b{w}\\b', 段) for w in 誰)) for 段 in 空[:i + 1]))
+    return not _有('每人', 空[i][:起]) and (not re.match('(?i) (?:each|every)\\b', 空[i][迄:]))
+
+def _沒說的一批(句們: list, 們: list, 空: list) -> str:
+    from .合起來算 import _末
+    問 = 空[-1]
+    物, 樣 = _問物(問)
+    if not 物 or not _有('問一共', 問) or _有('說每份', 問):
+        return ''
+    for 批 in _那幾批(句們, 們, 空):
+        i, 種, 名, 起, 迄, m = 批
+        if 種 == '一樣多' and _一樣多說了(句們, 空, 批):
+            continue
+        後文 = 空[i][迄:] + ' ' + ' '.join(空[i + 1:-1])
+        原 = m[0].strip()
+        if 種 == '一些' and (m['of'] or (not m['中'].strip() and m['詞'].lower().startswith('a ')) or re.search('\\bones\\b', m['中'])):
+            名 = 物
+        if _有('其餘', 空[i][max(0, 起 - 25):起]):
+            continue
+        if 種 == '一些' and m['of'] and re.search('\\band [A-Z]', 問):
+            continue
+        每 = re.match('(?i)[^,.;<]*?\\b(?:each|every)\\b[^,.;<]*?<(\\d+)>|(?i:[^,.;<]*?) with <(\\d+)> [a-z ]+? (?:in|on|to) each', 空[i][迄 - 1:]) if 種 == '一些' else None
+        if 每 and _末(們[int(每[1] or 每[2])].名) == 物 and (名 != 物):
+            return f'{原}：幾個沒說'
+        if 名 != 物 or not any((_末(x.名) in (物, '') for x in 們)):
+            continue
+        修 = set(m['中'].split())
+        if re.match('\\s*<\\d+>', 空[i][迄:]):
+            continue
+        if 樣 & 修 and any((_末(x.名) == 物 and (not set(x.串) - {物, 物 + 's'}) for x in 們)):
+            continue
+        if 樣 and (not (種 == '一些' and (m['of'] or 'ones' in 修))) and (not 樣 & 修) and (種 == '一些') and any((樣 & set(x.串) for x in 們)):
+            continue
+        if any((_末(x.名) in (物, '') and _有('剩下的數', 段) for 段 in re.split('[.;]', 後文) for k in re.findall('<(\\d+)>', 段) for x in (們[int(k)],))):
+            continue
+        return f'{原}：幾個沒說'
+    return ''
+
+def _一包幾個(們: list, 空: list) -> str:
+    from .合起來算 import _末
+    from .每份連著乘 import _原形
+    全 = ' '.join(空)
+    if not re.search('(?i)\\bhow much\\b|\\bhow many dollars\\b', 空[-1]):
+        return ''
+    for m in re.finditer(字()['裝的'], 全):
+        物 = next((_原形(w) for w in reversed(m['物'].split()) if _原形(w) != w), '')
+        if not 物 or any((_末(x.名) == 物 for x in 們)):
+            continue
+        器 = _原形(m['器'])
+        錢句 = [s for s in re.split('[.;,]| and | but ', 全) if any((們[int(k)].型 == '錢' for k in re.findall('<(\\d+)>', s))) and _有('一個多少錢', s)]
+        if any((物 in {_原形(w) for w in re.findall('[a-z]+', s.lower())} and 器 not in {_原形(w) for w in re.findall('[a-z]+', s.lower())} for s in 錢句)):
+            return f"一{('盒' if 器 == 'box' else '包')} {物} 有幾個沒說"
+    return ''
+
+def _做多久(們: list, 空: list) -> str:
+    from .合起來算 import _是時間, _末
+    全, 問 = (' '.join(空[:-1]), 空[-1])
+    率 = [*re.finditer(f"(?i)<(?P<數>\\d+)>[^<.;]*?{字()['每段時間']}", 全)] or [*re.finditer(f"(?i){字()['每段時間在前']}", 全)]
+    if len(率) != 1 or any((_是時間(x.名) for x in 們)) or _有('不是做多久', 全 + 問) or (not _有('做一共', 問)):
+        return ''
+    物, x = (_問物(問)[0], 們[int(率[0]['數'])])
+    去 = ' '.join([全[:率[0].start()], 全[率[0].end():], 問])
+    if _有('有說多久', 去) or _有('時間字', 去) or (not (物 and _末(x.名) == 物 or (x.型 == '錢' and re.search('(?i)\\bhow much money\\b', 問)))):
+        return ''
+    return f"做了幾個 {率[0]['時']} 沒說"
+
+def 一起做的問多久(題: str) -> bool:
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    return len(句們) > 1 and any((_有('來幫忙', x) for x in 句們[:-1])) and bool(_有('問一起多久', 句們[-1])) and (not _有('一個人做', 句們[-1]))
+
+def _來幫忙的多快(們: list, 空: list) -> str:
+    身, 問 = (空[:-1], 空[-1])
+    全 = ' '.join(身)
+    幫 = [(句, m) for 句 in 身 if '<' not in 句 and (m := _有('來幫忙', 句))]
+    if len(幫) != 1 or not _有('問一起多久', 問) or _有('一個人做', 問) or _有('說了多快', 全 + ' ' + 問):
+        return ''
+    if len(re.findall('<\\d+>', 全)) != 1 or not re.search(f"(?i)<\\d+>[^<.;]*?{字()['每段時間']}", 全):
+        return ''
+    return f"來幫忙的那個多快沒說：{幫[0][0].strip().rstrip('.')}"
+
+def _一排幾個(們: list, 空: list) -> str:
+    from .合起來算 import _末
+    全, 問 = (' '.join(空), 空[-1])
+    物 = _問物(問)[0]
+    問錢 = bool(re.search('(?i)\\bhow much (?:money|change|did|does|will|do)\\b', 問))
+    for k, x in enumerate(們):
+        if f'<{k}>' not in 全:
+            continue
+        名, 後 = (_末(x.名), 全.split(f'<{k}>', 1)[1])
+        if not 名 or not (set(x.串) & {'equal', 'identical'} or (問錢 and re.match(f"(?i)[^<.;,]*{字()['同價']}", 後))) or (_有('說每份', 全.replace(f'<{k}>', '')) and (not 問錢)):
+            continue
+        if 問錢:
+            if not _有('買', 全.split(f'<{k}>')[0].split('.')[-1]) or (_有('買', 全) and re.search('\\bper\\b', 全)):
+                continue
+            段們 = [s for s in re.split('[.;,]| and | but ', 全) if any((們[int(i)].型 == '錢' for i in re.findall('<(\\d+)>', s)))]
+            if x.型 != '錢' and (not any((re.search(f'\\b{re.escape(名[:-1])}', s.lower()) for s in 段們 if f'<{k}>' not in s or not re.match('[^<]*(?:for|pay|paid|with)\\b', s)))):
+                return f'一個 {名} 多少錢沒說'
+        elif 物 and 物 != 名 and _有('問一共', 問) and (not _有('說每份', 問)) and (not any((_末(y.名) == 物 for y in 們[:k]))) and (not re.match('[^.;]*?\\b(?:of|with|holding|containing) <', 後)):
+            return f'一個 {名} 有幾個 {物} 沒說'
+    return ''
+
+def _分給幾個(們: list, 空: list) -> str:
+    from .合起來算 import _末
+    from .每份連著乘 import _原形, _是人
+    全, 問 = (' '.join(空[:-1]), 空[-1])
+    if (m := _有('分給', 全)):
+        誰 = next((_原形(w) for w in reversed(m['誰'].split()) if _原形(w) != w), '')
+        if 誰 and 誰 not in {_原形(w) for w in re.findall('[a-z]+', 問.split(' each ')[0].lower())} and _有('說每份', 問) and (not any((_末(x.名) == 誰 or (x.名 and _是人(_末(x.名))) for x in 們))) and (not re.match('[^.;]*(?:<|[A-Z][a-z]+)', 全[m.end():])) and (not re.search('\\b[A-Z][a-z]+ and [A-Z][a-z]+\\b', 全)):
+            return f'有幾個 {誰} 沒說'
+    物 = _問物(問)[0]
+    if 物 and (m := re.search(f"(?i)\\b([a-z]+) (?:that |which )?(?:each|all) (?:hold|holds|held|get|gets|got|contain|contains|have|has|had) {字()['一樣多']}", 全)) and (_原形(m[1].lower()) == 物) and (not any((_末(x.名) == 物 for x in 們))) and (not re.search('<', 全[m.end():])):
+        return f'一個 {物} 有幾個沒說'
+    return ''
+
+def 少了什麼(題: str) -> str:
+    if not (_有('可能有', 題) and (得 := _讀(題))):
+        return ''
+    句們, 們, 空 = 得
+    if _有('放回去', 題):
+        return ''
+    return _沒說的一批(句們, 們, 空) or _一包幾個(們, 空) or _一排幾個(們, 空) or _分給幾個(們, 空) or _做多久(們, 空) or _來幫忙的多快(們, 空)
+
+def 補一樣多(題: str) -> str:
+    if not re.search('(?i)\\bsame number of\\b', 題) or not (得 := _讀(題)):
+        return 題
+    from .合起來算 import _末
+    句們, 們, 空 = 得
+    批們 = [b for b in _那幾批(句們, 們, 空) if b[1] == '一樣多']
+    if len(批們) != 1 or not 批們[0][2] or (not _一樣多說了(句們, 空, 批們[0])):
+        return 題
+    i, _, 名, 起, 迄, m = 批們[0]
+    前們 = [k for k, x in enumerate(們) if (x.句 < i or (x.句 == i and f'<{k}>' in 空[i][:起])) and _末(x.名) == 名]
+    跟 = _有('跟誰一樣', 空[i][迄:])
+    if 跟:
+        誰 = set(re.findall('[a-z]{3,}|[A-Z][a-z]+', 跟['誰'])) - {*字()['小字']}
+        前們 = [k for k in 前們 if any((f'<{k}>' in 段 and any((re.search(f'\\b{w}\\b', 段) for w in 誰)) for 句 in 空 for 段 in re.split('[,;]| and | while ', 句)))]
+    if len(前們) != 1 or _有('說每份', 空[i]) or re.search('(?i)\\b(?:into|have|has|had|with|until|so that|contains?|holds?|are|is|be) (?:about |exactly )?$', 空[i][:起]):
+        return 題
+    if re.match('(?i)[^.?]*?\\b(?:into|in|on|onto|to|among|between) (?:the |his |her |their |our )?<\\d+>', 空[i][迄:]):
+        return 題
+    原 = m[0] + (空[i][迄:迄 + 跟.end()] if 跟 else '')
+    新 = f"{們[前們[0]].值}{m['中']}"
+    return 題.replace(原, 新, 1) if 題.count(原) == 1 and '<' not in 原 else 題
+
+def _裝在哪(句: str) -> set:
+    import 基本
+    import 螺旋語 as 語
+    行 = 基本.讀(句)
+    容 = {d['號']: d['原形'].lower() for d in 語.取欄(行, '詞') if d['型別'] == '容器'}
+    return {容[d['誰']] for d in 語.取欄(行, '角') if (d['角色'] == '處' or d['依據'] == '在那裡') and d['誰'] in 容}
+
+def 答(題: str) -> tuple:
+    if not (_有('一些', 題) and (得 := _讀(題))):
+        return (None, '')
+    from .合起來算 import _末
+    句們, 們, 空 = 得
+    物, _樣 = _問物(空[-1])
+    批們 = [b for b in _那幾批(句們, 們, 空) if b[1] == '一些' and (b[2] in (物, '') or b[5]['of'])]
+    東 = [x for x in 們 if _末(x.名) == 物 or not x.名]
+    if not 物 or len(批們) != 1 or len(東) != 2 or (len(們) != 2) or any((x.句 == len(句們) - 1 for x in 東)) or (not (_有('問那些', 空[-1]) or _有('問原來', 空[-1]))):
+        return (None, '')
+    from .每份先加減 import _多還是少
+    甲, 乙 = 東
+    批在前 = (批們[0][0], 批們[0][3]) < (甲.句, 甲.起)
+    if _有('不倒推', 題) or 批在前 != bool(_有('問原來', 空[-1])):
+        return (None, '')
+    if 批在前:
+        向 = 1 if _有('給我', 句們[甲.句][:甲.起]) else _多還是少(句們[甲.句], 甲)
+        得 = 乙.值 - 向 * 甲.值
+        return (str(得), f"{乙.值} {('−' if 向 > 0 else '+')} {甲.值}，倒推原來有幾個") if 向 and 得 >= 0 else (None, '')
+    if 甲.值 == 乙.值 or (批們[0][0], 批們[0][3]) > (乙.句, 乙.起) or _多還是少(句們[甲.句], 甲) < 0:
+        return (None, '')
+    甲處, 乙處 = (_裝在哪(句們[甲.句]), _裝在哪(句們[乙.句]))
+    if 甲處 and 乙處 and (not 甲處 & 乙處):
+        return (None, '')
+    批向 = _多還是少(空[批們[0][0]], SimpleNamespace(起=批們[0][3], 迄=批們[0][4]))
+    if 批向 and 批向 * (乙.值 - 甲.值) < 0:
+        return (None, '')
+    return (str(abs(甲.值 - 乙.值)), f'{max(甲.值, 乙.值)} − {min(甲.值, 乙.值)}，就是沒說的那一批')

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import 數詞
 import 螺旋語 as 語
-from 基本.共用 import 號, 表
+from 基本.共用 import 號, 表, 鋪在哪
 _寫的 = ('每一個', '又一份', '比多少', '全部', '其餘', '合起來', '只有', '指前面那個')
 
 def 用處(句, 文, 行們):
@@ -38,6 +38,8 @@ def _範圍(句, 文, 行們) -> list:
         種, 說 = max(((k, x) for k, 們 in 表()['範圍的說法'].items() for x in 們 if 前 == x or 前.endswith(' ' + x)), key=lambda y: len(y[1]), default=('', ''))
         if not 種:
             continue
+        if 說.endswith(' than') and d['怎麼跟'] == '倍' and any((x['位'] and int(x['位']) + len(x['原字']) + 1 == len(前) - len(說) and (not 句[:int(x['位'])].lower().rstrip().endswith(('at least', 'at most', 'no more than', 'no less than', 'no fewer than'))) for x in 語.取欄(行們, '數'))):
+            continue
         字們 = [t for t in 文 if len(前) - len(說) <= t.idx < len(前)]
         if 字們[0].dep_ == 'prt' or (說 == 'up to' and 字們[0].i and (文[字們[0].i - 1].pos_ == 'VERB') and (文[字們[0].i - 1].lemma_ in ('add', 'come', 'go', 'sum'))):
             continue
@@ -50,6 +52,8 @@ def _範圍(句, 文, 行們) -> list:
                 if 有受:
                     continue
                 種 = '分不出'
+            elif 鋪在哪(字們[0]):
+                continue
         頭 = next((t for t in reversed(字們) if t.text.lower() not in ('than', 'of', 'to')), 字們[0])
         出.append(語.行('用處', 號(頭), 種, 句[字們[0].idx:len(前)], 字們[0].idx, '用處'))
     return 出
@@ -71,7 +75,9 @@ def _比還是又(文, t) -> str:
 
 def 連接字(句, 文, 行們) -> list:
     import 詞形
-    if not any(((詞形.幹((w := t.text.lower())) or w) in 表()['講數字本身的字'] for t in 文)):
+    數位 = {int(d['位']) + k for d in 語.取欄(行們, '數') if d['位'] != '' for k in range(len(d['原字']))}
+    純 = len({d['位'] for d in 語.取欄(行們, '數') if d['值'] != 'x'}) > 1 and all((t.idx in 數位 or {t.text.lower(), t.lemma_.lower()} & set(表()['純算式的字']) for t in 文))
+    if not 純 and (not any(((詞形.幹((w := t.text.lower())) or w) in 表()['講數字本身的字'] for t in 文))):
         return []
     有 = {int(d['位']) + k for 種 in ('詞', '字', '動', '代', '數') for d in 語.取欄(行們, 種) if d['位'] != '' for k in range(len(d['原字']))}
     return [語.行('串', t.text, t.idx, '連接字') for t in 文 if t.idx not in 有 and (t.text.isalpha() or t.text in ('+', '-', '=', '*', '/', '(', ')', ','))]

@@ -1,0 +1,202 @@
+{
+ "說明": "同一件幾何的事換個說法 → 連到讀者本來就認得的講法（；視窗opus4號 12-26）。一條＝[長怎樣, 換成什麼, 例句]；一句一句比，整句對上才換；＜名＞＝一兩個字的東西、＜量＞＝數＋單位、＜數＞＝數、＜它或乙＞＝乙，沒寫就 it、＜乙名＞＝乙去掉 the。加說法＝加一條。只換說法，數一個都不能少。問句放 問，敘述放 說。",
+ "說": [
+  [
+   "(?:A|The) (?:piece of )?(?:wire|string|rope|ribbon) (?:that is |which is |measuring )?(?P<一>＜量＞)(?: long)?,? is (?:bent|folded|shaped|formed|made|curved|used) (?:into|to form|to make) (?P<甲>an? ＜名＞)\\.",
+   "\\g<甲> has a perimeter of \\g<一>.",
+   "A wire 48 centimeters long is bent into a square."
+  ],
+  [
+   "(?P<甲>(?:A|The) ＜名＞) and (?P<乙>(?:a|the) [a-z]+(?: [a-z]+)??) (?:both )?(?:have|has) (?:the same|equal|an equal) (?P<三>perimeter|area)s?\\.",
+   "\\g<乙> has the same \\g<三> as \\g<甲>.",
+   "A rectangle and a square have the same area."
+  ],
+  [
+   "(?P<甲>A (?:square|circular|rectangular) ＜名＞) with (?P<又>.+?) has a (?P<丙>[a-z]+) (?P<二>＜量＞) wide around it\\.",
+   "\\g<甲> has \\g<又>. A \\g<丙> around it is \\g<二> wide.",
+   "A square pool with sides of 6 meters has a path 1 meter wide around it."
+  ],
+  [
+   "(?P<甲>A circular ＜名＞) (?:of|with a) (?P<乙>radius|diameter)(?: of)? (?P<一>＜量＞) is surrounded by a (?:circular )?(?P<丙>[a-z]+) (?:that is )?(?P<二>＜量＞) wide\\.",
+   "\\g<甲> has a \\g<乙> of \\g<一>. A \\g<丙> around it is \\g<二> wide.",
+   "A circular pond of radius 5 meters is surrounded by a circular path that is 2 meters wide."
+  ],
+  [
+   "The parallel sides of (?P<甲>(?:a|the) trapezoid) (?:are|measure) (?P<一>＜數＞) and (?P<二>＜數＞) (?P<單>[a-z]+)(?: long)?\\.",
+   "The bases of \\g<甲> are \\g<一> \\g<單> and \\g<二> \\g<單>.",
+   "The parallel sides of a trapezoid are 9 and 17 meters long."
+  ],
+  [
+   "(?P<甲>A|The) trapezoid has (?:parallel sides|bases)(?: of| that are| measuring)? (?P<一>＜量＞) and (?P<二>＜量＞)(?: long)?\\.",
+   "The bases of \\g<甲> trapezoid are \\g<一> and \\g<二>.",
+   "A trapezoid has parallel sides of 9 meters and 17 meters."
+  ],
+  [
+   "(?P<甲>A circular ＜名＞) (?:of|with a) radius(?: of)? (?P<一>＜量＞) is surrounded by a circular (?P<乙>[a-z]+) (?:whose outer radius is|with an outer radius of) (?P<二>＜量＞)\\.",
+   "A circular ＜乙名＞ has a radius of \\g<二>. \\g<甲> in the ＜乙名＞ has a radius of \\g<一>.",
+   "A circular pond of radius 5 meters is surrounded by a circular path whose outer radius is 7 meters."
+  ],
+  [
+   "The (?:perpendicular )?distance between (?:them|these sides|the parallel sides|the bases|the two parallel sides) is (?P<一>＜量＞)\\.",
+   "The height is \\g<一>.",
+   "The distance between them is 6 meters."
+  ],
+  [
+   "(?:Every|Each) edge of (?P<甲>(?:a|the) (?:＜名＞ )?cube) (?:measures|is) (?P<一>＜量＞)(?: long)?\\.",
+   "\\g<甲> has edges of \\g<一>.",
+   "Every edge of a cube measures 9 centimeters."
+  ],
+  [
+   "(?P<甲>(?:A|An|The) ＜名＞) has (?:(?:inside|inner|interior|internal) )?dimensions(?: of)? (?P<一>＜量＞), (?P<二>＜量＞),? and (?P<三>＜量＞)\\.",
+   "\\g<甲> is \\g<一> long, \\g<二> wide and \\g<三> high.",
+   "An empty rectangular tank has inside dimensions of 60 cm, 35 cm and 20 cm."
+  ],
+  [
+   "(?P<甲>A square ＜名＞) (?:measuring|that measures|that is|which is) (?P<一>＜量＞) on each side (?P<又>(?:contains|has) an? .+)\\.",
+   "\\g<甲> has sides of \\g<一>. It \\g<又>.",
+   "A square patio measuring 12 meters on each side contains a rectangular pool measuring 7 meters by 4 meters."
+  ],
+  [
+   "(?P<甲>(?:A|The) rectangular ＜名＞) (?:measuring|that measures|that is) (?P<一>＜量＞) by (?P<二>＜量＞) is covered with (?P<又>square ＜名＞) (?:of side|with sides of|with a side length of|that measure) (?P<三>＜量＞)\\.",
+   "\\g<甲> is \\g<一> long and \\g<二> wide. \\g<又> with sides of \\g<三> cover it.",
+   "A rectangular floor measuring 8 meters by 6 meters is covered with square tiles of side 0.4 meter."
+  ],
+  [
+   "(?P<甲>(?:A|The) ＜名＞) has a (?P<一>length|width) (?P<二>＜數＞|twice|two|three|four|five|six|seven|eight|nine|ten)(?: times)? its (?P<三>length|width) and (?P<又>an? (?:perimeter|area) of .+)\\.",
+   "The \\g<一> of \\g<甲> is \\g<二> times its \\g<三>. It has \\g<又>.",
+   "A rectangular playground has a length four times its width and a perimeter of 150 meters."
+  ],
+  [
+   "(?P<甲>(?:A|The) ＜名＞) and (?P<乙>(?:a|the) [a-z]+(?: [a-z]+)??) (?:both |each )?(?:have|has) (?:the same|equal|an equal|an?) (?P<三>perimeter|area)s? of (?P<一>＜量＞)\\.",
+   "\\g<甲> has a \\g<三> of \\g<一>. \\g<乙> has a \\g<三> of \\g<一>.",
+   "A square garden and a rectangular garden have the same perimeter of 80 meters."
+  ],
+  [
+   "(?P<甲>A circular ＜名＞) (?:of|with a) (?P<乙>diameter|radius)(?: of)? (?P<一>＜量＞) (?:lies|is|sits) (?:inside|in|within) (?P<丙>a (?P<形>square|rectangular) (?P<名>[a-z]+)) (?:with|that has|which has) (?P<又>.+)\\.",
+   "\\g<丙> has \\g<又>. \\g<甲> in the \\g<名> has a \\g<乙> of \\g<一>.",
+   "A circular flower bed of diameter 14 meters lies inside a square garden with sides of 20 meters."
+  ],
+  [
+   "(?P<甲>A fence) (?:surrounds|encloses|goes around|runs around) (?P<乙>it|the ＜名＞),? (?:except for|except) an? (?P<一>＜數＞)[- ](?P<單>[a-z]+?)s? (?:wide )?(?:gate opening|gate|opening)(?: for a gate)?\\.",
+   "\\g<甲> goes around \\g<乙>. There is a \\g<一>-\\g<單> gate.",
+   "A fence surrounds it except for a 4-meter gate opening."
+  ],
+  [
+   "(?P<甲>.+ covers? (?:.+ )?faces)(?: completely)? without (?:any )?(?:gaps|overlaps|gaps or overlaps|overlapping|gaps or overlapping), and (?P<又>each .+)\\.",
+   "\\g<甲>. \\g<又>.",
+   "Stickers cover all six faces without gaps or overlaps, and each sticker covers 4 square centimeters."
+  ],
+  [
+   "The (?P<甲>[a-z]+)s fit exactly and cost (?P<一>\\$?＜數＞(?: dollars| cents)?) each\\.",
+   "Each \\g<甲> costs \\g<一>.",
+   "The tiles fit exactly and cost $1.80 each."
+  ],
+  [
+   "One (?P<甲>[a-z]+ of [a-z]+|＜名＞) covers (?P<一>＜數＞ square [a-z]+)\\.",
+   "Each \\g<甲> covers \\g<一>.",
+   "One milliliter of paint covers 25 square centimeters."
+  ],
+  [
+   "(?P<甲>.+ (?:walks|walked|runs|ran|jogs|jogged|bikes|biked|goes|went)) (?:all the way )?(?:around|along) (?:its|the) (?:outer )?(?:boundary|edge|perimeter|border|outside)(?P<乙> of the [a-z]+)? (?P<幾>once|twice|\\S+ times)\\.",
+   "\\g<甲> around ＜它或乙＞ \\g<幾>.",
+   "A person walks around its boundary 3 times."
+  ],
+  [
+   "(?P<甲>A|An|The) (?P<一>＜量＞) by (?P<二>＜量＞) (?P<名>(?:rectangular )?＜名＞) has an? (?P<三>＜數＞)[- ](?P<單>[a-z]+) square cut (?:out )?from each (?:of its (?:four |4 )?)?corners?\\.",
+   "\\g<甲> \\g<名> is \\g<一> long and \\g<二> wide. 4 squares with sides of \\g<三> \\g<單> are cut from it.",
+   "A 32 cm by 24 cm rectangular card has a 5 cm square cut from each corner."
+  ],
+  [
+   "A (?P<三>＜數＞)[- ](?P<單>[a-z]+)(?: by (?P=三)[- ](?P=單))? square is (?:cut(?: out| off)?|removed) from each (?:of (?:its|the) (?:four |4 )?)?corners?(?: of (?P<乙>it|the ＜名＞))?\\.",
+   "4 squares with sides of \\g<三> \\g<單> are cut from ＜它或乙＞.",
+   "A 5 cm square is cut from each corner."
+  ],
+  [
+   "A square with (?:sides|a side length|a side) (?:of|that are) (?P<三>＜量＞)(?: long)? is (?:cut(?: out| off)?|removed) from each (?:of (?:its|the) (?:four |4 )?)?corners?(?: of (?P<乙>it|the ＜名＞))?\\.",
+   "4 squares with sides of \\g<三> are cut from ＜它或乙＞.",
+   "A square with sides of 4 centimeters is cut from each corner."
+  ]
+ ],
+ "問": [
+  [
+   "How much (?:longer|greater|larger|bigger) is (?P<甲>the [a-z]+)'s (?P<哪>perimeter|area) than (?P<乙>the [a-z]+)'s(?: (?P=哪))?\\?",
+   "How much larger is the \\g<哪> of \\g<甲> than the \\g<哪> of \\g<乙>?",
+   "How much longer is the rectangle's perimeter than the square's?"
+  ],
+  [
+   "(?:By how many|By how much|How many) (?P<單>square ＜名＞) (?:larger|greater|bigger) is (?P<甲>the ＜名＞) than (?P<乙>the ＜名＞)\\?",
+   "How much larger is the area of \\g<甲> than the area of \\g<乙>?",
+   "How many square feet larger is the square than the rectangle?"
+  ],
+  [
+   "[Bb]y how (?:many square [a-z]+|much) is (?P<甲>the [a-z]+)'s (?P<哪>area|perimeter) (?:larger|greater|bigger|longer) than (?P<乙>the [a-z]+)(?:'s(?: (?P=哪))?)?\\?",
+   "How much larger is the \\g<哪> of \\g<甲> than the \\g<哪> of \\g<乙>?",
+   "By how much is the square's area larger than the rectangle's?"
+  ],
+  [
+   "[Bb]y how (?:many square [a-z]+|much) is (?P<甲>the [a-z]+)'s (?P<哪>area|perimeter) (?:larger|greater|bigger|longer)\\?",
+   "How much larger is the \\g<哪> of \\g<甲> than the \\g<哪> of the other?",
+   "By how many square meters is the square's area larger?"
+  ],
+  [
+   "At (?P<一>＜數＞ (?:pounds|ounces|kilograms|grams|tons)) (?:per|a|an|each) (?P<乙>[a-z]+), (?P<甲>(?:how|what|[a-z]+ the) .+)",
+   "Each \\g<乙> weighs \\g<一>. \\g<甲>",
+   "At 15 kilograms per crate, how much do 6 crates weigh?"
+  ],
+  [
+   "What is the area of (?P<幾>half|a half|one half|a quarter|one quarter|a third|one third|\\d+/\\d+) of (?P<乙>the ＜名＞)\\?",
+   "Paint covers \\g<幾> of \\g<乙>. What is the area of the paint?",
+   "What is the area of half of the lawn?"
+  ],
+  [
+   "How much (?:cardboard|paper|metal|plastic|glass|material) is (?:needed|used|required) to make (?P<乙>it|the ＜名＞)\\?",
+   "What is the surface area of ＜代或乙＞?",
+   "How much cardboard is needed to make the box?"
+  ],
+  [
+   "(?P<甲>.+?),? (?:ignoring|neglecting|not counting) (?:the )?(?:wall thickness|thickness of the walls|thickness)(?P<末>[?.])",
+   "\\g<甲>\\g<末>",
+   "Find the space inside it in cubic centimeters, ignoring wall thickness."
+  ],
+  [
+   "If the [a-z]+ fits? (?:exactly|perfectly), (?P<甲>.+)",
+   "\\g<甲>",
+   "If the stickers fit exactly, how many stickers are needed?"
+  ],
+  [
+   "(?P<甲>.+? hold) when (?:it is )?(?:completely )?full\\?",
+   "\\g<甲>?",
+   "How many liters of water can it hold when full?"
+  ],
+  [
+   "(?P<甲>(?:What is|Find) )the (?:amount of )?space inside (?:(?P<代>it)|(?P<乙>the ＜名＞))(?P<又> in cubic [a-z]+)?(?P<末>[?.])",
+   "\\g<甲>the volume of ＜代或乙＞\\g<又>\\g<末>",
+   "What is the space inside it in cubic centimeters?"
+  ],
+  [
+   "What area of (?P<甲>the ＜名＞) (?:is not covered by|lies outside|is outside|is not occupied by|is not taken up by) (?P<乙>the ＜名＞)\\?",
+   "How much of \\g<甲> is not covered by \\g<乙>?",
+   "What area of the garden lies outside the flower bed?"
+  ],
+  [
+   "What (?:is the )?total distance (?:does|did) (?P<甲>.+?) (?P<動>walk|run|jog|bike|ride|travel|cover)\\?",
+   "How far does \\g<甲> \\g<動>?",
+   "What total distance does the person walk?"
+  ],
+  [
+   "(?P<甲>What is|Find) the area of (?P<乙>the [a-z]+)(?: that (?:has not been cut away|has not been removed|was not cut away|is left(?: over)?|remains)| after (?:the )?(?:removal|cutting|cuts)| after the squares are (?:removed|cut out|cut off|cut away)| now)(?P<末>[?.])",
+   "\\g<甲> the area of the remaining ＜乙名＞\\g<末>",
+   "What is the area of the paper after removal?"
+  ],
+  [
+   "At (?P<一>\\$＜數＞|＜數＞ (?:dollars|cents)) (?P<每>per|a|each) (?P<單>[a-z]+), (?:how much (?:does|do|will|did) the (?:fence|fencing) cost|what (?:is|will be) the (?:total )?cost of the (?:fence|fencing))\\?",
+   "The fence costs \\g<一> per \\g<單>. How much does the fence cost?",
+   "At $12 per meter, how much does the fencing cost?"
+  ],
+  [
+   "(?P<甲>How (?:far|many [a-z]+)) does (?P<乙>the ＜名＞) (?P<動>travel|roll|move|go) in (?P<幾>＜數＞) (?:complete |full )?(?:turns|rotations|revolutions)(?: without slipping)?\\?",
+   "＜乙首＞ \\g<動>s around it \\g<幾> times. \\g<甲> does \\g<乙> \\g<動>?",
+   "How many meters does the wheel travel in 40 complete turns without slipping?"
+  ]
+ ]
+}

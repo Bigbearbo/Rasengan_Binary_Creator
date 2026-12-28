@@ -9,6 +9,7 @@ import 東西多大
 import 占位讀者
 import 切成幾份
 import 形狀的邊
+import 面和底
 from 基本 import 查
 from 讀者寫行 import 一句
 _性 = {'長', '寬', '高', '邊', '其他邊', '最後一邊', '每一邊', '周長', '面積', '底面積', '表面積', '體積', '水深', '水量', '半徑', '直徑', '底', '圖長', '實長', '剩面積', '稜和', '空', '底周', '用量'}
@@ -139,9 +140,9 @@ class _寫手:
             if 尾:
                 d = self.值(尾[0])
                 單 = self.單位(d)
-                self.寫('尺寸', 籬, '圍長', self.字(單), d, 單=單, 角='圍起來')
                 if not 對.startswith('空'):
                     self.寫('圍', 籬, self.主(對), 角='圍起來')
+                self.寫('尺寸', 籬, '圍長', self.字(單), d, 單=單, 角='圍起來')
             else:
                 self.寫('圍', 籬, self.主(對), 角='圍起來')
         elif 種 == '移轉' and 格[1] == '外':
@@ -255,8 +256,8 @@ def 剩下的說法(句: str) -> str:
     return re.sub(f'(?i)\\b(area|volume) of (the [a-z]+) (?:that|which) (?:is )?(?:{剩}|{剩字})(?= in\\b| is\\b|\\s*[.?]|$)', f'\\1 of \\2 {剩}', 句)
 
 def 讀(句: str) -> list[str]:
-    if (兩 := 形狀的邊.說兩邊(句)):
-        return 兩
+    if (說 := (形狀的邊.說兩邊(句) or 面和底.讀(句))):
+        return 說
     if (m := re.fullmatch('It is cut into (x) ([a-z]+)\\.', 句)):
         筆 = 一句(句, '幾何量')
         筆.寫('尺寸', 筆.名(*m.span(2)), '個數', '沒寫', next((d for d in 筆.數 if d.字 == 'x')), 角色='切小塊')

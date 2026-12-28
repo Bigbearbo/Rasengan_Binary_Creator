@@ -1,0 +1,91 @@
+{
+ "名": "時間片語",
+ "種": "讀者",
+ "序": 80,
+ "先於敘": true,
+ "說明": "讀時間週期率（every week / per day）、跨句時長（After N weeks）與時刻星期前綴（At 9:00 a.m. on Monday, ...）成率與移轉事實",
+ "讀句函式": "規則:讀句",
+ "動詞表": {
+  "得": [
+   "save",
+   "saves",
+   "saved",
+   "earn",
+   "earns",
+   "earned",
+   "make",
+   "makes",
+   "made",
+   "collect",
+   "collects",
+   "collected",
+   "buy",
+   "buys",
+   "bought",
+   "receive",
+   "receives",
+   "received",
+   "get",
+   "gets",
+   "got",
+   "find",
+   "finds",
+   "found",
+   "pick",
+   "picks",
+   "picked",
+   "read",
+   "reads"
+  ],
+  "失": [
+   "spend",
+   "spends",
+   "spent",
+   "lose",
+   "loses",
+   "lost",
+   "sell",
+   "sells",
+   "sold",
+   "eat",
+   "eats",
+   "ate",
+   "use",
+   "uses",
+   "used",
+   "pay",
+   "pays",
+   "paid",
+   "donate",
+   "donates",
+   "donated"
+  ]
+ },
+ "代詞表": [
+  "he",
+  "she"
+ ],
+ "正則": {
+  "週期率同句": "^(?P<a>[A-Z][a-z]+|He|She)\\s+(?P<v>[a-z]+)\\s+(?P<n>\\d+(?:\\.\\d+)?)\\s+(?P<item>[A-Za-z]+)\\s+(?:every|each|per)\\s+(?P<u1>day|week|month|year|hour|minute)\\s+for\\s+(?P<m>\\d+(?:\\.\\d+)?)\\s+(?P<u2>days?|weeks?|months?|years?|hours?|minutes?)\\.?$",
+  "週期率單句": "^(?P<a>[A-Z][a-z]+|He|She)\\s+(?P<v>[a-z]+)\\s+(?P<n>\\d+(?:\\.\\d+)?)\\s+(?P<item>[A-Za-z]+)\\s+(?:every|each|per)\\s+(?P<u1>day|week|month|year|hour|minute)\\.?$",
+  "經時長後續": "^(?:(?:After|In)\\s+)?(?P<m>\\d+(?:\\.\\d+)?)\\s+(?P<u2>days?|weeks?|months?|years?|hours?|minutes?),\\s+(?P<a>[A-Z][a-z]+|he|she)\\s+(?P<v>[a-z]+)\\s+(?P<n>\\d+(?:\\.\\d+)?)\\s+(?P<item>[A-Za-z]+)(?:\\s+(?:on|for)\\s+[^.]+)?\\.?$",
+  "時刻前綴事件": "^(?:At\\s+\\d{1,2}:\\d{2}\\s*(?:a\\.m\\.|p\\.m\\.|am|pm)(?:\\s+on\\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday))?|On\\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)|In\\s+the\\s+(?:morning|afternoon|evening)|The\\s+next\\s+(?:day|morning|week)),\\s+(?P<a>[A-Z][a-z]+|he|she)\\s+(?P<v>[a-z]+)\\s+(?P<n>\\d+(?:\\.\\d+)?)\\s+(?P<item>[A-Za-z]+)(?:\\s+(?:on|for)\\s+[^.]+)?\\.?$",
+  "模糊時長守門": "^(?:(?:After|In)\\s+(?:several|some|a\\s+few|many)\\s+(?:days?|weeks?|months?|years?|hours?|minutes?),.+|.+?\\s+(?:every|each|per)\\s+(?:day|week|month|year|hour|minute)\\s+for\\s+(?:several|some|a\\s+few|many)\\s+(?:days?|weeks?|months?|years?|hours?|minutes?)\\.?)$",
+  "時刻殘句": "^At\\s+\\d{1,2}:\\d{2}\\s*(?:a\\.m\\.|p\\.m\\.|am|pm)(?:\\s+on\\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday))?\\.?$"
+ },
+ "題文": [
+  "\\b(?:every|each|per)\\s+(?:day|week|month|year|hour|minute)\\s+for\\s+\\d+(?:\\.\\d+)?\\s+(?:days?|weeks?|months?|years?|hours?|minutes?)\\b",
+  "\\b(?:After|In)\\s+\\d+(?:\\.\\d+)?\\s+(?:days?|weeks?|months?|years?|hours?|minutes?),\\s+(?:[A-Z][a-z]+|he|she)\\b",
+  "\\bAt\\s+\\d{1,2}:\\d{2}\\s*(?:a\\.m\\.|p\\.m\\.|am|pm)(?:\\s+on\\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday))?,\\s+"
+ ],
+ "事實格式": "率(總, 時長, 物, 每期量)＋移轉(外 <-> 主, 物, 總)",
+ "問時間詞": [
+  "hour",
+  "hours",
+  "minute",
+  "minutes",
+  "long",
+  "time",
+  "duration"
+ ]
+}

@@ -150,6 +150,13 @@
  "現在例外": {
   "have": "has"
  },
+ "趟的字": [
+  "trip",
+  "trips",
+  "ride",
+  "rides",
+  "journeys"
+ ],
  "助動詞": [
   "did",
   "does",

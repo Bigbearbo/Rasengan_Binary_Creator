@@ -1,0 +1,126 @@
+{
+ "說明": "照規律.py 用（視窗opus4號 12-26）：一格一格照同一個規矩往下排。每一格是一種意思，加說法＝把字加進那一格。",
+ "規律": [
+  "pattern",
+  "trend",
+  "sequence",
+  "series",
+  "rule"
+ ],
+ "跟前一個比": [
+  "before",
+  "previous",
+  "preceding",
+  "prior",
+  "last",
+  "front",
+  "below",
+  "above",
+  "under",
+  "after",
+  "behind",
+  "next",
+  "following",
+  "earlier",
+  "then"
+ ],
+ "比較大": [
+  "more",
+  "additional",
+  "extra",
+  "longer",
+  "taller",
+  "higher",
+  "farther",
+  "further",
+  "heavier",
+  "greater",
+  "larger",
+  "older",
+  "deeper",
+  "wider"
+ ],
+ "比較小": [
+  "fewer",
+  "less",
+  "shorter",
+  "lower",
+  "lighter",
+  "smaller",
+  "younger",
+  "narrower"
+ ],
+ "有號的": [
+  "level",
+  "row",
+  "round",
+  "step",
+  "stage",
+  "figure",
+  "term",
+  "number",
+  "floor",
+  "layer",
+  "page",
+  "stop",
+  "bush"
+ ],
+ "會打斷": [
+  "but",
+  "except",
+  "unless",
+  "until",
+  "instead",
+  "however",
+  "stopped",
+  "only",
+  "not",
+  "never",
+  "skip",
+  "skipped",
+  "average",
+  "percent",
+  "remaining",
+  "left",
+  "remain"
+ ],
+ "中文": {
+  "規律": [
+   "規律",
+   "這樣下去",
+   "這樣排下去"
+  ],
+  "下一格": [
+   "下一",
+   "下個",
+   "下次",
+   "接下來",
+   "接著"
+  ],
+  "格": [
+   "排",
+   "層",
+   "天",
+   "次",
+   "個星期",
+   "個月",
+   "行",
+   "列"
+  ],
+  "全部": [
+   "一共",
+   "總共",
+   "全部",
+   "合起來"
+  ],
+  "一格一格": [
+   "星期一",
+   "星期二",
+   "星期三",
+   "星期四",
+   "星期五",
+   "星期六",
+   "星期日"
+  ]
+ }
+}

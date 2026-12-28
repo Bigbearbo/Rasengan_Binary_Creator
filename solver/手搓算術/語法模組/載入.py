@@ -44,6 +44,13 @@ def 參數(名: str, 預設):
         return 預設
     _記['參數', 名] = (True, f'{v}（團隊參數）') if v is not 缺 else (False, f'{預設}（團隊參數 裡沒有這一個，用預設）')
     return 預設 if v is 缺 else v
+_讀過表: dict = {}
+
+def 表(相對: str):
+    if 相對 not in _讀過表:
+        import json
+        _讀過表[相對] = json.loads((模 / 相對).read_text(encoding='utf-8'))
+    return _讀過表[相對]
 
 def 檔(*路徑):
     for p in 路徑:

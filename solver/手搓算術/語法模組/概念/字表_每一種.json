@@ -1,0 +1,335 @@
+{
+ "說明": "概念/每一種.py 認的字（視窗opus9號 12-28）。懂一個詞就加在它的意思那一排，不用改程式",
+ "做": {
+  "roll": "骰",
+  "flip": "幣",
+  "toss": "幣",
+  "throw": "骰",
+  "spin": "轉",
+  "land": ""
+ },
+ "東西": {
+  "die": "骰",
+  "cube": "骰",
+  "coin": "幣",
+  "spinner": "轉"
+ },
+ "抽": [
+  "draw",
+  "pick",
+  "choose",
+  "select",
+  "take",
+  "pull",
+  "grab",
+  "remove"
+ ],
+ "放回": [
+  "replace",
+  "return"
+ ],
+ "放回的名": [
+  "replacement"
+ ],
+ "平常": [
+  "fair",
+  "standard",
+  "regular",
+  "ordinary",
+  "normal",
+  "number",
+  "equal",
+  "equally",
+  "likely",
+  "different",
+  "six",
+  "sided",
+  "side",
+  "face",
+  "sixth",
+  "colored",
+  "white",
+  "red",
+  "blue",
+  "green"
+ ],
+ "次": [
+  "time",
+  "roll",
+  "flip",
+  "toss",
+  "spin",
+  "throw"
+ ],
+ "結果": [
+  "outcome",
+  "result",
+  "way",
+  "possibility",
+  "sequence",
+  "combination",
+  "pair"
+ ],
+ "機率": [
+  "probability",
+  "chance",
+  "likelihood"
+ ],
+ "結果前面的": [
+  "possible",
+  "different",
+  "ordered",
+  "equally",
+  "likely",
+  "total",
+  "of",
+  "the",
+  "distinct",
+  "license"
+ ],
+ "全部": [
+  "possible",
+  "there",
+  "total",
+  "altogether",
+  "exist",
+  "in",
+  "all",
+  "are",
+  "be",
+  "can",
+  "occur",
+  "happen"
+ ],
+ "有": [
+  "contain",
+  "include",
+  "have",
+  "show",
+  "with",
+  "feature"
+ ],
+ "至少一個": [
+  "contain",
+  "include"
+ ],
+ "否": [
+  "not",
+  "n't",
+  "without"
+ ],
+ "沒有": [
+  "no",
+  "neither",
+  "none",
+  "zero"
+ ],
+ "都": [
+  "both",
+  "all",
+  "every",
+  "each"
+ ],
+ "剛好": [
+  "exactly",
+  "precisely",
+  "just",
+  "only"
+ ],
+ "或": [
+  "or",
+  "either"
+ ],
+ "和": [
+  "sum",
+  "total"
+ ],
+ "一樣": [
+  "same",
+  "match",
+  "double",
+  "doubles",
+  "matching",
+  "identical",
+  "equal"
+ ],
+ "不一樣": [
+  "different"
+ ],
+ "面": {
+  "head": "正",
+  "tail": "反"
+ },
+ "奇偶": {
+  "even": "偶",
+  "odd": "奇",
+  "prime": "質"
+ },
+ "倍數": [
+  "multiple"
+ ],
+ "大": [
+  "great",
+  "greater",
+  "more",
+  "high",
+  "higher",
+  "large",
+  "larger",
+  "over",
+  "above"
+ ],
+ "小": [
+  "less",
+  "few",
+  "fewer",
+  "small",
+  "smaller",
+  "low",
+  "lower",
+  "under",
+  "below"
+ ],
+ "話": [
+  "a",
+  "an",
+  "the",
+  "of",
+  "that",
+  "is",
+  "be",
+  "are",
+  "it",
+  "on",
+  "up",
+  "in",
+  "to",
+  "get",
+  "land",
+  "come",
+  "roll",
+  "flip",
+  "toss",
+  "spin",
+  "throw",
+  "number",
+  "face",
+  "side",
+  "result",
+  "outcome",
+  "they",
+  "there",
+  "can",
+  "do",
+  "does",
+  "shows",
+  "show",
+  "contain",
+  "include",
+  "have",
+  "with",
+  "which",
+  "where",
+  "and",
+  "then",
+  "value",
+  "point",
+  "dot",
+  "one's",
+  "appear",
+  "turn",
+  "draw",
+  "pick",
+  "choose",
+  "select",
+  "take",
+  "pull",
+  "at",
+  "random",
+  "when",
+  "out",
+  "side",
+  "top",
+  "for",
+  "make",
+  "you",
+  "she",
+  "he",
+  "them",
+  "rolling",
+  "flipping",
+  "tossing",
+  "spinning",
+  "drawing",
+  "picking",
+  "landing",
+  "getting",
+  "showing",
+  "obtain",
+  "time"
+ ],
+ "能放幾種": {
+  "letter": 26,
+  "digit": 10
+ },
+ "接著": [
+  "followed",
+  "then"
+ ],
+ "做成": [
+  "make",
+  "form",
+  "create",
+  "write",
+  "build"
+ ],
+ "重複": [
+  "repeat",
+  "repeated",
+  "repetition",
+  "reuse",
+  "reused",
+  "repeating",
+  "repeats"
+ ],
+ "只用一次": [
+  "once"
+ ],
+ "職位": [
+  "president",
+  "secretary",
+  "treasurer",
+  "captain",
+  "leader",
+  "chair",
+  "chairperson",
+  "manager",
+  "mayor",
+  "king",
+  "queen",
+  "winner",
+  "vice",
+  "goalkeeper",
+  "assistant",
+  "co-captain"
+ ],
+ "路": [
+  "road",
+  "path",
+  "route",
+  "trail",
+  "bridge",
+  "bus",
+  "train",
+  "way",
+  "street"
+ ],
+ "不是沒抽": [
+  "replace",
+  "return",
+  "put",
+  "look",
+  "peek",
+  "see"
+ ]
+}

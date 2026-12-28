@@ -1,0 +1,56 @@
+{
+ "說明": "裝了算錢.py 用的字（視窗opus2號 2026-12-27）。每一格是幾種說法，前後自動加字界；多認一種說法就加一個。",
+ "裝": [
+  "seats?",
+  "holds?",
+  "fits?",
+  "carr(?:y|ies)",
+  "takes?",
+  "transports?",
+  "accommodates?",
+  "is for",
+  "has room for",
+  "in(?:to)? (?:[a-z]+ )?[a-z]+ of"
+ ],
+ "租": [
+  "costs?",
+  "rents?",
+  "rented",
+  "hires?",
+  "hired",
+  "charges?"
+ ],
+ "賣": [
+  "sells?",
+  "sold",
+  "selling"
+ ],
+ "問錢": [
+  "how much",
+  "how many dollars",
+  "what (?:is|was|will be) the (?:[a-z]+ )*(?:cost|bill|price|revenue|amount|total|income|earnings)",
+  "what (?:is|was) the (?:least|smallest|lowest|minimum)",
+  "what does it cost",
+  "total sales"
+ ],
+ "不碰": [
+  "percent",
+  "half",
+  "twice",
+  "third",
+  "quarter",
+  "each way",
+  "per (?:hour|day|person|mile)",
+  "some",
+  "several",
+  "already",
+  "profit",
+  "discount",
+  "left",
+  "more than",
+  "change",
+  "\\d+ trips",
+  "hours?",
+  "days?"
+ ]
+}

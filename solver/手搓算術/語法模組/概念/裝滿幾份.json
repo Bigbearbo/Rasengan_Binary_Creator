@@ -1,0 +1,140 @@
+{
+ "說明": "概念/裝滿幾份.py 用（視窗opus5號 2026-12-26）。每一項是一個意思的各種說法，加說法就加在這裡。",
+ "不算剩的": ",? (?:not counting|without counting|not including|leaving out) the (?:leftover|extra|remaining|loose) [a-z]+(?=\\?)",
+ "幾個一盒說明": "packs them 7 to a box、packs candles 7 per box：意思跟 packs them in boxes of 7 一樣，換成大家都讀得懂的那種（以前讀成放了 7 個到一個盒子，31 個剩 24）。視窗opus5號 12-27",
+ "幾個一盒": "\\b((?:packs?|packed|puts?|places?|placed|loads?|loaded|sorts?|sorted|arranges?|arranged|stacks?|stacked) (?:them|all of them|the [a-z]+)),? (\\d+) to (?:a|an|each|one|every) ([a-z]+)\\b",
+ "散的說明": "4 loose batteries、4 single pens：說的是沒裝在盒子裡，還是電池、還是筆，不是另一種東西。問句自己問 loose 的才留著。視窗opus5號 12-27",
+ "散的": "\\b(\\d+|two|three|four|five|six|seven|eight|nine|ten) (?:loose|single|individual|separate) ([a-z]+s)\\b",
+ "散的字": [
+  "loose",
+  "single",
+  "individual",
+  "separate"
+ ],
+ "散的不動": "\\bof \\d+ ([a-z]+) and \\d+ (?:loose|single|individual|separate) \\1\\b",
+ "換問": [
+  [
+   "\\bhow many ([a-z]+) (?:will |can |would )?(?:fits?|go) (?:in|into) (?:the )?(?:completely )?(?:filled|full) ([a-z]+)\\b",
+   "how many \\1 are in the full \\2"
+  ],
+  [
+   "\\bin the ([a-z]+) that are (?:completely )?(?:full|filled)\\b",
+   "in the full \\1"
+  ],
+  [
+   "\\bonly (?:the )?(?:full|filled|complete) ([a-z]+) (?:are|were|can be) ([a-z]+)\\. how many ([a-z]+) (?:are|were|can be) \\2\\b",
+   "How many \\3 are in the full \\1"
+  ],
+  [
+   "\\bhow many ([a-z]+) (?:do|does|will|would) the last ([a-z]+) (?:hold|have|contain|get)\\b",
+   "how many \\1 are in the last \\2"
+  ],
+  [
+   "\\bhow many ([a-z]+) (?:are|will be) in the ([a-z]+) that (?:is|are) not (?:completely )?full\\b",
+   "how many \\1 are in the last \\2"
+  ],
+  [
+   "\\bhow many ([a-z]+) (?:is|are|was|were) ([a-z]+) short of (?:an? |the )?(?:full|complete)(?: last)? ([a-z]+)",
+   "how many more \\1 does \\2 need to fill the last \\3"
+  ],
+  [
+   "\\bwhat is the (?:smallest|least|minimum|fewest|lowest) number of (?:extra|additional|more) ([a-z ]+?) (?=(?:he|she|they|it|[A-Z][a-z]+|the [a-z]+) )",
+   "how many more \\1 does "
+  ],
+  [
+   "\\bhow many (?:extra|additional) (?=[^?]*\\b(?:needs?|needed|find|buy|get|required)\\b)",
+   "how many more "
+  ],
+  [
+   "\\bfind the (?:largest |greatest |maximum )?number of ([a-z][a-z -]*?)(?: obtainable| possible)?\\.",
+   "how many \\1 are there?"
+  ],
+  [
+   "\\bfind the number that ([^.?]+)\\.",
+   "how many \\1?"
+  ],
+  [
+   "\\bwhat is the (?:largest |greatest |maximum )?number of ([a-z][a-z -]*?)(?: obtainable| possible)?\\?",
+   "how many \\1 are there?"
+  ],
+  [
+   "\\bfind the size of (?:a|each|one) ([a-z]+)\\.",
+   "how many are in each \\1?"
+  ],
+  [
+   "\\bwhat is the size of (?:a|each|one) ([a-z]+)\\?",
+   "how many are in each \\1?"
+  ],
+  [
+   "^cutting an? ([^,?.]+), (?=how many)",
+   "Someone cuts a \\1. "
+  ],
+  [
+   "\\binto (?:as many )?([\\w.]+)-(foot|meter|inch|yard|centimeter) (pieces|lengths|strips|sections|parts)(?: as possible)?",
+   "into \\3 of \\1 \\2s"
+  ],
+  [
+   "\\bfull-length pieces\\b",
+   "full pieces"
+  ]
+ ],
+ "滿幾份": "\\bhow many (?:full|complete|completely|whole|full-length|entire)\\b|\\bhow many [a-z ]+ (?:are|is|be|get|were) (?:completely |totally |entirely )?(?:full|filled|complete)\\b|\\bfill(?:ed)? (?:completely|up|to the top)\\b",
+ "滿的裡面": "\\b(?:in|on|inside|make up) (?:all )?(?:the |those |these )?(?:full|filled|complete|completed)\\b",
+ "空幾格": "\\bempty (?:[a-z]+ )?(?:spaces?|seats?|beds?|spots?|slots?|places?|chairs?)\\b|\\b(?:spaces?|seats?|beds?|spots?|slots?|places?) (?:will be |are |will |be |stay |remain )*(?:empty|unused|open|free)\\b|\\bhow many more [a-z ]+ (?:could|can|would|will) (?:fit|fill|go)\\b",
+ "剩幾個": "\\b(?:cannot|can't|can not|are not|aren't|do not|don't) (?:be )?(?:put |placed |fit |packed |go )?(?:in|into|on|inside)\\b|\\bleft (?:over|outside)\\b",
+ "最後一份": "\\b(?:in|on) the last\\b",
+ "一份幾個": "\\b(?:in|on) (?:each|every|one|a) \\b",
+ "剛好夠裝": "\\b(?:minimum|fewest|smallest|least|as few)\\b",
+ "全部裝": "\\ball (?:of )?(?:the |her |his |their |\\d)",
+ "說明二": "下面給 分成一份一份：數有兩個（或兩個同樣的東西先合起來）的時候，誰是一份、問的是哪一種（人寫的真題，視窗opus5號 12-26）",
+ "說一份在前": "(?:\\bcapacity of (?:an?|each|the|one) [a-z ]+ (?:is|was) |\\bit (?:takes|took) |\\b(?:each|every|one|a single) (?!of\\b)(?:[a-z]+ ){1,3}(?:was |is |are |be |to |should |must |can |will |would |only )*(?:have |has |hold |holds |held |contain |contains |get |fit |fits |seat |seats |take |takes |use |uses )?|\\bonly hold |\\b(?:packs|boxes|bags|cases|sets|groups|teams|packages|bundles|rows|stacks|cartons|crates) of |\\bat the rate of )$",
+ "說一份在後": "^(?: [a-z]+){0,3} (?:in|on|per|for|at) (?:each|every)\\b|^(?: [a-z-]+){0,4} (?:each|apiece|per [a-z]+|a day|every day)\\b|^ (?:[a-z]+ )?(?:cm|m|meters?|feet|inches|centimeters) long\\b|^(?: [a-z]+){0,4} to (?:make|build|bake|fill|cover|sew|knit|paint) (?:an?|one|each|every)\\b|^(?: [a-z-]+){0,6} (?:on|to|onto|in|into)\\b[^.?]*\\ba certain number of\\b",
+ "說幾份在前": "\\b(?:each of|among|between|share[ds]? [a-z ]*with|to each of) (?:his |her |their |the |its |my )?$",
+ "說幾份在後": "^ (?:[a-z]+ ){1,3}(?:split|share[ds]?|divided?)\\b",
+ "一人一樣多": "\\b(?:equal(?:ly)?|evenly|same (?:number|amount)|split|share[ds]?|each of (?:them|the)|fairly)\\b",
+ "問缺幾個": "\\bhow many more\\b[^?]*\\b(?:needs?|needed|find|buy|bought|have|get|bake|make|required)\\b",
+ "問最後": "\\b(?:on|in) the last\\b",
+ "問剩": "\\b(?:left|left over|leftover|remain(?:s|ing)?|extra|spare)\\b|\\b(?:not|won't|cannot|can't) (?:be |get |fit )?(?:on|in|part of|placed|put|given|have|a|an|any)\\b|\\bwithout (?:an?|any)\\b",
+ "問一人幾個": "\\beach (?:of them |of the [a-z]+ |[a-z]+ )?(?:get|gets|receive|receives|have|has|eat|take)\\b",
+ "問裝滿的": "\\bhow many (?:full|complete|completely|whole|entire)\\b|\\bfill(?:ed)? up\\b|\\bgiven away\\b|\\b(?:can|could) (?:be made|(?:he|she|they|it) (?:make|fill))\\b",
+ "問要幾份": "\\b(?:needs?|needed|use|used|order|buy|deliver|require[ds]?|should|have to|must|take)\\b",
+ "少掉的": "^ (?:of (?:them|(?:the|those) (?:[a-z0-9-]+ )?[a-z]+|these) )?(?:(?:[a-z]+ ){0,3}?)(?:didn't|did not|couldn't|could not|can't|cannot|won't|were left|was left|left|stayed|broke|were broken|are broken|don't|do not)\\b",
+ "一直在走": "\\b(?:per|each|every|an?) (?:second|minute|hour|day|night|week|month|year)\\b",
+ "還有自己": "\\b(?:himself|herself|themselves|myself|yourself|along with|and (?:his|her|their|my|\\w+) (?:other )?(?:\\w+ )?(?:friends|sisters|brothers|classmates|cousins|siblings|kids|children|teammates|neighbors))\\b|\\band \\w+ (?:friends|classmates|others)\\b",
+ "給出去": "\\b(?:gives?|gave|hands?|handed|passes|passed|sends?|sent|pools?|pooled)\\b",
+ "要超過": "\\b(?:top|beat|break|pass|exceed|more than)\\b",
+ "只知道至少": "\\bat least (?:\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[a-z]+teen|[a-z]+ty)\\b",
+ "通稱": [
+  "piece",
+  "item",
+  "thing",
+  "object",
+  "unit",
+  "one",
+  "snack",
+  "treat",
+  "toy",
+  "fruit",
+  "animal",
+  "person",
+  "people",
+  "seat",
+  "space",
+  "slot"
+ ],
+ "全給完": "\\b(?:none|nothing|no [a-z]+) (?:is|are|was|were) left\\b|\\bwith (?:none|nothing) left\\b|\\bno leftovers?\\b|\\bwithout (?:any )?(?:leftovers?|(?:any )?left)\\b",
+ "一樣多個": "\\b(?:the )?(?:same|equal) number\\b",
+ "又說一次": "\\b(?:all|the|these|those|his|her|their) $",
+ "分份不碰": "\\b(?:several|another|except|instead|twice|half|double|triple|times as|percent|average|than|already|again|discount|cost|costs|price|first|second|third)\\b|[%$/]",
+ "可以有": "\\bas (?:many|few) (?:[a-z0-9-]+ ){0,3}as\\b|\\bhow many more\\b|\\bup to\\b|\\bat most\\b|\\b(?:left over|left outside|empty)\\b|\\bone for each\\b",
+ "不碰": "\\b(?:sells?|sold|gives?|gave|buys?|bought|loses?|lost|eats?|ate|uses \\d|another|others?|except|instead|twice|half|double|some|several|both|less|fewer|more|than|already|again|also|returns?|removes?|adds?|added|percent|average|costs?|dollars?)\\b|[%$]",
+ "什麼都能叫": [
+  "piece",
+  "item",
+  "thing",
+  "one",
+  "object",
+  "people",
+  "person"
+ ]
+}

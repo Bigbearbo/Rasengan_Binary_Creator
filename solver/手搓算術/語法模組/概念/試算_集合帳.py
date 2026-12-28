@@ -4,6 +4,7 @@ import re
 import 螺旋語 as 語
 from 基本.查 import 用處的字, 查行
 from .集合帳 import _先後的字, 被動的樣, 記
+from .試算_在裡面 import 說的是旁邊
 from 常識 import 集合
 from .類別卡 import _根, _硬幣, 不懂
 from .總共 import 是一種
@@ -55,7 +56,7 @@ def _問(料: 查行, k: int, 帳: 記, 有事: bool) -> tuple:
     if 有事 and v['時態'] == '過去' and (not 料.有字 & {'now', 'left', 'still'}) and (not 料.誰(a, '剩')):
         raise 不懂('問的是以前還是現在，看不出來')
     主 = [x for x in 料.誰(a, '主') if x != '空' and x != h]
-    if 類 == '有' and (not 主) and (not 料.誰(a, '共')):
+    if 類 == '有' and (not 主) and (not 料.誰(a, '共')) and (not (料.誰(a, '剩') and 帳.其中的)):
         raise 不懂('問誰有，看不出來')
     處 = 主 + [x for x in 料.誰(a, '處') if 那裡有]
     if len(處) > 1 and (not all((料.型別(x) == '人' for x in 處))):
@@ -76,6 +77,10 @@ def _問(料: 查行, k: int, 帳: 記, 有事: bool) -> tuple:
         raise 不懂('兩個人都有的，還是合起來，看不出來')
     說每 = lambda x: any((n['位'] in 每 for n in 料.數.get(x, [])))
     哪 = [c for x in 處 for c in (帳._底(料, k, x, h) if 說每(x) else 帳.本.認(料, k, x))] if 處 else None
+    if 哪 and len(處) == len(哪) == 1 and 哪[0].單 and (哪[0].型 == '人') and (not 料.是代(處[0])) and (料.卡[處[0]]['單複'] == '多'):
+        哪 = [c for c in 帳.本.卡們 if c.型 == '人' and c.單]
+        if len(哪) != 2:
+            raise 不懂(f'{料.字(處[0])} 有好幾個，是哪幾個看不出來')
     if any((sum((c.數 or 0 for c in 帳.本.認(料, k, x))) != int(n['值']) for x in 處 for n in 料.數.get(x, []) if x in 那們 and n['值'].isdigit())):
         raise 不懂('那幾個是哪幾個，數不對')
     if 哪 and any((c.句 == k for c in 哪)):
@@ -119,8 +124,12 @@ def 答(題: str) -> tuple:
         基本們 = 英文補格.補([list(接基本行.基本行(x)) for x in 句們])
     if len(句們) < 2:
         return (None, '不歸它', [])
+    if (旁 := 說的是旁邊(句們)):
+        return (None, 旁, [])
     if any((x.rstrip().endswith(('?', '？')) for x in 句們[:-1])):
         return (None, '中間還有一個問句', [])
+    if any((d['依據'] == 'between' for d in 語.取欄(基本們[-1], '角'))) and any((d['怎麼跟'] == '編號' for 行 in 基本們[:-1] for d in 語.取欄(行, '數'))):
+        return (None, '問兩個號碼中間', [])
     if any((d['位'] == '' for 行 in 基本們 for d in 語.取欄(行, '動'))):
         return (None, '有省略的動作', [])
     if any((d['算什麼'] == '占多少' for d in 語.取欄(基本們[-1], '問'))):

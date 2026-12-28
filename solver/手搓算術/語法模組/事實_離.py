@@ -117,6 +117,7 @@ class 離(一種):
 
 @登記
 class 去回(一種):
+    退回不能少 = True
     名, 重播欄 = ('去回', ('主', '動', '從', '去', '趟', '每'))
 
     def 可寫(self, 文們):
@@ -146,6 +147,10 @@ class 去回(一種):
         動 = f[4] if 動作類(看.原形(f[4])) == '移動' else 'travel'
         g = ['做量', f'{f[1]}路', f[2], f[3], 動, 單, str(多)] if f[8] == _無 else ['做率', f'{f[1]}路', f[2], f[3], 動, 單, f[8], str(多)]
         看.抄來源(f, g, '走')
+        if 看.角色(f).endswith('一樣快') and len((快 := [r for r in (看.換(r, 看.帳.填) for r in 看.帳.事實) if r[0] == '做率' and r[3] == f[3] and ('x' not in r)])) == 1:
+            r = ['做率', f'{f[1]}快', f[2], f[3], 動, *快[0][5:]]
+            看.抄來源(f, r, '走')
+            return [g, r]
         return [g]
 
     def 沒算到(self, f, 要, 看):
@@ -172,7 +177,7 @@ class 繞(一種):
         return [p for p in (參[0], 參[2]) if p != 代] if 代 in 參 else None
 
     def 補(self, 空, f, 看):
-        們 = {看.換(g[3], 看.帳.填) for g in 看.帳.事實 if g[0] == '尺寸' and 'x' not in g}
+        們 = {看.換(g[3], 看.帳.填) for g in 看.帳.事實 if g[0] == '尺寸' and 'x' not in g and (g[3] != '圓周率')}
         if 空['代號'] == f[5] and len(們) == 1:
             return (next(iter(們)), '只有這一樣說了多大')
         return super().補(空, f, 看)

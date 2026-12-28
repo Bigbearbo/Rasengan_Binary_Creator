@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+from decimal import Decimal
 from fractions import Fraction as F
 import 文法部件
 import 單位換算
@@ -33,7 +34,7 @@ def 寫全(文: str) -> str:
         import 數詞
         前 = re.search('([A-Za-z]+|\\d+) $', 文[:m.start()])
         前 = 前 and (前[1].isdigit() or 前[1].lower() in ('a', 'an', 'the', 'each', 'every', 'one', 'his', 'her', 'their', 'this', 'that') or 前[1].lower() in 數詞.一到(20))
-        return f'{m[1]}-{u.english[0]}' if 前 and u and u.english[0].isascii() and ('貨幣' not in u.dim) and (u.dim != '個數') and ({'容器', '東西', '食物'} & {*文法部件.型別(m[3])}) and (m[2] not in u.english[1:] or m[2] == u.english[0]) and (m[1] != '1') else m[0]
+        return f'{m[1]}-{u.english[0]}' if 前 and u and u.english[0].isascii() and ('貨幣' not in u.dim) and (u.dim != '個數') and ({'容器', '東西', '食物', '地方'} & {*文法部件.型別(m[3])}) and (m[2] not in u.english[1:] or m[2] == u.english[0]) and (m[1] != '1') else m[0]
     文 = 單位換算.速率全名(文)
     文 = re.sub('\\bRs\\.? ?(\\d[\\d,]*(?:\\.\\d+)?)', lambda m: f"{m[1]} rupee{('' if m[1] == '1' else 's')}", 文)
     文 = re.sub('(\\d[ -]?)(in|ft|yds?|hrs?|mins?|secs?)\\.(?= [a-z])', 全, 文)
@@ -51,6 +52,16 @@ def 寫全(文: str) -> str:
     文 = re.sub('(?i); (how)(?= (?:many|much|long|far|old)\\b[^.;?]*\\?)', '. How', 文)
     return 併兩段(re.sub('(?i)(\\b(?:how many|per|a|an|each|every|one|of|in|more|fewer|less) )(ml|kg|mg|cm|mm|km|oz|lbs|lb)\\b', 全, 文))
 
+def 問幾分(題: str) -> str:
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    文 = ' '.join(身)
+    if not re.search('(?i)\\bhow many cents\\b', 問) or re.search('(?i)\\bcents?\\b|¢', 文) or re.search('(?i)\\$|\\bdollars?\\b', 問) or (not re.search('(?i)\\$ ?\\d|\\d dollars?\\b', 文)) or re.search('(?i)(?<!\\d )(?<!\\d-)\\bdollars?\\b', 文):
+        return 題
+    分 = lambda x: f"{F(x) * 倍('dollar', 'cent')} cents"
+    新 = re.sub('(\\d+(?:\\.\\d+)?)[- ]dollars?\\b', lambda m: 分(m[1]), re.sub('\\$ ?(\\d+(?:\\.\\d+)?)', lambda m: 分(m[1]), re.sub('(?<=\\d),(?=\\d{3}\\b)', '', 文)))
+    return 題 if '/' in 新 else f'{新} {問}'
+
 def 一元換分(題: str) -> str:
     import 題文正規
     元 = '(?i)\\b(?:a|an|one|1)[ -]dollar(?: bill| coin)?\\b'
@@ -58,6 +69,16 @@ def 一元換分(題: str) -> str:
     if not re.search('(?i)\\b\\d+ cents?\\b', 題) or '$' in 題 or 'dollar' in 問 or re.search(f'{元},? (?:and )?\\d+ cents?\\b', 題) or re.search('(?i)\\bdollars?\\b', re.sub(元, '', 題)):
         return 題
     return re.sub(元, f"{倍('dollar', 'cent')} cents", 題)
+
+def 分換元(題: str) -> str:
+    import 題文正規
+    if not re.search('(?i)\\bcents?\\b', 題) or not re.search('\\$ ?\\d|\\b\\d+(?:\\.\\d+)?[ -]dollars?\\b', 題) or re.search('(?i)\\bcents?\\b', 題文正規.切句(題)[-1]):
+        return 題
+    if re.search('(?i)(?:dollars?|\\$ ?\\d+),? (?:and )?\\d+ cents?\\b|\\b\\d+[- ]cent (?:coins?|stamps?|quarters?|dimes?|nickels?|pieces?)\\b', 題):
+        return 題
+    元 = lambda n: f"{float(F(n) * 倍('cent', 'dollar')):g}"
+    題 = re.sub('(?i)(?<![\\d.$])(\\d+(?:\\.\\d+)?)-cent\\b', lambda m: f'${元(m[1])}', 題)
+    return re.sub('(?i)(?<![\\d.$])(\\d+(?:\\.\\d+)?) cents?\\b', lambda m: f'{元(m[1])} dollars', 題)
 
 def 併兩段(文: str) -> str:
     if not 單位換算._複合.search(文):
@@ -95,6 +116,76 @@ def 說的是換算(句: str) -> bool:
     a, b = (F(1) if not n[0].isdigit() else F(n.replace(',', '')) for n in (m['n1'], m['n2']))
     幾 = 倍(m['u1'], m['u2']) or _大小倍(m['u1'], m['u2'])
     return 幾 is not None and a * 幾 == b
+
+def 換成一種(題: str) -> str:
+    import 換算說法
+    import 問什麼
+    import 數詞
+    import 題文正規
+    問 = (題文正規.切句(題) or [''])[-1]
+    if re.search('[\\u4e00-\\u9fff]', 題) or 拿掉換算(題) != 題 or re.search(f'(?i)\\b(?:{換算說法._圖}|represents?|stands? for|corresponds? to)\\b', 題):
+        return 題
+    字數 = 數詞.一到(20)
+    詞們 = '|'.join(字數)
+    量 = re.compile(f'(?i)(?<![\\w.$/,-])(\\d+ \\d+/\\d+|\\d+/\\d+|\\d[\\d,]*(?:\\.\\d+)?|{詞們})([ -])([a-z]+)\\b(?!/)')
+    寫的 = [(m, u) for m in 量.finditer(題) if (u := _單位(m[3])) and u.english[0].isascii() and ('貨幣' not in u.dim) and (u.dim != '個數') and (not (u.dim == '時間' and F(u.factor) > F(_單位('hour').factor)))]
+    佔 = {m.start(3) for m, _ in 寫的}
+    光 = [(m, u) for m in re.finditer('[A-Za-z]+', 題) if m.start() not in 佔 and (u := _單位(m[0])) and (len(m[0]) > 1)]
+    新 = 題
+    for 類 in dict.fromkeys((u.dim for _, u in 寫的)):
+        同 = {u.canon: u for _, u in 寫的 if u.dim == 類}
+        問的 = {u.canon for m, u in 光 if u.dim == 類 and re.search('(?i)\\bhow (?:many|much)(?: more| fewer| less)? $|\\bin $', 題[:m.start()]) and (m[0] in 問)}
+        跟著 = {u.canon for m, u in 光 if u.dim == 類} - 問的
+        到 = next(iter(問的 or 跟著), min(同, key=lambda c: 同[c].factor))
+        每天的 = 類 == '時間' and any((u.canon in 問的 and re.search('(?i)\\b(?:a|per|each|every) $', 題[:m.start()]) for m, u in 光))
+        if 問的 and (not 問的 & {*同}) and (not 跟著) and (not 每天的) and (另 := next((u for m, u in 光 if u.canon in 問的), None)) and (not _問句指前面(問)):
+            同[另.canon] = 另
+        if len(同) < 2 or len(問的 | 跟著) > 1 or 到 not in 同 or (類 == '時間' and (not 問的 | 跟著) and set(re.findall('[a-z]+', 問.lower())) & {*問什麼._表['量']['速度']}):
+            continue
+        基 = 同[到]
+        if any(((F(max(u.factor, 基.factor)) / F(min(u.factor, 基.factor))).denominator != 1 for u in 同.values())):
+            continue
+
+        def 換(m):
+            u = _單位(m[3])
+            if not u or u.dim != 類 or u.canon == 基.canon or (m.start(3) not in {x.start(3) for x in 量.finditer(m.string)}):
+                return m[0]
+            值 = (F(字數[m[1].lower()]) if m[1].lower() in 字數 else sum((F(x) for x in m[1].replace(',', '').split()))) * F(u.factor) / F(基.factor)
+            return f"{_寫數(值)}{m[2]}{基.english[0 if m[2] == '-' or 值 == 1 else 1]}"
+        新 = 量.sub(換, 新)
+    return 新
+
+def 中文換成一種(題: str) -> str:
+    題 = 題.strip()
+    量 = re.compile('(\\d[\\d,]*(?:\\.\\d+)?) ?(公里|公尺|公分|毫米|公噸|公斤|公克|公升|毫升|小時|分鐘|個?星期|週|天)(?: ?又)?(?!\\w*/)')
+    們 = [(m, _單位(m[2].replace('個星期', '週').replace('星期', '週').replace('毫米', '公釐').replace('公厘', '公釐'))) for m in 量.finditer(題)]
+    問 = re.search('(?:幾|多少)(?:個)?(公里|公尺|公分|毫米|公噸|公斤|公克|公升|毫升|分鐘|天)', re.split('[。！]', 題.rstrip('。'))[-1])
+    基 = _單位(問[1].replace('毫米', '公釐').replace('公厘', '公釐')) if 問 else None
+    同 = {u.canon for _, u in 們 if 基 and u and (u.dim == 基.dim)}
+    if not 基 or 同 <= {基.canon} or re.search('每 ?(?:公里|公尺|公分|公斤|公克|公升|毫升|小時|分鐘|個?星期|週|天)', 題) or any((1000 * F(u.factor) * F(m[1].replace(',', '')) / F(基.factor) % 1 for m, u in 們 if u and u.dim == 基.dim)):
+        return 題
+    出, 到 = ([], 0)
+    for m, u in 們:
+        if not u or u.dim != 基.dim:
+            continue
+        值 = F(u.factor) * F(m[1].replace(',', '')) / F(基.factor)
+        if 出 and isinstance(出[-1], F) and (not 題[到:m.start()].strip()) and (F(u.factor) < 上):
+            出[-1] += 值
+        else:
+            出 += [題[到:m.start()], 值]
+        上, 到 = (F(u.factor), m.end())
+    if len(出) == 2 and (not re.search('\\d', 出[0] + 題[到:])):
+        return f'小明走了 {_寫數(出[1])} 公分，小明走了幾公分？'
+    return ''.join((f'{_寫數(x)} {問[1]}' if isinstance(x, F) else x for x in 出)) + 題[到:]
+
+def _問句指前面(問: str) -> bool:
+    return bool(re.search('(?i)\\b(?:is|are|was|were|in) (?:that|this|it|these|those)\\b', 問))
+
+def _寫數(值: F) -> str:
+    底 = 值.denominator
+    while 底 % 2 == 0 or 底 % 5 == 0:
+        底 //= 2 if 底 % 2 == 0 else 5
+    return str(值) if 值.denominator == 1 or 底 != 1 else format(Decimal(值.numerator) / Decimal(值.denominator), 'f')
 
 def 拿掉換算(題: str) -> str:
     import 題文正規
@@ -200,3 +291,60 @@ def 換(事們, 要, 看):
         新 = {f[1]: f for f in 出}
         看.出 = [新.get(f[1], f) for f in 看.出]
     return 出
+_半 = '(?<![-\\w])(?:(?P<整>(?:an?|one|two|three|four|five|six|seven|eight|nine|[1-9])[ -])?(?P<分>half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?)|(?P<數>\\d+/\\d+))'
+
+def 幾分之幾個單位(題: str, 問一題=None) -> str:
+    import 數詞
+    import 題文正規
+
+    def 換(m):
+        u = 單位換算.單位(m['單'])
+        if not u or u.dim == '個數':
+            return m[0]
+        if m['數']:
+            值 = m['數']
+        else:
+            母 = 數詞.分母字.get(m['分'].lower()) or 2
+            頭 = (m['整'] or 'a').strip(' -').lower()
+            值 = f"{(頭 if 頭.isdigit() else {'a': 1, 'an': 1}.get(頭) or 數詞.整數詞()[頭])}/{母}"
+        複 = next((x for x in u.english if x.endswith('s') or x == 'feet'), m['單']) if u.english else m['單']
+        return f"{值} {(複 if re.match(' of [a-z]', 題[m.end():]) else m['單'])}"
+    新 = re.sub(f'(?i)\\b{_半} (?:of )?(?:an?|one) (?P<單>[a-z]+)\\b', 換, 題)
+    from 整體的幾成 import 身和問
+    前們, 問 = 身和問(新)
+    沒換 = 新 == 題
+    分 = ' '.join([*前們, 問])
+    分 = re.sub('(?<=[.] )(?:For|In|With) (\\d+ [a-z]+), how (many [a-z]+(?: of [a-z ]+?)?) (is|are|does|do|did|will) ([^?]+)\\?$', 'How \\2 \\3 \\4 for \\1?', 分)
+    句們 = [x.strip() for x in 題文正規.切句(分) if x.strip()]
+    if 句們 and (m := re.match('^How much ([a-z]+) (is|was|does|do|did|will)\\b', 句們[-1])):
+        單們 = {w for w in re.findall(f'(?:\\d|\\d/\\d+) ([a-z]+) of {m[1]}\\b', ' '.join(句們[:-1])) if 單位換算.單位(w)}
+        名們 = {單位換算.單位(w).canon for w in 單們}
+        if len(名們) == 1:
+            複 = next((x for x in 單位換算.單位(next(iter(單們))).english if x.endswith('s')), next(iter(單們)))
+            句們[-1] = f"How many {複} of {m[1]} {dict(**{'is': 'are', 'was': 'were'}).get(m[2], m[2])}{句們[-1][m.end():]}"
+            新 = ' '.join(句們)
+            分, 沒換 = (新, False)
+    if 沒換:
+        return ''
+    if len((句們 := [x.strip() for x in 題文正規.切句(分) if x.strip()])) != 2:
+        return 新
+    身, 問 = 句們
+    量 = [x for x in re.findall('(?<![\\d./$])(\\d+(?:[./]\\d+)?) ([a-z]+)', 身) if x[0] != '1' or 單位換算.單位(x[1])]
+    問單 = re.match('^How many ([a-z]+)\\b', 問)
+    if len(量) != 1 or not 問單 or (not 單位換算.單位(量[0][1])) or (not 單位換算.單位(問單[1])) or re.search('\\b(?:not|more|less|than|left)\\b', 新):
+        return 新
+    數 = re.findall('\\d+(?:\\.\\d+)?', 問)
+    if not 數 and (not re.search('\\b(?:per|each|every)\\b', 新)):
+        return f'How many {問單[1]} are in {量[0][0]} {量[0][1]}?' if 倍(量[0][1], 問單[1]) not in (None, 1) else 新
+    份 = re.search('(?i)\\b(?:per|each|every|one|1) ([a-z]+)\\b', 身)
+    if len(數) == 1 and 份 and (倍(量[0][1], 問單[1]) is not None):
+        import 詞形
+        同 = lambda w: 詞形.幹(w) or w
+        幾份 = re.search(f'(?<![\\d.]){re.escape(數[0])} ([a-z]+)', 問)
+        if 幾份 and 同(幾份[1]) == 同(份[1].lower()):
+            if 倍(量[0][1], 問單[1]) == 1:
+                return f'Each cake needs {量[0][0]} cups of sugar. How many cups of sugar do {數[0]} cakes need?'
+            一份 = 問一題(f'How many {問單[1]} are in {量[0][0]} {量[0][1]}?') if 問一題 else {'判': ''}
+            if 一份['判'] == '答' and re.fullmatch('\\d+', str(一份['答'])):
+                return f"Each box has {一份['答']} marbles. There are {數[0]} boxes. How many marbles are there in all?"
+    return 新

@@ -1,0 +1,65 @@
+{
+ "說明": "差的幾倍.py 用（視窗opus4號 12-27）：差目標多少，後來補了那個差的幾倍。加說法＝把字加進那一格。",
+ "差": [
+  "short",
+  "shortage",
+  "shortfall",
+  "missing",
+  "below",
+  "fewer",
+  "less",
+  "deficit",
+  "lacking",
+  "lack",
+  "gap",
+  "under",
+  "shy"
+ ],
+ "目標": [
+  "target",
+  "goal",
+  "quota",
+  "required",
+  "requirement",
+  "expect",
+  "expects",
+  "expected",
+  "supposed",
+  "needs",
+  "need",
+  "planned",
+  "order",
+  "ordered"
+ ],
+ "超過": [
+  "exceed",
+  "exceeds",
+  "above",
+  "beyond",
+  "extra",
+  "over",
+  "surplus",
+  "excess",
+  "difference",
+  "past"
+ ],
+ "後來": [
+  "second",
+  "later",
+  "another",
+  "next",
+  "new"
+ ],
+ "先來": [
+  "first",
+  "initial",
+  "original"
+ ],
+ "全部": [
+  "total",
+  "altogether",
+  "all",
+  "combined",
+  "together"
+ ]
+}
