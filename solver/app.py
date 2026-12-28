@@ -51,7 +51,7 @@ def _lines(xs, empty):
 
 
 FACT = "事實表 / Fact table"
-OLD = "舊版對照 / Legacy"
+# 「舊版對照 / Legacy」選項 12-28 拿掉（使用者 18:51「space舊版可以退役了」）；要看當時的程式走 git
 # 12-19 使用者 22:41／22:43「SPACE更新，多一個版本，測試版，放新的概念，先放NEON在做的那些」：
 #   先跑正式事實表；正式拒答的題才交 solver/beta 的新概念模組試答，答案標 Beta、不算正式成績
 BETA = "Beta 新概念 / Beta new concepts"
@@ -104,8 +104,6 @@ def _english(q, version):
                     fact_tables=[str(table)] if table else [], sentences=[], notices=[f"🧪 {BETA_TAG}（正式版拒答：{d['refusal'][:120]}）"],
                     ledger=[], thinking=["—"], triggers=[], extra=None, steps=[], raw=r, beta=True)
     import time
-    if version == OLD:
-        return SOLVER.solve_one(q)
     if version != FACT:
         raise ValueError("Unknown version")
     start = time.monotonic()
@@ -706,7 +704,7 @@ def _version_line():
 with gr.Blocks(title="Speaking Python") as demo:
     gr.Markdown(_version_line())
     gr.Markdown(INTRO)
-    version = gr.Radio([FACT, BETA, OLD], value=FACT, label="English solver / 英文版本（中文維持原版）")
+    version = gr.Radio([FACT, BETA], value=FACT, label="English solver / 英文版本（中文維持原版）")
     gr.Markdown("🧪 **Beta 新概念 / Beta new concepts**: runs the latest mainline HEAD (not yet full-ruler verified) plus "
                 "new-concept Beta modules (probability, averages, ratio sharing, mixtures, sequences, solid geometry, tiered pricing, "
                 "average speed, work rates, time intervals, simple interest, percent change, proportions). Beta answers are marked "

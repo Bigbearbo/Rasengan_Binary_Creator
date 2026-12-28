@@ -3,7 +3,6 @@ import ast
 import contextlib
 import io
 import json
-import os
 import re
 import sys
 import time
@@ -84,83 +83,50 @@ def 漏():
     沒 = [k for k in 上 if not any((m.endswith('/' + k) for m in 用))]
     print('上線的教材沒登記：', 沒 or '沒有')
     return 1 if 缺 else 0
-舊版的 = ('英文讀解', '思考迴圈', '世界事實', '事件框架', '份與整體', '共用線', '樹讀者', '因果模擬')
 
-def _新版的() -> set:
-    進門 = 載(MOD / '描述入口.json')['進門換說法']
-    等 = [MOD / '描述入口.py', *(MOD / (名.split(':')[0].replace('.', '/') + '.py') for 名 in 進門), *MOD.glob('事實_*.py'), *(MOD / '概念').glob('*.py'), *(MOD / '基本').glob('*.py')]
-    看過 = set()
-    while 等:
-        p = 等.pop()
-        if p in 看過 or not p.exists() or p.stem.startswith(舊版的):
-            continue
-        看過.add(p)
-        文 = p.read_text(encoding='utf-8')
-        for 名 in re.findall('^\\s*(?:from|import)\\s+([\\w.]+)', 文, flags=re.M) + re.findall('模組\\(\\s*[\\"\']([\\w.]+)[\\"\']', 文):
-            等 += [MOD / (名.replace('.', '/') + '.py'), p.parent / (名.split('.')[-1] + '.py')]
-    return {p.relative_to(MOD).as_posix() for p in 看過}
+def 工具卡(根, 清單):
+    import subprocess
+    for 編號, 卡 in 清單.items():
+        if not re.fullmatch('T[0-9]{3,}', 編號):
+            raise ValueError(編號)
+        路 = Path(卡['入口'])
+        檔 = (根 / 路).resolve()
+        if not 檔.is_relative_to(根.resolve()) or 路.suffix != '.py':
+            raise ValueError(路)
+        說明 = '找不到入口'
+        if 檔.is_file():
+            說明 = ast.get_docstring(ast.parse(檔.read_text(encoding='utf-8-sig'))) or '缺檔頭說明'
+        歷史 = '無提交紀錄'
+        try:
+            結果 = subprocess.run(['git', 'log', '-3', '--follow', '--format=%h %cs %s', '--', 路.as_posix()], cwd=根, capture_output=True, encoding='utf-8', errors='replace', timeout=8)
+            if 結果.returncode:
+                歷史 = '查不到版本'
+            elif 結果.stdout.strip():
+                歷史 = 結果.stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            歷史 = '查不到版本'
+        經驗檔 = 根 / '工具' / '使用經驗' / (編號 + '.md')
+        經驗 = 經驗檔.read_text(encoding='utf-8') if 經驗檔.is_file() else '尚無紀錄'
+        yield f"## {編號}｜{路.as_posix()}｜{卡.get('狀態', '未確認')}\n\n{說明}\n\n### 開發歷史\n\n{歷史}\n\n### 使用經驗\n\n{經驗}"
 
-def _像誰(字: str, 向: dict) -> tuple:
-    from collections import Counter
-    from 詞網帳 import wn
-    義 = wn.synsets(字.replace(' ', '_'), 'v')[:3]
-    for 上 in (False, True):
-        票, 憑 = (Counter(), Counter())
-        for i, s in enumerate(義):
-            for l in (x.replace('_', ' ').lower() for g in [s, *(s.hypernyms() if 上 else [])] for x in g.lemma_names()):
-                if l != 字 and l in 向:
-                    票[向[l]] += 3 - i
-                    憑[l] += 3 - i
-        if 票:
-            前 = 票.most_common(2)
-            return (前[0][0] if len(前) == 1 or 前[0][1] >= 2 * 前[1][1] else None, [x for x, _ in 憑.most_common(4)])
-    return (None, [])
+def 白板():
+    print('\n\n'.join(工具卡(MOD, 載(MOD / '工具' / '工具索引.json'))))
 
-def _向表() -> dict:
-    sys.path.insert(0, str(MOD))
-    import 文法部件
-    return {k: v for k, v in 文法部件._主線的動向().items() if k.isascii()}
-
-def 查動詞(原: str) -> None:
-    向 = _向表()
-    import 文法部件
-    頭, *小 = 原.lower().split()
-    字 = ' '.join([文法部件._原(頭), *小])
-    類, 依 = 文法部件.動型(字.split()[0], 小詞=tuple(小))
-    print(f"【動作字】{原} → {字}\n  共用表：{向.get(字, '沒有這個字（補在 英文階梯/概念表_分/移轉_得失.jsonl，找 視窗opus6號，不要自己另開一張）')}\n  現在標成：{類}（{依}）")
-    if 字 not in 向:
-        去, 們 = _像誰(字, 向)
-        print(f"  像：{'、'.join(們) or '找不到'}" + (f' → 可能是「{去}」，自己看過才算' if 去 else ''))
-    總 = next((p / '白板' / '說法總表.md' for p in MOD.parents if (p / '白板' / '說法總表.md').exists()), None)
-    for l in ([x for x in 總.read_text(encoding='utf-8').splitlines() if re.match('\\| `[^`]*\\b' + re.escape(字) + '\\b[^`]*`', x)] if 總 else [])[:4]:
-        格 = [x.strip() for x in l.strip('|').split('|')]
-        print(f"  說法總表：{格[0]} 會 {格[2]}，{'｜'.join(格[3:-1])}；例：{格[-1][:80]}")
-
-def 查句(題: str) -> None:
-    os.environ.setdefault('詞類帳寫', '0')
-    sys.path.insert(0, str(MOD))
-    import 描述入口
-    import 英文拆接
-    q, 有 = (英文拆接.大數字(題), False)
-    print('【已經會換它說法的】')
-    for 名 in 描述入口.字表()['進門換說法']:
-        if (新 := 描述入口._函式(名)(q)) != q:
-            print(f'  {名} → {新}')
-            q, 有 = (新, True)
-    if not 有:
-        print('  沒有。先查 白板/說法總表.md 這種說法歸誰')
-    r = 描述入口.解(題)
-    print(f"【新版現在】答 {r.get('答')}" + (f"；{r['因']}" if r.get('因') else ''))
-
-def 考動詞() -> None:
-    向 = _向表()
-    猜 = [(k, v, 去) for k, v in 向.items() if v != '看情況' and (去 := _像誰(k, 向)[0]) and (去 != '看情況')]
-    print(f"{sum((v != '看情況' for v in 向.values()))} 個字，猜了 {len(猜)}，對 {sum((v == 去 for _, v, 去 in 猜))}")
+def 查詞(詞們):
+    別名表 = {}
+    for 組 in 載(MOD / '工具' / '查詢別名.json'):
+        名稱 = {字.casefold() for 字 in 組}
+        for 字 in 名稱:
+            別名表.setdefault(字, set()).update(名稱)
+    return [別名表.get(詞.casefold(), {詞.casefold()}) for 詞 in 詞們]
 
 def 查(詞們):
     D, 測 = (載(登記), 載(實測).get('能力') or {})
-    詞們 = [w.lower() for w in 詞們]
-    分 = lambda s: sum((w in s.lower() for w in 詞們))
+    詞組 = 查詞(詞們)
+
+    def 分(s):
+        文 = s.casefold()
+        return sum((any((w in 文 for w in 組)) for 組 in 詞組))
     中 = sorted(((分(c['類'] + c['能力'] + ''.join(c['模組']) + ''.join((e['題'] for e in c['例']))), i) for i, c in enumerate(D['能力'])), key=lambda x: (-x[0], x[1]))
     print('【能力】')
     for n, i in [x for x in 中 if x[0]][:8]:
@@ -183,37 +149,34 @@ def 查(詞們):
     if 行:
         print('【教材】', *行[:8], sep='\n')
     行 = []
-    新版 = _新版的()
-    for p in sorted([*MOD.glob('*.py'), *(MOD / '概念').glob('*.py'), *(MOD / '基本').glob('*.py'), *(MOD / '工具').glob('*.py'), *(MOD / '常識').glob('*.py'), *(MOD / '介面').glob('*.py')]):
+    索引 = 載(MOD / '工具' / '工具索引.json')
+    入口表 = {Path(卡['入口']).as_posix(): (編號, 卡) for 編號, 卡 in 索引.items()}
+    for p in sorted(MOD.glob('*.py')) + sorted((p for 目錄 in ('工具', '常識', '介面', '概念') for p in (MOD / 目錄).rglob('*.py') if not p.is_symlink() and p.resolve().is_relative_to(MOD) and (not any((x.startswith(('.', '__')) or x in ('venv', 'node_modules', '封存', '備份') for x in p.relative_to(MOD).parts))))):
         if p.name.startswith('測試_'):
             continue
         try:
-            文 = ' '.join((ast.get_docstring(ast.parse(p.read_text(encoding='utf-8'))) or '').split())
+            文 = ' '.join((ast.get_docstring(ast.parse(p.read_text(encoding='utf-8-sig'))) or '').split())
         except (SyntaxError, ValueError):
             continue
-        n = 分(p.name) * 3 + 分(文)
+        路 = p.relative_to(MOD).as_posix()
+        編號, 卡 = 入口表.get(路, ('', {}))
+        現況 = 卡.get('狀態', '待確認')
+        n = 分(p.name) * 3 + 分(文) + 分(' '.join([編號, *卡.get('曾用名', [])])) * 3
         if n:
-            路 = p.relative_to(MOD).as_posix()
-            新 = 路 in 新版
-            行.append((not 新, -n, f"  【{('工具' if 路.startswith('工具/') else '新' if 新 else '舊')}】{路}｜{文[:90]}"))
+            行.append((現況 == '被取代', -n, f'  {路}｜{文[:90]}｜{編號} {現況}'))
     if 行:
-        print('【檔頭說明有提到的程式】（只接【新】的）', *[x for _, _, x in sorted(行)[:12]], sep='\n')
+        print('【檔頭說明有提到的程式】（新舊都有，先看上面幾欄）', *[x for _, _, x in sorted(行)[:3]], sep='\n')
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a:
         print(__doc__)
+    elif a[0] == '白板':
+        白板()
     elif a[0] == '驗':
         驗()
     elif a[0] == '表':
         表(*a[1:2])
     elif a[0] == '漏':
         sys.exit(漏())
-    elif a[0] == '考動詞':
-        考動詞()
-    elif a[0].isascii() and (len(a[0].split()) > 3 or a[0].rstrip().endswith('?')):
-        查句(a[0])
-    elif a[0].isascii() and a[0].replace(' ', '').replace('-', '').isalpha():
-        查動詞(a[0])
-        查(a)
     else:
         查(a)
