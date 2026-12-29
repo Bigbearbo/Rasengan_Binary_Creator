@@ -1,12 +1,16 @@
 # -*- coding: utf-8 -*-
 import re
+import 數詞
 import 詞形
-_成 = '(?:\\d+/\\d+|\\d+(?:\\.\\d+)?%|half|[a-z]+-(?:half|halves|thirds?|fourths?|quarters?|fifths?|sixths?|eighths?|tenths?))'
+_幾 = '|'.join(sorted(數詞.整數詞(百=False, 打=False), key=len, reverse=True))
+_分母 = '|'.join(sorted(數詞.分母字, key=len, reverse=True))
+_份 = '|'.join(sorted((k for k, v in 數詞.分母字.items() if v > 2), key=len, reverse=True))
+_成 = f'(?:\\d+/\\d+|\\d+(?:\\.\\d+)?%|half|[a-z]+-(?:{_分母}))'
 _桶 = '(?:[a-z]+ )?[a-z]+'
 _是 = '(?:is|was|will be|becomes|became)'
 _副 = '(?: (?:now|then|only|just|still|initially|already))*'
 _事 = '(?P<事>[^,]*\\d[^,]*)'
-_照改 = [(re.compile(f'\\bfilled to (?P<成>{_成}) of its (?:[a-z]+ )?capacity\\b'), '\\g<成> full'), (re.compile(f'\\b(?P<成>{_成}) full of [a-z]+\\b'), '\\g<成> full'), (re.compile(f'\\b{_是}{_副} (?P<成>{_成}) full\\b'), 'is \\g<成> full'), (re.compile(f'^(?:(?P<幾>(?i:an?|one|two|three|four|five)) (?P<份>thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?)|(?P<成>(?i:{_成}))) of the (?P<桶>{_桶}) (?:is|was) (?:now )?(?:filled|full)\\.$'), lambda m: f"The {m['桶']} is {m['成'] or ('one' if m['幾'].lower() in ('a', 'an') else m['幾'].lower()) + '-' + m['份']} full."), (re.compile(f'^The [a-z ]+ (?:shows|showed)(?: that)? the (?P<桶>{_桶}) is '), 'The \\g<桶> is ')]
+_照改 = [(re.compile(f'\\bfilled to (?P<成>{_成}) of its (?:[a-z]+ )?capacity\\b'), '\\g<成> full'), (re.compile(f'\\b(?P<成>{_成}) full of [a-z]+\\b'), '\\g<成> full'), (re.compile(f'\\b{_是}{_副} (?P<成>{_成}) full\\b'), 'is \\g<成> full'), (re.compile(f'^(?:(?P<幾>(?i:an?|{_幾})) (?P<份>{_份})|(?P<成>(?i:{_成}))) of the (?P<桶>{_桶}) (?:is|was) (?:now )?(?:filled|full)\\.$'), lambda m: f"The {m['桶']} is {m['成'] or ('one' if m['幾'].lower() in ('a', 'an') else m['幾'].lower()) + '-' + m['份']} full."), (re.compile(f'^The [a-z ]+ (?:shows|showed)(?: that)? the (?P<桶>{_桶}) is '), 'The \\g<桶> is ')]
 _幾成 = f'(?P<成>{_成}) full'
 _拆 = [(re.compile(f'^(?P<冠>An?|The) (?P<桶>{_桶}) that is (?P<先>{_成}) full is {_幾成} after {_事}\\.$'), '{冠} {桶} is {先} full.|{事}.|Now the {桶} is {成} full.'), (re.compile(f'^After {_事}, an? (?P<桶>{_桶}) that is (?P<先>{_成}) full is {_幾成}\\.$'), 'The {桶} is {先} full.|{事}.|Now the {桶} is {成} full.'), (re.compile(f'^(?P<冠>An?|The) (?P<桶>{_桶}) (?:goes|went|drops|dropped|rises|rose) from (?P<先>{_成}) full to {_幾成} (?:after|when) {_事}\\.$'), '{冠} {桶} is {先} full.|{事}.|Now the {桶} is {成} full.'), (re.compile(f'^(?:After|When|Once|If) {_事}, (?P<處>it|the {_桶}) is {_幾成}\\.$'), '{事}.|Now {處} is {成} full.'), (re.compile(f'^{_事}, and (?P<處>it|the {_桶}) is {_幾成}\\.$'), '{事}.|Now {處} is {成} full.'), (re.compile(f'^When an? (?P<桶>{_桶}) is {_幾成}, it (?:has|contains|holds) (?P<有>\\d[^,]*)\\.$'), 'The {桶} is {成} full.|It has {有}.'), (re.compile(f'^There are (?P<有>\\d[^,]*?) in an? (?P<桶>{_桶}) that is {_幾成}\\.$'), 'The {桶} is {成} full.|It has {有}.')]
 _問 = re.compile("^(?:How (?:many|much) (?P<單>[a-z]+(?: of [a-z]+)?) (?:(?:does|can|could|will|would) (?:it|the (?:full )?(?P<甲>[a-z ]+?)) (?:hold|contain)|(?:is|are) in the (?P<乙>[a-z ]+?))(?: when (?:it is )?(?:completely )?full)?|[A-Z][a-z]+(?: is| was)? (?:the capacity of the (?P<丙>[a-z ]+?)|its (?:[a-z]+ )?capacity|the (?P<丁>[a-z ]+?)'s capacity)(?: in [a-z]+)?)[?.]$")
@@ -31,7 +35,7 @@ def _拆開(句: str) -> list:
 
 def 換(題: str) -> str:
     import 題文正規
-    if not re.search('\\b(?:full|filled)\\b|\\bcapacity\\b', 題) or not re.search(f'{_成}|\\b(?:third|quarter|fourth|fifth|sixth|eighth|tenth)s?\\b', 題, re.I):
+    if not re.search('\\b(?:full|filled)\\b|\\bcapacity\\b', 題) or not re.search(f'{_成}|\\b(?:{_份})\\b', 題, re.I):
         return 題
     *前, 問 = 題文正規.切句(題)
     出, 桶, 說過 = ([], '', False)

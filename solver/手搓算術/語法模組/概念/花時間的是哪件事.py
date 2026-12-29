@@ -31,7 +31,7 @@ def _每個花(句: str) -> tuple:
 def _對它做的(句: str, 物: str) -> set:
     詞們, 動們, 角們 = _行(句, '詞', '動', '角')
     是它 = {d['號'] for d in 詞們 if d['原形'] == 物}
-    return {d['原形'] for d in 動們 for r in 角們 if r['號'] == d['號'] and r['角色'] == '受' and (r['誰'] in 是它)}
+    return {d['原形'] for d in 動們 for r in 角們 if d.get('情形') != '沒做' and r['號'] == d['號'] and (r['角色'] == '受') and (r['誰'] in 是它)}
 
 def _問的那件(句們: list) -> list:
     m = re.search('^(?P<前>.* spend) (?P<做>[a-z]+ing)(?: (?:the |these |those |all )*(?:\\d+ )?(?P<物>[a-z]+))?\\?$', 句們[-1])
@@ -62,19 +62,19 @@ def 換(題: str) -> str:
 def _補(題: str) -> str:
     import 題文正規
     句們 = 題文正規.切句(題)
-    for i, 句 in enumerate(句們[:-1]):
-        if not (花 := _每個花(句)):
-            continue
-        物, 起, 做, 物尾 = 花
-        if len(_幾個們([s for k, s in enumerate(句們[:-1]) if k != i], 物)) > 1:
+    候選 = [(i, 句, 花) for i, 句 in enumerate(句們[:-1]) if (花 := _每個花(句))]
+    if len(候選) != 1:
+        return 題
+    i, 句, 花 = 候選[0]
+    物, 起, 做, 物尾 = 花
+    if len(_幾個們([s for k, s in enumerate(句們[:-1]) if k != i], 物)) > 1:
+        return 題
+    if not 做:
+        做們 = set().union(*(_對它做的(s, 物) for k, s in enumerate(句們[:-1]) if k != i))
+        if len(做們) != 1:
             return 題
-        if not 做:
-            做們 = set().union(*(_對它做的(s, 物) for k, s in enumerate(句們) if k != i))
-            if len(做們) != 1:
-                return 題
-            做 = 做們.pop()
-        if 做 in ('have', 'be', 'take') or '·' in 做:
-            return 題
-        句們[i] = f"{句[:物尾]} {句[起:].rstrip('. ')} to {做}."
-        return ' '.join(句們)
-    return 題
+        做 = 做們.pop()
+    if 做 in ('have', 'be', 'take') or '·' in 做:
+        return 題
+    句們[i] = f"{句[:物尾]} {句[起:].rstrip('. ')} to {做}."
+    return ' '.join(句們)

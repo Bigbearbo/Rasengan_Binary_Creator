@@ -185,7 +185,7 @@ def _問哪格(問: str) -> str:
     表 = 字表()
     for 格 in ('問一個賺', '問利', '問虧', '問總收', '問總花', '問賣價', '問進價'):
         if 表[格].search(問):
-            return 格
+            return '' if 格 == '問總收' and 表['還要扣'].search(問) else 格
     return ''
 
 def _讀問(問: str) -> list:

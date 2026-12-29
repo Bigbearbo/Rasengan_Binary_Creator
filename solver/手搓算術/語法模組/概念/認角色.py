@@ -149,13 +149,27 @@ def _照一樣(句們, 們, 問) -> tuple:
     對 = _同(問[0], m.名) or (m.名 and m.名.split()[-1].lower() in {詞形.幹(w) or w for w in 問字}) or (m.型 == '錢' and (_有('多少錢', 問句) or 問[1] == '錢'))
     return (str(m.值 * b.值 / a.值), f'照一樣的來：{a.值} 份 {m.值}，{b.值} 份') if 對 else (None, '')
 
+def _只說有一些(身: list) -> set:
+    from 基本.查 import 字的用處
+    只, 有數 = (set(), set())
+    for 段 in (x.lower() for s in 身 for x in re.split('[,;]| and ', s.rstrip('.'))):
+        字 = re.findall('[\\w-]+', 段)
+        起 = next((i for i, w in enumerate(字) if '沒說幾個' in 字的用處(w)), None)
+        if 起 is None:
+            有數.update(字)
+        elif 字[起 + 1:起 + 2] == ['of']:
+            只.update((字[k + 1] for k in range(起 + 2, len(字) - 1) if 字[k] in ('is', 'are', 'was', 'were')))
+        else:
+            只.update(字[起 + 1:起 + 2])
+    return 只 - 有數
+
 def 問的樣沒說過(身: list, 問: str, 受詞也看=False) -> str:
     from 基本 import 讀
     from 基本.查 import 字的用處
     行 = 讀(問)
     問的 = {d['跟'] for d in 語.取欄(行, '數') if d['值'] == 'x'}
     看 = 問的 | ({r['誰'] for r in 語.取欄(行, '角') if r['角色'] == '受'} if 受詞也看 else set())
-    說過 = {w for s in 身 for w in re.findall('[a-z]+', s.lower())}
+    說過 = {w for s in 身 for w in re.findall('[a-z]+', s.lower())} - _只說有一些(身)
     return next((d['修'].lower() for d in 語.取欄(行, '修') if d['號'] in 看 and d['修'].isalpha() and (d['修'].lower() not in 說過) and (not _有('剩', d['修'])) and (not 字的用處(d['修'].lower())) and (d['修'].lower() not in 字表()['不是種類的字'])), '')
 
 def _沒說過(句們, 問的: str, 們的一起說了: bool=False) -> bool:
@@ -167,7 +181,37 @@ def _沒說過(句們, 問的: str, 們的一起說了: bool=False) -> bool:
             人們 = []
     return bool(人們) or bool(問的 and 問的樣沒說過(句們[:-1], 問句))
 
+def _那天沒說(題: str) -> str:
+    import 題文正規
+    from 事實_率 import 哪天的字
+    from 文法部件 import 型別
+    *身, 問 = 題文正規.切句(題) or ['']
+    字 = lambda 文: {*re.findall('[a-z]+', 文.lower())}
+    前, 後 = (字(' '.join(身)), 字(問))
+    問天, 說天 = (後 & 哪天的字(), 前 & 哪天的字())
+    if len(問天) != 1 or not 說天 or 問天 & 說天 or any((w in ('day', 'days', 'week', 'weeks', 'weekend', 'weekday') for w in 前 | 後)) or any(({*_用處(w)} & {'接著那段', '又一份', '比多少', '其餘'} for w in 前 | 後)) or any(('每一個' in _用處(甲) and 乙 in 哪天的字() for 甲, 乙 in zip(re.findall('[a-z]+', 題.lower()), re.findall('[a-z]+', 題.lower())[1:]))):
+        return ''
+    if len(說天) != 1 or ('人' in 型別(next(iter(問天)).capitalize()) and next(iter(問天)) in ('may', 'june', 'april', 'august')):
+        return ''
+    return f'{next(iter(問天))} 那天做了多少，題目沒說'
+
+def _有一些沒說幾個(題: str) -> str:
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    if not (樣 := 問的樣沒說過(身, 問)) or 樣 not in _只說有一些(身):
+        return ''
+    字 = {*re.findall('[a-z]+', 題.lower())}
+    推得出 = any(({*_用處(w)} & {'其餘', '比多少', '又一份', '剩下'} for w in 字)) or 'left' in 字
+    別種 = re.search(f'\\b\\d+ (?:of (?:the |them )?)?(?:[a-z]+ )?(?:are|were|is|was) (?!{樣}\\b)[a-z]+\\b', ' '.join(身))
+    return '' if 推得出 or 別種 else f'{樣} 的有幾個，題目沒說'
+
+def _用處(字: str):
+    from 基本.查 import 字的用處
+    return 字的用處(字)
+
 def 少了什麼(題: str) -> str:
+    if 題.isascii() and (少 := (_那天沒說(題) or _有一些沒說幾個(題))):
+        return 少
     if not 題.isascii() or not (_有('固定費', 題) or _有('後面那段', 題)):
         return ''
     句們, 們, 問 = 讀數(題)

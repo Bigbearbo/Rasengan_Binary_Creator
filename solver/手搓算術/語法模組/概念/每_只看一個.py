@@ -10,8 +10,9 @@ _合 = ',? (?:altogether|in total|in all(?! (?:the|of|those|these|\\d))|combined
 _不問 = '(?i)\\b(?:average|mean|more|fewer|less|than|difference|fraction|percent|percentage|ratio|how long|take|takes|times|other|others|another|rest|both|half|if)\\b'
 
 def _數字(w: str):
-    import 數詞
-    return int(w) if w.isdigit() else 數詞.整數詞().get(w.lower()) if w.lower() not in ('a', 'an') else None
+    import 數
+    值 = 數.取值(w)
+    return int(值) if 值 is not None and 值.denominator == 1 else None
 
 def _接時間(文: str) -> bool:
     from 文法部件 import 型別
@@ -92,7 +93,8 @@ def _問一個(問: str, 名們: set, 幾: int, 前面: str='') -> tuple:
     新 = re.sub(_合, '', 問)
     新 = re.sub('(?i)^(?:in total|altogether|together|in all|combined|overall), (.)', lambda m: m[1].upper(), 新)
     新 = re.sub('(?i)\\btotal (?=number|[a-z]+s\\b)', '', 新)
-    新 = re.sub('\\b(does|did|do|has) the (?:group|team|class|crew|family)\\b', '\\1 they', 新) if not re.search('(?i)\\b(?:group|team|class|crew|family)\\b', 前面) else 新
+    from .每_旁枝 import 是一隊
+    新 = re.sub('\\b(does|did|do|has) the ([a-z]+)\\b', lambda m: f'{m[1]} they' if 是一隊(m[2]) else m[0], 新) if not any(map(是一隊, re.findall('[a-z]+', 前面.lower()))) else 新
     群 = '|'.join(sorted({詞形通用.生(名, 'n', '複') for 名 in 名們} | {re.sub('y$', 'ie', 名) + 's' for 名 in 名們} | {re.sub('(x|sh|ch)$', '\\1e', 名) + 's' for 名 in 名們}, key=len, reverse=True))
     if re.search(f'(?i)\\b(?:how many|number of) (?:[a-z]+ )?(?:{群})\\b', 新):
         return ('', False)
@@ -106,6 +108,7 @@ def _問一個(問: str, 名們: set, 幾: int, 前面: str='') -> tuple:
             return ('', False)
         名 = next((n for n in 名們 if n in 詞形.單(m[0].split()[-1])), 單)
         新 = 新[:m.start()] + 'the ' + 名 + 新[m.end():]
+    新 = re.sub(f"\\bacross (?=the (?:{'|'.join(map(re.escape, 名們))})\\b)", 'in ', 新)
     新 = re.sub('\\bdo (?=they\\b|the )', 'does ', 新)
     新 = re.sub('\\bhave (?=they\\b|the )', 'has ', 新)
     新 = re.sub('\\bthey\\b', f'the {單}', 新)
@@ -146,6 +149,8 @@ def 要先求(題: str) -> dict:
         if i:
             一 = re.sub(f"\\b(?P<冠>[Aa]n?) (?=(?:[a-z]+ )?{re.escape(d['名'].split()[-1])}\\b)", lambda m: 'The ' if m['冠'][0] == 'A' else 'the ', 一, count=1)
             一 = re.sub(f"\\b{re.escape(d['名'].split()[-1])}\\b", 頭.split()[-1], 一) if d['名'] != 頭 else 一
+            一 = re.sub(f'^(\\S+ [a-z]+) (?:in|inside|at|on) the {re.escape(頭.split()[-1])} (?=(?:are|were) [a-z]+\\.$)', '\\1 ', 一)
+            一 = re.sub(f'^(\\S+ [a-z]+ (?:are|were) [a-z]+) (?:in|inside|at|on) the {re.escape(頭.split()[-1])}\\.$', '\\1.', 一)
         出.append(一)
     if _問的是哪一個(問, 名們, ' '.join(身)):
         return {}
@@ -179,6 +184,7 @@ def _一開始有(句: str, 頭: str) -> str:
 
 def _叫法一樣(句們: list) -> str:
     import 接基本行
+    from .每_旁枝 import 說好壞
     樣 = {}
     for k, s in enumerate(句們):
         行 = list(接基本行.基本行(s))
@@ -187,7 +193,7 @@ def _叫法一樣(句們: list) -> str:
             修.setdefault(d['號'], []).append(d)
         for d in 語.取欄(行, '詞'):
             if d['型別'] not in ('人', '時間', '錢', '度量') and d['位']:
-                修們 = [m for m in 修.get(d['號'], []) if m['位'] and int(m['位']) < int(d['位']) and s[int(m['位']):int(d['位'])].replace('-', ' ').split()]
+                修們 = [m for m in 修.get(d['號'], []) if m['位'] and (not 說好壞(m['修'])) and (int(m['位']) < int(d['位'])) and s[int(m['位']):int(d['位'])].replace('-', ' ').split()]
                 樣.setdefault(d['原形'], []).append((k, ' '.join((m['修'] for m in 修們)), min((int(m['位']) for m in 修們), default=None), int(d['位'])))
     for 名, 們 in 樣.items():
         種 = {修 for _, 修, _, _ in 們 if 修}

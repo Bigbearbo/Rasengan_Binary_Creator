@@ -514,9 +514,12 @@ class _容量:
 
     def 平分的(self, 箱, 物):
         們 = [f for f in self.事們 if f[0] == '率' and self.同箱(箱, self.底(f), f) and self.同類(物, f[5])]
+        前面的 = [g for g in self.看.帳.事實 if len(們) == 1 and isinstance(們[0][-1], list) and (們[0][-1][:1] == ['總份']) and (g[0] == '量') and ([self.看.帳.填.get(g[3], g[3]), g[4]] == 們[0][-1][1:3]) and re.fullmatch('\\d+', str(g[5]))]
+        if len(前面的) == 1 and (not re.fullmatch('\\d+', str(們[0][3]))):
+            們 = [[*們[0][:3], str(前面的[0][5]), *們[0][4:]]]
         if len(們) != 1 or not re.fullmatch('\\d+', str(們[0][3])) or (not re.fullmatch('\\d+', str(們[0][4]))) or str(們[0][6])[:1].isdigit():
             return None
-        別 = [g for g in self.看.帳.事實 if g[0] in ('量', '移轉', '取分', '裝載') and 'x' not in map(str, g) and (g[1].split('.')[0] != 們[0][1].split('.')[0])]
+        別 = [g for g in self.看.帳.事實 if g[0] in ('量', '移轉', '取分', '裝載') and 'x' not in map(str, g) and (g[1].split('.')[0] != 們[0][1].split('.')[0]) and (g not in 前面的)]
         from 概念.每一個裡面 import 字表 as 每份的字
         return 們[0] if not 別 and any((格 == '依' and w.lower() in 每份的字['均分'] for 格, _, w in self.看.文們(們[0]))) else None
 
@@ -538,7 +541,7 @@ class _容量:
             總 = self.要裝的(要, 物, 箱)
             return (f'{總[0]} - {裝滿了} * {幾}', '') if len(總) == 1 else _說('要裝幾個分不清' if 總 else '沒說要裝幾個')
         if 況 == '裝剩' and (平 := self.平分的(箱, 物)):
-            self.事們[:] = [f for f in self.事們 if f is not 平]
+            self.事們[:] = [f for f in self.事們 if f[1] != 平[1]]
             self.事們.append(['整除', f'{要[1]}整', f't{self.看.現}', str(平[3]), str(平[4]), 'k9801', 'k9802', 'k9803', None])
             return (f'{平[3]} - {平[4]} * k9801', '')
         if [f for f in self.事們 if f[0] == '量' and self.同箱(箱, f[4]) and str(f[5])[:1].isdigit()]:

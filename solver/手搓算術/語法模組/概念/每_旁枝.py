@@ -1,12 +1,15 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import json
 import re
+from functools import lru_cache
+from pathlib import Path
 import 單位換算
 import 文法部件
 import 詞形
 from 基本.查 import 字式, 字的用處
 _每 = 字式('每一個')
-_介 = '(?:in|on|at|inside|for|to|during|before|after|around|near|by|from|onto|into|along|toward|towards|outside|under|over|as|while|with)'
+_介 = '(?:in|on|at|inside|for|to|during|before|after|around|near|by|from|onto|into|along|toward|towards|outside|under|over|as|while|with|beyond)'
 _講多少 = ('一半', '其餘', '又一份', '全部', '比多少', '每一個', '沒說幾個', '沒有', '合起來', '倍數')
 
 def _幹(w: str) -> str:
@@ -14,8 +17,11 @@ def _幹(w: str) -> str:
     return 詞形.動詞原形(w) or 詞形.單(w)
 
 def _數(w: str) -> bool:
-    import 數詞
-    return bool(re.search('\\d', w)) or (w.lower() in 數詞.整數詞() and w.lower() not in ('a', 'an'))
+    import 數
+    return bool(re.search('\\d', w)) or 數.取值(w) is not None
+
+def 是一隊(w: str) -> bool:
+    return w == 'group' or '一群人' in 文法部件.型別(w)
 
 def _不改數(動: str) -> bool:
     from 基本.查 import 動作類
@@ -26,6 +32,9 @@ def 可拿(段: str, 別處: str, 只看末=False) -> bool:
     段 = re.sub('\\b[A-Z][a-z]+ \\d+\\b', 'Group', 段)
     字 = re.findall("[A-Za-z']+", 段)
     if not 字 or any((_數(w) for w in re.findall("[\\w']+", 段))) or any(({*字的用處(w.lower())} & {*_講多少} for w in 字)) or any((類 == '講多少' for _, 類 in 能丟嗎.哪幾個(段, []))):
+        return False
+    from 事實_率 import 哪天的字
+    if 哪天的字() & {w.lower() for w in 字} and 哪天的字() & {w.lower() for w in re.findall('[A-Za-z]+', 別處)}:
         return False
     別 = {_幹(w) for w in re.findall('[A-Za-z]+', 別處)}
     字 = 字[-1:] if 只看末 else 字
@@ -81,10 +90,18 @@ def 瘦(句: str, 別處: str) -> tuple:
             新 = f"Each of {m['幾'].lower()} {m['名']} {('is' if m['是'] == 'are' else 'was')} {新[m.end():]}"
     if (m := re.search(' and (?P<動>[a-z]+) (?:them|it) (?P<後>[^,.;]*)\\.$', 新)) and _不改數(m['動']) and (not any((_數(w) for w in m['後'].split()))):
         拿(m.start(), len(新) - 1)
-    新 = re.sub('^(?:A|The) (?:team|group|class|crew) of (?=\\d+ [a-z]+ each\\b)', '', 新)
+    新 = re.sub('^(?:A|The) ([a-z]+) of (?=([\\w-]+) [a-z]+ each\\b)', lambda m: '' if 是一隊(m[1]) and _數(m[2]) else m[0], 新)
     新 = re.sub('^Every one of (?=\\w+ )', 'Each of ', 新)
     if (m := re.search(' (?P<頭>an?(?: [a-z]+)? (?P<箱>[a-z]+) (?:of|holding|containing)) (?P<幾>[\\w-]+) (?=[a-z])', 新)) and _數(m['幾']) and re.search(f'(?i)\\b(?:{_每})\\b', 新[:m.start()]) and ('容器' in 文法部件.型別(m['箱'])) and 可拿(m['箱'], 別處):
         拿(m.start('頭'), m.end('頭'))
+    if (m := re.match('[A-Z][^,.]*? (?P<動>[a-z]+) that (?=[\\w-]+ [a-z]+)', 新)) and _只是知道(m['動']) and (not any((_數(w) for w in m[0].split()))) and _數(新[m.end():].split()[0]):
+        拿(0, m.end())
+    if (m := re.match('(?P<群>(?P<幾>[\\w-]+) [a-z]+(?: [a-z]+)?) (?P<是>are|were) (?P<裝>[a-z]+) with (?P<物>(?P<數>[\\w-]+) [a-z ]+?) apiece\\.$', 新)):
+        if _數(m['幾']) and _數(m['數']):
+            新 = f"{m['群']} each {('have' if m['是'] == 'are' else 'had')} {m['物']}."
+    if (m := re.match('[\\w-]+ (?P<箱>[a-z]+)(?P<裡> of (?:[a-z]+ ){1,3}?)(?=each\\b)', 新)) and '容器' in 文法部件.型別(詞形.單(m['箱'])) and 可拿(m['裡'], 別處):
+        拿(m.start('裡'), m.end('裡'))
+    新 = 壞了(新)
     if (m := re.search(f'^(?:Each of (?:the )?)?[\\w-]+ (?:[a-z]+ ){{1,3}}?(?P<在>{_介} (?:an?|the|their) [a-z ]+?) (?=(?:are |were )?each\\b|(?:has|have|had|holds?|held|contains?|contained) )', 新)):
         if 可拿(m['在'], 別處):
             拿(m.start('在'), m.end('在'))
@@ -96,8 +113,8 @@ def 瘦(句: str, 別處: str) -> tuple:
     return (新, 掉)
 
 def _值(字: str):
-    import 數詞
-    return int(字) if 字.isdigit() else 數詞.整數詞().get(字.lower())
+    import 數
+    return 數.取值(字)
 
 def 照題(題: str) -> tuple:
     import 題文正規
@@ -111,6 +128,8 @@ def 照題(題: str) -> tuple:
     if not re.search(f'(?i)\\b(?:{_每})\\b', ' '.join(身)):
         return (原題, [])
     問 = _問裡的箱(問, 身)
+    身 = [大家在做(s, ' '.join(身[:i] + 身[i + 1:] + [問])) for i, s in enumerate(身)]
+    身 = [s for s in 身 if not _問裡又說一次(s, 問)] or 身
     分 = [y for s in 身 for y in 分句(s)]
     出, 掉 = ([], [])
     for i, 句 in enumerate(分):
@@ -120,6 +139,46 @@ def 照題(題: str) -> tuple:
         掉 += 段們
     新 = ' '.join([*出, 問])
     return (新, 掉) if 新 != 原題 else (原題, [])
+
+def _只是知道(動: str) -> bool:
+    from 詞網帳 import wn
+    return any((x.lexname() in ('verb.perception', 'verb.cognition') for x in wn.synsets(詞形.動詞原形(動) or 動, 'v')[:3]))
+
+@lru_cache(None)
+def _好壞字() -> tuple:
+    夾 = Path(__file__).parent
+    return ({*json.loads((夾 / '一進一出.json').read_text(encoding='utf-8'))['壞了還在']}, json.loads((夾 / '每份先加減.json').read_text(encoding='utf-8'))['剩'])
+
+def 說好壞(字: str) -> bool:
+    壞, 好 = _好壞字()
+    return 字.lower() in 壞 or (bool(字) and bool(re.fullmatch(好, 字.lower())))
+
+def 壞了(句: str) -> str:
+    from 詞網帳 import wn
+    m = re.match(f'(?P<頭>(?P<幾>[\\w-]+) (?P<物>[a-z]+)(?P<在> {_介} (?:(?:{_每})|the) [a-z]+)?) (?P<助>have |had )?(?P<動>[a-z]+)(?P<尾> [^,\\d]+)?\\.$', 句)
+    if not m or not _數(m['幾']) or (not (原 := 詞形.動詞原形(m['動']))) or (原 in ('have', 'be')) or ('人' in 文法部件.型別(詞形.單(m['物']))) or (m['尾'] and (not re.match(f' {_介} ', m['尾']))):
+        return 句
+    if not any(map(說好壞, (詞形.動詞變化(原).get('分') or '', 詞形.動詞變化(原).get('過') or ''))) and (not any((h.name() == 'break.v.02' for x in wn.synsets(原, 'v')[:4] for 路 in x.hypernym_paths() for h in 路))):
+        return 句
+    return f"{m['頭']} are broken."
+
+def 大家在做(句: str, 別處: str) -> str:
+    m = re.match(f'(?P<幾>[\\w-]+) (?P<群>[a-z]+(?: [a-z]+)?) (?:are|were) (?P<在>[a-z]+(?:ing|ed)\\b[^,]*), and (?:{_每}) (?P<個>[a-z]+) (?P<動>[a-z]+) (?P<後>.+)$', 句)
+    if not m or not _數(m['幾']) or any((_數(w) for w in m['在'].split())):
+        return 句
+    群, 個 = (詞形.單(m['群'].split()[-1]), m['個'])
+    人們 = {詞形.單(w) for w in re.findall('[a-z]+', 別處) if '人' in 文法部件.型別(詞形.單(w))}
+    if 群 != 個 and (not ('人' in 文法部件.型別(群) and '人' in 文法部件.型別(個) and (人們 <= {群, 個}))):
+        return 句
+    原, 後 = (詞形.動詞原形(m['動']), m['後'])
+    if (物 := re.match('(?P<幾>[\\w-]+) (?P<物>[a-z]+)\\b', 後)) and _數(物['幾']) and (全 := re.search(f"\\b(?P<樣>[a-z]+) {物['物']}\\b", m['在'])) and (not 字的用處(全['樣'])) and (全['樣'] != m['在'].split()[0]):
+        後 = f"{物['幾']} {全['樣']} {後[物.start('物'):]}"
+    return f"{m['幾']} {m['群']} each {(原 if 詞形.動詞變化(原 or '').get('三') == m['動'] else m['動'])} {後}" if 原 else 句
+
+def _問裡又說一次(句: str, 問: str) -> bool:
+    數們 = [m for m in re.finditer('(?P<幾>\\d+) (?P<物>[a-z]+)', 句)]
+    from 基本.查 import 動作類
+    return len(數們) == 1 == sum((_數(w) for w in re.findall('[\\w-]+', 句))) and bool(re.search(f"\\ball {數們[0]['幾']} {數們[0]['物']}\\b", 問)) and any((詞形.動詞原形(w) in ('need', 'require', 'have') or 動作類(詞形.動詞原形(w) or w) == '有' for w in 句[:數們[0].start()].split()[-1:]))
 
 def _問裡的箱(問: str, 身: list) -> str:
     if not (m := re.search(' (?:in|inside|on) (?:the|all the|those) (?:[a-z]+ )?(?P<箱>(?!altogether|all\\b|total\\b)[a-z]+?)s?(?P<共> altogether| in all| in total)?\\?$', 問)):

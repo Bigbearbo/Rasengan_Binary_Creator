@@ -91,7 +91,7 @@
   "after (?:subtracting|paying|deducting|covering|taking out) (?:the |all |its )?(?:costs?|expenses)",
   "(?:revenue|sales|income) exceeds? (?:the )?(?:total )?costs?",
   "how much (?:money )?(?:does|did|do|will) [a-z ]+? (?:make|earn)(?! from sell)\\b",
-  "more (?:money )?(?:does|did|do) [a-z ]+? (?:take in|bring in|collect|receive|earn) than"
+  "more (?:money )?(?:in (?:dollars|cents) )?(?:does|did|do) [a-z ]+? (?:take in|bring in|collect|receive|earn) than"
  ],
  "問虧": [
   "lose",
@@ -109,6 +109,14 @@
   "(?:does|did|do|will) [a-z ]+? (?:receive|get)(?! for\\b| from\\b)",
   "comes? (?:in )?from the sales?",
   "(?:receives?|gets?|got|makes?|earns?) from (?:the |its |these |those )?(?:sales?|selling)"
+ ],
+ "還要扣": [
+  "change",
+  "left(?: over)?",
+  "remains?",
+  "remaining",
+  "keeps?",
+  "after (?:paying|subtracting|deducting|covering|giving)"
  ],
  "問總花": [
   "total cost",

@@ -486,11 +486,7 @@ class _做(一種):
         if 字 in ('they', 'both'):
             們 = 做的[:2] if 字 == 'both' else 做的
             return ('+'.join(們[::-1]), '前面在做這種事的那幾個') if len(們) > 1 else None
-        if 字 in ('he', 'she'):
-            做的 = [x for x in 做的 if 看.提過[x].類 != '組織' and __import__('文法部件').主型(看.提過[x].字.split()[-1]) not in ('讀物', '東西')]
-        if not 做的:
-            return None
-        if 字 in ('he', 'she') and any((看.提過[x].類 == '人' for x in 做的)) or 字 not in ('he', 'she', 'it', ''):
+        if 字 and 字 != 'it':
             return None
         if not 字 and len(做的) > 1 and {'x', '-x'} & {str(v) for v in 攤(f[3:])}:
             return (None, '好幾個都在做，問的那句沒說是誰')

@@ -873,6 +873,17 @@ def 那麼多(句: str, 帳) -> list:
     新 = 段([(句[:m.start()], 0), (f'{int(積)}', m.start()), (物, None), (句[m.end():], m.end())])
     return [(新, [('值', f'{int(積)}＝{值}×{倍}', m.start())])]
 
+def 一樣多就是平分(句: str) -> list:
+    import 螺旋語 as 語
+    from 基本 import 讀
+    m = re.match(f"(?P<主>[A-Z][A-Za-z.]*(?: [A-Za-z]+)?) (?P<動>[a-z]+) (?P<一樣>(?:the same|an equal) number of) (?P<物>[a-z]+(?: [a-z]+)?) (?P<介>in|into|to|on|onto) (?P<每>(?:{字式('每一個')}) of (?:the |his |her |their )?)?(?P<群>(?P<幾>[\\w-]+) [a-z ]+?)(?P<尾>, as many as [a-z]+ can)?\\.$", 句)
+    if not m or 查.動作類(詞形.動詞原形(m['動']) or m['動']) not in ('放', '交出去', '移動'):
+        return []
+    數們 = [d for d in 語.取欄(讀(句[:m.start('一樣')] + 句[m.start('物'):m.end('介')] + ' ' + m['群'] + '.'), '數') if d['值'] not in ('a', 'an', '1')]
+    if len(數們) != 1 or not 數們[0]['值'].isdigit() or 數們[0]['原字'] != m['幾']:
+        return []
+    return [(段([(m['主'], 0), (' divided the ', None), (m['物'], m.start('物')), (' equally among ', None), (m['群'], m.start('群')), ('.', None)]), [('平分', m['一樣'], m.start('一樣'))])]
+
 def 一共放後面(句: str) -> list:
     import 螺旋語 as 語
     from 基本 import 讀

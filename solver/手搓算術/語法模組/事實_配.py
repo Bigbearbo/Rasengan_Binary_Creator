@@ -126,7 +126,9 @@ class 配(一種):
             f, 料物, 幾 = 一個
             if f[0] == '配' and 看.角色(f).endswith('·記了') and (f[1].split('.')[0] == g[1].split('.')[0]):
                 continue
-            新.append((g, ['移轉', f'{g[1]}裡用', g[2], g[4], '外', 料物, str(int(g[6]) * 幾)]))
+            有料的 = {h[3] for h in 事們 if h[0] == '量' and h[4] == 料物 and ('x' not in map(str, h))}
+            誰的料 = '那裡' if 有料的 == {'那裡'} else g[4]
+            新.append((g, ['移轉', f'{g[1]}裡用', g[2], 誰的料, '外', 料物, str(int(g[6]) * 幾)]))
             看.抄來源(g, 新[-1][1], 'use')
             _算過(看).add(f[1])
         接 = lambda 們: [x for g in 們 for x in (g, *(y for h, y in 新 if h[1] == g[1]))]

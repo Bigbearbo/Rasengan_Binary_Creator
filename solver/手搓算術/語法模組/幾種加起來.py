@@ -29,7 +29,7 @@ def 整理(事們: list, 要: list, 看) -> tuple:
 
 def 每份裡的一種(事們: list, 要: list, 看) -> tuple:
     率們 = [f for f in 事們 if f[0] == '率' and len(f) > 7 and (f[5] in 看.提過) and str(f[4]).isdigit() and str(f[6]).isdigit()]
-    有 = {**{f[6]: f for f in 事們 if f[0] == '移轉' and f[3] == '外'}, **{f[5]: f for f in 事們 if f[0] == '量'}}
+    有 = {**{f[6]: f for f in 事們 if f[0] == '移轉' and f[3] == '外' and isinstance(f[6], str)}, **{f[5]: f for f in 事們 if f[0] == '量' and isinstance(f[5], str)}}
     格 = lambda f: (f[4], f[5]) if f[0] == '移轉' else (f[3], f[4])
     for 全 in 率們:
         物, 字, 總 = (全[5], 看.提過[全[5]].字.lower(), 有.get(全[3]))

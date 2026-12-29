@@ -149,6 +149,10 @@ def _換(題: str) -> str:
         return 題
     問物 = _字根(re.sub('\\bmoney\\b', 'dollar', 問))
     from 概念.認角色 import 問的樣沒說過
+    from 事實_率 import 哪天的字
+    天 = lambda 文: 哪天的字() & {*re.findall('[a-z]+', 文.lower())}
+    if 天(問) and 天(' '.join(身)) - 天(問):
+        return 題
     if 問的樣沒說過(身, 問):
         return 題
     if len(率們) == 2:

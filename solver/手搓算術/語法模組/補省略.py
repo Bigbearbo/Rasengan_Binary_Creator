@@ -381,6 +381,11 @@ def _兩個動詞同一批(前: str, 後: str, 缺: str) -> tuple:
     起 = 字[首 - (乙[首 - 1] == 'another')][1]
     return (後[起:字[到 - 1][2]], 起)
 
+def _從哪裡(詞: list, i: int) -> bool:
+    while i and (詞[i - 1] in _限 or 詞[i - 1] == 'of' or re.fullmatch(字式('每一個'), 詞[i - 1])):
+        i -= 1
+    return i > 0 and 詞[i - 1] == 'from'
+
 def _補(句: str) -> list:
     from 常識.集合 import 說樣子
     s = 句.rstrip()
@@ -493,6 +498,8 @@ def _補(句: str) -> list:
                 裝 = 物[0][len(名[0]):]
                 插.append((字[i + 1][1] + len(名[0]), (裝.strip(), 物[1] + len(名[0]) + 1)))
                 連.append(('物', 裝.strip(), 物[1] + len(名[0]) + 1))
+                continue
+            if 名 and 物 and _從哪裡(詞, i):
                 continue
             if 名 and (not (i == 0 and 缺 == '' and (_主長(詞) == 0))):
                 物 = (' '.join(名), a + 字[i + 1][1])
