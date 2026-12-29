@@ -543,6 +543,8 @@ def _算(題: str) -> tuple:
         底們 = [r for r in 份們 if any((_同(底, 問的) for 底 in r.每))]
         if len(底們) != 1 or len(底們[0].每) != 1 or any((_同(c.物, 問的) for c in 個們)):
             return (None, '')
+        if _問的不是那些(句們) or _不知道拿哪裡的(題, 句們, 個們):
+            return (None, '')
         總 = _一共(底們[0].物, [r for r in 份們 if r is not 底們[0]], 個們, 用)
         用.add(底們[0].號)
         from .認角色 import 後面只講一份
@@ -559,6 +561,22 @@ def _算(題: str) -> tuple:
     if 得 is None or 得 < 0 or (not _沒用到的不相干(份們, 個們, 用, 句們, '幾份' in 怎麼 and '÷' in 怎麼)) or (得.denominator != 1 and 每 is None and ('÷' in 怎麼)) or ('÷ 幾份' in 怎麼 and 得.denominator != 1):
         return (None, '')
     return (str(得), 怎麼)
+
+def _問的不是那些(句們: list) -> bool:
+    from 基本 import 讀
+    from .認角色 import 問的樣沒說過
+    行 = 讀(句們[-1])
+    if any((d['情形'] in ('沒做', '不能') for d in 語.取欄(行, '動'))):
+        return True
+    說過 = {_原形(w) for s in 句們[:-1] for w in re.findall('[a-z]+', s.lower())}
+    詞 = {d['號']: d for d in 語.取欄(行, '詞')}
+    問 = {d['跟'] for d in 語.取欄(行, '數') if d['值'] == 'x'}
+    受 = {r['誰'] for r in 語.取欄(行, '角') if r['角色'] == '受' and r['誰'] in 詞 and (r['誰'] not in 問) and (詞[r['誰']]['單複'] == '多')}
+    return any((_原形(詞[h]['原字'].lower().split()[-1]) not in 說過 for h in 受)) or bool(受 and 問的樣沒說過(句們[:-1], 句們[-1], 受詞也看=True))
+
+def _不知道拿哪裡的(題: str, 句們: list, 個們: list) -> bool:
+    from 基本 import 讀
+    return any((c.值 > 0 and any((d['原形'] == 'take' and d['情形'] == '發生' for d in 語.取欄(讀(句們[k]), '動'))) for c in 個們 if (k := 們句(題, c.號)) > 0 and any((d.號 != c.號 and _同(d.物, c.物) and (們句(題, d.號) < k) for d in 個們))))
 
 def _問哪一份(題: str) -> str:
     return re.sub(f"(?i){字()['一個裡']}", '\\g<介> each ', 題) if _有('一樣分', 題) else 題

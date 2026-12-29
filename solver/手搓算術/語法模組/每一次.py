@@ -148,6 +148,9 @@ def _換(題: str) -> str:
     if re.search('(?i)\\b(?:and back|round trips?|both ways)\\b', 題) or re.search(f"(?i)\\b(?:{_每}|\\d+) (?!(?:other|more|days?|hours?|weeks?|minutes?|months?|years?)\\b)[a-z]+ (?:{'|'.join(_時單)})s?\\b", 題):
         return 題
     問物 = _字根(re.sub('\\bmoney\\b', 'dollar', 問))
+    from 概念.認角色 import 問的樣沒說過
+    if 問的樣沒說過(身, 問):
+        return 題
     if len(率們) == 2:
         對 = [x for x in 率們 if x[1]['物'] in 問物]
         其他 = [s for i, s in enumerate(件們) if i not in {j for j, _ in 率們}]

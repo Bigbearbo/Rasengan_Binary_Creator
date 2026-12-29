@@ -136,7 +136,8 @@ class 目標(一種):
             return (事們, [self.名, 要[1], 要[2], 剩[3], 剩[4], 要[5], 剩[6]])
         if 要[0] == '尺寸' and 要[4] == '長' and (要[6] == 'x') and (not any((f[0] == '尺寸' and f[3] == 要[3] and (f[1] != 要[1]) for f in 事們))):
             from 事實_做量 import 單位長時, 是一趟
-            if 是一趟(看.叫(要[3]).lower().split()[-1]) or 看.叫(要[3]).lower().split()[-1] in ('route', 'path', 'trail', 'road', 'way', 'course', 'race'):
+            from 基本.查 import 字的用處
+            if 是一趟((路 := 看.叫(要[3]).lower().split()[-1])) or '走的路' in 字的用處(路):
                 目們 = [f for f in 事們 if f[0] == self.名 and f[5] != 'x' and (單位長時(看.叫(f[4]))[0] == '長')]
                 if len(目們) == 1:
                     長 = ['尺寸', f'{目們[0][1]}長', 目們[0][2], 要[3], '長', 看.叫(目們[0][4]), 目們[0][5]]

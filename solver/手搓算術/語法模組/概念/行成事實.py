@@ -1272,7 +1272,7 @@ def _大小(寫, d) -> None:
         寫.筆.寫('量', _誰或什麼(寫, d['誰']), 寫.物(數['跟']), 寫.數(數), 角色='持有')
         寫.用字(('together', 'altogether', 'in all', 'in total', 'all', 'total', 'combined'), '合起來')
         return
-    if d['哪種'] == '沒說' and d['冪'] == '1' and (d['寫的'] == '貼著') and (d['誰'] in 料.詞) and any((單位換算.倍(d['單位'], u) for u in ('meter', 'inch'))) and (事實_做量.是一趟(d['名']) or d['名'].lower() in ('route', 'path', 'trail', 'course', 'road', 'track', 'way')):
+    if d['哪種'] == '沒說' and d['冪'] == '1' and (d['寫的'] == '貼著') and (d['誰'] in 料.詞) and any((單位換算.倍(d['單位'], u) for u in ('meter', 'inch'))) and (事實_做量.是一趟(d['名']) or '走的路' in 查.字的用處(d['名'].lower())):
         位 = _在(d['依據'])
         數 = next((n for n in 料.數 if n['位'] == 位 and n['跟'] == d['誰']), None)
         單修 = next((m for m in 料.修 if m['號'] == d['誰'] and m['位'] and 單位換算.單位(m['修'].lower())), None)
@@ -2144,6 +2144,9 @@ def _趟(寫, d) -> None:
                     寫.筆.用到('多久', int(m['位']), int(m['位']) + len(m['修']))
     量 = _量的(寫, 單)
     單['原字'] = 量.字
+    if d['哪種'] == '快' and 單['型別'] not in ('時間', '度量', '錢') and any((m['號'] == 單['號'] and m['位'] and (int(數們[0]['位']) < int(m['位']) < int(單['位'])) for m in 料.修)):
+        全名 = 寫.物(單['號'])
+        單.update(原字=全名.字, 位=str(全名.位))
     誰, 做, 依 = ('無' if 其中 else 寫.人(d['誰']) if d['哪種'] == '快' and 料.類.get(d['動']) != '移動' else _誰或什麼(寫, d['誰']), 動['原字'], [名字(int(動['位']), 動['原字']), 名字(int(單['位']), 單['原字']), *寫.再一筆(數們[0])])
     if 其中:
         依 += [名字(int(料.詞[x]['位']), 料.詞[x]['原字']) for x in 料.誰(d['動'], '受') if x in 料.詞]

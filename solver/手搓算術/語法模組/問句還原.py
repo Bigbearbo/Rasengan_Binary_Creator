@@ -25,6 +25,9 @@ def _主詞長(詞們: list) -> int:
     if 詞們[0].lower() in d['限定詞']:
         import 文法部件
         走 = lambda w: 文法部件.走動(w.lower())
+        import 詞形
+        if len(詞們) > 3 and 詞形.動詞原形(詞們[2].lower()) != 詞們[2].lower() and (詞形.動詞原形(詞們[3].lower()) == 詞們[3].lower()):
+            return 3
         return 3 if len(詞們) > 3 and (not _動(詞們[2])) and (_動(詞們[3]) or (走(詞們[3]) and (not 走(詞們[2])))) else 2
     n = 0
     while n < len(詞們) and 詞們[n][:1].isupper():

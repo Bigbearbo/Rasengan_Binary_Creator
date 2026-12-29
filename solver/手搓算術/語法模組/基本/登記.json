@@ -1226,7 +1226,9 @@
    "path",
    "trail",
    "street",
-   "highway"
+   "highway",
+   "course",
+   "track"
   ],
   "一模一樣": [
    "same",
@@ -1416,6 +1418,11 @@
    "vehicle",
    "toy",
    "person"
+  ],
+  "裡面沒東西": [
+   "empty",
+   "unused",
+   "vacant"
   ],
   "收場時還在的": [
    "unsold",

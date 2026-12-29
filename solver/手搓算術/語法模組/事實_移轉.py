@@ -10,7 +10,7 @@ import 移轉字
 import 詞形
 import 螺旋語 as 語
 from 事實種類 import 一人一筆, 一起平分, 一種, 分不清, 分著有, 動手的, 性質, 是性質, 沒做過, 登記, 題目沒說, 拿
-from 基本.查 import 動作是, 動作類, 用處的字
+from 基本.查 import 動作是, 動作類, 字的用處, 用處的字
 from 常識.兩半 import 另一半
 from 讀者寫行 import 字表
 _收到 = 動作是('收到', 還有=('get',))
@@ -35,6 +35,8 @@ def _同一種動作(f, 要, 看) -> bool:
             return True
     付 = 動作是('付錢')
     if f[4] == '外' and 甲 in 付 and (乙 in 付) and (getattr(看.提過.get(f[5]), '類', '') == '錢'):
+        return True
+    if f[3] != '外' and '抽走' in 字的用處(乙) and (動作類(甲) == '拿到') and (getattr(看.提過.get(f[3]), '類', '') == '容器'):
         return True
     return 甲 == 乙 or (甲 in 送 and (乙 in 送 or (乙 in _收到 and f[3] != '外'))) or (乙 == 'get' and f[4] != '外') or (甲 == 'sell' and 乙 == 'buy' and ('外' not in f[3:5]))
 

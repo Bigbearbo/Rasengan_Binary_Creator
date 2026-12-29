@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 import 數詞
+_多字 = '|'.join(sorted((k for k, v in 數詞.整數詞(百=False, 打=False).items() if v > 1), key=len, reverse=True))
 _數 = '\\d+(?:\\.\\d+)?(?:/\\d+)?'
 _比 = {'heavier': '重', 'lighter': '重', 'longer': '長', 'shorter': '長', 'taller': '高', 'wider': '寬', 'deeper': '深', 'higher': '高'}
 _量法 = {'long': '長', 'tall': '高', 'wide': '寬', 'deep': '深', 'high': '高'}
@@ -81,11 +82,11 @@ def 照題(題: str) -> str:
             前 = [re.sub(f"^(?:One|A|An) {單[0]['名']} is ", f"Each {單[0]['名']} is ", s) for s in 前]
         if len(單) == 1 or any((re.match(f'Each {物[:-1]} is {_數} ', s) for s in 前)):
             問 = f'There are {n} {物}. How long are the {物} in total?'
-    elif re.fullmatch(f'What is (?:their (?:total|combined) length|the (?:total|combined) length of (?:his|her|their|the) (?:two |three |four |\\d )?[a-z]+s)\\?|How long are (?:they|both(?: [a-z]+)?|(?:the )?(?:two |three |four |\\d )?[a-z]+) (?:together|altogether|combined|{_接})\\?', 問):
+    elif re.fullmatch(f'What is (?:their (?:total|combined) length|the (?:total|combined) length of (?:his|her|their|the) (?:(?:{_多字}|\\d+) )?[a-z]+s)\\?|How long are (?:they|both(?: [a-z]+)?|(?:the )?(?:(?:{_多字}|\\d+) )?[a-z]+) (?:together|altogether|combined|{_接})\\?', 問):
         長們 = [x for x in 們 if 哪種(x) == '長']
         頭 = {x['名'].split()[-1] for x in 長們}
-        說 = re.search('\\b(two|three|four|both|\\d+)\\b', 問)
-        if len(長們) > 1 and len(頭) == 1 and (not 說 or {'both': 2, **數詞.一到(12)}.get(說[1], 說[1]) in (len(長們), str(len(長們)))):
+        說 = re.search(f'\\b({_多字}|both|\\d+)\\b', 問)
+        if len(長們) > 1 and len(頭) == 1 and (not 說 or {'both': 2, **數詞.整數詞(百=False, 打=False)}.get(說[1], 說[1]) in (len(長們), str(len(長們)))):
             問 = f'How long are the {_複(頭.pop())} in total?'
     elif (m := re.fullmatch('How much (?:of the )?([a-z]+) is left\\?', 問)) and any((哪種(x) == '長' and x['名'].split()[-1] == m[1] for x in 們)):
         問 = f'How long is the {m[1]} now?'
@@ -94,13 +95,13 @@ def 照題(題: str) -> str:
         動 = next((k[1] for s in 前 if (k := re.search(f' ([a-z]+?)(?:e?s|ed)? {_數} [a-z]+(?: by going)?(?: around [a-z ]+)?\\.$', s))), '')
         問 = re.sub('\\b(?:make|complete|do|finish)(?=\\?)', 動, 問) if 動 else 問
         前 = [re.sub(f'(?<=\\d )([a-z]+) (?:by going )?around (?:it|the [a-z]+)(?=\\.)', '\\1', s) for s in 前]
-    if len(們) == 1 and ' ' in 們[0]['名'] and (m := re.search('\\b(?:both|the (?:two|three|four|five|six|\\d+)) ([a-z]+)\\b', 問)) and (m[1] == _複(們[0]['名'].split(' of ')[0].split()[-1])) and (not re.search(f'\\b(?:\\d+|two|three|four|five|six) (?:[a-z]+ )?{m[1]}\\b', ' '.join(前))) and (len({k[1] for k in re.finditer(f"\\b([a-z]+) {們[0]['名'].split()[-1]}\\b", ' '.join(前)) if k[1] not in ('a', 'an', 'the')}) < 2):
+    if len(們) == 1 and ' ' in 們[0]['名'] and (m := re.search(f'\\b(?:both|the (?:{_多字}|\\d+)) ([a-z]+)\\b', 問)) and (m[1] == _複(們[0]['名'].split(' of ')[0].split()[-1])) and (not re.search(f'\\b(?:\\d+|{_多字}) (?:[a-z]+ )?{m[1]}\\b', ' '.join(前))) and (len({k[1] for k in re.finditer(f"\\b([a-z]+) {們[0]['名'].split()[-1]}\\b", ' '.join(前)) if k[1] not in ('a', 'an', 'the')}) < 2):
         from 事實種類 import 分不清, 題目沒說
         raise 分不清(題目沒說(f"只說了 {們[0]['名']} 多{('重' if 們[0]['重'] else '長')}，另外的沒說"))
     重們 = [x for x in 們 if x['重']]
     if len(重們) == 2 and (m := re.fullmatch('How much do both (?:of the )?([a-z]+) weigh(?: (?:together|altogether|in all|in total))?\\?', 問)):
         問 = f'How much do the two {m[1]} weigh together?'
-    if len(重們) > 1 and (m := re.fullmatch('What is (?:their (?:total|combined) weight|the (?:total|combined) weight of (?P<誰>them|(?:the |both |all )*(?:two |three |four |\\d+ )?[a-z]+))\\?|How much do (?P<他>they) weigh(?: (?:together|altogether|in all|in total|combined))?\\?', 問)):
+    if len(重們) > 1 and (m := re.fullmatch(f'What is (?:their (?:total|combined) weight|the (?:total|combined) weight of (?P<誰>them|(?:the |both |all )*(?:(?:{_多字}|\\d+) )?[a-z]+))\\?|How much do (?P<他>they) weigh(?: (?:together|altogether|in all|in total|combined))?\\?', 問)):
         頭 = {x['名'].split()[-1] for x in 重們}
         誰 = m['誰'] if m['誰'] and m['誰'] != 'them' else f'the {_複(頭.pop())}' if len(頭) == 1 else ' and '.join([', '.join(map(叫, 重們[:-1])), 叫(重們[-1])])
         問 = f'How much do {誰} weigh together?'

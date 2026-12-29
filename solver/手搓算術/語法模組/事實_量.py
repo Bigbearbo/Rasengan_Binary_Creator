@@ -338,6 +338,8 @@ def 給完的時候(f: list, 看) -> str:
         if f[3] not in g[3:5] or not _同物(看.帳, f[4], g[5]) or 'x' in map(str, g):
             continue
         其餘 = any((格 in ('值', '物') and _是其餘(字) for 格, _, 字 in 看.文們(g)))
+        if 句 is None and '剩下' in getattr(看, '問法', ()) and (not 其餘) and (哪句(g) != 哪句(f)) and (not any((h[0] in ('量', '移轉') and h[1] != f[1] and 是誰的.講在前面(h, f, 看) and _同物(看.帳, f[4], h[5] if h[0] == '移轉' else h[4]) for h in 看.帳.事實))):
+            break
         if g[4] == f[3] or (句 not in (None, 哪句(g)) and (not 其餘)):
             break
         後, 句 = (g[2], 哪句(g))

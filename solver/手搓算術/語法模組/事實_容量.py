@@ -361,6 +361,9 @@ class _容量:
         行 += [(f[3], f[4], f[5], f) for f in self.裝 if self.況(f)[0] == '載著']
         行 = [x for x in 行 if x[0] in self.看.提過 and x[1] in self.看.提過 and (self.看.提過[x[1]].類 != '錢' or (要[4] in self.看.提過 and self.看.提過[要[4]].類 == '錢'))]
         if '誰' in 說:
+            主們 = {p for (p, o), _ in self.全部() if any((self.同箱(o, x[0], x[3]) for x in 行))}
+            if 要[3] == '外' and len(主們) == 1 and ('那裡' not in 主們):
+                要 = [*要[:3], *主們, *要[4:]]
             行 = [x for x in 行 if any((p == 要[3] and self.同箱(o, x[0], x[3]) for (p, o), _ in self.全部()))]
             有 = [g for (p, o), g in self.全部() if p == 要[3] and any((self.同箱(o, x[0], x[3]) for x in 行))]
         else:

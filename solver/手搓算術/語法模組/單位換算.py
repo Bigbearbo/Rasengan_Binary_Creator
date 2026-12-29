@@ -35,6 +35,9 @@ def 速率全名(文):
 def 英文單位們():
     return [u.english[0] for u in _表().by_canon.values() if u.english[0].isascii()]
 
+def 時間單位() -> list:
+    return [u.english[0] for u in _表().by_canon.values() if u.dim in ('時間', '曆時間') and u.english[0].isascii()]
+
 def _題內定義(全文, 從, 到, 根):
     一, 等 = (規則語言.編譯('單位·一'), 規則語言.編譯('單位·等於'))
     for m in re.finditer('\\b' + 一 + ' (?P<a>[a-z]+) ' + 等 + ' (?P<n>\\d+(?:\\.\\d+)?) (?P<b>[a-z]+)', 全文, re.I):

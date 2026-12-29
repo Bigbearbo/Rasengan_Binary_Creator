@@ -49,6 +49,10 @@
  "一趟": "\\b(?:trips?|rides?|crossings?|loads?|walks?|runs?|journeys?|rounds?)\\b",
  "一次": "\\b(?:at a time|at once|per|each|a single|one|every) ?\\b",
  "不是種類的字": [
+  "complete",
+  "total",
+  "full",
+  "different",
   "such",
   "of",
   "those",

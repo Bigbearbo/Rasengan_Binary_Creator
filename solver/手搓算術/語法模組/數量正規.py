@@ -60,15 +60,24 @@ def 點幾(q: str) -> str:
     新, _, 拒因 = 正規(q)
     return q if 拒因 else 新
 _半元 = re.compile('\\b(?:half a dollar|a half[- ]dollar|half[- ]a[- ]dollar)\\b(?! coins?\\b)', re.I)
+_時點 = re.compile('\\b(?:at|by|from|to|until|till|before|after)\\s+one\\s+point\\b', re.I)
+_名點 = re.compile('\\b(?:at|by|from|to|near|past|beyond|until|till|before|after|around|towards?|in|into|on|onto|across|through|behind|beside|outside|inside)\\s+(?:the|a|an|this|that|some|any|every|each|another|my|his|her|its|our|their)\\s+(?:[a-z]+(?:-[a-z]+)?\\s+)?point\\b|\\b(?:the|a|an|this|that|some|any|every|each|another|my|his|her|its|our|their)\\s+(?:[a-z]+ing\\s+)?point\\b', re.I)
 
 def 正規(q):
     _量 = _數量式(K.版())
+    時段 = [m.span() for m in _時點.finditer(q)]
+    名段 = [m.span() for m in _名點.finditer(q)]
     來源, 拒因 = ([], [])
 
     def 記錄(m):
         點, 比 = (m['點'], m['百分'])
         if not 比 and (not 點 or (點.startswith('.') and m['整'])):
             return
+        if 點 and (not 點.startswith('.')) and (not m['加半']) and (not m['分子']):
+            if any((a < m.end() and m.start() < b for a, b in 時段)):
+                return
+            if not m['整'] and (not m['負']) and any((a < m.end() and m.start() < b for a, b in 名段)):
+                return
         try:
             新 = _整值(m['整'])
         except ValueError:

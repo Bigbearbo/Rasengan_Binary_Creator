@@ -12,6 +12,10 @@ _錢們 = ('money', 'dollar', 'cent', 'buck')
 class 不乘(Exception):
     pass
 
+def _問別天(問: str) -> bool:
+    from 接基本行 import 基本行
+    return any((d['角色'] == '時' for d in 語.取欄(list(基本行(問)), '角')))
+
 def _單位(名):
     import 單位換算
     return 單位換算.單位(名)
@@ -262,7 +266,7 @@ def 答(題: str) -> tuple:
             if i not in 接了 and (料.全部('數') or any((料.型別(x) == '時間' for x in 料.卡))):
                 raise 不乘(f'第 {i} 句有數或時間，沒用到')
             每的 = {(d['號'], d['誰']) for d in 料.全部('角') if d['角色'] in ('每', '久')}
-            if i in 接了 and any((d['角色'] in ('時', '處') and 料.型別(d['誰']) == '時間' and (料.卡[d['誰']]['原形'] != 'time') and ((d['號'], d['誰']) not in 每的) for d in 料.全部('角'))):
+            if i in 接了 and (每的 or _問別天(題.rstrip().rsplit('. ', 1)[-1])) and any((d['角色'] in ('時', '處') and 料.型別(d['誰']) == '時間' and (料.卡[d['誰']]['原形'] != 'time') and ((d['號'], d['誰']) not in 每的) for d in 料.全部('角'))):
                 raise 不乘(f'第 {i} 句只說了某幾天')
             if i in 接了 and 料.全部('沒讀'):
                 raise 不乘(f'第 {i} 句有字沒讀到')

@@ -19,6 +19,17 @@ def _幹(w: str) -> str:
     import 詞形
     return 詞形.幹(w.lower()) or w.lower()
 
+@lru_cache(None)
+def _賣家大類() -> tuple:
+    import 載入
+    return (*載入.表('概念/一進一出.json')['賣東西的地方'], 'building', 'establishment', 'facility', 'institution', 'organization', 'person')
+
+@lru_cache(None)
+def _是賣家(詞: str) -> bool:
+    from 大類小類 import 屬於
+    w = _幹(詞)
+    return any((w == 類 or 屬於(w, 類) for 類 in _賣家大類()))
+
 def _名(字: str) -> tuple:
     import 單位換算
     論 = ''
@@ -134,8 +145,8 @@ def _標價(文: str) -> list:
     for 段 in re.split('(?i); |,? (?:and|but|while) (?=(?:an? |each |the |one |\\d+ )?(?:[a-z-]+ ){1,3}(?:costs?|sells?|is|are|for) )|, (?=(?:an? |each |the |one |\\d+ )?(?:[a-z-]+ ){1,3}(?:costs?|sells?|is|are) )', 文):
         段 = re.sub('(?i)^(?:at (?:the|a) [a-z ]+?, |in (?:the|a) [a-z ]+?, )', '', 段)
         m = re.fullmatch(f"(?i)(?:(?P<頭>an?|each|every|one|the|\\d+) )?(?P<物>(?!total|bill)[a-z][a-z'-]*(?: (?!of\\b)[a-z'-]+)??(?: of [a-z]+)?)(?: each)? {表['是價錢']} {_元}(?P<每>{_論})?", 段)
-        店 = re.fullmatch(f'(?i)(?:an?|the) (?:[a-z]+ )?(?:shop|store|bakery|theater|museum|market|stand|farmer|vendor|cafe|school|zoo) (?:sells?|charges?) (?P<餘>.+)', 段)
-        if 店 and (項 := re.fullmatch(f"(?i)(?P<物>[a-z][a-z'-]*(?: [a-z'-]+)??) (?:for|at) {_元}(?P<每>{_論})?", 店['餘'])):
+        店 = re.fullmatch('(?i)(?:an?|the) (?:[a-z]+ )?(?P<店>[a-z]+) (?:sells?|charges?) (?P<餘>.+)', 段)
+        if 店 and _是賣家(店['店']) and (項 := re.fullmatch(f"(?i)(?P<物>[a-z][a-z'-]*(?: [a-z'-]+)??) (?:for|at) {_元}(?P<每>{_論})?", 店['餘'])):
             m, 頭 = (項, '')
         elif m:
             頭 = (m['頭'] or '').lower()

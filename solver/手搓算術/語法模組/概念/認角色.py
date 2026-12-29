@@ -149,15 +149,23 @@ def _照一樣(句們, 們, 問) -> tuple:
     對 = _同(問[0], m.名) or (m.名 and m.名.split()[-1].lower() in {詞形.幹(w) or w for w in 問字}) or (m.型 == '錢' and (_有('多少錢', 問句) or 問[1] == '錢'))
     return (str(m.值 * b.值 / a.值), f'照一樣的來：{a.值} 份 {m.值}，{b.值} 份') if 對 else (None, '')
 
+def 問的樣沒說過(身: list, 問: str, 受詞也看=False) -> str:
+    from 基本 import 讀
+    from 基本.查 import 字的用處
+    行 = 讀(問)
+    問的 = {d['跟'] for d in 語.取欄(行, '數') if d['值'] == 'x'}
+    看 = 問的 | ({r['誰'] for r in 語.取欄(行, '角') if r['角色'] == '受'} if 受詞也看 else set())
+    說過 = {w for s in 身 for w in re.findall('[a-z]+', s.lower())}
+    return next((d['修'].lower() for d in 語.取欄(行, '修') if d['號'] in 看 and d['修'].isalpha() and (d['修'].lower() not in 說過) and (not _有('剩', d['修'])) and (not 字的用處(d['修'].lower())) and (d['修'].lower() not in 字表()['不是種類的字'])), '')
+
 def _沒說過(句們, 問的: str, 們的一起說了: bool=False) -> bool:
     前, 問句 = (' '.join(句們[:-1]).lower(), 句們[-1])
     人們 = [w for w in re.findall('(?<=[a-z,] )[A-Z][a-z]+', 問句) if w.lower() not in 前]
-    樣 = re.search('(?i)\\bhow many ((?:[a-z-]+ ){1,3}?)' + re.escape(問的.split()[-1]) if 問的 else '(?!)', 問句)
     if 人們 and 們的一起說了:
         import 基本
         if not any((d['型別'] == '人' and d['原字'][:1].isupper() for x in 句們[:-1] for d in 語.取欄(基本.讀(x), '詞'))):
             人們 = []
-    return bool(人們) or (bool(樣) and any((w.lower() not in 前 and (not _有('剩', w)) and (w.lower() not in 字表()['不是種類的字']) for w in 樣[1].split())))
+    return bool(人們) or bool(問的 and 問的樣沒說過(句們[:-1], 問句))
 
 def 少了什麼(題: str) -> str:
     if not 題.isascii() or not (_有('固定費', 題) or _有('後面那段', 題)):

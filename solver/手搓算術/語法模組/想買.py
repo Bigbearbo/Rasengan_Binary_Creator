@@ -2,10 +2,13 @@
 import re
 import 詞形
 import 題文正規
+from 基本.查 import 用處的字
 _想 = '(?:(?:wants?|wanted|plans?|planned|hopes?|hoped|needs?|needed|intends?|intended|wishes|wished|decides?|decided|would like|would love|is going|was going|is planning|has|had) to (?:buy|get|purchase|order)|wants?|wanted|needs?|needed)'
 _錢 = '(?:\\$(?P<{0}>\\d+(?:\\.\\d+)?)|(?P<{0}二>\\d+(?:\\.\\d+)?) dollars?)'
 _價 = f"(?:(?:at|for|that costs?|which costs?|costing|priced at|worth) {_錢.format('價')}(?: (?:each|apiece|per [a-z]+|for each(?: [a-z]+)?|for one))?)"
-_買 = re.compile(f'(?P<誰>[A-Z][a-z]+|The [a-z]+) {_想} (?P<幾>\\d+|an?|one|some|several|a few|many) (?:new |more )?(?P<物>[a-z]+(?: [a-z]+){{0,2}}?)(?: {_價})?(?: (?:for|from|at) (?:the|his|her|a|an) [a-z ]+)?\\.')
+_沒說 = frozenset(用處的字('沒說幾個')) | {'a few'}
+_沒說式 = '|'.join(sorted(map(re.escape, _沒說), key=len, reverse=True))
+_買 = re.compile(f'(?P<誰>[A-Z][a-z]+|The [a-z]+) {_想} (?P<幾>\\d+|{_沒說式}|an?|one) (?:new |more )?(?P<物>[a-z]+(?: [a-z]+){{0,2}}?)(?: {_價})?(?: (?:for|from|at) (?:the|his|her|a|an) [a-z ]+)?\\.')
 _帶價 = re.compile(f'(?P<誰>[A-Z][a-z]+|The [a-z]+) {_想} (?P<幾>an?) (?:(?P<價>\\d+)-dollar|\\$(?P<價二>\\d+)) (?P<物>[a-z]+(?: [a-z]+)?)\\.')
 _單價 = re.compile(f"(?:Each|Every|One|A|An|The) (?P<物>[a-z]+(?: [a-z]+){{0,2}}?) (?:costs?|is|sells for|is sold for|is priced at) {_錢.format('價')}(?: each)?\\.")
 _各價 = re.compile(f"(?:The |They |These )?(?P<物>[A-Za-z]+(?: [a-z]+)?)? ?(?:cost|are|sell for) {_錢.format('價')} (?:each|apiece)\\.")
@@ -36,10 +39,10 @@ def 照題(題: str) -> str:
     if not 買 or re.search('\\d', re.sub(f'\\b{買}\\b', '', 問)):
         return 題
     還差 = re.match('How (?:much|many) (?:more|additional|extra)(?: money| dollars)?\\b.*\\b(?:need|save|earn|short)\\b', 問) or re.match('How (?:much|many dollars) (?:short|does [A-Za-z]+ still need)\\b', 問)
-    if 還差 and 有 and (買 in ('some', 'several', 'a few', 'many')):
+    if 還差 and 有 and (買 in _沒說):
         from 事實種類 import 分不清, 題目沒說
         raise 分不清(題目沒說(f'要買幾個 {物} 沒說'))
-    if not 價 or 買 in ('some', 'several', 'a few', 'many'):
+    if not 價 or 買 in _沒說:
         return 題
     買 = '1' if 買 in ('a', 'an', 'one') else 買
     筆 = 'pen' if 買 == '1' else 'pens'

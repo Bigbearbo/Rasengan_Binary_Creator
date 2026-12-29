@@ -154,7 +154,7 @@ def _讀依每(句: str, 行們: list, 每: dict, 夾, 介: str='for') -> list |
         值, 物 = ((d['位'], d['原字']), (新詞[d['跟']]['位'], 新詞[d['跟']]['原字']))
     if 位(值[0]) != int(數['位']):
         return None
-    錢 = '錢' in 語.取欄([x for x in 新行 if 語.種類(x) == '詞' and 語.拆(x)[1]['位'] == str(物[0])] or ['詞｜無'], '詞')[0].get('型別', '') or 句[位(物[0]):].startswith('$')
+    錢 = '錢' in next((d['型別'] for d in 語.取欄(新行, '詞') if d['位'] == str(物[0])), '') or 句[位(物[0]):].startswith('$')
     if 底['型別'] == '一群人' and (not 裡) and (not 錢):
         return None
     做 = '' if 錢 or 動們[0]['原形'] in ('be', 'have', 'cost') else '·' + 動們[0]['原形']

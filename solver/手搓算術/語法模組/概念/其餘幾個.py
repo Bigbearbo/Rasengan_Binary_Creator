@@ -75,9 +75,13 @@ def _有數不知道是誰的(句: str, 料: dict, 避開: tuple, 物: str) -> b
     return any((u['哪種'] == '每一個' and (句[:int(u['位'])].split() or [''])[-1].lower() in ('in', 'of', 'for') for u in 料['用處']))
 
 def 換(描述們: list) -> tuple:
+    return 換含來源(描述們)[:2]
+
+def 換含來源(描述們: list) -> tuple:
+    來源 = []
     from 基本.查 import 用處的字
     if not any((' each other ' in f' {s.lower()} ' or {*s.lower().replace('.', ' ').replace(',', ' ').split()} & {*用處的字('其餘')} for s in 描述們)):
-        return (描述們, [])
+        return (描述們, [], [])
     料們 = [_讀(s) for s in 描述們]
     出, 帳 = (list(描述們), [])
     for i, (句, 料) in enumerate(zip(描述們, 料們)):
@@ -86,7 +90,7 @@ def 換(描述們: list) -> tuple:
         起, 迄, 物, 每 = 段
         if not _每在這小句(句, 料, 段):
             continue
-        if any((n['值'].isdigit() and 起 - 4 <= int(n['位']) < 迄 for n in 料['數'])):
+        if any(((n['值'].isdigit() or (n['值'].lower() in __import__('數詞').整數詞() and n['值'].lower() not in ('a', 'an'))) and 起 - 4 <= int(n['位']) < 迄 + 2 for n in 料['數'])):
             continue
         群們 = [(int(n['值']), k, d['原形'], d['原字']) for k, x in enumerate(料們) for n in x['數'] if n['值'].isdigit() and int(n['值']) > 2 for d in x['詞'] if d['號'] == n['跟'] and d['單複'] == '多' and (not 物 or d['原形'] == 物)]
         if not 物:
@@ -97,7 +101,8 @@ def 換(描述們: list) -> tuple:
         if not 群們:
             continue
         全, 哪句, 名, 寫的 = max(群們)
-        過 = [y for k, x in enumerate(料們) if k != 哪句 and k not in 不算 for y in _說過幾個(x, 名, (起, 迄) if k == i else (-1, -1))]
+        候選 = [(k, y) for k, x in enumerate(料們) if k != 哪句 and k not in 不算 for y in _說過幾個(x, 名, (起, 迄) if k == i else (-1, -1))]
+        過 = [y for _, y in 候選]
         if None in 過 or not 過 or any((_有數不知道是誰的(描述們[k], x, (起, 迄) if k == i else (-1, -1), 名) for k, x in enumerate(料們) if k not in 不算)):
             continue
         剩 = 全 - sum((n for n, _ in 過))
@@ -106,18 +111,53 @@ def 換(描述們: list) -> tuple:
         塊 = f"{(每 if isinstance(每, str) else '')}{('of ' if 每 else '')}{剩} {(寫的 if 剩 > 1 else 名)}"
         出[i] = 句[:起] + (塊 if 起 else 塊[0].upper() + 塊[1:]) + 句[迄:]
         帳.append((句, f"{剩}＝{全}－{'－'.join((str(n) for n, _ in 過))}"))
-    return (出, 帳)
+        來源.append((哪句, 名, 全, 剩, 候選, 料們))
+    return (出, 帳, 來源)
+
+def 空的不用講(描述們: list, 帳: list, 問: str, 來源=(), 原句們=()) -> tuple:
+    from 基本.查 import 字式
+    空 = 字式('裡面沒東西')
+    if not 帳 or re.search(f'(?i)\\b{空}\\b|\\bnot (?:being )?(?:used|filled)\\b', 問):
+        return (描述們, [])
+    if len(帳) != 1 or len(來源) != 1:
+        return (描述們, [])
+    哪句, 名, 全, 剩, 候選, 料們 = 來源[0]
+    if len(候選) != 1 or len(描述們) != len(料們) or len(原句們) != len(描述們):
+        return (描述們, [])
+    哪, (扣, 位) = 候選[0]
+    if 位 != 0 or 描述們[哪句] != 原句們[哪句]:
+        return (描述們, [])
+    if re.search(f'(?i)\\b{re.escape(名)}s?\\b', 問):
+        return (描述們, [])
+    句 = 描述們[哪]
+    m = re.match(f'(?i)^(?:\\d+|[a-z]+)(?: of (?:the |them)?)? ?(?:[a-z]+ )?(?:is|are|was|were|stays?|stayed|remains?|remained) (?:left |kept |still |completely )*(?:{空}|not (?:being )?(?:used|filled))(?P<後>\\.$|(?:,|;)? (?:and|but|while) |; )', 句)
+    if not m or not 原句們[哪].startswith(句[:m.end()]):
+        return (描述們, [])
+    料 = 料們[哪句]
+    n = next((x for x in 料['數'] if x['值'] == str(全) and any((d['號'] == x['跟'] and d['原形'] == 名 for d in 料['詞']))), None)
+    if not n:
+        return (描述們, [])
+    改 = list(描述們)
+    起 = int(n['位'])
+    改[哪句] = 改[哪句][:起] + str(剩) + 改[哪句][起 + len(n['原字']):]
+    後 = 句[m.end():]
+    改[哪:哪 + 1] = [後[0].upper() + 後[1:]] if 後 else []
+    return (改, [句[:m.start('後')]])
 
 def 問那一群(描述們: list, 帳: list, 問: str) -> tuple:
     描述, 新問, _ = 問那一群含依據(描述們, 帳, 問)
     return (描述, 新問)
 
-def 問那一群含依據(描述們: list, 帳: list, 問: str) -> tuple:
+def 問那一群含依據(描述們: list, 帳: list, 問: str, 原句們=None) -> tuple:
     if len(帳) != 1 or not (幾 := re.match('(\\d+)＝(\\d+)－', 帳[0][1])):
         return (描述們, 問, [])
     剩, 全 = 幾.groups()
-    哪 = next((i for i, s in enumerate(描述們) if re.search(f'\\b{剩} [a-z]+', s) and s != 帳[0][0]), None)
-    群 = 哪 is not None and re.search(f'(?P<段>\\b[Ee]ach of |\\b){剩} (?P<名>[a-z]+)\\b', 描述們[哪])
+    if 原句們 is not None and len(原句們) != len(描述們):
+        return (描述們, 問, [])
+    候選 = [(i, m) for i, s in enumerate(描述們) if 原句們 is None or (原句們[i] == 帳[0][0] and s != 原句們[i]) for m in re.finditer(f'(?P<段>\\b[Ee]ach of |\\b){剩} (?P<名>[a-z]+)\\b', s)]
+    if len(候選) != 1:
+        return (描述們, 問, [])
+    哪, 群 = 候選[0]
     整 = 群 and next((m for s in 描述們 if (m := re.search(f"^(?:(?:An?|The) (?P<主>[a-z]+(?: [a-z]+)*?) (?:has|had|contains|consists of|is made of) |There (?:are|were) )?{全} {群['名']}\\b", s, re.I))), None)
     if not 整 or any((re.search('\\d', s) and 群['名'].rstrip('s') not in s for s in 描述們)):
         return (描述們, 問, [])
@@ -132,6 +172,9 @@ def 問那一群含依據(描述們: list, 帳: list, 問: str) -> tuple:
         return ([f"There are {全} {群['名']}." if s == 整.string else s for s in 描述們], 新問, [])
     if re.fullmatch(f"(?:all )?the (?:other|remaining|rest of the)(?: {剩})? {群['名']}", m['哪']) and 群['段'].strip():
         段 = 描述們[哪][群.start():]
+        from 基本.查 import 用處的字
+        if set(re.findall('[a-z]+', 段.lower())) & 用處的字('在跟別的比', '指前面那個'):
+            return (描述們, 問, [])
         略去 = [句 if i != 哪 else 句[:群.start()].rstrip() for i, 句 in enumerate(原描述)]
         return ([段[0].upper() + 段[1:]], 新問, [句 for 句 in 略去 if 句])
     return (描述們, 問, [])

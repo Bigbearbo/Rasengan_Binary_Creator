@@ -119,6 +119,8 @@ def _認(題: str) -> tuple:
         物 = 物 if 物 != 'x' else ''
     else:
         物2 = set()
+    if __import__('概念.認角色', fromlist=['問的樣沒說過']).問的樣沒說過([文], 問):
+        return 沒有
     問名 = _單數(問的[1].split()[-1].lower())
     每個 = _有(問, ('each', 'every', 'per', 'apiece')) or bool(re.search(f'(?i)\\b(?:in|on) (?:an?|one) (?:single )?{組}\\b', 問))
     問格 = '每' if 每個 and 問名 != 組 else '組數' if 問名 == 組 else '一共' if 問名 in {物} | 物2 or 物 == 'x' else ''

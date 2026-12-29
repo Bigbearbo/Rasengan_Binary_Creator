@@ -177,7 +177,7 @@ def 拆問(問: str, 身們=(), 全搬=False):
                 待.append((述們 + 前, 餘))
     return 出
 _令 = '(?:calculate|find|determine|compute)'
-_順 = [(re.compile(式), 成) for 式, 成 in (('^(?:So|Then|Now),? (?=how )|^At th(?:is|at) rate, (?=how )', ''), (f'^(?:Can|Could) you (?:please )?(?:{_令}|tell me|work out) (?=(?:the|its|his|her|their)\\b)', 'What is '), ('^Compared (?:to|with) ([A-Z][a-z]+), ([Hh]ow (?:many|much) (?:more|fewer|less)\\b(?!.*\\bthan\\b).*)$', '\\2 than \\1'), ('^(?:In total|Altogether|In all|Overall|Collectively),? ([Hh]ow (?:many|much)\\b(?!.*\\b(?:total|altogether|combined)\\b).*)$', '\\1 in total'), ('^(How many) (?:total|combined) ([a-z].*?)(?: in total| altogether| combined)?$', '\\1 \\2 in total'), ('^((?!.*\\bthan\\b)(?!.*\\b(?:the|in|a) (?:total|combined)$).*?),? (?:total|combined)$', '\\1 in total'), (',? (?:in all|in total),(?= [a-z])', ''), ('( in total| altogether| together) (?:for|over|in|on|during) (?:the|these|those|both|all) (?:(?:two|three|four|five) )?(?:days|weeks|months|years|nights)$', '\\1'), ('\\b(?:the (?:two|three|four|five) of them|all (?:two|three|four|five) of them|all of them)(?= (?:have|had|get|do|make|earn|spend|eat|read|buy|sell|need|pay)\\b)', 'they'), ('(?<= have) left to (?:buy|spend|use|get|give|purchase) [^,?]+$', ' left'), ('^(How .*? it take )this (?=[a-z]+ to )', '\\1the '))]
+_順 = [(re.compile(式), 成) for 式, 成 in (('^(?:So|Then|Now),? (?=how )|^At th(?:is|at) rate, (?=how )', ''), (f'^(?:Can|Could) you (?:please )?(?:{_令}|tell me|work out) (?=(?:the|its|his|her|their)\\b)', 'What is '), ('^Compared (?:to|with) ([A-Z][a-z]+), ([Hh]ow (?:many|much) (?:more|fewer|less)\\b(?!.*\\bthan\\b).*)$', '\\2 than \\1'), ('^(?:In total|Altogether|In all|Overall|Collectively),? ([Hh]ow (?:many|much)\\b(?!.*\\b(?:total|altogether|combined)\\b).*)$', '\\1 in total'), ('^(How many) (?:total|combined) ([a-z].*?)(?: in total| altogether| combined)?$', '\\1 \\2 in total'), ('^((?!.*\\bthan\\b)(?!.*\\b(?:the|in|a) (?:total|combined)$).*?),? (?:total|combined)$', '\\1 in total'), (',? (?:in all|in total),(?= [a-z])', ''), ('( in total| altogether| together) (?:for|over|in|on|during) (?:the|these|those|both|all) (?:(?:two|three|four|five) )?(?:days|weeks|months|years|nights)$', '\\1'), ('\\b(?:the (?:two|three|four|five) of them|all (?:two|three|four|five) of them|all of them)(?= (?:have|had|get|do|make|earn|spend|eat|read|buy|sell|need|pay)\\b)', 'they'), ('(?<= have) left to (?:buy|spend|use|get|give|purchase) (?!.*\\bthan\\b)[^,?]+$', ' left'), ('^(How .*? it take )this (?=[a-z]+ to )', '\\1the '))]
 
 def _順一順(問: str) -> str:
     q = 問.strip().rstrip('? ')
@@ -508,10 +508,10 @@ def 照舊一樣快(問: str) -> str:
     return 新[:1].upper() + 新[1:]
 
 def 地方放後面(句: str) -> list:
-    m = re.fullmatch('(?P<介>In|At|On|Inside) (?P<地>[^,.]{2,45}?),? (?P<身>there (?:are|were|is|was) [^.]+?)[.]', 句)
-    if not m or re.search(_時候, m['地']) or re.search('\\b(?:in|at|on|inside|from|which|who|where|that|how|when|than|as)\\b', m['身']) or re.search('\\b(?:where|which|who|there)\\b', m['地']):
+    m = re.fullmatch('(?P<介>In|At|On|Inside) (?P<地>[^,.]{2,45}?),? (?P<身>(?:there (?:are|were|is|was)|(?:' + 字式('每一個') + ')\\b) [^.]+?)[.]', 句)
+    if not m or (not m['身'].startswith('there') and '時間' in __import__('文法部件').型別(m['身'].split()[1])) or (re.search('\\d', m['地']) and (not m['身'].startswith('there'))) or {*m['地'].lower().split()} & 用處的字('每一個') or re.search(_時候, m['地']) or re.search('\\b(?:in|at|on|inside|from|which|who|where|that|how|when|than|as)\\b', m['身']) or re.search('\\b(?:where|which|who|there)\\b', m['地']):
         return []
-    return [(f"T{m['身'][1:]} {m['介'].lower()} {m['地']}.", [])]
+    return [(f"{m['身'][0].upper()}{m['身'][1:]} {m['介'].lower()} {m['地']}.", [])]
 
 def 代回(題):
     import 題文正規

@@ -486,6 +486,10 @@ class _做(一種):
         if 字 in ('they', 'both'):
             們 = 做的[:2] if 字 == 'both' else 做的
             return ('+'.join(們[::-1]), '前面在做這種事的那幾個') if len(們) > 1 else None
+        if 字 in ('he', 'she'):
+            做的 = [x for x in 做的 if 看.提過[x].類 != '組織' and __import__('文法部件').主型(看.提過[x].字.split()[-1]) not in ('讀物', '東西')]
+        if not 做的:
+            return None
         if 字 in ('he', 'she') and any((看.提過[x].類 == '人' for x in 做的)) or 字 not in ('he', 'she', 'it', ''):
             return None
         if not 字 and len(做的) > 1 and {'x', '-x'} & {str(v) for v in 攤(f[3:])}:
@@ -533,6 +537,8 @@ class _做(一種):
             return f'{看.叫(f[3])} 是不是 {看.叫(要[3])} 裡的，沒說'
         種 = None if f[0] == '做流' else _單位(f[5])[0]
         if 種 in (None, '長', '時') or 看.角色(f).startswith('鐘點') or 要[0] in _趟的 or any((g[0] == '做流' and g[3:5] == f[3:5] for g in 看.事們)):
+            return None
+        if 要[0] == '移轉' and str(要[6]) == 'x' and any((g[0] == '移轉' and str(g[6]).isdigit() and (看.動詞(g) == 看.動詞(要)) and (g[3:6] == 要[3:6]) for g in 看.事們)):
             return None
         格 = {x for v in 攤(要[3:]) for x in str(v).split('@')[0].split('.')}
         名們 = {_單位(w)[0] for x in 格 if x in 看.提過 for w in 看.提過[x].字.split()}
@@ -1290,6 +1296,35 @@ def _灌唯一那桶(事們, 看) -> list:
         t.流 = ['做流', '', '', t.主, '', '', '外', next(iter(桶們))[0]]
     return 趟們
 
+def _倒掉加進(桶: str, 有: list, 這: list, 事們: list, 看) -> tuple:
+    import 單位換算
+    單 = {f[4] for f in 有} | {t.流[5] for t in 這}
+    if not 單:
+        return (F(0), False)
+    底 = sorted(單)[0]
+
+    def 換(字):
+        return F(1) if 字 == 底 else 單位換算.倍(字, 底)
+    if any((換(x) != 1 for x in 單)):
+        return (F(0), False)
+    別桶 = {f[3] for f in 事們 if f[0] == '量' and 換(f[4])} - {桶}
+    淨 = F(0)
+    動過 = [f for f in 事們 if f[0] == '移轉' and (not str(f[1]).endswith('.流'))]
+    for f in 動過:
+        倍 = 換(f[5])
+        if not 倍:
+            continue
+        自己 = 桶 in f[3:5]
+        if not 自己 and '外' in f[3:5] and any((p in 看.提過 and 看.提過[p].類 == '容器' for p in f[3:5])):
+            continue
+        if not 自己 and (別桶 or '外' not in f[3:5]):
+            return (F(0), False)
+        if not re.fullmatch('\\d+(?:[./]\\d+)?', str(f[6])):
+            return (F(0), False)
+        出 = f[3] == 桶 if 自己 else f[4] == '外'
+        淨 += 倍 * (-F(str(f[6])) if 出 else F(str(f[6])))
+    return (淨, True)
+
 def _多久滿或空(要, 事們, 看) -> tuple | None:
     原, 種 = (看.原形(要[4]), _單位(要[5]))
     if 種[0] != '時' or 原 not in ('empty', 'fill', 'drain') or 看.同問:
@@ -1309,7 +1344,11 @@ def _多久滿或空(要, 事們, 看) -> tuple | None:
     有 = [[*f[:5], str(成[f[5]]), *f[6:]] if f[5] in 成 else f for f in 有]
     if any((not re.fullmatch('[\\d./]+', str(f[5])) for f in 有)):
         return (None, f'{看.叫(桶)} 現在有多少，還要先算')
-    if any(('時' in t.量 for t in 這)) or any((f[0] in ('移轉', '取分') and 桶 in f[3:5] and (not str(f[1]).endswith('.流')) for f in 事們)) or len({str(f[5]) for f in 有}) > 1 or (not 有 and 原 != 'fill'):
+    一次, 清楚 = _倒掉加進(桶, 有, 這, 事們, 看)
+    if not 清楚:
+        return (None, f'{看.叫(桶)} 中間動過多少，說得不夠清楚')
+    有 = [[*f[:5], str(F(str(f[5])) + 一次), *f[6:]] for f in 有] if 一次 else 有
+    if any(('時' in t.量 for t in 這)) or any((f[0] == '取分' and 桶 in f[3:5] and (not str(f[1]).endswith('.流')) for f in 事們)) or len({str(f[5]) for f in 有}) > 1 or (not 有 and 原 != 'fill'):
         return (None, f'{看.叫(桶)} 現在有多少、流了多久，說得不夠清楚')
     空的 = 原 == 'fill' and all((看.源們[f[1]][4] == '當作滿的' for f in 有))
     import 螺旋語 as 語
@@ -1320,9 +1359,12 @@ def _多久滿或空(要, 事們, 看) -> tuple | None:
     if 空的:
         看.記下(f'{看.叫(桶)} 一開始是空的', '要裝滿它，又沒說裡面已經有多少')
     淨 = sum((t.速[1] if t.流[7] == 桶 else -t.速[1] for t in 這))
-    差 = F(0) if 空的 else -_值(有[0][5])
+    現量 = 一次 if 空的 else _值(有[0][5])
+    限 = {_值(f[6]) for f in 看.帳.事實 if f[0] == '率' and f[3] == 桶 and (['性質', '上限'] in f)}
+    if 現量 < 0 or any((現量 > 上限 for 上限 in 限)):
+        return (None, 題目沒說(f'{看.叫(桶)} 的量比裝得下的多，或比 0 少，題目自己對不上'))
+    差 = -現量
     if 原 == 'fill':
-        限 = {_值(f[6]) for f in 看.帳.事實 if f[0] == '率' and f[3] == 桶 and (['性質', '上限'] in f)}
         if len(限) != 1:
             return (None, f'{看.叫(桶)} 裝滿是多少，沒說')
         差 += 限.pop()
@@ -1620,7 +1662,7 @@ def _問停著多快(看) -> bool:
     for d in 語.取欄(看.帳.行們, '問法'):
         for m in re.finditer('\\bwhile\\s+([a-z]+)\\b', d['原問句'], re.I):
             w = 詞形.動詞原形(m.group(1).lower()) or m.group(1).lower()
-            if 是停(w, 'v') or w in ('wait', 'pause'):
+            if 是停(w, 'v'):
                 return True
     return False
 

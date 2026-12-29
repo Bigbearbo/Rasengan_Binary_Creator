@@ -4,7 +4,7 @@ from collections import namedtuple
 import 數詞
 import 題文正規
 _件 = namedtuple('_件', '種 甲 乙 數 時')
-_個 = '(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty)'
+_個 = f"\\b(?:\\d+|{'|'.join(sorted(數詞.整數詞(百=False, 打=False), key=len, reverse=True))})\\b"
 _角 = "(?:(?:his|her|their|the|a|an|our|[A-Z][a-z]+'s) )?(?:own |older |younger |oldest |youngest |little |big |elder )?(?!(?:is|was|are|were|will|and|who|which|that|than|as|in|when|of|years?)\\b)[a-z]+(?: (?!(?:is|was|are|were|will|and|who|which|that|than|as|in|when|of|years?|ago|now|then|today|times|old|older|younger|be|born|just|already|turned)\\b)[a-z]+)?(?: [A-Z][a-z]+)?"
 _人 = f'(?:(?:(?:Mr|Mrs|Ms|Dr)\\.? )?[A-Z][a-z]+(?: [A-Z][a-z]+)?|{_角})'
 _今 = '(?:right now|now|today|currently|at present|this year|at the moment)'

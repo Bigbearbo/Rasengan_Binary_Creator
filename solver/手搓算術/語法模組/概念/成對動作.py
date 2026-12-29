@@ -5,9 +5,10 @@ from collections import namedtuple
 from fractions import Fraction
 import 螺旋語 as 語
 import 詞形
+from 基本.查 import 用處的字
 名 = '成對動作'
 事 = namedtuple('事', '動 從 到 物 數 段 原字')
-_說不準 = {'some', 'few', 'several', 'many', 'most', 'couple'}
+_說不準 = frozenset(用處的字('沒說幾個') - {'any'}) | {'couple'}
 _代 = {'he', 'she', 'they', 'him', 'her', 'them', 'it'}
 
 def 前面的事(行們: list) -> tuple:
@@ -88,7 +89,7 @@ def _大家拿了一些(句: str, 底: list, 行們: list) -> str:
     有 = [(m[1], m[2]) for x in 行們 if isinstance(x, str) and (m := re.match('\\(量 \\S+ \\S+ (\\S+) (\\S+) \\d+\\)$', x))]
     _, _, 字 = 前面的事(行們)
     每人 = 角.get('主') in ('everyone', 'everybody', 'someone', 'somebody')
-    if not 每人 and 'each' not in 字們.values() or 角.get('受') not in ('some', 'several', *(('one', 'two') if 每人 else ())) or len({o for _, o in 有}) != 1 or any((o.startswith('人') for _, o in 有)):
+    if not 每人 and 'each' not in 字們.values() or 角.get('受') not in (*_說不準 - {'couple'}, *(('one', 'two') if 每人 else ())) or len({o for _, o in 有}) != 1 or any((o.startswith('人') for _, o in 有)):
         return ''
     return f"{('Someone' if 每人 else 句[:int(動們[0]['位'])].replace(' each ', ' ').strip())} {動們[0]['原字']} some {(詞形.複數(字[有[0][1]]) if hasattr(詞形, '複數') else 字[有[0][1]] + 's')}." if 有[0][1] in 字 else ''
 

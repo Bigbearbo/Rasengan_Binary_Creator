@@ -69,7 +69,7 @@ def 換總容(問句: str) -> str:
     return f"{m['主'][0].upper()}{m['主'][1:]} {('' if m['助'] == 'do' else m['助'] + ' ')}{m['裝']} x {m['物']}{m['尾']}."
 
 def 問總容(文: str):
-    return next((m for 式 in _總容 if (m := 式.match(文)) and m.groupdict().get('人') not in ('It', 'They', 'He', 'She')), None)
+    return next((m for 式 in _總容 if (m := 式.match(文)) and m.groupdict().get('人') not in ('It', 'They')), None)
 
 def 說滿不滿(文: str) -> bool:
     return any((式.match(文) for 式 in (*_滿, *_空的)))
@@ -115,7 +115,8 @@ def 讀(句: str) -> list:
         if [x for x in 筆.數 if x.值 not in (None, 'x') and x.位 != (m.start('幾') if 組.get('幾') else -1)]:
             return []
         哪 = '指前面的' if re.search('\\b(?:the|these|those|both|all|his|her)\\b', 組.get('哪些') or '', re.I) else '隨便幾個'
-        筆.寫('裝載', 筆.名(*m.span('人' if 組.get('人') else '箱')), 筆.名(*m.span('物')) if 組.get('物') else '外', 數[m.start('數')], 角色='總容量·誰' if 組.get('人') else f"總容量·{哪}{('·兩個' if 'both' in (組.get('哪些') or '').lower() else '')}", 依=tuple((x for x in 筆.數 if x.值 is None)))
+        誰 = 筆.空('人', m.start('人'), m['人']) if 組.get('人') in ('He', 'She') else 筆.名(*m.span('人' if 組.get('人') else '箱'))
+        筆.寫('裝載', 誰, 筆.名(*m.span('物')) if 組.get('物') else '外', 數[m.start('數')], 角色='總容量·誰' if 組.get('人') else f"總容量·{哪}{('·兩個' if 'both' in (組.get('哪些') or '').lower() else '')}", 依=tuple((x for x in 筆.數 if x.值 is None)))
         if 組.get('幾'):
             筆.寫('裝載', 筆.名(*m.span('箱')), '外', 數[m.start('幾')], 角色='問幾個箱')
         return _交代(筆, m, 0)

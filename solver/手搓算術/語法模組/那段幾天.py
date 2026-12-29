@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
 import re
 import 休息日
-from 基本.查 import 字式
+from 基本.查 import 字式, 用處的字
 from 讀者寫行 import 字表
 _月 = '|'.join((m.capitalize() for m in 字表()['先後的月份']))
 _段 = f'(?P<段>(?:the month of )?(?P<月>{_月})|(?P<週>weekend|school week|work ?week)(?P<多>s?)|quarter(?= of (?:the|a) year\\b|[?.,]|$)(?: of (?:the|a) year)?)'
 _問段 = re.compile(f',? (?:in|over|during|for|within) (?:(?P<n>\\d+|an?|one|the|this|that) )?(?:(?:whole|full|entire) )?{_段}(?=[ ?,.])')
 _身段 = re.compile(f',? (?:in|over|during|for|throughout) (?:(?:the|a|an|one|this|that) )?(?:(?:whole|full|entire) )?{_段}(?=[ ?,.])')
-_每 = re.compile(f"\\b(?P<每>{字式('每一個', '一個')}) (?P<哪種>school |work |working )?(?P<單>day|month)\\b")
+_哪種 = '|'.join((f'{re.escape(w)} ' for w in sorted(字表()['也是一天的日子'], key=len, reverse=True)))
+_時段 = '|'.join(sorted(用處的字('一天裡的時段') - {'noon'}, key=len, reverse=True))
+_每 = re.compile(f"\\b(?P<每>{字式('每一個', '一個')}) (?P<哪種>{_哪種})?(?P<單>day|month)\\b")
 _閏 = re.compile('\\b[Ii]n a (?P<不>non-)?leap year,? ')
 _從到 = re.compile(f',? (?:from )?(?P<日>{休息日._日} (?:to|through) {休息日._日})(?=[ .,]|$)')
 _辦幾天 = re.compile('^(?:.+?) (?:runs|lasts|goes on|is held|takes place)$')
@@ -38,7 +40,7 @@ def 照題(題: str) -> str:
 
 def _問一段(題, 身們, 問, 段, 單, 哪種) -> str:
     名 = (段['月'] or 段['週'] or 'quarter').lower().replace('workweek', 'work week')
-    if 哪種 and 名.split()[0] not in 哪種:
+    if 哪種 and 名.split()[0] not in 哪種 and (not (名 == 'work week' and 哪種 != 'school')):
         return 題
     閏 = [m for s in (*身們, 問) for m in _閏.finditer(s)]
     幾 = _幾(名, 單, bool(閏) and (not any((m['不'] for m in 閏))))
@@ -112,8 +114,8 @@ def 只問前面(題: str) -> str:
     return re.sub('\\bfor \\d+(?:\\.\\d+)? (hour|minute|day|week)s?\\b', f"for {幾} {q[2]}{('' if 幾 == 1 else 's')}", 文) + ' ' + 問[:q.start()] + '?'
 
 def 早晚各一次(題: str) -> str:
-    段 = '(morning|afternoon|evening|night)'
-    return re.sub(f'\\b(\\d+ [a-z]+(?: of [a-z]+)?) {_每式()} {段},? and (\\d+ [a-z]+(?: of [a-z]+)?) {_每式()} {段}\\b', lambda m: f"{m[1]} {('at night' if m[2] == 'night' else 'in the ' + m[2])} and {m[3]} {('at night' if m[4] == 'night' else 'in the ' + m[4])} every day", 題) if re.search('(?i)evening|night|afternoon', 題) else 題
+    段 = f'({_時段})'
+    return re.sub(f'\\b(\\d+ [a-z]+(?: of [a-z]+)?) {_每式()} {段},? and (\\d+ [a-z]+(?: of [a-z]+)?) {_每式()} {段}\\b', lambda m: f"{m[1]} {('at night' if m[2] == 'night' else 'in the ' + m[2])} and {m[3]} {('at night' if m[4] == 'night' else 'in the ' + m[4])} every day", 題) if re.search(f'(?i)\\b(?:{_時段})\\b', 題) else 題
 
 def _每式() -> str:
     return 字式('每一個')

@@ -157,6 +157,8 @@ def _大類(字: str, 原: str, 主位: bool, 專名: bool) -> str:
     類 = 骨架.名類源(原 if 專名 else 字, '主' if 主位 else '受')[0]
     if 類 == '物品' and _是容器(字.split()[-1]):
         return '容器'
+    if 類 in ('物品', '未定', '受體') and 一瓢(字.split()[-1]):
+        return '單位'
     類 = {'受體': '未定' if 專名 else '物品', '主體': '未定'}.get(類, 類)
     if 類 == '未定' and (not 專名):
         if 字.split()[-1] in _親友() or 文法部件.型別(字.split()[-1])[:1] == ('人',):
@@ -168,6 +170,11 @@ def _親友() -> frozenset:
     import json
     from pathlib import Path
     return frozenset(json.loads((Path(__file__).resolve().parent / '文法還原.json').read_text(encoding='utf-8'))['親友'])
+
+@lru_cache(None)
+def 一瓢(字: str) -> bool:
+    from 詞網帳 import wn
+    return 字.endswith('ful') and any((p.name() == 'containerful.n.01' for x in wn.synsets(字, 'n') for p in x.hypernyms()))
 
 def _是容器(字: str) -> bool:
     from 詞網帳 import wn

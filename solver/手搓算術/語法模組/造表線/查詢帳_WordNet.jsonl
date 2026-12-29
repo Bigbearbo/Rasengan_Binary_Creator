@@ -80107,3 +80107,11 @@
 {"函": "省略還原主線._詞根", "參": ["disembarked"], "值": "disembarked", "時": "12-29 08:07"}
 {"函": "英文讀解._morphy或原", "參": ["blimped", "v"], "值": "blimped", "時": "12-29 08:27"}
 {"函": "英文讀解._morphy或原", "參": ["zorked", "v"], "值": "zorked", "時": "12-29 08:27"}
+{"函": "句子成分._詞類表", "參": ["aidan"], "值": [], "時": "12-29 10:25"}
+{"函": "句子成分._詞類表", "參": ["gum"], "值": ["noun.body", "noun.food", "noun.plant", "noun.substance", "verb.body", "verb.change", "verb.consumption", "verb.contact"], "時": "12-29 10:39"}
+{"函": "句子成分._詞類表", "參": ["cistern"], "值": ["noun.artifact", "noun.body"], "時": "12-29 10:40"}
+{"函": "句子成分._詞類表", "參": ["tide"], "值": ["noun.event", "noun.time", "verb.motion"], "時": "12-29 10:40"}
+{"函": "句子成分._詞類表", "參": ["captain"], "值": ["noun.person", "verb.social"], "時": "12-29 11:19"}
+{"函": "句子成分._詞類表", "參": ["leaders"], "值": ["noun.artifact", "noun.group", "noun.person"], "時": "12-29 11:20"}
+{"函": "省略還原主線._有形讀", "參": ["tonight"], "值": false, "時": "12-29 11:42"}
+{"函": "省略還原主線._詞根", "參": ["tonight"], "值": "tonight", "時": "12-29 11:42"}

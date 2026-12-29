@@ -83,6 +83,9 @@ def _剖好(句: str):
     if 罐 is not None and 原[罐].pos_ != 'NOUN':
         新文 = 骨架._剖(''.join(('jar' + t.whitespace_ if t.i == 罐 else t.text_with_ws for t in 原)))
         原 = _抄(原, 新文, list(range(len(原)))) or 原
+    if (人 := _形容詞是那個人(原)) is not None:
+        新文 = _剖好(''.join(((_替['人'][1] if t.i == 人 else t.text) + t.whitespace_ for t in 原)))
+        原 = _抄(原, 新文, list(range(len(原)))) or 原
     return 樣子的.改成樣子(並排的.看成一類(_兩個受詞(_問句(原) or _其餘(原) or _剩下要做(原) or _沒動詞(原) or 原)))
 _替 = {'人': ['boy', 'teacher', 'farmer'], '動物': ['dog', 'cat', 'horse'], '食物': ['apple', 'egg', 'cookie'], '容器': ['box', 'bag', 'basket'], '東西': ['book', 'toy', 'card'], '讀物': ['book', 'letter', 'card'], '穿戴': ['hat', 'shirt', 'coat'], '車': ['car', 'truck', 'boat'], '植物': ['tree', 'flower', 'plant'], '家具': ['chair', 'table', 'desk'], '一群人': ['team', 'class', 'club']}
 _替不明 = {'不明': ['book', 'toy', 'card']}
@@ -694,6 +697,11 @@ def _問句(原):
             if len(新文) == len(序) and (v := 新文[序.index(動)]).pos_ == 'VERB' and any((c.dep_ == 'nsubj' for c in v.children)):
                 return _抄(原, 新文, 序, 動)
     return None
+
+def _形容詞是那個人(原):
+    import 文法部件
+    from 詞網帳 import wn
+    return next((t.i for t in 原[1:-1] if t.pos_ == 'ADJ' and t.text.islower() and (原[t.i - 1].pos_ == 'DET') and (原[t.i + 1].pos_ in ('VERB', 'AUX')) and (原[t.i + 1].tag_ in ('VBZ', 'VBD')) and (not wn.synsets(t.text, 'a')) and (文法部件.主型(t.text) == '人')), None)
 
 def _形容詞其實是名詞(原, t) -> bool:
     from 詞網帳 import wn
