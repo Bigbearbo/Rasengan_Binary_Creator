@@ -7,7 +7,9 @@ import os
 import re
 import sys
 
-import gradio as gr
+import batch_workers as workers
+if not workers.CHILD:
+    import gradio as gr
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "solver"))
 import run as SOLVER  # noqa: E402
@@ -167,13 +169,20 @@ def _solve_steps(text, version=FACT):
         yield (f"Too many problems: {len(items)} found, at most {MAX_PROBLEMS}, separated by a blank line or `---`. / 讀到 {len(items)} 題，一次最多 {MAX_PROBLEMS} 題（空行或 --- 分隔）。",) + ("",) * 6
         return
     rows, boxes, results, corrs = [], [[] for _ in range(6)], [], []
+    answers = _batch_results(items, version, "paste")
     for i, it in enumerate(items, 1):
         if len(items) > 1:      # 逐題串流：先標進度，前面已解完的題先顯示
             yield ((f"⏳ Solving problem {i} of {len(items)}… / 解第 {i}／{len(items)} 題中…"
                     + "".join("\n\n---\n\n" + x for x in rows)),) + tuple("\n\n".join(b) for b in boxes)
         label = "中文版" if _is_zh(it["題"]) else version
-        r = _solve_one(it["題"], version)
-        d = _LAST.get("d") or {}
+        reply = next(answers)
+        if reply is None:
+            r = _solve_one(it["題"], version)
+            d = _LAST.get("d") or {}
+        elif "error" in reply:
+            r, d = (reply["error"],) + ("",) * 6, {"refusal": reply["error"]}
+        else:
+            r, d = reply["render"], reply["data"]
         gold = it["答"]
         before = None
         if it.get("訂正") and d and label != "中文版":
@@ -544,8 +553,10 @@ def _with_all(r):
 
 def solve_ui_stream(text, version=FACT):
     """12-15 使用者 02:00 放寬到 30 題：逐題串流，每解完一題畫面（含複製用的整段）就更新一次。"""
-    for r in _solve_steps(text, version):
-        yield _with_all(r)
+    from contextlib import closing
+    with closing(_solve_steps(text, version)) as steps:
+        for r in steps:
+            yield _with_all(r)
 
 
 # 12-15 使用者 02:00「解題按鈕附近增加輸出結果的一鍵複製扭，這樣不用拉到下面按」：複製「完整結果一整段」那格
@@ -600,19 +611,25 @@ def test_file(f, version=FACT):
         note = f"\n\n(Only the first {MAX_FILE_PROBLEMS} of {len(items)} problems were run. / 只跑前 {MAX_FILE_PROBLEMS} 題。)"
         items = items[:MAX_FILE_PROBLEMS]
     count, by_type, wrong, rows = collections.Counter(), collections.defaultdict(collections.Counter), [], []
-    for t in items:
+    for t, reply in zip(items, _batch_results(items, version, "file")):
         text = str(t["文"])[:MAX_CHARS]
         d = {}
         try:
-            if _is_zh(text):
+            if reply is not None:
+                if "error" in reply:
+                    v, col, ans, kind = "例外", "例外", reply["error"], None
+                else:
+                    d = reply["data"]
+            elif _is_zh(text):
                 _solve_zh(text)
                 d = _LAST["d"]
             else:
                 d = _english(text.replace("\n", " "), version)
-            if d.get("raw", {}).get("判") == "錯誤":
-                raise RuntimeError(d["refusal"])
-            v, col, ans = _file_judge(d, t["標"])
-            kind = _kind(ans, t["標"], _state(d.get("raw"))) if col != "通報" else None
+            if not reply or "error" not in reply:
+                if d.get("raw", {}).get("判") == "錯誤":
+                    raise RuntimeError(d["refusal"])
+                v, col, ans = _file_judge(d, t["標"])
+                kind = _kind(ans, t["標"], _state(d.get("raw"))) if col != "通報" else None
         except Exception as ex:     # noqa: BLE001
             v, col, ans, kind = "例外", "例外", f"{type(ex).__name__}", None
         count[v] += 1
@@ -696,6 +713,7 @@ def _solve_tab(version):
     inp = gr.Textbox(label="Problem(s) / 題目（English；多題用空行、--- 或題號（1. ／(1)／Q1:／第1題）分隔，題號會自動拿掉，最多 300 題；每題可加一行「Answer: 21」或帶單位「Answer: 5 apples」「Answer: 90 km/h」（數字在前、單位在後、可省；數字和單位分開對，答句不對）讓程式對答案；可加「訂正: X = Y」暫時教它（只在這次有效）；# 開頭是註解）", lines=6, placeholder=EXAMPLES[0])
     with gr.Row():
         btn = gr.Button("Solve / 解題", variant="primary")
+        stop_btn = gr.Button("Stop / 停止", variant="stop")
         copy_btn = gr.Button("Copy result / 複製結果", elem_id="copy_result_btn")
         clear = gr.ClearButton([inp], value="Clear / 清除")
     head = gr.Markdown()
@@ -713,10 +731,11 @@ def _solve_tab(version):
     outs = [head, sentences, ledger, thinking, triggers, extra, steps, everything]
     clear.add(outs)
     gr.Examples(EXAMPLES, inputs=inp, label="Examples: public MAWPS / SVAMP / ASDiv problems; the last one shows a temporary correction / 公開例題；最後一題示範暫時訂正")
-    btn.click(solve_ui_stream, inputs=[inp, version], outputs=outs, concurrency_limit=1, concurrency_id="engine", api_name="solve_version")
+    paste_event = btn.click(solve_ui_stream, inputs=[inp, version], outputs=outs, concurrency_limit=1, concurrency_id="engine", api_name="solve_version")
     # Keep the original single-input endpoint for existing clients.
     gr.Button(visible=False).click(solve_ui_stream, inputs=inp, outputs=outs, concurrency_limit=1, concurrency_id="engine", api_name="solve")
-    inp.submit(solve_ui_stream, inputs=[inp, version], outputs=outs, concurrency_limit=1, concurrency_id="engine")
+    enter_event = inp.submit(solve_ui_stream, inputs=[inp, version], outputs=outs, concurrency_limit=1, concurrency_id="engine")
+    stop_btn.click(None, cancels=[paste_event, enter_event], queue=False, api_name=False)
     copy_btn.click(None, inputs=everything, outputs=None, js=COPY_JS, api_name=False)
 
 def _version_line():
@@ -735,6 +754,18 @@ def _version_line():
         return f"🕒 **更新：{t[:2]}-{t[2:4]} {t[5:7]} 時**（Updated）"
     except Exception:       # noqa: BLE001
         return "🕒 更新時間不明（Updated: unknown）"
+
+
+if workers.CHILD:
+    workers.serve(_english, _render)
+    sys.exit(0)
+
+
+_BATCH = workers.Batch(__file__, count=int(os.environ.get("BC2_WORKERS", "2")))
+
+
+def _batch_results(items, version, mode):
+    return workers.results(_BATCH, items, version, mode, _is_zh, MAX_CHARS, _english, _render)
 
 
 with gr.Blocks(title="Speaking Python") as demo:
