@@ -67,9 +67,12 @@ def _一去一回(句: str, 行: list) -> list:
     if [x[2] for x in 有] not in (['順流', '逆流'], ['逆流', '順流']) or not 動 or 句.count(' and ') != 1 or (',' in 句):
         return []
     接, 尾 = (句.index(' and '), int(動[0]['位']) + len(動[0]['原字']))
-    if not 尾 < 接 or not 有[0][1] <= 接 < 有[1][0] or (not 句[接 + 5:].removeprefix('then ')[:1].isdigit()):
+    if not 尾 < 接 or not 有[0][1] <= 接 < 有[1][0]:
         return []
     接起 = 接 + (10 if 句[接 + 5:].startswith('then ') else 5)
+    數位 = {int(n['位']) for n in 語.取欄(行, '數') if n['位'] and n['原字'][:1].isdigit()}
+    if 接起 not in 數位 and (not (接起 == 有[1][0] and any((尾 < i < 接 for i in 數位)) and any((i >= 有[1][1] for i in 數位)))):
+        return []
     冠 = next((w for w in ('A ', 'An ') if 句.startswith(w)), '')
     return [(段([(句[:接], 0), ('.', None)]), []), (段([('The ' if 冠 else '', None), (句[len(冠):尾 + 1], len(冠)), (句[接起:], 接起)]), [])]
 

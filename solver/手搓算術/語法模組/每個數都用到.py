@@ -240,6 +240,11 @@ def 幾倍沒用到(題: str, r: dict, 再答) -> str:
     k, m = 們[0]
     if not 幹(前[k][:m.start()]) & 幹(問) or m[3].lower().removesuffix('s') not in 幹(問):
         return ''
+    if str(r['答']) == '0':
+        表 = r.get('表') or ''
+        for 時, 甲, 乙, 物, 倍 in re.findall('(?m)^(t\\d+) 比較\\(([^,]+), ([^,]+), ([^,]+), 倍 ([^)]+)\\)', 表):
+            if f'問 {甲}.{物}@{時}' in 表.splitlines() and f'{時} 量({乙}, {物}, 0)' in 表.splitlines() and (倍 == m[2]) and (甲 != 乙):
+                return ''
     for 新 in ('7 times', 'twice', 'half'):
         if 新 != m[1].lower() and (not (新 == 'twice' and m[2] in ('2', 'two'))) and (not (新 == '7 times' and m[2] == '7')) and ((答 := 再答(' '.join([*前[:k], 前[k][:m.start(1)] + 新 + 前[k][m.end(1):], *前[k + 1:], 問])).get('答')) is not None):
             return f'「{m[0]}」讀到了，沒有算進去' if str(答) == str(r['答']) else ''

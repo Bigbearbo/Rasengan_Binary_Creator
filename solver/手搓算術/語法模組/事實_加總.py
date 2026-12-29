@@ -59,10 +59,11 @@ class 加總(一種):
             分日 = [各天各有(人, 物, 看) for 人, 物 in 對]
             筆們 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[0] == '量' and str(g[5]) not in ('x', '-x')]
             單筆們 = [[g for g in 筆們 if (人, 物) in 看.帳格(g)] for 人, 物 in 對]
-            有時段 = any(分日) or any((看.哪天(g) for 組 in 單筆們 for g in 組))
+            from 事實種類 import 缺指定日
+            有時段, 缺日 = 缺指定日(問天, 單筆們, 看, any(分日))
             for i, ((人, 物), 天們, 同格) in enumerate(zip(對, 分日, 單筆們)):
                 if not 天們:
-                    if 有時段 and (len(同格) != 1 or not 問天 <= 看.哪天(同格[0])):
+                    if i in 缺日 or (有時段 and len(同格) != 1):
                         return (None, 題目沒說(f'{看.叫(人)} 的 {看.叫(物)} 缺少指定時段的量'))
                     continue
                 中 = [d for d in 天們 if 問天 <= set(d.split('、'))]

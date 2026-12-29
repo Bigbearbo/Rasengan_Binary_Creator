@@ -7,6 +7,8 @@ _有幾種 = re.compile('(?P<甲數>\\d+) (?P<甲>[a-z]+),? and (?P<乙數>\\d+)
 _換成 = ('men', 'women')
 
 def 照題(題: str) -> str:
+    題 = re.sub('(?i)(\\b(?:each|every)\\b[^.?]*?\\b(?:and|with|has|plus) )(?:an?|one) different (?=[a-z]+(?:[.?]|,? (?:in|on|at) each\\b))', '\\g<1>1 ', 題)
+    題 = re.sub('(?i)(\\d+|[a-z]+) separate (?=[a-z]+ with\\b)', '\\1 ', 題)
     return re.sub('(?i)(\\bhow many [a-z]+) stayed (?=(?!in (?:all|total)\\b)(?:on|in|at|there)\\b[^?]*\\?$)', '\\1 are still ', 題)
 
 def 先算(題: str, 問一題) -> str:

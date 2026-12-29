@@ -9,7 +9,111 @@
   "二元一次聯立"
  ],
  "事實格式": "交模擬教材 二元一次聯立 寫入 加總 與 比較(多/倍) 事實",
+ "速率字": {
+  "相加": [
+   "combined",
+   "sum",
+   "total",
+   "together",
+   "altogether",
+   "joint",
+   "jointly",
+   "add",
+   "combined,"
+  ],
+  "相差": [
+   "difference",
+   "gap"
+  ],
+  "快": [
+   "faster",
+   "fastest",
+   "quicker"
+  ],
+  "慢": [
+   "slower",
+   "slowest"
+  ],
+  "比": [
+   "than"
+  ],
+  "間距": [
+   "apart",
+   "separated"
+  ],
+  "不確定": [
+   "not",
+   "never",
+   "almost",
+   "approximately",
+   "about",
+   "least",
+   "most",
+   "more",
+   "less",
+   "later",
+   "before",
+   "stops",
+   "twice"
+  ],
+  "代稱": [
+   "other",
+   "one",
+   "two",
+   "them",
+   "they",
+   "both",
+   "1",
+   "2"
+  ],
+  "速率問": [
+   "speed",
+   "speed's",
+   "fast",
+   "quickly",
+   "rate",
+   "speeds"
+  ],
+  "單位": [
+   "kilometers",
+   "miles",
+   "meters",
+   "hour",
+   "minute",
+   "km/h",
+   "mph",
+   "hour?",
+   "minute?",
+   "mph?",
+   "km/h?"
+  ],
+  "線索": [
+   "add",
+   "altogether",
+   "apart",
+   "combined",
+   "combined,",
+   "difference",
+   "faster",
+   "fastest",
+   "gap",
+   "joint",
+   "jointly",
+   "meet",
+   "meets",
+   "quicker",
+   "separated",
+   "slower",
+   "slowest",
+   "speed",
+   "speeds",
+   "sum",
+   "together",
+   "total"
+  ]
+ },
  "題文": [
+  "(?i)\\b(?:faster|slower|quicker)\\b",
   "(?i)\\b(?:sum of (?:two|2|three|3) numbers|(?:two|2) numbers (?:add up|have a difference|have a sum|equal|sum to))\\b",
   "(?i)\\b(?:tickets|passes|vouchers)\\s+(?:in total\\s+)?(?:totaling|for)\\b",
   "(?i)\\bbuying\\s+\\d+(?:\\.\\d+)?\\s+[a-zA-Z]+\\s+and\\s+\\d+(?:\\.\\d+)?\\s+[a-zA-Z]+\\s+costs\\b"

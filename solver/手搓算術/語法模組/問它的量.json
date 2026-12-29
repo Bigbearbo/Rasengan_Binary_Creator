@@ -320,7 +320,7 @@
    "意思": "最少要幾個才載得完",
    "換成": "How many {物} are needed for {多少}?",
    "說法": [
-    "What (?:is|was) the <少> (?:possible )?(?:whole )?(?:number|amount) of (?P<物>[a-z]+(?: [a-z]+)?) (?:<要> )?to <載> (?:all )?(?P<多少>\\d+ [a-z]+)\\?",
+    "What (?:is|was) the <少> (?:possible )?(?:whole )?(?:number|amount) of (?P<物>[a-z]+(?: (?!<要> )[a-z]+)?) (?:<要> )?to <載> (?:all )?(?P<多少>\\d+ [a-z]+)\\?",
     "(?:At least )?[Hh]ow many (?P<物>[a-z]+(?: [a-z]+)?) (?:are|will be) <要> to <載> (?:all )?(?P<多少>\\d+ [a-z]+)\\?",
     "How many (?P<物>[a-z]+(?: [a-z]+)?) must be (?:used|ordered|booked|hired|sent) to <載> (?:all )?(?P<多少>\\d+ [a-z]+)\\?"
    ]

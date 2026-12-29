@@ -23,6 +23,31 @@ def _一起過手(f, 看) -> list:
         看.抄來源(f, g, 看.角色(f))
     return 出
 
+def 合問缺日(要, 事們, 看):
+    from 事實種類 import 缺指定日
+    if not (問天 := 看.哪天(要)):
+        return None
+    來, 去, 物 = 要[3:6]
+    if 要[0] == '做量':
+        if '+' not in 來:
+            return None
+        格 = 3
+        同類 = [f for f in 事們 if f[0] == '做量' and f[4:6] == 要[4:6]]
+    else:
+        if ('+' in 來) == ('+' in 去) or '外' not in (來, 去):
+            return None
+        格 = 3 if '+' in 來 else 4
+        同類 = [f for f in 事們 if f[0] == '移轉' and _同一種動作(f, 要, 看) and 看.算是(物, f[5])]
+    群 = 要[格]
+    人們 = 群.split('+')
+    同事 = [f for f in 同類 if f[格] in [群, *人們]]
+    if any((f[格] == 群 for f in 同事)):
+        return None
+    _, 缺 = 缺指定日(問天, [[f for f in 同事 if f[格] == 人] for 人 in 人們], 看)
+    if 缺:
+        return 題目沒說(f'{看.叫(人們[缺[0]])} 的 {看.叫(物)} 缺少指定時段的量')
+    return None
+
 def _同一種動作(f, 要, 看) -> bool:
     甲, 乙 = (看.動詞(f), 看.動詞(要))
     if any((格 == '也叫' and 看.原形(字) == 乙 for 格, _, 字 in 看.文們(f))):

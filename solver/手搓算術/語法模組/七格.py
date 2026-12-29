@@ -180,6 +180,9 @@ def 沒說過(題: str) -> str:
     專 = {d['原形'].lower() for d in 語.取欄(_讀(問), '詞') if d['型別'] == '人' and d['原字'][:1].isupper()}
     有的字 = {d['原形'].lower() for s in 身 for 種 in ('詞', '字') for d in 語.取欄(_讀(s), 種)}
     只有他 = any((語.取欄(_讀(x), '代') for x in 身)) and (not any((d['型別'] == '人' and d['原字'][:1].isupper() for x in 身 for d in 語.取欄(_讀(x), '詞'))))
+    沒人 = not any((語.取欄(_讀(x), '代') or any((d['型別'] in ('人', '一群人') for d in 語.取欄(_讀(x), '詞'))) for x in 身))
+    if 沒人 and (q['動'] in 要的字() or re.search('(?i)\\b(?:must|should|needs? to|ha(?:s|ve) to)\\b', 問)):
+        return ''
     if 事們 and (not 只有他) and (沒 := next((x for x in sorted((q['誰'] | _收的人(問)) & 專) if not any((w.startswith(x) or x.startswith(w) for w in 有的字 if w))), '')):
         return f'誰：問的是 {沒}，題目沒提過'
     return ''

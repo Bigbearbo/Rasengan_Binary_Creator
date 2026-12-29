@@ -149,7 +149,7 @@ def 拆(句: str) -> list:
     頭 = len(兩[0]) + 文.index(兩[0]) if 兩 and 兩[0] in 文 else 0
     誰們 = [_誰的快慢(句, 速[i - 1][1] if i else 頭, x[0]) for i, x in enumerate(速)]
     方 = [m for w in 字('對面') for m in re.finditer(f'\\b{w}\\b', 文)]
-    向 = _找(文, 字('方向')) or (('離開' if 字('對面')[方[0][0]] == 方[1][0] else '同向' if 方[0][0] == 方[1][0] else '?') if len(方) == 2 else '')
+    向 = 方向(文) or (('離開' if 字('對面')[方[0][0]] == 方[1][0] else '同向' if 方[0][0] == 方[1][0] else '?') if len(方) == 2 else '')
     if not 向 and (互 := re.search('\\b([A-Z][a-z]+|the [a-z]+) [^,.]*?\\btowards? ([A-Z][a-z]+|the [a-z]+)\\b,? (?:and|while) \\2 [^,.]*?\\btowards? \\1\\b', 文, re.I)):
         向 = '靠近'
         文 = f'{互[1]} and {互[2]} walk'
@@ -231,3 +231,6 @@ def 是哪兩個(句: str, 帳) -> list:
 是時間 = _是時間
 數們 = _數們
 會走 = _會走
+
+def 方向(文):
+    return _找(文, 字('方向'))

@@ -158,7 +158,7 @@ def 換(題: str) -> str:
         有 = [f'{n} of the marbles are {色[k]}' if n is not None else f'the rest are {色[k]}' for (n, _), k in zip(項, 種們)]
         出.append(('' if len(有) == 1 else ', '.join(有[:-1]) + (' and ' if len(有) == 2 else ', and ')) + 有[-1] + '.')
     else:
-        列 = [f'{n} {色[k]} marbles' for (n, _), k in zip(項, 種們)]
+        列 = [f"{n} {色[k]} {('marble' if n == 1 else 'marbles')}" for (n, _), k in zip(項, 種們)]
         出 = ['A bag contains ' + (', '.join(列[:-1]) + (', and ' if len(列) > 2 else ' and ') + 列[-1]) + '.']
         出 += [f"{n} {色[k]} marbles are {('added' if 向 == '多' else 'removed')}." for (向, n, _), k in zip(動, 種們[len(項):])]
     if len(動) > 1:

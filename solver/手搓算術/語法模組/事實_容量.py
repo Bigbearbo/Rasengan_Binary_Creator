@@ -304,6 +304,8 @@ class _容量:
     def 要用幾個(self, 要):
         箱, 多 = (要[4], '多' in self.況(要))
         每 = self.每個裝(箱)
+        if not 每 and (別 := self.只說了別的箱(箱)):
+            return _說(題目沒說(f'沒說 {self.看.叫(箱)} 最多裝幾個，題目說的是 {別}'))
         if len(每) != 1:
             return _說(f'沒說 {self.看.叫(箱)} 最多裝幾個' if not 每 else '上限有兩種')
         if any((self.況(f)[-1] == '剛好' for f in self.限)):
@@ -311,6 +313,8 @@ class _容量:
         (幾, 物), = 每
         裝 = [f for f in self.看.同問 if f[0] == '裝載' and self.況(f)[0] == '要裝']
         總 = self.要裝的(要, 物, 箱)
+        if not 總 and (別 := self.要裝別的(裝, 箱, 物)):
+            return _說(題目沒說(f'要裝的是 {別}，題目只說每個 {self.看.叫(箱)} 裝幾個 {self.看.叫(物)}'))
         if len(總) != 1:
             return _說('要裝幾個分不清' if 總 else '沒說要裝幾個')
         沒說幾個 = {(f[3], f[4]) for f in self.事們 if f[0] == '量' and re.fullmatch('k\\d+', str(f[5]))}
@@ -326,6 +330,28 @@ class _容量:
                 return _說('已經有幾個了，問的是全部要幾個還是另外要幾個分不清')
         self.不用剛好(箱)
         return (f'上整 {總[0]} ÷ {幾}', '')
+
+    def 只說了別的箱(self, 箱) -> str:
+        import 大類小類
+        if any((箱 in map(str, f) for f in self.看.帳.事實 if 'x' not in f)):
+            return ''
+        甲 = 詞形.單(self.看.叫(箱).lower().split()[-1])
+        有量 = [f[4] for f in self.看.帳.事實 if f[0] == '量' and 'x' not in f]
+        箱們 = [f[3] if ['性質', '上限'] in f else self.底(f) for f in [*self.限, *self.看.帳.事實] if f[0] == '率' and f[5] in 有量]
+        有 = {詞形.單(self.看.叫(b).lower().split()[-1]) for b in 箱們 if isinstance(b, str) and b in self.看.提過}
+        return '、'.join(sorted(有)) if 有 and (not any((甲 == x or 大類小類.屬於(甲, x) or 大類小類.屬於(x, 甲) for x in 有))) else ''
+
+    def 要裝別的(self, 裝, 箱, 物) -> str:
+        import 大類小類
+        if self.看.叫(物) == self.看.叫(箱):
+            return ''
+        for f in 裝:
+            for x in f[3:]:
+                if isinstance(x, str) and x in self.看.提過 and (x not in (箱, 物)) and (not self.同類(x, 物)) and (not self.同箱(箱, x)) and (self.看.提過[x].類 == '物品'):
+                    甲, 乙 = (詞形.單(self.看.叫(k).lower().split()[-1]) for k in (物, x))
+                    if not 大類小類.屬於(甲, 乙) and (not 大類小類.屬於(乙, 甲)):
+                        return 乙
+        return ''
 
     def 不用剛好(self, 箱) -> None:
         沒說 = {f[1].split('.')[0] for f in self.事們 if f[0] == '量' and self.同箱(箱, f[4]) and (not str(f[5])[:1].isdigit())}

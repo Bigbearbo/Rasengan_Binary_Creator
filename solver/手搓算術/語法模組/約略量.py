@@ -120,6 +120,8 @@ def 拆界線(q: str) -> tuple[list, list[dict]]:
                 continue
             if 詞 in ('over', 'under', 'above', 'below') and n['跟'].rstrip('0123456789') in ('植物', '地方', '家具', '容器') and ([x['原形'] for x in 動] == ['be']) and (not s.lower().startswith('there')):
                 continue
+            if 詞 == 'over' and any((x['原形'] in ('hand', 'turn') and int(x['位']) + len(x['原字']) == len(s[:起].rstrip()) for x in 動)):
+                continue
             if 詞 == 'over' and len(數們) > 1 and __import__('概念.試算_缺哪次', fromlist=['_是次'])._是次(next((x['原字'] for x in 語.取欄(行, '詞') if x['號'] == n['跟']), '')):
                 continue
             出.append({'片': i, '刪': (起, n起), '起': n起, '迄': n起 + len(n['原字']), '種': d['哪種'], '詞': 詞, '值': n['值'], '原': n['原字']})

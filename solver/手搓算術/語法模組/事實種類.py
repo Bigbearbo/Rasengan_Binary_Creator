@@ -13,6 +13,12 @@ class 兩種都通(Exception):
 class 分不清(Exception):
     pass
 
+def 缺指定日(問天, 各組, 看, 已分日=False):
+    日期 = [[看.哪天(f) for f in 組] for 組 in 各組]
+    if not 已分日 and (not any((d for days in 日期 for d in days))):
+        return (False, [])
+    return (True, [i for i, days in enumerate(日期) if not any((問天 <= d for d in days))])
+
 class 題目沒說(str):
     pass
 

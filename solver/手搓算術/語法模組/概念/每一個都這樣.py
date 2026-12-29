@@ -42,6 +42,32 @@ def _講每個(句: str, 行們) -> list:
         三 = (詞形.動詞變化(v['原形']) or {}).get('三') or v['原字']
         出.append((起, 迄, ('Each ' if not 前 else 'each ') + 單名, int(v['位']), int(v['位']) + len(v['原字']), v['原字'] if v['時態'] == '過去' else 三, _叫(行們, 主[0]), _單(物['原形'])))
     return 出
+_幾組 = re.compile('^(?P<頭>There (?:are|were) [\\w-]+ (?:[a-z]+ ){0,2}?(?P<組>[a-z]+s))(?:,? each (?P<帶>with|having|containing|holding|carrying) (?P<裝>.+))?\\.$')
+_組裝 = re.compile('^(?P<組>Each(?: of [\\w-]+)?(?: [a-z]+)??)(?P<動> (?:has|had|have|holds?|contains?|contained|carries|includes?|consists? of) )(?P<裝>.+)\\.$')
+
+def 每個寫清楚(題: str) -> str:
+    import 接基本行
+    import 題文正規
+    if 接基本行.中文題(題) or not re.search('(?i)\\beach\\b[^.?!]*\\b(?:and|plus)\\b', 題):
+        return 題
+    兩樣 = lambda x: re.search('\\b(?:and|plus) (?:\\d+|[a-z]+) (?:[a-z]+ )?[a-z]+$', x)
+    出, 前組 = ([], '')
+    for 句 in 題文正規.切句(題):
+        if (m := _幾組.match(句)) and m['裝'] and 兩樣(m['裝']):
+            出.append(m['頭'] + '.')
+            句 = f"Each {_單(m['組'])} has {m['裝']}."
+        elif m:
+            前組 = _單(m['組'])
+        if (k := _組裝.match(句)) and 兩樣(k['裝']):
+            組 = f'Each {前組}' if k['組'] == 'Each' and 前組 else k['組']
+            裝 = re.sub(' plus (?=(?:\\d+|[a-z]+) (?:[a-z]+ )?[a-z]+$)', ' and ', k['裝'])
+            動 = ' has ' if k['動'].startswith(' consist') else k['動']
+            if (組, 動, 裝) != (k['組'], k['動'], k['裝']):
+                句 = f"{組}{動}{re.sub(' and (?:one|an?) (?=[a-z]+$)', ' and 1 ', 裝)}."
+        if not _幾組.match(句):
+            前組 = ''
+        出.append(句)
+    return ' '.join(出)
 
 def 照題(題: str) -> str:
     import 接基本行

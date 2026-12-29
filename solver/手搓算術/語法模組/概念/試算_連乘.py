@@ -183,6 +183,8 @@ def _問(料) -> tuple:
     動們 = [v for v in 料.動們]
     if 號 not in 料.卡 or len(動們) != 1 or 動們[0]['情形'] not in _真的:
         raise 不乘('問句看不懂')
+    if 料.全部('沒讀') or any((號 in d['號們'].split('、') for d in 料.全部('並列'))):
+        raise 不乘('問句問了不只一種東西')
     if (多 := [m['修'] for m in 料.全部('修') if m['修'].lower() not in ('total', 'altogether') and (not (m['修'].lower() == 'more' and _要的(料, 動們[0]['號'])))]):
         raise 不乘(f'問句還說了 {多[0]}')
     動, 時, 另 = (動們[0], None, [])

@@ -24,6 +24,10 @@ def 讀(讀者, 句號: int, 句: str):
     if sim is None:
         return '不歸'
     s = 句.strip()
+    if any((w in s.lower().split() for w in _觸['速率字']['線索'])):
+        from 概念 import 速率條件
+        if (回 := 速率條件.交(讀者, 句號, 句, _觸['速率字'], _觸, M.數們, sim, _去複數)) != '不歸':
+            return 回
     for 規 in _觸.get('句型') or []:
         m = re.match(規['regex'], s)
         if not m:
@@ -40,6 +44,6 @@ def 讀(讀者, 句號: int, 句: str):
                 解析[k] = v
         if 型 == 'diff_only_part':
             解析['d_val'] = 解析.get('d_val') or 解析.get('d_val2') or 解析.get('d_val3')
-        結構 = {'型': 型, 'gd': 解析, '數們': [x for x in M._數們(句) if (x[5] or '').lower() != 'times'], '問型': {k: _觸.get(k) for k in ('問型_大數', '問型_小數', '問型_第一', '問型_第二', '問型_第三', '問型_項樣板')}}
+        結構 = {'型': 型, 'gd': 解析, '數們': [x for x in M.數們(句) if (x[5] or '').lower() != 'times'], '問型': {k: _觸.get(k) for k in ('問型_大數', '問型_小數', '問型_第一', '問型_第二', '問型_第三', '問型_項樣板')}}
         return sim(讀者, 句號, 句, 結構)
     return '不歸'

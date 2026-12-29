@@ -464,6 +464,10 @@ def 每包幾個都沒用到(q, 問, 表, r) -> str:
     全 = {int(n) for n in re.findall('\\b\\d+\\b', q)}
     if any((每個 * 幾 in 上 for 每個 in 每 for 幾 in 全 - {0, 1})):
         return ''
+    if r.get('共用線') == '盡量裝滿':
+        for 總, 容, 份, 餘 in re.findall('(?m)^# 共用線·盡量裝滿：.*?→ (\\d+)，一份 (\\d+)，拿得到 (\\d+) 份，剩下的 → (\\d+)$', 表):
+            if 每 == {int(容)} and int(容) > 0 and (divmod(int(總), int(容)) == (int(份), int(餘))) and (餘 == str(r.get('答'))):
+                return ''
     if (除 := re.search('餘數：.*?每 \\S+ (\\d+) 個', 表 + str(r.get('來源')))) and int(除[1]) in 每:
         return ''
     return f"每包 {'、'.join(map(str, sorted(每)))} 個都沒用到（原答 {r.get('答')}）：{問[:60]}" if 每 and 1 not in 每 and (not 每 & {int(x) for x in 上 if x == int(x)}) else ''

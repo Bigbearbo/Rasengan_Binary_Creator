@@ -8,6 +8,9 @@ import 螺旋語 as 語
 import 文法部件
 from 基本.查 import 字的用處, 數是, 查行
 
+def 裝的動詞():
+    return _字()['裝']
+
 @lru_cache(1)
 def _字() -> dict:
     return json.loads((Path(__file__).resolve().parents[1] / '容量讀者.json').read_text(encoding='utf-8'))

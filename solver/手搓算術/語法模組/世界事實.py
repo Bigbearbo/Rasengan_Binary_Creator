@@ -3322,6 +3322,8 @@ def _整除問(讀者, s, 問):
             型 = '超'
         elif re.search('\\b(?:need|needed|needs|required|require|at least|minimum|fewest)\\b', q):
             型 = '進'
+        elif _全裝限制(q, 總d['單位']):
+            型 = '進'
         elif re.search('\\b(?:full|fill|filled|fills|complete)\\b', q):
             型 = '商'
         elif re.search('\\bhow many (?:[a-z]+ ){1,3}(?:can|could) (?:be [a-z]+|(?:he|she|they|it|we|you|i|(?:the |his |her |their )?[a-z]+) (?!be\\b)[a-z]+)', q):
@@ -4816,3 +4818,20 @@ def 裸數錢單位(q: str) -> str:
         新數 = f'${數}' if 單 == 'dollar' and 符 else f"{數} {單}{('' if 數 == '1' else 's')}"
         句們[i] = 句們[i][:m.start(2)] + 新數 + 句們[i][m.end(2):]
     return ' '.join(句們)
+
+def _全裝限制(q, 單位):
+    from 概念 import 容量
+    動詞 = set(容量.裝的動詞())
+    字們 = re.findall('[a-z]+', q.lower())
+    for i, 字 in enumerate(字們):
+        if 字 not in 動詞 or i == 0 or 字們[i - 1] not in ('can', 'could'):
+            continue
+        受 = 字們[i + 1:]
+        if not 受 or 受[0] != 'all':
+            continue
+        if 受[1:2] == ['of']:
+            受 = 受[1:]
+        if 受[1:2] in (['the'], ['these'], ['those']):
+            受 = 受[1:]
+        return len(受) == 2 and _綱同(受[-1], 單位)
+    return False

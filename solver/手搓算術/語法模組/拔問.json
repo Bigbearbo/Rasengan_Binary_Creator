@@ -18,7 +18,7 @@
   ]
  },
  "照舊的話說明": "at the same unit price、working at the same steady pace：說的是跟前面一樣快、一樣貴，本來就這樣算，拿掉不影響",
- "照舊的話": ",? ?\\b(?:(?:working|moving|driving|walking|going|continuing) )?at (?:the|this|that) same (?:[a-z]+ ){0,2}(?:rate|pace|price|speed|cost)\\b,?",
+ "照舊的話": ",? ?\\b(?:(?:(?:working|moving|driving|walking|going|continuing) )?at (?:the|this|that) same (?:[a-z]+ ){0,2}(?:rate|pace|price|speed|cost)|counting (?:each [a-z]+|them) (?:separately|individually))\\b,?",
  "裝完以後": "(?<=left over) (?:after|once) (?:[a-z]+ing|(?:all )?the [a-z]+ (?:are|were) [a-z]+)\\b[^?\\d]*(?=\\?)",
  "屬性": {
   "length": "long",
@@ -241,6 +241,10 @@
    "How far {去誰} go{尾}?"
   ],
   [
+   "^What (?:is|was) (?P<誰>the [a-z]+|[A-Z][a-z]+)'s (?:average )?(?:rate of travel|travel rate|velocity)\\?$",
+   "What is the speed of {誰}?"
+  ],
+  [
    "^How (?:large|big|small|great) (?:a|an) (?:number|amount) of (?P<後>[a-z]+ [^?]+)\\?$",
    "How many {後}?"
   ],
@@ -307,6 +311,30 @@
   [
    "^What (?:is|was) the difference between the number of (?P<甲>[a-z]+) and (?:the )?(?:number of )?(?P<乙>[a-z]+)\\?$",
    "How many more {大} than {小} are there?"
+  ],
+  [
+   "^How many (?P<箱>[a-z]+) (?:can|could) (?P<做>hold|carry|fit|seat|store|contain|take) all (?P<後>[^?]+)\\?$",
+   "How many {箱} are needed to {做} all {後}?"
+  ],
+  [
+   "^What (?:is|was) (?:the|his|her|their) change in (?P<物>dollars|cents)\\?$",
+   "How many {物} is the change?"
+  ],
+  [
+   "^What (?:is|was) the (?:total |combined )?number of (?P<物>[a-z]+ and [a-z]+)\\?$",
+   "How many {物} are there in total?"
+  ],
+  [
+   "^(?:Count|Tally)(?: up)? (?:only|just|all) (?P<物>(?!money\\b|cash\\b|change\\b|his\\b|her\\b|their\\b|the\\b|of\\b)[a-z]+(?: [a-z]+){0,2})\\.$",
+   "How many {物} are there?"
+  ],
+  [
+   "^(?:Count|Tally)(?: up)? (?:just the |(?:all )?the )?(?P<物>(?!money\\b|cash\\b|change\\b)[a-z]+ and [a-z]+) (?:together|altogether|in total|in all)\\.$",
+   "How many {物} are there in total?"
+  ],
+  [
+   "^(?:Count|Tally)(?: up)? just the (?P<物>[a-z]+(?: [a-z]+)?)\\.$",
+   "How many {物} are there?"
   ],
   [
    "^(?:Count|Tally)(?: up)? how many (?P<後>[^?.]+)\\.$",

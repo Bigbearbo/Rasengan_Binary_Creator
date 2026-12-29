@@ -113,6 +113,9 @@ def 平常問(題: str) -> str:
     問 = re.sub('\\ba single (?=[a-z]+)', 'one ', re.sub(f"(?i){_字()['幾個的說法']}", 'number of ', 問))
     問 = re.sub(' ?, ?at the same (?:rate|price) ?, ?', ' ', 問)
     問 = re.sub(f"(?i){_字()['裝完以後']}", '', ' '.join(re.sub(f"(?i){_字()['照舊的話']}", ' ', 問).split()).replace(' ?', '?'))
+    拿掉了 = ' individual ' in 問 and (not re.search('(?i)\\bindividual', ' '.join(身)))
+    if 拿掉了:
+        問 = re.sub('\\bindividual (?=[a-z]+s\\b)', '', 問)
     問 = re.sub('^((?:What|How much) (?:is|was) [^?]*?\\b(?:price|allowance|cost|total)\\b[^?]*?),? in dollars\\?$', '\\1?', 問[:1].upper() + 問[1:])
     問 = re.sub("^(How much (?:is|was) [^?]*?'s) (?:full|whole|entire|total) ", '\\1 ', 問)
     身文 = ' '.join(身)
@@ -164,7 +167,7 @@ def 平常問(題: str) -> str:
             格['大'], 格['小'] = (格['甲'], 格['乙']) if int(數[0][0]) >= int(數[1][0]) else (格['乙'], 格['甲'])
         換好 = 樣.format(**格)
         return f'{身文} {換好[:1].upper()}{換好[1:]}'.strip()
-    return f'{身文} {問}'.strip() if 原問 and (換過 != 原問[0] or (問 != 題文正規.切句(找問(原問[0]))[-1] and re.search(f"(?i){_字()['照舊的話']}|{_字()['裝完以後']}", 原問[0])) or ('number of' in 問 and 'number of' not in 原問[0])) else 題
+    return f'{身文} {問}'.strip() if 原問 and (換過 != 原問[0] or (問 != 題文正規.切句(找問(原問[0]))[-1] and re.search(f"(?i){_字()['照舊的話']}|{_字()['裝完以後']}", 原問[0])) or 拿掉了 or ('number of' in 問 and 'number of' not in 原問[0])) else 題
 
 def _大(s: str) -> str:
     s = ' '.join(s.split()).strip(' ,')

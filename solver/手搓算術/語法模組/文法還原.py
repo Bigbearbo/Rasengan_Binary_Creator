@@ -455,7 +455,7 @@ def 平白問(題: str) -> str:
     *身, 問 = 題文正規.切句(題.strip()) or ['']
     m = re.search('(?i)\\bhow (?:many|much|long|far|old)\\b.*?\\b(?P<助>would|should|must|will|can|could|might) (?P<後>.+)\\?$', 問)
     if not m or re.search("(?i)\\bnot\\b|n't\\b", 問[m.start():]):
-        return 題
+        return _補省略的than(題)
     前, 後 = (問[:m.start('助')], m['後'])
     if re.match('there be\\b', 後):
         return ' '.join([*身, f"{前}are {後.replace('there be', 'there', 1)}?"])
@@ -923,7 +923,20 @@ def 省略的比較(題: str) -> str:
     新 = re.sub('(?<!\\btimes )(?<!\\btwice )(?<!\\bhalf )(?<!\\bthrice )(?<!\\d )\\bas many (?P<物>[a-z]+) as (?=(?:[A-Z][a-z]+|(?:the|his|her|their) [a-z]+)\\.)', 'the same number of \\g<物> as ', 新) if re.search('\\b(?:gave|sold|sent|lent|gives|sells|sends|lends)\\b', 新) else 新
     新 = _串價.sub(lambda m: m['頭'] + re.sub('(?<=[a-z]) (?=\\$)', f" {m['動']} ", m['串']) if ' are $' not in m['串'] else m[0], 新)
     新 = re.sub(f'(?P<前>\\b(?:as (?:many|much|[a-z]+) (?:[a-z]+ )?as|(?:more|fewer|less) (?:[a-z]+ )?than) {_人}),? and (?=(?:{_人}) [a-z]+ (?:half|twice|double|\\d+|[a-z]+ times) (?:times |more |fewer |less |as )*)', '\\g<前>. ', 新)
-    return _就是倍.sub(lambda m: f"{m['前']}. {m['誰']} {m['動']} {m['倍']}", 新)
+    新 = _就是倍.sub(lambda m: f"{m['前']}. {m['誰']} {m['動']} {m['倍']}", 新)
+    return _補省略的than(新)
+_省than問 = re.compile('(?i)^how many (?:more|fewer) [a-z]+ (?:are|were) (?P<介>on|in|at) (?P<甲>the [a-z]+ (?P<名>[a-z]+))\\?$')
+
+def _補省略的than(題: str) -> str:
+    句們 = 題文正規.切句(題)
+    if len(句們) != 3 or not (q := _省than問.match(句們[-1])):
+        return 題
+    甲, 名 = (q['甲'].lower(), q['名'].lower())
+    們 = list(dict.fromkeys((m[0].lower() for s in 句們[:-1] for m in re.finditer(f'(?i)\\bthe [a-z]+ {re.escape(名)}\\b', s))))
+    if len(們) != 2 or 甲 not in 們:
+        return 題
+    乙 = next((x for x in 們 if x != 甲))
+    return ' '.join([*句們[:-1], f"{句們[-1][:-1]} than {q['介'].lower()} {乙}?"])
 
 def 昨天就是一開始(題: str) -> str:
     import 英文拆接

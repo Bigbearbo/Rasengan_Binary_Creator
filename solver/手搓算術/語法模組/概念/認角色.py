@@ -104,6 +104,9 @@ def _兩個數(句們, 們, 問) -> tuple:
     器們 = {詞形.幹(w) or w for w in re.findall('[a-z]+', 器句)} | set(re.findall('[a-z]+', 器句))
     問器 = bool(問的) and (not any((_同(問的, x.名) for x in 們))) and (any((_同(問的.split()[-1], w) for w in 器們)) or bool(_有('一趟', 問的) and _有('一次', 器句)))
     if 種 != '幾份' and 問器 and re.search('(?i)\\bhow many (?:full|complete|completely (?:full|filled)|whole) ', 問句):
+        from 概念 import 取整
+        if 取整.看(re.sub('(?i)^how many (?:full|complete|completely (?:full|filled)|whole) ', '', 問句)) == '往上':
+            return (str(取整.取(總 / 份, '往上')), f'要幾份：總共 {總}、一份 {份}')
         return (str(總 // 份), f'裝滿幾份：總共 {總}、一份 {份}')
     if 種 != '幾份' and (not re.search('(?i)\\bhow much\\b', 問句)) and _有('要幾份', 問句) and (not _有('不是要幾份', 問句)):
         if 問器:

@@ -6,3 +6,7 @@
 {"型": "缺欄必拒", "題": "The sum of two numbers is 46. What is the larger number?", "標": "拒"}
 {"型": "缺欄必拒", "題": "A theater sold 120 tickets in total. Adult tickets cost $12 and child tickets cost $7. How many adult tickets were sold?", "標": "拒"}
 {"型": "不觸發", "題": "Tom has 8 apples and gives 3 apples to Amy. How many apples does Tom have left?", "標": 5}
+{"型": "正例", "題": "Two cyclists ride toward each other at a combined speed of 34 kilometers per hour. One cyclist is 6 kilometers per hour faster than the other. How fast is the faster cyclist in kilometers per hour?", "標": 20}
+{"型": "換說法", "題": "Two cars start 180 miles apart and drive toward each other. They meet after 2 hours. One car travels 6 miles per hour faster than the other. What is the speed of the slower car in miles per hour?", "標": 42}
+{"型": "換數字", "題": "Two skaters move in opposite directions at a combined speed of 31 kilometers per hour. One skater is 7 kilometers per hour faster than the other. How fast is the faster skater in kilometers per hour?", "標": 19}
+{"型": "缺欄必拒", "題": "Two cyclists ride toward each other at a combined speed of 34 kilometers per hour. One walker is 6 kilometers per hour faster than the other. How fast is the faster cyclist in kilometers per hour?", "標": "拒"}

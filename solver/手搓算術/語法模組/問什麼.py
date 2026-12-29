@@ -70,7 +70,7 @@ def _量的名字問的(題, 身, 問):
     q = 問.strip().rstrip('?. ')
     頭 = '|'.join((k for 種 in ('體積', '重量') for k in _表['量'][種]))
     m = re.fullmatch(f'(?i)(?:{命令式()}|what (?:is|was|will be)) the (?P<形>[a-z]+) (?P<名>{頭}|amount|sum)(?: of (?:the )?(?P<物>[a-z]+))?(?P<做> [a-z]+ed)?(?: in (?P<單>[a-z]+))?', q)
-    if not m or (m['物'] and (答案單位.單的(m['物']) in _數的物(身) or (m['物'] in _表['錢帳'] and m['名'] != 'amount'))):
+    if not m or (m['物'] and (詞形.單(m['物']) in _數的物(身) or (m['物'] in _表['錢帳'] and m['名'] != 'amount'))):
         return ''
     形 = m['形'].lower()
     尾 = 'left' if 形 in _表['剩下'] else 'at first' if 形 in _表['起初'] else 'in all' if 形 in _表['合起來'] else 'now' if 形 in _表['現在'] else ''
@@ -92,6 +92,32 @@ def _量的名字問的(題, 身, 問):
 def _領得完(身) -> bool:
     們 = [float(x.replace(',', '')) for x in re.findall('\\d[\\d,]*(?:\\.\\d+)?', 身)]
     return len(們) > 1 and 們[0] >= sum(們[1:])
+
+def _起初個數問的(身, 問):
+    q = 問.strip().rstrip('?.').strip()
+    if not _令.match(q):
+        return ''
+    起 = '|'.join(_表['起初'])
+    名 = '|'.join(sorted((k for k in _表['就是幾個'] if k != '說明'), key=len, reverse=True))
+    m = re.fullmatch(f"(?P<誰>his|her|its|their|[A-Z][a-z]+'s) (?P<起>{起}) (?P<名>{名}) of (?:the )?(?P<物>[a-z]+(?: [a-z]+)?)", _令.sub('', q).strip(), re.I)
+    if not m:
+        return ''
+    物 = m['物']
+    if 詞形.單(物.split()[-1].lower()) not in _數的物(身):
+        return ''
+    誰 = m['誰']
+    if 誰.lower() in ('her', 'his'):
+        import 接基本行
+        import 螺旋語 as 語
+        人名 = []
+        for 句 in 題文正規.切句(身.strip(' ,.') + '.'):
+            for d in 語.取欄(list(接基本行.基本行(句)), '詞'):
+                if d['型別'] == '人' and d['原形'][:1].isupper() and (d['原形'] not in 人名):
+                    人名.append(d['原形'])
+        主 = 人名[0] if len(人名) == 1 else 'she' if 誰.lower() == 'her' else 'he'
+    else:
+        主 = {'its': 'it', 'their': 'they'}.get(誰.lower(), re.sub("'s$", '', 誰))
+    return f'How many {物} did {主} have at first?'
 
 def _名字問的(身, 問):
     q = 問.strip().rstrip('?.').strip()
@@ -160,7 +186,7 @@ def 照題(題):
     if 新 != 題 and re.search('(?i)\\bnew\\b', 問) and (not re.search(f'{_有幾個那句}(?:{_數字式()})\\b', 身.replace('$', ''))):
         return 題
     if 新 == 題:
-        if 身 and '?' not in 身 and (換 := (_量的名字問的(題, 身, 問) or _名字問的(身, 問))):
+        if 身 and '?' not in 身 and (換 := (_量的名字問的(題, 身, 問) or _起初個數問的(身, 問) or _名字問的(身, 問))):
             return f'{身} {換}'
     return 新
 

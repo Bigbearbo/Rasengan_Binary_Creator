@@ -816,6 +816,6 @@ with gr.Blocks(title="Speaking Python") as demo:
                       show_api=False)
 
 if __name__ == "__main__":
+    _warm_up()                       # 主程式先暖完，兩個工人再暖：三份一起搶兩顆核心，誰都暖不完（12-30 05:49 站上紀錄）
     _BATCH.warm_in_background()
-    _warm_up()
     demo.queue(max_size=20).launch()

@@ -30,6 +30,10 @@ def 合起來的速度(題: str, 問一題=None) -> str:
         題 = f"{re.sub(' who ', ' ', m[1])}. How {m[2]} do they need to {m[3]} together?"
     題 = re.sub('(?i)\\bside-by-side\\b', 'side by side', 題)
     前們, 問 = 身和問(re.sub('(?<= )(?!buy)([a-z]+)-([a-z]+)(?= [a-z]+s\\b)', '\\1\\2', 題))
+    from 基本.共用 import 表
+    if (m := re.fullmatch('(?i)what is (?:their|the) ([a-z]+) ([a-z]+) in ([a-z]+)\\?', 問)):
+        if m[1].lower() in 表()['算什麼的字']['總共'] and m[2].lower() in ('output', 'production'):
+            問 = f'How many {m[3]} do they make together?'
     句們 = [*前們, 問]
     if not 2 <= len(句們) <= 4 or not 問.endswith('?'):
         return ''

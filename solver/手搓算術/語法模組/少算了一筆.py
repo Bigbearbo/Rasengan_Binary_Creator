@@ -1365,7 +1365,7 @@ def 後來變的沒算進去(q, 問, 表, r) -> str:
     變們 += [('多成' if 向 == '升' else '少成', 幾) for 向, 幾 in re.findall('(?m)^\\(升降 \\S+ \\S+ \\S+ \\S+ (升|降) 成 \\S+ ([^ )]+)', 表)]
     for 型, 幾 in 變們:
         乘 = 乘 * (1 + F(幾) if 型 == '多成' else 1 - F(幾)) if 型 in ('多成', '少成') and re.fullmatch('\\d+(?:/\\d+)?', 幾) else F(0)
-    if len(變們) > 1 and 乘 == 1:
+    if 變們 and 乘 == 1:
         return ''
     if '\n(變價 ' in 表 and (not re.search('(?i)\\b(?:original|originally|before|initial|initially|old|first)\\b', 問)):
         return f'題目說後來漲跌了，答的還是原來那個數{_原(r)}：{問[:80]}'

@@ -524,6 +524,18 @@
    "A {物} costs {價}"
   ],
   [
+   "(?P<冠>[Aa]n?|[Ee]ach|[Oo]ne|[Tt]he) (?P<物>(?!(?:[a-z]+ )?(?:bill|fee|total|price|cost|balance|tip|salary|wage|debt|budget)\\b)[a-z]+(?: [a-z]+)?) (?:has|had|carries|carried|bears|bore|comes with|came with) (?:a|an) (?:(?:price|shelf|store|retail|sticker|list|sale) )?(?:tag|price|label|sticker) of (?P<價><錢>)(?: each| apiece)?",
+   "{冠|大} {物} costs {價}"
+  ],
+  [
+   "(?P<冠>[Aa]n?|[Ee]ach|[Oo]ne|[Tt]he) (?P<物>(?!(?:[a-z]+ )?(?:bill|fee|total|price|cost|balance|tip|salary|wage|debt|budget|tag|label)\\b)[a-z]+(?: [a-z]+)?) (?:(?:is|was) (?:marked|listed|labeled|labelled|tagged|priced) (?:at|for)|(?:retails|retailed|goes|went) (?:for|at)) (?P<價><錢>)(?: each| apiece)?",
+   "{冠|大} {物} costs {價}"
+  ],
+  [
+   "[Tt]he (?:(?:price|shelf|store|retail|sticker|item) )?(?:tag|label|sticker|sign) (?:for|on) (?P<冠>an?|each|one|every|the) (?P<物>(?!(?:[a-z]+ )?(?:bill|fee|total|price|cost|balance|tip|salary|wage|debt|budget)\\b)[a-z]+(?: [a-z]+)?) (?:reads|read|says|said|shows|showed|lists|listed|displays|displayed|states|stated|is|was) (?P<價><錢>)(?: each| apiece)?",
+   "{冠|大} {物} costs {價}"
+  ],
+  [
    "[Yy]ou (?:could|can) (?:buy|get|purchase) (?P<幾><數>) (?P<物>[a-z]+(?: of [a-z]+| [a-z]+)?) for (?P<價><錢>)",
    "{幾} {物} cost {價}"
   ],

@@ -66,10 +66,10 @@ def _寫(中, 總, 求) -> str:
 def _一批(數了: str, 抽的: str, 問的: str) -> tuple:
     數的 = dict((x.split('=', 1) for x in 數了.split('、') if x))
     for 名 in (抽的, 問的):
-        if 名 and 數的.get(名):
+        if 名 and 名 in 數的:
             if len(數的) > 1:
                 raise ValueError(f"還數了別的東西：{'、'.join(sorted(set(數的) - {名}))}")
-            return (名, 數的[名])
+            return (名, 數的[名] or _多個(名))
     if not 抽的 and len(數的) == 1 and all(數的.values()):
         return next(iter(數的.items()))
     raise ValueError('抽的是哪一種東西，沒讀到')

@@ -93,6 +93,17 @@ def 最少最多(題: str) -> str:
                 有['做'] = 'buy'
             if '{多少} {器}' in 列['換成']:
                 身 = [re.sub('^One (?=[a-z]+ (?:contains|holds|weighs)\\b)', 'Each ', x) for x in 身]
+            if 列.get('意思') == '最少要幾個才載得完' and 有.get('物') and 有.get('多少'):
+                import 詞形
+                載 = '|'.join(_表()['字']['載'])
+                次單, 物單 = (詞形.單(有['物'].lower()), 詞形.單(有['多少'].split()[-1].lower()))
+                新身 = []
+                for x in 身:
+                    if (km := re.fullmatch(f'(?:An?|The|[A-Z][a-z]+) [a-z]+(?: [a-z]+)? (?:can |could )?(?P<動>{載}) (?:at most |up to |a maximum of )?(?P<每>[\\w-]+) (?P<物>[a-z]+) (?:per|in each|in every|each|every|a) (?P<次>[a-z]+)\\.', x)) and 詞形.單(km['次'].lower()) == 次單 and (詞形.單(km['物'].lower()) == 物單):
+                        新身.append(f"Each {km['次']} can {km['動']} {km['每']} {km['物']}.")
+                    else:
+                        新身.append(x)
+                身 = 新身
             if '{人}' in 列['換成']:
                 if (誰m := re.search('\\b(his|her|their)\\b', 問)):
                     代 = {'his': 'he', 'her': 'she', 'their': 'they'}[誰m[1]]
