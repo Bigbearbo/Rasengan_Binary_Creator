@@ -47,7 +47,9 @@ def _讀(句: str, 夾) -> list | None:
         if (隔 := 每第幾個.找(行們)):
             return [語.行('不懂', '交棒', f'{隔[0][2]} 是隔幾個才一個，不是每一個', 句)]
         if (餘 := [d['原字'] for d in 語.取欄(行們, '數') if d['位'] in {u['位'] for u in 每們} and (any((m['號'] == d['跟'] and m['修'] == 'other' for m in 語.取欄(行們, '修'))) or (d['怎麼跟'] == '其中' and any((u['哪種'] == '其餘' and u['號'] == d['跟'] for u in 語.取欄(行們, '用處')))))]):
-            return [語.行('不懂', '交棒', f'{餘[0]} of the other {_其餘}', 句)]
+            import 形狀的邊
+            if not 形狀的邊.讀(句):
+                return [語.行('不懂', '交棒', f'{餘[0]} of the other {_其餘}', 句)]
         if len(每們) == 1 and (果 := _每個一樣多(句, 每們[0])):
             return 果
         if len(每們) == 1 and (果 := _讀時段(句, 行們, 每們[0], 夾)):
@@ -533,7 +535,9 @@ def 那幾個(問句: str, 前句們: list) -> str:
             頭 = 問句[:指們[n['跟']]].rstrip().rsplit(' ', 1)[0]
             return f"{頭}{('' if 頭.endswith(' there') else ' there')} in all?" if 在那 and (not 問句[int(詞們[n['跟']]['位']) + len(詞們[n['跟']]['原字']):].strip(' ?')) else 問句
         if len(說過) == 1 and 說過[0].isdigit() and (說過 != [幾]) and (指們[n['跟']] in 全們) and (詞們[n['跟']]['型別'] not in ('人', '一群人')):
-            raise 分不清(題目沒說(f"前面只說了 {說過[0]} 個 {原形}，問的是 {n['原字']} 個，多出來的裡面有幾個沒說"))
+            import 形狀的邊
+            if not (原形 == 'side' and any((形狀的邊.讀(s) for s in 前句們))):
+                raise 分不清(題目沒說(f"前面只說了 {說過[0]} 個 {原形}，問的是 {n['原字']} 個，多出來的裡面有幾個沒說"))
         if 說過 == [幾] or 全是一個個:
             指 = 指們[n['跟']]
             return 問句[:指] + ('' if 接基本行.是中文(問句) else 'the ') + 問句[int(詞們[n['跟']]['位']):]

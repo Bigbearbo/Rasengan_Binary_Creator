@@ -62,7 +62,7 @@ def _幾段(句: str) -> list:
                 幾 = 1
                 if 次:
                     夾 = 文[次[1]:n.起]
-                    if 夾 != ' ' and (not (_停在(夾) or re.search('(?i)[a-z]s (?:of|for)\\b', 夾))):
+                    if 夾 != ' ' and (not (not re.search('(?i)[,;.]|\\b(?:and|then|but|before|after)\\b', 夾) and (_停在(夾) or re.search('(?i)[a-z]s (?:of|for)\\b', 夾)))):
                         return (None, 文)
                     幾, 次 = (次[2], None)
                 出.append((n.起, n.迄 + m.end(), n.值 * 乘, 寫, 幾, 乘))
@@ -187,21 +187,53 @@ def _拆問(題: str) -> tuple:
         問 = m['問'] + '?'
     return (' '.join(句), 問, 扣)
 
+def _去旁枝(身: str, 問: str) -> str:
+    問字 = set(re.findall('[a-z]+', 問.lower()))
+    _時詞 = frozenset({'minute', 'minutes', 'hour', 'hours', 'second', 'seconds', 'day', 'days', 'week', 'weeks', 'month', 'months', 'year', 'years'})
+
+    def _去過(m):
+        物 = m['物'].lower()
+        return '' if 物 not in _時詞 and 物 not in 問字 else m[0]
+    身 = re.sub('(?i)(?:,\\s*)?(?:\\b[a-z]+ing\\s+)?\\b(?:past|passing)\\s+(?:\\d+|[a-z-]+)\\s+(?P<物>[a-z]+)(?:\\s*,)?', _去過, 身)
+
+    def _去率(m):
+        物 = m['物'].lower()
+        return '' if 物 not in _時詞 and 物 not in 問字 else m[0]
+    身 = re.sub('(?i)(?:,\\s*)?\\b(?:at|paid)\\s+(?:\\d+|[a-z-]+)\\s+(?P<物>[a-z]+)\\s+(?:per|each|an?)\\s+(?:minute|hour|second)s?\\b', _去率, 身)
+    return re.sub('\\s+', ' ', 身).strip()
+
 def 照題(題: str) -> str:
+    import 題文正規
     身, 問, 扣 = _拆問(題)
+    import 拔問
+    _問總式 = f'(?i)(?:{拔問.命令式()}|what is) (?:the )?(?:total )?(?:elapsed )?time(?: in (?:minutes|hours))?[.?]?$'
+    if not 身:
+        句 = 題文正規.切句(re.sub('\\s+', ' ', 題.strip()))
+        if len(句) >= 2 and re.match(_問總式, 句[-1]):
+            身, 問, 扣 = (' '.join(句[:-1]), 句[-1], False)
     if 身 and 'average speed' in 問 and (not re.search('[\\u4e00-\\u9fff$%]', 題)):
         return 題 if __import__('問整趟多快').只問幾段(問) else _平均多快(身, 問) or 題
-    if not 身 or not re.match('(?i)(?:(?:in all|altogether|in total|from start to finish), )?how (?:many (?:total )?(?:minutes|hours)|long)\\b', 問) or re.search('\\d', 問) or _有('看不懂的問法', 問) or re.search('[\\u4e00-\\u9fff$%]', 題):
+    問總時 = bool(re.match(_問總式, 問))
+    if not 身 or (not 問總時 and (not re.match('(?i)(?:(?:in all|altogether|in total|from start to finish), )?how (?:many (?:total )?(?:minutes|hours)|long)\\b', 問))) or re.search('\\d', 問) or _有('看不懂的問法', 問) or re.search('[\\u4e00-\\u9fff$%]', 題):
         return 題
     單 = re.search('(?i)\\b(minutes|hours)\\b', 問)
-    if not 單:
+    if 單:
+        單 = 單[1].lower()
+    elif 問總時:
+        身單 = {m[1].lower() for m in re.finditer('(?i)\\b(minute|hour)s?\\b', 身)}
+        if len(身單) != 1:
+            return 題
+        單 = next(iter(身單)) + 's'
+    else:
         return 題
-    單 = 單[1].lower()
     問 = re.sub('(?i), in (?:minutes|hours)(?=\\?)', '', 問)
     天 = f"(?i),?\\b ?(?:{'|'.join(_字()['一天'])})\\b"
     if not (鐘 := _鐘們(re.sub(天, '', 身) if not re.search('(?i)\\b(?:every|each|a|per) day\\b', 身) or re.search('(?i)\\bday\\b', 問) else 身)):
         return 題
     起, 止, 文 = 鐘
+    if 問總時:
+        問 = f'How many {單} pass altogether?'
+    文 = _去旁枝(文, 問)
     段們, 文 = _幾段(_那幾個小時(文))
     if 段們 is None or _有('看不懂', re.sub('(?i)\\b(?:minutes?|hours?) each\\b', '', 文)) or len(_誰們(文)) > 1 or (not 段們 and (not 起)):
         return 題
@@ -248,6 +280,8 @@ def 照題(題: str) -> str:
             return 題
     接 = bool(停) and bool(_有('接著', 停[0][4] if 停[0] is 件[0] else 停[0][5])) and (起 or len(做) == 1)
     裝 = bool(停) and (not 接) and (bool(起) or (len(做) == 1 and 做[0][3] == 1 and bool(_有('裝著', 去天(做[0][4])) or _有('整段的說法', 去天(做[0][4])) or any((_有('裝著', 去天(x[4])) or re.match('(?i) (?:has|had) ', x[4]) for x in 停)))))
+    if 停 and (not 裝) and (not 接) and (not 起) and (len(做) == 1) and re.match('(?i)^\\s*and\\s+(?:takes?|took|rests?|rested|pauses?|paused|stops?|stopped|cools?|cooled)\\b', 停[0][4]):
+        接 = True
     if 停 and (not (裝 or 接 or len(做) > 1 or (len(做) == 1 and 做[0][3] > 1))) and 做:
         return 題
     要 = '做' if 扣 else _問什麼(問, 同 | {*re.findall('[a-z]+', ' '.join(事[0] if 事 else []))}, 裝 or bool(起) or (any((x[3] > 1 for x in 做)) and bool(停)))
@@ -282,31 +316,47 @@ def 做幾個(題: str) -> str:
     if re.search('[\\u4e00-\\u9fff$%:]', 題):
         return 題
     *句, 問 = 題文正規.切句(長方水箱.寫成數(re.sub('\\s+', ' ', 題.strip())))
-    身 = re.sub('(?i)\\bone(?= (?:hour|day|week)s?\\b)', '1', re.sub('\\bWork(?= is| was)', 'The work', ' '.join(句)))
-    單 = '(?P<時>hour|day|week)'
-    問的 = re.search('(?i)\\bhow many (?:total )?(?P<物>[a-z]+)|\\bnumber of (?P<物二>[a-z]+)', 問)
+    身 = re.sub('(?i)\\bone(?= (?:minute|hour|day|week)s?\\b)', '1', re.sub('\\bWork(?= is| was)', 'The work', ' '.join(句)))
+    單 = '(?P<時>minute|hour|day|week)'
+    問的 = re.search('(?i)\\bhow many (?:total )?(?P<物>[a-z]+)|\\bnumber of (?P<物二>[a-z]+)|\\b(?:pay|earnings?|wage|income|earn|make|get paid)(?:\\s+[a-z]+){0,3}\\s+in\\s+(?P<物三>dollars?|cents?)\\b', 問)
     if not 句 or not 問的 or re.search('\\d', 問) or (len(_誰們(身)) > 1) or re.search('(?i)\\b(?:not|never|unless|than|double|half|twice|extra)\\b', 身):
         return 題
-    物 = (問的['物'] or 問的['物二']).lower()
+    物 = (問的['物'] or 問的['物二'] or 問的['物三']).lower()
     率 = [*re.finditer(f"(?i)(?P<幾>\\d+) (?P<物>{re.escape(物)})\\b[^.,\\d]*?\\b(?:per|a|an|{字式('每一個')}) {單}\\b", 身)] or [*re.finditer(f"(?i)\\b(?:{字式('每一個')}) {單}, (?P<幾>\\d+) (?P<物>{re.escape(物)})\\b", 身)]
-    時們 = [*re.finditer('(?<![\\w.])(?P<幾>\\d+)[ -](?P<時>hour|day|week)s?\\b', 身)]
+    時們 = [*re.finditer('(?<![\\w.])(?P<幾>\\d+)[ -](?:(?:paid|unpaid|active|working) )?(?P<時>minute|hour|day|week)s?\\b', 身)]
     if len(率) != 1 or len(時們) != 2 or len(re.findall('(?<![\\w.])\\d', 身)) != 3 or ({m['時'].lower() for m in [*率, *時們]} != {率[0]['時'].lower()}):
         return 題
-    界 = [0, *[m.start() for m in re.finditer('(?i)[.;] |,? (?:but|and|with|including|includes|except|of which|which|while) |, ', 身)], len(身)]
+    界 = [0, *[m.start() for m in re.finditer('(?i)[.;] |,? (?:but|and|then|with|including|includes|except|of which|which|while) |, ', 身)], len(身)]
     片們 = [身[max((x for x in 界 if x <= m.start())):min((x for x in 界 if x >= m.end()))] for m in 時們]
-    停嗎 = [bool(_停在(x) or re.search('(?i)\\b(?:off|absent|sick|closed|except|vacation|holidays?|idle)\\b', x)) for x in 片們]
+    停嗎 = [bool(re.search('(?i)\\bunpaid\\b', x) or (not re.search('(?i)\\bpaid\\b', x) and (_停在(x) or re.search('(?i)\\b(?:off|absent|sick|closed|except|vacation|holidays?)\\b', x)))) for x in 片們]
     if sum(停嗎) != 1:
         return 題
+    停片, 全片 = (片們[停嗎.index(True)], 片們[停嗎.index(False)])
     停, 全 = (時們[停嗎.index(True)], 時們[停嗎.index(False)])
     之間 = 身[min(停.end(), 全.end()):max(停.start(), 全.start())]
     在裡面 = 全.start() < 停.start() and re.search('(?i)\\b(?:in|during|over|out of|of) (?:the (?:last |past )?|a )?$', 身[:全.start()])
-    if re.search('[.;] ', 之間) or (not 在裡面 and (not re.search('(?i)\\b(?:but|with|including|includes|except|of which|which)\\b', 片們[停嗎.index(True)]))) or int(停['幾']) >= int(全['幾']):
-        return 題
     t = 率[0]['時'].lower()
-    return f"The worker makes {率[0]['幾']} {物} every {t}. During a {全['幾']}-{t} period, the worker stops for {停['幾']} {t}s. How many {物} does the worker make?"
+    if not re.search('[.;] ', 之間) and (在裡面 or re.search('(?i)\\b(?:but|with|including|includes|except|of which|which)\\b', 停片)) and (int(停['幾']) < int(全['幾'])):
+        return f"The worker makes {率[0]['幾']} {物} every {t}. During a {全['幾']}-{t} period, the worker stops for {停['幾']} {t}s. How many {物} does the worker make?"
+    另段 = not 在裡面 and (not re.search('(?i)\\b(?:shift|period|including|includes|but|except|of which)\\b', 全片 + ' ' + 停片)) and (bool(re.search('(?i)\\bunpaid\\b', 停片)) or bool(re.search('(?i)\\b(?:then|after|afterwards?|before|without)\\b', 停片)))
+    if 另段:
+        return f"The worker makes {率[0]['幾']} {物} every {t}. The worker works for {全['幾']} {t}s. How many {物} does the worker make?"
+    return 題
 誰們 = _誰們
 
 def _休息說得出(題: str, 句: str) -> str:
     *_, 問 = re.split('(?<=[.?!]) ', 題.strip())
-    return '問頭到尾多久，休息在裡面' if re.search('(?i)\\b(?:elapsed?|last|lasted|from start to finish)\\b', 問) and re.search('(?i)\\b(?:includes?|including|with) an? ', 句) else ''
+    if re.search('(?i)\\b(?:elapsed?|last|lasted|from start to finish)\\b', 問) and re.search('(?i)\\b(?:includes?|including|with) an? ', 句):
+        return '問頭到尾多久，休息在裡面'
+    if re.search('(?i)\\b(?:minutes|hours|elapsed time|total time)\\b', 問) and 'average speed' not in 問.lower() and (_去旁枝(句, 問) != re.sub('\\s+', ' ', 句).strip()):
+        return '問的是時間，這句裡的數是路過物件數或無關產出率'
+    return ''
+
+def _做幾個說得出(題: str, 句: str) -> str:
+    if re.search('(?i)\\bunpaid\\b', 句):
+        return '無薪時段不計入產出或薪資'
+    if re.search('(?i)\\b(?:then|after|afterwards?|before|without)\\b', 句) and _停在(句):
+        return '做完後的停機或休息不計入產出或薪資'
+    return ''
 照題.說得出 = _休息說得出
+做幾個.說得出 = _做幾個說得出

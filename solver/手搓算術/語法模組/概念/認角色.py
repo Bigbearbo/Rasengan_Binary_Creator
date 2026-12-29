@@ -78,6 +78,11 @@ def _總和份(句們, 們, 可以不夠=False) -> tuple:
         種.setdefault(x.值, []).append(x)
     if len(種) != 2 or any((a.名 and b.名 and (not _同(a.名, b.名)) or (not a.名 and (re.search('(?i)\\b(?:family|household) of $', 句們[a.句][:a.起]) or (re.match(' of (?:them|those|these)\\b', 句們[a.句][a.迄:]) and b.起 != a.起))) for xs in 種.values() for a in xs for b in xs if a is not b)):
         return ()
+    if len(們) > 2:
+        from 兩個在動 import 數們
+        快慢 = [值 for 句 in 句們 for 起, 迄, 值, 類, 單 in 數們(句) if 類 == '速']
+        if len(快慢) != len(set(快慢)):
+            return ()
     認 = {v: max((_是一份(x, 句們[x.句], ' '.join(句們)) for x in xs), key=lambda k: k[1]) for v, xs in 種.items()}
     總, 份 = sorted(認, key=lambda v: 認[v][1])
     if 認[總][1] == 認[份][1]:

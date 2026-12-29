@@ -14,10 +14,24 @@
   },
   {
    "例": "What is the total boundary length of the rectangle?",
-   "式": "\\b(?:total boundary(?: length)?|boundary length|(?<=[Ii]ts )boundary)\\b",
+   "式": "\\b(?:total boundary(?: length)?|boundary length|(?<=[Ii]ts )(?:entire |whole |outer |full )?(?:boundary|outline)(?: length)?)\\b",
    "換": "perimeter",
    "題要": "\\b(?:square|rectang|triang|circ|field|park|yard|garden|plot|lot)",
    "題不要": "\\bborder\\b[^.?!]*\\bwide\\b"
+  },
+  {
+   "例": "Give the length of its outline in centimeters.",
+   "式": "\\b(?:the )?(?:total |entire |whole |full )?(?:length|distance) of its (?:entire |whole |outer |full )?(?:boundary|outline|border)\\b",
+   "換": "its perimeter",
+   "題要": "\\b(?:square|rectang|triang|circ|field|park|yard|garden|plot|lot)",
+   "題不要": "\\bborder\\b[^.?!]*\\bwide\\b"
+  },
+  {
+   "例": "How far is one complete circuit in meters?",
+   "式": "\\bHow far is (?:one|a) (?:complete |full )?(?:circuit|lap)(?: around (?:it|the [a-z ]+))?( in [a-z]+)?\\?",
+   "換": "What is its perimeter\\1?",
+   "題要": "\\b(?:square|rectang|triang|circ|field|park|yard|garden|plot|lot)",
+   "題不要": "\\b(?:per hour|per minute|per second|speed|hours?|minutes?|seconds?)\\b"
   },
   {
    "例": "The perimeter of a rectangular park is 112 meters long.",

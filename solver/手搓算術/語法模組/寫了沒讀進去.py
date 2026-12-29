@@ -194,14 +194,16 @@ def 每天一段當成整天(q, 問, 表, r) -> str:
 def 再做一次沒算(q, 問, 表, r) -> str:
     句們 = 題文正規.切句(q)
     for i, s in enumerate(句們):
-        m = re.search('(?i)\\brepeat(?:s|ed)? (?:this|that|the|it)\\b[^.]*?\\b(?:a second time|again|once more|one more time)\\b', s) or re.search('(?i)\\b(?:returns?|returned|goes back|went back|c[oa]mes? back|walk(?:s|ed) back|drove back)\\b[^.]*?\\b(?:as (?:he|she|they|it) (?:had )?c[oa]me|the same (?:way|route|path|road))\\b', s)
+        m = re.search('(?i)\\brepeat(?:s|ed)? (?:this|that|the|it)\\b[^.]*?\\b(?:a second time|again|once more|one more time)\\b', s) or re.search('(?i)\\b(?:returns?|returned|goes back|went back|c[oa]mes? back|walk(?:s|ed) back|drove back)\\b[^.]*?\\b(?:as (?:he|she|they|it) (?:had )?c[oa]me|the same (?:way|route|path|road)|of equal length)\\b', s)
         if not m:
             continue
-        數 = _句數(s[:m.start()]) or next((x for t in reversed(句們[:i]) if (x := _句數(t))), [])
+        import 長方水箱
+        數 = _句數(長方水箱.寫成數(s[:m.start()])) or next((x for t in reversed(句們[:i]) if (x := _句數(長方水箱.寫成數(t)))), [])
         值 = _表上的數(表)
         if any((re.search(f'(?m)^t\\d+ 加總\\([^\\n]*\\b{re.escape(k)}\\b[^\\n]*\\b{re.escape(k)}\\b', 表) for k, n in re.findall('(?m)^量 (\\S+) = (\\d+)\\b', 表) if int(n) in 數)):
             continue
-        if 數 and (not any((2 * n in 值 or len(re.findall(f'(?m)^t\\d+ .*[ (]{n}\\)', 表)) > 1 for n in [*數, sum(數)]))) and (not re.search('(?m)^t\\d+ 重複\\(|倍 2\\)|2\\*', 表)):
+        積 = [數[0] * 數[1]] if len(數) == 2 else []
+        if 數 and (not any((2 * n in 值 or str(r.get('答')) == str(2 * n) or len(re.findall(f'(?m)(?:^t\\d+ .*[ (]|^量 \\S+ = ){n}\\b', 表)) > 1 for n in [*數, sum(數), *積]))) and (not re.search('(?m)^t\\d+ 重複\\(|倍 2\\)|2\\*', 表)):
             return f"「{m[0]}」要再算一次，表只算一次（原答 {r.get('答')}）：{s[:80]}"
     return ''
 

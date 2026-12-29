@@ -23,11 +23,13 @@ def 照題(題: str) -> str:
     if 接基本行.中文題(題) or not re.search('(?i)\\bback\\b|\\bround[ -]trip|\\bhome\\b|\\breturn(?:s|ed)?\\b|\\beach way\\b|\\bthere and back\\b|\\b(?:outward|out|one way) and\\b|\\bfrom .+ to ', 題):
         return 題
     *身, 問 = 題文正規.切句(題) or ['']
-    if not 身 or not 問.endswith('?'):
+    if not 身 or (not 問.endswith('?') and (not re.search('(?i)\\b(?:makes?|made) a return (?:journey|trip) of equal length\\b', ' '.join(身)))):
         return 題
     長 = _長度的(題)
     身 = [re.sub(f'(?i)(\\d {長}) (?:outward|out|one way)(?=,? (?:and|then) )', '\\1', s) for s in 身]
     身 = [re.sub(f'\\b(?:takes|took|uses|used) an? (\\d[\\d.]*)-({長}) (?:road|route|path|trail|way) back(?: home)?\\b', lambda m: f"travels {m[1]} {m[2].rstrip('s')}s back", s) for s in 身]
+    身 = [re.sub('^((?P<主>(?:An?|The|His|Her) [a-z]+|[A-Z][a-z]+|He|She|It) .*\\d [^,]*?),? and (?:then )?(?:makes?|made) a return (?:journey|trip) of equal length\\.$', lambda m: f"{m[1]}. {re.sub('^An? ', 'The ', m['主'])} returns along the same route.", s) for s in 身]
+    身 = [re.sub('(?i)\\b(?:makes?|made) a return (?:journey|trip) of equal length\\b', 'returns along the same route', s) for s in 身]
     身 = [re.sub('^((?P<主>(?:An?|The|His|Her) [a-z]+|[A-Z][a-z]+|He|She|It) .*\\d [^,]*?),? and (?:then )?(return(?:s|ed)?\\b[^,]*\\.)$', lambda m: f"{m[1]}. {re.sub('^An? ', 'The ', m['主'])} {m[3]}", s) for s in 身]
     身 = [f"{m['乙'][0].upper()}{m['乙'][1:]} is {m['多']} from {m['甲']}." if (m := re.fullmatch(f'(?i:it) is (?P<多>\\S+ {長}) from (?P<甲>[^,]+?) to (?P<乙>[^,]+)\\.', s)) else s for s in 身]
     離 = [m for s in 身 if (m := re.fullmatch(f'(?P<甲>[^,]+?) (?:is|was) \\S+ (?P<單>{長}) (?:away )?from (?P<乙>[^,]+)\\.', s))]

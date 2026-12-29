@@ -6,6 +6,9 @@ import os
 _表 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '明示二分.json'), encoding='utf-8'))
 物類 = {w: k for k, words in _表['物類'].items() for w in words.split()}
 
+def 是顏色(字: str) -> bool:
+    return 字.lower() in _表['基本色'].split()
+
 def 正規(q):
     if 'either' not in q.lower():
         return q

@@ -19,7 +19,8 @@ _帶句 = re.compile(f"(?<![\\w-]){_冠}{_名}(?P<地>(?: (?:on|in|inside|near|b
 _每字 = '|'.join(sorted(查.用處的字('每一個')))
 _帶邊 = re.compile(f'(?<![\\w-]){_冠}{_名},? (?:with|(?:which|that) has) (?P<邊>(?:sides?|a side|a side length|side lengths) of {_數} {_長}(?: (?:{_每字}))?)(?=[,.]| (?:in|on|is|inside|at|near)\\b|$)')
 _前掛 = re.compile(f'(?<![\\w-]){_冠}(?:(?P<形>small|large|square|rectangular|big) )?(?P<多>{_幾乘}|{_數}[ -]square[ -][a-z]+) {_名}(?= (?:for|on|in|with|made|to|of his|of her|and)\\b|[,.]|$)')
-_後掛 = re.compile(f'(?<![\\w-])(?P<冠>(?i:an?|the)) {_名},? (?:measuring )?(?P<多>{_幾乘}|{_數}[ -]{_長} (?:long|wide|tall|high|deep)(?:(?:, and|,| and) {_數}[ -]{_長} (?:long|wide|tall|high|deep))+)$')
+_形詞 = '|'.join(sorted(法.說尺寸的字('形'), key=len, reverse=True))
+_後掛 = re.compile(f'(?<![\\w-])(?P<冠>(?i:an?|the)) {_名},? (?:measuring )?(?P<多>{_幾乘}|{_數}[ -]{_長} (?:{_形詞})(?:(?:, and|,| and) {_數}[ -]{_長} (?:{_形詞}))+)(?=$| (?:is|was|are|were) )')
 _不拆 = re.compile("(?i)\\b(?:not|never|no|if|unless|without|instead|or|than|cuts?|cutting|removes?d?|digs?|dug|tears?|carves?d?|except|worth|increases?d?|reduces?d?)\\b|n't\\b")
 _剪掉一段 = re.compile(f'(?:[A-Z][a-z]+|[A-Z][a-z]* [a-z]+) cuts? {_數} {_長} (?:off|from) $')
 
@@ -155,10 +156,12 @@ def 切(句: str) -> list:
                         return _原樣(句)
                     那 = [(句[:m.start('冠')], 0), ('the ', None), (句[m.start('主'):m.end('地')], m.start('主'))] if re.search(' (?:off|from)(?: of)? $', 句[:m.start('冠')]) and m['冠'].lower() in ('a', 'an') else [(句[:m.end('地')], 0)]
                     return [(一, []), *_再切(段([*那, (後, 迄), ('.', None)]))]
-    if (m := _後掛.search(句[:尾])) and m.start('冠') > 0 and (not _不拆.search(句[:尾])):
+    if (m := _後掛.search(句[:尾])) and (m.start('冠') > 0 or m.end('多') < 尾) and (not _不拆.search(句[:尾])):
         一 = _多大句(句, m, m.end('多'))
         if _讀得懂(str(一)):
-            return [(一, []), *_再切(段([(句[:m.end('主')], 0), ('.', None)]))]
+            後 = 句[m.end('多'):尾]
+            頭塊 = [('The ', None), (m['主'], m.start('主'))] if m.start('冠') == 0 and m['冠'].lower() in ('a', 'an') and 後 else [(句[:m.end('主')], 0)]
+            return [(一, []), *_再切(段([*頭塊, *([(後, m.end('多'))] if 後 else []), ('.', None)]))]
     if (m := _帶邊.search(句[:尾])) and m.start('冠') > 0 and (not _不拆.search(句[:尾])):
         一 = 段([('The ', None), (句[m.start('主'):m.end('主')], m.start('主')), (' has ', None), (句[m.start('邊'):m.end('邊')], m.start('邊')), ('.', None)])
         if _讀得懂(str(一)):

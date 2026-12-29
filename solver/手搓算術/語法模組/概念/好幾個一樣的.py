@@ -30,7 +30,7 @@ def _占了幾成(句們: list) -> dict:
     if not re.search('(?i)\\barea\\b', 問):
         return {}
     for i, 句 in enumerate(句們[:-1]):
-        切 = re.fullmatch('(?P<乙>.+?),? (?:and )?(?:is |was )?(?:divided|cut|split) (?:in half )?along (?:a|its|the) diagonal(?: into two (?:equal )?triangles)?\\.', 句)
+        切 = re.fullmatch('(?P<乙>.+?),? (?:and )?(?:is |was )?(?:divided|cut|split|sliced|partitioned) (?:in half )?(?:along (?:a|its|the) diagonal|diagonally)(?: into two (?:(?:equal|identical|congruent) )?(?:triangles|parts|halves))?\\.', 句)
         占 = re.fullmatch('(?:A|An|The) (?P<甲>(?:[a-z]+ )?[a-z]+) (?:occupies|covers|takes up|fills) (?:exactly )?(?P<幾>half|(?:a|one|two|three) [a-z]+) (?:of )?(?P<乙>(?:a|an|the) .+)\\.', 句)
         if 切 and re.search('\\btriangles?\\b', 問):
             甲, 成 = ('triangle', '1/2')
@@ -39,7 +39,13 @@ def _占了幾成(句們: list) -> dict:
         else:
             continue
         乙 = (切 or 占)['乙']
-        乙名 = next((d['原形'] for d in _讀(乙 + '.')['詞']), '')
+        if 切 and 乙.strip().lower() == 'it' and (i > 0):
+            前句 = 句們[i - 1]
+            if re.search('(?i)\\b(?:trapezoid|trapezium|irregular)\\b', 前句) or not re.search('(?i)\\b(?:rectang\\w*|square|parallelogram|rhombus)\\b', 前句):
+                return {}
+            乙名 = next((d['原形'] for d in _讀(前句)['詞']), '')
+        else:
+            乙名 = next((d['原形'] for d in _讀(乙 + '.')['詞']), '')
         代 = 占 and re.search('\\b(?:its|it)\\b', 問)
         if not 乙名 or 乙名 == 甲 or (not (代 or re.search(f'\\b{re.escape(甲)}\\b', 問))) or re.search(f'\\b{re.escape(乙名)}\\b', 問):
             return {}
@@ -50,13 +56,13 @@ def _占了幾成(句們: list) -> dict:
     return {}
 
 def _全部的什麼(問: str, 名: str) -> str:
-    m = re.fullmatch(f'(?i)(?:what is|find) (?:their|the) (?:total|combined) (?P<量>[a-z]+)(?P<誰> of (?:the|all|both|all the) (?:[a-z]+ )?{re.escape(名)})?(?P<單位> in [a-z ]+)?[?.]', 問)
+    m = re.fullmatch(f'(?i)(?:what is|find|give|calculate|compute) (?:their|the) (?:total|combined) (?P<量>[a-z]+)(?P<誰> of (?:the|all|both|all the) (?:[a-z]+ )?{re.escape(名)})?(?P<單位> in [a-z ]+)?[?.]', 問)
     return m['量'].lower() if m else ''
 
 def _一個的(句: str) -> tuple:
     import 單位換算
     料 = _讀(句)
-    每 = [u for u in 料['用處'] if u['哪種'] == '每一個']
+    每 = [u for u in 料['用處'] if u['哪種'] == '每一個' or (u['哪種'] == '全部' and re.match('\\s+(?:measuring|with|having)\\b', 句[int(u['位']) + len(u['原字']):], re.I))]
     詞 = {d['號']: d for d in 料['詞']}
     幾們 = [(n, 詞[n['跟']]) for n in 料['數'] if n['值'].isdigit() and int(n['值']) > 1 and (n['跟'] in 詞) and (詞[n['跟']]['單複'] == '多') and (not 單位換算.單位(詞[n['跟']]['原字']))]
     量們 = [(n['值'], 單位換算.單位(詞[n['跟']]['原字'])) for n in 料['數'] if n['值'][:1].isdigit() and n['跟'] in 詞 and 單位換算.單位(詞[n['跟']]['原字'])]
@@ -67,7 +73,7 @@ def _一個的(句: str) -> tuple:
     if not 起 < 迄 <= 每起:
         return ()
     前, 中, 尾 = (句[:起].strip(), 句[迄:每起], 句[每起 + len(每[0]['原字']):])
-    if 前 and (not re.fullmatch('(?:The|There are|There were|(?:An?|The) [a-z]+ (?:has|had))', 前)):
+    if 前 and (not re.fullmatch('(?:The|There are|There were|(?:An?|The) [a-z]+ (?:has|had|is made up of|was made up of|consists of|consisted of|is composed of|was composed of|contains|contained))', 前)):
         return ()
     修 = ' '.join((m['修'] for m in 料['修'] if m['號'] == 物['號'] and m['修'].lower() in _形()))
     說 = (中 + 尾).replace('  ', ' ').strip(' ,.')

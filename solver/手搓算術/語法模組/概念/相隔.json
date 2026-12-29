@@ -6,7 +6,7 @@
    "towards? each other",
    "toward one another",
    "approach(?:es|ing)? each other",
-   "(?:from|at) (?:the )?opposite ends",
+   "(?:from|at|leaves?|left) (?:the )?opposite ends",
    "to meet each other",
    "head(?:s|ing)? for each other"
   ],
@@ -103,6 +103,7 @@
   "apart",
   "between",
   "separate",
+  "separation",
   "separates",
   "gap",
   "from each other",

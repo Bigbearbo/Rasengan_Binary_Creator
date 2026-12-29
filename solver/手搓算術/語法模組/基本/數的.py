@@ -103,7 +103,8 @@ def 認數(句, 文, 行們):
     for 甲, 乙 in zip(們, 們[1:]):
         if re.fullmatch('(?i) and (?:an? )?', 句[甲.迄:乙.起]) and re.match(' ?dozen\\b', 句[乙.迄:] if 乙.種類 != '打' else 'dozen') and (乙.值 in (Fraction(1, 2), Fraction(6))):
             打 = 問值.問('dozen', '一組幾個')
-            們 = [甲._replace(值=甲.值 * 打 + 打 / 2, 迄=句.index('dozen', 乙.起) + 5, 種類='打') if x is 甲 else x for x in 們 if x is not 乙]
+            已 = 甲.種類 == '打' or bool(re.search('(?i)\\bdozen$', 句[甲.起:甲.迄].rstrip()))
+            們 = [甲._replace(值=(甲.值 if 已 else 甲.值 * 打) + 打 / 2, 迄=句.lower().index('dozen', 乙.起) + 5, 種類='打') if x is 甲 else x for x in 們 if x is not 乙]
     for n in 們:
         if any((n.起 <= t.idx < n.迄 and 每一組的(t) for t in 文)):
             continue

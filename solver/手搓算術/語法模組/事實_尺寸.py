@@ -314,14 +314,26 @@ class _有尺寸(一種):
                 正 = {f[3] for f in 事們 if f[0] == '尺寸' and f[3] in 看.提過 and (_頭(看, f[3], f) == 'cube')}
                 if len(正) == 1:
                     要 = _當作問(*正, '底面積', 要[5], 事們, 看)
-                elif (名字 := (_全名(看, 要[3], 要) + ' ' + _問的原句(看).lower())) and re.search('\\b(largest|biggest|smallest)\\b', 名字):
-                    箱 = {f[3] for f in 事們 if f[0] == '尺寸' and f[3] in 看.提過 and ({'長', '寬', '高'} <= {g[4] for g in 事們 if g[0] == '尺寸' and g[3] == f[3]})}
-                    if len(箱) == 1:
-                        目 = next(iter(箱))
-                        單 = 要[5].removeprefix('square_') if 要[5] != '沒寫' else next((f[5] for f in 事們 if f[0] == '尺寸' and f[3] == 目 and (f[4] in ('長', '寬', '高'))), '沒寫')
-                        三 = [F(_算(_當作問(目, 格, 單, 事們, 看), 事們, 看)) for 格 in ('長', '寬', '高')]
-                        面們 = [三[0] * 三[1], 三[0] * 三[2], 三[1] * 三[2]]
-                        return (str(min(面們) if 'smallest' in 名字 else max(面們)), '')
+                else:
+                    用處字 = __import__('基本.查', fromlist=['用處的字']).用處的字
+                    名集 = set(re.findall('[a-z]+', (_全名(看, 要[3], 要) + ' ' + _問的原句(看)).lower()))
+                    大極, 小極 = (bool(名集 & 用處字('最大的數')), bool(名集 & 用處字('最小的數')))
+                    if 大極 != 小極:
+                        箱 = {f[3] for f in 事們 if f[0] == '尺寸' and f[3] in 看.提過 and ({'長', '寬', '高'} <= {g[4] for g in 事們 if g[0] == '尺寸' and g[3] == f[3]})}
+                        if len(箱) == 1:
+                            目 = next(iter(箱))
+                            單 = 要[5].removeprefix('square_') if 要[5] != '沒寫' else next((f[5] for f in 事們 if f[0] == '尺寸' and f[3] == 目 and (f[4] in ('長', '寬', '高'))), '沒寫')
+                            三 = [F(_算(_當作問(目, 格, 單, 事們, 看), 事們, 看)) for 格 in ('長', '寬', '高')]
+                            面們 = [三[0] * 三[1], 三[0] * 三[2], 三[1] * 三[2]]
+                            return (str(min(面們) if 小極 else max(面們)), '')
+            if 要[0] == '尺寸' and 要[4] in ('面積', '體積', '周長') and (要[3] in 看.提過) and (not any((f[0] == '尺寸' and f[3] == 要[3] for f in 事們))):
+                字集 = set(_全名(看, 要[3], 要).lower().split())
+                大比, 小比 = (bool(字集 & 法.說多大的字(False)), bool(字集 & 法.說多大的字(True)))
+                if 大比 != 小比:
+                    同類 = list(dict.fromkeys((f[3] for f in 事們 if f[0] == '尺寸' and f[3] in 看.提過 and (_頭(看, f[3], f) == _頭(看, 要[3], 要)))))
+                    if len(同類) >= 2:
+                        值們 = [F(_算(_當作問(目, 要[4], 要[5], 事們, 看), 事們, 看)) for 目 in 同類]
+                        return (str(min(值們) if 小比 else max(值們)), '')
             原來, (要, 事們) = (事們, 每塊加起來.寫成整塊(要, 事們, 看))
             if 事們 is not 原來 and len(事們) == 1 and (事們[0][3:5] == 要[3:5]):
                 return (str(_直接(事們, 要, 要[4], 看)), '')
@@ -503,7 +515,7 @@ class _換寫:
 
     def 平放(self, 號, 性):
         格 = self.有格.get(號, set()) & {'長', '寬', '高'}
-        if 性 == '高' and len(格) == 2 and (_頭(self.看, 號) not in 法._詞['體']):
+        if 性 == '高' and '高' in 格 and (len(格) == 2) and (_頭(self.看, 號) not in 法._詞['體']):
             return ({'長', '寬'} - 格).pop()
         return 性
 
@@ -1155,6 +1167,10 @@ def 換問句(問句: str) -> list:
         多.append(f"the perimeter{m[1]} is ¿{(m[2] or '')[3:]}" if m[1] else f"its perimeter is ¿{(m[2] or '')[3:]}")
     if (m := re.fullmatch('(?i)what is the size of the (?:region|space|area) inside (.+?)( in [a-z ]+)?\\s*\\?', 問句.strip())):
         多.append(f"the area of {m[1]} is ¿{(m[2] or '')[3:]}")
+    if (m := re.fullmatch('(?i)how many (square|cubic) ([a-z]+)(?: of [a-z]+)? (?:are|is|will be) needed (?:for|to cover) both ([a-z]+)\\s*\\?', 問句.strip())):
+        多.append(f"the combined {('volume' if m[1].lower() == 'cubic' else 'area')} of both things is ¿ {m[1].lower()} {m[2].lower()}")
+    if (m := re.fullmatch('(?i)how many (square|cubic) ([a-z]+)(?: of [a-z]+)? (?:are|is|will be) needed (?:for|to cover) (the [a-z]+ [a-z]+)\\s*\\?', 問句.strip())):
+        多.append(f"the {('volume' if m[1].lower() == 'cubic' else 'area')} of {m[3]} is ¿ {m[1].lower()} {m[2].lower()}")
     if (m := re.fullmatch('(?i)what is (?:the (?:sum|total) of their|their (?:combined|total)) (area|perimeter|volume)s?( in [a-z ]+)?\\s*\\?', 問句.strip())):
         多.append(f"the combined {m[1].lower()} of both things is ¿{(m[2] or '')[3:]}")
     if (m := re.fullmatch('(?i)how (?:far|long) is (?:one|a|each) (?:full |complete )?(?:lap|trip) around (it|(?:the|his|her) [a-z ]+?)\\s*\\?', 問句.strip())):

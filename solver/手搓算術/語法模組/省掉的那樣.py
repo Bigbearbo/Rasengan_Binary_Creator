@@ -130,6 +130,11 @@ def 在那裡(題: str) -> str:
 _何時 = '(?: now| then| at first| today| after [^?]+)?'
 
 def 繞一整圈(題: str) -> str:
+    if re.search('(?i)\\b(?:square|rectang\\w*|triang\\w*|circ\\w*|field|park|yard|garden|plot|lot|enclosure|path|sign|board|track|courtyard)\\b', 題) and (not re.search('(?i)\\bborder\\b[^.?!]*\\bwide\\b', 題)):
+        題 = re.sub('(?i)\\b(?:the )?(?:total |entire |whole |full )?(?:length|distance) of its (?:entire |whole |outer |full )?(?:boundary|outline|border)\\b', 'its perimeter', 題)
+        題 = re.sub('(?i)(?<=\\bits )(?:entire |whole |outer |full )?(?:boundary|outline)(?: length)?\\b', 'perimeter', 題)
+        if not re.search('(?i)\\b(?:per hour|per minute|per second|speed|hours?|minutes?|seconds?)\\b', 題):
+            題 = re.sub('(?i)\\bHow far is (?:one|a) (?:complete |full )?(?:circuit|lap)(?: around (?:it|the [a-z ]+))?( in [a-z]+)?\\?', 'What is its perimeter\\1?', 題)
     句們 = 題文正規.切句(題)
     for k, 句 in enumerate(句們[1:], 1):
         m = re.fullmatch('(.*?\\b(?:fence|fencing|hedge|wall|rope) (?:goes|runs|is built|is put|stands) )(?:all the way |completely )?around(?: it)?,? except for (.+)\\.', 句)

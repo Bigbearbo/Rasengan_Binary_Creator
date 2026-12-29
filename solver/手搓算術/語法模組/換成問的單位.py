@@ -19,6 +19,18 @@ def 是硬幣(w: str) -> bool:
     import 詞形
     return _硬幣(詞形.幹(w.lower()) or w.lower())
 _不是東西 = '(?:of|and|or|in|on|at|to|by|from|per|for|with|than|is|was|are|were|more|less|each|every|away|ago|long|wide|tall|high|deep|old|apart|left|later|a|an|the|portion|part)\\b'
+_分數值 = {'half': '0.5', 'quarter': '0.25', 'three-quarters': '0.75', 'three quarters': '0.75'}
+
+def _分數單位(文: str) -> str:
+
+    def 換(m):
+        u = _單位(m['單'])
+        if not u or not u.english[1].isascii() or '貨幣' in u.dim or (u.dim == '個數'):
+            return m[0]
+        if re.search('(?i)\\b(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten) and (?:one )?$', 文[:m.start()]):
+            return m[0]
+        return f"{_分數值[m['分'].lower()]} {u.english[1]}"
+    return re.sub('(?i)(?<!\\bthe )(?<![-\\w])(?:an? )?(?P<分>half|quarter|three[- ]quarters)(?: of)?(?: an?)? (?P<單>[a-z]+)\\b(?!-)', 換, 文)
 
 def 寫全(文: str) -> str:
 
@@ -50,6 +62,7 @@ def 寫全(文: str) -> str:
     文 = re.sub('(\\d[ -]?)(mL|ml|L|kg|g|mg|cm|mm|km|m|oz|lb|lbs)\\b(?!\\.\\d)', 全, 文)
     文 = re.sub('\\b((?:\\d[\\d.,/]*|[Hh]ow many) ([a-z]+) of) the ([a-z]+)\\b(?! (?:in|on|from|that)\\b)', lambda m: f'{m[1]} {m[3]}' if 單和質(f'{m[2]} of {m[3]}')[1] else m[0], 文)
     文 = re.sub('(?i); (how)(?= (?:many|much|long|far|old)\\b[^.;?]*\\?)', '. How', 文)
+    文 = _分數單位(文)
     return 併兩段(re.sub('(?i)(\\b(?:how many|per|a|an|each|every|one|of|in|more|fewer|less) )(ml|kg|mg|cm|mm|km|oz|lbs|lb)\\b', 全, 文))
 
 def 問幾分(題: str) -> str:

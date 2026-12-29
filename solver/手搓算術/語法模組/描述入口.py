@@ -2040,7 +2040,7 @@ def 解(題: str, 用=None) -> dict:
             因 = f'題目沒說 {別}'
             return {'判': '拒', '答': None, '因': 因, '選': [], '表': '', '行們': [], '問行們': [], '路由': [], '說了算': 因, '題目沒說': True}
         題 = _先放旁邊(題)
-        原題, (題, _) = (題, _其餘先換(題))
+        題, 換記 = _其餘先換(題)
         候 = []
         for 名 in () if _先問的.get() or 用 is not None else [x for x in (*字表()['先問一題'], *字表()['先求再用']) if x not in _先不換.get()]:
             if 名 in 字表()['問的要提過'] and 換了還分得出.問的沒提過(題):
@@ -2050,19 +2050,19 @@ def 解(題: str, 用=None) -> dict:
                 問了: list = []
                 if (新 := _先問的那支(名)(題, _記著問(問了))) and 新 != 題 and (not 換了還分得出.掉了字(題, 新, lambda x: _先問的那支(名)(x, 解))) and (not 換了還分得出.丟了(lambda x: _先問的那支(名)(x, 解), 題, 新, False)) and (not 換了還分得出.漏了句(lambda x: _先問的那支(名)(x, 解), 題, 新)) and ((果 := 解(新, 用))['判'] == '答' or 果.get('題目沒說')):
                     if 果['判'] != '答':
-                        return 果
+                        return _帶換記(換記, 果)
                     候.append((名, {**果, '換過': 換過行(名, 題, 新, 問了)}))
             except 分不清 as e:
-                return {'判': '拒', '答': None, '因': str(e), '選': [], '表': '', '行們': [], '問行們': [], '路由': [], '說了算': str(e), '題目沒說': True}
+                return _帶換記(換記, {'判': '拒', '答': None, '因': str(e), '選': [], '表': '', '行們': [], '問行們': [], '路由': [], '說了算': str(e), '題目沒說': True})
             except 兩種都通 as e:
-                return {'判': '拒', '答': None, '因': str(e), '選': [語.行('選', '兩種都通', 答, 讀, 指揮) for 讀, 答 in e.們], '表': '', '行們': [], '問行們': [], '路由': [], '說了算': str(e), '題目沒說': True, '兩種': [list(x) for x in e.們]}
+                return _帶換記(換記, {'判': '拒', '答': None, '因': str(e), '選': [語.行('選', '兩種都通', 答, 讀, 指揮) for 讀, 答 in e.們], '表': '', '行們': [], '問行們': [], '路由': [], '說了算': str(e), '題目沒說': True, '兩種': [list(x) for x in e.們]})
             except Exception as e:
                 記當掉(名, 題, e)
             finally:
                 _先問的.reset(記)
         if 候:
-            return _指揮挑(題, 候)
-        題 = 原題
+            return _帶換記(換記, _指揮挑(題, 候))
+        return _讀已換(題, 換記, 用)
     return _照原句(題, 用)
 
 def _讀完的(果: dict) -> bool:
@@ -2113,7 +2113,7 @@ def _指揮挑(題: str, 候: list) -> dict:
         return 算
     記 = _先問的.set(True)
     try:
-        直 = _照原句(題, None)
+        直 = _照原句本(題, None)
     finally:
         _先問的.reset(記)
     if _讀完的(直):
@@ -2246,9 +2246,16 @@ def _其餘先換(題: str) -> tuple:
     return (' '.join([*描述, 問]), [*換記, *(語.行('選', '其餘幾個', 幾, 原, 指揮) for 原, 幾 in 帳), *丟]) if 帳 else (題, 換記)
 
 def _照原句(題: str, 用=None) -> dict:
-    新, 記 = _其餘先換(題)
+    return _讀已換(*_其餘先換(題), 用)
+
+def _帶換記(記: list, 果: dict) -> dict:
+    return {**果, '選': [*記, *果.get('選', [])]} if 記 else 果
+
+def _讀已換(新: str, 記: list, 用) -> dict:
     果 = _照原句本(新, 用)
-    return {**果, '選': [*記, *果['選']], **({'每個數都用到了': True} if 果['判'] == '答' and any((x.startswith('丟') for x in 記)) else {})} if 記 else 果
+    if 果['判'] == '答' and any((x.startswith('丟') for x in 記)):
+        果 = {**果, '每個數都用到了': True}
+    return _帶換記(記, 果)
 
 def _照原句本(題: str, 用=None) -> dict:
     if __import__('圍鋪的說法').拆合(題) and (合 := _各問再減(題, 用)):

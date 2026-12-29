@@ -39,7 +39,7 @@ def _多大(筆, 起, 迄):
         if 量:
             單, 維, 後 = 量
         形 = None
-        if (m := re.match(' (long|wide|broad|high|tall|deep|thick)\\b', 句[後:迄])):
+        if (m := re.match(f" ({'|'.join(sorted(法.說尺寸的字('形'), key=len, reverse=True))})\\b", 句[後:迄])):
             形 = m[1]
             看過.append(('哪種', 後 + 1, 後 + m.end()))
             後 += m.end()
@@ -85,7 +85,7 @@ def _多大(筆, 起, 迄):
     if all((x is None for x in 形們)) and 接 == {'乘'}:
         種們 = ['長', '寬', '高'][:len(量們)]
     else:
-        表 = {'long': '長', 'length': '長', 'wide': '寬', 'broad': '寬', 'width': '寬', 'high': '高', 'tall': '高', 'height': '高', 'thick': '高', 'deep': '深', 'depth': '深'}
+        表 = {**法.說尺寸的字('形'), 'length': '長', 'width': '寬', 'height': '高', 'deep': '深', 'depth': '深'}
         種們 = [表.get(x) for x in 形們]
         if 種們.count(None) == 1 and 接 == {'乘'}:
             餘 = [x for x in ('長', '寬', '高')[:len(量們)] if x not in 種們]

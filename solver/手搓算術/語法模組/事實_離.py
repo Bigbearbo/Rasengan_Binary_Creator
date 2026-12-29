@@ -34,6 +34,15 @@ def _一趟多遠(看, f):
     if not 們 and f[7] == '1/2' and (f[5] == f[6] == _無):
         去的 = [h for h in (看.換(h, 看.帳.填) for h in 看.帳.事實) if h[0] == '去回' and h[3] == f[3] and (h[1] != f[1]) and (h[6] != _無)]
         們 = [(2 * F(str(g[6])), g[5]) for g in (*_走過(看, f), *(g for h in 去的 for g in _接得上(看, h)))]
+        if not 們:
+            from 事實_做量 import 單位長時, 配趟
+            早事 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[0] in ('做量', '做率') and g[3] == f[3] and ('x' not in g) and (_第幾句(g) < _第幾句(f))]
+            早趟 = [t for t in 配趟(早事, 看.角色) if t.速 and t.速[0] == '長' and (len(t.量) == 1) and (t.量[0][0] == '時')]
+            if len(早趟) == 1:
+                t = 早趟[0]
+                長單 = next((g[5] for g in 早事 if g[0] == '做率'), None)
+                if 長單 and 單位長時(長單)[0] == '長':
+                    們 = [(2 * t.速[1] * t.量[0][1] / 單位長時(長單)[1], 長單)]
     return 們[0] if len(們) == 1 else None
 
 def _多遠(g):

@@ -305,6 +305,7 @@ def _一段(段: str, 成們: list, 找) -> tuple:
             怎 = '後' if not 有變 and _有('都變完', 前) else 怎
             怎 = '後' if _有('變完的價', 前, '\\b', '(?: of (?:the|an?) [a-z ]+)? (?:is|was|to|comes to|came to) ?$') else 怎
             怎 = '同段' if 怎 in ('', '標') and (有變 and 有變.start() < m.start() or 前已變) or (怎 == '買' and 有變 and (有變.start() < m.start()) and re.search('(?i)⟨\\d+⟩ of (?:an? |the )?$', 前)) else 怎
+            怎 = '拿到' if not 怎 and 有變 and _是拿到(前) else 怎
             出.append(語.行('說價', 元, 怎, '', *找(元)))
         else:
             行, 錯 = _一次(段, m, 成們, 找)
@@ -315,6 +316,13 @@ def _一段(段: str, 成們: list, 找) -> tuple:
     if 變數 == 0 and 價們 and re.search('(?i)\\b(?:(?:is|was|are|were|gets?|got) (?:[a-z]+ )?(?:marked[- ]?(?:up|down)|discounted|reduced|increased|decreased|raised|lowered|cut|slashed|dropped)|(?:marks?|marked|marking) (?:up|down)|(?:marks?|marked|marking) (?:it|them|(?:an?|the) [a-z $0-9.-]+?) (?:up|down))\\b(?! (?:to|from|by|at|for)\\b)', 段):
         return ([], '還有一次沒說變多少')
     return (出, '') if 變數 < 2 else ([], '一段裡變了兩次，先後看不出來')
+
+def _是拿到(話: str) -> bool:
+    import 詞形
+    from . import 動作
+    字 = re.findall('[a-z]+', 話.lower())
+    原 = 詞形.動詞原形(字[-1]) if 字 and (not re.search('[^a-z ]', 話.lower())) else ''
+    return bool(原) and 動作.看(原).哪種 == '拿到'
 
 def _佔(段: str, 們: list, 成們: list, 找) -> list:
     import 螺旋語 as 語
@@ -468,6 +476,9 @@ def _算(們: list) -> tuple:
         if len(佔們) != 1 or 變們 or 價們 or 付們 or (not 0 < F(佔們[0]['幾成']) < 1) or (not _問的是全部(佔們[0], 求)):
             raise _不會('知道一部分是幾成，問的不是全部')
         return (F(佔們[0]['多少']) / F(佔們[0]['幾成']), f"{佔們[0]['多少']} ÷ {佔們[0]['幾成']}")
+    拿 = re.search("(?i)\\bhow (?:much(?: money)?|many dollars) (?:do|does|did|will) (?:[a-z']+ ){1,3}?([a-z]+)(?: in all| in total| altogether)?\\?$", 求['問什麼'])
+    if 求['問'] in ('', '賺') and any((d['怎樣'] == '拿到' for d in 取('說價'))) and 拿 and _是拿到(拿[1]):
+        求 = {**求, '問': '後'}
     if not 變們 or not 求['問']:
         raise _不會('價錢沒有變，或問的不是價錢，不歸這裡')
     if 付們 and 求['問'] != '找':

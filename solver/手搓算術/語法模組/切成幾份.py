@@ -46,18 +46,18 @@ def 讀(句: str) -> list:
     筆.寫('切', 整, 筆.名(*小) if 小 else '沒寫', '等分', 幾 if 幾 == '2' and d['值'] == '1/2' else 數, 角色='切成幾份', 依=(數,) if d['值'] == '1/2' and 數 is not None else ())
     import 幾何寫行
     return 幾何寫行._交代(筆)
-_塊 = '(?:piece|part|section|half|halve|slice|portion)s?'
+_塊 = '(?:piece|part|section|half|halve|slice|portion|triangle)s?'
 
 def 說一塊(字: str, 問句: str) -> bool:
     低 = 字.lower()
-    return 低 in ('half', 'halves') and bool(re.search('(?i)\\b(?:each|every|one|one of the) hal(?:f|ves)\\b', 問句)) or (低 == 'one' and bool(re.search(f'(?i)\\bone (?:of the )?(?:smaller )?{_塊}\\b', 問句)))
+    return 低 in ('half', 'halves') and bool(re.search('(?i)\\b(?:each|every|one|one of the|either) hal(?:f|ves)\\b', 問句)) or (低 == 'one' and bool(re.search(f'(?i)\\bone (?:of the )?(?:smaller )?{_塊}\\b', 問句)))
 
 def 問一塊(問句: str) -> tuple:
 
     def 一塊(m):
         w = 法._單數(m[1].lower())
         return 'each ' + ('piece' if w in ('half', 'halve') else w)
-    問 = re.sub(f'(?i)\\b(?:one of the|one|each|every) (?:equal |smaller |identical )?({_塊})\\b', 一塊, 問句)
+    問 = re.sub(f'(?i)\\b(?:one of the|one|each|every|either) (?:equal |smaller |identical )?({_塊})\\b', 一塊, 問句)
     多 = []
     if (m := re.fullmatch('(?i)how long (?:is|was) (each [a-z]+)(?: in ([a-z]+))?\\s*\\?', 問.strip())):
         多.append(f"the length of {m[1].lower()} is ¿{(' ' + m[2] if m[2] else '')}")

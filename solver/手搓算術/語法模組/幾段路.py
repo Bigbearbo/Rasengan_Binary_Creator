@@ -16,6 +16,10 @@ def _式(類: str) -> str:
 def _有(類: str, 文: str):
     return re.search('(?i)' + _式(類), 文)
 
+def _風水不動(文: str):
+    from 基本.查 import 字式
+    return re.search(f"(?i)\\b(?:{字式('沒在流')})[ -](?:air|water)\\b", 文)
+
 class _聽不懂(Exception):
     pass
 
@@ -256,7 +260,7 @@ def _問哪種(問: str) -> str:
     import 兩個在動
     m = re.search('(?i)\\b(?:how|what) (?:(?P<遠>far|much (?:farther|further))|(?P<久>long|much (?:longer|more time|less time|time))|many (?P<更>(?:more|fewer|total) )?(?P<單>[a-z]+))\\b', 問)
     if not m:
-        if re.search('(?i)\\bwhat (?:is|was) (?:the|his|her|its) (?:total )?(?:(?:travel|driving|walking|riding) time|time|duration)\\b', 問):
+        if re.search('(?i)\\bwhat (?:is|was) (?:the|his|her|its) (?:total )?(?:(?:travel|driving|walking|riding|elapsed) time|time|duration(?: of (?:the|his|her|its) [a-z ]+)?)\\b', 問):
             return '久'
         return '遠' if re.search('(?i)\\bwhat total distance\\b|\\bwhat (?:is|was) the (?:(?:total|remaining|difference in) )?(?:distance|miles|kilometers)\\b', 問) else ''
     return '遠' if m['遠'] or (m['單'] and 兩個在動.是長度(m['單'])) else '久' if m['久'] or (m['單'] and 兩個在動.是時間(m['單'])) else ''
@@ -301,16 +305,21 @@ def _先算(題: str, 問一題) -> str:
     表.文 = 文
     表.定單位([*身的, *問的], 問)
     _讀(句, 表)
-    if 表.風 is not None:
-        順, 逆 = (_有('順著', 文), _有('逆著', 文))
-        if bool(順) == bool(逆) or len([d for d in 表.段 if '速' in d]) != 1:
-            return ''
-        d = next((d for d in 表.段 if '速' in d))
-        d['速'] = 表.和([d['速'], 表.風]) if 順 else 表.差(d['速'], 表.風)
+    原來有風 = 表.風 is not None
     段前 = len(表.段)
     _讀([問], 表, True)
+    if 表.風 is not None and (原來有風 or _風水不動(' '.join(句))):
+        順, 逆 = (_有('順著', 文), _有('逆著', 文))
+        if bool(順) == bool(逆) or len([d for d in 表.段[:段前] if '速' in d]) != 1:
+            return ''
+        d = next((d for d in 表.段[:段前] if '速' in d))
+        if 逆 and d['速'] <= 表.風:
+            from 事實種類 import 分不清, 題目沒說
+            raise 分不清(題目沒說('逆向抵消了自己的速度，走不到前面的目的地'))
+        d['速'] = 表.和([d['速'], 表.風]) if 順 else 表.差(d['速'], 表.風)
+    只問回 = bool(re.search('(?i)\\b(?:return (?:journey|trip|leg)|way back)\\b', 問) and (not _有('一共', 問)) and (not re.search('(?i)\\bround trip\\b', 問)))
     if 種 != '多快':
-        表.段[段前:] = [d for d in 表.段[段前:] if set(d) & {'速', '時', '長', '半'} != {'半'}]
+        表.段[段前:] = [d for d in 表.段[段前:] if set(d) & {'速', '時', '長', '半'} != {'半'} and (not (只問回 and set(d) & {'速', '時', '長', '半'} == {'長'}))]
     新, 段 = (表.段[段前:], 表.段[:段前])
     _攤(表) if not (種 == '多快' and 新) else None
     return _寫題(表, 種, 問, [d for d in 段 if d in 表.段], 新)
@@ -461,6 +470,11 @@ def _寫題(表: _表, 種: str, 問: str, 段: list, 新: list) -> str:
             return ''
     if len(走) > 1 and _有('另外一天', 表.文) and (not _有('一共', 問)):
         走 = 走[-1:]
+    if len(走) > 1 and re.search('(?i)\\b(?:return (?:journey|trip|leg)|way back)\\b', 問) and (not _有('一共', 問)) and (not re.search('(?i)\\bround trip\\b', 問)):
+        if not (_有('一樣遠', 走[-1]['句']) or re.search('(?i)\\b(?:return|back)\\b', 走[-1]['句'])):
+            return ''
+        走 = 走[-1:]
+        歇 = []
     if len(走) > 1 and (去 := re.search('(?i)\\bto (?:the|his|her|their) (?!end|finish|destination|last|second|start|nearest)([a-z]+)|\\bto (?-i:([A-Z][a-z]+))', 問)):
         走 = [d for d in 走 if re.search(f'(?i)\\b{去[1] or 去[2]}\\b', d['句'])]
         if len(走) != 1 or not re.search('(?i)' + _式('一趟') + ' to ', 問):

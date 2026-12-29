@@ -491,6 +491,57 @@ def 如果提到前面(題: str) -> str:
     if not m or not 身 or re.search("(?i)\\b(?:not|no|never|had|were|would|could|instead|only)\\b|n't\\b", m['條']) or re.search('(?i)\\bwould have\\b', m['問']):
         return 題
     return ' '.join([*身, f"{m['條'][0].upper()}{m['條'][1:]}.", m['問'][0].upper() + m['問'][1:]])
+_非動作分詞 = frozenset({'left', 'remaining', 'needed', 'required', 'empty', 'full', 'open', 'closed', 'broken', 'missing', 'born', 'present', 'absent'})
+
+def _被動問轉主動(問: str, 身: list) -> str:
+    import 換成問的單位
+    import 詞形
+    m = re.fullmatch('(?i)how many (?P<物>[a-z]+(?: of [a-z]+)?) (?P<是>are|were) (?P<樣>[a-z]+)(?P<尾> in total| altogether| in all)?\\?', 問.strip())
+    if not m:
+        return 問
+    樣 = m['樣'].lower()
+    if 樣.startswith('un') or 樣 in _非動作分詞:
+        return 問
+    原 = _做過的(樣)
+    if not 原:
+        return 問
+    問頭 = m['物'].split()[0].lower()
+    問幹 = 詞形.幹(問頭) or 問頭
+    量頭 = '(?:\\d[\\d,]*(?:\\.\\d+)?|\\d+/\\d+|(?:an? )?(?:half|quarter|three[- ]quarters)(?: of)?(?: an?)?)'
+    文 = ' '.join(身)
+    誰們, 動們 = (set(), [])
+    for k in re.finditer(f'(?:^|[.,;] (?:and |but |then )?|\\b(?:and|while|whereas|then) )(?P<誰>{_誰}) (?P<動>[a-z]+) (?:another |an additional )?{量頭} (?P<物>[a-z]+)\\b', 文):
+        if _原(k['動'].lower()) != 原:
+            continue
+        身物 = k['物'].lower()
+        身幹 = 詞形.幹(身物) or 身物
+        if 身幹 != 問幹 and 換成問的單位.倍(身物, 問頭) is None:
+            continue
+        誰們.add(_小(_定(k['誰'])))
+        動們.append(k['動'].lower())
+    if len(誰們) != 1:
+        return 問
+    誰 = 誰們.pop()
+    助 = 'did' if m['是'].lower() == 'were' or all(('過' in _形(w) for w in 動們)) else 'do' if _複(誰) else 'does'
+    return f"How many {m['物']} {助} {誰} {原}?"
+_不併followed = frozenset({'percent', 'discount', 'tax', 'fee', 'fees', 'increase', 'decrease', 'markup', 'drop', 'rise'})
+
+def _接著又做(題: str) -> str:
+    import 換成問的單位
+    import 詞形
+    量 = '(?:\\d[\\d,]*(?:\\.\\d+)?|\\d+/\\d+|(?:an? )?(?:half|quarter|three[- ]quarters)(?: of)?(?: an?)?)'
+    式 = re.compile(f'(?i)(?P<前>(?<!% )\\b{量} (?P<u1>[a-z]+)(?: of (?P<質1>[a-z]+))?) followed by (?:another |an additional )?(?P<後>{量} (?P<u2>[a-z]+)(?: of (?P<質2>[a-z]+))?)')
+
+    def 換(m):
+        u1, u2 = (m['u1'].lower(), m['u2'].lower())
+        if u1 in _不併followed or u2 in _不併followed:
+            return m[0]
+        if m['質1'] and m['質2'] and (m['質1'].lower() != m['質2'].lower()):
+            return m[0]
+        if 換成問的單位.倍(u1, u2) is None and (詞形.幹(u1) or u1) != (詞形.幹(u2) or u2):
+            return m[0]
+        return f"{m['前']} and {m['後']}"
+    return 式.sub(換, 題)
 
 def 分詞問(題: str) -> str:
     *身, 問 = 題文正規.切句(題.strip()) or ['']
@@ -518,6 +569,8 @@ def 分詞問(題: str) -> str:
             問 = f'How many {物} did {誰} {原}?' if 誰 else f'How many {物} were {樣}?'
         elif 做 and 本來:
             身 = [re.sub(f"\\b(?:{'|'.join(set(做))}) (\\d+) more(?: {物}\\b)?", f'got \\1 more {樣} {物}', s) for s in 身]
+    if not 原:
+        問 = _被動問轉主動(問, 身)
     return ' '.join([*身, 問]) if (身, 問) != (題文正規.切句(題.strip())[:-1], 題文正規.切句(題.strip())[-1]) else 題
 
 def _有數(s: str) -> bool:
@@ -819,6 +872,7 @@ def 一部分的說法(題: str) -> str:
     return 題
 
 def 先做後做(題: str) -> str:
+    題 = _接著又做(題)
     題 = re.sub(f'(?:^|(?<=[.!?] ))(?:Once|As soon as|When) (?=(?:{_人}|he|she|they) [a-z]+ [^.]*?, (?:{_人}|he|she|they) will (?:still )?have \\d)', 'If ', 題)
     句們 = 題文正規.切句(題)
     原們 = [*句們]

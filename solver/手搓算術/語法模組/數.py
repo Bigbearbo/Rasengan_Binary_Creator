@@ -111,9 +111,9 @@ def _吃數(s: str) -> list[數]:
         elif b < 60:
             收(m.start(), m.end(), a + F(b, 60), '時刻', 'hour')
     詞們 = _alt(T['數詞'])
-    for m in re.finditer('\\b(half (?:of )?an?|an?|\\d+|' + 詞們 + '|(?<=another )(?=dozen))\\s*\\bdozens?\\b(?!-[a-z])(?:\\s+and\\s+(\\d+|' + 詞們 + ')\\b)?', s, re.I):
+    for m in re.finditer('\\b(half (?:of )?an?|an?|\\d+(?:\\.\\d+|/\\d+)?|' + 詞們 + '|(?<=another )(?=dozen))\\s*\\bdozens?\\b(?!-[a-z])(?:\\s+and\\s+(\\d+|' + 詞們 + ')\\b)?', s, re.I):
         k = m.group(1).lower()
-        倍 = F(1, 2) if k.startswith('half') else F(1) if not k or k in T['冠'] else _數字值(k) if k[0].isdigit() else _詞值([k])
+        倍 = F(1, 2) if k.startswith('half') else F(k) if re.search('[./]', k) and (not k.endswith('/0')) else F(1) if not k or k in T['冠'] else _數字值(k) if k[0].isdigit() else _詞值([k])
         加 = m.group(2)
         v = 倍 * T['打'] + ((_數字值(加) if 加[0].isdigit() else _詞值([加.lower()])) if 加 else 0)
         收(m.start(), m.end(), v, '打', _單(s, m.end()))

@@ -146,11 +146,11 @@ class 相隔(一種):
         問 = re.sub('\\b(after|in) an? (?=[a-z]+$)', '\\1 1 ', 問)
         數們 = [x for x in 概._數們(問) if not (x[3] == '個' and x[2] == 2)]
         有 = lambda 類: re.search(f"(?i)\\b(?:{'|'.join(概.字(類))})\\b", 問)
-        單 = re.search('(?i)\\bhow many ([a-z]+)', 問) or re.search('(?i)\\b(?:in|number of) ([a-z]+)$', 問)
+        單 = re.search('(?i)\\bhow many ([a-z]+)', 問) or re.search('(?i)\\b(?:in|number of) ([a-z]+)(?: after (?:departure|starting|leaving))?$', 問)
         單 = 單[1] if 單 else ''
         if 有('問碰面') and (not 數們) and re.search('(?i)\\bhow (?:long|many|soon|much time)\\b|\\bwhat time\\b|\\bwhen\\b|\\btime\\b', 問):
             單 = 單 if 概._是時間(單) else '' if 單 else next(iter(self.時單)) if len(self.時單) == 1 else ''
-            return [f'They meet after x {單}.'] if 單 and (not re.search('(?i)\\bwhat time\\b|^when\\b(?!.*\\bhow\\b)|\\bhow far\\b', 問)) else []
+            return [f'They meet after x {單}.'] if 單 and (not re.search('(?i)\\bwhat time\\b|^when\\b(?!.*(?:\\bhow\\b|\\bin (?:hours?|minutes?|seconds?)\\b))|\\bhow far\\b', 問)) else []
         久 = [x for x in 數們 if x[3] == '時']
         if not 有('問中間') or len(數們) != 1 or len(久) != 1 or re.search('(?i)\\b(?:every|each|per|before|first)\\b', 問):
             return []

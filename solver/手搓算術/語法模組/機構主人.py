@@ -259,7 +259,7 @@ _店 = '(?:store|shop|stand|stall|market|booth|kiosk|cart|truck|bar|factory|farm
 def _列們() -> dict:
     表 = _載()
     if '提供_開' not in 表:
-        表['提供_開'] = {x.strip().lower(): v for k, v in 表['提供什麼'].items() if k != '說明' for x in k.split(',')}
+        表['提供_開'] = {x.strip().lower(): v for k, v in 表.get('提供什麼', {}).items() if k != '說明' for x in k.split(',')}
     return 表['提供_開']
 
 def 提供什麼(名: str):

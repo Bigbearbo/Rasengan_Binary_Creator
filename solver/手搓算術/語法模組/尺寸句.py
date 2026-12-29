@@ -19,6 +19,9 @@ class 條件不夠(Exception):
     pass
 
 @lru_cache(None)
+def 說尺寸的字(哪種: str):
+    return _詞[哪種]
+
 def 說多大的字(小的: bool) -> set:
     return {w for w, 性 in _詞['比大小'].items() if 性 == 'area' and (w in _詞['比較小']) is 小的}
 

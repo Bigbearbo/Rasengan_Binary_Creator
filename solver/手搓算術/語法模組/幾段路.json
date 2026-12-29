@@ -12,7 +12,8 @@
   "(?:home|back)(?= at \\d)",
   "way back",
   "same \\d+(?:\\.\\d+)? [a-z]+ back",
-  "retraces? (?:the |its |his |her |their )?(?:entire |whole |exact )?(?:same )?(?:path|route|way|road|steps)"
+  "retraces? (?:the |its |his |her |their )?(?:entire |whole |exact )?(?:same )?(?:path|route|way|road|steps)",
+  "returns?(?: [a-z]+)?(?= at \\d)"
  ],
  "全程的一半": [
   "(?:the )?(?:first|second|other|last|1) half(?: of (?:the|his|her|its|their) (?:trip|journey|drive|ride|way|route|distance|time|race|hike|flight))?",
@@ -83,7 +84,8 @@
   "from start to finish",
   "from start",
   "pass",
-  "total trip"
+  "total trip",
+  "elapsed"
  ],
  "不算進去": [
   "while moving",
@@ -297,7 +299,9 @@
   "end",
   "store",
   "town",
-  "city"
+  "city",
+  "elapsed",
+  "alone"
  ],
  "看不懂": [
   "speed (?:over|for|on|during|in) the (?:first|second|third|last|final) (?:[a-z]+ )?(?:legs?|stages?|parts?|sections?|segments?|trips?)",

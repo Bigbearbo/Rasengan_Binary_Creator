@@ -12,7 +12,9 @@
   "off",
   "timeout",
   "time-out",
-  "clos(?:es?|ed) (?:down )?for"
+  "clos(?:es?|ed) (?:down )?for",
+  "idle",
+  "cool(?:s|ed|ing)?(?: down)?"
  ],
  "開始": [
   "starts?",
@@ -118,7 +120,8 @@
   "after (?:work|school|class|practice|that|it|(?:the|his|her) (?:shift|class|game|lesson|meeting|practice))",
   "afterwards?",
   "after that",
-  "next"
+  "next",
+  "before"
  ],
  "看不懂說明": "會改掉意思的字；身上有這些就不動",
  "看不懂": [
@@ -192,7 +195,8 @@
   "whole",
   "including",
   "long is",
-  "long was"
+  "long was",
+  "from the start to the end(?: of [a-z]+)?"
  ],
  "問扣停說明": "只問真的在做的",
  "問扣停": [

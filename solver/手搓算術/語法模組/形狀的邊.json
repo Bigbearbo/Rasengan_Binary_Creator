@@ -107,6 +107,11 @@
   "parallel",
   "equal",
   "each",
-  "adjacent"
+  "adjacent",
+  "opposite",
+  "remaining",
+  "apiece",
+  "pair",
+  "pairs"
  ]
 }

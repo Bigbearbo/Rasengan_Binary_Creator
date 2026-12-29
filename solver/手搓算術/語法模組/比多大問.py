@@ -17,8 +17,8 @@ def 換(問句: str) -> list:
     m = re.fullmatch('(?i)how (?:much|many (?P<單>(?:square |cubic )?[a-z]+)) (?P<比>[a-z]+)(?: in (?P<量>[a-z]+))? (?:is|are) (?P<甲>.+?)(?: than (?P<乙>.+?))?(?: in (?P<單二>(?:square |cubic )?[a-z]+))?', 問) or re.fullmatch('(?i)how many (?P<比>more|less|fewer|greater) (?P<單>(?:square |cubic )?[a-z]+) (?:is|are) (?P<甲>.+?)(?: than (?P<乙>.+?))?', 問)
     if not m or m['比'].lower() not in 比:
         return []
-    量 = 量 or 比[m['比'].lower()]
     單 = m['單'] or m.groupdict().get('單二') or ''
+    量 = 量 or 比[m['比'].lower()] or ('area' if 單.lower().startswith('square ') else 'volume' if 單.lower().startswith('cubic ') else '')
     if not 量:
         return []
     甲, 乙 = (_東西(m['甲']), _東西(m['乙']) if m['乙'] else '')

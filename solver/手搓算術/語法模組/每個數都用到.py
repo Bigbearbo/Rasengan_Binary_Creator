@@ -184,6 +184,29 @@ def _多講的(題: str, 事: list, v, 答) -> bool:
     樣們 = [w for 種, 內 in 那幾筆 for w in re.findall('"([a-z]+)"', 內) if 種 == '份']
     return bool(樣們) and len(樣們) == len(那幾筆) and (not re.search('\\b(?:left|remain\\w*|rest|other|others|not)\\b', 問)) and all((w not in 問 and (詞形.動詞還原(w) or ('', ''))[1] not in ('過', '分', 'ing') for w in 樣們))
 
+def _旁邊東西的大小(題: str, 表: str, 事: list, v) -> bool:
+    import 換成問的單位
+    import 尺寸句
+    import 詞形
+    import 題文正規
+    from 事實_做量 import 單位長時
+    from 基本.查 import 用處的字
+    那幾筆 = [(種, 號, 內) for 種, 號, 內, 數 in 事 if v in 數]
+    量大小 = {(種, 內.split()[0]) for 種, _, 內, _ in 事 if 種.startswith('尺寸') or 種 in ('圍', '佔', '切', '扣')}
+    if {種 for 種, *_ in 那幾筆} != {'尺寸'} or len(量大小) != 1:
+        return False
+    名 = {m[1].lower().split()[-1] for _, 號, _ in 那幾筆 if (m := re.search(f'(?m)^\\(源 {re.escape(號)} .*?\\(文 主@\\d+ "([^"]+)"\\)', 表))}
+    句們 = 題文正規.切句(題)
+    那句 = [i for i, 句 in enumerate(句們[:-1]) if any((x[3] == v for x in _題數(句))) and 名 & set(re.findall('[a-z]+', 句.lower()))]
+    if len(名) != 1 or len(那句) != 1:
+        return False
+    單位 = [w for *_, 內 in 那幾筆 for w in 內.split()[2:3] if 單位長時(w)[0] == '長']
+    別字 = {w for i, 句 in enumerate(句們) if i != 那句[0] for w in re.findall('[a-z]+', 句.lower())}
+    後字 = {w for 句 in 句們[那句[0] + 1:] for w in re.findall('[a-z]+', 句.lower())}
+    幹 = lambda w: 詞形.單(w) or w
+    說大小 = {*尺寸句.說尺寸的字('形'), *(w for w, 性 in 尺寸句.說尺寸的字('比大小').items() if 性), *尺寸句.說尺寸的字('屬')}
+    return bool(單位) and 幹(next(iter(名))) not in {幹(w) for w in 別字} and (not 別字 & 說大小) and (not 後字 & {*用處的字('指前面那個'), 'it', 'they', 'them', 'their'} - {'the'}) and (not any((換成問的單位.倍(單位[0], w) is not None for w in 別字)))
+
 def _漲以前買的(題: str, 事: list, v) -> bool:
     import 題文正規
     from 事實_變價 import 早於漲跌
@@ -254,7 +277,7 @@ def 沒用到(題: str, r: dict, 再答, 新答=None) -> str:
     有幾個 = [] if _問其中一個地方(r.get('表') or '') else _同一種有幾個(事, r.get('答'))
     人名 = dict(re.findall('(?m)^名 (人\\S*) = (\\S+)', 表))
     嫌 = {v: {人名[x] for x in re.findall('人[^\\s.@()]*', 內) if x in 人名} for 種, _, 內, 數 in 事 for v in 數 if v not in (0, 1) and (種 in 跟著變的 or (種 == '份' and v < 1) or (種 == '量' and v in 有幾個)) and (not _找得到(v, 用, [x for x in 全 if x != v]))}
-    嫌 = {v: x for v, x in 嫌.items() if not _多講的(題, 事, v, r.get('答')) and (not _漲以前買的(題, 事, v))}
+    嫌 = {v: x for v, x in 嫌.items() if not _多講的(題, 事, v, r.get('答')) and (not _漲以前買的(題, 事, v)) and (not _旁邊東西的大小(題, 表, 事, v))}
     數字題 = 題 if re.search('(?i)\\b(?:dozens?|pairs?|half|twice|first|second|third)\\b', 題) else _寫成數字(題)
     嫌 = {**_當作零還剩數(數字題, 表, 用), **_走掉沒扣(題, 事, 用), **嫌}
     if 嫌 and 數字題 != 題 and (not all((any((x[3] == v for x in _題數(題))) for v in 嫌))):

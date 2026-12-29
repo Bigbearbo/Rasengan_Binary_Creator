@@ -54,8 +54,28 @@ def _帶分值(m):
         return None
     return str(int(m['整'])) + '.' + ''.join(digits)
 
+def 幾分之幾(q: str) -> str:
+    低 = q.lower()
+    if ' over ' not in 低 and (not any((w in 低 for w in ('th', 'ird', 'cond', 'irst')))) or re.search('(?i)\\b(?:digit|place|nearest|round(?:ed)?)\\b', q):
+        return q
+    幾 = f'(?:\\d{{1,3}}|(?:{_詞})(?:[ -](?:{_位}))?)'
+    前 = f'(?i)(?<![\\w./-])(?:(?P<整>{幾}) and )?'
+
+    def 換(m):
+        甲 = m['分子'].lower()
+        子 = 1 if 甲 in ('a', 'an') else int(_整值(甲))
+        尾 = m.groupdict().get('分母字')
+        母 = N.大分母值[尾.lower().replace(' ', '-')] if 尾 else int(_整值(m['分母']))
+        if 尾 and bool(m['複']) != (子 > 1) or not 0 < 子 < 母:
+            return m[0]
+        return (_整值(m['整'].lower()) + ' ' if m['整'] else '') + f'{子}/{母}'
+    字們 = '|'.join(sorted((w.replace('-', '[- ]') for w in N.大分母值), key=len, reverse=True))
+    q = re.sub(f'{前}(?P<分子>{幾}|an?(?= [a-z -]+? of\\b))[ -](?P<分母字>{字們})(?P<複>s?)\\b(?!-)', 換, q)
+    return re.sub(f'{前}(?P<分子>{幾}) over (?P<分母>{幾})(?= of\\b)', 換, q)
+
 def 點幾(q: str) -> str:
-    if not re.search(f'(?i)\\b{_點}\\b', q) or re.search(f'(?i)\\bat (?:one|some|this|that) {_點}\\b', q):
+    q = 幾分之幾(q)
+    if not re.search(f'(?i)\\b{_點}\\b', q):
         return q
     新, _, 拒因 = 正規(q)
     return q if 拒因 else 新

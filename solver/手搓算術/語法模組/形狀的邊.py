@@ -34,7 +34,7 @@ def 讀(句: str) -> list[str]:
     import 東西多大
     低 = 句.lower()
     形 = next(((m, 哪) for w, 哪 in _形 if (m := re.search(f'\\b{re.escape(w)}\\b', 低))), None)
-    if not 形 and (m := re.search('\\brectangle\\b', 低)) and re.search('\\bsides?\\b', 低):
+    if not 形 and (m := re.search('\\b(?:rectangle|rectangular [a-z]+)\\b', 低)) and re.search('\\bsides?\\b', 低):
         形 = (m, '長方形')
     邊們 = {_是邊(w) for w in re.findall('[a-z]+', 低)}
     if not (形 or 邊們 & {*_表['不用說形狀']} or ('底' in 邊們 and re.search('\\bits\\b', 低))):

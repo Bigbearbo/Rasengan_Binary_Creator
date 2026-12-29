@@ -416,7 +416,13 @@
   "surface area": "表面積",
   "floor area": "面積",
   "inside base area": "底面積",
-  "inside base": "底"
+  "inside base": "底",
+  "outline": "周長",
+  "entire boundary": "周長",
+  "whole boundary": "周長",
+  "outer boundary": "周長",
+  "complete circuit": "周長",
+  "circuit": "周長"
  },
  "形": {
   "long": "長",
@@ -425,7 +431,8 @@
   "high": "高",
   "tall": "高",
   "deep": "高",
-  "thick": "高"
+  "thick": "高",
+  "across": "寬"
  },
  "蓋": [
   "cover",
@@ -566,7 +573,10 @@
   "distance all the way around",
   "distance around the outside of",
   "distance around the edge of",
-  "length of the boundary of"
+  "length of the boundary of",
+  "length of the outline of",
+  "length of its outline",
+  "one complete circuit"
  ],
  "一圈": [
   "one lap around it is",

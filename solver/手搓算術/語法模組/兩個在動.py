@@ -65,7 +65,8 @@ def _到動詞(文: str) -> str:
 
 def _誰的快慢(句: str, 前迄: int, 起: int) -> str:
     段 = re.split(',? and (?!a |an |the )|,? while |,? but |, ', 句[前迄:起])[-1] if not re.match(',? and (?:a|an|the) ', 句[前迄:起]) else re.sub('^,? and ', '', 句[前迄:起])
-    誰 = _到動詞(段.strip() + ' at') if 段.strip() else ''
+    段 = re.sub('(?i)^from that moment,?\\s*', '', 段.strip())
+    誰 = _到動詞(段 + ' at') if 段 else ''
     return '' if len(誰.split()) > 4 or re.search('\\d|\\b(?:towards?|apart|away|in|from|along)\\b', 誰) or re.match(f"(?i)(?:two|{字式('做事的代名詞')}|both|their|the two|and|at)\\b", 誰) or (' and ' in 誰) or _會走(誰.split()[0] if 誰 else 'x') else 誰
 
 def _正名(誰: str) -> str:
@@ -82,7 +83,7 @@ def _一個(名: str) -> str:
     return 單[:-1] if 單 == 名 and 名.endswith('s') else 單
 
 def _哪兩個(句: str) -> tuple:
-    首 = re.sub('^(?:(?:At|On|From) [^,]+|Then|Now), ', '', 句)
+    首 = re.sub('^(?:(?:At|On|From) [^,]+,|From that moment,?|Starting together,|Then,|Now,)\\s*', '', 句)
     if re.match(f"(?i:{字式('做事的代名詞')}|both) ", 首):
         return (_他們, [])
     m = re.match('(?i)(?:the )?(?:two|2) (?P<群>.+)$', _到動詞(首))
@@ -157,7 +158,15 @@ def 拆(句: str) -> list:
         return []
     隔 = bool(長) and bool(re.match(f"(?:-[a-z]+)? ?(?:{'|'.join(字('隔著'))})\\b", 句[長[0][1]:]))
     if 長 and (not 隔) and (not 速) and (not 向) and (前 := _誰在前面(句, 長[0])):
+        if (m_b := re.search('(?i)\\bahead of (?:a |the )?(second [a-z]+)\\b', 句[長[0][1]:])):
+            首名 = re.sub('(?i)^the ', 'The first ', 前)
+            return [(段([(f'{首名} is ', None), (_寫(句, 長[0]), 長[0][0]), (f' ahead of the {m_b[1].lower()}.', None)]), [])]
         return [(段([(f'{前} is ', None), (_寫(句, 長[0]), 長[0][0]), (' ahead.', None)]), [])]
+    if 長 and (not 隔) and (len(速) == 1) and (not 向) and (m_a := re.match('(?i)(?:ahead|in front)\\b', 句[長[0][1]:].strip())) and (前 := _到動詞(句[:長[0][0]].strip())):
+        前 = _正名(前)
+        動 = m[1] if (m := re.search('\\band ([a-z]+) at\\b', 句[長[0][1]:速[0][0]])) and _會走(m[1]) else 'travels'
+        x = 速[0]
+        return [(段([(f'{前} is ', None), (_寫(句, 長[0]), 長[0][0]), (' ahead.', None)]), []), (段([(f'{前} {動} at ', None), (句[x[0]:x[1]], x[0]), ('.', None)]), [])]
     if 長 and (not 隔) and (向 == '靠近') and re.search('opposite ends', 文):
         隔 = True
     if 長 and (not 隔) or (隔 and (not (兩 or 速))) or (not 向 and (not 速) and 兩 and _不會動(兩[0])):
@@ -200,7 +209,7 @@ def 拆(句: str) -> list:
     return 出 if len(出) > 1 or str(出[0][0]) != 句 else []
 
 def 是哪兩個(句: str, 帳) -> list:
-    m = re.match('The (?P<哪>former|latter) (?P<動>[a-z]+) at (?=\\d)', 句)
+    m = re.match('The (?P<哪>former|latter) (?P<動>[a-z]+) at (?=\\d|[a-z]+)', 句)
     if not m:
         return []
     們 = [*dict.fromkeys((帳.填.get(x, x) for f in 帳.事實 if f[0] == '相隔' for x in f[3:5]))]
@@ -209,6 +218,9 @@ def 是哪兩個(句: str, 帳) -> list:
         return []
     後 = m['哪'] == 'latter'
     字們 = [帳.提過[x].字 for x in 們]
+    if len(們) == 1 and re.match('(?i)^first ', 字們[0]):
+        們 = [*們, *[x for x, d in 帳.提過.items() if x != 們[0] and re.match('(?i)^second ', d.字)]]
+        字們 = [帳.提過[x].字 for x in 們]
     if len(們) == 2:
         名 = 字們[後] if 字們[後][0].isupper() else f'The {字們[後]}'
     else:
