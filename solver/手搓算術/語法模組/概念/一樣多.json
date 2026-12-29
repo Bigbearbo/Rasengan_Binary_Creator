@@ -1,26 +1,29 @@
 {
  "說明": "概念/一樣多.py 的說法表：兩邊一樣多，講法很多，都換成 A has as many X as B／There are as many A as B。多一種說法加一行。視窗opus3號 12-27",
- "有這些字才看": "\\b(?:same|equal|equals|equalled|equally|matches|ratio (?:is|becomes|became|was))\\b",
+ "有這些字才看": "\\b(?:same|equal|equals|equalled|equally|matches|just as (?:many|much)|ratio (?:is|becomes|became|was))\\b",
  "代": {
-  "<一樣>": "(?:the same (?:number|amount)|an equal (?:number|amount)|equal (?:numbers|amounts|quantities))",
+  "<一樣>": "(?:the same (?:number|amount|quantity|count)|an equal (?:number|amount|quantity|count)|equal (?:numbers|amounts|quantities|counts))",
   "<數>": "(?:numbers?|amounts?|counts?|quantit(?:y|ies))",
   "<是>": "(?:is|are|was|were|will be|becomes?|became)",
   "<等於>": "(?:(?:is|was|becomes?|became|will be) (?:now )?(?:equal to|the same as)|equals|equalled|matches)",
   "<名>": "[A-Z][a-z]+",
-  "<樣>": "(?!(?:the|same|an?|equal|his|her|their|has|have|had|contains|contained|holds)\\b)[a-z]+(?: (?!and\\b|as\\b|is\\b|are\\b|was\\b|were\\b)[a-z]+)?",
-  "<時>": "(?: now| then| in the end| at the end| in total| left)?"
+  "<樣>": "(?!(?:the|same|an?|equal|his|her|their|has|have|had|contains|contained|holds)\\b)[a-z]+(?: (?!and\\b|as\\b|is\\b|are\\b|was\\b|were\\b|now\\b|then\\b|left\\b|remaining\\b|altogether\\b|initially\\b)[a-z]+)?",
+  "<時>": "(?: now| then| in the end| at the end| in total| altogether| left| remaining| initially| at first)?"
  },
  "兩個人": [
-  "(?P<甲><名>) and (?P<乙><名>) (?:both |now |then )*(?P<有>have|had|has) (?:now )?<一樣> of (?P<物><樣>)<時>",
+  "(?P<甲><名>) and (?P<乙><名>) (?:both |now |then |each )*(?P<有>have|had|has) (?:now )?<一樣> of (?P<物><樣>)<時>",
   "(?P<他們>[Tt]hey|[Bb]oth of them|[Tt]he two(?: of them)?) (?:both |now |then |will |each )*(?P<有>have|had) (?:now )?<一樣> of (?P<物><樣>)<時>",
-  "(?P<甲><名>) and (?P<乙><名>) (?:both |now |then )*(?P<有>have|had|has) (?:now )?equally many (?P<物><樣>)<時>"
+  "(?P<甲><名>) and (?P<乙><名>) (?:both |now |then |each )*(?P<有>have|had|has) (?:now )?equally many (?P<物><樣>)<時>",
+  "(?P<乙><名>) (?:also |now |then )*(?P<有>has|had|have) (?:now )?<一樣> of (?P<物><樣>) as (?P<甲><名>)<時>",
+  "(?P<乙><名>) (?:also |now |then )*(?P<有>has|had|have) (?:now )?just as (?:many|much) (?P<物><樣>) as (?P<甲><名>)<時>"
  ],
  "兩樣": [
   "[Tt]here (?:<是>) (?:now )?<一樣> of (?P<甲><樣>) and (?P<乙><樣>)<時>",
+  "[Tt]here (?:<是>) (?:now )?just as (?:many|much) (?P<甲><樣>) as (?P<乙><樣>)<時>",
   "[Tt]he <數> of (?P<甲><樣>) and (?:of )?(?:the )?(?P<乙><樣>) <是> (?:now )?(?:equal|the same)<時>",
-  "[Tt]he (?:number|amount) of (?P<甲><樣>) <等於> the (?:number|amount) of (?P<乙><樣>)<時>",
+  "[Tt]he <數> of (?P<甲><樣>) <等於> the <數> of (?P<乙><樣>)<時>",
   "(?:[Tt]he|[Aa]n?) [a-z]+ (?:now )?(?:has|had|contains|contained|holds) (?:now )?<一樣> of (?P<甲><樣>) and (?P<乙><樣>)<時>",
-  "(?P<甲><樣>) and (?P<乙><樣>) <是> (?:now )?equal in (?:number|amount)<時>"
+  "(?P<甲>[A-Za-z][a-z]*(?: (?!and\\b|as\\b|is\\b|are\\b|was\\b|were\\b)[a-z]+)?) and (?P<乙><樣>) <是> (?:now )?equal in (?:number|amount|quantity)<時>"
  ],
  "前面那兩樣": [
   "[Tt]he (?:two )?<數> <是> (?:now )?(?:equal|the same)<時>",

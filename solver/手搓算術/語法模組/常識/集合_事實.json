@@ -366,6 +366,29 @@
    ],
    "來源": "問 container 說的是裝東西的盒子、罐子；詞網把車也歸在 container 底下（car → wheeled vehicle → container），平常沒有人這樣說（，視窗opus9號）"
   },
+  "pottery": {
+   "同義": [
+    "pottery",
+    "ceramics",
+    "piece of pottery",
+    "pottery piece"
+   ],
+   "上位鏈認": [],
+   "通常": [
+    "bowl",
+    "plate",
+    "cup",
+    "mug",
+    "vase",
+    "jug",
+    "pot",
+    "jar",
+    "pitcher",
+    "teapot",
+    "saucer"
+   ],
+   "來源": "陶器：碗、盤、杯、花瓶這些燒出來的（視窗opus1號 12-29，GPT 新題戊 247）"
+  },
   "clothing": {
    "不是": [
     "tool",

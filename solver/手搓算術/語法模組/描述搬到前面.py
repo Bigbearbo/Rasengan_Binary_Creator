@@ -39,8 +39,10 @@ def _名詞帶描述(問):
     出 = []
     for m in re.finditer('\\b(?P<冠>an?) (?P<名>(?:[a-z][a-z-]* ){0,3}?(?P<頭>[a-z][a-z-]*)),? (?P<接>that|which|who|with|' + '|'.join((k for k in _分 if k.endswith('ing'))) + ') (?P<述>.+)$', 問):
         述, 尾 = (m['述'], '')
+        if (k := re.search('(?i), (in (?:square |cubic )?[a-z]+)$', 述)):
+            述, 尾 = (述[:k.start()], ' ' + k[1])
         if (字 := 述.split())[-1].lower() in _尾動 and len(字) > 1:
-            述, 尾 = (' '.join(字[:-1]), ' ' + 字[-1])
+            述, 尾 = (' '.join(字[:-1]), ' ' + 字[-1] + 尾)
         if not _有數(述) or re.search('\\b(?:if|when|given that|assuming)\\b|, (?:how|what|find)\\b', 述) or re.search('\\b(?:an?|the|of|in|on|by|with) *$', 述):
             continue
         主 = f"{m['冠']} {m['名']}"

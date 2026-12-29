@@ -51,13 +51,15 @@ def 讀表(q: str):
     數 = '(?P<n>\\d+(?:\\.\\d+)?(?: \\d+/\\d+)?|\\d+/\\d+|[a-z]+(?:-[a-z]+)?)'
     完工式們 = [f'^(?P<主>.+?) (?:{情態}) (?:(?:{單獨}) )?(?P<v>[a-z]+)\\b(?P<物>[^.]*?)(?: (?:{單獨}))? in {數} (?P<u>{單位})\\.?$', f'^(?P<主>.+?) (?P<v>[a-z]+s) (?P<物>(?:it|(?:a|an|the|one|this|that|its|his|her|their) [a-z]+(?: [a-z]+)?))(?: (?:{單獨}))? in {數} (?P<u>{單位})\\.?$', f'^[Ii]t takes (?P<主>.+?) {數} (?P<u>{單位}) to (?P<v>[a-z]+)\\b(?P<物>[^.]*?)(?: (?:{單獨}))?\\.?$', f'^(?P<主>.+?) (?:takes|needs|took|needed) {數} (?P<u>{單位}) to (?P<v>[a-z]+)\\b(?P<物>[^.]*?)(?: (?:{單獨}))?\\.?$']
     人們, 先做 = ([], [])
+    接手 = []
     單 = 動 = None
     for 句 in 句們:
         if 一起 and re.fullmatch(f'(?i)(?:then )?they (?:{一起})\\.?', 句):
             continue
-        if 加入 and re.fullmatch(f'(?i)(?:then|after that|later),? (?P<主>.+?) (?:{加入})(?: (?:him|her|them|it|in))?\\.?', 句):
+        if 加入 and (接 := re.fullmatch(f'(?i)(?:then|after that|later),? (?P<入>.+?) (?:{加入})(?: (?P<受>him|her|them|it|in))?\\.?', 句)):
+            接手.append((_人鍵(接['入']), 接['受']))
             continue
-        mp = re.fullmatch(f'(?i)(?P<主>.+?) (?:works?|worked|[a-z]+s|[a-z]+ed) (?:(?:{單獨}) )?for {數} (?P<u>{單位})(?: (?:{單獨}))?(?:,? (?:and )?then (?P<入>.+?) (?:{加入})(?: (?:him|her|them|it|in))?)?\\.?', 句)
+        mp = re.fullmatch(f'(?i)(?P<主>.+?) (?:works?|worked|[a-z]+s|[a-z]+ed) (?:(?:{單獨}) )?for {數} (?P<u>{單位})(?: (?:{單獨}))?(?:,? (?:and )?then (?P<入>.+?) (?:{加入})(?: (?P<受>him|her|them|it|in))?)?\\.?', 句)
         if mp and (單獨 and re.search(f'(?i)\\b(?:{單獨})\\b', 句)):
             v = _值(mp['n'])
             if v is None:
@@ -65,6 +67,8 @@ def 讀表(q: str):
             if 單 is not None and _單(mp['u']) != 單:
                 return None
             單 = 單 or _單(mp['u'])
+            if mp['入']:
+                接手.append((_人鍵(mp['入']), mp['受']))
             先做.append((_人鍵(mp['主']), v))
             continue
         for 式 in 完工式們:
@@ -92,6 +96,14 @@ def 讀表(q: str):
     if 先做 and len({k for k, _, _ in 人們}) != len(人們):
         return None
     鍵們 = {k for k, _, _ in 人們}
+    if 接手 and 先做:
+        if len(接手) != 1:
+            return None
+        誰, 受 = 接手[0]
+        if 誰 not in 鍵們 or 誰 == 先做[0][0]:
+            return None
+        if 受 and 受.lower() == 'them' and (len(鍵們) == 2):
+            return None
     for k, _ in 先做:
         if k not in 鍵們:
             return None

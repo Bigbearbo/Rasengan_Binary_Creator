@@ -133,6 +133,9 @@ def 解一題(q: str) -> dict:
         r = 擋下.擋(r, 倍漏, '規則守門', '每個數都用到')
     if r.get('判') != '答' and ('代名詞指誰不明' in str(r) and _她不是收的人(q) or (not _擋下的(r) and 擋下.標態(dict(r), 平常).get('態') != '拒答')):
         r = _解一題(q)
+    if re.search('(?i)\\b(?:returns?|retraces?|comes? back|goes? back|makes? a return|apart|separation|between them)\\b', q):
+        import 幾段路
+        r = 幾段路.補路程(q, 描述入口.解, r)
     if r.get('判') != '答' and (not _擋下的(r)) and ((拆 := 文法還原.大小都說出來(q)) != q) and ((新 := _解一題(拆)).get('判') == '答'):
         r = dict(新, 拆大小=拆)
     if r.get('判') != '答' and (not _擋下的(r)) and ((短 := 文法還原.平常話(q)) != q) and (not 換了還分得出.丟了(文法還原.平常話, q, 短)) and (擋下.標態(dict(r), 平常).get('態') != '拒答') and ((新 := _解一題(短)).get('判') == '答') and (not 新.get('會擋')):

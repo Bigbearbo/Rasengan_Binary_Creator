@@ -34,6 +34,8 @@ def 讀(句: str) -> list[str]:
     import 東西多大
     低 = 句.lower()
     形 = next(((m, 哪) for w, 哪 in _形 if (m := re.search(f'\\b{re.escape(w)}\\b', 低))), None)
+    if not 形 and (m := re.search('\\brectangle\\b', 低)) and re.search('\\bsides?\\b', 低):
+        形 = (m, '長方形')
     邊們 = {_是邊(w) for w in re.findall('[a-z]+', 低)}
     if not (形 or 邊們 & {*_表['不用說形狀']} or ('底' in 邊們 and re.search('\\bits\\b', 低))):
         return []
@@ -67,6 +69,8 @@ def 讀(句: str) -> list[str]:
         邊 = _是邊(w)
         if 形 and 形[1] == '等腰三角' and (邊 == '股' or w in ('side', 'sides')):
             邊 = '腰'
+        elif 形 and 形[1] == '長方形' and (w in ('side', 'sides')):
+            邊 = '邊對'
         if 邊:
             看過.append(('哪一邊', p, p + len(w)))
             if 先 is not None:
@@ -82,6 +86,8 @@ def 讀(句: str) -> list[str]:
             return []
         p += len(m[0])
     if 先 is not None or not 寫 or {d.位 for _, _, d, _ in 寫} != set(數):
+        return []
+    if any((b == '邊對' for b, *_ in 寫)) and sum((1 for b, *_ in 寫 if b == '邊對')) != 2:
         return []
     if not 形 and (代 := re.search('(?i)\\b(it|its)\\b', 句)):
         主 = 筆.空('東西', 代.start(), 代[0])

@@ -77,7 +77,10 @@
   "occur",
   "happen",
   "exchange",
-  "make"
+  "make",
+  "play",
+  "meet",
+  "shake"
  ],
  "沒有": [
   "unavailable"
@@ -92,7 +95,10 @@
   "form",
   "wear",
   "choose",
-  "order"
+  "order",
+  "select",
+  "pick",
+  "combine"
  ],
  "繞一圈": [
   "round",

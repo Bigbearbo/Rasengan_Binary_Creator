@@ -1691,10 +1691,19 @@ def 每幾個一組賣(句: str) -> list:
     import 讀者寫行
     import 文法部件
     m = _每幾個一組賣.match(句)
-    錢 = m and (m['錢'] or m['錢二'])
-    if not m or (not 錢.startswith('$') and 文法部件.主型(_單(錢.split()[-1])) != '錢'):
+    if not m:
         return []
     if not (數 := 讀者寫行.數們(m['後'] or m['群'])) or 數[0].位 != 0 or (not str(數[0].值).isdigit()) or (int(數[0].值) < 2):
+        return []
+    if m['群']:
+
+        def 是金額(項):
+            後 = m['群'][項.位 + len(項.字):].split()
+            return 項.值 is not None and (項.字.startswith(chr(36)) or (後 and 文法部件.主型(_單(後[0].rstrip(',.'))) == '錢'))
+        金額 = next((項 for 項 in 數[1:] if 項.值 is not None), None)
+        if not 金額 or not 是金額(金額):
+            return []
+    elif not m['錢'].startswith(chr(36)) and 文法部件.主型(_單(m['錢'].split()[-1])) != '錢':
         return []
     if m['群'] and (後面 := m['群'][len(數[0].字):].split()) and (文法部件.主型(_單(後面[0])) == '時間'):
         return []

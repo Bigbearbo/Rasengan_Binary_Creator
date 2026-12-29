@@ -4,13 +4,15 @@
   "(?:at |the )*(?:the |this |that )?same (?:constant |steady |average )?(?:speed|pace|rate)"
  ],
  "一樣遠": [
+  "return (?:trip|journey)(?: of (?:equal|the same) (?:length|distance))?",
+  "returns? (?:the |its |his |her |their )?(?:entire |whole |full )?(?:distance|path|route|way|road)",
   "(?:the )?same (?:distance|route|road|path|way|trip)",
   "back the same way",
-  "return trip",
   "back home",
   "(?:home|back)(?= at \\d)",
   "way back",
-  "same \\d+(?:\\.\\d+)? [a-z]+ back"
+  "same \\d+(?:\\.\\d+)? [a-z]+ back",
+  "retraces? (?:the |its |his |her |their )?(?:entire |whole |exact )?(?:same )?(?:path|route|way|road|steps)"
  ],
  "全程的一半": [
   "(?:the )?(?:first|second|other|last|1) half(?: of (?:the|his|her|its|their) (?:trip|journey|drive|ride|way|route|distance|time|race|hike|flight))?",
@@ -132,10 +134,11 @@
   "(?-i:[A-Z][a-z]+ and [A-Z][a-z]+)"
  ],
  "同一個地方": [
-  "same (?:place|point|spot|station|town|house|city|location)",
-  "start(?:s|ed)? together",
+  "same (?:place|point|spot|station|town|house|city|location|depot|dock|harbor|port|airport|terminal|park|gate|camp|warehouse|trailhead|intersection|corner|bridge|pier|stop|line)",
+  "start(?:s|ed|ing)? together",
   "(?:beside|next to|alongside|with) (?:her|him|it|them)",
-  "leaves? together"
+  "leav(?:es?|ing) together",
+  "depart(?:s|ed|ing)? together"
  ],
  "反方向": [
   "opposite directions?"

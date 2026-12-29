@@ -10,7 +10,7 @@ import 詞形
 from 事實表句型 import 時刻分
 from 事實種類 import 一種, 分不清, 性質, 拿, 攤, 登記, 題目沒說
 from 基本.查 import 用處的字
-_同字 = {**dict.fromkeys(('morning', 'afternoon', 'evening', 'night'), 'day'), 'h': 'hour'}
+_同字 = {**dict.fromkeys(用處的字('一天裡的時段') - {'noon'}, 'day'), 'h': 'hour'}
 _趟的 = ('做量', '做率', '做流', '比做量')
 _比哪種 = {'far': '長', 'distance': '長', 'ground': '長', 'long': '時', 'time': '時', 'fast': '速', 'speed': '速'}
 
@@ -1283,25 +1283,31 @@ def _不知進出(事們, 看) -> str:
     return f"{看.叫(漏.主)} {'、'.join(sorted(漏.動))} 是進來還是出去，沒讀到" if 漏 else ''
 
 def _灌唯一那桶(事們, 看) -> list:
+    import 單位換算
     from 基本.查 import 字的用處
     桶們 = {(f[3], _單位(看.叫(f[5]))[0]) for f in 看.帳.事實 if f[0] == '率' and ['性質', '上限'] in f and (f[3] in 看.提過)}
     趟們 = [t for t in 配趟(事們, 看.角色) if t.速]
-    if len(桶們) != 1 or not 趟們 or any((t.流 or '時' in t.量 or t.速[0] != next(iter(桶們))[1] or (not any(('灌進去' in 字的用處(看.原形(w)) for w in t.動))) for t in 趟們)):
+    if len(桶們) != 1 or not 趟們 or any((t.流 or '時' in t.量 or (t.速[0] != next(iter(桶們))[1] and (not 單位換算.倍(t.速[0], next(iter(桶們))[1]))) or (not any(('灌進去' in 字的用處(看.原形(w)) for w in t.動))) for t in 趟們)):
         return []
     for t in 趟們:
         t.流 = ['做流', '', '', t.主, '', '', '外', next(iter(桶們))[0]]
     return 趟們
 
+def _桶的尺(桶, 有, 這, 看):
+    if 有:
+        return 看.叫(有[0][4])
+    return next((看.叫(f[5]) for f in 看.帳.事實 if f[0] == '率' and f[3] == 桶 and (['性質', '上限'] in f)), 這[0].速[0])
+
 def _倒掉加進(桶: str, 有: list, 這: list, 事們: list, 看) -> tuple:
     import 單位換算
-    單 = {f[4] for f in 有} | {t.流[5] for t in 這}
-    if not 單:
-        return (F(0), False)
-    底 = sorted(單)[0]
+    底 = _桶的尺(桶, 有, 這, 看)
 
     def 換(字):
-        return F(1) if 字 == 底 else 單位換算.倍(字, 底)
-    if any((換(x) != 1 for x in 單)):
+        名 = 看.叫(字)
+        return F(1) if 名 == 底 else 單位換算.倍(名, 底)
+    if any((換(f[4]) != 1 for f in 有)):
+        return (F(0), False)
+    if any((單位換算.單位(看.叫(t.流[5])) and (not 換(t.流[5])) for t in 這)):
         return (F(0), False)
     別桶 = {f[3] for f in 事們 if f[0] == '量' and 換(f[4])} - {桶}
     淨 = F(0)
@@ -1310,6 +1316,10 @@ def _倒掉加進(桶: str, 有: list, 這: list, 事們: list, 看) -> tuple:
         倍 = 換(f[5])
         if not 倍:
             continue
+        if f[4] == 桶 and f[3] in 看.提過 and (看.提過[f[3]].類 == '容器') and (f[3] != 桶):
+            原事 = next((g for g in 看.帳.事實 if g[0] == '移轉' and g[1] == f[1]), None)
+            if 原事 and any((d['代號'] == 原事[4] and (not d['原字']) for d in 語.取欄(看.帳.行們, '空'))):
+                return (F(0), False)
         自己 = 桶 in f[3:5]
         if not 自己 and '外' in f[3:5] and any((p in 看.提過 and 看.提過[p].類 == '容器' for p in f[3:5])):
             continue
@@ -1350,13 +1360,26 @@ def _多久滿或空(要, 事們, 看) -> tuple | None:
     import 螺旋語 as 語
     if 空的 and (壞 := 語.取欄(看.帳.行們, '不懂')):
         return (None, f"有一句沒讀懂，不能當作 {看.叫(桶)} 是空的：{壞[0]['原句']}")
-    if 空的 and min(這, key=lambda t: int(str(t.流[1])[1:].split('.')[0])).流[6] == 桶:
+    if 空的 and any((t.流[6] == 桶 for t in 這)) and (min(這, key=lambda t: int(str(t.流[1])[1:].split('.')[0])).流[6] == 桶):
         return (None, 題目沒說(f'{看.叫(桶)} 先往外流，裡面本來有多少沒說'))
     if 空的:
         看.記下(f'{看.叫(桶)} 一開始是空的', '要裝滿它，又沒說裡面已經有多少')
-    淨 = sum((t.速[1] if t.流[7] == 桶 else -t.速[1] for t in 這))
+    import 單位換算
+    底 = _桶的尺(桶, 有, 這, 看)
+
+    def 同尺(字, 值):
+        倍 = 單位換算.倍(字, 底)
+        if 倍 is None:
+            if 字 in ('工時', '時', '長') or (單位換算.單位(字) and 單位換算.單位(底)):
+                return None
+            return 值
+        return 值 * 倍
+    速度們 = [同尺(t.速[0], t.速[1] if t.流[7] == 桶 else -t.速[1]) for t in 這]
     現量 = 一次 if 空的 else _值(有[0][5])
-    限 = {_值(f[6]) for f in 看.帳.事實 if f[0] == '率' and f[3] == 桶 and (['性質', '上限'] in f)}
+    限 = {同尺(看.叫(f[5]), _值(f[6])) for f in 看.帳.事實 if f[0] == '率' and f[3] == 桶 and (['性質', '上限'] in f)}
+    if None in 速度們 or None in 限:
+        return (None, f'{看.叫(桶)} 流速、現量與上限的單位對不上')
+    淨 = sum(速度們)
     if 現量 < 0 or any((現量 > 上限 for 上限 in 限)):
         return (None, 題目沒說(f'{看.叫(桶)} 的量比裝得下的多，或比 0 少，題目自己對不上'))
     差 = -現量

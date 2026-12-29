@@ -20,9 +20,11 @@ def _子(簿):
     return 子表.取(簿)
 
 def _原(w: str) -> str:
-    import 共用前處理
+    import 共用前處理, 詞形
     w = w.lower()
-    return 'be' if w in ('is', 'are', 'was', 'were') else 共用前處理.原形(w)
+    if w in ('is', 'are', 'was', 'were'):
+        return 'be'
+    return 詞形.動詞原形(w) or 共用前處理.原形(w)
 
 def _人名(w: str, 文: str) -> bool:
     from 句子成分 import 是人名
@@ -37,7 +39,7 @@ def 讀(讀者, 句號: int, 句: str):
     簿 = 讀者.簿
     身 = list(getattr(讀者, '句們', []) or [])[:-1]
     if not _長.search(句) or _每.search(句):
-        return '不歸'
+        return None if _掛內事(讀者, 句號, 句) else '不歸'
     if sum((_段數(s) for s in 身)) < 2:
         return '不歸'
     if len(re.findall(f'(?i)\\b(?:per|an?|each|every) {_單式}\\b(?! and a half)|\\bmph\\b|\\bkm/h\\b', re.sub('(?i)\\b(?:half|quarters? of) an? hour\\b', '', ' '.join(身)))) >= 2:
@@ -61,6 +63,7 @@ def 讀(讀者, 句號: int, 句: str):
         v = 簿.新量名('段')
         簿.量名[v] = 段['值']
         表.記(_域, (段['人'], 段['活動']), 段['種'], v, 句號, 註=段['單'])
+        表.記('時段名', ('段', v), '名', None, 句號, 註=段.get('名') or 段['活動'])
         for x in 數們:
             if x[0] in 段['位']:
                 讀者.登記(句號, x, v, '', '', '時段' + 段['種'], f'S{句號}.段')
@@ -69,6 +72,37 @@ def 讀(讀者, 句號: int, 句: str):
 def _上段(讀者):
     錄 = _子(讀者.簿).查(_域)
     return 錄[-1]['實體鍵'] if 錄 else (None, None)
+
+def _段名(表, r) -> str:
+    return (表.末('時段名', ('段', r['量號']), '名') or {}).get('註') or r['實體鍵'][1] or ''
+
+def _掛內事(讀者, 句號: int, 句: str) -> bool:
+    import 每句出事實 as M, 詞形
+    表 = _子(讀者.簿)
+    錄 = [r for r in 表.查(_域) if r['屬性'] != '整']
+    if not 錄:
+        return False
+    m = re.match('(?i)^(?:during|within|throughout) (?:the|his|her|its|their|this|that) (?P<ev>[a-z]+)\\b', 句.strip())
+    if not m:
+        m = re.match('(?i)^while (?P<ev>[a-z]+ing)\\b', 句.strip())
+    if not m:
+        return False
+    ev = _原(m['ev'])
+    中 = [r for r in 錄 if _段名(表, r) == ev]
+    if len(中) != 1:
+        return False
+    seg = 中[0]
+    數們 = M.數們(句)
+    簿 = 讀者.簿
+    for x in 數們:
+        物詞 = 詞形.幹(x[5].lower()) or x[5].lower() if len(x) > 5 and x[5] else ''
+        v = 簿.新量名('內事')
+        簿.量名[v] = F(x[2])
+        表.記('時段內事', ('段', seg['量號']), ev, v, 句號, 註=物詞)
+        讀者.登記(句號, x, v, '', '', '時段內事', f'S{句號}.內事')
+    if not 數們:
+        表.記('時段內事', ('段', seg['量號']), ev, None, 句號, 註='')
+    return True
 
 def _拆(讀者, 句號, 句: str):
     全文 = ' '.join(讀者.句們)
@@ -131,7 +165,8 @@ def _拆(讀者, 句號, 句: str):
         if not 停 and (頭 in _表['不是活動'] or not re.search('(?i)\\bfor(?: (?:another|about|a total of|an additional))?$', c)):
             return None
         if 停:
-            出.append(dict(項, 人=人, 活動=動 or '', 種='裡停' if _裡.search(句) or any((x['種'] == '整' for x in 出)) or any((r['屬性'] == '整' for r in _子(讀者.簿).查(_域))) else '停'))
+            停名 = 頭 if 頭 in _表['停'] else (m停 := re.search('(?i)\\b(break|rest|nap|pause)s?\\b', f'{謂} {後}')) and m停[1].lower() or ''
+            出.append(dict(項, 人=人, 活動=動 or '', 名=停名 or 動 or '', 種='裡停' if _裡.search(句) or any((x['種'] == '整' for x in 出)) or any((r['屬性'] == '整' for r in _子(讀者.簿).查(_域))) else '停'))
             continue
         動 = 頭 if 頭 != 'be' else 'work'
         出.append(dict(項, 人=人, 活動=動, 種='段'))
@@ -235,6 +270,52 @@ def _做了(讀者, 單, 要=None):
         接.寫('加總', 大, [做] + [接.換(r, 單) for r in 裡停])
         return (做, None)
     return (接.加(段, 單), None)
+
+def _問起迄(q: str):
+    import 時間速度讀者
+    q = re.sub('(?i),? (?:in total|altogether|in all|total|overall)(?=\\?$)', '', q.strip())
+    import 拔問
+    m = re.match(f'(?i)^(?:(?:{拔問.命令式()}) )?how many (?:total )?(?P<u>{_單式}) (?:pass|elapse|go by|are(?: there)?|were(?: there)?|is it|was it) (?:from|between) (?:the )?(?P<e1>[a-z]+) of (?:the )?(?P<a1>[a-z]+) (?:to|and) (?:the )?(?P<e2>[a-z]+) of (?:the )?(?P<a2>[a-z]+)[?.]$', q)
+    if not m:
+        return None
+    甲端 = 時間速度讀者.端(_原(m['e1']))
+    乙端 = 時間速度讀者.端(_原(m['e2']))
+    if 甲端 not in ('起', '止') or 乙端 not in ('起', '止'):
+        return None
+    return (_單[m['u'].lower()], 甲端, _原(m['a1']), 乙端, _原(m['a2']))
+
+def _解起迄(讀者, 問句: str):
+    起迄 = _問起迄(問句)
+    if not 起迄:
+        return '不歸'
+    簿, 表 = (讀者.簿, _子(讀者.簿))
+    單, 甲端, 甲名, 乙端, 乙名 = 起迄
+    錄 = [r for r in 表.查(_域) if r['屬性'] != '整']
+    if not 錄:
+        return '不歸'
+    if any((r['屬性'] == '整' for r in 表.查(_域))):
+        return '【規則守門】時段句：整段時間和一段一段的時間都說了，不知道怎麼配'
+    名們 = [_段名(表, r) for r in 錄]
+    甲中 = [i for i, a in enumerate(名們) if a == 甲名]
+    乙中 = [i for i, a in enumerate(名們) if a == 乙名]
+    if not 甲中 or not 乙中:
+        return '【規則守門】時段句：前面沒說這個活動做多久'
+    if len(甲中) != 1 or len(乙中) != 1:
+        return '【規則守門】時段句：同一種活動做了好幾次，不知道是哪一次'
+    s_idx = 甲中[0] if 甲端 == '起' else 甲中[0] + 1
+    e_idx = 乙中[0] + 1 if 乙端 == '止' else 乙中[0]
+    if s_idx > e_idx:
+        return '【規則守門】時段句：結束比開始早，順序不對'
+    接 = _接(讀者)
+    if s_idx == e_idx:
+        總 = 接.開('過了')
+        簿.量名[總] = F(0)
+        簿.問 = 總
+    else:
+        簿.問 = 接.加(錄[s_idx:e_idx], 單, '過了')
+    if getattr(讀者, '未接', None):
+        讀者.未接 -= {str(x) for f in 簿.事實 if f[0] == '率' for x in f[3:5]}
+    return None
 _問中 = [False]
 
 def 讀問(讀者, 問句: str):
@@ -250,6 +331,18 @@ def _讀問(讀者, 問句: str):
     錄 = 表.查(_域)
     if not 錄:
         return '不歸'
+    起迄因 = _解起迄(讀者, 問句)
+    if 起迄因 != '不歸':
+        return 起迄因
+    m內 = re.match('(?i)^how many (?P<物>[a-z]+) .+\\bduring (?:the|his|her|its|their|this|that) (?P<ev>[a-z]+)\\??$', 問句.strip())
+    if m內:
+        import 詞形
+        物 = 詞形.幹(m內['物'].lower()) or m內['物'].lower()
+        ev = _原(m內['ev'])
+        中內 = [r for r in 表.查('時段內事') if r['屬性'] == ev and r['註'] == 物 and r['量號']]
+        if len(中內) == 1:
+            簿.問 = 中內[0]['量號']
+            return None
     問 = _問什麼(問句)
     人們 = {r['實體鍵'][0] for r in 錄}
     if 問:

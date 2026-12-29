@@ -114,7 +114,10 @@ def 份(根: Path) -> dict:
 def 主(a: list) -> int:
     if a[:1] == ['問'] and len(a) > 1:
         全 = 函式們(MOD)
-        for x in 像誰('', ' '.join(a[1:]), 全, 誰在叫(MOD), 幾=8):
+        像的 = 像誰('', ' '.join(a[1:]), 全, 誰在叫(MOD), 幾=8)
+        if not 像的:
+            print('沒有說明像的。要用中文說它做什麼（例：全部減掉說過的那一半），貼英文題目找不到。')
+        for x in 像的:
             print(f'{x[0]}  {Path(x[1]).stem}.{x[2]}（{x[4]} 個檔在叫）：{x[3]}')
         return 0
     if a[:1] == ['份']:

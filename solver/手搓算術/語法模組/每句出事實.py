@@ -932,6 +932,9 @@ def _拆子句本(x, 方):
         out.append(c[0].upper() + c[1:] + '.')
     return out
 
+def 數們(s: str):
+    return _數們(s)
+
 def _數們(s: str):
     import 思考迴圈_方程 as 方
     return 方._數(s)

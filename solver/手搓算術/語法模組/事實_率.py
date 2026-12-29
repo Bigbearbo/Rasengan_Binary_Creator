@@ -999,7 +999,7 @@ class 率(一種):
         from 事實種類 import 拿
         if 拿('裝載').分裝(要, 事們, 看) in ('裝滿', '裝剩'):
             return False
-        if any((f[0] == '切' for f in 事們)) and 拿('尺寸').接手(要, 事們, 看):
+        if any((f[0] in ('切', '尺寸') for f in 事們)) and 拿('尺寸').接手(要, 事們, 看):
             return False
         return 要[0] != '總價' and self._答(要, 事們, 看) is not None
 

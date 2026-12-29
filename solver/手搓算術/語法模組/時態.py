@@ -1,9 +1,18 @@
 # -*- coding: utf-8 -*-
+import json
 import re
+from 基本.查 import 字式, 用處的字
+import 載入
 import 詞形
-_將 = '(?:will|(?:is|are|am) (?:going|about|planning) to|(?:plans?|intends?|expects?) to)'
-_以後 = '(?:tomorrow(?: (?:morning|afternoon|evening|night))?|(?:next|this coming) [A-Za-z]+|later(?: (?:today|on|this week))?|soon)'
-_現在 = re.compile('\\b(?:(?:right |just )?now|currently|at (?:the|this) moment|at present|today, before)\\b')
+_打算全 = tuple(sorted(json.loads(載入.檔('基本/登記.json').read_text(encoding='utf-8'))['打算的動詞'], key=lambda w: (-len(w), w)))
+_打算式 = '(?:' + '|'.join(_打算全) + ')'
+_將動 = tuple((w for w in _打算全 if w not in {'think', 'consider', 'talk', 'dream', 'want', 'hope', 'wish'}))
+_將動原式 = '(?:' + '|'.join(_將動) + ')'
+_將動式 = '(?:' + '|'.join((f'{w}s?' for w in _將動)) + ')'
+_時段式 = '(?:' + '|'.join(sorted(用處的字('一天裡的時段') - {'noon'}, key=lambda w: (-len(w), w))) + ')'
+_將 = f'(?:will|(?:is|are|am) (?:going|about|planning) to|{_將動式} to)'
+_以後 = f'(?:tomorrow(?: {_時段式})?|(?:next|this coming) [A-Za-z]+|later(?: (?:today|on|this week))?|soon)'
+_現在 = re.compile(f"\\b(?:(?:right |just )?{字式('現在')}|at (?:the|this) moment|at present|today, before)\\b")
 _不換 = re.compile("(?i)\\b(?:if|unless|not|never|would|until)\\b|n't\\b")
 
 def _三(主: str, 動: str) -> str:
@@ -52,10 +61,10 @@ def 到時候(題: str) -> str:
         return _還沒發生(身, 問, 事式, 題)
     做的 = {詞形.動詞原形(m['動']) or m['動'] for m in 事們}
     問將 = re.search(f'\\b{_將}\\b', 問) is not None
-    if re.search('\\b(?:do|does) (?:[Tt]he )?[A-Za-z]+ (?:plan|intend|hope|want) to\\b', 問) and {詞形.動詞原形(w) for x in 身 for w in re.findall('(?<!to )\\b[a-z]+ed\\b', x)} & 做的:
+    if re.search(f'\\b(?:do|does) (?:[Tt]he )?[A-Za-z]+ {_打算式} to\\b', 問) and {詞形.動詞原形(w) for x in 身 for w in re.findall('(?<!to )\\b[a-z]+ed\\b', x)} & 做的:
         return 題
     同動 = re.search('\\bdo(?:es)?\\b', 問) and (not re.search('\\bto\\b', 問)) and all((re.search('\\bwill ', m[0]) for m in 事們)) and {詞形.動詞原形(w) or w for w in re.findall('[a-z]+', 問)} & 做的
-    if not (問將 or 同動) or re.search('\\b(?:now|currently|at first|originally|before|so far)\\b', 問):
+    if not (問將 or 同動) or re.search(f"\\b(?:{字式('現在')}|{字式('一開始')}|at first|before|so far)\\b", 問):
         return 題
     if any((m['主'].split()[-1] in ('each', 'which', 'that', 'who') for m in 事們)):
         return 題
@@ -70,6 +79,6 @@ def 到時候(題: str) -> str:
     問 = re.sub('\\bwill there be\\b', 'are there', re.sub('\\bwill (?=(?:remain|stay)\\b)', '', 問))
     問 = re.sub(f'\\b(he|she|it|they|we|[A-Z][a-z]+) {_將} (?!have\\b|be\\b)([a-z]+)', lambda m: f'{m[1]} {_三(m[1], m[2])}', 問)
     問 = re.sub('\\b(?:will|is|are) ((?:the |his |her |their )?[A-Za-z]+(?: and [A-Z][a-z]+)?) (?:(?:going|about|planning) to )?(?!to\\b|left\\b|given\\b)([a-z]+)', lambda m: f"{('does' if _三(m[1], 'be') == 'is' else 'do')} {m[1]} {m[2]}" if m[0].startswith('will') or ' to ' in m[0] else m[0], 問)
-    問 = re.sub('\\b(does|do) ([A-Za-z]+) (?:plan|intend) to ', '\\1 \\2 ', 問)
+    問 = re.sub(f'\\b(does|do) ([A-Za-z]+) {_將動原式} to ', '\\1 \\2 ', 問)
     問 = re.sub('\\bwill be\\b', 'are', 問)
     return ' '.join([*身, 問])

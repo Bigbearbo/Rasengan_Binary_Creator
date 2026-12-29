@@ -167,7 +167,30 @@ def _分給幾個(們: list, 空: list) -> str:
         return f'一個 {物} 有幾個沒說'
     return ''
 
+def _每個有幾個沒說(題: str) -> str:
+    import 數
+    import 詞形
+    import 題文正規
+    from 基本.查 import 字式, 字的用處
+    *身, 問 = 題文正規.切句(題) or ['']
+    每 = 字式('每一個')
+    有數 = lambda s: any((數.取值(w) is not None for w in re.findall('[\\w-]+', s)))
+    if not re.match('(?i)how many\\b', 問) or re.search(f'(?i)\\b(?:{每})\\b', 問):
+        return ''
+    for i, s in enumerate(身):
+        if (m := re.match('(?:The )?(?P<群>[A-Z]?[a-z]+s) [a-z]+ [\\w-]+ [a-z ]+ each\\.$', s)) and re.search('(?i)\\b(?:in total|altogether|in all)\\?$', 問):
+            單 = 詞形.單(m['群'].lower())
+            if 單 != m['群'].lower() and (not any((re.search(f"(?i)\\b(?:{單}|{m['群']})\\b", x) or 有數(x) for x in 身[:i] + 身[i + 1:] + [問]))):
+                return f'有幾個 {單}，題目沒說'
+        if (m := re.match(f'(?i)(?:{每}) (?:one )?of the (?P<其餘>[a-z]+) (?P<群>[a-z]+)\\b', s)) and '其餘' in 字的用處(m['其餘'].lower()):
+            少 = [x for x in 身[:i] if not 有數(x) and any(('沒說幾個' in 字的用處(w) for w in re.findall('[a-z]+', x.lower())[:2]))]
+            if 少:
+                return f"其他的 {m['群']} 有幾個，題目沒說"
+    return ''
+
 def 少了什麼(題: str) -> str:
+    if 題.isascii() and (少 := _每個有幾個沒說(題)):
+        return 少
     if not (_有('可能有', 題) and (得 := _讀(題))):
         return ''
     句們, 們, 空 = 得

@@ -146,13 +146,39 @@ def _裝不進去的(句, 描述們):
         物, 器 = (m[1], m[3])
     elif (m := re.fullmatch(f'({_物}) (?:(?:is|are|was|were|will be|(?:is|are|was|were) left) without|have no|had no|(?:do|did|will) not (?:fit|go|belong|get put|get|have)(?: (?:in|into|on|onto|inside|to))?|(?:cannot|can not) (?:fit|go|be put|be placed)(?: (?:in|into|on|onto))?|(?:is|are|was|were) not (?:in|on|part of)) (?:an? |any |any full |a full )?(?:(?:full|complete) )?([a-z]+)\\.', 句)):
         物, 器 = (m[1], m[2])
+    elif (m := re.fullmatch(f'(?P<物>{_物}) (?:{_還在}|(?:is|are|was|were) not (?:packed|used|placed)) (?:outside|out of|after (?:[a-z]+ )?{_盡量裝} as many) (?:the )?(?:(?:full|complete|filled) )?(?P<器>[a-z]+)(?: as (?:possible|[a-z]+ can))?\\.', 句)):
+        物, 器 = (m['物'], m['器'])
+    elif (m := re.fullmatch(f'(?P<物>{_物}) (?:is|are|was|were) left over for (?:the )?(?P<人>[a-z]+)\\.|{_主} (?:has|have|had) x extra (?P<多>[a-z]+)\\.', 句)):
+        if m['人'] and re.search(f"\\b{m['人']}\\b", ' '.join(描述們)):
+            return
+        物, 器 = (m['物'] or f"x {m['多']}", '')
     else:
         return
-    from 概念 import 行成事實
-    幹 = lambda w: 詞形.幹(w.split()[-1].lower()) or w.split()[-1].lower()
-    份 = [f.split('"')[1::2] for s in 描述們 for f in 行成事實.讀(s) if f.startswith('(率 ')]
-    if any((len(名) == 2 and 幹(名[0]) == 幹(器) and (幹(名[1]) == 幹(物)) for 名 in 份)):
+    if _一份幾個(描述們, 器, 物):
         yield (f'{物} are left over.', '沒裝進去的＝裝完剩下的')
+_還在 = '(?:(?:is|are|was|were) (?:left over|left|remaining)|remain(?:s|ed)?)'
+_盡量裝 = '(?:fill|make|pack|complete)(?:s|ed|ing)?|(?:mak|complet)ing|made'
+_盡量裝 = f'(?:{_盡量裝})'
+
+def _一份幾個(描述們, 器: str, 物: str) -> bool:
+    幹 = lambda w: 詞形.幹(w.split()[-1].lower()) or w.split()[-1].lower()
+    return any((len(名) >= 2 and (not 器 or 幹(名[0]) == 幹(器)) and (not 物 or 幹(名[1]) == 幹(物)) for 名 in _每份們(描述們)))
+
+def _每份們(描述們) -> list:
+    from 概念 import 行成事實
+    return [f.split('"')[1::2] for s in 描述們 for f in 行成事實.讀(re.sub(' can (?:hold|fit|carry)(?= \\d)', ' holds', re.sub(' (?:at most|up to|no more than|a maximum of)(?= \\d)', '', s))) if f.startswith('(率 ') and '"' in f]
+
+def 裝滿幾個(句, 描述們):
+    m = re.fullmatch('x (?P<器>[a-z]+) (?:are|is|were|was|will be) (?:completely |totally )?(?:full|filled up)\\.|x (?:completely )?(?:full|complete) (?P<器二>[a-z]+) can (?:be [a-z]+|(?:he|she|they) [a-z]+)\\.|There (?:are|is|will be) x (?:completely )?(?:full|complete) (?P<器三>[a-z]+)\\.', 句)
+    器 = m and (m['器'] or m['器二'] or m['器三'])
+    if not 器:
+        return
+    if _一份幾個(描述們, 器, ''):
+        yield (f'x {器} can be filled.', '裝滿的有幾個＝可以裝滿幾個')
+
+def 裝滿放後面(問: str) -> str:
+    m = re.fullmatch(f'After (?P<事>{_盡量裝} as many [a-z ]+ as (?:possible|[a-z]+ can)), how (?P<問>many .+)\\?', 問.strip())
+    return f"How {m['問']} after {m['事']}?" if m else 問
 
 def _照那個快慢(句, 描述們):
     if not (m := re.fullmatch(f'x (?P<單>[a-z]+)(?: of [a-z]+)? (?P<動>[a-z]+)(?: out| down| away| off)?(?P<後> (?:in|after|during|every|each) [^.]+)\\.', 句)):
@@ -190,7 +216,7 @@ def 換們(句: str, 描述們=()) -> list:
     待 = [(句, '')]
     while 待:
         這, 因 = 待.pop(0)
-        for 換 in (_同義, _全部那幾個, _省掉的東西, _大家, _點名的幾個人, _到最後, _剩, _還是他的, _裝不進去的, _照那個快慢, _比另一個, _沒走的, _裡面, _達標, _差多少錢, _要做):
+        for 換 in (_同義, _全部那幾個, _省掉的東西, _大家, _點名的幾個人, _到最後, _剩, _還是他的, _裝不進去的, 裝滿幾個, _照那個快慢, _比另一個, _沒走的, _裡面, _達標, _差多少錢, _要做):
             for 新, 為 in 換(這, 描述們):
                 if 新 not in 見:
                     見.add(新)

@@ -30,7 +30,7 @@ def 照題(句們: list) -> list:
     表 = _字()
     if len(動們) != 1 or 形 not in ('square', 'rectangle'):
         return 句們
-    名 = {w.lower() for x in re.findall('(?i)\\b(?:rectangular|square) (?!feet|meters|inches|yards|centimeters|miles)([a-z]+)', 文) for w in [x]}
+    名 = {w.lower() for x in re.findall(f'(?i)\\b(?:rectangular|square) (?!{_長度})([a-z]+)', 文) for w in [x]}
     格字 = {w for k in ('長', '寬', '周長', '面積', '邊') for w in 表[k]}
     if [w for w in 字們 if w not in 表['小字'] | _小 | {*表['形']} | 格字 | 名 | {動們[0], 'were', 'had'} | {*拔問._字()['命令']}]:
         return 句們

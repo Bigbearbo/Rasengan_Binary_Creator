@@ -51,7 +51,9 @@ def _是人數(值: F, 前: str) -> bool:
 def _讀(題: str):
     if not (拆 := _問和身(題)):
         return None
-    問, 身 = 拆
+    return _讀各段(*拆)
+
+def _讀各段(問, 身):
     出, 幾人, 份量 = ([], 0, set())
     for 句 in 身:
         點 = [0, *(m.end() for m in re.finditer(f"(?i){字()['界']}", 句)), len(句)]
@@ -140,7 +142,108 @@ def _換單位(值: F, 單: str, 問: str):
     m = re.search('(?i)\\bhow many ([a-z]+)', 問)
     return 值 if not m else None if (倍 := 換成問的單位.倍(單, m[1])) is None else 值 * 倍
 
+def _接手(身):
+    import 接基本行
+    import 補空格
+    from 基本.查 import 查行
+    from .推 import 提到們
+    行 = [接基本行.基本行(x) for x in 身]
+    前, 後 = (查行(行[2]), 查行(行[-1]))
+    動 = 前.動們 + (後.動們 if len(身) > 3 else [])
+    式 = tuple((d['原形'] for d in 動))
+    if 式 not in (('work', 'join'), ('work', 'start', 'help')):
+        return None
+    做, 加 = (動[0]['號'], 動[-1]['號'])
+    if len(身) == 4 and (len(前.動們) != 1 or _數們(身[-1])):
+        return None
+    if len(身) == 3 and (not (前.有字.intersection(字()['接下來']) or len(前.全部('段')) == 2)):
+        return None
+    if _有('中斷', ' '.join(身[2:])) or not any((_有('自己', x['修']) for x in 前.修.get(做, []))):
+        return None
+    時 = _數們(身[2])
+    if len(時) != 1 or not 時[0][3] or len(前.誰(做, '久')) != 1:
+        return None
+    久, _, _, 單 = 時[0]
+    if not any((d['值'] == str(久) for d in 前.數.get(前.誰(做, '久')[0], []))):
+        return None
+    for 讀 in [前, 後] if len(身) == 4 else [前]:
+        用到 = {格['誰'] for 動作 in 讀.動們 for 格 in 讀.角.get(動作['號'], [])}
+        if any((x['號'] not in 用到 for 種 in ('詞', '代') for x in 讀.全部(種))):
+            return None
+        if any((格['角色'] not in ('主', '受', '久', '時') for 格們 in 讀.角.values() for 格 in 格們)):
+            return None
+    人 = 提到們(行[:2])
+    名 = {x.號: x.字 for _, xs in 人 for x in xs}
+
+    def 取(讀, 號, 格, 另=None):
+        if len((格們 := 讀.誰(號, 格))) != 1:
+            return None
+        卡 = 讀.卡.get(格們[0])
+        if not 卡:
+            return None
+        if not 卡['是代']:
+            return 卡['原形']
+        if not {'人', '單'}.issubset(卡['線索'].split()):
+            return None
+        候 = 補空格.找人(人, [k for k, v in 名.items() if v == 另])
+        return 名[候[0][0]] if len(候) == 1 else None
+    先 = 取(前, 做, '主')
+    誰 = 取(後, 加, '主', 先)
+    if not 先 or not 誰 or 誰 == 先:
+        return None
+    if 式[-1] == 'help' and 取(後, 動[-2]['號'], '主', 先) != 誰:
+        return None
+    if 後.誰(加, '受') or 式[-1] == 'join':
+        if 取(後, 加, '受', 誰) != 先:
+            return None
+    return (先, 誰, 久, 單)
+
+def _分段(題: str):
+    if not 題.isascii() or not (拆 := _問和身(題)):
+        return None
+    問, 身 = 拆
+    if len(身) not in (3, 4) or _有('分不了的事', 題) or _有('不是一件事', ' '.join(身[:2])):
+        return None
+    求 = re.fullmatch(字()['同做收尾'], 問)
+    if not 求 or bool(_有('還要多久', 問)) == bool(_有('從頭算', 問)):
+        return None
+    if not (接 := _接手(身)):
+        return None
+    先, 後, 久, 單 = 接
+    得 = _讀各段(問, 身[:2])
+    if not 得 or len(得[1]) != 2 or (not _是同一件(得[1])):
+        return None
+    import 換成問的單位
+    工時, 事 = ({}, set())
+    for 種, 值, 尺, 段 in 得[1]:
+        數 = _數們(段)
+        if 種 != '獨' or 值 <= 0 or len(數) != 1 or (段[數[0][2]:].rstrip('.') != ' ' + 尺):
+            return None
+        誰 = re.fullmatch(字()['各自工時'], 段[:數[0][1]])
+        倍 = 換成問的單位.倍(尺, 單)
+        if not 誰 or not 倍:
+            return None
+        工時[誰['人']] = 值 * 倍
+        事.add((誰['做'].lower(), 誰['物'].lower()))
+    if len(工時) != 2 or set(工時) != {先, 後} or len(事) != 1:
+        return None
+    if 求['物'] and 求['物'].lower() != next(iter(事))[1]:
+        return None
+    全 = 工時[先]
+    if not 0 < 久 < 全:
+        return None
+    率 = sum((1 / x for x in 工時.values()))
+    剩 = (1 - 久 / 全) / 率
+    總 = bool(_有('從頭算', 問))
+    倍 = 換成問的單位.倍(單, 求['問單'].lower()) if 求['問單'] else F(1)
+    if not 倍:
+        return None
+    答數 = (久 + 剩 if 總 else 剩) * 倍
+    return (str(答數), f'{先} 先做 {久}/{全}，合做剩下的用 (1 - {久}/{全}) / ({率}) = {剩} {單}' + (f'，共 {久} + {剩} {單}' if 總 else ''))
+
 def 答(題: str) -> tuple:
+    if _有('接手動作', 題) and (分段 := _分段(題)):
+        return 分段
     if not (得 := _認(題)):
         return (None, '')
     問, 出, 幾人, 身 = 得

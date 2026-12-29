@@ -19,6 +19,9 @@ class 條件不夠(Exception):
     pass
 
 @lru_cache(None)
+def 說多大的字(小的: bool) -> set:
+    return {w for w, 性 in _詞['比大小'].items() if 性 == 'area' and (w in _詞['比較小']) is 小的}
+
 def 是缺口(字: str) -> bool:
     return 字 in _詞['缺口']
 
@@ -506,10 +509,12 @@ class _句:
             return False
         if 後[0] == 'rest' and len(後) == 2:
             後 = 後[1:]
-        if self.單句 and len(後) == 1:
-            self.圍對 = _單數(後[0])
+        部分 = {'side', 'sides', 'half', 'part', 'section', 'portion', 'length', 'width', 'top', 'bottom'}
+        整名 = 1 <= len(後) <= 3 and (not set(後) & 部分)
+        if self.單句 and (len(後) == 1 or (整名 and any((x[0] != '字' for x in self.記)))):
+            self.圍對 = _單數(後[-1])
             return False
-        return not (_是名(後[0]) in self.已有 and len(後) == 1)
+        return not (整名 and _是名(後[-1]) in self.已有)
 
     def 圖上(self, p):
         if self.是(p, 'on') and self.是(p + 1, 'the', 'a', 'this') and self.是(p + 2, 'map'):

@@ -188,6 +188,7 @@ class 份(一種):
         事們, 份們, 要 = _兩種都不是(事們, 份們, 要, 看)
         群們 = dict.fromkeys(((f[3], f[4]) for f in 份們))
         事們 = [_也是一份(f, 份們, 群們, 看) for f in 事們]
+        事們 = _盒外的也在那群(事們, 群們, 看)
         事們 = _說了兩次定全部(事們, 群們, 看)
         事們 = _其餘幾個定全部(事們, 群們, 看)
         事們 = _兩半湊全部(事們, 群們, 要, 看)
@@ -221,6 +222,20 @@ class 份(一種):
         if (f[5].lower() in 占位讀者._表['空的'] or 看.原形(f[5].lower()) in 事實_率._倒空字()) and any((g[0] == '率' and f[4] in g[3:5] for g in 看.帳.事實)) and (not any((o == f[4] for _, o in 看.帳格(要)))):
             return f'{看.叫(f[4])} 有 {f[6]} 個是 {f[5]} 的，裡面的還不會扣'
         return None
+
+def _盒外的也在那群(事們: list, 群們, 看) -> list:
+    import 事實_量
+    for 主, 物 in 群們:
+        有 = {o for g in 事們 if g[0] == '量' and g[3] == 主 for o in [g[4]]}
+        細 = [o for o in 事實_量.盒外的也算(主, 物, 有, 看) if o != 物]
+        if not 細 and (not any((拿(g[0]).搬東西 for g in 事們))):
+            樣們 = {str(g[5]).lower() for g in 事們 if g[0] == '份'}
+            細 = [o for o in 有 if o != 物 and o in 看.提過 and (' of ' not in 看.叫(o)) and 看.叫(o).lower().endswith(' ' + 看.叫(物).lower()) and (not {*看.叫(o).lower().split()[:-1]} & 樣們)]
+        合 = [g for g in 事們 if g[0] == '量' and g[3] == 主 and (g[4] in (物, *細))]
+        if 細 and len(合) == len(細) + 1 and all((re.fullmatch('\\d+', str(g[5])) for g in 合)):
+            全 = next((g for g in 合 if g[4] == 物))
+            事們 = [[*g[:5], str(sum((int(x[5]) for x in 合))), *g[6:]] if g is 全 else g for g in 事們 if g is 全 or g not in 合]
+    return 事們
 
 def 上一份(物: str, 份們, 提過) -> tuple:
     名 = 提過[物].字.lower() if 物 in 提過 else ''

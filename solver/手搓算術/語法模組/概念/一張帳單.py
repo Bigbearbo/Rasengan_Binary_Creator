@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 from fractions import Fraction as F
 import 買賣對得上
+from 基本.查 import 用處的字
+_時段 = 用處的字('一天裡的時段') - {'noon'}
 _不記 = re.compile("(?i)%|\\b(?:unit cost|cost price|selling price|at a (?:loss|profit|gain)|percent|half|halved|all but|twice|doubl\\w*|tripl\\w*|times as|discount\\w*|mix(?:ed|ture)|measures?|length|width|perimeter|area|long|wide|under|over \\d+ dollars|coupon|(?<!paying )off|free|sale|more|less|fewer|cheaper|average|split|share[sd]?|instead|except|unless|not|n't|never|another|other|second|return(?:s|ed)?|lost|increased?|decreased?|rose|risen|reduced|raised?|tip|interest|first|additional|borrow\\w*|owes?|if (?:he|she|they|it) had|would have)\\b")
 _每後 = re.compile('(?i)^\\s*(?:dollars?|cents?)?,?\\s*(?:(?:per|an?|for (?:each|every|an?|one|1)|each|every|1) (?!and\\b|or\\b|for\\b|to\\b|at\\b|in\\b|on\\b|from\\b)(?P<單>[a-z]+)|each|apiece)\\b')
 _找回 = re.compile('(?i)^\\$? ?[\\d.]*\\s*(?:dollars?)?\\s*(?:in|of|worth of|as)? ?change\\b|^\\$? ?[\\d.]*\\s*(?:dollars?)? back\\b')
@@ -563,7 +565,7 @@ def _一張(題: str, 問一題) -> str:
     if 帳['每']:
         if not 目.問錢.search(問) or 沒價 or 缺數 or 沒數 or (帳['手上'] is not None) or 收的 or (not (要 := 目.週期問(問, 問讀))) or (not (一 := 加(單子))):
             return ''
-        return 目.換期(一, 'day' if 帳['每'] in ('morning', 'evening', 'night', 'afternoon') else 帳['每'], None, 要, 先.寫)
+        return 目.換期(一, 'day' if 帳['每'] in _時段 else 帳['每'], None, 要, 先.寫)
     if 沒價 or 缺數 or 沒數 or 問讀['每'] or (any((x[2] not in (None, 1) for x in 問讀['時'])) and (not _那些.search(問))):
         return ''
     if len(名們) + len(收的) < 1:

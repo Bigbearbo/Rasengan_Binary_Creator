@@ -924,6 +924,9 @@ def _拆句(句: str, 第幾句: int) -> list:
         return 段們
     if 一共讀者.整句一起說(句):
         return 段們
+    import 形狀的邊
+    if 形狀的邊.讀(句):
+        return 段們
     for 名 in 字表()['拆句們']:
         段們 = [y for x in 段們 for y in _再拆(x, _叫拆的(名, x.文), 名.split(':')[0])]
     出, 數們 = ([], lambda 文: re.findall('\\d+(?:\\.\\d+)?', 文))
@@ -2211,25 +2214,36 @@ _換了可退 = ('文法還原:都還沒做', '文法還原:做成了')
 
 def _其餘先換(題: str) -> tuple:
     import 題文正規
-    from 概念 import 一句講幾件, 其餘幾個
+    from 概念 import 一句講幾件, 其餘幾個, 每一個裡面壞幾個
     句們 = 題文正規.切句(題)
     if 接基本行.中文題(題) or len(句們) < 2:
         return (題, [])
+    換記 = []
     try:
-        if (新 := [y for s in 句們[:-1] for y in 一句講幾件.先換(s)]) != 句們[:-1]:
+        新 = [y for s in 句們[:-1] for y in 一句講幾件.先換(s)]
+        if 新 != 句們[:-1]:
             句們 = [*新, 句們[-1]]
+            換記.append(語.行('選', '一句講幾件', ' '.join(句們), 題, 指揮))
             題 = ' '.join(句們)
     except Exception as e:
         記當掉('概念.一句講幾件:先換', 題, e)
+    try:
+        新, 新問 = 每一個裡面壞幾個.換(句們[:-1], 句們[-1])
+        if [*新, 新問] != 句們:
+            句們 = [*新, 新問]
+            換記.append(語.行('選', '每一個裡面壞幾個', ' '.join(句們), 題, 指揮))
+            題 = ' '.join(句們)
+    except Exception as e:
+        記當掉('概念.每一個裡面壞幾個:換', 題, e)
     try:
         描述, 帳, 來源 = 其餘幾個.換含來源(句們[:-1])
         描述, 問, 略去 = 其餘幾個.問那一群含依據(描述, 帳, 句們[-1], 句們[:-1]) if 帳 else (描述, 句們[-1], [])
         描述, 空的 = 其餘幾個.空的不用講(描述, 帳, 句們[-1], 來源, 句們[:-1])
     except Exception as e:
         記當掉('概念.其餘幾個:換', 題, e)
-        return (題, [])
+        return (題, 換記)
     丟 = [語.行('丟', s, '問的是其餘那幾個，這一段不算', 指揮) for s in 略去] + [語.行('丟', s, '空的，算其餘幾個的時候已經扣掉了', 指揮) for s in 空的]
-    return (' '.join([*描述, 問]), [*(語.行('選', '其餘幾個', 幾, 原, 指揮) for 原, 幾 in 帳), *丟]) if 帳 else (題, [])
+    return (' '.join([*描述, 問]), [*換記, *(語.行('選', '其餘幾個', 幾, 原, 指揮) for 原, 幾 in 帳), *丟]) if 帳 else (題, 換記)
 
 def _照原句(題: str, 用=None) -> dict:
     新, 記 = _其餘先換(題)
@@ -3114,10 +3128,14 @@ def _答(題: str, 描述: list, 問句: str, 果: dict, 用: list) -> dict:
     if (全 := _補問什麼(問句, 果['行們'])) != 問句:
         吃了.append(語.行('丟', 問句, f'換成 {全}（前面只說過這一種東西）', 指揮))
         問句 = 全
+    問句 = 問句換說法.裝滿放後面(問句)
     空句 = 問句轉換(問句, ' '.join(描述))
     if 空句 and (not 接基本行.中文題(題)) and (沒走 := next(iter(問句換說法._沒走的(空句, 描述)), None)):
         吃了.append(語.行('丟', 空句, f'換成 {沒走[0]}（{沒走[1]}）', 指揮))
         空句 = 沒走[0]
+    if 空句 and 空句.startswith('There ') and (滿 := next(iter(問句換說法.裝滿幾個(空句, 描述)), None)):
+        吃了.append(語.行('丟', 空句, f'換成 {滿[0]}（{滿[1]}）', 指揮))
+        空句 = 滿[0]
     身字 = ' '.join(描述).lower()
     if 空句 and re.search('\\bx dollars?\\b', 空句) and re.search('\\bcents?\\b', 身字) and (not re.search('\\$|\\b(?:dollars?|nickels?|dimes?|quarters?|penn(?:y|ies)|coins?|bills?)\\b', f'{身字} {原問.lower()}')):
         空句 = re.sub('\\bx dollars?\\b', 'x cents', 空句)

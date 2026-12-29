@@ -50,6 +50,8 @@ def 拆(句: str, 回條們=()) -> list:
             if ' ' not in 底字 and ' of ' not in 句[先[-1].起:先[-1].迄]:
                 稱 = ' '.join([*句[先[-1].起:先[-1].迄].split()[:-1], 底字])
             頭, 尾 = (值起 - len(re.search('(?: (?:for|at|with))? $', 句[:值起])[0]), re.match('.{0,12}?' + re.escape(底字), 句[值迄:]))
+            if not 錢 and re.search('\\band(?: [a-z]+)?$', 句[:頭]):
+                continue
         剪.append((頭, 值迄 + (尾.end() if 尾 else 0)))
         值 = 句[值起:值迄]
         if 源[4] == '整筆':

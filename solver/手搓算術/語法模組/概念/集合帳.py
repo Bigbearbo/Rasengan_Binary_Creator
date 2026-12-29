@@ -1304,6 +1304,8 @@ class 記:
                 中.append(c)
             elif not any((x.原 == 名 for x in self.本.卡們 for 名, _ in 問們)):
                 不算.append(c)
+        裝著 = [c for c in 中 if c.型 not in ('人', '一群人') and (not any((c.原 == 名 for 名, _ in 問們))) and any((x.在 is c and x in 中 for x in self.本.卡們))]
+        中 = [c for c in 中 if c not in 裝著]
         if 哪 and len(哪) == 1 and (哪[0].型 != '人') and (哪[0].主 is not None) and any((c.在 is 哪[0].主 and c.搬的 and (哪[0] not in c.待過) and (算(c) is not False) and (not c.走了) for c in self.本.卡們)):
             return (None, f'{哪[0].主.原} 又拿到的 {叫} 在不在裡面，沒說')
         if 剩 and 哪 and (len(哪) == 1) and 哪[0].不好說:

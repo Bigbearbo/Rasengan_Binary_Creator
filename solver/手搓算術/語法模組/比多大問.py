@@ -14,10 +14,11 @@ def 換(問句: str) -> list:
     if (m := re.fullmatch('(?i)what is the difference (?:between|in) (?:their (?P<甲>[a-z]+)|(?:the )?[a-z]+ (?:of|between) (?P<乙>.+))', 問)):
         二 = (m['乙'] or '').split(' and ')
         return [f"the difference in {量} between {(' and '.join(二) if len(二) == 2 else 'the two things')} is ¿"] if 量 and (m['甲'] or len(二) == 2 or re.match('(?i)(?:the )?(?:two|both) ', m['乙'])) else []
-    if not (m := re.fullmatch('(?i)how (?:much|many (?P<單>(?:square |cubic )?[a-z]+)) (?P<比>[a-z]+)(?: in (?P<量>[a-z]+))? (?:is|are) (?P<甲>.+?)(?: than (?P<乙>.+?))?(?: in (?P<單二>(?:square |cubic )?[a-z]+))?', 問)) or m['比'].lower() not in 比:
+    m = re.fullmatch('(?i)how (?:much|many (?P<單>(?:square |cubic )?[a-z]+)) (?P<比>[a-z]+)(?: in (?P<量>[a-z]+))? (?:is|are) (?P<甲>.+?)(?: than (?P<乙>.+?))?(?: in (?P<單二>(?:square |cubic )?[a-z]+))?', 問) or re.fullmatch('(?i)how many (?P<比>more|less|fewer|greater) (?P<單>(?:square |cubic )?[a-z]+) (?:is|are) (?P<甲>.+?)(?: than (?P<乙>.+?))?', 問)
+    if not m or m['比'].lower() not in 比:
         return []
     量 = 量 or 比[m['比'].lower()]
-    單 = m['單'] or m['單二'] or ''
+    單 = m['單'] or m.groupdict().get('單二') or ''
     if not 量:
         return []
     甲, 乙 = (_東西(m['甲']), _東西(m['乙']) if m['乙'] else '')
@@ -30,7 +31,10 @@ def 換(問句: str) -> list:
     return [f"the difference in {量} between {兩} is ¿{(' ' + 單 if 單 else '')}"]
 
 def 方向(問句: str) -> int:
-    m = re.match('(?i)how (?:much|many (?:square |cubic )?[a-z]+) ([a-z]+)\\b.* than ', re.sub('\\s+', ' ', 問句.strip()))
-    if not m or m[1].lower() not in 法._詞['比大小']:
+    m = re.match('(?i)how (?:much|many (?:square |cubic )?[a-z]+) ([a-z]+)\\b.* than |how many (more|less|fewer|greater) (?:square |cubic )?[a-z]+\\b.* than ', re.sub('\\s+', ' ', 問句.strip()))
+    if not m:
         return 0
-    return -1 if m[1].lower() in 法._詞['比較小'] else 1
+    g = (m[1] or m[2]).lower()
+    if g not in 法._詞['比大小']:
+        return 0
+    return -1 if g in 法._詞['比較小'] else 1

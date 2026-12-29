@@ -40,12 +40,19 @@ def 讀(行們) -> list:
             return [語.行('抽', 名[0].原, 1, ' '.join((str(p.值) for p in 數)), ' '.join((str(p.位) for p in 數)))]
         if {*字表['骰子']} & set(原) and set(原) & set(_擲):
             面 = [p for p, 後 in zip(片, 片[1:]) if p.種 == '數' and 後.字.startswith(字表['面'][0])]
-            其他 = [p for p in 片 if p.種 == '數' and p not in 面]
+            標號 = set()
+            if len(面) == 1:
+                for i in range(len(片) - 3):
+                    if 片[i].原 == 'number' and 片[i + 1].種 == '數' and (片[i + 1].值 == 1) and (片[i + 2].字 in ('through', 'to')) and (片[i + 3].種 == '數') and (片[i + 3].值 == 面[0].值):
+                        標號.update(片[i:i + 4])
+                        break
+            其他 = [p for p in 片 if p.種 == '數' and p not in 面 and (p not in 標號)]
             if len(面) != 1 or any((p.值 != 1 for p in 其他)):
                 raise _不懂('骰子幾面、擲幾次，沒讀到')
-            if (怪 := [p.字 for p in 片 if p.種 in ('字', '詞', '動') and p.原 not in (*_擲, *_平常, *字表['骰子'], *字表['面'], 'time') and (p.字 not in (*字表['隨便'], *字表['面']))]):
+            if (怪 := [p.字 for p in 片 if p not in 標號 and p.種 in ('字', '詞', '動') and (p.原 not in (*_擲, *_平常, *字表['骰子'], *字表['面'], 'time')) and (p.字 not in (*字表['隨便'], *字表['面']))]):
                 raise _不懂('不知道骰子是不是每一面都一樣：' + ' '.join(怪))
-            return [語.行('骰', 面[0].值, 1, ' '.join((str(p.值) for p in (*面, *其他))), ' '.join((str(p.位) for p in (*面, *其他))))]
+            用數 = (*面, *(p for p in 標號 if p.種 == '數'), *其他)
+            return [語.行('骰', 面[0].值, 1, ' '.join((str(p.值) for p in 用數)), ' '.join((str(p.位) for p in 用數)))]
     except _不懂 as e:
         return [語.行('不懂', 我, str(e), '')]
     return []
@@ -78,14 +85,16 @@ def _讀問(片, 字, 原) -> list:
         raise _不懂('問的不是機率是多少')
     k = next((i for i, w in enumerate(原) if w in _問)) + 1
     前 = 字[:k - 1]
-    if [w for w in 前 if w not in ('what', 'is', 'the') and (not 拔問.是問(w + ' it.'))]:
+    if [w for w in 前 if w not in ('what', 'is', 'the', 'percent', 'percentage') and (not 拔問.是問(w + ' it.'))]:
         raise _不懂('機率前面還說了別的')
     餘 = 片[k:]
     if (都 := [p.字 for p in 餘 if p.種 == '幾個都要']):
         raise _不懂(f'說的是 {都[0]}，不只抽一個')
-    成 = ''
+    成 = '%' if any((w in ('percent', 'percentage') for w in 前)) else ''
+    if len(餘) >= 2 and [p.字 for p in 餘[:2]] in (['in', 'percent'], ['in', 'percentage']):
+        成, 餘 = ('%', 餘[2:])
     for i, p in enumerate(餘):
-        if p.字 == 'as' and [q.字 for q in 餘[i + 1:]] in (['a', 'percent'], ['a', 'percentage'], ['a', 'fraction'], ['percent']):
+        if p.字 in ('as', 'in') and [q.字 for q in 餘[i + 1:]] in (['a', 'percent'], ['a', 'percentage'], ['a', 'fraction'], ['percent'], ['percentage']):
             成 = '' if 餘[-1].字 == 'fraction' else '%'
             餘 = 餘[:i - 1] if i and 餘[i - 1].字 in 字表['寫成'] else 餘[:i]
             break
@@ -109,6 +118,11 @@ def _讀問(片, 字, 原) -> list:
         if not 餘 or 餘[0].字 != 'of':
             raise _不懂('機率後面讀不懂')
         動 = next((i for i, p in enumerate(餘) if p.原 in (*_抽, *_落, *_擲)), None)
+        if 動 is None and len(餘) > 1:
+            try:
+                return [語.行('求機率', 是, _點(餘[1:]), '點', 成, *_用(餘[1:]))]
+            except _不懂:
+                pass
         if 動 != 1:
             raise _不懂('怎麼抽的，沒讀到')
         樣, 物 = (餘[動 + 1:], '')
@@ -132,7 +146,7 @@ def _用(片) -> tuple:
     return (' '.join((str(p.值) for p in 數)), ' '.join((str(p.位) for p in 數)))
 
 def _點(片) -> str:
-    字 = [p.字 for p in 片 if p.字 not in (*數詞.冠, 'the', 'number', 'that', 'is')]
+    字 = [p.字 for p in 片 if p.字 not in (*數詞.冠, 'the', 'number', 'that', 'is', *字表['結果'])]
     數 = [p.值 for p in 片 if p.種 == '數']
     if 字 in (['even'], ['odd']):
         return 字表['奇偶'][字[0]]

@@ -49,14 +49,22 @@ def _問裡說同一群(問: str, 名: str, 幾: int) -> bool:
     return bool((m := re.search(f'\\ball (?:the )?(?P<幾>[\\w-]+) {群}\\b', 問))) and _數字(m['幾']) == 幾
 
 def _一句短(句: str) -> dict:
+    if re.search(_合, 句):
+        return None
+    '→ {名, 幾, 一個, 人}（只說有幾個的那句，一個 是空的）；看不懂、還說了別的數 → None'
     import 接基本行
     from . import 每
     行 = list(接基本行.基本行(句))
     詞 = {d['號']: d for d in 語.取欄(行, '詞')}
     if not any((d['哪種'] == '每一個' for d in 語.取欄(行, '用處'))):
         數們 = [d for d in 語.取欄(行, '數') if d['值'] not in ('1', 'a', 'an')]
-        if len(數們) != 1 or not 數們[0]['值'].isdigit() or 數們[0]['跟'] not in 詞 or (句[:int(數們[0]['位'])] not in ('', 'There are ', 'There were ')):
+        if len(數們) != 1 or not 數們[0]['值'].isdigit() or 數們[0]['跟'] not in 詞:
             return None
+        if 句[:int(數們[0]['位'])] not in ('', 'There are ', 'There were '):
+            物, 動們 = (詞[數們[0]['跟']], [d for d in 語.取欄(行, '動') if d['情形'] in ('發生', '沒說')])
+            if len(動們) != 1 or 物['型別'] == '時間' or (not 物['位']) or (句[int(物['位']) + len(物['原字']):] != '.') or (len([m for m in re.findall('[\\w-]+', 句) if _數字(m) is not None]) != 1):
+                return None
+            return {'名': 物['原形'], '幾': int(數們[0]['值']), '一個': '', '人': False, '做': 動們[0]['原形']}
         return {'名': 詞[數們[0]['跟']]['原形'], '幾': int(數們[0]['值']), '一個': '', '人': False}
     try:
         吃 = 每.吃(行)
@@ -68,7 +76,7 @@ def _一句短(句: str) -> dict:
     底 = 吃[1]['底']
     幾 = [int(d['值']) for d in 語.取欄(行, '數') if d['跟'] == 底 and d['值'].isdigit()]
     別的 = [m for m in re.finditer('\\b[\\w-]+\\b', 一) if _數字(m[0]) is not None and (not _接時間(一[m.end():]))]
-    if len(別的) > 1:
+    if len(別的) > 1 and (not re.match(f"An? (?:[a-z]+ )?{re.escape(詞[底]['原形'].split()[-1])} (?:has|had|holds|held|contains|contained) [\\w-]+ [a-z ]+(?:, [\\w-]+ [a-z ]+)*,? and [\\w-]+ [a-z ]+\\.$", 一)):
         return None
     return {'名': 詞[底]['原形'], '幾': 幾[0] if len(幾) == 1 else None, '一個': 一, '人': 詞[底]['型別'] in ('人', '一群人')}
 
@@ -117,9 +125,28 @@ def _問一個(問: str, 名們: set, 幾: int, 前面: str='') -> tuple:
         return ('', False)
     return (新, True)
 
+def _同樣幾個(身: list, 問: str) -> dict:
+    m = re.match('(?P<前>[Hh]ow many [a-z ]+?(?: are| were)?(?: there)? (?:in|on|inside) )(?P<幾>[\\w-]+) (?:(?:identical|such|similar|of these|of those|full) )?(?P<群>[a-z]+)(?P<後> altogether| in total| in all)?\\?$', 問)
+    幾 = _數字(m['幾']) if m else None
+    名 = 詞形.單(m['群']) if m else ''
+    if not 幾 or 幾 < 2 or sum((bool(re.match(f'(?:An?|One|Each|Every) (?:[a-z]+ )?{re.escape(名)} ', s)) for s in 身)) != 1 or any((re.search(f"\\b(?:\\d+|the|other) (?:[a-z]+ )?{re.escape(m['群'])}\\b", s) for s in 身)):
+        return {}
+    身 = [re.sub('^(?:Each|Every) ', 'A ', s) if re.match(f'(?:Each|Every) (?:[a-z]+ )?{re.escape(名)} ', s) else s for s in 身]
+    return {'問什麼': _叫法一樣([*身, f"{m['前']}the {名}?"]), '乘': str(幾), '問做過的': False}
+
+def _問做的那些(問: str, 件們: list) -> str:
+    做 = {(d['做'], d['名']) for d in 件們 if d.get('做')}
+    m = re.match('(?P<頭>[Hh]ow many [a-z]+(?: of [a-z]+)?(?: [a-z]+)?) (?:(?:are|were) (?P<被>[a-z]+)|(?:does|did|do) (?:the |an? )?[A-Za-z]+(?: [a-z]+)? (?P<主動>[a-z]+))(?P<後> altogether| in total| in all)?\\?$', 問)
+    if len(做) != 1 or not m or 詞形.動詞原形(m['被'] or m['主動']) != next(iter(做))[0]:
+        return 問
+    return f"{m['頭']} are in the {詞形通用.生(next(iter(做))[1], 'n', '複')}?"
+
 def 要先求(題: str) -> dict:
     import 題文正規
     *身, 問 = 題文正規.切句(題) or ['']
+    問 = re.sub('\\bindividual (?=[a-z]+s\\b)', '', 問) if not re.search('\\bindividual\\b', ' '.join(身)) else 問
+    if (同樣 := _同樣幾個(身, 問)):
+        return 同樣
     if not 身 or not 問.endswith('?'):
         return {}
     件們, 幾們 = ([], set())
@@ -143,6 +170,7 @@ def 要先求(題: str) -> dict:
     if any((not d['一個'] and (not any((_同群(d['名'], x['名'], 人們 | {d['名']} if x['人'] else set()) for x in 有))) for d in 件們)):
         return {}
     名們 = {d['名'].split()[-1] for d in 有}
+    問 = _問做的那些(問, 件們)
     出 = []
     for i, d in enumerate(有):
         一 = d['一個']
@@ -159,6 +187,8 @@ def 要先求(題: str) -> dict:
         return {}
     for 名 in 名們:
         新問 = re.sub(f'\\bthe {名}\\b', f'the {頭.split()[-1]}', 新問)
+    if not 有[0]['人'] and re.match(f'An? (?:[a-z]+ )?{re.escape(頭.split()[-1])} (?:has|had|holds|held|contains|contained) ', 出[0]):
+        新問 = re.sub(' are there\\?$', f' are in the {頭.split()[-1]}?', 新問)
     import 接基本行
     動 = lambda x: {d['原形'] for d in 語.取欄(接基本行.基本行(x), '動')} - {'have', 'be'}
     做的 = {v for x in 出 for v in 動(x)}

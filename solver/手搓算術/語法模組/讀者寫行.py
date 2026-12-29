@@ -42,6 +42,9 @@ def 數們(句: str) -> list:
         if not any((a <= m.start() < b for a, b in 蓋)):
             出.append(數字(m.start(), 組們[m.start()]['原字'] if m.start() in 組們 else m[0], 'x' if m[0] == 'x' else None))
     出 += [數字(m.start(), m[0], '0') for m in re.finditer('\\b[Nn]o(?= (?!more\\b|longer\\b)[a-z]+s\\b)', 句)]
+    if any((n.字.lower() == 'another' for n in 出)):
+        一個 = {d['位'] for d in 語.取欄(接基本行.基本行(str(句)), '數') if d['值'] == '1' and d['原字'].lower() == 'another'}
+        出 = [n._replace(值='1') if str(n.位) in 一個 else n for n in 出]
     return sorted(出)
 
 def 幾枚(句: str, n):

@@ -62,7 +62,18 @@ def 基本行(句: str) -> tuple:
         from 基本.中文 import 讀 as 中文
         return tuple(中文.基本(句))
     import 基本
-    return tuple(基本.讀(句))
+    行們 = tuple(基本.讀(句))
+    if 'another' not in 句.lower().split():
+        return 行們
+    候選 = {d['號'] for d in 語.取欄(行們, '詞') if d['單複'] == '單'}
+    候選 &= {d['誰'] for d in 語.取欄(行們, '角') if d['角色'] == '受' and d['依據'] == '受詞'}
+    候選 -= {d['跟'] for d in 語.取欄(行們, '數')}
+    補 = [d for d in 語.取欄(行們, '提到') if d['號'] in 候選 and d['怎麼'] == '另外' and (d['憑'].lower() == 'another')]
+    if not 補:
+        return 行們
+    位們 = {d['位'] for d in 補}
+    留 = [s for s in 行們 if not (s.startswith(('修｜', '用處｜')) and s.split('｜')[-2] in 位們)]
+    return tuple(留 + [語.行('數', '1', d['憑'], d['位'], d['號'], '幾個', '認數') for d in 補])
 
 def 挑成(句: str, 位: int, 字: str) -> str:
     from 基本 import 多義的

@@ -89,5 +89,17 @@
  "問誰": "\\bhow (?:many [a-z]+|much time|long) (?:would|does|will|do|did|can|could) (?:it take )?(?P<誰>.+?) (?:alone|need|take|require|to|by|on|working)\\b",
  "分不了的事": "\\b(?:boil\\w*|bak(?:e|es|ing)|roast\\w*|dry|dries|driv(?:e|es|ing)|walk(?:s|ing)?|travel\\w*|fly|flies|ride|rides|runs? (?:a |the |\\d+ ?)?(?:miles?|races?|laps?|kilometers?|meters?)|reads?|reading|watch\\w*|movie|concert|songs?|sings?|singing|sleeps?|charges?|swims?|bikes?)\\b",
  "問另一個": "\\bthe (?:other|second|first)(?: one| [a-z]+)? (?:need|take|require)\\b|\\bfor the (?:other|second|first)\\b",
- "省了單位": "(?P<頭>\\b\\d+ (?P<單>hours?|minutes?|days?)\\b[^.?]*?,? (?:and|while|but|whereas) (?:[A-Z][a-z]+|the [a-z]+|another(?: [a-z]+)?|his [a-z]+|her [a-z]+) (?:needs|takes|requires|would need|would take) (?P<數>\\d+))(?=[.,?])"
+ "省了單位": "(?P<頭>\\b\\d+ (?P<單>hours?|minutes?|days?)\\b[^.?]*?,? (?:and|while|but|whereas) (?:[A-Z][a-z]+|the [a-z]+|another(?: [a-z]+)?|his [a-z]+|her [a-z]+) (?:needs|takes|requires|would need|would take) (?P<數>\\d+))(?=[.,?])",
+ "接手動作": "\\b(?:joins?|joined|help)\\b",
+ "接下來": [
+  "then",
+  "before",
+  "next",
+  "later"
+ ],
+ "中斷": "\\b(?:not|never|no|after|without|instead|only|stops?|leaves?|breaks?|unless|if|neither|nor|or|until)\\b",
+ "各自工時": "(?P<人>[A-Z][a-z]+) (?i:can|could) (?P<做>[a-z]+) (?i:a|an|the|the same) (?P<物>[a-z]+) (?i:in)\\s*",
+ "還要多久": "\\b(?:more|additional|longer|further)\\b",
+ "從頭算": "\\b(?:in total|in all|altogether|from the (?:start|beginning))\\b",
+ "同做收尾": "(?i:how (?:many (?:(?:more|additional) )?(?P<問單>[a-z]+)(?: (?:more|in total|in all))?|long(?:er)?) (?:will|does|would) it take (?:them |both of them )?to (?:finish|complete)(?: the (?P<物>[a-z]+)| it)?(?: together)?(?: from the (?:start|beginning)| in total| in all| altogether)?[?])"
 }

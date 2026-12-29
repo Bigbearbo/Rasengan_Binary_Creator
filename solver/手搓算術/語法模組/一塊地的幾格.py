@@ -10,18 +10,24 @@ import 一塊地的兩格
 import 拔問
 import 補空格
 import 數詞
-_長度 = '(?:meters?|feet|foot|yards?|inch(?:es)?|centimeters?|cm|kilometers?|miles?|m|ft)\\b'
+
+@lru_cache(None)
+def _長度詞() -> frozenset[str]:
+    from 單位 import 表 as 單位表
+    t = 單位表.fixed_table()
+    return frozenset([w for w, u in t.by_word.items() if u.dim.startswith('長度') and w.isascii()] + [k for k, v in t.after_number.items() if (u := t.lookup(v)) and u.dim.startswith('長度')] + ['ft'])
+_長度 = '(?:' + '|'.join(sorted(_長度詞(), key=len, reverse=True)) + ')\\b'
 _數字 = '\\d[\\d,]*(?:\\.\\d+)?(?:/\\d+)?'
 
 @lru_cache(None)
 def _字() -> dict:
     d = json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))
-    return {k: frozenset(v) if isinstance(v, list) else v for k, v in d.items() if k != '說明'}
+    return {k: (frozenset(v) | _長度詞() if k == '小字' else frozenset(v)) if isinstance(v, list) else v for k, v in d.items() if k != '說明'}
 
 @lru_cache(None)
 def _換數() -> tuple:
     表 = {**{k: str(v) for k, v in 數詞.一到(20).items() if k not in ('one', 'two')}, 'half': '1/2', 'triple': '3 times', 'double': '2 times', 'twice': '2 times'}
-    return (re.compile('(?i)\\b(?:' + '|'.join(表) + ')\\b(?= (?:times|as|its|the|of|meters?|feet|inches|yards|centimeters)\\b)|\\btwo(?= times\\b)'), {**表, 'two': '2'})
+    return (re.compile(f"(?i)\\b(?:{'|'.join(表)})\\b(?= (?:(?:times|as|its|the|of)\\b|{_長度}))|\\btwo(?= times\\b)"), {**表, 'two': '2'})
 
 def _形(字們: list) -> str:
     們 = {_字()['形'][w] for i, w in enumerate(字們) if w in _字()['形'] and (not (w == 'square' and i + 1 < len(字們) and re.fullmatch(_長度, 字們[i + 1])))}
@@ -132,7 +138,7 @@ def 照題(句們: list) -> list:
     要 = '兩格' if 兩格 else 形 and _問哪格(問, 形, 'equilateral' in 字們, 'isosceles' in 字們)
     if not 要 or (要 != '兩格' and 形 == 'square' and re.search('(?i)\\bsides\\b[^.?]*\\b(?:add|adds|sum|total|together|combined|altogether)\\b|\\b(?:sum|total|combined|altogether)\\b[^.?]*\\bsides\\b', 文)):
         return 句們
-    名 = {w for a in re.finditer('(?i)\\b(?:rectangular|square|triangular|trapezoidal) (?!(?:meters?|feet|foot|inch|inches|yards?|centimeters?|miles?|kilometers?|cm|m|ft)\\b)([a-z]+)(?: ([a-z]+))?', 文) for w in (a[1], a[2] or '')}
+    名 = {w for a in re.finditer(f'(?i)\\b(?:rectangular|square|triangular|trapezoidal) (?!{_長度})([a-z]+)(?: ([a-z]+))?', 文) for w in (a[1], a[2] or '')}
     人名 = {w.lower() for w in re.findall('\\b[A-Z][a-z]+\\b', 文) if 補空格._性別(w)} | {w.lower() for w in re.findall('(?:^|\\. )([A-Z][a-z]+) (?:walk|use|need|put|take)s?(?:ed|d)?\\b', 文)}
     if {w for w in 字們 if w not in _字()['小字'] | {*拔問._字()['命令']} and w not in _字()['形'] and (w not in 名 | 人名) and (not any((w in _字()[k] for k in ('長', '寬', '周長', '面積', '邊', '底', '高', '多', '少'))))}:
         return 句們
