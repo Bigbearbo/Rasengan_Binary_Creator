@@ -341,6 +341,27 @@ def gold_split(gold):
     return m.group(1), m.group(2).strip() or None
 
 
+def _radical_key(text):
+    """單值的符號及平方；數字只用有理數，避免浮點截尾。"""
+    from fractions import Fraction
+    s = str(text).strip().replace("−", "-")
+    if len(s) > 128:
+        return None
+    number = r"[0-9]+(?:/[0-9]+|\.[0-9]+)?"
+    root = re.fullmatch(rf"([+-]?)({number})?\s*√(?:([0-9]+)|\(({number})\))", s)
+    try:
+        if root:
+            coefficient = Fraction(root[2] or 1)
+            squared = coefficient ** 2 * Fraction(root[3] or root[4])
+            return (root[1] == "-" and squared != 0, squared)
+        if re.fullmatch(rf"[+-]?{number}", s):
+            value = Fraction(s)
+            return (value < 0, value ** 2)
+    except (ValueError, ZeroDivisionError):
+        return None
+    return None
+
+
 def _same(ans, gold):
     """12-16：分數答案寫成「544/5 (≈108.8)」（半形括號＋≈），舊版只切全形「（」→ 對的答案被判錯；分數本身與 ≈ 後的小數都拿去比。
     12-21：標答帶單位只比數字（單位另欄對，見 驗證.py）。"""
@@ -348,6 +369,14 @@ def _same(ans, gold):
     if "&" in str(gold):
         return any(_same(ans, x) for x in str(gold).split("&") if not _may_refuse(x))
     s = str(ans)
+    if "√" in s or "√" in str(gold):
+        # 一個根式只有一個值，禁止回退到多答抽數字。
+        left, right = s.strip(), str(gold).strip()
+        if suffix := re.search(r"\s+[a-zA-Z]+$", right):
+            if left.endswith(suffix[0]):
+                left, right = left[:-len(suffix[0])], right[:suffix.start()]
+        a = _radical_key(left)
+        return a is not None and a == _radical_key(right)
     cands = {s.split("（")[0].strip(), s.split(" (")[0].strip()}
     m = re.search(r"≈\s*(-?[\d.,]+)", s)
     if m:
