@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from 事實種類 import 一種, 分不清, 登記
+from 事實種類 import 一種, 分不清, 登記, 題目沒說
 
 @登記
 class 加總(一種):
@@ -54,6 +54,21 @@ class 加總(一種):
         for 人, 物 in self.帳格(要[3:]):
             處們 = dict.fromkeys((p for f in 事們 for p, o in 看.帳格(f) if 人 == '外' and p != '外' and 看.同類(物, [o])))
             對 += [(p, 物) for p in 處們] or [(人, 物)]
+        if (問天 := 看.哪天(要)):
+            from 事實_量 import 各天各有, 另記
+            分日 = [各天各有(人, 物, 看) for 人, 物 in 對]
+            筆們 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[0] == '量' and str(g[5]) not in ('x', '-x')]
+            單筆們 = [[g for g in 筆們 if (人, 物) in 看.帳格(g)] for 人, 物 in 對]
+            有時段 = any(分日) or any((看.哪天(g) for 組 in 單筆們 for g in 組))
+            for i, ((人, 物), 天們, 同格) in enumerate(zip(對, 分日, 單筆們)):
+                if not 天們:
+                    if 有時段 and (len(同格) != 1 or not 問天 <= 看.哪天(同格[0])):
+                        return (None, 題目沒說(f'{看.叫(人)} 的 {看.叫(物)} 缺少指定時段的量'))
+                    continue
+                中 = [d for d in 天們 if 問天 <= set(d.split('、'))]
+                if len(中) != 1:
+                    return (None, 題目沒說(f'{看.叫(人)} 的 {看.叫(物)} 找不到唯一符合的時段'))
+                對[i] = (人, 另記(物, 看, 中[0]))
         return 看.加起來(對)
 
     def 入簿(self, 號, t, 參, 簿):

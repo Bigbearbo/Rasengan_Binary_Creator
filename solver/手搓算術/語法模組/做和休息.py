@@ -202,8 +202,17 @@ def _去旁枝(身: str, 問: str) -> str:
     身 = re.sub('(?i)(?:,\\s*)?\\b(?:at|paid)\\s+(?:\\d+|[a-z-]+)\\s+(?P<物>[a-z]+)\\s+(?:per|each|an?)\\s+(?:minute|hour|second)s?\\b', _去率, 身)
     return re.sub('\\s+', ' ', 身).strip()
 
+def _問哪段到哪段(題: str) -> bool:
+    from 時間速度讀者 import 端
+    m = re.search('(?i)\\b(?:from|between) (?:the )?([a-z]+) of (?:the )?([a-z -]+?) (?:to|and) (?:the )?([a-z]+) of (?:the )?([^?.]+)[?.]$', 題.strip())
+    if not m or (m[2].lower() == m[4].lower() and (not re.search(f'(?i)\\b{re.escape(m[2])}(?:s|ed)?\\b', 題[:m.start()]))):
+        return False
+    return all((端(w.lower()) in ('起', '止') for w in (m[1], m[3])))
+
 def 照題(題: str) -> str:
     import 題文正規
+    if _問哪段到哪段(題):
+        return 題
     身, 問, 扣 = _拆問(題)
     import 拔問
     _問總式 = f'(?i)(?:{拔問.命令式()}|what is) (?:the )?(?:total )?(?:elapsed )?time(?: in (?:minutes|hours))?[.?]?$'

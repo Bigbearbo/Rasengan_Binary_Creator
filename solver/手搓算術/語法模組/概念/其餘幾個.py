@@ -144,6 +144,27 @@ def 空的不用講(描述們: list, 帳: list, 問: str, 來源=(), 原句們=(
     改[哪:哪 + 1] = [後[0].upper() + 後[1:]] if 後 else []
     return (改, [句[:m.start('後')]])
 
+def 沒說那幾個有幾個(描述們: list, 帳: list, 問: str, 來源=(), 原句們=()) -> str:
+    if len(帳) != 1 or len(來源) != 1:
+        return ''
+    哪句, 名, 全, 剩, 候選, 料們 = 來源[0]
+    if len(候選) != 1 or len(描述們) != len(料們) or len(原句們) != len(描述們):
+        return ''
+    哪, (扣, 位) = 候選[0]
+    if 位 != 0 or 描述們[哪句] != 原句們[哪句]:
+        return ''
+    if re.search(f'(?i)\\b{re.escape(名)}s?\\b', 問):
+        return ''
+    m = re.match('(?i)^How many ([a-z]+)', 問)
+    if not m:
+        return ''
+    句 = 描述們[哪]
+    料 = _讀(句)
+    物們 = {d['原形'] for d in _讀(問)['詞'] if d['原字'].lower() == m[1].lower()}
+    if 物們 & {d['原形'] for d in 料['詞']} or len(料['數']) != 1 or (not 料['角']) or any((r['寫的'] not in ('是什麼樣', '那裡有') for r in 料['角'])):
+        return ''
+    return f'只說了另外 {扣} 個 {名} 的狀態（{句}），沒說那 {扣} 個裡面有幾個 {m[1]}'
+
 def 問那一群(描述們: list, 帳: list, 問: str) -> tuple:
     描述, 新問, _ = 問那一群含依據(描述們, 帳, 問)
     return (描述, 新問)

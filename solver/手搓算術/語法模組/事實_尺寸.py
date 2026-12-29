@@ -172,6 +172,8 @@ def _用量(要, 全, 看):
         if not 合模:
             return 單塊多大(指到[0], 單)
         值們 = [單塊多大(x, 單) for x in 指到]
+        if 合模 != 'both' and 值們.count(max(值們) if 合模 == 'max' else min(值們)) > 1:
+            raise 不接('兩塊一樣大，分不出比較大的是哪一塊')
         return sum(值們) if 合模 == 'both' else max(值們) if 合模 == 'max' else min(值們)
     if 要[0] in ('率', '移轉') or 要[5] == 'dollars':
         單 = ('錢', 'dollar', 1)
@@ -333,6 +335,8 @@ class _有尺寸(一種):
                     同類 = list(dict.fromkeys((f[3] for f in 事們 if f[0] == '尺寸' and f[3] in 看.提過 and (_頭(看, f[3], f) == _頭(看, 要[3], 要)))))
                     if len(同類) >= 2:
                         值們 = [F(_算(_當作問(目, 要[4], 要[5], 事們, 看), 事們, 看)) for 目 in 同類]
+                        if 值們.count(min(值們) if 小比 else max(值們)) > 1:
+                            return (None, '兩塊一樣大，分不出比較大的是哪一塊')
                         return (str(min(值們) if 小比 else max(值們)), '')
             原來, (要, 事們) = (事們, 每塊加起來.寫成整塊(要, 事們, 看))
             if 事們 is not 原來 and len(事們) == 1 and (事們[0][3:5] == 要[3:5]):

@@ -56,7 +56,7 @@ def 寫全(文: str) -> str:
         文 = re.sub('\\b(degrees?) (?:Celsius|Fahrenheit)\\b', '\\1', 文)
     if (尾 := re.search('(?i)\\bwhat (?:is|was|will)\\b[^.?!]*?(,? in ([a-z]+))\\?$', 文)) and (尾[2] == 'degrees' or _單位(尾[2])) and re.search(f'\\d {尾[2]}\\b', 文[:尾.start()]) and (not any(((u := _單位(w)) and 尾[2] != 'degrees' and (u.dim == _單位(尾[2]).dim) and (u.canon != _單位(尾[2]).canon) for w in re.findall('\\d ([a-z]+)', 文)))):
         文 = 文[:尾.start(1)] + '?'
-    文 = re.sub('(?<![\\w.-])(\\d+(?:\\.\\d+)?) (degrees?) below zero\\b', '-\\1 \\2', 文)
+    文 = re.sub('(?<![\\w./-])(\\d+(?:\\.\\d+|/\\d+)?) (degrees?) (below|above) zero\\b(?! degrees)', lambda m: ('-' if m[3] == 'below' else '') + m[1] + ' ' + m[2], 文)
     文 = re.sub('(\\d ?)(km|m)/(h|hr|s)\\b', lambda m: f"{m[1].rstrip()} {_單位(m[2]).english[1]} per {_單位({'h': 'hr', 's': 'sec'}.get(m[3], m[3])).english[0]}", 文)
     文 = re.sub(f'(?<![\\d./])(\\d+(?:\\.\\d+)?) ([A-Za-z]+)(?= (?!{_不是東西})([a-z]+))', 連, 文)
     文 = re.sub('(\\d[ -]?)(mL|ml|L|kg|g|mg|cm|mm|km|m|oz|lb|lbs)\\b(?!\\.\\d)', 全, 文)

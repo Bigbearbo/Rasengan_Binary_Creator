@@ -184,6 +184,20 @@ def _多講的(題: str, 事: list, v, 答) -> bool:
     樣們 = [w for 種, 內 in 那幾筆 for w in re.findall('"([a-z]+)"', 內) if 種 == '份']
     return bool(樣們) and len(樣們) == len(那幾筆) and (not re.search('\\b(?:left|remain\\w*|rest|other|others|not)\\b', 問)) and all((w not in 問 and (詞形.動詞還原(w) or ('', ''))[1] not in ('過', '分', 'ing') for w in 樣們))
 
+def _一樣大還問哪塊大(題: str, 事: list) -> bool:
+    import math
+    import 尺寸句
+    import 題文正規
+    問 = {*re.findall('[a-z]+', (題文正規.切句(題) or [''])[-1].lower())}
+    if not 問 & (尺寸句.說多大的字(True) | 尺寸句.說多大的字(False)):
+        return False
+    塊們 = {}
+    for 種, _, 內, 數 in 事:
+        if 種 == '尺寸' and len(數) == 1:
+            塊們.setdefault(內.split()[0], []).append(數[0])
+    大小 = [math.prod(x) for x in 塊們.values() if len(x) > 1]
+    return len(大小) == 2 and 大小[0] == 大小[1]
+
 def _旁邊東西的大小(題: str, 表: str, 事: list, v) -> bool:
     import 換成問的單位
     import 尺寸句
@@ -290,7 +304,9 @@ def 沒用到(題: str, r: dict, 再答, 新答=None) -> str:
             continue
         if len(格) == 1 and (not _問的是別的(題, 格[0][0], 那筆的人)) and _改掉答案不動(題, 格[0], r.get('答'), 再答):
             from 概念 import 圖形帳
-            if re.match(f' (?:{圖形帳._單})\\b', 題[格[0][1]:]) and re.search('(?i)\\b(?:area|perimeter|volume)\\b[^?]*\\?\\s*$', 題) or 圖形帳.答(題)[0] == str(r.get('答')):
+            if _一樣大還問哪塊大(題, 事):
+                return '兩塊一樣大，分不出比較大的是哪一塊'
+            if re.match(f' (?:{圖形帳._單})\\b', 題[格[0][1]:]) and re.search('(?i)\\b(?:area|perimeter|volume|square [a-z]+|cubic [a-z]+)\\b[^?]*\\?\\s*$', 題) or 圖形帳.答(題)[0] == str(r.get('答')):
                 return ''
             return f'題目說的 {格[0][2]} 讀到了，沒有用到'
     return ''

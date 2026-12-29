@@ -58,7 +58,7 @@ def 幾分之幾(q: str) -> str:
     低 = q.lower()
     if ' over ' not in 低 and (not any((w in 低 for w in ('th', 'ird', 'cond', 'irst')))) or re.search('(?i)\\b(?:digit|place|nearest|round(?:ed)?)\\b', q):
         return q
-    幾 = f'(?:\\d{{1,3}}|(?:{_詞})(?:[ -](?:{_位}))?)'
+    幾 = f"(?:\\d{{1,3}}|(?:{'|'.join(N.十)})[ -](?:{_位})|(?:{_詞}))"
     前 = f'(?i)(?<![\\w./-])(?:(?P<整>{幾}) and )?'
 
     def 換(m):
@@ -68,13 +68,29 @@ def 幾分之幾(q: str) -> str:
         母 = N.大分母值[尾.lower().replace(' ', '-')] if 尾 else int(_整值(m['分母']))
         if 尾 and bool(m['複']) != (子 > 1) or not 0 < 子 < 母:
             return m[0]
+        if not m['整'] and re.search('\\d\\s+$', q[:m.start()]):
+            return f', {子}/{母}'
+        if m['整'] and re.search('(?i)\\b(?:between|(?:sum|product|difference|ratio|quotient|average|mean) of)\\s+$', q[:m.start()]) and (not re.match('(?i)[^.!?;]*\\band\\b', q[m.end():])):
+            return m[0][:m.start('分子') - m.start()] + f'{子}/{母}'
         return (_整值(m['整'].lower()) + ' ' if m['整'] else '') + f'{子}/{母}'
     字們 = '|'.join(sorted((w.replace('-', '[- ]') for w in N.大分母值), key=len, reverse=True))
-    q = re.sub(f'{前}(?P<分子>{幾}|an?(?= [a-z -]+? of\\b))[ -](?P<分母字>{字們})(?P<複>s?)\\b(?!-)', 換, q)
+    q = re.sub('(?<=\\d)\\s+(?=, \\d+/\\d+)', '', re.sub(f'{前}(?P<分子>{幾}|an?(?= [a-z -]+? of\\b))[ -](?P<分母字>{字們})(?P<複>s?)\\b(?!-)', 換, q))
     return re.sub(f'{前}(?P<分子>{幾}) over (?P<分母>{幾})(?= of\\b)', 換, q)
 
+def 修格式(q: str) -> str:
+    import unicodedata
+    if any((unicodedata.category(c) == 'No' and '⁄' in unicodedata.normalize('NFKC', c) for c in q)):
+        q = re.sub('(\\d?)([\\u00bc-\\u00be\\u2150-\\u215e])', lambda m: (m[1] + ' ' if m[1] else '') + unicodedata.normalize('NFKC', m[2]).replace('⁄', '/'), q)
+    if '$' in q:
+        from 基本 import 換寫
+        for 起, 迄, 段們 in reversed(換寫.錢號在後(q)):
+            q = q[:起] + ''.join((x for x, _ in 段們)) + q[迄:]
+    if q.isupper() and len(re.findall('[A-Z]{2,}', q)) > 5:
+        q = re.sub('(?:^|(?<=[.?!] ))[a-z]|\\bi\\b', lambda m: m[0].upper(), q.lower())
+    return q
+
 def 點幾(q: str) -> str:
-    q = 幾分之幾(q)
+    q = 幾分之幾(修格式(q))
     if not re.search(f'(?i)\\b{_點}\\b', q):
         return q
     新, _, 拒因 = 正規(q)

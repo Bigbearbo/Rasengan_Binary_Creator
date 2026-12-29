@@ -95,6 +95,8 @@ def 拒答(因, 類, 來源, 表='') -> dict:
 
 def 解題(q: str) -> dict:
     import 模式
+    if (m := re.search('(?<![\\d/.])\\d+/0+(?![\\d/]|\\.\\d)', q)):
+        return 拒答(f'{m[0]} 不是一個數（不能除以 0）', '題目怪', '數量正規')
     with 一題內記住.開一題(), 模式.開(q) as q:
         r = _解題本(數量正規.點幾(英文拆接.大數字(q)))
     if r.get('換過') and r.get('來源') == '描述入口':
@@ -133,7 +135,7 @@ def 解一題(q: str) -> dict:
         r = 擋下.擋(r, 倍漏, '規則守門', '每個數都用到')
     if r.get('判') != '答' and ('代名詞指誰不明' in str(r) and _她不是收的人(q) or (not _擋下的(r) and 擋下.標態(dict(r), 平常).get('態') != '拒答')):
         r = _解一題(q)
-    if re.search('(?i)\\b(?:returns?|retraces?|comes? back|goes? back|makes? a return|apart|separation|between them)\\b', q):
+    if re.search('(?i)\\b(?:returns?|retraces?|[a-z]+ back|makes? a return|apart|separation|between them)\\b', q):
         import 幾段路
         r = 幾段路.補路程(q, 描述入口.解, r)
     if r.get('判') != '答' and (not _擋下的(r)) and ((拆 := 文法還原.大小都說出來(q)) != q) and ((新 := _解一題(拆)).get('判') == '答'):

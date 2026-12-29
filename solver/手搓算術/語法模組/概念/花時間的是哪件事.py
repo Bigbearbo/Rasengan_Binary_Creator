@@ -34,7 +34,7 @@ def _對它做的(句: str, 物: str) -> set:
     return {d['原形'] for d in 動們 for r in 角們 if d.get('情形') != '沒做' and r['號'] == d['號'] and (r['角色'] == '受') and (r['誰'] in 是它)}
 
 def _問的那件(句們: list) -> list:
-    m = re.search('^(?P<前>.* spend) (?P<做>[a-z]+ing)(?: (?:the |these |those |all )*(?:\\d+ )?(?P<物>[a-z]+))?\\?$', 句們[-1])
+    m = re.search('^(?P<前>.* spend) (?P<做>[a-z]+ing)(?: (?:the |these |those |all )*(?P<物>[a-z]+))?\\?$', 句們[-1])
     if not m:
         return 句們
     for 句 in 句們[:-1]:
@@ -69,8 +69,11 @@ def _補(題: str) -> str:
     物, 起, 做, 物尾 = 花
     if len(_幾個們([s for k, s in enumerate(句們[:-1]) if k != i], 物)) > 1:
         return 題
-    if not 做:
-        做們 = set().union(*(_對它做的(s, 物) for k, s in enumerate(句們[:-1]) if k != i))
+    做們 = set().union(*(_對它做的(s, 物) for k, s in enumerate(句們[:-1]) if k != i))
+    if 做:
+        if 做 not in 做們:
+            return 題
+    else:
         if len(做們) != 1:
             return 題
         做 = 做們.pop()

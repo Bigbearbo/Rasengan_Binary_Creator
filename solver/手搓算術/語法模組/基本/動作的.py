@@ -285,7 +285,7 @@ def 什麼時候(句, 文, 行們):
         出 += [_角(v, '時', x, '', '什麼時候') for x in _子(v, 'npadvmod', 'advmod') if 是時間(x) and _某一天(x) or (是時間(x) and (not any((c.dep_ == 'nummod' or c.text.lower() in ('a', 'an', 'each', 'every') for c in x.children))))]
         出 += [_角(v, '時', y, '', '什麼時候') for x in _子(v, 'npadvmod') if 是時間(x) for y in x.children if y.dep_ == 'conj' and 是時間(y) and (not any((c.dep_ == 'nummod' for c in y.children)))]
         出 += [_角(v, '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, ('from', 'to')) if 是時間(x) and (x.text[0].isupper() or x.text.lower().replace('.', '') in ('am', 'pm') or ':' in x.text)]
-        出 += [_角(v, '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, ('after', 'before', 'during', 'until', 'since', 'over', 'throughout', 'through', 'by')) if (x.pos_ in ('NOUN', 'PROPN') or (':' in x.text and 是時間(x))) and (介.text.lower() not in ('over', 'through', 'by') or 是時間(x)) and (not (介.text.lower() == 'by' and x.tag_ == 'NNS'))]
+        出 += [_角(v, '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, ('after', 'before', 'until', 'since', 'through', 'by', *表()['用處']['這段時間'])) if (x.pos_ in ('NOUN', 'PROPN') or (':' in x.text and 是時間(x))) and (介.text.lower() not in ('over', 'through', 'by') or 是時間(x)) and (not (介.text.lower() == 'by' and x.tag_ == 'NNS'))]
         出 += [_角(_哪件事的(v, 介, x), '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, [k for k in 表()['在的介詞'] if k != 'through']) if _幾點(v, 介, x) or _頭尾(介, x) or (是時間(x) and (x.text.lower().replace('.', '') in ('am', 'pm') or not any((c.dep_ == 'nummod' and c.i < x.i for c in x.children))))]
     return 出
 

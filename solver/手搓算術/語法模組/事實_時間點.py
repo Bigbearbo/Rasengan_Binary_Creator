@@ -670,7 +670,7 @@ def _相減(甲, 乙, 隔天=None) -> tuple:
 
 def _對上段(字: str, t, 事們, 看) -> bool:
     import 詞形
-    if _是一趟(字):
+    if 字 in ('trip', 'journey'):
         return True
     根們 = {字, 詞形.動詞原形(字) or 字, 詞形.幹(字) or 字}
     動原 = {看.原形(w) for w in t.動}
@@ -694,14 +694,30 @@ def _連續段經過(要, 事們, 看):
         return (None, '不同主體的段落不能合算經過時間')
     甲端, 甲, 乙端, 乙 = (要[3], 要[4], 要[5], 要[6])
     甲字, 乙字 = (看.叫(甲).lower().strip('"'), 看.叫(乙).lower().strip('"'))
-    甲是起 = 甲端 == '起' or (甲端 == _無 and 哪端(詞形.動詞原形(甲字) or 甲字) == '起')
-    乙是止 = 乙端 == '止' or (乙端 == _無 and 哪端(詞形.動詞原形(乙字) or 乙字) == '止')
-    if not (甲是起 and 乙是止):
+    甲端點 = 甲端 if 甲端 in ('起', '止') else 哪端(詞形.動詞原形(甲字) or 甲字)
+    乙端點 = 乙端 if 乙端 in ('起', '止') else 哪端(詞形.動詞原形(乙字) or 乙字)
+    if 甲端點 not in ('起', '止') or 乙端點 not in ('起', '止'):
         return None
-    if 甲端 == '起' and 哪端(詞形.動詞原形(甲字) or 甲字) != '起' and (not _對上段(甲字, 趟們[0], 事們, 看)):
-        return (None, 題目沒說(f'{看.叫(甲)} 多久沒說'))
-    if 乙端 == '止' and 哪端(詞形.動詞原形(乙字) or 乙字) != '止' and (not _對上段(乙字, 趟們[-1], 事們, 看)):
-        return (None, 題目沒說(f'{看.叫(乙)} 多久沒說'))
-    if any((not ('時' in t.量 and (not isinstance(t.量['時'], str)) or (t.類 in ('走', '做') and t.速 is not None and (t.速[0] in t.量) and (not isinstance(t.量[t.速[0]], str)))) for t in 趟們)):
+    甲泛 = 哪端(詞形.動詞原形(甲字) or 甲字) == '起' or 甲字 in ('trip', 'journey')
+    乙泛 = 哪端(詞形.動詞原形(乙字) or 乙字) == '止' or 乙字 in ('trip', 'journey')
+    if 甲泛 and 乙泛 and (甲端點 == '起') and (乙端點 == '止'):
+        選 = 趟們
+    else:
+        甲中 = [0] if 甲泛 and 甲端點 == '起' else [i for i, t in enumerate(趟們) if _對上段(甲字, t, 事們, 看)]
+        乙中 = [len(趟們) - 1] if 乙泛 and 乙端點 == '止' else [i for i, t in enumerate(趟們) if _對上段(乙字, t, 事們, 看)]
+        if not 甲中:
+            return (None, 題目沒說(f'{看.叫(甲)} 多久沒說'))
+        if not 乙中:
+            return (None, 題目沒說(f'{看.叫(乙)} 多久沒說'))
+        if len(甲中) > 1 or len(乙中) > 1:
+            return (None, '同一種活動做了好幾次，不知道哪一次')
+        起位 = 甲中[0] if 甲端點 == '起' else 甲中[0] + 1
+        止位 = 乙中[0] + 1 if 乙端點 == '止' else 乙中[0]
+        if 起位 > 止位:
+            return (None, '結束比開始早')
+        if 起位 == 止位:
+            return ('0', '')
+        選 = 趟們[起位:止位]
+    if any((not ('時' in t.量 and (not isinstance(t.量['時'], str)) or (t.類 in ('走', '做') and t.速 is not None and (t.速[0] in t.量) and (not isinstance(t.量[t.速[0]], str)))) for t in 選)):
         return (None, 題目沒說('有一段多久沒說'))
-    return ('(' + ' + '.join((_名(t, '時') for t in 趟們)) + f') / ({_幾分鐘(要[7])})', '')
+    return ('(' + ' + '.join((_名(t, '時') for t in 選)) + f') / ({_幾分鐘(要[7])})', '')

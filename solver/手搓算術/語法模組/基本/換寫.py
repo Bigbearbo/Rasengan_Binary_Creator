@@ -357,7 +357,7 @@ def 燒完了(句) -> list:
 
 def 還在(句) -> list:
     出 = []
-    for m in re.finditer('(?i)\\b(remains?)(?=(?: (?:in|on|at|inside) (?:the|his|her|their|its|a|each|[A-Z])[^?.,]*| now| altogether| in total| unsold)?[?.,])', 句):
+    for m in re.finditer('(?i)\\b(remains?)(?=(?: (?:in|on|at|inside) (?:the|his|her|their|its|a|each|[A-Z])[^?.,]*| now| altogether| in total| un(?:[a-z]+ed|sold|eaten|read|spent|cut|done))?[?.,])', 句):
         頭 = re.search('(?i)(?:\\bhow (many|much)\\b|(?:^|\\s)x\\b|(?:^|\\s)\\d+\\b)[^?.,;]*$', 句[:m.start()])
         if 頭 and (not re.search('(?i)\\b(?:will|would|can|could|must|should|to|did|does|do|not|that|which|who)\\b', 頭[0])):
             出.append((m.start(), m.end(), [('is ' if m[1].lower() == 'remains' else 'are ', m.start()), ('left', m.start() + 2)]))
@@ -547,6 +547,8 @@ def 零度以下(句) -> list:
     if 'below' in 低 or 'above' in 低:
         for m in 式1.finditer(句):
             值 = m[1] if m[1][0].isdigit() else str(數.取值(m[1])) if 數.取值(m[1]) is not None else ''
+            if 句[:m.start()].endswith('/'):
+                continue
             if 值:
                 符 = '-' if m[3].lower() == 'below' else ''
                 出.append((m.start(), m.end(), [(符 + 值 + ' ', m.start(1)), (m[2], m.start(2))]))

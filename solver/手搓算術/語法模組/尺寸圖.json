@@ -70,6 +70,7 @@
  "比較小": [
   "smaller",
   "less",
+  "fewer",
   "shorter",
   "narrower"
  ],
@@ -80,6 +81,7 @@
   "greater": "",
   "more": "",
   "less": "",
+  "fewer": "",
   "longer": "length",
   "shorter": "length",
   "wider": "width",

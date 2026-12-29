@@ -23,14 +23,15 @@ def 照題(題: str) -> str:
     if 接基本行.中文題(題) or not re.search('(?i)\\bback\\b|\\bround[ -]trip|\\bhome\\b|\\breturn(?:s|ed)?\\b|\\beach way\\b|\\bthere and back\\b|\\b(?:outward|out|one way) and\\b|\\bfrom .+ to ', 題):
         return 題
     *身, 問 = 題文正規.切句(題) or ['']
-    if not 身 or (not 問.endswith('?') and (not re.search('(?i)\\b(?:makes?|made) a return (?:journey|trip) of equal length\\b', ' '.join(身)))):
+    if not 身 or (not 問.endswith('?') and (not re.search('(?i)\\b(?:makes?|made) a return (?:journey|trip) of (?:equal|the same) (?:length|distance)\\b', ' '.join(身)))):
         return 題
     長 = _長度的(題)
     身 = [re.sub(f'(?i)(\\d {長}) (?:outward|out|one way)(?=,? (?:and|then) )', '\\1', s) for s in 身]
     身 = [re.sub(f'\\b(?:takes|took|uses|used) an? (\\d[\\d.]*)-({長}) (?:road|route|path|trail|way) back(?: home)?\\b', lambda m: f"travels {m[1]} {m[2].rstrip('s')}s back", s) for s in 身]
-    身 = [re.sub('^((?P<主>(?:An?|The|His|Her) [a-z]+|[A-Z][a-z]+|He|She|It) .*\\d [^,]*?),? and (?:then )?(?:makes?|made) a return (?:journey|trip) of equal length\\.$', lambda m: f"{m[1]}. {re.sub('^An? ', 'The ', m['主'])} returns along the same route.", s) for s in 身]
-    身 = [re.sub('(?i)\\b(?:makes?|made) a return (?:journey|trip) of equal length\\b', 'returns along the same route', s) for s in 身]
-    身 = [re.sub('^((?P<主>(?:An?|The|His|Her) [a-z]+|[A-Z][a-z]+|He|She|It) .*\\d [^,]*?),? and (?:then )?(return(?:s|ed)?\\b[^,]*\\.)$', lambda m: f"{m[1]}. {re.sub('^An? ', 'The ', m['主'])} {m[3]}", s) for s in 身]
+    身 = [re.sub('^((?P<主>(?:An?|The|His|Her) [a-z]+|[A-Z][a-z]+|He|She|It) .*\\d [^,]*?),? and (?:then )?(?:makes?|made) a return (?:journey|trip) of (?:equal|the same) (?:length|distance)\\.$', lambda m: f"{m[1]}. {re.sub('^An? ', 'The ', m['主'])} returns along the same route.", s) for s in 身]
+    身 = [re.sub('(?i)\\b(?:makes?|made) a return (?:journey|trip) of (?:equal|the same) (?:length|distance)\\b', 'returns along the same route', s) for s in 身]
+    身 = [re.sub('^((?P<主>(?:An?|The|His|Her) [a-z]+|[A-Z][a-z]+|He|She|It) .*\\d [^,]*?)(?:,? and (?:then )?|, then )(return(?:s|ed)?\\b[^,]*\\.|[a-z]+ the same (?:distance|way) back\\.)$', lambda m: f"{m[1]}. {re.sub('^An? ', 'The ', m['主'])} {m[3]}", s) for s in 身]
+    身 = _同一段再走一次(身, 問)
     身 = [f"{m['乙'][0].upper()}{m['乙'][1:]} is {m['多']} from {m['甲']}." if (m := re.fullmatch(f'(?i:it) is (?P<多>\\S+ {長}) from (?P<甲>[^,]+?) to (?P<乙>[^,]+)\\.', s)) else s for s in 身]
     離 = [m for s in 身 if (m := re.fullmatch(f'(?P<甲>[^,]+?) (?:is|was) \\S+ (?P<單>{長}) (?:away )?from (?P<乙>[^,]+)\\.', s))]
     if len(離) == 1:
@@ -51,6 +52,23 @@ def 照題(題: str) -> str:
             身.append(f"The driver makes a round trip from {離[0]['乙']} to {地}.")
             問 = f"How many {(單 if 單.endswith('s') else 單 + 's')} does the driver travel in total?"
     return ' '.join(_換車回來(身, 問))
+
+def _同一段再走一次(身: list, 問: str) -> list:
+    import 題文正規
+    from 幾段路 import 走一樣遠
+    問字 = set(re.findall('[a-z]+', 問.lower()))
+    if 問字 & {'speed', 'rate', 'fast', 'per', 'long', 'time', 'hours', 'minutes', 'return', 'returning', 'back', 'way', 'farther', 'further', 'more', 'home', 'apart'}:
+        return 身
+    身 = 題文正規.切句(' '.join(身))
+    去回 = '(?i)^(?:then )?(?:the [a-z]+|[a-z]+) (?:returns?|returned|makes? a return\\b|made a return\\b|retraces?|retraced|[a-z]+ (?:the same distance )?back\\b)[^\\d]*\\.$'
+    們 = [i for i, s in enumerate(身) if i and re.match(去回, s) and 走一樣遠(s) and (not re.search('(?i)\\b(?:not|never|different|half|part)\\b', s))]
+    if len(們) != 1:
+        return 身
+    i = 們[0]
+    前 = 身[i - 1]
+    if not re.search('(?i)\\b(?:per hour|an hour|per minute|a minute|per second|a second|km/h|mph|m/s)\\b', 前) or not re.search('(?i)\\bfor \\d[\\d.]* (?:hours?|minutes?|seconds?)\\b', 前) or len(re.findall('\\d[\\d.]*', 前)) != 2:
+        return 身
+    return [*身[:i], re.sub('^An? ', 'The ', 前), *身[i + 1:]]
 
 def _換車回來(身: list, 問: str) -> list:
     import 文法部件

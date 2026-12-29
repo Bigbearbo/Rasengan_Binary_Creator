@@ -61,6 +61,7 @@ def _全部的什麼(問: str, 名: str) -> str:
 
 def _一個的(句: str) -> tuple:
     import 單位換算
+    句 = re.sub('^Each of (?:the )?(\\d+ [a-z ]+?) (?:is|was) (?=\\d)', '\\1 are each ', 句)
     料 = _讀(句)
     每 = [u for u in 料['用處'] if u['哪種'] == '每一個' or (u['哪種'] == '全部' and re.match('\\s+(?:measuring|with|having)\\b', 句[int(u['位']) + len(u['原字']):], re.I))]
     詞 = {d['號']: d for d in 料['詞']}

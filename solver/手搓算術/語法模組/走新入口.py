@@ -294,6 +294,9 @@ def _有數沒用到(題: str, r: dict) -> tuple:
     import 分開說
     if 分開說.做了的那幾個(題) != 題:
         return ()
+    from 概念 import 做了的才花
+    if 做了的才花.換(題) != 題:
+        return ()
     if _前一句就說了(題, r['答']):
         return ()
     if _讀者自己算完的(r):

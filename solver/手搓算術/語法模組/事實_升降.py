@@ -534,7 +534,10 @@ class _升降類(一種):
         if (m := re.fullmatch("(?i:what) (is|was) (?i:the) weight of ((?:the |his |her )?[A-Za-z][a-z' ]*?)( now| at first| (?:in|on|at) [A-Za-z]+)?", 句)) and len((們 := [u for u in self.單位們 if _哪類(u) == '重量'])) == 1:
             return [f"{m[2][0].upper()}{m[2][1:]} {('weighs' if m[1] == 'is' else 'weighed')} x {們[0]}s{m[3] or ''}."]
         if any((f[0] == '量值' and f[5] in ('欠', '餘額') for f in self.說過的)):
-            if re.fullmatch('(?i:what) (?:is|was) (?:the|its|his|her|their) (?:net|resulting|final|new|current) balance(?: in dollars)?', 句) or re.fullmatch('(?i:after (?:paying|settling) the debt,? )?how many dollars (?:remain|are left)', 句):
+            if (m := re.fullmatch("(?i:what) (?:is|was) (?P<誰>the|its|his|her|their|[A-Z][a-z]+'s) (?:net|resulting|final|new|current) balance(?: in dollars)?", 句)):
+                誰 = m['誰']
+                return [f'{誰[0].upper()}{誰[1:]} balance is x now.'] if 誰.lower() != 'the' else ['The balance is x now.']
+            if re.fullmatch('(?i:after (?:paying|settling) the debt,? )?how many dollars (?:remain|are left)', 句):
                 return ['The balance is x now.']
         if (m := re.fullmatch(f'(?i:what) (is|was) {量} (now|at first|(?:before|after) the [a-z]+|after (?:that|this|(?:those|these) [a-z ]+)|at the end|in the end|then|at [a-z]+|in the [a-z]+|(?:in|on) [A-Z][a-z]+)', 句)):
             尾 = ' at first' if m[3].startswith('before') else ' at the end' if m[3].split()[0] == 'after' or m[3] == 'then' else ' ' + m[3]
@@ -563,7 +566,15 @@ class _升降類(一種):
         from 基本.查 import 用處的字
         號 = 帳.填.get(f[3], f[3])
         字 = 帳.提過[號].字 if 號 in 帳.提過 else str(號)
-        return f[0] == '量值' and (f[5] in ('欠', '餘額') or any((g[0] == '量值' and g[5] in ('欠', '餘額') and (g[3] == f[3] or (號 in 帳.提過 and 帳.提過[號].類 == '錢')) for g in 帳.事實)) or bool({*字.lower().split()} & 用處的字('會有零下的')))
+        if f[0] == '量':
+            f單 = _單(帳.提過[f[4]].字 if len(f) > 4 and f[4] in 帳.提過 else str(f[4] if len(f) > 4 else ''))
+            return any((g[0] == '量值' and g[5] in ('欠', '餘額') and (帳.填.get(g[3], g[3]) == 號) and (not f單 or _單(帳.提過[g[6]].字 if len(g) > 6 and g[6] in 帳.提過 else str(g[6] if len(g) > 6 else '')) == f單) for g in 帳.事實))
+        if f[0] != '量值':
+            return False
+        if f[5] in ('欠', '餘額') or bool({*字.lower().split()} & 用處的字('會有零下的')):
+            return True
+        f單 = _單(帳.提過[f[6]].字 if len(f) > 6 and f[6] in 帳.提過 else str(f[6] if len(f) > 6 else ''))
+        return any((g[0] == '量值' and g[5] in ('欠', '餘額') and (帳.填.get(g[3], g[3]) == 號) and (not f單 or _單(帳.提過[g[6]].字 if len(g) > 6 and g[6] in 帳.提過 else str(g[6] if len(g) > 6 else '')) == f單) for g in 帳.事實))
 
     def 沒算到(self, f, 要, 看):
         if self.接手(要, [], 看) or _說的是一堆(f, 看) or _裝的(f, 看):
@@ -602,7 +613,7 @@ class _升降類(一種):
             for g in 格們:
                 if g.量 == 要[4] and g.變:
                     g.量, g.誰, g.單 = (q.量, q.誰, q.單 if g.型 in ('差', '到', '從') else g.單)
-        if not q.變 and q.單 == _無 and (len((債主 := list(dict.fromkeys((g.量 for g in 格們 if g.f[0] == '量值' and g.哪種 in ('欠', '餘額')))))) == 1) and (q.量 not in 債主) and (not any((p in 看.提過 and p not in 債主 and (看.提過[p].類 == '人') for p in (q.量, q.誰)))):
+        if not q.變 and q.單 == _無 and (len((債主 := list(dict.fromkeys((g.量 for g in 格們 if g.f[0] == '量值' and g.哪種 in ('欠', '餘額')))))) == 1) and (q.量 not in 債主) and (q.誰 not in 債主) and (not str(q.誰).startswith('空')) and (not any((p in 看.提過 and p not in 債主 and (看.提過[p].類 == '人') for p in (q.量, q.誰)))):
             q.量, q.誰 = (債主[0], _無)
         if (q.變 and q.向 == '變' and (_單(q.單) == 'degree') or (not q.變 and re.search('(?i)\\bdifference in degrees\\b', _原問句(看)))) and len((高低 := [g for g in 格們 if not g.變 and _單(g.單) == 'degree' and (g.值 not in ('x', _無))])) == 2:
             名們 = [(看.叫(g.量).lower(), g) for g in 高低]

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 from fractions import Fraction as F
-from 事實種類 import 一種, 分不清, 性質, 登記, 題目沒說
+from 事實種類 import 一種, 分不清, 只算到一份, 性質, 登記, 題目沒說
 _無 = '無'
 
 def _路(看) -> list:
@@ -34,15 +34,6 @@ def _一趟多遠(看, f):
     if not 們 and f[7] == '1/2' and (f[5] == f[6] == _無):
         去的 = [h for h in (看.換(h, 看.帳.填) for h in 看.帳.事實) if h[0] == '去回' and h[3] == f[3] and (h[1] != f[1]) and (h[6] != _無)]
         們 = [(2 * F(str(g[6])), g[5]) for g in (*_走過(看, f), *(g for h in 去的 for g in _接得上(看, h)))]
-        if not 們:
-            from 事實_做量 import 單位長時, 配趟
-            早事 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[0] in ('做量', '做率') and g[3] == f[3] and ('x' not in g) and (_第幾句(g) < _第幾句(f))]
-            早趟 = [t for t in 配趟(早事, 看.角色) if t.速 and t.速[0] == '長' and (len(t.量) == 1) and (t.量[0][0] == '時')]
-            if len(早趟) == 1:
-                t = 早趟[0]
-                長單 = next((g[5] for g in 早事 if g[0] == '做率'), None)
-                if 長單 and 單位長時(長單)[0] == '長':
-                    們 = [(2 * t.速[1] * t.量[0][1] / 單位長時(長單)[1], 長單)]
     return 們[0] if len(們) == 1 else None
 
 def _多遠(g):
@@ -167,6 +158,9 @@ class 去回(一種):
             return None
         if 要[0] not in ('做量', '做率') or _一趟多遠(看, f) or _去的那段(看, f) or (f[7] == '1/2' and f[6] != _無 and (not _路(看)) and (not [g for g in _走過(看, f) if _第幾句(g) < _第幾句(f)])):
             return None
+        前 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[3:4] == [f[3]] and 'x' not in g and (_第幾句(g) < _第幾句(f))]
+        if f[7] == '1/2' and (快 := [g for g in 前 if g[0] == '做率']):
+            return 只算到一份('回來那一段要再算一次：去的只說了多快、走多久', [str(F(str(q[7])) * F(str(g[6]))) for q in 快 for g in 前 if g[0] == '做量' and g[5].rstrip('s') == q[6].rstrip('s') and _是數(q[7]) and _是數(g[6])])
         return 題目沒說('回來那一段多遠，沒說') if f[7] == '1/2' and _走過(看, f) else 題目沒說('有一趟多遠對不出來')
 
     def 找(self, 要, 事們, 看):

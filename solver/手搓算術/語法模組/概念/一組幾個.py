@@ -73,6 +73,9 @@ def 照題(題: str) -> str:
         return f"There are {格['組數']} {組[1]}. Each {組[0]} has {格['每']} {物[1]}. How many {物[1]} are there in all?"
     if 問 == '組數':
         return f"There are {格['一共']} {物[1]} in all. Each {組[0]} has {格['每']} {物[1]}. How many {組[1]} are there?"
+    import 文法部件
+    if {'人', '一群人'} & set(文法部件.型別(組[0])):
+        return f"There are {格['一共']} {物[1]}. {格['組數']} {組[1]} share the {物[1]} equally. How many {物[1]} does each {組[0]} get?"
     return f"There are {格['一共']} {物[1]} in {格['組數']} {組[1]}. Each {組[0]} has the same number of {物[1]}. How many {物[1]} are in each {組[0]}?"
 
 def 缺什麼(題: str) -> str:
@@ -123,7 +126,7 @@ def _認(題: str) -> tuple:
         return 沒有
     問名 = _單數(問的[1].split()[-1].lower())
     每個 = _有(問, ('each', 'every', 'per', 'apiece')) or bool(re.search(f'(?i)\\b(?:in|on) (?:an?|one) (?:single )?{組}\\b', 問))
-    問格 = '每' if 每個 and 問名 != 組 else '組數' if 問名 == 組 else '一共' if 問名 in {物} | 物2 or 物 == 'x' else ''
+    問格 = '每' if 每個 and 問名 != 組 and (問名 in ({物} | 物2) - {'', 'x'}) else '組數' if 問名 == 組 else '一共' if 問名 in {物} | 物2 or 物 == 'x' else ''
     if not 問格 or 問格 in 格:
         if not (問格 == '' and len(格) == 1 and (not 另)):
             return 沒有

@@ -282,7 +282,7 @@ def _切(s: str):
             新 = '主'
         elif 左有動 and _做過(右) and (not (右[0] not in ('has', 'have', 'had') and re.search('\\b(?:is|are|was|were) (?:first )?[a-z]+(?:ed|wn|en) by\\b', ' '.join(左)))):
             新 = '主'
-        elif (動 := _動(右[0])) and len(右) > 1 and (動[1] in ('三', '過', '助', '原')) and (_是數(右[1]) or 右[1] in 數詞.倍數詞 or 右[1] in _限 or (右[1] in _後補 and (not (右[1] in ('in', 'on') and 動[1] == '三'))) or _東西多少錢(右) or (re.match('[A-Z]', 右[1]) and len(右) > 2 and _是數(右[2]))):
+        elif (動 := _動(右[0])) and len(右) > 1 and (動[1] in ('三', '過', '助', '原')) and (_是數(右[1]) or 右[1] in 數詞.倍數詞 or 右[1] in _限 or (右[1] in _後補 and (not (右[1] in ('in', 'on') and 動[1] == '三'))) or _東西多少錢(右) or (re.match('[A-Z]', 右[1]) and len(右) > 2 and _是數(右[2])) or (右[1] == 'for' and len(右) > 3 and _是數(右[2]) and ((u := __import__('單位換算').單位(右[3])) is not None) and u.dim.endswith('時間'))):
             左動 = next((_動(w) for w in 左[_主長(左) if 缺 == '' else 0:] if _動(w) and w not in _介), None)
             if 缺 == '主動' or (左動 and (左動[1] == 動[1] or 動[1] == '助' or (左動[1] == '助' and (動[1] != '原' or 左動[0] in ('will', 'can', 'did', 'does', 'do'))) or (動[0] in ('put', 'cut', 'let', 'set', 'read', 'hit', 'shut', 'bet', 'spread')) or (動[1] == '原' and 左動[1] == '原'))):
                 新 = '主'

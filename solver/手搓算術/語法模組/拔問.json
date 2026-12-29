@@ -141,6 +141,14 @@
    "How many {物} {形} {是} {誰}?"
   ],
   [
+   "^What (?:is|was) (?:their|the) (?:combined|total) (?P<屬性>length|height|width|depth) in (?P<物>[a-z]+)\\?$",
+   "How many {物} {形} are they in total?"
+  ],
+  [
+   "^What (?:is|was) (?:their|the) (?:combined|total) weight in (?P<物>[a-z]+)\\?$",
+   "How many {物} do they weigh in total?"
+  ],
+  [
    "^With (?:the|his|her|their|this|that) (?:rest of (?:the|his|her|their) |leftover |remaining )?(?:money|cash|change)(?: (?:left|remaining|that is left|that was left|left over|(?:he|she|they) (?:has|have|had) left))?, how many (?P<後>[^?]+ can [^?]+)\\?$",
    "How many {後}?"
   ],
@@ -225,8 +233,12 @@
    "How many {多物} are there?"
   ],
   [
-   "^What (?:is|was) (?P<誰的>his|her|their) (?:total |combined |overall )distance(?P<尾>[^?]*)\\?$",
+   "^What (?:is|was) (?P<誰的>his|her|their|its) (?:total |combined |overall )distance(?P<尾>[^?]*)\\?$",
    "How far {去誰} go{尾} in total?"
+  ],
+  [
+   "^What (?:is|was) (?P<誰的>his|her|their|its) distance(?P<尾>[^?]*)\\?$",
+   "How far {去誰} go{尾}?"
   ],
   [
    "^How (?:large|big|small|great) (?:a|an) (?:number|amount) of (?P<後>[a-z]+ [^?]+)\\?$",
@@ -295,6 +307,26 @@
   [
    "^What (?:is|was) the difference between the number of (?P<甲>[a-z]+) and (?:the )?(?:number of )?(?P<乙>[a-z]+)\\?$",
    "How many more {大} than {小} are there?"
+  ],
+  [
+   "^(?:Count|Tally)(?: up)? how many (?P<後>[^?.]+)\\.$",
+   "How many {後}?"
+  ],
+  [
+   "^(?:Count|Tally)(?: up)? (?:all |only )?the (?P<總>total |combined )?(?:number|count|quantity) of (?P<物>[^?.]+)\\.$",
+   "How many {物} are there{總尾}?"
+  ],
+  [
+   "^(?:Count|Tally)(?: up)? (?:all |only )?(?P<誰的>his|her|their) (?P<物>(?!money\\b|cash\\b|change\\b)[^?.]+)\\.$",
+   "How many {物} {助誰} have?"
+  ],
+  [
+   "^(?:Count|Tally)(?: up)? (?:all |only )?(?P<主的>[A-Z][a-z]+'s) (?P<物>(?!money\\b|cash\\b|change\\b)[^?.]+)\\.$",
+   "How many {物} does {主} have?"
+  ],
+  [
+   "^(?:Count|Tally)(?: up)? (?:(?:all|only) the |the |all )(?P<物>(?!number of\\b|total number of\\b|combined number of\\b|money\\b|cash\\b|change\\b)[^?.]+)\\.$",
+   "How many {物} are there?"
   ]
  ],
  "問是什麼": [

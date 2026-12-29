@@ -178,5 +178,12 @@ def 照題(題: str) -> str:
         return 題
     if (好 := (_認(句們, 要[0], 要[1]) or (' ' in 要[1] and _認(句們, 要[0], 要[1].split()[0])))):
         行, 物, 份 = 好
+        import 大類小類
+        if not _同(物, 要[0]) and (not 大類小類.屬於(_單(物), _單(要[0]))) and (not 大類小類.屬於(_單(要[0]), _單(物))):
+            import 文法部件
+            問的 = _單(要[0])
+            if 文法部件.型別(問的) and 問的 not in ('piece', 'object', 'thing', 'item', 'unit') and (not re.search(f'(?i)\\b{re.escape(問的)}', ' '.join(句們))):
+                raise 分不清(題目沒說(f'分的是 {物}，沒提到 {要[0]}'))
+            return 題
         return ' '.join((f'{x[0].upper()}{x[1:]}.' for x in 行)) + f' How many {物} does each {_單(份)} get?'
     return 題

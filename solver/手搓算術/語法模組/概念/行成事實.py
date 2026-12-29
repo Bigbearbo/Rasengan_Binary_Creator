@@ -1215,7 +1215,7 @@ def _它缺(料, 號) -> str:
     return '東西' if 料.代.get(號, {}).get('原字', '').lower() in ('it', 'its') else '人'
 
 def _停在裡面(寫, d) -> bool:
-    from .一趟 import _是停
+    from .一趟 import 是停
     料 = 寫.料
     v, 主 = (料.動.get(d['動']), 料.誰(d['動'], '主'))
     數 = next((n for n in 料.數 if n['位'] == _在(d['依據']) and n['跟'] == d['誰']), None)
@@ -1223,9 +1223,9 @@ def _停在裡面(寫, d) -> bool:
     if not v or len(主) != 1 or 數 is None or (單 is None) or (d['誰'] not in 料.詞):
         return False
     物 = 料.詞[d['誰']]
-    if d['誰'] in 料.誰(d['動'], '受') and _是停(物['原形'].lower(), 'n'):
+    if d['誰'] in 料.誰(d['動'], '受') and 是停(物['原形'].lower(), 'n'):
         做, 色 = (v, '停')
-    elif d['誰'] in 料.誰(d['動'], '時') and 物['型別'] == '時間' and _是停(v['原形'].lower(), 'v'):
+    elif d['誰'] in 料.誰(d['動'], '時') and 物['型別'] == '時間' and 是停(v['原形'].lower(), 'v'):
         做, 色 = (物, '連停')
     else:
         return False
@@ -3896,6 +3896,10 @@ def _讀整句(寫, 只開=None) -> list:
                 起 = 料.起迄(r['誰'])[0]
                 if (前 := [x.位 for x in _字們(句, (r['依據'],)) if x.位 < 起]):
                     寫.筆.用到('時候', max(前), 起 - 1)
+        if r['角色'] == '時' and r['依據'].lower() in 查.用處的字('這段時間') and (r['誰'] in 料.詞):
+            起, 迄 = 料.起迄(r['誰'])
+            if (前 := [x.位 for x in _字們(句, (r['依據'].lower(),)) if x.位 < 起]):
+                寫.筆.用到('地方、時候', max(前), 迄)
         if r['角色'] == '時' and r['依據'] == 'by' and (r['號'] in 料.動) and (r['誰'] in 料.詞):
             寫.用字(('by',), '時候')
             for x in _到那時(寫, r['號']):

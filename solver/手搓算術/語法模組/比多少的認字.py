@@ -89,7 +89,7 @@ def 照題(題: str) -> str:
         return 原題
     if not _問同一種(問, 甲[1]) or _問別件事(問, ' '.join(段們)):
         return 原題
-    if re.search('(?<![\\w.])[-−]\\d|\\bbelow (?:zero|0)\\b', 原題):
+    if re.search('(?i)(?<![\\w.])[-−]\\s*\\d|\\b(?:negative|minus)\\s+\\d|\\bbelow\\s+(?:zero|0)\\b', 原題):
         return 原題
     a, b = ({*甲[4]}, {*乙[4]})
     只甲, 只乙 = (a - b, b - a)

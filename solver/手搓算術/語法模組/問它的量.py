@@ -94,6 +94,14 @@ def 最少最多(題: str) -> str:
             if '{多少} {器}' in 列['換成']:
                 身 = [re.sub('^One (?=[a-z]+ (?:contains|holds|weighs)\\b)', 'Each ', x) for x in 身]
             if '{人}' in 列['換成']:
+                if (誰m := re.search('\\b(his|her|their)\\b', 問)):
+                    代 = {'his': 'he', 'her': 'she', 'their': 'they'}[誰m[1]]
+                    出 = 列['換成'].format(人=代)
+                    if 代 == 'they':
+                        出 = 出.replace('does they', 'do they')
+                    return ' '.join([*身, 出]) if 出 != 問 else 題
+                if re.search('\\bthe\\b', 問) and len({_它([s], True)[0] for s in 身} - {''}) > 1:
+                    return 題
                 有['人'] = _它(身, True)[0]
                 if not 有['人']:
                     return 題

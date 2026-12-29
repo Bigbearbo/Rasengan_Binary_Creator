@@ -114,12 +114,12 @@ def _是停(名: str, 詞性: str) -> bool:
     return any((h.name() in 停 for s in wn.synsets(名, 詞性)[:2] for 路 in s.hypernym_paths() for h in 路))
 
 def 是停(字: str, 詞性: str) -> bool:
-    return 字 in ('wait', 'pause') or _是停(字, 詞性)
+    return 字 in ('wait', 'pause', 'nap') or _是停(字, 詞性)
 
 def 停著(料, 動) -> bool:
-    if _是停(動['原形'].lower(), 'v') or any((_是停(料.原形(x).lower(), 'n') for x in 料.誰(動['號'], '受') + 料.誰(動['號'], '主') if x in 料.卡 and (not 料.是人(x)))):
+    if 是停(動['原形'].lower(), 'v') or any((是停(料.原形(x).lower(), 'n') for x in 料.誰(動['號'], '受') + 料.誰(動['號'], '主') if x in 料.卡 and (not 料.是人(x)))):
         return True
-    return 動['原形'].lower() == 'spend' and any((w['號'] != 動['號'] and _是停(w['原形'].lower(), 'v') and (料.誰(w['號'], '主') == 料.誰(動['號'], '主')) for w in 料.動們))
+    return 動['原形'].lower() == 'spend' and any((w['號'] != 動['號'] and 是停(w['原形'].lower(), 'v') and (料.誰(w['號'], '主') == 料.誰(動['號'], '主')) for w in 料.動們))
 
 def _是數(v) -> bool:
     try:

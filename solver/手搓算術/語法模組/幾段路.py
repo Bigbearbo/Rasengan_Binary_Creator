@@ -16,6 +16,9 @@ def _式(類: str) -> str:
 def _有(類: str, 文: str):
     return re.search('(?i)' + _式(類), 文)
 
+def 走一樣遠(文: str) -> bool:
+    return bool(_有('一樣遠', 文))
+
 def _風水不動(文: str):
     from 基本.查 import 字式
     return re.search(f"(?i)\\b(?:{字式('沒在流')})[ -](?:air|water)\\b", 文)
@@ -557,7 +560,7 @@ def 補路程(題: str, 問一題, 原: dict) -> dict:
                 新 = ''
             if 新 and (後 := 問一題(新)).get('判') == '答':
                 return 後
-    if not _有('一樣遠', 題) or not re.search('(?i)\\b(?:returns?|retraces?|comes? back|goes? back|makes? a return)\\b', 題):
+    if not _有('一樣遠', 題) or not re.search('(?i)\\b(?:returns?|retraces?|[a-z]+ back|makes? a return)\\b', 題):
         return 原
     if re.search('(?i)\\b(?:average|speed|rate|pace|how fast|how long|minutes|hours|seconds)\\b', 問):
         return 原

@@ -103,7 +103,9 @@ def 照中文(題: str) -> str:
     return f"The event starts at {起} and ends at {止}. How many {('minutes' if 問[1] == '分鐘' else 'hours')} does the event last?"
 
 def _差幾分(鐘: str, 久: str, 後: bool) -> str:
-    久 = re.sub('^(?:an?|one) ', '1 ', re.sub('^half an hour$', '30 minutes', 久))
+    久 = re.sub('^(?:an?|one) ', '1 ', re.sub('^half an hour$', '30 minutes', 久.strip(), flags=re.I), flags=re.I)
+    if (m := re.fullmatch('(\\d+) hours?(?: and)? (\\d+) minutes?', 久, re.I)):
+        久 = f'{int(m[1]) * 60 + int(m[2])} minutes'
     return f'The event starts at {鐘} and lasts {久}. What time does the event end?' if 後 else f'The event lasts {久} and ends at {鐘}. What time does the event start?'
 
 def _早晚幾分(身: list, 問: str) -> str:
@@ -140,20 +142,31 @@ def _早晚幾分(身: list, 問: str) -> str:
     return _差幾分(甲['鐘'], m['久'], 後)
 
 def _多久到幾點(身: list, 問: str) -> str:
-    m = re.fullmatch(f'(?P<誰>.+?) (?P<頭>starts|started|begins|began|ends|ended|finishes|finished) at (?P<鐘>{_鐘})\\.?(?: | and )(?:(?P<誰二>it|the [a-z]+) )?(?:lasts|lasted|is|was|takes|took) (?P<久>(?:\\d+|an?|one) (?:minute|hour)s?)(?: long)?\\.', ' '.join(身), re.I)
-    q = re.fullmatch('(?:What time|When) (?:does|did|will) (?P<誰>it|the [a-z]+) (?P<動>start|begin|end|finish)\\?', 問)
-    if not m or not q or (not _同(m['誰'], m['誰二'] or '')) or (not _同(m['誰'], q['誰'])):
+    _久式 = '(?:(?:\\d+|an?|one) hours?(?: and)? \\d+ minutes?|(?:\\d+|an?|one) (?:minute|hour)s?|half an hour)'
+    _頭式 = f'(?:(?P<誰>.+?) (?P<頭>starts|started|begins|began|ends|ended|finishes|finished) at (?P<鐘>{_鐘})|The (?P<頭名>starting|start|ending|end) time of (?P<誰名>.+?) (?:is|was) (?P<鐘名>{_鐘}))'
+    m = re.fullmatch(f'{_頭式}\\.?(?: | and )(?:(?P<誰二>it|the [a-z]+) )?(?:lasts|lasted|is|was|takes|took|runs for|ran for|(?:has|had) a (?:runtime|duration|length) of) (?P<久>{_久式})(?: long)?\\.', ' '.join(身), re.I)
+    q = re.fullmatch('(?:(?:At )?what(?: clock)? time|When) (?:(?:does|did|will) (?P<誰>it|the [a-z]+) (?P<動>start|begin|end|finish)|(?:is|was) (?P<誰完>it|the [a-z]+) (?P<動完>over|finished|done))\\?', 問, re.I)
+    if not m or not q:
         return ''
-    頭 = _原(m['頭'], True) in ('start', 'begin')
-    if 頭 == (q['動'] in ('start', 'begin')):
+    誰 = m['誰'] or m['誰名']
+    鐘 = m['鐘'] or m['鐘名']
+    if 鐘.endswith('.') and (not re.search('[ap]\\.m\\.$', 鐘, re.I)):
+        鐘 = 鐘[:-1]
+    問誰 = q['誰'] or q['誰完']
+    問動 = (q['動'] or q['動完']).lower()
+    if not _同(誰, m['誰二'] or '') or not _同(誰, 問誰):
         return ''
-    return _差幾分(m['鐘'], m['久'], 頭)
+    頭字 = (m['頭'] or m['頭名']).lower()
+    頭 = _原(頭字, True) in ('start', 'begin') or 頭字 in ('starting', 'start')
+    if 頭 == (問動 in ('start', 'begin')):
+        return ''
+    return _差幾分(鐘, m['久'], 頭)
 
 def 照題(題: str) -> str:
     import 題文正規
     題 = re.sub(f'^At ({_鐘}),? ([a-z][^,.]*?),? and at ({_鐘}),? ([a-z][^,.]*?)(?=\\. [A-Z])', lambda m: f"{m[2][0].upper()}{m[2][1:]} at {m[1]} and {re.sub('^(?:it|he|she) ', '', m[4])} at {m[3]}", 題)
     *身, 問 = 題文正規.切句(題) or ['']
-    if 問.startswith(('What time ', 'When ')) and (新 := (_早晚幾分(身, 問) or _多久到幾點(身, 問))):
+    if 問.startswith(('What time ', 'When ', 'At what time ', 'At what clock time ')) and (新 := (_早晚幾分(身, 問) or _多久到幾點(身, 問))):
         return 新
     if not 問.startswith('How ') or not 1 <= len(身) <= 2:
         return 題

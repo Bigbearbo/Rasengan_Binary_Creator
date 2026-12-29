@@ -73,6 +73,7 @@ def 讀(寫, 誰或什麼) -> bool:
     if len(別動) > 1 or len(主) > 1 or any((x in 料.代 for x in 主)):
         return False
     做 = 別動[0] if 別動 else None
+    假動 = None
     if 做 is None:
         if 主 and 料.動[號]['情形'] == '還沒' and (_幾個(料, 主[0]) is None):
             寫.筆.寫('做量', 誰或什麼(寫, 主[0]), 料.動[號]['原字'], 料.詞[時]['原字'], 寫.數(多久), 角色='持續', 依=(_名(寫, 料.動[號]), _名(寫, 料.詞[時])))
@@ -80,6 +81,10 @@ def 讀(寫, 誰或什麼) -> bool:
             return True
         if not 主 or not (n := _幾個(料, 主[0])) or (查.數是(n, '一個') and n['原字'].lower() != 'one'):
             return False
+        import 詞形
+        到們 = [x for x in 料.誰(號, '到') if x in 料.詞 and int(料.詞[x]['位']) > int(料.詞[時]['位']) and (not _幾個(料, x)) and 料.句[:int(料.詞[x]['位'])].lower().endswith(' to ') and 詞形.動詞變化(料.詞[x]['原字'].lower())]
+        if 查.數是(n, '每一個') and len(到們) == 1:
+            假動 = 到們[0]
         做, 物們 = (號, 主)
     elif 主 and 料.詞[主[0]]['型別'] not in ('人', '一群人', '組織') and (not 料.誰(做, '受')):
         物們 = 主
@@ -95,9 +100,9 @@ def 讀(寫, 誰或什麼) -> bool:
             return False
     else:
         return False
-    收 = [x for x in (*料.誰(號, '到'), *料.誰(號, '受')) if x != 時 and x in {**料.詞, **料.代}]
+    收 = [x for x in (*料.誰(號, '到'), *料.誰(號, '受')) if x not in (時, 假動) and x in {**料.詞, **料.代}]
     誰 = 誰或什麼(寫, 收[0]) if len(收) == 1 else '無'
-    動, 單 = (_名(寫, 料.動[做]), _名(寫, 料.詞[時]))
+    動, 單 = (_名(寫, 料.詞[假動] if 假動 else 料.動[做]), _名(寫, 料.詞[時]))
     if len(收) > 1:
         return False
     合 = '·合計' if 多久['值'] == 'x' and any((r['角色'] == '共' for r in 料.角)) else ''
@@ -113,6 +118,8 @@ def 讀(寫, 誰或什麼) -> bool:
             寫.筆.用到('做的東西', *料.起迄(x))
     for v in 料.動.values():
         寫.筆.用到('動作', int(v['位']), int(v['位']) + len(v['原字']))
+    if 假動:
+        寫.筆.用到('動作', int(料.詞[假動]['位']), int(料.詞[假動]['位']) + len(料.詞[假動]['原字']))
     for x in 料.誰(號, '主'):
         if x in 料.代:
             寫.筆.用到('帶頭的', int(料.代[x]['位']), int(料.代[x]['位']) + len(料.代[x]['原字']))

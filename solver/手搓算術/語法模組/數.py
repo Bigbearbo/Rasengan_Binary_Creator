@@ -92,6 +92,25 @@ def _吃數(s: str) -> list[數]:
     for m in re.finditer('\\$\\s?(\\d[\\d,]*(?:\\.\\d+)?|\\.\\d+)', s):
         t = m.group(1).rstrip(',')
         收(m.start(), m.start(1) + len(t), _數字值(t), '錢', 'dollar')
+    詞們 = _alt(T['數詞'])
+    for m in re.finditer('(?<![\\d./])\\b(half (?:of )?an?|an?|\\d+ \\d+/\\d+|\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+|/\\d+)?|' + 詞們 + '|(?<=another )(?=dozen))\\s*\\bdozens?\\b(?!-[a-z])(?:\\s+and\\s+(\\d+|' + 詞們 + ')\\b(?![./,]\\d|\\s+dozens?\\b|\\s+\\d+/\\d+\\s+dozens?\\b))?', s, re.I):
+        k = m.group(1).lower()
+        if '/' in k:
+            left, _, frac = k.rpartition(' ')
+            top, bottom = map(int, frac.split('/'))
+            if not bottom or (left and top >= bottom):
+                佔.append(m.span())
+                continue
+            倍 = int(left or 0) + F(top, bottom)
+        elif k.startswith('half'):
+            倍 = F(1, 2)
+        elif not k or k in T['冠']:
+            倍 = F(1)
+        else:
+            倍 = _數字值(k) if k[0].isdigit() else _詞值([k])
+        加 = m.group(2)
+        v = 倍 * T['打'] + ((_數字值(加) if 加[0].isdigit() else _詞值([加.lower()])) if 加 else 0)
+        收(m.start(), m.end(), v, '打', _單(s, m.end()))
     for m in re.finditer('(?<![\\w./])(\\d+)\\s+(\\d+)/(\\d+)(?![\\w/])', s):
         a, b, c = (int(m.group(1)), int(m.group(2)), int(m.group(3)))
         if c and b < c:
@@ -110,13 +129,6 @@ def _吃數(s: str) -> list[數]:
             收(m.start(), m.end(), F(a, b), '比')
         elif b < 60:
             收(m.start(), m.end(), a + F(b, 60), '時刻', 'hour')
-    詞們 = _alt(T['數詞'])
-    for m in re.finditer('\\b(half (?:of )?an?|an?|\\d+(?:\\.\\d+|/\\d+)?|' + 詞們 + '|(?<=another )(?=dozen))\\s*\\bdozens?\\b(?!-[a-z])(?:\\s+and\\s+(\\d+|' + 詞們 + ')\\b)?', s, re.I):
-        k = m.group(1).lower()
-        倍 = F(1, 2) if k.startswith('half') else F(k) if re.search('[./]', k) and (not k.endswith('/0')) else F(1) if not k or k in T['冠'] else _數字值(k) if k[0].isdigit() else _詞值([k])
-        加 = m.group(2)
-        v = 倍 * T['打'] + ((_數字值(加) if 加[0].isdigit() else _詞值([加.lower()])) if 加 else 0)
-        收(m.start(), m.end(), v, '打', _單(s, m.end()))
     for m in re.finditer('\\b(?:an?|another)\\s+(' + _alt(T['成組']) + ')\\s+of\\b', s, re.I):
         收(m.start(), m.end(), T['成組'][m.group(1).lower()], '成組')
     分母們 = _alt(T['分母'])

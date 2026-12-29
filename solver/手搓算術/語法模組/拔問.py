@@ -101,7 +101,7 @@ def _問錢名詞(身文: str, 問: str) -> str:
     主 = {'his': 'he', 'her': 'she', 'their': 'they'}.get(m['誰'], m['誰'].removesuffix("'s"))
     助 = 'do' if 主 == 'they' else 'does'
     if m['名'] in 表['剩多少']:
-        return f"How much money {助} {主} have {('left' if m['修'] and m['修'].strip() in ('remaining', 'final') else 'now')}?"
+        return f"How much money {助} {主} have {('left' if m['修'] and m['修'].strip() == 'remaining' else 'now')}?"
     return f"How much {助} {主} spend{(' in total' if m['修'] else '')}?"
 
 def 平常問(題: str) -> str:
@@ -143,7 +143,7 @@ def 平常問(題: str) -> str:
         格['主'] = {'its': 'it', 'his': 'he', 'her': 'she'}.get(格.get('主的', ''), 格.get('主的', '').removesuffix("'s"))
         格['形'] = _字()['屬性'].get(格.get('屬性', ''), '')
         格['總尾'] = ' in total' if 格.get('總') else ''
-        格['助誰'] = {'his': 'does he', 'her': 'does she', 'their': 'do they'}.get(格.get('誰的', ''), '')
+        格['助誰'] = {'his': 'does he', 'her': 'does she', 'its': 'does it', 'their': 'do they'}.get(格.get('誰的', ''), '')
         格['去誰'] = 格['助誰'].replace('does', 'did').replace('do ', 'did ')
         格['助動'] = 'do' if 格.get('誰') == 'they' else 'does'
         格['助有'] = 'did' if 格.get('有') == 'had' else 'do' if 格.get('誰') == 'they' else 'does'

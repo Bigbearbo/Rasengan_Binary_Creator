@@ -1422,7 +1422,9 @@
   "裡面沒東西": [
    "empty",
    "unused",
-   "vacant"
+   "vacant",
+   "broken",
+   "damaged"
   ],
   "收場時還在的": [
    "unsold",
