@@ -96,7 +96,10 @@ def 拒答(因, 類, 來源, 表='') -> dict:
 def 解題(q: str) -> dict:
     import 模式
     with 一題內記住.開一題(), 模式.開(q) as q:
-        return _解題本(英文拆接.大數字(q))
+        r = _解題本(數量正規.點幾(英文拆接.大數字(q)))
+    if r.get('換過') and r.get('來源') == '描述入口':
+        r['表'] = '\n'.join([*r['換過'], str(r.get('表') or '')])
+    return r
 
 def _解題本(q: str) -> dict:
     q = 題文正規.去題號(q)

@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import namedtuple
 from fractions import Fraction as F
 import 螺旋語 as 語
-from 基本.查 import 查行
+from 基本.查 import 查行, 用處的字
 率 = namedtuple('率', '物 每 值 主 動 類 行 樣 人的', defaults=('', False))
 數 = namedtuple('數', '物 值 動 行 樣', defaults=('',))
 _真的 = ('', '發生', '沒說', '有')
@@ -239,6 +239,8 @@ def 答(題: str) -> tuple:
         _一個人([查行(x) for x in 底])
         b = 傳行.傳(句[:-1], 基本們=底[:-1])
         t = _題(底[:-1], b.行)
+        if any((n['值'].lower() in 用處的字('沒有') and n['原字'].lower() != 'any' and any((r['誰'] == n['跟'] and r['角色'] == '主' for r in 料.全部('角'))) for 料 in t.料 for n in 料.全部('數'))):
+            raise 不乘('說的是沒有人做')
         t.量們 += [數(n, v, '', f'問句 {n}', 樣) for n, v, 樣 in 另]
         值, 頭 = t.算(物, 時, 一個的)
         if 頭.行.startswith('每份'):

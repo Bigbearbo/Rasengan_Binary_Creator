@@ -27,12 +27,19 @@ class 量(一種):
     def 補(self, 空, f, 看):
         if 空['缺'] != '人' or 空['原字']:
             return None
-        填 = 看.帳.填
+        帳 = 看.帳
+        填 = 帳.填
         if 看.角色(f) == '剩下' and f[5] != 'x' and str(f[4]).startswith('空') and (f[4] not in 填):
             少 = [看.換(g, 填) for g in 看.帳.事實 if g[0] == '移轉' and g[1] != f[1]]
             少 = {(g[3], g[5]) for g in 少 if g[1].split('.')[0] == 少[-1][1].split('.')[0]}
             if len(少) == 1 and (那 := 少.pop())[0] not in ('外', '那裡') and (那[1] in 看.帳.提過):
                 return {空['代號']: [(那[0], '剛剛少掉的那一堆')], f[4]: [(那[1], '剛剛少掉的那一堆')]}
+        if f[5] == 'x' and str(f[4]).startswith('空') and (f[4] not in 填):
+            對 = {(填.get(p, p), 填.get(o, o)) for g in 帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if (填.get(p, p) in 帳.提過 or 填.get(p, p) == '那裡') and 填.get(o, o) in 帳.提過}
+            if len(對) == 1:
+                主, 物 = next(iter(對))
+                return {空['代號']: [(主, '整題只有這一組主體與物品')], f[4]: [(物, '整題只有這一組主體與物品')]}
+            return None
         if 看.角色(f) == '定價':
             return ('那裡', '說的是定價')
         有的人 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in [*看.帳格(g), *事實_容量.當作有(g, 看)] if 填.get(o, o) == 填.get(f[4], f[4]) and 填.get(p, p) in 看.帳.提過}
@@ -54,7 +61,7 @@ class 量(一種):
             return (主們[0], '動手的人自己沒有，剩的是說過有幾個的那個人的')
         候 = [(p, f'{事} 有那樣東西') for p, 事 in 有的人.items() if not 出過 or p in 出過]
         if not 候 and f[5] == 'x':
-            近 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if 填.get(o, o) in 看.帳.提過 and 填.get(p, p) in 看.帳.提過 and (看.同類(填.get(f[4], f[4]), [填.get(o, o)]) or __import__('是誰的').算在裡面(填.get(o, o), 填.get(f[4], f[4]), 看.帳.提過))}
+            近 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if 填.get(f[4], f[4]) in 帳.提過 and 填.get(o, o) in 看.帳.提過 and (填.get(p, p) in 看.帳.提過) and (看.同類(填.get(f[4], f[4]), [填.get(o, o)]) or __import__('是誰的').算在裡面(填.get(o, o), 填.get(f[4], f[4]), 看.帳.提過))}
             近 = 近 or {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in 看.帳格(g) if 填.get(o, o) in 看.帳.提過 and 填.get(p, p) in 看.帳.提過 and (f[4] in 看.帳.提過) and (看.叫(f[4]).lower() in 看.叫(填.get(o, o)).lower().partition(' of ')[::2])}
             if len(近) == 1:
                 return (next(iter(近)), f'{next(iter(近.values()))} 只有這裡有那種東西')

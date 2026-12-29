@@ -210,6 +210,8 @@ def _新路(題: str, 帶: dict) -> dict:
         果['餘'] = r['餘']
     if r.get('換簡單'):
         果['換簡單'] = r['換簡單']
+    if r.get('換過'):
+        果['換過'] = r['換過']
     if r.get('看了時候'):
         果.update(看了時候=r['看了時候'], 不看時候=r['不看時候'], 補了0=any((d['代號'].endswith('@t0') for d in 語.取欄(r['選'], '填'))))
     果['答者'] = 答案整理.哪條路答的(果)
@@ -243,11 +245,23 @@ def _要算進去(數, 名: str | None, 其他: str) -> bool:
         return True
     return 詞形.幹(名.split()[-1].lower()) in {詞形.幹(w.lower()) for w in re.findall('[A-Za-z]+', 其他)}
 
+def _動作不明(句: str) -> bool:
+    import 接基本行
+    import 螺旋語 as 語
+    import 讀者寫行
+    import 文法部件
+    from 概念 import 動作
+    if 接基本行.中文題(句) or not 讀者寫行.數們(句):
+        return False
+    return any((動作.看(d['原形']).哪種 == '不明' and (not 文法部件.型別(d['原形'])) for d in 語.取欄(接基本行.基本行(句), '動')))
+
 def _沒看那句(題: str, 角) -> str:
     import 描述入口
     import 換了還分得出
     import 讀者寫行
     身 = 題文正規.切句(題)
+    if (不明 := next((s for s in 身[:-1] if _動作不明(s)), '')):
+        return 不明
     from 概念 import 認角色
     名們 = {str(x.值): x.名 for x in 認角色.讀數(題)[1]}
     for 句 in 身[:-1]:

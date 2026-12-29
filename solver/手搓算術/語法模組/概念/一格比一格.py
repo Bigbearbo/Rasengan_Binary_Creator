@@ -47,7 +47,8 @@ def _倍式() -> str:
     分 = '|'.join((w for w in 數詞.分母值 if w not in 數詞.倍數詞))
     個 = '|'.join(數詞.個)
     的數 = 'the (?:number|amount|price|cost|weight|height|length|size)(?: of)?'
-    return f'(?:(?P<多少>{_n})(?: (?P<差單>(?!more|fewer|less)[a-z]+))? (?P<向>more|fewer|less)(?: (?P<差物>(?!than)[a-z]+))? than |(?P<加>{_n}) plus )?(?P<倍>{字}|(?:an?|one) (?:{分})|(?:{_n}|{個}) times) (?:as {_量詞}|(?P<那麼>(?:that|this) (?:many|much|long|far|number|amount)(?: of [a-z]+)?)|(?P<的數>{的數}))\\b'
+    再 = '(?:(?P<再物>(?: (?!as\\b|again\\b|and\\b|or\\b|but\\b|in\\b|on\\b|at\\b|to\\b|for\\b|with\\b|from\\b)[a-z]+){0,2}) (?P<再>again))?'
+    return f'(?:(?P<多少>{_n})(?: (?P<差單>(?!more|fewer|less)[a-z]+))? (?P<向>more|fewer|less)(?: (?P<差物>(?!than)[a-z]+))? than |(?P<加>{_n}) plus )?(?P<倍>{字}|(?:an?|one) (?:{分})|(?:{_n}|{個}) times) (?:(?:as {_量詞}|(?P<那麼>(?:that|this) (?:many|much|long|far|number|amount)(?: of [a-z]+)?)){再}|(?P<的數>{的數}))\\b'
 
 class _格:
     份, 誰的 = (1, '')
@@ -130,7 +131,9 @@ def _拆倍(句: str) -> tuple:
     elif (m := re.search('(?:^| )as (?P<比>.+)$', 末)):
         比, 末 = (m['比'], re.sub('(?:^| )as .+$', '', 末))
     for i, m in enumerate(們):
-        段 = re.sub('(?i)^ ?again\\b', '', 句[m.end():們[i + 1].start()] if i + 1 < len(們) else 末)
+        段 = 句[m.end():們[i + 1].start()] if i + 1 < len(們) else 末
+        if m['再物']:
+            段 = f"{m['再物'].strip()} {段}"
         段們.append((m, re.sub('(?:,? and|,)\\s*$', '', 段).strip()))
     if any((re.search(f'(?<![\\w.]){_n}', x) for x in (前, 比 or '', *(d for _, d in 段們)))):
         raise 不乘('幾倍的句子還有別的數')
@@ -142,7 +145,7 @@ def _倍差(m) -> tuple:
     w = m['倍'].lower()
     詞 = w.split()
     倍 = F(數詞.倍數詞[w]) if w in 數詞.倍數詞 else F(數詞.個.get(詞[0], 1), 數詞.分母值[詞[1]]) if len(詞) == 2 and 詞[1] in 數詞.分母值 else F(數詞.個[詞[0]]) if len(詞) == 2 and 詞[0] in 數詞.個 else F(詞[0].replace(',', ''))
-    if re.match('(?i) again\\b', m.string[m.end():]):
+    if m['再']:
         倍 += 1
     if m['加']:
         return (倍, F(m['加'].replace(',', '')))

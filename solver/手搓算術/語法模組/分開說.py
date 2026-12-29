@@ -1572,6 +1572,56 @@ def 幾個什麼樣的(句: str, 帳) -> list:
     if not m or len({_單(w.split()[-1]) for w in 源}) != 1:
         return []
     return [(段([(m['前'], 0), (' ', None), (源[-1].split()[-1], None), (m['後'], m.start('後')), ('.', None)]), [])]
+_被運走 = re.compile('^(?P<前>(?:.*, )?\\d+ (?:[a-z]+ ){1,3}(?:are|were|is|was|have been) (?P<動>[a-z]+))\\.$')
+
+def 被運走沒說去哪(句: str) -> list:
+    import 拆兩句
+    import 文法部件
+    from 概念 import 動作
+    m = _被運走.match(句)
+    原 = m and (詞形.動詞原形(m['動']) or m['動'])
+    return 拆兩句.寫(句, [m.span('前'), ' out']) if m and 動作.看(原).哪種 == '移動' and (文法部件.動向(原) == '看情況') else []
+_幾箱每箱幾個 = re.compile(f"^(?P<前>(?:An?|The) [a-z]+(?: [a-z]+)? (?:has|had|contains|contained|holds|held|stores|stored) (?:\\d+|[a-z]+) (?P<箱>[a-z]+)) (?:of|with|containing|holding) (?P<幾>\\d+|[a-z]+) (?P<物>[a-z]+(?: [a-z]+)?) {字式('每一個')}\\.$")
+
+def 幾箱每箱幾個(句: str) -> list:
+    import 拆兩句
+    import 讀者寫行
+    m = _幾箱每箱幾個.match(句)
+    if not m or not 讀者寫行.數們(m['幾']) or len(讀者寫行.數們(m['前'])) != 1 or (_單(m['箱']) == m['箱']):
+        return []
+    return 拆兩句.寫(句, [m.span('前')], ['Each ' + _單(m['箱']) + ' has ', m.span('幾'), ' ', m.span('物')])
+_每幾個一組賣 = re.compile(f"^(?P<前>.* (?P<錢>\\$\\d[\\d.,]*|(?:\\d[\\d.,]*|[a-z]+) [a-z]+)) (?:for )?{字式('每一個')} (?P<後>(?:\\d+|[a-z]+) [a-z]+s)\\.$|^(?i:{字式('每一個')}) (?P<群>(?:\\d+|[a-z]+) [a-z ]+? [a-z]+ (?P<錢二>\\$\\d[\\d.,]*|(?:\\d[\\d.,]*|[a-z]+) [a-z]+)\\b.*)\\.$")
+
+def 每幾個一組賣(句: str) -> list:
+    import 拆兩句
+    import 讀者寫行
+    import 文法部件
+    m = _每幾個一組賣.match(句)
+    錢 = m and (m['錢'] or m['錢二'])
+    if not m or (not 錢.startswith('$') and 文法部件.主型(_單(錢.split()[-1])) != '錢'):
+        return []
+    if not (數 := 讀者寫行.數們(m['後'] or m['群'])) or 數[0].位 != 0 or (not str(數[0].值).isdigit()) or (int(數[0].值) < 2):
+        return []
+    return 拆兩句.寫(句, [m.span('前'), ' per ', m.span('後')] if m['後'] else [m.span('群')])
+_那幾個每個 = re.compile(f"^Of (?:the|these|those|his|her|their) (?P<幾>\\d+|[a-z]+) (?P<群>[a-z]+), (?P<後>{字式('每一個')} (?:one |of them )?(?P<一>[a-z]+) .*)\\.$")
+
+def 那幾個每一個(句: str) -> list:
+    import 拆兩句
+    import 讀者寫行
+    m = _那幾個每個.match(句)
+    if not m or not 讀者寫行.數們(m['幾']) or _單(m['群']) != _單(m['一']):
+        return []
+    return 拆兩句.寫(句, ['There are ', m.span('幾'), ' ', m.span('群')], [m.span('後')])
+_兩個快慢 = re.compile(f"^(?P<頭>(?:Two|2|The two) [a-z]+ .*?\\b(?:directions?|routes?|roads?|way|paths?|side by side)\\b[^\\d]*?)(?P<先> for (?:\\d+|[a-z]+) [a-z]+)? at (?P<甲>\\d+(?:\\.\\d+)?|[a-z]+)(?: (?P<位一>[a-z]+ (?:{字式('每一個')}|an?) [a-z]+))? and (?P<乙>\\d+(?:\\.\\d+)?|[a-z]+) (?P<位>[a-z]+ (?:{字式('每一個')}|an?) [a-z]+)(?P<久> for (?:\\d+|[a-z]+) [a-z]+)?\\.$")
+
+def 兩個各自的快慢(句: str) -> list:
+    import 拆兩句
+    import 讀者寫行
+    import 文法部件
+    m = _兩個快慢.match(句)
+    if not m or (m['先'] and m['久']) or ((m['先'] or m['久']) and 文法部件.主型(_單((m['先'] or m['久']).split()[-1])) != '時間') or (not all((讀者寫行.數們(m[k]) for k in ('甲', '乙')))) or (m['位一'] and m['位一'] != m['位']):
+        return []
+    return 拆兩句.寫(句, [m.span('頭')], ['One travels at ', m.span('甲'), ' ', m.span('位')], ['The other travels at ', m.span('乙'), ' ', m.span('位')], *([['They travel', m.span('久' if m['久'] else '先')]] if m['久'] or m['先'] else []))
 _加入他們 = re.compile('^(?P<前>(?:[A-Z][a-z]+,? )?\\d+ (?:more |new |other )?[a-z]+) (?P<動>joins?|joined) (?:them|in|the (?:others?|rest|fun|group|game|party|play))\\.$')
 _走去做 = re.compile('^(?P<前>(?:[A-Z][a-z]+,? )?\\d+ (?:of the |of them )?[a-z]*) (?P<動>[a-z]+(?: off| inside| outside)?) to (?P<做>[a-z]+)(?P<後>[^\\d]*)\\.$')
 _來做 = re.compile('^(?P<前>(?:[A-Z][a-z]+,? )?\\d+ (?:more |new |other )?[a-z]+) (?P<動>come|came|come over|came over) to (?P<做>[a-z]+)(?P<後>[^\\d]*)\\.$')

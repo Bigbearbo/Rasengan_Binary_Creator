@@ -9,12 +9,12 @@ def _讀(句: str) -> dict:
     return {k: 語.取欄(底, k) for k in ('詞', '動', '角', '數', '修', '提到', '用處', '字')}
 
 def _問的(問: dict, 問句: str) -> tuple:
-    from 基本.查 import 用處的字
+    from 基本.查 import 動作是, 用處的字
     詞 = {d['號']: d for d in 問['詞']}
     物 = next((詞[n['跟']] for n in 問['數'] if n['值'] == 'x' and n['跟'] in 詞), None)
     字們 = {*re.findall('[a-z]+', 問句.lower())}
     全 = bool(字們 & {*用處的字('合起來'), *用處的字('收場時還在的'), 'now', 'all', 'total', 'altogether', 'left'}) or (bool(問['動']) and all((d['原形'] in ('have', 'be', 'do', 'remain', 'hold', 'contain') for d in 問['動'])))
-    錢 = 'how much' in 問句.lower() and (物 is None or 物['型別'] in ('錢', '不明')) or (物 is not None and 物['型別'] == '錢')
+    錢 = 'how much' in 問句.lower() and (物 is None or 物['型別'] in ('錢', '不明')) or (物 is not None and 物['型別'] == '錢') or any((d['原形'] in 動作是('付錢') for d in 問['動']))
     return (物['原形'] if 物 is not None else '', 錢, 全)
 
 def _沒寫數的那群(料: dict, 物: str) -> dict:
@@ -62,10 +62,11 @@ def _別人的事(料: dict, 問: dict) -> bool:
 
 def _費用(描述們: list, 料們: list) -> tuple:
     是費 = lambda d: d['型別'] in ('不明', '東西', '錢') and d['單複'] != '多' and {'charge', 'levy', 'fixed_charge'} & {*d['屬於'].split()} and (d['原形'] not in ('charge', 'price', 'cost'))
+    加上的 = lambda 句, 料, d: any((x['型別'] == '錢' for x in 料['詞'])) and d['單複'] != '多' and re.search('(?i)\\bplus (?:an?|the)(?: [a-z]+)?$', 句[:int(d['位'])].rstrip())
     費 = {}
     for 句, 料 in zip(描述們, 料們):
         for d in 料['詞']:
-            if 是費(d):
+            if 是費(d) or 加上的(句, 料, d):
                 費.setdefault(d['原形'], []).append((句, d))
     for 名, 們 in 費.items():
         寫了 = False
@@ -81,7 +82,7 @@ def _其餘幾個(描述們: list, 料們: list) -> tuple:
     from 基本.查 import 用處的字
     for 句, 料 in zip(描述們, 料們):
         群 = {d['原形'] for u in 料['用處'] if u['哪種'] == '其餘' for d in 料['詞'] if int(d['位']) == int(u['位']) + len(u['原字']) + 1 and d['單複'] == '多'}
-        if 群 and any((u['哪種'] == '每一個' for u in 料['用處'])) and (not any((n['值'].isdigit() and n['跟'] == d['號'] and (d['單複'] == '多') for x in 料們 for d in x['詞'] if d['原形'] in 群 for n in x['數']))):
+        if 群 and any((u['哪種'] == '每一個' and 0 <= int(o['位']) - int(u['位']) - len(u['原字']) <= len(' of the ') for u in 料['用處'] for o in 料['用處'] if o['哪種'] == '其餘')) and (not any((n['值'].isdigit() and n['跟'] == d['號'] and (d['單複'] == '多') for x in 料們 for d in x['詞'] if d['原形'] in 群 for n in x['數']))):
             return (句, '其餘的有幾個，題目沒說')
     些 = None
     for 句, 料 in zip(描述們, 料們):

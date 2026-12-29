@@ -107,3 +107,31 @@ def 換(描述們: list) -> tuple:
         出[i] = 句[:起] + (塊 if 起 else 塊[0].upper() + 塊[1:]) + 句[迄:]
         帳.append((句, f"{剩}＝{全}－{'－'.join((str(n) for n, _ in 過))}"))
     return (出, 帳)
+
+def 問那一群(描述們: list, 帳: list, 問: str) -> tuple:
+    描述, 新問, _ = 問那一群含依據(描述們, 帳, 問)
+    return (描述, 新問)
+
+def 問那一群含依據(描述們: list, 帳: list, 問: str) -> tuple:
+    if len(帳) != 1 or not (幾 := re.match('(\\d+)＝(\\d+)－', 帳[0][1])):
+        return (描述們, 問, [])
+    剩, 全 = 幾.groups()
+    哪 = next((i for i, s in enumerate(描述們) if re.search(f'\\b{剩} [a-z]+', s) and s != 帳[0][0]), None)
+    群 = 哪 is not None and re.search(f'(?P<段>\\b[Ee]ach of |\\b){剩} (?P<名>[a-z]+)\\b', 描述們[哪])
+    整 = 群 and next((m for s in 描述們 if (m := re.search(f"^(?:(?:An?|The) (?P<主>[a-z]+(?: [a-z]+)*?) (?:has|had|contains|consists of|is made of) |There (?:are|were) )?{全} {群['名']}\\b", s, re.I))), None)
+    if not 整 or any((re.search('\\d', s) and 群['名'].rstrip('s') not in s for s in 描述們)):
+        return (描述們, 問, [])
+    原描述 = 描述們
+    if 整['主'] and (not re.search(f"\\b{整['主']}\\b", 問)) and re.fullmatch(f"(?:An?|The) {整['主']} (?:has|had) {全} {群['名']}\\.", 整.string, re.I):
+        描述們 = [f"There are {全} {群['名']}." if s == 整.string else s for s in 描述們]
+    m = re.match('^How many (?P<物>[a-z]+(?: [a-z]+)?) (?:are|were) (?:there )?(?:in|on|inside|aboard) (?P<哪>.+?)(?: in all| in total| altogether| combined)?\\?$', 問)
+    if not m:
+        return (描述們, 問, [])
+    新問 = f"How many {m['物']} are there in all?"
+    if re.fullmatch(f"all (?:of )?(?:the )?(?:{全} )?{群['名']}|the {全} {群['名']}" + (f"|the (?:entire |whole )?{整['主']}" if 整['主'] else ''), m['哪']):
+        return ([f"There are {全} {群['名']}." if s == 整.string else s for s in 描述們], 新問, [])
+    if re.fullmatch(f"(?:all )?the (?:other|remaining|rest of the)(?: {剩})? {群['名']}", m['哪']) and 群['段'].strip():
+        段 = 描述們[哪][群.start():]
+        略去 = [句 if i != 哪 else 句[:群.start()].rstrip() for i, 句 in enumerate(原描述)]
+        return ([段[0].upper() + 段[1:]], 新問, [句 for 句 in 略去 if 句])
+    return (描述們, 問, [])

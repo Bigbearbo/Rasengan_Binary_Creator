@@ -581,6 +581,20 @@ class 刻差(一種):
         刻們 = _接前一件([_照寫的(f) for f in 事們 if f[0] == '事刻' and 'x' not in f])
         if not 刻們 and (連 := _連續段經過(要, 事們, 看)) is not None:
             return 連
+        if not 刻們 and (要[3] == '起' or 看.叫(要[4]).lower() == 'start') and (要[5] == '止' or 看.叫(要[6]).lower() in ('end', 'trip', 'journey', 'wait')):
+            from 概念.一趟 import 是停
+            from 事實_做量 import 配趟, 段名
+            if any((是停(w, 'v') for w in 看.沒說多少的動作())):
+                return (None, 題目沒說('停了多久，沒說'))
+            趟查 = 配趟(事們, 看.角色)
+            有停 = any((t.類 == '停' or any((w.lower().startswith(('wait', 'stop', 'rest', 'pause')) for w in t.動)) for t in 趟查))
+            止名 = 看.叫(要[6]).lower()
+            if not 有停 and (止名 in ('wait', 'stop', 'rest', 'break', 'pause') or 是停(止名, 'n') or any((re.search('\\b(?:stops?|stopped|rests?|rested|waits?|waited|pauses?|paused)\\b', x, re.I) for x in 看.帳.行們 if x.startswith('拆｜') or x.startswith('不懂｜')))):
+                return (None, 題目沒說('停了多久，沒說'))
+            趟們 = [t for t in 趟查 if t.類 in ('走', '做', '停', '事')]
+            if 趟們 and len({t.主 for t in 趟們}) == 1 and all(('時' in t.量 or (t.速 is not None and '長' in t.量) for t in 趟們)):
+                時 = ' + '.join((段名(t, '時') for t in 趟們))
+                return (f'({時}) / ({_幾分鐘(要[7])})', '')
         兩頭 = []
         做 = {看.原形(字) for 格, _, 字 in 看.文們(要) if 格 == '依'} if 看.角色(要) == '多久以前' else set()
         for 端, 誰 in (要[3:5], 要[5:7]):

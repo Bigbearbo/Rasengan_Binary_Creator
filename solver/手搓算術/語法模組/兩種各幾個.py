@@ -20,6 +20,10 @@ def _每種(文: str) -> tuple:
         return ([('', F(m[1])), ('', F(m[2]))], 文.replace(m[0], ' '))
     if (m := re.search(f'\\b(?:[Ee]ach|[Ee]very|[Aa]n?) ([a-z]+) has ({_n}) ([a-z]+),? (?:and|while|but) (?:each|every|an?) ([a-z]+) has ({_n})(?: \\3)?', 文)):
         return ([(m[1], F(m[2])), (m[4], F(m[5]))], 文.replace(m[0], ' '))
+    if (m := re.search(f',? (?:(?:all|each|every one)(?: of them)? )(?:is |are |being )?(?:worth|valued at) (?:either )?{_錢} or {_錢}', 文)):
+        return ([('', F(m[1])), ('', F(m[2]))], 文.replace(m[0], ' '))
+    if (m := re.search(f'\\b({_n})-(wheeled|legged|seat|seater|wheel) and ({_n})-\\2 [a-z]+', 文)):
+        return ([(f'{m[1]}-{m[2]}', F(m[1])), (f'{m[3]}-{m[2]}', F(m[3]))], 文.replace(m[0], ' '))
     件 = '(?!(?:some|the|a|an|and|for|at|from|in|to)\\b)[a-z]+'
     if len((ms := [*re.finditer(f'(?:\\$({_n})|\\b(\\d+)-(?:seat|seater|wheel|wheeled|legged|passenger|person|leg|door|string)) ({件}(?: {件})?)', 文)])) == 2 and all((any((_單(w) != w or w in ('mice',) for w in m[3].split())) for m in ms)):
         return ([(m[3], F(m[1] or m[2])) for m in ms], 文.replace(ms[0][0], ' ').replace(ms[1][0], ' '))
@@ -44,7 +48,7 @@ def _哪種(字: str, 種: list):
     if (m := re.search(f'{_錢}', 字)):
         中 = [i for i, (_, v) in enumerate(種) if v == F(m[1])]
         return 中[0] if len(中) == 1 else None
-    if (m := re.search('\\b(\\d+)-[a-z]+', 字)):
+    if (m := (re.search('\\b(\\d+)-[a-z]+', 字) or re.match('How many (?:of them |[a-z]+ )?(?:have|has|had) (\\d+) [a-z]+\\?$', 字))):
         中 = [i for i, (_, v) in enumerate(種) if v == F(m[1])]
         return 中[0] if len(中) == 1 else None
     if (m := re.search('\\b(higher|lower|cheaper|expensive|costlier)\\b', 字)):
@@ -146,7 +150,7 @@ def 換(題: str, 問一題) -> str:
     if len(re.findall('\\b(?:[a-z]+), ([a-z]+),? and ', 餘)) > 0:
         return ''
     問 = 問.replace('’', "'")
-    問部 = re.search(f'\\b{部}\\b', 問) is not None if 部 != '錢' else re.search('\\b(?:money|revenue|dollars)\\b|^How much\\b', 問) is not None
+    問部 = re.search(f'(?<!have \\d )\\b{部}\\b', 問) is not None if 部 != '錢' else re.search('\\b(?:money|revenue|dollars)\\b|^How much\\b', 問) is not None
     if 走 and len(走) == 2:
         i = _哪種(走[1], 種)
         if i is None:

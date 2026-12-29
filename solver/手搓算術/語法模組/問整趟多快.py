@@ -4,7 +4,7 @@ from collections import namedtuple
 from functools import lru_cache
 import 數詞
 import 螺旋語 as 語
-整趟 = namedtuple('整趟', '誰 長 時 說')
+整趟 = namedtuple('整趟', '誰 長 時 說 不含停', defaults=(False,))
 
 @lru_cache(256)
 def 只問幾段(問句: str) -> bool:
@@ -24,14 +24,30 @@ def 問的(問句: str):
     行們 = 基本.讀(問句)
     取 = lambda 種: 語.取欄(行們, 種)
     問, 詞, 代, 角 = (取('問'), {d['號']: d for d in 取('詞')}, {d['號']: d for d in 取('代')}, 取('角'))
-    if len(問) != 1 or 問[0]['算什麼'] != '平均' or 語.取欄(行們, '沒讀') or any((r['怎麼連'] == '同時' for r in 取('連'))):
+    if len(問) != 1 or 問[0]['算什麼'] != '平均' or 語.取欄(行們, '沒讀'):
         return None
+    同時 = [r for r in 取('連') if r['怎麼連'] == '同時']
+    不含停 = False
+    動表 = {d['號']: d for d in 取('動')}
+    if 同時:
+        import 文法部件
+        from 概念.一趟 import 是停
+        if len(同時) != 1 or 同時[0]['號'] not in 動表:
+            return None
+        動原 = 動表[同時[0]['號']]['原形'].lower()
+        if 是停(動原, 'v') or not (文法部件.走動(動原) or 動原 == 'move'):
+            return None
+        不含停 = True
     問 = 問[0]
     快, 動 = (問['什麼'], [r['號'] for r in 角 if r['角色'] == '主'])
     if 詞.get(快, {}).get('原形') == 'speed':
         誰 = [r['誰'] for r in 角 if r['號'] == 快 and r['角色'] == '屬']
+        if not 誰 and 不含停:
+            誰 = [r['誰'] for r in 角 if r['號'] == 同時[0]['號'] and r['角色'] == '主' and (r['誰'] in {**詞, **代})]
         掛 = {快, *動}
     elif 問['原字'].lower().endswith(' fast'):
+        誰, 掛 = ([r['誰'] for r in 角 if r['角色'] == '主'], {*動})
+    elif 快 in 詞 and 問['每什麼'] in 詞 and any((__import__('單位換算').倍(詞[快]['原形'], u) for u in ('meter', 'inch'))) and __import__('單位換算').倍(詞[問['每什麼']]['原形'], 'minute'):
         誰, 掛 = ([r['誰'] for r in 角 if r['角色'] == '主'], {*動})
     else:
         return None
@@ -54,4 +70,4 @@ def 問的(問句: str):
     if 名 and 誰[0] in 詞 and (not 名[:1].isupper()):
         名 = f'The {名}'
     單 = lambda 欄, 形: 詞.get(問[欄], {}).get(形, '')
-    return 整趟(名, 單('單位', '原字'), 單('每什麼', '原形'), 說)
+    return 整趟(名, 單('單位', '原字') or (詞[快]['原字'] if 快 in 詞 and 詞[快]['原形'] != 'speed' else ''), 單('每什麼', '原形'), 說, 不含停)

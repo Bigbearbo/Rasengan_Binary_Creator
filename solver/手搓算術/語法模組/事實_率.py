@@ -244,6 +244,20 @@ def _一人一份(要, 事們, 看) -> str:
     有幾人 = {str(f[5]) for f in 看.帳.事實 if f[0] == '量' and f[4] == 要[4]}
     return f"({' + '.join((f'({看.那筆的數(g)})' for g in 動過))}) / {人數.pop()}" if len(人數) == 1 and len(向) == 1 and (人數 == 有幾人) else ''
 
+def _花了多少(付: list, 全: list) -> str:
+    是數 = lambda x: re.fullmatch('\\d+(?:[./]\\d+)?', str(x)) is not None
+    if 付[0] == '移轉' and 是數(付[6]):
+        return str(付[6])
+    句, 人, 錢 = (付[1].split('.')[0], 付[3], 付[5])
+    有 = [g for g in 全 if g[0] == '量' and g[3] == 人 and (g[4] == 錢)]
+    本, 剩 = ([g for g in 有 if g[1].split('.')[0] != 句], [g for g in 有 if g[1].split('.')[0] == 句])
+    動 = [g for g in 全 if g is not 付 and g[1] != 付[1] and (g[0] in ('移轉', '取分', '倍', '比較')) and (錢 in map(str, g[3:]))]
+    if len(本) != 1 or not 是數(本[0][5]) or 動:
+        return ''
+    if 付[0] == '取分':
+        return f'({本[0][5]} * {付[6]})' if 是數(付[6]) and (not 剩) else ''
+    return f'({本[0][5]} - {剩[0][5]})' if len(剩) == 1 and 是數(剩[0][5]) else ''
+
 @登記
 class 率(一種):
     說每一個 = True
@@ -1019,19 +1033,28 @@ class 率(一種):
     def _付的就是價錢(要, 看):
         import 螺旋語 as 語
         全 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1] != 要[1]]
-        if 要[0] != '率' or 'x' not in (要[3], 要[6]) or 要[4] not in 看.提過 or any((g[0] in ('率', '價', '變價', '總價', '附加') or (g[0] == '移轉' and _動(看.源們[g[1]]) == '折') for g in 全)):
+        if 要[0] != '率' or 'x' not in (要[3], 要[6]) or 要[4] not in 看.提過 or any((g[0] in ('率', '價', '變價', '總價', '附加') or (g[0] == '移轉' and g[1] in 看.源們 and (_動(看.源們[g[1]]) == '折')) for g in 全)):
             return None
-        幹 = lambda w: 詞形.幹(w.split()[-1].lower()) or w.split()[-1].lower()
-        為 = {d['代號']: d['依據'].rpartition('@')[0] for d in 語.取欄(看.帳.行們, '歸') if d['哪種'] == '為了' and 幹(d['值']) == 幹(看.叫(要[4]))}
-        付 = [g for g in 全 if g[0] == '移轉' and g[1] in 為 and (g[4] == '外') and (g[5] == 要[5]) and (_動(看.源們[g[1]]) in _付錢) and re.fullmatch('\\d+(?:[./]\\d+)?', str(g[6]))]
+        幹 = lambda w: 詞形.幹(t) or t if (t := (w.split()[-1].lower() if w.split() else '')) else ''
+        名 = lambda w: ' '.join([*(p.lower() for p in w.split()[:-1]), 幹(w)]) if w.split() else ''
+        全為 = [d for d in 語.取欄(看.帳.行們, '歸') if d['哪種'] == '為了']
+        修 = lambda w: {*名(w).split()[:-1]}
+        同樣 = lambda 甲, 乙: 幹(甲) == 幹(乙) and (修(甲) <= 修(乙) or 修(乙) <= 修(甲))
+        為 = {d['代號']: d['依據'].rpartition('@')[0] for d in 全為 if 同樣(d['值'], 看.叫(要[4]))}
+        所有付 = [[*g[:6], 花] for g in 全 if g[0] in ('移轉', '取分') and g[4] == '外' and (g[5] == 要[5]) and (g[1] in 看.源們) and (_動(看.源們[g[1]]) in _付錢) and (花 := _花了多少(g, 全))]
+        付 = [g for g in 所有付 if g[1] in 為]
         if len(付) != 1:
+            if not 付 and 所有付 and all((any((d['代號'] == g[1] for d in 全為)) for g in 所有付)):
+                return (None, 題目沒說(f'{看.叫(要[4])} 多少錢，沒說'))
             return None
-        if len({幹(d['值']) for d in 語.取欄(看.帳.行們, '歸') if d['哪種'] == '為了' and d['代號'] == 付[0][1]}) > 1:
+        if len({名(d['值']) for d in 全為 if d['代號'] == 付[0][1]}) > 1:
+            return (None, 題目沒說(f'{看.叫(要[4])} 多少錢，沒分開說'))
+        if len({g[5] for g in 全 if g[0] == '移轉' and g[4] == 付[0][3] and (g[5] in 看.提過) and (幹(看.叫(g[5])) == 幹(看.叫(要[4])))}) > 1 and any((d['代號'] == 付[0][1] and 修(d['值']) < 修(看.叫(要[4])) for d in 全為)):
             return (None, 題目沒說(f'{看.叫(要[4])} 多少錢，沒分開說'))
         一個 = 幹(為[付[0][1]]) == 為[付[0][1]].lower()
         if 要[3] == 'x' or 一個:
             return (f'({付[0][6]})', '')
-        幾 = [g[6] for g in 全 if g[0] == '移轉' and g[3] == '外' and (g[4] == 付[0][3]) and (g[5] == 要[4]) and re.fullmatch('\\d+', str(g[6]))]
+        幾 = [g[6] for g in 全 if g[0] == '移轉' and g[3] == '外' and (g[4] == 付[0][3]) and (g[5] == 要[4]) and (g[1] in 看.源們) and (_動(看.源們[g[1]]) in _買) and re.fullmatch('\\d+', str(g[6]))]
         return (f'({付[0][6]} / {幾[0]})', '') if len(幾) == 1 else (None, 題目沒說(f'{看.叫(要[4])} 有幾個，沒說'))
 
     @staticmethod

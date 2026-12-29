@@ -657,8 +657,20 @@ class 移轉(一種):
         少, 多 = (量們[0][5], 量們[1][5]) if 人 == 去 else (量們[1][5], 量們[0][5])
         return (多, 少) if float(多) > float(少) else ()
 
+    @staticmethod
+    def _沒說誰發的(要, 看) -> str:
+        from 概念 import 動作
+        原 = next((g for g in 看.帳.事實 if g[1] == 要[1]), 要)
+        if not str(原[3]).startswith('空') or 要[4] != '外' or 看.哪天(要) or (動作.看(看.動詞(要)).哪種 != '交出去'):
+            return ''
+        那 = [f for f in 看.搬的們() if 看.算是(要[5], f[5])]
+        收 = [f for f in 那 if f[3] == '外' and f[4] != '外']
+        return ' + '.join((str(f[6]) for f in 收)) if len(收) == len(那) > 0 else ''
+
     def 找(self, 要, 事們, 看):
         來, 去, 物 = 要[3:6]
+        if (發 := self._沒說誰發的(要, 看)):
+            return (發, '')
         if '+' in f'{來}{去}':
             if '+' in 來 and '+' in 去:
                 return (None, '好幾個人給好幾個人，誰給誰沒說')
@@ -804,6 +816,8 @@ def 問發了幾個(問: list, 表: list, 看) -> tuple:
         return (問, 表)
     給 = [f for f in 表 if 物 in f[3:] and (not (問[0] == '移轉' and f[0] == '量'))]
     到 = {f[4] for f in 給}
+    if any((f[0] == '移轉' and f not in 給 and (f[5] in 帳.提過) and (物 in 帳.提過) and 看.算是(物, f[5]) for f in 表)):
+        return (問, 表)
     if len(到) != 1 or not all((f[0] == '移轉' and 帳.填.get(f[3], f[3]) == '外' and (any((isinstance(x, list) and x[1] == '每個' for x in f)) or (f[4] in 帳.提過 and 帳.提過[f[4]].多)) for f in 給)):
         return (問, 表)
     源們[問[1]] = [*源們[問[1]][:3], *源們[給[0][1]][3:5], *(x for x in 源們[問[1]][5:] if isinstance(x, list) and x[:1] == ['文'] and (x[1].split('@')[0] in ('物', '值')))]

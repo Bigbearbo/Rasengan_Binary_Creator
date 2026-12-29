@@ -776,6 +776,8 @@ def _補空格(句: str, 新: list, 行們: list, 同句=0, 抄的=()) -> list:
         候 = 補空格.分類別({**空, **_動作(句, int(位) if 位 else None, 空['缺'])}, 候, 帳.說過好幾個() if 空['缺'] == '人' and 空['原字'].split('@')[0].lower() in 字表()['代名詞'] and 字表()['代名詞'][空['原字'].split('@')[0].lower()].get('好幾個') else 帳.提過, _前面說的性別([*行們, *新], 帳))
         if len((一起 := _問他們一共(空, f, 句, 帳))) > 1 and {c[0] for c in 候} <= 一起:
             候 = [('+'.join(sorted(一起)), '做過同一件事的那幾個，問的是一共')]
+        if 空['缺'] == '誰或什麼' and 空['原字'].split('@')[0].lower() in ('it', 'its'):
+            候 = [c for c in 候 if c[0] not in 帳.提過 or 帳.提過[c[0]].類 != '單位']
         if not 候 and 空['缺'] == '誰或什麼' and (空['原字'].split('@')[0].lower() in ('it', 'its')) and (len((組 := [c for c in 補空格.找人(提到們, [帳.填.get(x, x) for x in 旁]) if 帳.提過[c[0]].類 == '組織'])) == 1):
             候 = 組
         if not 候 and 空['缺'] in ('人', '誰或什麼') and 位 and 字表()['代名詞'].get(空['原字'].split('@')[0].lower()):
@@ -1075,7 +1077,7 @@ def 收描述(句們: list, 讀者們: list, 行們=(), 順序=None, 搬來=0) -
             新 += [語.行('丟', 字, '後面列出來的剛好就是這幾個', 指揮) for 格, 字, _ in 段.連 if 格 == '列出來的']
             for 號, 動, 位 in ((*字.split(), 位) for 格, 字, 位 in 段.連 if 格 == '同一件'):
                 行們 = [x[:-1] + f' (文 也叫@{位} "{動}"))' if x.startswith(f'(源 {號} ') else x for x in 行們]
-        行們 = _倒回去講(句, 行們, _後來又有(句, 行們, 新))
+        行們 = _倒回去講(句, 行們, _後來又有(句, 行們, _同一群不再數(行們, 新)))
         前文.append(句)
         上 = 段
         if 語.取(新, '不懂') and 數們(句) and (not any((拿(f[0]).不進帳 for f in 事實們(新)))):
@@ -1097,8 +1099,21 @@ def _動詞沒教過(句: str, 交們: list, 行們: list) -> str:
     from 概念 import 架子
     帳 = 指揮帳(行們)
     有的 = [帳.提過[o].字 for f in 帳.事實 if not 拿(f[0]).說每一個 and (not 拿(f[0]).不進帳) for _, o in _帳格(f) if o in 帳.提過]
+    有的 += [帳.提過[o].字 for f in 帳.事實 if 拿(f[0]).說每一個 for o in 攤(f[4:5]) if o in 帳.提過]
     底 = 接基本行.基本行(句)
     return 架子.放在那(句, 底, [x.字 for x in 帳.提過.values()]) or 架子.有幾個(句, 底, 有的, 有人坐=any((f[0] == '裝載' for f in 帳.事實)))
+
+def _同一群不再數(行們: list, 新: list) -> list:
+    記的 = {m[1] for x in 新 if isinstance(x, str) and (m := re.match('\\(源 (\\S+) 交棒 ', x))}
+    前 = {}
+    for g in 事實們(行們):
+        if g[0] == '量':
+            前.setdefault(g[4], []).append(str(g[5]))
+    重 = {f[1]: str(f[3]) for f in 事實們(新) if f[0] == '量' and f[1] in 記的 and (前.get(f[4]) == [str(f[5])])}
+    if not 重:
+        return 新
+    空的 = {*重.values()}
+    return [x for x in 新 if not (isinstance(x, str) and ((m := re.match('\\((?:量|源) (\\S+) ', x)) and m[1] in 重 or (x.startswith('空｜') and x.split('｜')[1] in 空的)))]
 
 def _後來又有(句: str, 行們: list, 新: list) -> list:
     from 基本.查 import 用處的字
@@ -1991,6 +2006,29 @@ def _先問的那支(名: str):
         return 標.商(全, 母) if 全 else ''
     return 先問
 
+def _記著問(問了: list):
+
+    def 問(題, *餘):
+        果 = 解(題, *餘)
+        if (題, str(果['答'])) not in 問了:
+            問了.append((題, str(果['答']) if 果['判'] == '答' else '不會'))
+        return 果
+    return 問
+
+def _換了東西(原: str, 新: str) -> list:
+    from 讀者寫行 import 數們
+    import 單位換算
+    import 詞形
+    幹 = lambda w: 詞形.幹(w) or w
+    後 = lambda 文: [(d.值, m[1]) for d in 數們(文) if d.值 is not None and (m := re.match('(?: of)? ([a-z]+)', 文[d.位 + len(d.字):]))]
+    有, 甲 = ({幹(w) for 文 in (原.lower(), 原.lower().replace('-', '')) for w in re.findall('[a-z]+', 文)}, dict(後(原)))
+    return list(dict.fromkeys((f'{k} {甲[k]}→{k} {字}' if k in 甲 else f'多了 {k} {字}' for k, 字 in 後(新) if 幹(字) not in 有 and 詞形.單(字) != 字 and (not 單位換算.單位(字)))))
+
+def 換過行(名: str, 原: str, 新: str, 問了: list) -> list:
+    換了 = _換了東西(原, 新)
+    字 = '、'.join(換了)
+    return [語.行('選', '這張表算的不是原題' if 換了 else '換了說法再算', 新, '換成同樣算法的題' + (f'（{字}）' if 字 else ''), 名), *(語.行('選', '換之前先算', 答, 問, 名) for 問, 答 in 問了 if 答 != '不會' and 問 != 新)]
+
 def 解(題: str, 用=None) -> dict:
     if not 接基本行.中文題(題):
         import 換成問的單位
@@ -2006,10 +2044,11 @@ def 解(題: str, 用=None) -> dict:
                 continue
             記 = _先問的.set(True)
             try:
-                if (新 := _先問的那支(名)(題, 解)) and 新 != 題 and (not 換了還分得出.掉了字(題, 新, lambda x: _先問的那支(名)(x, 解))) and (not 換了還分得出.丟了(lambda x: _先問的那支(名)(x, 解), 題, 新, False)) and (not 換了還分得出.漏了句(lambda x: _先問的那支(名)(x, 解), 題, 新)) and ((果 := 解(新, 用))['判'] == '答' or 果.get('題目沒說')):
+                問了: list = []
+                if (新 := _先問的那支(名)(題, _記著問(問了))) and 新 != 題 and (not 換了還分得出.掉了字(題, 新, lambda x: _先問的那支(名)(x, 解))) and (not 換了還分得出.丟了(lambda x: _先問的那支(名)(x, 解), 題, 新, False)) and (not 換了還分得出.漏了句(lambda x: _先問的那支(名)(x, 解), 題, 新)) and ((果 := 解(新, 用))['判'] == '答' or 果.get('題目沒說')):
                     if 果['判'] != '答':
                         return 果
-                    候.append((名, 果))
+                    候.append((名, {**果, '換過': 換過行(名, 題, 新, 問了)}))
             except 分不清 as e:
                 return {'判': '拒', '答': None, '因': str(e), '選': [], '表': '', '行們': [], '問行們': [], '路由': [], '說了算': str(e), '題目沒說': True}
             except 兩種都通 as e:
@@ -2177,15 +2216,17 @@ def _其餘先換(題: str) -> tuple:
         return (題, [])
     try:
         描述, 帳 = 其餘幾個.換(句們[:-1])
+        描述, 問, 略去 = 其餘幾個.問那一群含依據(描述, 帳, 句們[-1]) if 帳 else (描述, 句們[-1], [])
     except Exception as e:
         記當掉('概念.其餘幾個:換', 題, e)
         return (題, [])
-    return (' '.join([*描述, 句們[-1]]), [語.行('選', '其餘幾個', 幾, 原, 指揮) for 原, 幾 in 帳]) if 帳 else (題, [])
+    丟 = [語.行('丟', s, '問的是其餘那幾個，這一段不算', 指揮) for s in 略去]
+    return (' '.join([*描述, 問]), [*(語.行('選', '其餘幾個', 幾, 原, 指揮) for 原, 幾 in 帳), *丟]) if 帳 else (題, [])
 
 def _照原句(題: str, 用=None) -> dict:
     新, 記 = _其餘先換(題)
     果 = _照原句本(新, 用)
-    return {**果, '選': [*記, *果['選']]} if 記 else 果
+    return {**果, '選': [*記, *果['選']], **({'每個數都用到了': True} if 果['判'] == '答' and any((x.startswith('丟') for x in 記)) else {})} if 記 else 果
 
 def _照原句本(題: str, 用=None) -> dict:
     if __import__('圍鋪的說法').拆合(題) and (合 := _各問再減(題, 用)):
@@ -2298,6 +2339,8 @@ def _換完讀(題: str, 用, 不換: tuple) -> dict:
         if (缺 := 沒說清楚.照中文(題)):
             return {'判': '拒', '答': None, '因': 缺, '選': [], '表': '', '行們': [], '問行們': [], '路由': [], '說了算': 缺, '題目沒說': True}
     果 = _解一次(題, 用)
+    if 果['判'] == '答' and 題 != 原題 and (not 接基本行.中文題(題)) and _換了東西(原題, 題):
+        果 = {**果, '換過': 換過行('進門換說法', 原題, 題, [])}
     if 用 is None and 果['判'] != '答' and (not 接基本行.中文題(題)):
         import 省了東西
         from 概念 import 跟帳無關
@@ -2808,6 +2851,18 @@ def _為了什麼(句: str, 問句: str) -> str:
     if not m or 文法部件.動型(詞形.動詞原形(m['動']) or m['動'])[0] != '做出' or ' for ' in 問句 or (m['事'] and (m['事'] in 問句 or m['事'].endswith('s') or (not 是一種(m['事'], 'event') and 'event' not in 文法部件.屬於(m['事'])))):
         return 句
     return f"{m['前']}{m['後'] or ''}."
+_離多遠 = re.compile('(?i)\\b(?:apart|(?:their|the) (?:separation|gap)|the distance between (?:them|the [a-z ]+?))\\b')
+_走多久 = re.compile(' for (?P<久>(?:\\d+|[a-z]+) (?:hours?|minutes?|seconds?|days?))(?= at \\d| at [a-z]+(?: [a-z]+ (?:per|an?) [a-z]+)? and |\\.$)')
+
+def _離多遠的時候(描述: list, 問句: str) -> tuple:
+    if not _離多遠.search(問句):
+        return (描述, 問句)
+    問句 = re.sub('(?i)\\b(?:their|the) (?:separation|gap)\\b(?: between them)?', 'the distance between them', 問句)
+    久 = [(i, m) for i, x in enumerate(描述) for m in _走多久.finditer(x)]
+    if len(久) != 1 or 數們(問句) or re.search('\\b(?:after|when|by)\\b', 問句):
+        return (描述, 問句)
+    i, m = 久[0]
+    return ([*描述[:i], 描述[i][:m.start()] + 描述[i][m.end():], *描述[i + 1:]], f"{問句.rstrip('? ')} after {m['久']}?")
 
 def _兩件一共(描述: list, 問句: str) -> str:
     from 基本.查 import 字式
@@ -2891,6 +2946,7 @@ def _解句們(題: str, 描述: list, 問句: str, 搬來: int, 用: list, 丟�
     果['看到哪一次'] = bool(後來們)
     描述, 別件們 = _問做哪件事(描述, 問句)
     描述 = [_為了什麼(x, 問句) for x in 描述]
+    描述, 問句 = _離多遠的時候(描述, 問句)
     if (沒 := __import__('概念.多少沒說', fromlist=['哪一句']).哪一句(描述, 問句))[0] and 到 is None:
         因 = f'{沒[1]}：{沒[0][:80]}'
         return {**果, '行們': [語.行('不懂', 指揮, _沒說 + 沒[1], 沒[0])], '因': 因, '說了算': 因, '題目沒說': True}

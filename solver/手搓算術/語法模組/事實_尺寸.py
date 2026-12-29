@@ -333,7 +333,7 @@ class 尺寸(_有尺寸):
     def 接手(self, 要, 事們, 看):
         if 要[0] in _自己 or not any((f[0] in ('尺寸', '切') for f in 事們)):
             return False
-        if _問多久(要) and any((f[0] == '繞' for f in 看.帳.事實)):
+        if _問多久(要) and (any((f[0] == '繞' for f in 看.帳.事實)) or any((f[0] == '做量' and 'x' not in f for f in 事們))):
             return False
         if _問多久(要) and _有大小率(事們, 看):
             return True

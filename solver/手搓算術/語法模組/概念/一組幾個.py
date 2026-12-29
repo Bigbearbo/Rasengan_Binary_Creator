@@ -68,11 +68,12 @@ def 照題(題: str) -> str:
         return 題
     if 問 not in ('一共', '組數') and _一個人的(題):
         return 題
+    組, 物 = 格['叫']
     if 問 == '一共':
-        return f"There are {格['組數']} rows of {格['每']} chairs. How many chairs are there?"
+        return f"There are {格['組數']} {組[1]}. Each {組[0]} has {格['每']} {物[1]}. How many {物[1]} are there in all?"
     if 問 == '組數':
-        return f"{格['一共']} chairs are arranged in rows of {格['每']}. How many rows are there?"
-    return f"{格['一共']} chairs are arranged equally in {格['組數']} rows. How many chairs are in each row?"
+        return f"There are {格['一共']} {物[1]} in all. Each {組[0]} has {格['每']} {物[1]}. How many {組[1]} are there?"
+    return f"There are {格['一共']} {物[1]} in {格['組數']} {組[1]}. Each {組[0]} has the same number of {物[1]}. How many {物[1]} are in each {組[0]}?"
 
 def 缺什麼(題: str) -> str:
     return _認(題)[2]
@@ -140,7 +141,10 @@ def _認(題: str) -> tuple:
             return 沒有
         if 格['一共'] % 除:
             return 沒有
-    return (格, 問格, '')
+    全文 = {w.lower() for w in re.findall('[A-Za-z]+', 題)}
+    叫 = lambda 單, 替: next(((單, w) for w in sorted(全文) if w != 單 and _單數(w) == 單), 替)
+    東西 = 物 if 物 not in ('x', '', 組) else 問名 if 問格 != '組數' else next((_單數(w) for w in re.findall('[a-z]+', 文[另[0].end():])[:3] if _單數(w) not in (w, 組)), '') if 另 else ''
+    return ({**格, '叫': (叫(組, ('row', 'rows')), 叫(東西, ('chair', 'chairs')))}, 問格, '')
 
 def _型(們: set) -> set:
     import 文法部件

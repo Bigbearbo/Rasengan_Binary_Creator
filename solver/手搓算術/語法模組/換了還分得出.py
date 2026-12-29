@@ -125,22 +125,83 @@ def 要緊的動作(句: str) -> bool:
     from 概念 import 能丟嗎
     return not 句.endswith('?') and any((類 in ('還回去', '倍數') for _, 類 in 能丟嗎.哪幾個(句, 接基本行.基本行(句))))
 _數字 = re.compile('(?<![\\w.,/])\\d+(?:,\\d{3})*(?:\\.\\d+)?(?![\\w/]|[.,]\\d)')
+_回指前 = re.compile('(?i)(?:^|[\\s(])(?:the|this|that|these|those|all(?: of(?: the| these| those)?)?|the same)\\s+\\$?$')
+_新事問 = re.compile('(?i)\\b(?:if|when|after|before)\\b[^?]*\\b(?:buys?|bought|gets?|got|adds?|added|gives?|gave|sells?|sold|spends?|spent|eats?|ate|loses?|lost|receives?|received|takes?|took|finds?|found|makes?|made|bakes?|baked|reads?|read|picks?|picked|earns?|earned|saves?|saved|more)\\b')
+
+def _切句位(題: str) -> list:
+    import 題文正規
+    出, 位 = ([], 0)
+    for 句 in 題文正規.切句(題):
+        起 = 題.find(句, 位)
+        if 起 < 0:
+            起 = 題.find(句)
+        迄 = 起 + len(句) if 起 >= 0 else 位
+        出.append((句, 起, 迄))
+        if 起 >= 0:
+            位 = 迄
+    return 出
+
+def _數主體(句: str) -> set:
+    import 句子成分
+    標 = {f'{a.lower()} {b.lower()}' for a, b in re.findall('\\b([A-Z]?[a-z]+) ([A-Z]|\\d)\\b(?! [a-z]+s\\b)', 句)}
+    人 = {w.lower() for w in re.findall('\\b[A-Z][a-z]+\\b(?! [A-Z][a-z])', 句) if 句子成分.是人名(w) and (not w.endswith('ing'))}
+    return 標 | 人
+
+def _同組數(題: str, 句位: list, 處們: list) -> list:
+    末 = len(句位) - 1
+    項們 = []
+    for m in 處們:
+        句序 = next((i for i, (_, 起, 迄) in enumerate(句位) if 起 <= m.start() < 迄), 末)
+        句, 起, _ = 句位[句序] if 0 <= 句序 < len(句位) else (題, 0, len(題))
+        前文 = 句[:max(0, m.start() - 起)]
+        項們.append((m, 句序, 句, bool(_回指前.search(前文)), _數主體(句)))
+    組們 = []
+    for 項 in 項們:
+        m, 句序, 句, 回指, 主體 = 項
+        併到 = None
+        if 回指:
+            前組 = [g for g in 組們 if g[-1][1] < 句序]
+            if 主體:
+                併到 = next((g for g in reversed(前組) if g[-1][4] and 主體 & g[-1][4]), None)
+            if 併到 is None and len(前組) == 1:
+                併到 = 前組[0]
+        elif 句序 == 末 and 末 > 0 and (not _新事問.search(句)) and (not re.match('(?i)\\s+more\\b', 句[max(0, m.end() - 句位[句序][1]):])):
+            相容 = [g for g in 組們 if g[0][1] < 末 and (not 主體 or not g[0][4] or 主體 & g[0][4])]
+            if len(相容) == 1:
+                併到 = 相容[0]
+        if 併到 is not None:
+            併到.append(項)
+        else:
+            組們.append([項])
+    return [[x[0] for x in g] for g in 組們]
 
 def 漏了數(換, 題: str, 新: str) -> str:
-    import 題文正規
     說得出 = getattr(換, '說得出', None)
-    for m in _數字.finditer(題):
-        if 說得出 and (在 := next((x for x in 題文正規.切句(題) if m[0] in x and 題.find(x) <= m.start() < 題.find(x) + len(x)), '')) and 說得出(題, 在):
+    句位 = _切句位(題)
+    已查 = set()
+    全處 = list(_數字.finditer(題))
+    for m in 全處:
+        數 = m[0]
+        if 數 in 已查:
             continue
-        if len(re.findall(f'(?<![\\w.]){re.escape(m[0])}(?![\\w]|\\.\\d)', 新)) >= len(re.findall(f'(?<![\\w.]){re.escape(m[0])}(?![\\w]|\\.\\d)', 題)):
+        已查.add(數)
+        if len(re.findall(f'(?<![\\w.]){re.escape(數)}(?![\\w]|\\.\\d)', 新)) >= len(re.findall(f'(?<![\\w.]){re.escape(數)}(?![\\w]|\\.\\d)', 題)):
             continue
-        值 = m[0].replace(',', '')
+        值 = 數.replace(',', '')
         另 = str(int(值) * 2 if '.' not in 值 and int(值) else float(值) * 2 or 3)
-        try:
-            if 換(re.sub(f'(?<![\\w.,/]){re.escape(m[0])}(?![\\w/]|[.,]\\d)', 另, 題)) == 新:
-                return m[0]
-        except Exception:
-            continue
+        處們 = [x for x in 全處 if x[0] == 數]
+        組們 = [處們] if len(處們) == 1 else _同組數(題, 句位, 處們)
+        for 組 in 組們:
+            if 說得出 and all(((在 := next((句 for 句, 起, 迄 in 句位 if 起 <= x.start() < 迄), '')) and 說得出(題, 在) for x in 組)):
+                continue
+            改 = 題
+            for x in reversed(組):
+                改 = 改[:x.start()] + 另 + 改[x.end():]
+            try:
+                if 換(改) == 新:
+                    return 數
+            except Exception:
+                continue
     return ''
 
 def 漏了動作(換, 題: str, 新: str) -> str:

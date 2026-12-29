@@ -61,6 +61,10 @@ def _子句(問):
         出.append((m['述'], m['問']))
     elif (m := re.match(f'^(?:After|Once) (?P<述>.+), (?:then )?(?P<問>{_問頭}\\b.+)$', 問)) and _先發生(m['述']):
         出.append((m['述'], m['問']))
+    elif (m := re.match(f'^With (?P<物>(?P<幾>\\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten) (?:[a-z]+ )*?[a-z]+) (?P<動>[a-z]+(?:ed|en|ld|nt|pt|ut|de))(?P<後> .+)?, (?P<問>{_問頭}\\b.+)$', 問)) and (原 := __import__('詞形').動詞原形(m['動'])) and (原 != m['動']):
+        出.append((f"{m['物']} {('is' if m['幾'].lower() in ('1', 'a', 'an', 'one') else 'are')} {m['動']}{m['後'] or ''}", m['問']))
+    elif (m := re.match('^At (?P<快>an? (?:[a-z]+ )?(?:rate|speed|pace) of [^,]+), (?P<問>how (?:much|many) (?P<誰>[a-z]+(?: [a-z]+)?) (?P<做>(?!(?:does|do|did|will|can|is|are)\\b)[a-z]+s? .+?) (?:in|after|during) [^,]+)$', 問)):
+        出.append((f"{m['誰']} {m['做']} at {m['快']}", m['問']))
     for 接 in ('if|given that|assuming that|assuming', 'when|once|after'):
         if (m := re.match(f"^(?P<問>{_大問頭}\\b.*?),? (?:{接}|{接[0].upper() + 接[1:].split('|')[0]}) (?P<述>{_主} [a-z]+\\b.*)$", 問)) and (not re.match('(?:the|a) (?:first|second|other|start|end|discount|sale|trip|game)\\b', m['述'])):
             if len(m['述'].split()) >= (3 if 接.startswith('if') and re.search('\\d', m['述']) else 4):
@@ -76,7 +80,7 @@ def _先發生(述) -> bool:
         return False
     import 詞形
     m = re.match(f'{_主} ([a-z]+)\\b', 述)
-    return len(述.split()) >= 3 and (述.split()[0].endswith('ing') or bool(m and 詞形.動詞原形(m[1])))
+    return len(述.split()) >= 3 and (述.split()[0].endswith('ing') or bool(m and 詞形.動詞原形(m[1]) and (not (re.match('(?!1 )\\d+ ', 述) and 詞形.單((前 := 述[:m.start(1)].split()[-1])) == 前))) or bool((短 := re.match('\\S+ ([a-z]+) ([a-z]+)\\b', 述)) and 詞形.單(短[1]) != 短[1] and 詞形.動詞原形(短[2])))
 
 def _說過(述, 身們):
     import 詞形
@@ -173,7 +177,7 @@ def 拆問(問: str, 身們=(), 全搬=False):
                 待.append((述們 + 前, 餘))
     return 出
 _令 = '(?:calculate|find|determine|compute)'
-_順 = [(re.compile(式), 成) for 式, 成 in (('^(?:So|Then|Now),? (?=how )|^At th(?:is|at) rate, (?=how )', ''), ('^(?:In total|Altogether|In all|Overall|Collectively),? ([Hh]ow (?:many|much)\\b(?!.*\\b(?:total|altogether|combined)\\b).*)$', '\\1 in total'), ('^(How many) (?:total|combined) ([a-z].*?)(?: in total| altogether| combined)?$', '\\1 \\2 in total'), ('^((?!.*\\bthan\\b)(?!.*\\b(?:the|in|a) (?:total|combined)$).*?),? (?:total|combined)$', '\\1 in total'), (',? (?:in all|in total),(?= [a-z])', ''), ('( in total| altogether| together) (?:for|over|in|on|during) (?:the|these|those|both|all) (?:(?:two|three|four|five) )?(?:days|weeks|months|years|nights)$', '\\1'), ('\\b(?:the (?:two|three|four|five) of them|all (?:two|three|four|five) of them|all of them)(?= (?:have|had|get|do|make|earn|spend|eat|read|buy|sell|need|pay)\\b)', 'they'), ('(?<= have) left to (?:buy|spend|use|get|give|purchase) [^,?]+$', ' left'), ('^(How .*? it take )this (?=[a-z]+ to )', '\\1the '))]
+_順 = [(re.compile(式), 成) for 式, 成 in (('^(?:So|Then|Now),? (?=how )|^At th(?:is|at) rate, (?=how )', ''), (f'^(?:Can|Could) you (?:please )?(?:{_令}|tell me|work out) (?=(?:the|its|his|her|their)\\b)', 'What is '), ('^Compared (?:to|with) ([A-Z][a-z]+), ([Hh]ow (?:many|much) (?:more|fewer|less)\\b(?!.*\\bthan\\b).*)$', '\\2 than \\1'), ('^(?:In total|Altogether|In all|Overall|Collectively),? ([Hh]ow (?:many|much)\\b(?!.*\\b(?:total|altogether|combined)\\b).*)$', '\\1 in total'), ('^(How many) (?:total|combined) ([a-z].*?)(?: in total| altogether| combined)?$', '\\1 \\2 in total'), ('^((?!.*\\bthan\\b)(?!.*\\b(?:the|in|a) (?:total|combined)$).*?),? (?:total|combined)$', '\\1 in total'), (',? (?:in all|in total),(?= [a-z])', ''), ('( in total| altogether| together) (?:for|over|in|on|during) (?:the|these|those|both|all) (?:(?:two|three|four|five) )?(?:days|weeks|months|years|nights)$', '\\1'), ('\\b(?:the (?:two|three|four|five) of them|all (?:two|three|four|five) of them|all of them)(?= (?:have|had|get|do|make|earn|spend|eat|read|buy|sell|need|pay)\\b)', 'they'), ('(?<= have) left to (?:buy|spend|use|get|give|purchase) [^,?]+$', ' left'), ('^(How .*? it take )this (?=[a-z]+ to )', '\\1the '))]
 
 def _順一順(問: str) -> str:
     q = 問.strip().rstrip('? ')

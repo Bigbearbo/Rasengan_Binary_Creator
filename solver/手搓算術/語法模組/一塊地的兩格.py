@@ -11,9 +11,12 @@ _少字 = {'less', 'smaller', 'shorter', 'narrower'}
 
 def 問的(問: str):
     from 一塊地的幾格 import _字
-    if re.search('\\d', 問) or not 問.strip().endswith('?'):
+    去 = 問.strip()
+    頭 = re.match(f'(?i){拔問.問頭()} ', 去)
+    if re.search('\\d', 去) or not (去.endswith('?') or (頭 and 去.endswith('.'))):
         return None
-    文 = re.sub("\\bside lengths?\\b|\\bside's length\\b|\\blength of (?:one|a|each|its) side\\b", 'side', 問.strip().rstrip('?').lower().replace('’', "'"))
+    本 = 去[頭.end():] if 頭 else 去
+    文 = re.sub("\\bside lengths?\\b|\\bside's length\\b|\\blength of (?:one|a|each|its) side\\b", 'side', 本.rstrip('?.').lower().replace('’', "'"))
     字 = re.findall('[a-z]+', re.sub("'s\\b", '', 文))
     表 = _字()
     格 = {**{w: '長' for w in ('long', 'length')}, **{w: '寬' for w in ('wide', 'width')}, **{w: '高' for w in ('tall', 'height', 'high')}, 'perimeter': '周長', 'side': '邊', 'sides': '邊', 'edge': '邊'}
@@ -27,7 +30,7 @@ def 問的(問: str):
         return None
     if not 倍 and (not ({*字} & _差字 or 比)) or (倍 and {*字} & {'exceed', 'exceeds', 'difference', 'differ', *_少字}):
         return None
-    餘 = [w for i, w in enumerate(字) if w not in _小 | _差字 | {*格} | {*_比字} | {*單們} | frozenset(拔問._字()['命令'])]
+    餘 = [w for i, w in enumerate(字) if w not in _小 | _差字 | {*格} | {*_比字} | {*單們}]
     if len(餘) > 2 or (len(餘) == 2 and 餘 != re.findall('[a-z]+', ' '.join(餘))) or (餘 and ' '.join(餘) not in ' '.join(字)):
         return None
     if 餘 and 餘[-1] in 表['小字']:
@@ -78,10 +81,10 @@ def 照題(句們: list) -> list:
     if len(句們) < 2 or not (們 := 問的(句們[-1])):
         return 句們
     哪種, 甲, 乙, 誰, 單 = 們
-    單位們 = {法._單數(x) for x in re.findall(f'\\d (?:square )?({_長度})', re.sub('(?<=\\d)-', ' ', ' '.join(句們[:-1])))}
+    找 = re.findall(f'\\d (?:square )?({_長度})', re.sub('(?<=\\d)-', ' ', ' '.join(句們[:-1])))
+    單位們 = {法._單數(x) for x in 找}
     if not 單 and 哪種 != '倍':
         if len(單位們) != 1:
             return 句們
-        單 = next((re.search(f'\\d (?:square )?({_長度})', s)[1] for s in 句們[:-1] if re.search(f'\\d (?:square )?({_長度})', re.sub('(?<=\\d)-', ' ', s))))
-        單 = {'foot': 'feet', 'meter': 'meters', 'inch': 'inches', 'yard': 'yards', 'centimeter': 'centimeters'}.get(單, 單)
+        單 = {'foot': 'feet', 'meter': 'meters', 'inch': 'inches', 'yard': 'yards', 'centimeter': 'centimeters'}.get(找[0], 找[0])
     return [*句們[:-1], 標準問句(哪種, 甲, 乙, 誰, 單)]

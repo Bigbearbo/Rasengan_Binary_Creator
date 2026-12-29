@@ -574,6 +574,10 @@ def 沒說過的時候(問句: str, 描述: list) -> str:
             continue
         if 名 in 字表()['不用說過的時候'] or 修 & {*字表()['不用說過的時候']} or {名, 那['原字'].lower()} & 前文 or (名 in 天 and 前文 & (天 | {*字表()['不用說過的時候']})):
             continue
+        import 事實_做量
+        from 基本.查 import 用處的字 as _用處的字
+        if 事實_做量.是一趟(名) and 修 & (_用處的字('整段連著') | _用處的字('全部')):
+            continue
         if _是時間(名) and 名 not in 天 and (not 修) and (r['依據'].lower() not in 字表()['剛好那個時候']):
             continue
         return ' '.join(filter(None, (r['依據'], *修, 那['原字'])))

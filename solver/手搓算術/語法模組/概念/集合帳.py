@@ -28,6 +28,10 @@ def _煮了(動: str) -> bool:
     from 詞網帳 import wn
     return any((h.name().startswith(('cook.v', 'change_state.v')) for s in wn.synsets(動, 'v')[:3] for p in s.hypernym_paths() for h in p))
 
+def _裝起來(動: str) -> bool:
+    from 詞網帳 import wn
+    return any((h.name() == 'encase.v.01' for s in wn.synsets(動, 'v')[:2] for p in s.hypernym_paths() for h in p))
+
 def _樣字們(字: str) -> list:
     from 常識.集合 import 說樣子
     return [字] if 說樣子(字) else []
@@ -273,7 +277,7 @@ class 記:
             return self._換樣子(料, k, 主們, 受們[0], 染[0])
         if v['原形'] in 數詞.倍數詞 and len(主們) == len(受們) == 1:
             return self._變幾倍(料, k, v, 主們[0], 受們[0], 數詞.倍數詞[v['原形']])
-        if len(受們) == 1 and 受們[0] in 料.卡 and (not 料.誰(a, '到')) and (移轉部件.給了誰(料.行們, a) == 受們[0] or (料.是代(受們[0]) and v['原形'] in 移轉部件.字['受詞是收的人'] and any((n['怎麼跟'] == '其中' for n in 料.數.get(受們[0], []))) and (self._哪一堆(料, k, 受們[0]).型 in _會拿的)) or (類 in ('做', '放') and (not {r['角色'] for r in 料.角.get(a, [])} - {'主', '受', '時'}) and (not _煮了(v['原形'])) and (not {m['修'].lower() for m in 料.修.get(a, [])} & _離開的字) and (料.是代(受們[0]) or (類 == '做' and 料.型別(受們[0]) != '容器') or any((c.句 < k and self.本.算(c, self.本.原名(料, 受們[0])) for c in self.本.卡們))) and (not any((料.數是(n, '全部') for n in 料.數.get(受們[0], [])))) and (not self._方向(料, v, 類)) and (not any(('看情況' in d['依據'] for d in 料.全部('類') if d['號'] == a))) and 是誰的.只是弄一弄(v['原形'], 料.字(受們[0])))):
+        if len(受們) == 1 and 受們[0] in 料.卡 and (not 料.誰(a, '到')) and (移轉部件.給了誰(料.行們, a) == 受們[0] or (料.是代(受們[0]) and v['原形'] in 移轉部件.字['受詞是收的人'] and any((n['怎麼跟'] == '其中' for n in 料.數.get(受們[0], []))) and (self._哪一堆(料, k, 受們[0]).型 in _會拿的)) or (類 in ('做', '放') and (not {r['角色'] for r in 料.角.get(a, [])} - {'主', '受', '時'}) and (not _煮了(v['原形'])) and (not _裝起來(v['原形'])) and (not {m['修'].lower() for m in 料.修.get(a, [])} & _離開的字) and (料.是代(受們[0]) or (類 == '做' and 料.型別(受們[0]) != '容器') or any((c.句 < k and self.本.算(c, self.本.原名(料, 受們[0])) for c in self.本.卡們))) and (not any((料.數是(n, '全部') for n in 料.數.get(受們[0], [])))) and (not self._方向(料, v, 類)) and (not any(('看情況' in d['依據'] for d in 料.全部('類') if d['號'] == a))) and 是誰的.只是弄一弄(v['原形'], 料.字(受們[0])))):
             for h in 主們:
                 self._認(料, k, h)
             if len({r['號'] for r in 料.全部('角', 誰=受們[0]) if r['號'] in 料.類}) > 1:

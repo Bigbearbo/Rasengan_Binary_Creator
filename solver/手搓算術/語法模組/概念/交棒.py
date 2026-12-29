@@ -539,6 +539,26 @@ def 那幾個(問句: str, 前句們: list) -> str:
             return 問句[:指] + ('' if 接基本行.是中文(問句) else 'the ') + 問句[int(詞們[n['跟']]['位']):]
     return 問句
 
+def _一層裡有幾個(底: str, 表: list) -> tuple:
+    積, 走過, 憑 = (1, set(), '')
+    while 底 not in 走過:
+        走過.add(底)
+        動 = [g for g in 表 if g[0] in ('移轉', '取分') and str(g[5]) == 底]
+        率 = [g for g in 表 if g[0] == '率' and g[5] == 底]
+        有 = [g for g in 表 if g[0] == '量' and g[4] == 底 and (not (率 and str(g[5]) == str(率[0][3])))]
+        if 動 or len(有) > 1 or len(率) > 1 or (not (有 or 率)):
+            return ()
+        值 = str(有[0][5] if 有 else 率[0][6])
+        if not 值.isdigit():
+            return ()
+        積, 憑 = (積 * int(值), (有 or 率)[0][1])
+        if 有:
+            return (str(積), 憑) if len(走過) > 1 else ()
+        if len(率[0]) > 7 and str(率[0][4]).isdigit():
+            return (str(積 * int(率[0][4])), 率[0][1])
+        底 = 率[0][7] if len(率[0]) > 7 else 率[0][4]
+    return ()
+
 def 展開(f: list, 看) -> list | None:
     from 事實種類 import 性質, 分不清, 是性質
     if '每個' not in 性質(f):
@@ -559,7 +579,7 @@ def 展開(f: list, 看) -> list | None:
     if '共幾個' in 質:
         d = next(iter(數們(質['共幾個'])), None)
         幾, 從 = (d and d.值, '')
-        if not 幾 or any((str(g[5]) != str(幾) for g in 有們)):
+        if not 幾 or any((str(g[5]) != str(幾) and (not (str(g[5]).isdigit() and str(幾).isdigit() and (int(g[5]) > int(幾)))) for g in 有們)):
             raise 分不清(f'{看.叫(底)} 有幾個，兩次說的不一樣')
     elif len(有們) > 1 or 動們:
         raise 分不清(f'{看.叫(底)} 有幾個，前後變過，每個指的是哪幾個沒說')
@@ -568,6 +588,8 @@ def 展開(f: list, 看) -> list | None:
         說過 = {d.值 for g in 看.帳.事實 if g[1] != f[1] and '共幾個' in (別 := 性質(g)) and (幹(別.get('每個') or '.') == 幹(質['每個'])) for d in 數們(別['共幾個'])[:1]}
         if not 有們 and len(說過) == 1:
             幾 = next(iter(說過))
+        elif not 有們 and (not 說過) and (乘 := _一層裡有幾個(底, 表)):
+            幾, 從 = 乘
     看.__dict__.setdefault('乘過幾隻', {})[f[1]] = 底
     if f[0] == '量':
         總 = f"裡每{f[1][1:].replace('.', '0')}"

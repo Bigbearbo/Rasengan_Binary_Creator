@@ -77,6 +77,17 @@ class 目標(一種):
         要的 = {看.換(g, 看.帳.填)[3] for g in 看.帳.事實 if g[0] == self.名 and g[5] != 'x' and (看.原形(str(g[6])) == 看.原形(str(f[6])))}
         if f[5] == 'x' and (not 空['原字']) and (空['代號'] == f[3]) and (len(要的) == 1) and (要的 <= {*看.提過}):
             return (要的.pop(), '說過要做這件事的那個')
+        if f[5] == 'x' and 空['代號'] == f[3] and (空['原字'].split('@')[0].lower() == 'it') and (not any((g[0] == self.名 and g[5] != 'x' for g in 看.帳.事實))):
+            份主 = list(dict.fromkeys((看.換(g, 看.帳.填)[3] for g in 看.帳.事實 if g[0] == '份' and 'x' not in map(str, g) and (g[4] in {看.換(h, 看.帳.填)[3] for h in 看.帳.事實 if h[0] == '尺寸' and h[4] == '長'}))))
+            if len(份主) == 1 and 份主[0] in 看.提過:
+                return (份主[0], '走這條路的那個人')
+        if f[5] == 'x' and (not 空['原字']) and (空['代號'] == f[4]) and (空['缺'] == '東西'):
+            from 事實_做量 import 單位長時
+            長們 = list(dict.fromkeys((看.換(g, 看.帳.填)[4] for g in 看.帳.事實 if g[0] == self.名 and g[5] != 'x' and (看.原形(str(g[6])) == 看.原形(str(f[6]))) and (單位長時(看.叫(看.換(g, 看.帳.填)[4]))[0] == '長'))))
+            if not 長們:
+                長們 = list(dict.fromkeys((str(看.換(g, 看.帳.填)[5]) for g in 看.帳.事實 if g[0] == '尺寸' and g[4] == '長' and (單位長時(str(看.換(g, 看.帳.填)[5]))[0] == '長'))))
+            if len(長們) == 1:
+                return (長們[0], '前面目標的單位')
         return super().補(空, f, 看)
 
     def 用得到同問(self, 要, 同問, 看):
@@ -123,6 +134,14 @@ class 目標(一種):
             return ([*(f for f in 事們 if f[0] != self.名), 全], 要)
         if (剩 := self._問剩下(要, 事們, 看)):
             return (事們, [self.名, 要[1], 要[2], 剩[3], 剩[4], 要[5], 剩[6]])
+        if 要[0] == '尺寸' and 要[4] == '長' and (要[6] == 'x') and (not any((f[0] == '尺寸' and f[3] == 要[3] and (f[1] != 要[1]) for f in 事們))):
+            from 事實_做量 import 單位長時, 是一趟
+            if 是一趟(看.叫(要[3]).lower().split()[-1]) or 看.叫(要[3]).lower().split()[-1] in ('route', 'path', 'trail', 'road', 'way', 'course', 'race'):
+                目們 = [f for f in 事們 if f[0] == self.名 and f[5] != 'x' and (單位長時(看.叫(f[4]))[0] == '長')]
+                if len(目們) == 1:
+                    長 = ['尺寸', f'{目們[0][1]}長', 目們[0][2], 要[3], '長', 看.叫(目們[0][4]), 目們[0][5]]
+                    看.抄來源(目們[0], 長, '尺寸')
+                    return ([*事們, 長], 要)
         return (事們, 事實_容量.要買幾包(事們, 要, 看))
 
     def _補上就買得起(self, 缺: list, 事們, 要, 看):
@@ -153,13 +172,16 @@ class 目標(一種):
         做了的 = [g for g in 說的 if g[0] == 要[0]]
         if 要[0] in ('做量', '移轉') and 要[-1 if 要[0] == '移轉' else 6] == 'x' and any((g is not 要 and g[3:5] == 要[3:5] and ('x' not in g) and str(g[6]).isdigit() for g in 做了的 if len(g) > 6)):
             return None
-        有快慢 = any((g[0] == '做率' and g[3] == 要[3] and ([看.原形(str(w)) for w in g[4:6]] == [看.原形(str(w)) for w in 要[4:6]]) and ('x' not in g) for g in 說的))
+        from 事實_做量 import 單位長時
+        有快慢 = any((g[0] == '做率' and g[3] == 要[3] and ([看.原形(str(w)) for w in g[4:6]] == [看.原形(str(w)) for w in 要[4:6]] or (目標._是那件事(g, 要[4], 看) and 單位長時(str(g[5]))[0] == '長' and (str(要[5]).lower() == 'far' or 單位長時(str(要[5]))[0] == '長'))) and ('x' not in g) for g in 說的))
         if 要[0] == '做量' and 要[6] == 'x' and 有快慢:
             return None
         import 事實_配
         if 事實_配.是做法(f, 要, 看):
             return None
         if 要[0] == '率' and ' of ' in 看.叫(f[4]) and 拿('率').問那一批(要, 看.叫(f[4]), 看):
+            return None
+        if 要[0] == '尺寸' and 要[4] == '長' and (單位長時(看.叫(f[4]))[0] == '長'):
             return None
         return None if 要[0] == self.名 or (要[0] == '裝載' and 看.角色(要).startswith('要用') and (事實_容量._容量(看.事們, 看).要裝的(要, f[4], 要[4]) == [str(f[5])])) else '說的是要幾個，還沒做；問的不是還差幾個'
 
@@ -180,7 +202,7 @@ class 目標(一種):
             們 = [[self.名, f[1], f[2], 誰, f[4], f[5], 做] for f in 事們 if f[0] == '量' and f[3] in 看.提過 and (看.提過[f[3]].類 not in ('人', '組織', '動物')) and ('讀物' in _型別(看.叫(f[3]))) and 看.同類(物, [f[4]])]
         if any((f[0] != self.名 and (not (f[0] == '做量' and (做 == _有 and 看.角色(f) == '過了' or self._照快慢(誰, 做, 事們, 看)))) for f in 看.同問)):
             return (None, f'問的那句還有「{看.同問[0][0]}」沒用到')
-        if 看.提過[物].類 == '錢' and (not 們 or any((f[0] == self.名 for f in 看.同問))):
+        if 物 in 看.提過 and 看.提過[物].類 == '錢' and (not 們 or any((f[0] == self.名 for f in 看.同問))):
             if 們:
                 return (None, '要多少錢說過了，又說要買什麼，是不是同一筆沒說')
             錢, 因 = self._要付多少(誰, 物, 事們, 看)
@@ -276,10 +298,24 @@ class 目標(一種):
                 return (f'{單[0][6]} * {裝的[0][6]}', '')
             return (None, f'{做} 了幾個，有的還不會算')
         if not 同 and (not 做的):
+            全 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
+            路 = [g for g in 全 if g[0] == '尺寸' and g[4] == '長']
+            份們 = [g for g in 全 if g[0] == '份' and g[3] == 誰 and ('x' not in map(str, g)) and (len(路) == 1) and (g[4] == 路[0][3])]
+            if len(份們) == 1:
+                return (f'({份們[0][6]}) * ({路[0][6]})', '')
             return (None, f'沒說 {看.叫(誰)} 已經 {做} 了幾個')
         if 同 and 同[0][4] == 誰 and any((f[0] == '量' and f[3] == 誰 and 看.同類(物, [f[4]]) for f in 事們)):
             return (None, '手上本來就有的，算不算進目標沒說')
         return (' + '.join([*map(看.那筆的數, 同), *(str(f[6]) for f in 做的)]), '')
+
+    def 有得問(self, 行們):
+        return any((x.startswith('(目標 ') or ('(尺寸 ' in x and ' 長 ' in x) for x in 行們))
+
+    def 換問句(self, 問句):
+        import re
+        if re.fullmatch('How far (?:remains|is left)\\?', 問句):
+            return ['It must travel x farther.']
+        return []
 
     def 入簿(self, 號, t, 參, 簿):
         return

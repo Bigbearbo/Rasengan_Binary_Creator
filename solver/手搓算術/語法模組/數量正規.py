@@ -53,6 +53,12 @@ def _帶分值(m):
     if a:
         return None
     return str(int(m['整'])) + '.' + ''.join(digits)
+
+def 點幾(q: str) -> str:
+    if not re.search(f'(?i)\\b{_點}\\b', q) or re.search(f'(?i)\\bat (?:one|some|this|that) {_點}\\b', q):
+        return q
+    新, _, 拒因 = 正規(q)
+    return q if 拒因 else 新
 _半元 = re.compile('\\b(?:half a dollar|a half[- ]dollar|half[- ]a[- ]dollar)\\b(?! coins?\\b)', re.I)
 
 def 正規(q):

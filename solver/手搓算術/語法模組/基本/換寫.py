@@ -54,6 +54,20 @@ def 斜線的每(句) -> list:
 def 夾在中間的合計(句) -> list:
     return [(m.start(), m.end(), [('altogether', m.start())]) for m in re.finditer('\\bin (?:all|total)(?= and )|\\bin all(?=[.,?!]|$)', 句)]
 
+def 被給的每人(句) -> list:
+    import 詞形
+    from 概念 import 動作
+    出 = []
+    for m in re.finditer('\\b(?P<是>(?:were|was|are|is)) (?P<每>each )?(?P<動>[a-z]+) (?=(?:an?|\\d+|x) [a-z]+(?: (?!each\\b|apiece\\b)[a-z]+)?(?P<尾> (?:each|apiece))?[.?])', 句):
+        if bool(m['每']) != bool(m['尾']) and 動作.看(詞形.動詞原形(m['動']) or m['動']).哪種 == '交出去':
+            出.append((m.start(), m.end() - 1, [('each got' if m['每'] else 'got', m.start('動'))]))
+    return 出
+
+def 有的合起來(句) -> list:
+    import 詞形
+    from 概念 import 動作
+    return [(m.start('合'), m.end('合'), [('altogether', m.start('合'))]) for m in re.finditer('\\b(?P<動>[a-z]+) (?:x|\\d+) (?:[a-z]+ ){1,2}(?P<合>between (?:them|the two of them))(?= now\\b|[.?,]|$)', 句) if 動作.看(詞形.動詞原形(m['動']) or m['動']).哪種 == '有']
+
 def 長乘寬(句) -> list:
     return [(m.start(1), m.end(1), [('by', m.start(1))]) for m in re.finditer('(?<=\\d )([x×])(?= \\d)', 句)]
 

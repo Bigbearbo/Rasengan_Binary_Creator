@@ -554,6 +554,8 @@ def 選一不明(q: str):
         if s.rstrip().endswith('?') or re.search('\\$|(?i:\\b(?:' + _式(d['選一略過']) + ')\\b)', s):
             continue
         m = re.search('\\b(\\d+(?:\\.\\d+)?)(?: [a-z]+){0,2} or (?:(?:he|she|they) )?(?:[a-z]+ )?(\\d+(?:\\.\\d+)?)\\b', s)
+        if m and re.search('(?i)\\b(?:all|each|every)\\b[^,]*\\beither \\d', s):
+            continue
         if m and m[1] != m[2]:
             return f'【規則守門】or 二選一沒說是哪個（{m[0]}）：{s[:80]}'
     return None

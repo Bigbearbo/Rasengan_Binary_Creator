@@ -51,9 +51,8 @@ def _往(段: str, 位: int, 尾: int) -> str:
     for 格, 往 in (('降在前', '降'), ('升在前', '升')):
         if _有(格, 前, '\\b', '(?: of| is| at| equal to)? ?$'):
             return 往
-    if (m := re.search('(?i)\\b(?:marks?|marked|marking)\\b(?! price)(?: (?:it|them|the [a-z ]+?|a))?(?: (?P<下>down))?', 前)):
-        return '降' if m['下'] or re.search('(?i)\\bdown\\b', 段) else '升'
-    return {'漲': '升', '跌': '降'}.get(價.往(re.sub('⟨\\d+⟩', ' ', 前 + ' ' + 後)), '')
+    清 = re.sub('(?i)\\b(?:the|its|this|that) (?:marked[- ]?(?:up|down)|discounted|reduced|increased|raised|lowered|higher|lower) (?:price|cost|value|bill|amount)\\b', 'the price', re.sub('⟨\\d+⟩', ' ', 前 + ' ' + 後))
+    return {'漲': '升', '跌': '降'}.get(價.往(清), '')
 
 def _求幾成(文: str):
     if _有('問佔原來幾成', 文):
@@ -313,6 +312,8 @@ def _一段(段: str, 成們: list, 找) -> tuple:
                 return ([], 錯)
             變數 += 1
             出.append(行)
+    if 變數 == 0 and 價們 and re.search('(?i)\\b(?:(?:is|was|are|were|gets?|got) (?:[a-z]+ )?(?:marked[- ]?(?:up|down)|discounted|reduced|increased|decreased|raised|lowered|cut|slashed|dropped)|(?:marks?|marked|marking) (?:up|down)|(?:marks?|marked|marking) (?:it|them|(?:an?|the) [a-z $0-9.-]+?) (?:up|down))\\b(?! (?:to|from|by|at|for)\\b)', 段):
+        return ([], '還有一次沒說變多少')
     return (出, '') if 變數 < 2 else ([], '一段裡變了兩次，先後看不出來')
 
 def _佔(段: str, 們: list, 成們: list, 找) -> list:

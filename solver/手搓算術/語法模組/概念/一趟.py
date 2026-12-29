@@ -52,6 +52,8 @@ class 看趟(查行):
             return 數們[0]
         if 可省 and (not 數們):
             return '1'
+        if not 們 and self.是(號, '時間') and (self.卡[號].get('單複') == '單') and any((m['修'].lower() in 數詞.第幾 for m in self.修.get(號, []))):
+            return '1'
         raise _不懂(f'{self.字(號)} 是多少')
 
     def 後面沒漏字(self, 號):
@@ -72,7 +74,7 @@ class 看趟(查行):
         for m in self.修.get(號, []):
             if 量的 == '時間' and '整段連著' in 字的用處(m['修']) or (not 量的 and self.型別(號) not in ('時間', '度量', '錢', '字') and _只說哪一種(m['修'].lower())):
                 continue
-            if self.型別(號) == '時間' and ('接著那段' in 字的用處(m['修']) or self.修是(號, '又一份')):
+            if self.型別(號) == '時間' and ('接著那段' in 字的用處(m['修']) or self.修是(號, '又一份') or m['修'].lower() in 數詞.第幾):
                 continue
             if self.修是(號, '又一份') and '比多少' in 字的用處(m['修']) and any((號 in self.誰(v['號'], '受') and self.類.get(v['號']) in ('拿到', '用錢換進來', '做出') and (not self.誰(v['號'], '比')) for v in self.動們)):
                 continue
@@ -111,8 +113,13 @@ def _是停(名: str, 詞性: str) -> bool:
     停 = {'stop.v.01', 'stop.v.05', 'discontinue.v.01', 'interrupt.v.01', 'rest.v.01', 'rest.v.05', 'stop.n.01', 'stop.n.02', 'interruption.n.02', 'inactivity.n.03', 'pause.n.01'}
     return any((h.name() in 停 for s in wn.synsets(名, 詞性)[:2] for 路 in s.hypernym_paths() for h in 路))
 
+def 是停(字: str, 詞性: str) -> bool:
+    return _是停(字, 詞性)
+
 def 停著(料, 動) -> bool:
-    return _是停(動['原形'].lower(), 'v') or any((_是停(料.原形(x).lower(), 'n') for x in 料.誰(動['號'], '受') + 料.誰(動['號'], '主') if x in 料.卡 and (not 料.是人(x))))
+    if _是停(動['原形'].lower(), 'v') or any((_是停(料.原形(x).lower(), 'n') for x in 料.誰(動['號'], '受') + 料.誰(動['號'], '主') if x in 料.卡 and (not 料.是人(x)))):
+        return True
+    return 動['原形'].lower() == 'spend' and any((w['號'] != 動['號'] and _是停(w['原形'].lower(), 'v') and (料.誰(w['號'], '主') == 料.誰(動['號'], '主')) for w in 料.動們))
 
 def _是數(v) -> bool:
     try:
@@ -127,7 +134,7 @@ def 讀(行們: list) -> list:
             出 += _一件(料, 動)
         _疑(料, 出)
         排 = sorted(出, key=lambda x: x[0])
-        if any((a[3] in ('久', '遠') and b[3] == '快' and (a[1] == b[1]) and (a[2] != b[2]) and (a[5] == b[5]) for a, b in zip(排, 排[1:]))):
+        if any((a[3] in ('久', '遠') and b[3] == '快' and (a[1] == b[1]) and (a[2] != b[2]) and (a[5] == b[5]) and (not any((r['角色'] == '量' and r['依據'] == 'at' for r in 料.角.get(b[2], [])))) for a, b in zip(排, 排[1:]))):
             raise _不懂('後面那個每，前面那件事算不算')
     except _不懂 as e:
         return [語.行('不懂', '一趟', str(e), '')]
@@ -205,7 +212,7 @@ def _一件(料, 動) -> list:
     每一天 = [x for x in 久們 if x not in 每 and 料.是一段(x) and any((數是(n, '每一個') for n in 料.數.get(x, []))) and any((_是數(n['值']) for n in 料.數[x]))]
     每 += 每一天
     物們 = [(d, 料.拆開(d, 每)) for d in 角]
-    物們 = [(d, x) for d, x in 物們 if 料.數.get(x)]
+    物們 = [(d, x) for d, x in 物們 if 料.數.get(x) or (d['角色'] == '時' and d['依據'].lower() == 'during' and 料.是(x, '時間') and any((m['修'].lower() in 數詞.第幾 for m in 料.修.get(x, []))))]
     次們 = 料.誰(號, '次')
     物們 = [(d, x) for d, x in 物們 if d['角色'] == '次' or (x not in 次們 and (not (x in 每 and d['依據'] in 次們)))]
     if len(次們) > 1:
@@ -273,6 +280,12 @@ def _一件(料, 動) -> list:
         每幾, 每什麼 = ('1' if 掛[x] in 每一天 else 料.值(掛[x], True), 料.原形(掛[x])) if x in 掛 else ('1', 'time') if 每次 else ('1', 'way') if 方向 else ('', '')
         情形 = '停著' if 種 == '久' and 動['情形'] in ('發生', '沒說') and 停著(料, 動) else 動['情形']
         件.append((位(料, x), 主, 號, 種, 料.值(x), 'time' if x in 次們 else 料.原形(x), 每幾, 每什麼, 情形))
+    for d in 料.角.get(號, []):
+        if d['角色'] == '帶' and d['誰'] in 料.卡 and _是停(料.原形(d['誰']).lower(), 'n') and 料.數.get(d['誰']):
+            時修 = [m['修'].lower() for m in 料.修.get(d['誰'], []) if _量什麼(m['修'].lower()) == '時間']
+            if len(時修) == 1 and 動['情形'] in ('發生', '沒說'):
+                主 = 料.誰做的(動)
+                件.append((位(料, d['誰']), 主, 號, '久', 料.值(d['誰']), 時修[0], '', '', '停著'))
     if 件 and any((not _是數(n['值']) for x in 料.誰(號, '為') for n in 料.數.get(x, []))):
         raise _不懂('每多少走這麼遠')
     順 = sorted(件)
@@ -299,7 +312,11 @@ def 比較短(甲: str, 乙: str) -> bool:
     return 倍 < 1 if 倍 is not None else 單位換算.單位(乙).dim.startswith('曆')
 
 def 花掉的(料, 動, d) -> bool:
-    return d['角色'] == '時' and '再過' in 字的用處(d['依據']) and (動['情形'] != '還沒') and 料.是(d['誰'], '時間') and bool(料.數.get(d['誰'])) and (not any((料.型別(x) == '時間' for x in 料.誰(動['號'], '久') + 料.誰(動['號'], '受'))))
+    if d['角色'] != '時' or 動['情形'] == '還沒' or (not 料.是(d['誰'], '時間')) or any((料.型別(x) == '時間' for x in 料.誰(動['號'], '久') + 料.誰(動['號'], '受'))):
+        return False
+    if '再過' in 字的用處(d['依據']) and bool(料.數.get(d['誰'])):
+        return True
+    return d['依據'].lower() == 'during' and (bool(料.數.get(d['誰'])) or (any((m['修'].lower() in 數詞.第幾 for m in 料.修.get(d['誰'], []))) and 料.卡[d['誰']].get('單複') == '單'))
 
 def 說何時(料, 動, d) -> bool:
     if d['角色'] == '量' and 料.型別(d['誰']) == '時間':
@@ -310,7 +327,7 @@ def 說何時(料, 動, d) -> bool:
     return d['角色'] == '久' and (動['情形'] == '還沒' or 問) and (料.類.get(動['號']) in ('是', '有') or 變成幾歲(動['原形'])) and (not d['依據'] or '再過' in 字的用處(d['依據']))
 
 def 位(料, x) -> int:
-    們 = [int(n['位']) for n in 料.數[x] if n['位']] or ([int(料.卡[x]['位'])] if 料.卡.get(x, {}).get('位') else [])
+    們 = [int(n['位']) for n in 料.數.get(x, []) if n['位']] or ([int(料.卡[x]['位'])] if 料.卡.get(x, {}).get('位') else [])
     if not 們:
         raise _不懂(f'{料.字(x)} 在哪裡')
     return min(們)
