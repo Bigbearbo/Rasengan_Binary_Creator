@@ -4,7 +4,7 @@
 兩種執行模式（自動偵測）：
 1. 獨立 HEAD 底層模式（Space 上存在 ../solver_beta/手搓算術/語法模組 時）：
    啟動一支常駐子程序（--worker），sys.path 指向 solver_beta（主線 HEAD，與正式版 solver/ 完全隔離，
-   不污染主程序的 sys.modules）：先跑 HEAD 事實表，若拒答再掛上 solver/beta 的 Beta 模組重試。
+   不污染主程序的 sys.modules）：一開始就載入最新主線，每題只跑一遍（使用者 12-29 21:33；以前拒答會再掛舊插槽跑第二遍）。
 2. 同行程相容模式（本機抽驗或 HEAD 與正式版相同、沒有 solver_beta/手搓算術 時）：
    沿用原做法，暫時把 beta/Beta清單.json 的模組掛到目前主線讀句／讀問卡最後面，跑完立刻還原。
 """
@@ -290,9 +290,7 @@ def _worker_main(beta_solver_root, beta_dir, solver_dir):
         head_short = _帶時(beta_solver_root, open(os.path.join(beta_solver_root, "FROZEN_COMMIT.txt"), encoding="utf-8").read().strip()[:9])
     except OSError:
         head_short = "HEAD"
-    import 每句出事實 as 每
     from 指揮前置 import 事實表答
-    句底, 問底, _壞 = _載入()
 
     def _整(r, 用):
         return {
@@ -314,33 +312,7 @@ def _worker_main(beta_solver_root, beta_dir, solver_dir):
             continue
         try:
             q = json.loads(line)["q"]
-            # 1. 先跑主線 HEAD（不掛 Beta 卡）
-            r = 事實表答(q)
-            if r.get("判") == "答" and r.get("答") is not None:
-                resp = _整(r, [])
-            elif 句底 or 問底:
-                # 2. HEAD 拒答 → 掛 Beta 模組再跑一次
-                用 = []
-
-                def _包(名, f):
-                    def g(*a):
-                        rv = f(*a)
-                        if rv is None and 名 not in 用:
-                            用.append(名)
-                        return rv
-                    return (名, g)
-
-                句 = [_包(n, f) for n, f in 句底]
-                問 = [_包(n, f) for n, f in 問底]
-                原句, 原問 = list(每._句讀者們()), list(每._問讀者們())
-                每._句讀者快, 每._問讀者快 = 原句 + 句, 原問 + 問
-                try:
-                    r2 = 事實表答(q)
-                finally:
-                    每._句讀者快, 每._問讀者快 = 原句, 原問
-                resp = _整(r2, 用)
-            else:
-                resp = _整(r, [])
+            resp = _整(事實表答(q), [])          # 每題只跑一遍（使用者 12-29 21:33）；12-20 那 75 個舊插槽拿掉了：200 題不會的一題沒救到，122 題先掛上也一題沒變
         except Exception as e:      # noqa: BLE001
             resp = {"判": "錯誤", "因": f"Beta 模組出錯（{type(e).__name__}: {str(e)[-220:]}）", "Beta": [], "底": head_short}
         real_out.write(json.dumps(resp, ensure_ascii=False) + "\n")

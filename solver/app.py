@@ -291,12 +291,12 @@ def _why(raw, refusal):
 
 def _kind(ans, gold, state=""):
     """一題算哪一種（貼題和上傳檔案共用）。對＝答對＋該拒而拒；錯＝答錯＋該拒卻答＋誤拒；其他＝不會（使用者 12-26 06:46「把題目該拒絕的寫拒絕算對，輸出成績時再細分」、07:05 拒答和不會分開）。
-    該拒的題只說「不會」不算對：那是看不懂，不是看出題目缺什麼。state 空的＝舊程式沒分，照以前算。"""
+    該拒的題只說「不會」不算對：那是看不懂，不是看出題目缺什麼。state 空的（沒回報、當掉）也不算對。"""
     if gold is None:
         return None
     if ans is None:
         if _may_refuse(gold):
-            return "該拒說不會" if state == "不會" else "該拒而拒"
+            return "該拒而拒" if state == "拒答" else "該拒說不會"          # 沒有狀態＝沒說是題目缺條件，不算看出來（GPT 審查 12-29）
         return "誤拒" if state == "拒答" else "不會"
     if _same(ans, gold):
         return "答對"
@@ -336,7 +336,7 @@ def gold_split(gold):
         parts = [gold_split(x) for x in g.split("&")]
         return "&".join(x for x, _ in parts), next((u for _, u in parts if u), None)
     m = _GOLD_UNIT.fullmatch(g)
-    if not m or not m.group(2) or re.search(r"\d", m.group(2)):
+    if not m or not m.group(2) or re.search(r"\d", re.sub(r"(?<=[A-Za-z])\^?[23](?![\d.])", "", m.group(2))):          # cm2、cm^3、m/s2 的 2、3 是單位的一部分（GPT 審查 12-29）
         return g, None
     return m.group(1), m.group(2).strip() or None
 
@@ -358,6 +358,9 @@ def _same(ans, gold):
     if any(ENTRY._同(c, str(gold)) for c in cands if c):
         return True
     # 12-17：多個答案（雞兔「23 chickens, 12 rabbits」對標答「23, 12」）→ 依序抽數字逐一比
+    分 = [bool(re.search(r"\d\s*/\s*\d", x)) for x in (str(gold), s)]
+    if 分[0] != 分[1] and ":" not in str(gold):          # 1/2 和「1, 2」是不同的答案（GPT 審查 12-29）；標答 2:3、答 2/3 照舊算對
+        return False
     num = re.compile(r"-?\d+(?:\.\d+)?")
     g, a = num.findall(str(gold).replace(",", ", ")), num.findall(s)
     return len(g) >= 2 and len(a) == len(g) and all(ENTRY._同(x, y) for x, y in zip(a, g))
@@ -646,6 +649,10 @@ def _which_rules(version):
                     code.append(os.path.join(d, f))
                 elif f.endswith(".json") and f != "UPDATED.json" or "概念表_分" in d and f.endswith(".jsonl") and "帳" not in f:
                     words.append(os.path.join(d, f))
+        if sub == "solver_beta":          # Beta 另外掛的新概念模組在 solver/beta，換了也要看得出來（GPT 審查 12-29）
+            extra = os.path.join(os.path.dirname(root), "solver", "beta")
+            for f in sorted(os.listdir(extra)) if os.path.isdir(extra) else []:
+                (code if f.endswith(".py") else words if f.endswith(".json") else []).append(os.path.join(extra, f))
         def mark(files):
             h = hashlib.sha256()
             for x in sorted(files, key=lambda x: os.path.relpath(x, root).replace(os.sep, "/")):          # 視窗用 \、雲端用 /，照系統的路徑排，兩邊順序不同、指紋就不同（12-27：同一包 a7c85a53 對 fdd7dca5）
@@ -705,10 +712,8 @@ with gr.Blocks(title="Speaking Python") as demo:
     gr.Markdown(_version_line())
     gr.Markdown(INTRO)
     version = gr.Radio([FACT, BETA], value=FACT, label="English solver / 英文版本（中文維持原版）")
-    gr.Markdown("🧪 **Beta 新概念 / Beta new concepts**: runs the latest mainline HEAD (not yet full-ruler verified) plus "
-                "new-concept Beta modules (probability, averages, ratio sharing, mixtures, sequences, solid geometry, tiered pricing, "
-                "average speed, work rates, time intervals, simple interest, percent change, proportions). Beta answers are marked "
-                "and are not part of the official zero-wrong record. / 以最新主線 HEAD（未過全尺）為底並疊加新概念 Beta 模組；Beta 答案會標記，不算正式成績。")
+    gr.Markdown("🧪 **Beta 新概念 / Beta new concepts**: runs the latest development version from the start, once per problem (not yet full-ruler verified). "
+                "Its answers are marked Beta and are not part of the official record. / 直接用最新的開發版，每題只跑一遍（未過全尺）；Beta 答案會標記，不算正式成績。")
     with gr.Tab("Solve / 解題"):
         _solve_tab(version)
     with gr.Tab("Test a file / 上傳題檔"):
