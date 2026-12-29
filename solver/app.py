@@ -756,8 +756,22 @@ def _version_line():
         return "🕒 更新時間不明（Updated: unknown）"
 
 
+def _warm_up():
+    """開放前先把每一段叫起來（舊路、樹讀者那支子程式、Beta）：不然第一個碰到的人要等十幾秒（使用者 12-26 14:27「速度變慢」；量到 13.8～35.8 秒）。"""
+    import time
+    import beta試答
+    for v in (FACT, BETA):
+        for q in beta試答.暖身題們:
+            t = time.monotonic()
+            try:
+                _english(q, v)
+            except Exception as exc:     # noqa: BLE001 暖身失敗不擋開站
+                print("warm-up", type(exc).__name__, flush=True)
+            print(f"warm-up {v[:4]} {time.monotonic() - t:.1f}s", flush=True)
+
+
 if workers.CHILD:
-    workers.serve(_english, _render)
+    workers.serve(_english, _render, _warm_up)
     sys.exit(0)
 
 
@@ -801,20 +815,7 @@ with gr.Blocks(title="Speaking Python") as demo:
         run_btn.click(test_file, inputs=[up, version], outputs=[file_md, file_out], concurrency_limit=1, concurrency_id="engine", api_name="test_file",
                       show_api=False)
 
-def _warm_up():
-    """開放前先把每一段叫起來（舊路、樹讀者那支子程式、Beta）：不然第一個碰到的人要等十幾秒（使用者 12-26 14:27「速度變慢」；量到 13.8～35.8 秒）。"""
-    import time
-    import beta試答
-    for v in (FACT, BETA):
-        for q in beta試答.暖身題們:
-            t = time.monotonic()
-            try:
-                _english(q, v)
-            except Exception as exc:     # noqa: BLE001 暖身失敗不擋開站
-                print("warm-up", type(exc).__name__, flush=True)
-            print(f"warm-up {v[:4]} {time.monotonic() - t:.1f}s", flush=True)
-
-
 if __name__ == "__main__":
+    _BATCH.warm_in_background()
     _warm_up()
     demo.queue(max_size=20).launch()
