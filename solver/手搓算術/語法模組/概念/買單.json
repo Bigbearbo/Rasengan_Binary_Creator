@@ -4,6 +4,54 @@
   "dollars?",
   "cents?"
  ],
+ "每一樣": [
+  "kind",
+  "type",
+  "item",
+  "sort",
+  "one",
+  "thing",
+  "product"
+ ],
+ "第幾個人": [
+  "first",
+  "second",
+  "third",
+  "fourth",
+  "fifth",
+  "other",
+  "last",
+  "older",
+  "younger",
+  "oldest",
+  "youngest",
+  "taller",
+  "shorter"
+ ],
+ "稱呼": [
+  "Uncle",
+  "Aunt",
+  "Grandma",
+  "Grandpa",
+  "Mr",
+  "Mrs",
+  "Ms",
+  "Dr",
+  "Coach"
+ ],
+ "統稱": [
+  "supply",
+  "item",
+  "thing",
+  "everything",
+  "material",
+  "grocery",
+  "purchase",
+  "good",
+  "snack",
+  "refreshment",
+  "equipment"
+ ],
  "買": [
   "buys?",
   "bought",

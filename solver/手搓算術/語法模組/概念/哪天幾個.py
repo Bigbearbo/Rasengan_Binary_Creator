@@ -71,7 +71,10 @@ def _誰(底: list, 位: int=10 ** 9) -> str:
     import 螺旋語 as 語
     主 = {r['誰'] for r in 語.取欄(底, '角') if r['角色'] == '主'}
     們 = [(int(d['位']), d['原字']) for d in 語.取欄(底, '詞') if d['號'] in 主] + [(int(d['位']), '') for d in 語.取欄(底, '代') if d['號'] in 主]
-    return max((x for x in 們 if x[0] < 位), default=(0, ''))[1]
+    近 = max((x for x in 們 if x[0] < 位), default=(0, ''))[1]
+    名 = {d['號']: d['原字'] for d in 語.取欄(底, '詞') if d['號'] in 主}
+    一起 = next((g for d in 語.取欄(底, '並列') for g in [[名[x] for x in d['號們'].split('、') if x in 名]] if len(g) > 1 and 近 in g), [])
+    return '、'.join(一起) or 近
 
 def _做(底: list, 位: int=10 ** 9) -> str:
     import 螺旋語 as 語
@@ -100,6 +103,12 @@ def 讀(句: str, 底=None) -> list:
     週 = [d for d in 詞們 if d['型別'] == '時間' and d['原形'].lower() == 'week']
     誰, 外 = (_誰(底, min((int(d['位']) for d in 數們), default=10 ** 9)), [x for x in 天們 if x[2]])
     寫 = lambda 多少, 哪, 物, 種, 做, 跟='', 數=None: 語.行('日量', 多少, 哪, 物, _誰(底, int(數['位'])) if 數 else 誰, 種, 做, 跟, *((數['原字'], 數['位']) if 數 else ('', '')))
+    休 = 休息日.說休息的位(文)
+    歇 = [x for x in 天們 if x[1] and len(x[1]) < 7 and (not x[2]) and (0 <= 休 < x[0])] if 休 > max((int(d['位']) for d in 數們), default=0) else []
+    if 歇 and any((x[1] and len(x[1]) == 7 and (x[0] < 休) for x in 天們)):
+        天們 = [x for x in 天們 if x not in 歇] if 數們 else 歇
+    else:
+        歇 = []
     if not 數們:
         return [寫('0', _寫(set().union(*(x[1] for x in 天們))), '', '那天', '')] if 天們 and all((x[1] and len(x[1]) < 7 and (not x[2]) for x in 天們)) and 休息日.說休息(文) else []
     if not 天們:
@@ -107,6 +116,12 @@ def 讀(句: str, 底=None) -> list:
         if len(數們) == 1 and len(週) == 1 and (幾週.get(週[0]['號'], '1') == '1'):
             return [寫(數們[0]['值'], '', _物(底, 數們[0]['跟']), '整週', _做(底, int(數們[0]['位'])), '', 數們[0])]
         return []
+    天號 = {d['號'] for d in 詞們 if d['型別'] == '時間' and d['原形'].lower() == 'day'}
+    幾天 = [d['值'] for d in 語.取欄(底, '數') if d['跟'] in 天號 and d['值'].isdigit() and (int(d['值']) > 1) and (d['怎麼跟'] != '倍')]
+    if 幾天:
+        if len(幾天) != 1 or len(數們) != 1 or len(天們) != 1:
+            return [語.行('不懂', 我, '那幾天一共多少，看不出來', '')]
+        return [寫(數們[0]['值'], '', _物(底, 數們[0]['跟']), f'共{幾天[0]}天', _做(底, int(數們[0]['位'])), '', 數們[0])]
     比 = {d['誰'] for d in 語.取欄(底, '角') if d['角色'] == '比'}
     if any((d['哪種'] in ('又一份', '沒說幾個', '比多少') for d in 語.取欄(底, '用處'))) and (not any((d['怎麼跟'] == '倍' for d in 數們))):
         比位 = {int(d['位']) for d in 詞們 if d['號'] in 比}
@@ -115,6 +130,8 @@ def 讀(句: str, 底=None) -> list:
             號 = '-' if any((d['原形'].lower() in ('fewer', 'less') for d in 語.取欄(底, '字'))) else '+'
             return [寫(號 + 數們[0]['值'], _寫(甲[0][1]), _物(底, 數們[0]['跟']), '那天', _做(底, int(數們[0]['位'])), _寫(乙[0][1]), 數們[0])]
         return [語.行('不懂', 我, '那天多幾個還是一共幾個，不接', '')]
+    if any((d['哪種'] == '其餘' for d in 語.取欄(底, '用處'))):
+        return [語.行('不懂', 我, '有一天做的是剩下的，要先算', '')]
     界 = [0, *(int(d['位']) for d in 數們), 10 ** 9]
     格 = [[x for x in 天們 if 甲 <= x[0] < 乙] for 甲, 乙 in zip(界, 界[1:])]
     出 = []
@@ -141,6 +158,8 @@ def 讀(句: str, 底=None) -> list:
         出.append(寫(d['值'].rstrip('*') + ('*' if 倍 else ''), 哪, '' if 倍 else _物(底, d['跟']), 種, _做(底, int(d['位'])), '', d))
     if any((g and i not in 用 for i, g in enumerate(格))):
         return [語.行('不懂', 我, '有一天是哪個數的，沒對上', '')]
+    if 歇:
+        出.append(寫('0', _寫(set().union(*(x[1] for x in 歇))), '', '那天', ''))
     if 外 and len(數們) == 1:
         動們 = 語.取欄(底, '動')
         if len(動們) > 1 and (not 休息日.說休息(文)):
@@ -228,8 +247,24 @@ def _每天多少(量們: list) -> dict:
                     raise _不會('比出來是負的')
     return 表
 
+def _幾天一共(量們: list, 求: dict) -> tuple:
+    單 = {d['哪幾天']: F(d['多少']) for d in 量們 if not d['多少'].endswith('*') and d['種'] == '那天' and (len(d['哪幾天']) == 1) and (not d['跟哪天'])}
+    共 = [d for d in 量們 if d['種'].startswith('共') or (d['種'] == '那天' and len(d['哪幾天'].split(',')) > 1 and (set(d['哪幾天'].split(',')) >= set(單)) and (len(單) == len(d['哪幾天'].split(',')) - 1))]
+    if not 共:
+        return ()
+    問 = 求['哪幾天'].split(',')
+    n = int(共[0]['種'][1:-1]) if 共[0]['種'].startswith('共') else len(共[0]['哪幾天'].split(','))
+    在 = set(共[0]['哪幾天'].split(',')) if 共[0]['哪幾天'] else {*單, *問}
+    if len(共) != 1 or 求['問'] != '共' or len(量們) != len(單) + 1 or (len(問) != 1) or (問[0] in 單) or (在 != {*單, *問}) or (n != len(單) + 1):
+        raise _不會('幾天一共多少說了，剩下的不是剛好一天')
+    值 = F(共[0]['多少']) - sum(單.values())
+    if 值 < 0:
+        raise _不會('幾天一共的比裡面的還少')
+    return (值, ' − '.join([共[0]['多少'], *map(str, 單.values())]))
+
 def _算(量們: list, 求: dict) -> tuple:
-    if len({(d['哪幾天'], d['種']) for d in 量們}) < 2 or not any((d['種'] != '整週' for d in 量們)):
+    只問 = any((求[k] and len(求[k].split(',')) < 7 for k in ('哪幾天', '跟哪幾天')))
+    if len({(d['哪幾天'], d['種']) for d in 量們}) < (1 if 只問 else 2) or not any((d['種'] != '整週' for d in 量們)):
         raise _不會('每天都一樣多，不歸這裡')
     誰 = ''
     for k, d in enumerate(量們):
@@ -237,6 +272,15 @@ def _算(量們: list, 求: dict) -> tuple:
         量們[k] = {**d, '誰': 誰}
     if 求['誰'] and any((d['誰'] == 求['誰'] for d in 量們)):
         量們 = [d for d in 量們 if d['誰'] == 求['誰']]
+    if (合們 := [d for d in 量們 if '、' in d['誰']]) and 求['誰'] and ('、' not in 求['誰']):
+        別們 = [d for d in 量們 if '、' not in d['誰']]
+        同 = [d for d in 別們 if d['誰'] != 求['誰'] and d['誰'] in 合們[0]['誰'].split('、') and (d['哪幾天'] == 合們[0]['哪幾天'] == 求['哪幾天'])]
+        if len(合們) != 1 or 求['誰'] not in 合們[0]['誰'].split('、') or len({d['誰'] for d in 同}) != len(同) or (len(同) != 合們[0]['誰'].count('、')) or (len(別們) != len(同)):
+            raise _不會('題目沒說：幾個人一共的，一個人多少沒說')
+        值 = F(合們[0]['多少']) - sum((F(d['多少']) for d in 同))
+        if 值 < 0:
+            raise _不會('兩個人一共的比一個人的還少')
+        return (值, ' − '.join([合們[0]['多少'], *(d['多少'] for d in 同)]))
     物們 = {d['物'] for d in 量們 if d['物']}
     if 求['做'] not in {d['做'] for d in 量們 if d['做']}:
         raise _不會('問的不是每天做的那件事')
@@ -246,6 +290,8 @@ def _算(量們: list, 求: dict) -> tuple:
     問天 = {x for k in ('哪幾天', '跟哪幾天') for x in 求[k].split(',') if 求[k]}
     if 週們 or len(問天) < 7:
         量們 = [d for d in 量們 if d['種'] != '沒做']
+    if (剩 := _幾天一共(量們, 求)):
+        return 剩
     表 = _每天多少(量們)
     if 週們:
         缺 = set(range(7)) - set(表)

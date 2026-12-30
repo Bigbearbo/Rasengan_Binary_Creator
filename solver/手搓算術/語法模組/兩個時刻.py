@@ -4,11 +4,11 @@ import re
 from functools import lru_cache
 from pathlib import Path
 from 基本.查 import 字式
-_鐘 = '(?:\\d{1,2}(?::\\d\\d)?(?: ?[ap]\\.?m\\.?)?|noon|midnight)'
+_鐘 = '(?:\\d{1,2}(?::\\d\\d)?(?: ?[apAP]\\.?[mM]\\.?)?|noon|midnight)'
 _一對 = {'進去': '出來', '睡了': '醒了', '開門': '關門'}
 
 @lru_cache(None)
-def _字() -> dict:
+def 字() -> dict:
     return json.loads((Path(__file__).resolve().parent / '占位讀者.json').read_text(encoding='utf-8'))
 
 @lru_cache(None)
@@ -31,7 +31,7 @@ def _拆(段: str):
         return None
     詞 = m['前'].split()
     for i, w in enumerate(詞):
-        for 說法, 向 in sorted(((x, 向) for 向 in (*_一對, *_一對.values()) for x in _字()[向]), key=lambda x: -len(x[0])):
+        for 說法, 向 in sorted(((x, 向) for 向 in (*_一對, *_一對.values()) for x in 字()[向]), key=lambda x: -len(x[0])):
             動, *介 = 說法.split()
             if _原(w, True) != 動:
                 continue
@@ -71,7 +71,7 @@ def _幾分(起: str, 止: str) -> str:
 
 def _補單位(身: list, 問: str) -> str:
     文, 單 = (' '.join(身), re.match('How many (minutes|hours) ', 問))
-    問, 單 = (re.sub('^How many (?:minutes|hours) ', 'How long ', 問), lambda m, 說=單 and 單[1]: 說 or _幾分(m['起'], m['止']))
+    問, 單 = (re.sub('^How many (?:minutes|hours) ', 'How long ', 問), lambda m, 說=單 and 單[1]: 說 or _幾分(*([x for x in m.group('起', '止') if x] or m.group('起二', '止二'))))
     if len(身) == 1 and (m := re.fullmatch(f'(?P<誰>\\D+?) from (?P<起>{_鐘}) (?:to|until|till) (?P<止>{_鐘})\\.', 文)):
         詞, q = (m['誰'].split(), re.fullmatch('How long (does|did|do) (?P<誰>(?:the |a )?\\w+) (?P<動>[a-z]+)(?P<後>(?: [a-z]+)*)\\?', 問))
         if q and (i := next((i for i, w in enumerate(詞) if i and _原(w, True) == _原(q['動'])), None)) and _同(' '.join(詞[:i]), q['誰']) and _同(' '.join(詞[i + 1:]), q['後']):
@@ -79,9 +79,11 @@ def _補單位(身: list, 問: str) -> str:
         q = re.fullmatch('How long (is|was|are|were) (?P<誰>(?:the )?\\w+)(?P<後>(?: [a-z]+)*)\\?', 問)
         if q and (i := next((i for i, w in enumerate(詞) if i and w in ('is', 'was', 'are', 'were')), None)) and _同(' '.join(詞[:i]), q['誰']) and q['後'] and _同(' '.join(詞[i + 1:]), q['後']):
             return f"The event starts at {m['起']} and ends at {m['止']}. How many {單(m)} does the event last?"
-    if (m := re.fullmatch(f'(?:The|An?) (?P<誰>[a-z]+) (?:starts|started|begins|began) at (?P<起>{_鐘})(?:\\.| and| and then) (?:(?:it|the (?P<誰二>[a-z]+)) )?(?:ends|ended|finishes|finished|is over|was over) at (?P<止>{_鐘})\\.', 文, re.I)) and m['誰二'] in (None, m['誰']):
-        if (q := re.fullmatch('How long (?:(?:is|was) (?P<甲>it|the [a-z]+)|(?:does|did) (?P<乙>it|the [a-z]+) (?:last|go on|run))\\?', 問)) and (q['甲'] or q['乙']) in ('it', f"the {m['誰']}"):
-            return f"How many {單(m)} does the {m['誰']} last?"
+    冠 = '(?:(?:the|an?|his|her|their|our|my) )'
+    if (m := re.fullmatch(f'(?P<冠>{冠})?(?P<誰>[a-z]+(?: [a-z]+)?) (?:(?:starts|started|begins|began) at (?P<起>{_鐘})(?:\\.| and| and then) (?:(?:it|(?:the )?(?P<誰二>[a-z]+(?: [a-z]+)?)) )?(?:ends|ended|finishes|finished|is over|was over) at (?P<止>{_鐘})|(?:lasts|lasted|runs|ran|goes|went|is|was) from (?P<起二>{_鐘}) (?:to|until|till) (?P<止二>{_鐘}))\\.', 文, re.I)) and (m['誰二'] or m['誰']).lower() in (m['誰'].lower(), 'it'):
+        事 = m['誰'].lower()
+        if (q := re.fullmatch(f'How long (?:(?:is|was) (?P<甲>it|{冠}?[a-z]+(?: [a-z]+)?)|(?:does|did) (?P<乙>it|{冠}?[a-z]+(?: [a-z]+)?) (?:last|go on|run))\\?', 問, re.I)) and re.sub(f'^{冠}', '', (q['甲'] or q['乙']).lower()) in ('it', 事):
+            return f"How many {單(m)} does {('' if ' ' in 事 and (not m['冠']) else 'the ')}{事} last?"
     return ''
 
 def 照中文(題: str) -> str:

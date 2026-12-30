@@ -19,7 +19,9 @@
   "service charge",
   "membership",
   "just to",
-  "whole order"
+  "whole order",
+  "bonus",
+  "tips?"
  ],
  "手上": [
   "already",
@@ -113,7 +115,16 @@
   "how much",
   "how many dollars",
   "total (?:cost|price|charge|bill)",
+  "total (?:pay|earnings|wages)",
   "what (?:is|was|will be) the (?:total |final )?(?:cost|price|charge|bill|fare|balance)"
+ ],
+ "不算": [
+  "without",
+  "excluding",
+  "not counting",
+  "not including",
+  "leaving out",
+  "ignoring"
  ],
  "問次": [
   "how long",

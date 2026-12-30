@@ -692,6 +692,8 @@ class 裝載(一種):
         載 = [f for f in 找們 if f[0] == '裝載']
         if len(找們) == 2 and len(率) == len(載) == 1 and _說了現在有(載[0], 表上):
             return [['量', *載[0][1:5], 'x']]
+        if len(找們) == 2 and len(率) == len(載) == 1 and any((f[0] == '率' and ['性質', '上限'] in f and (f[3:6] == 率[0][3:6]) and (f[1].partition('.')[0] in {g[1].partition('.')[0] for g in 表上 if g[0] == '裝載' and g[3] == 載[0][3]}) for f in 表上)) and (sum((g[0] == '裝載' and g[3] == 載[0][3] for g in 表上)) == 1):
+            return 率
         if len(找們) != 2 or len(率) != 1 or len(載) != 1 or (not any((f[0] == '裝載' and f[3] == 率[0][3] and (f[4] == '外') for f in 表上))) or any((f[0] == '率' and ['性質', '上限'] in f for f in 表上)):
             return None
         return 率

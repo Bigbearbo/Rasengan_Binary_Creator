@@ -20,7 +20,7 @@ _費 = {'fee', 'tax', 'tip', 'shipping', 'postage', 'toll', 'fine', 'deposit', '
 
 def 一個一個的杯(物, 有們, 看) -> bool:
     import 文法部件
-    return (len(有們) > 1 or any((g[0] == '取分' and g[5] == 物 for g in 看.帳.事實))) and 看.提過[物].類 == '單位' and ('容器' in 文法部件.型別(看.叫(物).split()[-1]))
+    return (len(有們) > 1 or any((g[0] == '取分' and g[5] in {物, *(x[4] if x[0] == '量' else x[5] for x in 有們)} for g in 看.帳.事實))) and 看.提過[物].類 == '單位' and ('容器' in 文法部件.型別(看.叫(物).split()[-1]))
 _裡面 = {'物品', '未定', '人', '動物', '容器'}
 
 def 哪天的字() -> set:
@@ -1584,6 +1584,23 @@ class 率(一種):
             return (份, '')
         if 要[0] == '率' and any((g[0] == '移轉' and 要[4] in 看.提過 and (要[5] in 看.提過) and (看.提過[要[5]].類 != '錢') and (要[4] in g[3:5]) and (g[5] == 要[5]) for g in 事們)):
             raise 分不清(f'{看.叫(要[4])} 的 {看.叫(要[5])} 後來動過，每一個動多少沒說')
+        if 要[0] == '率' and 要[6] == 'x' and (要[4] == '外') and (['性質', '上限'] in 要) and (len((裝得下 := [f for f in 看.帳.事實 if f[0] == '率' and f[1] != 要[1] and (f[3:6] == 要[3:6]) and (['性質', '上限'] in f)])) == 1) and re.fullmatch('[\\d./]+', str(裝得下[0][6])):
+            return (f'({裝得下[0][6]})', '')
+        if 要[0] == '率' and 要[6] == 'x' and (要[4] in 看.提過):
+            同名的 = [f for f in 看.帳.事實 if f[0] == '率' and f[1] != 要[1] and (f[5] == 要[5]) and (f[4] in 看.提過) and _同名(看.叫(f[4]), 看.叫(要[4]))]
+            這件 = [f for f in 同名的 if f[4] == 要[4]]
+            if len(這件) == 1 < len(同名的) and re.fullmatch('[\\d./]+', str(這件[0][6])) and (看.角色(這件[0]) not in ('整筆', '合起來')) and re.fullmatch('k\\d+|空\\d+', str(看.帳.填.get(這件[0][3], 這件[0][3]))) and (not any((f[0] in ('變價', '價', '價比') for f in 看.帳.事實))):
+                return (f'({這件[0][6]})', '')
+        if 要[0] == '率' and 要[3] == 'x' and (要[4] in 看.提過) and (len((幾 := [f[5] for f in 看.帳.事實 if f[0] == '量' and _句號(f[1]) == _句號(要[1]) and (f[4] == 要[4]) and str(f[5]).isdigit()])) == 1):
+            各 = {}
+            for f in 看.帳.事實:
+                if f[0] == '率' and f[1] != 要[1] and (f[5] == 要[5]) and (f[4] in 看.提過) and _同名(看.叫(f[4]), 看.叫(要[4])) and re.fullmatch('[\\d./]+', str(f[6])) and (看.角色(f) not in ('整筆', '合起來')):
+                    各.setdefault(f[4], set()).add(str(f[6]))
+            if len(各) > 1 and all((len(v) == 1 for v in 各.values())) and (len({*(x for v in 各.values() for x in v)}) > 1):
+                if len(各) == int(幾[0]):
+                    return (' + '.join((f'({x})' for v in 各.values() for x in v)), '')
+                if all((x.split('｜')[2:3] == ['誰的'] for h in 各 for x in 看.帳.行們 if x.startswith(f'歸｜{h}｜'))):
+                    raise 分不清(題目沒說(f'{看.叫(要[4])} 有 {len(各)} 種價錢，問的是哪幾個，沒說'))
         寫明 = {f[6] for f in 看.帳.事實 if f[0] == 要[0] == '率' and f[5] == 要[5] and (f[2] != 要[2]) and _同名(看.叫(f[4]), 看.叫(要[4])) and ((' of ' in 看.叫(f[4])) == (' of ' in 看.叫(要[4]))) and re.fullmatch('[\\d.]+', str(f[6]))}
         if 要[0] == '率' and 要[6] == 'x' and (len(寫明) == 1) and any((f[0] == '率' and f[5] == 要[5] and (看.角色(f) in ('整筆', '合起來')) and _同名(看.叫(f[4]), 看.叫(要[4])) for f in 看.帳.事實 if f[2] != 要[2])):
             return (f'({寫明.pop()})', '')

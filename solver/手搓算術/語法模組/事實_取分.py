@@ -163,6 +163,8 @@ class 取分(一種):
         super().變成(f, 看)
         if not 看.問 and (兩次 := 說了兩次(看)) and (兩次[0][1] == f[1]):
             return 兩次成一次(f, 兩次, 看)
+        if f[7:8] == ['最初'] and (原 := _原來是哪時候(f, 看)):
+            f = [*f[:7], 原, *f[8:]]
         if not 看.問 and _其餘沒前文(f, 看) and (not (_寫明其他的(f, 看) and 事實_份.其他的幾個(f, 看) is not None)):
             壞 = [g for g in 看.帳.事實 if g[0] == '份' and 另一半(str(g[5]).strip('"'))]
             if len(壞) == 1 and (not any((拿(g[0]).是事件 for g in 看.帳.事實 if g[1] != f[1] and g[0] not in ('源', '早於')))) and (幾 := 事實_份.一份幾個(壞[0], False, f, 看)):
@@ -248,6 +250,18 @@ class 取分(一種):
         份 = 事實_比較.算(簿, '倍', f'{來}.{物}@t{_底時(t, 底)}', 值, 物, t)
         簿.記數(號, 份)
         簿.寫('移轉', 號, t, 來, 去, 物, 份)
+
+def _原來是哪時候(f, 看) -> str:
+    誰, 物 = (看.帳.填.get(f[3], f[3]), 看.帳.填.get(f[5], f[5]))
+    事 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] in ('量', '移轉', '取分') and 'x' not in g and ((誰, 物) in 看.帳格(g))]
+    if any((g[0] == '量' and g[2] == 't0' for g in 事)):
+        return ''
+    來的 = []
+    for g in sorted(事, key=lambda g: int(g[2][1:])):
+        if g[0] != '移轉' or g[4] != 誰:
+            break
+        來的.append(g[2])
+    return 來的[-1] if 來的 else ''
 
 def _換主(f, 主: str, 物: str) -> list:
     return [*f[:3], 主, f[4], 物, *f[6:], *([] if 性質(f).get('動手') else [['性質', '動手', f[3]]])]

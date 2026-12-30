@@ -264,6 +264,11 @@ def _有幾個(前們: list, 格們: list) -> None:
             再說 = g.誰的 == h.物
             g.誰的, g.份 = (h.物, int(h.值) if len(對) == 1 and (not 再說) and (h.值.denominator == 1) else 0)
 
+def _也算(名: frozenset, g) -> bool:
+    from 大類小類 import 是一種
+    少 = {*名} - {*g.名}
+    return len(少) == 1 and bool(g.物) and 是一種(g.物, next(iter(少)))
+
 def _問(問: str, 格們: list, 買: list, 身: list=()):
     字們 = {x for w in re.findall('[a-z]+', 問.lower()) for x in (w, _根(w))}
     if not re.match('(?i)(?:how|what)\\b', 問):
@@ -295,6 +300,8 @@ def _問(問: str, 格們: list, 買: list, 身: list=()):
     if 幾項 == 1:
         對 = [g for g in 可 if 名 <= g.名]
         if 合 and (not 數們):
+            from 基本.查 import 字的用處
+            對 = [g for g in 可 if (g in 對 or _也算(名, g)) and '叫種類的' not in 字的用處(str(g.物))]
             if len(對) < 2 or len(對) != len({g.名 for g in 對}):
                 raise 不乘('合起來的是哪幾個不清楚')
             return (sum((g.值 * g.份 for g in 對)), '都加起來', True)

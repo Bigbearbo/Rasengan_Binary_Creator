@@ -1054,16 +1054,17 @@ def _收到的人(句: str) -> list:
     行們 = 接基本行.基本行(句 + '.')
     詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
     return [(d['原字'], int(d['位'])) for r in 語.取欄(行們, '角') if r['角色'] == '到' and (d := 詞.get(r['誰'], {})).get('型別') == '人' and d['原字'][:1].isupper()]
-_一筆什麼 = re.compile('^(?P<前>.*\\b(?P<動>[a-z]+)) an? (?:(?P<錢>PLACE) (?P<名>[a-z]+)|(?P<名二>[a-z]+) of (?P<多少>PLACE|\\d+(?: [a-z]+)?))(?P<尾>(?: (?:at|in|on|from) [a-z ]+)?)\\.$'.replace('PLACE', 一筆錢))
+_一筆什麼 = re.compile('^(?P<前>.*\\b(?P<動>[a-z]+)) an?(?: (?:又一))? (?:(?P<錢>PLACE) (?P<名>[a-z]+)|(?P<名二>[a-z]+) of (?P<多少>PLACE|\\d+(?: [a-z]+)?))(?P<尾>(?: (?:at|in|on|from) [a-z ]+)?)\\.$'.replace('PLACE', 一筆錢).replace('又一', __import__('基本.查', fromlist=['字式']).字式('又一份')))
 
 def 收到一筆(句: str) -> list:
     from 基本 import 查
     m = _一筆什麼.match(句)
-    if not m or (詞形.動詞原形(m['動']) not in ('get', 'receive', 'earn') and 詞形.動詞原形(m['動']) not in 查.動作是('收到')):
+    付 = bool(m) and 詞形.動詞原形(m['動']) in 查.動作是('付錢')
+    if not m or (not 付 and 詞形.動詞原形(m['動']) not in ('get', 'receive', 'earn') and (詞形.動詞原形(m['動']) not in 查.動作是('收到'))):
         return []
     from 移轉字 import 字
     名 = m['名'] or m['名二']
-    if 名 not in 字['一筆']:
+    if 名 not in 字['付的一筆' if 付 else '一筆']:
         return []
     多, 位 = (元(m['錢']), m.start('錢')) if m['錢'] else (m['多少'], m.start('多少'))
     return [(段([(m['前'], 0), (' ', None), (多, 位), (m['尾'], m.start('尾')), ('.', None)]), [])]
@@ -1562,6 +1563,8 @@ def 每個帶著(句: str) -> list:
     from 基本 import 讀
     from 基本.查 import 用處的字
     if not re.search(' (?:with|of|into) (?=\\S+ )| each\\.$', 句) or 句.rstrip().endswith('?'):
+        return []
+    if 收到一筆(句):
         return []
     行們 = 讀(句)
     詞們, 數們 = (sorted(_有位的(行們, '詞'), key=lambda d: int(d['位'])), {d['位']: d for d in _有位的(行們, '數')})

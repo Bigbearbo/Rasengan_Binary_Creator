@@ -407,7 +407,7 @@ def _剖東西(句: str, 名們, 數位: set):
         if t.text.lower() in 字表()['一群的字'] and t.i not in 全名 and any((p.dep_ == 'pobj' and p.pos_ == 'NOUN' for c in t.children if c.text == 'of' for p in c.children)):
             全名[t.i] = None
     from 基本.名詞的 import 是專名
-    專 = {t.i for t in 文 if 是專名(t) or (t.i == 0 and t.pos_ == 'NOUN' and t.text.istitle() and 補空格.是人名(t.text)) or 是助當名(t)}
+    專 = {t.i for t in 文 if 是專名(t) or (t.i == 0 and t.pos_ == 'NOUN' and t.text.istitle() and (補空格.是人名(t.text) or 接基本行.叫名字的人(句, t.idx, t.text))) or 是助當名(t)}
 
     def 在(p, 名):
         return 名[0] <= p < 名[0] + len(名[1])
@@ -549,7 +549,7 @@ def 提到(句: str, 行們, 名們=(), 基=(), 略=(), 有幾個=(), 通稱們=
         *前, 末 = w.split()
         if any((p <= q < p + len(w) for _, q in 出)) or (末.lower() != 'times' and 末.lower() in {'$', *字表()['不算東西的字'], *字表()['代名詞']}) or p in {i for d in 數們(句) for i in range(d.位, d.位 + len(d.字)) if d.字 != '$' and d.值 is not None}:
             continue
-        是人 = 末[0].isupper() and 接基本行.挑成(句, p + len(w) - len(末), 末) == '人'
+        是人 = 末[0].isupper() and (接基本行.挑成(句, p + len(w) - len(末), 末) == '人' or 接基本行.叫名字的人(句, p + len(w) - len(末), 末))
         專名 = 是人 or (末[0].isupper() and (p > 0 or 補空格.是人名(末)))
         原 = 末 if 專名 else 詞形.幹(末.lower()) or 末.lower()
         原 = 字表()['一樣的字'].get(原, 原)
@@ -2093,10 +2093,11 @@ def _解本(題: str, 用=None) -> dict:
             因 = f'題目沒說 {別}'
             return {'判': '拒', '答': None, '因': 因, '選': [], '表': '', '行們': [], '問行們': [], '路由': [], '說了算': 因, '題目沒說': True}
         題 = _先放旁邊(題)
-        try:
-            題 = _函式('概念.佔幾成:照題')(題)
-        except Exception as e:
-            記當掉('概念.佔幾成:照題', 題, e)
+        for 名 in ('概念.佔幾成:照題', '比例的說法:就是那幾成', '概念.另外那幾個:又是不同的', '概念.空白的紙:照題', '概念.切成幾段再用:一條就是有幾吋'):
+            try:
+                題 = _函式(名)(題)
+            except Exception as e:
+                記當掉(名, 題, e)
         if (少 := 換成問的單位.拿掉換算(題)) != 題 and (果 := 解(少, 用))['判'] == '答':
             return 果
         題, 換記 = _其餘先換(題)
@@ -2764,7 +2765,7 @@ def _解一次算(題: str, 用=None) -> dict:
             果 = {**果, '因': 旁['題目沒說'], '說了算': 旁['題目沒說'], '題目沒說': True}
         elif 開 == '交' and 旁.get('題目沒說') and (果['判'] == '答'):
             果 = {**擋下.擋(果, 旁['題目沒說']), '說了算': 旁['題目沒說'], '題目沒說': True}
-        if 開 == '交' and 旁['答'] is not None and (旁['誰'] == ['買單']) and str(果.get('說了算') or '').endswith('：有幾個，題目沒說') and __import__('概念.買單', fromlist=['補出沒說的']).補出沒說的(旁['行們']):
+        if 開 == '交' and 旁['答'] is not None and 整題零件.其實說了(旁, str(果.get('說了算') or '')):
             果 = {**果, '說了算': '', '題目沒說': False}
         if 開 == '交' and 旁['答'] is not None and (not 錯們):
             全 = set(切題(題)[0]) if '集合帳' in 旁['誰'] else None
@@ -2777,7 +2778,7 @@ def _解一次算(題: str, 用=None) -> dict:
                 pass
             elif 答案整理.只差元和分(題, 果['答'], 旁['答']):
                 pass
-            elif not 答案整理.一樣(果['答'], 旁['答']) and (多 := ('乙' if 旁['誰'] == ['哪天幾個'] else _誰讀得多(題, 果, 旁, 只))):
+            elif not 答案整理.一樣(果['答'], 旁['答']) and (多 := ('乙' if 整題零件.多讀到一件(旁) else _誰讀得多(題, 果, 旁, 只))):
                 果 = {**果, '兩邊': f"{果['答']}、{旁['答']}：聽{('整題零件' if 多 == '乙' else '前面')}的", **({'答': 旁['答'], '因': '整題零件：' + '、'.join(旁['誰']), '行們': list(dict.fromkeys(旁['行們'])), '問行們': [], '選': [], '表': '', '說了算': '', '別支沒懂的': 果['行們']} if 多 == '乙' else {})}
             elif not 答案整理.一樣(果['答'], 旁['答']):
                 果 = {**擋下.擋(果, f"兩邊答得不一樣：{果['答']}、{旁['答']}"), '說了算': '兩邊答得不一樣'}
@@ -2798,6 +2799,8 @@ def _誰讀得多(題: str, 果: dict, 旁: dict, 只) -> str:
         return '甲'
     if str(果.get('表')).startswith('還了'):
         return '甲'
+    if 旁['誰'] == ['買單'] and __import__('概念.買單', fromlist=['退了錢']).退了錢(旁['行們']):
+        return '乙'
     if 果.get('放在別處'):
         return '甲'
     留 = (list(路由們), list(錯們), list(補讀們))

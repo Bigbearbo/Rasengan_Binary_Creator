@@ -10,7 +10,8 @@ _數 = re.compile('(?<![\\w.$-])\\d+(?:\\.\\d+)?(?![\\w%]|\\.\\d)')
 @lru_cache(None)
 def 字表() -> dict:
     import 載入
-    return {k: '(?:' + '|'.join(v) + ')' for k, v in 載入.表('概念/逐筆認.json').items() if k != '說明'}
+    from .附加費 import 費的字
+    return {k: '(?:' + '|'.join(v) + ')' for k, v in {**載入.表('概念/逐筆認.json'), '費': 費的字('收')}.items() if k != '說明'}
 
 def _幹(w: str) -> str:
     from . import 加工

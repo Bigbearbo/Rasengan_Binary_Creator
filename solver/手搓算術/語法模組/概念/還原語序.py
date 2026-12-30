@@ -72,6 +72,10 @@ def _別處有(丟: str, 別: str) -> bool:
     頭 = re.match('[A-Za-z]+', 丟)[0].lower()
     return 頭 in ('at', 'in', 'on', 'for', 'during', 'over') and bool(re.search(f'(?i)\\b{頭} (?:the|an?|his|her|their|its)\\b|(?:^|[.?!] )(?:At|In|On|For|During) ', 別))
 
+def _是做事的(字: str) -> bool:
+    import 文法部件
+    return 文法部件.主型(_變(字, '單')) in ('人', '一群人', '動物')
+
 def _變(字: str, 怎麼: str) -> str:
     import 詞形
     from 還剩幾個要做 import _單數
@@ -110,6 +114,8 @@ def _換(句: str, 哪: str, 別: str='', 前: dict | None=None) -> str:
             if (人 := 格.get('故事裡的')) and 人.lower() not in ('him', 'her', 'them') and (not re.search(f'(?i)\\b{re.escape(人)}\\b', 別)):
                 continue
             if (同 := 格.get('問的也是')) and (not re.search(f'(?i)\\bhow many (?:[a-z]+ )?{同}\\b', 別)):
+                continue
+            if (做 := 格.get('做的人')) and (not all((_是做事的(x.split()[-1]) for x in re.split(',? and |, ', 做)))):
                 continue
             if '記物' in 格 and (not re.search('(?i)\\bhow (?:many|much|big|large)\\b[^?]*\\beach\\b', 別)):
                 continue

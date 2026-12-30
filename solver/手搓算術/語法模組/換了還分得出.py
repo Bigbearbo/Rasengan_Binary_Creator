@@ -140,7 +140,7 @@ def 問的哪一種沒提過(題: str, 只看有和進出: bool=True) -> str:
         核 = 修.removeprefix('un').removeprefix('non-').removeprefix('non')
         if {修, 幹(修), 核, 幹(核)} & 根們 or any((w in 根們 for w in 修.split('-'))) or re.search(f'\\d-?{re.escape(修)}\\b|\\d', 問 if f'-{修}' in 問.lower() else 修) or (修 in 用處的字('一個一個數')):
             continue
-        if _看得出來(修, 根們):
+        if _看得出來(修, 根們) or (修 == 'blank' and 'empty' in 根們):
             continue
         說過 = [行們 for 行們 in 前行 if any((d['原形'] == 物['原形'] for d in 語.取欄(行們, '詞')))]
         if not 說過 or any((_說了哪一種(行們, 物['原形'], {x[0] for x in 修們}) for 行們 in 前行)) or any((成了什麼樣.說的樣子(句) for 句 in 前)):
@@ -447,7 +447,7 @@ def 漏了哪一種(換, 題: str, 新: str) -> str:
         _, _, 這樣, 這弄 = 說哪種(句)
         if 問的 & (修了 | 樣) and (這樣 | {x[0] for x in 這弄}) & 問的 or 弄 & 這弄:
             try:
-                if 換(' '.join([*前[:i], *前[i + 1:], 問])) == 新:
+                if 換(' '.join([*前[:i], *前[i + 1:], 問])) == 新 and (not ((說得出 := getattr(換, '說得出', None)) and 說得出(題, 句))):
                     return 句
             except Exception:
                 continue

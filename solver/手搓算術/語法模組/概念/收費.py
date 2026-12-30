@@ -12,7 +12,9 @@ _錢 = f'(?:{一筆錢}|\\d[\\d.]*[- ]cents?)(?<![.,])(?!\\w)'
 @lru_cache(None)
 def 字表() -> dict:
     import 載入
-    出 = {k: '(?:' + '|'.join(v) + ')' for k, v in 載入.表('概念/收費.json').items() if k != '說明'}
+    from .附加費 import 費的字
+    表 = {**載入.表('概念/收費.json'), '費': 費的字('叫費'), '自己就是一筆費': 費的字('自己算')}
+    出 = {k: '(?:' + '|'.join(v) + ')' for k, v in 表.items() if k != '說明'}
     共用 = {'收費的動詞': '收費的動作', '一包一包賣': '一包一包賣', '開價': '開價的動作', '價': '後面接價錢的', '放在中間': '兩筆錢中間的小字'}
     出.update({k: 字式(v) for k, v in 共用.items()})
     出['包後面的價'] = f"(?:{字式('包後面接價錢')}|and {字式('每一個')} [a-z]+ {字式('開價的動作')})"
@@ -154,8 +156,9 @@ def 費沒說多少(題: str) -> bool:
     return any((not re.search(f'{_錢}[^,.;$]*$', 題[max(0, m.start() - 40):m.start()]) and (not re.match(f"[^,.;$\\d]*?(?:of|{表['價']}) (?:only |just )?{_錢}", 題[m.end():])) for m in re.finditer('(?i)\\ban? (?:[a-z-]+ ){0,3}?fees?\\b', 題)))
 
 def 運費沒說多少(題: str) -> bool:
+    from . import 買單
     表 = 字表()
-    加 = re.search(f"(?i)\\bplus (?:the )?{表['自己就是一筆費']}\\b(?! (?:of|{表['價']}|fees? of) (?:only |just )?{_錢})", 題)
+    加 = re.search(f"(?i)\\b(?:plus|(?:also )?{買單.字表()['付']}(?: for)?|there (?:is|was)(?: also)?)(?: the| an?)? (?:{表['自己就是一筆費']}|(?:[a-z-]+ ){{1,2}}charge)\\b(?! (?:of|{表['價']}|fees? of) (?:only |just )?{_錢})", 題)
     別處 = 題[:加.start()].rpartition('.')[0] + 題[加.end():] if 加 else ''
     return bool(加) and (not re.search(f"(?i)\\b{表['自己就是一筆費']}\\b[^.]*{_錢}|{_錢}[^.]*\\b(?:for|as) {表['自己就是一筆費']}\\b", 別處))
 

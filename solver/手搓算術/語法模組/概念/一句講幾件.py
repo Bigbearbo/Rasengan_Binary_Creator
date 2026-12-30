@@ -22,7 +22,7 @@ def _每放後面(句: str) -> str:
     有數 = lambda 文: len(數們(文)) == 1
     return _插進來的每.sub(lambda m: f"{m['盒']} with {m['裡']} each{(' and ' if m['接'] else '')}" if 有數(m['盒']) and 有數(m['裡']) else m[0], 句)
 _幾個 = f'(?:\\d+|an?|{數詞.串(數詞.整數詞())})'
-_一段裝著 = re.compile(f'\\b(?P<幾>{_幾個}) (?P<盒>(?:[a-z-]+ )?[a-z]+) (?P<裝>with|containing|holding) (?P<裡>{_幾個} (?:[a-z-]+ ){{0,2}}?[a-z]+)(?P<每> each)?(?=,? and {_幾個} [a-z]|, {_幾個} [a-z]|\\.$)')
+_一段裝著 = re.compile(f'\\b(?P<幾>{_幾個}) (?P<盒>(?:[a-z-]+ )?[a-z]+) (?P<裝>with|containing|holding|(?:that|which) (?:holds?|contains?|has|have|held|contained|had)) (?P<裡>{_幾個} (?:[a-z-]+ ){{0,2}}?[a-z]+)(?P<每> each)?(?=,? and {_幾個} [a-z]|, {_幾個} [a-z]|\\.$)')
 
 def _只有一盒也寫每(句: str) -> str:
     import 接基本行
@@ -34,7 +34,7 @@ def _只有一盒也寫每(句: str) -> str:
     活的 = {d['原字'] for d in 語.取欄(接基本行.基本行(句), '詞') if d['型別'] in ('人', '一群人', '動物')}
     if any((not m['每'] and (not 是一(m['幾'])) or m['盒'].split()[-1] in 活的 or (not (是一(m['幾']) or len(數們(m['幾'] + ' ' + m['盒'])) == 1)) or (len(數們(m['裡'])) != 1) for m in 們)):
         return 句
-    return _一段裝著.sub(lambda m: f"{('1' if 是一(m['幾']) else m['幾'])} {m['盒']} {m['裝']} {m['裡']} each", 句)
+    return _一段裝著.sub(lambda m: f"{('1' if 是一(m['幾']) else m['幾'])} {m['盒']} with {m['裡']} each", 句)
 
 def 先換(句: str) -> list:
     句 = _只有一盒也寫每(_每放後面(句))
@@ -93,7 +93,8 @@ def 下一小時(句: str) -> str:
     幾 = {d['跟'] for d in 語.取欄(行, '數') if d['跟'] in 時}
     修 = {d['號'] for d in 語.取欄(行, '修') if d['修'].lower() in 用處的字('接著那一段')}
     們 = [d for h, d in 時.items() if h in 修 and h not in 幾 and (d['單複'] == '單') and (d['原形'] in 時間單位())]
-    if not any((時[x]['原形'] in 時間單位() for x in 幾)):
+    每 = {d['跟'] for d in 語.取欄(行, '數') if d['原字'].lower() in 用處的字('每一個')}
+    if not any((時[x]['原形'] in 時間單位() for x in 幾 - 每)):
         return 句
     for 起 in sorted((int(d['位']) for d in 們), reverse=True):
         句 = 句[:起] + '1 ' + 句[起:]

@@ -6,7 +6,7 @@ import 詞形
 import 題文正規
 from .每一個裡面 import 字表
 _一樣 = '|'.join(sorted(map(re.escape, 字表['一樣的']), key=len, reverse=True))
-_幾分 = {'halves': ('half', 2), 'thirds': ('third', 3), 'fourths': ('fourth', 4), 'quarters': ('quarter', 4), 'fifths': ('fifth', 5), 'sixths': ('sixth', 6), 'eighths': ('eighth', 8), 'tenths': ('tenth', 10)}
+_幾分 = {複: (單, 幾) for 複, 幾 in 數詞.分母字.items() for 單 in 數詞.分母字 if 複 in (單 + 's', 'halves') and 單 != 複 and (數詞.分母字[單] == 幾) and (單 in ('half', 複[:-1]))}
 _怎麼切 = f"(?:into (?P<幾>\\d+|[a-z]+) (?:{_一樣})(?:-(?:sized?|length))? (?P<段>[a-z]+)|(?P<半>in half|into (?:{'|'.join(_幾分)}))|into (?P<長>\\d+)[- ](?P<長單>[a-z]+)(?:[- ]long)? (?P<段二>[a-z]+)|into (?P<段三>[a-z]+)(?: that are| each)? (?P<長三>\\d+) (?P<長單三>[a-z]+) long)"
 _那條 = '(?:\\d+(?:\\.\\d+)?[- ][a-z]+(?:-long)? )?[a-z]+'
 _切 = re.compile(f'(?P<前>(?P<誰>(?:An?|The) [a-z]+|(?:(?:Mr|Mrs|Ms|Dr)\\. )?[A-Z][a-z]+) (?:then |now )?(?P<動>[a-z]+)(?: up)? )(?P<物>it|(?:the|an?|his|her) {_那條}) {_怎麼切}(?P<尾>(?:,? and (?:then )?|, then )[a-z]+ [^.]*)?\\.')
@@ -91,6 +91,8 @@ def 先問一段(題: str) -> tuple:
     叫 = re.sub('^An? ', 'The ', _先叫名字(誰, 身[:k]))
     if re.search(f'^(?:How long|What is the length) .*\\b(?:each|one) (?:{一段}|half|third|fourth|quarter)\\b', 問) or (k == len(身) - 1 and (not 格.get('尾')) and re.match(f'How many {段} ', 問)):
         return ()
+    if k == len(身) - 1 and (not 格.get('尾')) and re.match(f'How (?:long|many [a-z]+ long) (?:is|was) (?:it|the {re.escape(物)})\\b', 問):
+        return ()
     別的 = [x for x in 身[:k] if not re.search('\\d', x) and x.split()[0] not in ('A', 'An', 'The')]
     句 = m.string[:m.start('尾')] + '.' if 誰 and 格['尾'] else m.string
     句 = 句[:m.start('半')] + f'into {幾} equal pieces.' if 分法 else 句
@@ -141,3 +143,24 @@ def 切好有幾塊(題: str) -> str:
     if m['尾']:
         換 = f"{換} {m['誰']} {re.sub('^(?:,? and (?:then )?|, then )', '', m['尾'])}." if m['誰'] else ''
     return ' '.join([*身[:k], 換, *身[k + 1:], 問]) if 換 else 題
+_一條多長 = re.compile(f'(?P<每>(?:Each|Every) (?:one|(?P<件>[a-z]+))) (?:(?:is|was|measures|measured) (?P<幾>\\d+(?:\\.\\d+)?) (?P<單>[a-z]+)(?: long| in length)?|(?:weighs|weighed|holds|held|contains|contained) (?P<幾二>\\d+(?:\\.\\d+)?) (?P<單二>[a-z]+))\\.')
+
+def 一條就是有幾吋(題: str) -> str:
+    if not 題.isascii() or not re.search('\\b(?:Each|Every)\\b', 題):
+        return 題
+    *身, 問 = 題文正規.切句(題) or ['']
+    q = re.match('How many (?P<單>[a-z]+) of (?P<材>[a-z]+)\\b', 問)
+    們 = [(i, m) for i, x in enumerate(身) if (m := _一條多長.fullmatch(x))]
+    if not q or len(們) != 1 or (not (要 := 單位換算.單位(q['單']))):
+        return 題
+    i, m = 們[0]
+    幾, 單 = (m['幾'] or m['幾二'], m['單'] or m['單二'])
+    件, 材 = (m['件'] or q['材'], q['材'])
+    if not (有 := 單位換算.單位(單)) or 有.dim != 要.dim or 有.canon != 要.canon or (not (件 == 材 or re.search(f'\\b\\d+ {re.escape(詞形.單(件) or 件)}[a-z]* of {材}\\b', ' '.join(身[:i])))):
+        return 題
+    if not re.search(f'\\b(?:\\d+|[a-z]+) (?:[a-z]+ )?{re.escape(件)}(?:s|es)\\b', ' '.join(身[:i])):
+        return 題
+    身[i] = f'Each {件} has {幾} {單} of {材}.'
+    同 = '|'.join({單, q['單'], *單位換算.單位(單).english})
+    身 = [x if k == i else re.sub(f'\\b(\\d+(?:\\.\\d+)? (?:{同}))\\b(?! of\\b| long\\b)', f'\\1 of {材}', x) for k, x in enumerate(身)]
+    return ' '.join([*身, 問])

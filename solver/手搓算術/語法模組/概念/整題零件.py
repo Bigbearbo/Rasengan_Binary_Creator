@@ -136,7 +136,18 @@ def 答(題: str, 只=None, 誰來答=None) -> dict:
             出[名] = v
     if len(set(出.values())) > 1 and '一列數' in 出 and importlib.import_module(們['一列數']).挑了格(各行['一列數']):
         出 = {'一列數': 出['一列數']}
+    if len(set(出.values())) > 1 and '哪天幾個' in 出:
+        出 = {'哪天幾個': 出['哪天幾個']}
     if len(set(出.values())) == 1:
         return {'答': next(iter(出.values())), '誰': list(出), '因': '', '行們': [x for 名 in 出 for x in 各行[名] if 語.拆(x)[0] not in ('不懂', '空')]}
     沒說 = '' if 出 else next((str(x) for x in 沒說們), '')
     return {**({'題目沒說': 沒說} if 沒說 else {}), '答': None, '誰': list(出), '因': '兩支答得不一樣' if 出 else '；'.join(因們) or '都說不歸它', '行們': [x for 們行 in 各行.values() for x in 們行]}
+_別支說沒說 = {'買單': ('：有幾個，題目沒說', '有一次動了幾個，沒說', '有幾個人一起分，沒說', '付出去多少，沒說'), '哪天幾個': ('做了幾個沒說', '有的沒說是哪一天', '跟前面說過的對不上')}
+
+def 其實說了(旁: dict, 沒說: str) -> bool:
+    if len(旁['誰']) != 1 or not any((x in 沒說 for x in _別支說沒說.get(旁['誰'][0], ()))):
+        return False
+    return 旁['誰'] != ['買單'] or __import__('概念.買單', fromlist=['補出沒說的']).補出沒說的(旁['行們'])
+
+def 多讀到一件(旁: dict) -> bool:
+    return '哪天幾個' in 旁['誰'] or any((語.取(旁['行們'], k) for k in ('單折', '單退', '滿減'))) or any((d['多少'] == '不算' for d in 語.取欄(旁['行們'], '單費'))) or any((d['問'].endswith('淨') for d in 語.取欄(旁['行們'], '求固每')))

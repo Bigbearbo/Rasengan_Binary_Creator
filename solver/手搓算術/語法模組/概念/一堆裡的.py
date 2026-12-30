@@ -58,6 +58,80 @@ def 拆(句: str) -> list:
             return 拆兩句.寫(句, [(起, 迄), ' has ', (int(數[裡]['位']), len(句))])
     return []
 
+def 照題(題: str) -> str:
+    import 題文正規
+    if not re.search('(?:^|[.!?] )(?:From|With) ', 題):
+        return 題
+    *身, 問 = 題文正規.切句(題) or ['']
+    新 = [y for 句 in 身 for y in [str(x) for x, *_ in 誰有的(句)] or [句]]
+    return ' '.join([*新, 問]) if 新 != 身 else 題
+
+def 誰有的(句: str) -> list:
+    import 基本
+    import 拆兩句
+    import 文法部件
+    from 基本.查 import 動作類, 字的用處, 用處的字
+    if not 句.isascii() or not 句.endswith('.') or 句.split(' ', 1)[0] not in ('From', 'With') or (',' not in 句):
+        return []
+    行 = 基本.讀(句)
+    詞 = {d['號']: d for d in 語.取欄(行, '詞') if d['位'].isdigit()}
+    動 = sorted((d for d in 語.取欄(行, '動') if d['位'].isdigit()), key=lambda d: int(d['位']))
+    逗 = 句.rfind(',', 0, int(動[0]['位'])) if 動 else -1
+    幾們 = [n for n in 語.取欄(行, '數') if n['位'].isdigit() and int(n['位']) < 逗 and (n['跟'] in 詞) and (n['怎麼跟'] != '其中') and ('一個' not in 字的用處(n['原字'].lower()))]
+    if 逗 < 0 or len(幾們) != 1 or (not 幾們[0]['值'].isdigit()):
+        return []
+    幾, 物 = (int(幾們[0]['位']), 詞[幾們[0]['跟']])
+    前, 後 = (句[:幾].lower().split()[1:], 句[int(物['位']) + len(物['原字']):逗])
+    說有 = (m := re.search(f"(?: (?:{'|'.join(map(re.escape, 用處的字('手邊有的')))}))+$", 後))
+    止 = 逗 - len(m[0]) if m else 逗
+    批 = 字的用處(前[-2]) if len(前) > 2 and 前[-1] == 'of' else set()
+    全 = '全部' in 批
+    成批 = 全 or '成批的' in 批
+    長 = 物['型別'] == '度量' and len(前) > 2 and (前[-1] == 'of') and ('一個' in 字的用處(前[0])) and __import__('單位換算').單位(物['原形']).dim.startswith('長度')
+    if 前 and (not 成批) and (not 長) or (後[:len(後) - (len(m[0]) if m else 0)].strip() and (not 後.startswith(' of '))) or (句.startswith('With') and (not 說有)):
+        return []
+    if 物['型別'] == '時間' or (物['型別'] == '度量' and (not 長) and (not 說有) and (not 後.startswith(' of '))):
+        return []
+    主 = next((詞[r['誰']] for r in 語.取欄(行, '角') if r['號'] == 動[0]['號'] and r['角色'] == '主' and (r['誰'] in 詞)), None)
+    起 = 逗 + 1 + len(句[逗 + 1:]) - len(句[逗 + 1:].lstrip())
+    if any((n['位'] == str(起) and n['原字'].isdigit() for n in 語.取欄(行, '數'))) and (全 or not 成批) and (not 長):
+        return 拆兩句.寫(句, ['There are ', (幾, 止)], [(起, len(句))])
+    if 主 is None or 動作類(動[0]['原形']) not in ('用掉', '用錢換出去', '交出去', '做出', '做', '放') or 文法部件.主型(主['原形']) not in ('人', '一群人', '地方'):
+        return []
+    主迄 = int(主['位']) + len(主['原字'])
+    冠 = next((n for n in 語.取欄(行, '數') if n['位'] == str(起) and '一個' in 字的用處(n['原字'].lower())), None)
+    if int(主['位']) < 起 or 句[主迄:int(動[0]['位'])].strip():
+        return []
+    有 = ' had ' if '過去' in 動[0].values() else ' has ' if 主['單複'] == '單' else ' have '
+    return 拆兩句.寫(句, [(起, 主迄), 有, (len('From ') if 長 else 幾, 止)], ['the ', (起 + len(冠['原字']) + 1, len(句))] if 冠 else [(起, len(句))])
+
+def 每個用幾個(句: str) -> list:
+    import 基本
+    import 拆兩句
+    from 基本.查 import 動作類, 字的用處
+    if not 句.isascii() or not 句.endswith('.'):
+        return []
+    行 = 基本.讀(句)
+    動 = sorted((d for d in 語.取欄(行, '動') if d['位'].isdigit()), key=lambda d: int(d['位']))
+    詞 = {d['號']: d for d in 語.取欄(行, '詞') if d['位'].isdigit()}
+    數 = [n for n in 語.取欄(行, '數') if n['位'].isdigit() and n['值'].isdigit() and (n['跟'] in 詞)]
+    類 = 動作類(動[0]['原形']) if 動 else ''
+    if 類 not in ('做出', '做', '放') or len(動) > 2 or len(數) != 1:
+        return []
+    幾, 料 = (int(數[0]['位']), 詞[數[0]['跟']])
+    做 = next((詞[r['誰']] for r in 語.取欄(行, '角') if r['號'] == 動[0]['號'] and r['角色'] == '受' and (r['誰'] in 詞)), None)
+    if 做 is None or (類 != '做出' and 做['型別'] != '容器') or 做['單複'] != '多' or (not int(動[0]['位']) < int(做['位']) < 幾 < int(料['位'])):
+        return []
+    止 = int(做['位']) + len(做['原字'])
+    接 = 句[止:幾].split()
+    if not (接 == ['of'] and len(動) == 1 or (len(動) == 2 and int(動[1]['位']) < 幾 and (接 in (['that', 動[1]['原字']], [動[1]['原字']])) and (動作類(動[1]['原形']) not in ('交出去', '用錢換進來', '用錢換出去', '移動')))):
+        return []
+    尾 = 句[int(料['位']) + len(料['原字']):-1].split()
+    尾 = 尾[:-1] if 尾 and '每一個' in 字的用處(尾[-1]) else 尾
+    if 尾 and (尾[0] != 'of' or len(尾) != 2):
+        return []
+    return 拆兩句.寫(句, [(0, 止), ' with ', (幾, int(料['位']) + len(料['原字'])), ' ' + ' '.join([*尾, 'each'])])
+
 def 被拿走(句: str) -> list:
     import 基本
     import 拆兩句

@@ -1612,6 +1612,20 @@
    "drip",
    "evaporate"
   ],
+  "手邊有的": [
+   "available",
+   "on hand",
+   "in stock",
+   "at hand",
+   "initially",
+   "originally",
+   "at first",
+   "to start",
+   "to begin with",
+   "still",
+   "remaining",
+   "left"
+  ],
   "成批的": [
    "supply",
    "inventory",
@@ -1620,7 +1634,9 @@
    "delivery",
    "stockpile",
    "pile",
-   "heap"
+   "heap",
+   "stock",
+   "collection"
   ],
   "弄清楚的動作": [
    "know",

@@ -51,6 +51,9 @@ def 讀(句: str, 底=None) -> list:
     們 = [a or b for a, b in re.findall(_錢, 文)]
     if len(們) > 1 or len(re.findall('\\d+(?:\\.\\d+)?', 文)) != len(們):
         return [語.行('不懂', 我, '運費說了不只一種，或有別的數', '')]
+    from 基本.查 import 字式
+    if 們 and re.search(f"(?i)(?:{_錢}),? (?:for |on |with )?(?:{字式('每一個')}|per|apiece)\\b", 文) and (not re.search('(?i)\\border\\b', 文)):
+        return [語.行('不懂', 我, '每一個都收的費，不歸這裡', '')]
     return 出 + [語.行('運費', x, *找(x)) for x in 們]
 
 def 補(行們: list, 回條們=()) -> list:

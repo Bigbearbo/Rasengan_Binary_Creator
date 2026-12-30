@@ -416,7 +416,7 @@ def 先換(題: str, 問一題) -> str:
         return ''
     if len(身) == 1 and re.match(f'^{_成.pattern} of (?:the|an?|his|her|their) [a-z ]+? (?!of\\b)[a-z]+s? \\d+(?:\\.\\d+)? ?[a-z]+\\.$', 身[0], re.I) and (not re.search('\\b(?:left|remain\\w*|rest)\\b', 問)) and re.search('\\b(?:entire|whole|full|total|all)\\b', 問):
         return ''
-    if any(((m := re.match('^(?:This|That|It|They|These|Those|(?:The |These |Those )?\\d+)(?: [a-z]+)? (?:is|are|was|were|makes? up|made up|represents?|equals?) (?:only |exactly |about )?', x)) and _成.match(x, m.end()) and re.match(' of (?!them\\b|these\\b|those\\b)', x[_成.match(x, m.end()).end():]) for i, x in enumerate(身) if i or x[:1].isdigit())):
+    if any(((m := re.match('^(?:This|That|It|They|These|Those|(?:The |These |Those )?(?:remaining )?\\d+|[^,]+ \\d+ [a-z ]+, which)(?: [a-z]+){0,3}? (?:is|are|was|were|makes? up|made up|represents?|equals?) (?:only |exactly |about )?', x)) and _成.match(x, m.end()) and re.match(' of (?!them\\b|these\\b|those\\b)', x[_成.match(x, m.end()).end():]) for i, x in enumerate(身) if i or x[:1].isdigit() or re.match('(?:The )?(?:remaining )?\\d|[^,]+ \\d+ [a-z ]+, which ', x))):
         return ''
     if len(身) == 1 and re.match(f'^{_成.pattern} of (?:the|an?|his|her|their) [a-z ]+? (?:is|are|was|were) \\d+(?:\\.\\d+)? [a-z]+\\.$', 身[0], re.I) and re.search('\\b(?:left|remain\\w*)\\b', 問):
         return ''

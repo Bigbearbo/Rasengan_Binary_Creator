@@ -17,6 +17,11 @@ def 名目們() -> set:
     全 = json.loads((Path(__file__).resolve().parents[1] / '名目.json').read_text(encoding='utf-8'))['名目']
     return {k for k, v in 全.items() if v.get('付') == 1}
 
+@lru_cache(None)
+def 費的字(格: str, 值=None) -> tuple:
+    全 = json.loads((Path(__file__).resolve().parents[1] / '名目.json').read_text(encoding='utf-8'))['費']
+    return tuple((k for k, v in 全.items() if (格 in v if 值 is None else v.get(格) == 值)))
+
 @lru_cache(1)
 def _少付的名目() -> set:
     全 = json.loads((Path(__file__).resolve().parents[1] / '名目.json').read_text(encoding='utf-8'))['名目']

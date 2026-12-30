@@ -155,5 +155,44 @@
   "tag",
   "sticker",
   "label"
+ ],
+ "別種錢": [
+  "coin",
+  "token",
+  "credit",
+  "gem",
+  "crystal",
+  "euro",
+  "peso",
+  "rupee",
+  "yen",
+  "yuan",
+  "franc"
+ ],
+ "不加 s 的錢": [
+  "gold",
+  "silver"
+ ],
+ "買賣的字": [
+  "buys?",
+  "bought",
+  "sells?",
+  "sold",
+  "purchases?",
+  "purchased",
+  "orders?",
+  "ordered",
+  "rents?",
+  "rented"
+ ],
+ "後面是價錢": [
+  "costs?",
+  "cost",
+  "priced at",
+  "sells? (?:for|at)",
+  "sold (?:for|at)",
+  "charges?",
+  "worth",
+  "price (?:is|was|of)"
  ]
 }

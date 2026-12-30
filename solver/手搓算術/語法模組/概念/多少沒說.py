@@ -154,7 +154,7 @@ def _變了多大沒說(描述們: list, 問: dict, 問句: str) -> str:
         elif 量過 and 說它:
             動們 = [d for d in 料['動'] if d['情形'] == '發生' and (not 接和剪.是在剪(d['原形']))]
             修詞 = {r['修'].lower() for r in 料['修'] if any((d['號'] == r['號'] for d in 料['詞']))}
-            成 = any((d['原形'] in ('make', 'become', 'get', 'turn', 'grow') for d in 動們)) and any((x['原字'].lower() in 比大小 - 修詞 for x in 料['字']))
+            成 = any((d['原形'] in ('make', 'become', 'get', 'turn', 'grow') or (d['原形'] == 'be' and 字們(句) & {'now', 'after'} and ('than' not in 字們(句))) for d in 動們)) and any((x['原字'].lower() in 比大小 - 修詞 for x in 料['字']))
             if 成 or any((變哪邊(d['原形']) and 會改大小(d['原形']) and (d['原形'] not in ('double', 'triple', 'halve')) for d in 動們)):
                 變句 = 句
         剛 = 說它

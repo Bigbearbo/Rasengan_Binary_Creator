@@ -75,6 +75,36 @@ def 問幾分(題: str) -> str:
     新 = re.sub('(\\d+(?:\\.\\d+)?)[- ]dollars?\\b', lambda m: 分(m[1]), re.sub('\\$ ?(\\d+(?:\\.\\d+)?)', lambda m: 分(m[1]), re.sub('(?<=\\d),(?=\\d{3}\\b)', '', 文)))
     return 題 if '/' in 新 else f'{新} {問}'
 
+def 別種錢當元(題: str) -> str:
+    import 載入
+    if re.search('(?i)\\$|\\bdollars?\\b|\\bcents?\\b|¢', 題):
+        return 題
+    表 = 載入.表('概念/字表_價錢.json')
+    標價 = '|'.join((x for x in 表['後面是價錢'] if x != 'worth'))
+    錢 = f"(?:(?:gold|silver|copper|bronze) )?(?:{'|'.join(表['別種錢'])})"
+    種們 = {m[1].lower() for m in re.finditer(f'(?i)\\b(?:{標價}) (?:only |just |another |about )?\\d+(?:\\.\\d+)? ({錢})s?\\b', 題)}
+    if not 種們:
+        種們 = {m[1].lower() for m in re.finditer(f"(?i)\\b(?:{'|'.join(表['買賣的字'])}) [^.?!]*? (?:for|at) \\d+(?:\\.\\d+)? ({錢})s?\\b", 題)}
+    if not 種們 and (m := re.search(f"(?i)\\b(?:{標價}) \\d+ ({'|'.join(表['不加 s 的錢'])})(?=[,.;?]| (?:and|each|per|but|to|now|apiece)\\b)", 題)):
+        return re.sub(f'(?i)\\bhow much {m[1]}\\b', lambda x: x[0][:-len(m[1])] + 'money', re.sub(f'(?i)(\\d) {m[1]}\\b(?! [a-z]*(?:coins?|rings?|bars?)\\b)', '\\1 dollars', 題))
+    if len(種們) != 1:
+        return 題
+    種, 複 = (種們.pop(), 'dollar\\1')
+    光, 叫 = (種.split()[-1], {m[0].lower() for m in re.finditer(f'(?i)\\b(?:(?:gold|silver|copper|bronze) )?{種.split()[-1]}(?=s?\\b)', 題)})
+    if len(叫 - {種}) > (光 in 叫 and 光 != 種):
+        if 光 in 叫:
+            return 題
+        光 = 種
+    return re.sub(f'(?i)\\b(?:{種}|{光})(s?)\\b', 'dollars' if 種 in ('yen', 'yuan') else 複, 題)
+
+def 補上元(題: str) -> str:
+    import 載入
+    if not re.search('(?i)\\$ ?\\d|\\d dollars?\\b', 題) or re.search('(?i)\\bcents?\\b|¢', 題):
+        return 題
+    表 = 載入.表('概念/字表_價錢.json')
+    題 = re.sub(f"(?i)\\b((?:{'|'.join(表['後面是價錢'])}) )(\\d+(?:\\.\\d+)?)(?=[,;?]|\\.(?!\\d)| (?:each|apiece|and|but|while)\\b)", '\\1\\2 dollars', 題)
+    return re.sub('(?i)\\b((?:spends?|spent|pays?|paid) (?:(?:\\$\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars) (?:on|for) (?:[a-z]+ ){1,3}?and )?)(\\d+(?:\\.\\d+)?)(?= (?:on|for) (?!each\\b|\\d))', '\\1\\2 dollars', 題)
+
 def 一元換分(題: str) -> str:
     import 題文正規
     元 = '(?i)\\b(?:a|an|one|1)[ -]dollar(?: bill| coin)?\\b'

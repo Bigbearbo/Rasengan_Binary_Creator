@@ -153,6 +153,7 @@ class 份(一種):
         要 = _說的就是那幾種(事們, 要, 看)
         if 要[0] != '份' and '份' not in {f[0] for f in 事們}:
             return (事們, 要)
+        事們 = [_全部那一份(f, 看) for f in 事們]
         import 事實_目標
         import 幾種加起來
         事們, 要 = 幾種加起來.每份裡的一種(事們, 要, 看)
@@ -274,9 +275,13 @@ def _盒外的也在那群(事們: list, 群們, 看) -> list:
             事們 = [[*g[:5], str(sum((int(x[5]) for x in 合))), *g[6:]] if g is 全 else g for g in 事們 if g is 全 or g not in 合]
     return 事們
 
+def 做這條的(條: str, 人: str) -> bool:
+    from 概念 import 群和份
+    return 群和份.做這條的(條, 人)
+
 def 上一份(物: str, 份們, 提過) -> tuple:
     名 = 提過[物].字.lower() if 物 in 提過 else ''
-    們 = [g for g in 份們 if 名 and g[4] != 物 and (g[4] in 提過) and (not _非(g)) and (名 in (f'{str(g[5]).lower()} {提過[g[4]].字.lower()}', _單(str(g[5]).lower())))]
+    們 = [g for g in 份們 if 名 and g[4] != 物 and (g[4] in 提過) and (not _非(g)) and (名 in (f'{str(g[5]).lower()} {提過[g[4]].字.lower()}', _單(str(g[5]).lower())) or 做這條的(str(g[5]), 名))]
     if len(們) == 1:
         return (們[0], False)
     另 = [g for g in 份們 if 名 and g[4] != 物 and (g[4] in 提過) and (not _非(g)) and (名 in {x for 半 in _另外那半(str(g[5]).lower()) for x in (半, f'{半} {提過[g[4]].字.lower()}')}) and _剛好兩種(str(g[5]).lower(), g[4], 提過)] if not 們 else []
@@ -469,7 +474,7 @@ def _好幾群合起來(事們, 份們, 群們, 要, 看):
 
 def _成數和個數(事們, 份們, 主, 物, 看) -> list:
     分, 個 = ([f for f in 份們 if re.fullmatch(式, str(f[6]))] for 式 in ('\\d+/\\d+', '\\d+'))
-    if len(分) != 1 or len(個) != 1 or _原(分[0][5]) != _原(個[0][5]) or (not 0 < F(分[0][6]) < 1):
+    if len(分) != 1 or len(個) != 1 or _原(分[0][5]) != _原(個[0][5]) or (not 0 < F(分[0][6]) <= 1) or (F(分[0][6]) == 1 and _非(分[0]) != _非(個[0])):
         return 事們
     全 = F(個[0][6]) / (F(分[0][6]) if _非(分[0]) == _非(個[0]) else 1 - F(分[0][6]))
     if 全.denominator != 1:
@@ -480,7 +485,7 @@ def _說了兩次定全部(事們, 群們, 看) -> list:
     for 主, 物 in 群們:
         整 = [f for f in 事們 if f[0] == '量' and f[3:5] == [主, 物]]
         份們 = [f for f in 事們 if f[0] == '份' and f[3:5] == [主, 物]]
-        對 = [(分, 個) for 分 in 份們 for 個 in 份們 if re.fullmatch('\\d+/\\d+', str(分[6])) and str(個[6]).isdigit() and (_原(分[5]) == _原(個[5])) and (_非(分) == _非(個)) and (0 < F(分[6]) < 1)]
+        對 = [(分, 個) for 分 in 份們 for 個 in 份們 if re.fullmatch('\\d+/\\d+', str(分[6])) and str(個[6]).isdigit() and (_原(分[5]) == _原(個[5])) and (_非(分) == _非(個)) and (0 < F(分[6]) <= 1)]
         if len(整) > 1 or (整 and (not re.fullmatch('k\\d+', str(整[0][5])))) or len(對) != 1:
             continue
         (分, 個), 全 = (對[0], F(對[0][1][6]) / F(對[0][0][6]))
@@ -535,6 +540,8 @@ def _兩半湊全部(事們, 群們, 要, 看) -> list:
             raise 分不清(題目沒說(f'{看.叫(物)} 一共有幾個，沒說'))
         return 事們
     g, 幾 = (對面[0], F(str(份[6])))
+    if 幾 == 1 and '/' in str(份[6]) and (not 同面):
+        raise 分不清(題目沒說(f'{看.叫(物)} 全部都是 {份[5]}，又說有 {g[5]} 個 {看.叫(g[4])}，兜不攏' if F(g[5]) else f'{看.叫(物)} 一共有幾個，沒說'))
     if 同面 and ('/' not in str(份[6]) or not 幾):
         return 事們
     全 = F(g[5]) / 幾 if 同面 else F(g[5]) / (1 - 幾) if 幾 < 1 and '/' in str(份[6]) else F(g[5]) + 幾
@@ -862,6 +869,8 @@ def _認(條: str, 物: str, 提過: dict):
         for x in 提過.values():
             if x.字.lower() == 名 and x.號 != 物:
                 return x.號
+    if (人 := next((x.號 for x in 提過.values() if x.號 != 物 and 做這條的(條, x.字.lower())), None)):
+        return 人
     return f"{物}·{re.sub('[^a-z]+', '_', 條.lower())}"
 
 def 那一份幾個(f, 看):
@@ -1011,11 +1020,13 @@ def _兩圈排好(兩圈, 留, 找, 看, 主, 物, 整):
     位 = 留.index(整[0]) if 整 else 0
     return (留[:位] + 新 + [f for f in 留[位:] if f not in 整], 寫(問, 'x', 找[1], 找[2]))
 
+def _全部那一份(f, 看):
+    return [*f[:6], f'{f[6]}/1', *f[7:]] if f[0] == '份' and str(f[6]).isdigit() and any((格 == '值' and re.search('%|percent|/', w) for 格, _, w in 看.文們(f))) else f
+
 def _一群(事們, 找, 看, 主, 物, 份):
     from 看表 import 提
     from 集合讀者 import 字表
     提過 = 看.提過
-    份 = [[*f[:6], f'{f[6]}/1', *f[7:]] if str(f[6]).isdigit() and any((格 == '值' and re.search('%|percent', w) for 格, _, w in 看.文們(f))) else f for f in 份]
     份 = _剩下的幾成(份, 看)
     名 = 提過[物].字 if 物 in 提過 else 物
     整 = [f for f in 事們 if f[0] == '量' and (f[3], f[4]) == (主, 物)]

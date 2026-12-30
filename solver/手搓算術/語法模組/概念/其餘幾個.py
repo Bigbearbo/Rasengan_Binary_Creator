@@ -268,3 +268,26 @@ def 問那一群含依據(描述們: list, 帳: list, 問: str, 原句們=None) 
         略去 = [句 if i != 哪 else 句[:群.start()].rstrip() for i, 句 in enumerate(原描述)]
         return ([段[0].upper() + 段[1:]], 新問, [句 for 句 in 略去 if 句])
     return (描述們, 問, [])
+_別的 = re.compile('(?P<前>\\b(?:and |[a-z]+ ))(?P<片>(?:all )?(?:of )?(?:the |his |her |their )?(?:other|remaining) (?P<物>[a-z]+)|(?:all )?(?:of )?the others)(?= (?:into|onto|in|on|to|at|for|away|aside|out|off|inside|outside)\\b|[.,])')
+
+def 就是其餘(題: str) -> str:
+    import 題文正規
+    import 詞形
+    from 基本.查 import 字式
+    if not 題.isascii() or not re.search('\\b(?:other|others|remaining)\\b', 題):
+        return 題
+    *身, 問 = 題文正規.切句(題) or ['']
+    for i, 句 in enumerate(身):
+        m = _別的.search(句)
+        if not m or len(_別的.findall(句)) > 1 or re.search(f"\\b(?:{字式('每一個')})\\b", 句):
+            continue
+        物 = m['物'] or ''
+        if 物 and (詞形.單(物) or 物) == 物 or (m['前'] != 'and ' and (not 詞形.查動詞(m['前'].strip()))):
+            continue
+        先拿 = [x for x in (句[:m.start('片')], 身[i - 1] if i else '') if re.search('\\b\\d+\\b', x)][:1]
+        拿的 = [w for 片 in re.findall('\\b\\d+ ([a-z]+(?: [a-z]+)?)\\b', 先拿[0]) for w in 片.split() if (詞形.單(w) or w) != w] if 先拿 else []
+        if not 先拿 or (物 and 拿的 and (物 not in 拿的)) or (not re.search(f"\\b\\d+ (?:[a-z]+ )?{物 or '[a-z]+'}\\b", ' '.join(身[:i]))):
+            continue
+        身[i] = f"{句[:m.start('片')]}the rest{句[m.end('片'):]}"
+        return ' '.join([*身, 問])
+    return 題

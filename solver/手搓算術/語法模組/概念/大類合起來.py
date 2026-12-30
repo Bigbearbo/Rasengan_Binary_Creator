@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 from functools import lru_cache
+import 大類小類
 import 是誰的
 import 詞形
 import 螺旋語 as 語
@@ -60,6 +61,8 @@ def _裝別的(大: str, 小們: list, 題身: list, 帳) -> str:
     for o in 小們 if len(裝們) == 1 else ():
         東西, (裝,) = (_裝著(叫(o)), 裝們)
         if 帳.提過[裝].類 == '人' and {*__import__('文法部件').型別(詞形.幹(東西.split()[-1]) or 東西.split()[-1])} & {'人', '一群人'} if 東西 else False:
+            continue
+        if 東西 and any((大類小類.屬於(子, 母) for 子, 母 in ((叫(裝).split()[-1], 詞形.幹(東西.split()[-1]) or 東西.split()[-1]), (東西.split()[-1], 詞形.幹(叫(裝).split()[-1]) or 叫(裝).split()[-1])))):
             continue
         if 東西 and (not {詞形.幹(w) or w for w in 東西.split()} & {詞形.幹(w) or w for w in 叫(裝).split()}) and (not 是誰的.小類(東西, 叫(裝))) and (not 是誰的.小類(叫(裝), 東西)):
             return f'{叫(大)} 裝的是 {叫(裝)}，{叫(o)} 沒說'
@@ -179,6 +182,9 @@ def _全部就是那群(題: str) -> str:
         if any((d['原字'].lower() in ('but', 'except') for d in 語.取欄(行們, '字'))):
             continue
         if any((文法部件.自己走(d['原字'], [m['修'] for m in 語.取欄(行們, '修') if m['號'] == d['號']])[1] == '離開' for d in 語.取欄(行們, '動'))):
+            continue
+        走的 = {d['號'] for d in 語.取欄(行們, '類') if d['類'] in ('用錢換出去', '用錢換進來', '交出去', '用掉', '拿到', '移動')}
+        if any((r['號'] in 走的 and r['角色'] == '受' and (r['寫的'] == '被動') for r in 語.取欄(行們, '角'))):
             continue
         有 = {d['號'] for d in 語.取欄(行們, '類') if d['類'] == '有'}
         if any((r['號'] in 有 and r['角色'] == '受' and any((n['跟'] == r['誰'] and n['值'][:1].isdigit() for n in 語.取欄(行們, '數'))) for r in 語.取欄(行們, '角'))):

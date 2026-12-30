@@ -18,6 +18,9 @@ def 連他一起數(題: str) -> str:
     幾 = int(m['幾']) if m['幾'].isdigit() else int(數詞.整數詞()[m['幾']])
     return f"{題[:m.start()]}{幾 + len(名們)} {m['物']}{題[m.end():]}"
 
+def 又是不同的(題: str) -> str:
+    return re.sub(f'(\\b{_幾} (?P<物>[a-z]+)\\b[^.?!;]*? and (?:[a-z]+ )?{_幾}) different (?=(?P=物)\\b)', '\\1 other ', 題)
+
 def 當成一種(題: str) -> str:
     句們 = 題文正規.切句(題)
     if len(句們) < 2 or not re.search(f'(?i)\\b{_幾} other [a-z]+', ' '.join(句們[:-1])) or (not (樣 := next((w for w in _樣們 if w not in 題.lower()), ''))):

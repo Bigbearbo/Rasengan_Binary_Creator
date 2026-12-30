@@ -382,6 +382,8 @@ def _寫(格: dict, 前: _前面) -> str:
         return f'How many {單} does the trip take?'
     if 格['原']:
         名 = 數的 or _省了的(前)
+        if 數的 and (not 人) and (not 種) and (單的種 == ''):
+            return f'How many {_複(數的)} were there at first?'
         return f'How many {_複(名)} did {人} have at first?' if 名 and 人 and (not 種) else ''
     if 種 == '錢':
         多 = f"How many {格['單']}" if 格['單'] and 格['單'] != 'dollars' else 'How much'

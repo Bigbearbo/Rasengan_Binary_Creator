@@ -208,7 +208,7 @@ def _配(s: _句, 前們, 別們=()) -> list:
     for 動 in s.料.類:
         說的 = [x for x in s.角色(動, '受') if x in s.詞]
         代的 = [x for x in s.角色(動, '受') if not 說的 and s.料.是代(x) and ('多' in s.料.卡[x].get('線索', ''))]
-        說的 = 說的 or 代的 or [x for x in s.角色(動, '主') if x in s.詞]
+        說的 = 說的 or 代的 or [x for x in s.角色(動, '主') if x in s.詞 and (not (s.詞[x]['型別'] == '人' and s.詞[x]['單複'] == '單'))]
         配 = [(底, 只有數[x]) for 底 in dict.fromkeys(s.角色(動, '處', '到')) if 底 in s.詞 for x in s.角色(底, '內') if x in 只有數]
         if not 說的 and len(配) == 1 and (len((代 := [x for x in s.角色(動, '受') if s.料.是代(x)])) == 1) and (s.詞[配[0][0]]['型別'] not in ('時間', '度量', '錢', '人')):
             出.append((s, 配[0][0], 代[0], None, 配[0][1]))

@@ -24,7 +24,11 @@ def 周末們() -> set:
     return {_詞['一週'].index(w) for w in _詞['周末']}
 
 def 說休息(文: str) -> bool:
-    return bool(re.search(_或(_詞['休息在前']) + '\\b', 文))
+    return 說休息的位(文) >= 0
+
+def 說休息的位(文: str) -> int:
+    m = re.search(_或(_詞['休息在前']) + '\\b', 文)
+    return m.start() if m else -1
 
 def _幾天(日: str) -> int:
     日 = re.sub('^the ', '', 日)

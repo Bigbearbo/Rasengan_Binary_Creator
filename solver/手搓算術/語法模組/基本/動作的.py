@@ -122,8 +122,8 @@ def 動作歸類(句, 文, 行們):
             類, 依 = ('做', '做幾次，沒有東西')
         if 類 == '拿到' and v.lemma_ == 'take' and any((是時間(x) for x in [*受們, *_子(v, 'npadvmod')])) and all((是時間(x) or 是人(x) for x in 受們)):
             類, 依 = ('做', '花時間')
-        if 類 == '拿到' and 受們 and (not _被動(v)) and (not any(介片(v, ('from', 'off', 'out', 'of')))) and all((做出來的(v.lemma_, x.lemma_.lower()) for x in 受們)):
-            類, 依 = ('做出', '拿的是當場做出來的東西')
+        if 類 in ('拿到', '做') and 受們 and (類 == '拿到' or all((not any((k.dep_ in ('poss', 'det') and k.lower_ not in ('a', 'an') for k in x.children)) for x in 受們))) and (not _被動(v)) and (not any(介片(v, ('from', 'off', 'out', 'of')))) and all((做出來的(v.lemma_, x.lemma_.lower()) for x in 受們)):
+            類, 依 = ('做出', '動作當場做出這樣東西')
         if 類 == '做' and 受們 and any((容器們.get(x.idx) == '容器' and (not any((k.like_num or k.dep_ == 'det' for k in x.children))) for _, x in 介片(v, ('into',)))):
             類, 依 = ('放', '東西 into 容器')
         if 類 == '有' and 受們 and ('容器' in 文法部件.型別(v.lemma_)):
@@ -297,6 +297,13 @@ def 什麼時候(句, 文, 行們):
         出 += [_角(v, '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, ('from', 'to')) if 是時間(x) and (x.text[0].isupper() or x.text.lower().replace('.', '') in ('am', 'pm') or ':' in x.text)]
         出 += [_角(v, '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, ('after', 'before', 'until', 'since', 'through', 'by', *表()['用處']['這段時間'])) if (x.pos_ in ('NOUN', 'PROPN') or (':' in x.text and 是時間(x))) and (介.text.lower() not in ('over', 'through', 'by') or 是時間(x)) and (not (介.text.lower() == 'by' and x.tag_ == 'NNS'))]
         出 += [_角(_哪件事的(v, 介, x), '時', x, 介.text.lower(), '什麼時候') for 介, x in 介片(v, [k for k in 表()['在的介詞'] if k != 'through']) if _幾點(v, 介, x) or _頭尾(介, x) or (是時間(x) and (x.text.lower().replace('.', '') in ('am', 'pm') or not any((c.dep_ == 'nummod' and c.i < x.i for c in x.children))))]
+    return _鐘點後面的日子(文, 出)
+
+def _鐘點後面的日子(文, 出):
+    誰的 = {d['誰']: d['號'] for d in 語.取欄(出, '角') if d['角色'] == '時'}
+    for x in 文:
+        if x.dep_ == 'npadvmod' and 是時間(x) and x.left_edge.i and ((鐘 := 文[x.left_edge.i - 1]).text.lower().replace('.', '') in ('am', 'pm')) and (動 := 誰的.get(號(鐘))) and (誰的.get(號(x)) != 動):
+            出 = [y for y in 出 if (d := 語.取欄([y], '角')[0])['誰'] != 號(x) or d['角色'] != '時'] + [語.行('角', 動, '時', 號(x), '', '什麼時候')]
     return 出
 
 def _在那裡多久(v) -> bool:

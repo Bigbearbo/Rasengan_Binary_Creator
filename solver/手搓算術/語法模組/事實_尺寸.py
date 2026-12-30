@@ -1070,7 +1070,8 @@ def _好幾條(要, 事們, 看):
     if '+' not in str(要[3]) and (not 看.提過[要[3]].多):
         量過 = {h for f in 事們 if f[0] == '尺寸' and f[3] in 看.提過 for h in [f[3]] if 同名.底名(看.叫(h)) == 底}
         另 = {h for h in 量過 if {*看.叫(h).lower().split()[:-1]} & {'another', 'other', *同名.第幾}}
-        if len(量過) > 1 and 另 and (not _修飾(看, 要[3], 要)) and (not {'more', 'longer'} & {w.lower() for _, _, w in 看.文們(要)}):
+        說了誰的 = bool(re.search(f"(?i)(?:'s|s') (?:[a-z]+ )*{re.escape(底.split()[-1])}\\b", _問的原句(看)))
+        if len(量過) > 1 and 另 and (not 說了誰的) and (not _修飾(看, 要[3], 要)) and (not {'more', 'longer'} & {w.lower() for _, _, w in 看.文們(要)}):
             return (None, 題目沒說('尺寸：有好幾個，問的是哪一個沒說'))
         return None
     if 要[4] not in ('長', '高', '寬'):
@@ -1099,6 +1100,8 @@ def 算多大(要, 全, 看):
 def _算(要, 全, 看, 一塊=False):
     if (拼 := 拼形狀.算(要, 全, 看, sys.modules[__name__])) is not None:
         return 拼
+    if 要[0] == '尺寸' and 要[4] in ('長', '寬', '高') and all((f[0] == '尺寸' and 'x' not in f for f in 全)) and (sum((f[3:5] == 要[3:5] for f in 全)) == 1):
+        return _直接(全, 要, 要[4], 看)
     if 要[0] == '尺寸' and 要[4] not in ('用量', '塗面積', '個數'):
         全 = [f for f in 全 if not (f[0] == '尺寸' and f[4] == '幾面')]
     if 要[0] == '尺寸' and 要[4] in ('體積', '表面積', '稜和') and (要[3] in 看.提過) and (_頭(看, 要[3], 要) in 法._詞['尖的圓的']):

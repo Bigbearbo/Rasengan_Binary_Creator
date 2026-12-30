@@ -78,6 +78,12 @@ def _還在(甲: set, 乙: set) -> bool:
     import 看表
     return any((看表._比較早(a.split()[-1], b.split()[-1]) for a in 甲 for b in 乙))
 
+def 也算做出(問: str, 動: str, 物: str) -> bool:
+    from 概念.動作 import 做出來的
+    from 時間速度讀者 import 做出通稱
+    import 詞形
+    return bool(物 and (做出通稱(問) or 也算(問, 動)) and 做出來的(動, 詞形.幹(物) or 物))
+
 def 比動作(問: dict, 事: dict):
     if not 問['動'] or 問['靜'] or 事['靜'] or (not 事['動']):
         return None
@@ -85,6 +91,8 @@ def 比動作(問: dict, 事: dict):
         return True
     if not 問['類'] or not 事['類']:
         return None
+    if 問['類'] == '做出' and 問.get('什麼') == 事.get('什麼') and 也算做出(問['動'], 事['動'], 事.get('什麼', '')):
+        return True
     if 問['類'] == 事['類']:
         return None if 問['類'] not in _各做各的 or 也算(問['動'], 事['動']) or 也算(事['動'], 問['動']) else False
     if _對面.get(問['類']) == 事['類'] or (any(({問['類'], 事['類']} <= x for x in _同邊)) and '用錢' not in 問['類']):

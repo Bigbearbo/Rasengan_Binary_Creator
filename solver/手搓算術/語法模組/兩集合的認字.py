@@ -54,9 +54,17 @@ def _問哪一塊(問: str, 甲: set, 乙: set, 同=()) -> str:
     低 = ' ' + 問.lower().rstrip('?. ') + ' '
     字 = {*_幹(低)}
     有甲, 有乙 = (bool(甲 & 字), bool(乙 & 字))
+    if (m := re.search('\\b(?:but|and|with) no\\b', 低)):
+        早, 晚 = ({*_幹(低[:m.start()])}, {*_幹(低[m.end():])})
+        if 甲 & 早 and 乙 & 晚 and (not 乙 & 早):
+            return '只甲'
+        if 乙 & 早 and 甲 & 晚 and (not 甲 & 早):
+            return '只乙'
     if _都不字.search(低) or re.search(' fail(?:ed)? both ', 低):
         return '都不'
     if re.search('\\bbut not both\\b|\\b(?:only|exactly|just|precisely) one\\b|\\bone [a-z ]*\\bonly\\b|\\ba single\\b', 低):
+        return '只有一樣'
+    if 有甲 and 有乙 and (' or ' in 低) and (len(re.findall('\\b(?:only|just|alone|solely)\\b', 低)) >= 2):
         return '只有一樣'
     if re.search('\\bat least one\\b|\\bone or (?:both|more)\\b|\\bany of (?:the|these|those)\\b|\\b(?:different|distinct|unique)\\b|\\bunion\\b|\\bor both\\b|\\bone or the other\\b|\\beither\\b', 低) or (有甲 and 有乙 and (' or ' in 低)):
         return '至少一樣'

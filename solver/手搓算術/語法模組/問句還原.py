@@ -23,6 +23,9 @@ def _主詞長(詞們: list) -> int:
         return 0
     if 詞們[0].lower() in d['代名主詞']:
         return 1
+    的 = next((i for i, w in enumerate(詞們[:4]) if w.endswith(("'s", "s'"))), None)
+    if 的 is not None and 的 + 1 < len(詞們) and (的 == 0 or 詞們[0].lower() in d['限定詞']):
+        return 的 + (_主詞長(['the', *詞們[的 + 1:]]) or 2)
     if 詞們[0].lower() in d['限定詞']:
         import 文法部件
         走 = lambda w: 文法部件.走動(w.lower())
@@ -67,7 +70,7 @@ def _單位(字: str, 物: str, 前文: str) -> str:
 
 def _裝多少的單位(助: str, 後: list, 前文: str, 物: str='東西') -> str:
     import 詞形
-    if not (助 in _表()['be'] and 後[:1] == ['in'] or (助 in ('do', 'does', 'did', 'will') and 後 and ((詞形.動詞原形(後[-1].lower()) or 後[-1].lower()) in ('get', 'receive', 'hold', 'contain', 'have')))):
+    if not (助 in _表()['be'] and 後[:1] == ['in'] or (助 in ('do', 'does', 'did', 'will', 'can', 'could') and 後 and ((詞形.動詞原形(後[-1].lower()) or 後[-1].lower()) in ('get', 'receive', 'hold', 'contain', 'have', 'weigh', 'carry')))):
         return ''
     if re.search('(?i)[$¢€£]|\\b(?:dollars?|cents?|money|costs?|pays?|paid|price|bill|earn(?:s|ed)?)\\b', 前文):
         return ''
@@ -161,8 +164,8 @@ def _換成描述(問句: str, 前文: str) -> str:
         from 概念.比較 import 原級, 字表
         if (樣 := (m['原'] or 原級(m['更']))) in {**字表()['屬性多'], **字表()['屬性少']}:
             return f"{m['甲'][0].upper()}{m['甲'][1:]} {m['是']} {占} times as {樣} as {m['乙']}{尾巴}."
-    if (m := re.fullmatch('(?i:how much) more (?P<原>expensive|costly) (?P<是>is|are|was|were) (?P<甲>.+?) than (?P<乙>.+)', s)):
-        return f"{m['甲'][0].upper()}{m['甲'][1:]} {m['是']} {占} dollars more {m['原']} than {m['乙']}{尾巴}."
+    if (m := re.fullmatch('(?i:how much) (?P<多少>more|less) (?P<原>expensive|costly) (?P<是>is|are|was|were) (?P<甲>.+?) than (?P<乙>.+)', s)):
+        return f"{m['甲'][0].upper()}{m['甲'][1:]} {m['是']} {占} dollars {m['多少']} {m['原']} than {m['乙']}{尾巴}."
     if 拔問.是問(s):
         句 = 拔問.放x(s + '?')
         return re.sub('\\bx\\b', 占, 句[0][:-1], count=1) + 尾巴 + '.' if len(句) == 1 else ''
@@ -177,7 +180,7 @@ def _換成描述(問句: str, 前文: str) -> str:
     if (m := re.fullmatch('(?i)how (?:much|many ([a-z]+)) ([a-z]+er) (is|are|was|were) (.+?)(?: than ([^,]+))?', s)):
         from 概念 import 比較
         原, 反 = (比較.原級(m[2].lower()), {'short': '(?:tall|long)', 'narrow': 'wide', 'shallow': 'deep'})
-        單 = m[1] or ('years' if 原 in ('old', 'young') else _寫過的單位(f'\\d ({{}}) (?:{反.get(原, 原)}|{反.get(原, 原)}er|{原}er|{原[:-1]}er)\\b' if 原 not in ('heavy', 'light') else 'weigh(?:s|ed)? [\\d.,]+ ({})\\b', 前文))
+        單 = m[1] or ('years' if 原 in ('old', 'young') else 'dollars' if 原 in ('cheap', 'pricey', 'pricy') else _寫過的單位(f'\\d ({{}}) (?:{反.get(原, 原)}|{反.get(原, 原)}er|{原}er|{原[:-1]}er)\\b' if 原 not in ('heavy', 'light') else 'weigh(?:s|ed)? [\\d.,]+ ({})\\b', 前文))
         return f"{m[4][0].upper() + m[4][1:]} {m[3].lower()} {占} {單} {m[2].lower()}{(f' than {m[5]}' if m[5] else '')}{尾巴}." if 單 else ''
     if (m := re.fullmatch(f"(?i)how (?:many (?P<單>[a-z]+) )?(?P<多>{'|'.join(_多高())}) (?P<是>is|are|was|were) (?P<誰>(?:the|his|her|its|their|this|that) (?:(?!now|at first)[a-z]+ ){{0,2}}(?!now|first|before|originally|initially)[a-z]+|[A-Z][a-z]+|it|he|she)(?P<今> now)?(?P<那時> then| at first| originally| initially| before)?", s)):
         明 = 單 in ('seconds', 'minutes', 'hours', 'days', 'weeks')
@@ -370,6 +373,8 @@ def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     s = re.sub('\\s*[?.]+\\s*$', '', 問句.strip())
     s = re.sub('(?i)^assuming [^,]+, (?=how |what )', '', s)
     s = re.sub('(?i),? assuming [^,]+$', '', s)
+    if (m := re.match(f"(?i)^how ({'|'.join(d['單位資訊'])}) ((?:is|are|was|were) .+) in ([a-z]+)$", s)) and m[3].lower() in _單位們():
+        s = f'How many {m[3]} {m[1]} {m[2]}'
     if (m := re.match('(?i)^what (?:percent|percentage) (.*?)(?:is|are) ((?!there\\b).+)$', s)):
         return (f'{占} percent {m[1]}is {m[2]}.', None, 'is', '')
     if (m := re.match('(?i)^what fraction of the mixture is ([a-z]+)$', s)):
@@ -411,7 +416,7 @@ def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     if 後[0].lower() == 'there':
         return (f"There {助} {占} {物}{''.join((' ' + w for w in 後[1:]))}.", None, 助, ' '.join(後[1:]))
     n = _主詞長(後)
-    if n and 後[0].lower() in d['限定詞'] and (n + 1 < len(後)) and __import__('常識.集合', fromlist=['說樣子']).說樣子(後[n - 1]):
+    if n and (後[0].lower() in d['限定詞'] or 後[0].endswith("'s")) and (n + 1 < len(後) or (n + 1 == len(後) and 助 in d['be'] and (not re.search('(?:ing|ed|en)$', 後[n])))) and __import__('常識.集合', fromlist=['說樣子']).說樣子(後[n - 1]):
         n += 1
     數詞 = __import__('數詞')
     if n == 2 and 後[0].lower() in d['限定詞'] and (len(後) > 3) and (後[1].lower() in {*數詞.個, *數詞.第幾, *__import__('基本.查', fromlist=['用處的字']).用處的字('其餘')} | ({後[1]} if 後[1].isdigit() else set())):

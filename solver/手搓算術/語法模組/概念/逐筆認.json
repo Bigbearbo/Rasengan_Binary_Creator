@@ -1,21 +1,5 @@
 {
  "說明": "概念/逐筆認.py 用的字（視窗opus2號 2026-12-30）。一筆錢旁邊有哪些字，就是哪一種。費＝只收一次的名目；不碰＝有這些字就不是單純的帳；付出去＝交給店員、等著找錢的；一共＝全部付了多少；要夠＝要幾個，一包一包買會多；包＝賣東西的包裝；買的動作＝買的人在做，另外加的那筆他已經要了。",
- "費": [
-  "fee",
-  "fees",
-  "charge",
-  "surcharge",
-  "deposit",
-  "admission",
-  "entry",
-  "entrance",
-  "shipping",
-  "delivery",
-  "postage",
-  "handling",
-  "setup",
-  "installation"
- ],
  "進場": [
   "entering",
   "admission",

@@ -287,7 +287,7 @@ def _變的是哪種(g, 說過: set, 看) -> str:
     from 尺寸句 import 說尺寸的字
     from 詞形 import 動詞原形
     比 = {'length': '長', 'width': '寬', 'height': '高', 'depth': '高'}
-    種 = next((k for 格, _, w in 看.文們(g.f) if 格 == '依' and (k := (說尺寸的字('變哪種').get(動詞原形(w.lower()) or w.lower()) or 比.get(說尺寸的字('比大小').get(w.lower()))))), '')
+    種 = next((k for 格, _, w in 看.文們(g.f) if 格 == '依' and (k := (說尺寸的字('變哪種').get(動詞原形(w.lower()) or w.lower()) or 比.get(說尺寸的字('比大小').get(w.lower())) or 說尺寸的字('形').get(w.lower())))), '')
     return next(iter(說過 & _長寬高)) if 種 == '長' and '長' not in 說過 and (len(說過 & _長寬高) == 1) else 種
 
 def _屬性(g, 看) -> str:
@@ -357,6 +357,8 @@ def _同一個(問, 格們, 看) -> list:
         if any((g.誰 == _無 and g.量 == 問.量 for g in 格們)):
             raise 分不清('有一句沒說是誰的')
         格們 = [g for g in 格們 if g.誰 == 問.誰 or g.量 == 問.誰]
+    if 問.哪種 in _長寬高 and any((g.哪種 in ('周長', '面積', '體積') for g in 格們)):
+        raise 分不清('說的是周長或面積，問的是一邊')
     種們 = {g.哪種 for g in 格們} - {'', '自己', '個數'}
     if any((g.變 for g in 格們)) and 問.哪種 in _長寬高:
         for g in 格們:
@@ -667,7 +669,7 @@ class _升降類(一種):
                 新.append([*f[:6], 值, *f[7:]])
             return 拿('尺寸').找(要, 新, 看)
         q = self._問它(要, 看) or _格(要, 看)
-        q.單 = _無 if q.單 == 'x' else q.單
+        q.單 = _無 if q.單 == 'x' or (q.單 == '沒寫' and q.哪種 in _長寬高) else q.單
         格們 = _格們(看, 事們)
         if q.變 and q.型 == '成' and (兩筆 := _前後各有幾個([f for f in 事們 if f[1] != 要[1]], (物名 := (lambda o: max((h for h in 看.提過 if o.startswith(h)), key=len, default=o))))) and (看.源們[兩筆[1][1]][5] == '現在') and (q.量 not in 看.提過 or _扯得上(q.量, 物名(兩筆[0][4]), 看) or _是幾個(q.量, 看)):
             原, 現 = (F(str(兩筆[0][5])), F(str(兩筆[1][5])))

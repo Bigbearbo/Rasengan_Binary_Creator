@@ -526,6 +526,15 @@
   "head",
   "return"
  ],
+ "付的一筆": [
+  "fee",
+  "charge",
+  "fine",
+  "toll",
+  "tax",
+  "tip",
+  "bill"
+ ],
  "一筆": [
   "bonus",
   "tip",

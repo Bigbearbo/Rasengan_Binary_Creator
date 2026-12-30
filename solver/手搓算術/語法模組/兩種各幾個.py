@@ -216,7 +216,24 @@ def 有比例的(題: str, 問一題) -> str:
         return ''
     return _袋(答)
 
+def _同面額(題: str) -> str:
+    問 = re.search('\\b[Hh]ow many (\\d+)-(cent|dollar) ([a-z]+)\\b', 題)
+    if not 問 or '$' in 題:
+        return ''
+    價, 幣, 物 = 問.groups()
+    if set(re.findall('\\b(cent|dollar)s?\\b', 題)) != {幣}:
+        return ''
+    文 = re.sub(f'(?<![\\d.])\\b(\\d+) {幣}s?\\b', '$\\1', 題[:問.start()])
+    值 = '(?:worth|valued at)'
+    選 = re.search(f'\\b{物} {值} either {_錢} or {_錢}\\b', 文)
+    合 = re.search(f'\\b\\d+ {物} (?:{值}|for) {_錢}\\b', 文)
+    if not 選 or not 合 or 價 not in 選.groups() or (len(re.findall(_錢, 文)) != 3):
+        return ''
+    return 文[:選.start()] + 物 + ', all ' + 文[選.start() + len(物) + 1:] + 題[問.start():]
+
 def 先換(題: str, 問一題) -> str:
+    if ' either ' in 題 and re.search('\\b\\d+-(?:cent|dollar)\\b', 題):
+        return 換(新, 問一題) if (新 := _同面額(題)) else ''
     if (新 := 有比例的(題, 問一題)):
         return 新
     return 換(題, 問一題) if re.search('\\$|\\bdollars?\\b|\\b(?:legs|wheels|feet|arms|seats?)\\b|\\d-(?:seat|passenger|person)', 題) else ''

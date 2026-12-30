@@ -56,6 +56,9 @@ def _同一種動作(f, 要, 看) -> bool:
     if 甲 != 乙 and f[3] == '外':
         import 七格
         from 概念.動作 import 會做出東西
+        物 = 看.叫(f[5]).lower().split('·')[0] if f[5] in 看.提過 else ''
+        if 七格.也算做出(乙, 甲, 物):
+            return True
         if 會做出東西(甲) and 會做出東西(乙) and 七格.也算(乙, 甲):
             return True
     付 = 動作是('付錢')
@@ -375,6 +378,9 @@ class 移轉(一種):
                 候 = [c for c in 候 if not c[0].startswith('度量')]
         if 空['缺'] == '東西' and (not 空['原字']) and (有價 := self._標了價的(f, 看)):
             return 有價
+        if 空['缺'] == '東西' and 空['代號'] == f[5] and (not 空['原字']) and (len(候) > 1):
+            數過 = {看.帳.填.get(o, o) for g in 看.帳.事實 if g[0] in ('量', '移轉') for o in [g[4] if g[0] == '量' else g[5]]}
+            候 = [c for c in 候 if c[0] not in f[3:5] and (c[0] in 數過 or not any((g[0] == '量' and g[3] == c[0] for g in 看.帳.事實)))] or 候
         if 空['缺'] == '東西' and 空['代號'] == f[5] and (not 空['原字']) and (len(候) == 1):
             import 事實_量
             盒們 = 事實_量.裝什麼([看.換(g, 看.帳.填) for g in 看.帳.事實], 看)
@@ -467,6 +473,10 @@ class 移轉(一種):
             箱們 = {帳.填.get(g[4], g[4]) for g in 前 if g[0] == '率' and _同物(帳, f[5], g[5])}
             主們 = {p: f'{g[1]} 有裝這個的' for g in 前 if g[0] == '量' and 第幾句(g) < 第幾句(f) and (帳.填.get(g[4], g[4]) in 箱們) for p in 帳.可能是(g[3]) if p in 帳.提過 and p not in 自己}
             有 = 主們 if len(主們) == 1 and 帳.填.get(f[4], f[4]) not in 箱們 else {}
+        if not 有 and 來空:
+            裡面 = {帳.填.get(g[5], g[5]) for g in 前 if g[0] == '率' and _同物(帳, f[5], g[4])}
+            主們 = {p: f'{g[1]} 有裡面的東西' for g in 前 if g[0] == '量' and 帳.填.get(g[4], g[4]) in 裡面 for p in 帳.可能是(g[3]) if p in 帳.提過 and p not in 自己}
+            有 = 主們 if len(主們) == 1 else {}
         if not 有 and 看.角色(f) in 字表()['上下車的動作']:
             有 = {x.號: '前面提過的車' for x in 帳.提過.values() if x.類 != '人' and (not x.多) and (x.號 != f[5])}
             import 文法部件
@@ -816,7 +826,16 @@ class 移轉(一種):
             return 比
         if any((x.字.lower() in 字表()['到最後的字'] for x in 看.帳.提過.values())) and any((f[3:5] == g[3:5][::-1] and 看.角色(f).split('·退')[0] in 字表()['還的動作'] for g in 中 for f in 看.搬的們())):
             return (None, '後來有還回來的，問的是最後，要不要扣掉沒說')
-        return (' + '.join(map(看.那筆的數, 中)), '')
+        漏 = [] if 哪次 is not None or 看.同問 or 日們 or (來 != '外') else self._花了時間做的(要, 看)
+        return (' + '.join([*map(看.那筆的數, 中), *漏]), '')
+
+    @staticmethod
+    def _花了時間做的(要, 看) -> list:
+        from 事實_做量 import 單位長時
+        們 = [看.換(f, 看.帳.填) for f in 看.帳.事實 if f[0] == '做量']
+        有時 = {f[1].split('.')[0] for f in 們 if 單位長時(str(f[5]))[0] == '時'}
+        流過 = {f[1].split('.')[0] for f in 看.搬的們() if f[1].endswith('.流')}
+        return [f'({f[6]})' for f in 們 if f[3] == 要[4] and re.fullmatch('\\d+', str(f[6])) and ((句 := f[1].split('.')[0]) in 有時) and (句 not in 流過) and (看.原形(str(f[4])) == 看.動詞(要)) and (單位長時(str(f[5]))[0] == 單位長時(看.叫(要[5]))[0])]
 
     @staticmethod
     def _比出來的(要, 看):

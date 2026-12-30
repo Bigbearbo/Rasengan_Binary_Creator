@@ -7,6 +7,9 @@ import 詞形
 from 讀者寫行 import 一句
 _表 = json.loads(Path(__file__).with_name('時間速度讀者.json').read_text(encoding='utf-8'))
 
+def 做出通稱(動: str) -> bool:
+    return 動 in _表['做出東西的通稱']
+
 def 端(原形: str, 小字們=(), 有到=False) -> str:
     if any((f'{原形} {x}' in _表['出發的說法'] for x in 小字們)):
         return '起'
@@ -436,6 +439,8 @@ def _有進出(句) -> list:
 
 def 讀(句: str) -> list:
     from 概念 import 手上的時間
+    if re.search(f' {_T} old\\b', 句):
+        return []
     if 手上的時間.當東西(句):
         return []
     r = _讀(句)

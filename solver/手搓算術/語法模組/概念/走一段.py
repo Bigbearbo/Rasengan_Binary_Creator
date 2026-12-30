@@ -68,7 +68,7 @@ def _後面省了動詞(句: str, 詞: dict, 動: dict, 受們: list) -> list:
     for v, x in 受們:
         d = 動[v]
         起 = int(詞[x]['位'])
-        if _其餘(詞[x]['原形']) and any((w != v and e['位'] == d['位'] for w, e in 動.items())) and 句[:起].endswith(' and the '):
+        if _其餘(詞[x]['原形']) and any((w != v and e['位'] == d['位'] for w, e in 動.items())) and 句[:起].endswith(' and the ') and any((_是長度(詞[y]['原形']) for _, y in 受們 if y != x)):
             return 寫(句, [(0, 起 - len(' and the '))], [(0, int(d['位']) + len(d['原字'])), ' ', (起 - len('the '), len(句))])
     return []
 

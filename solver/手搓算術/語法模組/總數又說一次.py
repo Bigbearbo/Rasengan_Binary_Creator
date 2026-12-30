@@ -93,7 +93,7 @@ def _還有人沒說(f, 同, 要, 人, 做, 看):
         return None
     全, 說過 = (str(f[格]).split('+'), [str(g[格]) for g in 同])
     沒說 = [p for p in 全 if p not in 說過]
-    if not 沒說 or not {*說過} <= {*全}:
+    if not 沒說 or not {*說過} <= {*全} or any((看.哪天(g) != 看.哪天(f) for g in 同)):
         return None
     if 要[0] == f[0] and 人(要) == 人(f) and (做(要) == 做(f)):
         return f
@@ -123,8 +123,12 @@ def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> li
     for k, f in enumerate(事們):
         if f[0] not in ('做量', '移轉') or (做(f), str(f[6])) not in 合的:
             continue
-        同 = [g for g in 事們 if g is not f and g[0] == f[0] and 算進去(g, f) and (做(g) == 做(f)) and (g[5] == f[5] or (f[0] == '移轉' and 看.同類(f[5], [g[5]])))]
+        同 = [g for g in 事們 if g is not f and g[0] == f[0] and 算進去(g, f) and (做(g) == 做(f)) and (g[5] == f[5] or (f[0] == '移轉' and 看.同類(f[5], [g[5]]))) and (not (看.哪天(f) and 看.哪天(g) and (看.哪天(f) != 看.哪天(g))))]
         沒讀 = [F(n) for 句 in 丟了 for 動, n in 幾個(句, False) if 動 == 做(f) and n != 'x']
+        if not 同 and (not 沒讀) and 看.哪天(f) and (要[0] == f[0]) and all((g[0] in ('做量', '移轉') for g in 事們)) and (群 := next((str(x).split('+') for x in 人(f) if '+' in str(x)), [])):
+            誰 = next((x for x in 人(要) if x in 群), '')
+            if 誰 and (not any((誰 in 人(g) for g in 事們))) and any((set(人(g)) & {*群} for g in 事們)):
+                raise 分不清(題目沒說(f"只說了 {'、'.join((看.叫(p) for p in 群))} 一共 {f[6]}，{看.叫(誰)} 自己多少沒說"))
         if not 沒讀 and (剩 := _只差問的那個(f, 事們, 要, 看, 做, 人)):
             return [剩 if g is f else g for g in 事們 if not (剩[1].endswith('剩') and g is not f and (g[1].split('.')[0] == f[1].split('.')[0]))]
         if not 同 and (not 沒讀):

@@ -67,6 +67,10 @@ def _剖好(句: str):
     import 骨架
     from 基本 import 並排的, 先綁, 樣子的
     原 = 骨架._剖(re.sub('\\bx\\b', '7', 句))
+    if sum((t.dep_ == 'ROOT' for t in 原)) > 1 and re.search(' [ap]\\.m\\. (?=[a-z])', 句):
+        新文 = _剖好(re.sub('(?<= )([ap])\\.m\\.(?= [a-z])', lambda m: m[1].upper() + 'M', 原.text))
+        if len(新文) == len(原) and (好 := _抄(原, 新文, list(range(len(原))))):
+            return 好
     if (代 := _換代號(原)) is not None:
         return 代
     if (們 := {t.i for t in 原 if 是助當名(t)}):
@@ -94,7 +98,7 @@ def _剖好(句: str):
         新文 = _剖好(''.join((('party' if t.i == 場 else t.text) + t.whitespace_ for t in 原)))
         if (好 := _抄(原, 新文, list(range(len(原))))):
             return 好
-    return 樣子的.改成樣子(並排的.看成一類(_兩個受詞(_問句(原) or _其餘(原) or _剩下要做(原) or _沒動詞(原) or 原)))
+    return 樣子的.改成樣子(並排的.看成一類(_兩個受詞(_問句(原) or _其餘(原) or _剩下要做(原) or _又幾個什麼樣(原) or _沒動詞(原) or 原)))
 _替 = {'人': ['boy', 'teacher', 'farmer'], '動物': ['dog', 'cat', 'horse'], '食物': ['apple', 'egg', 'cookie'], '容器': ['box', 'bag', 'basket'], '東西': ['book', 'toy', 'card'], '讀物': ['book', 'letter', 'card'], '穿戴': ['hat', 'shirt', 'coat'], '車': ['car', 'truck', 'boat'], '植物': ['tree', 'flower', 'plant'], '家具': ['chair', 'table', 'desk'], '一群人': ['team', 'class', 'club']}
 _替不明 = {'不明': ['book', 'toy', 'card']}
 _名 = ['Tom', 'Ann', 'Ben', 'Mia', 'Leo', 'Sue']
@@ -248,7 +252,7 @@ def _換名字(原):
         if not (w[0].isupper() and w.isalpha() and (len(w) > 2)) or t.ent_type_ in ('DATE', 'TIME'):
             continue
         名 = 句子成分.是人名(w, 原.text) and (not (t.i == 0 and _句首複數(原)))
-        當東西 = t.pos_ == 'NOUN' and t.i + 1 < len(原) and (w.lower() in 句子成分._表()[2]) and (原[t.i + 1].tag_ in ('VBZ', 'VBD')) and (原[t.i + 1].lemma_ not in ('be', 'cost', 'weigh', 'last', 'contain', 'come'))
+        當東西 = t.pos_ == 'NOUN' and t.i + 1 < len(原) and (w.lower() in 句子成分._表()[2] or (t.i == 0 and (not wn.synsets(w.lower())))) and (原[t.i + 1].tag_ in ('VBZ', 'VBD')) and (原[t.i + 1].lemma_ not in ('be', 'cost', 'weigh', 'last', 'contain', 'come'))
         if 名 and (當東西 or (t.pos_ not in ('PROPN', 'NOUN') and (t.i or t.dep_ in ('advmod', 'nsubj', 'amod')))):
             換[t.i] = 換.get(next((i for i in 換 if 原[i].text == w), -1)) or next((n for n in _名 if n not in 換.values() and n not in 原.text), w)
         elif not 名 and t.i == 0 and (t.pos_ == 'PROPN') and (t.dep_ in ('nsubj', 'nsubjpass')) and ((詞形.幹(w.lower()) or w.lower()) != w.lower()):
@@ -668,6 +672,13 @@ def _剩下要做(原):
         return None
     新文 = _剖好(''.join(('read' + t.whitespace_ if t.i == k else t.text_with_ws for t in 原)))
     return _抄(原, 新文, list(range(len(原)))) if len(新文) == len(原) and 新文[k].pos_ == 'VERB' else None
+
+def _又幾個什麼樣(原):
+    們 = [t.i for t in 原[3:-1] if t.pos_ == 'VERB' and 原[t.i - 1].like_num and (原[t.i - 2].text.lower() in ('and', ',', 'but', 'with')) and _過去分詞(t.text.lower()) and (原[t.i + 1].pos_ == 'NOUN') and any((k.lower_ == 原[t.i + 1].lower_ and any((x.like_num for x in 原[max(0, k.i - 3):k.i])) for k in 原[:t.i - 1]))]
+    if not 們:
+        return None
+    新文 = _剖好(''.join(('red' + t.whitespace_ if t.i in 們 else t.text_with_ws for t in 原)))
+    return _抄(原, 新文, list(range(len(原)))) if len(新文) == len(原) else None
 
 def _過去分詞(字: str) -> bool:
     import 詞形

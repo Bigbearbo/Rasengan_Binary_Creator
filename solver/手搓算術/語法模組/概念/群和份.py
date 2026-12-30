@@ -66,6 +66,11 @@ def _泛指人(字: str) -> bool:
     from 詞網帳 import wn
     return any((x.name() in ('people.n.01', 'person.n.01') for x in wn.synsets(字, 'n')[:1]))
 
+def 做這條的(條: str, 人: str) -> bool:
+    import 詞形
+    字 = 條.lower().split()[:1]
+    return bool(字 and 人) and ' ' not in 人 and (not _泛指人(人)) and _做這件事的(詞形.動詞原形(字[0]) or 字[0], 人)
+
 @lru_cache(None)
 def _做這件事的(動: str, 人: str) -> bool:
     from 詞網帳 import wn

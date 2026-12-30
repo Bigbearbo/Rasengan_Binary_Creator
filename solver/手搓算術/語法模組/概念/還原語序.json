@@ -102,6 +102,34 @@
  ],
  "寫法": [
   [
+   "\\b(go|goes) missing\\b",
+   "are lost"
+  ],
+  [
+   "\\bwent missing\\b",
+   "were lost"
+  ],
+  [
+   "\\b[Aa]n amount equal to (\\d+(?:\\.\\d+)?(?:%| percent) of)\\b",
+   "\\1"
+  ],
+  [
+   "\\b(makes|made|fills|filled|packs|packed|prepares|prepared) (\\d+(?:\\.\\d+)?)-(gram|kilogram|pound|ounce|liter|milliliter|cup|g|kg|mL|ml|L|oz|lb) ([a-z]+s)\\b",
+   "\\1 \\4 of \\2 \\3"
+  ],
+  [
+   "\\b([Aa]n?|[Tt]he) (piece|segment|section|strip|length|board|rope|ribbon|string|wire|pipe) (?:measuring|that measures|of length) (\\d+(?:\\.\\d+)?) (centimeter|meter|millimeter|yard|cm|mm|m|ft)s?\\b(?! by\\b)",
+   "\\1 \\3 \\4 \\2"
+  ],
+  [
+   "\\b([Aa]n?|[Tt]he) (piece|segment|section|strip|length|board|rope|ribbon|string|wire|pipe) (?:measuring|that measures|of length) (\\d+(?:\\.\\d+)?) (?:feet|foot)\\b(?! by\\b)",
+   "\\1 \\3 foot \\2"
+  ],
+  [
+   "\\b([Aa]n?|[Tt]he) (piece|segment|section|strip|length|board|rope|ribbon|string|wire|pipe) (?:measuring|that measures|of length) (\\d+(?:\\.\\d+)?) inch(?:es)?\\b(?! by\\b)",
+   "\\1 \\3 inch \\2"
+  ],
+  [
    "\\b((?:An?|The) )([a-z]+(?: [a-z]+)?) ([a-z]+) (at (?:\\d+(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?) [a-z]+ per [a-z]+ for (?:\\d+(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?) [a-z]+),? and (?:then )?(at (?:\\d+(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?) [a-z]+ per [a-z]+ for )(?:another )?((?:\\d+(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?) [a-z]+)\\.",
    "\\1\\2 \\3 \\4. The \\2 \\3 \\5\\6."
   ],
@@ -400,11 +428,63 @@
  ],
  "敘述": [
   [
+   "(?:It|The <詞>) (?:is|was) (?:then )?(?:refilled|topped up|filled up) with (?:another|an additional|an extra) (?P<量><數> [a-zA-Z]+)",
+   "{量} are added"
+  ],
+  [
+   "(?:Of|Out of|Among) (?P<誰>(?:the|his|her|their) [a-z]+|<名>)'s (?P<總><數>) (?P<物><物>), (?P<後><數> (?:<詞> )?(?:are|were|is|was) .+)",
+   "{誰|大} has {總} {物}. {後}"
+  ],
+  [
+   "(?P<誰><誰>) (?:has|had) an? (?:initial |original |starting )?length of (?P<長><數> [a-zA-Z]+)",
+   "{誰} is {長} long"
+  ],
+  [
+   "(?P<誰><誰>) (?:has|had) an? (?:initial|original|starting) (?P<量>weight|mass) of (?P<重><數> [a-z]+)",
+   "{誰} weighs {重}"
+  ],
+  [
+   "(?:Subtract|Remove|Deduct|Take away|Take out|Pour out) (?:a portion of |another )?(?P<量><數> [a-zA-Z]+)(?: more)? from an? (?P<原>(?:initial|original|starting) (?:volume|mass|weight|amount|length|total)) of (?P<共><數> [a-zA-Z]+)",
+   "There are {共}. {量} are removed"
+  ],
+  [
+   "From an? (?P<原>(?:initial|original|starting) (?:volume|mass|weight|amount|length|total)) of (?P<共><數> [a-zA-Z]+), (?:subtract|remove|deduct|take away|take out|pour out) (?:a portion of )?(?P<量><數> [a-zA-Z]+)",
+   "There are {共}. {量} are removed"
+  ],
+  [
+   "(?:Subtract|Remove|Deduct|Take away|Take out|Pour out) (?:a portion of |another )?(?P<量><數> [a-zA-Z]+)",
+   "{量} are removed"
+  ],
+  [
+   "(?:The|An?) (?P<物>[a-z]+(?: [a-z]+)?) (?:was|were) (?P<動>[a-z]+) by (?P<做的人><數> [a-z]+(?: [a-z]+)?(?:(?:, <數> [a-z]+)*,? and <數> [a-z]+)?)",
+   "{做的人} {動|過} the {物}"
+  ],
+  [
+   "(?P<物>(?:His|Her|Their|This) [a-z]+(?: [a-z]+)?|[A-Z][a-z]+s) (?:was|were) (?P<動>[a-z]+) by (?P<做的人><數> [a-z]+(?: [a-z]+)?(?:(?:, <數> [a-z]+)*,? and <數> [a-z]+)?)",
+   "{做的人} {動|過} {物|小}"
+  ],
+  [
+   "(?:The|An?) (?P<物>[a-z]+(?: [a-z]+)?) (?:is|are) (?P<動>[a-z]+) by (?P<做的人><數> [a-z]+(?: [a-z]+)?(?:(?:, <數> [a-z]+)*,? and <數> [a-z]+)?)",
+   "{做的人} {動|原} the {物}"
+  ],
+  [
+   "(?P<物>(?:His|Her|Their|This) [a-z]+(?: [a-z]+)?|[A-Z][a-z]+s) (?:is|are) (?P<動>[a-z]+) by (?P<做的人><數> [a-z]+(?: [a-z]+)?(?:(?:, <數> [a-z]+)*,? and <數> [a-z]+)?)",
+   "{做的人} {動|原} {物|小}"
+  ],
+  [
+   "(?P<誰><名>|He|She|The [a-z]+) (?:does) (?P<動>(?!not\\b)[a-z]+) (?P<後>.*<數>.*)",
+   "{誰} {動|三} {後}"
+  ],
+  [
+   "(?P<誰><名>|He|She|They|The [a-z]+) (?:did) (?P<動>(?!not\\b)[a-z]+) (?P<後>.*<數>.*)",
+   "{誰} {動|過} {後}"
+  ],
+  [
    "(?P<一><份>(?: of [^,.]+?)? (?:are|is|were|was) (?!used\\b)[^,.]+?),? and (?P<二><份>(?: of [^,.]+?)? (?:are|is|were|was) [^,.]+)",
    "{一|大}. {二|大}"
   ],
   [
-   "In (?P<群>(?:a|an|the|one) (?:[a-z-]+ ){0,2}[a-z]+) of (?P<總>(?:\\d[\\d,]*(?![\\d/%]|\\.\\d| percent)|(?i:(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(?:one|two|three|four|five|six|seven|eight|nine)(?!-| (?:half|third|fourth|quarter|fifth|sixth|seventh|eighth|ninth|tenth|percent))))(?! percent\\b))) (?P<物>(?!(?:[a-z]+ )?(?:dollars|cents|liters|gallons|cups|ounces|pounds|grams|kilograms|milliliters|minutes|hours|days|weeks|miles|meters|feet)\\b)(?:(?!(?:and|than|are|is|more|fewer|of|the|a|an)\\b)[a-z-]+ )?(?!(?:and|than|are|is|was|has)\\b)(?:[a-z]+s|children|people|men|women|sheep|fish|geese|mice|deer)),? (?P<份>(?:\\d+/\\d+|\\d+(?:\\.\\d+)?(?:%| percent)|(?i:(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(?:one|two|three|four|five|six|seven|eight|nine)) percent)|(?i:an?|one|two|three|four|five|six|seven)[ -](?:half|halves|thirds?|fourths?|quarters?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?)|(?i:half))|(?:\\d[\\d,]*(?![\\d/%]|\\.\\d| percent)|(?i:(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(?:one|two|three|four|five|six|seven|eight|nine)(?!-| (?:half|third|fourth|quarter|fifth|sixth|seventh|eighth|ninth|tenth|percent))))(?! percent\\b)))(?: (?P=物)| of them)? (?P<後>(?![^.]*(?:\\bboth\\b|\\bneither\\b|(?:, (?:and )?| and )(?:\\d[\\d,]*(?![\\d/%]|\\.\\d| percent)|(?i:(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(?:one|two|three|four|five|six|seven|eight|nine)(?!-| (?:half|third|fourth|quarter|fifth|sixth|seventh|eighth|ninth|tenth|percent))))(?! percent\\b))))(?!(?:of|out|every|each|per|and|or|more|fewer|less|plus|in|on|for|as|than|to|from)\\b)[a-z].*)",
+   "(?:In|At(?! an? (?:[a-z-]+ ){0,2}(?:price|cost|rate|speed|pace|distance|height|depth|temperature) of)) (?P<群>(?:a|an|the|one) (?:[a-z-]+ ){0,2}[a-z]+) of (?P<總>(?:\\d[\\d,]*(?![\\d/%]|\\.\\d| percent)|(?i:(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(?:one|two|three|four|five|six|seven|eight|nine)(?!-| (?:half|third|fourth|quarter|fifth|sixth|seventh|eighth|ninth|tenth|percent))))(?! percent\\b))) (?P<物>(?!(?:[a-z]+ )?(?:dollars|cents|liters|gallons|cups|ounces|pounds|grams|kilograms|milliliters|minutes|hours|days|weeks|miles|meters|feet)\\b)(?:(?!(?:and|than|are|is|more|fewer|of|the|a|an)\\b)[a-z-]+ )?(?!(?:and|than|are|is|was|has)\\b)(?:[a-z]+s|children|people|men|women|sheep|fish|geese|mice|deer)),? (?P<份>(?:\\d+/\\d+|\\d+(?:\\.\\d+)?(?:%| percent)|(?i:(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(?:one|two|three|four|five|six|seven|eight|nine)) percent)|(?i:an?|one|two|three|four|five|six|seven)[ -](?:half|halves|thirds?|fourths?|quarters?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?)|(?i:half))|(?:\\d[\\d,]*(?![\\d/%]|\\.\\d| percent)|(?i:(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(?:one|two|three|four|five|six|seven|eight|nine)(?!-| (?:half|third|fourth|quarter|fifth|sixth|seventh|eighth|ninth|tenth|percent))))(?! percent\\b)))(?: (?P=物)| of them)? (?P<後>(?![^.]*(?:\\bboth\\b|\\bneither\\b|(?:, (?:and )?| and )(?:\\d[\\d,]*(?![\\d/%]|\\.\\d| percent)|(?i:(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(?:one|two|three|four|five|six|seven|eight|nine)(?!-| (?:half|third|fourth|quarter|fifth|sixth|seventh|eighth|ninth|tenth|percent))))(?! percent\\b))))(?!(?:of|out|every|each|per|and|or|more|fewer|less|plus|in|on|for|as|than|to|from)\\b)[a-z].*)",
    "There are {總} {物} in {群}. {份|大} of the {物} {後}"
   ],
   [
@@ -1125,6 +1205,10 @@
   ]
  ],
  "問句": [
+  [
+   "How many (?P<物><詞>(?: <詞>)?) left(?P<尾> [^?]*?)? are there\\?",
+   "How many {物} are left{尾}?"
+  ],
   [
    "(?:In how|How) many (?:different |distinct )?ways can (?P<誰>[^?]+?) (?:line up|queue up|form a line)(?: in (?:a|one) (?:row|line))?\\?",
    "How many ways can {誰} stand in a line?"

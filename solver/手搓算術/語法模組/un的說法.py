@@ -12,6 +12,16 @@ def 照題(題: str) -> str:
         return 又做了幾個(題)
     return 一對(反過來做(除了幾個(剩著沒做(題))))
 
+def 沒用掉的(題: str) -> str:
+    from 基本.查 import 動作類
+    *身, 問 = 題文正規.切句(題) or ['']
+    m = re.fullmatch('How many (?P<un>un[a-z]+) (?P<物>[a-z]+) (?:are|were) (?:there|left)(?: now)?\\?', 問) or re.fullmatch('How many (?P<物>[a-z]+) (?:are|were) (?:still )?(?P<un>un[a-z]+)\\?', 問)
+    if not m or not (正 := un.正面(m['un'])) or 動作類((原 := (詞形.動詞原形(正) or 正))) not in ('用掉', '用錢換出去'):
+        return 題
+    文 = ' '.join(身)
+    做過 = [k for k in re.finditer('\\b(?:[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey|[Ii]t|[Tt]he [a-z]+|[Aa]n? [a-z]+) ([a-z]+) (?=\\d|half|a |an |one )', 文) if (詞形.動詞原形(k[1]) or k[1]) == 原]
+    return ' '.join([*身, f"How many {m['物']} are left?"]) if 做過 and (not re.search(f'\\b(?:un)?{正}\\b', 文.replace(' sold ', ' ') if 原 == 'sell' else 文)) else 題
+
 def 剩著沒做(題: str) -> str:
 
     def 換(m):

@@ -69,6 +69,13 @@ def _量的名字問的(題, 身, 問):
         return 件[1] + 換[0].lower() + 換[1:] if 換 else ''
     q = 問.strip().rstrip('?. ')
     頭 = '|'.join((k for 種 in ('體積', '重量') for k in _表['量'][種]))
+    if (後 := re.fullmatch(f"(?i)(.*\\bthe )([a-z]+) ({'|'.join(['left', *_表['剩下']])})( in [a-z]+)", q)):
+        q = f'{後[1]}remaining {後[2]}{後[4]}'
+    if (剩 := re.fullmatch(f"(?i)(?:{命令式()}|what (?:is|was|will be)) the (?:{'|'.join(_表['剩下'])}) (?P<名>[a-z]+) in (?P<單>[a-z]+)", q)) and 剩['名'].lower() not in {*頭.split('|'), 'amount', 'sum', *_表['錢帳']} and (u := 單位換算.單位(剩['單'])):
+        長的 = 剩['名'].lower() in ('length', 'distance')
+        if not 長的 or '長' in u.dim:
+            物 = '' if 長的 or 剩['名'].lower() not in 身.lower().split() else f" of {剩['名'].lower()}"
+            return f"How many {剩['單']}{物} are left?"
     m = re.fullmatch(f'(?i)(?:{命令式()}|what (?:is|was|will be)) the (?P<形>[a-z]+) (?P<名>{頭}|amount|sum)(?: of (?:the )?(?P<物>[a-z]+))?(?P<做> [a-z]+ed)?(?: in (?P<單>[a-z]+))?', q)
     if not m or (m['物'] and (詞形.單(m['物']) in _數的物(身) or (m['物'] in _表['錢帳'] and m['名'] != 'amount'))):
         return ''

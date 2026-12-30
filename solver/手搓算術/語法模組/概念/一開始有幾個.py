@@ -177,6 +177,7 @@ def _開頭(段: str, 物: str, 處: str, 誰: str) -> bool:
 
 def 照題(題: str) -> str:
     import 題文正規
+    from 比例的說法 import 幾成的寫法
     *身, 問 = 題文正規.切句(題) or ['']
     if not 身 or not (問的 := _問(問)):
         return 題
@@ -192,7 +193,7 @@ def 照題(題: str) -> str:
     身 = [re.sub("\\b(?:(?:does|do|did)(?:n't| not) have any|(has|have|had) (?:none|nothing))(?: left| remaining)?\\.$", lambda m: f"{m[1] or 'has'} 0 {物}.", x) for x in 身]
     if 處 and len({m for x in 身 for m in re.findall(f'\\b([A-Z][a-z]+) {處}\\b', x) if m not in ('The', 'A', 'An')}) > 1:
         return 題
-    if re.search(f"(?i)\\b{_或(_表['說不清'])}\\b|[%/]", ' '.join(身)):
+    if re.search(f"(?i)\\b{_或(_表['說不清'])}\\b|[%/]", ' '.join(身)) or re.search(f'(?i)\\b{幾成的寫法()} of\\b', ' '.join(身)):
         return 題
     if 誰:
         主角 = _主角(身)

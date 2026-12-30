@@ -79,13 +79,41 @@ def _不算的(句: str, 前們: list, 是問: bool) -> list:
     問 = re.sub(f'^how many {物} (?:are there|are left|does \\w+ have|do they have)(?: left| in all)?\\?$', f"How many {物} are not {m['樣']}?", 問)
     return [*出, 問[0].upper() + 問[1:]]
 
+def _不是全部(句們: list) -> list:
+    import 接基本行
+    import 螺旋語 as 語
+    出 = []
+    for k, 句 in enumerate(句們):
+        m = re.fullmatch(字()['不是全部'] + '\\.', 句)
+        if not m or not any((_是幾(n['值']) for x in 句們[k + 1:-1] for n in 語.取欄(接基本行.基本行(x), '數'))):
+            出.append(句)
+        elif m['幾']:
+            出.append(f"There are {m['幾']} {m['物']}.")
+    return 出
+
+def _只留下(句們: list) -> list:
+    import 接基本行
+    import 螺旋語 as 語
+    from 基本.查 import 用處的字
+    出 = list(句們)
+    for k, 句 in enumerate(句們[1:-1], 1):
+        行 = 接基本行.基本行(句)
+        動們, 數們 = (語.取欄(行, '動'), [n for n in 語.取欄(行, '數') if n['怎麼跟'] == '其中' and _是幾(n['值'])])
+        if len(動們) != 1 or 動們[0]['原形'] not in 用處的字('留著') or 動們[0]['情形'] != '發生' or (len(數們) != 1) or any((r['角色'] in ('處', '到') for r in 語.取欄(行, '角'))) or any(({*re.findall('[a-z]+', x.lower())} & 用處的字('其餘') for x in 句們[k:])):
+            continue
+        物 = _哪種(句們[:k], 句)
+        if 物:
+            出[k] = f"{句[:int(動們[0]['位']) + len(動們[0]['原字'])]} {數們[0]['原字']} {物}."
+    return 出
+
 def 照題(題: str) -> str:
     import 接基本行
     import 題文正規
     詞 = [w for 項 in ('一個也沒有', '除了', '不算') for w in 字()[項]]
-    if 接基本行.中文題(題) or not re.search(f"(?i)\\b(?:{'|'.join((x.replace('X', '[a-z]+') for x in 詞))}|not only)\\b", 題):
+    if 接基本行.中文題(題) or not re.search(f"(?i)\\b(?:{'|'.join((x.replace('X', '[a-z]+') for x in 詞))}|not only|not all|not every|(?:only |just )?\\d+ of (?:them|the|his|her|their))\\b", 題):
         return 題
     句們, 出 = (題文正規.切句(題), [])
+    原們, 句們 = (句們, _只留下(_不是全部(句們)))
     for k, 句 in enumerate(句們):
         for 假, 真 in 字()['假的']:
             句 = re.sub(假, 真, 句)
@@ -93,4 +121,5 @@ def 照題(題: str) -> str:
             出 += 換
         else:
             出.append(_一句(句, 出, 句們[-1]) if k and k < len(句們) - 1 else 句)
-    return ' '.join(出) if 出 != 句們 else 題
+    return ' '.join(出) if 出 != 原們 else 題
+照題.說得出 = lambda 題, 句: '只說不是全部，幾個寫在後面' if re.fullmatch(字()['不是全部'] + '\\.', 句) else ''

@@ -30,6 +30,8 @@ def _讀(段: str, 向: dict):
     單 = 'dollar' if m[0][0] == '$' else ''
     if not 單:
         單 = next((_單(w) for w in 字們[:4] if w not in 向 and w not in _虛 and (_單(w) != w)), '')
+        if m[0] in ('1', 'one', 'One') and 比 and (字們.index(比[0]) + 1 < len(字們)):
+            單 = _單(字們[字們.index(比[0]) + 1])
     其他 = [w for w in _幹(f"{前} {' '.join((w for w in 字們 if w not in 向))}") if w != 單]
     return (m[0].lstrip('$'), 單, 向[比[0]] if 比 else '', _幹(比誰), 其他, _幹(前))
 from 詞形 import 單 as _單

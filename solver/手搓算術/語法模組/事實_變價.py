@@ -517,7 +517,7 @@ class 價比(一種):
         for g in 全:
             if g[0] == '率' and _是錢(g[5], 看) and _字面(g[6]):
                 說的.setdefault(g[4], set()).add((F(g[6]), g[5]))
-        比們 = [g for g in 全 if g[0] == '價比' and 'x' not in g]
+        比們 = [g for g in 全 if g[0] == '價比' and (not {'x', '-x'} & {*g})]
         錢們 = {g[5] for g in 全 if g[0] == '率' and _是錢(g[5], 看)} | {h for h, x in 看.提過.items() if x.類 == '錢'}
         for g in 全:
             if g[0] == '價' and len(g) == 5 and _字面(g[4]) and (len(錢們) == 1) and (o := _哪一筆(g[3], [*比們, ['', '', '', *要的]], 看)):

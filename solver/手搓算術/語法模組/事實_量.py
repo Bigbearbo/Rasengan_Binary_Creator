@@ -312,7 +312,11 @@ def _有一筆是後來的(f, 看) -> bool:
 
 def 被後來的蓋掉(f, 看) -> bool:
     import 事實_移轉
+    import 是誰的
     要 = 事實_移轉.問的(看)
+    全 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
+    if bool(要) and 要[0] == '量' and (len(f) == 6) and (看.角色(f) != '留著') and (not {'一開始', '起初'} & {看.說的時候(f), 看.說的時候(要)}) and (not any((g[0] == '移轉' for g in 全))) and any((g[0] == '量' and 看.角色(g) == '留著' and (g[3:5] == f[3:5]) and 是誰的.講在前面(f, g, 看) for g in 全)):
+        return True
     return bool(要) and 要[0] == '量' and (len(f) == 6) and (看.說的時候(f) != '現在') and _有一筆是後來的(f, 看) and any((g[0] == '量' and g[1] != f[1] and (看.說的時候(g) == '現在') and (看.換(g, 看.帳.填)[2:5] == f[2:5]) for g in 看.帳.事實))
 
 def 哪天的(f, 看) -> str:

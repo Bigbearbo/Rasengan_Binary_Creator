@@ -147,6 +147,10 @@ def _換(題: str) -> str:
         return 題
     if (地 := re.search('\\b(?:in|on|at|inside|into) (?:the |a |his |her )(?P<地>[a-z]+(?: [a-z]+)??)(?= (?:now|then|at|by|after|on|in)\\b|$)', q['後'])) and re.search(f"\\b{re.escape(地['地'].split()[-1])} (?!(?:then|now|this|that|on|at|before|after|in|until|near|by|when|while|and|for|with)\\b|of \\d)[a-z]", 題[:題.rfind(問)]):
         return 題
+    if (地 := re.search('\\b(?:in|on|at|inside|into) (?:the |a |his |her )(?:[a-z]+ )?(?P<地>[a-z]+)(?= (?:now|then)\\b|$)', q['後'])):
+        在別句 = [s for s in 件們[1:] if re.search(f"\\b(?:in|on|to|into|onto|inside) (?:the|a|an|his|her) (?:[a-z]+ )?{地['地']}\\b", s)]
+        if 在別句 and 地['地'] not in re.findall('[a-z]+', 首):
+            return 題
     文 = [f"Tom has {m0['幾']} cards."]
     for s in 件們[1:]:
         if s[:1].islower() and 詞形.查動詞(s.split()[0]):

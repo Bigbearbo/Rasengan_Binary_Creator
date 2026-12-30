@@ -55,11 +55,19 @@ def _問存進來(文: str) -> bool:
     return bool(re.search('(?i)\\b(?:he|she|they|[A-Z][a-z]+) (?:to )?(?:save|earn|make|get|collect|receive)\\b', 文) or re.search('(?i)\\btake (?:him|her|them|[A-Z][a-z]+) to (?:save|earn|make|collect)\\b', 文)) and (not 字表()['一共'].search(文))
 _自己有主詞 = re.compile('\\W*(?:and |while |but |whereas )?(?:[A-Z][a-z]+(?: [A-Z])? (?:is |was |gets |got )?[a-z]+|(?:[Tt]he|[Aa]n?|[Hh]is|[Hh]er) (?:[a-z]+ )?[a-z]+ (?!costs?\\b|charges?\\b|is\\b|was\\b)[a-z]+|(?:[Tt]he|[Aa]n?|[Hh]is|[Hh]er) (?:[a-z]+ )?[a-z]+ (?:is|was|gets) paid) $')
 
+def 說了不算(文: str):
+    表 = 字表()
+    for m in re.finditer(f"(?i),? (?:{表['不算'].pattern.replace('(?i)', '')})((?: [a-z-]+){{1,4}}?) (?:fees?|charges?|deposit|rate)\\b", 文):
+        if 表['固定'].search(m[0]):
+            return m
+    return None
+
 def 讀(句: str, 底=None) -> list:
     import 拔問
     import 先算再問
     import 螺旋語 as 語
     from . import 哪樣的價錢, 塗掉幾成, 逐筆認
+    from 基本.查 import 字式
     表, 出 = (字表(), [])
     文 = ' '.join(先算再問.句們(句))
     if 塗掉幾成.塗(句, 底)[1] and (not 句.rstrip().endswith('?')):
@@ -76,10 +84,11 @@ def 讀(句: str, 底=None) -> list:
         if 表['問別的'].search(文) or not (次的 or 表['問全'].search(文) or 表['問次'].search(文)):
             return []
         問的 = '次' if 次的 or 表['問次'].search(文) else '全'
-        出.append(語.行('求固每', 問的 + ('進' if _問存進來(文) else ''), _單(次的[1]) if 次的 else '', '整' if 表['整數'].search(文) else '', '', ''))
+        出.append(語.行('求固每', 問的 + ('進' if _問存進來(文) else '淨' if 說了不算(文) else ''), _單(次的[1]) if 次的 else '', '整' if 表['整數'].search(文) else '', '', ''))
     段們, 錢位 = (_段們(文), [])
     每們 = {每 for _, 段 in 段們 for m in _錢.finditer(段) if (每 := _每什麼(段, m))}
     一個的 = (頭 := re.match('(?i)(?:an?|one|the) ([a-z]+) (?:costs?|sells for|is)\\b', 文)) and _單(頭[1]) in 每們
+    都要 = re.match(f"(?i){字式('每一個')} ([a-z]+) (?:also )?(?:needs?|needed|requires?|required|has|had|gets?|got) (?!.*\\bplus\\b)", 文)
     有每 = any((_每什麼(段, m) for _, 段 in 段們 for m in _錢.finditer(段)))
     if not 問 and sum((bool(_每什麼(段, m)) and bool(_自己有主詞.match(段[:m.start()])) for _, 段 in 段們 for m in _錢.finditer(段))) > 1:
         return [語.行('不懂', 我, '兩個人各有各的，不是同一個人每次多的', '')]
@@ -91,7 +100,7 @@ def 讀(句: str, 底=None) -> list:
         寫 = m['甲'] or m['乙']
         錢位.append((起 + m.start(), 起 + m.end()))
         數位 = (寫, str(起 + m.start('甲' if m['甲'] else '乙')))
-        每 = _每什麼(段, m) or (_單(頭[1]) if 一個的 and 起 == 0 else '')
+        每 = _每什麼(段, m) or (_單(頭[1]) if 一個的 and 起 == 0 else _單(都要[1]) if 都要 and 起 and (not 表['固定'].search(re.sub('(?i)\\bentry fee\\b', '', 段))) else '')
         if not 每 and re.match('(?i) (?:each|apiece)\\b', 段[m.end():]):
             return [語.行('不懂', 我, '一個多少元，是買東西', '')]
         if len(們) > 1 or (not 問 and 表['少掉'].search(段) and (not 表['至多'].search(段))):
@@ -131,7 +140,7 @@ def 補(行們: list, 回條們=()) -> list:
     try:
         if 哪樣的價錢.只要其中一樣(*([d['什麼'] for d in 語.取欄(行們, k)] for k in ('說價', '說量'))):
             raise _不會('兩樣東西各有各的價錢，不是固定一筆加上每次一樣多')
-        if len({d['什麼'] for d in 語.取欄(行們, '說價') if d['什麼']}) > 1 and len({d['每'] for d in 語.取欄(行們, '每次')}) == 1 and (not 語.取(行們, '說量')):
+        if len({d['什麼'] for d in 語.取欄(行們, '說價') if d['什麼']}) > 1 and len({d['每'] for d in 語.取欄(行們, '每次')}) == 1 and (not any((d['什麼'] in {x['什麼'] for x in 語.取欄(行們, '說價')} for d in 語.取欄(行們, '說量')))):
             raise _不會('兩個價錢各是各的，做了幾次的是哪一個，看不出來')
         值, 怎 = _算(*(語.取欄(行們, k) for k in ('每次', '固定', '共到', '來幾次')), 語.取欄(行們, '求固每')[0], bool(語.取(行們, '手上有')), bool(語.取(行們, '存進來')))
     except _不會 as e:
@@ -146,6 +155,7 @@ def _算(每們, 固們, 到們, 次們, 求, 手上=False, 存=False) -> tuple:
     if len(每們) > 1 and len({d['每'] for d in 每們}) == 1 and (not 固們):
         每們 = [{**每們[0], '多少': str(sum((F(d['多少']) for d in 每們)))}]
         固們 = [{'多少': '0', '誰': ''}]
+    淨, 求 = (求['問'].endswith('淨'), {**求, '問': 求['問'].removesuffix('淨')})
     if len(每們) != 1 or len(固們) != 1:
         raise _不會('不是固定一筆加上每次一樣多')
     if len({d['誰'] for d in (*每們, *固們, *到們, *次們) if d['誰']}) > 1:
@@ -158,11 +168,13 @@ def _算(每們, 固們, 到們, 次們, 求, 手上=False, 存=False) -> tuple:
         if len(次們) != 1 or 到們 or 次們[0]['什麼'] != 什麼:
             raise _不會(f'有幾個 {什麼}，說得不清楚')
         n = F(次們[0]['幾'])
-        if 只進來:
+        if 只進來 or 淨:
             return (每 * n, f'{n}×{每}')
         return (固 + 每 * n, f'{固}＋{n}×{每}')
     if not 到們 and (not 次們) and (求['什麼'] == 什麼) and (每 > 0) and (固 > 0) and (not 手上):
         raise _不會('題目沒說：只知道固定費和單價，缺總額')
+    if 淨:
+        raise _不會('有幾次沒說，固定那筆又說不算')
     if len(到們) != 1 or 次們 or 求['什麼'] not in ('', 什麼):
         raise _不會('一共到多少，說得不清楚')
     餘 = F(到們[0]['多少']) - 固

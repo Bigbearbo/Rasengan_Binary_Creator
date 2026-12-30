@@ -305,7 +305,9 @@ def 這些一共用(題: str) -> str:
 
 def 幾成是哪一種(題: str) -> str:
     import 數詞
+    import 詞形
     整 = 數詞.整數詞()
+    題 = re.sub('(?:Of|Out of|Among) (?P<群>\\d+ [a-z]+), (?P<甲>[a-z]+|\\d+)(?= (?:in|out of) (?:every )?(?:[a-z]+|\\d+) (?:is|are|was|were)\\b)', lambda m: f"There are {m['群']}. {m['甲'].capitalize()}", 題)
     *身, 問 = 題文正規.切句(re.sub('(?P<前>\\b\\d+ [a-z]+), (?P<份>(?!(?:but|and|so|then|yet|he|she|they|it)\\b)[^,.]*?) of (?:them|whom|these) (?P<樣>[a-z]+)\\.', '\\g<前>. \\g<份> of them are \\g<樣>.', 題)) or ['']
     出 = []
     for i, s in enumerate(身):
@@ -313,9 +315,9 @@ def 幾成是哪一種(題: str) -> str:
         if 群 and (m := re.fullmatch('(?P<樣>[A-Z][a-z]+) (?:make|makes|made) up (?P<份>[^.]+?) of the (?P<整>[a-z]+)\\.', s)):
             樣 = m['樣'].lower()
             s = f"{m['份'][:1].upper()}{m['份'][1:]} of the {群['群']} are {樣}."
-        elif 群 and (m := re.fullmatch('(?P<甲>[A-Za-z]+|\\d+) out of (?:every )?(?P<乙>[a-z]+|\\d+)(?: of (?:them|the [a-z]+)| [a-z]+)? (?P<是>are|were) (?P<樣>[a-z]+)\\.', s)):
+        elif 群 and (m := re.fullmatch('(?P<甲>[A-Za-z]+|\\d+)(?: (?P<物>[a-z]+))? (?:out of|in) (?:every )?(?P<乙>[a-z]+|\\d+)(?: of (?:them|the [a-z]+)| [a-z]+)? (?P<是>are|were|is|was|did|does|do) (?P<樣>[a-z]+(?: [a-z]+){0,2})\\.', s)) and (not m['物'] or 詞形.幹(m['物']) == 詞形.幹(群['群'])):
             甲, 乙 = (int(w) if w.isdigit() else 整.get(w.lower(), 0) for w in (m['甲'], m['乙']))
-            s = f"{甲}/{乙} of the {群['群']} {m['是']} {m['樣']}." if 0 < 甲 < 乙 else s
+            s = f"{甲}/{乙} of the {群['群']} { {'is': 'are', 'was': 'were', 'does': 'do'}.get(m['是'], m['是'])} {m['樣']}." if 0 < 甲 < 乙 else s
         elif 群 and (m := re.fullmatch('All (?:but|except) (?P<份>(?:one|a|two|three|four) [a-z]+s?|\\d+/\\d+|half|\\d+%)(?: of (?:them|the [a-z]+))? (?P<是>are|were) (?P<樣>[a-z]+)\\.', s)):
             import 量少幾成
             try:
@@ -399,11 +401,15 @@ def 各有幾個(題: str) -> str:
 
 def 帶著多長(題: str) -> str:
     import 單位換算
+    單換單 = lambda w: u.english[0] if (u := (單位換算.單位(w) or 單位換算.單位(w.rstrip('s')))) else w
     出 = []
     for 句 in 題文正規.切句(題):
         m = re.fullmatch('(?P<誰>(?:An?|The) [a-z]+(?: [a-z]+)?) (?P<怎>measuring|weighing) (?P<數>\\d[\\d.]*) (?P<單>[A-Za-z]+) (?P<後>(?:is|was|gets|got|[a-z]+s|[a-z]+ed) .+\\.)', 句)
         if not m or (not 單位換算.單位(m['單'].rstrip('s')) and (not 單位換算.單位(m['單']))):
             出.append(句)
+            continue
+        if 出 and m['怎'] == 'measuring' and (名 := re.fullmatch('An? ([a-z]+(?: [a-z]+)?)', m['誰'])):
+            出.append(f"A {m['數']} {單換單(m['單'])} {名[1]} {m['後']}")
             continue
         出 += [f"{m['誰']} is {m['數']} {m['單']} long." if m['怎'] == 'measuring' else f"{m['誰']} weighs {m['數']} {m['單']}.", f"It {m['後']}"]
     return ' '.join(出)
@@ -415,7 +421,8 @@ def 第幾個小時(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
     文 = re.sub('\\b(in the first (hour|minute)\\b[^.]*? in the (?:second|next|last))(?=[.,]| and\\b)', '\\1 \\2', ' '.join(身))
     文, n = re.subn('\\b(?:in|during) (?:the|its|his|her|their) (?:first|second|third|fourth|fifth|next|last) (hour|minute|second)\\b(?! of)', 'in 1 \\1', 文)
-    if n < 2 or not re.search('\\baverage speed\\b', 問):
+    一共多久 = re.match('(?i)how (?:long|many (?:hours|minutes|seconds))\\b.* (?:in total|in all|altogether)\\?$', 問)
+    if n < (1 if 一共多久 else 2) or (not 一共多久 and (not re.search('\\baverage speed\\b', 問))):
         return 題
     return f"{文} {re.sub(' (?:for|over|during|across) (?:(?:both|all|the)(?: (?:two|three|four|five))?) (?:hours|minutes)', '', 問)}"
 

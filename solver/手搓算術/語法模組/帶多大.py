@@ -32,6 +32,7 @@ def _讀得懂(文) -> bool:
     return bool(行們) and (not any((x.startswith('不懂') for x in 行們)))
 _一條長 = re.compile(f'(?<![\\w-])(?P<冠>(?i:an?|one|the|his|her|their)) (?P<多>(?P<數>{_數})[ -](?P<單>[a-z]+))(?:[ -]long)? (?P<主>[a-z]+)(?= (?:into|in half|and|for|to)\\b|[,.]|$| (?:is|was|were) )')
 _一條後長 = re.compile(f'(?<![\\w-])(?P<冠>(?i:an?|one|the|his|her|their)) (?P<主>[a-z]+) (?P<多>(?P<數>{_數})[ -](?P<單>[a-z]+)) long(?= into\\b)')
+_一條的長 = re.compile(f'(?<![\\w-])(?P<冠>(?i:an?|one|the|his|her|their)) (?P<主>[a-z]+) of (?P<多>(?P<數>{_數})[ -](?P<單>[a-z]+))(?: long)?(?= into\\b|[,.]|$)')
 
 def _一條一條的(名: str) -> bool:
     from 詞網帳 import wn
@@ -40,7 +41,7 @@ def _一條一條的(名: str) -> bool:
 
 def _一條多長(句: str, 尾: int) -> list:
     import 單位換算
-    們 = [m for 式 in (_一條長, _一條後長) for m in 式.finditer(句[:尾]) if (u := 單位換算.單位(法._單數(m['單']))) and u.dim.startswith('長度') and _一條一條的(法._單數(m['主']))]
+    們 = [m for 式 in (_一條長, _一條後長, _一條的長) for m in 式.finditer(句[:尾]) if (u := 單位換算.單位(法._單數(m['單']))) and u.dim.startswith('長度') and _一條一條的(法._單數(m['主']))]
     if len(們) != 1 or 句.rstrip().endswith('?'):
         return []
     m = 們[0]

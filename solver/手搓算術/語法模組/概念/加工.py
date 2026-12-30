@@ -12,7 +12,8 @@ _它 = '(?:it|them|one|1|each(?: one| 1)?)'
 @lru_cache(None)
 def 字表() -> dict:
     import 載入
-    return {k: v for k, v in 載入.表('概念/加工.json').items() if k != '說明'}
+    from .附加費 import 費的字
+    return {**{k: v for k, v in 載入.表('概念/加工.json').items() if k != '說明'}, '每個都要': 費的字('收', '每個')}
 
 def _幹(w: str) -> str:
     import 詞形

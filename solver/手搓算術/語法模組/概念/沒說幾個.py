@@ -148,6 +148,8 @@ def _一排幾個(們: list, 空: list) -> str:
         名, 後 = (_末(x.名), 全.split(f'<{k}>', 1)[1])
         if not 名 or not (set(x.串) & {'equal', 'identical'} or (問錢 and re.match(f"(?i)[^<.;,]*{字()['同價']}", 後))) or (_有('說每份', 全.replace(f'<{k}>', '')) and (not 問錢)):
             continue
+        if 問錢 and re.search('(?i)\\b(?:split|shared?|divided?)\\b', 全) and re.search('(?i)\\b(?:each|every)\\b[^.]*\\b(?:paid|pays?)\\b', 全):
+            continue
         if 問錢:
             if not _有('買', 全.split(f'<{k}>')[0].split('.')[-1]) or (_有('買', 全) and re.search('\\bper\\b', 全)):
                 continue

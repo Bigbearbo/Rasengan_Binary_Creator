@@ -57,7 +57,7 @@ def _不結尾樣():
     return re.compile('\\b(?:' + '|'.join((re.escape(w) for w in 載()['句號_不結尾縮寫'])) + ')\\.\\s', re.I)
 
 def _點不一定是句號(q: str) -> bool:
-    return bool(_有縮寫(q) or _點.search(q) or _不結尾樣().search(q) or any((_接著說星期.match(q, m.end()) for m in re.finditer('\\b[ap]\\.m\\.', q))))
+    return bool(_有縮寫(q) or _點.search(q) or _不結尾樣().search(q) or any((_接著說星期.match(q, m.end()) for m in re.finditer('\\b[ap]\\.m\\.', q))) or any((_光有時候.search(q[:m.end() - 1]) for m in re.finditer('\\b[ap]\\.m\\.', q))))
 
 def 切句(q, 模式=None, maxsplit=0) -> list:
     if 模式 is None:
@@ -108,6 +108,7 @@ def 切句句號開():
     return str(v) in ('1', 'True', 'true')
 _句首樣 = re.compile('[A-Z0-9$\\"“”\'(]')
 _接著說時候 = re.compile('\\s*(?:the|each|every|that|this)(?: (?:next|following|same|very))? (?:day|night|morning|afternoon|evening|week|weekday|weekend|month)s?\\b')
+_光有時候 = re.compile('(?:^|[.?!]\\s+)(?:At|By|Around|About|Before|After|Until|Since) \\d{1,2}(?::\\d\\d)? ?[ap]\\.m$')
 _接著說星期 = re.compile('\\s*(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\\b(?=[.,?]|\\s+(?:and|to|through|until|on|morning|afternoon|evening|night)\\b|\\s*$)')
 _收尾符 = '”"\')]’'
 
@@ -160,6 +161,8 @@ def 是句號(q, i, 全小寫=None):
     if 詞 == 'in' and (not re.search('\\d\\s*in$', q[:i])):
         詞 = 'in（介系詞）'
     if 詞 in ('a.m', 'p.m') and _接著說星期.match(後):
+        return False
+    if 詞 in ('a.m', 'p.m') and _光有時候.search(q[:i]):
         return False
     if _句首樣.match(下):
         return True

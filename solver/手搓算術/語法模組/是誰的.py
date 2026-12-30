@@ -283,13 +283,14 @@ def _只有一堆(f: list, 表: list, 看, 問的人) -> list:
         return f
     if f[0] == '移轉' and f[4] == '外' and (動詞 in 移轉字.字['放在別處']):
         return f
-    if f[0] != '移轉' or 人 not in 提過 or 提過[人].類 != '人' or (f[5] not in 提過) or (人 in 問的人) or (動詞 in 動作是('買') | 動作是('賣')) or (動詞 in 字表()['不小心少掉的動作'] and (not {字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依'} & {'them', 'these', 'those', 'the'})) or (f[3] == '外' and (not _是拿走(動詞))):
+    if f[0] != '移轉' or 人 not in 提過 or 提過[人].類 != '人' or (f[5] not in 提過) or (人 in 問的人) or (動詞 in 動作是('買') | 動作是('賣')) or (動詞 in 字表()['不小心少掉的動作'] and f[4] == '外' and (not {字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依'} & {'them', 'these', 'those', 'the'})) or (f[3] == '外' and (not _是拿走(動詞))):
         return f
     同 = {x for x in 提過 if x == f[5] or 詞頭(提過[x].字) == 詞頭(提過[f[5]].字)}
-    處們 = {g[3] for g in 表 if g[0] == '量' and g[4] in 同}
+    說有 = lambda g: 'x' not in g and (g[0] == '量' or (g[0] == '裝載' and 看.角色(g) == '也許滿'))
+    處們 = {g[3] for g in 表 if 說有(g) and g[4] in 同}
     處, = 處們 if len(處們) == 1 else ('',)
-    放進別處 = f[4] in 提過 and 提過[f[4]].類 in _放東西的 and (not 看表._有編號(提過[f[4]].字)) and (f[4] != 處) and (動作類(動詞) == '放') and (詞頭(提過[f[4]].字) not in 機構主人._載()['機構'])
-    if 處 not in 提過 or (提過[處].類 not in ('容器', '物品', '地方') and (not (提過[處].類 == '未定' and 提過[處].字.islower() and (not 提過[處].多)))) or (f[4] in 提過 and (not 放進別處) and (提過[f[4]].類 != '人' or 看表._有編號(提過[f[4]].字))) or (詞頭(提過[處].字) in 機構主人._載()['機構']) or (not any((g[0] == '量' and g[3:5] == [處, f[5]] for g in 表))):
+    放進別處 = f[4] in 提過 and 提過[f[4]].類 in (*_放東西的, '單位') and (not 看表._有編號(提過[f[4]].字)) and (f[4] != 處) and (動作類(動詞) in ('放', '移動') or 動詞 in 字表()['不小心少掉的動作']) and (詞頭(提過[f[4]].字) not in 機構主人._載()['機構'])
+    if 處 not in 提過 or (提過[處].類 not in ('容器', '物品', '地方') and (not (提過[處].類 == '未定' and 提過[處].字.islower() and (not 提過[處].多)))) or (f[4] in 提過 and (not 放進別處) and (提過[f[4]].類 != '人' or 看表._有編號(提過[f[4]].字))) or (詞頭(提過[處].字) in 機構主人._載()['機構']) or (not any((說有(g) and g[3:5] == [處, f[5]] for g in 表))):
         return f
     if any((g[0] in ('移轉', '取分') and g[1] != f[1] and (g[5] in 同) and (g[4] in f[3:5]) for g in 表 if len(g) > 5)) or _自己帶的(f, 看) or any(map(_像別家, _別的地方(f, 處, 看))):
         return f

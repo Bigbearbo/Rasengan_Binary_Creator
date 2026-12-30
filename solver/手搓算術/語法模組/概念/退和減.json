@@ -4,38 +4,25 @@
   "returns?",
   "returned",
   "returning",
-  "surrender(?:s|ed)?"
+  "surrender(?:s|ed)?",
+  "refunds?",
+  "refunded",
+  "cancels?",
+  "cancell?ed"
  ],
  "拿": [
   "[a-z]+"
  ],
- "店": [
-  "store",
-  "shop",
-  "bookstore",
-  "market",
+ "店補": [
   "mall",
-  "seller",
-  "clerk",
-  "cashier",
   "company",
-  "counter",
-  "bakery",
   "nursery",
   "supplier",
   "booth",
-  "stand",
-  "stall",
-  "vendor",
   "merchant",
   "kiosk",
   "outlet",
-  "shopkeeper",
-  "owner",
   "register",
-  "checkout",
-  "gift shop",
-  "baker",
   "grocer"
  ],
  "拿到": [
@@ -166,6 +153,7 @@
   "cost"
  ],
  "平常地": [
+  "initially",
   "normally",
   "usually",
   "regularly",
@@ -382,6 +370,22 @@
   "handed",
   "mails?",
   "mailed"
+ ],
+ "抵一次": [
+  "vouchers?",
+  "coupons?",
+  "gift cards?",
+  "store credit",
+  "rebate"
+ ],
+ "退錢": [
+  "refund",
+  "rebate"
+ ],
+ "收入": [
+  "revenue",
+  "takings",
+  "income"
  ],
  "整單": [
   "(?:the |an? |any |every |your |her |his |their )?(?:whole |entire |total )?(?:order|purchase|bill|total|sale|receipt)s?"

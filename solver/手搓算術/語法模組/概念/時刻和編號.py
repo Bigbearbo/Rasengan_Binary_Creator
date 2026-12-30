@@ -67,10 +67,58 @@ def 幾號到幾號(句: str) -> str:
         return f"{句[:起]}{int(乙['原字']) - int(甲['原字']) + 1} {名}{句[_尾(乙):]}"
     return ''
 
+def 上下午(題: str) -> str:
+    題 = re.sub("\\b([Ii])t['’]s (?=(?:now |already |only )?\\d{1,2}(?::| ?[AaPp]\\.?[Mm]\\b))", '\\1t is ', 題)
+    題 = re.sub('\\b(?:was|were) done (?=at \\d{1,2}(?::| ?[AaPp]\\.?[Mm]\\b))', 'finished ', 題)
+    return re.sub('(?<![\\d:.$])(\\d{1,2})(:\\d\\d)? ?([AaPp])\\.?[Mm]\\b\\.?', lambda m: f"{m[1]}{m[2] or ':00'} {m[3].lower()}.m.", 題)
+
+def 還有多久(題: str) -> str:
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    if len(re.findall('\\d:\\d\\d', ' '.join(身))) != 2 or not re.search('(?i)\\b(?:it is|the time is|the clock (?:shows|reads|says)|now)\\b', ' '.join(身)):
+        return 題
+    誰 = '(?:(?:the|a|an|his|her|their|its|my|our) )?[A-Za-z]+(?: [a-z]+)?'
+    單 = '(?i)how many (?:more )?(?P<單>minutes?|hours?)'
+    if (m := re.fullmatch(f'{單} away (?:is|are) (?P<件>{誰})\\?', 問)):
+        件 = m['件']
+    elif (m := re.fullmatch(f'{單} (?:must|will|should|does|do|did) {誰} (?:(?:have|need) to )?wait (?:for (?P<誰>{誰})|(?:until|before|till) (?P<件>.+))\\?', 問)):
+        件 = m['件'] or f"{m['誰']} comes"
+    elif (m := re.fullmatch(f'(?i)how many more (?P<單>minutes?|hours?) (?:will|does|do) (?P<誰>{誰}) (?:last|go on|run|continue)\\?', 問)):
+        件 = f"{m['誰']} ends"
+    else:
+        return 題
+    return ' '.join([*身, f"How many {m['單']} until {件}?"])
+
+def _光寫幾點(題: str) -> str:
+    import 接基本行
+    import 題文正規
+    import 載入
+    from 兩個時刻 import 字 as 進出
+    if 接基本行.中文題(題) or not re.search('\\b(?:at|[Ii]t is) (?:1[0-2]|[1-9])(?=[.,]| (?:and|now)\\b)', 題):
+        return 題
+    *身, 問 = 題文正規.切句(題) or ['']
+    問時候 = re.match('(?i)(?:for |in |at |after )?(?:how (?:long|many (?:more )?(?:minutes|hours))|when|what time)\\b', 問)
+    時 = 載入.表('時間速度讀者.json')
+    起止 = {*時['開始'], *時['結束']}
+    準的 = {x.split()[0] for k in ('睡了', '醒了') for x in 進出()[k]} - {'go', 'get', 'fall'} | {'leave', 'depart', 'arrive'}
+    出 = []
+    for s in 身:
+        行 = _底(s)
+        動們 = sorted(((int(d['位']), d['原形']) for d in 語.取欄(行, '動') if d['位']), reverse=True)
+        for n in sorted((n for n in 語.取欄(行, '數') if n['位'] and n['原字'].isdigit() and (1 <= int(n['原字']) <= 12) and (n['怎麼跟'] == '省略')), key=lambda n: -int(n['位'])):
+            位, 尾 = (int(n['位']), int(n['位']) + len(n['原字']))
+            動 = next((v for p, v in 動們 if p < 位), '')
+            前, 後 = (s[:位].rstrip().lower(), s[尾:])
+            if re.match('(?:[.,]|$| and\\b| now\\b)', 後) and (前.endswith(' at') and (動 in 準的 or (前.endswith(' up at') and 動 == 'get') or (問時候 and 動 in 起止)) or (後.startswith(' now') and 前.split()[-2:] == ['it', 'is'])):
+                s = f'{s[:尾]}:00{後}'
+        出.append(s)
+    return ' '.join([*出, 問]) if 出 != 身 else 題
+
 def 整點(題: str) -> str:
     import 數詞
     字 = 數詞.一到(12)
     數 = lambda w: int(w) if w.isdigit() else 字.get(w.lower())
+    題 = _光寫幾點(題)
     return re.sub("(?<!\\band )(?<!\\bto )(?<!\\bor )\\b([A-Za-z]+|\\d{1,2}) o['’]clock\\b", lambda m: f'{h}:00' if (h := 數(m[1])) and 1 <= h <= 12 else m[0], 題)
 
 def 只用幾號(文: str) -> bool:

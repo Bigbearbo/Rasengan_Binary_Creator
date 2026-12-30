@@ -94,7 +94,7 @@ def 每個花多久(題: str) -> str:
         return 題
     if (出 := _先說做幾個(*句們)):
         return 出
-    m = re.fullmatch('(?P<誰>(?:The |A |An )?[A-Z]?[a-z]+(?: and [A-Z][a-z]+)?) (?:takes?|took) (?P<久>\\d+ [a-z]+) to (?P<做>[a-z]+) (?P<幾>\\d+) (?P<物>[a-z]+)\\.', 句們[0]) or re.fullmatch('It (?:takes|took) (?P<誰>(?:the |a |an )?[A-Za-z]+(?: and [A-Z][a-z]+)?) (?P<久>\\d+ [a-z]+) to (?P<做>[a-z]+) (?P<幾>\\d+) (?P<物>[a-z]+)\\.', 句們[0]) or re.fullmatch('(?P<誰>(?:The |A |An )?[A-Z]?[a-z]+(?: and [A-Z][a-z]+)?) (?:spends?|spent) (?P<久>\\d+ [a-z]+) on (?P<幾>\\d+) (?P<物>[a-z]+)\\.', 句們[0])
+    m = re.fullmatch('(?P<誰>[A-Za-z0-9]+(?: [a-z]+){0,2}?(?: and [A-Z][a-z]+)?) (?:takes?|took) (?P<久>\\d+ [a-z]+) to (?P<做>[a-z]+) (?P<幾>\\d+) (?P<物>[a-z]+)\\.', 句們[0]) or re.fullmatch('It (?:takes|took) (?P<誰>(?:the |a |an )?[A-Za-z]+(?: and [A-Z][a-z]+)?) (?P<久>\\d+ [a-z]+) to (?P<做>[a-z]+) (?P<幾>\\d+) (?P<物>[a-z]+)\\.', 句們[0]) or re.fullmatch('(?P<誰>(?:The |A |An )?[A-Z]?[a-z]+(?: and [A-Z][a-z]+)?) (?:spends?|spent) (?P<久>\\d+ [a-z]+) on (?P<幾>\\d+) (?P<物>[a-z]+)\\.', 句們[0])
     if not m or 文法部件.主型(詞形.單(m['久'].split()[1])) != '時間':
         return 題
     單, 做 = (詞形.單(m['物']), m.groupdict().get('做') or 'do')
@@ -102,8 +102,8 @@ def 每個花多久(題: str) -> str:
     問 = re.fullmatch(f'{頭} (?:each|one|a single) {單} take(?: (?:him|her|them))?\\?', 句們[1]) or re.fullmatch(f'{頭} (?:(?:he|she|they|[A-Z][a-z]+) take|it take(?: (?:him|her|them|[A-Z][a-z]+))?) to {做} (?:each|one|a single) {單}\\?', 句們[1]) or re.fullmatch(f"{頭} (?:he|she|they|[A-Z][a-z]+) spend (?:on|{re.escape((詞形.動詞變化(做) or {}).get('進') or 做 + 'ing')}) (?:each|one|a single) {單}\\?", 句們[1])
     if not 問:
         return 題
-    誰 = m['誰'] if m['誰'].split()[0] not in ('The', 'A', 'An') else m['誰'][:1].lower() + m['誰'][1:]
-    誰 = 'the team' if ' and ' in 誰 else 誰
+    誰 = m['誰'] if len(m['誰'].split()) == 1 else 'the team' if m['誰'].split()[0] not in ('The', 'A', 'An') else m['誰'][:1].lower() + m['誰'][1:]
+    誰 = 'the team' if ' and ' in 誰 or len(誰.split()) > 2 else 誰
     return f"It takes {誰} {m['久']} to {做} {m['幾']} {m['物']}. How {('many ' + 問['單位'] if 問['單位'] else 'long')} does it take to {做} 1 {單}?"
 
 def _先說做幾個(前: str, 問: str) -> str:

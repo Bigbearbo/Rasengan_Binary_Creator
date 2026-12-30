@@ -211,7 +211,7 @@ def 另一個什麼(題: str) -> str:
     詞 = {d['號']: d for d in 語.取欄(行, '詞')}
     問物 = next((詞[n['跟']]['型別'] for n in 語.取欄(行, '數') if n['值'] == 'x' and n['跟'] in 詞), '人')
     for n in 語.取欄(行, '數'):
-        if len(說過) == 1 and 問物 not in ('人', '一群人') and (n['值'] in ('2', '3', 'both')) and (n['跟'] in 詞) and (詞[n['跟']]['原形'] == 說過[0][0]) and ({'both': 2}.get(n['值']) in (None, 說過[0][1])) and (n['值'] == 'both' or int(n['值']) == 說過[0][1]):
+        if len(說過) == 1 and 問物 not in ('人', '一群人') and (n['值'] in ('2', '3', 'both')) and (n['跟'] in 詞) and (詞[n['跟']]['原形'] == 說過[0][0]) and (not any((r['誰'] == n['跟'] and r['依據'] == 'of' for r in 語.取欄(行, '角')))) and ({'both': 2}.get(n['值']) in (None, 說過[0][1])) and (n['值'] == 'both' or int(n['值']) == 說過[0][1]):
             前 = 問[:int(n['位'])]
             新問 = f"{(前 if 前.endswith('the ') else 前 + 'the ')}{問[int(詞[n['跟']]['位']):]}"
     if len(說過) == 1 and 說過[0][1] == 2 and (' than ' not in 新問) and (m := re.match(f'(How many (?:more|fewer) [a-z ]+ (?:are|were) (?P<介>in|on) the (?P<哪>first|second) (?P<物>[a-z]+))\\?$', 新問)) and ((詞形.單(m['物']) or m['物']) == 說過[0][0]):
@@ -223,16 +223,21 @@ def 另一個什麼(題: str) -> str:
 def 得了幾分(題: str) -> str:
     import 接基本行
     import 螺旋語 as 語
-    if 接基本行.中文題(題) or not re.search('\\bpoints\\b', 題) or (not re.search('\\bscored? \\d+(?: and|[.,])', 題)):
+    if 接基本行.中文題(題) or not re.search('\\bscored? \\d+(?: (?:and|on|in)\\b|[.,])', 題):
         return 題
     出 = 題文正規.切句(題)
-    for i, 句 in enumerate(出):
-        行 = 接基本行.基本行(句)
+    行們 = [接基本行.基本行(句) for 句 in 出]
+    單 = {d['原字'].lower() for 行 in 行們 for d in 語.取欄(行, '詞') for n in 語.取欄(行, '數') if n['跟'] == d['號'] and n['怎麼跟'] == '幾個' and (n['值'] != '1')}
+    if any((d['原形'] == 'score' for d in 語.取欄(行們[-1], '動'))):
+        單 = {d['原字'].lower() for d in 語.取欄(行們[-1], '詞') for n in 語.取欄(行們[-1], '數') if n['跟'] == d['號'] and n['值'] == 'x'} or 單
+    if len(單) != 1:
+        return 題
+    for i, (句, 行) in enumerate(zip(出, 行們)):
         尾們 = {int(d['位']) + len(d['原字']) + 1 for d in 語.取欄(行, '動') if d['原形'] == 'score'}
         for n in sorted(語.取欄(行, '數'), key=lambda d: -int(d['位'])):
             迄 = int(n['位']) + len(n['原字'])
-            if int(n['位']) in 尾們 and n['怎麼跟'] != '幾個' and re.match('\\.|,| and\\b', 句[迄:]):
-                句 = f'{句[:迄]} points{句[迄:]}'
+            if int(n['位']) in 尾們 and n['怎麼跟'] != '幾個' and re.match('\\.|,| (?:and|on|in)\\b', 句[迄:]):
+                句 = f'{句[:迄]} {next(iter(單))}{句[迄:]}'
         出[i] = 句
     return ' '.join(出) if 出 != 題文正規.切句(題) else 題
 
@@ -251,7 +256,7 @@ def 隊伍就是他們(題: str) -> str:
     物 = next((詞[n['跟']]['原字'] for n in 語.取欄(行們[k], '數') if n['跟'] in 詞), '')
     出 = [*身]
     for i, 行 in enumerate(行們[:-1]):
-        for 動 in sorted((d for d in 語.取欄(行, '動') if d['原形'] == 'score'), key=lambda d: -int(d['位'])) if 物 == 'points' else ():
+        for 動 in sorted((d for d in 語.取欄(行, '動') if d['原形'] == 'score'), key=lambda d: -int(d['位'])) if 物 else ():
             尾 = int(動['位']) + len(動['原字'])
             光 = next((n for n in 語.取欄(行, '數') if int(n['位']) == 尾 + 1), None)
             if 光:

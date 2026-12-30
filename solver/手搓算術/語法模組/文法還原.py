@@ -957,6 +957,92 @@ def _補省略的than(題: str) -> str:
     乙 = next((x for x in 們 if x != 甲))
     return ' '.join([*句們[:-1], f"{句們[-1][:-1]} than {q['介'].lower()} {乙}?"])
 
+def 找回來(題: str) -> str:
+    import 題文正規
+    import 詞形
+    from 移轉字 import 字
+    原 = lambda w: 詞形.動詞原形(w) or w
+    題 = re.sub('\\b(?:Of|Out of) the (?P<多>\\d+(?: [a-z]+)?) that (?P<怎>(?:are|were|go|went) [a-z]+), (?P<少>\\d+) (?=are|were|have)', '\\g<多> \\g<怎>. \\g<少> of them ', 題)
+    *身, 問 = 題文正規.切句(題) or ['']
+    出, 丟過 = ([], False)
+    if any((原(w) in 對[0] for w in re.findall('[a-z]+', 問) for 對 in _丟找對())):
+        return 題
+    for 句 in 身:
+        m = re.fullmatch('(?P<前>(?:[A-Z][a-z]+, )?\\d+(?: of (?:them|those|the [a-z]+)| [a-z]+)? (?:are|were|is|was)) (?P<動>[a-z]+)(?: again| later)?\\.', 句)
+        if m and 丟過 and (原(m['動']) in 字['找到']):
+            句 = f"{m['前']} brought back."
+        elif 丟過 and (回 := re.fullmatch('(?P<前>(?:[A-Z][a-z]+, )?\\d+(?: of (?:them|those|the [a-z]+)| [a-z]+)?) (?:have |had )?(?:come|came) back(?: again| later)?\\.', 句)):
+            句 = f"{回['前']} are brought back."
+        丟過 = 丟過 or (bool(m) and any((原(m['動']) in 對[0] for 對 in _丟找對()))) or ' missing' in 句
+        出.append(句)
+    return ' '.join([*出, 問]) if 出 != 身 else 題
+
+def _丟找對() -> list:
+    from 移轉字 import 字
+    return [對 for v in 字.values() if isinstance(v, list) for 對 in v if isinstance(對, list) and len(對) == 2 and set(對[1]) & set(字['找到'])]
+
+def 做事的人(題: str) -> str:
+    import 題文正規
+    import 詞形
+    from 詞網帳 import wn
+    *身, 問 = 題文正規.切句(題) or ['']
+    if not (m := re.fullmatch('How many (?P<物>[a-z]+) (?P<是>are|were) (?P<不>not )?(?P<人>[a-z]+s)\\?', 問)):
+        return 題
+    人, 字們 = (詞形.單(m['人']), [w for 句 in 身 for w in re.findall('[a-z]+', 句)])
+    if 人 == m['人'] or {人, m['人']} & {*字們}:
+        return 題
+    來自 = {r.name().lower() for x in wn.synsets(人, 'n') if any((h.name() == 'person.n.01' for 路 in x.hypernym_paths() for h in 路)) for l in x.lemmas() if l.name().lower() == 人 for r in l.derivationally_related_forms() if r.synset().pos() == 'v'}
+    動們 = {原 for w in 字們 if (原 := (詞形.動詞原形(w) or w)) in 來自}
+    if len(動們) != 1:
+        return 題
+    做, 動 = ('did' if m['是'] == 'were' else 'do', 動們.pop())
+    尾 = next((k[2] for 句 in 身 for k in re.finditer('\\b([a-z]+)((?: (?:in|at|on|to|for) (?:an?|the) [a-z]+)?)\\.$', 句) if (詞形.動詞原形(k[1]) or k[1]) == 動), '')
+    return ' '.join([*身, f"How many {m['物']} {做} not {動}{尾}?" if m['不'] else f"How many {m['物']} {動}{尾}?"])
+
+def 比較的另一邊(題: str) -> str:
+    import 接基本行
+    import 螺旋語 as 語
+    if 接基本行.中文題(題) or not re.search('(?i)\\b(?:more|fewer|less)\\b', 題):
+        return 題
+    句們 = 題文正規.切句(題)
+    新 = list(句們)
+
+    def 看(句: str):
+        行 = list(接基本行.基本行(句))
+        動們, 詞 = (語.取欄(行, '動'), {d['號']: d for 種 in ('詞', '代') for d in 語.取欄(行, 種)})
+        if len(動們) != 1 or 動們[0]['情形'] == '沒做':
+            return None
+        動, 角 = (動們[0], [r for r in 語.取欄(行, '角') if r['號'] == 動們[0]['號']])
+        位 = {色: [詞[r['誰']] for r in 角 if r['角色'] == 色 and r['誰'] in 詞] for 色 in ('主', '受')}
+        數 = {n['跟']: n for n in 語.取欄(行, '數') if n['值'].isdigit()}
+        return {'動': 動['原形'], '後': 句[int(動['位']) + len(動['原字']):].strip(' .'), '主': 位['主'], '受': 位['受'], '數': 數, '修': 語.取欄(行, '修'), '比': any((r['角色'] == '比' for r in 角))}
+    for i, 句 in enumerate(句們[:-1]):
+        if ' than ' in 句:
+            頭, _, 尾 = 句.rstrip('.').partition(' than ')
+            m = re.fullmatch('(?P<誰>[A-Z][a-z]+|she|he|they) (?P<動>[a-z]+) (?P<物>[a-z]+(?: [a-z]+)?)|(?:the )?(?:number of )?(?P<物二>[a-z]+(?: [a-z]+)?) (?P<誰二>[A-Z][a-z]+|she|he|they) (?P<動二>[a-z]+)', 尾)
+            if m:
+                誰, 動, 物 = (m[k] or m[k + '二'] for k in ('誰', '動', '物'))
+                主 = 頭.split()[0]
+                if re.search(f' {動} ', f' {頭} ') and (誰 == 主 or 誰 == 主.lower() or (誰[:1].islower() and 主[:1].isupper() and (len(re.findall('\\b[A-Z][a-z]+\\b', 頭)) == 1))):
+                    新[i] = f'{頭} than {物}.'
+            continue
+        if not re.search('\\b(?:fewer|less)\\b', 句) or not (這 := 看(句)) or 這['比']:
+            continue
+        少 = {r['號'] for r in 這['修'] if r['修'].lower() in ('fewer', 'less')}
+        是主 = [d for d in 這['主'] if d['號'] in 少 and d['號'] in 這['數']]
+        是受 = [d for d in 這['受'] if d['號'] in 少 and d['號'] in 這['數']]
+        候 = []
+        for 前 in filter(None, map(看, 句們[:i])):
+            if 前['動'] != 這['動']:
+                continue
+            if 是主 and any((d['原形'] == 是主[0]['原形'] and d['號'] in 前['數'] for d in 前['主'])) and 前['後'] and (前['後'] != 這['後']):
+                候.append(前['後'])
+            elif 是受 and (另 := [d for d in 前['受'] if d['號'] in 前['數']]) and (另[0]['原形'] != 是受[0]['原形']):
+                候.append(另[0]['原字'])
+        if len(候) == 1 and (not re.search('\\d', 候[0])):
+            新[i] = f"{句.rstrip('.')} than {候[0]}."
+    return ' '.join(新) if 新 != 句們 else 題
+
 def 昨天就是一開始(題: str) -> str:
     import 英文拆接
     句們 = 題文正規.切句(題)

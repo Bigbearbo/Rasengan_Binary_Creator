@@ -1015,6 +1015,8 @@ def _答(帳, 物: str, 問: str, 問一題, 賣錢: bool) -> str:
             return f'There are {餘[0]} {名(餘[0])} in a bag. How many {名(餘[0])} are in the bag?'
         if 種 == '全':
             return f'Tom has {n} {名(n)}. He gives away {留} {名(n)}. How many {名(n)} does he have left?' if 留 != '0' else f'There are {n} {名(n)} in a bag. How many {名(n)} are in the bag?'
+        if 餘[1] == '全' and 件們[0].向 == '多' and (not _是有(帳.起句)):
+            raise _不懂('原來那些是分幾次拿到的')
         底 = 帳.起[1] if 餘[1] == '全' else n
         return f'There are {底} {名(底)} in a bag. {餘[0]} of the {名(底)} are red. How many {名(底)} are red?'
 
@@ -1082,6 +1084,8 @@ def _答(帳, 物: str, 問: str, 問一題, 賣錢: bool) -> str:
             return 直說(帳.末[0][1])
         if not 件們 and (m := re.fullmatch('(?i)how many (?:[a-z]+ ){1,3}did (?:the )?[a-z]+ (?P<動>[a-z]+)(?: at first)?\\?', 問.strip())) and (移轉字.得失(m['動'].lower()) == '得') and (m['動'].lower() in {詞形.動詞原形(w) for w in re.findall('[a-z]+', 帳.起句)}):
             return 直說(帳.起[1])
+        if not 件們 and 'now' in _字們(問) and ('now' in _字們(帳.全文.replace(問, ' '))) and (not _字們(問) & {'did', 'were', 'was', 'been'}):
+            return 直說(帳.末[0][1])
         if len(件們) or (問剩 and (not (_有(['cost', 'cut', 'buy'], 問) or any((_做的(詞形.動詞原形(w)) in _弄少 for w in re.findall('[a-z]+', 問)))))):
             raise _不懂('最後剩幾個已經說了')
         a, b = (帳.起[1], 帳.末[0][1])

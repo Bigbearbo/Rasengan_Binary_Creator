@@ -170,6 +170,17 @@ def _英制公制(字, 事們) -> str:
     問 = '英制' if 字.lower() == 'mph' else 制(字)
     return '英里和公里怎麼換，題目沒說' if 問 and 有 and (有 != {問}) else ''
 
+def _有一段沒說多久(t, 事們, 看) -> bool:
+    排 = []
+    for f in 事們:
+        if f[1] in t.哪幾筆 and f[0] in ('做量', '做率') and (str(f[6]) != '0') and ((位 := next((int(p) for 格, p, _ in 看.文們(f) if 格 == '值' and str(p).isdigit()), None)) is not None):
+            排.append((位, '久' if f[0] == '做率' or _單位(f[5])[0] == '時' else str(f[5]).lower()))
+    單們 = [k for _, k in 排 if k != '久']
+    if len(單們) < 2 or len({*單們}) != 1 or (not any((k == '久' for _, k in 排))):
+        return False
+    串 = ''.join(('久' if k == '久' else '幾' for _, k in sorted(排)))
+    return bool(re.search('久久*幾(?!久)', 串) if 串[0] == '幾' else re.search('幾幾', 串))
+
 def _問最後一段(看) -> bool:
     import 螺旋語 as 語
     from 基本.查 import 字的用處
@@ -1104,6 +1115,8 @@ class 做量(_做):
             if 種 in ('長', '時') and all((t.類 == '走' for t in 中)) and _問最後一段(看):
                 return (f'{_名(中[-1], 種)} / ({倍})', '')
             return (None, f'{誰} 做了 {len(中)} 趟，不知道問哪一趟')
+        if 種 == '時' and any((_有一段沒說多久(t, 事們, 看) for t in 中)):
+            return (None, 題目沒說(f'{誰} 有一段做多久，沒說'))
         if len(人們) > 1 and any((種 in t.共 for t in 中)):
             if '合計' in 角 or not all((種 in t.共 for t in 中)):
                 return (None, f'{要[5]} 是每個人的還是大家加起來的，沒說')
@@ -1823,18 +1836,19 @@ class 做率(_做):
         if (開 := __import__('概念.行成事實_水流', fromlist=['拿開']).拿開(問句)):
             單 = f' x {self.走的[1]} per {self.走的[2]}' if self.走的[1] and self.走的[2] else ' x fast'
             return [f"{句[:-1].replace(' x fast', 單)} {' '.join((問句[起:迄] for 起, 迄, _ in 開[1]))}." for 句 in self.換問句(開[0])]
-        if (m := re.fullmatch('(?:What (?:is|was) the speed of|How fast (?:is|was)) the (?P<s>[a-z]+)(?: in (?P<u>km/h|mph|[a-z]+ per [a-z]+))?\\?', 問句)):
+        if (m := re.fullmatch("(?:What (?:is|was) the speed of|How fast (?:is|was)) (?P<s>(?:the|[A-Z][a-z]+'s) (?:[a-z]+ ){0,2}?[a-z]+)(?: in (?P<u>km/h|mph|[a-z]+ per [a-z]+))?\\?", 問句)):
             單 = m['u'] or f'{self.走的[1]} per {self.走的[2]}' if self.走的[1] and self.走的[2] else m['u']
-            return [f"The {m['s']} travels x {單}."] if 單 else []
+            return [f"{m['s'][0].upper()}{m['s'][1:]} travels x {單}."] if 單 else []
         if (句 := _問整趟多快(問句, *self.走的)):
             return [句]
         if (m := re.fullmatch('How long (?:does|did|will|would) it take (?P<誰>the [a-z]+ |[A-Z][a-z]+ )?(?P<餘>to (?!spend\\b)[a-z]+ .+)\\?', 問句)) and _單位(self.走的[2])[0] == '時':
             return [f"It takes {m['誰'] or ''}x {self.走的[2].rstrip('s')}s {m['餘']}."]
-        if (m := re.fullmatch('How fast (?P<助>does|did|do) (?P<s>(?:the |his |her )?[A-Za-z]+) (?P<v>[a-z]+)\\?', 問句)):
+        if (m := re.fullmatch("How fast (?P<助>does|did|do) (?P<s>(?:(?:the|his|her|its|[A-Z][a-z]+'s) (?:[a-z]+ ){0,2})?[A-Za-z]+) (?P<v>[a-z]+)\\?", 問句)):
             import 詞形
             變 = 詞形.動詞變化(m['v'])
             動 = 變.get('過') if m['助'] == 'did' else m['v'] if m['助'] == 'do' else 變.get('三')
-            return [f"{m['s'][0].upper()}{m['s'][1:]} {動} x fast."] if 動 else []
+            快 = f'{self.走的[1]} per {self.走的[2]}' if ' ' in m['s'] and self.走的[1] and self.走的[2] else 'fast'
+            return [f"{m['s'][0].upper()}{m['s'][1:]} {動} x {快}."] if 動 else []
         m = re.fullmatch("What (?:is|was) (?P<s>his|her|its|the [a-z]+'s|[A-Z][a-z]+'s) speed in (?P<u>km/h|mph|[a-z]+ per [a-z]+)\\?", 問句)
         if not m:
             return []
@@ -1880,6 +1894,11 @@ class 做率(_做):
             return (合, '')
         if not 中 or (len(中) > 1 and len({t.速 for t in 中}) != 1) or (中[0].速 is None and len(中) > 1) or any((g[0] != '做流' for g in 看.同問)):
             return (None, f"{'、'.join(map(看.叫, 要[3].split('+')))} 做了 {len(中)} 趟，不知道問哪一趟的快慢")
+        if any((_有一段沒說多久(t, 事們, 看) for t in 中)):
+            整趟 = [F(問.說[0]) * _單位(問.說[1])[1] for d in 語.取欄(看.帳.行們, '問法') if (問 := 問整趟多快.問的(d['原問句'])) and 問.說 and (_單位(問.說[1])[0] == '時')]
+            if len(整趟) == 1 and len(中) == 1 and (整趟[0] > 中[0].量.get('時', 0)) and (_單位(要[5])[0] in 中[0].量):
+                return (f'{_名(中[0], _單位(要[5])[0])} / {整趟[0]} * ({_單位(要[6])[1] / _單位(要[5])[1]})', '')
+            return (None, 題目沒說('有一段做多久，沒說'))
         if 中[0].合組 and 中[0].合組 != frozenset(要[3].split('+')):
             return (None, '題目只說大家加起來多少，一個人多少沒說')
         if 要[5] in ('speed', 'fast'):

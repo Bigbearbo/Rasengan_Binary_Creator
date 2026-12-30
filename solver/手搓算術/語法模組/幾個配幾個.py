@@ -164,6 +164,8 @@ def _夾一份(句: str) -> list:
 
 def _說的是一份(m) -> bool:
     動 = m['動'].split()[-1].lower()
+    if re.match(f" {m['每'].split()[0].lower()} (?:an?|the) ", m['處'] or '') and m['每'].split()[0].lower() in ('in', 'on', 'into', 'onto') and (not re.search(_每, m['每'])):
+        return False
     return (m['又'] or '').lower() in ('', m['物'].split()[-1].lower()) and (_裝得下(m['份']) or _複數(_原形(m['份'])) in m['處'].split()) and (動 not in 字表()['只是有'] or m['每'].split()[0] == 'to' or re.match(_每, m['每'].strip()))
 _一群裡每個 = re.compile(f'(?P<每>(?i:{_每})) (?P<人>[a-z]+) (?P<在>in|on) (?P<群>(?:an?|the|his|her|their) [a-z]+) of (?P<幾>{_數}) (?P<做>[a-z][^.]*)\\.')
 _給一群裡每個 = re.compile(f'(?P<做>[A-Z][^.]*? to (?i:{_每}) (?P<人>[a-z]+)) (?P<在>in|on) (?P<群>(?:an?|the|his|her|their) [a-z]+) of (?P<幾>{_數})\\.')

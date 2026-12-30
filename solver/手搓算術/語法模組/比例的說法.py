@@ -32,6 +32,49 @@ def _數字式():
 def _寫成數字(s: str) -> str:
     from 英文拆接 import 大數字
     return _數字式().sub(lambda m: str(數詞.整數詞()[m[0].lower()]), 大數字(s))
+
+def 幾成的寫法() -> str:
+    分 = '|'.join(sorted(map(re.escape, 數詞.分母字), key=len, reverse=True))
+    幾 = '|'.join(sorted(map(re.escape, 數詞.整數詞()), key=len, reverse=True))
+    return f'(?:\\d+(?:\\.\\d+)?(?:%| percent)|\\d+/\\d+|half|(?:\\d+|{幾})[- ](?:{分}))'
+
+def _寫成分數(成: str) -> str:
+    m = re.fullmatch('([a-z]+|\\d+)[- ]([a-z]+)', 成.lower())
+    子 = m and (m[1] if m[1].isdigit() else 數詞.整數詞().get(m[1]))
+    return f'{子}/{數詞.分母字[m[2]]}' if m and 子 and (m[2] in 數詞.分母字) else 成
+
+@lru_cache(1)
+def _就是式() -> tuple:
+    是 = '|'.join(載入.表('概念/漲跌.json')['一部分是'][:-2])
+    成 = 幾成的寫法()
+    原來 = '(?:(?:the|his|her|their) original [a-z]+(?: of [a-z]+)?|what (?:he|she|they|[A-Z][a-z]+) (?:had|started with|originally had)(?: at first| originally| to begin with| at the start)?|(?:the|all the) [a-z]+ (?:that )?(?:he|she|they|there|[A-Z][a-z]+) (?:had|were|started with)(?: at first| originally| to begin with| at the start)?)'
+    數的 = re.compile(f'(?:The |These |Those )?(?:(?:remaining|leftover) )?(?P<n>\\d+) (?:(?P<樣>[a-z]+) )?(?P<物>[a-z]+)(?: (?:that are |that is )?(?:left|remaining))? (?:{是}) (?:only |exactly |just )?(?P<成>{成}) of (?P<全>[^.]+)\\.')
+    接的 = re.compile(f'(?P<誰>There|[A-Z][a-z]+) (?P<有>are|is|has|have|had) (?P<n>\\d+) (?P<物>[a-z]+) (?:left|remaining)(?: now)?(?: (?:in|on|at) (?:the|his|her|a) [a-z]+)?(?:, which|\\. (?:This|That|These|Those|They|It)(?: amount)?) (?:{是}) (?:only |exactly |just )?(?P<成>{成}) of {原來}\\.')
+    return (數的, 接的)
+
+def _留下或走掉的樣子(字: str) -> bool:
+    return 字 in ('remaining', 'leftover') or 字.startswith('un') or (詞形.動詞原形(字) or 字) != 字
+
+def 就是那幾成(題: str) -> str:
+    if not 題.isascii() or ' of ' not in 題:
+        return 題
+    數的, 接的 = _就是式()
+
+    def 接(m):
+        if m['誰'] == 'There':
+            return f"The {m['n']} {m['物']} are {_寫成分數(m['成'])} of the original {m['物']}."
+        他 = 'they' if m['誰'] == 'They' else m['誰'] if m['誰'] in ('He', 'She') else ''
+        問他 = re.search('did (he|she|they|[A-Z][a-z]+) have', 題)
+        return f"{m['誰']} {m['有']} {m['n']} {m['物']}. This is {_寫成分數(m['成'])} of the {m['物']} {他.lower() or (問他 and 問他[1]) or 'he'} had at first."
+    新 = 接的.sub(接, 題)
+    if 新 != 題:
+        return 新
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    for i, x in enumerate(身):
+        if (m := 數的.fullmatch(x)) and (not m['樣'] or _留下或走掉的樣子(m['樣'])) and re.match('(?:the|his|her|their) original\\b|the (?:total|whole)\\b', m['全']) and re.search('\\b(?:original\\w*|at first|at the start|to begin with|initial\\w*|start(?:ed)? with|before)\\b', 問):
+            身[i] = f"The {m['n']} {m['物']} are {_寫成分數(m['成'])} of {m['全']}."
+    return ' '.join([*身, 問])
 寫成數字 = _寫成數字
 
 def _切列(列: str) -> list:

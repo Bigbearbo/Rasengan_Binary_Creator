@@ -81,6 +81,9 @@ def 挑成(句: str, 位: int, 字: str) -> str:
         return ''
     return next((d['型別'] for d in 語.取欄(基本行(句), '詞') if d['位'] == str(位)), '')
 
+def 叫名字的人(句: str, 位: int, 字: str) -> bool:
+    return any((d['型別'] == '人' and d['原字'] == d['原形'] == 字 and (d['位'] == str(位)) for d in 語.取欄(基本行(句), '詞')))
+
 def 中文題(題: str) -> bool:
     return 是中文(題) and 開('中文')
 
