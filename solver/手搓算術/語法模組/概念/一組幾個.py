@@ -68,7 +68,30 @@ def 拿走一組(題: str) -> str:
     動到 = any((re.search(f'\\b(?:{單}|{組})\\b', x) for x in 中[:-1]))
     if 單 == 組 or not 動到 or (not re.search(f'(?i)\\bhow many {物}\\b', 中[-1])):
         return 題
+    from 基本.查 import 用處的字
+    剩字 = '|'.join(sorted(用處的字('剩下來')))
+    if (剩 := re.search(f'(?i)\\b(?:{剩字})\\b', 中[-1])):
+        少 = [_少了幾組(x, 單, 組) for x in 中[:-1]]
+        中 = [*少, 中[-1][:剩.end()] + '?' if 少 != 中[:-1] else 中[-1]]
     return ' '.join([f"There are {m['幾'] or m['幾2']} {物}.", f"Each {單} has {m['每']} {物}.", *中])
+
+def _少了幾組(句: str, 單: str, 組: str) -> str:
+    import 接基本行
+    import 移轉字
+    import 螺旋語 as 語
+    行 = 接基本行.基本行(句)
+    動們, 數們 = (語.取欄(行, '動'), 語.取欄(行, '數'))
+    那組 = {d['號'] for d in 語.取欄(行, '詞') if d['原形'] == 單}
+    if len(動們) != 1 or 動們[0]['情形'] != '發生' or len(數們) != 1 or (數們[0]['跟'] not in 那組) or (not 數們[0]['值'].isdigit()):
+        return 句
+    角 = 語.取欄(行, '角')
+    動到 = next((r['角色'] for r in 角 if r['誰'] in 那組 and r['角色'] in ('主', '受')), '')
+    向 = (移轉字.動詞表().get(動們[0]['原字'].lower()) or 移轉字.動詞表().get(動們[0]['原形']) or ('', ''))[1]
+    掉 = 動到 == '主' and (any((r['角色'] == '從' for r in 角)) or any((d['號'] == 動們[0]['號'] and d['修'] == 'off' for d in 語.取欄(行, '修'))))
+    if not (動到 == '受' and 向 == '失' or (掉 and 向 != '得')):
+        return 句
+    幾 = 數們[0]['值']
+    return f"{幾} {(單 + ' is' if 幾 == '1' else 組 + ' are')} removed."
 
 def _排好的和零散的(題: str) -> str:
     import 接基本行

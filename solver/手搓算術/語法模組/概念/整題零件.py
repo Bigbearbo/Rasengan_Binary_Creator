@@ -150,4 +150,4 @@ def 其實說了(旁: dict, 沒說: str) -> bool:
     return 旁['誰'] != ['買單'] or __import__('概念.買單', fromlist=['補出沒說的']).補出沒說的(旁['行們'])
 
 def 多讀到一件(旁: dict) -> bool:
-    return '哪天幾個' in 旁['誰'] or any((語.取(旁['行們'], k) for k in ('單折', '單退', '滿減'))) or any((d['多少'] == '不算' for d in 語.取欄(旁['行們'], '單費'))) or any((d['問'].endswith('淨') for d in 語.取欄(旁['行們'], '求固每')))
+    return '哪天幾個' in 旁['誰'] or any((d['怎麼算'].startswith('只算 ') for d in 語.取欄(旁['行們'], '補好'))) or any((語.取(旁['行們'], k) for k in ('單折', '單退', '滿減'))) or any((d['多少'] == '不算' for d in 語.取欄(旁['行們'], '單費'))) or any((d['問'].endswith('淨') for d in 語.取欄(旁['行們'], '求固每')))

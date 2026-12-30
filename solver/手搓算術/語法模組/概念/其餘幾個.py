@@ -83,11 +83,11 @@ def _就是要做(句: str, 料: dict) -> str:
     return 文法還原.都還沒做(f'{句} {問}').removesuffix(問).strip()
 
 def _做的是哪件(新句: str, 料: dict, 前料: dict, 起: int) -> str:
-    from . import 走一段
+    from . import 分到兩處, 走一段
     from 基本.查 import 字的用處
-    做 = next((d for d in 料['動'] if any((r['號'] == d['號'] and r['角色'] == '受' for r in 料['角'])) and int(d['位']) < 起), None)
+    做 = max((d for d in 料['動'] if any((r['號'] == d['號'] and r['角色'] == '受' for r in 料['角'])) and int(d['位']) < 起), key=lambda d: int(d['位']), default=None)
     前 = next((d for d in 前料['動'] if any((r['號'] == d['號'] and r['角色'] == '受' for r in 前料['角']))), None)
-    if not 做 or not 前 or '做完' not in 字的用處(做['原形']) or ('做完' in 字的用處(前['原形'])) or (not 新句[int(做['位']):].startswith(做['原字'])):
+    if not 做 or not 前 or (not {'做完', '大家分'} & 字的用處(做['原形'])) or ('大家分' in 字的用處(做['原形']) and 分到兩處.幾處(新句, 只看日子=True) < 2) or ('做完' in 字的用處(前['原形'])) or (not 新句[int(做['位']):].startswith(做['原字'])):
         return 新句
     位 = int(做['位'])
     return 新句[:位] + 走一段.換動詞(做['原字'], 做['原形'], 前['原形']) + 新句[位 + len(做['原字']):]
@@ -129,6 +129,7 @@ def 換(描述們: list) -> tuple:
 def 換含來源(描述們: list) -> tuple:
     來源 = []
     from 基本.查 import 用處的字
+    from . import 分到兩處
     if not any((' each other ' in f' {s.lower()} ' or {*s.lower().replace('.', ' ').replace(',', ' ').split()} & {*用處的字('其餘')} for s in 描述們)):
         return (描述們, [], [])
     料們 = [_讀(s) for s in 描述們]
@@ -139,7 +140,7 @@ def 換含來源(描述們: list) -> tuple:
         if not (段 := _哪一段(句, 料)):
             continue
         起, 迄, 物, 每 = 段
-        說快慢 = not 段[3] and (_說了多快(句, 料, 段) or _花幾天(句))
+        說快慢 = not 段[3] and (_說了多快(句, 料, 段) or _花幾天(句) or 分到兩處.幾處(句, 人也算=True) > 1)
         if not 說快慢 and (not _每在這小句(句, 料, 段)):
             continue
         if any((r['角色'] == '每' and d['號'] == r['號'] and (d['型別'] == '度量') and (d['原形'] == 物 or (說快慢 and any((__import__('單位換算').倍(d['原形'], u) for u in ('meter', 'inch'))))) for r in 料['角'] for d in 料['詞'])):
@@ -252,7 +253,7 @@ def 問那一群含依據(描述們: list, 帳: list, 問: str, 原句們=None) 
     if not 整 or any((re.search('\\d', s) and 群['名'].rstrip('s') not in s for s in 描述們)):
         return (描述們, 問, [])
     原描述 = 描述們
-    if 整['主'] and (not re.search(f"\\b{整['主']}\\b", 問)) and re.fullmatch(f"(?:An?|The) {整['主']} (?:has|had) {全} {群['名']}\\.", 整.string, re.I):
+    if 整['主'] and (not any((re.search('(?i)\\b(?:he|she|it|they)\\b', s) for s in (*描述們, 問)))) and (not re.search(f"\\b{整['主']}\\b", 問)) and re.fullmatch(f"(?:An?|The) {整['主']} (?:has|had) {全} {群['名']}\\.", 整.string, re.I):
         描述們 = [f"There are {全} {群['名']}." if s == 整.string else s for s in 描述們]
     m = re.match('^How many (?P<物>[a-z]+(?: [a-z]+)?) (?:are|were) (?:there )?(?:in|on|inside|aboard) (?P<哪>.+?)(?: in all| in total| altogether| combined)?\\?$', 問)
     if not m:

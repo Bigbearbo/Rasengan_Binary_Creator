@@ -368,6 +368,8 @@ def _寫(聽: dict, 要: str, 身: str, 問: str) -> str:
     if 要 == '久' and [向 for 向, _, _ in sorted(聽['流'])] == [-1, 1] and 滿 and (not (成 or 聽['幾'] or 小 or 聽['過'])) and re.search('(?i)\\b(?:fill|full|filled)\\b', 問) and re.search(f'(?i)\\bhow long\\b|\\btime\\b|\\b{時}s?\\b', 問):
         流 = ' '.join((f"The tank {('gains' if 向 > 0 else 'loses')} {多} {單} every {時}." for 向, 多, _ in 聽['流']))
         return f"A tank holds {滿} {單}. The tank has {有 or '0'} {單}. {流} How many {時}s does it take to fill the tank?" if 有 or 空的 else ''
+    if (要 == '久' or (要 == '空' and re.search('(?i)\\bfill\\b', 問))) and any((在問 for _, _, 在問 in 成)):
+        return ''
     if 要 == '久' and len(成) == 1 and 滿 and (len(聽['流']) == 1) and (not (有 or 聽['幾'] or 小 or 聽['過'])):
         向, 多, _ = 聽['流'][0]
         滿嗎 = bool(re.search('(?i)\\b(?:fill|full)\\b', 問))

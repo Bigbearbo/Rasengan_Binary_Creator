@@ -778,6 +778,8 @@ def _沒動詞(原):
     import 詞形
     怪 = [t.head for t in 原 if t.text.lower() in ('a', 'an') and t.dep_ == 'det' and (t.head.tag_ == 'NNS' or (t.head.pos_ == 'VERB' and t.head.dep_ == 'ROOT')) and (t.head.i > t.i + 1)]
     接數 = [t for t in 原[1:-1] if t.pos_ == 'NOUN' and 詞形.查動詞(t.text.lower()) and (原[t.i + 1].pos_ == 'NUM' or 原[t.i + 1].text == '$') and (原[t.i - 1].pos_ in ('NOUN', 'PROPN', 'ADJ'))]
+    一後 = [t for t in 原[1:-1] if t.tag_ == 'NNS' and 原[t.i - 1].text.lower() == 'one' and (原[t.i + 1].pos_ == 'NUM') and ((詞形.查動詞(t.text) or {}).get('形') == '三')]
+    怪, 接數 = (怪 + 一後, 接數 + 一後)
     if not 怪 and len(接數) == 1 and (not any((t.pos_ in ('VERB', 'AUX') and any((c.dep_ in ('nsubj', 'nsubjpass') for c in t.children)) for t in 原))):
         怪 = 接數
     動們 = [t for t in 原 if t.pos_ in ('VERB', 'AUX')]
@@ -792,7 +794,7 @@ def _沒動詞(原):
             if not d or t.text[0].isupper() or (t not in 接數 and 原[t.i - 1].pos_ in _不接動詞 and (not (t.pos_ == 'VERB' and t.i > 1)) and (not _形容詞其實是名詞(原, t)) and (not (寬 and 原[t.i - 1].pos_ == 'NUM' and (t.tag_ != 'NNS')))):
                 continue
             替 = 'got' if t.text.lower().endswith('ed') or d['形'] == '過' else 'gets' if t.text.lower().endswith('s') else 'get'
-            新文 = 骨架._剖(''.join(((替 if u.i == t.i else u.text) + u.whitespace_ for u in 原)))
+            新文 = 骨架._剖(''.join(((替 if u.i == t.i or (t in 一後 and u.text == t.text and (原[u.i + 1].pos_ == 'NUM')) else u.text) + u.whitespace_ for u in 原)))
             if len(新文) == len(原) and 新文[t.i].pos_ == 'VERB' and (新文[t.i].dep_ == 'ROOT' or 怪) and any((c.dep_ == 'nsubj' for c in 新文[t.i].children)):
                 if (新 := _抄(原, 新文, list(range(len(原))))):
                     好.append((t, 新))

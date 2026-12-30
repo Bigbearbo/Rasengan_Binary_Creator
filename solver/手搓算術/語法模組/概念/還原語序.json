@@ -102,6 +102,10 @@
  ],
  "寫法": [
   [
+   "\\bun-(?=[a-z]{3})",
+   "un"
+  ],
+  [
    "\\b(go|goes) missing\\b",
    "are lost"
   ],
@@ -428,6 +432,30 @@
  ],
  "敘述": [
   [
+   "(?:The )(?:rest|remaining (?:<詞>)) (?P<是>is|was|are|were) (?:poured|divided|split|separated|portioned|put|packed|distributed)(?: equally| evenly)? into (?P<裝><詞>) of (?P<數><數>) (?P<單>(?:liters?|gallons?|quarts?|pints?|cups?|ounces?|milliliters?|kilograms?|grams?|pounds?|kg|g|mL|L))(?: each)?",
+   "The rest {是} poured into {裝} of {數} {單}"
+  ],
+  [
+   "(?:The )(?:rest|remaining (?:<詞>)) (?P<是>is|was|are|were) (?:poured|divided|split|separated|portioned|put|packed|distributed)(?: equally| evenly)? into (?P<數><數>)-(?P<單>(?:liters?|gallons?|quarts?|pints?|cups?|ounces?|milliliters?|kilograms?|grams?|pounds?|kg|g|mL|L)) (?P<裝><詞>)",
+   "The rest {是} poured into {裝} of {數} {單}s"
+  ],
+  [
+   "The (?:final|current|closing|ending) (?:balance|count|total|number|stock|inventory) is (?P<數><數>) (?P<物>(?!dollars?\\b|cents?\\b|percent\\b)<詞>)",
+   "There are {數} {物} now"
+  ],
+  [
+   "(?P<前>.*?)(?P<一><份>) of (?P<物>(?:the|his|her|its) [a-z]+(?: [a-z]+)??)(?P<中>(?: on| in| before| after)?(?: [A-Za-z]+){0,3}?),? and (?:then )?another (?P<二><份>)(?! of)(?P<尾>(?: [^,.]*)?)",
+   "{前}{一} of {物}{中} and {二} of {物}{尾}"
+  ],
+  [
+   "(?P<前>.*?)(?P<一><份>) of (?P<物>an? (?:[a-z0-9-]+ )?(?P<頭>[a-z]+))(?P<中>(?: on| in| before| after)?(?: [A-Za-z]+){0,3}?),? and (?:then )?another (?P<二><份>)(?! of)(?P<尾>(?: [^,.]*)?)",
+   "{前}{一} of {物}{中} and {二} of the {頭}{尾}"
+  ],
+  [
+   "(?P<前>.*?)(?P<一><份>) of (?P<物>(?:the|his|her|its) <數> (?P<頭>[a-z]+))(?P<中>(?: on| in| before| after)?(?: [A-Za-z]+){0,3}?),? and (?:then )?another (?P<二><份>)(?! of)(?P<尾>(?: [^,.]*)?)",
+   "{前}{一} of {物}{中} and {二} of the {頭}{尾}"
+  ],
+  [
    "(?:It|The <詞>) (?:is|was) (?:then )?(?:refilled|topped up|filled up) with (?:another|an additional|an extra) (?P<量><數> [a-zA-Z]+)",
    "{量} are added"
   ],
@@ -488,11 +516,11 @@
    "There are {總} {物} in {群}. {份|大} of the {物} {後}"
   ],
   [
-   "(?P<前>.+? <數> (?P<物>[a-z]+s|children|people)), (?P<份><份>)(?: of (?:them|which|whom))?(?: are| were| being)? (?P<甲>(?!of\\b|are\\b)[a-z]+(?: [a-z]+)?),? and the (?:rest|others|other half|remaining ones)(?: are| were| being)? (?P<乙>[a-z]+(?: [a-z]+)?)",
+   "(?P<前>(?!Of |Out of |Among ).+? <數> (?P<物>[a-z]+s|children|people)), (?P<份><份>)(?: of (?:them|which|whom))?(?: are| were| being)? (?P<甲>(?!of\\b|are\\b)[a-z]+(?: [a-z]+)?),? and the (?:rest|others|other half|remaining ones)(?: are| were| being)? (?P<乙>[a-z]+(?: [a-z]+)?)",
    "{前}. {份|大} of the {物} are {甲}. The rest are {乙}"
   ],
   [
-   "(?P<前>.+? <數> (?P<物>[a-z]+s|children|people)), (?P<份><份>)(?: of (?:them|which|whom))?(?: are| were| being)? (?P<甲>(?!of\\b|are\\b|and\\b)[a-z]+(?: [a-z]+)?)",
+   "(?P<前>(?!Of |Out of |Among ).+? <數> (?P<物>[a-z]+s|children|people)), (?P<份><份>)(?: of (?:them|which|whom))?(?: are| were| being)? (?P<甲>(?!of\\b|are\\b|and\\b)[a-z]+(?: [a-z]+)?)",
    "{前}. {份|大} of the {物} are {甲}"
   ],
   [

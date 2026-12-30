@@ -54,6 +54,6 @@ def 只留那句(題: str) -> str:
     n = re.fullmatch(f"(?:The |Then |On [A-Z][a-z]+,? )?(?P<數>\\d+) {re.escape(m['物'])} {m['動']}\\b(?P<後>[^.\\d]*)\\.", 句)
     if not n or {*re.findall('[a-z]+', (n['後'] + ' ' + 問).lower())} & _多說 or re.search(f'\\b(?:{每})\\b', 題) or re.search('\\band\\b|\\bbut\\b', n['後']):
         return 題
-    if m['尾'] and (not {*re.findall('[a-z]+', m['尾'])} - {'the', 'his', 'her', 'their'} <= {*re.findall('[a-z]+', n['後'])}):
+    if m['尾'] and (not re.match('(?: (?:to|into|onto|from|in|on|at|by) (?:(?:the|a|an|his|her|their) )?[a-z]+)*?' + re.sub(' the ', ' (?:the|a|an|his|her|their) ', m['尾']) + '(?= [a-z]+ (?:the|a|an|his|her|their)\\b| (?:to|into|onto|from|in|on|at|by|with|without|last|this|that|yesterday|today)\\b|,|$)', n['後'])):
         return 題
     return f"There are {n['數']} {m['物']}. How many {m['物']} are there?"

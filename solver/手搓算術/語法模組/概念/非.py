@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+from fractions import Fraction
 import 移轉字
 import 螺旋語 as 語
 import 詞形
@@ -80,7 +81,8 @@ def _做了幾個(句: _句, 動: dict, 物名: str) -> tuple:
     for 角 in ('受', '主'):
         物們 = [h for h in 句.誰(動['號'], (角,)) if 句.名(h) == 物名 or (物名 == 'dollar' and 句.詞.get(h, {}).get('型別') == '錢') or (h in 句.代 and 角 == '受')]
         if (數 := [d for d in 句.數 if d['跟'] in 物們]):
-            return (數 if (群 := _其中的群(數)) is None else [d for d in 數 if d is not 群], 角 == '主')
+            群們 = [群 for h in 物們 if (群 := _其中的群([d for d in 數 if d['跟'] == h]))]
+            return ([d for d in 數 if not any((d is 群 for 群 in 群們))], 角 == '主')
     return ([], False)
 
 def _用掉(句: _句, 動: dict, 數: list, 物複: str, 主人: str, 新物: str) -> str:
@@ -137,7 +139,7 @@ def _照題(題: str) -> str:
         return 題
     import 題文正規
     *句們, 問 = 題文正規.切句(題)
-    if not 句們 or not 問.lower().startswith('how m'):
+    if not 句們 or not 問.lower().startswith('how m') or ' neither ' in 問:
         return 題
     問句 = _句(問)
     if not (讀 := _問什麼(問句)):
@@ -250,6 +252,13 @@ def _照題(題: str) -> str:
     份們 = [(句, d) for 句, _, _, 數, _ in 做 for d in 數 if d['怎麼跟'] == '其中' and 句.名(d['跟']) in 裝]
     if 份們 and (not 直說 or len(份們) > 1):
         return 題
+    整堆的 = [(句, d) for 句, _, _, 數, _ in 做 for d in 數 if d['怎麼跟'] == '其中' and '/' in d['值'] and (句.名(d['跟']) == 物名) and (not 句.樣子(d['跟']))]
+    if len(整堆的) > 1:
+        幾成 = sum((Fraction(d['值']) for _, d in 整堆的))
+        if not 直說 or len(做) > 1 or len(做[0][3]) != len(整堆的) or (幾成 > 1) or any((u['哪種'] == '其餘' for u in 做[0][0].用)):
+            return 題
+        用了 = f"{整數[0]['值']} cards" if 幾成 == 1 else f'{幾成} of the cards'
+        return f"{' '.join(整文)} Tom used {用了}. How many cards are left?"
     做 = sorted(((句, 動, 沒做, sorted(數, key=lambda d: d['怎麼跟'] != '其中'), 主) for 句, 動, 沒做, 數, 主 in 做), key=lambda x: not any((d is x[3][0] for _, d in 份們 if x[3])))
     做文 = [_用掉(句, 動, 數, 物複, 主人, 新物) for 句, 動, _, 數, _ in 做 if 數]
     if not all(做文):

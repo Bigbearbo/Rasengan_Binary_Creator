@@ -106,15 +106,23 @@ def _起初個數問的(身, 問):
         return ''
     起 = '|'.join(_表['起初'])
     名 = '|'.join(sorted((k for k in _表['就是幾個'] if k != '說明'), key=len, reverse=True))
-    m = re.fullmatch(f"(?P<誰>his|her|its|their|[A-Z][a-z]+'s) (?P<起>{起}) (?P<名>{名}) of (?:the )?(?P<物>[a-z]+(?: [a-z]+)?)", _令.sub('', q).strip(), re.I)
-    if not m:
+    q = _令.sub('', q).strip()
+    誰的 = "(?P<誰>the|his|her|its|their|(?:the [a-z]+|[A-Z][a-z]+)'s)"
+    m = re.fullmatch(f'{誰的} (?:{起}) (?P<名>{名}) of (?:the )?(?P<物>[a-z]+(?: [a-z]+)?)', q, re.I) or re.fullmatch(f'{誰的} (?:{起}) (?P<物>[a-z]+) (?P<名>{名})', q, re.I)
+    錢 = None if m else re.fullmatch(f"{誰的} (?:(?:{起}) (?:{'|'.join(_表['錢帳'])})|(?:{'|'.join(_表['錢帳'])}) (?:at first|at the start|initially|originally))", q, re.I)
+    if not m and (not (錢 and '$' in 身)):
         return ''
-    物 = m['物']
-    if 詞形.單(物.split()[-1].lower()) not in _數的物(身):
+    物 = 錢 and 'money' or m['物']
+    if m and 詞形.單(物.split()[-1].lower()) not in _數的物(身):
         return ''
-    誰 = m['誰']
+    物 = next((w for w in re.findall('[a-z]+', 身.lower()) if w != 物 and 詞形.單(w) == 物), 物)
+    誰 = (錢 or m)['誰']
+    if 誰.lower() == 'the':
+        有 = re.findall('\\b([Hh]e|[Ss]he|[A-Z][a-z]+) (?:now )?(?:has|had) (?:only )?\\$?\\d', 身)
+        誰 = 有[-1].lower() if 有 and 有[-1].lower() in ('he', 'she') else 有[-1] if 有 else ''
     主 = {'her': 'she', 'his': 'he', 'its': 'it', 'their': 'they'}.get(誰.lower(), re.sub("'s$", '', 誰))
-    return f'How many {物} did {主} have at first?'
+    頭 = 'How much money' if 錢 else f'How many {物}'
+    return f'{頭} did {主} have at first?' if 主 else f"{頭} {('was' if 錢 else 'were')} there at first?"
 
 def _名字問的(身, 問):
     q = 問.strip().rstrip('?.').strip()

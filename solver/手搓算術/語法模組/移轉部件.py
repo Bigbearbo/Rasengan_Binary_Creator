@@ -298,6 +298,8 @@ class 句料(查行):
                 return (v['原形'], '失')
             if any((x != '空' and self.型別(x) == '車' for x in self.誰(v['號'], '主'))):
                 return (v['原形'], '多了')
+        if v['原形'] in 字['收進來'] and self.誰(v['號'], '主') == ['空'] and (not self.誰(v['號'], '到')) and (not self.誰(v['號'], '從')):
+            return (v['原形'], '多了')
         if v['原形'] in 字['新的才是進來'] and self.誰(v['號'], '主') == ['空'] and (not self.誰(v['號'], '到')) and (not self.誰(v['號'], '從')) and any((m['修'].lower() in ('new', 'additional') for x in 受 for m in self.修.get(x, []))):
             return (v['原形'], '多了')
         if v['原字'].isascii() and ((類 := self.類.get(v['號'])) == '做出' or v['原形'] in 字['拿原來的去做'] or 類 == '做') and (變成 := [r for r in self.角.get(v['號'], []) if r['依據'].lower() in (('into', 'onto', 'on') if 類 != '做' or v['原形'] in 字['拿原來的去做'] else ('onto',)) and self.型別(r['誰']) != '時間']):

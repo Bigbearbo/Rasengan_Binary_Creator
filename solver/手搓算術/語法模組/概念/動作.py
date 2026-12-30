@@ -58,7 +58,7 @@ def 做出來的(原形: str, 物: str) -> bool:
         圖 = ('picture.n.01', 'photograph.n.01', 'drawing.n.01', 'painting.n.01')
         影 = ('video_recording.n.01', 'movie.n.01', 'video.n.01')
         聲 = ('song.n.01', 'recording.n.01', 'sound_recording.n.01')
-        類 = 圖 if 原形 == 'draw' else 圖[:2] + 影
+        類 = 圖 + ('drawing.n.02', 'artwork.n.01') if 原形 == 'draw' else 圖[:2] + 影
         if 原形 == 'record':
             類 += 聲
         return 有上位(wn.synsets(物, 'n')[:3], 類)

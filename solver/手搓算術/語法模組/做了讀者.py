@@ -12,7 +12,7 @@ _沒指誰 = {'nobody', 'somebody', 'someone', 'everyone', 'everybody', 'anyone'
 def _塊(t) -> tuple:
     t = _一群(t)
     前 = [c for c in t.children if c.i < t.i and c.dep_ in ('compound', 'amod')]
-    return (min([c.idx for c in 前] + [t.idx]), t.idx + len(t.text))
+    return (min([c.idx for c in 前] + [t.idx]), t.idx + len(t.text.rstrip('.')))
 
 def _一群(t):
     if t.text.lower() in 字表()['一群的字']:

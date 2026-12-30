@@ -139,6 +139,8 @@ def 認數(句, 文, 行們):
             跟, 怎 = (號(字), '倍')
         if (那 := re.match('(?i) (?:times )?(that|this)(?= (?:on|in|at|to)\\b| ?[.,])', 句[n.迄:])) and (n.種類 == '倍數詞' or ' times ' in 那[0]) and ((字 := next((t for t in 文 if t.idx == n.迄 + 那.start(1)), None)) is not None):
             跟, 怎 = (號(字), '倍')
+        if n.種類 == '倍數詞' and 句[n.起:n.迄].lower() != 'half' and (那 := re.match('(?i) (that|this) (?:many|much|amount|number)\\b', 句[n.迄:])) and ((字 := next((t for t in 文 if t.idx == n.迄 + 那.start(1)), None)) is not None):
+            跟, 怎 = (跟 or 號(字), '倍')
         if n.種類 == '倍數詞' and 跟 and re.match(' the [a-z]+ of\\b', 句[n.迄:]) and (句[n.起:n.迄].lower() != 'half'):
             怎 = '倍'
         if not 跟 and n.迄 < len(句) and (句[n.迄] == '-') and ((後 := next((t for t in 文 if t.idx > n.迄 and 號(t) in 有), None)) is not None):

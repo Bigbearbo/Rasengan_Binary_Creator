@@ -30,6 +30,8 @@ def _數日子(時: str) -> str:
 def _往哪(片: str) -> int:
     if re.search('(?i)\\b(?:off|out|away)\\b(?! of (?:the |her |his )?(?:bank|savings))', 片) and (not re.search('(?i)\\b(?:in|into|onto|sets? aside)\\b', 片)):
         return -1
+    if re.search('(?i)\\b[a-z]+s? in (?=\\d)', 片):
+        return 1
     多, 少 = (_有('多的', 片), _有('少的', 片))
     if bool(多) != bool(少):
         return 1 if 多 else -1
@@ -127,6 +129,8 @@ def 照題(題: str) -> str:
         聽['起'] = '0'
     if not 聽 or not 聽['起'] or (not 聽['到']) or (not 1 <= len(聽['變']) <= 2) or (len(聽['單']) != 1) or (len(聽['質']) > 1) or (len(聽['時']) != 1):
         return 題
+    if float(聽['起']) > float(聽['到']) and all((向 > 0 for 向, _ in 聽['變'])) and re.search(f"(?i)\\bholds? {re.escape(聽['起'])}\\b", 身):
+        聽['起'] = '0'
     時, 單 = (聽['時'].pop(), 聽['單'].pop())
     問時 = re.search(f'(?i)\\b{_時()}s\\b', 問)
     if 問時 and 問時['時'].lower() != 時:
@@ -324,6 +328,9 @@ def _幾倍(句: str):
         return Fraction(數詞.倍數詞[m[1].lower() + 'e'])
     return _每次幾成(句)
 _副詞 = {'annually': 'year', 'yearly': 'year', 'monthly': 'month', 'weekly': 'week', 'daily': 'day', 'hourly': 'hour'}
+
+def 多久一次(字: str) -> str:
+    return _副詞.get(字.lower(), '')
 
 def _每次幾成(句: str):
     from fractions import Fraction

@@ -457,6 +457,11 @@ class 移轉(一種):
         if not 來空 and (看.動詞(f) == 'add' or (f[3] == '外' and any((看.動詞(f) in 們 for 們 in 移轉字.字['送進來'].values())))) and (本來 := self._說過有的(f[5], 前, 帳)):
             return [(p, 因) for p, 因 in 本來.items() if p not in 自己]
         有 = {p: f'{g[1]} 有這樣東西' for g in 前 for 主, o in [*看.帳格(g), *事實_容量.當作有(g, 看)] if _同物(帳, f[5], o) or _同物(帳, o, f[5]) or 是誰的.算在裡面(f[5], o, 帳.提過) or 是誰的.說過在裡面(f[5], o, 帳) or ('/' in str(f[6]) and 是裝著的那種(f[5], o, 帳)) for p in 帳.可能是(主) if p in 帳.提過}
+        在們 = [d for d in 語.取欄(帳.行們, '歸') if d['代號'] == f[1] and d['哪種'] == '在哪'] if 來空 else []
+        這句 = next((x for x in 帳.行們 if x.startswith(f"句｜{f[1][1:].split('.')[0]}｜")), '')
+        是那裡 = lambda p: any((看.叫(p).lower() == d['值'].lower() or re.search(f"(?:｜|、){p}=[^、]*@{re.escape(d['依據'].rpartition('@')[2])}(?:、|$)", 這句) for d in 在們))
+        if len((處 := [p for p in 有 if p not in 自己 and 是那裡(p)])) == 1:
+            return [(處[0], '寫明是那裡的那些')]
         if 來空 and 自己 & {*有}:
             return [('外', '收的人自己也有，沒說是誰給的')]
         有 = {p: 因 for p, 因 in 有.items() if p not in 自己}
@@ -786,6 +791,8 @@ class 移轉(一種):
         if (日 := 看.哪天(要)):
             if 中 and (not all(天)):
                 return (None, (題目沒說 if any(天) and (not any((日 <= d for d in 天))) else str)(f"有的沒說是哪一天，不知道算不算 {'、'.join(sorted(日))} 的"))
+            if (合 := [f for f, d in zip(中, 天) if 看.只知道一共(日, d)]):
+                return (None, 題目沒說(f"{合[0][6]} 是那幾天一共，{'、'.join(sorted(日))} 幾個沒說"))
             中, 天 = ([f for f, d in zip(中, 天) if 日 <= d], [])
         中, 因 = 看.為了哪個的(要, 中)
         if 因:

@@ -560,10 +560,16 @@ def 上班到下班(句: str) -> list:
     return [(f"{m['誰']} {動} from {m['起']} to {m['止']}{m['尾']}{('' if (m['止'] + m['尾']).endswith('.') else '.')}", [])]
 
 def 兩段時間(句: str) -> list:
+    import 拆兩句
     鐘 = '\\d{1,2}(?::\\d\\d)?(?: ?[ap]\\.?m\\.?)?'
     段 = f'from {鐘} (?:to|until|till) {鐘}'
-    m = re.match(f'^(?P<前>[^,\\d]+?) (?P<甲>{段}),? and (?:then )?(?:again )?(?P<乙>{段})(?: again)?\\.?$', 句)
-    return [(f"{m['前']} {m['甲'].rstrip('.')}.", []), (f"{m['前']} {m['乙'].rstrip('.')}.", [])] if m else []
+    m = re.match(f'^(?P<前>[^,\\d]+?)(?P<又> again)? (?P<段們>{段}(?:(?:,? and |, )(?:then )?(?:again )?{段})*)(?P<再> again)?\\.?$', 句)
+    if not m:
+        return []
+    們 = [(m.start('段們') + x.start(), m.start('段們') + x.end()) for x in re.finditer(段, m['段們'])]
+    if len(們) < 2 and (not m['又']) and (not m['再']):
+        return []
+    return 拆兩句.寫(句, *([m.span('前'), ' ', 位] for 位 in 們))
 
 def 從幾點到幾點(句: str) -> list:
     import 拆兩句

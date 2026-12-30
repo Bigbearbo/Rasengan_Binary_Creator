@@ -110,6 +110,28 @@ def _問另外那個(要, 看) -> bool:
     from 基本 import 查
     return any((格 in ('主', '來') and str(字).lower().split()[:1] and (str(字).lower().split()[0] in 查.用處的字('其餘')) and (not str(字).lower().endswith('s')) for 格, _, 字 in 看.文們(要)))
 
+def _問的已經說了(合的: set, 事們: list, 要: list, 看, 做, 人) -> list:
+    import 是誰的
+    from 基本 import 查
+    if 要[0] != '移轉' or 看.哪天(要) or 看.在哪(要):
+        return []
+    句 = lambda g: int(re.sub('\\D.*', '', g[1][1:]) or 0)
+    錢 = lambda x: x in 看.提過 and 看.提過[x].類 == '錢'
+    f = next((f for f in 事們 if f[0] == '移轉' and (做(f), str(f[6])) in 合的 and (人(f) == 人(要)) and (f[5] == 要[5]) and (not 看.哪天(f)) and re.fullmatch('\\d+(?:\\.\\d+)?', str(f[6]))), None)
+    花 = 查.動作是('付錢')
+    if f is None or (做(f) != 做(要) and (not (錢(f[5]) and 做(f) in 花 and (做(要) in 花)))):
+        return []
+    前 = [g for g in 事們 if 句(g) < 句(f)]
+    if 錢(f[5]):
+        買的 = [g for g in 前 if g[0] == '移轉' and g[3:5] == f[3:5][::-1] and (做(g) in 查.動作是('買'))]
+        價 = [g for g in 前 if g[0] == '率' and 錢(g[5]) and (g[4] in {x[5] for x in 買的})]
+        裡 = 買的 + 價 + [g for g in 前 if g[0] == '移轉' and 人(g) == 人(f) and (g[5] == f[5]) and (做(g) in 花)]
+        return [g for g in 事們 if not any((g is x for x in 裡))] if 價 else []
+    同 = [g for g in 前 if g[0] == '移轉' and 人(g) == 人(f) and (做(g) == 做(f)) and (g[5] == f[5] or 看.同類(f[5], [g[5]]) or 看.算是(f[5], g[5]) or 是誰的.小類(看.叫(g[5]), 看.叫(f[5])))]
+    if not 同 or any((not re.fullmatch('\\d+', str(g[6])) for g in 同)) or (和 := sum((int(g[6]) for g in 同))) > F(str(f[6])) or (len(同) > 1 and 和 != F(str(f[6]))):
+        return []
+    return [g for g in 事們 if not any((g is x for x in 同))]
+
 def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> list:
     幾個 = lambda 句, 要合: _做了幾個(接基本行.基本行(句), 要合)
     if 接基本行.部件們() and (有合 := {x for 句 in 描述 for x in _做了幾個(接基本行.基本行(句), True, True)}):
@@ -120,6 +142,8 @@ def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> li
     做 = lambda f: 看.原形(看.動詞(f)) if f[0] == '移轉' else 看.原形(f[4])
     人 = lambda f: f[3:5] if f[0] == '移轉' else f[3:4]
     算進去 = lambda g, f: all(({*str(x).split('+')} <= {*str(y).split('+')} for x, y in zip(人(g), 人(f))))
+    if (說了 := _問的已經說了(合的, 事們, 要, 看, 做, 人)):
+        return 說了
     for k, f in enumerate(事們):
         if f[0] not in ('做量', '移轉') or (做(f), str(f[6])) not in 合的:
             continue

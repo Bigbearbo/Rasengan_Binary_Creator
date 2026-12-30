@@ -5,7 +5,9 @@ from collections import namedtuple
 import 數
 import 詞形
 import 詞形通用
+import 螺旋語 as 語
 from 基本.查 import 字式, 字的用處
+from 接基本行 import 基本行
 批 = namedtuple('批', '頭 幾 盒 裝幾 物')
 _幾 = '\\d+|[A-Za-z]+(?:-[a-z]+)?'
 _每 = f"(?i:{字式('每一個')})"
@@ -84,6 +86,12 @@ def _叫清楚(句: str, 們: list) -> str:
 _一盒另一盒 = re.compile(f'^(?:One|The first|The small|The smaller|The big|The bigger|The larger|A) (?P<盒>[a-z]+) {_裝} (?P<甲>{_幾}) (?P<物>{_物})(?:,? (?:and|while) |\\. )(?:[Tt]he other|[Aa]nother|[Tt]he second|[Tt]he bigger|[Tt]he big|[Tt]he larger|[Tt]he smaller|[Tt]he small)(?: (?P<盒二>[a-z]+))? {_裝} (?P<乙>{_幾})(?: (?P<物二>{_物}))?\\.$')
 _有兩盒 = re.compile(f'^(?P<主>{_頭}) (?:two|2) (?P<盒>[a-z]+)(?: of (?P<物>{_物}))?\\.$')
 
+def _說的是幾個(句: str) -> bool:
+    行們 = 基本行(句)
+    比 = {d['位'] for d in 語.取欄(行們, '字') if d['級'] == '比較'}
+    數行 = 語.取欄(行們, '數')
+    return not any((d['乘'] or d['怎麼跟'] == '倍' for d in 數行)) and (not any((d['位'] in 比 and d['號'] in {x['跟'] for x in 數行} for d in 語.取欄(行們, '修'))))
+
 def _單獨一盒(身: list, 問: str) -> str:
     for i in range(len(身)):
         for 幾句 in (1, 2):
@@ -99,6 +107,8 @@ def _單獨一盒(身: list, 問: str) -> str:
     前 = _有兩盒.match(身[i - 1]) if i == 1 else None
     後 = 身[i + 幾句:]
     if not 甲 or not 乙 or 甲 == 乙 or (i > 1) or (i == 1 and (not 前)) or (前 and 詞形.單(前['盒']) != 盒) or (m['盒二'] and 詞形.單(m['盒二']) != 盒) or (m['物二'] and 詞形.單(m['物二'].split()[-1]) != 詞形.單(m['物'].split()[-1])):
+        return ''
+    if not all((_說的是幾個(s) for s in 身[i:i + 幾句])):
         return ''
     第一, 第二 = (身[i].split()[1] if 身[i].startswith('The ') else 'first', 'second')
     if not re.match('(?:One|The first) ', 身[i]):

@@ -191,7 +191,7 @@ class 份(一種):
             raise 分不清(f'{壞[5]} 的還算不算剩下的，沒說')
         事們, 份們, 要 = _走的都不在了(事們, 份們, 走光, 要, 看)
         群們 = dict.fromkeys(((f[3], f[4]) for f in 份們))
-        要 = _換成同一句話(_剩的是沒做的(要, 份們, 看), 份們, 看)
+        要 = _換成同一句話(_剩的是沒做的(_另一半裡沒有的(要, 份們, 看), 份們, 看), 份們, 看)
         事們, 要 = _群在別處(*_買來的那群(事們, 群們, 要, 看), 看.提過)
         事們, 要 = _分了再分(事們, [f for f in 事們 if f[0] == '份'], 要, 看)
         份們 = [f for f in 事們 if f[0] == '份']
@@ -824,9 +824,23 @@ def _說的就是那幾種(事們: list, 要: list, 看) -> list:
         raise 分不清(題目沒說(f"除了 {'、'.join(說的)}，別種有幾個沒說"))
     return ['量', *要[1:3], 主, 們[0], 'x'] if len(們) == 1 else ['加總', *要[1:3], 'x', ['部', *(f'{主}.{o}@{要[2]}' for o in 們)]]
 
+def _另一半裡沒有的(要, 份們, 看):
+    if 要[0] != '份' or not _非(要) or (not (m := re.fullmatch('(?i)([a-z]+) nor ([a-z]+)', str(要[5])))):
+        return 要
+    from 常識 import un
+    from 集合讀者 import 字表
+    尾 = lambda o: _單(看.叫(o).lower().split()[-1])
+    for 甲, 乙 in ((m[1].lower(), m[2].lower()), (m[2].lower(), m[1].lower())):
+        有乙 = [f for f in 份們 if str(f[5]).lower() == 乙]
+        if len(有乙) == 1 and (f := 有乙[0])[4] != 要[4] and (f[4] in 看.提過) and (not _非(f)) and (尾(f[4]) == 尾(要[4])) and ((種 := 看.提過[f[4]].字.lower().split()[0]) in 另一半(甲) or un.正面(種) == 甲 or any(({種, 甲} == {*x} for x in 字表()['反面']))):
+            return [*要[:4], f[4], f[5], *要[6:]]
+    return 要
+
 def _兩種都不是(事們, 份們, 要, 看) -> tuple:
     if 要[0] != '份' or not _非(要) or (not (m := re.fullmatch('(?i)([a-z]+) n?or ([a-z]+)', str(要[5])))):
         return (事們, 份們, 要)
+    同樣 = [f for f in 份們 if f[3:5] == 要[3:5] and _非(f) and (f[6] == '其餘') and (str(f[5]).lower() == str(要[5]).lower())]
+    事們, 份們 = ([f for f in 事們 if f not in 同樣], [f for f in 份們 if f not in 同樣])
     我的 = [f for f in 份們 if f[3:5] == 要[3:5]]
     比的 = {看.提過[x].字.lower().split()[0] for f in 事們 if f[0] == '比物' for x in f[4:6] if x in 看.提過}
     末 = _單(看.叫(要[4]).lower().split()[-1])
@@ -835,7 +849,8 @@ def _兩種都不是(事們, 份們, 要, 看) -> tuple:
     首 = lambda x: x.split()[0]
     if not 問的 <= {首(x) for x in 說過} or any((_非(f) for f in 我的)) or (比的 and {首(x) for x in 比的} - 問的):
         raise 分不清(f'不是 {m[1]} 也不是 {m[2]} 的有哪些，前面說的對不上')
-    if not _不會重疊(f'{m[1]} {看.叫(要[4])}', f'{m[2]} {看.叫(要[4])}'):
+    從剩的 = any((首(f[5].lower()) in 問的 and _說是剩下的(f, 看) for f in 我的))
+    if not 從剩的 and (not _不會重疊(f'{m[1]} {看.叫(要[4])}', f'{m[2]} {看.叫(要[4])}')):
         raise 分不清(題目沒說(f'{m[1]} 和 {m[2]} 可能重疊，沒說'))
     別的 = [f for f in 我的 if 首(f[5].lower()) not in 問的]
     新 = ['份', f'{要[1]}餘', 我的[0][2] if 我的 else 要[2], *要[3:5], 'other', '其餘']

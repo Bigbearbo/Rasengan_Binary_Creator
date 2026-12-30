@@ -31,7 +31,9 @@
   "Leaving out",
   "Except for",
   "Apart from",
-  "Aside from"
+  "Aside from",
+  "Other than",
+  "Ignoring"
  ],
  "不是全部": "Not (?:all(?: of)?|every(?: one of)?) (?:them|(?:the |his |her )?(?:(?P<幾>\\d+) )?(?P<物>[a-z]+))(?: (?:on|in|at) the [a-z]+)? (?:is|are|was|were) [a-z]+",
  "不是全部的說明": "只說不是全部，幾個沒說：後面另外寫了幾個（6 are off），這句就不用；裡面有數（Not all of the 20 lights are on）→ 留下 There are 20 lights。",

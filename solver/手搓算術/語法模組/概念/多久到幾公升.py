@@ -2,6 +2,7 @@
 from __future__ import annotations
 from fractions import Fraction as F
 import 螺旋語 as 語
+import 詞形
 
 def 量水的(字: str) -> bool:
     from 事實_進出 import 是容量
@@ -52,6 +53,35 @@ def 問(問句: str, 描述: list) -> str:
     空著開始 = any(('裡面沒東西' in 字的用處(d['原字'].lower()) for d in 語.取欄(行, '字')))
     return f"How many {時.pop()}s does it take to {('gain' if 空著開始 else 'reach')} {到[0]['原字']} {詞[到[0]['跟']]['原字']}?"
 
+def 問到幾成(問句: str, 行們: list) -> str:
+    import 基本
+    from 基本.查 import 字的用處
+    from 看表 import 指揮帳
+    if not 問句.isascii() or not 問句.endswith('?'):
+        return 問句
+    行 = 基本.讀(問句)
+    詞, 字 = ({d['號']: d for d in 語.取欄(行, 種)} for 種 in ('詞', '字'))
+    數 = [n for n in 語.取欄(行, '數') if n['值'] != 'x' and '一個' not in 字的用處(n['原字'].lower())]
+    幾 = [n for n in 語.取欄(行, '數') if n['值'] == 'x']
+    時 = {詞[n['跟']]['原形'] for n in 幾 if n['跟'] in 詞 and 詞[n['跟']]['型別'] == '時間'}
+    if not 幾 or (not 時 and {n['原字'].lower() for n in 幾} != {'how long'}):
+        return 問句
+    成們 = [F(n['值'].rstrip('*')) for n in 數 if _是數(n['值'].rstrip('*'))] or [F(1, 2) for m in 語.取欄(行, '修') if '到一半' in 字的用處(m['修'].lower())]
+    動們 = {d['原形'] for d in 語.取欄(行, '動')} - {'take'}
+    尾 = {d['原字'].lower() for d in (*字.values(), *詞.values())}
+    if len(成們) != 1 or len(數) > 1 or (not 0 < 成們[0] < 1) or (not 動們 <= {'be', 'fill', 'reach', 'become', 'get'}) or (not ('fill' in 動們 or 尾 & {'full', 'filled', 'capacity', 'empty'})):
+        return 問句
+    帳 = 指揮帳(行們)
+    限 = {(f[3], str(f[6]), 帳.提過[f[5]].字) for f in 帳.事實 if f[0] == '率' and ['性質', '上限'] in f and _是數(f[6]) and (f[5] in 帳.提過) and (f[3] in 帳.提過)}
+    流 = {f[6] for f in 帳.事實 if f[0] == '做率' and 量水的(_水單(f[5]))}
+    if len(限) != 1 or not 流:
+        return 問句
+    _, 滿, 單 = 限.pop()
+    迄 = F(滿) * (1 - 成們[0] if 'empty' in 尾 else 成們[0])
+    if any((迄.denominator % p == 0 for p in (3, 7, 11, 13))):
+        return 問句
+    return f"How many {next(iter(時), '') or 詞形.單(流.pop())}s does it take to reach {(迄.numerator if 迄.denominator == 1 else float(迄))} {單}?"
+
 def 問流了多少(問句: str) -> bool:
     import 基本
     from 基本.查 import 字的用處
@@ -68,6 +98,11 @@ def _有多少(桶: str, 事們: list, 看, 要到=None) -> F | None:
     if not 們 and 要到 is not None:
         們 = [v for f in 事們 if f[0] == '裝載' and f[3] == 桶 and (f[4] != '外') and _是數(f[5]) and ((v := F(str(f[5]))) < 要到)]
     return 們[0] if len(set(們)) == 1 else None
+
+def _說的是裝得下(f, 看) -> bool:
+    import 基本
+    哪一句 = getattr(看.帳, '哪一句', None)
+    return 哪一句 is not None and any((d['原形'] == 'hold' and d['時態'] != '過去' for d in 語.取欄(基本.讀(哪一句(f)), '動')))
 
 def _是數(v) -> bool:
     try:
@@ -98,7 +133,12 @@ def 算(要, 事們, 看) -> tuple | None:
     if (沒 := 做.不知進出(事, 看)):
         return (None, 沒)
     迄, 淨多 = (F(str(到[0][6])), '淨多出來' in 字的用處(看.原形(要[4])))
-    起 = F(0) if 淨多 else _有多少(桶, 事, 看, 迄)
+    當滿的 = [f for f in 事 if f[0] == '量' and f[3] == 桶 and _是數(f[5]) and (F(str(f[5])) > 迄) and _說的是裝得下(f, 看)] if {*進出} == {1} else []
+    起 = F(0) if 淨多 or 當滿的 else _有多少(桶, 事, 看, 迄)
+    最多 = {F(str(f[6])) for f in 事 if f[0] == '率' and f[3] == 桶 and (['性質', '上限'] in f) and _是數(f[6])}
+    if 起 is None and len(最多) == 1 and (len({*進出}) == 1):
+        起 = F(0) if 進出[0] == 1 else 最多.pop()
+        看.記下(f"{看.叫(桶)} 一開始是{('滿' if 起 else '空')}的", f"只往{('外' if 起 else '裡')}流，又沒說裡面本來有多少")
     if 起 is None:
         return (None, 題目沒說(f'{看.叫(桶)} 一開始有多少，沒說')) if len(set(進出)) > 1 else None
     單 = _水單(到[0][5])

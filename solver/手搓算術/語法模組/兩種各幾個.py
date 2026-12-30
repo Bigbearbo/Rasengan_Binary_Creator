@@ -71,6 +71,8 @@ def _幾(問一題, 題: str):
         return None
 
 def _已知一種(身: list, 問: str, 問一題) -> str:
+    if not re.search('(?i)\\bhow many\\b|\\bnumber of\\b', 問):
+        return ''
     文 = re.sub(f'\\bthe balance pays for {_錢}[- ]([a-z]+ [a-z]+)', 'and some \\2 at $\\1', ' '.join(身))
     價 = {}
     for m in re.finditer(f'((?:[A-Za-z]+ ){{1,2}})(?:costs?|at|for|are|sells? for) {_錢}(?: each| apiece)?', 文):

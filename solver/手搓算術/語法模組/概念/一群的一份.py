@@ -45,6 +45,33 @@ def 全部有多少(題: str) -> str:
         return 題
     return _全部(*句們) or 題
 
+def 剩的占原來(題: str) -> str:
+    import 接基本行
+    import 載入
+    import 題文正規
+    from 基本.查 import 用處的字
+    if 接基本行.中文題(題) or not {*re.findall('[a-z]+', 題.lower())} & 用處的字('剩下來'):
+        return 題
+    *身, 問 = [x.strip() for x in 題文正規.切句(題) if x.strip()] or ['']
+    問的 = 載入.表('問什麼.json')
+    原 = re.compile(f"\\b(?:{'|'.join([*問的['起初'], *載入.表('少算了一筆.json')['問原來']])})\\b")
+    if not 身 or not 問.endswith('?') or (not 原.search(問)):
+        return 題
+    行們 = [list(接基本行.基本行(x)) for x in 身]
+    數們 = [(k, d) for k, 行 in enumerate(行們) for d in 語.取欄(行, '數') if re.search('\\d', d['值'])]
+    幾們, 成們 = ([x for x in 數們 if x[1]['值'].isdigit()], [x for x in 數們 if '/' in x[1]['值']])
+    if len(數們) != 2 or len(幾們) != 1 or len(成們) != 1:
+        return 題
+    (k, 幾), (j, 成) = (幾們[0], 成們[0])
+    前, 後 = (身[j][:int(成['位'])], 身[j][int(成['位']) + len(成['原字']):])
+    物 = next((d['原字'] for d in 語.取欄(行們[k], '詞') if d['號'] == 幾['跟']), '')
+    是 = {d['原形'] for d in 語.取欄(行們[j], '動') if int(d['位']) < int(成['位'])} <= {'be', 'have', 'represent', 'equal', 'make'} and re.search('\\b(?:is|are|was|were|represents?|represented|equals?|makes? up)(?: only| exactly| just)? $', 前)
+    if not 物 or not 是 or (not 後.startswith(' of ')) or (not 原.search(後)) or (k > j) or (not {*re.findall('[a-z]+', 身[k].lower())} & 用處的字('剩下來')):
+        return 題
+    if 物.lower() not in 問.lower() and (not any((re.search(f'\\b{名}\\b', 問) for 名 in 問的['就是幾個']))):
+        return 題
+    return f"{幾['值']} {物} are {成['值'].rstrip('*')} of the {物}. How many {物} were there at first?"
+
 def _同一筆錢(句們: list) -> str:
     if len(句們) != 3:
         return ''

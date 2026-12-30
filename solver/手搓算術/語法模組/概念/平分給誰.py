@@ -215,6 +215,9 @@ def _沒說拿幾個分(身: list, 問: str) -> str:
 
 def 照題(題: str) -> str:
     import 題文正規
+    from 概念 import 分到兩處
+    if 分到兩處.問的是其中一處(題):
+        return 題
     if 題.isascii() and re.search('\\b(?:equally|evenly)\\b', 題):
         *身, 問 = 題文正規.切句(題) or ['']
         if (少 := _沒說拿幾個分(身, 問)):

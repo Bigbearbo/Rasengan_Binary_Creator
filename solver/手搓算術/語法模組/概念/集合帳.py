@@ -1337,7 +1337,7 @@ class 記:
         那時 = lambda 看, b: any((字 <= 有 and 依 == 他 for 字, 依 in 問時 for 有, 他 in _哪時(看, b)))
         if any((依 for _, 依 in 問時)) and (not any((那時(看, w['號']) for _, 看, w in self.做過))):
             raise 不懂('問的是哪個時候以前、以後，不會')
-        和 = []
+        和, 說過 = ([], set())
         for j, 看, w in self.做過:
             b = w['號']
             if 類 == '拿到' and 看.類.get(b) == '交出去' and 問主 & {id(c) for x in 看.誰(b, '到') for c in self.本.說到.get((j, x), [])}:
@@ -1351,12 +1351,16 @@ class 記:
                 continue
             if 問主 and (not 誰做 <= 問主):
                 raise 不懂('那件事是幾個人一起做的，只問其中一個')
+            說過 |= 誰做
             if len(誰做) > 1 and 看.有字 & {'both', 'each', 'apiece'}:
                 raise 不懂(f"{w['原字']}的是一人一份還是一起，看不出來")
             if 問到 and (not {id(c) for x in 看.誰(b, '到') for c in self.本.說到.get((j, x), [])} & 問到) or (問時 and (not 那時(看, b))):
                 continue
             if 問時 and len(看.誰(b, '受')) > 1 and any(({*d['號們'].split('、')} <= {*看.誰(b, '時')} for d in 看.全部('並列'))):
                 raise 不懂('好幾天、好幾個數，哪天是哪個還沒配')
+            天們 = [r['依據'] for r in 看.角.get(b, []) if r['角色'] == '時']
+            if 問時 and any((天們.count(介) > len(問時) for 介 in {*天們})):
+                raise 不懂(f"{w['原字']} 的是那幾天一共，只問其中一天")
             for x in 看.誰(b, '受'):
                 if (j, x) in self.做的數:
                     原, _, 幾個 = self.做的數[j, x]
@@ -1375,6 +1379,8 @@ class 記:
                     raise 不懂(f"那次{w['原字']}的 {原} 算不算、有幾個，看不出來")
                 if 樣 <= 有樣:
                     和.append(int(幾[0]))
+        if len(問主) > 1 and 和 and 問主 - 說過:
+            raise 不懂('問的人裡，有人那件事做了幾個沒說')
         return sum(和) if 和 else None
 
     def 外面(self, c: 卡) -> list:

@@ -2,7 +2,7 @@
 from fractions import Fraction
 import 事實_容量
 import 事實_結果
-from 事實種類 import 一種, 分不清, 拿, 登記
+from 事實種類 import 一種, 分不清, 拿, 登記, 題目沒說
 from 讀者寫行 import 字表
 _有 = '有'
 
@@ -178,6 +178,8 @@ class 目標(一種):
         if 要[0] == '做量' and 要[3] == f[3] and (看.原形(str(要[4])) == 看.原形(str(f[6]))) and any((g[0] == '做量' and g[3] == f[3] and str(g[6]).isdigit() for g in 看.同問)):
             return None
         from 事實_做量 import 單位長時 as _哪種
+        if 要[0] == '移轉' and str(要[6]) == 'x' and any(('+' in str(x) and str(f[3]) in str(x).split('+') for x in 要[3:5])) and (not any((g[0] == '移轉' and g[1] != 要[1] and (str(f[3]) in {p for x in g[3:5] for p in str(x).split('+')}) for g in 說的))):
+            raise 分不清(題目沒說(f'{看.叫(f[3])} 只說想要，做了沒有、做幾個沒說'))
         同物 = lambda 甲: _哪種(看.叫(str(甲)))[0] == _哪種(看.叫(str(f[4])))[0]
         做了幾個 = [str(g[-1]) for g in 說的 if g[0] == '做量' and g[3] == f[3] and 同物(g[5]) or (g[0] == '移轉' and g[4] == f[3] and 同物(g[5])) or (g[0] == '量' and g[3] == f[3] and 同物(g[4]))]
         if 要[0] in ('做率', '做量') and len(做了幾個) > 1 and all((x.isdigit() for x in 做了幾個)) and (str(f[5]) == str(sum(map(int, 做了幾個)))):

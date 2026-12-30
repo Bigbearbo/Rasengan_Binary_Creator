@@ -164,6 +164,8 @@ def 是句號(q, i, 全小寫=None):
         return False
     if 詞 in ('a.m', 'p.m') and _光有時候.search(q[:i]):
         return False
+    if 詞 in ('a.m', 'p.m') and 下.islower() and (頭 := re.findall('(?:^|[.?!]\\s+)([A-Z][a-z]+)', q[:i])) and (頭[-1] in ('How', 'What', 'When', 'If', 'Which', 'For')):
+        return False
     if _句首樣.match(下):
         return True
     if (全小寫 or re.fullmatch('[a-z]{4,}', 原詞)) and 下.islower() and (詞 not in 可結尾縮寫):

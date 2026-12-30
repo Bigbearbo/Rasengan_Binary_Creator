@@ -448,7 +448,7 @@ def _換得進去(m) -> bool:
 def _放(動: str) -> bool:
     from 基本.查 import 動作類
     原 = 詞形.動詞原形(動.lower()) or 動.lower()
-    return 動作類(原) == '放' and 原 != 'add'
+    return 動作類(原) == '放' and 原 != 'add' or 原 in 字表()['裝進去']
 
 def _平常這樣(動: str) -> bool:
     低 = 動.lower()

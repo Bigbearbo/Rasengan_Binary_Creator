@@ -162,6 +162,60 @@ def 其中一個人(題: str) -> str:
         if any((d['原形'] == 群['原形'] for 們 in 每們 for d in 們)):
             出[k] = f"{句[:int(一['位'])]}{一['原字']} {_單(群['原字'])}{句[int(群['位']) + len(群['原字']):]}"
     return ' '.join(出) if 出 != 句們 else 題
+_不是裡面的 = {'new', 'empty', 'extra', 'same', 'different', 'another', 'whole', 'entire', 'full', 'next'}
+
+def _省了什麼(句: str, 底: str) -> str:
+    import 數詞
+    import 接基本行
+    import 螺旋語 as 語
+    第 = '|'.join((w for w in 數詞.第幾字 if w))
+    句 = re.sub(f"\\b{底} (?P<幾>\\d+|{'|'.join(數詞.整數詞(百=False, 打=False))})\\b", lambda m: f'the {數詞.第幾字[n]} {底}' if (n := (int(m['幾']) if m['幾'].isdigit() else 數詞.整數詞()[m['幾']])) and n < len(數詞.第幾字) else m[0], 句)
+    行 = 接基本行.基本行(句)
+    if not re.search(f'\\b{底}\\b', 句):
+        return 句
+    for d in sorted((d for d in 語.取欄(行, '字') if d['原字'].lower() in {*第.split('|'), 'last', 'top', 'bottom', 'middle'} and any((r['誰'] == d['號'] and r['角色'] in ('到', '從', '處', '內') for r in 語.取欄(行, '角')))), key=lambda d: -int(d['位'])):
+        尾 = int(d['位']) + len(d['原字'])
+        句 = f'{句[:尾]} {底}{句[尾:]}'
+    return 句
+
+def 第幾個也是(題: str) -> str:
+    import 接基本行
+    import 題文正規
+    import 螺旋語 as 語
+    from 基本.查 import 字的用處
+    from . import 傳行
+    句們 = 題文正規.切句(題)
+    if 接基本行.中文題(題) or len(句們) < 3:
+        return 題
+    底們 = [接基本行.基本行(x) for x in 句們]
+    每 = [(k, d) for k, _ in enumerate(句們[:-1]) for _, _, r in 傳行.傳([句們[k]], 基本們=[底們[k]]).行 if 語.種類(r) == '每份' for d in 語.取欄([r], '每份')]
+    if len(每) != 1 or 每[0][1]['怎麼'] != '裝' or 每[0][1]['底幾個'] != '1' or 每[0][1]['每多久'] or (not 每[0][1]['值'].isdigit()):
+        return 題
+    k, d = 每[0]
+    詞 = {x['號']: x for x in 語.取欄(底們[k], '詞')}
+    底詞, 物詞 = (詞.get(d['底號'].split('@')[0]), 詞.get(d['物號'].split('@')[0]))
+    if not 底詞 or not 物詞 or 底詞['型別'] in ('人', '動物', '時間') or ({x['修'].lower() for x in 語.取欄(底們[k], '修') if x['號'] == 底詞['號']} - {'each', 'every', 'one'} and (not 每[0][1].get('底樣') == '')):
+        return 題
+    底 = d['底']
+    後 = [_省了什麼(x, 底) for x in 句們[k + 1:]]
+    點 = []
+    if any((re.search(f'(?i)\\b(?:one|other|another|each|every) {底}\\b|\\bthe others?\\b', x) for x in 後)):
+        return 題
+    for x in 後:
+        行 = 接基本行.基本行(x)
+        for w in 語.取欄(行, '詞'):
+            修 = [m['修'].lower() for m in 語.取欄(行, '修') if m['號'] == w['號']]
+            if w['原形'] == 底 and w['單複'] == '單' and (len(修) == 1) and (修[0] not in _不是裡面的) and (not 字的用處(修[0]) & {'其餘', '另外的', '每一個', '全部'}) and re.search(f'\\bthe {修[0]} $', x[:int(w['位'])]):
+                點.append(f'the {修[0]} {底}')
+    點 = list(dict.fromkeys(點))
+    if 點 and (not any((p in 後[-1].lower() for p in 點))) and any((r['角色'] == '共' for r in 語.取欄(接基本行.基本行(後[-1]), '角'))):
+        裡搬 = [x for x in 後[:-1] if sum((p in x.lower() for p in 點)) == 2 and {r['角色'] for r in 語.取欄(接基本行.基本行(x), '角') if r['角色'] in ('從', '到')} == {'從', '到'} and (len(語.取欄(接基本行.基本行(x), '動')) == 1)]
+        return ' '.join([*句們[:k + 1], *(x for x in 後 if x not in 裡搬)]) if 裡搬 else 題
+    if not 點 or not any((p in 後[-1].lower() for p in 點)) or any((re.match(f'(?i){p} (?:has|had|holds|contains)\\b', x) for p in 點 for x in 後[:-1])):
+        return 題
+    前 = [x for j, x in enumerate(句們[:k]) if any((w['原形'] != 底 for w in 語.取欄(底們[j], '詞')))]
+    return ' '.join([*前, *(f"{p[0].upper()}{p[1:]} has {d['值']} {(物詞['原字'] if 物詞['單複'] == '多' else 物詞['原字'])}." for p in 點), *後])
+第幾個也是.說得出 = lambda 題, 句: '只問點了名的那幾個，一共幾個用不到；或是自己人搬來搬去，一共沒變' if 第幾個也是(題) != 題 and (not 句.endswith('?')) else ''
 
 def 一隻就是每一隻(題: str) -> str:
     import 題文正規

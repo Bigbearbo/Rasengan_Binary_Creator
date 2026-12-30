@@ -54,6 +54,8 @@ def _說哪種(m) -> str:
         return None
     if not m['甲']:
         return 'off'
+    if m['甲'] in ('that', 'this', 'the', 'his', 'her', 'their', 'its'):
+        return ''
     return f"of {m['甲']}" if 文法部件.主型(m['甲']) == '時間' else f"of {m['甲']} {m['乙']}" if m['乙'] and 文法部件.主型(m['乙']) == '時間' else ''
 
 def 照題(題: str) -> str:

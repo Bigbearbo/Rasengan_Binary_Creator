@@ -272,12 +272,20 @@ def 都一樣(句: str) -> list:
     新動 = 單數主詞的動詞(動['原字']) or 動['原字']
     return [_換(句, [(0, 串[-1][1], 名[0].upper() + 名[1:]), (起, 起 + len(動['原字']), 新動), *拿]) for _, _, 名 in 串]
 
+def _合買一個(句: str, 問: str) -> bool:
+    from 基本.查 import 動作是
+    m = re.search('\\b([a-z]+) (?:\\$ ?\\d[\\d.]*|\\d[\\d.]* dollars)(?: each)? (?:for|toward) an? (?:[a-z]+ )?([a-z]+)\\.?$', 句)
+    return bool(m) and 詞形.動詞原形(m[1]) in 動作是('付錢') and bool(re.search(f'\\bthe (?:[a-z]+ )?{m[2]}\\b', 問))
+
 def 各寫一句(題: str) -> str:
     if not re.search(' and [^.?!]*\\b(?:both|each|are|were)\\b|\\bBoth ', 題):
         return 題
     import 題文正規
     句們 = 題文正規.切句(題)
-    出 = [y for x in 句們[:-1] for y in 都一樣(x) or [x]] + 句們[-1:]
+    if any((_合買一個(x, 句們[-1]) for x in 句們[:-1])):
+        句們 = [re.sub('\\beach ([a-z]+ (?:\\$ ?\\d[\\d.]*|\\d[\\d.]* dollars))(?= (?:for|toward) )', '\\1 each', x) if _合買一個(x, 句們[-1]) else x for x in 句們[:-1]] + 句們[-1:]
+        題 = ' '.join(句們)
+    出 = [y for x in 句們[:-1] for y in not _合買一個(x, 句們[-1]) and 都一樣(x) or [x]] + 句們[-1:]
     return ' '.join(出) if len(出) > len(句們) else 題
 
 def 照題(題: str) -> str:

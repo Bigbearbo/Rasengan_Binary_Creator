@@ -16,6 +16,9 @@ def _有(類: str, 文: str):
 def 照題(題: str) -> str:
     if not re.search('(?i)\\b(?:minutes?|hours?)\\b', 題) or re.search('[\\u4e00-\\u9fff$%:]', 題):
         return 題
+    from 概念 import 分到兩處
+    if 分到兩處.問的是其中一處(題):
+        return 題
     import 題文正規
     *句, 問 = 題文正規.切句(題)
     身 = ' '.join(句)

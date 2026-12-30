@@ -215,6 +215,8 @@ def _哪種不同(身, 問, 表, r) -> str:
     for a, n in zip(問字, 問字[1:]):
         if not a.islower() or not n.islower() or 根(a) in 有 or (a in ('last',)):
             continue
+        if re.search(f'\\d (?:of (?:the )?)?{a} {n}\\b', 問):
+            continue
         前 = [字[i - 1] if i else '' for i, w in enumerate(字) if 根(w) == 根(n)]
         修 = [p for p in 前 if p.isalpha() and p not in ('the', 'this', 'that')]
         if 修 and len([p for p in 前 if p in ('the', 'this', 'that')]) + len(修) == len(前) and all((份與整體.互斥(a, p) for p in 修)):

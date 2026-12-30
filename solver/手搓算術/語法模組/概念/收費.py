@@ -110,15 +110,23 @@ def _標了價的包(句: str) -> list:
             return 拆兩句.寫(句, ['A ', m.span('包'), ' of ', m.span('幾'), ' ', m.span('物'), ' costs ', *_寫錢(句, *m.span('錢'))], *([[m.span('後')]] if m['後'] else []))
     return []
 
+def _中間說了別的(段: str, 裝的: str, 包: str) -> bool:
+    import 接基本行
+    import 螺旋語 as 語
+    import 詞形
+    from 題文正規 import 切句
+    幹 = lambda w: 詞形.幹(w.lower()) or w.lower()
+    return any((d['單複'] == '多' and d['型別'] not in ('人', '一群人', '時間', '錢', '單位', '度量') and (幹(d['原字']) != 幹(裝的.split()[-1])) and (not re.fullmatch(f'(?i){包}(?:e?s)?', d['原字'])) for 句 in 切句(段.lstrip('. ,')) if 句.strip(' .,') for d in 語.取欄(接基本行.基本行(句), '詞')))
+
 def 那幾包(題: str) -> str:
     from .逐筆認 import 字表 as 包字
     包 = 包字()['包']
     題 = re.sub(f'(?i)\\b(\\d+ {包}(?:e?s)?) of (?:those|these) (?=[a-z]+)(?!are\\b|were\\b)', '\\1 of ', 題)
-    for m in list(re.finditer(f'(?i)\\b\\d+ (?P<包>{包})(?:e?s)? of (?P<它>them)\\b', 題)):
-        裝 = re.findall(f"(?i)\\b{m['包']}(?:e?s)? (?:of|holds?|contains?|has|have) \\d+ ([a-z]+(?: [a-z]+)??)(?= (?:for|costs?|at|and)\\b|[.,])|\\b\\d+ ([a-z]+(?: [a-z]+)??) (?:are|come) (?:packed |sold )?in (?:an?|each|every) (?:{_錢} )?{m['包']}\\b", 題[:m.start()])
-        if len({a or b for a, b in 裝}) == 1:
-            題 = 題[:m.start('它')] + (裝[0][0] or 裝[0][1]) + 題[m.end('它'):]
-            break
+    for m in reversed(list(re.finditer(f'(?i)\\b\\d+ (?P<包>{包})(?:e?s)? of (?P<它>them)\\b', 題))):
+        裝 = list(re.finditer(f"(?i)\\b{m['包']}(?:e?s)? (?:of|holds?|contains?|has|have) \\d+ (?P<甲>[a-z]+(?: [a-z]+)??)(?= (?:for|costs?|at|and)\\b|[.,])|\\b\\d+ (?P<乙>[a-z]+(?: [a-z]+)??) (?:are|come) (?:packed |sold )?in (?:an?|each|every) (?:{_錢} )?{m['包']}\\b", 題[:m.start()]))
+        叫們 = {(x['甲'] or x['乙']).lower() for x in 裝}
+        if len(叫們) == 1 and (not _中間說了別的(題[裝[-1].end():m.start('它')], 叫們.copy().pop(), 包)):
+            題 = 題[:m.start('它')] + (裝[0]['甲'] or 裝[0]['乙']) + 題[m.end('它'):]
     return 題
 
 def 賣一包(句: str) -> list:

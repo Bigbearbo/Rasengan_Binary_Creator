@@ -1890,8 +1890,13 @@ class 做率(_做):
         都做 = len(中) > 1 and _同一句的(中, 看) and all((t.速 and t.速[0] == 中[0].速[0] == _單位(要[5])[0] and (t.每時 == _一天()) and ('時' not in t.量) for t in 中)) and (_單位(要[6])[0] == '時') and (not 看.同問)
         if 都做:
             return ('(' + ' + '.join((_名(t, '速') for t in 中)) + f') * ({_單位(要[6])[1] * _每幾(要) / _單位(要[5])[1]})', '')
+        if len(中) > 1 and (not 看.同問) and (_單位(要[5])[0] == _單位(要[6])[0] == '時') and (_單位(要[6])[1] == _一天()) and all(('時' in t.量 and t.哪幾筆 and all((x.endswith('久') for x in t.哪幾筆)) for t in 中)):
+            return (f"({' + '.join((str(t.量['時']) for t in 中))}) / {_單位(要[5])[1]}", '')
         if (合 := _幾個人一起多快(中, 要, 事們, 看)):
             return (合, '')
+        from 概念 import 分到兩處
+        if not 中 and _單位(要[6])[0] == '時' and (份 := 分到兩處.每一處幾個(看, 詞形.動詞原形(要[4]) or 要[4], 詞形.單(要[5].lower()))):
+            return (份, '')
         if not 中 or (len(中) > 1 and len({t.速 for t in 中}) != 1) or (中[0].速 is None and len(中) > 1) or any((g[0] != '做流' for g in 看.同問)):
             return (None, f"{'、'.join(map(看.叫, 要[3].split('+')))} 做了 {len(中)} 趟，不知道問哪一趟的快慢")
         if any((_有一段沒說多久(t, 事們, 看) for t in 中)):

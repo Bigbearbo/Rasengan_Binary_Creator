@@ -241,6 +241,8 @@ class 量(一種):
             elif len(中) != 1:
                 return (None, 題目沒說(f'{看.叫(要[3])} 有 {看.叫(要[4])} 說了 {len(天們)} 天，不知道問的是哪一天'))
             return 看.加起來([(要[3], 另記(要[4], 看, d)) for d in 中])
+        if (問天 := 看.哪天(要)) and (合 := [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '量' and str(g[5]) != 'x' and ((要[3], 要[4]) in 看.帳格(g)) and 看.只知道一共(問天, 看.哪天(g))]):
+            return (None, 題目沒說(f"{合[0][5]} 是那幾天一共，{'、'.join(sorted(問天))} 幾個沒說"))
         return 看.加起來(self.帳格(要[3:]))
 
 def _就是那種堆(事們, 要, 看) -> list:
@@ -267,6 +269,8 @@ def 問的那裡(f, 看) -> 'list | None':
     字 = lambda g: {w.lower() for 格, _, w in 看.文們(g) if 格 == '依'} & 旁
     if not 哪(f) & 哪(要):
         return None
+    if 看.只知道一共(哪(要), 看.並著的(哪(f), f)):
+        return []
     if 字(f) != 字(要):
         return []
     if 看.提過[f[3]].類 != '人' or 要[3] not in 看.提過 or 看.提過[要[3]].類 == '人' or any((拿(g[0]).是事件 and f[3] in map(str, 攤(g)) for g in (看.換(g, 看.帳.填) for g in 看.帳.事實))):

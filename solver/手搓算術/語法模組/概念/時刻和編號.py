@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import re
+import 詞形
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
@@ -88,6 +89,26 @@ def 還有多久(題: str) -> str:
     else:
         return 題
     return ' '.join([*身, f"How many {m['單']} until {件}?"])
+_隔幾分的鐘 = re.compile('(?i)\\b(?P<幾>\\d+|an?|half an?) (?P<單>minutes?|hours?) (?P<向>after|past|before) (?P<時>\\d{1,2}):(?P<分>\\d\\d) (?P<午>[ap])\\.m\\.')
+
+def 隔幾分的鐘(題: str) -> str:
+    import 題文正規
+    from fractions import Fraction as F
+
+    def 換(m):
+        幾 = {'a': F(1), 'an': F(1)}.get(m['幾'].lower()) or (F(1, 2) if m['幾'].lower().startswith('half') else F(m['幾']))
+        分 = 幾 * (60 if m['單'].lower().startswith('hour') else 1) * (-1 if m['向'].lower() == 'before' else 1)
+        點 = int(m['時']) % 12 * 60 + int(m['分']) + (720 if m['午'].lower() == 'p' else 0) + 分
+        if 點.denominator != 1 or not 0 <= 點 < 1440:
+            return m[0]
+        return f"at {int(點) // 60 % 12 or 12}:{int(點) % 60:02d} {('p' if 點 >= 720 else 'a')}.m."
+    *身, 問 = 題文正規.切句(題) or ['']
+    新 = [_隔幾分的鐘.sub(換, s) for s in 身]
+    if (m := re.fullmatch('(?i)how many (?P<單>minutes|hours) (?:after|past) (?P<鐘>\\d{1,2}:\\d\\d [ap]\\.m\\.) (?:does|did|will|do) (?P<誰>.+?) (?P<動>[a-z]+)\\?', 問)) and (not re.search('(?i)\\bit is\\b', ' '.join(身))):
+        動 = (詞形.動詞變化(m['動'].lower()) or {}).get('三')
+        if 動:
+            新, 問 = ([f"It is {m['鐘']} now.", *新], f"How many {m['單']} until {m['誰']} {動}?")
+    return ' '.join([*新, 問]) if [*新, 問] != 題文正規.切句(題) else 題
 
 def _光寫幾點(題: str) -> str:
     import 接基本行

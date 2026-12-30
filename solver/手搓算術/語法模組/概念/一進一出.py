@@ -221,8 +221,13 @@ def _去時候(句: str) -> str:
         return 句
     return 句[:-len(尾)].rstrip() if 尾.lower() in _表['什麼時候的字'] or (尾 != 'back' and 尾.lower() not in 移轉字.地方字('自己走') and _是時候(尾)) else 句
 
-def _一件(段: str, 物: str, 處: str, 前誰: str, 前被: bool=False):
+def 只介紹(尾: str) -> bool:
+    return 尾.split()[:1] != ['into']
+
+def _一件(段: str, 物: str, 處: str, 前誰: str, 前被: bool=False, 資料=None):
     from 大類小類 import 是小的
+    from 文法部件 import 動型
+    from 概念.動作 import 做出來的
     from 文法部件 import 型別
     段 = re.sub(f"^(?:and |but )?(?:(?:{_或(_表['接在前面的字'])}),? )*", '', 段.strip().rstrip('.'), flags=re.I)
     段 = re.sub('^(?:At|In|On|During|By|After) (?!\\d)[^,\\d]*, ', '', 段)
@@ -253,7 +258,7 @@ def _一件(段: str, 物: str, 處: str, 前誰: str, 前被: bool=False):
         段 = f'{生[1]}{物.split()[-1]}{生[3]}'
     類 = '|(?:new )?(?:[a-z]+s|people)' if 物字 in ('members', 'people', 'staff', 'employees') and re.search(f"\\b{_或(_表['加入退出'])}\\b", 段) or 物字 in ('members', 'people') else ''
     別的樣 = f'|(?!(?:of|in|on|at|to|from|a|the) )[a-z]+ {物字}' if ' ' not in 物 else ''
-    東 = f'(?: (?:of (?:them|the [a-z]+)|{re.escape(物)}|{物字}|{re.escape(_單(物字))}{別的樣}|ones|people|spares{類}))?'
+    東 = f'(?: (?:(?P<其中>of (?:them|the {物字}\\b))|of the [a-z]+|{re.escape(物)}|{物字}|{re.escape(_單(物字))}{別的樣}|ones|people|spares{類}))?'
     if (m := re.match(f'^{_幾個}(?P<東>{東}) (?P<被>(?:were|was|are|is|(?:got|get)(?! (?:on|off|in|out|into|back|away)\\b)) )?(?P<動>[a-z]+)(?P<小>(?: [A-Za-z]+)*)$', 段)):
         if not m['東'] and (not m['被']) and (m['n'] != '1') and (m['動'].endswith('s') and m['動'] != 'was' or 字義._是人的說法(m['動']) or re.fullmatch(字義._名, m['動'])):
             return None
@@ -274,6 +279,8 @@ def _一件(段: str, 物: str, 處: str, 前誰: str, 前被: bool=False):
             return None
         if 片們[-1].startswith('leak') and '度量' not in 型別(_單(物.split()[0])):
             return None
+        if 被 and m['其中'] and (_原形(m['動']) not in 移轉字.字['從別人手上']) and 只介紹(尾) and (做出來的(_原形(m['動']), _單(物字)) or 動型(_原形(m['動']))[0] == '做出'):
+            return ('不變', m['n'], 前誰)
         向 = _別人做(片們, 尾, 做的, 處, 物.split()[-1]) if 被 else _自己(片們, 尾, 處) or (_別人做(片們, 尾, '', 處, 物.split()[-1]) if 前被 else '')
         向 = 向 or ('不變' if _原形(m['動']) in 移轉字.地方字('不變') and (not (片們[0].split()[1:2] and 片們[0].split()[1] in (*_表['往外'], *_表['往裡']))) else '')
         return (向, m['n'], 前誰) if 向 else None
@@ -289,6 +296,11 @@ def _一件(段: str, 物: str, 處: str, 前誰: str, 前被: bool=False):
             return None
         接 = [首] if 首 in ('back', 'away', 'out', 'off', 'up', 'in', 'home') and len(尾.split()) == 1 else []
         片 = f"{m['動']}{m['小']}".strip()
+        製作 = (只介紹(尾) if m['其中'] else 資料 is not None and (not 尾)) and (做出來的(_原形(片), _單(物字)) or (bool(m['其中']) and 動型(_原形(片))[0] == '做出'))
+        if 資料 is not None:
+            資料.update(製作=製作, 其中=bool(m['其中']))
+        if m['其中'] and 製作:
+            return ('不變', m['n'], 誰)
         向 = _別人做([*(f"{m['動']} {x}" for x in 接), 片, m['動']] if not m['小'] else [片], 尾, 誰, 處, 物.split()[-1], ' more' in m['修'] or (bool(m['修']) and bool(誰) and _是一群(誰.split()[-1].lower())))
         if _原形(m['動']) == 'bake' and 誰[:1].isupper() and (not m['修']) and (誰.split()[-1].lower() not in _表['自己人']):
             return None
@@ -597,6 +609,34 @@ def _第一句(句: str) -> list:
 def _有主(段: str) -> bool:
     return bool(re.match('[A-Za-z]+ [a-z]+ \\d|[a-z]+ \\d', 段))
 
+def _只放了一部分(句: str, 物: str, 處: str) -> str:
+    段們 = _分段(句)
+    if len(段們) != 2:
+        return ''
+    前, 後 = 段們
+    原件, 放入 = ({}, {})
+    先 = _一件(前, 物, 處, '', 資料=原件)
+    if not 先 or 先[0] != '進' or (not 先[2]) or (_單(先[2].lower()) == _單(處)) or (not 原件.get('製作')):
+        return ''
+    再 = _一件(後, 物, 處, 先[2], 資料=放入)
+    if not 放入.get('其中') or _去哪(後, 處) != '這裡':
+        return ''
+    if not 再 or 再[0] != '進' or (not (先[1].isdigit() and 再[1].isdigit())) or (int(再[1]) > int(先[1])):
+        return ''
+    return 前
+
+def _作品的去處(題: str, 句: str) -> str:
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    if len(句們) < 3 or not (起 := _起頭(句們[0], '')):
+        return ''
+    if (件 := _一件(句.rstrip('.'), 起[1], 起[3], '')) and 件[0] == '不變':
+        return '其中幾個只在介紹，已經算在原來的量裡'
+    if _只放了一部分(句, 起[1], 起[3]):
+        return '做出來的總數在製作者手上，問的地方只收到後來放進的部分'
+    return ''
+照題.說得出 = _作品的去處
+
 def _換(題: str) -> str:
     import 題文正規
     from 文法部件 import 型別
@@ -618,9 +658,11 @@ def _換(題: str) -> str:
         return 題
     早就 = set()
     出, 誰, 被, 前段 = ([], 'it' if len(身) > i + 1 and 身[i + 1] in 接著們 else '', False, '')
+    介紹過 = False
     for 句 in 身[i + 1:]:
         if not _有數(句):
             return 題
+        手上 = _只放了一部分(句, 物, 處)
         for 段 in _分段(句):
             件 = _一件(段, 物, 處, 誰, 被) or (出 and re.fullmatch('\\d+', _去時候(段)) and (向, re.match('\\d+', 段)[0], 誰))
             if 件 and re.search('\\bhad [a-z]+', 段):
@@ -635,13 +677,15 @@ def _換(題: str) -> str:
                 return 題
             向, 幾, 誰 = 件
             if 向 == '不變':
+                介紹過 = True
+            if 向 == '不變' or 段 == 手上:
                 continue
             if '度量' in 型別(_單(物.split()[-1])):
                 出.append(f"{幾} {物} were {('put' if 向 == '進' else 'taken')} {(介 if 向 == '進' else 'off' if 介 == 'on' else 'out of')} {('' if 處[0].isupper() else 'the ')}{處}.")
                 continue
             名 = 物 if 幾 != '1' else ' '.join([*物.split()[:-1], _單(物.split()[-1])])
             出.append(f"{幾} {('more ' if 向 == '進' else '')}{名} {(('came in' if 向 == '進' else 'left') if _會自己動(物.split()[-1]) else ('was ' if 幾 == '1' else 'were ') + ('added' if 向 == '進' else 'removed'))}.")
-    if not 出 or (re.search('\\b(?:left|remain|remaining)\\b', 問) and (not any((x.endswith(('left.', 'removed.')) or ' were taken ' in x for x in 出)))):
+    if not (出 or 介紹過) or (re.search('\\b(?:left|remain|remaining)\\b', 問) and (not any((x.endswith(('left.', 'removed.')) or ' were taken ' in x for x in 出)))):
         return 題
     那 = f'{介} {處}' if 處[0].isupper() else f'{介} the {處}'
     return ' '.join([f'There were {n} {物} {那}.', *出, f'How many {物} are {那} now?'])

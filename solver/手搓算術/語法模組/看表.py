@@ -251,7 +251,23 @@ class 看來源:
                     continue
                 在 = [p for p in 起們 if p <= x.位]
                 出 |= 日 if not 在 or 在[-1] == 我 else set()
-        return 出 | {鐘 for 格, _, 字 in self.文們(f) if 格 == '依' and (鐘 := 鐘點(字))}
+        return self.並著的(出, f) | {鐘 for 格, _, 字 in self.文們(f) if 格 == '依' and (鐘 := 鐘點(字))}
+
+    def 並著的(self, 字們: set, f) -> set:
+        哪一句 = getattr(self.帳, '哪一句', None)
+        if len(字們) < 2 or 哪一句 is None:
+            return 字們
+        字式 = '|'.join(sorted(map(re.escape, 字們), key=len, reverse=True))
+        隔 = '(?:,? and |, |/)(?:(?:on|in|during|at) )?(?:(?:the|an?|his|her|their|its) )?(?:[a-z]+ )??'
+        連 = [m[0] for m in re.finditer(f'\\b(?:{字式})(?:{隔}(?:{字式}))+\\b', 哪一句(f).lower())]
+        for 段 in 連:
+            們 = [d for d in 字們 if re.search(f'\\b{re.escape(d)}\\b', 段)]
+            字們 = {*字們} - {*們} | {'＋'.join(sorted(們))}
+        return 字們
+
+    @staticmethod
+    def 只知道一共(日: set, 天: set) -> bool:
+        return not 日 <= 天 and 日 <= {x for d in 天 for x in d.split('＋')}
 
 def 只問一處(行們: list, 數=None) -> bool:
     填 = {d['代號']: d['填了'] for d in 語.取欄(行們, '填')}
