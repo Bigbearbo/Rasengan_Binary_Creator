@@ -152,6 +152,7 @@ class 一種:
     從誰到誰 = False
     倒著補 = True
     一個配幾個 = False
+    看幾個人 = False
     兩邊比 = False
     切開 = False
     有人在做 = False

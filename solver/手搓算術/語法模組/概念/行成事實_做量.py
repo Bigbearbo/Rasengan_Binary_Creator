@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import 移轉部件
 import 螺旋語 as 語
-from 基本.查 import 用處的字
+from 基本.查 import 數是, 用處的字
 from 讀者寫行 import 名字, 數字
 
 def 尾巴(寫, 動號: str) -> None:
@@ -10,6 +10,30 @@ def 尾巴(寫, 動號: str) -> None:
     for m in 語.取欄(寫.料.行, '修'):
         if m['號'] == 動號 and m['修'].lower() in 字們('只說做完的小字') and (int(m['位']) > int(v['位'])):
             寫.筆.用到('動作', int(m['位']), int(m['位']) + len(m['修']))
+
+def 裝滿哪個(料, 算數的) -> tuple:
+    們 = [v for v in 料.動.values() if v['原形'] in 用處的字('把容器裝滿') and v['情形'] in 算數的]
+    if len(料.動) != 1 or len(們) != 1 or {r['角色'] for r in 料.角 if r['號'] == 們[0]['號']} - {'主', '受', '帶'}:
+        return ()
+    主, 受, 帶 = (料.誰(們[0]['號'], 色) for 色 in ('主', '受', '帶'))
+    if len(主) != 1 or 主[0] == '空' or len(受) != 1 or (料.詞.get(受[0], {}).get('型別') != '容器') or (len(帶) > 1) or any((x not in 料.詞 or 料.跟的數(x) for x in 帶)):
+        return ()
+    return (們[0], 主[0], 受[0], 帶)
+
+def 裝滿(寫, 誰或什麼, 算數的) -> set:
+    料 = 寫.料
+    if not (滿 := 裝滿哪個(料, 算數的)):
+        return set()
+    v, 主, 箱, 帶 = 滿
+    for x in 帶:
+        寫.筆.用到('裝什麼', *料.起迄(x))
+        寫.用字(('with',), '裝什麼')
+    數 = 料.跟的數(箱)
+    if 數 is not None and 數是(數, '一個'):
+        物 = 寫.物(箱)
+        寫.筆.寫('做量', 誰或什麼(寫, 主), v['原字'], 物.字.replace(' ', '·'), 寫.就一個(箱, 數), 角色='做', 依=(名字(int(v['位']), v['原字']), 物))
+        寫.用過.add(int(數['位']))
+    return {*帶}
 
 def 沒說什麼(寫, 號, 數, 算數的, 誰或什麼, 再來) -> bool:
     料 = 寫.料

@@ -117,6 +117,9 @@ def _名字問的(身, 問):
     if 有幾次 != 1:
         return ''
     if (m := re.fullmatch(f"(?i)(how many [a-z]+(?: [a-z]+)?) (?:are|remain) (?:(?:still|left|now|there) )*(?:{'|'.join(_表['在那裡的話'])})(?: now)?", q)):
+        處 = re.search(' (?:in|on|at) (?:the|his|her|their|its) ([a-z]+)$', re.sub(' now$', '', q))
+        if 處 and re.search(f'\\b(?:to|into|onto) (?:the|his|her|their) {處[1]}\\b', 身):
+            return ''
         return f'{m[1]} are there now?'
     if (m := re.fullmatch('(?i)how much (?:of the )?([a-z]+) (?:is|are) (?:still )?(?:left|remaining)|how much ([a-z]+) remains?', q)) and _表['就是幾個'].get((m[1] or m[2]).lower()) == '' and (len((物們 := _數的物(身))) == 1):
         return f'How many {答案單位._複(next(iter(物們)))} are there now?'

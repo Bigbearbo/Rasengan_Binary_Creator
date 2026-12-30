@@ -30,7 +30,32 @@
   "injured",
   "used",
   "unused",
-  "wrapped"
+  "wrapped",
+  "burned",
+  "burnt",
+  "chipped",
+  "expired",
+  "spoiled",
+  "scratched",
+  "stained",
+  "bruised",
+  "crushed",
+  "dented",
+  "ripped",
+  "smashed",
+  "shattered",
+  "squashed",
+  "ruined",
+  "rusted",
+  "soaked",
+  "faded",
+  "frayed",
+  "splintered",
+  "melted",
+  "wilted",
+  "tangled",
+  "jammed",
+  "dried"
  ],
  "壞了的": [
   "broken",
@@ -44,6 +69,61 @@
   "taken",
   "used"
  ],
+ "壞掉的": [
+  "broken",
+  "cracked",
+  "torn",
+  "damaged",
+  "rotten",
+  "spoiled",
+  "dead",
+  "burned",
+  "burnt",
+  "chipped",
+  "expired",
+  "scratched",
+  "stained",
+  "moldy",
+  "bruised",
+  "defective",
+  "faulty",
+  "flat",
+  "bent",
+  "ruined",
+  "crushed",
+  "stale",
+  "wilted",
+  "dented",
+  "ripped",
+  "smashed",
+  "shattered",
+  "squashed",
+  "leaky",
+  "popped",
+  "faded",
+  "melted",
+  "bad"
+ ],
+ "好的": [
+  "good",
+  "fine",
+  "perfect",
+  "usable",
+  "valid",
+  "fresh",
+  "working",
+  "intact",
+  "undamaged",
+  "unbroken",
+  "whole",
+  "edible",
+  "flawless",
+  "healthy",
+  "sound",
+  "unharmed",
+  "safe"
+ ],
+ "壞和好的說明": "「壞掉的」每一個的反面都是「好的」每一個（還有前面加 un 的），字表() 自己配，不用寫進「反面」；也會併進「壞了的」（視窗opus6號 12-30）",
  "走掉的動作": [
   "leave",
   "go",
@@ -133,6 +213,110 @@
   [
    "seated",
    "standing"
+  ],
+  [
+   "bent",
+   "straight"
+  ],
+  [
+   "stained",
+   "clean"
+  ],
+  [
+   "stained",
+   "spotless"
+  ],
+  [
+   "muddy",
+   "clean"
+  ],
+  [
+   "muddy",
+   "spotless"
+  ],
+  [
+   "dirty",
+   "spotless"
+  ],
+  [
+   "rusty",
+   "clean"
+  ],
+  [
+   "rusty",
+   "rust-free"
+  ],
+  [
+   "dull",
+   "sharp"
+  ],
+  [
+   "wet",
+   "dry"
+  ],
+  [
+   "flat",
+   "inflated"
+  ],
+  [
+   "dead",
+   "charged"
+  ],
+  [
+   "leaky",
+   "watertight"
+  ],
+  [
+   "faded",
+   "bright"
+  ],
+  [
+   "frayed",
+   "strong"
+  ],
+  [
+   "splintered",
+   "smooth"
+  ],
+  [
+   "melted",
+   "solid"
+  ],
+  [
+   "wilted",
+   "healthy"
+  ],
+  [
+   "squashed",
+   "firm"
+  ],
+  [
+   "tangled",
+   "untangled"
+  ],
+  [
+   "jammed",
+   "working"
+  ],
+  [
+   "sour",
+   "unspoiled"
+  ],
+  [
+   "sour",
+   "fresh"
+  ],
+  [
+   "dried",
+   "usable"
+  ],
+  [
+   "dried",
+   "good"
+  ],
+  [
+   "dried",
+   "working"
   ]
  ],
  "反面當作": {

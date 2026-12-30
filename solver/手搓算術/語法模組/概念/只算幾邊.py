@@ -56,8 +56,11 @@ def 靠著的(句: str):
     return (邊[0][0], int(邊[0][1])) if 擋 or 不用 else None
 
 def 門們(句: str) -> list:
+    return 各多長(句, 法.是缺口)
+
+def 各多長(句: str, 是那種) -> list:
     _, 東西, 分 = _讀(句)
-    門 = [w for w in 東西 if 法.是缺口(w['原形'])]
+    門 = [w for w in 東西 if 是那種(w['原形'])]
     if not 門:
         return []
     數, 量 = ([g for g in 分.get('數', []) if g['值'] != 'x' and g['位']], {w['號']: w for w in 東西 if w['型別'] == '度量'})
@@ -72,6 +75,9 @@ def 門們(句: str) -> list:
             出.append((幾個[w['號']], int(g['位']), int(單['位'])))
         else:
             空.append(w)
+    每個 = {g['跟'] for g in 數 if g['值'] in _說['每']}
+    if len(空) > 1 and len((後 := [w for w in 空 if w['號'] not in 每個])) < len(空):
+        空 = 後
     if 量:
         跟 = [g for g in 數 if g['跟'] in 量 and g['值'][:1].isdigit() and (int(g['位']) + len(g['原字']) + 1 == int(量[g['跟']]['位']))]
         if len(量) != 1 or len(跟) != 1 or len(空) != 1 or (not 是長度(next(iter(量.values()))['原形'])) or {g['原形'] for g in 分.get('字', [])} & {*_說['不是寬']}:
@@ -88,11 +94,16 @@ def 門們(句: str) -> list:
 def 圍了誰(句: str):
     _, 東西, 分 = _讀(句)
     動們 = 分.get('動', [])
-    if len(動們) != 1 or 動們[0]['情形'] in ('沒做', '不能') or any((g['值'] != '1' for g in 分.get('數', []))):
+    if len(動們) != 1 or 動們[0]['情形'] in ('沒做', '不能') or any((g['值'] not in ('1', *_說['全部']) and g['怎麼跟'] != '編號' and (g['值'] != '4') for g in 分.get('數', []))):
         return None
     詞 = {w['號']: w for w in 分.get('詞', [])}
+    四邊 = {g['跟'] for g in 分.get('數', []) if g['值'] == '4'}
+    if any((詞[h]['原形'] not in _說['邊'] for h in 四邊 if h in 詞)):
+        return None
     角 = {(g['角色'], g['依據'] if g['角色'] == '處' else ''): 詞.get(g['誰']) for g in 分.get('角', []) if g['號'] == 動們[0]['號']}
     受, 圈 = (角.get(('受', '')), 角.get(('處', 'around')))
+    if 圈 and (圈['原形'] in _說['外緣'] or 圈['號'] in 四邊):
+        圈 = next((詞.get(g['誰']) for g in 分.get('角', []) if g['號'] == 圈['號'] and g['依據'] == 'of'), None)
     if (主 := 角.get(('主', ''))) and 主['原形'] in _說['邊']:
         return None
     if 動們[0]['原形'] in 法.說尺寸的字('圍的說法') and 受 and (受['單複'] == '單') and (not 法.是圍物(受['原形'])) and (受['原形'] not in _說['邊']):
@@ -100,6 +111,17 @@ def 圍了誰(句: str):
     if 受 and 圈 and 法.是圍物(受['原形']) and (圈['單複'] == '單') and (圈['原形'] not in _說['邊']):
         return (int(受['位']), int(圈['位']))
     return None
+
+def 每邊多長(句: str):
+    邊, 東西, 分 = _讀(句)
+    數, 動們 = ([g for g in 分.get('數', []) if g['怎麼跟'] != '編號'], 分.get('動', []))
+    是邊 = {w['號'] for w in 分.get('詞', []) if w['原形'] in _說['邊']}
+    主 = [w for w in 東西 if any((g['號'] in 是邊 and g['誰'] == w['號'] and (g['依據'] == 'of') for g in 分.get('角', [])))]
+    量 = [w for w in 東西 if w['型別'] == '度量' and 是長度(w['原形'])]
+    長 = [g for g in 數 if 量 and g['跟'] == 量[0]['號'] and g['值'][:1].isdigit()]
+    if len(邊) != 1 or 邊[0][1] not in _說['每'] or len(主) > 1 or (len(東西) != 1 + len(主)) or (len(量) != 1) or (len(長) != 1) or (len(數) != 2) or (len(動們) != 1) or (動們[0]['原形'] not in ('be', 'measure')) or (動們[0]['情形'] != '發生'):
+        return None
+    return (int(主[0]['位']) if 主 else None, int(長[0]['位']), int(量[0]['位']))
 
 def 少圍的(句: str) -> bool:
     return bool(靠著的(句) or 門們(句))

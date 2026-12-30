@@ -72,6 +72,10 @@ def _讀(句們: list, 只列: bool) -> tuple:
     平列 = all((re.fullmatch('\\d+ (?!are\\b|of\\b)(?:[A-Za-z-]+ ){0,2}[a-z-]+', x) and _單(x.split()[-1]) != x.split()[-1] for x in 片們[1:]))
     if 片們 and 平列 and (':' not in 文) and (not re.search('\\bof \\d', 片們[0])) and (not re.search('\\d+ [^,:]*\\b(?:includes?|has|have|with)\\b', 文)) and (not 只列):
         return ()
+    if len(片們) > 2 and re.fullmatch('[^,:\\d]*,? ?[^,:\\d]*\\d+ [a-z]+(?: [a-z]+)?(?:, \\d+ [a-z]+(?: [a-z]+)?)+,? and \\d+ [a-z]+(?: [a-z]+)?', 文):
+        if not 只列:
+            return ()
+        平列 = True
     單列 = 只列 and (平列 or 同動)
     if 片們 and 單列 and (re.search('\\bof \\d', 片們[0]) or (not frozenset.intersection(*字們) and (len(片們) < 3 or frozenset.intersection(*字們[1:])))):
         單列 = False

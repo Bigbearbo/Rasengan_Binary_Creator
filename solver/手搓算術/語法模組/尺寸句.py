@@ -165,7 +165,7 @@ def _單數(w):
         return w[:-1]
     if w.endswith('ies'):
         return w[:-3] + 'y'
-    return w[:-1] if w.endswith('s') and (not w.endswith(('ss', 'grass'))) else w
+    return w[:-1] if len(w) > 1 and w.endswith('s') and (not w.endswith(('ss', 'grass'))) else w
 
 def _是名(w):
     return w and next((x for x in (w, _單數(w)) if x in _體面 or x in _詞['塊'] or x in _圖形名 or (x in _詞['線'])), None)

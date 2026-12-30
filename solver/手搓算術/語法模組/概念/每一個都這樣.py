@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 import 螺旋語 as 語
+from 基本 import 查
 from 詞形 import 單 as _單
 
 def _叫(行們, 號) -> tuple:
@@ -93,6 +94,14 @@ def 照題(題: str) -> str:
             新[i] = s[:起] + 主 + s[迄:動起] + 動 + s[動迄:]
     return ' '.join(新) if 新 != 句們 else 題
 
+def 一隻就是每一隻(題: str) -> str:
+    import 題文正規
+    from 基本.查 import 字式
+    *前們, 問 = 題文正規.切句(題) or ['']
+    if len(前們) != 1 or not (m := re.match(f"(?i)one ([a-z]+) [a-z]+ [^.]*\\b(?:per|an?|{字式('每一個')}) [a-z]+\\.$", 前們[0])) or re.search('(?i)\\b(?:another|other|only)\\b', 題) or (not re.search(f'\\b\\d+ {m[1]}', 問)):
+        return 題
+    return f"{('An' if m[1][0].lower() in 'aeiou' else 'A')}{前們[0][3:]} {問}"
+
 def 問其中一個(題: str) -> str:
     import 接基本行
     import 題文正規
@@ -104,7 +113,11 @@ def 問其中一個(題: str) -> str:
     詞 = {d['號']: d for d in 語.取欄(問行, '詞')}
     if len(一們) != 1 or 一們[0]['跟'] not in 詞 or 詞[一們[0]['跟']]['單複'] != '單':
         return 題
+    if 詞[一們[0]['跟']]['型別'] == '時間':
+        return 題
     if 問[int(一們[0]['位']) + len(一們[0]['原字']):int(詞[一們[0]['跟']]['位'])].strip():
+        return 題
+    if 詞[一們[0]['跟']]['型別'] == '時間' and any((查.字的用處(w) & {'合起來', '一起做'} for w in re.findall('[a-z]+', 問.lower()))):
         return 題
     名, 有每 = (_單(詞[一們[0]['跟']]['原形']), False)
     for 句 in 前們:

@@ -8,6 +8,15 @@ import 題文正規
 _舊路來源頭 = (('卡:', '吸附卡'), ('思考迴圈讀格', '思考迴圈讀格'), ('英文讀解', '英文讀解'), ('倒推卡', '吸附卡'))
 _只說改過題文的來源 = ('可略句', '句法解壓', '每份句')
 
+def 只差元和分(題: str, 甲, 乙) -> bool:
+    from fractions import Fraction
+    if not re.search('(?i)\\bcents?\\b', 題) or re.search('(?i)\\bdollars?\\b|\\$', 題):
+        return False
+    try:
+        return Fraction(str(甲)) == Fraction(str(乙)) * 100
+    except (ValueError, ZeroDivisionError):
+        return False
+
 def 一樣(甲, 乙) -> bool:
     try:
         return F(str(甲)) == F(str(乙))

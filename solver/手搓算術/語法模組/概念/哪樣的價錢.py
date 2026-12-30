@@ -16,7 +16,7 @@ def _是東西(詞) -> bool:
 
 def _跟(底, 位: int) -> set:
     import 螺旋語 as 語
-    return {d['跟'] for d in 語.取欄(底 or [], '數') if d['位'] == str(位)}
+    return {d['跟'] for d in 語.取欄(底 or [], '數') if d['位'].isdigit() and 位 - int(d['位']) in ((0, 1) if d['原字'][:1] == '$' else (0,))}
 
 def 價是誰的(底, 位: int) -> str:
     import 螺旋語 as 語
@@ -40,18 +40,36 @@ def 人的(底, 位: int=-1) -> str:
 
 def _每什麼(底, 句: str, 錢) -> str:
     import 螺旋語 as 語
-    尾 = int(錢['位']) + len(錢['原字'])
+    尾 = max([int(錢['位']) + len(錢['原字']), *(int(d['位']) + len(d['原字']) for d in 語.取欄(底, '數') if d['跟'] == 錢['號'] and d['位'].isdigit())])
     後 = next((d for d in 語.取欄(底, '詞') if d['位'] and int(d['位']) > 尾 and (d['型別'] in ('度量', '容器'))), None)
     return 後['原字'] if 後 and 句[尾:int(後['位'])].split() in (['a'], ['an'], ['per'], ['each']) else ''
+
+def 句首不是人(句: str) -> str:
+    import 接基本行
+    import 螺旋語 as 語
+    from 詞網帳 import wn
+    if not 句[:1].isupper():
+        return ''
+    底 = 接基本行.基本行(句)
+    頭 = next((d for d in 語.取欄(底, '詞') if d['位'] == '0' and d['型別'] == '人'), None)
+    if not 頭 or not wn.synsets(頭['原字'].lower(), 'n') or any((d['號'] == 頭['號'] for d in 語.取欄(底, '修'))):
+        return ''
+    錢們 = {d['號']: d for d in 語.取欄(底, '詞') if d['型別'] == '錢' and d['位']}
+    動 = {d['號'] for d in 語.取欄(底, '動') if d['原形'] in ('cost', 'be')}
+    角 = 語.取欄(底, '角')
+    中 = {d['號'] for d in 角 if d['角色'] == '主' and d['誰'] == 頭['號']} & 動
+    if any((d['號'] in 中 and d['誰'] in 錢們 and _每什麼(底, 句, 錢們[d['誰']]) for d in 角)):
+        return 'The ' + 句[0].lower() + 句[1:]
+    return ''
 
 def 一價一句(句: str) -> list:
     import 接基本行
     import 螺旋語 as 語
-    if sum((c.isdigit() for c in 句)) < 2 or (' and ' not in 句 and ' but ' not in 句 and (' while ' not in 句)):
+    if ' and ' not in 句 and ' but ' not in 句 and (' while ' not in 句):
         return []
     底 = 接基本行.基本行(句)
     詞們 = [d for d in 語.取欄(底, '詞') if d['位']]
-    數們 = [d for d in 語.取欄(底, '數') if d['位'].isdigit() and d['原字'][:1].isdigit()]
+    數們 = [d for d in 語.取欄(底, '數') if d['位'].isdigit() and d['值'][:1].isdigit() and (d['原字'].lower() not in ('a', 'an'))]
     錢們 = {d['號']: d for d in 詞們 if d['型別'] == '錢'}
     if len(數們) < 2 or any((d['跟'] not in 錢們 for d in 數們)) or len(語.取欄(底, '動')) > len(數們):
         return []
@@ -64,7 +82,7 @@ def 一價一句(句: str) -> list:
             return []
         字 = ' '.join([*名.split()[:-1], 東[-1]['原字'].lower()])
         用 |= {東[-1]['號']}
-        出.append((名, f"{('The ' + 字 if 東[-1]['型別'] == '人' else 字[0].upper() + 字[1:])} {('cost' if 東[-1]['單複'] == '多' else 'costs')} {d['原字']} {錢['原字']} a {每}."))
+        出.append((名, f"{('The ' + 字 if 東[-1]['型別'] == '人' else 字[0].upper() + 字[1:])} {('cost' if 東[-1]['單複'] == '多' else 'costs')} {d['原字']} {('' if d['原字'][:1] == '$' else 錢['原字'] + ' ')}a {每}."))
     剩 = [x for x in 詞們 if x['號'] not in 用 and x['型別'] not in ('度量', '容器', '不明')]
     主 = {d['誰'] for d in 語.取欄(底, '角') if d['角色'] == '主'}
     if len({名 for 名, _ in 出}) != len(出) or any((x['號'] not in 主 for x in 剩)):

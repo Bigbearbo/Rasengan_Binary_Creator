@@ -91,11 +91,83 @@ def _點名(字: str, 文: str) -> bool:
         return bool(re.search(f'\\b{re.escape(頭)}\\b', 文, re.I))
     單 = 詞形.幹(頭.lower()) or 頭.lower()
     return any(((詞形.幹(w.lower()) or w.lower()) == 單 for w in re.findall('[A-Za-z]+', 文)))
+_一個數 = '(?:\\$\\d[\\d,]*(?:\\.\\d+)?|\\d[\\d,]*(?:\\.\\d+)?%?|\\d+/\\d+)(?! and \\d+/)'
+_數們 = re.compile(f'(?<![\\w$.]){_一個數}(?:, {_一個數})*,? and {_一個數}(?![\\w/])')
+_有名字 = '[A-Z][a-z]+(?: [A-Z]\\b)?'
+_名字們 = re.compile(f'\\b(?P<房>[A-Z][a-z]+) \\d+(?:, (?P=房) \\d+)*,? and (?P=房) \\d+\\b|\\b{_有名字}(?:, {_有名字})*,? and {_有名字}')
+_那個 = '(?:the|an?|his|her|their) [a-z]+(?: [a-z]+)?'
+_句尾那幾個 = re.compile(f'(?<= ){_那個}(?:, {_那個})*,? and {_那個}(?=\\.$)')
+_編號們 = re.compile('\\b(?P<群>[A-Za-z][a-z]+s) (?P<列>[A-Z]\\b(?:, [A-Z]\\b)*,? and [A-Z])\\b')
+
+def _切串(字: str, 起: int) -> list:
+    出, 位 = ([], 0)
+    for m in [*re.finditer(',? and |, (?=\\D|\\d+(?:,|$| ))', 字), None]:
+        迄 = m.start() if m else len(字)
+        出.append((起 + 位, 起 + 迄, 字[位:迄]))
+        位 = m.end() if m else 迄
+    return 出
+
+def _寫明分別(句: str) -> list:
+    import 基本
+    import 數詞
+    數串 = [_切串(m[0], m.start()) for m in _數們.finditer(句)]
+    if not 數串 or len({len(x) for x in 數串}) != 1:
+        return []
+    幾, 行們, 名串 = (len(數串[0]), 基本.讀(句), [])
+    if (m := _編號們.search(句)):
+        單 = 詞形.幹(m['群'].lower()) or m['群'].lower()
+        單 = 單[0].upper() + 單[1:] if m['群'][0].isupper() else 單
+        項 = _切串(m['列'], m.start('列'))
+        名串.append([(m.start(), 項[0][1], f'{單} {項[0][2]}'), *((a, b, f'{單} {c}') for a, b, c in 項[1:])])
+    for m in _名字們.finditer(句):
+        if not any((a < m.end() and m.start() < b for x in 名串 for a, b, _ in x)):
+            名串.append(_切串(m[0], m.start()))
+    if not 名串:
+        詞, 修 = ({d['號']: d for d in 語.取欄(行們, '詞') if d['位'].isdigit()}, 語.取欄(行們, '修'))
+        有數 = {d['跟'] for d in 語.取欄(行們, '數')}
+        for d in 語.取欄(行們, '並列'):
+            號們 = sorted((h for h in d['號們'].split('、') if h in 詞), key=lambda h: int(詞[h]['位']))
+            if len(號們) < 2 or {*號們} & 有數 or len({詞[h]['位'] for h in 號們}) < len(號們):
+                continue
+            串 = []
+            for h in 號們:
+                起 = min([int(詞[h]['位']), *(int(m['位']) for m in 修 if m['號'] == h and m['位'].isdigit())])
+                while (m := _前面的字.search(句[:起])):
+                    起 = m.start()
+                串.append((起, int(詞[h]['位']) + len(詞[h]['原字']), 句[起:int(詞[h]['位']) + len(詞[h]['原字'])]))
+            名串.append(串)
+    if not 名串 and (m := _句尾那幾個.search(句)):
+        名串 = [_切串(m[0], m.start())]
+    頭位 = min((int(d['位']) for d in 語.取欄(行們, '詞') if d['位'].isdigit()), default=0)
+    頭們 = [d for d in 語.取欄(行們, '詞') if d['位'] == str(頭位)]
+    寫幾 = 句[:頭位].lower().removeprefix('the ').strip()
+    if not 名串 and 寫幾 and (len(頭們) in (1, 幾)) and (str(數詞.整數詞().get(寫幾, 寫幾)) == str(幾)):
+        單, 迄 = (詞形.幹(頭們[0]['原字']) or 頭們[0]['原字'], 頭位 + len(re.match('\\w*', 句[頭位:])[0]))
+        序 = [w for w, n in sorted(數詞.第幾.items(), key=lambda x: x[1]) if w.isalpha()][:幾]
+        名串 = [[(0, 迄, f'The {w} {單}') for w in 序]]
+    if len(名串) != 1 or len(名串[0]) != 幾:
+        return []
+    全串 = sorted([*數串, *名串], key=lambda x: x[0][0])
+    if any((甲[-1][1] > 乙[0][0] for 甲, 乙 in zip(全串, 全串[1:]))):
+        return []
+    串外 = ''.join((句[a:b] for a, b in zip([0, *(x[-1][1] for x in 全串)], [*(x[0][0] for x in 全串), len(句)])))
+    if re.search('\\d|\\b(?:total|altogether|combined|together)\\b', 串外) or (名串[0][0][0] > 0 and re.search(',? and ', 串外)):
+        return []
+    頭 = (名串[0][0][0], 名串[0][-1][1])
+    動們 = [d for d in 語.取欄(行們, '動') if d['位'].isdigit() and int(d['位']) >= 頭[1]]
+    後們 = _後面變一個(句, 頭[1], -1, min(動們, key=lambda d: int(d['位']))) if 頭[0] == 0 and 動們 else []
+    出 = []
+    for i in range(幾):
+        換們 = [(x[0][0], x[-1][1], x[i][2][0].upper() + x[i][2][1:] if x[0][0] == 0 else x[i][2]) for x in 全串]
+        出.append(_換(句, 換們 + 後們))
+    return 出
 
 def 配(句: str, 別處: str) -> list:
     import 基本
     依序 = bool(_照順序.search(句))
     句 = _照順序.sub(lambda m: '' if 句[m.end():m.end() + 1] in '.?' else m[0][-1:] if m[0][-1:] == ',' else '', 句)
+    if 依序 and (明 := _寫明分別(句)):
+        return 明
     if _不是各配各的.search(句):
         return []
     行們 = 基本.讀(句)
@@ -154,6 +226,60 @@ def 配中文(句: str, 行們: list) -> list:
     拿掉 = [*分別, *([(各['起'], 各['迄'], '')] if 各 else [])]
     return [_換(句, [(名們[0][0], 名們[-1][1], 名), *([(數們[0][0], 數們[-1][1], 數們[i][2])] if 數們 else []), *拿掉]) for i, (_, _, 名) in enumerate(名們)]
 
+def 都一樣(句: str) -> list:
+    if ' and ' not in 句 or 句.rstrip().endswith('?') or re.search('\\b(?:together|altogether|in total|in all|combined|total|between|than|as|other|apart)\\b', 句):
+        return []
+    import 基本
+    行們 = 基本.讀(句)
+    動們, 角 = ([d for d in 語.取欄(行們, '動') if d['位'].isdigit()], 語.取欄(行們, '角'))
+    if len(動們) != 1 or len({d['位'] for d in 語.取欄(行們, '數') if d['值'][:1].isdigit() and d['怎麼跟'] != '編號' and (d['原字'].lower() not in ('a', 'an'))}) != 1:
+        return []
+    動 = 動們[0]
+    主 = {r['誰'] for r in 角 if r['號'] == 動['號'] and r['角色'] == '主'}
+    詞 = {d['號']: d for d in 語.取欄(行們, '詞') if d['位'].isdigit()}
+    量樣 = any((r['號'] == 動['號'] and r['角色'] == '量' for r in 角))
+    各 = [d for d in 語.取欄(行們, '字') if d['位'].isdigit() and ('each' == d['原字'].lower() or 用處(d['原字']) & {'全部'})]
+    各 += [{'原字': d['原字'], '位': d['位']} for d in 語.取欄(行們, '用處') if d['哪種'] == '全部' and d['位'].isdigit() and (not any((x['位'] == d['位'] for x in 各)))]
+    說各 = [d for d in 各 if d['原字'].lower() in ('both', 'each')]
+    if len(各) > 1 or not (說各 or 量樣):
+        return []
+    前 = 5 if 句.startswith('Both ') else 0
+    if (名 := _名字們.match(句, 前)) and (位們 := [int(d['位']) for d in (*說各, 動) if int(d['位']) >= 名.end()]) and (min(位們) == 名.end() + 1):
+        串 = _切串(名[0], 名.start())
+    else:
+        if len(主) < 2 or not 主 <= {*詞} or 1 < len({詞[h]['位'] for h in 主}) < len(主) or (max((int(詞[h]['位']) for h in 主)) > int(動['位'])) or (詞[max(主, key=lambda h: int(詞[h]['位']))]['單複'] == '多'):
+            return []
+        編 = {d['跟']: d for d in 語.取欄(行們, '數') if d['怎麼跟'] == '編號' and d['位'].isdigit()}
+        修, 串 = (語.取欄(行們, '修'), [])
+        for h in sorted(主, key=lambda h: int(詞[h]['位'])):
+            起 = min([int(詞[h]['位']), *(int(m['位']) for m in 修 if m['號'] == h and m['位'].isdigit())])
+            while (m := _前面的字.search(句[:起])):
+                起 = m.start()
+            迄 = int(編[h]['位']) + len(編[h]['原字']) if h in 編 else int(詞[h]['位']) + len(詞[h]['原字'])
+            串.append((起, 迄, 句[起:迄]))
+        if len({詞[h]['位'] for h in 主}) == 1:
+            名們 = {h: [m['修'] for m in 修 if m['號'] == h] for h in 主}
+            if any((len(x) != 1 for x in 名們.values())):
+                return []
+            頭, 尾 = (min((a for a, _, _ in 串)), 串[0][1] + len(re.match('\\w*', 句[串[0][1]:])[0]))
+            串 = [(頭, 尾, f"The {名們[h][0]} {詞[h]['原字']}") for h in sorted(主, key=lambda h: 句.find(名們[h][0]))]
+    頭 = 串[0][0]
+    if 句[:頭].strip().lower() not in ('', 'both') or re.sub('(?:,| and)+', '', ''.join((句[a[1]:b[0]] for a, b in zip(串, 串[1:])))).strip():
+        return []
+    from 補成整句 import 單數主詞的動詞
+    拿 = [(int(d['位']) - 1, int(d['位']) + len(d['原字']), '') for d in 各 if int(d['位']) > 串[-1][1]]
+    起 = int(動['位'])
+    新動 = 單數主詞的動詞(動['原字']) or 動['原字']
+    return [_換(句, [(0, 串[-1][1], 名[0].upper() + 名[1:]), (起, 起 + len(動['原字']), 新動), *拿]) for _, _, 名 in 串]
+
+def 各寫一句(題: str) -> str:
+    if not re.search(' and [^.?!]*\\b(?:both|each|are|were)\\b|\\bBoth ', 題):
+        return 題
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    出 = [y for x in 句們[:-1] for y in 都一樣(x) or [x]] + 句們[-1:]
+    return ' '.join(出) if len(出) > len(句們) else 題
+
 def 照題(題: str) -> str:
     if len(re.findall('\\d+(?:\\.\\d+)?', 題)) < 2 or not re.search('\\d(?: [a-z]+)?,? and \\$?\\d', 題):
         return 題
@@ -164,4 +290,13 @@ def 照題(題: str) -> str:
         新 = [] if 句.rstrip().endswith('?') or i == len(句們) - 1 else 配(句, ' '.join(句們[:i] + 句們[i + 1:]))
         出 += 新 or [句]
         換了 = 換了 or bool(新)
-    return ' '.join(出) if 換了 else 題
+    return _第幾個補名字(' '.join(出)) if 換了 else 題
+
+def _第幾個補名字(題: str) -> str:
+    import 數詞
+    序 = '|'.join(數詞.第幾)
+    名 = {m[1] for m in re.finditer(f'\\bThe (?:{序}) ([a-z]+) [a-z]+ \\$?\\d', 題)}
+    return re.sub(f'\\b(the (?:{序}))(?=[.,?]|,? and\\b)', f'\\1 {next(iter(名))}', 題) if len(名) == 1 else 題
+
+def 編號同一個(題: str) -> str:
+    return re.sub("\\b([a-z]+) ([A-Z])\\b(?!['.]\\w)", lambda m: 名 if re.search(f'\\b{(名 := (m[0][0].upper() + m[0][1:]))}\\b', 題) else m[0], 題)

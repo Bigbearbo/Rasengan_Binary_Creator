@@ -217,6 +217,9 @@ def _讀打折(筆, 句) -> list:
         return 筆.行們
     return []
 
+def 原來還是現在(何: str) -> str:
+    return '起初' if 何 in _表()['原來時'] else '現在' if 何 in _表()['現在時'] else ''
+
 def _前後(何: str) -> str:
     何 = 何.strip().lower()
     if 何 in _表()['原來時'] or 何 in _表()['現在時']:

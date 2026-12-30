@@ -25,6 +25,9 @@ class _不是地(Exception):
 def _拆行(行):
     return re.findall('(?:新|舊)?"[^"]*"\\S*|[^\\s()]+', 行)
 
+def _詞尾(句, 位) -> int:
+    return re.compile('[A-Z][a-z]+ [A-Z]\\b|[A-Za-z]+').match(句, 位).end()
+
 def _名位(筆, 詞, 從=0):
     n = 詞.split()
     式 = '[ -]'.join((re.escape(w) for w in n[:-1] + [n[-1][:-1] if len(n[-1]) > 3 and n[-1][-1] in 'yfe' else n[-1]]))
@@ -265,10 +268,15 @@ def 剩下的說法(句: str) -> str:
 
 def _少圍的(句: str) -> list[str]:
     from 概念 import 只算幾邊
+    if (每邊 := 只算幾邊.每邊多長(句)):
+        筆 = 一句(句, '幾何量')
+        地, 單 = (筆.空('東西') if 位 is None else 筆.名(位, _詞尾(句, 位)) for 位 in (每邊[0], 每邊[2]))
+        筆.寫('尺寸', 地, '每一邊' if 每邊[0] is not None and 法.單位單數(地.字.lower()) in 法.說尺寸的字('多邊') else '邊', 單.字, next((d for d in 筆.數 if d.位 == 每邊[1])), 角色='尺寸', 依=(*(d for d in 筆.數 if not d.字[0].isdigit()), 單))
+        return _交代(筆)
     if (圍 := 只算幾邊.圍了誰(句)):
         筆 = 一句(句, '幾何量')
-        籬, 地 = (筆.名(位, re.compile('[A-Za-z]+').match(句, 位).end()) for 位 in 圍)
-        筆.寫('圍', 籬, 地, 角色='圍起來', 依=tuple((d for d in 筆.數 if d.值 == '1')))
+        籬, 地 = (筆.名(位, _詞尾(句, 位)) for 位 in 圍)
+        筆.寫('圍', 籬, 地, 角色='圍起來', 依=tuple(筆.數))
         return _交代(筆)
     if not 只算幾邊.少圍的(句):
         return []

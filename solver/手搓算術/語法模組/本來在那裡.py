@@ -22,6 +22,8 @@ def _幹(w: str) -> str:
 
 @lru_cache(None)
 def _動詞的向(原: str) -> str:
+    if 原 in __import__('一次拿幾成').做了還在():
+        return ''
     if un.還原(原):
         return ''
     if (向 := 字義.進出方向(原)):
@@ -124,6 +126,9 @@ def _換(題: str) -> str:
     在 = {x for w in 餘 if 詞形.查動詞(w) for x in (w, *詞形.動詞變化(詞形.動詞原形(w) or w).values()) if x}
     非 = '(?!(?:are|is|were|was|remain|remains|remained|stay|stayed|still|of)\\b)'
     q = re.match(f"How many (?P<物>[a-z]+(?: {非}[a-z]+){{0,2}})(?: of (?P<質>[a-z ]+?))? (?:still )?(?P<動>{'|'.join(sorted({'are', 'is', 'were', 'was', 'stay', 'stayed', 'remain', 'remained', 'remains', *map(re.escape, 在)}, key=len, reverse=True))})\\b(?P<後>[^?]*)\\?$", 問)
+    不在 = '|'.join(載入.表('份與整體.json')['不在了'])
+    if q and re.match(f' (?:{不在})\\b', q['後']):
+        return 題
     if not q or re.match('(?i)(?:more|fewer|less)\\b', q['物']) or any((re.search(f'(?i)\\b{re.escape(w)}\\b', q['後']) for w in 載入.表('概念/一開始有幾個.json')['問一開始'])):
         return 題
     物 = _幹(q['物'].split()[-1])
@@ -164,6 +169,8 @@ def _換(題: str) -> str:
         if 起 == 0 and _幹(字們[0]) != 物 and (字們[0] not in ('are', 'were', 'was', 'is', 'had', 'have', 'has')) and (not 詞形.查動詞(字們[0])):
             return 題
         名, 事 = (字們[:起], 字們[起:])
+        if 事 and 事[0] in 在 and (事[0] not in ('are', 'were', 'was', 'is', 'had', 'have', 'has')) and ' '.join(事[1:]) and q['後'].strip() and (not (m0['後'] or '').endswith(' '.join(事[1:]))) and (not re.search('(?i)\\b(?:more|another|additional|extra)\\b', s)):
+            return 題
         if 起 == 0 and _幹(字們[0]) == 物:
             名, 事 = (字們[:1], 字們[1:])
         if not 事 or re.search('^(?:(?:are|were|was|is|had|have|has|been) )*(?:left|remain(?:s|ed|ing)?)\\.?$', ' '.join(事)):

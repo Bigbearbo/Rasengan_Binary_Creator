@@ -40,6 +40,8 @@ def 讀(問: str):
     文 = re.sub('\\b(?:than|from|compared to|below|above|off) (?:it (?:was|did|cost) )?(?:before|(?:the|its) (?:original|regular|old|usual|normal|full|initial) (?:price|cost))\\b', ' ', 文)
 
     def 收(m):
+        if re.fullmatch('with (?:(?:the|a|an|their|its) )?[a-z-]+(?: [a-z-]+)? costs?', m[0]) and (not any((_方向(w) for w in m[0].split()[1:-1]))):
+            return m[0]
         if (是 := _說哪個(m[0])):
             哪們.add(是)
             說.append(m[0])

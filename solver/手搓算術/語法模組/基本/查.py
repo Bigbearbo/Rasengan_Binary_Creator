@@ -109,6 +109,9 @@ def 主人是一個(料, 號) -> list:
     數們 = [n for n in 料.數 if n['跟'] == 號]
     return 數們 if len(數們) == 1 and (數是(數們[0], '一個') or 數們[0]['原字'] == '一') else []
 
+def 動作是一種(動: str, 們: set, 幾個: int=3) -> bool:
+    return bool(_動的上層(動, 幾個)[0] & 們)
+
 @lru_cache(None)
 def _動的上層(動: str, 幾個: int) -> tuple:
     from 詞網帳 import wn

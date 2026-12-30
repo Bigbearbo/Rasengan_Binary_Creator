@@ -42,6 +42,9 @@ def _是數量(原形: str) -> bool:
 def _得失() -> list:
     return json.loads((Path(__file__).resolve().parents[1] / '教材/讀者/量升降句/觸發.json').read_text(encoding='utf-8'))['得失']
 
+def 長胖長高(動: str, 單位: str) -> str:
+    return next(('升' if 動 in d['得'] else '降' for d in _得失() if d['量'] in _自己變的.values() and 單位 in d['單位'] and (動 in d['得'] + d['失'])), '')
+
 def _比的向(查, 動) -> str:
     if 動['原形'] == 'be' or 查.誰(動['號'], '比'):
         return ''

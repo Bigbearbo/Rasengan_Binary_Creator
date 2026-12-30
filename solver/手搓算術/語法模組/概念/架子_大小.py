@@ -126,6 +126,8 @@ def _前面(看: _句) -> list:
             return []
         if any((x.split(' ', 1)[1].startswith(名字 + ' ') for x in 說們)):
             return []
+        if len(們) == 1 and 冠.lower() in _換新 and __import__('re').fullmatch('(?: of [a-z]+(?: [a-z]+)?)?\\.', 看.句[迄:]) and (len(看.動) == 1) and (看.動[0]['原形'] == 'have') and (看.詞[n['跟']]['型別'] == '容器'):
+            return [句[:起] + _起頭(冠, 名字).lower()[:2].strip() + ' ' + 名字 + 看.句[迄:], 'The ' + 說.split(' ', 1)[1]]
         說們, 句 = ([說, *說們], 句[:起] + _再提(冠, 名字, not 起) + 句[迄:])
     return [*說們, 句] if 說們 else []
 

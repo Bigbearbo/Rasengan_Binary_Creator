@@ -5,6 +5,7 @@ import re
 from fractions import Fraction as F
 from functools import lru_cache
 from pathlib import Path
+from 基本.查 import 字式
 import 基本
 import 螺旋語 as 語
 
@@ -206,13 +207,16 @@ def 答(題: str) -> tuple:
             後來[名] = 後來.get(名, F(0)) + 變
     物 = [x for x in 認['一共'] if x not in 後們]
     from .認角色 import 分的那幾個
-    if len((這句 := [x for x in 物 if x.句 in 分句 and x.名 and (m := 分的那幾個(題)) and (m['數'] == str(x.值))])) == 1 and len(物) > 1:
+    from .每次一樣多 import 那幾天做的
+    if len((這句 := [x for x in 物 if x.句 in 分句 and x.名 and ((m := 分的那幾個(題)) and m['數'] == str(x.值) or str(x.值) in 那幾天做的(認['句們'][x.句]))])) == 1 and len(物) > 1:
         物 = 這句
         認['留'] = [x for x in 認['留'] if x.值 != 這句[0].值]
         留 = 認['留'][0].值 if 認['留'] else F(0)
     from .每份連著乘 import _原形
     問字 = {_原形(w) for w in re.findall('[a-z]+', 頭.lower())}
     名們 = {_根(x.名) for x in 物 if x.名}
+    if len(物) > 1 and (not 認['留']) and any((re.search(f"\\b{字式('其餘')}\\b", 認['句們'][i]) for i in 分句)):
+        return (None, '')
     if len(名們) > 1 and (not 名們 <= 問字):
         return (None, '')
     if len(物) > 1 and 分句 and _拿別人的來分(認['句們'], 物, 認['句們'][分句[0]]):

@@ -95,8 +95,8 @@ def _問的(句們: list) -> list:
         問 = f"How many {單.pop()} does {m['甲']} weigh?"
     elif (m := re.fullmatch('(?:What|How much) (?:do|did) (?P<甲>they|(?:the|all) (?:two|three|four|five|\\d)) weigh (?P<尾>together|altogether|in all|in total)\\?', 問)) and len((單 := set(re.findall('\\bweigh(?:s|ed)? \\d+(?:\\.\\d+)? (?!times)([a-z]+)', 文)))) == 1:
         問 = f"How many {單.pop()} do they weigh {m['尾']}?"
-    elif (m := re.fullmatch('(?:How (?:many (?P<單>[a-z]+)|much) do the (?P<物>[a-z]+)s weigh (?P<尾>together|altogether|in all|in total)|What is (?:their|the) (?:total|combined) weight(?: of the [a-z]+)?)\\?', 問)) and len((單 := set(re.findall('\\bweigh(?:s|ed)? \\d+(?:\\.\\d+)? (?!times)([a-z]+)', 文)))) == 1 and (len((主們 := re.findall(f'((?:[Tt]he|[Aa]n?) [a-z]+(?: [a-z]+)?|[A-Z][a-z]+) weighs? ', 文))) > 1) and (not m['物'] or all((x.split()[-1] == m['物'] for x in 主們))):
-        誰們 = ' and '.join(dict.fromkeys((re.sub('^(?:The|An?|an?) ', 'the ', x) for x in 主們))) if m['物'] else 'they'
+    elif (m := re.fullmatch('(?:How (?:many (?P<單>[a-z]+)|much) do the (?P<物>[a-z]+)s weigh (?P<尾>together|altogether|in all|in total)|What is (?:their|the) (?:total|combined) weight(?: of the [a-z]+)?)\\?', 問)) and len((單 := set(re.findall('\\bweigh(?:s|ed)? \\d+(?:\\.\\d+)? (?!times)([a-z]+)', 文)))) == 1 and (len((主們 := re.findall(f'((?:[Tt]he|[Aa]n?) [a-z]+(?: [a-z]+)?|[A-Z][a-z]+(?: [A-Z]\\b)?) weighs? ', 文))) > 1) and (not m['物'] or all(((x.split()[0].lower() if re.search(' [A-Z]$', x) else x.split()[-1]) == m['物'] for x in 主們))):
+        誰們 = ' and '.join(dict.fromkeys((re.sub('^(?:The|An?|an?) ', 'the ', x) for x in 主們))) if m['物'] and (not re.search(' [A-Z]$', 主們[0])) else 'they'
         問 = f"How many {單.pop()} do {誰們} weigh {m['尾'] or 'together'}?"
     elif (m := re.fullmatch(f'How (?P<多少>many [a-z]+|much) (?P<比>[a-z]+er) (?P<是>is|was|are|were) (?P<甲>{_人})\\?', 問)):
         們 = {_小(x) for x in re.findall(f'\\b(?:than|as) ({_人})', 文)} | {_小(x) for x in re.findall(f'({_人}) (?:is|was) (?:\\d|twice|half|[a-z]+ times)', 文)}

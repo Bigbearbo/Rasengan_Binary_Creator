@@ -307,7 +307,7 @@
 {"類": "少算·公升的蛋", "題目": "Omar has 14 grams of sugar. Omar gives 4 grams of sugar to Lily. How many grams of sugar does Omar have now?", "標": "10", "答得出": 1}
 {"類": "少算·公升的蛋", "題目": "Rita has 20 liters of milk. Rita sells 6 liters of milk. How many liters of milk does Rita have now?", "標": "14", "答得出": 1}
 {"類": "少算·比全部多", "題目": "Lily, Omar and Max collected 60 shells. Omar and Max collected the same number, and Lily collected 20. How many shells did Omar collect?", "標": "20"}
-{"類": "少算·比全部多", "題目": "A bucket holds 12 liters. Rita pours 5 liters into the bucket. How many liters are in the bucket?", "標": "拒"}
+{"類": "少算·比全部多", "題目": "A bucket holds 12 liters. Rita pours 5 liters into the bucket. How many liters are in the bucket?", "標": "5", "裁定": ""}
 {"類": "少算·比全部多", "題目": "Lily Green read 6 books. Max read twice as many books as Lily. How many books did they read altogether?", "標": "18"}
 {"類": "少算·比全部多", "題目": "Lily and Omar collected 60 shells. Lily collected 20. How many shells did Omar collect?", "標": "40"}
 {"類": "少算·比全部多", "題目": "A bucket has 12 liters of water. Rita pours 5 liters into the bucket. How many liters are in the bucket?", "標": "17", "答得出": 1}
@@ -868,3 +868,377 @@
 {"類": "不要再掉的", "題目": "A triangle has a base of 18 cm and a perpendicular height of 11 cm. What is the area of two such triangles together?", "標": "198", "答得出": 1, "來源": ""}
 {"類": "不要再掉的", "題目": "Each crate holds 6 melons. How many melons do 2 such crates hold?", "標": "12", "答得出": 1, "來源": ""}
 {"類": "不要再掉的", "題目": "A van can carry 9 passengers. How many vans are needed to carry 25 students?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "句首的東西不是人", "題目": "Silk costs 3 dollars a yard. Cotton costs 5 dollars a yard. How much do 12 yards of cotton cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "句首的東西不是人", "題目": "Cotton costs 5 dollars a yard. Silk costs 7 dollars a yard. How much do 3 yards of cotton cost?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "句首的東西不是人", "題目": "Cotton costs 5 dollars a yard. Silk costs 7 dollars a yard. How much do 3 yards of silk cost?", "標": "21", "答得出": 1, "來源": ""}
+{"類": "句首的東西不是人", "題目": "Cotton costs 5 dollars a yard. How much do 3 yards of cotton cost?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "句首的東西不是人", "題目": "Ann earns 4 dollars an hour. Ben earns 6 dollars an hour. How much does Ann earn in 3 hours?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "句首的東西不是人", "題目": "Rice costs 2 dollars a pound. Fish costs 9 dollars a pound. How much do 3 pounds of rice and 5 pounds of fish cost?", "標": "51", "答得出": 1, "來源": ""}
+{"類": "句首的東西不是人", "題目": "Rose has 6 pens. Lily has 4 pens. How many pens do they have in all?", "標": "10", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. She gave away 0 beads. How many beads does she have now?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. She gave away 0 of them. How many beads does she have now?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. She did not give away any beads. How many beads does she have now?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. She did not give away any of them. How many beads does she have now?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. She gave away none. How many beads does she have now?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. She sold none of them. How many beads does she have now?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. She lost no beads. How many beads does she have now?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. She gave away none of them. How many beads did she give away?", "標": "0", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. She gave none of them away. How many beads does she have?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. None of them are red. She gave away 6 beads. How many beads does she have now?", "標": "14", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "There are 20 beads. None of the beads are red. How many beads are red?", "標": "0", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Ann baked 20 pies and ate none. How many pies are left?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A rope is 20 meters long. Lena cuts off 8 meters. How many meters of rope are left?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A rope is 20 feet long. Lena cuts off 8 feet. How long is the rope now?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A bag has 20 pounds of rice. Lena uses 8 pounds. How many pounds of rice are left?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A jug has 20 ounces of juice. Lena drinks 8 ounces. How many ounces of juice are left?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Lena had $20. She spent $8. How much money does she have left?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Lena had 20 dollars. She spent 8 dollars. How much does she have left?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A movie is 20 minutes long. Lena has watched 8 minutes. How many minutes are left?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A table is 2 feet long. How many inches long is it?", "標": "24", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A ribbon is 3 meters long. How many centimeters long is it?", "標": "300", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Lena reads for 3 hours. How many minutes does she read?", "標": "180", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A bag weighs 5 kilograms. How many grams does it weigh?", "標": "5000", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A jug holds 4000 milliliters. How many liters does it hold?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A rope is 2 meters long. Lena cuts off 50 centimeters. How many centimeters are left?", "標": "150", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Lena has 3 dollars and 50 cents. How many cents does she have?", "標": "350", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A show lasts 1 hour and 30 minutes. How many minutes does it last?", "標": "90", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "There are 7 days in a week. How many days are there in 3 weeks?", "標": "21", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "How many inches are in 3 feet?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A plank is 72 inches long. How many yards long is it?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A box weighs 5 pounds. How many pounds do 8 boxes weigh?", "標": "40", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A 30-foot rope is cut into 5-foot pieces. How many pieces are there?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl picked 7 figs on Monday and 4 figs on Tuesday. How many figs did he pick in the two days?", "標": "11", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl picked 7 figs yesterday and 4 figs today. How many figs did he pick in all?", "標": "11", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl picked 7 figs on Monday and 4 figs on Tuesday. How many more figs did he pick on Monday?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl picked 7 figs in the morning. He picked 4 more in the afternoon. How many figs did he pick that day?", "標": "11", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl picked 7 figs on Monday and 4 figs on Tuesday. How many figs did he pick on Monday?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl picked 7 figs last week and 4 figs this week. How many figs did he pick this week?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl picks 4 figs every day. How many figs does he pick in a week?", "標": "28", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl picks 4 figs a day. How many figs does he pick in 7 days?", "標": "28", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl picks 4 figs daily. How many figs will he pick in 7 days?", "標": "28", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl picks 4 figs twice a day. How many figs does he pick each day?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl picks 4 figs a day. How many days will it take him to pick 20 figs?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl started reading at 2:00 and stopped at 6:00. How many hours did he read?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl started at 3:15 and finished at 4:00. How many minutes did it take?", "標": "45", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl is 9 years old. How old will he be in 5 years?", "標": "14", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl is 9 years old. How old was he 5 years ago?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl had 12 figs last week. He got 6 more this week. How many figs does he have now?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Carl had 12 figs last week. He ate 6 of them yesterday. How many figs does he have today?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Nora has 5 red cars and 4 blue cars. Her brother is 7 years old. How many cars does Nora have?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Nora has 14 stickers. She gives 5 to Gil. The stickers cost 3 dollars. How many stickers does Nora have left?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Nora buys 4 boxes of 6 pencils. She also buys 2 erasers. How many pencils does she buy?", "標": "24", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "It is 80 degrees outside. Nora picks 5 apples and then 4 more apples. How many apples does she pick?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Nora lives at 12 Oak Street. She has 14 books and sells 5. How many books does she have left?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Nora has 18 plums. She puts 3 plums in each bag. Gil has 7 plums. How many bags does Nora use?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Nora has 14 stickers and 3 dogs. She gives away 5 stickers. How many stickers does she have left?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A school has 12 classrooms. A bus takes 30 students to the zoo. How many students go to the zoo?", "標": "30", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Nora ran 5 miles a day for 3 days. Gil ran 2 miles. How many miles did Nora run?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Nora is 10 years old. She has 3 cats and 5 dogs. How many pets does she have?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "There are 14 birds and 6 squirrels in a tree. 5 birds fly away. How many birds are left in the tree?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe has 4 pens. Bea has 5 pens. Cal has 6 pens. How many pens do they have in all?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe has 4 pens, Bea has 5 pens, and Cal has 6 pens. How many pens do they have together?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe, Bea and Cal have 4, 5 and 6 pens. How many pens do they have in all?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe has 4 pens. Bea has 5 pens. Cal has 6 pens. How many pens do Abe and Bea have together?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe has 4 pens. Bea has 5 pens. Cal has 6 pens. How many pens does Cal have?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe has 4 pens. Bea has 5 pens. Cal has 6 pens. How many more pens does Cal have than Abe?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe, Bea and Cal each have 6 pens. How many pens do they have in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe, Bea and Cal share 15 pens equally. How many pens does each person get?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe has 4 pens. Bea has 3 more pens than Abe. Cal has 2 pens. How many pens do they have in all?", "標": "13", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe has 4 pens. Bea has 3 more pens than Abe. Cal has 3 more pens than Bea. How many pens do they have in all?", "標": "21", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe has 4 pens. He gives 2 to Bea. Cal gives him 2 pens. How many pens does Abe have now?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe, Bea and Cal have 12 pens in all. Abe has 4 and Bea has 5. How many pens does Cal have?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Abe gave 3 pens to Bea and 5 pens to Cal. He had 12 pens at first. How many pens does Abe have now?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "There are 20 kids in a class. 12 kids like milk. How many kids do not like milk?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "There are 20 kids in a class. 12 of them are boys. How many are not boys?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "There are 20 lights. 12 are on. How many lights are not on?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "There are 20 lights. 8 are not on. How many lights are on?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "20 kids were invited. 8 did not come. How many kids came?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Vera has 20 pages to read. She has read 12 pages. How many pages has she not read yet?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Vera has 20 beads. She did not lose any. How many beads does she have now?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Vera has no beads. How many beads does she have?", "標": "0", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Vera has 20 beads. 7 of them are not red. How many are red?", "標": "13", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "There are 20 seats. All but 6 are taken. How many seats are taken?", "標": "14", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "There are 20 seats. All but 6 are taken. How many seats are empty?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Tom has 5 red pens and 7 blue. How many pens does Tom have?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Tom has 5 red pens and 7 blue ones. How many pens does Tom have in all?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Tom has 5 red pens and 7 blue. How many blue pens does Tom have?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "What is the median of 3, 9, 7, 12, and 5?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "The test scores are 4, 8, 6, 10, and 2. What is the median score?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "The scores are 8, 5, 8, 9, and 3. What is the mode?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "The numbers are 3, 12, 7, and 5. What is the range?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "Five kids have 4, 8, 6, 10 and 2 marbles. What is the average number of marbles?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A bag has 4 red balls and 8 blue balls. One ball is picked at random. What is the probability that it is red?", "標": "1/3", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A fair die is rolled once. What is the probability of rolling a 5?", "標": "1/6", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A coin is flipped once. What is the probability of getting heads?", "標": "1/2", "答得出": 1, "來源": ""}
+{"類": "換維度掃過會的", "題目": "A bag has 4 red balls and 8 blue balls. What is the probability of picking a blue ball?", "標": "2/3", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. She gave none away. How many beads does she have now?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. She threw none out. How many beads does she have left?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "none 就是 0", "題目": "Vera has 20 beads. She sold none to him. How many beads does she have now?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Lena purchased 3 helmets each costing 2 dollars and 4 mugs each priced at 3 dollars. How much did she spend?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Sam has 40 coins. He keeps 5 coins and shares the rest equally with 5 friends. How many coins does each friend get?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Sam has 40 coins. He keeps 5 and shares the rest equally with 5 friends. How many coins does each friend get?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Tom has 7 blankets and 5 pillows. How many things does Tom have?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Sam has 40 coins. He keeps 5 coins for himself. He shares the rest equally with 5 friends. How many coins does each friend get?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Sam has 30 coins. He shares them equally with 5 friends. How many coins does each person get?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Ann baked 25 cookies. She saved 4 cookies for her mom and shared the rest equally with 2 friends. How many cookies did each person get?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Ann had 30 cookies. She kept 6 and split the rest evenly among 3 friends. How many cookies did each friend get?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Pam has 12 red pens and 15 blue pens. She gives the pens equally to 3 kids. How many pens does each kid get?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Sam has 40 coins. He keeps 4 and shares the rest equally with 6 friends. How many coins does each friend get?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Sam has 40 coins. He keeps 5 coins and shares the rest equally with 7 friends. How many coins does each friend get?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Sam has 40 coins. He keeps 4 and splits the rest evenly among 4 kids. How many coins does each kid get?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Sam has 40 coins. He keeps 4. He shares the rest equally among 4 kids. How many coins does each kid get?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "先留幾個再分", "題目": "Pam baked 20 rolls. She kept 2 and shared the rest equally with 3 neighbors. How many rolls did each neighbor get?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam had 40 coins. He spent 15 coins and then found 4 coins. How many coins does he have now?", "標": "29", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam had 40 coins. He spent 15 on a toy and 4 on candy. How many coins are left?", "標": "21", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam buys 6 packs of 8 cards. He already had 2 cards. How many cards does he have now?", "標": "50", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam buys 6 packs of 8 cards. He gives 5 cards away. How many cards does he have left?", "標": "43", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam has 6 bags with 8 nuts each. He puts all the nuts into 4 jars equally. How many nuts are in each jar?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Pam has 12 pens. Sam has 10 more pens than Pam. How many pens do they have together?", "標": "34", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Pam has 12 pens. Sam has twice as many. How many pens do they have in all?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Pam has 12 pens. Sam has half as many pens as Pam. How many pens do they have altogether?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A pen costs 3 dollars and a bag costs 14 dollars. How much do 4 pens and 1 bag cost?", "標": "26", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A pen costs 3 dollars. Sam buys 4 pens with a 20-dollar bill. How much change does he get?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam has 20 dollars. Pens cost 3 dollars each. After buying 5 pens, how much money does he have left?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam had 40 coins. He gave 7 coins to each of 5 friends. How many coins does he have left?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "There are 5 rows of 6 chairs. 16 chairs are taken. How many chairs are empty?", "標": "14", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A bakery makes 20 cakes a day. It sells 6 cakes each day. How many cakes are left after 5 days?", "標": "70", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam reads 6 pages every morning and 2 pages every night. How many pages does he read in 3 days?", "標": "24", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A box has 24 markers. Sam takes 6 markers. The rest are shared by 2 kids. How many markers does each kid get?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A bus has 30 people. 8 get off and 30 get on. How many people are on the bus?", "標": "52", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam is 8 years old. His sister is 3 years younger. What is the sum of their ages?", "標": "13", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam is 8 years old. His brother is twice as old as Sam. How old was his brother last year?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "There are 12 boys and 15 girls in a class. 9 children are absent. How many children are present?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "There are 12 boys and 15 girls in a class. They form 3 equal teams. How many children are on each team?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A rope is 50 meters long. Sam cuts off 2 pieces of 17 meters each. How many meters are left?", "標": "16", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam earns 12 dollars an hour. He works 3 hours on Monday and 2 hours on Tuesday. How much does he earn?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam earns 12 dollars an hour. He works 5 hours and spends 14 dollars. How much money does he have left?", "標": "46", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A farmer has 36 eggs. He sells 12 eggs and puts the rest in boxes of 6. How many boxes does he use?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam scored 14 points. Pam scored 2 more points than Sam. How many points did they score in total?", "標": "30", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Each box has 4 red pens and 2 blue pens. How many pens are in 8 boxes?", "標": "48", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Each box has 4 red pens and 2 blue pens. How many more red pens than blue pens are in 8 boxes?", "標": "16", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam had some coins. He spent 12 and had 15 left. How many coins did he have at first?", "標": "27", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam had some coins. He found 6 and now has 25. How many coins did he have at first?", "標": "19", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A shop sold 40 cups on Monday and 10 more cups on Tuesday than on Monday. How many cups did it sell in the two days?", "標": "90", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A shop had 60 cups. It sold 25 on Monday and 15 on Tuesday. How many cups are left?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A tank has 50 liters of water. 3 liters leak out every hour. How many liters are left after 5 hours?", "標": "35", "答得出": 1, "來源": ""}
+{"類": "全部留著、一個都沒做", "題目": "Ben had 22 cards. He kept all of them and gave none away. How many cards did Ben give away?", "標": "0", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ben had 22 cards. He kept all of them. He gave none away. How many cards did Ben give away?", "標": "0", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ben had 22 cards. He kept them all. How many cards does Ben have now?", "標": "22", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ben had 22 cards. He kept all of them. How many cards does Ben have now?", "標": "22", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ben had 22 cards. He gave away 0 cards. How many cards did Ben give away?", "標": "0", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ben had 22 cards. He did not give away any cards. How many cards did Ben give away?", "標": "0", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ben had 22 cards. He sold 4 cards and gave none away. How many cards does Ben have now?", "標": "18", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ben had 22 cards. He kept all the cards. How many cards does Ben have now?", "標": "22", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ben had 22 cards and kept every one of them. How many cards does Ben have now?", "標": "22", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ben had 22 cards. He did not sell any cards. He gave away 4 cards. How many cards does Ben have now?", "標": "18", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ann had 9 pies. She didn't eat any pies. How many pies did Ann eat?", "標": "0", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ann had 9 pies. She kept all of them and then baked 6 more pies. How many pies does Ann have now?", "標": "15", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ann had 9 pies. She did not eat any pies on Monday. On Tuesday she baked 3 pies. How many pies does she have now?", "標": "12", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Ben had 22 cards. He kept all of them and Sam gave him no cards. Then he lost 3 cards. How many cards does Ben have now?", "標": "19", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "全部留著、一個都沒做", "題目": "Max had 23 pens. He counted all of them and gave away 0 pens. How many pens did Max give away?", "標": "0", "答得出": 1, "來源": ""}
+{"類": "全部留著、一個都沒做", "題目": "Max had 23 pens. He counted all of them and gave away 2 pens. How many pens did Max give away?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "全部留著、一個都沒做", "題目": "Max had 23 pens. He washed them all. Then he gave away 2 pens. How many pens does Max have now?", "標": "21", "答得出": 1, "來源": ""}
+{"類": "全部留著、一個都沒做", "題目": "Ben had 23 cards. He kept all of them and gave away 0 cards. How many cards did Ben give away?", "標": "0", "答得出": 1, "來源": ""}
+{"類": "全部留著、一個都沒做", "題目": "Max had 23 pens. He sold all of them. How many pens does Max have now?", "標": "0", "答得出": 1, "來源": ""}
+{"類": "全部留著、一個都沒做", "題目": "Max had 23 pens. He sold all of them. How many pens did Max sell?", "標": "23", "答得出": 1, "來源": ""}
+{"類": "全部留著、一個都沒做", "題目": "Max had 23 pens. He counted all of the red ones and gave away 12 pens. How many pens does Max have now?", "標": "11", "答得出": 1, "來源": ""}
+{"類": "其餘分幾天做", "題目": "Sam has 30 pages to read. He reads 6 pages on Monday and 8 on Tuesday. He reads the rest in 4 days, the same number each day. How many pages does he read each of those days?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "其餘分幾天做", "題目": "A book has 30 pages. Sam reads 6 pages on Monday and 8 pages on Tuesday. He reads the rest in 4 days. How many pages does he read each day?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "其餘分幾天做", "題目": "A book has 30 pages. Sam reads 14 pages on Monday. He reads the rest over the next 4 days, reading the same number of pages each day. How many pages does he read each day?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "其餘分幾天做", "題目": "A book has 40 pages. Sam reads 10 pages on Monday. He reads the rest equally over 5 days. How many pages does he read each day?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "其餘分幾天做", "題目": "Ann has 50 cards to make. She makes 15 on Monday. She makes the rest in 5 days, the same number each day. How many cards does she make each day?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "其餘分幾天做", "題目": "A road is 60 miles long. The crew paves 20 miles in the first week. They pave the rest in 5 weeks at the same rate. How many miles do they pave each week?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "其餘分幾天做", "題目": "A book has 30 pages. Sam reads the book in 5 days, the same number of pages each day. How many pages does he read each day?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "其餘分幾天做", "題目": "Tom has 45 boxes to move. He moves 9 boxes and then moves the rest in 4 equal trips. How many boxes does he move on each trip?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "其餘分幾天做", "題目": "A baker has 80 rolls to bake. He bakes 20 rolls before lunch. He bakes the rest in 5 hours. How many rolls does he bake each hour?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "每次一樣多", "題目": "A book has 30 pages. Sam reads 14 pages on Monday. He reads 16 pages in 4 days, the same number each day. How many pages does he read each day?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "每次一樣多", "題目": "A book has 30 pages. Sam reads 14 pages on Monday. He reads 16 pages in 4 days. How many pages does he read each day?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "每次一樣多", "題目": "A book has 30 pages. Sam reads 14 pages on Monday. He reads 16 pages in 4 days. How many pages does he read on each of those 4 days?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "每次一樣多", "題目": "Sam reads 16 pages in 4 days, the same number each day. How many pages does he read each day?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "每次一樣多", "題目": "Sam reads 16 pages in 4 days, the same number each day. How many pages does he read each of those days?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "每次一樣多", "題目": "Sam reads 16 pages equally over 4 days. How many pages does he read each day?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "每次一樣多", "題目": "Sam reads 16 pages over the next 4 days, reading the same number of pages each day. How many pages does he read each day?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "給了一些又賣幾個", "題目": "Ben had 22 cards. He gave away some cards and sold 6 cards. How many cards did Ben sell?", "標": "6", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "給了一些又賣幾個", "題目": "Ben had 22 cards. He gave away some cards and sold 6 cards. How many cards did Ben give away?", "標": "拒", "答得出": 0, "來源": "（電腦Codex 找到的）"}
+{"類": "給了一些又賣幾個", "題目": "Ben had 22 cards. He gave away some cards but sold 6 cards. How many cards does Ben have now?", "標": "拒", "答得出": 0, "來源": "（電腦Codex 找到的）"}
+{"類": "給了一些又賣幾個", "題目": "Ben had 22 cards. He gave away some cards and sold 6 cards. He has 4 cards left. How many cards did Ben give away?", "標": "12", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "給了一些又賣幾個", "題目": "Ben had 42 cards. He lost some cards. He has 27 cards left. How many cards did he lose?", "標": "15", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "給了一些又賣幾個", "題目": "There were 5 birds in a tree. Some more birds came. Now there are 14 birds. How many birds came?", "標": "9", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "給了一些又賣幾個", "題目": "Ben had 22 cards. He did not sell any cards but gave away 8 cards. How many cards did Ben sell?", "標": "0", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "給了一些又賣幾個", "題目": "Ben had 22 cards. He did not sell any cards but gave away 8 cards. How many cards did Ben give away?", "標": "8", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "給了一些又賣幾個", "題目": "Ben had 22 cards. He did not sell any cards but gave away 8 cards. How many cards does Ben have now?", "標": "14", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "給了一些又賣幾個", "題目": "Ben had 22 cards. He did not give away any cards but sold 4 cards. How many cards did Ben give away?", "標": "0", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "給了一些又賣幾個", "題目": "Ben had 22 cards. He sold 4 cards but did not give away any cards. How many cards does Ben have now?", "標": "18", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "給了一些又賣幾個", "題目": "Ann has 9 pens. Ben has 3 times as many pens as Ann. How many pens does Ben have?", "標": "27", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "給了一些又賣幾個", "題目": "Ann has 9 pens. Ben has 3 more pens than Ann. How many pens does Ben have?", "標": "12", "答得出": 1, "來源": "（電腦Codex 找到的）"}
+{"類": "兩段各多快", "題目": "A tap flows at 3 liters per minute for 2 minutes and at 6 liters per minute. How many liters flow out?", "標": "拒", "答得出": 0, "來源": ""}
+{"類": "兩段各多快", "題目": "A tap flows at 3 liters per minute and at 6 liters per minute for 2 minutes. How many liters flow out?", "標": "拒", "答得出": 0, "來源": ""}
+{"類": "兩段各多快", "題目": "A tap flows at 3 liters per minute for 2 minutes and at 6 liters per minute for 4 minutes. How many liters flow out?", "標": "30", "答得出": 1, "來源": ""}
+{"類": "兩段各多快", "題目": "A tap flows at three liters per minute for two minutes and at six liters per minute for four minutes. How many liters flow out?", "標": "30", "答得出": 1, "來源": ""}
+{"類": "兩段各多快", "題目": "Ann runs at 6 miles per hour for 2 hours and at 7 miles per hour. How many miles does she run?", "標": "拒", "答得出": 0, "來源": ""}
+{"類": "兩段各多快", "題目": "Ann runs at 6 miles per hour for 2 hours and at 7 miles per hour for 1 hour. How many miles does she run?", "標": "19", "答得出": 1, "來源": ""}
+{"類": "能做幾個", "題目": "Mia can carry 9 books. Leo can carry 9 books. How many books can they carry in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "能做幾個", "題目": "Mia can carry 9 books. Leo can carry 9 books. How many books can Mia and Leo carry together?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "能做幾個", "題目": "Mia can carry 9 books. Leo can carry 7 books. How many books can they carry in all?", "標": "16", "答得出": 1, "來源": ""}
+{"類": "能做幾個", "題目": "Mia can fold 9 cranes. Leo can fold 7 cranes. How many cranes can they fold in all?", "標": "16", "答得出": 1, "來源": ""}
+{"類": "能做幾個", "題目": "Mia can lift 9 bricks. Leo can lift 7 bricks. How many bricks can they lift in all?", "標": "16", "答得出": 1, "來源": ""}
+{"類": "能做幾個", "題目": "Mia can carry 9 books. Leo can carry 7 books. How many books can Mia carry?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "能做幾個", "題目": "Mia can carry 9 books. Leo can carry 7 books. How many more books can Mia carry than Leo?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "能做幾個", "題目": "Mia can carry 9 books. She has 27 books to move. How many trips does she need?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "能做幾個", "題目": "Mia can carry 9 books at a time. How many books can she carry in 3 trips?", "標": "27", "答得出": 1, "來源": ""}
+{"類": "能做幾個", "題目": "A box can hold 6 eggs. How many eggs can 3 boxes hold?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "能做幾個", "題目": "Mia can paint 8 fences in a day. How many fences can she paint in 3 days?", "標": "24", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia can fold 9 cranes, and Leo can too. How many cranes can they fold in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia folded 9 cranes, and Leo did too. How many cranes did they fold in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia folded 9 cranes. Leo did too. How many cranes did they fold in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia folded 9 cranes. So did Leo. How many cranes did they fold in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia folded 9 cranes, and so did Leo. How many cranes did they fold altogether?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia folded 9 cranes. Leo did the same. How many cranes did they fold in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia has 9 pens. Leo does too. How many pens do they have in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia has 9 pens, and so does Leo. How many pens do they have together?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia has 9 pens. Leo does too. How many pens does Leo have?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia has 9 pens. Leo has the same number of pens. How many pens do they have in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia has 9 pens. Leo has the same number. How many pens do they have in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia bought 9 pens. Leo and Ann did too. How many pens did they buy in all?", "標": "27", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia ate 9 grapes. Leo also ate 9 grapes. How many grapes did they eat in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia folded 9 cranes, but Leo did not. How many cranes did they fold in all?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia folded 9 cranes. Leo did too. Then Mia gave 4 cranes away. How many cranes do they have in all?", "標": "14", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Lee put 6 apples in one bag and 8 in another. How many apples did he put in the bags?", "標": "14", "答得出": 0, "來源": ""}
+{"類": "也一樣", "題目": "Lee put 6 apples in one bag and 8 apples in another bag. How many apples did he put in the bags?", "標": "14", "答得出": 0, "來源": ""}
+{"類": "也一樣", "題目": "There are 6 apples in one bag and 8 in another. How many apples are there in all?", "標": "14", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Lee put 6 apples in one bag and 8 in the other. How many apples are in the two bags?", "標": "14", "答得出": 0, "來源": ""}
+{"類": "也一樣", "題目": "Mia can fold 9 cranes. Leo can too. How many cranes can they fold in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia can carry 9 books, and so can Leo. How many books can they carry in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia will bake 9 pies, and Leo will too. How many pies will they bake in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia can fold 9 cranes, but Leo cannot. How many cranes can they fold in all?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia bought 9 pens. Leo bought 4 pens too. How many pens did they buy in all?", "標": "13", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia folded 9 cranes. Leo did as well. How many cranes did they fold in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia has 9 pens. Leo and Ann do too. How many pens do they have in all?", "標": "27", "答得出": 1, "來源": ""}
+{"類": "也一樣", "題目": "Mia can fold 9 cranes in an hour. Leo can too. How many cranes can they fold in all in an hour?", "標": "18", "答得出": 0, "來源": ""}
+{"類": "切好又用掉", "題目": "Ann has 14 pens. She puts them in bags of 4. How many pens are left over?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "切好又用掉", "題目": "Leo has 23 cards. He puts them into 4 equal piles. How many cards are left over?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "切好又用掉", "題目": "A ribbon is 36 inches long. Mia cuts it into 4 equal pieces and uses one piece. How many inches of ribbon are left?", "標": "27", "答得出": 0, "來源": ""}
+{"類": "切好又用掉", "題目": "Ann has 13 pens. She shares them equally among 4 kids. How many pens are left?", "標": "1", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo has 5 red marbles and 9 blue marbles. He finds 3 more red marbles. How many marbles does he have now?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo has 5 red marbles and 9 blue marbles. He finds 3 more red marbles. How many red marbles does he have now?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo has 5 red marbles and 9 blue marbles. He loses 3 blue marbles. How many blue marbles does he have now?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A farm has 14 cows and 3 more goats than cows. How many animals are there?", "標": "31", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Mia has 8 stamps. Leo has 2 times as many stamps as Mia. How many stamps do they have altogether?", "標": "24", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Mia has 8 stamps. Leo has twice as many. How many more stamps does Leo have than Mia?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Tickets cost 6 dollars for adults and 4 dollars for kids. A family pays 32 dollars for 2 adults and some kids. How many kids are there?", "標": "5", "答得出": 0, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Tickets cost 6 dollars for adults and 4 dollars for kids. How much do 3 adults and 2 kids pay?", "標": "26", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A pack has 12 pens. Mia buys 2 packs and gives 10 pens to Leo. How many pens does she have left?", "標": "14", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Mia has 27 stickers. She puts 9 stickers on each page. How many pages does she fill?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Mia has 27 stickers. She uses 3 and puts the rest on pages, 6 on each page. How many pages does she fill?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A bakery sells 9 pies every day. How many pies does it sell in 6 days?", "標": "54", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A bakery sells 9 pies every day except Sunday, when it sells 8. How many pies does it sell in 4 weekdays and one Sunday?", "標": "44", "答得出": 0, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo saves 5 dollars a week. He already has 20 dollars. How many weeks until he has 95 dollars?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo saves 5 dollars a week. He already has 20 dollars. How much will he have after 6 weeks?", "標": "50", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Mia wants a bike that costs 80 dollars. She has 20 dollars and earns 5 dollars a day. How many days must she work?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "There are 24 kids on a bus. At the first stop 9 kids get off. At the second stop 8 kids get off. How many kids are still on the bus?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "There are 24 kids on a bus. At the first stop 9 get off and 4 get on. How many kids are on the bus now?", "標": "19", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo ran 3 miles on Monday, 5 miles on Tuesday, and 8 miles on Wednesday. How many miles did he run in all?", "標": "16", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo ran 3 miles on Monday, 5 miles on Tuesday, and 8 miles on Wednesday. How many more miles did he run on Wednesday than on Monday?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo ran 3 miles on Monday and 5 miles on Tuesday. How far did he run on both days?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo had 30 minutes to finish. He used 28 minutes. How many minutes were left?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A movie starts at 3:00 and ends at 4:30 with a 45-minute break in the middle. How many minutes of movie are there?", "標": "45", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A ribbon is 36 inches long. Mia cuts it into 4 equal pieces. How long is each piece?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo picked 12 apples from one tree and 9 apples from another. How many apples did he pick?", "標": "21", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo picked 12 apples from one tree and 9 apples from another. He gave them equally to 3 friends. How many apples did each friend get?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A box holds 10 pencils. A case holds 6 boxes. How many pencils are in a case?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A box holds 10 pencils. A case holds 6 boxes. How many pencils are in 2 cases?", "標": "120", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Mia read half of a 10-page story. How many pages did she read?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Mia read a third of a 30-page book. How many pages are left?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo had 24 coins. He gave a quarter of them to his brother. How many coins does he have left?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo had 24 coins. He gave a quarter of them to his brother. How many coins did his brother get?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A shirt costs 12 dollars. A coat costs 9 dollars more than the shirt. How much do they cost together?", "標": "33", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A shirt costs 12 dollars. A coat costs 9 dollars more than the shirt. How much does the coat cost?", "標": "21", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo is 5 years older than Mia. Mia is 15. What is the sum of their ages?", "標": "35", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Mia is 15 years old. Leo is 4 years younger than Mia. How old is Leo?", "標": "11", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Mia is 15 years old. Leo is 4 years younger than Mia. How old will Leo be in 3 years?", "標": "14", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A garden has 6 rows of 8 plants. 44 plants are watered. How many plants are not watered?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Leo has 3 boxes of 8 crayons. He shares them equally among 12 kids. How many crayons does each kid get?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Vera bought 20 eggs. None broke except 5. How many eggs did not break?", "標": "15", "答得出": 0, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Without the 12 broken eggs, how many of the 20 eggs are good?", "標": "8", "答得出": 0, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam had 20 cards. He did not sell any but gave away 8. How many cards does he have now?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Kim had 15 pens. She did not only lose 3, she also gave 2 to Ben. How many pens does Kim have?", "標": "10", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Tom had 9 books. He kept all of them except 4. How many books did he keep?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam has 30 pages to read. He reads 6 pages on Monday and 8 on Tuesday. He reads the rest in 4 days, the same number each day. How many pages does he read each day?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "A train has 6 cars. The last car has 7 riders, and each of the other cars has 4 riders. How many riders are there?", "標": "27", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Pam baked 20 cookies. She ate 6 and shared the rest equally between 2 friends. How many does each friend get?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Ben had 40 dollars. He spent 10 dollars on a book, then spent half of the rest on a game. How much money is left?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "There are 12 balls. 5 are red and the rest are blue. How many more blue balls than red balls are there?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam scored 14 points and Pam scored 9. How many points did they score in all?", "標": "23", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Ann read 12 pages on Monday and 5 fewer on Tuesday. How many pages did she read on Tuesday?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Tom has 3 red pens and Amy 4 blue ones. How many pens do they have?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue ribbon is $3 a foot and red ribbon is $5 a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue ribbon is $3 a foot and red ribbon is $5 a foot. How much do 12 feet of red ribbon cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue ribbon costs $3 a foot and red ribbon is $5 a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Silk costs $3 a yard and cotton costs $5 a yard. How much do 12 yards of cotton cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue rope sells for $3 a foot and red rope sells for $5 a foot. How much do 12 feet of blue rope cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue rope sells for $3 a foot and red rope sells for $5 a foot. How much do 12 feet of red rope cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "A shop sells blue ribbon for $3 a foot and red ribbon for $5 a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "A shop sells blue ribbon for $3 a foot and red ribbon for $5 a foot. How much do 12 feet of red ribbon cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Apples are $2 a pound and pears are $3 a pound. How much do 4 pounds of apples cost?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Apples are $2 a pound and pears are $3 a pound. How much do 4 pounds of apples and 3 pounds of pears cost?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "A taxi charges $5 plus $3 a mile. How much does a 7-mile ride cost?", "標": "26", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "A pen is $2 and a cap is $5. How much do 6 pens cost?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue ribbon costs $3 a foot. Red ribbon costs $5 a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue ribbon costs $3 a foot. Red ribbon costs $5 a foot. How much do 12 feet of red ribbon cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Silk costs $3 a yard. Cotton costs $5 a yard. How much do 12 yards of cotton cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue rope costs $3 a foot. Red rope costs $5 a foot. How much do 12 feet of blue rope cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue rope costs $3 per foot. Red rope costs $5 per foot. How much do 12 feet of red rope cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Apples cost $2 a pound. Pears cost $3 a pound. How much do 4 pounds of apples and 3 pounds of pears cost?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Apples are $2 a pound and pears are $3 a pound. Ann buys 5 pounds of apples and 4 pounds of pears. How much does she pay?", "標": "22", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann earns $4 an hour and Ben earns $6 an hour. How much does Ann earn in 3 hours?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Apples are $2 a pound and pears are $3 a pound. How much more does a pound of pears cost than a pound of apples?", "標": "1", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Renting a bike costs $5 an hour and a helmet costs $2. How much does it cost to rent a bike for 4 hours and 3 helmets?", "標": "26", "答得出": 0, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Apples are $2 a pound and pears are $3 a pound. How much do 4 pounds of grapes cost?", "標": "拒", "答得出": 0, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann earns $4 an hour. Ben earns $6 an hour. How much does Ben earn in 3 hours?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann earns $4 an hour and Ben earns $6 an hour. How much do they earn in all in 3 hours?", "標": "30", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann earns $4 an hour and Ben earns $6 an hour. How much do Ann and Ben earn together in 3 hours?", "標": "30", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "The plumber charges $40 an hour and the painter charges $30 an hour. How much does the plumber charge for 3 hours?", "標": "120", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "The plumber charges $50 plus $40 an hour. How much does the plumber charge for 3 hours?", "標": "170", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann saves $5 a week and Ben saves $8 a week. How much does Ben save in 5 weeks?", "標": "40", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann had $20. She saves $4 a week. How much does Ann have after 3 weeks?", "標": "32", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann earns $4 an hour. She works 3 hours and gets a $5 tip. How much does she earn in all?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann earned $4 an hour. She worked 3 hours and received a $5 bonus. How much did she earn in all?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann earns $4 an hour. She works 3 hours. She gets a $5 tip. How much money does she get in all?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann earns $4 an hour. Ben earns $2 more an hour than Ann. They both work 2 hours. How much more does Ben earn than Ann?", "標": "4", "答得出": 0, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann saves $5 a week. Bob saves $8 a week. How much more does Bob save than Ann in 4 weeks?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann earns $4 an hour and Ben earns $6 an hour. How much more does Ben earn an hour than Ann?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann saves $5 a week and Bob saves $8 a week. How much does Ann save in 4 weeks?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann saves $5 a week and Bob saves $8 a week. How much do they save in 4 weeks?", "標": "52", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann earns $4 an hour. She gets a $5 tip. How big is her tip?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue ribbon costs $3 a foot and red ribbon costs $5 a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue ribbon costs $3 a foot and red ribbon costs $5 a foot. How much do 12 feet of red ribbon cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue ribbon costs $5 a foot and red ribbon costs $3 a foot. How much do 12 feet of blue ribbon cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue ribbon sells for $3 a foot and red ribbon sells for $5 a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Blue ribbon is $3 a foot and red ribbon is $5 a foot. How much do 12 feet of ribbon cost?", "標": "拒", "答得出": 0, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Rope costs $2 a foot and ribbon costs $5 a foot. How much do 12 feet of rope cost?", "標": "24", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann saves $5 every week. Bob saves $8 every week. How much more does Bob save than Ann in 4 weeks?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann saves $5 a week and Bob saves $8 a week. How much more does Bob save than Ann in 4 weeks?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann saves $5 every week and Bob saves $8 every week. How much does Ann save in 4 weeks?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Apples cost $2 each and pears cost $3 each. How much do 4 apples cost?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "用 $ 寫的錢", "題目": "Ann earns $10 an hour and Ben earns $12 an hour. How much does Ann earn in 3 hours?", "標": "30", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "Ann earns 4 dollars an hour. She works 3 hours and gets a 5 dollar tip. How much does she earn in all?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "Ann earned 4 dollars an hour. She worked 3 hours and received a 5 dollar bonus. How much did she earn in all?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "Ann earns 4 dollars an hour. She works 3 hours. She gets a 5 dollar tip. How much money does she get in all?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "Ann earns 4 dollars an hour. Ben earns 2 dollars more an hour than Ann. They both work 2 hours. How much more does Ben earn than Ann?", "標": "4", "答得出": 0, "來源": ""}
+{"類": "時薪和小費", "題目": "Ann saves $5 every week and Bob saves $8 every week. How much more does Bob save than Ann in 4 weeks?", "標": "12", "答得出": 0, "來源": ""}
+{"類": "時薪和小費", "題目": "Ann saves 5 dollars a week. Bob saves 8 dollars a week. How much more does Bob save than Ann in 4 weeks?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "Ann earns 4 dollars an hour and Ben earns 6 dollars an hour. How much more does Ben earn an hour than Ann?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "Ann saves 5 dollars a week and Bob saves 8 dollars a week. How much does Ann save in 4 weeks?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "Ann saves 5 dollars a week and Bob saves 8 dollars a week. How much do they save in 4 weeks?", "標": "52", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "Ann earns 4 dollars an hour. She gets a 5 dollar tip. How big is her tip?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "Ann earns 4 dollars an hour. She works 3 hours and earns a 5 dollar tip. How much does she earn in all?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "Ann earns 4 dollars an hour. She works 3 hours and earns a 5 dollar tip. How much money does she get in all?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "A shop has 8 jars with 5 olives each. Two jars break. The shop buys 1 more jar of 5 olives. How many olives does the shop have now?", "標": "35", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "A shop has 12 cups. The owner buys 3 more cups. How many cups does the shop have now?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "A shop has 12 cups. The clerk sells 3 cups. How many cups does the shop have now?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "A shop has 12 cups. The manager throws away 3 broken cups. How many cups are left?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "時薪和小費", "題目": "A bakery has 12 pies. The baker makes 8 more pies. How many pies does the bakery have now?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Mia sold 9 pens. Leo did as well. How many pens did they sell in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Mia sold 9 pens. Leo did well. How many pens did Mia sell?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam has 36 inches of ribbon. Sam cuts it into 4 equal pieces and uses a piece. How many inches of ribbon are left?", "標": "27", "答得出": 0, "來源": ""}
+{"類": "兩件事的日常題", "題目": "Sam reads 16 pages in 4 days, the same number each day. How many pages does he read on each of those 4 days?", "標": "4", "答得出": 1, "來源": ""}

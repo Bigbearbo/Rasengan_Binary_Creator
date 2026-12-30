@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import re
 from collections import namedtuple
 from functools import lru_cache
 import 數詞
@@ -64,6 +65,8 @@ def 問的(問句: str):
             說 = (數[0]['值'], next(iter(修)))
         elif not 數 and (not 修) and (詞[趟]['單複'] == '單') and (詞[趟]['原形'] in 用處的字('一段時間')):
             pass
+        elif len(數) == 1 and (not 修) and (詞[趟]['型別'] == '時間') and re.fullmatch('\\d+', 數[0]['值']) and any((r['誰'] == 趟 and r['依據'] in ('over', 'for', 'during') for r in 角)):
+            說 = (數[0]['值'], 詞[趟]['原形'])
         elif 數 or not all(({*字的用處(w)} & {'全部', '合起來'} for w in 修)) or (not 修 and (not {*詞[趟]['屬於'].split()} & {'travel', 'motion', 'journey'})):
             return None
     名 = '' if not 誰 else {'男': 'He', '女': 'She'}.get(代[誰[0]]['線索'].split()[-1], 'It') if 誰[0] in 代 else 詞[誰[0]]['原字']

@@ -1,53 +1,6 @@
 {
  "說明": "行成事實_相似.py 用的字（視窗opus3號 12-30）。加一種說法＝加一個字，不加句型。哪一格：這個字說的是圖形的哪個大小；哪一條：三角形不說長寬，說最長那條、對應那條。",
  "哪一格": {
-  "寬": [
-   "width",
-   "widths",
-   "wide",
-   "breadth"
-  ],
-  "長": [
-   "length",
-   "lengths",
-   "long"
-  ],
-  "高": [
-   "height",
-   "heights",
-   "tall",
-   "high"
-  ],
-  "邊": [
-   "side",
-   "sides",
-   "edge",
-   "edges"
-  ],
-  "周長": [
-   "perimeter",
-   "perimeters"
-  ],
-  "面積": [
-   "area",
-   "areas"
-  ],
-  "體積": [
-   "volume",
-   "volumes"
-  ],
-  "底": [
-   "base",
-   "bases"
-  ],
-  "半徑": [
-   "radius",
-   "radii"
-  ],
-  "直徑": [
-   "diameter",
-   "diameters"
-  ],
   "斜邊": [
    "hypotenuse",
    "hypotenuses"
@@ -57,6 +10,18 @@
    "shadows"
   ]
  },
+ "跟尺寸圖拿的格": [
+  "寬",
+  "長",
+  "高",
+  "邊",
+  "周長",
+  "面積",
+  "體積",
+  "底",
+  "半徑",
+  "直徑"
+ ],
  "哪一條": {
   "最長邊": [
    "longest",
@@ -370,12 +335,6 @@
   "a",
   "an",
   "the"
- ],
- "數在前的字": [
-  "wide",
-  "long",
-  "tall",
-  "high"
  ],
  "不是圖形": [
   "times",

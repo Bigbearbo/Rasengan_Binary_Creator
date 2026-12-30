@@ -361,6 +361,10 @@ def 讀全(行們們: list) -> list:
         整 = {d['號']: d['值'] for d in 語.取欄(行們, '整')}
         if any((d['值'].isdigit() and 整.get(d['從'], '').isdigit() and (int(d['值']) > int(整[d['從']])) for d in 語.取欄(行們, '份'))):
             raise 不歸我('份比整群還多')
+        首 = 語.取欄(行們, '整')[:1]
+        那群 = [d for d in 語.取欄(有一群.讀全(行們們), '有') if 首 and d['名'] == 首[0]['名'] and (d['值'] == 首[0]['值'])]
+        if len(那群) == 1 and any((d['從'] == '群1' and '/' in d['值'] and (d['句'] != 首[0]['句']) and (d['樣'] in {m['修'].lower() for m in 語.取欄(行們們[int(那群[0]['句']) - 1], '修') if m['號'] == 那群[0]['號'].split('@')[0]}) for d in 語.取欄(行們, '份'))):
+            raise 不歸我('說的那個數是其中一份')
         return 行們
     except 不歸我:
         return []

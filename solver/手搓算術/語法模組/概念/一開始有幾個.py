@@ -189,6 +189,7 @@ def 照題(題: str) -> str:
     身 = [re.sub('\\d+\\.\\d+', lambda m: 代.setdefault(m[0], str(90001 + len(代))), x) for x in 身]
     還 = {v: k for k, v in 代.items()}
     身 = [re.sub('(?i)^(?:about )?\\d+ (?:' + 字式('一段時間') + ')s? (?:ago|later|earlier),? ', '', 進出._數字(x)) for x in 身]
+    身 = [re.sub("\\b(?:(?:does|do|did)(?:n't| not) have any|(has|have|had) (?:none|nothing))(?: left| remaining)?\\.$", lambda m: f"{m[1] or 'has'} 0 {物}.", x) for x in 身]
     if 處 and len({m for x in 身 for m in re.findall(f'\\b([A-Z][a-z]+) {處}\\b', x) if m not in ('The', 'A', 'An')}) > 1:
         return 題
     if re.search(f"(?i)\\b{_或(_表['說不清'])}\\b|[%/]", ' '.join(身)):

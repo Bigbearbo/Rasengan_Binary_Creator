@@ -10,44 +10,9 @@
   "clock",
   "tower"
  ],
- "不是在說多少的動作": [
-  "be",
-  "cover",
-  "fill",
-  "occupy",
-  "live",
-  "stay",
-  "rest",
-  "sit",
-  "lie",
-  "follow",
-  "face",
-  "spread",
-  "overlap",
-  "overflow",
-  "crowd"
- ],
- "說是多少錢的動作": [
-  "sell",
-  "retail",
-  "go"
- ],
- "掛在量前面的名字": [
-  "tag",
-  "price",
-  "cost",
-  "fee",
-  "weight",
-  "mass",
-  "label"
- ],
  "多重的名字": [
   "weight",
   "mass"
- ],
- "多少錢的名字": [
-  "cost",
-  "price"
  ],
  "尺寸的名字": [
   "length",
@@ -140,24 +105,6 @@
   "just",
   "exactly",
   "precisely"
- ],
- "待在那裡的動作": [
-  "sit",
-  "stand",
-  "lie",
-  "rest",
-  "hang",
-  "perch",
-  "lean",
-  "stay",
-  "wait",
-  "float",
-  "graze",
-  "remain"
- ],
- "待在那裡讀者會讀錯的": [
-  "rest",
-  "graze"
  ],
  "裝得下的動作": {
   "hold": "holds",

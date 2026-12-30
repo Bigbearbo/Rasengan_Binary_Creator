@@ -194,6 +194,8 @@ def _讀時段(句: str, 行們: list, 每: dict, 夾) -> list | None:
         段們.append(長.span())
     if 中['幾'] and (not 幾):
         return None
+    if 頭 and len(段們) > 1 and any((d['原字'][:1].isdigit() and int(k) >= max((b for _, b in 段們)) for k, d in 數.items() if k.isdigit())):
+        return None
     if any((d['原字'][:1].isdigit() and 段們[0][1] <= int(k) < (段們[1][0] if len(段們) > 1 and 段們[1][0] > 段們[0][1] else len(句)) for k, d in 數.items() if k.isdigit())) and 頭 and (not len(段們) > 1):
         return None
     留 = [i for i in range(len(句)) if not any((a <= i < b for a, b in 段們))]

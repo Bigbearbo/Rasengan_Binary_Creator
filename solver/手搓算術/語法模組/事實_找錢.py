@@ -62,11 +62,19 @@ class 找錢(一種):
         if 要[0] != '移轉' or 要[4] != '外' or 看.提過.get(要[5]) is None or (看.提過[要[5]].類 != '錢'):
             return False
         付, 找 = self._付找(事們, 要[3], 看)
+        if not 付 and len(找) == 1 and self._付出那筆(要, 事們, 看):
+            return True
         return len(付) == len(找) == 1 and (not any((g[0] == '移轉' and g[3] == 要[3] and (g[5] == 要[5]) for g in 事們)))
+
+    @staticmethod
+    def _付出那筆(要, 事們, 看):
+        們 = [g for g in 事們 if g[0] == '移轉' and g[3] == 要[3] and (g[5] == 要[5])]
+        return 們[0] if len(們) == 1 and _是數(們[0][6]) and (看.動詞(們[0]) in ('pay', '付')) and (看.動詞(要) not in ('pay', '付')) else None
 
     def 找(self, 要, 事們, 看):
         if 要[0] == '移轉':
             付, 找 = self._付找(事們, 要[3], 看)
+            付 = 付 or [self._付出那筆(要, 事們, 看)[6]]
             return (f'{付[0]} - {找[0]}', '')
         付, _ = self._付找(事們, 要[3], 看)
         if 要[6] == 'x' and (not 付) and (not any((g[0] == '移轉' and g[5] == 要[4] and (g[3] == 要[3] or g[4] == 要[3]) and (not g[1].endswith('錢')) for g in 事們))):

@@ -262,14 +262,22 @@ def _是每(s, 號) -> bool:
 def _句尾每(s, 動) -> list:
     return [d['誰'] for d in s.角 if d['號'] == 動 and d['角色'] == '每' and _是每(s, d['誰'])]
 
+def _切成的(s, 物) -> str:
+    們 = [d['誰'] for d in s.角 if d['號'] == 物 and (d['角色'], d['寫的']) == ('帶', '變成幾份') and s.幾(d['誰'])]
+    return 們[0] if len(們) == 1 else ''
+
 def _均分(s: _句, 前們):
     for 動 in s.料.類:
         受 = s.角色(動, '受')
         if not (s.修(動) & 字表['均分'] or any((s.修(x) & 字表['均分'] for x in 受))) or not 受:
             continue
+        if _切成的(s, 受[0]):
+            continue
         if s.料.類[動] == '做出' and s.幾(受[0]) and (s.詞.get(受[0], {}).get('單複') == '多') and s.修(受[0]) & 字表['一樣的']:
             continue
-        if s.料.類[動] not in ('有', '是', '放', '移動') and s.幾(受[0]) and (s.詞.get(受[0], {}).get('型別') == '容器') and (s.詞[受[0]]['單複'] == '多') and (s.動原[動] not in 分的動詞()) and (not s.角色(動, '處', '到', '間', '分', '帶')):
+        if s.料.類[動] not in ('有', '是', '放', '移動') and s.幾(受[0]) and (s.詞.get(受[0], {}).get('型別') == '容器') and (s.詞[受[0]]['單複'] == '多') and (s.動原[動] not in 分的動詞()) and (not s.角色(動, '處', '到', '間', '分')):
+            if len((倒的 := [x for x in s.角色(動, '從', '帶', '主') if s.料.是代(x) and s.料.卡.get(x, {}).get('線索', '').startswith('東西') or (s.詞.get(x, {}).get('型別') == '容器' and s.詞[x]['單複'] == '單')])) == 1:
+                return (s, 受[:1], s, 倒的[0])
             continue
         物 = (s, 受[0])
         if not s.幾(受[0]) and (前 := _那個([*前們, s], {s.名(x) for c in ('處', '到', '間', '分') for x in s.角色(動, c)})):
@@ -317,6 +325,8 @@ def _分成(s: _句, 前們=()):
     for 動 in s.料.類:
         受 = s.角色(動, '受')
         進 = [d['誰'] for d in s.角 if d['號'] == 動 and (d['角色'] == '到' and d['依據'] == 'into' or (d['角色'] == '處' and d['依據'] == 'in' and (s.料.類[動] == '放')))]
+        if len(受) == 1 and 受[0] in s.詞 and (段 := _切成的(s, 受[0])) and _說一樣多(s, 動, 段):
+            return (段, s, 受[0])
         物 = [x for x in 受 if x in s.詞 and s.幾(x) or s.料.是代(x)]
         if len(進) == len(物) == 1 and 進[0] in s.詞 and s.幾(進[0]) and (not s.單(進[0])) and (進[0] not in s.每) and (not s.角色(進[0], '內', '帶')) and (s.詞[進[0]]['型別'] not in ('時間', '度量', '錢', '人')):
             return (進[0], s, 物[0])

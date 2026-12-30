@@ -63,6 +63,9 @@ def 被給的每人(句) -> list:
             出.append((m.start(), m.end() - 1, [('each got' if m['每'] else 'got', m.start('動'))]))
     return 出
 
+def 全部平分(句) -> list:
+    return [(m.start(), m.end(), [('It' if m['它'] else 'The', m.start('它' if m['它'] else '那'))]) for m in re.finditer('^All of (?:(?P<它>it)|(?P<那>the))(?= [^.?!]*\\b(?:equally|evenly)\\b)', 句)]
+
 def 有的合起來(句) -> list:
     import 詞形
     from 概念 import 動作

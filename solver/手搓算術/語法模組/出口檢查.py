@@ -896,7 +896,7 @@ def 問句沒用到_照基本行(描述們: list, 問句: str) -> str:
         return 離
     if (漏了 := next((名[x[1]] for x in 問行 if x[0] == '沒讀' and x[1] in 名), '')):
         return 漏了
-    樣 = {x[1]: x[2] for x in 問行 if x[0] == '字' and x[4] in ('不懂', '顏色樣子')}
+    樣 = {x[1]: x[2] for x in 問行 if x[0] == '字' and x[4] in ('不懂', '顏色樣子', '還不會的')}
     if (漏了 := next((樣[x[1]] for x in 問行 if x[0] == '沒讀' and x[1] in 樣), '')):
         return 漏了
     if (剩的 := _其餘也算(描述們, 問行)):

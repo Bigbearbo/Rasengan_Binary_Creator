@@ -279,6 +279,8 @@ def _中文那一堆(f: list, 表: list, 看, 問的人) -> list:
     同 = lambda o: o == f[5] or (o in 提過 and (詞頭(提過[o].字) == 詞頭(提過[f[5]].字) or _中文是一種(提過[f[5]].字, 提過[o].字)))
     有的 = {g[3] for g in 表 if g[0] == '量' and 同(g[4])} | {g[4] for g in 表 if g[0] == '移轉' and g[3] == '外' and (g[1] != f[1]) and 同(g[5])}
     處, = 有的 if len(有的) == 1 else ('',)
+    if any((g[0] == '移轉' and g[1] != f[1] and (g[4] == f[3]) and 同(g[5]) and (int(g[2][1:]) < int(f[2][1:])) for g in 表)):
+        return f
     if 處 not in 提過 or 處 == f[3] or 處 in f[3:5] or (處 not in 問的人) or (提過[處].類 == '人' and ('剩下' not in 看.問法 or f[4] != '外')):
         return f
     return [*f[:3], 處, *f[4:]]
@@ -452,7 +454,7 @@ def 換地方(f: list, 看) -> list | None:
     if 看.角色(f).split('·退')[0] in 字表()['還的動作'] or any((g[0] == '移轉' and g[1] != f[1] and (g[5] == f[5]) and (看.換(g, 看.帳.填)[3:5] == [處, 誰]) for g in 看.帳.事實)):
         return None
     if any((g[0] == '量' and g[1] != f[1] and ('剩下' in str(看.角色(g)) or 看.說的時候(g) == '現在') and (看.換(g[3], 看.帳.填) == 誰) and (看.換(g[4], 看.帳.填) == 看.換(f[5], 看.帳.填)) and (int(g[2][1:]) >= int(f[2][1:])) and ('x' not in g) for g in 看.帳.事實)):
-        return _停(f'放到 {提過[處].字} 的那幾個算不算 {提過[誰].字} 全部有的，沒說') if {'合計', '擁有'} & {*看.問法} else None
+        return _停(f'放到 {提過[處].字} 的那幾個算不算 {提過[誰].字} 全部有的，沒說') if {'合計', '擁有'} & {*看.問法} and (not any((g[0] == '量' and str(g[5]) == 'x' and (g[2] == 't0') for g in 看.帳.事實))) else None
     if 放進去就沒了(提過[處].字, 提過.get(f[5])):
         return None
     if not 自己的 and 詞頭(提過[處].字) in 機構主人._載()['機構'] and (詞頭(提過[處].字) not in 字表()['家裡的地方']):
@@ -704,6 +706,8 @@ def 說不清(問的: tuple, f: list, 事們: list, 看, 有量: set, 動詞: st
     平分 = any((g[1] == f[1] and ['性質', '均分'] in g for g in 看.帳.事實))
     for p in () if 兩頭 or 平分 or (f[3] == '外' and 從地上撿(f, 看)) or (提過.get(人) and 提過[人].類 == '人' and _他自己的(f, 看)) else 動:
         if 提過[p].類 == '物品' and (not _像別家(詞頭(提過[p].字))):
+            continue
+        if p == f[4] and f[3] in 提過 and (提過[f[3]].類 == '人') and ((f[3], f[5]) in 手上) and (人 not in f[3:5]) and (人 in 提過) and (提過[人].類 != '人') and any((g[0] == '移轉' and g[4] == f[3] and (g[5] == f[5]) for g in 事們)):
             continue
         if any(('+' in str(x) for x in 看.帳.填.values())) and (拿 := [g for g in 事們 if g[0] == '移轉' and g[4] == p and (g[5] == f[5])]) and all((g[3] == '外' for g in 拿)) and all((q in 提過 and 提過[q].類 == '人' for q, o in 手上 if o == f[5])):
             continue

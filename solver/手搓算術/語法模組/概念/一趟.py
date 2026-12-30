@@ -212,7 +212,7 @@ def _一件(料, 動) -> list:
     每一天 = [x for x in 久們 if x not in 每 and 料.是一段(x) and any((數是(n, '每一個') for n in 料.數.get(x, []))) and any((_是數(n['值']) for n in 料.數[x]))]
     每 += 每一天
     物們 = [(d, 料.拆開(d, 每)) for d in 角]
-    物們 = [(d, x) for d, x in 物們 if 料.數.get(x) or (d['角色'] == '時' and d['依據'].lower() == 'during' and 料.是(x, '時間') and any((m['修'].lower() in 數詞.第幾 for m in 料.修.get(x, []))))]
+    物們 = [(d, x) for d, x in 物們 if 料.數.get(x) or (d['角色'] == '時' and d['依據'].lower() in ('during', 'in', 'on') and 料.是(x, '時間') and any((m['修'].lower() in 數詞.第幾 for m in 料.修.get(x, []))))]
     次們 = 料.誰(號, '次')
     物們 = [(d, x) for d, x in 物們 if d['角色'] == '次' or (x not in 次們 and (not (x in 每 and d['依據'] in 次們)))]
     if len(次們) > 1:
@@ -265,7 +265,7 @@ def _一件(料, 動) -> list:
         主 = 料.誰做的(動)
         if 料.型別(主) == '錢':
             raise _不懂('誰做的')
-        if (種 == '遠' or (每次 and 料.是(x, '長度'))) and (d['角色'] == '量' and d['依據'] not in 次們 or 料.類.get(號) == '拿到' or (not 料.會走(主, 號)) or 料.誰(x, '內')):
+        if (種 == '遠' or (每次 and 料.是(x, '長度'))) and (d['角色'] == '量' and d['依據'] not in 次們 or 料.類.get(號) == '拿到' or (料.類.get(號) in ('有', '是') and 料.卡.get(主, {}).get('線索', '').startswith('量詞')) or (not 料.會走(主, 號)) or 料.誰(x, '內')):
             continue
         料.後面沒漏字(x)
         料.前面沒漏字(x)
@@ -316,7 +316,7 @@ def 花掉的(料, 動, d) -> bool:
         return False
     if '再過' in 字的用處(d['依據']) and bool(料.數.get(d['誰'])):
         return True
-    return d['依據'].lower() == 'during' and (bool(料.數.get(d['誰'])) or (any((m['修'].lower() in 數詞.第幾 for m in 料.修.get(d['誰'], []))) and 料.卡[d['誰']].get('單複') == '單'))
+    return d['依據'].lower() == 'during' and bool(料.數.get(d['誰'])) or (d['依據'].lower() in ('during', 'in', 'on') and (any((m['修'].lower() in 數詞.第幾 for m in 料.修.get(d['誰'], []))) and 料.卡[d['誰']].get('單複') == '單'))
 
 def 說何時(料, 動, d) -> bool:
     if d['角色'] == '量' and 料.型別(d['誰']) == '時間':

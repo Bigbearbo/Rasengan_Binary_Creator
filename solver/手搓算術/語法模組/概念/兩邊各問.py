@@ -33,6 +33,23 @@ def _是誰(名: str, 問: str) -> bool:
     我 = 種(f'{名[0].upper()}{名[1:]} has it.')
     return bool(我 & 種(f"{' '.join((t.text for t in 主.subtree))} has it.")) or (主.pos_ == 'PRON' and bool(我) and (我 <= {'人', '一群人', '動物', '組織'})) or (主.text[0].isupper() and 名[0].isupper())
 
+def _換受詞(前: str, 後: str) -> str:
+    import 詞形
+    是動 = lambda w: bool(詞形.查動詞(w))
+    m = re.fullmatch('(?P<物>(?:[a-z-]+ )*?[a-z-]+) (?P<動>[a-z]+)(?P<受>(?: .+)?)', 前)
+    while m and (not (是動(m['動']) and 詞形.單(m['物'].split()[-1]) != m['物'].split()[-1])) and m['受']:
+        m = re.fullmatch(f"(?P<物>{re.escape(m['物'])} {m['動']}) (?P<動>[a-z]+)(?P<受>(?: .+)?)", 前)
+    if not m or not 是動(m['動']) or 詞形.單(m['物'].split()[-1]) == m['物'].split()[-1] or re.search('\\b(?:more|fewer|less|and|or)\\b', 前 + ' ' + 後):
+        return ''
+    if not m['受']:
+        return f"{m['物']} {後}" if 是動(後.split()[0]) else ''
+    if 是動(後.split()[0]) and ' ' in 後 and 詞形.動詞還原(後.split()[0]) and 詞形.動詞還原(m['動']) and (詞形.動詞還原(後.split()[0])[1] == 詞形.動詞還原(m['動'])[1]) and (not 後.endswith('s')):
+        return f"{m['物']} {後}"
+    if not re.fullmatch('(?:(?:the|a|an|his|her|their) )?(?:[a-z-]+ ){0,2}[A-Za-z-]+', 後):
+        return ''
+    介 = re.match('(?P<頭>(?: .*?)? (?:to|for|in|on|at|from|with|by)) ', m['受'])
+    return f"{m['物']} {m['動']}{(介['頭'] if 介 else '')} {後}"
+
 def 拆問(題: str) -> tuple:
     import 圍鋪的說法
     if (兩題 := 圍鋪的說法.拆減(題)):
@@ -80,6 +97,8 @@ def 拆問(題: str) -> tuple:
             兩 = (甲[:-1] + 尾 + '?', 乙[:-1] + 尾 + '?') if 乙 else ()
         elif re.fullmatch('(?:[a-z-]+ )*[a-z-]+', 後) and (物 := re.match(f'((?:[a-z-]+ )*?[a-z-]+) (?={_助}\\b)', 前)):
             兩 = (甲, f'{何} {後}{前[len(物[1]):]}?')
+        elif (乙 := _換受詞(前, 後)):
+            兩 = (甲, f'{何} {乙}?')
         else:
             兩 = ()
     if len(兩) != 2 or 兩[0] == 兩[1]:

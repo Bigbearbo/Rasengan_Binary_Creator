@@ -143,6 +143,8 @@ def 整包沒換成個數(q, 問, 表, r) -> str:
                 return f'{包} 有幾個沒說，只算了 {k}{_原(r)}：{問[:80]}'
             continue
         if n > 1 and n not in 用 and (k in 用) and (n * k not in 全) and (n != k) and 答 % (n * k) and (not _有算進(答, 身, n)):
+            if __import__('看表').只問一處(表.split('\n'), n):
+                continue
             return f'{n} {包} 每一份 {k} 個，只算了一份{_原(r)}：{問[:80]}'
         if n > 1 and n == k and 全 & {n} and (n * k not in 全) and re.search(f'(?m)^t0 量\\([^,]+, [^,]+, {n}\\)', 表) and (答 < n):
             return f'{n} {包} 每一份 {k} 個，只算了一份{_原(r)}：{問[:80]}'
@@ -151,7 +153,7 @@ def 整包沒換成個數(q, 問, 表, r) -> str:
         for s in 身[i + 1:]:
             for m in re.finditer(f'(?i)({_數樣}) (?:(?:full|whole|more|of the|of his|of her) )*([a-z]+)\\b', s):
                 數 = _值(m[1])
-                if _根(m[2].lower()) == _根(包) and 答 == n * k and re.search('(?i)\\b(?:left|remain|remains|remaining)\\b', 問) and any((d[2] == 數 and d[0] in _字()['弄光'] for d in _動數(s))):
+                if _根(m[2].lower()) == _根(包) and 答 == n * k and (sum((_根(b) == _根(包) for _, b, *_ in _幾包幾個(身))) == 1) and re.search('(?i)\\b(?:left|remain|remains|remaining)\\b', 問) and any((d[2] == 數 and d[0] in _字()['弄光'] for d in _動數(s))):
                     return f'「{m[0]}」用掉了，沒有扣{_原(r)}：{問[:80]}'
                 if _根(m[2].lower()) != _根(包) or (數 > 1 and 數 * k in 全) or 答 == n * k + 換好 or ((各 := re.match(f' with ({_數樣}) ', s[m.end():])) and 答 == n * k + 數 * _值(各[1])) or (not ({'失', '得'} & {_向(d[0]) for d in _動數(s) if d[2] == 數} or re.search('(?i)\\b(?:gives?|gave) away\\b', s))):
                     continue
@@ -1382,6 +1384,10 @@ def 後來變的沒算進去(q, 問, 表, r) -> str:
     for 型, 幾 in 變們:
         乘 = 乘 * (1 + F(幾) if 型 == '多成' else 1 - F(幾)) if 型 in ('多成', '少成') and re.fullmatch('\\d+(?:/\\d+)?', 幾) else F(0)
     if 變們 and 乘 == 1:
+        return ''
+    import 問哪個價
+    說的 = {x for x in 變們 if 'x' not in x[1]}
+    if len(說的) == 1 and 變們[0][0] in ('多成', '少成') and re.fullmatch('\\d+(?:/\\d+)?', 變們[0][1]) and (看 := 問哪個價.讀(問)) and (看.哪 == '差') and any((p * F(變們[0][1]) == _答(r) for p in 寫過)):
         return ''
     if '\n(變價 ' in 表 and (not re.search('(?i)\\b(?:original|originally|before|initial|initially|old|first)\\b', 問)):
         return f'題目說後來漲跌了，答的還是原來那個數{_原(r)}：{問[:80]}'

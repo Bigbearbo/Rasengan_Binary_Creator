@@ -6,7 +6,8 @@ from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
 import 文法部件
-from 基本.查 import 字的用處, 數是, 查行
+import 詞形
+from 基本.查 import 字的用處, 數是, 查行, 用處的字
 
 def 裝的動詞():
     return _字()['裝']
@@ -48,6 +49,9 @@ def _幾個(料: 查行, 頭: str):
 def _界(料: 查行, 數) -> set:
     return {d['哪種'] for d in 料.全部('用處') if d['位'] and 0 <= int(數['位']) - int(d['位']) - len(d['原字']) <= 1} - {'又一份', '比多少', '只有', '合起來'}
 
+def _說了現在(料: 查行, 動: dict) -> bool:
+    return 動['原字'].lower().endswith('ing') or any((d['原字'].lower() in _字()['現有副詞'] for d in 料.全部('字')))
+
 def _一件(料: 查行, 動: dict) -> list:
     號, 字 = (動['號'], 動['原形'].lower())
     if 料.誰(號, '每') or 料.誰(號, '比'):
@@ -83,7 +87,7 @@ def _一件(料: 查行, 動: dict) -> list:
             continue
         if 動['情形'] == '能' and 界 <= {'最多'} or (動['情形'] == '不能' and 界 == {'不只'}) or (動['情形'] == '發生' and (空間 and 界 <= {'最多'} or (本來 and 裝 and (字 != 'fit') and (界 <= {'最多'})) or (裝 and 界 == {'最多'}))):
             出.append(語.行('容量', 箱, '上限', 物, 數['值'], 單位, 數['位'], 依))
-        elif 字 in _字()['裝著'] and 動['情形'] == '發生' and (動['時態'] == '現在') and (not 界) and (not 處) and (not 料.誰(號, '到')) and (not 料.是代(箱)):
+        elif 字 in _字()['裝著'] and 動['情形'] == '發生' and (動['時態'] == '現在') and (not 界) and (not 處) and (not 料.誰(號, '到')) and (not 料.是代(箱)) and (not _說了現在(料, 動)):
             出.append(語.行('容量', 箱, '也許滿', 物, 數['值'], 單位, 數['位'], 依))
     return 出
 
@@ -92,3 +96,50 @@ def 讀(行們: list) -> list:
     出 = [x for 動 in 料.動們 for x in _一件(料, 動)]
     同 = [(d['誰'], d['哪種'], 料.卡.get(d['物'], {}).get('原形', '')) for d in 語.取欄(出, '容量')]
     return 出 if len(set(同)) == len(同) else []
+
+def 照題(題: str) -> str:
+    import 接基本行
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    料們 = [查行(接基本行.基本行(句)) for 句 in 身]
+    for i, 料 in enumerate(料們[:-1]):
+        能, 裝 = _換成裝得下(身[i], 料)
+        件 = next((_放進去幾個(身[k], 料們[k], 裝) for k in range(i + 1, len(身)) if _幾們(料們[k])), None) if 能 else None
+        if 件 and int(件) <= int(裝['值']):
+            return ' '.join([*身[:i], 能, *身[i + 1:], 問])
+    return 題
+
+def _幾們(料: 查行) -> list:
+    return [n for n in 料.全部('數') if n['值'].isdigit() and (not 數是(n, '一個'))]
+
+def _換成裝得下(句: str, 料: 查行) -> tuple:
+    數們 = _幾們(料)
+    if len(料.動們) != 1 or len(數們) != 1 or (not 料.動們[0]['位']) or 料.句裡有('每一個') or _說了現在(料, 料.動們[0]):
+        return ('', {})
+    動, 數 = (料.動們[0], 數們[0])
+    件們 = [d for d in 語.取欄(讀(料.行們), '容量') if d['值'] == 數['值']]
+    主, 原 = (料.誰(動['號'], '主'), 動['原形'].lower())
+    頭 = 句[:int(動['位'])] + 'can '
+    if 件們 and 件們[0]['哪種'] == '上限' and (原 == 'have'):
+        return (f"{頭}hold {句[int(數['位']):]}", {'箱': 件們[0]['誰'], '物': 數['跟'], '值': 數['值'], '料': 料})
+    只說裝 = 件們 and 件們[0]['哪種'] == '也許滿' or (not 件們 and 原 in _字()['本來就是裝得下'] and (len(主) == 1) and _裝的(料, 主) and (數['跟'] in 料.誰(動['號'], '受')))
+    if not 只說裝 or 動['情形'] != '發生' or 動['時態'] != '現在' or (原 in _字()['說的是裡面有']):
+        return ('', {})
+    return (f"{頭}{原}{句[int(動['位']) + len(動['原字']):]}", {'箱': 件們[0]['誰'] if 件們 else 主[0], '物': 數['跟'], '值': 數['值'], '料': 料})
+
+def _放進去幾個(段: str, 料: 查行, 裝: dict) -> str:
+    from 概念 import 一進一出
+    叫 = lambda 桌, 號: 桌.卡.get(號, {}).get('原字', '')
+    if any((d['原字'].lower() in 用處的字('又一份') for d in 料.全部('字'))) or any((加在原來上(v['原形']) for v in 料.動們)):
+        return ''
+    if (件 := 一進一出.一件(段, 叫(裝['料'], 裝['物']), 叫(裝['料'], 裝['箱']), '')):
+        return 件[1] if 件[0] == '進' and 件[1].isdigit() else ''
+    數們 = _幾們(料)
+    for v in 料.動們:
+        到 = 料.誰(v['號'], '到')
+        if 料.類.get(v['號']) == '放' and v['情形'] == '發生' and (len(數們) == 1) and (數們[0]['跟'] in 料.誰(v['號'], '受')) and (叫(料, 數們[0]['跟']) == 叫(裝['料'], 裝['物'])) and (len(到) == 1) and (料.是代(到[0]) or 叫(料, 到[0]) == 叫(裝['料'], 裝['箱'])):
+            return 數們[0]['值']
+    return ''
+
+def 加在原來上(動: str) -> bool:
+    return (詞形.動詞原形(動.lower()) or 動.lower()) in _字()['加到原來的上面']

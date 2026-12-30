@@ -443,7 +443,8 @@ def 各群分開(題: str) -> str:
         行 = 接基本行.基本行(s)
         主們 = {r['誰'] for r in 語.取欄(行, '角') if r['角色'] == '主'}
         數們 = [n for n in 語.取欄(行, '數') if re.match('\\d', n['原字'])]
-        if len(數們) < 2 or any((n['跟'] not in 主們 for n in 數們)) or any((d['原形'] == 'be' for d in 語.取欄(行, '動'))):
+        動們 = 語.取欄(行, '動')
+        if len(數們) < 2 or any((n['跟'] not in 主們 for n in 數們)) or any((d['原形'] == 'be' for d in 動們)) or (len(動們) > 1):
             return s
         各 = re.split(',? and |, ', m['群'])
         return ' '.join((f"{m['頭']}{g} {m['做']}." for g in 各))
@@ -523,7 +524,7 @@ def _被動問轉主動(問: str, 身: list) -> str:
             continue
         誰們.add(_小(_定(k['誰'])))
         動們.append(k['動'].lower())
-    if len(誰們) != 1:
+    if len(誰們) != 1 or sum((_原(w.lower()) == 原 for w in re.findall('[A-Za-z]+', 文))) != len(動們):
         return 問
     誰 = 誰們.pop()
     助 = 'did' if m['是'].lower() == 'were' or all(('過' in _形(w) for w in 動們)) else 'do' if _複(誰) else 'does'
@@ -994,6 +995,7 @@ def 一共放前面(題: str) -> str:
 
 def 句首的逗號(題: str) -> str:
     import 句子成分
+    題 = re.sub('(?:^|(?<=[.!?] ))(?:At|In|On|During) (?:the|an?|his|her|their) (?:(?:first|second|third|next|last) )?[a-z]+(?= \\d+ (?!more\\b)[a-z]+ [a-z]+)', lambda m: m[0] + ',', 題)
     return re.sub(f'(?P<頭>(?:^|(?<=[.!?] ))(?:For|At|In|On|During|After|Before) (?:the|an?|his|her|their) [a-z]+(?: [a-z]+)?) (?P<誰>{_人})(?= (?P<動>[a-z]+))', lambda m: f"{m['頭']}, {m['誰']}" if 句子成分.是人名(m['誰']) and _形(m['動']) else m[0], 題)
 
 def 那幾個人(題: str) -> str:

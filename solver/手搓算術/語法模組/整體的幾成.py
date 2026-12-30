@@ -272,6 +272,8 @@ def 先換(題: str, 問一題) -> str:
     if not _成.search(題) and (not _餘.search(題)):
         return ''
     import 一次拿幾成
+    if 一次拿幾成.問別種樣子(題):
+        return ''
     if 一次拿幾成.不是幾成(_寫成數字(題)):
         return ''
     if _各說各的(題):

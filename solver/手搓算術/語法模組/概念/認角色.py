@@ -92,6 +92,16 @@ def _總和份(句們, 們, 可以不夠=False) -> tuple:
         return ()
     return (總, 份, 認[份][0]) if (總 > 份 or 可以不夠) and 總.denominator == 份.denominator == 1 else ()
 
+def _又用掉(句: str, 總, 份) -> bool:
+    import 基本
+    import 螺旋語 as 語
+    行 = 基本.讀(句)
+    走 = {d['號'] for d in 語.取欄(行, '類') if d['類'] in ('用掉', '交出去')}
+    受 = {d['誰'] for d in 語.取欄(行, '角') if d['角色'] == '受' and d['號'] in 走}
+    名 = {d['號']: d['原形'] for d in 語.取欄(行, '詞')}
+    段 = {名.get(d['跟']) for d in 語.取欄(行, '數') if d['值'] == str(份) and d['跟'] not in 受}
+    return any((d['跟'] in 受 and d['值'].isdigit() and (int(d['值']) != 總) and (d['原字'].lower() not in ('a', 'an') or 名.get(d['跟']) in 段) for d in 語.取欄(行, '數')))
+
 def _兩個數(句們, 們, 問) -> tuple:
     文 = re.sub(f"(?i){字表()['可以有']}|{字表()['最多']}", ' ', ' '.join(句們))
     if _有('不碰', 文) or not (得 := _總和份(句們, 們)):
@@ -118,6 +128,8 @@ def _兩個數(句們, 們, 問) -> tuple:
         if any((裝滿幾份._有('一直在走', 句們[x.句]) for x in 份數)) and (not re.search('(?i)\\blast\\b', 問句)):
             return (None, '')
     if 剩 and (not _有('要幾份', 問句)) and _有('裝到不能再裝', ' '.join(句們)) and (not 問的 or any((_同(問的, x.名) for x in 總數)) or re.search('(?i)\\bhow many (?:will|are|would|does|do)\\b', 問句)):
+        if any((_又用掉(s, 總, 份) for s in 句們[:-1])):
+            return (None, '')
         return (str(總 % 份), f'剩幾個：總共 {總}、一份 {份}')
     return (None, '')
 
@@ -258,10 +270,26 @@ def 後面只講一份(題: str) -> str:
     樣, 後 = ((m['樣甲'] or m['樣乙']).lower(), 題[m.end():].lower())
     return 樣 if f'the {樣} ' in 後 else 其[0] if (其 := _有('剩下那份', 後)) else ''
 
+def 沒做的(題: str) -> bool:
+    import 接基本行
+    import 螺旋語 as 語
+    import 題文正規
+    for 句 in 題文正規.切句(題)[:-1]:
+        if not re.search('\\d', 句) or not re.search("(?i)\\bnot\\b|n't\\b|\\bnever\\b", 句):
+            continue
+        底 = 接基本行.基本行(句)
+        沒 = {d['號'] for d in 語.取欄(底, '動') if d['情形'] == '沒做' and d['原形'] != 'be'}
+        數的 = {d['跟'] for d in 語.取欄(底, '數') if d['值'].isdigit() and d['原字'].lower() not in ('a', 'an')}
+        if any((a['號'] in 沒 and a['角色'] == '受' and (a['誰'] in 數的) for a in 語.取欄(底, '角'))):
+            return True
+    return False
+
 def 答(題: str) -> tuple:
     from 概念 import 同一件事幾次, 裝滿幾份
     from 概念 import 沒說幾個
     if 只分一部分(題) or 分的那幾個(題):
+        return (None, '')
+    if 沒做的(題) or __import__('做幾個用掉多少').說了料可是沒做(題):
         return (None, '')
     if 後面只講一份(題):
         return (None, '')

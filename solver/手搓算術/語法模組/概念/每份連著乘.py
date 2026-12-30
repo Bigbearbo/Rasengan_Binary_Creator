@@ -579,7 +579,8 @@ def _算(題: str) -> tuple:
             return (None, '')
         總, 幾 = (_一共(問的, 份們, 個們, 用), _一共(每, 份們, 個們, 用))
         from .認角色 import 分的那幾個, 只分一部分
-        分一部分 = 只分一部分(題) or 分的那幾個(題)
+        from .每次一樣多 import 那幾天做的
+        分一部分 = 只分一部分(題) or 分的那幾個(題) or (any((那幾天做的(s) for s in 句們[:-1])) and len([c for c in 個們 if _同(c.物, 問的)]) > 1)
         得, 怎麼 = (None if 總 is None or not 幾 or 分一部分 else 總 / 幾, '一共 ÷ 幾份')
     else:
         return (None, '')
@@ -612,6 +613,9 @@ def _沒說數的如果(題: str, 只丟否定: bool=False) -> str:
 
 def 答(題: str) -> tuple:
     if not 題.replace('—', ', ').isascii() or not 題.rstrip().endswith('?') or _有('不碰', _沒說數的如果(_只問幾份(_閒話不看(題))[0])) or _有('放回來', 題) or _有('幾乘幾', 題):
+        return (None, '')
+    from .認角色 import 沒做的
+    if 沒做的(題) or __import__('做幾個用掉多少').說了料可是沒做(題):
         return (None, '')
     from . import 平分
     if 平分.自己也分(題):

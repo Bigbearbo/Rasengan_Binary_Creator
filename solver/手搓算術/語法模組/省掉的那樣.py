@@ -4,6 +4,40 @@ import 題文正規
 _名 = '[A-Z][a-z]+'
 _接的動詞 = '(?=(?:has|have|had|holds?|held|contains?|contained|is|was|costs?|weighs?|weighed|got|gets)\\b)'
 
+def 哪一批的每一個(題: str) -> str:
+    import 接基本行
+    import 數詞
+    import 螺旋語 as 語
+    import 詞形
+    *身, 問 = 題文正規.切句(題) or ['']
+    數字 = '|'.join(['\\d+', *數詞.整數詞()])
+    批 = re.compile(f'(?i)(?<![\\w$.])(?P<幾>{數字}) (?P<樣>[a-z]+(?: [a-z]+)?) (?P<名>[a-z]+)\\b')
+    單 = lambda w: 詞形.幹(w.lower()) or w.lower()
+    候: dict = {}
+    for k, 句 in enumerate(身):
+        東西 = {d['原字'].lower() for d in 語.取欄(接基本行.基本行(句), '詞')}
+        for m in 批.finditer(句):
+            樣, 名 = (m['樣'], m['名'])
+            if 名.lower() not in 東西 and ' ' in 樣:
+                樣, 名 = 樣.split()
+            if {*樣.lower().split()} & (東西 | {'each', 'every'}):
+                continue
+            if 名.lower() in 東西:
+                候.setdefault(單(名), []).append((k, m.start(), 樣.lower(), m['幾'].lower() in ('1', 'one')))
+    for 名, 批們 in 候.items():
+        if len(批們) < 2 or len({樣 for *_, 樣, _ in 批們}) != len(批們):
+            continue
+        每 = re.compile(f'(?i)\\b(?P<每>each|every)(?= (?P<名>{re.escape(名)}\\b))')
+        那 = re.compile(f'\\b(?P<每>[Tt]he|[Ii]n the)(?= (?P<名>{re.escape(名)}\\b))')
+        說的 = [(k, m.start(), m.end(), 那個) for k, 句 in enumerate(身) for 規, 那個 in ((每, False), (那, True)) for m in 規.finditer(句)]
+        歸 = [(處, max((b for b in 批們 if b[:2] < 處[:2]), default=None)) for 處 in 說的]
+        if any((b is None or (處[3] and (not b[3])) for 處, b in 歸)) or len((說到 := {b for _, b in 歸})) < 1 or {*批們} - 說到 - {max(批們)} or len(re.findall(f'(?i)\\b(?:{數字}) {re.escape(名)}', ' '.join(身))):
+            continue
+        for (k, _, 尾, _), b in sorted(歸, reverse=True):
+            身[k] = f'{身[k][:尾]} {b[2]}{身[k][尾:]}'
+        return ' '.join([*身, 問])
+    return 題
+
 def 誰的什麼(題: str) -> str:
     句們 = 題文正規.切句(題)
     出 = []

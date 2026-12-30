@@ -5,6 +5,7 @@ import 字義
 import 螺旋語 as 語
 from 基本.查 import 字的用處, 用處的字, 查行
 import 數詞
+import 弄完的樣子
 import 是誰的
 import 移轉字
 import 移轉部件
@@ -69,6 +70,7 @@ class 記:
         self.扣的: list = []
         self.另說: dict = {}
         self.做過: list = []
+        self.只看過 = []
         self.做的數: dict = {}
         self.到那時 = set()
         self.說現在 = False
@@ -282,6 +284,7 @@ class 記:
                 self._認(料, k, h)
             if len({r['號'] for r in 料.全部('角', 誰=受們[0]) if r['號'] in 料.類}) > 1:
                 return None
+            self._記只看過(料, 受們)
             self.搬過.add((k, 受們[0]))
             self.用了 |= {(k, n['位']) for n in 料.數.get(受們[0], [])}
             return None
@@ -1067,6 +1070,9 @@ class 記:
             self.本.卡們.append(對[id(c)])
         return 新
 
+    def _記只看過(self, 料, 受們):
+        self.只看過 += [名 for h in 受們 if not 料.是代(h) and (self.本.幾個(料, h)[0] or 0) > 1 for 名 in [self.本.原名(料, h)] if not any((c.原 == 名 for c in self.本.卡們))]
+
     def _走(self, 料, k, v, 類, 主們, 受們):
         import 集合表
         a = v['號']
@@ -1114,6 +1120,7 @@ class 記:
             return self._搬(料, k, {'來': '沒寫', '去': 到[0], '物': 主們[0], '值': str(數), '動號': a, '動': v['原形']})
         動的 = 主們 if 類 == '移動' and (not 受們) else 受們
         if 類 == '做' and 受們 and _只是看(v['原形']):
+            self._記只看過(料, 受們)
             for h in 主們 + 受們 + 料.誰(a, '處'):
                 self.搬過.add((k, h))
                 self.用了 |= {(k, n['位']) for n in 料.數.get(h, [])}
@@ -1276,6 +1283,10 @@ class 記:
         中, 不算, 叫 = ([], [], '、'.join((' '.join([*樣, 名]) for 名, 樣 in 問們)))
         if not 剩 and self.用過 & {名 for 名, _ in 問們}:
             return (None, '用過的碗這類東西還在，不能當成少掉')
+        if 剩 and {名 for 名, _ in 問們} & {*self.只看過}:
+            return (None, '一開始看過的那些沒有記進來')
+        if (變 := next((f"{v['原字']} 過的還是不是 {樣}" for 樣 in {x for _, 樣們 in 問們 for x in 樣們} for _, _, v in self.做過 if v['情形'] == '發生' and 弄完的樣子.變不是(樣, v['原形'])), '')):
+            return (None, f'{變}，這裡不會看')
 
         def 算(c):
             們 = [self.本.算(c, 名, 樣) for 名, 樣 in 問們]

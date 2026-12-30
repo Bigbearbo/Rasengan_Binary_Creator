@@ -112,6 +112,8 @@ def _做多久(們: list, 空: list) -> str:
     率 = [*re.finditer(f"(?i)<(?P<數>\\d+)>[^<.;]*?{字()['每段時間']}", 全)] or [*re.finditer(f"(?i){字()['每段時間在前']}", 全)]
     if len(率) != 1 or any((_是時間(x.名) for x in 們)) or _有('不是做多久', 全 + 問) or (not _有('做一共', 問)):
         return ''
+    if re.search('(?i)\\b(?:for|during|over) (?:an?|one|the) [a-z]+$', 率[0][0]):
+        return ''
     物, x = (_問物(問)[0], 們[int(率[0]['數'])])
     去 = ' '.join([全[:率[0].start()], 全[率[0].end():], 問])
     if _有('有說多久', 去) or _有('時間字', 去) or (not (物 and _末(x.名) == 物 or (x.型 == '錢' and re.search('(?i)\\bhow much money\\b', 問)))):
@@ -194,12 +196,12 @@ def 少了什麼(題: str) -> str:
     if not (_有('可能有', 題) and (得 := _讀(題))):
         return ''
     句們, 們, 空 = 得
-    if _有('放回去', 題):
+    if _有('放回去', 題) or __import__('概念.平分給誰', fromlist=['照題']).是一樣多(題):
         return ''
     return _沒說的一批(句們, 們, 空) or _一包幾個(們, 空) or _一排幾個(們, 空) or _分給幾個(們, 空) or _做多久(們, 空) or _來幫忙的多快(們, 空)
 
 def 補一樣多(題: str) -> str:
-    if not re.search('(?i)\\bsame number of\\b', 題) or not (得 := _讀(題)):
+    if not re.search('(?i)\\bsame number of\\b', 題) or __import__('概念.平分給誰', fromlist=['照題']).是一樣多(題) or (not (得 := _讀(題))):
         return 題
     from .合起來算 import _末
     句們, 們, 空 = 得
@@ -230,6 +232,8 @@ def _裝在哪(句: str) -> set:
 def 答(題: str) -> tuple:
     if not (_有('一些', 題) and (得 := _讀(題))):
         return (None, '')
+    import 基本
+    import 螺旋語 as 語
     from .合起來算 import _末
     句們, 們, 空 = 得
     物, _樣 = _問物(空[-1])
@@ -247,6 +251,8 @@ def 答(題: str) -> tuple:
         得 = 乙.值 - 向 * 甲.值
         return (str(得), f"{乙.值} {('−' if 向 > 0 else '+')} {甲.值}，倒推原來有幾個") if 向 and 得 >= 0 else (None, '')
     if 甲.值 == 乙.值 or (批們[0][0], 批們[0][3]) > (乙.句, 乙.起) or _多還是少(句們[甲.句], 甲) < 0:
+        return (None, '')
+    if _多還是少(句們[乙.句], 乙) and (not any((d['哪種'] == '其餘' for d in 語.取欄(基本.讀(句們[乙.句]), '用處')))):
         return (None, '')
     甲處, 乙處 = (_裝在哪(句們[甲.句]), _裝在哪(句們[乙.句]))
     if 甲處 and 乙處 and (not 甲處 & 乙處):

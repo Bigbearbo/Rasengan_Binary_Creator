@@ -270,6 +270,8 @@ class _容量:
         if not 有 and (限 := self.上限(處, None)) and (not self.是人(限[5])) and all((f[3] in ('外', 限[3]) and self.況(f)[0] == '佔了' for f in self.裝)):
             佔, 因 = self.佔('外', True, 位)
             return (f'{限[6]} - ({佔})', '') if 佔 else _說(因)
+        if not 有 and 限 and self.是人(限[5]):
+            return self.還能裝([*要[:3], 限[3], 限[5], *要[5:]])
         if len(有) != 1:
             return _說('不知道是哪裡的位子' if 有 else '沒說一共有幾個位子')
         佔, 因 = self.佔(有[0][0], len({p for (p, o), _ in self.有幾個(位) if not self.情形(o)}) == 1, 位)
@@ -765,7 +767,7 @@ class 裝載(一種):
                 出 = [['量', f'{f[1]}現', *f[2:6]]]
                 看.抄來源(f, 出[0], '持有')
                 return 出
-            if any((g[0] == '量' and g[3] == f[3] and ('x' not in 攤(g)) or (g[0] == '移轉' and g[4] == f[3] and ('x' not in 攤(g)) and (not self._本來就有(g, 看) or self._會滿出來(f, 看, 事實))) or (g[0] == '裝載' and ('x' in 攤(g) or (g[3] == f[3] and g[1] != f[1] and (not (看.角色(g) == '也許滿' and g[4] != f[4]))))) or (g[0] == '混' and 看.源們[g[1]][4].startswith('加')) for g in 事實)):
+            if any((g[0] == '量' and g[3] == f[3] and ('x' not in 攤(g)) or (g[0] == '移轉' and g[4] == f[3] and ('x' not in 攤(g)) and (not (self._本來就有(g, 看) or self._裝不下(f, g)) or self._會滿出來(f, 看, 事實))) or (g[0] == '裝載' and ('x' in 攤(g) or (g[3] == f[3] and g[1] != f[1] and (not (看.角色(g) == '也許滿' and g[4] != f[4]))))) or (g[0] == '混' and 看.源們[g[1]][4].startswith('加')) for g in 事實)):
                 return []
             出 = [['量', f'{f[1]}滿', f[2], *f[3:6]]]
             for g in 出:
@@ -866,10 +868,16 @@ class 裝載(一種):
         return 進 > 少 > 0
 
     @staticmethod
+    def _裝不下(f, g) -> bool:
+        return all((re.fullmatch('\\d+', str(n)) for n in (f[5], g[6]))) and int(g[6]) > int(f[5])
+
+    @staticmethod
     def _本來就有(g, 看) -> bool:
         from 基本 import 查
         先少過 = any((int(h[2][1:]) < int(g[2][1:]) and (h[0] == '升降' and h[3] == g[4] and (h[5] == '降') or (h[0] == '移轉' and h[3] == g[4])) for h in (看.換(x, 看.帳.填) for x in 看.帳.事實)))
-        return 先少過 or bool({w.lower() for 格, _, w in 看.文們(g) if 格 == '依'} & {*查.用處的字('又一份')})
+        from 概念 import 容量
+        加上 = 容量.加在原來上(看.動詞(g))
+        return 先少過 or 加上 or bool({w.lower() for 格, _, w in 看.文們(g) if 格 == '依'} & {*查.用處的字('又一份')})
 
     def 補(self, 空, f, 看):
         大家的 = bool(空['原字']) and 空['缺'] == '人' and (空['代號'] == f[3]) and (看.角色(f) == '全裝') and (not 空['原字'].isascii()) and (空['原字'].split('@')[0] in __import__('基本.中文.斷', fromlist=['表']).表['大家的都算'].split())

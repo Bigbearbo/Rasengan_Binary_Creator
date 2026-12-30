@@ -304,6 +304,8 @@ def 補東西(題: str) -> str:
     if 問錢:
         if len(提們) != 1 or not 提們[0] or re.search('(?i)\\bcharges?\\b', 文):
             return 題
+        if re.search('(?i)\\b(?:in|by the) (?:[a-z]+ )?[a-z]+ of \\d+(?:,| (?:for|at|and|that|which)\\b|\\.)', 文):
+            return 題
         物 = 提們[0][0] + ('' if 提們[0][0].endswith('s') else 's')
     if not any((p and _是它提供的(物, p) for p in 提們)):
         return 題

@@ -6,7 +6,8 @@ import 題文正規
 from 讀者寫行 import 字表
 
 def 照題(題: str) -> str:
-    from 概念 import 說話的人
+    from 概念 import 也一樣, 能做幾個, 說話的人
+    題 = 能做幾個.照題(也一樣.照題(題))
     if (新 := 說話的人.照題(題)) != 題:
         return 新
     表 = 字表()['代名詞']

@@ -383,6 +383,8 @@ def 本來有的沒加(q, 問, 表, r) -> str:
 def 一個的一半當成全部的一半(q, 問, 表, r) -> str:
     import 數
     們, 答 = (數.吃數(q), _答數(r))
+    if sum((n.值 < 1 and re.match('(?i) of (?:an?|one) [a-z]+\\b', q[n.迄:]) is not None for n in 們)) > 1:
+        return ''
     for n in 們:
         m = re.match('(?i) of (?:an?|one) ([a-z]+)\\b', q[n.迄:]) if 答 is not None and n.值 < 1 else None
         if m and any((k.值 > 1 and re.match(f'(?i) (?:[a-z]+ )?{m[1]}e?s\\b', q[k.迄:]) and (答 in (k.值 * n.值, k.值 * (1 - n.值))) for k in 們)):

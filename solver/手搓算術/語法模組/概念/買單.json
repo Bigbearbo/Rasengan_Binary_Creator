@@ -43,6 +43,12 @@
   "goes for",
   "go for"
  ],
+ "要夠": [
+  "needs?",
+  "needed",
+  "requires?",
+  "at least"
+ ],
  "一共是": [
   "costs?",
   "comes? to",
@@ -115,6 +121,8 @@
  ],
  "不碰": [
   "%",
+  "marks? (?:it|them) up",
+  "marked (?:it |them )?up",
   "percent",
   "discount(?:ed)?",
   "off",
@@ -189,6 +197,8 @@
   "monthly"
  ],
  "沒數也要看": [
+  "marks? (?:it|them) up",
+  "marked (?:it |them )?up",
   "off",
   "half",
   "thirds?",
@@ -247,6 +257,18 @@
   "difference",
   "than",
   "cheaper",
+  "earns?",
+  "make",
+  "receive",
+  "collect",
+  "raise",
+  "sales",
+  "revenue",
+  "income",
+  "worth",
+  "before",
+  "without",
+  "weigh",
   "(?:every|each|per|a) (?:day|week|weekday|weekend|month|year|morning|night)",
   "daily",
   "weekly",

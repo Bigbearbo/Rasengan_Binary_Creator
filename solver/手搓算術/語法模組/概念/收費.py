@@ -1,0 +1,146 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import re
+from functools import lru_cache
+import 拆兩句
+from 拆價 import 一筆錢
+from 基本.查 import 字式
+from 詞形 import 單 as _單
+我 = '收費'
+_錢 = f'(?:{一筆錢}|\\d[\\d.]*[- ]cents?)(?<![.,])(?!\\w)'
+
+@lru_cache(None)
+def 字表() -> dict:
+    import 載入
+    return {k: '(?:' + '|'.join(v) + ')' for k, v in 載入.表('概念/收費.json').items() if k != '說明'}
+
+def _每什麼(尾: str):
+    import 單位換算
+    import 詞形
+    m = re.fullmatch(f"(?: ?/ ?| (?:per|an?|for one|(?:for |on )?(?:{字式('每一個')})) )(?P<物>[a-z]+(?:[ -][a-z]+){{0,5}})", 尾)
+    if not m:
+        return None
+    字們 = [(x[0], x.start()) for x in re.finditer('[a-z-]+', m['物'])]
+    if 單位換算.單位(_單(字們[0][0])):
+        字們 = 字們[:1]
+    if (停 := next((i for i, (w, _) in enumerate(字們) if w in ('of', 'that', 'you', 'he', 'she', 'they', 'to', 'in', 'at', 'on', 'for', 'from', 'with')), 0)):
+        字們 = 字們[:停]
+    if len(字們) > 1 and 詞形.動詞原形(字們[-1][0]) and 字們[-1][0].endswith(('ed', 'en')):
+        字們 = 字們[:-1]
+    if not 字們 or len(字們) > 3 or (字們[0][0] in ('day', 'week', 'month', 'year') and len(字們) > 1):
+        return None
+    return (m.start('物') + 字們[0][1], m.start('物') + 字們[-1][1] + len(字們[-1][0]))
+
+def _一次的(尾: str) -> bool:
+    from 大類小類 import 屬於
+    表 = 字表()
+    尾 = 尾.strip()
+    if not 尾 or re.fullmatch(f"(?:[a-z-]+ ){{0,3}}{表['費']}|{表['一次']}", 尾):
+        return True
+    if re.fullmatch(f"(?:for|to|as|in) (?:an? |the |your |initial )?{表['進場']}(?: (?:{表['費']}|the [a-z]+(?: [a-z]+)?|it))?", 尾):
+        return True
+    m = re.fullmatch(f"for (?P<冠>an? |the |{字式('每一個')} )?(?:[a-z]+ )?(?P<物>[a-z]+)", 尾)
+    return bool(m) and (not re.fullmatch(字式('每一個'), (m['冠'] or '').strip())) and any((屬於(_單(m['物']), x) for x in ('act', 'event'))) and (not (m['冠'] and 屬於(_單(m['物']), 'artifact'))) and (not 屬於(_單(m['物']), 'person'))
+
+def 幾筆(句: str) -> list:
+    表 = 字表()
+    錢們 = list(re.finditer(_錢, 句))
+    if not 2 <= len(錢們) <= 3 or not 句.endswith('.') or re.search(f"(?i)\\b{表['不是平常的']}\\b(?! (?:{_錢}|{表['費']}))", re.sub('(?i)\\ban (?:additional|extra) ', '', 句)):
+        return []
+    頭 = re.fullmatch(f"(?P<主>[^,$\\d]+?) (?P<動>{表['收費的動詞']})(?P<費> an? (?:[a-z-]+ ){{0,3}}?{表['費']} of)?(?: {表['放在中間']})*? ?", 句[:錢們[0].start()], re.I)
+    if not 頭 or re.search('(?i)\\b(?:who|which|that|and)\\b', 頭['主']):
+        return []
+    每們, 固們 = ([], [])
+    for i, 錢 in enumerate(錢們):
+        段 = 句[錢.end():錢們[i + 1].start() if i + 1 < len(錢們) else len(句) - 1]
+        if i + 1 < len(錢們):
+            m = re.fullmatch(f"(?P<尾>.*?)(?:,? (?:and|plus|with|as well as|but)|,)(?P<費>(?: {表['放在中間']})*(?: an? (?:[a-z-]+ ){{0,3}}?{表['費']} of)?) ?", 段)
+            if not m:
+                return []
+            段 = m['尾']
+        if (每 := _每什麼(段)) and (not (i == 0 and 頭['費'])):
+            每們.append((錢.span(), (錢.end() + 每[0], 錢.end() + 每[1])))
+        elif _一次的(段):
+            固們.append(錢.span())
+        else:
+            return []
+    日 = [x for x in 每們 if re.fullmatch(表['一段日子'], 句[slice(*x[1])])]
+    if len(每們) == 2 and len(日) == 1 and (not 固們):
+        固們, 每們 = ([日[0][0]], [x for x in 每們 if x is not 日[0]])
+    if len(每們) != 1 or len(固們) != 1:
+        return []
+    動 = 'charges' if re.fullmatch(表['換成收'], 頭['動'], re.I) else 頭.span('動')
+    (起, 迄), 物 = 每們[0]
+    return 拆兩句.寫(句, [頭.span('主'), ' ', 動, ' ', *_寫錢(句, 起, 迄), ' per ', 物], ['There is a fee of ', *_寫錢(句, *固們[0])])
+
+def _寫錢(句: str, 起: int, 迄: int) -> list:
+    m = re.fullmatch('(\\d[\\d.]*)[- ](dollar|cent)s?', 句[起:迄])
+    return [(起, 起 + len(m[1])), f' {m[2]}s'] if m else [(起, 迄)]
+
+def 進場的(句: str) -> list:
+    表 = 字表()
+    m = re.fullmatch(f"(?P<主>[^,$\\d]+?) (?:{表['收費的動詞']}) (?P<錢>{_錢}) to {表['進場']}(?: the [a-z]+(?: [a-z]+)?)?\\.", 句, re.I)
+    if m and (not re.search(f"(?i)\\b(?:{字式('每一個')}|and|who|which|that)\\b", m['主'])):
+        return 拆兩句.寫(句, ['There is a fee of ', *_寫錢(句, *m.span('錢'))])
+    if (m := re.fullmatch(f"(?:The )?{表['自己就是一筆費']} {表['價']} (?:only )?(?P<錢>{_錢}) (?:(?:for )?{字式('每一個')}|for (?:the(?: whole| entire)?|an)|an) order(?:,? (?:no matter|regardless of) [a-z ]+)?\\.", 句, re.I)):
+        return 拆兩句.寫(句, ['There is a fee of ', *_寫錢(句, *m.span('錢'))])
+    m = re.fullmatch(f"(?P<前>[^,]*{_錢}[^,$\\d]*?),? (?:and|but|plus) (?:the )?{表['自己就是一筆費']} {表['價']} (?:an (?:extra|additional) |another )?(?P<錢>{_錢})(?: more| extra)?\\.", 句, re.I)
+    return 拆兩句.寫(句, [m.span('前')], ['There is a fee of ', *_寫錢(句, *m.span('錢'))]) if m else []
+_包名 = '(?P<包>(?:[a-z]+ )?[a-z]+)'
+
+@lru_cache(None)
+def _包式() -> tuple:
+    表 = 字表()
+    尾 = f"(?: (?:{字式('每一個')}(?: [a-z]+)?|an? [a-z]+))?\\."
+    後 = f'of (?P<幾>\\d+)'
+    return (re.compile(f"(?:(?:An?|The) [a-z ]+?|[A-Z][a-z]+(?:'s [A-Z]?[a-z]+)?) (?P<賣>[a-z]+) (?:(?:{字式('每一個')}|an?) )?{_包名} {後} (?P<物>[a-z]+(?: [a-z]+)?) (?:for|at) (?P<錢>{_錢}){尾}"), re.compile(f"(?P<物>[A-Z][a-z]+(?: [a-z]+)?) (?P<賣>{表['一包一包賣']})(?: only)? (?:in|by the) {_包名} {後}(?:,? {表['包後面的價']})? (?P<錢>{_錢}){尾}"))
+
+def 賣一包(句: str) -> list:
+    from 基本 import 查
+    import 詞形
+    from .一組幾個 import 字, _是東西
+    m = next((m for 式 in _包式() if (m := 式.fullmatch(句))), None)
+    if not m or int(m['幾']) < 2 or (not _是東西(m['物'])) or (m['賣'].split()[-1] not in ('come', 'packed', 'packaged') and 詞形.動詞原形(m['賣'].split()[-1]) not in 查.動作是('賣')):
+        return []
+    包 = m['包'].split()
+    一 = _單(包[-1])
+    if 一 in 字()['不是一組'] or 包[0] in ('total', 'more', 'all'):
+        return []
+    起 = m.start('包')
+    包格 = (起, m.end('包')) if 一 == 包[-1] else (起, 起 + len(m['包']) - len(包[-1]) + len(一)) if 包[-1].startswith(一) else None
+    if not 包格:
+        return []
+    物 = m.span('物') if m['物'][0].islower() else m['物'].lower()
+    return 拆兩句.寫(句, ['A ', 包格, ' of ', m.span('幾'), ' ', 物, ' costs ', *_寫錢(句, *m.span('錢'))])
+
+def 有費沒說多少(句: str) -> list:
+    表 = 字表()
+    m = re.fullmatch(f"(?P<主>[^,$\\d]+?) (?P<動>{表['開價']}) (?P<費>an? (?:[a-z-]+ ){{0,3}}?(?:fee|charge))(?: to [a-z ]+?| for [a-z ]+?)?,? (?:plus|and|as well as|along with|and then) (?:an (?:additional|extra) )?(?P<錢>{_錢})(?P<尾>[^$]*)\\.", 句, re.I)
+    if not m or re.search('\\d', m['尾']) or (not (每 := _每什麼(m['尾']))):
+        return []
+    底 = m.start('尾')
+    return 拆兩句.寫(句, [m.span('主'), ' ', m.span('動'), ' ', *_寫錢(句, *m.span('錢')), ' per ', (底 + 每[0], 底 + 每[1])], ['There is ', re.sub('(?i)(sign|set|call|start)-(up|out)', '\\1\\2', m['費']) if '-' in m['費'] else m.span('費')])
+
+def 費沒說多少(題: str) -> bool:
+    表 = 字表()
+    if re.search(f"(?i)\\b(?:the|this|that) (?:[a-z-]+ ){{0,2}}{表['費']} {表['價']} (?:only |just )?{_錢}", 題):
+        return False
+    return any((not re.search(f'{_錢}[^,.;$]*$', 題[max(0, m.start() - 40):m.start()]) and (not re.match(f"[^,.;$\\d]*?(?:of|{表['價']}) (?:only |just )?{_錢}", 題[m.end():])) for m in re.finditer('(?i)\\ban? (?:[a-z-]+ ){0,3}?fees?\\b', 題)))
+
+def 運費沒說多少(題: str) -> bool:
+    表 = 字表()
+    加 = re.search(f"(?i)\\bplus (?:the )?{表['自己就是一筆費']}\\b(?! (?:of|{表['價']}|fees? of) (?:only |just )?{_錢})", 題)
+    別處 = 題[:加.start()].rpartition('.')[0] + 題[加.end():] if 加 else ''
+    return bool(加) and (not re.search(f"(?i)\\b{表['自己就是一筆費']}\\b[^.]*{_錢}|{_錢}[^.]*\\b(?:for|as) {表['自己就是一筆費']}\\b", 別處))
+
+def 每個都收(句: str) -> list:
+    表 = 字表()
+    m = re.fullmatch(f"(?i:For {字式('每一個')}) (?P<物>[a-z]+(?: [a-z]+)?), (?P<主>[^,$\\d]+?) (?P<動>{表['收費的動詞']}) (?P<甲>{_錢}) (?P<甲事>for [a-z]+(?: [a-z]+)?) and (?P<乙>{_錢}) (?P<乙事>for [a-z]+(?: [a-z]+)?)\\.", 句)
+    if not m:
+        return []
+    起 = m.start('主')
+    頭 = [句[起].upper(), (起 + 1, m.end('主')), ' ', m.span('動'), ' ']
+    return 拆兩句.寫(句, *([*頭, *_寫錢(句, *m.span(錢)), ' per ', m.span('物'), ' ', m.span(事)] for 錢, 事 in (('甲', '甲事'), ('乙', '乙事'))))
+
+def 照句(句: str) -> list:
+    return 幾筆(句) or 有費沒說多少(句) or 進場的(句) or 賣一包(句)

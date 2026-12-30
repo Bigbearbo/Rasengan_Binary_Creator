@@ -291,6 +291,35 @@ def 號碼寫一種(題: str) -> str:
     是東西 = lambda w: any((語行[0] == '詞' and 語行[3] == '單' and (語行[2] not in ('不明', '數', '時間', '單位', '錢')) for x in 基本.讀(f'The {w.lower()} is here.') if (語行 := x.split('｜'))))
     新 = re.sub(f'\\b([Tt]he )?([A-Za-z]+) {_號}', lambda m: f'{m[2]} {m[3]}' if m[2].lower() not in ('the', 'a', 'an', 'is', 'was', 'same', 'and', 'or', 'of', 'to') and 是東西(m[2]) else m[0], 題)
     return re.sub(f'\\b([Tt])he {_號} ([a-z]+)\\b(?! be\\b)', lambda m: f"{(m[3].capitalize() if m[1] == 'T' else m[3])} {m[2]}" if 是東西(m[3]) else m[0], 新)
+_字母 = 'BCDEFGHJKLMNPQRSTUVWYZ'
+
+def 號碼當名字(題: str) -> str:
+    if not re.search('\\b[A-Z][a-z]+ \\d{1,3}\\b', 題):
+        return 題
+    import 接基本行
+    import 螺旋語 as 語
+    import 題文正規
+    號們 = {}
+    for 句 in 題文正規.切句(題):
+        行們 = 接基本行.基本行(句) if re.search('[A-Z][a-z]+ \\d', 句) else ()
+        詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
+        for d in 語.取欄(行們, '數'):
+            if d['怎麼跟'] == '編號' and d['原字'].isdigit() and (w := 詞.get(d['跟'])):
+                號們.setdefault((w['原字'].lower(), d['原字']), w['型別'])
+    物 = {w for w, _ in 號們}
+    for m in re.finditer(f"(?i)\\b({'|'.join(sorted(物)) or '(?!)'}) (\\d{{1,3}})\\b(?![.,/]\\d|%)", 題):
+        號們.setdefault((m[1].lower(), m[2]), next((型 for (w, _), 型 in 號們.items() if w == m[1].lower())))
+    問 = (題文正規.切句(題) or [''])[-1].lower()
+    if not 號們 or 物 & {*用處的字('號碼會算的')} or '時間' in 號們.values() or any((re.search(f'\\b(?:which|what) (?:[a-z]+ )?{w}\\b|\\bhow many (?:[a-z]+ )?{w}(?:e?s)\\b', 問) for w in 物)):
+        return 題
+    用過, 換 = ({*re.findall('\\b[A-Z]\\b', 題)}, {})
+    for 數 in sorted({n for _, n in 號們}, key=int):
+        字 = next((x for k in range(len(_字母)) if (x := _字母[(int(數) + k * (2 * (int(數) // len(_字母)) + 3)) % len(_字母)]) not in 用過), '')
+        if not 字:
+            return 題
+        換[數] = 字
+        用過.add(字)
+    return re.sub(f"(?i)\\b({'|'.join(sorted(物))}) (\\d{{1,3}})\\b(?![.,/]\\d|%)", lambda m: f'{m[1][0].upper()}{m[1][1:]} {換[m[2]]}' if (m[1].lower(), m[2]) in 號們 else m[0], 題)
 
 def 只說在哪一號(題: str) -> str:
     頭們 = [*re.finditer('(?:^|(?<=[.!?] ))(In|On|At) (?:(?:the|a|an) )?((?:[a-z]+ )??[A-Za-z]+)( \\d+)?, (there (?:are|were) )?(?=[a-zA-Z]|\\d+ [a-z])', 題)]
@@ -517,6 +546,34 @@ def 從幾點到幾點(句: str) -> list:
     if m['連'] == 'to' and 換(頭) == m.span(頭) and (換(尾) == m.span(尾)) or not re.search(':|m', m[頭] + m[尾]):
         return []
     return 拆兩句.寫(句, [(0, m.start()), ' from ', 換(頭), ' to ', 換(尾), (m.end(), len(句))])
+_換成每 = 'every'
+
+def 接下來每一段(句: str) -> list:
+    import 拆兩句
+    m = re.search(f"(?i)(?:^|(?<= ))(?:in|on|during|for|over) {字式('每一個')}(?: one)? of the (?=[a-z\\d ]+)", 句)
+    字們 = [(x[0], x.start(), x.end()) for x in re.finditer('[A-Za-z]+|\\d+', 句[m.end():])][:3] if m else []
+    if 字們 and {'接著那段', '其餘'} & 字的用處(字們[0][0].lower()):
+        接著, 字們 = (True, 字們[1:])
+    else:
+        接著 = False
+    if len(字們) < 2 or 句.endswith('?') or (一 := 詞形.幹(字們[1][0])) not in 用處的字('一段時間') or (字們[0][0] == 字們[1][0]):
+        return []
+    久 = (m.end() + 字們[0][1], m.end() + 字們[1][2])
+    餘 = 句[:m.start()] + 句[久[1]:]
+    if not re.search('\\d', 餘) or any(({'每一個', '不'} & 字的用處(w) or w in ('not', 'never') for w in re.findall('[a-z]+', 餘.lower()))) or 句[久[1]:久[1] + 1] not in (' ', ',', '.'):
+        return []
+    頭 = []
+    斷 = 句.find(';') if ';' in 句 else m.start() - 6 if 句[:m.start()].endswith(', and ') else -1
+    if 0 < 斷 < m.start():
+        頭 = [[(0, 斷)]]
+    始 = m.start() if 頭 and 句[斷] == ',' else 斷 + 1 if 頭 else 0
+    if re.search('\\d.* and .*\\d', 句[始:m.start()] + 句[久[1]:]):
+        return []
+    每 = f"{_換成每} {一} for {('the next ' if 接著 else '')}"
+    if 句[始:m.start()].strip():
+        return 拆兩句.寫(句, *頭, [(始, m.start()), 每, 久, (久[1], len(句))])
+    起 = 久[1] + len(句[久[1]:]) - len(句[久[1]:].lstrip(' ,'))
+    return 拆兩句.寫(句, *頭, [(起, len(句) - 1), ' ' + 每, 久, '.'])
 
 def 住多遠(句: str) -> list:
     import 文法部件

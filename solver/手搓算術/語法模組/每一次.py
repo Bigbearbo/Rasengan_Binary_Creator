@@ -63,6 +63,20 @@ def _做幾次(句: str, 次: set, 隔: str) -> str:
         動們 = {詞形.動詞原形(w) or w for w in re.findall('[a-z]+', 句[:們[0].start()]) if 詞形.查動詞(w)}
         return 們[0]['幾'] if 動們 & (次 | {'do'}) else ''
     return 們[0]['幾'] if 名 & 次 else ''
+
+def _沒有這幾次(句: str, 率: dict) -> bool:
+    import 接基本行
+    import 做幾個用掉多少
+    import 螺旋語 as 語
+    底 = 接基本行.基本行(句)
+    動 = 語.取欄(底, '動')
+    if any((d['情形'] == '沒做' for d in 動)):
+        return True
+    if (詞形.動詞原形(率['動']) or 率['動']) not in ('need', 'require', 'take', 'use') or (_幹(率['主'].split()[-1]) not in 率['次'] and (not re.match('(?i)each|every', 率['句']))):
+        return False
+    詞 = {d['號']: d['原形'].lower() for d in 語.取欄(底, '詞')}
+    數的 = [詞[d['跟']] for d in 語.取欄(底, '數') if d['值'].isdigit() and d['原字'].lower() not in ('a', 'an') and (d['跟'] in 詞)]
+    return any((not {w, _幹(w)} & (率['次'] | _字根(率['句'])) for w in 數的)) or (len(動) == 1 and bool(re.search(f"\\b{動[0]['原字']} (?:[a-z]+ )?\\d", 句)) and (' to ' not in 句) and 做幾個用掉多少.不是在做(動[0]['原形']))
 _就是在做 = {'do', 'continue', 'keep', 'last', 'go', 'take', 'pass', 'repeat'}
 
 def _是那件事(句: str, 率: dict) -> bool:
@@ -133,6 +147,8 @@ def _換(題: str) -> str:
     if __import__('概念.行成事實_流進流出', fromlist=['x']).還有一條沒說多快([*身, 問]):
         return 題
     import 分開說
+    if __import__('概念.收費', fromlist=['費沒說多少']).費沒說多少(題):
+        return 題
     if any((分開說.每管好幾樣(s) for s in 身)):
         return 題
     問數 = ''
@@ -191,6 +207,8 @@ def _換(題: str) -> str:
         if not re.search('\\d', s):
             return 題
         if not 數 and (x := _做幾次(s, 次, 隔)):
+            if _沒有這幾次(s, 率):
+                return 題
             if not 隔 and 次 & {*_時單, 'night', 'morning', 'evening', 'afternoon', 'weekend', 'weekday'} and (not _是那件事(s, 率)):
                 raise _別的事(f"{s} 說的是另一件事做了幾次，不是 {率['句']}")
             數 = x

@@ -5,9 +5,20 @@
    "need",
    "require"
   ],
+  "每": [
+   "each",
+   "every"
+  ],
   "那一邊": [
    "that",
    "this"
+  ],
+  "外緣": [
+   "edge",
+   "outside",
+   "perimeter",
+   "border",
+   "boundary"
   ],
   "沿著": [
    "along",
@@ -62,6 +73,11 @@
   "structure",
   "body_of_water",
   "geological_formation"
+ ],
+ "圍好": [
+  "complete",
+  "finish",
+  "close in"
  ],
  "圍的說法": [
   "enclose",

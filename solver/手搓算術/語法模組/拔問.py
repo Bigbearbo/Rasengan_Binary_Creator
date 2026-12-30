@@ -76,8 +76,25 @@ def _數的物(身: str, 人=False) -> list:
         出 += [d['原字'].lower() for d in 語.取欄(行, '詞') if d['號'] in 數的 and (d['型別'] == '人') == 人 and (d['型別'] not in ('時間', '錢'))]
     return list(dict.fromkeys(出))
 
+def _做出什麼(身: str) -> list:
+    from 基本 import 讀
+    import 螺旋語 as 語
+    import 題文正規
+    出 = []
+    for 句 in 題文正規.切句(身):
+        行 = 讀(句)
+        動 = {d['號']: d['原形'] for d in 語.取欄(行, '動')}
+        數的 = {d['跟'] for d in 語.取欄(行, '數') if re.fullmatch('\\d+', d['值']) and d['原字'].lower() not in ('a', 'an')}
+        名 = {d['號']: d['原字'].lower() for d in 語.取欄(行, '詞') if d['型別'] not in ('時間', '錢')}
+        出 += [(名[r['誰']], 動[r['號']]) for r in 語.取欄(行, '角') if r['角色'] == '受' and r['號'] in 動 and (r['誰'] in 名) and (r['誰'] in 數的)]
+    return list(dict.fromkeys(出))
+
 def _問名詞(身文: str, 問: str) -> str:
     式 = f"^What (?:is|was|will be) (?:(?P<誰>its|his|her|their|the|the [a-z]+'s|[A-Z][a-z]+'s) )?(?P<總>(?:total|combined|full|entire|overall) )?(?P<名>{'|'.join((w for 們 in _字()['名詞'].values() for w in 們))})(?P<尾>(?: (?:in|for|on|now|after|over|per) ?[^?]*)?)\\?$"
+    if (合 := re.fullmatch('What (?:is|was) their (?:combined|total|combined total) (?:output|production|yield|total)(?: in (?P<物>[a-z]+))?\\?', 問)):
+        做的 = [x for x in _做出什麼(身文) if not 合['物'] or x[0] == 合['物']]
+        if len(做的) == 1:
+            return f'How many {做的[0][0]} do they {做的[0][1]} altogether?'
     if not (m := re.match(式, 問)):
         return ''
     種 = next((k for k, 們 in _字()['名詞'].items() if m['名'] in 們))

@@ -18,6 +18,8 @@ def 答(題: str) -> tuple:
     if not any((語.種類(x) in ('集', '每份') for x in 原)):
         return (None, '不歸它', [])
     行們 = 有一群.讀全(底[:-1]) + 原
+    if (誰 := _又多了卻沒說本來有幾個(行們, 底[:-1])):
+        return (None, f'{誰} 本來有幾個，沒說', 行們)
     try:
         盤 = 在裡面.讀全(底[:-1])
         盤.問到, 盤.第幾句 = ([], len(底))
@@ -26,6 +28,15 @@ def 答(題: str) -> tuple:
     except 在裡面.不懂 as e:
         return (None, str(e), 行們)
     return (str(值), '', 行們 + 盤.說() + 盤.問到)
+
+def _又多了卻沒說本來有幾個(行們: list, 底們: list) -> str:
+    人 = lambda 行: {d['原形'].lower(): d['原字'] for d in 語.取欄(行, '詞') if d['型別'] == '人' and d['原字'][:1].isupper()}
+    for d in 語.取欄(行們, '有'):
+        if d['情形'] == '又' and d['句'].isdigit() and (1 < int(d['句']) <= len(底們)):
+            前 = set().union(*(人(x) for x in 底們[:int(d['句']) - 1]))
+            if (新 := [v for k, v in 人(底們[int(d['句']) - 1]).items() if k not in 前]):
+                return 新[0]
+    return ''
 
 def 說的是旁邊(句: list) -> str:
     from 基本.共用 import 表

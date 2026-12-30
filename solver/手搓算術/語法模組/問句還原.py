@@ -64,6 +64,14 @@ def _單位(字: str, 物: str, 前文: str) -> str:
         有 = [u for u in 訊.get('單位', []) if re.search(f"(?i)\\b(?:{u}s?|{d['複數例外'].get(u, u)})\\b", 前文)] or [訊.get('預設')]
     return d['複數例外'].get(有[0]) or 有[0] + 's' if len(有) == 1 and 有[0] else ''
 
+def _裝多少的單位(助: str, 後: list, 前文: str, 物: str='東西') -> str:
+    import 詞形
+    if not (助 in _表()['be'] and 後[:1] == ['in'] or (助 in ('do', 'does', 'did', 'will') and 後 and ((詞形.動詞原形(後[-1].lower()) or 後[-1].lower()) in ('get', 'receive', 'hold', 'contain', 'have')))):
+        return ''
+    if re.search('(?i)[$¢€£]|\\b(?:dollars?|cents?|money|costs?|pays?|paid|price|bill|earn(?:s|ed)?)\\b', 前文):
+        return ''
+    return _單位('much', 物, (前文 := re.sub('\\b[a-z]+-size\\b', '', 前文))) or _單位('much', 物, re.sub(f"(?i)\\b\\d+ {re.escape(後[-1].removesuffix('s'))}s?\\b", '', 前文))
+
 def _寫過的單位(樣: str, 前文: str) -> str:
     有 = {w.lower() for w in re.findall('(?i)' + 樣.format('[a-z]+'), 前文)}
     return max(有, key=len) if len({w.removesuffix('s') for w in 有}) == 1 else ''
@@ -223,6 +231,7 @@ def _換成描述(問句: str, 前文: str) -> str:
     if (m := re.search('(?i) (?:in total|in all|altogether)$', 物)):
         物, 尾巴 = (物[:m.start()], m[0] + 尾巴)
     if 字 != 'many':
+        單 = 單 or (字 == 'much' and (not 物) and _裝多少的單位(助.text.lower(), [t.text for t in 文[助.i + 1:]], 前文))
         單 = 單 or (_寫過的單位('weigh(?:s|ed)? [\\d.,]+ ({})\\b', 前文) or _寫過的單位('\\b[\\d.]+-({})\\b', 前文) if not 物 and 骨架._原形(動) == 'weigh' else '') or _單位(字, 物.lower(), 前文)
         if not 單 and (not 物):
             return ''
@@ -304,6 +313,9 @@ def _有剩(文, 助, 主, 有, 眾: bool, 字: str, 單: str, 前文: str) -> s
     述 = 'had' if 助.text.lower() == 'did' else 'have' if 眾 else 'has'
     return ' '.join((x for x in (主字[:1].upper() + 主字[1:], 述, 占, 物, _接(文[有.i + 1:])) if x))
 
+def 量杯() -> list:
+    return _表()['單位資訊']['much']['單位']
+
 def _單位們() -> set:
     d = _表()
     return {y for v in d['單位資訊'].values() for u in v.get('單位', []) for y in (u, u + 's', d['複數例外'].get(u, u))} | {'dollars', 'cents'}
@@ -343,6 +355,8 @@ def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     if (整 := _整個的幾成(問句)):
         問句 = 整
     問句 = re.sub('^What (does|do|did|will) (.+? cost\\b)', 'How much \\1 \\2', 問句.strip())
+    問句 = re.sub('^What (is|was) the (?:amount|volume) (?:(of [a-z]+(?: [a-z]+)?) )?in (?=(?:each|every|one) )', lambda m: f"How much {(m[2][3:] + ' ' if m[2] else '')}{m[1]} in ", 問句)
+    問句 = re.sub('^(How (?:much|many) [a-z]+(?: of [a-z]+)?) (?:go(?:es)?|went) into (?=(?:each|every) )', lambda m: f"{m[1]} {('are' if m[1][:8].lower() == 'how many' else 'is')} in ", 問句)
     if (m := re.match('(?i)^(how .+?)\\s*\\?\\s*$', 問句.strip())):
         問句 = _做過的(m[1]) + '?'
     if 省物:
@@ -380,7 +394,7 @@ def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
         if not 物 and (not 省物):
             return None
     else:
-        單 = _單位(字, 物.lower(), 前文)
+        單 = 字 == 'much' and 物.lower() != 'money' and _裝多少的單位(助, 後, 前文, 物.lower() or '東西') or _單位(字, 物.lower(), 前文)
         if not 單 and (not 物):
             return None
         物 = 單 if 物.lower() in ('', 'money') else f'{單} of {物}' if 單 and ' ' not in 物 else 物

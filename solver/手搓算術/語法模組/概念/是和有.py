@@ -7,6 +7,7 @@ from pathlib import Path
 import 螺旋語 as 語
 import 詞形
 _主 = ('主詞', '被動的主詞')
+from 基本.查 import 用處的字
 
 @lru_cache(None)
 def _字(哪排: str):
@@ -105,6 +106,8 @@ def 個數是幾(句: str) -> list:
         名, 主 = (主, 看.詞.get(看.內(主['號'])[0]))
     if 名 is None or 主 is None or 主['單複'] != '多':
         return []
+    if {*句[:int(名['位'])].lower().split()} - {'the', *_字('個數的名字')}:
+        return []
     起 = 看.迄(名) + 4
     if 句[起 - 4:起] != ' of ' or 句[起:int(主['位'])].split(' ')[0] in ('the', 'his', 'her', 'their', 'a', 'an'):
         return []
@@ -128,7 +131,7 @@ def 個數是幾(句: str) -> list:
 @lru_cache(None)
 def _說是多少(原: str) -> bool:
     from 詞網帳 import wn
-    if 原 in _字('不是在說多少的動作'):
+    if 原 in 用處的字('不是在說多少的動作'):
         return False
     return 原 in _字('說是多少的動作') or any((h.name() == 'be.v.03' for x in wn.synsets(原, 'v')[:3] for p in x.hypernym_paths() for h in p))
 
@@ -158,10 +161,10 @@ def 單位就是量(句: str) -> list:
     elif 原 == 'be':
         尾巴 = 是長 and 後 and ('量' in 怎) and (後['級'] != '比較') and any((int(d['位']) > 看.迄(後) for d in 看.詞.values()))
         return _寫(句, [(0, 看.迄(後))]) if 尾巴 and len(看.動們) == 1 and (',' not in 句) else []
-    elif any((看.內(x['號']) == [量['號']] and x['原形'] in _字('掛在量前面的名字') for x in 受)):
+    elif any((看.內(x['號']) == [量['號']] and x['原形'] in 用處的字('量和價錢的名字') for x in 受)):
         pass
     elif 是錢:
-        if '價' not in 怎 or 受 or 類 == '用錢換進來' or (not 助 and (not 原 in _字('說是多少錢的動作'))):
+        if '價' not in 怎 or 受 or 類 == '用錢換進來' or (原 not in 用處的字('標多少錢的動作' if 助 else '說是多少錢的動作')):
             return []
     elif 是重 or 是長:
         緊接 = 看.迄(動) + 1 == 起
@@ -181,6 +184,12 @@ def 單位就是量(句: str) -> list:
         return _寫(句, [(0, 尾), ' weigh ' if 多 else ' weighs ', (起, 末)])
     if not 是長:
         return []
+    import 尺寸句
+    名 = 尺寸句.說尺寸的字('屬')
+    if any((int(d['位']) >= 末 and d['原形'] in 名 for d in 看.詞.values())) or any((int(d['位']) >= 末 and d['原形'] in 名 for d in 看.字.values())):
+        return []
+    if 主['原形'] in 名:
+        return _寫(句, [(0, 尾), 是, (起, 末)])
     return _寫(句, [(0, 尾), 是, (起, 看.迄(後))] if 後 and 後['級'] != '比較' and _是尺寸字(後['原形']) else [(0, 尾), 是, (起, 末), ' tall' if 原 in _字('豎著的') else ' long'])
 
 def _是尺寸字(w: str) -> bool:
@@ -191,7 +200,7 @@ def 是一群幾個(句: str) -> list:
         return []
     數, 主們 = (看.數[0], 看.主(動['號']))
     群 = [看.詞[x] for x in 看.誰(動['號'], '樣') if x in 看.詞 and 看.內(x) == [數['跟']]]
-    if len(群) != 1 or len(主們) != 1 or 主們[0] not in 看.詞 or (看.詞[數['跟']]['型別'] in ('度量', '錢', '時間')):
+    if len(群) != 1 or len(主們) != 1 or 主們[0] not in 看.詞 or (數['跟'] not in 看.詞) or (看.詞[數['跟']]['型別'] in ('度量', '錢', '時間')):
         return []
     from 常識 import 集合
     if 群[0]['型別'] != '一群人' and (not any((集合.屬於(群[0]['原形'], 類).get('值') == 1 for 類 in ('group', 'collection', 'set')))):
@@ -199,21 +208,21 @@ def 是一群幾個(句: str) -> list:
     return _寫(句, [(0, len(句[:int(動['位'])].rstrip())), _有字(動['時態'] == '過去', 看.詞[主們[0]]['單複'] == '多'), (int(數['位']), len(句))])
 
 def 待在那裡(句: str) -> list:
-    if not (看 := _開(句)) or len(看.數) != 1 or (not (動 := 看.主要動())) or (動['原形'] not in _字('待在那裡的動作')):
+    if not (看 := _開(句)) or len(看.數) != 1 or (not (動 := 看.主要動())) or (動['原形'] not in 用處的字('待在那裡的動作')):
         return []
     數, 主們 = (看.數[0], 看.主(動['號']))
     處 = [r for r in 看.角 if r['號'] == 動['號'] and r['角色'] == '處' and (r['誰'] in 看.詞)]
     if len(主們) != 1 or 數['跟'] != 主們[0] or 數['位'] != '0' or (len(處) != 1) or 看.誰(動['號'], '受', '去', '到', '從'):
         return []
     介 = 句.rfind(f" {處[0]['依據']} ", 看.迄(動) - 1, int(看.詞[處[0]['誰']]['位']))
-    if 介 < 0 or (介 <= 看.迄(動) and 動['原形'] not in _字('待在那裡讀者會讀錯的')):
+    if 介 < 0 or (介 <= 看.迄(動) and 動['原形'] not in 用處的字('待在那裡容易讀錯的')):
         return []
     return _寫(句, [f"There {('were' if 動['時態'] == '過去' else 'are')} ", (0, 看.迄(看.詞[主們[0]])), (介, len(句))])
 
 def 兩個量一起(句: str) -> list:
     if not (看 := _開(句)) or not (動 := 看.主要動()) or 動['原形'] != 'be':
         return []
-    量 = sorted((看.詞[x] for x in 看.主(動['號']) if x in 看.詞 and 看.詞[x]['原形'] in (*_字('尺寸的名字'), *_字('掛在量前面的名字'))), key=lambda d: int(d['位']))
+    量 = sorted((看.詞[x] for x in 看.主(動['號']) if x in 看.詞 and 看.詞[x]['原形'] in (*_字('尺寸的名字'), *用處的字('量和價錢的名字'))), key=lambda d: int(d['位']))
     數 = sorted(看.數, key=lambda n: int(n['位']))
     if len(量) < 2 or len(量) != len(看.主(動['號'])) or len(數) != len(量) or any((int(n['位']) < int(動['位']) for n in 數)):
         return []
@@ -228,7 +237,7 @@ def 幾個一共多重(句: str) -> list:
     if not (看 := _開(句)) or len(看.數) != 2 or (not (動 := 看.主要動())) or (動['原形'] != 'be'):
         return []
     主們 = [看.詞[x] for x in 看.主(動['號']) if x in 看.詞]
-    if len(主們) != 1 or 主們[0]['原形'] not in (*_字('多重的名字'), *_字('多少錢的名字')) or len((裡 := 看.內(主們[0]['號']))) != 1 or (not (幾 := 看.幾(裡[0]))):
+    if len(主們) != 1 or 主們[0]['原形'] not in (*_字('多重的名字'), *用處的字('價錢的名字')) or len((裡 := 看.內(主們[0]['號']))) != 1 or (not (幾 := 看.幾(裡[0]))) or (not 看.內(裡[0])):
         return []
     if {w.lower() for w in re.findall('[A-Za-z]+', 句[:int(動['位'])])} & {'total', 'combined', 'average'}:
         return []

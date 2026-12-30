@@ -34,7 +34,7 @@ def 照題(題: str) -> str:
     問們 = list(_問段.finditer(問))
     if len(問們) == 1:
         return _問一段(題, 身們, 問, 問們[0], 單, 哪種)
-    if not 問們 and 單 == 'day' and (not 哪種) and (not re.search('\\b(?:day|week|month|year|hour|minute)s?\\b(?! of)', 問)):
+    if not 問們 and 單 == 'day' and (not 哪種) and (not re.search('\\b(?:day|week|month|year|hour|minute)s?\\b(?! of)', re.sub('^How many (?:hours|minutes)\\b', '', 問))):
         return _從哪天到哪天(題, 身們, 問)
     return 題
 
@@ -59,6 +59,11 @@ def _問一段(題, 身們, 問, 段, 單, 哪種) -> str:
     n = int(幾 * (int(段['n']) if (段['n'] or '').isdigit() else 1))
     問 = _大寫(_閏.sub('', 問[:段.start()] + f" in {n} {單}{('s' if n > 1 else '')}" + 問[段.end():]))
     return ' '.join([*新, 問])
+_問那天 = re.compile(f',? on ({休息日.日名})\\?$')
+
+def 在那幾天裡(句: str, 問: str) -> bool:
+    段, 那天 = (_從到.search(句), _問那天.search(問))
+    return bool(段 and 那天) and 休息日.幾天(段['日']) >= 休息日.幾天(re.split(' (?:to|through) ', 段['日'])[0] + ' to ' + 那天[1])
 
 def _從哪天到哪天(題, 身們, 問) -> str:
     中 = [(i, m) for i, s in enumerate(身們) for m in _從到.finditer(s)]
@@ -74,9 +79,12 @@ def _從哪天到哪天(題, 身們, 問) -> str:
     else:
         return 題
     新 = [*身們[:i], 新句, *身們[i + 1:]]
+    if 在那幾天裡(句, 問) and (那天 := _問那天.search(問)):
+        問, n = (問[:那天.start()] + '?', 1)
     if re.search(f'\\b(?:{_月}|{休息日._日}|weekends?|weekdays?|weeks?)\\b', ' '.join(新) + 問) or not _每.search(新句):
         return 題
-    return ' '.join([*新, 問[:-1].rstrip() + f' in {n} days?'])
+    問, 一共 = re.subn(',? (in all|in total|altogether)\\?$', '?', 問)
+    return ' '.join([*新, 問[:-1].rstrip() + f" in {n} day{('s' if n != 1 else '')}{(' in all' if 一共 else '')}?"])
 自測例 = [('Maya reads 10 pages every day in March. How many pages does she read in March?', 'Maya reads 10 pages every day. How many pages does she read in 31 days?'), ('Ben walks 3 kilometers each school day. How many kilometers does he walk in 1 school week?', 'Ben walks 3 kilometers each day. How many kilometers does he walk in 5 days?'), ('In a leap year, Anna drinks 3 cups of water every day in February. How many cups does she drink in February?', 'Anna drinks 3 cups of water every day. How many cups does she drink in 29 days?'), ('A cafe sells 25 muffins each day during the weekend. How many muffins does it sell over the weekend?', 'A cafe sells 25 muffins each day. How many muffins does it sell in 2 days?'), ('Leo saves 40 dollars each month. How much does he save in one quarter?', 'Leo saves 40 dollars each month. How much does he save in 3 months?'), ('Tom reads 10 pages each day from Monday to Thursday. How many pages does he read?', 'Tom reads 10 pages each day. How many pages does he read in 4 days?'), ('Mia reads 8 pages every day in May. How many pages does she read in June?', None), ('Tom bought 5 books in March and 3 books in April. How many books did he buy in March?', None), ('A shop sells 12 cakes a day from Monday to Friday. How many cakes does it sell in 2 weeks?', None), ('Tom reads 25 pages on Saturday and 30 pages on Sunday. How many pages does he read over the weekend?', None), ('A bakery sells 20 loaves a day every day except Monday. How many loaves does it sell in 2 weeks?', None), ('Ben walks 3 kilometers each school day. How many kilometers does he walk in March?', None)]
 if __name__ == '__main__':
     壞 = [(q, 照題(q)) for q, 要 in 自測例 if 照題(q) != (要 or q)]
@@ -112,6 +120,14 @@ def 只問前面(題: str) -> str:
     if 幾 is None or len(久) != 1 or 久[0][1] != q[2] or (not 幾 <= float(久[0][0])) or (not re.search('\\b(?:per|an?|each|every) [a-z]+\\b|\\bmph\\b|km/h', 文)) or re.search('(?i)\\b(?:then|but|rests?|stops?|first|next)\\b', 文):
         return 題
     return re.sub('\\bfor \\d+(?:\\.\\d+)? (hour|minute|day|week)s?\\b', f"for {幾} {q[2]}{('' if 幾 == 1 else 's')}", 文) + ' ' + 問[:q.start()] + '?'
+
+def 每天早上(題: str) -> str:
+    import 題文正規
+    每段 = re.compile(f'\\b({_每式()}) ({_時段})\\b(?! (?:shift|class|session|show|train|bus))', re.I)
+    段們 = {w.lower() for w in re.findall(f'(?i)\\b(?:{_時段}|noon)s?\\b', 題)}
+    if len(段們) != 1 or not 每段.search(題) or re.search(f'(?i)\\b(?:{_時段})', 題文正規.切句(題)[-1]):
+        return 題
+    return 每段.sub('\\1 day', 題)
 
 def 早晚各一次(題: str) -> str:
     段 = f'({_時段})'

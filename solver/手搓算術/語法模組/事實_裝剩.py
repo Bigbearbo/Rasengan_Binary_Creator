@@ -17,6 +17,8 @@ def 湊得起(要, 看):
     if len(有) != 1 or len(放) != 1 or getattr(看.提過.get(放[0][0]), '類', '人') in ('人', '動物', '時間', '錢', '組織'):
         return None
     器, 每, 那筆 = 放[0]
+    if 那筆[0] == '率' and __import__('基本.查', fromlist=['x']).動作類(看.角色(那筆).partition('·')[2]) == '做出':
+        return None
     幾個 = [f for f in 事們 if f[0] == '量' and 換(f[4]) == 器]
     if 那筆[0] == '率' and str(那筆[3]).isdigit() and ([str(f[5]) for f in 幾個] != ['1']):
         return None

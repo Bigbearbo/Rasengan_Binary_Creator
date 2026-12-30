@@ -308,6 +308,8 @@ def _有數沒用到(題: str, r: dict) -> tuple:
         return ()
     if _前一句就說了(題, r['答']):
         return ()
+    if __import__('看表').只問一處([*(r.get('行們') or ()), *(r.get('問行們') or ())]):
+        return ()
     if _讀者自己算完的(r):
         return ()
     from 概念 import 每一個都這樣

@@ -236,6 +236,9 @@ def 先算(題: str, 問一題) -> str:
     from 概念 import 哪樣的價錢
     try:
         import 幾段路
+        from 概念 import 收費
+        if 收費.費沒說多少(題) or 收費.運費沒說多少(題):
+            return ''
         出 = _先算(題, 問一題)
         return '' if 出 and 哪樣的價錢.題裡只要其中一樣(題) else 出
     except (_聽不懂, 幾段路.聽不懂):

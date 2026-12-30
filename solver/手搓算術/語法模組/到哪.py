@@ -351,7 +351,7 @@ def 排時候(描述: list, 料, 表上: list, 問一開始=True, 搬來: int=0)
                 放上.add(d['原形'])
             態.setdefault(d['原形'], set()).add('過去' if d['號'] in 先做 else '' if 中 else d['時態'])
             明說.setdefault(d['原形'], []).append(d['號'] in 先做 or any((r['號'] == d['號'] and r['角色'] == '時' and (r['誰'] in 日子) for r in 語.取欄(行, '角'))) or any((m['號'] == d['號'] and '往前' in 字的用處(m['修']) for m in 語.取欄(行, '修'))))
-            更早.setdefault(d['原形'], []).append(d['時態'] == '更早' and 第幾 < len(描述) - 搬來 and (not any((r['號'] == d['號'] and r['角色'] == '時' and (r['依據'] == 'by') for r in 語.取欄(行, '角')))) or any((m['號'] == d['號'] and '往前' in 字的用處(m['修']) for m in 語.取欄(行, '修'))) or (d['號'] not in 類有 and _在那以前(句, 行)))
+            更早.setdefault(d['原形'], []).append(d['時態'] == '更早' and (not re.match('(?i)(?:\\d+|[a-z]+) of (?:them|these|those)\\b', 描述[第幾])) and (第幾 < len(描述) - 搬來) and (not any((r['號'] == d['號'] and r['角色'] == '時' and (r['依據'] == 'by') for r in 語.取欄(行, '角')))) or any((m['號'] == d['號'] and '往前' in 字的用處(m['修']) for m in 語.取欄(行, '修'))) or (d['號'] not in 類有 and _在那以前(句, 行)))
             if (d['號'] in 類有 or d['原形'] in _有的動作()) and (中 or d['時態'] == '現在'):
                 現有 |= {x['值'] for x in 語.取欄(行, '數')}
             if d['號'] in 類有 and (not 中) and (d['時態'] == '過去') and (not any((r['號'] == d['號'] and r['角色'] in ('時', '剩') for r in 語.取欄(行, '角')))):

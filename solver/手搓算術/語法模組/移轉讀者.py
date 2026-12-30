@@ -569,7 +569,7 @@ def 向(事) -> str:
 
 def 放進哪(事) -> str:
     收 = 事.get('收')
-    if 事['被'] or not 事['主'] or (not 收) or 事.get('整批') or 事['份'] or (not 事['物']) or (事['值'].數.值 is None) or 事['值'].startswith('$'):
+    if 事['被'] or not 事['主'] or (not 收) or 事.get('整批') or 事['份'] or (not 事['物']) or (not getattr(事['值'], '數', None)) or (事['值'].數.值 is None) or 事['值'].startswith('$'):
         return ''
     if len(收) == 2 and 收[0].低 in 字['誰的'] and (收[1].低 in 字['誰的一整堆']):
         return '自己那一堆'

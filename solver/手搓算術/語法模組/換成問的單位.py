@@ -212,6 +212,9 @@ def 單和質(名: str) -> tuple:
     u = _單位(單)
     return (u.english[0], 質) if u and u.dim != '個數' and ('貨幣' not in u.dim) and (質 or '容器' not in 文法部件.型別(單)) else ('', '')
 
+def 量了哪幾種(題: str) -> set:
+    return {質 for 片 in re.findall('\\b[a-z]+ of [a-z]+\\b', 題) for 質 in [單和質(片)[1]] if 質}
+
 def 說的就是那些(事們, 提過, 帳格) -> dict:
     量過 = {}
     for h, x in 提過.items():

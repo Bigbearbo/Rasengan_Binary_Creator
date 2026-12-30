@@ -51,6 +51,13 @@ def _問物(問: str) -> str:
     return ' '.join(字)
 
 def 連到(表: str) -> tuple:
+    return _走一遍(表)[:2]
+
+def 用幾次(表: str) -> dict:
+    return _走一遍(表)[2]
+
+def _走一遍(表: str) -> tuple:
+    from collections import Counter
     行們 = [l.split('#')[0].strip() for l in 表.splitlines()]
     物們 = {m[1] for l in 行們 if (m := re.match('名 (\\S+) =', l))}
     量們 = {m[1]: m[2].strip() for l in 行們 if (m := re.match('量 (\\S+) = (.+)$', l))}
@@ -68,7 +75,7 @@ def 連到(表: str) -> tuple:
     for l in 行們:
         if (m := re.match('t\\d+ (\\S+?)\\((.*)\\)$', l)):
             參 = [x.strip() for x in m[2].split(',')]
-            物 = next((x for x in 參[1:] if x in 物們 or re.fullmatch('o\\d+|物\\d*', x)), '')
+            物 = 參[2] if m[1] == '比較' and len(參) == 4 else next((x for x in 參[1:] if x in 物們 or re.fullmatch('o\\d+|物\\d*', x)), '')
             if m[1] in ('量', '移轉', '移動'):
                 邊.append((格(參[0], 物) | 格(' '.join(參[2:])), 裸數(' '.join(參[2:]))))
             else:
@@ -76,7 +83,8 @@ def 連到(表: str) -> tuple:
     for v, s in 量們.items():
         邊.append(({v} | 格(s) & set(量們), 裸數(s)))
     問 = next((l[2:] for l in reversed(行們) if l.startswith('問 ')), '')
-    到, 用 = (格(問), 裸數(re.sub('@ ?t?\\d+', '', 問)))
+    到, 用 = (格(問), 裸數((問句 := re.sub('@ ?t?\\d+', '', 問))))
+    次 = Counter((F(x) for x in re.findall('(?<![\\w.·@/])\\d+(?:/[1-9]\\d*|\\.\\d+)?(?![\\w./·])', 問句)))
     if (單 := 問.split('@')[0].strip()) and (not 到):
         到 = {x for e, _ in 邊 for x in e if x.startswith(單 + '.')} or {單}
     餘 = 邊
@@ -88,7 +96,8 @@ def 連到(表: str) -> tuple:
         for a, b in 中:
             到 |= a
             用 |= b
-    return (用, set().union(*(b for _, b in 餘)) - 用 if 餘 else set())
+            次.update(b)
+    return (用, set().union(*(b for _, b in 餘)) - 用 if 餘 else set(), 次)
 
 @functools.lru_cache(4096)
 def _是時候(名: str) -> bool:
@@ -644,6 +653,8 @@ def _沒買卻算花了(身: str, 問: str, r) -> str:
         return ''
     全 = {詞形.動詞原形(w) or w for w in re.findall('[a-z]+', (身 + ' ' + 問[:問.lower().rfind('how')]).lower())}
     if 全 & {'pay', 'spend'} or any((w in 查.動作是('買' if 問句[1] else '賣') for w in 全)) or (not 問句[1] and 'earn' in 全):
+        return ''
+    if 問句[1] and re.search('(?i)\\b(?:chooses?|chose|selects?|selected|picks? out|picked out) \\d+ [^.;?]*?(?:\\$ ?\\d|\\d dollars?)', 身):
         return ''
     價 = re.search('(?i)\\b(?:each|every|an?|one|the)(?: of (?:them|the [a-z]+)| ([a-z]+(?: [a-z]+)?))? (?:costs?|is|are|was|were|sells? for|priced at)\\s(?:about )?(?:\\$ ?)?\\d|\\b(?:for|at) (?:\\$ ?)?\\d[\\d./]*(?: [a-z]+)? (?:each|apiece)\\b', 身)
     買的上層 = {h for s in wn.synsets('buy', 'v')[:1] for h in s.hypernyms()}

@@ -98,6 +98,10 @@ def 從幾點到幾點(本):
             g.掛, g.介 = (True, None)
         本.用(從, t)
 
+def _分著做(本, t) -> bool:
+    後 = 本.看(t.k + 1)
+    return _含(表['平分'], t.字) and 後 is not None and (本.小句(後.k) == 本.小句(t.k)) and 後.是('動') and (not 後.是('情形', '介', '方向')) and (_含(表['變成幾份'], 後.字) or '放' in _類們(後.字))
+
 def 認動作(本):
     條件 = 還沒發生的條件(本)
     for t in 本.塊:
@@ -109,6 +113,8 @@ def 認動作(本):
             continue
         if not t.是('動') or t.是('情形') or _當介詞(本, t) or _是方向(本, t) or any((t in g.塊 for g in 本.組)):
             continue
+        if _分著做(本, t):
+            continue
         類們 = _類們(t.字)
         前情 = next((x for x in reversed(本.動) if 本.小句(x.塊.k) == 本.小句(t.k)), None)
         if 前情 is not None and any((x.是('的') or _含(表['換了一件事'], x.字) for x in 本.塊[前情.塊.k:t.k])):
@@ -118,6 +124,8 @@ def 認動作(本):
             情 = '沒做'
         if 情 in ('發生', '沒說') and (not (本.看(t.k + 1) is not None and 本.看(t.k + 1).是('做完'))) and any((_含(表['以後'], x.字) and 本.小句(x.k) == 本.小句(t.k) for x in 本.塊[:t.k])):
             情 = '不知道'
+        if 情 == '不知道' and _含(表['剩'], t.字) and any((_含(表['結果會是'], x.字) and 本.小句(x.k) == 本.小句(t.k) for x in 本.塊[:t.k])):
+            情 = '沒說'
         if _含(表['沒有就是沒有'], t.字):
             情 = '沒做'
         for c in 條件:
@@ -130,6 +138,9 @@ def 認動作(本):
         本.用(t)
         本.動.append(動作(t, t.位, '是' if t.是('值多少') else '做' if t.是('需要') else _小字改類(本, t, 類們[0]), 號))
         本.動[-1].情 = 情
+        if 本.看(t.k - 1) is not None and _分著做(本, 本.看(t.k - 1)):
+            本.寫('修', 號, 本.看(t.k - 1).字, 本.看(t.k - 1).位, '修飾')
+            本.用(本.看(t.k - 1))
         k = t.k + 1
         while (x := 本.看(k)) is not None and (_是方向(本, x) or x.是('做完')):
             if not x.是('做完'):
@@ -193,7 +204,8 @@ def 東西多長(本):
                 m.掛 = True
                 continue
             字 = f'字{樣.k + 1}' if 樣 is not None else '沒寫'
-            _補形容(本, '是', m.數.位, m.起 - 0.5, c, [('主', c.號, '語序', '東西多長'), ('量', m.號, 字, '量多少'), ('樣', 字, 樣.字 if 樣 is not None else '沒寫', '量多少')], '東西多長').量組 = m
+            細長 = 樣 is None and _含(表['長度的單位'], m.量.字) and (_含(表['細長的量詞'], c.量.字) if c.量 is not None else 詞庫.查(c.頭.字)['型別'][:1] == ['東西'])
+            _補形容(本, '是', m.數.位, m.起 - 0.5, c, [('主', c.號, '語序', '東西多長'), ('量', m.號, 字, '量多少'), ('樣', 字, 樣.字 if 樣 is not None else 表['細長的東西說的是'] if 細長 else '沒寫', '量多少')], '東西多長').量組 = m
             m.掛 = True
 
 def 幾歲那時(本):

@@ -3,12 +3,15 @@ import re
 import 英文拆接
 import 詞形
 import 題文正規
-_問 = re.compile('(?i)^what (?P<種>fraction|part|percent|percentage) of (?P<冠>the |his |her |their |its |all the |all )?(?P<原>original |starting |initial )?(?P<物>[a-z-]+) (?P<後>[^?]+)\\?$')
+_問 = re.compile("(?i)^what (?P<種>fraction|part|percent|percentage) of (?P<冠>the |his |her |their |its |all the |all |(?:the )?[A-Z]?[a-z]+'s )?(?P<原>original |starting |initial )?(?P<物>[a-z-]+) (?P<後>[^?]+)\\?$")
 _不拆 = re.compile('(?i)\\b(?:remaining|rest|other|each|every|total|than|more|not|next|same|and|or)\\b')
 
 def _裡面的(物: str, 冠: str, 身: str) -> tuple:
-    if (m := re.search(f'(?i)\\b(?P<前>(?:an?|the|one|his|her|their|its) (?:[a-z]+ )?{物}) (?:is|was|has been|had been) (?:cut|divided|sliced|split) into (?P<數>\\d+|[a-z]+) (?:equal |identical |even |same-size )?(?P<片>[a-z]+)(?=[.,])', 身)):
-        return (m['片'], f"{身[:m.start()]}There were {m['數']} {m['片']}{身[m.end():]}")
+    if (m := re.search(f'(?i)\\b(?P<前>(?:an?|the|one|his|her|their|its) (?:[a-z]+ )?{物}) (?P<是>(?:is|was|has been|had been) )?(?:cut|divided|sliced|split) into (?P<數>\\d+|[a-z]+) (?:equal |identical |even |same-size )?(?P<片>[a-z]+)(?=[.,])', 身)):
+        頭 = '' if m['是'] else f"{m['前']}. "
+        return (m['片'], f"{身[:m.start()]}{頭}There were {m['數']} {m['片']}{身[m.end():]}")
+    if (m := re.search(f'(?i)^(?P<前>[^.]*\\b(?:an?|the|one|his|her) (?:[a-z]+ )?[a-z]*{物}) (?:with|that has|that had) (?P<數>\\d+) (?P<片>[a-z]+)(?=[.,])', 身)):
+        return (m['片'], f"{m['前']}. There were {m['數']} {m['片']}{身[m.end():]}")
     if (m := re.search(f'(?i)\\b(?:an?|the|one|his|her|their|its) (?:[a-z]+ )?{物} (?:has|had|contains|contained) (?:\\d+|[a-z]+) (?P<片>[a-z]+)(?=[.,])', 身)):
         return (m['片'], 身)
     if re.search(f'(?i)\\b(?:an?|the|one|his|her|their|its) (?:[a-z]+ )?{物} (?:has|had|contains|contained|of) (?:\\d+|[a-z]+) boys and (?:\\d+|[a-z]+) girls\\b', 身):
@@ -66,6 +69,130 @@ def 拆問(題: str) -> tuple:
     if (種 := re.fullmatch('(?:is|are|was|were) (?P<它>[a-z]+)', 後)) and re.search(f"\\b\\d+ {種['它']}\\b", 身) and 種['它'].endswith('s'):
         return (f"{身} How many {種['它']} were there at first?", f'{身} How many {物} were there at first?', [] if m['原'] else _一路(身, 物), 倍, 清楚)
     if (段 := re.search(' (?:in|on|during) (?:the )?(?:[a-z]+|[A-Z][a-z]+day|[A-Z][a-z]+)$', 後)) and 後.split()[0] in ('did', 'were', 'was') and (len(re.findall(f'\\b\\d+ {物}\\b', 身)) > 1) and re.search(f'{re.escape(段[0])}\\b', 身):
+        動 = 詞形.動詞原形(re.findall('[a-z]+', 後[:段.start()])[-1])
+        首, *餘 = [s for s in 題文正規.切句(身) if re.search('\\b\\d+\\b', s)]
+        做 = lambda s: 動 and any((詞形.動詞原形(w) == 動 for w in re.findall('[a-z]+', s)))
+        if re.search(f'\\b\\d+ {物}\\b', 首) and (not 做(首)) and 餘 and all((做(s) for s in 餘)):
+            return (f'{身} How many {物} {後}?', f'{身[:身.index(首) + len(首)]} How many {物} are there now?', [], 倍, True)
         全 = f'{身} How many {物} {後[:段.start()]} in total?'
         return (f'{身} How many {物} {後}?', 全, [], 倍, True)
     return (f'{身} How many {物} {後}?', f'{身} How many {物} were there at first?', [] if m['原'] else _一路(身, 物), 倍, 清楚)
+_其餘那段 = re.compile(',? and (?:then )?[a-z]+ (?:the rest|the others|all the others|the other [a-z]+)(?: [a-z]+)?(?=\\.)')
+_一群人 = ('class', 'team', 'choir', 'club', 'band', 'group', 'crew', 'troop', 'squad', 'camp')
+_做的 = '(?:did|does|do) (?P<誰>(?:the |his |her |their )?[A-Za-z]+(?: [A-Z][a-z]+)?) (?P<動>[a-z]+)'
+
+def _說不清(身: str) -> bool:
+    from 基本.查 import 用處的字
+    return bool({*re.findall('[a-z]+', 身.lower())} & {*用處的字('沒說幾個'), 'each', 'every', 'other', 'another'})
+
+def _幾種人(身: str, 物: str, 後: str) -> tuple:
+    m = re.fullmatch('(?:is|are|was|were) (?:made up of )?(?P<種>[a-z]+(?: [a-z]+)?)', 後)
+    if 物 not in _一群人 or not m or (not re.search(f"\\b\\d+ {m['種']}\\b", 身)) or (len(re.findall('\\d+', 身)) < 2):
+        return ()
+    import 文法部件
+    數們 = [(int(x[1]), x[2]) for x in re.finditer('\\b(\\d+) (?:[a-z]+ (?!on\\b|in\\b))?([a-z]+)\\b', 身)]
+    叫 = [名 for n, 名 in 數們 if len(數們) > 2 and n * 2 == sum((k for k, _ in 數們)) and ('人' in 文法部件.型別(名))]
+    return (f"How many {m['種']} are there?", f"How many {(叫[0] if 叫 else 'people')} are there in all?")
+
+def 列出來的和(題: str):
+    身 = 題文正規.切句(英文拆接.大數字(題.strip()))[:-1]
+    有數 = [x for x in 身 if re.search('\\d', x)]
+    m = re.search('\\d+ [a-z]+(?: [a-z]+)?(?:, \\d+ [a-z]+(?: [a-z]+)?)*,? and \\d+ [a-z]+(?: [a-z]+)?', 有數[0]) if len(有數) == 1 else None
+    數 = [int(x) for x in re.findall('\\d+', m[0])] if m else []
+    return sum(數) if 數 and len(數) == len(re.findall('\\d+', 有數[0])) else None
+
+def _說清楚(身: str) -> tuple:
+    人 = {x for x in re.findall("(?:^|[.] )([A-Z][a-z]+)(?:'s)? (?!were\\b|was\\b|are\\b|is\\b)[a-z]+", 身)} - {'He', 'She', 'They', 'It', 'There', 'The', 'A', 'An', 'Of', 'In', 'On', 'At', 'His', 'Her', 'Coach'}
+    身 = re.sub('\\b(\\d+) boys and girls\\b', '\\1 children', 身)
+    身 = re.sub(f"(?:^|(?<=[.] ))[A-Z][^.]*? (?:an?|the) ({'|'.join(_一群人)}) of (\\d+ [^.]+)\\.", 'There are \\2 in the \\1.', 身)
+    身 = re.sub(' in (?:two|three|four|five|\\d+) (?:different )?(?:colors|sizes|flavors|kinds|shapes)\\b', '', 身)
+    身 = re.sub('\\b(?:all )?the others\\b', 'the rest', 身)
+    if len(re.findall((時 := ' this (?:spring|summer|fall|autumn|winter|season|month|week|year)\\b'), 身)) == 1:
+        身 = re.sub(時, '', 身)
+    人 = 人 or {*re.findall("\\b([A-Z][a-z]+)'s\\b", 身)}
+    if len(人) != 1:
+        return (身, '')
+    名, = 人
+    return (re.sub('(?:^|(?<=[.] ))(?:He|She)\\b', 名, 身), 名)
+
+def _本來(身: str, 物: str) -> list:
+    from 基本.查 import 動作類
+    from 常識 import 結果
+    句們 = 題文正規.切句(身)
+    k = next((i for i, x in enumerate(句們) if re.search(f'\\b\\d+ (?:[a-z-]+ )?{物}\\b', x)), None)
+    進 = lambda x: any((動作類(v) in ('拿到', '用錢換進來', '做出') for w in re.findall('[a-z]+', x) if (v := 詞形.動詞原形(w)) and w != v)) and re.search('\\d', x) and (not {結果.原字(w) for w in re.findall('[a-z]+', x)} & 結果.對錯字())
+    又說 = lambda x: re.search(f'\\b(?:has|have|had|is|are|was|were) \\d+ (?:[a-z-]+ )?{物}\\b', x)
+    if k is None or any((進(x) or 又說(x) for x in 句們[k + 1:])):
+        return []
+    做 = re.match(f'([A-Z][a-z]+) ([a-z]+) \\d+ (?:[a-z-]+ )?{物}\\b', 句們[k])
+    原 = 詞形.動詞原形(做[2]) if 做 else None
+    return [f"{' '.join(句們[:k + 1])} How many {物} {問}?" for 問 in ('were there at first', 'are there now', *([f'did {做[1]} {原}'] if 原 else []))]
+
+def _全部怎麼問(身: str, 物: str, 問誰: str, 事們: list) -> list:
+    from 常識 import 結果
+    問們 = []
+    for 事 in 事們:
+        卡 = 結果.表()['事'][事]
+        結 = {f for 們 in 卡['結果'].values() for w in 們 for f in (*詞形.詞形們(w), w + 'ly')}
+        只全 = ' '.join((x for x in 題文正規.切句(身) if not 結 & {*re.findall('[a-z]+', x)}))
+        for 文 in (身, 只全):
+            動們 = [v for v in 卡['全部'] if re.search(f"\\b(?:{'|'.join(sorted(詞形.詞形們(v)))})\\b", 文)]
+            名們 = {*re.findall(f'\\b\\d+ ((?:[a-z-]+ )?{物})\\b', 文)}
+            問們 += [f'{文} How many {名} {問誰} {v} in all?' for v in 動們 or 卡['全部'][:1] for 名 in {物, *名們}] if 文 and (文 is 身 or 名們) else []
+        問們 += _本來(只全, 物) if 只全 else []
+    return 問們
+
+def 別的問法(題: str) -> tuple:
+    from 概念 import 一張考卷
+    *身們, 問 = 題文正規.切句(一張考卷.照題(英文拆接.大數字(題.strip()))) or ['']
+    m = _問.match(問)
+    if not 身們 or not m or _不拆.search(問) or _說不清(' '.join(身們).replace('the others', '').replace('the other', '')):
+        return ()
+    from 常識 import 結果
+    原身, 人 = _說清楚(' '.join(身們))
+    身 = _其餘那段.sub('', ' '.join((x for x in 題文正規.切句(原身) if 'the rest' not in x or _其餘那段.search(x))))
+    物, 後, 倍 = (m['物'], m['後'], 100 if m['種'].lower().startswith('percent') else 1)
+    if (裡 := re.match('(?:in|on|at|of) (?:the|an?|his|her|their|this) (?P<哪>[a-z]+) (?=(?:are|were|is|was|did|does|do|has|have)\\b)', 後)) and re.search(f"\\b{裡['哪']}\\b", 身):
+        物, 後 = (裡['哪'] if 裡['哪'] in _一群人 and re.fullmatch('(?:are|were) [a-z ]+', 後[裡.end():]) else 物, 後[裡.end():])
+    if (的 := re.match('of ([a-z]+) ', 後)) and re.search(f'\\b\\d+ {物} of {的[1]}\\b', 身):
+        物, 後 = (f'{物} of {的[1]}', 後[的.end():])
+    if re.match('(?:does|do|did) [A-Za-z ]+ (?:have|own)\\b(?! left)', 後):
+        return ()
+    if (人們 := _幾種人(身, 物, 後)):
+        return ([f'{原身} {人們[0]}'], [f'{身} {人們[1]}'], 倍)
+    if ' ' in 後 and re.search(f'(?i)\\b\\d+ (?:[a-z]+ )?{物} {後.split()[0]}\\b', 身):
+        物, 後 = (f'{物} {後.split()[0]}', 後.split(' ', 1)[1])
+    if not _好幾個(物, 問):
+        if not (換 := _裡面的(物, m['冠'] or '', 原身)):
+            return ()
+        物, 原身 = 換
+        身, 後 = (原身, re.sub('^(?:is|was)\\b', lambda k: 'are' if k[0] == 'is' else 'were', 後))
+    做, 尾 = (re.match(_做的, 後), 後.split()[-1])
+    事們 = [k for k, 卡 in 結果.表()['事'].items() if (詞形.幹(物.split()[-1]) or 物) in 卡['東西']]
+    題叫 = next(iter(re.findall('\\b\\d+ (questions|problems|words)\\b', 身)), '')
+    是對錯 = 結果.原字(尾) in 結果.對錯字()
+    if (是對錯 or 尾 == 'miss') and 人 and (題叫 or '考題' in 事們):
+        題叫 = 題叫 or 物
+        原 = [結果.原字(尾)] if 是對錯 else ['wrong']
+        份們 = [f'{原身} How many {物} {後}?'] + [f'{原身} How many {題叫} did {人} {v} {w}?' for w in 原 for v in ('get', 'answer', 'spell') if v == 'get' or re.search(f'\\b{v}', 身)]
+        return (份們, _全部怎麼問(身, 題叫, f'did {人}', ['考題']), 倍)
+    if 做:
+        問誰 = f"{後[:做.start('誰')]}{做['誰']}"
+        份們 = [f'{原身} How many {物} {後}?'] + ([f'{原身} How many goals {後}?'] if '投球' in 事們 and 做['動'] == 'score' else [])
+        return (份們, _全部怎麼問(身, 物, 問誰, 事們) if 事們 else _本來(身, 物), 倍)
+    if 人 and (中 := re.fullmatch('(?:hit|hits|reached|reach) (the [a-z]+)', 後)) and re.search(f'\\b{中[1]} \\d+ times\\b', 身):
+        return ([f"{原身} How many times did {人} {詞形.動詞原形(後.split()[0]) or 'hit'} {中[1]}?"], _本來(身, 物), 倍)
+    if (種 := re.fullmatch('(?:are|were) ([a-z]+)', 後)) and 種[1] not in ('left', 'gone'):
+        份們, 全們 = ([f'{原身} How many {物} {後}?', f"{原身} How many {(種[1] if 種[1].endswith('s') else 種[1] + ' ' + 物)} are there?"], [f'{身} How many {物} are there in all?'])
+        if 人 and 種[1].endswith('s') and re.search(f'\\b\\d+ {種[1]}\\b', 身) and (動 := re.match(f'{人} ([a-z]+) \\d', 身)) and (原 := 詞形.動詞原形(動[1])):
+            份們, 全們 = ([f'{原身} How many {種[1]} did {人} {原}?'], [f'{身} How many {物} did {人} {原} in all?'])
+        return (份們, 全們, 倍)
+    return ([f'{原身} How many {物} {後}?'], _本來(身, 物), 倍)
+
+def 有一種沒說(題: str) -> str:
+    *身們, 問 = 題文正規.切句(題.strip()) or ['']
+    身 = ' '.join(身們)
+    沒 = re.search('\\b(?:some|several|a few|many) (?:[a-z]+ )?(?!of\\b|more\\b)([a-z]+s)\\b', 身)
+    if not _問.match(問) or not 沒 or (not re.search('\\d', 身)) or re.search(f'\\b{沒[1]} (?:are|were) \\d', 身):
+        return ''
+    return f'{沒[0]} 有幾個沒說'

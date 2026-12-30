@@ -555,10 +555,12 @@ def 還在那裡(句: str, 題: str='') -> list:
 
 def 問還在的(句: str) -> str:
     import 詞形
-    m = re.search('\\b([Hh]ow many (?:[a-z-]+ ){1,3})([a-z]+) ((?:in|on|at|beside|inside|under|near) [^,?]+)\\?$', 句)
-    if not m or 詞形.動詞原形(m[2]) not in 用處的字('還留在那裡') or re.search('\\b(?:at first|originally|before)\\b', m[3]):
+    m = re.search('\\b([Hh]ow many (?:[a-z-]+ ){0,3})([a-z]+)(?: ((?:in|on|at|beside|inside|under|near) [^,?]+))?\\?$', 句)
+    if not m or 詞形.動詞原形(m[2]) not in 用處的字('還留在那裡') or re.search('\\b(?:at first|originally|before)\\b', m[3] or ''):
         return 句
-    地 = '' if _是錢(m[1].split()[-1]) else f' {m[3]}'
+    if not m[3] and (m[2] == 'remain' or len(m[1].split()) > 3) or (m[3] and len(m[1].split()) < 3):
+        return 句
+    地 = '' if not m[3] or _是錢(m[1].split()[-1]) else f' {m[3]}'
     return f'{句[:m.start()]}{m[1]}are left{地}?'
 
 def 然後帶回(句: str) -> list:

@@ -172,7 +172,7 @@ def 認(句: str, 位: int, 字: str, 類: str, 多: bool, 帳, 是主: bool, �
     if 有幾 > 1 and (not 多) and (not 全) and _說過合起來(底, 帳) and _說法(句, list(基), 位, 底).get('那個'):
         return ('新', 叫(底, 有幾))
     if not 全:
-        長 = [x for x in 帳.提過.values() if not x.多 and x.類 not in _不分 and x.字[:1].islower() and (' ' in x.字) and (x.字.lower().endswith(' ' + 字.lower()) or 字.lower().endswith(' ' + x.字.lower())) and (哪一邊(x.字) == 哪一邊(字))] if not 多 and 有幾 < 2 else []
+        長 = [x for x in 帳.提過.values() if not x.多 and x.類 not in _不分 and x.字[:1].islower() and (' ' in x.字) and (x.字.lower().endswith(' ' + 字.lower()) or x.字.lower().startswith(字.lower() + ' of ') or 字.lower().endswith(' ' + x.字.lower())) and (哪一邊(x.字) == 哪一邊(字))] if not 多 and 有幾 < 2 else []
         return ('同', 長[0]) if len(長) == 1 and (看 := _說法(句, list(基), 位, 字)).get('怎') == '前面的' and (not {'誰的', *_分得開的} & {*看}) else None
     這序 = next((第幾[w] for w in 字.lower().split()[:-1] if w in 第幾), 0)
     if 抄的 and len(全) == 1 and 這序 and (這序 != _第幾(全[0])):

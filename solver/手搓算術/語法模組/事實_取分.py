@@ -32,6 +32,10 @@ def 說了兩次(看) -> tuple:
     if len(幾成) != 1:
         return ()
     f = 幾成[0]
+    if {字.lower() for _, _, 字 in 看.文們(f)} & __import__('基本.查', fromlist=['x']).用處的字('其餘'):
+        return ()
+    if 事實_份.上一份(f[5], [g for g in 們 if g[0] == '份'], 看.提過):
+        return ()
     幾個 = [g for g in 們 if g[0] == '移轉' and [*g[3:6]] == [*f[3:6]] and str(g[6]).isdigit() and (g[1] in 看.源們) and (看.動詞(g) == 看.動詞(f))]
     if len(幾個) != 1:
         return ()
@@ -151,7 +155,7 @@ class 取分(一種):
         super().變成(f, 看)
         if not 看.問 and (兩次 := 說了兩次(看)) and (兩次[0][1] == f[1]):
             return 兩次成一次(f, 兩次, 看)
-        if not 看.問 and _其餘沒前文(f, 看):
+        if not 看.問 and _其餘沒前文(f, 看) and (not (_寫明其他的(f, 看) and 事實_份.其他的幾個(f, 看) is not None)):
             壞 = [g for g in 看.帳.事實 if g[0] == '份' and 另一半(str(g[5]).strip('"'))]
             if len(壞) == 1 and (not any((拿(g[0]).是事件 for g in 看.帳.事實 if g[1] != f[1] and g[0] not in ('源', '早於')))) and (幾 := 事實_份.一份幾個(壞[0], False, f, 看)):
                 出 = ['移轉', *f[1:6], 幾]
@@ -173,7 +177,7 @@ class 取分(一種):
             return [_換主(f, next(iter(主)), next(iter(那種)) if len(那種) == 1 else f[5])]
         誰 = f[4] if f[3] == '外' and 看.角色(f) == '變多' else f[3]
         有 = 看.有.get(誰, ())
-        if not 看.問 and f[3] != '外' and any((g[1] == f[1] and g[7:8] == ['現在'] for g in 看.帳.事實)) and (not any((g[0] in ('移轉', '取分') and g[1] != f[1] and (int(g[2][1:]) < int(f[2][1:])) and (f[3] in 看.換(g, 看.帳.填)[3:5]) for g in 看.帳.事實))) and ((幾 := 事實_份.其他的幾個(f, 看)) is not None):
+        if not 看.問 and f[3] != '外' and (_寫明其他的(f, 看) or any((g[1] == f[1] and g[7:8] == ['現在'] for g in 看.帳.事實))) and (not any((g[0] in ('移轉', '取分') and g[1] != f[1] and (int(g[2][1:]) < int(f[2][1:])) and (f[3] in 看.換(g, 看.帳.填)[3:5]) for g in 看.帳.事實))) and ((幾 := 事實_份.其他的幾個(f, 看)) is not None):
             走 = 幾 * F(f[6])
             if 走.denominator != 1:
                 raise 分不清(f'其他的 {看.叫(f[5])} 的 {f[6]} 不是整數')
@@ -295,6 +299,9 @@ def _各拿一份(前, f, 看) -> bool:
 
 def _底時(t: int, 底: str) -> int:
     return 0 if 底 == '最初' else t - 1 if 底 == '現在' else int(底[1:])
+
+def _寫明其他的(f, 看) -> bool:
+    return any((格 == '底' and 字.lower() == 'other' for 格, _, 字 in 看.文們(f)))
 
 def _其餘沒前文(f, 看) -> bool:
     from 基本.查 import 用處的字

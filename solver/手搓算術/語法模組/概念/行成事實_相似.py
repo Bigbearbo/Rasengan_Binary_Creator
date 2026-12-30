@@ -4,14 +4,32 @@ import json
 from fractions import Fraction as F
 from pathlib import Path
 import 單位換算
+import 尺寸句
+import 詞形
 import 螺旋語 as 語
 from 移轉讀者 import 切詞
 from 讀者寫行 import 一句, 數們
 字表 = json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))
-_格 = {w: 格 for 格, 們 in 字表['哪一格'].items() for w in 們}
+_說樣子 = 尺寸句.說尺寸的字('形')
+
+class _哪格(dict):
+
+    def _原(self, w: str) -> str:
+        return w if dict.__contains__(self, w) else 詞形.單(w)
+
+    def __contains__(self, w) -> bool:
+        return dict.__contains__(self, self._原(w))
+
+    def __getitem__(self, w):
+        return dict.__getitem__(self, self._原(w))
+
+    def get(self, w, 沒有=None):
+        return dict.get(self, self._原(w), 沒有)
+_格 = _哪格({w: 格 for 表 in ('屬', '形') for w, 格 in 尺寸句.說尺寸的字(表).items() if 格 in 字表['跟尺寸圖拿的格']} | {w: 格 for 格, 們 in 字表['哪一格'].items() for w in 們})
 _條 = {w: 條 for 條, 們 in 字表['哪一條'].items() for w in 們}
 集 = {k: frozenset(v) for k, v in 字表.items() if isinstance(v, list)}
 _變倍 = 字表['變幾倍']
+格的字 = _格
 次方 = {'面積': 2, '體積': 3}
 
 class _不收(Exception):
@@ -109,7 +127,7 @@ class _走:
             if self.低(接) == 'as' and self.低(接 + 2) != 'as' and (not (self.現圖 and (self.現圖.似 or self.似))):
                 raise _不收('跟誰比')
             樣 = self.低(接 + 1) if self.低(接) == 'as' else ''
-            self.倍(self.格 or (_格[樣] if 樣 in 集['數在前的字'] else ''), '1', d.值, '倍', [d])
+            self.倍(self.格 or (_格[樣] if 樣 in _說樣子 else ''), '1', d.值, '倍', [d])
             if 接 == 倍字 + 1:
                 self.說(倍字)
             return 接
@@ -194,7 +212,7 @@ class _走:
         elif 低 not in _格:
             return 0
         else:
-            新格, 在後, 是條 = (_格[低], 低 in 集['數在前的字'], self.格 in ('最長邊', '最短邊', '對應邊'))
+            新格, 在後, 是條 = (_格[低], 低 in _說樣子, self.格 in ('最長邊', '最短邊', '對應邊'))
             同一條 = 新格 == '長' and self.格 in 集['說的還是那條邊']
             if self.待:
                 d, 量, 連著 = self.待.pop(0)
@@ -431,8 +449,8 @@ def 要看(句: str) -> bool:
     字們 = 切詞(一句(句, '行成事實'))
     低 = [w.低 for w in 字們]
     字 = {*低}
-    條, 有格, 幾數 = ({w for w in _條 if w not in 集['也是平常的字']}, 字 & {*_格}, sum((1 for w in 字們 if w.數 and w.數.值 not in (None, '1'))))
-    邊 = 字 & {w for w, 格 in _格.items() if 格 == '邊'}
+    條, 有格, 幾數 = ({w for w in _條 if w not in 集['也是平常的字']}, {w for w in 字 if w in _格}, sum((1 for w in 字們 if w.數 and w.數.值 not in (None, '1'))))
+    邊 = {w for w in 字 if _格.get(w) == '邊'}
     if 字 & (集['形狀一樣'] | 集['對應'] | 集['倍數名'] | 集['放大'] | 集['縮小']) or (字 & 集['一樣的'] and 字 & 集['形狀']) or ('scale' in 字 and 字 & 集['照著畫']):
         return True
     if (走影 := any((_格.get(w) == '影長' for w in 低))):

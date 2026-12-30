@@ -20,17 +20,18 @@ def _有回來(句們: list) -> bool:
 def 照題(題: str) -> str:
     import 接基本行
     import 題文正規
-    if 接基本行.中文題(題) or not re.search('(?i)\\bback\\b|\\bround[ -]trip|\\bhome\\b|\\breturn(?:s|ed)?\\b|\\beach way\\b|\\bthere and back\\b|\\b(?:outward|out|one way) and\\b|\\bfrom .+ to ', 題):
+    if 接基本行.中文題(題) or not re.search('(?i)\\bback\\b|\\bround[ -]trip|\\bhome\\b|\\breturn(?:s|ed)?\\b|\\bretraced?s?\\b|\\beach way\\b|\\bthere and back\\b|\\b(?:outward|out|one way) and\\b|\\bfrom .+ to ', 題):
         return 題
     *身, 問 = 題文正規.切句(題) or ['']
     if not 身 or (not 問.endswith('?') and (not re.search('(?i)\\b(?:makes?|made) a return (?:journey|trip) of (?:equal|the same) (?:length|distance)\\b', ' '.join(身)))):
         return 題
     長 = _長度的(題)
+    身 = [re.sub('\\bretrace(?P<尾>[sd]?) (?:the|his|her|its|their) (?:(?:entire|whole|exact|same|full) )*(?:path|route|way|road|steps|trail|journey|trip)(?=\\.$)', lambda m: {'s': 'returns', 'd': 'returned', '': 'return'}[m['尾']] + ' along the same route', s) for s in 身]
     身 = [re.sub(f'(?i)(\\d {長}) (?:outward|out|one way)(?=,? (?:and|then) )', '\\1', s) for s in 身]
     身 = [re.sub(f'\\b(?:takes|took|uses|used) an? (\\d[\\d.]*)-({長}) (?:road|route|path|trail|way) back(?: home)?\\b', lambda m: f"travels {m[1]} {m[2].rstrip('s')}s back", s) for s in 身]
     身 = [re.sub('^((?P<主>(?:An?|The|His|Her) [a-z]+|[A-Z][a-z]+|He|She|It) .*\\d [^,]*?),? and (?:then )?(?:makes?|made) a return (?:journey|trip) of (?:equal|the same) (?:length|distance)\\.$', lambda m: f"{m[1]}. {re.sub('^An? ', 'The ', m['主'])} returns along the same route.", s) for s in 身]
     身 = [re.sub('(?i)\\b(?:makes?|made) a return (?:journey|trip) of (?:equal|the same) (?:length|distance)\\b', 'returns along the same route', s) for s in 身]
-    身 = [re.sub('^((?P<主>(?:An?|The|His|Her) [a-z]+|[A-Z][a-z]+|He|She|It) .*\\d [^,]*?)(?:,? and (?:then )?|, then )(return(?:s|ed)?\\b[^,]*\\.|[a-z]+ the same (?:distance|way) back\\.)$', lambda m: f"{m[1]}. {re.sub('^An? ', 'The ', m['主'])} {m[3]}", s) for s in 身]
+    身 = [re.sub('^(?!From |Out of |Of |In |On |At |After )((?P<主>(?:An?|The|His|Her) [a-z]+|[A-Z][a-z]+|He|She|It) .*\\d [^,]*?)(?:,? and (?:then )?|, then )(return(?:s|ed)?\\b[^,]*\\.|[a-z]+ the same (?:distance|way) back\\.)$', lambda m: f"{m[1]}. {re.sub('^An? ', 'The ', m['主'])} {m[3]}", s) for s in 身]
     身 = _同一段再走一次(身, 問)
     身 = [f"{m['乙'][0].upper()}{m['乙'][1:]} is {m['多']} from {m['甲']}." if (m := re.fullmatch(f'(?i:it) is (?P<多>\\S+ {長}) from (?P<甲>[^,]+?) to (?P<乙>[^,]+)\\.', s)) else s for s in 身]
     離 = [m for s in 身 if (m := re.fullmatch(f'(?P<甲>[^,]+?) (?:is|was) \\S+ (?P<單>{長}) (?:away )?from (?P<乙>[^,]+)\\.', s))]
@@ -83,7 +84,8 @@ def _換車回來(身: list, 問: str) -> list:
         return [*身, 問]
     i, m = 回[0]
     原 = lambda w: 詞形.動詞原形(w.lower()) or w.lower()
-    if 動作類(原(m['動'])) not in ('移動', '拿到'):
+    類 = 動作類(原(m['動']))
+    if 類 != '拿到' and (not (類 == '移動' and 查.動作是一種(原(m['動']), {'travel.v.05', 'operate.v.03'}))):
         return [*身, 問]
     去的 = [s for s in (*身[:i], m['前'] and m['前'] + '.') if s]
     誰 = re.match('(?:(?:The|A|An) )?([A-Z]?[a-z]+)', ' '.join(去的))

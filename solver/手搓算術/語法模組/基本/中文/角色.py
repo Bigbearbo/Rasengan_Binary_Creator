@@ -514,8 +514,14 @@ def 變成幾份(本):
         種 = 量種(g.量.字) if g.量 is not None else ''
         光數 = g.頭 is g.量 is not None and g.裝 is None
         源 = next((x for x in reversed(本.組) if x.號 and x.迄 < d.k and (本.小句(x.起) == 本.小句(t.k)) and (x.方位 is None) and (x.介 is None or _含(表['介詞']['受'], x.介.字)) and (not x.號.startswith(('人', '時間', '一群人', '地方', '錢')))), None)
-        if g.數 is not None and _含(表['切小'], d.塊.字) and (光數 and 種 in ('數東西', '組') or (源 is not None and (not 光數) and (源.頭.字 == g.頭.字))):
+        成段 = g.量 is not None and _含(表['一部分的量詞']['東西'], g.量.字) and _含(表['平分'], d.塊.字)
+        if g.數 is not None and (成段 or _含(表['切小'], d.塊.字)) and (光數 and 種 in ('數東西', '組') or (源 is not None and (not 光數) and (源.頭.字 == g.頭.字))):
             if 源 is None:
+                d.類 = '做'
+                _角(本, d, '處', g, '語序', '變成幾份')
+                本.用(t)
+                continue
+            if 源.號.startswith('度量') and 源.數 is not None and (中文數.值(g.數.字) == '1'):
                 d.類 = '做'
                 _角(本, d, '處', g, '語序', '變成幾份')
                 本.用(t)
@@ -551,9 +557,12 @@ def 變成幾份(本):
             滿 = 本.看(d.塊.k + 1)
             滿 = 滿 if 滿 is not None and _含(表['裝滿幾份的滿'], 滿.字) else None
             後 = next((x for x in 本.組 if x.起 == d.塊.k + (2 if 滿 else 1) and x.號), None)
-            if 滿 and (not (d.情 == '能' and 後 is not None and (後.數 is not None) and 後.數.是('問'))):
+            一份 = 滿 and 前 is not None and (前.每 is not None) and (前.數 is not None) and (後 is not None) and (後.數 is not None) and (中文數.值(後.數.字) == '1')
+            if 一份:
+                本.用(滿)
+            if 滿 and (not 一份) and (not (d.情 == '能' and 後 is not None and (後.數 is not None) and 後.數.是('問'))):
                 continue
-            if 滿:
+            if 滿 and (not 一份):
                 本.用(滿)
                 if 後.頭 is 後.量:
                     _角(本, d, '處', 後, '語序', '變成幾份')

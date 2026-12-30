@@ -7,6 +7,7 @@ from pathlib import Path
 import 數詞
 import 詞形
 import 載入
+import 螺旋語 as 語
 _分字 = '|'.join(sorted(數詞.分母字, key=len, reverse=True))
 _成 = re.compile(f'(?P<b>\\d+)/(?P<c>\\d+)|(?P<p>\\d+(?:\\.\\d+)?)(?:%| percent\\b)|\\b(?:(?P<子>\\d+)[- ]|(?:an? ))?(?P<分>{_分字})\\b(?!-grade| an? | (?:day|time|grade|week|month|hour|test|person)\\b)', re.I)
 _剩 = re.compile('\\b(?:remainder|rest|left|leaving|behind|remain(?:s|ed|ing)?|still|unread|unspent|leftover|unpainted|unused|unfinished|unsold|un[a-z]{3,}ed)\\b', re.I)
@@ -211,6 +212,46 @@ def 塗了問剩(題: str) -> bool:
     做的 = [m[1] for x in 句們[:-1] if _成.search(x) and (m := re.search('\\b(?:[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey) ([a-z]+) (?=\\d|half|a |an |one)', x))]
     return bool(做的) and {_單(w) for w in 做的} <= 做了還在() - {'read'}
 
+def _做的動作(句: str) -> set:
+    import 接基本行
+    return {d['原形'].lower() for d in 語.取欄(接基本行.基本行(句), '動')}
+
+def 弄掉那個樣子(句: str, 問底: list) -> bool:
+    import 弄完的樣子
+    return any((弄完的樣子.變不是(d['修'].lower(), 動) for d in 語.取欄(問底, '修') for 動 in _做的動作(句)))
+
+def 都還在(句: str, 問底: list=()) -> bool:
+    動們 = _做的動作(句)
+    return bool(動們) and 動們 <= 做了還在() - {'read'} and (not 弄掉那個樣子(句, 問底))
+
+def 弄好放過去(題: str) -> str:
+    import 題文正規
+    from 基本.查 import 動作類
+    原 = lambda w: 詞形.動詞原形(w.lower()) or w.lower()
+    規 = re.compile('(?P<主>\\b[A-Za-z]+) (?P<弄>[a-z]+) (?P<幾>\\d+(?: more| other)? [a-z]+(?: [a-z]+)?)(?:,? and(?: then)? |, then |\\. (?:He|She|They)(?: then)? )(?P<放>[a-z]+) (?:them|it)(?P<尾> (?:up )?(?:on|in|into|onto) (?:the|a|an|his|her|their) [a-z]+(?: [a-z]+)?\\.)')
+    放回 = re.compile('(?P<前>\\b[A-Za-z]+ (?P<弄>[a-z]+) (?:\\d+ of them|one of them|them all|all of them))(?:,? and(?: then)? |, then )(?P<放>[a-z]+) (?:them|it) back(?: (?:on|in|into|onto) (?:the|his|her|their) [a-z]+)?\\.')
+    題 = 放回.sub(lambda m: m['前'] + '.' if 原(m['弄']) in 做了還在() and 動作類(原(m['放'])) == '放' else m[0], 題)
+    弄過 = []
+
+    def 換(m) -> str:
+        if 原(m['弄']) not in 做了還在() or 動作類(原(m['放'])) != '放':
+            return m[0]
+        地 = m['尾'].rstrip('.').split()[-1].lower()
+        if len(re.findall(f'(?i)\\b{地}\\b', ' '.join(題文正規.切句(題)[:-1]))) < 2:
+            return m[0]
+        弄過.append(原(m['弄']))
+        return f"{m['主']} {m['放']} {m['幾']}{m['尾']}"
+    新 = 規.sub(換, 題)
+    return 新 if 弄過 and (not {*弄過} & {原(w) for w in re.findall('[A-Za-z]+', 新)}) and (題文正規.切句(新)[-1] == 題文正規.切句(題)[-1]) else 題
+
+def 整題沒少過(題: str) -> bool:
+    import 接基本行
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    問底 = 接基本行.基本行(問)
+    弄 = [句 for 句 in 身 if 都還在(句, 問底)]
+    return bool(弄) and all((_做的動作(句) <= {'be', 'have'} for 句 in 身 if 句 not in 弄))
+
 def 剩的說不準(身: list, 問: str) -> bool:
     import 句子成分
     人 = lambda x: [w for w in re.findall('\\b[A-Z][a-z]+\\b', x) if 句子成分.是人名(w)]
@@ -324,6 +365,19 @@ def _同一件說兩次(身: list) -> bool:
         return not _成.search(帶數[1])
     後 = re.search('\\b(?P<動>[a-z]+) \\$?\\d+(?:\\.\\d+)?(?! more\\b| another\\b)\\b(?![/%.\\d])', 帶數[1])
     return bool(後) and (not _成.search(帶數[1])) and (原(後['動']) == 原(m['動'])) and (原(m['動']) not in ('be', 'have')) and (not 事實_取分.寫明另一次(*帶數))
+_不是種 = {'more', 'other', 'total', 'remaining', 'of', 'are', 'were', 'fewer', 'such', 'different'}
+
+def 問別種樣子(題: str) -> bool:
+    import 題文正規
+    from 常識.集合 import 說樣子
+    *身, 問 = 題文正規.切句(題) or ['']
+    樣 = lambda 們: {w for x in 們 for w in re.findall('[a-z]+', x.lower()) if 說樣子(w)}
+    種 = re.search('(?i)\\bhow many ([a-z]+) ([a-z]+?)s?\\b(?! in (?:all|total))', 問)
+    if 種 and _成.search(題) and (not re.search(f'(?i)\\b{種[1]}\\b', (全身 := ' '.join(身))) or re.search(f'(?i)\\b\\d+ {種[1]} {種[2]}s?\\b', 全身)) and any((_成.search(x) and (那 := re.search(f'(?i)\\b(?:is|are|was|were) ([a-z]+) {種[2]}s?\\.$|^([a-z]+) {種[2]}s? [a-z ]*(?:{_成.pattern})', x)) and (種[1].lower() not in _不是種) for x in 身)):
+        return True
+    問樣 = 樣([re.sub('(?i)\\bhow [a-z]+', '', 問)]) - _不是種
+    說的 = {w.lower() for x in 身 if _成.search(x) for m in [re.search('\\b(?:is|are|was|were) ([a-z]+)(?: [a-z]+)?\\.$|^([A-Z][a-z]+) [a-z]+ ', x)] if m for w in m.groups() if w and 說樣子(w.lower())}
+    return bool(問樣 and 說的) and (not 問樣 & 說的) and (not any((re.search('\\b(?:rest|others?|remain\\w*)\\b', x) for x in 身)))
 
 def 先換(題: str, 問一題) -> str:
     import 題文正規
@@ -342,6 +396,8 @@ def 先換(題: str, 問一題) -> str:
         return ''
     問 = 問成平句(句們[-1])
     身 = 句們[:-1]
+    if 問別種樣子(題):
+        return ''
     if len(身) == 1 and re.match(f'^{_成.pattern} of (?:the|an?|his|her|their) [a-z ]+? (?!of\\b)[a-z]+s? \\d+(?:\\.\\d+)? ?[a-z]+\\.$', 身[0], re.I) and (not re.search('\\b(?:left|remain\\w*|rest)\\b', 問)) and re.search('\\b(?:entire|whole|full|total|all)\\b', 問):
         return ''
     if any(((m := re.match('^(?:This|That|It|They|These|Those|(?:The |These |Those )?\\d+)(?: [a-z]+)? (?:is|are|was|were|makes? up|made up|represents?|equals?) (?:only |exactly |about )?', x)) and _成.match(x, m.end()) and re.match(' of (?!them\\b|these\\b|those\\b)', x[_成.match(x, m.end()).end():]) for i, x in enumerate(身) if i or x[:1].isdigit())):

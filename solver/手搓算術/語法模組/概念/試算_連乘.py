@@ -181,7 +181,7 @@ def _問(料) -> tuple:
     if any((n['值'] == 'x' and n['跟'] == 號 and ('dozen' in n['原字'].lower()) for n in 料.全部('數'))):
         raise 不乘('問的是幾打，還不會換')
     動們 = [v for v in 料.動們]
-    if 號 not in 料.卡 or len(動們) != 1 or 動們[0]['情形'] not in _真的:
+    if 號 not in 料.卡 or len(動們) != 1 or 動們[0]['情形'] not in (*_真的, '還沒'):
         raise 不乘('問句看不懂')
     if 料.全部('沒讀') or any((號 in d['號們'].split('、') for d in 料.全部('並列'))):
         raise 不乘('問句問了不只一種東西')

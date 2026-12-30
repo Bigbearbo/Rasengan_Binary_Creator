@@ -470,6 +470,9 @@ def 照題(題: str) -> str:
     import 問什麼
     if 子句分開.兩家戶頭(題):
         return 題
+    from 換成問的單位 import 量了哪幾種
+    if len(量了哪幾種(題)) > 1:
+        return 題
     if re.search(f"[.!?] {_或(['Calculate', 'Compute', 'Find', 'Determine'])} (?:his|her|their|its|the) (?:[a-z]+ ){{0,2}}(?:balance|score)[^.?]*\\.$", 題):
         題 = 問什麼.照題(re.sub('([.!?]) [A-Z][a-z]+ ((?:his|her|their|its|the) [^.?]*)\\.$', '\\1 What is \\2?', 題))
     if (末 := re.search('(?<=\\bscore) on ([A-Z][a-z]+day)\\?$', 題)) and [w for w in re.findall('\\b[A-Z][a-z]+day\\b', 題)][-2:-1] == [末[1]]:
@@ -598,6 +601,7 @@ def _換(題: str) -> str:
         return 題
     那 = f'{介} {處}' if 處[0].isupper() else f'{介} the {處}'
     return ' '.join([f'There were {n} {物} {那}.', *出, f'How many {物} are {那} now?'])
+一件 = _一件
 寫成數字 = _數字
 是人 = _是人
 

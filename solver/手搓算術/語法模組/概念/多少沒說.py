@@ -23,6 +23,7 @@ def _沒寫數的那群(料: dict, 物: str) -> dict:
     有數 = {n['跟'] for n in 料['數'] if n['原字'].lower() not in 不清}
     又來的 = {r['號'] for r in 料['修'] if r['修'].lower() in {*用處的字('又一份'), 'more'}}
     說過 = {r['號'] for r in 料['提到'] if r['怎麼'] not in ('新的', '沒說', '另外')} - 又來的
+    說過 |= {d['號'] for d in 料['詞'] for u in 料['用處'] if u['哪種'] == '其餘' and u['位'] and (0 < int(d['位']) - int(u['位']) <= len(u['原字']) + 1)} if 有數 else set()
     比 = {r['號'] for r in 料['角'] if r['角色'] == '比'} | {r['誰'] for r in 料['角'] if r['角色'] == '比'}
     比的動 = {r['號'] for r in 料['角'] if r['角色'] == '比'}
     比 |= {r['誰'] for r in 料['角'] if r['角色'] == '受' and r['號'] in 比的動}
@@ -67,15 +68,20 @@ def _費用(描述們: list, 料們: list) -> tuple:
     for 句, 料 in zip(描述們, 料們):
         for d in 料['詞']:
             if 是費(d) or 加上的(句, 料, d):
-                費.setdefault(d['原形'], []).append((句, d))
+                費.setdefault(d['原形'], []).append((句, d, 料))
     for 名, 們 in 費.items():
         寫了 = False
-        for 句, d in 們:
+        for 句, d, 料 in 們:
             起, 迄 = (int(d['位']), int(d['位']) + len(d['原字']))
             前, 後 = (re.split('[,;]|\\b(?:and|plus|but)\\b', 句[:起])[-1], re.split('[,;]|\\band\\b', 句[迄:])[0])
+            名字 = {r['修'].lower() for r in 料['修'] if r['號'] == d['號']}
+            寫了 |= any(({x['原形'].lower() for x in 別['詞']} & 名字 and any((n['原字'][:1] == '$' or any((x['號'] == n['跟'] and x['型別'] == '錢' for x in 別['詞'])) for n in 別['數'])) for 別 in 料們 if 別 is not 料))
             寫了 |= bool(re.search('\\d|\\bno\\b|\\bfree\\b|\\binclud|\\bwithout\\b', 前 + ' ' + 後))
         if not 寫了:
             return (們[0][0], f'{名} 多少，題目沒說')
+    from . import 收費
+    if 收費.費沒說多少(' '.join(描述們)):
+        return (next((x for x in 描述們 if 收費.費沒說多少(x)), 描述們[0]), 'fee 多少，題目沒說')
     return ('', '')
 
 def _其餘幾個(描述們: list, 料們: list) -> tuple:
@@ -115,10 +121,16 @@ def 哪一句(描述們: list, 問句: str) -> tuple:
     物, 錢, 全 = _問的(問, 問句)
     if not 全 and (not 錢):
         return ('', '')
+    if not 錢 and (句 := __import__('剪成段').沒說剪多長(描述們, 問句)):
+        return (句, '剪掉多長，題目沒說')
     料們 = [_讀(s) for s in 描述們]
     if 錢 and (not re.search('(?i)\\b(?:before|without|excluding|not including)\\b', 問句)):
         if (出 := _費用(描述們, 料們))[0]:
             return 出
+        只問東西 = any((r['角色'] == '主' and any((d['號'] == r['誰'] and d['型別'] in ('東西', '物品', '食物', '未分類', '不明') for d in 問['詞'])) for r in 問['角']))
+        from . import 收費
+        if not 只問東西 and 收費.運費沒說多少(' '.join(描述們)):
+            return (next((x for x in 描述們 if 收費.運費沒說多少(x)), 描述們[0]), '運費多少，題目沒說')
     if 全 and 物 and ((出 := _其餘幾個(描述們, 料們))[0] or (出 := _各不一樣(描述們, 料們, 物))[0]):
         return 出
     有數 = [any((n['值'][:1].isdigit() and n['跟'] == d['號'] for d in x['詞'] if d['原形'] == 物 for n in x['數'])) for x in 料們]

@@ -24,10 +24,13 @@ def _做出來(g, 看) -> bool:
     from 基本.查 import 動作類
     return 動作類(看.動詞(g)) == '做出'
 
+def _問句原文(看) -> str:
+    from 事實_升降 import _原問句
+    return _原問句(看)
+
 def _買得到(g, 看) -> bool:
     from 基本.查 import 動作類
-    from 事實_升降 import _原問句
-    return 動作類(看.動詞(g)) == '用錢換進來' and re.search('(?i)\\b(?:can|could|enough)\\b', _原問句(看)) is not None
+    return 動作類(看.動詞(g)) == '用錢換進來' and re.search('(?i)\\b(?:can|could|enough)\\b', _問句原文(看)) is not None
 
 def _一個用幾個(做的, 人, 看, 錢=False):
     們 = []
@@ -80,8 +83,7 @@ def _盡量做(看) -> bool:
     return any((g[0] == '裝載' and 看.角色(g) == '盡量裝' for g in 看.帳.事實))
 
 def _剩的零頭(要, 看):
-    from 事實_升降 import _原問句
-    if 要[0] != '量' or 要[5] != 'x' or 要[4] not in 看.提過 or (not (_盡量做(看) and '剩下' in 看.問法 or re.search('(?i)\\bleft ?over\\b', _原問句(看)))):
+    if 要[0] != '量' or 要[5] != 'x' or 要[4] not in 看.提過 or (not (_盡量做(看) and '剩下' in 看.問法 or re.search('(?i)\\bleft ?over\\b', _問句原文(看)))):
         return None
     們 = [f for f in 看.帳.事實 if f[0] == '配']
     價 = [f for f in map(lambda f: 看.換(f, 看.帳.填), 看.帳.事實) if f[0] == '率' and 看.提過.get(f[5]) and (看.提過[f[5]].類 == '錢') and (f[4] in 看.提過) and (看.提過[f[4]].類 not in ('時間', '人'))]
@@ -124,6 +126,13 @@ class 配(一種):
             事們 = [g for g in 事們 if not 不是(g)]
             if getattr(看, '出', None):
                 看.出 = [g for g in 看.出 if not 不是(g)]
+
+        def 是做法(g) -> bool:
+            return g[0] == '移轉' and g[4] == '外' and any((f[0] == '配' and 看.角色(f).endswith('·記了') and (f[4] == 看.角色(g)) and (f[1].split('.')[0] == g[1].split('.')[0]) and any((h[0] == '移轉' and h[3] == '外' and (h[1].split('.')[0] != f[1].split('.')[0]) and _做出來(h, 看) and (h[5] in 看.提過) and (_差幾倍(看.叫(h[5]), f[7]) == 1) for h in 事們)) for f in 看.帳.事實))
+        if (做法們 := [g[1] for g in 事們 if 是做法(g)]):
+            事們 = [g for g in 事們 if g[1] not in 做法們]
+            if getattr(看, '出', None):
+                看.出 = [g for g in 看.出 if g[1] not in 做法們]
         新 = []
         for g in 事們:
             if g[0] != '移轉' or g[3] != '外' or (not re.fullmatch('\\d+', str(g[6]))) or (not _做出來(g, 看)) or ((一個 := _一個用幾個(g[5], g[4], 看)) is None) or (一個[1] not in 看.提過):
@@ -177,6 +186,8 @@ class 配(一種):
         if 看.角色(f).endswith('·記了') or f[1] in _算過(看) or f[1] in getattr(看, '率記', {}).get('分掉的做', ()) or ((中 := _問做幾個(要, 看)) and 中[0][1] == f[1]) or _剩的零頭(要, 看):
             return None
         問 = [看.叫(x) if x in 看.提過 else x for x in 要[3:] if isinstance(x, str)]
+        if '剩下' in 看.問法 and (not re.search('(?i)\\bleft ?over\\b', _問句原文(看))) and (str(f[8]) == '1') and (f[3] in 看.提過) and (看.提過[f[3]].類 == '人') and any((_差幾倍(str(x), f[5]) for x in 問 if re.search('[a-z]', str(x)))) and (not any((g is not f and g[0] != '配' and ('x' not in map(str, g)) and any((x in 看.提過 and _差幾倍(看.叫(x), f[7]) for x in g[3:] if isinstance(x, str))) for g in 看.帳.事實))):
+            return 題目沒說(f'做一個 {f[7]} 用多少說了，做了幾個沒說')
         有 = lambda 物: [g for g in 看.帳.事實 if g is not f and g[0] != '配' and ('x' not in map(str, g)) and any((x in 看.提過 and _差幾倍(看.叫(x), 物) for x in g[3:] if isinstance(x, str)))]
         from 基本.查 import 動作類
         if 要[0] == '量' and any((_差幾倍(str(x), f[5]) for x in 問 if re.search('[a-z]', str(x)))) and 有(f[5]) and (not 有(f[7])) and (not ('剩下' in 看.問法 and 動作類(看.原形(str(f[4]))) == '用掉')):
@@ -268,13 +279,12 @@ class 配(一種):
         return [g for g in 事們 if 要[0] == '裝載' and 要[5] == 'x' and (g[0] == '移轉') and g[1].endswith('裡用') and (g[5] == 要[4]) and (要[3] in (g[3], '外', '那裡'))]
 
     def 做得出幾個(self, 要, 事們, 看):
-        from 事實_升降 import _原問句
         _, 料物, 幾 = _問做幾個(要, 看)
         人 = 要[4] if any((p == 要[4] for g in 事們 for p, o in 看.帳格(g) if o == 料物)) else '那裡'
         格 = 看.格們(人, 料物)
         if len(格) != 1:
             return (None, f'{看.叫(料物)} 有幾個，沒說')
-        if not _盡量做(看) and (not re.search('(?i)\\b(?:can|could|will|enough)\\b', _原問句(看))):
+        if not _盡量做(看) and (not re.search('(?i)\\b(?:can|could|will|enough)\\b', _問句原文(看))):
             數們 = [g for g in 事們 if (人, 料物) in 看.帳格(g)]
             if len(數們) != 1 or 數們[0][0] != '量' or (not str(數們[0][5]).isdigit()) or int(數們[0][5]) % 幾:
                 return (None, 題目沒說(f'{看.叫(料物)} 有沒有用完，沒說'))

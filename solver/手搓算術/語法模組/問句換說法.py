@@ -181,6 +181,25 @@ def 裝滿放後面(問: str) -> str:
     m = re.fullmatch(f'After (?P<事>{_盡量裝} as many [a-z ]+ as (?:possible|[a-z]+ can)), how (?P<問>many .+)\\?', 問.strip())
     return f"How {m['問']} after {m['事']}?" if m else 問
 
+def 變之前(問: str, 描述們) -> str:
+    import 接基本行
+    import 漲跌讀者
+    if 接基本行.是中文(問) or not 問.isascii():
+        return 問
+    行 = 接基本行.基本行(問)
+    動們 = sorted((d for d in 語.取欄(行, '動') if d['位'].isdigit()), key=lambda d: int(d['位']))
+    切 = [int(d['位']) for d in 語.取欄(行, '字') if d['位'].isdigit() and 漲跌讀者.原來還是現在(d['原字'].lower()) == '起初']
+    if len(動們) != 2 or len(切) != 1 or (not int(動們[0]['位']) < 切[0] < int(動們[1]['位'])) or any((n['值'][:1].isdigit() for n in 語.取欄(行, '數') if n['原字'].isdigit())):
+        return 問
+    變的 = []
+    for 句 in 描述們:
+        前 = 接基本行.基本行(句)
+        量 = {n['跟'] for n in 語.取欄(前, '數') if n['值'][:1].isdigit() and n['原字'].lower() not in ('a', 'an')}
+        是的 = {d['號'] for d in 語.取欄(前, '類') if d['類'] == '是'}
+        變的 += [d['原形'] for d in 語.取欄(前, '動') if d['號'] not in 是的 and any((r['號'] == d['號'] and r['誰'] in 量 for r in 語.取欄(前, '角')))]
+    迄 = 切[0] + next((len(d['原字']) for d in 語.取欄(行, '字') if d['位'] == str(切[0])))
+    return 問[:迄] + '?' if 變的 == [動們[1]['原形']] else 問
+
 def _照那個快慢(句, 描述們):
     if not (m := re.fullmatch(f'x (?P<單>[a-z]+)(?: of [a-z]+)? (?P<動>[a-z]+)(?: out| down| away| off)?(?P<後> (?:in|after|during|every|each) [^.]+)\\.', 句)):
         return
@@ -208,6 +227,48 @@ def _比另一個(句, 描述們):
     if 自 in 名們 and len(別) == 1:
         yield (f"{m['誰']} {m['述']} than {('' if 別[0][0].isupper() else 'the ')}{別[0]}.", f'前面只有兩個，跟 {別[0]} 比')
 
+def 多做幾個(句: str, 問: str, 帳) -> str:
+    多 = {'more', 'fewer', 'less'}
+    字 = 句.rstrip('.').split()
+    k = next((i for i, w in enumerate(字) if w == 'x' and 字[i + 1:i + 2] and (字[i + 1] in 多)), None)
+    if not k or 'than' in 字:
+        return 問
+    from 基本.查 import 查行
+    from 單位換算 import 數後單位
+    名 = lambda 號: 帳.提過[號].字 if 號 in 帳.提過 else str(號)
+    做 = lambda w: 詞形.動詞原形(w.lower()) or w.lower()
+    哪句 = lambda f: f[1].split('.')[0]
+    誰 = ' '.join(字[:k - 1]).removeprefix('The ').removeprefix('the ')
+    是時間 = lambda w: 查行.量什麼(數後單位(名(w)) or '') == '時間'
+    率 = [(f[3], 做(f[4]), f[5], 哪句(f)) for f in 帳.事實 if f[0] == '做率' and f[3] in 帳.提過 and 是時間(f[6])]
+    量 = [f for f in 帳.事實 if f[0] == '做量' and f[3] in 帳.提過]
+    率 += [(f[3], 做(f[4]), f[5], 哪句(f)) for f in 量 if not 是時間(f[5]) and any((哪句(g) == 哪句(f) and g[3:5] == f[3:5] and 是時間(g[5]) for g in 量))]
+    自 = [r for r in 率 if 誰.lower() == 名(r[0]).lower() and r[1] == 做(字[k - 1])]
+    if len(自) != 1 or any((f[0] in ('做量', '移轉', '量') and 自[0][0] in f[3:5] and (哪句(f) != 自[0][3]) and (not (f[0] == '做量' and 是時間(f[5]))) for f in 帳.事實)):
+        return 問
+    別 = {r[0] for r in 率 if r[0] != 自[0][0] and r[1:3] == 自[0][1:3]}
+    if len(別) != 1:
+        return 問
+    他 = 名(別.pop())
+    他 = 他 if 他[0].isupper() else f'the {他}'
+    問字 = 問.rstrip('? ').split()
+    尾 = next((i for i in range(len(問字)) if ' '.join(問字[:i]).endswith(誰) and 做(問字[i]) == 自[0][1]), None)
+    return 問 if 尾 is None else ' '.join([*問字[:尾 + 1], 'than', 他, *問字[尾 + 1:]]) + '?'
+
+def 另一個沒說多快(問: str, 描述) -> str:
+    問字 = re.findall('[A-Za-z]+', 問)
+    低 = [w.lower() for w in 問字]
+    if 低[:3] not in (['how', 'many', 'more'], ['how', 'many', 'fewer'], ['how', 'much', 'more']) or 'than' in 低:
+        return ''
+    原 = lambda w: 詞形.動詞原形(w.lower()) or w.lower()
+    問動 = {原(w) for w in 問字[4:]} - {'do', 'can', 'will'}
+    物 = {詞形.幹(w) or w for w in 低[3:]}
+    for x in 描述:
+        字 = re.findall('[A-Za-z]+|\\d+', x)
+        if len(字) > 3 and 字[0][0].isupper() and (字[0] not in 問字) and (字[1].lower() in ('also', 'too')) and (not any((w.isdigit() for w in 字))) and (原(字[2]) in 問動) and any(((詞形.幹(w.lower()) or w.lower()) in 物 - {詞形.幹(字[2].lower())} for w in 字[3:])):
+            return x
+    return ''
+
 def 載著的(句: str, 描述們) -> str:
     m = re.fullmatch('(?P<誰>(?:The|All|Each|One)(?: the)?(?: [a-z0-9]+)? (?P<車>[a-z]+)) (?P<動>carry|carries|hold|holds|contain|contains) (?P<後>x [a-z].*)', 句)
     if not m or (詞形.單(m['車']) == m['車'] and m['動'][-1] != 's'):
@@ -221,6 +282,16 @@ def _全部那幾個(句, 描述們):
         yield (f"{m[1]} the 2 {m[2]}{m[3] or ''}.", 'both＝那兩個')
     if (m := re.fullmatch('(.*\\bx [a-z]+ to [a-z]+) all (?:of )?(?:the )?(\\d[\\d,]* [a-z][a-z ]*)\\.', 句)):
         yield (f'{m[1]} {m[2]}.', 'all 180＝180')
+
+def 除了那種(題: str) -> str:
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    種 = '(?P<種>(?:the )?[a-z]+(?: (?:or|and) [a-z]+)?)'
+    if (m := re.fullmatch(f'How many (?P<全>(?:of the )?[a-z]+(?: of [a-z]+)?) (?:other than|besides|except(?: for)?|excluding) {種} (?:(?:are|were) (?:there|(?:in|on|at) the [a-z]+)(?: (?:in all|in total|altogether|now))?|(?:does|did|do) (?P<誰>[A-Za-z]+) have)\\?', 問)):
+        if not m['誰'] or m['誰'][:1].islower() or re.search(f"\\b{m['誰']} (?:has|had)\\b", ' '.join(身)):
+            問 = f"How many {m['全']} are not {m['種'].removeprefix('the ').replace(' and ', ' or ')}?"
+    問 = re.sub('^(How many (?:of the )?)(?:pieces|items) of (fruit)(?= (?:are|were) not )', '\\1\\2s', 問)
+    return ' '.join([*身, 問]) if 身 and 問 != 題文正規.切句(題)[-1] else 題
 
 def 換們(句: str, 描述們=()) -> list:
     出, 見 = ([], {句})

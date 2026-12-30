@@ -5,12 +5,13 @@ from collections import namedtuple
 from fractions import Fraction
 import 螺旋語 as 語
 import 詞形
-from 基本.查 import 用處的字
+from 基本.查 import 字的用處, 用處的字
 名 = '成對動作'
 事 = namedtuple('事', '動 從 到 物 數 段 原字')
 _說不準 = frozenset(用處的字('沒說幾個') - {'any'}) | {'couple'}
 _代 = {'he', 'she', 'they', 'him', 'her', 'them', 'it'}
 _那些 = ('them', 'these', 'those')
+_收放 = ('add', 'keep', 'save', 'drop', 'set', 'stick', 'hang', 'tape', 'pin', 'glue')
 
 def 前面的事(行們: list) -> tuple:
     行們 = [x for x in 行們 if isinstance(x, str)]
@@ -24,7 +25,7 @@ def 前面的事(行們: list) -> tuple:
             動[m[1]] = m[2]
             原[m[1]] = next(iter(re.findall('\\(文 物@\\d+ "([^"]*)"\\)', x)), '')
     for x in 行們:
-        if (m := (re.match('\\((移轉|率) (\\S+) \\S+ (\\S+) (\\S+) (\\S+) (\\S+)\\)$', x) or re.match('\\((率) (\\S+) \\S+ (\\S+) (\\S+) (\\S+) (\\S+)\\)$', x))):
+        if (m := (re.match('\\((移轉|率) (\\S+) \\S+ (\\S+) (\\S+) (\\S+) (\\S+?)\\)?(?: \\(性質 .*\\))?$', x) or re.match('\\((率) (\\S+) \\S+ (\\S+) (\\S+) (\\S+) (\\S+)\\)$', x))):
             甲, 乙, 丙, 丁 = (填.get(w, w) for w in m.groups()[2:])
             if m[1] == '移轉' and re.fullmatch('\\d+(?:[./]\\d+)?', 丁):
                 事們.append(事(動.get(m[2], ''), 甲, 乙, 丙, Fraction(丁), m[2], 原.get(m[2], '')))
@@ -109,14 +110,19 @@ def _受段(句: str, 底: list, 號: str) -> dict:
     起, 迄 = (int(d['位']), int(d['位']) + len(d['原字']))
     if (內 := next((詞[r['誰']] for r in 角 if r['號'] == 受 and r['角色'] == '內' and (r['誰'] in 詞)), None)):
         迄 = max(迄, int(內['位']) + len(內['原字']))
-    數 = next((n for n in 語.取欄(底, '數') if n['跟'] == 受 and n['位']), None)
+    數 = next(iter(sorted((n for n in 語.取欄(底, '數') if n['跟'] == 受 and n['位']), key=lambda n: not n['值'][:1].isdigit())), None)
     用 = [(u['哪種'], int(u['位'])) for u in 語.取欄(底, '用處') if u['位']]
     提 = next((t for t in 語.取欄(底, '提到') if t['號'] == 受 and t['位']), None)
     餘 = next((位 for 哪, 位 in 用 if 哪 == '其餘' and (數 and int(數['位']) or 0) <= 位 <= 起), None)
     起 = min([起, *([int(數['位'])] if 數 else []), *([int(提['位'])] if 提 else []), *([餘] if 餘 is not None else []), *(位 for 哪, 位 in 用 if 哪 == '只有' and 數 and (0 < int(數['位']) - 位 < 6))])
     起 -= 4 * (句[max(起 - 4, 0):起].lower() == 'the ')
     前面的 = 提 is not None and 提['怎麼'] == '前面的'
-    return {'起': 起, '迄': 迄, '餘': 餘 is not None, '幾個': Fraction(數['值']) if 數 and 數['怎麼跟'] == '其中' and 數['值'].isdigit() else Fraction(0) if 數 and 數['值'] == 'none' else None, '叫': d['原字'] if 受 in {x['號'] for x in 語.取欄(底, '詞')} and 餘 is None else '', '整批': 餘 is not None or 受 not in {x['號'] for x in 語.取欄(底, '詞')} or 前面的, '單複': d.get('單複', '多')} | ({'別種': True} if 數 and 數['怎麼跟'] != '其中' else {})
+    全 = next((位 for 哪, 位 in 用 if 哪 == '全部' and 數 and (0 < int(數['位']) - 位 < 5)), None)
+    每一個 = next((位 for 哪, 位 in 用 if 哪 == '每一個' and 數 and (0 <= int(數['位']) - 位 < 7)), None)
+    起 = min((x for x in (起, 全, 每一個) if x is not None))
+    全數 = Fraction(數['值']) if 全 is not None and 數['值'].isdigit() else None
+    幾成 = Fraction(數['值'].rstrip('*')) if 數 and 數['怎麼跟'] == '其中' and ('/' in 數['值']) else None
+    return {'起': 起, '迄': 迄, '餘': 餘 is not None, '幾個': Fraction(數['值']) if 數 and 每一個 is None and (數['怎麼跟'] == '其中') and 數['值'].isdigit() else Fraction(0) if 數 and 數['值'] == 'none' else None, '叫': d['原字'] if 受 in {x['號'] for x in 語.取欄(底, '詞')} and 餘 is None else '', '整批': 餘 is not None or 受 not in {x['號'] for x in 語.取欄(底, '詞')} or 前面的 or (全數 is not None), '全數': 全數, '幾成': 幾成, '單複': d.get('單複', '多')} | ({'別種': True} if 數 and 數['怎麼跟'] != '其中' and (全數 is None) else {})
 
 def _那一批(行們: list) -> tuple:
     事們, _, 字 = 前面的事(行們)
@@ -131,45 +137,154 @@ def _那一批(行們: list) -> tuple:
         return ()
     剩 = 批.數 - sum((e.數 for e in 事們[事們.index(批) + 1:] if e.從 == 批.到 and e.物 == 批.物))
     return (剩, 批.原字 if 批.原字 and 批.原字.lower() not in _代 else 字[批.物], f'剛拿到的那 {批.數} 個（{批.段}）裡的其餘') if 剩 > 0 else ()
+_留 = '留在手上：'
+
+def _留在手上(底: list) -> str:
+    動們 = 語.取欄(底, '動')
+    if len(動們) != 1 or 動們[0]['情形'] != '發生' or 動們[0]['原形'] != 'keep' or any((r['號'] == 動們[0]['號'] and r['角色'] in ('處', '到') for r in 語.取欄(底, '角'))):
+        return ''
+    數們 = [n for n in 語.取欄(底, '數') if n['怎麼跟'] == '其中' and n['值'].isdigit()]
+    return 數們[0]['值'] if len(數們) == 1 else ''
 
 def _放進去(句: str, 底: list, 行們: list) -> tuple:
     動們 = 語.取欄(底, '動')
-    if 句.endswith('?') or len(動們) != 1 or 動們[0]['情形'] != '發生' or (動們[0]['原形'] not in ('add', 'keep', 'save', 'drop', 'set', 'stick', 'hang') and (not any((d['號'] == 動們[0]['號'] and '放' in d.values() for d in 語.取欄(底, '類'))))):
+    if 句.endswith('?') or len(動們) != 1 or 動們[0]['情形'] != '發生' or (動們[0]['原形'] not in _收放 and (not any((d['號'] == 動們[0]['號'] and '放' in d.values() for d in 語.取欄(底, '類'))))):
         return ([], '')
     號 = 動們[0]['號']
     詞 = {d['號']: d for 種 in ('詞', '代') for d in 語.取欄(底, 種)}
     角 = {r['角色']: 詞[r['誰']] for r in reversed(語.取欄(底, '角')) if r['號'] == 號 and r['誰'] in 詞}
     那, 處 = (_受段(句, 底, 號), 角.get('到') or 角.get('處'))
     字們 = {d['原字'].lower() for d in 語.取欄(底, '字')} | {n['原字'].lower() for n in 語.取欄(底, '數')} | {m['修'].lower() for m in 語.取欄(底, '修')}
-    if '主' not in 角 or not 處 or 處.get('型別') == '人' or (not 那) or (not 那['整批'] and 那['幾個'] is None) or 那.get('別種') or (那['單複'] == '單' and (not 那['餘'])) or (字們 & {*_說不準, 'half', 'back', 'each'}):
+    if '主' not in 角 or not 處 or 處.get('型別') == '人' or (not 那) or (not 那['整批'] and 那['幾個'] is None) or 那.get('別種') or (那['單複'] == '單' and (not 那['餘'])) or (字們 & {*_說不準, 'back'}):
         return ([], '')
     事們, _, 字 = 前面的事(行們)
     主 = 角['主']['原字'].lower()
-    到手 = [k for k, e in enumerate(事們) if e.到 in 字 and (not e.物.startswith('錢')) and (主 in _代 or 字[e.到].lower() == 主) and 字[e.到][:1].isupper()]
+    到手 = [k for k, e in enumerate(事們) if e.到 in 字 and (not e.物.startswith('錢') or 字.get(e.物, '').lower() in ('coin', 'coins')) and (主 in _代 or 字[e.到].lower() == 主) and 字[e.到][:1].isupper()]
+    if not 到手 and 主 in _代 and (len((只 := {e.到 for e in 事們 if e.到 in 字 and e.到.startswith('未分類')})) == 1):
+        到手 = [k for k, e in enumerate(事們) if e.到 in 只]
     少了 = lambda k: sum((e.數 for e in 事們[k + 1:] if e.物 == 事們[k].物 and e.從 == 事們[k].到), Fraction(0))
-    哪批 = next((k for k in reversed(到手) if not 那['餘'] or 少了(k)), None)
+    留著 = Fraction(sum((int(d['為什麼'].removeprefix(_留)) for d in 語.取欄([x for x in 行們 if isinstance(x, str)], '丟') if d.get('為什麼', '').startswith(_留))))
+    哪批 = next((k for k in reversed(到手) if not 那['餘'] or 少了(k) or 留著), None)
     if 哪批 is None:
         return ([], '')
-    批, 出去 = (事們[哪批], 少了(哪批))
+    批, 出去 = (事們[哪批], 少了(哪批) + 留著)
+    if __import__('概念.容量', fromlist=['x']).加在原來上(動們[0]['原形']) and any((re.match(f'\\(量 \\S+ \\S+ {re.escape(批.到)} {re.escape(批.物)} \\d', x) for x in 行們 if isinstance(x, str))):
+        return ([], '')
     if 那['叫'] and 詞形.幹(那['叫']) != 詞形.幹(字[批.物]):
         return ([], '')
-    數 = 批.數 - 出去 if 那['幾個'] is None else 那['幾個']
-    人數 = len({k for e in 事們 for k in (e.從, e.到) if k in 字})
-    if 數 > 批.數 - 出去 or 數 < 0 or 數.denominator != 1 or (那['餘'] and (not 出去)) or (那['幾個'] and (主 not in _代 or (人數 < 2 and (not 那['叫'])))):
+    數 = 批.數 * 那['幾成'] if 那['幾成'] is not None else 批.數 - 出去 if 那['幾個'] is None else 那['幾個']
+    if 數 > 批.數 - 出去 or 數 < 0 or 數.denominator != 1 or (那['餘'] and (not 出去)) or (那['幾個'] and 主 not in _代 and (動們[0]['原形'] not in _收放)) or (那['全數'] not in (None, 批.數)):
         return ([], '')
     起, 迄, 新 = (那['起'], 那['迄'], 句)
     動起, 動迄 = (int(動們[0]['位']), int(動們[0]['位']) + len(動們[0]['原字']))
-    新 = 新[:起] + f'{數} {(批.原字 if 批.原字.lower() not in _代 and 批.原字 else 字[批.物])}' + 新[迄:]
-    if 動們[0]['原形'] == 'keep':
+    叫 = 批.原字 if 批.原字.lower() not in _代 and 批.原字 else 字[批.物]
+    if 批.數 == 1 and (多 := [w for x in 行們 if isinstance(x, str) and x.startswith('(源 ') and (f'{叫}s' in x) for w in (叫 + 's',)]):
+        叫 = 多[0]
+    新 = 新[:起] + f'{數} {叫}' + 新[迄:]
+    if 動們[0]['原形'] in _收放:
         新 = f'{新[:動起]}puts{新[動迄:]}'
     if 主 in _代:
         主起 = int(角['主']['位'])
         新 = f'{新[:主起]}{字[批.到]}{新[主起 + len(主):]}'
     return ([新], f"剛拿到的那 {批.數} 個（{批.段}）{(f'，出去了 {出去} 個' if 出去 else '')}")
 
+def _誰給的(行們: list) -> str:
+    事們, _, 字 = 前面的事(行們)
+    誰們 = {e.從 for e in 事們}
+    return ('' if 字[誰][:1].isupper() else 'the ') + 字[誰] if len(誰們) == 1 and (誰 := next(iter(誰們))) in 字 and 字[誰] else ''
+
+def _後面沒有了(句: str, 底: list) -> tuple:
+    動們 = 語.取欄(底, '動')
+    無 = next((d for d in 語.取欄(底, '字') if d['原字'].lower() == 'none'), None)
+    有 = next((d for d in 動們 if d['原形'] == 'have'), None)
+    if 句.endswith('?') or 無 is None or 有 is None or (有 is 動們[0]) or (not 0 < int(無['位']) - int(有['位']) < 6) or (句[int(無['位']) + 4:].strip(' .') not in ('', 'left')):
+        return ([], '')
+    詞 = {d['號']: d for 種 in ('詞', '代') for d in 語.取欄(底, 種)}
+    主 = next((詞[r['誰']] for r in 語.取欄(底, '角') if r['號'] == 動們[0]['號'] and r['角色'] == '主' and (r['誰'] in 詞)), None)
+    前 = 句[:int(有['位'])].rstrip(' ,')
+    if 主 is None or not 前.endswith(' and'):
+        return ([], '')
+    return ([前[:-4].rstrip(' ,') + '.', f"{句[int(主['位']):int(主['位']) + len(主['原字'])]} {句[int(有['位']):]}"], '後半說的是給完以後')
+_給完 = '：全部，給完就沒有了'
+
+def 全給掉的(行們: list) -> str:
+    return next((d['根據'].partition(_給完)[0] for d in 語.取欄([x for x in 行們 if isinstance(x, str)], '選') if _給完 in d['根據']), '')
+
+def _全給掉(句: str, 底: list, 行們: list) -> tuple:
+    from 基本.查 import 動作類
+    動們 = 語.取欄(底, '動')
+    if 句.endswith('?') or not 動們 or 動們[0]['情形'] != '發生' or any((d['情形'] == '發生' for d in 動們[1:])) or (動作類(動們[0]['原形']) not in ('交出去', '用掉', '用錢換出去') and _哪一種(動們[0], {x['修'].lower() for x in 語.取欄(底, '修') if x['號'] == 動們[0]['號']}) != '交出'):
+        return ([], '')
+    號 = 動們[0]['號']
+    角 = 語.取欄(底, '角')
+    詞 = {d['號']: d for 種 in ('詞', '代') for d in 語.取欄(底, 種)}
+    受 = next((詞[r['誰']] for r in 角 if r['號'] == 號 and r['角色'] == '受' and (r['誰'] in 詞)), None)
+    主 = next((詞[r['誰']] for r in 角 if r['號'] == 號 and r['角色'] == '主' and (r['誰'] in 詞)), None)
+    if 受 is None or 主 is None or 受.get('單複') != '多' or (受.get('型別') == '錢'):
+        return ([], '')
+    迄 = int(受['位']) + len(受['原字'])
+    數 = next((n for n in 語.取欄(底, '數') if n['跟'] == 受['號'] and n['值'].isdigit() and (int(n['值']) > 0) and n['位']), None)
+    屬 = next((詞[r['誰']] for r in 角 if r['號'] == 受['號'] and r['角色'] == '屬' and (r['誰'] in 詞)), None)
+    全 = [int(u['位']) for u in 語.取欄(底, '用處') if u['哪種'] in ('全部', '每一個') and u['位'] and (int(動們[0]['位']) < int(u['位']) < int(受['位']))]
+    最後 = [int(m['位']) for m in 語.取欄(底, '修') if m['號'] == 受['號'] and m['位'] and (m['修'].lower() in ('last', 'remaining'))]
+    if 數 is None or not (全 and (屬 or 最後) or 最後) or (屬 and (not 屬['號'].startswith('代'))):
+        return ([], '')
+    起 = min([*全, *最後, int(數['位']), *([int(屬['位'])] if 屬 else [])])
+    名起 = max([int(數['位']) + len(數['原字']), *([int(屬['位']) + len(屬['原字'])] if 屬 else []), *(p + len('remaining' if 句[p:p + 9].lower() == 'remaining' else 'last') for p in 最後)])
+    名 = 句[名起:迄].strip()
+    前 = 句[:起].rstrip()
+    if 前.lower().endswith(' the'):
+        前 = 前[:-4].rstrip()
+    誰 = 句[int(主['位']) - (4 if 句[max(int(主['位']) - 4, 0):int(主['位'])].lower() == 'the ' else 2 if 句[max(int(主['位']) - 2, 0):int(主['位'])].lower() == 'a ' else 0):int(主['位']) + len(主['原字'])]
+    誰 = _誰給的(行們) or 誰 if 主['號'].startswith('代') else 誰
+    誰 = 'The' + 誰[1:] if 誰.lower().startswith('a ') else 誰[0].upper() + 誰[1:]
+    if not 名 or re.search('\\d', 名):
+        return ([], '')
+    return ([f"{前} {數['值']} {名}{句[迄:]}", f"Now {(誰 if 誰[:4] != 'The ' else 'the ' + 誰[4:])} has 0 {名}."], f'{句[起:迄]}{_給完}')
+
+def _一個也沒有(句: str, 底: list, 行們: list) -> str:
+    動們 = 語.取欄(底, '動')
+    無 = next((d for d in 語.取欄(底, '字') if d['原字'].lower() == 'none'), None)
+    沒剩 = 無 is not None and 句[int(無['位']):].strip(' .').lower() in ('none left', 'none were left', 'none was left', 'none are left')
+    沒有 = [d for d in 動們 if d['原形'] in ('have', 'be') and d['情形'] == '沒做' and any((n['值'] == 'any' for n in 語.取欄(底, '數'))) and any((r['角色'] == '剩' and r['號'] == d['號'] for r in 語.取欄(底, '角'))) and 句.rstrip(' .').lower().endswith('any left')]
+    if 沒有 and len(動們) == 1:
+        無 = {'位': str(句.lower().rindex('any left'))}
+    if not 句.endswith('?') and (沒剩 or 沒有) and ({d['原形'] for d in 動們} <= {'have', 'leave', 'be'}):
+        物 = next((m[1] for x in reversed(行們) if isinstance(x, str) and x.startswith('(源 ') and (m := re.search('\\(文 物@\\d+ "([^"]*)"\\)', x))), '')
+        事們, _, _ = 前面的事(行們)
+        主 = next((d for d in 語.取欄(底, '詞') for r in 語.取欄(底, '角') if r['角色'] == '主' and r['誰'] == d['號'] and (d.get('型別') == '人')), None)
+        名 = 主['原字'] if 主 else _誰給的(行們)
+        return f'Now {名} has 0 {物}.' if 物 and 名 else f"{句[:int(無['位'])]}0 {物}." if 物 and 沒剩 and 句[:int(無['位'])].strip() else ''
+    if 句.endswith('?') or len(動們) != 1 or 動們[0]['原形'] != 'have' or (無 is None) or (句[int(無['位']) + 4:].strip(' .') not in ('', 'left', 'remaining', 'now', 'left now')) or (not any((r['號'] == 動們[0]['號'] and r['角色'] == '受' and (r['誰'] == 無['號']) for r in 語.取欄(底, '角')))):
+        return ''
+    物 = next((m[1] for x in reversed(行們) if isinstance(x, str) and x.startswith('(源 ') and (m := re.search('\\(文 物@\\d+ "([^"]*)"\\)', x))), '')
+    return f"{句[:int(無['位'])]}0 {物}." if 物 else ''
+
+def _那一批的幾成(句: str, 底: list, 行們: list) -> tuple:
+    動們 = 語.取欄(底, '動')
+    if 句.endswith('?') or len(動們) != 1 or 動們[0]['情形'] != '發生' or (_哪一種(動們[0], {x['修'].lower() for x in 語.取欄(底, '修') if x['號'] == 動們[0]['號']}) != '交出'):
+        return ([], '')
+    那 = _受段(句, 底, 動們[0]['號'])
+    if any((d['哪種'] == '其餘' for d in 語.取欄(底, '用處'))):
+        return ([], '')
+    if not 那 or (那['幾成'] is None and 那['幾個'] is None) or 那['叫']:
+        return ([], '')
+    事們, _, 字 = 前面的事(行們)
+    到手 = [e for e in 事們 if e.到 in 字 and 字[e.到][:1].isupper()]
+    if not 到手 or 到手[-1] is not 事們[-1] or any((re.match(f'\\(量 \\S+ \\S+ {re.escape(到手[-1].到)} {re.escape(到手[-1].物)} \\d+\\)$', x) for x in 行們 if isinstance(x, str))):
+        return ([], '')
+    批 = 到手[-1]
+    數 = 批.數 * 那['幾成'] if 那['幾成'] is not None else 那['幾個']
+    主 = next((d for d in 語.取欄(底, '代') for r in 語.取欄(底, '角') if r['號'] == 動們[0]['號'] and r['角色'] == '主' and (r['誰'] == d['號'])), None)
+    if 數.denominator != 1 or 數 > 批.數 or (那['幾成'] is None and (主 is None or 批.從 not in 字)):
+        return ([], '')
+    新 = f"{句[:那['起']]}{數} {(批.原字 if 批.原字.lower() not in _代 and 批.原字 else 字[批.物])}{句[那['迄']:]}"
+    if 主:
+        新 = f"{新[:int(主['位'])]}{字[批.到]}{新[int(主['位']) + len(主['原字']):]}"
+    return ([新], f"剛拿到的那 {批.數} 個（{批.段}）的 {那['幾成'] or 數}")
+
 def 補(句: str, 底: list, 行們: list) -> tuple:
     from 移轉字 import 字 as 表
-    from 基本.查 import 字的用處
     小 = re.findall('[a-z]+', 句.lower())
     動們 = 語.取欄(底, '動')
     其餘 = next((w for w in 小 if '其餘' in 字的用處(w)), '')
@@ -178,8 +293,18 @@ def 補(句: str, 底: list, 行們: list) -> tuple:
     if (誰拿了 := _大家拿了一些(句, 底, 行們)):
         return ([誰拿了], '每個人拿了幾個沒說')
     少 = next((d for d in 語.取欄(底, '字') if d['原字'].lower() in _說不準 - {'some', 'couple'} and d['位'] and (句[:int(d['位'])].lower().split()[-1:] not in (['as'], ['how'], ['so'], ['too'], ['the'], ['very'], ['not']))), None)
+    if (拆 := _後面沒有了(句, 底))[0]:
+        return 拆
+    if (完 := _全給掉(句, 底, 行們))[0]:
+        return 完
+    if (無 := _一個也沒有(句, 底, 行們)):
+        return ([無], '說的是前面那種東西，0 個')
+    if (分 := __import__('概念.合起來平分', fromlist=['補']).補(句, 底, 行們))[0]:
+        return 分
     if (放 := _放進去(句, 底, 行們))[0]:
         return 放
+    if (拿 := _那一批的幾成(句, 底, 行們))[0]:
+        return 拿
     if 少 and (not 句.endswith('?')) and any((k for _, k in _種們(底)[:1])):
         起 = int(少['位'])
         return ([句[:起 - 2 * (句[max(起 - 2, 0):起] == 'a ')] + 'some' + 句[起 + len(少['原字']):]], '還了（找到）幾個沒說')
@@ -289,6 +414,10 @@ def 沒成(句: str, 整句: str, 底: list) -> str:
     from 大類小類 import 是一種
     詞 = {d['號']: d for d in 語.取欄(底, '詞')}
     代 = {d['號'] for d in 語.取欄(底, '代')}
+    if (合 := __import__('概念.合起來平分', fromlist=['沒動']).沒動(底)):
+        return 合
+    if (留 := _留在手上(底)):
+        return f'{_留}{留}'
     if 句.endswith('?') or _寫了幾個(底):
         return ''
     for r in 語.取欄(底, '角'):
@@ -300,7 +429,7 @@ def 沒成(句: str, 整句: str, 底: list) -> str:
         return ''
     if any((k in ('還', '找到', '拿回來') and d['情形'] in ('沒做', '不能', '還沒') for d, k in 種們)) or 'none' in 字們 | {d['原字'].lower() for d in 語.取欄(底, '數')}:
         return '沒做成，東西沒有換手'
-    後 = 語.取欄(接基本行.基本行(整句.partition(' but ')[2]), '動') if any((d['原形'] in ('try', 'want', 'attempt') for d, _ in 種們)) else []
+    後 = 語.取欄(接基本行.基本行(整句.partition(' but ')[2]), '動') if ' but ' in 整句 and any((d['原形'] in ('try', 'want', 'attempt') for d, _ in 種們)) else []
     return '試了沒成，東西沒有換手' if any((d['情形'] in ('沒做', '不能') or d['原形'] in ('refuse', 'close', 'fail', 'decline') for d in 後)) else ''
 _問 = (('還欠', re.compile('(?i)^how many (?P<物>[a-z ]+?) (?:does|do|did|will) (?P<誰>[A-Za-z ]+?) (?:still |now )?(?:owe|owes) (?P<主人>[A-Za-z ]+?)(?: now)?\\?$')), ('還欠', re.compile('(?i)^how many (?P<物>[a-z ]+?) (?:(?:does|do|did) (?P<誰>[A-Za-z ]+?) (?:still )?(?:have to|need to)|(?:must|should) (?P<誰二>[A-Za-z ]+?)(?: still)?) (?:give back|return|hand back|bring back)(?: to (?P<主人>[A-Za-z ]+?))?(?: now)?\\?$')), ('還欠', re.compile("(?i)^how many of (?P<主人>[A-Za-z]+)'s (?P<物>[a-z ]+?) (?:does|do|did) (?P<誰>[A-Za-z ]+?) (?:still )?have(?: left| now)?\\?$")), ('還欠', re.compile('(?i)^how many (?P<物>[a-z ]+?) (?:does|do|did) (?P<誰>[A-Za-z ]+?) (?:still )?have (?:out|checked out|on loan|borrowed)(?: now)?\\?$')), ('還了', re.compile('(?i)^how many (?P<物>[a-z ]+?) did (?P<誰>[A-Za-z ]+?) (?:return|give back)(?: to (?P<主人>[A-Za-z ]+?))?(?: in all| altogether| in total)?\\?$')), ('淨花', re.compile('(?i)^how (?:much(?: money)?|many dollars) did (?P<誰>[A-Za-z ]+?) (?:spend|pay)(?: on [a-z ]+?)? (?:in the end|after the refund|after all)\\?$')), ('淨花', re.compile('(?i)^how (?:much|many dollars) did the [a-z ]+? (?:end up costing|cost)(?: (?P<誰>him|her|them|[A-Z][a-z]+))? ?(?:in the end|after the refund)?\\?$')), ('沒找到', re.compile('(?i)^how many (?P<物>[a-z ]+?) (?:are|were) (?:still )?(?:missing|lost)(?: now)?\\?$')))
 

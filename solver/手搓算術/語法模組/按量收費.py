@@ -32,6 +32,8 @@ class _表:
         self.費名 = ''
         self.剩 = []
         self.價, self.量, self.費, self.付 = ([], [], [], [])
+        動詞 = {m[1]: m[2] for x in 行們 if isinstance(x, str) and (m := re.match('\\(源 (\\S+) \\S+ 句\\d+ (\\S+) ', x))}
+        賣的 = {f[4] for f in self.事 if f[0] == '率' and self._是錢(f[5]) and self._是數(f[6])}
         有費 = any((f[0] == '附加' for f in self.事))
         self.店 = {f[3] for f in self.事 if f[0] == '做率'}
         for f in self.事:
@@ -44,6 +46,10 @@ class _表:
             elif f[0] == '附加' and f[5] == '差' and self._是數(f[6]):
                 self.費名 = self.字(f[4]).lower()
                 self.費.append((F(f[6]), F(str(next((x[2] for x in f if isinstance(x, list) and x[:2] == ['性質', '含']), 0)).strip('"'))))
+            elif f[0] == '找錢' and self._是數(f[5]):
+                self.付.append(F(f[5]))
+            elif f[0] == '移轉' and f[5] in 賣的 and self._是數(f[6]) and ('外' in f[3:5]) and (動詞.get(f[1]) in ('use', 'order', 'want', 'need') or 動詞.get(f[1]) in 查.動作是('買')):
+                self.量.append((f[4] if f[3] == '外' else f[3], _原(self.字(f[5])), F(f[6]), 動詞[f[1]]))
             elif f[0] == '率' and self._是錢(f[5]) and self._是數(f[3]) and (not self._是數(f[6])):
                 self.付.append(F(f[3]))
             elif f[0] == '移轉' and f[3] == '外' and (str(f[6]) == '1') and any((g[0] == '率' and g[4] == f[5] and self._是數(g[3]) for g in self.事)):
@@ -53,6 +59,13 @@ class _表:
             elif any((self._是數(x) or self._是錢(x) for x in f[3:])):
                 self.剩.append(f)
 
+    def 一趟的(self, 問句: str):
+        from 大類小類 import 屬於
+        事 = [x for x in self.價 if any((屬於(x[0].split()[-1], k) for k in ('act', 'event', 'travel')))]
+        if len(self.價) == 2 and len(事) == 1 and (not self.付) and (not self.量) and re.search(f'(?i)\\bhow (?:many|long|far)\\b', 問句):
+            self.價.remove(事[0])
+            self.付.append(事[0][1])
+
     def 字(self, o) -> str:
         return self.提過[o].字 if isinstance(o, str) and o in self.提過 else str(o)
 
@@ -61,7 +74,7 @@ class _表:
 
     @staticmethod
     def _是錢字(字) -> bool:
-        return _原(字) in ('dollar', 'cent')
+        return _原(字) in ('dollar', 'cent', '$')
 
     @staticmethod
     def _是數(x) -> bool:
@@ -79,9 +92,11 @@ def _看問句(問句: str, 單: str) -> tuple:
     行們 = 基本.讀(問句)
     取 = lambda 種: 語.取欄(行們, 種)
     詞, 動們, 字們 = ({d['號']: d for d in 取('詞')}, 取('動'), {w.lower() for w in re.findall('[A-Za-z]+', 問句)})
-    if len((問 := 取('問'))) != 1 or 字們 & {'each', 'per', 'every', 'average', 'left', 'change', 'more', 'less', 'before', 'without', 'than', 'percent'}:
+    if len((問 := 取('問'))) != 1 or 字們 & {'each', 'per', 'every', 'average', 'left', 'more', 'less', 'before', 'without', 'than', 'percent'}:
         return ('', [], 0)
     目 = 詞.get(問[0]['什麼'], {})
+    if 'change' in 字們:
+        return ('找', [], len([d for d in 取('數') if re.search('\\d', d['值'])]))
     數們 = [d for d in 取('數') if re.search('\\d', d['值']) and d['原字'].lower() not in ('a', 'an', 'the', 'one')]
     說的 = []
     for d in 數們:
@@ -101,6 +116,7 @@ def 答(描述: list, 問句: str, 行們: list, 回條們=()):
     if any((re.search('\\d', d['原句']) for d in 語.取欄(行們, '不懂'))):
         return None
     表 = _表(行們)
+    表.一趟的(問句)
     if len(表.價) != 1 or 表.剩 or len(表.費) > 1:
         return None
     單, 每 = 表.價[0]
@@ -118,11 +134,15 @@ def 答(描述: list, 問句: str, 行們: list, 回條們=()):
             用的 = [x for x in 用的 if x[0] in 問誰]
         量們 = [(x[1], x[2]) for x in 用的] + 說的
         做的 = {x[3] for x in 用的}
-        if not 量們 or 表.付 or len({x[0] for x in 用的}) > 1 or (len(量們) > 1 and (費 or 說的 or (len(做的) > 1 and 用的[0][0] not in 表.店))):
+        if not 量們 or len(表.付) != (要 == '找') or len({x[0] for x in 用的}) > 1 or (len(量們) > 1 and (費 or 說的 or (len(做的) > 1 and 用的[0][0] not in 表.店))):
             return None
         倍們 = [_幾倍(單位, 單) for 單位, _ in 量們]
         if None in 倍們:
             return None
         共 = sum((n * 倍 for (_, n), 倍 in zip(量們, 倍們)), F(0))
         值, 式 = (每 * max(共 - 含, F(0)) + 費, f'{每} × ({共} － {含}) ＋ {費}')
+        if 要 == '找':
+            if 表.付[0] < 值:
+                return None
+            值, 式 = (表.付[0] - 值, f'{表.付[0]} － ({式})')
     return {'判': '答', '答': 值, '因': '', '選': [語.行('選', '按量收費', 式, f'每 {單} {每}，先收 {費}，含 {含}', 我)], '表': f'一共 ＝ {式}', '問行們': []}

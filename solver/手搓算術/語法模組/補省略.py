@@ -18,6 +18,9 @@ _助 = {'is', 'are', 'was', 'were', 'has', 'have', 'had', 'will', 'can', 'does',
 _後補 = {'away', 'back', 'home', 'off', 'out', 'up', 'on', 'in', 'down', 'all', 'some', 'half', 'it', 'them', 'more', 'one-half', 'part'}
 _不是物 = {'more', 'fewer', 'less', 'times', 'percent', 'of', 'and', 'or', 'but', 'than', 'as', 'years', 'year', "o'clock", 'am', 'pm'}
 _非主 = {'whenever', 'wherever', 'as', 'after', 'before', 'if', 'when', 'while', 'because', 'since', 'until', 'although', 'though', 'once', 'for', 'in', 'on', 'at', 'from', 'over', 'of', 'during', 'by', 'with', 'find', 'how', 'what', 'each', 'every', 'then', 'later', 'next', 'to', 'as', 'both', 'all', 'some'}
+
+def 是動詞尾巴(字: str) -> bool:
+    return 字 in _後補 and 字 in ('away', 'back', 'out', 'up', 'off', 'down')
 _量形 = {'long', 'tall', 'wide', 'deep', 'high', 'old', 'heavy', 'apart', 'away'}
 _接 = re.compile('(?P<接>, and then |, and later |,? and then |,? and later |, and |, but |, then | and | but |, while | while |; |, )')
 

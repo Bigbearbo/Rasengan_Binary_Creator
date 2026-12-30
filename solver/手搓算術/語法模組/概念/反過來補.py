@@ -54,6 +54,8 @@ def 補(題: str, 果: dict, 查, 還缺: list | None=None, 小問=False) -> dic
         return None
     if not 有數的 or len(有數的) > 最多幾筆:
         return None
+    if len(有數的) == 1 and '(性質' in 有數的[0] and ('(性質' in 那格) and (_格(那格)[0] == _格(有數的[0])[0]) and (有數的[0].partition('(性質')[2] != 那格.partition('(性質')[2]):
+        return None
     if _格(那格)[0] == '做量' and (not any((_是事實(x) and _格(那格)[5] in x for x in 行們))):
         import 文法部件
         if not {*文法部件.型別(_格(那格)[5])} & {'度量', '時間', '錢'}:

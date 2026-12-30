@@ -167,7 +167,10 @@ def 沒說過(題: str) -> str:
     事們 = [g for g in 全 if g['什麼'] == q['什麼']]
     時 = [None if q['靜'] and _還在(g['何時'], q['何時']) else 比何時(q['何時'], g['何時']) for g in 事們]
     if 時 and all((x is False for x in 時)) and (not any((_提過時候(s, q['何時']) for s in 身))):
+        import 那段幾天
         from 概念 import 一列數第幾個
+        if any((那段幾天.在那幾天裡(句, 問) for 句 in 身)):
+            return ''
         if 一列數第幾個.說得出那格(題):
             return ''
         return f"何時：問的是 {'、'.join(sorted(q['何時']))}，題目說的都是別的時候"

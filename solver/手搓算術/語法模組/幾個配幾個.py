@@ -242,7 +242,7 @@ def _裝滿的就是有(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
     文 = ' '.join(身)
     們 = [*_裝滿幾份.finditer(文)]
-    if len(們) != 1 or 題.count(文) != 1 or re.search('(?i)\\b(?:fill|filled|empty|full)\\b', 問 + 文[們[0].end():]):
+    if len(們) != 1 or 題.count(文) != 1 or re.search('(?i)\\b(?:fill|filled|empty|full)\\b|\\b' + 字式('收場時還在的') + '\\b', 問 + 文[們[0].end():]):
         return 題
     m = 們[0]
     if not re.search(f"(?i)\\b(?:{_每}) {_樣}{re.escape(_原形(_末(m['份'])))}\\b", 文) or not re.search(f"(?i)\\b(?:{_每}) {_樣}{re.escape(_原形(_末(m['份'])))} (?:has|holds?|contains?|can hold) {_數}\\b|\\b{_數} {_樣}[a-z]+ (?:in|on|{_寫率}) (?:{_每}) ", 文):

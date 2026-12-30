@@ -16,11 +16,12 @@ def _是補的(行們: list) -> set:
 
 def 沒接上(行們: list, 問行們: list, 表: str='') -> str:
     from fractions import Fraction
-    from 問的跟算的 import 連到
+    from 問的跟算的 import 用幾次, 連到
     補 = _是補的(行們)
     用 = 連到(表)[0] if 補 and 表 else set()
+    次 = 用幾次(表) if 補 and 表 else {}
     問那裡 = any(('那裡' in x for x in 問行們 if isinstance(x, str) and x.startswith('('))) or any((d.get('填了') == '那裡' for d in 語.取欄([x for x in 問行們 if isinstance(x, str)], '填')))
-    別筆 = lambda v, 這: any((isinstance(y, str) and y != 這 and re.match('\\((?!源)\\S+ S', y) and (v in y.rstrip(')').split()[3:]) for y in 行們))
+    別筆 = lambda v, 這: 0 < sum((isinstance(y, str) and y != 這 and bool(re.match('\\((?!源)\\S+ S', y)) and (v in y.rstrip(')').split()[3:]) for y in 行們)) >= 次.get(Fraction(v), 0)
     乘過 = lambda 句, v: any((d['原句'] == 句 and f'＝{v}×' in str(d['補的']) for d in 語.取欄([x for x in 行們 if isinstance(x, str)], '拆')))
     if 補 and (not 問那裡):
         原 = _句們(行們)

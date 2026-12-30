@@ -273,6 +273,10 @@
    "How many seats are there?"
   ],
   [
+   "^What (?:is|was) (?P<誰的>his|her|their) (?P<總>total |combined )?score\\?$",
+   "How many points {去誰} score{總尾}?"
+  ],
+  [
    "^What (?:are|is|were|was) (?P<誰的>his|her|their) (?P<總>total )?(?:earnings|pay|wages?)(?P<尾>(?: (?:for|per|each|in) [^?]+)?)\\?$",
    "How much {助誰} earn{尾}{總尾}?"
   ],

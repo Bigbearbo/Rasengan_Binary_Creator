@@ -28,6 +28,7 @@ def _第三(v):
     if r[1] in ('過', '分') and r[0] != v:
         return v
     return 詞形.動詞變化(r[0]).get('三')
+單數主詞的動詞 = _第三
 
 def _分給(s: str) -> list | None:
     m = re.match(f"^(?P<頭>On|In|During|For|Over) the (?P<哪>first|last|next) (?P<k>\\d|{_幾式}) (?P<時>days|weeks|months|years|hours|games|tests|rounds|trips),? (?P<前>[A-Za-z][A-Za-z' ]*?) {_列} (?P<物>[a-z]+(?: [a-z]+)?)(?P<尾>(?: {_介}.*)?)$", s)

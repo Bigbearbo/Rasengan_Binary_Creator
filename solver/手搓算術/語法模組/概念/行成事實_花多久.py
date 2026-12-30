@@ -70,7 +70,7 @@ def 讀(寫, 誰或什麼) -> bool:
     號, 時, 多久 = 花
     別動 = [k for k in 料.動 if k != 號]
     主 = [x for x in 料.誰(號, '主') if x not in 別動 and (x not in 料.代 or 料.代[x]['原字'].lower() != 'it')]
-    if len(別動) > 1 or len(主) > 1 or any((x in 料.代 for x in 主)):
+    if len(別動) > 1 or len(主) > 1 or any((x in 料.代 or x not in 料.詞 for x in 主)):
         return False
     做 = 別動[0] if 別動 else None
     假動 = None

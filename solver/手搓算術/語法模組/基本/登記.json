@@ -786,7 +786,94 @@
   "ratio"
  ],
  "用處": {
+  "做事多拿的": [
+   "tip",
+   "bonus",
+   "commission"
+  ],
+  "一個都沒有": [
+   "none"
+  ],
+  "不是在說多少的動作": [
+   "be",
+   "cover",
+   "fill",
+   "occupy",
+   "live",
+   "stay",
+   "rest",
+   "sit",
+   "lie",
+   "follow",
+   "face",
+   "spread",
+   "overlap",
+   "overflow",
+   "crowd"
+  ],
+  "說是多少錢的動作": [
+   "sell",
+   "retail",
+   "go"
+  ],
+  "標多少錢的動作": [
+   "tag",
+   "price",
+   "mark",
+   "list",
+   "value",
+   "label",
+   "sell",
+   "offer",
+   "advertise",
+   "set"
+  ],
+  "量和價錢的名字": [
+   "tag",
+   "price",
+   "cost",
+   "fee",
+   "weight",
+   "mass",
+   "label"
+  ],
+  "價錢的名字": [
+   "cost",
+   "price"
+  ],
+  "待在那裡的動作": [
+   "sit",
+   "stand",
+   "lie",
+   "rest",
+   "hang",
+   "perch",
+   "lean",
+   "stay",
+   "wait",
+   "float",
+   "graze",
+   "remain"
+  ],
+  "待在那裡容易讀錯的": [
+   "rest",
+   "graze"
+  ],
   "說明": "小字拿來做什麼（； 派 視窗opus8號 收成一份）。部件問 基本/查.py 的 用處()、數是()、修是()，不自己比字。加一個字只加在這裡。一個字可以有兩種用處（more），看句子決定。",
+  "號碼會算的": [
+   "page",
+   "grade",
+   "level",
+   "floor",
+   "chapter",
+   "step",
+   "lesson",
+   "round",
+   "stop",
+   "problem",
+   "question",
+   "number"
+  ],
   "每一個": [
    "each",
    "every",
@@ -1211,6 +1298,58 @@
   "找回的錢": [
    "change"
   ],
+  "收錢的人": [
+   "老闆",
+   "老闆娘",
+   "店員",
+   "店家",
+   "收銀員",
+   "售貨員",
+   "櫃檯"
+  ],
+  "用了幾個": [
+   "use",
+   "put",
+   "need"
+  ],
+  "把容器裝滿": [
+   "fill",
+   "pack",
+   "stuff"
+  ],
+  "拿錢出來": [
+   "拿",
+   "拿出",
+   "掏出",
+   "帶",
+   "用"
+  ],
+  "拿出去付": [
+   "付",
+   "付給",
+   "付出"
+  ],
+  "鈔票硬幣": [
+   "鈔票",
+   "紙鈔",
+   "硬幣",
+   "銅板"
+  ],
+  "鈔票的量詞": [
+   "張",
+   "枚"
+  ],
+  "一個一個數": [
+   "individual",
+   "single",
+   "separate"
+  ],
+  "付帳": [
+   "結帳",
+   "付錢",
+   "付帳",
+   "付款"
+  ],
   "回來": [
    "back"
   ],
@@ -1330,6 +1469,25 @@
    "spill",
    "drip",
    "evaporate"
+  ],
+  "成批的": [
+   "supply",
+   "inventory",
+   "load",
+   "shipment",
+   "delivery",
+   "stockpile",
+   "pile",
+   "heap"
+  ],
+  "弄清楚的動作": [
+   "know",
+   "learn",
+   "determine",
+   "calculate",
+   "figure",
+   "find",
+   "discover"
   ],
   "淨多出來": [
    "add",

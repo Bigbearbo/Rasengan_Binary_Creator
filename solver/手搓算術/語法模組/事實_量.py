@@ -42,7 +42,7 @@ class 量(一種):
             return None
         if 看.角色(f) == '定價':
             return ('那裡', '說的是定價')
-        有的人 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] for p, o in [*看.帳格(g), *事實_容量.當作有(g, 看)] if 填.get(o, o) == 填.get(f[4], f[4]) and 填.get(p, p) in 看.帳.提過}
+        有的人 = {填.get(p, p): g[1] for g in 看.帳.事實 if g[1] != f[1] and (not __import__('事實_份').只是動手的(g, 看)) for p, o in [*看.帳格(g), *事實_容量.當作有(g, 看)] if 填.get(o, o) == 填.get(f[4], f[4]) and 填.get(p, p) in 看.帳.提過}
         if f[5] == 'x' and 看.角色(f) == '剩下' and (吃的 := self._出過(f, 看)) and (主 := self._被吃掉的那堆(f, 看, 吃的)):
             return (主, '吃的人自己沒有，剩的是說過有的那個人的')
         if f[5] == 'x' and len((一起 := [p for p in self._出過(f, 看) if '+' in p])) == 1:
@@ -219,9 +219,11 @@ class 量(一種):
     def 整理(self, 事們, 要, 看):
         import 幾種加起來
         import 弄完的樣子
+        from 概念 import 一堆裡的
         import 事實_份
         import 換成元
         事們 = 事實_份.那一份另外用(事們, 要, 看)
+        要 = 一堆裡的.問那一堆(事們, 要, 看)
         事們, 要 = 幾種加起來.整理(事們, 要, 看)
         事們, 要 = 弄完的樣子.整理(事們, 要, 看)
         return (平分剩的(事們, 要, 看) or 換成元.換(事們, 要, 看), _就是那種堆(事們, 要, 看))

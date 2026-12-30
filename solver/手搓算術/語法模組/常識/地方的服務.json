@@ -9,6 +9,127 @@
   "在身上": "true＝就在他身上（口袋、皮夾），不是寄放",
   "限領": "一次最多領多少；空＝沒說。長尾，先留位置（：不要以為錢是你的就一定領的出來）"
  },
+ "透支限制": {
+  "透支": [
+   "overdraft",
+   "overdrafts"
+  ],
+  "無": [
+   "no"
+  ],
+  "任一": [
+   "any"
+  ],
+  "部分": [
+   "some",
+   "certain",
+   "selected",
+   "specific",
+   "most"
+  ],
+  "範圍介詞": [
+   "for",
+   "on",
+   "in",
+   "at"
+  ],
+  "問戶頭": [
+   "balance",
+   "account",
+   "bank"
+  ],
+  "是": [
+   "is",
+   "are"
+  ],
+  "條件": [
+   "if",
+   "when",
+   "assuming",
+   "given"
+  ],
+  "附帶": [
+   "without",
+   "unless",
+   "except",
+   "until"
+  ],
+  "對象": [
+   "on",
+   "for",
+   "at",
+   "in"
+  ],
+  "情態": [
+   "may",
+   "must",
+   "can"
+  ],
+  "不定": [
+   "to"
+  ],
+  "被動透支": [
+   "overdrawn"
+  ],
+  "負債": [
+   "debt",
+   "debts",
+   "loan",
+   "loans",
+   "liability",
+   "liabilities",
+   "owe",
+   "owes",
+   "owed",
+   "card"
+  ],
+  "問差": [
+   "change",
+   "changed",
+   "difference",
+   "decrease",
+   "increase",
+   "fell",
+   "rose"
+  ],
+  "透支動作": [
+   "overdraw"
+  ],
+  "不能": [
+   "cannot",
+   "can't"
+  ],
+  "被": [
+   "be"
+  ],
+  "發生": [
+   "made",
+   "used",
+   "incurred"
+  ],
+  "禁止動作": [
+   "forbids",
+   "prohibits",
+   "disallows"
+  ],
+  "允許動作": [
+   "allow",
+   "permit"
+  ],
+  "禁止": [
+   "forbidden",
+   "prohibited",
+   "disallowed"
+  ],
+  "否定": [
+   "not",
+   "never"
+  ],
+  "允許": [
+   "allowed",
+   "permitted"
+  ]
+ },
  "地方": {
   "銀行戶頭": {
    "叫": [

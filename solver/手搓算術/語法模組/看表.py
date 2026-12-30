@@ -252,4 +252,18 @@ class 看來源:
                 在 = [p for p in 起們 if p <= x.位]
                 出 |= 日 if not 在 or 在[-1] == 我 else set()
         return 出 | {鐘 for 格, _, 字 in self.文們(f) if 格 == '依' and (鐘 := 鐘點(字))}
+
+def 只問一處(行們: list, 數=None) -> bool:
+    填 = {d['代號']: d['填了'] for d in 語.取欄(行們, '填')}
+    們 = [_換(f, 填) for f in 事實們([x for x in 行們 if str(x).startswith('(')])]
+    問 = [f for f in 們 if f[-1] == 'x']
+    有 = [f for f in 們 if f[0] == '量' and f[-1] != 'x']
+    if len(問) != 1 or 問[0][0] != '量' or any((f[0] not in ('量', '率') for f in 們)):
+        return False
+    處們 = {f[3] for f in 有}
+    哪句 = lambda f: f[1].split('.')[0]
+    這裡, 別處, 每份 = ({哪句(f) for f in 有 if f[3] == 問[0][3]}, {哪句(f) for f in 有 if f[3] != 問[0][3]}, {哪句(f) for f in 們 if f[0] == '率'})
+    if 每份 & 別處 and (not 每份 & 這裡):
+        return False
+    return 問[0][3] in 處們 and len(處們) > 1 and ('那裡' not in 處們) and (not any((str(f[5]) == str(數) and f[3] == 問[0][3] for f in 有)))
 換 = _換

@@ -304,6 +304,15 @@ def 切好(題: str) -> list:
     句 = [x.strip() for x in 題文正規.切句(__import__('re').sub('\\b(Mr|Mrs|Ms|Dr)\\. ', '\\1 ', 題))]
     return 句 if 句 and 句[-1].endswith('?') and (sum((x.endswith('?') for x in 句)) == 1) else []
 
+def _各做各的(行們: list) -> bool:
+    詞 = {d['號']: d['原形'] for d in 語.取欄(行們, '詞')}
+    數的 = {d['跟'] for d in 語.取欄(行們, '數') if d['值'].isdigit() and int(d['位'] or 0) >= 0 and (d['怎麼跟'] == '幾個')}
+    主 = {d['號']: d['誰'] for d in 語.取欄(行們, '角') if d['角色'] == '主' and d['誰'] in 數的 and (d['誰'] in 詞)}
+    動 = {d['號']: d['原形'] for d in 語.取欄(行們, '動') if d['原形'] not in ('be', 'have')}
+    有受 = {d['號'] for d in 語.取欄(行們, '角') if d['角色'] == '受'}
+    對 = [(詞[誰], 誰, 動[v]) for v, 誰 in 主.items() if v in 動 and v in 有受]
+    return any((a[0] == b[0] and a[1] != b[1] for i, a in enumerate(對) for b in 對[:i]))
+
 def 答(題: str) -> tuple:
     句 = 切好(題)
     if not 句:
@@ -312,6 +321,8 @@ def 答(題: str) -> tuple:
     import 接基本行
     from .試算_連乘 import 切成
     底 = 切成(題)[1] if 接基本行.中文題(題) else [群.兩種算一群(英文補格.就是那幾個(list(基本.讀(x)))) for x in 句]
+    if any((_各做各的(x) for x in 底[:-1])):
+        return (None, '一句裡兩群各做各的，不是一群裡的一份', [])
     行們 = 群.讀全(底[:-1])
     if not 行們:
         return (None, '不歸它', 行們)

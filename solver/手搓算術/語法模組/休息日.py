@@ -12,6 +12,10 @@ _每天 = '(?: every day| each day| daily|(?: a| per) day)'
 _除外 = re.compile(f"(?P<留>{_每天}*),? {_或(_詞['除外'])} (?:on )?(?:every )?{_日們}(?P<後>.*)$")
 _休息 = re.compile(f"(?:^(?P<主>[A-Z][A-Za-z' ]*?)|,? (?:and|but)(?: (?:it|he|she|they))?) (?:{_或(_詞['休息在前'])} (?:on )?(?:every )?{_日們}|{_或(_詞['休息在後'])} {_日們.replace('?P<日>', '?P<日二>')} off)(?P<後>.*)$")
 _只在 = re.compile(f'(?P<留>{_每天}*),?(?: only)? (?:on |from |every )(?:every )?{_日們}(?: only)?(?P<後>.*)$')
+日名 = _日
+
+def 幾天(日: str) -> int:
+    return _幾天(日)
 
 def _幾天(日: str) -> int:
     日 = re.sub('^the ', '', 日)

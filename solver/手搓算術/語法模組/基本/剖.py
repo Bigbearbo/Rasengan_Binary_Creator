@@ -86,6 +86,10 @@ def _剖好(句: str):
     if (人 := _形容詞是那個人(原)) is not None:
         新文 = _剖好(''.join(((_替['人'][1] if t.i == 人 else t.text) + t.whitespace_ for t in 原)))
         原 = _抄(原, 新文, list(range(len(原)))) or 原
+    if (動 := _助動後的過去(原)) is not None:
+        新文 = _剖好(''.join((('make' if t.i == 動 else t.text) + t.whitespace_ for t in 原)))
+        if (好 := _抄(原, 新文, list(range(len(原))))):
+            return 好
     if (場 := _形容詞是那件事(原)) is not None:
         新文 = _剖好(''.join((('party' if t.i == 場 else t.text) + t.whitespace_ for t in 原)))
         if (好 := _抄(原, 新文, list(range(len(原))))):
@@ -254,6 +258,10 @@ def _換名字(原):
     新文 = 骨架._剖(''.join((換.get(t.i, t.text) + t.whitespace_ for t in 原)))
     return _抄(原, 新文, list(range(len(原)))) if len(新文) == len(原) else None
 
+def _說多大(字: str) -> bool:
+    import 尺寸句
+    return 字 in 尺寸句.說尺寸的字('形')
+
 def _有幾個(t) -> bool:
     return any((c.i < t.i and (c.dep_ == 'nummod' or c.text.lower() in ('a', 'an')) for c in t.children))
 
@@ -378,6 +386,8 @@ def _兩個受詞(文):
             改[後.i], 改[t.i], 改[t.i - 1] = ((物.i, 'n' + t.dep_[1:]), (後.i, 'amod'), (後.i, 'nummod'))
         if t.pos_ == 'NUM' and t.dep_ == 'attr' and any((c.text.lower() == 'times' for c in t.children)) and ((形 := next((c for c in t.children if c.dep_ == 'amod' and c.i > t.i), None)) is not None):
             改[t.i], 改[形.i] = ((形.i, 'npadvmod'), (物.i, 'acomp'))
+        if t.dep_ == 'advmod' and (是 := (物.head if 物.pos_ == 'ADV' else 物)).lemma_ == 'be' and (t.i > 是.i + 2) and ((位 := 文[t.i - 1]).pos_ == 'NOUN') and (位.head in (是, 物, t)) and (文[t.i - 2].pos_ == 'NUM') and (文[t.i - 2].head == 位) and _說多大(t.text.lower()):
+            改[t.i], 改[位.i], 性[t.i] = ((是.i, 'acomp'), (t.i, 'npadvmod'), ('ADJ', 'JJ'))
         if t.pos_ == 'NUM' and t.dep_ == 'dobj' and (文[t.i + 1:t.i + 3].text.lower() == 'times as') and (t.i + 3 < len(文)) and (文[t.i + 3].dep_ == 'advmod') and (文[t.i + 3].head == 物):
             改[t.i] = (t.i + 3, 'npadvmod')
         if t.pos_ == 'NUM' and t.dep_ == 'dobj' and (t.i + 2 < len(文)) and (文[t.i + 1].text.lower() in ('more', 'fewer')) and (文[t.i + 2].dep_ == 'npadvmod') and (文[t.i + 2].head == 物) and (文[t.i + 1].head == 文[t.i + 2]):
@@ -727,6 +737,13 @@ def _形容詞是那個人(原):
     import 文法部件
     from 詞網帳 import wn
     return next((t.i for t in 原[1:-1] if t.pos_ == 'ADJ' and t.text.islower() and (原[t.i - 1].pos_ == 'DET') and (原[t.i + 1].pos_ in ('VERB', 'AUX')) and (原[t.i + 1].tag_ in ('VBZ', 'VBD')) and (not wn.synsets(t.text, 'a')) and (文法部件.主型(t.text) == '人')), None)
+
+def _助動後的過去(原):
+    助 = next((t.i for t in 原 if t.text.lower() in ('do', 'does', 'did', 'will', 'can') and any((x.pos_ in ('NOUN', 'PROPN', 'PRON') for x in 原[:t.i]))), None)
+    if 助 is None or 原[-1].text != '?':
+        return None
+    後 = [t for t in 原[助 + 1:] if t.pos_ == 'VERB']
+    return 後[0].i if 後 and 後[0].tag_ in ('VBD', 'VBN') and (後[0].text.lower() == 'lay') and ([t.text.lower() for t in 原[:2]] in (['how', 'many'], ['how', 'much'])) else None
 
 def _形容詞是那件事(原):
     from 詞網帳 import wn

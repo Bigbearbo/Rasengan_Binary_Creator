@@ -1,0 +1,13 @@
+{
+ "說明": "概念/每次一樣多.py 的字。後面跟著的那段只說每次一樣多，沒有新的數",
+ "尾巴": [
+  ",? (?:[a-z]+ing )?(?:the|an) (?:same|equal) (?:number|amount)(?: of [a-z]+(?: [a-z]+)?)? (?:each|every|per) (?P<段>[a-z]+)",
+  ",? at (?:the same|a steady|a constant|an even) (?:rate|pace)",
+  " (?:equally|evenly)"
+ ],
+ "一樣多": [
+  "equally",
+  "evenly"
+ ],
+ "那幾天": "(?:(?:on|in|during) )?each (?:one )?of (?:those|these|the)(?: next| last| other| remaining)?(?: [0-9]+| [a-z]+)? (?P<段>[a-z]+)(?=\\?$)"
+}

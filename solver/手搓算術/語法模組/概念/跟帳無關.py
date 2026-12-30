@@ -126,6 +126,7 @@ def _旁枝們(句: str, 別處: str) -> list:
     幹 = lambda w: 詞形.動詞原形(w.lower()) or 詞形.單(w)
     別 = {幹(w) for w in re.findall('[A-Za-z]+', 別處)}
     地方介 = {'in', 'on', 'at', 'inside'}
+    不能拿 = {'of', 'including', 'excluding', 'except', 'besides', 'without', 'counting'}
     出 = []
     for t in 剖(句):
         段 = sorted(t.subtree, key=lambda x: x.i) if t.dep_ in _旁枝的角 else []
@@ -138,6 +139,10 @@ def _旁枝們(句: str, 別處: str) -> list:
             continue
         頭 = t.head
         if 頭.pos_ == 'NOUN' and ({'時間', '錢', '度量'} & {*型別(頭.text.lower())} or (t.dep_ != 'appos' and any((c.dep_ == 'det' and c.text.lower() in ('the', 'these', 'those') for c in 頭.children)))):
+            continue
+        if t.text.lower() in 不能拿 or 段[0].text.lower() in 不能拿:
+            continue
+        if any((x.text.lower() == 'back' for x in 段)) and 別 & {'back', 'return'}:
             continue
         又提 = any((幹(x.text) in 別 for x in 段 if len(x.text) > 3 and x.pos_ in ('NOUN', 'PROPN', 'VERB', 'ADJ')))
         if 又提 != (t.dep_ == 'acl' and t.tag_ == 'VBN' and (len(段) == 1)):
@@ -244,6 +249,8 @@ def 沒選的價(描述們: list, 問句: str) -> dict:
         別 = [x for k, x in enumerate(們) if k != i] + [問]
         錢們 = [d for d in 料.數 if 料.詞.get(d['跟'], {}).get('型別') == '錢']
         if len(錢們) < 2 or any((_可能說全部(x) for x in 別)):
+            continue
+        if __import__('概念.收費', fromlist=['幾筆']).幾筆(描述們[i]):
             continue
         賣 = {r['誰'] for r in 料.角 if r['角色'] == '主'}
         們的 = sorted((d for h, d in 料.詞.items() if h not in 賣 and d['型別'] != '時間'), key=lambda d: int(d['位']))

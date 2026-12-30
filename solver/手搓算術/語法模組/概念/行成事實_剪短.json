@@ -1,0 +1,89 @@
+{
+ "說明": "行成事實_剪短.py 用的字（視窗opus3號 12-30）。剪＝剪的人不變短，被剪的那一樣變短；用掉＝只在後面寫 of it 才歸這裡。",
+ "剪": [
+  "cut",
+  "trim",
+  "saw",
+  "snip",
+  "slice",
+  "chop",
+  "shave",
+  "clip",
+  "tear",
+  "break"
+ ],
+ "用掉": [
+  "use",
+  "take",
+  "sell",
+  "need",
+  "remove"
+ ],
+ "掉": [
+  "off",
+  "away",
+  "down"
+ ],
+ "從": [
+  "of",
+  "from",
+  "off"
+ ],
+ "又": [
+  "more",
+  "extra",
+  "additional"
+ ],
+ "接著": [
+  "then",
+  "next",
+  "later",
+  "afterward"
+ ],
+ "冠": [
+  "the",
+  "his",
+  "her",
+  "its",
+  "their",
+  "that",
+  "this"
+ ],
+ "一個": [
+  "a",
+  "an",
+  "one",
+  "another"
+ ],
+ "代": [
+  "he",
+  "she",
+  "they",
+  "it",
+  "we",
+  "i",
+  "you"
+ ],
+ "頭尾": [
+  "end",
+  "top",
+  "bottom",
+  "side",
+  "front",
+  "back",
+  "length"
+ ],
+ "不是真的做": [
+  "not",
+  "never",
+  "can",
+  "could",
+  "wants",
+  "want",
+  "plans",
+  "if",
+  "each",
+  "every",
+  "to"
+ ]
+}

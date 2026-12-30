@@ -32,7 +32,7 @@ def _是年(看, 物) -> bool:
     return 物 in 看.提過 and 看.提過[物].類 == '時間' and (看.提過[物].字.lower() in ('year', 'years'))
 
 class _歲數類(一種):
-    說有多少, 看同問, 分單複, 整句歸我 = (True, True, False, True)
+    說有多少, 看同問, 分單複, 整句歸我, 看幾個人 = (True, True, False, True, True)
 
     def 可寫(self, 文們):
         return {_無, '現在', '往前', '往後', '同時', '年份', '那時', *(['1'] if any((格 == '倍' and re.match('(?i)as ', 字) for 格, _, 字 in 文們)) else ())}

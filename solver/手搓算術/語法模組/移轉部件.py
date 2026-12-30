@@ -20,7 +20,17 @@ from 讀者寫行 import 一句, 數字
 
 def 是收錢的(字: str) -> bool:
     from 思考迴圈_價目 import _收錢人
-    return bool(re.fullmatch(_收錢人, 字, re.I))
+    return bool(re.fullmatch(_收錢人, 字, re.I)) or 字 in 用處的字('收錢的人')
+
+def 一張多少(行們) -> dict:
+    查 = 查行(行們)
+    付 = {v['號'] for v in 查.動們 if v['原形'] in (*用處的字('拿錢出來'), *用處的字('拿出去付'))}
+    出 = {}
+    for r in 查.全部('角'):
+        物 = 查.卡.get(r['誰'], {})
+        if r['角色'] == '每' and 查.型別(r['號']) == '錢' and any((n['值'].isdigit() for n in 查.數.get(r['誰'], []))) and (物.get('原形') in 用處的字('鈔票硬幣') or (物.get('線索') in {f'量詞 {x}' for x in 用處的字('鈔票的量詞')} and any((q['號'] in 付 and q['角色'] == '受' and (q['誰'] == r['誰']) for q in 查.全部('角'))))):
+            出[r['誰']] = r['號']
+    return 出
 
 def 一定有對方(原形: str) -> bool:
     return 原形 in 字['一定有對方']
@@ -146,7 +156,7 @@ class 句料(查行):
         super().__init__(行們)
         self.同一趟: set = set()
         self.編 = {號: d for 號, 組 in self.數.items() for d in 組 if d['怎麼跟'] == '編號'}
-        self.有面額 = {號 for 號, 組 in self.數.items() if self.卡.get(號, {}).get('原形') in 鈔票() and any((d['怎麼跟'] == '修' for d in 組))}
+        self.有面額 = {號 for 號, 組 in self.數.items() if self.卡.get(號, {}).get('原形') in 鈔票() and any((d['怎麼跟'] == '修' for d in 組))} | {*一張多少(行們)}
         self.數 = {號: [d for d in 組 if d['怎麼跟'] != '編號' and (not (d['怎麼跟'] == '修' and self.卡.get(號, {}).get('原形') in 鈔票()))] for 號, 組 in self.數.items()}
 
     def 名(self, 號, 誰的=False) -> tuple:
@@ -177,12 +187,12 @@ class 句料(查行):
             兩頭[0] = ['沒寫']
         if 兩頭[0] and (not 兩頭[1]) and (self.類.get(號) == '移動') and {v['原形'], *(m['修'] for m in self.修.get(號, []))} & {*字['往這裡來']}:
             兩頭[1] = ['沒寫']
-        if any((們 != ['沒寫'] and (len(們) != 1 or (self.型別(們[0]) in 不是地方的 or (not self.型別(們[0]) and (not self.是人(們[0])))) or any((n['值'] != '1' for n in self.數.get(們[0], [])))) for 們 in 兩頭)) or 兩頭[0] == 兩頭[1]:
+        if any((們 != ['沒寫'] and (len(們) != 1 or (self.型別(們[0]) in 不是地方的 and (not (self.型別(們[0]) == '不明' and any((n['怎麼跟'] == '編號' and n['跟'] == 們[0] for n in 語.取欄(self.行們, '數'))))) or (not self.型別(們[0]) and (not self.是人(們[0])))) or any((n['值'] != '1' for n in self.數.get(們[0], [])))) for 們 in 兩頭)) or 兩頭[0] == 兩頭[1]:
             return None
         受 = self.誰(號, '受')
-        物們 = 受 if 受 and (v['原形'] == 'move' or 'transport' in self.據.get(號, '')) else [] if 受 else [x for x in self.誰(號, '主') if x != '空']
+        物們 = 受 if 受 and (v['原形'] == 'move' or (self.誰(號, '主') == ['空'] and self.誰(號, '從') and self.誰(號, '到')) or 'transport' in self.據.get(號, '')) else [] if 受 else [x for x in self.誰(號, '主') if x != '空']
         有數 = [n for x in 物們 for n in self.數.get(x, []) if n['怎麼跟'] in ('幾個', '其中') and (n['值'] not in 沒說死 or (n['值'] in ('some', 'several') and n['怎麼跟'] == '幾個'))]
-        return (物們[0], *兩頭[0], *兩頭[1]) if len(物們) == len(有數) == 1 and self.型別(物們[0]) not in ('時間', '度量', '錢') else None
+        return (物們[0], *兩頭[0], *兩頭[1]) if len(物們) == len(有數) == 1 and (self.型別(物們[0]) not in ('時間', '度量', '錢') or (self.型別(物們[0]) == '度量' and self.誰(物們[0], '內'))) else None
 
     def 放著(self, 號) -> bool:
         if self.類.get(號) in ('移動', '做', '不明') and any((self.數.get(x) for x in self.誰(號, '受'))) and any((r['角色'] == '從' and r['依據'].lower() in ('of', 'out of', 'off') and (self.型別(r['誰']) in 裝得下) for r in self.角.get(號, []))):
@@ -196,9 +206,16 @@ class 句料(查行):
         if v['原形'] in 用處的字('把多的錢還回去') and v['情形'] not in ('不能', '沒做') and (len((拿錢 := (到 if self.類.get(號) in 失的類 else 主))) == 1) and (拿錢[0] != '空') and (len((錢 := [x for x in 受 if 錢的(x)])) == 1):
             數 = self.數[錢[0]][0]
             return 語.行('找錢', 拿錢[0], 錢[0], '', 數['值'], 號, f"{數['原字']}@{數['位']}", '移轉') if 數['值'] == 'x' or re.fullmatch('\\d+(\\.\\d+)?(/\\d+)?', 數['值']) else ''
+        if v['原形'] in 用處的字('把多的錢還回去') and 主 and (主[0] != '空') and 是收錢的(self.字(主[0])) and (not 到) and (len((錢 := [x for x in 受 if 錢的(x)])) == 1) and re.fullmatch('x|\\d+(\\.\\d+)?', self.數[錢[0]][0]['值']):
+            數 = self.數[錢[0]][0]
+            return 語.行('找錢', '', 錢[0], '', 數['值'], 號, f"{數['原字']}@{數['位']}", '移轉')
         if v['情形'] not in ('發生', '沒說') or len(主) != 1 or 主[0] == '空':
             return ''
-        if (錢 := ([x for x in 帶 if 錢的(x)] if v['原形'] == 'pay' else [x for x in 受 if 錢的(x)] if len(到) == 1 and 是收錢的(self.字(到[0])) and (self.類.get(號) in 失的類) else [])):
+        if len((錢 := [x for x in 受 if 錢的(x)])) == 1 and v['原形'] in 用處的字('拿錢出來') and any((w['位'] and int(w['位']) > int(v['位']) and (self.類.get(w['號']) == '用錢換進來' or w['原形'] in 用處的字('付帳')) and (self.誰(w['號'], '主') == 主) for w in self.動們)):
+            格 = ('付', self.數[錢[0]][0])
+        elif len(錢) == 1 and 錢[0] in self.有面額 and (v['原形'] in 用處的字('拿出去付')):
+            格 = ('付', self.數[錢[0]][0])
+        elif (錢 := ([x for x in 帶 if 錢的(x)] if v['原形'] == 'pay' else [x for x in 受 if 錢的(x)] if len(到) == 1 and 是收錢的(self.字(到[0])) and (self.類.get(號) in 失的類) else [])):
             格 = ('付', self.數[錢[0]][0])
         elif self.類.get(號) in ('拿到', '有') and (錢 := [x for x in 受 if len(self.數.get(x, [])) == 1 and (找回(x) or (錢的(x) and any((找回(y) for y in self.誰(號, '處')))))]):
             格 = ('找', self.數[錢[0]][0])

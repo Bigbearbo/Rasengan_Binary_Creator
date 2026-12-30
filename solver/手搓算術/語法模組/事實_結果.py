@@ -38,13 +38,13 @@ def 項們(要, 看):
         for f, 樣2, 數 in 同:
             有[樣2] = (數, f[1])
         手上 = [f for f in 看.帳.事實 if f[0] == '量' and str(f[5]) != 'x' and (('全部',) == tuple((x for _, x in 結果.哪一種(卡['全部'][0], 看.叫(看.換(f[4], 看.帳.填)) if 看.換(f[4], 看.帳.填) in 看.提過 else '無') if _ == 事)))]
-        if 手上 and 事 == '考題' and (len(手上) == 1) and ('全部' not in 有) and (看.換(手上[0][3], 看.帳.填) != 問[0]):
+        if 手上 and 事 == '考題' and (len(手上) == 1) and ('全部' not in 有):
             有['全部'], 手上 = ((str(手上[0][5]), 手上[0][1]), [])
             同.append(手上)
         if len(有) != len(同) and (們 := [(f, 數) for f, 樣2, 數 in 同 if 樣2 == '全部']) and (len(同) - len(們) == len(有) - 1) and _不同天([f for f, _ in 們], 看) and all((數.isdigit() for _, 數 in 們)):
             有['全部'] = (str(sum((int(數) for _, 數 in 們))), '+'.join((f[1] for f, _ in 們)))
             同 = [*有]
-        if 樣 != '全部' and 樣 in 有 and ('全部' in 有) and (not 手上) and (len(有) == len(同)) and all((數.isdigit() and int(數) <= int(有['全部'][0]) for 數, _ in 有.values())):
+        if 樣 in 有 and (樣 != '全部' or sum((樣2 == '全部' for _, 樣2, _ in 原同)) == 1) and ('全部' in 有) and (not 手上) and (len(有) == len(同)) and all((數.isdigit() and int(數) <= int(有['全部'][0]) for 數, _ in 有.values())):
             return (事, 樣, 有)
         全天 = {d for f, 樣2, _ in 原同 if 樣2 == '全部' for d in 看.哪天(f)}
         if any((樣2 != '全部' and (d := {*看.哪天(f)}) and (d != 全天) for f, 樣2, _ in 原同)) and 全天 and (樣 not in 有):
@@ -79,10 +79,10 @@ class 結果(一種):
         if 問 == '天對不上':
             raise 分不清(題目沒說('說的不是同一天，那天一共幾次沒說'))
         數 = {k: Fraction(v) for k, (v, _) in 有.items()}
-        if 問 == '全部':
-            return (str(sum(數.values())), '')
         if 問 in 有:
             return (str(數[問]), '')
+        if 問 == '全部':
+            return (str(sum(數.values())), '')
         卡 = 果.表()['事'][事]
         if (三 := 卡.get('要說')) and 三 not in 有 and (問 in 卡['一定有']) and (not _說了沒別的(看)):
             raise 分不清(題目沒說(f'有沒有{三}，沒說'))

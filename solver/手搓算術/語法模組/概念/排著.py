@@ -40,6 +40,18 @@ class _句:
     def 頭尾(self) -> bool:
         return {'first', 'last'} <= self.原
 
+    def 切成段(self) -> bool:
+        return bool(self.有('切') and self.有('切出來的')) and any((d['依據'] == 'into' for d in 語.取欄(self.底, '角')))
+
+    def 在說(self, k: int, 們) -> bool:
+        for 片們 in (self.片[k + 1:], self.片[:k][::-1]):
+            for p in 片們:
+                if p.種 == '數' or (p.種 == '動' and p.原 != 'be'):
+                    break
+                if p.原 in 們:
+                    return True
+        return False
+
     def 接(self, k: int) -> object:
         return self.片[k + 1] if k + 1 < len(self.片) else None
 
@@ -58,6 +70,8 @@ def _哪種(句: _句, k: int) -> tuple:
             return ('一刀', '', 單)
         if 類 not in ('長度', '時間'):
             return ('', '', '')
+        if 類 == '長度' and 句.切成段():
+            return ('一段長' if 句.在說(k, 表['切出來的']) else '全', '', 單)
         接著 = 片[k + 2].原 if k + 2 < len(片) else ''
         if 前 == 'each' and 接著 in 表['數後面說多長']:
             return ('', '', '')
@@ -105,7 +119,7 @@ def 讀(句: str, 底: list) -> list:
         頭 = '只有一頭' if 'only' in 這.原 else '兩頭都沒有' if 這.沒 else '兩頭都有'
     elif '距' in 種們 and 這.中間 and ('every' in 這.原) and ('them' in 這.原):
         頭 = '兩頭都沒有'
-    圈 = {'circle', 'circular'} & 這.原 or ('around' in 這.原 and 這.有('圍著的東西'))
+    圈 = {'circle', 'circular', 'loop', 'closed'} & 這.原 or ('around' in 這.原 and 這.有('圍著的東西'))
     樣 = [*(['排著'] if 這.有('排著') else []), *(['一圈'] if 圈 else []), *(['隔著'] if 這.隔著() else []), *([頭] if 頭 else [])]
     if not {*樣} - {'兩頭都有', '兩頭都沒有', '只有一頭'} and (not {*種們} - {'個', '相鄰'}):
         return []
@@ -156,11 +170,17 @@ def 補(行們: list, 回條們=()) -> list:
         單[d['種']] = d['單']
 
     def 好(值, 怎) -> list:
-        return [語.行('補好', '求間隔', str(值), 怎, 我)] if 值 > 0 else 不會('算出來不是正的')
+        return [語.行('補好', '求間隔', str(值), 怎, 我)] if 值 > 0 or (值 == 0 and 問 == '刀') else 不會('算出來不是正的')
     問 = 求['問']
+    if '一段長' in 有 and '切段' not in 有 and ('全' in 有) and (問 == '刀' or (問 == '全' and '一刀' in 有)):
+        if 單['一段長'] != 單['全']:
+            return 不會('單位不一樣')
+        if (段 := (有['全'] / 有['一段長'])).denominator != 1:
+            return 不會('剪不剛好，剩下那截算不算，沒說')
+        有 = {'切段': 段, **({'一刀': 有['一刀']} if 問 == '全' else {})}
     if '切段' in 有:
-        刀 = 有['切段'] - 1
-        if 問 == '刀' and set(有) == {'切段'}:
+        刀 = 有['切段'] - (0 if '一圈' in 樣 else 1)
+        if 問 == '刀' and {'切段'} <= set(有) <= {'切段', '全'}:
             return 好(刀, f"{有['切段']} 段要切 {刀} 刀")
         if 問 == '全' and set(有) == {'切段', '一刀'} and (求['單'] in ('', 單['一刀'])):
             return 好(刀 * 有['一刀'], f"{刀} 刀 × {有['一刀']}")

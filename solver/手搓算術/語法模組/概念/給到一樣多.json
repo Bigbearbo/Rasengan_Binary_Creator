@@ -1,9 +1,10 @@
 {
- "說明": "概念/給到一樣多.py 的說法表：做到（until、so that…）兩邊一樣多。接＝把後半接上來的字；齊＝後半在說兩邊一樣多；齊於＝後半在說 他 跟 某人 一樣多。多一種說法加一行。視窗opus7號 12-30",
+ "說明": "概念/給到一樣多.py 的說法表：做到（until、so that…）兩邊一樣多。接＝把後半接上來的字；齊＝後半在說兩邊一樣多；齊於＝後半在說 他 跟 某人 一樣多。多一種說法加一行。<一樣>、<名> 用 一樣多.json 的（同一個概念只放一份）。視窗opus7號 12-30",
+ "看": "\\b(?:they (?:now |both |each )*have \\d+|both have \\d+|same|equal|equally|even|identical|matching|as many|as much)\\b",
  "代": {
-  "〈一樣〉": "(?:(?:exactly |precisely )?(?:the same|equal|an equal|an identical|identical|matching)(?: (?:number|amount|quantity|count|total)s?)?)",
+  "〈一樣〉": "(?:(?:exactly |precisely )?(?:<一樣>|(?:the same|equal|an equal|an identical|identical|matching)(?: totals?)?))",
   "〈兩邊〉": "(?:they|both(?: of them| [a-z]+)?|the two(?: of them| [a-z]+)?|each(?: of them| [a-z]+)?|everyone|everybody|〈名〉 and 〈名〉|the [a-z]+s|(?:the )?(?:two|both) (?:of )?(?:the )?[a-z]+)",
-  "〈名〉": "[A-Z][a-z]+",
+  "〈名〉": "<名>",
   "〈副〉": "(?:both |each |all |now |then |will |would |can |finally |end up |do )*",
   "〈有〉": "(?:have|has|had|having|hold|holds|held|contain|contains|contained|own|owns|get|gets|got)",
   "〈是〉": "(?:are|is|were|was|be|become|becomes|became)",

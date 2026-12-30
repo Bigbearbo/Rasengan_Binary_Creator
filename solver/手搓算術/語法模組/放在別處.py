@@ -37,7 +37,59 @@ def _問哪裡(問: list, 帳, 行們: list, 問行們: list) -> tuple:
     代 = {d['號'] for d in 語.取欄(底, '代')}
     return ('身上', '') if any((d['角色'] == '帶' and d['誰'] in 代 for d in 語.取欄(底, '角'))) else ('沒說', '')
 
-def 重排(表上: list, 問: list, 帳, 行們: list, 問行們: list, 源們: dict):
+def 禁透支(題: str) -> bool:
+    import 載入
+    表 = 載入.表('常識/地方的服務.json')['透支限制']
+
+    def 不准(前):
+        return bool(前) and (前[-1] in 表['不能'] or (len(前) >= 2 and 前[-2] in 表['情態'] and (前[-1] in 表['否定'])))
+    略下一段 = False
+    for 段 in re.finditer('([^.!?;,:]+)([.!?;,:]|$)', 題.lower()):
+        字 = 段[1].split()
+        if 略下一段:
+            略下一段 = False
+            continue
+        if not 字 or (段[2] == '?' and 字[0] in 表['是'] and (not any((x in 表['條件'] for x in 字)))):
+            continue
+        if any((x in 表['附帶'] for x in 字)):
+            continue
+        if 字[0] in 表['部分']:
+            continue
+        if 字[0] in 表['條件'] and (not any((x in 表['無'] or x in 表['透支'] or x in 表['透支動作'] for x in 字[1:3]))):
+            略下一段 = 段[2] == ','
+            continue
+        if any((a in 表['範圍介詞'] and b in 表['部分'] for a, b in zip(字, 字[1:]))):
+            continue
+        for i, 詞 in enumerate(字):
+            前, 後 = (字[:i], 字[i + 1:])
+            if 詞 in 表['透支動作']:
+                if 不准(前) or (i >= 3 and 前[-3] in 表['否定'] and (前[-2] in 表['允許']) and (前[-1] in 表['不定'])):
+                    return True
+            if 詞 in 表['被動透支'] and i and (前[-1] in 表['被']) and 不准(前[:-1]):
+                return True
+            if 詞 not in 表['透支']:
+                continue
+            if not 後 or 後[0] in 表['對象']:
+                if 前 and 前[-1] in 表['無'] and (i == 1):
+                    return True
+                動詞前段 = 前[:-1] if 前 and 前[-1] in 表['任一'] else 前
+                if 動詞前段 and 動詞前段[-1] in 表['禁止動作'] and (len(動詞前段) < 2 or 動詞前段[-2] not in 表['否定']):
+                    return True
+                if len(動詞前段) >= 2 and 動詞前段[-2] in 表['否定'] and (動詞前段[-1] in 表['允許動作']):
+                    return True
+            if 後 and 後[0] in 表['是']:
+                後 = 後[1:]
+            if not 後:
+                continue
+            if 後[0] in 表['禁止'] or (len(後) >= 2 and 後[0] in 表['否定'] and (後[1] in 表['允許'])):
+                return True
+            if 前 and 前[-1] in 表['無'] and (後[0] in 表['允許']):
+                return True
+            if len(後) >= 3 and 不准(後[:1]) and (後[1] in 表['被']) and (後[2] in 表['發生']):
+                return True
+    return False
+
+def 重排(表上: list, 問: list, 帳, 行們: list, 問行們: list, 源們: dict, 題: str=''):
     角色 = lambda f: str(源們[f[1]][4]).split('·退')[0].partition('·')[2] if f[1] in 源們 else ''
     if any((角色(f) == '提' and f[3] == '外' for f in 表上 if f[0] == '移轉')):
         第幾句 = lambda f: int(re.match('\\D*(\\d+)', f[1])[1])
@@ -45,7 +97,7 @@ def 重排(表上: list, 問: list, 帳, 行們: list, 問行們: list, 源們: 
         新 = [[*f[:3], *盒(f), *f[4:]] if f[0] == '移轉' and 角色(f) == '提' and (f[3] == '外') and (len(盒(f)) == 1) else f for f in 表上]
         if 新 != 表上 and (not any((角色(f) in ('存', '提') and '外' in f[3:5] for f in 新 if f[0] == '移轉'))):
             return (新, 問, set(), None)
-    果 = _重排(_花錢買(表上, 問), 問, 帳, 行們, 問行們, 源們)
+    果 = _重排(_花錢買(表上, 問), 問, 帳, 行們, 問行們, 源們, 題)
     沒定 = [f for f in 表上 if f[0] == '移轉' and 角色(f) in ('存', '提') and ('外' in f[3:5])]
     return 果 or ('存到哪裡、從哪裡提的，這樣問還排不出來' if 沒定 else None)
 
@@ -63,7 +115,7 @@ def _花錢買(表上: list, 問: list) -> list:
         出.append(f)
     return [f for f in 出 if f[1] not in 付過]
 
-def _重排(表上: list, 問: list, 帳, 行們: list, 問行們: list, 源們: dict):
+def _重排(表上: list, 問: list, 帳, 行們: list, 問行們: list, 源們: dict, 題: str=''):
     import 螺旋語 as 語
     from 事實種類 import 題目沒說
     提過 = 帳.提過
@@ -103,7 +155,7 @@ def _重排(表上: list, 問: list, 帳, 行們: list, 問行們: list, 源們:
         return None
     主, = 主們
     try:
-        return _排(那些, 表上, 問, 主, 範圍, 認(問處) if 問處 else '', 在, 認, 是地方, 角色, 提過, 物, 行們)
+        return _排(那些, 表上, 問, 主, 範圍, 認(問處) if 問處 else '', 在, 認, 是地方, 角色, 提過, 物, 行們, 題)
     except LookupError as e:
         return 題目沒說(str(e.args[0]))
 
@@ -116,7 +168,7 @@ def _別人存的(f: list, 行們: list, 提過: dict) -> bool:
     的 = {d['代號']: d['值'].lower() for d in 語.取欄(行們, '歸') if d['哪種'] == '誰的'}
     return f[4] in 的 and f[3] in 提過 and (提過[f[3]].類 == '人') and (提過[f[3]].字.lower() != 的[f[4]])
 
-def _排(那些, 表上, 問, 主, 範圍, 問處, 在, 認, 是地方, 角色, 提過, 物, 行們):
+def _排(那些, 表上, 問, 主, 範圍, 問處, 在, 認, 是地方, 角色, 提過, 物, 行們, 題):
     身, 裡, 新 = (None, {}, [])
     本來在 = [bool(f[1] in 在 and (是地方(在[f[1]]) or 是地方(f[3]))) for f in 那些 if f[0] == '量' and f[3] == 主]
     兩邊都說 = True in 本來在 and False in 本來在 and any((_服務(提過, k, 物).get('可以負') for k in 在.values()))
@@ -192,6 +244,8 @@ def _排(那些, 表上, 問, 主, 範圍, 問處, 在, 認, 是地方, 角色, 
                 if 誰 not in 裡 and (數 < 0 or (範圍 == '餘額' and 誰 == 問處)):
                     raise LookupError(f'{提過[誰].字} 裡本來有幾個，沒說')
                 裡[誰] = 裡.get(誰, F(0)) + 數
+                if 裡[誰] < 0 and 禁透支(題) and _服務(提過, 誰, 物).get('可以負'):
+                    raise LookupError(f'{提過[誰].字} 不夠，不能透支')
                 if 裡[誰] < 0 and (not _服務(提過, 誰, 物).get('可以負')):
                     raise LookupError(f'{提過[誰].字} 裡不夠')
         if 身 is not None and 身 < 0:
@@ -247,10 +301,16 @@ def 有存進去(句們: list) -> bool:
     表 = 載入.表('概念/行成事實_放著.json')
     return any((d['原形'].lower() in (*表['一定是存進去'], *表['一定是拿回來']) for s in 句們 for d in 語.取欄(基本.讀(s), '動')))
 
-def 舊路分不出(題: str) -> str:
+def 舊路分不出(題: str, 答=None) -> str:
     import re
     import 題文正規
     *身, 問 = 題文正規.切句(題) or ['']
+    if str(答).strip().startswith('-') and 禁透支(題) and 有存進去(身):
+        import 載入
+        表 = 載入.表('常識/地方的服務.json')['透支限制']
+        問字 = set(re.findall('[a-z]+', 問.lower()))
+        if 問字.intersection(表['問戶頭']) and (not 問字.intersection(表['負債'])) and (not 問字.intersection(表['問差'])):
+            return '戶頭不夠，題目禁止透支'
     if not re.search(_問的範圍, 問, re.I) or not 有存進去(身):
         return ''
     return '存進去、提出來的還是他的，問一共要分開算，還沒讀懂'

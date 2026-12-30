@@ -263,7 +263,7 @@ def _光說長(行們: list) -> list:
     elif 是 and 角 in ('樣', '量'):
         if any((r['依據'] == '前面那個名詞' and r['角色'] == '主' for r in 查.角[動])):
             return []
-        種 = '高' if 查.是人(主) else '沒說'
+        種 = '高' if 查.是人(主) else next((r['依據'] for r in 查.角[動] if r['角色'] == '樣' and r['誰'] == '沒寫' and (r['依據'] != '沒寫')), '沒說')
     elif 角 in ('受', '量') and (not 查.會走(主, 動)) and 查.佔著(動):
         種 = '沒說'
     else:

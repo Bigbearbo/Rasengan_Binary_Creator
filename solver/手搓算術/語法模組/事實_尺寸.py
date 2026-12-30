@@ -273,6 +273,8 @@ def 會改大小(動) -> bool:
     from 詞網帳 import wn
     import 補空格
     義 = [s for 字 in dict.fromkeys((補空格.動詞原形(動.lower()), 動.lower())) for s in wn.synsets(字, 'v')[:2]]
+    if 義 and 義[0].lexname() == 'verb.creation' and (not _變大小 & {x.name() for p in 義[0].hypernym_paths() for x in p}):
+        return False
     return not 義 or any((s.lexname() in ('verb.change', 'verb.weather') or _變大小 & {x.name() for p in s.hypernym_paths() for x in p} for s in 義))
 
 class _有尺寸(一種):
@@ -303,7 +305,7 @@ class _有尺寸(一種):
             候 = _候選(self.哪一類(空, f), [g for g in 看.帳.事實 if g[1].split('.')[0] == 句 and int(g[1].split('.')[1]) < int(f[1].split('.')[1])], 看)
         if not 候 and f[0] == '佔' and (not 空['原字']) and ('x' not in f):
             return ('外', '沒有哪塊地可以佔，說的是它自己多大')
-        if not 候 and 空['原字'].split('@')[0].lower() in ('it', 'its') and (len((只 := self.剛講的一件(int(句[1:]), 看))) == 1):
+        if not 候 and (空['原字'].split('@')[0].lower() in ('it', 'its') or (f[0] == '尺寸' and f[4] == '邊' and (not 空['原字']))) and (len((只 := self.剛講的一件(int(句[1:]), 看))) == 1):
             return {空['代號']: [(只[0], '前一句只講了這一件有大小的東西')]}
         if not 候:
             return (None, f"{空['代號']} 補不上：{空['原字'] or '沒寫'}（前面沒有這種東西的尺寸）")
@@ -324,6 +326,8 @@ class _有尺寸(一種):
         return list(dict.fromkeys((x.號 for x in 前 if x.類 not in ('人', '組織', '單位', '地方') and (not x.多) and (法._單數(x.字.lower().split()[-1]) in 法._體面 | 法._圖形名.keys()))))
 
     def 變成(self, f, 看):
+        if (整條 := _要剪的那條(f, 看)):
+            return [整條]
         return [f] if 看.問 and f[0] == '尺寸' and (f[4] == '長') and ('+' in str(f[3])) and ('合計' in 看.帳.問法) else super().變成(f, 看)
 
     def 找(self, 要, 事們, 看):
@@ -539,7 +543,7 @@ class _換寫:
         形 = 形狀的邊.是形狀(_全名(self.看, 號, f)) or 形
         if re.fullmatch('[a-z]', 頭):
             首 = _全名(self.看, 號, f).split()[0].lower()
-            形 = 法._圖形名.get(首) or ('長方' if 首 in 法._體面 and 首 not in 法._詞['體'] else None)
+            形 = 法._圖形名.get(首) or ('正方' if 格 == {'邊'} and 首 not in 法.說尺寸的字('多邊') else '長方' if 首 in 法._體面 and 首 not in 法._詞['體'] else None)
         if 形 in (None, '長方') and 頭 not in 法._體面 and (頭 not in 法._圖形名) and (len(格 & {'長', '寬', '高'}) > 1):
             形 = '箱' if {'長', '寬', '高'} <= 格 else '長方'
         if 頭 not in 法._圖形名 and 形 is None and (號 in self.圓的):
@@ -547,7 +551,7 @@ class _換寫:
         if 頭 not in 法._圖形名 and 形 in (None, '長方'):
             if '周長' in 格 and '高' not in 格 and 格 & {'長', '寬'}:
                 形 = '片'
-            elif 格 == {'邊'} and 形 is None and (頭 not in 法._詞['體']) and (頭 not in 法._詞['多邊']):
+            elif 格 == {'邊'} and 形 is None and (頭 not in 法._詞['體'] or 頭 in 法.說尺寸的字('平的體')) and (頭 not in 法._詞['多邊']):
                 形 = '正方'
         舊 = 頭 in self.見 or (頭 == 'floor' and (not 格))
         self.這句.add(頭)
@@ -799,6 +803,8 @@ def _旁邊的事(要, 全, 看):
             continue
         if f[0] in _自己 or _水(f, 看) or (f[0] == '移轉' and f[3] == '外' and (str(看.換(f, 看.帳.填)[6]) == '1')):
             continue
+        if f[0] == '量' and str(f[5]) == '1' and any((g[0] == '尺寸' and g[3] == f[4] for g in 全)):
+            continue
         if f[0] == '量' and f[4] in 看.提過 and re.fullmatch('\\d+', str(f[5])) and (int(f[5]) > 1) and (len({g[3] for g in 全 if g[0] in ('尺寸', '尺寸比') and g[3] in 看.提過 and (_頭(看, g[3], g) == _頭(看, f[4]))}) == int(f[5])):
             continue
         for 號 in (x for x in 攤(f[3:]) if x in 看.提過):
@@ -905,6 +911,18 @@ def _跟別塊比(要, 全, 看):
     出 = 倍 * 值 + 差 if 別 == f[5:7] else (值 - 差) / 倍
     if 出 <= 0:
         raise 不接('變成負的')
+    return 出
+
+def _要剪的那條(f, 看) -> list:
+    import 換成問的單位
+    if 看.問 or f[0] != '尺寸' or f[4] != '長' or (not re.fullmatch('\\d+(?:[./]\\d+)?', str(f[6]))) or (len([g for g in 看.帳.事實 if g[0] == '尺寸' and 'x' not in 攤(g)]) != 1):
+        return []
+    分的 = {g[4] for g in 看.帳.事實 if g[0] == '裝載' and 看.角色(g) == '全裝' and (g[4] in 看.提過)}
+    倍 = 換成問的單位.倍(f[5].strip('"'), 看.叫(*分的)) if len(分的) == 1 else None
+    if not 倍 or any((g[0] == '量' and g[4] in 分的 for g in 看.帳.事實)):
+        return []
+    出 = ['量', f'{f[1]}條', f[2], '那裡', *分的, str(F(str(f[6])) * 倍)]
+    看.抄來源(f, 出, '持有')
     return 出
 
 def _剪成幾段(要, 全, 看):

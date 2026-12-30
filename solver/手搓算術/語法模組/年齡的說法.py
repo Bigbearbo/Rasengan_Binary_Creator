@@ -13,7 +13,7 @@ _是 = '(?:is|was|are|were|will be|turned|just turned|turns)(?: now| currently| 
 _倍 = f'(?:(?P<倍>{_個}) times|(?P<兩>twice|half|double))'
 _尾 = f'(?: (?:is|was|will be|are|were))?(?: (?:then|{_今}))?'
 _樣 = [(種, re.compile(樣)) for 種, 樣 in (('一大一小', f'one(?: of them)? is (?P<差>{_個}) years (?P<向>older|younger) than the other(?: one)?'), ('倍差', f'(?P<甲>{_人}) {_是} {_倍} as old as (?P<乙>{_人}) and (?P<差>{_個}) years (?P<向>older|younger) than (?P<丙>{_人}){_尾}'), ('幾倍', f'(?P<甲>{_人}) {_是} {_倍} (?:as old as|the age of) (?P<乙>{_人}?){_尾}'), ('幾倍', f"(?P<甲>{_人}) {_是} {_倍} (?P<乙>{_人}?)'s age"), ('差', f'(?P<甲>{_人}) {_是} (?P<差>{_個}) years? (?P<向>older|younger|senior|junior)(?: (?:than|to) (?P<乙>{_人}?){_尾})?'), ('差', f'(?P<甲>{_人}) was born (?P<差>{_個}) years? (?P<先後>before|after) (?P<乙>{_人})(?P<向>)'), ('差', f"(?P<甲>{_人})'s age exceeds (?P<乙>{_人})'s age by (?P<差>{_個})(?: years?)?(?P<向>)"), ('差', f'(?P<甲>{_人}) {_是} (?P<差>{_個})(?: years old)? when (?P<乙>{_人}) was born(?P<向>)'), ('差', f'(?:when|the year) (?P<乙>{_人}) was born,? (?P<甲>{_人}) was (?:already )?(?P<差>{_個})(?: years old)?(?P<向>)'), ('幾歲', f'(?P<甲>{_人}) {_是} (?:aged |at the age of )?(?P<數>{_個})(?: years old| years of age)?'), ('合計', f'(?:(?:the|their) )?(?:sum|total|combined age|total age|combined ages|sum total)(?: of (?P<們>.+?))?(?: right now| now)? (?:is|was|will be|equals|adds up to|comes to) (?P<數>{_個})(?: years(?: old)?)?'), ('合計', f"(?:together,? )?(?P<們>their ages|the ages of .+?|the two ages|the ages|.+?'s ages?|.+? together)(?: together| combined)? (?:add up to|sum to|sum up to|total|make|add to|are|have a sum of|come to)(?: a total of)? (?P<數>{_個})(?: years)?"), ('合計', f'(?:together,? )?(?P<們>they|(?:the )?(?:{_個} )?[a-z]+|.+? and .+?) have a (?:combined|total) age of (?P<數>{_個})(?: years)?'), ('一群', f'(?P<們>.+?) are(?: {_今})? (?P<串>{_個}(?:, {_個})*,? and {_個})(?: years old)?(?:,? respectively)?'))]
-_問 = [(種, re.compile(樣)) for 種, 樣 in (('出生時', f'how old was (?P<甲>{_人}) when (?P<乙>{_人}) was born'), ('幾歲', f'how (?:many years )?old (?:is|was|will) (?P<甲>{_人}?)(?: be)?'), ('幾歲', f"what (?:is|was|will be) (?P<甲>{_人})'s (?:current |present )?age"), ('幾歲', f'what (?:is|was|will be) the (?:current |present )?age of (?P<甲>{_人})'), ('合計', 'what (?:is|was|will be|will|would) (?:the|their) (?:sum|total|combined age|total age|combined ages)(?: of (?:all (?:\\w+ )?(?:of )?)?(?P<們>.+?))?(?: be)?'), ('合計', 'what (?:do|did|will) (?P<們>their ages) (?:add up to|sum to|total)'), ('合計', 'what (?:is|was|will be|will) the (?:sum|total) of all (?:\\w+ )?of (?P<們>their ages)(?: be)?'))]
+_問 = [(種, re.compile(樣)) for 種, 樣 in (('出生時', f'how old was (?P<甲>{_人}) when (?P<乙>{_人}) was born'), ('幾歲', f'how (?:many years )?old (?:is|was|will) (?P<甲>{_人}?)(?: be)?'), ('幾歲', f"what (?:is|was|will be) (?P<甲>{_人})'s (?:current |present )?age"), ('幾歲', f'what (?:is|was|will be) the (?:current |present )?age of (?P<甲>{_人})'), ('差幾歲', f'how (?:much|many years) (?P<向>older|younger) (?:is|was|will) (?P<甲>{_人}?)(?: be)?(?: than (?P<乙>{_人}?))?(?: be)?'), ('差幾歲', 'what (?:is|was|will be) the (?:age )?difference (?:between|in|of) their ages'), ('合計', 'what (?:is|was|will be|will|would) (?:the|their) (?:sum|total|combined age|total age|combined ages)(?: of (?:all (?:\\w+ )?(?:of )?)?(?P<們>.+?))?(?: be)?'), ('合計', 'what (?:do|did|will) (?P<們>their ages) (?:add up to|sum to|total)'), ('合計', 'what (?:is|was|will be|will) the (?:sum|total) of all (?:\\w+ )?of (?P<們>their ages)(?: be)?'))]
 _替 = {'twice': '2', 'double': '2', 'half': '1/2'}
 _假名 = ('Ann', 'Ben', 'Tom', 'Mia', 'Sam', 'Leo')
 
@@ -167,13 +167,81 @@ def _寫(件) -> str:
     句 = {'幾歲': f'{件.甲} {是} {件.數} years old', '幾倍': f'{件.甲} {是} {倍} as old as {件.乙}', '大': f'{件.甲} {是} {件.數} years older than {件.乙}', '小': f'{件.甲} {是} {件.數} years younger than {件.乙}', '合計': f"the total age of {', '.join(件.甲[:-1])} and {件.甲[-1]} {是} {件.數}" if 件.甲 and 是 == 'is' and all((x[:1].isupper() for x in 件.甲)) else f'the sum of their ages {是} {件.數}'}[件.種]
     return 大(頭 + 句 if 頭 else 句) + '.'
 
-def _一群的合計(題: str, 身: list, 問: str) -> str:
-    m = len(身) == 1 and (re.fullmatch(f'(?i)the (?:combined|total) age of ({_個}) [a-z]+ is ({_個})(?: years)?(?: {_今})?\\.', 身[0]) or re.fullmatch(f'(?i)({_個}) [a-z]+ have a (?:combined|total) age of ({_個})(?: years)?(?: {_今})?\\.', 身[0]))
-    q = re.fullmatch(f'(?i)what (?:was|will be|will) (?:their (?:combined|total) age|the (?:sum|total) of their ages)(?: be)? ({_時})\\?', 問)
-    if not m or not q or (not (時 := re.search(_個, q[1]))) or (not 0 < int(_數(m[1]) or 0) <= 10):
+def _群說的(句: str):
+    import 詞形
+    import 螺旋語 as 語
+    import 基本
+    if not (拿 := _拿時候(re.sub('(?i)\\bago\\b', 'ago', 句.rstrip('.?!')))):
+        return None
+    剩, 時 = 拿
+    行們 = 基本.讀(剩[:1].upper() + 剩[1:] + 句[-1])
+    詞們, 數們 = (語.取欄(行們, '詞'), 語.取欄(行們, '數'))
+    角們, 字們 = (語.取欄(行們, '角'), {d['原字'].lower() for d in 語.取欄(行們, '字')})
+    齡 = {d['號'] for d in 詞們 if d['原形'] in ('age', 'year', 'sum', 'total')}
+    人們 = [d for d in 詞們 if d['號'] not in 齡]
+    if any((d['型別'] not in ('人', '動物', '植物', '不明') for d in 人們)) or len({d['號'] for d in 語.取欄(行們, '動')}) != 1:
+        return None
+    名們 = [d['原字'] for d in 人們 if d['原字'][:1].isupper() and d['單複'] == '單']
+    if 人們 and (len(名們) != len(人們) or len(名們) < 2) and (len(人們) > 1 or 名們):
+        return None
+    群 = tuple(名們) or (詞形.幹(人們[0]['原字'].lower()) if 人們 else '')
+    每 = {w for d in 語.取欄(行們, '用處') if d['哪種'] in ('每一個', '全部') for w in [d['原字'].lower()]}
+    if 人們 and (not 名們) and (人們[0]['單複'] != '多') and ('each' not in 每):
+        return None
+    算 = [d for d in 數們 if re.fullmatch('\\d+|x', d['值']) and d['原字'].lower() not in ('a', 'an', 'the')]
+    幾們 = [int(d['值']) for d in 算 if 人們 and d['跟'] == 人們[0]['號'] and (d['值'] != 'x')]
+    值們 = [d['值'] for d in 算 if not (人們 and d['跟'] == 人們[0]['號'])]
+    幾 = len(名們) or (幾們 or [2 if 'both' in 每 else 0])[0]
+    合 = any((d['角色'] == '共' for d in 角們)) or any((d['修'].lower() in ('combined', 'total') and d['號'] in 齡 for d in 語.取欄(行們, '修'))) or any((d['原形'] == 'sum' for d in 詞們)) or any((d['原形'] == 'add' for d in 語.取欄(行們, '動')))
+    差 = 0 if not 時 else int(時[1] or 0) * (-1 if 時[0] == '前' else 1)
+    if 時 and (not 時[1]) or len(幾們) > 1 or len(值們) > 1:
+        return None
+    if any((d['修'].lower() == 'same' for d in 語.取欄(行們, '修'))) and (not 值們):
+        return {'群': 群, '幾': 幾, '說': '同歲', '數': '', '時': 差}
+    if not 值們:
+        if 句.endswith('?') and 合:
+            值們 = ['x']
+        else:
+            return {'群': 群, '幾': 幾, '說': '有', '數': '', '時': 差} if any((d['寫的'] == '那裡有' for d in 角們)) and 幾 and (not 齡) else None
+    if not 合 and 'old' not in 字們:
+        return None
+    return {'群': 群, '幾': 幾, '說': '合' if 合 else '各', '數': 值們[0], '時': 差}
+_代號 = (*_假名, 'Kim', 'Max', 'Eva', 'Dan', 'Amy', 'Jim', 'Lee', 'Zoe', 'Ian', 'Meg', 'Rob', 'Sue', 'Tim', 'Pam')
+
+def 一群人(題: str) -> str:
+    if not re.search('(?i)\\b(?:ages?|old)\\b', 題):
         return 題
-    變 = f"It {('decreased' if 'ago' in q[1] else 'increased')} by {_數(時[0])}."
-    return ' '.join([f'The number was {_數(m[2])}.', 變, *[f'Then {變[:1].lower()}{變[1:]}'] * (int(_數(m[1])) - 1), 'What is the number now?'])
+    *身, 問 = 題文正規.切句(題) or ['']
+    if not 身 or not 問.endswith('?') or len(身) > 3:
+        return 題
+    說們 = []
+    for 句 in [*身, 問]:
+        if not (說 := _群說的(句)):
+            return 題
+        說們.append(說)
+    *說們, 要 = 說們
+    群們 = {說['群'] for 說 in [*說們, 要] if 說['群']}
+    幾們 = {說['幾'] for 說 in [*說們, 要] if 說['幾']}
+    量們 = [說 for 說 in 說們 if 說['說'] in ('各', '合')]
+    if len(群們) != 1 or len(幾們) != 1 or len(量們) != 1 or (要['數'] != 'x') or (量們[0]['數'] == 'x') or ((幾 := 幾們.pop()) < 2):
+        return 題
+    群, 量 = (群們.pop(), 量們[0])
+    同歲 = any((說['說'] == '同歲' for 說 in 說們))
+    用過 = {*re.findall('[a-z]+', 題.lower())}
+    名們 = list(群) if isinstance(群, tuple) else [名 for 名 in _代號 if 名.lower() not in 用過][:幾]
+    if len(名們) < 幾 or (量['說'] == '合' and 要['說'] == '各' and (not 同歲)):
+        return 題
+    if 量['說'] == '合' and 量['時']:
+        if 要['時']:
+            return 題
+        量, 要 = ({**量, '時': 0}, {**要, '時': -量['時']})
+    時 = lambda n: () if not n else ('前' if n < 0 else '後', str(abs(n)))
+    頭 = [_寫(_件(*(('幾歲', 名, '') if 量['說'] == '各' else ('合計', tuple(名們), '')), 量['數'], 時(量['時']))) for 名 in (名們 if 量['說'] == '各' else 名們[:1])]
+    if 同歲 and 量['說'] == '合':
+        頭 = [f'{乙} is as old as {甲}.' for 甲, 乙 in zip(名們, 名們[1:])] + 頭
+    何時 = '' if not 要['時'] else f" {-要['時']} year{'s' * (要['時'] != -1)} ago" if 要['時'] < 0 else f" in {要['時']} year{'s' * (要['時'] != 1)}"
+    助 = 'is' if not 要['時'] else 'was' if 要['時'] < 0 else 'will'
+    return ' '.join([*頭, f"How old {助} {名們[0]}{' be' * (助 == 'will')}{何時 or ' now'}?" if 要['說'] == '各' else f"What {助 + ' be' * (助 == 'will')} the sum of their ages{何時}?"])
 
 def 照題(題: str) -> str:
     if not re.search('(?i)\\b(?:ages?|old|older|younger|born)\\b', 題):
@@ -181,21 +249,24 @@ def 照題(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
     if (m := re.fullmatch('(When .+?), (how old (?:will|was|were|would) [^,;]+)\\?', 問)):
         return ' '.join([*身, f'H{m[2][1:]} w{m[1][1:]}?'])
-    if (m := re.fullmatch('(?:If )?(.+)[,;] (?:then )?((?:what|how) [^,;]+\\?)', 問)):
+    if (m := re.fullmatch('(?:If )?(.+)[,;] (?:then )?((?:what|how) [^,;]+\\?)', 問)) and (not re.fullmatch(f'(?i){_時}', m[1])):
         身, 問 = ([*身, m[1] + '.'], m[2][:1].upper() + m[2][1:])
     if not 身 or not 問.endswith('?'):
         return 題
     展開 = []
     for 句 in 身:
-        m = re.fullmatch(f'([A-Z][a-z]+) and ([A-Z][a-z]+) are both ({_個}) years old[.]?', 句)
-        if m and m[1] != m[2]:
-            展開.extend((f'{人} is {m[3]} years old.' for 人 in (m[1], m[2])))
+        m = re.fullmatch(f'(?:Both )?(?P<列>[A-Z][a-z]+(?:, [A-Z][a-z]+)*,? and [A-Z][a-z]+) (?P<是>are|were)(?P<都> both| all| each)? (?P<幾>{_個})(?P<歲> years? old)?(?P<各> each)?(?P<今> now| today)?\\.?', 句)
+        名們 = re.split(',? and |, ', m['列']) if m else []
+        同 = re.fullmatch(f'(?P<甲>{_人}) (?P<是>is|was) the same age as (?P<乙>{_人})\\.', 句) or re.fullmatch(f'(?P<乙>[A-Z][a-z]+) and (?P<甲>[A-Z][a-z]+) (?:are|have) the same age\\.', 句)
+        if 同:
+            展開.append(f"{同['甲']} {同.groupdict().get('是') or 'is'} as old as {同['乙']}.")
+            continue
+        if m and (m['歲'] or m['都']) and (len({*名們}) == len(名們)):
+            展開.extend((f"{人} {('is' if m['是'] == 'are' else 'was')} {m['幾']} year{'s' * (m['幾'].lower() not in ('1', 'one'))} old{m['今'] or ''}." for 人 in 名們))
         else:
             展開.append(句)
     if 展開 != 身:
-        return ' '.join([*展開, 問])
-    if (新 := _一群的合計(題, 身, 問)) != 題:
-        return 新
+        return 照題(' '.join([*展開, 問]))
     本, 件們 = (_本(), [])
     本.原詞 = set(re.findall('[a-z]+', 題.lower()))
     本.句們, 本.兩個 = (身, bool(re.search('(?i)\\b(?:two|2) [a-z]+\\b', 題)))
@@ -211,12 +282,25 @@ def 照題(題: str) -> str:
         if not (m := re.fullmatch(樣.pattern, q[:1].lower() + q[1:])):
             continue
         g = m.groupdict()
-        們 = [本.代(g[k].lower(), True) if g[k].lower() in ('he', 'she') else 本.人(g[k]) for k in ('甲', '乙') if k in g]
+        們 = [本.代(g[k].lower(), True) if g[k].lower() in ('he', 'she') else 本.人(g[k]) for k in ('甲', '乙') if g.get(k)]
         if any((p not in 本.們 for p in 們)):
             return 題
         合們 = [件.甲 for 件 in 件們 if 件.種 == '合計'] + ([_誰們(g['們'], 本)] if 種 == '合計' else [])
         if any((x is None or (x and {*x} != {*本.們}) for x in 合們)) or (合們 and len(本.們) < 2):
             return 題
+        if 種 == '差幾歲':
+            if len(本.們) != 2 and len(們) < 2:
+                return 題
+            們 += [x for x in 本.們 if x not in 們][:2 - len(們)] if len(們) < 2 else []
+            歲 = {件.甲: int(件.數) for 件 in 件們 if 件.種 == '幾歲' and str(件.數).isdigit()}
+            if not g.get('向') and 時:
+                if len(件們) != 2 or {*歲} != {*們} or len({件.時 for 件 in 件們}) != 1:
+                    return 題
+                們, g = (sorted(們, key=lambda x: -歲[x]), {'向': 'older'})
+            大, 小 = 們 if g.get('向') != 'younger' else 們[::-1]
+            何時 = '' if not 時 else f" {時[1]} year{'s' * (時[1] != '1')} ago" if 時[0] == '前' else f" in {時[1]} year{'s' * (時[1] != '1')}"
+            問新 = f"How much older {('is' if not 時 else 'was' if 時[0] == '前' else 'will')} {大}{(' be' if 時 and 時[0] == '後' else '')} than {小}{何時}?" if g.get('向') else 'What is the difference between their ages?'
+            return ' '.join([*map(_寫, 件們), 問新])
         件們.sort(key=lambda 件: 件.種 == '合計')
         時字 = ' now' if not 時 else f" {時[1]} year{'s' * (時[1] != '1')} ago" if 時[0] == '前' else f" in {時[1]} year{'s' * (時[1] != '1')}"
         助 = 'is' if not 時 else 'was' if 時[0] == '前' else 'will'

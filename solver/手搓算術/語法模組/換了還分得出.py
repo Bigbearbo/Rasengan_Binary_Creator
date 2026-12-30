@@ -84,6 +84,72 @@ def 問別的東西(題: str) -> str:
         if k not in 有 and 型 & {'東西', '食物', '家具', '動物', '穿戴', '車', '容器', '讀物'} and (not any((len(x) > 2 and 同一樣(x, k) for x in 有))):
             return w
     return ''
+
+def 問的哪一種沒提過(題: str, 只看有和進出: bool=True) -> str:
+    import 接基本行
+    import 螺旋語 as 語
+    import 詞形
+    import 題文正規
+    *前, 問 = 題文正規.切句(題) or ['']
+    if not 前 or 接基本行.中文題(題):
+        return ''
+    行 = 接基本行.基本行(問)
+    問的 = {d['跟'] for d in 語.取欄(行, '數') if d['值'] == 'x'}
+    名 = {d['號']: d for d in 語.取欄(行, '詞') if d['號'] in 問的 and d['型別'] not in ('度量', '錢', '時間', '單位')}
+    if not 名 or not 問.lower().startswith('how many'):
+        return ''
+    用處 = {d['位'] for d in 語.取欄(行, '用處')}
+    修們 = [(d['修'].lower(), 名[d['號']]) for d in 語.取欄(行, '修') if d['號'] in 名 and d['位'] not in 用處 and d['位'].isdigit()]
+    角, 字表 = (語.取欄(行, '角'), {d['號']: d for d in 語.取欄(行, '字')})
+    修們 += [(字表[k['誰']]['原字'].lower(), 名[r['誰']]) for r in 角 if r['角色'] == '主' and r['誰'] in 名 for k in 角 if k['號'] == r['號'] and k['角色'] == '樣' and (k['誰'] in 字表) and (字表[k['誰']]['位'] not in 用處)]
+    from 基本.查 import 用處的字
+    滿不滿 = {*_滿不滿()}
+    修們 = [x for x in 修們 if x[0] not in 滿不滿]
+    if not 修們:
+        return ''
+    幹 = lambda w: 詞形.動詞原形(w) or 詞形.幹(w) or w
+    前行 = [接基本行.基本行(句) for 句 in 前]
+    字們 = {w for 行們 in 前行 for d in (*語.取欄(行們, '詞'), *語.取欄(行們, '動'), *語.取欄(行們, '字'), *語.取欄(行們, '修')) for x in (d.get('原字'), d.get('原形'), d.get('修')) if x for w in x.lower().replace('-', ' ').split()}
+    根們 = 字們 | {幹(w) for w in 字們}
+    from 概念 import 成了什麼樣
+    if 只看有和進出 and any((not _只是有或進出(行們) for 行們 in 前行)):
+        return ''
+    for 修, 物 in 修們:
+        核 = 修.removeprefix('un').removeprefix('non-').removeprefix('non')
+        if {修, 幹(修), 核, 幹(核)} & 根們 or any((w in 根們 for w in 修.split('-'))) or re.search(f'\\d-?{re.escape(修)}\\b|\\d', 問 if f'-{修}' in 問.lower() else 修) or (修 in 用處的字('一個一個數')):
+            continue
+        說過 = [行們 for 行們 in 前行 if any((d['原形'] == 物['原形'] for d in 語.取欄(行們, '詞')))]
+        if not 說過 or any((_說了哪一種(行們, 物['原形'], {x[0] for x in 修們}) for 行們 in 前行)) or any((成了什麼樣.說的樣子(句) for 句 in 前)):
+            continue
+        return 修
+    return ''
+
+def _滿不滿() -> list:
+    import json
+    from pathlib import Path
+    根 = Path(__file__).parent
+    return [*json.loads((根 / '少算了一筆.json').read_text(encoding='utf-8'))['空的'], *json.loads((根 / '概念' / '放得下幾個.json').read_text(encoding='utf-8'))['空的'], *json.loads((根 / '裝多少的說法.json').read_text(encoding='utf-8'))['滿'], 'complete', 'spare', 'loose', 'partial']
+
+def _只是有或進出(行們: list) -> bool:
+    import 螺旋語 as 語
+    if not any((d['值'][:1].isdigit() and d['原字'].lower() not in ('a', 'an', 'one') for d in 語.取欄(行們, '數'))):
+        return True
+    類 = {d['號']: d['類'] for d in 語.取欄(行們, '類')}
+    數的 = {d['跟'] for d in 語.取欄(行們, '數') if d['值'][:1].isdigit() and d['原字'].lower() not in ('a', 'an', 'one')}
+    裝著 = {r['號']: r['誰'] for r in 語.取欄(行們, '角') if r['角色'] == '內'}
+    做的 = {r['號'] for r in 語.取欄(行們, '角') if r['號'] in 類 and (r['誰'] in 數的 or 裝著.get(r['誰']) in 數的)}
+    return bool(做的) and all((類[x] in ('有', '是', '交出去', '用掉', '用錢換出去', '用錢換進來', '拿到', '做出', '放') for x in 做的))
+
+def _說了哪一種(行們: list, 物: str, 問的樣=frozenset()) -> bool:
+    import 螺旋語 as 語
+    角, 詞 = (語.取欄(行們, '角'), {d['號']: d['原形'] for d in 語.取欄(行們, '詞')})
+    動 = {d['號']: d['原形'] for d in 語.取欄(行們, '動')}
+    有樣 = {r['號'] for r in 角 if r['角色'] == '樣'}
+    if any((r['號'] in 有樣 or r['依據'] == '被動的主詞' for r in 角 if r['角色'] in ('主', '受'))):
+        return True
+    if any((d['怎麼跟'] == '其中' for d in 語.取欄(行們, '數'))) or any((詞.get(d['號']) == 物 and d['修'].lower() not in 問的樣 for d in 語.取欄(行們, '修'))):
+        return True
+    return any((d['情形'] == '沒' for d in 語.取欄(行們, '動'))) or any((d['怎麼'] == '沒有' for d in 語.取欄(行們, '提到'))) or 'break' in 動.values()
 _不能掉 = ("\\bnot\\b(?! (?:counting|including) (?:right now|now|today|the (?:start|first)))|n't\\b|\\bneither\\b", '\\b(?:initially|originally|at first|to begin with|at the (?:start|beginning))\\b')
 
 def 問沒做的(問: str) -> bool:
@@ -319,9 +385,10 @@ def 漏了每一個(題: str, 新: str) -> str:
     from 基本.查 import 用處的字
     if 接基本行.中文題(題) or {*re.findall('[a-z]+', 新.lower())} & {*用處的字('每一個')}:
         return ''
-    新數 = {*re.findall('\\d+(?:\\.\\d+)?', 新)}
+    新數 = re.findall('\\d+(?:\\.\\d+)?', 新)
+    數 = lambda 句: {d['值'] for d in 語.取欄(list(接基本行.基本行(str(句))), '數') if d['值'][:1].isdigit()}
     for 句 in 題文正規.切句(題)[:-1]:
-        if len((兩句 := 分開說.每個都是(句))) == 2 and {d['值'] for d in 語.取欄(list(接基本行.基本行(兩句[1][0])), '數') if d['值'][:1].isdigit()} & 新數:
+        if len((兩句 := 分開說.每個都是(句))) == 2 and (同 := (數(兩句[1][0]) & {*新數})) and (not any((新數.count(n) == int(幾) > 1 for n in 同 for 幾 in 數(兩句[0][0]) if 幾.isdigit()))):
             return 句
     return ''
 
@@ -370,6 +437,8 @@ def 丟了(換, 題: str, 新: str, 看地方: bool=True) -> str:
         return f'沒看每一個：{漏}'
     if (漏 := 漏了哪一種(換, 題, 新)):
         return f'沒看哪一種：{漏}'
+    if (種 := 問的哪一種沒提過(題, False)) and (not re.search(f'\\b{re.escape(種)}\\b', 新)):
+        return f'問的是 {種} 的，換完不見了'
     if (漏句 := _漏了無數動帳句(換, 題, 新)):
         return f'略掉會動帳的句子：{漏句}'
     import 放在別處
