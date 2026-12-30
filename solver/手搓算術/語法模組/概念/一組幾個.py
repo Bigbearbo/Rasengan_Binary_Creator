@@ -53,6 +53,33 @@ def _那一組(題: str) -> str:
     誰, 做, 幾, 介 = 動[0]
     return f"The {組} has {''.join(每[0])} {物}. {誰} {做} {幾} {物} {介} the {組}. How many {物} are in the {組} now?"
 
+def _排好的和零散的(題: str) -> str:
+    import 接基本行
+    import 螺旋語 as 語
+    import 詞形
+    import 題文正規
+    if not _有(題, 字()['排成的']):
+        return 題
+    *身, 問 = 題文正規.切句(題)
+    if sum((_有(句, 字()['排成的']) for 句 in 身)) > 1:
+        return 題
+    出 = []
+    for 句 in 身:
+        行 = 接基本行.基本行(句)
+        詞, 動們 = ({d['號']: d for d in 語.取欄(行, '詞')}, 語.取欄(行, '動'))
+        數 = {d['跟']: d for d in 語.取欄(行, '數') if d['怎麼跟'] == '幾個' and d['值'].isdigit()}
+        角 = {(d['號'], d['角色'], d['誰']) for d in 語.取欄(行, '角')}
+        排 = next((d for d in 詞.values() if d['原字'].lower() in 字()['排成的'] and d['號'] in 數), None)
+        主 = next((詞[c] for a, b, c in 角 if 動們 and a == 動們[0]['號'] and (b == '主') and (c in 詞)), None)
+        裡 = sorted((詞[c] for a, b, c in 角 if 排 and a == 排['號'] and (b == '內') and (c in 詞) and (c in 數)), key=lambda d: int(d['位']))
+        寫的 = ' and '.join((f"{數[d['號']]['原字']} {d['原字']}" for d in 裡))
+        if len(動們) != 1 or not 主 or len(裡) not in (1, 2) or (len(數) != len(裡) + 1) or (int(主['位']) != 0) or (int(數[排['號']]['位']) != int(動們[0]['位']) + len(動們[0]['原字']) + 1) or (句 != f"{句[:int(排['位'])]}{排['原字']} of {寫的}."):
+            出.append(句)
+            continue
+        出 += [f"{句[:int(排['位'])]}{排['原字']}.", f"Each {詞形.單(排['原字']) or 排['原字']} has {數[裡[0]['號']]['原字']} {裡[0]['原字']}."]
+        出 += [f"{句[:int(數[排['號']]['位'])]}{數[裡[1]['號']]['原字']} {裡[1]['原字']}."] if len(裡) == 2 else []
+    return ' '.join([*出, 問]) if 出 != 身 else 題
+
 def _一個人的(題: str) -> bool:
     import 接基本行
     import 螺旋語 as 語
@@ -65,7 +92,7 @@ def 照題(題: str) -> str:
     '句子其他地方長怎樣不管（A baker prepared 5 trays of 9 cinnamon rolls），認到兩個數各是哪一格、問的是哪一格，就寫成最普通的那一種。'
     格, 問, 缺 = _認(題)
     if 缺 or not 問:
-        return 題
+        return 題 if 缺 else _排好的和零散的(題)
     if 問 not in ('一共', '組數') and _一個人的(題):
         return 題
     組, 物 = 格['叫']

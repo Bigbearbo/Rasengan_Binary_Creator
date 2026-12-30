@@ -112,6 +112,13 @@ def 另一種(字: str, 群: str) -> str:
     return ''
 
 @lru_cache(None)
+def 只說了一種人(字: str, 群: str) -> bool:
+    import 集合表
+    from 詞網帳 import wn
+    上 = {p.name() for s in wn.synsets(字, 'n')[:2] for q in s.hypernym_paths() for p in q}
+    return bool(集合表._型別(字)[1].get('性') and 上 & {'male.n.02', 'female.n.02'}) and (not 集合表._型別(群)[1].get('性'))
+
+@lru_cache(None)
 def 是卸下(動: str) -> bool:
     from 詞網帳 import wn
     底 = next((動[len(頭):] for 頭 in ('un', 'off') if 動.startswith(頭) and len(動) > len(頭) + 2), '')

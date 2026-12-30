@@ -221,8 +221,10 @@ def 一個數(題: str) -> str:
     比句, (a, b, 甲, 乙) = 比們[0]
     甲, 乙 = (甲 - 乙, 乙 - 甲)
     from 造表線.名詞片語 import 形容詞
-    if len(甲) == 1 and len(乙) == 2 and (甲 <= {*形容詞}) and (len((形 := (乙 & {*形容詞}))) == 1):
-        乙 = 形
+    import 文法部件
+    from 基本.查 import 動作類
+    if len((甲形 := (甲 & {*形容詞}))) == len((形 := (乙 & {*形容詞}))) == 1 and len(乙) == 2 and all((文法部件.主型(w) == '不明' or 動作類(w) == '有' for w in 甲 - 甲形)):
+        甲, 乙 = (甲形, 形)
     別 = [(s, n) for s in 身 if s is not 比句 for n in re.findall('(?<![\\w.])\\d+(?![\\d.:]*:)', re.sub('\\b1 day\\b|\\b2 (?:[a-z]+ )?(?:pieces|parts|sections)\\b', '', s))]
     if not 甲 or not 乙 or a == b or (0 in (a, b)) or (len(別) != 1) or (len(re.findall('\\b\\d+', 比句)) - (0 if re.search('\\d parts?\\b.*\\d parts?\\b', 比句) else len(re.findall('\\b2 (?:[a-z]+ )?(?:pieces|parts|sections|numbers)\\b', 比句))) != 2):
         return ''

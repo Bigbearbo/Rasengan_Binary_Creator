@@ -460,7 +460,8 @@ def 換地方(f: list, 看) -> list | None:
     if f[0] != '移轉' or 看.問 or (動作類(看.動詞(f)) not in ('放', '移動') and (not (動作類(看.動詞(f)) == '做' and 處 in 提過 and (提過[處].類 == '容器')))) or (誰 not in 提過) or (處 not in 提過) or (提過[誰].類 != '人') or (提過[處].類 not in _放東西的):
         return None
     問的人 = {看.換(p, 看.帳.填) for g in 看.帳.事實 if {'x', '-x'} & {str(v) for v in g} for p, _ in 看.帳格(g)}
-    if 誰 not in 問的人 or 處 in 問的人:
+    import 同名
+    if 誰 not in 問的人 or 處 in 問的人 or any((p in 提過 and 提過[p].多 and 同名.是裡面的一個(提過[處].字, 提過[p].字) for p in 問的人)):
         return None
     自己的 = bool({字.lower() for 格, _, 字 in 看.文們(f) if 格 == '依'} & {'his', 'her', 'their', 'my'})
     if 看.角色(f).split('·退')[0] in 字表()['還的動作'] or any((g[0] == '移轉' and g[1] != f[1] and (g[5] == f[5]) and (看.換(g, 看.帳.填)[3:5] == [處, 誰]) for g in 看.帳.事實)):
@@ -723,6 +724,8 @@ def 說不清(問的: tuple, f: list, 事們: list, 看, 有量: set, 動詞: st
         return f'{提過[動[0]].字} 動的那些 {提過[f[5]].字} 是從哪裡來的，沒說'
     地 = ('物品', '容器', '地方')
     if f[0] in ('移轉', '取分') and f[4] == '外' and (f[3] in 提過) and (人 in 提過) and (人 != f[3]) and (提過[f[3]].類 in 地) and (提過[人].類 in 地) and (提過[f[5]].類 in ('人', '動物') or 動作類(看.動詞(f)) == '移動'):
+        if any((g[0] == '率' and g[5] == f[5] and (g[4] in 提過) and (g[4] != f[3]) and (詞頭(提過[g[4]].字) == 詞頭(提過[f[3]].字)) for g in 看.帳.事實)):
+            return f'{提過[f[3]].字} 是那幾個裡的一個，一共剩幾個這裡不會算'
         if (人, f[5]) in 有量:
             return None
         if (f[3], f[5]) not in 有量 and any((g[0] == f[0] and g[3] == 人 and (g[4] == '外') and (g[5] == f[5]) for g in 事們)):

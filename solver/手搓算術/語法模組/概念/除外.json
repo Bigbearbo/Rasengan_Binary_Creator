@@ -1,0 +1,41 @@
+{
+ "說明": "「除了幾個」和「不算那幾個」的說法，集中在這一張（視窗opus9號 12-30； 派，作法參考 白板/外部做法巡查/20261230_英文讀題解析.md 建議 1：觸發、假觸發、終止）。加說法就加在這裡。X＝那種東西。",
+ "全部": [
+  "All of them",
+  "All of (?:the|his|her|their|my) X",
+  "All (?:the |his |her |their )?X",
+  "Every (?:single )?(?:X|one of (?:them|the X))",
+  "Everyone",
+  "Everybody",
+  "All"
+ ],
+ "一個也沒有": [
+  "None(?: of (?:them|the X))?",
+  "No (?:X|one)",
+  "Nobody"
+ ],
+ "除了": [
+  "except(?: for)?",
+  "but",
+  "other than",
+  "apart from",
+  "aside from"
+ ],
+ "不算": [
+  "Without(?: counting)?",
+  "Not counting",
+  "Not including",
+  "Excluding",
+  "Leaving out",
+  "Except for",
+  "Apart from",
+  "Aside from"
+ ],
+ "假的說明": "有 not、but，可是不是否定也不是除外：not only 6 plums but also 4 pears 是兩樣都有。",
+ "假的": [
+  [
+   "not only (.+?),? but (?:also )?",
+   "\\1 and "
+  ]
+ ]
+}

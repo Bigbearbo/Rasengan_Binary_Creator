@@ -430,7 +430,7 @@ def _每一個都(句: str, 題: str) -> str:
     好幾個 = lambda 份: bool(re.search(f'\\b{_複數(_原形(份))}\\b', 題.replace(句, '')))
     if (m := _配(_一份裝, 句)) and _平常這樣(m['動']) and 好幾個(m['份']):
         return str(_每份有(m)[0][0])
-    if (m := next((m for m in _半句放.finditer(句) if re.search(f"\\b{_複數(_原形(m['份']))}\\b", 題)), None)):
+    if (m := next((m for m in _半句放.finditer(句) if _放(m['動']) and re.search(f"\\b{_複數(_原形(m['份']))}\\b", 題)), None)):
         return 句[:m.start('換')] + f'in {_寫每}' + 句[m.end('換'):]
     換們 = [m for m in _半句裝.finditer(句) if _平常這樣(m['動']) and _多數(m['物'].split()[-1]) and re.search(f"\\b{_複數(_原形(m['份']))}\\b", 題)]
     換們 += [m for m in _一個花.finditer(句) if 好幾個(m['份'])]

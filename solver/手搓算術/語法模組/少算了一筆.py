@@ -689,16 +689,7 @@ def 同一種單位分成兩格(q, 問, 表, r) -> str:
         if 換 == '1' and 從 and (物 in 名) and (倍(從, 名[物]) not in (None, 1)) and re.search(f'(?m)^問 {乙}\\s*$', 代) and (not any((_有算進(_答(r), _身(q, 問), n, n * 倍(從, 名[物])) for n in _數們(' '.join(_身(q, 問)))))):
             return f'{從} 當成 {名[物]}，沒有換{_原(r)}：{問[:80]}'
     return ''
-
-@functools.lru_cache(4096)
-def _會做出東西(原形: str) -> bool:
-    from 詞網帳 import wn
-    return any((h.name() in ('make.v.03', 'create_from_raw_material.v.01', 'create_by_mental_act.v.01') for s in wn.synsets(原形, 'v')[:3] for p in s.hypernym_paths() for h in p))
-
-@functools.lru_cache(4096)
-def _是作品(物: str) -> bool:
-    from 詞網帳 import wn
-    return any((h.name() in ('creation.n.02', 'communication.n.02', 'representation.n.02') for s in wn.synsets(物, 'n')[:3] for p in s.hypernym_paths() for h in p))
+from 概念.動作 import 做出來的, 會做出東西, 是作品
 
 def 沒多沒少卻當成多了(q, 問, 表, r) -> str:
     身, 頭, 答 = (_身(q, 問), _問頭(問), _答(r))
@@ -709,7 +700,7 @@ def 沒多沒少卻當成多了(q, 問, 表, r) -> str:
     for s in 身:
         for 原形, 字, n, 後 in _動數(s):
             是它 = _跟著(list(後), 頭[-1])
-            if 有過 and 是它 and (原形 in _字()['弄一弄']) and (not re.search('(?i)\\b(?:not|never|without)\\b', s)) and (數.count(n) == 1) and (後[0] not in ('more', 'additional', 'extra', 'new', 'other', 'another')) and (not (_會做出東西(原形) and _是作品(頭[-1]))) and re.search(f'(?m)^t[1-9]\\d* 移[轉動]\\(外 -> [^,]+, [^,]+, {n}\\)', 代) and any((k and 答 - n in _都用上(選) for k in range(len(數)) for 選 in itertools.combinations(sorted(數[:數.index(n)] + 數[數.index(n) + 1:])[:5], k))):
+            if 有過 and 是它 and (原形 in _字()['弄一弄']) and (not re.search('(?i)\\b(?:not|never|without)\\b', s)) and (數.count(n) == 1) and (後[0] not in ('more', 'additional', 'extra', 'new', 'other', 'another')) and (not (會做出東西(原形) and 是作品(頭[-1]))) and re.search(f'(?m)^t[1-9]\\d* 移[轉動]\\(外 -> [^,]+, [^,]+, {n}\\)', 代) and any((k and 答 - n in _都用上(選) for k in range(len(數)) for 選 in itertools.combinations(sorted(數[:數.index(n)] + 數[數.index(n) + 1:])[:5], k))):
                 return f"「{字} {n} {' '.join(後[:2])}」是對手上的做事，沒有多{_原(r)}：{問[:80]}"
             有過 = 有過 or 是它
     if _問一種(問, 頭[0], 身):
@@ -975,13 +966,6 @@ def 變幾倍沒算(q, 問, 表, r) -> str:
                 return f'「{(前[-30:] + m[0] + 後[:20]).strip()}」沒有乘 {倍}{_原(r)}：{問[:80]}'
     return ''
 
-@functools.lru_cache(4096)
-def _做出來的(原形: str, 物: str) -> bool:
-    from 詞網帳 import wn
-    有上位 = lambda 們, 名: any((h.name() in 名 for s in 們 for p in s.hypernym_paths() for h in p))
-    做 = ('make.v.03', 'create_from_raw_material.v.01', 'create_by_mental_act.v.01')
-    return _會做出東西(原形) and (_是作品(物) or (有上位(wn.synsets(原形, 'v')[:1], 做) and 有上位(wn.synsets(物, 'n')[:1], ('artifact.n.01',))))
-
 def 做出來的沒有加(q, 問, 表, r) -> str:
     身, 頭, 答, 問人 = (_身(q, 問), _問頭(問), _答(r), _問誰(問))
     if 答 is None or not 頭 or (not re.search('(?i)\\b(?:now|have|has)\\b', 問)) or _有('問原來', 問):
@@ -990,7 +974,7 @@ def 做出來的沒有加(q, 問, 表, r) -> str:
     for s in 身:
         for 原形, 字, n, 後 in _動數(s):
             是它 = _跟著(list(後), 頭[-1])
-            if 有過 and 是它 and (n not in 全) and (not _有算進(答, 身, n)) and (not ('more' in 後 and ' than ' in s and ((答 - n) / 2 in _湊([x for x, *_ in _數列(' '.join(身)) if x != n])))) and _做出來的(原形, 頭[-1]) and re.search(f"\\b(?:He|She|They|It|and|then|{問人 or '-'}) (?:then |also |later )?{字}\\b", s) and (not re.search("(?i)\\b(?:if|not|never|will|wants?|wanted|plans?|almost|for|\\w+n't)\\b", s)):
+            if 有過 and 是它 and (n not in 全) and (not _有算進(答, 身, n)) and (not ('more' in 後 and ' than ' in s and ((答 - n) / 2 in _湊([x for x, *_ in _數列(' '.join(身)) if x != n])))) and 做出來的(原形, 頭[-1]) and re.search(f"\\b(?:He|She|They|It|and|then|{問人 or '-'}) (?:then |also |later )?{字}\\b", s) and (not re.search("(?i)\\b(?:if|not|never|will|wants?|wanted|plans?|almost|for|\\w+n't)\\b", s)):
                 return f"「{字} {n} {' '.join(後[:1])}」是做出來的，沒有加{_原(r)}：{問[:80]}"
             有過 = 有過 or 是它
     return ''

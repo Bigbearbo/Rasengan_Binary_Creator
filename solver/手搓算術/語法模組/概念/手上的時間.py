@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 import 移轉字
+import 詞形
 from 事實種類 import 題目沒說
 
 def _是手上的時間(句: str) -> bool:
@@ -45,3 +46,22 @@ def 還有幾個(要: list, 事們: list, 看):
     if len(有) != 1 or int(re.match('S(\\d+)', 有[0][1])[1]) > 前 or len(單們) != 1 or (not all((re.fullmatch('[\\d./]+', str(n)) for n in [有[0][6], *(n for *_, n in 變)]))):
         return (None, f'{看.叫(人)} 的 {要[5]} 後來動過，算不清楚')
     return (' '.join([f'({有[0][6]})', *(f'{號} ({n})' for _, 號, _, n in 變)]), '')
+_哪種 = re.compile('(?P<頭>\\b(?:\\d+|How many)(?: more)? (?P<單>[a-z]+)) (?:of (?P<甲>[a-z]+)(?: (?P<乙>[a-z]+))?|off\\b(?! (?:work|the)\\b))')
+
+def _說哪種(m) -> str:
+    import 文法部件
+    if 文法部件.主型(詞形.單(m['單'])) != '時間':
+        return None
+    if not m['甲']:
+        return 'off'
+    return f"of {m['甲']}" if 文法部件.主型(m['甲']) == '時間' else f"of {m['甲']} {m['乙']}" if m['乙'] and 文法部件.主型(m['乙']) == '時間' else ''
+
+def 照題(題: str) -> str:
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    中 = [m for 句 in 句們 for m in _哪種.finditer(句) if _說哪種(m) is not None]
+    種們 = {_說哪種(m) for m in 中} - {'off'}
+    if not 中 or len(句們) < 2 or len(種們) > 1 or (not (種們 or re.search('\\b(?:has|have|had) \\d+ [a-z]+ off\\b', 句們[0]))) or ('' in 種們):
+        return 題
+    新 = ' '.join((_哪種.sub(lambda m: m[0] if _說哪種(m) is None else m['頭'] + m[0][len(f"{m['頭']} {_說哪種(m)}"):], re.sub('\\b(takes|took|take) (?=\\d+ [a-z]+ off\\b)', lambda m: {'takes': 'uses ', 'took': 'used ', 'take': 'use '}[m[1]], 句)) for 句 in 句們))
+    return re.sub('\\b(How many [a-z]+) are left\\?$', lambda m: m[0] if not (誰 := re.match('([A-Z][a-z]+) (?:has|had)\\b', 新)) else f'{m[1]} does {誰[1]} have left?', 新)

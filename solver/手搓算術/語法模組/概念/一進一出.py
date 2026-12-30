@@ -6,7 +6,7 @@ from pathlib import Path
 import 字義
 import 移轉字
 import 詞形
-from 基本.查 import 字式
+from 基本.查 import 查行, 字式
 _表 = json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))
 
 def _或(詞們) -> str:
@@ -162,6 +162,11 @@ def _別人做(片們: list, 尾: str, 誰: str, 處: str, 物: str, 多: bool=F
         return ''
     for 片 in 片們:
         原 = _原形(片)
+        from 概念.動作 import 做出來的, 是一組的成員
+        if not 尾 and 原 == 'draw' and 是一組的成員(_單(物), _單(處)):
+            return '出'
+        if not 尾 and 做出來的(原, _單(物)):
+            return '進'
         拿, 放 = (原 in 移轉字.地方字('拿出去'), 原 in 移轉字.地方字('放進來'))
         if 哪 == '從別處' and 拿 or (哪 == '在別處' and (放 or (原 in 移轉字.地方字('看誰做') and 誰 and (not 主人)))):
             return ''
@@ -308,12 +313,13 @@ def _分段(句: str) -> list:
 
 def _問什麼(問: str, 前文: str, 物: str, 處: str='') -> bool:
     import 問句還原
+    from 常識.兩半 import 只說了一種人
     if 物 in _表['說的就是'] and re.match(f"What (?:is|was) (?:his|her|their|its|the|[A-Z][a-z]+'s) (?:(?:new|final|current|ending|remaining) )?{_或(_表['說的就是'][物])}(?: total)?(?: now)?\\?$", 問):
         return True
     問 = re.sub('\\bwere\\b(?=.*\\b(?:left|remaining|still)\\b)', 'are', 問)
     還 = 問句還原.還原(問, 前文, 省物=True)
     句 = re.sub('[.,]', '', 還[0].replace(問句還原.占, 'x') if 還 else '').lower().split()
-    的 = {*(['them'] if not 句 else []), *物.lower().split(), _單(物.split()[-1]), *處.lower().split(), *_別名.get(處, ()), *(w for w in 句 if len(w) > 3 and 處.lower().endswith(w)), *(['people'] if _是人(物.split()[-1]) else []), *_表['說的就是'].get(物.split()[-1], ()), *(_表['說的就是幾個'] if {'current', 'final', 'remaining', 'new'} & {*re.findall('[a-z]+', 問.lower())} else ())}
+    的 = {*(['them'] if not 句 else []), *物.lower().split(), _單(物.split()[-1]), *處.lower().split(), *_別名.get(處, ()), *(w for w in 句 if len(w) > 3 and 處.lower().endswith(w)), *(['people'] if _是人(物.split()[-1]) and (not 只說了一種人(_單(物.split()[-1]), 'person')) else []), *_表['說的就是'].get(物.split()[-1], ()), *(_表['說的就是幾個'] if {'current', 'final', 'remaining', 'new'} & {*re.findall('[a-z]+', 問.lower())} else ())}
     return 'x' in 句 and bool({*句} & {*_表['問有幾個的動詞']}) and bool({*句} & 的 or 'x' in 句[-1:]) and (not {*句} - 的 - {*_表['問有幾個的字']}) and (not ('total' in 句 and (not {'now', 'current'} & {*句})))
 _人起 = re.compile(f"^(?P<主>(?:(?:The|A|An) )?(?:[a-z]+(?:'s)? )?[A-Za-z]+) (?:had|has|owned|owns|showed|started with|starts with|began with) (?P<n>\\d+) {_物}(?: (?:in|on|at) {_冠} (?P<處>[a-z]+))?\\.$")
 
@@ -412,6 +418,44 @@ def 還沒到手就少的(題: str) -> str:
 def _那時候還沒有(題: str, 句: str) -> str:
     return '破掉的是買來以前的，不是他的' if 句 not in 還沒到手就少的(題) else ''
 還沒到手就少的.說得出 = _那時候還沒有
+
+def 另外的又沒了(題: str) -> str:
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    if len(身) < 2 or (' more ' not in 題 and ' other ' not in 題 and (' another ' not in 題)):
+        return 題
+    from 接基本行 import 基本行
+    行 = [查行(list(基本行(s))) for s in (*身, 問)]
+    if {v['原形'] for v in 行[-1].動們} - {'be', 'have'}:
+        return 題
+    留 = [s for k, s in enumerate(身) if not (k and _另外的全沒了(行[k], 行[:k], 行[-1]))]
+    return ' '.join([*留, 問]) if len(留) < len(身) else 題
+
+def _另外的全沒了(料, 前們: list, 問) -> bool:
+    from 基本.查 import 動作類
+    from 讀者寫行 import 字表
+    動們 = sorted((v for v in 料.動們 if v['情形'] == '發生'), key=lambda v: int(v['位'] or 0))
+    if len(動們) != len(料.動們):
+        return False
+    物的 = lambda x: _單(料.卡[x]['原形']) if x in 料.卡 else ''
+    只說過有 = not any((v['原形'] not in ('be', 'have', 'hold', 'contain') for x in 前們 for v in x.動們))
+    說過 = lambda 物: bool(物) and 只說過有 and all((any((_單(d['原形']) == 物 for d in x.全部('詞'))) for x in (問, 前們[0])))
+    if len(動們) == 1:
+        受 = 料.誰(動們[0]['號'], '受')
+        return len(受) == 1 and 動作類(動們[0]['原形']) == '用掉' and any((m['修'].lower() == 'other' for m in 料.修.get(受[0], []))) and any((n['值'].isdigit() for n in 料.數.get(受[0], []))) and 說過(物的(受[0]))
+    if len(動們) != 2:
+        return False
+    先, 後 = 動們
+    物們, 代們 = (料.誰(先['號'], '受'), 料.誰(後['號'], '受'))
+    if len(物們) != 1 or len(代們) != 1 or (not 料.是代(代們[0])) or 料.數.get(代們[0]) or ('又一份' not in 料.用處(物們[0])) or (not any((n['值'].isdigit() for n in 料.數.get(物們[0], [])))):
+        return False
+    沒了 = 動作類(後['原形']) in ('用掉', '交出去', '用錢換出去') or 後['原形'] in 字表()['還的動作']
+    從那裡拿 = 先['原形'] in 字表()['從地方拿的動作'] or 動作類(先['原形']) in ('用掉', '交出去', '用錢換出去', '放', '移動') or 先['原形'] == 'take'
+    return 沒了 and (not 從那裡拿) and 說過(物的(物們[0]))
+
+def _那堆沒有動(題: str, 句: str) -> str:
+    return '說的是另外的，做完全沒了，原來那堆沒有動' if 句 not in 另外的又沒了(題) else ''
+另外的又沒了.說得出 = _那堆沒有動
 
 def 還在同一間(題: str) -> str:
     import 題文正規

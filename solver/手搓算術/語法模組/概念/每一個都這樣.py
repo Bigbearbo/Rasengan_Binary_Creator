@@ -95,6 +95,58 @@ def 照題(題: str) -> str:
             新[i] = s[:起] + 主 + s[迄:動起] + 動 + s[動迄:]
     return ' '.join(新) if 新 != 句們 else 題
 
+def 插的那段說他是誰(題: str) -> str:
+    import 接基本行
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    if 接基本行.中文題(題) or not any(('one of' in x or re.match('One [a-z]+, [A-Z]', x) for x in 身)):
+        return 題
+    出 = []
+    for 句 in 身:
+        行 = 接基本行.基本行(句)
+        詞, 角 = ({d['號']: d for d in 語.取欄(行, '詞')}, 語.取欄(行, '角'))
+        名 = next((d for d in 詞.values() if d['位'] == '0' and any((x['怎麼'] == '名字' for x in 語.取欄(行, '提到') if x['號'] == d['號']))), None)
+        群 = next((詞[n['跟']] for n in 語.取欄(行, '數') if n['值'] == '1' and n['怎麼跟'] == '其中' and (n['跟'] in 詞)), None)
+        動 = min((int(v['位']) for v in 語.取欄(行, '動') if v['位']), default=-1)
+        if 名 and 群 and (名['型別'] == '人') and (0 < int(群['位']) < 動) and (句[len(名['原字']):len(名['原字']) + 2] == ', ') and (句[int(群['位']) + len(群['原字']):動] == ', '):
+            出 += [f"{名['原字']} is {句[len(名['原字']) + 2:動 - 2]}.", f"{名['原字']} {句[動:]}"]
+            continue
+        一 = next((詞[n['跟']] for n in 語.取欄(行, '數') if n['值'] == '1' and n['位'] == '0' and (n['原字'] == 'One') and (n['跟'] in 詞)), None)
+        人 = next((d for d in 詞.values() if 一 and d['型別'] == '人' and d['位'] and (int(d['位']) == int(一['位']) + len(一['原字']) + 2) and any((x['怎麼'] == '名字' for x in 語.取欄(行, '提到') if x['號'] == d['號']))), None)
+        if 人 and 0 < int(人['位']) < 動 and (句[int(人['位']) - 2:int(人['位'])] == ', ') and (句[int(人['位']) + len(人['原字']):動] == ', '):
+            群們 = [d['原字'] for x in 出 for d in 語.取欄(接基本行.基本行(x), '詞') if d['原形'] == 一['原形'] and d['單複'] == '多']
+            出 += [*([f"{人['原字']} is one of the {群們[0]}."] if 群們 else []), f"{人['原字']} {句[動:]}"]
+            continue
+        代 = next((d for d in 語.取欄(行, '代') if d['位'] == '0' and any((r['誰'] == d['號'] and r['角色'] == '主' for r in 角))), None)
+        if 代 and {'人', '單'} <= set(代['線索'].split()) and 出 and (誰 := _說他是誰(出[-1])):
+            句 = 誰 + 句[len(代['原字']):]
+        出.append(句)
+    人們 = {d['原字'] for x in 出 for 行 in [接基本行.基本行(x)] for d in 語.取欄(行, '詞') if d['型別'] == '人' and any((t['號'] == d['號'] and t['怎麼'] == '名字' for t in 語.取欄(行, '提到')))}
+    代們 = [d for d in 語.取欄(接基本行.基本行(問), '代') if {'人', '單'} <= set(d['線索'].split())]
+    if len(人們) == 1 and len(代們) == 1 and any(map(_說他是誰, 出)):
+        問 = f"{問[:int(代們[0]['位'])]}{next(iter(人們))}{問[int(代們[0]['位']) + len(代們[0]['原字']):]}" if any((r['誰'] == 代們[0]['號'] and r['角色'] == '主' for r in 語.取欄(接基本行.基本行(問), '角'))) else 問
+    新 = ' '.join([*出, 問])
+    return 新 if 新 != ' '.join(題文正規.切句(題)) else 題
+
+def 只是說他是誰(題: str) -> str:
+    import 接基本行
+    import 題文正規
+    *身, 問 = 題文正規.切句(題) or ['']
+    if len(身) < 2 or not any(('one of' in x for x in 身)):
+        return 題
+    名們 = [{d['原形'] for d in 語.取欄(接基本行.基本行(x), '詞')} for x in (*身, 問)]
+    群 = lambda x: {d['原形'] for 行 in [接基本行.基本行(x)] for n in 語.取欄(行, '數') if n['怎麼跟'] == '其中' for d in 語.取欄(行, '詞') if d['號'] == n['跟']}
+    留 = [x for k, x in enumerate(身) if not (_說他是誰(x) and (not any((群(x) & 們 for j, 們 in enumerate(名們) if j != k))))]
+    return ' '.join([*留, 問]) if len(留) < len(身) else 題
+只是說他是誰.說得出 = lambda 題, 句: '只說他是哪一群裡的，那一群後面沒再提' if _說他是誰(句) and 句 not in 只是說他是誰(題) else ''
+
+def _說他是誰(句: str) -> str:
+    import 接基本行
+    行 = 接基本行.基本行(句)
+    角, 動 = (語.取欄(行, '角'), 語.取欄(行, '動'))
+    主 = [d['原字'] for d in 語.取欄(行, '詞') if d['位'] == '0' and any((r['誰'] == d['號'] and r['角色'] == '主' for r in 角))]
+    return 主[0] if len(主) == 1 and [v['原形'] for v in 動] == ['be'] and any((n['值'] == '1' and n['怎麼跟'] == '其中' for n in 語.取欄(行, '數'))) else ''
+
 def 其中一個人(題: str) -> str:
     import 接基本行
     import 題文正規

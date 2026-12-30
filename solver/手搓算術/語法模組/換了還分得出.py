@@ -85,6 +85,28 @@ def 問別的東西(題: str) -> str:
             return w
     return ''
 
+def 問的人沒提過(題: str) -> str:
+    import 接基本行
+    import 螺旋語 as 語
+    import 題文正規
+    from 基本.查 import 動作類
+    *前, 問 = 題文正規.切句(題) or ['']
+    if not 前 or 接基本行.中文題(題) or re.search('(?i)\\b(?:same|as|than|also|too)\\b', 題):
+        return ''
+
+    def 誰做(行: list) -> set:
+        人, 動 = ({d['號']: d['原字'] for d in 語.取欄(行, '詞') if d['型別'] in ('人', '一群人')}, {d['號']: d['原形'] for d in 語.取欄(行, '動')})
+        return {(人[d['誰']], 人[d['誰']][:1].isupper(), 動[d['號']]) for d in 語.取欄(行, '角') if d['角色'] == '主' and d['誰'] in 人 and (d['號'] in 動)}
+    底 = 接基本行.基本行(問)
+    問的 = 誰做(底)
+    if len(問的) != 1 or sum((d['型別'] in ('人', '一群人') for d in 語.取欄(底, '詞'))) != 1 or 語.取欄(底, '代'):
+        return ''
+    (名, 有名, 動), = 問的
+    if not 有名 or 動作類(動) in ('用錢換進來', '用錢換出去', '付') or 動 in ('be', 'pay', 'spend', 'cost') or re.search(f'\\b{re.escape(名.split()[-1])}\\b', ' '.join(前)):
+        return ''
+    們 = [誰做(接基本行.基本行(句)) for 句 in 前]
+    return 名 if all((x and all((y[1] and y[2] == 動 for y in x)) for x in 們)) else ''
+
 def 問的哪一種沒提過(題: str, 只看有和進出: bool=True) -> str:
     import 接基本行
     import 螺旋語 as 語
@@ -283,7 +305,8 @@ def 漏了動作(換, 題: str, 新: str) -> str:
         if 新.count(句) >= 題.count(句) or not 要緊的動作(句):
             continue
         try:
-            if 換(' '.join([*前[:i], *前[i + 1:], 問])) == 新:
+            說得出 = getattr(換, '說得出', None)
+            if 換(' '.join([*前[:i], *前[i + 1:], 問])) == 新 and (not (說得出 and 說得出(題, 句))):
                 return 句
         except Exception:
             continue
@@ -433,7 +456,7 @@ def 漏了哪一種(換, 題: str, 新: str) -> str:
 def 丟了(換, 題: str, 新: str, 看地方: bool=True) -> str:
     if 新 == 題:
         return ''
-    if (漏 := 漏了英文數字(題, 新)):
+    if (漏 := 漏了英文數字(題, 新)) and (not ((說得出 := getattr(換, '說得出', None)) and all((說得出(題, x) for x in __import__('題文正規').切句(題) if re.search(f'\\b{漏}\\b', x))))):
         return f'{漏} 換完不見了'
     if (漏 := 漏了動作(換, 題, 新)):
         return f'{漏} 換完不見了'

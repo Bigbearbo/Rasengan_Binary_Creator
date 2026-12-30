@@ -221,6 +221,13 @@ def _問的那格直接說了(事: list, 答) -> bool:
     問 = [(物, 格) for 物, 格, 數 in 格們 if not 數]
     return len(問) == 1 and [str(x[2][0]) for x in 格們 if x[:2] == 問[0] and x[2]] == [str(答)]
 
+def _另一邊的(事: list, v) -> bool:
+    邊 = {'長', '寬', '高'}
+    們 = [(種, 內.split(), 數) for 種, _, 內, 數 in 事 if 種 in ('尺寸', '升降')]
+    問的 = {w for 種, 字, _ in 們 if 種 == '尺寸' and 'x' in 字 for w in 邊 & {*字}}
+    說的 = {w for 種, 字, _ in 們 if 種 == '尺寸' and 'x' not in 字 for w in 邊 & {*字}}
+    return len(問的) == 1 and len(說的) > 1 and any((種 == '升降' for 種, *_ in 們)) and any((v in 數 and (種 == '升降' or not 問的 & {*字}) for 種, 字, 數 in 們))
+
 def _旁邊東西的大小(題: str, 表: str, 事: list, v) -> bool:
     import 換成問的單位
     import 尺寸句
@@ -319,7 +326,7 @@ def 沒用到(題: str, r: dict, 再答, 新答=None) -> str:
     有幾個 = [] if _問其中一個地方(r.get('表') or '') else _同一種有幾個(事, r.get('答'))
     人名 = dict(re.findall('(?m)^名 (人\\S*) = (\\S+)', 表))
     嫌 = {v: {人名[x] for x in re.findall('人[^\\s.@()]*', 內) if x in 人名} for 種, _, 內, 數 in 事 for v in 數 if v not in (0, 1) and (種 in 跟著變的 or (種 == '份' and v < 1) or (種 == '量' and v in 有幾個)) and (not _找得到(v, 用, [x for x in 全 if x != v]))}
-    嫌 = {} if _問的那格直接說了(事, r.get('答')) else {v: x for v, x in 嫌.items() if not _相似的另一格(題, 事, v) and (not _多講的(題, 事, v, r.get('答'))) and (not _漲以前買的(題, 事, v)) and (not _旁邊東西的大小(題, 表, 事, v)) and (not _剪的是另一條(事, v))}
+    嫌 = {} if _問的那格直接說了(事, r.get('答')) else {v: x for v, x in 嫌.items() if not _相似的另一格(題, 事, v) and (not _多講的(題, 事, v, r.get('答'))) and (not _漲以前買的(題, 事, v)) and (not _旁邊東西的大小(題, 表, 事, v)) and (not _另一邊的(事, v)) and (not _剪的是另一條(事, v))}
     數字題 = 題 if re.search('(?i)\\b(?:dozens?|pairs?|half|twice|first|second|third)\\b', 題) else _寫成數字(題)
     嫌 = {**_當作零還剩數(數字題, 表, 用), **_走掉沒扣(題, 事, 用), **嫌}
     if 嫌 and 數字題 != 題 and (not all((any((x[3] == v for x in _題數(題))) for v in 嫌))):

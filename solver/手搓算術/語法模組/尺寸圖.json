@@ -115,6 +115,9 @@
   "separate",
   "partition",
   "slice",
+  "chop",
+  "break",
+  "snap",
   "saw",
   "fold"
  ],
@@ -137,6 +140,16 @@
   "shorter",
   "narrower"
  ],
+ "變哪種": {
+  "widen": "寬",
+  "broaden": "寬",
+  "narrow": "寬",
+  "deepen": "高",
+  "heighten": "高",
+  "raise": "高",
+  "lengthen": "長",
+  "shorten": "長"
+ },
  "比大小": {
   "larger": "area",
   "bigger": "area",

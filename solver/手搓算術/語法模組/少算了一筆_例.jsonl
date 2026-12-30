@@ -1257,3 +1257,18 @@
 {"類": "問一架幾本", "題目": "There are 3 shelves. Each shelf holds 24 books. How many books are on the shelves?", "標": "72"}
 {"類": "問一架幾本", "題目": "A shelf holds 12 books. Tom fills 3 shelves. How many books are on the shelves?", "標": "36"}
 {"類": "問一架幾本", "題目": "Mia moves 24 plates to 4 tables with equal numbers on each table. How many plates are on each new table?", "標": "6"}
+{"類": "拍照是多出來", "題目": "There are 100 photos on a phone. Mia takes 21 photos. How many photos are on the phone now?", "標": "121"}
+{"類": "拍照是多出來", "題目": "Mia has 100 photos on her phone. She takes 21 photos. How many photos are on her phone now?", "標": "121"}
+{"類": "拍照是多出來", "題目": "There are 100 photos in a box. Mia takes 21 photos from the box. How many photos are in the box now?", "標": "79"}
+{"類": "拍照是多出來", "題目": "There are 52 cards in a deck. Ann draws 5 cards. How many cards are left in the deck?", "標": "47"}
+{"類": "拍照是多出來", "題目": "There are 12 cookies on a plate. Ben takes 5 cookies. How many cookies are on the plate now?", "標": "7"}
+{"類": "拍照是多出來", "題目": "A wall has 9 pictures. Tom takes down 3 pictures. How many pictures are on the wall now?", "標": "6"}
+{"類": "拍照是多出來", "題目": "There are 10 pictures on the wall. Tom takes 3 pictures. How many pictures are left on the wall?", "標": "7"}
+{"類": "換題換掉問句", "題目": "A bag contains red and green balls in a ratio of 7 to 3. There are 20 more red balls than green balls. How many balls are in the bag?", "標": "50"}
+{"類": "換題換掉問句", "題目": "A bag contains only red and green balls in a ratio of 7 to 3. If there are 20 more red balls than green balls, how many balls are in the bag?", "標": "50&拒"}
+{"類": "換題換掉問句", "題目": "A box contains red books and green pens in a ratio of 2 to 3. There are 8 red books. How many green pens are there?", "標": "12"}
+{"類": "換題換掉問句", "題目": "A jar holds blue and white beads in a ratio of 3 to 4. There are 5 more white beads than blue beads. How many beads are in the jar?", "標": "35"}
+{"類": "烤也是做", "題目": "Kim baked 3 cakes on Monday. She made 4 cakes on Tuesday. How many cakes did Kim make?", "標": "7"}
+{"類": "烤也是做", "題目": "Ann made 6 pies. Then she baked 10 more pies. How many pies did Ann make in all?", "標": "16"}
+{"類": "烤也是做", "題目": "Sam bought 5 pens. He got 6 pens from Ann. How many pens did Sam buy?", "標": "5"}
+{"類": "烤也是做", "題目": "Tom walks once around a square park. Each side is 50 meters. How many meters does Tom walk?", "標": "200"}

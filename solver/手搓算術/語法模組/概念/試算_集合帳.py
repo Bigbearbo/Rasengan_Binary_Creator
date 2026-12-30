@@ -149,6 +149,10 @@ def 答(題: str) -> tuple:
             return (str(做), '', [r for _, _, r in 桌.行 if 語.種類(r) in ('有', '進出')] + [x for k, 行 in enumerate(基本們[:-1], 1) for x in 行 if 語.種類(x) == '數' and (k, 語.拆(x)[1]['位']) in 帳.用了])
         if (做 := 帳.問做過(查行(基本們[-1]), len(句們))) is not None:
             return (str(做), '', [r for _, _, r in 桌.行 if 語.種類(r) in ('有', '進出')] + [x for k, 行 in enumerate(基本們[:-1], 1) for x in 行 if 語.種類(x) == '數' and (k, 語.拆(x)[1]['位']) in 帳.用了])
+        if (其他 := 帳.問其他的(查行(基本們[-1]), len(句們))) is not None:
+            if 其他[0] is None:
+                return (None, 其他[1], [])
+            return (str(其他[0]), '', [r for _, _, r in 桌.行 if 語.種類(r) in ('有', '進出', '集')] + [x for k, 行 in enumerate(基本們[:-1], 1) for x in 行 if 語.種類(x) == '數' and (k, 語.拆(x)[1]['位']) in 帳.用了] + [x for x in 基本們[-1] if 語.種類(x) == '數' and 語.取欄([x], '數')[0]['值'].isdigit()])
         問們, 哪, 一個, 剩 = _問(查行(基本們[-1]), len(句們), 帳, bool(帳.扣的) or any(帳.進出.values()))
         if (疊 := [樣 for _, 樣 in 問們 if {m.removeprefix('不:') for m in 樣} & set(帳.另說)]):
             (原, 幾), = [帳.另說[m] for m in 疊[0] if m in 帳.另說] or [('', None)]

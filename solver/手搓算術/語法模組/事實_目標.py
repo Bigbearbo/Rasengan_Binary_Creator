@@ -177,6 +177,11 @@ class 目標(一種):
             return None
         if 要[0] == '做量' and 要[3] == f[3] and (看.原形(str(要[4])) == 看.原形(str(f[6]))) and any((g[0] == '做量' and g[3] == f[3] and str(g[6]).isdigit() for g in 看.同問)):
             return None
+        from 事實_做量 import 單位長時 as _哪種
+        同物 = lambda 甲: _哪種(看.叫(str(甲)))[0] == _哪種(看.叫(str(f[4])))[0]
+        做了幾個 = [str(g[-1]) for g in 說的 if g[0] == '做量' and g[3] == f[3] and 同物(g[5]) or (g[0] == '移轉' and g[4] == f[3] and 同物(g[5])) or (g[0] == '量' and g[3] == f[3] and 同物(g[4]))]
+        if 要[0] in ('做率', '做量') and len(做了幾個) > 1 and all((x.isdigit() for x in 做了幾個)) and (str(f[5]) == str(sum(map(int, 做了幾個)))):
+            return None
         if 拿('做量').扣過路長(看):
             return None
         做了的 = [g for g in 說的 if g[0] == 要[0]]
@@ -284,7 +289,7 @@ class 目標(一種):
 
     @staticmethod
     def _有幾個(誰, 物, 看):
-        return 看.加起來([(誰, 物)])
+        return 看.加起來([(誰, 物)] if 看.帳格(['量', '', '', 誰, 物, 'x']) and any((誰 in f[3:5] for f in 看.事們 if f[0] != '目標')) else [(p, 物) for p in str(誰).split('+')])
 
     @staticmethod
     def _是那件事(f, 做, 看) -> bool:
@@ -301,6 +306,9 @@ class 目標(一種):
 
     @staticmethod
     def _做了幾個(誰, 物, 做, 事們, 看, 要):
+        if '+' in str(誰) and (not any((誰 in f[3:5] for f in 事們 if f[0] != '目標'))):
+            各 = [目標._做了幾個(p, 物, 做, 事們, 看, 要) for p in str(誰).split('+')]
+            return (' + '.join((f'({式})' for 式, _ in 各)), '') if all((式 for 式, _ in 各)) else (None, next((因 for 式, 因 in 各 if not 式)))
         搬 = [f for f in 看.搬的們() if 誰 in f[3:5] and 看.同類(物, [f[5]])]
         同 = [f for f in 搬 if 看.動詞(f) == 做]
         單 = [f for f in 事們 if f[0] in ('做量', '做率', '去回', '比做量') and f[3] == 誰]

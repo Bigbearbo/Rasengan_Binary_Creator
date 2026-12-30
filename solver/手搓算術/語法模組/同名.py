@@ -111,6 +111,9 @@ def 是另一個(甲: str, 乙: str) -> bool:
     頭, _, 尾 = 甲.lower().partition(' ')
     return 頭 in (*第幾, '又') and 尾 == 乙.lower()
 
+def 是裡面的一個(甲: str, 乙: str) -> bool:
+    return 是另一個(甲, 乙) or 甲.lower() == f'first {乙.lower()}'
+
 def _第幾(x) -> int:
     return 第幾.get(x.字.split()[0].lower(), 1)
 

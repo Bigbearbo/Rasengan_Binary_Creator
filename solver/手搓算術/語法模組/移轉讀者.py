@@ -259,6 +259,8 @@ def 拆事(們) -> list:
             事['物'] = 出[-1]['物']
         if 事['物'] and {詞形.幹(事['物'][0].低), 詞形.幹(事['物'][-1].低)} & {*字['時間單位']} and (not __import__('概念.手上的時間', fromlist=['當東西']).當東西(' '.join(們).rstrip(' .') + '.')) or re.search('\\d(?:st|nd|rd|th)$', 事['值']):
             raise _不歸
+        if not 事['物'] and 向 and any((w.數 and x.低 in 字['時間單位'] and (x.低 in 字['時間']) and (not any((y.數 for y in 們 if y is not w))) for w, x in zip(們, 們[1:]))):
+            raise _不歸
         if re.search('\\S quarters$', 事['值']):
             raise _不懂(事['值'])
         出.append(事)

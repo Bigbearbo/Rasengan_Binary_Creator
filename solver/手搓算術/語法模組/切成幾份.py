@@ -7,7 +7,7 @@ from 讀者寫行 import 一句
 
 @lru_cache(1)
 def 動詞們() -> frozenset:
-    return frozenset((x for v in 法._詞['分開'] for x in (v, v + 's', v + 'd', v + 'ed', v + v[-1] + 'ed', v + 'es')))
+    return frozenset((x for v in 法._詞['分開'] for x in (v, v + 's', v + 'd', v + 'ed', v + v[-1] + 'ed', v + 'es'))) | {'broke', 'broken', 'sawn'}
 
 def _是長度(字: str) -> bool:
     import 單位換算

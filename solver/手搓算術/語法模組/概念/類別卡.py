@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from functools import lru_cache
 import 螺旋語 as 語
+from 基本.查 import 用處的字
 from 常識 import 集合
 from 常識.兩半 import 另一種
 from 概念.每個帶幾 import _硬幣
@@ -38,6 +39,7 @@ class 卡:
     也是: frozenset = frozenset()
     不是原: frozenset = frozenset()
     搬的: bool = False
+    是其中: '卡 | None' = None
     泛: bool = False
 
 @lru_cache(None)
@@ -133,7 +135,7 @@ class 卡本:
 
     def 樣子(self, 料, h) -> frozenset:
         號 = {n['值'].lower() for n in 料.數.get(h, []) if n['怎麼跟'] == '編號'}
-        return frozenset({m['修'].lower() for m in 料.修.get(h, [])} | 號) - {'other', 'both', 'all', 'same', 'more', 'another', 'own'}
+        return frozenset({m['修'].lower() for m in 料.修.get(h, [])} | 號) - {'other', 'both', 'all', 'same', 'more', 'another', 'own'} - 用處的字('指前面那個')
 
     def 幾個(self, 料, h):
         for n in 料.數.get(h, []):
@@ -155,7 +157,23 @@ class 卡本:
                 return False
         return 像
 
+    def 一起有的那群(self, 料, k, h) -> '卡 | None':
+        if 料.是代(h) and (k, h) not in self.說到 and any((n['怎麼跟'] == '其中' and n['值'] == '1' for n in 料.數.get(h, []))):
+            群 = [c for c in self.卡們 if c.句 < k and (not c.走了) and (not c.單) and (c.型 in ('人', '一群人')) and ((c.數 or 0) > 1)]
+            return 群[0] if len(群) == 1 and any((c.在 is 群[0] and c.每 is None for c in self.卡們)) else None
+        if (k, h) in self.說到 or h not in 料.卡 or h.startswith('字') or 料.是代(h) or (料.型別(h) in _不發 and 料.型別(h) != '地方'):
+            return None
+        數, 行 = self.幾個(料, h)
+        if 數 != 1 or not 行 or 行['原字'].lower() not in ('one', '1', '一') or self.樣子(料, h):
+            return None
+        群 = [c for c in self.卡們 if c.句 < k and (not c.走了) and (not c.是其中) and (c.原 == self.原名(料, h)) and ((c.數 or 0) > 1)]
+        return 群[0] if len(群) == 1 and any((c.在 is 群[0] and c.每 is None for c in self.卡們)) else None
+
     def 認(self, 料, k, h) -> list:
+        if (k, h) not in self.說到 and 料.是代(h) and (群 := self.一起有的那群(料, k, h)):
+            if any((c.是其中 is 群 for c in self.卡們)):
+                raise 不懂(f'是不是前面那一個 {群.原}，沒說')
+            self.說到[k, h] = [self.新(料, k, h, 1, 照=群, 在=群, 是其中=群)]
         if (k, h) not in self.說到:
             self.說到[k, h] = self._代(料, k, h) if 料.是代(h) else self._認(料, k, h)
         return self.說到[k, h]
@@ -171,6 +189,10 @@ class 卡本:
         if 怎麼 == {'名字'} and (同名 := [c for c in self.卡們 if c.人名 and c.原.lower() == d['原字'].lower()]):
             return 同名[:1]
         數, 行 = self.幾個(料, h)
+        if (群 := self.一起有的那群(料, k, h)):
+            if any((c.是其中 is 群 for c in self.卡們)):
+                raise 不懂(f'是不是前面那一個 {群.原}，沒說')
+            return [self.新(料, k, h, 1, 在=群, 是其中=群)]
         樣, 根 = (self.樣子(料, h), _根(d['原形']))
         if 行 and 行['怎麼跟'] not in ('幾個', '其中') or any((n['值'] == 'x' or '/' in n['值'] for n in 料.數.get(h, []))):
             raise 不懂(f'{料.字(h)} 的數不是單純有幾個')
@@ -181,6 +203,8 @@ class 卡本:
             raise 不懂('東西是好幾個人的')
         同句也算 = '前面的' in 怎麼 and d['單複'] == '單'
         前 = [c for c in self.卡們 if (c.句 < k or (同句也算 and c.單)) and (not c.人名) and (c.原 == 根) and (樣 <= c.樣 or (c.樣 <= 樣 and (not c.樣))) and (not 主 or c.主 is 主[0] or c.在 is 主[0])]
+        if d['單複'] != '單':
+            前 = [c for c in 前 if not c.是其中]
         if 樣 and (有樣 := [c for c in 前 if 樣 <= c.樣]):
             前 = 有樣
         elif 樣 and 前 and ('前面的' in 怎麼) and (d['單複'] != '單'):
@@ -246,7 +270,7 @@ class 卡本:
         elif 數 == '複':
             if 料.誰(next((r['號'] for r in 料.全部('角', 誰=h)), ''), '受') == [h] and any((料.類.get(r['號']) in ('拿到', '交出去', '用掉', '放', '用錢換進來', '用錢換出去') for r in 料.全部('角', 誰=h))):
                 raise 不懂(f'{字} 說的是哪些東西，看不出來')
-            return self._他們(k, [c for c in 人 if id(c) not in 自己])
+            return self._他們(k, [c for c in 人 if id(c) not in 自己 and (not c.是其中)])
         else:
             raise 不懂(f'{字} 是誰，看不出來')
         if len(中) != 1:

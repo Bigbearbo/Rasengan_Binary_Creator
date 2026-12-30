@@ -161,7 +161,8 @@ def 照題(題: str) -> str:
         句們[-1:] = [如[1][0].upper() + 如[1][1:] + '.', 如[2][0].upper() + 如[2][1:]]
     句們[-1:] = _夾的多重(句們[-1])
     句們 = 一樣的幾塊.照題(一塊地的兩格.照題(一塊地的幾格.照題(改過的地.照題(一塊裡的一塊.照題(句們)))))
-    if (換 := [*(換說法(s, '說') for s in 句們[:-1]), 換說法(句們[-1], '問')]) != 句們:
+    現在 = 句們[-1].endswith(' now?') and (not __import__('概念.圖形帳', fromlist=['x']).說拿掉或剩下(re.findall('[a-z]+', ' '.join(句們[:-1]).lower())))
+    if (換 := [*(換說法(s, '說') for s in 句們[:-1]), 句們[-1] if 現在 else 換說法(句們[-1], '問')]) != 句們:
         句們 = 題文正規.切句(' '.join(換))
     if 句們[-1].endswith(' of the other?') and (m := re.search('\\bof the ([a-z]+) than ', 句們[-1])):
         形們 = {*re.findall('\\b(square|rectangle|triangle|circle)\\b(?! (?:meters?|feet|foot|inch|inches|yards?|centimeters?|miles?|kilometers?)\\b)', ' '.join(句們[:-1]).lower())} - {m[1]}

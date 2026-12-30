@@ -152,6 +152,8 @@ def _盒說兩次(句: str) -> str:
 
 def 要先求(題: str) -> dict:
     import 題文正規
+    from 概念 import 花時間的是哪件事
+    題 = 花時間的是哪件事.每個花多久(題)
     from .每一個都這樣 import 問其中一個
     *身, 問 = 題文正規.切句(問其中一個(題)) or ['']
     身 = [_盒說兩次(x) for x in 身]

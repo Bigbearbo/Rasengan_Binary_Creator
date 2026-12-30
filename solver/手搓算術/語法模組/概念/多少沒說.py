@@ -130,6 +130,36 @@ def _換了幾個人(描述們: list, 料們: list, 問: dict) -> tuple:
         return (說[0][0], f"說的是 {說[0][1]} 個 {q[1]['原字']}，{n} 個的沒說")
     return ('', '')
 
+def _變了多大沒說(描述們: list, 問: dict, 問句: str) -> str:
+    import 尺寸句
+    import 數詞
+    from 事實_尺寸 import 會改大小
+    from 基本.查 import 用處的字, 變哪邊
+    from . import 接和剪
+    from .只算幾邊 import 是長度
+    字們 = lambda x: {*re.findall('[a-z]+', x.lower())}
+    比大小 = {*尺寸句.說尺寸的字('比大小')}
+    if len(描述們) < 2 or 字們(問句) & {*用處的字('一開始'), 'first', 'before', 'original', 'than'} or (not any((字們(x) & 比大小 or any((變哪邊(w) for w in 字們(x))) for x in 描述們[1:]))):
+        return ''
+    幾 = {n['跟'] for n in 問['數'] if n['值'] == 'x'}
+    問的 = {d['原形'] for d in 問['詞'] if d['型別'] not in ('人', '度量') and d['號'] not in 幾}
+    量過, 變句, 剛 = (False, '', False)
+    for 句 in 描述們:
+        料 = _讀(句)
+        有數 = any((n['原字'].lower() not in 數詞.冠 for n in 料['數'])) or bool(字們(句) & {*數詞.倍數詞})
+        提到 = bool({d['原形'] for d in 料['詞']} & 問的)
+        說它 = 提到 or (剛 and bool(字們(句) & {'it', 'its'}))
+        if 有數:
+            量過, 變句 = (量過 or (說它 and any((d['型別'] == '度量' and 是長度(d['原形']) for d in 料['詞']))), '')
+        elif 量過 and 說它:
+            動們 = [d for d in 料['動'] if d['情形'] == '發生' and (not 接和剪.是在剪(d['原形']))]
+            修詞 = {r['修'].lower() for r in 料['修'] if any((d['號'] == r['號'] for d in 料['詞']))}
+            成 = any((d['原形'] in ('make', 'become', 'get', 'turn', 'grow') for d in 動們)) and any((x['原字'].lower() in 比大小 - 修詞 for x in 料['字']))
+            if 成 or any((變哪邊(d['原形']) and 會改大小(d['原形']) and (d['原形'] not in ('double', 'triple', 'halve')) for d in 動們)):
+                變句 = 句
+        剛 = 說它
+    return 變句
+
 def 哪一句(描述們: list, 問句: str) -> tuple:
     import 接基本行
     if 接基本行.中文題(問句) or not 描述們:
@@ -138,6 +168,8 @@ def 哪一句(描述們: list, 問句: str) -> tuple:
     料們 = [_讀(s) for s in 描述們]
     if (出 := _換了幾個人(描述們, 料們, 問))[0]:
         return 出
+    if (句 := _變了多大沒說(描述們, 問, 問句)):
+        return (句, '變了多少，題目沒說')
     物, 錢, 全 = _問的(問, 問句)
     if not 全 and (not 錢):
         return ('', '')

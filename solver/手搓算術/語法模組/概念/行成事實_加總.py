@@ -43,7 +43,7 @@ def 並排的合計(寫, 算數的, 合計的字) -> set:
     數, (動, v) = (數們[0], *料.動.items())
     們 = 料.誰(動, '主')
     並 = [d['號們'].split('、') for d in 語.取欄(料.行, '並列') if d['接什麼'] == '東西']
-    if len(們) < 2 or 並 != [們] or v['情形'] not in 算數的 or (not all((k in 料.詞 and 料.詞[k]['單複'] == '多' and (料.詞[k]['型別'] not in ('錢', '時間', '度量', '單位')) for k in 們))):
+    if len(們) < 2 or 並 != [們] or v['情形'] not in 算數的 or (not all((k in 料.詞 and _是多個(料.詞[k]) and (料.詞[k]['型別'] not in ('錢', '時間', '度量', '單位')) for k in 們))):
         return 出
     if any((r['號'] == 動 and r['角色'] not in ('主', '受', '到', '樣', '共') or r['號'] in 們 for r in 料.角)) or any((r['號'] == 動 and r['角色'] in ('受', '到', '樣') and (r['誰'] != 數['跟']) for r in 料.角)):
         return 出
@@ -57,9 +57,13 @@ def 並排的合計(寫, 算數的, 合計的字) -> set:
     寫.說過的動.add(動)
     return {動, 數['跟']}
 
+def _是多個(詞: dict) -> bool:
+    import 一共讀者
+    return 一共讀者.是多個(詞)
+
 def 說是哪幾種(料, 樣: list) -> list:
     from 大類小類 import 是一種
-    if len(樣) < 3 or not all((k in 料.詞 and 料.詞[k]['單複'] == '多' for k in 樣)):
+    if len(樣) < 3 or not all((k in 料.詞 and _是多個(料.詞[k]) for k in 樣)):
         return []
     大, *小 = sorted(樣, key=lambda k: int(料.詞[k]['位']))
     return 小 if all((是一種(料.詞[k]['原形'], 料.詞[大]['原形']) for k in 小)) else []
@@ -87,7 +91,7 @@ def 整個的合計(寫, 算數的, 合計的字) -> set:
         return {動, 數['跟'], *們, *主}
     個數 = [n for n in 料.數 if n['值'] == 'number' and n['跟'] == 們[0]]
     磅 = 數['跟'] in 料.詞 and 料.詞[數['跟']]['型別'] == '度量'
-    if v['原形'] == 'be' and 主 == 們[:1] and (len(個數) == 1) and (數['怎麼跟'] == '省略') and (前的 <= {'total', 'combined'}) and all((料.詞[k]['單複'] == '多' for k in 們)) and (len(料.數) == 2):
+    if v['原形'] == 'be' and 主 == 們[:1] and (len(個數) == 1) and (數['怎麼跟'] == '省略') and (前的 <= {'total', 'combined'}) and all((_是多個(料.詞[k]) for k in 們)) and (len(料.數) == 2):
         格 = [(寫.人(''), 寫.物(k)) for k in 們]
         寫.用過.add(int(個數[0]['位']))
         字 = ('number',)
@@ -114,7 +118,7 @@ def 裡面是哪幾種(寫, 算數的) -> set:
         if n['怎麼跟'] != '幾個' or not n['值'].isdigit() or int(n['位']) in 寫.用過 or (物 not in 料.詞) or (len(種們) < 2) or (len(動們) != 1):
             continue
         動, 主 = (動們[0], 料.誰(動們[0], '主'))
-        if 料.類.get(動) not in ('有', '是') or 料.動[動]['情形'] not in 算數的 or len(主) > 1 or any((料.跟的數(k) for k in 種們)) or (not all((料.詞[k]['單複'] == '多' and 是一種(料.詞[k]['原形'], 料.詞[物]['原形']) for k in 種們))):
+        if 料.類.get(動) not in ('有', '是') or 料.動[動]['情形'] not in 算數的 or len(主) > 1 or any((料.跟的數(k) for k in 種們)) or (not all((_是多個(料.詞[k]) and 是一種(料.詞[k]['原形'], 料.詞[物]['原形']) for k in 種們))):
             continue
         他 = 寫.人(主[0] if 主 else '')
         寫.筆.寫('加總', 寫.數(n), [(他, 寫.物(k)) for k in 種們], 角色='持有', 時=寫.時 or '沒說')

@@ -98,3 +98,24 @@ def 照題(題: str) -> str:
         新題 = re.sub("\\b(?:[Hh]er|[Hh]is|[A-Z][a-z]+'s) ", 'the ', 新題)
         新題 = re.sub('(^|[.?] )the ', '\\1The ', 新題)
     return 新題
+_元 = '(?:\\$\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)? dollars?)'
+_花錢做 = f'(?P<誰>(?:The |A |An )?[A-Za-z]+) (?:spends?|spent) (?P<錢>{_元}) (?P<進>[a-z]+ing) (?:each|every) (?P<物>[a-z]+)(?:,? and (?P<後>[a-z]+ [^,]+))?\\.'
+_要花錢做 = f'It (?:costs?|cost) (?:(?P<誰>(?:the |a |an )?[A-Za-z]+) )?(?P<錢>{_元}) to (?P<原>[a-z]+) (?:each|every|a|an|one) (?P<物>[a-z]+)(?:,? and (?P<後>(?:he|she|they) [^,]+))?\\.'
+
+def 做一個花多少(題: str) -> str:
+    import 詞形
+    import 題文正規
+    from 基本.查 import 動作類
+    句們 = 題文正規.切句(題)
+    出 = []
+    for 句 in 句們:
+        m = re.fullmatch(_花錢做, 句) or re.fullmatch(_要花錢做, 句)
+        g = m.groupdict() if m else {}
+        原 = g.get('原') or 詞形.動詞原形(g['進']) if m else ''
+        if not 原 or 動作類(原) != '做出':
+            出.append(句)
+            continue
+        出.append(f"Each {m['物']} costs {m['錢']} to {原}.")
+        if g.get('後'):
+            出.append((m['後'][:1].upper() + m['後'][1:] if not g.get('進') else f"{m['誰']} {m['後']}") + '.')
+    return ' '.join(出) if 出 != 句們 else 題

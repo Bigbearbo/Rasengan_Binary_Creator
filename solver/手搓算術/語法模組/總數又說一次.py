@@ -87,6 +87,25 @@ def _只差問的那個(f, 事們: list, 要: list, 看, 做, 人) -> list:
     新 = [*要[:1], f[1], f[2], *要[3:6], str(剩), *f[7:]]
     return 新
 
+def _還有人沒說(f, 同, 要, 人, 做, 看):
+    格 = next((i for i, x in enumerate(f) if i in (3, 4) and '+' in str(x)), 0)
+    if not 格:
+        return None
+    全, 說過 = (str(f[格]).split('+'), [str(g[格]) for g in 同])
+    沒說 = [p for p in 全 if p not in 說過]
+    if not 沒說 or not {*說過} <= {*全}:
+        return None
+    if 要[0] == f[0] and 人(要) == 人(f) and (做(要) == 做(f)):
+        return f
+    剩 = F(str(f[6])) - sum((F(str(g[6])) for g in 同))
+    if 剩 < 0:
+        return None
+    if len(沒說) == 1 or (要[0] == f[0] and {*str(要[格]).split('+')} == {*沒說}):
+        return [*f[:格], 沒說[0] if len(沒說) == 1 else 要[格], *f[格 + 1:6], str(剩), *f[7:]]
+    if {*沒說} & {p for x in 要[3:5] for p in str(x).split('+')}:
+        raise 分不清(題目沒說(f"只說了 {'、'.join((看.叫(p) for p in 全))} 一共 {f[6]}，{'、'.join((看.叫(p) for p in 沒說))} 各多少沒說"))
+    return []
+
 def _問另外那個(要, 看) -> bool:
     from 基本 import 查
     return any((格 in ('主', '來') and str(字).lower().split()[:1] and (str(字).lower().split()[0] in 查.用處的字('其餘')) and (not str(字).lower().endswith('s')) for 格, _, 字 in 看.文們(要)))
@@ -119,6 +138,8 @@ def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> li
         有半 = lambda g: any(('half' in str(w).lower().split() for _, _, w in 看.文們(g)))
         if len(同) == 1 and (not 沒讀) and (F(str(同[0][6])) < F(str(f[6]))) and 有半(同[0]) and 有半(要) and (not 有半(f)):
             return 事們
+        if not 沒讀 and (各 := _還有人沒說(f, 同, 要, 人, 做, 看)) is not None:
+            return [各 if g is f else g for g in 事們 if not (g is f and (not 各)) and (not (各 is f and any((g is x for x in 同))))]
         if sum((F(str(g[6])) for g in 同)) + sum(沒讀) != F(str(f[6])):
             raise 分不清(題目沒說(f'說一共 {f[6]}，跟前面說過的對不上'))
         if 要[0] == f[0] and 人(要) == 人(f) and (做(要) == 做(f)) and (not 看.哪天(要)) and (not 看.在哪(要)):

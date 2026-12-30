@@ -90,6 +90,8 @@ def _格(問: str, 前: _前面) -> dict | None:
     文 = re.sub(f"^(?:{'|'.join(拔問.命令詞())}|express|give|report|state) ", '', 問.rstrip('?.').lower())
     文 = re.sub(',? (?:ignoring|assuming|if (?:they|the [a-z]+) (?:do|does) not overlap|if all pay)\\b.*$|,? all at (?:once|the same time)$|,? at the same time$', '', 文)
     文 = re.sub("(?<=[a-z])'s (?:collection|stack|pile|total|count|supply|share)\\b|(?<=[a-z])'s$", '', 文)
+    if re.search('\\b(?:in|on|from|at) that [a-z]+$', 文):
+        return None
     格 = {'文': 文, '單': '', '幾份': (), '物': []}
     留 = 文
     if (m := re.search(',? (?:in|to) (?P<單>(?:(?:square|cubic) )?[a-z]+)\\b(?= |$|,)', 留)):
@@ -392,6 +394,8 @@ def _寫(格: dict, 前: _前面) -> str:
         return ''
     if 格['剩']:
         if 數的 and (m := re.match('how many ([a-z]+) of ', 文)) and _單位名(m[1]):
+            return ''
+        if 數的 and _幹(數的) in 前.裝 and re.match(f'how much (?:of the )?{數的}\\b', 文):
             return ''
         數的 = '' if _幹(數的) in 前.裝 and (not re.search(f'\\b(?:how many|number of|count of)(?: the)? {數的}\\b', 文)) else 數的
         if 種 and 單 and (not 數的):

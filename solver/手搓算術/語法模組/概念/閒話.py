@@ -108,6 +108,12 @@ def _還沒說多大(句: str, 行們: list, 問到: set, 描述: list) -> bool:
     新 = {t['號'] for t in 語.取欄(底, '提到') if t['怎麼'] == '新的'}
     return any((d['號'] in 新 and 詞形.幹(d['原形']) in 問到 for d in 語.取欄(底, '詞'))) and (not any((n.字.isdigit() for x in 描述[:第幾 + 1] for n in 數們(x))))
 
+def _變完說了(行們: list) -> list:
+    事 = [(i, x.split()) for i, x in enumerate(行們) if isinstance(x, str)]
+    原 = {x[4] for _, x in 事 if x[0] == '(尺寸' and len(x) > 5}
+    現 = {x[5]: i for i, x in 事 if x[0] == '(量值' and '現))' in x}
+    return 行們[min(現.values()):] if 原 and 原 <= {*現} else 行們
+
 def _動到大小(行們: list, 問到: set, 描述: list=(), 現在: bool=False) -> str:
     if not any((isinstance(x, str) and x.startswith('(尺寸') for x in 行們)):
         return ''
@@ -227,6 +233,7 @@ def 人在動沒說幾個(行們: list, 問底: list, 描述: list) -> str:
     return ''
 
 def 可能動到(行們: list, 問底: list, 描述: list=()) -> str:
+    行們 = _變完說了(行們)
     詞 = {d['號']: d for d in 語.取欄(問底, '詞')}
     問號 = {n['跟'] for n in 語.取欄(問底, '數') if n['值'] == 'x' and n['跟'] in 詞}
     問號 |= {r['誰'] for r in 語.取欄(問底, '角') if r.get('角色') == '內' and r.get('號') in 問號 and (r.get('誰') in 詞)}

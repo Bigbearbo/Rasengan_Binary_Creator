@@ -55,8 +55,8 @@ def _同一種動作(f, 要, 看) -> bool:
     送 = 動作是('送人')
     if 甲 != 乙 and f[3] == '外':
         import 七格
-        from 少算了一筆 import _會做出東西
-        if _會做出東西(甲) and _會做出東西(乙) and 七格._也算(乙, 甲):
+        from 概念.動作 import 會做出東西
+        if 會做出東西(甲) and 會做出東西(乙) and 七格.也算(乙, 甲):
             return True
     付 = 動作是('付錢')
     if f[4] == '外' and 甲 in 付 and (乙 in 付) and (getattr(看.提過.get(f[5]), '類', '') == '錢'):
@@ -724,10 +724,21 @@ class 移轉(一種):
         收 = [f for f in 那 if f[3] == '外' and f[4] != '外']
         return ' + '.join((str(f[6]) for f in 收)) if len(收) == len(那) > 0 else ''
 
+    @staticmethod
+    def _就是那幾個(去, 物, 看) -> str:
+        import 同名
+        if 去 not in 看.提過 or not 看.提過[去].多 or any((f[4] == 去 for f in 看.搬的們())):
+            return ''
+        那 = list(dict.fromkeys((f[4] for f in 看.搬的們() if f[4] in 看.提過 and 同名.是裡面的一個(看.叫(f[4]), 看.叫(去)))))
+        有 = [p for p in 那 if any((f[4] == p and 看.算是(物, f[5]) for f in 看.搬的們()))]
+        return '+'.join(有) if len(那) > 1 else ''
+
     def 找(self, 要, 事們, 看):
         來, 去, 物 = 要[3:6]
         if (發 := self._沒說誰發的(要, 看)):
             return (發, '')
+        if (幾個 := self._就是那幾個(去, 物, 看)):
+            去, 要 = (幾個, [*要[:4], 幾個, *要[5:]])
         if '+' in f'{來}{去}':
             if '+' in 來 and '+' in 去:
                 return (None, '好幾個人給好幾個人，誰給誰沒說')

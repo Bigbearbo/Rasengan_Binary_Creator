@@ -467,13 +467,13 @@ _離某地 = re.compile(f'(?P<s>(?:(?:The|the) )?(?P<h>[A-Za-z]+)) (?P<v>is|was)
 _那一趟 = re.compile('The (?P<合>total )?(?P<u>distance|speed)(?: (?:traveled|travelled|covered))? is (?P<n>x)(?: (?P<u2>(?!in\\b)[a-z]+))?[.]?')
 _離家多久 = re.compile(f'(?P<s>(?P<h>[A-Z][a-z]+)) stops? (?P<n>x) (?P<u>{_T}) after leaving home (?P<v>[a-z]+ing)[.]?')
 _多遠多久 = re.compile(f'{_誰} (?P<n>x) (?P<u>far|long|fast)(?P<合>(?: in total| in all| altogether)?)(?: in (?P<m>{_N}) (?P<t2>{_T}))?[.]?')
-_人串 = '(?:(?P<代>him|her|them|me|us|you|it)|(?P<名>[A-Z][a-z]+)|(?:the|a|an|his|her|their|its) (?P<普>(?:[a-z]+ ){0,2}?[a-z]+))'
-_花費 = re.compile(f"(?:Then |And |But )?[Ii]t (?:takes|took|will take|would take) (?:{_人串} )?(?P<n>{_N}) (?P<u>{_T}) (?:for {_人串.replace('?P<代>', '?P<代2>').replace('?P<名>', '?P<名2>').replace('?P<普>', '?P<普2>')} )?to (?P<v>[a-z]+)(?: (?P<m>{_N}|each) (?P<o>(?:[a-z-]+ )?[a-z-]+(?: of [a-z]+)?)|{_花尾[_花尾.index('(?P<物>'):]})[.]?")
+_人串 = '(?:(?P<代>him|her|them|me|us|you|it)|(?P<二>[A-Z][a-z]+ and [A-Z][a-z]+)|(?P<名>[A-Z][a-z]+)|(?:the|a|an|his|her|their|its) (?P<普>(?:[a-z]+ ){0,2}?[a-z]+))'
+_花費 = re.compile(f"(?:Then |And |But )?[Ii]t (?:takes|took|will take|would take) (?:{_人串} )?(?P<n>{_N}) (?P<u>{_T}) (?:for {_人串.replace('?P<代>', '?P<代2>').replace('?P<名>', '?P<名2>').replace('?P<二>', '?P<二2>').replace('?P<普>', '?P<普2>')} )?to (?P<v>[a-z]+)(?: (?P<m>{_N}|each) (?P<o>(?:[a-z-]+ )?[a-z-]+(?: of [a-z]+)?)|{_花尾[_花尾.index('(?P<物>'):]})[.]?")
 
 def _讀花費(r):
     if not (m := _花費.fullmatch(r.句)) or not _動詞嗎(m['v']) or m['v'] == 'be':
         return None
-    位們 = [(k, m.span(k + 尾)) for 尾 in ('', '2') for k in ('代', '名', '普') if m[k + 尾]]
+    位們 = [(k, m.span(k + 尾)) for 尾 in ('', '2') for k in ('代', '二', '名', '普') if m[k + 尾]]
     if len(位們) > 1:
         return None
     if m['o'] and (re.search(f'(?i)\\b(?:{_T}|more|fewer|less|times?|percent)\\b', m['o']) or not _像東西(m['o'])):
@@ -481,7 +481,7 @@ def _讀花費(r):
     if m['物'] and re.search('(?i)\\b(?:to|if|that|because|same|half|full|rest|another|again|back)\\b', m['物'][1:].partition(' ')[2] if m['物'].startswith(' to ') else m['物']):
         return None
     種, 位 = 位們[0] if 位們 else ('無', None)
-    主 = r.空('人') if 種 == '無' else r.空('東西' if r.句[位[0]:位[1]] == 'it' else '人', 位) if 種 == '代' else r.詞(位)
+    主 = r.空('人') if 種 == '無' else r.空('東西' if r.句[位[0]:位[1]] == 'it' else '人', 位) if 種 in ('代', '二') else r.詞(位)
     動 = r.詞(m.span('v'))
     走 = '走' if _找動(r.句, *m.span('v'), ['走']) or _是走(m['v']) else '做'
     if m['o']:
@@ -607,7 +607,7 @@ _花們 = re.compile(f'(?P<頭>{_花主}) (?P<段們>.+?)[.]')
 def 切花(句: str) -> list:
     if not (m := _花們.fullmatch(句)):
         return []
-    段們 = re.split(', and |, | and (?=\\S+ (?:minutes?|hours?|seconds?|days?)\\b)', m['段們'])
+    段們 = re.split(', and (?:another )?|, (?:another )?| and (?:another )?(?=(?!another )\\S+ (?:minutes?|hours?|seconds?|days?)\\b)', m['段們'])
     if len(段們) < 2 or not all(((x := re.fullmatch(_花段, 段)) and _動詞嗎(x['v']) for 段 in 段們)):
         return []
     return [(f"{m['頭']} {段}.", []) for 段 in 段們]

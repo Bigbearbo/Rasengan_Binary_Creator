@@ -148,6 +148,7 @@ def _一個都沒做(句: str, 行: list, 動們: list) -> str:
 
 def 兩段各多快(句: str) -> list:
     import 基本
+    import 數詞
     import 螺旋語 as 語
     from 基本.查 import 字的用處
     行 = 基本.讀(句) if ' for ' in 句 and 句.isascii() and 句.endswith('.') else []

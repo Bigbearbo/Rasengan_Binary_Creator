@@ -57,6 +57,9 @@ def 拆問(題: str) -> tuple:
     import 還要的
     if (兩題 := 還要的.拆減(題)):
         return 兩題
+    from 概念 import 一筆錢
+    if ' than ' not in 題:
+        題 = 一筆錢.照題(題)
     *身, 問 = 題文正規.切句(題.strip()) or ['']
     if (倒 := re.match('(?P<誰>(?:The |A )?[A-Za-z]+(?: [A-Za-z0-9]+)*?) (?P<有>has|have) how many (?P<向>more|fewer) (?P<物>[a-z ]+?) than (?P<乙>.+)\\?$', 問)):
         問 = f"How many {倒['向']} {倒['物']} {('does' if 倒['有'] == 'has' else 'do')} {倒['誰']} have than {倒['乙']}?"
@@ -81,7 +84,10 @@ def 拆問(題: str) -> tuple:
     物尾 = re.match(f'(?P<物>(?:[a-z-]+ )*?[a-z-]+)(?P<尾> {_助}\\b.*)', 後)
     if 物尾 is None and 一段 is not None and (' of ' not in 後) and (後 != 一段.text):
         物尾 = re.match(f'(?P<物>{re.escape(一段.text)})(?P<尾> .+)', 後)
-    if 物尾 and re.fullmatch('(?:[a-z-]+ ){0,3}[a-z-]+', 前) and (not re.search(f'\\b{_助}\\b', 前)):
+    花 = re.fullmatch('(?P<頭>.+ spen[dt]) (?P<做>[a-z]+ing\\b.*)', 前)
+    if 花 and re.match('[a-z]+ing\\b', 後):
+        兩 = (f'{何} {前}?', f"{何} {花['頭']} {後}?")
+    elif 物尾 and re.fullmatch('(?:[a-z-]+ ){0,3}[a-z-]+', 前) and (not re.search(f'\\b{_助}\\b', 前)):
         兩 = (f"{何} {前}{物尾['尾']}?", f"{何} {物尾['物']}{物尾['尾']}?")
     else:
         甲 = f'{何} {前}?'

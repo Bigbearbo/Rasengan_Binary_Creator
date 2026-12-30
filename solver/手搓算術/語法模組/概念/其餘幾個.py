@@ -6,16 +6,16 @@ import 螺旋語 as 語
 def _讀(句: str) -> dict:
     from 接基本行 import 基本行
     底 = list(基本行(句))
-    return {k: [d for d in 語.取欄(底, k) if str(d.get('位', '')).isdigit()] if k != '角' else 語.取欄(底, k) for k in ('詞', '數', '角', '代', '用處', '字')}
+    return {k: [d for d in 語.取欄(底, k) if str(d.get('位', '')).isdigit()] if k != '角' else 語.取欄(底, k) for k in ('詞', '數', '角', '代', '用處', '字', '動', '修')}
 
-def _說過幾個(料: dict, 物: str, 避開: tuple, 只有它: bool=False) -> list:
+def _說過幾個(料: dict, 物: str, 避開: tuple) -> list:
     from 基本.查 import 用處的字
     出, 用過 = ([], set())
     詞 = {d['號']: d for d in 料['詞']}
     代 = {d['號'] for d in 料['代']}
     for n in 料['數']:
         位 = int(n['位'])
-        是它 = n['跟'] in 詞 and 詞[n['跟']]['原形'] == 物 or n['跟'] in 代 or ((not n['跟'] or n['怎麼跟'] == '省略') and (位 == 0 or 只有它))
+        是它 = n['跟'] in 詞 and 詞[n['跟']]['原形'] == 物 or n['跟'] in 代 or ((not n['跟'] or n['怎麼跟'] == '省略') and 位 == 0)
         if 避開[0] <= 位 < 避開[1] or not 是它 or any((r['角色'] == '每' and r['號'] == n['跟'] for r in 料['角'])):
             continue
         if n['原字'].lower() in 用處的字('沒說幾個'):
@@ -38,7 +38,7 @@ def _哪一段(句: str, 料: dict) -> tuple:
     if len(其餘) != 1:
         return ()
     起, 迄 = (int(其餘[0]['位']), int(其餘[0]['位']) + len(其餘[0]['原字']))
-    後 = next((d for d in 料['詞'] if int(d['位']) == 迄 + 1), None)
+    後 = next((d for d in 料['詞'] if int(d['位']) == 迄 + 1 and d['型別'] != '時間'), None)
     if 句[迄:].lower().startswith(' of the '):
         後 = next((d for d in 料['詞'] if int(d['位']) == 迄 + 8), None)
     if 後:
@@ -50,30 +50,68 @@ def _哪一段(句: str, 料: dict) -> tuple:
     前字 = (句[:起].split() or [''])[-1].lower()
     return (起, 迄, 後['原形'] if 後 else '', any((u['哪種'] == '每一個' and u['原字'].lower() == 前字 for u in 料['用處'])))
 
-def _誰的(料們: list, i: int, 群們: list, 只有它: bool=False) -> set:
+def _誰的(料們: list, i: int, 群們: list, 說快慢: bool=False) -> set:
     主人 = {}
     for k, x in enumerate(料們):
         誰 = {d['原字'] for r in x['角'] if r['角色'] == '主' for d in x['詞'] if d['號'] == r['誰'] and d['型別'] == '人' and d['原字'][:1].isupper()}
         主人[k] = next(iter(誰)) if len(誰) == 1 else 主人.get(k - 1, '')
-    if len({主人[g[1]] for g in 群們}) < 2:
+    if len({主人[g[1]] for g in 群們} - ({''} if 說快慢 else set())) < 2:
         return set()
-    return {k for k in 主人 if 主人[k] != 主人[i] and (not (只有它 and (not 主人[k])))}
+    return {k for k in 主人 if 主人[k] != 主人[i] and (not (說快慢 and (not 主人[k])))}
 
 def _花幾天(句: str) -> bool:
     from 接基本行 import 基本行
     from 概念.每次一樣多 import 花多久
     return bool(花多久(句, list(基本行(句))))
 
-def _只講一種(料們: list) -> str:
-    們 = {d['原形'] for x in 料們 for n in x['數'] if n['值'].isdigit() and int(n['值']) > 1 for d in x['詞'] if d['號'] == n['跟'] and d['型別'] != '時間'}
-    return next(iter(們)) if len(們) == 1 else ''
-
 def _每在這小句(句: str, 料: dict, 段: tuple) -> bool:
     起, 迄 = (段[0], 段[1])
     尾 = re.split('[;.]|, and\\b', 句[迄:])[0]
-    if _花幾天(句):
-        return True
     return bool(段[3]) or any((u['哪種'] == '每一個' and 起 - 14 <= int(u['位']) < 迄 + len(尾) for u in 料['用處']))
+
+def _說了多快(句: str, 料: dict, 段: tuple) -> bool:
+    詞 = {d['號']: d for d in 料['詞']}
+    做 = {r['號'] for r in 料['角'] if r['角色'] == '受' and (r['誰'] in 詞 and 段[0] <= int(詞[r['誰']]['位']) < 段[1])}
+    有數 = {n['跟'] for n in 料['數'] if n['值'].isdigit()}
+    return any((r['號'] in 做 and r['誰'] in 有數 and (r['誰'] in 詞) and (r['角色'] in ('久', '時') and 詞[r['誰']]['型別'] == '時間' or (r['角色'] == '量' and any((x['號'] == r['誰'] and x['角色'] == '每' for x in 料['角'])))) for r in 料['角']))
+
+def _就是要做(句: str, 料: dict) -> str:
+    import 文法還原
+    if len(料['動']) < 1 or not (段 := _哪一段(句, 料)) or (not _說了多快(句, 料, 段)):
+        return 句
+    問 = 'How many must he do?'
+    return 文法還原.都還沒做(f'{句} {問}').removesuffix(問).strip()
+
+def _做的是哪件(新句: str, 料: dict, 前料: dict, 起: int) -> str:
+    from . import 走一段
+    from 基本.查 import 字的用處
+    做 = next((d for d in 料['動'] if any((r['號'] == d['號'] and r['角色'] == '受' for r in 料['角'])) and int(d['位']) < 起), None)
+    前 = next((d for d in 前料['動'] if any((r['號'] == d['號'] and r['角色'] == '受' for r in 前料['角']))), None)
+    if not 做 or not 前 or '做完' not in 字的用處(做['原形']) or ('做完' in 字的用處(前['原形'])) or (not 新句[int(做['位']):].startswith(做['原字'])):
+        return 新句
+    位 = int(做['位'])
+    return 新句[:位] + 走一段.換動詞(做['原字'], 做['原形'], 前['原形']) + 新句[位 + len(做['原字']):]
+
+def _接上名字(料們: list) -> list:
+    import 單位換算
+    叫 = lambda 字: u.english[0] if (u := 單位換算.單位(字)) and u.english else 字.lower()
+    出 = []
+    for x in 料們:
+        修 = {int(m['位']): 叫(m['修']) for m in x['修']}
+        詞, 數 = (list(x['詞']), [])
+        for n in x['數']:
+            if n['怎麼跟'] == '修' and (名 := 修.get(int(n['位']) + len(n['原字']) + 1)):
+                n = {**n, '跟': f"接{n['位']}", '怎麼跟': '緊接'}
+                詞.append({'號': n['跟'], '原形': 名, '原字': 名, '型別': '東西', '單複': '單', '位': str(int(n['位']) + len(n['原字']) + 1)})
+            數.append(n)
+        出.append({**x, '詞': 詞, '數': 數})
+    種 = {d['原形'] for x in 出 for d in x['詞'] for n in x['數'] if n['跟'] == d['號'] and d['型別'] != '時間' and n['值'].isdigit() and (int(n['值']) > 1)}
+    for x in 出 if len(種) == 1 else ():
+        for n in x['數']:
+            if n['怎麼跟'] == '省略' and n['值'].isdigit() and any((r['角色'] == '受' and r['誰'] == n['跟'] for r in x['角'])):
+                n['怎麼跟'] = '緊接'
+                x['詞'].append({'號': n['跟'], '原形': min(種), '原字': min(種), '型別': '東西', '單複': '單', '位': n['位']})
+    return 出
 
 def _有數不知道是誰的(句: str, 料: dict, 避開: tuple, 物: str) -> bool:
     詞 = {d['號']: d['原形'] for d in 料['詞']}
@@ -94,41 +132,56 @@ def 換含來源(描述們: list) -> tuple:
     if not any((' each other ' in f' {s.lower()} ' or {*s.lower().replace('.', ' ').replace(',', ' ').split()} & {*用處的字('其餘')} for s in 描述們)):
         return (描述們, [], [])
     料們 = [_讀(s) for s in 描述們]
+    描述們 = [_就是要做(s, x) for s, x in zip(描述們, 料們)]
+    料們 = [_讀(s) for s in 描述們]
     出, 帳 = (list(描述們), [])
     for i, (句, 料) in enumerate(zip(描述們, 料們)):
         if not (段 := _哪一段(句, 料)):
             continue
         起, 迄, 物, 每 = 段
-        if not _每在這小句(句, 料, 段):
+        說快慢 = not 段[3] and (_說了多快(句, 料, 段) or _花幾天(句))
+        if not 說快慢 and (not _每在這小句(句, 料, 段)):
             continue
-        if any((r['角色'] == '每' and d['號'] == r['號'] and (d['型別'] == '度量') and (d['原形'] == 物) for r in 料['角'] for d in 料['詞'])):
+        if any((r['角色'] == '每' and d['號'] == r['號'] and (d['型別'] == '度量') and (d['原形'] == 物 or (說快慢 and any((__import__('單位換算').倍(d['原形'], u) for u in ('meter', 'inch'))))) for r in 料['角'] for d in 料['詞'])):
             continue
         if any(((n['值'].isdigit() or (n['值'].lower() in __import__('數詞').整數詞() and n['值'].lower() not in ('a', 'an'))) and 起 - 4 <= int(n['位']) < 迄 + 2 for n in 料['數'])):
             continue
-        群們 = [(int(n['值']), k, d['原形'], d['原字']) for k, x in enumerate(料們) for n in x['數'] if n['值'].isdigit() and int(n['值']) > 2 for d in x['詞'] if d['號'] == n['跟'] and d['單複'] == '多' and (d['原形'] == 物 if 物 else d['型別'] not in ('度量', '時間'))]
-        只有它 = _花幾天(句) and _只講一種(料們)
-        if 只有它:
-            群們 = [g for g in 群們 if g[2] == 只有它 and g[1] < i]
-        elif not 物:
-            前主 = [d['原形'] for x in (料, *料們[:i][::-1]) for r in x['角'] if r['角色'] == '主' for d in x['詞'] if d['號'] == r['誰']]
+        這們 = _接上名字([{**x, '數': [dict(n) for n in x['數']]} for x in 料們]) if 說快慢 else 料們
+        料 = 這們[i]
+        群們 = [(int(n['值']), k, d['原形'], d['原字']) for k, x in enumerate(這們) for n in x['數'] if n['值'].isdigit() and int(n['值']) > 2 for d in x['詞'] if d['號'] == n['跟'] and (d['單複'] == '多' or 說快慢) and (d['原形'] == 物 if 物 else d['型別'] not in (('時間',) if 說快慢 else ('度量', '時間')))]
+        if not 物:
+            前主 = [d['原形'] for x in (料, *這們[:i][::-1]) for r in x['角'] if r['角色'] == '主' for d in x['詞'] if d['號'] == r['誰']]
             群們 = [g for g in 群們 if g[2] in 前主[:2] or len({g[2] for g in 群們}) == 1]
-        不算 = _誰的(料們, i, 群們, bool(只有它))
+        不算 = _誰的(這們, i, 群們, 說快慢)
         群們 = [g for g in 群們 if g[1] not in 不算]
         if not 群們:
             continue
+        if 說快慢 and len({g[2] for g in 群們}) > 1:
+            continue
         全, 哪句, 名, 寫的 = max(群們)
-        候選 = [(k, y) for k, x in enumerate(料們) if k != 哪句 and k not in 不算 for y in _說過幾個(x, 名, (起, 迄) if k == i else (-1, -1), bool(只有它))]
+        候選 = [(k, y) for k, x in enumerate(這們) if k != 哪句 and k not in 不算 for y in _說過幾個(x, 名, (起, 迄) if k == i else (-1, -1))]
         過 = [y for _, y in 候選]
-        if None in 過 or not 過 or (not 只有它 and any((_有數不知道是誰的(描述們[k], x, (起, 迄) if k == i else (-1, -1), 名) for k, x in enumerate(料們) if k not in 不算))):
+        if None in 過 or not 過 or any((_有數不知道是誰的(描述們[k], x, (起, 迄) if k == i else (-1, -1), 名) for k, x in enumerate(這們) if k not in 不算)):
             continue
         剩 = 全 - sum((n for n, _ in 過))
         if 剩 <= 0:
             continue
+        if 說快慢 and 剩 > 1 and (寫的 == 名):
+            寫的 = next((d['原字'] for x in 這們 for d in x['詞'] if d['原形'] == 名 and d['單複'] == '多'), f'{名}s')
         塊 = f"{(每 if isinstance(每, str) else '')}{('of ' if 每 else '')}{剩} {(寫的 if 剩 > 1 else 名)}"
         出[i] = 句[:起] + (塊 if 起 else 塊[0].upper() + 塊[1:]) + 句[迄:]
+        if 說快慢:
+            出[i] = _做的是哪件(出[i], 料, 這們[候選[-1][0]], 起)
         帳.append((句, f"{剩}＝{全}－{'－'.join((str(n) for n, _ in 過))}"))
         來源.append((哪句, 名, 全, 剩, 候選, 料們))
     return (出, 帳, 來源)
+
+def 問其餘(問: str, 描述們: list, 帳: list) -> str:
+    from . import 走一段
+    from 基本.查 import 字式
+    if not 帳 or (新 := 走一段.問(問, 描述們)) != 問:
+        return 新 if 帳 else 問
+    return re.sub(f"(?i),? (?:for|on|during) the {字式('其餘')}(?: of (?:the|his|her|its) [a-z]+)?(?=[ ?])", '', 問)
 
 def 空的不用講(描述們: list, 帳: list, 問: str, 來源=(), 原句們=()) -> tuple:
     from 基本.查 import 字式

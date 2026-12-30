@@ -16,11 +16,12 @@ def _其餘(字: str) -> bool:
     from 基本.查 import 字的用處
     return '其餘' in 字的用處(字.lower())
 
-def 說剩下(角們: list, 行: list) -> bool:
+def 說剩下(行: list) -> bool:
     詞 = {d['號']: d['原形'] for d in 語.取欄(行, '詞')}
-    return any((r['角色'] == '受' and _其餘(詞.get(r['誰'], '')) for r in 角們))
+    修 = {m['號'] for m in 語.取欄(行, '修') if _其餘(m['修'])}
+    return any((r['角色'] == '受' and (_其餘(詞.get(r['誰'], '')) or r['誰'] in 修) for r in 語.取欄(行, '角')))
 
-def _換動詞(原字: str, 原形: str, 新: str) -> str:
+def 換動詞(原字: str, 原形: str, 新: str) -> str:
     import 詞形
     形 = next((k for k, w in (詞形.動詞變化(原形) or {}).items() if w == 原字), '')
     return (詞形.動詞變化(新) or {}).get(形) or 新
@@ -77,7 +78,7 @@ def _走到底(行: list, 描述: list) -> bool:
     if not any(('走完' in 字的用處(d['原形']) for d in 語.取欄(行, '動'))):
         return False
     們 = [基本.讀(s) for s in 描述]
-    return any((說剩下(語.取欄(x, '角'), x) for x in 們)) and (not any((d['型別'] == '時間' for x in 們 if not 說剩下(語.取欄(x, '角'), x) for d in 語.取欄(x, '詞'))))
+    return any((說剩下(x) for x in 們)) and (not any((d['型別'] == '時間' for x in 們 if not 說剩下(x) for d in 語.取欄(x, '詞'))))
 
 def _那之後(行: list, 詞: dict, 描述: list) -> bool:
     import 基本
@@ -88,7 +89,7 @@ def _那之後(行: list, 詞: dict, 描述: list) -> bool:
         各 = 基本.讀(s)
         字 = {d['號']: d['原形'] for d in 語.取欄(各, '詞')}
         角 = 語.取欄(各, '角')
-        if 提過 and 說剩下(角, 各):
+        if 提過 and 說剩下(各):
             return True
         提過 = 提過 or any((字.get(r['誰']) in 後 and (r['角色'] == '受' or (r['角色'] == '時' and '往前' in 字的用處(r['依據'].lower()))) for r in 角))
     return False
@@ -142,7 +143,7 @@ def 拆(句: str) -> list:
     for v, x in 受們:
         d = 動[v]
         if d['原形'] == 'do' and (_其餘(詞[x]['原形']) or any((m['號'] == x and _其餘(m['修']) for m in 語.取欄(行, '修')))) and any((r['號'] == v and r['角色'] == '量' and _是長度(詞.get(r['誰'], d)['原形']) for r in 角)):
-            return 寫(句, [(0, int(d['位'])), _換動詞(d['原字'], 'do', 'go'), (int(d['位']) + len(d['原字']), len(句))])
+            return 寫(句, [(0, int(d['位'])), 換動詞(d['原字'], 'do', 'go'), (int(d['位']) + len(d['原字']), len(句))])
     for v, x in 受們:
         d, 路 = (詞[x], 詞.get(內.get(x, '')))
         if 路 and _其餘(d['原形']) and 是路(路['原形']):

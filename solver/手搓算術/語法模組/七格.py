@@ -86,15 +86,15 @@ def 比動作(問: dict, 事: dict):
     if not 問['類'] or not 事['類']:
         return None
     if 問['類'] == 事['類']:
-        return None if 問['類'] not in _各做各的 or _也算(問['動'], 事['動']) or _也算(事['動'], 問['動']) else False
+        return None if 問['類'] not in _各做各的 or 也算(問['動'], 事['動']) or 也算(事['動'], 問['動']) else False
     if _對面.get(問['類']) == 事['類'] or (any(({問['類'], 事['類']} <= x for x in _同邊)) and '用錢' not in 問['類']):
         return None
-    if {問['類'], 事['類']} <= {*_各做各的} and _也算(問['動'], 事['動']):
+    if {問['類'], 事['類']} <= {*_各做各的} and 也算(問['動'], 事['動']):
         return None
     return False
 
 @functools.lru_cache(maxsize=4096)
-def _也算(大: str, 小: str) -> bool:
+def 也算(大: str, 小: str) -> bool:
     from 詞網帳 import wn
     上 = {h for y in wn.synsets(小, 'v') for p in y.hypernym_paths() for h in p}
     return bool(上 & set(wn.synsets(大, 'v')))
@@ -134,7 +134,7 @@ def _對面有說(q: dict, 身: list) -> bool:
 def _收的人(句: str) -> set:
     行 = _讀(句)
     人 = {d['號']: d['原形'].lower() for d in 語.取欄(行, '詞') if d['型別'] in ('人', '一群人')}
-    分 = {d['號'] for d in 語.取欄(行, '動') if d['原形'] == 'share' or _也算('divide', d['原形'])}
+    分 = {d['號'] for d in 語.取欄(行, '動') if d['原形'] == 'share' or 也算('divide', d['原形'])}
     角 = [r for r in 語.取欄(行, '角') if r['誰'] in 人]
     給 = {人[r['誰']] for r in 角 if r['角色'] in ('到', '處')}
     return 給 or {人[r['誰']] for r in 角 if r['角色'] == '主' and r['號'] in 分}

@@ -653,8 +653,15 @@ def _動了還在(原: str) -> bool:
 
 def 只是動手的(f, 看) -> bool:
     換 = lambda x: 看.帳.填.get(x, x)
-    人 = 換(f[3])
-    return f[0] == '份' and 人 in 看.帳.提過 and (看.帳.提過[人].類 == '人') and any((格 == '依' and _動了還在(看.原形(字.split()[0].lower())) for 格, _, 字 in 看.文們(f))) and (len((處們 := {換(g[3]) for g in 看.帳.事實 if g[0] == '量' and g[1] != f[1] and (換(g[4]) == 換(f[4])) and ('x' not in g)})) == 1) and all((x == '那裡' or (x in 看.帳.提過 and 看.帳.提過[x].類 != '人') for x in 處們))
+    if f[0] != '份':
+        return False
+    from 弄完的樣子 import 變不是
+    人, 物 = (換(f[3]), 換(f[4]))
+    有們 = [g for g in 看.帳.事實 if g[0] == '量' and g[1] != f[1] and (換(g[4]) == 物) and ('x' not in g)]
+    樣們 = [*看.帳.提過[物].字.lower().split()[:-1], *(w for g in 有們 for w in re.findall(f'([a-z]+) {re.escape(看.帳.提過[物].字.lower().split()[-1])}', str(看.源們.get(g[1], '')).lower()))] if 物 in 看.帳.提過 else []
+    動們 = [看.原形(字.split()[0].lower()) for 格, _, 字 in 看.文們(f) if 格 == '依']
+    變樣 = any((變不是(樣, 動) for 樣 in 樣們 for 動 in 動們))
+    return f[0] == '份' and 人 in 看.帳.提過 and (看.帳.提過[人].類 == '人') and (變樣 or any(map(_動了還在, 動們))) and (len((處們 := {換(g[3]) for g in 有們})) == 1) and all((變樣 or x == '那裡' or (x in 看.帳.提過 and 看.帳.提過[x].類 != '人') for x in 處們))
 
 def _只被弄了一弄(看) -> bool:
     import 一次拿幾成

@@ -30,7 +30,6 @@ def _每一隻都(題: str) -> str:
         if m['每'] == 'Not every':
             return f'Some {物}'
         return f"{m['接'] or ''}{('all' if m['接'] else 'All')} {('but ' + m['幾'] + ' ' if m['除'] else '')}of the {物}"
-    題 = re.sub('(?<=[.!?] )All (?:of )?the (?P<物>[a-z]+) (?P<做>[a-z]+(?: [a-z]+)?) (?:except|but)(?: for)? (?P<幾>\\d+)\\.', 'All but \\g<幾> of the \\g<物> \\g<做>.', 題)
     return _每一隻.sub(換, 題)
 
 def 走光的句(題: str, 問: str) -> str:

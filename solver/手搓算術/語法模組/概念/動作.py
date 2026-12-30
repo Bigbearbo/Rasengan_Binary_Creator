@@ -39,3 +39,34 @@ def 漏了哪張() -> list:
             if not 看(w).手上 and (not 看(w).自己) and (not 看(w.split()[0], tuple(w.split()[1:])).自己):
                 出.append((w, '成對的表有，不知道是多了還少了'))
     return 出
+
+@lru_cache(4096)
+def 會做出東西(原形: str) -> bool:
+    from 詞網帳 import wn
+    return any((h.name() in ('make.v.03', 'create_from_raw_material.v.01', 'create_by_mental_act.v.01') for s in wn.synsets(原形, 'v')[:3] for p in s.hypernym_paths() for h in p))
+
+@lru_cache(4096)
+def 是作品(物: str) -> bool:
+    from 詞網帳 import wn
+    return any((h.name() in ('creation.n.02', 'communication.n.02', 'representation.n.02') for s in wn.synsets(物, 'n')[:3] for p in s.hypernym_paths() for h in p))
+
+@lru_cache(4096)
+def 做出來的(原形: str, 物: str) -> bool:
+    from 詞網帳 import wn
+    有上位 = lambda 們, 名: any((h.name() in 名 for s in 們 for p in s.hypernym_paths() for h in p))
+    if 原形 in ('take', 'shoot', 'capture', 'record', 'draw'):
+        圖 = ('picture.n.01', 'photograph.n.01', 'drawing.n.01', 'painting.n.01')
+        影 = ('video_recording.n.01', 'movie.n.01', 'video.n.01')
+        聲 = ('song.n.01', 'recording.n.01', 'sound_recording.n.01')
+        類 = 圖 if 原形 == 'draw' else 圖[:2] + 影
+        if 原形 == 'record':
+            類 += 聲
+        return 有上位(wn.synsets(物, 'n')[:3], 類)
+    做 = ('make.v.03', 'create_from_raw_material.v.01', 'create_by_mental_act.v.01')
+    return 會做出東西(原形) and (是作品(物) or (有上位(wn.synsets(原形, 'v')[:1], 做) and 有上位(wn.synsets(物, 'n')[:1], ('artifact.n.01',))))
+
+@lru_cache(4096)
+def 是一組的成員(物: str, 處: str) -> bool:
+    from 詞網帳 import wn
+    成員 = {詞.rsplit('_', 1)[-1] for s in wn.synsets(處, 'n')[:3] for m in s.member_meronyms() for 詞 in m.lemma_names()}
+    return 物 in 成員

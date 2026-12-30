@@ -198,6 +198,10 @@ def 整理(事們: list, 要: list, 看) -> tuple:
 def 樣子放前面(題: str) -> str:
     import 題文正規
     句們 = 題文正規.切句(題)
+    if len(句們) > 3 and (全 := re.fullmatch('(?:All (?:of )?(?:the|its|his|her|their) (?P<物>[a-z]+)|They) (?:were|are) (?:all )?(?P<樣>[a-z]+)\\.', 句們[1])):
+        們 = [*re.finditer(f"\\b\\d+ (?={全['物'] or '[a-z]+s'}\\b)", 句們[0])]
+        if len(們) == 1 and len(re.findall('\\d+', 句們[0])) == 1 and 會變的(全['樣']) and (全['樣'] not in ('on', 'off')) and ('They' not in 全[0] or ' all ' in 全[0] + 句們[0]):
+            return ' '.join([句們[0][:們[0].end()] + 全['樣'] + ' ' + 句們[0][們[0].end():], *句們[2:]])
     m = re.fullmatch('There (?P<是>were|are) (?P<幾>\\d+) (?P<物>[a-z]+) (?P<樣>[a-z]+)\\.|(?P<幾二>\\d+) (?P<物二>[a-z]+) (?P<是二>were|are) (?P<樣二>[a-z]+)\\.', 句們[0]) if len(句們) > 2 else None
     if not m:
         return 題

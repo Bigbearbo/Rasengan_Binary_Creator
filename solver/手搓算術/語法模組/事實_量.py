@@ -193,6 +193,8 @@ class 量(一種):
             if (每 := 一盒一盒說的(f, 看)):
                 return 拿('率').變成(每, 看)
             from 概念 import 交棒
+            if (那人 := 拿('率').每人都有的那個人(f, 看)):
+                return 那人
             if (開 := 交棒.展開(f, 看)) is not None:
                 return 開
         人們 = f[3].split('+')

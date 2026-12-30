@@ -285,7 +285,7 @@ def _少圍的(句: str) -> list[str]:
             單 = 筆.名(單位, _詞尾(句, 單位))
             筆.寫('尺寸', 地, '邊', 單.字, next((d for d in 筆.數 if d.位 == 位)), 角色='尺寸', 依=(單, *字的))
         return _交代(筆)
-    if (每邊 := 只算幾邊.每邊多長(句)) and 每邊[0] is not None:
+    if (每邊 := 只算幾邊.每邊多長(句)) and (每邊[0] is not None or not 只算幾邊.前面數過邊.get()):
         筆 = 一句(句, '幾何量')
         地, 單 = (筆.名(位, _詞尾(句, 位)) if 位 is not None else 空 for 位, 空 in ((每邊[0], 筆.空('東西') if 每邊[0] is None else None), (每邊[2], None)))
         筆.寫('尺寸', 地, 每邊[3] if 每邊[3] != '邊' else '每一邊' if 每邊[0] is not None and 法.單位單數(地.字.lower()) in 法.說尺寸的字('多邊') else '邊', 單.字 if 單 else '沒寫', next((d for d in 筆.數 if d.位 == 每邊[1])), 角色='尺寸', 依=(*(d for d in 筆.數 if not d.字[0].isdigit() and d.字 != 'x'), *([單] if 單 else [])))

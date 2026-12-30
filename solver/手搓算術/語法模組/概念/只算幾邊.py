@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import contextvars
 import re
 import 尺寸句 as 法
 import 接基本行
@@ -25,6 +26,10 @@ def _讀(句: str, 還有: tuple=()) -> tuple:
         修 = {本.get(g['修'], g['修']) for g in 分.get('修', []) if g['號'] == w['號']} | {本.get((x := 貼.get(int(w['位'] or -1), '')), x)}
         邊.append((next((x for x in ('長邊', '短邊') if 修 & {*_說[x]}), ''), '全部' if {*幾} & {*_說['全部']} else '2' if {*幾} & {*_說['兩個']} else next(iter(幾), ''), bool(修 & {*_說['其餘']})))
     return (邊, [w for w in 分.get('詞', []) if w['原形'] not in {*_說['邊'], *還有}], 分)
+前面數過邊: contextvars.ContextVar = contextvars.ContextVar('前面數過邊', default=False)
+
+def 數過邊(句們: list) -> bool:
+    return any((len(邊) == 1 and 邊[0][1].isdigit() and ([v['原形'] for v in 分.get('動', [])] == ['have']) and (not any((w['型別'] == '度量' for w in 別))) for 邊, 別, 分 in map(_讀, 句們)))
 
 def 靠著的(句: str):
     邊, 東西, 分 = _讀(句)

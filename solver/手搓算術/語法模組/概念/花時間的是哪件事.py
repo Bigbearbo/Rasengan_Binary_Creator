@@ -81,3 +81,40 @@ def _補(題: str) -> str:
         return 題
     句們[i] = f"{句[:物尾]} {句[起:].rstrip('. ')} to {做}."
     return ' '.join(句們)
+
+def 每個花多久(題: str) -> str:
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    上 = re.findall('\\bon ((?:his|her|their|the) [a-z]+)\\b', 句們[-1]) if 句們 and ' spend ' in 句們[-1] else []
+    if 上 and (not any((re.search(f'\\bon {物}\\b', 句) for 物 in 上 for 句 in 句們[:-1]))):
+        新 = [re.sub('(?<=[a-z]s )[a-z]+ing (?=(?:his|her|their|the) [a-z]+\\b)', 'on ', 句) if re.search('\\bspen(?:ds?|t)\\b', 句) else 句 for 句 in 句們[:-1]]
+        if all((sum((f'on {物}' in 句 for 句 in 新)) == 1 and ' '.join(句們[:-1]).count(f'ing {物}') == 1 for 物 in 上)):
+            return ' '.join([*(re.sub('^((?:[A-Za-z]+ )+?spen(?:ds?|t)) (.+?),? and (?:another )?(\\d+ [a-z]+ (?:on|[a-z]+ing) [^,]+)\\.$', '\\1 \\2. \\1 \\3.', 句) for 句 in 新), 句們[-1]])
+    if len(句們) != 2:
+        return 題
+    if (出 := _先說做幾個(*句們)):
+        return 出
+    m = re.fullmatch('(?P<誰>(?:The |A |An )?[A-Z]?[a-z]+(?: and [A-Z][a-z]+)?) (?:takes?|took) (?P<久>\\d+ [a-z]+) to (?P<做>[a-z]+) (?P<幾>\\d+) (?P<物>[a-z]+)\\.', 句們[0]) or re.fullmatch('It (?:takes|took) (?P<誰>(?:the |a |an )?[A-Za-z]+(?: and [A-Z][a-z]+)?) (?P<久>\\d+ [a-z]+) to (?P<做>[a-z]+) (?P<幾>\\d+) (?P<物>[a-z]+)\\.', 句們[0]) or re.fullmatch('(?P<誰>(?:The |A |An )?[A-Z]?[a-z]+(?: and [A-Z][a-z]+)?) (?:spends?|spent) (?P<久>\\d+ [a-z]+) on (?P<幾>\\d+) (?P<物>[a-z]+)\\.', 句們[0])
+    if not m or 文法部件.主型(詞形.單(m['久'].split()[1])) != '時間':
+        return 題
+    單, 做 = (詞形.單(m['物']), m.groupdict().get('做') or 'do')
+    頭 = f'How (?:many (?P<單位>[a-z]+)|long) (?:does|did|do)'
+    問 = re.fullmatch(f'{頭} (?:each|one|a single) {單} take(?: (?:him|her|them))?\\?', 句們[1]) or re.fullmatch(f'{頭} (?:(?:he|she|they|[A-Z][a-z]+) take|it take(?: (?:him|her|them|[A-Z][a-z]+))?) to {做} (?:each|one|a single) {單}\\?', 句們[1]) or re.fullmatch(f"{頭} (?:he|she|they|[A-Z][a-z]+) spend (?:on|{re.escape((詞形.動詞變化(做) or {}).get('進') or 做 + 'ing')}) (?:each|one|a single) {單}\\?", 句們[1])
+    if not 問:
+        return 題
+    誰 = m['誰'] if m['誰'].split()[0] not in ('The', 'A', 'An') else m['誰'][:1].lower() + m['誰'][1:]
+    誰 = 'the team' if ' and ' in 誰 else 誰
+    return f"It takes {誰} {m['久']} to {做} {m['幾']} {m['物']}. How {('many ' + 問['單位'] if 問['單位'] else 'long')} does it take to {做} 1 {單}?"
+
+def _先說做幾個(前: str, 問: str) -> str:
+    m = re.fullmatch('(?P<頭>How many [a-z]+) (?P<助>does|did|do|will) (?P<誰>he|she|they|[A-Z][a-z]+) (?:spend (?P<進>[a-z]+ing)|take to (?P<原>[a-z]+)) (?P<幾>\\d+) (?P<物>[a-z]+)\\?', 問) or re.fullmatch('(?P<頭>How many [a-z]+) (?P<助>does|did|do|will) it take (?P<誰>him|her|them|[A-Z][a-z]+) to (?P<原>[a-z]+) (?P<幾>\\d+) (?P<物>[a-z]+)\\?', 問)
+    if not m or int(m['幾']) < 2:
+        return ''
+    單 = 詞形.單(m['物'])
+    原 = 詞形.動詞原形(m.groupdict().get('進') or m['原']) or m['原']
+    變 = 詞形.動詞變化(原) or {}
+    if not re.search(f'\\b(?:each|every|one|a) {單}\\b', 前) or not re.search(f"\\b(?:{'|'.join({原, *(w for w in 變.values() if w)})})\\b", 前) or (not 變.get('三')):
+        return ''
+    誰 = {'him': 'he', 'her': 'she', 'them': 'they'}.get(m['誰'], m['誰'])
+    做 = 變.get('過') if m['助'] == 'did' else 原 if 誰 == 'they' else 變['三']
+    return f"{前} {誰[:1].upper() + 誰[1:]} {做} {m['幾']} {m['物']}. {m['頭']} {m['助']} {誰} spend?"

@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
 from 基本.查 import 字的用處
+from . import 大小
 from .傳行 import 清憑
 from .數之間 import 片們
 我 = '排著'
@@ -134,7 +135,9 @@ def 讀(句: str, 底: list) -> list:
     if not {*樣} - {'兩頭都有', '兩頭都沒有', '只有一頭'} and (not {*種們} - {'個', '相鄰'}):
         return []
     讀過 = sorted({w for 類 in ('排著', '隔著', '頭尾', '沒有', '圍一圈') for w in 這.有(類)})
-    清 = [x for d in 語.取欄(底, '疑') for x in 清憑(底, d, 我)] if '相鄰' in 種們 or 頭 == '兩頭都沒有' else []
+    單位們 = {str(這.片[k + 1].位) for k in 這.數 if k + 1 < len(這.片)}
+    單號 = {d['號'] for d in 語.取欄(底, '詞') if d['型別'] == '度量' and d['位'] in 單位們}
+    清 = [x for d in 語.取欄(底, '疑') if '相鄰' in 種們 or 頭 == '兩頭都沒有' or (d['號'] in 單號 and d['為什麼'] == 大小.兩次不同) for x in 清憑(底, d, 我)]
     return [*行們, *清, 語.行('間隔樣', ' '.join([*樣, *讀過]), ' '.join((str(p.值) for p in 旁)), ' '.join((str(p.位) for p in 旁)))]
 
 def _讀問(這: _句) -> list:

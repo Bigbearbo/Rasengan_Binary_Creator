@@ -368,32 +368,33 @@ def 都還沒做(題: str) -> str:
     import 詞形
     import 螺旋語 as 語
     *身, 問 = 題文正規.切句(題.strip()) or ['']
-    if not 身 or not re.search(_問要做, 問) or re.search('(?i)\\b(?:now|already|so far|if)\\b', 問):
+    if 接基本行.中文題(題):
+        return 題
+    from 概念 import 走一段
+    剩的 = {s for s in 身 if 走一段.說剩下(接基本行.基本行(s))}
+    if not 身 or (not 剩的 and (not re.search(_問要做, 問))) or re.search('(?i)\\b(?:now|already|so far|if)\\b', 問):
         return 題
     還差 = bool(re.search('(?i)\\bmore\\b', 問))
     from 常識 import 結果
     if 還差 and any((結果.原字(w.strip('?.,')) in 結果.對錯字() for w in 問.split())):
         return 題
     要做的 = {m['動'] for s in 身 for m in re.finditer(_要做, s)}
-    if any((d['原形'] in 要做的 and d['時態'] == '過去' and (d['情形'] == '發生') for s in 身 if not re.search(_要做, s) for d in 語.取欄(接基本行.基本行(s), '動'))):
-        return 題
-    from 概念 import 走一段
-    if any((走一段.說剩下(語.取欄(接基本行.基本行(s), '角'), 接基本行.基本行(s)) for s in 身)):
+    if not 剩的 and any((d['原形'] in 要做的 and d['時態'] == '過去' and (d['情形'] == '發生') for s in 身 if not re.search(_要做, s) for d in 語.取欄(接基本行.基本行(s), '動'))):
         return 題
 
     def 一句(s):
         m = re.search(_要做, s)
-        if not m or len(re.findall(_要做, s)) > 1 or re.search("(?i)\\b(?:if|unless|not|never|than|at a time|at once|per trip|each trip|at most|up to|only)\\b|n't\\b", s) or (詞形.動詞原形(m['動']) != m['動']) or (m['動'] in ('be', 'have', 'need', 'take')) or (還差 and 文法部件.動型(m['動'])[0] == '用錢換進來'):
+        if not m or len(re.findall(_要做, s)) > 1 or re.search("(?i)\\b(?:if|unless|not|never|than|at a time|at once|per trip|each trip|at most|up to|only)\\b|n't\\b", s) or ((詞形.動詞原形(m['動']) or m['動']) != m['動']) or (m['動'] in ('be', 'have', 'need', 'take')) or (還差 and 文法部件.動型(m['動'])[0] == '用錢換進來'):
             return s
         行 = 接基本行.基本行(s)
         動 = next((d for d in 語.取欄(行, '動') if d['原字'] == m['動'] and int(d['位']) == m.start('動')), None)
         字 = {d['號']: d for 種 in ('詞', '代') for d in 語.取欄(行, 種)}
         主 = [字[r['誰']] for r in 語.取欄(行, '角') if 動 and r['號'] == 動['號'] and (r['角色'] == '主') and (r['誰'] in 字)]
-        if not 主 or any((d.get('型別') not in (None, '人', '一群人', '動物', '組織') for d in 主)) or (any((d['原字'].lower() in ('it', 'they', 'that', 'which', 'this') and '型別' not in d for d in 主[:1])) and m['助']):
+        if not 主 or any((d.get('型別') not in (None, '人', '一群人', '動物', '組織') for d in 主)) or (any((d['原字'].lower() in ('it', 'they', 'that', 'which', 'this') and '型別' not in d for d in 主[:1])) and m['助'] and (s not in 剩的)):
             return s
         單 = m['單'] or (not m['複'] and len(主) == 1 and (主[0].get('單複') == '單' or 主[0]['原字'].lower() in ('he', 'she')))
         return s[:m.start()] + (詞形.動詞變化(m['動'])['三'] if 單 else m['動']) + s[m.end():]
-    新 = [一句(s) for s in 身]
+    新 = [一句(s) if s in 剩的 or not 剩的 else s for s in 身]
     if 新 == 身:
         return 題
     問 = re.sub('\\b(do|does|did) (\\w+(?: \\w+)?) (?:have|need|want|plan|hope) to ', '\\1 \\2 ', 問)

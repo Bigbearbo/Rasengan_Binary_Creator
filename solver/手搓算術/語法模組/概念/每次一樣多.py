@@ -37,6 +37,8 @@ def 換句(句: str) -> str:
     if not (久 := 花多久(句, 行)):
         return 句
     幾, 段 = 久
+    if 句[int(幾['位']) + len(幾['原字']):int(段['位'])].strip():
+        return 句
     動 = next(iter(語.取欄(行, '動')), None)
     迄 = int(段['位']) + len(段['原字'])
     尾 = 句[迄:-1]
@@ -45,8 +47,6 @@ def 換句(句: str) -> str:
     if 配 and 配.groupdict().get('段') and (單(配['段']) != 單(段['原字'])):
         return 句
     if not 動 or int(動['位']) > int(幾['位']) or (尾 and (not 配)):
-        return 句
-    if 句[int(幾['位']) + len(幾['原字']):int(段['位'])].strip():
         return 句
     前 = 句[:int(幾['位'])].split()
     while 前 and 前[-1].lower() in ('the', 'next', 'in', 'over'):

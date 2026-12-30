@@ -281,6 +281,14 @@ def _一直在變(誰, 單位, 看):
 def _另一個(甲: str, 乙: str) -> bool:
     import 同名
     return 同名.底名(甲) == 同名.底名(乙)
+_長寬高 = {'長', '寬', '高'}
+
+def _變的是哪種(g, 說過: set, 看) -> str:
+    from 尺寸句 import 說尺寸的字
+    from 詞形 import 動詞原形
+    比 = {'length': '長', 'width': '寬', 'height': '高', 'depth': '高'}
+    種 = next((k for 格, _, w in 看.文們(g.f) if 格 == '依' and (k := (說尺寸的字('變哪種').get(動詞原形(w.lower()) or w.lower()) or 比.get(說尺寸的字('比大小').get(w.lower()))))), '')
+    return next(iter(說過 & _長寬高)) if 種 == '長' and '長' not in 說過 and (len(說過 & _長寬高) == 1) else 種
 
 def _屬性(g, 看) -> str:
     from 概念.大小 import _種
@@ -350,6 +358,12 @@ def _同一個(問, 格們, 看) -> list:
             raise 分不清('有一句沒說是誰的')
         格們 = [g for g in 格們 if g.誰 == 問.誰 or g.量 == 問.誰]
     種們 = {g.哪種 for g in 格們} - {'', '自己', '個數'}
+    if any((g.變 for g in 格們)) and 問.哪種 in _長寬高:
+        for g in 格們:
+            g.哪種 = _變的是哪種(g, 種們, 看) if g.變 else g.哪種
+        if all((g.哪種 for g in 格們 if g.變)):
+            格們 = [g for g in 格們 if g.哪種 == 問.哪種]
+            種們 &= {問.哪種}
     if len(種們) > 1:
         if any((g.變 for g in 格們)) or not 問.哪種 or 問.哪種 == '自己':
             raise 分不清('高、長都說了，變的是哪一個沒說')
@@ -644,6 +658,14 @@ class _升降類(一種):
     def 找(self, 要, 事們, 看):
         if 要[0] == '尺寸' and ('合計' in 看.帳.問法 or (要[3] in 看.提過 and 看.提過[要[3]].多 and (看.提過[要[3]].類 != '單位'))):
             raise 分不清('好幾條一共多長，裡面有一條變過，還不會算')
+        if 要[0] == '尺寸' and 要[4] in ('面積', '周長', '體積') and (邊們 := [f for f in 事們 if f[0] == '尺寸' and f[3] == 要[3] and (f[4] in _長寬高)]) and any((f[0] == '升降' or (f[0] == '量值' and f[3] == 要[3] and (f[5] in {g[4] for g in 邊們})) for f in 事們)):
+            新 = []
+            for f in {f[4]: f for f in 邊們}.values():
+                值, 因 = self.找([*要[:4], *f[4:6], 'x', *要[7:]], [*事們], 看)
+                if 值 is None:
+                    return (None, 因)
+                新.append([*f[:6], 值, *f[7:]])
+            return 拿('尺寸').找(要, 新, 看)
         q = self._問它(要, 看) or _格(要, 看)
         q.單 = _無 if q.單 == 'x' else q.單
         格們 = _格們(看, 事們)

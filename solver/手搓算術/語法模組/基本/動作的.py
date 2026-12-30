@@ -106,6 +106,7 @@ def 認動作(句, 文, 行們):
 
 def 動作歸類(句, 文, 行們):
     import 文法部件
+    from 概念.動作 import 做出來的
     出, 容器們 = ([], {int(d['位']): d['型別'] for d in 語.取欄(行們, '詞') if d['位']})
     for v in 動們(文, 行們):
         有收 = bool(_子(v, 'dobj', 'nsubjpass')) and any((是人(x) for _, x in 介片(v, ('to',)))) or (bool(_子(v, 'dative')) and (not any((介.text.lower() == 'for' for 介 in _子(v, 'dative'))))) or bool(_兩受(v))
@@ -121,6 +122,8 @@ def 動作歸類(句, 文, 行們):
             類, 依 = ('做', '做幾次，沒有東西')
         if 類 == '拿到' and v.lemma_ == 'take' and any((是時間(x) for x in [*受們, *_子(v, 'npadvmod')])) and all((是時間(x) or 是人(x) for x in 受們)):
             類, 依 = ('做', '花時間')
+        if 類 == '拿到' and 受們 and (not _被動(v)) and (not any(介片(v, ('from', 'off', 'out', 'of')))) and all((做出來的(v.lemma_, x.lemma_.lower()) for x in 受們)):
+            類, 依 = ('做出', '拿的是當場做出來的東西')
         if 類 == '做' and 受們 and any((容器們.get(x.idx) == '容器' and (not any((k.like_num or k.dep_ == 'det' for k in x.children))) for _, x in 介片(v, ('into',)))):
             類, 依 = ('放', '東西 into 容器')
         if 類 == '有' and 受們 and ('容器' in 文法部件.型別(v.lemma_)):
@@ -511,7 +514,7 @@ def 多久(句, 文, 行們):
         出 += [_角(v, '量', 實(k), k.doc[k.i + 1].text.lower(), '多久') for c in _子(v, 'advcl') for k in _子(c, 'npadvmod') if 是時間(k) and _早多久(k) and any((m.dep_ == 'mark' and m.i == k.i + 1 for m in c.children))]
         出 += [_角(v, '量', 實(k), 'ago', '多久') for c in _子(v, 'advmod') if v.lemma_ == 'be' and c.text.lower() == 'ago' for k in _子(c, 'npadvmod')]
         出 += [_角(v, '久' if _有多久(x) else '為', x, 'for', '多久') for _, x in _介(v, ('for',)) if 是時間(x)]
-        出 += [_角(v, '久', x, 'in', '多久') for _, x in _介(v, ('in',)) if 是時間(x) and _有幾(x) and (not 叫幾號(x))]
+        出 += [_角(v, '久', x, c.text.lower(), '多久') for c, x in _介(v, ('in', 'over')) if (c.lower_ == 'in' or c.i > v.i) and 是時間(x) and _有幾(x) and (not 叫幾號(x))]
         出 += [_角(v, '久', x, 'on', '多久') for _, x in _介(v, ('on',)) if 是時間(x) and _有幾(x) and x.head.i and (x.head.head.text.lower() in ('every', 'each'))]
         出 += [_角(v, '久', x, '', '多久') for x in [*(y for c in _子(v, 'npadvmod') for y in [c, *(k for k in c.children if k.dep_ == 'conj' and 是時間(k))]), *(c for c in _子(v, 'dobj') if _睡多久(v, c))] if 是時間(x) and _有幾(x) and (not any((c.text.lower() in ('every', 'each') for c in x.children))) and (not _某一天(x))]
     return 出

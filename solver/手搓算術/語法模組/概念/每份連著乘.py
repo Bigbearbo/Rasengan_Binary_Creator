@@ -193,6 +193,7 @@ def _讀(題: str):
             raise _認不出('其他的沒說')
         個們 = [d for d in 個們 if d not in 全們]
     個們 = _只問這幾個(句們, 們, 份們, 個們)
+    個們 = _只算他的(句們, 們, 份們, 個們)
     重 = set()
     for c in list(個們):
         x, k = (們[c.號], (c.物.名, c.值))
@@ -207,6 +208,26 @@ def _只問這幾個(句們: list, 們: list, 份們: list, 個們: list) -> lis
         return 個們
     問的 = [c for c in 個們 if c.號 >= 0 and 們[c.號].句 == 末 and (c.值 > 0) and (not c.多的) and c.物 and any((_同(b, c.物) for r in 份們 for b in r.每))]
     return [d for d in 個們 if d.號 < 0 or 們[d.號].句 == 末 or (not d.物) or (not any((_同(d.物, c.物) for c in 問的)))]
+
+def _只算他的(句們: list, 們: list, 份們: list, 個們: list) -> list:
+    import 基本
+    from 基本.查 import 查行
+    料們 = [查行(list(基本.讀(x))) for x in 句們]
+    名們 = [{d['原形'] for d in 料.全部('詞') if d['型別'] == '人' and 料.全部('提到', 號=d['號'], 怎麼='名字')} for 料 in 料們]
+    有代 = [any((料.是代(r['誰']) for r in 料.全部('角'))) for 料 in 料們]
+    誰 = 名們[-1] or (set().union(*名們) if 有代[-1] else set())
+    if len(誰) != 1:
+        return 個們
+    句 = lambda c: 們[c.號].句
+    人們有 = [b for r in 份們 if r.號 >= 0 and {v['原形'] for v in 料們[句(r)].動們} <= {'have'} for b in r.每 if _是人(b.名)]
+    if any((c.物 and c.值 > 1 and (們[c.號].型 in ('人', '一群人')) and _同(b, c.物) for b in 人們有 for c in 個們 if c.號 >= 0)):
+        raise _認不出('只問一個人')
+    同份 = lambda c: c.號 >= 0 and c.物 and (c.值 > 0) and any((_同(b, c.物) for r in 份們 for b in r.每))
+    他做 = lambda k: 名們[k] == 誰 and any((料們[k].誰(v['號'], '主') and all((料們[k].字(h) in 誰 for h in 料們[k].誰(v['號'], '主'))) for v in 料們[k].動們))
+    他的 = [c for c in 個們 if 同份(c) and 他做(句(c)) and (not c.多的)]
+    if not 他的 or any((c.號 >= 0 and (c.值 < 0 or c.多的) and 名們[句(c)] & 誰 for c in 個們)):
+        return 個們
+    return [c for c in 個們 if c in 他的 or not 同份(c) or 名們[句(c)] or 有代[句(c)] or (not any((_同(c.物, d.物) for d in 他的)))]
 
 def _少掉(前: str, 後: str, x) -> bool:
     後 = re.split('[,;.]| and | but | when | so ', 後)[0]

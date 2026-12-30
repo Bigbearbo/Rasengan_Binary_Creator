@@ -8,8 +8,8 @@ import 尺寸句 as 法
 import 螺旋語 as 語
 from 基本.查 import 字的用處 as 用處們, 查行
 from 常識 import 問值
-_兩次不同 = '換成普通的字再剖，誰對誰不一樣'
-_只是沒接上 = (_兩次不同, '沒讀到', '有數，可是沒進任何一件事')
+兩次不同 = '換成普通的字再剖，誰對誰不一樣'
+_只是沒接上 = (兩次不同, '沒讀到', '有數，可是沒進任何一件事')
 _次方 = {'面積': 2, '表面積': 2, '底面積': 2, '體積': 3}
 _不是東西 = ('字', '動', '代', '度量', '錢')
 
@@ -37,7 +37,7 @@ class 料(查行):
     def __init__(self, 行們):
         super().__init__(行們)
         self.卡.update(((d['號'], d) for d in self.動們))
-        self.疑 = {d['號'] for d in self.全部('疑') if d['為什麼'] != _兩次不同}
+        self.疑 = {d['號'] for d in self.全部('疑') if d['為什麼'] != 兩次不同}
         self.照位 = sorted((d for d in self.全部('數') if d['位']), key=lambda d: int(d['位']))
         self.序 = sorted((k for k, d in self.卡.items() if d['位']), key=self.位)
 
