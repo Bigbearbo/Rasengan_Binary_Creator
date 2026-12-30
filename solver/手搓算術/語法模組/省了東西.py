@@ -77,7 +77,7 @@ def _誰動了(句: str, 前們: list) -> str:
     出, 到, 前動 = ('', 0, '')
     for m in _幾個動了.finditer(句):
         動 = 詞形.查動詞(m['被'] or m['動'])
-        if 動 is None or 動['形'] == '三' or (動['形'] == '原' and (m['被'] or m['數'].lower() in ('1', 'one') or _像樣子(m['動']))):
+        if 動 is None or 動['形'] == '三' or m['動'] in __import__('常識.結果', fromlist=['對錯字']).對錯字() or (動['形'] == '原' and (m['被'] or m['數'].lower() in ('1', 'one') or _像樣子(m['動']))):
             continue
         物 = _說的是哪種([*前們, 出 + 句[到:m.start('數')]])
         if not 物:
@@ -149,8 +149,30 @@ def 問什麼(題: str) -> str:
     物 = _說的是哪種(前們) if m else ''
     return ' '.join([*前們, f'{問[:m.end()]}{物} {問[m.end():]}']) if 物 and 物 not in ('dollars', 'cents') and (not re.search(f'\\b{物.split()[-1]}\\b', 問)) else 題
 
+def _每格幾個(句: str, 別句們: list, 問: str) -> str:
+    if not re.search(f"\\b(?:{_在的}) (?:{字式('每一個')})\\b", 句, re.I) or 句.endswith('?'):
+        return 句
+    import 基本
+    import 螺旋語 as 語
+    行們 = 基本.讀(句)
+    詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
+    格們 = [詞[d['號']] for d in 語.取欄(行們, '提到') if d['怎麼'] == '每一個' and d['號'] in 詞]
+    省 = [d for d in 語.取欄(行們, '數') if d['怎麼跟'] == '省略' and d['值'].isdigit() and (d['跟'] not in 詞)]
+    if len(格們) != 1 or len(省) != 1:
+        return 句
+    格 = 格們[0]['原形'].lower()
+    物 = _說的是哪種([x for x in 別句們 if not x.endswith('?')])
+    if not 物 or (詞形.幹(物.split()[-1]) or 物.split()[-1]) == 格:
+        m = re.match(f'How many {_物}\\b', 問)
+        物 = next((w for w in reversed(m['物'].split()) if _是好幾個(w)), '') if m else ''
+    if not 物 or 物 in ('dollars', 'cents') or (詞形.幹(物.split()[-1]) or 物.split()[-1]) == 格:
+        return 句
+    到 = int(省[0]['位']) + len(省[0]['原字'])
+    return f'{句[:到]} {物}{句[到:]}'
+
 def 照題(題: str) -> str:
     句們, 出 = ([x.strip() for x in 題文正規.切句(題)], [])
+    句們 = [_每格幾個(句, [*句們[:i], *句們[i + 1:]], 句們[-1]) for i, 句 in enumerate(句們)]
     for 句 in 句們:
         if (m := _也是.match(句)) and 出 and re.match(f'{_名} [a-z]+ [^,]*\\d', 出[-1]):
             出[-1] = f"{出[-1].rstrip('.')}, and {m['誰']} did the same."
@@ -158,4 +180,4 @@ def 照題(題: str) -> str:
         if (m := _做一樣的.search(句)) and re.match(f'{_名} [a-z]+ [^,]*\\d', 句):
             句 = f"{句[:m.start()]}, and {m['誰'] or m['誰二']} did the same."
         出.append(句 if 句.endswith('?') else _放回(_剩幾袋(_路多長(_誰動了(_多出來的(_幾成的(_補一句(_比誰多(_第幾個的(_誰的什麼(_那一個(句, 出)), 出), 出), 出), 出), 出), 出)), 出)))
-    return 題 if 出 == 句們 else ' '.join(出)
+    return 題 if 出 == [x.strip() for x in 題文正規.切句(題)] else ' '.join(出)

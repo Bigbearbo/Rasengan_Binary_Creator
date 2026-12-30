@@ -239,10 +239,11 @@ _裝滿幾份 = re.compile(f'(?P<前>[a-z]) (?P<動>fill|fills|filled) (?P<幾>{
 
 def _裝滿的就是有(題: str) -> str:
     import 題文正規
+    from 基本.查 import 字式
     *身, 問 = 題文正規.切句(題) or ['']
     文 = ' '.join(身)
     們 = [*_裝滿幾份.finditer(文)]
-    if len(們) != 1 or 題.count(文) != 1 or re.search('(?i)\\b(?:fill|filled|empty|full)\\b|\\b' + 字式('收場時還在的') + '\\b', 問 + 文[們[0].end():]):
+    if len(們) != 1 or 題.count(文) != 1 or re.search(f"(?i)\\b(?:fill|filled|empty|full|{字式('收場時還在的')})\\b", 問 + 文[們[0].end():]):
         return 題
     m = 們[0]
     if not re.search(f"(?i)\\b(?:{_每}) {_樣}{re.escape(_原形(_末(m['份'])))}\\b", 文) or not re.search(f"(?i)\\b(?:{_每}) {_樣}{re.escape(_原形(_末(m['份'])))} (?:has|holds?|contains?|can hold) {_數}\\b|\\b{_數} {_樣}[a-z]+ (?:in|on|{_寫率}) (?:{_每}) ", 文):
@@ -451,6 +452,10 @@ def _平常這樣(動: str) -> bool:
     低 = 動.lower()
     return 低 not in 字表()['只是有'] and 詞形.動詞原形(低) == 低 and bool((詞形.動詞變化(低) or {}).get('三'))
 
+def _流出來的(後: str) -> bool:
+    from 事實_進出 import 是容量
+    return 是容量(後.split()[1])
+
 def _換幾個字(句: str) -> list:
     換們 = []
     if (m := _任一個.match(句)):
@@ -464,7 +469,7 @@ def _換幾個字(句: str) -> list:
     存 = 字表()['存起來']
     for m in re.finditer(f'\\b(?P<存>{_或(存)})(?= {_速})', 句):
         換們.append((m.start(), m.end(), 存[m['存']]))
-    換們 += [(m.start('副') - 1, m.end('副'), '') for m in _小字.finditer(句)]
+    換們 += [(m.start('副') - 1, m.end('副'), '') for m in _小字.finditer(句) if not _流出來的(句[m.end():])]
     換們 += [(m.start('介'), m.end('介'), 'in') for m in _跨幾天.finditer(句) if re.search(f'(?i)\\b{_數}\\b', 句[:m.start()])]
     換們 += [(m.start('換'), m.end('換'), _寫每) for m in _一個多少.finditer(句)]
     換們 += [(m.start('換'), m.end('換'), _寫率) for m in _一段裡.finditer(句) if (前 := re.search(f'(?i)\\b(?P<動>[a-z]+) {_數} [a-z]+$', 句[:m.start()])) and 詞形.動詞原形(前['動'].lower()) and ((詞形.動詞變化(詞形.動詞原形(前['動'].lower())) or {}).get('過') != 前['動'].lower())]

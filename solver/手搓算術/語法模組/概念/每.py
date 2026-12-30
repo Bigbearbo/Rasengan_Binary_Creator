@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import re
+import 數詞
 import 螺旋語 as 語
+from 常識 import 問值
 from 基本.查 import 字的用處, 查行, 用處的字, 看不懂
 _不全 = {'not', 'almost', 'nearly', 'hardly', 'practically'}
 
@@ -91,6 +93,8 @@ def 吃(行們: list, 第幾個: int=1, 已吃=()):
     底, 位, 幾 = 誰
     詞 = {d['號']: d for d in 料.全部('詞')}
     d = 詞[底]
+    if 幾 and (雙 := 數詞.單位的字(幾['原字'], 數詞.一組當一件)) and (問值.問(雙[1].rstrip('s'), '一組幾個', d['原形']) != 1):
+        return None
     if any((f['原字'].lower() in _不全 and f['位'].isdigit() and (int(f['位']) < min(位)) for f in 料.全部('字'))) or any((m['修'].lower() in _不全 and m['號'] == 底 for m in 料.全部('修'))):
         raise 看不懂('不是每一個都這樣')
     if d['型別'] == '時間':

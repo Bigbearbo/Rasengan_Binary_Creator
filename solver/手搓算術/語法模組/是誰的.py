@@ -68,6 +68,11 @@ def _中文可能是(小: str, 大: str) -> bool:
         return True
     return 大 != 寬 and (大.endswith(頭) or 詞庫.屬於(大, 寬) == '是')
 
+def 問硬幣也算(小名: str, 大名: str) -> bool:
+    import 換成問的單位
+    import 詞形
+    return (詞形.幹(詞頭(大名).lower()) or 詞頭(大名).lower()) == 'coin' and 換成問的單位.是硬幣(小名)
+
 def 算在裡面(小號: str, 大號: str, 提過: dict) -> bool:
     from 大類小類 import _是一種
     if not {小號, 大號} <= {*提過}:
@@ -77,7 +82,7 @@ def 算在裡面(小號: str, 大號: str, 提過: dict) -> bool:
         return False
     if not 大名.isascii():
         return _中文是一種(小名, 大名)
-    if (提過[小號].類 == '錢') != (提過[大號].類 == '錢'):
+    if (提過[小號].類 == '錢') != (提過[大號].類 == '錢') and (not 問硬幣也算(小名, 大名)):
         return False
     from 常識 import 集合
     if (說 := 集合.總稱怎麼說(小名, 大名)) is not None:
@@ -172,7 +177,25 @@ def _他們是那裡的(f: list, 表: list, 看) -> list:
     經手 = [p for p in 們 if any((g[0] == '移轉' and g[1] != f[1] and (g[4] == p) and (g[5] == f[5]) for g in 表))]
     return [*f[:3], 經手[0], *f[4:]] if len(們) > 1 and len(經手) == 1 else f
 
+def _從他的包包(f: list, 表: list, 看) -> list:
+    import 螺旋語 as 語
+    提過 = 看.提過
+    if f[0] != '移轉' or f[5] not in 提過:
+        return f
+    同 = {x for x in 提過 if x == f[5] or 詞頭(提過[x].字) == 詞頭(提過[f[5]].字)}
+    有 = {g[3] for g in 表 if g[0] == '量' and g[4] in 同}
+    主人 = {d['代號']: d['值'].lower() for d in 語.取欄(看.帳.行們, '歸') if d['哪種'] == '誰的'}
+    放在 = {d['值'].lower() for d in 語.取欄(看.帳.行們, '歸') if d['哪種'] in ('在哪', '收在')}
+    包 = f[3]
+    們 = [p for p in 有 if p in 提過 and 提過[p].字.lower() == 主人.get(包)]
+    if 包 not in 提過 or 提過[包].類 not in ('容器', '物品') or len(們) != 1 or (主人.get(f[4]) == 主人.get(包)):
+        return f
+    兩處 = 提過[包].字.lower() in 放在 and sum((g[0] == '量' and g[3] == 們[0] and (g[4] in 同) for g in 表)) > 1
+    return f if 兩處 or any((包 in g[3:] for g in 表 if g[1] != f[1])) else [*f[:3], 們[0], *f[4:]]
+
 def _歸那裡(f: list, 表: list, 看, 問的人) -> list:
+    if (主的 := _從他的包包(f, 表, 看)) != f:
+        return 主的
     機, 提過 = (機構主人._載(), 看.提過)
     那 = 機['那裡的人']
     f = _他們是那裡的(f, 表, 看)
@@ -586,7 +609,8 @@ def 箱子們就是那裡(表: list, 要: list, 帳) -> tuple:
         處 = 好幾個箱子放在(帳, 箱=箱)
         搬 = [f for f in 表 if f[0] == '移轉' and f[5] == 要[4] and {箱, *處} & {*f[3:5]}]
         一個 = 帳.提過[箱].字.isascii() and any((x.號 == 箱 and (not x.多) for x in 帳.提到們[0][1])) if 箱 in 帳.提過 else True
-        if len(處) != 1 or 要[3] not in (箱, *處) or 一個 or (not 搬 and (not str(率[3]).isdigit())):
+        每個都搬 = any((isinstance(x, list) and x[1] == '每個' for f in 搬 for x in f))
+        if len(處) != 1 or 要[3] not in (箱, *處) or 一個 or 每個都搬 or (not 搬 and (not str(率[3]).isdigit())):
             continue
         換 = lambda x: 處[0] if x == 箱 else x
         return ([[*f[:3], *map(換, f[3:5]), *f[5:]] if any((f is g for g in 搬)) else f for f in 表], [*要[:3], 處[0], *要[4:]])

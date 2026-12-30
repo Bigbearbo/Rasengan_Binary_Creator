@@ -109,7 +109,8 @@ def _讀一片(m, 筆, 起, 主格, 分次):
     向 = _向(g['動'], g.get('附0') or g.get('附1'))
     冠 = g.get('冠') or g.get('冠2') or ''
     拿 = (詞形.動詞原形(g['動']) or g['動']) in _拿類
-    別 = 冠[:-2] if 冠.endswith("'s") else None
+    import 補空格
+    別 = 冠[:-2] if 冠.endswith("'s") else 冠 if g.get('主') and 補空格.不會是他(g['主'], 冠) else None
     if 拿 and 別:
         向 = '拿'
     elif 別 and 向 == '失':
@@ -136,7 +137,7 @@ def _讀一片(m, 筆, 起, 主格, 分次):
         底 = '最初'
     elif g.get('修') or g.get('有剩') or g.get('剩0') or g.get('剩9') or g.get('剩8') or g.get('剩7') or g.get('剩1'):
         底 = '現在'
-    elif (線 := (g.get('代') or (冠 if 冠.lower() in ('his', 'her', 'their', 'its') else ''))):
+    elif (線 := (g.get('代') or (冠 if not 別 and 冠.lower() in ('his', 'her', 'their', 'its') else ''))):
         底 = 筆.空('底', 線, 位=起 + m.start('代' if g.get('代') else '冠2' if g.get('冠2') else '冠'))
     else:
         底 = 筆.空('底')

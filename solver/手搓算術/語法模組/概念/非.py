@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import re
 import 移轉字
 import 螺旋語 as 語
 import 詞形
@@ -117,6 +118,10 @@ def 是失(原: str) -> bool:
 
 def _說過的物(句們: list, 原: str) -> dict | None:
     return next((句.詞[h] for 句 in 句們 for 事 in 句.事 if 事[0] == 原 for h in 句.誰(事[2]['號'], ('受',)) if h in 句.詞 and (句.詞[h]['單複'] == '多' or 句.詞[h]['型別'] == '錢')), None)
+
+def 沒帶的(題: str) -> str:
+    做 = {'are': 'do', 'were': 'did', 'is': 'does', 'was': 'did'}
+    return re.sub('(?<=[a-z] )(?<!not )(are|were|is|was) without(?= (?:(?:a|an|any) )?[a-z]+[?.](?: |$))', lambda m: f'{做[m[1]]} not have', 題)
 
 def 照題(題: str) -> str:
     新 = _照題(題)

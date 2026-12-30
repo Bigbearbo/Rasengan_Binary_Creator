@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 import 螺旋語 as 語
+from 事實種類 import 分不清, 題目沒說
 from 詞形 import 單
 
 def _用(字: str, *種: str) -> bool:
@@ -54,7 +55,7 @@ def _怎麼說的(行: list, 句: str, 名: str, 到: int, 樣=frozenset()) -> d
         if r['號'] == d['號'] and r['角色'] == '內' and 裡 and any((n['跟'] == 裡['號'] and n['位'] != '' and (句[_尾(d):int(n['位'])].count(' ') == 2) for n in 語.取欄(行, '數'))):
             後 = 句[_尾(d):_尾(裡)]
     一個 = bool(數) and 數[-1]['值'] in ('1', 'each', 'every') or (bool(數) and _用(數[-1]['原字'], '每一個'))
-    是主 = 一個 and any((r['誰'] == d['號'] and r['角色'] == '主' for r in 語.取欄(行, '角'))) and (not 句[:_頭].strip())
+    是主 = 一個 and any((r['誰'] == d['號'] and r['角色'] == '主' for r in 語.取欄(行, '角'))) and (not 句[:_頭].strip()) or (bool(數) and 數[-1]['值'] == '1' and any((r['誰'] == d['號'] and r['角色'] == '主' and (r['依據'] == '在那裡') for r in 語.取欄(行, '角'))))
     return {'前': 前, '後': 後, '主': (_頭, _頭 + len(數[-1]['原字'])) if 是主 else None, '每': 是主 and _用(數[-1]['原字'], '每一個')}
 
 def 第二個什麼(題: str) -> str:
@@ -102,6 +103,8 @@ def 照題(題: str) -> str:
             if not (說['主'] or 說['後'] or 說['前']):
                 continue
             if any(((別 := _怎麼說的(行[k], 句們[k], 名, len(句們[k]), 樣)) and 別['主'] and (別['前'] != 說['前']) for k in range(在))):
+                if not _問的是它幾個(句們[-1], 名):
+                    raise 分不清(題目沒說(f'前面說了兩種 {名}，後面這幾個是哪一種，沒說'))
                 continue
             if 樣:
                 說 = {**說, '前': ''}
@@ -120,5 +123,32 @@ def 照題(題: str) -> str:
             if 說['主'] and (not 說['每']):
                 改主[在] = 說['主']
     for k, (起, 迄) in 改主.items():
-        新[k] = 新[k][:起] + 'Each' + 新[k][迄:]
+        新[k] = 新[k][:起] + ('each' if 起 else 'Each') + 新[k][迄:]
     return ' '.join(新) if 新 != 句們 else 題
+
+def _問的是它幾個(問: str, 名: str) -> bool:
+    return any((單(w) == 名 for w in 問.lower().split()[2:4])) and 問.startswith('How many')
+
+def 大一點的(題: str) -> str:
+    import 接基本行
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    if 接基本行.中文題(題) or len(句們) < 3 or (not re.search('\\b[a-z]+er [a-z]+s\\b', ' '.join(句們[1:-1]))):
+        return 題
+    行 = [list(接基本行.基本行(s)) for s in 句們]
+
+    def 比較的(i: int) -> list:
+        比 = {d['位']: d['原字'].lower() for d in 語.取欄(行[i], '字') if d['級'] == '比較' and (not _用(d['原字'], '比多少'))}
+        詞 = {d['號']: d for d in 語.取欄(行[i], '詞')}
+        return [(單(詞[m['號']]['原形'].lower()), 比[m['位']], 詞[m['號']]) for m in 語.取欄(行[i], '修') if m['位'] in 比 and m['號'] in 詞]
+    for i in range(1, len(句們) - 1):
+        for 名, 樣, d in 比較的(i):
+            if d['單複'] != '多' or not any((n['跟'] == d['號'] and n['怎麼跟'] == '幾個' for n in 語.取欄(行[i], '數'))) or _問的是它幾個(句們[-1], 名):
+                continue
+            說過 = [k for k in range(i) if (x := _怎麼說的(行[k], 句們[k], 名, len(句們[k]), set())) and (x['主'] or x['後'])]
+            if not 說過 or any(((名, 樣) in [(a, b) for a, b, _ in 比較的(k)] for k in range(len(句們) - 1) if k != i)):
+                continue
+            主 = {k['原字'].lower() for r in 語.取欄(行[i], '角') if r['角色'] == '主' for k in 語.取欄(行[i], '詞') if k['號'] == r['誰']}
+            if 主 & {*re.findall('[a-z]+', 句們[-1].lower())} or re.search('(?i)\\b(?:he|she|they|in all|in total|altogether|are there)\\b', 句們[-1]):
+                raise 分不清(題目沒說(f'{樣} 的 {名} 一個多少，沒說'))
+    return 題

@@ -115,10 +115,28 @@ def 兩個誰(題: str) -> list:
     *身, _ = 題文正規.切句(題.strip()) or ['']
     段們 = [x for s in 身 for x in re.split(',? (?:while|and|but) (?=(?:the |a |an |another |one |[A-Z]))', s.rstrip('.')) if x]
     return [k for x in 段們 if (k := _兩個誰.match(x[0].upper() + x[1:] + '.'))]
+_子句 = '(?P<誰%d>he|she|they|it|[A-Z][a-z]+|the [a-z]+) (?:(?P<有%d>has|have|had)(?: (?P<樣%d>[a-z]+))?|(?P<動%d>[a-z]+))(?P<後%d>(?: (?:in|on|at|from|after|before|for|to) [^,?]+?)?)'
+_兩個數目 = re.compile(f"What(?: is|'s| was) the difference (?:between|in) the number of (?P<物>[a-z]+(?: [a-z]+)?) (?:that )?{_子句 % (1, 1, 1, 1, 1)} and (?:the number (?:of (?P<物乙>[a-z]+(?: [a-z]+)?) )?|what )(?:that )?{_子句 % (2, 2, 2, 2, 2)}\\?")
+
+def _問這個數目(m, 物: str, k: int) -> str:
+    import 詞形
+    誰, 有, 樣, 動, 後 = (m[f'{x}{k}'] or '' for x in ('誰', '有', '樣', '動', '後'))
+    if 動:
+        原 = 詞形.動詞原形(動)
+        return f"How many {物} {('did' if 原 != 動 and (not 動.endswith('s')) else 'do' if 原 == 動 else 'does')} {誰} {原}{後}?" if 原 else ''
+    if 樣 and 樣 != 'left':
+        原 = 詞形.動詞原形(樣)
+        return f'How many {物} did {誰} {原}{後}?' if 原 and 原 != 樣 else ''
+    return f"How many {物} {('did' if 有 == 'had' and (not 樣) else 'do' if 有 == 'have' else 'does')} {誰} have{(' left' if 樣 else '')}{後}?"
 
 def 兩個差(題: str) -> tuple:
     import 詞形
     *身, 問 = 題文正規.切句(題.strip()) or ['']
+    if 身 and (兩 := _兩個數目.fullmatch(問)):
+        if {bool(兩['有1'] and (not 兩['樣1'])), bool(兩['有2'] and (not 兩['樣2']))} == {True, False}:
+            return ()
+        問們 = [_問這個數目(兩, 物, k) for k, 物 in ((1, 兩['物']), (2, 兩['物乙'] or 兩['物']))]
+        return tuple((' '.join([*身, q]) for q in 問們)) if all(問們) and 問們[0] != 問們[1] else ()
     m = next((m for 式 in _問差 if (m := 式.match(問))), None)
     if not m:
         return ()

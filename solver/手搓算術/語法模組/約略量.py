@@ -208,6 +208,9 @@ def 答(q: str, 解) -> dict:
 
 def _照約略答(q: str, 解) -> dict:
     import 分段價
+    from 概念 import 退和減
+    if 退和減.說了滿多少(q):
+        return 解(q)
     if 分段價.看幾個定價(q):
         return 解(q)
     if (界 := _答界線(q, 解)):

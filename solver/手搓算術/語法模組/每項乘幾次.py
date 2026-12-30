@@ -233,13 +233,17 @@ def 先算(題: str, 問一題) -> str:
         return ''
     if re.search('[\\u4e00-\\u9fff%:]', 題) or not re.search(f"(?i)\\b{_每()} (?:[a-z]+)|\\d+ {_時段}s\\b|/(?:min|h)|\\b{字式('每一個')}\\b|weekday", 題):
         return ''
-    from 概念 import 哪樣的價錢
+    from 概念 import 哪天幾個, 哪樣的價錢
+    from 概念.每一個都這樣 import 問其中一個
+    題 = 問其中一個(題)
     try:
         import 幾段路
         from 概念 import 收費
         if 收費.費沒說多少(題) or 收費.運費沒說多少(題):
             return ''
         出 = _先算(題, 問一題)
+        if 出 and (哪天幾個.有除外(題) or 哪天幾個.會(題)):
+            return ''
         return '' if 出 and 哪樣的價錢.題裡只要其中一樣(題) else 出
     except (_聽不懂, 幾段路.聽不懂):
         return ''

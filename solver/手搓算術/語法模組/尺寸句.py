@@ -22,6 +22,12 @@ class 條件不夠(Exception):
 def 說尺寸的字(哪種: str):
     return _詞[哪種]
 
+def 有大小的(原形: str) -> bool:
+    return 原形 in _體面
+
+def 圖形是哪種(原形: str) -> str:
+    return _圖形名.get(原形) or _詞['形容'].get(原形) or ''
+
 def 說多大的字(小的: bool) -> set:
     return {w for w, 性 in _詞['比大小'].items() if 性 == 'area' and (w in _詞['比較小']) is 小的}
 

@@ -71,7 +71,7 @@ def 換(事們: list, 要, 看) -> tuple:
     向 = '流' if 問水 else next(iter(向們)) if len(向們) == 1 else ''
     if not 向:
         raise 分不清(題目沒說('順著還是逆著水（風）走，沒說'))
-    if 向 not in 全知 or 全知[向] <= 0:
+    if 向 not in 全知 or 全知[向] < 0 or (全知[向] == 0 and (not 問水)):
         raise 分不清(題目沒說('自己多快、水（風）多快，知道的不夠'))
     if (因 := (_英制公制(要[5], 事們) if _單位(要[5])[0] == '長' else '')):
         raise 分不清(因)
@@ -83,3 +83,26 @@ def 換(事們: list, 要, 看) -> tuple:
     新 = [頭[0], f'{頭[1]}流', 頭[2], 誰, 要[4], 頭[5], 頭[6], str(全知[向] / 單倍), *頭[8:]]
     看.抄來源(頭, 新, '真的走')
     return ([新, *(f for f in 事們 if f not in 率 and (not (要[0] == '做率' and f[0] == '做量')))], 要)
+
+def 待問流速(看, 行程, 問表, 問的):
+    from 基本.查 import 用處的字
+    if len(問的) != 1:
+        return False
+    事 = 問的[0]
+    if 事[0] == '量值':
+        名, 主 = 事[3:5]
+        if not _是水(主, 問表):
+            return False
+    elif 事[0] == '量':
+        名 = 事[4]
+    else:
+        return False
+    if 問表.叫(名).lower() not in 用處的字('快慢的名字'):
+        return False
+    速率 = [f for f in 行程 if f[0] == '做率']
+    if len(速率) != 2 or {_向(看, f) for f in 速率} != {'順流', '逆流'}:
+        return False
+    return len({(f[3], f[5], f[6]) for f in 速率}) == 1
+
+def 問流速(看, 問的):
+    return any((f[0] == '做率' and _是水(f[3], 看) for f in 問的))

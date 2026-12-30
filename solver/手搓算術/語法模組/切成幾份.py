@@ -66,3 +66,65 @@ def 問一塊(問句: str) -> tuple:
     if (m := re.fullmatch('(?i)how many (square [a-z]+) (?:is|was|are in|were in|are there in|were there in) (each [a-z]+)\\s*\\?', 問.strip())):
         多.append(f'the area of {m[2].lower()} is ¿ {m[1].lower()}')
     return (問, 多)
+
+def _有人切(句: str) -> tuple:
+    import 詞形
+    from 移轉讀者 import 切詞
+    字 = [str(w) for w in 切詞(一句(句, '切成幾份'))]
+    低 = [w.lower() for w in 字]
+    i = next((i for i in range(1, len(低) - 3) if 低[i] in 動詞們()), 0)
+    j = 低.index('into') if 'into' in 低 else 0
+    if not i or j < i + 2 or 低[i - 1] in ('is', 'was', 'are', 'were', 'be', 'been') or (低[i + 1] not in ('a', 'an', 'the', 'his', 'her', 'their', 'one')) or any((c.isdigit() for w in 字[:j] for c in w)) or (低[0] in ('he', 'she', 'they', 'it')):
+        return ()
+    尾 = [w for w in 字[j + 1:] if w.lower() not in 法.說尺寸的字('一樣大')]
+    後 = 尾[3:] if 尾[2:3] == [','] else 尾[2:]
+    if len(尾) < 2 or not 尾[0].isdigit() or (後 and (後[0].lower() not in ('and', 'while') or len(後) < 3)):
+        return ()
+    誰 = ' '.join(字[:i])
+    整 = ' '.join(字[i + 2:j]).split(' of ')[0]
+    return (誰, f'The {整} had {尾[0]} {尾[1]}.', [f"{誰} {' '.join(後[1:])}." if 詞形.查動詞(後[1].lower()) and 後[1].islower() else f"{後[1][0].upper()}{後[1][1:]} {' '.join(後[2:])}."] if 後 else [])
+
+def 當成有幾塊(題: str) -> str:
+    import 題文正規
+    import 單位換算
+    import 詞形
+    from 移轉讀者 import 切詞
+    if not 題.isascii() or ' into ' not in 題:
+        return 題
+    句們 = 題文正規.切句(題)
+    問 = [w.lower() for w in 切詞(一句(句們[-1], '切成幾份'))]
+    if 問[:2] not in (['how', 'many'], ['what', 'fraction'], ['what', 'percent']):
+        return 題
+    出, 誰切 = ([], '')
+    for 句 in 句們[:-1]:
+        if 誰切 and 句.split()[0] in ('He', 'She', 'They'):
+            句, 誰切 = (f"{誰切} {句.split(' ', 1)[1]}", '')
+        if (切 := _有人切(句)):
+            誰切, 有, 又 = 切
+            if 問[1] == 'many' and 詞形.單(有.split()[-1].rstrip('.')) not in {詞形.單(w) for w in 問}:
+                return 題
+            出 += [有, *又]
+            continue
+        字 = [str(w) for w in 切詞(一句(句, '切成幾份'))]
+        低 = [w.lower() for w in 字]
+        i = next((i for i in range(2, len(低) - 2) if 低[i] in 動詞們() and 低[i + 1] == 'into' and (低[i - 1] in ('is', 'was'))), 0)
+        尾 = [w for w in 字[i + 2:] if w.lower() not in 法.說尺寸的字('一樣大')] if i else []
+        if len(尾) != 2 or not 尾[0].isdigit() or any((c.isdigit() for w in 字[:i] for c in w)) or (低[0] in ('it', 'each', 'every', 'one')):
+            出.append(句)
+            continue
+        小 = 詞形.單(尾[1].lower())
+        if 'of' in 低[1:i - 1]:
+            字, i = ([*字[:低.index('of')], *字[i - 1:]], 低.index('of') + 1)
+        if 問[1] == 'many' and 小 not in {詞形.單(w) for w in 問}:
+            return 題
+        出.append(f"{' '.join(字[:i - 1])} {('has' if 低[i - 1] == 'is' else 'had')} {' '.join(尾)}.")
+    if 出 == 句們[:-1] or any((單位換算.單位(詞形.單(w.lower())) or w.lower() in ('long', 'wide', 'area', 'cuts', 'cut') for 句 in [*出, 句們[-1]] for w in 切詞(一句(句, '切成幾份')))):
+        return 題
+    問句 = 句們[-1]
+    if any(map(_有人切, 句們[:-1])) and 問[-2:] == ['have', 'left'] and (問[3:4] in (['does'], ['do'], ['did'])):
+        問句 = ' '.join([*問句.split()[:3], 'are left?'])
+    if 'of' in 問 and 問[1] == 'many' and (整 := ({*[w.lower() for 句 in 句們[:-1] if ' into ' in 句 for w in 切詞(一句(句.partition(' into ')[0], '切成幾份'))]} - {'a', 'an', 'the', 'of', 'is', 'was'})):
+        k = 問.index('of')
+        長 = next((n for n in range(k + 1, len(問)) if 問[n] not in {*整, 'the'} and 詞形.單(問[n]) not in {詞形.單(w) for w in 整}), k + 1)
+        問句 = ' '.join([*問句.split()[:k], *問句.split()[長:]]) if 長 > k + 1 else 問句
+    return ' '.join([*出, 問句])

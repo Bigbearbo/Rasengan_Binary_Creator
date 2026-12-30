@@ -85,6 +85,8 @@ def 一元換分(題: str) -> str:
 
 def 分換元(題: str) -> str:
     import 題文正規
+    if 講怎麼換(題):
+        return 題
     if not re.search('(?i)\\bcents?\\b', 題) or not re.search('\\$ ?\\d|\\b\\d+(?:\\.\\d+)?[ -]dollars?\\b', 題) or re.search('(?i)\\bcents?\\b', 題文正規.切句(題)[-1]):
         return 題
     if re.search('(?i)(?:dollars?|\\$ ?\\d+),? (?:and )?\\d+ cents?\\b|\\b\\d+[- ]cent (?:coins?|stamps?|quarters?|dimes?|nickels?|pieces?)\\b', 題):
@@ -127,8 +129,17 @@ def 說的是換算(句: str) -> bool:
     if not m:
         return False
     a, b = (F(1) if not n[0].isdigit() else F(n.replace(',', '')) for n in (m['n1'], m['n2']))
+    for 群, n, 另 in ((m['u1'], a, b), (m['u2'], b, a)):
+        if (u := _單位(群)) and u.dim == '個數' and (u.canon != _單位('dozen').canon):
+            continue
+        if u and u.dim == '個數':
+            return F(u.factor) * n == 另
     幾 = 倍(m['u1'], m['u2']) or _大小倍(m['u1'], m['u2'])
     return 幾 is not None and a * 幾 == b
+
+def 講怎麼換(題: str) -> bool:
+    import 題文正規
+    return any(((m := r.search(s)) and _單位(m['u1'].split()[-1]) and _單位(m['u2'].split()[-1]) and ('1' in (re.sub('(?i)^(?:an?|one|each|every)$', '1', m['n1']), re.sub('(?i)^(?:an?|one|each|every)$', '1', m['n2']))) for s in 題文正規.切句(題)[:-1] for r in _換算說法))
 
 def 換成一種(題: str) -> str:
     import 換算說法
@@ -136,7 +147,7 @@ def 換成一種(題: str) -> str:
     import 數詞
     import 題文正規
     問 = (題文正規.切句(題) or [''])[-1]
-    if re.search('[\\u4e00-\\u9fff]', 題) or 拿掉換算(題) != 題 or re.search(f'(?i)\\b(?:{換算說法._圖}|represents?|stands? for|corresponds? to)\\b', 題):
+    if re.search('[\\u4e00-\\u9fff]', 題) or 拿掉換算(題) != 題 or 講怎麼換(題) or re.search(f'(?i)\\b(?:{換算說法._圖}|represents?|stands? for|corresponds? to)\\b', 題):
         return 題
     字數 = 數詞.一到(20)
     詞們 = '|'.join(字數)
@@ -175,7 +186,7 @@ def 中文換成一種(題: str) -> str:
     問 = re.search('(?:幾|多少)(?:個)?(公里|公尺|公分|毫米|公噸|公斤|公克|公升|毫升|分鐘|天)', re.split('[。！]', 題.rstrip('。'))[-1])
     基 = _單位(問[1].replace('毫米', '公釐').replace('公厘', '公釐')) if 問 else None
     同 = {u.canon for _, u in 們 if 基 and u and (u.dim == 基.dim)}
-    if not 基 or 同 <= {基.canon} or re.search('每 ?(?:公里|公尺|公分|公斤|公克|公升|毫升|小時|分鐘|個?星期|週|天)', 題) or any((1000 * F(u.factor) * F(m[1].replace(',', '')) / F(基.factor) % 1 for m, u in 們 if u and u.dim == 基.dim)):
+    if not 基 or 同 <= {基.canon} or re.search('每 ?(?:公里|公尺|公分|公斤|公克|公升|毫升|小時|分鐘|個?星期|週|天)|(?:^|[，。])[一1] ?(?:小時|個?星期|週|天)有', 題) or any((1000 * F(u.factor) * F(m[1].replace(',', '')) / F(基.factor) % 1 for m, u in 們 if u and u.dim == 基.dim)):
         return 題
     出, 到 = ([], 0)
     for m, u in 們:
@@ -205,7 +216,7 @@ def 拿掉換算(題: str) -> str:
     題二 = re.sub('(?<=[.?!]) \\(([^()?]+)\\)\\.?(?= |$)', lambda m: '' if 說的是換算(m[1]) else m[0], 題.strip())
     句們 = 題文正規.切句(題二, '縮寫合併')
     留 = [s for s in 句們 if not 說的是換算(s)]
-    return ' '.join(留) if len(留) > 1 and (len(留) < len(句們) or 題二 != 題.strip()) else 題
+    return ' '.join(留) if 留 and (len(留) < len(句們) or 題二 != 題.strip()) else 題
 
 def 單和質(名: str) -> tuple:
     單, _, 質 = 名.lower().partition(' of ')

@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import json
 import re
 from fractions import Fraction
+from pathlib import Path
 import 螺旋語 as 語
 _平分 = ('share', 'split', 'divide')
-_一樣 = ('equally', 'evenly')
+_一樣 = tuple(json.loads(Path(__file__).with_name('在裡面.json').read_text(encoding='utf-8'))['平均'])
 
 def _讀(底: list) -> tuple:
     動們 = 語.取欄(底, '動')
@@ -120,7 +122,6 @@ def _各有幾個(題: str) -> str:
             return 題.replace(m[0], ' '.join((f"{a} {('has' if m['動'] == 'have' else 'had')} {b} {m['物']}." for a, b in zip(名, 數))), 1)
     return 題
 _要是平分 = re.compile('How (?P<多>many|much) (?P<物>[a-z]+(?: [a-z]+)?) (?:will|would|does|do|can|should) (?P<問誰>each(?: of them| person| [a-z]+)?|they each|[A-Z][a-z]+) (?:have|get|receive) if (?P<誰>they|the (?:two|three|four|\\d+) [a-z]+) (?P<動>share|split|divide) (?:all )?(?:them|it|the [a-z ]+|their [a-z ]+) (?:equally|evenly)(?: between them| among them(?:selves)?)?\\?')
-_尾 = re.compile(',? (?:so that|so|such that|until) (?:they (?:each|both|all)|each(?: of them| one| [a-z]+)?|everyone|everybody|they) (?:has|have|had|gets|get|got|will have) (?:the same|an equal) (?:number|amount)(?: of [a-z]+)?(?= *[.?]|$)')
 
 def 照題(題: str) -> str:
     if not re.search('(?i)\\b(?:share|split|divide)', 題):
@@ -129,9 +130,9 @@ def 照題(題: str) -> str:
     import 題文正規
     if 接基本行.中文題(題):
         return 題
-    from .給到一樣多 import _兩處各說
+    from .給到一樣多 import _兩處各說, 結尾一樣多
     題 = _各有幾個(_兩處各說(題))
-    出 = [_尾.sub('' if re.search('\\b(?:equally|evenly)\\b', s) else ' equally', s) if re.search('(?i)\\b(?:share|split|divide)', s) else s for s in 題文正規.切句(題)]
+    出 = [前 + ('.' if re.search('\\b(?:equally|evenly)\\b', 前) else ' equally.') if re.search('(?i)\\b(?:share|split|divide)', s) and (前 := 結尾一樣多(s)) else s for s in 題文正規.切句(題)]
     if 出 and re.search('\\b(?:share|split|divide)[a-z]* [^.?]*\\b(?:equally|evenly)\\b', ' '.join(出[:-1])) and re.search('\\b[A-Z][a-z]+ and [A-Z][a-z]+ |\\b[Tt]hey ', ' '.join(出[:-1])):
         出[-1] = re.sub('\\b(does|do|did|will) each(?: of them)?(?= (?:get|have|receive|end up with)\\b)', lambda m: f'{m[1]} each person', 出[-1])
     if (m := _要是平分.fullmatch(出[-1] if 出 else '')):

@@ -33,44 +33,6 @@
   "died": "dead",
   "filthy": "dirty"
  },
- "剩下的字": [
-  "left",
-  "remain",
-  "remaining"
- ],
- "弄成這樣說明": "某樣東西把那幾個弄壞了（Worms spoil 9 of the peaches）：動詞的原形 → 那幾個成了什麼樣。",
- "弄成這樣": {
-  "spoil": "spoiled",
-  "rot": "rotten",
-  "ruin": "ruined",
-  "stain": "stained",
-  "chip": "chipped",
-  "shatter": "shattered",
-  "puncture": "flat",
-  "pop": "popped",
-  "kill": "dead",
-  "wilt": "wilted",
-  "crush": "crushed",
-  "bend": "bent",
-  "dent": "dented",
-  "scratch": "scratched",
-  "smash": "smashed",
-  "squash": "squashed",
-  "burn": "burned",
-  "damage": "damaged",
-  "rip": "ripped",
-  "tear": "torn",
-  "break": "broken",
-  "crack": "cracked",
-  "soak": "wet",
-  "bruise": "bruised",
-  "melt": "melted",
-  "fade": "faded",
-  "scorch": "burned",
-  "wreck": "ruined",
-  "destroy": "ruined",
-  "snap": "broken"
- },
  "反面裡不是壞的": [
   "clean",
   "boys",
@@ -105,20 +67,5 @@
   "spine",
   "wing",
   "string"
- ],
- "不是在說樣子的字": [
-  "not",
-  "never",
-  "no",
-  "none",
-  "neither",
-  "without",
-  "almost",
-  "nearly",
-  "if",
-  "before",
-  "until",
-  "than",
-  "or"
  ]
 }

@@ -19,6 +19,9 @@ def _問(s, 行們, 們) -> str:
     部們 = {d['部'] for d in 語.取欄(行們, '帶')} | {d['部'] for d in 語.取欄(行們, '共')} - {'個'}
     要 = [w for w in s.詞們 if w.號 in s.問]
     是零件 = lambda w: w.名 in 部們 or any((帶._每件(k.split('_')[-1], w.名) for k in 種))
+    裝的 = [b for 句 in 們 for _, b in 帶._配每(句)]
+    if (挑 := next((w for w in 要 if w.修 and any((b.名 == w.名 for b in 裝的)) and any((b.名 == w.名 and (not w.修 <= b.修) for b in 裝的))), None)):
+        raise 帶.不懂(f"問的只是 {' '.join(sorted(挑.修))} 的 {挑.名}")
     要 = [w if 是零件(w) else next((x for x in s.詞們 if w.號 in s.誰(x.號, '屬') and any((k.split('_')[-1] == x.名 for k in 種))), w) for w in 要]
     if (各 := _問好幾種(s, 要, 種)):
         return ('求' if s.有字 & 帶.用處的字('合起來', '全部') else '各求', '個', ' '.join(各)) if any((d['部'] != '個' for d in 語.取欄(行們, '共'))) else ('不懂', '每個帶幾', '沒有說一共帶幾', '')

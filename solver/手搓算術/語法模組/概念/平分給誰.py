@@ -156,9 +156,76 @@ def _那種(身: list) -> str:
 
 def _有(項: str, 文: str) -> bool:
     return bool(re.search(f'\\b{_或(項)}\\b', 文))
+_剩下幾個分 = re.compile(f'(?:^|\\b(?:and|then|so) (?:then )?|^(?:Then |So )?(?:[Hh]e|[Ss]he|[Tt]hey|[A-Z][a-z]+|[Tt]he [a-z]+) )(?P<動>[a-z]+(?: up| out)?) (?P<剩>(?:the|his|her|their) (?:remaining|other|last|leftover|rest of the) |(?:the )?)(?P<幾>\\d+) (?!and )(?P<後>(?:(?! and )[^,])*\\b(?:equally|evenly|equal)\\b(?:(?! and )[^,])*)\\.$')
+
+def _寫明剩幾個(身: list, 問: str) -> str:
+    if not 身 or not re.search('\\b(?:each|every|per|apiece)\\b', 問) or (not (m := _剩下幾個分.search(身[-1]))):
+        return ''
+    每 = re.search('\\b(?:each|every|per) ([a-z]+)', 問)
+    if 每 and 每[1] not in ('of', 'one', 'person', 'get', 'gets', 'receive') and (詞形.單(每[1]) not in {詞形.單(w) for w in re.findall('[a-z]+', m['後'])}):
+        return ''
+    前數 = [int(x) for x in re.findall('\\b\\d+\\b', ' '.join([*身[:-1], 身[-1][:m.start()]]))]
+    合 = len(前數) >= 2 and 前數[0] - sum(前數[1:]) == int(m['幾'])
+    if not 合 and (not m['剩'].strip() or m['剩'].strip() == 'the' or len(前數) == 2):
+        return ''
+    主 = re.match('(?:(?:A|An|The) )?[A-Za-z]+', ' '.join(身))
+    誰 = re.sub('^An? ', 'The ', 主[0]) if 主 and 主[0] not in ('There', 'He', 'She', 'They') else 'Kim'
+    return f"{誰} {m['動']} {m['幾']} {m['後']}. {問}"
+_平分句 = re.compile(f"\\b{_或('分')}\\b.*\\b(?:equally|evenly)\\b")
+
+def _自己留幾個(身: list, 問: str) -> tuple:
+    分 = [i for i, s in enumerate(身) if _平分句.search(s)]
+    if len(分) != 1:
+        return (身, 問)
+    i, 句 = (分[0], 身[分[0]])
+    句 = re.sub('(?:,? and| and then) keeps? (?:what(?:ever)? is left(?: over)?|the (?:rest|leftovers?|remaining [a-z]+|extras?))(?: for (?:himself|herself))?\\.$', '.', 句)
+    if (全 := re.search('\\ball (?:of )?(?:the |his |her |their )?(?P<幾>\\d+) (?P<物>[a-z]+(?: [a-z]+)??)(?= (?:equally|evenly|among|between|to|into)\\b)', 句)) and any((re.search(f"\\b{全['幾']} {全['物']}\\b", s) for s in 身[:i])):
+        句 = f"{句[:全.start()]}the {全['物']}{句[全.end():]}"
+    身 = [*身[:i], 句, *身[i + 1:]]
+    m = re.match('How many (?P<物>[a-z]+(?: [a-z]+)??) (?:does|did|will|do|can) (?:[A-Z][a-z]+|he|she|(?:the|his|her) [a-z]+) keep(?: for (?:himself|herself)| at the end)?\\?$', 問)
+    if m and (not re.search('\\b(?:with|himself|herself|themselves|and)\\b', 句)) and (not any((re.search('\\b(?:keeps?|kept|sets? aside|saves?)\\b', s) for s in 身))):
+        問 = f"How many {m['物']} are left over?"
+    return (身, 問)
+_問分出去 = re.compile('^How many (?P<物>[a-z]+(?: [a-z]+)??) (?:(?:does|did|do|will) (?:[A-Z][a-z]+|he|she|they|(?:the|his|her) [a-z]+) (?P<動>[a-z]+)(?P<尾>(?: (?:away|out|up|(?:in|into|on|to|among|between) (?:the|his|her) [a-z]+))*)|(?:does|did|do|will) (?:the|his|her) [a-z]+ (?:get|receive) (?:in all|altogether|in total))(?: (?:in all|altogether|in total))?\\?$')
+_其餘平分 = re.compile(f'(?P<前>.*?)(?:^|,? and (?:then )?(?:he |she |they )?|^(?:Then )?(?:[Hh]e|[Ss]he|[Tt]hey|[A-Z][a-z]+|[Tt]he [a-z]+) )(?P<動>[a-z]+(?: up| out)?) (?:the rest|(?:the|his|her|their) (?:remaining|other|last|leftover)\\b)(?P<後>[^,]*\\b(?:equally|evenly|equal)\\b[^,]*)\\.$')
+
+def _分出去幾個(身: list, 問: str) -> tuple:
+    問到 = _問分出去.match(問)
+    if 問到 and len(身) == 2 and (not re.search('\\b(?:each|every|per|keep|have|left)\\b', 問)) and (全 := re.match('^.+? (\\d+) (?P<物>[a-z]+(?: [a-z]+)?)\\.$', 身[0])) and (給 := re.search(f"\\b{_或('分')} (?:all (?:of )?)?(?:them|(?:the|his|her) {問到['物']}) (?:equally|evenly) (?:among|to|between) (?:his |her |the )?(?P<幾>\\d+) (?P<群>[a-z]+)\\.$", 身[1])) and (全['物'] == 問到['物']):
+        總, 幾 = (int(全[1]), int(給['幾']))
+        if 幾 and 總 >= 幾:
+            return ([f"There are {幾} {給['群']} with {總 // 幾} {問到['物']} each."], f"How many {問到['物']} are there in all?")
+    if not 問到 or not 身 or re.search('\\b(?:each|every|per|keep|have|left)\\b', 問) or (not (m := _其餘平分.match(身[-1]))):
+        return (身, 問)
+    原 = lambda w: 詞形.動詞原形(w) or w
+    if 問到['動'] and 原(問到['動']) not in (原(m['動'].split()[0]), 'give', 'share', 'hand', 'use', 'put'):
+        return (身, 問)
+    前 = [*身[:-1], *([m['前'].rstrip(',') + '.'] if m['前'].strip() else [])]
+    前 = [re.sub('^.*\\b(?:keeps?|kept) (?P<幾>\\d+)(?: [a-z]+)?(?: for (?:himself|herself))?\\.$', lambda x: f"{x['幾']} {問到['物']} are removed.", s) for s in 前]
+    if len([1 for s in 前 for _ in re.findall('\\b\\d+\\b', s)]) < 2:
+        return (身, 問)
+    return (前, f"How many {問到['物']} are left?")
+
+def _沒說拿幾個分(身: list, 問: str) -> str:
+    if len((分 := [i for i, s in enumerate(身) if _平分句.search(s)])) != 1:
+        return ''
+    m = re.search(f"\\b{_或('分')} (?:out )?(?P<少>some|a few|several|many|a number of|a bunch of|most)(?: (?:of )?(?:the|his|her|their|them|these|those))?(?: more)? (?P<物>[a-z]+)", 身[分[0]])
+    後 = ' '.join(身[分[0] + 1:])
+    return m['少'] + ' ' + m['物'] if m and 詞形.單(m['物']) != m['物'] and (not re.search('\\d', 後)) and (not re.search('\\beach\\b[^.]*\\d|\\d+ (?:[a-z]+ )?(?:each|apiece)\\b', 身[分[0]])) and re.search(f"\\b(?:{m['物']}|{詞形.單(m['物'])})\\b", 問) and (not any((re.search(f"\\b{m['物']}\\b", s) and re.search('\\b(?:left|remain\\w*)\\b', s) for s in 身))) else ''
 
 def 照題(題: str) -> str:
     import 題文正規
+    if 題.isascii() and re.search('\\b(?:equally|evenly)\\b', 題):
+        *身, 問 = 題文正規.切句(題) or ['']
+        if (少 := _沒說拿幾個分(身, 問)):
+            from 事實種類 import 分不清, 題目沒說
+            raise 分不清(題目沒說(f'拿出來分的是 {少}，幾個沒說'))
+        身二, 問二 = _自己留幾個(*_分出去幾個(身, 問))
+        if [*身二, 問二] != [*身, 問]:
+            題 = ' '.join([*身二, 問二])
+    if 題.isascii() and re.search('\\b(?:equally|evenly|equal)\\b', 題):
+        *身, 問 = 題文正規.切句(題) or ['']
+        題 = _寫明剩幾個(身, 問) or 題
     if 題.isascii() and _有('一起用', 題) and (' with ' in 題):
         *身, 問 = 題文正規.切句(題)
         if (剩 := _一起用的(身, 問)) != 身:

@@ -111,7 +111,7 @@ def _認(句們: list, 問物: str, 問份: str):
         return None
     總 = 有們[0][1][0]
     if _剩的.search(前[:1].lower() + 前[1:]):
-        if any((re.search('\\b(?:some|several|a few)\\b', x) for x in [*早, 前])):
+        if any((re.search('(?i)\\b(?:some|several|a few)\\b', x) for x in [*早, 前])):
             raise 分不清(題目沒說(f'沒說先拿走幾個 {物}'))
         少 = []
         for i, m in 有們[1:]:

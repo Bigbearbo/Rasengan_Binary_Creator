@@ -15,6 +15,7 @@ def _表() -> dict:
             d = json.load(f)
         _表快 = {k: set(v) if isinstance(v, list) else v for k, v in d.items()}
     return _表快
+表 = _表
 
 def _主詞長(詞們: list) -> int:
     d = _表()
@@ -281,8 +282,9 @@ def _換成描述(問句: str, 前文: str) -> str:
         述 = f'{助字} {動.text}'
     else:
         述 = f'{助字} {原}'
+    from 常識 import 結果
     k = 動.i + 1
-    if k + 1 < len(文) and 文[k].text.lower() == 'to' and (文[k + 1].pos_ == 'VERB') and (原 not in ('get', 'take', 'cost')) and (not _自己有幾個(原, 前文)) and (k + 2 == len(文) or 文[k + 2].pos_ in ('ADP', 'ADV', 'PART', 'SCONJ', 'CCONJ', 'PUNCT') or 文[k + 2].dep_ in ('prt', 'advmod', 'npadvmod', 'mark')):
+    if k + 1 < len(文) and 文[k].text.lower() == 'to' and (文[k + 1].pos_ == 'VERB') and (原 not in ('get', 'take', 'cost')) and (not _自己有幾個(原, 前文)) and (k + 2 == len(文) or 結果.原字(文[k + 2].text) in 結果.對錯字() or 文[k + 2].pos_ in ('ADP', 'ADV', 'PART', 'SCONJ', 'CCONJ', 'PUNCT') or (文[k + 2].dep_ in ('prt', 'advmod', 'npadvmod', 'mark'))):
         述, k = (f'{述} to {文[k + 1].text}', k + 2)
     if k < len(文) and (文[k].dep_ == 'prt' and 文[k].text.lower() not in ('in', 'on', 'at') or 文[k].text.lower() == 'home' or (文[k].text.lower() in _表()['附在動詞後'] and (not (k + 1 < len(文) and 文[k + 1].dep_ in ('det', 'poss'))))):
         述, k = (f'{述} {文[k].text}', k + 1)
@@ -296,7 +298,7 @@ def _換成描述(問句: str, 前文: str) -> str:
     if 原 not in ('spend', 'take') and any((t.dep_ == 'dobj' and t.head.i == 動.i for t in 餘)) and re.match('(?:more )?(?:second|minute|hour|day|week|month|year)s?$', 物):
         餘述 = _接(餘)
         return ' '.join((x for x in (主字[:1].upper() + 主字[1:], _接(中), 述, 餘述, 'for', 占, 物) if x)) + 尾巴 + '.'
-    if 物.lower() == 'times' and (受 := [t for t in 餘 if t.dep_ == 'dobj' and t.head.i == 動.i]):
+    if 物.lower() in ('times', 'more times') and (受 := [t for t in 餘 if t.dep_ == 'dobj' and t.head.i == 動.i]):
         迄 = max((t.i for t in 受[-1].subtree if t.i <= 受[-1].i or not any((a.dep_ == 'prep' and a.i > 受[-1].i for a in (t, *t.ancestors))))) + 1
         述, 餘 = (f'{述} {_接(文[k:迄])}', 文[迄:])
     if 助字 not in ('do', 'does', 'did', 'will', 'would', 'have', 'has', 'had'):
@@ -442,6 +444,9 @@ def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     述 = f'{助} {動}' if 助 in d['be'] else _形(助, 動)
     if 尾 and (尾[0] in d['受詞代名詞'] or (尾[0][:1].isupper() and __import__('句子成分').是人名(尾[0]))):
         述, 尾 = (f'{述} {尾[0]}', 尾[1:])
+    from 常識 import 結果
+    if 動 in ('need', 'have', 'want') and len(尾) == 3 and (尾[0] == 'to') and (結果.原字(尾[2]) in 結果.對錯字()):
+        述, 尾 = (f'{述} to {尾[1]}', 尾[2:])
     return (f"{主句} {述}{附} {占} {物}{(' ' + ' '.join(尾) if 尾 else '')}.", 主, 動, ' '.join(尾))
 
 def _抄(v, 抄過: dict):

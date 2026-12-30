@@ -9,10 +9,11 @@ from 讀者寫行 import 一句, 名字
 @lru_cache(maxsize=1)
 def 字表() -> dict:
     表 = json.loads((Path(__file__).resolve().parent / '集合讀者.json').read_text(encoding='utf-8'))
-    有 = {tuple(x) for x in 表['反面']}
-    表['反面'] += [x for 壞 in 表['壞掉的'] for x in dict.fromkeys([(壞, f'un{壞}'), *((壞, 好) for 好 in 表['好的'])]) if x not in 有]
+    from 常識 import 兩半
+    有, 壞掉的, 好的 = ({tuple(x) for x in 表['反面']}, 兩半.壞的字(), 兩半.好的字())
+    表['反面'] += [x for 壞 in 壞掉的 for x in dict.fromkeys([(壞, f'un{壞}'), *((壞, 好) for 好 in 好的)]) if x not in 有]
     表['反面'] = [list(x) for x in 表['反面']]
-    表['壞了的'] = [*dict.fromkeys([*表['壞了的'], *表['壞掉的']])]
+    表['壞了的'] = [*dict.fromkeys([*表['壞了的'], *壞掉的])]
     return 表
 _群 = "(?:(?P<代>them)|(?:the|these|those|(?P<誰的>his|her|their|its|[A-Z][a-z]+(?='s ))(?:'s)?|all the) (?P<物>[a-z]+(?: [a-z]+)?))"
 _頭 = [('除了', f'(?i:all) (?:but|except(?: for)?) (?P<數>\\S+)(?: of {_群}| (?P<光物>[a-z]+))'), ('其餘', '(?P<餘>[Tt]he rest|[Aa]ll (?:the )?others?|[Tt]he others?|[Tt]he remaining|[Tt]he other)(?: of (?:them|the (?P<物>[a-z]+)))?(?: (?P<數>\\d+))?(?: (?P<光物>(?!are\\b|is\\b|were\\b|was\\b)[a-z]+(?= (?:are|is|were|was)\\b)))?'), ('幾個', f'(?P<數>.+?) of {_群}'), ('光幾個', '(?P<數>.+?) (?P<光物>[a-z]+)'), ('省', '(?P<數>\\S+)'), ('省', '(?P<數>\\S+ \\S+)')]

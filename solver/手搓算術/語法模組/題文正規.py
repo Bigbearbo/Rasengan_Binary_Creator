@@ -153,7 +153,7 @@ def 是句號(q, i, 全小寫=None):
     下 = 後.lstrip()[:1]
     詞, 原詞 = _前詞(q, i)
     下詞 = re.match('[A-Za-z]*', 後.lstrip()).group(0)
-    if 詞 in 不結尾縮寫:
+    if 詞 in 不結尾縮寫 and (not (原詞 == 'no' and (not 下.isdigit()))):
         return False
     if len(原詞) == 1 and 原詞.isupper() and _是名字縮寫(q, i):
         return 下詞 in 句首代詞

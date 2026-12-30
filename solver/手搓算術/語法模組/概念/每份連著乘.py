@@ -192,6 +192,7 @@ def _讀(題: str):
         if not _有('只問那幾個', 句們[-1]):
             raise _認不出('其他的沒說')
         個們 = [d for d in 個們 if d not in 全們]
+    個們 = _只問這幾個(句們, 們, 份們, 個們)
     重 = set()
     for c in list(個們):
         x, k = (們[c.號], (c.物.名, c.值))
@@ -199,6 +200,13 @@ def _讀(題: str):
             個們.remove(c)
         重.add(k)
     return (句們, 份們, 個們, 問, len(份們) + len(個們))
+
+def _只問這幾個(句們: list, 們: list, 份們: list, 個們: list) -> list:
+    末 = len(句們) - 1
+    if _有('又發生', 句們[末]):
+        return 個們
+    問的 = [c for c in 個們 if c.號 >= 0 and 們[c.號].句 == 末 and (c.值 > 0) and (not c.多的) and c.物 and any((_同(b, c.物) for r in 份們 for b in r.每))]
+    return [d for d in 個們 if d.號 < 0 or 們[d.號].句 == 末 or (not d.物) or (not any((_同(d.物, c.物) for c in 問的)))]
 
 def _少掉(前: str, 後: str, x) -> bool:
     後 = re.split('[,;.]| and | but | when | so ', 後)[0]
@@ -288,7 +296,7 @@ def _一共(物: 東西, 份們: list, 個們: list, 用: set, 走過=(), 只有
     直 = [c for c in 個們 if _同(c.物, 物)]
     來 = [r for r in 份們 if _同(r.物, 物) and r not in 走過]
     if (說明 := [r for r in 來 if r.物.樣 & 物.樣]):
-        來 = [r for r in 來 if r in 說明 or any(({x.名 for x in r.每} & {x.名 for x in y.每} for y in 說明))]
+        來 = 說明
     if not 來:
         if not 直:
             return None
@@ -406,9 +414,21 @@ def _只是做了(題: str, 句們: list, 份們: list, 個們: list) -> bool:
             continue
         句 = 句們[第]
         行 = 接基本行.基本行(句)
-        if 是做的(行) and (not any((d['哪種'] == '又一份' for d in 語.取欄(行, '用處')))):
+        是什麼樣 = {d['原形'] for d in 語.取欄(行, '動')} == {'be'} and (not re.match('(?i)there\\b', 句))
+        if (是做的(行) or 是什麼樣) and (not any((d['哪種'] == '又一份' for d in 語.取欄(行, '用處')))):
             return True
     return False
+
+def _只問其中一次(題: str, 句們: list, 份們: list, 個們: list) -> bool:
+    import 接基本行
+    底 = {b.名 for r in 份們 for b in r.每}
+    們 = [c for c in 個們 if c.物.名 in 底]
+    動 = lambda 句: {d['原形'] for d in 語.取欄(接基本行.基本行(句), '動')} - {'do'}
+    問動 = 動(句們[-1])
+    if len(們) < 2 or len(問動) != 1 or 問動 & {'have', 'be', 'hold', 'contain', 'need'}:
+        return False
+    是 = [bool(動(句們[們句(題, c.號)]) & 問動) for c in 們]
+    return any(是) and (not all(是))
 
 def _說得準(句們: list, 份們: list, 個們: list) -> bool:
     import 換成問的單位
@@ -526,7 +546,7 @@ def _算(題: str) -> tuple:
         個們 = [幾個盒[0]._replace(值=只幾)]
     if any((len({b.名 for b in r.每 if _是人(b.名)}) > 1 for r in 份們)):
         return (None, '')
-    if 共 < 2 or _兩個人(題) or (not _說得準(句們, 份們, 個們)) or _只是做了(題, 句們, 份們, 個們):
+    if 共 < 2 or _兩個人(題) or (not _說得準(句們, 份們, 個們)) or _只是做了(題, 句們, 份們, 個們) or _只問其中一次(題, 句們, 份們, 個們):
         return (None, '')
     問的, 每 = _問的(句們, 問, 份們, 個們)
     if 每 and 每.名 not in {t.名 for t in (*(c.物 for c in 個們), *(b for r in 份們 for b in r.每))} and (len((人 := [c.物 for c in 個們 if c.物.名 == 'person'])) == 1) and _是人(每.名):
@@ -581,12 +601,20 @@ def _算(題: str) -> tuple:
         from .認角色 import 分的那幾個, 只分一部分
         from .每次一樣多 import 那幾天做的
         分一部分 = 只分一部分(題) or 分的那幾個(題) or (any((那幾天做的(s) for s in 句們[:-1])) and len([c for c in 個們 if _同(c.物, 問的)]) > 1)
+        分一部分 = 分一部分 or (len([c for c in 個們 if _同(c.物, 問的)]) > 1 and any((_剩的有寫幾個(s) for s in 句們[:-1])))
         得, 怎麼 = (None if 總 is None or not 幾 or 分一部分 else 總 / 幾, '一共 ÷ 幾份')
     else:
         return (None, '')
     if 得 is None or 得 < 0 or (not _沒用到的不相干(份們, 個們, 用, 句們, '幾份' in 怎麼 and '÷' in 怎麼)) or (得.denominator != 1 and 每 is None and ('÷' in 怎麼)) or ('÷ 幾份' in 怎麼 and 得.denominator != 1):
         return (None, '')
     return (str(得), 怎麼)
+
+def _剩的有寫幾個(句: str) -> bool:
+    import 接基本行
+    import 螺旋語 as 語
+    行 = 接基本行.基本行(句)
+    有數 = {d['跟'] for d in 語.取欄(行, '數') if d['原字'][:1].isdigit()}
+    return any((m['修'].lower() == 'remaining' and m['號'] in 有數 for m in 語.取欄(行, '修')))
 
 def _問的不是那些(句們: list) -> bool:
     from 基本 import 讀

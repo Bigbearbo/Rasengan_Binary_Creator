@@ -67,6 +67,9 @@ def _換了人(甲, 乙, 看) -> bool:
 def _份們(物: str, 看, 要) -> list:
     出 = []
     整個 = lambda g: g[5] if g[0] == '取分' else g[4]
+    說的 = {_叫(整個(看.換(g, 看.帳.填)), 看) for g in 看.帳.事實 if g[0] in ('整份', '份', '取分') and g[1] != 要[1]}
+    if len(說的) == 1 and 物 not in 說的 and (要[0] == '整份') and _是一種(next(iter(說的)), 物):
+        物 = 說的.pop()
     哪個們 = {_哪一個(g, 看, 物) for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] in ('整份', '份', '取分') and g[1] != 要[1] and (_叫(整個(g), 看) == 物)}
     問哪個 = _哪一個(要, 看, 物) if 要[0] == '整份' else ()
     if len(哪個們 - {()}) > 1 and (not 問哪個 or 問哪個 not in 哪個們) or (問哪個 and 哪個們 - {()} and (問哪個 not in 哪個們)):
@@ -152,6 +155,8 @@ class 整份(一種):
             from 概念 import 漲跌
             if len(前) != 1 and (any((格 == '主' and 漲跌.是賣家(字) for 格, _, 字 in 看.文們(f))) or 漲跌.是折扣(看.句(f) if callable(看.句) else 看.句)):
                 return (None, '店打幾成折，歸漲跌那支')
+            if not 前:
+                前 = {g[4] for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '量' and g[1] != f[1] and (g[4] in 看.提過) and (看.提過[g[4]].類 not in ('單位', '錢', '時間'))}
             return (前.pop(), '前面說的那一整個') if len(前) == 1 else (None, 題目沒說('是哪一個東西的幾分之幾，沒說'))
         return None
 
@@ -209,4 +214,8 @@ class 整份(一種):
 
     @staticmethod
     def _寫(v: F, 要, 看) -> str:
+        import 單位換算
+        片 = 要[{'量': 4, '移轉': 5, '做量': 5, '份': 4, '目標': 4}[要[0]]] if 要[0] != '整份' and v.denominator != 1 else ''
+        if 片 in 看.提過 and 看.提過[片].類 not in ('錢', '單位', '時間') and (not 單位換算.單位(_叫(片, 看))):
+            raise 分不清(題目沒說(f'{看.叫(片)} 是一個一個數的，算出來不是整數'))
         return str(v * 100 if 要[0] == '整份' and re.search('(?i)\\bpercent', _原問句(看)) else v)

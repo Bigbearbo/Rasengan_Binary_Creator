@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 from 事實種類 import 一種, 分不清, 登記, 題目沒說
 
+def 只差樣子(小: str, 大: str) -> bool:
+    return 小.lower().endswith(' ' + 大.lower()) and ' of ' not in 小.lower()
+
 @登記
 class 加總(一種):
     名, 說有多少 = ('加總', True)
@@ -48,6 +51,14 @@ class 加總(一種):
         if not 看.同一種([o for _, o in self.帳格(f[3:])]):
             raise 分不清('單位不同，不能直接加：' + '、'.join(dict.fromkeys((看.叫(o) for _, o in self.帳格(f[3:])))))
         return super().變成(f, 看)
+
+    def 整理(self, 事們, 要, 看):
+        格們 = self.帳格(要[3:])
+        帳 = {格 for g in 看.帳.事實 if g[1] != 要[1] for 格 in 看.帳格(看.換(g, 看.帳.填))}
+        沒說的 = [(p, o) for p, o in 格們 if (p, o) not in 帳 and o in 看.提過 and (看.提過[o].類 != '錢') and any((q == p and 只差樣子(看.叫(o), 看.叫(x)) for q, x in 帳))]
+        if not 沒說的 or not any((格 in 帳 for 格 in 格們)):
+            return (事們, 要)
+        return (事們, [*要[:4], ['部', *(x for x in 要[4][1:] if '.' not in x or tuple(x.split('@')[0].split('.', 1)) not in 沒說的)], *要[5:]])
 
     def 找(self, 要, 事們, 看):
         對 = []

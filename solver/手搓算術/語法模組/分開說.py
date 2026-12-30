@@ -276,7 +276,7 @@ def 那幾雙(句: str, 帳) -> list:
     說過 = {w.split(' of ')[-1] for d in 帳.行們 if (值 := re.search('\\(文 值@\\d+ "([^"]+)"\\)', d)) and re.search(f"\\b{m['組']}s?\\b", 值[1]) for w in re.findall('\\(文 物@\\d+ "([^"]+)"\\)', d)}
     if len({_單(w) for w in 說過}) != 1:
         return []
-    物 = sorted(說過)[0]
+    物 = sorted(說過)[0].lower()
     return [(段([(句[:m.end()], 0), (' of ' if m['組'] == 'pair' else ' ', None), (物, None), (句[m.end():], m.end())]), [])]
 _因 = re.compile('^Because (?P<甲>[^,]+), (?P<乙>[^,]+)\\.$')
 _已 = re.compile('^Having (?P<動>[a-z]+) (?P<甲>[^,]+), (?P<主>(?:the )?[A-Za-z]+) (?P<乙>[^,]+)\\.$')
@@ -315,6 +315,25 @@ def 然後現在(句: str) -> list:
     from 讀者寫行 import 字表
     誰 = 主.lower() if 主.lower() in 字表()['代名詞'] else 主
     return [(段([(m['前'], 0), ('.', None)]), []), (段([('Now ', None), (誰, None), (' ', None), (m['有' + 尾], m.start('有' + 尾)), (' ', None), (m['後' + 尾], m.start('後' + 尾)), ('.', None)]), [('主', 主, 0)])]
+
+def 兩個人的各一句(句: str) -> list:
+    if 句.rstrip().endswith('?') or not 句.isascii():
+        return []
+    import 接基本行
+    import 拆兩句
+    import 螺旋語 as 語
+    行 = 接基本行.基本行(句)
+    角, 詞, 數 = (語.取欄(行, '角'), {d['號']: d for d in 語.取欄(行, '詞')}, {d['跟']: d for d in 語.取欄(行, '數') if d['怎麼跟'] == '其中' and d['值'][:1].isdigit()})
+    們 = [d['號們'].split('、') for d in 語.取欄(行, '並列')]
+    if len(們) != 1 or len(們[0]) != 2 or (not all((x in 詞 and x in 數 for x in 們[0]))):
+        return []
+    甲, 乙 = 們[0]
+    屬 = {r['號']: r['誰'] for r in 角 if r['角色'] == '屬'}
+    動 = [d for d in 語.取欄(行, '動') if {甲, 乙} <= {r['誰'] for r in 角 if r['號'] == d['號'] and r['角色'] == '受'}]
+    if len(動) != 1 or len(語.取欄(行, '動')) != 1 or 甲 not in 屬 or (乙 not in 屬) or (屬[甲] == 屬[乙]):
+        return []
+    動迄 = int(動[0]['位']) + len(動[0]['原字'])
+    return 拆兩句.寫(句, [(0, int(詞[甲]['位']) + len(詞[甲]['原字']))], [(0, 動迄), ' ', (int(數[乙]['位']), len(句))])
 
 def 變了再說現在(句: str) -> list:
     if 句.rstrip().endswith('?') or not 句.isascii():

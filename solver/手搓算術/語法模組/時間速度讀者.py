@@ -435,6 +435,9 @@ def _有進出(句) -> list:
     return 筆.行們
 
 def 讀(句: str) -> list:
+    from 概念 import 手上的時間
+    if 手上的時間.當東西(句):
+        return []
     r = _讀(句)
     if '$' in 句 or any((名 == '率' and re.fullmatch('(?i)dollars?|cents?', 句[slice(*p['u'])]) for _, _, 名, p in r.件們)):
         return []

@@ -84,6 +84,7 @@
  "問原來": "\\b(?:start(?:ed)? (?:out )?with|originally|at first|(?:in|at) the (?:beginning|start)|initially|begin with|to start)\\b",
  "壞的": "\\b(?:broken|lost|stolen|missing|rotten|empty|cracked)\\b",
  "裝滿那幾個": "^fill",
+ "又發生": "\\b(?:if|when|after|once|unless|before|until)\\b",
  "幾乘幾": "\\d(?:[ -][a-z]+)?[ -]by[ -]\\d",
  "只問那幾個": "\\b(?:those|these)\\b|\\b(?:did|does|do) (?:he|she|they|(?-i:[A-Z])[a-z]+) (?:put|place|use|pack|plant|arrange|set)\\b",
  "加的字": "\\b(?:bought|buys?|buying|gets|got(?! [a-z]+(?:ed|en|nk|st)\\b)|found|finds|receives?|received|more|added|adds?|picks?|picked|collected|collects|makes?|made|another|extra|came|comes|joined|joins|baked|bakes|grew (?!legs)|won|wins|earned|also|filled|fills|plus|sets? up)\\b",

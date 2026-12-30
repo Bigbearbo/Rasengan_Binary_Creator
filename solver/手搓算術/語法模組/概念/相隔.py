@@ -96,3 +96,12 @@ def 讀(行們: list) -> list:
     if 其他 or 數多:
         return []
     return [語.行('相隔', *兩, 走[-1], 方向, *(起 or ('空', '')), 依, '相隔')]
+
+def 問碰面(問句: str) -> str:
+    import 基本
+    行 = 基本.讀(問句) if 問句.isascii() and (not any((c.isdigit() for c in 問句))) else []
+    詞 = {d['號']: d for d in 語.取欄(行, '詞')}
+    幾 = [詞[n['跟']] for n in 語.取欄(行, '數') if n['值'] == 'x' and n['跟'] in 詞]
+    if len(幾) != 1 or 幾[0]['型別'] != '時間' or 幾[0]['原形'] == 'time' or (not {d['原形'] for d in 語.取欄(行, '動')} & {*字('碰面')}):
+        return 問句
+    return f"How many {幾[0]['原字']} does it take for them to meet?"

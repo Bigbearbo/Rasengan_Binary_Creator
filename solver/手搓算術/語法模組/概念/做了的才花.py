@@ -127,6 +127,8 @@ def 換(題: str) -> str:
     if len(候選) != 1:
         return 題
     i, 句0, (物, 物尾, 做, 花動, 單詞, 主型, 限定人) = 候選[0]
+    if 做 in ('cost', 'price', 'charge'):
+        return 題
     問句 = 句們[-1]
     if not _問得上(問句, 主型, 單詞['原形']):
         return 題

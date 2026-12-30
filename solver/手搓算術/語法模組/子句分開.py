@@ -768,6 +768,8 @@ def 不相干的拿掉(題: str) -> str:
     def 只提一次(名: str) -> bool:
         return len(re.findall(f'(?i)\\b{re.escape(名)}(?:e?s)?\\b', 題)) == 1
     題 = re.sub(f"\\b(bought|buys?|purchased) (\\d+ [a-z ]+?), ([a-z]+ing) (?:a total of )?(\\$[\\d.,]*\\d|\\d[\\d.,]* {字式('錢的單位')})(?: in all| in total| altogether)?(?=[.,])", lambda m: m[0] if re.search('\\band\\b', m[2]) or 詞形.動詞原形(m[3]) not in 動作是('付錢') else f'{m[1]} {m[2]} for {m[4]}', 題)
+    if not re.search('(?i)\\b(?:probability|chance|random|likely)\\b', 題):
+        題 = re.sub('(?<!\\bis)(?<!\\bare)(?<!\\bwas)(?<!\\bwere) without (?:any |an? |(?:his|her|their|the) )?([a-z]+)(?=[.,])', lambda m: '' if 只提一次(m[1]) else m[0], 題)
     題 = re.sub('\\b(?:a|another) ([a-z]+) of (\\d+ more)\\b', lambda m: m[2] if 只提一次(m[1]) else m[0], 題)
     入 = '|'.join((x for v in _表['加入離開'] for x in (v, *詞形.動詞變化(v).values())))
     題 = re.sub(f'\\b({入}) (?:the|his|her|their) ([a-z]+)( early)?(?=[.,])', lambda m: m[1] if 只提一次(m[2]) and len(re.findall(f'\\b(?:{入})\\b', 題)) == 1 else m[0], 題)

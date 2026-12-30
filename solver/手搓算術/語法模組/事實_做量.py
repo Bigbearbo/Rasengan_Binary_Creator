@@ -49,6 +49,49 @@ def _幾種合起來(事們, 要, 看) -> list:
     看.源們[合[1]] = [*看.源們[合[1]], *(x for f in 們[1:] for x in 看.源們[f[1]][6:])]
     return [合 if f is 們[0] else f for f in 事們 if not any((f is g for g in 們[1:]))]
 
+def _是那種(小: str, 大: str) -> int:
+    from 常識 import 集合
+    import 詞形
+    小, 大 = ([x.split() for x in str(w).replace('·', ' ').lower().split(' of ')] for w in (小, 大))
+    if len(大) == 2 and len(小) == 1 and ([詞形.幹(w) or w for w in 大[0]] == ['piece']):
+        大 = 大[1:]
+    幹 = lambda w: 詞形.幹(w) or w
+    if len(小) != len(大) or len(大) > 2 or (len(大) == 2 and (len(大[0]) > 1 or 幹(小[0][-1]) != 幹(大[0][0]))):
+        return -1
+    甲, 乙 = (小[-1], 大[-1])
+    if not 甲 or not 乙 or [*map(幹, 甲)] == [*map(幹, 乙)]:
+        return -1
+    if [*map(幹, 甲)][-len(乙):] == [*map(幹, 乙)]:
+        return 1
+    if len(乙) > 1:
+        return -1
+    值 = max((集合.屬於(w, 乙[0], 用候選=False)['值'] or 0 for w in 甲), default=0) if len(大) == 2 else 集合.屬於(甲[-1], 乙[0], 用候選=False)['值']
+    return 1 if 值 == 1 else 0 if 值 == 0 else -1
+
+def _做了好幾種(事們, 要, 看) -> list:
+    if 要[0] != '做量' or str(要[6]) != 'x' or len(要) > 7:
+        return 事們
+
+    def 拆(f):
+        動, _, 樣 = str(f[4]).partition('·')
+        return (看.原形(動.lower()), 樣) if f[3] == '外' else (看.原形(str(f[4]).lower()), f[5])
+    動, 問 = 拆(要)
+    們 = [f for f in 事們 if f[0] == '做量' and f[3] == 要[3] and (拆(f)[0] == 動) and (要[3] != '外' or 看.原形(str(f[5]).lower()) == 看.原形(str(要[5]).lower()))]
+    if len(們) < 2 or any((not re.fullmatch('\\d+', str(f[6])) or len(f) > 7 for f in 們)) or any((_單位(f[5])[0] in ('時', '長') for f in (*們, 要))) or any((f[0] == '份' for f in 事們)):
+        return 事們
+    樣們 = [str(拆(f)[1]).lower() for f in 們]
+    if len({*樣們}) < len(樣們) or '' in 樣們 or any(({'both', 'all'} & {*w.split('·')} for w in 樣們)):
+        return 事們
+    算 = [1 if 要[3] == '外' and (not 問) else _是那種(w, 問) for w in 樣們]
+    if -1 in 算 or 算.count(1) < 2:
+        return 事們
+    在 = [f for f, k in zip(們, 算) if k == 1]
+    合 = ['做量', f'{在[0][1]}合', 在[0][2], *要[3:6], str(sum((int(f[6]) for f in 在)))]
+    看.抄來源(在[0], 合, 看.角色(在[0]))
+    看.源們[合[1]] = [*看.源們[合[1]], *(x for f in 在[1:] for x in 看.源們[f[1]][6:])]
+    看.弄完了 = {*getattr(看, '弄完了', ()), *(f[1] for f in 們)}
+    return [合 if f is 在[0] else f for f in 事們 if not any((f is g for g in 在[1:]))]
+
 def _說了一個月幾天(事們, 要, 看) -> tuple:
     說的 = [(看.叫(f[4]).lower().rstrip('s'), f) for f in 看.帳.事實 if f[0] == '率' and len(f) > 6 and (f[4] in 看.提過) and (f[5] in 看.提過) and (看.叫(f[5]).lower() in ('day', 'days')) and re.fullmatch('\\d+', str(f[6])) and (_單位(看.叫(f[4]))[0] == '時')]
     幾天 = dict(說的)
@@ -78,6 +121,12 @@ def _說了一個月幾天(事們, 要, 看) -> tuple:
 def _一天():
     return _換成('day')[1]
 
+def _同一句的(們, 看) -> bool:
+    import 螺旋語 as 語
+    原 = {d['號']: d['原句'] for d in 語.取欄(看.帳.行們, '拆')}
+    句 = {原.get(x[1:].split('.')[0]) for t in 們 for x in t.哪幾筆}
+    return len(句) == 1 and None not in 句
+
 def _也說了那裡有(f, 看) -> bool:
     import 螺旋語 as 語
     下 = int(f[1][1:].split('.')[0]) + 1
@@ -96,6 +145,9 @@ def _單位(字):
         return ((頭 if 種 in ('長', '時') else 種) + of + 裡, F(1))
     import 詞形通用
     return (next((l for 性, l, _ in 詞形通用.讀法們(w) if 性 == 'n'), w[:-1] if re.search('[^s]s$', w) else w), F(1))
+
+def 是哪種單位(字: str, 連大小=False):
+    return _單位(字) if 連大小 else _單位(字)[0]
 
 class 趟:
 
@@ -117,6 +169,11 @@ def _英制公制(字, 事們) -> str:
     有 = {x for f in 事們 if f[0] in ('做量', '做率') for x in ({'英制'} if f[5].lower() == 'mph' else {制(f[5])}) if x}
     問 = '英制' if 字.lower() == 'mph' else 制(字)
     return '英里和公里怎麼換，題目沒說' if 問 and 有 and (有 != {問}) else ''
+
+def _問最後一段(看) -> bool:
+    import 螺旋語 as 語
+    from 基本.查 import 字的用處
+    return any((a in ('last', 'final') and '一段路' in 字的用處(b) for d in 語.取欄(看.帳.行們, '問法') for 字們 in [re.findall('[a-z]+', d['原問句'].lower())] for a, b in zip(字們, 字們[1:])))
 
 def _是一趟(字) -> bool:
     from 詞網帳 import wn
@@ -344,6 +401,8 @@ def 配趟(事們, 角色) -> list:
         缺 = [t for t in 同人 if not 做完了(t) and (not 不能乘(t)) and (_同一件 if 花 or t.花 else _同動作)(t.動, {動.lower()}) and (not (短 and '工時' in {(t.速 or [0])[0], (速 or [0])[0]})) and (not (地 and t.地 and (地 != t.地))) and (not set(新) & set(t.量)) and (not (速 and t.速)) and (not (回程 or 接著 or (再來 and 動.lower() not in t.動))) and (速 or t.速 or t.量)]
         if 缺 and len(新) + bool(速) == 1 and (not 流 or (速 and all((not t.流 and (not t.速) and (set(t.量) == {'時'}) for t in 缺)))):
             中 = [next((t for t in reversed(缺) if t.主 == p), None) or 開(p, '走' if 類 == '走' else '做') for p in 人們]
+            if set(新) == {'時'} and len(人們) == 1 and (len(缺) > 1) and all((t.速 and t.每時 == _一天() for t in 缺)):
+                中, 地 = (缺, set())
         else:
             中 = [開(p, '走' if 類 == '走' else '做') for p in 人們]
             for t in 中:
@@ -455,22 +514,31 @@ class _做(一種):
                 return (看.叫(數過[0][4]).replace(' ', '·'), '前面只數過這一種')
         return (叫[0].replace(' ', '·'), '他手上只有這一種') if len(叫) == 1 else (None, 題目沒說(因) if 叫 else 因)
 
+    @staticmethod
+    def 扣過路長(看) -> bool:
+        return any(('路長扣前面已走' in x for x in 看.帳.行們))
+
     def 補(self, 空, f, 看):
         字 = 空['原字'].split('@')[0].lower()
         if 空['缺'] == '數':
-            if 字 in ('rest', 'remainder') and '其餘' in 看.角色(f) and (f[0] == '做量'):
+            if '其餘' in 看.角色(f).split('·') and f[0] == '做量':
                 種, 倍 = _單位(f[5])
+                是數 = lambda v: bool(re.fullmatch('\\d+(?:[./]\\d+)?', str(v)))
                 if 種 == '長':
                     全 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
-                    路們 = [(_單位(str(g[5])), F(str(g[6]))) for g in 全 if g[0] == '尺寸' and g[4] == '長' and (_單位(str(g[5]))[0] == '長') and str(g[6]).replace('.', '', 1).isdigit()]
+                    路們 = [(_單位(str(g[5])), F(str(g[6]))) for g in 全 if g[0] == '尺寸' and g[4] == '長' and (_單位(str(g[5]))[0] == '長') and 是數(g[6])]
                     if not 路們:
-                        路們 = [(_單位(看.叫(g[4])), F(str(g[5]))) for g in 全 if g[0] == '目標' and g[5] != 'x' and (_單位(看.叫(g[4]))[0] == '長') and str(g[5]).replace('.', '', 1).isdigit()]
+                        路們 = [(_單位(看.叫(g[4])), F(str(g[5]))) for g in 全 if g[0] == '目標' and g[5] != 'x' and (_單位(看.叫(g[4]))[0] == '長') and 是數(g[5])]
+                    if not 路們:
+                        from 概念.走一段 import 是路
+                        路們 = [(_單位(str(g[6]).strip('"')), F(str(g[7]))) for g in 全 if g[0] == '量值' and g[3] in 看.提過 and 是路(看.提過[g[3]].字) and (_單位(str(g[6]).strip('"'))[0] == '長') and 是數(g[7])]
+                        路們 = 路們 or [(_單位(str(g[5])), F(str(g[6]))) for g in 全 if g[0] == '離' and _單位(str(g[5]))[0] == '長' and 是數(g[6])]
                     if len(路們) == 1:
                         主 = 看.換(f, 看.帳.填)[3]
-                        前 = [(_單位(str(g[5])), F(str(g[6]))) for g in 全 if g[0] == '做量' and g[1] != f[1] and (g[3] == 主) and (_單位(str(g[5]))[0] == '長') and str(g[6]).replace('.', '', 1).replace('/', '', 1).isdigit()]
+                        前 = [(_單位(str(g[5])), F(str(g[6]))) for g in 全 if g[0] == '做量' and g[1] != f[1] and (g[3] == 主) and (_單位(str(g[5]))[0] == '長') and 是數(g[6])]
                         if 前:
                             剩 = (路們[0][1] * 路們[0][0][1] - sum((v * u[1] for u, v in 前))) / 倍
-                            if 剩 > 0:
+                            if 剩 >= 0:
                                 return (str(int(剩) if 剩.denominator == 1 else 剩), '路長扣前面已走')
             值 = 1 if 字 in ('a', 'an', 'each', 'every') or 字 in __import__('數詞').第幾 else F(1, 2) if 字.startswith('half') else F(時刻分(字), 60) if 字 in ('noon', 'midnight') else None
             return (str(值), f'{字}＝{值}') if 值 is not None else None
@@ -483,6 +551,11 @@ class _做(一種):
         做的 = __import__('事實_水流').在走的(做的, f, 看)
         if 空['代號'] == f[3] and (not 字) and (not 做的) and (not any((x.類 == '人' for x in 看.提過.values()))):
             return ('無', '整題沒說是誰做的，誰做都一樣')
+        if 空['代號'] == f[3] and (not 做的) and (字 == 'it'):
+            from 概念.走一段 import 是路
+            們 = [h for h, x in 看.提過.items() if x.類 not in ('單位', '時間', '錢', '人', '一群人') and (not 是路(x.字))]
+            if len(們) == 1 and 看.角色(f).split('·')[0] == '走':
+                return (們[0], '前面只有它會走，另外那個是路')
         if 空['代號'] != f[3] or not 做的:
             return None
         if 字 in ('they', 'both'):
@@ -524,7 +597,7 @@ class _做(一種):
             return 弄過
         if not 問剩幾個 and __import__('移轉讀者').動作類(動) != '放' and 是誰的.弄的是手上的(f, 看) and (看.原形(str(要[4]).split('·')[0]) != 動):
             return None
-        if 要[0] == '目標' and 動 == 看.原形(str(要[6])):
+        if 要[0] == '目標' and (動 == 看.原形(str(要[6])) or (要[6] == '有' and f[0] == '做量' and any((g[0] == '目標' and g[1] != 要[1] and (g[3] == 要[3]) and (看.原形(str(g[6])) == 動) for g in 看.事們)))):
             return None
         流 = next((g for g in 看.事們 if g[0] == '做流' and g[3:5] == f[3:5]), None)
         from 基本.共用 import 表 as 登記表
@@ -799,7 +872,7 @@ class 做量(_做):
         事們 = __import__('事實_進出').歸到桶(事們, 看)
         事們, 要 = 弄完的樣子.弄過的不算剩(整列通過.補路(事們, 要, 看), 要, 看)
         事們, 要 = _說了一個月幾天(__import__('事實_平均快慢').補路(事們, 看), 要, 看)
-        事們, 要 = _沒說多久的那件(_幾種合起來(事們, 要, 看), 要, 看)
+        事們, 要 = _沒說多久的那件(_幾種合起來(_做了好幾種(事們, 要, 看), 要, 看), 要, 看)
         return 事實_目標.還沒讀的(要, 事們, 看) or super().整理(_只數容器(事們, 要), 要, 看)
 
     def 說多久(self, f) -> bool:
@@ -830,7 +903,7 @@ class 做量(_做):
 
     @_看幾隻
     def 找(self, 要, 事們, 看):
-        if (出 := (_多久滿或空(要, 事們, 看) or _多久到那麼多(要, 事們, 看) or __import__('事實_花多久').算(要, 事們, 看) or __import__('事實_進出').算(要, 事們, 看) or __import__('事實_一段一段').算(要, 事們, 看))):
+        if (出 := (__import__('概念.手上的時間', fromlist=['還有幾個']).還有幾個(要, 事們, 看) or _多久滿或空(要, 事們, 看) or _多久到那麼多(要, 事們, 看) or __import__('概念.多久到幾公升', fromlist=['算']).算(要, 事們, 看) or __import__('事實_花多久').算(要, 事們, 看) or __import__('事實_進出').算(要, 事們, 看) or __import__('事實_一段一段').算(要, 事們, 看))):
             return 出
         做的人 = {f[3] for f in 事們 if f[0] in ('做量', '做率') and _同動作({f[4].lower()}, {要[4].lower()})}
         if 要[3] == '無' and '無' not in 做的人 and (len(做的人) == 1) and ('+' not in (他 := next(iter(做的人)))):
@@ -913,9 +986,9 @@ class 做量(_做):
                 if len({t.主 for t in 鐘} - {'無'}) > 1:
                     return (None, '出發的和到的不是同一個人')
                 return (f"({_名(鐘[1], '鐘')} - {_名(鐘[0], '鐘')}) / ({倍})", '')
-        elif 角[0] == '做' and 種 == '時' and (看.原形(str(要[4])) in ('take', 'last')) and (not any((t.主 in 人們 for t in 趟們))) and (段名 := 看.叫(要[3]).lower().split()) and (len(段名) >= 2) and (段名[-1] in ('part', 'leg', 'segment', 'section', 'stretch', 'portion')):
+        elif 角[0] == '做' and 種 == '時' and (看.原形(str(要[4])) in ('take', 'last')) and (not any((t.主 in 人們 for t in 趟們))) and (段名 := 看.叫(要[3]).lower().split()) and (len(段名) >= 2) and ('一段路' in 字的用處(段名[-1])):
             import 數詞 as _數詞
-            走 = [t for t in 趟們 if t.類 == '走']
+            走 = [t for t in 趟們 if t.類 == '走' or (t.類 == '做' and t.有('長'))]
             if len(走) >= 2 and len({t.主 for t in 走}) == 1:
                 首 = 段名[0]
                 if 首 in ('last', 'final', 'remaining'):
@@ -1015,9 +1088,13 @@ class 做量(_做):
             合 = True
         if len(中) > 1 and (not 合) and (種 == '時') and all((x.endswith('久') for t in 中 for x in t.哪幾筆)):
             合 = True
+        if len(中) > 1 and (not 合) and (種 != '時') and all((t.速 and t.速[0] == 種 and ('時' in t.量) for t in 中)) and (len({frozenset((看.原形(w) for w in t.動)) for t in 中}) == 1) and (len({t.主 for t in 中}) == 1):
+            合 = True
         if len(中) == 2 and (not 合) and (種 in ('長', '時')) and any((x.endswith('路') for x in 中[1].哪幾筆)):
             合 = True
         if len(中) > 1 and (not 合):
+            if 種 in ('長', '時') and all((t.類 == '走' for t in 中)) and _問最後一段(看):
+                return (f'{_名(中[-1], 種)} / ({倍})', '')
             return (None, f'{誰} 做了 {len(中)} 趟，不知道問哪一趟')
         if len(人們) > 1 and any((種 in t.共 for t in 中)):
             if '合計' in 角 or not all((種 in t.共 for t in 中)):
@@ -1786,6 +1863,9 @@ class 做率(_做):
             return (None, 題目沒說(f'{不知.pop()} 了多久，沒說'))
         if (len(中) > 1 and ('合計' in 看.角色(要) or '合計' in getattr(看, '問法', ()) or _問平均多快(看)) or (中 and ('合計' in {*getattr(看, '問法', ()), *看.角色(要).split('·')} or _問平均多快(看)) and any((t.類 == '停' and t.主 == 中[0].主 for t in 配趟(事們, 看.角色))))) and (not 看.同問):
             return _整趟平均(中, 要, 事們, 看)
+        都做 = len(中) > 1 and _同一句的(中, 看) and all((t.速 and t.速[0] == 中[0].速[0] == _單位(要[5])[0] and (t.每時 == _一天()) and ('時' not in t.量) for t in 中)) and (_單位(要[6])[0] == '時') and (not 看.同問)
+        if 都做:
+            return ('(' + ' + '.join((_名(t, '速') for t in 中)) + f') * ({_單位(要[6])[1] * _每幾(要) / _單位(要[5])[1]})', '')
         if len(中) > 1 and len((有久 := [t for t in 中 if '時' in t.量])) == 1 and all((t.速 is None for t in 中)):
             中 = 有久
         if (合 := _幾個人一起多快(中, 要, 事們, 看)):

@@ -36,7 +36,7 @@ def _行(物: str, 錢: str, 事: str) -> list:
 
 def 讀加(文: str) -> list:
     上 = '(?:' + '|'.join(字表()['加上去']) + ')'
-    式們 = (f'(?P<事>(?:[a-z]+ )?[a-z]+ing\\b(?: [a-z ]+?)??(?: (?:on|onto|to|in|for) (?:(?P<它>{_它})|(?:an?|each|every|the) {_物}))?) (?:costs?|is|adds?) {_多}(?P<錢>{_元})(?: more| extra)?(?: (?:per|for each|for every|on each|each|an?) (?P<每>[a-z-]+(?: [a-z]+)?)| (?P<各>each|apiece))?', f'(?P<事>an? [a-z ]+?) on (?:(?P<它>{_它})|(?:an?|each|every|the) {_物}) (?:costs?|is|adds?) {_多}(?P<錢>{_元})(?: more| extra)?(?P<每>)?(?P<各>)?', f'there is (?:an? )?(?P<事>[a-z]+(?: [a-z]+)?) (?:fee|charge|cost) of (?P<錢>{_元}) (?:per|for each|for every|on each) (?P<每>[a-z]+(?: [a-z]+)?)(?P<它>)?(?P<物>)?(?P<各>)?', f"[a-z' ]+? {上} {_多}(?P<錢>{_元})(?: more| extra)? (?:to|for) (?P<事>[a-z ]+?) (?:on|onto|to|in|for) (?:(?P<它>{_它})|(?:an?|each|every|the) {_物})(?P<每>)?(?P<各>)?", f"[a-z' ]+? {上} {_多}(?P<錢>{_元})(?: more| extra)? to (?P<事>[a-z]+) (?:(?P<它>{_它})|(?:an?|each|every|the) {_物})(?P<每>)?(?P<各>)?", f"[a-z' ]+? {上} {_多}(?P<錢>{_元})(?: more| extra)? (?:per|for each|for every) (?P<每>[a-z]+(?: [a-z]+)?) (?:to|for) (?P<事>[a-z ]+)(?P<它>)?(?P<物>)?(?P<各>)?")
+    式們 = (f'(?P<事>[a-z]+(?: [a-z]+)??) (?:costs?|is|adds?) {_多}(?P<錢>{_元}) (?:more|extra) (?:per|for each|for every|on each) (?P<每>[a-z]+(?: [a-z]+)?)(?P<它>)?(?P<物>)?(?P<各>)?', f'(?P<事>(?:[a-z]+ )?[a-z]+ing\\b(?: [a-z ]+?)??(?: (?:on|onto|to|in|for) (?:(?P<它>{_它})|(?:an?|each|every|the) {_物}))?) (?:costs?|is|adds?) {_多}(?P<錢>{_元})(?: more| extra)?(?: (?:per|for each|for every|on each|each|an?) (?P<每>[a-z-]+(?: [a-z]+)?)| (?P<各>each|apiece))?', f'(?P<事>an? [a-z ]+?) on (?:(?P<它>{_它})|(?:an?|each|every|the) {_物}) (?:costs?|is|adds?) {_多}(?P<錢>{_元})(?: more| extra)?(?P<每>)?(?P<各>)?', f'there is (?:an? )?(?P<事>[a-z]+(?: [a-z]+)?) (?:fee|charge|cost) of (?P<錢>{_元}) (?:per|for each|for every|on each) (?P<每>[a-z]+(?: [a-z]+)?)(?P<它>)?(?P<物>)?(?P<各>)?', f"[a-z' ]+? {上} {_多}(?P<錢>{_元})(?: more| extra)? (?:to|for) (?P<事>[a-z ]+?) (?:on|onto|to|in|for) (?:(?P<它>{_它})|(?:an?|each|every|the) {_物})(?P<每>)?(?P<各>)?", f"[a-z' ]+? {上} {_多}(?P<錢>{_元})(?: more| extra)? to (?P<事>[a-z]+) (?:(?P<它>{_它})|(?:an?|each|every|the) {_物})(?P<每>)?(?P<各>)?", f"[a-z' ]+? {上} {_多}(?P<錢>{_元})(?: more| extra)? (?:per|for each|for every) (?P<每>[a-z]+(?: [a-z]+)?) (?:to|for) (?P<事>[a-z ]+)(?P<它>)?(?P<物>)?(?P<各>)?")
     for 式 in 式們:
         if (m := re.fullmatch(式, 文.strip(), re.I)):
             物 = m['每'] or m['物'] or ('它' if m['它'] or m['各'] or re.search('(?i) (?:more|extra)$', 文) else '')
@@ -53,14 +53,31 @@ def 讀要(文: str) -> tuple:
     def 帶(m):
         出.append(語.行('要加', _幹(m['物']), _字們(m['字'])))
         return m['頭']
+    文 = re.sub('(?i)\\b(an?|one|\\d+) ([a-z]+)( costs?)? without (?:an? |the |any )?[a-z]+$', '\\1 plain \\2\\3', 文)
     文 = re.sub(f'(?i)(?P<頭>(?<![\\w.$])(?:\\d+|an?|one) (?:[a-z]+ ){{0,2}}?(?P<物>[a-z]+)),? (?:each )?with (?:an? |the |his |her |their |custom )?(?P<字>[a-z]+(?: [a-z]+)?? ?(?:on (?:it|them|each))?){_尾巴}', 帶, 文)
     if (m := re.search(f'(?i),? and {要} (?:each(?: one| 1)?(?: of them)?|all(?: of them)?|them(?: all)?|both|every (?:one|1)) (?P<字>[a-z]+(?:ed|en|t))$', 文)):
         出.append(語.行('要加', '它', _字們(m['字'])))
+        文 = 文[:m.start()]
+    elif (m := re.search(f'(?i),? (?:and|with)(?: {要}| adds?| added)? (?P<字>(?:an? |the )?[a-z ]+?) (?:on|for|to) (?:only |just )?(?P<幾>\\d+)(?: of (?:them|(?:the|his|her|their) (?P<物>[a-z]+)))$', 文)):
+        出.append(語.行('只加', _幹(m['物']) if m['物'] else '它', _字們(m['字']), m['幾']))
+        文 = 文[:m.start()]
+    elif (m := re.search(f'(?i),? and {要} (?P<幾>\\d+) of them (?P<字>[a-z]+(?:ed|en|t))$|(?:^|,? and )(?:he|she|they|[a-z]+) {要} to (?P<字二>[a-z]+) (?P<幾二>\\d+) of (?:them|(?:the|those) [a-z ]+)$', 文)):
+        出.append(語.行('只加', '它', _字們(m['字'] or m['字二']), m['幾'] or m['幾二']))
         文 = 文[:m.start()]
     elif (m := re.search(f'(?i),? and {要} (?P<字>(?:an? |the )?[a-z ]+?) on (?:each|every|all)(?: one| 1| of them| (?P<物>[a-z]+))?$', 文)):
         出.append(語.行('要加', _幹(m['物']) if m['物'] else '它', _字們(m['字'])))
         文 = 文[:m.start()]
     return (文, 出)
+
+def 只加幾個(加們: list, 只們: list) -> tuple:
+    錢 = F(0)
+    for 只 in 只們:
+        對 = [d for d in 加們 if any((_同字(a, b) for a in d['字'].split() for b in 只['字'].split()))]
+        if len(對) != 1:
+            return None
+        錢 += F(只['幾個']) * F(對[0]['多少'])
+        加們 = [d for d in 加們 if d is not 對[0]]
+    return (加們, 錢)
 
 def _同字(甲: str, 乙: str) -> bool:
     return 甲 == 乙 or (len(甲) > 3 and len(乙) > 3 and (甲.startswith(乙) or 乙.startswith(甲)))
@@ -78,7 +95,7 @@ def 加多少(名: str, 論: str, 加們: list, 要們: list, 只一樣: bool):
             if any((是素的(w) for w in 說)):
                 用.append(d)
                 continue
-            return (None, f"{名} 要不要另外加（{d['字']}），沒說")
+            return (None, f"題目沒說：{名} 要不要另外加（{d['字']}）")
         共 += F(d['多少'])
         用.append(d)
     return (共, 用)

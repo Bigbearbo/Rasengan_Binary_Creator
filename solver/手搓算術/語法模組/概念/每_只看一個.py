@@ -49,6 +49,9 @@ def _問裡說同一群(問: str, 名: str, 幾: int) -> bool:
     return bool((m := re.search(f'\\ball (?:the )?(?P<幾>[\\w-]+) {群}\\b', 問))) and _數字(m['幾']) == 幾
 
 def _一句短(句: str) -> dict:
+    import 數詞
+    if 數詞.一組一個價(句):
+        return None
     if re.search(_合, 句):
         return None
     '→ {名, 幾, 一個, 人}（只說有幾個的那句，一個 是空的）；看不懂、還說了別的數 → None'
@@ -92,11 +95,11 @@ def _問的是哪一個(問: str, 名們: set, 前面: str) -> bool:
 
 def _問一個(問: str, 名們: set, 幾: int, 前面: str='') -> tuple:
     if re.search(_不問, 問) or not re.match('(?i)(?:.{0,40}, )?(?:how (?:many|much)\\b|what is the (?:total )?number of )', 問):
-        return ('', False)
+        return ('', 0)
     每 = 字式('每一個')
     for 名 in 名們:
         if (m := re.search(f'\\b(?:{每}) (?:of the )?(?:[a-z]+ )?{名}\\b', 問)):
-            return (問[:m.start()] + 'the ' + 名 + 問[m.end():], False)
+            return (問[:m.start()] + 'the ' + 名 + 問[m.end():], 1)
     問 = re.sub(f'(?i)^(?:over|during|in|for) (?:a period of |the next )?(?P<久>[\\w-]+ {_時單}s), (?P<首>h)(?P<後>[^?]+)\\?$', 'H\\g<後> in \\g<久>?', 問)
     新 = re.sub(_合, '', 問)
     新 = re.sub('(?i)^(?:in total|altogether|together|in all|combined|overall), (.)', lambda m: m[1].upper(), 新)
@@ -105,7 +108,7 @@ def _問一個(問: str, 名們: set, 幾: int, 前面: str='') -> tuple:
     新 = re.sub('\\b(does|did|do|has) the ([a-z]+)\\b', lambda m: f'{m[1]} they' if 是一隊(m[2]) else m[0], 新) if not any(map(是一隊, re.findall('[a-z]+', 前面.lower()))) else 新
     群 = '|'.join(sorted({詞形通用.生(名, 'n', '複') for 名 in 名們} | {re.sub('y$', 'ie', 名) + 's' for 名 in 名們} | {re.sub('(x|sh|ch)$', '\\1e', 名) + 's' for 名 in 名們}, key=len, reverse=True))
     if re.search(f'(?i)\\b(?:how many|number of) (?:[a-z]+ )?(?:{群})\\b', 新):
-        return ('', False)
+        return ('', 0)
     單 = next(iter(sorted(名們)))
     import 數詞
     數字 = '|'.join(sorted((w for w in 數詞.整數詞() if w not in ('a', 'an')), key=len, reverse=True))
@@ -113,7 +116,9 @@ def _問一個(問: str, 名們: set, 幾: int, 前面: str='') -> tuple:
     整 = re.compile(f'\\b(?:all )?(?:of )?(?:the |those |these |their )?(?:(?P<幾>\\d+|{數字}) )?(?:(?!{小字})[a-z]+ )?(?:{群})\\b')
     if (m := 整.search(新)):
         if m['幾'] and _數字(m['幾']) not in (None, 幾):
-            return ('', False)
+            if not re.fullmatch(f"{m['幾']} (?:of the )?(?:{群})", m[0]):
+                return ('', 0)
+            幾 = _數字(m['幾'])
         名 = next((n for n in 名們 if n in 詞形.單(m[0].split()[-1])), 單)
         新 = 新[:m.start()] + 'the ' + 名 + 新[m.end():]
     新 = re.sub(f"\\bacross (?=the (?:{'|'.join(map(re.escape, 名們))})\\b)", 'in ', 新)
@@ -122,8 +127,8 @@ def _問一個(問: str, 名們: set, 幾: int, 前面: str='') -> tuple:
     新 = re.sub('\\bthey\\b', f'the {單}', 新)
     數們 = [m for m in re.finditer('\\b[\\w-]+\\b', 新) if _數字(m[0]) is not None]
     if any((not _接時間(新[m.end():]) for m in 數們)):
-        return ('', False)
-    return (新, True)
+        return ('', 0)
+    return (新, 幾)
 
 def _同樣幾個(身: list, 問: str) -> dict:
     m = re.match('(?P<前>[Hh]ow many [a-z ]+?(?: are| were)?(?: there)? (?:in|on|inside) )(?P<幾>[\\w-]+) (?:(?:identical|such|similar|of these|of those|full) )?(?P<群>[a-z]+)(?P<後> altogether| in total| in all)?\\?$', 問)
@@ -147,7 +152,8 @@ def _盒說兩次(句: str) -> str:
 
 def 要先求(題: str) -> dict:
     import 題文正規
-    *身, 問 = 題文正規.切句(題) or ['']
+    from .每一個都這樣 import 問其中一個
+    *身, 問 = 題文正規.切句(問其中一個(題)) or ['']
     身 = [_盒說兩次(x) for x in 身]
     問 = re.sub('\\bindividual (?=[a-z]+s\\b)', '', 問) if not re.search('\\bindividual\\b', ' '.join(身)) else 問
     if (同樣 := _同樣幾個(身, 問)):
@@ -198,7 +204,7 @@ def 要先求(題: str) -> dict:
     動 = lambda x: {d['原形'] for d in 語.取欄(接基本行.基本行(x), '動')} - {'have', 'be'}
     做的 = {v for x in 出 for v in 動(x)}
     做過 = bool(動(新問) & 做的) or (any(('抽走' in 字的用處(w) for w in 動(新問))) and any((動作類(v) == '拿到' for v in 做的)))
-    件 = {'問什麼': _叫法一樣([*出, 新問]), '乘': str(幾 if 乘 else 1), '問做過的': 做過}
+    件 = {'問什麼': _叫法一樣([*出, 新問]), '乘': str(乘), '問做過的': 做過}
     if len(出) > 1 and (not 動(新問) & 動(出[0])) and (架 := _一開始有(出[0], 頭)):
         件['退'] = _叫法一樣([架, *出[1:], 新問])
     return 件

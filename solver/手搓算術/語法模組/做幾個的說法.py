@@ -86,6 +86,13 @@ def _同單位(題: str) -> str:
 def 照題(題: str) -> str:
     return _同單位(_照句型(題))
 
+def _是人在做(問: str) -> bool:
+    import 螺旋語 as 語
+    from 接基本行 import 基本行
+    行 = list(基本行(問))
+    人 = {d['號'] for d in 語.取欄(行, '詞') if d['型別'] in ('人', '動物')}
+    return any((n['跟'] in 人 and n['值'].isdigit() for n in 語.取欄(行, '數'))) and any((r['誰'] in 人 and r['角色'] == '主' for r in 語.取欄(行, '角')))
+
 def _照句型(題: str) -> str:
     if not re.search('\\b(?:[Hh]ow (?:many|much)|(?:greatest|largest|maximum|highest|biggest|most) )', 題):
         return 題
@@ -99,6 +106,8 @@ def _照句型(題: str) -> str:
     前, 問法, 欄 = _問句(問)
     做完 = 問法 == '做幾個' and 欄['動'] in ('finish', 'complete')
     if not 問法 or (欄.get('動') and (not _做(欄['動'])) and (not 做完)):
+        return 題
+    if _是人在做(問):
         return 題
     身, 一個, 盡量, 全, 說的人 = ([], None, None, None, '')
     for s in [*句們[:-1], *前]:

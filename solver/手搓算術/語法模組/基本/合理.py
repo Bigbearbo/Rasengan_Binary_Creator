@@ -88,6 +88,8 @@ def 怪(句, 文, 行們) -> list:
             pass
         elif d['原形'] == 'get' and ('到' in 色 and '受' not in 色 or any((x['號'] == d['號'] for x in 語.取欄(行們, '修')))):
             pass
+        elif 類.get(d['號']) == '用掉' and d['原字'].endswith('ing') and ('主' in 色) and ('受' not in 色):
+            pass
         elif 類.get(d['號']) in _要受 and d['號'] not in 自己會 and (d['情形'] not in ('不知道', '打算', '能', '必須', '不能')) and ('受' not in 色) and (not 色 & {'比', '價', '量', '帶'}):
             加(d['號'], f"{類[d['號']]}，可是沒有東西")
         比的 = any((r['角色'] == '比' and r['誰'] == d['號'] for r in 語.取欄(行們, '角')))

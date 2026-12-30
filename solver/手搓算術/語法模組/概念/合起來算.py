@@ -47,6 +47,9 @@ def _合起來多快(句們: list, 們: list) -> tuple:
         return (None, '')
     if len(台) != 1 or len(量) + len(久) != 1 or any((y.型 == '錢' for y in 們)) or (x.值 <= 0):
         return (None, '')
+    做的 = {_末(y.名) for y in 別 if y.值 in 台 and (not _是時間(y.名))}
+    if any((做的 & {*map(_原形, m['誰'].lower().split())} for m in re.finditer(f"(?i){字()['只問一個']}", 句們[-1]))):
+        return (None, '')
     台 = 台.pop()
     if _有('一個一個', 句們[句號]):
         率 = x.值 * 台

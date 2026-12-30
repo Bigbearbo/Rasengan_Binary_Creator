@@ -293,6 +293,11 @@ class 句料(查行):
             return (v['原形'], '弄走')
         if not self.誰(v['號'], '到') and any((v['原形'] in 字['送進來'].get(m['修'].lower(), ()) for m in self.修.get(v['號'], []))):
             return (v['原形'], '多了')
+        if v['原形'] in 字['新的才是進來'] and 受 and (not self.誰(v['號'], '從')):
+            if self.誰(v['號'], '到'):
+                return (v['原形'], '失')
+            if any((x != '空' and self.型別(x) == '車' for x in self.誰(v['號'], '主'))):
+                return (v['原形'], '多了')
         if v['原形'] in 字['新的才是進來'] and self.誰(v['號'], '主') == ['空'] and (not self.誰(v['號'], '到')) and (not self.誰(v['號'], '從')) and any((m['修'].lower() in ('new', 'additional') for x in 受 for m in self.修.get(x, []))):
             return (v['原形'], '多了')
         if v['原字'].isascii() and ((類 := self.類.get(v['號'])) == '做出' or v['原形'] in 字['拿原來的去做'] or 類 == '做') and (變成 := [r for r in self.角.get(v['號'], []) if r['依據'].lower() in (('into', 'onto', 'on') if 類 != '做' or v['原形'] in 字['拿原來的去做'] else ('onto',)) and self.型別(r['誰']) != '時間']):
@@ -512,7 +517,11 @@ def _寫(記, 料, v, 原, 向) -> None:
         if any((n['怎麼跟'] == '其中' for x in 受 if isinstance(x, str) for n in 料.數.get(x, []))):
             raise 不歸我
         向 = '多了'
-    if not 從 and isinstance(受[0], str) and any((n['怎麼跟'] == '其中' for n in 料.數.get(受[0], []))) and (主人 := [x for x in 料.誰(受[0], '屬') if not 料.是代(x)]):
+    if not 從 and isinstance(受[0], str) and any((n['怎麼跟'] == '其中' for n in 料.數.get(受[0], []))) and (主人 := [x for x in 料.誰(受[0], '屬') if not 料.是代(x) or (len(主) == 1 and _不會是他(料, x, 主[0]))]):
+        if 原 in 字['自己找到的'] and 料.是代(主人[0]):
+            raise 不會(原)
+        if len({tuple(料.誰(x, '屬')) for x in 受 if isinstance(x, str)}) > 1:
+            raise 不會(原)
         從, 主 = (主人, [] if 向 == '失' else 主)
     他的 = [x for x in 料.誰(受[0], '屬') if 料.是代(x)] if not 從 and 向 == '得' and (料.類.get(號) == '拿到') and isinstance(受[0], str) and 料.數.get(受[0]) else []
     if len(他的) == 1 and len(主) == 1 and (not 料.是代(主[0])) and (not any((m['修'] == 'back' for m in 料.修.get(號, [])))):
@@ -548,6 +557,10 @@ def _寫(記, 料, v, 原, 向) -> None:
             料.是代(這個) or 料.名(物)
             記.剛才的 = None if 料.是代(物) else 物
         記.寫(來, '沒寫' if 去 == '外' and 頭 in 字['欠著'] else 去, 這個, 值, 原, v, 數, 留['值'] if 留 else '', '' if v['情形'] != '發生' else '不知道' if 頭 in 字['只是提出'] else '還沒' if 頭 in 字['欠著'] else '')
+
+def _不會是他(料, 代, 人) -> bool:
+    import 補空格
+    return not 料.是代(人) and 料.型別(人) == '人' and 補空格.不會是他(料.字(人), 料.字(代))
 
 def _兩頭(向, 對方, 還, 頭, 寫了to, 到們, 主, 到, 從, 倒出來=False) -> tuple:
     if 向 == '多了':

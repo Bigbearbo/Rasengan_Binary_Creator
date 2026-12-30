@@ -147,7 +147,7 @@ def 讀(句: str, 底=None) -> list:
     import 拔問
     import 先算再問
     import 螺旋語 as 語
-    from . import 價錢是誰的, 塗掉幾成
+    from . import 價錢是誰的, 塗掉幾成, 退和減
     塗, 成們 = 塗掉幾成.塗(句, 底)
     號 = iter(range(len(成們)))
     文 = re.sub(塗掉幾成.記號, lambda m: f'⟨{next(號)}⟩', ' '.join(先算再問.句們(塗)))
@@ -169,6 +169,8 @@ def 讀(句: str, 底=None) -> list:
         if 付 and 求[0] != '找':
             return []
         哪 = 問哪次(文)
+        if not 哪 and re.search('(?i)\\bwithout\\b', 文):
+            return [語.行('不懂', 我, '問的是沒有加那一樣的，還不會', '')]
         哪 = (*哪[:2], 這成) if 哪 and 這成 else 哪
         return [語.行('求價', *求, 句 if len(付) < len(們) else '', 文, '', ''), *([語.行('問哪次', *哪)] if 哪 else []), *付]
     if (m := re.match(f"(?i)^(?:an? )?(?P<幾>two|2|three|3) (?:(?:successive|consecutive|separate) )?(?P<名>{字表()['降的名字']}|{字表()['升的名字']})s of ⟨0⟩ (?:each )?(?:are|were|is) (?:taken|applied|given|made)(?P<接> (?:one|1) after (?:another|the other)| in a row| in turn)?(?: (?:on|to|off) (?P<東>an? \\$ ?\\d+(?:\\.\\d+)? [a-z ]+))?\\.$", 文)):
@@ -187,6 +189,8 @@ def 讀(句: str, 底=None) -> list:
         行, 錯 = _一段(段, 成們, 找)
         if 錯:
             return 量們 or [語.行('不懂', 我, 錯, '')]
+        if (打 := re.search('⟨\\d+⟩ off(?P<後> .*)', 段)) and (哪樣 := 退和減._哪樣少收('', 打['後'])):
+            誰 = 哪樣
         行 = [語.改(x, 誰=誰) if 語.種類(x) == '漲跌' else 語.改(x, 什麼=價錢是誰的.誰的價(底, int(位))) if 語.種類(x) == '說價' and (位 := 語.拆(x)[1]['位'].split('@')[0]).isdigit() else x for x in 行]
         if re.search('(?i)\\b(?:then|afterwards?|after that|next)\\b', 文) and (出 or 文[:4].lower() in ('then', 'next', 'afte')):
             行 = [語.改(x, 照='接') if 語.種類(x) == '漲跌' and 語.拆(x)[1]['照'] == '現' else x for x in 行]
@@ -246,12 +250,19 @@ def _量(文: str, 成們: list, 找) -> list:
         if m['成']:
             if 後 and (not re.match('of (?:it|them|what|the rest|the remaining|its (?:current |new )?[a-z]+|the [a-z]+$)', 後)) and (not re.match('(?:its|the|his|her) (?:current |remaining )?[a-z]+$', 後)) or re.search('\\boriginal', 後):
                 return []
+            整 = 後.split()[-1] if 後.startswith('of the ') else ''
+            if 整 and _幹(整) == 整 and _是一整個(整):
+                return []
             值, 字, 位 = 成們[int(m['成'])]
             出.append(語.行('變量', 往, '成', str(值), '', 字.replace(' ', ''), str(位)))
         else:
             字 = [w for w in re.findall('[a-z]+', 後) if w != 'new' and w not in 用處的字('又一份')]
             出.append(語.行('變量', 往, '個', m['數'], _幹(字[0]) if 字 else '', *找(m['數'])))
     return 出
+
+def _是一整個(w: str) -> bool:
+    import 文法部件
+    return bool({'食物', '讀物', '地方', '家具'} & {*文法部件.型別(w)}) and w not in 文法部件.字表()['不可數名詞']
 
 def _幹(w: str) -> str:
     import 詞形
@@ -414,6 +425,10 @@ def _先求總價(行們: list, 回條們) -> list:
         raise _不會('問的是一個多少，不是整筆')
     if 求['問話'] and len({d['什麼'] for d in 價們 if d['怎樣'] != '付'}) > 1:
         raise _不會('有兩樣東西的價錢，變的是哪一樣沒說')
+    from . import 退和減
+    買的 = [d['什麼'] for d in 語.取欄(行們, '變量') if d['種'] == '個' and d['什麼']]
+    if (別 := next((d['誰'] for d in 語.取欄(行們, '漲跌') if d['誰'] and len(買的) == 1 and 退和減.不是同一樣(d['誰'], 買的[0])), '')):
+        raise _不會(f'打折的是 {別}，買的是 {買的[0]}')
     if (對 := next((d['對'] for d in 語.取欄(行們, '漲跌') if d['對']), '')):
         raise _不會(f'只有 {對} 變價錢，不是整筆')
     句號 = lambda k: {d['位'].split()[0].rpartition('@')[2] for d in 語.取欄(行們, k) if d['位'] and d.get('怎樣') != '付'}
@@ -560,6 +575,8 @@ def _算(們: list) -> tuple:
             raise _不會('沒有賺，或有稅')
         return (現 - 買, f'({怎}) − {買}')
     差 = 現 - (買 if len(價們) == 2 else 起)
+    if not 差 and 變們 and all((F(d['幾']) == 0 for d in 變們)):
+        return (F(0), f'({怎}) 沒有變')
     if not 差 or (求['往'] and (差 > 0) != (求['往'] == '升')) or (not 求['往'] and len(變們) != 1):
         raise _不會('問的方向跟變的不一樣，或變了不只一次')
     return (abs(差), f'({怎}) 跟原來差')
@@ -571,6 +588,9 @@ def _是量(們: list, 求: dict) -> bool:
 def _換了一樣(價: dict, 變們: list, 問: str) -> str:
     問們 = {_幹(w) for w in re.findall('[a-z]+', 問.lower())}
     頭 = lambda s: s.split()[-1] if s else ''
+    from . import 退和減
+    if (別 := next((d['誰'] for d in 變們 if d['誰'] and d.get('說', '').endswith(' off') and 退和減.不是同一樣(_幹(頭(d['誰'])), _幹(頭(價.get('什麼', ''))))), '')):
+        return 別
     if not 頭(價.get('什麼', '')) or 頭(價['什麼']) in 問們:
         return ''
     return next((頭(d['誰']) for d in 變們 if d['誰'] and 頭(d['誰']) in 問們 and (頭(d['誰']) != 頭(價['什麼']))), '')

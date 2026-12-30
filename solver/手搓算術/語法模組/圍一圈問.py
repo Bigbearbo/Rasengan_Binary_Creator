@@ -19,7 +19,7 @@ def 換(問句: str) -> list:
     全邊 = re.search('(?i)\\ball (?:four |three |of its |the |its )*sides(?: of (?P<誰>(?:the|his|her) [a-z ]+?))?$', 問)
     if not 全邊 and re.search('(?i)\\bsides?\\b|\\bpart\\b|\\bhalf\\b', 問):
         return []
-    圍 = re.search(f"(?i)\\b(?:{'|'.join([*法._詞['圍的說法'], *法.說尺寸的字('圍好')])}) (?P<誰>it|(?:the|his|her|this) [a-z ]+?)(?: completely| entirely)?(?: in [a-z]+)?$", 問)
+    圍 = re.search(f"(?i)\\b(?:{'|'.join([*法._詞['圍的說法'], *法.說尺寸的字('圍好')])}) (?P<誰>it|(?-i:[A-Z][a-z]+ [A-Z])|(?:the|his|her|this) [a-z ]+?)(?: completely| entirely)?(?: in [a-z]+)?$", 問)
     if not 全邊 and (not 圍):
         return []
     誰 = (全邊['誰'] if 全邊 else 圍['誰']) or 'it'

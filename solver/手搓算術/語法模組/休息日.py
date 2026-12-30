@@ -17,6 +17,15 @@ _只在 = re.compile(f'(?P<留>{_每天}*),?(?: only)? (?:on |from |every )(?:ev
 def 幾天(日: str) -> int:
     return _幾天(日)
 
+def 第幾天(字: str) -> int | None:
+    return next((k for k, w in enumerate(_詞['一週']) if 字.lower() in (w.lower(), w.lower() + 's')), None)
+
+def 周末們() -> set:
+    return {_詞['一週'].index(w) for w in _詞['周末']}
+
+def 說休息(文: str) -> bool:
+    return bool(re.search(_或(_詞['休息在前']) + '\\b', 文))
+
 def _幾天(日: str) -> int:
     日 = re.sub('^the ', '', 日)
     if 日.startswith('weekend'):
@@ -69,7 +78,7 @@ def 照題(題: str) -> tuple[str, str]:
 
 def 沒算到(題: str, 表: str) -> str:
     return 照題(題)[1]
-自測例 = [('A bakery sells 20 loaves a day every day except Monday. How many loaves does it sell in 2 weeks?', 240), ('Mia runs 4 km every day except Friday and Sunday. How many km does she run in 2 weeks?', 40), ('A factory makes 50 toys a day, and is closed on Sundays. How many toys does it make in 2 weeks?', 600), ('A shop sells 12 cakes a day on weekdays only. How many cakes does it sell in 2 weeks?', 120), ('Amy walks 2 km every day on Monday, Wednesday, and Friday. How many km does she walk in 4 weeks?', 24), ('A shop sells 12 cakes a day from Monday to Friday. How many cakes does it sell in 2 weeks?', 120), ('A shop sells 12 cakes a day. It is closed on Sundays. How many cakes does it sell in 2 weeks?', 144), ('A shop sells 12 cakes a day. How many cakes does it sell in 2 weeks?', 168), ('A shop sells 12 cakes a day every day except Sunday. How many cakes does it sell in 10 days?', None), ('A shop sold 12 cakes on Monday and 9 cakes on Tuesday. How many cakes did it sell in total?', 21), ('A shop sells 12 cakes a day, except on Sundays, when it sells 5. How many cakes does it sell in 2 weeks?', None)]
+自測例 = [('A bakery sells 20 loaves a day every day except Monday. How many loaves does it sell in 2 weeks?', 240), ('Mia runs 4 km every day except Friday and Sunday. How many km does she run in 2 weeks?', 40), ('A factory makes 50 toys a day, and is closed on Sundays. How many toys does it make in 2 weeks?', 600), ('A shop sells 12 cakes a day on weekdays only. How many cakes does it sell in 2 weeks?', 120), ('Amy walks 2 km every day on Monday, Wednesday, and Friday. How many km does she walk in 4 weeks?', 24), ('A shop sells 12 cakes a day from Monday to Friday. How many cakes does it sell in 2 weeks?', 120), ('A shop sells 12 cakes a day. It is closed on Sundays. How many cakes does it sell in 2 weeks?', 144), ('A shop sells 12 cakes a day. How many cakes does it sell in 2 weeks?', 168), ('A shop sells 12 cakes a day every day except Sunday. How many cakes does it sell in 10 days?', None), ('A shop sold 12 cakes on Monday and 9 cakes on Tuesday. How many cakes did it sell in total?', 21), ('A shop sells 12 cakes a day, except on Sundays, when it sells 5. How many cakes does it sell in 2 weeks?', 154)]
 if __name__ == '__main__':
     import 指揮前置
     壞 = 0

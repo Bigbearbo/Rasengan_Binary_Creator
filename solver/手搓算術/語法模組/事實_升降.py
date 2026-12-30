@@ -47,6 +47,9 @@ def _何時(f) -> str:
             return '起初'
     return {'原': '起初', '現': '現在', '過': '過去'}.get(質.get('那時'), '') or ('時:' + 質['何時'].strip('"').lower() if 質.get('何時') else '')
 
+def 原問句(看) -> str:
+    return _原問句(看)
+
 def _原問句(看) -> str:
     return next((d['原問句'] for d in 語.取欄(看.帳.行們, '問法')), '')
 
@@ -365,6 +368,9 @@ def _另外寫的(量, 值, 看) -> bool:
         return False
     return 看.叫(值[3]).lower().partition(' of ')[0] in 分開說._裡面的是() and 句號(量) == 句號(值) + 1 and (str(量[5]) in map(str, 值)) and (看.換(量, 看.帳.填)[3] == 看.換(值, 看.帳.填)[4] or 看.叫(看.換(量, 看.帳.填)[3]).lower() == 看.叫(看.換(值, 看.帳.填)[4]).lower())
 
+def _變成幾倍(向, 多):
+    return 1 / 多 if 向 == '降' and 多 > 1 else 多
+
 class _串:
 
     def __init__(self, 格們):
@@ -374,7 +380,7 @@ class _串:
         組們 = []
         for g in 格們:
             前 = 組們[-1] if 組們 else []
-            if g.變 and 前 and 前[0].變 and ((_先後(前[0].f)[0], 前[0].向) == (_先後(g.f)[0], g.向)) and (g.型 not in {x.型 for x in 前}):
+            if g.變 and 前 and 前[0].變 and (not {g.型, *(x.型 for x in 前)} <= {'差', '成', '倍'}) and ((_先後(前[0].f)[0], 前[0].向) == (_先後(g.f)[0], g.向)) and (g.型 not in {x.型 for x in 前}):
                 前.append(g)
             else:
                 組們.append([g])
@@ -444,14 +450,15 @@ class _串:
                         self._填(i + 1, 甲 + 號 * 多)
                     elif 乙 is not None:
                         self._填(i, 乙 - 號 * 多)
-                elif 型 in ('成', '倍') and (比 := (多 if 型 == '倍' else 1 + 號 * 多)) > 0:
+                elif 型 in ('成', '倍') and (比 := (_變成幾倍(向, 多) if 型 == '倍' else 1 + 號 * 多)) >= 0:
                     if 甲 is not None:
                         self._填(i + 1, 甲 * 比)
-                    elif 乙 is not None:
+                    elif 乙 is not None and 比:
                         self._填(i, 乙 / 比)
         for i, (向, 型, 多) in enumerate(self.步):
             甲, 乙 = (self.值[i], self.值[i + 1])
-            if 向 in ('升', '降') and None not in (甲, 乙) and (not (型 == '差' and 多 == 0 and (甲 == 乙))) and ((乙 - 甲) * (1 if 向 == '升' else -1) <= 0):
+            沒動 = 型 == '倍' and (多 == 1 or not 甲) or (型 in ('差', '成') and 多 == 0)
+            if 向 in ('升', '降') and None not in (甲, 乙) and (not 沒動) and ((乙 - 甲) * (1 if 向 == '升' else -1) <= 0):
                 raise 分不清('說升卻變少，或說降卻變多')
 
     def 差(self, i):
@@ -502,6 +509,13 @@ class _升降類(一種):
     def _問它(問, 看):
         if 問[0] == '尺寸' and any((f[0] in ('量值', '升降') or _剪接(f, 看) for f in 看.事們)):
             return _格(問, 看)
+        if 問[0] == '價' and str(問[4]) == 'x' and (not any((f[0] in ('價', '變價') and f[1] != 問[1] for f in 看.事們))):
+            們 = {f[3]: f for f in 看.事們 if f[0] == '量值' and f[4] == _無 and (f[3] in 看.提過) and (看.叫(f[3]).lower() in _原問句(看).lower().rstrip('?').split())}
+            if len(們) != 1:
+                return None
+            q = _格(next(iter(們.values())), 看)
+            q.f, q.值, q.時 = (問, 'x', {'現': '現在', '原': '起初'}.get(next((x[2] for x in 問 if isinstance(x, list) and x[1] == '那時'), ''), ''))
+            return q
         if 問[0] != '量':
             return None
         if ' of ' in 看.叫(問[4]) and any((f[0] == '升降' or _剪接(f, 看) for f in 看.事們)):
@@ -622,6 +636,8 @@ class _升降類(一種):
         if 說得清 and (not 量的 & {*_詞們(_原問句(看))}) and (not g.名們 & {*攤(要[3:])}) and (not any((_是那種(x, y, 看) for x in g.名們 for y in 攤(要[3:])))):
             return None
         if 要[0] == '目標' and f[1] in [g[1] for g in 事實種類.拿('目標')._那段路(要[4], 要[6], 看)]:
+            return None
+        if 事實種類.拿('做量').扣過路長(看):
             return None
         return '一個量變了多少讀懂了，這樣問還不會算'
 
@@ -799,5 +815,5 @@ class 升降(_升降類):
             raise 分不清('那一堆變到幾個，還不會接')
         if f[6] == '差':
             return [['移轉', *f[1:3], *((們[0][0], '外') if f[5] == '降' else ('外', 們[0][0])), 們[0][1], f[8]]]
-        倍 = f[8] if f[6] == '倍' else str(1 + F(f[8]) * (-1 if f[5] == '降' else 1))
+        倍 = str(_變成幾倍(f[5], F(f[8]))) if f[6] == '倍' and re.fullmatch('[\\d./]+', str(f[8])) else f[8] if f[6] == '倍' else str(1 + F(f[8]) * (-1 if f[5] == '降' else 1))
         return [['變倍', *f[1:3], *們[0], 倍]]

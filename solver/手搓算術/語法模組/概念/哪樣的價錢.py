@@ -25,6 +25,9 @@ def 價是誰的(底, 位: int) -> str:
     動們 = {d['號'] for d in 角們 if d['角色'] in ('受', '樣', '價') and d['誰'] in 錢}
     if (名 := next((名 for d in 角們 if d['角色'] == '主' and d['號'] in 動們 and (名 := _全名(底, d['誰']))), '')):
         return 名
+    值錢 = {d['號'] for d in 語.取欄(底, '動') if d['原形'] == 'cost'} & 動們
+    if (字 := next((x['原字'].lower() for d in 角們 if d['角色'] == '主' and d['號'] in 值錢 for x in 語.取欄(底, '詞') if x['號'] == d['誰'] and x['型別'] == '人' and (x['位'] == '0') and (x['單複'] != '多')), '')):
+        return 字
     受們 = {d['誰'] for d in 角們 if d['角色'] == '受' and d['號'] in 動們}
     前 = [d for d in 語.取欄(底 or [], '詞') if d['位'] and int(d['位']) < 位 and _是東西(d) and (d['型別'] != '不明')] if 受們 - 錢 else []
     return _全名(底, 前[-1]['號']) if 前 else ''
@@ -35,7 +38,7 @@ def 人的(底, 位: int=-1) -> str:
     人 = {d['號']: d['原字'] for d in 語.取欄(底 or [], '詞') if d['型別'] == '人' and d['單複'] != '多'}
     錢 = {d['號'] for d in 語.取欄(底 or [], '詞') if d['型別'] == '錢'} & _跟(底, 位)
     動們 = {d['號'] for d in 角們 if d['誰'] in 錢 and d['角色'] in ('受', '樣', '價')}
-    們 = {人[d['誰']] for d in 角們 if d['角色'] == '主' and d['誰'] in 人 and (位 < 0 or d['號'] in 動們)}
+    們 = {人[d['誰']] for d in 角們 if (d['角色'] == '主' or (d['角色'], d['依據']) == ('到', '被動的主詞')) and d['誰'] in 人 and (位 < 0 or d['號'] in 動們)}
     return 們.pop().capitalize() if len(們) == 1 else ''
 
 def _每什麼(底, 句: str, 錢) -> str:
@@ -96,7 +99,8 @@ def 量的是什麼(底, 位: int) -> str:
 
 def 只要其中一樣(價們, 要們) -> bool:
     價們 = set(價們) - {''}
-    要們 = {y for y in 要們 if y and (y in 價們 or not y[0].isupper())}
+    都是人的 = all((x[0].isupper() for x in 價們))
+    要們 = {y for y in 要們 if y and (y in 價們 or 都是人的 or (not y[0].isupper()))}
     if len(價們) > 1 and any((y not in 價們 and sum((x.split()[-1] == y for x in 價們)) > 1 for y in 要們)):
         return True
     return len(價們) > 1 and bool(要們) and ({x for x in 價們 if any((x == y or x.split()[-1] == y for y in 要們))} != 價們)

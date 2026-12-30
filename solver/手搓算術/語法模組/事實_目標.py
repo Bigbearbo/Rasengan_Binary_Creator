@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from fractions import Fraction
 import 事實_容量
+import 事實_結果
 from 事實種類 import 一種, 分不清, 拿, 登記
 from 讀者寫行 import 字表
 _有 = '有'
@@ -8,6 +9,12 @@ _有 = '有'
 def _型別(字: str) -> tuple:
     import 文法部件
     return 文法部件.型別(字.lower().split()[-1])
+
+def _說的動作(名: str) -> set:
+    import 詞形
+    from 詞網帳 import wn
+    單 = 詞形.單(名.lower().split()[-1])
+    return {x for x in {單, *(r.name().lower() for s in wn.synsets(單, 'n') for l in s.lemmas() if l.name().lower() == 單 for r in l.derivationally_related_forms() if r.synset().pos() == 'v')} if 詞形.動詞原形(x) == x}
 
 def _第幾句(f) -> int:
     return int(f[1][1:].split('.')[0])
@@ -166,9 +173,11 @@ class 目標(一種):
         說的 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
         if any((g[0] == self.名 and g[5] != 'x' and (看.角色(g) == '還差') for g in 說的)):
             return None
-        if self._問做完要多久(要, 說的, 看):
+        if self._問做完要多久(要, 說的, 看) or 事實_結果.項們(要, 看):
             return None
         if 要[0] == '做量' and 要[3] == f[3] and (看.原形(str(要[4])) == 看.原形(str(f[6]))) and any((g[0] == '做量' and g[3] == f[3] and str(g[6]).isdigit() for g in 看.同問)):
+            return None
+        if 拿('做量').扣過路長(看):
             return None
         做了的 = [g for g in 說的 if g[0] == 要[0]]
         if 要[0] in ('做量', '移轉') and 要[-1 if 要[0] == '移轉' else 6] == 'x' and any((g is not 要 and g[3:5] == 要[3:5] and ('x' not in g) and str(g[6]).isdigit() for g in 做了的 if len(g) > 6)):
@@ -193,6 +202,10 @@ class 目標(一種):
             式, 因 = self._有幾個(誰, 物, 看)
             return (f'({式}) + {差}', '') if 式 else (None, 因)
         們 = [f for f in 事們 if f[0] == self.名 and f[3] == 誰 and 看.同類(物, [f[4]])]
+        if not 們 and (樣 := 事實_結果.要的樣(做, 物, 看)):
+            們 = [f for f in 事們 if f[0] == self.名 and f[3] == 誰 and 事實_結果.要的樣(f[6], f[4], 看) & 樣]
+        if not 們 and 物 in 看.提過 and (動們 := _說的動作(看.叫(物))) and (那 := [f for f in 事們 if f[0] == self.名 and f[3] == 誰 and (f[5] != 'x') and (看.原形(str(f[6])) in 動們)]):
+            們, 物, 做 = (那, 那[0][4], _有)
         if not 們:
             們 = [f for f in 事們 if f[0] == self.名 and f[3] in 看.提過 and (看.提過[f[3]].類 not in ('人', '組織', '動物')) and 看.同類(物, [f[4]])]
         if not 們 and 看.角色(要) == '還差' and (做 != _有):
@@ -216,8 +229,10 @@ class 目標(一種):
         if len(們) != 1:
             return (None, '目標不只一個' if 們 else f'沒說 {看.叫(誰)} 要幾個 {看.叫(物)}')
         要的 = 看.原形(們[0][6]) if 們[0][6] != _有 else _有
-        if 看.原形(做) != 要的 and (要的 != _有 and 做 != _有 or (要的 == _有 and 看.角色(要) == '還差·做掉' and (not _湊齊(看.原形(做))))):
+        if 看.原形(做) != 要的 and (not 事實_結果.同一邊(做, 要的)) and (要的 != _有 and 做 != _有 or (要的 == _有 and 看.角色(要) == '還差·做掉' and (not _湊齊(看.原形(做))))):
             return (None, f'目標是{要的}，問的是{做}')
+        if (成 := 事實_結果.做成幾次(誰, *((要的, 們[0][4]) if 做 == _有 else (做, 物)), 看)):
+            return (f'{們[0][5]} - ({成})', '')
         式, 因 = self._有幾個(誰, 物, 看) if 要的 == _有 else self._做了幾個(誰, 物, 要的, 事們, 看, 要)
         if not 式 and 要的 == _有 and _湊齊(看.原形(做)):
             式, 因 = self._做了幾個(誰, 物, 看.原形(做), 事們, 看, 要)

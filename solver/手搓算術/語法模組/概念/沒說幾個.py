@@ -79,6 +79,8 @@ def _沒說的一批(句們: list, 們: list, 空: list) -> str:
         if 名 != 物 or not any((_末(x.名) in (物, '') for x in 們)):
             continue
         修 = set(m['中'].split())
+        if any((x.句 > i and _末(x.名) == 物 and (現 := _有('後來有幾個', 空[x.句])) and (現['誰'].lower() in ('he', 'she', 'it', 'they', 'there') or re.search(f"\\b{re.escape(現['誰'])}\\b", 問)) for x in 們)) and (not _有('問原來', 問)):
+            continue
         if re.match('\\s*<\\d+>', 空[i][迄:]):
             continue
         if 樣 & 修 and any((_末(x.名) == 物 and (not set(x.串) - {物, 物 + 's'}) for x in 們)):

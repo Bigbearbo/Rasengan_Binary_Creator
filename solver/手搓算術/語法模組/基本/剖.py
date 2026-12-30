@@ -308,6 +308,10 @@ def _兩個受詞(文):
             改[t.i], 改[收.i] = ((物.i, 'dobj'), (物.i, 'dative'))
         if t.pos_ == 'NOUN' and t.dep_ == 'appos' and _有幾個(t) and _有幾個(物) and (not 是人(物)) and 文[物.i:t.i].text.count(',') and any((c.dep_ == 'conj' for c in [*t.children, *物.children, *(動.children if 動.pos_ == 'VERB' else [])])):
             改[t.i] = (物.i, 'conj')
+        if t.pos_ == 'PROPN' and t.text.islower() and t.text.isalpha() and (t.dep_ in ('pobj', 'dobj', 'compound')) and (t.i > 1) and any((k.text == 'of' for k in 文[t.i - 2:t.i])):
+            性[t.i] = ('NOUN', 'NNS' if t.tag_ == 'NNPS' else 'NN')
+        if t.pos_ == 'NOUN' and t.dep_ in ('appos', 'conj') and _有幾個(t) and (物.dep_ == 'pobj') and (物.head.text == 'of') and (物.head.head.i < 物.i) and _有幾個(物.head.head) and (not _有幾個(物)) and (物.head.head.lemma_ == t.lemma_) and (文[t.i - 2].text in (',', 'and')):
+            改[t.i] = (物.head.head.i, 'conj')
         if t.pos_ == 'NOUN' and t.i > 5 and (文[t.i - 1].pos_ == 'NUM') and (後 is not None) and (後.text.lower() in ('that', 'which')) and (文[t.i - 2].text.lower() in ('and', ',')) and ((且 := (t.i - 2 - (文[t.i - 2].text == 'and' and 文[t.i - 3].text == ','))) > 3) and (文[且 - 1].pos_ == 'ADJ') and (文[且 - 2].lemma_ == 'be') and (文[且 - 3].text.lower() == 後.text.lower()) and ((前 := 文[且 - 4]).pos_ == 'NOUN') and _有幾個(前):
             改[t.i], 改[t.i - 1] = ((前.i, 'conj'), (t.i, 'nummod'))
             改.update({i: (前.i, 'cc' if 文[i].text == 'and' else 'punct') for i in range(且, t.i - 1)})
@@ -484,6 +488,10 @@ def _兩個受詞(文):
             改[t.i] = (受.i, 'prep')
         if 在 and 物.pos_ == 'NOUN' and (物.dep_ == 'dobj') and (t.text.lower() != 'at') and (文法部件.動型(文法部件._原(物.head.text))[0] == '放'):
             改[t.i] = (物.head.i, 'prep')
+        if t.text in ('.', '?', '!') and t.pos_ == 'PUNCT' and (t.dep_ != 'punct') and (t.dep_ != 'ROOT') and (t.i == len(文) - 1):
+            改[t.i] = (物.i, 'punct')
+        if t.text.lower() == 'now' and t.dep_ == 'advmod' and (物.dep_ == 'dobj') and (t.i == 物.i + 1):
+            改[t.i] = (物.head.i, 'advmod')
         if t.text.lower() == 'each' and t.dep_ == 'dep' and (物.pos_ == 'VERB') and (t.i < 物.i):
             改[t.i] = (物.i, 'advmod')
         if t.dep_ == 'nmod' and t.text.lower() in ('next', 'last') and 是時間(物):

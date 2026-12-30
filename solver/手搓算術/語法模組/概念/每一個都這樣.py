@@ -2,6 +2,7 @@
 import re
 import 螺旋語 as 語
 from 基本 import 查
+from 事實種類 import 分不清, 題目沒說
 from 詞形 import 單 as _單
 
 def _叫(行們, 號) -> tuple:
@@ -94,6 +95,22 @@ def 照題(題: str) -> str:
             新[i] = s[:起] + 主 + s[迄:動起] + 動 + s[動迄:]
     return ' '.join(新) if 新 != 句們 else 題
 
+def 其中一個人(題: str) -> str:
+    import 接基本行
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    出 = list(句們)
+    for k, 句 in enumerate(句們[1:-1], 1):
+        行 = 接基本行.基本行(句)
+        詞, 數 = ({d['號']: d for d in 語.取欄(行, '詞')}, [n for n in 語.取欄(行, '數') if n['值'] == '1' and n['怎麼跟'] == '其中'])
+        if len(數) != 1 or 數[0]['跟'] not in 詞 or {d['原形'] for d in 語.取欄(行, '動')} & {'be'}:
+            continue
+        一, 群 = (數[0], 詞[數[0]['跟']])
+        每們 = [語.取欄(接基本行.基本行(x), 種) for x in 句們[:k] for 種 in ('詞',) if any((u['哪種'] == '每一個' for u in 語.取欄(接基本行.基本行(x), '用處')))]
+        if any((d['原形'] == 群['原形'] for 們 in 每們 for d in 們)):
+            出[k] = f"{句[:int(一['位'])]}{一['原字']} {_單(群['原字'])}{句[int(群['位']) + len(群['原字']):]}"
+    return ' '.join(出) if 出 != 句們 else 題
+
 def 一隻就是每一隻(題: str) -> str:
     import 題文正規
     from 基本.查 import 字式
@@ -109,13 +126,14 @@ def 問其中一個(題: str) -> str:
         return 題
     *前們, 問 = 題文正規.切句(題)
     問行 = list(接基本行.基本行(問))
-    一們 = [n for n in 語.取欄(問行, '數') if n['值'] == '1' and n['原字'].lower() in ('one', '1') and (n['怎麼跟'] == '幾個')]
     詞 = {d['號']: d for d in 語.取欄(問行, '詞')}
-    if len(一們) != 1 or 一們[0]['跟'] not in 詞 or 詞[一們[0]['跟']]['單複'] != '單':
+    一們 = [n for n in 語.取欄(問行, '數') if n['跟'] in 詞 and (n['怎麼跟'] == '其中' and n['值'].isdigit() or (n['值'] == '1' and n['原字'].lower() in ('one', '1') and (n['怎麼跟'] == '幾個') and (詞[n['跟']]['單複'] == '單')))]
+    if len(一們) != 1:
         return 題
+    其中 = 一們[0]['怎麼跟'] == '其中'
     if 詞[一們[0]['跟']]['型別'] == '時間':
         return 題
-    if 問[int(一們[0]['位']) + len(一們[0]['原字']):int(詞[一們[0]['跟']]['位'])].strip():
+    if 問[int(一們[0]['位']) + len(一們[0]['原字']):int(詞[一們[0]['跟']]['位'])].strip() not in (('of the', 'of them') if 其中 else ('',)):
         return 題
     if 詞[一們[0]['跟']]['型別'] == '時間' and any((查.字的用處(w) & {'合起來', '一起做'} for w in re.findall('[a-z]+', 問.lower()))):
         return 題
@@ -130,6 +148,15 @@ def 問其中一個(題: str) -> str:
             if any((p < int(d['位']) and (not any((p < int(x['位']) < int(d['位']) for x in 詞們))) for p in 每們)):
                 有每 = True
             elif not any((n['跟'] == d['號'] and n['值'].isdigit() and (int(n['值']) > 1) for n in 語.取欄(行, '數'))):
+                if 其中 and 有每 and any((n['跟'] == d['號'] and n['值'] == '1' and (n['原字'].lower() in ('one', '1')) for n in 語.取欄(行, '數'))):
+                    raise 分不清(題目沒說(f'有一個 {名} 後來不一樣了，問的是哪一個沒說'))
                 return 題
-    位 = int(一們[0]['位'])
+            elif 每們:
+                有每 = True
+    位, 物 = (int(一們[0]['位']), 詞[一們[0]['跟']])
+    if 其中 and 有每 and 物['位']:
+        多 = 一們[0]['值'] != '1'
+        問 = f"{問[:位]}{一們[0]['原字']} {(物['原字'] if 多 else _單(物['原字']))}{問[int(物['位']) + len(物['原字']):]}"
+        if 多:
+            return ' '.join([*前們, 問])
     return ' '.join([*前們, 問[:位] + 'each' + 問[位 + len(一們[0]['原字']):]]) if 有每 else 題

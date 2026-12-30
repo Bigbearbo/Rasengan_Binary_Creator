@@ -80145,3 +80145,247 @@
 {"函": "省略還原主線._詞根", "參": ["leader"], "值": "leader", "時": "12-29 16:32"}
 {"函": "詞性補判._形多", "參": ["clap"], "值": false, "時": "12-29 16:41"}
 {"函": "省略還原主線._複數", "參": ["clap"], "值": false, "時": "12-29 16:41"}
+{"函": "省略還原主線._複數", "參": ["twelfths"], "值": true, "時": "12-29 20:54"}
+{"函": "省略還原主線._詞根", "參": ["twelfths"], "值": "twelfth", "時": "12-29 20:54"}
+{"函": "詞性補判._形多", "參": ["twentieths"], "值": false, "時": "12-29 20:54"}
+{"函": "省略還原主線._複數", "參": ["twentieths"], "值": true, "時": "12-29 20:54"}
+{"函": "省略還原主線._詞根", "參": ["twentieths"], "值": "twentieth", "時": "12-29 20:54"}
+{"函": "詞性補判._形多", "參": ["hundredths"], "值": false, "時": "12-29 20:54"}
+{"函": "省略還原主線._複數", "參": ["hundredths"], "值": true, "時": "12-29 20:54"}
+{"函": "省略還原主線._詞根", "參": ["hundredths"], "值": "hundredth", "時": "12-29 20:54"}
+{"函": "英文讀解._morphy或原", "參": ["perimeters", "v"], "值": "perimeters", "時": "12-29 21:05"}
+{"函": "句子成分._詞類表", "參": ["gram"], "值": ["noun.person", "noun.quantity"], "時": "12-29 21:05"}
+{"函": "省略還原主線._複數", "參": ["languages"], "值": true, "時": "12-29 21:05"}
+{"函": "省略還原主線._詞根", "參": ["languages"], "值": "language", "時": "12-29 21:05"}
+{"函": "動向字典.查", "參": ["machine", ""], "值": [null, "這個字主要是名詞（egg、box），不當動詞判"], "時": "12-29 21:05"}
+{"函": "省略還原主線._有形讀", "參": ["begin"], "值": false, "時": "12-29 21:05"}
+{"函": "省略還原主線._純形", "參": ["printing"], "值": false, "時": "12-29 21:05"}
+{"函": "省略還原主線._詞根", "參": ["begin"], "值": "begin", "時": "12-29 21:05"}
+{"函": "句子成分._詞類表", "參": ["github"], "值": [], "時": "12-29 21:42"}
+{"函": "句子成分._詞類表", "參": ["ai"], "值": ["noun.act", "noun.animal", "noun.cognition", "noun.group"], "時": "12-29 21:43"}
+{"函": "句子成分._詞類表", "參": ["beta"], "值": ["adj.all", "noun.communication", "noun.plant"], "時": "12-29 21:43"}
+{"函": "句子成分._詞類表", "參": ["clockxbs"], "值": [], "時": "12-29 21:48"}
+{"函": "句子成分._詞類表", "參": ["clockxbg"], "值": [], "時": "12-29 21:48"}
+{"函": "句子成分._詞類表", "參": ["clockxbk"], "值": [], "時": "12-29 21:48"}
+{"函": "詞性補判._形多", "參": ["solutions"], "值": false, "時": "12-29 21:56"}
+{"函": "省略還原主線._複數", "參": ["solutions"], "值": true, "時": "12-29 21:56"}
+{"函": "省略還原主線._詞根", "參": ["solutions"], "值": "solution", "時": "12-29 21:56"}
+{"函": "句子成分._詞類表", "參": ["minus"], "值": ["adj.all", "noun.act"], "時": "12-29 22:48"}
+{"函": "省略還原主線._純形", "參": ["die"], "值": false, "時": "12-29 23:08"}
+{"函": "英文讀解._morphy或原", "參": ["100%", "v"], "值": "100%", "時": "12-29 23:18"}
+{"函": "句子成分._詞類表", "參": ["cinema"], "值": ["noun.artifact", "noun.communication"], "時": "12-30 01:19"}
+{"函": "句子成分._詞類表", "參": ["caterer"], "值": ["noun.person"], "時": "12-30 04:34"}
+{"函": "英文讀解._morphy或原", "參": ["similar", "v"], "值": "similar", "時": "12-30 04:34"}
+{"函": "句子成分._動詞根", "參": ["some"], "值": null, "時": "12-30 04:37"}
+{"函": "句子成分._詞類表", "參": ["attendee"], "值": ["noun.person"], "時": "12-30 04:38"}
+{"函": "句子成分._詞類表", "參": ["attendee"], "值": ["noun.person"], "時": "12-30 04:39"}
+{"函": "句子成分._詞類表", "參": ["upstream"], "值": ["adj.all", "adv.all"], "時": "12-30 06:41"}
+{"函": "詞性補判._形多", "參": ["wizards"], "值": false, "時": "12-30 07:12"}
+{"函": "省略還原主線._複數", "參": ["wizards"], "值": true, "時": "12-30 07:12"}
+{"函": "省略還原主線._詞根", "參": ["wizards"], "值": "wizard", "時": "12-30 07:12"}
+{"函": "句子成分._詞類表", "參": ["adventurer"], "值": ["noun.person"], "時": "12-30 07:13"}
+{"函": "省略還原._是群名", "參": ["The kids"], "值": false, "時": "12-30 07:14"}
+{"函": "句子成分._詞類表", "參": ["chick"], "值": ["noun.animal", "noun.person"], "時": "12-30 07:18"}
+{"函": "句子成分._詞類表", "參": ["overdraft"], "值": ["noun.possession"], "時": "12-30 07:39"}
+{"函": "句子成分._詞類表", "參": ["overdrafts"], "值": ["noun.possession"], "時": "12-30 07:39"}
+{"函": "句子成分._詞類表", "參": ["centimeter"], "值": ["noun.quantity"], "時": "12-30 08:39"}
+{"函": "動向字典.查", "參": ["let", "off"], "值": [null, "助動詞／虛詞"], "時": "12-30 09:06"}
+{"函": "句子成分._詞類表", "參": ["office"], "值": ["noun.act", "noun.artifact", "noun.group", "noun.state"], "時": "12-30 09:34"}
+{"函": "句子成分._詞類表", "參": ["suitcase"], "值": ["noun.artifact"], "時": "12-30 09:35"}
+{"函": "句子成分._詞類表", "參": ["chest"], "值": ["noun.artifact", "noun.body"], "時": "12-30 09:35"}
+{"函": "句子成分._詞類表", "參": ["market"], "值": ["noun.act", "noun.artifact", "noun.group", "verb.change", "verb.possession"], "時": "12-30 09:35"}
+{"函": "句子成分._詞類表", "參": ["handful"], "值": ["noun.quantity"], "時": "12-30 09:35"}
+{"函": "句子成分._詞類表", "參": ["shuttle"], "值": ["noun.artifact", "verb.motion"], "時": "12-30 09:36"}
+{"函": "句子成分._詞類表", "參": ["carrier"], "值": ["noun.animal", "noun.artifact", "noun.group", "noun.person", "noun.phenomenon", "noun.substance"], "時": "12-30 09:51"}
+{"函": "句子成分._詞類表", "參": ["beanbag"], "值": ["noun.artifact"], "時": "12-30 09:51"}
+{"函": "句子成分._詞類表", "參": ["couch"], "值": ["noun.artifact", "verb.communication"], "時": "12-30 09:56"}
+{"函": "句子成分._詞類表", "參": ["lens"], "值": ["noun.artifact", "noun.body", "noun.communication", "noun.plant"], "時": "12-30 09:56"}
+{"函": "句子成分._詞類表", "參": ["torch"], "值": ["noun.artifact", "noun.plant", "verb.change"], "時": "12-30 09:56"}
+{"函": "省略還原主線._複數", "參": ["birthdays"], "值": true, "時": "12-30 09:59"}
+{"函": "省略還原主線._詞根", "參": ["birthdays"], "值": "birthday", "時": "12-30 09:59"}
+{"函": "句子成分._詞類表", "參": ["gem"], "值": ["noun.artifact", "noun.food", "noun.person", "noun.substance"], "時": "12-30 10:05"}
+{"函": "句子成分._詞類表", "參": ["bunk"], "值": ["noun.artifact", "noun.communication", "verb.motion", "verb.possession", "verb.social"], "時": "12-30 10:14"}
+{"函": "句子成分._詞類表", "參": ["rival"], "值": ["noun.person", "verb.competition", "verb.stative"], "時": "12-30 10:15"}
+{"函": "句子成分._詞類表", "參": ["gardenone"], "值": [], "時": "12-30 10:15"}
+{"函": "句子成分._詞類表", "參": ["gardentwo"], "值": [], "時": "12-30 10:15"}
+{"函": "句子成分._詞類表", "參": ["nearly"], "值": ["adv.all"], "時": "12-30 10:54"}
+{"函": "句子成分._詞類表", "參": ["tester"], "值": ["noun.artifact", "noun.person"], "時": "12-30 11:09"}
+{"函": "省略還原主線._純形", "參": ["burn"], "值": false, "時": "12-30 11:12"}
+{"函": "句子成分._詞類表", "參": ["panel"], "值": ["noun.artifact", "noun.group", "verb.cognition", "verb.creation"], "時": "12-30 11:14"}
+{"函": "句子成分._詞類表", "參": ["12"], "值": ["adj.all", "noun.quantity"], "時": "12-30 11:22"}
+{"函": "句子成分._動詞根", "參": ["than"], "值": null, "時": "12-30 11:22"}
+{"函": "句子成分._動詞根", "參": ["over"], "值": null, "時": "12-30 11:22"}
+{"函": "句子成分._詞類表", "參": ["utah"], "值": ["noun.location"], "時": "12-30 11:22"}
+{"函": "句子成分._詞類表", "參": ["something"], "值": [], "時": "12-30 11:22"}
+{"函": "句子成分._詞類表", "參": ["chile"], "值": ["noun.food", "noun.location"], "時": "12-30 11:22"}
+{"函": "省略還原主線._純形", "參": ["blank"], "值": false, "時": "12-30 11:23"}
+{"函": "省略還原主線._詞根", "參": ["blank"], "值": "blank", "時": "12-30 11:23"}
+{"函": "詞性補判._形多", "參": ["wizard"], "值": false, "時": "12-30 11:23"}
+{"函": "詞性補判._形多", "參": ["spells"], "值": false, "時": "12-30 11:23"}
+{"函": "省略還原主線._複數", "參": ["spells"], "值": true, "時": "12-30 11:23"}
+{"函": "省略還原主線._詞根", "參": ["spells"], "值": "spell", "時": "12-30 11:23"}
+{"函": "英文讀解._morphy或原", "參": ["wizard", "v"], "值": "wizard", "時": "12-30 11:23"}
+{"函": "句子成分._詞類表", "參": ["doctors"], "值": ["noun.act", "noun.person", "verb.body", "verb.change"], "時": "12-30 11:24"}
+{"函": "句子成分._詞類表", "參": ["nurses"], "值": ["noun.person", "verb.body", "verb.consumption", "verb.emotion", "verb.social"], "時": "12-30 11:24"}
+{"函": "詞性補判._形多", "參": ["knights"], "值": false, "時": "12-30 11:24"}
+{"函": "省略還原主線._複數", "參": ["mages"], "值": false, "時": "12-30 11:24"}
+{"函": "省略還原主線._有形讀", "參": ["mages"], "值": false, "時": "12-30 11:24"}
+{"函": "省略還原主線._複數", "參": ["knights"], "值": true, "時": "12-30 11:24"}
+{"函": "省略還原主線._詞根", "參": ["mages"], "值": "mages", "時": "12-30 11:24"}
+{"函": "省略還原主線._詞根", "參": ["knights"], "值": "knight", "時": "12-30 11:24"}
+{"函": "英文讀解._morphy或原", "參": ["mages", "v"], "值": "mages", "時": "12-30 11:24"}
+{"函": "詞性補判._動多", "參": ["short"], "值": false, "時": "12-30 11:24"}
+{"函": "七六虛化._是人複數", "參": ["scores"], "值": false, "時": "12-30 11:25"}
+{"函": "句子成分._詞類表", "參": ["rug"], "值": ["noun.artifact"], "時": "12-30 11:51"}
+{"函": "句子成分._動詞根", "參": ["fence"], "值": "fence", "時": "12-30 11:52"}
+{"函": "句子成分._動詞根", "參": ["tea"], "值": null, "時": "12-30 11:55"}
+{"函": "句子成分._詞類表", "參": ["charged"], "值": ["adj.all", "verb.change", "verb.cognition", "verb.communication", "verb.competition", "verb.contact", "verb.creation", "verb.emotion", "verb.motion", "verb.possession", "verb.social"], "時": "12-30 12:04"}
+{"函": "句子成分._詞類表", "參": ["interest"], "值": ["noun.act", "noun.attribute", "noun.cognition", "noun.group", "noun.possession", "verb.emotion", "verb.stative"], "時": "12-30 12:04"}
+{"函": "句子成分._詞類表", "參": ["simple"], "值": ["adj.all", "noun.person", "noun.plant"], "時": "12-30 12:04"}
+{"函": "句子成分._詞類表", "參": ["toaster"], "值": ["noun.artifact", "noun.person"], "時": "12-30 12:05"}
+{"函": "句子成分._詞類表", "參": ["boot"], "值": ["noun.act", "noun.artifact", "noun.feeling", "verb.body", "verb.contact"], "時": "12-30 12:07"}
+{"函": "句子成分._詞類表", "參": ["frost"], "值": ["noun.person", "noun.phenomenon", "noun.process", "noun.substance", "verb.change", "verb.contact"], "時": "12-30 12:08"}
+{"函": "句子成分._詞類表", "參": ["hub"], "值": ["noun.artifact", "noun.location"], "時": "12-30 12:08"}
+{"函": "句子成分._詞類表", "參": ["cozy"], "值": ["adj.all", "noun.artifact"], "時": "12-30 12:08"}
+{"函": "句子成分._詞類表", "參": ["sound"], "值": ["adj.all", "noun.attribute", "noun.cognition", "noun.communication", "noun.event", "noun.object", "noun.phenomenon", "verb.change", "verb.communication", "verb.perception"], "時": "12-30 12:08"}
+{"函": "句子成分._詞類表", "參": ["grill"], "值": ["noun.artifact", "verb.change", "verb.communication"], "時": "12-30 12:08"}
+{"函": "句子成分._詞類表", "參": ["metro"], "值": ["noun.artifact"], "時": "12-30 12:08"}
+{"函": "句子成分._詞類表", "參": ["spice"], "值": ["noun.attribute", "noun.food", "noun.substance", "verb.change", "verb.perception"], "時": "12-30 12:08"}
+{"函": "句子成分._詞類表", "參": ["loft"], "值": ["noun.artifact", "noun.attribute", "verb.cognition", "verb.contact", "verb.possession"], "時": "12-30 12:08"}
+{"函": "句子成分._詞類表", "參": ["byte"], "值": ["noun.quantity"], "時": "12-30 12:12"}
+{"函": "句子成分._詞類表", "參": ["led"], "值": ["noun.artifact", "verb.communication", "verb.creation", "verb.motion", "verb.social", "verb.stative"], "時": "12-30 12:24"}
+{"函": "句子成分._詞類表", "參": ["non"], "值": ["adv.all"], "時": "12-30 12:25"}
+{"函": "句子成分._詞類表", "參": ["zipcar"], "值": [], "時": "12-30 12:25"}
+{"函": "句子成分._詞類表", "參": ["fastcar"], "值": [], "時": "12-30 12:25"}
+{"函": "句子成分._詞類表", "參": ["zip"], "值": ["noun.artifact", "noun.attribute", "noun.communication", "noun.quantity", "verb.contact", "verb.motion"], "時": "12-30 12:25"}
+{"函": "句子成分._詞類表", "參": ["blank"], "值": ["adj.all", "noun.artifact", "noun.communication", "verb.social"], "時": "12-30 12:25"}
+{"函": "句子成分._詞類表", "參": ["t-shirts"], "值": ["noun.artifact"], "時": "12-30 12:25"}
+{"函": "句子成分._詞類表", "參": ["cab"], "值": ["noun.artifact", "verb.motion"], "時": "12-30 12:25"}
+{"函": "句子成分._詞類表", "參": ["print"], "值": ["noun.artifact", "noun.communication", "verb.creation"], "時": "12-30 12:25"}
+{"函": "句子成分._詞類表", "參": ["zippy"], "值": ["adj.all"], "時": "12-30 12:25"}
+{"函": "句子成分._動詞根", "參": ["charges"], "值": "charge", "時": "12-30 12:25"}
+{"函": "句子成分._詞類表", "參": ["scooters"], "值": ["noun.animal", "noun.artifact"], "時": "12-30 12:25"}
+{"函": "句子成分._詞類表", "參": ["glide"], "值": ["noun.act", "noun.communication", "verb.motion"], "時": "12-30 12:25"}
+{"函": "英文讀解._morphy或原", "參": ["the flag on top", "v"], "值": "the flag on top", "時": "12-30 12:48"}
+{"函": "句子成分._詞類表", "參": ["blade"], "值": ["noun.artifact", "noun.body", "noun.food", "noun.object", "noun.person", "noun.plant"], "時": "12-30 12:50"}
+{"函": "句子成分._詞類表", "參": ["musicians"], "值": ["noun.person"], "時": "12-30 12:50"}
+{"函": "句子成分._詞類表", "參": ["marchers"], "值": ["noun.person"], "時": "12-30 13:10"}
+{"函": "句子成分._詞類表", "參": ["marcher"], "值": ["noun.person"], "時": "12-30 13:10"}
+{"函": "句子成分._詞類表", "參": ["happen"], "值": ["verb.change", "verb.possession", "verb.social"], "時": "12-30 13:11"}
+{"函": "句子成分._詞類表", "參": ["happens"], "值": ["verb.change", "verb.possession", "verb.social"], "時": "12-30 13:11"}
+{"函": "句子成分._詞類表", "參": ["listen"], "值": ["verb.perception", "verb.social"], "時": "12-30 13:11"}
+{"函": "句子成分._動詞根", "參": ["up"], "值": "up", "時": "12-30 13:11"}
+{"函": "句子成分._詞類表", "參": ["houses"], "值": ["noun.act", "noun.artifact", "noun.group", "noun.location", "verb.social", "verb.stative"], "時": "12-30 13:11"}
+{"函": "句子成分._詞類表", "參": ["guess"], "值": ["noun.cognition", "noun.communication", "verb.cognition", "verb.communication"], "時": "12-30 13:11"}
+{"函": "句子成分._詞類表", "參": ["grouping"], "值": ["noun.Tops", "noun.act", "noun.cognition", "verb.cognition", "verb.competition"], "時": "12-30 13:11"}
+{"函": "句子成分._詞類表", "參": ["silk"], "值": ["noun.artifact", "noun.substance"], "時": "12-30 13:21"}
+{"函": "句子成分._詞類表", "參": ["cloth"], "值": ["noun.artifact"], "時": "12-30 13:21"}
+{"函": "句子成分._詞類表", "參": ["threw"], "值": ["verb.cognition", "verb.communication", "verb.contact", "verb.creation", "verb.emotion", "verb.motion"], "時": "12-30 13:30"}
+{"函": "句子成分._動詞根", "參": ["them"], "值": null, "時": "12-30 13:30"}
+{"函": "省略還原主線._有形讀", "參": ["oatmeal"], "值": false, "時": "12-30 13:33"}
+{"函": "省略還原主線._詞根", "參": ["oatmeal"], "值": "oatmeal", "時": "12-30 13:33"}
+{"函": "句子成分._詞類表", "參": ["eats"], "值": ["noun.food", "verb.change", "verb.consumption", "verb.emotion"], "時": "12-30 13:42"}
+{"函": "句子成分._詞類表", "參": ["layer"], "值": ["noun.animal", "noun.artifact", "noun.cognition", "noun.location", "verb.contact"], "時": "12-30 14:27"}
+{"函": "句子成分._詞類表", "參": ["trophy"], "值": ["noun.artifact", "noun.communication"], "時": "12-30 14:27"}
+{"函": "句子成分._詞類表", "參": ["yearlings"], "值": ["noun.animal", "noun.person"], "時": "12-30 14:27"}
+{"函": "句子成分._詞類表", "參": ["fledgling"], "值": ["adj.all", "noun.animal", "noun.person"], "時": "12-30 14:27"}
+{"函": "句子成分._詞類表", "參": ["dumpling"], "值": ["noun.food"], "時": "12-30 14:27"}
+{"函": "句子成分._詞類表", "參": ["kept"], "值": ["adj.all", "verb.change", "verb.cognition", "verb.communication", "verb.consumption", "verb.contact", "verb.possession", "verb.social", "verb.stative"], "時": "12-30 15:44"}
+{"函": "句子成分._詞類表", "參": ["bud"], "值": ["noun.plant", "verb.change"], "時": "12-30 15:46"}
+{"函": "句子成分._動詞根", "參": ["none"], "值": null, "時": "12-30 16:09"}
+{"函": "句子成分._詞類表", "參": ["mechanical"], "值": ["adj.all", "adj.pert"], "時": "12-30 16:34"}
+{"函": "句子成分._動詞根", "參": ["pencils"], "值": "pencil", "時": "12-30 16:34"}
+{"函": "句子成分._詞類表", "參": ["handing"], "值": ["verb.motion", "verb.possession"], "時": "12-30 16:34"}
+{"函": "句子成分._詞類表", "參": ["spoil"], "值": ["noun.act", "noun.possession", "verb.change", "verb.contact", "verb.emotion", "verb.social"], "時": "12-30 18:50"}
+{"函": "句子成分._詞類表", "參": ["thrown"], "值": ["adj.all", "verb.cognition", "verb.communication", "verb.contact", "verb.creation", "verb.emotion", "verb.motion"], "時": "12-30 18:50"}
+{"函": "句子成分._動詞根", "參": ["away"], "值": null, "時": "12-30 18:50"}
+{"函": "句子成分._詞類表", "參": ["worms"], "值": ["noun.animal", "noun.artifact", "noun.communication", "noun.person", "verb.motion"], "時": "12-30 18:50"}
+{"函": "句子成分._詞類表", "參": ["dad"], "值": ["noun.person"], "時": "12-30 18:50"}
+{"函": "句子成分._詞類表", "參": ["hexagon"], "值": ["noun.shape"], "時": "12-30 18:52"}
+{"函": "英文讀解._morphy或原", "參": ["2.375", "v"], "值": "2.375", "時": "12-30 19:02"}
+{"函": "英文讀解._morphy或原", "參": ["2.375", "n"], "值": "2.375", "時": "12-30 19:02"}
+{"函": "句子成分._詞類表", "參": ["might"], "值": ["noun.attribute"], "時": "12-30 19:31"}
+{"函": "句子成分._詞類表", "參": ["feed"], "值": ["noun.food", "verb.change", "verb.consumption", "verb.motion", "verb.possession", "verb.social"], "時": "12-30 19:47"}
+{"函": "句子成分._詞類表", "參": ["glow"], "值": ["noun.attribute", "noun.feeling", "noun.phenomenon", "noun.state", "verb.emotion", "verb.perception", "verb.weather"], "時": "12-30 19:48"}
+{"函": "句子成分._詞類表", "參": ["engraving"], "值": ["noun.act", "noun.artifact", "verb.contact", "verb.creation", "verb.emotion"], "時": "12-30 19:48"}
+{"函": "句子成分._詞類表", "參": ["firewood"], "值": ["noun.substance"], "時": "12-30 19:48"}
+{"函": "句子成分._詞類表", "參": ["one"], "值": ["adj.all", "noun.cognition", "noun.quantity"], "時": "12-30 20:20"}
+{"函": "詞性補判._動多", "參": ["knock"], "值": true, "時": "12-30 20:21"}
+{"函": "句子成分._詞類表", "參": ["adventurers"], "值": ["noun.person"], "時": "12-30 20:21"}
+{"函": "省略還原主線._詞根", "參": ["health"], "值": "health", "時": "12-30 20:21"}
+{"函": "詞性補判._形多", "參": ["adventurers"], "值": false, "時": "12-30 20:21"}
+{"函": "省略還原主線._複數", "參": ["adventurers"], "值": true, "時": "12-30 20:21"}
+{"函": "省略還原主線._詞根", "參": ["adventurers"], "值": "adventurer", "時": "12-30 20:21"}
+{"函": "詞性補判._形多", "參": ["adventurer"], "值": false, "時": "12-30 20:21"}
+{"函": "英文讀解._morphy或原", "參": ["adventurer", "v"], "值": "adventurer", "時": "12-30 20:21"}
+{"函": "句子成分._動詞根", "參": ["gathering"], "值": "gather", "時": "12-30 20:21"}
+{"函": "句子成分._詞類表", "參": ["blacksmith"], "值": ["noun.person"], "時": "12-30 20:21"}
+{"函": "句子成分._動詞根", "參": ["no"], "值": null, "時": "12-30 20:21"}
+{"函": "句子成分._動詞根", "參": ["paying"], "值": "pay", "時": "12-30 20:21"}
+{"函": "句子成分._詞類表", "參": ["discarded"], "值": ["adj.all", "verb.possession"], "時": "12-30 20:21"}
+{"函": "英文讀解._morphy或原", "參": ["adventurers", "v"], "值": "adventurers", "時": "12-30 20:22"}
+{"函": "句子成分._詞類表", "參": ["remain"], "值": ["verb.change", "verb.stative"], "時": "12-30 20:22"}
+{"函": "句子成分._詞類表", "參": ["remains"], "值": ["noun.body", "noun.object", "verb.change", "verb.stative"], "時": "12-30 20:22"}
+{"函": "省略還原主線._純形", "參": ["credit"], "值": false, "時": "12-30 20:22"}
+{"函": "省略還原主線._詞根", "參": ["credit"], "值": "credit", "時": "12-30 20:22"}
+{"函": "詞性補判._形多", "參": ["saddle"], "值": false, "時": "12-30 20:22"}
+{"函": "句子成分._詞類表", "參": ["villagers"], "值": ["noun.person"], "時": "12-30 20:22"}
+{"函": "句子成分._詞類表", "參": ["corridor"], "值": ["noun.artifact"], "時": "12-30 20:22"}
+{"函": "詞性補判._形多", "參": ["potions"], "值": false, "時": "12-30 20:23"}
+{"函": "省略還原主線._複數", "參": ["potions"], "值": true, "時": "12-30 20:23"}
+{"函": "省略還原主線._詞根", "參": ["potions"], "值": "potion", "時": "12-30 20:23"}
+{"函": "句子成分._詞類表", "參": ["gems"], "值": ["noun.artifact", "noun.food", "noun.person", "noun.substance"], "時": "12-30 20:23"}
+{"函": "省略還原主線._複數", "參": ["charm"], "值": false, "時": "12-30 20:23"}
+{"函": "省略還原主線._純形", "參": ["charm"], "值": false, "時": "12-30 20:23"}
+{"函": "省略還原主線._詞根", "參": ["charm"], "值": "charm", "時": "12-30 20:23"}
+{"函": "詞性補判._形多", "參": ["torch"], "值": false, "時": "12-30 20:23"}
+{"函": "詞性補判._形多", "參": ["potions"], "值": false, "時": "12-30 20:23"}
+{"函": "省略還原主線._複數", "參": ["potions"], "值": true, "時": "12-30 20:23"}
+{"函": "省略還原主線._詞根", "參": ["potions"], "值": "potion", "時": "12-30 20:23"}
+{"函": "英文讀解._morphy或原", "參": ["potions", "v"], "值": "potions", "時": "12-30 20:23"}
+{"函": "句子成分._詞類表", "參": ["archers"], "值": ["noun.location", "noun.person"], "時": "12-30 20:23"}
+{"函": "句子成分._詞類表", "參": ["healers"], "值": ["noun.person"], "時": "12-30 20:23"}
+{"函": "句子成分._詞類表", "參": ["healer"], "值": ["noun.person"], "時": "12-30 20:23"}
+{"函": "詞性補判._形多", "參": ["archers"], "值": false, "時": "12-30 20:23"}
+{"函": "省略還原主線._複數", "參": ["archers"], "值": true, "時": "12-30 20:23"}
+{"函": "省略還原主線._複數", "參": ["healers"], "值": true, "時": "12-30 20:23"}
+{"函": "省略還原主線._詞根", "參": ["archers"], "值": "archer", "時": "12-30 20:23"}
+{"函": "省略還原主線._詞根", "參": ["healers"], "值": "healer", "時": "12-30 20:23"}
+{"函": "句子成分._詞類表", "參": ["caravan"], "值": ["noun.artifact", "noun.group", "verb.motion"], "時": "12-30 20:23"}
+{"函": "詞性補判._形多", "參": ["weapon"], "值": false, "時": "12-30 20:23"}
+{"函": "句子成分._詞類表", "參": ["doorway"], "值": ["noun.artifact"], "時": "12-30 20:23"}
+{"函": "句子成分._詞類表", "參": ["tari"], "值": [], "時": "12-30 20:23"}
+{"函": "英文讀解._morphy或原", "參": ["crystals", "v"], "值": "crystals", "時": "12-30 20:23"}
+{"函": "句子成分._詞類表", "參": ["tari"], "值": [], "時": "12-30 20:23"}
+{"函": "句子成分._動詞根", "參": ["water"], "值": "water", "時": "12-30 20:23"}
+{"函": "英文讀解._morphy或原", "參": ["tari", "n"], "值": "tari", "時": "12-30 20:23"}
+{"函": "句子成分._詞類表", "參": ["tari"], "值": [], "時": "12-30 20:23"}
+{"函": "英文讀解._morphy或原", "參": ["tari", "v"], "值": "tari", "時": "12-30 20:23"}
+{"函": "句子成分._詞類表", "參": ["dungeon"], "值": ["noun.artifact"], "時": "12-30 20:23"}
+{"函": "省略還原主線._複數", "參": ["caves"], "值": true, "時": "12-30 20:23"}
+{"函": "省略還原主線._詞根", "參": ["caves"], "值": "cave", "時": "12-30 20:23"}
+{"函": "省略還原主線._複數", "參": ["unexplored"], "值": false, "時": "12-30 20:23"}
+{"函": "詞性補判._形多", "參": ["doses"], "值": false, "時": "12-30 20:23"}
+{"函": "省略還原主線._複數", "參": ["doses"], "值": true, "時": "12-30 20:23"}
+{"函": "省略還原主線._詞根", "參": ["doses"], "值": "dose", "時": "12-30 20:23"}
+{"函": "句子成分._詞類表", "參": ["swordsmen"], "值": ["noun.person"], "時": "12-30 20:24"}
+{"函": "句子成分._詞類表", "參": ["archers"], "值": ["noun.location", "noun.person"], "時": "12-30 20:24"}
+{"函": "省略還原主線._有形讀", "參": ["separately"], "值": false, "時": "12-30 20:24"}
+{"函": "省略還原主線._複數", "參": ["immediately"], "值": false, "時": "12-30 20:24"}
+{"函": "句子成分._詞類表", "參": ["healer"], "值": ["noun.person"], "時": "12-30 20:24"}
+{"函": "詞性補判._形多", "參": ["corridors"], "值": false, "時": "12-30 20:24"}
+{"函": "省略還原主線._複數", "參": ["corridors"], "值": true, "時": "12-30 20:24"}
+{"函": "省略還原主線._詞根", "參": ["corridors"], "值": "corridor", "時": "12-30 20:24"}
+{"函": "詞性補判._形多", "參": ["corridor"], "值": false, "時": "12-30 20:24"}
+{"函": "句子成分._詞類表", "參": ["upstair"], "值": ["adj.all"], "時": "12-30 20:24"}
+{"函": "句子成分._詞類表", "參": ["upstairs"], "值": ["adj.all", "adv.all", "noun.artifact"], "時": "12-30 20:24"}
+{"函": "句子成分._詞類表", "參": ["fail"], "值": ["verb.change", "verb.emotion", "verb.possession", "verb.social"], "時": "12-30 20:24"}
+{"函": "句子成分._詞類表", "參": ["fails"], "值": ["verb.change", "verb.emotion", "verb.possession", "verb.social"], "時": "12-30 20:24"}
+{"函": "句子成分._詞類表", "參": ["watchtower"], "值": ["noun.artifact"], "時": "12-30 20:24"}
+{"函": "英文讀解._morphy或原", "參": ["watchtower", "n"], "值": "watchtower", "時": "12-30 20:24"}
+{"函": "英文讀解._morphy或原", "參": ["watchtower", "v"], "值": "watchtower", "時": "12-30 20:24"}
+{"函": "英文讀解._morphy或原", "參": ["weapon", "v"], "值": "weapon", "時": "12-30 20:24"}
+{"函": "英文讀解._morphy或原", "參": ["impossible", "v"], "值": "impossible", "時": "12-30 20:24"}
+{"函": "英文讀解._morphy或原", "參": ["healer", "v"], "值": "healer", "時": "12-30 20:24"}
+{"函": "動向字典.查", "參": ["cave", ""], "值": [null, "這個字主要是名詞（egg、box），不當動詞判"], "時": "12-30 20:24"}
+{"函": "句子成分._詞類表", "參": ["maintains"], "值": ["verb.cognition", "verb.communication", "verb.consumption", "verb.possession", "verb.stative"], "時": "12-30 20:24"}

@@ -100,11 +100,11 @@ def 記流(寫, 誰或什麼) -> bool:
         return False
     if not 每 and (動['情形'] != '發生' or (not 時 and (not 桶) and (not 小) and (料.誰(號, '主') == ['空']) and ('白白沒了' not in 查.字的用處(動['原形'])))):
         return False
-    做, 東 = (_名(寫, 動), _名(寫, 單))
+    做, 東 = (_名(寫, 動), 寫.一包(單['號']) if 料.誰(單['號'], '內') else _名(寫, 單))
     if 每:
         箱 = 寫.人(桶) if 桶 else 寫.筆.空('東西')
         每字 = tuple((x for x in 寫.筆.數 if any((x.位 == int(n['位']) for n in 料.數 if 查.數是(n, '每一個')))))
-        寫.筆.寫('做率', '無', 動['原字'], 單['原字'], 料.照原句(每[0]), 寫.數(量[0]), 角色='做', 依=(做, 東, _名(寫, 每[0]), *每字))
+        寫.筆.寫('做率', '無', 動['原字'], 東.字.replace(' ', '·'), 料.照原句(每[0]), 寫.數(量[0]), 角色='做', 依=(做, 東, _名(寫, 每[0]), *每字))
         寫.筆.寫('做流', '無', 動['原字'], 東, *(('外', 箱) if 方 == '進' else (箱, '外')), 角色='流進' if 方 == '進' else '流出', 依=(做,))
         寫.每過 = True
     else:
@@ -117,7 +117,7 @@ def 記流(寫, 誰或什麼) -> bool:
     寫.筆.用到('動作', int(動['位']), int(動['位']) + len(動['原字']))
     for 位, 字 in 小:
         寫.筆.用到('往哪裡流', 位, 位 + len(字))
-    寫.用字(('into', 'out', 'of', 'in', 'from', 'are', 'is', 'were', 'was', 'will', *查.用處的字('每一個')), '往哪裡流')
+    寫.用字(('into', 'out', 'of', 'in', 'from', 'after', 'are', 'is', 'were', 'was', 'will', *查.用處的字('每一個')), '往哪裡流')
     return True
 
 def _動詞(w: str) -> str:
@@ -148,6 +148,23 @@ def _兩條管子(句: str, 行: list) -> list:
         return []
     return 寫(句, *([f"The {w} {管子['原形']} {單}", (迄, 頭數), (int(n['位']), int(n['位']) + len(n['原字'])), ' ', (尾, len(句) - 1)] for (w, 管子), (n, _) in zip(管, sorted(量, key=lambda x: int(x[0]['位'])))))
 
+def _空桶(句: str) -> list:
+    import 基本
+    import 螺旋語 as 語
+    from .多久到幾公升 import 每多久
+    from 拆兩句 import 寫
+    if not 每多久(句):
+        return []
+    行 = 基本.讀(句)
+    詞 = {d['號']: d for d in 語.取欄(行, '詞') if d['位']}
+    空的 = [m for m in 語.取欄(行, '修') if m['位'] and '裡面沒東西' in 查.字的用處(m['修']) and (m['號'] in 詞) and (int(詞[m['號']]['位']) == int(m['位']) + len(m['修']) + 1)]
+    冠們 = [n for n in 語.取欄(行, '數') if 空的 and n['跟'] == 空的[0]['號'] and 查.數是(n, '一個') and (int(n['位']) + len(n['原字']) + 1 == int(空的[0]['位']))]
+    if len(空的) != 1 or len(冠們) != 1:
+        return []
+    桶, 冠 = (詞[空的[0]['號']], int(冠們[0]['位']))
+    起 = int(桶['位'])
+    return 寫(句, ['A ', (起, 起 + len(桶['原字'])), ' is empty.'], [*([(0, 冠), 'the '] if 冠 else ['The ']), (起, len(句))])
+
 def 拆(句: str) -> list:
     import 基本
     import 螺旋語 as 語
@@ -159,6 +176,8 @@ def 拆(句: str) -> list:
     if (半 := 另一半沒說多快(句)):
         起 = len(句) - len(半)
         return 寫(句, [(0, 句.rindex(' ', 0, 起 - 1))], [(起, len(句) - 1)])
+    if (空 := _空桶(句)):
+        return 空
     if ' at ' not in 句:
         return []
     行 = 基本.讀(句)
@@ -236,10 +255,41 @@ def 另一半沒說多快(句: str) -> str:
             return f'{後[0].upper()}{後[1:]}.'
     return ''
 
+def _自己有主詞(句: str) -> bool:
+    import 基本
+    import 螺旋語 as 語
+    行 = 基本.讀(句)
+    詞 = {d['號']: d for d in 語.取欄(行, '詞') if d['位']}
+    動 = {d['號']: d for d in 語.取欄(行, '動') if d['位']}
+    return any((r['號'] in 動 and r['誰'] in 詞 and (r['角色'] == '主') and (int(詞[r['誰']]['位']) < int(動[r['號']]['位'])) for r in 語.取欄(行, '角')))
+
+def _本來是空的(句: str) -> list:
+    import 基本
+    import 螺旋語 as 語
+    from 拆兩句 import 寫
+    行 = 基本.讀(句) if len(句.split()) <= 8 else []
+    動 = [d for d in 語.取欄(行, '動') if d['位']]
+    if len(動) != 1:
+        return []
+    起, 用, 是 = (int(動[0]['位']), 查.字的用處(動[0]['原形']), 'was' if 動[0]['時態'] == '過去' else 'is')
+    if '起頭' in 用 and any((m['號'] == 動[0]['號'] and '裡面沒東西' in 查.字的用處(m['修']) for m in 語.取欄(行, '修'))):
+        return 寫(句, [(0, 起), 是, (起 + len(動[0]['原字']), len(句))])
+    水 = {d['號'] for d in 語.取欄(行, '詞') if 'liquid' in d['屬於'].split()} & {d['號'] for d in 語.取欄(行, '提到') if d['怎麼'] == '沒有'}
+    if 動[0]['原形'] in ('have', 'contain', 'hold') and any((r['號'] == 動[0]['號'] and r['角色'] == '受' and (r['誰'] in 水) for r in 語.取欄(行, '角'))):
+        return 寫(句, [(0, 起), 是 + ' empty.'])
+    return []
+
 def 又拆(句: str) -> list:
     import 數詞
     from 拆兩句 import 寫
     字 = 句.split(' ', 2)
     if len(字) == 3 and 字[0] == 'A' and (字[1] in 數詞.第幾) and 率們(句):
         return 寫(句, ['The ', (2, len(句) - 1)])
-    return 拆(句)
+    if (出 := (_本來是空的(句) or 拆(句))):
+        return 出
+    for w in 查.用處的字('接兩件事'):
+        前, 有, 後 = 句.partition(f' {w} ')
+        if 有 and 率們(前 + '.') and 率們((新 := f'{後[0].upper()}{後[1:]}')) and _自己有主詞(新):
+            起 = len(句) - len(後)
+            return 寫(句, [(0, len(前.rstrip(',')))], [後[0].upper(), (起 + 1, len(句) - 1)])
+    return []

@@ -365,6 +365,9 @@ def 讀全(行們們: list) -> list:
         那群 = [d for d in 語.取欄(有一群.讀全(行們們), '有') if 首 and d['名'] == 首[0]['名'] and (d['值'] == 首[0]['值'])]
         if len(那群) == 1 and any((d['從'] == '群1' and '/' in d['值'] and (d['句'] != 首[0]['句']) and (d['樣'] in {m['修'].lower() for m in 語.取欄(行們們[int(那群[0]['句']) - 1], '修') if m['號'] == 那群[0]['號'].split('@')[0]}) for d in 語.取欄(行們, '份'))):
             raise 不歸我('說的那個數是其中一份')
+        句 = {d['號']: d['句'] for d in 語.取欄(行們, '份')}
+        if any((d['從'] in 句 and 句[d['從']] == d['句'] and _一起做(料們[int(d['句']) - 1]) for d in 語.取欄(行們, '份'))):
+            raise 不歸我('兩種一起做同一件事，不是一份裡再分')
         return 行們
     except 不歸我:
         return []
@@ -373,8 +376,35 @@ def 讀全(行們們: list) -> list:
     except 不懂 as e:
         return [語.行('不懂', '群和份', str(e), '')] if _歸我(料們) else []
 
+def _一起做(料) -> bool:
+    有數 = {n['跟'] for n in 料.全部('數') if _整數(n['值']) and n['怎麼跟'] == '幾個'}
+    return any((len({r['誰'] for r in 料.全部('角', 號=v['號']) if r['角色'] == 色} & 有數) > 1 for v in 料.動們 for 色 in ('主', '受')))
+
 def _歸我(料們) -> bool:
     return any(((n['怎麼跟'] in ('其中', '幾成') or n['乘'] or '/' in n['值']) and ':' not in n['原字'] for 料 in 料們 for n in 料.全部('數'))) or any((料.句裡有('其餘') or 料.全部('角', 角色='除外') for 料 in 料們))
+
+def _幾種一起做(料: 看) -> bool:
+    for v in 料.動們:
+        們 = [n['值'] for h in 料.誰(v['號'], '主') for n in 料.數.get(h, []) if n['怎麼跟'] == '幾個']
+        if 料.類.get(v['號']) != '有' and len(們) > 1 and any(map(_整數, 們)):
+            return True
+    return False
+
+def _各做各的(料: 看, 後: 看) -> bool:
+    from 大類小類 import 是一種
+
+    def 做(料):
+        出 = {}
+        for v in 料.動們:
+            if 料.類.get(v['號']) in ('有', '是') or v['情形'] != '發生':
+                continue
+            什麼 = {料.名(x) for 角 in ('受', '處', '到', '為') for x in 料.誰(v['號'], 角)} - {''}
+            出.setdefault(v['原形'], []).extend(((h, 料.名(h), 什麼) for h in 料.誰(v['號'], '主') if any((n['怎麼跟'] == '幾個' and _整數(n['值']) for n in 料.數.get(h, [])))))
+        return 出
+    甲, 乙 = (做(料), 做(後))
+    if 料 is 後 and any((人 == 人二 and h != h二 for 們 in 甲.values() for h, 人, _ in 們 for h二, 人二, _ in 們)):
+        return True
+    return any((人 == 人二 and 料 is not 後 and 什麼 and 什麼二 and (not 什麼 & 什麼二) and (not any((是一種(b, a) for a in 什麼 for b in 什麼二))) for 動 in {*甲} & {*乙} for h, 人, 什麼 in 甲[動] for h二, 人二, 什麼二 in 乙[動]))
 
 def _讀(料們: list) -> list:
     有 = [{**d, '號@': d['號'].split('@')[0]} for 料 in 料們 for d in 語.取欄(有一群.一句(料, 料.k), '有') if not d['單位']]
@@ -385,6 +415,8 @@ def _讀(料們: list) -> list:
     份原 = [(料, x) for 料 in 料們 if 料.k not in 都們 for x in _份們(料)]
     if not [1 for _, x in 份原 if x[1] not in ('其餘', '空')] and (not any((d['情形'] == '有' for d in 有[1:]))):
         raise 不歸我('沒有說裡面的幾份')
+    if any((_幾種一起做(料) for 料 in 料們[1:])):
+        raise 不歸我('兩種一起做，各有幾個，歸事實表加起來')
     if any((料.有字 & {'ratio'} or any((料.卡[h].get('原形') == 'ratio' for h in 料.卡)) for 料 in 料們)):
         raise 不歸我('講的是比例，歸比例')
     if any((n['乘'] and n['怎麼跟'] == '其中' and (料.字(n['跟']).lower() == 'what') for 料 in 料們 for n in 料.全部('數'))):
@@ -403,6 +435,8 @@ def _讀(料們: list) -> list:
     群 = _整群(料們, 有, 份原)
     gk = int(群['句'])
     群料 = 料們[gk - 1]
+    if any((_各做各的(群料, 料) for 料 in 料們[gk - 1:])):
+        raise 不歸我('兩群各做各的，不是一群裡的一份')
     if any((int(d['位']) + len(d['原字']) + 1 == int(群['數位'].split('@')[0]) for d in 群料.全部('用處', 哪種='其餘') if d['位'])):
         raise 不懂(f"{群['值']} 是剩下的那些，一共幾個要倒推")
     from 常識 import 結果

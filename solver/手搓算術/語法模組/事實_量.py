@@ -398,6 +398,10 @@ def 盒外的也算(人, 物, 有們, 看) -> list:
     細 = [o for o in 有們 if o in 看.提過 and o != 物 and 看.叫(o).lower().endswith(名) and (' of ' not in 看.叫(o))]
     if any((f[0] == '比物' and 'x' in map(str, f) and {*map(str, f[3:7])} & {*細} for f in (看.換(g, 看.帳.填) for g in [*看.帳.事實, *看.同問]))):
         return []
+    批 = lambda o: {g[1].partition('裡')[0] if g[0] in ('量', '移轉') and '裡' in g[1] else '' for g in 看.事們 if (人, o) in 看.帳格(g)}
+    批們 = [批(o) for o in (物, *細)]
+    if 裡 and 細 and all((len(x) == 1 and x != {''} for x in 批們)) and (len(set.union(*批們)) == len(批們)):
+        return [物, *細]
     先 = lambda o: next((g[1].split('.')[0] for g in 看.事們 if (人, o) in 看.帳格(g)))
     return [物, *細] if 裡 and 細 and all((o in (f'{物}散', f'{物}另') or 先(o) in 裡 for o in 細)) else []
 

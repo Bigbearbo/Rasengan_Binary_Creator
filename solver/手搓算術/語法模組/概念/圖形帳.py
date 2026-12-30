@@ -313,6 +313,21 @@ class _塊:
         a, b = self.要('長', '寬')
         return 2 * (a + b)
 
+def 是什麼形(字: str) -> str:
+    return _形的(字)
+
+def 說到邊(字們) -> bool:
+    return bool(_表()['邊'] & {*字們})
+
+def 說拿掉或剩下(字們) -> bool:
+    return bool((_表()['拿掉'] | _表()['剩下']) & {*字們})
+
+def 多大一塊(形: str, **格) -> F:
+    塊 = _塊(形, '')
+    for 哪, v in 格.items():
+        塊.記(哪, F(v))
+    return 塊.面積()
+
 def _讀(句們: list) -> tuple:
     表 = _表()
     塊們, 帳 = ([], {'幾成': None, '錢': None, '升': [], '拿掉': None, '東西': set(), '缺口': F(0), '圈': None, 'π': None})

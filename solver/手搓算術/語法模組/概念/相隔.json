@@ -81,7 +81,9 @@
   "take"
  ],
  "碰面": [
-  "meet"
+  "meet",
+  "touch",
+  "collide"
  ],
  "追上": [
   "catch",
@@ -90,6 +92,9 @@
  "問碰面": [
   "meet",
   "meets",
+  "touch",
+  "collide",
+  "side by side",
   "pass each other",
   "cross paths",
   "catch",

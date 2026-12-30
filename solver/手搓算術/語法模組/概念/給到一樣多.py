@@ -18,6 +18,9 @@ def _表() -> dict:
         return 式
     return {'齊': [re.compile(f"(?P<前>.+?),? {d['接']} {攤(x)}(?: again)?[.?]") for x in d['齊']] + [re.compile(f"(?P<前>.+?),? {攤(d['弄成'])}[.?]")], '齊於': re.compile(f"(?P<前>.+?),? {d['接']} {攤(d['齊於'])}[.?]"), '看': re.compile(d['看'])}
 
+def 結尾一樣多(句: str) -> str:
+    return next((m['前'].rstrip(' ,') for 式 in _表()['齊'] if (m := 式.fullmatch(句.replace('?', '.')))), '')
+
 def _讀(句: str) -> dict:
     import 接基本行
     import 螺旋語 as 語

@@ -127,6 +127,8 @@ def _換(題: str) -> str:
     非 = '(?!(?:are|is|were|was|remain|remains|remained|stay|stayed|still|of)\\b)'
     q = re.match(f"How many (?P<物>[a-z]+(?: {非}[a-z]+){{0,2}})(?: of (?P<質>[a-z ]+?))? (?:still )?(?P<動>{'|'.join(sorted({'are', 'is', 'were', 'was', 'stay', 'stayed', 'remain', 'remained', 'remains', *map(re.escape, 在)}, key=len, reverse=True))})\\b(?P<後>[^?]*)\\?$", 問)
     不在 = '|'.join(載入.表('份與整體.json')['不在了'])
+    if q and 詞形.動詞原形(q['動']) in ('come', 'arrive', 'go', 'enter', 'join', 'visit', 'attend', 'gather') and any((re.search('\\d', x) and q['動'] not in x for x in 身)):
+        return 題
     if q and re.match(f' (?:{不在})\\b', q['後']):
         return 題
     if not q or re.match('(?i)(?:more|fewer|less)\\b', q['物']) or any((re.search(f'(?i)\\b{re.escape(w)}\\b', q['後']) for w in 載入.表('概念/一開始有幾個.json')['問一開始'])):

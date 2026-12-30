@@ -195,6 +195,9 @@ def 每一下(題: str) -> str:
     if not 句 or not 問.endswith('?') or (not m) or re.fullmatch(_時() + '|one|of', m['事'].lower()) or _有('看不懂', 身) or _有('看不懂', 問):
         return 題
     事 = m['事'].lower()
+    from 詞網帳 import wn
+    if not wn.synsets(事, 'n') and (not wn.synsets(事, 'v')):
+        return 題
     if re.search(f'(?i)\\bhow many (?:more )?{事}s?\\b.*\\bcan\\b|\\bcan\\b.*\\b(?:make|do|buy|cast|use)\\b', 問):
         return 題
     起 = 每 = 次 = 到 = ''
@@ -262,6 +265,8 @@ def 過那麼久(題: str) -> str:
     if _問本來.search(問):
         return 題
     if not 句 or not 問.endswith('?') or _有('看不懂', 身) or _有('看不懂', 問) or _有('問動了', 問) or (len(做和休息.誰們(身)) > 1) or (not re.search('(?i)\\bhow (?:much|many)\\b.*\\b(?:in|has|have|left|contains?|holds?|there|present|remain)\\b|\\bhow (?:tall|long|high|deep|heavy|wide) (?:is|are|was|were|will)\\b', 問)) or re.search('(?i)\\b(?:flow|leak|drip|go|come|pour|run|get|gain|lose|enter|escape)(?:e?s|ed|ped)?\\b|\\b(?:went|came|ran|got|lost)\\b', 問) or re.search('(?i)\\b(?:closed|shut|plugged|blocked|broken|turned off|switched off)\\b', 身):
+        return 題
+    if __import__('概念.多久到幾公升', fromlist=['問']).問流了多少(問):
         return 題
     整 = f'{身} ❓ {問}'
     起, 久, 變, 單們, 時們 = ('0' if re.search('(?i)\\b(?:is|was|starts?|started|an|the|begins?) (?:\\w+ )?empty\\b', 身) else '', '', [], set(), set())

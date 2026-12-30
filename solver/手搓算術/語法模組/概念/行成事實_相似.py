@@ -52,7 +52,7 @@ class _走:
         self.字 = 切詞(self.筆)
         self.名詞 = {int(d['位']): d for d in 語.取欄(基本.讀(句), '詞') if d['位']}
         self.圖們, self.量們, self.倍們, self.看過, self.用數, self.待 = ([], [], [], [], [], [])
-        self.似 = self.對應 = self.比 = self.倍數名 = self.放大後 = self.懸 = self.兩個的 = False
+        self.似 = self.對應 = self.比 = self.倍數名 = self.放大後 = self.懸 = self.兩個的 = self.光說乘 = False
         self.放大, self.首格, self.等名, self.現圖, self.格 = (0, '', None, None, '')
         self.有影 = any((w.低 in _格 and _格[w.低] == '影長' for w in self.字))
         i = self._誰畫的()
@@ -243,6 +243,7 @@ class _走:
             pass
         elif 低 in 大小:
             self.倍數名 |= 低 == 'multiplied'
+            self.光說乘 |= 低 == 'multiplied'
             self.放大 = 1 if 低 in 集['放大'] else -1
             if 低.endswith('s') and len(self.圖們) == 1:
                 誰 = self.圖們.pop()
@@ -355,6 +356,8 @@ def _寫(走: _走) -> list:
     變, 倍 = (bool(走.放大 or (倍們 and 倍們[0][3] == '變')), 倍們[0] if 倍們 else None)
     甲 = 乙 = None
     if 變:
+        if 走.光說乘 and (not (走.首格 or (單 and 單[0].頭 in 集['圖形']))):
+            return []
         if len(圖們) > 1 or 群 or (not (走.首格 or 量們 or (單 and 單[0].頭 in 集['圖形']) or 走.倍數名 or (走.放大 > 0 and (not 單)))):
             return []
         甲, 乙 = (名(單[0]) if 單 else 它(), '另一個')

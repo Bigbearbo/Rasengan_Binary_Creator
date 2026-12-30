@@ -34,7 +34,9 @@
   "does not run",
   "rests",
   "stays closed",
-  "takes a break"
+  "takes a break",
+  "is off",
+  "does nothing"
  ],
  "休息在後": [
   "takes",

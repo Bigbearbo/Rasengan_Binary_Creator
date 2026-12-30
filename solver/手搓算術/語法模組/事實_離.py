@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 from fractions import Fraction as F
-from 事實種類 import 一種, 分不清, 只算到一份, 性質, 登記, 題目沒說
+from 事實種類 import 一種, 分不清, 只算到一份, 性質, 拿, 登記, 題目沒說
 _無 = '無'
 
 def _路(看) -> list:
@@ -108,7 +108,7 @@ class 離(一種):
         return []
 
     def 沒算到(self, f, 要, 看):
-        if 要[0] in ('做量', '做率') and (not any((g[1] == f[1] for h in 看.帳.事實 if h[0] == '去回' for g in _接得上(看, 看.換(h, 看.帳.填))))):
+        if 要[0] in ('做量', '做率') and (not 拿('做量').扣過路長(看)) and (not any((g[1] == f[1] for h in 看.帳.事實 if h[0] == '去回' for g in _接得上(看, 看.換(h, 看.帳.填))))):
             return '說了離多遠，走的是不是這段路沒說'
         return None
 

@@ -368,6 +368,8 @@ def _每一個(盤, s, 底號, 物號, n) -> None:
         raise 不懂(f'{底} 前面說的不是 {幾} 個')
     if (這 := (frozenset(s.修(底號)) - _不分, 物, s.修(物號), n)) in 盤.每.get(底, []):
         return
+    if any((甲[1] == 物 and 甲[3] != n and (甲[0] == 這[0]) and (甲[2] <= s.修(物號) or s.修(物號) <= 甲[2]) for 甲 in 盤.每.get(底, []))):
+        raise 不懂(f'每個 {底} 裡幾個 {物} 說了兩種')
     盤.每.setdefault(底, []).append(這)
     for x in 們:
         盤.新(物, s.修(物號), n, x)

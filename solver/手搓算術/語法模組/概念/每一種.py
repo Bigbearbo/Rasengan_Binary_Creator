@@ -478,7 +478,7 @@ def _走的(求, 路們) -> int:
     return 幾
 
 def _各挑的(夾, 做們) -> int:
-    數的 = dict((x.split('=', 1) for x in (夾.問('', '數了哪些東西')[0] or '').split('、') if x))
+    數的 = dict((x.split('=', 1) for x in (夾.問('各挑一個', '數了哪些東西')[0] or '').split('、') if x))
     if 做們 or 夾.問('', '還說了幾句別的')[0] != '1' or len(數的) < 2 or (not all(數的.values())) or {*數的} & ({'dollar', 'cent'} | 查.用處的字('一段時間')):
         raise ValueError('各從哪幾樣裡面挑，沒讀到')
     幾 = 1

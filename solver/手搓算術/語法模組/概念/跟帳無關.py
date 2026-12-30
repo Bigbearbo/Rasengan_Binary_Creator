@@ -140,7 +140,8 @@ def _旁枝們(句: str, 別處: str) -> list:
         頭 = t.head
         if 頭.pos_ == 'NOUN' and ({'時間', '錢', '度量'} & {*型別(頭.text.lower())} or (t.dep_ != 'appos' and any((c.dep_ == 'det' and c.text.lower() in ('the', 'these', 'those') for c in 頭.children)))):
             continue
-        if t.text.lower() in 不能拿 or 段[0].text.lower() in 不能拿:
+        同句又說 = t.text.lower() == 'of' and 段[-1].pos_ == 'NOUN' and (sum((x.text == 段[-1].text and x.head.text.lower() == 'of' for x in t.doc)) > 1)
+        if not 同句又說 and (t.text.lower() in 不能拿 or 段[0].text.lower() in 不能拿):
             continue
         if any((x.text.lower() == 'back' for x in 段)) and 別 & {'back', 'return'}:
             continue

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 import re
 import 數詞
-from 基本.查 import 字式
+from 基本.查 import 字式, 用處的字
 _數 = '(?:\\d[\\d,.]*|' + '|'.join(sorted(數詞.個, key=len, reverse=True)) + ')'
 _時 = f"{_數} (?:more )?{字式('一段時間')}s?"
 _要 = '(?:(?:still )?(?:needs?|needed|has|have|had|wants?|wanted|plans?|planned|hopes?|is supposed|are supposed) to|must)'
-_要做 = re.compile(f"^(?P<誰>[A-Z][\\w' ]*?) {_要} (?P<動>[a-z]+) (?P<數>{_數}) (?P<物>[a-z]+(?: [a-z]+)?)\\b")
+_要做 = re.compile(f"^(?P<誰>[A-Z][\\w' ]*?) {_要} (?P<動>[a-z]+) (?P<數>{_數}) (?P<物>[a-z]+(?: (?!(?:this|next)\\b)[a-z]+)?)\\b")
 _要錢 = re.compile(f"^(?P<誰>[A-Z][\\w' ]*?) (?:still )?(?:needs?|needed|wants?|wanted) (?P<數>{_數}) (?P<物>[a-z]+)\\b")
 _幾頁的書 = re.compile(f'\\b(?:an?|the|his|her|A|The|His|Her) (?P<數>{_數})[- ]page (?P<書>[a-z]+)\\b')
 _有得做 = re.compile(f"^(?P<誰>[A-Z][\\w' ]*?) (?:still )?(?:has|have|had) (?P<數>{_數}) (?P<物>[a-z]+(?: [a-z]+)?) to (?P<動>[a-z]+)\\b")
@@ -231,7 +231,11 @@ def 照題(題: str) -> str:
         動 = q.groupdict().get('動') or 要['動']
         手上 = any((re.search(f"\\b(?:has|have|had) (?:already )?{_數} (?:[a-z]+ )?{re.escape(q['物'].split()[-1])}", s) for s in 身))
         if 同樣 and 動 == 要['動'] and (not (手上 and (not q.groupdict().get('動')))):
-            換 = f"How many more {q['物']} does {要['誰']} need to {動}{q['時'] or ''}?" if _是長度(q['物']) else f"How many {q['物']} are left to {動}{q['時'] or ''}?"
+            誰 = 要['誰']
+            做的人 = {n['誰'] for s in 身 if s != 要.string and (n := _做了.match(s)) and _同動(n['動'], 要['動'])}
+            if len(做的人) == 1 and (' ' not in 誰 and _單數(誰.lower()) != 誰.lower() or 誰.split()[0].lower() in 用處的字('每一個') | {'all'}) and ((他 := next(iter(做的人))) != 誰) and _名們(他) and (not _名們(他) & _名們(誰)):
+                身, 誰 = ([s.replace(f'{誰} ', f'{他} ', 1) if s == 要.string else s for s in 身], 他)
+            換 = f"How many more {q['物']} does {誰} need to {動}{q['時'] or ''}?" if _是長度(q['物']) else f"How many {q['物']} are left to {動}{q['時'] or ''}?"
             身 = [re.sub('(?<=[a-z]) already (?=[a-z]+ed |[a-z]+ )| so far(?=\\.)', lambda m: ' ' if 'already' in m[0] else '', s) for s in 身]
     新 = ' '.join([*身, 換])
     return 新 if 新 != ' '.join(題文正規.切句(題)) else 題

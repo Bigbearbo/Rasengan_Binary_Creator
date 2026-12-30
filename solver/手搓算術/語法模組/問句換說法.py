@@ -52,6 +52,21 @@ def _差多少錢(句, 描述們):
     if (m := re.fullmatch(f"({_主}) (?:still )?(needs?|needed|(?:needs?|has|have) to (?:save|earn|raise|make|collect)) x(?: more)?( to [a-z' ]+)?\\.", 句)) and any((re.search('\\$\\d|\\d dollars', s) and re.search('\\b(?:needs?|needed|wants?|goal|must|has to)\\b', s) for s in 描述們)) and (not re.search('\\bper\\b|\\beach\\b', ' '.join(描述們))):
         yield (f"{m[1]} {m[2]} x more dollars{m[3] or ''}.", '還差的是錢')
 
+def _中文能買(句, _):
+    if 句.isascii():
+        return
+    import 接基本行
+    import 螺旋語 as 語
+    from 基本.中文.斷 import 表
+    行 = 接基本行.基本行(句)
+    類 = {c['號']: c['類'] for c in 語.取欄(行, '類')}
+    買 = [d for d in 語.取欄(行, '動') if 類.get(d['號']) == '用錢換進來' and d['情形'] == '能']
+    if len(買) != 1 or len([n for n in 語.取欄(行, '數')]) != 1:
+        return
+    起 = min((int(d['位']) for d in 語.取欄(行, '字') if int(d['位']) < int(買[0]['位']) and ({'情形', '還不會的'} & {*d['級'].split('、')} or d['原字'] in 表['上下限'].split())), default=None)
+    if 起 is not None:
+        yield (句[:起] + 句[int(買[0]['位']):], '問的是要買多少')
+
 def _要做(句, 描述們):
     if (m := re.fullmatch(f"({_主}) (?:needs? to|has to|have to|must|should|can|could|is able to|are able to|wants? to|plans? to) ([a-z]+) ({_物}|x)(| for [a-z' ]+| to [A-Z][a-z]+)\\.", 句)):
         能 = bool(re.search(' (?:can|could|is able to|are able to) ', 句[:m.start(2)]))
@@ -227,6 +242,10 @@ def _比另一個(句, 描述們):
     if 自 in 名們 and len(別) == 1:
         yield (f"{m['誰']} {m['述']} than {('' if 別[0][0].isupper() else 'the ')}{別[0]}.", f'前面只有兩個，跟 {別[0]} 比')
 
+def _跟另一件事比(句, _):
+    if (m := re.fullmatch('(?P<誰>.+?) (?P<動>[a-z]+) (?P<後>x (?:more|fewer) [a-z ]+? than) (?P<底>[a-z]+)\\.', 句)) and (原 := 詞形.動詞原形(m['動'])) and (m['動'] == 詞形.同形(原, '過')) and (詞形.動詞原形(m['底']) == m['底'] != 原):
+        yield (f"{m['誰']} {m['動']} {m['後']} {(m['誰'][0].lower() + m['誰'][1:] if m['誰'].startswith('The ') else m['誰'])} {詞形.同形(m['底'], '過')}.", 'than 後面是他做的另一件事')
+
 def 多做幾個(句: str, 問: str, 帳) -> str:
     多 = {'more', 'fewer', 'less'}
     字 = 句.rstrip('.').split()
@@ -298,7 +317,7 @@ def 換們(句: str, 描述們=()) -> list:
     待 = [(句, '')]
     while 待:
         這, 因 = 待.pop(0)
-        for 換 in (_同義, _全部那幾個, _省掉的東西, _大家, _點名的幾個人, _到最後, _剩, _還是他的, _裝不進去的, 裝滿幾個, _照那個快慢, _比另一個, _沒走的, _裡面, _達標, _差多少錢, _要做):
+        for 換 in (_同義, _中文能買, _跟另一件事比, _全部那幾個, _省掉的東西, _大家, _點名的幾個人, _到最後, _剩, _還是他的, _裝不進去的, 裝滿幾個, _照那個快慢, _比另一個, _沒走的, _裡面, _達標, _差多少錢, _要做):
             for 新, 為 in 換(這, 描述們):
                 if 新 not in 見:
                     見.add(新)

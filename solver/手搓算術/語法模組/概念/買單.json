@@ -40,6 +40,8 @@
   "(?:is|are) priced at",
   "(?:is|are) sold for",
   "(?:is|are) sold at",
+  "(?:is|are) tagged at",
+  "(?:is|are) marked at",
   "goes for",
   "go for"
  ],

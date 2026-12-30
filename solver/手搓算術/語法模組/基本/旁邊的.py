@@ -44,7 +44,8 @@ def 旁邊的話(句, 文, 行們):
             出.append((段, '為了'))
     for t in 文:
         if t.text.lower() == 'after' and (t.i == 0 and t.dep_ in ('mark', 'prep', 'advmod') and (t.head.dep_ == 'ROOT') and (t.head.pos_ in ('VERB', 'AUX')) and (t.dep_ != 'prep') and (文[1].text.lower() not in ('how', 'what', 'which')) or (any((c.dep_ == 'pobj' and c.text.lower() in ('that', 'this') for c in t.children)) and t.i + 2 < len(文))):
-            出.append(([t], '照說的先後'))
+            指 = [c for c in t.children if c.dep_ == 'pobj' and c.text.lower() in ('that', 'this')] if t.dep_ == 'prep' else []
+            出.append(([t, *指], '照說的先後'))
     寫過 = {v.i for v in 動們(文, 行們)}
     for t in 文:
         if t.pos_ in ('VERB', 'AUX') and t.i not in 寫過 and ({c.dep_ for c in t.children} <= {'mark', 'nsubj', 'punct', 'advmod'}) and any((c.text.lower() in ('as', 'than') for c in t.children)) and any((c.dep_ == 'nsubj' for c in t.children)) and (not any((c.dep_ == 'neg' for c in t.children))) and (文法部件._原(t.text) == 'do' or any((文法部件._原(a.text) == 文法部件._原(t.text) for a in t.ancestors))):

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import 單位換算
 import 詞形
-from 基本.查 import 動作類
+from 基本.查 import 動作類, 用處的字
 from 移轉讀者 import 切詞
 from 讀者寫行 import 一句
 字表 = {k: frozenset(v) if isinstance(v, list) else v for k, v in json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8')).items()}
@@ -36,7 +36,7 @@ def 讀(句: str) -> list:
     if len(前) < 2 or len(前) > 4 or any((not w.isalpha() for w in 前)):
         return []
     動 = 前[-1]
-    剪, 用 = (_原(動) in 字表['剪'], _原(動) in 字表['用掉'])
+    剪, 用 = (_原(動) in 字表['剪'], _原(動) in 用處的字('切下來用掉'))
     if not (剪 or 用) or any((w.低 in 字表['不是真的做'] for w in 前[:-1])):
         return []
     if 後 and 後[0].低 in 字表['掉']:

@@ -211,7 +211,7 @@ class 比較(一種):
             別 = 看.哪天(要) - {日} if 日 else set()
             if 日 and len(別) != 1:
                 raise 分不清('兩邊各是哪一天，沒說清楚')
-            a, b = (看.那筆的數(_那次(x, 物, 哪件, 看, d)) for x, 哪件, d in ((甲, 動, next(iter(別), '')), (乙, 性質(要).get('乙事', 動), 日)))
+            a, b = (str(g[6]) if (g := _那次(x, 物, 哪件, 看, d))[0] == '做量' else 看.那筆的數(g) for x, 哪件, d in ((甲, 動, next(iter(別), '')), (乙, 性質(要).get('乙事') or 性質(要).get('底事') or 動, 日)))
         elif 甲 == 乙 and 性質(要).get('底時') == '最初':
             if not (格 := 看.格們(甲, 物)):
                 return (None, f'表上沒有 {看.叫(甲)} 的 {看.叫(物)}')
@@ -287,6 +287,10 @@ def _那次(人, 物, 動, 看, 日=''):
     中 = [g for g in 看.搬的們() if 人 in g[3:5] and 看.同類(物, [g[5]]) and (看.動詞(g) == 看.原形(動))]
     if not 中 and __import__('文法部件').動型(看.原形(動))[0] == '拿到':
         中 = [g for g in 看.搬的們() if g[4] == 人 and g[3] != '外' and 看.同類(物, [g[5]]) and (__import__('文法部件').動型(看.原形(看.動詞(g)))[0] == '交出去')]
+    if not 中:
+        import 詞形
+        名 = 詞形.單(看.叫(物))
+        中 = [g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[0] == '做量' and g[3] == 人 and (看.原形(g[4].split('·')[0]) == 看.原形(動)) and (詞形.單(str(g[5]).split('·')[-1]) == 名.split()[-1])]
     if 日:
         句們 = dict(看.帳.提到們)
         中 = [g for g in 中 if any((日 in x.字.lower().split() for x in 句們.get(int(g[1][1:].split('.')[0]), ())))]

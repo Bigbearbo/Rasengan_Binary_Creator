@@ -121,6 +121,12 @@ def _問錢名詞(身文: str, 問: str) -> str:
         return f"How much money {助} {主} have {('left' if m['修'] and m['修'].strip() == 'remaining' else 'now')}?"
     return f"How much {助} {主} spend{(' in total' if m['修'] else '')}?"
 
+def _付了錢(身: list) -> bool:
+    import 接基本行
+    import 螺旋語 as 語
+    動們 = {d['原形'] for 句 in 身 for d in 語.取欄(list(接基本行.基本行(句)), '動')}
+    return not 動們 & {'return', 'refund', 'lend', 'borrow', 'owe', 'repay'} and (not any(('back' in 句.lower().split() for 句 in 身)))
+
 def 平常問(題: str) -> str:
     import 題文正規
     if re.search('[\\u4e00-\\u9fff]', 題):
@@ -143,6 +149,8 @@ def 平常問(題: str) -> str:
         return f'{身文} {換問}'
     for 式, 樣 in _字()['平常問']:
         if not (m := re.match(式, 問)):
+            continue
+        if ' back' in 問 and 'change' in 樣 and (not _付了錢(身)):
             continue
         格 = {k: v or '' for k, v in m.groupdict().items()}
         if 格.get('動式'):

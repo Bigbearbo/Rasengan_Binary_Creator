@@ -1,51 +1,11 @@
 {
  "說明": "概念/收費.py 用的字（視窗opus2號 2026-12-30）。收費的動詞＝後面接的錢是店家收的；進場＝for 或 to 後面接這些，是只收一次的；一次＝整筆只收一次的說法；放在中間＝兩筆錢中間可以有的小字，不改變意思；不是平常的＝有這些字就不歸這裡（前幾個一種價、買多少送、打折）。",
- "收費的動詞": [
-  "charges?",
-  "charged",
-  "costs?",
-  "is",
-  "was",
-  "asks? for",
-  "asked for",
-  "collects?",
-  "requires?",
-  "bills?"
- ],
  "換成收": [
   "asks? for",
   "asked for",
   "collects?",
   "requires?",
   "bills?"
- ],
- "包後面的價": [
-  "for",
-  "at",
-  "and cost",
-  "that cost",
-  "costing",
-  "priced at",
-  "which cost",
-  "and each [a-z]+ costs"
- ],
- "一包一包賣": [
-  "come",
-  "are sold",
-  "are packed",
-  "are packaged",
-  "sell"
- ],
- "開價": [
-  "charges?",
-  "charged",
-  "costs?"
- ],
- "價": [
-  "costs?",
-  "is",
-  "was",
-  "adds"
  ],
  "進場": [
   "enter",
@@ -95,25 +55,6 @@
   "one time",
   "once",
   "in advance"
- ],
- "放在中間": [
-  "then",
-  "also",
-  "an?",
-  "another",
-  "extra",
-  "additional",
-  "further",
-  "only",
-  "just",
-  "it",
-  "they",
-  "charges?",
-  "costs?",
-  "adds?",
-  "flat",
-  "fixed",
-  "base"
  ],
  "不是平常的": [
   "first",

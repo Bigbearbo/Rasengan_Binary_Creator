@@ -7,6 +7,9 @@ _剪 = {'separate.v.02', 'remove.v.01', 'cut.v.01'}
 _接 = {'attach.v.01', 'connect.v.01', 'add.v.01', 'join.v.04'}
 _離開 = {'off', 'away', '掉', '走', '去'}
 
+def 是在剪(原形: str) -> bool:
+    return bool(_動的上層(原形, 4)[0] & {'cut.v.01', 'separate.v.02'})
+
 def _是(查, 動, 類們: set) -> bool:
     return bool(_動的上層(動['原形'], 4)[0] & 類們)
 

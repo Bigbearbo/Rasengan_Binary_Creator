@@ -104,7 +104,7 @@ def 問的哪一種沒提過(題: str, 只看有和進出: bool=True) -> str:
     修們 += [(字表[k['誰']]['原字'].lower(), 名[r['誰']]) for r in 角 if r['角色'] == '主' and r['誰'] in 名 for k in 角 if k['號'] == r['號'] and k['角色'] == '樣' and (k['誰'] in 字表) and (字表[k['誰']]['位'] not in 用處)]
     from 基本.查 import 用處的字
     滿不滿 = {*_滿不滿()}
-    修們 = [x for x in 修們 if x[0] not in 滿不滿]
+    修們 = [x for x in 修們 if x[0] not in 滿不滿 and x[0] not in 用處的字('不是在分哪一種')]
     if not 修們:
         return ''
     幹 = lambda w: 詞形.動詞原形(w) or 詞形.幹(w) or w
@@ -118,11 +118,17 @@ def 問的哪一種沒提過(題: str, 只看有和進出: bool=True) -> str:
         核 = 修.removeprefix('un').removeprefix('non-').removeprefix('non')
         if {修, 幹(修), 核, 幹(核)} & 根們 or any((w in 根們 for w in 修.split('-'))) or re.search(f'\\d-?{re.escape(修)}\\b|\\d', 問 if f'-{修}' in 問.lower() else 修) or (修 in 用處的字('一個一個數')):
             continue
+        if _看得出來(修, 根們):
+            continue
         說過 = [行們 for 行們 in 前行 if any((d['原形'] == 物['原形'] for d in 語.取欄(行們, '詞')))]
         if not 說過 or any((_說了哪一種(行們, 物['原形'], {x[0] for x in 修們}) for 行們 in 前行)) or any((成了什麼樣.說的樣子(句) for 句 in 前)):
             continue
         return 修
     return ''
+
+def _看得出來(樣: str, 根們: set) -> bool:
+    from 常識 import 兩半
+    return any(({*動.split()} <= 根們 and (成 == 樣 or 樣 in 兩半.另一半(成) or (成 in 兩半.壞的字() and 樣 in 兩半.好的字())) for 動, 成 in {**兩半.變成(), **兩半.弄壞成()}.items()))
 
 def _滿不滿() -> list:
     import json

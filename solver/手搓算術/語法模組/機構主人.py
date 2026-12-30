@@ -320,6 +320,8 @@ def 補東西(題: str) -> str:
         for p in 位:
             if re.search(f"(?i)\\b(?:{'|'.join(分開說._裡面的是())})\\b[^,.]*\\b(?:is|was|of) \\d+$", s[:p]):
                 continue
+            if s[:p].rstrip().endswith(('%', 'percent')):
+                continue
             if re.match(',? (?:or (?:more|fewer|less)|and (?:over|under)|that|who|which)\\b', s[p:]) or re.search('(?i)\\b(?:groups?|part(?:y|ies)|famil(?:y|ies)|teams?) of \\d+$', s[:p]):
                 continue
             if (m := re.match(' (?:more|extra|new|additional)\\b', s[p:])):

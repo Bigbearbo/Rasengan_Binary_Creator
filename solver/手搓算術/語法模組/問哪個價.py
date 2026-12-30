@@ -67,7 +67,7 @@ def 讀(問: str):
         else:
             return None
         前 = ''
-    if len(向們) > 1 or len(幾) > 1 or (幾 and (幾[0] < 2 or not 物)) or (len(物) > 3):
+    if len(向們) > 1 or len(幾) > 1 or (幾 and (幾[0] < 1 or not 物)) or (len(物) > 3):
         return None
     幾 = 幾[0] if 幾 else 1
     if 向們:

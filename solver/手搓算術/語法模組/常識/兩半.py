@@ -19,6 +19,17 @@ def _好壞() -> dict:
     甲, 乙 = json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['好壞']
     return {**{w: frozenset(乙) for w in 甲}, **{w: frozenset(甲) for w in 乙}}
 
+@lru_cache(1)
+def _好和壞() -> tuple:
+    表 = json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))
+    return tuple((tuple(dict.fromkeys([*甲, *乙])) for 甲, 乙 in zip(表['好壞'], 表['只在分好壞時'])))
+
+def 好的字() -> tuple:
+    return _好和壞()[0]
+
+def 壞的字() -> tuple:
+    return _好和壞()[1]
+
 def 另一半(字: str) -> frozenset:
     from . import 結果
     return frozenset(_表().get(字.lower(), ())) | 結果.對錯的另一邊(字) | _好壞().get(字.lower(), frozenset())
@@ -53,6 +64,11 @@ def 問的是弄成的(題身: str, 問: str) -> bool:
 @lru_cache(1)
 def 變成() -> dict:
     return json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['變成']
+
+@lru_cache(1)
+def 弄壞成() -> dict:
+    表 = json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))
+    return {**{k: v for k, v in 表['變成'].items() if v in 壞的字()}, **表['弄壞成']}
 
 @lru_cache(1)
 def _成敗() -> list:

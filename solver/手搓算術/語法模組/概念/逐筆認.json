@@ -138,7 +138,7 @@
   "cheaper",
   "before",
   "sold (?!only|solely|exclusively|in|by|for)",
-  "gives? (?!(?:the|her|his|a) (?:cashier|clerk|attendant|driver|seller|vendor|owner|shopkeeper))"
+  "(?:gives?|gave|giving) (?!(?:the|her|his|a) (?:cashier|clerk|attendant|driver|seller|vendor|owner|shopkeeper))"
  ],
  "不算數": [
   "no extra",
@@ -162,6 +162,7 @@
   "spent",
   "spends?",
   "total(?:s|ed)?(?: (?:is|was|of|bill|cost))?",
+  "total (?:fare|fee|price|charge)(?: (?:is|was|came to))?",
   "bill (?:is|was|of|came to|comes to)",
   "c[oa]mes? to",
   "costs? (?:her|him|them)",
@@ -222,6 +223,18 @@
   "gets?"
  ],
  "停": [
+  "costing",
+  "carrying",
+  "back",
+  "normally",
+  "usually",
+  "regularly",
+  "originally",
+  "typically",
+  "up",
+  "into",
+  "onto",
+  "caught",
   "at",
   "for",
   "with",

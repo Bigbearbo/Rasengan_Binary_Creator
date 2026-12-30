@@ -113,17 +113,36 @@ def _各不一樣(描述們: list, 料們: list, 物: str) -> tuple:
             return (句, '每一個都不一樣多，沒有全部說')
     return ('', '')
 
+def _換了幾個人(描述們: list, 料們: list, 問: dict) -> tuple:
+    幾 = lambda 料, 號: next((int(n['值']) for n in 料['數'] if n['跟'] == 號 and n['怎麼跟'] == '幾個' and n['值'].isdigit()), None)
+
+    def 誰做(料) -> tuple:
+        詞 = {d['號']: d for d in 料['詞']}
+        動 = [d for d in 料['動'] if d['原形'] not in ('do', 'be', 'have')]
+        主 = [詞[r['誰']] for r in 料['角'] if 動 and r['號'] == 動[0]['號'] and (r['角色'] == '主') and (r['誰'] in 詞)]
+        受 = [詞[r['誰']]['原形'] for r in 料['角'] if 動 and r['號'] == 動[0]['號'] and (r['角色'] == '受') and (r['誰'] in 詞)]
+        return (動[0]['原形'], 主[0], 受[0]) if len(動) == len(主) == len(受) == 1 and 主[0]['型別'] in ('人', '動物') else ()
+    if not (q := 誰做(問)) or (n := 幾(問, q[1]['號'])) is None or any((d['型別'] == '時間' for 料 in [*料們, 問] for d in 料['詞'])) or any((u['哪種'] == '每一個' for 料 in [*料們, 問] for u in 料['用處'])):
+        return ('', '')
+    說 = [(句, 幾(料, d['號'])) for 句, 料 in zip(描述們, 料們) for d in 料['詞'] if d['原形'] == q[1]['原形']]
+    一樣 = [句 for 句, 料 in zip(描述們, 料們) if (x := 誰做(料)) and (x[0], x[1]['原形'], x[2]) == (q[0], q[1]['原形'], q[2])]
+    if len(說) == len(一樣) == 1 and 說[0][1] not in (None, 1, n):
+        return (說[0][0], f"說的是 {說[0][1]} 個 {q[1]['原字']}，{n} 個的沒說")
+    return ('', '')
+
 def 哪一句(描述們: list, 問句: str) -> tuple:
     import 接基本行
     if 接基本行.中文題(問句) or not 描述們:
         return ('', '')
     問 = _讀(問句)
+    料們 = [_讀(s) for s in 描述們]
+    if (出 := _換了幾個人(描述們, 料們, 問))[0]:
+        return 出
     物, 錢, 全 = _問的(問, 問句)
     if not 全 and (not 錢):
         return ('', '')
     if not 錢 and (句 := __import__('剪成段').沒說剪多長(描述們, 問句)):
         return (句, '剪掉多長，題目沒說')
-    料們 = [_讀(s) for s in 描述們]
     if 錢 and (not re.search('(?i)\\b(?:before|without|excluding|not including)\\b', 問句)):
         if (出 := _費用(描述們, 料們))[0]:
             return 出

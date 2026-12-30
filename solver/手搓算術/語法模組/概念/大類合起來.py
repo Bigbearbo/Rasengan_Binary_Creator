@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 import 是誰的
+import 詞形
 import 螺旋語 as 語
 from 事實種類 import 分不清, 性質, 拿, 攤
 _不合 = ('錢', '時間', '單位', '地方')
@@ -16,6 +17,7 @@ def _數過(f: list) -> str:
 
 def _裝著(字: str) -> str:
     return 字.lower().partition(' of ')[2]
+我 = '大類合起來'
 
 @lru_cache(None)
 def _有一個意思是(小: str, 大: str) -> bool:
@@ -48,6 +50,21 @@ def _併(事們: list, 小們: list, 大: str, 填: dict):
         掉 |= {f[1] for f in 們[1:]}
     return (和, 掉)
 
+def _裝別的(大: str, 小們: list, 題身: list, 帳) -> str:
+    叫 = lambda o: 帳.提過[o].字.lower()
+    裝們 = {帳.填.get(f[5], f[5]) for f in 題身 if f[0] == '率' and 帳.填.get(f[4], f[4]) == 大} | {帳.填.get(f[4], f[4]) for f in 題身 if f[0] == '量' and f[3] == 大}
+    裝們 &= {*帳.提過}
+    if not 叫(大).isascii():
+        return ''
+    裝們 = {o for o in 裝們 if 帳.提過[o].類 not in ('錢', '單位') and 叫(o) not in ('piece', 'pieces', 'item', 'items', 'one', 'ones')}
+    for o in 小們 if len(裝們) == 1 else ():
+        東西, (裝,) = (_裝著(叫(o)), 裝們)
+        if 帳.提過[裝].類 == '人' and {*__import__('文法部件').型別(詞形.幹(東西.split()[-1]) or 東西.split()[-1])} & {'人', '一群人'} if 東西 else False:
+            continue
+        if 東西 and (not {詞形.幹(w) or w for w in 東西.split()} & {詞形.幹(w) or w for w in 叫(裝).split()}) and (not 是誰的.小類(東西, 叫(裝))) and (not 是誰的.小類(叫(裝), 東西)):
+            return f'{叫(大)} 裝的是 {叫(裝)}，{叫(o)} 沒說'
+    return ''
+
 def _另外裝好的(小: str, 大: str, 題身: list, 帳) -> bool:
     import 幾個配幾個
     盒們 = {f[4]: f[1].split('.')[0] for f in 題身 if f[0] == '率' and f[5] == 大 and str(f[6]).isdigit()}
@@ -76,6 +93,8 @@ def 記(行們: list, 問行們: list) -> tuple:
             小們 = _小類們(大, [o for o in 數的 if o != 大], 帳.提過)
         except 分不清:
             continue
+        if (說 := _裝別的(大, 小們, 題身, 帳)):
+            return ([*行們, 語.行('不懂', 我, 說, '')], 問行們)
         同樣 = len(小們) == 1 and 大 not in 數的 and 帳.提過[小們[0]].字.lower().endswith(' ' + 帳.提過[大].字.lower())
         有的人 = {帳.填.get(f[3], f[3]) for f in 題身 if f[0] == '量' and f[4] in 小們}
         同樣 = 同樣 and (not any((f[0] == '移轉' and f[5] == 大 and (帳.填.get(f[4], f[4]) in 有的人) for f in 題身)))
@@ -126,7 +145,7 @@ def _整群做事(行們: list) -> list:
     return [d for d in 語.取欄(行們, '詞') if d['單複'] == '多' and d['號'] in 指前 & 主 - 有數]
 
 def _一起說的(行們: list, 們: list) -> str:
-    主 = {d['誰'] for d in 語.取欄(行們, '角') if d['角色'] == '主'}
+    主 = {d['誰'] for d in 語.取欄(行們, '角') if d['角色'] == '主' or d['依據'] == '被動的主詞'}
     if any((d['號'] in 主 and d['位'] == '0' and (d['原字'] == 'They') for d in 語.取欄(行們, '代'))):
         return 'They'
     詞 = {d['號']: d for d in 語.取欄(行們, '詞')}

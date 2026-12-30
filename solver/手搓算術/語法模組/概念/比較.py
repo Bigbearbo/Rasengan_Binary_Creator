@@ -546,7 +546,7 @@ def _一動(行, 動) -> 比較 | None:
         if _兩樣(行, 動, 主, 受, 乙號):
             人 = 行.端(主, True).誰 if 主 else None
             return 比較(人, 人, 型, 值, 物, _用(行, 動, 屬), 行.名(乙號) if 行.卡[乙號]['原'] != 'ones' else 名(' '.join([*行.修們(乙號), 行.卡[受]['字']]), 行.名(乙號).位, str(行.名(乙號))))
-        if 主 is None and 受 and 行.那裡有(動) and (len(主們) == 1) and (主們[0] != 乙號) and (行.卡[主們[0]]['型'] == 行.卡[乙號]['型'] or 行.卡[乙號]['型'] == '時間'):
+        if 主 is None and 受 and 行.那裡有(動) and (len(主們) == 1) and (主們[0] != 乙號) and (行.卡[主們[0]]['型'] == 行.卡[乙號]['型'] or 行.卡[乙號]['型'] == '時間' or (行.中文 and '度量' not in (行.卡[主們[0]]['型'], 行.卡[乙號]['型']))):
             主 = 主們[0]
         if 主 is None:
             raise 缺('誰在比，沒寫')
@@ -738,8 +738,13 @@ def _說清了(行, 們, 號, 為) -> bool:
     if '沒讀到' in 為 and 號 in 行.卡:
         if any((x.物 and _哪張卡(行, x.物) == 號 for x in 們)):
             return True
+        if 行.卡[號]['原'] == 'time' and any((x.型 == '倍差' for x in 們)):
+            return True
         if any((x.型 == '倍差' and x.值[1].位 in {n['位'] for n in 行.數 if n['掛'] == 號} for x in 們)):
             return True
+    if '名字前面有數' in 為:
+        位們 = {x.值[0].位 for x in 們 if x.型 == '倍差'}
+        return any((n['掛'] == 號 for n in 行.數)) and all((n['位'] in 位們 for n in 行.數 if n['掛'] == 號))
     if '東西有它自己' in 為:
         return sum((a == 號 and 線.startswith('前面那個') for a, _, _, 線 in 行.角)) == 1
     if '跟兩個人比' in 為 and 號 in 行.動:

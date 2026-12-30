@@ -306,7 +306,15 @@ def _有數沒用到(題: str, r: dict) -> tuple:
     from 概念 import 做了的才花
     if 做了的才花.換(題) != 題:
         return ()
-    if _前一句就說了(題, r['答']):
+    from 概念 import 整盒沒了
+    if 整盒沒了.只看那幾盒(題):
+        return ()
+    if _前一句就說了(題, r['答']) or any((d.startswith('選｜問的就是那句｜') for d in r.get('選') or ())):
+        return ()
+    from 概念 import 每一個都這樣
+    from 讀者寫行 import 數們
+    題 = 每一個都這樣.其中一個人(題)
+    if 每一個都這樣.問其中一個(題) != 題 and sum((x.值 not in (None, '1', 'x') for s in 題文正規.切句(題) for x in 數們(s))) == 2:
         return ()
     if __import__('看表').只問一處([*(r.get('行們') or ()), *(r.get('問行們') or ())]):
         return ()

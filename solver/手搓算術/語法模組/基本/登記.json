@@ -786,6 +786,148 @@
   "ratio"
  ],
  "用處": {
+  "不是在分哪一種": [
+   "completely",
+   "fully",
+   "totally",
+   "entirely",
+   "different",
+   "distinct",
+   "unique",
+   "separate",
+   "leftover",
+   "actual",
+   "exact",
+   "such",
+   "possible",
+   "altogether",
+   "that",
+   "exactly",
+   "non",
+   "live",
+   "same",
+   "own",
+   "identical",
+   "equal"
+  ],
+  "說要幾個": [
+   "need",
+   "needs",
+   "needed",
+   "want",
+   "wants",
+   "wanted",
+   "require",
+   "requires",
+   "required"
+  ],
+  "接著那一段": [
+   "next",
+   "last",
+   "following",
+   "final",
+   "first"
+  ],
+  "收費的動作": [
+   "charge",
+   "charges",
+   "charged",
+   "cost",
+   "costs",
+   "is",
+   "was",
+   "ask for",
+   "asks for",
+   "asked for",
+   "collect",
+   "collects",
+   "require",
+   "requires",
+   "bill",
+   "bills"
+  ],
+  "包後面接價錢": [
+   "for",
+   "at",
+   "and cost",
+   "that cost",
+   "costing",
+   "priced at",
+   "which cost"
+  ],
+  "一包一包賣": [
+   "come",
+   "are sold",
+   "are packed",
+   "are packaged",
+   "are grouped",
+   "are bundled",
+   "sell"
+  ],
+  "開價的動作": [
+   "charge",
+   "charges",
+   "charged",
+   "cost",
+   "costs"
+  ],
+  "後面接價錢的": [
+   "cost",
+   "costs",
+   "is",
+   "was",
+   "adds"
+  ],
+  "兩筆錢中間的小字": [
+   "then",
+   "also",
+   "a",
+   "an",
+   "another",
+   "extra",
+   "additional",
+   "further",
+   "only",
+   "just",
+   "it",
+   "they",
+   "charge",
+   "charges",
+   "cost",
+   "costs",
+   "add",
+   "adds",
+   "flat",
+   "fixed",
+   "base"
+  ],
+  "剩下來": [
+   "left",
+   "remain",
+   "remaining"
+  ],
+  "不是在說樣子的": [
+   "not",
+   "never",
+   "no",
+   "none",
+   "neither",
+   "without",
+   "almost",
+   "nearly",
+   "if",
+   "before",
+   "until",
+   "than",
+   "or"
+  ],
+  "切下來用掉": [
+   "use",
+   "take",
+   "sell",
+   "need",
+   "remove"
+  ],
   "做事多拿的": [
    "tip",
    "bonus",
@@ -1496,11 +1638,73 @@
    "rise",
    "accumulate"
   ],
+  "起頭": [
+   "start",
+   "begin"
+  ],
+  "一條路": [
+   "route",
+   "road",
+   "trail",
+   "path",
+   "track",
+   "course",
+   "way",
+   "distance",
+   "highway",
+   "race",
+   "commute",
+   "drive"
+  ],
+  "走完": [
+   "finish",
+   "complete",
+   "get",
+   "reach",
+   "arrive"
+  ],
+  "一段路": [
+   "part",
+   "leg",
+   "segment",
+   "section",
+   "stretch",
+   "portion"
+  ],
+  "往那邊走": [
+   "toward",
+   "towards"
+  ],
+  "水從這裡來": [
+   "faucet",
+   "tap",
+   "hose",
+   "spigot",
+   "spout"
+  ],
+  "也拿來量水": [
+   "cup"
+  ],
+  "到了多少": [
+   "reach",
+   "have",
+   "hold",
+   "contain",
+   "be",
+   "get",
+   "collect",
+   "accumulate",
+   "hit",
+   "drop",
+   "fall",
+   "rise"
+  ],
   "流進去": [
    "in"
   ],
   "流出來": [
-   "out"
+   "out",
+   "away"
   ],
   "上班的一段": [
    "shift",
@@ -1606,8 +1810,10 @@
   ],
   "裡面沒東西": [
    "empty",
+   "vacant"
+  ],
+  "沒在用": [
    "unused",
-   "vacant",
    "broken",
    "damaged"
   ],

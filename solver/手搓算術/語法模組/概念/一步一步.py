@@ -65,6 +65,9 @@ def 照中文(題: str):
     有 = lambda k, 文: any((w in 文 for w in 字[k]))
     段們 = [x.strip() for x in re.split('[，。；！？、]', 題) if x.strip()]
     *身, 問 = 段們
+    from .每次多少 import 同一種份說了兩種
+    if 同一種份說了兩種(題):
+        return 題
     if (m := re.fullmatch('(.*\\d[^幾]*?)((?:可以|能|會|一共|總共)[^\\d]*(?:幾|多少)[^\\d]*)', 問)):
         身, 問 = ([*身, m[1]], m[2])
     單 = lambda u: '個' if u in 字['數人'] else u

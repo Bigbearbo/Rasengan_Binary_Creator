@@ -656,6 +656,8 @@ def _沒買卻算花了(身: str, 問: str, r) -> str:
         return ''
     if 問句[1] and re.search('(?i)\\b(?:chooses?|chose|selects?|selected|picks? out|picked out) \\d+ [^.;?]*?(?:\\$ ?\\d|\\d dollars?)', 身):
         return ''
+    if 問句[1] and re.search('(?i)\\b(?:sells|charges|offers|prices|is selling|are selling)\\b[^.]*(?:\\$ ?\\d|\\d dollars?)', 身) or (問句[1] and re.search('(?i)\\b(?:collect(?:s|ed)?|grab(?:s|bed)?|picks?|picked|gather(?:s|ed)?) \\d+ [^.;?]*?\\bat (?:\\$ ?\\d|\\d+ dollars?)', 身)):
+        return ''
     價 = re.search('(?i)\\b(?:each|every|an?|one|the)(?: of (?:them|the [a-z]+)| ([a-z]+(?: [a-z]+)?))? (?:costs?|is|are|was|were|sells? for|priced at)\\s(?:about )?(?:\\$ ?)?\\d|\\b(?:for|at) (?:\\$ ?)?\\d[\\d./]*(?: [a-z]+)? (?:each|apiece)\\b', 身)
     買的上層 = {h for s in wn.synsets('buy', 'v')[:1] for h in s.hypernyms()}
     問人 = re.search('\\b(?:does|did|has|have) ([A-Z][a-z]+)\\b', 問)
@@ -663,6 +665,8 @@ def _沒買卻算花了(身: str, 問: str, r) -> str:
         if 問人 and 誰.strip() not in ('', 問人[1], 'He', 'She', 'They', 'It', 'Then'):
             continue
         原, 名 = (詞形.動詞原形(v), 物.split()[-1])
+        if 名 in ('back', 'them', 'those'):
+            continue
         if not 原 or (價[1] and _根(價[1].split()[-1].lower()) not in (_根(名.lower()), 'one') and (not _是一種(名, 價[1].split()[-1]))):
             continue
         型, 依 = 文法部件.動型(原)

@@ -224,6 +224,18 @@ def 都還在(句: str, 問底: list=()) -> bool:
     動們 = _做的動作(句)
     return bool(動們) and 動們 <= 做了還在() - {'read'} and (not 弄掉那個樣子(句, 問底))
 
+def 中間弄一弄(題: str) -> str:
+    import 弄完的樣子
+    原 = lambda w: 詞形.動詞原形(w.lower()) or w.lower()
+    字們 = re.findall('[A-Za-z]+', 題)
+
+    def 換(m) -> str:
+        動 = 原(m['弄'])
+        if 動 not in 做了還在() or sum((原(w) == 動 for w in 字們)) != 1 or any((弄完的樣子.變不是(w.lower(), 動) for w in {*字們} if w.islower() and len(w) > 3 and (原(w) != 動))):
+            return m[0]
+        return ' and '
+    return re.sub(', (?:and )?(?P<弄>[a-z]+) (?:them|it)(?:,? and(?: then)? |, then )(?=[a-z]+ (?:them|it|\\d+)\\b)', 換, 題)
+
 def 弄好放過去(題: str) -> str:
     import 題文正規
     from 基本.查 import 動作類
@@ -375,8 +387,12 @@ def 問別種樣子(題: str) -> bool:
     種 = re.search('(?i)\\bhow many ([a-z]+) ([a-z]+?)s?\\b(?! in (?:all|total))', 問)
     if 種 and _成.search(題) and (not re.search(f'(?i)\\b{種[1]}\\b', (全身 := ' '.join(身))) or re.search(f'(?i)\\b\\d+ {種[1]} {種[2]}s?\\b', 全身)) and any((_成.search(x) and (那 := re.search(f'(?i)\\b(?:is|are|was|were) ([a-z]+) {種[2]}s?\\.$|^([a-z]+) {種[2]}s? [a-z ]*(?:{_成.pattern})', x)) and (種[1].lower() not in _不是種) for x in 身)):
         return True
+    from 常識 import 結果
+    對錯 = lambda x: {結果.原字(w) for w in re.findall('[a-z]+', x.lower())} & 結果.對錯字()
+    if 對錯(問) and (說 := [對錯(x) for x in 身 if _成.search(x) and 對錯(x)]) and (not any((對錯(問) & x for x in 說))):
+        return True
     問樣 = 樣([re.sub('(?i)\\bhow [a-z]+', '', 問)]) - _不是種
-    說的 = {w.lower() for x in 身 if _成.search(x) for m in [re.search('\\b(?:is|are|was|were) ([a-z]+)(?: [a-z]+)?\\.$|^([A-Z][a-z]+) [a-z]+ ', x)] if m for w in m.groups() if w and 說樣子(w.lower())}
+    說的 = {w.lower() for x in 身 if _成.search(x) for m in [re.search('\\b(?:is|are|was|were) ([a-z]+)(?: [a-z]+)?\\.$|^([A-Z][a-z]+) [a-z]+ ', x), *re.finditer('\\b(?:is|are|was|were) ([a-z]+)(?=,| and \\d)', x)] if m for w in m.groups() if w and 說樣子(w.lower())}
     return bool(問樣 and 說的) and (not 問樣 & 說的) and (not any((re.search('\\b(?:rest|others?|remain\\w*)\\b', x) for x in 身)))
 
 def 先換(題: str, 問一題) -> str:

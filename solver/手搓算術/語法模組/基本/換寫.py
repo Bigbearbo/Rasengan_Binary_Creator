@@ -414,7 +414,7 @@ def 一個樣子一份(句) -> list:
         樣 = [k[0].lower() for k in 字們]
         if len({*樣}) != len(樣) or not (any(({*樣} <= {*組} for 組 in 樣表['互斥組'].values())) or all((k[0][0].isupper() and k[0].lower() in 表()['時間字'] for k in 字們))) or (not _是多數(m['名'])) or re.search('(?i)(?:\\d|\\b(?:a|an|' + _或(數詞.整數詞()) + ')) $', 句[:m.start()]):
             continue
-        if len(樣) == 2 and (not re.search('\\d[\\d.,]*\\d? and \\$?\\d[\\d.]*(?: [a-z]+)*(?=[.,?])', 句)):
+        if len(樣) == 2 and (not re.match('(?: (?:are|were))? (?:both|each)\\b', 句[m.end():])) and (not re.search('\\d[\\d.,]*\\d? and \\$?\\d[\\d.]*(?: [a-z]+)*(?=[.,?])', 句)):
             continue
         出 += [(迄, 迄, [(' ', None), (m['名'], m.start('名'))]) for k in 字們[:-1] for 迄 in [m.start('列') + k.end()]]
     return 出

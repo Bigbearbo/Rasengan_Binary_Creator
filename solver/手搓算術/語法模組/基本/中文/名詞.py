@@ -382,6 +382,19 @@ def _型(本, t):
     型 = 詞庫.查(t.字)['型別']
     return (型[0] if 型 else '不明', '多' if t.字.endswith(表['們']) else '沒說')
 
+def _在數它裡面幾個(本, g) -> bool:
+    if g.數 is not None and len(本.組) == 1 and all((t in g.塊 or (t.是('動') and _含(表['動作']['有'], t.字)) or t.是('只數動作', '語助') for t in 本.塊)):
+        return True
+    if g.數 is None or g.每 is not None or any((x.起 < g.起 and 本.小句(x.起) == 本.小句(g.起) for x in 本.組)) or any((t.k < g.起 and t.是('動') and (本.小句(t.k) == 本.小句(g.起)) for t in 本.塊)):
+        return False
+    後 = next((x for x in 本.組 if x.起 > g.迄 and 本.小句(x.起) == 本.小句(g.起)), None)
+    return 後 is not None and (後.數 is not None or 後.塊[0].是('問')) and (後.頭 is not None) and (not (後.量 is not None and _量種(後.量.字) in ('錢', '時間', '度量')))
+
+def _裡面是人(本, g) -> bool:
+    後 = next((x for x in 本.組 if x.起 > g.迄 and 本.小句(x.起) == 本.小句(g.起)), None)
+    中間 = [t for t in 本.塊[g.迄 + 1:後.起] if t.是('動')] if 後 is not None else []
+    return 後 is not None and 後.數 is not None and (後.頭 is not None) and (_型(本, 後.頭)[0] in ('人', '一群人')) and all((_含(表['動作']['有'], t.字) for t in 中間)) and (g.每 is not None and g.數 is None and (not any((x.起 < g.起 and x.數 is not None and (本.小句(x.起) == 本.小句(g.起)) for x in 本.組))) or _在數它裡面幾個(本, g))
+
 def 認詞(本):
     for g in 本.組:
         t = g.頭
@@ -403,7 +416,9 @@ def 認詞(本):
         elif t is g.量 and t.字 in 表['量詞自己就是東西'] and (g.數 is not None or g.每 is not None):
             原 = 表['量詞自己就是東西'][t.字]
             g.號 = _寫詞(本, t, '時間' if g.每 is not None and g.數 is None and (原 != 'point') else '東西', 原=原)
-        elif t is g.量 and _含(表['一排也是一樣東西'], t.字) and (g.裝 is not None or (g.每 is not None and g.數 is None) or (g.起 and 本.看(g.起 - 1).字 == 表['成'])):
+        elif t is g.量 and _含(表['一排也是一樣東西'], t.字) and (g.裝 is not None or (g.每 is not None and g.數 is None) or (g.起 and 本.看(g.起 - 1).字 == 表['成']) or _在數它裡面幾個(本, g)):
+            g.號 = _寫詞(本, t, '東西', 原=t.字)
+        elif t is g.量 and _含(表['一組人'], t.字) and (g.裝 is not None or _裡面是人(本, g)):
             g.號 = _寫詞(本, t, '東西', 原=t.字)
         elif t is g.量 and _量種(t.字) in ('數東西', '組'):
             continue

@@ -83,7 +83,7 @@ class 句(查行):
             w.修 |= {_根(x['原形']) for h in self.誰(d['號'], '屬') for x in self.全部('詞', 號=h) if x['單複'] == '多'}
             w.多, w.冠, w.零 = (d['單複'] == '多', any((數是(n, '一個') for n in 跟)), any((n['值'] in ('0', 'no', 'none') for n in 跟)))
             w.專 = d['原字'][:1].isupper() and (not d['屬於'])
-            if w.幾 == 1 and (not w.多) and (not (幾[0]['原字'].lower() not in 數詞.冠 and (self.誰(d['號'], '每') or d['型別'] == '錢'))):
+            if w.幾 == 1 and (not w.多) and (幾[0]['原字'] != '1') and (not (幾[0]['原字'].lower() not in 數詞.冠 and (self.誰(d['號'], '每') or d['型別'] == '錢'))):
                 w.幾 = None
             self.詞們.append(w)
         self.有 = {w.號: w for w in self.詞們}

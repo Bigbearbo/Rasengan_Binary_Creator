@@ -79,6 +79,7 @@ def _認(題: str) -> tuple:
     if 接基本行.中文題(題) or not re.search(f"(?i)\\b(?:{_們('前面')}|{_們('後面')}|{_們('從前面')}|{_們('從後面')}|in line|in the line|place|position|between)\\b", 題):
         return ('', '')
     *身, 問 = 題文正規.切句(英文拆接.大數字(題, 2)) or ['']
+    問 = re.sub('(?i)\\bthe (?:2|two)(?: of them)?(?=[ ?])', 'them', 問) if 'between' in 問 else 問
     序 = f"(?P<第>\\d+(?:st|nd|rd|th)|{'|'.join(字()['第幾'])})"
     文, 誰們, 全, 用 = (' '.join(身), {}, None, 0)
     if not 身 or re.search('[%$/]|\\d\\.\\d|\\d:\\d', 題) or (not re.search(f"(?i)\\b(?:{_們('排著')})\\b", 題)):
@@ -109,7 +110,7 @@ def _認(題: str) -> tuple:
     if 用 != len(re.findall('\\d+', 文)) or re.search('\\d', 問) or (not 誰們):
         return ('', '')
     _用全部補(誰們, 全)
-    問的人 = [n for n in 誰們 if n in 問] or (list(誰們) if len(誰們) == 1 else [])
+    問的人 = [n for n in 誰們 if n in 問] or (list(誰們) if len(誰們) == 1 or (len(誰們) == 2 and re.search('(?i)\\bbetween (?:them|the two|these two|those two|both)\\b', 問)) else [])
     答 = _問(問, 誰們, 問的人, 全)
     if not 答:
         return ('', '')

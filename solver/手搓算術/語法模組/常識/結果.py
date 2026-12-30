@@ -24,6 +24,8 @@ def 哪一種(動: str, 物: str) -> list:
     import 詞形
     *前, 末 = str(物).strip('"').replace('·', ' ').lower().split() or ['']
     末, 出 = (原字(末) if 原字(末) in 對錯字() else 末, [])
+    if 動 == 'miss' and 末 in 對錯字():
+        return [('考題', 樣) for 樣, 們 in 表()['事']['考題']['結果'].items() if 動 in 們]
     for 事, 卡 in 表()['事'].items():
         if 末 in 對錯字():
             出 += [(事, 樣) for 樣, 們 in 卡['結果'].items() if 末 in 們 and (not 前 or (前[-1:] and (詞形.幹(前[-1]) or 前[-1]) in 卡['東西']))]

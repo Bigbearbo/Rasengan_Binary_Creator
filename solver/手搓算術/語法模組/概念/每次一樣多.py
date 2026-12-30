@@ -46,6 +46,8 @@ def 換句(句: str) -> str:
         return 句
     if not 動 or int(動['位']) > int(幾['位']) or (尾 and (not 配)):
         return 句
+    if 句[int(幾['位']) + len(幾['原字']):int(段['位'])].strip():
+        return 句
     前 = 句[:int(幾['位'])].split()
     while 前 and 前[-1].lower() in ('the', 'next', 'in', 'over'):
         前.pop()

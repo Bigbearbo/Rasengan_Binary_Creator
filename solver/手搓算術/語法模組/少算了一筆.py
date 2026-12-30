@@ -145,6 +145,8 @@ def 整包沒換成個數(q, 問, 表, r) -> str:
         if n > 1 and n not in 用 and (k in 用) and (n * k not in 全) and (n != k) and 答 % (n * k) and (not _有算進(答, 身, n)):
             if __import__('看表').只問一處(表.split('\n'), n):
                 continue
+            if __import__('概念.整盒沒了', fromlist=['只看那幾盒']).只看那幾盒(q) or any((re.search(f'(?i)\\b(?:to|into|in|from|out of) each {_根(包)}', s) and any((答 in (n * (k + d[2]), n * (k - d[2])) for d in _動數(s))) for s in 身[i + 1:])):
+                continue
             return f'{n} {包} 每一份 {k} 個，只算了一份{_原(r)}：{問[:80]}'
         if n > 1 and n == k and 全 & {n} and (n * k not in 全) and re.search(f'(?m)^t0 量\\([^,]+, [^,]+, {n}\\)', 表) and (答 < n):
             return f'{n} {包} 每一份 {k} 個，只算了一份{_原(r)}：{問[:80]}'
@@ -1387,9 +1389,9 @@ def 後來變的沒算進去(q, 問, 表, r) -> str:
         return ''
     import 問哪個價
     說的 = {x for x in 變們 if 'x' not in x[1]}
-    if len(說的) == 1 and 變們[0][0] in ('多成', '少成') and re.fullmatch('\\d+(?:/\\d+)?', 變們[0][1]) and (看 := 問哪個價.讀(問)) and (看.哪 == '差') and any((p * F(變們[0][1]) == _答(r) for p in 寫過)):
+    if len(說的) == 1 and 變們[0][0] in ('多成', '少成') and re.fullmatch('\\d+(?:/\\d+)?', 變們[0][1]) and (看 := 問哪個價.讀(問)) and (看.哪 == '差') and any((p * n * F(變們[0][1]) == _答(r) for p in 寫過 for n in {F(1)} | 寫過 - {p})):
         return ''
-    if '\n(變價 ' in 表 and (not re.search('(?i)\\b(?:original|originally|before|initial|initially|old|first)\\b', 問)):
+    if '\n(變價 ' in 表 and (not re.search('(?i)\\b(?:original|originally|before|without|excluding|initial|initially|old|first)\\b', 問)):
         return f'題目說後來漲跌了，答的還是原來那個數{_原(r)}：{問[:80]}'
     if re.search('(?i)\\bif\\b', 問) and any((F(n) != _答(r) for n in re.findall('(?<![\\w./])\\d+(?:\\.\\d+)?(?![\\w/])', 問.replace(',', '')))):
         return f'問句裡的數沒有用到{_原(r)}：{問[:80]}'

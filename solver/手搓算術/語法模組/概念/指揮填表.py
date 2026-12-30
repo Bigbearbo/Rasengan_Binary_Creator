@@ -85,6 +85,8 @@ def _數了哪些(問: str, 底們: list, _全) -> tuple:
                 if d['型別'] == '容器' and d['原形'] != 問:
                     continue
                 出[d['原形']] = d['原字'].lower() if d['單複'] == '多' else 出.get(d['原形'], '')
+                if 問 == '各挑一個' and (雙 := 數詞.單位的字(n['原字'], 數詞.一組當一件)):
+                    出[d['原形']] = f"{雙[1]} of {出[d['原形']]}"
     return ('、'.join((f'{k}={v}' for k, v in 出.items())) or None, '前面沒數什麼東西')
 
 def _比過大小(問: str, 底們: list, _全) -> tuple:

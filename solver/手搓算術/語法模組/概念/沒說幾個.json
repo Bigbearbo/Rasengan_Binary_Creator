@@ -6,6 +6,7 @@
  "跟誰一樣": "^ (?:as|that) (?P<誰>[^,.;?]+)",
  "問一共": "\\b(?:in all|altogether|in total|total|all together|combined|now|left|still|remain\\w*|are there|are (?:in|on|at) the|does [a-z]+ have|do (?:they|we) have|end(?:ed)? up|are needed|across (?:those|these|the|all)|bring|brought)\\b",
  "問那些": "\\b(?:lose|lost|give|gave|given|eat|ate|eaten|get|got|receive|received|sell|sold|use|used|break|broken|take|taken|snack|drop|dropped|buy|bought|find|found|add|added|donate|donated|lend|lent|throw|thrown|spend|spent|borrow|borrowed|collect|collected|fly|flew|leave|left)\\b",
+ "後來有幾個": "^(?=.*\\b(?:now|left|in the end)\\b)(?:now,? |in the end,? )?(?:the )?(?P<誰>[a-z]+) (?:now |still )?(?:has|have|had|are|were) (?:now |only |just )?<\\d+>",
  "問原來": "\\b(?:before|at first|originally|start(?:ed)? (?:out )?with|to start|to begin with|in the beginning|already)\\b",
  "剩下的數": "\\b(?:left|remain\\w*|counted|now (?:has|have|had|there)|there (?:are|were) now|in all|altogether|in total|total of|ended up with|still (?:has|have|had))\\b",
  "裝的": "<(?P<個>\\d+)> (?:[a-z-]+ ){0,2}?(?P<器>boxes|packs|bags|cartons|packages|jars|trays|bundles|crates|cases|packets|baskets|sets|containers|tins|cans) of (?P<物>(?:[a-z-]+ ?){1,4})",

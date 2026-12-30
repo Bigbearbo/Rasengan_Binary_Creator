@@ -12,6 +12,18 @@ _錢們 = ('money', 'dollar', 'cent', 'buck')
 class 不乘(Exception):
     pass
 
+def _有幾個(料, 號: str) -> tuple:
+    數們 = [(x, n) for x in 料.行們 if 語.種類(x) == '數' for n in 語.取欄([x], '數') if n['跟'] == 號 and n['值'] != 'each']
+    return (數們[0][0], int(數們[0][1]['值'])) if len(數們) == 1 and 數們[0][1]['怎麼跟'] == '幾個' and 數們[0][1]['值'].isdigit() and (int(數們[0][1]['值']) > 1) else ()
+
+def _一起做的幾個(料, 趟: dict) -> tuple:
+    誰 = 趟['誰']
+    各 = {n['跟'] for n in 料.全部('數') if n['值'] == 'each'} or any((u['哪種'] == '每一個' and u['原字'].lower() == 'each' and (int(u['位']) > int(料.卡[誰]['位'])) and (not any((int(a['位']) > int(u['位']) for a in 料.全部('詞') if a['型別'] == '時間'))) for u in 料.全部('用處')))
+    u = _單位(趟['單位'])
+    if 各 or 趟['單位'] in _錢們 or (u and u.dim.startswith(('長', '時間', '曆時間'))):
+        return ()
+    return _有幾個(料, 誰)
+
 def _問別天(問: str) -> bool:
     from 接基本行 import 基本行
     return any((d['角色'] == '時' for d in 語.取欄(list(基本行(問)), '角')))
@@ -40,7 +52,7 @@ class _題:
 
     def __init__(self, 底們, 行們):
         self.料 = [查行(x) for x in 底們]
-        self.率們, self.量們 = ([], [])
+        self.率們, self.量們, self.一起, self.那次 = ([], [], {}, {})
         for _, 句, 行 in 行們:
             種 = 行.split('｜', 1)[0]
             if 種 == '趟':
@@ -51,6 +63,9 @@ class _題:
                 d = 語.取欄([行], '有')[0]
                 if d['情形'] == '有' and (not d['單位']):
                     self.量們.append(數(d['名'], F(d['值']), '', 行, d['樣']))
+        for _, _, 行 in 行們:
+            if 行.startswith('筆｜'):
+                self._每個用掉(行, {k for _, k, x in 行們 if x.startswith('趟｜')})
         self.用 = {}
         for r in list(self.率們):
             if r.行.startswith('每份'):
@@ -75,7 +90,25 @@ class _題:
             每 = [(d['每'], F(d['每幾'] or 1))]
             if 主 and 料.卡[d['誰']]['單複'] == '單':
                 每.append((主, F(1)))
+            elif 主 and (幾行 := _一起做的幾個(料, d)):
+                每.append((主, F(幾行[1])))
+                self.一起[主] = 幾行
             self.率們.append(率(d['單位'], 每, F(d['值']), 主, 動, 類, 行))
+
+    def _每個用掉(self, 行, 有趟: set):
+        d = 語.取欄([行], '筆')[0]
+        類, _, 動 = d['怎麼有'].partition(':')
+        號, _, 句 = d['誰的'].partition('@')
+        句 = int(句 or 0)
+        if not 句 or 句 in 有趟 or any((p['物號'] == d['代號'] for r in self.率們 for p in 語.取欄([r.行], '每份'))):
+            return
+        料 = self.料[句 - 1]
+        if any((料.型別(x) == '時間' for x in 料.卡)):
+            return
+        if d['各'] == '每' and 類 == '用掉' and d['值'].isdigit() and (號 in 料.卡) and (主 := self.名(句, 號)) and (料.全部('數', 跟=號, 值='each') or 料.全部('用處', 哪種='每一個')):
+            if (幾行 := _有幾個(料, 號)):
+                self.那次[主] = 幾行
+            self.率們.append(率(d['名'], [(主, F(1))], F(d['值']), 主, 動, 類, 行))
 
     def _每份(self, 行):
         d = 語.取欄([行], '每份')[0]
@@ -139,7 +172,16 @@ class _題:
                     raise 不乘(f'一{只[0].每[0][0]}只做 {只[0].值} {名}，{時[1]} {名}裡做了幾{名}，沒說')
                 值, 時 = (值 * 時[1] / 幾, None)
                 continue
+            if 名 in self.那次 and 名 == 頭.主 and any((q.物 == 名 and q.行.startswith('問句') for q in self.量們)):
+                self.用.update({q.行: True for q in self.量們 if q.物 == 名 and q.值 == self.那次[名][1] and (not q.行.startswith('問句'))})
+                self.用[self.那次[名][0]] = True
+            if 名 in self.一起 and 名 == 頭.主:
+                自己 = [q for q in self.量們 if q.物 == 名 and q.值 == self.一起[名][1] and (not q.行.startswith('問句'))][:1]
+                self.用.update({q.行: True for q in 自己})
             有 = self.幾個(名, 頭)
+            if 名 in self.一起 and 名 == 頭.主:
+                self.用[self.一起[名][0]] = True
+                有 = 有 or (F(1) if 一個的 == 名 else F(幾), [], None)
             if 有:
                 值, 還 = (值 * 有[0] / 幾, 還 + list(有[1]))
                 continue
@@ -254,6 +296,8 @@ def 答(題: str) -> tuple:
             要用 = any((_要的(t.料[int(句號) - 1], d['號']) for d in t.料[int(句號) - 1].全部('角') if d['誰'] == 號 and d['角色'] == '受'))
             if 要用 and 類 == '有' and (not _要的(問料, 問料.動們[0]['號'])):
                 raise 不乘(f'說的是要用幾個 {物}，問的是有幾個')
+        if 頭.行.startswith('筆') and 動 != 頭.動:
+            raise 不乘(f'說的是 {頭.動}，問的是 {動}')
         值 = _還差(t, 問料, 物, 值)
         做過 = {r.動 for r in t.率們 if r.行 in t.用}
         if 動 not in (頭.動, 'be', 'have', 'do') and (not 類 or 類 != 頭.類) and (not (頭.動 in ('', 'be', 'have', 'hold', 'contain') and 動 in 做過)):

@@ -24,7 +24,8 @@ import 拼形狀
 import 每塊加起來
 from 事實種類 import 一種, 分不清, 攤, 登記, 題目沒說
 from 概念 import 相似形
-_哪種 = {'不圍', '長', '寬', '高', '邊', '其他邊', '最後一邊', '每一邊', '周長', '面積', '剩面積', '底面積', '表面積', '體積', '水深', '水量', '半徑', '直徑', '底', '圖長', '實長', '稜和', '環寬', '幾分滿', '圍長', '缺口', '值', '空', '個數', '底周', '用量', '幾面', '塗面積', '股甲', '股乙', '斜邊', '上底', '下底', '腰', '對角甲', '對角乙', '大小', '對應邊', '最長邊', '最短邊', '影長'}
+_照形狀叫 = {*法.說尺寸的字('多邊'), *法.說尺寸的字('圓')}
+_哪種 = {*('形' + x for x in (*形狀的邊.形狀們, *(前 + w for w in _照形狀叫 for 前 in ('', 'regular_', 'equilateral_')))), '一條邊', '對應邊', '最長邊', '最短邊', '影長', '形長方', '形正方', '形正方體', '形箱', '不圍', '長', '寬', '高', '邊', '其他邊', '最後一邊', '每一邊', '周長', '面積', '剩面積', '底面積', '表面積', '體積', '水深', '水量', '半徑', '直徑', '底', '圖長', '實長', '稜和', '環寬', '幾分滿', '圍長', '缺口', '值', '空', '個數', '底周', '用量', '幾面', '塗面積', '股甲', '股乙', '斜邊', '上底', '下底', '腰', '對角甲', '對角乙', '大小'}
 _份 = {'全部的', '剩下的'}
 _裝 = {'水深', '水量', '體積', '幾分滿', '空'}
 _線 = {'圖長', '實長'}
@@ -232,6 +233,9 @@ def _剩地(要, 看):
 _格名 = {'尺寸': ('主',), '佔': ('整塊', '小塊'), '圍': ('物', '誰'), '扣': ('整塊', '小塊'), '切': ('整塊', '小塊'), '尺寸比': ('甲', '甲哪種', '乙'), '尺寸合': ('甲', '乙'), '尺寸差': ('甲', '乙')}
 
 def _全名(看, 號, f=None):
+    多邊們 = {g[3]: g[4][1:].replace('_', ' ') for g in 看.帳.事實 if g[0] == '尺寸' and g[4].startswith('形') and (g[4].split('_')[-1].lstrip('形') in _照形狀叫)}
+    if 號 in 多邊們 and [w.split()[-1] for w in 多邊們.values()].count(多邊們[號].split()[-1]) == 1:
+        return 多邊們[號]
     for g in ([f] if f else []) + 看.帳.事實:
         for 格, x in zip(_格名.get(g[0], ()), g[3:]):
             if x == 號 and (字 := next((w for 名, _, w in 看.文們(g) if 名 == 格), None)) and (字.lower() not in ('it', 'its', 'he', 'she', 'they')):
@@ -333,6 +337,19 @@ class _有尺寸(一種):
     def 找(self, 要, 事們, 看):
         if (變 := next((f for f in 事們 if f[0] == '做率' and (f[3] == 要[3] or str(f[3]).startswith('不明')) and (f[5].rstrip('s') == str(要[5]).rstrip('s'))), None)):
             return (None, f'尺寸：一直在變（{變[4]}），還不會算')
+        事們 = [f for f in 事們 if not (f[0] == '尺寸' and str(f[4]).startswith('形'))]
+        if not any((f[0] == '相似' for f in 事們)):
+            事們 = [[*f[:4], '一條邊', *f[5:]] if f[0] == '尺寸' and f[4] == '對應邊' else f for f in 事們]
+            要 = [*要[:4], '邊', *要[5:]] if 要[0] == '尺寸' and 要[4] == '對應邊' else 要
+        門 = [f for f in 事們 if f[0] == '尺寸' and f[4] == '缺口']
+        又說 = [f for i, f in enumerate(門) if any((g[3] == f[3] and str(g[6]) == str(f[6]) and (_單位(g[5])[1] == _單位(f[5])[1]) and (g[1].split('.')[0] != f[1].split('.')[0]) for g in 門[:i]))]
+        事們 = [f for f in 事們 if not any((f is g for g in 又說))]
+        if any((f[0] == '尺寸' and f[4] == '一條邊' for f in 事們)):
+            形 = {看.換(f, 看.帳.填)[3]: f[4] for f in 看.帳.事實 if f[0] == '尺寸' and f[4].startswith('形')}
+            正 = lambda 號: 形.get(號, '') in ('形正方', '形正方體') or (號 in 看.提過 and any((w in 法.說尺寸的字('哪幾邊的說法')['每邊一樣'] or 法.圖形是哪種(w) in ('正方', '正方體') for w in _全名(看, 號).split())))
+            if (不知 := next((f for f in 事們 if f[0] == '尺寸' and f[4] == '一條邊' and (not 正(f[3]))), None)):
+                return (None, f'尺寸：{不知[3]} 有一邊是 {不知[6]}，沒說它四邊一樣長')
+            事們 = [[*f[:4], '邊', *f[5:]] if f[0] == '尺寸' and f[4] == '一條邊' else f for f in 事們]
         try:
             得, 事們, 要 = 相似形.換(事們, 要, 看)
         except 分不清 as e:
@@ -521,7 +538,7 @@ def _單位(字):
 class _換寫:
 
     def __init__(self, 看):
-        self.看, self.見, self.單們, self.比單, self.有格 = (看, set(), [], {}, {})
+        self.看, self.見, self.單們, self.比單, self.有格, self.說形 = (看, set(), [], {}, {}, {})
         self.圓的 = {看.換(f, 看.帳.填)[3] for f in 看.帳.事實 if f[0] == '尺寸' and f[4] in ('半徑', '直徑')}
         for f in 看.帳.事實:
             if 'x' in f:
@@ -530,7 +547,11 @@ class _換寫:
                 for 號, 性 in zip(*[iter(看.換(f, 看.帳.填)[3:7])] * 2):
                     self.有格.setdefault(號, set()).add(性)
             if f[0] == '尺寸':
-                self.有格.setdefault(看.換(f, 看.帳.填)[3], set()).add(f[4])
+                if f[4].startswith('形'):
+                    if f[4].split('_')[-1].lstrip('形') not in _照形狀叫:
+                        self.說形[看.換(f, 看.帳.填)[3]] = f[4][1:]
+                    continue
+                self.有格.setdefault(看.換(f, 看.帳.填)[3], set()).add('邊' if f[4] in ('一條邊', '對應邊') else f[4])
 
     def 名(self, 號, 性='', f=None):
         if 號 not in self.看.提過:
@@ -553,9 +574,13 @@ class _換寫:
                 形 = '片'
             elif 格 == {'邊'} and 形 is None and (頭 not in 法._詞['體'] or 頭 in 法.說尺寸的字('平的體')) and (頭 not in 法._詞['多邊']):
                 形 = '正方'
+        形 = {'長方': '片'}.get((說 := self.說形.get(號, 形)), 說) if 號 in self.說形 else 形
         舊 = 頭 in self.見 or (頭 == 'floor' and (not 格))
         self.這句.add(頭)
         return (f'''{('舊' if 舊 else '新')}"{頭}"''' + (f'：{形}' if 形 and (not 舊) else ''), 頭)
+
+    def 說形了(self, 號):
+        return any((g[0] == '尺寸' and g[4].startswith('形') and (self.看.換(g, self.看.帳.填)[3] == 號) for g in self.看.帳.事實))
 
     def 平放(self, 號, 性):
         格 = self.有格.get(號, set()) & {'長', '寬', '高'}
@@ -614,7 +639,10 @@ class _換寫:
             elif 種 == '尺寸比':
                 加('比格', self.名(參[0], f=f)[0], self.平放(參[0], 參[1]), self.平放(參[2], 參[3]), 參[4], '0' if 參[5] == '0' else self.量(參[6], 參[5].removeprefix('-')), *(['負'] if 參[5].startswith('-') else []))
             elif 種 == '圍' and (not any((g[0] == '尺寸' and g[4] == '環寬' and (g[3] == 參[0]) for g in 事們))):
-                加('圍', f'"{_頭(self.看, 參[0], f)}"', f'舊"{self.名(參[1], f=f)[1]}"')
+                名, 頭 = self.名(參[1], f=f)
+                加('圍', f'"{_頭(self.看, 參[0], f)}"', f'舊"{頭}"')
+                if 名.startswith('新') and '：' in 名:
+                    self.這句.discard(頭)
             elif 種 == '切':
                 小 = _頭(self.看, 參[1], f)
                 加('整除', self.名(參[0])[0], f'"{小}"', '立' if 小 in 法._詞['正方體'] else '平', self.量(參[2], 參[3]))
@@ -641,6 +669,8 @@ class _換寫:
             加('比較', w, '水量', '體積', '倍', 值)
         elif 性 == '剩面積':
             加('量', w, '面積', 量, '剩下')
+        elif 性 == '邊' and 頭 in 法.說尺寸的字('多邊') and self.說形了(主) and ({'equilateral', 'regular'} & {*_全名(self.看, 主, f).split()} or {*法.說尺寸的字('哪幾邊的說法')['每'], *法.說尺寸的字('哪幾邊的說法')['全部']} & {字.lower() for _, _, 字 in self.看.文們(f)}):
+            加('量', w, '每一邊', 量)
         elif 性 in ('其他邊', '最後一邊') or (性 == '邊' and 頭 in 法._詞['多邊']):
             加('量', w, f'{性}·{k}', 量, f'共{共[主, 性]}')
         elif 性 == '周長' and 頭 in 法._詞['多邊'] and {'equilateral', 'regular'} & {*_全名(self.看, 主, f).split()}:
@@ -661,6 +691,8 @@ def _有公式(f, 看):
         return True
     頭 = _頭(看, f[3], f)
     if len({g[4] for g in 看.帳.事實 if g[0] in ('尺寸', '尺寸比') and 'x' not in g and (看.換(g, 看.帳.填)[3] in (f[3], '2', '兩個')) and (g[4] in ('長', '寬', '高'))}) > 1:
+        return True
+    if any((g[0] == '尺寸' and g[4].startswith('形') and (看.換(g, 看.帳.填)[3] == f[3]) for g in 看.帳.事實)):
         return True
     if any((g[0] == '尺寸比' and (g[4] == '大小' and f[3] in 看.換(g, 看.帳.填) or (g[4] in ('面積', '體積') and 看.換(g, 看.帳.填)[3] in (f[3], '2', '兩個'))) for g in 看.帳.事實)):
         return True
@@ -1266,7 +1298,7 @@ def 換問句(問句: str) -> list:
             多.append(f'it is cut into ¿ {m[1]}')
     if (兩格 := 一塊地的兩格.換成描述(問句)):
         多.append(兩格)
-    if (m := re.fullmatch('(?i)what is the length of (?:one|a|each) (?:side|edge)( of [a-z ]+?)?( in [a-z]+)?\\s*\\?', 問句.strip())):
+    if (m := re.fullmatch('(?i)(?:what is the length of|how long is) (?:one|a|each) (?:side|edge)( of [a-z ]+?)?( in [a-z]+)?\\s*\\?', 問句.strip())):
         多.append(f"the side{m[1]} is ¿{(m[2] or '')[3:]}" if m[1] else f"its side is ¿{(m[2] or '')[3:]}")
     if (m := re.fullmatch('(?i)what is the (?:sum|total length) of all (?:(?:four|three|five|six|its) )?sides( of [a-z ]+?)?( in [a-z]+)?\\s*\\?', 問句.strip())):
         多.append(f"the perimeter{m[1]} is ¿{(m[2] or '')[3:]}" if m[1] else f"its perimeter is ¿{(m[2] or '')[3:]}")

@@ -17,24 +17,46 @@ def 照題(題: str) -> str:
         題 = re.sub('\\b(?:I|my|My|me|mine|myself)\\b', lambda m: 換[m[0]], 題)
         return re.sub('(^|[.?!] )you\\b', '\\1You', 題)
     if re.search('\\bwe\\b', 題, re.I) and '"' not in 題 and (not re.search('\\b(?:they|them|their|he|she|his|her|him|you|your|my|me)\\b', 題, re.I)) and (not _有別的人(題)):
-        換 = {'we': 'they', 'our': 'their', 'us': 'them', 'ours': 'theirs'}
+        換 = {'we': 'the kids', 'our': 'their', 'us': 'them', 'ours': 'theirs'}
         首 = re.search('\\b[Ww]e\\b', 題)
-        代 = lambda t: re.sub('\\b(?:we|our|us|ours)\\b', lambda m: 換[m[0].lower()].capitalize() if m[0][0].isupper() else 換[m[0].lower()], t, flags=re.I)
+        代 = lambda t: re.sub('\\b(?:we|our|us|ours)\\b', lambda m: 換[m[0].lower()][:1].upper() + 換[m[0].lower()][1:] if m[0][0].isupper() else 換[m[0].lower()], t, flags=re.I)
         群 = 字表()['沒有名字的叫']['他們']
         return 代(題[:首.start()]) + (群 if 首[0][0] == 'W' else 群[0].lower() + 群[1:]) + 代(題[首.end():])
     頭 = re.match('[A-Za-z]+', 題)
+    if 頭 and 頭[0] != 'They' and (not 表.get(頭[0].lower(), {}).get('性別')) and (先 := next((m for m in re.finditer('[A-Za-z]+', 題) if 表.get(m[0].lower(), {}).get('性別')), None)) and (先[0] in ('he', 'she')):
+        頭 = 先
     性 = 表.get(頭[0].lower(), {}).get('性別') if 頭 else None
     們 = bool(頭) and 頭[0] == 'They'
     if not (性 or 們) or (們 and re.search('(?i)\\b(?:he|she|his|her|him|we|us|our)\\b', 題)) or (not 們 and any((d.get('性別', 性) != 性 for w in re.findall('[a-z]+', 題.lower()) if (d := 表.get(w)) and '人' in d.get('類', ())))):
         return 題
-    if _有別的人(題):
+    叫 = 字表()['沒有名字的叫']['他們' if 們 else 性]
+    if 們 and _有別的人(題) or (not 們 and (_前面有人(題, 頭.start()) or _問到名字(題) or re.search(f'\\b{叫}\\b', 題))):
         return 題
-    return 字表()['沒有名字的叫']['他們' if 們 else 性] + 題[頭.end():]
+    的 = "'s" * (頭[0] in ('His', 'Her'))
+    前 = re.sub('((?:^|[.?!] )[A-Z][a-z]+) $', '\\1, ', 題[:頭.start()])
+    return 前 + 叫 + 的 + 題[頭.end():]
 
-def _有別的人(題: str) -> bool:
+def _前面有人(題: str, 到: int) -> bool:
+    import 基本
+    起 = 0
+    for 句 in 題文正規.切句(題):
+        起 = 題.find(句, 起)
+        if 起 < 0 or 起 >= 到:
+            return False
+        if any((d['型別'] == '人' and d['單複'] != '多' and d['位'] and (起 + int(d['位']) < 到) for d in 語.取欄(基本.讀(句), '詞'))):
+            return True
+        起 += len(句)
+    return False
+
+def _問到名字(題: str) -> bool:
+    import 句子成分
+    問 = (題文正規.切句(題) or [''])[-1]
+    return any((句子成分.是人名(w) for w in re.findall('\\b[A-Z][a-z]+\\b', 問[1:])))
+
+def _有別的人(題: str, 只看一個的: bool=False) -> bool:
     import 基本
     for 句 in 題文正規.切句(題):
         for d in 語.取欄(基本.讀(句), '詞'):
-            if d['型別'] in ('人', '一群人') and (not (d['位'] and re.search('\\bfor (?:the|their|our|a|an) (?:[a-z]+ )?$', 句[:int(d['位'])]))):
+            if d['型別'] in ('人', '一群人') and (not (只看一個的 and d['單複'] == '多')) and (not (d['位'] and re.search('\\bfor (?:the|their|our|a|an) (?:[a-z]+ )?$', 句[:int(d['位'])]))):
                 return True
     return False

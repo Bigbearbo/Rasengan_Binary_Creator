@@ -60,6 +60,10 @@
   "兩個": [
    "both"
   ],
+  "每邊一樣": [
+   "regular",
+   "equilateral"
+  ],
   "問多大": [
    "area",
    "perimeter",
@@ -74,6 +78,20 @@
   "body_of_water",
   "geological_formation"
  ],
+ "稜": [
+  "edge"
+ ],
+ "說是什麼形": {
+  "rectangle": "長方",
+  "square": "正方",
+  "cube": "正方體",
+  "box": {
+   "rectangular": "箱"
+  },
+  "prism": {
+   "rectangular": "箱"
+  }
+ },
  "圍好": [
   "complete",
   "finish",

@@ -16,7 +16,7 @@ def _說過幾個(料: dict, 物: str, 避開: tuple, 只有它: bool=False) -> 
     for n in 料['數']:
         位 = int(n['位'])
         是它 = n['跟'] in 詞 and 詞[n['跟']]['原形'] == 物 or n['跟'] in 代 or ((not n['跟'] or n['怎麼跟'] == '省略') and (位 == 0 or 只有它))
-        if 避開[0] <= 位 < 避開[1] or not 是它:
+        if 避開[0] <= 位 < 避開[1] or not 是它 or any((r['角色'] == '每' and r['號'] == n['跟'] for r in 料['角'])):
             continue
         if n['原字'].lower() in 用處的字('沒說幾個'):
             return [None]
@@ -101,9 +101,11 @@ def 換含來源(描述們: list) -> tuple:
         起, 迄, 物, 每 = 段
         if not _每在這小句(句, 料, 段):
             continue
+        if any((r['角色'] == '每' and d['號'] == r['號'] and (d['型別'] == '度量') and (d['原形'] == 物) for r in 料['角'] for d in 料['詞'])):
+            continue
         if any(((n['值'].isdigit() or (n['值'].lower() in __import__('數詞').整數詞() and n['值'].lower() not in ('a', 'an'))) and 起 - 4 <= int(n['位']) < 迄 + 2 for n in 料['數'])):
             continue
-        群們 = [(int(n['值']), k, d['原形'], d['原字']) for k, x in enumerate(料們) for n in x['數'] if n['值'].isdigit() and int(n['值']) > 2 for d in x['詞'] if d['號'] == n['跟'] and d['單複'] == '多' and (not 物 or d['原形'] == 物)]
+        群們 = [(int(n['值']), k, d['原形'], d['原字']) for k, x in enumerate(料們) for n in x['數'] if n['值'].isdigit() and int(n['值']) > 2 for d in x['詞'] if d['號'] == n['跟'] and d['單複'] == '多' and (d['原形'] == 物 if 物 else d['型別'] not in ('度量', '時間'))]
         只有它 = _花幾天(句) and _只講一種(料們)
         if 只有它:
             群們 = [g for g in 群們 if g[2] == 只有它 and g[1] < i]
@@ -130,7 +132,7 @@ def 換含來源(描述們: list) -> tuple:
 
 def 空的不用講(描述們: list, 帳: list, 問: str, 來源=(), 原句們=()) -> tuple:
     from 基本.查 import 字式
-    空 = 字式('裡面沒東西')
+    空 = 字式('裡面沒東西', '沒在用')
     if not 帳 or re.search(f'(?i)\\b{空}\\b|\\bnot (?:being )?(?:used|filled)\\b', 問):
         return (描述們, [])
     if len(帳) != 1 or len(來源) != 1:

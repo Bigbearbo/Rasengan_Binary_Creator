@@ -247,7 +247,7 @@ def 都一樣(句: str) -> list:
     if (名 := _名字們.match(句, 前)) and (位們 := [int(d['位']) for d in (*說各, 動) if int(d['位']) >= 名.end()]) and (min(位們) == 名.end() + 1):
         串 = _切串(名[0], 名.start())
     else:
-        if len(主) < 2 or not 主 <= {*詞} or 1 < len({詞[h]['位'] for h in 主}) < len(主) or (max((int(詞[h]['位']) for h in 主)) > int(動['位'])) or (詞[max(主, key=lambda h: int(詞[h]['位']))]['單複'] == '多'):
+        if len(主) < 2 or not 主 <= {*詞} or 1 < len({詞[h]['位'] for h in 主}) < len(主) or (max((int(詞[h]['位']) for h in 主)) > int(動['位'])) or (詞[max(主, key=lambda h: int(詞[h]['位']))]['單複'] == '多' and (not (len(主) == 2 and len({詞[h]['位'] for h in 主}) == 1 and any((d['原字'].lower() == 'both' for d in 說各))))):
             return []
         編 = {d['跟']: d for d in 語.取欄(行們, '數') if d['怎麼跟'] == '編號' and d['位'].isdigit()}
         修, 串 = (語.取欄(行們, '修'), [])
@@ -262,7 +262,7 @@ def 都一樣(句: str) -> list:
             if any((len(x) != 1 for x in 名們.values())):
                 return []
             頭, 尾 = (min((a for a, _, _ in 串)), 串[0][1] + len(re.match('\\w*', 句[串[0][1]:])[0]))
-            串 = [(頭, 尾, f"The {名們[h][0]} {詞[h]['原字']}") for h in sorted(主, key=lambda h: 句.find(名們[h][0]))]
+            串 = [(頭, 尾, f"The {名們[h][0]} {詞形.幹(詞[h]['原字']) or 詞[h]['原字']}") for h in sorted(主, key=lambda h: 句.find(名們[h][0]))]
     頭 = 串[0][0]
     if 句[:頭].strip().lower() not in ('', 'both') or re.sub('(?:,| and)+', '', ''.join((句[a[1]:b[0]] for a, b in zip(串, 串[1:])))).strip():
         return []

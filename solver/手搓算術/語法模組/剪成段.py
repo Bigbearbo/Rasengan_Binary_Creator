@@ -5,6 +5,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 import 題文正規
+from 概念 import 接和剪
 
 @lru_cache(1)
 def 字表() -> dict:
@@ -71,13 +72,16 @@ def 照題(題: str) -> str:
 def _剪了段(句: str) -> tuple:
     import 接基本行
     import 螺旋語 as 語
-    if not re.search('\\b(?:off|from)\\b', 句):
-        return ()
     行們 = 接基本行.基本行(句)
-    動們, 段們 = (語.取欄(行們, '動'), {d['號'] for d in 語.取欄(行們, '詞') if d['原形'] in 字表()['段']})
-    if not 動們 or any((d['原形'] not in ('be', 'measure') for d in 動們[1:])) or 動們[0]['原形'] not in 字表()['剪'] or (動們[0]['情形'] != '發生'):
+    if not re.search('\\b(?:off|from)\\b', 句) and (any((d['依據'] == 'into' for d in 語.取欄(行們, '角'))) or not any((d['型別'] == '度量' for d in 語.取欄(行們, '詞')))):
         return ()
-    被剪 = {d['誰'] for d in 語.取欄(行們, '角') if d['號'] == 動們[0]['號'] and (d['角色'] == '受' or d['依據'] == 'off')}
+    動們, 段們 = (語.取欄(行們, '動'), {d['號'] for d in 語.取欄(行們, '詞') if d['原形'] in 字表()['段']})
+    if not 動們 or any((d['原形'] not in ('be', 'measure') for d in 動們[1:])) or (not 接和剪.是在剪(動們[0]['原形'])) or (動們[0]['情形'] != '發生'):
+        return ()
+    量們 = {d['號'] for d in 語.取欄(行們, '詞') if d['型別'] == '度量'}
+    if not re.search('\\b(?:off|from)\\b', 句) and any((d['號'] in 段們 and d['依據'] == 'of' and (d['誰'] not in 量們) for d in 語.取欄(行們, '角'))):
+        return ()
+    被剪 = {d['誰'] for d in 語.取欄(行們, '角') if d['號'] == 動們[0]['號'] and (d['角色'] in ('受', '量') or d['依據'] == 'off')}
     return (動們[0], 行們) if 被剪 & 段們 else ()
 
 def _每段多長(句: str, 剪: tuple, 下: str) -> list:
@@ -98,20 +102,27 @@ def _剪幾段(句: str, 下: str='') -> tuple:
     from 概念 import 只算幾邊
     if not (剪 := _剪了段(句)):
         return ('', False)
-    if re.search('\\b(?:is|are|was|were|been) $', 句[:int(剪[0]['位'])]):
-        return ('', False)
     段們, 看 = (只算幾邊.各多長(句, lambda w: w in 字表()['段']), 句)
     if not 段們:
         段們, 看 = (_每段多長(句, 剪, 下), 下)
-    if not 段們 or sum((x[0] for x in 段們)) > 12:
+    if not 段們 or sum((x[0] for x in 段們)) > 60:
         return ('', False)
     動, 頭 = (剪[0], int(剪[0]['位']))
     前 = 句[:頭] + ('cut' if 動['時態'] == '過去' or 動['原字'] == 'cut' else 'cuts')
     底 = re.search(' (?:from|off|off of) ((?:the|his|her|its|their) (?:[a-z]+ )?[a-z]+|it)(?=\\.$|, | that )', 句[頭:])
+    import 螺旋語 as 語
+    被動 = any((r['號'] == 動['號'] and r['角色'] == '受' and (r['依據'] == '被動的主詞') for r in 語.取欄(剪[1], '角')))
+    底 = None if 底 and re.search('\\b(?:end|top|bottom|side)$', 底[1]) else 底
     出 = []
     for 幾, 位, 單位 in 段們:
-        d, u = (re.match('[\\w./]+', 看[i:])[0] for i in (位, 單位))
-        出 += [f'{前} {d} {_複(u, d)} off {底[1]}.' if 底 else f'{前} off {d} {_複(u, d)}.'] * 幾
+        d, u = (re.match('\\d[\\d./]*\\d|\\w+', 看[i:])[0] for i in (位, 單位))
+        次 = 幾
+        if 幾 > 12 and re.fullmatch('\\d+', d):
+            次, d = (1, str(幾 * int(d)))
+        if 被動:
+            出 += [f"{d} {_複(u, d)} were cut off{(' ' + 底[1] if 底 else '')}."] * 次
+            continue
+        出 += [f'{前} {d} {_複(u, d)} off {底[1]}.' if 底 else f'{前} off {d} {_複(u, d)}.'] * 次
     return (' '.join(出), 看 is not 句)
 
 def 沒說剪多長(描述們: list, 問句: str) -> str:

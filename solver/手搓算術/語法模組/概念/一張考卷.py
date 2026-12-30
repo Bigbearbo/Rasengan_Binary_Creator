@@ -13,6 +13,11 @@ def _題字() -> frozenset:
 def _對錯(字: str) -> bool:
     return 結果.原字(字) in 結果.對錯字()
 
+def _是幾成(文: str) -> bool:
+    import 數
+    們 = 數.吃數(文)
+    return len(們) == 1 and (們[0].值 < 1 or '%' in 文 or 'percent' in 文)
+
 class _句:
 
     def __init__(self, 句: str):
@@ -37,8 +42,10 @@ def _說有幾題(句: _句, 題字: frozenset) -> tuple:
     if n > 5 and 低[-1] in 題字 and 低[-2].isdigit() and (低[-3] in ('with', 'of', 'containing')) and ((起 := _卷起(低, n - 4)) > 1):
         return (f'{句.文(0, 起 - 1)} had {句.文(n - 2)} on {句.文(起, n - 3)}.', 低[-2], 低[-1])
     橫 = next((i for i in range(1, n - 2) if 低[i] == '-' and 低[i - 1].isdigit() and (低[i + 1] in 題字)), -1)
-    if 橫 > 3 and 低[-1] in _卷字 and (低[橫 - 2] in ('a', 'an')) and (低[橫 - 3] in ('on', 'in', 'of')) and 句.字[0][0].isupper():
+    if 橫 > 3 - (低[1:2] == ['took']) and 低[-1] in _卷字 and (低[橫 - 2] in ('a', 'an')) and (低[橫 - 3] in ('on', 'in', 'of', 'took')) and 句.字[0][0].isupper():
         叫 = 低[橫 + 1] if 低[橫 + 1].endswith('s') else 低[橫 + 1] + 's'
+        if 低[橫 - 3] == 'took':
+            return (f'{句.文(0, 橫 - 3)} had {低[橫 - 1]} {叫} on a {句.文(橫 + 2)}.', 低[橫 - 1], 叫)
         return (f'{句.字[0]} had {低[橫 - 1]} {叫} on a {句.文(橫 + 2)}. {句.文(0, 橫 - 3)}.', 低[橫 - 1], 叫)
     return ()
 
@@ -51,7 +58,7 @@ def _其餘在哪(低: list, 題字: frozenset) -> tuple:
     return ()
 
 def _換一句(原: str, 幾題: str, 題叫: str) -> tuple:
-    if any((c in 原 for c in ',;:\'’$%"')):
+    if any((c in 原 for c in ',;:\'’$"')):
         return (原, 幾題, 題叫)
     句, 題字 = (_句(原), _題字())
     if (有 := _說有幾題(句, 題字)):
@@ -74,10 +81,22 @@ def _換一句(原: str, 幾題: str, 題叫: str) -> tuple:
         if 接 > 1 and 低[接] == 'and':
             return (句.文(0, 接) + '.', 幾題, 題叫)
         return ('', 幾題, 題叫) if 接 == 0 else (原, 幾題, 題叫)
+    的 = 句.找(['of'], 2)
+    if 低[1:2] == ['got'] and 的 > 2 and _對錯(低[-1]) and 低[的 + 1:-1] and (低[的 + 1:-1] == ['them'] or (低[的 + 2:-1] and len(低) == 的 + 4 and (低[的 + 2] in 題字))) and _是幾成(句.文(2, 的)):
+        哪些 = 句.文(的 + 1, len(低) - 1) if 低[的 + 1] != 'them' else f"the {題叫 or 'questions'}"
+        return (f"{句.字[0]} answered {句.文(2, 的)} of {哪些} {('correctly' if 結果.原字(低[-1]) in 結果.表()['事']['考題']['結果']['對'] else 'incorrectly')}.", 幾題, 題叫)
     中 = 句.找(['and'], 5)
     if 中 == 5 and len(低) >= 9 and 低[2].isdigit() and 低[6].isdigit() and (低[3] in 題字) and (低[7] in 題字) and _對錯(低[4]) and _對錯(低[8]):
         return (f'{句.文(0, 5)}. {句.文(0, 2)} {句.文(6)}.', 幾題, 題叫)
     return (句.文() + '.' if 動了 else 原, 幾題, 題叫)
+
+def _考完得到(原: str) -> list:
+    句 = _句(原)
+    低 = 句.低
+    中 = 句.找(['and', 'got'], 3)
+    if any((c in 原 for c in ',;:\'’$"')) or 低[1:2] != ['took'] or 中 < 0 or (低[中 - 1] not in _卷字) or (not _對錯(低[-1])):
+        return [原]
+    return [句.文(0, 中) + '.', f'{句.字[0]} {句.文(中 + 1)}.']
 
 def _全都答了(句: str) -> bool:
     低 = _句(句).低
@@ -91,7 +110,7 @@ def 照題(題: str) -> str:
     if not 字們 & _題字() or not (字們 & _卷字 or any((_對錯(w) for w in 字們))):
         return 題
     出, 幾題, 題叫 = ([], '', '')
-    for 句 in 身:
+    for 句 in [y for x in 身 for y in _考完得到(x)]:
         新, 幾題, 題叫 = _換一句(句, 幾題, 題叫)
         出.append(新)
     說了 = {樣 for x in 出 for 低 in [_句(x).低 if x else []] for 樣, 們 in 結果.表()['事']['考題']['結果'].items() if any((w.isdigit() for w in 低)) and {結果.原字(w) for w in 低} & {*們, *(w + 'ed' for w in 們)}}

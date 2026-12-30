@@ -119,6 +119,11 @@ class 取分(一種):
         先拿 = next((g for g in (看.換(g, 帳.填) for g in 帳.事實) if g[0] == '移轉' and int(g[2][1:]) == t - 1), None)
         if 先拿 and 先拿[3] == f[3] and (先拿[5] == f[5]) and _各拿一份(先拿, f, 看):
             return (None, f'{f[6]} 是原來那些的，還是剩下的，沒說')
+        if 前 and 前[5] == f[5] and re.fullmatch('[\\d/]+', 前[6] + f[6]) and _一整個(f, 看):
+            早 = [g for g in (看.換(g, 帳.填) for g in 帳.事實) if g[0] == self.名 and g[5] == f[5] and (int(g[2][1:]) < t)]
+            if sum((F(g[6]) for g in 早)) + F(f[6]) > 1:
+                return (None, f"同一個分了 {'、'.join((g[6] for g in 早))} 又分 {f[6]}，超過一整個")
+            return (f't{_底時(int(早[0][2][1:]), 早[0][7])}', f'跟 {早[0][1]} 同一份：一整個東西的幾分之幾')
         隔 = _隔開(前, f, 看)
         預設 = self._them哪一批(f, t, 看, 隔)
         if 隔 or not 前 or (前[3], 前[5]) != (f[3], f[5]) or (not re.fullmatch('[\\d/]+', 前[6] + f[6])):
@@ -150,6 +155,9 @@ class 取分(一種):
         return (None, f'them 是手上全部，還是 {剛才[1]} 那幾個，分不清')
 
     def 變成(self, f, 看):
+        import 事實_結果
+        if (次 := 事實_結果.換成幾次(f, 看)):
+            return [次]
         if __import__('事實_整份').說的是整個(f, 看):
             return []
         super().變成(f, 看)
@@ -291,6 +299,14 @@ def _隔開(前, f, 看) -> bool:
 
 def _說them(f, 看) -> bool:
     return any((格 == '底' and 字.lower() in 字表()['同一批的字'] for 格, _, 字 in 看.文們(f)))
+
+def _一整個(f, 看) -> bool:
+    import 文法部件
+    from 基本.查 import 用處的字
+    if f[5] not in 看.提過 or 看.提過[f[5]].多 or 看.提過[f[5]].類 in ('人', '錢', '時間', '動物'):
+        return False
+    寫 = {w.lower() for 格, _, 字 in 看.文們(f) if 格 in ('物', '底', '值') for w in 字.split()}
+    return 看.叫(f[5]).lower().split()[-1] not in 文法部件.字表()['不可數名詞'] and any((格 == '物' for 格, _, _ in 看.文們(f))) and (not 寫 & {*用處的字('其餘'), *字表()['同一批的字']})
 
 def _各拿一份(前, f, 看) -> bool:
     from 基本.查 import 用處的字

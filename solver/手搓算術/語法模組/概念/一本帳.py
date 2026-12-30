@@ -174,6 +174,8 @@ def _向(段: str, 物: str, 主: set, 處: str='', 部分: bool=False, 要做: 
         動 = re.search('\\b(?:were|was|been|are|is|got) (?:[a-z]+ly )?([a-z]+)((?: (?:out|away|off|up|down|in|back)(?! (?:the|a|an|his|her|their|[A-Z][a-z]+)\\b))?)', 後)
         原 = 詞形.動詞原形(動[1]) or ''
         片 = f'{原}{動[2]}'
+        if 動[1].endswith('ing') and 動[1] != 'being' and (原 != 'leave') and (not {原, 片} & {*移轉字.地方字('自己走'), *移轉字.地方字('自己來')}):
+            return ''
         if any((re.search(f'(?i)\\b(?:to|by) {re.escape(w)}\\b', 後) for w in 主 - {'owner', 'staff'})):
             給我 = any((re.search(f'(?i)\\bto {re.escape(w)}\\b', 後) for w in 主))
             return '多' if 給我 or (_做的(原) in ('用錢換進來', '拿到') and (not re.search('\\bto\\b', 後))) else '少'
@@ -359,6 +361,27 @@ def _別人的(身: list, 物: str, 問: str) -> set:
                     出 |= 名
     return 出
 
+def _動到誰的(段: str) -> str:
+    import 接基本行
+    import 補空格
+    import 螺旋語 as 語
+    行 = 接基本行.基本行(段.strip().rstrip('.') + '.')
+    角, 詞, 代 = (語.取欄(行, '角'), {d['號']: d for d in 語.取欄(行, '詞')}, {d['號']: d for d in 語.取欄(行, '代')})
+    主 = {r['號']: r['誰'] for r in 角 if r['角色'] == '主'}
+    屬 = {r['號']: r['誰'] for r in 角 if r['角色'] == '屬' and r['誰'] in 代}
+    其中 = {d['跟'] for d in 語.取欄(行, '數') if d['怎麼跟'] == '其中'}
+    for r in 角:
+        if r['角色'] not in ('受', '從') or r['誰'] not in 屬 or 主.get(r['號']) not in {**詞, **代}:
+            continue
+        他, 的 = (主[r['號']], 代[屬[r['誰']]]['原字'])
+        if r['角色'] == '受' and r['誰'] not in 其中:
+            continue
+        if 他 in 詞 and 補空格.不會是他(詞[他]['原字'], 的):
+            return '動的是別人的，不是這本帳'
+        if r['角色'] == '從' and 詞[r['誰']]['型別'] in ('容器', '東西') and (not any((q['號'] == r['號'] and q['角色'] == '到' for q in 角))) and ({d['類'] for d in 語.取欄(行, '類') if d['號'] == r['號']} <= {'拿到'}):
+            return '從自己的包包拿出來，手上沒有變多'
+    return ''
+
 def _是別人的事(段: str, 別: set, 上別: bool, 問: str, 物: str):
     前 = re.sub('(?i)^\\W*(?:first|then|later|next|after that|finally|afterwards?|(?:at|in|on|during|before|after) (?!giving|losing|buying|selling)[^,]*?),? (?=he |she |[A-Z]|his |her )', '', re.split('\\d', 段)[0])
     問人 = {w.lower() for w in re.findall('\\b[A-Z][a-z]+\\b', 問[4:])}
@@ -406,6 +429,8 @@ def _是顏色類(w: str) -> bool:
 def _讀帳(身: list, 物: str, 問: str) -> tuple:
     帳, 數 = (_帳(), _讀數(物, ' '.join(身)))
     上向 = 上動 = ''
+    if (不是自己的 := next((w for 句 in 身 if (w := _動到誰的(句))), '')):
+        raise _不懂(不是自己的)
     別, 上別, 想過, 另種, 別物 = (_別人的(身, 物, 問), False, False, False, set())
     頭單 = 進出._單(物.split()[-1])
     錢 = 頭單 == 'dollar'
@@ -840,6 +865,8 @@ def _哪一點(問: str, 帳, 物: str):
 def 先換(題: str, 問一題) -> str:
     import 題文正規
     from 常識 import 結果
+    if __import__('一次拿幾成').問別種樣子(題):
+        return ''
     if 結果.在說(題) == '比賽':
         return ''
     if re.search('(?i)\\b(?:bring|brings|bringing|brought|raising|raised) (?:it|them|the [a-z]+|his [a-z]+|her [a-z]+|their [a-z]+)(?: [a-z]+)? (?:up |down )?to (?:a total of )?\\$?\\d', 題):
@@ -939,6 +966,7 @@ def _先換(題: str, 問一題, 題文正規) -> str:
         raise _不懂('擋9')
     if not 賣錢 and (not _該我(題, 帳, 問)):
         raise _不懂('擋10')
+    帳.全文 = 身文
     新 = _答(帳, 物, 問, 問一題, 賣錢)
     if 新 and (not re.search('(?i)\\b(?:after|before|on|during|when|once|by) ', 問)):
         舊 = 問一題(題)
@@ -1049,6 +1077,11 @@ def _答(帳, 物: str, 問: str, 問一題, 賣錢: bool) -> str:
             raise _不懂('最後剩幾個已經說了')
         帳.末 = None
     if 帳.末:
+        直說 = lambda n: f'There are {n} {名(n)} in a bag. How many {名(n)} are in the bag?'
+        if not 件們 and re.search(f'\\b{re.escape(帳.末[0][1])}(?: [a-z]+)*? (?:left|remaining|remain)\\b', 帳.全文) and re.fullmatch('(?i)how many (?:[a-z]+ ){1,3}(?:(?:does|do|did) (?:the )?[a-z]+ have left|(?:are|were) left)(?: now)?\\?', 問.strip()):
+            return 直說(帳.末[0][1])
+        if not 件們 and (m := re.fullmatch('(?i)how many (?:[a-z]+ ){1,3}did (?:the )?[a-z]+ (?P<動>[a-z]+)(?: at first)?\\?', 問.strip())) and (移轉字.得失(m['動'].lower()) == '得') and (m['動'].lower() in {詞形.動詞原形(w) for w in re.findall('[a-z]+', 帳.起句)}):
+            return 直說(帳.起[1])
         if len(件們) or (問剩 and (not (_有(['cost', 'cut', 'buy'], 問) or any((_做的(詞形.動詞原形(w)) in _弄少 for w in re.findall('[a-z]+', 問)))))):
             raise _不懂('最後剩幾個已經說了')
         a, b = (帳.起[1], 帳.末[0][1])

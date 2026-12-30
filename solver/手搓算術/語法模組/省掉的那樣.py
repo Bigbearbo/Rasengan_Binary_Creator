@@ -4,6 +4,19 @@ import 題文正規
 _名 = '[A-Z][a-z]+'
 _接的動詞 = '(?=(?:has|have|had|holds?|held|contains?|contained|is|was|costs?|weighs?|weighed|got|gets)\\b)'
 
+def 空的就是零個(題: str) -> str:
+    import 詞形
+    *身, 問 = 題文正規.切句(題) or ['']
+    if not (q := re.match('How many ([a-z]+)\\b', 問)) or not any(('empty' in s for s in 身)):
+        return 題
+    式 = re.compile('(?:(?P<每>Each|Every)(?: of the)?|All (?:of )?(?:the )?) ?(?P<名>[a-z]+(?: [a-z]+)?) (?:is|are|was|were) empty\\.$')
+
+    def 換(m) -> str:
+        名 = m['名']
+        return m[0] if q[1] == 名.split()[-1] or 詞形.單(q[1]) == 詞形.單(名.split()[-1]) else f"{m['每'] or 'Each'} {' '.join([*名.split()[:-1], 詞形.單(名.split()[-1])])} has 0 {q[1]}."
+    新 = [式.sub(換, s) for s in 身]
+    return ' '.join([*新, 問]) if 新 != 身 else 題
+
 def 哪一批的每一個(題: str) -> str:
     import 接基本行
     import 數詞
@@ -440,7 +453,7 @@ def 問的叫得短(題: str) -> str:
     文 = ' '.join(身)
     for 物 in dict.fromkeys(re.findall('\\bthe ([a-z]+)\\b(?! [a-z]+ (?:and|or|than|cost|weigh)\\b)', 問)):
         們 = re.findall(f'\\b(?:[Aa]n?|[Oo]ne) ([a-z]+ )({物})\\b', 文)
-        if len(們) == 1 and '說形狀' not in 查.字的用處(們[0][0].strip()) and (not 形狀的邊.是形狀(f'{們[0][0]}{物}')) and (們[0][0].strip() not in ('empty', 'full', 'whole', 'half', 'single', 'double', 'total', 'combined', 'average')) and (len(re.findall(f'\\b{物}s?\\b', 文)) == 1) and (not re.search(f'\\b(?:second|another|other|first|big|small|large|new|old) {物}\\b', 文)):
+        if len(們) == 1 and '說形狀' not in 查.字的用處(們[0][0].strip()) and (not 形狀的邊.是形狀(f'{們[0][0]}{物}')) and ('裡面沒東西' not in 查.字的用處(們[0][0].strip())) and (們[0][0].strip() not in ('full', 'whole', 'half', 'single', 'double', 'total', 'combined', 'average')) and (len(re.findall(f'\\b{物}s?\\b', 文)) == 1) and (not re.search(f'\\b(?:second|another|other|first|big|small|large|new|old) {物}\\b', 文)):
             文 = re.sub(f'\\b([Aa])n? {們[0][0]}{物}\\b', lambda m, 物=物: f"{m[1]}{('n' if 物[0] in 'aeiou' else '')} {物}", 文)
     return f'{文} {問}' if 文 != ' '.join(身) else 題
 
@@ -496,6 +509,16 @@ def 只有一種樣子(題: str) -> str:
     平常 = lambda w: w.isdigit() or w in 數詞.整數詞() or ('-' in w and w.split('-')[0] in 數詞.整數詞()) or (w in ('the', 'those', 'these', 'of', 'more', 'new', 'extra', 'additional', 'fresh'))
     import 弄完的樣子
     if 弄完的樣子.會變的(樣):
+        return 題
+    if len(wn.synsets(樣, 'a')) > len(wn.synsets(樣, 'n')):
+        return 題
+    from 一共讀者 import 是有
+    from 移轉字 import 得失
+    import 補空格
+    做的 = [(m[1].lower(), 補空格.動詞原形(m[2]), bool(re.search(f'\\b{樣} {物}\\b', s))) for s in 身 if (m := re.match(f'([A-Z][a-z]*(?: [a-z]+)?) (?:also )?([a-z]+) (?:\\d+|[a-z]+) (?:{樣} )?{物}\\b', s))]
+    有樣的主 = {主 for 主, _, 有樣 in 做的 if 有樣}
+    另有 = [動 for 主, 動, 有樣 in 做的 if not 有樣 and (動 in ('have', 'be') or 是有(動) or 得失(動) == '得' or (主 not in 有樣的主 and 得失(動) != '失'))]
+    if 另有 and re.search('\\b(?:in all|altogether|in total|total|combined)\\b', 問):
         return 題
     if not 光 or not all(map(平常, 光)) or 屬於(樣, 'color') or (not wn.synsets(樣, 'n')) or (wn.synsets(樣, 'a') and (not wn.synsets(樣, 'n')[0].name().startswith(樣 + '.'))):
         return 題

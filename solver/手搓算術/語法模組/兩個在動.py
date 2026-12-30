@@ -132,8 +132,12 @@ def _說的是鐘面(句: str) -> bool:
     詞 = {d['號']: d for d in 語.取欄(行, '詞')}
     return any((r['角色'] == '主' and 詞.get(r['誰'], {}).get('型別') in ('地方', '時間', '東西', '組織') for r in 語.取欄(行, '角')))
 
+def _都走向對方(句: str, 速: list, 誰們: list) -> bool:
+    們 = [re.search('(?i)\\btowards? (?P<往>the [a-z]+|it|him|her|[A-Z][a-z]+)\\b', 句[速[i - 1][1] if i else 0:速[i][0]]) for i in (0, 1)]
+    return all(們) and all((m['往'].lower() in ('it', 'him', 'her', 'the other', 'the first', 'the second', 對.lower()) for m, 對 in zip(們, 誰們[::-1])))
+
 def 拆(句: str) -> list:
-    if not re.search('[a-z]', 句) or re.search('[\\u4e00-\\u9fff]', 句) or 句.rstrip().endswith('?'):
+    if not re.search('[a-z]', 句) or re.search('[\\u4e00-\\u9fff]', 句) or 句.rstrip().endswith('?') or re.search('\\bx (?:hours?|minutes?|seconds?)\\b', 句):
         return []
     if __import__('概念.行成事實_水流', fromlist=['拿開']).拿開(句):
         return []
@@ -150,10 +154,15 @@ def 拆(句: str) -> list:
     誰們 = [_誰的快慢(句, 速[i - 1][1] if i else 頭, x[0]) for i, x in enumerate(速)]
     方 = [m for w in 字('對面') for m in re.finditer(f'\\b{w}\\b', 文)]
     向 = 方向(文) or (('離開' if 字('對面')[方[0][0]] == 方[1][0] else '同向' if 方[0][0] == 方[1][0] else '?') if len(方) == 2 else '')
-    if not 向 and (互 := re.search('\\b([A-Z][a-z]+|the [a-z]+) [^,.]*?\\btowards? ([A-Z][a-z]+|the [a-z]+)\\b,? (?:and|while) \\2 [^,.]*?\\btowards? \\1\\b', 文, re.I)):
+    if not 向 and (互 := re.search('\\b([A-Z][a-z]+|the [a-z]+) [^,.]*?\\btowards? ([A-Z][a-z]+|the [a-z]+)\\b[^.]*?,? (?:and|while) \\2 [^,.]*?\\btowards? \\1\\b', 文, re.I)):
         向 = '靠近'
         文 = f'{互[1]} and {互[2]} walk'
         兩 = _哪兩個(文)
+    if len(速) == 1 and (各 := re.match(f'{_每}(?: of them)? (?P<動>[a-z]+) towards? the other at ', 句, re.I)) and _會走(各['動']):
+        x = 速[0]
+        return [(段([(f'{_他們} travel toward each other.', None)]), []), *((段([(f'The {哪} travels at ', None), (句[x[0]:x[1]], x[0]), ('.', None)]), []) for 哪 in ('former', 'latter'))]
+    if not 向 and len(速) == 2 and all(誰們) and _都走向對方(句, 速, 誰們):
+        向 = '靠近'
     if 向 == '?' or (方 and len(方) != 2) or (向 == '靠近' and (not 速) and (not 長) and re.search('\\b(?:sit|sits|sat|sitting|seated|stand|stands|stood|standing)\\b', 文, re.I)):
         return []
     隔 = bool(長) and bool(re.match(f"(?:-[a-z]+)? ?(?:{'|'.join(字('隔著'))})\\b", 句[長[0][1]:]))
@@ -192,6 +201,9 @@ def 拆(句: str) -> list:
     名 = [_正名(x) for x in 誰們] if any(誰們) else 名 or ['The former', 'The latter']
     怎麼走 = [m[1] if x and (m := re.search(f'{re.escape(x)} ([a-z]+)\\b', 句[速[i - 1][1] if i else 0:速[i][0]])) and _會走(m[1]) and (not re.match(f'(?:is|are|leaves?|{_走掉了()}|{出發})$', m[1])) else 'travels' for i, x in enumerate(誰們)]
     快們 = [(段([(名[i], None), (f' {怎麼走[i]} at ', None), (句[x[0]:x[1]] if x[1] - x[0] > len(x[4]) else f'{句[x[0]:x[1]]} {x[4]}', x[0]), ('.', None)]), [('值', '1', 句.index(誰們[i]))] if 誰們[i].lower().startswith('one') and 誰們[i] in 句 else []) for i, x in enumerate(速)]
+    if len(快們) == 1 and 誰們[0] and (向 != '靠近') and (往 := re.search('\\btowards? (?:[A-Z][a-z]+|it|him|her|the [a-z]+(?: [a-z]+)?)(?= at )', 句[:速[0][0]])):
+        x = 速[0]
+        快們 = [(段([(名[0], None), (f' {怎麼走[0]} ', None), (往[0], 往.start()), (' at ', None), (句[x[0]:x[1]], x[0]), ('.', None)]), 快們[0][1])]
     向 = 向.replace('各走', '')
     件 = [x for x in (隔 and '隔', not 隔 and 地 and '地', 向 and '向') if x]
     if not 件:
@@ -209,10 +221,10 @@ def 拆(句: str) -> list:
     return 出 if len(出) > 1 or str(出[0][0]) != 句 else []
 
 def 是哪兩個(句: str, 帳) -> list:
-    m = re.match('The (?P<哪>former|latter) (?P<動>[a-z]+) at (?=\\d|[a-z]+)', 句)
+    m = re.match('The (?P<哪>former|latter) (?P<動>[a-z]+)(?P<往> towards? [^.]+?)? at (?=\\d|[a-z]+)', 句)
     if not m:
         return []
-    們 = [*dict.fromkeys((帳.填.get(x, x) for f in 帳.事實 if f[0] == '相隔' for x in f[3:5]))]
+    們 = [*dict.fromkeys((帳.填.get(x, x) for f in 帳.事實 if f[0] == '相隔' and f[6] != '走向' for x in f[3:5]))]
     們 = [*dict.fromkeys((y for x in 們 for y in x.split('+') if y in 帳.提過))] or [x for x, d in 帳.提過.items() if d.多 and d.類 != '單位' and any((f[0] in ('移轉', '量', '尺寸') and x in f[3:] for f in 帳.事實))]
     if len(們) not in (1, 2):
         return []
@@ -226,7 +238,7 @@ def 是哪兩個(句: str, 帳) -> list:
     else:
         *前, 末 = 字們[0].split()
         名 = f"The {('second' if 後 else 'first')} {' '.join([*前, _一個(末)])}"
-    return [(段([(名, None), (f" {m['動']} at ", None), (句[m.end():], m.end())]), [])]
+    return [(段([(名, None), (f" {m['動']}{m['往'] or ''} at ", None), (句[m.end():], m.end())]), [])]
 是長度 = _是長度
 是時間 = _是時間
 數們 = _數們

@@ -64,6 +64,9 @@ def _換問(問: str) -> str:
     m = re.fullmatch(f"(?P<頭>How many [a-z -]+?) (?P<動>[a-z]+) (?P<向>{'|'.join(sorted((*_進, *_出), key=len, reverse=True))})\\b(?P<後>[^,.?\\d]*)\\?", 問.strip())
     if not m or 詞形.動詞原形(m['動']) not in _動的() or (not _往(問[m.end('動'):])) or (m['動'].endswith('ing') and 詞形.動詞原形(m['頭'].split()[-1]) == 'go') or {'did', 'does', 'do', 'will', 'would', 'can', 'could', 'should', 'must', 'are', 'were', 'is', 'was', 'been', 'be'} & {*m['頭'].split()} or (m['後'].split()[:1] in (['all'], ['total'])):
         return 問
+    from 基本.查 import 字式
+    if (光 := re.sub(f"(?i),? (?:in (?:all|total)|{字式('合起來')})(?=\\?)", '', 問.strip())) != 問.strip() and _換問(光) == 光:
+        return 問
     if m['頭'].split()[-1] in ('were', 'was', 'are', 'is') and m['向'] in _出:
         return 問
     if m['向'] in _進 and (被 := re.fullmatch('(.+) (?:were|was|are|is)', m['頭'])):

@@ -30,7 +30,7 @@ def _問句原文(看) -> str:
 
 def _買得到(g, 看) -> bool:
     from 基本.查 import 動作類
-    return 動作類(看.動詞(g)) == '用錢換進來' and re.search('(?i)\\b(?:can|could|enough)\\b', _問句原文(看)) is not None
+    return 動作類(看.動詞(g)) == '用錢換進來' and (re.search('(?i)\\b(?:can|could|enough)\\b', _問句原文(看)) is not None or _中文說能(_問句原文(看)))
 
 def _一個用幾個(做的, 人, 看, 錢=False):
     們 = []
@@ -79,6 +79,12 @@ def _平常這樣做(f, 看) -> bool:
     用 = next((源[4] for 源 in (看.源們[g[1]] for g in 看.帳.事實 if g[0] == '移轉' and g[1].split('.')[0] == f[1].split('.')[0] and (g[4] == '外') and (g[1] in 看.源們))), '')
     return 用.lower() in ((原 := 看.原形(用)), f'{原}s', f'{原}es')
 
+def _中文說能(問句: str) -> bool:
+    if 問句.isascii():
+        return False
+    import 接基本行
+    return any((d['情形'] == '能' for d in 語.取欄(接基本行.基本行(問句), '動')))
+
 def _盡量做(看) -> bool:
     return any((g[0] == '裝載' and 看.角色(g) == '盡量裝' for g in 看.帳.事實))
 
@@ -113,6 +119,8 @@ class 配(一種):
         return [] if 代 in 參 else None
 
     def 補(self, 空, f, 看):
+        if 空['缺'] == '人' and any((g[0] == '配' and g[1] != f[1] and (g[3] == '無') for g in 看.帳.事實)) and (not any((x.類 == '人' for x in 看.提過.values()))):
+            return ('無', '一個要用幾個，誰做都一樣')
         return ('1', f"{空['原字'].split('@')[0]}＝1") if 空['缺'] == '數' else None
 
     def 變成(self, f, 看):
@@ -284,7 +292,7 @@ class 配(一種):
         格 = 看.格們(人, 料物)
         if len(格) != 1:
             return (None, f'{看.叫(料物)} 有幾個，沒說')
-        if not _盡量做(看) and (not re.search('(?i)\\b(?:can|could|will|enough)\\b', _問句原文(看))):
+        if not _盡量做(看) and (not re.search('(?i)\\b(?:can|could|will|enough)\\b', _問句原文(看))) and (not _中文說能(_問句原文(看))):
             數們 = [g for g in 事們 if (人, 料物) in 看.帳格(g)]
             if len(數們) != 1 or 數們[0][0] != '量' or (not str(數們[0][5]).isdigit()) or int(數們[0][5]) % 幾:
                 return (None, 題目沒說(f'{看.叫(料物)} 有沒有用完，沒說'))

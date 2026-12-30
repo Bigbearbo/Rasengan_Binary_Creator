@@ -10,6 +10,11 @@ def _先寫齊(題: str, 期: str) -> str:
     題 = re.sub(f'(?:一|(?<!\\d)1) ?({期})(?=有 ?\\d+ ?{期})', '每\\1', 題)
     return re.sub(f'(?<![\\d星期第十]) ?([兩二三四五六七八九十]) ?(?={期})', lambda m: f' {_中[m[1]]} ', 題)
 
+def 同一種份說了兩種(題: str) -> bool:
+    份們 = re.findall('每 ?([^\\d，。]) ?[^\\d，。]{0,2} ?(\\d+)', 題)
+    from .中文分份 import 是一份
+    return any((甲 == 乙 and 幾 != 多少 and 是一份(甲) for k, (甲, 幾) in enumerate(份們) for 乙, 多少 in 份們[:k]))
+
 def 照中文(題: str):
     from 基本.中文 import 斷, 詞庫
     from .只有一堆 import 往哪
@@ -18,6 +23,8 @@ def 照中文(題: str):
     期 = f"(?:{'|'.join(字['期'])})"
     位 = f"(?:{'|'.join(斷.表['兩邊比多少']['單位'])}|[^\\d\\s，。])"
     原題, 題 = (題, _先寫齊(題, 期))
+    if 同一種份說了兩種(原題):
+        return 原題
     得們 = '|'.join(字['得'])
     段們 = [x.strip() for x in re.split('[，。；！？]', 題) if x.strip()]
     if len(段們) < 2 or 有('不算', 題) or re.search('\\d[./%:]\\d|第 ?\\d|前 ?\\d', 題):

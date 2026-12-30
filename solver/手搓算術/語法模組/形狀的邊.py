@@ -7,6 +7,7 @@ import 詞形
 from 讀者寫行 import 一句
 _表 = json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))
 _形 = sorted(((w, 形) for 形, 們 in _表['形狀'].items() for w in 們), key=lambda x: -len(x[0]))
+形狀們 = tuple(_表['形狀'])
 _邊 = {w: 邊 for 邊, 們 in _表['哪一邊'].items() for w in 們}
 
 def _是邊(w: str) -> str:

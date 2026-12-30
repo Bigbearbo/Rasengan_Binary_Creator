@@ -720,9 +720,13 @@ class 裝載(一種):
 
     @staticmethod
     def _載的(要, 看) -> list:
+        字 = lambda x: 詞形.幹(str(x).replace('·', ' ').lower().split()[-1]) or str(x).lower().split()[-1]
+        if 要[0] == '裝載' and '合計' in 看.問法 and (看.角色(要) == '載著') and (要[3] in 看.提過) and 看.提過[要[3]].多:
+            載 = [g for g in 看.帳.事實 if g[0] == '裝載' and 'x' not in g and (看.角色(g) == '載著') and (字(看.叫(g[4])) == 字(看.叫(要[4])))]
+            車們 = [看.叫(g[3]).split() for g in 載]
+            return 載 if len(載) > 1 and len({g[3] for g in 載}) == len(載) and all((len(c) == 2 and 字(c[0]) == 字(看.叫(要[3])) for c in 車們)) else []
         if 要[0] != '做量' or 看.原形(str(要[4]).split('·')[0]) != 'carry' or '合計' not in 看.問法:
             return []
-        字 = lambda x: 詞形.幹(str(x).replace('·', ' ').lower().split()[-1]) or str(x).lower().split()[-1]
         別的 = [g for g in 看.帳.事實 if g[0] == '做量' and 'x' not in g and (看.原形(str(g[4]).split('·')[0]) == 'carry')]
         載 = [g for g in 看.帳.事實 if g[0] == '裝載' and 看.角色(g) == '載著' and (字(看.叫(g[4])) == 字(要[5]))]
         return 載 if len({g[3] for g in 載}) > 1 and (not 別的) else []
@@ -975,7 +979,8 @@ class 裝載(一種):
                 處 = '外'
             return 算.佔(處, len(有) == 1, 要[4]) if 處 else _說('不知道是哪裡的位子')
         同 = [f for f in 算.裝 if 算.況(f)[0] == 況 and 算.同類(要[4], f[4]) and (要[3] == '外' or f[3] in ('外', 要[3]))]
-        return (str(同[0][5]), '') if len(同) == 1 and len(算.裝) == 1 else _說('說了不只一次' if 同 else '表上沒有這件事')
+        各台 = 況 == '載著' and 要[3] != '外' and ('外' not in (處們 := [f[3] for f in 算.裝])) and (len({*處們}) == len(處們))
+        return (str(同[0][5]), '') if len(同) == 1 and (len(算.裝) == 1 or 各台) else _說('說了不只一次' if 同 else '表上沒有這件事')
 
     def 沒算到(self, f, 要, 看):
         if 看.角色(f).split('·')[0] in ('坐下', '起來') and any(('x' in 攤(g) and _姿勢的(看.換(g, 看.帳.填), 看) for g in 看.帳.事實)):

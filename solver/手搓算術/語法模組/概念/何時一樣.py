@@ -36,7 +36,8 @@ def _求(文: str) -> list:
     import 螺旋語 as 語
     from . import 固定加每次
     if (差 := (re.search('(?i)\\bhow much (?:more|less|cheaper)\\b', 文) and re.search('(?i)\\b(?:for|at|after|with|in) (?P<幾>\\d+) (?P<什>[a-z]+)\\b', 文))):
-        return [語.行('求一樣', '差', 固定加每次._單(差['什']), ''), 語.行('第幾次', 差['幾'])] if len(re.findall('\\d+', 文)) == 1 and (not re.search('(?i)\\b(?:each|per|every)\\b', 文)) else []
+        誰多 = re.search('(?i:\\bhow much (?P<向>more|less) (?:does|did|do|will|would|has|had)) (?P<誰>[A-Z][a-z]+)\\b[^?]*\\bthan\\b', 文)
+        return [語.行('求一樣', '差', 固定加每次._單(差['什']), f"{誰多['向'].lower()} {誰多['誰']}" if 誰多 else ''), 語.行('第幾次', 差['幾'])] if len(re.findall('\\d+', 文)) == 1 and (not re.search('(?i)\\b(?:each|per|every)\\b', 文)) else []
     if re.search('\\d', 文) or _有('問別的', 文):
         return []
     樣 = '回本' if _有('回本', 文) else '一樣' if _有('一樣', 文) else ''
@@ -207,7 +208,11 @@ def _一樣(行們, 求, 次=None) -> tuple:
         線.append((sum(起, F(0)), sum(每, F(0))))
     (甲起, 甲每), (乙起, 乙每) = 線
     if 次 is not None:
-        差 = abs(甲起 + 甲每 * 次 - 乙起 - 乙每 * 次)
+        差 = 甲起 + 甲每 * 次 - 乙起 - 乙每 * 次
+        向, _, 問誰 = 求['還要'].partition(' ')
+        if 問誰 in 名到 and (差 > 0) != ((名到[問誰] == 邊們[0]['鍵']) == (向 == 'more')):
+            _錯('跟問的相反')
+        差 = abs(差)
         return (差, f'{次} 次的時候差') if 差 else _錯('那時候一樣多')
     if 甲每 == 乙每:
         _錯('兩邊每次一樣多，差的一直是那麼多')

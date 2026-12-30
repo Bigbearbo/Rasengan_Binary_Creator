@@ -402,6 +402,36 @@ def 同一個目的(題: str) -> str:
         return 題
     return re.sub(re.escape(段) + '(?=[.?])', '', 題)
 
+def 為了什麼先說(題: str) -> str:
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    目 = next((句.partition(', ')[0] for 句 in 句們[:-1] if 句.startswith(('To ', 'In order to ')) and ', ' in 句), '')
+    尾 = ' ' + 目[目.lower().index('to '):].replace('To ', 'to ', 1) + '?' if 目 else '?'
+    if 目 and 句們[-1].endswith(尾):
+        題 = 題[:-len(尾)] + '?'
+        句們 = 題文正規.切句(題)
+    做 = 句們[-1].rstrip('?').split(' to ')[-1].split() if ' to ' in 句們[-1] else []
+    做 = 做 if len(做) == 1 else []
+    for x in [y for 句 in 句們[:-1] for y in (['To ' + 目[目.lower().index('to ') + 3:] + '.'] if 目 and 句.startswith(目) else [句])] if 做 else []:
+        字 = x.rstrip('.').split()
+        k = next((k for k, w in enumerate(字) if w.lower() in ('need', 'needs', 'needed', 'to') and (w == 'To' and k == 0 or (字[k + 1:k + 2] and 字[k + 1].isdigit()))), -1)
+        if k >= 0 and any((字[m:m + 1] in (['to'], ['To']) and 字[m + 1:m + 2] == 做 for m in range(k, len(字)))):
+            題 = 題[:題.rindex(f' to {做[0]}')] + '?'
+            句們 = 題文正規.切句(題)
+            break
+    要 = {'need', 'needs', 'needed', 'must', 'should', 'use', 'uses'} | {'has', 'have', 'had'}
+    for i, 句 in enumerate(句們[:-1]):
+        前, 逗, 後 = 句.partition(', ')
+        前 = 前.replace(' 1 ', ' one ', 1)
+        if not 逗 or not 前.startswith(('To ', 'In order to ')) or any((c.isdigit() for c in 前)) or (not {*後.split()} & 要) or (not any((c.isdigit() for c in 後))):
+            continue
+        別 = {詞形.幹(w) or w for x in [*句們[:i], 後, *句們[i + 1:]] for w in x.lower().replace('?', ' ').replace('.', ' ').replace(',', ' ').split()}
+        說的 = {詞形.幹(w) or w for w in 前.lower().split()[1:]} - {*用處的字('一個'), 'the', 'order', 'to', 'in', 'for', 'at', 'of', 'his', 'her', 'their', 'its'}
+        後 = 後[:1].upper() + 後[1:]
+        句們[i] = f"{後.rstrip('.')} {前[前.lower().index('to '):].replace('To ', 'to ', 1)}." if 說的 & 別 - {'win'} else 後
+        題 = ' '.join(句們)
+    return 題
+
 def 從那天起(題: str) -> str:
     import 數詞
 
@@ -589,7 +619,7 @@ def 住多遠(句: str) -> list:
 
 def 來回各寫(句: str) -> list:
     每 = f"{字式('每一個')} {字式('一段時間', '一天裡的時段')}"
-    m = re.match(f"^(?:(?P<頭>(?i:{每})),? )?(?P<誰>[A-Z][a-z]+|{字式('做事的代名詞')}|(?i:the|{字式('一個')}) [a-z]+) (?P<動>[a-z]+) (?P<去>\\S+ (?:{_長}|miles?|blocks?) (?:to|from) [^,.]+?),? and (?:then )?(?P<回>\\S+ (?:{_長}|miles?|blocks?) back(?: home)?)(?: (?P<尾>{每}))?\\.$", 句)
+    m = re.match(f"^(?:(?P<頭>(?i:{每})),? )?(?P<誰>[A-Z][a-z]+|{字式('做事的代名詞')}|(?i:the|{字式('一個')}) [a-z]+) (?P<動>[a-z]+) (?P<去>\\S+ (?:{_長}|miles?|blocks?) (?:to|from) [^,.]+?),? and (?:then )?(?P<回>\\S+ (?:{_長}|miles?|blocks?) (?:back(?: home)?|home))(?: (?P<尾>{每}))?\\.$", 句)
     if not m or (m['頭'] and m['尾']):
         return []
     尾 = f" {(m['頭'] or m['尾']).lower()}" if m['頭'] or m['尾'] else ''
@@ -642,3 +672,50 @@ def _自測():
     return 壞
 if __name__ == '__main__':
     raise SystemExit(bool(_自測()))
+
+def 沒做的幾成(題: str) -> str:
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    問 = 句們[-1].rstrip('? ').split()
+    問 = 問[:-1] if 問[-1:] == ['yet'] else 問
+    if [w.lower() for w in 問[:3]] not in (['what', 'fraction', 'of'], ['what', 'part', 'of'], ['what', 'percent', 'of']) or 'not' not in 問 or len(問) < 6:
+        return 題
+    k = 問.index('not')
+    助 = next((i for i in range(3, k) if 問[i] in ('is', 'was', 'are', 'were', 'has', 'have', 'had', 'did')), 0)
+    做 = 詞形.動詞原形(問[-1].lower())
+    if not 助 or not 做 or len(問) - k > 3 or (len(問) - k == 3 and 問[k + 1] not in ('been', 'yet')):
+        return 題
+    說的 = [句 for 句 in 句們[:-1] if '/' in 句 or '%' in 句 or 'percent' in 句 or {'half', 'third', 'quarter', 'thirds', 'quarters'} & {*句.rstrip('.').split()}]
+    動 = lambda 句: {詞形.動詞原形(w.lower()) for w in 句.replace('.', ' ').replace(',', ' ').split()}
+    if not 說的 or any((c.isdigit() for 句 in 句們[:-1] if 句 not in 說的 for c in 句)) or (not all((做 in 動(句) for 句 in 說的))) or any((' not ' in 句 or (' and ' in 句 and 句.count(問[-1]) < 1) for 句 in 說的)):
+        return 題
+    是 = 'is' if 問[助] in ('is', 'has', 'did', 'was') else 'are'
+    return ' '.join([*句們[:-1], ' '.join([*問[:助], 是, 'left?'])])
+
+def 沒有那一種(題: str) -> str:
+    import 題文正規
+    from 常識 import 結果
+    句們 = 題文正規.切句(題)
+    for i, 句 in enumerate(句們[:-1]):
+        頭, 沒, 尾 = 句.rstrip('.').rpartition(' with no ')
+        if 沒 and 結果.哪一種名詞(尾) and any((c.isdigit() for c in 頭)):
+            句們[i] = 頭.rstrip(',') + '.'
+    return ' '.join(句們) if 句們 != 題文正規.切句(題) else 題
+
+def 隊名說短(題: str) -> str:
+    import 文法部件
+    字 = 題.split(' ')
+    for i in range(1, len(字) - 2):
+        名 = 字[i]
+        if 字[i - 1].lower() != 'the' or not 名[:1].isupper() or (not 名.endswith('s')) or (not 名.isalpha()):
+            continue
+        k = next((k for k in (i + 1, i + 2) if 字[k:k + 1] and 字[k].islower() and all((w.islower() and w.isalpha() for w in 字[i + 1:k + 1])) and ('一群人' in 文法部件.型別(字[k])) and (字[k] in ('team', 'squad', 'club'))), 0)
+        if k and (not any((w.strip('.,?') == 字[k] for w in 字[k + 1:]))):
+            尾 = 字[k + 1:]
+            if 尾 and (原 := 詞形.動詞原形(尾[0])) and (尾[0] == (詞形.動詞變化(原) or {}).get('三')):
+                尾[0] = 原
+            return ' '.join([*字[:i + 1], *尾])
+    return 題
+
+def 現在就是現在(題: str) -> str:
+    return 題.replace('Right now, ', 'Now ').replace('Right now ', 'Now ')

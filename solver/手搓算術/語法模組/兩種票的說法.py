@@ -300,6 +300,9 @@ def 沒說過的東西(題: str) -> str:
     return 題
 
 def 換(題: str) -> tuple:
+    from 概念 import 買單
+    if len({m['誰'] for m in re.finditer(f"\\b(?P<誰>[A-Z][a-z]+) (?:{買單.字表()['買']}|{買單.字表()['付']})\\b", 題) if m['誰'] not in ('He', 'She', 'They')}) > 1:
+        return (題, {})
     try:
         r = _讀(題)
     except 分不清:

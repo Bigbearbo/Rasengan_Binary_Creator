@@ -15,14 +15,38 @@ def _兩趟(事們, 看) -> tuple:
         return (None, None, '有一個多走了一段、停過，或不是同時走，還不會算中間離多遠')
     return (*走, '')
 
+def _一個走一個等(事們, 看) -> tuple:
+    from 事實_做量 import 配趟
+    import 文法部件
+    走 = [t for t in 配趟(事們, 看.角色) if t.速 and t.速[0] == '長']
+    走向 = [f for f in 事們 if f[0] == '相隔' and f[6] == '走向']
+    if len(走) != 1 or len(走向) != 1 or 走向[0][3] != 走[0].主 or 走[0].量 or (not any((f[0] == '相隔' and {*f[3:5]} == {*走向[0][3:5]} and (f[6] == '無') for f in 事們))):
+        return ()
+    if any((f[0] == '做' and f[3] == 走向[0][4] and 文法部件.走動(看.原形(str(f[4]).strip('"'))) for f in (看.換(g, 看.帳.填) for g in 看.帳.事實))):
+        return ()
+    起, 因 = _起點(事們, 看)
+    return () if 因 or not 起 else (起, f'段{走[0].號}速')
+
+def _要隔(看) -> list:
+    們 = [f for f in 看.同問 if f[0] == '相隔' and f[6] == '無' and re.fullmatch('\\d+(?:[./]\\d+)?', str(f[8]))]
+    return 們 if len(們) == 1 and len(看.同問) == 1 else []
+
 def _起點(事們, 看) -> tuple:
     from 事實_做量 import _單位
     們 = {F(0) if f[8] == '同處' else F(str(f[8])) * _單位(f[7])[1] for f in 事們 if f[0] == '相隔' and f[8] not in ('無', 'x')}
     if len(們) > 1:
         return (None, '一開始離多遠，說了兩種')
+    在走 = {f[3] for f in 事們 if f[0] == '做率'}
+    們 = 們 or {F(str(f[6])) * _單位(f[5])[1] for f in 事們 if f[0] == '離' and {*f[3:5]} == 在走 and re.fullmatch('[\\d./]+', str(f[6]))}
     if not 們:
         們 = {F(str(f[6])) * _單位(f[5])[1] for f in 事們 if f[0] == '尺寸' and f[4] == '實長' and (f[6] != 'x')}
     return (們.pop(), '') if len(們) == 1 else (None, '')
+
+def _走向彼此(事們: list, 甲, 乙) -> list:
+    走向 = {f[3]: f[4] for f in 事們 if f[0] == '相隔' and f[6] == '走向'}
+    if {*走向} != {甲, 乙} or not all((往 in ('另一個', 對) for 往, 對 in ((走向[甲], 乙), (走向[乙], 甲)))):
+        return 事們
+    return [[*f[:6], '靠近', *f[7:]] if f[0] == '相隔' and f[6] == '走向' else f for f in 事們]
 
 def _早走的(f, 兩趟):
     from 事實_做量 import 換成
@@ -34,10 +58,11 @@ def _早走的(f, 兩趟):
 @登記
 class 相隔(一種):
     跟著時間變 = True
+    也問 = ('做量',)
     名, 看同問, 分單複, 整句歸我, 重播欄 = ('相隔', True, False, True, ('甲', '乙', '動', '方向', '單位', '值'))
 
     def 可寫(self, 文們):
-        return {'無', '互相', '同處', '靠近', '離開', '同向', *_問的, *(字.replace(' ', '·') for 格, _, 字 in 文們 if 格 == '依')}
+        return {'無', '互相', '另一個', '走向', '同處', '靠近', '離開', '同向', *_問的, *(字.replace(' ', '·') for 格, _, 字 in 文們 if 格 == '依')}
 
     def 旁邊的人(self, 參, 代):
         return [p for p in 參[:2] if p != 代] if 代 in 參 else None
@@ -49,7 +74,7 @@ class 相隔(一種):
         if 空['代號'] != f[3]:
             return super().補(空, f, 看)
         前 = [g for g in 看.帳.事實 if g[0] == '相隔' and g[1] != f[1]]
-        們 = [*dict.fromkeys((看.換(x, 看.帳.填) for g in 前 for x in g[3:5] if x not in ('互相', '無')))]
+        們 = [*dict.fromkeys((看.換(x, 看.帳.填) for g in 前 for x in g[3:5] if x not in ('互相', '無', '另一個')))]
         們 = 們 or [*dict.fromkeys((看.換(g[3], 看.帳.填) for g in 看.帳.事實 if g[0] == '做率'))]
         if any((g[4] == '互相' for g in 前)) and len(們) == 1 or len(們) == 2:
             return ('+'.join(們), '前面在動的那兩個')
@@ -64,14 +89,20 @@ class 相隔(一種):
     def 接手(self, 要, 事們, 看):
         from 事實_做量 import _單位
         from 概念.相隔 import 字
+        if 要[0] == '做量' and _單位(要[5])[0] == '時' and _要隔(看):
+            return True
         return 要[0] == '做量' and 看.原形(str(要[4]).split('·')[0]) in (*字('碰面'), *字('追上')) and (_單位(要[5])[0] == '時') and any((f[0] == '相隔' for f in 事們))
 
     def 找(self, 要, 事們, 看):
+        隔 = _要隔(看) if 要[0] == '做量' else []
         要 = [*要[:3], *要[3:5], '碰面', *要[5:]] if 要[0] == '做量' else 要
         from 事實_做量 import _名, _單位
+        if '碰面' in 要 and (not 隔) and (單 := _一個走一個等(事們, 看)):
+            return (f'{單[0]} / {單[1]} / ({_單位(要[-2])[1]})', '')
         甲, 乙, 因 = _兩趟(事們, 看)
         if 因:
             return (None, 因)
+        事們 = _走向彼此(事們, 甲.主, 乙.主)
         向 = {f[6] for f in 事們 if f[0] == '相隔'} - {'無'}
         事們 = [_早走的(f, (甲, 乙)) for f in 事們]
         起, 因 = _起點(事們, 看)
@@ -92,8 +123,14 @@ class 相隔(一種):
         快 = [_名(t, '速') for t in sorted((甲, 乙), key=lambda t: -t.速[1])]
         一時 = f"({快[0]} {('-' if 向 == '同向' else '+')} {快[1]})"
         if '碰面' in 要:
+            if 隔 and 向 in ('靠近', '離開'):
+                要到 = F(str(隔[0][8])) * _單位(隔[0][7])[1]
+                差 = 起 - 要到 if 向 == '靠近' else 要到 - 起
+                return (f'{差} / {一時} / ({_單位(要[-2])[1]})', '') if 差 >= 0 else (None, 題目沒說(f'照這樣走，中間不會是 {隔[0][8]}'))
             if 過 or 看.同問:
                 return (None, '問什麼時候碰面，又說了別的時間')
+            if 向 == '走向':
+                return (None, '是不是兩個都走向對方，說得不夠清楚')
             if 向 != '靠近':
                 return (None, 題目沒說('照這樣走，兩個不會碰面'))
             return (f'{起} / {一時} / ({_單位(要[-2])[1]})', '')
@@ -151,6 +188,10 @@ class 相隔(一種):
         if 有('問碰面') and (not 數們) and re.search('(?i)\\bhow (?:long|many|soon|much time)\\b|\\bwhat time\\b|\\bwhen\\b|\\btime\\b', 問):
             單 = 單 if 概._是時間(單) else '' if 單 else next(iter(self.時單)) if len(self.時單) == 1 else ''
             return [f'They meet after x {單}.'] if 單 and (not re.search('(?i)\\bwhat time\\b|^when\\b(?!.*(?:\\bhow\\b|\\bin (?:hours?|minutes?|seconds?)\\b))|\\bhow far\\b', 問)) else []
+        遠 = [x for x in 數們 if x[3] == '長']
+        if 有('問中間') and len(數們) == len(遠) == 1 and re.search('(?i)\\bhow (?:long|many|soon|much time)\\b', 問) and (not re.search('(?i)\\b(?:every|each|per|before|first|ahead|behind)\\b', 問)):
+            單 = 單 if 概.是時間(單) else '' if 單 else next(iter(self.時單)) if len(self.時單) == 1 else ''
+            return [f"They are {問[遠[0][0]:遠[0][1]].replace('-', ' ')} apart after x {單}."] if 單 else []
         久 = [x for x in 數們 if x[3] == '時']
         if not 有('問中間') or len(數們) != 1 or len(久) != 1 or re.search('(?i)\\b(?:every|each|per|before|first)\\b', 問):
             return []

@@ -280,7 +280,7 @@ def _照題(題: str) -> str:
     句 = re.split('(?<=[A-Za-z\\d][.?!]) (?=[A-Z])', re.sub('\\s+', ' ', 題.strip()))
     問, 身 = (句.pop(), ' '.join(句))
     問 = _問寫一種(re.sub('^To (fill|empty) (the [a-z]+|it), (?i:how) (.+)\\?$', 'How \\3 to \\1 \\2?', re.sub('(?i)^how long, in [a-z]+,', 'How long', 問)))
-    if not 問.endswith('?') or _有('看不懂', 身) or _有('看不懂', 問):
+    if not 問.endswith('?') or _有('看不懂', 身) or _有('看不懂', 問) or __import__('概念.多久到幾公升', fromlist=['問']).問流了多少(問):
         return 題
     try:
         if not _每句都聽懂(_換成數(身)) or len({x.lower() for x in re.findall('\\b(?:liters?|gallons?|milliliters?|ounces?|quarts?|pints?|full|' + '|'.join(sorted({w for w in re.findall('[a-z]+', 題) if _單位(w)})) + ') of (?!the\\b|its\\b|empty\\b|it\\b|liquid\\b)([a-z]+)', 題)}) > 1:

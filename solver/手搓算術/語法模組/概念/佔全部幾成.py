@@ -148,6 +148,8 @@ def 別的問法(題: str) -> tuple:
     m = _問.match(問)
     if not 身們 or not m or _不拆.search(問) or _說不清(' '.join(身們).replace('the others', '').replace('the other', '')):
         return ()
+    if not re.search('(?<![/\\d.])\\d+(?![/\\d%.]| percent)', re.sub('\\.(?= |$)', ' ', ' '.join(身們))):
+        return ()
     from 常識 import 結果
     原身, 人 = _說清楚(' '.join(身們))
     身 = _其餘那段.sub('', ' '.join((x for x in 題文正規.切句(原身) if 'the rest' not in x or _其餘那段.search(x))))

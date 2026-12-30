@@ -58,17 +58,20 @@ def _是數(v) -> bool:
 
 def 歸到桶(事們: list, 看) -> list:
     from 事實_做量 import 單位 as _單位
-    流們 = [g for g in 事們 if g[0] == '做流' and any((f[0] == '做率' and f[3:5] == g[3:5] and (f[1].split('.')[0] == g[1].split('.')[0]) and 是容量(_單位(f[5])[0]) for f in 事們))]
+    from 概念.多久到幾公升 import 量水的
+    流們 = [g for g in 事們 if g[0] == '做流' and any((f[0] == '做率' and f[3:5] == g[3:5] and (f[1].split('.')[0] == g[1].split('.')[0]) and 量水的(_單位(f[5])[0].split('·of·')[0]) for f in 事們))]
     借過 = lambda g: g[3] in g[6:8] and g[3] in 看.提過 and (看.提過[g[3]].類 != '人') and ('外' not in g[6:8])
     if any((借過(g) for g in 流們)):
         事們 = [[*g[:6], *('外' if x == g[3] else x for x in g[6:8]), *g[8:]] if g in 流們 and 借過(g) else g for g in 事們]
         return 歸到桶(事們, 看)
-    自己 = {g[3] for g in 流們 if g[3] in g[6:8]}
-    別的 = {x for g in 流們 for x in g[6:8] if x not in ('外', g[3])} | {f[3] for f in 事們 if f[0] == '量'} | {f[3] for f in 看.帳.事實 if f[0] == '率' and ['性質', '上限'] in f}
+    沒寫 = lambda x: str(x).startswith('空')
+    自己 = {x for g in 流們 for x in g[6:8] if x == g[3] or 沒寫(x)}
+    別的 = {x for g in 流們 for x in g[6:8] if x not in ('外', g[3]) and (not 沒寫(x))} | {f[3] for f in 事們 if f[0] == '量' or (f[0] == '裝載' and f[4] == '外')} | {f[3] for f in 看.帳.事實 if f[0] == '率' and ['性質', '上限'] in f}
+    別的 = 別的 or {x for x in 自己 if 沒寫(x)}
     if not 自己 - 別的 or len(別的) != 1:
         return 事們
     桶 = next(iter(別的))
-    return [[*g[:6], *(桶 if x == g[3] and x not in 別的 else x for x in g[6:8]), *g[8:]] if g in 流們 else g for g in 事們]
+    return [[*g[:6], *(桶 if (x == g[3] or 沒寫(x)) and x not in 別的 else x for x in g[6:8]), *g[8:]] if g in 流們 else g for g in 事們]
 
 def 問淨多(要: list, 事們: list, 看) -> list:
     if 要[0] != '移轉' or 要[3] != '外' or 要[-1] != 'x' or (not 是容量(看.叫(要[5]))):

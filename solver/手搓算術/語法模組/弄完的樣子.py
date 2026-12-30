@@ -2,10 +2,11 @@
 import re
 from functools import lru_cache
 from 事實種類 import 分不清, 拿, 題目沒說
-from 基本.查 import 動作類
+from 基本.查 import 動作類, 字的用處
 
 @lru_cache(None)
 def 變不是(樣: str, 動: str) -> bool:
+    import 文法部件
     import 詞形
     from 常識 import 兩半
     from 詞網帳 import wn
@@ -24,6 +25,8 @@ def 變不是(樣: str, 動: str) -> bool:
     成 = {原, *_過去的(原), *(w for m in re.finditer('\\b(?:make|become) (?:([a-z]+) or )?([a-z]+)', 義) for w in m.groups() if w)}
     if (頭 := re.match('[a-z]+', 義)):
         成 |= {頭[0], *_過去的(頭[0])}
+    if 文法部件.是煮(原) or any((re.search('\\bcooking\\b', d.definition()) for d in wn.synsets(原, 'v')[:2])):
+        成.add('cooked')
     近 = {樣, *(w for s in 樣們 for t in s.similar_tos() for w in [t.name().split('.')[0]] if re.search(f'\\b{re.escape(w)}\\b', s.definition().lower()))}
     return any((兩半.換得過去(x, w) for x in 近 for w in 成 - 近))
 
@@ -89,6 +92,19 @@ def _過去的(原: str) -> list:
     表 = 詞形.動詞變化(原) or {}
     return [w for w in {表.get('過'), 表.get('分')} if w]
 
+def 變成是(樣: str, 動: str) -> bool:
+    import 詞形
+    from 常識 import 兩半
+    return 兩半.變成().get(詞形.動詞原形(動.lower()) or 動.lower()) == 樣
+
+def _說成有(事們: list, 要: list, 看) -> list:
+    if 要[0] != '份' or len(要) != 7:
+        return 事們
+    同 = [f for f in 事們 if f[0] == '份' and len(f) == 7 and (f[4] == 要[4]) and (str(f[5]).lower() == str(要[5]).lower()) and re.fullmatch('\\d+', str(f[6]))]
+    if len(同) != 1 or any((f[0] in ('量', '移轉') and 要[4] in f[3:6] for f in 事們)) or sum((f[0] == '份' and f[4] == 要[4] for f in 事們)) != 1:
+        return 事們
+    return [['量', *f[1:5], f[6]] if f is 同[0] else f for f in 事們]
+
 def _那種(要, 事們, 看):
     if 要[0] == '量' and 要[4] in 看.提過:
         有 = [f for f in 事們 if f[0] == '量' and f[4] == 要[4]]
@@ -96,7 +112,7 @@ def _那種(要, 事們, 看):
         from 事實_做量 import _單位
         名 = _單位(看.提過[要[4]].字.lower().split()[-1])[0]
         有 = [f for f in 事們 if f[0] == '量' and f[4] in 看.提過 and ([*看.提過[f[4]].字.lower().split()[:-1]][-1:] == [要[5].lower()]) and (_單位(看.提過[f[4]].字.lower().split()[-1])[0] == 名)]
-        有 = 有 or [f for f in 事們 if f[0] == '量' and f[4] == 要[4] and re.search(f'\\b{re.escape(要[5].lower())} (?:[a-z]+ )*{re.escape(名)}', str(看.源們.get(f[1], '')).lower())]
+        有 = 有 or [f for f in 事們 if f[0] == '量' and f[4] == 要[4] and re.search(f'\\b{re.escape(要[5].lower())} (?:[a-z]+ )*{re.escape(名)}|\\b{re.escape(名)}[a-z]* {re.escape(要[5].lower())}\\b', str(看.源們.get(f[1], '')).lower())]
         if len(有) == 1 and 有[0][4] == 要[4]:
             return (要[5].lower(), 名, 有[0])
         if not 有 and 要[5].lower().startswith('un') and any((f[0] == '做量' and 變不是(要[5], f[4]) for f in 事們)):
@@ -131,7 +147,12 @@ def 走掉的樣子(事們: list, 要: list, 看) -> tuple:
     return (事們, 要)
 
 def 整理(事們: list, 要: list, 看) -> tuple:
-    if not (那 := _那種(要, 事們, 看)):
+    if 要[0] == '份' and len(要) == 7 and (len((字們 := str(要[5]).split())) == 2) and ('還留在那裡' in 字的用處(看.原形(字們[0]))):
+        要 = [*要[:5], 字們[1], 要[6]]
+    if (改 := _說成有(事們, 要, 看)) is not 事們 and any((f[0] == '做量' and (變不是(str(要[5]).lower(), f[4]) or 變成是(str(要[5]).lower(), f[4])) for f in 事們)):
+        那 = (str(要[5]).lower(), 看.提過[要[4]].字.lower().split()[-1], next((g for f, g in zip(事們, 改) if f is not g)))
+        事們 = 改
+    elif not (那 := _那種(要, 事們, 看)):
         return (事們, 要)
     樣, 名, 有 = 那
     from 事實_做量 import _單位
@@ -140,8 +161,19 @@ def 整理(事們: list, 要: list, 看) -> tuple:
     弄了 = [f for f in 事們 if f is not 有 and 數(f[-1] if f[0] == '份' else f[6] if len(f) > 6 else '') and (f[0] == '做量' and 同名(f[5]) and (f[5].lower().split('·')[:-1] in ([], [樣])) and 變不是(樣, f[4]) or (f[0] == '份' and len(f) == 7 and (f[4] in 看.提過) and 同名(看.提過[f[4]].字.replace(' ', '·')) and (' ' not in f[5]) and 變不是(樣, f[5])))]
     if any((f[0] == '移轉' and f[3] == '外' and (f[5] in 看.提過) and (_單位(看.提過[f[5]].字.lower())[0] == _單位(名)[0]) and (f[1] in 看.源們) and 變不是(樣, 看.源們[f[1]][4]) for f in 事們)):
         raise 分不清(題目沒說(f'多出來的 {名} 是不是那些 {樣} 的，沒說'))
+    多了 = [f for f in 事們 if f is not 有 and f[0] == '做量' and (len(f) > 6) and 數(f[6]) and 同名(f[5]) and 變成是(樣, f[4])]
+    if 多了 and 數(有[5]) and (not 看.哪天(要)):
+        看.弄完了 = {*getattr(看, '弄完了', ()), *(f[1] for f in [*弄了, *多了])}
+        看.記下(f'{樣} {名}', '、'.join((f'{f[4]} {f[6]}' for f in 多了)) + f'：弄完就是 {樣} 的，加上去')
+        新有 = [*有[:5], str(int(有[5]) + sum((int(f[6]) for f in 多了))), *有[6:]]
+        事們, 有 = ([新有 if f is 有 else f for f in 事們 if not any((f is g for g in 多了))], 新有)
+        if not 弄了:
+            return (事們, ['量', *要[1:3], *有[3:5], 'x'] if 要[0] == '份' else 要)
     if not 弄了:
         return (事們, 要)
+    if '第一次' in 看.問法 and len(事們) == len(弄了) + 1:
+        看.弄完了 = {*getattr(看, '弄完了', ()), *(f[1] for f in 弄了)}
+        return ([有], ['量', *要[1:3], *有[3:5], 'x'])
     if 看.哪天(要) or not 數(有[5]) or (len(弄了) > 1 and any((f[0] == '份' for f in 弄了))):
         raise 分不清(f'{樣} 的後來少了幾個，還不會看是哪一天的')
     減 = [f for f in 弄了 if f[2] == 有[2]]
@@ -162,3 +194,12 @@ def 整理(事們: list, 要: list, 看) -> tuple:
             出.append(f)
     看.弄完了 = {*getattr(看, '弄完了', ()), *(f[1] for f in 弄了)}
     return (出, ['量', *要[1:3], *有[3:5], 'x'] if 要[0] == '份' else 要)
+
+def 樣子放前面(題: str) -> str:
+    import 題文正規
+    句們 = 題文正規.切句(題)
+    m = re.fullmatch('There (?P<是>were|are) (?P<幾>\\d+) (?P<物>[a-z]+) (?P<樣>[a-z]+)\\.|(?P<幾二>\\d+) (?P<物二>[a-z]+) (?P<是二>were|are) (?P<樣二>[a-z]+)\\.', 句們[0]) if len(句們) > 2 else None
+    if not m:
+        return 題
+    是, 幾, 物, 樣 = (m[k] or m[k + '二'] for k in ('是', '幾', '物', '樣'))
+    return ' '.join([f'There {是} {幾} {樣} {物}.', *句們[1:]]) if 會變的(樣) and 樣 not in ('on', 'off') else 題

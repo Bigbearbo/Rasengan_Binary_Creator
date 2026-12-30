@@ -884,7 +884,7 @@ def 問句沒用到_照基本行(描述們: list, 問句: str) -> str:
 
     def 收(句):
         行 = [x.split('｜') for x in 接基本行.基本行(句)]
-        return ({x[4].lower() for x in 行 if x[0] == '詞' and x[2] == '時間'}, {x[2] for x in 行 if x[0] in ('修', '代') and x[-1] in ('量詞', '認量詞')} & 組)
+        return ({x[4].lower() for x in 行 if x[0] == '詞' and x[2] == '時間'}, ({x[2] for x in 行 if x[0] in ('修', '代') and x[-1] in ('量詞', '認量詞')} | {x[4] for x in 行 if x[0] == '詞'}) & 組)
     時們, 組們 = (set().union(*z) for z in zip(*(收(s) for s in 描述們))) if 描述們 else (set(), set())
     問時, 問組 = 收(問句)
     問行 = [x.split('｜') for x in 接基本行.基本行(問句)]

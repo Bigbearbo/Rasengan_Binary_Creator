@@ -1313,6 +1313,27 @@
    "換": "How much do {1} cost?"
   },
   {
+   "狀態": "說法=領工錢就是賺",
+   "例": "Kim is paid 8 dollars an hour.",
+   "中": true,
+   "式": "\\b([A-Z][a-z]+|[Hh]e|[Ss]he|(?:[Tt]he|[Hh]is|[Hh]er|[Aa]n?) [a-z]+) (?:is|was|gets|got) paid (?=(?:\\$ ?\\d[\\d.]*|\\d[\\d.]* dollars?) (?:an|per|each|every|a) (?:hour|day|week|month)\\b)",
+   "換": "{1} earns "
+  },
+  {
+   "狀態": "說法=領工錢就是賺",
+   "例": "How much is Kim paid?",
+   "中": true,
+   "式": "\\bHow much (?:is|was) ([A-Z][a-z]+|he|she|(?:the|his|her) [a-z]+) paid(?= (?:in all|in total|altogether|for \\d+ [a-z]+))?\\?",
+   "換": "How much does {1} earn?"
+  },
+  {
+   "狀態": "說法=領工錢就是賺",
+   "例": "How much are they paid in all?",
+   "中": true,
+   "式": "\\bHow much (?:are|were) (they|the [a-z]+|[A-Z][a-z]+ and [A-Z][a-z]+) paid( in all| in total| altogether)?\\?",
+   "換": "How much do {1} earn{2}?"
+  },
+  {
    "狀態": "說法=做幾小時賺多少",
    "例": "Mia earns $48 for 4 hours of tutoring.",
    "中": true,

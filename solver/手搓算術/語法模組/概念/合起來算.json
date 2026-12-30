@@ -4,6 +4,7 @@
  "一個一個": "\\b(?:apiece|(?:each|every)(?! (?:second|minute|hour|day|week|month|year)\\b))\\b",
  "平均": "\\b(?:average|mean)\\b",
  "給了平均": "\\b(?:average|averaged|averages|averaging|mean)\\b[^.?]*\\d",
+ "只問一個": "\\b(?:one|each|every)(?: of the)? (?P<誰>[a-z]+(?: [a-z]+)?)\\b",
  "問每": "\\b(?:per|for each|for every|each|every) (?P<每>[a-z]+)\\b",
  "平均速度": "\\baverage (?:speed|rate|pace)\\b",
  "問多久": "\\bhow (?:long|much time|many (?P<時>seconds?|minutes?|hours?|days?|weeks?))\\b",

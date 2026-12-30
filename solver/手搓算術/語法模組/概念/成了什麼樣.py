@@ -4,13 +4,18 @@ import json
 from functools import lru_cache
 from pathlib import Path
 import 螺旋語 as 語
+from 基本.查 import 用處的字
 
 @lru_cache(None)
 def _表() -> dict:
-    from 集合讀者 import 字表
+    from 集合讀者 import 字表 as 集合的
     自己 = json.loads((Path(__file__).parent / '成了什麼樣.json').read_text(encoding='utf-8'))
-    壞 = {*字表()['壞掉的'], *(對[0] for 對 in 字表()['反面'] if 對[0] not in 自己['反面裡不是壞的'])}
-    return {**自己, '樣子': {**{w: w for w in 壞}, **自己['寫法']}}
+    from 常識 import 兩半
+    壞 = {*兩半.壞的字(), *(對[0] for 對 in 集合的()['反面'] if 對[0] not in 自己['反面裡不是壞的'])}
+    return {**自己, '弄成這樣': 兩半.弄壞成(), '樣子': {**{w: w for w in 壞}, **自己['寫法']}}
+
+def 字表() -> dict:
+    return _表()
 
 def 說的樣子(句: str) -> str:
     import 接基本行
@@ -26,7 +31,7 @@ def 誰弄壞的(句: str) -> tuple:
     行 = 接基本行.基本行(句)
     角, 詞, 代 = (語.取欄(行, '角'), {d['號']: d for d in 語.取欄(行, '詞')}, {d['號']: d for d in 語.取欄(行, '代')})
     數 = [n for n in 語.取欄(行, '數') if n['值'][:1].isdigit() and n['原字'].lower() not in ('a', 'an') and n['位'].isdigit()]
-    if len(數) != 1 or any((d['原字'].lower() in _表()['不是在說樣子的字'] for 種 in ('字', '數', '旁') for d in 語.取欄(行, 種))):
+    if len(數) != 1 or any((d['原字'].lower() in 用處的字('不是在說樣子的') for 種 in ('字', '數', '旁') for d in 語.取欄(行, 種))):
         return ()
     物, 起 = (詞.get(數[0]['跟']) or 代.get(數[0]['跟']), int(數[0]['位']))
     動們 = [d for d in 語.取欄(行, '動') if d['位'].isdigit() and int(d['位']) < 起 and (d['原形'].lower() in _表()['弄成這樣']) and any((r['號'] == d['號'] and r['角色'] == '受' and (r['誰'] == 數[0]['跟']) for r in 角))]
@@ -46,13 +51,14 @@ def 弄成的(句: str) -> list:
 def 問好的(問: str, 前文: str) -> str:
     import 接基本行
     import 題文正規
-    from 集合讀者 import 字表
+    from 常識 import 兩半
+    from 集合讀者 import 字表 as 集合的
     if not 問.isascii():
         return ''
     行 = 接基本行.基本行(問)
     問的 = {d['跟'] for d in 語.取欄(行, '數') if d['值'] == 'x'}
     詞們 = [d for d in 語.取欄(行, '詞') if d['號'] in 問的]
-    好 = [d['修'].lower() for d in 語.取欄(行, '修') if d['號'] in 問的 and d['修'].lower() in {*字表()['好的'], *(對[1] for 對 in 字表()['反面'])} - _表()['樣子'].keys()]
+    好 = [d['修'].lower() for d in 語.取欄(行, '修') if d['號'] in 問的 and d['修'].lower() in {*兩半.好的字(), *(對[1] for 對 in 集合的()['反面'])} - _表()['樣子'].keys()]
     角, 動們 = (語.取欄(行, '角'), 語.取欄(行, '動'))
     if len(詞們) != 1 or len(好) != 1 or len(動們) != 1 or any((d['值'][:1].isdigit() and d['原字'].lower() not in ('a', 'an') for d in 語.取欄(行, '數'))):
         return ''
@@ -68,7 +74,7 @@ def 問好的(問: str, 前文: str) -> str:
     還沒做 = 動['情形'] == '能' or (當 == {'主'} and 動['情形'] == '發生' and (動['時態'] == '現在') and (動['原形'].lower() != 'be'))
     if 還沒做 and 動['原形'].lower() in {d['原形'].lower() for _, 本 in 前 for d in 語.取欄(本, '動')}:
         return ''
-    剩下 = any((d['原字'].lower() in _表()['剩下的字'] for 種 in ('動', '字') for d in 語.取欄(行, 種)))
+    剩下 = any((d['原字'].lower() in 用處的字('剩下來') for 種 in ('動', '字') for d in 語.取欄(行, 種)))
     是有 = {d['類'] for d in 語.取欄(行, '類') if d['號'] == 動['號']} & {'有', '是'}
     if 弄 and 弄[0][2]:
         if 還沒做:
@@ -85,7 +91,7 @@ def 照句(句: str) -> list:
     import 接基本行
     行 = 接基本行.基本行(句)
     數 = [n for n in 語.取欄(行, '數') if n['值'][:1].isdigit() and n['原字'].lower() not in ('a', 'an')]
-    if len(數) != 1 or 數[0]['位'] != '0' or any((d['原字'].lower() in _表()['不是在說樣子的字'] for 種 in ('字', '數', '旁') for d in 語.取欄(行, 種))):
+    if len(數) != 1 or 數[0]['位'] != '0' or any((d['原字'].lower() in 用處的字('不是在說樣子的') for 種 in ('字', '數', '旁') for d in 語.取欄(行, 種))):
         return []
     詞, 代 = ({d['號']: d for d in 語.取欄(行, '詞')}, {d['號']: d for d in 語.取欄(行, '代')})
     主 = 詞.get(數[0]['跟']) or 代.get(數[0]['跟'])
@@ -94,6 +100,8 @@ def 照句(句: str) -> list:
     if 主 is None or not 動們 or 主.get('型別') in ('人', '一群人', '時間', '錢', '度量') or any((d['情形'] not in ('發生', '不知道') for d in 動們)):
         return []
     if any((d['類'] == '用掉' and d['號'] in {v['號'] for v in 動們} for d in 語.取欄(行, '類'))):
+        return []
+    if any((d['哪種'] == '每一個' for d in 語.取欄(行, '用處'))) or any((d['原形'].lower() in _表()['弄成這樣'] and any((r['號'] == d['號'] and r['角色'] == '主' and (r['誰'] == 數[0]['跟']) for r in 角)) and (not any((r['號'] == d['號'] and r['角色'] == '受' for r in 角))) for d in 動們)):
         return []
     尾 = int(主['位']) + len(主['原字'])
     首 = min(動們, key=lambda d: int(d['位']))
@@ -107,6 +115,9 @@ def 照句(句: str) -> list:
     import 拆兩句
     修在, 動號 = ({d['位']: d['號'] for d in 語.取欄(行, '修')}, {d['號'] for d in 語.取欄(行, '動')})
     位們 = [int(d['位']) for 種 in ('字', '詞', '動') for d in 語.取欄(行, 種) if d['位'].isdigit() and d['原字'].lower() in _表()['樣子']] + [int(d['位']) for d in 語.取欄(行, '修') if d['位'].isdigit() and d['修'].lower() in _表()['樣子']]
+    from 集合讀者 import 字表 as 集合的
+    if {d['修'].lower() for d in 語.取欄(行, '修') if d['號'] == 數[0]['跟']} & {w for 對 in 集合的()['反面'] for w in 對}:
+        return []
     if any((p < 尾 for p in 位們)) or any((str(p) in 修在 and 修在[str(p)] in 詞 and (詞[修在[str(p)]] not in 受) for p in 位們)):
         return []
     新 = [(0, 尾), ' are ', 樣]

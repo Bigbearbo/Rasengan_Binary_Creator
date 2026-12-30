@@ -166,9 +166,10 @@ def _先後切(段: str) -> list:
     for d in 語.取欄(基, '連'):
         前, 後 = (動.get(d['號']), 動.get(d['對誰'], len(段)))
         起 = 段.find(d['原字'], 前 + 1) if d['怎麼連'] == '早於' and d['原字'] and (前 is not None) else -1
-        if 0 < 起 < 後 and (any((r['號'] == d['號'] and r['角色'] in ('受', '主', '變成', '量') and (r['誰'] in 有數) for r in 角)) or 升降.幾倍(段[前:起].strip()) or 說到誰.裝到底(基本行(段[:起].strip() + '。'))) and 段[起 + len(d['原字']):].strip():
+        if 0 < 起 < 後 and (any((r['號'] == d['號'] and (r['角色'] in ('受', '主', '變成', '量') or r['寫的'] == '變成幾份') and (r['誰'] in 有數) for r in 角)) or 升降.幾倍(段[前:起].strip()) or 說到誰.裝到底(基本行(段[:起].strip() + '。'))) and 段[起 + len(d['原字']):].strip():
             return [段[:起].strip(), *_先後切(段[起 + len(d['原字']):].strip())]
-    return [段]
+    from 概念 import 中文分份
+    return 中文分份.黏在一起的(段, lambda x: 基本行(x + '。'))
 
 def _各有價錢(段: str, 行們) -> list:
     動, 角 = (語.取欄(行們, '動'), 語.取欄(行們, '角'))
@@ -201,8 +202,15 @@ def _照逗號切(句: str, 記) -> list:
     from 概念 import 說到誰
     句 = _如果是真的(句)
     from 概念 import 中文分份
-    段們, 出, 試 = (中文分份.補全們([z for w in _接回放進(句[:-1].split('，')) for x in 說到誰.付了多少去買(w, 基本行(w + '。'), 記) for y in _先後切(x) for z in _一個對一個(y)], 基本行), [], copy.deepcopy(記))
-    份好了 = [記.份好了, *(說到誰.每幾個一份(基本行(x + '。')) for x in 段們)]
+    原段 = _接回放進(句[:-1].split('，'))
+    if 句[-1] == '？':
+        有, 後 = 中文分份.這些可以(原段[-1], 基本行(原段[-1] + '？'), [*記.說過的行, *(基本行(x + '。') for x in 原段[:-1])], 記.問幾份, 基本行)
+        記.換掉 += [(原段[-1][:-len(後)], '')] if (not 有 or 記.問幾份) and 原段[-1].endswith(後) and (原段[-1] != 後) else []
+        原段 = [*原段[:-1], *([有] if 有 else []), 後]
+    記.說過的行 += [基本行(x + '。') for x in 原段[:-1] or 原段]
+    段們, 出, 試 = (中文分份.補全們([z for w in 原段 for x in 說到誰.付了多少去買(w, 基本行(w + '。'), 記) for y in _先後切(x) for z in _一個對一個(y)], 基本行, 記.問的份, 記.分好的份, 記.問幾份), [], copy.deepcopy(記))
+    記.換掉 += 中文分份.一份寫成每份(原段, 段們, 記.問的份 or 記.問幾份)
+    份好了 = [記.份好了 or bool(記.問的份 or 記.分好的份), *(說到誰.每幾個一份(基本行(x + '。')) for x in 段們)]
     到底 = [x for i, x in enumerate(段們) if any(份好了[:i + 1]) and 說到誰.裝到底(基本行(x + '。'))]
     記.換掉 += [(x, '') for x in 到底 if 語.取欄(基本行(x + '。'), '數')]
     段們 = [x for x in 段們 if x not in 到底] or 段們[-1:]
@@ -313,14 +321,24 @@ def 換成平常的說法(題: str) -> str:
     return 題
 
 def _中文切題(題: str) -> tuple:
-    句們 = [s.strip() for s in re.findall('[^。！？!?\\n]+[。！？!?]?', re.sub('(?<!\\d),|,(?!\\d{3}(?!\\d))', '，', 題).replace('?', '？')) if s.strip()]
-    from 概念 import 說到誰
+    句們 = [s.strip() for s in re.findall('[^。！？!?\\n]+[。！？!?]?', re.sub('(?<!\\d),|,(?!\\d{3}(?!\\d))', '，', 題).replace('?', '？').replace('；', '，').replace(';', '，')) if s.strip()]
+    from 概念 import 中文分份, 說到誰
+    全段 = [y for s in 句們 for y in re.split('([，。？])', s) if y.strip()]
+    if 句們 and (字段 := [y for y in 全段 if y not in '，。？']):
+        新段 = iter(中文分份.兩批各寫名字(字段, lambda x: 基本行(x + '。')))
+        句們 = [s for s in re.findall('[^。？]+[。？]?', ''.join((y if y in '，。？' else next(新段) for y in 全段)))]
     記 = 說到誰.說到誰()
     記.問的東西 = {}
     for 量, 名 in 說到誰.看一段(基本行(re.split('[，。]', 句們[-1])[-1])).數的 if 句們 else ():
         記.問的東西.setdefault(量, set()).add(名)
     記.問多長 = bool(句們) and 說到誰.問多長(基本行(re.split('[，。]', 句們[-1])[-1]))
     記.要找錢 = any((說到誰.有找錢(基本行(y + '。')) for s in 句們 for y in re.split('[，。？]', s) if y.strip()))
+    每段 = [y for s in 句們 for y in re.split('[，。？]', s) if y.strip()]
+    句們 = [re.sub('[^，。？]+', lambda m: 中文分份.沒寫是什麼(m[0], 每段, lambda x: 基本行(x + '。')), s) for s in 句們]
+    記.問的份 = 中文分份.問的是哪種份([y for s in 句們 for y in re.split('[，。？]', s) if y.strip()], lambda x: 基本行(x + '。')) if 句們 else ''
+    記.分好的份 = 中文分份.分成幾份還剩([z for y in 每段 for z in _先後切(y)], lambda x: 基本行(x + '。'))
+    記.問幾份 = 中文分份.問的是幾份([y for s in 句們 for y in re.split('[，。？]', s) if y.strip()], lambda x: 基本行(x + '。')) if 句們 else ''
+    記.分的東西 = {x for y in 每段 for z in _先後切(y) for x in 中文分份.分的是什麼(基本行(z + '。'))} if 記.分好的份 or 記.問的份 else set()
     記.數過份 = {x for s in 句們 for y in re.split('[，。？]', s) if y.strip() for x in 說到誰.數過幾份(基本行(y))}
     全 = [y for s in 句們 for y in (_照逗號切(s, 記) if s[-1] in '。？' else [s])]
     if len(全) > 1:

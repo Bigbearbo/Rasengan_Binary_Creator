@@ -147,6 +147,10 @@ def _性別(字: str):
     頭, 尾 = (字.lower().split()[0].rstrip('.'), 字.lower().split()[-1])
     稱 = 字表()['稱呼性別']
     return next((性 for 性, 們 in 稱.items() if 頭 in 們 or 尾 in 們), None) or _人性別(字)
+
+def 不會是他(人: str, 代: str) -> bool:
+    格, 他 = (字表()['代名詞'].get(代.lower()) or {}, _性別(人) if 人[:1].isupper() else None)
+    return bool(他) and (格['性別'] != 他 if 格.get('性別') else bool(格.get('好幾個')))
 性別 = _性別
 
 def 看問句(候選們: dict, 試) -> list:

@@ -26,6 +26,12 @@ def 單位的字(字, 表=單位型):
     m = re.search('(?i)\\b(?:' + '|'.join(表) + ')s?\\b', 字)
     return (m.start(), m[0]) if m else None
 
+def 一組一個價(字) -> bool:
+    import re
+    from 常識 import 問值
+    m = re.search('(?i)\\b\\S+ (?P<組>' + '|'.join(一組當一件) + ')s? of (?P<物>[a-z]+(?: [a-z]+)??) (?:for|at|costing) \\S+(?: dollars?| cents?)? each\\b', 字)
+    return bool(m) and 問值.問(m['組'], '一組幾個', m['物'].split()[-1]) != 1
+
 def 一到(n=12, 含零=False):
     return {w: v for w, v in 個.items() if (0 if 含零 else 1) <= v <= n}
 

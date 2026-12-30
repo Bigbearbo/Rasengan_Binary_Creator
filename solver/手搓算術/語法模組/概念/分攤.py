@@ -42,6 +42,8 @@ def 幾個人(底: list):
         return n
     if not 主 and (連 := _連著說的(底)):
         主 = 連
+    if not 主 and (not 帶) and (們 := [h for h in _誰(底, 號, '到') if any((d['跟'] == h and d['值'].isdigit() for d in 語.取欄(底, '數')))]) and ((n := _幾位(底, 們[:1])) > 1):
+        return n
     if not 主:
         return '他們' if any((r['號'] == 號 and r['角色'] == '主' and any((d['號'] == r['誰'] for d in 語.取欄(底, '代'))) for r in 語.取欄(底, '角'))) and (not 帶) else -1
     n = _幾位(底, 主 + 帶)

@@ -1242,3 +1242,18 @@
 {"類": "兩件事的日常題", "題目": "Mia sold 9 pens. Leo did well. How many pens did Mia sell?", "標": "9", "答得出": 1, "來源": ""}
 {"類": "兩件事的日常題", "題目": "Sam has 36 inches of ribbon. Sam cuts it into 4 equal pieces and uses a piece. How many inches of ribbon are left?", "標": "27", "答得出": 0, "來源": ""}
 {"類": "兩件事的日常題", "題目": "Sam reads 16 pages in 4 days, the same number each day. How many pages does he read on each of those 4 days?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "各賺各的", "題目": "Ann earns $10 an hour. Ben earns $12 an hour. Ann works 3 hours. How much does Ann earn?", "標": "30"}
+{"類": "各賺各的", "題目": "Ann makes $10 an hour. Ben makes $12 an hour. Ben works 3 hours. How much does Ben make?", "標": "36"}
+{"類": "各賺各的", "題目": "Ann earns $10 an hour. Ben earns $12 an hour. How much does Ann earn in 3 hours?", "標": "30"}
+{"類": "各賺各的", "題目": "Ann earns $10 an hour. Ben earns $12 an hour. How much do they earn together in 3 hours?", "標": "66"}
+{"類": "各賺各的", "題目": "Ann saves $5 a week. Ben saves $3 a week. How much do they save in all in 4 weeks?", "標": "32"}
+{"類": "各賺各的", "題目": "Mia reads 4 pages a day. Leo reads 7 pages a day. Mia reads for 2 days. How many pages does Mia read?", "標": "8"}
+{"類": "各賺各的", "題目": "Ann earns $10 an hour and Ben earns $12 an hour. Ann works for 3 hours. How much does Ann earn?", "標": "30"}
+{"類": "各賺各的", "題目": "Ann earns $10 an hour and Ben earns $12 an hour. Ben works for 3 hours. How much does Ben earn?", "標": "36"}
+{"類": "各賺各的", "題目": "Ann earns $10 an hour. Ben earns $12 an hour. Leo works 3 hours. How much does Leo earn?", "標": "拒"}
+{"類": "各賺各的", "題目": "Ann earns $10 an hour and Ben earns $12 an hour. They both work 3 hours. How much do they earn in all?", "標": "66"}
+{"類": "各賺各的", "題目": "Ann gets paid $10 an hour and Ben gets paid $12 an hour. Leo works for 3 hours. How much does Leo earn?", "標": "拒"}
+{"類": "各賺各的", "題目": "Ann reads 10 pages a day. Ben reads 12 pages a day. Leo reads for 3 days. How many pages does Leo read?", "標": "拒"}
+{"類": "問一架幾本", "題目": "There are 3 shelves. Each shelf holds 24 books. How many books are on the shelves?", "標": "72"}
+{"類": "問一架幾本", "題目": "A shelf holds 12 books. Tom fills 3 shelves. How many books are on the shelves?", "標": "36"}
+{"類": "問一架幾本", "題目": "Mia moves 24 plates to 4 tables with equal numbers on each table. How many plates are on each new table?", "標": "6"}

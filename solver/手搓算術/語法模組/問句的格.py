@@ -39,11 +39,12 @@ class _前面:
         import 接基本行
         import 螺旋語 as 語
         self.身, self.字們 = (身, {_幹(w) for 句 in 身 for w in re.findall('[a-z]+', 句.lower())})
-        self.東西, self.主, self.單位, self.做了, 裝 = ([], [], [], [], set())
+        self.東西, self.主, self.單位, self.做了, self.動在, 裝 = ([], [], [], [], [], set())
         for k, 句 in enumerate(身):
             底 = 接基本行.基本行(句)
             詞, 動 = ({d['號']: d for d in 語.取欄(底, '詞')}, {d['號']: d['原形'] for d in 語.取欄(底, '動')})
             self.做了 += 動.values()
+            self.動在.append(list(動.values()))
             數的 = {d['跟'] for d in 語.取欄(底, '數') if d['原字'].lower() not in ('a', 'an')}
             for d in 詞.values():
                 if (名 := _單位名(d['原字'].lower())):
@@ -163,7 +164,7 @@ _尾巴 = '(?:,? (?:if (?:they|the [a-z]+) (?:do|does) not overlap|by (?:selecti
 
 def _照事改(問: str, 前: _前面) -> str:
     文 = 問[0].lower() + 問[1:].rstrip('?.')
-    if (新 := (_差多少(文, 前) or _有多高(問, 前) or _還在那樣(文, 前))):
+    if (新 := (_做得更遠(文, 前) or _那裡有(文, 前) or _差多少(文, 前) or _有多高(問, 前) or _還在那樣(文, 前))):
         return 新
     if (新 := _裝滿以後問(文, 前)):
         return 新
@@ -212,6 +213,38 @@ def 差的是誰(題: str) -> str:
         raise 分不清('有三個以上，誰跟誰差多少沒說')
     return 題
 
+def 要做的那面(題: str) -> str:
+    *身, 問 = 題文正規.切句(題) or ['']
+    m = re.fullmatch('(?P<頭>What (?:is|was|will be) the [a-z]+ of (?:the|his|her|their) (?P<物>[a-z]+))(?: that)? (?:he|she|they|it|[A-Z][a-z]+) (?:has|have|had|needs?|wants?|plans?|is going) to [a-z]+\\?', 問)
+    if not m or len(re.findall(f"\\b(?:an?|the|\\d+|another|one|two|other|second) (?:[a-z]+ )?{m['物']}s?\\b", ' '.join(身), re.I)) > 2 or re.search(f"\\b{m['物']}s\\b|\\b(?:another|other|second|two) (?:[a-z]+ )?{m['物']}", ' '.join(身)):
+        return 題
+    return ' '.join([*身, m['頭'] + '?'])
+_去處 = '(?: (?P<介%s>to|into|onto))? (?P<冠%s>a|an|the|his|her|their) (?P<地%s>[a-z]+(?: [a-z]+)?)'
+
+def 補去處(題: str) -> str:
+    *身, 問 = 題文正規.切句(題) or ['']
+    m = re.fullmatch('How many (?P<物>[a-z]+(?: [a-z]+)?) (?P<動>[a-z]+)(?P<尾> in all| in total| altogether)?\\?', 問)
+    if not 身 or not m or m['動'] in ('remain', 'remained', 'stay', 'stayed', 'left', 'are', 'were', 'was', 'is', 'there') or (not (原 := 詞形.動詞原形(m['動']))) or (原 == m['動']):
+        return 題
+    去, 新, 又 = ({}, [], [])
+    for k, 句 in enumerate(身):
+        件 = [x for x in re.finditer('\\b[a-z]+\\b', 句) if x[0] == m['動']]
+        for x in 件:
+            後 = re.match(_去處 % ('', '', '') + '(?=[.,]| (?:on|in|at|and|yesterday|today|after|before)\\b)', 句[x.end():])
+            if 後:
+                去[後['介'] or '', 後['地']] = 1
+            elif len(件) == 1 and re.fullmatch('\\d+ (?:[a-z]+ ){0,2}[a-z]+ [a-z]+(?:,? (?:too|also|as well|later))?\\.', 句) and k:
+                又.append((k, x))
+            else:
+                return 題
+    if len(去) != 1:
+        return 題
+    (介, 地), = 去
+    補 = f"{(' ' + 介 if 介 else '')} the {地}"
+    for k, x in 又:
+        身[k] = f'{身[k][:x.end()]}{補}.'
+    return ' '.join([*身, f"How many {m['物']} {m['動']}{補}{m['尾'] or ''}?"])
+
 def _差多少(文: str, 前: _前面) -> str:
     if not re.search('\\b(?:differ|difference|apart)\\b', 文) or re.search('\\b(?:between (?!their|the two|them)|hours?|minutes?|days?)\\b', 文) or re.search('\\d', 文):
         return ''
@@ -235,6 +268,39 @@ def _差多少(文: str, 前: _前面) -> str:
     if 單 or _幹動(大['動']) in ('be', 'weigh', 'measure', 'cost'):
         return ''
     return f"How many more {_複(大['單'])} {助} {叫(大)} {_幹動(大['動'])} than {叫(小)}?"
+
+def _做得更遠(文: str, 前: _前面) -> str:
+    m = re.fullmatch('how (?:much|many (?P<單>[a-z]+)) (?P<更>[a-z]+er|more) (?P<助>did|does|do|can|will) (?P<甲>(?:the |his |her )?[A-Za-z]+(?: [a-z]+)?) (?P<動>[a-z]+)(?P<乙> than (?:the |his |her )?[A-Za-z]+(?: [a-z]+)?)(?: (?:did|does|do|can|will))?', 文)
+    if not m:
+        return ''
+    量 = {}
+    for 句 in 前.身:
+        for x in re.finditer('\\b(?P<誰>[A-Za-z]+) (?:can )?(?P<動>[a-z]+) (?P<數>\\d+(?:\\.\\d+)?) (?P<單>[a-z]+)\\b', 句):
+            if _幹動(x['動']) != _幹動(m['動']):
+                continue
+            量[x['誰'].lower()] = _單位名(x['單'])
+    們 = [量.get(m[k].split()[-1].lower()) for k in ('甲', '乙')]
+    if not all(們) or 們[0] != 們[1] or m['更'] not in _表()['做得更'].get(們[0][0], ()) or (m['單'] and _單位名(m['單']) != 們[0]):
+        return ''
+    return f"How many more {們[0][1]} {m['助']} {m['甲']} {m['動']}{m['乙']}?"
+
+def _那裡有(文: str, 前: _前面) -> str:
+    if (m := re.fullmatch('how many (?P<物>[a-z]+(?: [a-z]+)?) (?P<是>are|were|is|was) present(?P<尾> (?:in|at|on) (?:the |this |that )?[a-z ]+| in all| altogether)?', 文)):
+        return f"How many {m['物']} {m['是']} there{m['尾'] or ''}?"
+    m = re.fullmatch('how many (?P<物>[a-z]+(?: of [a-z]+)?) (?:(?:would|will) there be|are there|were there)(?: in all| in total| altogether)?', 文)
+    數句 = [k for k, 句 in enumerate(前.身) if re.search('\\d', 句)]
+    if (n := re.fullmatch('(how many [a-z]+ (?:are|is|was|were) not [a-z]+) (?:in all|in total|altogether)', 文)):
+        return f'{n[1][0].upper()}{n[1][1:]}?'
+    事 = {(字, v) for 字, _, k, v in 前.主 if k in 數句} or {(代[1], v) for k in 數句 if (代 := re.match('(She|He|They) ', 前.身[k])) for v in 前.動在[k]}
+    if not m or len(事) != 1 or len({v for k in 數句 for v in 前.動在[k]}) != 1 or (_幹(m['物'].split()[0]) not in {g for g, _, _, 數 in 前.東西 if 數}):
+        return ''
+    物 = [w for w in m['物'].split() if w != 'of']
+    if any((移轉字.得失(v) or v in ('give', 'put') for k, 們 in enumerate(前.動在) if k not in 數句 for v in 們)) or any((w in 物 or _幹(w) in map(_幹, 物) or '幾倍' in 查.字的用處(w) or (w in ('some', 'more', 'them')) or (w in 數詞.倍數詞) or (w in 數詞.整數詞()) for k, 句 in enumerate(前.身) if k not in 數句 for w in re.findall('[a-z]+', 句.lower()))):
+        return ''
+    (誰, 動), = 事
+    if 移轉字.得失(動) == '失' or 動 in ('be', 'have'):
+        return ''
+    return f"How many {m['物']} did {(誰 if 誰[0].isupper() and 誰.lower() not in ('he', 'she', 'they', 'it') else 誰.lower() if 誰.lower() in ('he', 'she', 'they', 'it') else 'the ' + 誰)} {動}?"
 
 def _有多高(問: str, 前: _前面) -> str:
     m = re.fullmatch("(?P<頭>How (?:many [a-z]+ )?(?:tall|high|long|wide|deep|thick)) (?P<助>does|do|did) (?P<誰>(?:the |his |her |its |their )?[A-Za-z' ]+?) (?:stand|run|measure|reach|rise|go|stretch|extend)(?P<尾>(?: (?:now|together|in all|altogether))?)\\?", 問)

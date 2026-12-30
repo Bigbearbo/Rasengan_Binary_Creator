@@ -12,7 +12,11 @@ _錢 = f'(?:{一筆錢}|\\d[\\d.]*[- ]cents?)(?<![.,])(?!\\w)'
 @lru_cache(None)
 def 字表() -> dict:
     import 載入
-    return {k: '(?:' + '|'.join(v) + ')' for k, v in 載入.表('概念/收費.json').items() if k != '說明'}
+    出 = {k: '(?:' + '|'.join(v) + ')' for k, v in 載入.表('概念/收費.json').items() if k != '說明'}
+    共用 = {'收費的動詞': '收費的動作', '一包一包賣': '一包一包賣', '開價': '開價的動作', '價': '後面接價錢的', '放在中間': '兩筆錢中間的小字'}
+    出.update({k: 字式(v) for k, v in 共用.items()})
+    出['包後面的價'] = f"(?:{字式('包後面接價錢')}|and {字式('每一個')} [a-z]+ {字式('開價的動作')})"
+    return 出
 
 def _每什麼(尾: str):
     import 單位換算
@@ -93,14 +97,36 @@ def _包式() -> tuple:
     表 = 字表()
     尾 = f"(?: (?:{字式('每一個')}(?: [a-z]+)?|an? [a-z]+))?\\."
     後 = f'of (?P<幾>\\d+)'
-    return (re.compile(f"(?:(?:An?|The) [a-z ]+?|[A-Z][a-z]+(?:'s [A-Z]?[a-z]+)?) (?P<賣>[a-z]+) (?:(?:{字式('每一個')}|an?) )?{_包名} {後} (?P<物>[a-z]+(?: [a-z]+)?) (?:for|at) (?P<錢>{_錢}){尾}"), re.compile(f"(?P<物>[A-Z][a-z]+(?: [a-z]+)?) (?P<賣>{表['一包一包賣']})(?: only)? (?:in|by the) {_包名} {後}(?:,? {表['包後面的價']})? (?P<錢>{_錢}){尾}"))
+    店 = "(?: (?:at|from|in) (?:the )?[A-Z][a-z']+(?: (?:& )?[A-Z][a-z']+)*)?"
+    return (re.compile(f"(?:(?:An?|The) [a-z ]+?|[A-Z][a-z]+(?:'s [A-Z]?[a-z]+)?) (?P<賣>[a-z]+) (?:(?:{字式('每一個')}|an?) )?{_包名} {後} (?P<物>[a-z]+(?: [a-z]+)?) (?:for|at) (?P<錢>{_錢}){尾}"), re.compile(f"(?:(?:An?|The) [a-z ]+?|[A-Z][a-z]+(?:'s [A-Z]?[a-z]+)?) (?P<賣>[a-z]+) (?P<物>[a-z]+(?: [a-z]+)?)(?: [a-z]+ly| only)? (?:in|by the) {_包名} {後}(?:,? {表['包後面的價']})? (?P<錢>{_錢}){尾}"), re.compile(f"(?P<物>[A-Z][A-Za-z]*(?: [a-z]+){{0,2}}?){店} (?P<賣>{表['一包一包賣']})(?: only)?{店} (?:in|into|by the) {_包名} {後}(?:,? {表['包後面的價']})? (?P<錢>{_錢})(?: (?:{字式('每一個')}(?: [a-z]+)?|an? [a-z]+))?{店}\\."))
+
+def _標了價的包(句: str) -> list:
+    包, 物 = ('(?P<包>[a-z]+)', '(?P<物>[a-z]+(?: [a-z]+){0,2}?)')
+    前, 尾 = ('(?:(?:At|In) the [a-z ]+, )?', '(?:,? and (?P<後>(?:[A-Z][a-z]+|he|she|they) [^.]*))?\\.')
+    for 式 in (f"{前}(?:[Aa]n?|[Oo]ne|(?i:{字式('每一個')})) (?P<錢>{_錢}) {包} (?:holds|contains|has|comes with) (?P<幾>\\d+) {物}{尾}", f"{前}(?P<幾>\\d+) {物} (?:are|come) (?:[a-z]+ )?in (?:an?|{字式('每一個')}) (?P<錢>{_錢}) {包}{尾}", f'{前}[Ff]or (?P<錢>{_錢}),? (?:an? )?[a-z]+ (?:can )?[a-z]+ an? {包} of (?P<幾>\\d+) {物}{尾}'):
+        if (m := re.fullmatch(式, 句)):
+            return 拆兩句.寫(句, ['A ', m.span('包'), ' of ', m.span('幾'), ' ', m.span('物'), ' costs ', *_寫錢(句, *m.span('錢'))], *([[m.span('後')]] if m['後'] else []))
+    return []
+
+def 那幾包(題: str) -> str:
+    from .逐筆認 import 字表 as 包字
+    包 = 包字()['包']
+    題 = re.sub(f'(?i)\\b(\\d+ {包}(?:e?s)?) of (?:those|these) (?=[a-z]+)(?!are\\b|were\\b)', '\\1 of ', 題)
+    for m in list(re.finditer(f'(?i)\\b\\d+ (?P<包>{包})(?:e?s)? of (?P<它>them)\\b', 題)):
+        裝 = re.findall(f"(?i)\\b{m['包']}(?:e?s)? (?:of|holds?|contains?|has|have) \\d+ ([a-z]+(?: [a-z]+)??)(?= (?:for|costs?|at|and)\\b|[.,])|\\b\\d+ ([a-z]+(?: [a-z]+)??) (?:are|come) (?:packed |sold )?in (?:an?|each|every) (?:{_錢} )?{m['包']}\\b", 題[:m.start()])
+        if len({a or b for a, b in 裝}) == 1:
+            題 = 題[:m.start('它')] + (裝[0][0] or 裝[0][1]) + 題[m.end('它'):]
+            break
+    return 題
 
 def 賣一包(句: str) -> list:
     from 基本 import 查
     import 詞形
     from .一組幾個 import 字, _是東西
-    m = next((m for 式 in _包式() if (m := 式.fullmatch(句))), None)
-    if not m or int(m['幾']) < 2 or (not _是東西(m['物'])) or (m['賣'].split()[-1] not in ('come', 'packed', 'packaged') and 詞形.動詞原形(m['賣'].split()[-1]) not in 查.動作是('賣')):
+    if (件 := _標了價的包(句)):
+        return 件
+    m = next((m for 式 in _包式() if (m := 式.fullmatch(句)) and (m['賣'].split()[-1] in ('come', 'packed', 'packaged', 'grouped', 'bundled') or 詞形.動詞原形(m['賣'].split()[-1]) in 查.動作是('賣'))), None)
+    if not m or int(m['幾']) < 2 or (not _是東西(m['物'])):
         return []
     包 = m['包'].split()
     一 = _單(包[-1])

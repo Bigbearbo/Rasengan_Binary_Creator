@@ -85,6 +85,8 @@ def _冠(們, i) -> bool:
 def 讀(句: str) -> list:
     if re.search('^(?:Then )?(?:An? |Another )?(?:x|\\d+(?:\\.\\d+)?) (?:(?:mL|L|milliliters?|liters?|gallons?|ounces?)(?: of (?:[a-z]+ )*?[a-z]+| portion)?|(?:cups?|quarts?) of [a-z]+) (?:is|are|was|were) (?:then )?(?:added|poured|removed|drained|taken)\\b|^x (?:[a-z]+ )*(?:must|should) be (?:added|removed)\\b|\\b(?:seat|chair|desk|table|bench|spot|space|room)(?:e?s)? (?:is|are|was|were) being used\\b', 句):
         return []
+    if re.fullmatch('x (?:[a-z]+ ){1,3}(?:is|are|was|were) not [a-z]+ing\\.', 句):
+        return []
     筆 = 一句(句, '移轉讀者')
     全 = 切詞(筆)
     們, 沒成 = 攤平(全)
@@ -237,6 +239,8 @@ def 拆事(們) -> list:
             事['動'], 事['向'] = (動, 向)
             if 們[j].低.endswith('ing') and 事['被'] and ('being' not in (w.低 for w in 們[i:j])):
                 事['被'] = False
+                if 事.get('物') and (not 事['主']) and (動 not in 字['上下車']):
+                    raise _不歸
             if 動 in 字['上下車'] and j + n + 1 < len(們) and (們[j + n].低 in 字['限']) and 們[j + n + 1].islower():
                 事['車'], n = (們[j + n:j + n + 2], n + 2)
             if 動 == 'leave' and (j + n < len(們) and 們[j + n].低 not in _接 or ('車' not in 事 and 們[j].低 != 'leave')):
@@ -253,7 +257,7 @@ def 拆事(們) -> list:
             raise _不懂('多少')
         if not 事['物'] and 出 and (not 事['值'].startswith('$')):
             事['物'] = 出[-1]['物']
-        if 事['物'] and {詞形.幹(事['物'][0].低), 詞形.幹(事['物'][-1].低)} & {*字['時間單位']} or re.search('\\d(?:st|nd|rd|th)$', 事['值']):
+        if 事['物'] and {詞形.幹(事['物'][0].低), 詞形.幹(事['物'][-1].低)} & {*字['時間單位']} and (not __import__('概念.手上的時間', fromlist=['當東西']).當東西(' '.join(們).rstrip(' .') + '.')) or re.search('\\d(?:st|nd|rd|th)$', 事['值']):
             raise _不歸
         if re.search('\\S quarters$', 事['值']):
             raise _不懂(事['值'])

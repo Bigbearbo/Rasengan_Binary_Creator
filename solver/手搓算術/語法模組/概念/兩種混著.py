@@ -131,6 +131,9 @@ def _各幾個沒說(要, 看) -> str:
     for i, a in enumerate(每們):
         for b in 每們[:i]:
             if a[0] in 看.提過 and 單位換算.單位(看.提過[a[0]].字):
+                句 = a[3][1].split('.')[0]
+                if a[0] == b[0] and a[1] == b[1] and (a[2] != b[2]) and (b[3][1].split('.')[0] == 句) and (a[1] in 要[3:6]) and 看.提過.get(a[1]) and (看.提過[a[1]].類 == '錢') and any((g[0] == '移轉' and g[1].split('.')[0] != 句 and (g[5] == a[0]) and (_數(g[6]) is not None) for g in 事們)):
+                    return f'{看.叫(a[0])} 有的 {b[2]}、有的 {a[2]}，買的是哪一種沒說'
                 continue
             if a[0] == b[0] and a[1] == b[1] and (a[2] != b[2]) and (a[3][1].split('.')[0] == b[3][1].split('.')[0]) and (a[1] in 要[3:6]) and (sum((g[0] in ('量', '移轉') and a[0] in g[3:6] and any((_數(x) is not None for x in g[5:7] if isinstance(x, str))) for g in 事們)) < 2):
                 return f'{看.叫(a[0])} 有的 {b[2]}、有的 {a[2]}，各有幾個沒說'
@@ -139,7 +142,8 @@ def _各幾個沒說(要, 看) -> str:
 def 整理(要, 看):
     if not (湊 := _湊([g for g in (看.換(g, 看.帳.填) for g in 看.帳.事實) if g[1].split('.')[0] != 要[1].split('.')[0] and g[1] not in {f[1] for f in getattr(看, '同問', ())}], 要, 看)):
         if (差 := _各幾個沒說(要, 看)):
-            raise 分不清(題目沒說(差))
+            錢的 = any((看.提過.get(x) and 看.提過[x].類 == '錢' for x in 要[3:6] if isinstance(x, str)))
+            raise 分不清(差 if 錢的 and '各有幾個' in 差 else 題目沒說(差))
         return None
     得, 說 = 湊
     物 = _問哪種(要, 看)

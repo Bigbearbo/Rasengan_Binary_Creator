@@ -32,7 +32,11 @@ class _句:
         self.數 = [k for k, p in enumerate(self.片) if p.種 == '數' and p.值 != 'x' and (p.字 not in ('a', 'an'))]
 
     def 有(self, 類: str) -> set:
-        return self.原 & 字表()[類]
+        出 = self.原 & 字表()[類]
+        if 類 == '切':
+            from . import 接和剪
+            出 |= {d['原形'] for d in 語.取欄(self.底, '動') if 接和剪.是在剪(d['原形'])}
+        return 出
 
     def 隔著(self) -> bool:
         return bool(self.有('隔著')) or self.中間 or any((k and self.片[k - 1].原 in 字表()['每一'] and (k + 1 < len(self.片)) and _單位(self.片[k + 1].原)[0] for k in self.數))
@@ -111,6 +115,10 @@ def 讀(句: str, 底: list) -> list:
         if not 種:
             return []
         行們.append(語.行('間隔', 種, p.值, 名, 單, p.值, p.位))
+    if len((段長 := [x for x in 行們 if 語.拆(x)[1]['種'] == '一段長'])) == 2:
+        塊位 = [int(p.位) for p in 這.片 if p.原 in 字表()['切出來的']]
+        遠 = max(段長, key=lambda x: min((abs(int(語.拆(x)[1]['位']) - b) for b in 塊位)))
+        行們[行們.index(遠)] = 語.改(遠, 種='全')
     種們 = {語.拆(x)[1]['種']: x for x in 行們}
     if {*種們} == {'個', '距'} and 語.拆(種們['個'])[1]['值'] == '2' and (not 這.有('每一')):
         行們 = [語.改(種們['距'], 種='全'), 語.改(種們['個'], 種='相鄰')]
@@ -119,7 +127,9 @@ def 讀(句: str, 底: list) -> list:
         頭 = '只有一頭' if 'only' in 這.原 else '兩頭都沒有' if 這.沒 else '兩頭都有'
     elif '距' in 種們 and 這.中間 and ('every' in 這.原) and ('them' in 這.原):
         頭 = '兩頭都沒有'
-    圈 = {'circle', 'circular', 'loop', 'closed'} & 這.原 or ('around' in 這.原 and 這.有('圍著的東西'))
+    東西們 = {d['號'] for d in 語.取欄(底, '詞')}
+    形容 = {m['修'].lower() for m in 語.取欄(底, '修') if m['號'] in 東西們}
+    圈 = {'circle', 'loop'} & 這.原 or {'circular', 'closed'} & 形容 or ('around' in 這.原 and 這.有('圍著的東西'))
     樣 = [*(['排著'] if 這.有('排著') else []), *(['一圈'] if 圈 else []), *(['隔著'] if 這.隔著() else []), *([頭] if 頭 else [])]
     if not {*樣} - {'兩頭都有', '兩頭都沒有', '只有一頭'} and (not {*種們} - {'個', '相鄰'}):
         return []

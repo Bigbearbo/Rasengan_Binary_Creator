@@ -1,0 +1,58 @@
+{
+ "說明": "概念/換個單位問.py 用（視窗opus4號 2026-12-30）。懂一個字就加在那一格",
+ "就是幾個": [
+  "be",
+  "have",
+  "equal",
+  "contain",
+  "make",
+  "cost",
+  "last",
+  "fill",
+  "hold",
+  "require",
+  "take",
+  "need"
+ ],
+ "價錢": [
+  "cost",
+  "require",
+  "take",
+  "need"
+ ],
+ "拿去換": [
+  "trade",
+  "exchange",
+  "swap",
+  "change",
+  "convert"
+ ],
+ "到手": [
+  "拿到",
+  "有",
+  "用錢換進來"
+ ],
+ "值": [
+  "worth",
+  "equal",
+  "same",
+  "as"
+ ],
+ "不說什麼": [
+  "there",
+  "many",
+  "much",
+  "in",
+  "of",
+  "for",
+  "the",
+  "a",
+  "an",
+  "is",
+  "to",
+  "long",
+  "those",
+  "these",
+  "that"
+ ]
+}

@@ -640,7 +640,7 @@
    "Each {組|單} has {幾} {物}"
   ],
   [
-   "(?P<誰><誰>) (?:needs|needed|has|had|wants|wanted) to (?:buy|purchase|get|order) (?P<一><數> [a-z]+(?: [a-z]+)?)",
+   "(?P<誰><誰>) (?:needs|needed|has|had|wants|wanted) to (?:buy|purchase|get|order) (?!\\S+ (?:[a-z]+ )?(?:right|correct|correctly|wrong)\\b)(?P<一><數> [a-z]+(?: [a-z]+)?)",
    "{誰} needs {一}"
   ],
   [

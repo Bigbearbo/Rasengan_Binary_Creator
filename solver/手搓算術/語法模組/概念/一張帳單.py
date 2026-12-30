@@ -379,6 +379,8 @@ def 先算(題: str, 問一題) -> str:
         return ''
     if (m := _沒說幾件.search(題)) and (not re.search(f"(?i)\\b\\d+ (?:[a-z]+ )?{m['物']}\\b", 題)):
         return ''
+    if re.search('\\b(?:[A-Z][a-z]+|[Hh]e|[Ss]he|[Tt]hey) (?:sells?|sold) \\d', 題) and re.search('(?i)\\b(?:has|had|have)\\b(?: only| already)? (?:\\$ ?\\d|\\d+ dollars?)', 題):
+        return ''
     return _分剩下的(題, 問一題) or _分給大家(題, 問一題) or _平分再多付(題, 問一題) or _比兩家(題, 問一題) or _一張(題, 問一題)
 _哪天 = re.compile('(?i)\\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\\b')
 _一根的價 = re.compile('(?i)\\b\\d+ [a-z]+ of ([a-z]+?)s\\b[^.]*(?:\\$ ?\\d[\\d.]*|\\d dollars?) (?:an?|per|each) \\1\\b')

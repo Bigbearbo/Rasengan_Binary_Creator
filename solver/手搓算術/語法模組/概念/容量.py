@@ -127,17 +127,27 @@ def _換成裝得下(句: str, 料: 查行) -> tuple:
         return ('', {})
     return (f"{頭}{原}{句[int(動['位']) + len(動['原字']):]}", {'箱': 件們[0]['誰'] if 件們 else 主[0], '物': 數['跟'], '值': 數['值'], '料': 料})
 
+def _第一件(句: str, 料: 查行) -> tuple:
+    數們 = sorted((int(n['位']) for n in _幾們(料)))
+    段們 = sorted((tuple(map(int, x.split('-'))) for d in 料.全部('段') for x in d['字在哪'].split('、') if x.count('-') == 1))
+    起, 迄 = next(((a, b) for a, b in 段們 if a <= 數們[0] <= b), (0, len(句)))
+    if len(數們) > 1 and 數們[1] < 迄:
+        迄 = max((int(d['位']) for d in 料.全部('字') if 數們[0] < int(d['位']) < 數們[1] and (not d['原字'].isdigit())), default=迄)
+    return (句[起:迄].strip(' ,.') + '.', 起, 迄)
+
 def _放進去幾個(段: str, 料: 查行, 裝: dict) -> str:
     from 概念 import 一進一出
+    段, 起, 迄 = _第一件(段, 料)
+    在 = lambda d: 起 <= int(d['位'] or -1) < 迄
     叫 = lambda 桌, 號: 桌.卡.get(號, {}).get('原字', '')
-    if any((d['原字'].lower() in 用處的字('又一份') for d in 料.全部('字'))) or any((加在原來上(v['原形']) for v in 料.動們)):
+    if any((d['原字'].lower() in 用處的字('又一份') for d in 料.全部('字') if 在(d))) or any((加在原來上(v['原形']) for v in 料.動們 if 在(v))):
         return ''
     if (件 := 一進一出.一件(段, 叫(裝['料'], 裝['物']), 叫(裝['料'], 裝['箱']), '')):
         return 件[1] if 件[0] == '進' and 件[1].isdigit() else ''
-    數們 = _幾們(料)
+    數們 = [n for n in _幾們(料) if 在(n)]
     for v in 料.動們:
-        到 = 料.誰(v['號'], '到')
-        if 料.類.get(v['號']) == '放' and v['情形'] == '發生' and (len(數們) == 1) and (數們[0]['跟'] in 料.誰(v['號'], '受')) and (叫(料, 數們[0]['跟']) == 叫(裝['料'], 裝['物'])) and (len(到) == 1) and (料.是代(到[0]) or 叫(料, 到[0]) == 叫(裝['料'], 裝['箱'])):
+        到 = [*料.誰(v['號'], '到'), *料.誰(v['號'], '處')]
+        if 在(v) and 料.類.get(v['號']) == '放' and (v['情形'] == '發生') and (len(數們) == 1) and (數們[0]['跟'] in 料.誰(v['號'], '受')) and (叫(料, 數們[0]['跟']) == 叫(裝['料'], 裝['物'])) and (len(到) == 1) and (料.是代(到[0]) or 叫(料, 到[0]) == 叫(裝['料'], 裝['箱'])):
             return 數們[0]['值']
     return ''
 

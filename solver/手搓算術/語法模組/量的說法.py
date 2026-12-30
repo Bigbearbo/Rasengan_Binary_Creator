@@ -25,6 +25,8 @@ _問 = [re.compile(f'^What (?:is|are|was|were|will|does|did) (?:be )?(?:the|its|
 @lru_cache(None)
 def _往哪(動: str, 小: str) -> str:
     原 = 詞形.動詞原形(動) or 動
+    if 升降.是乘除(原):
+        return ''
     if (v := (升降._往哪(原, 小) or 升降._往哪(動, 小))):
         return v
     from 移轉字 import 動詞表

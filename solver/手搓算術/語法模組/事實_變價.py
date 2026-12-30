@@ -149,6 +149,8 @@ class _價類(一種):
         return _跟原來差(問句) or 變 or 問哪個價.換句(問句)
 
     def 接手(self, 要, 事們, 看):
+        if 要[0] == '價' and 拿('升降')._問它(要, 看) is not None:
+            return False
         if 要[0] == '價' and 拿('價比').接手(要, 事們, 看):
             return False
         問 = _問的(看)

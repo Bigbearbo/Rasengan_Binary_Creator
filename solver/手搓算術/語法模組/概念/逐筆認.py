@@ -25,7 +25,7 @@ def _名(文: str) -> str:
         字們.append(w)
         if len(字們) == 1 and 單位換算.單位(_幹(w)) and (_幹(w) != 'ticket'):
             break
-    return ' '.join((_幹(w) for w in 字們[-2:]))
+    return ' '.join((w.lower() if w.lower().endswith('ed') else _幹(w) for w in 字們[-2:]))
 
 def _每(右: str) -> str:
     from 基本.查 import 字式
@@ -33,6 +33,19 @@ def _每(右: str) -> str:
         return '它'
     m = re.match(f"(?i)(?: ?/ ?| (?:per|an?|(?:for |on )?(?:{字式('每一個')})) )(?P<物>[a-z][a-z -]*)", 右)
     return _名(m['物']) if m else ''
+
+def _那樣的價(左: str, 右: str, 每: str) -> str:
+    import 單位換算
+    單 = 每.split()[-1]
+    if not 單位換算.單位(單) and (not re.fullmatch(字表()['包'], 單)) and (單 not in ('cup', 'slice', 'bottle', 'can', 'glass', 'bowl', 'scoop', 'loaf')):
+        return ''
+    if (m := re.match('(?i) ?(?:/ ?|per |an? |each |every )[a-z]+ (?:for|of) (?P<物>[a-z][a-z -]*)', 右)):
+        名 = _名(m['物'])
+        return 名 if 名 and 名 != 單 else ''
+    價前 = '(?:the |its |their |some )?(?P<物>[a-z][a-z -]*?) (?:for|at|costs?|is|are|sells? for|go for|goes for|(?:is|are) (?:priced|sold|marked|listed) at) $'
+    m = next((m for 頭 in ('\\b(?:sells|sold|selling|offers?|offered|stocks?|prices|carries|charges for) ', '(?:^|, |\\band |\\bbut |\\bwhile )') if (m := re.search(f'(?i){頭}{價前}', 左))), None)
+    名 = _名(m['物'].split(' for ')[-1]) if m else ''
+    return 名 if 名 and 名.split()[-1] != 單 else ''
 
 def _多久一次(左: str, 右: str) -> str:
     m = re.match('(?i) (?:in |an |a )?(hourly|daily|weekly|monthly|yearly|annual)\\b(?! fee)', 右) or re.search('(?i)\\b(hourly|daily|weekly|monthly|yearly|annual) (?:rate|dues|rent|price|cost|charge|payment|rental) (?:of|is|was) $', 左)
@@ -59,6 +72,9 @@ def 認(文: str, 問: bool=False, 平分: bool=False):
     文 = re.sub('(?i)^(?:given that|given|if|because|since|when|suppose(?: that)?),? ', '', 文.strip().rstrip('.? '))
     if (開 := re.match('(?i)(?:before|after|during|while|because|since) [^,\\d$]*, (?=.*\\d)', 文)):
         文 = 文[開.end():]
+    文 = re.sub('(?i)\\b(\\d+) (?:dozen|12)(?: of)?(?= [a-z])(?! (?:and|for|at|to|with|from|when|but|then)\\b)', lambda m: str(12 * int(m[1])), 文)
+    文 = re.sub('(?i)\\b(\\d+) (?:dozen|12)\\b', lambda m: f'{12 * int(m[1])} thereof', 文)
+    文 = re.sub('(?i)\\b(?:an?|per|each|every|by the) (?:12|dozen)\\b(?! [a-z]+s\\b)', 'per dozen', 文)
     看 = re.sub(f"(?i)\\b{表['不算數']} [a-z]+" + ('|\\b(?:splits?|splitting|shares?|sharing|pools?)\\b' if 平分 else ''), '', 文)
     if _元.search(文):
         看 = re.sub('(?i)\\b(?:has|have|had) (?=\\d)', '', 看)
@@ -117,20 +133,32 @@ def 認(文: str, 問: bool=False, 平分: bool=False):
                 待.append(('加', 值))
             else:
                 事 = ' '.join((_幹(w) for w in re.findall('[a-z-]+', 右.lower()) if len(w) > 3))
+                if not [x for x in 事.split() if x not in (*每.split(), 'extra', 'more')] and (做 := re.search('(?i)(?:^|, |while |and |but )(?:the )?([a-z -]+?) (?:costs?|adds?|is) (?:an? )?$', 左)):
+                    事 = ' '.join((_幹(w) for w in re.findall('[a-z-]+', 做[1].lower()) if len(w) > 3))
                 出.append(語.行('加工', 每, str(值), '' if 買的人 or re.search('(?i)\\b(?:each|every)\\b[^,]*\\bwith an? $|\\bwith an? (?:added|extra|additional) $', 左) else ' '.join((x for x in 事.split() if x not in 每.split()))))
         elif 每 == '它' and 包 and (包.end('幾') <= m.start()):
             出.append(語.行('單價', _幹(包['包']), str(值), '1', ''))
+        elif 每 == 'dozen':
+            價待.append((值, 左, '12'))
         elif 每 == '它':
             價待.append((值, 左))
+        elif 每 and (not 包) and (樣 := _那樣的價(左, 右, 每)):
+            出.append(語.行('單價', 樣, str(值), '1', 每.split()[-1]))
         elif 每:
             出.append(語.行('單價', 每 if not 包 or 每.split()[-1] != _幹(包['包']) else 每.split()[-1], str(值), '1', ''))
         elif 包 and re.search('(?i)\\b(?:for|at|costs?|and) $', 左) and (包.end('幾') <= m.start()):
             出.append(語.行('單價', _幹(包['包']), str(值), '1', ''))
-        elif (頭 := re.search('(?i)(?:^|, |and |\\. )(?:an?|each|every|one|1) (?P<物>[a-z][a-z -]*?) (?:costs?|sells for|is|is priced at|goes for|runs) $', 左)):
-            出.append(語.行('單價', _名(頭['物']), str(值), '1', ''))
+        elif (頭 := re.search('(?i)(?:^|, |and |\\. )(?:an?|each|every|one|1) (?P<物>[a-z][a-z -]*?) (?:costs?|sells for|is|is (?:priced|tagged|marked|listed) at|goes for|runs) $', 左)):
+            論, _, 裝的 = 頭['物'].partition(' of ')
+            出.append(語.行('單價', _名(裝的 or 論), str(值), '1', _幹(論) if 裝的 else ''))
+        elif (頭 := re.search('(?i)\\b(?P<一>an?|1) (?P<物>[a-z][a-z -]*?) (?:for|at|costing|that costs?|which costs?) (?:only |just )?$', 左)):
+            論, _, 裝的 = 頭['物'].partition(' of ')
+            出.append(語.行('單價', _名(裝的 or 論), str(值), '1', _幹(論) if 裝的 else ''))
+            if 頭['一'] != '1':
+                出.append(語.行('單上', _名(裝的 or 論), '1', _幹(論) if 裝的 else '', ''))
         elif (頭 := re.search(f'(?i)\\beach (?P<物>[a-z][a-z -]*?) takes an? $', 左)):
             出.append(語.行('單價', _名(頭['物']), str(值), '1', ''))
-        elif (名 := re.match(' (?P<物>[a-z][a-z -]*)', 右)) and _名(名['物']) and (名['物'].split()[0] not in ('in', 'for', 'and', 'on', 'to', 'at', 'with', 'altogether', 'total', 'online')) and re.search('(?i)\\b(?:of|some|several|the|buys?|bought|ordered|orders|\\d+) $', 左):
+        elif (名 := re.match(' (?P<物>[a-z][a-z -]*)', 右)) and _名(名['物']) and (名['物'].split()[0] not in ('in', 'for', 'and', 'on', 'to', 'at', 'with', 'altogether', 'total', 'online')) and re.search('(?i)\\b(?:of|some|several|the|buys?|bought|ordered|orders|each|every|\\d+) $', 左):
             出.append(語.行('單價', _名(名['物']), str(值), '1', ''))
         elif re.search(f"(?i)\\b{表['一共']} (?:a total of |only |just |exactly )?$", 左):
             出.append(語.行('單共', str(值), ''))
@@ -149,22 +177,24 @@ def 認(文: str, 問: bool=False, 平分: bool=False):
             continue
         後 = 文[m.end():]
         裝 = re.match(f'(?i) (?P<裝>[a-z]+) of (?P<物>[a-z][a-z -]*)', 後)
-        名 = _名(裝['物']) if 裝 else _名(後)
+        名 = _名(裝['物']) if 裝 else 'thereof' if re.match('(?i) of (?:them|those|these)\\b', 後) else _名(後)
         if not 名:
             return None
-        論 = _幹(裝['裝']) if 裝 else ''
+        論, 名 = (_幹(裝['裝']) if 裝 else '', '它' if 名 == 'thereof' else 名)
         數的.append((名, 論, m[0], m.start()))
         出.append(語.行('單上', 名, m[0], 論, ''))
         if re.search(f"(?i)\\b{表['要夠']}\\b", 文):
             出.append(語.行('要夠', 名))
-    for 值, 左 in 價待:
+    for 值, 左, *份 in 價待:
         前 = [x for x in 數的 if x[3] < 文.find(左) + len(左)]
-        頭 = re.search('(?i)(?:^|, |and |for |of |prices |sells |offers |stocks )(?:the )?(?P<物>[a-z][a-z -]*?) (?:that |which )?(?:at|for|costs?|are|sell for|cost|are priced at) $', 左)
+        頭 = re.search('(?i)(?:^|, |and |for |of |prices |sells |offers |stocks )(?:the )?(?P<物>[a-z][a-z -]*?),? (?:that |which )?(?:at|for|costs?|are|(?:normally |usually |regularly |originally |typically )?(?:fetch(?:e[sd])?|(?:sells?|sold|retails?|retailed) (?:for|at)|go for|goes for)|(?:is|are) (?:priced|tagged|marked) at) $', 左)
         if 頭 and (not 前):
             前 = [(_名(頭['物']), '', '', 0)]
+        if not 前 and (not 份) and (後們 := [x for x in 數的 if re.fullmatch('(?i).*\\$?[\\d.]+(?: dollars?)? (?:each|apiece) for ', 文[:x[3]])]):
+            前 = 後們[-1:]
         if not 前:
             return None
-        出.append(語.行('單價', 前[-1][0], str(值), '1', 前[-1][1]))
+        出.append(語.行('單價', 前[-1][0], str(值), 份[0] if 份 else '1', 前[-1][1]))
     for _, 值 in 待:
         if len(數的) != 1:
             return None

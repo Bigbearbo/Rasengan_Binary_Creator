@@ -32,10 +32,12 @@ def 合(要, 看):
     句 = lambda f: f[1].split('.')[0]
     是一個 = lambda h: h in 看.提過 and (名(h) == 群 or (名(h).split()[-1:] == [群.split()[-1]] and (not 看.提過[h].多)))
     事 = [f for f in 看.帳.事實 if f[1] != 要[1] and f[0] not in ('源', '早於') and ('x' not in map(str, f[3:]))]
-    碰 = [f for f in 事 if 物 in [str(x) for x in f[3:]]]
+    有物的句 = {句(f) for f in 事 if f[0] == '率' and f[5] == 物}
+    物們 = {物, *(f[5] for f in 事 if f[0] == '率' and f[5] in 看.提過 and 看.叫(f[5]).lower().endswith(' ' + 看.叫(物).lower()) and (句(f) not in 有物的句))}
+    碰 = [f for f in 事 if 物們 & {str(x) for x in f[3:]}]
     if any((f[0] not in ('量', '率') for f in 碰)):
         return None
-    率們 = [f for f in 碰 if f[0] == '率' and f[5] == 物 and (f[4] in 看.提過)]
+    率們 = [f for f in 碰 if f[0] == '率' and f[5] in 物們 and (f[4] in 看.提過)]
     if not 率們 or len({名(f[4]) for f in 率們}) != 1:
         return None
     群 = 名(率們[0][4])
