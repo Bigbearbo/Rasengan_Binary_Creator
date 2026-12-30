@@ -94,6 +94,10 @@ def _讀(題: str):
         for m in re.finditer('(?i)\\b(?:each|every|per)\\b(?: of)?', 句):
             if not 上 <= m.start() < 下 or (m.start() < x.起 and re.search('[,;] (?:and |but |while )?| and (?:then )?(?:has|had|have|there|also) ', 句[m.end():x.起]) and (not re.match('(?i)\\s*(?:By|At|In|Inside|Into|Under|From|With|On|For|During)\\b', 句[:m.start()]))):
                 continue
+            if m.start() < x.起 and 上 and re.search(' (?:and|plus) ', 句[m.end():x.起]) and re.search('(?i)\\b(?:in|on|at|around|inside|for|by|beside|along) $', 句[上:m.start()]):
+                if _每(' '.join(句.lower().split()[:1])) and (底 := _後面的東西(句, len(句.split()[0]), 詞們)):
+                    每.append(底)
+                continue
             if m.start() > x.迄 and re.search('[,;.]| and | but | while | as | when | because ', 句[x.迄:m.start()]):
                 continue
             if re.match('(?i) [a-z]+(?: [a-z]+)? (?:has|having|have|with|gets|getting|holds|holding) (?:the|an) (?:same|equal) (?:number|amount)\\b', 句[m.end():]):
@@ -147,7 +151,7 @@ def _讀(題: str):
         if not 每 and (m := re.match("(?i)(?: [a-z'-]+){1,4}? (?:in|per|on|to|for) (?:a|an|one)(?= )", 後[:下 - x.迄 if 下 < len(句) else None])):
             if (底 := _後面的東西(句, x.迄 + m.end(), 詞們)) and _說了幾個(底, 們, x, 句們[-1]):
                 每.append(底)
-        if not 每 and 份們 and (not _剩著(後)) and (份們[-1].號 == i - 1) and (們[i - 1].句 == x.句) and re.fullmatch("(?i)(?: [a-z'-]+){1,4}(?:,|,? and|, and) ", 句[上:x.起]) and (not _有('各', 句[們[i - 1].迄:x.起 + 40])) and re.search('(?i)\\b(?:each|every)\\b', 句[:們[i - 1].起]):
+        if not 每 and 份們 and (not _剩著(後)) and (份們[-1].號 == i - 1) and (們[i - 1].句 == x.句) and re.fullmatch("(?i)(?: [a-z'-]+){1,4}(?:,|,? and|, and) ", 句[上:x.起]) and (not _每(句[上:x.起])) and (not _有('各', 句[們[i - 1].迄:x.起 + 40])) and re.search('(?i)\\b(?:each|every)\\b', 句[:們[i - 1].起]):
             每 = 份們[-1].每
         if not 每 and 同句 and (y := next((y for y in 同句 if y.迄 == 上), None)) and y.名 and re.search('(?i)\\b(?:each|every one) of (?:the |his |her |their |my |our )?$', 句[:y.起]) and (not re.search('[;.]', 句[上:x.起])):
             每 = [東西(_末(y.名), _樣(' '.join(y.串)))]
@@ -283,6 +287,8 @@ def _原形(w: str) -> str:
 def _一共(物: 東西, 份們: list, 個們: list, 用: set, 走過=(), 只有一個=frozenset()) -> F | None:
     直 = [c for c in 個們 if _同(c.物, 物)]
     來 = [r for r in 份們 if _同(r.物, 物) and r not in 走過]
+    if (說明 := [r for r in 來 if r.物.樣 & 物.樣]):
+        來 = [r for r in 來 if r in 說明 or any(({x.名 for x in r.每} & {x.名 for x in y.每} for y in 說明))]
     if not 來:
         if not 直:
             return None
@@ -384,6 +390,25 @@ def _補一年幾個月(份們: list, 個們: list) -> list:
 
 def _說了幾段時間(底: 東西, 份們: list, 個們: list) -> bool:
     return any((_同(c.物, 底) for c in 個們)) or any((_同(r.物, 底) for r in 份們))
+
+def _只是做了(題: str, 句們: list, 份們: list, 個們: list) -> bool:
+    import 接基本行
+    import 是誰的
+    from 常識 import 兩半
+    底 = {b.名 for r in 份們 for b in r.每}
+    們 = [c for c in 個們 if c.物.名 in 底]
+    幾句 = [們句(題, x.號) for x in (*個們, *份們)]
+    是做的 = lambda 行: len((動們 := [d['原形'] for d in 語.取欄(行, '動')])) == 1 and (是誰的.只是弄一弄(動們[0], 們[0].物.名) or 動們[0] in 兩半.變成())
+    if len(們) > 1 and 是做的(接基本行.基本行(句們[們句(題, 們[0].號)])):
+        return False
+    for c in 們[1:] if len(們) > 1 else ():
+        if 幾句.count((第 := 們句(題, c.號))) > 1 or 第 == len(句們) - 1 or 第 == 們句(題, 們[0].號):
+            continue
+        句 = 句們[第]
+        行 = 接基本行.基本行(句)
+        if 是做的(行) and (not any((d['哪種'] == '又一份' for d in 語.取欄(行, '用處')))):
+            return True
+    return False
 
 def _說得準(句們: list, 份們: list, 個們: list) -> bool:
     import 換成問的單位
@@ -501,7 +526,7 @@ def _算(題: str) -> tuple:
         個們 = [幾個盒[0]._replace(值=只幾)]
     if any((len({b.名 for b in r.每 if _是人(b.名)}) > 1 for r in 份們)):
         return (None, '')
-    if 共 < 2 or _兩個人(題) or (not _說得準(句們, 份們, 個們)):
+    if 共 < 2 or _兩個人(題) or (not _說得準(句們, 份們, 個們)) or _只是做了(題, 句們, 份們, 個們):
         return (None, '')
     問的, 每 = _問的(句們, 問, 份們, 個們)
     if 每 and 每.名 not in {t.名 for t in (*(c.物 for c in 個們), *(b for r in 份們 for b in r.每))} and (len((人 := [c.物 for c in 個們 if c.物.名 == 'person'])) == 1) and _是人(每.名):

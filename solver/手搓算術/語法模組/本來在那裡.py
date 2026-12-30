@@ -99,6 +99,9 @@ def 照題(題: str) -> str:
 
 def _換(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
+    from 常識 import 兩半
+    if 兩半.問的是弄成的(' '.join(身), 問):
+        return 題
     if re.search('\\bleft [a-z]+ing\\b', 問) and len(re.findall('\\d+ [a-z]+ [a-z]+ing\\b', ' '.join(身))) > 1:
         return 題
     if (m := re.match('After (?P<事>[^,?]*\\d[^?]*?), (?P<問>how (?:many|much) .+\\?)$', 問)):
@@ -188,6 +191,10 @@ def _換(題: str) -> str:
         同動 = 首動 and 首動 != '' and ((詞形.動詞原形(next((w for w in 事 if w not in ('are', 'were', 'was', 'is', 'had', 'been', 'have', 'has')), '')) or '') == (詞形.動詞原形(首動) or 首動))
         if 同動 and (' more ' in f' {s} ' or ' another ' in f' {s} ') and (not re.search('\\b(?:off|out|away)\\b', ' '.join(事))) or (同動 and (not re.search('\\b(?:off|out|away|down|past|by)\\b', ' '.join(事)))):
             向 = '進'
+        if 主 and 主['又'] and (向 == '出') and (not 主['小']) and (not 從這裡) and (__import__('概念.動作', fromlist=['看']).看(詞形.動詞原形(主['動']) or 主['動']).哪種 in ('放', '做出')):
+            向 = '進'
+        if 主 and 向 == '進' and (not 去) and (not 從這裡) and (not 主['又']) and (not 主['小']) and (__import__('概念.動作', fromlist=['看']).看(詞形.動詞原形(主['動']) or 主['動']).哪種 == '做'):
+            向 = '沒變'
         if not 向 or (向 == '進' and 裡面的):
             return 題
         if 向 != '沒變':

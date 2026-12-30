@@ -1,0 +1,175 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+import 數
+import 詞形
+_字 = '[A-Za-z]+(?:-[a-z]+)?'
+_幾 = f'(?P<幾>\\d+|{_字})'
+_名字 = '(?:(?:Mr|Mrs|Ms|Dr|Sir)\\.? )?[A-Z][a-z]+'
+_名們 = f'{_名字}(?:(?:, {_名字})*,? and {_名字})'
+
+@lru_cache(1)
+def 字() -> dict:
+    return json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))
+
+def _或(項: str) -> str:
+    return '(?:' + '|'.join(字()[項]) + ')'
+
+def _值(w: str) -> int:
+    if w.lower() in 字()['就是一個']:
+        return 1
+    值 = 數.取值(w.lower())
+    return int(值) if 值 is not None and 值.denominator == 1 and (值 > 0) else 0
+
+def _人(名: str) -> bool:
+    import 文法部件
+    return bool({'人', '一群人'} & {*文法部件.型別(詞形.單(名.split()[-1]))})
+
+def _一樣多(句: str) -> str:
+    return re.sub(f",? so (?:that )?{_或('每個人')} (?:has|gets|got|had|receives|have|get) the (?:exact |very )?same (?:amount|number)(?: of [a-z ]+)?(?=\\.)", ' equally', 句)
+
+def _平常說法(句: str) -> str:
+    平 = _或('盡量平')
+    句 = re.sub(f'\\b{平}\\b', 'equally', 句)
+    句 = re.sub('\\bequally(?P<中> [^,.]*?),? equally\\b', 'equally\\g<中>', 句)
+    句 = re.sub(f"^The [a-z]+ of (?P<錢>\\d+ dollars) was (?=(?:{_或('分')}) )", '\\g<錢> were ', 句)
+    if re.search(f"\\b{_或('給出去')}\\b", 句):
+        句 = re.sub(f'\\b(?P<平>equally|evenly) to (?=(?:the |his |her |their )?(?:\\d+|{_字}) [a-z]+)', '\\g<平> among ', 句)
+    return re.sub(f'(?P<給> (?:among|amongst|between) (?:the |his |her |their )?(?:\\d+|{_字})(?: [a-z]+){{1,2}}) (?P<平>equally|evenly)(?=[.,]| )', ' \\g<平>\\g<給>', 句)
+
+def _切幾塊(句: str) -> str:
+    return re.sub(f'^(?P<誰>(?:An?|The|One) [a-z ]+?) (?P<是>is|was) (?:cut|split|sliced|divided) into (?P<幾>\\d+|{_字}) equal(?:-sized)? (?=[a-z]+\\.$)', '\\g<誰> \\g<是> cut into \\g<幾> ', 句)
+
+def _為了什麼(句: str) -> str:
+    m = re.match(f"(?P<前>.*\\b(?:equally|evenly)\\b(?: (?:among|amongst|between) [^,.]*?)?)(?P<後>,? {_或('後面不管')} [^.]*)\\.$", 句)
+    return m['前'] + '.' if m and (not any((_值(w) for w in re.findall('[\\w-]+', m['後']) if w.lower() not in 字()['就是一個']))) else 句
+
+def _跟自己(句: str) -> tuple:
+    自, 他的 = (_或('自己'), '(?:(?:his|her|their|the|my|our) )?')
+    別人 = f'{他的}{_幾} (?:other |more |of (?:his|her|their) )?(?P<群>[a-z]+)(?: (?!equally\\b|evenly\\b|in\\b|on\\b|at\\b)[a-z]+)?'
+    尾 = '(?= (?:in|on|at|equally|evenly|for|from)\\b|[.,])'
+    for 式 in (f'\\b(?:between|among|amongst) (?:{自}|{_名字}) and {別人}{尾}', f'\\b(?:between|among|amongst) {別人} and (?:{自}|{_名字}){尾}', f'\\bwith {別人}{尾}'):
+        if (m := re.search(式, 句)) and (幾 := _值(m['幾'])) and (_人(m[0].split()[-1]) or _人(m['群'])):
+            return (f'{句[:m.start()]}among {幾 + 1} people{句[m.end():]}', 幾 + 1)
+    if (m := re.match(f"(?P<誰>{_名字}|He|She|I) and {別人}(?= (?:{_或('分')})\\b)", 句)):
+        if (幾 := _值(m['幾'])) and _人(m['群']):
+            後 = re.match('(?P<動> [a-z]+ )(?P<物>[^,.]*?) ?\\b(?P<平>equally|evenly)\\.$', 句[m.end():])
+            return (f"They{後['動']}{後['物']} {後['平']} among {幾 + 1} people." if 後 and (not re.match('\\d', 後['物'])) else f'{幾 + 1} people{句[m.end():]}', 幾 + 1)
+    return (句, 0)
+
+def _兩種(句: str) -> tuple:
+    m = re.search(f'\\b(?:between|among|amongst|into) (?:the )?{_幾} (?P<甲>[a-z]+(?: [a-z]+)?) and (?:the )?(?P<再>\\d+|{_字}) (?P<乙>[a-z]+(?: [a-z]+)?)(?: (?:in|on|at) (?:the|his|her|their) [a-z ]+)?(?=[.,]| equally| evenly)', 句)
+    if not m or not (甲 := _值(m['幾'])) or (not (乙 := _值(m['再']))):
+        return (句, 0)
+    人 = _人(m['甲']) and _人(m['乙'])
+    return (f"{句[:m.start()]}among {甲 + 乙} {('people' if 人 else 'containers')}{句[m.end():]}", 甲 + 乙)
+
+def _前面那幾個(句: str, 前: list) -> tuple:
+    m = re.match(f"They (?P<動>{_或('分')}) (?P<物>[^,.]*?) ?\\b(?P<平>equally|evenly)(?: (?:among|amongst|between) (?:themselves|them))?\\.$", 句)
+    if not m:
+        return (句, 0)
+    for s in reversed(前):
+        名 = re.search(f'(?:^|, )(?P<名>{_名們})(?= [a-z])', s)
+        群 = re.match(f'(?:The )?{_幾} (?P<群>[a-z]+)(?= [a-z]+)', s)
+        幾 = len(re.findall(_名字, 名['名'])) if 名 else _值(群['幾']) if 群 and _人(群['群']) and (群['幾'].lower() not in 字()['就是一個']) else 0
+        if 幾 > 1:
+            return (f"They {m['動']} {m['物']} {m['平']} among {幾} people.", 幾)
+        if re.match(f'{_名字} |(?:He|She) ', s):
+            return (句, 0)
+    return (句, 0)
+
+def _問一份(問: str, 幾種: str, 誰: str) -> str:
+    m = re.match(f"(?P<頭>How many (?:of )?[a-z ]+?) (?:do|does|did|will|would|can) (?P<份>each(?: of (?:them|the [a-z]+)| one| [a-z]+)?|every [a-z]+|{_名字}|he|she) (?P<動>{_或('得到')})(?: home)?(?: for (?:himself|herself))?\\?$", 問)
+    if m and (re.match('each|every', m['份']) or m['份'] in (誰, 'he', 'she')):
+        return f"{m['頭']} does each {幾種} get?"
+    if (m := re.match('(?P<頭>How many [a-z ]+?) (?:are|go|goes) (?:placed |put |there )?(?:in|into|on) each (?:one|container|[a-z]+)\\?$', 問)):
+        return f"{m['頭']} are in each {幾種}?" if 幾種 != 'person' else 問
+    return 問
+
+def _分完反推(身: list, 問: str) -> list:
+    if not (要 := re.match('How many (?P<物>[a-z]+(?: [a-z]+){0,2}?) (?:did|does|were|was|are|do) ', 問)) or not _有('問原來', 問):
+        return []
+    分們 = [(i, m) for i, s in enumerate(身) if (m := re.match(f"(?P<頭>[^\\d]*?\\b(?:{_或('分')})\\b(?: out| away)?) (?P<物>[^.]*?) ?\\b(?:equally|evenly) (?:among|amongst|between|into) (?:the |his |her |their )?{_幾} (?P<群>[a-z]+)(?P<後>[^.]*)\\.$", s))]
+    if len(分們) != 1 or not (幾 := _值(分們[0][1]['幾'])):
+        return []
+    i, 分 = 分們[0]
+    每們 = [m for s in 身[i + 1:] if (m := re.match(f'(?:Each|Every) (?:one|person|[a-z]+)(?: of them)? (?P<動>[a-z]+) (?P<量>\\d+|{_字}) (?P<物>[a-z]+(?: [a-z]+)*?)(?P<後>,? and .*)?\\.$', s)) and _值(m['量'])]
+    有數 = lambda 文: [w for w in re.findall('[\\w-]+', 文) if _值(w) and w.lower() not in 字()['就是一個']]
+    if len(每們) != 1 or 有數(分['物']) or 詞形.單(每們[0]['物'].split()[-1]) != 詞形.單(要['物'].split()[-1]) or any((有數(s) for j, s in enumerate(身) if j != i and s != 每們[0][0])):
+        return []
+    from 事實種類 import 分不清, 題目沒說
+    尾 = (分['後'] + ' ' + (每們[0]['後'] or '')).strip()
+    if re.search('\\b(?:some|part|most|half|several) of\\b', 分['物']):
+        raise 分不清(題目沒說(f"只分了一部分 {要['物']}，其他有幾個沒說"))
+    多 = 有數(尾)
+    if len(多) > 1 or (not 多 and re.search('\\b(?:some|several|a few|the rest|others?)\\b', 尾)):
+        raise 分不清(題目沒說(f"留了幾個 {要['物']}，沒說"))
+    if 多 and (not _有('留著', 尾)):
+        return []
+    物 = 每們[0]['物']
+    return [f'There are {幾} boxes.', f"Each box has {每們[0]['量']} {物}.", *([f'There are {_值(多[0])} more {物}.'] if 多 else []), f'How many {物} are there in all?']
+
+def _一起用的(身: list, 問: str) -> list:
+    出 = []
+    for i, s in enumerate(身):
+        m = re.match(f"[A-Z][a-z]+ (?:{_或('一起用')}) (?:an?|the|his|her|their) (?P<物>[a-z]+(?: [a-z]+)?) with (?:the |his |her |their )?{_幾} (?P<群>[a-z]+)\\.$", s)
+        別處 = ' '.join([*身[:i], *身[i + 1:], 問]).lower()
+        if not (m and _值(m['幾']) and _人(m['群']) and (len(身) > 1) and (not any((re.search(f'\\b{re.escape(詞形.單(w))}', 別處) for w in (m['物'].split()[-1], m['群']))))):
+            出.append(s)
+    return 出
+
+def _有(項: str, 文: str) -> bool:
+    return bool(re.search(f'\\b{_或(項)}\\b', 文))
+
+def 照題(題: str) -> str:
+    import 題文正規
+    if 題.isascii() and _有('一起用', 題) and (' with ' in 題):
+        *身, 問 = 題文正規.切句(題)
+        if (剩 := _一起用的(身, 問)) != 身:
+            題 = ' '.join([*剩, 問])
+    if not 題.isascii() or not re.search('(?i)\\b(?:equally|evenly|same (?:amount|number))\\b', 題) or (not re.search(f"\\b(?:{_或('分')}|among|amongst|between)\\b", 題)):
+        return 題
+    題 = re.sub(f"(?P<頭>^|(?<=[.!] ))(?:When|If|After) (?P<事>[^,.?]*\\b{_或('分')}\\b[^,.?]*\\b(?:equally|evenly)\\b[^,.?]*), how (?=many|much)", lambda m: f"{m['事'][0].upper()}{m['事'][1:]}. How ", 題)
+    *身, 問 = 題文正規.切句(題)
+    出, 幾種, 誰 = ([], '', '')
+    for i, 原 in enumerate(身):
+        句 = _平常說法(_一樣多(原))
+        if not re.search(f"\\b{_或('分')}\\b.*\\b(?:equally|evenly)\\b|\\b(?:equally|evenly)\\b.*\\b{_或('分')}\\b|\\b(?:equally|evenly) (?:among|amongst|between)\\b", 句):
+            出.append(原)
+            continue
+        短 = _為了什麼(句)
+        句 = re.sub('\\ball (?:of )?(?:the|his|her|their) (?=(?:[a-z]+ )?[a-z]+ (?:equally|evenly)\\b)', 'the ', 短)
+        if (m := re.search('\\bwith (?:(?:his|her|their) |some |several )?(?P<群>[a-z]+)(?= equally| evenly|\\.$)', 句)):
+            if 詞形.單(m['群']) != m['群'] and _人(m['群']):
+                from 事實種類 import 分不清, 題目沒說
+                raise 分不清(題目沒說(f"跟幾個 {m['群']} 分，沒說"))
+        新, 幾 = (句, 0)
+        for 換 in (_跟自己, _兩種, lambda x: _前面那幾個(x, 身[:i])):
+            新, 幾 = 換(句)
+            if 幾:
+                break
+        if 幾:
+            幾種 = 'container' if f'among {幾} containers' in 新 else 'person'
+            誰 = next((m[0] for s in [句, *身[:i]] if (m := re.match(f'(?!(?:He|She|They|I|The|A|An)\\b){_名字}(?= )', s))), '')
+        出.append(_平常說法(新))
+    if re.search('\\bleft(?: ?overs?)?\\b', 問):
+        出 = [re.sub(f'\\bamong the {_幾} (?P<群>[a-z]+)(?=\\.$)', lambda m: f"among {_值(m['幾'])} people" if _值(m['幾']) and _人(m['群']) and any((re.search(f"(?i)\\b(?:\\d+|{_字}) {m['群']}\\b", x) for x in 出[:i])) else m[0], s) for i, s in enumerate(出)]
+    分的 = next((m for s in reversed(出) if (m := re.match(f"(?:(?P<名>{_名們})|(?:The )?(?:\\d+|{_字}) (?P<群>[a-z]+)) (?:{_或('分')}) (?P<物>.*?) ?\\b(?:equally|evenly)", s)) and ' among ' not in s and (m['名'] or _人(m['群']))), None)
+    if not 幾種 and 分的:
+        一個 = 詞形.單(分的['群']) if 分的['群'] else 'person'
+        問 = re.sub(f'^(?P<頭>How many [a-z ]+? (?:do|does|did|will|would|can) )each (?:of them|one|{一個}) (?!(?:still|not|need|give|lose|want)\\b)[a-z]+\\?$', f'\\g<頭>each {一個} get?', 問)
+    if (反 := _分完反推(出, 問)):
+        return ' '.join(反)
+    if (缺 := next((m for s in 出 if (m := re.search(f"\\b(?:{_或('分')}) (?:some|several|a few|part|most)(?: of)?(?: (?:the|his|her|their))? (?P<物>[a-z]+(?: [a-z]+)?) (?:equally|evenly)\\b", s))), None)) and re.search('\\beach\\b', 問) and (not any((re.match('(?:Each|Every)\\b', s) for s in 出))):
+        from 事實種類 import 分不清, 題目沒說
+        raise 分不清(題目沒說(f"拿了幾個 {缺['物']} 出來分，沒說"))
+    if 幾種:
+        出 = list(map(_切幾塊, 出))
+        問 = _問一份(問, 幾種, 誰)
+    elif 出 != 身 or any(('equally' in s or 'evenly' in s for s in 出)):
+        出 = list(map(_切幾塊, 出))
+    新題 = ' '.join([*出, 問])
+    return 新題 if 新題 != ' '.join(題文正規.切句(題)) else 題

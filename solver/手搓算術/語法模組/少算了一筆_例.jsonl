@@ -646,3 +646,52 @@
 {"類": "少算·不是剛好", "題目": "Each cup has at least 9 beads. There are 5 cups. How many beads are there?", "標": "拒"}
 {"類": "少算·不是剛好", "題目": "Each diver found at least 4 pearls. There are 6 divers. How many pearls did they find?", "標": "拒"}
 {"類": "少算·不是剛好", "題目": "Each cup has 3 beads. There are 5 cups. Tom has at least 2 friends. How many beads are there?", "標": "15"}
+{"類": "少算別人得到", "題目": "Max had 16 red pens and 11 red pencils. Sam bought 3 red pens. Max bought 3 red pencils. How many pens does Max have now?", "標": "16", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Max had 16 red pens and 11 red pencils. Sam bought 3 red pens. Max bought 3 red pencils. How many pencils does Max have now?", "標": "14", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Max had 16 red pens and 11 red pencils. Max bought 3 red pencils. Sam bought 3 red pens. How many pens does Max have now?", "標": "16", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Max had 16 red pens and 11 red pencils. Max bought 3 red pencils. Sam bought 3 red pens. How many pencils does Max have now?", "標": "14", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Max had 16 red pens and 11 red pencils. Max bought 3 red pencils. Sam bought 5 red pens. How many pens does Max have now?", "標": "16", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Max had 16 red pens and 11 red pencils. Sam bought 5 red pens. Max bought 3 red pencils. How many pens does Max have now?", "標": "16", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Max had 16 red pens and 11 red pencils. Max bought 3 red pencils. Sam bought 7 red pens. How many pens does Max have now?", "標": "16", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Max had 16 red pens and 11 red pencils. Sam bought 7 red pens. Max bought 3 red pencils. How many pens does Max have now?", "標": "16", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Max had 16 red pens. Sam gave Max 3 red pens. How many pens does Max have now?", "標": "19", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Max had 16 red pens. Sam gave 3 red pens to Max. How many pens does Max have now?", "標": "19", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Lily has 50 candies, and 20 are sour. She eats 6 sour candies. How many candies does Lily have now?", "標": "44", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Lily has 50 candies, and 20 are sour. Finn buys 6 sour candies for her. How many candies does Lily have now?", "標": "56", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Lily has 50 candies, and 20 are sour. Finn buys 6 sour candies and gives them to Lily. How many candies does Lily have now?", "標": "56", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Ann had 12 green cups. Bob found 4 green cups. How many cups does Ann have now?", "標": "12", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Ann had 12 green cups. She found 4 green cups. How many cups does Ann have now?", "標": "16", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "少算別人得到", "題目": "Ann had 12 green cups. Bob took 4 green cups from her. How many cups does Ann have now?", "標": "8", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "每份·沒說顏色", "題目": "Max has 5 boxes, each with 4 red pens, and 2 bags, each containing 7 pens. How many red pens does Max have in total?", "標": "20", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "每份·沒說顏色", "題目": "Max has 5 boxes, each with 4 red pens, and 2 bags, each containing 7 pens. How many pens does Max have in total?", "標": "34", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "每份·沒說顏色", "題目": "Max has 5 boxes, each with 4 red pens, and 2 bags, each containing 7 blue pens. How many red pens does Max have in total?", "標": "20", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "每份·沒說顏色", "題目": "Max has 5 boxes with 4 red pens each and 2 bags with 7 pens each. How many red pens does Max have in total?", "標": "20", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "每份·沒說顏色", "題目": "Max has 2 bags, each containing 7 pens, and 5 boxes, each with 4 red pens. How many red pens does Max have in total?", "標": "20", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "每份·沒說顏色", "題目": "Max has 5 boxes with 4 red pens each. He buys 2 more boxes with 4 pens each. How many red pens does Max have?", "標": "28", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "每份·沒說顏色", "題目": "Each box has 4 red pens. There are 12 boxes. How many red pens are there?", "標": "48", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "每份·沒說顏色", "題目": "Each box has 4 red pens. There are 12 boxes. How many pens are there?", "標": "48", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "每份·沒說顏色", "題目": "There are 3 shelves with 7 red cups each and 4 trays with 5 blue cups each. How many red cups are there?", "標": "21", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "每份·沒說顏色", "題目": "There are 3 shelves with 7 red cups each and 4 trays with 5 cups each. How many cups are there?", "標": "41", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "每份·沒說顏色", "題目": "There are 3 shelves with 7 red cups each and 4 trays with 5 cups each. How many red cups are there?", "標": "21", "答得出": 1, "來源": "電腦Codex 38343／"}
+{"類": "每份·做了幾盒", "題目": "Each tray has 5 cups. A worker washes 4 trays in the morning. The worker washes 3 trays in the afternoon. How many cups does the worker wash?", "標": "35", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "A worker washes 4 trays. Later the worker washes 3 trays. Each tray has 5 cups. How many cups does the worker wash in all?", "標": "35", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "Each wall has 6 panels. Ann paints 4 walls. Ben paints 5 walls. How many panels do they paint in all?", "標": "54", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "Each page has 6 pictures. On Monday Mia colors 4 pages. On Tuesday Mia colors 5 pages. How many pictures does Mia color in total?", "標": "54", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "Each kit has 6 parts. A robot tests 4 kits. A person tests 5 kits. How many parts are tested in all?", "標": "54", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "Ann builds 4 shelves. Ben builds 5 shelves. Each shelf needs 6 screws. How many screws are needed?", "標": "54", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "Pat has 4 boxes. Each box has 6 crayons. She opened 2 boxes. How many crayons does she have?", "標": "24", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "There are 4 trays. Each tray has 5 cups. A worker washes 3 trays. How many cups are there?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "Each page has 3 stickers. There are 4 pages in each booklet. Mia colors 2 booklets. How many stickers are there in the booklets she colors?", "標": "24", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "A booklet has 4 pages. Each page has 3 pictures. Mia prints 2 booklets. How many pictures does she print?", "標": "24", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "Each tray has 5 cups. There are 4 trays on each shelf. A worker cleans 3 shelves. How many cups does the worker clean?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "A shelf holds 4 trays. Each tray has 5 cups. A worker checks 3 shelves. How many cups does the worker check?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "There are 4 trays. Each tray has 5 cups. A worker washes 3 trays. How many cups does the worker wash?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "There are 4 trays. Each tray has 5 cups. A worker washes 3 trays. How many cups are there?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "A wall has 6 panels. Each panel needs 4 bolts. A crew builds 2 walls. How many bolts does the crew need?", "標": "48", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "Each lesson has 6 problems. There are 5 lessons in a chapter. Ben studies 3 chapters. How many problems does Ben study?", "標": "90", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "There are 5 rows of seats. Each row has 6 seats. Workers paint 3 rows. How many seats do the workers paint?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "Each row has 6 seats. Workers paint 3 rows. How many seats do the workers paint?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "Pat has 4 boxes. Each box has 6 crayons. She opened 2 boxes. How many crayons does she have?", "標": "24", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "A hall has 4 tables. Each table seats 6 guests. The staff ordered 5 tables. How many guests can be seated in all?", "標": "54", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "The first class needs 4 packs. The second class needs 2 packs. Each pack has 6 pens. How many pens are needed in all?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "每份·做了幾盒", "題目": "Ann visits 4 farms. Ben visits 5 farms. Each farm has 5 barns. How many barns do they visit in all?", "標": "45", "答得出": 1, "來源": ""}

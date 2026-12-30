@@ -421,7 +421,7 @@ def _讀帳(身: list, 物: str, 問: str) -> tuple:
     容處 = 起的句 = ''
     別的們 = False
     for i, 句 in enumerate(身):
-        頭時 = ''
+        頭時 = 在做[0] if (在做 := re.match('(?i)(?:at|during) (?:an?|the|his|her|their) [a-z]+(?: [a-z]+)?(?=,)', 句)) else ''
         if (m := re.search(f'\\b(?:an?|the|his|her) (?:[a-z]+ )?([a-z]+) of (?=\\d+ (?:[a-z-]+ ){{0,3}}?{re.escape(物.split()[-1])}\\b)', 句)):
             if '容器' in 文法部件.型別(m[1]):
                 句, 容處 = (句[:m.start()] + 句[m.end():], 容處 or m[1])
@@ -880,6 +880,9 @@ def _先換(題: str, 問一題, 題文正規) -> str:
     if 換了還分得出.問沒做的(問):
         return ''
     身文 = ' '.join(身)
+    from 常識 import 兩半
+    if 兩半.問的是弄成的(身文, 問):
+        return ''
     物 = _問物(問, 身文)
     if not 物:
         return ''
@@ -1142,7 +1145,7 @@ def _挑(帳, 件們, 點, 步, 物, 問, 問字, 名) -> str:
         中 = [i for i, x in enumerate(件們) if 問動 & x.字]
         共 = re.search('\\b(?:in all|in total|altogether|total)\\b', 問) is not None
         if 共 or len(中) > 1:
-            標 = {w for x in 件們 for w in x.字} & 問字 - 問動 - {w for i in 中 for w in 件們[i].字 if all((w in 件們[j].字 for j in 中))}
+            標 = {w for x in 件們 for w in x.字} & 問字 - 問動 - 帳.主 - {*_表['代名詞']} - {w for i in 中 for w in 件們[i].字 if all((w in 件們[j].字 for j in 中))}
             if 標:
                 中 = [i for i in 中 if 標 <= 件們[i].字]
             elif not 共 and _哪一點(問, 帳, 物) is not None:

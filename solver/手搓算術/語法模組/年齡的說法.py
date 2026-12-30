@@ -156,7 +156,8 @@ def _名們(字: str, 幾: int, 本) -> list:
     m = re.fullmatch(f'(?i)(?:the |his |her )?({_個}) (?:[a-z]+ )?[a-z]+', 字.strip())
     if not m or _數(m[1]) != str(幾) or 幾 > len(_假名) or 本.們:
         return []
-    return [本.提(x) for x in _假名[:幾]]
+    可用 = [名 for 名 in _假名 if 名.lower() not in 本.原詞]
+    return [本.提(x) for x in 可用[:幾]] if len(可用) >= 幾 else []
 
 def _寫(件) -> str:
     頭 = '' if not 件.時 else f"{件.時[1]} year{'s' * (件.時[1] != '1')} ago, " if 件.時[0] == '前' else f"In {件.時[1]} year{'s' * (件.時[1] != '1')}, "
@@ -184,9 +185,19 @@ def 照題(題: str) -> str:
         身, 問 = ([*身, m[1] + '.'], m[2][:1].upper() + m[2][1:])
     if not 身 or not 問.endswith('?'):
         return 題
+    展開 = []
+    for 句 in 身:
+        m = re.fullmatch(f'([A-Z][a-z]+) and ([A-Z][a-z]+) are both ({_個}) years old[.]?', 句)
+        if m and m[1] != m[2]:
+            展開.extend((f'{人} is {m[3]} years old.' for 人 in (m[1], m[2])))
+        else:
+            展開.append(句)
+    if 展開 != 身:
+        return ' '.join([*展開, 問])
     if (新 := _一群的合計(題, 身, 問)) != 題:
         return 新
     本, 件們 = (_本(), [])
+    本.原詞 = set(re.findall('[a-z]+', 題.lower()))
     本.句們, 本.兩個 = (身, bool(re.search('(?i)\\b(?:two|2) [a-z]+\\b', 題)))
     for 小 in (y for x in 身 for y in _切小句(x) or ['']):
         if not (們 := _讀(小, 本)) or any((not 件.數 for 件 in 們)):

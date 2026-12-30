@@ -345,11 +345,14 @@ class _容量:
         import 大類小類
         if self.看.叫(物) == self.看.叫(箱):
             return ''
+        裡面 = {tuple((詞形.單(w.split()[-1]) for w in 字.lower().split(' of '))) for f in self.看.帳.事實 if f[1] in self.看.源們 for 格, _, 字 in self.看.文們(f) if 格 == '物' and 字.lower().count(' of ') == 1 and all(字.lower().split(' of '))}
         for f in 裝:
             for x in f[3:]:
-                if isinstance(x, str) and x in self.看.提過 and (x not in (箱, 物)) and (not self.同類(x, 物)) and (not self.同箱(箱, x)) and (self.看.提過[x].類 == '物品'):
+                if isinstance(x, str) and x in self.看.提過 and (x not in (箱, 物)) and (not self.同類(x, 物)) and (not self.同箱(箱, x)) and (self.看.提過[x].類 in ('物品', '容器')):
                     甲, 乙 = (詞形.單(self.看.叫(k).lower().split()[-1]) for k in (物, x))
-                    if not 大類小類.屬於(甲, 乙) and (not 大類小類.屬於(乙, 甲)):
+                    if (甲, 乙) in 裡面:
+                        continue
+                    if not 大類小類.同一樣(甲, 乙):
                         return 乙
         return ''
 

@@ -35,7 +35,8 @@ def _只是其中(描述們: list, 問: str) -> list:
     if not 問的 or len(描述們) != 2 or len(有數) != 2 or (not (排 := _幾排.match(描述們[有數[0]]))):
         return 描述們
     m = next((m for 式 in (_每個有, _每個有樣) if (m := 式.match(描述們[有數[1]])) and 單(m['物']) == 單(排['物'])), None)
-    if not m or m['態'].lower() in 字_另外() | 用處的字('收場時還在的') or (m.re is _每個有 and _少掉了(m['態'].lower())) or (not 單(問的['物']) == 單(排['物']) == 單(m['物'])) or (單(排['盒']) != 單(m['盒'])):
+    from 常識.集合 import 換掉了嗎
+    if not m or 換掉了嗎(m['態'].lower(), 單(m['物'])) is not False or m['態'].lower() in 字_另外() | 用處的字('收場時還在的') or (m.re is _每個有 and _少掉了(m['態'].lower())) or (not 單(問的['物']) == 單(排['物']) == 單(m['物'])) or (單(排['盒']) != 單(m['盒'])):
         return 描述們
     幾 = [next((int(d.值) for d in 數們(描述們[i]) if d.字.lower() == 字.lower() and str(d.值).isdigit()), None) for i, 字 in ((有數[0], 排['裝']), (有數[1], m['幾']))]
     return [s for i, s in enumerate(描述們) if i != 有數[1]] if None not in 幾 and 幾[1] <= 幾[0] else 描述們

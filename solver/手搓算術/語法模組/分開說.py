@@ -1387,6 +1387,8 @@ def 又多幾個(句: str, 帳) -> list:
     if 句.rstrip().endswith('?') or {*句.lower().rstrip('.').split()} & {*用處的字('在跟別的比'), 'as'}:
         return []
     行們 = 讀(句)
+    import 文法部件
+    from 概念 import 在裡面
     代名 = 字表()['代名詞']
     動們, 詞 = (語.取欄(行們, '動'), {d['號']: d for d in 語.取欄(行們, '詞')})
     數們 = [d for d in _有位的(行們, '數') if d['值'].isdigit()]
@@ -1397,18 +1399,28 @@ def 又多幾個(句: str, 帳) -> list:
     主字 = 句.split()[0]
     尾 = int(物['位']) + len(物['原字'])
     後 = 句[尾:].strip('. ')
-    又 = 又 or [後] if '又一份' in 字的用處(後) else 又 if not 後 else []
-    if not 又 or (動們[0]['原形'] == 'be' and (not (那裡 and 'also' in 句.split()))):
+    也 = 'also' in 句.split()
+    在哪 = 在裡面.放在哪一角(後) if 那裡 and (又 or 也) else None
+    又 = 又 or [後] if '又一份' in 字的用處(後) else 又 or [後] if 在哪 else 又 if not 後 else []
+    if not 又 or (動們[0]['原形'] == 'be' and (not (那裡 and (也 or 在哪)))):
         return []
     那種 = {h for h, x in 帳.提過.items() if x.字.lower().split()[-1] == 物['原形']}
     盒 = {帳.填.get(f[4], f[4]) for f in 帳.事實 if f[0] == '率' and f[5] in 那種 and (['性質', '上限'] not in f)}
+    上層 = {帳.填.get(f[4], f[4]) for f in 帳.事實 if 在哪 and f[0] == '率' and (f[5] in 盒) and (['性質', '上限'] not in f)} - 盒
+    if 上層 and (not 在哪[1]):
+        return []
+    if 在哪 and any((x.字.lower().split()[-1] == 在哪[0] for h, x in 帳.提過.items() if h in 盒)):
+        return []
+    盒 |= 上層
     盒 |= {h for h, x in 帳.提過.items() for b in 盒 if b in 帳.提過 and x.字.split(' of ')[0].lower() == 帳.提過[b].字.lower()}
     誰的 = {帳.填.get(f[3], f[3]) for f in 帳.事實 if f[0] == '量' and 帳.填.get(f[4], f[4]) in 盒 | 那種} | {帳.填.get(p, p) for f in 帳.事實 if f[0] == '移轉' and f[5] in 盒 | 那種 for p in f[3:5]} - {'外'}
     人們 = {h for h, x in 帳.提過.items() if x.類 == '人'}
+    if 在哪 and len(誰的) == 1 and (not 誰的 & 人們) and (next(iter(誰的)) in 帳.提過):
+        人們 = 誰的 if not 在哪[1] or '一群人' in 文法部件.型別(帳.提過[next(iter(誰的))].字.split()[-1]) else set()
     if len(誰的) != 1 or not 誰的 <= 人們 or len(人們) != 1:
         return []
     人 = 帳.提過[誰的.pop()]
-    主 = 句[:int(動們[0]['位'])].strip() if not 那裡 else 人.字 if 人.字[:1].isupper() else f"The {詞形通用.生(人.字, 'n', '複')}" if 人.多 else ''
+    主 = 句[:int(動們[0]['位'])].strip() if not 那裡 else 人.字 if 人.字[:1].isupper() else f"The {詞形通用.生(人.字, 'n', '複')}" if 人.多 else f'The {人.字}' if 在哪 else ''
     主 = 主.removesuffix(' also')
     if not 主 or (not 那裡 and 主字.lower() not in 代名 and (主 != 人.字)):
         return []

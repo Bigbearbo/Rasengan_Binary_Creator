@@ -199,6 +199,14 @@ def 找(點: 指的, 料, 表上: list) -> tuple:
         if 點.幾件 != '全部' and 點.幾件 != str(len(中)) and ((點.幾件, len(中)) != ('both', 2)):
             return (None, f'{點.原文}，前面有 {len(中)} 件')
         中 = [('、'.join((x[0] for x in 中)), 中[0][1], [t for x in 中 for t in x[2]], [])]
+    原句 = {d['號']: d['原句'] for d in 語.取欄(料.帳.行們, '拆')}
+    if 中 and 點.名 and (not 點.動) and (那句 := 原句.get(中[0][0][1:])) and (len({原句.get(x[0][1:]) for x in 中}) == 1):
+        if ',' in 那句 and 點.名 in 那句.split(',')[0].lower().split():
+            別的 = [(句, 動, [int(f[2][1:]) for f in 們], 們) for (句, 動), 們 in 件們.items() if 原句.get(句[1:]) == 那句 and all((x[0] != 句 for x in 中))]
+            if any((_旁邊說到(料, x[0]) - {點.名} for x in 別的)):
+                別的 = []
+            中 = [*中, *別的]
+        中 = [('、'.join((x[0] for x in 中)), 中[0][1], [t for x in 中 for t in x[2]], 中[0][3])]
     if len(中) != 1:
         return ([_哪個時點(點, x[2]) for x in 中] or None, f'{點.原文}，前面有 {len(中)} 件都像' if 中 else '')
     句, 動, 時們, _ = 中[0]

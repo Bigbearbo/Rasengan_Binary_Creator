@@ -107,6 +107,29 @@ def _那種(要, 事們, 看):
     字們 = 看.提過[有[0][4]].字.lower().split() if len(有) == 1 else []
     return (字們[-2], 字們[-1], 有[0]) if len(字們) > 1 else None
 
+def 走掉的樣子(事們: list, 要: list, 看) -> tuple:
+    import 詞形
+    from 常識 import 兩半
+    if 要[0] != '份' or len(要) != 7 or 要[4] not in 看.提過 or any((f[0] == '份' for f in 事們)):
+        return (事們, 要)
+    樣 = str(要[5]).strip('"').lower()
+    走 = [(f, 樣 if 詞形.動詞原形(樣) == 看.原形(看.動詞(f)) else 兩半.變成().get(看.原形(看.動詞(f)))) for f in 事們 if f[0] == '移轉' and f[4] == '外' and (f[5] == 要[4])]
+    走 = [(f, 成) for f, 成 in 走 if 成]
+    有 = [f for f in 事們 if f[0] == '量' and f[4] == 要[4] and (f is not 要)]
+    if not 走 or len({成 for _, 成 in 走}) > 1:
+        return (事們, 要)
+    成 = 走[0][1]
+    if 樣 == 成 and all((re.fullmatch('\\d+', str(f[6])) for f, _ in 走)):
+        看.記下(f'{樣} {看.提過[要[4]].字}', '、'.join((f'{看.原形(看.動詞(f))} {f[6]}' for f, _ in 走)))
+        出 = [['量', f[1], 要[2], *(有 or [走[0][0]])[0][3:5], str(sum((int(g[6]) for g, _ in 走)))] if f is 走[0][0] else f for f in 事們 if f not in 有 and (not any((f is g for g, _ in 走[1:])))]
+        出 = [[*f[:4], 要[4], *f[5:]] if f[0] == '量' and f[1] == 走[0][0][1] else f for f in 出]
+        return (出, ['量', *要[1:3], next((f[3] for f in 出 if f[1] == 走[0][0][1])), 要[4], 'x'])
+    來 = [f for f in 事們 if f[0] == '移轉' and f[3] == '外' and (f[5] == 要[4])]
+    誰們 = {f[3] for f in 有} | {f[4] for f in 來}
+    if 樣 in 兩半.另一半(成) and len(誰們) == 1:
+        return (事們, ['量', *要[1:3], 誰們.pop(), 要[4], 'x'])
+    return (事們, 要)
+
 def 整理(事們: list, 要: list, 看) -> tuple:
     if not (那 := _那種(要, 事們, 看)):
         return (事們, 要)

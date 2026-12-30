@@ -4,7 +4,7 @@
  "一樣多": "\\b(?:the |an? )(?P<詞>(?:exact )?(?:same|equal) (?:number|amount) of)(?P<中>(?: (?!and\\b|as\\b|that\\b|in\\b|on\\b|at\\b|to\\b|for\\b|from\\b|with\\b|into\\b|each\\b|every\\b|before\\b|after\\b)[a-z-]+){1,4})",
  "每人": "\\b(?:each|every|all|both|equally)\\b",
  "跟誰一樣": "^ (?:as|that) (?P<誰>[^,.;?]+)",
- "問一共": "\\b(?:in all|altogether|in total|total|all together|combined|now|left|still|remain\\w*|are there|does [a-z]+ have|do (?:they|we) have|end(?:ed)? up|are needed|across (?:those|these|the|all)|bring|brought)\\b",
+ "問一共": "\\b(?:in all|altogether|in total|total|all together|combined|now|left|still|remain\\w*|are there|are (?:in|on|at) the|does [a-z]+ have|do (?:they|we) have|end(?:ed)? up|are needed|across (?:those|these|the|all)|bring|brought)\\b",
  "問那些": "\\b(?:lose|lost|give|gave|given|eat|ate|eaten|get|got|receive|received|sell|sold|use|used|break|broken|take|taken|snack|drop|dropped|buy|bought|find|found|add|added|donate|donated|lend|lent|throw|thrown|spend|spent|borrow|borrowed|collect|collected|fly|flew|leave|left)\\b",
  "問原來": "\\b(?:before|at first|originally|start(?:ed)? (?:out )?with|to start|to begin with|in the beginning|already)\\b",
  "剩下的數": "\\b(?:left|remain\\w*|counted|now (?:has|have|had|there)|there (?:are|were) now|in all|altogether|in total|total of|ended up with|still (?:has|have|had))\\b",

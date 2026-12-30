@@ -5,6 +5,7 @@ import 問句還原
 import 數詞
 import 詞形
 import 螺旋語 as 語
+from 基本.查 import 字式
 _主 = "(?:(?:The|His|Her|Their|My|Each) )?[A-Za-z]+(?:'s [a-z]+)?(?: and [A-Z][a-z]+)?"
 _物 = 'x(?: [a-z][a-z-]*){1,4}?'
 _最後 = '(?:at|by|in) the (?:very )?end(?: of (?:the|this|that) (?:day|week|month|year|trip|game|party))?|in the end|afterwards?|now|(?:over )?in total'
@@ -207,7 +208,17 @@ def _比另一個(句, 描述們):
     if 自 in 名們 and len(別) == 1:
         yield (f"{m['誰']} {m['述']} than {('' if 別[0][0].isupper() else 'the ')}{別[0]}.", f'前面只有兩個，跟 {別[0]} 比')
 
-def _全部那幾個(句, _):
+def 載著的(句: str, 描述們) -> str:
+    m = re.fullmatch('(?P<誰>(?:The|All|Each|One)(?: the)?(?: [a-z0-9]+)? (?P<車>[a-z]+)) (?P<動>carry|carries|hold|holds|contain|contains) (?P<後>x [a-z].*)', 句)
+    if not m or (詞形.單(m['車']) == m['車'] and m['動'][-1] != 's'):
+        return ''
+    根 = 詞形.動詞原形(m['動']) or m['動']
+    每 = [w for s in 描述們 for w in re.findall(f"\\b(?i:{字式('每一個')}) {re.escape(詞形.單(m['車']))} ([a-z]+)", s)]
+    return f"{m['誰']} {('has' if m['動'][-1] == 's' else 'have')} {m['後']}" if any(((詞形.動詞原形(w) or w) == 根 for w in 每)) else ''
+
+def _全部那幾個(句, 描述們):
+    if (m := re.fullmatch('(There are x [a-z ]+? (?:in|on|at)|x [a-z ]+? are (?:in|on|at)) both (?:of the |the )?([a-z]+)( .+)?\\.', 句)) and any((re.search(f'(?i)\\b(?:2|two) {m[2]}\\b', s) for s in 描述們)):
+        yield (f"{m[1]} the 2 {m[2]}{m[3] or ''}.", 'both＝那兩個')
     if (m := re.fullmatch('(.*\\bx [a-z]+ to [a-z]+) all (?:of )?(?:the )?(\\d[\\d,]* [a-z][a-z ]*)\\.', 句)):
         yield (f'{m[1]} {m[2]}.', 'all 180＝180')
 

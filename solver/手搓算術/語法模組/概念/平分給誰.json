@@ -1,0 +1,113 @@
+{
+ "說明": "概念/平分給誰.py 用（視窗opus1號 2026-12-30）。每一項是一個意思的各種說法，加說法就加在這裡。",
+ "自己": [
+  "himself",
+  "herself",
+  "itself",
+  "themselves",
+  "myself",
+  "yourself"
+ ],
+ "就是一個": [
+  "a",
+  "an",
+  "one",
+  "another"
+ ],
+ "分": [
+  "shares?",
+  "shared",
+  "sharing",
+  "splits?",
+  "splitting",
+  "divides?",
+  "divided",
+  "dividing",
+  "distributes?",
+  "distributed",
+  "hands?",
+  "handed",
+  "gives?",
+  "gave",
+  "passes",
+  "passed",
+  "deals?",
+  "dealt"
+ ],
+ "得到": [
+  "get",
+  "gets",
+  "have",
+  "keep",
+  "receive",
+  "take",
+  "end up with",
+  "count",
+  "eat"
+ ],
+ "每個人": [
+  "everyone",
+  "everybody",
+  "each one",
+  "each person",
+  "each of them",
+  "they each",
+  "they all",
+  "each kid",
+  "each child"
+ ],
+ "盡量平": [
+  "as (?:evenly|equally|fairly) as (?:possible|(?:he|she|they) can)",
+  "in equal (?:portions|shares|parts|amounts)",
+  "fairly"
+ ],
+ "給出去": [
+  "hands? (?:[a-z ]+ )?out",
+  "handed (?:[a-z ]+ )?out",
+  "handed",
+  "passe[sd] (?:[a-z ]+ )?out",
+  "gives? (?:[a-z ]+ )?(?:out|away)",
+  "gave (?:[a-z ]+ )?(?:out|away)",
+  "gives?",
+  "gave",
+  "give away",
+  "deals?",
+  "dealt",
+  "distributes?",
+  "distributed"
+ ],
+ "問原來": [
+  "at (?:the )?(?:start|first|beginning)",
+  "in the beginning",
+  "start(?:ed)? (?:out )?with",
+  "originally",
+  "to begin with",
+  "before",
+  "in all",
+  "in total",
+  "altogether"
+ ],
+ "留著": [
+  "kept",
+  "keeps?",
+  "left(?: ?over)?",
+  "remain(?:ed|s|ing)?",
+  "extra"
+ ],
+ "一起用": [
+  "shares?",
+  "shared",
+  "is sharing",
+  "was sharing"
+ ],
+ "後面不管": [
+  "so",
+  "to",
+  "before",
+  "after",
+  "while",
+  "when",
+  "for",
+  "without"
+ ]
+}

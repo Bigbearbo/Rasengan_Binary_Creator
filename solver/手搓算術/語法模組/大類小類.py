@@ -73,6 +73,17 @@ def 問的是大類(題: str) -> str:
 def 屬於(小: str, 大: str) -> bool:
     return _是一種(小, 大)
 
+def 同一樣(甲: str, 乙: str) -> bool:
+    from 詞網帳 import wn
+    if 甲 == 乙 or _是一種(甲, 乙) or _是一種(乙, 甲) or {甲, 乙} & {'thing', 'item', 'object', 'article'}:
+        return True
+    a, b = ([x for x in wn.synsets(w, 'n')] for w in (甲, 乙))
+    名 = lambda 組: {x.name() for x in 組}
+    if not a or not b:
+        return False
+    上 = lambda 組: 名((h for x in 組 for h in x.hypernyms()))
+    return a[0].name() in 名(b) | 上(b[:1]) or b[0].name() in 名(a) | 上(a[:1]) or bool(名(a[:1]) & 上(b)) or bool(名(b) & 上(a[:1])) or bool(名(a) & 上(b[:1]))
+
 def 指回(題: str) -> str:
     import 詞形
     主們 = [m for m in _持有.finditer(題)]

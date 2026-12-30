@@ -296,6 +296,8 @@ def 只是弄一弄(動: str, 受: str) -> bool:
     類們 = [上(s) for s in wn.synsets(動, 'v')[:2]]
     if 受 and 文法部件.只是煮熟(動, 詞頭(受.lower())):
         return True
+    if 動作類(動) in ('做', '是') and any(({'examine.v.02', 'analyze.v.01', 'count.v.01', 'measure.v.01', 'measure.v.03', 'designate.v.01'} & h for h in 類們)):
+        return True
     if 動作類(動) not in ('做', '放') and (not (動作類(動) == '移動' and 類們 and ('cover.v.01' in 類們[0]))) or any(({'separate.v.02', 'destroy.v.01', 'dissolve.v.02'} & h for h in 類們)) or (not any(({'change.v.01', 'change.v.02', 'touch.v.01', 'cover.v.01'} & h for h in 類們))):
         return False
     if not any((x.lexname() == 'verb.creation' for x in wn.synsets(動, 'v')[:2])):

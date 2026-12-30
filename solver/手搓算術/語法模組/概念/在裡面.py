@@ -16,6 +16,16 @@ _不是剛好 = ('不到', '最多', '最少', '不只', '大約', '比多少')
 字表 = {k: frozenset(v) for k, v in json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8')).items() if k != '說明'}
 _不分 = 字表['不分']
 
+def 放在哪一角(尾: str):
+    import 文法部件
+    字們 = 尾.lower().split()
+    if len(字們) < 3 or len(字們) > 4 or 字們[0] not in 字表['在旁邊'] or (字們[1] not in ('the', 'a', 'an')):
+        return None
+    型 = 文法部件.型別(字們[-1])
+    if 字們[-1] in 字表['一角'] or ({'家具', '東西', '容器'} & {*型} and '地方' not in 型):
+        return (字們[-1], False)
+    return (字們[-1], True) if '地方' in 型 else None
+
 class 不懂(Exception):
     pass
 

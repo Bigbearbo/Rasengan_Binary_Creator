@@ -775,10 +775,15 @@ if workers.CHILD:
     sys.exit(0)
 
 
-_BATCH = workers.Batch(__file__, count=int(os.environ.get("BC2_WORKERS", "2")))
+# Default: one engine. On a 2-CPU machine two workers each load their own engine, so the first batch after a
+# restart took 231 s instead of 42 s and later batches were not faster (12-30, same 30 problems, fresh start each time).
+_WORKERS = int(os.environ.get("BC2_WORKERS", "1"))
+_BATCH = workers.Batch(__file__, count=_WORKERS) if _WORKERS > 1 else None
 
 
 def _batch_results(items, version, mode):
+    if _BATCH is None:
+        return iter([None] * len(items))
     return workers.results(_BATCH, items, version, mode, _is_zh, MAX_CHARS, _english, _render)
 
 
@@ -816,6 +821,7 @@ with gr.Blocks(title="Speaking Python") as demo:
                       show_api=False)
 
 if __name__ == "__main__":
-    _warm_up()                       # 主程式先暖完，兩個工人再暖：三份一起搶兩顆核心，誰都暖不完（12-30 05:49 站上紀錄）
-    _BATCH.warm_in_background()
+    _warm_up()
+    if _BATCH is not None:
+        _BATCH.warm_in_background()
     demo.queue(max_size=20).launch()

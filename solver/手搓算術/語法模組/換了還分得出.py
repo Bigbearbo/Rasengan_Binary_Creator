@@ -61,7 +61,7 @@ def 問別的東西(題: str) -> str:
     import 題文正規
     import 詞形
     import 文法部件
-    from 大類小類 import _是一種
+    from 大類小類 import _是一種, 同一樣
     *身, 問 = 題文正規.切句(題) or ['']
     if not 身 or not 問.isascii():
         return ''
@@ -71,8 +71,8 @@ def 問別的東西(題: str) -> str:
     if (m := re.search('\\bfor all (\\d+) ([a-z]+)\\?$', 問)) and (x := re.search(f'\\b(?:has|have|had) (\\d+) {m[2]}\\b', 文)) and (x[1] != m[1]) and (not re.search(f'\\b{m[1]} (?:[a-z]+ )?{m[2]}\\b', 文)):
         return f'{m[1]} {m[2]}'
     幹 = lambda w: 詞形.幹(w) or w
-    有 = {幹(w) for w in re.findall('[a-z]+', 文)}
-    中 = [m[1] for m in (re.search('(?i)\\bhow many [a-z ]+? (?:does|do|will|did|are|is) [a-z ]+? (?:need|needed|use|used|buy) for (?:all )?(?:of )?(?:the|his|her|their) ([a-z]+)\\?$', 問), re.search('(?i)\\bhow many [a-z]+ (?:do|does|did) the ([a-z]+) have(?: in all| altogether| in total)?\\?$', 問), re.search('(?i)^how many ([a-z]+) (?:(?:are|were) (?:left|remaining)|remain|(?:does|do|did) [a-z]+ (?:still )?have (?:left|remaining|now))(?: over)?\\?$', 問)) if m]
+    有 = {幹(w) for w in re.findall('[a-z]+', f"{文} {問[:max(問.lower().rfind(', how '), 問.lower().rfind(', what '), 0)].lower()}")}
+    中 = [m[1] for m in (re.search('(?i)\\bhow many [a-z ]+? (?:does|do|will|did|are|is) [a-z ]+? (?:need|needed|use|used|buy) for (?:all )?(?:of )?(?:the|his|her|their) ([a-z]+)\\?$', 問), re.search('(?i)\\bhow many [a-z]+ (?:do|does|did) the ([a-z]+) have(?: in all| altogether| in total)?\\?$', 問), re.search('(?i)^how many ([a-z]+) (?:(?:are|were) (?:left|remaining)|remain|(?:does|do|did) [a-z]+ (?:still )?have (?:left|remaining|now))(?: over)?\\?$', 問), re.search('(?i)\\b(?:how many|(?:minimum|least|smallest|fewest) number of) .*?\\bto (?:hold|pack|store|carry|fit|contain|box|bag|ship|display) (?:up )?(?:all )?(?:of )?(?:the|his|her|their|these|those) ([a-z]+)\\?$', 問)) if m]
     if (m := re.search('(?i)\\bhow many ([a-z]+) ([a-z]+s) are (?:there|in|on)\\b', 問)) and re.search(f'\\b(?:rest|others|remaining(?: [a-z]+)?|remainder) (?:are|is) (?:all )?{m[1].lower()}\\b', 文):
         if (k := 幹(m[2].lower())) not in 有 and m[2].lower() not in ('ones', 'things', 'items', 'pieces', 'objects') and (not any((len(x) > 2 and (_是一種(x, k) or _是一種(k, x)) for x in 有))):
             return f'{m[1]} {m[2]}'
@@ -81,7 +81,7 @@ def 問別的東西(題: str) -> str:
         型 = set(文法部件.型別(k))
         if k in 數詞.一到(20):
             continue
-        if k not in 有 and 型 & {'東西', '食物', '家具', '動物', '穿戴', '車', '容器', '讀物'} and (not any((len(x) > 2 and (_是一種(x, k) or _是一種(k, x)) for x in 有))):
+        if k not in 有 and 型 & {'東西', '食物', '家具', '動物', '穿戴', '車', '容器', '讀物'} and (not any((len(x) > 2 and 同一樣(x, k) for x in 有))):
             return w
     return ''
 _不能掉 = ("\\bnot\\b(?! (?:counting|including) (?:right now|now|today|the (?:start|first)))|n't\\b|\\bneither\\b", '\\b(?:initially|originally|at first|to begin with|at the (?:start|beginning))\\b')

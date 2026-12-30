@@ -362,8 +362,25 @@ def 又一種盒(f, 看) -> bool:
     if f[0] != '量' or not str(f[5]).isdigit():
         return False
     表 = [看.換(g, 看.帳.填) for g in 看.帳.事實]
+    批 = 輪流說的(f[4], [g for g in 表 if g[0] == '量' and g[3:5] == f[3:5]], 表)
+    if len(批) == 2 and [*批.values()][1][1] == f[1]:
+        return True
     先 = [g for g in 表 if g[0] == '量' and g[3:5] == f[3:5] and (g[1] != f[1]) and str(g[5]).isdigit() and (g[1].split('.')[0] == f[1].split('.')[0]) and (int(g[1].split('.')[1]) < int(f[1].split('.')[1]))]
     return len(先) == 1 and len({(o, str(g[6])) for g in 表 if g[0] == '率' and g[4] == f[4] for o in [g[5]]}) == 2
+
+def 輪流說的(盒, 幾盒們: list, 表: list) -> dict:
+    第幾 = lambda g: tuple((int(x) for x in re.findall('\\d+', g[1])[:2]))
+    有, 每 = (sorted((g for g in 幾盒們 if 'x' not in map(str, g)), key=第幾), sorted((g for g in 表 if g[0] == '率' and g[4] == 盒), key=第幾))
+    if len(有) < 2 or len(有) != len(每) or len({(g[5], str(g[6])) for g in 每}) != len(每) or (not all((str(g[-1] if g[0] == '移轉' else g[5]).isdigit() for g in 有))):
+        return {}
+    排 = [第幾(g) for 對 in zip(有, 每) for g in 對]
+    return {r[1]: g for g, r in zip(有, 每)} if all((a < b for a, b in zip(排, 排[1:]))) else {}
+
+def 說不出哪一批(盒, 幾盒們: list, 表: list) -> bool:
+    第幾 = lambda g: tuple((int(x) for x in re.findall('\\d+', g[1])[:2]))
+    末 = max((第幾(g) for g in 表 if g[0] == '率' and g[4] == 盒), default=())
+    前 = [g for g in 幾盒們 if 第幾(g) < 末]
+    return len(前) < len(幾盒們) and bool(輪流說的(盒, 前, 表))
 
 def _同一種盒(甲, 乙, 看) -> bool:
     import 詞形

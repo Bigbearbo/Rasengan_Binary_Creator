@@ -71,16 +71,26 @@ def _同一段再走一次(身: list, 問: str) -> list:
     return [*身[:i], re.sub('^An? ', 'The ', 前), *身[i + 1:]]
 
 def _換車回來(身: list, 問: str) -> list:
+    import 接基本行
     import 文法部件
+    import 螺旋語 as 語
     import 詞形
+    from 基本 import 查
+    from 基本.查 import 動作類
     回 = [(i, m) for i, s in enumerate(身) if (m := re.fullmatch('(?P<前>.*?)(?P<接>,? and (?:then )?|^(?:Then |Later )?(?P<主>[A-Z][a-z]+|he|she|it|they|(?:[Tt]he|An?) [a-z]+) )(?P<動>[a-z]+) (?:an?|the|his|her) (?P<車>[a-z]+) (?:back(?: home)?|home)(?P<後>[^,\\d]*)\\.', s)) and '車' in 文法部件.型別(m['車'])]
     問的 = re.fullmatch('(?i)how (?:far|many [a-z]+) (?:does|did) (?P<誰>(?:the )?[a-z]+) (?P<動>[a-z]+)(?P<尾>[^?]*)\\?', 問)
     if len(回) != 1 or not 問的:
         return [*身, 問]
     i, m = 回[0]
-    去的 = ' '.join([*身[:i], m['前']])
     原 = lambda w: 詞形.動詞原形(w.lower()) or w.lower()
-    去動 = {原(w) for w in re.findall('[a-z]+', 去的)}
+    if 動作類(原(m['動'])) not in ('移動', '拿到'):
+        return [*身, 問]
+    去的 = [s for s in (*身[:i], m['前'] and m['前'] + '.') if s]
+    誰 = re.match('(?:(?:The|A|An) )?([A-Z]?[a-z]+)', ' '.join(去的))
+    同 = lambda x: not x or x.lower() in 查.用處的字('做事的代名詞') or (bool(誰) and x.split()[-1].lower() == 誰[1].lower())
+    if not 同(m['主']) or not 同(問的['誰']):
+        return [*身, 問]
+    去動 = {d['原形'].lower() for s in 去的 for d in 語.取欄(接基本行.基本行(s), '動')}
     問動 = 原(問的['動'])
     回家 = lambda 動: [*身[:i], f"{m['前']}{m['接']}{動} home{m['後']}.", *身[i + 1:], 問]
     if 原(m['車']) in 去動:

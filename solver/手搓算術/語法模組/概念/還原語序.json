@@ -102,6 +102,70 @@
  ],
  "寫法": [
   [
+   "\\bEvery (?:single |last )?one of (?!them\\b)",
+   "Each of "
+  ],
+  [
+   "\\bevery (?:single |last )?one of (?!them\\b)",
+   "each of "
+  ],
+  [
+   "\\b(has|had) an? (?:tag|sticker|shelf) price of\\b",
+   "\\1 a price of"
+  ],
+  [
+   "\\bA (?:(?:straight|flat|long) |(?:road|path|trail|street|track|highway) that is )?(\\d+(?:\\.\\d+)?)[ -]([a-z]+?)s? (?:long|(?:straight |long |flat )?(?:road|path|trail|street|track|highway|distance)) separates two ([a-z]+)(?=\\.| as )",
+   "Two \\3 are \\1 \\2 apart"
+  ],
+  [
+   "\\bA (?:(?:straight|flat|long) |(?:road|path|trail|street|track|highway) that is )?(\\d+(?:\\.\\d+)?)[ -]([a-z]+?)s? (?:long|(?:straight |long |flat )?(?:road|path|trail|street|track|highway|distance)) separates ([A-Z][a-z]+ and [A-Z][a-z]+)(?=\\.| as )",
+   "\\3 are \\1 \\2 apart"
+  ],
+  [
+   "\\b([A-Z][a-z]+ and [A-Z][a-z]+) are separated by a (\\d+(?:\\.\\d+)?)[ -]([a-z]+?)s? (?:straight |long |flat )?(?:road|path|trail|street|track|highway|distance)\\b",
+   "\\1 are \\2 \\3 apart"
+  ],
+  [
+   "\\b(comes|came) with (?=\\d+ )",
+   "has "
+  ],
+  [
+   "\\b([A-Z][a-z]+|[Ss]he|[Hh]e|[Tt]hey) (?:was|were) (?:down|up) to (?=\\d+\\b(?! (?:degrees|pounds|kilograms|kg)))",
+   "\\1 had "
+  ],
+  [
+   "\\b(?!(?:The|the|This|Their|That|It) (?:total|bill|cost|sum|price)\\b)((?:The |the |Her |His )?[A-Za-z]+) came to (?=\\$ ?\\d|\\d+(?:\\.\\d+)? dollars)",
+   "\\1 cost "
+  ],
+  [
+   "\\b(bus|train|ferry|plane|boat|ship|flight) (?:pulls out|sets off|takes off|heads out) at (?=\\d+:\\d)",
+   "\\1 leaves at "
+  ],
+  [
+   "\\band (?:gets in|pulls in|gets there|lands|docks) at (?=\\d+:\\d)",
+   "and arrives at "
+  ],
+  [
+   "\\bE(?:very|ach)(?: last| single)? one(?: of (?:them|the [a-z]+))? (?:was|is|were) ((?:[a-z]+ed|eaten|sold|given|taken|thrown|broken|lost|stolen|gone)(?: (?:away|out|off|up))?)(?=[.,])",
+   "All of them were \\1"
+  ],
+  [
+   "\\be(?:very|ach)(?: last| single)? one(?: of (?:them|the [a-z]+))? (?:was|is|were) ((?:[a-z]+ed|eaten|sold|given|taken|thrown|broken|lost|stolen|gone)(?: (?:away|out|off|up))?)(?=[.,])",
+   "all of them were \\1"
+  ],
+  [
+   "\\b([Ee]very) (?:last|single) (?=[a-z]+ (?:was|is|were)\\b)",
+   "\\1 "
+  ],
+  [
+   "(?:(?<=[.] )|^)They were all ((?:[a-z]+ed|eaten|sold|given|taken|thrown|broken|lost|stolen)(?: (?:away|out|off|up))?)(?=[.])",
+   "All of them were \\1"
+  ],
+  [
+   "\\b(is|was) (\\d+ [a-z]+) short of (?:an?|the) (\\d+)[- ]([a-z]+?)s? [a-z]+(?=[.,])",
+   "\\1 \\2 short of \\3 \\4s"
+  ],
+  [
    "\\b(\\d+ [a-z]+) of (?:his|her|their|its) own\\b",
    "\\1"
   ],
@@ -864,6 +928,22 @@
    "{甲} has {一}"
   ],
   [
+   "(?P<一><數>) of (?:them|those|these) (?:belong|belongs|belonged) to (?P<甲><名>)",
+   "{甲} has {一}"
+  ],
+  [
+   "(?P<一><數> of the [a-z]+) (?:belong|belongs|belonged) to (?P<甲><名>)",
+   "{甲} has {一}"
+  ],
+  [
+   "(?P<一><數>) of (?:them|those|these) (?:are|is|were|was) (?P<甲><名>)'s",
+   "{甲} has {一}"
+  ],
+  [
+   "(?P<一><數> of the [a-z]+) (?:are|is|were|was) (?P<甲><名>)'s",
+   "{甲} has {一}"
+  ],
+  [
    "(?P<誰><誰>) (?:lets|let) (?P<人><名>) (?:keep|have) (?P<幾><數>)(?: of (?:the|his|her|their|them)\\b)?(?P<物> <物>)?",
    "{誰} gave {幾} of them to {人}"
   ],
@@ -1084,6 +1164,14 @@
   [
    "How many (?P<物><物>) (?:belong|belongs|belonged) to (?P<甲><名>)(?: now)?\\?",
    "How many {物} does {甲} own?"
+  ],
+  [
+   "How many(?: of (?:them|those|these))? (?:belong|belongs|belonged) to (?P<甲><名>)(?: now)?\\?",
+   "How many does {甲} have?"
+  ],
+  [
+   "How many(?: of (?:them|those|these))? (?:are|were) (?P<甲><名>)'s\\?",
+   "How many does {甲} have?"
   ],
   [
    "What is the (?P<丙><詞>) (?P<物><詞>) count\\?",

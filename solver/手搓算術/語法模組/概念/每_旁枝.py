@@ -119,6 +119,9 @@ def 瘦(句: str, 別處: str) -> tuple:
         if 可拿(m['尾'], 別處):
             掉.append(m['尾'].strip())
             新 = 新[:數位[-1] + m.start('尾')] + '.'
+            if (做 := re.search('(?<=[a-z]) (?P<做>[a-z]+ing)\\.$', 新[數位[-1]:])) and re.fullmatch('(?: [a-z]+){2,4}\\.', 新[數位[-1]:]) and 可拿(做['做'], 別處):
+                掉.append(做['做'])
+                新 = 新[:數位[-1] + 做.start()] + '.'
     return (新, 掉)
 
 def _值(字: str):
@@ -136,7 +139,7 @@ def 照題(題: str) -> tuple:
     題 = re.sub(', leaving how (?P<多>many|much) (?P<物>[^?.,]+?)(?P<共> in total| altogether| in all)?\\?$', '. How \\g<多> \\g<物> are left\\g<共>?', 題)
     題 = 每人那句先說(題)
     *身, 問 = 題文正規.切句(題) or ['']
-    if not re.search(f'(?i)\\b(?:{_每})\\b', ' '.join(身)):
+    if not re.search(f'(?i)\\b(?:{_每}|equally|evenly)\\b', ' '.join(身)):
         return (原題, [])
     問 = _問裡的箱(re.sub('\\bacross (?:all )?(?:the )?(?=(?:[\\w-]+ )?[a-z]+s\\?$)', 'in the ', 問), 身)
     身 = [y for s in 身 for x in [str(a) for a, *_ in 一句講幾件.照句(s)] or [s] for y in 每樣各說(x)]

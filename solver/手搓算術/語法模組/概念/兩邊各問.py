@@ -9,6 +9,8 @@ def _剖(句: str):
     return 文法部件.剖(句)
 
 def _換主詞(問: str, 新: str) -> str:
+    if (m := re.fullmatch('(How (?:many|much) .+? (?:does|do|did) )(?:[A-Z]\\w*(?: [A-Z0-9]\\w*)?|(?:the|his|her|their) [a-z]+(?: [a-z]+)?)( [a-z]+\\?)', 問)):
+        return m[1] + 新 + m[2]
     文 = _剖(問)
     根 = next((t for t in 文 if t.dep_ == 'ROOT'))
     主 = next((t for t in 根.children if t.dep_ == 'nsubj' and (not any((c.lower_ in ('how', 'many', 'much') for c in t.subtree)))), None)
@@ -39,6 +41,8 @@ def 拆問(題: str) -> tuple:
     if (兩題 := 還要的.拆減(題)):
         return 兩題
     *身, 問 = 題文正規.切句(題.strip()) or ['']
+    if (倒 := re.match('(?P<誰>(?:The |A )?[A-Za-z]+(?: [A-Za-z0-9]+)*?) (?P<有>has|have) how many (?P<向>more|fewer) (?P<物>[a-z ]+?) than (?P<乙>.+)\\?$', 問)):
+        問 = f"How many {倒['向']} {倒['物']} {('does' if 倒['有'] == 'has' else 'do')} {倒['誰']} have than {倒['乙']}?"
     if (件 := re.search(' (?P<件>if [^,?]+)\\?$', 問)):
         問 = f"I{件['件'][1:]}, {問[0].lower()}{問[1:件.start()]}?"
     m = _問頭.match(問)
@@ -68,7 +72,7 @@ def 拆問(題: str) -> tuple:
         位 = [x.start() for x in re.finditer(f'(?i)(?<!\\S){re.escape(首)}(?!\\S)', 前)]
         介 = re.search(' (?:in|on|at|from|to|for|during|after|before|this|last) .+$', 後)
         誰 = re.sub(' (?:did|does|do|has|had|have|is|was|were|are)$', '', 後[:介.start()] if 介 else 後)
-        if 位 and 首 not in ('the', 'a', 'an', 'his', 'her', 'their'):
+        if 位 and (not 後[0].isupper()) and (首 not in ('the', 'a', 'an', 'his', 'her', 'their')):
             兩 = (甲, f'{何} {前[:位[-1]]}{後}?')
         elif _是誰(誰, 甲):
             尾 = 介[0] if 介 and 介[0] not in 甲 else ''
@@ -84,6 +88,37 @@ def 拆問(題: str) -> tuple:
     if m['向'].lower() != 'more':
         兩.reverse()
     return tuple((' '.join([*身, q]) for q in 兩))
+_幾個 = '(?:\\d[\\d,]*|[a-z]+(?:-[a-z]+)?)'
+_兩個誰 = re.compile(f"^(?P<誰>(?:The|A|An|One|Another|His|Her|Their|My) [a-z ]+?|[A-Z][\\w']*(?: [A-Z0-9]\\w*)?) (?P<動>[a-z]+) (?P<後>{_幾個} [a-z].*)\\.$")
+_問差 = (re.compile("(?i)^(?:what(?: is|'s)|[a-z]+(?: out)?) the difference (?:between|in) the (?:numbers?|amounts?) of (?P<物>[a-z ]+?)(?: (?P<的>(?:that )?(?:they|the two [a-z]+) [a-z]+|[a-z]+ed|sold|made|won|built|bought|between them|of the two [a-z]+))?[?.]$"), re.compile("^What is the difference between [A-Z]\\w*'s (?P<物>[a-z ]+?) and [A-Z]\\w*'s(?: (?P=物))?\\?$"), re.compile('(?i)^by how many (?P<物>[a-z ]+?) do (?:they|the (?:two )?[a-z]+) differ\\?$'), re.compile('(?i)^(?:which|who) (?:[a-z]+ )??(?:has|have|had|holds|contains|sold|sells|made|makes|got|gets|bought|collected|earned|won) (?:more|fewer) (?P<物>[a-z ]+?),? and (?:by )?how many(?: more| fewer)?\\?$'), re.compile('(?i)^how many (?:more|fewer) (?P<物>[a-z ]+?) (?:does|do|did|is|are) (?:in |on )?one (?:[a-z]+ )?(?:have |hold |contain |of them have )?than (?:in |on )?the other(?: [a-z]+)?\\?$'))
+
+def 兩個誰(題: str) -> list:
+    *身, _ = 題文正規.切句(題.strip()) or ['']
+    段們 = [x for s in 身 for x in re.split(',? (?:while|and|but) (?=(?:the |a |an |another |one |[A-Z]))', s.rstrip('.')) if x]
+    return [k for x in 段們 if (k := _兩個誰.match(x[0].upper() + x[1:] + '.'))]
+
+def 兩個差(題: str) -> tuple:
+    import 詞形
+    *身, 問 = 題文正規.切句(題.strip()) or ['']
+    m = next((m for 式 in _問差 if (m := 式.match(問))), None)
+    if not m:
+        return ()
+    誰們 = 兩個誰(題)
+    根們 = {詞形.動詞原形(k['動']) for k in 誰們}
+    if len(誰們) != 2 or len(根們) != 1 or None in 根們 or (誰們[0]['誰'] == 誰們[1]['誰']) or (not all((re.search(f"\\b{re.escape(詞形.單(m['物'].split()[-1]))}", k['後']) for k in 誰們))):
+        return ()
+    if (的 := (m.groupdict().get('的') or '').split()) and 的[0] not in ('between', 'of') and ((詞形.動詞原形(的[-1]) or 的[-1]) not in 根們):
+        return ()
+    叫 = lambda k: re.sub('^(?:A|An|One) ', 'The ', k['誰']) if not k['誰'].startswith('Another') else ''
+    出 = []
+    for k in 誰們:
+        過去 = k['動'] != 根們 and 詞形.動詞原形(k['動']) != k['動'] and (not k['動'].endswith('s'))
+        誰 = 叫(k)
+        if not 誰:
+            return ()
+        誰 = 誰[0].lower() + 誰[1:] if 誰.split()[0] in ('The', 'His', 'Her', 'Their', 'My') else 誰
+        出.append(' '.join([*身, f"How many {m['物']} {('did' if 過去 else 'does')} {誰} {next(iter(根們))}?"]))
+    return tuple(出)
 
 def 拆合(題: str) -> tuple:
     import 圍鋪的說法

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import collections
+import math
 import re
 from fractions import Fraction as F
 import 事實_移轉
@@ -406,7 +407,7 @@ class 率(一種):
         import 是誰的
         表 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if not {'x', '-x'} & {str(x) for x in g}]
         表 = [是誰的.從哪拿(g, 表, 看) if g[0] == '移轉' else g for g in 表]
-        if str(總)[:1] not in '0123456789' and any((g[0] == '量' and g[4] == 底 and (str(g[5]) == '1') for g in 表)) and any((x.號 == 底 and x.多 for n, 們 in 看.帳.提到們 if n == int(f[1][1:].split('.')[0]) for x in 們)):
+        if str(總)[:1] not in '0123456789' and any((g[0] == '量' and g[4] == 底 and (str(g[5]) == '1') and (_句號(g[1]) <= _句號(f[1])) for g in 表)) and any((x.號 == 底 and x.多 for n, 們 in 看.帳.提到們 if n == int(f[1][1:].split('.')[0]) for x in 們)):
             raise 分不清(f'前面只說一個 {看.叫(底)}，這裡說好幾個，一共幾個沒說')
         有們 = [g for g in 表 if g[0] in ('量', '移轉') and _數得(名(說(g)[0]), 名(底))]
         問的 = {g[1] for g in getattr(看, '同問', ())}
@@ -442,7 +443,7 @@ class 率(一種):
             甲 = [g[0], f'{g[1]}裡{_句號(號)}', g[2], *((g[3], 物) if g[0] == '量' else (g[3], g[4], 物)), 共]
             看.抄來源(g, 甲, _動(看.源們[g[1]]))
             return [甲, *(原本沒有((g[4], 物), g[2]) if g[0] == '移轉' and g[4] != '外' else [])]
-        本, 配對 = ([], False)
+        本, 配對, 批 = ([], False, {})
         if (not _只是標價(_句號(號), 看) or 看.提過[物].類 != '錢') and any((int(d['號']) == _句號(號) and f'{拆價.價}=' in d['補的'] for d in _拆的(看))):
             價句們 = {int(d['號']) for d in _拆的(看) if f'{拆價.價}=' in d['補的']}
             n = _句號(號) - 1
@@ -464,6 +465,10 @@ class 率(一種):
                 raise 分不清(f'{名(底)} 說了 {len(件們)} 次、每個多少說了 {len(價們)} 次，配不起來')
         elif 看.提過[物].類 != '錢' and len((同盒 := [g for g in 有們 if _句號(g[1]) == _句號(號) and {位 for 格, 位, _ in 看.文們(g) if 格 == '物'} & {位 for 格, 位, _ in 看.文們(f) if 格 == '底'}])) == 1 and (len([g for g in 有們 if _句號(g[1]) == _句號(號)]) > 1):
             本, 配對 = (同盒, True)
+        elif 看.提過[物].類 != '錢' and 號 in (批 := __import__('事實_量').輪流說的(底, 有們, 表)):
+            本, 配對 = ([批[號]], True)
+        elif 看.提過[物].類 != '錢' and __import__('事實_量').說不出哪一批(底, 有們, 表) and (not any((底 in map(str, g) and 'x' in map(str, g) for g in 看.帳.事實))):
+            raise 分不清(f'{名(底)} 有好幾批，裡面裝的不一樣，拿走或多出來的是哪一批沒說')
         elif 看.提過[物].類 == '錢' and (看.角色(f) == '每一個' or (看.角色(f) == '合起來' and sum((g[0] == '移轉' and _動(看.源們[g[1]]) in _買 | _賣 for g in 有們)) > 1)) and (len((同句 := [g for g in 表 if g[0] in ('移轉', '取分') and _句號(g[1]) == _句號(號) and (_動(看.源們[g[1]]) in _買 | _賣) and _數得(名(g[5]), 名(底))])) == 1):
             本 = 同句
         if 一筆錢:
@@ -521,7 +526,8 @@ class 率(一種):
             有們 = 本 if 配對 else self.這一次的(f, 有們, 表, 名, 看)
             種 = {str(g[6]) for g in 表 if g[0] == '率' and _同名(名(g[4]), 名(底)) and (g[5] == 物) and (看.源們[g[1]][4] == 看.角色(f)) and (['性質', '上限'] not in g)}
             人們 = {p for g in 有們 for p in g[3:4 if g[0] == '量' else 5]} - {'外', '那裡'}
-            if len(種) > 1 and any((g[0] == '移轉' and (g[3] in 人們 or (配對 and g[4] in 人們 and (_句號(g[1]) > _句號(號)))) for g in 全)):
+            同句說了 = {_原來哪句(g, 看) for g in 表 if g[0] == '率' and _同名(名(g[4]), 名(底)) and (g[5] == 物)}
+            if len(種) > 1 and any((g[0] == '移轉' and _原來哪句(g, 看) not in 同句說了 and (g[3] in 人們 or (配對 and g[4] in 人們 and (_句號(g[1]) > _句號(號)))) for g in 全 if g[1] not in {b[1] for b in 批.values()})):
                 raise 分不清(f'{名(底)} 有好幾種，動的是哪一種沒說')
             _記(看)['開'].add(f[1])
             if not 有們:
@@ -1122,7 +1128,7 @@ class 率(一種):
                 return 看.加起來([(人, o) for o in dict.fromkeys(袋)])
             中 = [f for f in 看.搬的們() if f[3:5] == 要[3:5] and f[5] in 袋 and (看.動詞(f) == 看.動詞(要))]
             return (' + '.join((看.那筆的數(f) for f in 中)), '') if 中 else None
-        if 要[0] == '量' and 人 in 看.提過 and (路 := self.一層一層(人, 物, 率們, 名)):
+        if 要[0] == '量' and 人 in 看.提過 and (路 := (self.一層一層(人, 物, 率們, 名) or [x for x in [self.每一層都算(人, 物, 率們, 名, 看)] if x])):
             櫃 = {str(f[4]) for f in 率們 if f[7] == 人 and f[8]}
             動過 = any((g[0] in ('移轉', '取分') and '裡' not in g[1] and (g[5] in {人, 物, *(f[x] for f in 率們 for x in (5, 7))}) for g in 看.帳.事實))
             多 = next((x.多 for x in 看.帳.提到們[0][1] if x.號 == 人), False)
@@ -1162,6 +1168,8 @@ class 率(一種):
             中.append((f, 件))
         if not 中:
             return None
+        if 直接 and (式 := self.散的加裝的(人, 物, 中, 名, 看)):
+            return (式, '')
         if 直接:
             return (None, f'{名(物)} 有散的，又有裝在 {名(中[0][0][7])} 裡的，還不會合起來')
         if 要[0] == '量' and any((g[0] == '移轉' and g[1] != 件[1] and _數得(名(g[5]), 名(f[7])) for f, 件 in 中 for g in 事們)):
@@ -1235,6 +1243,8 @@ class 率(一種):
 
         def 是這種(o):
             return o == 物 or ({x: 看.提過[x].類 for x in (o, 物) if x in 看.提過} == {o: '單位', 物: '單位'} and _同名(名(o).split(' of ')[0], 名(物).split(' of ')[0]))
+        if (式 := self.每一層都算(底, 物, 率們, 名, 看)):
+            return (f'({幾} * {式})' if 幾 and 每 != 'x' else 式, '')
         中 = [f for f in 率們 if _同名(名(f[7]), 名(底)) and 是這種(f[5]) and (not 不是同一個(f))]
         if not 中 and (路 := self.一層一層(底, 物, 率們, 名)):
             幾 = next((g[5] for g in 旁 if g[0] == '量' and g[4] == 底), None)
@@ -1305,7 +1315,7 @@ class 率(一種):
         return (f"(({' + '.join((str(x[1]) for x in 買))}) * {對[0][6]}{''.join((f' - {x}' for x in 折))})", '')
 
     @staticmethod
-    def 一層一層(底, 物, 率們, 名) -> list:
+    def 幾條路(底, 物, 率們, 名) -> list:
         層 = {(名(f[7]), 名(f[5])): {str(g[6]) for g in 率們 if _同名(名(g[7]), 名(f[7])) and g[5] == f[5]} for f in 率們}
         路們, 走 = ([], [(名(底), [], ())])
         while 走:
@@ -1313,7 +1323,39 @@ class 率(一種):
             for (甲, 乙), 幾們 in 層.items():
                 if _同名(甲, 在) and 乙 not in 過:
                     走.append((乙, [*乘, *幾們], (*過, 乙))) if 乙 != 名(物) else 路們.append([*乘, *幾們] if len(幾們) == 1 else [])
+        return 路們
+
+    @classmethod
+    def 一層一層(cls, 底, 物, 率們, 名) -> list:
+        路們 = cls.幾條路(底, 物, 率們, 名)
         return 路們[0] if len(路們) == 1 and len(路們[0]) > 1 else []
+
+    @classmethod
+    def 每一層都算(cls, 底, 物, 率們, 名, 看) -> str:
+        路們 = cls.幾條路(底, 物, 率們, 名)
+        if len(路們) < 2 or not all((路 and all((re.fullmatch('\\d+', x) for x in 路)) for 路 in 路們)) or max(map(len, 路們)) < 2:
+            return ''
+        繞, 直 = ([路 for 路 in 路們 if len(路) > 1], [路 for 路 in 路們 if len(路) == 1])
+        if 直:
+            這筆 = next((f for f in 率們 if _同名(名(f[7]), 名(底)) and 名(f[5]) == 名(物)))
+            物字 = next((w for 格, _, w in 看.文們(這筆) if 格 == '物'), '').lower().split()
+            另外 = any(({'又一份', '另外的'} & set(查.字的用處(w)) for w in 物字))
+            共 = sum((math.prod(map(int, 路)) for 路 in 繞))
+            if not 另外 and int(直[0][0]) >= 共:
+                if int(直[0][0]) > 共 and all((int(這筆[2][1:]) > int(f[2][1:]) for f in 率們 if f is not 這筆)):
+                    raise 分不清(題目沒說(f'{名(底)} 的 {直[0][0]} 個 {名(物)}，是全部還是另外的，沒說'))
+                return ''
+        return '(' + ' + '.join((' * '.join(路) for 路 in 路們)) + ')'
+
+    @staticmethod
+    def 散的加裝的(人, 物, 中: list, 名, 看) -> str:
+        事 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if 'x' not in map(str, g)]
+        散 = [g for g in 事 if g[0] == '量' and g[3] == 人 and (g[4] == 物)]
+        箱 = {f[7] for f, _ in 中}
+        if len(散) != 1 or any((g[0] not in ('量', '率', '早於') and {物, *箱} & {*map(str, g[3:6])} for g in 事)) or (not all((re.fullmatch('\\d+', str(x)) for f, _ in 中 for x in (f[4], f[6], 散[0][5])))):
+            return ''
+        共 = sum((int(f[4]) * int(f[6]) for f, _ in 中))
+        return ' + '.join([str(散[0][5]), *(f'{f[4]} * {f[6]}' for f, _ in 中)]) if int(散[0][5]) < 共 else ''
 
     def 費們(self, 價們, 錢們, 名):
         用過 = {g[1] for g in 錢們}

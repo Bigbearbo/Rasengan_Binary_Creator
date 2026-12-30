@@ -15,9 +15,10 @@ class 總價(一種):
             return 出
         _記(看).add(f[1])
         for i, (_, o) in enumerate(f[3][1:]):
-            for g in _單價們(看.帳.事實, o, f[4]):
-                出.append([f[0], f'{f[1]}.{i}單', f[2], ['部', ['1', o]], f[4], g[6]])
-                看.抄來源(f, 出[-1], '單價')
+            for j, g in enumerate(_單價們(看.帳.事實, o, f[4])):
+                號 = f'{i}.{j}' if j else str(i)
+                出.append([f[0], f'{f[1]}.{號}單', f[2], ['部', ['1', o]], f[4], g[6]])
+                看.抄來源(g, 出[-1], '單價')
         return 出
 
     def 接手(self, 要, 事們, 看):

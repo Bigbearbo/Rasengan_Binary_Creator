@@ -106,17 +106,7 @@ def _起初個數問的(身, 問):
     if 詞形.單(物.split()[-1].lower()) not in _數的物(身):
         return ''
     誰 = m['誰']
-    if 誰.lower() in ('her', 'his'):
-        import 接基本行
-        import 螺旋語 as 語
-        人名 = []
-        for 句 in 題文正規.切句(身.strip(' ,.') + '.'):
-            for d in 語.取欄(list(接基本行.基本行(句)), '詞'):
-                if d['型別'] == '人' and d['原形'][:1].isupper() and (d['原形'] not in 人名):
-                    人名.append(d['原形'])
-        主 = 人名[0] if len(人名) == 1 else 'she' if 誰.lower() == 'her' else 'he'
-    else:
-        主 = {'its': 'it', 'their': 'they'}.get(誰.lower(), re.sub("'s$", '', 誰))
+    主 = {'her': 'she', 'his': 'he', 'its': 'it', 'their': 'they'}.get(誰.lower(), re.sub("'s$", '', 誰))
     return f'How many {物} did {主} have at first?'
 
 def _名字問的(身, 問):

@@ -39,6 +39,17 @@ def 平常是樣子的字() -> frozenset:
 def 姿勢() -> frozenset:
     return frozenset(json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['姿勢'])
 
+def 問的是弄成的(題身: str, 問: str) -> bool:
+    import re
+    import 詞形
+    from 基本.查 import 用處的字
+    問字 = {*re.findall('[a-z]+', 問.lower().replace("n't", ' not'))}
+    if 問字 & {'not', *用處的字('沒有')}:
+        return False
+    原們 = {詞形.動詞原形(w) or w for w in re.findall('[a-z]+', 題身.lower())}
+    尾 = re.search('\\b(?:is|are|was|were) (?:now |already )?([a-z]+)\\?$', 問.strip().lower())
+    return bool({變成().get(w) for w in 原們} & 問字 or (尾 and 尾[1] not in 用處的字('收場時還在的') and ((詞形.查動詞(尾[1]) or {}).get('形') in ('過', '分', '過分')) and (詞形.動詞原形(尾[1]) in 原們)))
+
 @lru_cache(1)
 def 變成() -> dict:
     return json.loads(Path(__file__).with_name('兩半.json').read_text(encoding='utf-8'))['變成']

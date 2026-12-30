@@ -54,6 +54,10 @@ class _歲數類(一種):
             return None
         們 = list(dict.fromkeys((q for g in 看.帳.事實 if g[0] in _種們 and g[1] != f[1] for p in 登記的[g[0]].誰們(g[3:]) for q in [看.帳.填.get(p, p)])))
         if not 看.角色(f).endswith('合計'):
+            if f[0] == '歲數' and f[4] == 'x' and (空['原字'].split('@')[0].lower() in ('they', 'their')) and (len(們) > 1):
+                今歲 = {(看.帳.填.get(g[3], g[3]), g[4]) for g in 看.帳.事實 if g[0] == '歲數' and g[1] != f[1] and (g[5] == '現在') and str(g[4]).isdigit() and (not 看.角色(g).endswith('合計'))}
+                if {p for p, _ in 今歲} == set(們) and len({v for _, v in 今歲}) == 1:
+                    return (們[0], '各人的現在歲數相同')
             return (們[0], '前面說過幾歲的只有這一個') if len(們) == 1 and 們[0] in 看.帳.提過 else None
         return ('+'.join(sorted(們)), '前面說過幾歲的那幾個') if len(們) > 2 and all((p in 看.帳.提過 for p in 們)) else None
 
@@ -105,7 +109,12 @@ class _歲數類(一種):
                 return [f'{大(m[1])} is x years old.']
             return [f'{大(m[1])} will be x years old {m[2]}.']
         if (m := (re.fullmatch("(?i)what (is|was|will be) (?:(.+?)'s|(his|her|its|their)) (?:current |present )?age( .+?)?\\?", 問) or re.fullmatch("(?i)what (will) (?:(.+?)'s|(his|her|its|their)) age be( .+?)?\\?", 問))):
-            誰 = m[2] or {'his': 'he', 'her': 'she', 'its': 'it', 'their': 'he'}[m[3].lower()]
+            誰 = m[2] or {'his': 'he', 'her': 'she', 'its': 'it', 'their': 'they'}[m[3].lower()]
+            if 誰 == 'they' and (m[4] or '').strip().lower() == 'then':
+                return ['They are x years old.']
+            if 誰 == 'they':
+                助 = {'is': 'are', 'was': 'were'}.get(m[1].lower(), 'will be')
+                return [f"They {助} x years old{m[4] or ''}."]
             if (m[4] or '').strip().lower() == 'then':
                 return [f'{大(誰)} is x years old.']
             return [f"{大(誰)} {('will be' if m[1].lower().startswith('will') else m[1].lower())} x years old{m[4] or ''}."]

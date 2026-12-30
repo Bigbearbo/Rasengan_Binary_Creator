@@ -422,6 +422,17 @@ def _走來(s: str) -> tuple:
     有 = {x[2] for x in 走來}
     return tuple((d for d in _動數(s) if d[2] not in 有)) + tuple(走來)
 
+def _別人得到的(s: str, 誰: str) -> bool:
+    import 接基本行
+    import 螺旋語 as 語
+    try:
+        行 = 接基本行.基本行(s)
+    except Exception:
+        return False
+    人 = {d['號']: d['原字'] for d in 語.取欄(行, '詞') if d['型別'] == '人' and d['原字'][:1].isupper()}
+    主 = {r['誰'] for r in 語.取欄(行, '角') if r['角色'] == '主'}
+    return bool(主) and 主 <= {*人} and (誰 not in 人.values()) and (not 語.取欄(行, '代'))
+
 def 裡面的走了卻沒算(q, 問, 表, r) -> str:
     from 換成問的單位 import 倍
     from 換成元 import _值多少
@@ -438,7 +449,10 @@ def 裡面的走了卻沒算(q, 問, 表, r) -> str:
     if _問一種(問, 頭[-1], 身) or re.search('(?i)\\bthan (?:he|she|they|it) (?:has|have|had) left\\b', 問):
         return ''
     進出 = [_走來(s) for s in 身]
+    誰 = _問誰(問)
     for i, s in enumerate(身[1:], 1):
+        if 誰 and _別人得到的(s, 誰) and all((_向(x[0]) == '得' for x in 進出[i])):
+            continue
         共 = sum((-n if 原形 == '走' or _向(原形) == '失' or 原形 in _字()['從那裡拿'] else n for x in 進出[i:] for 原形, _, n, 後 in x if 原形 in ('走', '來', *_字()['從那裡拿']) or _向(原形)))
         if 共 and 答 - 共 in _湊(_其他數(身[:i])) - {0}:
             continue
