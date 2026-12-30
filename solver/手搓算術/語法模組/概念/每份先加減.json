@@ -6,6 +6,7 @@
  "多了": "\\b(?:more|extra|additional|added|adds?|adding|bought|buys?|found|finds?|(?:got|gets?)(?! [a-z]+(?:ed|en|nt)\\b)|receive[sd]?|won|wins|earn(?:s|ed)?|collect(?:s|ed)?|picked up|planted|plants|placed|places|puts?|baked|bakes|made|makes)\\b",
  "給的": "\\b(?:gave|gives?|handed|hands|sent|sends|passed|dropped)\\b",
  "給每個": "^(?: [a-z-]+){1,4} (?:to|into) (?:each|every)\\b",
+ "不是那樣的": "\\b(?:are|were|is|was) not (?:broken|burned|burnt|cracked|damaged|spoiled|rotten|bad|torn|empty|missing|absent)\\b",
  "問拿走的": "\\bhow (?:many|much) .*\\b(?:given|give|gave|eaten|eat|ate|used|use|sold|sell|lost|lose|broken|break|broke|removed|dropped|drop|spent|spend|donated|donate|thrown|throw|take|taken|took|pulled?|removes?|traded?|went missing|go missing)\\b",
  "問多的": "\\bhow (?:many|much) .*\\b(?:did|were|was) .*\\b(?:add|added|buy|bought|find|found|plant|planted|place|placed|get|receive|received|win|earn)\\b",
  "問剩的": "\\b(?:left|left ?over|remain\\w*|still|now|good|usable|working|fresh|unbroken|present|wanted|healthy|whole|have|has)\\b",

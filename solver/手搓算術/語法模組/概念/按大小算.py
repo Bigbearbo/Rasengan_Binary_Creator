@@ -39,6 +39,23 @@ class _句:
                     return self.片[j].原
         return ''
 
+    def 往前找位(self, k: int, *類們) -> int:
+        for j in range(k - 1, -1, -1):
+            if j in self.數 and self.片[j].值 != 1:
+                return -1
+            for 類 in 類們:
+                if self.是(j, 類):
+                    return j
+        return -1
+
+    def 飾名(self, j: int) -> str:
+        名 = self.片[j].原
+        if j > 0 and self.片[j - 1].種 == '字':
+            前 = self.片[j - 1]
+            if not any((前.原 in v for v in 字表().values())) and (not (j > 1 and self.片[j - 2].種 == '數' and (前.字 in self.片[j - 2].字.split()))):
+                return f'{前.原}·{名}'
+        return 名
+
     def 後面單位(self, k: int) -> tuple:
         方 = k < len(self.片) and self.片[k].原 == 'square'
         類, 單 = 單位是(self.片[k + 方].原) if k + 方 < len(self.片) else ('', '')
@@ -61,11 +78,12 @@ def _讀數(這: _句, k: int):
     if 錢字:
         值 = p.值 / 100 if k + 1 < len(片) and 片[k + 1].原 == 'cent' else p.值
         if 後 < len(片) and 片[後].原 in ('per', 'a', 'an', 'for', 'each', 'every') and (大 := 這.後面單位(後 + 1 + (片[後].原 == 'for'))):
-            名 = 這.往前找(k, '圍', '鋪', '鋪動')
+            位 = 這.往前找位(k, '圍', '鋪', '鋪動')
+            名 = 這.片[位].原 if 位 >= 0 else ''
             種 = _種(名)
             if not 種 or (種 == '鋪') != bool(大[0]):
                 return None
-            return ('價', 種, 值, 名, 大[1])
+            return ('價', 種, 值, 這.飾名(位), 大[1])
         if 這.有('便宜'):
             return ('加', '', -值, '', '')
         return ('加', '', 值, 名, '') if (名 := 這.往前找(k, '附加')) and 這.有('價字') else None
@@ -118,7 +136,8 @@ def 讀(句: str, 底: list) -> list:
 def _讀問(這: _句, 句: str) -> list:
     from . import 取整
     片, 表 = (這.片, 字表())
-    if not 片 or 這.有('看不懂') or any((這.是(k, '地方') and (片[k].字 != 片[k].原 or (k and 片[k - 1].字 in ('one', 'each', 'every', 'all'))) for k in range(len(片)))):
+    from 基本.查 import 用處的字
+    if not 片 or 這.有('看不懂') or 這.原 & 用處的字('比多少') or any((這.是(k, '地方') and (片[k].字 != 片[k].原 or (k and 片[k - 1].字 in ('one', 'each', 'every', 'all'))) for k in range(len(片)))):
         return []
     外 = [k for k, p in enumerate(片) if p.種 == '詞' and (not any((p.原 in v for v in 表.values()))) and (p.原 not in ('money', 'total', 'dollar', 'side', 'job', 'work', 'project')) and (not 單位是(p.原)[0])]
     if any((not any((q.種 == '動' and q.原 not in 表['價字'] for q in 片[k + 1:k + 3])) for k in 外)):
@@ -155,8 +174,8 @@ def _讀問(這: _句, 句: str) -> list:
     全 = '原' if 原 else {'total', 'final', 'altogether', 'pay', 'delivery', 'everything', 'all'} & 這.原
     怎 = 取整.看(句, 是量=何 in 表['量']) if 何 not in ('錢', '省', '長') else ''
     種 = '兩種' if len(種們) == 2 else next(iter(種們), '')
-    料 = next((p.原 for p in 片 if p.原 in 表['鋪'] - 表['鋪動'] | {'fencing'} and p.原 != 名), '')
-    return [語.行('求按大小', 何, 種, 地, 倍, 全 if 全 == '原' else '全' if 全 else '', 怎, ' '.join((str(p.值) for p in 旁)), ' '.join((str(p.位) for p in 旁)))]
+    挑 = [語.行('按大小', '挑', _種(p.原), '', 飾, '', '', '') for j, p in enumerate(片) if p.種 == '詞' and _種(p.原) and ('·' in (飾 := 這.飾名(j)))]
+    return [*挑, 語.行('求按大小', 何, 種, 地, 倍, 全 if 全 == '原' else '全' if 全 else '', 怎, ' '.join((str(p.值) for p in 旁)), ' '.join((str(p.位) for p in 旁)))]
 
 def 自己交代完(行們: list) -> bool:
     return any((語.種類(x) == '補好' for x in 行們))
@@ -241,9 +260,13 @@ def _算(夾, 求: dict, 有: dict) -> tuple:
     總, 怎們 = (F(0), [])
     for 種 in 種們:
         合 = [d for d in 價 if d['種'] == 種]
+        挑 = [d['名'] for d in 有.get('挑', []) if d['種'] == 種]
+        if len(挑) == 1 and any(('·' in d['名'] for d in 合)):
+            飾 = 挑[0].split('·')[0]
+            合 = [d for d in 合 if d['名'] == 挑[0] or ('·' in d['名'] and d['名'].split('·')[0] == 飾)]
         if len(合) != 1:
             raise ValueError(f'{種}的價錢沒說，或說了好幾種')
-        大 = _多大(夾, 種, 求['地'], 合[0]['單'], 合[0]['名'])
+        大 = _多大(夾, 種, 求['地'], 合[0]['單'], 合[0]['名'].split('·')[-1])
         總 += 大 * F(合[0]['值']) * 倍
         怎們.append(f"{大} × {合[0]['值']}" + (f' × {倍}' if 倍 != 1 else ''))
     怎 = ' ＋ '.join(怎們)

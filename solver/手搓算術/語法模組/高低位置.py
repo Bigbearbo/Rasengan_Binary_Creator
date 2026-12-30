@@ -24,6 +24,11 @@ _單 = '(?P<單>meters?|feet|foot|kilometers?|km|yards?|inches|centimeters?|cm|m
 _初 = re.compile(f"^(?P<冠>An? |The )(?P<物>[a-z]+(?: [a-z]+)?) (?:was|is|started|flew|stood) (?:flying |floating |swimming |at )?(?P<n>\\d+(?:\\.\\d+)?) {_單} (?P<位>{_或(_詞['深'] + _詞['高'])})(?P<餘>.*)$")
 _問 = re.compile(f"^(?:(?P<中>.+?), )?[Hh]ow (?:many (?P<單>[a-z]+) )?(?P<位>{_或(_詞['深'] + _詞['高'])}|far (?:below|above) [a-z ]+?) (?:is|was) (?P<誰>it|he|she|the [a-z]+(?: [a-z]+)?)(?: now)?\\?$")
 
+def _別的尺寸(段: str) -> bool:
+    import 尺寸句
+    m = re.fullmatch('(?i)(?:(?:it|the [a-z]+) (?:is|was) )?(?:\\d+(?:\\.\\d+)?|[a-z]+) [a-z]+ ([a-z]+)', 段.strip())
+    return bool(m) and m[1].lower() in 尺寸句.說尺寸的字('形')
+
 def _事(段: str):
     動們, 向們 = _表()
     m = re.match(f"^(?:(?:[Tt]hen|[Ll]ater|[Nn]ext),? )?(?:(?:[Ii]t|[Hh]e|[Ss]he|[Tt]he [a-z]+(?: [a-z]+)?) )?(?:then |later )?(?P<動>[a-z]+)(?P<前>(?: {_或(_詞['再'])})*) (?P<n>\\d+(?:\\.\\d+)?)(?: more)? {_單}(?: (?P<後>{_或(向們)}))?$", 段.strip(' .,'))
@@ -40,7 +45,7 @@ def _讀(題: str):
     深 = 初['位'] in _詞['深']
     if 深 != (問['位'] in _詞['深'] or 問['位'].startswith('far below')):
         return None
-    段們 = [x for s in [re.sub('^,? ?(?:and|but|then) ', '', 初['餘'].strip()), *句們[1:-1]] for x in re.split(',? (?:and|but)(?: then)? |, then ', s.rstrip('. ')) if x.strip()]
+    段們 = [x for s in [re.sub('^,? ?(?:and|but|then) ', '', 初['餘'].strip()), *句們[1:-1]] for x in re.split(',? (?:and|but)(?: then)? |, then ', s.rstrip('. ')) if x.strip() and (not _別的尺寸(x))]
     事們 = [_事(x) for x in 段們]
     if not 事們:
         return None

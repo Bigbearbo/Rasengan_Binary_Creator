@@ -155,7 +155,7 @@ def 要的字() -> frozenset:
 
 def 沒說過(題: str) -> str:
     身, 問 = _切(文法還原.前一天是星期幾(題))
-    if (換 := (_裝的不一樣(身, 問) or _給的沒提過(身, 問) or _人數對不上(身, 問) or _昨天沒說(身, 問) or _代名詞對不上(身, 問) or _跟誰比沒說(身, 問) or _合起來的不知道一個人(身, 問))):
+    if (換 := (_裝的不一樣(身, 問) or _給的沒提過(身, 問) or _人數對不上(身, 問) or _昨天沒說(身, 問) or _代名詞對不上(身, 問) or _跟誰比沒說(身, 問) or _合起來的不知道一個人(身, 問) or _那樣的沒說(身, 問) or _好壞沒說(身, 問))):
         return 換
     q = _問的(問)
     if not q or not q['什麼'] or 語.取欄(_讀(問), '連'):
@@ -177,7 +177,7 @@ def 沒說過(題: str) -> str:
     同 = [g for g in 全 if g['受'] and 比動作(q, g) is True]
     if 同 and 事們 and all((g['靜'] for g in 事們)) and all((g['什麼'] != q['什麼'] and g['型'] in _活的 and (g['型'] != q['型']) and (not (g['型'] == '一群人' and q['類'] in _換手)) for g in 同)):
         return f"什麼：問 {q['動']} 幾個 {q['什麼']}，題目 {q['動']} 的是 {同[0]['什麼']}"
-    專 = {d['原形'].lower() for d in 語.取欄(_讀(問), '詞') if d['型別'] == '人' and d['原字'][:1].isupper()}
+    專 = {d['原形'].lower() for d in 語.取欄(_讀(問), '詞') if d['型別'] == '人' and d['原字'][:1].isupper() and (not (d['原字'].isupper() and len(d['原字']) in (2, 3)))}
     有的字 = {d['原形'].lower() for s in 身 for 種 in ('詞', '字') for d in 語.取欄(_讀(s), 種)}
     只有他 = any((語.取欄(_讀(x), '代') for x in 身)) and (not any((d['型別'] == '人' and d['原字'][:1].isupper() for x in 身 for d in 語.取欄(_讀(x), '詞'))))
     沒人 = not any((語.取欄(_讀(x), '代') or any((d['型別'] in ('人', '一群人') for d in 語.取欄(_讀(x), '詞'))) for x in 身))
@@ -186,6 +186,48 @@ def 沒說過(題: str) -> str:
     if 事們 and (not 只有他) and (沒 := next((x for x in sorted((q['誰'] | _收的人(問)) & 專) if not any((w.startswith(x) or x.startswith(w) for w in 有的字 if w))), '')):
         return f'誰：問的是 {沒}，題目沒提過'
     return ''
+
+def _數的人做什麼(句: str) -> list:
+    行 = _讀(句)
+    詞 = {d['號']: d for d in 語.取欄(行, '詞')}
+    動, 類 = ({d['號']: d['原形'].lower() for d in 語.取欄(行, '動')}, {d['號']: d['類'] for d in 語.取欄(行, '類')})
+    角 = 語.取欄(行, '角')
+    數的 = {d['跟'] for d in 語.取欄(行, '數') if d['怎麼跟'] in ('幾個', '其中') and (d['值'] == 'x' or d['值'].isdigit()) and (d['跟'] in 詞)}
+    return [(詞[甲['誰']]['原形'].lower(), 動[甲['號']], 類.get(甲['號'], ''), 詞[乙['誰']]['原形'].lower()) for 甲 in 角 for 乙 in 角 if 甲['角色'] == '主' and 乙['角色'] == '受' and (甲['號'] == 乙['號']) and (甲['號'] in 動) and (甲['誰'] in 數的) and (乙['誰'] in 詞)]
+
+def _那樣的沒說(身: list, 問: str) -> str:
+    問的 = _數的人做什麼(問)
+    if len(問的) != 1 or 'x' not in {d['值'] for d in 語.取欄(_讀(問), '數')}:
+        return ''
+    誰, 動, 類, 物 = 問的[0]
+    說過 = {str(d.get('原形') or d.get('修')).lower() for s in 身 for 種 in ('詞', '字', '修', '動') for d in 語.取欄(_讀(s), 種)}
+    做的 = [x for s in 身 for x in _數的人做什麼(s) if x[0] == 誰]
+    活的 = any((d['型別'] in ('人', '動物') and d['原形'].lower() == 誰 for d in 語.取欄(_讀(問), '詞')))
+    from 文法部件 import 型別
+    if '人' in 型別(物) and all(('人' in 型別(x[3]) for x in 做的)):
+        return ''
+    if 物 in 說過 or not 做的 or (not all((x[1] == 動 or (類 == '有' and 活的) for x in 做的))):
+        return ''
+    from 詞網帳 import wn
+    上 = {h for x in 做的 for y in wn.synsets(x[3], 'n') for p in y.hypernym_paths() for h in p}
+    return '' if 上 & set(wn.synsets(物, 'n')) else f'什麼：問的是 {動} {物} 的，題目說的是 {做的[0][1]} {做的[0][3]}'
+
+def _好壞沒說(身: list, 問: str) -> str:
+    import 載入
+    from 份與整體 import 哪幾種分法
+    好 = {*載入.表('常識/兩半.json')['好壞'][0], *載入.表('常識/兩半.json')['會動']}
+    問的 = [w for d in 語.取欄(_讀(問), '修') for w in [d['修'].lower()] if w in 好] + [w for d in 語.取欄(_讀(問), '動') + 語.取欄(_讀(問), '字') for w in [d['原字'].lower()] if w in 好]
+    if len({*問的}) != 1 or not any((d['值'] == 'x' for d in 語.取欄(_讀(問), '數'))):
+        return ''
+    別種 = {'色', '大小', '長短', '形', '材'}
+    for s in 身:
+        行 = _讀(s)
+        if any((d['類'] not in _有的 for d in 語.取欄(行, '類'))):
+            return ''
+        樣 = [d['修'].lower() for d in 語.取欄(行, '修')] + [d['原字'].lower() for d in 語.取欄(行, '字') if d['號'] in {r['誰'] for r in 語.取欄(行, '角')}]
+        if any((not 哪幾種分法(w) & 別種 for w in 樣)):
+            return ''
+    return f'什麼：問的是 {問的[0]} 的，題目沒說壞了幾個'
 
 def _給誰(句: str) -> list:
     詞 = {d['號']: d for d in 語.取欄(_讀(句), '詞')}

@@ -198,6 +198,22 @@ def _一樣大還問哪塊大(題: str, 事: list) -> bool:
     大小 = [math.prod(x) for x in 塊們.values() if len(x) > 1]
     return len(大小) == 2 and 大小[0] == 大小[1]
 
+def _相似的另一格(題: str, 事: list, v) -> bool:
+    from 概念.行成事實_相似 import 字表
+    那幾格 = {內.split()[1] for 種, _, 內, 數 in 事 if v in 數 and 種 == '尺寸' and (len(內.split()) > 1)}
+    if not any((種 == '相似' for 種, *_ in 事)) or any((v in 數 and 種 != '尺寸' for 種, _, _, 數 in 事)) or (not 那幾格) or (not 那幾格 <= {'寬', '長', '高'}):
+        return False
+    問字 = {w.strip('?.,').lower() for w in 題.rstrip().rsplit('. ', 1)[-1].split()}
+    問的 = {格 for 格, 們 in 字表['哪一格'].items() if 問字 & {*們}}
+    return len(問的) == 1 and 問的 <= {'寬', '長', '高'} and (not 問的 & 那幾格)
+
+def _問的那格直接說了(事: list, 答) -> bool:
+    格們 = [(*內.split()[:2], 數) for 種, _, 內, 數 in 事 if len(內.split()) > 3]
+    if {種 for 種, *_ in 事} != {'尺寸'} or len(格們) != len(事):
+        return False
+    問 = [(物, 格) for 物, 格, 數 in 格們 if not 數]
+    return len(問) == 1 and [str(x[2][0]) for x in 格們 if x[:2] == 問[0] and x[2]] == [str(答)]
+
 def _旁邊東西的大小(題: str, 表: str, 事: list, v) -> bool:
     import 換成問的單位
     import 尺寸句
@@ -296,7 +312,7 @@ def 沒用到(題: str, r: dict, 再答, 新答=None) -> str:
     有幾個 = [] if _問其中一個地方(r.get('表') or '') else _同一種有幾個(事, r.get('答'))
     人名 = dict(re.findall('(?m)^名 (人\\S*) = (\\S+)', 表))
     嫌 = {v: {人名[x] for x in re.findall('人[^\\s.@()]*', 內) if x in 人名} for 種, _, 內, 數 in 事 for v in 數 if v not in (0, 1) and (種 in 跟著變的 or (種 == '份' and v < 1) or (種 == '量' and v in 有幾個)) and (not _找得到(v, 用, [x for x in 全 if x != v]))}
-    嫌 = {v: x for v, x in 嫌.items() if not _多講的(題, 事, v, r.get('答')) and (not _漲以前買的(題, 事, v)) and (not _旁邊東西的大小(題, 表, 事, v))}
+    嫌 = {} if _問的那格直接說了(事, r.get('答')) else {v: x for v, x in 嫌.items() if not _相似的另一格(題, 事, v) and (not _多講的(題, 事, v, r.get('答'))) and (not _漲以前買的(題, 事, v)) and (not _旁邊東西的大小(題, 表, 事, v))}
     數字題 = 題 if re.search('(?i)\\b(?:dozens?|pairs?|half|twice|first|second|third)\\b', 題) else _寫成數字(題)
     嫌 = {**_當作零還剩數(數字題, 表, 用), **_走掉沒扣(題, 事, 用), **嫌}
     if 嫌 and 數字題 != 題 and (not all((any((x[3] == v for x in _題數(題))) for v in 嫌))):

@@ -311,6 +311,7 @@ def _中文切題(題: str) -> tuple:
     記.問的東西 = {}
     for 量, 名 in 說到誰.看一段(基本行(re.split('[，。]', 句們[-1])[-1])).數的 if 句們 else ():
         記.問的東西.setdefault(量, set()).add(名)
+    記.數過份 = {x for s in 句們 for y in re.split('[，。？]', s) if y.strip() for x in 說到誰.數過幾份(基本行(y))}
     全 = [y for s in 句們 for y in (_照逗號切(s, 記) if s[-1] in '。？' else [s])]
     出, 地方們 = ([], [])
     for s in 全[:-1]:

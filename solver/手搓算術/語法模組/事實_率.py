@@ -1151,6 +1151,8 @@ class 率(一種):
                 return (f'({中[0][6]})', '') if 前 and 前 <= {*查.用處的字('每一個', '一個'), 'a', 'an', *(第幾 if _說了多少(中[0][6]) or any((g[0] == '率' and g[5] == 中[0][5] and _只說一樣多(g, 看) for g in 看.帳.事實)) else ())} and (not 別的) else (None, f'{名(進[0])} 有好幾個，問的是哪一個沒說')
             if len(中) == 1 and 中[0][8] and (not 別的):
                 return (f'({中[0][3]})', '')
+            if not 中 and (合 := self._裡面好幾種(要, 進, 率們, 看)) is not None:
+                return 合
         if 看.提過[物].類 in _裡面 and ' of ' not in 名(物):
             主們 = {p for f in 事們 for p, o in 看.帳格(f) if o == 物}
             if 要[0] == '量' and 人 in ('外', '那裡') and (len(主們) == 1) and (not {'外', '那裡'} & 主們):
@@ -1175,6 +1177,17 @@ class 率(一種):
         if 要[0] == '量' and any((g[0] == '移轉' and g[1] != 件[1] and _數得(名(g[5]), 名(f[7])) for f, 件 in 中 for g in 事們)):
             return (None, f'{名(中[0][0][7])} 動過，裡面的要重算')
         return (' + '.join((str(f[3]) for f, _ in 中)), '')
+
+    @staticmethod
+    def _裡面好幾種(要, 進, 率們, 看):
+        箱, 物 = 進
+        裡 = [f for f in 率們 if f[7] == 箱 and f[8] and 看.算是(物, f[5])]
+        件 = next((g for g in 看.帳.事實 if 裡 and g[1] == 裡[0][8]), None)
+        if 要[0] != '量' or 件 is None or 件[0] != '量' or (len({f[8] for f in 裡}) != 1) or (not any((x.號 == 箱 and x.多 for x in 看.帳.提到們[0][1]))):
+            return None
+        主 = 看.換(件, 看.帳.填)[3]
+        有 = {o for f in 看.事們 for p, o in 看.帳格(f) if p == 主 and o != 物 and 看.算是(物, o)}
+        return 看.加起來([(主, 物)]) if 有 == {f[5] for f in 裡} else None
 
     @staticmethod
     def 每一個都動過(要, 進, 中, 看) -> tuple:
@@ -1515,8 +1528,23 @@ class 率(一種):
             from 事實種類 import 拿
             if (幾 := _問幾個多少(要, 看)) and re.fullmatch('\\d+', str(幾)):
                 return (f"{幾} * ({拿('價比')._價們(看, [要[4]])[要[4]][0]})", '')
+        if (幾層 := self._裡面每層裝得下(要, 看)) is not None:
+            return 幾層
         因 = f'{看.叫(要[4])} 的 {看.叫(要[5])}：表上沒有這個率'
         return (None, 缺一格.價錢(因, 看.叫(要[4]), 看.叫(要[5])) if 看.提過[要[5]].類 == '錢' else 因)
+
+    @staticmethod
+    def _裡面每層裝得下(要, 看):
+        if 要[0] != '率' or 要[4] != '外' or 要[6] != 'x' or (['性質', '上限'] not in 要):
+            return None
+        事 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if g[1] != 要[1]]
+        出 = []
+        for f in 事:
+            if f[0] == '量' and f[3] == 要[3] and re.fullmatch('\\d+', str(f[5])):
+                每 = {str(g[6]) for g in 事 if g[0] == '率' and g[5] == 要[5] and _同名(看.叫(g[4]), 看.叫(f[4])) and re.fullmatch('\\d+', str(g[6]))}
+                動過 = any((g[0] in ('移轉', '取分') and g[5] == f[4] for g in 事))
+                出 += [None] if 每 and (動過 or len(每) > 1) else [f'{f[5]} * {x}' for x in 每]
+        return (出[0], '') if len(出) == 1 and 出[0] else None
 
     def 算用到(self, 字, 問句, 要):
         return 字.lower() == 'one' and 要[6] == 'x' and ('one' in 問句.lower().split())

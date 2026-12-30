@@ -5,7 +5,7 @@ import 事實_份
 import 事實_比較
 import 螺旋語 as 語
 from 事實種類 import 一種, 分不清, 性質, 拿, 登記, 題目沒說
-from 基本.查 import 字的用處
+from 基本.查 import 動作類, 字的用處
 from 常識.兩半 import 另一半
 from 讀者寫行 import 字表
 
@@ -64,6 +64,10 @@ def _剩下的補數(文們) -> set:
         return set()
     import 數
     return {str(1 - F(str(v[0].值))) for 格, _, w in 文們 if 格 == '值' and (v := 數.吃數(w)) and (0 < F(str(v[0].值)) < 1)}
+
+def 是裝東西的車(字: str) -> bool:
+    import 文法部件
+    return 文法部件.主型(字.split()[-1]) in ('車', '容器')
 
 @登記
 class 取分(一種):
@@ -156,6 +160,8 @@ class 取分(一種):
             raise 分不清('the rest 是哪些以外的，沒說')
         if not 看.問 and f[3] == '外' and 看.角色(f).endswith('·那堆'):
             raise 分不清(f'{f[6]} 是從哪裡拿的，沒說')
+        if isinstance(f[3], str) and f[3] in 看.提過 and (看.提過[f[3]].類 in ('物品', '容器')) and ('/' in str(f[6])) and (動作類(看.動詞(f)) == '拿到') and (處 := [d['值'] for d in 語.取欄(看.帳.行們, '歸') if d['代號'] == f[1] and d['哪種'] == '在哪' and 是裝東西的車(d['值'])]) and (處[0] != 看.叫(f[3]).lower()):
+            raise 分不清(題目沒說(f'說的是 {處[0]} 裡的 {看.叫(f[5])}，前面說的在 {看.叫(f[3])}'))
         if not 看.問 and f[4] == '外' and 看.角色(f).endswith('·那堆') and (len((主 := _誰有那堆(f, 看))) == 1) and (f[3] not in (*主, '外')):
             非人 = lambda x: x in 看.提過 and 看.提過[x].類 not in ('人', '一群人', '動物')
             if f[3] != f[5] and 非人(f[3]) and all(map(非人, 主)):

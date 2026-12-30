@@ -81,9 +81,14 @@ def _前面那幾個(句: str, 前: list) -> tuple:
             return (句, 0)
     return (句, 0)
 
+def _到手(動: str) -> bool:
+    import 是誰的
+    from . import 動作
+    return 動 == 'end' or 動作.看(動).哪種 in ('拿到', '有', '用掉') or 是誰的.只是弄一弄(動, '')
+
 def _問一份(問: str, 幾種: str, 誰: str) -> str:
-    m = re.match(f"(?P<頭>How many (?:of )?[a-z ]+?) (?:do|does|did|will|would|can) (?P<份>each(?: of (?:them|the [a-z]+)| one| [a-z]+)?|every [a-z]+|{_名字}|he|she) (?P<動>{_或('得到')})(?: home)?(?: for (?:himself|herself))?\\?$", 問)
-    if m and (re.match('each|every', m['份']) or m['份'] in (誰, 'he', 'she')):
+    m = re.match(f'(?P<頭>How many (?:of )?[a-z ]+?) (?:do|does|did|will|would|can) (?P<份>each(?: of (?:them|the [a-z]+)| one| [a-z]+)?|every [a-z]+|{_名字}|he|she) (?P<動>[a-z]+)(?: up with)?(?: home)?(?: for (?:himself|herself))?\\?$', 問)
+    if m and _到手(m['動']) and (re.match('each|every', m['份']) or m['份'] in (誰, 'he', 'she')):
         return f"{m['頭']} does each {幾種} get?"
     if (m := re.match('(?P<頭>How many [a-z ]+?) (?:are|go|goes) (?:placed |put |there )?(?:in|into|on) each (?:one|container|[a-z]+)\\?$', 問)):
         return f"{m['頭']} are in each {幾種}?" if 幾種 != 'person' else 問

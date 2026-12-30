@@ -17,7 +17,7 @@ def _找(句: str) -> list:
     出 = []
     for i, (w, 起, 迄) in enumerate(字們):
         前 = [x[0] for x in 字們[:i]][::-1]
-        if w in 流 and 起 in 名詞 and (前[:1] == ['the']) and (len(前) > 1) and (向 := ('順流' if 前[1] in 查.用處的字('跟著流') else '逆流' if 前[1] in 查.用處的字('對著流') else '')):
+        if w in 流 and 起 in 名詞 and 前[:1] and (前[0] in {'the'} | 查.用處的字('一個')) and (len(前) > 1) and (向 := ('順流' if 前[1] in 查.用處的字('跟著流') else '逆流' if 前[1] in 查.用處的字('對著流') else '')):
             出.append((字們[i - 2][1], 迄, 向))
         elif w in 順 | 逆 and 起 not in 名詞:
             出.append((起, 迄, '順流' if w in 順 else '逆流'))
@@ -60,6 +60,20 @@ def 讀(句: str, 讀一次) -> list:
         x = _搬(x, 有)
         出.append(re.sub('^(\\(源 \\S+ \\S+ \\S+ )(\\S+)', lambda m: m[1] + m[2] + 尾, x))
     return [*出, *(f'用｜怎麼走｜{句[起:迄]}@{起}｜行成事實' for 起, 迄, _ in 有)]
+
+def 只說方向(寫, 誰或什麼) -> bool:
+    料 = 寫.料
+    if not (開 := 拿開(料.句)) or len(料.動) != 1 or any((not 查.數是(n, '一個') for n in 料.數)) or (not {x[2] for x in 開[1]} & {'順流', '逆流'}):
+        return False
+    號, 動 = next(iter(料.動.items()))
+    主 = [x for x in 料.誰(號, '主') if x in {**料.詞, **料.代}]
+    if len(主) != 1 or 動['情形'] != '發生' or 料.類.get(號) != '移動' or 料.誰(號, '受'):
+        return False
+    寫.筆.寫('做', 誰或什麼(寫, 主[0]), 寫.筆.名(int(動['位']), int(動['位']) + len(動['原字'])), '無', '無', 角色='·'.join(('做了', *dict.fromkeys((x[2] for x in 開[1])))))
+    寫.筆.用到('動作', int(動['位']), int(動['位']) + len(動['原字']))
+    for 起, 迄, _ in 開[1]:
+        寫.筆.用到('怎麼走', 起, 迄)
+    return True
 
 def _一去一回(句: str, 行: list) -> list:
     from 補省略 import 段

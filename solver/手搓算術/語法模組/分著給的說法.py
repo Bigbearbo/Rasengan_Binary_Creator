@@ -40,6 +40,8 @@ def _問每(問: str):
         return None
     if not (份 := re.search('\\b(?:each|per|every) (?P<份>[a-z]+(?: (?!get|receive|have|carry|take|gets|receives|has|carries|takes|will|did|does|do|now|in|at|hold|contain)[a-z]+)?)', 問)):
         return None
+    if re.fullmatch('do|does|did|are|is|were|will|would|should|can|could', m['物'].split()[0]):
+        return ('', 份['份'])
     return (m['物'], 份['份'])
 _接 = re.compile(', and then |, then |, and |, |; | and (?=[a-z]+ (?:\\w+ )*?(?:the rest|the remain|the other|what (?:was|is|remain)|them\\b|all\\b))|(?<!\\d) and (?=another \\d|[A-Z][a-z]+ [a-z]+ \\d|\\d)')
 
@@ -179,7 +181,7 @@ def 照題(題: str) -> str:
     if (好 := (_認(句們, 要[0], 要[1]) or (' ' in 要[1] and _認(句們, 要[0], 要[1].split()[0])))):
         行, 物, 份 = 好
         import 大類小類
-        if not _同(物, 要[0]) and (not 大類小類.屬於(_單(物), _單(要[0]))) and (not 大類小類.屬於(_單(要[0]), _單(物))):
+        if 要[0] and (not _同(物, 要[0])) and (not 大類小類.屬於(_單(物), _單(要[0]))) and (not 大類小類.屬於(_單(要[0]), _單(物))):
             import 文法部件
             問的 = _單(要[0])
             if 文法部件.型別(問的) and 問的 not in ('piece', 'object', 'thing', 'item', 'unit') and (not re.search(f'(?i)\\b{re.escape(問的)}', ' '.join(句們))):

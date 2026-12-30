@@ -218,6 +218,7 @@ def 先算(題: str, 問一題) -> str:
             次[k] = 次.get(k, 0) + v
     if (m := _開幾天.search(問)):
         開, 問, 問讀 = ((F(m[1]), m[2].lower()), 問[:m.start()], _讀(re.sub('(?i)[ ,]+(?:if|when) (?:he|she|it|they|the [a-z]+)$', '', 問[:m.start()].rstrip()) + '?'))
+    問裡說幾個 = not 次
     if not 次 and re.search('(?i)\\bcosts?\\b', 問) and (not re.search('(?i)\\bwith \\d', 問)):
         if (中 := _一句次數(問, 問讀, 次)) is None or 中[0] != 問讀['數有幾個']:
             次.clear()
@@ -257,7 +258,7 @@ def 先算(題: str, 問一題) -> str:
         點 = 點 or [k for k in 價 if re.search(f"(?i)\\b{re.escape(k.partition('@')[0])}s?\\b", 問)]
         if len(點) == 1 and len(價) == 2 and re.search('(?i)\\bcosts?\\b', 問) and (not re.search('(?i)\\bthan\\b', 問)):
             點 += [k for k in 價 if k not in 點]
-        賺 = not re.search('(?i)\\bcosts?\\b', 問)
+        賺 = not re.search('(?i)\\bcosts?\\b', 問) or (問裡說幾個 and all((k in 配 for k in 點)))
         if len(點) != 2 or 點[0] == 點[1] or 要 or (賺 and (not all((k in 配 for k in 點)))):
             return ''
         甲, 乙 = (錢({k: 配[k]}) if 賺 else 價[k] for k in 點)

@@ -37,7 +37,7 @@ def _換(句: str, 前文: list) -> str:
         for m in (m for 式 in (式們 if isinstance(式們, list) else ()) if (m := 式.fullmatch(句))):
             g = m.groupdict()
             if 哪 == '兩個人':
-                甲, 乙 = (g['甲'], g['乙']) if g.get('甲') else 人 if len((人 := _人們(前文))) == 2 else ('', '')
+                甲, 乙 = (g['甲'], g['乙']) if g.get('甲') else 人 if len((人 := _人們([*前文, g['前']]))) == 2 else ('', '')
                 if not 甲 or 甲 == 乙:
                     return 句
                 if (近 := _人們([前文[-1] if 前文 and (not g['前'].strip().endswith(',')) else g['前']])) == [甲]:

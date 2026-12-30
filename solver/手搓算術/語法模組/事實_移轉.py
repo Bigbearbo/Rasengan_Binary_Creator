@@ -341,6 +341,8 @@ class 移轉(一種):
             return {空['代號']: list(有.items())} if 有 else None
         if 空['缺'] == '人' and 字 == 'it' and (它 := __import__('事實_一共').動手的(看.動詞(f), 看)):
             return (它, '剛說它做了這件事')
+        if 空['缺'] == '人' and 空['代號'] == f[4] and 字 and (not 字.isascii()) and (len((那裡 := 是誰的.好幾個箱子放在(看.帳, f[1]))) == 1):
+            return {f[4]: [(那裡[0], '前面那幾個裡面')], **({f[3]: [('外', '誰放的沒說')]} if any((d['代號'] == f[3] and (not d['原字']) for d in 看.空們)) else {})}
         if 空['缺'] != '人' or 字 or self._另一頭不明(空['代號'], f, 看):
             return None
         候 = self._另一頭(空['代號'], f, 看)
@@ -445,7 +447,7 @@ class 移轉(一種):
             第幾句 = lambda g: int(re.match('\\D*(\\d+)', g[1])[1])
             箱們 = {帳.填.get(g[4], g[4]) for g in 前 if g[0] == '率' and _同物(帳, f[5], g[5])}
             主們 = {p: f'{g[1]} 有裝這個的' for g in 前 if g[0] == '量' and 第幾句(g) < 第幾句(f) and (帳.填.get(g[4], g[4]) in 箱們) for p in 帳.可能是(g[3]) if p in 帳.提過 and p not in 自己}
-            有 = 主們 if len(主們) == 1 else {}
+            有 = 主們 if len(主們) == 1 and 帳.填.get(f[4], f[4]) not in 箱們 else {}
         if not 有 and 看.角色(f) in 字表()['上下車的動作']:
             有 = {x.號: '前面提過的車' for x in 帳.提過.values() if x.類 != '人' and (not x.多) and (x.號 != f[5])}
             import 文法部件

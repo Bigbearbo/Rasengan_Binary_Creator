@@ -67,7 +67,7 @@ class 量(一種):
                 return (next(iter(近)), f'{next(iter(近.values()))} 只有這裡有那種東西')
         if not 候:
             return ('那裡', '沒說在哪，記在那裡')
-        只說比 = len(有的人) == 1 and {g[0] for g in 看.帳.事實 if g[1] != f[1] and any((填.get(o, o) == 填.get(f[4], f[4]) for _, o in 看.帳格(g)))} == {'比物'}
+        只說比 = len(有的人) == 1 and {g[0] for g in 看.帳.事實 if g[1] != f[1] and any((填.get(o, o) == 填.get(f[4], f[4]) for _, o in 看.帳格(g)))} <= {'比物', '加總'}
         if 看.說的時候(f) != '現在' and f[5] != 'x' and ('那裡' not in 有的人) and (not 只說比):
             候.append(('那裡', '沒說在哪'))
         return {空['代號']: 候}

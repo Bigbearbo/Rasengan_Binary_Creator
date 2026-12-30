@@ -223,6 +223,9 @@ class 份(一種):
             return None
         if (f[5].lower() in 占位讀者._表['空的'] or 看.原形(f[5].lower()) in 事實_率._倒空字()) and any((g[0] == '率' and f[4] in g[3:5] for g in 看.帳.事實)) and (not any((o == f[4] for _, o in 看.帳格(要)))):
             return f'{看.叫(f[4])} 有 {f[6]} 個是 {f[5]} 的，裡面的還不會扣'
+        主們 = {看.換(g[3], 看.帳.填) for g in 看.帳.事實 if g[0] == '量' and g[1] != 要[1] and (g[3] != '外')}
+        if 要[0] == '量' and f[5].lower() in 集合讀者.字表()['壞了的'] and any((g[0] == '率' and (f[4] == g[4] and 要[4] == g[5] or (f[4] == g[5] == 要[4] and len(主們) > 1 and (看.換(要[3], 看.帳.填) in 主們))) for g in 看.帳.事實)):
+            return 題目沒說(f'{f[5]} 的那 {f[6]} 個 {看.叫(f[4])} 是哪幾個、裡面的還算不算，沒說')
         return None
 
 def _盒外的也在那群(事們: list, 群們, 看) -> list:

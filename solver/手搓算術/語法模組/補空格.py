@@ -66,6 +66,8 @@ def 分類別(空: dict, 候選: list, 提過: dict, 已知: dict={}) -> list:
         if 空['缺'] == '東西' or (空.get('角') in ('受', '旁') and 群):
             return 群
         各 = [h for h, _ in 候選 if not 提過[h].多 and 提過[h].類 in 語.版本表()['缺']['人']]
+        if not 群 and len((隊 := [h for h in 各 if 提過[h].類 == '組織'])) == 1:
+            return [(隊[0], dict(候選)[隊[0]] + '、一群人就是好幾個')]
         if not 群 and len(各) == 1 and re.fullmatch('[A-Z][a-z]+s', 提過[各[0]].字) and (not 是人名(提過[各[0]].字)):
             return [(各[0], dict(候選)[各[0]] + '、名字就是好幾個')]
         return 群 + ([('+'.join(sorted(各)), '前面提過的這幾個人')] if len(各) > 1 else [])
@@ -160,7 +162,7 @@ def 有這樣東西的(f, 帳) -> list:
 
     def 同(o):
         return o in f[3:] or (f[0] == '做量' and 詞形.幹(str(f[5]).split('·')[-1].lower()) == 帳.提過[o].字.lower().split()[-1])
-    們 = list(dict.fromkeys((帳.填.get(g[3], g[3]) for g in 帳.事實 if g[0] in ('量', '裝載') and g[4] in 帳.提過 and 同(g[4]) and (g[3] in 帳.提過) and ('x' not in g))))
+    們 = list(dict.fromkeys((帳.填.get(g[3], g[3]) for g in 帳.事實 if (物 := (g[4] if g[0] in ('量', '裝載') else g[5] if g[0] == '比較' else None)) in 帳.提過 and 同(物) and (g[3] in 帳.提過) and ('x' not in g))))
     return [('+'.join(們), '有這樣東西的那幾個')] if len(們) > 1 else []
 
 def 都做過的(f, 選的: str, 行們: list, 前行們: list, 句: str, 帳) -> list:

@@ -166,7 +166,7 @@ def _繞一圈(看: _句) -> list:
         名 = 看.全名(圍[0])
         if len(量) == 1 and 名 and (看.句[名[2]:] == '.') and (_哪類(看.詞[量[0]['跟']]['原形']) == '長') and (not int(量[0]['位'])):
             return [f"The perimeter of {_再提(名[0], 名[3], False)} is {量[0]['值']} {看.詞[量[0]['跟']]['原字']}."]
-    if len(看.詞) == 1 and [d['原形'] for d in 看.動][-1:] == ['fence'] and (not [n for n in 看.數 if n['原字'].lower() not in _換新]):
+    if len(看.詞) == 1 and 看.真的 and ([d['原形'] for d in 看.動][-1:] == ['fence']) and (not [n for n in 看.數 if n['原字'].lower() not in _換新]):
         名 = 看.全名(next(iter(看.詞)))
         if 名 and (not 名[1]) and any((d['角色'] == '主' and d['寫的'] == '被動' for d in 看.角)):
             return [f'A fence goes around {名[0].lower()} {名[3]}.']

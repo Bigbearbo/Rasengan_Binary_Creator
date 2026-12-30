@@ -92,9 +92,10 @@ def 答(題: str) -> tuple:
     if 幾.denominator != 1 or 幾 < 2 or (向 < 0 and 變 > 本):
         return (None, '')
     後 = 本 + 向 * 變
-    if 問變的 or (_有('問拿走的' if 向 < 0 else '問多的', 問句) and (not _有('剩', 問句))):
+    不是 = _有('不是那樣的', 問句) if 向 < 0 else None
+    if not 不是 and (問變的 or (_有('問拿走的' if 向 < 0 else '問多的', 問句) and (not _有('剩', 問句)))):
         return (None, '') if 只一 or _有('問每一個', 問句) else (str(變 * 幾), f'每份變 {變} × {幾} 份')
-    if not _有('問剩的', 問句) and (not _有('一共', 問句)):
+    if not 不是 and (not _有('問剩的', 問句)) and (not _有('一共', 問句)):
         return (None, '')
     if _有('問每一個', 問句):
         return (None, '') if 只一 else (str(後), f'每份 {本} 變成 {後}')

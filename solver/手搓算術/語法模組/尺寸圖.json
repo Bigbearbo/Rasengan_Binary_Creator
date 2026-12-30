@@ -1,6 +1,35 @@
 {
  "說明": "尺寸圖.py 用的字（視窗opus4號 12-23）。加說法＝在這裡加字，不加句型。形容詞、名詞換了就會，不用再教一次句子。",
  "哪幾邊的說法": {
+  "要": [
+   "need",
+   "require"
+  ],
+  "那一邊": [
+   "that",
+   "this"
+  ],
+  "沿著": [
+   "along",
+   "against",
+   "beside",
+   "next to"
+  ],
+  "靠": [
+   "border",
+   "touch",
+   "adjoin",
+   "abut",
+   "face"
+  ],
+  "不是寬": [
+   "high",
+   "tall",
+   "deep",
+   "thick",
+   "from",
+   "apart"
+  ],
   "邊": [
    "side"
   ],
@@ -640,7 +669,41 @@
   "brownies",
   "pieces",
   "blocks",
-  "tile"
+  "tile",
+  "sheets",
+  "sheet",
+  "panels",
+  "panel",
+  "rolls",
+  "roll",
+  "strips",
+  "strip",
+  "carpets",
+  "carpet",
+  "rugs",
+  "rug",
+  "mats",
+  "mat",
+  "cloths",
+  "cloth",
+  "fabrics",
+  "fabric",
+  "papers",
+  "paper",
+  "wallpapers",
+  "wallpaper",
+  "bricks",
+  "brick",
+  "slabs",
+  "slab",
+  "pavers",
+  "paver",
+  "patches",
+  "patch",
+  "planks",
+  "plank",
+  "slices",
+  "slice"
  ],
  "黏字": {
   "_說明": "每一種：數字黏在哪個字上。可＝這種句子裡可以出現的其他字；出現別的字就不收。",
@@ -796,6 +859,11 @@
    "or"
   ],
   "圍": [
+   "enclose",
+   "encloses",
+   "surround",
+   "remaining",
+   "other",
    "puts",
    "put",
    "putting",
@@ -1193,5 +1261,91 @@
   "totals",
   "total",
   "were"
+ ],
+ "鋪磚不切": {
+  "句": [
+   "without cutting",
+   "no cutting",
+   "without cut",
+   "not cut",
+   "not cutting",
+   "uncut",
+   "unbroken",
+   "intact",
+   "cannot be cut",
+   "can't be cut",
+   "must not be cut",
+   "without trimming",
+   "without breaking",
+   "without splitting"
+  ],
+  "形": [
+   "whole",
+   "full",
+   "complete",
+   "entire",
+   "uncut",
+   "intact",
+   "unbroken"
+  ],
+  "放得下": [
+   "fit",
+   "fits"
+  ]
+ },
+ "鋪磚修飾": [
+  "small",
+  "such",
+  "square",
+  "equal",
+  "identical",
+  "rectangular",
+  "whole",
+  "full",
+  "complete",
+  "entire",
+  "uncut",
+  "intact",
+  "unbroken",
+  "carpet",
+  "wallpaper",
+  "floor",
+  "wall",
+  "ceramic",
+  "paper",
+  "cloth",
+  "fabric",
+  "wood",
+  "wooden",
+  "brick",
+  "stone",
+  "paving",
+  "rubber",
+  "foam",
+  "vinyl",
+  "tile"
+ ],
+ "鋪磚蓋詞": [
+  "cover",
+  "covering",
+  "covered",
+  "pave",
+  "paving",
+  "paved",
+  "line",
+  "lining"
+ ],
+ "鋪磚禁詞": [
+  "in all",
+  "in total",
+  "altogether",
+  "together",
+  "left",
+  "now",
+  "before",
+  "already",
+  "have",
+  "has",
+  "had"
  ]
 }

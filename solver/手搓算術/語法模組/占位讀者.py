@@ -8,6 +8,9 @@ from 基本.查 import 字式
 from 讀者寫行 import 一句, 數字
 _表 = json.loads(Path(__file__).with_name('占位讀者.json').read_text(encoding='utf-8'))
 
+def 有人坐了(物: str, 字: str) -> bool:
+    return 物 in _表['位子'] and 字 in _表['佔了']
+
 def 佔空的字(名: str) -> frozenset:
     return frozenset(_表[名])
 

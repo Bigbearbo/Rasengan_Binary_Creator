@@ -2,7 +2,7 @@
 import re
 from collections import namedtuple
 import 螺旋語 as 語
-段 = namedtuple('段', '缺 誰 收 動 只說有 是人 完整 自己 代 給代 人 群 每人 東西 缺東西 量 每個 容器 稱呼 自己變 比缺主 比的主 光量 數的 光說的 只缺主 收代 裝的 幾人 哪天 幾天 有幾個 做事 裡面的 每底 裝著 說一般的 幾個人 剩的 用掉的 得到 那種有 班上的人 那裡 的有幾個 有幾層 型 煮掉 只說價 時們 幾倍缺主')
+段 = namedtuple('段', '缺 誰 收 動 只說有 是人 完整 自己 代 給代 人 群 每人 東西 缺東西 量 每個 容器 稱呼 自己變 比缺主 比的主 光量 數的 光說的 只缺主 收代 裝的 幾人 哪天 幾天 有幾個 做事 裡面的 每底 裝著 說一般的 幾個人 剩的 用掉的 得到 那種有 班上的人 那裡 的有幾個 有幾層 型 煮掉 只說價 時們 幾倍缺主 其中那種 合的 好幾 各省 放了 問放了 問一個 一份多少')
 
 def _男女(詞: str) -> str:
     from 基本.中文 import 詞庫
@@ -20,7 +20,8 @@ def _說的東西(行們, 詞: dict) -> tuple:
     有數 = {n['跟'] for n in 語.取欄(行們, '數') if n['怎麼跟'] == '幾個' and n['值'] not in ('x', 'all')}
     受 = {r['誰'] for r in 角 if r['角色'] == '受'}
     數過 = [w for h, w in 詞.items() if h in 受 & 有數]
-    全 = next(((m['號'], int(m['位'])) for m in 修 if '全部' in 字的用處(m['修']) and m['位']), None)
+    少受 = {c['號'] for c in 語.取欄(行們, '類') if c['類'] in ('交出去', '用掉', '放')} - {r['號'] for r in 角 if r['角色'] == '受'}
+    全 = next(((m['號'], int(m['位'])) for m in 修 if '全部' in 字的用處(m['修']) and m['位'] and (m['號'] in 少受 or m['修'] not in 表們()['每個都這麼多']['字'].split())), None)
     每個 = next(((d['原字'], int(d['位']) + len(d['原字'])) for d in 詞.values() if d.get('線索', '').startswith('量詞') and any((n['跟'] == d['號'] and n['值'] == 'each' for n in 語.取欄(行們, '數'))) and (not any((r['角色'] == '受' and r['依據'] == '介詞' and (r['誰'] in 詞) for r in 語.取欄(行們, '角'))))), None)
     全 = 全 or next(((m['號'], int(m['位'])) for m in 修 if m['位'] and m['修'] in 均分的字() and any((r['號'] == m['號'] and r['角色'] == '到' for r in 角))), None)
     缺 = 全[1] if 全 and (not any((r['號'] == 全[0] and r['角色'] == '受' for r in 角))) else None
@@ -110,7 +111,63 @@ def _連樣子(行們, 物) -> tuple:
     起 = min([int(物['位']), *(int(m['位']) for m in 語.取欄(行們, '修') if m['號'] == 物['號'] and m['寫的'] == '修飾' and m['位'] and (int(m['位']) < int(物['位'])))])
     return (起, ''.join((d['原字'] for d in sorted(語.取欄(行們, '字'), key=lambda d: int(d['位'])) if 起 <= int(d['位']) <= int(物['位']))))
 
-def _問有幾個(行們, 分, 角, 詞) -> tuple:
+def 表們() -> dict:
+    from 基本.中文.斷 import 表
+    return 表
+_放得了東西 = ('容器', '家具', '地方', '植物', '車')
+
+def _好幾個(行們, 分, 詞) -> tuple:
+    數 = 分.get('數', [])
+    出 = []
+    for n in 數:
+        w = 詞.get(n['跟'], {})
+        if n['怎麼跟'] == '幾個' and n['值'].isdigit() and (int(n['值']) > 1) and (w.get('型別') not in (None, '時間', '錢', '度量')) and (not w.get('線索', '').startswith('量詞')):
+            出.append((next((m['修'] for m in 語.取欄(行們, '修') if m['號'] == n['跟'] and m['寫的'] == '量詞'), ''), _連樣子(行們, w)[1], w['型別']))
+    return tuple(出) if 數 else None
+
+def _各省了誰(行們, 分, 角, 詞) -> tuple:
+    動, 都 = ([d for d in 分.get('動', []) if d['原字']], 表們()['每個都這麼多'])
+    各 = [d for d in 語.取欄(行們, '字') if '各' in d['級'].split('、') or d['原字'] in 都['字'].split()]
+    if len(動) != 1 or len(各) != 1 or int(各[0]['位']) > int(動[0]['位']):
+        return ()
+    數 = {n['跟']: n['值'] for n in 分.get('數', [])}
+    主, 受 = ([r['誰'] for r in 角 if r['號'] == 動[0]['號'] and r['角色'] == 色] for 色 in ('主', '受'))
+    類 = next((c['類'] for c in 分.get('類', []) if c['號'] == 動[0]['號']), '')
+    if len(主) != 1 or len(受) != 1 or 受[0] not in 詞 or (not 數.get(受[0], '').isdigit()) or (len(數) != 1) or (類 not in 都['動作'].split()):
+        return ()
+    前 = [d for d in 語.取欄(行們, '字') if int(d['位']) < int(各[0]['位'])]
+    物 = '' if 詞[受[0]].get('線索', '').startswith('量詞') else 詞[受[0]]['原字']
+    if all(('方位' in d['級'].split('、') for d in 前)) and 主[0] == '空' or (前 and 詞.get(主[0], {}).get('線索') == '地方'):
+        return (0, 0, '裡' if 前 else '', 物, 類)
+    w = 詞.get(主[0], {})
+    if w.get('型別') not in _放得了東西 or int(w['位']) or any((r['號'] == 主[0] for r in 角)) or any((m['號'] == 主[0] for m in 語.取欄(行們, '修'))):
+        return ()
+    return (0, len(w['原字']), w['原字'], 物, 類)
+
+def _問其中一個(行們, 分, 角, 詞) -> tuple:
+    一 = [n for n in 分.get('數', []) if n['值'] == '1' and n['怎麼跟'] in ('幾個', '一份') and (n['跟'] in 詞) and any((r['角色'] == '主' and r['誰'] == n['跟'] for r in 角))]
+    if len(一) != 1 or not any((n['值'] == 'x' for n in 分.get('數', []))):
+        return ()
+    w = 詞[一[0]['跟']]
+    return (int(一[0]['位']), int(一[0]['位']) + len(一[0]['原字']), w['原字'])
+
+def _一份有多少(分, 角, 詞) -> tuple:
+    一 = [n for n in 分.get('數', []) if n['值'] == '1' and n['怎麼跟'] in ('幾個', '一份') and (詞.get(n['跟'], {}).get('型別') == '容器')]
+    量 = [r for r in 角 if r['角色'] in ('受', '量') and 詞.get(r['誰'], {}).get('型別') == '度量' and (len(一) == 1) and any((q['號'] == r['號'] and q['角色'] == '主' and (q['誰'] == 一[0]['跟']) for q in 角))]
+    return (int(一[0]['位']), int(一[0]['位']) + len(一[0]['原字']), 詞[一[0]['跟']]['原字']) if 量 and len(分.get('數', [])) == 2 else ()
+
+def 數過幾份(行們) -> set:
+    詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
+    return {詞[n['跟']]['原字'] for n in 語.取欄(行們, '數') if n['怎麼跟'] == '幾個' and (n['值'] == 'x' or (n['值'].isdigit() and int(n['值']) > 1)) and (詞.get(n['跟'], {}).get('型別') == '容器')}
+
+def _問放了幾個(行們, 分, 角) -> tuple:
+    動, 色 = (分.get('動', []), {r['角色']: r['誰'] for r in 角})
+    if len(動) != 1 or [c['類'] for c in 分.get('類', [])] != ['放'] or 色.get('主') != '空' or ('共' not in 色) or {'處', '到', '從'} & {*色} or (not any((n['值'] == 'x' and n['跟'] == 色.get('受') for n in 分.get('數', [])))):
+        return ()
+    迄 = int(動[0]['位']) + len(動[0]['原字'])
+    return (int(動[0]['位']), 迄 + sum((len(d['原字']) for d in 語.取欄(行們, '字') if int(d['位']) == 迄 and '做完' in d['級'].split('、'))))
+
+def _問有幾個(行們, 分, 角, 詞, 開頭: str='') -> tuple:
     from 基本.中文 import 詞庫
     from 基本.中文.斷 import 表
     from 常識 import 中文往上
@@ -119,18 +176,28 @@ def _問有幾個(行們, 分, 角, 詞) -> tuple:
         return ()
     主, 受 = ([r['誰'] for r in 角 if r['號'] == 動[0]['號'] and r['角色'] == 色] for 色 in ('主', '受'))
     別的 = [r for r in 角 if r['角色'] not in ('主', '受') and (not (r['號'] == 動[0]['號'] and r['角色'] == '共'))]
-    if not 主 or (len(主) > 1 and 數[0]['值'] != 'x') or len(受) != 1 or 別的 or (not {*主} <= {*詞}) or (受 != [數[0]['跟']]) or (not 詞.get(受[0], {}).get('線索', '').startswith('量詞 ')):
+    if not 主 or (len(主) > 1 and 數[0]['值'] != 'x') or len(受) != 1 or 別的 or (not {*主} <= {*詞}) or (受 != [數[0]['跟']]):
         return ()
     物們, 量 = (sorted((詞[x] for x in 主), key=lambda d: int(d['位'])), 詞[受[0]])
-    if any((物.get('型別') == '人' and (not 中文往上.往上(物['原字'])) or 物.get('型別') in (None, '容器', '地方', '家具', '車', '不明', '一群人') or (詞庫.數得了(量['原字'], 物['原字']) != '是' and (not (量['原字'] in 表['數動物的量詞'].split() and 物['原字'] in 表['做成動物樣子的'].split()))) for 物 in 物們)):
+    if 量.get('原字') in 表['只是數人的字'].split() and all((物.get('型別') == '人' for 物 in 物們)):
+        數人 = 表['一個人的量詞'].split()[0]
+    elif 量.get('線索', '').startswith('量詞 '):
+        數人 = ''
+    else:
+        return ()
+    if any((物.get('型別') == '人' and (not (數人 or 開頭 or 中文往上.往上(物['原字']))) or 物.get('型別') in (None, '容器', '地方', '家具', '不明', '一群人') or (物.get('型別') == '車' and 量['原字'] in 表['一個人的量詞'].split()) or (詞庫.數得了(數人 or 量['原字'], 物['原字']) != '是' and (not (量['原字'] in 表['數動物的量詞'].split() and 物['原字'] in 表['做成動物樣子的'].split()))) for 物 in 物們)):
         return ()
     全名 = [_連樣子(行們, 物) for 物 in 物們]
-    if min(全名)[0]:
+    if ''.join((d['原字'] for d in 語.取欄(行們, '字') if int(d['位']) < min(全名)[0])) != 開頭:
         return ()
     名們 = [名 for _, 名 in 全名]
     數字 = 數[0]['原字'] if 數[0]['值'] == 'x' else f" {數[0]['原字']} "
     合 = ''.join((d['原字'] for r in 角 if r['角色'] == '共' for d in 語.取欄(行們, '字') if d['號'] == r['誰']))
-    return (0, int(量['位']) + len(量['原字']), 合 + 動[0]['原字'] + 數字 + 量['原字'] + '和'.join(名們))
+    return (0, int(量['位']) + len(量['原字']), 合 + 動[0]['原字'] + 數字 + (數人 or 量['原字']) + '和'.join(名們))
+
+def _是一種(換: tuple, 群: str) -> bool:
+    from 常識 import 中文往上
+    return any((換[2].endswith(x) and 群 in 中文往上.往上(x) for x in (換[2][-n:] for n in range(1, len(換[2]))))) if 換 else False
 
 def _說他怎麼樣(分, 角) -> bool:
     動 = 分.get('動', [])
@@ -215,7 +282,7 @@ def 看一段(行們) -> 段:
     代 = {w['號']: (w['原字'], int(w['位']), {'男': 'm', '女': 'f'}.get(w['線索'].split()[-1], '')) for w in 分.get('代', []) if w['線索'].startswith('人 單') or w['線索'] == '同主'}
     好幾 = {n['跟'] for n in 分.get('數', []) if n['怎麼跟'] == '幾個' and n['值'].isdigit() and (int(n['值']) > 1)}
     每人 = next(((int(n['位']), int(詞[n['跟']]['位']) + len(詞[n['跟']]['原字'])) for n in 分.get('數', []) if n['值'] == 'each' and n['跟'] in 詞 and (詞[n['跟']]['原字'] == '人')), None)
-    return 段(缺, None if len(們) > 1 or 每 else 詞[一個]['原字'] if 一個 else '', {詞[r['誰']]['原字'] for r in 角 if r['角色'] == '到' and r['誰'] in 詞 and (詞[r['誰']].get('型別', '人') == '人')}, {d['原形'] for d in 分.get('動', [])}, 類 == {'有'} and (not any((r['角色'] == '剩' for r in 角))), 是人, not any((k in 分 for k in ('沒讀', '疑'))) and all((g['誰'] in 詞 and g['誰'] not in 代們 for g in 分.get('群', []))) and bool(動) and (動 <= 有主 | {h for h in 動 if not any((r['號'] == h for r in 主)) and 做的(h)}), not 每, 代.get(一個) if not 每 else None, [v for k, v in 代.items() if k not in 們], {w['原字'] for w in 分.get('詞', []) if w['型別'] == '人' and w['單複'] != '多'}, {w['原字'] for w in 分.get('詞', []) if w['型別'] in ('人', '一群人') and (w['單複'] == '多' or w['號'] in 好幾)}, 每人, *_說的東西(行們, 詞), 哪個容器(行們, 詞), [(w['原字'], int(w['位'])) for w in 分.get('詞', []) if w['型別'] == '人' and _只有稱呼(w['原字']) and (not any((r['號'] == w['號'] and r['角色'] == '屬' for r in 角)))], _自己變了幾倍(分, 角), *_比的是誰的(角, 詞), *_光說量詞(行們, 分, 角, 詞), 缺 and (not any((k in 分 for k in ('沒讀', '疑')))) and any((n['值'].isdigit() or n['值'] == 'x' for n in 分.get('數', []))) and all((g['誰'] in 詞 and g['誰'] not in 代們 for g in 分.get('群', []))) and all((any((r['號'] == h and (r['角色'] == '主' and r['誰'] != '空' or r['角色'] == '受') for r in 角)) for h in 動)), [v for k, v in 代.items() if any((r['誰'] == k and r['角色'] in ('到', '從') and any((q['號'] == r['號'] and q['角色'] == '主' and (詞.get(q['誰'], {}).get('型別') == '人') for q in 角)) for r in 角))], _裝的寫前面(分, 角, 詞), _幾個人一起(分, 主, 詞), *_說哪天(分, 角, 詞), _問有幾個(行們, 分, 角, 詞), bool(類 - {'有', '是', '不明', '移動', '放'}), _裡面的幾個(分, 角, 詞), *_每一份幾個(分, 角, 詞), _一個可以裝(分, 角, 詞), next(((int(d['位']), int(d['位']) + len(d['原字'])) for n in 分.get('數', []) if n['值'] == 'x' and n['怎麼跟'] == '幾個' and ((d := 詞.get(n['跟'], {})).get('原字') == '人') and (not any((r['角色'] in ('主', '受') and 詞.get(r['誰'], {}).get('型別') == '人' and (r['誰'] != n['跟']) for r in 角)))), ()), any((r['角色'] == '剩' for r in 角)), _用掉幾個(行們, 分, 角, 詞) if 是人 else (), bool(類 & {'有', '做出', '用錢換進來', '拿到'}), _那種有幾個(行們, 分, 角, 詞), _班上的人(行們, 分, 角, 詞), next((詞[r['誰']]['原字'] + 後['原字'] for r in 主 if r['依據'] == '在那裡' and r['誰'] in 詞 for 後 in 語.取欄(行們, '字') if int(後['位']) == int(詞[r['誰']]['位']) + len(詞[r['誰']]['原字']) and '方位' in 後['級']), ''), _的有幾個(行們, 分, 角, 詞), _有幾層(分, 角, 詞), 詞[一個].get('型別', '') if 一個 else '', _煮了幾個(行們, 分, 角, 詞), 只說價, tuple(sorted({(int(詞[x['誰']]['位']), 詞[x['誰']]['原字']) for x in 角 if x['角色'] == '時' and x['誰'] in 詞 and (詞[x['誰']]['原字'] != '天')})), any((d['為什麼'] == '幾倍說的是哪一樣，沒寫' for d in 分.get('疑', []))) and any((r['角色'] == '比' and r['誰'] in 詞 and (詞[r['誰']].get('型別') == '人') for r in 角)))
+    return 段(缺, None if len(們) > 1 or 每 else 詞[一個]['原字'] if 一個 else '', {詞[r['誰']]['原字'] for r in 角 if r['角色'] == '到' and r['誰'] in 詞 and (詞[r['誰']].get('型別', '人') == '人')}, {d['原形'] for d in 分.get('動', [])}, 類 == {'有'} and (not any((r['角色'] == '剩' for r in 角))), 是人, not any((k in 分 for k in ('沒讀', '疑'))) and all((g['誰'] in 詞 and g['誰'] not in 代們 for g in 分.get('群', []))) and bool(動) and (動 <= 有主 | {h for h in 動 if not any((r['號'] == h for r in 主)) and 做的(h)}), not 每, 代.get(一個) if not 每 else None, [v for k, v in 代.items() if k not in 們], {w['原字'] for w in 分.get('詞', []) if w['型別'] == '人' and w['單複'] != '多'}, {w['原字'] for w in 分.get('詞', []) if w['型別'] in ('人', '一群人') and (w['單複'] == '多' or w['號'] in 好幾)}, 每人, *_說的東西(行們, 詞), 哪個容器(行們, 詞), [(w['原字'], int(w['位'])) for w in 分.get('詞', []) if w['型別'] == '人' and _只有稱呼(w['原字']) and (not any((r['號'] == w['號'] and r['角色'] == '屬' for r in 角)))], _自己變了幾倍(分, 角), *_比的是誰的(角, 詞), *_光說量詞(行們, 分, 角, 詞), 缺 and (not any((k in 分 for k in ('沒讀', '疑')))) and any((n['值'].isdigit() or n['值'] == 'x' for n in 分.get('數', []))) and all((g['誰'] in 詞 and g['誰'] not in 代們 for g in 分.get('群', []))) and all((any((r['號'] == h and (r['角色'] == '主' and r['誰'] != '空' or r['角色'] == '受') for r in 角)) for h in 動)), [v for k, v in 代.items() if any((r['誰'] == k and r['角色'] in ('到', '從') and any((q['號'] == r['號'] and q['角色'] == '主' and (詞.get(q['誰'], {}).get('型別') == '人') for q in 角)) for r in 角))], _裝的寫前面(分, 角, 詞), _幾個人一起(分, 主, 詞), *_說哪天(分, 角, 詞), _問有幾個(行們, 分, 角, 詞), bool(類 - {'有', '是', '不明', '移動', '放'}), _裡面的幾個(分, 角, 詞), *_每一份幾個(分, 角, 詞), _一個可以裝(分, 角, 詞), next(((int(d['位']), int(d['位']) + len(d['原字'])) for n in 分.get('數', []) if n['值'] == 'x' and n['怎麼跟'] == '幾個' and ((d := 詞.get(n['跟'], {})).get('原字') == '人') and (not any((r['角色'] in ('主', '受') and 詞.get(r['誰'], {}).get('型別') == '人' and (r['誰'] != n['跟']) for r in 角)))), ()), any((r['角色'] == '剩' for r in 角)), _用掉幾個(行們, 分, 角, 詞) if 是人 else (), bool(類 & {'有', '做出', '用錢換進來', '拿到'}), _那種有幾個(行們, 分, 角, 詞), _班上的人(行們, 分, 角, 詞), next((詞[r['誰']]['原字'] + 後['原字'] for r in 主 if r['依據'] == '在那裡' and r['誰'] in 詞 for 後 in 語.取欄(行們, '字') if int(後['位']) == int(詞[r['誰']]['位']) + len(詞[r['誰']]['原字']) and '方位' in 後['級']), ''), _的有幾個(行們, 分, 角, 詞), _有幾層(分, 角, 詞), 詞[一個].get('型別', '') if 一個 else '', _煮了幾個(行們, 分, 角, 詞), 只說價, tuple(sorted({(int(詞[x['誰']]['位']), 詞[x['誰']]['原字']) for x in 角 if x['角色'] == '時' and x['誰'] in 詞 and (詞[x['誰']]['原字'] != '天')})), any((d['為什麼'] == '幾倍說的是哪一樣，沒寫' for d in 分.get('疑', []))) and any((r['角色'] == '比' and r['誰'] in 詞 and (詞[r['誰']].get('型別') == '人') for r in 角)), _問有幾個(行們, 分, 角, 詞, 表們()['前面那些裡的']), {_連樣子(行們, 詞[n['跟']])[1] for n in 分.get('數', []) if n['怎麼跟'] == '合起來' and n['跟'] in 詞}, _好幾個(行們, 分, 詞), _各省了誰(行們, 分, 角, 詞), '放' in 類, _問放了幾個(行們, 分, 角), _問其中一個(行們, 分, 角, 詞), _一份有多少(分, 角, 詞))
 
 def _煮了幾個(行們, 分, 角, 詞) -> tuple:
     from 基本.中文.斷 import 表
@@ -425,6 +492,12 @@ class 說到誰:
         我.那裡 = ''
         我.地方 = ''
         我.放進那裡 = ''
+        我.箱裝: set = set()
+        我.又放過: bool = False
+        我.數過份: set = set()
+        我.好幾過: set = set()
+        我.好幾: tuple = ()
+        我.合的: set = set()
         我.本來有: set = set()
         我.別人給過 = False
         我.時們: set = set()
@@ -497,7 +570,17 @@ class 說到誰:
 
     def 放回們(我, 問: bool=False) -> tuple:
         from 常識.兩半 import 另一種
-        return (lambda 這: 這.每個 and 我.東西 and (這.每個[0] == 我.量) and (這.每個[1], 這.每個[1], 我.東西), lambda 這: 這.說一般的, lambda 這: 這.裝的, 我.哪一位, lambda 這: 這.幾倍缺主 and 我.在說人 and 我.現在 and 我.東西 and (0, 0, 我.現在 + '的' + 我.東西), lambda 這: 這.自己變 and 這.缺 and 我.東西 and (0, 0, (我.現在 and 我.現在 + '的') + 我.東西), lambda 這: 這.比缺主 is not None and 我.前 and 我.前.比的主 and (這.比缺主, 這.比缺主, 我.前.比的主 + '的'), lambda 這: (誰 := 我.補(這, 問)) and (0, 0, 誰), lambda 這: (誰 := 我.指(這)) and (這.代[1], 這.代[1] + len(這.代[0]), 誰), lambda 這: next(((代[1], 代[1] + len(代[0]), 誰) for 代 in 這.收代 if (誰 := 我.指(這, 代))), ()), lambda 這: (群 := 我.每人是(這)) and (*這.每人, '每個' + 群), lambda 這: 這.的有幾個 and (我.群 or 我.量物) and (*這.的有幾個[:2], ('' if 問 else 我.其中()) + 這.的有幾個[2]), lambda 這: not 問 and 這.有幾層, lambda 這: not 問 and 這.煮掉 and (len((們 := 我.量物.get(這.煮掉[2], ()))) == 1) and (這.煮掉[3] in ('', *們)) and (們 <= {*生的()} & 我.本來有) and (*這.煮掉[:2], 用掉()), lambda 這: 這.班上的人, lambda 這: 這.那種有 and len(我.群) == 1 and 另一種(這.那種有[3], next(iter(我.群))) and (*這.那種有[:2], 這.那種有[2] if 問 else 我.其中() + 這.那種有[2]), lambda 這: not 問 and 這.裡面的 and (not 這.裡面的[1]) and (len(我.量物.get(這.裡面的[0], ())) == 1) and (0, 0, 我.其中()), lambda 這: 問 and 這.幾個人 and (not 我.人) and (len(我.群) == 1) and ('人' not in 我.群) and (*這.幾個人, next(iter(我.群))), lambda 這: (問 or not 這.是人) and 這.有幾個, lambda 這: 問 and 這.幾天 and ('' not in 我.日子) and (len(我.日子) == 這.幾天[2] > 1) and (*這.幾天[:2], ''), lambda 這: 問 and 這.時們 and 我.就是那幾天({字 for _, 字 in 這.時們}) and (這.時們[0][0], 這.時們[-1][0] + len(這.時們[-1][1]), ''), lambda 這: 這.每底 and len((們 := {x for x in 我.裝著.get(這.每底[0], ()) if not 這.每底[1] or _數得了(這.每底[1], x)})) == 1 and (這.每底[2], 這.每底[2], next(iter(們))), lambda 這: 這.光說的 and len((們 := {x for 裡 in 我.裝著.values() for x in 裡 if _數得了(這.光說的[0], x)})) == 1 and (我.量物.get(這.光說的[0], 們) <= 們) and (not 們 & 這.光說的[2]) and (這.光說的[1], 這.光說的[1], next(iter(們))), lambda 這: not 問 and 這.用掉的 and (len(我.有過 - {''}) == 1) and (這.誰 not in 我.有過) and (len((們 := 我.量物.get(這.用掉的[2], ()))) == 1) and (這.用掉的[3] in ('', *們)) and ('' not in 們) and (這.用掉的[0], 這.用掉的[1], 我.其中() + f' {這.用掉的[4]} {這.用掉的[2]}' + next(iter(們))), lambda 這: 問 and 這.幾人 and (len((們 := ({x for x in 我.說過自己 if x.endswith(這.幾人[3])} if 這.幾人[3] else 我.人))) == 這.幾人[2] > 1) and (們 <= 我.說過自己) and (*這.幾人[:2], '和'.join(sorted(們))), lambda 這: 這.光量 and len((們 := 我.量物.get(這.光量[0], ()))) == 1 and ('' not in 們) and (not 們 & 這.光量[2]) and (這.光量[1], 這.光量[1], next(iter(們))), lambda 這: 這.光說的 and 這.是人 and 我.前 and 我.前.是人 and (這.誰 != 我.前.誰) and (這.動 == 我.前.動) and (len(這.動) == 1) and (len((們 := 我.量物.get(這.光說的[0], ()))) == 1) and ('' not in 們) and (not 們 & 這.光說的[2]) and (這.光說的[1], 這.光說的[1], next(iter(們))), lambda 這: not 問 and 這.光說的 and (這.光說的[0] not in 我.量物) and (not 我.量物) and (not 我.東西) and (not 我.本來有) and (not 我.裝著) and (len((們 := 我.問的東西.get(這.光說的[0], ()))) == 1) and ('' not in 們) and (not 們 & 這.光說的[2]) and (這.光說的[1], 這.光說的[1], next(iter(們))), lambda 這: 這.缺東西 is not None and 我.東西 and (這.缺東西, 這.缺東西, '把那些' + 我.東西), lambda 這: 這.剩的 and 我.簡稱的店(這), lambda 這: (全 := 我.全名(這)) and (*全[1:], 全[0]))
+        return (lambda 這: 這.每個 and 我.東西 and (這.每個[0] == 我.量) and (這.每個[1], 這.每個[1], 我.東西), lambda 這: not 問 and 我.每一個的(這), lambda 這: 問 and 這.問放了 and (not 我.又放過) and (not 我.在說人) and (*這.問放了, 表們()['就是有'].split()[0]), lambda 這: not 問 and 這.光說的 and (len(我.箱裝) == 1) and (我.量物.get(這.光說的[0]) == 我.箱裝) and (這.光說的[1], 這.光說的[1], next(iter(我.箱裝))), lambda 這: 問 and 這.問一個 and (這.問一個[2] in 我.好幾過) and (*這.問一個[:2], 表們()['每'].split()[0]), lambda 這: 這.一份多少 and 這.一份多少[2] in 我.數過份 and (*這.一份多少[:2], 表們()['每'].split()[0]), lambda 這: 這.說一般的, lambda 這: 這.裝的, 我.哪一位, lambda 這: 這.幾倍缺主 and 我.在說人 and 我.現在 and 我.東西 and (0, 0, 我.現在 + '的' + 我.東西), lambda 這: 這.自己變 and 這.缺 and 我.東西 and (0, 0, (我.現在 and 我.現在 + '的') + 我.東西), lambda 這: 這.比缺主 is not None and 我.前 and 我.前.比的主 and (這.比缺主, 這.比缺主, 我.前.比的主 + '的'), lambda 這: (誰 := 我.補(這, 問)) and (0, 0, 誰), lambda 這: (誰 := 我.指(這)) and (這.代[1], 這.代[1] + len(這.代[0]), 誰), lambda 這: next(((代[1], 代[1] + len(代[0]), 誰) for 代 in 這.收代 if (誰 := 我.指(這, 代))), ()), lambda 這: (群 := 我.每人是(這)) and (*這.每人, '每個' + 群), lambda 這: 這.的有幾個 and (我.群 or 我.量物) and (*這.的有幾個[:2], ('' if 問 else 我.其中()) + 這.的有幾個[2]), lambda 這: not 問 and 這.有幾層, lambda 這: not 問 and 這.煮掉 and (len((們 := 我.量物.get(這.煮掉[2], ()))) == 1) and (這.煮掉[3] in ('', *們)) and (們 <= {*生的()} & 我.本來有) and (*這.煮掉[:2], 用掉()), lambda 這: 這.班上的人, lambda 這: 這.那種有 and len(我.群) == 1 and 另一種(這.那種有[3], next(iter(我.群))) and (*這.那種有[:2], 這.那種有[2] if 問 else 我.其中() + 這.那種有[2]), lambda 這: not 問 and 這.裡面的 and (not 這.裡面的[1]) and (len(我.量物.get(這.裡面的[0], ())) == 1) and (0, 0, 我.其中()), lambda 這: 問 and 這.幾個人 and (not 我.人) and (len(我.群) == 1) and ('人' not in 我.群) and (*這.幾個人, next(iter(我.群))), lambda 這: 這.其中那種 and any((這.其中那種[2].endswith(x) for x in 我.合的)) and 這.其中那種, lambda 這: (問 or not 這.是人 or (not any((_是一種(這.有幾個, g) for g in 我.群)))) and 這.有幾個, lambda 這: 問 and 這.幾天 and ('' not in 我.日子) and (len(我.日子) == 這.幾天[2] > 1) and (*這.幾天[:2], ''), lambda 這: 問 and 這.時們 and 我.就是那幾天({字 for _, 字 in 這.時們}) and (這.時們[0][0], 這.時們[-1][0] + len(這.時們[-1][1]), ''), lambda 這: 這.每底 and len((們 := {x for x in 我.裝著.get(這.每底[0], ()) if not 這.每底[1] or _數得了(這.每底[1], x)})) == 1 and (這.每底[2], 這.每底[2], next(iter(們))), lambda 這: 這.光說的 and len((們 := {x for 裡 in 我.裝著.values() for x in 裡 if _數得了(這.光說的[0], x)})) == 1 and (我.量物.get(這.光說的[0], 們) <= 們) and (not 們 & 這.光說的[2]) and (這.光說的[1], 這.光說的[1], next(iter(們))), lambda 這: not 問 and 這.用掉的 and (len(我.有過 - {''}) == 1) and (這.誰 not in 我.有過) and (len((們 := 我.量物.get(這.用掉的[2], ()))) == 1) and (這.用掉的[3] in ('', *們)) and ('' not in 們) and (這.用掉的[0], 這.用掉的[1], 我.其中() + f' {這.用掉的[4]} {這.用掉的[2]}' + next(iter(們))), lambda 這: 問 and 這.幾人 and (len((們 := ({x for x in 我.說過自己 if x.endswith(這.幾人[3])} if 這.幾人[3] else 我.人))) == 這.幾人[2] > 1) and (們 <= 我.說過自己) and (*這.幾人[:2], '和'.join(sorted(們))), lambda 這: 這.光量 and len((們 := 我.量物.get(這.光量[0], ()))) == 1 and ('' not in 們) and (not 們 & 這.光量[2]) and (這.光量[1], 這.光量[1], next(iter(們))), lambda 這: 這.光說的 and 這.是人 and 我.前 and 我.前.是人 and (這.誰 != 我.前.誰) and (這.動 == 我.前.動) and (len(這.動) == 1) and (len((們 := 我.量物.get(這.光說的[0], ()))) == 1) and ('' not in 們) and (not 們 & 這.光說的[2]) and (這.光說的[1], 這.光說的[1], next(iter(們))), lambda 這: not 問 and 這.光說的 and (這.光說的[0] not in 我.量物) and (not 我.量物) and (not 我.東西) and (not 我.本來有) and (not 我.裝著) and (len((們 := 我.問的東西.get(這.光說的[0], ()))) == 1) and ('' not in 們) and (not 們 & 這.光說的[2]) and (這.光說的[1], 這.光說的[1], next(iter(們))), lambda 這: 這.缺東西 is not None and 我.東西 and (這.缺東西, 這.缺東西, '把那些' + 我.東西), lambda 這: 這.剩的 and 我.簡稱的店(這), lambda 這: (全 := 我.全名(這)) and (*全[1:], 全[0]))
+
+    def 每一個的(我, 這) -> tuple:
+        from 概念.中文補格 import 短名
+        if not 這.各省 or len(我.好幾) != 1:
+            return ()
+        (起, 迄, 名, 物, 類), (量, 全, 型) = (這.各省, 我.好幾[0])
+        裝得了 = 型 in _放得了東西
+        if 物 == 全 or (名 == '裡' and (not 裝得了)) or (迄 and (not (裝得了 and 短名(全).endswith(短名(名))))) or (類 == '放' and (not 裝得了) and (型 != '人')) or (類 not in ('有', '是', '放') and 型 != '人'):
+            return ()
+        return (起, 迄, 表們()['每'].split()[0] + 量 + 全)
 
     @staticmethod
     def 其中() -> str:
@@ -522,6 +605,12 @@ class 說到誰:
             for 動 in 這.動 - {'有'}:
                 我.做過.setdefault(動, set()).add(這.誰)
         我.群 |= 這.群
+        我.合的 |= 這.合的
+        我.又放過 |= 這.放了
+        我.那堆 |= {這.那裡} if 這.那裡 and (not 這.誰) and (not 這.人) and 這.好幾 and any((型 in _放得了東西 for *_, 型 in 這.好幾)) else set()
+        我.箱裝 |= {名 for _, 名, 型 in 這.好幾 if 型 not in _放得了東西} if 這.好幾 and any((型 in _放得了東西 for *_, 型 in 這.好幾)) else set()
+        我.好幾過 |= {名 for _, 名, _ in 這.好幾 or ()}
+        我.好幾 = 我.好幾 if 這.好幾 is None else 這.好幾
         if not 這.缺:
             我.那群 = next(iter(這.群)) if 這.誰 is None and len(這.群) == 1 and (not 這.自己) else ''
         新 = {代[0]: 誰 for 代 in 這.給代 if 代[2] and (誰 := 我.指(這, 代))}

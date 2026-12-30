@@ -526,12 +526,19 @@ def _吃別人那堆(f: list, 表: list, 看, 問的人) -> str:
         return ''
     return 處 if 處 in 看.提過 and 看.提過[處].類 == '人' and ({*問的人} <= {處}) and (處 not in str(f[3]).split('+')) else ''
 
+def _是還回去(g: list, 看) -> bool:
+    import 移轉字
+    return 看.動詞(g).replace('·', ' ') in 移轉字.字['還'] or 'back' in 看.動詞(g).split('·')
+
 def 從哪拿(f: list, 表: list, 看, 問的人=()) -> list:
     提過, 動詞 = (看.提過, 看.動詞(f))
     if f[0] == '移轉' and f[5] in 提過 and (提過[f[5]].類 == '單位') and (' of ' not in 提過[f[5]].字):
         裝的 = {(g[3], g[4]) for g in 表 if g[0] == '量' and g[4] in 提過 and 提過[g[4]].字.lower().startswith(提過[f[5]].字.lower() + ' of ')}
         if len(裝的) == 1 and (not any((g[0] == '量' and g[4] == f[5] for g in 表))) and (next(iter(裝的))[0] not in f[3:5]):
             f = [*f[:5], next(iter(裝的))[1], *f[6:]]
+    if f[0] == '移轉' and f[4] in 提過 and (提過[f[4]].類 == '人') and any((g[0] == '移轉' and (not _是還回去(g, 看)) and (g[3] == f[4]) and (g[5] == f[5]) and (int(g[2][1:]) > int(f[2][1:])) and (g[4] in 提過) and (提過[g[4]].類 != '人') and any((h[0] in ('量', '裝載') and h[3:5] == g[4:6] for h in 表)) for g in 表)):
+        沒寫從哪 = 動詞 in __import__('移轉字').字['借'] and '來' not in {格 for 格, _, _ in 看.文們(f)} and any((g[0] == '移轉' and (not _是還回去(g, 看)) and (g[3:6] == [f[4], f[3], f[5]]) and (int(g[2][1:]) > int(f[2][1:])) for g in 表))
+        return [*f[:3], '外', *f[4:]] if 沒寫從哪 else f
     if _加到自己帳上(f, 表, 看, 問的人):
         return [*f[:3], '外', f[3], *f[5:]]
     if (歸 := _歸那裡(f, 表, 看, 問的人)) != f:
@@ -563,6 +570,25 @@ def _不是他的(處: str, 提過: dict) -> bool:
     from 大類小類 import _是一種
     頭 = 詞頭(提過[處].字)
     return 提過[處].類 == '人' or _是一種(頭, 'institution') or (_是一種(頭, 'social group') and (not _是一種(頭, 'building')))
+
+def 好幾個箱子放在(帳, 除了: str='', 箱: str='') -> list:
+    填 = lambda x: 帳.填.get(x, x)
+    箱們 = {填(g[4]) for g in 帳.事實 if g[0] == '率' and len(g) > 6 and (g[1] != 除了)}
+    return sorted({填(g[3]) for g in 帳.事實 if g[0] == '量' and g[1] != 除了 and (填(g[4]) in 箱們) and (箱 in ('', 填(g[4]))) and str(g[5]).isdigit() and (int(g[5]) > 1) and (填(g[3]) == '那裡')})
+
+def 箱子們就是那裡(表: list, 要: list, 帳) -> tuple:
+    if 要[0] != '量' or len(要) != 6:
+        return (表, 要)
+    for 率 in [f for f in 表 if f[0] == '率' and len(f) > 6 and (f[5] == 要[4])]:
+        箱 = 率[4]
+        處 = 好幾個箱子放在(帳, 箱=箱)
+        搬 = [f for f in 表 if f[0] == '移轉' and f[5] == 要[4] and {箱, *處} & {*f[3:5]}]
+        一個 = 帳.提過[箱].字.isascii() and any((x.號 == 箱 and (not x.多) for x in 帳.提到們[0][1])) if 箱 in 帳.提過 else True
+        if len(處) != 1 or 要[3] not in (箱, *處) or 一個 or (not 搬 and (not str(率[3]).isdigit())):
+            continue
+        換 = lambda x: 處[0] if x == 箱 else x
+        return ([[*f[:3], *map(換, f[3:5]), *f[5:]] if any((f is g for g in 搬)) else f for f in 表], [*要[:3], 處[0], *要[4:]])
+    return (表, 要)
 
 def 他的地方(要: tuple, 表: list, 帳) -> tuple:
     import 吸附
@@ -623,7 +649,7 @@ def 說不清(問的: tuple, f: list, 事們: list, 看, 有量: set, 動詞: st
     (人, 物), 提過 = (問的, 看.提過)
     if 人 in 提過 and 人 not in f[3:5] and (提過[人].類 != '人') and (f[3] == '外' and _在外面(f, 人, 看) or (f[3] in 提過 and f[4] != '外' and 補空格.是地方(詞頭(提過[f[3]].字)) and (詞頭(提過[f[3]].字) != 詞頭(提過[人].字)))):
         return None
-    if f[3] == '外' and any((g[0] == '移轉' and g[3:6] == [f[4], 人, f[5]] and (int(g[2][1:]) > int(f[2][1:])) for g in 事們)):
+    if (f[3] == '外' or (人 not in f[3:5] and f[3] in 提過 and (提過[f[3]].類 == '人') and (not any((g[0] == '移轉' and g[3:6] == [f[4], 人, f[5]] and _是還回去(g, 看) for g in 事們))))) and any((g[0] == '移轉' and g[3:6] == [f[4], 人, f[5]] and (int(g[2][1:]) > int(f[2][1:])) for g in 事們)):
         return None
     if 人 == f[3] and (not f[1].endswith('錢')) and (人 in 提過) and (詞頭(提過[人].字) in 機構主人._載()['機構']) and ('來' not in {格 for 格, _, _ in 看.文們(f)}) and any(map(_像別家, _別的地方(f, 人, 看))):
         return f"{(提過[f[4]].字 if f[4] in 提過 else 提過[人].字)} 拿到的那些 {(提過[f[5]].字 if f[5] in 提過 else '')} 是不是從 {提過[人].字} 來的，沒說"

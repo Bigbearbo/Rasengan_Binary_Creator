@@ -10,6 +10,7 @@ from 基本.查 import 用處的字
 事 = namedtuple('事', '動 從 到 物 數 段 原字')
 _說不準 = frozenset(用處的字('沒說幾個') - {'any'}) | {'couple'}
 _代 = {'he', 'she', 'they', 'him', 'her', 'them', 'it'}
+_那些 = ('them', 'these', 'those')
 
 def 前面的事(行們: list) -> tuple:
     行們 = [x for x in 行們 if isinstance(x, str)]
@@ -34,6 +35,11 @@ def 前面的事(行們: list) -> tuple:
         if e.到 == '外' and e.動 in 表['借'] and (前 := next((x for x in 事們[:i] if x.段.split('.')[0] == e.段.split('.')[0] and x.從 == e.從 and (x.物 == e.物) and (x.到 != '外')), None)):
             事們[i] = e._replace(到=前.到)
     return (事們, 價, 字)
+
+def 後來才放進去(行們: list) -> bool:
+    事們, _, 字 = 前面的事(行們)
+    有 = {(m[1], m[2]) for x in 行們 if isinstance(x, str) and (m := re.match('\\((?:量|裝載) \\S+ \\S+ (\\S+) (\\S+) \\d+\\)$', x))}
+    return any((甲.到 == 乙.從 and 甲.物 == 乙.物 and (甲.從 in 字) and ((乙.到, 乙.物) in 有) and (甲.從 != 乙.到) for i, 甲 in enumerate(事們) for 乙 in 事們[i + 1:]))
 
 def _手上有(行們: list, 同物, 是主) -> str:
     填 = {d['代號']: d['填了'] for d in 語.取欄([x for x in 行們 if isinstance(x, str)], '填')}
@@ -93,6 +99,74 @@ def _大家拿了一些(句: str, 底: list, 行們: list) -> str:
         return ''
     return f"{('Someone' if 每人 else 句[:int(動們[0]['位'])].replace(' each ', ' ').strip())} {動們[0]['原字']} some {(詞形.複數(字[有[0][1]]) if hasattr(詞形, '複數') else 字[有[0][1]] + 's')}." if 有[0][1] in 字 else ''
 
+def _受段(句: str, 底: list, 號: str) -> dict:
+    詞 = {d['號']: d for 種 in ('詞', '代') for d in 語.取欄(底, 種)}
+    角 = 語.取欄(底, '角')
+    受 = next((r['誰'] for r in 角 if r['號'] == 號 and r['角色'] == '受' and (r['誰'] in 詞)), '')
+    if not 受:
+        return {}
+    d = 詞[受]
+    起, 迄 = (int(d['位']), int(d['位']) + len(d['原字']))
+    if (內 := next((詞[r['誰']] for r in 角 if r['號'] == 受 and r['角色'] == '內' and (r['誰'] in 詞)), None)):
+        迄 = max(迄, int(內['位']) + len(內['原字']))
+    數 = next((n for n in 語.取欄(底, '數') if n['跟'] == 受 and n['位']), None)
+    用 = [(u['哪種'], int(u['位'])) for u in 語.取欄(底, '用處') if u['位']]
+    提 = next((t for t in 語.取欄(底, '提到') if t['號'] == 受 and t['位']), None)
+    餘 = next((位 for 哪, 位 in 用 if 哪 == '其餘' and (數 and int(數['位']) or 0) <= 位 <= 起), None)
+    起 = min([起, *([int(數['位'])] if 數 else []), *([int(提['位'])] if 提 else []), *([餘] if 餘 is not None else []), *(位 for 哪, 位 in 用 if 哪 == '只有' and 數 and (0 < int(數['位']) - 位 < 6))])
+    起 -= 4 * (句[max(起 - 4, 0):起].lower() == 'the ')
+    前面的 = 提 is not None and 提['怎麼'] == '前面的'
+    return {'起': 起, '迄': 迄, '餘': 餘 is not None, '幾個': Fraction(數['值']) if 數 and 數['怎麼跟'] == '其中' and 數['值'].isdigit() else Fraction(0) if 數 and 數['值'] == 'none' else None, '叫': d['原字'] if 受 in {x['號'] for x in 語.取欄(底, '詞')} and 餘 is None else '', '整批': 餘 is not None or 受 not in {x['號'] for x in 語.取欄(底, '詞')} or 前面的, '單複': d.get('單複', '多')} | ({'別種': True} if 數 and 數['怎麼跟'] != '其中' else {})
+
+def _那一批(行們: list) -> tuple:
+    事們, _, 字 = 前面的事(行們)
+    if len(事們) < 2:
+        return ()
+    末 = 事們[-1]
+    句們 = [x for x in 行們 if isinstance(x, str)]
+    選 = [d for d in 語.取欄(句們, '選') if d['代號'] == '成對的那一件']
+    指回 = any((f' {末.段} ' in x and '(文 依@' in x and any((f'"{w}")' in x for w in _那些)) for x in 句們)) or (bool(選) and any((f'of {w}' in 選[-1]['根據'] for w in _那些)))
+    批 = next((e for e in reversed(事們[:-1]) if e.到 == 末.從 and e.物 == 末.物), None)
+    if not 指回 or 批 is None or (not any((re.match(f'\\(量 \\S+ \\S+ {re.escape(末.從)} {re.escape(末.物)} \\d+\\)$', x) for x in 句們))):
+        return ()
+    剩 = 批.數 - sum((e.數 for e in 事們[事們.index(批) + 1:] if e.從 == 批.到 and e.物 == 批.物))
+    return (剩, 批.原字 if 批.原字 and 批.原字.lower() not in _代 else 字[批.物], f'剛拿到的那 {批.數} 個（{批.段}）裡的其餘') if 剩 > 0 else ()
+
+def _放進去(句: str, 底: list, 行們: list) -> tuple:
+    動們 = 語.取欄(底, '動')
+    if 句.endswith('?') or len(動們) != 1 or 動們[0]['情形'] != '發生' or (動們[0]['原形'] not in ('add', 'keep', 'save', 'drop', 'set', 'stick', 'hang') and (not any((d['號'] == 動們[0]['號'] and '放' in d.values() for d in 語.取欄(底, '類'))))):
+        return ([], '')
+    號 = 動們[0]['號']
+    詞 = {d['號']: d for 種 in ('詞', '代') for d in 語.取欄(底, 種)}
+    角 = {r['角色']: 詞[r['誰']] for r in reversed(語.取欄(底, '角')) if r['號'] == 號 and r['誰'] in 詞}
+    那, 處 = (_受段(句, 底, 號), 角.get('到') or 角.get('處'))
+    字們 = {d['原字'].lower() for d in 語.取欄(底, '字')} | {n['原字'].lower() for n in 語.取欄(底, '數')} | {m['修'].lower() for m in 語.取欄(底, '修')}
+    if '主' not in 角 or not 處 or 處.get('型別') == '人' or (not 那) or (not 那['整批'] and 那['幾個'] is None) or 那.get('別種') or (那['單複'] == '單' and (not 那['餘'])) or (字們 & {*_說不準, 'half', 'back', 'each'}):
+        return ([], '')
+    事們, _, 字 = 前面的事(行們)
+    主 = 角['主']['原字'].lower()
+    到手 = [k for k, e in enumerate(事們) if e.到 in 字 and (not e.物.startswith('錢')) and (主 in _代 or 字[e.到].lower() == 主) and 字[e.到][:1].isupper()]
+    少了 = lambda k: sum((e.數 for e in 事們[k + 1:] if e.物 == 事們[k].物 and e.從 == 事們[k].到), Fraction(0))
+    哪批 = next((k for k in reversed(到手) if not 那['餘'] or 少了(k)), None)
+    if 哪批 is None:
+        return ([], '')
+    批, 出去 = (事們[哪批], 少了(哪批))
+    if 那['叫'] and 詞形.幹(那['叫']) != 詞形.幹(字[批.物]):
+        return ([], '')
+    數 = 批.數 - 出去 if 那['幾個'] is None else 那['幾個']
+    人數 = len({k for e in 事們 for k in (e.從, e.到) if k in 字})
+    if 數 > 批.數 - 出去 or 數 < 0 or 數.denominator != 1 or (那['餘'] and (not 出去)) or (那['幾個'] and (主 not in _代 or (人數 < 2 and (not 那['叫'])))):
+        return ([], '')
+    起, 迄, 新 = (那['起'], 那['迄'], 句)
+    動起, 動迄 = (int(動們[0]['位']), int(動們[0]['位']) + len(動們[0]['原字']))
+    新 = 新[:起] + f'{數} {(批.原字 if 批.原字.lower() not in _代 and 批.原字 else 字[批.物])}' + 新[迄:]
+    if 動們[0]['原形'] == 'keep':
+        新 = f'{新[:動起]}puts{新[動迄:]}'
+    if 主 in _代:
+        主起 = int(角['主']['位'])
+        新 = f'{新[:主起]}{字[批.到]}{新[主起 + len(主):]}'
+    return ([新], f"剛拿到的那 {批.數} 個（{批.段}）{(f'，出去了 {出去} 個' if 出去 else '')}")
+
 def 補(句: str, 底: list, 行們: list) -> tuple:
     from 移轉字 import 字 as 表
     from 基本.查 import 字的用處
@@ -104,6 +178,8 @@ def 補(句: str, 底: list, 行們: list) -> tuple:
     if (誰拿了 := _大家拿了一些(句, 底, 行們)):
         return ([誰拿了], '每個人拿了幾個沒說')
     少 = next((d for d in 語.取欄(底, '字') if d['原字'].lower() in _說不準 - {'some', 'couple'} and d['位'] and (句[:int(d['位'])].lower().split()[-1:] not in (['as'], ['how'], ['so'], ['too'], ['the'], ['very'], ['not']))), None)
+    if (放 := _放進去(句, 底, 行們))[0]:
+        return 放
     if 少 and (not 句.endswith('?')) and any((k for _, k in _種們(底)[:1])):
         起 = int(少['位'])
         return ([句[:起 - 2 * (句[max(起 - 2, 0):起] == 'a ')] + 'some' + 句[起 + len(少['原字']):]], '還了（找到）幾個沒說')
@@ -127,6 +203,8 @@ def 補(句: str, 底: list, 行們: list) -> tuple:
     修 = {d['修'].lower() for d in 語.取欄(底, '修') if d['號'] == 動['號']}
     退 = next((w for w in 小 if w in 表['退錢']), '') or ('money back' if 'back' in 小 and 'money' in 小 else '')
     種 = _哪一種(動, 修)
+    if 其餘 and 種 == '交出' and (not _寫了幾個(底)) and (批 := _那一批(行們)) and (那 := _受段(句, 底, 動['號'])) and 那['餘']:
+        return ([f"{句[:那['起']]}{批[0]} {批[1]}{句[那['迄']:]}"], 批[2])
     if 其餘 and 種 != '還':
         return ([], '')
     if '主' not in 角 or not (種 or 退):

@@ -28,6 +28,9 @@ def 說多大的字(小的: bool) -> set:
 def 是缺口(字: str) -> bool:
     return 字 in _詞['缺口']
 
+def 是圍物(字: str) -> bool:
+    return 字 in _詞['圍物']
+
 def 圍名禁詞() -> tuple[str, ...]:
     return tuple(_詞.get('圍名禁', ()))
 
@@ -500,7 +503,7 @@ class _句:
 
     def 圍哪裡(self, 字們):
         if not set(字們) & {'around', 'along', 'surrounds', 'enclose', 'encloses'}:
-            return False if set(字們) & {'needed', 'need', 'needs', 'buy', 'use', 'used', 'required', 'is', 'uses', 'fence'} else None
+            return False if set(字們) & {'needed', 'need', 'needs', 'buy', 'bought', 'use', 'used', 'required', 'is', 'uses', 'fence'} else None
         k = max((i for i, w in enumerate(字們) if w in ('around', 'along', 'surrounds', 'enclose', 'encloses')))
         if 字們[k] == 'along' or set(字們[max(0, k - 4):k]) & {'nearly', 'almost', 'partly', 'halfway', 'most', 'part', 'half'}:
             return True

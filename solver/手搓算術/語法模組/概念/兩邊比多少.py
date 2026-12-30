@@ -8,6 +8,10 @@ def _表() -> dict:
     from 基本.中文.斷 import 表
     return 表['兩邊比多少']
 
+def _合起來() -> list:
+    from 基本.中文.斷 import 表
+    return [*表['合'].split(), *表['合起來的數'].split()]
+
 def _名(文: str) -> str:
     from 基本.中文 import 斷, 詞庫
     文 = re.sub(f"(?:的)?(?:{'|'.join(sorted(_表()['量的名字'], key=len, reverse=True))})$", '', 文.strip())
@@ -26,6 +30,8 @@ def _名(文: str) -> str:
 
 def _哪邊(窗: str, 後: str, 們: list) -> str:
     前有, 後有 = ([x for x in 們 if x in 文] for 文 in (窗, 後))
+    if len(前有) > 1 and any((w in 窗[max((窗.find(x) for x in 前有)):] for w in _合起來())):
+        return ''
     if len(後有) == 1 and (not 前有) or (len(後有) == 1 and 後.find(後有[0]) <= 3):
         return 後有[0]
     return max(前有, key=窗.rfind) if 前有 else 後有[0] if len(後有) == 1 else ''

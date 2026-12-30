@@ -248,6 +248,10 @@ def _答(題: str) -> tuple:
 def 只分一部分(文: str):
     return _有('只分一部分', 文)
 
+def 分的那幾個(文: str):
+    m = _有('分的那幾個', 文)
+    return m if m and re.search('\\d', 文[:m.start()]) else None
+
 def 後面只講一份(題: str) -> str:
     if not (m := _有('裡面有一份', 題)):
         return ''
@@ -257,7 +261,7 @@ def 後面只講一份(題: str) -> str:
 def 答(題: str) -> tuple:
     from 概念 import 同一件事幾次, 裝滿幾份
     from 概念 import 沒說幾個
-    if 只分一部分(題):
+    if 只分一部分(題) or 分的那幾個(題):
         return (None, '')
     if 後面只講一份(題):
         return (None, '')

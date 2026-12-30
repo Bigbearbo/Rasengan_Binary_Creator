@@ -818,7 +818,7 @@ def 認數(本):
         if 分 and 上 is not None and 上.是('性質') and (本.小句(上.k) == 本.小句(t.k)) and (本.看(t.k + 1) is not None) and 本.看(t.k + 1).是('的'):
             本.寫('疑', g.號, '是比別的多出幾分之幾，還不會', '認數')
             continue
-        怎 = '次數' if getattr(g, '次', False) else '其中' if g.中 is not None or getattr(g, '是其中', False) or 分 or (群 is not None and (群.指 is not None or hasattr(g, '從群'))) else '幾個'
+        怎 = '次數' if getattr(g, '次', False) else '其中' if g.中 is not None or getattr(g, '是其中', False) or (分 and g.量 is None) or (群 is not None and (群.指 is not None or hasattr(g, '從群'))) else '幾個'
         if getattr(g, '數誰', False):
             本.寫('疑', g.號, '數的是這個，還是「的」後面那樣', '認數')
         本.寫('數', 值, t.字, t.位, g.號, 怎, '問數' if 值 == 'x' else '認數')

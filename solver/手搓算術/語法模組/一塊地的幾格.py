@@ -138,6 +138,10 @@ def 照題(句們: list) -> list:
     要 = '兩格' if 兩格 else 形 and _問哪格(問, 形, 'equilateral' in 字們, 'isosceles' in 字們)
     if not 要 or (要 != '兩格' and 形 == 'square' and re.search('(?i)\\bsides\\b[^.?]*\\b(?:add|adds|sum|total|together|combined|altogether)\\b|\\b(?:sum|total|combined|altogether)\\b[^.?]*\\bsides\\b', 文)):
         return 句們
+    if 要 == '周長' and re.search('(?i)\\bsides\\b', 問):
+        from 概念 import 只算幾邊
+        if (條 := 只算幾邊.要哪幾條(問)) and 條 not in ([('', 4)], [('', 0)]):
+            return 句們
     名 = {w for a in re.finditer(f'(?i)\\b(?:rectangular|square|triangular|trapezoidal) (?!{_長度})([a-z]+)(?: ([a-z]+))?', 文) for w in (a[1], a[2] or '')}
     人名 = {w.lower() for w in re.findall('\\b[A-Z][a-z]+\\b', 文) if 補空格._性別(w)} | {w.lower() for w in re.findall('(?:^|\\. )([A-Z][a-z]+) (?:walk|use|need|put|take)s?(?:ed|d)?\\b', 文)}
     if {w for w in 字們 if w not in _字()['小字'] | {*拔問._字()['命令']} and w not in _字()['形'] and (w not in 名 | 人名) and (not any((w in _字()[k] for k in ('長', '寬', '周長', '面積', '邊', '底', '高', '多', '少'))))}:

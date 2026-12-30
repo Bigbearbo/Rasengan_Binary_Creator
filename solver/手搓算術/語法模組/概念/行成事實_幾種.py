@@ -49,7 +49,8 @@ def _問(寫, x) -> bool:
     另 = _幾個什麼(料, (x,))
     挑, 排 = ({*做} & 字()['挑'], {*做} & 字()['排'] or 名 in 字()['排法'])
     from .兩兩一次 import 字 as 次的字
-    if 名 in 次的字() and (not 另) and 做 and ({*做} <= 字()['發生']):
+    單個 = any(((料.代[h] if h in 料.代 else 料.詞.get(h, {})).get('線索' if h in 料.代 else '單複', '').find('單') >= 0 for v in 料.動 for h in 料.誰(v, '主') if h != '空'))
+    if 名 in 次的字() and (not 另) and 做 and (not 單個) and ({*做} <= 字()['發生']):
         寫.筆.寫('量', 寫.筆.空('人'), 寫.筆.名(*料.起迄(號)), 寫.數(x), 角色='持有')
         return _交代(寫, '有幾次')
     說可能 = any((號 in 料.誰(v, '主') and any((x in 料.字 and 料.字[x]['原形'].lower() == 'possible' for x in 料.誰(v, '樣'))) for v in 料.動))

@@ -1,0 +1,464 @@
+{
+ "說明": "行成事實_相似.py 用的字（視窗opus3號 12-30）。加一種說法＝加一個字，不加句型。哪一格：這個字說的是圖形的哪個大小；哪一條：三角形不說長寬，說最長那條、對應那條。",
+ "哪一格": {
+  "寬": [
+   "width",
+   "widths",
+   "wide",
+   "breadth"
+  ],
+  "長": [
+   "length",
+   "lengths",
+   "long"
+  ],
+  "高": [
+   "height",
+   "heights",
+   "tall",
+   "high"
+  ],
+  "邊": [
+   "side",
+   "sides",
+   "edge",
+   "edges"
+  ],
+  "周長": [
+   "perimeter",
+   "perimeters"
+  ],
+  "面積": [
+   "area",
+   "areas"
+  ],
+  "體積": [
+   "volume",
+   "volumes"
+  ],
+  "底": [
+   "base",
+   "bases"
+  ],
+  "半徑": [
+   "radius",
+   "radii"
+  ],
+  "直徑": [
+   "diameter",
+   "diameters"
+  ],
+  "斜邊": [
+   "hypotenuse",
+   "hypotenuses"
+  ],
+  "影長": [
+   "shadow",
+   "shadows"
+  ]
+ },
+ "哪一條": {
+  "最長邊": [
+   "longest",
+   "longer"
+  ],
+  "最短邊": [
+   "shortest",
+   "shorter"
+  ],
+  "對應邊": [
+   "corresponding",
+   "matching",
+   "counterpart"
+  ]
+ },
+ "圖形": [
+  "triangle",
+  "rectangle",
+  "square",
+  "polygon",
+  "figure",
+  "shape",
+  "quadrilateral",
+  "pentagon",
+  "hexagon",
+  "trapezoid",
+  "parallelogram",
+  "rhombus",
+  "circle",
+  "box",
+  "cube",
+  "cylinder",
+  "cone",
+  "pyramid",
+  "prism",
+  "sphere",
+  "photo",
+  "photograph",
+  "picture",
+  "image",
+  "design",
+  "logo",
+  "pattern",
+  "sketch",
+  "painting",
+  "model",
+  "poster",
+  "sign",
+  "flag",
+  "field",
+  "garden",
+  "map",
+  "drawing"
+ ],
+ "多邊": [
+  "triangle",
+  "quadrilateral",
+  "polygon",
+  "pentagon",
+  "hexagon",
+  "figure",
+  "shape"
+ ],
+ "形狀一樣": [
+  "similar"
+ ],
+ "一樣的": [
+  "same",
+  "identical"
+ ],
+ "形狀": [
+  "shape",
+  "proportions",
+  "proportion"
+ ],
+ "照著畫": [
+  "copy",
+  "drawing",
+  "model",
+  "enlargement",
+  "reduction",
+  "version",
+  "replica"
+ ],
+ "照比例的": [
+  "scaled",
+  "scale",
+  "enlarged",
+  "reduced",
+  "larger",
+  "smaller"
+ ],
+ "放大": [
+  "enlarged",
+  "enlarge",
+  "enlarges",
+  "magnified",
+  "scaled",
+  "stretched",
+  "dilated",
+  "expanded",
+  "blown",
+  "multiplied"
+ ],
+ "縮小": [
+  "reduced",
+  "reduce",
+  "reduces",
+  "shrunk",
+  "shrinks",
+  "shrink"
+ ],
+ "變幾倍": {
+  "doubled": "2",
+  "tripled": "3",
+  "quadrupled": "4",
+  "halved": "1/2"
+ },
+ "倍數名": [
+  "factor"
+ ],
+ "比": [
+  "ratio",
+  "ratios"
+ ],
+ "對應": [
+  "corresponds",
+  "correspond",
+  "matches"
+ ],
+ "只說哪個": [
+  "first",
+  "second",
+  "smaller",
+  "larger",
+  "small",
+  "large",
+  "bigger",
+  "big",
+  "new",
+  "original",
+  "other"
+ ],
+ "變了以後": [
+  "new",
+  "enlarged",
+  "reduced",
+  "copy",
+  "enlargement",
+  "reduction",
+  "now",
+  "resulting",
+  "final"
+ ],
+ "小的": [
+  "small",
+  "smaller",
+  "smallest"
+ ],
+ "大的": [
+  "large",
+  "larger",
+  "largest",
+  "big",
+  "bigger"
+ ],
+ "畫了": [
+  "prints",
+  "printed",
+  "paints",
+  "painted",
+  "builds",
+  "creates",
+  "created",
+  "drew",
+  "draws",
+  "draw",
+  "drawn",
+  "makes",
+  "made",
+  "make",
+  "builds",
+  "built",
+  "cuts",
+  "cut",
+  "has",
+  "had",
+  "sketches",
+  "sketched"
+ ],
+ "看過": [
+  "a",
+  "an",
+  "the",
+  "of",
+  "has",
+  "have",
+  "had",
+  "is",
+  "are",
+  "was",
+  "were",
+  "with",
+  "and",
+  "that",
+  "which",
+  "whose",
+  "to",
+  "in",
+  "by",
+  "as",
+  "so",
+  "from",
+  "each",
+  "other",
+  "its",
+  "it",
+  "their",
+  "they",
+  "these",
+  "both",
+  "but",
+  "while",
+  "every",
+  "one",
+  "all",
+  "measure",
+  "measures",
+  "measuring",
+  "respectively",
+  "times",
+  "size",
+  "without",
+  "changing",
+  "keeping",
+  "keep",
+  "until",
+  "geometrically",
+  "exactly",
+  "mathematically",
+  "proportionally",
+  "original",
+  "units",
+  "unit",
+  "on",
+  "casts",
+  "cast",
+  "casting",
+  "throws",
+  "time",
+  "noon",
+  "moment",
+  "level",
+  "ground",
+  "nearby",
+  "sunny",
+  "day",
+  "his",
+  "her",
+  "made",
+  "built",
+  "drawn",
+  "printed",
+  "created",
+  "produced",
+  "using",
+  "measured",
+  "given",
+  "knowing",
+  "suppose",
+  "vertices",
+  "order",
+  "solids",
+  "shapes",
+  "stand",
+  "stands",
+  "standing",
+  "enclose",
+  "encloses",
+  "enclosing",
+  "cover",
+  "covers",
+  "covering",
+  "reaches",
+  "reach",
+  "becomes",
+  "along",
+  "when",
+  "if",
+  "then",
+  "at",
+  "for",
+  "between",
+  "than",
+  "those",
+  "about",
+  "up",
+  "becomes",
+  "be",
+  "being",
+  "linear",
+  "similarity",
+  "dimensions",
+  "dimension",
+  "figures",
+  "two",
+  "now",
+  "same"
+ ],
+ "冠詞": [
+  "a",
+  "an",
+  "the"
+ ],
+ "數在前的字": [
+  "wide",
+  "long",
+  "tall",
+  "high"
+ ],
+ "不是圖形": [
+  "times",
+  "size",
+  "factor",
+  "scale",
+  "ratio",
+  "way"
+ ],
+ "說的還是那條邊": [
+  "邊",
+  "最長邊",
+  "最短邊",
+  "對應邊",
+  "斜邊",
+  "底",
+  "影長"
+ ],
+ "另外的": [
+  "other"
+ ],
+ "圖形前面的字": [
+  "a",
+  "an",
+  "the",
+  "this",
+  "that",
+  "these",
+  "those",
+  "its",
+  "both",
+  "another",
+  "two",
+  "one",
+  "each",
+  "every",
+  "of",
+  "their"
+ ],
+ "不起頭的字": [
+  "of",
+  "its",
+  "their",
+  "one"
+ ],
+ "代的字": [
+  "it",
+  "its",
+  "his",
+  "her"
+ ],
+ "每邊一樣長": [
+  "square",
+  "squares",
+  "cube",
+  "cubes"
+ ],
+ "沒單位後面": [
+  "and",
+  "unit",
+  "units",
+  "respectively",
+  "corresponds",
+  "correspond",
+  "matches",
+  "in"
+ ],
+ "也是平常的字": [
+  "longer",
+  "shorter"
+ ],
+ "比的是圖形": [
+  "side",
+  "sides",
+  "areas",
+  "perimeters",
+  "lengths"
+ ],
+ "是和有": [
+  "is",
+  "are",
+  "has",
+  "have",
+  "measures"
+ ]
+}

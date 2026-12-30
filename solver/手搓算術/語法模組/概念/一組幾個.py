@@ -99,6 +99,9 @@ def _認(題: str) -> tuple:
     數 = [m for m in re.finditer('(?<![\\w.-])\\d+(?![\\w:%])', 文)]
     if len(數) not in (1, 2) or len(數) != len(re.findall('\\d+', 文)) or (not (問的 := re.search('(?i)\\bhow many ((?:[a-z]+ ){0,3}?[a-z]+)(?= (?:are|is|do|does|did|will|can|were|was|went|sat|fit|long|wide|in|on|of)\\b|\\?)', 問))):
         return 沒有
+    from 讀者寫行 import 數們
+    if any((d.字.isalpha() and d.值 for x in 身 for d in 數們(x))):
+        return 沒有
     for 式, _ in 字()['語法']:
         if (m := re.search(f'(?<![\\w-]){式}(?![\\w-])', 文)):
             break

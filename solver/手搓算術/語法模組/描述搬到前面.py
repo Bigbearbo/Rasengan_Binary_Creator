@@ -201,10 +201,10 @@ def _問號結尾(句們: list) -> list:
 def 照題(題):
     身們, 述們, 問 = 分開(題)
     return ' '.join([*身們, *述們, 問]) if 問 else 題
-_逗號接問 = re.compile('^(?P<說>[A-Z][^?]*?)[,;] (?:so |and |then )?(?P<問>(?:after [^,?]+, )?how (?:many|much)\\b[^?]*\\?)$')
+_逗號接問 = re.compile('^(?P<說>[A-Z][^?]*?)[,;] (?P<接>so |and |then )?(?P<問>(?:after [^,?]+, )?(?:how (?:many|much)|(?<=so )what)\\b[^?]*\\?)$')
 
 def _逗號問(問: str) -> list:
-    if not (m := _逗號接問.match(問)) or not _有數(m['說']) or re.match('(?i)(?:if|when|after|once|suppose|assuming|given)\\b', m['說']):
+    if not (m := _逗號接問.match(問)) or (not _有數(m['說']) and m['接'] != 'so ') or re.match('(?i)(?:if|when|after|once|suppose|assuming|given)\\b', m['說']):
         return [問]
     import 基本
     import 螺旋語 as 語
@@ -213,6 +213,8 @@ def _逗號問(問: str) -> list:
     主們 = [d for d in 語.取欄(行們, '角') if d['角色'] == '主']
     if not 動們:
         return [問]
+    if m['接'] == 'so ' and 主們:
+        return [m['說'] + '.', _句(m['問'][:-1]) + '?']
     頭 = min((詞位[d['誰']] for d in 主們 if d['誰'] in 詞位), default=99)
     那裡有 = [d for d in 語.取欄(行們, '角') if '那裡有' in (d['依據'], d['寫的'])]
     開頭 = m['說'][:頭] if not 那裡有 else ''
@@ -225,6 +227,8 @@ def 分開(題, 全搬=False):
     for s in 題文正規.切句(題):
         句們[-1:] = [f'{句們[-1]} {s}'] if 句們 and re.search('(?:^| )(?:Mr|Mrs|Ms|Dr|Miss)\\.$', 句們[-1]) else [*句們[-1:], s]
     句們 = _問號結尾(句們)
+    if len((問們 := [s for s in 句們 if s.endswith('?')])) == 1 and 句們[-1] != 問們[0]:
+        句們 = [*(s for s in 句們 if s != 問們[0]), 問們[0]]
     句們, 用 = 圓周率放前面(句們)
     if not 句們 or not 句們[-1].endswith('?'):
         return (句們[:-1], 用, ''.join(句們[-1:]))
@@ -279,6 +283,9 @@ _號 = '(?:#\\s?|(?:[Nn]umber|[Nn]o\\.|[Nn]um\\.) )(\\d+)\\b(?![.,:/]\\d|%)'
 def 號碼寫一種(題: str) -> str:
     題 = re.sub('\\b((?:[Oo]n|[Ii]n|[Aa]t) the) (\\d{1,2})(?:st|nd|rd|th) ([a-z]+)\\b', lambda m: f'{m[1]} {數詞.第幾字[int(m[2])]} {m[3]}' if 0 < int(m[2]) < 21 and 用在編號(m[3]) else m[0], 題)
     if not re.search(_號, 題):
+        return 題
+    from 概念.是和有 import 個數是幾
+    if any((re.search(' number(?:ed|s)? \\d', x) and 個數是幾(x) for x in __import__('題文正規').切句(題))):
         return 題
     import 基本
     是東西 = lambda w: any((語行[0] == '詞' and 語行[3] == '單' and (語行[2] not in ('不明', '數', '時間', '單位', '錢')) for x in 基本.讀(f'The {w.lower()} is here.') if (語行 := x.split('｜'))))
@@ -417,6 +424,37 @@ def 快慢說成走(句: str) -> list:
         return []
     return [(f"{_句(m['誰'])} travels at {m['快']}.", [])]
 
+def 水快先說(題: str) -> str:
+    import 題文正規
+    from 基本 import 查
+    if not 題.isascii() or not any((c.isdigit() for c in 題)):
+        return 題
+    流 = '|'.join(sorted(查.用處的字('會流的東西') - {'walkway', 'escalator', 'conveyor'}))
+    向 = '|'.join(sorted(查.用處的字('跟著流') | 查.用處的字('對著流')))
+    快 = f"\\d[\\d.]*(?:[ -]?(?:mph|kph|km/h|m/s|mi/h|ft/s)|[ -][a-z]+[ -](?:{字式('每一個')})[ -][a-z]+)"
+    出, 句們 = ([], 題文正規.切句(題) or [題])
+    if not any((re.search(f'(?i)\\b(?:{流})\\b', x) and any((c.isdigit() for c in x)) for x in 句們)):
+        return 題
+    for 句 in 句們:
+        if (m := re.search(f'(?i)\\b(?P<向>{向}) an? (?P<快>{快}) (?P<流>{流})\\b', 句)):
+            剩 = f"{m['向']} the {m['流']}"
+        elif (m := re.search(f'(?i) (?:at|with) an? (?P<流>{流}) speed of (?P<快>{快})', 句)):
+            剩 = ''
+        elif (m := re.search(f'(?i) (?:has|have|had|meets?|met|faces?|faced) an? (?P<快>{快}) (?P<流>{流})(?=[.]$)', 句)):
+            出.append(f"The {m['流']} is {_照平常寫快慢(m['快'])}.")
+            continue
+        else:
+            出.append(句)
+            continue
+        出.append(f"The {m['流']} is {_照平常寫快慢(m['快'])}.")
+        頭, 尾 = (句[:m.start()], 句[m.end():])
+        出.append(f'{尾[2].upper()}{尾[3:-1]} {剩.lower()}{句[-1]}' if not 頭 and 尾.startswith(', ') else f'{頭}{剩}{尾}')
+    return ' '.join(出)
+
+def _照平常寫快慢(快: str) -> str:
+    塊 = 快.split('-')
+    return f'{塊[0]} {塊[1]}s {塊[2]} {塊[3]}' if len(塊) == 4 else 快
+
 def 水裡多快說成走(句: str) -> list:
     from 基本 import 查
     from 概念.行成事實_水流 import 拿開
@@ -467,6 +505,18 @@ def 兩段時間(句: str) -> list:
     段 = f'from {鐘} (?:to|until|till) {鐘}'
     m = re.match(f'^(?P<前>[^,\\d]+?) (?P<甲>{段}),? and (?:then )?(?:again )?(?P<乙>{段})(?: again)?\\.?$', 句)
     return [(f"{m['前']} {m['甲'].rstrip('.')}.", []), (f"{m['前']} {m['乙'].rstrip('.')}.", [])] if m else []
+
+def 從幾點到幾點(句: str) -> list:
+    import 拆兩句
+    鐘 = '(?:\\d{1,2}(?::\\d\\d)?(?: ?[ap]\\.?m\\.?)?(?![\\w:])|noon|midnight)'
+    m = re.search(f' (?:between (?P<甲>{鐘}) and (?P<乙>{鐘})|from (?P<丙>{鐘}) (?P<連>to|until|till) (?P<丁>{鐘}))(?=[ ,.])', 句)
+    if not m or '?' in 句:
+        return []
+    頭, 尾 = ('甲', '乙') if m['甲'] else ('丙', '丁')
+    換 = lambda k: {'noon': '12 p.m.', 'midnight': '12 a.m.'}.get(m[k]) or m.span(k)
+    if m['連'] == 'to' and 換(頭) == m.span(頭) and (換(尾) == m.span(尾)) or not re.search(':|m', m[頭] + m[尾]):
+        return []
+    return 拆兩句.寫(句, [(0, m.start()), ' from ', 換(頭), ' to ', 換(尾), (m.end(), len(句))])
 
 def 住多遠(句: str) -> list:
     import 文法部件

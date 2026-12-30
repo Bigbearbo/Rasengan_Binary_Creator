@@ -151,6 +151,7 @@ def _大類(字: str, 原: str, 主位: bool, 專名: bool) -> str:
     if 字.split()[-1] in 補空格.配類表()['字補']:
         return '物品'
     import 文法部件
+    專名 = 專名 and (not (原.isascii() and 原.islower()))
     if not 專名 and (補 := 文法部件._平常是(字.split()[-1])) not in ('', '不明', '一群人'):
         import 接基本行
         return 接基本行.登記()['型別對大類'][補]

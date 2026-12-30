@@ -324,6 +324,8 @@ def _問(問: str, 格們: list, 買: list, 身: list=()):
 def _切開(題: str) -> tuple:
     if len(re.findall('(?i)\\bas (?:many|much)\\b[^.?]* as\\b', 題)) > 1 and re.search('(?i)\\b(?:now|then|after)\\b[^.?]*\\bas (?:many|much)\\b', 題):
         raise 不乘('加過以後又比一次')
+    if re.search('(?i)\\bsome [a-z]+\\b[^?]*\\bnow\\b[^.?]*\\b(?:as (?:many|much)|the same (?:number|amount))\\b', 題):
+        raise 不乘('動了幾個沒說')
     import 題文正規
     句們 = 題文正規.切句(_換數(題))
     if len(句們) < 2:

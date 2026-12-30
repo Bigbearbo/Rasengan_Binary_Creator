@@ -16,13 +16,71 @@ def _那樣(查, 號):
 
 def _長度的(查, 號) -> bool:
     return 查.型別(號) == '度量' and 查.量什麼(數後單位(查.卡[號]['原形'])) == '長度'
+_部分 = {'part.n.01', 'part.n.02', 'part.n.03', 'piece.n.01', 'piece.n.08', 'portion.n.01', 'fragment.n.01'}
+
+def _是部分(查, 號) -> bool:
+    from 詞網帳 import wn
+    w = (查.卡.get(號, {}).get('原形') or '').lower()
+    if not w:
+        return False
+    ss = wn.synsets(w, 'n')[:3]
+    return any((y.name() in _部分 for s in ss for p in s.hypernym_paths() for y in p))
+
+def 剪掉一段(底: list) -> bool:
+    from types import SimpleNamespace
+    走 = {m['號'] for m in 語.取欄(底, '修') if m['修'].lower() in _離開}
+    動們 = {v['號'] for v in 語.取欄(底, '動') if v['號'] in 走 and v['情形'] == '發生' and _動的上層(v['原形'], 4)[0] & _剪}
+    查 = SimpleNamespace(卡={d['號']: d for d in 語.取欄(底, '詞')})
+    return any((r['號'] in 動們 and r['角色'] == '受' and _是部分(查, r['誰']) for r in 語.取欄(底, '角')))
 
 def _剩(查, 動) -> str:
     主, 受 = (查.誰(動['號'], '主'), 查.誰(動['號'], '受'))
+    if 動['原形'] == 'remain' and 動['情形'] == '發生' and (len(主) == 1) and (not 受) and _長度的(查, 主[0]):
+        數 = [n for n in 查.數.get(主[0], []) if n['值'][:1].isdigit() or n['值'] == 'x']
+        內 = [x for x in 查.誰(主[0], '內') if 查.是代(x) or _那樣(查, x)]
+        if len(數) == 1 and len(內) <= 1:
+            量 = _那樣(查, 內[0]) if len(內) == 1 else ''
+            return 語.行('量值', 量, '', '', 數[0]['值'], 主[0], '現在', 動['號'], 數[0]['位'], '升降')
+    if 動['原形'] == 'be' and 動['情形'] == '發生' and (len(主) == 1) and (查.是代(主[0]) or _那樣(查, 主[0])):
+        量們 = [x for x in 查.誰(動['號'], '量') if _長度的(查, x)]
+        事後 = [r['誰'] for r in 查.角.get(動['號'], []) if r['角色'] == '時' and (r['依據'] or '').lower() == 'after' and (r['誰'] in 查.卡) and (查.型別(r['誰']) != '時間')]
+        if len(量們) == 1 and 事後:
+            數 = [n for n in 查.數.get(量們[0], []) if n['值'][:1].isdigit() or n['值'] == 'x']
+            if len(數) == 1:
+                return 語.行('量值', 主[0] if 查.是代(主[0]) else _那樣(查, 主[0]), '', '長', 數[0]['值'], 量們[0], '現在', 動['號'], 數[0]['位'], '升降')
     if not 查.誰(動['號'], '剩') or len(主) != 1 or len(受) != 1 or (not _長度的(查, 受[0])) or 查.誰(受[0], '內') or (not _那樣(查, 主[0])):
         return ''
     數 = [n for n in 查.數.get(受[0], []) if n['值'][:1].isdigit() or n['值'] == 'x']
     return 語.行('量值', _那樣(查, 主[0]), '', '', 數[0]['值'], 受[0], '現在', 動['號'], 數[0]['位'], '升降') if len(數) == 1 else ''
+
+def _剪一段(查, 動) -> str:
+    號 = 動['號']
+    if 動['情形'] != '發生' or not _是(查, 動, _剪) or 查.誰(號, '到'):
+        return ''
+    從, 受 = (查.誰(號, '從'), 查.誰(號, '受'))
+    離 = any((m['修'].lower() in _離開 for m in 查.修.get(號, [])))
+    if not (離 or 從) or len(受) != 1 or 受[0] not in 查.卡:
+        return ''
+    物 = 受[0]
+    if _長度的(查, 物):
+        數們 = 查.數.get(物, [])
+        if len(數們) == 1 and (not (數們[0]['值'][:1].isdigit() or 數們[0]['值'] == 'x')):
+            內 = [x for x in 查.誰(物, '內') if 查.是代(x) or _那樣(查, x)]
+            們 = 從 or 內
+            量 = _那樣(查, 們[0]) if len(們) == 1 else ''
+            return 語.行('升降', 量, '', '長', '降', '沒說', '', 物, '', 號, 數們[0]['位'], '升降')
+        return ''
+    段們 = [x for x in 查.誰(物, '內') if _長度的(查, x)]
+    段們 += [x for r in 查.全部('連') if r['怎麼連'] == '形容' and r['對誰'] == 物 and (r['號'] in 查.動的) and (查.動的[r['號']]['原形'] == 'measure') for x in 查.誰(r['號'], '受') if _長度的(查, x)]
+    if len(段們) == 1:
+        數 = [n for n in 查.數.get(段們[0], []) if n['值'][:1].isdigit() or n['值'] == 'x']
+        if len(數) == 1:
+            量 = _那樣(查, 從[0]) if len(從) == 1 else ''
+            return 語.行('升降', 量, '', '長', '降', '差', 數[0]['值'], 段們[0], '', 號, 數[0]['位'], '升降')
+    if 離 and (not 段們) and (not 查.誰(物, '內')) and _是部分(查, 物) and all((查.數是(n, '一個') for n in 查.數.get(物, []))):
+        量 = _那樣(查, 從[0]) if len(從) == 1 else ''
+        return 語.行('升降', 量, '', '長', '降', '沒說', '', '', '', 號, 動['位'], '升降')
+    return ''
 
 def _剪掉幾成(查, 動) -> str:
     受 = 查.誰(動['號'], '受')
@@ -53,7 +111,7 @@ def 讀(查) -> list:
         if (剩 := _剩(查, 動)):
             出.append(剩)
             continue
-        if (幾成 := (_剪掉幾成(查, 動) or _長度變成(查, 動))):
+        if (幾成 := (_剪掉幾成(查, 動) or _長度變成(查, 動) or _剪一段(查, 動))):
             出.append(幾成)
             continue
         長 = [(r['角色'], r['誰']) for r in 查.角.get(號, []) if r['角色'] in ('受', '量', '主') and _長度的(查, r['誰'])]

@@ -205,6 +205,11 @@ def 答(題: str) -> tuple:
         for 名, 變 in ((m['給'], -x.值), (m['收'] or m['收二'], x.值)):
             後來[名] = 後來.get(名, F(0)) + 變
     物 = [x for x in 認['一共'] if x not in 後們]
+    from .認角色 import 分的那幾個
+    if len((這句 := [x for x in 物 if x.句 in 分句 and x.名 and (m := 分的那幾個(題)) and (m['數'] == str(x.值))])) == 1 and len(物) > 1:
+        物 = 這句
+        認['留'] = [x for x in 認['留'] if x.值 != 這句[0].值]
+        留 = 認['留'][0].值 if 認['留'] else F(0)
     from .每份連著乘 import _原形
     問字 = {_原形(w) for w in re.findall('[a-z]+', 頭.lower())}
     名們 = {_根(x.名) for x in 物 if x.名}

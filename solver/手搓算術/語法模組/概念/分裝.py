@@ -20,7 +20,9 @@ def _量(w: str):
 @lru_cache(None)
 def _好幾個(w: str) -> bool:
     import 詞形
-    return bool(詞形.幹(w)) and 詞形.幹(w) != w and (not _量(w) or w in ('cups',))
+    from .塗方塊 import 字表 as _塗字
+    幹 = 詞形.幹(w)
+    return bool(幹) and 幹 != w and (幹 not in _塗字()['立體']) and (not _量(w) or w in ('cups',))
 
 def _多少(數: str, 單: str) -> str:
     u = _量(單)

@@ -236,7 +236,8 @@
    "unbroken",
    "intact",
    "functional",
-   "undamaged"
+   "undamaged",
+   "fine"
   ],
   [
    "broken",
@@ -249,7 +250,8 @@
    "bruised",
    "burnt",
    "burned",
-   "bad"
+   "bad",
+   "dead"
   ]
  ],
  "成敗": [
@@ -383,7 +385,17 @@
   "empty out": "empty",
   "break": "broken",
   "light": "lit",
-  "die": "dead"
+  "die": "dead",
+  "crack": "cracked",
+  "rot": "rotten",
+  "spoil": "spoiled",
+  "go bad": "spoiled",
+  "shatter": "broken"
+ },
+ "會動說明": "東西會動、不會動：The bulbs work ＝ are working，do not work ＝ are not working。人不算（Tom works）。概念/一句講幾件.py 用（視窗opus9號 12-30）。",
+ "會動": {
+  "work": "working",
+  "function": "working"
  },
  "否定字頭": [
   "un",
@@ -409,7 +421,10 @@
     "member",
     "classmate",
     "class",
-    "team"
+    "team",
+    "camper",
+    "scout",
+    "teammate"
    ]
   },
   {

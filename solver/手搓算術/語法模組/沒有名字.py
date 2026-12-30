@@ -6,6 +6,9 @@ import 題文正規
 from 讀者寫行 import 字表
 
 def 照題(題: str) -> str:
+    from 概念 import 說話的人
+    if (新 := 說話的人.照題(題)) != 題:
+        return 新
     表 = 字表()['代名詞']
     if re.search('\\bI\\b', 題) and '"' not in 題 and (not re.search('(?i)\\byou(?:r|rs)?\\b', 題)):
         換 = {'I': 'you', 'my': 'your', 'My': 'Your', 'me': 'you', 'mine': 'yours', 'myself': 'yourself'}

@@ -141,9 +141,14 @@ def _問做的那些(問: str, 件們: list) -> str:
         return 問
     return f"{m['頭']} are in the {詞形通用.生(next(iter(做))[1], 'n', '複')}?"
 
+def _盒說兩次(句: str) -> str:
+    m = re.match(f"(?P<頭>(?:There (?:are|were) )?[\\w-]+ (?P<群>[a-z]+) .*\\b(?:in|on|at) (?:{字式('每一個')})) (?P<名>[a-z]+)\\.$", 句)
+    return f"{m['頭']}." if m and 詞形.單(m['群']) == m['名'] else 句
+
 def 要先求(題: str) -> dict:
     import 題文正規
     *身, 問 = 題文正規.切句(題) or ['']
+    身 = [_盒說兩次(x) for x in 身]
     問 = re.sub('\\bindividual (?=[a-z]+s\\b)', '', 問) if not re.search('\\bindividual\\b', ' '.join(身)) else 問
     if (同樣 := _同樣幾個(身, 問)):
         return 同樣

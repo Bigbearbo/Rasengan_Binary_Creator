@@ -453,6 +453,10 @@ def 平白問(題: str) -> str:
     import 文法部件
     import 詞形
     *身, 問 = 題文正規.切句(題.strip()) or ['']
+    import 接基本行
+    import 螺旋語 as 語
+    if (光 := re.fullmatch('(How many (?:[a-z]+ )?[a-z]+)( in all| in total| altogether)?\\?', 問)) and (not 語.取欄(接基本行.基本行(問), '動')):
+        return ' '.join([*身, f"{光[1]} are there{光[2] or ''}?"])
     m = re.search('(?i)\\bhow (?:many|much|long|far|old)\\b.*?\\b(?P<助>would|should|must|will|can|could|might) (?P<後>.+)\\?$', 問)
     if not m or re.search("(?i)\\bnot\\b|n't\\b", 問[m.start():]):
         return _補省略的than(題)

@@ -1,0 +1,183 @@
+{
+ "說明": "概念/是和有.py 的字。看懂一個字就加一個字，不用加句型。詞網前三個意思往上是「佔著一段地方」（stretch、span、run、extend）的不用列，程式自己問詞網。",
+ "說是多少的動作": [
+  "measure",
+  "stand",
+  "register",
+  "read",
+  "unroll",
+  "unfold",
+  "clock",
+  "tower"
+ ],
+ "不是在說多少的動作": [
+  "be",
+  "cover",
+  "fill",
+  "occupy",
+  "live",
+  "stay",
+  "rest",
+  "sit",
+  "lie",
+  "follow",
+  "face",
+  "spread",
+  "overlap",
+  "overflow",
+  "crowd"
+ ],
+ "說是多少錢的動作": [
+  "sell",
+  "retail",
+  "go"
+ ],
+ "掛在量前面的名字": [
+  "tag",
+  "price",
+  "cost",
+  "fee",
+  "weight",
+  "mass",
+  "label"
+ ],
+ "多重的名字": [
+  "weight",
+  "mass"
+ ],
+ "多少錢的名字": [
+  "cost",
+  "price"
+ ],
+ "尺寸的名字": [
+  "length",
+  "width",
+  "height",
+  "depth",
+  "thickness",
+  "base"
+ ],
+ "個數的名字": [
+  "number",
+  "count",
+  "tally",
+  "total"
+ ],
+ "秤": [
+  "scale"
+ ],
+ "豎著的": [
+  "stand",
+  "tower",
+  "rise"
+ ],
+ "組成就是有": {
+  "consist": [
+   "of"
+  ],
+  "compose": [
+   "of"
+  ],
+  "comprise": [
+   "",
+   "of"
+  ],
+  "make": [
+   "of",
+   "up of"
+  ],
+  "form": [
+   "of"
+  ],
+  "build": [
+   "with"
+  ],
+  "equip": [
+   "with"
+  ],
+  "furnish": [
+   "with"
+  ],
+  "fit": [
+   "with"
+  ],
+  "design": [
+   "with"
+  ],
+  "supply": [
+   "with"
+  ],
+  "outfit": [
+   "with"
+  ],
+  "come": [
+   "with"
+  ],
+  "divide": [
+   "into"
+  ],
+  "split": [
+   "into"
+  ],
+  "separate": [
+   "into"
+  ],
+  "partition": [
+   "into"
+  ],
+  "organize": [
+   "into"
+  ],
+  "subdivide": [
+   "into"
+  ]
+ },
+ "數前面不影響的字": [
+  "a",
+  "total",
+  "of",
+  "only",
+  "just",
+  "exactly",
+  "precisely"
+ ],
+ "待在那裡的動作": [
+  "sit",
+  "stand",
+  "lie",
+  "rest",
+  "hang",
+  "perch",
+  "lean",
+  "stay",
+  "wait",
+  "float",
+  "graze",
+  "remain"
+ ],
+ "待在那裡讀者會讀錯的": [
+  "rest",
+  "graze"
+ ],
+ "裝得下的動作": {
+  "hold": "holds",
+  "seat": "seats",
+  "carry": "carries",
+  "contain": "contains",
+  "store": "stores"
+ },
+ "尺寸字": [
+  "long",
+  "tall",
+  "high",
+  "wide",
+  "deep",
+  "thick",
+  "short",
+  "low"
+ ],
+ "滿": [
+  "full",
+  "filled"
+ ]
+}

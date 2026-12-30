@@ -730,3 +730,6 @@ def _連續段經過(要, 事們, 看):
     if any((not ('時' in t.量 and (not isinstance(t.量['時'], str)) or (t.類 in ('走', '做') and t.速 is not None and (t.速[0] in t.量) and (not isinstance(t.量[t.速[0]], str)))) for t in 選)):
         return (None, 題目沒說('有一段多久沒說'))
     return ('(' + ' + '.join((_名(t, '時') for t in 選)) + f') / ({_幾分鐘(要[7])})', '')
+相減 = _相減
+隔幾天 = _隔幾天
+照寫的 = _照寫的

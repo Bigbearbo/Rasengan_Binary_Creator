@@ -263,8 +263,38 @@ def 剩下的說法(句: str) -> str:
         return f"How much of {m[1]} is not covered{m['誰'] or ''}?"
     return re.sub(f'(?i)\\b(area|volume) of (the [a-z]+) (?:that|which) (?:is )?(?:{剩}|{剩字})(?= in\\b| is\\b|\\s*[.?]|$)', f'\\1 of \\2 {剩}', 句)
 
+def _少圍的(句: str) -> list[str]:
+    from 概念 import 只算幾邊
+    if (圍 := 只算幾邊.圍了誰(句)):
+        筆 = 一句(句, '幾何量')
+        籬, 地 = (筆.名(位, re.compile('[A-Za-z]+').match(句, 位).end()) for 位 in 圍)
+        筆.寫('圍', 籬, 地, 角色='圍起來', 依=tuple((d for d in 筆.數 if d.值 == '1')))
+        return _交代(筆)
+    if not 只算幾邊.少圍的(句):
+        return []
+    靠, 門們 = (只算幾邊.靠著的(句), 只算幾邊.門們(句))
+    筆 = 一句(句, '幾何量')
+    數 = {d.位: d for d in 筆.數}
+    字的 = tuple((d for d in 筆.數 if not d.字[0].isdigit()))
+    if 靠:
+        邊 = 筆.名(*re.search('(?i)\\bsides?\\b', 句).span())
+        量 = None if 門們 else re.search('(?i)\\b(\\d[\\d./]*)[- ]([a-z]+)(?:[- ](?:long|wide))? sides?\\b', 句)
+        件 = 字的 or tuple((d for d in 筆.數 if d.值 == str(靠[1]) and d.位 < 邊.位))
+        for _ in range(靠[1] if 量 else 0):
+            單 = 筆.名(*量.span(2))
+            筆.寫('尺寸', 邊, '缺口', 單.字, 數[量.start(1)], 角色='沒圍的一段', 依=(*件, 單))
+        if not 量:
+            筆.寫('尺寸', 邊, '不圍', {'長邊': '長', '短邊': '寬'}.get(靠[0], '邊') if 靠[1] else '沒寫', str(靠[1] or 1), 角色='沒圍的一段', 依=件)
+    for 幾, 位, 單位 in 門們:
+        單 = 筆.名(單位, re.compile('[A-Za-z]+').match(句, 單位).end())
+        門 = 筆.名(*next((m.span() for m in re.finditer('[a-z]+', 句) if 法.是缺口(法.單位單數(m[0])))))
+        件 = tuple((d for d in 筆.數 if d.值 in (str(幾), str(sum((x[0] for x in 門們)))) and d.位 not in {x[1] for x in 門們}))
+        for _ in range(幾):
+            筆.寫('尺寸', 門, '缺口', 單.字, 數[位], 角色='沒圍的一段', 依=(*字的, *(d for d in 件 if d not in 字的), 單))
+    return _交代(筆)
+
 def 讀(句: str) -> list[str]:
-    if (說 := (形狀的邊.說兩邊(句) or 面和底.讀(句))):
+    if (說 := (形狀的邊.說兩邊(句) or 面和底.讀(句) or _少圍的(句))):
         return 說
     if (m := re.fullmatch('It is cut into (x) ([a-z]+)\\.', 句)):
         筆 = 一句(句, '幾何量')

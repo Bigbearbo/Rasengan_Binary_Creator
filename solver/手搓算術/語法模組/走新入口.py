@@ -212,6 +212,8 @@ def _新路(題: str, 帶: dict) -> dict:
         果['換簡單'] = r['換簡單']
     if r.get('換過'):
         果['換過'] = r['換過']
+    if any((d['代號'] == '只看一個' for d in 語.取欄(r.get('選') or [], '選'))):
+        果['先讀一個'] = True
     if r.get('看了時候'):
         果.update(看了時候=r['看了時候'], 不看時候=r['不看時候'], 補了0=any((d['代號'].endswith('@t0') for d in 語.取欄(r['選'], '填'))))
     果['答者'] = 答案整理.哪條路答的(果)
@@ -255,6 +257,11 @@ def _動作不明(句: str) -> bool:
         return False
     return any((動作.看(d['原形']).哪種 == '不明' and (not 文法部件.型別(d['原形'])) for d in 語.取欄(接基本行.基本行(句), '動')))
 
+def _後面那個字(句: str, 數, 其他: str):
+    import 詞形
+    字們 = re.findall('[a-z]+', 句[數.位 + len(數.字):].lower())[:1]
+    return next((w for w in 字們 if 詞形.幹(w) in {詞形.幹(x.lower()) for x in re.findall('[A-Za-z]+', 其他)}), None)
+
 def _沒看那句(題: str, 角) -> str:
     import 描述入口
     import 換了還分得出
@@ -264,9 +271,11 @@ def _沒看那句(題: str, 角) -> str:
         return 不明
     from 概念 import 認角色
     名們 = {str(x.值): x.名 for x in 認角色.讀數(題)[1]}
+    from 概念 import 每一個裡面壞幾個
+    其中 = 每一個裡面壞幾個.說其中(身[:-1], 身[-1])
     for 句 in 身[:-1]:
         其他 = ' '.join((x for x in 身 if x is not 句))
-        if any((_要算進去(d, 名們.get(str(d.值)), 其他) for d in 讀者寫行.數們(句))) and (not 換了還分得出.只說有(句)):
+        if any((_要算進去(d, 名們.get(str(d.值)) or _後面那個字(句, d, 其他), 其他) for d in 讀者寫行.數們(句))) and (句 in 其中 or not 換了還分得出.只說有(句)):
             別 = _問完再挑(其他, 描述入口.解)[0]
             if 別 is not None and _同數(別, 角):
                 return 句

@@ -95,13 +95,16 @@ def _比做的(寫, d) -> bool:
 
 def _兩種(料, d) -> bool:
     from 基本.中文 import 詞庫
+    from 基本.中文.斷 import 表
     from 常識 import 中文往上
     甲, 乙 = (料.詞.get(d['甲號']), 料.詞.get(d['乙號']))
     量 = 料.代.get(d['物號'], {}).get('線索', '')
+    if d['物號'] in 料.詞 and 料.詞[d['物號']]['原字'] in 表['只是數人的字'].split() and all((x and x['型別'] == '人' for x in (甲, 乙))):
+        return 甲['原形'] != 乙['原形']
     樣 = lambda h: {m['修'] for m in 料.修 if m['號'] == h and m['寫的'] != '量詞'}
     if not 甲 or not 乙 or (not 量.startswith('量詞 ')) or (甲['原形'] == 乙['原形'] and (not (樣(d['甲號']) and 樣(d['乙號']) and (樣(d['甲號']) != 樣(d['乙號']))))) or any((r['號'] in (d['甲號'], d['乙號']) and r['角色'] in ('屬', '處') for r in 料.角)):
         return False
-    return all(((x['型別'] not in ('人', '一群人', '容器', '地方', '家具', '車', '時間', '度量', '錢', '不明') or (x['型別'] == '人' and 中文往上.往上(x['原字']))) and 詞庫.數得了(量.split()[1], x['原字']) == '是' for x in (甲, 乙)))
+    return all(((x['型別'] not in ('人', '一群人', '容器', '地方', '家具', '時間', '度量', '錢', '不明') or (x['型別'] == '人' and 中文往上.往上(x['原字']))) and 詞庫.數得了(量.split()[1], x['原字']) == '是' for x in (甲, 乙)))
 
 def _比兩樣(寫, d) -> bool:
     料, 物, 乙, 動 = (寫.料, d['甲號'], d['乙號'], 寫.料.動[d['動']])
@@ -115,7 +118,7 @@ def _比兩樣(寫, d) -> bool:
     同 = 乙 in 料.詞 and 料.詞[物]['原形'] == 料.詞[乙]['原形']
     地 = ('容器', '家具', '地方', '車')
     值 = lambda: 數字(int(數['位']), 數['原字'], ('-' if d['值'].startswith('-') else '') + 數['值'])
-    人的 = [乙] if not 乙在 and (型(乙) == '人' and 型(物) != '人' or (型(乙) in 地 and 型(在[0]) in 地)) else 乙在 if len(乙在) == 1 and (同 or 乙 in 料.代) else []
+    人的 = [乙] if not 乙在 and (型(乙) == '人' and 型(物) != '人' or (型(乙) in 地 and 在 and (型(在[0]) in 地))) else 乙在 if len(乙在) == 1 and (同 or 乙 in 料.代) else []
     if not 在:
         寫.筆.寫('比物', 寫.筆.空('人'), 寫.物(物), 寫.物(乙), '差', 值(), 角色='持有')
         寫.用過.add(int(數['位']))

@@ -4,7 +4,7 @@ import re
 from fractions import Fraction as F
 import 事實種類
 import 螺旋語 as 語
-from 事實種類 import 一種, 分不清, 性質, 拿, 攤, 登記
+from 事實種類 import 一種, 分不清, 性質, 拿, 攤, 登記, 題目沒說
 _無 = '無'
 
 def _先後(f):
@@ -512,7 +512,8 @@ class _升降類(一種):
         import 看表
         帳 = 看表.指揮帳(行們)
         們 = [f[6 if f[0] == '量值' else 7] for f in 帳.事實 if f[0] in ('量值', '升降')]
-        self.單位們 = sorted({_單(帳.提過[x].字 if x in 帳.提過 else x) for x in 們 if x != _無})
+        尺 = [f[5] for f in 帳.事實 if f[0] == '尺寸'] if 們 else []
+        self.單位們 = sorted({_單(帳.提過[x].字 if x in 帳.提過 else x) for x in [*們, *尺] if x != _無})
         self.說過的 = 帳.事實
         self.兩筆 = _前後各有幾個([[帳.填.get(x, x) if isinstance(x, str) else x for x in f] for f in 帳.事實]) is not None
         return bool(們) or self.兩筆
@@ -554,8 +555,14 @@ class _升降類(一種):
         if (m := re.fullmatch(f"(?i:what) (?:is|was) (?:(?i:its|the (?P<誰>{物})'s) )?(?:(?i:the) )?(?P<時>new|final|current|remaining|original|initial|starting) (?P<哪>{'|'.join(長)})(?: of (?P<的>{物}))?", 句)):
             主 = f"The {m['誰']}" if m['誰'] else m['的'][0].upper() + m['的'][1:] if m['的'] else 'It'
             return [f"{主} was x {單} {長[m['哪']]} at first." if m['時'] in ('original', 'initial', 'starting') else f"{主} is x {單} {長[m['哪']]} now."]
-        if re.fullmatch('(?i:how much)(?: of (?:it|the [a-z]+)| [a-z]+)? (?:is|was) (?:cut off|removed|trimmed off)', 句):
+        if re.fullmatch('(?i:how much)(?: of (?:it|the [a-z]+)| [a-z]+)? (?:is|was) (?:cut off|removed|trimmed off|sawed off|snipped off)', 句):
             return [f'x {單} were cut off.']
+        if re.fullmatch('(?i:how long) (?:is|was) the (?:(?:cut|trimmed|sawed|snipped|sliced|removed|chopped) (?:piece|part|section|segment|strip)|(?:piece|part|section|segment|strip) (?:(?:that|which) (?:is|was) |(?:he|she|they|[A-Z][a-z]+) )?(?:cut|trimmed|sawed|snipped|sliced|removed|chopped)(?: off)?)', 句):
+            return [f'x {單} were cut off.']
+        if re.fullmatch(f'(?i:how much(?: of (?:it|his|her|its|their|the)(?: [a-z]+)?)?|how many {單}) did (?:he|she|they|[A-Z][a-z]+) (?:cut|trim|saw|snip|slice|remove|chop)(?: off)?', 句):
+            return [f'x {單} were cut off.']
+        if (m := re.fullmatch('(?i:how) (?P<哪>long|tall|wide|deep) (?:is|was) the (?:piece|strip|length|section|sheet|plank|bar) of [a-z]+ now', 句)):
+            return [f"It is x {單} {m['哪'].lower()} now."]
         if (m := re.fullmatch(f'(?i:how much|how many {單}) (?P<級>shorter|longer|taller) (?:is|was) (?P<誰>it|{物})(?: now)?', 句)):
             return [f"{m['誰'][0].upper()}{m['誰'][1:]} is now x {單} {m['級']}."]
         if (m := re.fullmatch(f'(?i:(?:by )?how much|(?:by )?how many {單}) was (?P<誰>it|{物}) (?P<動>shortened|lengthened|trimmed|stretched|extended|cut)(?: by)?', 句)):
@@ -636,7 +643,7 @@ class _升降類(一種):
         串 = _串(格們)
         if not q.變 and re.search('(?i)\\b(?:after (?:paying|settling) the debt|(?:net|resulting|final) balance)\\b', _原問句(看)) and (not 串.步):
             raise 分不清('沒有收支變動，算不出結果餘額')
-        return self._問差(q, 串) if q.變 else self._問值(q, 串, _原問句(看))
+        return self._問差(q, 串) if q.變 else self._問值(q, 串, _原問句(看), any((g.變 and '沒說' in g.f for g in 格們)))
 
     @staticmethod
     def _問差(q, 串):
@@ -659,7 +666,7 @@ class _升降類(一種):
         raise 分不清('升降了好幾次，問哪一次沒說' if 合 else '沒有這樣變過')
 
     @staticmethod
-    def _問值(q, 串, 原句):
+    def _問值(q, 串, 原句, 有沒說=False):
         末 = len(串.值) - 1
         from 基本.查 import 用處的字
         說 = lambda 處: any((w in 原句 for w in 用處的字(處) if not w.isascii()))
@@ -679,7 +686,8 @@ class _升降類(一種):
         else:
             raise 分不清('問的是變之前還是之後，沒說')
         if 串.值[i] is None:
-            raise 分不清('這個量那時候是多少，推不出來')
+            話 = '這個量那時候是多少，推不出來'
+            raise 分不清(題目沒說(話) if 有沒說 else 話)
         return (str(串.值[i]), '')
 
     def 入簿(self, 號, t, 參, 簿):

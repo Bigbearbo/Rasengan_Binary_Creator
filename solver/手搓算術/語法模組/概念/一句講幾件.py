@@ -6,13 +6,13 @@ from 基本.查 import 字式
 _數 = '\\d+(?:\\.\\d+)?'
 _名 = '[a-z]+(?: [a-z]+)?'
 _盒 = '[a-z]+(?:es|s)'
-_每箱有 = f"^(?P<前>(?i:{字式('每一個')}) (?:(?:one )?of (?:the )?(?:\\d+|[a-z]+) )?(?P<盒>[a-z]+) (?:has|had|have|holds?|held|contains?|contained) (?:\\d+|[a-z]+) (?P<物>[a-z]+)),? including "
+_每箱有 = f"^(?P<前>(?:(?i:{字式('每一個')}) (?:(?:one )?of (?:the )?(?:\\d+|[a-z]+) )?|(?:There are )?(?:\\d+|[A-Za-z]+) (?=[a-z]+ (?:{字式('每一個')}) ))(?P<盒>[a-z]+)(?: (?:{字式('每一個')}))? (?:has|had|have|holds?|held|contains?|contained|carry|carries|carried) (?:\\d+|[a-z]+) (?P<物>[a-z]+)),? including "
 _反 = {'shorter': 'longer', 'longer': 'shorter', 'taller': 'shorter', 'smaller': 'larger', 'larger': 'smaller', 'heavier': 'lighter', 'lighter': 'heavier'}
 _星期 = '|'.join(calendar.day_name)
 _每 = f"(?i:{字式('每一個')})"
 _另外 = '(?:(?:more|additional|extra|other|loose|spare|single) )?'
-_列們 = ((f'^(?P<前>.*\\b(?:[Oo]n|[Ll]ast|[Tt]his) (?:{_星期})) (?P<後>[A-Z][a-z]+ (?!and\\b)[a-z]+ .+)\\.$', ('{前}, {後}',)), (_每箱有 + '(?:1|one|an?) (?P<樣>[a-z]+) (?P<一>[a-z]+)\\.$', ('{前}', '1 {一} in each {盒單} is {樣}')), (_每箱有 + '(?P<幾>\\d+|[a-z]+) (?P<樣>[a-z]+) (?P=物)\\.$', ('{前}', '{幾} {物} in each {盒單} are {樣}')), (_每箱有 + '(?P<一個>1|one|an?) (?P<類>[a-z]+)\\.$', ('{前}', '1 {物單} in each {盒單} is {類}')), (_每箱有 + '(?P<幾>\\d+|[a-z]+) (?P<類>[a-z]+)\\.$', ('{前}', '{幾} {物} in each {盒單} are {類}')), (_每箱有.replace(',? including ', ', (?:exactly |only |just )?') + '(?P<幾>1|one) of (?:which is|them) (?P<樣>[a-z]+)\\.$', ('{前}', '1 {物單} in each {盒單} is {樣}')), (_每箱有.replace(',? including ', ', (?:exactly |only |just )?') + '(?P<幾>\\d+|[a-z]+) of (?:which are|them) (?P<樣>[a-z]+)\\.$', ('{前}', '{幾} {物} in each {盒單} are {樣}')), (f'^(?P<前>(?P<誰>An?|The) (?P<誰的>[a-z]+(?: [a-z]+)?) (?P<有>has|had|holds?|held|contains?|contained) (?P<裝的>(?:\\d+|[a-z]+) [a-z]+ of (?:\\d+|[a-z]+) (?:[a-z]+ )?(?P<物>[a-z]+))),? (?:and|plus) (?:another|an additional|an extra) (?P<多>\\d+|[a-z]+) (?:[a-z]+ )??(?P=物)\\.$', ('{誰} {誰的} has {裝的} and {多} {物}',)), (f"^(?P<前>.*?(?:\\d+|[a-z]+) (?:[a-z]+ )?(?P<盒>[a-z]+)),? (?:with|containing|holding) (?P<裝>(?:\\d+|[a-z]+) [a-z ]+? and (?:\\d+|[a-z]+) [a-z ]+?) (?:(?:in|on|inside) (?i:{字式('每一個')})(?: of them)?|(?:(?:in|on|inside) )?(?i:{字式('每一個')}) (?P<盒再>[a-z]+))\\.$", ('{前}', 'Each {盒單} has {裝}')), ('^(?P<前>.*\\d.*?),? (?:with|and) no (?:[a-z]+ )?(?:of )?(?:any )?other (?:[a-z]+)(?: [a-z]+)?\\.$', ('{前}',)), ('^(?:Exactly |Only |Just )?(?P<幾>\\d+|[a-z]+) of all (?:of )?(?:the|these|those) (?P<物>[a-z]+) (?P<後>(?:are|were) [a-z]+)\\.$', ('{幾} of the {物} {後}',)), ('^(?P<幾>\\d+|[A-Za-z]+) (?P<什麼>[a-z]+) per (?P<盒>[a-z]+) (?P<後>(?:is|are|was|were) (?:not )?[a-z]+)\\.$', ('{幾} {什麼} in each {盒單} {後}',)), (f"^(?P<前>(?i:{字式('每一個')}) (?!of\\b)[a-z]+(?: [a-z]+)? (?:has|had|gets?|got|holds?|contains?|carries|carried|receives?|received)) (?:an?|(?:its|his|her|their) own) (?P<後>(?!few\\b|lot\\b|couple\\b|dozen\\b|pair\\b|total\\b|number\\b|set\\b|pack\\b|box\\b|bag\\b)[a-z]+(?: [a-z]+)?(?:(?:,| and) .+)?)\\.$", ('{前} 1 {後}',)), (f'^(?:An?|The|One) [a-z]+(?: [a-z]+)? (?P<要>needs|requires|uses|takes) (?P<量>(?:{_數}|\\d+/\\d+|\\d+ \\d+/\\d+|[a-z]+) [a-z]+(?: of [a-z]+(?: [a-z]+)?)?) (?:for (?P<每>one|a|an|1|each|every)|per) (?P<份>[a-z]+)\\.$', ('Each {份} needs {量}',)), (f"^(?:There (?:are|were)|(?:An?|The) [a-z]+(?: of| has| had)) (?P<幾>\\d+|[a-z]+) (?P<群>[a-z]+),? (?:with|has|have) (?P<甲>\\d+|[a-z]+) (?P<什麼>[a-z]+) (?:and|plus) (?:exactly |only |just )?(?P<乙>\\d+|one) (?:separate |distinct |different )?(?P<另>[a-z]+) (?:(?:assigned to|on|in|at|for) )?(?:{字式('每一個')}) (?P<單>[a-z]+)\\.$", ('There are {幾} {群}', 'Each {單} has {甲} {什麼} and {乙} {另}')), (f'^(?P<前>(?P<頭>(?:There (?:are|were)|[^,\\d]+? (?:has|have|had|holds?|held|contains?|contained|carries|carry|carried))) (?:\\d+|[a-z]+) (?P<內>[a-z]+)),? (?:each )?with (?P<裡>(?:\\d+|[a-z]+) [a-z ]+?) (?:in|on|at|around|inside|along|beside|by|for|under) {_每} (?P<內單>[a-z]+),? (?:and|plus|as well as)(?: also| another)? (?P<外>\\d+|[a-z]+) {_另外}(?P<外物>(?!.*\\b{_每}\\b)[a-z][a-z -]*)\\.$', ('{前}', 'Each {內單} has {裡}', '{頭後} {外} {另外寫}{外物寫}')), (f'^(?P<前>{_每} [a-z]+(?: [a-z]+)? (?:has|had|holds?|contains?|carries)(?P<也> also)?) (?P<外>\\d+|[a-z]+) (?:more|additional|extra) (?P<外物>[a-z]+(?: (?:near|by|in|on|at|along|against|outside|beside|under|behind) (?:the|an?|its) [a-z ]+|(?(也)|(?!))))\\.$', ('{前} {外} additional {外物寫}',)), (f'^(?P<前>.+ {_數} [a-z]+),? followed by (?P<後>(?:another |an? |{_數} ).+)\\.$', ('{前} and then {後}',)), ('^Every one of (?P<後>(?:the |his |her |their )?(?:\\d+|[a-z]+) [a-z]+ (?!.*\\bincluding\\b).*)$', ('Each of {後}',)), (f'^(?P<前>There (?:are|were) {_數} .+), (?:with|including) (?P<多>{_數} (?:more|fewer) {_名} than {_名})\\.$', ('{前}', 'There are {多}')), (f'^(?P<前>.+ )an? (?P<人>[a-z]+) (?:aged|who is) (?P<歲>\\d+)(?: years old)?(?P<後>,? .+)?\\.$', ('A {人} is {歲} years old', '{前}the {人}{後}')), (f'^To (?:complete|finish|fill) (?:an?|the|her|his|their) (?:set|collection|pack|album|box) of (?P<全>{_數} (?P<物>{_名})), (?P<誰>[A-Z][a-z]+|[Ss]he|[Hh]e) (?:still )?(?:lacks|needs|is missing|is short) (?P<缺>\\d+)(?: more)?(?: (?P=物))?\\.$', ('{誰} needs {缺} more {物} to have {全}',)), (f'^(?P<誰>An? [a-z]+) of (?P<全>\\d+ (?P<物>[a-z]+)) has (?P<甲>\\d+) (?P<甲樣>[a-z]+) (?P=物) and (?P<乙>\\d+) (?P<乙樣>[a-z]+) (?P=物)\\.$', ('{誰} has {全}', '{甲} {物} are {甲樣} {物}', '{乙} {物} are {乙樣} {物}')), (f'^(?P<甲>[Tt]he (?P<甲樣>shorter|longer|taller|smaller|larger|heavier|lighter) (?P<物>[a-z]+)) (?:is|measures) (?P<長>{_數} [a-z]+(?: long| tall)?), which is (?P<差>{_數} [a-z]+) (?P<向>less|more|shorter|longer) than (?:the (?:length|height) of )?(?P<乙>the [a-z]+ (?P=物))\\.$', ('{甲} is {長}', '{乙} is {差} {反向} than {甲後面}')), (f'^(?!.*\\b(?:is|are|was|were)\\b)(?:An? |The )?(?:[a-z]+ )*?[a-z]+ (?P<物>{_名}) in (?P<盒>{_盒}) of (?P<幾>\\d+)\\.$', ('Each {盒單} has {幾} {物}',)), (f'^(?P<甲>An? {_名}) (?P<有>holds|has|contains) (?P<數>\\d+ (?P<物>[a-z]+)),? and (?P<乙>an? {_名}) (?:holds|has|contains) (?P<多>\\d+) (?P<向>more|fewer)\\.$', ('{甲} {有} {數}', '{乙} {有} {多} {向} {物} than the {甲後}')), (f'^The number of (?P<物>{_名}) (?P<在>(?:in|on|at) (?:an?|the) [a-z]+) (?P<動>rose|grew|increased|fell|dropped|decreased) by (?P<幾>\\d+), reaching (?P<後>\\d+)\\.$', ('The number of {物} {在} {動} by {幾}', 'Now there are {後} {物} {在}')))
-_先換的 = tuple((列 for 列 in _列們 if '<什麼>' in 列[0] or 'which' in 列[0]))
+_列們 = (('^(?P<前>(?:An?|The|[A-Z]).+?),? with (?P<邊>(?:one|1) (?:of (?:its|the) )?(?:[a-z]+ )?sides?) (?P<後>(?:(?:built|running|set|placed) )?(?:right |directly )?(?:along|against|beside|next to) .+)\\.$', ('{前}', '{邊} is {後}')), ('^(?P<前>.+ (?:with|has) sides) that (?:are|measure) (?P<後>\\d+ [a-z]+)(?: long)?\\.$', ('{前} of {後}',)), ('^(?P<前>.+ (?:with|has|having)) (?P<幾>\\d+)-(?P<單>[a-z]+) sides\\.$', ('{前} sides of {幾} {單}',)), (f"^(?P<前>.+) measures (?P<幾>\\d+) (?P<單>[a-z]+) (?:on|along) (?:{字式('每一個')}) side\\.$", ('{前} has sides of {幾} {單}',)), ('^(?P<前>.*\\bsides? of (?:the|an?|his|her|their) [a-z ]+ (?:is|are|measures?) \\d+ [a-z]+) long\\.$', ('{前}',)), (f'^(?P<前>.*\\b(?:[Oo]n|[Ll]ast|[Tt]his) (?:{_星期})) (?P<後>[A-Z][a-z]+ (?!and\\b)[a-z]+ .+)\\.$', ('{前}, {後}',)), (_每箱有 + '(?:1|one|an?) (?P<樣>[a-z]+) (?P<一>[a-z]+)\\.$', ('{前}', '1 {一} in each {盒單} is {樣}')), (_每箱有 + '(?P<幾>\\d+|[a-z]+) (?P<樣>[a-z]+) (?:(?P=物)|ones)\\.$', ('{前}', '{幾} {物} in each {盒單} are {樣}')), (_每箱有 + '(?P<一個>1|one|an?) (?P<類>[a-z]+)\\.$', ('{前}', '1 {物單} in each {盒單} is {類}')), (_每箱有 + '(?P<幾>\\d+|[a-z]+) (?P<類>[a-z]+)\\.$', ('{前}', '{幾} {物} in each {盒單} are {類}')), (_每箱有.replace(',? including ', ', (?:exactly |only |just )?') + '(?P<幾>1|one) of (?:which is|them) (?P<樣>[a-z]+)\\.$', ('{前}', '1 {物單} in each {盒單} is {樣}')), (_每箱有.replace(',? including ', ', (?:exactly |only |just )?') + '(?P<幾>\\d+|[a-z]+) of (?:which are|whom are|them) (?P<樣>[a-z]+)\\.$', ('{前}', '{幾} {物} in each {盒單} are {樣}')), (f'^(?P<前>(?P<誰>An?|The) (?P<誰的>[a-z]+(?: [a-z]+)?) (?P<有>has|had|holds?|held|contains?|contained) (?P<裝的>(?:\\d+|[a-z]+) [a-z]+ of (?:\\d+|[a-z]+) (?:[a-z]+ )?(?P<物>[a-z]+))),? (?:and|plus) (?:another|an additional|an extra) (?P<多>\\d+|[a-z]+) (?:[a-z]+ )??(?P=物)\\.$', ('{誰} {誰的} has {裝的} and {多} {物}',)), (f"^(?P<前>.*?(?:\\d+|[a-z]+) (?:[a-z]+ )?(?P<盒>[a-z]+)),? (?:with|containing|holding) (?P<裝>(?:\\d+|[a-z]+) [a-z ]+? and (?:\\d+|[a-z]+) [a-z ]+?) (?:(?:in|on|inside) (?i:{字式('每一個')})(?: of them)?|(?:(?:in|on|inside) )?(?i:{字式('每一個')}) (?P<盒再>[a-z]+))\\.$", ('{前}', 'Each {盒單} has {裝}')), (f"^(?P<前>.*\\d.*?),? with (?:exactly |only |just )?(?P<一種>(?P<一幾>\\d+|[a-z]+) (?P<一樣>[a-z]+) (?P<一物>[a-z]+)) (?:in|on|inside|at) (?i:{字式('每一個')}) (?P<盒>[a-z]+)\\.$", ('{前}', 'Each {盒單} has {一種}')), ('^There (?:is|was) (?:1|one|an?) (?P<盒>[a-z]+) with (?P<幾>\\d+|[a-z]+) (?P<物>[a-z]+) (?:in|on) it\\.$', ('The {盒} has {幾} {物}',)), (f"^No (?P<物>[a-z]+) (?P<在>in|on|at) (?:any|{字式('每一個')}) (?P<盒>[a-z]+) (?P<後>(?:is|are|was|were) [a-z]+)\\.$", ('0 {物} {在} each {盒單} {後}',)), ('^(?P<前>.*\\d.*?),? (?:with|and) no (?:[a-z]+ )?(?:of )?(?:any )?other (?:[a-z]+)(?: [a-z]+)?\\.$', ('{前}',)), ('^(?:Exactly |Only |Just )?(?P<幾>\\d+|[a-z]+) of all (?:of )?(?:the|these|those) (?P<物>[a-z]+) (?P<後>(?:are|were) [a-z]+)\\.$', ('{幾} of the {物} {後}',)), ('^(?P<幾>\\d+|[A-Za-z]+) (?P<什麼>[a-z]+) per (?P<盒>[a-z]+) (?P<後>(?P<做>[a-z]+)(?: .+)?)\\.$', ('{幾} {什麼} in each {盒單} {後}',)), (f"^(?P<前>(?i:{字式('每一個')}) (?!of\\b)[a-z]+(?: [a-z]+)? (?:has|had|gets?|got|holds?|contains?|carries|carried|receives?|received)) (?:an?|(?:its|his|her|their) own) (?P<後>(?!few\\b|lot\\b|couple\\b|dozen\\b|pair\\b|total\\b|number\\b|set\\b|pack\\b|box\\b|bag\\b)[a-z]+(?: [a-z]+)?(?:(?:,| and) .+)?)\\.$", ('{前} 1 {後}',)), (f'^(?:An?|The|One) [a-z]+(?: [a-z]+)? (?P<要>needs|requires|uses|takes) (?P<量>(?:{_數}|\\d+/\\d+|\\d+ \\d+/\\d+|[a-z]+) [a-z]+(?: of [a-z]+(?: [a-z]+)?)?) (?:for (?P<每>one|a|an|1|each|every)|per) (?P<份>[a-z]+)\\.$', ('Each {份} needs {量}',)), (f"^(?:There (?:are|were)|(?:An?|The) [a-z]+(?: of| has| had)) (?P<幾>\\d+|[a-z]+) (?P<群>[a-z]+),? (?:with|has|have) (?P<甲>\\d+|[a-z]+) (?P<什麼>[a-z]+) (?:and|plus) (?:exactly |only |just )?(?P<乙>\\d+|one) (?:separate |distinct |different )?(?P<另>[a-z]+) (?:(?:assigned to|on|in|at|for) )?(?:{字式('每一個')}) (?P<單>[a-z]+)\\.$", ('There are {幾} {群}', 'Each {單} has {甲} {什麼} and {乙} {另}')), (f'^(?P<前>(?P<頭>(?:There (?:are|were)|[^,\\d]+? (?:has|have|had|holds?|held|contains?|contained|carries|carry|carried))) (?:\\d+|[a-z]+) (?P<內>[a-z]+)),? (?:each )?with (?P<裡>(?:\\d+|[a-z]+) [a-z ]+?) (?:in|on|at|around|inside|along|beside|by|for|under) {_每} (?P<內單>[a-z]+),? (?:and|plus|as well as)(?: also| another)? (?P<外>\\d+|[a-z]+) {_另外}(?P<外物>(?!.*\\b{_每}\\b)[a-z][a-z -]*)\\.$', ('{前}', 'Each {內單} has {裡}', '{頭後} {外} {另外寫}{外物寫}')), (f'^(?P<前>{_每} [a-z]+(?: [a-z]+)? (?:has|had|holds?|contains?|carries)(?P<也> also)?) (?P<外>\\d+|[a-z]+) (?:more|additional|extra) (?P<外物>[a-z]+(?: (?:near|by|in|on|at|along|against|outside|beside|under|behind) (?:the|an?|its) [a-z ]+|(?(也)|(?!))))\\.$', ('{前} {外} additional {外物寫}',)), (f'^(?P<前>.+ {_數} [a-z]+),? followed by (?P<後>(?:another |an? |{_數} ).+)\\.$', ('{前} and then {後}',)), (f"^(?P<前>[A-Z][^.?]* )(?:{字式('每一個')}) one of (?P<後>(?:the |his |her |their )?(?:\\d+|[a-z]+) [a-z]+.*)\\.$", ('{前}each of {後}',)), ('^Every one of (?P<後>(?:the |his |her |their )?(?:\\d+|[a-z]+) [a-z]+ (?!.*\\bincluding\\b).*)$', ('Each of {後}',)), (f'^(?P<前>There (?:are|were) {_數} .+), (?:with|including) (?P<多>{_數} (?:more|fewer) {_名} than {_名})\\.$', ('{前}', 'There are {多}')), (f'^(?P<前>.+ )an? (?P<人>[a-z]+) (?:aged|who is) (?P<歲>\\d+)(?: years old)?(?P<後>,? .+)?\\.$', ('A {人} is {歲} years old', '{前}the {人}{後}')), (f'^To (?:complete|finish|fill) (?:an?|the|her|his|their) (?:set|collection|pack|album|box) of (?P<全>{_數} (?P<物>{_名})), (?P<誰>[A-Z][a-z]+|[Ss]he|[Hh]e) (?:still )?(?:lacks|needs|is missing|is short) (?P<缺>\\d+)(?: more)?(?: (?P=物))?\\.$', ('{誰} needs {缺} more {物} to have {全}',)), (f'^(?P<誰>An? [a-z]+) of (?P<全>\\d+ (?P<物>[a-z]+)) has (?P<甲>\\d+) (?P<甲樣>[a-z]+) (?P=物) and (?P<乙>\\d+) (?P<乙樣>[a-z]+) (?P=物)\\.$', ('{誰} has {全}', '{甲} {物} are {甲樣} {物}', '{乙} {物} are {乙樣} {物}')), (f'^(?P<甲>[Tt]he (?P<甲樣>shorter|longer|taller|smaller|larger|heavier|lighter) (?P<物>[a-z]+)) (?:is|measures) (?P<長>{_數} [a-z]+(?: long| tall)?), which is (?P<差>{_數} [a-z]+) (?P<向>less|more|shorter|longer) than (?:the (?:length|height) of )?(?P<乙>the [a-z]+ (?P=物))\\.$', ('{甲} is {長}', '{乙} is {差} {反向} than {甲後面}')), (f'^(?!.*\\b(?:is|are|was|were)\\b)(?:An? |The )?(?:[a-z]+ )*?[a-z]+ (?P<物>{_名}) in (?P<盒>{_盒}) of (?P<幾>\\d+)\\.$', ('Each {盒單} has {幾} {物}',)), (f'^(?P<甲>An? {_名}) (?P<有>holds|has|contains) (?P<數>\\d+ (?P<物>[a-z]+)),? and (?P<乙>an? {_名}) (?:holds|has|contains) (?P<多>\\d+) (?P<向>more|fewer)\\.$', ('{甲} {有} {數}', '{乙} {有} {多} {向} {物} than the {甲後}')), (f'^The number of (?P<物>{_名}) (?P<在>(?:in|on|at) (?:an?|the) [a-z]+) (?P<動>rose|grew|increased|fell|dropped|decreased) by (?P<幾>\\d+), reaching (?P<後>\\d+)\\.$', ('The number of {物} {在} {動} by {幾}', 'Now there are {後} {物} {在}')))
+_先換的 = tuple((列 for 列 in _列們 if any((x in 列[0] for x in ('<什麼>', 'which', '<一種>', ' one of (?P<後>(?:the', ' it\\.', '^No ')))))
 _插進來的每 = re.compile(f'(?P<盒>\\b(?:\\d+|[a-z]+) (?:[a-z]+ )?{_盒}), {_每} (?:with|containing|holding|carrying|having) (?P<裡>(?:\\d+|[a-z]+) (?:[a-z]+ )?[a-z]+?)(?: (?:in|inside|on) (?:it|them))?(?:(?P<接>, and )(?=(?:\\d+|[a-z]+) [a-z])|(?=[.]$))')
 
 def _每放後面(句: str) -> str:
@@ -22,8 +22,67 @@ def _每放後面(句: str) -> str:
 
 def 先換(句: str) -> list:
     句 = _每放後面(句)
+    from 概念.哪樣的價錢 import 一價一句
+    if (段們 := (幾個到一組(句) or 一價一句(句) or 兩段各多快(句))):
+        return 段們
     段們 = 照句(句, _先換的)
-    return [str(x) for x, *_ in 段們] or [句]
+    return [會動(str(x)) for x, *_ in 段們] or [會動(句)]
+
+def 兩段各多快(句: str) -> list:
+    import 基本
+    import 螺旋語 as 語
+    from 基本.查 import 字的用處
+    if sum((c.isdigit() for c in 句)) < 4 or 句.count(' at ') != 2:
+        return []
+    行 = 基本.讀(句)
+    動 = 語.取欄(行, '動')
+    角 = [d for d in 語.取欄(行, '角') if 動 and d['號'] == 動[0]['號']]
+    數位 = {d['跟']: int(d['位']) for d in 語.取欄(行, '數') if d['位'].isdigit() and d['原字'][0].isdigit()}
+    快 = [d for d in 角 if d['角色'] == '量' and d['誰'] in 數位]
+    久 = [d for d in 角 if d['角色'] == '久' and d['誰'] in 數位]
+    if len(動) != 1 or len(快) != 2 or len(久) != 2 or (len(數位) != 4):
+        return []
+    甲, 乙 = (句.index(' at '), 句.rindex(' at '))
+    頭, 中 = (句[:甲], 句[甲:乙].rstrip(' ,'))
+    while '接著' in 字的用處(中.split()[-1]) or 中.endswith((' and', ' then', ',')):
+        中 = 中.rpartition(' ')[0].rstrip(' ,')
+    的 = f"the{頭[頭.index(' '):]}" if 頭.split()[0].lower() in ('a', 'an', 'the') else 頭 if any((d['位'] == '0' and d['型別'] == '人' for d in 語.取欄(行, '詞'))) else 頭[0].lower() + 頭[1:]
+    return [f'{頭}{中}.', f'Then {的}{句[乙:]}']
+
+def 幾個到一組(句: str) -> list:
+    import 基本
+    import 螺旋語 as 語
+    if ' to a' not in 句:
+        return []
+    行 = 基本.讀(句)
+    詞們 = {d['號']: d for d in 語.取欄(行, '詞')}
+    數們 = [d for d in 語.取欄(行, '數') if d['位']]
+    省 = [d for d in 數們 if d['怎麼跟'] == '省略' and d['原字'].isdigit()]
+    組 = [詞們[d['跟']] for d in 語.取欄(行, '數') if d['原字'] in ('a', 'an') and d['跟'] in 詞們 and 省 and (int(d['位']) == int(省[0]['位']) + len(省[0]['原字']) + 4)]
+    有 = [(d, 詞們[d['跟']]) for d in 數們 if d['跟'] in 詞們 and d['原字'].isdigit() and (詞們[d['跟']]['單複'] == '多')]
+    if len(省) != 1 or len(組) != 1 or len(有) != 1 or (len(語.取欄(行, '動')) != 1) or (int(有[0][0]['位']) > int(省[0]['位'])):
+        return []
+    if 句[int(省[0]['位']) + len(省[0]['原字']):].rstrip('. ') != f" to {句[int(省[0]['位']) + len(省[0]['原字']) + 4:].split(' ')[0]} {組[0]['原字']}":
+        return []
+    幾, 物 = 有[0]
+    頭句 = f"There are {幾['原字']} {物['原字']}." if int(幾['位']) <= 4 else 句[:int(省[0]['位'])].rstrip(' ,') + '.'
+    return [頭句, f"Each {組[0]['原字']} has {省[0]['原字']} {物['原字']}."]
+_非 = re.compile('^(?P<問>How [a-z]+) non-(?P<非>[a-z]+) (?P<物>[a-z]+) (?P<是>are|were) (?:there|left)(?P<尾>(?: in all| in total| altogether)?)\\?$')
+
+def 問先換(問: str) -> str:
+    return 會動(_非.sub('\\g<問> \\g<物> \\g<是> not \\g<非>?', 問))
+_動不動 = re.compile(f"^(?P<頭>(?:How [a-z]+|\\d+|[A-Za-z]+) (?P<物>[a-z]+)(?: in {字式('每一個')} [a-z]+)?)(?: still)? (?P<否>(?:do|does|did) not |(?:do|does|did)n't )?(?P<動>[a-z]+)(?P<點>[.?])$")
+
+def 會動(句: str) -> str:
+    import 載入
+    import 文法部件
+    from 詞形 import 動詞原形, 單
+    m = _動不動.match(句)
+    態 = 載入.表('常識/兩半.json')['會動'].get(動詞原形(m['動']) or m['動']) if m else None
+    if not 態 or '人' in 文法部件.型別(單(m['物'])):
+        return 句
+    是 = 'is' if 單(m['物']) == m['物'] else 'are'
+    return f"{m['頭']} {是} {('not ' if m['否'] else '')}{態}{m['點']}"
 
 def 各有一個(句: str) -> list:
     return 照句(句, tuple((列 for 列 in _列們 if 列[1] in (('{前} 1 {後}',), ('{前} {外} additional {外物寫}',)))))
@@ -40,7 +99,8 @@ def _是一個(後: str) -> bool:
 def 照句(句: str, 列們=()) -> list:
     import 單位換算
     import 拆兩句
-    from 詞形 import 單
+    import 文法部件
+    from 詞形 import 動詞原形, 單
     from 讀者寫行 import 數們
     for 式, 寫法 in 列們 or _列們:
         if not (m := re.match(式, 句)):
@@ -65,6 +125,10 @@ def 照句(句: str, 列們=()) -> list:
             補['甲後面'] = m['甲'][0].lower() + m['甲'][1:]
         if '盒' in m.groupdict():
             補['盒單'] = 單(m['盒'])
+            if m.groupdict().get('做') and {'錢', '度量', '時間'} & set(文法部件.型別(單(m['什麼']))):
+                continue
+            if m.groupdict().get('做') and (not (動詞原形(m['做']) or m['做'] in ('do', 'does', 'did'))):
+                continue
             if '什麼' in m.groupdict() and 補['盒單'] in 單位換算.時間單位():
                 continue
         if '裝' in m.groupdict():
@@ -79,6 +143,9 @@ def 照句(句: str, 列們=()) -> list:
                 continue
         if '乙' in m.groupdict() and '甲' in m.groupdict() and (' ' in m['甲']):
             補['甲後'] = m['甲'].split(' ', 1)[1]
+        if '一種' in m.groupdict() and 單(m['一物']) in {單(w) for w in re.findall('[a-z]+', m['前'])}:
+            補['是那樣'] = 'is' if 單(m['一物']) == m['一物'] else 'are'
+            寫法 = ('{前}', '{一幾} {一物} in each {盒單} {是那樣} {一樣}')
 
         def 塊(寫: str) -> list:
             出 = []

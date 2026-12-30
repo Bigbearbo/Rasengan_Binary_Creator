@@ -228,11 +228,16 @@ def 好幾種日租(文: str) -> bool:
     return len(re.findall(f'(?i)\\bcosts? (?:\\$ ?{_數}|{_數} dollars?) {_每()} {_時段}\\b', 文)) > 1
 
 def 先算(題: str, 問一題) -> str:
+    import 題文正規
+    if __import__('概念.行成事實_流進流出', fromlist=['x']).還有一條沒說多快(題文正規.切句(題) or []):
+        return ''
     if re.search('[\\u4e00-\\u9fff%:]', 題) or not re.search(f"(?i)\\b{_每()} (?:[a-z]+)|\\d+ {_時段}s\\b|/(?:min|h)|\\b{字式('每一個')}\\b|weekday", 題):
         return ''
+    from 概念 import 哪樣的價錢
     try:
         import 幾段路
-        return _先算(題, 問一題)
+        出 = _先算(題, 問一題)
+        return '' if 出 and 哪樣的價錢.題裡只要其中一樣(題) else 出
     except (_聽不懂, 幾段路.聽不懂):
         return ''
 

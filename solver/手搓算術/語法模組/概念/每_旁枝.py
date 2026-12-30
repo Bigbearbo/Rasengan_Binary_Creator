@@ -141,6 +141,8 @@ def 照題(題: str) -> tuple:
     *身, 問 = 題文正規.切句(題) or ['']
     if not re.search(f'(?i)\\b(?:{_每}|equally|evenly)\\b', ' '.join(身)):
         return (原題, [])
+    if __import__('概念.行成事實_流進流出', fromlist=['x']).還有一條沒說多快([*身, 問]):
+        return (原題, [])
     問 = _問裡的箱(re.sub('\\bacross (?:all )?(?:the )?(?=(?:[\\w-]+ )?[a-z]+s\\?$)', 'in the ', 問), 身)
     身 = [y for s in 身 for x in [str(a) for a, *_ in 一句講幾件.照句(s)] or [s] for y in 每樣各說(x)]
     身 = [y for i, s in enumerate(身) for y in 每排幾個(s, 身[:i] + 身[i + 1:])]

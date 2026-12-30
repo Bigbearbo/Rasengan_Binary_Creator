@@ -11,7 +11,7 @@ def _哪種快(看, f) -> str:
 def _是水(號: str, 看) -> bool:
     from 基本.查 import 用處的字
     字 = 看.叫(號).lower().split()
-    return bool(字) and 字[-1] in 用處的字('會流的東西')
+    return bool(字) and any((w in 用處的字('會流的東西') for w in (字[-1], *(字[-2:-1] if 字[-1] in 用處的字('快慢的名字') else ()))))
 
 def 在走的(號們: list, f, 看) -> list:
     水 = [x for x in 號們 if _是水(x, 看)]
@@ -64,6 +64,7 @@ def 換(事們: list, 要, 看) -> tuple:
     全知 = _都知道(知)
     問水 = _是水(要[3], 看)
     向們 = {x for f in 問的 if (x := _向(看, f))} or {'靜水' for f in 問的 if '靜水' in 看.角色(f).split('·')} or {x for f in 事們 if (f[0] == '做量' or (f in 走率 and _哪種快(看, f) == '靜水')) and (x := _向(看, f))}
+    向們 = 向們 or {x for f in 看.帳.事實 if f[0] == '做' and (x := _向(看, f))}
     if not 向們 and 水率:
         名 = 看.叫(水率[0][3]).lower().split()[-1]
         向們 = {'順流'} if 名 in 用處的字('順著流') else {'逆流'} if 名 in 用處的字('逆著流') else set()

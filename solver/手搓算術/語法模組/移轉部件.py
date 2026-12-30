@@ -181,7 +181,7 @@ class 句料(查行):
             return None
         受 = self.誰(號, '受')
         物們 = 受 if 受 and (v['原形'] == 'move' or 'transport' in self.據.get(號, '')) else [] if 受 else [x for x in self.誰(號, '主') if x != '空']
-        有數 = [n for x in 物們 for n in self.數.get(x, []) if n['怎麼跟'] in ('幾個', '其中') and n['值'] not in 沒說死]
+        有數 = [n for x in 物們 for n in self.數.get(x, []) if n['怎麼跟'] in ('幾個', '其中') and (n['值'] not in 沒說死 or (n['值'] in ('some', 'several') and n['怎麼跟'] == '幾個'))]
         return (物們[0], *兩頭[0], *兩頭[1]) if len(物們) == len(有數) == 1 and self.型別(物們[0]) not in ('時間', '度量', '錢') else None
 
     def 放著(self, 號) -> bool:

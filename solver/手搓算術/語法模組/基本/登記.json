@@ -819,6 +819,7 @@
    "全部",
    "所有",
    "全都",
+   "都",
    "all",
    "whole",
    "total",
@@ -1234,6 +1235,17 @@
    "same",
    "identical"
   ],
+  "跟前面同一種": [
+   "such"
+  ],
+  "跟誰一樣": [
+   "like"
+  ],
+  "叫種類的": [
+   "kind",
+   "type",
+   "sort"
+  ],
   "街上量路的": [
    "block"
   ],
@@ -1310,6 +1322,21 @@
    "pump",
    "supply",
    "deliver"
+  ],
+  "白白沒了": [
+   "lose",
+   "waste",
+   "leak",
+   "spill",
+   "drip",
+   "evaporate"
+  ],
+  "淨多出來": [
+   "add",
+   "gain",
+   "increase",
+   "rise",
+   "accumulate"
   ],
   "流進去": [
    "in"

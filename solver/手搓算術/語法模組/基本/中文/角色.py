@@ -765,12 +765,28 @@ def 倍多幾個(本):
         本.寫('數', g.倍[1], g.倍[0].字, g.倍[0].位, 主, '倍', '幾倍')
         本.用(g.倍[0], g.量, 本.看(g.起 - 1))
 
+def _都是各自(本, t) -> bool:
+    d = next((d for d in 本.動 if d.塊 is not None and d.k > t.k), None)
+    if not _含(表['每個都這麼多']['字'], t.字) or d is None or 本.小句(d.塊.k) != 本.小句(t.k) or (d.類 not in 表['每個都這麼多']['動作'].split()) or (not all((x.是('只數動作', '動', '情形') for x in 本.塊[t.k + 1:d.塊.k]))):
+        return False
+    角 = [x for x in 語.取欄(本.行, '角') if x['號'] == d.號]
+    主, 受 = ({x['誰'] for x in 角 if x['角色'] == 色} for 色 in ('主', '受'))
+    幾個 = {x['跟']: x['值'] for x in 語.取欄(本.行, '數')}
+    多 = len(主) > 1 or any((幾個.get(h, '1') not in ('0', '1', 'each', 'every') for h in 主)) or any((x['號'] in 主 and x['單複'] == '多' for x in 語.取欄(本.行, '代') if '單複' in x))
+    return 多 and (not any((x['角色'] in ('每', '共') for x in 角))) and any((h in 幾個 and (not h.startswith(('人', '一群人')) or not any((x.startswith(('人', '一群人', '代')) for x in 主))) for h in 受))
+
 def 各一份(本):
     每 = [g.每 for g in 本.組 if getattr(g, '說過每', False)]
     寫過 = set()
+    每的 = {x['跟'] for x in 語.取欄(本.行, '數') if x['值'] in ('each', 'every')}
     for t in 本.塊:
-        if t.k in 本.用過 or not (t.是('各') or t in 每):
+        if t.k not in 本.用過 and _含(表['每個都這麼多']['字'], t.字) and any((g.號 in 每的 and g.迄 < t.k and (本.小句(g.起) == 本.小句(t.k)) for g in 本.組)):
+            本.用(t)
+    for t in 本.塊:
+        if t.k in 本.用過 or not (t.是('各') or t in 每 or (都 := _都是各自(本, t))):
             continue
+        if not t.是('各') and t not in 每 and 都:
+            本.行[:] = [語.改(x, 級='各') if 語.種類(x) == '字' and 語.拆(x)[1]['號'] == f'字{t.k + 1}' else x for x in 本.行]
         同 = sorted((d for d in 本.動 if 本.小句(int(d.k + 0.5)) == 本.小句(t.k)), key=lambda d: d.k)
         d = next((d for d in 同 if d.k > t.k - 0.6), None) or (同[-1] if 同 and any((getattr(g, '每個都', None) is t for g in 本.組)) else None)
         if d is not None:

@@ -137,6 +137,21 @@ def 單位縮寫字(w: str) -> bool:
     import 尺寸句
     return w in ('kg', 'g', 'lb', 'oz') or bool(尺寸句._單位(w))
 
+def _是東西不是動作(t) -> bool:
+    import 詞形
+    from 詞網帳 import wn
+    文, w = (t.doc, t.text)
+    前, 後 = (文[t.i - 1], 文[t.i + 1] if t.i + 1 < len(文) else None)
+    沒動詞 = 前.text.lower() == 'the' and (not any((k.pos_ in ('VERB', 'AUX') for k in 文 if k.i != t.i)))
+    if not w.isalpha() or 後 is None or (not 沒動詞 and 前.text.lower() not in ('a', 'an', 'one', '1', 'each', 'every', 'another')) or (not wn.synsets(w, 'n')) or ((詞形.幹(w) or w) != w):
+        return False
+    if 前.text.lower() in ('each', 'every') and 前.i and (文[前.i - 1].tag_ == 'NNS' or 文[前.i - 1].text == ','):
+        return False
+    再 = 文[t.i + 2] if t.i + 2 < len(文) else None
+    if 後.tag_ == 'NNS' and t.pos_ in ('NOUN', 'ADJ', 'VERB') and ((詞形.查動詞(後.text) or {}).get('形') == '三') and (再 is None or 再.pos_ not in ('NOUN', 'PROPN', 'VERB', 'AUX')):
+        return True
+    return w.endswith('ing') and t.pos_ != 'NOUN' and (後.pos_ not in ('NOUN', 'PROPN', 'ADJ', 'NUM', 'DET', 'PRON'))
+
 def _換名字(原):
     from 文法部件 import 主型
     import 骨架
@@ -207,6 +222,9 @@ def _換名字(原):
             continue
         if w == 'leaves' and t.tag_ == 'NNS' and (t.i > 1) and 原[t.i - 1].text.isdigit() and (原[t.i - 2].tag_ in ('NN', 'NNP') or 主型(原[t.i - 2].text.lower()) == '車') and (t.i == 2 or 原[t.i - 3].pos_ == 'DET') and (t.i + 1 < len(原)) and (原[t.i + 1].pos_ in ('ADP', 'ADV', 'DET')):
             換[t.i] = 'goes'
+            continue
+        if t.i and w.islower() and _是東西不是動作(t):
+            換[t.i] = 'cup'
             continue
         if t.tag_ == 'VBG' and t.dep_ != 'amod' and t.i and (原[t.i - 1].pos_ == 'NUM') and (t.i + 1 < len(原)) and (原[t.i + 1].tag_ == 'NNS') and wn.synsets(f'{w}_{詞形.幹(原[t.i + 1].text) or 原[t.i + 1].text}', 'n'):
             換[t.i] = 'red'
@@ -408,6 +426,9 @@ def _兩個受詞(文):
             改[t.i], 性[t.i] = ((名.i, 'appos'), ('SYM', 'SYM'))
         if t.dep_ == 'dobj' and t.pos_ == 'PRON' and (物.dep_ == 'relcl') and 是人(t) and (文法部件.動型(文法部件._原(物.text))[0] == '交出去') and (not any((c.dep_ in ('dobj', 'dative') and c != t or c.text.lower() in ('to', 'that', 'which') for c in 物.children))):
             改[t.i] = (物.i, 'dative')
+        if t.dep_ == 'ROOT' and t.tag_ == 'NNS' and t.i and ((主 := 文[t.i - 1]).dep_ == 'compound') and (主.head == t) and (主.tag_ == 'NN') and (後 is not None) and (後.dep_ == 'det') and (後.head.dep_ in ('appos', 'dobj')) and (後.head.head == t) and 詞形.查動詞(詞形.幹(t.text.lower()) or ''):
+            性[t.i], 改[t.i], 改[主.i], 改[後.head.i] = (('VERB', 'VBZ'), (t.i, 'ROOT'), (t.i, 'nsubj'), (t.i, 'dobj'))
+            改.update({c.i: (主.i, c.dep_) for c in 文[:主.i] if 改.get(c.i, (c.head.i,))[0] == t.i})
         if t.pos_ == 'VERB' and t.dep_ in ('nsubj', 'dobj', 'pobj') and any((c.dep_ == 'det' and c.i < t.i for c in t.children)):
             改[t.i], 性[t.i] = ((t.head.i, t.dep_), ('NOUN', 'NN'))
         if t.tag_ == 'VBG' and t.pos_ == 'VERB' and (t.dep_ == 'pobj') and (物.text.lower() in ('after', 'before', 'while', 'by', 'without')):

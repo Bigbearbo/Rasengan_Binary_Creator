@@ -130,6 +130,8 @@ def _換(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
     if any((re.search('(?i)\\b(?:some|several|a few|many) (?:[a-z]+ )?[a-z]+s\\b', s) for s in 身)):
         return 題
+    if __import__('概念.行成事實_流進流出', fromlist=['x']).還有一條沒說多快([*身, 問]):
+        return 題
     import 分開說
     if any((分開說.每管好幾樣(s) for s in 身)):
         return 題

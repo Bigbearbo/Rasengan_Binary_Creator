@@ -73,16 +73,19 @@ def _先說有哪幾種(句: str, 描述: list) -> bool:
         return True
     return bool(後) and (not any((re.search('\\d', s) for s in 描述[:第]))) and (動(句) <= {'have'} | {w for s in 後 if re.search('\\d', s) for w in 動(s)})
 
-def _動到大小(行們: list, 問到: set, 描述: list=()) -> str:
+def _動到大小(行們: list, 問到: set, 描述: list=(), 現在: bool=False) -> str:
     if not any((isinstance(x, str) and x.startswith('(尺寸') for x in 行們)):
         return ''
     import 接基本行
     import 事實_尺寸
+    from . import 接和剪
     from 移轉字 import 得失
     水 = any((isinstance(x, str) and x.startswith('(尺寸') and (' 水深 ' in x) for x in 行們))
     for d in 語.取欄(行們, '丟'):
         if d['誰'] == 名 and 問到 & {詞形.幹(w) for w in re.findall('[a-z]+', d['丟的'].lower())} and any((水 and 得失(v['原形']) or 事實_尺寸.會改大小(v['原形']) for v in 語.取欄(接基本行.基本行(d['丟的']), '動'))):
             return d['丟的']
+    if 現在 and any((d['誰'] == 名 and 接和剪.剪掉一段(接基本行.基本行(d['丟的'])) for d in 語.取欄(行們, '丟'))):
+        return next((d['丟的'] for d in 語.取欄(行們, '丟') if d['誰'] == 名 and 接和剪.剪掉一段(接基本行.基本行(d['丟的']))))
     if any((isinstance(x, str) and x.startswith(('(切', '(佔', '(升降')) for x in 行們)):
         return ''
     from 詞網帳 import wn
@@ -192,7 +195,9 @@ def 可能動到(行們: list, 問底: list, 描述: list=()) -> str:
     問號 = {n['跟'] for n in 語.取欄(問底, '數') if n['值'] == 'x' and n['跟'] in 詞}
     問號 |= {r['誰'] for r in 語.取欄(問底, '角') if r.get('角色') == '內' and r.get('號') in 問號 and (r.get('誰') in 詞)}
     問的 = {詞形.幹(詞[h]['原形']) for h in 問號}
-    if (壞 := _動到大小(行們, {詞形.幹(d['原形']) for d in 詞.values() if d['型別'] != '人'}, 描述)):
+    from 基本.查 import 用處的字
+    現在 = not {d['原字'].lower() for d in 語.取欄(問底, '字')} & 用處的字('一開始')
+    if (壞 := _動到大小(行們, {詞形.幹(d['原形']) for d in 詞.values() if d['型別'] != '人'}, 描述, 現在)):
         return 壞
     import 接基本行
     from . import 多少沒說, 能丟嗎

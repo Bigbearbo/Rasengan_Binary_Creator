@@ -130,6 +130,8 @@ def 整包沒換成個數(q, 問, 表, r) -> str:
     身, 頭, 答 = (_身(q, 問), _問頭(問), _答(r))
     if not 頭 or 答 is None:
         return ''
+    if r.get('先讀一個'):
+        return ''
     用, 漏 = 連到(表)
     全 = _全部數(表)
     for n, 包, k, 物, i in _幾包幾個(身):

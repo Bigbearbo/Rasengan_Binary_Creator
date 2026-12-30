@@ -122,12 +122,13 @@ def 哪一句(描述們: list, 問句: str) -> tuple:
     if 全 and 物 and ((出 := _其餘幾個(描述們, 料們))[0] or (出 := _各不一樣(描述們, 料們, 物))[0]):
         return 出
     有數 = [any((n['值'][:1].isdigit() and n['跟'] == d['號'] for d in x['詞'] if d['原形'] == 物 for n in x['數'])) for x in 料們]
+    後來比 = [any((r['角色'] == '比' for x in 料們[k + 1:] for r in x['角'])) for k in range(len(料們))]
     for k, (句, 料) in enumerate(zip(描述們, 料們)):
         說過幾個 = any(有數[:k]) and (not any(有數[k + 1:])) or (有數[k] and any((_又來的(料, d) for d in 料['詞'] if d['原形'] == 物)))
         if 錢:
             不知 = {r['修'] for r in 料['修']} & {'unknown', 'unspecified', 'undisclosed'}
             if 不知 and any((d['情形'] == '發生' for d in 料['動'])):
                 return (句, '多少，題目明說不知道')
-        elif 物 and 全 and 說過幾個 and (那 := _沒寫數的那群(料, 物)) and _動到(料, 那) and (not _別人的事(料, 問)):
+        elif 物 and 全 and 說過幾個 and (not 後來比[k]) and (那 := _沒寫數的那群(料, 物)) and _動到(料, 那) and (not _別人的事(料, 問)):
             return (句, f"{那['原字']} 動了幾個，題目沒說")
     return ('', '')

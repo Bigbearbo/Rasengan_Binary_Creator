@@ -29,6 +29,13 @@ def _換了沒說多快(身們: list, 問: str) -> str:
             return '後來換成另一種快慢，題目沒說多快'
     return ''
 
+def 沒說比例尺(身們: list, 問: str) -> str:
+    身 = ' '.join(身們).lower()
+    if not re.search('\\b(?:real|actual|actually|in real life)\\b', 問.lower()) or not re.search('\\bon (?:a|an|the) (?:[a-z]+ )?(?:map|drawing|blueprint|plan)\\b', 身):
+        return ''
+    說過 = re.search('\\b(?:scale|represents?|stands? for|equals?|corresponds?|for every|every|each|times)\\b|\\d ?: ?\\d|=', 身)
+    return '' if 說過 or len(re.findall('\\d+(?:\\.\\d+)?', 身)) > 1 else '圖上一段是真的多長，題目沒說'
+
 def 缺什麼(題: str) -> str:
     if not 題 or not 題.isascii():
         return ''

@@ -578,8 +578,8 @@ def _算(題: str) -> tuple:
         if not _有('一樣分', 題) and 份們:
             return (None, '')
         總, 幾 = (_一共(問的, 份們, 個們, 用), _一共(每, 份們, 個們, 用))
-        from .認角色 import 只分一部分
-        分一部分 = 只分一部分(題)
+        from .認角色 import 分的那幾個, 只分一部分
+        分一部分 = 只分一部分(題) or 分的那幾個(題)
         得, 怎麼 = (None if 總 is None or not 幾 or 分一部分 else 總 / 幾, '一共 ÷ 幾份')
     else:
         return (None, '')

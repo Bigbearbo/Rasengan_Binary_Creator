@@ -95,7 +95,7 @@ def _哪種(這: _句, k: int, 方格: bool) -> tuple:
         return ('旁', '')
     if 類 == '長度':
         塊 = 這.後面(k, '立體', 3)
-        if 塊 is None and 這.有('邊長'):
+        if 塊 is None and (這.有('邊長') or ((前 := 這.前面(k, '立體')) is not None and k - 前 <= 3)):
             塊 = 這.前面(k, '立體')
             塊 = 塊 if 塊 is not None else 這.後面(k, '立體', 9)
         return ('小' if 這.好幾個(塊) else '長', 單) if 塊 is not None else ('', '')

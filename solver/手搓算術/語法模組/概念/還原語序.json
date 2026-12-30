@@ -102,6 +102,34 @@
  ],
  "寫法": [
   [
+   "\\b((?:An?|The) )([a-z]+(?: [a-z]+)?) ([a-z]+) (at (?:\\d+(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?) [a-z]+ per [a-z]+ for (?:\\d+(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?) [a-z]+),? and (?:then )?(at (?:\\d+(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?) [a-z]+ per [a-z]+ for )(?:another )?((?:\\d+(?:\\.\\d+)?|[a-z]+(?:-[a-z]+)?) [a-z]+)\\.",
+   "\\1\\2 \\3 \\4. The \\2 \\3 \\5\\6."
+  ],
+  [
+   "\\bat an? still[- ]water speed of (\\d+(?:\\.\\d+)? ?(?:[a-z]+ per [a-z]+|km/h|m/s|mph|kph))",
+   "at \\1 in still water"
+  ],
+  [
+   ", then (for \\d+(?:\\.\\d+)? [a-z]+ at )",
+   " and then \\1"
+  ],
+  [
+   "\\b(has|have|had|holds|contains) (\\d+(?:\\.\\d+)?) ([a-z]+) more than\\b",
+   "\\1 \\2 more \\3 than"
+  ],
+  [
+   "\\b(has|have|had|holds|contains) (\\d+(?:\\.\\d+)?) ([a-z]+) (?:less|fewer) than\\b",
+   "\\1 \\2 fewer \\3 than"
+  ],
+  [
+   "\\b([A-Z][a-z]+) ([a-z]+ at [^.]*?) (?:towards?|to meet) ([A-Z][a-z]+)(?:\\.|,? (?:and|while)) \\3 ([a-z]+ at [^.]*?) (?:towards?|to meet) \\1\\.",
+   "\\1 \\2. \\3 \\4. They travel toward each other."
+  ],
+  [
+   "\\banother (piece|section|strip|segment|length) of (?=\\d)",
+   "a \\1 of "
+  ],
+  [
    "\\bEvery (?:single |last )?one of (?!them\\b)",
    "Each of "
   ],

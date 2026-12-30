@@ -217,6 +217,9 @@ def _哪種不同(身, 問, 表, r) -> str:
                 continue
             if 序列 and any(({a, p} <= set(g) for p in 修 for g in 份與整體._詞['互斥_點名'].values())):
                 continue
+            from 概念.行成事實_相似 import 集 as 相似字
+            if a in 相似字['大的'] | 相似字['小的'] and {*字} & (相似字['形狀一樣'] | 相似字['放大'] | 相似字['縮小']):
+                continue
             from 概念 import 一列數第幾個
             if 一列數第幾個.說得出那格(' '.join([*身, 問])) == str(r.get('答')):
                 continue

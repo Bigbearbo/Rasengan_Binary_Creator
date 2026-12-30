@@ -1,0 +1,23 @@
+{
+ "說明": "概念/給到一樣多.py 的說法表：做到（until、so that…）兩邊一樣多。接＝把後半接上來的字；齊＝後半在說兩邊一樣多；齊於＝後半在說 他 跟 某人 一樣多。多一種說法加一行。視窗opus7號 12-30",
+ "代": {
+  "〈一樣〉": "(?:(?:exactly |precisely )?(?:the same|equal|an equal|an identical|identical|matching)(?: (?:number|amount|quantity|count|total)s?)?)",
+  "〈兩邊〉": "(?:they|both(?: of them| [a-z]+)?|the two(?: of them| [a-z]+)?|each(?: of them| [a-z]+)?|everyone|everybody|〈名〉 and 〈名〉|the [a-z]+s|(?:the )?(?:two|both) (?:of )?(?:the )?[a-z]+)",
+  "〈名〉": "[A-Z][a-z]+",
+  "〈副〉": "(?:both |each |all |now |then |will |would |can |finally |end up |do )*",
+  "〈有〉": "(?:have|has|had|having|hold|holds|held|contain|contains|contained|own|owns|get|gets|got)",
+  "〈是〉": "(?:are|is|were|was|be|become|becomes|became)",
+  "〈物〉": "(?: of (?:the )?(?P<物>[a-z]+(?: [a-z]+)?))?",
+  "〈每〉": "(?: each| as each other| as one another| now)*"
+ },
+ "接": "(?:until|till|so that|such that|in order that|so)",
+ "齊": [
+  "〈兩邊〉 〈副〉〈有〉 〈一樣〉〈物〉〈每〉",
+  "〈兩邊〉 〈副〉〈有〉 (?:equally many|just as many) (?P<物二>[a-z]+)〈每〉",
+  "〈兩邊〉 〈副〉〈是〉 (?:〈副〉)?(?:even|equal|the same|the same size|equal in (?:number|size|amount)|of equal size)",
+  "(?:their|the)(?: two)? (?:numbers|amounts|totals|counts|shares|collections|piles|classes)(?: of [a-z]+)? 〈是〉 (?:now )?(?:even|equal|the same)",
+  "there 〈是〉 〈一樣〉〈物〉 (?:in|on) (?:each|both|the two)(?: of them| [a-z]+)?"
+ ],
+ "弄成": "(?:to make|making|and makes?|and made|which makes|which made) (?:their|the|both|them)(?: two)?(?: numbers| amounts| totals| counts| shares| collections| piles)?(?: of [a-z]+)? (?:even|equal|the same)",
+ "齊於": "(?P<誰>he|she|it|they|〈名〉) 〈副〉〈有〉 (?:just |exactly )?(?:as (?:many|much)(?: (?P<物>[a-z]+))? as|the same (?:number|amount)(?: of (?P<物二>[a-z]+))? as) (?P<跟>[A-Z][a-z]+|(?:his|her|the|box|bag|jar) [A-Za-z]+)(?: (?:has|have|had|does|did))?"
+}

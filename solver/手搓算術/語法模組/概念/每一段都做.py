@@ -29,7 +29,7 @@ def _自己成一件(半: str) -> bool:
     動, 角 = ([d for d in 語.取欄(行, '動') if d['位']], 語.取欄(行, '角'))
     位 = {d['號']: int(d['位']) for 種 in ('詞', '代') for d in 語.取欄(行, 種) if d['位']}
     做的 = [r for r in 角 if 動 and r['號'] == 動[0]['號'] and (r['角色'] in ('主', '受')) and (r['誰'] in 位)]
-    return len(動) == 1 and (not any((r['角色'] in ('時', '久', '每') for r in 角))) and any((位[r['誰']] < int(動[0]['位']) for r in 做的)) and (len([n for n in 語.取欄(行, '數') if re.fullmatch('\\d+', n['值'])]) == 1)
+    return len(動) == 1 and (not any((r['角色'] in ('時', '久', '每') for r in 角))) and any((位[r['誰']] < int(動[0]['位']) for r in 做的)) and (len([n for n in 語.取欄(行, '數') if re.fullmatch('\\d+', n['值']) and (not 查.數是(n, '一個'))]) == 1)
 
 def 拆(句: str) -> list:
     import 基本

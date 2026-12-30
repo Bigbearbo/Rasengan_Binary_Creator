@@ -1,6 +1,14 @@
 {
- "說明": "un 的一對一對，從詞網（WordNet）查出來的，只記不帶 un 的那個字：sold＝sold／unsold（；視窗opus12號）。做過的：做了／還沒做，沒有中間，問另一半用減的；樣子：happy／unhappy，嚴格說中間還有不快樂也不難過的，題目通常當成兩半；動作：反過來做一次就還原，wrap／unwrap。under、unit、until 這種只是剛好 un 開頭的不在裡面。",
+ "說明": "un 的一對一對，從詞網（WordNet）查出來的，只記不帶 un 的那個字：sold＝sold／unsold（；視窗opus12號）。做過的：做了／還沒做，沒有中間，問另一半用減的；樣子：happy／unhappy，嚴格說中間還有不快樂也不難過的，題目通常當成兩半；動作：反過來做一次就還原，wrap／unwrap。under、unit、until 這種只是剛好 un 開頭的不在裡面。cracked 那一排八個字詞網沒收，平常題目會說 uncracked、uneaten，手加的（視窗opus9號 12-30）。",
  "做過的": [
+  "bruised",
+  "burned",
+  "chipped",
+  "cracked",
+  "eaten",
+  "peeled",
+  "scratched",
+  "torn",
   "abated",
   "abridged",
   "abused",

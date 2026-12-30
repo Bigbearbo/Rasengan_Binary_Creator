@@ -48,7 +48,7 @@ def 讀(句: str, 底=None) -> list:
     import 拔問
     import 先算再問
     import 螺旋語 as 語
-    from . import 塗掉幾成
+    from . import 哪樣的價錢, 塗掉幾成
     表, 出 = (字表(), [])
     文 = ' '.join(先算再問.句們(句))
     if 塗掉幾成.塗(句, 底)[1] and (not 句.rstrip().endswith('?')):
@@ -79,6 +79,7 @@ def 讀(句: str, 底=None) -> list:
             return [語.行('不懂', 我, '一段裡兩筆錢，或是會少掉的', '')]
         if 每 and (not 問):
             出.append(語.行('每次', 寫, 每, 誰, *數位))
+            出 += [語.行('說價', 寫, '每' + 每, 樣, *數位)] if (樣 := (哪樣的價錢.價是誰的(底, int(數位[1])) or 哪樣的價錢.人的(底, int(數位[1])))) else []
             出 += [語.行('存進來', 寫, '', '')] if 表['存進來'].search(段) else []
         elif 問 or (表['共到'].search(段) and (not 有每)) or 表['至多'].search(段) or (表['一共'].search(段) and (not 表['固定'].search(段))):
             出.append(語.行('共到', 寫, '至多' if 表['至多'].search(段) else '剛好', 誰, *數位))
@@ -99,6 +100,7 @@ def 讀(句: str, 底=None) -> list:
                 continue
             什麼 = _單(前字[1])
         出.append(語.行('來幾次', m[1], 什麼, 誰, m[1], str(m.start(1))))
+        出 += [語.行('說量', m[1], 樣, m[1], str(m.start(1)))] if (樣 := (哪樣的價錢.量的是什麼(底, m.start(1)) or (哪樣的價錢.人的(底) if 問 else ''))) else []
     return 出
 
 class _不會(ValueError):
@@ -106,7 +108,10 @@ class _不會(ValueError):
 
 def 補(行們: list, 回條們=()) -> list:
     import 螺旋語 as 語
+    from . import 哪樣的價錢
     try:
+        if 哪樣的價錢.只要其中一樣(*([d['什麼'] for d in 語.取欄(行們, k)] for k in ('說價', '說量'))):
+            raise _不會('兩樣東西各有各的價錢，不是固定一筆加上每次一樣多')
         值, 怎 = _算(*(語.取欄(行們, k) for k in ('每次', '固定', '共到', '來幾次')), 語.取欄(行們, '求固每')[0], bool(語.取(行們, '手上有')), bool(語.取(行們, '存進來')))
     except _不會 as e:
         return [語.行('不懂', 我, str(e), '')]

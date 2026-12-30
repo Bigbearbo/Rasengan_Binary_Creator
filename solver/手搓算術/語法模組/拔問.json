@@ -355,6 +355,38 @@
   [
    "^(?:Count|Tally)(?: up)? (?:(?:all|only) the |the |all )(?P<物>(?!number of\\b|total number of\\b|combined number of\\b|money\\b|cash\\b|change\\b)[^?.]+)\\.$",
    "How many {物} are there?"
+  ],
+  [
+   "^(?:After|In) how many (?P<單位>seconds|minutes|hours|days) (?:do|does|will|would|did) they (?:meet|catch up)(?: (?:each other|up))?\\?$",
+   "How many {單位} does it take for them to meet?"
+  ],
+  [
+   "^(?:From (?:that moment|then|now), )?[Hh]ow many (?P<單位>seconds|minutes|hours|days) (?:(?:is it |will it be |does it take |will it take )?(?:until|before)) they (?:meet|catch up)(?: (?:each other|up))?\\?$",
+   "How many {單位} does it take for them to meet?"
+  ],
+  [
+   "^When (?:do|will) they (?:meet|catch up),? in (?P<單位>seconds|minutes|hours|days)(?: after (?:departure|starting|leaving|they start|they leave))?\\?$",
+   "How many {單位} does it take for them to meet?"
+  ],
+  [
+   "^How (?:many dollars|much money|much) (?:does|did|will) (?P<誰>the [a-z]+|[A-Z][a-z]+|he|she|they) (?:get|receive) back\\?$",
+   "How much change does {誰} get?"
+  ],
+  [
+   "^How long,? in (?P<單位>seconds|minutes|hours|days),? (?:(?:does it take |will it take )?(?:for them to |until they |before they ))(?:meet|catch up)(?: (?:each other|up))?\\?$",
+   "How many {單位} does it take for them to meet?"
+  ],
+  [
+   "^(?:What (?:is|was)) (?:the|its|his|her|their) (?:constant |steady )?(?:speed|rate of travel|travel rate|velocity) in (?P<距>[a-z]+) per (?P<時>[a-z]+)[.?]$",
+   "How many {距} per {時} does it travel?"
+  ],
+  [
+   "^(?:What (?:is|was)) (?P<誰>the [a-z]+|[A-Z][a-z]+)'s (?:constant |steady )?(?:speed|rate of travel|travel rate|velocity) in (?P<距>[a-z]+) per (?P<時>[a-z]+)[.?]$",
+   "How many {距} per {時} does {誰} travel?"
+  ],
+  [
+   "^(?:What (?:is|was)) the (?:constant |steady )?(?:speed|rate of travel|travel rate|velocity) of (?P<誰>the [a-z]+|[A-Z][a-z]+) in (?P<距>[a-z]+) per (?P<時>[a-z]+)[.?]$",
+   "How many {距} per {時} does {誰} travel?"
   ]
  ],
  "問是什麼": [

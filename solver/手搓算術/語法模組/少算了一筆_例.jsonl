@@ -695,3 +695,176 @@
 {"類": "每份·做了幾盒", "題目": "A hall has 4 tables. Each table seats 6 guests. The staff ordered 5 tables. How many guests can be seated in all?", "標": "54", "答得出": 1, "來源": ""}
 {"類": "每份·做了幾盒", "題目": "The first class needs 4 packs. The second class needs 2 packs. Each pack has 6 pens. How many pens are needed in all?", "標": "36", "答得出": 1, "來源": ""}
 {"類": "每份·做了幾盒", "題目": "Ann visits 4 farms. Ben visits 5 farms. Each farm has 5 barns. How many barns do they visit in all?", "標": "45", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A red ribbon costs 5 dollars a foot and a blue ribbon costs 3 dollars a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Red ribbon costs 5 dollars per foot and blue ribbon costs 3 dollars per foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Rice costs 5 dollars a pound and beans cost 3 dollars a pound. How much do 12 pounds of beans cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Red pens cost 5 dollars each and blue pens cost 3 dollars each. How much do 12 blue pens cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A red pen costs 5 dollars and a blue pen costs 3 dollars. How much do 12 blue pens cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Red ribbon costs 5 dollars a foot. Blue ribbon costs 3 dollars a foot. Tom buys 12 feet of blue ribbon. How much does he pay?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Red ribbon costs 5 dollars a foot. Blue ribbon costs 3 dollars a foot. Tom buys 8 feet of red ribbon and 12 feet of blue ribbon. How much does he pay?", "標": "76", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Hot tea costs 5 dollars a cup and iced tea costs 3 dollars a cup. How much do 12 cups of iced tea cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A tour costs 12 dollars per person and the guide costs 3 dollars per person. How much do 4 people pay?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A poster costs 7 dollars plus a 2-dollar printing fee per poster. How much do 4 posters cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A plumber charges a flat fee of 45 dollars plus 20 dollars per hour. How much does he charge for 6 hours?", "標": "165", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Red ribbon costs 5 dollars a foot and blue ribbon costs 3 dollars a foot. How much do 12 feet of red ribbon cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Red ribbon costs 5 dollars a foot and blue ribbon costs 3 dollars a foot. How much more do 12 feet of red ribbon cost than 12 feet of blue ribbon?", "標": "24", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A climbing loft charges a 30-dollar monthly pass plus 4 dollars per visit. Tessa visits 4 times in April. What is her total cost for April in dollars?", "標": "46", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A phone plan has a monthly fee of 20 dollars plus 3 dollars per gigabyte. Ann uses 4 gigabytes. How much does Ann pay?", "標": "32", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Green grapes cost 2 dollars a pound and red grapes cost 3 dollars a pound. How much do 6 pounds of green grapes and 6 pounds of red grapes cost?", "標": "30", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Milk costs 1 dollar a cup and juice costs 4 dollars a cup. How much does 1 cup of milk cost?", "標": "1", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Milk costs 1 dollar a cup and juice costs 4 dollars a cup. How much do 3 cups of tea cost?", "標": "拒", "答得出": 0, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Milk costs 1 dollar a cup and juice costs 4 dollars a cup. How much more do 3 cups of juice cost than 3 cups of milk?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Milk costs 1 dollar a cup and juice costs 4 dollars a cup. How much more do 3 cups of juice cost than 2 cups of milk?", "標": "10", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Milk costs 1 dollar a cup and juice costs 4 dollars a cup. How much more does a cup of juice cost than a cup of milk?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A bowl costs 7 dollars and a mug costs 4 dollars. Tom buys 3 bowls and 2 mugs. How much more does a bowl cost than a mug?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A bowl costs 7 dollars and a mug costs 4 dollars. How much more do 3 bowls cost than 2 mugs?", "標": "13", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "The rope is 7 meters long. The string is 3 meters long. How long is the rope?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "Tom has 7 pens. Ann has 3 pens. How many pens does Tom have?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "A pen costs 7 dollars. A book costs 3 dollars. How much does a pen cost?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "Tom is 7 years old. Ann is 3 years old. How old is Tom?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "The red box weighs 7 pounds. The blue box weighs 3 pounds. How much does the red box weigh?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "The trip took 7 hours. The meeting took 3 hours. How long was the trip?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "The tower is 7 feet tall. The fence is 3 feet tall. How tall is the tower?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "A pool is 9 feet deep and 20 feet long. How deep is the pool?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "A pool is 9 feet deep and 20 feet long. How long is the pool?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "A well is 9 feet deep. It is 3 feet wide. How deep is the well?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "The rope is 7 meters long. The string is 3 meters long. How much longer is the rope than the string?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "The rope is 7 meters long. The string is 3 meters long. How long are they together?", "標": "10", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "A bird is 7 meters high. It climbs 3 meters. How high is the bird?", "標": "10", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "A diver is 7 meters deep. He rises 3 meters. How deep is the diver?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "A rope is 7 meters long. Tom cuts off 3 meters. How long is the rope?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "多說的數用不到", "題目": "The rope is 7 meters long. The string is 3 meters shorter. How long is the string?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I have 5 coins in my left pocket and 3 coins in my right pocket. How many coins do I have?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "Tom has 5 coins in his left pocket and 3 coins in his right pocket. How many coins does he have?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I have 5 pens and 3 pencils. How many things do I have?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I have 5 red pens and 3 blue pens. How many pens do I have?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I had 5 pens. I gave 2 pens to Ann. How many pens do I have now?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "You have 5 coins in your left pocket and 3 coins in your right pocket. How many coins do you have?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "We picked 5 apples in the morning and 3 apples in the afternoon. How many apples did we pick?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "My brother has 5 pens. I have 3 pens. How many pens do we have in all?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "My brother has 5 pens. I have 3 pens. How many more pens does my brother have than I do?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I read 5 pages a day. How many pages do I read in 3 days?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "You had 5 pens. You gave 2 pens to Ann. How many pens do you have now?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "You have 5 pens. You give 2 pens to Ann. How many pens do you have now?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "You have 5 pens. You give Ann 2 pens. How many pens do you have left?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "You have 5 pens. Ann gives you 2 pens. How many pens do you have now?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "You have 5 coins in your left pocket and 3 coins in your right pocket. How many coins do you have?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I go to the store and buy 3 pens. My sister gives me 6 pens. How many pens do I have now?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "My brother and I have 12 pens. I have 5 pens. How many pens does my brother have?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I have 20 cards. I buy 5 cards. How many cards do I have?", "標": "25", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "My dad is 40 years old. He is 4 times as old as I am. How old am I?", "標": "10", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I read 5 pages a day and my sister reads 7 pages a day. How many more pages does she read than I do in 3 days?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "You have 12 cookies and 4 friends. You give each friend the same number of cookies. How many cookies does each friend get?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "Ann buys 3 pens and I buy 5 pens. How many pens do we buy in all?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I am 8 years old. My sister is 4 years younger than me. How old is my sister?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "Tom has 3 boxes. Each box holds 4 pens. How many pens can you put in the boxes?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I am 8 years old. How old will I be in 3 years?", "標": "11", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "My mom gave me 10 dollars. I spent 5 dollars. How many dollars do I have left?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I have 3 pens. My sister has some pens. How many pens does my sister have?", "標": "拒", "答得出": 0, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Red ribbon costs 5 dollars a foot and blue ribbon costs 3 dollars a foot. How much do 12 feet of ribbon cost?", "標": "拒", "答得出": 0, "來源": ""}
+{"類": "用我和你說", "題目": "I had 9 stamps. I found 3 more stamps. How many stamps do I have now?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I run 5 miles every day. How many miles do I run in 6 days?", "標": "30", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I have 8 candies. I eat 2 candies a day. How many candies do I have left after 3 days?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "My garden has 8 roses and 6 tulips. How many flowers are in my garden?", "標": "14", "答得出": 1, "來源": ""}
+{"類": "用我和你說", "題目": "I drive at 20 miles per hour for 2 hours. How far do I drive?", "標": "40", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "The Smith family has 12 pens. They gave 4 pens to Ann. How many pens do they have now?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "The family has 12 pens. They gave 4 pens to Ann. How many pens do they have now?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "The team has 12 balls. They gave 4 balls to Ann. How many balls do they have now?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "The class has 12 pens. It gave 4 pens to Ann. How many pens does it have now?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "The Smith family has 12 pens. The family gave 4 pens to Ann. How many pens does the family have now?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "The kids have 12 pens. The kids gave 4 pens to Ann. How many pens do the kids have now?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "The Smiths have 12 pens. Ann gave them 4 pens. How many pens do they have now?", "標": "16", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "The team has 12 balls. Ann gave them 4 balls. How many balls do they have now?", "標": "16", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "The band sold 12 shirts on Monday. They sold 6 shirts on Tuesday. How many shirts did they sell in all?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "The team has 12 balls. Ann has 4 balls. How many balls do they have in all?", "標": "16", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "The team has 4 players. Each player has 5 balls. How many balls do they have in all?", "標": "20", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "Tom and Ann have 12 pens. They gave 5 pens to the class. How many pens do they have now?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "The kids gave 5 pens to the class. The class had 0 pens. How many pens does the class have now?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "We have 12 pens. We gave 4 pens to Ann. How many pens do we have now?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "We have 12 pens. Ann gave us 4 pens. How many pens do we have now?", "標": "16", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "Our team has 12 balls. We gave Ann 4 balls. How many balls do we have left?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "We picked 5 apples in the morning and 3 apples in the afternoon. How many apples did we pick?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "We have 7 cats. Our neighbor Ann has 5 cats. How many cats do we have in all?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "My sister and I have 12 pens. We gave 3 pens to Ann. How many pens do we have now?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "一群人用 they", "題目": "We had 12 eggs in our fridge. We used 3 of them. How many eggs do we have now?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "After giving 9 to his aunt, Lee had 36 stamps left. He shares the 36 stamps equally among 9 kids. How many stamps does each kid get?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Lee had 36 stamps left. He shares the 36 stamps equally among 9 kids. How many stamps does each kid get?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Lee gave 9 stamps to his aunt. He had 36 stamps left. He shares them equally among 9 kids. How many stamps does each kid get?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Lee had 45 stamps. After giving 9 to his aunt, he shares the 36 stamps equally among 9 kids. How many stamps does each kid get?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Pam has 12 red pens and 8 blue pens. She shares the pens equally among 4 kids. How many pens does each kid get?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Pam has 12 red pens and 8 blue pens. She shares the 12 red pens equally among 4 kids. How many red pens does each kid get?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Mom shares 20 grapes equally among 4 kids. How many does each kid get?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Mom shares 20 grapes equally among 4 kids. How many did each kid get?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Mom shares 20 grapes equally among 4 kids. How many will each kid get?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Mom shares 20 grapes equally among 4 kids. How many should each kid get?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Mom shares 20 grapes equally among 4 kids. How many cookies does each kid get?", "標": "拒", "答得出": 0, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Tom splits 20 pens evenly between 4 friends. How many does each friend get?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Ann has 40 pencils. She gives 16 to Ben and splits the rest equally among 4 friends. How many does each friend get?", "標": "6", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "After giving 9 to his aunt, Lee had 36 stamps left. He shares the 36 stamps equally among 9 kids. How many does each kid get?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "A teacher divides 30 markers evenly among 6 tables. How many are on each table?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "分的就是這幾個", "題目": "Two friends share 5 cookies equally. How many whole cookies does each get?", "標": "2", "答得出": 1, "來源": ""}
+{"類": "一組幾個不要被 each 擋", "題目": "A gardener plants 13 rows of tomato plants with 8 plants in each row. How many tomato plants are there?", "標": "104", "答得出": 1, "來源": ""}
+{"類": "一組幾個不要被 each 擋", "題目": "There are 7 rows of orange cones with nine cones in every row. How many cones are there?", "標": "63", "答得出": 1, "來源": ""}
+{"類": "一組幾個不要被 each 擋", "題目": "Tom filled 3 boxes with 4 marbles each. How many marbles did Tom use?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "一組幾個不要被 each 擋", "題目": "Mia fills 3 cups with 250 milliliters of water each. How many milliliters of water does she use?", "標": "750", "答得出": 1, "來源": ""}
+{"類": "一組幾個不要被 each 擋", "題目": "There are 13 rows of tomato plants with 8 plants in each row. How many plants are there in all?", "標": "104", "答得出": 1, "來源": ""}
+{"類": "一組幾個不要被 each 擋", "題目": "Tom filled 3 boxes with 4 marbles each. How many marbles are in the boxes?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "一組幾個不要被 each 擋", "題目": "There are 8 packs of 6 batteries. One battery in each pack is dead. How many batteries work?", "標": "40", "答得出": 0, "來源": ""}
+{"類": "一組幾個不要被 each 擋", "題目": "There are 8 packs with 6 batteries in each pack. One battery in each pack is dead. How many batteries work?", "標": "40", "答得出": 0, "來源": ""}
+{"類": "幾個到一盒", "題目": "42 eggs are packed 6 to a box. How many boxes are there?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "幾個到一盒", "題目": "The 42 eggs are packed 6 to a box. How many boxes are needed?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "幾個到一盒", "題目": "Paul packs 42 eggs 6 to a box. How many boxes does he use?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "幾個到一盒", "題目": "Eggs are packed 6 to a box. There are 7 boxes. How many eggs are there?", "標": "42", "答得出": 1, "來源": ""}
+{"類": "幾個到一盒", "題目": "36 kids sit 4 to a table. How many tables are there?", "標": "9", "答得出": 1, "來源": ""}
+{"類": "幾個到一盒", "題目": "40 books are stacked 8 to a pile. How many piles are there?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "幾個到一盒", "題目": "12 pens were sold 3 to a customer. How many customers were there?", "標": "4", "答得出": 1, "來源": ""}
+{"類": "幾個到一盒", "題目": "24 pills are packed 3 to a bag. How many bags are used?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "幾個到一盒", "題目": "Mia had 20 cards. She gave 5 cards to a friend. How many cards does she have now?", "標": "15", "答得出": 1, "來源": ""}
+{"類": "幾個到一盒", "題目": "18 players are assigned 6 to a team. How many teams are there?", "標": "3", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue ribbon is 3 dollars a foot and red ribbon is 5 dollars a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue ribbon is 3 dollars a foot and red ribbon is 5 dollars a foot. How much do 12 feet of red ribbon cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue ribbon costs 3 dollars a foot and red ribbon is 5 dollars a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Silk costs 3 dollars a yard and cotton costs 5 dollars a yard. How much do 12 yards of cotton cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue rope sells for 3 dollars a foot and red rope sells for 5 dollars a foot. How much do 12 feet of blue rope cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue rope sells for 3 dollars a foot and red rope sells for 5 dollars a foot. How much do 12 feet of red rope cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A shop sells blue ribbon for 3 dollars a foot and red ribbon for 5 dollars a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A shop sells blue ribbon for 3 dollars a foot and red ribbon for 5 dollars a foot. How much do 12 feet of red ribbon cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Apples are 2 dollars a pound and pears are 3 dollars a pound. How much do 4 pounds of apples cost?", "標": "8", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Apples are 2 dollars a pound and pears are 3 dollars a pound. How much do 4 pounds of apples and 3 pounds of pears cost?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A taxi charges 5 dollars plus 3 dollars a mile. How much does a 7-mile ride cost?", "標": "26", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "A pen is 2 dollars and a cap is 5 dollars. How much do 6 pens cost?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue ribbon costs 3 dollars a foot. Red ribbon costs 5 dollars a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue ribbon costs 3 dollars a foot. Red ribbon costs 5 dollars a foot. How much do 12 feet of red ribbon cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue rope costs 3 dollars a foot. Red rope costs 5 dollars a foot. How much do 12 feet of blue rope cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue rope costs 3 dollars per foot. Red rope costs 5 dollars per foot. How much do 12 feet of red rope cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Apples cost 2 dollars a pound. Pears cost 3 dollars a pound. How much do 4 pounds of apples and 3 pounds of pears cost?", "標": "17", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Apples are 2 dollars a pound and pears are 3 dollars a pound. Ann buys 5 pounds of apples and 4 pounds of pears. How much does she pay?", "標": "22", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Ann earns 4 dollars an hour and Ben earns 6 dollars an hour. How much does Ann earn in 3 hours?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Apples are 2 dollars a pound and pears are 3 dollars a pound. How much more does a pound of pears cost than a pound of apples?", "標": "1", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Apples are 2 dollars a pound and pears are 3 dollars a pound. How much do 4 pounds of grapes cost?", "標": "拒", "答得出": 0, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Ann earns 4 dollars an hour. Ben earns 6 dollars an hour. How much does Ben earn in 3 hours?", "標": "18", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Ann earns 4 dollars an hour and Ben earns 6 dollars an hour. How much do they earn in all in 3 hours?", "標": "30", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Ann earns 4 dollars an hour and Ben earns 6 dollars an hour. How much do Ann and Ben earn together in 3 hours?", "標": "30", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "The plumber charges 40 dollars an hour and the painter charges 30 dollars an hour. How much does the plumber charge for 3 hours?", "標": "120", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "The plumber charges 50 dollars plus 40 dollars an hour. How much does the plumber charge for 3 hours?", "標": "170", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Ann reads 4 pages an hour and Ben reads 6 pages an hour. How many pages does Ann read in 3 hours?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Ann saves 5 dollars a week and Ben saves 8 dollars a week. How much does Ben save in 5 weeks?", "標": "40", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Ann had 20 dollars. She saves 4 dollars a week. How much does Ann have after 3 weeks?", "標": "32", "答得出": 1, "來源": ""}
+{"類": "兩段各多快", "題目": "A tap flows at 3 liters per minute for 3 minutes and at 6 liters per minute for the next 3 minutes. How many liters flow out?", "標": "27", "答得出": 1, "來源": ""}
+{"類": "兩段各多快", "題目": "A tap flows at 3 liters per minute for 3 minutes. Then it flows at 6 liters per minute for 3 minutes. How many liters flow out?", "標": "27", "答得出": 1, "來源": ""}
+{"類": "兩段各多快", "題目": "A car travels at 40 miles per hour for 2 hours and at 30 miles per hour for 3 hours. How many miles does it travel?", "標": "170", "答得出": 1, "來源": ""}
+{"類": "兩段各多快", "題目": "A car travels at 40 miles per hour for 2 hours and then at 30 miles per hour for the next 3 hours. How far does the car travel?", "標": "170", "答得出": 1, "來源": ""}
+{"類": "兩段各多快", "題目": "Water flows from a tap at 3 liters per minute for 3 minutes and at 6 liters per minute for 3 minutes. How many liters flow out in all?", "標": "27", "答得出": 1, "來源": ""}
+{"類": "兩段各多快", "題目": "Ann types at 5 pages per hour for 2 hours and at 8 pages per hour for 3 hours. How many pages does she type?", "標": "34", "答得出": 1, "來源": ""}
+{"類": "兩段各多快", "題目": "A pump fills a pool at 10 gallons per minute for 5 minutes and at 7 gallons per minute for 10 minutes. How many gallons does it pump?", "標": "120", "答得出": 1, "來源": ""}
+{"類": "兩段各多快", "題目": "Ann works for 2 hours at the store and for 3 hours at the farm. How many hours does she work?", "標": "5", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue ribbon costs 3 dollars a foot and red ribbon costs 5 dollars a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue ribbon costs 3 dollars a foot and red ribbon costs 5 dollars a foot. How much do 12 feet of red ribbon cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue ribbon costs 5 dollars a foot and red ribbon costs 3 dollars a foot. How much do 12 feet of blue ribbon cost?", "標": "60", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue ribbon sells for 3 dollars a foot and red ribbon sells for 5 dollars a foot. How much do 12 feet of blue ribbon cost?", "標": "36", "答得出": 1, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Blue ribbon is 3 dollars a foot and red ribbon is 5 dollars a foot. How much do 12 feet of ribbon cost?", "標": "拒", "答得出": 0, "來源": ""}
+{"類": "兩樣各有價錢", "題目": "Rope costs 2 dollars a foot and ribbon costs 5 dollars a foot. How much do 12 feet of rope cost?", "標": "24", "答得出": 1, "來源": ""}
+{"類": "不要再掉的", "題目": "A bus can carry 45 passengers. How many buses are needed to carry all 278 students if no bus carries more than 45?", "標": "7", "答得出": 1, "來源": ""}
+{"類": "不要再掉的", "題目": "A triangle has a base of 18 cm and a perpendicular height of 11 cm. What is the area of two such triangles together?", "標": "198", "答得出": 1, "來源": ""}
+{"類": "不要再掉的", "題目": "Each crate holds 6 melons. How many melons do 2 such crates hold?", "標": "12", "答得出": 1, "來源": ""}
+{"類": "不要再掉的", "題目": "A van can carry 9 passengers. How many vans are needed to carry 25 students?", "標": "3", "答得出": 1, "來源": ""}

@@ -79,5 +79,6 @@
  "從這從那": "\\bfrom one (?:[a-z]+ )?and (?P<那>[\\w-]+ [a-z]+) from (?:another|the other)(?: [a-z]+)?\\b",
  "裡面有一份": "(?:\\bincluding \\d+ (?P<樣甲>[a-z]+)|\\b\\d+ of (?:them|these|those|the [a-z]+) (?:are|were) (?P<樣乙>[a-z]+))\\b",
  "剩下那份": "\\bthe (?:other|others|remaining|rest|good)\\b",
+ "分的那幾個": "\\b(?:the|these|those|all|his|her|their) (?:(?:remaining|other|last) )?(?P<數>\\d+)(?: remaining| other)? (?:[a-z]+ ){1,2}?(?:equally|evenly|into|among|between)\\b",
  "只分一部分": "\\b(?P<份>half|most|some|part|many|several|a few|(?:one|two|three|four|a|an) (?:third|quarter|fourth|fifth|sixth|eighth|tenth)s?|\\d+/\\d+|\\d+(?:\\.\\d+)?(?:%| percent)|\\d+) of (?P<誰>the|his|her|their|its|these|those|them)\\b(?: (?P<物>[a-z]+))?(?:(?! and | but | so | then |\\brest\\b|\\bremaining\\b|\\bothers\\b)[^.?,;])*?\\b(?:equally|evenly)\\b"
 }

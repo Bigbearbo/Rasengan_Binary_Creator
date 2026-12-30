@@ -36,7 +36,7 @@ def _讀(句: str, 夾) -> list | None:
     import 接基本行
     from . import 每, 每第幾個
     if 接基本行.是中文(句):
-        return _讀中文(句, 夾) if {'每', '各'} & {*句} else None
+        return _讀中文(句, 夾)
     if not 查.用處的字('每一個') & {w.strip(',.;?!').lower() for w in 句.split()}:
         return None
     行們 = list(接基本行.基本行(句))
@@ -243,6 +243,8 @@ def _讀中文(句: str, 夾) -> list | None:
     import 接基本行
     from . import 每
     行們 = list(接基本行.基本行(句))
+    if not any((d['級'] in ('每', '各') for d in 語.取欄(行們, '字'))):
+        return None
     if any((語.種類(x) in ('沒讀', '疑') for x in 行們)):
         return None
     try:
@@ -511,14 +513,18 @@ def 那幾個(問句: str, 前句們: list) -> str:
     for n in 語.取欄(行們, '數'):
         if n['值'] == 'x' or n['怎麼跟'] != '幾個' or n['跟'] not in 詞們 or (指們.get(n['跟'], 9999) >= int(n['位'])):
             continue
-        原形, 說過, 一個個 = (詞們[n['跟']]['原形'], [], 0)
-        for 句 in 前句們:
+        原形, 說過, 一個個, 有名 = (詞們[n['跟']]['原形'], [], 0, set())
+        for 第, 句 in enumerate(前句們):
             前 = 接基本行.基本行(句)
             同 = {d['號'] for d in 語.取欄(前, '詞') if d['原形'] == 原形}
             每們 = {d['位'] for d in 語.取欄(前, '用處') if d['哪種'] == '每一個'} | {d['位'] for d in 語.取欄(前, '字') if d['級'] in ('每', '各')}
             數們 = {d['跟']: d['值'] for d in 語.取欄(前, '數') if d['跟'] in 同 and d['位'] not in 每們}
             說過 += 數們.values()
             單 = {d['號'] for d in 語.取欄(前, '詞') if d['單複'] == '單'}
+            修們 = {}
+            for m in 語.取欄(前, '修'):
+                修們.setdefault(m['號'], []).append(m['修'].lower())
+            有名 |= {tuple(修們.get(d['號'], ())) if d['怎麼'] in ('第幾個', '前面的') or 修們.get(d['號'], ['another']) != ['another'] else (第, d['號']) for d in 語.取欄(前, '提到') if d['號'] in 同 & 單 and (d['怎麼'] in ('新的', '另外') or 修們.get(d['號']))}
             一個個 += sum((d['號'] in 同 & 單 and d['怎麼'] in ('新的', '另外') and (數們.get(d['號'], '1') == '1') for d in 語.取欄(前, '提到')))
         幾, 全是一個個 = ('2' if n['值'] == 'both' else n['值'], 一個個 > 1 and all((v == '1' for v in 說過)))
         if 全是一個個 and str(一個個) != 幾:
@@ -530,6 +536,9 @@ def 那幾個(問句: str, 前句們: list) -> str:
             全是一個個 = str(len(名)) == 幾 and all((x[:1].isupper() for x in 名))
             if 全是一個個 and (not 接基本行.是中文(問句)) and (not any((原形 in 們 for 們 in 字表()['稱呼性別'].values()))):
                 return 問句[:指們[n['跟']]] + 字表()['那一群人的代名詞'][0] + 問句[int(詞們[n['跟']]['位']) + len(詞們[n['跟']]['原字']):]
+        if not 全是一個個 and all((v == '1' for v in 說過)) and (len(有名) > 1) and (str(len(有名)) == 幾) and (not 接基本行.是中文(問句)) and any((r['誰'] == n['跟'] and r['角色'] == '主' and (r['依據'] == '主詞') for r in 語.取欄(行們, '角'))):
+            from 讀者寫行 import 字表
+            return 問句[:指們[n['跟']]] + 字表()['那一群人的代名詞'][0] + 問句[int(詞們[n['跟']]['位']) + len(詞們[n['跟']]['原字']):]
         if len(說過) > 1 and (not 全是一個個) and all((v.isdigit() for v in 說過)) and (str(sum(map(int, 說過))) == 幾):
             在那 = any((r['誰'] == n['跟'] and r['依據'] == '在那裡' for r in 語.取欄(行們, '角')))
             頭 = 問句[:指們[n['跟']]].rstrip().rsplit(' ', 1)[0]

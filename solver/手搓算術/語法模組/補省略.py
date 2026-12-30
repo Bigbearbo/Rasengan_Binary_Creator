@@ -92,6 +92,8 @@ def _主長(字: list) -> int:
             過了 = 動 and 動[1] == '原' and (詞形.動詞變化(動[0]).get('過') == 字[k]) and (k + 1 < len(字)) and (_是數(字[k + 1]) or 字[k + 1] in _限 or 字[k + 1] in ('out', 'up', 'down', 'aside', 'away'))
             if 動 and (單數 and 動[1] == '原' and (not 過了) or (_是數(字[0]) and (not 單數) and (動[1] == '三')) or _是數(字[k - 1]) or (動[1] == '三' and k + 1 == len(字) and (not 單數))):
                 continue
+            if 動 and 動[1] == '原' and (k + 1 < len(字)) and (字[k + 1] not in _介) and ((_動(字[k + 1]) or ('', ''))[1] in ('三', '助', '過')):
+                continue
             if 動在(k) and (not _是數(字[0]) or 字[k - 1].endswith('s') or 詞形.幹(字[k - 1]) != 字[k - 1] or (字[0] in ('1', 'one', 'One'))):
                 return k
     if len(字) > 2 and 字[1] in ('have', 'are', 'were') and re.fullmatch('[a-z]+s|people|children|men|women', 字[0]) and (字[0] not in _非主 | _介):

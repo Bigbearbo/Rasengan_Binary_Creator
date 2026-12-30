@@ -274,6 +274,8 @@ def 配趟(事們, 角色) -> list:
         速 = 流 = 每時 = 週幾 = 週數 = 每個 = None
         別速 = []
         for f, r in 組:
+            if f[0] == '做量' and isinstance(_值(f[6]), str) and (_值(f[6]) != 'x'):
+                continue
             if f[0] == '做量':
                 種, 倍 = _單位(f[5])
                 新[種] = 新.get(種, 0) + _值(f[6]) * 倍
@@ -792,6 +794,7 @@ class 做量(_做):
     def 整理(self, 事們, 要, 看):
         import 事實_目標
         事們, 要 = __import__('事實_水流').換(事們, 要, 看)
+        事們 = __import__('事實_進出').歸到桶(事們, 看)
         事們, 要 = 弄完的樣子.弄過的不算剩(整列通過.補路(事們, 要, 看), 要, 看)
         事們, 要 = _說了一個月幾天(__import__('事實_平均快慢').補路(事們, 看), 要, 看)
         事們, 要 = _沒說多久的那件(_幾種合起來(事們, 要, 看), 要, 看)
@@ -825,7 +828,7 @@ class 做量(_做):
 
     @_看幾隻
     def 找(self, 要, 事們, 看):
-        if (出 := (_多久滿或空(要, 事們, 看) or _多久到那麼多(要, 事們, 看) or __import__('事實_花多久').算(要, 事們, 看))):
+        if (出 := (_多久滿或空(要, 事們, 看) or _多久到那麼多(要, 事們, 看) or __import__('事實_花多久').算(要, 事們, 看) or __import__('事實_進出').算(要, 事們, 看))):
             return 出
         做的人 = {f[3] for f in 事們 if f[0] in ('做量', '做率') and _同動作({f[4].lower()}, {要[4].lower()})}
         if 要[3] == '無' and '無' not in 做的人 and (len(做的人) == 1) and ('+' not in (他 := next(iter(做的人)))):
@@ -1065,6 +1068,8 @@ class 做量(_做):
             單 = m2['單'][5:] or 'long'
             誰 = {'he': 'him', 'she': 'her', 'they': 'them', 'I': 'me', 'we': 'us'}.get(m2['s'], m2['s'])
             return [f"It takes {誰} x {單} {m2['餘']}."] if 單 == 'long' or _單位(單)[0] == '時' else []
+        if (句 := __import__('事實_進出').問多了多少(問句)):
+            return [句]
         if (m2 := re.fullmatch('(?:Find|Calculate|What (?:is|was)) (?:the )?(?P<合>total )?(?P<w>distance|[a-z]+ing time)(?: (?:traveled|travelled|covered))?,? in (?P<u>[a-z]+)[?.]', 問句)):
             return [f"The {m2['合'] or ''}{m2['w']} is x {m2['u']}."] if m2['w'] == 'distance' or _單位(m2['u'])[0] == '時' else []
         if (m2 := re.fullmatch('How many (?P<u>[a-z]+) (?:pass|go by|elapse|passed|went by|elapsed) (?:in all|in total|altogether)\\?', 問句)):
@@ -1492,9 +1497,10 @@ def _問哪一件(事們, 要, 看) -> list:
     return [*_拿掉(事們, 同種), [*頭[:4], 要[4], 要[5], 頭[6], str(淨), *頭[8:]]]
 
 def _那趟多久(事們, 要, 看) -> list:
-    if 要[0] != '做量' or _單位(要[5])[0] != '長':
+    種 = _單位(要[5])[0] if 要[0] == '做量' else '時'
+    率們 = [f for f in 事們 if f[0] == '做率' and _單位(f[5])[0] == 種]
+    if 種 == '時' or (種 != '長' and (not (len(率們) == 1 and 看.原形(率們[0][4]) == 看.原形(要[4])))):
         return 事們
-    率們 = [f for f in 事們 if f[0] == '做率' and _單位(f[5])[0] == '長']
     時們 = [f for f in 事們 if f[0] == '做量' and _單位(f[5])[0] == '時']
     if len(率們) != 1 or 率們[0][3] != 要[3] or any((看.角色(f).split('·')[0] == '停' or f[3] == 要[3] for f in 時們)) or any((f[0] in ('做量', '做率') and f not in 率們 and (f not in 時們) for f in 事們)):
         return 事們
@@ -1506,7 +1512,11 @@ def _那趟多久(事們, 要, 看) -> list:
         return [[*f[:3], 誰, 動, *f[5:]] if f is 時們[0] else f for f in 事們]
     import 事實_時間點 as 鐘
     刻們 = [鐘._照寫的(f) for f in 事們 if f[0] == '事刻' and f[3] == 誰]
-    if 時們 or [f[5] for f in 刻們] != ['起', '止']:
+    if 種 != '長' and (not 時們) and ([f[5] for f in 刻們] != ['起', '止']):
+        刻們 = __import__('事實_進出').開到關(事們) or 刻們
+    elif 時們 or [f[5] for f in 刻們] != ['起', '止']:
+        return 事們
+    if len(刻們) != 2:
         return 事們
     單, 久 = 鐘._相減(*刻們, 鐘._隔幾天(*刻們))
     g = ['做量', f'{刻們[0][1]}久', 刻們[0][2], 誰, 動, 單, 久]
@@ -1803,6 +1813,8 @@ class 做流(_做):
         return (要[0] == '量' or 還要) and len(過) == 1 and (過[0][0] == '做量') and (_單位(過[0][5])[0] == '時')
 
     def 整理(self, 事們, 要, 看):
+        事們 = __import__('事實_進出').歸到桶(事們, 看)
+        要 = __import__('事實_進出').問淨多(要, 事們, 看)
         if not self.用得到同問(要, 看.同問, 看) or any((f[1].endswith('.過了') for f in 事們)):
             return (事們, 要)
         過 = next((f for f in 看.同問 if f[0] == '做量'))
@@ -1820,6 +1832,8 @@ class 做流(_做):
                 continue
             補.append(['做量', f'{這[1]}.過了', 這[2], 這[3], 這[4], 過[5], 過[6]])
             看.抄來源(過, 補[-1], 看.原形(這[4]))
+        if 要[0] == '量' and __import__('事實_進出').滿出來([*事們, *補], 要[3], 看):
+            raise 分不清(題目沒說(f'{看.叫(要[3])} 裝不下那麼多，會滿出來'))
         return (_一起進出([*事們, *補], {f[1].split('.')[0] for f in 補}), 要)
 
     def 帳格(self, 參):
@@ -1889,3 +1903,6 @@ class 做流(_做):
             名 = 簿.未知('流')
             簿.寫('比較', None, 0, 原名, 名, '公尺', '倍', 倍)
         簿.記數(號, 名)
+單位 = _單位
+每幾 = _每幾
+不知進出 = _不知進出

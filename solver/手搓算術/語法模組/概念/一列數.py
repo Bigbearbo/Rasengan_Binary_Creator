@@ -271,6 +271,7 @@ def _誰的列(句: list, m) -> None:
         問的 -= {w.capitalize() for w in 字表()['哪天的字']}
     說過 = 誰 if {補 for 補 in 誰 if 補空格._性別(補)} else {x for x in 名(' '.join(句[:-1])) - 不是名 if 補空格._性別(x) or x in 問的} | 誰
     from 句子成分 import 是人名
+    問的 = {x for x in 問的 if not (x.isupper() and len(x) in (2, 3))}
     if (多 := (問的 - 說過)) and any((補空格._性別(x) or 是人名(x) for x in 說過)):
         raise 不乘(題目沒說(f'{sorted(多)[0]} 的那一列沒說'))
 
