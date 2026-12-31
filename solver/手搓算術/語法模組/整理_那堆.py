@@ -52,7 +52,7 @@ def _那幾包的(表: list, 甲: str, 物: str, 包: str) -> tuple:
 def _前面那堆(表: list, 全部: bool, 叫, 物: str) -> tuple:
     別 = [g for g in 表 if g[0] != '率']
     有們 = [g for g in 別 if g[0] == '量']
-    別 = [g for g in 別 if g[0] != '做量' or not any((str(x[5]) == str(g[6]) and x[2] == g[2] and (做.是哪種單位(g[5]) == 做.是哪種單位(叫(x[4]))) for x in 有們))]
+    別 = [g for g in 別 if g[0] != '做量' or not any((x[3] in (g[3], '那裡') and str(x[5]) == str(g[6]) and (x[2] == g[2]) and (做.是哪種單位(g[5]) == 做.是哪種單位(叫(x[4]))) for x in 有們))]
     做們 = [g for g in 別 if g[0] in ('做量', '做率')]
     if 做們 and len({(g[3], _原(g[4])) for g in 做們}) == 1 and all((g in 做們 or g[0] == '做流' for g in 別)):
         有 = _做的(做們)

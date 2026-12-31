@@ -91,6 +91,8 @@ def 讀(句: str, 底=None) -> list:
             return []
         問的 = '次' if 次的 or 表['問次'].search(文) else '全'
         出.append(語.行('求固每', 問的 + ('進' if _問存進來(文) else '淨' if 說了不算(文) else ''), _單(次的[1]) if 次的 else '', '整' if 表['整數'].search(文) else '', '', ''))
+    if 問 and (哪 := __import__('概念.收費', fromlist=['問哪筆']).問哪筆(文)):
+        出 += [語.行('問哪筆', 哪[0]), 語.行('問哪樣的', 哪[1])]
     段們, 錢位 = (_段們(文), [])
     每們 = {每 for _, 段 in 段們 for m in _錢.finditer(段) if (每 := _每什麼(段, m))}
     一個的 = (頭 := re.match('(?i)(?:an?|one|the) ([a-z]+) (?:costs?|sells for|is)\\b', 文)) and _單(頭[1]) in 每們
@@ -147,6 +149,8 @@ def 補(行們: list, 回條們=()) -> list:
     import 螺旋語 as 語
     from . import 哪樣的價錢
     try:
+        if any((d['物'] == x['每'] for d in 語.取欄(行們, '問哪樣的') for x in 語.取欄(行們, '每次'))) and (not 語.取(行們, '固定')):
+            raise _不會('點名哪一筆，歸 買單')
         if 哪樣的價錢.只要其中一樣(*([d['什麼'] for d in 語.取欄(行們, k)] for k in ('說價', '說量'))):
             raise _不會('兩樣東西各有各的價錢，不是固定一筆加上每次一樣多')
         if len({d['什麼'] for d in 語.取欄(行們, '說價') if d['什麼']}) > 1 and len({d['每'] for d in 語.取欄(行們, '每次')}) == 1 and (not any((d['什麼'] in {x['什麼'] for x in 語.取欄(行們, '說價')} for d in 語.取欄(行們, '說量')))):

@@ -9,11 +9,15 @@ from . import 比較
 from .類別卡 import 是一種
 _在 = ('有', '是')
 
+def _有就是拿到(甲: str, 乙: str) -> bool:
+    return (甲 in _在) != (乙 in _在) and {甲, 乙} - {*_在} <= {'拿到', '用錢換進來', '做出'}
+
 class 堆:
 
     def __init__(self, k, 料, v, h, n, 誰):
         self.句, self.位, self.幾 = (k, n['位'], int(n['值']))
         self.誰, self.物, self.型 = (誰, 料.卡[h].get('原形', '').lower(), 料.型別(h))
+        self.類 = 料.類.get(v['號'], '')
         self.做 = '在' if 料.類.get(v['號']) in _在 else v['原形']
         self.樣 = frozenset((m['修'].lower() for m in 料.修.get(h, [])))
         時們 = {t: frozenset((w.lower() for w in (料.字(t), *(m['修'] for m in 料.修.get(t, []))))) for t in 料.誰(v['號'], '時') if t in 料.卡 and 料.字(t).lower() not in 用處的字('現在')}
@@ -125,6 +129,8 @@ class _讀:
         候 = [x for x in 自己們 if x.做 == 新.做 and self._同誰(新, x) and self._同天(新, x)]
         if 是前面的 and (not 候):
             候 = 自己們
+        if not 候 and 新.合 and (現有 := [x for x in 自己們 if _有就是拿到(x.類, 新.類) and self._同誰(新, x) and self._同天(新, x) and 新.裝得下(x)]) and (sum((x.幾 for x in 現有)) == 新.幾):
+            候, 換過手 = (現有, [])
         裡 = [x for x in 候 if 新.裝得下(x)]
         若剛好 = [x for x in 候 if x in 裡 or {x.型, 新.型} <= {'人', '一群人'} or any((y.句 == x.句 and y.誰 == x.誰 for y in 裡))]
         if 新.又:
@@ -150,7 +156,7 @@ class _讀:
                 self.行們.pop()
                 return self._寫(新.句, 新.位, [大], '一部分', 新.幾, '那幾個人裡的一個')
             小們 = [x for x in self.堆們 if x.句 >= 大.句 and x is not 大 and (x.做 == 大.做) and (not x.又) and 大.裝得下(x) and ((x.樣, x.物, x.天) != (大.樣, 大.物, 大.天)) and self._同誰(大, x) and self._同天(大, x)]
-            if len(小們) > 1 and 新 in 小們 and (sum((x.幾 for x in 小們)) == 大.幾) and (not any((k > 大.句 and (not 在) for k, 在, _ in self.動過))):
+            if len(小們) > 1 and 新 in 小們 and (sum((x.幾 for x in 小們)) == 大.幾) and (not any((k > 大.句 and (not 在) and (做 != 大.做) for k, 在, 做 in self.動過))):
                 self.行們 = [r for r in self.行們 if 語.拆(r)[1]['數位'] not in {x.址 for x in 小們}]
                 for x in 小們:
                     self._寫(x.句, x.位, [大], '一部分', x.幾, '幾種加起來剛好')
@@ -188,6 +194,17 @@ def 只留新的(底: list, 行們: list) -> list:
             出[k] = [語.行('數', *{**語.拆(r)[1], '怎麼跟': '其中'}.values()) if 語.拆(r)[0] == '數' and 語.拆(r)[1]['位'] == 位 else r for r in 出[k]]
     return 出
 
+def 先說的一共(底: list, 行們: list) -> frozenset:
+    拿 = set()
+    們 = [d for d in 語.取欄(行們, '跟前面') if d['關係'] == '一部分' and d['憑'] == '幾種加起來剛好']
+    for 大 in {d['前面'] for d in 們}:
+        位, k = 大.split('@')
+        料 = 查行(底[int(k) - 1])
+        叫 = lambda 址: next((查.卡[n['跟']].get('原形') for 查 in [查行(底[int(址.split('@')[1]) - 1])] for n in 查.全部('數') if n['位'] == 址.split('@')[0] and n['跟'] in 查.卡), None)
+        if len(料.動們) == 1 and 料.類.get(料.動們[0]['號']) not in _在 and (len([n for n in 料.全部('數') if n['值'].isdigit() and n['原字'].lower() not in ('a', 'an', 'the')]) == 1) and ({叫(大)} == {叫(d['數位']) for d in 們 if d['前面'] == 大}):
+            拿.add(int(k))
+    return frozenset(拿)
+
 def 拿掉再說的(題: str) -> str:
     句們, 要拿 = _再說的句(題)
     return ' '.join((s for k, s in enumerate(句們, 1) if k not in 要拿)) if 要拿 else 題
@@ -203,7 +220,7 @@ def 整句再說(底: list, 行們: list) -> frozenset:
         那種 = lambda 料, 址們: {料.卡[n['跟']].get('原形') for n in 料.全部('數') if n['跟'] in 料.卡 and n['位'] in 址們}
         if not 料.誰(料.動們[0]['號'], '共') and 那種(前, {x.split('@')[0] for x in 說的[0]['前面'].split()}) != 那種(料, {說的[0]['數位'].split('@')[0]}):
             continue
-        if 前.動們[0]['原形'] == 料.動們[0]['原形'] or (前.類.get(前.動們[0]['號']) in _在 and 料.類.get(料.動們[0]['號']) in _在):
+        if 料.誰(料.動們[0]['號'], '共') and _有就是拿到(*(x.類.get(x.動們[0]['號'], '') for x in (前, 料))) or 前.動們[0]['原形'] == 料.動們[0]['原形'] or (前.類.get(前.動們[0]['號']) in _在 and 料.類.get(料.動們[0]['號']) in _在):
             拿.add(k)
     return frozenset(拿)
 

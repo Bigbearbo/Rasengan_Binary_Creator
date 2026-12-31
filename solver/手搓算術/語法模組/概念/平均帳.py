@@ -39,9 +39,34 @@ class _帳:
         n = self.值(個) if 個 is not None else F(1)
         self.批.append((n, n * self.值(均) if 均 is not None else self.值(共), 是平均))
 
-def _讀平均(空: list, 帳: _帳) -> list:
+def _並列的兩批(句, 數們):
+    import 基本
+    from 基本.查 import 查行, 用處的字
+    料 = 查行(基本.讀(句))
+    if len(料.動們) != 2:
+        return False
+    from .試算_缺哪次 import _平均字, _幾次的角
+    兩批 = []
+    for 動, 均, 次 in zip(料.動們, 數們[::2], 數們[1::2]):
+        if 動['原形'] not in _平均字():
+            return False
+        角 = 料.角.get(動['號'], [])
+        受 = {x['誰'] for x in 角 if x['角色'] == '受'}
+        時 = {x['誰'] for x in 角 if x['角色'] in _幾次的角}
+        if not any((int(n['位']) == 均.起 for k in 受 for n in 料.數.get(k, []))):
+            return False
+        if not any((int(n['位']) == 次.起 for k in 時 for n in 料.數.get(k, []))):
+            return False
+        主 = {料.卡.get(x['誰'], {}).get('原形', x['誰']) for x in 角 if x['角色'] == '主'}
+        屬 = {x['依據'] for k in 時 for x in 料.角.get(k, []) if x['角色'] == '屬'}
+        修 = {x['修'].lower() for k in 時 for x in 料.修.get(k, [])}
+        兩批.append((主, 屬, 修))
+    (主甲, 誰甲, 修甲), (主乙, 誰乙, 修乙) = 兩批
+    return len(主甲) == len(主乙) == 1 and (主甲 != 主乙 or (誰甲 == 誰乙 and bool(修乙 & 用處的字('後面那個'))))
+
+def _讀平均(空: list, 帳: _帳, 句們=()) -> list:
     懸 = []
-    for 句 in 空:
+    for 號, 句 in enumerate(空):
         位 = 0
         while (m := re.compile(f"(?i){字()['平均']}").search(句, 位)):
             前, 後 = (句[位:m.start()], 句[m.start():])
@@ -57,6 +82,18 @@ def _讀平均(空: list, 帳: _帳) -> list:
                     帳.記(b['個'], a['均'], 是平均=True)
                     位 = m.start() + a.end() + b.end()
                     continue
+                if len(懸) == len(近) == 1 and 句們:
+                    前均, 左, 後均 = map(int, (懸[0], 近[0], a['均']))
+                    右 = 後均 + 1
+                    if 前均 + 1 == 左 == 後均 - 1 and 右 < len(帳.們):
+                        段 = 帳.們[前均:右 + 1]
+                        if all((x.句 == 號 for x in 段)):
+                            if not 段[1].名 or 段[1].名 != 段[3].名 or (not _並列的兩批(句們[號], 段)):
+                                return [*懸, a['均']]
+                            帳.記(左, 懸.pop(), 是平均=True)
+                            帳.記(右, 後均, 是平均=True)
+                            位 = m.start() + a.end()
+                            continue
                 if len(近) > 1:
                     近 = [k for k in 近 if f'<{k}>' in re.split('[,;]| and ', 前)[-1]]
                 if len(近) == 1:
@@ -135,6 +172,12 @@ def _只留他的(題: str) -> str:
     *身, 問 = 題文正規.切句(題) or ['']
     身 = [re.sub('(?i) out of (?:a possible )?\\d+\\b', '', 句) for 句 in 身 if not _有('只說滿分', 句)]
     誰 = _有('誰的平均', 問)
+    if not 誰 and _有('他她', 問) and _有('平均', 問):
+        import 基本
+        from 基本.查 import 查行
+        人們 = {x['原形'] for 句 in 身 for x in 查行(基本.讀(句)).全部('詞') if x['型別'] == '人' and x['原字'][:1].isupper()}
+        if len(人們) > 1:
+            return ''
     if 誰:
         剩, 現, 說過 = ([], '', [])
         for 句 in 身:
@@ -220,7 +263,7 @@ def 答(題: str) -> tuple:
     if any((re.search('(?i)\\baverage (?:speed|pace|rate) (?:over|for|during|of|from) the (?:first|last|previous|whole|entire)\\b', 句) for 句 in 空[:尾])):
         return (None, '')
     身數, 帳 = (sum((x.句 < 尾 for x in 們)), _帳(們))
-    懸 = _讀平均(空[:尾], 帳)
+    懸 = _讀平均(空[:尾], 帳, 句們)
     _讀別批(空[:尾], 帳)
     for 句 in 空[:尾]:
         if (k := re.fullmatch(f"The (?:{'|'.join(_序)}) is <(\\d+)>\\.", 句)) and int(k[1]) not in 帳.用:

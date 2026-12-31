@@ -38,6 +38,10 @@ def 各花多少(文: str) -> list:
     項們 = [re.fullmatch(f"(?P<錢>{_元}) (?:for|on) (?!an? |each |every )(?P<物>[a-z][a-z'-]*(?: [a-z][a-z'-]*)?)", x) for x in 段們]
     return [(m['物'], m['錢']) for m in 項們] if len(項們) > 1 and all(項們) else []
 
+def 一個的價(文: str) -> str:
+    文 = re.sub(f'\\bat (?:a|the) (?:total|combined) (?:price|cost) of (?={_元})', 'for a total of ', 文)
+    return re.sub(f'\\bat (?:the|an?|its|their|his|her) (?:[a-z]+ )?(?:price|rate) of (?P<錢>{_元})(?! ?(?:each|apiece|per|an?|every|for)\\b)', 'at \\g<錢> each', 文)
+
 def 賣一種(文: str) -> bool:
     return bool(re.match(f'[^$\\d]*?\\b(?:sells?|sold) [^$\\d]*?(?:for|at) {_元}', 文))
 

@@ -86,6 +86,16 @@ def 寫表(全, 部, 問: str) -> str:
     行 += ['t0 比較(全合, 全次, 物1, 倍 平均)']
     return '\n'.join([*行, f"問 { {'平均': '平均', '合計': '全合', '缺': f'合{n}'}[問]}"])
 
+def _問裡換了人(問句: str) -> bool:
+    import 基本
+    from 基本.查 import 查行, 用處的字
+    料 = 查行(基本.讀(問句))
+    來 = 用處的字('來幫忙')
+    新 = 用處的字('新來的', '又一份')
+    新人 = {x['號'] for x in 料.全部('修') if x['修'].lower() in 新}
+    動們 = {x['號'] for x in 料.全部('動') if x['原形'] in 來}
+    return any((x['誰'] in 新人 and x['號'] in 動們 and (x['角色'] == '主') for x in 料.全部('角')))
+
 def 答(句們: list[str]) -> dict | None:
     import 共用線
     import 交模擬算
@@ -118,6 +128,8 @@ def 答(句們: list[str]) -> dict | None:
         幾 = re.search(f'\\b(?:the|all|these|those|over|on|of) (?P<k>{_K}) {_次}\\b', 問句, re.I)
         總次 = 全['次'] if 全 else sum((x['次'] for x in 部))
         if not 要 or (要 != '缺' and 幾 and (_值(幾['k']) != 總次)):
+            return None
+        if 要 == '平均' and _問裡換了人(問句):
             return None
         if 要 == '平均' and re.match('How many', 問句) and (not re.search('\\bon average\\b|\\b(?:per|each|a) [a-z]+', 問句)):
             return None

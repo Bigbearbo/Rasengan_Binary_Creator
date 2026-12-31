@@ -45,12 +45,12 @@ def _第幾(字們: list):
     return 們.pop() if len(們) == 1 else None
 _一串 = re.compile('\\$?\\d+(?:\\.\\d+)?(?: [a-z]+)?(?:(?:,? and |, )\\$?\\d+(?:\\.\\d+)?(?: [a-z]+)?)*(?:,? and|,)(?: \\$)?')
 
-def _一句(料, 句: str) -> dict:
+def _一句(料, 句: str, 數們=None) -> dict:
     字們 = _字們(料)
     均 = bool(_平均字() & {*字們})
     是 = {d['號'] for d in 料.全部('動') if d['原形'] == 'be'}
     次, 值, 位們, 名, 單 = ([], [], [], [], set())
-    for n in sorted(料.全部('數'), key=lambda d: int(d['位'] or -1)):
+    for n in sorted(料.全部('數') if 數們 is None else 數們, key=lambda d: int(d['位'] or -1)):
         if n['值'] == 'x' or n['原字'].lower() in 數詞.冠 or n['值'] in ('total', 'all', 'amount', 'number') or (n['怎麼跟'] == '第幾') or 數是(n, '每一個') or (n['原字'].lower() == 'one' and any((m['修'].lower() in _差的那次 for m in 料.全部('修', 號=n['跟'])))):
             continue
         if '/' in n['值'] and n['怎麼跟'] != '其中' and (n['原字'].lower().split()[-1] in 數詞.第幾):
@@ -88,6 +88,38 @@ def _一句(料, 句: str) -> dict:
 
 def _到第幾次(句: dict, 段: list):
     return 句['第'] if 段 and 段[-1]['位'] == '全' and (句['第'] == 段[-1]['次'] + 1) else None
+
+def _分開讀(料, 句):
+    from 基本.查 import 用處的字
+    if len(料.全部('數')) != 4 or len(料.動們) != 2 or any((d['原形'] not in _平均字() for d in 料.動們)):
+        return [_一句(料, 句)]
+    主們 = [{x['誰'] for x in 料.角.get(d['號'], []) if x['角色'] == '主'} for d in 料.動們]
+    if len(主們[0]) != 1 or 主們[0] != 主們[1]:
+        raise 不乘('兩段平均不是同一個主詞')
+    批們, 用過, 屬主 = ([], set(), [])
+    for 動 in 料.動們:
+        角 = 料.角.get(動['號'], [])
+        數們 = [n for x in 角 if x['角色'] in {'受', *_幾次的角} for n in 料.數.get(x['誰'], [])]
+        位 = {n['位'] for n in 數們}
+        if len(位) != 2 or 位 & 用過:
+            raise 不乘('兩段平均的數沒有各自分開')
+        用過.update(位)
+        批 = _一句(料, 句, 數們)
+        if not 批['次'] or len(批['值']) != 1:
+            raise 不乘('這一段少了幾次或平均')
+        修 = {x['修'].lower() for r in 角 if r['角色'] in _幾次的角 for x in 料.修.get(r['誰'], [])}
+        屬主.append({x['依據'] for r in 角 if r['角色'] in _幾次的角 for x in 料.角.get(r['誰'], []) if x['角色'] == '屬'})
+        有序 = 修 <= 用處的字('後面那個') if 批們 else _第號.get(next(iter(修), '')) == 1
+        if len(修) != 1 or not 有序:
+            raise 不乘('兩批的先後不明')
+        批['單'] = {料.卡.get(x['誰'], {}).get('原形', '') for x in 角 if x['角色'] == '受' and 料.卡.get(x['誰'], {}).get('型別')}
+        批.update(另=bool(批們), 第=None)
+        批們.append(批)
+    if 屬主[0] != 屬主[1] or 批們[0]['單'] != 批們[1]['單']:
+        raise 不乘('兩批的主人或單位不同')
+    if not 批們[0]['名'] or 批們[0]['名'] != 批們[1]['名']:
+        raise 不乘('兩批種類不明或不同')
+    return 批們
 
 def _段們(句們: list) -> tuple:
     段, 前幾, 後幾, 光次, 光均 = ([], [], [], None, None)
@@ -220,7 +252,8 @@ def 答(題: str) -> tuple:
         if len(句) < 2 or not any((_平均字() & {*x.lower().replace(',', ' ').rstrip('.?').split()} for x in 句)):
             raise 不乘('沒有說平均')
         料們 = [查行(x) for x in 底]
-        讀 = [_一句(x, y) for x, y in zip(料們, 句)]
+        各句 = [_分開讀(x, y) for x, y in zip(料們[:-1], 句[:-1])]
+        讀 = [批[0] for 批 in 各句] + [_一句(料們[-1], 句[-1])]
         名 = set().union(*(x['名'] | x['群'] for x in 讀[:-1])) - set().union(*(x['單'] for x in 讀 if x['均']))
         if (問幾 := re.match('(?i)how many (?:[a-z]+ )*?([a-z]+)', 句[-1])) and _單數(問幾[1]) in 名:
             raise 不乘('問的是有幾次，不是多少')
@@ -232,14 +265,15 @@ def 答(題: str) -> tuple:
         _同一回事(料們, 讀, 句[-1])
         if not 讀[-1]['值'] and (not any((x['均'] or (x['第'] == 1 and len(x['值']) > 1) for x in 讀[:-1]))):
             raise 不乘('沒有說幾次的平均')
-        值 = _算(*_段們(讀[:-1]), 要, 讀[-1])
+        批們 = [批 for 句批 in 各句 for 批 in 句批]
+        值 = _算(*_段們(批們), 要, 讀[-1])
         行們 = [r for _, _, r in 傳行.傳(句, 基本們=底).行 if 語.種類(r) == '有']
         for k, 料 in enumerate(料們[:-1], 1):
             for n in 料.全部('數'):
                 if not any((r.endswith(f"｜{n['位']}@{k}") for r in 行們)):
                     行們.append(語.行('有', f"{n['跟']}@{k}", 料.卡.get(n['跟'], {}).get('原形', ''), n['值'], '', '有', k, '', f"{n['位']}@{k}"))
-            x = 讀[k - 1]
-            行們.append(語.行('幾次', k, x['次'] or '', ' '.join(map(str, x['值'])), '平均' if x['均'] else '合計' if x['合'] else '各多少', x['第'] or '', 我))
+            for x in 各句[k - 1]:
+                行們.append(語.行('幾次', k, x['次'] or '', ' '.join(map(str, x['值'])), '平均' if x['均'] else '合計' if x['合'] else '各多少', x['第'] or '', 我))
             行們 += [y for d in 料.全部('疑') if '沒讀到' in d['為什麼'] or '有數' in d['為什麼'] or ('沒有跟到東西' in d['為什麼'] and d['為什麼'].split()[0].isdigit()) for y in 傳行.清憑(底[k - 1], d, 我)]
     except 不乘 as e:
         return (None, str(e), [])

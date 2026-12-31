@@ -9,7 +9,7 @@ def 是什麼(行們: list) -> list:
     詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
     動 = {d['號']: d for d in 語.取欄(行們, '動')}
     角 = 語.取欄(行們, '角')
-    數們 = [d for d in 語.取欄(行們, '數') if d['位'] and _是數.fullmatch(d['值'])]
+    數們 = sorted((d for d in 語.取欄(行們, '數') if d['位'] and _是數.fullmatch(d['值'])), key=lambda d: int(d['位']))
     在前 = {d['誰'] for d in 角 if d['角色'] in ('內', '處', '從')}
     做了 = lambda 號: {(動[r['號']]['原形'], '有' if r['依據'] == '那裡有' else '受' if r['角色'] == '帶' and r['依據'] == 'with' else r['角色']) for r in 角 if r['誰'] == 號 and 號 and (r['號'] in 動)}
     各 = {d['跟'] for d in 語.取欄(行們, '數') if d['值'] == 'each'}
@@ -29,6 +29,6 @@ def 是什麼(行們: list) -> list:
             continue
         群們 = [x for x in 前們 if 詞[x['跟']]['型別'] not in _不算 and x['原字'].lower() not in ('a', 'an', 'one') and (x['跟'] not in 各) and (not any((r['號'] in 省做 for r in 角 if r['誰'] == x['跟'])))]
         主 = next((r for r in 做 if r['角色'] == '主' and r['依據'] != '那裡有' or r['依據'] == '被動的主詞'), None)
-        if 主 and len({詞[x['跟']]['原形'] for x in 群們}) == 1 and (成 or Fraction(d['值']) <= Fraction(群們[0]['值'])) and ('內' not in {r['角色'] for r in 角 if r['號'] == 群們[0]['跟']}):
+        if 主 and len({x['跟'] for x in 群們}) == 1 and (成 or Fraction(d['值']) <= Fraction(群們[0]['值'])) and ('內' not in {r['角色'] for r in 角 if r['號'] == 群們[0]['跟']}):
             出.append(語.行('省的', d['跟'], 群們[0]['跟'], '裡面的', 群們[0]['原字'], d['位']))
     return 出

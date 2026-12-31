@@ -251,6 +251,8 @@ def _賣的那邊(文: str) -> list:
 
 def 讀(句: str, 底=None) -> list:
     import 先算再問
+    from . import 賣的那邊
+    句 = 賣的那邊.一個的價(句)
     數寫 = ' '.join(先算再問.句們(句))
     行 = _賣的那邊(數寫) or _讀整句(句, 底)
     if 行:
@@ -264,7 +266,7 @@ def 讀(句: str, 底=None) -> list:
         行 = [*(行 or [語.行('求單', '淨', '', '', '元', '')]), 語.行('求淨', '')]
     if 行 and 句.rstrip().endswith('?') and (哪 := __import__('概念.收費', fromlist=['問哪筆']).問哪筆(數寫)):
         import 螺旋語 as 語
-        行 = [*行, 語.行('問哪筆', 哪)]
+        行 = [*行, 語.行('問哪筆', 哪[0]), 語.行('問哪樣的', 哪[1])]
     if not 行 and (not 句.rstrip().endswith('?')):
         import 接基本行
         import 螺旋語 as 語
@@ -966,18 +968,35 @@ def _照說的一共(行們: list) -> tuple:
 
 def _問到的那幾筆(行們: list) -> list:
     import 螺旋語 as 語
-    點, 件們 = ({w for d in 語.取欄(行們, '問哪筆') for w in d['叫什麼'].split()}, {})
+    from . import 收費
+    件們, 一件 = ({}, [])
     for d in 語.取欄(行們, '每件一筆'):
-        件們.setdefault(d['物'], []).append(d)
-    一件 = [語.行('單價', 物, str(sum((F(d['多少']) for d in 要 or 筆們))), '1', '') for 物, 筆們 in 件們.items() for 要 in [[d for d in 筆們 if 點 & {*d['叫什麼'].split()}]]]
-    if 點 and len(件們) == 1 and (not 語.取(行們, '單上')):
-        一件.append(語.行('單上', *件們, '1', '', '問'))
-    return [*(x for x in 行們 if 語.種類(x) not in ('每件一筆', '問哪筆')), *一件]
+        if 件們.setdefault(d['物'], {}).setdefault(d['叫什麼'], d['多少']) != d['多少']:
+            raise _不會(f"{d['物']} 的 {d['叫什麼']} 說了兩個價錢")
+    問 = {'叫什麼': '', '物': '', **{k: v for 種 in ('問哪筆', '問哪樣的') for d in 語.取欄(行們, 種)[:1] for k, v in d.items()}}
+    整單, 整單要 = (件們.pop('整單', {}), {})
+    if 整單 and len(件們) != 1:
+        raise _不會('整張單子一次的那筆，不知道跟哪樣東西一起算')
+    for 物, 筆們 in 件們.items():
+        點 = 問['叫什麼'].split() if 問['物'] in ('', 物) else []
+        有 = {w for 名 in [*筆們, *整單] for w in 名.split()}
+        整單要 = {名: 錢 for 名, 錢 in 整單.items() if {*點} & {*名.split()}} if {*點} & 有 else 整單
+        if (沒標 := [w for w in 點 if w not in 有 and (not 收費.整件都算(w) or 有 & {*點})]):
+            raise _不會(f'題目沒說：{物} 的 {沒標[0]} 要多少錢')
+        要 = [錢 for 名, 錢 in 筆們.items() if {*點} & {*名.split()}] or ([*筆們.values()] if not {*點} & 有 else ['0'])
+        一件.append(語.行('單價', 物, str(sum(map(F, 要))), '1', ''))
+    if 件們 and (not 語.取(行們, '單上')) and (問['物'] in 件們 or (問['叫什麼'] and len(件們) == 1)):
+        一件.append(語.行('單上', 問['物'] if 問['物'] in 件們 else next(iter(件們)), '1', '', '問'))
+    一件 += [語.行('單費', 錢) for 錢 in 整單要.values()]
+    return [*(x for x in 行們 if 語.種類(x) not in ('每件一筆', '問哪筆', '問哪樣的')), *一件]
 
 def 補(行們: list, 回條們=()) -> list:
     import 螺旋語 as 語
     from . import 幾期, 賣的那邊
-    行們 = _問到的那幾筆(行們)
+    try:
+        行們 = _問到的那幾筆(行們)
+    except ValueError as e:
+        return [語.行('不懂', 我, str(e), '')]
     期的 = ('每期', '開幾天', '問期', '求收', '收錢', '哪天', '問哪天', '做出幾個', '買的價', '花掉的', '求淨', '用到的')
     if not any((語.種類(x) in 期的 for x in 行們)):
         return _補(行們)

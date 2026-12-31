@@ -282,6 +282,9 @@ def 答(題: str) -> tuple:
     try:
         if len(句) < 2:
             raise 不乘('只有一句')
+        from . import 沿邊放
+        if any(((沿 := 沿邊放.看(list(x))) and 沿[3] for x in 底[:-1])):
+            raise 不乘('角上那個兩邊都算到，不能每邊幾個乘幾邊')
         問料 = 查行(底[-1])
         物, 時, 一個的, 主, 動, 類, 另 = _問(問料)
         _一個人([查行(x) for x in 底])

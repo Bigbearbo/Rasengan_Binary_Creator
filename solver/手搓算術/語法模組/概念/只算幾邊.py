@@ -29,6 +29,7 @@ def _讀(句: str, 還有: tuple=()) -> tuple:
 前面數過邊: contextvars.ContextVar = contextvars.ContextVar('前面數過邊', default=False)
 
 def 數過邊(句們: list) -> bool:
+    __import__('概念.沿邊放', fromlist=['記幾邊']).記幾邊(' '.join(句們))
     return any((len(邊) == 1 and 邊[0][1].isdigit() and ([v['原形'] for v in 分.get('動', [])] == ['have']) and (not any((w['型別'] == '度量' for w in 別))) for 邊, 別, 分 in map(_讀, 句們)))
 
 def 靠著的(句: str):

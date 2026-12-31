@@ -132,6 +132,16 @@ def _問的已經說了(合的: set, 事們: list, 要: list, 看, 做, 人) -> 
         return []
     return [g for g in 事們 if not any((g is x for x in 同))]
 
+def _手上的就是拿到的(合的: set, 事們: list, 看, 做) -> list:
+    import 是誰的
+    for f in 事們:
+        if f[0] != '移轉' or f[4] not in 看.提過 or (做(f), str(f[6])) not in 合的 or 看.哪天(f):
+            continue
+        有 = [g for g in 事們 if g[0] == '量' and g[3] == f[4] and g[5:] and re.fullmatch('\\d+', str(g[5])) and (g[4] in 看.提過) and (是誰的.算在裡面(g[4], f[5], 看.提過) | 是誰的.小類(看.叫(g[4]), 看.叫(f[5])))]
+        if len(有) > 1 and sum((int(g[5]) for g in 有)) == F(str(f[6])) and (not any((g is not f and g[0] == '移轉' and (f[4] in g[3:5]) and (int(g[2][1:]) < int(f[2][1:])) for g in 事們))):
+            return [g for g in 事們 if g is not f]
+    return 事們
+
 def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> list:
     幾個 = lambda 句, 要合: _做了幾個(接基本行.基本行(句), 要合)
     if 接基本行.部件們() and (有合 := {x for 句 in 描述 for x in _做了幾個(接基本行.基本行(句), True, True)}):
@@ -142,6 +152,7 @@ def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> li
     做 = lambda f: 看.原形(看.動詞(f)) if f[0] == '移轉' else 看.原形(f[4])
     人 = lambda f: f[3:5] if f[0] == '移轉' else f[3:4]
     算進去 = lambda g, f: all(({*str(x).split('+')} <= {*str(y).split('+')} for x, y in zip(人(g), 人(f))))
+    事們 = _手上的就是拿到的(合的, 事們, 看, 做)
     if (說了 := _問的已經說了(合的, 事們, 要, 看, 做, 人)):
         return 說了
     for k, f in enumerate(事們):

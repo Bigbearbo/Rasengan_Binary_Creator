@@ -55,7 +55,8 @@ def 讀(句: str, 底=None) -> list:
     if 句.rstrip().endswith('?') or 拔問.是問(句):
         return _讀問(句)
     import 先算再問
-    from 概念 import 塗掉幾成
+    from 概念 import 塗掉幾成, 賣的那邊
+    句 = 賣的那邊.一個的價(句)
     找, (句, 成們) = (數在哪(句, 底), 塗掉幾成.塗(句, 底))
     成們, 句 = ([x[0] for x in 成們], ' '.join(先算再問.句們(句)))
     句 = re.sub('(?i)\\b(\\d+) (?:dozen|12)(?: of)? (?=[a-z])', lambda m: f'{int(m[1]) * 12} ', 句)

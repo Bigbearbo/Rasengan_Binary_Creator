@@ -55,6 +55,8 @@ def 問的(問句: str):
     趟們 = [*dict.fromkeys((r['誰'] for r in 角 if r['號'] in 掛 and r['角色'] in ('到', '處', '久', '時', '為') and (r['誰'] in 詞)))]
     if len(誰) > 1 or len(趟們) > 1 or (誰 and 誰[0] not in {**詞, **代}):
         return None
+    if 誰 and 誰[0] in 代 and (代[誰[0]]['原字'].lower() in ('their', 'they')):
+        return None
     說 = None
     for 趟 in 趟們:
         修 = {m['修'].lower() for m in 取('修') if m['號'] == 趟}
@@ -67,7 +69,7 @@ def 問的(問句: str):
             pass
         elif len(數) == 1 and (not 修) and (詞[趟]['型別'] == '時間') and re.fullmatch('\\d+', 數[0]['值']) and any((r['誰'] == 趟 and r['依據'] in ('over', 'for', 'during') for r in 角)):
             說 = (數[0]['值'], 詞[趟]['原形'])
-        elif 數 or not all(({*字的用處(w)} & {'全部', '合起來'} for w in 修)) or (not 修 and (not {*詞[趟]['屬於'].split()} & {'travel', 'motion', 'journey'})):
+        elif 數 or not all(({*字的用處(w)} & {'全部', '合起來', '來回'} for w in 修)) or (not 修 and (not {*詞[趟]['屬於'].split()} & {'travel', 'motion', 'journey'})):
             return None
     名 = '' if not 誰 else {'男': 'He', '女': 'She'}.get(代[誰[0]]['線索'].split()[-1], 'It') if 誰[0] in 代 else 詞[誰[0]]['原字']
     if 名 and 誰[0] in 詞 and (not 名[:1].isupper()):

@@ -213,9 +213,9 @@ def _一件(r, 起, 迄, 上主):
         if not 動:
             return (主, None)
         事 = (主 or r.空('人'), r.詞(動[:2]))
-        for p in 件['速']:
-            r.率(事, p, '走' + 接)
         回 = '·回程' if re.search('(?i)\\b(?:returns?|returned|back)\\b', r.遮[頭:迄]) and (not 件['距']) else ''
+        for p in 件['速']:
+            r.率(事, p, '走' + 接 + 回)
         for k in ('距', '時'):
             for p in 件[k]:
                 r.時(事, p, '走' + 接 + 回)

@@ -195,7 +195,10 @@ def _幾筆(段: str, 們: list) -> str:
         尾 = 口徑
     類 = {v['哪種'] for v in 語.取欄(行, '用處')}
     每 = '每一個' in 類 and 尾 in 用處的字('每一個')
-    合 = ('合起來' in 類 or '全部' in 類) and 尾 in ('in total', 'altogether') or 尾 == 'combined'
+    from 基本.換寫 import 夾在中間的合計
+    合 = '合起來' in 類 and (尾 in 用處的字('合起來') or any((段[i:k].lower() == 尾 for i, k, _ in 夾在中間的合計(段.lower()))))
+    共 = any((a['角色'] == '共' for a in 語.取欄(行, '角')))
+    合 = 合 or (共 and '全部' in 類 and 尾.startswith('in ') and (尾[3:] in 用處的字('全部'))) or 尾 == 'combined'
     if not 每 and (not 合):
         return ''
     return ('逐筆' if 每 else '合計') + ('放入' if 向 == '得' else '拿出')

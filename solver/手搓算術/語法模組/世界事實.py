@@ -583,6 +583,10 @@ def _並列容器句(讀者, 句) -> bool:
         return False
     return bool(re.search('(?i)\\b(?:another|the other) ' + re.escape(m.group(1)) + '\\b', getattr(讀者, '原文', '') or ''))
 
+def _複合時長(片段):
+    項們 = _句項(片段)
+    return bool(項們 and 項們[0].get('加'))
+
 def _題正規(q, 容量=True):
     try:
         import 吸附
@@ -592,7 +596,7 @@ def _題正規(q, 容量=True):
     q = re.sub('(?<=\\d),(?=\\d{3}\\b)', '', q)
     q = re.sub('\\$\\s?(\\d+(?:\\.\\d+)?)', '\\1 dollars', q)
     q = re.sub('(?i)\\bhalf an hour\\b', '0.5 hours', q)
-    q = re.sub('(?i)\\bin (?:one|1|a single) (hour|minute|second|day|week)\\b', 'per \\1', q)
+    q = re.sub('(?i)\\bin (?:one|1|a single) (hour|minute|second|day|week)\\b', lambda m: m.group() if _複合時長(q[m.start():]) else 'per ' + m.group(1), q)
     q = re.sub('(?i)\\b(\\d+(?:\\.\\d+)?) ([a-z]+) (?:on|in|inside|aboard) (?:each|every) ([a-z]+)\\b', '\\1 \\2 per \\3', q)
     q = _修飾單位(q)
     q = re.sub('(?i)^(\\s*)(?:a|an|one) ([a-z]+) (?:holds|contains|can hold|fits|seats|carries|can carry) (\\d+(?:\\.\\d+)?) ([a-z]+)\\b(?=[^\\d]*$)', lambda m: f'{m.group(1)}{m.group(3)} {m.group(4)} per {m.group(2)}' if not _表單位(m.group(2)) and 容量 else m.group(0), q)
@@ -1616,7 +1620,7 @@ def _率句0(讀者, 句號, 句):
 
 def _率句整(讀者, 句號, 句):
     import 每句出事實 as M
-    一們 = [x for x in M._數們(句) if x[2] == 1 and re.search('(?i)\\bin\\s+(?:a single\\s+)?$', 句[:x[0]]) and re.match('(?i)\\s*(?:single\\s+)?(?:hour|minute|second|day|week)\\b', 句[x[1]:])]
+    一們 = [x for x in M._數們(句) if x[2] == 1 and re.search('(?i)\\bin\\s+(?:a single\\s+)?$', 句[:x[0]]) and re.match('(?i)\\s*(?:single\\s+)?(?:hour|minute|second|day|week)\\b', 句[x[1]:]) and (not _複合時長(句[x[0]:]))]
     位們 = _取自一容器(讀者, 句, M._數們(句))
     舊 = {d['名'] for d in _率狀(讀者)}
     r = _率句整0(讀者, 句號, 句, 一們, 位們)

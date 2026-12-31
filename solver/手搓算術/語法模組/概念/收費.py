@@ -195,16 +195,24 @@ def 每件幾筆(文: str) -> tuple:
     return ()
 
 def 每件的筆(文: str) -> list:
+    if (m := re.fullmatch(f"(?i){字式('每一個')} (?P<物>[a-z]+) {字式('一件要多少')} (?P<錢>{_錢}) to (?P<名>[a-z]+)|it {字式('一件要多少')} (?P<錢二>{_錢}) to (?P<名二>[a-z]+) (?:{字式('每一個')}|an?|one) (?P<物二>[a-z]+)", 文.strip().rstrip('. '))):
+        return [(_單物(m['物'] or m['物二']), m['錢'] or m['錢二'], _叫什麼(m['名'] or m['名二']))]
+    if (m := re.fullmatch(f"(?i)it {字式('一件要多少')} (?P<錢>{_錢}) to (?P<名>[a-z]+) (?:the|an) (?:entire |whole )?order|(?P<名二>[a-z]+ing) the (?:entire |whole )?order {字式('一件要多少')} (?P<錢二>{_錢})", 文.strip().rstrip('. '))):
+        return [('整單', m['錢'] or m['錢二'], _叫什麼(m['名'] or m['名二']))]
     件 = 每件幾筆(文)
     名們 = [m['名'] for m in re.finditer(f'{_錢} (?:to|for|in|on) (?:the |an? )?(?P<名>[a-z]+(?: (?!(?:and|plus|for|on|to)\\b)[a-z]+)?)', 文)] if 件 else []
     return [(件[0], 錢, _叫什麼(名)) for 錢, 名 in zip(件[1], 名們)] if 件 and len(名們) == len(件[1]) else []
 
-def 問哪筆(文: str) -> str:
-    名 = '[a-z]+(?:(?:, | and |, and )(?:the )?[a-z]+)*'
-    for 式 in (f"\\b{字式('一件要多少')} to (?P<名>{名}) (?:the |all |these |those )?(?:\\d|(?:an?|one|{字式('每一個')}) )", f"\\b(?:for|on|to) (?:the )?(?P<名>{名}) (?:the |all |on |of |for |in )*(?:\\d|(?:an?|one|{字式('每一個')}) )", f"\\b(?:do|does|did) the (?P<名>{名}) (?:{字式('一件要多少')}|come to)\\b"):
+def 問哪筆(文: str) -> tuple:
+    名, 誰, 幾 = ('[a-z]+(?:(?:, | and |, and )(?:the )?[a-z]+)*', '(?:(?:[A-Z][a-z]+|him|her|them|the [a-z]+) )?', f"(?:\\d+|an?|one|{字式('每一個')}) (?P<物>[a-z]+)")
+    for 式 in (f"\\b{字式('一件要多少')} {誰}to (?P<名>{名}) (?:the |all |these |those )?{幾}", f'\\b(?:for|on|to) (?:the )?(?P<名>{名}) (?:the |all |on |of |for |in )*{幾}', f"\\b(?:do|does|did) the (?P<名>{名}) (?:{字式('一件要多少')}|come to)\\b"):
         if (m := re.search(式, 文)):
-            return ' '.join((_叫什麼(w) for w in re.findall('[a-z]+', m['名']) if w not in ('and', 'the')))
-    return ''
+            return (' '.join((_叫什麼(w) for w in re.findall('[a-z]+', m['名']) if w not in ('and', 'the'))), _單物(m.groupdict().get('物') or ''))
+    return ()
+
+def 整件都算(字: str) -> bool:
+    from 基本.查 import 動作是
+    return 字 in 動作是('買') or 字 in 字表()['整件都算']
 
 def _叫什麼(名: str) -> str:
     import 詞形

@@ -54,7 +54,7 @@ def 算(要, 全, 看, 尺):
             raise 尺.不接('塗了哪幾面沒說')
         不塗 = {w.lower() for 格, _, w in 看.文們(面[0]) if 格 == '依'}
         邊 = _說的(自, 號, '邊')
-        if 邊 and 尺._頭(看, 號) == 'cube':
+        if 邊 and '正方體' in {尺.法.圖形是哪種(w) for w in 尺._全名(看, 號, 面[0]).split()} | {f[4].removeprefix('形') for f in 自}:
             return _交(int(面[0][6]) * _毫米(邊, 尺) ** 2, 2, 要, 邊, 尺)
         長 = _說的(自, 號, '長')
         單 = 要[5].removeprefix('square_') if 要[5] != '沒寫' else 長 and 長[5]

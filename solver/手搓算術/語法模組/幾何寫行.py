@@ -330,10 +330,74 @@ def _後半圍一圈(句: str) -> list[str]:
             return _接兩半(句, m.end(), 甲, 乙)
     return []
 
+def _塗幾面(句: str) -> list[str]:
+    import 接基本行
+    from 概念 import 圍一圈, 塗幾面
+    底 = 接基本行.基本行(句)
+    if (問的 := 塗幾面.問(底)):
+        筆 = 一句(句, '幾何量')
+        單 = 筆.名(句.index('square '), int(問的[0]['位']) + len(問的[0]['原字'])) if 問的[0] else None
+        筆.寫('尺寸', 筆.空('東西'), 問的[1], 單.字.replace(' ', '_') if 單 else '沒寫', next((d for d in 筆.數 if d.字 == 'x')), 角色='尺寸', 依=((單,) if 單 else ()) + tuple((d for d in 筆.數 if d.字 != 'x')))
+        return _交代(筆)
+    if not (得 := 塗幾面.看(底)):
+        return []
+    東西, 幾, 值, 不塗 = 得
+    筆 = 一句(句, '幾何量')
+    其 = re.search('\\b(?:it|its)\\b', 句, re.I)
+    誰 = 筆.名(int(東西['位']), int(東西['位']) + len(東西['原字'])) if 東西 else 筆.空('東西', 其.start(), 其[0]) if 其 else 筆.空('東西')
+    幾格 = next((d for d in 筆.數 if d.位 == int(幾[0]['位'])), None)
+    多 = [d for d in 筆.數 if d is not 幾格 and d.值 is not None and d.字[0].isdigit() and (d.字.lower() not in ('a', 'an', 'one'))]
+    單 = re.compile('[ -]([a-z]+)').match(句, 多[0].位 + len(多[0].字)) if len(多) == 1 else None
+    if len(多) > 1 or (多 and (not (單 and 圍一圈.是長度(單[1]) and re.search('\\b(?:side|sides|edge|edges)\\b', 句)))):
+        return []
+    格 = lambda w: 筆.名(*re.search(f'\\b{w}\\b', 句).span())
+    筆.寫('尺寸', 誰, '幾面', '沒寫', 幾格 if 幾格 and 幾格.值 == str(值) else str(值), 角色='尺寸', 依=(*(d for d in 筆.數 if d not in 多 and (d is not 幾格 or d.值 != str(值))), *(格(w) for w in 不塗)))
+    if 多:
+        單 = 筆.名(*單.span(1))
+        筆.寫('尺寸', 誰, '邊', 單.字, 多[0], 角色='尺寸', 依=(單,))
+    return _交代(筆)
+
+def _沿邊放(句: str) -> list[str]:
+    import 接基本行
+    from 概念 import 沿邊放
+    底 = 接基本行.基本行(句)
+    if (問的 := 沿邊放.問(底)):
+        筆 = 一句(句, '幾何量')
+        物, 地 = (筆.名(int(d['位']), int(d['位']) + len(d['原字'])) for d in 問的)
+        筆.寫('量', 地, 物, next((d for d in 筆.數 if d.字 == 'x')), 角色='有')
+        return _交代(筆)
+    if not (得 := 沿邊放.看(底)):
+        return []
+    物, 地, 們, 角上 = 得
+    筆 = 一句(句, '幾何量')
+    格 = lambda d: 筆.名(int(d['位']), int(d['位']) + len(d['原字']))
+    數 = {d.位: d for d in 筆.數}
+    有數 = {int(n['位']) for n, _ in 們 if n}
+    if not 有數 <= {*數}:
+        return []
+    別的 = tuple((d for d in 筆.數 if d.位 not in 有數))
+    for n, 幾邊 in 們:
+        筆.寫('沿邊', 格(物), 格(地) if 地 else 筆.空('東西'), 數[int(n['位'])] if n else '沒寫', str(幾邊) if 幾邊 else '沒寫', '算' if 角上 else '沒寫', 角色='有', 依=別的)
+        別的 = ()
+    return _交代(筆)
+
 def _圍一圈(句: str) -> list[str]:
     import 接基本行
     from 概念 import 圍一圈
     底 = 接基本行.基本行(句)
+    if (繞 := 圍一圈.繞幾圈(底)):
+        筆 = 一句(句, '幾何量')
+        繩, 地 = (筆.名(int(d['位']), int(d['位']) + len(d['原字'])) if d else None for d in 繞[:2])
+        其 = re.search('\\bits?\\b', 句)
+        圈 = next((d for d in 筆.數 if d.位 == int(繞[2]['位'])), None)
+        塊 = 地 or (筆.空('東西', 其.start(), 其[0]) if 其 else 筆.空('東西'))
+        邊長 = [(d, m) for d in 筆.數 if d is not 圈 and d.字[0].isdigit() and (m := re.compile('[ -]([a-z]+)').match(句, d.位 + len(d.字))) and 圍一圈.是長度(m[1])]
+        筆.寫('圍', 繩, 塊, 角色='圍起來', 依=tuple((d for d in 筆.數 if d is not 圈 and d not in [x for x, _ in 邊長])))
+        for d, m in 邊長:
+            單 = 筆.名(*m.span(1))
+            筆.寫('尺寸', 塊, '邊', 單.字, d, 角色='尺寸', 依=(單,))
+        筆.寫('尺寸', 繩, '圈數', '沒寫', 圈 or 繞[2]['值'].strip('*'), 角色='尺寸')
+        return _交代(筆)
     得, 求 = (圍一圈.看(底), 圍一圈.問(底))
     if not 得 and (not 求):
         return []
@@ -363,7 +427,7 @@ def _圍一圈(句: str) -> list[str]:
     return _交代(筆)
 
 def 讀(句: str) -> list[str]:
-    if (行們 := (_圍一圈(句) or _後半圍一圈(句))):
+    if (行們 := (_圍一圈(句) or _後半圍一圈(句) or _塗幾面(句) or _沿邊放(句))):
         return 行們
     if (說 := (形狀的邊.說兩邊(句) or 面和底.讀(句) or _少圍的(句))):
         return 說

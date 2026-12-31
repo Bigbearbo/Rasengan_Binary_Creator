@@ -93,6 +93,35 @@ def 問(行們: list) -> tuple | None:
         return ('外' + 種 if 種 != '面積' else '合', [詞[x] for x in 兩]) if len(兩) == 2 else None
     return None
 
+def 繞幾圈(行們: list) -> tuple | None:
+    詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
+    代 = {d['號'] for d in 語.取欄(行們, '代')}
+    角, 動們, 數們 = (語.取欄(行們, '角'), 語.取欄(行們, '動'), 語.取欄(行們, '數'))
+    誰 = lambda 號, *色: [r['誰'] for r in 角 if r['號'] == 號 and r['角色'] in 色]
+    圈們 = [n for n in 數們 if n['跟'] in 詞 and 詞[n['跟']]['原形'] in ('loop', 'lap', 'turn', 'coil') and n['值'].isdigit() and (n['原字'].lower() not in ('a', 'an'))]
+    次 = [n for n in 數們 if n['怎麼跟'] == '次數' or (n['跟'] in 詞 and 詞[n['跟']]['原形'] == 'time') or n['原字'].lower() in ('once', 'twice', 'thrice')] or 圈們
+    if len(次) != 1 or not 次[0]['值'].strip('*').isdigit() or (not 動們) or any((v['情形'] == '沒做' for v in 動們)):
+        return None
+    for n in 數們:
+        w = 詞.get(n['跟'], {}).get('原形')
+        if n is not 次[0] and n['值'][:1].isdigit() and (n['原字'].lower() not in ('a', 'an', 'one')) and (not (w in ('side', 'edge') or (是長度(w or '') and 字有邊(行們)))):
+            return None
+    for v in 動們:
+        繩 = [詞[x] for y in 誰(v['號'], '受') for x in ([y, *誰(y, '內')] if y in 詞 else []) if x in 詞 and 法.是圍物(詞[x]['原形'])]
+        繩 += [u for u in 動們 if u is not v and int(u['位']) == int(v['位']) + len(v['原字']) + 1 and 法.是圍物(u['原形'])]
+        號們 = {v['號'], *(u['號'] for u in 繩 if u in 動們), *(d['號'] for d in 繩)}
+        裡 = {r['誰'] for r in 角 if r['角色'] == '處' and r['依據'].lower() == 'around' and (r['號'] in 號們)}
+        if len(繩) == 1 and len(裡) == 1:
+            x, 看過 = (裡.pop(), set())
+            while x in 詞 and x not in 看過 and (詞[x]['原形'] in {*_四周, 'perimeter', 'outside', 'time'}):
+                看過.add(x)
+                x = next(iter(誰(x, '內') + 誰(x, '屬')), '')
+            return (繩[0], 詞.get(x), 次[0]) if x in 詞 and 詞[x]['型別'] != '度量' or x in 代 else None
+    return None
+
+def 字有邊(行們) -> bool:
+    return any((d['原形'] in ('side', 'edge') for d in 語.取欄(行們, '詞'))) or any((m['修'].lower() in ('side', 'edge') for m in 語.取欄(行們, '修')))
+
 def 是長度(字: str) -> bool:
     import 單位換算
     u = 單位換算.單位(字)

@@ -3563,6 +3563,8 @@ def _只是動手的(帳, 行們: list, 物: str) -> set:
 
 def _全部加起來(行們: list, 問行們: list) -> list:
     帳 = 指揮帳([*行們, *問行們])
+    if len((問 := [f for f in 事實們(問行們) if f[0] == '量'])) == 1 and any((d['代號'] == 問[0][3] and (not d['原字']) for d in 語.取欄(問行們, '空'))) and (群 := __import__('事實_各群').只說了一個(帳.填.get(問[0][3], ''), 帳)):
+        raise 分不清(題目沒說(f'只說了一個 {群} 有幾個，別的 {群} 沒說'))
     if '合計' in 帳.問法 and len((問 := 事實們(問行們))) == 1 and 拿(問[0][0]).搬東西:
         return _做過的都算(帳, 行們, 問行們)
     if '合計' not in 帳.問法 or len((問 := [f for f in 事實們(問行們) if f[0] == '量'])) != 1:
@@ -3574,7 +3576,7 @@ def _全部加起來(行們: list, 問行們: list) -> list:
 
     def 有(h) -> bool:
         他的 = [o for o, _ in 帳.有的(h, 問[0][1])]
-        return h in 載 or 問[0][4] in 他的 or (問[0][4] in 帳.提過 and 帳.提過[問[0][4]].類 != '錢' and bool(_也算那種(問[0][4], [o for o in 他的 if o in 帳.提過 and 帳.提過[o].字.lower().endswith(' ' + 帳.提過[問[0][4]].字.lower())], 帳.提過)))
+        return h in 載 or 問[0][4] in 他的 or (問[0][4] in 帳.提過 and 帳.提過[問[0][4]].類 != '錢' and bool(_也算那種(問[0][4], [o for o in 他的 if o in 帳.提過], 帳.提過)))
     候 = 帳.未定.get(空['代號'], [])
     if not 候:
         候 = [h for h in 帳.提過 if 有(h)]
@@ -3596,7 +3598,10 @@ def _只有一個人(行們: list, 描述: str) -> str:
     return 人們[0].字
 
 def _問(題: str, 問句: str, 空句: str, 果: dict, 問行們: list) -> dict:
-    果 = {**果, '問行們': _全部加起來(果['行們'], [_問法行(問句), *問行們])}
+    try:
+        果 = {**果, '問行們': _全部加起來(果['行們'], [_問法行(問句), *問行們])}
+    except 分不清 as e:
+        return {**果, '問行們': [_問法行(問句), *問行們], '因': str(e), '說了算': str(e), '題目沒說': isinstance(e.args[0], 題目沒說)}
     if (壞 := 語.取欄(果['問行們'], '不懂')):
         因 = f"問的那句沒讀懂（{壞[0]['詞']}）：{空句}"
         if not 語.取欄(果['行們'], '不懂') and (代 := re.search('補不上：(He|She)@|補不上：(His|Her)@', 壞[0]['詞'])) and (not re.search('(?i)\\b(?:he|his|him)\\b' if (代[1] or 代[2]) in ('He', 'His') else '(?i)\\b(?:she|her)\\b', 題.removesuffix(問句))):

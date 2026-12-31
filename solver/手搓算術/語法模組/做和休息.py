@@ -2,12 +2,10 @@
 from __future__ import annotations
 import json
 import re
-from fractions import Fraction as F
 from functools import lru_cache
 from pathlib import Path
 from 基本.查 import 字式
 _鐘 = '(?:\\d{1,2}:\\d\\d(?: ?(?i:[ap]\\.?m)\\b\\.?)?|\\d{1,2} ?(?i:[ap]\\.?m)\\b\\.?|(?i:noon|midnight)\\b)'
-_序 = '甲乙丙丁戊己庚辛'
 _寫成 = {'做': 'works', '停': 'rests'}
 _單 = '(?P<單>minute|hour)s?\\b'
 
@@ -73,50 +71,6 @@ def _幾段(句: str) -> list:
         else:
             次 = (n.起, n.迄, int(n.值))
     return (None if 次 else 出, 文)
-
-def _平均多快(身: str, 問: str) -> str:
-    import 單位換算
-    路們 = []
-
-    def 收(m):
-        u = 單位換算.單位(m['單'])
-        if not u or not u.dim.startswith('長度'):
-            return m[0]
-        路們.append(f"{m['多']} {u.english[1]}")
-        return '路' + _序[len(路們) - 1] if len(路們) <= len(_序) else m[0]
-    if not re.search('(?i)\\baverage speed\\b', 問) or re.search('\\d', 問):
-        return ''
-    段們, 文 = _幾段(re.sub('(?P<多>\\d[\\d,]*(?:\\.\\d+)?) (?P<單>[a-z]+)\\b(?! per\\b)', 收, 身))
-    if not 段們 or not 路們 or _有('看不懂', 文) or (len(_誰們(文)) > 1) or any((x[4] != 1 for x in 段們)):
-        return ''
-    界 = [0, *[m.start() for m in re.finditer('(?i)[,;.] |,? (?:and|but|then) ', 文)], len(文)]
-    出 = []
-    for a, b in zip(界, 界[1:]):
-        片, 時 = (文[a:b], [x for x in 段們 if a <= x[0] < b])
-        路 = re.findall(f'路[{_序}]', 片)
-        if not 時 and (not 路):
-            if _停在(片):
-                return ''
-            continue
-        if len(時) != 1 or len(路) > 1 or bool(路) == _停在(片):
-            return ''
-        出.append((路們[_序.index(路[0][1])] if 路 else '', 時[0][3]))
-    在 = re.search('(?i)\\bwhile\\b(.+)', 問)
-    if 在 and _停在(在[1]):
-        return ''
-    走 = bool(在 or _有('問扣停', 問))
-    if sum((1 for x, _ in 出 if x)) != len(路們) or not 路們:
-        return ''
-    單 = re.search('(?i) in (?P<長>[a-z]+) per (?P<時>hour|minute|second)\\b', 問)
-    長, 時 = (單['長'], 單['時']) if 單 else (路們[0].split()[-1], 'hour' if any(('hour' in t for _, t in 出)) else '')
-    if _有('已經算進去', 文):
-        if 走:
-            return ''
-        走 = True
-    if not 時:
-        return ''
-    段 = [f'The driver drives {x} in {t}.' if x else f'The driver rests for {t}.' for x, t in 出 if x or not 走]
-    return f"{' '.join(段)} How many {長} does the driver drive per {時} in all?"
 
 def _問什麼(問: str, 做的: set, 裝: bool) -> str:
     身 = re.sub('(?i)^(?:[a-z ]+, )?how (?:many (?:total )?(?:minutes|hours)|long)\\b', '', 問).rstrip('?')
@@ -227,7 +181,7 @@ def 照題(題: str) -> str:
         if len(句) >= 2 and re.match(_問總式, 句[-1]):
             身, 問, 扣 = (' '.join(句[:-1]), 句[-1], False)
     if 身 and 'average speed' in 問 and (not re.search('[\\u4e00-\\u9fff$%]', 題)):
-        return 題 if __import__('問整趟多快').只問幾段(問) else _平均多快(身, 問) or 題
+        return 題
     問總時 = bool(re.match(_問總式, 問))
     if not 身 or (not 問總時 and (not re.match('(?i)(?:(?:in all|altogether|in total|from start to finish), )?how (?:many (?:total )?(?:minutes|hours)|long)\\b', 問))) or re.search('\\d', 問) or _有('看不懂的問法', 問) or re.search('[\\u4e00-\\u9fff$%]', 題):
         return 題

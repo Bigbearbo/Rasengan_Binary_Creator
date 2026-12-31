@@ -43,6 +43,10 @@ def 換(事們: list, 要, 看) -> tuple:
         return (事們, 要)
     率 = [f for f in 事們 if f[0] == '做率' and _單位(f[5])[0] == '長' and (_單位(f[6])[0] == '時') and (_多快(f) is not None)]
     水率, 走率 = ([f for f in 率 if _是水(f[3], 看)], [f for f in 率 if not _是水(f[3], 看)])
+    if 要[0] == '做率' and (not 水率) and (not _向(看, 要)) and (not any(('靜水' in 看.角色(f).split('·') for f in [*事們, 要, *看.同問]))):
+        from 事實_做量 import 問平均多快
+        if 問平均多快(看):
+            return (事們, 要)
     走的 = {f[3] for f in 全 if not _是水(f[3], 看) and f[3] != '無'}
     問的 = (要, *看.同問)
     if not 率 and 要[0] == '做量' and (not any((_向(看, f) for f in 問的))):

@@ -2058,6 +2058,10 @@ def _走還是做(寫, d, 單) -> str:
     寫.用字(tuple(查.用處的字('回來', '回家')), '去哪裡')
     回 = '·回程' if (d['哪種'] == '快' and d['每'] not in ('day', 'week', 'month', 'year') or (d['哪種'] != '快' and 種 == '時')) and _走的是回程(寫.料, d['動']) else ''
     寫.用字(tuple(查.用處的字('東南西北')), '往哪邊')
+    for r in 寫.料.角 if 種 == '時' else ():
+        事 = 寫.料.詞.get(r['誰']) or 寫.料.動.get(r['誰'])
+        if r['角色'] == '內' and r['號'] in 寫.料.誰(d['動'], '久') and 事 and 事['原字'].endswith('ing') and (__import__('文法部件').走動(事['原字'][:-3] if 事['原形'].endswith('ing') else 事['原形']) | _是走(事['原字'])):
+            寫.筆.用到('走了多久', *(寫.料.起迄(r['誰']) if r['誰'] in 寫.料.詞 else (int(事['位']), int(事['位']) + len(事['原字']))))
     去 = [x for x in 寫.料.誰(d['動'], '到') if x in 寫.料.詞 and 寫.料.詞[x]['型別'] not in ('人', '動物', '時間', '度量', '錢')]
     上班 = [v for v in 寫.料.動.values() if v['原形'] in _表['在做工'] and v['號'] != d['動'] and 寫.料.句[:int(v['位'])].endswith(' to ') and (not 寫.料.誰(v['號'], '受'))]
     if not 去 and len(上班) == 1:
@@ -3721,9 +3725,10 @@ def _哪一個(寫) -> None:
 
 def _哪一個的數(料, d) -> bool:
     數 = next((n for n in 料.數 if n['位'] == d['數位'].split('@')[0]), None)
-    if 數 is None or 數['值'] != '1' or 數['原字'].lower() != 'one' or (料.詞.get(數['跟'], {}).get('型別') not in ('人', '動物', '容器')):
+    if 數 is None or 數['值'] != '1' or 數['原字'].lower() != 'one' or (料.詞.get(數['跟'], {}).get('型別', '時間') in ('時間', '度量', '錢')):
         return False
-    return any((料.類.get(v) == '有' and 數['跟'] in 料.誰(v, '主') and any((料.跟的數(x) for x in 料.誰(v, '受'))) for v in 料.動))
+    from .容量 import 裝的動詞
+    return any(((料.類.get(v) == '有' or 料.動[v]['原形'] in 裝的動詞()) and 數['跟'] in 料.誰(v, '主') and any((料.跟的數(x) for x in 料.誰(v, '受'))) for v in 料.動))
 
 @lru_cache(maxsize=None)
 def _有人記帳(支: str) -> bool:
@@ -3782,7 +3787,8 @@ def 照模式讀(句: str) -> list:
     return _旁的話(寫) if 模式.開著('rpg') and 行成事實_打怪.讀((寫 := _寫(_料(句)))) else []
 
 def 讀(句: str, 只開=None) -> list:
-    if (圈 := __import__('概念.圍一圈', fromlist=['問'])).問((底 := _料(句).行)) or 圈.看(底):
+    底, 幾何 = (_料(句).行, [__import__(f'概念.{x}', fromlist=['看']) for x in ('圍一圈', '塗幾面', '沿邊放')])
+    if any((x.看(底) or (hasattr(x, '問') and x.問(底)) for x in 幾何)) or 幾何[0].繞幾圈(底):
         return []
     if (行們 := __import__('概念.行成事實_相似', fromlist=['讀']).讀(句)):
         return 行們

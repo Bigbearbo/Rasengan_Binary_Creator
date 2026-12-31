@@ -940,7 +940,7 @@ class 做量(_做):
             return (None, '')
         if not all(天們.values()):
             return (None, f'{看.叫(要[3])} 有一筆沒說是哪一天')
-        那 = {號 for 號, d in 天們.items() if d & 日}
+        那 = {號 for 號, d in 天們.items() if 日 <= d} or {號 for 號, d in 天們.items() if d & 日}
         return (那, '' if 那 else f'{看.叫(要[3])} 那一天做了多少，沒說')
 
     def 接手(self, 要, 事們, 看):
@@ -1845,6 +1845,9 @@ def _問整趟多快(問句: str, 主們: set, 長: str, 時: str) -> str:
 def _問平均多快(看) -> bool:
     return any((問整趟多快.問的(d['原問句']) for d in 語.取欄(看.帳.行們, '問法')))
 
+def 問平均多快(看) -> bool:
+    return _問平均多快(看)
+
 def _問停著多快(看) -> bool:
     import 詞形
     from 概念.一趟 import 是停
@@ -1942,11 +1945,54 @@ class 做率(_做):
         問 = 問整趟多快.問的(問句)
         return bool(問 and 問.說 and (問.說[0] == str(__import__('數詞').整數詞().get(字.lower(), 字))))
 
+    @staticmethod
+    def _整趟多快(要, 事們, 看):
+        from 概念 import 幾段路
+        from 概念.一趟 import 是停
+        趟們 = 配趟(事們, 看.角色)
+        走 = [t for t in 趟們 if t.類 in ('走', '做')]
+        誰 = {t.主 for t in 走}
+        中 = [t for t in 走 if t.主 in 要[3].split('+') or t.主 == '無' or 要[3] == '無' or __import__('概念.走一段', fromlist=['是路']).是路(看.叫(要[3]) if 要[3] in 看.提過 else '')]
+        if len(誰 - {'無'}) > 1 and 要[3] == '無' or not 中:
+            return (None, 題目沒說('是誰走的那一趟，沒說'))
+        if (段 := 幾段路.第幾(看.角色(要))):
+            段 = int(段[1:-1])
+            中 = [t for t in 中 if t.段 == 段 or (not t.段 and 段 == 2 and t.回程)] or (中[:1] if 段 == 1 and len(中) == 2 and 中[1].回程 else [])
+            if len(中) != 1 or not (中[0].速 or {'長', '時'} <= {*中[0].量}):
+                return (None, 題目沒說('問的那一段走多遠、走多久，沒說'))
+            趟們 = 中
+        elif (因 := 幾段路.沒說齊(趟們, 看)):
+            return (None, 因)
+        if (不知 := {w for w in 看.沒說多少的動作() if 是停(w, 'v')}):
+            return (None, 題目沒說(f'{不知.pop()} 了多久，沒說'))
+        if any((_有一段沒說多久(t, 事們, 看) for t in 中)):
+            return (None, 題目沒說('有一段做多久，沒說'))
+        單們 = [f for f in 事們 if f[0] in ('做量', '做率')]
+        if 段:
+            全 = [t for t in 走 if t.主 in {中[0].主, '無'}]
+            看.各份 = [*getattr(看, '各份', []), *([x[0]] if (x := _整趟平均(全, [*要[:5], next((f[5] for f in 單們 if _單位(f[5])[0] == '長'), 'mile'), next((f[6] for f in 單們 if f[0] == '做率'), 'hour'), *要[7:]], 事們, 看))[0] else [])]
+        長 = {f[5].lower() for f in 單們 if _單位(f[5])[0] == '長'}
+        時 = {f[6].lower() for f in 單們 if f[0] == '做率' and _單位(f[6])[0] == '時'} or {f[5].lower() for f in 單們 if f[0] == '做量' and _單位(f[5])[0] == '時' and (f[1] in {x for t in 中 for x in t.哪幾筆})}
+        if len({_單位(w)[1] for w in 長}) != 1 or len({_單位(w)[1] for w in 時}) != 1:
+            return (None, '快慢要用哪一種單位，沒說')
+        if not 段 and len(中) == 1 and (not any((t.類 == '停' for t in 趟們))) and 中[0].速:
+            return (f"{_名(中[0], '速')} * ({_單位(next(iter(時)))[1] / _單位(next(iter(長)))[1]})", '')
+        if 段:
+            for f in 單們:
+                if f[1] not in 中[0].哪幾筆 or (中[0].速 and f[0] == '做量'):
+                    看.記下(str(f[7] if f[0] == '做率' else f[6]), '問的是另一段，用不到')
+            if 中[0].速:
+                return (f"{_名(中[0], '速')} * ({_單位(next(iter(時)))[1] / _單位(next(iter(長)))[1]})", '')
+            return (f"{_名(中[0], '長')} / {_名(中[0], '時')} * ({_單位(next(iter(時)))[1] / _單位(next(iter(長)))[1]})", '')
+        return _整趟平均(中, [*要[:5], next(iter(長)), next(iter(時)), *要[7:]], 事們, 看)
+
     @_看幾隻
     def 找(self, 要, 事們, 看):
         if _問停著多快(看):
             return (None, '問的是停著的時候多快，停著沒有在走')
-        中 = [t for t in 配趟(事們, 看.角色) if t.類 in ('走', '做') and t.主 in 要[3].split('+') and _同動作(t.動, {要[4].lower()})]
+        if {'整趟', '平均'} & {*看.角色(要).split('·')}:
+            return self._整趟多快(要, 事們, 看)
+        中 = [t for t in 配趟(事們, 看.角色) if t.主 in 要[3].split('+') and (t.類 in ('走', '做') and _同動作(t.動, {要[4].lower()}) or (t.類 == '走' and _問平均多快(看)))]
         if 中 and _問平均多快(看) and (不知 := {w for w in 看.沒說多少的動作() if __import__('概念.一趟', fromlist=['_是停'])._是停(w, 'v')}):
             return (None, 題目沒說(f'{不知.pop()} 了多久，沒說'))
         if (len(中) > 1 and ('合計' in 看.角色(要) or '合計' in getattr(看, '問法', ()) or _問平均多快(看)) or (中 and ('合計' in {*getattr(看, '問法', ()), *看.角色(要).split('·')} or _問平均多快(看)) and any((t.類 == '停' and t.主 == 中[0].主 for t in 配趟(事們, 看.角色))))) and (not 看.同問):

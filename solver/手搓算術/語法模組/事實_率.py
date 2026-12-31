@@ -447,7 +447,7 @@ class 率(一種):
         import 是誰的
         表 = [看.換(g, 看.帳.填) for g in 看.帳.事實 if not {'x', '-x'} & {str(x) for x in g}]
         表 = [是誰的.從哪拿(g, 表, 看) if g[0] == '移轉' else g for g in 表]
-        if str(總)[:1] not in '0123456789' and any((g[0] == '量' and g[4] == 底 and (str(g[5]) == '1') and (_句號(g[1]) <= _句號(f[1])) for g in 表)) and any((x.號 == 底 and x.多 for n, 們 in 看.帳.提到們 if n == int(f[1][1:].split('.')[0]) for x in 們)):
+        if str(總)[:1] not in '0123456789' and any((g[0] == '量' and g[4] == 底 and (str(g[5]) == '1') and (_句號(g[1]) <= _句號(f[1])) for g in 表)) and (not any((g[0] == '量' and g[4] == 底 and str(g[5]).isdigit() and (int(g[5]) > 1) and (_句號(g[1]) <= _句號(f[1])) for g in 表))) and any((x.號 == 底 and x.多 for n, 們 in 看.帳.提到們 if n == int(f[1][1:].split('.')[0]) for x in 們)):
             raise 分不清(f'前面只說一個 {看.叫(底)}，這裡說好幾個，一共幾個沒說')
         有們 = [g for g in 表 if g[0] in ('量', '移轉') and _數得(名(說(g)[0]), 名(底))]
         問的 = {g[1] for g in getattr(看, '同問', ())}
@@ -507,6 +507,8 @@ class 率(一種):
             本, 配對 = (同盒, True)
         elif 看.提過[物].類 != '錢' and 號 in (批 := __import__('事實_量').輪流說的(底, 有們, 表)):
             本, 配對 = ([批[號]], True)
+        elif 看.提過[物].類 != '錢' and __import__('事實_量').說不出哪一批(底, 有們, 表) and (len((自己那句 := [g for g in 有們 if g[0] == '量' and _句號(g[1]) == _句號(號)])) == 1) and all((sum((1 for g in 有們 if g[0] == '量' and _句號(g[1]) == _句號(r[1]))) == 1 for r in 表 if r[0] == '率' and r[4] == 底)):
+            本, 配對 = (自己那句, True)
         elif 看.提過[物].類 != '錢' and __import__('事實_量').說不出哪一批(底, 有們, 表) and (not any((底 in map(str, g) and 'x' in map(str, g) for g in 看.帳.事實))):
             raise 分不清(f'{名(底)} 有好幾批，裡面裝的不一樣，拿走或多出來的是哪一批沒說')
         elif 看.提過[物].類 == '錢' and (看.角色(f) == '每一個' or (看.角色(f) == '合起來' and sum((g[0] == '移轉' and _動(看.源們[g[1]]) in _買 | _賣 for g in 有們)) > 1)) and (len((同句 := [g for g in 表 if g[0] in ('移轉', '取分') and _句號(g[1]) == _句號(號) and (_動(看.源們[g[1]]) in _買 | _賣) and _數得(名(g[5]), 名(底))])) == 1):

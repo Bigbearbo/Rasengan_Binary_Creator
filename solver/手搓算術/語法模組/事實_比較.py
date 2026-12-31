@@ -30,7 +30,9 @@ def 第幾個(空, f, 看) -> tuple | None:
     本, 甲 = (int(f[1][1:].split('.')[0]) if f[1][1:].split('.')[0].isdigit() else 10 ** 9, 看.帳.提過[f[3]])
     頭 = lambda x: x.字.lower().split()[-1]
     前 = [x.號 for k, 們 in sorted(看.帳.提到們, key=lambda y: y[0]) if k < 本 for x in 們 if x.號 != f[3] and x.類 == 甲.類]
-    們 = list(dict.fromkeys(前))
+    if (叫 := [h for h in dict.fromkeys(前) if not 看.帳.提過[h].多 and 看.帳.提過[h].字.lower() == 字.lower()]):
+        return (叫[0], '前面就叫這個名字')
+    們 = [h for h in dict.fromkeys(前) if not 看.帳.提過[h].多 or 甲.多] or list(dict.fromkeys(前))
     同 = [h for h in 們 if 頭(看.帳.提過[h]) == 頭(甲)] or 們
     k = [*序].index(頭字[0])
     return (同[k], f'說到的第 {k + 1} 個') if k < len(同) and (k or len(同) == 1 or 頭(看.帳.提過[同[0]]) == 頭(甲)) else None

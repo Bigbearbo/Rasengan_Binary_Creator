@@ -142,6 +142,26 @@ def _一段自己說(寫, 句: _一句) -> bool:
     _交代(寫, 句)
     return True
 
+def _去回各多久(寫, 句: _一句, 誰或什麼) -> bool:
+    import 單位換算
+    from 事實_做量 import 是一趟
+    時們 = [(n, c) for n, c in 句.別的數 if c and 單位換算.倍(c['原形'], 'minute')]
+    記 = 句.記號()
+    if len(時們) != 2 or len(句.別的數) != 2 or 句.長們 or 句.快們 or (sorted((段 for _, 段 in 記)) != [1, 2]) or (not int(時們[0][0]['位']) < 記[0][0] < int(時們[1][0]['位']) < 記[1][0]):
+        return False
+    首 = min(句.動.items(), key=lambda kv: int(kv[1]['位']))
+    主 = [r['誰'] for r in 句.角 if r['號'] == 首[0] and r['角色'] == '主']
+    用 = {c['號'] for _, c in 時們}
+    if 首[1]['原形'] not in ('take', 'spend', 'last') or len(主) != 1 or any((h not in {*用, *主} for h in 句.詞)) or (not 句.沒有別的字('coming', 'came', 'come')):
+        return False
+    是它 = 主[0] in 句.代 and 句.代[主[0]]['原字'].lower() == 'it' or (主[0] in 句.詞 and 是一趟(句.詞[主[0]]['原形']))
+    他 = '無' if 是它 or 主[0] == '空' else 誰或什麼(寫, 主[0])
+    名 = lambda d: 寫.筆.名(int(d['位']), int(d['位']) + len(d['原字']))
+    for (數, 卡), (_, 段) in zip(時們, 記):
+        寫.筆.寫('做量', 他, 首[1]['原字'], 卡['原字'], 寫.數(數), 角色=f'走·第{段}段' + ('·回程' if 段 == 2 else ''), 依=(名(首[1]), 名(卡)))
+    _交代(寫, 句)
+    return True
+
 def _只說快慢(句: _一句) -> bool:
     from 事實_做量 import 是一趟
     誰 = 句.走的()
@@ -171,6 +191,8 @@ def 讀(寫, 誰或什麼) -> bool:
     句 = _一句(寫)
     名 = lambda d: 寫.筆.名(int(d['位']), int(d['位']) + len(d['原字']))
     動們 = [v for v in 句.動.values() if v['位'] and v['情形'] == '發生']
+    if len(動們) == len(句.動) and 動們 and _去回各多久(寫, 句, 誰或什麼):
+        return True
     走的 = 句.走的()
     去回 = _每段多長(句) if 句.長們 else None
     if not 動們 or 走的 == '？' or len(動們) != len(句.動):
@@ -207,6 +229,8 @@ def _問整趟(寫) -> bool:
     if len(幾) != 1 or 幾[0]['值'] != 'x' or len(料.動) != 1 or (len(主) != 1) or (主[0] not in 料.詞):
         return False
     動, 頭 = (next(iter(料.動.values())), 料.詞[主[0]])
+    if _有(頭['原形'], '快慢的名字'):
+        return _問平均多快(寫, 頭, 動, 幾[0])
     修 = lambda 號: [m['修'] for m in 料.修 if m['號'] == 號]
     單 = [d for d in (*料.詞.values(), *料.字.values()) if 是哪種單位(d['原形']) == '時' and d['原形'] != 'time' or d['原形'] == 'long']
     趟們 = [c for c in 料.詞.values() if 是一趟(c['原形']) and c['原形'] != 'time' and (c['號'] not in {d['號'] for d in 單})]
@@ -225,6 +249,34 @@ def _問整趟(寫) -> bool:
         return False
     單 = 單[0] if 單 else 頭
     寫.筆.寫('做量', 他, 動['原字'], 單['原字'], 寫.數(幾[0]), 角色=色, 依=(名(動), 名(單)))
+    for d in (*料.字.values(), *料.詞.values(), *料.代.values(), 動):
+        寫.筆.用到('哪一段路', int(d['位']), int(d['位']) + len(d['原字']))
+    for m in 料.修:
+        寫.筆.用到('哪一段路', int(m['位']), int(m['位']) + len(m['修']))
+    return True
+
+def _問平均多快(寫, 頭, 動, 幾) -> bool:
+    from 事實_做量 import 是一趟
+    料 = 寫.料
+    修 = lambda 號: [m['修'].lower() for m in 料.修 if m['號'] == 號]
+    if 動['原形'] != 'be' or 'average' not in 修(頭['號']) or any((w != 'average' and (not _有(w, '全部')) for w in 修(頭['號']))):
+        return False
+    誰 = [r['誰'] for r in 料.角 if r['號'] == 頭['號'] and r['角色'] in ('屬', '內', '到') and (r['誰'] in 料.詞)]
+    趟們 = [h for h in 誰 if 是一趟(料.詞[h]['原形']) or (__import__('文法部件').走動(料.詞[h]['原形']) and 料.詞[h]['型別'] not in ('車', '人'))]
+    from 概念.幾段路 import 叫第幾段
+    段 = 0
+    for h in 誰:
+        if (n := 叫第幾段([*修(h), 料.詞[h]['原形']])):
+            段, 趟們 = (n, [h])
+        elif h in 趟們 and any((_有(w, '回來的那趟', '回來') for w in 修(h))):
+            段 = 2
+    人們 = [h for h in 誰 if h not in 趟們]
+    if {*料.詞} != {頭['號'], *誰} or len(趟們) > 1 or len(人們) > 1 or (not 段 and any((not _有(w, '全部', '來回') for h in 趟們 for w in 修(h)))) or any((修(h) for h in 人們)) or any((料.詞[h]['型別'] in ('時間', '度量', '單位') for h in 人們)):
+        return False
+    if any((n['值'] not in ('x', '1') for n in 料.數)) or (not 段 and any((_有(d['原形'], '回來', '回來的那趟', '去的那趟') for d in 料.字.values()))):
+        return False
+    名 = lambda d: 寫.筆.名(int(d['位']), int(d['位']) + len(d['原字']))
+    寫.筆.寫('做率', 寫.人(人們[0]) if 人們 else '無', 動['原字'], 頭['原字'], 頭['原字'], 寫.數(幾), 角色=f'走·第{段}段·平均' if 段 else '走·整趟', 依=(名(動), 名(頭)))
     for d in (*料.字.values(), *料.詞.values(), *料.代.values(), 動):
         寫.筆.用到('哪一段路', int(d['位']), int(d['位']) + len(d['原字']))
     for m in 料.修:

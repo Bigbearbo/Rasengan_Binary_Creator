@@ -1,0 +1,105 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import contextvars
+import re
+import 尺寸句 as 法
+import 螺旋語 as 語
+from 基本.查 import 用處的字
+from . import 圍一圈
+_不算 = {'excluding', 'without', 'besides', 'except', 'not'}
+_算 = {'including', 'include', 'counting', 'counted', 'included'}
+_邊 = {'side', 'edge', 'border'}
+
+def _幾邊(字們) -> int | None:
+    from 常識 import 集合
+    本 = {w.replace('gular', 'gle').removesuffix('al') for w in 字們}
+    幾 = {int(值) for w in 本 if (值 := 集合.屬性(w, '邊數')['值'])}
+    return 幾.pop() if len(幾) == 1 else None
+前面說幾邊: contextvars.ContextVar = contextvars.ContextVar('前面說幾邊', default=None)
+
+def 記幾邊(描述: str) -> None:
+    字 = re.findall('[a-z]+', 描述.lower())
+    前面說幾邊.set(_幾邊((w for w, 後 in zip(字, [*字[1:], '']) if not (w == 'square' and 圍一圈.是長度(後)))))
+
+def 看(行們: list) -> tuple | None:
+    詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
+    角, 修, 數們, 動們 = (語.取欄(行們, k) for k in ('角', '修', '數', '動'))
+    字們 = {d['原字'].lower() for k in ('字', '詞', '動', '數') for d in 語.取欄(行們, k)}
+    if any((v['情形'] in ('沒做', '不能') for v in 動們)) or 字們 & _不算:
+        return None
+    每一個, 全部 = (用處的字('每一個'), 用處的字('全部'))
+    誰 = lambda 號, *色: [r['誰'] for r in 角 if r['號'] == 號 and r['角色'] in 色]
+    修的 = lambda 號: [m['修'].lower() for m in 修 if m['號'] == 號]
+    每 = {n['跟'] for n in 數們 if n['原字'].lower() in 每一個}
+    都 = {n['跟'] for n in 數們 if n['原字'].lower() in 全部 or (n['原字'].lower() not in 每一個 and 字們 & {*全部})}
+    整數 = [n for n in 數們 if n['值'].isdigit() and n['原字'].lower() not in ('a', 'an') and (n['跟'] in 詞)]
+    格們 = [x for x in 詞 if 詞[x]['原形'] in ('grid', 'array')]
+    if len(格們) == 1 and (甲乙 := _幾乘幾(行們)) and [x for x in 每 | 都 if x in 詞 and 詞[x]['原形'] in ('spot', 'position', 'point', 'place') and {*修的(x)} & {'border', 'edge', 'outer', 'outside', 'boundary'}]:
+        物 = [n['跟'] for n in 整數 if n['原字'].lower() == 'one']
+        return (詞[物[0]], 詞[格們[0]], [(甲乙[0], 2), (甲乙[1], 2)], True) if len(物) == 1 else None
+    是邊 = lambda x: x in 詞 and 詞[x]['原形'] in _邊
+    是東西 = lambda x: x in 詞 and 詞[x]['型別'] not in ('度量', '人', '時間', '錢') and (詞[x]['原形'] not in {*_邊, 'corner', 'part', 'outside'}) and (not 法.是圍物(詞[x]['原形']))
+    每邊, 幾條 = ([x for x in 每 if 是邊(x)], [int(n['值']) for n in 整數 if 是邊(n['跟']) and n['跟'] in 都 | 每 and (int(n['值']) > 2)])
+    放 = [n for n in 整數 if int(n['值']) > 1 and 是東西(n['跟']) and ('corner' not in 修的(n['跟']))]
+    if len({n['值'] for n in 放}) > 1 or len({*幾條}) > 1 or len(整數) - len(放) - len(幾條) - sum((n['值'] in ('1', '2') for n in 整數 if n not in 放)) > 0:
+        return None
+    角上 = _角上算進去(詞, 角, 修的, 每 | 都, 字們, {詞[x]['原形'] for x in 詞 if 是東西(x)})
+    if not 角上 and any((詞[x]['原形'] == 'corner' for x in 詞)):
+        return None
+    if 放 and 每邊:
+        物 = 放[0]['跟']
+    elif not 放 and (每邊 or 幾條):
+        邊們 = {*每邊, *(n['跟'] for n in 整數 if 是邊(n['跟']) and n['跟'] in 都)}
+        上的 = [x for r in 角 if r['角色'] == '處' and r['誰'] in 邊們 for x in ([r['號']] if r['號'] in 詞 else 誰(r['號'], '受') or 誰(r['號'], '主'))] + [x for r in 角 if r['角色'] == '受' and r['誰'] in 邊們 for x in 誰(r['號'], '主')]
+        上的 = [x for x in dict.fromkeys(上的) if 是東西(x) and 詞[x]['單複'] == '多']
+        if len(上的) != 1:
+            return None
+        物 = 上的[0]
+    elif 角上 and (not 放) and (len((角的 := [x for x in 詞 if 'corner' in 修的(x) and 是東西(x)])) == 1):
+        return (詞[角的[0]], None, [(None, None)], True)
+    else:
+        return None
+    地們 = {y for x in 詞 if 是邊(x) or 詞[x]['原形'] in ('boundary', 'perimeter', 'outside') for y in 誰(x, '內') if y in 詞 and (not 是邊(y))} or {x for x in 詞 if 'thick' in 字們 and 詞[x]['原形'] in ('frame', 'ring')}
+    地們 = 地們 or {x for r in 角 if r['角色'] == '處' and 是邊(r['誰']) for x in 誰(r['號'], '主') if 放 and x in 詞 and (x != 物) and (詞[x]['型別'] != '人')}
+    if len(地們) > 1 or (not 放 and (not 地們)) or any((詞[x]['原形'] in 法.說尺寸的字('體') for x in 地們)):
+        return None
+    地 = 地們.pop() if 地們 else ''
+    邊數 = 幾條[0] if 幾條 else _幾邊([*修的(地), 詞[地]['原形']]) if 地 else 前面說幾邊.get()
+    框 = 'thick' in 字們 and 'wide' in 字們 and 地 and (詞[地]['原形'] in ('frame', 'ring'))
+    if not 放 and (not 邊數) or (放 and (not 角上) and (not 框) and (not 邊數 or 字們 & {'thick', 'wide', 'tall', 'high', 'long'})):
+        return None
+    return (詞[物], 詞.get(地), [(放[0] if 放 else None, 邊數)], 角上 or bool(框))
+
+def 問(行們: list) -> tuple | None:
+    詞 = {d['號']: d for d in 語.取欄(行們, '詞')}
+    角, 數們, 動們 = (語.取欄(行們, k) for k in ('角', '數', '動'))
+    x們 = [n for n in 數們 if n['值'] == 'x']
+    if len(動們) != 1 or len(x們) != 1 or len([n for n in 數們 if n['值'] != '1']) != 1:
+        return None
+    誰 = lambda *色: [r['誰'] for r in 角 if r['號'] == 動們[0]['號'] and r['角色'] in 色 and (r['誰'] in 詞)]
+    if 動們[0]['原形'] in {'mark', 'line', *法.說尺寸的字('圍的說法')}:
+        主, 受 = (誰('主'), 誰('受'))
+    elif 前面說幾邊.get() and any((r['號'] == 動們[0]['號'] and r['角色'] == '處' and (r['依據'].lower() == 'around') for r in 角)):
+        主, 受 = (誰('主') or 誰('受'), 誰('處'))
+    else:
+        return None
+    if 主 != [x們[0]['跟']] or len(受) != 1 or 詞[主[0]]['型別'] == '度量' or (詞[主[0]]['單複'] != '多') or 法.是圍物(詞[主[0]]['原形']):
+        return None
+    return (詞[主[0]], 詞[受[0]])
+
+def _幾乘幾(行們) -> list:
+    們 = [n for n in 語.取欄(行們, '數') if n['原字'].isdigit() and n['值'].isdigit()]
+    有乘 = any((d['原字'].lower().startswith('by') or d['原字'].lower() == 'x' for d in 語.取欄(行們, '字')))
+    return 們 if len(們) == 2 and 有乘 else []
+
+def _角上算進去(詞, 角, 修的, 每個, 字們, 物們) -> bool:
+    角們 = {x for x in 詞 if 詞[x]['原形'] == 'corner' or 'corner' in 修的(x)}
+    每角 = {x for x in 角們 if x in 每個}
+    if 角們 and 字們 & _算 or (每角 and 'shared' in 字們):
+        return True
+    帶著 = {r['誰'] for r in 角 if r['角色'] == '帶'}
+    是那種 = lambda x: x in 詞 and 詞[x]['原形'] in 物們 | {'one'}
+    在角上 = {r['號'] for r in 角 if r['角色'] == '處' and r['誰'] in 每角}
+    在角上 |= {q['誰'] for r in 角 if r['角色'] == '處' and r['誰'] in 每角 for q in 角 if q['號'] == r['號'] and q['角色'] in ('主', '受')}
+    共用 = 'both' in 字們 and any((r['角色'] == '主' and r['誰'] in 每角 for r in 角))
+    return 共用 or any((是那種(x) and x in 帶著 for x in 在角上))

@@ -121,7 +121,7 @@ def _有數不知道是誰的(句: str, 料: dict, 避開: tuple, 物: str) -> b
             continue
         if not n['值'].rstrip('*').isdigit() and 詞.get(n['跟'], 物) == 物 or (n['怎麼跟'] == '省略' and 位 > 0):
             return True
-    return any((u['哪種'] == '每一個' and (句[:int(u['位'])].split() or [''])[-1].lower() in ('in', 'of', 'for') for u in 料['用處']))
+    return any((u['哪種'] == '每一個' and (句[:int(u['位'])].split() or [''])[-1].lower() in ('in', 'of', 'for') and (句[int(u['位']):避開[0]].lower() != f"{u['原字'].lower()} of ") for u in 料['用處']))
 
 def 換(描述們: list) -> tuple:
     return 換含來源(描述們)[:2]

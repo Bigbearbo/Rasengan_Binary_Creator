@@ -43,6 +43,9 @@ def _讀(句: str, 夾) -> list | None:
     每們 = [d for d in 語.取欄(行們, '用處') if d['哪種'] == '每一個']
     if not 每們:
         return None
+    from . import 沿邊放, 塗幾面
+    if 塗幾面.看(行們) or 沿邊放.看(行們):
+        return None
     try:
         if (隔 := 每第幾個.找(行們)):
             return [語.行('不懂', '交棒', f'{隔[0][2]} 是隔幾個才一個，不是每一個', 句)]
@@ -229,7 +232,10 @@ def _讀時段(句: str, 行們: list, 每: dict, 夾) -> list | None:
                 記過 = True
                 continue
             出.append(f'''(做率 {號} {f[2]} "{主文[1]}" {動} {物.split()[-1]} {時['原字']} {f[6]})''')
-            出.append(_源(號, 誰, '做', [('主', 主文[1], str(主文[0])), ('值', 值[1], str(值[0])), *舊依, *依]))
+            from 基本.查 import 字的用處
+            from 事實_做量 import 是哪種單位
+            回來 = f[0] == '做量' and 是哪種單位(物) == '長' and _有多長(時['原形']) and (每['原字'].lower() == 'per') and any(({'回來', '自己就是回來'} & {*字的用處((詞形.動詞原形(w) or w).lower())} for w in 句.rstrip('.').split()))
+            出.append(_源(號, 誰, '走·回程' if 回來 else '做', [('主', 主文[1], str(主文[0])), ('值', 值[1], str(值[0])), *舊依, *依]))
             if f[0] == '移轉':
                 引 = lambda x: str(x) if x == '外' else f'"{x}"'
                 出.append(f'(做流 {號}5 {f[2]} "{主文[1]}" {動} "{物}" {引(f[3])} {引(f[4])})')
