@@ -42,6 +42,7 @@ def 還沒讀的(要, 事們, 看):
     return ([新.get(f[1], f) for f in 事們], 問)
 
 def _能動的(事們, 要, 看) -> list:
+    事們 = [f.copy() if f[0] == '量' else f for f in 事們]
     出 = []
     for f in 事們:
         角 = 看.角色(f) if f[0] == '目標' else ''

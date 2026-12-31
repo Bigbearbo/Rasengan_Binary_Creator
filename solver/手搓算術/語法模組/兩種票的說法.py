@@ -271,6 +271,7 @@ def _問的東西(低: str) -> list:
     return [x.split()[-1] for 串 in 們 for x in re.split(',? and |, ', 串) if x.split()]
 
 def _問什麼(問: str, 種: _種):
+    import 休息日
     低 = 問.lower()
     說 = 種.說到(低)
     數張 = re.search('\\b(?:how many (?!dollars|cents|more dollars|more money)|(?:number|count) of )', 低) is not None
@@ -282,6 +283,8 @@ def _問什麼(問: str, 種: _種):
     if re.search(f"\\b(?:{字式('比多少')}|than|beat|exceed\\w*)\\b", 低):
         向 = '多' if re.search('\\b(?:more|beat|exceed\\w*)\\b', 低) else '少' if re.search('\\b(?:fewer|less)\\b', 低) else ''
         return (量, 向, 說) if 向 and len(說) == len(種.們) == 2 else None
+    if any((休息日.第幾天(w) is not None for w in _問的東西(低))):
+        return None
     別的 = [w for w in _問的東西(低) if _單(w) not in {種.頭, *_泛稱} and (not 種.說到(w)) and (not _總稱(_單(w), 種.們))]
     if 別的 and 說 and (not 數張):
         raise 分不清(f'題目沒說 {別的[0]} 多少錢')

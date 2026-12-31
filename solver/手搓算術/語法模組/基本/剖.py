@@ -201,6 +201,9 @@ def _換名字(原):
         if 是後 and w.startswith('un') and w.endswith('ed') and (t.tag_ != 'VBN') and 詞形.查動詞(w[2:]):
             換[t.i] = w[2:]
             continue
+        if (t.pos_ == 'ADJ' and t.dep_ == 'ROOT' and any((c.dep_ == 'auxpass' for c in t.children)) or (t.tag_ == 'VBN' and t.dep_ == 'acomp' and t.i and (原[0].pos_ == 'NUM') and (原[0].dep_ == 'nsubj') and (原[0].head.i == t.head.i))) and _過去分詞(w):
+            換[t.i] = 'washed'
+            continue
         if w == 'empty' and t.i > 1 and (t.pos_ == 'NOUN') and ('/' in 原[t.i - 1].text or 原[t.i - 2].text == '-'):
             換[t.i] = 'full'
             continue

@@ -355,6 +355,21 @@ def _整個的幾成(問句: str) -> str:
 def 還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     出 = _還原(問句, 前文, 省物)
     return 出 if 出 is not None or not 省物 else _問的就是做事的(問句)
+_多大問 = re.compile('(?i)how many (?P<量>[a-z]+) (?P<樣>[a-z]+) (?P<是>is|are|was|were) (?P<誰>[^,?]+?)(?P<尾> (?:(?:right|just|shortly) )?(?:before|after|when)\\b[^,?]*)?\\??')
+
+def _多大的(問句: str, 前文: str='') -> tuple | None:
+    from 尺寸句 import 說尺寸的字
+    m = _多大問.fullmatch(問句.strip())
+    if not m or m['樣'].lower() not in {*說尺寸的字('形'), *說尺寸的字('比大小')} or re.search('\\b(?:than|as|in|on|at|of|by|from|to|with|for|if|and|that|now|there|it|they|he|she)\\b', m['誰']) or (not re.match("(?i)(?:the|an?|his|her|its|their|my|our|[A-Z][a-z]+'s)\\b", m['誰'])):
+        return None
+    誰, 大 = (f"{m['誰'][0].upper()}{m['誰'][1:]}", f"{占} {m['量']} {m['樣']}")
+    尾 = (m['尾'] or '').split()
+    if not 尾:
+        return (f"{誰} {m['是']} {大}.", m['誰'], m['是'], '')
+    是事 = len(尾) > 2 and any((_動(w) or __import__('詞形').動詞原形(w.lower()) for w in 尾[2:]))
+    if 'when' in 尾 or 尾 == ['before'] or (len(尾) > 1 and (not 是事) and (尾[-1].lower() not in 前文.lower())):
+        return None
+    return (f"{誰} {m['是']} {大} at first." if 'before' in 尾 else f"{誰} {('are' if m['是'] in ('are', 'were') else 'is')} {大} now.", m['誰'], m['是'], ' '.join(尾))
 
 def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     if (整 := _整個的幾成(問句)):
@@ -364,6 +379,8 @@ def _還原(問句: str, 前文: str='', 省物: bool=False) -> tuple | None:
     問句 = re.sub('^(How (?:much|many) [a-z]+(?: of [a-z]+)?) (?:go(?:es)?|went) into (?=(?:each|every) )', lambda m: f"{m[1]} {('are' if m[1][:8].lower() == 'how many' else 'is')} in ", 問句)
     if (m := re.match('(?i)^(how .+?)\\s*\\?\\s*$', 問句.strip())):
         問句 = _做過的(m[1]) + '?'
+    if (大 := _多大的(問句, 前文)):
+        return 大
     if 省物:
         if (換 := _換成描述(問句, 前文)) is None:
             return None

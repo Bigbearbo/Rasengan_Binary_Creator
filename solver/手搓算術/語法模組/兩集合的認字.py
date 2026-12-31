@@ -123,7 +123,7 @@ def 照題(題: str) -> str:
         句們, 問 = ([*句們, m[1]], m[2])
     if (m := re.match('(.+?) if (.*\\d.*)$', 問.rstrip('?'))):
         句們, 問 = ([*句們, f'{m[2][:1].upper()}{m[2][1:]}.'], m[1] + '?')
-    句們, 問 = ([re.sub('\\b([a-z]+|Set|Group|Club) ([A-H])\\b', lambda m: f'{m[1]} {m[2].lower() * 3}', x) for x in 句們], re.sub('\\b([a-z]+|Set|Group|Club) ([A-H])\\b', lambda m: f'{m[1]} {m[2].lower() * 3}', 問))
+    句們, 問 = ([re.sub('\\b([A-Z]?[a-z]+) ([A-H])\\b', lambda m: f'{m[1]} {m[2].lower() * 3}', x) for x in 句們], re.sub('\\b([A-Z]?[a-z]+) ([A-H])\\b', lambda m: f'{m[1]} {m[2].lower() * 3}', 問))
     句們 = [_寫成在哪(_數字(x)) for x in 句們]
     if not 句們 or re.search('\\d', 問):
         return 題
@@ -206,7 +206,7 @@ def 照題(題: str) -> str:
     return ' '.join(行) + (' How many people are there?' if 什麼 == '全' else f' How many people {說[什麼]}?')
 
 def 不是那樣的就是其餘(題: str) -> str:
-    if re.search('(?i)\\bneither [a-z]+ nor [a-z]+\\?$', 題):
+    if re.search('(?i)\\bneither [a-z]+ nor [a-z]+\\?$', 題) and (not re.search('(?<![\\d/])\\d+ of the (?!(?:[a-z]+) (?:are|is|were|was|have|has|had)\\b)[a-z-]+ ', 題)):
         return 題
     們 = list(re.finditer('\\bof the ([a-z-]+) (?:one|[a-z]+)s\\b(?= (?:are|is|were|have|has|had)\\b)', 題))
     if len(們) != 1 or len(re.findall(f'\\b{們[0][1]}\\b', 題)) != 1:

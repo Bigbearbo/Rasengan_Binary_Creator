@@ -172,8 +172,9 @@ def _吃數(s: str) -> list[數]:
     for m in re.finditer('\\b' + _alt(T['倍']) + '\\b', s, re.I):
         收(m.start(), m.end(), T['倍'][m.group(0).lower()], '倍數詞')
     return sorted(out, key=lambda n: n.起)
+看別的集合的 = ('倍數詞', '百分比')
 
-def 取值(詞元: str, 種類: tuple | set | None=None, 冠詞: bool=False) -> F | None:
+def 取值(詞元: str, 種類: tuple | set | None=None, 冠詞: bool=False, 相對: bool=False) -> F | None:
     t = 詞元.strip().rstrip(',')
     if 冠詞 and t.lower() in {**_詞.冠, **_詞.合稱}:
         return F({**_詞.冠, **_詞.合稱}[t.lower()])
@@ -181,7 +182,7 @@ def 取值(詞元: str, 種類: tuple | set | None=None, 冠詞: bool=False) -> 
     if len(ns) != 1:
         return None
     n = ns[0]
-    if n.起 != 0 or n.迄 != len(t) or n.角色 or (種類 is not None and n.種類 not in 種類):
+    if n.起 != 0 or n.迄 != len(t) or n.角色 or (n.種類 not in 種類 if 種類 is not None else n.種類 in 看別的集合的 and (not 相對)):
         return None
     return n.值
 

@@ -46,7 +46,7 @@ def 選(題: str, 叫舊路) -> dict:
             if os.environ.get('核對舊路') == '1':
                 _核對(題, 好, 舊的())
             return 好
-    r = _選(題, 舊的(), 新)
+    r = dict(_選(題, 舊的(), 新), 過程=新.get('過程') or {})
     return dict(r, 沒說=新['沒說'], **{'兩種': 新['兩種']} if 新.get('兩種') else {}) if r.get('判') != '答' and 新.get('沒說') else r
 
 def _核對(題: str, 新: dict, 舊: dict) -> None:
@@ -172,6 +172,7 @@ def _新路(題: str, 帶: dict) -> dict:
     題 = 沒說幾個.補一樣多(題)
     r = _逐句讀(題)
     帶.update({k: r.get(k) or [] for k in ('問過', '來往')})
+    帶['過程'] = {**{k: r.get(k) or [] for k in ('因', '行們', '問行們', '選', '路由')}, '零件': str((r.get('旁答') or {}).get('因') or '')}
     if (少 := _只留問的人(題)) != 題:
         r, 題 = (r if r['判'] == '答' or r.get('題目沒說') else _逐句讀(少), 少)
     r = 描述入口.交卷看餘數(題, r)

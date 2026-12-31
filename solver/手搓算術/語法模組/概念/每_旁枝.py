@@ -18,7 +18,7 @@ def _幹(w: str) -> str:
 
 def _數(w: str) -> bool:
     import 數
-    return bool(re.search('\\d', w)) or 數.取值(w) is not None
+    return bool(re.search('\\d', w)) or 數.取值(w, 相對=True) is not None
 
 def 是一隊(w: str) -> bool:
     return w == 'group' or '一群人' in 文法部件.型別(w)

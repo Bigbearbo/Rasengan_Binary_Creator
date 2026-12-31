@@ -1086,6 +1086,8 @@ def _答(帳, 物: str, 問: str, 問一題, 賣錢: bool) -> str:
             return 直說(帳.起[1])
         if not 件們 and 'now' in _字們(問) and ('now' in _字們(帳.全文.replace(問, ' '))) and (not _字們(問) & {'did', 'were', 'was', 'been'}):
             return 直說(帳.末[0][1])
+        if not 件們 and (哪頭 := (_字們(問) & {'after', 'before'})) and {詞形.動詞原形(w) or w for w in _字們(問)} & {'have', 'be'} and (not any((w in _字們(問) for w in ('more', 'fewer', 'less', 'difference', 'change', 'total')))) and (not any((w.endswith('er') and w[:-2] in ('tall', 'long', 'short', 'wide', 'high', 'deep') for w in _字們(問)))) and (not (哪頭 & _字們(帳.起句) and 'after' in _字們(帳.起句))):
+            return 直說(帳.末[0][1] if 哪頭 == {'after'} else 帳.起[1])
         if len(件們) or (問剩 and (not (_有(['cost', 'cut', 'buy'], 問) or any((_做的(詞形.動詞原形(w)) in _弄少 for w in re.findall('[a-z]+', 問)))))):
             raise _不懂('最後剩幾個已經說了')
         a, b = (帳.起[1], 帳.末[0][1])

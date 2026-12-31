@@ -77,10 +77,10 @@ def 答(題: str, 回條們=()) -> tuple:
         return _混好了(句們, 底, k比, 料, 行們)
     if not 定:
         return (None, '只說了幾比幾，沒說有幾個', 行們)
-    份 = {_一份(x, 料) for x in 定}
-    if len(份) != 1 or None in 份:
+    份 = _定一份(定, 料)
+    if 份 is None:
         return (None, '說的幾個跟比兜不攏', 行們)
-    幾 = [份.copy().pop() * b for b in 料['比']]
+    幾 = [份 * b for b in 料['比']]
     if any((v <= 0 or (v.denominator != 1 and (not 料['切得開'])) for v in 幾)):
         return (None, '算出來不是整數個', 行們)
     if 料['總名'] and (別 := _總數裡還有別的(底[:-1], 料)):
@@ -334,6 +334,14 @@ def _定數字(行們, 料):
         if 比例._單(d) == 料['物'] and (樣 := _大小(行們, d['號'])) and (x := 比例.是多少(行們, (d['原形'].lower(),))):
             return ('種', 料['比'].index((max if 樣 == '大' else min)(料['比'])), F(x[0]['值']))
     return None
+
+def _定一份(定, 料):
+    份們 = set()
+    for 種, 哪, 值 in 定:
+        if 種 == '差' and 值 == 0 and (料['比'][哪[0]] == 料['比'][哪[1]]):
+            continue
+        份們.add(_一份((種, 哪, 值), 料))
+    return 份們.pop() if len(份們) == 1 else None
 
 def _一份(定, 料):
     種, 哪, 值 = 定

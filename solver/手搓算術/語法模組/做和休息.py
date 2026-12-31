@@ -213,8 +213,12 @@ def 照題(題: str) -> str:
     import 題文正規
     if _問哪段到哪段(題):
         return 題
-    身, 問, 扣 = _拆問(題)
     import 拔問
+    if (m := re.search(f'(?i)(?<=[.?!] )(?:{拔問.命令式()}|what is) the (?:actual )?(?P<做>[a-z]+ing) time in (?P<單>minutes|hours)[.?]$', 題)) and _原(m['做']) not in _字()['不是在做'] and (not _停在(m['做'])):
+        題 = 題[:m.start()] + f"How many {m['單']} is the actual {m['做']} time?"
+    if (m := re.search('(?i)\\bexcept(?: for)?(?= (?:an? )?\\d+[- ](?:minute|hour)s?\\b(?P<後>[^.,?]*))', 題)) and _停在(m['後']):
+        題 = f'{題[:m.start()]}with{題[m.end():]}'
+    身, 問, 扣 = _拆問(題)
     _問總式 = f'(?i)(?:{拔問.命令式()}|what is) (?:the )?(?:total )?(?:elapsed )?time(?: in (?:minutes|hours))?[.?]?$'
     if not 身:
         句 = 題文正規.切句(re.sub('\\s+', ' ', 題.strip()))
@@ -235,7 +239,7 @@ def 照題(題: str) -> str:
         單 = next(iter(身單)) + 's'
     else:
         return 題
-    問 = re.sub('(?i), in (?:minutes|hours)(?=\\?)', '', 問)
+    問 = re.sub('(?i),? in (?:minutes|hours)(?=\\?)', '', 問)
     天 = f"(?i),?\\b ?(?:{'|'.join(_字()['一天'])})\\b"
     if not (鐘 := _鐘們(re.sub(天, '', 身) if not re.search('(?i)\\b(?:every|each|a|per) day\\b', 身) or re.search('(?i)\\bday\\b', 問) else 身)):
         return 題

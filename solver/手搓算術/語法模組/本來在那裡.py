@@ -131,6 +131,8 @@ def _換(題: str) -> str:
         return 題
     if q and re.match(f' (?:{不在})\\b', q['後']):
         return 題
+    if q and re.match(" (?:not|n't)\\b", q['後']):
+        return 題
     if not q or re.match('(?i)(?:more|fewer|less)\\b', q['物']) or any((re.search(f'(?i)\\b{re.escape(w)}\\b', q['後']) for w in 載入.表('概念/一開始有幾個.json')['問一開始'])):
         return 題
     物 = _幹(q['物'].split()[-1])

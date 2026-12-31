@@ -231,6 +231,8 @@ def 問其中一個(題: str) -> str:
     if 接基本行.中文題(題):
         return 題
     *前們, 問 = 題文正規.切句(題)
+    if (點 := re.search('(?i)\\bthe (?:first|second|third|fourth|last) ([a-z]+)(?=\\?| (?:now|left))', 問)) and (not re.search(f'(?i)\\b{點[0][4:]}\\b', ' '.join(前們))) and re.search(f'(?i)\\beach {點[1]}\\b', 前們[-1] if 前們 else ''):
+        問 = f'{問[:點.start()]}one {點[1]}{問[點.end():]}'
     問行 = list(接基本行.基本行(問))
     詞 = {d['號']: d for d in 語.取欄(問行, '詞')}
     一們 = [n for n in 語.取欄(問行, '數') if n['跟'] in 詞 and (n['怎麼跟'] == '其中' and n['值'].isdigit() or (n['值'] == '1' and n['原字'].lower() in ('one', '1') and (n['怎麼跟'] == '幾個') and (詞[n['跟']]['單複'] == '單')))]

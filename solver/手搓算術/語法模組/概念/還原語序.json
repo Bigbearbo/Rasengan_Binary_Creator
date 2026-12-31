@@ -432,6 +432,18 @@
  ],
  "敘述": [
   [
+   "(?:An?|The) (?:regular )?(?P<形>(?:pent|hex|hept|oct)agon)al (?P<物>(?!prism|pyramid|tile|base)<詞>) (?P<後>(?:has|measures) .+)",
+   "A {物} is a regular {形}. The {物} {後}"
+  ],
+  [
+   "(?P<前><誰> [a-z]+ (?:once )?around) (?:an?|the) (?:regular )?(?P<形>(?:pent|hex|hept|oct)agon)al (?P<物>(?!prism|pyramid|tile|base)<詞>)(?P<後>(?: [^.]*)?)",
+   "A {物} is a regular {形}. {前} the {物}{後}"
+  ],
+  [
+   "(?P<前><誰> [a-z]+ (?:<份>|<數> pages) of) an? (?P<幾><數>)-page (?P<物><詞>)(?P<尾>.*)",
+   "A {物} has {幾} pages. {前} the {物}{尾}"
+  ],
+  [
    "(?:The )(?:rest|remaining (?:<詞>)) (?P<是>is|was|are|were) (?:poured|divided|split|separated|portioned|put|packed|distributed)(?: equally| evenly)? into (?P<裝><詞>) of (?P<數><數>) (?P<單>(?:liters?|gallons?|quarts?|pints?|cups?|ounces?|milliliters?|kilograms?|grams?|pounds?|kg|g|mL|L))(?: each)?",
    "The rest {是} poured into {裝} of {數} {單}"
   ],

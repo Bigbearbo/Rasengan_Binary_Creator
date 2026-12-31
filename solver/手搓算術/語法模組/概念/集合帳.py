@@ -1070,8 +1070,7 @@ class 記:
         種們 = [self.本.原名(料, x) for x in 料.誰(h, '內')] if 名裡 else [self.本.原名(料, h)]
         if not self.扣的 or len(種們) > 1:
             raise 不懂('其餘的是哪一堆剩下的，沒說')
-        候, _, 新 = self.扣的[-1]
-        處, 名 = (候[0].在, 種們[0] if 種們 else 新.原)
+        處, 名 = self._剩下的在哪(料, k, 主們, [h, *料.誰(h, '內')], 種們)
         堆 = [c for c in self.本.卡們 if not c.走了 and c.在 is 處 and self.本.算(c, 名)]
         if not 堆 or not any((c in 堆 for 群, _, _ in self.扣的 for c in 群)) or 處 is None or (not (n := self._合(堆))):
             raise 不懂(f'其餘的 {名} 有幾個，看不出來')
@@ -1079,6 +1078,25 @@ class 記:
         self.做的數[k, h] = (名, frozenset(), n)
         到 = 料.誰(v['號'], '到') or (主們 if 類 == '拿到' else [])
         return {'來': '那裡', '去': 到[0] if 到 else '外', '物': h, '值': str(n), '動號': v['號'], '動': v['原形'], '那裡': 處, '取的': (名, frozenset()), '照': 堆[0]}
+
+    def _剩下的在哪(self, 料, k, 主們, 它們, 種們) -> tuple:
+        有過 = []
+        for 候, _, 新 in reversed(self.扣的):
+            處, 名 = (候[0].在, 種們[0] if 種們 else 新.原)
+            if all((處 is not x for x, _, _ in 有過)) and any((self.本.算(c, 名) for c in 候)):
+                有過.append((處, 名, 候[0]))
+        說了誰 = any((料.誰(x, '屬') for x in 它們))
+        可 = [t for t in 有過 if not any((self._是別人的(料, x, t[2]) for x in 它們))] if 說了誰 else 有過
+        名字 = [料.字(y) for x in 它們 for y in 料.誰(x, '屬') if 是人名(料, y)]
+        if 名字:
+            可 = [t for t in 可 if any((c.人名 and c.原.lower() == 名字[0].lower() for c in self.外面(t[2])))]
+        if not 可:
+            raise 不懂(f"{(名字[0] if 名字 else '他')} 那堆剩幾個，沒說" if 說了誰 else '其餘的是哪一堆剩下的，沒說')
+        動手 = [c for x in 主們 if x != '空' for c in self._認(料, k, x)]
+        自己的 = [t for t in 可 if any((c in 動手 for c in self.外面(t[2])))]
+        if len(可) > 1 and (not 名字) and (len(自己的) != 1) and 說了誰:
+            raise 不懂('他的是哪一個人的，看不出來')
+        return (自己的 or 可)[0][:2] if not 名字 else 可[0][:2]
 
     def _不包含(self, 料, k, 受們, v):
         前 = [c for c in self.本.卡們 if c.句 == k and (not c.單) and (c.數 is not None) and (not c.人名)]

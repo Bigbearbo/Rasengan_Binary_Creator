@@ -106,6 +106,7 @@ def 答(題: str, 只=None, 誰來答=None) -> dict:
     沒說們 = []
     if 只 and (錯名 := [x for x in 只 if x not in 們]):
         raise KeyError(f"整題零件沒有這幾支：{'、'.join(錯名)}")
+    from . import 對數
     import 接基本行
     import 描述搬到前面
     題 = 描述搬到前面.從那天起(描述搬到前面.做幾天就變(_各樣分開(題 if 接基本行.中文題(題) else 描述搬到前面.問個數(題))))
@@ -128,7 +129,7 @@ def 答(題: str, 只=None, 誰來答=None) -> dict:
         沒說們 += [因] if v is None and isinstance(因, 題目沒說) else []
         if v is not None:
             底 = 底 or _底(題)
-            if not getattr(零件, '自己交代完', lambda _: False)(行們) and (沒 := 沒去處(底, 名, 行們)):
+            if (沒 := (('' if getattr(零件, '數還沒寫全', False) else 對數.沒連上(底, 行們)) if getattr(零件, '自己交代完', lambda _: False)(行們) else 沒去處(底, 名, 行們))):
                 v, 因 = (None, 沒)
         if v is None:
             因們.append(f'{名}：{因}') if 行們 or 因.startswith('當掉') else None

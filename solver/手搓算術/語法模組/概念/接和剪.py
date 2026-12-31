@@ -21,6 +21,12 @@ def _那樣(查, 號):
 def _變長變短的(查, 號) -> str:
     return _那樣(查, 號) or (號 if 號 in 查.卡 and 查.型別(號) == '地方' and (查.卡[號].get('單複') != '多') and all((查.數是(n, '一個') for n in 查.數.get(號, []))) else '')
 
+def _說的是哪邊(查, 們: list) -> list:
+    from 尺寸句 import 說尺寸的字
+    if len(們) != 1 or 們[0] not in 查.卡 or 說尺寸的字('屬').get(查.卡[們[0]].get('原形')) not in ('長', '寬', '高'):
+        return 們
+    return (查.誰(們[0], '屬') + 查.誰(們[0], '內'))[:1]
+
 def _長度的(查, 號) -> bool:
     return 查.型別(號) == '度量' and 查.量什麼(數後單位(查.卡[號]['原形'])) == '長度'
 _部分 = {'part.n.01', 'part.n.02', 'part.n.03', 'piece.n.01', 'piece.n.08', 'portion.n.01', 'fragment.n.01'}
@@ -35,10 +41,12 @@ def _是部分(查, 號) -> bool:
 
 def 剪掉一段(底: list) -> bool:
     from types import SimpleNamespace
-    走 = {m['號'] for m in 語.取欄(底, '修') if m['修'].lower() in _離開}
-    動們 = {v['號'] for v in 語.取欄(底, '動') if v['號'] in 走 and v['情形'] == '發生' and _動的上層(v['原形'], 4)[0] & _剪}
     查 = SimpleNamespace(卡={d['號']: d for d in 語.取欄(底, '詞')})
-    return any((r['號'] in 動們 and r['角色'] == '受' and _是部分(查, r['誰']) for r in 語.取欄(底, '角')))
+    角 = 語.取欄(底, '角')
+    走 = {m['號'] for m in 語.取欄(底, '修') if m['修'].lower() in _離開} | {r['號'] for r in 角 if r['角色'] == '從' and (r['依據'] or '').lower() in _離開}
+    動們 = {v['號'] for v in 語.取欄(底, '動') if v['號'] in 走 and v['情形'] == '發生'}
+    有內 = {r['號'] for r in 角 if r['角色'] == '內'}
+    return any((r['號'] in 動們 and (r['角色'] in ('受', '量') and r['誰'] not in 有內 and _是部分(查, r['誰']) or (r['角色'] == '從' and r['誰'] in 有內 and (查.卡.get(r['誰'], {}).get('原形') in ('end', 'tip', 'top')))) for r in 角))
 
 def _剩(查, 動) -> str:
     主, 受 = (查.誰(動['號'], '主'), 查.誰(動['號'], '受'))
@@ -55,23 +63,27 @@ def _剩(查, 動) -> str:
         if len(量們) == 1 and 事後 and (not 比較的):
             數 = [n for n in 查.數.get(量們[0], []) if n['值'][:1].isdigit() or n['值'] == 'x']
             if len(數) == 1:
-                return 語.行('量值', 主[0] if 查.是代(主[0]) else _那樣(查, 主[0]), '', '長', 數[0]['值'], 量們[0], '現在', 動['號'], 數[0]['位'], '升降')
+                from 尺寸句 import 說尺寸的字
+                哪邊 = next((k for x in 查.誰(動['號'], '樣') if (k := 說尺寸的字('形').get(查.字(x).lower())) in ('寬', '高')), '長')
+                return 語.行('量值', 主[0] if 查.是代(主[0]) else _那樣(查, 主[0]), '', 哪邊, 數[0]['值'], 量們[0], '現在', 動['號'], 數[0]['位'], '升降')
     if not 查.誰(動['號'], '剩') or len(主) != 1 or len(受) != 1 or (not _長度的(查, 受[0])) or 查.誰(受[0], '內') or (not _那樣(查, 主[0])):
         return ''
     數 = [n for n in 查.數.get(受[0], []) if n['值'][:1].isdigit() or n['值'] == 'x']
     return 語.行('量值', _那樣(查, 主[0]), '', '', 數[0]['值'], 受[0], '現在', 動['號'], 數[0]['位'], '升降') if len(數) == 1 else ''
 
-def _弄長了(查, 動) -> str:
+def _弄長了(查, 動) -> list:
     from 尺寸句 import 說尺寸的字
-    if 動['原形'] != 'make' or 動['情形'] != '發生' or 查.全部('動')[1:]:
-        return ''
+    if 動['原形'] != 'make' or 動['情形'] != '發生' or len(查.動們) != 1:
+        return []
     比 = [d for d in 查.全部('字') if 說尺寸的字('比大小').get(d['原字'].lower()) in ('length', 'width', 'height', 'depth')]
     量 = [d for d in 查.全部('詞') if _長度的(查, d['號'])]
-    物 = [d['號'] for 種 in ('詞', '代') for d in 查.全部(種) if int(動['位']) < int(d['位'] or 0) and 量 and (int(d['位']) < int(量[0]['位'])) and (d['號'] != 量[0]['號'])]
-    數 = 查.數.get(量[0]['號'], []) if len(量) == 1 else []
-    if len(比) != 1 or len(數) != 1 or len(物) != 1 or (not (查.是代(物[0]) or _變長變短的(查, 物[0]))) or (int(量[0]['位']) > int(比[0]['位'])):
-        return ''
-    return 語.行('升降', 物[0], '', '長', '降' if 比[0]['原字'].lower() in _變小的 else '升', '差', 數[0]['值'], 量[0]['號'], '', 動['號'], 數[0]['位'], '升降')
+    物 = [d['號'] for 種 in ('詞', '代') for d in 查.全部(種) if 量 and int(動['位']) < int(d['位'] or 0) < int(量[0]['位'])]
+    if not 量 or len(比) != len(量) or len(物) != 1 or (not (查.是代(物[0]) or _變長變短的(查, 物[0]))) or any((len(查.數.get(g['號'], [])) != 1 for g in 量)):
+        return []
+    位們 = [int(d['位']) for 對 in zip(量, 比) for d in 對]
+    if 位們 != sorted(位們):
+        return []
+    return [語.行('升降', 物[0], '', '長', '降' if b['原字'].lower() in _變小的 else '升', '差', 查.數[g['號']][0]['值'], g['號'], '', 動['號'], 查.數[g['號']][0]['位'], '升降') for g, b in zip(量, 比)]
 
 def _剪一段(查, 動) -> str:
     號 = 動['號']
@@ -131,7 +143,10 @@ def 讀(查) -> list:
         if (剩 := _剩(查, 動)):
             出.append(剩)
             continue
-        if (幾成 := (_弄長了(查, 動) or _剪掉幾成(查, 動) or _長度變成(查, 動) or _剪一段(查, 動))):
+        if (長了 := _弄長了(查, 動)):
+            出 += 長了
+            continue
+        if (幾成 := (_剪掉幾成(查, 動) or _長度變成(查, 動) or _剪一段(查, 動))):
             出.append(幾成)
             continue
         長 = [(r['角色'], r['誰']) for r in 查.角.get(號, []) if r['角色'] in ('受', '量', '主') and _長度的(查, r['誰'])]
@@ -156,7 +171,8 @@ def 讀(查) -> list:
             向, 們 = ('降' if 離 and (not 到) or _是(查, 動, _剪) or 變哪邊(動['原形']) == '變少' else '', 從)
         else:
             向, 們 = ('升' if 到 and _是(查, 動, _接) and (查.型別(到[0]) == '地方' or not 查.誰(段, '內') or _是(查, 動, {'add.v.01'})) else '', 到)
-        量 = (_變長變短的 if 色 == '量' else _那樣)(查, 們[0]) if len(們) == 1 else ''
+        們 = _說的是哪邊(查, 們)
+        量 = 們[0] if len(們) == 1 and 查.是代(們[0]) else (_變長變短的 if 色 == '量' else _那樣)(查, 們[0]) if len(們) == 1 else ''
         if 向 and (量 or not 們):
             出.append(語.行('升降', 量, '', '長', 向, '差', 數[0]['值'], 段, '', 號, 數[0]['位'], '升降'))
     return 出

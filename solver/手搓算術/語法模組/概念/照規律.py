@@ -225,6 +225,7 @@ def _問(問: str, 列: list, 變, 頭: tuple, 幾格, 有串: bool):
     if not 格 and (not 比) and 幾格 and (not 有串) and (not 字 & {'each', 'every', 'after', 'last', 'bottom', 'top'}):
         return (sum(排到(幾格)), '合起來')
     raise 不乘('問的是哪一格不清楚')
+數還沒寫全 = True
 
 def 自己交代完(行們: list) -> bool:
     return bool(行們)

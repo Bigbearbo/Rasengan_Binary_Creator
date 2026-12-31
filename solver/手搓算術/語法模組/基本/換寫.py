@@ -94,11 +94,11 @@ def 又一半(句) -> list:
     import 文法部件
     出 = []
     for m in re.finditer('(?i)\\b(\\d+|[a-z]+) and a half\\b(?! dozen)', 句):
-        n = 數.取值(m[1])
+        n = 數.取值(m[1], 相對=True)
         if n is not None and n.denominator == 1:
             出.append((m.start(), m.end(), [(f'{int(n)}.5', m.start())]))
     for m in re.finditer('(?i)\\b(an?|one|\\d+|two|three|four|five|six) ([a-z]+) and a half\\b(?! [a-z]*(?:dozen|of)\\b)', 句):
-        n = Fraction(1) if m[1].lower() in ('a', 'an') else 數.取值(m[1])
+        n = Fraction(1) if m[1].lower() in ('a', 'an') else 數.取值(m[1], 相對=True)
         if n is not None and 文法部件.主型(m[2].lower()) in ('時間', '度量'):
             出.append((m.start(), m.end(), [(f'{int(n)}.5', m.start()), (' ', None), (m[2] + ('' if m[2].endswith('s') else 's'), m.start(2))]))
     return 出
@@ -121,7 +121,7 @@ def 幾倍的數目(句) -> list:
             continue
         if m['誰'] in ('he', 'she', 'they', 'it', 'I', 'we') and 句[m.end():m.end() + 1] not in set('.,?!;'):
             continue
-        if m['動'] and 文法部件._原(m['動']) not in 前面 | {'do'} or (not m['動'] and m['那'] != 'as ') or (m['差'] and 數.取值(m['差']) is None) or (m['倍'].endswith(' times') and 數.取值(m['倍'].split()[0]) is None):
+        if m['動'] and 文法部件._原(m['動']) not in 前面 | {'do'} or (not m['動'] and m['那'] != 'as ') or (m['差'] and 數.取值(m['差'], 相對=True) is None) or (m['倍'].endswith(' times') and 數.取值(m['倍'].split()[0], 相對=True) is None):
             continue
         物同 = re.search('\\b(?:more|less|fewer) (?P<物>[a-z]+(?: [a-z]+){0,2}) than $', 句[:m.start()])
         if 物同 and 物同['物'] != m['物']:
@@ -462,7 +462,7 @@ def 鈔票(句) -> list:
 
 def _是數(字: str) -> bool:
     import 數
-    return 數.取值(字) is not None
+    return 數.取值(字, 相對=True) is not None
 
 def 跟誰比(句) -> list:
     from 基本.共用 import 表

@@ -116,6 +116,8 @@ def _主詞(查, 動號):
     if _獨立的(查, 主, 的):
         return (主, '', '')
     if (種 := _種(查.小寫(主))) not in (None, '高'):
+        if 的 and (not 無數) and (種 in ('長', '寬')) and (查.類.get(動號) not in ('是', '有')) and _方向(查, 查.動的[動號]):
+            return (的, '', 種)
         return (主, 的, 種) if 無數 and 的 is not None else None
     if _是價錢(查.小寫(主)) or re.fullmatch(漲跌讀者._價, 查.小寫(主)):
         return None
@@ -135,7 +137,8 @@ def _獨立的(查, 主, 的) -> bool:
     return 的 == '' and 查.卡[主].get('單複') == '單' and (說多少 or any((d['號'] == 主 and d['怎麼'] == '前面的' for d in 查.全部('提到')))) and all((早晚(m['修']) for m in 查.修.get(主, []))) and bool(_是價錢(字) or re.fullmatch(漲跌讀者._價, 字) or _種(字) not in (None, '高') or 查.量什麼(查.卡[主]['原形']) or _是數量(查.卡[主]['原形']))
 
 def _何時(查, 動號, 量) -> str:
-    們 = [早晚(m['修']) for m in 查.修.get(量, []) if 早晚(m['修'])]
+    頭一次 = any((t['號'] == 量 and t['怎麼'] == '新的' for t in 查.全部('提到')))
+    們 = [早晚(m['修']) for m in 查.修.get(量, []) if 早晚(m['修']) and (not (頭一次 and m['修'].lower() == 'new'))]
     們 += ['起初' for m in 查.修.get(動號, []) if '一開始' in 字的用處(m['修'].lower())]
     for r in 查.角.get(動號, []):
         if r['角色'] != '時':
@@ -320,7 +323,7 @@ def _變(查, 動) -> list:
     if (倍 := _倍(查, 動)):
         return _變倍(查, 動, 倍)
     向, 頭 = (_方向(查, 動) or _比兩頭(查, 動) or ('變' if '變了多少' in 字的用處(動['原形']) and any(('x' in (n['值'], n['原字']) for n in 查.全部('數'))) else ''), _主詞(查, 動['號']))
-    if 頭 and 查.型別(頭[0]) in ('一群人', '地方', '人') and any((x != 頭[0] and 查.型別(x) != '度量' for x in 查.誰(動['號'], '受'))) and any((查.型別(x) == '度量' and 查.量什麼(查.卡[x]['原形']) == '長度' for x in 查.誰(動['號'], '量'))):
+    if 頭 and any((r['角色'] == '受' and r['誰'] != 頭[0] and (查.型別(r['誰']) != '度量') and (r['依據'] != '前面那個名詞') for r in 查.角.get(動['號'], []))) and any((查.型別(x) == '度量' and 查.量什麼(查.卡[x]['原形']) == '長度' for x in 查.誰(動['號'], '量'))) and (動['原形'] != 'add'):
         return []
     if not 向 or not 頭 or 動['情形'] not in ('發生', '沒說', '沒做') or (動['原形'] == 'add' and (查.是人(頭[0]) or '成批的' in 字的用處(查.卡.get(頭[0], {}).get('原形') or '') or (查.型別(頭[0]) == '地方' and (not any((查.型別(x) == '度量' for x in 查.誰(動['號'], '受'))))))):
         return []

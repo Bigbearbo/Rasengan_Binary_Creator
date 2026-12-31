@@ -62,7 +62,7 @@ def 拿走一組(題: str) -> str:
     首, *中 = 題文正規.切句(題)
     m = re.fullmatch('(?:There (?:are|were) (?P<幾>\\d+) (?P<物>[a-z]+)|(?P<幾2>\\d+) (?P<物2>[a-z]+) (?:are|were)(?: put| packed| arranged)?) (?:in|into) (?P<組>[a-z]+) of (?P<每>\\d+)\\.', 首)
     if not m or len(中) < 2:
-        return 題
+        return _拿走幾組(首, 中) or 題
     物, 組 = (m['物'] or m['物2'], m['組'])
     單 = 詞形.單(組) or 組
     動到 = any((re.search(f'\\b(?:{單}|{組})\\b', x) for x in 中[:-1]))
@@ -74,6 +74,17 @@ def 拿走一組(題: str) -> str:
         少 = [_少了幾組(x, 單, 組) for x in 中[:-1]]
         中 = [*少, 中[-1][:剩.end()] + '?' if 少 != 中[:-1] else 中[-1]]
     return ' '.join([f"There are {m['幾'] or m['幾2']} {物}.", f"Each {單} has {m['每']} {物}.", *中])
+
+def _拿走幾組(首: str, 中: list) -> str:
+    import 詞形
+    from 基本.查 import 用處的字
+    if len(中) != 2 or not (m := re.fullmatch('There (?:are|were) \\d+ (?P<物>[a-z]+)\\.', 首)) or (not re.search(f"(?i)\\bhow many {m['物']}\\b.*\\b(?:{'|'.join(sorted(用處的字('剩下來')))})\\b", 中[1])):
+        return ''
+    k = re.fullmatch(f"(?P<頭>.+?) (?P<幾>\\d+) (?P<組>[a-z]+) of (?P<每>\\d+) {m['物']}(?: each)?(?P<尾>.*)\\.", 中[0])
+    if not k or (單 := (詞形.單(k['組']) or k['組'])) == k['組']:
+        return ''
+    少 = _少了幾組(f"{k['頭']} {k['幾']} {k['組']}{k['尾']}.", 單, k['組'])
+    return f"{首} Each {單} has {k['每']} {m['物']}. {少} {中[1]}" if 少.endswith(' removed.') else ''
 
 def _少了幾組(句: str, 單: str, 組: str) -> str:
     import 接基本行

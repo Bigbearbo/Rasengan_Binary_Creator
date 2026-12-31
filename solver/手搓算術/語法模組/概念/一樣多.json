@@ -6,7 +6,7 @@
   "<數>": "(?:numbers?|amounts?|counts?|quantit(?:y|ies))",
   "<是>": "(?:is|are|was|were|will be|becomes?|became)",
   "<等於>": "(?:(?:is|was|becomes?|became|will be) (?:now )?(?:equal to|the same as)|equals|equalled|matches)",
-  "<名>": "[A-Z][a-z]+",
+  "<名>": "[A-Z][a-z]+(?: [A-Z]\\b)?",
   "<樣>": "(?!(?:the|same|an?|equal|his|her|their|has|have|had|contains|contained|holds)\\b)[a-z]+(?: (?!and\\b|as\\b|is\\b|are\\b|was\\b|were\\b|now\\b|then\\b|left\\b|remaining\\b|altogether\\b|initially\\b)[a-z]+)?",
   "<時>": "(?: now| then| in the end| at the end| in total| altogether| left| remaining| initially| at first)?"
  },

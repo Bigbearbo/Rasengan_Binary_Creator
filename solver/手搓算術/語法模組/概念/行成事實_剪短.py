@@ -42,6 +42,8 @@ def 讀(句: str) -> list:
     if 後 and 後[0].低 in 字表['掉']:
         後 = 後[1:] if len(後) == 1 or 後[1].低 in 字表['從'] else 後
         小 += 1
+    if any((w.低 in ('length', 'width', 'height') for w in 後)):
+        return []
     那, 它 = (None, False)
     做什麼用 = next((k for k, w in enumerate(後) if w.低 in ('for', 'to') and k + 1 < len(後)), None)
     拿去 = False

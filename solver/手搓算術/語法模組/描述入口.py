@@ -1267,7 +1267,8 @@ class 看(看來源):
         合 = [f for f, d in zip(中, 地) if d & 處] or [f for f, d in zip(中, 地) if any((是(x, y) for x in d for y in 處))]
         問 = '、'.join(sorted(處))
         if (兩處 := [f for f, d in zip(中, 地) if self.只知道一共(處, self.並著的(d, f))]):
-            return (中, 題目沒說(f'{兩處[0][6]} 是那幾處一共，{問} 幾個沒說'))
+            因 = f'{兩處[0][6]} 是那幾處一共，{問} 幾個沒說'
+            return (中, 因 if any((f not in 兩處 for f in 中)) else 題目沒說(因))
         if 合 and (not all(地)):
             return (中, 題目沒說(f'有的沒說在哪裡，不知道算不算 {問} 的'))
         if not 合 and all(地) and (not any((是(y, x) for d in 地 for x in d for y in 處))):
@@ -2754,7 +2755,7 @@ def _解一次算(題: str, 用=None) -> dict:
     路由們.clear()
     補讀們.clear()
     import 拔問
-    from 概念 import 傳行
+    from 概念 import 傳行, 後面多一段
     題, 幾位 = 拔問.拿掉吩咐(題)
     if 接基本行.中文題(題):
         from 常識 import 中文數
@@ -2766,6 +2767,8 @@ def _解一次算(題: str, 用=None) -> dict:
             return {**果, '判': '拒', '答': None, '因': f'超時：一題傳超過 {傳行.一題最多} 行', '選': [], '表': '', '出錯': [], '最後幾行': list(帳.最後)}
         if 果['判'] == '答' and (沒用 := _補讀的數沒用到(題, 果['答'], 用)):
             果 = 擋下.擋(果, f'{沒用}，讀懂了可是沒有算進去')
+        if 果['判'] == '答' and (漏了 := 後面多一段.還沒算的不變(題)):
+            果 = 擋下.擋(果, 漏了)
         果 = _照要答(題, 果)
         if 幾位 is not None and 果['判'] == '答' and ((F(str(果['答'])) * 10 ** 幾位).denominator != 1):
             果 = 擋下.擋(果, f'要取到小數第 {幾位} 位，還不會')
@@ -3564,11 +3567,20 @@ def _全部加起來(行們: list, 問行們: list) -> list:
         return [語.行('填', 空['代號'], '+'.join(候), '問合計，拿的人自己沒有，不算他', ' '.join(候), 指揮) if 舊(x) else x for x in 問行們]
     return [語.行('填', 空['代號'], '+'.join(候), '問合計，沒說是誰的', ' '.join(候), 指揮) if 舊(x) else x for x in 問行們]
 
+def _只有一個人(行們: list, 描述: str) -> str:
+    人們 = [x for x in 指揮帳(行們).提過.values() if x.類 in ('人', '一群人', '動物', '組織', '地方')]
+    if len(人們) != 1 or 人們[0].類 != '人' or 人們[0].多 or (not 人們[0].字[:1].isupper()) or re.search('(?i)\\b(?:they|their|them|both|together|we|our)\\b', 描述):
+        return ''
+    return 人們[0].字
+
 def _問(題: str, 問句: str, 空句: str, 果: dict, 問行們: list) -> dict:
     果 = {**果, '問行們': _全部加起來(果['行們'], [_問法行(問句), *問行們])}
     if (壞 := 語.取欄(果['問行們'], '不懂')):
         因 = f"問的那句沒讀懂（{壞[0]['詞']}）：{空句}"
         if not 語.取欄(果['行們'], '不懂') and (代 := re.search('補不上：(He|She)@|補不上：(His|Her)@', 壞[0]['詞'])) and (not re.search('(?i)\\b(?:he|his|him)\\b' if (代[1] or 代[2]) in ('He', 'His') else '(?i)\\b(?:she|her)\\b', 題.removesuffix(問句))):
+            return {**果, '因': 因, '說了算': 因, '題目沒說': True}
+        if not 語.取欄(果['行們'], '不懂') and '補不上：They@' in 壞[0]['詞'] and (人 := _只有一個人(果['行們'], 題.removesuffix(問句))) and any((d['字'] == '合計' for d in 語.取欄(果['問行們'], '問法'))):
+            因 = f'問的是他們一共，題目只說了 {人}，還有誰沒說'
             return {**果, '因': 因, '說了算': 因, '題目沒說': True}
         return {**果, '因': 因}
     for 源 in _源們(問行們).values():

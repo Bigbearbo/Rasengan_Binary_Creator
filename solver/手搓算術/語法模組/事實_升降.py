@@ -287,7 +287,7 @@ def _變的是哪種(g, 說過: set, 看) -> str:
     from 尺寸句 import 說尺寸的字
     from 詞形 import 動詞原形
     比 = {'length': '長', 'width': '寬', 'height': '高', 'depth': '高'}
-    種 = next((k for 格, _, w in 看.文們(g.f) if 格 == '依' and (k := (說尺寸的字('變哪種').get(動詞原形(w.lower()) or w.lower()) or 比.get(說尺寸的字('比大小').get(w.lower())) or 說尺寸的字('形').get(w.lower())))), '')
+    種 = next((k for 格, _, w in 看.文們(g.f) if 格 == '依' and (k := (說尺寸的字('變哪種').get(動詞原形(w.lower()) or w.lower()) or 比.get(說尺寸的字('比大小').get(w.lower())) or 說尺寸的字('形').get(w.lower()) or 說尺寸的字('屬').get(w.lower())))), '')
     return next(iter(說過 & _長寬高)) if 種 == '長' and '長' not in 說過 and (len(說過 & _長寬高) == 1) else 種
 
 def _屬性(g, 看) -> str:
@@ -693,7 +693,7 @@ class _升降類(一種):
         單位 = {_單(g.單) for g in 格們} - {''}
         _同句歷時 = lambda f: f[0] == '做量' and f[5] in __import__('基本.查', fromlist=['用處的字']).用處的字('一段時間') and any((g[0] == '升降' and g[1].split('.')[0] == f[1].split('.')[0] and (g[3] == f[3]) and (g[6] in ('從', '到')) for g in 事們))
         for f in 事們:
-            if not _是格(f, 看) and (not _剪接(f, 看)) and (not _長胖長高(f, 看)) and (not _債帳進帳(f, 看)) and (not _一直長過(f, 看)) and (not _同句歷時(f)) and (f[0] != '做') and (not (f[0] == '配' and 看.角色(f).endswith('·記了'))) and (not any((_另外寫的(f, x, 看) for x in 看.帳.事實))) and (q.名們 & {*攤(f[3:])} or 單位 & {_單(看.叫(x) if x in 看.提過 else str(x)) for x in 攤(f[3:])}):
+            if not _是格(f, 看) and (not (f[0] == '移轉' and f[5] == 要[3] and (str(f[6]) == '1') and (要[0] == '尺寸' or _哪類(q.單) == '長度'))) and (not _剪接(f, 看)) and (not _長胖長高(f, 看)) and (not _債帳進帳(f, 看)) and (not _一直長過(f, 看)) and (not _同句歷時(f)) and (f[0] != '做') and (not (f[0] == '配' and 看.角色(f).endswith('·記了'))) and (not any((_另外寫的(f, x, 看) for x in 看.帳.事實))) and (q.名們 & {*攤(f[3:])} or 單位 & {_單(看.叫(x) if x in 看.提過 else str(x)) for x in 攤(f[3:])}):
                 raise 分不清('這個量還有別的事，先後或加減還不會算')
         import 字義
         import 問什麼
@@ -710,6 +710,10 @@ class _升降類(一種):
 
     @staticmethod
     def _問差(q, 串):
+        if q.型 == '倍' and q.時 in ('', '過去', '現在'):
+            if len(串.步) != 1 or None in 串.值 or 串.值[0] <= 0 or (串.值[1] <= 串.值[0]):
+                raise 分不清('變成幾倍算不出來')
+            return (str(串.值[1] / 串.值[0]), '')
         if q.型 not in ('差', '成') or q.時 not in ('', '過去', '現在'):
             raise 分不清('這樣問變了多少還不會')
         if q.型 == '成':
@@ -735,7 +739,7 @@ class _升降類(一種):
         說 = lambda 處: any((w in 原句 for w in 用處的字(處) if not w.isascii()))
         if not q.時 and len((提 := {t for 時 in 串.時 for t in 時 if t[2:] and re.search(f'\\b{re.escape(t[2:])}\\b', 原句.lower())})) == 1:
             q.時 = 提.pop()
-        if len(串.步) > 1 and (m := re.search('(?i)\\b(?:before|after) the ([a-z]+)\\b', 原句)) and (not m[1].endswith('s')):
+        if len(串.步) > 1 and (m := re.search('(?i)\\b(?:before|after) (?:(?:the )?([a-z]+)$|the ([a-z]+)\\b|\\S+ \\S+)', 原句.rstrip('? '))) and (not (m[1] or m[2] or '').endswith('s')) and ((m[1] or '').lower() not in ('that', 'this')):
             raise 分不清('變了好幾次，問的是哪一次的前後，沒說')
         if q.時.startswith('時:'):
             們 = [i for i, 時 in enumerate(串.時) if q.時 in 時]

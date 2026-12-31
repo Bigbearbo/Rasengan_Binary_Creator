@@ -180,6 +180,10 @@ def 讀(句: str, 底=None) -> list:
     出, 段們 = ([], [])
     沒說的 = [語.行('沒說多少', 樣) for 樣 in 沒說幾(文)]
     誰 = _主詞(底)
+    if __import__('概念.收費', fromlist=['每件幾筆']).每件幾筆(' '.join(先算再問.句們(句))):
+        return [語.行('不懂', 我, '每一件好幾筆，不是最後加一次', '')]
+    if __import__('概念.買單', fromlist=['各付幾成']).各付幾成(句):
+        return [語.行('不懂', 我, '好幾個人各付幾成，歸 買單', '')]
     if _有('運費', 文) and re.search('(?i)\\bfree\\b|\\bunless\\b|\\borders? (?:over|above|under|below|of)\\b', 文):
         return [語.行('不懂', 我, '滿多少才免運，不歸這裡', '')]
     if _有('平分', 文):
@@ -364,7 +368,7 @@ def _一次(段: str, m, 成們: list, 找) -> tuple:
     if 的 and _有('運費', 什麼):
         return ('', f'幾成說的是 {什麼}')
     到 = bool(m['成'] and re.search('(?i)(?<!equal )\\b(?:to|at)(?: only| just)? ?$', 前) and _往(前, len(前), len(前)))
-    定 = bool(m['成'] and 的 and _有('定成', 前, '\\b', '(?: only| just)? ?$') and (not _有('降在前', 前[-20:])) and (not _有('升在前', 前[-20:])))
+    定 = bool(m['成'] and 的 and _有('定成', 前, '\\b', '(?: only| just)? ?$') and (re.search('(?i)\\b(?:pays?|paid)(?: only| just)? ?$', 前) or (not _有('降在前', 前[-20:]) and (not _有('升在前', 前[-20:])))))
     if 到 or 定:
         差 = 值 - 1
         return (語.行('漲跌', '升' if 差 > 0 else '降', '成', str(abs(差)), 照, '', '', '', *位們), '') if 差 else ('', '變成百分之百，等於沒變')

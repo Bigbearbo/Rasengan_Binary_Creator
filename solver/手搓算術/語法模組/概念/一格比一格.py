@@ -53,6 +53,7 @@ def _倍式() -> str:
 class _格:
     份, 誰的 = (1, '')
     量 = ''
+    來 = ''
     大家 = frozenset()
 
     def __init__(self, 名, 值, 物, 句, 一個, 動=frozenset(), 主=''):
@@ -151,6 +152,9 @@ def _倍差(m) -> tuple:
         return (倍, F(m['加'].replace(',', '')))
     return (倍, F(m['多少'].replace(',', '')) * (1 if m['向'].lower() == 'more' else -1) if m['多少'] else F(0))
 
+def _怎麼來(倍差: tuple) -> str:
+    return f'，跟那一格差 {倍差[0]}*' + (f"、{('加' if 倍差[1] > 0 else '減')} {abs(倍差[1])}" if 倍差[1] else '')
+
 def _沒變過(比字: str, 比: _格, 格們: list, k: int) -> None:
     if 比.動 & _名(比字) or re.search('(?i)\\b(?:at first|to begin with|(?:in|at) the (?:beginning|start)|before|originally|initially)\\b', 比字):
         return
@@ -189,6 +193,7 @@ def _說倍(句: str, k: int, 格們: list) -> list:
                     raise
                 自己 = _找(名, 格們)
                 新.append((_格(_名(全比) | 段名 | ({自己.物} if 自己.物 and 自己.物 != '錢' and (not m['的數']) else set()), (自己.值 - 倍差[1]) / 倍差[0], 自己.物, k, bool(re.search('\\ban?\\b', 全比.lower()))), 自己, m, 段))
+                新[-1][0].來 = _怎麼來(倍差)
                 continue
         else:
             if not 格們 or ((m['詞'] == 'many' or (m['那麼'] or '').endswith('many')) and 段名 and (not 段名 & 格們[-1].名)):
@@ -211,7 +216,7 @@ def _說倍(句: str, k: int, 格們: list) -> list:
         if 比.物 and 比.物 != '錢' and (m['詞'] != 'many' or not 段名):
             名 |= {比.物}
         新.append((_格(名, 比.值 * 倍差[0] + 倍差[1], 比.物, k, 比.一個 or bool(re.search('\\ban?\\b', (前 + 段).lower()))), 比, m, 段))
-        新[-1][0].量 = 比.量 or 量
+        新[-1][0].量, 新[-1][0].來 = (比.量 or 量, _怎麼來(倍差))
     return 新
 
 def _讀(前們: list, 全要讀懂: bool) -> tuple:
@@ -437,7 +442,7 @@ def 答(題: str) -> tuple:
             raise 不乘('算出來不是正的')
     except 不乘 as e:
         return (None, e.args[0] if e.args and isinstance(e.args[0], 題目沒說) else str(e), [])
-    return (str(值), '', [*(語.行('幾次', g.句, '', g.值, ' '.join(sorted(g.名)), '', g.物) for g in 格們), 語.行('幾次', '', '', '', '問的是', '', 什麼)])
+    return (str(值), '', [*(語.行('幾次', g.句, '', g.值, ' '.join(sorted(g.名)) + g.來 + (f'，這樣的有 {g.份} 份' if g.份 > 1 else ''), '', g.物) for g in 格們), 語.行('幾次', '', '', '', '問的是', '', 什麼)])
 
 def _換數(題: str) -> str:
     整 = {k: v for k, v in 數詞.整數詞(百=False, 打=False).items() if v > 1}

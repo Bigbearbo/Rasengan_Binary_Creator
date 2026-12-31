@@ -307,4 +307,11 @@ def _第幾個補名字(題: str) -> str:
     return re.sub(f'\\b(the (?:{序}))(?=[.,?]|,? and\\b)', f'\\1 {next(iter(名))}', 題) if len(名) == 1 else 題
 
 def 編號同一個(題: str) -> str:
-    return re.sub("\\b([a-z]+) ([A-Z])\\b(?!['.]\\w)", lambda m: 名 if re.search(f'\\b{(名 := (m[0][0].upper() + m[0][1:]))}\\b', 題) else m[0], 題)
+    編 = re.findall("\\b([A-Za-z][a-z]+) ([A-Z])\\b(?!['.]\\w)", 題)
+    有大 = {w for w, _ in 編 if w[0].isupper()}
+    幾個 = {w.lower(): {字 for v, 字 in 編 if v.lower() == w.lower()} for w, _ in 編}
+
+    def 改(m):
+        名 = m[1][0].upper() + m[1][1:]
+        return f'{名} {m[2]}' if 名 in 有大 or len(幾個.get(m[1], ())) > 1 else m[0]
+    return re.sub("\\b([a-z]+) ([A-Z])\\b(?!['.]\\w)", 改, 題)

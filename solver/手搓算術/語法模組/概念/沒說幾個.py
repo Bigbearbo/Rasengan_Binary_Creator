@@ -180,7 +180,7 @@ def _每個有幾個沒說(題: str) -> str:
     from 基本.查 import 字式, 字的用處
     *身, 問 = 題文正規.切句(題) or ['']
     每 = 字式('每一個')
-    有數 = lambda s: any((數.取值(w) is not None for w in re.findall('[\\w-]+', s)))
+    有數 = lambda s: any((數.取值(w, 相對=True) is not None for w in re.findall('[\\w-]+', s)))
     if not re.match('(?i)how many\\b', 問) or re.search(f'(?i)\\b(?:{每})\\b', 問):
         return ''
     for i, s in enumerate(身):

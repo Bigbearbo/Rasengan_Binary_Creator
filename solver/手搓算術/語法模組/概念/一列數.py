@@ -45,6 +45,7 @@ def _去序(文: str) -> str:
 
 def _問哪一個(字們: list) -> bool:
     return any((a == 'which' and b not in ('number', 'value', 'amount', 'count') for a, b in zip(字們, 字們[1:])))
+數還沒寫全 = True
 
 def 自己交代完(行們: list) -> bool:
     return any(((d := 語.拆(r)[1])['怎麼說'] == '問的是' and d['寫的'] in ('中位', '全距', '眾數', '最大', '最小') or d['怎麼說'] == '先變了再問' for r in 行們 if 語.拆(r)[0] == '幾次'))

@@ -956,6 +956,75 @@ def _補省略的than(題: str) -> str:
         return 題
     乙 = next((x for x in 們 if x != 甲))
     return ' '.join([*句們[:-1], f"{句們[-1][:-1]} than {q['介'].lower()} {乙}?"])
+_均量 = '(?:(?:new|updated|resulting|overall) )?(?:average|mean)(?: (?:weight|mass|age|score|height|length|price|number of [a-z]+|mark|grade))?'
+_幾個均 = [re.compile(f'(?i)\\b{_均量} (?:of|for|over) (?:the |an initial )?(?P<個>\\d+|[a-z]+) (?P<物>[a-z]+) (?:is|was) '), re.compile(f'(?i)^(?:A group of )?(?P<個>\\d+|[a-z]+) (?P<物>[a-z]+) (?:have|has|had|contain|weigh) an? {_均量} ')]
+_說動 = {'weighing': 'weighs', 'containing': 'contains', 'holding': 'holds', 'scoring': 'scored', 'with': 'has', 'aged': 'is'}
+_多來 = re.compile('^(?:An?|Another|One more) (?:(?P<哪>[a-z]+) )?(?P<物>[a-z]+) (?:(?:that|who) (?P<動>weighs|is|contains|holds|has|scored) |(?P<動二>weighing|containing|holding|scoring|with|aged) )(?P<量>[^.,]*?\\d[^.,]*?) (?:is|was) added\\.$|^(?:An?|Another|One more) (?:(?P<哪二>[a-z]+) )?(?P<物二>[a-z]+) (?:that|who) (?P<動三>weighs|is|contains|holds|has|scored) (?P<量二>[^.,]*?\\d[^.,]*?),? (?:joins?|joined)(?: them| the group)?\\.$')
+_新的 = re.compile('^(?:A new|Another|One more) (?P<物>[a-z]+) (?P<動>weighs|is|contains|holds|has|scored) (?P<量>[^.,]*?\\d[^.,]*?)\\.$')
+_幾個列 = '\\d+(?:\\.\\d+)?(?:, \\d+(?:\\.\\d+)?)*,? and \\d+(?:\\.\\d+)?'
+_少去 = re.compile('^(?:One|An?) (?P<物>[a-z]+) (?:(?:that|who) (?P<動>weighs|is|contains|holds|has|scored) |(?P<動二>weighing|containing|holding|scoring|with|aged) )(?P<量>[^.,]*?\\d[^.,]*?) (?:(?:is|was) (?:removed|taken (?:away|out))|leaves|left)\\.$')
+_加了以後 = re.compile(f'(?i)^(?:(?:Including|With) (?:a|the|another) (?P<哪>[a-z]+ )?(?P<物>[a-z]+)|(?:After|When) (?:a|the|another) (?P<哪二>[a-z]+ )?(?P<物二>[a-z]+) (?:is added|joins|joined|was added)), (?P<什麼>the {_均量})(?: of the \\d+ [a-z]+)? (?:is|was|becomes|became|rises to|drops to) (?P<均>[^.]+)\\.$')
+
+def 平均那幾個(題: str) -> str:
+    import 拔問
+    import 數詞
+    import 詞形
+    命 = '|'.join(拔問.命令詞())
+    字 = 數詞.整數詞(百=False, 打=False)
+    幾 = lambda w: int(w) if w.isdigit() else 字.get(w.lower(), 0)
+    有幾個 = lambda 列: len(re.findall('\\d+(?:\\.\\d+)?', 列))
+    if (m := re.fullmatch(f'(?i)(?:{命}|What is) the (?P<均>average|mean) of (?P<幾>\\d+|[a-z]+) [a-z ]+: (?P<列>{_幾個列})[.?]', 題.strip())):
+        return f"What is the {m['均']} of {m['列']}?" if 幾(m['幾']) == 有幾個(m['列']) else 題
+    題 = re.sub('(?i)\\b((?:average|mean) of )an initial (?=[a-z]+ [a-z]+ (?:is|was) )', '\\1', 題)
+    題 = re.sub(f'(?i)\\bInclude the value (\\d+(?:\\.\\d+)?) as an? ([a-z]+) (?:observation|value|number),? and (?:{命}) the (?:updated|new) (mean|average)\\.$', 'A \\2 number is \\1. What is the new \\3?', 題)
+    if (m := re.search('(?i)\\bthe (?P<均>mean|average) over (?P<幾>\\d+|[a-z]+) (?P<物>[a-z]+s) (?P<是>is|was) (?P<甲>\\d+(?:\\.\\d+)?),? (?:but|and|while) the (?:mean|average) over the first (?P<前>\\d+|[a-z]+)(?: (?P=物))?(?: alone)? (?:is|was) (?P<乙>\\d+(?:\\.\\d+)?)\\.', 題)):
+        題 = f"{題[:m.start()]}The {m['均']} of {m['幾']} {m['物']} {m['是']} {m['甲']}. The {m['均']} of the first {m['前']} {m['物']} {m['是']} {m['乙']}.{題[m.end():]}"
+        一 = 詞形.幹(m['物']) or m['物']
+        題 = re.sub(f"(?i)\\b(?:{命}|what (?:is|was)) (?:the|his|her|[A-Z][a-z]+'s)(?: student's)? score on {一} (\\d+|[a-z]+)[.?]", lambda k: f'What is the score of the {數詞.第幾字[幾(k[1])]} {一}?' if 0 < 幾(k[1]) < 20 else k[0], 題)
+    題 = re.sub(f'\\bTwo (?:equally sized |equal )?(?P<群>[a-z]+) of (?P<個>\\d+) (?P<物>[a-z]+)(?: each)? have (?P<均>average|mean) (?P<量>[a-z]+)s of (?P<甲>\\d+(?:\\.\\d+)?) and (?P<乙>\\d+(?:\\.\\d+)?)(?:,? respectively)?\\. What is the (?:average|mean)(?: (?P=量))? (?:across|of|for) (?:both|the two) (?P=群)(?: combined)?\\?', lambda m: f"The {m['均']} {m['量']} of {m['個']} {m['物']} is {m['甲']}. The {m['均']} {m['量']} of another {m['個']} {m['物']} is {m['乙']}. What is the {m['均']} {m['量']} of all {2 * int(m['個'])} {m['物']}?", 題)
+    if (列 := re.findall(_幾個列, 題)) and len(列) == 1 and (m := re.search('(?i)\\b(?:average|mean) of (?:the|these|those|all|all the|all of the) (?P<幾>\\d+|[a-z]+) (?P<物>[a-z]+)\\?$', 題)) and (幾(m['幾']) == 有幾個(列[0])):
+        題 = 題[:m.start('幾')] + 題[m.end('幾') + 1:]
+        題 = re.sub(f"(?:[A-Z][a-z]+|(?:A|The) [a-z]+) (?:receives?|received|gets|got|has|had|earns|earned) {m['物']} of (?={re.escape(列[0])})", f"The {m['物']} are ", 題)
+    return 題
+
+def 平均多一個(題: str) -> str:
+    import 數詞
+    from 語形.構詞 import 複數
+    if not re.search('(?i)\\b(?:average|mean)\\b', 題):
+        return 題
+    *前們, 問 = 題文正規.切句(題) or ['']
+    有 = [(k, m) for k, s in enumerate(前們) for 式 in _幾個均 if (m := 式.search(s))]
+    字 = 數詞.整數詞(百=False, 打=False)
+    if not 有 or not (個 := (int(有[0][1]['個']) if 有[0][1]['個'].isdigit() else 字.get(有[0][1]['個'].lower(), 0))) or 個 + 1 >= len(數詞.第幾字):
+        return 題
+    k, 物 = (有[0][0], 有[0][1]['物'].lower())
+    序, 是它 = (數詞.第幾字[個 + 1], lambda x: 複數(x.lower()) == 物 or x.lower() == 物)
+    哪個對 = lambda w: not w or w.strip().lower() in (序, 'new', 'another', 'further')
+    出 = list(前們)
+    前們 = [re.sub('^(An?|Another) ([a-z]+ )?([a-z]+) (joins|joined),? and the ', 'When a \\2\\3 joins, the ', x) for x in 前們]
+    for i in range(k + 1, len(前們)):
+        if (m := _多來.match(前們[i])) and 是它(m['物'] or m['物二']) and 哪個對(m['哪'] or m['哪二']):
+            動 = m['動'] or m['動三'] or _說動[m['動二']]
+            出[i] = f"{('An' if 序[0] in 'aeiou' else 'A')} {序} {m['物'] or m['物二']} {動} {m['量'] or m['量二']}."
+            問 = re.sub(f'(?i)\\bthe new ({_均量})(?= of the \\d| \\?|\\?)', f'the \\1 of the {個 + 1} {物}', 問) if ' of ' not in 問 else re.sub(f'(?i)\\ball (?:\\d+|[a-z]+) {物}', f'the {個 + 1} {物}', 問)
+        elif (m := _新的.match(前們[i])) and 是它(m['物']):
+            出[i] = f"{('An' if 序[0] in 'aeiou' else 'A')} {序} {m['物']} {m['動']} {m['量']}."
+            問 = re.sub(f'(?i)\\ball (?:\\d+|[a-z]+) {物}', f'the {個 + 1} {物}', 問)
+        elif (m := _加了以後.match(前們[i])) and 是它(m['物'] or m['物二']) and 哪個對(m['哪'] or m['哪二']):
+            出[i] = f"With {('an' if 序[0] in 'aeiou' else 'a')} {序} {m['物'] or m['物二']}, {m['什麼']} becomes {m['均']}."
+            問 = re.sub(f"(?i)\\bthe new (?={m['物'] or m['物二']}\\b)", f'the {序} ', 問)
+        elif 個 > 2 and (m := _少去.match(前們[i])) and 是它(m['物']):
+            出[i] = f"One {m['物']} {m['動'] or _說動[m['動二']]} {m['量']}."
+            問 = re.sub(f"(?i)\\bper remaining {m['物']}", f'of the other {個 - 1} {物}', re.sub(f'(?i)\\bthe (?:remaining|other|{個 - 1}|remaining {個 - 1}) {物}', f'the other {個 - 1} {物}', 問))
+        else:
+            return 題
+    return ' '.join([*出, 問]) if 出 != 前們 else 題
+
+def 幾分寫數字(題: str) -> str:
+    import 數詞
+    子 = {w: n for w, n in 數詞.個.items() if 0 < n < 10}
+    式 = f"\\b({'|'.join(子)})[ -]({'|'.join(sorted(數詞.分母字, key=len, reverse=True))})(?= of (?:the|his|her|its|their|them|it|these|those|an?)\\b)"
+    return re.sub(式, lambda m: f'{子[m[1].lower()]}/{數詞.分母字[m[2].lower()]}', 題, flags=re.I)
 
 def 找回來(題: str) -> str:
     import 題文正規
@@ -1123,6 +1192,25 @@ def 直接問(題: str) -> str:
     if len(句們) < 2 or not (做 := _做間接問(句們)):
         return 題
     return ' '.join([*句們[:-1], *做[0][1]])
+
+def 最多幾個(題: str) -> str:
+    if not 題.isascii() or not (句們 := 題文正規.切句(題.strip())):
+        return 題
+    from 基本.查 import 字式, 用處的字
+    import 文法部件
+    import 詞形
+    *身, 問 = 句們
+    新 = 問
+    if (m := re.match(f"^(?:What is|What's|Find) the {字式('最大的數')} (?:possible )?(?:number of )?(?P<物>[a-z]+) (?:who|that) (?:can|could|may|might) (?P<餘>[^?.]+)[?.]$", 新)):
+        新 = f"At most, how many {m['物']} can {m['餘']}?"
+    份 = {w for w in re.findall('\\b(?:in|into) (?:[a-z]+ )?([a-z]+s) of \\d+\\b', ' '.join(身))}
+    if len(份) == 1 and (m := re.match('^How many (?P<人>[a-z]+) can (?:be (?P<被>[a-z]+)|(?P<動>[a-z]+) (?:a|one) (?P<一>[a-z]+))\\?$', 新)):
+        容 = 份.pop()
+        單 = lambda w: 詞形.幹(w) or w
+        拿 = 詞形.動詞原形(m['被']) in 用處的字('分到一份') if m['被'] else m['動'] in 用處的字('分到一份') and m['一'] == 單(容)
+        if 拿 and '人' in 文法部件.型別(單(m['人'])) and (單(m['人']) not in {單(w.lower()) for w in re.findall('[A-Za-z]+', ' '.join(身))}):
+            新 = f'How many {容} can be made?'
+    return 題 if 新 == 問 else ' '.join([*身, 新])
 _兩 = re.compile(f'^Both (?P<a>{_人}) and (?P<b>{_人}) (?P<動>[a-z]+) (?P<餘>\\d+ [^,?]+)\\.$')
 _兩個 = re.compile('^Both (?:of the |of his |of her |the )?(?P<x>[a-z]+s) (?P<動>[a-z]+) (?P<餘>\\d+ [^,?]+)\\.$')
 _全都 = re.compile(f'^(?P<頭>[^,]*?\\b\\d+ (?P<x>[a-z]+s)\\b[^,\\d]*), (?:all of them|each of them|each|all) (?:with|holding|containing) (?P<量>\\d+ {_物}?)(?: inside| in it| in them)?\\.$')

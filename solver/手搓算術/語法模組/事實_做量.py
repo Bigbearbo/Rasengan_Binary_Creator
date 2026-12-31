@@ -782,6 +782,11 @@ def _看幾隻(找):
         return (f'({倍}) * ({答[0]})', 答[1])
     return 新找
 
+def _同一句並排(號: str, 前: list, 看) -> bool:
+    原 = {d['號']: d['原句'] for d in 語.取欄(看.帳.行們, '拆')}
+    句們 = {原.get(x.split('.')[0].lstrip('S')) for x in (號, *(g[1] for g in 前))}
+    return len(句們) == 1 and None not in 句們
+
 def 做幾分之幾(f, 看) -> list | None:
     種, 號, t, 人, 動, 名, 值 = f[:7]
     if not re.fullmatch('\\d+/\\d+', str(值)) or _單位(名)[0] in ('長', '時'):
@@ -798,7 +803,7 @@ def 做幾分之幾(f, 看) -> list | None:
     if any((not re.fullmatch('\\d+(?:/\\d+)?', str(g[6])) or (詞形.幹(g[5].lower()) or g[5].lower()) != (詞形.幹(頁) or 頁) for g in 前)):
         return None
     剩 = bool({*飾} & 用處的字('其餘'))
-    if 前 and (not 剩) and (not 說整個) and (not {*飾} & {*用處的字('原來那些'), 'whole', 'entire', 'total'}):
+    if 前 and (not 剩) and (not 說整個) and (not {*飾} & {*用處的字('原來那些'), 'whole', 'entire', 'total'}) and (not _同一句並排(號, 前, 看)):
         raise 分不清(f'{值} 是整份的，還是剩下的，沒說')
     底 = F(們[0][5]) - (sum((F(g[6]) for g in 前)) if 剩 else 0)
     新 = [種, 號, t, 人, 動, 頁, str(底 * F(值)), *f[7:]]

@@ -48,7 +48,7 @@ def _就是式() -> tuple:
     是 = '|'.join(載入.表('概念/漲跌.json')['一部分是'][:-2])
     成 = 幾成的寫法()
     原來 = '(?:(?:the|his|her|their) original [a-z]+(?: of [a-z]+)?|what (?:he|she|they|[A-Z][a-z]+) (?:had|started with|originally had)(?: at first| originally| to begin with| at the start)?|(?:the|all the) [a-z]+ (?:that )?(?:he|she|they|there|[A-Z][a-z]+) (?:had|were|started with)(?: at first| originally| to begin with| at the start)?)'
-    數的 = re.compile(f'(?:The |These |Those )?(?:(?:remaining|leftover) )?(?P<n>\\d+) (?:(?P<樣>[a-z]+) )?(?P<物>[a-z]+)(?: (?:that are |that is )?(?:left|remaining))? (?:{是}) (?:only |exactly |just )?(?P<成>{成}) of (?P<全>[^.]+)\\.')
+    數的 = re.compile(f'(?:The |These |Those )?(?:(?:remaining|leftover) )?(?P<n>\\d+) (?:(?P<樣>[a-z]+) )?(?P<物>(?!left\\b|remaining\\b)[a-z]+)(?: (?:that are |that is )?(?:left|remaining))? (?:{是}) (?:only |exactly |just )?(?P<成>{成}) of (?P<全>[^.]+)\\.')
     接的 = re.compile(f'(?P<誰>There|[A-Z][a-z]+) (?P<有>are|is|has|have|had) (?P<n>\\d+) (?P<物>[a-z]+) (?:left|remaining)(?: now)?(?: (?:in|on|at) (?:the|his|her|a) [a-z]+)?(?:, which|\\. (?:This|That|These|Those|They|It)(?: amount)?) (?:{是}) (?:only |exactly |just )?(?P<成>{成}) of {原來}\\.')
     return (數的, 接的)
 
@@ -72,7 +72,11 @@ def 就是那幾成(題: str) -> str:
     import 題文正規
     *身, 問 = 題文正規.切句(題) or ['']
     for i, x in enumerate(身):
-        if (m := 數的.fullmatch(x)) and (not m['樣'] or _留下或走掉的樣子(m['樣'])) and re.match('(?:the|his|her|their) original\\b|the (?:total|whole)\\b', m['全']) and re.search('\\b(?:original\\w*|at first|at the start|to begin with|initial\\w*|start(?:ed)? with|before)\\b', 問):
+        if (m := 數的.fullmatch(x)) and (not m['樣'] or _留下或走掉的樣子(m['樣'])) and re.match('(?:the|his|her|their) (?:original|initial|starting)\\b|the (?:total|whole)\\b|what (?:he|she|they|it|[A-Z][a-z]+) (?:had|started with)', m['全']) and re.search('\\b(?:original\\w*|at first|at the start|to begin with|initial\\w*|start(?:ed)? with|starting|before)\\b', 問):
+            if re.fullmatch('(?:the|his|her|their) (?:original|initial|starting) (?:balance|number|amount|count|total|stock|supply)(?: of [a-z]+)?|what (?:he|she|they|it|[A-Z][a-z]+) (?:had|started with)(?: at first| originally)?', m['全']):
+                身[i] = f"{_寫成分數(m['成'])} of the {m['物']} are chosen. There are {m['n']} chosen {m['物']}."
+                問 = re.sub(f"^How many {m['物']} did (?:he|she|they|it|[A-Z][a-z]+) (?:have|start with)(?: at first| originally)?\\?$", f"How many {m['物']} were there at first?", 問)
+                continue
             身[i] = f"The {m['n']} {m['物']} are {_寫成分數(m['成'])} of {m['全']}."
     return ' '.join([*身, 問])
 寫成數字 = _寫成數字

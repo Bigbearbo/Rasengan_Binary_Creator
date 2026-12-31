@@ -122,6 +122,8 @@ def 讀(句: str, 底=None) -> list:
     幾什麼 = lambda d: 連[1] if (連 := re.match('\\d+-([a-z]+) (?=[a-z])', 文[int(d['位']):])) else _物(底, d['跟'])
     剩位 = [int(d['位']) for d in 語.取欄(底, '用處') if d['哪種'] == '其餘']
     if 剩位 and (not any((x[1] is None for x in 天們))):
+        if (別 := _剩的是別人的(底, 剩位[0])):
+            return [語.行('不懂', 我, f'剩下的是 {別} 的，不是做的人自己的', '')]
         return _有一天是剩下的(文, 剩位, 天們, 數們, 寫, 幾什麼)
     if not 數們:
         return [寫('0', _寫(set().union(*(x[1] for x in 天們))), '', '那天', '')] if 天們 and all((x[1] and len(x[1]) < 7 and (not x[2]) for x in 天們)) and 休息日.說休息(文) else []
@@ -172,11 +174,12 @@ def 讀(句: str, 底=None) -> list:
             return [語.行('不懂', 我, f"{d['原字']} 是哪一天的，沒說", '')]
         幾天 = [x for x in 旁 if len(x[1] or ()) == 1 and any((int(w['位']) == x[0] and w['單複'] == '單' and (w['型別'] == '時間') for w in 詞們))]
         說每 = any(('每一個' in 字的用處(w['原字'].lower()) for 欄 in ('數', '用處') for w in 語.取欄(底, 欄)))
-        if len(幾天) > 1 and (分到兩處.說了平分(str(句)) or (not 說每 and any((v['時態'] == '過去' for v in 語.取欄(底, '動'))))):
+        if len(幾天) > 1 and 分到兩處.說了平分(str(句)):
             return [語.行('不懂', 我, f"{d['原字']} 是那幾天一共，還是一天，沒說", '')]
+        一共 = len(幾天) > 1 and len(數們) == 1 and (not any(('/' in d['值'] for d in 語.取欄(底, '數')))) and (not 說每 and any((v['時態'] == '過去' for v in 語.取欄(底, '動'))))
         倍 = d['怎麼跟'] == '倍'
         if 種 == '那天' and ',' in 哪 and (len(數們) == 1) and (not 外):
-            合 = any((x['角色'] == '共' for x in 語.取欄(底, '角')))
+            合 = 一共 or any((x['角色'] == '共' for x in 語.取欄(底, '角')))
             種 = '不懂' if 合 and any((len(x[1]) == 7 for x in 天們 if x[1])) else f"共{len(哪.split(','))}天" if 合 else '每天' if any((x[1] and len(x[1]) == 7 for x in 天們)) else 種
             if 種 == '不懂':
                 return [語.行('不懂', 我, '每天這麼多還是那幾天一共，看不出來', '')]
@@ -191,6 +194,22 @@ def 讀(句: str, 底=None) -> list:
             return [語.行('不懂', 我, '除外的那幾天多少，沒說', '')]
         出.append(寫('0', _寫(set().union(*(x[1] for x in 外))), '', '那天' if len(動們) > 1 else '沒做', ''))
     return 出
+
+def _剩的是別人的(底: list, 剩位: int) -> str:
+    import 文法部件
+    import 補空格
+    import 螺旋語 as 語
+    角, 詞, 代 = (語.取欄(底, '角'), {d['號']: d for d in 語.取欄(底, '詞')}, {d['號']: d for d in 語.取欄(底, '代')})
+    主們 = {詞[r['誰']]['原字'].lower() for r in 角 if r['角色'] == '主' and r['誰'] in 詞}
+    for r in 角:
+        if r['角色'] == '屬' and r['號'] in 詞 and (int(詞[r['號']]['位']) > 剩位):
+            if r['誰'] in 詞 and 詞[r['誰']]['型別'] == '人' and 詞[r['誰']]['原字'][:1].isupper() and (詞[r['誰']]['原字'].lower() not in 主們):
+                return 詞[r['誰']]['原字']
+            if r['誰'] in 代 and 主們:
+                性 = {'男': 'm', '女': 'f'}.get((文法部件.字表()['人稱'].get(代[r['誰']]['原字'].lower()) or ['', ''])[1])
+                if 性 and all((補空格.性別(w.title()) not in (None, 性) for w in 主們)):
+                    return 代[r['誰']]['原字']
+    return ''
 
 def _有一天是剩下的(文: str, 剩位: list, 天們: list, 數們: list, 寫, 物) -> list:
     import 螺旋語 as 語
@@ -384,7 +403,9 @@ def _算一個(量們: list, 求: dict) -> tuple:
     if any((d['多少'] == '剩' for d in 量們)):
         return _剩下那天(量們, 求)
     量們 = [d for d in 量們 if d['種'] not in ('全部', '別的')]
-    只問 = any((d['種'] == '平常' for d in 量們)) and any((求[k] and len(求[k].split(',')) < 7 for k in ('哪幾天', '跟哪幾天')))
+    if 求['物'] and any((d['物'] == 求['物'] for d in 量們)):
+        量們 = [d for d in 量們 if d['物'] in ('', 求['物'])]
+    只問 = any((求[k] and len(求[k].split(',')) < 7 for k in ('哪幾天', '跟哪幾天')))
     if len({(d['哪幾天'], d['種']) for d in 量們}) < (1 if 只問 else 2) or not any((d['種'] != '整週' for d in 量們)):
         raise _不會('每天都一樣多，不歸這裡')
     合們 = [d for d in 量們 if '、' in d['誰'] and d['誰'] != 求['誰'] and (求['誰'] in d['誰'].split('、'))]

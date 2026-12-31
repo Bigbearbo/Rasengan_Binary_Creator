@@ -21,7 +21,7 @@ def _名(文: str) -> str:
     import 單位換算
     字們 = []
     for w in re.findall("[A-Za-z][A-Za-z'-]*|[,.;:?]", 文):
-        if not w[0].isalpha() or re.fullmatch(字表()['停'], w, re.I) or (w.endswith('ed') and 字們):
+        if not w[0].isalpha() or (re.fullmatch(字表()['停'], w, re.I) and (字們 or w.lower() != 'long')) or (w.endswith('ed') and 字們):
             break
         字們.append(w)
         if len(字們) == 1 and 單位換算.單位(_幹(w)) and (_幹(w) != 'ticket'):
@@ -78,7 +78,7 @@ def 認(文: str, 問: bool=False, 平分: bool=False):
     文 = re.sub('(?i)\\b(?:an?|per|each|every|by the) (?:12|dozen)\\b(?! [a-z]+s\\b)', 'per dozen', 文)
     看 = re.sub(f"(?i)\\b{表['不算數']} [a-z]+" + ('|\\b(?:splits?|splitting|shares?|sharing|pools?)\\b' if 平分 else ''), '', 文)
     if _元.search(文):
-        看 = re.sub('(?i)\\b(?:has|have|had) (?=\\d)', '', 看)
+        看 = re.sub('(?i)\\b(?:has|have|had|sells?|sold) (?=\\d)', '', 看)
     if re.search(f"(?i)(?<!\\w)(?:{表['不碰']})(?!\\w)", 看):
         return None
     錢們, 出, 用位 = (list(_元.finditer(文)), [], [])

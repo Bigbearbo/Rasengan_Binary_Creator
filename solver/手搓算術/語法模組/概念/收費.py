@@ -181,3 +181,16 @@ def 每個都收(句: str) -> list:
 
 def 照句(句: str) -> list:
     return 幾筆(句) or 有費沒說多少(句) or 進場的(句) or 賣一包(句)
+
+def 每件幾筆(文: str) -> tuple:
+    每, 表 = (字式('每一個'), 字表())
+    筆 = f"{_錢} (?:to [a-z]+|(?:for|in) (?:the )?(?:[a-z]+ing|{表['一件裡的一筆']}))"
+    串 = f'(?P<筆>{筆}(?:, {筆})*,? (?:and|plus) {筆})'
+    for 式 in (f'(?:For|On|With) {每} (?P<物>[a-z]+),? [^$\\d]*?{串}', f"(?:{每}|an?|one) (?P<物>[a-z]+) {字式('一件要多少')} {串}", f'(?!.*\\b{每}\\b.*\\b{每}\\b)[^$\\d]*?{串},? (?:(?:for|on|to) )?{每} (?P<物>[a-z]+)', f"It {字式('一件要多少')} {串} (?:{每}|an?|one) (?P<物>[a-z]+)"):
+        if (m := re.fullmatch(式, 文.strip().rstrip('. '), re.I)):
+            return (_單物(m['物']), re.findall(_錢, m['筆']))
+    return ()
+
+def _單物(字: str) -> str:
+    import 詞形
+    return 詞形.幹(字.lower()) or 字.lower()

@@ -140,6 +140,11 @@
   "groceries",
   "things"
  ],
+ "說今天": [
+  "today",
+  "yesterday",
+  "that day"
+ ],
  "整頓": [
   "(?:whole |entire )?(?:meal|order|lunch|dinner|breakfast|food|groceries|snacks|purchase|shopping)"
  ],

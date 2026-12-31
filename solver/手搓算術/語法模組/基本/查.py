@@ -41,6 +41,10 @@ def 變哪邊(動詞: str) -> str:
     往 = {'變多': {'increase.v.01', 'increase.v.02'}, '變少': {'decrease.v.01', 'decrease.v.02'}}
     上 = {p.name() for x in wn.synsets(動詞, 'v') for q in x.hypernym_paths() for p in q}
     中 = [k for k, v in 往.items() if v & 上]
+    if len(中) != 1:
+        from 尺寸句 import 說尺寸的字
+        if 動詞 in 說尺寸的字('變哪種') and 說尺寸的字('比大小').get(動詞 + 'er'):
+            return '變少'
     return 中[0] if len(中) == 1 and 'calculate.v.01' not in 上 else ''
 
 @lru_cache(None)

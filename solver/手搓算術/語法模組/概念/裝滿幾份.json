@@ -97,7 +97,7 @@
  "問剩": "\\b(?:left|left over|leftover|remain(?:s|ing)?|extra|spare)\\b|\\b(?:not|won't|cannot|can't) (?:be |get |fit )?(?:on|in|part of|placed|put|given|have|a|an|any)\\b|\\bwithout (?:an?|any)\\b",
  "問一人幾個": "\\beach (?:of them |of the [a-z]+ |[a-z]+ )?(?:get|gets|receive|receives|have|has|eat|take)\\b",
  "問裝滿的": "\\bhow many (?:full|complete|completely|whole|entire)\\b|\\bfill(?:ed)? up\\b|\\bgiven away\\b|\\b(?:can|could) (?:be made|(?:he|she|they|it) (?:make|fill))\\b",
- "問要幾份": "\\b(?:needs?|needed|use|used|order|buy|deliver|require[ds]?|should|have to|must|take)\\b",
+ "問要幾份": "\\b(?:needs?|needed|use|used|order|buy|deliver|require[ds]?|should|have to|must|(?<!\\bcan )(?<!\\bcould )take)\\b",
  "少掉的": "^ (?:of (?:them|(?:the|those) (?:[a-z0-9-]+ )?[a-z]+|these) )?(?:(?:[a-z]+ ){0,3}?)(?:didn't|did not|couldn't|could not|can't|cannot|won't|were left|was left|left|stayed|broke|were broken|are broken|don't|do not)\\b",
  "一直在走": "\\b(?:per|each|every|an?) (?:second|minute|hour|day|night|week|month|year)\\b",
  "還有自己": "\\b(?:himself|herself|themselves|myself|yourself|along with|and (?:his|her|their|my|\\w+) (?:other )?(?:\\w+ )?(?:friends|sisters|brothers|classmates|cousins|siblings|kids|children|teammates|neighbors))\\b|\\band \\w+ (?:friends|classmates|others)\\b",

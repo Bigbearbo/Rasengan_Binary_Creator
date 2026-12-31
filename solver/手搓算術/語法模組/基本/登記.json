@@ -871,6 +871,16 @@
    "cost",
    "costs"
   ],
+  "一件要多少": [
+   "cost",
+   "costs",
+   "need",
+   "needs",
+   "require",
+   "requires",
+   "take",
+   "takes"
+  ],
   "後面接價錢的": [
    "cost",
    "costs",
@@ -1407,6 +1417,13 @@
    "biggest",
    "most"
   ],
+  "分到一份": [
+   "serve",
+   "supply",
+   "get",
+   "receive",
+   "take"
+  ],
   "最小的數": [
    "minimum",
    "fewest",
@@ -1819,7 +1836,11 @@
    "open",
    "closed",
    "lidless",
-   "topless"
+   "topless",
+   "pentagonal",
+   "hexagonal",
+   "heptagonal",
+   "octagonal"
   ],
   "一大類的": [
    "fruit",

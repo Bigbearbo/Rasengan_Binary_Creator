@@ -203,6 +203,8 @@ def _照題(題: str) -> str:
     單 = ' '.join(剩) or next((x for x in 前們 if '◯' in x), '')
     if len(群) == 1 and (not 值們) and (len(剩) == 1):
         幾, 均 = 群[0]
+        if re.search(f'(?i)\\b{_均}\\b', 單):
+            return ''
         數們 = [x for x in _數們(單) if x.lower() != 'one']
         if len(數們) != 1 or not re.fullmatch(_值, 數們[0]) or any((_第[w] != 幾 + 1 for w in re.findall('[a-z]+', 單.lower()) if w in _第)):
             return ''

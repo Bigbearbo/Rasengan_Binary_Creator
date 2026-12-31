@@ -71,7 +71,7 @@ def _叫清楚(句: str, 們: list) -> str:
         這批 = _對到(們, m['物'], _值(m['裝幾']) if m.groupdict().get('裝幾') else 0)
         幾 = _值(m['幾']) or {'a': 1, 'an': 1, 'another': 1, 'both': 2}.get(m['幾'].lower(), 0)
         用處 = {*字的用處(m['幾'].lower())}
-        if not 這批 or (not 幾 and (數.取值(m['幾'].lower()) is None and (not {'沒說幾個', '指前面那個'} & 用處))) or (m['幾'].lower() == 'both' and 這批.幾 != 2):
+        if not 這批 or (not 幾 and (數.取值(m['幾'].lower(), 相對=True) is None and (not {'沒說幾個', '指前面那個'} & 用處))) or (m['幾'].lower() == 'both' and 這批.幾 != 2):
             return m[0]
         認了 += 1
         if m['全'] and 幾 != 這批.幾:

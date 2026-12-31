@@ -6,6 +6,7 @@ import 螺旋語 as 語
 import 詞形
 from 事實種類 import 分不清, 題目沒說
 from 基本.查 import 動作類
+from 常識.兩半 import 另一半
 _不算動作 = {'have', 'be', 'need', 'want', 'know', 'like', 'do', 'will', 'can', 'go', 'leave', 'remain', 'stay', 'fail'}
 _只是連著 = {'be', 'go', 'leave', 'remain', 'stay'}
 _可有可無 = {'yet', 'still', 'away', 'all', 'already', 'ever', 'out', 'off', 'up', 'down'}
@@ -134,6 +135,21 @@ def 照題(題: str) -> str:
     新 = _照題(搬)
     return 題 if 新 == 搬 else 新
 
+def _那一種的剩(句們: list, 問句: _句, 原: str, 物: str) -> str:
+    樣 = 問句.樣子(物) if 物 in 問句.詞 and 是失(原) else frozenset()
+    做的 = [(句, x) for 句 in 句們 for x in 句.事 if x[0] == 原]
+    if not 樣 or len(做的) != 1 or 做的[0][1][1]:
+        return ''
+    那句 = 做的[0][0]
+    數 = [d for d in 那句.數 if d['跟'] in 那句.誰(做的[0][1][2]['號'], ('受',))]
+    本樣 = lambda x: any((樣 & 另一半(w) for w in 詞形.動詞變化(x[0]).values() if isinstance(w, str)))
+    別的少 = any((是失(x[0]) and (not 本樣(x)) for 句 in 句們 if 句 is not 那句 for x in 句.事))
+    直說 = any((句.樣子(d['跟']) == 樣 for 句 in 句們 if 句 is not 那句 for d in 句.數))
+    if len(數) != 1 or 數[0]['怎麼跟'] != '其中' or 那句.樣子(數[0]['跟']) != 樣 or 別的少 or 直說:
+        return ''
+    頭, 詞 = (min((int(d['位']) for d in 問句.修 if d['號'] == 物)), 問句.詞[物])
+    return ' '.join([*(句.文 for 句 in 句們), f"How many {問句.文[頭:int(詞['位']) + len(詞['原字'])]} are left?"])
+
 def _照題(題: str) -> str:
     if not any((w in 題 for w in (' not ', "n't ", ' un', ' fail'))) or not any((c.isdigit() for c in 題)):
         return 題
@@ -150,6 +166,8 @@ def _照題(題: str) -> str:
     if not 物詞:
         return 題
     是錢 = 物詞['型別'] == '錢'
+    if 沒 and (剩 := _那一種的剩(句們, 問句, 原, 物)):
+        return 剩
     物名, 物複 = ('dollar', 'dollars') if 是錢 else (物詞['原形'].lower(), 物詞['原字'])
     if any((d['怎麼跟'] == '除了' for 句 in 句們 for d in 句.數)):
         return 題
