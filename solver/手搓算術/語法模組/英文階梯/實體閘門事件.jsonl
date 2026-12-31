@@ -424,5 +424,5 @@
 {"日期": "2026-12-26 06:20", "id": "cdb6ba9bce", "處": "套用", "多出": ["貼錯槽:C_of_lemonade"], "左": "A pours B of lemonade into a pitcher and then adds C.", "右": "A puts B of lemonade into a pitcher. Then A adds C of lemonade to the pitcher."}
 {"日期": "2026-12-26 06:20", "id": "5812f29b64", "處": "套用", "多出": ["貼錯槽:C_of_water"], "左": "A pours B of water from a jug and C from a measuring cup into an empty bucket.", "右": "The bucket had no water at the start. The bucket received B of water from A. The bucket received C of water from A."}
 {"日期": "2026-12-26 06:20", "id": "ff94735790", "處": "套用", "多出": ["貼錯槽:C_of_tea", "貼錯槽:B_of_tea"], "左": "A pours B of mint tea into a large pitcher and serves C from it.", "右": "A put tea into the pitcher. The pitcher had B of tea. The pitcher lost C of tea."}
-{"日期": "2026-12-31 12:44", "id": "7409130086", "處": "套用", "多出": ["跨域詞:spends"], "左": null, "右": null}
-{"日期": "2026-12-31 12:44", "id": "be59aa60c0", "處": "套用", "多出": ["跨域詞:spent"], "左": null, "右": null}
+{"日期": "2026-12-31 12:59", "id": "7409130086", "處": "套用", "多出": ["跨域詞:spends"], "左": null, "右": null}
+{"日期": "2026-12-31 12:59", "id": "be59aa60c0", "處": "套用", "多出": ["跨域詞:spent"], "左": null, "右": null}

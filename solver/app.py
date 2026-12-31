@@ -60,7 +60,7 @@ BETA = "Beta 新概念 / Beta new concepts"
 BETA_TAG = "Beta experiment, not full-ruler tested / Beta 試驗、未過全尺"
 
 
-MAX_SECONDS = int(os.environ.get("MAX_SECONDS_PER_PROBLEM", "120"))
+MAX_SECONDS = int(os.environ.get("MAX_SECONDS_PER_PROBLEM", "20"))          # 使用者 12-31 12:36：最多 20 秒，載入暖機另算
 
 
 class _TimeUp(BaseException):
@@ -665,7 +665,7 @@ def test_file(f, version=FACT):
                 v, col, ans = _file_judge(d, t["標"])
                 kind = _kind(ans, t["標"], _state(d.get("raw"))) if col != "通報" else None
         except Exception as ex:     # noqa: BLE001
-            v, col, ans, kind = "例外", "例外", f"{type(ex).__name__}", None
+            v, col, ans, kind = "例外", "例外", "時間到" if isinstance(d, dict) and str(d.get("refusal") or "").startswith("Time limit") else f"{type(ex).__name__}", None
         count[v] += 1
         by_type[str(t.get("類") or "")][v] += 1
         if v == "錯":
@@ -677,7 +677,8 @@ def test_file(f, version=FACT):
                      # 12-21 使用者 21:18「對數字和對單位分開對，回答句不用對」：帶單位給驗證.py 對單位
                      "unit": ((d.get("raw") or {}).get("單位") if col == "主" else None) if isinstance(d, dict) else None,
                      "display": ((d.get("raw") or {}).get("答顯示") if col == "主" else None) if isinstance(d, dict) else None,
-                     "gold_unit": gold_split(t["標"])[1] if t["標"] is not None else None})
+                     "gold_unit": gold_split(t["標"])[1] if t["標"] is not None else None,
+                     "seconds": d.get("seconds") if isinstance(d, dict) else None})          # 找跑特別久的（使用者 12-31 12:36）
     # 12-23：結果檔和摘要都寫清楚是哪一版程式（使用者 02:45 拿舊版結果當新版看）
     commit = _which_commit(version)
     prints = _which_rules(version)      # 12-27 使用者 05:03：版本號換了、解題程式沒換，看不出來
@@ -798,7 +799,7 @@ def _warm_up():
         for q in beta試答.暖身題們:
             t = time.monotonic()
             try:
-                _english(q, v)
+                _english_run(q, v)          # 載入不限時
             except Exception as exc:     # noqa: BLE001 暖身失敗不擋開站
                 print("warm-up", type(exc).__name__, flush=True)
             print(f"warm-up {v[:4]} {time.monotonic() - t:.1f}s", flush=True)
