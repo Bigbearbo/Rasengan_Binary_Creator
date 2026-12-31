@@ -1933,6 +1933,23 @@
    "out",
    "away"
   ],
+  "可以同時參加的": [
+   "club",
+   "team",
+   "band",
+   "choir",
+   "committee"
+  ],
+  "就是那一隊的人": [
+   "player",
+   "member"
+  ],
+  "隨便哪一樣": [
+   "piece",
+   "item",
+   "object",
+   "thing"
+  ],
   "上班的一段": [
    "shift",
    "workday"

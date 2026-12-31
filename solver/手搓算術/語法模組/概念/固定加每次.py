@@ -161,6 +161,8 @@ def 補(行們: list, 回條們=()) -> list:
     return [語.行('補好', '求固每', str(值), 怎, 我)]
 
 def _算(每們, 固們, 到們, 次們, 求, 手上=False, 存=False) -> tuple:
+    if 手上 and (not 存) and (求['問'] == '次') and 求['整'] and (len(每們) == 1) and (len(固們) == 2) and (not 到們) and (not 次們) and 固們[-1]['誰'] and (not 固們[0]['誰']):
+        固們, 到們, 手上 = (固們[:1], [{**固們[1], '怎樣': '至多', '誰': ''}], False)
     if 手上 and (not 存):
         raise _不會('手上有的錢，每次是多還是少，看不出來')
     if len({d['誰'] for d in (*每們, *次們) if d['誰']}) > 1:

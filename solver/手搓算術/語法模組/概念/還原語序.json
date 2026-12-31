@@ -170,6 +170,78 @@
    "\\1 \\2 are moved from the \\3 \\6 to the \\4 \\6. How many \\2 are in the \\5 \\6?"
   ],
   [
+   "\\b(?:A|The) second ([a-z]+) (has|had|holds|held|contains|contained) the same number of ([a-z]+) plus (\\d+) (?:extra|more)(?: \\3)?\\.",
+   "The second \\1 \\2 \\4 more \\3 than the first \\1."
+  ],
+  [
+   "\\b(increases?|increased|decreases?|decreased|rises?|rose|drops?|dropped|grows?|grew|falls?|fell|goes? up|went up|goes? down|went down) by (?:a total of|an additional|an extra) (\\d+(?:\\.\\d+)?)\\b",
+   "\\1 by \\2"
+  ],
+  [
+   "(?:^|(?<=[.?] ))(?:Precisely|Strictly) (?=(?:\\d+/\\d+|\\d+(?:\\.\\d+)?(?:%| percent)|[Oo]ne [a-z]+|[Tt]wo [a-z]+|[Tt]hree [a-z]+|[Hh]alf) of\\b)",
+   "Exactly "
+  ],
+  [
+   "\\b([A-Z][a-z]+)\\s+is\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+short\\s+of\\s+([A-Z][a-z]+)\\b",
+   "\\1 has \\2 fewer \\3 than \\4"
+  ],
+  [
+   "\\b([A-Z][a-z]+)\\s+was\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+short\\s+of\\s+([A-Z][a-z]+)\\b",
+   "\\1 had \\2 fewer \\3 than \\4"
+  ],
+  [
+   "\\b(has|have|had)\\s+(\\d+(?:\\.\\d+)?)\\s+([a-z]+(?:\\s+[a-z]+)?)\\s+in\\s+excess\\s+of\\s+([A-Z][a-z]+)\\b",
+   "\\1 \\2 more \\3 than \\4"
+  ],
+  [
+   "(?:^|(?<=[.?] ))([A-Z][a-z]+)\\s+([a-z]+)\\s+(?:account(?:s|ed)?\\s+for|make(?:s)?\\s+up|made\\s+up|represent(?:s|ed)?|constitute(?:s|d)?)\\s+(\\d+/\\d+|\\d+(?:\\.\\d+)?%|\\d+(?:\\.\\d+)?\\s+percent|half|one\\s+[a-z]+|two\\s+[a-z]+|three\\s+[a-z]+)\\s+of\\s+the\\s+(\\d+)\\s+\\2\\b",
+   "\\3 of the \\4 \\2 are \\1"
+  ],
+  [
+   "\\b([A-Z][a-z]+)'s\\s+([a-z]+)\\s+are\\s+(?:fewer|less)\\s+than\\s+([A-Z][a-z]+)'s(?:\\s+\\2)?\\s+by\\s+(\\d+(?:\\.\\d+)?)\\b",
+   "\\1 has \\4 fewer \\2 than \\3"
+  ],
+  [
+   "\\b([A-Z][a-z]+)'s\\s+([a-z]+)\\s+were\\s+(?:fewer|less)\\s+than\\s+([A-Z][a-z]+)'s(?:\\s+\\2)?\\s+by\\s+(\\d+(?:\\.\\d+)?)\\b",
+   "\\1 had \\4 fewer \\2 than \\3"
+  ],
+  [
+   "\\b([A-Z][a-z]+)'s\\s+([a-z]+)\\s+are\\s+(?:more|greater)\\s+than\\s+([A-Z][a-z]+)'s(?:\\s+\\2)?\\s+by\\s+(\\d+(?:\\.\\d+)?)\\b",
+   "\\1 has \\4 more \\2 than \\3"
+  ],
+  [
+   "\\b([A-Z][a-z]+)'s\\s+([a-z]+)\\s+were\\s+(?:more|greater)\\s+than\\s+([A-Z][a-z]+)'s(?:\\s+\\2)?\\s+by\\s+(\\d+(?:\\.\\d+)?)\\b",
+   "\\1 had \\4 more \\2 than \\3"
+  ],
+  [
+   "\\b(\\d+)\\s+(years?|months?)\\s+([A-Z][a-z]+)'s\\s+senior\\b",
+   "\\1 \\2 older than \\3"
+  ],
+  [
+   "\\b(\\d+)\\s+(years?|months?)\\s+([A-Z][a-z]+)'s\\s+junior\\b",
+   "\\1 \\2 younger than \\3"
+  ],
+  [
+   "\\b(contains|contain|contained|holds|hold|held|has|have|had|bought|picked|collected|earned|saved|spent)\\s+a\\s+(?:grand\\s+total|total|count)\\s+of\\s+(\\d)",
+   "\\1 \\2"
+  ],
+  [
+   "\\bhalf\\s+a\\s+gross\\s+of\\b",
+   "72"
+  ],
+  [
+   "\\ba\\s+gross\\s+of\\b",
+   "144"
+  ],
+  [
+   "\\btwo\\s+gross\\s+of\\b",
+   "288"
+  ],
+  [
+   "(?:^|(?<=[.?] ))(?:In\\s+addition\\s+to|Besides)\\s+(\\d+(?:\\.\\d+)?\\s+[a-z]+(?:\\s+[a-z]+)?),\\s+([Tt]he\\s+[a-z]+|[A-Z][a-z]+)\\s+(has|have|had|contains|contain|contained|holds|hold|held|bought|picked|collected|owns|owned)\\s+(\\d+(?:\\.\\d+)?\\s+[a-z]+(?:\\s+[a-z]+)?)",
+   "\\2 \\3 \\1 and \\4"
+  ],
+  [
    "\\bun-(?=[a-z]{3})",
    "un"
   ],

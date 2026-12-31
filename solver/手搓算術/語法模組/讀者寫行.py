@@ -25,8 +25,8 @@ def 數們(句: str) -> list:
     from fractions import Fraction
     from 基本 import 換寫
     出 = [幾枚(句, n) or 數字(n.起, 句[n.起:n.迄], str(n.值)) for n in 數.吃數(句)]
-    for 起, 迄, 換 in 換寫.又一半(句):
-        出 = [d for d in 出 if not 起 <= d.位 < 迄] + [數字(起, 句[起:迄], str(Fraction(換[0][0])))]
+    for 起, 迄, 換 in (*換寫.又一半(句), *換寫.幾個半單位(句), *換寫.說是幾個(句)):
+        出 = [d for d in 出 if not 起 <= d.位 < 迄] + [數字(起, 句[起:迄], str(Fraction(換[0][0].split()[0])))]
     組們 = {}
     if 數詞.單位的字(句):
         行 = 語.取欄(接基本行.基本行(str(句)), '數')

@@ -148,7 +148,7 @@ def _時候不同(身, 問, 表, r) -> str:
             continue
         時 = _時候們(x)
         晚 = any((看表._比較早(甲, 乙) for a in 問時 for b in 時 for 甲 in a for 乙 in b))
-        if not 同 and 時 and (not 有) and (len((全 := [n for y in 身 for n in _數們(y)])) >= 2) and (str(sum(全)) == str(r.get('答'))):
+        if not 同 and 時 and (not 有) and (not any((re.search(f"(?i)\\b{_或('跟別的比')}\\b", y) for y in 身))) and (len((全 := [n for y in 身 for n in _數們(y)])) >= 2) and (str(sum(全)) == str(r.get('答'))):
             return f"問的是 {' '.join(sorted(min(問時, key=sorted)))} 的，把別的時候的也加進去"
         if not 有 and (not any((_數們(身[k]) for k in 同))):
             continue

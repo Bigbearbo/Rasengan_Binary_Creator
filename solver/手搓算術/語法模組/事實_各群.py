@@ -35,6 +35,13 @@ def 只說了一個(那個: str, 帳) -> str:
     裝的 = [帳.填.get(f[3], f[3]) if f[0] == '量' else f[4] for f in 帳.事實 if f[0] in ('量', '率') and 'x' not in map(str, f)]
     return 群 if 一群 and [h for h in 裝的 if 名(h) == 群] == [那個] else ''
 
+def _都一樣多(率們: list, 碰: list, 有群的: list, 是一個):
+    if len(率們) != 1 or ['性質', '一樣多'] not in 率們[0] or _數(率們[0][6]) is not None or (len(有群的) != 1):
+        return None
+    說 = {_數(f[5]) for f in 碰 if f[0] in ('量', '裝載') and 是一個(f[3])}
+    幾 = _數(有群的[0][5])
+    return str(幾 * 說.pop()) if len(說) == 1 and None not in 說 and 幾 else None
+
 def 合(要, 看):
     import 同名
     if 要[0] != '量' or str(要[-1]) != 'x' or len(要) != 6 or (要[4] not in 看.提過):
@@ -59,8 +66,11 @@ def 合(要, 看):
     有群的 = [g for g in 事 if g[0] == '量' and 名(g[4]) == 群]
     他的 = 要[3] in 看.提過 and 看.提過[要[3]].類 == '人' and all((主(g) in (要[3], '那裡') or 主(g).startswith('空') for g in 有群的)) and any((主(g) == 要[3] and 句(g) not in {句(f) for f in 率們} for g in 有群的))
     都裝那裡 = 要[3] == '那裡' and all((詞形.單(字.split()[-1].lower()) == 群.split()[-1] != 字.split()[-1].lower() for 字 in 寫明))
-    if 寫明 and (not 他的) and (not 都裝那裡) and (要[3] not in 看.提過 or not 看.提過[要[3]].多 or 名(要[3]) != 群):
+    整座 = 要[3] != '那裡' and 要[3] in 看.提過 and (看.提過[要[3]].類 != '人') and all((主(g) in (要[3], '那裡') or 主(g).startswith('空') for g in 有群的)) and (座的 := [g for g in 事 if 主(g) == 要[3] or 要[3] in g[4:6]]) and all((g[0] == '量' and 名(g[4]) == 群 and (主(g) == 要[3]) for g in 座的))
+    if 寫明 and (not 他的) and (not 都裝那裡) and (not 整座) and (要[3] not in 看.提過 or not 看.提過[要[3]].多 or 名(要[3]) != 群):
         return None
+    if (同 := _都一樣多(率們, 碰, 有群的, 是一個)) is not None:
+        return 同
     們, 有數的句 = ([], set())
     for f in 率們:
         幾 = [_數(g[5]) for g in 事 if g[0] == '量' and g[4] == f[4] and (句(g) == 句(f))]

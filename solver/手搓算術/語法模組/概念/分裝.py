@@ -61,6 +61,20 @@ def _份在問句(問: str, 題: str) -> str:
         後, 前 = (拿['留'], f"There are {拿['全']}. ")
     return f"{前}Each {詞形.幹(m['份'])} holds {_多少(m['數'], m['單'])}{(f' of {物}' if 物 else '')}. How many {m['整'] or ''}{m['份']} {後}?"
 
+def _幾個一份(身: list, 問: str) -> tuple:
+    import 詞形
+    from 事實行說話 import 複
+    新, 份們 = ([], set())
+    for s in 身:
+        m = re.search('^(?P<前>.*?\\b(?P<全>\\d[\\d,]*) (?P<物>[a-z]+)\\b.*?) (?P<數>\\d+)(?: (?P=物))? (?:to|in) (?:an?|each|every) (?:full )?(?P<份>[a-z]+)\\.$', s)
+        if m and 詞形.單(m['物']) != m['物'] and (not _量(m['份'])) and re.search('(?:ed|en|ut)$', m['前'].split(m['物'], 1)[1].strip()):
+            份們.add(m['份'])
+            s = f"{m['前']} into {複(m['份'])} of {m['數']} {m['物']}."
+        新.append(s)
+    for w in 份們 | {詞形.單(m[1]) for s in 身 for m in re.finditer('\\b(?:in|into) ([a-z]+s) of \\d+', s)}:
+        問 = re.sub(f'(?i)^(how many [a-z]+) (?:are|remain|will be)(?: left)? (?:outside|out of) (?:the |of the )?(?:full )?{複(w)}\\?$', '\\1 are left over?', 問)
+    return (新, 問)
+
 def _兩種大小(身: list, 問: str) -> None:
     for s in 身:
         m = re.search(f"\\b{_或('進去')} (?P<甲>{_數})[- ](?P<單>[A-Za-z]+) (?:and|or) (?P<乙>{_數})[- ](?P<單二>[A-Za-z]+)[- ](?P<份>[a-z]+)\\b", s)
@@ -76,10 +90,12 @@ def 照題(題: str) -> str:
         return 題
     *身, 問 = 題文正規.切句(題) or ['']
     _兩種大小(身, 問)
+    原身, 原問 = (身, 問)
+    身, 問 = _幾個一份(身, 問)
     新 = [*(_份在後(s, 題) for s in 身), _份在問句(_份在後(問, 題), 題)]
     if (m := re.match(f"(?i)(how many (?P<份>[a-z]+)) {_或('分出幾份')}\\?$", 新[-1])):
         新[-1] = f'{m[1]} are there?' if re.search(f"\\b{_或('進去')} {m['份']}\\b", ' '.join(新[:-1])) else 新[-1]
-    return ' '.join(新) if 新 != [*身, 問] else 題
+    return ' '.join(新) if 新 != [*原身, 原問] else 題
 
 @lru_cache(1)
 def _留的動() -> tuple:

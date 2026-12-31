@@ -135,7 +135,7 @@ def _有的別的(句: str) -> list:
 def 拆(句: str) -> list:
     if not 句.isascii() and '—' not in 句 and ('é' not in 句) or not 句.endswith('.') or 句.count('.') > 1:
         return []
-    if (換好 := (_有的別的(句) or _坐幾個(句))):
+    if (換好 := (_有的別的(句) or _坐幾個(句) or _一樣一個(句))):
         return 換好
     if not (有 := _有幾個(句)):
         return []
@@ -167,7 +167,7 @@ def 拆(句: str) -> list:
             n += m
         段 = 身[i + n:]
         前 = 頭 + (' ' + _接(身[:i]) if i else '') + '.'
-        if (種 := _幾種(段, 物)) and (共 or 'Each' in 種[-1] or '-' in 種[0]):
+        if (種 := _幾種(段, 物)) and (共 or 'Each' in 種[-1] or '-' in 種[0] or ([段[0]] in _表()['只有這幾種'])):
             return [前, *種, *([共] if 共 else [])]
         if 標 and (not 共) and (分 := _有的幾個(段)):
             return [前, *分]
@@ -184,6 +184,16 @@ def _坐幾個(句: str) -> list:
             return []
         出.append(f"Each {' '.join([*半[:i - 1], _單(半[i - 1])]).lower()} seats {半[i + 1]} {半[i + 2]}.")
     return 出
+
+def _一樣一個(句: str) -> list:
+    字 = _切字(句)[:-1]
+    if 字[2:4] != ['consists', 'of'] or 字[0] not in ('A', 'An', 'Each', 'Every'):
+        return []
+    項們 = _分項(字[4:])
+    if len(項們) < 2 or any((len(x) not in (2, 3) or x[0].lower() not in 查.用處的字('一個') | {'one'} or (not all((w.isalpha() for w in x))) or _是多(x[-1]) for x in 項們)):
+        return []
+    列 = [f"one {' '.join(x[1:])}" for x in 項們]
+    return [f"{字[0]} {字[1]} has {', '.join(列[:-1])} and {列[-1]}."]
 
 def _有的幾個(段: list) -> list:
     項們 = _分項(段)

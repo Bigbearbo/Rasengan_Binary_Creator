@@ -23,6 +23,14 @@
   "recoup(?:s)?",
   "worth (?:its|the|their|his|her) (?:price|cost|money)"
  ],
+ "最少幾個": [
+  "smallest",
+  "least",
+  "lowest",
+  "fewest",
+  "minimum",
+  "first"
+ ],
  "接上句": [
   "He",
   "She",

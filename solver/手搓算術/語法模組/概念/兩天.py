@@ -230,11 +230,13 @@ def _沒真的做() -> set:
 
 def 換(題: str) -> str:
     import 句子成分
+    from 單位換算 import 時間單位
     import 詞形
     import 移轉字
     import 題文正規
     _寫成數字 = _寫數
     題 = re.sub(f'\\b(first|1st) and (second|2nd) ({_長})s?\\b', '\\1 \\3 and \\2 \\3', 題)
+    題 = re.sub(f'\\b(first|1st) ({_長})\\b(.*?)\\b(?:next|following) (\\2)\\b', '\\1 \\2\\3second \\4', 題, flags=re.I)
     題 = re.sub(f'\\b(?:the )?({_長}) (1|2|one|two)\\b(?! [a-z]+s\\b)', lambda m: f'the {_同號[m[2].lower()]} {m[1].lower()}', 題, flags=re.I)
     *身, 問 = 題文正規.切句(題) or ['']
     if (m := re.match('If ([^,]*\\d[^,]*), (how .+)$', 問)):
@@ -296,7 +298,9 @@ def 換(題: str) -> str:
     if 動們[0] and 動們[1]:
         實 = [x - _虛 for x in 動們]
         if bool(實[0]) != bool(實[1]) and (not any(('do' in x for x in 動們))) or (實[0] and (not 實[0] & 實[1])):
-            return ''
+            _別名 = any((w[:1].isupper() and 句子成分.是人名(w) for w in 段們[1].split()[:2]))
+            if not (not _別名 and 比們 and (物們[0] in 時間單位()) and _同一種(物們[0], 物們[1]) and {'train', 'practice', 'exercise'} & (實[0] | 實[1]) and (not 問動 - _虛 - 實[0] - 實[1])):
+                return ''
     實動 = set().union(*動們) - _虛
     人們 = [x for x in map(_誰做, [*(y for y, v in zip(段們, 動們) if v - _虛 and (not re.match('(?:which|that|this|it) (?:is|was|were|are) ', y, re.I))), 問]) if x]
     if any((not (a <= b or b <= a) for i, a in enumerate(人們) for b in 人們[i + 1:])):

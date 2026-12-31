@@ -114,6 +114,8 @@ def 照題(題: str) -> str:
         return 題
     import 題文正規
     *句們, 問 = 題文正規.切句(題)
+    if re.search('(?i)\\bhow many ([a-z]+) .*\\b(?:in|on|at|across|over) both (?:of the )?[a-z]+s\\b', 問) and '人' not in __import__('文法部件').型別(re.search('(?i)\\bhow many ([a-z]+)', 問)[1]):
+        return 題
     if (m := re.search('\\bare neither ([a-z]+) nor ([a-z]+)\\?$', 問)):
         import 事實_份
         if 事實_份.不會重疊(m[1], m[2]):

@@ -1399,6 +1399,8 @@ class 看(看來源):
 
     def 加起來(self, 對: list) -> tuple:
         出 = [self.格們(*x) for x in 對]
+        叫法, 全 = (__import__('概念.換個叫法', fromlist=['湊出']), [g for f in self.事們 for g in _帳格(f)])
+        出 = [[x] if (x := (叫法.每樣都算(self, *y, 全) or (not g and 叫法.湊出(self, *y, 全)))) else g for y, g in zip(對, 出)]
         if (缺 := next((x for x, g in zip(對, 出) if not g), None)):
             return (None, f'表上沒有 {self.叫(缺[0])} 的 {self.叫(缺[1])}')
         格 = list(dict.fromkeys(sum(出, [])))
@@ -3523,6 +3525,11 @@ def _答(題: str, 描述: list, 問句: str, 果: dict, 用: list) -> dict:
     if 空句 and re.search('\\bx dollars?\\b', 空句) and re.search('\\bcents?\\b', 身字) and (not re.search('\\$|\\b(?:dollars?|nickels?|dimes?|quarters?|penn(?:y|ies)|coins?|bills?)\\b', f'{身字} {原問.lower()}')):
         空句 = re.sub('\\bx dollars?\\b', 'x cents', 空句)
     問行們 = 收描述([空句], 用, 果['行們'])[len(果['行們']):] if 空句 else []
+    if 問行們 and (新句 := __import__('概念.換個叫法', fromlist=['問句改叫']).問句改叫(空句, 指揮帳(果['行們']), 指揮帳([*果['行們'], *問行們]))) != 空句:
+        新 = 收描述([新句], 用, 果['行們'])[len(果['行們']):]
+        if not 語.取欄(新, '不懂') and 事實們(新):
+            吃了.append(語.行('丟', 空句, f'換成 {新句}（前面這樣叫）', 指揮))
+            空句, 問行們 = (新句, 新)
     if (都認 := [d for d in 語.取欄(問行們, '不懂') if d['詞'] == 兩支都認]):
         果們 = [r for 讀 in 用 if not 語.取欄((新 := 收描述([空句], [讀], 果['行們'])[len(果['行們']):]), '不懂') and 事實們(新) for r in [_問(題, 問句, 空句, 果, [*新, *吃了])] if r['判'] == '答']
         if 果們 and len({r['答'] for r in 果們}) == 1:
@@ -3608,6 +3615,8 @@ def _全部加起來(行們: list, 問行們: list) -> list:
     帳 = 指揮帳([*行們, *問行們])
     if len((問 := [f for f in 事實們(問行們) if f[0] == '量'])) == 1 and any((d['代號'] == 問[0][3] and (not d['原字']) for d in 語.取欄(問行們, '空'))) and (群 := __import__('事實_各群').只說了一個(帳.填.get(問[0][3], ''), 帳)):
         raise 分不清(題目沒說(f'只說了一個 {群} 有幾個，別的 {群} 沒說'))
+    if len(問) == 1 and 帳.提過.get(問[0][4]) and (帳.提過[問[0][4]].類 in ('人', '一群人')) and (詞形.單(帳.提過[問[0][4]].字.split()[-1]) not in __import__('基本.查', fromlist=['用處的字']).用處的字('就是那一隊的人')) and (len((團 := [帳.提過[x] for x in 帳.填.get(問[0][3], '').split('+') if x in 帳.提過])) > 1) and all((詞形.單(x.字.split()[-1]) in __import__('基本.查', fromlist=['用處的字']).用處的字('可以同時參加的') for x in 團)):
+        raise 分不清(題目沒說(f'有沒有人兩個 {團[0].字} 都參加，沒說'))
     if (兩處 := _那兩處(帳, 問行們)):
         return 兩處
     if '合計' in 帳.問法 and len((問 := 事實們(問行們))) == 1 and 拿(問[0][0]).搬東西:
@@ -3681,6 +3690,7 @@ def _問(題: str, 問句: str, 空句: str, 果: dict, 問行們: list) -> dict
             return {**果, '因': f"還不會：{沒[0]['詞']}"}
         行們 = importlib.import_module('整理').整理(行們)
         問行們 = _同名同號(行們, 問行們)
+        行們 = __import__('概念.換個叫法', fromlist=['都是那一種']).都是那一種(行們, 問行們)
         return {**果, '行們': 行們, '問行們': 問行們, **查(行們, 問行們, 題, 果.get('到'))}
     except Exception as e:
         _記錯(e, _哪一句(e.f, [*果['行們'], *果['問行們']], 題) if isinstance(e, 出錯) else 題)

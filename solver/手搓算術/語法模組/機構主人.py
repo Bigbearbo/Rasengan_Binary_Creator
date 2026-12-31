@@ -322,6 +322,8 @@ def 補東西(題: str) -> str:
                 continue
             if s[:p].rstrip().endswith(('%', 'percent')):
                 continue
+            if 新 and re.match(' (?:are|were) (?!there\\b)[a-z]', s[p:]) and (前 := re.search('\\b\\d+ ([a-z]+s)\\b', ' '.join(新))) and (not 物.endswith(前[1])):
+                continue
             if re.match(',? (?:or (?:more|fewer|less)|and (?:over|under)|that|who|which)\\b', s[p:]) or re.search('(?i)\\b(?:groups?|part(?:y|ies)|famil(?:y|ies)|teams?) of \\d+$', s[:p]):
                 continue
             if (m := re.match(' (?:more|extra|new|additional)\\b', s[p:])):

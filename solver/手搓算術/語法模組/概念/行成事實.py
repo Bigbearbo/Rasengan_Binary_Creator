@@ -50,7 +50,7 @@ def _合做的當一個(句: str, 行: list) -> tuple:
     角, 詞 = (語.取欄(行, '角'), {d['號']: d for d in 語.取欄(行, '詞')})
     有的 = {d['號'] for d in 語.取欄(行, '類') if d['類'] in ('有', '是')}
     問 = any((d['值'] == 'x' for d in 語.取欄(行, '數')))
-    有數的 = {d['號'] for d in 角 if d['角色'] == '受' and any((n['跟'] == d['誰'] and n['怎麼跟'] == '幾個' and (n['值'] not in ('x', '0')) and (not (n['原字'].lower() in ('a', 'an') and 詞.get(d['誰'], {}).get('型別') in ('地方', '一群人'))) for n in 語.取欄(行, '數')))}
+    有數的 = {d['號'] for d in 角 if d['角色'] == '受' and any((n['跟'] == d['誰'] and n['怎麼跟'] == '幾個' and (n['值'] not in ('x', '0')) and (not (n['原字'].lower() in ('a', 'an') and (詞.get(d['誰'], {}).get('型別') in ('地方', '一群人') or all((any((k['跟'] == r['誰'] and k['怎麼跟'] == '幾個' and (k['值'] not in ('1', 'x')) for k in 語.取欄(行, '數'))) for r in 角 if r['號'] == d['號'] and r['角色'] == '主'))))) for n in 語.取欄(行, '數')))}
     共的, 每的 = ({d['號'] for d in 角 if d['角色'] == 色} for 色 in ('共', '每'))
     共的 -= set() if 問 else {d['號'] for d in 角 if d['角色'] == '時'}
     if 問 or 有數的:
@@ -627,13 +627,14 @@ def _幾個在做(寫, 號: str, 數) -> bool:
     if 做:
         別的數 = [n for n in 別的數 if n['跟'] not in 料.誰(做[0], '主')]
     去玩 = len(做) == 1 and 料.動[做[0]]['原形'] in _登記字('去做一件事的去') and next((x for x in (*料.誰(做[0], '時'), *料.誰(做[0], '到')) if x in 料.詞 and __import__('常識.集合', fromlist=['屬於']).屬於(料.詞[x]['原形'], 'event').get('值') == 1), '')
-    沒說幾個 = len(做) == 1 and 料.類.get(做[0]) in ('用錢換進來', '用錢換出去', '拿到', '交出去') and bool(料.誰(做[0], '受')) and (not any((d['號'] in 料.誰(做[0], '受') and d['怎麼'] == '前面的' for d in 語.取欄(料.行, '提到'))))
+    去上 = len(做) == 1 and 料.動[做[0]]['原形'] == 'take' and any((x in 料.詞 and (料.詞[x]['型別'] in ('一群人', '車') or __import__('常識.集合', fromlist=['屬於']).屬於(料.詞[x]['原形'], 'event').get('值') == 1) and all((查.數是(n, '一個') for n in 料.數 if n['跟'] == x)) for x in 料.誰(做[0], '受')))
+    沒說幾個 = len(做) == 1 and 料.類.get(做[0]) in ('用錢換進來', '用錢換出去', '拿到', '交出去') and bool(料.誰(做[0], '受')) and (去上 or not any((d['號'] in 料.誰(做[0], '受') and d['怎麼'] == '前面的' for d in 語.取欄(料.行, '提到'))))
     if 別的數 or len(做) != 1 or (not 去 and (not 去玩) and (料.類.get(做[0]) not in ('做', '移動', '用掉') and (not 沒說幾個) and (not _留在那(料, 做[0])) or 料.動[做[0]]['原形'] in _登記字('去做一件事的去'))) or (料.動[做[0]]['情形'] not in _算數的 and (not 去)):
         return False
     比 = [r['誰'] for r in 料.角 if r['號'] in {去號, 做[0]} and r['角色'] == '比']
     if 比 and (len(比) != 1 or 數['值'] != 'x' or (比[0] not in 料.動 and (料.詞.get(比[0], {}).get('型別') != '時間' or 料.詞[比[0]]['原字'].lower() not in _哪天的字()))):
         return False
-    玩的 = [x for x in 料.誰(做[0], '受') if x in 料.詞 and 料.詞[x]['型別'] not in ('人', '動物', '錢', '時間', '度量') and (not any((n['跟'] == x and (not ((料.詞[x]['型別'] in ('地方', '一群人') or __import__('常識.集合', fromlist=['屬於']).屬於(料.詞[x]['原形'], 'event').get('值') == 1) and 查.數是(n, '一個'))) for n in 料.數))) and (not 料.誰(x, '屬')) and (not 料.誰(x, '內'))]
+    玩的 = [x for x in 料.誰(做[0], '受') if x in 料.詞 and 料.詞[x]['型別'] not in ('人', '動物', '錢', '時間', '度量') and (not any((n['跟'] == x and (not ((去上 or 料.詞[x]['型別'] in ('地方', '一群人') or __import__('常識.集合', fromlist=['屬於']).屬於(料.詞[x]['原形'], 'event').get('值') == 1) and 查.數是(n, '一個'))) for n in 料.數))) and (not 料.誰(x, '屬')) and (not 料.誰(x, '內'))]
     if len(料.誰(做[0], '受')) != len(玩的) or len(玩的) > 1 or (玩的 and (比 or (not 沒說幾個 and 料.類.get(做[0]) not in ('做', '用掉', '移動', None, '不明')))) or any((r['角色'] not in ('主', '時', '處', '共', '比', '受') and r['誰'] != 去玩 for r in 料.角 if r['號'] == 做[0])) or any((料.類.get(v) != '有' for v in 料.動 if v not in (*做, *比) and 號 not in 料.誰(v, '主'))):
         return False
     from 常識 import 兩半
@@ -3882,9 +3883,9 @@ def 在比多快(句: str) -> bool:
         return False
 
 def 讀(句: str, 只開=None) -> list:
-    from . import 圍一圈, 塗幾面, 挖掉, 沿邊放, 稜架, 鋪滿, 幾塊合問
+    from . import 圍一圈, 塗幾面, 挖掉, 沿邊放, 稜架, 鋪滿, 幾塊合問, 邊變幾倍
     底 = _料(句).行
-    if any((x.看(底) for x in (圍一圈, 塗幾面, 沿邊放, 稜架, 挖掉, 鋪滿))) or any((x.問(底) for x in (圍一圈, 塗幾面, 沿邊放, 稜架, 幾塊合問))) or 圍一圈.繞幾圈(底) or 稜架.說稜(底):
+    if any((x.看(底) for x in (圍一圈, 塗幾面, 沿邊放, 稜架, 挖掉, 鋪滿, 邊變幾倍))) or any((x.問(底) for x in (圍一圈, 塗幾面, 沿邊放, 稜架, 幾塊合問, 邊變幾倍))) or 圍一圈.繞幾圈(底) or 稜架.說稜(底):
         return []
     if (行們 := __import__('概念.行成事實_相似', fromlist=['讀']).讀(句)):
         return 行們

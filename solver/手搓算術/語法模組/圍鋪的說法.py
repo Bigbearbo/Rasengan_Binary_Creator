@@ -104,19 +104,79 @@ def 門算在一圈裡(描述們: list, 問句: str):
     return ([f"A square has a perimeter of {m['長']} {m['單']}."], [], ['How long is each side of the square?'], lambda 答: (答[0] + 寬 / 4, f"籬笆加門 {m['長']}＋{m['寬']} 才是一圈，分成四邊"))
 _洞 = '(?:door|window|doorway|opening)'
 _長寬 = '\\d[\\d.]*[- ][a-z]+ by \\d[\\d.]*[- ][a-z]+'
+_寫全 = {'m': 'meters', 'cm': 'centimeters', 'ft': 'feet', 'in': 'inches', 'yd': 'yards', 'km': 'kilometers'}
+_半 = '(?:one|each|either) (?:half|rectangle|piece|part)'
+_量句 = '\\d[\\d.]* [a-z]+ (?:long|wide|high|tall|deep)'
+
+def _尺寸換句話(身: list, 問: str) -> tuple:
+    出 = []
+    for 句 in 身:
+        if (m := re.fullmatch('(An? (?:[a-z]+ )*?(?:cube|square|square [a-z ]+?)) (?:with|that has|has) (?:an? )?(edge|side)s?(?: length)? of (\\d[\\d.]* [a-z]+)(?:,? and)? is cut into (.+)', 句)):
+            出 += [f'{m[1]} has {m[2]}s of {m[3]}.', f'It is cut into {m[4]}']
+        elif (m := re.fullmatch('(An? square (?:[a-z]+ )*?[a-z]+) (?:is|measures) (\\d[\\d.]* [a-z]+) on each side(?:,? and (?:is|it is) (.+))?\\.', 句)):
+            出 += [f'{m[1]} has sides of {m[2]}.', *([f'It is {m[3]}.'] if m[3] else [])]
+        elif (m := re.fullmatch(f'(.*?\\b\\d+ (?:[a-z]+ )*?([a-z]+)s),? each (?:measuring |being |of which is )?({_量句}(?:,? (?:and )?{_量句})+|\\d[\\d.]* [a-z]+ by \\d[\\d.]* [a-z]+)\\.', 句)):
+            群 = re.search('\\d+ (?:[a-z]+ )*[a-z]+$', m[1])[0]
+            出 += [f'There are {群}.' if re.match('What is (?:the|their) (?:combined|total) (?:area|volume)\\b', 問) else f'{m[1]}.', f'Each {m[2]} is {m[3]}.']
+        elif (m := re.fullmatch(f'((?:An?|The) .+?{_量句}(?:,? (?:and )?{_量句})*),? (?:and (?:it )?(?:already )?|which |that )?(?:holds|holding|contains|containing|has|with) water (?:to a depth of (\\d[\\d.]* [a-z]+)|(\\d[\\d.]* [a-z]+) deep)\\.', 句)):
+            出 += [f'{m[1]}.', f'The water in it is {m[2] or m[3]} deep.']
+        else:
+            出.append(句)
+    出 = [re.sub('\\bhas a base (\\d[\\d.]* [a-z]+ long and \\d[\\d.]* [a-z]+ wide)\\b', 'is \\1', s) for s in 出]
+    出 = [re.sub('\\bis cut (?:straight |exactly )?(?:down the middle |in half )(?:into (?:two|2) (?:equal )?(?:rectangles|pieces|parts|halves))?(?=\\.)', 'is cut into 2 equal rectangles', s) if any(('square' in x for x in 出)) and 'diagonal' not in s else s for s in 出]
+    出 = [re.sub('\\btotal (?:outside|outer|exterior) surface area\\b', 'surface area', s) for s in 出]
+    if (m := re.fullmatch('After (?:another )?(\\d[\\d,.]* (?:cubic )?[a-z]+)(?: more| of)*(?: water)? (?:are|is) (poured|added|pumped|drained|taken|let|scooped) (in|out)(?: of (?:it|the [a-z]+)| to (?:it|the [a-z]+))?, (.+)', 問)):
+        出.append(f'{m[1]} of water are {m[2]} {m[3]}.')
+        問 = m[4][0].upper() + m[4][1:]
+    出 = [re.sub('(?<= of water )(are|is|were|was) (?:then )?(?:pumped|drained|scooped|poured|let|emptied) out\\b(?: of (?:it|the [a-z]+))?', '\\1 taken out', s) for s in 出]
+    if (m := re.fullmatch('To (?:cover|wrap|paint) the (?:entire |whole )?(?:exterior|outside|surface) of (an? (?:[a-z]+ )*cube) with (?:an? )?(edge|side)s?(?: length)?(?: of)? (\\d[\\d.]* [a-z]+), [a-z]+(?: is)? the (?:required |needed |total )*(?:paper |paint |wrapping paper )?area( in square [a-z]+)?(?:,? with no overlap(?:ping)?(?: layers)?)?[?.]', 問)):
+        出.append(f'{m[1][0].upper()}{m[1][1:]} has {m[2]}s of {m[3]}.')
+        問 = f"What is its surface area{m[4] or ''}?"
+    if (m := re.fullmatch("(?:When|After|If) (?:it is |it's |being )?folded in half(?: to (?:form|make) a rectangle)?, (.+)", 問)):
+        出.append('It is folded in half.')
+        問 = m[1][0].upper() + m[1][1:]
+        問 = re.sub('\\bthe folded [a-z]+', 'each rectangle', 問)
+    if any(('cut into 2 equal rectangles' in s for s in 出)):
+        問 = re.sub(f'\\b{_半}\\b', 'each rectangle', 問)
+    if (m := re.fullmatch('What is the (perimeter|area) in ((?:square )?[a-z]+) of (.+)\\?', 問)):
+        問 = f'What is the {m[1]} of {m[3]} in {m[2]}?'
+    if (m := re.fullmatch('How many ([a-z]+) long is (?:the|an) (edge|side) of (?:one|each|a) ((?:small|smaller|little|new) )?(cube|square)\\?', 問)):
+        問 = f"What is the {m[2]} length of each {('small ' if m[3] else '')}{m[4]}?"
+    return (出, 問)
 
 def 另外說多大(題: str) -> str:
     import 接基本行
     from 概念 import 架子_大小
-    *身, 問 = 題文正規.切句(題) or ['']
+    *身, 問 = 題文正規.切句(re.sub('(?i)\\bsq\\.? ?(m|cm|ft|in|yd|km)\\b', lambda m: f'square {_寫全[m[1].lower()]}', 題)) or ['']
+    身, 問 = _尺寸換句話(身, __import__('看前文補問句').收短(問))
     出, 牆, 洞 = ([], '', False)
     for 句 in 身:
+        句 = re.sub('(?<=\\d) ?(mm|cm|m|ft|in|yd)([²³])', lambda m: f" {('square' if m[2] == '²' else 'cubic')} {_寫全.get(m[1], 'millimeters')}", 句)
+        句 = re.sub('^(?:A|An|The|One) (gate|opening|entrance) (?:occupies|takes up|spans|uses) (\\d[\\d.]*) ([a-z]+)(?: (?:along|of|on|in) (?:the|its|one) (?:boundary|perimeter|edge|side|fence|border))?\\.$', 'The \\1 is \\2 \\3 wide.', 句)
+        if re.fullmatch("The [a-z]+ (?:do not|don't) overlap\\.", 句):
+            continue
+        if (m := re.fullmatch("(?:The )?[Ww]ater fills (half|(?:a|one)[- ](?:third|quarter|fourth)|two[- ]thirds|three[- ](?:quarters|fourths)) (?:of )?(?:its|the tank's|the) height\\.", 句)):
+            出.append(f'It is {m[1]} full of water.')
+            continue
+        if re.fullmatch('It is folded in half(?: to (?:make|form) a rectangle)?\\.', 句) and any((re.match('(?:A|The) square\\b', s) for s in 出)):
+            出.append('It is cut into 2 equal rectangles.')
+            問 = re.sub('\\bof the (?:rectangle|folded [a-z]+|new shape)(?=\\?| in )', 'of each rectangle', 問)
+            continue
         if (m := re.match('(?:A|The) (?:[a-z]+ )?(wall|floor|ceiling|room|garden|yard|lawn) (?:is|measures) \\d', 句)):
             牆 = m[1]
         if re.search(f'\\b{_長寬} [a-z]+', 句) and re.search('\\$\\d|\\d dollars', 句) and (們 := 架子_大小.長乘寬(句, 接基本行.基本行(句))):
             出 += 們
         elif (m := re.fullmatch(f'(.+?(?:is|measures) \\d.+?) (?:with|and has) (an? {_洞}) (?:of area|with an area of|whose area is|that is|measuring) (\\d.+)', 句)):
             出 += [f'{m[1]}.', f"It has {m[2]} {('with an area of' if 'square' in m[3] else 'that is')} {m[3]}"]
+        elif (m := re.fullmatch(f'(.+?\\bwall\\b.+?),? (?:excluding|except(?: for)?|not counting|leaving out|but not) (?:an?|the) (?:[a-z]+ )?({_洞})(?: (?:that|which) is| measuring|,)? (\\d.+)', 句)):
+            出 += [re.sub('^.+?\\b(?:a|an|the|one) ((?:[a-z]+ )?wall) (?:that is |which is |measuring )?(?=\\d)', lambda k: f'The {k[1]} is ', m[1]) + '.', f'It has a {m[2]} that is {m[3]}']
+        elif (m := re.fullmatch('(An? (?:[a-z]+ )??((?!measuring\\b)[a-z]+)) (?:measuring |that is |that measures )?(\\d.+? by \\d.+?) is cut (?:(?:diagonally|along (?:its|a|the) diagonal) (?:in|into) (?:half|two(?: equal)?(?: triangles| parts| pieces)?|2(?: equal)?(?: triangles| parts| pieces)?)|in half (?:diagonally|along (?:its|a|the) diagonal))\\.', 句)):
+            出 += [f'{m[1]} is {m[3]}.', 'It is cut in half along its diagonal.']
+        elif (m := re.fullmatch('(It|(?:An?|The) (?:[a-z]+ )*?(?:container|box|tank|carton|crate|bin|case|chest)) (?:holds|can hold) (\\d[\\d,.]* cubic [a-z]+)(?: when (?:it is )?full)?\\.', 句)):
+            出.append(f'{m[1]} has a volume of {m[2]}.')
+        elif (m := re.fullmatch(f'((?:An?|The) (?:[a-z]+ )*?)wall ((?:is|measures) \\d.+?),? (?:with|and (?:it )?has) (an? )(?:[a-z]+ )?({_洞}) (?:that is |measuring )?(\\d.+)', 句)):
+            牆 = 'wall'
+            出 += [f'A wall {m[2]}.', f'It has a {m[4]} that is {m[5]}']
         elif 牆 and (m := re.fullmatch(f'(An?|The|One) ({_洞}) (?:that is |measuring )?({_長寬}) (?:is|does) not (?:painted|need paint|need to be painted|covered)\\.', 句)):
             出.append(f'It has a {m[2]} that is {m[3]}.')
         elif 牆 and (m := re.fullmatch(f'(?:An?|The|One) ({_洞})(?: (?:in|on) the [a-z]+)? (?:takes up|covers|occupies|has an area of|measures|is) (\\d[\\d.]* square [a-z]+)(?: of (?:it|the [a-z]+))?\\.', 句)):
@@ -137,5 +197,16 @@ def 另外說多大(題: str) -> str:
     if len(出) == 2 and (箱 := re.match('(?:A|An|The) (?:[a-z]+ )?([a-z]+) (?:is|measures) \\d', 出[0])) and (m := re.fullmatch('(?:Then )?[Ww]ater is (?:poured|pumped|added)(?: in| into it| into the [a-z]+)? until (?:it|the water|the water level) is (\\d[\\d.]* [a-z]+) (?:high|deep)\\.', 出[1])):
         出[1] = f'It is filled with water to a depth of {m[1]}.'
         問 = re.sub('^(How many [a-z ]+? of water|How much water) (?:is|are|was|were) (?:poured|pumped|added)(?: in| into it| into the [a-z]+)?\\?$', f'\\1 are in the {箱[1]}?', 問)
+    有洞 = {k[1] for s in 出 for k in re.finditer(f'^(?:It|The wall) has an? (?:[a-z]+ )?({_洞})\\b|^(?:An?|The) (?:[a-z]+ )?({_洞})(?= (?:in|on) (?:the|that|this) wall\\b)', s) for k in [('', k[1] or k[2])]}
+    if len(有洞) == 1 and any((re.search('\\bwall\\b', s) for s in 出)) and (m := re.fullmatch('How many square ([a-z]+) of (?:the )?wall (?:does|do|did|will) (?:[A-Z][a-z]+|he|she|they|the [a-z]+) (?:need to |have to )?(?:paint|cover)\\?|What area of (?:wallpaper|paint|the wall) is (?:needed|painted|covered|papered)\\?|How much wallpaper is needed\\?|How many square ([a-z]+) of (?:the )?wall (?:are|is) left to (?:paint|cover|paper)\\?|How many square ([a-z]+) of (?:wallpaper|paint|paper) are needed(?: to cover the rest of the wall)?\\?|What area (?:does|do|did|will) (?:[A-Z][a-z]+|he|she|they|the [a-z]+) (?:need to )?paint\\?', 問)) and all((k is None or k in ' '.join(出) for k in m.groups())):
+        問 = f'What is the area of the wall not covered by the {有洞.pop()}?'
+    if (m := re.fullmatch('(What is the area of|Find the area of) one triangle( in [a-z ]+)?([?.])', 問)):
+        問 = f"{m[1]} each triangle{('' if m[2] and m[2].split()[-1] in ' '.join(出).replace(' m ', ' meters ').replace(' m.', ' meters.') else m[2] or '')}{m[3]}" if any(('along its diagonal' in s for s in 出)) else 問
+    問 = re.sub('\\bthe rectangular (?:object|solid|figure)\\b', 'it', 問) if len(出) == 2 and 出[1].startswith(('It ', 'The bottom ', 'The base ')) else 問
+    if len((整面 := {m[1] for s in 出 for m in re.finditer('^(?:An?|The) (?:[a-z]+ )*?([a-z]+) has (?:a )?(?:total )?surface area (?:of )?\\d', s)})) == 1:
+        問 = re.sub('\\bpaint(?: all)? the (?:entire |whole )?outside(?: of (?:it|the [a-z]+))?(?=\\?)', f'paint the {整面.pop()}', 問)
+    if any((re.search('\\b(?:gate|opening|entrance)\\b.*\\d|\\d.*\\b(?:gate|opening|entrance)\\b', s) for s in 出)):
+        問 = re.sub('\\bneeded (?:around|for|to (?:enclose|cover)) the (?:remaining|rest of the) (?:boundary|perimeter|edge)(?=\\?)', 'needed to go around it', 問)
+    問 = re.sub('^How many ([a-z]+) (?:tall|high|deep) is the water(?: now)?\\?', 'How many \\1 deep is the water?', 問)
     新 = ' '.join([*出, 問])
-    return 新 if 出 != 身 or (新 != 題 and 洞) else 題
+    return 新 if 出 != 身 or 新 != 題 else 題

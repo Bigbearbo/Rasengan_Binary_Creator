@@ -13,10 +13,50 @@ _小 = {'when', 'if', 'after', 'by', 'both', 'leaving', 'making', 'giving', 'bec
 def _向() -> dict:
     d = json.loads(載入.檔('漲跌讀者.json').read_text(encoding='utf-8'))
     return {**{w: 'more' for w in [*d['漲'], 'extend', 'lengthen', 'widen']}, **{w: 'less' for w in [*d['跌'], 'shorten', 'narrow']}}
+_倍尺 = {'long': 'length', 'wide': 'width', 'high': 'height', 'tall': 'height', 'deep': 'height'}
+
+def _幾倍的說法(句: str) -> list:
+    句 = re.sub('\\b(length|width|height|dimensions) (?:becomes? |(?:is|are) (?:now )?(?:made |increased to )?)(?:to )?(\\d+) times (?:as (?:long|wide|high|tall|large|big|great|much)|its original (?:length|width|height|size)|the original|longer|larger)(?: as before)?(?=[ ,.]|$)', '\\1 is multiplied by \\2', 句)
+    句 = re.sub('\\b(length|width|height) (?:is|are) (?:cut|reduced|divided) (?:in|by|to) half\\b', '\\1 is halved', 句)
+    if (m := re.fullmatch('(An?|The) ((?:[a-z]+ )*?[a-z]+) (?:is|was) (?:made|stretched|enlarged) ((?:to be )?\\d+ times as (?:long|wide|high|tall|deep)(?:,? (?:and )?\\d+ times as (?:long|wide|high|tall|deep))*)\\.', 句)):
+        們 = re.findall('(\\d+) times as (long|wide|high|tall|deep)', m[3])
+        return [f"The {_倍尺[w]} of {('the' if i or m[1] == 'The' else m[1].lower())} {m[2]} is multiplied by {n}." for i, (n, w) in enumerate(們)]
+    if (m := re.fullmatch('(An?|The) ((?:[a-z]+ )*?[a-z]+) (?:has|had) (its (?:length|width|height) [a-z]+(?:,? (?:and )?its (?:length|width|height) [a-z]+)*)\\.', 句)):
+        們 = re.findall('its (length|width|height) ([a-z]+)', m[3])
+        return [f"The {w} of {('the' if i or m[1] == 'The' else m[1].lower())} {m[2]} is {v}." for i, (w, v) in enumerate(們)]
+    return [句]
+
+def _變幾倍(句們: list) -> list:
+    import 接基本行
+    from 概念 import 邊變幾倍
+    是 = lambda s: bool(邊變幾倍.看(接基本行.基本行(s)))
+    拆 = lambda s: [x[0].upper() + x[1:].rstrip('.') + '.' for x in re.split(',? (?:and|but|while) (?=(?:the|its|their|both|all) )', s)]
+    身, 問 = ([], 句們[-1])
+    for s in 句們[:-1]:
+        if len((說 := _幾倍的說法(s))) > 1 or 說[0] != s:
+            if len(說) > 1 and all((是(x) for x in 說)):
+                身 += 說
+                continue
+            s = 說[0] if len(說) == 1 else s
+        段 = 拆(s)
+        身 += 段 if len(段) > 1 and all((是(x) for x in 段)) else [s]
+    if re.search('\\boriginal (?:area|perimeter|volume)\\b', 問) and any((是(s) for s in 身)) and any((re.search('\\d', s) and (not 是(s)) for s in 身)):
+        return [*(s for s in 身 if not 是(s)), re.sub('\\boriginal (?=area|perimeter|volume)', '', 問)]
+    if (m := re.fullmatch('(?i)(?:if|when|suppose|after) (.+?), ((?:what|how|by (?:what|how)) .+)', 問)):
+        段們 = 拆(_幾倍的說法(m[1])[0])
+        if not all((是(s) for s in 段們)):
+            return []
+        身, 問 = ([*身, *段們], m[2][0].upper() + m[2][1:])
+    elif not (re.search('\\bnew\\b|\\bnow\\b|\\bfactor\\b', 問) and re.search('(?i)\\b(?:length|width|height|dimensions)\\b', ' '.join(身)) and any((是(s) for s in 身))):
+        return []
+    新問 = re.sub('\\bnow(?=\\?)| (?=now\\?)', '', re.sub('\\b(the|its|their) new (?=(?:total )?(?:area|perimeter|volume|length|width|height|surface area)\\b)', '\\1 ', 問))
+    return [*身, 新問] if [*身, 新問] != 句們 else []
 
 def 照題(句們: list) -> list:
     import 詞形
     from 一塊地的幾格 import _字, _形, _長度, _哪格, _問哪格
+    if (換 := _變幾倍(句們)):
+        return 換
     if (m := re.fullmatch('(?i)(?:if|when|after|suppose) (.+?), ((?:what|how) .+)', 句們[-1])):
         句們 = [*(原句們 := 句們)[:-1], m[1][0].upper() + m[1][1:] + '.', m[2][0].upper() + m[2][1:]]
         return 換 if (換 := 照題(句們)) != 句們 else 原句們

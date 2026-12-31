@@ -87,6 +87,8 @@ def 主型(t) -> str:
         return 文法部件.主型(t.text.lower())
     if t.pos_ == 'PROPN' and t.text in 街名的尾() and any((c.dep_ == 'compound' and c.text[:1].isupper() for c in t.children)):
         return '地方'
+    if t.pos_ == 'PROPN' and t.text.islower() and (not 文法部件.型別(t.text)) and 文法部件.屬於(t.text):
+        return 文法部件.主型(t.text)
     if t.pos_ == 'PROPN':
         return '人' if '人' in 文法部件.型別(t.text) or (not 文法部件.型別(t.text) and t.tag_ == 'NNP' and (t.ent_type_ in ('PERSON', ''))) else 文法部件.主型(t.text.lower())
     鎖 = 詞義.鎖(t.doc.text, t.idx)

@@ -252,6 +252,8 @@ def 拿掉換算(題: str) -> str:
     import 題文正規
     題二 = re.sub('(?<=[.?!]) \\(([^()?]+)\\)\\.?(?= |$)', lambda m: '' if 說的是換算(m[1]) else m[0], 題.strip())
     句們 = 題文正規.切句(題二, '縮寫合併')
+    if 句們 and (m := re.fullmatch('(?i)(?:since|given that|because|knowing that|as|if) (?P<換>[^,?]+), (?P<問>[^?]+\\?)', 句們[-1].strip())) and 說的是換算(m['換']):
+        句們, 題二 = ([*句們[:-1], m['問'][:1].upper() + m['問'][1:]], 題二 + ' ')
     留 = [s for s in 句們 if not 說的是換算(s)]
     return ' '.join(留) if 留 and (len(留) < len(句們) or 題二 != 題.strip()) else 題
 

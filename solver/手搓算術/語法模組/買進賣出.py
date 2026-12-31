@@ -68,6 +68,8 @@ def 讀(句: str, 底=None) -> list:
     付了 = __import__('概念.收費', fromlist=['字表']).字表()['付了']
     if re.search(f'(?i)\\b(?:more|less) than (?-i:[A-Z][a-z]+|(?:his|her|the|their|an?) [a-z]+) (?:did|does|{付了})\\b', 句):
         return 不懂('跟別人付的比，不是賺賠')
+    句 = re.sub('(?i)\\b(?:a |the )?(?:flat |single |(?:one|1)-time )?(\\d+(?:\\.\\d+)?)-dollar (?=(?:[a-z]+ )?(?:fee|charge|cost)\\b)', '$\\1 ', 句)
+    句 = re.sub('(?i), (?:while |also )?paying (?=\\$)', ' and pays ', 句)
     出 = []
     寫錢 = lambda 格, 值, 每: 出.append(語.行('買賣錢', 格, str(值), '每' if 每 else '整', *找(值)))
     話 = lambda 哪種, 什麼: 出.append(語.行('買賣話', 哪種, 什麼, '', ''))
@@ -316,6 +318,10 @@ def _算(求: dict, 錢們: list, 數們: list, 話們: list) -> tuple:
         if 得 > 0:
             return (得, f"{帳['進'][0][0]} × 2，加上賺的、扣掉賠的")
     要 = '問總花' if 要 == '問兩件' else 要
+    if 要 == '問利' and len(帳['進']) > 1 and (len(帳['賣']) == 1) and (not 帳['差']) and (not 數) and (not any((x[1] for x in (*帳['進'], *帳['賣'])))):
+        花 = sum((x[0] for x in 帳['進']))
+        if 帳['賣'][0][0] > 花:
+            return (帳['賣'][0][0] - 花, f"{帳['賣'][0][0]} − {花}")
     外加 = [x[0] for x in 帳['進'][1:]]
     if any((x[1] for x in 帳['進'][1:])) or (外加 and (not 帳['進'][0][1] or 要 != '問利' or (not 帳['賣']))) or len(帳['賣']) > 1 or (len(帳['差']) > 1):
         raise _不會('進價、賣價說了不只一個')

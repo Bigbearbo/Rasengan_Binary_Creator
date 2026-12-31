@@ -11,7 +11,7 @@ from fractions import Fraction as F
 位名 = {'ones': 0, 'units': 0, 'unit': 0, 'one': 0, 'tens': 1, 'ten': 1, 'hundreds': 2, 'hundred': 2, 'thousands': 3, 'thousand': 3}
 單位型 = {'dozen': 12, 'pair': 2, 'couple': 2, 'score': 20}
 一組當一件 = ('pair',)
-成組詞 = {'pair': 2, 'pairs': 2, 'couple': 2, 'score': 20}
+成組詞 = {'pair': 2, 'pairs': 2, 'couple': 2, 'score': 20, 'trio': 3, 'quartet': 4, 'quintet': 5, 'sextet': 6}
 第幾 = {'first': 1, 'second': 2, **{w: v for w, v in 分母值.items() if w not in ('half', 'quarter')}}
 第幾字 = ('', *第幾, 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth')
 大分母值 = {**{w: k for k, w in enumerate(第幾字) if k > 10}, **{w[:-1] + 'ieth': v for w, v in 十.items()}, 'hundredth': 100, 'thousandth': 1000, **{f'{a}-{w}': v + k for a, v in 十.items() for k, w in enumerate(第幾字[1:10], 1)}}

@@ -11,6 +11,8 @@ def 問(問行: list, 行們: list, 行們們: list) -> tuple:
         return ('不懂', '每個帶幾', str(e), '')
 
 def _問(s, 行們, 們) -> str:
+    if (名們 := {w.名 for w in s.詞們}) & 帶.用處的字('找回的錢') and 名們 & 帶.用處的字('錢的單位'):
+        raise 帶.不懂('問的是找多少錢，不是哪一種有幾個')
     人名 = lambda x: {w.名 for w in x.詞們 if w.專 and (not w.多)}
     說數的 = set().union(*(人名(x) for x in 們 if any((w.幾 is not None for w in x.詞們))))
     if 說數的 and (名 := (人名(s) - 說數的)) and any((名 & 人名(x) for x in 們)):

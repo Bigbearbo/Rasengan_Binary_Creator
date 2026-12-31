@@ -31,10 +31,34 @@ def _換(問: str, 前: str) -> str:
         if u and u.dim.startswith('長' if 低[1] == 'far' else '時'):
             return f"How many {低[-1]} {' '.join(字[2:-2])}?"
     return ''
+_是誰的 = {'her': 'she', 'his': 'he', 'their': 'they'}
+
+def _換名目(問: str, 身: str) -> str:
+    字 = 問.rstrip('?.').split()
+    低 = [w.lower() for w in 字]
+    if 低[:2] == ['without', 'counting'] and ',' in 問 and (後 := 問.split(',', 1)[1].strip()).startswith('how many ') and ((物 := 後.split()[2]) not in 身.lower().replace('.', ' ').split()):
+        return 後[0].upper() + 後[1:]
+    k = next((i for i, w in enumerate(低) if w.startswith('non-') and len(w) > 5), -1)
+    if k > 0 and 低[:k] in (['how', 'many'], ['count', 'the'], ['find', 'the', 'number', 'of']) and (len(低) > k + 1) and (詞形.單(低[k + 1]) != 低[k + 1]) and (低[k][4:] in 身.lower()):
+        return f'How many {低[k + 1]} are not {低[k][4:]}?'
+    if len(低) == 4 and 低[:3] == ['how', 'many', 'are'] and (詞形.單(低[3]) != 低[3]) and (f'are {低[3]}' not in 身.lower()) and (f'were {低[3]}' not in 身.lower()) and (低[3] in 身.lower().replace('.', ' ').replace(',', ' ').split()):
+        return f'How many {低[3]} are there?'
+    物 = 低[2] if 低[:2] == ['how', 'many'] else 低[低.index('of') + 1] if 低[:2] == ['what', 'is'] and 'number' in 低[:5] and ('of' in 低[:6]) else ''
+    if not 物 or 詞形.單(物) == 物:
+        return ''
+    if 低[-1] == 'collection' and (j := (len(低) - 1)) > 2 and (低[j - 2] == 'in') and ('collection' not in 身.lower()):
+        誰 = 字[j - 1]
+        if 誰.endswith("'s"):
+            return f'How many {物} does {誰[:-2]} have?'
+        if 誰.lower() in _是誰的:
+            return f"How many {物} {('do' if 誰.lower() == 'their' else 'does')} {_是誰的[誰.lower()]} have?"
+    if 低[3:6] == ['are', 'on', 'display'] and 'display' not in 身.lower():
+        return f'How many {物} are there?'
+    return ''
 
 def 照題(題: str) -> str:
     import 題文正規
     if not 題.isascii():
         return 題
     *身, 問 = 題文正規.切句(題) or ['']
-    return ' '.join([*身, 新]) if 身 and (新 := _換(問, 身[-1])) else 題
+    return ' '.join([*身, 新]) if 身 and (新 := (_換(問, 身[-1]) or _換名目(問, ' '.join(身)))) else 題

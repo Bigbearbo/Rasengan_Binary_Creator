@@ -137,7 +137,7 @@ def 幾個半單位(句) -> list:
         n = 數.取值(m[1], 相對=True)
         if n is not None and n.denominator == 1 and (n > 1) and _是量(m[4]):
             f = n * (Fraction(1, 數詞.分母值[m[2].lower()]) if m[2] else Fraction(m[3]))
-            出.append((m.start(), m.end(), [(f'{_寫數(f)} {_多個(m[4])}', m.start())]))
+            出.append((m.start(), m.start(4), [(f'{_寫數(f)} ', m.start())]))
     return 出
 _每什麼 = {'hourly': 'hour', 'daily': 'day', 'weekly': 'week', 'monthly': 'month', 'yearly': 'year'}
 
@@ -160,7 +160,7 @@ def 說是幾個(句) -> list:
         n = Fraction(1) if m[1].lower() in ('a', 'an') else 數.取值(m[1], 相對=True)
         if n is not None:
             出.append((m.start(), m.end(), [(str(int(n * 13)), m.start())]))
-    for m in re.finditer('(?i)\\ba (?:couple|pair)(?: of(?= dozen\\b)|(?= ([a-z]+)\\b))', 句):
+    for m in re.finditer('(?i)\\ba (?:couple|pair)(?: of(?= dozen\\b)|(?= more\\b)|(?= ([a-z]+)\\b))', 句):
         if not m[1] or _是量(m[1]):
             出.append((m.start(), m.end(), [('2', m.start())]))
     for m in re.finditer(f'(?i)\\b(?:(?:a )?(half)(?: of)?(?: a)?|(0\\.5)|{_幾分} of a) ({_或(list(_成堆))})\\b(?: of(?= [a-z]))?', 句):

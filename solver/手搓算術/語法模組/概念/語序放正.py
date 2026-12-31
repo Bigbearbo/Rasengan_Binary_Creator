@@ -168,7 +168,9 @@ def 補省的(句: str) -> str:
         後 = re.sub(' at (\\S+?)(?=[.,?]|$| and | from )', lambda n: f'{n[0]} {m[2]}' if _數(n[1]) else n[0], 句[m.end():])
         句 = 句[:m.end()] + 後
     句 = re.sub('\\bthe (largest|smallest|greatest|least|biggest) of (?:the|these|those) (?:[a-z]+ |\\d+ )?(?:[a-z]+ )??(number|integer)s\\b', 'the \\1 \\2', 句)
-    句 = re.sub('\\b([Tt]he (?:actual |straight |straight-line |total )?(?:distance|gap)) between them\\b', '\\1', 句) if not {'after', 'later', 'hours', 'minutes', 'seconds'} & {*句.rstrip('?.').split()} else 句
+    if 句.endswith('?') and (not re.search('\\b(?:after|later|hours?|minutes?|seconds?)\\b', 句)):
+        句 = re.sub('\\b([Tt]he (?:actual |straight |straight-line |total )?(?:distance|gap)) between them\\b', '\\1', 句)
+    句 = re.sub('\\b((?:he|she|it|they|[A-Z][a-z]+) [a-z]+ (\\w+)) (?:extra|additional) (?=[a-z]+s\\b(?! (?:on|in|left)\\b))', lambda n: f'{n[1]} more ' if _數(n[2]) else n[0], 句) if 句.startswith('On ') else 句
     句 = re.sub('\\bapiece\\b', 'each', 句)
     return re.sub('\\b(doubles|triples|halves) with each (?=[a-z]+[.,?])', '\\1 each ', 句)
 
@@ -183,6 +185,13 @@ def 一群幾個人(句: str, 問: str='') -> str:
         缺 = not 後[0] or 句[m.end()] in '.?,' or (是動(後[0]) and (not (後[0].endswith('s') and (是動(後[1]) or 後[1] == 'and' or 文法部件.主型(_一個(後[0])) in ('人', '動物'))))) or (句.endswith('?') and _動形(後[0]) == '原')
         return f'{m[0]} people' if 缺 and _數(m[2]) and (m[2] not in ('1', 'one')) else m[0]
     句 = re.sub(f'\\b((?:{群}) of) (\\w+)\\b', 補, 句)
+    群們 = lambda 們: all((_數(x.split()[0]) and x.split()[0] not in ('1', 'one') and x.endswith(('s', 'en', 'ople')) for x in 們))
+    m = re.fullmatch('((?:(?:On|In|At|After|Before|Then|Yesterday|Today|Last) ?[^,]*, )?)(\\w+ [a-z]+(?:, \\w+ [a-z]+)*),? and (\\w+ [a-z]+) (each )?([a-z]+) (.+?)( each)?\\.', 句)
+    if m and (m[7] and (not m[4]) or (m[4] and (not m[7]) and (_動形(m[5]) == '過'))) and (_動形(m[5]) in ('過', '原')) and any(map(_數, m[6].split())) and 群們([*m[2].split(', '), m[3]]):
+        return ' '.join((f'{m[1]}{x} {m[5]} {m[6]} each.' for x in [*m[2].split(', '), m[3]]))
+    m = re.fullmatch('(\\w+ [a-z]+) and (\\w+ [a-z]+) ([a-z]+) (\\w+) ([a-z]+(?: [a-z]+)?)( together| in all| altogether)?\\.', 句)
+    if m and 群們(m.group(1, 2)) and _數(m[4]) and (m[4] not in ('1', 'one')) and (_動形(m[3]) == '過') and (m[3] not in ('shared', 'split', 'divided', 'had')) and ('each' not in m[5]):
+        return f"There were {m[1]} and {m[2]}. They {m[3]} {m[4]} {m[5]}{m[6] or ''}."
     兩 = re.findall(f'\\b[Aa]n? (?:{群}) of (\\w+) [a-z]+ and a (?:{群}) of (\\w+) [a-z]+ (?!of\\b)', 句)
     if len(兩) == 1 and all(map(_數, 兩[0])):
         句 = _大(re.sub(f'\\b[Aa]n? (?:{群}) of (?=\\w+ [a-z]+)', '', 句))
@@ -342,9 +351,11 @@ def 補介詞(句: str) -> str:
 def 先補好(題: str) -> str:
     import 接基本行
     import 題文正規
+    from . import 前面說過的
     if 接基本行.中文題(題):
         return 題
     句們 = 題文正規.切句(題)
+    句們 = 前面說過的.補回來(句們)
     句們 = [y for x in [*句們[:-1], *(問句放正(x, 句們[:-1]) for x in 句們[-1:])] for y in 題文正規.切句(兩個裡比較的(說有幾個(x)))]
     句們 = [哪一種幾個(前, s) for 前, s in zip(['', *句們], map(變了幾個, 句們))]
     新 = [補省的(括號裡的(x)) if 括號裡的(x) == x else ' '.join((補省的(y) for y in 題文正規.切句(括號裡的(x)))) for x in (一群幾個人(s, 句們[-1]) for s in 句們)]

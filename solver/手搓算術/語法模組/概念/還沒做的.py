@@ -95,6 +95,8 @@ def _認(題: str) -> dict:
     if not 頭 or 頭 not in {_單數(w) for w in 全的.split()}:
         return {}
     全句, 全前 = next(((s, 文[a:全.start()]) for a, b, s in 段們 if a <= 全.start() < b))
+    if re.search('(?i)\\b(?:area|volume|perimeter)(?: of)? $', 全前):
+        return {}
     if len(數們) == 1 and 夠 and 動 and (_原形(_做了什麼(全前, '')) == 動):
         return {'全': '', '做': [全[0]], '物': 物, '動': 動, '問全部': False, '沒做的人': ''}
     if (len(數們) == 1 or not 夠) and (not _有(全句, 字()['是要做完的'])) and (not any((詞形.動詞原形(w) == w for w in re.findall('\\bto ([a-z]+)\\b', 全句) if w != 'the'))):

@@ -38,6 +38,9 @@ def _挑(前們: list, m) -> str:
     有樣 = [x for x in 們 if x[2]]
     候 = 們 if not 樣 else 同樣 or ([有樣[-1]] if 有樣 and (裡 or 帶) else 有樣) or 們
     種 = {幹(x[1]) for x in 候}
+    多的 = [x for x in 們 if x[1] not in ('ones', 'others') and (詞形.單(x[1]) or x[1]) != x[1]]
+    if m['一'] == 'ones' and (len(種) > 1 or 種 & {'one', 'ones', 'other', 'others'}) and (len((剩 := {幹(x[1]) for x in 多的})) == 1):
+        候, 種 = (多的, 剩)
     if len(種) != 1:
         return ''
     單 = 詞形.單(候[-1][1]) or 候[-1][1]
@@ -67,7 +70,7 @@ def 換成名字(題: str) -> str:
 
 def _夾在中間(m) -> bool:
     import 數詞
-    return m['一'] == 'ones' and bool(m['數']) and (m['數'][0].isdigit() or m['數'] in 數詞.整數詞()) and (m['樣'] not in 數詞.整數詞())
+    return m['一'] == 'ones' and bool(m['數']) and (m['數'][0].isdigit() or m['數'] in 數詞.整數詞() or m['數'] == 'many') and (m['樣'] not in 數詞.整數詞())
 
 def _是樣子(字: str) -> bool:
     import 數詞

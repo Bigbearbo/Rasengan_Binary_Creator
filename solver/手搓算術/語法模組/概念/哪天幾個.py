@@ -468,7 +468,7 @@ def _算一個(量們: list, 求: dict) -> tuple:
             raise _不會('整週說了，不知道的不只一天' if len(缺) != 1 else '整週說的跟一天一天的合不起來')
         表[缺.pop()] = F(週們[0]['多少']) - sum(表.values())
     要 = [{int(x) for x in 求[k].split(',')} for k in ('哪幾天', '跟哪幾天') if 求[k]]
-    if not 週們 and len(問天) == 7 and all((d['種'] == '那天' and d['哪幾天'] != '其他' for d in 量們)):
+    if not 週們 and (len(問天) == 7 or (求['問'] == '共' and len(問天) >= 2 and (len(量們) >= 2))) and all((d['種'] == '那天' and d['哪幾天'] != '其他' for d in 量們)):
         表 = {**dict.fromkeys(range(7), F(0)), **表}
     if any((x not in 表 for 天 in 要 for x in 天)):
         raise _不會('有一天多少，沒說')

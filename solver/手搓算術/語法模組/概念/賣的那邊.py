@@ -51,6 +51,20 @@ def 每個多少幾個(文: str) -> tuple:
             return (f"{m['頭']} {m['錢']} per {收費._單物(m['物們'])}.", 收費._單物(m['物們']), m['幾'])
     return ()
 
+def 兩筆都是錢(文: str) -> bool:
+    左, _, 右 = 文.partition(' plus ')
+    左 = re.sub('^.*? costs? ', '', 左)
+    return all((re.match(f'{_元}(?= |$)', x) and len(re.findall('\\d+(?:\\.\\d+)?', x)) == 1 for x in (左, 右)))
+
+def 一個坐幾個(文: str) -> tuple:
+    from 基本.查 import 字式
+    每 = 字式('每一個')
+    中 = '[a-z]+ (?:at most |up to |no more than |a maximum of )?(?P<幾>\\d+) (?P<物>[a-z]+)'
+    for 式 in (f'(?P<包>[a-z]+) {中} {每},? and [a-z]+ (?:for )?(?P<錢>{_元}) {每}(?: to [a-z]+)?', f'{每} (?P<包>[a-z]+) {中},? and [a-z]+ (?:for )?(?P<錢>{_元})(?: {每})?(?: to [a-z]+)?'):
+        if (m := re.fullmatch('(?i)' + 式, 文.strip().rstrip('. '))):
+            return (m['包'].lower(), m['幾'], m['物'], m['錢'])
+    return ()
+
 def 半價的(文: str) -> tuple:
     from . import 收費
     半 = 'half(?: (?:the|that|as))?(?: (?:price|much|amount|fare|rate))?'

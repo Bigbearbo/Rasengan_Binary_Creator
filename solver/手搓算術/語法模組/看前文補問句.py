@@ -21,6 +21,10 @@ _鋪的 = '(?:carpet|carpeting|flooring|tile|grass|sod|turf|fabric|cloth|wallpap
 def _the(名: str) -> str:
     return re.sub('^(?:[Aa]n?|[Tt]he) ', 'the ', 名)
 
+def 詞是單位(名: str) -> bool:
+    import 單位換算
+    return any((單位換算.單位(w) for w in 名.split()))
+
 def _跟誰比(問, 身們):
     m = re.fullmatch(f"How (?:much|many [a-z]+) (?P<比>{'|'.join(_比)}) (?:is|was|(?P<做>does|did)) (?P<甲>(?:the|his|her|[A-Z][a-z]+'s) [a-z]+(?: [a-z]+)??)(?(做) (?:take|last))\\?", 問)
     if not m:
@@ -34,6 +38,8 @@ def _跟另一塊比(問, 身們):
     return f"{問[:-1]} than the {m['哪種']} of the {({*們} - {m['樣']}).pop()} {m['名']}?" if m and len(們) == 2 and (m['樣'] in 們) else 問
 
 def _誰合起來(問, 身們):
+    if (m := re.fullmatch('What is their (?:combined|total) (?P<哪種>volume|surface area|area|perimeter)(?P<尾> in [a-z ]+)?\\?', 問)) and len((幾 := {(int(k[1]), k[2]) for s in 身們 for k in re.finditer('\\b(\\d+) (?:identical |equal |same-sized )?((?:[a-z]+ ){0,2}[a-z]+s)(?=[ ,.])', s) if not 詞是單位(k[2])})) == 1 and (next(iter(幾))[0] > 2):
+        return f"What is the total {m['哪種']} of the {next(iter(幾))[1].split()[-1]}{m['尾'] or ''}?"
     m = re.fullmatch('What is the (?P<合>[a-z]+) (?P<哪種>volume|surface area|area)(?P<尾> in [a-z ]+)?\\?', 問)
     每個 = {w[1] for s in 身們 for w in re.findall('^([A-Za-z]+) ([a-z]+) (?:is|has|measures|covers)\\b', s) if w[0].lower() in 用處的字('每一個')}
     if not m or m['合'] not in 用處的字('全部') or len(每個) != 1:
@@ -60,14 +66,34 @@ def _換說法(問, 身們):
     if (m := re.fullmatch('How (?:much water|many cubic [a-z]+(?: of [a-z]+)?) (?:does|can|will) (?P<誰>it|the [a-z]+) hold\\?', 問)) and len([s for s in 身們 if re.search('\\d [a-z]+ (?:long|wide|deep|high|tall)\\b.*\\d [a-z]+ (?:long|wide|deep|high|tall)\\b.*\\d [a-z]+ (?:long|wide|deep|high|tall)\\b', s)]) == 1 and (not re.search('(?i)\\b(?:liters?|gallons?|milliliters?|full|filled)\\b', ' '.join(身們))):
         單 = re.search('cubic [a-z]+', 問)
         return f"What is its volume{(' in ' + 單[0] if 單 else '')}?" if m['誰'] == 'it' else f"What is the volume of {m['誰']}{(' in ' + 單[0] if 單 else '')}?"
-    if (m := re.fullmatch('How many (?P<甲>(?P<名>[a-z]+?)s?(?P<又> of [a-z]+)?) (?:are|will be) needed\\?', 問)) and any((re.match(f"^Each {m['名']}{m['又'] or ''} covers \\d", s) for s in 身們)):
+    if (m := re.fullmatch('How many (?P<甲>(?P<名>[a-z]+?)s?(?P<又> of [a-z]+)?) (?:are|will be) needed\\?', 問)) and any((re.match(f"^(?:Each|One|1|An?) {m['名']}{m['又'] or '(?: of [a-z]+)?'} (?:covers|will cover|can cover) \\d", s) for s in 身們)):
         return f"How many {m['甲']} are needed to cover it?"
     if re.fullmatch('How long are they (?:end to end|together|altogether|in all|in total)\\?', 問) and (k := [w[1] for s in 身們 for w in re.findall('^(?:The )?([A-Za-z]+|\\d+) ([a-z]+s) are each ', s)]) and (len(k) == 1):
         return f'How long are the {k[0]} in total?'
     return 問
 
+def _沒人坐(問: str, 身們: list) -> str:
+    if not (m := re.fullmatch('How many (seats|chairs|places) are available(?: in (?:all|total)| altogether)?\\?', 問)):
+        return 問
+    import 接基本行
+    import 螺旋語 as 語
+    from 基本.查 import 用處的字
+    佔 = {'occupied', 'taken', 'reserved', 'sold', 'filled', 'booked', 'empty', 'vacant', 'free', 'full', 'sit', 'seated', *用處的字('沒在用'), *用處的字('裡面沒東西')}
+    for s in 身們:
+        行 = 接基本行.基本行(s)
+        if any((d['型別'] in ('人', '一群人', '動物') for d in 語.取欄(行, '詞'))) or 語.取欄(行, '代') or 佔 & {*re.findall('[a-z]+', s.lower())}:
+            return 問
+    return f'How many {m[1]} are there in all?'
+
+def 收短(問句: str) -> str:
+    問句 = re.sub('(?i),? (?:ignoring|neglecting|not counting) (?:the )?(?:wall |glass )?thickness(?: of [a-z ]+)?(?=\\s*\\?)', '', 問句)
+    if re.search('(?i)\\bsurface area\\b', 問句):
+        問句 = re.sub('(?i),? (?:including|counting) (?:both )?(?:the |its )?(?:bottom and (?:the )?top|top and (?:the )?bottom|(?:top|bottom)|all (?:six |6 )?(?:faces|sides))(?=\\s*[?.]$)', '', 問句)
+    問句 = re.sub('(?i)\\b(area of (?:the|this) [a-z]+) (?:alone|itself|only)(?=\\s*\\?| in )', '\\1', 問句)
+    return re.sub('(?i)\\b(mm|cm|m|km|ft|yd)([²³])', lambda m: f"{('square' if m[2] == '²' else 'cubic')} {m[1]}", 問句)
+
 def 補(問: str, 身們: list) -> str:
-    for 換 in (_誰合起來, _跟誰比, _跟另一塊比, _沒蓋到, _換說法):
+    for 換 in (_沒人坐, _誰合起來, _跟誰比, _跟另一塊比, _沒蓋到, _換說法):
         if (新 := 換(問, 身們)) != 問:
             return 新
     return 問

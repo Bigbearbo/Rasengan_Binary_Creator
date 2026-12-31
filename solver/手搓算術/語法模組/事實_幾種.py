@@ -3,9 +3,12 @@ import math
 import 詞形
 from 事實種類 import 一種, 分不清, 登記, 題目沒說
 _是哪種 = {'kind', 'type', 'sort', 'variety', 'pair', 'style'}
+_選項 = {'choice', 'option'}
 
 def _尾(字: str) -> str:
     頭, _, 裡 = str(字).lower().partition(' of ')
+    if 頭.split()[-1:] and 詞形.單(頭.split()[-1]) in _選項 and (len(頭.split()) > 1):
+        頭 = ' '.join(頭.split()[:-1])
     w = (裡 if 裡 and 詞形.幹(頭.split()[-1]) in _是哪種 else 頭).split()[-1]
     return 詞形.幹(w) or w
 
@@ -40,7 +43,8 @@ class 幾種(一種):
         return 要[0] in ('量', '份') and 要[4] in 看.提過 and (_尾(看.叫(要[4])) in 字()) and any((f[0] == '幾種' and 看.源們[f[1]][4] == '每兩個一次' for f in 看.帳.事實))
 
     def 找(self, 要, 事們, 看):
-        別 = _說過(看, 要)
+        原 = _說過(看, 要)
+        別 = self._一份配什麼(原, 看)
         限 = [f for f in 別 if f[0] == '幾種' and f[3] in ('黏', '兩端', '不配')]
         挑 = [f for f in 別 if f[0] == '幾種' and f[3] == '挑']
         各一 = [f for f in 別 if f[0] == '幾種' and f[3] == '各一']
@@ -59,7 +63,7 @@ class 幾種(一種):
         if 怎 == '搭' and len(有) == 1 and (not 限) and (_尾(看.叫(要[4]) if 要[4] in 看.提過 else 要[4]) == 'pair'):
             return (str(math.comb(int(有[0][5]), 2)), '')
         if 怎 == '搭':
-            return (str(self._搭(要, 有, 限, 看, 各一)), '')
+            return (str(self._搭(要, 有, 限, 看, 各一, len(別) < len(原))), '')
         全 = 要[6]
         if 怎 == '挑':
             if 限 or len(有) > (全 == '無') or (全 == '無' and (not 有)):
@@ -83,12 +87,21 @@ class 幾種(一種):
         return (str(math.factorial(k) * math.factorial(人 - k + 1) if 式 == '黏' else 2 * math.factorial(人 - 2)), '')
 
     @staticmethod
+    def _一份配什麼(別: list, 看) -> list:
+        樣 = {_尾(看.叫(f[4])): f[3] for f in 別 if f[0] == '量' and f[4] in 看.提過 and str(f[5]).isdigit() and (int(f[5]) > 1)}
+        配 = [f for f in 別 if f[0] in ('裝載', '率', '量') and f[3] in 看.提過 and (f[3] not in 樣.values()) and (str(f[6 if f[0] == '率' else 5]) == '1')]
+        份們, 挑的 = ({f[3] for f in 配}, {_尾(看.叫(o)) for f in 配 for o in [f[5 if f[0] == '率' else 4]] if o in 看.提過})
+        if len(份們) != 1 or 挑的 != {*樣} or len(樣) < 2 or any((f not in 配 and 份們 & {*map(str, f[3:])} and (f[0] != '做') for f in 別)):
+            return 別
+        return [f for f in 別 if f not in 配 and (not 份們 & {*map(str, f[3:])})]
+
+    @staticmethod
     def _同一種(甲, 乙, 看) -> bool:
         叫 = lambda o: 看.叫(o) if o in 看.提過 else o
         return 甲 == 乙 or _尾(叫(甲)) == _尾(叫(乙)) or (甲 in 看.提過 and 乙 in 看.提過 and (看.算是(甲, 乙) or 看.算是(乙, 甲)))
 
     @staticmethod
-    def _搭(要, 有, 限, 看, 各一=()) -> int:
+    def _搭(要, 有, 限, 看, 各一=(), 各挑一個=False) -> int:
         from 概念.行成事實_幾種 import 字
         叫 = [_尾(看.叫(f[4])) if f[4] in 看.提過 else _尾(f[4]) for f in 有]
         各 = [_尾(字) for 格, _, 字 in 看.文們(要) if 格 == '依' and 字.lower() not in ('one', '1', 'a')]
@@ -96,7 +109,7 @@ class 幾種(一種):
             各 = [_尾(字) for 格, _, 字 in 看.文們(各一[0]) if 格 == '依' and 字.lower() not in ('one', '1', 'a')]
         if not 有 or (len(有) == 1 and (not 各) and ((_尾(看.叫(要[4])) if 要[4] in 看.提過 else 要[4]) not in 字()['搭成的'])):
             raise 分不清('前面沒說有哪幾樣')
-        if not 各 and any((格 == '依' for 格, _, _字 in 看.文們(要))):
+        if 各挑一個 or (not 各 and any((格 == '依' for 格, _, _字 in 看.文們(要)))):
             各 = 叫
         名 = next((字 for 格, _, 字 in 看.文們(要) if 格 == '物'), 看.叫(要[4]) if 要[4] in 看.提過 else str(要[4])).lower().split()
         if len(有) < 2 or len({*叫}) != len(叫) or (各 and sorted(各) != sorted(叫)) or (_尾(名[-1]) in 叫):

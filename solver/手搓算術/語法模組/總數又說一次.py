@@ -3,6 +3,7 @@ import re
 from fractions import Fraction as F
 import 接基本行
 import 螺旋語 as 語
+import 詞形
 from 事實種類 import 分不清, 題目沒說
 
 def _做了幾個(行, 要合: bool, 有的=False) -> set:
@@ -142,6 +143,21 @@ def _手上的就是拿到的(合的: set, 事們: list, 看, 做) -> list:
             return [g for g in 事們 if g is not f]
     return 事們
 
+def _第幾段(g, 看) -> tuple:
+    import 數詞
+    名們 = [x.字.lower().split() for n, 們 in 看.帳.提到們 if n == int(g[1][1:].split('.')[0]) for x in 們]
+    們 = {(數詞.第幾[w[0]], 詞形.單(w[-1])) for w in 名們 if len(w) > 1 and w[0] in 數詞.第幾}
+    return 們.pop() if len(們) == 1 else ()
+
+def _只剩那一段(f, 同: list, 要, 看):
+    import 數詞
+    段們, 問的 = ([_第幾段(g, 看) for g in 同], _第幾段(要, 看))
+    幾段 = 數詞.分母值.get({'game': 'half'}.get(問的[1], 問的[1]), 0) if 問的 else 0
+    if not 問的 or not all(段們) or _第幾段(f, 看) or ({*段們, 問的} != {(k, 問的[1]) for k in range(1, 幾段 + 1)}) or (len(段們) != 幾段 - 1):
+        return None
+    剩 = F(str(f[6])) - sum((F(str(g[6])) for g in 同))
+    return [*f[:6], str(剩), *f[7:]] if 剩 >= 0 else None
+
 def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> list:
     幾個 = lambda 句, 要合: _做了幾個(接基本行.基本行(句), 要合)
     if 接基本行.部件們() and (有合 := {x for 句 in 描述 for x in _做了幾個(接基本行.基本行(句), True, True)}):
@@ -184,6 +200,8 @@ def 只留一次(描述: list, 丟了: list, 事們: list, 要: list, 看) -> li
             return 事們
         if not 沒讀 and (各 := _還有人沒說(f, 同, 要, 人, 做, 看)) is not None:
             return [各 if g is f else g for g in 事們 if not (g is f and (not 各)) and (not (各 is f and any((g is x for x in 同))))]
+        if not 沒讀 and 要[0] == f[0] and (做(要) == 做(f)) and (剩 := _只剩那一段(f, 同, 要, 看)):
+            return [剩 if g is f else g for g in 事們 if not any((g is x for x in 同))]
         if sum((F(str(g[6])) for g in 同)) + sum(沒讀) != F(str(f[6])):
             raise 分不清(題目沒說(f'說一共 {f[6]}，跟前面說過的對不上'))
         if 要[0] == f[0] and 人(要) == 人(f) and (做(要) == 做(f)) and (not 看.哪天(要)) and (not 看.在哪(要)):

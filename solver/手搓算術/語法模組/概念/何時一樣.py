@@ -40,6 +40,8 @@ def _求(文: str) -> list:
         return [語.行('求一樣', '差', 固定加每次._單(差['什']), f"{誰多['向'].lower()} {誰多['誰']}" if 誰多 else ''), 語.行('第幾次', 差['幾'])] if len(re.findall('\\d+', 文)) == 1 and (not re.search('(?i)\\b(?:each|per|every)\\b', 文)) else []
     文 = re.sub('(?i)\\b(?:the )?(?:2|two|both) (?=(?:[a-z]+ )?(?:options|plans|vendors|companies|shops|stores|choices|offers|ways)\\b)', 'the ', 文)
     文 = re.sub('\\b[A-Z]-(?=[a-z])', '', 文)
+    if (起 := re.search(f"(?i)\\b{字表()['最少幾個']} (?:(?:whole|integer)(?:-number)? )?(?:number of )?(?P<什>[a-z]+) (?:at|for|after|beyond) which (?:the )?(?P<誰>first|second|other)\\b[^,.?]*? (?:is|becomes|costs?|will be|would be) (?:cheaper|less|the cheaper [a-z]+)\\b", 文)):
+        return [語.行('求一樣', '開始便宜', '' if 起['什'].lower() in ('distance', 'amount', 'number', 'time', 'length') else 固定加每次._單(起['什']), 'first' if 起['誰'].lower() == 'first' else 'second')]
     if re.search('\\d', 文) or _有('問別的', 文):
         return []
     樣 = '回本' if _有('回本', 文) else '一樣' if _有('一樣', 文) else ''
@@ -76,7 +78,7 @@ def 讀(句: str, 底=None) -> list:
     文 = re.sub('\\b[A-Z]-(?=[a-z])', '', 文)
     if (行 := (_換便宜(文, 找) or _賣(文, 找))):
         return 行
-    出 = []
+    出, 找 = ([], 買進賣出.數在哪(句, 底))
     if len(re.findall('\\d+', 文)) == 1 and 'two' in 原字們 and (not re.search(_錢字, 文)) and (not _有('有', 文)):
         return []
     for k, 半 in enumerate(re.split('(?:,|;)? ?\\b(?:and|while|but|whereas) (?=(?:[Aa]nother|the (?:other|second)|[A-Z][a-z]+) [A-Za-z])|; |(?<=\\d dollars) or (?=(?:a (?:flat )?fee of )?\\$?\\d)', re.sub('(?i)\\beither (?=.* or )', '', 文))):
@@ -232,6 +234,10 @@ def _一樣(行們, 求, 次=None) -> tuple:
     if 甲每 == 乙每:
         _錯('兩邊每次一樣多，差的一直是那麼多')
     n = (乙起 - 甲起) / (甲每 - 乙每)
+    if 求['問'] == '開始便宜':
+        if n < 0 or (甲每 < 乙每) != (求['還要'] == 'first'):
+            _錯('問的那邊不是後來才比較便宜')
+        return (F(n.numerator // n.denominator + 1), f'({乙起} − {甲起}) ÷ ({甲每} − {乙每})，再多一次')
     if n <= 0 or min(甲起 + 甲每 * n, 乙起 + 乙每 * n) < 0:
         _錯('越差越多，不會一樣')
     if n.denominator != 1 and (not ((u := 單位換算.單位(單)) and (not any((d['誰'] and d['多少'].startswith('-') for d in 行們))) and u)):

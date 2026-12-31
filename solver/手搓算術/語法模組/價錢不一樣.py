@@ -26,7 +26,7 @@ def 照題(題: str) -> str:
         return 題
     文 = ' '.join(標.句們(題))
     個們 = [d for d in 標.數們(re.sub(_錢, '◯', 文)) if d['名'] and d['值'] != '1']
-    if not _問共.search(問) or len(個們) != 1 or re.search('(?i)\\b(?:average|cheapest|most expensive|least|at least|at most|more expensive|cheaper|store|shop|day|week|month)\\b', 文):
+    if not _問共.search(問) or len(個們) != 1 or re.search('(?i)\\b(?:average|cheapest|most expensive|least|at least|at most|more expensive|cheaper|or more|or fewer|store|shop|day|week|month)\\b', 文):
         return 題
     if _兩種.search(文):
         raise 分不清('兩種價錢各買幾個，題目沒說')

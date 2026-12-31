@@ -134,7 +134,7 @@ class _寫手:
                     if 每詞 or 指定:
                         self.依 = (self.筆.名(*邊.span()), *指定, *每詞)
             扣 = next((x[2:-1] for x in 尾 if x.startswith('扣')), None)
-            if 性 not in _性 or '每邊一樣' in 尾:
+            if 性 not in _性 or ('每邊一樣' in 尾 and 性 != '周長'):
                 raise _放不下(' '.join([性, *尾]))
             if 剩 and '^2' not in 值 and 格[0].startswith('空') and (not 扣) and (not re.search('(?i)\\b(?:area|space|land|uncovered|covered|planted|painted|painting|plants|plant)\\b', self.筆.句)):
                 raise _放不下('剩下的是不是面積')
@@ -419,6 +419,26 @@ def _幾塊合問(句: str) -> list[str]:
         筆.寫('尺寸', 物, 種, 單.字.replace(' ', '_') if 單 else '沒寫', x, 角色='尺寸', 依=依)
     return _交代(筆)
 
+def _邊變幾倍(句: str) -> list[str]:
+    import 接基本行
+    from 概念 import 邊變幾倍
+    底 = 接基本行.基本行(句)
+    問的 = 邊變幾倍.問(底)
+    得 = None if 問的 else 邊變幾倍.看(底)
+    if not 問的 and (not 得):
+        return []
+    筆 = 一句(句, '幾何量')
+    if 問的:
+        筆.寫('尺寸', 筆.空('東西'), 問的 + '變', '沒寫', next((d for d in 筆.數 if d.字 == 'x')), 角色='尺寸')
+        return _交代(筆)
+    格們, 倍, 塊, 寫 = 得
+    格 = lambda d: 筆.名(int(d['位']), int(d['位']) + len(d['原字']))
+    數 = next((d for d in 筆.數 if d.位 == int(寫['位'])), None)
+    誰 = 格(塊) if 塊 else 筆.空('東西')
+    for 種 in 格們:
+        筆.寫('尺寸', 誰, 種 + '變', '沒寫', 數 or str(倍), 角色='尺寸', 依=(*(() if 數 else (格(寫),)), *(d for d in 筆.數 if d.字.lower() in ('both', 'all'))))
+    return _交代(筆)
+
 def _稜架(句: str) -> list[str]:
     import 接基本行
     from 概念 import 圍一圈, 稜架
@@ -528,7 +548,7 @@ def _圍一圈(句: str) -> list[str]:
     return _交代(筆)
 
 def 讀(句: str) -> list[str]:
-    if (行們 := (_圍一圈(句) or _後半圍一圈(句) or _塗幾面(句) or _沿邊放(句) or _稜架(句) or _挖掉(句) or _鋪滿(句) or _幾塊合問(句))):
+    if (行們 := (_圍一圈(句) or _後半圍一圈(句) or _塗幾面(句) or _沿邊放(句) or _稜架(句) or _挖掉(句) or _鋪滿(句) or _幾塊合問(句) or _邊變幾倍(句))):
         return 行們
     if (說 := (形狀的邊.說兩邊(句) or 面和底.讀(句) or _少圍的(句))):
         return 說
