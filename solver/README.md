@@ -37,6 +37,7 @@ answer : 19
 | 3 | **The conductor** (指揮): splits sentences, hands each one out, fills blanks (pronouns, omitted words, unknown amounts), assembles the table, decides whether to answer | `描述入口.py`, lists in `描述入口.json` |
 | 4 | Base reader: each sentence is parsed once into base rows (words, numbers, roles, verbs) | `基本/`, `接基本行.py` |
 | 5 | Concept parts: turn base rows into fact rows (each/per, transfer, comparison, fractions, price, time …) | `概念/`, registered in `部件登記.json` |
+| 5b | **Tidying** (整理): reads finished rows and adds derived rows (e.g. the unit price of an earlier purchase, used by "at the same price"). It never sees the question, and every added row names the rows it came from | `整理.py`, `整理_*.py` |
 | 6 | Facts and how each kind changes the table; solving | `事實種類.py`, `事實_*.py`, `看表.py` |
 | 7 | Checks before the answer leaves: unused numbers, something asked that was never said | `每個數都用到.py`, `問的跟算的.py` |
 
@@ -64,10 +65,13 @@ They answer only when the new route cannot. An answer whose `route` starts with 
 |---|---|
 | 指揮 | conductor: the only one who sees the whole problem |
 | 零件／讀者 | part / reader: reads one sentence at a time |
+| 整理 | tidying layer: rows in, rows out |
 | 空、填 | a blank a part leaves, and the conductor's filling of it |
 | 率 | "each box holds 6" |
 | 移轉 | something moves from one owner to another (外 = outside the story) |
 | 拒答 vs 不會 | refuses because the problem does not say, vs cannot read it yet |
+
+Two rules for any change: parts pass **rows** to each other, never rewritten English; and the facts read from a description must be the same whatever the question is (rows may be added, never removed or edited). Set on 2026-12-31; older parts that still break a rule are being replaced one by one, so follow the rule, not those parts.
 
 ## Chinese problems
 
